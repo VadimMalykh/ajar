@@ -17,28 +17,35 @@ Refueling Base twice, at two times of then.zs (ajarthen.Times(before=True, old=T
     door 81 (DEAD_SWITCH, line 369) a plain wall; the ten-year door's frame (TEN) in the start room's south wall.
   * the EVE, ten years earlier, at MAP10 + (2 x SHIFT, 0): then.zs's BEFORE, ids + 40, tags 20000 +. The same walls,
     lit, empty: no monsters, no items, no cards, no locks, nothing that hurts; every teleporter and every walked trigger
-    inert. Doorways 1, 2, 3 are hinge doorways; every other door of id's stands open (ARCHES); id's lifts work (LIFTS);
+    inert. Doorways 1 and 3 are hinge doorways; every other door of id's stands open (ARCHES); id's lifts work (LIFTS);
     what was done with each of id's 30 shut sectors is in the build's notes (EVE_NOTES). Its look (eve_look, look27.py):
-    the Institute's, room by room from looktry.HAND["MAP10"]; doors 1, 2, 3 and the night room's are the Institute's
-    ordinary colour doors, GREEN, PINK, YELLOW, VIOLET (hinge.zs Colour, tools/gfx_hinge.py EVE_COLOUR); AFTER id's
-    leaves with no numeral (BIGDOOR4, BIGDOOR4, BIGDOOR1).
+    the Institute's, room by room from looktry.HAND["MAP10"]; door 3 and the night room's are the Institute's ordinary
+    colour doors, YELLOW, VIOLET (hinge.zs Colour, tools/gfx_hinge.py EVE_COLOUR); AFTER id's leaves with no numeral
+    (BIGDOOR1). The Flip is GREEN and PINK (its own pictures, gfx_hinge.make_flip's MAP27 set).
   NOW (the AjarThen thing's own time, at x 0) has nothing.
   The Chasm (chasm(): MAP24's ledge cavern behind The Chasm's door) is sewn in at both times, north of each house, and
   is not of either time (PLAN.md, "MAP27: The Chasm at war at both hours, one place", 2026-12-06): Doom's at both, the
   two copies the same (id's tenants, items, nukage, lava, secret and lines), kept in step as one place by map27.zs.
 
-The doors (hinge door n: AjarDoor args[1] HINGE, args[0] its far side FAR0 + n; hinge.zs):
-  1  the store's: id's 44's leaf. Doorway 1 (sector 44, frame face line 215 toward the yard 42, far face 214 into the
-     store 43). Leans on the eve in XA (room 144), in plain view from door 148's arch (LEAN).
-  2  the hall's: id's 65's leaf. Doorway 2 (sector 65, frame face 201 toward the yard 64, far face 202 into the south-
-     east hall 63). Leans on the eve in the store, in plain view from doorway 1's mouth.
+The doors (hinge door n: AjarDoor args[1] HINGE, args[0] its far side FAR0 + n; hinge.zs). Since the second version's
+stage (a) (PLAN.md, "MAP27, the second version, stage (a): the Flip door, doorway 2 walled", 2026-12-07) the Flip in
+place of doors 1 and 2 (GREEN, the store's, and PINK, the hall's):
+  F  the Flip (hinge.zs FLIP, the flip lab's rule): one 128 wide door with two far sides, GREEN, the store (doorway 1's
+     far face: sector 44, frame face line 215 toward the yard 42, far face 214 into the store 43; FlipA, its first)
+     and PINK, the south-east hall (doorway 2's far face 202 into the hall 63, FLIP_HALL; FlipB). Hung, it opens onto
+     the side that is next, and the other turns next. Leans on the eve in XA (room 144), in plain view from door 148's
+     arch (LEAN), where door 1 leaned.
+     Doorway 2 is no more: its yard side (the vestibule 64) is cut away at both times, so that 199 is the yard's south
+     wall, flush with its neighbours (hall_side); its door sector 65 is the PINK side's recess, open at both times, its
+     frame face 201 the recess's back.
   3  the exit's: id's 162's leaf (BIGDOOR1). Doorway 3 (sector 162, frame face 701 toward the octagon's 160, id's
      yellow card lock; far face 700 into XA 161). Leans on the eve on The Chasm's far platform (CHASM_LEAN).
   4  the night room's door: id's BIGDOOR6 by name, no numeral; no doorway of its own (its far side NIGHT_FAR, 324 AFTER,
-     344 on the eve, the night room's west end). Hung on the eve in doorway 2 from the first tic: AFTER its old self
-     hangs there in Doom's manner, opening onto the night room.
+     344 on the eve, the night room's west end). Hung on the eve in doorway 1 from the first tic (HUNG0): AFTER its old
+     self hangs there in Doom's manner, opening onto the night room.
   5  The Chasm's door (id's BIGDOOR3), as before: leans on the eve in the cave 167, in plain view from door 174's arch.
-Every hinge doorway is made 32 deep face to face (map_hinge.deepen), its faces portal lines, its frame NO_TENYEAR.
+Every hinge doorway is made 32 deep face to face (map_hinge.deepen), its faces portal lines, its frame NO_TENYEAR; the
+PINK side's recess the same depth.
 
 The night room (night_room), the same room at both times, 320 by 256 at NIGHT (west of the exit's rooms, in the void
 between the cave 109 and the ledge 180), floor 16 (the exit's). Its passage (PASSAGES: 64 wide, plain) runs north from
@@ -47,7 +54,8 @@ south wall. AFTER: the usual night room (ajarmap.way_home's cells and look), the
 its east end, the night room's door's far side in its west end, both mouths HOME_MOUTH. On the eve the same room bare
 and lit, the brass frame's twin (230) a bare doorway.
 
-Ids: hinge doorways 131-133 AFTER / 151-153 on the eve (frame faces), far faces 321-323 / 341-343; the night room's
+Ids: hinge doorways 131, 133 AFTER / 151, 153 on the eve (frame faces), far faces 321, 323 / 341, 343 (321 / 341 the
+Flip's GREEN side), the Flip's PINK side 322 / 342; the night room's
 door's far side 324 / 344; the ten-year frame 121 / 141 (hinge.zs TEN_A, TEN_E); the brass frame 210 / 230; the way
 out's mouths 590 (AFTER only); The Chasm's door's far side 325 / 345, its far doorway 125 / 145; the found door's frame
 124 / 144, its far side 221 / 241 (RED's).
@@ -62,7 +70,7 @@ lever of the cause in its north wall, AFTER the gate (shut until the cause is 1)
 (secret_way: Exit_Secret, MAPINFO's secretnext MAP34).
 
 The parts check (parts(): the build fails unless it holds): each house flooded on foot from its places' seeds, the
-hinge doorways shut; on the eve four parts, W (with the cross-shaped hall, the console room and the cave), ST, HL and
+hinge doorways shut (the PINK side's recess is HL's); on the eve four parts, W (with the cross-shaped hall, the console room and the cave), ST, HL and
 XA + XB + NR; AFTER, id's doors taken as passable (148 from XA only), W with the cave by door 174, ST with its one-way
 teleporter to the cave (and so W), HL, XA + XB + NR (XB not back to XA). FR (the found room, its gate and the
 secret way, Ajar's own map) is a part of its own at both times, joined to the cave only by the found door's frame
@@ -87,28 +95,25 @@ SHIFT = H.SHIFT                  # AFTER is MAP10 + (SHIFT, 0), the eve MAP10 + 
 AFTER_N, EVE_N = H.AFTER_N, H.EVE_N
 HINGE, THEN_ID, FRAME0, FAR0 = H.HINGE, H.THEN_ID, H.FRAME0, H.FAR0
 DOORS = {1: dict(sector=44, frame=215, far=214, tex="BIGDOOR4"),
-         2: dict(sector=65, frame=201, far=202, tex="BIGDOOR4"),
          3: dict(sector=162, frame=701, far=700, tex="BIGDOOR1")}
+# doorway 2 as id built it: its door sector the Flip's PINK side's recess, its far face that side (hall_side), its yard
+# side (the vestibule YARD_MOUTH) cut away
+HALL = dict(sector=65, frame=201, far=202, tex="BIGDOOR4")
+STROBE_SLOW = 67                 # (UDMF's dLight_StrobeSlow, id's sector type 3)
+YARD_MOUTH = 64                  # 24 deep, between the yard 104 (line 199) and doorway 2's frame face 201
+YARD_SOUTH = (189, 199, 185)     # the yard's south wall, east to west (x 704..384, y -128): ASHWALL4 laid on unbroken
+FLIP = H.FLIP_N                  # the Flip: hinge.zs FLIP (6)
+FLIP_STORE, FLIP_HALL = 1, 2     # its sides: FAR0 + 1 (doorway 1's far face, the store), FAR0 + 2 (HALL's, the hall)
+# the face lines kept as they are by the eve's look and kept clear of its things (look27.apply, eve27.check)
+FACES = {1: DOORS[1], 2: dict(far=HALL["far"]), 3: DOORS[3]}
 NIGHT_DOOR = 4                   # the night room's door: hinge door 4 (no doorway of its own)
 NIGHT_FAR = FAR0 + NIGHT_DOOR    # 304: its far side, 324 AFTER, 344 on the eve
-HUNG0 = 2                        # the doorway the night room's door hangs in on the eve as the level begins
+HUNG0 = 1                        # the doorway the night room's door hangs in on the eve as the level begins
 # Where the doors lean on the eve as the level begins (MAP10's own coordinates, facing; the sector each must stand in);
-# door 3 in The Chasm (CHASM_LEAN)
-LEAN = {1: (-1344, -880, 180, 144),     # XA's room 144, facing west: seen from door 148's arch (x -1512..-1496)
-        2: (544, 1600, 270, 0),         # the store, facing south: seen from doorway 1's mouth (x 480..608, y 1448)
+# door 3 in The Chasm (CHASM_LEAN). The far side each is placed with: LEAN_FAR
+LEAN = {FLIP: (-1344, -880, 180, 144),  # the Flip: XA's room 144, facing west: seen from door 148's arch (x -1512..-1496)
         5: (-672, -1600, 90, 167)}      # The Chasm's door: the cave 167, facing north, toward door 174's arch
-
-
-def lean():
-    """LEAN as built: The Chasm's door in the study instead of the cave when the door's tests' D is on (eve27.py
-    study_lean, AJAR_DOORTEST27); the one place that says where it leans (the tests read it from the map)."""
-    out = dict(LEAN)
-    s = eve27.study_lean()
-    if s:
-        out[5] = s
-    return out
-
-
+LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 5: FAR0 + 5}
 MUSIC = C.MUSIC["MAP27"]         # the house AFTER plays MAP27's own (D_ROMER2), as before, not Refueling Base's
 
 # id's 30 shut sectors (the door sectors that stand shut as the map begins: rooms.txt of the outline)
@@ -118,7 +123,8 @@ EXIT_SECTOR = 149                # id's exit, cut away at both times (its switch
 BACK_PASSAGES = (78, 79, 80, 81, 85, 74, 75, 76)    # the store to the hall, the hall to the cross-shaped hall: cut away
 DEAD_SWITCH = 369                # id's switch for door 81 (in the store's bay 32): no special, the wall's own texture
 # the eve: every shut sector that is no hinge doorway and not cut away, an open arch or closet
-ARCHES = tuple(s for s in SHUT if s not in BACK_PASSAGES and s not in [d["sector"] for d in DOORS.values()])
+ARCHES = tuple(s for s in SHUT if s not in BACK_PASSAGES and s not in [d["sector"] for d in DOORS.values()]
+               and s != HALL["sector"])
 # the lines that open them from afar (they go inert on the eve): line -> what it opens
 TRIGGERS = {296: "the gun line for closet 6", 255: "the gun line for closet 15", 374: "the gun line for door 29",
             334: "the gun line for closet 37", 337: "the gun line for closet 52",
@@ -275,6 +281,8 @@ def eve_house(p):
         elif s in [d["sector"] for d in DOORS.values()]:
             n = next(n for n, d in DOORS.items() if d["sector"] == s)
             what = f"hinge doorway {n}"
+        elif s == HALL["sector"]:
+            what = f"the Flip's PINK side's recess, open at both times (doorway 2 as was; its yard side {YARD_MOUTH} cut away)"
         else:
             lines = [i for i, w in TRIGGERS.items() if w and str(s) in w.replace(",", " ").split()]
             what = f"open (ceiling {p.sectors[s]['heightceiling']})" + (f"; its trigger{'s' if len(lines) > 1 else ''} "
@@ -301,24 +309,24 @@ def eve_look(p):
         if s is not None:
             s["lightlevel"] = min(240, s["lightlevel"] + H.EVE_LIGHT)
     if look:
-        look27.apply(p, DOORS, look)
+        look27.apply(p, FACES, look)
         eve27.store_walls(p)                    # the store's bays by its idea (AJAR_STORE27, eve27.STORE): 0 nothing
-        eve27.dress(p, DOORS)                   # its own things (AJAR_THINGS27, eve27.TABLE): none, unless a row is on;
-                                                # The Chasm's door's tests (AJAR_DOORTEST27): none unless asked
+        eve27.dress(p, FACES)                   # its own things (AJAR_THINGS27, eve27.TABLE): none, unless a row is on
 
 
 def house(wadf, xl, eve):
     k = EVE_N if eve else AFTER_N
     dx = SHIFT * (2 if eve else 1)
     p = C.Piece(wadf, xl, HOUSE, k, dx, 0, start=not eve, music=MUSIC)
-    # id's exit and the two back passages are cut away at both times (first, while only id's things stand in the map:
-    # trim() takes out a thing by the sector it stands in)
-    gone = (EXIT_SECTOR,) + BACK_PASSAGES
+    # id's exit, the two back passages and doorway 2's yard side are cut away at both times (first, while only id's
+    # things stand in the map: trim() takes out a thing by the sector it stands in)
+    gone = (EXIT_SECTOR,) + BACK_PASSAGES + (YARD_MOUTH,)
     p.trim(sectors=[i for i in range(len(p.sectors)) if i not in gone])
     dead_switch(p)
     if eve:
         eve_rules(p)
     H.hinge_faces(p, eve, DOORS)
+    hall_side(p, eve)
     if eve:
         H.arches(p, ARCHES, DOORS)
         eve_house(p)
@@ -351,6 +359,41 @@ def house(wadf, xl, eve):
 
 
 EXIT_DOOR = 152
+
+
+def hall_side(p, eve):
+    """Doorway 2 walled, its far side the Flip's PINK side (the module's docstring): the yard's south wall laid on
+    unbroken over the vestibule's mouth (199, a wall of the yard since trim()); the door sector 65 open, a recess as
+    deep as a hinge doorway (map_hinge.deepen), its far face 202 the side's portal line (FlipFar(2): 302 + 20 t), the
+    door's special off it (hinge.zs FlipFaces sets the line's special and face AFTER; on the eve the Flip's own)."""
+    east, mid, west = (p.lines[i] for i in YARD_SOUTH)
+    assert "sideback" not in mid and p.sides[mid["sidefront"]]["texturemiddle"] == "ASHWALL4", "line 199 not a wall"
+    for line in (east, mid):
+        a, b = p.verts[line["v1"]], p.verts[line["v2"]]
+        assert a[1] == b[1] == -128 and a[0] > b[0], ("the yard's south wall", a, b)
+    off = 0
+    for line in (east, mid, west):                      # (each side its own: trim() made 199's)
+        sd = p.sides[line["sidefront"]]
+        sd["offsetx"] = off
+        a, b = p.verts[line["v1"]], p.verts[line["v2"]]
+        off += round(abs(a[0] - b[0]))
+    mid.pop("dontpegtop", None)
+    # id's slow strobe in the yard's strip before the wall took its dark from the vestibule (128); with the vestibule
+    # cut away it has no darker neighbour, and Doom then strobes it down to black: off, the strip steady at its light
+    yard = p.sectors[p.sides[mid["sidefront"]]["sector"]]
+    if yard.get("special") == STROBE_SLOW:
+        del yard["special"]
+    H.deepen(p, 2, HALL)
+    xid = FAR0 + FLIP_HALL + THEN_ID * (BEFORE if eve else THEN)
+    l = p.lines[HALL["far"]]
+    for k in [k for k in l if k == "special" or k.startswith("arg") or k in C.Piece.ACTIVATION
+              + ("monsteractivate", "blockmonsters", "playerpush", "monsterpush", "repeatspecial")]:
+        del l[k]
+    l.update(id=xid, special=156, arg0=xid - THEN_ID if eve else xid + THEN_ID, arg1=xid, arg2=1, arg3=1)
+    s = p.sectors[HALL["sector"]]
+    s["heightceiling"] = H.open_height(p, HALL["sector"])
+    p.notes.append(f"doorway 2 walled: lines {list(YARD_SOUTH)} the yard's south wall unbroken; sector {HALL['sector']} "
+                   f"the Flip's PINK side's recess (ceiling {s['heightceiling']}), line {HALL['far']} its far face {xid}")
 
 
 # --- the parts check -----------------------------------------------------------------------------------------------
@@ -592,6 +635,8 @@ def own_map():
         for when in (0, THEN, BEFORE):
             t.used(FRAME0 + n + THEN_ID * when, f"hinge door {n}'s doorway")
             t.used(FAR0 + n + THEN_ID * when, f"hinge door {n}'s far side")
+    for when in (0, THEN, BEFORE):
+        t.used(FAR0 + FLIP_HALL + THEN_ID * when, "the Flip's PINK side")
     for when in (THEN, BEFORE):
         t.used(TEN + THEN_ID * when, "the ten-year frame")
         t.used(FOUND_FRAME + THEN_ID * when, "the found door's frame")
@@ -608,17 +653,17 @@ def level(wadf, xl):
     pieces = [house(wadf, xl, False), house(wadf, xl, True), chasm(wadf, xl, False), chasm(wadf, xl, True)]
     eve = pieces[1]
     every = dict(skill1=True, skill2=True, skill3=True, skill4=True, skill5=True, single=True, coop=True, dm=True)
-    # the night room's door hung in doorway 2 on the eve from the first tic (24 in front of its frame face)
+    # the night room's door hung in doorway 1 on the eve from the first tic (24 in front of its frame face)
     l = eve.lines[DOORS[HUNG0]["frame"]]
     a, b = eve.verts[l["v1"]], eve.verts[l["v2"]]
     nx, ny = H.right(a, b)
     eve.things.append(dict(x=float((a[0] + b[0]) / 2 + nx * 24), y=float((a[1] + b[1]) / 2 + ny * 24), type=ajarmap.DOOR_T,
                            arg0=NIGHT_FAR, arg1=HINGE, arg2=FRAME0 + HUNG0 + THEN_ID * BEFORE, **every))
-    # doors 1, 2 and The Chasm's leaning in the house on the eve, door 3 in The Chasm
-    for n, (x, y, angle, sec) in lean().items():
+    # the Flip and The Chasm's door leaning in the house on the eve, door 3 in The Chasm
+    for n, (x, y, angle, sec) in LEAN.items():
         got = eve.sector_at((x + 2 * SHIFT, y))
         assert got == sec, f"door {n} leans in sector {got}, not {sec}"
-        eve.things.append(dict(x=float(x + 2 * SHIFT), y=float(y), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,
+        eve.things.append(dict(x=float(x + 2 * SHIFT), y=float(y), angle=angle, type=ajarmap.DOOR_T, arg0=LEAN_FAR[n],
                                arg1=HINGE, **every))
     ox, oy = 2 * SHIFT + CHASM_D[0], CHASM_D[1]
     for n, (x, y, angle) in CHASM_LEAN.items():

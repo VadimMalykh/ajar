@@ -82,9 +82,11 @@ CLOCKED = 10        # the clocked door's colour (AjarDoor.CLOCKED)
 TENYEAR = 11        # the ten-year door's (AjarDoor.TENYEAR): THEN to BEFORE
 SHADOW = 3          # AjarDoor args[3] of its other leaf
 NOW, THEN, BEFORE, AFTER = 0, 1, 2, 3       # (AFTER: then.zs T_AFTER; it lies at NOW minus the offset, SHIFT)
-SHIFT = {NOW: 0, THEN: 1, BEFORE: 2, AFTER: -1}     # each time's place: NOW + SHIFT x the offset
-LOOK = {NOW: 3, THEN: 2, BEFORE: 1, AFTER: 3}       # MAP11's looks: 3 Post Box, 2 Thaw, 1 (the third time's, bright); AFTER: NOW's (a map dresses it Doom's)
-LIGHT = {NOW: 120, THEN: 216, BEFORE: 240, AFTER: 96}
+SIDE = 4            # a side copy, THEN two days on (the quarter lab, Times(side=True); then.zs T_SIDE): where BEFORE lies
+SHIFT = {NOW: 0, THEN: 1, BEFORE: 2, AFTER: -1, SIDE: 2}     # each time's place: NOW + SHIFT x the offset
+ID_STEP = {NOW: 0, THEN: 1, BEFORE: 2, AFTER: 3, SIDE: 2}    # a copy's frame and far side ids: NOW's + ID_STEP x THEN_ID
+LOOK = {NOW: 3, THEN: 2, BEFORE: 1, AFTER: 3, SIDE: 2}       # MAP11's looks: 3 Post Box, 2 Thaw, 1 (the third time's, bright); AFTER: NOW's (a map dresses it Doom's)
+LIGHT = {NOW: 120, THEN: 216, BEFORE: 240, AFTER: 96, SIDE: 216}
 THEN_ID = 20        # a THEN frame's line id: its NOW twin's + THEN_ID
 OFF = (0, 4096)     # THEN is NOW shifted by this
 THEN_T, CAUSE_T, TARGET_T, EMITTER_T, BELT_T, MUSIC_T = 20180, 20181, 20182, 20183, 20184, 20185
@@ -129,6 +131,7 @@ class Copy:
     def __init__(self, times, when):
         self.m, self.times, self.when = times.m, times, when
         self.now, self.then, self.before, self.after = when == NOW, when == THEN, when == BEFORE, when == AFTER
+        self.side = when == SIDE
         self.dx, self.dy = times.off[0] * SHIFT[when], times.off[1] * SHIFT[when]
         self.look, self.light = LOOK[when], times.light[when]
 
@@ -159,8 +162,8 @@ class Copy:
         self.m.thing(x, y, type, **k)
 
     def fid(self, n):
-        """A frame's line id in this copy (AFTER: n + 3 x THEN_ID)."""
-        return n + THEN_ID * self.when
+        """A frame's line id in this copy (AFTER: n + 3 x THEN_ID; SIDE: n + 2 x THEN_ID)."""
+        return n + THEN_ID * ID_STEP[self.when]
 
     def frame(self, a, b, out, n, floor=0, twin=True, target=None, **k):
         """Frame n (n + THEN_ID THEN, n + 2 x THEN_ID BEFORE); its portal is
@@ -188,30 +191,36 @@ class Copy:
         """The line id of a colour's far side in this copy (Times.far):
         far_id(colour) NOW, + THEN_ID THEN, + 2 x THEN_ID BEFORE (then.zs,
         AjarHandler.FarAt)."""
-        return ajarmap.far_id(colour) + THEN_ID * self.when
+        return ajarmap.far_id(colour) + THEN_ID * ID_STEP[self.when]
 
 
 class Times:
-    def __init__(self, m, off=OFF, at=(0, 0), light=None, before=False, old=False, after=False):
+    def __init__(self, m, off=OFF, at=(0, 0), light=None, before=False, old=False, after=False, side=False):
         """`at`: a point of NOW (the AjarThen thing): a point is THEN if it
         lies more than half the offset from it, along the offset. `before`:
         a third copy, BEFORE, at twice the offset (args[2] of the AjarThen
         thing 3: a point past one and a half offsets is BEFORE). `old`: a
         colour door left hanging is an old door at every later time (args[3]
-        1). `after`: a copy AFTER, at NOW minus the offset (args[4] 1)."""
+        1). `after`: a copy AFTER, at NOW minus the offset (args[4] 1). `side`
+        (the quarter lab): a copy SIDE, THEN two days on, at twice the offset
+        where BEFORE would lie (args[2] 4; not with `before`); its ids are
+        NOW's + 2 x THEN_ID (ID_STEP)."""
+        assert not (before and side), "SIDE lies where BEFORE would"
         self.m, self.off = m, off
         self.light = dict(LIGHT, **(light or {}))
         self.now, self.then = Copy(self, NOW), Copy(self, THEN)
         self.before = Copy(self, BEFORE) if before else None
         self.after = Copy(self, AFTER) if after else None
-        self.copies = (self.now, self.then) + ((self.before,) if before else ()) + ((self.after,) if after else ())
+        self.side = Copy(self, SIDE) if side else None
+        self.copies = (self.now, self.then) + ((self.before,) if before else ()) + ((self.after,) if after else ()) \
+            + ((self.side,) if side else ())
         self.by = {c.when: c for c in self.copies}
         self.ids = {}                   # the frames' and far sides' line ids: what each is (check_ids)
-        args = off + ((3,) if before else ())
+        args = off + ((3,) if before else (4,) if side else ())
         if old:
-            args = off + (3 if before else 0, 1)
+            args = off + (3 if before else 4 if side else 0, 1)
         if after:
-            args = off + (3 if before else 0, 1 if old else 0, 1)
+            args = off + (3 if before else 4 if side else 0, 1 if old else 0, 1)
         m.thing(at[0], at[1], THEN_T, args=args)
 
     def used(self, line_id, what):
@@ -219,12 +228,12 @@ class Times:
         assert line_id not in self.ids, f"line id {line_id}: {self.ids[line_id]} and {what}"
         self.ids[line_id] = what
 
-    def _each(self, now, then, before=None, only=None, after=None):
+    def _each(self, now, then, before=None, only=None, after=None, side=None):
         """The copies a description is built in, each with its own differences:
-        `only` one time (NOW, THEN, BEFORE, AFTER) or several, and a copy's dict False
+        `only` one time (NOW, THEN, BEFORE, AFTER, SIDE) or several, and a copy's dict False
         leaves it out too."""
         for c in self.copies:
-            extra = (now, then, before, after)[c.when]
+            extra = (now, then, before, after, side)[c.when]
             if extra is not False and (only is None or c.when in (only if isinstance(only, tuple) else (only,))):
                 yield c, extra or {}
 
@@ -233,37 +242,38 @@ class Times:
         for c in self.copies:
             build(c)
 
-    def sector(self, poly, *, now=None, then=None, before=None, only=None, after=None, **k):
-        return [c.sector(poly, **dict(k, **extra)) for c, extra in self._each(now, then, before, only, after)]
+    def sector(self, poly, *, now=None, then=None, before=None, only=None, after=None, side=None, **k):
+        return [c.sector(poly, **dict(k, **extra)) for c, extra in self._each(now, then, before, only, after, side)]
 
-    def room(self, box, *, now=None, then=None, before=None, only=None, after=None, **k):
-        return self.sector(rect(*box), now=now, then=then, before=before, only=only, after=after, **k)
+    def room(self, box, *, now=None, then=None, before=None, only=None, after=None, side=None, **k):
+        return self.sector(rect(*box), now=now, then=then, before=before, only=only, after=after, side=side, **k)
 
-    def line(self, a, b, *, now=None, then=None, before=None, only=None, after=None, **k):
-        for c, extra in self._each(now, then, before, only, after):
+    def line(self, a, b, *, now=None, then=None, before=None, only=None, after=None, side=None, **k):
+        for c, extra in self._each(now, then, before, only, after, side):
             c.line(a, b, **dict(k, **extra))
 
     def cut(self, *pts, only=None):
         for c, _ in self._each(None, None, None, only):
             c.cut(*pts)
 
-    def frame(self, a, b, out, n, floor=0, *, only=None, now=None, then=None, before=None, after=None, **k):
+    def frame(self, a, b, out, n, floor=0, *, only=None, now=None, then=None, before=None, after=None, side=None, **k):
         """A twinned frame: n NOW, n + THEN_ID THEN (and n + 2 x THEN_ID
         BEFORE). With `only` one time (NOW, THEN or BEFORE) a frame in that
         copy alone, line id n, with no twin: it does not take the clocked
         door. With `only` several times, a frame at each of those, twinned."""
         alone = only is not None and not isinstance(only, tuple)
-        made = [c.when for c, _ in self._each(now, then, before, only, after)]
-        for c, extra in self._each(now, then, before, only, after):
+        made = [c.when for c, _ in self._each(now, then, before, only, after, side)]
+        for c, extra in self._each(now, then, before, only, after, side):
             other = [w for w in made if w != c.when]          # the dummy target: THEN's copy, or NOW's for THEN
-            target = None if alone or not other else n + THEN_ID * (THEN if THEN in other else other[0])
+            target = None if alone or not other else n + THEN_ID * ID_STEP[THEN if THEN in other else other[0]]
             c.frame(a, b, out, n, floor, twin=not alone, target=target, **dict(k, **extra))
 
     def opening(self, a, b, out, floor=0, *, only=None, **k):
         for c, _ in self._each(None, None, None, only):
             c.opening(a, b, out, floor, **k)
 
-    def far(self, a, b, out, colour, floor=0, target=None, *, now=None, then=None, before=None, after=None, **k):
+    def far(self, a, b, out, colour, floor=0, target=None, *, now=None, then=None, before=None, after=None, side=None,
+            **k):
         """A colour door's far side at every time, the same spot (Vadim,
         2026-11-26: a colour door joins places, never times). Line id
         far_id(colour) NOW, + THEN_ID THEN, + 2 x THEN_ID BEFORE
@@ -272,7 +282,7 @@ class Times:
         BEFORE on BEFORE's; the other copies stay shut. `target`: any portal
         line id as the dummy target (default: the copy THEN's, or NOW's for
         THEN). `now=`, `then=`, `before=`, `after=`: per-copy differences, as room(); AFTER: 260 + colour."""
-        for c, extra in self._each(now, then, before, None, after):
+        for c, extra in self._each(now, then, before, None, after, side):
             other = self.copies[0 if c.then else 1]
             self.used(c.far_line(colour), f"far side {colour}")
             ajarmap.recess(self.m, c.P(a), c.P(b), out, floor, c.far_line(colour),
@@ -395,17 +405,28 @@ class Times:
             c.frame(a, b, out, n, floor, **dict(k, **extra))
 
     # --- the machine's frame (MAP25, the after lab's MODE=12; PLAN.md, "MAP25: the machine is the way AFTER, in one step")
-    def machine_frame(self, a, b, out, n, floor=0, *, now=False, **k):
+    def machine_frame(self, a, b, out, n, floor=0, *, now=False, when=THEN, **k):
         """A machine's frame: n + THEN_ID THEN takes the clocked door only (CLOCK_MACHINE), and the clocked door hung
         there has its other leaf AFTER, in the frame at the same spot (n + 3 x THEN_ID, CLOCK_ONLY: nothing else goes
         into it, and USE at the leaf does not take it down: then.zs, MachineRefuses). `now`: a frame NOW at the same
-        spot too (line id n, no twin: it takes any door but the clocked one, which has no other time there)."""
+        spot too (line id n, no twin: it takes any door but the clocked one, which has no other time there). `when`
+        SIDE: the machine's frame SIDE instead (the quarter lab: the 15th)."""
         assert self.after, "a machine's frame reaches AFTER: Times(after=True)"
         k = dict(dict(trim=CLOCK_TRIM), **k)
-        self.then.frame(a, b, out, n, floor, target=self.after.fid(n), only=CLOCK_MACHINE, **k)
-        self.after.frame(a, b, out, n, floor, target=self.then.fid(n), only=CLOCK_ONLY, **k)
+        self.by[when].frame(a, b, out, n, floor, target=self.after.fid(n), only=CLOCK_MACHINE, **k)
+        self.after.frame(a, b, out, n, floor, target=self.by[when].fid(n), only=CLOCK_ONLY, **k)
         if now:
             self.now.frame(a, b, out, n, floor, twin=False, **{key: v for key, v in k.items() if key != "trim"})
+
+    # --- the rig (the quarter lab, tools/map_quarter.py; PLAN.md, "The quarter lab") -----------------------------------
+    def rig_frame(self, a, b, out, n, floor=0, *, trim=None, bare_trim=None, **k):
+        """The rig's frame: n + 2 x THEN_ID SIDE takes the clocked door only (CLOCK_RIG), and the clocked door hung there
+        has its other leaf THEN, two days back, in the frame at the same spot (n + THEN_ID, RIG_BARE: "not wired", it
+        takes no door; the leaf in it comes down as any: then.zs, RigFrame, RigBare). `trim`, `bare_trim`: their
+        surrounds (default the clock frame's)."""
+        assert self.side, "the rig joins SIDE to THEN: Times(side=True)"
+        self.side.frame(a, b, out, n, floor, target=self.then.fid(n), only=CLOCK_RIG, trim=trim or CLOCK_TRIM, **k)
+        self.then.frame(a, b, out, n, floor, target=self.side.fid(n), only=RIG_BARE, trim=bare_trim or CLOCK_TRIM, **k)
 
     def locked(self, x, y, tid):
         """The thing that says "Locked for the night." for every line that
@@ -545,6 +566,7 @@ CLOCK_TRIM = ("AJCKTR", "AJCKTF")       # ... and its trim (tools/gfx_then.py)
 CLOCK_MACHINE = 8                       # AjarFrame args[4]: a machine's frame THEN: the clocked door only, its other leaf
                                         # AFTER (then.zs, MachineFrame; Times.machine_frame)
 NO_TENYEAR = 9                          # AjarFrame args[4]: any door but the ten-year door (then.zs, ClockedRefuses; MAP24's frame A)
+CLOCK_RIG, RIG_BARE = 10, 11            # AjarFrame args[4]: the rig's frame SIDE, its bare twin THEN (then.zs; Times.rig_frame)
 LOCKED_T = 20186                        # AjarThenLocked (then.zs)
 AMBUSH_BOLTS, AMBUSH_CAUSE = 62, 63     # AjarAmbush causes (ajar.zs): a sector tag first open; a cause first set to a setting
 

@@ -177,6 +177,29 @@ door lab"), with old=True:
                 old self comes down with it: PLAN.md, "The old door rule,
                 mended", 2026-11-28)
 
+The blank door (the blank door lab, tools/map_blank.py; PLAN.md, "The blank
+door lab"), a door dict(blank=True, lean=region): it has no far side until it
+is cut. In the state (its last element: one entry for each blank door, in
+order of key) a blank is uncut (None) or cut at a frame id.
+  cut           one action: the player carries an uncut blank and is in the
+                region of an empty plain frame (not in `only` or `stays`, not
+                the home_frame, not a frame of home_chain): that frame is the
+                blank's far side for good. Nothing hangs or is swapped there
+                again (it is no frame any more), the blank stays carried, and
+                its home is that frame's region from then on
+  uncut         it is picked up, carried, taken through doors and down drops
+                as any door, but never hung or swapped in: cutting is all a
+                frame does with it
+  cut           it is a plain door whose home is its frame's region: hung,
+                unhinged, swapped; hung, it joins its frame's region and that
+                home both ways. With `pool` its far side is one more place a
+                Stray door may open onto while it hangs nowhere (an uncut one
+                has none); with `dash` a hung cut blank joins its frame and its
+                far side, whose leg end is the cut frame's id
+Not modelled with times (twins, befores and the like), a lift, a thief, a
+nailer or `old` (solve() refuses those), and it never makes a home_frame's way
+out (it has no `home`).
+
 Regions are places you can walk around freely. Walking, picking up a key and
 stepping through a hung door are free; pick up / hang / unhinge / swap cost
 one action each. Keys are never lost.
@@ -243,6 +266,21 @@ def _plain(p, c):
     return not p["doors"][c].get("clock") and "pair" not in p["doors"][c]
 
 
+def _blanks(p):
+    """The blank doors' keys, in order: the order of the state's last element."""
+    return tuple(c for c in sorted(p["doors"]) if p["doors"][c].get("blank"))
+
+
+def _cuttable(p, f):
+    """Whether a blank may be cut at frame f: a plain frame, no way out's, no time's."""
+    chain = p.get("home_chain", {})
+    special = set(p.get("only", {})) | set(p.get("stays", {})) | {p.get("home_frame")} | set(chain.get("frames", ()))
+    special |= {chain.get("secret", {}).get("frame")} | set(p.get("then_frames", ())) | set(p.get("before_frames", ()))
+    for k in SPANS:
+        special |= set(_twins(p, SPANS.index(k)))
+    return f not in special
+
+
 def _later(p, f):
     """The frames at f's spot at the later times, nearer now: a before frame's
     then and now twins, a then frame's now twin (see `old`)."""
@@ -285,17 +323,20 @@ def _moves(p, state, nailed=False):
     """Yields (cost, description, next state): what the player can be sure
     of doing. With `nailed`, instead, only what they can do if the nailer
     has not got there first."""
-    here, carried, locs, keys, thief, nails, car, lur, cs = state
+    here, carried, locs, keys, thief, nails, car, lur, cs, cut = state
     colours = sorted(p["doors"])
     where = dict(zip(colours, locs))
     nm = lambda c: p.get("names", {}).get(c, c)
     lures = p.get("lures", ())
     hung = _hung(p, where)
+    blanks = _blanks(p)
+    cutat = dict(zip(blanks, cut))                   # a blank door's far side (its cut frame), or None: uncut
+    spent = set(cut) - {None}
 
-    def out(region=here, carry=carried, at=car, **change):
+    def out(region=here, carry=carried, at=car, cuts=cut, **change):
         w = dict(where)
         w.update({int(k[1:]): v for k, v in change.items()})
-        return (region, carry, tuple(w[c] for c in colours), keys, thief, nails, at, lur, cs)
+        return (region, carry, tuple(w[c] for c in colours), keys, thief, nails, at, lur, cs, cuts)
 
     def moved(n, i, to):
         """State n with lure i come along to `to` (and done there)."""
@@ -310,7 +351,7 @@ def _moves(p, state, nailed=False):
 
     for k, region in p.get("keys", {}).items():
         if region == here and k not in keys:
-            yield 0, f"take key {k}", (here, carried, locs, tuple(sorted(keys + (k,))), thief, nails, car, lur, cs)
+            yield 0, f"take key {k}", (here, carried, locs, tuple(sorted(keys + (k,))), thief, nails, car, lur, cs, cut)
             if k in p.get("auto", ()):
                 return                               # it happens by itself, before anything else
     for a, b, *more in p["walk"]:
@@ -329,7 +370,7 @@ def _moves(p, state, nailed=False):
         again = p["thief"].get("respawn")              # another comes: killing it only drops what it carries
         if loot or not again:
             yield 0, "kill the thief" + (f" (it drops {nm(loot[0])})" if loot else ""), (
-                here, carried, tuple(w[c] for c in colours), keys, 1 if again else 0, nails, car, lur, cs)
+                here, carried, tuple(w[c] for c in colours), keys, 1 if again else 0, nails, car, lur, cs, cut)
     t = p.get("thief")
     if t and t.get("into") is not None and thief & 1 and (here == t["zone"] or here in t.get("sees", ())):
         if not any(loc == ("frame", t["into"]) for loc in where.values()):
@@ -343,13 +384,13 @@ def _moves(p, state, nailed=False):
                 ls = list(lur)
                 ls[i] = lu["home"]
                 yield 0, f"kill the {lu.get('name', 'monster')} (another comes to {lu['home']})", (
-                    here, carried, locs, keys, thief, nails, car, tuple(ls), cs)
+                    here, carried, locs, keys, thief, nails, car, tuple(ls), cs, cut)
         elif (here == lu["at"] and lu["key"] not in keys and all(k in keys for k in lu.get("needs", ""))
                 and where[lu["door"]] == ("frame", lu["frame"])):
             yield 0, f"through {nm(lu['door'])} to {lu['to']}, followed (key {lu['key']})", (
-                lu["to"], carried, locs, tuple(sorted(keys + (lu["key"],))), thief, nails, car, lur, cs)
+                lu["to"], carried, locs, tuple(sorted(keys + (lu["key"],))), thief, nails, car, lur, cs, cut)
     if nails and here in _zone(p["nailer"], keys):
-        yield 0, "kill the nailer", (here, carried, locs, keys, thief, 0, car, lur, cs)
+        yield 0, "kill the nailer", (here, carried, locs, keys, thief, 0, car, lur, cs, cut)
     for k, sg in p.get("sights", {}).items():
         if k in keys:
             continue
@@ -360,7 +401,7 @@ def _moves(p, state, nailed=False):
             ok = here == sg["at"] and any(all(where[c][0] == "frame" and where[c][1] in fs for c, fs in alt.items())
                                           for alt in sg["lines"])
         if ok:
-            yield 0, sg.get("say", f"set off {k}"), (here, carried, locs, tuple(sorted(keys + (k,))), thief, nails, car, lur, cs)
+            yield 0, sg.get("say", f"set off {k}"), (here, carried, locs, tuple(sorted(keys + (k,))), thief, nails, car, lur, cs, cut)
     for i, name in enumerate(sorted(p.get("causes", {}))):
         cz = p["causes"][name]
         how = None if here in cz.get("at", ()) else next(
@@ -370,7 +411,7 @@ def _moves(p, state, nailed=False):
             for st in cz["states"]:
                 if st != cs[i]:
                     yield 0, f"set the {name} to {st}" + (f" (shot through {nm(hung[how])} in {how})" if how else ""), (
-                        here, carried, locs, keys, thief, nails, car, lur, cs[:i] + (st,) + cs[i + 1:])
+                        here, carried, locs, keys, thief, nails, car, lur, cs[:i] + (st,) + cs[i + 1:], cut)
     lift = p.get("lift")
     if lift:
         stops = lift["floors"]
@@ -382,7 +423,7 @@ def _moves(p, state, nailed=False):
             if n != car:
                 yield 0, f"send the lift to {stops[n]}", out(at=n)
     dash = p.get("dash")
-    if dash and here == dash["at"] and _run(dash, hung) <= dash["limit"]:
+    if dash and here == dash["at"] and _run(dash, hung, {c: f for c, f in cutat.items() if f is not None}) <= dash["limit"]:
         yield 0, f"pull the lever and run to {dash['to']}", out(region=dash["to"])
     for f, c in hung.items():
         twin = p["doors"][c].get("pair")
@@ -396,6 +437,8 @@ def _moves(p, state, nailed=False):
             ends = (p["frames"][f], p["frames"][where[twin][1]])
         elif p["doors"][c].get("barred"):
             continue                                 # a rail before its far side: shots and sight, no walking
+        elif c in cutat:
+            ends = (p["frames"][f], p["frames"][cutat[c]])     # a cut blank: to the frame it was cut at
         else:
             ends = (p["frames"][f], _home(p, c, f))
         for a, b in (ends, ends[::-1]):
@@ -413,9 +456,13 @@ def _moves(p, state, nailed=False):
     span = _span(p, carried) if clock else 0
     ctw = _twins(p, span) if span else twins       # the frames the carried clocked door joins
     for f, region in p["frames"].items():
-        if region != here:
-            continue
+        if region != here or f in spent:
+            continue                                 # (a blank's far side: no frame any more)
         c = hung.get(f)
+        if carried in cutat and cutat[carried] is None:
+            if c is None and _cuttable(p, f):        # an uncut blank: cut here, or nothing
+                yield 1, f"cut {nm(carried)} at {f}", out(cuts=tuple(f if b == carried else x for b, x in cutat.items()))
+            continue
         if c is not None and p.get("old") and _plain(p, c) and where[c] != ("frame", f):
             continue                                 # an old door: rusted to its frame
         if (carried is not None and p.get("old") and _plain(p, carried)
@@ -456,15 +503,18 @@ def _moves(p, state, nailed=False):
 DOOR_STEP = 64      # what stepping through a hung door adds to a run
 
 
-def _run(dash, hung):
+def _run(dash, hung, far=None):
     """The shortest run from the lever to the shutter, in map units, by the
-    legs of `dash` and the doors that hang (`hung`: {frame id: colour})."""
+    legs of `dash` and the doors that hang (`hung`: {frame id: colour}).
+    `far`: {colour: its far side's leg end} where that is not 200 + colour
+    (a cut blank door: the frame it was cut at)."""
+    far = far or {}
     best, todo = {"lever": 0}, ["lever"]
     while todo:
         a = todo.pop()
         steps = [(y, d) for (x, y), d in dash["legs"].items() if x == a]
-        steps += [(200 + c, DOOR_STEP) for f, c in hung.items() if f == a and c not in dash.get("pairs", {})]
-        steps += [(f, DOOR_STEP) for f, c in hung.items() if 200 + c == a and c not in dash.get("pairs", {})]
+        steps += [(far.get(c, 200 + c), DOOR_STEP) for f, c in hung.items() if f == a and c not in dash.get("pairs", {})]
+        steps += [(f, DOOR_STEP) for f, c in hung.items() if far.get(c, 200 + c) == a and c not in dash.get("pairs", {})]
         twins = {c: f for f, c in hung.items()}      # a Pair, both leaves hung: frame to frame
         steps += [(twins[dash["pairs"][c]], DOOR_STEP) for f, c in hung.items()
                   if f == a and dash.get("pairs", {}).get(c) in twins]
@@ -518,7 +568,7 @@ def _won(p, s):
 def _luck(p, state):
     """Yields the states that the nailer being slow, or the draw of a Stray
     door, can turn `state` into."""
-    here, carried, locs, keys, thief, nails, car, lur, cs = state
+    here, carried, locs, keys, thief, nails, car, lur, cs, cut = state
     if nails:
         for _, _, n in _moves(p, state, True):
             yield n
@@ -529,9 +579,10 @@ def _luck(p, state):
     colours = sorted(p["doors"])
     where = dict(zip(colours, locs))
     hung = _hung(p, where)
+    cutat = dict(zip(_blanks(p), cut))
     for f, region in p["frames"].items():
-        if region != here:
-            continue
+        if region != here or f in cutat.values():
+            continue                                 # (a blank's far side takes no Stray door either)
         hands = [hung.get(f)]                       # what was swapped out, or nothing...
         if hands[0] is None:                         # ...or a door snatched up on the way
             hands += [c for c, loc in where.items() if loc == ("lean", here)]
@@ -543,13 +594,15 @@ def _luck(p, state):
             # door that hangs nowhere
             # (but not the room of a longer chain's third door: ajarmap.way_longer)
             shut = p.get("home_chain", {}).get("secret", {}).get("door")
-            for place in sorted(set(p["pool"]) | {p["doors"][k]["home"] for k in colours if w[k][0] != "frame" and k != shut and "home" in p["doors"][k]}):
-                yield (place, c, tuple(w[k] for k in colours), keys, thief, nails, car, lur, cs)
+            far = {p["doors"][k]["home"] for k in colours if w[k][0] != "frame" and k != shut and "home" in p["doors"][k]}
+            far |= {p["frames"][g] for k, g in cutat.items() if g is not None and w[k][0] != "frame"}     # a cut blank's
+            for place in sorted(set(p["pool"]) | far):
+                yield (place, c, tuple(w[k] for k in colours), keys, thief, nails, car, lur, cs, cut)
 
 
 def _thief(p, state):
     """Yields the states the thief can turn `state` into."""
-    here, carried, locs, keys, thief, nails, car, lur, cs = state
+    here, carried, locs, keys, thief, nails, car, lur, cs, cut = state
     if not thief & 1:
         return
     t = p["thief"]
@@ -560,7 +613,7 @@ def _thief(p, state):
     def out(**change):
         w = dict(where)
         w.update({int(k[1:]): v for k, v in change.items()})
-        return (here, carried, tuple(w[c] for c in colours), keys, thief, nails, car, lur, cs)
+        return (here, carried, tuple(w[c] for c in colours), keys, thief, nails, car, lur, cs, cut)
 
     takes, into = t.get("takes"), t.get("into")
     loot = next((c for c, loc in where.items() if loc == ("thief",)), None)
@@ -623,12 +676,18 @@ def solve(p):
         for c in colours:
             if p["doors"][c].get("clock") and "frame" in p["doors"][c] and p["doors"][c]["frame"] not in _twins(p, _span(p, c)):
                 raise ValueError("the clocked door hangs only in a frame with a twin")
+    blanks = _blanks(p)
+    if blanks:
+        if any(p.get(k) for k in ("twins", "befores", "then_frames", "before_frames", "old", "lift", "thief", "nailer")):
+            raise ValueError("the blank door is not modelled with times, an old door, a lift, a thief or a nailer")
+        if any("lean" not in p["doors"][c] for c in blanks):
+            raise ValueError("a blank door starts leaning (lean=region), uncut")
     start = (p["start"], None, tuple(
         ("frame", _now(p, d["frame"], d.get("span", 0)) if d.get("clock") else d["frame"]) if "frame" in d
         else ("thief",) if d.get("thief") else ("lean", d["lean"])
         for d in (p["doors"][c] for c in colours)), (), 1 if p.get("thief") else 0,
         0, p.get("lift", {}).get("at", 0), tuple(lu.get("home") for lu in p.get("lures", ())),
-        tuple(p["causes"][n]["start"] for n in sorted(p.get("causes", {}))))
+        tuple(p["causes"][n]["start"] for n in sorted(p.get("causes", {}))), tuple(None for _ in blanks))
     # the solution: the thief and the nailer do nothing in it, and no Stray door is used
     dist, prev, back = _search(p, start, False)
     wins = [s for s in dist if _won(p, s)]

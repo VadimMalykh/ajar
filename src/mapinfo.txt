@@ -551,10 +551,6 @@ DoomEdNums
 	20300 = AjarEve27
 	20301 = AjarEve27Wall
 	20302 = AjarEve27Solid
-	20303 = AjarEve27Flat       // the door's tests (AJAR_DOORTEST27): a flat sprite on the floor
-	20304 = AjarEve27Log        // ... the log page, read by USE
-	20305 = AjarEve27Lamp       // ... D, the study: a work lamp, its light on The Chasm's door
-	20306 = AjarEve27Glow       // ... D: the jar of slime among the finds, glowing
 }
 
 // MAP25's machine hall and the ledger at the brass frame (tools/map_opendoor_machine.py, src/zscript/ledger25.zs)
@@ -1137,4 +1133,70 @@ map JIGSAW "Ajar: the jigsaw wall lab"
 	sky1 = "SKY1", 0
 	music = ""
 	EventHandlers = "JigsawLock", "JigsawTest"
+}
+
+// MAP27's eve: its furniture's bodies (src/zscript/eve27body.zs, tools/gfx_eve27body.py: EDNUMS)
+DoomEdNums
+{
+	20320 = AjarEve27Part
+	20321 = AjarEve27PartWall
+	20322 = AjarEve27PartFlat
+}
+
+// The blank door lab (tools/map_blank.py; src/zscript/blank.zs the door, blanktest.zs the tests; PLAN.md, "The blank
+// door lab"): an unpainted door that takes the first empty frame it is put to as its far side, for good. MAP=BLANK
+// ./run.sh; MAP=BLANK MODE=1..5 tools/smoke.sh.
+map BLANK "Ajar: the blank door lab"
+{
+	next = "BLANK"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "BlankTest"
+}
+
+DoomEdNums
+{
+	20340 = AjarBlankPaint            // the blank door lab (blank.zs): a frame that paints a blank cut there
+}
+
+// The night lab (tools/map_night.py; src/zscript/night.zs the rules, nighttest.zs the tests; PLAN.md, "The night lab"):
+// lines by the clock, the bridge felled THEN, the stand. THEN the night of the 13th (its sky by a sky transfer), NOW
+// a quarter to noon. MAP=NIGHT ./run.sh; MAP=NIGHT MODE=1..7 tools/smoke.sh.
+map NIGHT "Ajar: the night lab"
+{
+	next = "NIGHT"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "AJ22SKY", 0
+	music = "AJM_DEAD"
+	EventHandlers = "AjarThenHandler", "AjarNight", "NightTest"
+}
+
+// The night lab's things (src/zscript/night.zs)
+DoomEdNums
+{
+	20380 = NightClock                // a stop's clock (or the master), THEN; it draws its NOW self
+	20381 = NightFixture              // a clock's winder (args[1] 0) or stop switch (1), THEN; its NOW self dead
+	20382 = NightFelled               // the bridge's long cause: felled THEN by its lever, for good
+	20383 = NightDeck                 // a deck at one time: its sectors go down when the cause is set
+	20384 = NightStand                // the stand: where a door leans, taken from the hands
+	20385 = NightLine                 // a line's shutter by the clock, and its hour plate
+}
+
+// The quarter lab (tools/map_quarter.py; then.zs's side copy SIDE and the rig, src/zscript/quarter.zs the stillness
+// and the minute, quartertest.zs the tests; PLAN.md, "The quarter lab"): MAP28's part 1. The hall AFTER, the 15th
+// (held while the clocked door hangs in the machine), the 13th, the rig's room NOW. MAP=QUARTER ./run.sh;
+// MAP=QUARTER MODE=1..n tools/smoke.sh. Music by time: then.zs's (NOW's and AFTER's the level's, THEN's AJM_AFTR).
+map QUARTER "Ajar: the quarter lab"
+{
+	next = "QUARTER"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarThenHandler", "QuarterScene", "AjarStillness", "QuarterTest"
 }

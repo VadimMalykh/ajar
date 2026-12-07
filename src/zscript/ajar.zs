@@ -63,6 +63,8 @@
 //    never times.
 //  * Lines 700 + a frame's id and 801..806 are the lamps of a route board
 //    (ajarmap.route_board; BoardTick).
+//  * A blank door (args[1] 14 or 15, blank.zs; the blank door lab): no far side (args[0] 0) until first put to an
+//    empty plain frame, which is its far side from then on, for good.
 //  * USE works a door or a frame from its own side only: a real press that
 //    reaches it through an opening (any line portal) does nothing (reach.zs).
 
@@ -245,14 +247,15 @@ class AjarDoor : Actor
 	bool Shut() { return IsPair() && frame && !args[0]; }
 	// Nobody can take it out of its frame: nailed, a fixed doorway, a Stray door once open, or an old door (rusted).
 	bool Stuck() { return nailer || (IsStray() && frame) || IsOld() || rusted; }
-	string BackTex() { return AjarHinge.IsHinge(self) ? AjarHinge.Back(self) : String.Format("AJDR%d", Colour()); }     // (a hinge door: hinge.zs)
-	string Label() { return AjarHinge.IsHinge(self) ? AjarHinge.Name(self) : names[Colour()]; }
+	string BackTex() { return AjarHinge.IsHinge(self) ? AjarHinge.Back(self) : AjarBlank.IsBlank(self) ? AjarBlank.Back(self) : String.Format("AJDR%d", Colour()); }     // (a hinge door: hinge.zs; a blank door: blank.zs)
+	string Label() { return AjarHinge.IsHinge(self) ? AjarHinge.Name(self) : AjarBlank.IsBlank(self) ? AjarBlank.Name(self) : names[Colour()]; }
 
 	void Show()
 	{
 		static const name spr[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6', 'AJD7', 'AJD8', 'AJD9', 'AJDT', 'AJDY' };
 		static const name nailedSpr[] = { 'AJN1', 'AJN1', 'AJN2', 'AJN3', 'AJN4', 'AJN5', 'AJN6', 'AJN7', 'AJN8', 'AJN9', 'AJNT', 'AJNY' };
 		if (AjarHinge.IsHinge(self)) { AjarHinge.ShowDoor(self); return; }     // a hinge door, or its old self (hinge.zs)
+		if (AjarBlank.IsBlank(self)) { AjarBlank.ShowDoor(self); return; }     // a blank door (blank.zs)
 		// a fixed doorway has no leaf; a shut one is drawn on its line. (An old self that made the way out, MAP24's old
 		// BLUE in the brass frame, stays to be seen: ComeHome)
 		if ((nailer == self && !IsOld()) || Shut() || oldShut) { Hide(); return; }
@@ -1245,6 +1248,7 @@ class AjarHandler : EventHandler
 
 	void UseFrame(AjarFrame f, Actor user)
 	{
+		if (AjarBlank.Uses(self, f, user)) return;     // an uncut blank door in the hand: cut at f, or refused (blank.zs)
 		if (f.door && (f.door.IsOld() || f.door.rusted))
 		{
 			// an old door (then.zs), a rusted leaf (MAP26): nobody takes it down or swaps it out; an old self AFTER, shut,
@@ -1351,6 +1355,7 @@ class AjarHandler : EventHandler
 
 	void TakeLeaning(AjarDoor d, Actor user)
 	{
+		if (AjarNight.FromStand(self, d, user)) return;     // a door on a stand: taken, or swapped for the one carried (night.zs)
 		if (carried)
 		{
 			Say("You can only carry one door.");
@@ -1365,7 +1370,8 @@ class AjarHandler : EventHandler
 		else if (d.IsClocked() && d.SpanFrom()) Say("The ten-year door. Hung in a frame, it opens\nonto the same frame ten years before (or after).");
 		else if (d.IsClocked()) Say("The clocked door. Hung in a frame, it opens\nonto the same frame at the other time.");
 		else if (d.IsPair()) Say("A leaf of the " .. d.Label() .. " pair: it opens onto its twin,\nwherever that hangs.");
-		else if (AjarHinge.IsFlip(d)) Say("The FLIP door. Hung, it opens onto ORANGE or TEAL:\neach time it is hung again, onto the other.");     // (the flip lab)
+		else if (AjarBlank.Uncut(d)) Say(AjarBlank.FIRST);     // (blank.zs)
+		else if (AjarHinge.IsFlip(d)) Say(String.Format("The FLIP door. Hung, it opens onto %s or %s:\neach time it is hung again, onto the other.", AjarHinge.FlipName(1), AjarHinge.FlipName(2)));     // (the flip lab; MAP27)
 		else Say("You pick up the " .. d.Label() .. " door.");
 	}
 
@@ -1398,7 +1404,7 @@ class AjarHandler : EventHandler
 		// the leak lab's, MAP25's and MAP34's fight's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs, map34.zs)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
-			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27"))
+			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27") && !(level.mapname ~== "QUARTER"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1443,6 +1449,7 @@ class AjarHandler : EventHandler
 			Link(ThenFar(d), 0, d.BackTex());      // its far side's copy THEN, on a map with two times (then.zs)
 			Link(FarCopy(d, AjarThen.T_BEFORE), 0, d.BackTex());     // ... and BEFORE, on a map with three
 			Link(FarCopy(d, AjarThen.T_AFTER), 0, d.BackTex());      // ... and AFTER, on a map with AFTER (the after lab)
+			Link(FarCopy(d, AjarThen.T_SIDE), 0, d.BackTex());       // ... and SIDE, on a map with a side copy (the quarter lab)
 			f = null;
 			if (d.args[2]) f = FindFrame(d.args[2]);
 			if (f && d.args[3]) d.nailer = d;
@@ -1687,6 +1694,9 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "HINGE") return;     // and the hinge lab (hingetest.zs)
 		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
+		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
+		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
+		if (level.mapname ~== "QUARTER") return;   // and the quarter lab (quartertest.zs)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);
@@ -4451,7 +4461,7 @@ class AjarStatusBar : BaseStatusBar
 		}
 		if (!h.carried) return;
 		// (the clocked door by its sprite: AJDR10 is the time door's, gfx_time.py, which shares its number)
-		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? "AJDYA0" : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
+		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? "AJDYA0" : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : AjarBlank.IsBlank(h.carried) ? AjarBlank.Back(h.carried) : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
 			DI_SCREEN_RIGHT_BOTTOM | DI_ITEM_RIGHT_BOTTOM, 1.0, (-1, -1), (1.5, 1.5));
 	}
 }

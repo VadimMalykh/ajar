@@ -22,17 +22,13 @@ The store (G6's room, HAND's "archive" place) has three ideas (PLAN.md, "MAP27: 
 rule, and G6's things: file for file main's), 1 the fitters' shop, 2 the reading carrels; unset: STORE. It governs the
 bays' walls (store_walls(), after look27.apply, whatever AJAR_THINGS27 says: a bay's back wall one whole picture of the
 idea, gfx_eve27.STORE_BACKS, its side walls the room's own AR) and G6's things in the hall (g6).
-
-The door's tests (PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)"): three ways to show that The Chasm's
-door goes to another world and not to another time, and a fourth, D, the study: the door in a room of its own where
-the Institute examines what lies behind it, by their own switch AJAR_DOORTEST27 (unset or 0: none, the level file for
-file as it was; a list of A, A2, B, C, D, D2): DOORTESTS below. Their things are checked with the rows' (check()).
 """
 import math
 import os
 import re
 
 import gfx_eve27 as A
+import gfx_eve27body as B
 
 ROWS = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "G13",
         "M1", "M2", "M3", "M4", "M5", "M6", "M7")
@@ -59,9 +55,7 @@ NAMES = {
     "M6": "the four columns' brass plate",
     "M7": "palms under the octagon's lights",
 }
-KINDS = {"free": 20300, "wall": 20301, "solid": 20302,       # src/mapinfo.txt
-         "flat": 20303, "log": 20304,                        # (the door's tests: a flat sprite on the floor, the log page,
-         "lamp": 20305, "glow": 20306}                       # D's work lamps, its glowing jar)
+KINDS = {"free": 20300, "wall": 20301, "solid": 20302}      # src/mapinfo.txt
 NOTES = []                              # for the build's summary
 STORE = 1                               # the store's idea (AJAR_STORE27 unset): Vadim's pick, 2026-12-06
 STORE_IDEAS = {0: "as it is: the stacks", 1: "the fitters' shop", 2: "the reading carrels"}
@@ -128,9 +122,7 @@ class Dress:
         return (a[0] + d[0] * at, a[1] + d[1] * at), (d[1], -d[0])
 
     # --- things ---
-    def put(self, key, kind, x, y, z=0, r=0, angle=0, scale=100, why=None, args=None, by=()):
-        """by: what of the check's must-stay-clear this thing may stand by, by design (the door's tests: the line and
-        its coil at The Chasm's door's foot)."""
+    def put(self, key, kind, x, y, z=0, r=0, angle=0, scale=100, why=None):
         frame = -1 if key is None else A.frame_of(key)
         h = 56
         if key is not None:
@@ -144,28 +136,24 @@ class Dress:
             t["arg1"] = scale
         if kind == "solid":
             t["arg2"], t["arg3"] = r, h
-        for k, v in (args or {}).items():
-            t[k] = v
-        if self.row and self.row not in ROWS:
-            t["arg4"] = 1                   # (a thing of the door's tests: eve27.zs)
         self.p.things.append(t)
-        self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=r, h=h, why=why, by=tuple(by)))
+        self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=r, h=h, why=why))
 
-    def wall(self, key, line, at=None, z=None, back=False, out=1, scale=100, kind="wall", args=None, by=()):
+    def wall(self, key, line, at=None, z=None, back=False, out=1, scale=100):
         """A picture on line's side (z: its foot over the floor; None: where it was drawn to hang)."""
         (x, y), (nx, ny) = self.on_line(line, at, back)
         if z is None:
             z = A.painted(key)[1]
-        self.put(key, kind, x + nx * out, y + ny * out, z, 0, math.degrees(math.atan2(ny, nx)), scale, args=args, by=by)
+        self.put(key, "wall", x + nx * out, y + ny * out, z, 0, math.degrees(math.atan2(ny, nx)), scale)
 
-    def against(self, key, line, at=None, r=16, back=False, kind="solid", scale=100, why=None, by=()):
+    def against(self, key, line, at=None, r=16, back=False, kind="solid", scale=100, why=None):
         """A piece of furniture standing with its back to line's side, its square (side 2 r) 2 out of the face."""
         (x, y), (nx, ny) = self.on_line(line, at, back)
         k = r * (abs(nx) + abs(ny)) + 2       # (an axis-aligned square's reach toward the wall)
-        self.put(key, kind, x + nx * k, y + ny * k, 0, r, math.degrees(math.atan2(ny, nx)), scale, why, by=by)
+        self.put(key, kind, x + nx * k, y + ny * k, 0, r, math.degrees(math.atan2(ny, nx)), scale, why)
 
-    def stand(self, key, x, y, r=16, kind="solid", angle=270, z=0, scale=100, why=None, by=()):
-        self.put(key, kind, x, y, z, r, angle, scale, why, by=by)
+    def stand(self, key, x, y, r=16, kind="solid", angle=270, z=0, scale=100, why=None):
+        self.put(key, kind, x, y, z, r, angle, scale, why)
 
     def body(self, key, x, y, z=0, angle=0, why=None):
         """A part of idea 1's workbench (gfx_eve27.BODY: sprite AJES; tools/store27.zs), at (x, y) of MAP10's, its foot
@@ -179,6 +167,24 @@ class Dress:
         self.p.things.append(t)
         self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=0, h=1 if kind == "flat" else im.h,
                                 why=why))
+
+    def part(self, key, x, y, z=0, angle=0, scale=100):
+        """A part of a piece's body (gfx_eve27body.PARTS: sprites AJEP.., src/zscript/eve27body.zs) at (x, y) of
+        MAP10's, its foot (a flat one: its middle) z over the floor, a wall or flat part facing `angle`; or, key
+        "art:<ART key>", a picture of gfx_eve27.ART standing upright as the body's face."""
+        if key.startswith("art:"):
+            self.put(key[4:], "wall", x, y, z, 0, angle, scale)
+            return
+        kind = B.KIND_OF[key]
+        t = dict(x=float(round(x + self.p.dx, 1)), y=float(round(y + self.p.dy, 1)), type=B.EDNUMS[kind],
+                 angle=int(round(angle)) % 360, arg0=B.PART_OF[key], **EVERY)
+        if z:
+            t["height"] = float(round(z, 1))
+        if scale != 100:
+            t["arg1"] = scale
+        self.p.things.append(t)
+        self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=0,
+                                h=1 if kind == "flat" else max(1, round(B.part(key).h * scale / 100)), why=None))
 
     # --- paint ---
     def paint(self, line, part, tex, ox=None, oy=None, back=False):
@@ -209,20 +215,76 @@ class Dress:
         self.painted.append((self.row, line, f"{part} {tex}"))
 
 
+# === bodies =======================================================================================================
+# A piece of furniture that has a depth in life stands as a body (gfx_eve27body: its top, front, ends, the things on
+# it; PLAN.md, "MAP27: the eve's furniture with depth, the signs smaller"), placed as the store's bench() places its
+# own: from its back's middle M (1 out of the wall, or the middle of a free-standing piece less half its depth), along
+# the wall t (u), out of it n (v). In the way: unseen solid blocks (AjarEve27Solid) over its footprint, axis-aligned
+# squares as every solid thing here, small enough not to reach the wall behind and close enough that nobody walks
+# between them; or `keep` (a free-standing piece whose old square already covers it): that square as it was.
+GAP = 1                                    # the body's back this far out of the wall
+BODIES = []                                # (row, name, x, y, angle): each body's middle and facing (the views, the notes)
+
+
+def furn(d, name, line=None, at=None, back=False, xy=None, angle=None, z=0, keep=None, solid=True):
+    F = B.furn(name)
+    W, D = F["W"], F["D"]
+    if line is not None:
+        (x, y), (nx, ny) = d.on_line(line, at, back)
+        mx, my = x + nx * GAP, y + ny * GAP
+    else:
+        a = math.radians(angle)
+        nx, ny = math.cos(a), math.sin(a)
+        mx, my = xy[0] - nx * D / 2, xy[1] - ny * D / 2
+    tx, ty = -ny, nx
+    an, at_ = math.degrees(math.atan2(ny, nx)), math.degrees(math.atan2(ty, tx))
+
+    def P(u, v):
+        return mx + tx * u + nx * v, my + ty * u + ny * v
+    for p in F["parts"]:
+        key, u, v, pz, face = p[:5]
+        d.part(key, *P(u, v), z + pz, at_ if face == "t" else an, p[5] if len(p) > 5 else 100)
+    if not solid:
+        pass                                   # (a piece that was a picture on the wall and stays out of the way)
+    elif keep:
+        d.put(None, "solid", *xy, 0, keep, 0)
+    else:
+        e = abs(nx) + abs(ny)                  # a square's reach along n (and along t) per unit of its half side
+        r = D / 2 / e
+        n = max(1, math.ceil((W - D / e) / (D / e)) + 1)
+        for k in range(n):
+            u = 0 if n == 1 else -W / 2 + D / 2 + k * (W - D) / (n - 1)
+            d.put(None, "solid", *P(u, D / 2), 0, max(1, round(r)), 0)     # (UDMF: an integer)
+    BODIES.append((d.row, name, *P(0, D / 2), round(an)))
+
+
 # === the rows =====================================================================================================
 # G1: the start room 134 (the porter's lodge: id's 136 its step, 135 its niche), the corridors 137, 138, 125 to 133
 # and 128, and the corridor south 123 (with 124 to the canteen). The ten-year frame's wall (line 78, the frame at x
 # -1360..-1296) and a quarter turn round the start (the room's middle) stay clear: everything in the room's north-west.
 def g1(d):
-    d.wall("keyboard", 598, 32, z=56)                       # the key board behind the desk (the north wall, x -1408..-1344)
-    d.against("desk", 598, 32, r=22)                        # the porter's desk, its back to it
+    d.wall("keyboard", 598, 32, z=40, scale=70)             # the key board behind the desk (the north wall, x -1408..-1344)
+    furn(d, "desk", 598, 32)                                # the porter's desk, its back to it
     d.wall("plate_lodge", 0, 120, z=100)                    # PORTER on the west wall, over the desk's end
-    d.wall("noticeboard", 79, 96, z=48)                     # the corridor south 123 (128 high): a notice board (x -448, y 1696)
-    d.against("bench", 79, 96, r=14)                        # a bench under it
-    d.wall("firepoint", 80, 64, z=0)                        # a fire point (x -768, y 1984)
+    d.wall("noticeboard", 79, 96, z=40, scale=70)           # the corridor south 123 (128 high): a notice board (x -448, y 1696)
+    furn(d, "bench", 79, 96)                                # a bench under it
+    d.wall("firepoint", 80, 64, z=0, scale=60)              # a fire point (x -768, y 1984)
     d.wall("warning", 5, 100, z=64)                         # MAP11's DO NOT OPEN ANYTHING (x -704, y 1444)
-    d.wall("passes", 6, 64, z=48)                           # MAP18's PASSES MUST BE SHOWN (x -512, y 1408)
-    d.wall("safety", 82, 32, z=48)                          # MAP18's SAFETY FIRST (x -448, y 2016)
+    sign(d, "passes", 6, 64)                                # MAP18's PASSES MUST BE SHOWN (x -512, y 1408)
+    sign(d, "safety", 82, 32)                               # MAP18's SAFETY FIRST (x -448, y 2016)
+
+
+# the signs and charts drawn for MAP17's and MAP18's walls (look4) were hung here at their size there, larger than a
+# door (Vadim, 2026-12-06: "This could be smaller"): at these hundredths, their middle SIGN_MID over the floor (the
+# eye is at 41)
+SIGNS = {"passes": 58, "safety": 55, "output": 58, "tests": 58, "boilerhouse": 58, "goggles": 58, "furnace": 58,
+         "rota": 60, "recorder": 60}
+SIGN_MID = 48
+
+
+def sign(d, key, line, at=None):
+    s = SIGNS[key]
+    d.wall(key, line, at, z=round(SIGN_MID - A.painted(key)[0].h * s / 200), scale=s)
 
 
 # G2: the tall room 24 as the canteen (its mouth 46 from the yard, the alcove to corridor 124): tables with their
@@ -233,11 +295,11 @@ CANTEEN_TABLES = ((-164, 1500), (-164, 1620), (-164, 2148), (-36, 2148), (92, 21
 
 def g2(d):
     for x, y in CANTEEN_TABLES:
-        d.stand("tableset", x, y, r=28)
-    d.wall("counter", 813, 96, z=0)                          # the counter (x 256, y 2144), the urn at its end
-    d.wall("menu", 813, 96, z=100)
+        furn(d, "tableset", xy=(x, y), angle=270, keep=28)    # (its length east-west, a bench north and south)
+    furn(d, "counter", 813, 96)                              # the counter (x 256, y 2144), the urn at its end
+    d.wall("menu", 813, 96, z=64, scale=70)
     d.wall("pans", 816, 448, z=96)                           # pans on a rail (the north wall, x 192)
-    d.wall("rota", 811, 128)                                 # the shift rota (the west wall, y 1600)
+    sign(d, "rota", 811, 128)                                # the shift rota (the west wall, y 1600)
     d.wall("plate_canteen", 815, 96, z=120)                  # CANTEEN (the alcove's north, x -256, y 2144)
 
 
@@ -251,7 +313,7 @@ def m1(d):
 # G3: the pool cave as the cistern: the pump set and its pipes on the dry walk 119 (against its south-east wall 556),
 # the gauge board; the water as it is (FWATER1: the Institute has no still water of its own, MAP20's is FWATER1)
 def g3(d):
-    d.against("pump", 556, 300, r=26)
+    furn(d, "pump", 556, 300)
     d.wall("pipes", 556, 150, z=64)
     d.wall("pipes", 556, 410, z=64)
     d.wall("gauges", 556, 220, z=0, scale=80)               # (the walk is 128 high)
@@ -294,9 +356,9 @@ def g4(d):
     for line, at in POD_BACKS:
         d.wall("coats", line, at, z=52)                     # (a pod is 128 high)
     for line, at in POD_COUNTERS:
-        d.against("countershort", line, at, r=15)
-    d.against("bench", 37, None, r=14)
-    d.against("bench", 26, None, r=14)
+        furn(d, "countershort", line, at)
+    furn(d, "bench", 37)
+    furn(d, "bench", 26)
     d.wall("plate_cloaks", 553, 128, z=96)                   # CLOAKS on pod 113's outer wall, toward the hall's north
     for s in (95,):
         d.p.sectors[s]["textureceiling"] = "AJEVKR"
@@ -305,9 +367,9 @@ def g4(d):
 
 # G5: the yard 40, 41, 103, 104, 105 as the gallery: benches at long intervals along its walls, nothing in its middle
 def g5(d):
-    d.against("bench", 186, 300, r=14)                       # the west wall (x 384, y 204)
-    d.against("bench", 868, 240, r=14)                       # the east wall (y 528)
-    d.against("bench", 867, 300, r=14)                       # (y 1076)
+    furn(d, "bench", 186, 300)                               # the west wall (x 384, y 204)
+    furn(d, "bench", 868, 240)                               # the east wall (y 528)
+    furn(d, "bench", 867, 300)                               # (y 1076)
 
 
 YARD_EAST = (877, 867, 881, 868, 873)                     # the yard's east wall, x 704, north to south (877, 881 posts)
@@ -325,8 +387,8 @@ def m3(d):
 
 
 # G6: the store 0 and its bays: a number stencilled over each bay's mouth (on the store's side, over the bay's
-# lintel), a card index cabinet, the library ladder, a trolley of box files; nothing where door 2 leans (544, 1600)
-# or at doorway 1's mouth
+# lintel), a card index cabinet, the library ladder, a trolley of box files; nothing at doorway 1's mouth
+# (where door 2 leaned, (544, 1600), before the Flip: kept clear as it was)
 BAYS = (312, 313, 314, 316, 317, 318, 324,                # the north row, west to east
         325, 326, 386, 387,                               # the east side, north to south (327: the way east, no bay)
         384, 383, 380,                                    # the south side, east to west
@@ -341,7 +403,7 @@ def g6(d):
         d.wall(f"bay{n}", line, None, z=92)
     BENCHLESS.clear()
     if idea == 0:
-        d.against("cardcab", 252, 64, r=20)                   # the card index cabinet (y 1920, x 1024)
+        furn(d, "cardcab", 252, 64)                           # the card index cabinet (y 1920, x 1024)
         d.wall("cardindex", 244, 64)                          # MAP11's wall of small drawers (y 1920, x 768)
         d.wall("ladder", 264, 40, z=0)                        # the ladder against a stack (y 1664, x 1320)
         d.against("trolley", 363, 64, r=20)                   # a trolley of box files (y 1472, x 1344)
@@ -350,13 +412,15 @@ def g6(d):
         for n, line in enumerate(BAYS, 1):                    # a workbench in each bay with a back wall
             if BACKS.get(line) is not None and line != SEALED:
                 bench(d, n, BACKS[line], W)
-        d.against("trestles", 252, 64, r=24)                  # trestles and a plank (y 1920, x 1024: the cabinet's place)
-        d.wall("timberrack", 244, 64, z=0)                    # the timber rack (y 1920, x 768: the drawers' place)
-        d.against("partstrolley", 363, 64, r=20)              # the parts trolley (y 1472, x 1344: the trolley's place)
+        furn(d, "trestles", 252, 74)                          # trestles and a plank (y 1920, x 1014: 10 west of the
+                                                              # cabinet's place, 32 clear of view 87's camera)
+        furn(d, "timberrack", 244, 64, solid=False)           # the timber rack (y 1920, x 768: the drawers' place); not
+                                                              # solid, as it was (blocks 22 deep there cut a way, the check)
+        furn(d, "partstrolley", 363, 64)                      # the parts trolley (y 1472, x 1344: the trolley's place)
         d.wall("plate_fitters", 252, 64, z=104)               # FITTERS over the trestles
         d.wall("notice_tools", 278, 64)                       # RETURN TOOLS TO THE BOARD (y 1920, x 1344)
     else:                                                     # the reading carrels
-        d.against("cardcab", 252, 64, r=20)
+        furn(d, "cardcab", 252, 64)
         d.wall("cardindex", 244, 64)
         d.wall("plate_records", 252, 64, z=104)               # RECORDS over the card cabinet
         d.wall("notice_silence", 278, 64)                     # SILENCE (y 1920, x 1344)
@@ -496,10 +560,10 @@ def m4(d):
 # G7: the store's east room 26 (with 27 to 30) as the reading room (72 high): the reading table with its lamp, two
 # card cabinets, box files; nothing in the ways from doors 29 and 28
 def g7(d):
-    d.stand("readtable", 2210, 1472, r=26)                    # the east side, against the wall x 2240
-    d.against("cardcab", 1000, 248, r=20)                     # the north wall (x 2200)
-    d.against("cardcab", 1002, 40, r=20)                      # the south wall (x 2200)
-    d.wall("boxfiles", 996, 120, z=0, scale=55)               # the box files on the middle block's south face
+    furn(d, "readtable", xy=(2210, 1472), angle=180, keep=26)  # the east side, its length along the wall x 2240
+    furn(d, "cardcab", 1000, 248)                             # the north wall (x 2200)
+    furn(d, "cardcab", 1002, 40)                              # the south wall (x 2200)
+    furn(d, "boxfiles", 996, 120)                             # the box files on the middle block's south face
     d.wall("plate_reading", 997, 64, z=36)                    # READING ROOM on its east face
 
 
@@ -509,9 +573,9 @@ def g7(d):
 def g8(d):
     for x in (1200, 1400, 1600):
         d.stand("instrument", x, -850, r=12)
-    d.against("bench", 415, None, r=14)
-    d.wall("blackboard", 409, 224, z=64)
-    d.wall("tests", 476, 128)
+    furn(d, "bench", 415)
+    d.wall("blackboard", 409, 224, z=34, scale=75)
+    sign(d, "tests", 476, 128)
     d.wall("plate_trials", 398, 256, z=120)
 
 
@@ -531,9 +595,9 @@ def m5(d):
 # G9: the cross hall 58, its lobby 60 (61) and the small room 70 (71, 72): benches along the cross hall's west arm,
 # a glass display case in the lobby; room 70 keeps id's four green pillars
 def g9(d):
-    d.against("bench", 448, 420, r=14)                        # x 576, y -1500
-    d.against("bench", 448, 160, r=14)                        # y -1760
-    d.against("case", 593, 96, r=24)                          # the lobby's south wall (x 160)
+    furn(d, "bench", 448, 420)                                # x 576, y -1500
+    furn(d, "bench", 448, 160)                                # y -1760
+    furn(d, "case", 593, 96)                                  # the lobby's south wall (x 160)
 
 
 def m6(d):
@@ -544,18 +608,18 @@ def m6(d):
 # G10: the console room 55 (54, 56, 57, 59, 100, 101) as the control room: the switchboard and the chart recorder
 # on the west wall, instrument cabinets on the east, a desk on the steps by the console; the lift 59 clear
 def g10(d):
-    d.wall("switchboard", 500, 300, z=0)
-    d.wall("recorder", 500, 180)
-    d.wall("cabinet", 504, 64, z=0)
-    d.wall("cabinet", 504, 150, z=0)
-    d.stand("deskbare", 200, -110, r=16)
+    furn(d, "switchboard", 500, 300)
+    sign(d, "recorder", 500, 180)
+    furn(d, "cabinet", 504, 64)
+    furn(d, "cabinet", 504, 150)
+    furn(d, "deskbare", xy=(200, -110), angle=270)
     d.wall("plate_control", 501, 96, z=120)
 
 
 # G11: the octagon 158 (157, 160 to 166) as the waiting hall: a bench on two walls, the floor open
 def g11(d):
-    d.against("bench", 59, 144, r=14)                         # the north wall (y -256)
-    d.against("bench", 45, 96, r=14)                          # the east wall (x -256)
+    furn(d, "bench", 59, 144)                                 # the north wall (y -256)
+    furn(d, "bench", 45, 96)                                  # the east wall (x -256)
 
 
 LIT = ((-704, -792), (-448, -992))                         # M7: the octagon's lit squares 157, 163 (their middles)
@@ -571,24 +635,24 @@ def m7(d):
 def g12(d):
     d.against("boiler", 580, None, r=28)                      # the round cave 109's east wall
     d.against("boiler", 150, None, r=28)                      # its south-east wall
-    d.against("coal", 152, None, r=24)                        # its west wall
-    d.wall("boilerhouse", 533, None)
-    d.wall("goggles", 149, None)
-    d.wall("furnace", 532, None)
-    d.wall("lathe", 147, None, z=0)
-    d.against("drums", 577, None, r=24)                       # 118's north wall
+    furn(d, "coal", 152)                                      # its west wall
+    sign(d, "boilerhouse", 533)
+    sign(d, "goggles", 149)
+    sign(d, "furnace", 532)
+    furn(d, "lathe", 147)
+    furn(d, "drums", 577)                                     # 118's north wall
     d.wall("pipes", 564, 128, z=20)                           # the way 117: pipes on its west wall
-    d.against("workbench", 569, None, r=28)                   # and the workbench on its east
+    furn(d, "workbench", 569)                                 # and the workbench on its east
 
 
 # G13: the exit's rooms 141 to 148 as the offices: a desk, a coat stand, filing, the output chart, the plate; nothing
-# near door 1's lean (-1344, -880), nothing in XB's way or the passage to the night room
+# near the Flip's lean (-1344, -880; door 1's before it), nothing in XB's way or the passage to the night room
 def g13(d):
-    d.wall("desk", 711, 110, z=0)                             # against the west wall (x -1472, y -1106): the walk from
-                                                              # doorway 3's far side north to door 148 passes x -1420
+    furn(d, "desk", 711, 110)                                 # against the west wall (x -1472, y -1106), standing out of it
     d.stand("coatstand", -1460, -1200, r=10)
-    d.wall("filing", 702, 48)
-    d.wall("output", 711, 260)
+    furn(d, "filing", 702, 52, z=2)                           # (52, not 48: its end clear of the west wall, its blocks
+                                                              # 96 from the Flip's lean)
+    sign(d, "output", 711, 260)
     d.wall("plate_offices", 702, 150, z=120)
 
 
@@ -611,227 +675,31 @@ ROW_SECTORS = {
     "G11": (157, 158, 160, 161, 162, 163, 164, 165, 166), "M7": (157, 163),
     "G12": (117, 118, 109, 156, 150, 155, 154, 153, 167, 168, 169, 170, 171, 173, 179, 180, 184, 185),
     "G13": (141, 142, 143, 144, 145, 146, 147, 148),
-    "DA": (167,), "DC": (134,), "DD": (54, 55, 56, 57),    # the door's tests
 }
 
 
 def dress(p, doors):
-    """The eve's house piece p, its things by the switch and the door's tests by theirs (doortests); nothing at all
-    when no row and no test is on. Then check()."""
-    NOTES.clear()
+    """The eve's house piece p, its things by the switch; nothing at all when no row is on. Then check()."""
     on = setting()
-    tests = doortest_setting()
-    if not on and not tests:
+    if not on:
         return None
     d = Dress(p)
+    BODIES.clear()
     for r in ROWS:
         if r in on:
             d.row = r
             ROW_FN[r](d)
-    for part in DOORTESTS:
-        if part in tests:
-            d.row = "D" + part
-            DOORTEST_FN[part](d, tests)
-    if tests:
-        p.sectors[DOORTEST_SECTOR]["user_doortest27"] = doortest_bits(tests)
-    if "D" in tests:                    # (where The Chasm's door leans: for the tests, map27test.zs ChasmLean)
-        p.sectors[DOORTEST_SECTOR]["user_doorleanx"], p.sectors[DOORTEST_SECTOR]["user_doorleany"] = STUDY_LEAN[:2]
     check(d, doors)
+    solid = sum(1 for t in d.placed if t["kind"] == "solid")
     if BENCHLESS:
         NOTES.append(f"MAP27 the store: no bench in bays {', '.join(f'{n} ({why})' for n, why in BENCHLESS)}")
-    if on:
-        mine = [t for t in d.placed if t["row"] in ROWS]
-        solid = sum(1 for t in mine if t["kind"] == "solid")
-        NOTES.append(f"MAP27 the eve's things: AJAR_THINGS27={os.environ.get('AJAR_THINGS27', '(unset: the table)')}; "
-                     f"rows on {', '.join(r for r in ROWS if r in on)}; {len(mine)} things ({solid} solid), "
-                     f"{sum(1 for q in d.painted if q[0] in ROWS)} paints; the check: clear")
-    if tests:
-        mine = [t for t in d.placed if t["row"] not in ROWS]
-        NOTES.append(f"MAP27 the door's tests: AJAR_DOORTEST27={os.environ.get('AJAR_DOORTEST27')}; "
-                     + "; ".join(f"{k} {sum(1 for t in mine if t['row'] == 'D' + k)} things" for k in DOORTESTS if k in tests)
-                     + f" (log {2 if tests & {'A2', 'D2'} else 1 if tests & {'A', 'D'} else '-'}); sector {DOORTEST_SECTOR}'s "
-                     f"user_doortest27 {doortest_bits(tests)}"
-                     + (f"; The Chasm's door leans in the study at {STUDY_LEAN[:2]} (sector {STUDY_LEAN[3]})" if "D" in tests else "")
-                     + "; the check: clear")
+    NOTES.append(f"MAP27 the eve's things: AJAR_THINGS27={os.environ.get('AJAR_THINGS27', '(unset: the table)')}; "
+                 f"rows on {', '.join(r for r in ROWS if r in on)}; {len(d.placed)} things ({solid} solid), "
+                 f"{len(d.painted)} paints; the check: clear")
+    NOTES.append(f"MAP27 the eve's furniture: {len(BODIES)} bodies ("
+                 + ", ".join(f"{k} {sum(1 for b in BODIES if b[1] == k)}" for k in dict.fromkeys(b[1] for b in BODIES))
+                 + f"), {sum(1 for t in d.placed if (t['key'] or '') in B.KIND_OF)} parts of AJEP..")
     return d
-
-
-# === The Chasm's door: the Institute's tests of it (PLAN.md, "MAP27: the door's tests, the board (built 2026-12-06)")
-# Three things to see on the eve, by the switch AJAR_DOORTEST27 (unset or 0: none, the level file for file as it
-# was; else a list of A, A2, B, C: A the test station with log 1, A2 the same with log 2):
-#   A  the test station in the cave 167 (on the eve the Institute's cellar), where The Chasm's door leans (map_vacant
-#      LEAN 5: (-672, -1600), facing north): against the cave's east wall (line 754, x -512, y -1520..-1664) the test
-#      table with its two clocks (solid r 20), over it the log page (USE: its entries in turn, eve27.zs AjarEve27Log),
-#      south of it the line reel on its stand, and its line on the floor (a flat sprite) to the door's foot, coiled there
-#   B  two gauges clamped on the door itself: nothing placed here; the eve's sector DOORTEST_SECTOR says so
-#      (user_doortest27) and hinge.zs shows The Chasm's door on the eve as AJHG (gfx_eve27.gauges) leaning, hung and in
-#      the hand
-#   C  the time ruler on the start room's west wall (line 0, x -1408), beside the ten-year frame's corner
-#   D  the study (D2: with the log's second text): The Chasm's door leans in the console room instead, under two work
-#      lamps, A's station beside it (A and D are not built together: one station), the finds' table, the sketches,
-#      the expedition's rack (dd below)
-DOORTESTS = ("A", "B", "C", "D")
-DOORTEST_SECTOR = 134                     # the eve's start room (look27.LOOK_SECTOR's): its user_doortest27, the bits
-LOG_TEXTS = 2                             # (eve27.zs AjarEve27Log: version 1, four entries; version 2, one)
-STATION_WALL, STATION_AT = 754, 72        # A: the cave's east wall, 72 from its north end: y -1592
-REEL = (-540, -1644)                      # A: the reel's foot (the line begins there)
-DOOR5_FOOT = (-624, -1590)                # A: where the line ends, coiled: before the leaning door's face, by its east end
-RULER_WALL, RULER_AT = 0, 86              # C: the start room's west wall, 86 from its south end: y 2134 (98 from the
-                                          # ten-year frame's west end: CLEAR)
-
-
-def doortest_setting():
-    """The door's tests on, by AJAR_DOORTEST27: a set of A, A2, B, C, D, D2 (A2, D2: A, D with the log's second text)."""
-    v = (os.environ.get("AJAR_DOORTEST27") or "").strip()
-    if v in ("", "0"):
-        return set()
-    on = {k.strip().upper() for k in v.split(",") if k.strip()}
-    bad = on - {"A", "A2", "B", "C", "D", "D2"}
-    if bad:
-        raise ValueError(f"AJAR_DOORTEST27: no part {sorted(bad)} (parts: A, A2, B, C, D, D2)")
-    for k in ("A", "D"):
-        if k + "2" in on:
-            on.add(k)
-    if "A" in on and "D" in on:
-        raise ValueError("AJAR_DOORTEST27: A and D together: the station stands in the cave (A) or in the study (D)")
-    return on
-
-
-def doortest_bits(on):
-    return ((1 if on & {"A", "D"} else 0) | (2 if on & {"A2", "D2"} else 0) | (4 if "B" in on else 0) | (8 if "C" in on else 0)
-            | (16 if "D" in on else 0))
-
-
-# A's one exception to the check: the cave's east wall (x -512) has id's lift 176 (x -448..-320, y -1600..-1408; lines
-# 587, 588) 64 behind it, through solid wall, a room of its own reached from 175 only: within 96 as the crow flies, out
-# of every way and every sight of it. The table, the page and the reel may stand by those two lines (and only those).
-BEHIND_WALL = ("a lift (line 587)", "a lift (line 588)")
-
-
-def dt_table(d, line, at, size, parts, blocks, by=()):
-    """One of the door's tests' tables as a body, after the store's workbench (bench(): a flat top, an upright front,
-    back and two ends, its solid part unseen blocks; but with the eve's own things, AjarEve27...): against line's side
-    at `at` along it, size (W along the wall, D deep, H high), parts the pictures (top, front, back, end), blocks the
-    unseen blocks' middles along it (u) and their radius. Returns P(u, v): the point u along the wall from the table's
-    middle and v out of the wall, for what stands on it."""
-    W, D, H = size
-    top, front, back, end = parts
-    (mx, my), (nx, ny) = d.on_line(line, at)
-    tx, ty = -ny, nx
-    an, at_ = math.degrees(math.atan2(ny, nx)), math.degrees(math.atan2(ty, tx))
-
-    def P(u, v):
-        return mx + tx * u + nx * v, my + ty * u + ny * v
-    d.put(top, "flat", *P(0, D / 2 + 0.5), H, 0, an, by=by)     # (a flat sprite's picture runs across its angle)
-    d.put(front, "wall", *P(0, D + 0.5), 0, 0, an, by=by)
-    d.put(back, "wall", *P(0, 1.5), 0, 0, an, by=by)
-    for s in (-1, 1):
-        d.put(end, "wall", *P(s * (W / 2 - 0.5), D / 2 + 0.5), 0, 0, at_, by=by)
-    us, r = blocks
-    for u in us:
-        d.put(None, "solid", *P(u, r + 2), 0, r, an, by=by)
-    return P
-
-
-ST_PARTS = ("dt_st_top", "dt_st_front", "dt_st_back", "dt_st_end")
-ST_BLOCKS = ((-12, 12), 12)                 # two blocks r 12: the table's 48 by 28 (24 + 2 out)
-FT_PARTS = ("dt_ft_top", "dt_ft_front", "dt_ft_back", "dt_ft_end")
-FT_BLOCKS = ((-50, -17, 17, 50), 16)        # four blocks r 16: the trestle table's 132 by 32 (2 to 34 out)
-
-
-def station_table(d, line, at, by=()):
-    """A's table with its two clocks standing on it (the right-hand one, as seen from the front, with the strap)."""
-    P = dt_table(d, line, at, (A.ST_W, A.ST_D, A.ST_H), ST_PARTS, ST_BLOCKS, by)
-    (mx, my), (nx, ny) = d.on_line(line, at)
-    an = math.degrees(math.atan2(ny, nx))
-    d.put("dt_clock", "free", *P(-11, 13), A.ST_H, 0, an, by=by)
-    d.put("dt_clock2", "free", *P(11, 13), A.ST_H, 0, an, by=by)
-
-
-def da(d, on):
-    """A: the test station."""
-    station_table(d, STATION_WALL, STATION_AT, by=BEHIND_WALL)
-    d.wall("dt_log", STATION_WALL, STATION_AT, z=62, kind="log", args=dict(arg2=2 if "A2" in on else 1), by=BEHIND_WALL)
-    d.stand("dt_reel", *REEL, kind="free", angle=180, by=BEHIND_WALL)
-    rx, ry = REEL
-    tx, ty = DOOR5_FOOT
-    n = math.hypot(tx - rx, ty - ry)
-    ux, uy = (tx - rx) / n, (ty - ry) / n
-    ang = math.degrees(math.atan2(uy, ux))
-    L = A.LINE_LEN
-    d.put("dt_line", "flat", rx + ux * L / 2, ry + uy * L / 2, 1, 0, ang, by=("door 5's lean",))
-    d.put("dt_coil", "flat", rx + ux * L, ry + uy * L, 1, 0, ang, by=("door 5's lean",))
-
-
-def db(d, on):
-    """B: the gauges are The Chasm's door's own picture (hinge.zs, by the sector's bits): nothing to place."""
-
-
-def dc(d, on):
-    """C: the time ruler."""
-    d.wall("dt_ruler", RULER_WALL, RULER_AT, z=24)
-
-
-# D: the study (the console room 55, with 54, 56, 57; id's door 69 its way in, an open arch on the eve). The Chasm's
-# door leans here instead of in the cave (STUDY_LEAN: map_vacant.lean(), and through sector DOORTEST_SECTOR's
-# user_doorleanx and user_doorleany the tests, map27test.zs ChasmLean): against the west wall (line 500) south of the
-# chart recorder, facing the way in, 32 out of the wall; the lift 59 (line 946) 72 south of its end, so that what is
-# placed round it keeps to its north and east (CLEAR from the lift).
-STUDY_LEAN = (-32, -696, 0, 55)           # x, y, facing (east), sector: MAP10's
-STUDY_TABLE_AT = 188                      # A's table, against line 500 (y -580), under the recorder; its page on the
-STUDY_PAGE_AT = 150                       # recorder's case (y -618), over the table's south end
-STUDY_REEL = (76, -612)                   # the reel; its line to the door's foot by its north end
-STUDY_FOOT = (-16, -650)
-STUDY_LAMPS = ((96, -556), (150, -590))   # the two work lamps, each turned on the door (north-east of it: south of it
-                                          # is the lift's, and in front the way in's sight of the door)
-STUDY_CABLE = ((-58, -606), (-20, -654))  # the cable: from under the recorder to the door's foot
-FINDS_WALL = 505                          # the finds' trestle table: against the dais's east wall (x 256, sector 56)
-FINDS_AT = 104                            # its middle, from the line's start (y -128): y -232 (the south end's card
-                                          # still over the dais, north of its edge 511)
-SKETCH_STEP = 36                          # the sketches 36 apart, over the finds
-RACK_WALL = 499                           # the rack: the arch's south jamb, inside (x 256, y -704..-768)
-BY_DOOR = ("door 5's lean",)
-
-
-def study_lean():
-    """The Chasm's door's place on the eve when D is on (MAP10's x, y, facing, sector); None: where it always leans."""
-    return STUDY_LEAN if "D" in doortest_setting() else None
-
-
-def dd(d, on):
-    """D: the study."""
-    log = 2 if "D2" in on else 1
-    lx, ly, _a, _s = STUDY_LEAN
-    for x, y in STUDY_LAMPS:
-        d.stand("dt_lamp", x, y, r=0, kind="lamp", angle=math.degrees(math.atan2(ly - y, lx - x)))
-    (cx0, cy0), (cx1, cy1) = STUDY_CABLE
-    d.put("dt_cable", "flat", (cx0 + cx1) / 2, (cy0 + cy1) / 2, 1, 0, math.degrees(math.atan2(cy1 - cy0, cx1 - cx0)),
-          scale=round(100 * math.hypot(cx1 - cx0, cy1 - cy0) / 64), by=BY_DOOR)
-    # A's station: the table under the recorder, its page on the recorder's case, the reel out in the room
-    station_table(d, 500, STUDY_TABLE_AT, by=BY_DOOR)
-    d.wall("dt_log", 500, STUDY_PAGE_AT, z=62, out=3, kind="log", args=dict(arg2=log), by=BY_DOOR)
-    rx, ry = STUDY_REEL
-    tx, ty = STUDY_FOOT
-    n = math.hypot(tx - rx, ty - ry)
-    ux, uy = (tx - rx) / n, (ty - ry) / n
-    ang = math.degrees(math.atan2(uy, ux))
-    d.stand("dt_reel", rx, ry, r=0, kind="free", angle=180)
-    L = A.LINE_LEN
-    d.put("dt_line", "flat", rx + ux * L / 2, ry + uy * L / 2, 1, 0, ang, by=BY_DOOR)
-    d.put("dt_coil", "flat", rx + ux * L, ry + uy * L, 1, 0, ang, by=BY_DOOR)
-    # the finds' trestle table, a body (its top with the five cards); on it the finds, over it the sketches
-    P = dt_table(d, FINDS_WALL, FINDS_AT, (A.FT_W, A.FT_D, A.FT_H), FT_PARTS, FT_BLOCKS)
-    for i, key in enumerate(("dt_rock", "dt_jar", "dt_panel", "dt_torch", "dt_skull")):
-        scale = dict(dt_panel=60, dt_torch=60, dt_skull=62).get(key, 100)
-        # 1 to 5 from the left as seen from the front (the top's cards' order), behind its card
-        d.put(key, "glow" if key == "dt_jar" else "free", *P((i - 2) * A.FT_STEP, 11 + (2 if i % 2 else 0)),
-              A.FT_H, 0, 180, scale)
-    for i in range(4):
-        d.wall(f"dt_sketch{i + 1}", FINDS_WALL, FINDS_AT + (i - 1.5) * SKETCH_STEP, z=88, scale=50)
-    d.wall("dt_rack", RACK_WALL, None, z=0)
-
-
-DOORTEST_FN = dict(A=da, B=db, C=dc, D=dd)
 
 
 # === the check ====================================================================================================
@@ -982,8 +850,9 @@ def check(d, doors):
     keep = []                                             # (what, a, b): segments to keep CLEAR from
     for n, dr in doors.items():
         for k in ("frame", "far"):
-            keep.append((f"hinge doorway {n}'s {k} {dr[k]}", *seg(dr[k])))
-    for n, (x, y, *_r) in V.lean().items():
+            if k in dr:                                   # (2: the Flip's PINK side, a far face alone: map_vacant.FACES)
+                keep.append((f"hinge doorway {n}'s {k} {dr[k]}", *seg(dr[k])))
+    for n, (x, y, *_r) in V.LEAN.items():
         keep.append((f"door {n}'s lean", (x, y), (x, y)))
     tx, ty, *_r = V.TEN_LEAN
     keep.append(("the ten-year door's lean", (tx, ty), (tx, ty)))
@@ -1026,8 +895,6 @@ def check(d, doors):
                 bad.append(f"{name}: {t['z'] + t['h']:.0f} high in sector {home[0]}, "
                            f"{S['heightceiling'] - S['heightfloor']} to its ceiling")
         for what, a, b in keep:
-            if what in t.get("by", ()):
-                continue
             g = box_seg(c, t["r"], a, b)
             if g < CLEAR:
                 bad.append(f"{name}: {g:.0f} from {what} (< {CLEAR})")
