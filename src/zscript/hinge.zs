@@ -857,6 +857,7 @@ class AjarHinge : EventHandler
 	enum EGate { G_NONE, G_COMING, G_ENTERING, G_FREE };
 	bool hasGate, gateReady, gateSpent, gateNoRefuse, holeBurst;
 	Actor tenant, gateLure;
+	Array<double> holeOff;      // (MAP27: the burst wall's face's own offsets, both sides)
 	int gatePhase, tenantsMade, tenantMaxAlive, tenantAt, tenantFirstIn, tenantClear, gateRefusals, holeChanges, holeStuck;
 	int comingSays;                // (MAP27, the tests) the line as the tenant starts to come
 	double tenantSpeed;
@@ -1235,6 +1236,13 @@ class AjarHinge : EventHandler
 			double sx = 96.0 / max(1.0, l.delta.Length());       // (AJGHOLE is 96 wide: across the hole's width; the lab's 1)
 			l.sidedef[0].SetTextureXScale(Side.mid, sx);
 			l.sidedef[1].SetTextureXScale(Side.mid, sx);
+			if (face)
+			{
+				// (MAP27: the face is a piece of id's line 827, its offset along that line's run: the picture from its edge)
+				if (holeOff.Size() < 2) { holeOff.Push(l.sidedef[0].GetTextureXOffset(Side.mid)); holeOff.Push(l.sidedef[1].GetTextureXOffset(Side.mid)); }
+				l.sidedef[0].SetTextureXOffset(Side.mid, burst ? 0 : holeOff[0]);
+				l.sidedef[1].SetTextureXOffset(Side.mid, burst ? 0 : holeOff[1]);
+			}
 		}
 		for (int k = 0; k < holeDress.Size(); k++) if (holeDress[k]) holeDress[k].Destroy();
 		holeDress.Clear();
