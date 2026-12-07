@@ -44598,7 +44598,18 @@ a new session reads the branch's log and the section the worker appends to PLAN.
    (a barrel that cannot explode, the evil eye, a candelabra), Doom's own lamps if light is needed; each on a plain
    plinth with a numbered tag (the only invented things: without them Doom's things in an Institute room read as
    the wad showing through, his word of the "Entering" card); the log page as words only (log 1, log 2 or none);
-   A, B, C and every invented thing removed; tests MODE 14; `AJAR_DOORTEST27` = 0, D, D2, D0. **When it reports**:
+   A, B, C and every invented thing removed; tests MODE 14; `AJAR_DOORTEST27` = 0, D, D2, D0. **Reported and
+   published 2026-12-07 (about 12:15)**, with his second word built in ("I liked Lost Soul and some doom signs from
+   the last version though. We can leave them. So they're on the table, and some bigger ones (like pillars, or
+   fragments of walls) nearby in the study room."): on the floor on plinths with tags 1 to 8 the techno lamp, a
+   barrel that does not explode, the skull pillar, the green firestick, the tall green pillar, the blue firestick,
+   The Chasm's SW1BLUE switch slab and a MARBFACE block on pallets; on the table 9 to 11 the POISON sign, a
+   COMPSTA1 screen, the lost soul under its bell; the log page on the desk. Branch at 0287556 (MODE 14: 16 checks
+   with D; MODE 1, 6, 10, 11: 85, 69, 18, 43; views MODE 17). The board is at the same link as the first, version
+   1796634854-f7ec, with a keep / leave out pick per thing and a copy line: **his pick is awaited**. Weak: the
+   table is not seen from the arch; the green pillar half hides the marble block; three leans do not fit the
+   study's west wall, so with the gate one leaf leans there. What follows was the plan before it reported:
+   **When it reports**:
    look at `sheet_study.jpg`, copy `board/` into the session's scratchpad as one `index.html` with the pictures
    inlined (base64), publish with `publish_files` (the first board is https://claude.ai/artifact/8LoSvbSALC7oenRngSa8Xq,
    slug 3b73b9e8-e1f9-4ab5-89d3-82c455f31050), give him the link with a reading of the shots. **Not merged until
