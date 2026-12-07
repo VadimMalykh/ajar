@@ -536,7 +536,6 @@ class Map28Test : EventHandler
 					Actor shooter = pass == 0 ? fatso : rev;
 					if (baron && shooter && baron.target == shooter) turned = true;
 					if (knight && shooter && knight.target == shooter && knight.health < knight.SpawnHealth()) turned = true;
-					if (r == 1 && pass == 0 && tt < 12) Info(String.Format("r1 +%d: rocket %s vel (%.1f,%.1f); baron %s; HK %s; rev %s", tt, Where(scene.rocket), scene.rocket ? scene.rocket.vel.x : 0., scene.rocket ? scene.rocket.vel.y : 0., Where(baron), Where(knight), Where(rev)));
 					if (r == 0 && tt % 15 == 0) Info(String.Format("+%d: baron %s target %s; %s", tt, Where(baron), baron && baron.target ? baron.target.GetClassName() : 'none',
 						pass == 0 ? Where(scene.row.Size() ? scene.row[0] : null) : Where(scene.rocket)));
 				}
@@ -595,14 +594,24 @@ class Map28Test : EventHandler
 			// through RED hung in f3: it follows
 			HangIn(mo, red15, 136);
 			h.carried = null;
-			imp.SetOrigin((HL(256, 520, SY), FloorAt(HL(256, 520, SY))), false);
+			imp.SetOrigin((HL(256, 600, SY), FloorAt(HL(256, 600, SY))), false);
 			imp.ClearInterpolation();
 			imp.target = mo;
+			imp.angle = 90;                 // (put down facing him: it keeps no walk from the checkpoint, where it
+			imp.movedir = 2;                // was going south, and that took it the length of the hall away first)
+			imp.movecount = 0;
 			Pose(mo, HX(256), HY(700, SY), 90);
 			Next();
 		}
-		if (St() && X(mo, HL(256, 900, SY))) Next();
-		if (St() && W(mo, (1300, 4300 + SY))) Next();
+		if (St() && Waited(20)) Next();         // (the imp sees him at the frame before he goes)
+		if (St() && X(mo, HL(256, 900, SY)))
+		{
+			let sn = imp ? AjarSense(imp.FindInventory("AjarSense")) : null;
+			Info(String.Format("as he went through RED: the imp %s, health %d, target him %d, sees him %d, led %d", Where(imp), imp ? imp.health : 0, imp && imp.target == mo, imp && imp.CheckSight(mo), sn && sn.via != null));
+			Next();
+		}
+		// (he walks on into the corridor; the imp, as it comes out of RED's far side, may stand in his way: then he is there)
+		if (St() && (InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY) || W(mo, (1300, 4300 + SY)))) Next();
 		if (St()) { if (InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY) || Waited(300)) { Check("itFollowsThroughRed", InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY), Where(imp) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
 		// through the rig: the room shuts behind him; one that was in the room with him follows him to the 13th (and dies
 		// there), the one in the corridor does not
@@ -661,11 +670,12 @@ class Map28Test : EventHandler
 		{
 			mo.player.cheats &= ~CF_NOTARGET;
 			Pose(mo, HX(512), HY(150, SY), 90);
-			demon = Put("Demon", HX(512), HY(286, AY), 90, mo);
+			demon = Put("DoomImp", HX(512), HY(296, AY), 90, mo);
 			Next();
 		}
 		// (AFTER has no company: nothing leads it after him through the leaf. It walks into it here because it is pushed,
-		// by script, north at 8 a tic: what is tested is that it is held the moment it comes out on the 15th)
+		// by script, north at 8 a tic: what is tested is that it is held the moment it comes out on the 15th. An imp: a
+		// demon (radius 30) pushed the same way stays AFTER, stopped at the leaf's 64-wide recess, measured 2026-12-07)
 		if (St()) { if (demon && TimeOf(demon) == AjarThen.T_SIDE || Waited(300)) { Next(); } else if (demon) { demon.vel.xy = (0, 8); demon.angle = 90; } }
 		if (St() && Waited(2))
 		{

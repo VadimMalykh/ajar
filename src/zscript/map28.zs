@@ -106,7 +106,7 @@ class Map28Scene : EventHandler
 		QuarterScene.Walking(Tid(SOUL2), player, 0);
 		QuarterScene.Walking(Tid(CACO), player, 0);
 		QuarterScene.Walking(Tid(KNIGHT), player, 1);
-		QuarterScene.Walking(Tid(BARON), player, 2);
+		QuarterScene.Walking(Tid(BARON), player, 2, 1, 8);        // north-east, across BLUE's far side (and clear of f2's splash)
 		QuarterScene.Walking(fatso, player, 2);
 		QuarterScene.Walking(rev, player, 1);
 		let soul = Tid(SOUL1);
