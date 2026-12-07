@@ -44862,3 +44862,139 @@ show:
 **The build, in stages, each playable from its start to a marked end:** (1) part 1 with the rig at 36 hours; (2)
 the hill; (3) the depot, the end, MAP27's and MAP34's `next`, the secrets, MAP22's corner. A worker on Opus per
 stage, in turn, in one generator (`tools/map_return.py`) with a test of its own (`map28test.zs`).
+
+## MAP28, stage 1: the hall, as built (2026-12-07)
+
+Stage 1 of the outline above (part 1, "A quarter to"): the machine hall at three times, the calibration wing, the rig
+at 36 hours, the way out to the transit house; playable from its start to a marked TEMPORARY end. Built by a worker on
+Opus in `.wt/ajar/map28-hall`, with the coordinator's changes of the same day (no colour door on the 13th; the goods
+door; the far sides on the 15th only; the rig's room's interlock). Files: `tools/map_return.py` (the level; its
+docstring has every coordinate), `tools/gfx_return.py` (its pictures), `src/zscript/map28.zs` (Map28Scene, the 15th's
+minute; Map28Voice, the doors' words; Map28Rig, the interlock and the checkpoint's words), `src/zscript/map28test.zs`
+(the tests), `tools/smoke_MAP28_3..6.cfg`.
+
+**How to play:** `cd /data/src/doom/doomer/.wt/ajar/map28-hall && MAP=MAP28 ./run.sh` (until merged; then MAP28 from
+main).
+
+### The level (NOW's coordinates; the 13th y + 4096, the 15th y + 8192, AFTER y - 4096)
+
+- **Times:** the AjarThen thing NOW at AT = (-256, 2896), in a sealed 64 by 64 closet (stage 1 has nothing NOW; stage
+  2's knoll takes its place). Every copy lies within 2048 of AT in y. Lights: the 13th 96 (the covered way 80), the
+  15th 192..208, AFTER 160.
+- **The hall** (MAP25's, its local frame at O = (-128, 3584)): x -128..896, y 3584..4352, floor 0, ceiling 256.
+  - AFTER: MAP25's dead hall, roofless, the machine's leaf in **161**; he starts in the west doorway's alcove at
+    (-160, 3968). AFTER's company: weapons along local y 304 / 464 (x 48..240), eight monsters, the megasphere in a
+    secret cell at local (576..608, 176..208) (the level's one secret).
+  - The 15th: lit, the clocked door in **141** (the machine), the cast of 14 held in mid-move (tids **2801..2814**,
+    Map28Scene: four imps, three demons, two lost souls, a cacodemon, a hell knight at local (940, 300), the baron at
+    local (840, 72) with his back to BLUE's far side, the mancubus at (330, 192) firing west, the revenant at (780,
+    240) firing east). RED and BLUE lean on the dais at local (440, 232) and (584, 232). Colour frames **134** f1
+    (west wall, local y 160..224), **135** f2 (east wall, the same), **136** f3 (north wall, local x 224..288). BLUE's
+    far side **242** in the south wall, local x 832..896 (world 704..768). West doorway shut, east doorway shut.
+  - The 13th: dark (96), the machine behind a steel shutter (no frame), f1, f2, f3 dressing only (`dummy_frame`: an
+    AJFRAME recess with no frame thing and no portal; ids 131..133 unused), the calendar AJ28RC3. The west doorway
+    (local y 352..416) open to the way out.
+- **The wing** (the 15th and the 13th; AFTER plain wall): the doorway in the hall's east wall x 896..912, y
+  4288..4352 (CALIBRATION, AJ28RSG, over it); MAP21's security post x 912..1168, y 4160..4480; its turnstile, a squeeze
+  (empty hands only, no monster) x 1168..1184, y 4384..4432.
+  - **The goods door** x 1168..1184, y 4224..4320 (96 wide). The 13th: `ajarmap.bolted`, tag **2860**, bolted on the
+    post's side: USE from the post draws the bolt for good; USE from the corridor says (Map28Voice, tid **2861**)
+    "Bolted on the other side. / It opens from the post." The 15th: a sealed wall (AJ28RSE), USE from either side
+    says (tid **2862**) "Sealed for the experiment. / It stays shut today." AFTER: not there.
+  - **The corridor** x 1184..1376, y 4096..4576, floor -20, ceiling 140: the plate NO DOORS PAST THIS POINT
+    (AJ28RNP) on the west wall y 4448..4576, the clock (AJINQ2) y 4096..4224, the door rest's rail x 1216..1344 at y
+    4576 with the stand at (1280, 4570) (tids **2890** the 15th, **2891** the 13th), RED's far side **241** in the
+    south wall x 1248..1312 (the 15th only).
+  - **The rig's room** x 1392..1648, y 4224..4480 (the quarter lab's R moved by (1056, 3072)); the rig in its east wall
+    x 1648, y 4320..4384: **142** the 15th (the clocked door only), **122** the 13th (bare). Its doorway x 1376..1392,
+    y 4320..4384 has **the room's door**: sector tag **2870**, a ceiling door (open at 92, shut at -20), its face
+    AJ28RDR (the CALIBRATION sign above, the plate DOOR HELD / WHILE RIG / IS LIVE on the leaf) on both sides; its
+    lines say through Map28Voice (tids **2863** the 13th, **2864** the 15th) "The door is held while the rig is live. /
+    It opens when the rig is empty." when held, nothing when open (usable from both sides).
+- **The way out** (the 13th only): the corridor x -384..-144, y 3904..4032 from the west doorway; south x -384..-224,
+  y 3632..3904; the back door x -320..-224, y 3616..3632; the covered way x -320..-192, y 3280..3616; at y 3280, x
+  -288..-224, the **TEMPORARY end**: the labs' exit switch (special 243), where the transit house's north door will be.
+- DoomEdNums: **20386** Map28Voice. Sector tags: 2860, 2870.
+
+### The rules (as built)
+
+- The 15th is held (quarter.zs AjarStillness) until he takes the clocked door out of the machine (141); then the cast
+  runs on. BLUE hung in f1 puts the mancubus's row out of BLUE's far side into the baron's back; in f2 the rocket.
+- The rig (quarter.zs, 36 hours): the clocked door hung in 142 on the 15th opens on 122 on the 13th, 36 hours before.
+  122 alone (the 13th, nothing hung on the 15th) refuses ("bare").
+- **The interlock (map28.zs Map28Rig):** while anything hangs in 142 or 122 the room's door is held shut, on both days
+  (each day's copy follows the same rule); when the rig is empty it opens. It is a non-crushing ceiling: it waits while
+  anything stands under it. So on the 15th the room shuts behind him once the door is hung, and what was in the room
+  with him can follow through the rig, nothing else can, and no second door can be fetched; on the 13th he cannot
+  leave the room until he takes the clocked door down, and then the door opens.
+- The checkpoint (the turnstile squeeze): empty hands only, no monster. Its words (ajar.zs's squeeze words) are said by
+  Map28Rig.Checkpoint when he stands at it carrying a door (see departures).
+- The 13th, in order: take the clocked door down (the room opens), the bare rig refuses it, the checkpoint refuses it,
+  the goods door is bolted from the corridor's side, the rest takes it, out by the squeeze with empty hands, draw the
+  bolt from the post, back in by the goods door, take the door off the rest, out by the goods door with it, through
+  the hall (its frames are no frames: nothing to hang it in), the west doorway, the way out, the end switch.
+- The 13th has no colour door at all. The 15th's goods door never opens.
+
+### Tests (map28test.zs; `MAP=MAP28 MODE=n`; modes 3..6, as ajar.zs uses 1 and 2 on every map)
+
+- **MODE 3, part 1 whole, by walking and USE** (40 checks): AFTER's start and the leaf, the held cast, BLUE refused at
+  the checkpoint, the goods door sealed from both sides on the 15th, the clocked door down (the 15th runs on), f2
+  refuses it, through RED with it, hung in the rig (the room shut), through to the 13th, held in the room until it is
+  taken down, the bare rig and the checkpoint refuse it, the goods door bolted from the wing, the rest, the squeeze,
+  the bolt drawn, in by the goods door and out with the door, f1 no frame, the machine takes nothing, the end switch.
+  `AJARTEST returnDone=1 checks=40 failed=0` (and `levelExited=1`).
+- **MODE 4, arranged, ten runs each** (24 checks): `AJARTEST info in 10 runs: BLUE in f1: the mancubus's row into the
+  baron's back 10, the baron turned on the mancubus 10; BLUE in f2: the rocket into the baron's back 10, the baron
+  turned on the revenant 10`; `AJARTEST returnDone=1 checks=24 failed=0`.
+- **MODE 5, the edges** (14 checks): the rest on the 15th takes and gives, a monster does not pass the checkpoint, one
+  follows him through RED, the room shuts behind him, one from the room follows through the rig (and dies on the 13th,
+  three shots), none from the corridor, the room door shut to him in the corridor with BLUE (and says so), the machine
+  holds again, AFTER's monster held as it comes out on the 15th, one secret. `AJARTEST returnDone=1 checks=14
+  failed=0` (three runs in a row).
+- **MODE 6, views** (21): `AJARTEST returnDone=1 checks=0 failed=0`.
+- Regressions on this branch's package: `quarterDone=1 checks=21 failed=0` (QUARTER 1), `checks=12 failed=0` (5),
+  `checks=17 failed=0` (9), QUARTER 10 views (the plate reads 36 HOURS), `nightDone=1 checks=15 failed=0` (NIGHT 5),
+  `openDoorDone=1 checks=131 failed=0` (MAP25 1), `thenDone=1 checks=45 failed=0` (THEN 1), `afterDone=1 checks=38
+  failed=0` (AFTER 12). Every other map's wad byte for byte main's (64 maps).
+
+### Departures and choices
+
+- **Test modes 3..6**, not 1..4: ajar.zs clears the monsters at MODE 1 and runs MAP01's tour at MODE 2 on any map.
+- **Script kills in test 1**: AFTER's company at the start and the 15th's cast the moment it is let go (the walk is the
+  test; the fight is test 2's and play's).
+- **AFTER's monster through the leaf (test 5) is pushed by script**, north at 8 a tic: AFTER has no company, so
+  nothing leads it after him. An imp: a demon (radius 30) pushed the same way stays AFTER, stopped at the leaf's line.
+  So a demon AFTER cannot follow through the leaf; whether that matters is for play.
+- **The rocket's shooter is the revenant** (it fires a rocket and its tracer at f2).
+- **MAP25's consoles in the hall are left out** (they stand in the way of f1).
+- **The megasphere AFTER is a secret** (a one-cell secret sector, local 576..608 by 176..208; MAP25 has none).
+- **The baron stands at local (840, 72)**, out of the rocket's splash at f2 (at (864, 72) the splash hit it first in
+  nine runs of ten), and steps north-east across BLUE's far side.
+- **The checkpoint's words come from map28.zs** (Map28Rig.Checkpoint): ajar.zs's squeeze words need the engine's
+  BlockingLine, which a player walking straight into the squeeze does not leave (theatre25.zs works round it the
+  same way).
+- **The clock is AJINQ2 on both days** (a quarter to: 11.45 and 23.45 show the same face).
+- **The wing's floor is at -20** (mapcheck's LINTEL and SLOT at the post's doorways otherwise).
+- **The room door's CALIBRATION sign is part of its texture** (AJ28RDR: AJ28SGN's rows on top), so it shows on the
+  room's side as well.
+- The room door's lines are usable from both sides (`playeruseback`): from inside the room he says so too.
+- The interlock's door is a ceiling (Ceiling_MoveToValue), never crushing: it waits while anything stands under it.
+- **Shared code changed:** `tools/gfx_quarter.py` (the plate reads 36 HOURS), `src/zscript/quarter.zs` (RIG_HUNG
+  says "thirty-six hours"), `tools/build.py` (MAP28 = map_return), `tools/gfx.py` (calls gfx_return), `src/mapinfo.txt`
+  (MAP28's entry, DoomEdNum 20386), `src/zscript.zs` (map28.zs, map28test.zs), `tools/itemcheck.py` (20180, the
+  AjarThen thing, skipped). night.zs, then.zs, ajar.zs, hinge.zs, ajarthen.py untouched.
+- Noted for stages 2 and 3: a monster killed on the 13th leaves an old corpse NOW (test 5: "old corpse of a DoomImp
+  at (1464,4459)"). Stage 1 has nothing NOW there; where a stage puts something NOW under the rig's room, it will
+  show.
+
+### Not tested
+
+- BLUE carried through the rig (dropped by the coordinator; what FarCopy does with a colour door of the 15th reaching
+  the 13th is the coordinator's).
+- The fight in the hall as played (tests 1 and 3 kill by script; test 2 only the two arranged shots), and the cast's
+  balance.
+- The looks by Vadim: the 13th's hall at light 96 and the covered way at 80 are dark (views 15, 18, 19); the end switch
+  is hard to see down the covered way.
+- MAP27's and MAP34's `next` (stage 3).
+
+Final views (2026-12-07, in the task's scratch, not kept): v00..v20 as MODE 6 lists them.
