@@ -44606,7 +44606,14 @@ a new session reads the branch's log and the section the worker appends to PLAN.
    The Chasm's SW1BLUE switch slab and a MARBFACE block on pallets; on the table 9 to 11 the POISON sign, a
    COMPSTA1 screen, the lost soul under its bell; the log page on the desk. Branch at 0287556 (MODE 14: 16 checks
    with D; MODE 1, 6, 10, 11: 85, 69, 18, 43; views MODE 17). The board is at the same link as the first, version
-   1796634854-f7ec, with a keep / leave out pick per thing and a copy line: **his pick is awaited**. Weak: the
+   1796634854-f7ec, with a keep / leave out pick per thing and a copy line. **His pick, 2026-12-07 about 13:20**: "MAP27 the study:
+   keep 1 lamp, 2 barrel, 3 skullcol, 4 greentorch, 5 greencol, 6 bluetorch, 7 switch, 8 marble, 9 poison, 10
+   screen, 11 lostsoul; leave out nothing; log 1; the switch's face SW1COMP; the marble block's face MARBFACE
+   (AJAR_DOORTEST27=D)". So: all kept, log 1 (the page stays, as words), the switch slab's face SW1COMP. The worker
+   is making the study unconditional (the switch `AJAR_DOORTEST27` and its other values out), the model with the
+   door's start in W, the checks again; **then it is merged BEFORE `map27-gate`** (turn, merge, built and pushed,
+   strike "the study" in "Owed"), and the gate's worker, told of it, leans its cave leaf in the study when it
+   merges main. Weak: the
    table is not seen from the arch; the green pillar half hides the marble block; three leans do not fit the
    study's west wall, so with the gate one leaf leans there. What follows was the plan before it reported:
    **When it reports**:
