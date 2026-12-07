@@ -381,8 +381,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **A: the second version's puzzle is modelled** (2026-12-06, `tools/puzzle27v2.py`; "MAP27, the second version: the
   outline after the model", at the end): the gate's row in the south-east hall's east wall, the tenant by rule T, a
   leaf on The Chasm's platform; nothing lost, the secret the longer way (14 + lever against 10). **The yard's
-  south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: the gate
-  lab on HINGE (task `gate-lab`, started 2026-12-07), then the Flip, the gate, the tenant with the secret way.
+  south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: ~~the gate
+  lab on HINGE~~ (**built 2026-12-07**: "The gate lab", at the end; the gate, the tenant by rule T and the burst wall
+  work on the lab map; for the level it asks a gatehouse whose far wall or floor has a picture crossing the seams,
+  since a shuffled gate is told from a whole one by the posts alone), then the Flip, the gate, the tenant with the
+  secret way.
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
