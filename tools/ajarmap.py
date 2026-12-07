@@ -960,6 +960,7 @@ def unbolt(m, a, b, tag, special=11):
 
 
 SHUTTER = 600       # sector tag of a level's timed shutter (AjarHandler.ShutterTick)
+GRILLE = 603        # ... and of a second one in the same level (MAP08's grille; 601 and 602 are MAP34's and PDOX's gates)
 
 
 def squeeze(m, a, b, out, floor, *, thick=16, unbolt=None):
@@ -989,32 +990,34 @@ def stairs(m, a, b, out, floor, rise, *, steps=8, depth=32, ceil=None, **k):
                  ceil=ceil if ceil is not None else floor + 128, **k)
 
 
-def shutter(m, a, b, out, floor, *, thick=16, line_id=0):
+def shutter(m, a, b, out, floor, *, thick=16, line_id=0, tag=SHUTTER):
     """A rolling shutter that a lever() somewhere else sends up, and that
     comes down again by itself a few seconds later (Vadim's idea,
     2026-11-15): a-b is its mouth on the side the lever serves, `out`
     points to the other. From that other side it can be pushed up with USE,
     but only for a moment: enough to walk out, not to fetch anything.
-    Declare the rooms on both sides first. One to a level (sector tag
-    SHUTTER); the time left is on the HUD while it is up. Keep monsters
+    Declare the rooms on both sides first. Its sector tag is `tag`: SHUTTER
+    (600), a level's shutter, or GRILLE (603), a second one in the same level
+    (MAP08's grille in the fitting shop); AjarHandler.ShutterTick knows the
+    two apart. The time left is on the HUD while it is up. Keep monsters
     from standing under it: a shutter that meets something goes up again.
     In a PUZZLE graph: `dash`, and a walk link from the far side back."""
     c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
     d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
     m.sector([a, b, d, c], floor=floor, ceil=floor, light=160, wall="AJSHUT",
-             ftex="AJTRIMF", ctex="AJTRIMF", id=SHUTTER)
-    m.line(c, d, special=12, args=(SHUTTER, 64, 35), playeruse=True, repeatspecial=True)
+             ftex="AJTRIMF", ctex="AJTRIMF", id=tag)
+    m.line(c, d, special=12, args=(tag, 64, 35), playeruse=True, repeatspecial=True)
     if line_id:
         m.line(a, b, id=line_id)
     for p, q in ((a, c), (b, d)):
         m.line(p, q, mid="AJTRIM", dontpegbottom=True)
 
 
-def lever(m, a, b, seconds, *, line_id=0, tex="AJLEVR"):
-    """The lever of the level's shutter(), on the 64-long wall piece a-b:
-    USE sends the shutter up for `seconds`."""
+def lever(m, a, b, seconds, *, line_id=0, tex="AJLEVR", tag=SHUTTER):
+    """The lever of the level's shutter() of sector tag `tag`, on the 64-long
+    wall piece a-b: USE sends the shutter up for `seconds`."""
     m.cut(a, b)
-    m.line(a, b, special=12, args=(SHUTTER, 64, seconds * 35), playeruse=True, repeatspecial=True,
+    m.line(a, b, special=12, args=(tag, 64, seconds * 35), playeruse=True, repeatspecial=True,
            mid=tex, exact=True, id=line_id)
 
 
