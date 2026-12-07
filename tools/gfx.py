@@ -1503,4 +1503,8 @@ def make_all():
     gfx_jigsaw.make(out)
     import gfx_blank                                             # the blank door lab: the blank leaves, their backs, plates
     gfx_blank.make(out)
+    import gfx_night                                             # the night lab: clocks, plates, shutters, the stand
+    gfx_night.make(out)
+    import gfx_quarter                                           # the quarter lab: the rig's plate, housing, trays, calendars
+    gfx_quarter.make(out)
     return out

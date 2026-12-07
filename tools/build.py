@@ -100,6 +100,10 @@ import map_jigsaw                                # the jigsaw wall lab (jigsaw.z
 MAPS["JIGSAW"] = map_jigsaw                     # map's numbering moves
 import map_blank                                 # the blank door lab (blank.zs, blanktest.zs): last, so that no other
 MAPS["BLANK"] = map_blank                       # map's numbering moves
+import map_night                                 # the night lab (then.zs, night.zs, nighttest.zs): last, so that no other
+MAPS["NIGHT"] = map_night                       # map's numbering moves
+import map_quarter                               # the quarter lab (then.zs's SIDE, quarter.zs, quartertest.zs): last, so
+MAPS["QUARTER"] = map_quarter                   # that no other map's numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)

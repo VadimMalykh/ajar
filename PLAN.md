@@ -384,8 +384,13 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: ~~the gate
   lab on HINGE~~ (**built 2026-12-07**: "The gate lab", at the end; the gate, the tenant by rule T and the burst wall
   work on the lab map; for the level it asks a gatehouse whose far wall or floor has a picture crossing the seams,
-  since a shuffled gate is told from a whole one by the posts alone), then the Flip, the gate, the tenant with the
-  secret way.
+  since a shuffled gate is told from a whole one by the posts alone), then ~~the Flip~~ (**stage (a) built
+  2026-12-07**: "MAP27, the second version, stage (a)", at the end: the Flip (GREEN, the store | PINK, the hall) in
+  place of GREEN and PINK, doorway 2 walled, VIOLET in doorway 1; way out 10 moves and 4 journeys, **the secret still
+  the shorter way, 6 + lever, until stage (c)**; not seen by Vadim yet), the gate, the tenant with the secret way.
+  Left by stage (a): the Flip's old sides AFTER read as doors only up close (dark boards in dark rooms); YELLOW leans
+  half before the far doorway on the platform; doorway 1 can stand open AFTER after the Flip's old self held it open
+  (as GREEN's did).
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
@@ -43913,6 +43918,513 @@ order, the posts stand at the seams. The spare frame is in the hall's west wall.
 the 64 frame in the south wall of Ajar's room (141) and walk through: AFTER the same way in leads to the hall, whose
 east wall is burst, with the pocket behind it, while the tenant lives in the eve's hall, and whole otherwise; the row
 AFTER holds the leaves' old selves (rusted) where they hang on the eve.
+
+
+## The quarter lab (built 2026-12-06)
+
+Built by a worker on Opus in branch `quarter-lab`, from the session's brief (points 1 to 12 of "The quarter lab (map
+QUARTER): what it has to show"). Map QUARTER ("Ajar: the quarter lab"), `MAP=QUARTER ./run.sh`, `MAP=QUARTER
+MODE=1..10 tools/smoke.sh <dir>`. Files: tools/map_quarter.py (the level), tools/gfx_quarter.py (the rig's pictures,
+AJ28*), src/zscript/quarter.zs (AjarStillness, the stillness; QuarterScene, the held minute), src/zscript/quartertest.zs
+(QuarterTest, MODE 1..10), tools/smoke_QUARTER_1..10.cfg. Changed: tools/ajarthen.py (a fifth copy, SIDE; the rig's
+frame; `machine_frame(when=SIDE)`), src/zscript/then.zs (T_SIDE, the rig, the machine at SIDE), src/zscript/ajar.zs
+(three lines: SIDE's far sides unlinked with the others in Unhang; the test dispatcher stands down for QUARTER; its
+autotest keeps the map's monsters), tools/build.py (MAPS["QUARTER"]), tools/gfx.py (calls gfx_quarter), src/mapinfo.txt,
+src/zscript.zs. **Every other map's wad is byte for byte main's** (the quick package against main's build/ajar.pk3
+of 22:05: only QUARTER.wad, the 13 AJ28 pictures and the two new .zs are new; mapinfo.txt, zscript.zs, ajar.zs,
+then.zs differ, and map27test.zs, store27.zs and MAP27's eve pictures, which main has taken on since this branch
+began). Run headless only (docker, software GL, GZDoom 4.12.2): **not played by hand**, the look on the real
+machine (GLES) not checked.
+
+**In short.** The engine's freeze is the whole level's (Level.setFrozen holds the player too; PowerTimeFreezer
+spares its owner; neither stops sector movers or maptime), so **the stillness is by hand, by copy**: each held thing
+is moved to a thinker list the engine never ticks (Thinker.STAT_INFO), with its inventory and its shot-watch, made
+not shootable and not solid, and put back exactly. Held, nothing moves by a hair in 259 tics, takes or gives harm,
+or blocks the way; let go, every shot is where its speed takes it the next tic and every monster's tics run on.
+A save in the stillness loads still held. RED and BLUE hung across two held shots: let go, both shots come out of
+the far sides into the backs of two held monsters, which turn on the shooters, **10 runs of 10**. With a door in
+hand the player fires, changes weapon and runs (nothing in Ajar says otherwise). The rig works both ways, a monster
+follows him through it, and the bare rig on the 13th refuses.
+
+### The level as built
+
+NOW's coordinates; THEN (the 13th) is y + 4096, SIDE (the 15th) y + 8192, AFTER y - 4096 (ajarthen.Times(at=(464,
+1280), after=True, side=True); the AjarThen thing in R NOW, args (0, 4096, 4, 0, 1)).
+- **The hall** x -384..384, y 0..1024, ceiling 192, at THEN, SIDE and AFTER (the machine's look; AFTER Doom's TEKGREN2,
+  FLOOR7_1, CEIL3_5). Light: the 13th 96, the 15th 208, AFTER 144. In its south wall (x -32..32, out south) the
+  machine's frame: **141 SIDE** (CLOCK_MACHINE, `machine_frame(when=SIDE)`), its far end **161 AFTER** (CLOCK_ONLY);
+  THEN plain wall there. AFTER a pocket before 161 (x -64..64, y 0..48) whose three lines block monsters only. RED's
+  frame in the east wall (y 608..672): 122 THEN, 162 AFTER, 142 SIDE; BLUE's in the west wall (y 320..384): 123, 163,
+  143. Their far sides in the north wall: RED x -256..-192 (221 / 261 / 241), BLUE x 64..128 (222 / 262 / 242).
+- **C**, a corridor x 192..320, y 1024..1344, ceiling 160, open onto the hall (THEN, SIDE, AFTER). AFTER's C has
+  tag 900 (the freeze probe raises its floor; nothing else uses it).
+- **R**, the rig's room, x 336..592, y 1152..1408, ceiling 160, at every time; its doorway from C at x 320..336, y
+  1248..1312, head 112, CALIBRATION over it on C's side (AJ28SGN). NOW: R alone, its doorway a wall, light 104; the
+  13th 144, the 15th 200. In its east wall (y 1248..1312, out east) **the rig: 144 SIDE** (args[4] CLOCK_RIG 10),
+  **124 THEN** (RIG_BARE 11, the plain trim); `Times.rig_frame`. Its plate over it (AJ28PL5/3, the mouth's upper:
+  RIG 2. / REACH: / 48 HOURS.), the housing's sides beside it (AJ28HS, AJ28HN: on the 15th shut, a lamp lit; on the
+  13th open, the cables coiled), the trays south of it (AJ28TR: IN over OUT; the 15th the IN tray holds a paper dated
+  15TH, OUT empty; the 13th IN empty, the paper in OUT), a tear-off calendar north of it (AJ28CA: 15 / 13), a second
+  calendar on the west wall north of the doorway (AJ28CB, y 1312..1344: seen through the leaf from the doorway). In
+  R's north wall (x 432..496) a plain frame: 105 NOW, 125 THEN.
+- **Things.** The player AFTER at (0, 320) facing the machine. The clocked door hangs in 141 from the start (its leaf
+  in 161). RED and BLUE lean on the 15th at (-256, 64) and (256, 64). AFTER a shotgun, shells, a rocket launcher,
+  rockets (y 360). The cast on the 15th, tids 501..507, skill 1 up: an imp (256, 352), a demon (-224, 960) facing
+  south, a lost soul (128, 560, z 24), a cacodemon (96, 950, z 24) facing south, a mancubus (-256, 640), a revenant
+  (-288, 280), a barrel (-96, 480).
+- **The minute** (quarter.zs, QuarterScene.Stage, at WorldLoaded): every monster is put in its walk with the player
+  as its target (Walking: its See state's k-th frame; entering it runs A_Chase once, so each takes one step there),
+  the demon heading south mid-stride, the lost soul in its charge's loop (SKULLFLY, speed 20) at the machine's mouth
+  (0, 40); fired: the imp's ball at (-340, 352) heading west into BLUE's frame, three of the mancubus's shots at x
+  300, 220, 140, y 640 heading east into RED's, the revenant's tracer at (-220, 240) homing on the player, a rocket
+  (no shooter) at (288, 200) heading for the mouth. The stillness takes it all in the same call, before anything
+  has ticked. `Restage` (the tests) puts the cast back from the map's places.
+
+### The rules as built
+
+- **SIDE** (then.zs, AjarThen; ajarthen.py): a fifth time, T_SIDE 4, args[2] 4, at twice the shift (where BEFORE
+  lies: a map has one or the other), ids NOW's + 2 x THEN_ID (`IdStep`, `ID_STEP`). TimeOf: past 1.5 shifts it is
+  SIDE. A colour door hung SIDE opens on its far side SIDE (FarCopy); Unhang unlinks SIDE's far side with the others
+  (ajar.zs). SIDE has no company, no corpses at other times, no old doors (as AFTER), no twin (TwinFrame null). The
+  clocked door reaches SIDE only in the machine's frame and the rig's (ClockReaches).
+- **The machine at SIDE** (MachineFrame: THEN or SIDE; MachineFarEnd: AFTER, opposite either): MAP25's rule unchanged:
+  the clocked door only; its leaf AFTER; refused from AFTER's side, now with "It comes down only on the 15th." when
+  the machine's frame is SIDE's (MACHINE_HOLDS_SIDE); taken down at SIDE both leaves go and MachineClear sets clear
+  whatever stands across 161's line.
+- **The rig** (then.zs, RigFrame, RigBare, ClockedTwin, ClockedRefuses): 144 SIDE takes the clocked door only, and
+  its other leaf hangs THEN in 124; 124 takes no door at all, clocked or colour ("The rig is not wired yet. / Nothing
+  will hang in it."), but the leaf in it comes down as any (both leaves, the player has the door). Any other frame
+  twins NOW and THEN as ever (RigBare is never a twin).
+- **The stillness** (quarter.zs, AjarStillness, a map handler). Held time: SIDE, while the clocked door (not its
+  leaf) hangs in a machine's frame at SIDE (StillTime). Each tic (Update): every thinking actor at SIDE that is a
+  monster (alive, or still falling), a missile (not the player's: those only with `shotsHeld`, once SHOT_REACH 96
+  from where they were fired) or a shootable thing not Ajar's own (the barrel) is held: Hold keeps its solid and
+  shootable flags and, for a monster, its target; sets target null (so Ajar's monster sense leaves it be), not
+  shootable, not solid (unless `solid`), ClearInterpolation (one held before its first tic is otherwise drawn at the
+  map's origin: seen in the first views, the cast missing), and moves it and its inventory (AjarSense) and, for a
+  shot, its AjarShotWatch to STAT_INFO. The door down: ReleaseAll puts every one back (STAT_DEFAULT, STAT_INVENTORY),
+  its flags and target as they were, and says "You take down the clocked door. / The 15th runs on.". The door hung
+  in the machine again: what stands at SIDE then is held again (the simplest rule). A thing that comes to SIDE while
+  it holds (a shot through the leaf) is held at the next Update. `netevent quarter_solid` and `quarter_shots` toggle
+  the two ways by hand; the console says which.
+- **The rig's words** (AjarStillness.RigWords): the clocked door newly in 144: "The clocked door opens onto this very
+  frame, / forty-eight hours before (or after)."; taken down from the rig: "You take down the clocked door. / On both
+  days, the rig is empty." (in place of Ajar's "Now and then, the frame is empty.").
+
+### What the twelve points showed
+
+1. **Held: works, by hand.** All 13 (6 monsters, the barrel, 6 shots) held from the first tic; unchanged to the
+   last bit (position, speed, angle, state, tics, movecount, tracer) after 120 and after 259 tics. The engine's
+   freeze measured (MODE 3), 20 tics each: `Level.setFrozen(true)` stops AFTER's imp and SIDE's rocket alike **and
+   the player** (isFrozen's level flag holds players without a time freezer), while a +NOTIMEFREEZE rocket flies,
+   maptime runs on and a sector mover (C AFTER's floor) moves; Ajar's doors hang and come down meanwhile.
+   PowerTimeFreezer: the same for the whole level, its owner spared (it takes hold one tic after it is given). An
+   actor's own `freezetics` (40) is by actor: it holds that actor alone, the shot one too, but it counts down, and
+   a frozen actor still takes harm (10 of 10) and still blocks. So the engine's freeze cannot be one copy's; chosen:
+   the thinker list, which needs no count and is saved with the game.
+2. **Only the 15th: works.** AFTER's imp walks while the 15th is held; an AFTER imp's ball fired through the leaf
+   comes out on the 15th and is held there at the next tic, and stays (35 tics); the player's rocket from the 15th
+   through the leaf runs on AFTER. What it costs: the scan over the thinkers, 6 ms for 500 scans of 28 actors with 14
+   held (0.012 ms a tic); held things themselves cost nothing.
+3. **He is not of that minute: works.** He walks AFTER, through the leaf, on the 15th. His shots fly by default
+   (`hisShotsFly`); with `shotsHeld` a rocket of his is held 96..117 from where it was fired and stays, one that
+   crosses the leaf before 96 runs on AFTER, and the held one flies on when the door comes down. **Which reads**, not
+   played: flying is the plain one (his shots are of his minute, as he is); held a little way off would show the
+   rule on his own shots, but a shot hanging before his face blocks nothing and hurts nothing, and he can stack them.
+   Default: they fly.
+4. **Not to be touched: works.** He walks through the held imp and through the hanging rocket; a hitscan at the imp
+   meets nothing (no line target, its health 60); a rocket of his passes through the demon's back and bursts on the
+   wall (the demon 150); a rocket burst beside the barrel: the barrel stays, 20; no harm at all (WorldThingDamaged
+   none). **Solid** (`solid`): he is stopped by the held imp; put inside a held solid demon he walks out moving away
+   from its middle (61 in 25 tics) but not through it (0): it cannot trap him, but a solid held monster in a doorway
+   or the machine's mouth bars the way until the door comes down (the lost soul's charge ends in the mouth). Default:
+   passable.
+5. **Let go as it was: works, measured.** At the let-go every held thing is as it was held; one, two and three tics
+   on, every straight shot (the ball, the fat shots, the rocket) and the lost soul are exactly where their speed
+   takes them, every monster's tics have run down by that many or it is in its next state; monster targets back
+   (the player); the revenant's tracer turns toward the player again within 8 tics. One limit: A_Tracer turns only
+   on tics where level.maptime is a multiple of 4, and maptime runs on while it is held, so after the let-go it
+   homes on the level's beat, not where its own would have been (a shift of 0 to 3 tics in when it turns).
+6. **Arranged in the stillness: works, 10 of 10.** RED hung in 142 across the mancubus's row, BLUE in 143 across the
+   imp's ball (the ball 60 from BLUE's portal, the first fat shot 100 from RED's), the player in R (so that the
+   cast, let go, heads north-east, toward the far sides). Let go: the ball comes out of BLUE's far side
+   heading south into the cacodemon's back, which turns on the imp; the fat shots out of RED's into the demon's back,
+   which turns on the mancubus; **10 runs of 10 for both**. First tried with the shots 300..500 from the frames: in
+   all 10 runs both shots came out of the far sides but the monsters had walked off before they arrived (none hit):
+   the arrangement needs the shot near the frame and the monster near the far side.
+7. **The machine's leaf as built for MAP25: works.** From AFTER refused ("It comes down only on the 15th."); taken
+   down on the 15th, both leaves gone, he has the door, the minute let go, and a zombie put across 161's portal line
+   AFTER set clear of it. A colour door is refused by the machine. Hung again: held again (a second stillness, the
+   imp held where it had walked to, unchanged 30 tics). Rule chosen: held whenever it hangs there.
+8. **In his hands: works, no change.** With RED carried: the rocket launcher fires (BT_ATTACK), a change to the
+   shotgun is made, and running covers more than walking. Where in the code: firing and the weapon change are the
+   engine's (gzdoom.pk3 actors/player/player.zs, PlayerPawn.TickPSprites -> CheckWeaponChange, CheckWeaponFire, which
+   read player.cmd), running PlayerPawn.HandleMovement; Ajar has no player class and nothing in ajar.zs reads the
+   carried door for any of them (AjarHandler.carried is drawn on the HUD by AjarStatusBar, and SelfShots lets his
+   own shots through a door hit him).
+9. **A save in the stillness, loaded: works.** Saved held, let go before the load; loaded: the door in 141, 13 held,
+   in STAT_INFO, untouchable, every one as the snapshot taken before the save; still so 35 tics on; then let go as
+   it was.
+10. **Two days: works.** The clocked door hung on the 15th in 144: its leaf in 124 on the 13th, both linked; seen both
+    ways (one portal, the trace ends at the other day), shot both ways (a zombie hit on the far day), walked both
+    ways; an imp of the 15th follows him through to the 13th (81 tics); taken down from the 13th's side: both leaves
+    gone, he has the door ("On both days, the rig is empty."). The bare rig on the 13th refuses the clocked door and
+    RED ("The rig is not wired yet."); the plain frame 105 / 125 takes the clocked door as ever, either way.
+11. **Which copy is which: as asked.** NOW is twinned with THEN, the 13th (105 <-> 125); the 15th is SIDE, a fifth
+    time in ajarthen.Times (`side=True`, `Times.side`, `per-copy side=` on sector, room, line, frame and far,
+    `machine_frame(when=SIDE)`, `rig_frame`); NOW is R alone with the plain frame. SIDE lies where BEFORE would, so a
+    map has BEFORE or SIDE, not both (asserted).
+12. **Made clear: built; read on the shots.** The plate (RIG 2. / REACH: / 48 HOURS., Institute white enamel, blue
+    rule), the calendars 15 and 13 in one view from the doorway each day (the near one on the east wall, the far
+    one through the leaf on the other day's west wall), the trays IN and OUT with the paper, CALIBRATION over the
+    doorway. Views below.
+
+### Departures and choices (the design left these open)
+
+- The 15th is a new time T_SIDE (4) where BEFORE lies, not BEFORE reused: BEFORE is "ten years before THEN" with its
+  own rules (the ten-year door, old doors); SIDE has none of them.
+- The machine's frame stands on the 15th only; the 13th has a plain wall there.
+- The stillness is a map handler (quarter.zs), not in then.zs: MAP28 names it in its MAPINFO as this lab does.
+- Held things: not solid by default; the player's shots fly by default.
+- Held monsters lose their target while held (given back), so that Ajar's monster sense does not turn them.
+- The minute is staged in ZScript (QuarterScene), not by map things alone: Doom has no way to place a shot in flight.
+- Words of mine: the rig's two lines, "The 15th runs on.", "It comes down only on the 15th.", "The rig is not wired
+  yet. / Nothing will hang in it.".
+- The shots of point 6 were moved close to the frames (see 6); the demon and the cacodemon stand near the far sides.
+
+### Tests (MODE=n, tools/smoke_QUARTER_n.cfg; on the quick package of this branch)
+
+- MODE 1 held, untouchable, solid or not, let go: `quarterDone=1 checks=21 failed=0`
+- MODE 2 only the 15th: `quarterDone=1 checks=7 failed=0`
+- MODE 3 the engine's freezes: `quarterDone=1 checks=8 failed=0`
+- MODE 4 his shots: `quarterDone=1 checks=7 failed=0`
+- MODE 5 arranged, ten runs: `quarterDone=1 checks=12 failed=0`
+- MODE 6 the machine's leaf: `quarterDone=1 checks=10 failed=0`
+- MODE 7 in his hands: `quarterDone=1 checks=4 failed=0`
+- MODE 8 a save, loaded (one check before the load is undone by it): `quarterDone=1 checks=6 failed=0`
+- MODE 9 the rig and the copies: `quarterDone=1 checks=17 failed=0`
+- MODE 10 views: `quarterDone=1 checks=0 failed=0`
+- `tools/mapcheck.py map_quarter`: 52 sectors, 30 things, 6 monsters, 0 problems; thingcheck and itemcheck 0
+  problems.
+- Regressions on the same package (TIMEOUT=600), each as PLAN.md's last counts: AFTER MODE=12 `afterDone=1 checks=38
+  failed=0`; AFTER MODE=1 `afterDone=1 checks=20 failed=0`; THEN MODE=1 `thenDone=1 checks=45 failed=0`; BEFORE MODE=1
+  `beforeDone=1 checks=42 failed=0`; MAP25 MODE=1 `openDoorDone=1 checks=131 failed=0`, `levelExited=1`.
+- The build: AJAR_QUICK only (the quarter lab has no PUZZLE, so a full build would add nothing for it); the quick
+  package was then rewritten in place for ZScript, QUARTER.wad and the AJ28 pictures (no second build).
+
+**Views** (MODE 10; 819 wide, in the task's scratch, not kept in the repository):
+- From the machine's mouth on the 15th, north: the cast held in mid-move (the revenant at the left edge, the
+  mancubus, the barrel, the cacodemon and lost soul before the far sides, the imp at the right), the fat shots in
+  the air. Reads; the hall is evenly bright and flat (the labs' look).
+- From the north-east corner: the machine with the clocked leaf, RED and BLUE leaning, the shots on their way.
+- AFTER, before the machine's leaf: the 15th's bright hall through it (a held cacodemon in view).
+- RED hung across the mancubus's row: the shots entering it, the demon's back through it; BLUE hung: the cacodemon's
+  back through it. Ajar's words over the view ("The BLUE door opens where it always opens.").
+- The rig from the doorway, the 15th, the clocked door hung: the plate, the 15 calendar on the near wall, through
+  the leaf the 13th's dark room and its 13 calendar; the housing with its lamps; the IN tray with the paper. Ajar's
+  words lie across the calendar (shot just after hanging). The same from the 13th: 13 near, 15 through the leaf,
+  the housing open with coiled cables, the paper in OUT.
+- The plate close; the trays close; each day's east wall with the rig empty; NOW's room (dark, the plain frame).
+- Reads badly: on the plate the big 48 stands apart from HOURS. ("4 8HOURS."): the small face's 8 read as 0 from
+  the doorway, so the 48 is drawn twice the size; the trays' paper is small; the 13th's R is lit 144, not night-dark.
+
+**Not tested**: by hand at all; on the GLES renderer; held things against crushers, lifts, Ajar's doors that move
+(none in the hall); a held monster across a portal line; a corpse falling when held; sound (held monsters hear
+nothing: they do not think); the automap's view of SIDE (not looked at); a second machine at SIDE.
+
+### How to play it by hand
+
+`MAP=QUARTER ./run.sh`. He starts AFTER facing the machine's leaf: through it is the 15th at a quarter to noon,
+held. Walk through; walk through the cast; take RED and BLUE from beside the machine and hang them in the east and
+west frames across the mancubus's row and the imp's ball; take the clocked door down from the machine (on the 15th)
+and watch. Hang it again to hold what is left. Then the corridor and the rig's room: hang the clocked door in the
+rig, look through at the 13th, walk through, take it down from the 13th's side; try the bare rig on the 13th; the
+plain frame in the north wall twins NOW and the 13th. `netevent quarter_solid` makes held things solid,
+`netevent quarter_shots` holds his own shots.
+
+## The night lab (built 2026-12-06)
+
+Built by a worker on Opus in branch `night-lab`, from the session's brief (the 13 points of "The night lab (map
+NIGHT): what it has to show" above) and its later change (no change to `tools/solve.py`: the solver's points as a
+model of their own). Map NIGHT ("Ajar: the night lab"), `MAP=NIGHT ./run.sh`, `MAP=NIGHT MODE=1..7 tools/smoke.sh
+<dir>`. Files: tools/map_night.py (the level), tools/gfx_night.py (the pictures), src/zscript/night.zs (the rules:
+NightClock, NightFixture, NightLine, NightDecor, NightFelled, NightDeck, NightDebris, NightDust, NightStand and the
+handler AjarNight), src/zscript/nighttest.zs (NightTest, MODE 1..7), tools/puzzle_night.py (the model),
+tools/smoke_NIGHT_1..7.cfg; changed: tools/build.py (MAPS["NIGHT"]), tools/gfx.py (calls gfx_night), src/mapinfo.txt
+(NIGHT, its three handlers, DoomEdNums 20380..20385), src/zscript.zs, src/zscript/ajar.zs (two lines: the test
+dispatcher stands down for NIGHT as for every lab; and the first line of TakeLeaning, `if
+(AjarNight.FromStand(self, d, user)) return;`, the stand's one hook). `git diff main -- tools/solve.py` is empty. Run
+headless only (docker, software GL, GZDoom 4.12.2), from a quick build (AJAR_QUICK=1): **not played by hand**, the
+look on the real machine (GLES) not checked.
+
+**In short.** Lines by the clock work as the rule has it, at both times, with the winder, the stop switch and a
+master, and the shutters are ordinary long causes (`hold`: nothing under one is crushed). The bridge falls THEN by
+its lever and NOW's with it, in 25 tics, with what stands on NOW's deck; for good. The stand takes, gives and swaps
+doors and opens nothing. Three findings matter for MAP28: **a monster takes a line that opens only if the line lies on
+its straight way to the player** (no monster seeks a doorway); **monsters NOW awake on the deck go for the player
+seen THEN through the clocked door and leave the deck before the lever is pulled** (held still in the tests); and **in
+the lab's map the night end NOW is never reached** (LINE N4 runs NOW only with the clock stopped in the night, and
+every NOW way into the stop is a day line), while **17508 of 104614 states are lost** (none stuck): the ravine's way
+out goes one way, far bank to near bank.
+
+### The level as built
+
+NOW's coordinates; THEN is 4096 north (ajarthen.Times(at=(0, 400), old=True): a colour door left hanging THEN is
+its old self NOW). Looks as the then lab's (NOW look 3, THEN look 2), light NOW 184, THEN 112. THEN's sky is MAP07's
+night (AJ7SKY) by a sky transfer on the line x 0 between the street's halves (Static_Init 190, tag 2899 on THEN's sky
+sectors); NOW's is MAP22's day (MAPINFO sky1). The player starts THEN at (560, 120) facing north.
+
+- **The street** x -1536..1024, y 0..640, under the sky (160). **The stop** (x 0..1024) has in its north wall three
+  lines, each a mouth (8 deep, lintel 96), a shutter (8 deep, a sector of a long cause, ceiling 0 down or 96 up,
+  `hold`; its two lines show the slats AJNSHT THEN, AJNSHN NOW), then a recess:
+  LINE 4 (day, FIRST 5.30 LAST 23.10) x 128..192, a fixed doorway to the near bank (n 1 NOW, 2 THEN);
+  LINE N4 (night, FIRST 23.30 LAST 4.30) x 448..512, a fixed doorway to the night end (n 3, 4);
+  THE DOOR (FIRST 6.00 LAST 20.00) x 768..832, frame 101 / 121 behind its shutter.
+  The stop's clock (tid 2850) on the wall at x 320 (bottom at 96), its winder (wall x 288..320) and its stop switch
+  (x 320..352) under it, each line's hour plate over its mouth. Shutter causes (THEN / NOW, cause tid = sector tag):
+  LINE 4 2871 / 2872, N4 2873 / 2874, THE DOOR 2875 / 2876.
+- **The dispatcher's** (x -1536..0): three small stops in the north wall, LINE 7 (5.00 to 0.20) x -1344..-1280 to
+  closet A, LINE 9 (6.40 to 19.30) x -960..-896 to closet B, LINE N2 (23.50 to 4.50) x -576..-512 to closet C
+  (doorways n 5 to 10; causes 2877 to 2882), a small clock beside each (2862..2864), all three driven by the master
+  clock on the south wall at x -960 (2860, larger), its winder (x -1024..-992) and switch (x -928..-896).
+  The closets (y 896..1088) and **the night end** (x 256..768, y 896..1152) are roofed rooms.
+- **The near bank** x 1280..1792, y -256..768 round **the near tower** (inside x 1616..1776, y 144..368; in from
+  the bank at x 1600): LINE 4's far end in the bank's west wall, BLUE's far side (202 / 222) in its south wall, RED
+  leaning THEN at (1440, 320); frames 103 / 123 (tower's north wall) and 104 / 124 (south wall). The tower's east
+  side opens on the deck (y 192..320): THEN a steel gate (x 1776..1792, ceiling 0), USE says "Locked for the night."
+  (AjarThenLocked 2893); NOW open under a lintel at 128.
+- **The deck** x 1792..1984 (192 long), y 192..320: planks y 200..312 at 0, parapets 8 wide at 40 on both sides
+  (THEN new wood, NOW old), sky at 192; tagged 2891 NOW, 2892 THEN. **The ravine** under and round it, x 1792..1984,
+  y -256..768, floor -128, rock walls; a culvert at each end (x 1856..1920, y -320..-256 and 768..832, 96 high),
+  its mouth blocking monsters, a teleport line (player only, its front facing the ravine) to the near bank at the
+  same time ((1440, -64) from the south, (1440, 640) from the north). Two, because the standing deck parts the
+  ravine in two.
+- **The far tower** inside x 2000..2160, y 144..368; the deck comes in at x 1984..2000. Frame 102 / 122 in its
+  east wall (y 224..288); THEN the lever on the same wall at y 304..368 (`t.lever`, cause 2890); out by its south
+  wall (x 2048..2112) to **the far bank** x 1984..2560, y -256..128, with RED's far side (201 / 221).
+- **The yard** x 2576..3072, y -256..256 (in at x 2560), THEN: **the stand** against its north wall, a rail line
+  x 2688..2816 at y 232 (impassable, mid AJNSTR: two trestles and a padded rail; its USE is Thing_Activate 2895),
+  side pieces AJNSTS, the stand thing (20384, tid 2895) at (2752, 226) facing south, BLUE on it at the start;
+  NOW the yard is bare. Frame 105 / 125 in the yard's south wall (x 2880..2944). In its east wall at y -96..-48 the
+  wicket, a squeeze (`ajarmap.squeeze`, line 500: empty hands only), to **the end** x 3088..3344.
+- Lamps (2028) THEN in the street and the yard. For play: a shotgun and a chaingun by the start; NOW two imps on the
+  near bank, one in the night end, three imps, a demon and a hell knight on the deck (placed so that no two boxes
+  overlap: two that do hold each other up when the deck drops), a cacodemon 64 over the ravine. The tests clear them
+  and make their own (ajar.zs clears a map's monsters at load in MODE=1 only).
+
+### The rules (src/zscript/night.zs)
+
+- **Lines** (NightLine, 20385, THEN over the mouth: args clock, THEN cause, NOW cause, FIRST, LAST in minutes;
+  `user_plate`). In service while FIRST <= hour < LAST, or, when LAST is before FIRST, past midnight. Each tic
+  AjarNight.FollowLines sets the line's THEN cause to the driving clock's hour and its NOW cause to the hour the
+  clock shows NOW (11.45 if it goes, else its own hour), by AjarThenHandler.SetCause: the then lab's law for a cause,
+  so NOW follows at once (over MOVE_TICS). A change sounds doors/dr1_open or dr1_clos at the line (THEN) or its NOW
+  plate.
+- **Clocks** (NightClock, 20380, THEN: args start hour, master's tid, size %, is master, stopped at start). THEN the
+  sprite AJNG (lit, a seconds hand AJNH going over it) or AJNS (stopped: unlit, a red flag); NOW a decor at the same
+  place NOW, AJNO (yellowed, cracked glass) at 11.45 or at the stopped hour. One frame per hour in the sorted list of
+  every line's FIRST and LAST, every clock's start and 11.45 (14 hours; tools/map_night.py HOURS is the same list).
+- **Winder and switch** (NightFixture, 20381, THEN: args clock, 0 winder or 1 switch; its wall piece Thing_Activates
+  it; NOW a dead decor and no special). The winder (AjarNight.Work) puts the clock's driver on to the next hour at
+  which one of its lines changes; past the last it goes round to the first (0.40, the start, is no line's hour and is
+  never come back to). Said: "The clock is put on to 5.30. / LINE 4 opens." The switch stops ("The clock stops at
+  0.40. / Forty years on, it still shows 0.40.") and starts ("... goes again. / Forty years on, it stands at a
+  quarter to twelve."). A clock with a master has no fixtures; the master's work all three.
+- **The bridge**: NightFelled (20382, an AjarThenCause of 2 settings, no sectors of its own) is set to 1 by its
+  lever and never back ("The bridge goes down. / Forty years on, it is long gone."; again: "The lever is down for
+  good. / Nothing raises the bridge again."). Each NightDeck (20383, one per time: args cause, deck tag, ravine depth
+  128, rest 8, NOW flag) moves its sectors when the cause is set: 8 tics of lurch at 0.5 a tic, then a fall that
+  gains 1 a tic each tic (Doom's gravity) up to 30, every sector (parapets too) to -120, landing at tic 25; sounds
+  plats/pt1_strt, world/barrelx with 14 splinters (AJNB) as it breaks, plats/pt1_stop and a second crash on landing;
+  THEN dust (AJNU) at the bottom; NOW the planks take the sector's `user_wreck` flat (GRASS2: forty years down
+  there). Both decks fall together: NOW's "is gone at once" is shown as NOW's deck going down in the same 25 tics.
+- **The stand** (NightStand, 20384, THEN; AjarNight.UseStand): USE at its rail with a door carried and the stand
+  empty leans it there (at the stand thing, its angle, shown, not carried, no frame) "You lean the clocked door on the
+  stand. / There it opens nothing."; with empty hands at an empty stand: "A fitters' stand: a door can be left on it.
+  / It opens nothing."; USE at the door on it (AjarDoor.Used, TakeLeaning's hook) takes it with empty hands, and with
+  a door carried swaps them. A door on a stand is a leaning door as any other (no frame, so it joins nothing); the
+  stand forgets a door that has been taken or hung. At the start a door within 16 of a stand is on it.
+
+### What each point showed (MAP=NIGHT, the summary lines)
+
+`nightDone=1 checks=24 failed=0` (MODE 1), `checks=12 failed=0` (2), `checks=20 failed=0` (3), `checks=21 failed=0`
+(4), `checks=15 failed=0` (5), all on the final quick build; MODE 6 and 7 are views (`nightViews=1`). The
+regressions on this package and on main's own (copied from the main checkout at 20:47, before 09e6bcf), the same
+on both: THEN 1 `thenDone=1 checks=45 failed=0`, BEFORE 1 `beforeDone=1 checks=42 failed=0`, MAP22 1
+`dayReturnDone=1 checks=106 failed=0`, MAP24 1 `leftHangingDone=1 checks=75 failed=0`; MAP04 1 (no summary line:
+27 checks passed, none failed, `levelExited=1`, the same lines on both) and MAP10 1 (12 ambusher lines, all
+`unseen=0`, the same on both).
+
+1. **The stop, its shutters and the frame behind one** (MODE 1). At 0.40 THEN LINE N4 is up, LINE 4 and THE DOOR
+   down; NOW at 11.45 the other way round (`stopShuttersAtStart`). Walking at LINE 4 shut THEN stops at its shutter
+   (`shutLineIsAWall`, y 632 + OFF). Wound to 5.30, LINE 4 THEN leads to the near bank (`throughLine4ToTheNearBank`).
+   At 6.00 the clocked door hung by a real USE in 121 behind THE DOOR's shutter joins the stop THEN and NOW
+   (`throughTheDoorIntoNow`). At 20.00, THE DOOR's shutter THEN down, walking NOW into 101 **stops at the portal and
+   stays NOW** (in 101's recess, y 669): there is no room THEN behind the shutter, so the walk is refused, and the
+   player walks back out NOW (`shutShutterStopsTheDoor`, `backOutNow`). So "works only while it is up" holds from
+   both sides, without any code for it.
+2. **The winder** (MODE 1). Each real USE puts the clock on: 4.30, 5.30, 6.00, 20.00, 23.10, 23.30, then round to
+   4.30 (seven USEs, `roundTo430InSevenUses`); after each, all three shutters at both times stand where the hours put
+   them (`at430` ... `at2330`), the hands' frame follows, and one shutter sound per changed line
+   (`shutterSounded`). **Under a shutter coming down**: the player standing in LINE 4's shutter at 23.10 keeps it up
+   (ceiling 96 after 72 tics, z 0, unhurt); when he steps out it comes down (`shutterWaitsForThePlayer`,
+   `thenItComesDown`); an imp the same under LINE N4's at 4.30 (`shutterWaitsForAnImp`, `andComesDownAfter`). It
+   waits; nothing is crushed or shut in two.
+3. **Stop and start** (MODE 2). The switch by a real USE at 0.40: NOW's causes are set the same tic
+   (`nowCausesAtOnce`), NOW's clock shows 0.40, THEN's goes unlit with its flag, the switch shows its red lamp
+   (`stoppedLooks`); 72 tics later LINE N4 is up NOW, LINE 4 and THE DOOR down NOW (`stoppedAt040`). Wound while
+   stopped to 4.30: NOW shows 4.30 (`woundWhileStopped`, a choice). Started again: 11.45 NOW at once (`switchStarts`,
+   `goingAgain`). NOW's winder does nothing (`nowWinderDead`). **Monsters NOW**: an imp in the night end, in line
+   with LINE N4's doorway, chasing the player NOW in the street: held while N4 is shut NOW (it stands at the night
+   end's wall, y 888), through it once the clock is stopped (at (485, 534) in the street 140 tics later,
+   `impWalksTheOpenedLine`). An imp out of line with the doorway (x 320) stayed in the night end (Info only: a
+   monster walks a line that opens only if it lies on its way; none seeks one). An imp on the near bank, LINE 4 open
+   NOW until the clock stopped, stayed on the bank once it shut (`line4ShutHoldsTheOther`).
+4. **The master** (MODE 3). The three small clocks show the master's hour; one real USE of the master's winder steps
+   all three and their six shutters through the row the generator prints (build.log, MEASURE):
+
+       0.40  LINE 7 shut  LINE 9 shut  LINE N2 open
+       4.50  LINE 7 shut  LINE 9 shut  LINE N2 shut
+       5.00  LINE 7 open  LINE 9 shut  LINE N2 shut
+       6.40  LINE 7 open  LINE 9 open  LINE N2 shut
+      19.30  LINE 7 open  LINE 9 shut  LINE N2 shut
+      23.50  LINE 7 open  LINE 9 shut  LINE N2 open
+       0.20  LINE 7 shut  LINE 9 shut  LINE N2 open
+       and on round to 4.50; NOW, going, 11.45: LINE 7 open, LINE 9 open, LINE N2 shut
+
+   (`masterStep1..7`, `slavesShowIt1..7`, `masterRoundTheDay`). Stopped at 4.50, all three show 4.50 NOW and their
+   lines NOW follow (`masterStoppedShowsNow`, `masterStopped`); the stop's own clock is not on it (`stopClockApart`).
+5. **The solver** (tools/puzzle_night.py; solve.py untouched). The model: regions street, night end, near, far
+   (the far tower, far bank and yard), end, at each time; the clocked door, RED and BLUE; the stop's clock (its hour
+   in the winder's round and going or stopped) with LINE 4, LINE N4 and THE DOOR as links that depend on it (THEN
+   by its hour, NOW by 11.45 or the stopped hour; frame 101 / 121 reached only while its shutter is up at that
+   time); the bridge standing or felled (NOW near and far joined while it stands, never THEN; felled for good); the
+   ravine as a one-way link far to near at both times; the wicket for empty hands; the stand as a place in the yard
+   THEN that holds one door and makes no link. Doors as in solve.py: the clocked door fills a frame and its twin and
+   comes down from either; a colour door hung THEN has a rusted old self in the NOW twin. Results:
+   `python3 tools/puzzle_night.py all` (104614 states from the start, none stuck):
+
+       the end THEN:                         7 steps; 17508 lost
+       the end THEN, the clocked door on the stand: 11 steps
+       the end NOW:                          8 steps
+       the far side NOW after the felling:   11 steps
+       the night end THEN:                   1 step
+       the night end NOW:                    NO WAY (see the short summary)
+       variants: no winder NO WAY (8 states); no switch: the night end NOW still no way; no stand 7 steps
+       (12640 lost); no lever 7 (4620 lost); no bridge NOW 9 (22000 lost); the clocked door on the stand with no
+       stand NO WAY
+
+   **Not "nothing lost"**: the moves that lose are all walks from the far side to the near side (3330 into the near
+   bank THEN, 1194 into it NOW, the felled bridge's ravine): the ravine's way out goes one way, and a player who
+   goes down it with every door left on the far side or NOW (the clocked door hung NOW in 102, RED NOW in 103) has
+   no way back. The lab was not changed for it (a way out to the far bank would let THEN past the locked gate).
+   It fits as a small model; for solve.py itself it would need: a cause driven by an hour, which its causes with
+   settings already are (a clock is a cause of n settings stepped by its winder, plus a second state, going, that
+   picks what NOW sees); a cause that only goes one way (the lever); a link that goes one way (the ravine); and a
+   place that holds a door and makes no link (the stand).
+6. **How it reads** (MODE 6, views below). The night stop reads: three shutters, one up, a lit clock with its
+   seconds hand, plates over the mouths. NOW reads as the same stop by day with rusted shutters and faded plates.
+   The stopped clock NOW is small at the distance where the dispatcher's clocks are also in the picture.
+7. **The bridge, both times** (MODE 4). THEN the gate is locked ("Locked for the night.") and holds
+   (`gateLocked`, `gateHolds`); NOW the deck is crossed into the far tower (`crossedNow`).
+8. **Felled** (MODE 4, MODE 7). The lever by a real USE (`leverFells`): both decks go down in 25 tics
+   (`fellInTime`) to -120, parapets too (`deckThenDown`), NOW's grassed over (`deckNowDown`). The three imps, the
+   demon and the knight on NOW's deck are at -120 after it (`companyWentDown`); the cacodemon over the ravine stays
+   at its height (`cacoFliesOn`). Chasing the player on the near bank afterwards, none leaves the ravine in 210 tics
+   (`nothingClimbsOut`). The monsters had to be held still (speed 0) until the lever: **awake (and even dormant, by
+   whatever moves Ajar's monsters toward a door), they go for the player standing THEN at the clocked door in 122 and
+   leave the deck within a few tics; the demon walked through the clocked door into THEN** (seen in MODE 7's first
+   run). MODE 7 shows it as one picture: the lever on the left, the clocked door's leaf on the right and, through it,
+   NOW's tower and deck with the company; during the fall their heads sink below the door's sill; after, the gap.
+9. **For good** (MODE 4). The lever again: refused and said (`leverForGood`). RED hung THEN in 123 on the near bank
+   is RED's old self NOW in 103 (`redHungThenIn123`), and with the bridge gone it is what joins the banks NOW: through
+   103 NOW onto the far bank NOW (`oldRedJoinsTheBanksNow`).
+10. **What the fall is in this engine**: a floor that moves. What was done to make it a bridge falling: the lurch
+   (a sag of 4 over 8 tics, the start sound), then a body's fall (1, 2, 3 ... a tic), a crash and 14 splinters as it
+   breaks, every sector to one level so that it lies flat as a wreck (8 over the ravine's floor, a step), a second
+   crash and dust THEN, the grass flat NOW. What it cannot be: it does not tilt, break in two or leave anything
+   spanning the gap; the space under a standing deck is solid (Doom's floors), so the ravine is two pits while it
+   stands (hence a culvert at each end). A 3D floor deck would let the ravine be walked under the bridge and the
+   deck tilt only as a whole (a sloped 3D floor moved by script); not tried. Things on the deck: the floor drops
+   faster than they fall (from tic 13 on), so they go into free fall and land a few tics after it (imps at -76 when
+   the deck lands, at -120 by tic 34). **The ravine**: the player who falls in at either time walks out by either
+   culvert onto the near bank at his own time (`fellInNow`, `outOfTheRavineNow`, `outOfTheRavineThen`); its walls
+   hold (`ravineWallHolds`).
+11. **The stand** (MODE 5). BLUE is on it at the start (`blueOnTheStand`); a real USE takes it (`takenOffTheStand`);
+   at the empty stand with empty hands it says what it is (`emptyStandSays`); the clocked door carried there leans
+   on it, both leaves out of every frame, its shadow hidden (`clockedOnTheStand`); nothing walks through it (the
+   rail stops the player at y 216, `nothingWalksThroughIt`); RED carried there is swapped for the clocked door
+   (`swapAtTheStand`), and RED on the stand opens nothing (its far sides 201 and 221 stay shut,
+   `redOnStandOpensNothing`); an imp chasing in the yard leaves it be (`monsterLeavesItBe`); taken again
+   (`takenAgain`).
+12. **Hands elsewhere** (MODE 5). Carrying BLUE, RED leaning elsewhere is refused "You can only carry one door."
+   (`oneDoorOnly`); the wicket holds a player carrying a door (`wicketHoldsADoor`) and lets him through with
+   empty hands (`throughTheWicketEmpty`). In the model the stand is a place that holds one door and makes no link.
+13. **How it looks** (MODE 6, views 11 to 14): the stand at night empty (two dark trestles and a rail), with the
+   clocked door (its face and frame clear against the rail), with BLUE (BLUE's own blue light washes the wall
+   behind), and the yard with the wicket, a plain gap in the east wall (no chain is drawn: the squeeze as built).
+
+### Departures and choices
+
+- The bridge's ravine has **two culverts**, not one: the standing deck parts it, and a player falling in north of
+  it must not be stuck. Both lead to the near bank (to the far bank would take a player THEN past the locked gate).
+- The fallen deck lies flat, **parapets and all**, 8 over the ravine's floor: with the parapets kept 40 over the
+  planks it was a wall across the ravine.
+- **The winder works a stopped clock too**: it moves the hands, the clock stays stopped, and NOW shows the new hour.
+  The design did not say; the other way (the winder refuses a stopped clock) is a one-line change in AjarNight.Work.
+- **The winder's round**: from the last change it goes on to the first change (4.30), not back to the start (0.40),
+  since "the next hour at which one of its lines changes" is never 0.40. So the start hour is never seen again.
+- The third shutter is THE DOOR, 6.00 to 20.00 (the hours were not given).
+- The dispatcher's lines' hours (LINE 7 5.00 to 0.20, LINE 9 6.40 to 19.30, LINE N2 23.50 to 4.50) were made up to
+  give the master a row of seven states with every pattern of the three.
+- NOW's deck goes down in the same 25 tics as THEN's, seen through the clocked door (the design: "NOW's is gone at
+  once"). NOW's wreck lies grassed in the ravine. The other reading, NOW's deck simply gone (no wreck), would need the
+  sectors lowered at once and their flat set to the ravine's.
+- The stand is THEN only (NOW the yard is bare); a door left on it THEN is not seen NOW.
+- Monsters NOW for play stand on the deck awake; in play they will come off it toward the player (finding 8).
+- The yard's wicket is a plain squeeze; no chain picture was drawn.
+- The tests clear the map's own monsters at their first tic (ajar.zs does it only in MODE=1).
+
+### What was not tested
+
+Play by hand; the look under GLES on the real machine; saving and loading during a fall or with a door on the stand;
+the THEN deck with monsters on it (only NOW's); a door carried onto the deck when it falls (the player's hands are
+not on the deck); monsters THEN at a line (only NOW's were tried); the master's lines walked through (their closets
+are reached and lead nowhere); the stand with a door in hand while a monster stands at it; difficulty other than
+the default.
+
+### Views
+
+/tmp/doomer-scratch/ajar/night-lab/views/ (deleted with the task's scratch at the merge):
+- v6_00.jpg  the stop THEN at 0.40, night sky: LINE 4 and THE DOOR shut (slats), LINE N4 open, the clock lit
+- v6_01.jpg  the stop's clock THEN close: 0.40, the red seconds hand, the winder (brass, crank) and the switch (green lamp)
+- v6_02.jpg  put on to 5.30, the first bus: LINE 4 open onto the near bank, LINE N4 and THE DOOR shut
+- v6_03.jpg  the same stop NOW at 11.45, day sky: LINE 4 and THE DOOR open (101 empty), LINE N4's shutter rusted shut, plates faded, the fixtures rusted
+- v6_04.jpg  the stop NOW, its clock stopped THEN at 23.30: the clock shows 23.30, LINE N4 open, LINE 4 and THE DOOR shut
+- v6_05.jpg  NOW, wide: the stopped clock (right) and a dispatcher's clock at 11.45 (left); both small at this distance
+- v6_06.jpg  the bridge THEN from the near bank's corner: dark; the ravine a narrow cut, the deck's side far down it
+- v6_07.jpg  the bridge NOW from the same place: the deck's wooden side across the ravine, the towers' sides
+- v6_08.jpg  the deck THEN from the far tower: through the tower's mouth the planks, the parapets, the locked gate at the far end
+- v6_09.jpg  the gap THEN after, from the bank's corner: dark, the wreck low in the cut
+- v6_10.jpg  the gap NOW after: the wreck in the ravine (grass on it), the towers' empty mouths above
+- v6_11.jpg  the stand empty at night, the wicket in the east wall to the right
+- v6_12.jpg  the stand with the clocked door
+- v6_13.jpg  the stand with BLUE (its blue light on the wall)
+- v6_14.jpg  the stand with BLUE and the wicket, the yard at night, lamps
+- v7_00.jpg  THEN at the lever: the lever (left), the clocked door's leaf in 122 (right), through it NOW's tower and the company on NOW's deck
+- v7_01..12  the same during the fall, every 4 tics from the lever (v7_01 at the lever's tic, v7_06..09 the company sinking below the sill)
+- v7_13.jpg  after: through the clocked door, NOW's tower and the gap
+- v7_14.jpg  after: NOW, from the far tower's mouth down into the gap: the grassed wreck with three imps and the demon on it
+
+### How to play it by hand
+
+`MAP=NIGHT ./run.sh` from the worktree. The start is THEN at the stop at 0.40: LINE N4 is up (the night end), LINE 4
+and THE DOOR down. USE at the winder (the brass box under the clock) puts it on; the switch beside it stops and
+starts it. At 5.30 LINE 4 opens to the near bank; RED leans there; the near tower's gate is locked THEN. Carry the
+clocked door (it leans by the start) through 101 at 6.00 (THE DOOR's shutter up) or hang it in 123 to cross NOW; NOW
+the deck stands: cross it into the far tower, hang the clocked door in 102 and come out THEN beside the lever. Pull
+it: both decks fall (NOW's company with it). Out by the south wall, the yard: BLUE on the stand, the wicket in the
+east wall for empty hands. Fall into the ravine and walk to either end to get out.
 
 ## MAP27, the second version, stage (a): the Flip door, doorway 2 walled (built 2026-12-07)
 
