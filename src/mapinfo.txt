@@ -1214,7 +1214,7 @@ map MAP28 "Return to Depot"
 	nojump
 	nocrouch
 	music = "AJM_DEAD"
-	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Test"
+	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test"
 }
 
 DoomEdNums

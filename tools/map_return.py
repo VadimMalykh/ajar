@@ -25,8 +25,9 @@ THE LAYOUT RULES FOR THE WHOLE LEVEL (stages 2 and 3 must fit them):
     (dummy_frame: no frame thing, no portal; 131..133 unused). Far sides on the 15th only (RED and BLUE of the 15th
     open there alone): RED 241 in the wing's corridor, BLUE 242 in the hall's south wall; YELLOW is stage 3's.
   * Thing ids of stage 1: 2801..2814 the cast of the 15th (Map28Scene), 2890 / 2891 the door rest on the 15th / 13th
-    (night.zs NightStand), 2861 / 2862 the goods door's voice on the 13th / 15th (map28.zs Map28Voice). Sector tag 2860:
-    the goods door on the 13th. DoomEdNums: 20386 Map28Voice.
+    (night.zs NightStand), 2861 / 2862 the goods door's voice on the 13th / 15th, 2863 / 2864 the room door's (map28.zs
+    Map28Voice). Sector tags: 2860 the goods door on the 13th, 2870 the rig's room's door (both days). DoomEdNums:
+    20386 Map28Voice.
 
 NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
   the hall      MAP25's (tools/map_opendoor_machine.py, its local frame of 1024 by 768) with its south-west corner at
@@ -52,7 +53,9 @@ NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
                 rail x 1216..1344 at y 4576, the stand thing at (1280, 4570) facing south); RED's far side in its south
                 wall (x 1248..1312, y 4096; the 15th);
                 the rig's room R x 1392..1648, y 4224..4480 (the quarter lab's R moved by (1056, 3072)), its doorway from
-                the corridor at x 1376..1392, y 4320..4384 (head 112, CALIBRATION over it on the corridor's side); the rig
+                the corridor at x 1376..1392, y 4320..4384: the room's door (tag 2870, head 112 open; CALIBRATION over it,
+                the plate DOOR HELD WHILE RIG IS LIVE on its leaf), shut on both days while anything hangs in the rig
+                (map28.zs Map28Rig); the rig
                 in its east wall (x 1648, y 4320..4384): 142 the 15th (the clocked door only), 122 on the 13th (bare).
   the way out   (the 13th only) the corridor x -384..-144, y 3904..4032 from the west doorway; its south leg x -384..-224,
                 y 3632..3904; the back door (x -320..-224, y 3616..3632); the covered way x -320..-192, y 3280..3616; at its
@@ -274,6 +277,9 @@ WING_FLOOR = -20                                # past the turnstile (MAP21's fl
 GOODS = ((1184, 4320), (1184, 4224))           # the goods door's mouth on the corridor's side (the post's x 1168)
 GOODS_TAG = 2860                                # its sector (the 13th: ajarmap.bolted)
 VOICE_T, VOICE_TID = 20386, {THEN: 2861, SIDE: 2862}     # map28.zs Map28Voice: the goods door's words
+ROOM_DOOR_TAG = 2870                            # the rig's room's door, both days (map28.zs Map28Rig moves it)
+ROOM_DOOR_TEX = "AJ28RDR"                       # its face: CALIBRATION over it, the leaf with its plate (gfx_return.py)
+ROOM_VOICE_TID = {THEN: 2863, SIDE: 2864}       # USE at it held: Map28Voice 3
 SEALED = "AJ28RSE"                              # the goods door on the 15th: steel, sealed with paper (gfx_return.py)
 R = (1392, 4224, 1648, 4480)                    # the rig's room (the quarter lab's R moved by QL)
 QL = (1056, 3072)
@@ -344,7 +350,14 @@ for c in (t.side, t.then):
             c.line(p_, q_, mid="AJTRIM", dontpegbottom=True)
     c.thing(1200, 4272, VOICE_T, id=VOICE_TID[c.when], args=(1 if c.then else 2, GOODS_TAG if c.then else 0))
     # the rig's room, its doorway, the rig: the quarter lab's (tools/map_quarter.py, moved by QL)
-    c.room(R_DOOR, **dict(ROOM, floor=WING_FLOOR, ceil=WING_FLOOR + 112), light=LIGHT["room"][c.when])
+    # the room's door (the interlock; map28.zs Map28Rig): a rising lab door in the doorway, open while the rig is empty,
+    # held shut on both days while anything hangs in it; its face both sides, DOOR HELD WHILE RIG IS LIVE, and USE at
+    # it held says so (Map28Voice 3)
+    c.room(R_DOOR, **dict(ROOM, floor=WING_FLOOR, ceil=WING_FLOOR + 112), light=LIGHT["room"][c.when], id=ROOM_DOOR_TAG)
+    for p_, q_ in ((q((320, 1312)), q((320, 1248))), (q((336, 1248)), q((336, 1312)))):
+        c.line(p_, q_, upper=ROOM_DOOR_TEX, dontpegtop=True, special=130, args=(ROOM_VOICE_TID[c.when],), playeruse=True,
+               repeatspecial=True)
+    c.thing(1360, 4300, VOICE_T, id=ROOM_VOICE_TID[c.when], args=(3, ROOM_DOOR_TAG))
     c.room(R, **dict(ROOM, **wf), light=LIGHT["room"][c.when])
     import gfx_quarter as GQ
     d = 5 if c.side else 3
@@ -355,7 +368,6 @@ for c in (t.side, t.then):
     c.line(q((592, 1312)), q((592, 1248)), upper=f"{GQ.PLATE}{d}")
     c.cut(q((336, 1312)), q((336, 1344)))
     c.line(q((336, 1312)), q((336, 1344)), mid=f"{GQ.CAL_B}{d}", exact=True)
-    c.line(q((320, 1312)), q((320, 1248)), upper=GQ.SIGN)          # CALIBRATION, over the doorway on the corridor's side
 t.rig_frame(q((592, 1312)), q((592, 1248)), (1, 0), RIG, WING_FLOOR, bare_trim=("AJTRIM", "AJTRIMF"))     # 142 the 15th, 122 the 13th
 # RED's far side: the corridor's south wall, on the 15th only
 t.far((1248, 4096), (1312, 4096), (0, -1), RED, WING_FLOOR, now=False, then=False, after=False, target=t.side.fid(MACH))     # 241

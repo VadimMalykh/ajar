@@ -142,11 +142,12 @@ class Map28Scene : EventHandler
 
 // The goods door's words (map_return.py: VOICE_T 20386; the lines of the door's faces set it off, Thing_Activate):
 // args[0] 1 the 13th's, bolted on the post's side (said from the corridor while it is shut; args[1] its sector tag),
-// 2 the 15th's, sealed for the experiment (said from either side).
+// 2 the 15th's, sealed for the experiment (said from either side); 3 the rig's room's door, held (said while it is shut).
 class Map28Voice : Actor
 {
 	const BOLTED = "Bolted on the other side.\nIt opens from the post.";
 	const SEALED = "Sealed for the experiment.\nIt stays shut today.";
+	const HELD = "The door is held while the rig is live.\nIt opens when the rig is empty.";
 	int said;                  // (the tests)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -164,9 +165,65 @@ class Map28Voice : Actor
 	{
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
-		if (args[0] == 1 && Open()) return;
+		if (args[0] != 2 && Open()) return;
 		said++;
-		h.Say(args[0] == 1 ? BOLTED : SEALED);
+		h.Say(args[0] == 1 ? BOLTED : args[0] == 3 ? HELD : SEALED);
 		if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
+	}
+}
+
+// The rig's room's interlock (map_return.py: the room's door, sector tag 2870 on both days; named in MAP28's MAPINFO):
+// the door stands open (its head at OPEN_Z) while the rig is empty, and is held shut on the 15th and the 13th alike while
+// anything hangs in the rig (the clocked door in 142, its leaf in 122). It moves as Ceiling_MoveToValue moves a ceiling,
+// which does not crush: it waits while something stands under it, and goes on when that has gone.
+class Map28Rig : EventHandler
+{
+	const TAG = 2870;
+	const OPEN_Z = 92;          // the corridor's and the room's floor is -20; the doorway 112 high
+	const SHUT_Z = -20;
+	const SPEED = 32;           // (eighths of a unit a tic: 4 a tic, the door shut in 28 tics)
+	AjarHandler h;
+	int going;                  // what it was last told: 1 open, -1 shut, 0 nothing yet
+	int shuts, opens;           // (the tests)
+
+	static Map28Rig Get() { return Map28Rig(EventHandler.Find("Map28Rig")); }
+
+	bool Live()
+	{
+		AjarFrame a = h.FindFrame(142), b = h.FindFrame(122);
+		return (a && a.door) || (b && b.door);
+	}
+
+	// the door's head now, at the copy dy (4096 the 13th, 8192 the 15th)
+	static double HeadAt(double dy)
+	{
+		Vector2 p = (1384, 4352 + dy);
+		Sector s = level.PointInSector(p);
+		return s.ceilingplane.ZAtPoint(p);
+	}
+	static bool Shut(double dy) { return HeadAt(dy) <= SHUT_Z + 0.5; }
+	static bool Open(double dy) { return HeadAt(dy) >= OPEN_Z - 0.5; }
+
+	override void WorldTick()
+	{
+		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h) return;
+		int want = Live() ? -1 : 1;
+		let it = level.CreateSectorTagIterator(TAG);
+		int n;
+		bool busy = false, there = true;
+		while ((n = it.Next()) >= 0)
+		{
+			Sector s = level.sectors[n];
+			double z = s.ceilingplane.ZAtPoint(s.centerspot);
+			if (want != going && s.ceilingdata) { s.ceilingdata.Destroy(); }     // (turned round mid-way)
+			if (s.ceilingdata) busy = true;
+			if (want < 0 ? z > SHUT_Z + 0.5 : z < OPEN_Z - 0.5) there = false;
+		}
+		if (want == going && (busy || there)) return;
+		if (there) { going = want; return; }
+		level.ExecuteSpecial(47 /* Ceiling_MoveToValue */, null, null, false, TAG, SPEED, abs(want < 0 ? SHUT_Z : OPEN_Z), want < 0 && SHUT_Z < 0 ? 1 : 0);
+		if (want != going) { if (want < 0) shuts++; else opens++; }
+		going = want;
 	}
 }

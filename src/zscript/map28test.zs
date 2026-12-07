@@ -2,12 +2,14 @@
 // the door rest; PLAN.md, "MAP28, stage 1: the hall, as built"). MAP=MAP28 MODE=n tools/smoke.sh. The modes start at 3:
 // ajar.zs runs MAP01's tour at MODE 2 on a map it does not name and clears the monsters at MODE 1.
 //   3 part 1 whole, by walking and USE: AFTER, the leaf, the held cast, the checkpoint, the goods door sealed, the
-//     hall's frames, the clocked door down, through RED, the rig, the 13th: the bare rig, the checkpoint, the goods door
-//     bolted, the rest, out by the squeeze, the bolt drawn from the post, in by the goods door, out with the clocked
-//     door, the hall's frames (dressing), the machine, the way out to the end switch
+//     hall's frames, the clocked door down, through RED, the rig (the room shuts), the 13th: held in the room, the
+//     clocked door down (the room opens), the bare rig, the checkpoint, the goods door bolted, the rest, out by the
+//     squeeze, the bolt drawn from the post, in by the goods door, out with the clocked door, the hall's frames
+//     (dressing), the machine, the way out to the end switch
 //   4 arranged, ten runs each: BLUE in f1 across the mancubus's row, BLUE in f2 across the rocket; the baron turns
-//   5 the edges: the rest on the 15th, the checkpoint and the monsters, a follower killed on the 13th, BLUE through the
-//     rig to the 13th's rest and back, the machine holds again, AFTER's monster through the leaf
+//   5 the edges: the rest on the 15th, the checkpoint and the monsters, the room shut behind him (one from the room
+//     follows through the rig, killed on the 13th; none from the corridor), BLUE at the held room door, the machine
+//     holds again, AFTER's monster through the leaf
 //   6 views (tools/smoke_MAP28_6.cfg shoots at 70 n)
 // NOW's coordinates; the 13th (THEN) y + 4096, the 15th (SIDE) y + 8192, AFTER y - 4096. The hall x -128..896, y
 // 3584..4352 (its local frame: H(x, y)); the post x 912..1168, y 4160..4480, its turnstile (a squeeze) x 1168..1184,
@@ -292,6 +294,7 @@ class Map28Test : EventHandler
 			Check("theThirteenthHasNoColourDoor", NoColourThen() == 0 && !F(131) && !F(132) && !F(133) && !L(221) && !L(222) && !L(261) && !L(262) && L(241) && L(242)
 				&& red15 && blue && !red15.frame && !blue.frame && !Dest(241) && !Dest(242), String.Format("colour doors on the 13th %d; frames 131..133 %d %d %d; far sides 221 %d 222 %d", NoColourThen(), F(131) != null, F(132) != null, F(133) != null, L(221) != null, L(222) != null));
 			Check("goodsDoorsShut", !GoodsOpen(OFF) && !GoodsOpen(SY), String.Format("13th open %d, 15th open %d", GoodsOpen(OFF), GoodsOpen(SY)));
+			Check("roomDoorOpenWhileRigEmpty", Map28Rig.Open(OFF) && Map28Rig.Open(SY), String.Format("head the 13th %.1f, the 15th %.1f", Map28Rig.HeadAt(OFF), Map28Rig.HeadAt(SY)));
 			afterCompany = Alive(AjarThen.T_AFTER);
 			Check("afterHasItsCompany", afterCompany >= 6 && afterCompany <= 8 && Alive(AjarThen.T_THEN) == 0, String.Format("%d alive AFTER at skill %d, %d on the 13th", afterCompany, G_SkillPropertyInt(SKILLP_ACSReturn), Alive(AjarThen.T_THEN)));
 			heldAtStart = still.heldNow;
@@ -406,17 +409,22 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (1600, 4352 + SY), 5)) Next();
 		if (St()) { UseAt(mo, 0); Next(); }
 		if (St() && Waited(2)) { Check("hungInTheRig", clocked.frame == F(142) && shadow.frame == F(122) && Dest(142) == 122 && !h.carried && h.said == AjarStillness.RIG_HUNG, Doors()); Next(); }
+		if (St() && Waited(40)) { Check("roomShutWhileRigLive", Map28Rig.Shut(SY) && Map28Rig.Shut(OFF), String.Format("head the 15th %.1f, the 13th %.1f", Map28Rig.HeadAt(SY), Map28Rig.HeadAt(OFF))); Next(); }
 		if (St() && X(mo, (1760, 4352 + SY)))
 		{
 			Check("throughTheRigToTheThirteenth", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1392, 4224 + OFF, 1648, 4480 + OFF), Where(mo));
 			Next();
 		}
+		if (St()) { Aim(mo, (1200, 4352 + OFF)); Keys(WALKKEY); if (Waited(70)) { Keys(); Check("cannotLeaveTheRoomWhileTheLeafHangs", mo.pos.x > 1392 && Map28Rig.Shut(OFF) && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); } }
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(1)) { Check("theRoomDoorSaysItIsHeld", h.said == Map28Voice.HELD, "said: " .. h.said); Next(); }
 		if (St() && W(mo, (1560, 4352 + OFF))) Next();
 		if (St() && W(mo, (1600, 4352 + OFF), 5)) Next();
 		if (St()) { UseAt(mo, 0); Next(); }
 		if (St() && Waited(2)) { Check("takenDownOnTheThirteenth", h.carried == clocked && !clocked.frame && !shadow.frame && !Dest(142) && !Dest(122) && h.said == AjarStillness.RIG_DOWN, Doors()); Next(); }
 		if (St()) { UseAt(mo, 0); Next(); }
 		if (St() && Waited(1)) { Check("bareRigRefuses", h.carried == clocked && !F(122).door && h.said == AjarHandler.RIG_BARE_WORDS, Doors()); Next(); }
+		if (St() && Waited(40)) { Check("roomOpensWhenRigEmpty", Map28Rig.Open(OFF) && Map28Rig.Open(SY), String.Format("head the 13th %.1f, the 15th %.1f", Map28Rig.HeadAt(OFF), Map28Rig.HeadAt(SY))); Next(); }
 		// the 13th: the checkpoint refuses him with it, the rest takes it
 		if (St() && W(mo, (1420, 4352 + OFF))) Next();
 		if (St() && W(mo, (1330, 4352 + OFF))) Next();
@@ -545,7 +553,7 @@ class Map28Test : EventHandler
 	}
 
 	// === MODE=5: the edges ===========================================================================================
-	Actor imp, demon;
+	Actor imp, demon, inside;
 	int restUses;
 	void Edges(Actor mo)
 	{
@@ -587,19 +595,25 @@ class Map28Test : EventHandler
 		if (St() && X(mo, H(256, 900, SY))) Next();
 		if (St() && W(mo, (1300, 4300 + SY))) Next();
 		if (St()) { if (InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY) || Waited(300)) { Check("itFollowsThroughRed", InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY), Where(imp) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
-		// through the rig: it follows him to the 13th, and dies there
+		// through the rig: the room shuts behind him; one that was in the room with him follows him to the 13th (and dies
+		// there), the one in the corridor does not
 		if (St())
 		{
 			h.carried = null;
 			nh.UseStand(stand15, mo);       // the clocked door off the rest
+			Pose(mo, 1600, 4352 + SY, 0);
+			inside = Put("DoomImp", 1440, 4260 + SY, 0, mo);
+			imp.SetOrigin((1280, 4140 + SY, FloorAt((1280, 4140 + SY))), false);
+			imp.ClearInterpolation();
 			HangIn(mo, clocked, 142);
 			h.carried = null;
-			Pose(mo, 1600, 4352 + SY, 0);
 			Next();
 		}
+		if (St() && Waited(40)) { Check("roomShutBehindHim", Map28Rig.Shut(SY) && InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY), Where(imp) .. String.Format("; head %.1f", Map28Rig.HeadAt(SY))); Next(); }
 		if (St() && X(mo, (1760, 4352 + SY))) Next();
 		if (St() && W(mo, (1420, 4460 + OFF))) Next();
-		if (St()) { if (imp && TimeOf(imp) == AjarThen.T_THEN || Waited(350)) { Check("itFollowsThroughTheRig", imp && TimeOf(imp) == AjarThen.T_THEN, Where(imp) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
+		if (St()) { if (inside && TimeOf(inside) == AjarThen.T_THEN || Waited(350)) { Check("oneFromTheRoomFollowsThroughTheRig", inside && TimeOf(inside) == AjarThen.T_THEN, Where(inside) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
+		if (St() && Waited(150)) { Check("noneFromTheCorridorFollows", imp && imp.health > 0 && TimeOf(imp) == AjarThen.T_SIDE && !InBox(imp, 1392, 4224 + SY, 1648, 4480 + SY), Where(imp)); imp.Destroy(); imp = inside; Next(); }
 		if (St())
 		{
 			mo.player.cheats |= CF_NOTARGET;
@@ -613,28 +627,14 @@ class Map28Test : EventHandler
 				shots++;
 			}
 			Check("aFollowerDiesOnTheThirteenth", imp && imp.health <= 0 && TimeOf(imp) == AjarThen.T_THEN && !still.IsHeld(imp), Where(imp) .. String.Format(" after %d shots", shots));
-			Next();
-		}
-		// BLUE carried through the rig to the 13th: the rest takes it and gives it back, nothing else does; back through
-		if (St())
-		{
+			// BLUE at the room's door on the 15th while the rig is live: shut to him
 			blue.carried = true; blue.Hide(); h.carried = blue;
-			Pose(mo, 1600, 4352 + SY, 0);
+			Pose(mo, 1300, 4352 + SY, 0);
+			Keys(WALKKEY);
 			Next();
 		}
-		if (St() && X(mo, (1760, 4352 + SY))) { Check("blueThroughTheRig", TimeOf(mo) == AjarThen.T_THEN && h.carried == blue, Where(mo) .. "; carried " .. Carried()); Next(); }
-		if (St())
-		{
-			Pose(mo, H(40, 192, OFF).x, H(40, 192, OFF).y, 180);
-			UseAt(mo, 180);
-			Check("blueHangsNowhereOnTheThirteenth", h.carried == blue && !blue.frame, Doors());
-			Pose(mo, 1280, 4530 + OFF, 90);
-			UseAt(mo, 90);
-			Check("theRestTakesBlue", stand13.door == blue && !h.carried && !blue.frame && Said("There it opens nothing."), Doors());
-			Next();
-		}
-		if (St() && Waited(2)) { UseAt(mo, 90); Check("theRestGivesBlueBack", h.carried == blue && stand13.door == null, Doors()); Pose(mo, 1600, 4352 + OFF, 0); Next(); }
-		if (St() && X(mo, (1760, 4352 + OFF))) { Check("blueBackThroughTheRig", TimeOf(mo) == AjarThen.T_SIDE && h.carried == blue, Where(mo) .. "; carried " .. Carried()); h.carried = null; nh.Lean(stand15, blue); Next(); }
+		if (St()) { Keys(WALKKEY); if (Waited(50)) { Keys(); Check("roomShutToBlue", mo.pos.x < 1376 && h.carried == blue && Map28Rig.Shut(SY), Where(mo)); UseAt(mo, 0); Next(); } }
+		if (St() && Waited(1)) { Check("heldSaidToBlue", h.said == Map28Voice.HELD, "said: " .. h.said); h.carried = null; nh.Lean(stand15, blue); Next(); }
 		// the clocked door hung in the machine again: the 15th is held again, as it stands
 		if (St())
 		{
@@ -716,6 +716,10 @@ class Map28Test : EventHandler
 			h.carried = null;
 			View(mo, "the rig on the 15th, the clocked door hung: the 13th through it, both calendars", (1410, 4352 + SY), 0, 0);
 		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "the rig's room's door held shut, from the corridor on the 15th: DOOR HELD WHILE RIG IS LIVE", (1290, 4352 + SY), 0, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the room's door held shut, from inside on the 13th (the leaf in the rig behind him)", (1560, 4352 + OFF), 180, 0);
 		if (Seg(69)) {}
 		if (At()) { TakeDown(mo, 142); h.carried = null; clocked.carried = true; View(mo, "the rig on the 13th: bare, the housing open, the room dark", (1410, 4352 + OFF), 0, 0); }
 		if (Seg(69)) {}

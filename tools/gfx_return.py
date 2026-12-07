@@ -6,6 +6,9 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
                      Institute's plate, in the narrow face (gfx_quarter's sign, over the rig's room, is the corridor's)
   AJ28RSE  96 wide   the goods door on the 15th: the bolted door's steel (AJBOLT) as two leaves, a paper strip pasted
                      across their seam with the Institute's stamp, a small notice SEALED at eye height
+  AJ28RDR  64 by 160 the rig's room's door, laid from the corridor's ceiling (upper unpegged): over the head (48) the
+                     lab's CALIBRATION sign (gfx_quarter's AJ28SGN), below it the rising leaf (112) with its enamel plate
+                     DOOR HELD / WHILE RIG / IS LIVE at eye height
   AJ28RNP  128 wide  NO DOORS / PAST THIS POINT, the plate on the corridor's west wall by the turnstile, on the wing's
                      side (CO, the corridor 160 high, hung from its ceiling; shift 32)
 """
@@ -78,7 +81,30 @@ def sealed(out):
     return im
 
 
+def room_door(out):
+    sg = unpng(out["textures/AJ28SGN.png"])
+    im = Img(64, 160)
+    for y in range(48):
+        for x in range(64):
+            im.px[y * 64 + x] = list(sg.px[y * 64 + x])
+    leaf, edge = (178, 186, 182), (120, 128, 126)
+    im.rect(0, 48, 64, 160, leaf)
+    for y in range(56, 160, 16):                       # the leaf's ribs: it rises into the head
+        im.rect(2, y, 62, y + 1, edge)
+    im.frame(0, 48, 64, 160, (90, 96, 96), 2)
+    im.rect(0, 48, 64, 51, (70, 74, 76))               # the head's edge
+    top = 160 - 64                                    # the plate: z 64 .. 36 over the floor
+    im.rect(4, top + 1, 61, top + 25, (60, 60, 64))
+    im.rect(3, top, 60, top + 24, ENAMEL)
+    im.frame(3, top, 60, top + 24, BLUE_INK, 1)
+    for k, s_ in enumerate(("DOOR HELD", "WHILE RIG", "IS LIVE")):
+        narrow(im, s_, 32 - narrow_width(s_) // 2, top + 3 + k * 7, BLUE_INK if k != 2 else (150, 40, 34))
+    im.noise(1, 2853)
+    return im
+
+
 def make(out):
+    out["textures/AJ28RDR.png"] = room_door(out).png()
     out["textures/AJ28RSE.png"] = sealed(out).png()
     out["textures/AJ28RC3.png"] = LR.calendar("EX", 2, 0, w=32, day="13").png()
     out["textures/AJ28RSG.png"] = calibration().png()
