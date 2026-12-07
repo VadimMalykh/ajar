@@ -43775,6 +43775,9 @@ of Monster Condo (its south edge y -2496) and is built at both times unless said
 
 ### What each point showed (MAP=HINGE, default skill; MODE n: `MAP=HINGE MODE=n tools/smoke.sh`)
 
+The last run of every mode, 1 to 23 and 25, was on packages built from this branch with main merged (main at
+3c6dc14: the blank lab and MAP27's eve bodies); MODE 9, 11 and 24 (views) were run before that merge.
+
 - **G1, one leaf: MODE 17, 17 checks, 0 failed.** At the start the three leaves lean, their far sides walled
   (gateLeavesAtStart). Each leaf alone in the spare frame (the gate not whole) links 156 with its own far side both
   ways (g1Leaf1..3HungAlone); the player walks through onto its third in the gatehouse and back (g1Leaf1..3Through,
@@ -43799,10 +43802,10 @@ of Monster Condo (its south edge y -2496) and is built at both times unless said
   trapped (g2OutOfOrderNobodyTrapped). Where a seam is in order (231's seam 1, 312's seam 2) the straight walks cross.
 - **G3, the tenant comes: MODE 19, 9 checks, 0 failed.** Four trials, the gate broken and made whole with the player
   at the hall's west side, its east side, its south wall, and in C1 out of sight (g3OutOfSightReallyOut): a tenant
-  appears 1 tic after the gate is whole each time; its middle is across 3.3 to 3.9 s after it appeared, and it
-  is wholly in (its box 40 clear of the row) 4.5 to 5.1 s after, but for one trial in each of the two runs that took
-  about 8 s and 9.2 s (once with the player west, once south: Doom's chase is random, and it lost time beside the
-  middle far side before it was lined up); 42 tics astride the line every time; it ends in the hall at x 64 (the middle) every time (g3TenantComesPlayer*). It does not go back: the player
+  appears 1 tic after the gate is whole each time; its middle is across 2.9 to 3.9 s after it appeared, and it
+  is wholly in (its box 40 clear of the row) 4.1 to 5.1 s after, but for one trial in each of the three runs, which
+  took about 8 s and 9.3 s (with the player west, south, east once each: Doom's chase is random, and it lost time
+  beside the middle far side before it was lined up); 42 tics astride the line every time; it ends in the hall at x 64 (the middle) every time (g3TenantComesPlayer*). It does not go back: the player
   standing 40 in front of the gate for 20 s, its box never came nearer the row than 40.4 (40.6 in the first run) (g3DoesNotGoBack). The
   player walks out by C2 and C1: 20 s later it is in the hall (g3PlayerLeavesTenantStays). The player walks through
   the gate into the gatehouse: 20 s later it is in the hall (g3PlayerInGatehouseTenantStays). 4 made, never 2 alive
@@ -43817,7 +43820,7 @@ of Monster Condo (its south edge y -2496) and is built at both times unless said
   is wholly in within the next 6 s.
 - **G5, killed and again: MODE 21, 8 checks, 0 failed.** Killed by script (g5KilledByScript), none comes in 10 s while
   the gate stays whole (g5NoOtherWhileWhole); broken and made whole, another comes and is wholly in
-  (g5AnotherComes); killed by the player's rockets from the hall's south-west, 31 rockets, one every 18 tics (36 in the first run)
+  (g5AnotherComes); killed by the player's rockets from the hall's south-west, 31 to 36 rockets in three runs, one every 18 tics
   (g5KilledByRockets); none in 10 s after (g5NoOtherAfterRockets); broken and made whole twice while one lives: no
   second in 10 s (g5NoSecondWhileOneLives); most alive at once 1 (g5AtMostOneAlive).
 - **G6, AFTER: MODE 22, 16 checks, 0 failed; MODE 25, 2 checks, 0 failed.** At the start the wall AFTER is whole and
