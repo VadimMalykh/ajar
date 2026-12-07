@@ -11,7 +11,9 @@
 //   2  AFTER as the level begins, before the eve: doorway 1 (the night room's door's old self) onto the night room;
 //      the night room, the passage, door 152 from inside, XB, blue door 148 shut from behind; doorway 3 shut for good;
 //      the Flip's two sides walls at both times; doorway 2 gone (no frame) and its yard side a wall at both times, laid
-//      on as its neighbours; no card can be had; the back passages wall at both times; id's exit switch gone.
+//      on as its neighbours; no card can be had; the back passages wall at both times; id's exit switch gone. The
+//      secret way's count and its clue (PLAN.md, "MAP27: the secret way's clues and its count"): 18 secrets, all AFTER,
+//      the pocket AFTER one of them and nothing else of the secret way; the mouth AFTER bricked up, the eve's open.
 //   3  the rules: nothing AFTER comes off its hinges, the Flip's sides AFTER no USE while it hangs nowhere, the
 //      ten-year frame and a wide door, empty doorways, the lock stays with the doorway (the exit's door and the Flip in
 //      doorway 1 ask no card; doorway 3 asks the yellow card with the Flip in it, from both faces, with and without
@@ -43,7 +45,9 @@
 //      the ten-year door at the twin while the found door hangs AFTER; the ten-year door swapped for the found door
 //      AFTER and back; a wide door in the found frame; the found door in a hinge doorway and in the row; the ten-year
 //      door in the found frame once that is empty at both times (it hangs); the found door through the ten-year door;
-//      the narrow doors' cases at the found frame (puzzle27.py SWAPS), each coherent.
+//      the narrow doors' cases at the found frame (puzzle27.py SWAPS), each coherent. The pocket's secret: found once,
+//      as he steps into the pocket AFTER through the burst wall, not before (held off while the tests pose him in the
+//      shut pocket AFTER at the start).
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
 //  18  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
@@ -59,12 +63,18 @@
 //      tenant in the hall through the gate, 20 s: what they do, nothing crosses.
 //  20  the refusal and killed and again (G4, G5): the left leaf not taken with the tenant beside the row, taken with it
 //      away; in the hall for good; astride: not taken; killed by script and by rockets: none while whole; another after
-//      a break after its death, not after a break while it lived; at most one.
+//      a break after its death, not after a break while it lived; at most one. The lines: the first coming says COMING,
+//      a coming after a death "Again."; a death in the hall (by script, by rockets) "The hall is vacant again." once,
+//      about a second after, unless another lives by then.
 //  21  AFTER: the burst wall (G6): whole at first (walked into both ways), burst within a tic of the tenant's coming in,
 //      dressed, walked through both ways; whole at once at its death; the same with the player on the eve; the hole
-//      and the pocket wait for the player; nothing of the tenant AFTER; the eve's pocket always open.
-//  22  a save and a load in each state of the wall (tools/smoke_MAP27_22.cfg).
-//  23  the gate's views (tools/smoke_MAP27_23.cfg takes the screenshots; the contact sheet sheet_gate27.jpg).
+//      and the pocket wait for the player; nothing of the tenant AFTER; the eve's pocket always open. The mouth AFTER
+//      bricked up while whole, the hole's faces while burst, at both times of the player; USE at it (said once while
+//      USE is pressed every tic), beside it (nothing), while burst (nothing).
+//  22  a save and a load in each state of the wall (tools/smoke_MAP27_22.cfg): the pocket's secret, the mouth's face and
+//      the tenants' deaths kept as well.
+//  23  the gate's views (tools/smoke_MAP27_23.cfg takes the screenshots; the contact sheet sheet_gate27.jpg); 29 to 33
+//      the bricked-up mouth AFTER (sheet_clues27.jpg).
 //  15  the Flip saved and loaded (tools/smoke_MAP27_15.cfg): hung twice (onto PINK, in the far doorway), saved, hung
 //      again, loaded: as saved (side, next, faces at both times), and hung once more it turns on.
 //  16  the Flip's views (tools/smoke_MAP27_16.cfg takes the screenshots).
@@ -700,6 +710,36 @@ class Map27Test : HingeTest
 		if (Seg(300) && tt == 299) Check("intoTheBrassFrameEndsTheLevel", false, Where(mo) .. "; " .. Mouths());
 	}
 
+	// --- the secret way's clues and its count (PLAN.md, "MAP27: the secret way's clues and its count", 2026-12-08) ----
+	// the pocket behind the burst wall (t: 1 AFTER, 2 the eve), the hole's face toward the hall AFTER (AjarHinge.MOUTH_ID:
+	// bricked up while whole), the eve's face of the same mouth (the alcove's), the pieces of id's line 827 beside it AFTER
+	// (north y -256..-400, south -528..-672)
+	Sector PocketSec(int t) { return level.PointInSector(t == 1 ? A(2160, -464) : E(2160, -464)); }
+	Line MouthLine() { return L(AjarHinge.MOUTH_ID); }
+	Line EveMouth() { return LineNear(E(1984, -464)); }
+	string Tex(Line l, int part) { return l ? TexMan.GetName(l.sidedef[0].GetTexture(part)) : "none"; }
+	string Face(Line l) { return l ? String.Format("line %d id %d special %d top %s mid %s, offsets top %.0f mid %.0f; mouth lights %d%s", l.Index(), l.GetID(0), l.special, Tex(l, Side.top), Tex(l, Side.mid), l.sidedef[0].GetTextureXOffset(Side.top), l.sidedef[0].GetTextureXOffset(Side.mid), MouthLights(), hg.mouthLight ? " at " .. Where(hg.mouthLight) : "") : "none"; }
+	// the small neutral light before the mouth (AjarMouthLight): how many in the level, and whether the one is AFTER just
+	// before the mouth on the hall's side
+	int MouthLights() { int n = 0; let ti = ThinkerIterator.Create("AjarMouthLight"); Actor a; while (a = Actor(ti.Next())) n++; return n; }
+	bool MouthLightThere() { Actor a = hg.mouthLight; return MouthLights() == 1 && a && TimeOf(a) == AjarHinge.AFTER && (a.pos.xy - A(1960, -464)).Length() < 1 && abs(a.pos.z - 64) < 1; }
+	// whole AFTER: the hall's face wears the brick (its upper), nothing across it, its special for USE; the light before it
+	bool Bricked() { Line l = MouthLine(); return l && Tex(l, Side.top) ~== AjarHinge.BRICK27 && l.sidedef[0].GetTexture(Side.mid).IsNull() && l.special == 130 && MouthLightThere(); }
+	// burst: as before the clues (id's wall above, the hole's picture, no special), no light of the mouth's
+	bool HoleFaced() { Line l = MouthLine(); return l && Tex(l, Side.top) ~== AjarHinge.WALL27 && Tex(l, Side.mid) ~== "AJGHOL27" && l.special == 0 && MouthLights() == 0; }
+	// the face's upper continues id's wall either side: the same texture's offsets run on along line 827 (by 64, the
+	// wall's width: BIGBRIK3), and the brick's own (128 wide) is laid for the offset 144 (tools/gfx_hinge.py BRICK27)
+	string Run827()
+	{
+		Line n = LineNear(A(1984, -328)), m = MouthLine(), s = LineNear(A(1984, -600));
+		if (!n || !m || !s) return "missing";
+		double on = n.sidedef[0].GetTextureXOffset(Side.mid), om = m.sidedef[0].GetTextureXOffset(Side.top), os = s.sidedef[0].GetTextureXOffset(Side.mid);
+		bool ok = Tex(n, Side.mid) ~== AjarHinge.WALL27 && Tex(s, Side.mid) ~== AjarHinge.WALL27 && (om - on - n.delta.Length()) % 64 == 0
+			&& (os - om - m.delta.Length()) % 64 == 0 && om % 128 == 16 && m.sidedef[0].GetTextureYOffset(Side.top) == 0;
+		return String.Format("%s: north %s offset %.0f (%.0f long), the mouth top offset %.0f (%.0f long), south %s offset %.0f", ok ? "ok" : "BROKEN", Tex(n, Side.mid), on, n.delta.Length(), om, m.delta.Length(), Tex(s, Side.mid), os);
+	}
+	bool EveMouthPlain() { Line l = EveMouth(); return l && l.GetID(0) != AjarHinge.MOUTH_ID && !(Tex(l, Side.top) ~== AjarHinge.BRICK27) && l.special == 0 && OpenAt(E(2000, -464)) >= 120; }
+
 	// === MODE=2: AFTER as the level begins =========================================================================
 	void AfterAtStart(Actor mo)
 	{
@@ -728,6 +768,17 @@ class Map27Test : HingeTest
 			Check("eveChasmShut", ew && Walled(DK_E), Line_(EX + CH) .. "; " .. Line_(DK_E));
 			Check("rowEmptyAtBothTimes", !F(147).door && !F(148).door && !F(149).door && !F(127).door && Walled(147) && Walled(149) && Walled(127), Line_(148) .. "; " .. Line_(128));
 			Check("burstWallWholeAfter", !hg.holeBurst && HoleOpen() < 0.01, String.Format("hole %.0f", HoleOpen()));
+			// the secret way's count and its clue (2026-12-08): 18 secrets, all AFTER; the pocket AFTER is one of them, and
+			// nothing else of the secret way is (the hole, the eve's pocket, the found room, the way out behind its gate)
+			Check("eighteenSecretsAllAfter", level.total_secrets == 18 && secretsAfter == 18 && secretsEve == 0,
+				String.Format("level %d, AFTER %d, the eve %d", level.total_secrets, secretsAfter, secretsEve));
+			Sector fra = level.PointInSector(A(2528, -544)), fre = level.PointInSector(E(2528, -544)), swa = level.PointInSector(A(2560, -350)), swe = level.PointInSector(E(2560, -350));
+			Check("thePocketAfterIsTheSecret", PocketSec(1).isSecret() && !HoleSec().isSecret() && !PocketSec(2).isSecret() && !fra.isSecret() && !fre.isSecret() && !swa.isSecret() && !swe.isSecret()
+				&& PocketSec(1) != HoleSec() && fra != PocketSec(1) && swa != fra,
+				String.Format("secret: the pocket AFTER %d (sector %d), the hole %d, the eve's pocket %d, the found room %d / %d, the secret way %d / %d (sectors %d, %d)", PocketSec(1).isSecret(), PocketSec(1).Index(),
+				HoleSec().isSecret(), PocketSec(2).isSecret(), fra.isSecret(), fre.isSecret(), swa.isSecret(), swe.isSecret(), fra.Index(), swa.Index()));
+			Check("mouthBrickedUpAfter", Bricked() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
+			Check("eveMouthOpen", EveMouthPlain(), Face(EveMouth()));
 			// id's exit: no exit line and no exit switch at either time (sector 149 and its switch 784 cut away); only
 			// the night room's mouths (HOME_MOUTH), once the way out is built, and AFTER the secret way's Exit_Secret
 			// behind the found room's gate (Ajar's own, at x 2528..2592, y -272, east of the pocket: told, not counted)
@@ -1500,6 +1551,29 @@ class Map27Test : HingeTest
 	}
 	// the tenant (the secret way's, MODE 7): when the gate was made whole, when it came, was wholly in, first fired
 	int wholeAt, firstShot, outOfHallAt, throughPinkAt;
+	// the pocket's secret AFTER (2026-12-08): the player's found secrets watched every tic (each rise: where, when, at which
+	// time, the wall burst or not); held off while the tests pose the player in the shut pocket AFTER (a place the level
+	// does not let him be: the found door's frame used by script at the start)
+	int secCount, secRises, secRoseT, secBefore;
+	double secRoseX;
+	bool secRoseBurst, secHeld;
+	void WatchSecrets(Actor mo)
+	{
+		int n = mo.player.secretcount;
+		if (n == secCount) return;
+		secRises += n - secCount;
+		secCount = n;
+		secRoseX = mo.pos.x - SHIFT;
+		secRoseT = TimeOf(mo);
+		secRoseBurst = hg.holeBurst;
+		Info(String.Format("a secret found at tic %d: %d now; %s; the wall %s", tic, n, Where(mo), hg.holeBurst ? "burst" : "whole"));
+	}
+	void HoldSecret(bool on)
+	{
+		Sector pk = PocketSec(1);
+		if (on && pk.isSecret()) { pk.ClearSecret(); secHeld = true; }
+		else if (!on && secHeld) { pk.Flags |= Sector.SECF_SECRET; secHeld = false; }
+	}
 	void WatchTenant()
 	{
 		Actor t = hg.tenant;
@@ -1525,6 +1599,7 @@ class Map27Test : HingeTest
 	void Secret(Actor mo)
 	{
 		WatchTenant();
+		WatchSecrets(mo);
 		if (At())
 		{
 			Check("foundHangsAfterAtStart", found && found.frame == F(FD_A) && LinkedTo(FD_A, FX_A) && !found.IsOld() && !F(FD_E).door && Walled(FD_E) && Gate() && Opening(Gate()) < 1,
@@ -1546,13 +1621,13 @@ class Map27Test : HingeTest
 		if (At()) Check("s1TenTaken", h.carried == ten, SaidNow());
 		if (At()) { h.said = ""; UseAt(mo, FD_E, 32); }
 		if (At()) Check("tenRefusedInFoundTwinWhileFoundHangs", h.carried == ten && !F(FD_E).door && found.frame == F(FD_A) && Said("door hangs in this frame"), SaidNow());
-		if (At()) { h.said = ""; UseAt(mo, FD_A, 32); }
+		if (At()) { h.said = ""; HoldSecret(true); UseAt(mo, FD_A, 32); }
 		if (At()) Check("tenSwapsForFoundAfter", ten.frame == F(FD_A) && h.carried == found && LinkedTo(FD_A, FD_E), SaidNow() .. "; " .. DoorS(ten));
 		if (At()) { h.said = ""; UseLeaf(mo, ten); }
 		if (At()) Check("foundSwappedBackAfter", found.frame == F(FD_A) && h.carried == ten && LinkedTo(FD_A, FX_A) && !found.IsOld(), SaidNow() .. "; " .. DoorS(found) .. "; " .. Line_(FD_A));
 		// 2: hung in its own frame (in the start room's south wall)
 		if (At()) { PoseAt(mo, TEN_A, 40); PressUse(mo); }
-		if (At()) Check("s2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E), SaidNow());
+		if (At()) { Check("s2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E), SaidNow()); HoldSecret(false); }
 		Walk(mo, "tenToTheEve", TEN_A, TEN_E, 30);
 		// the eve: W through doorway 1 (the night room's door) into the night room, the passage, 152's arch, XB, XA
 		Walk(mo, "eveD1IntoTheNightRoom", EF + 1, EX + 4, 30);
@@ -1663,9 +1738,20 @@ class Map27Test : HingeTest
 		if (Seg(40) && tt == 39) Check("afterD1OpensOntoTheNightRoom", Opening(DoorSec(AF + 1)) >= 56 && LinkedTo(AF + 1, AX + 4), String.Format("open %.0f; ", Opening(DoorSec(AF + 1))) .. Line_(AF + 1));
 		Walk(mo, "afterD1IntoTheNightRoom", AF + 1, AX + 4, 30);
 		Walk(mo, "afterBrassIntoTheHall", BR_A, AX + 2, 30);
-		if (At()) { Aside(A(560, -290), A(850, -290), 48); Aside(A(850, -290), A(1900, -464), 48); Aside(A(1900, -464), A(2160, -464), 48); }
+		if (At())
+		{
+			Aside(A(560, -290), A(850, -290), 48); Aside(A(850, -290), A(1900, -464), 48); Aside(A(1900, -464), A(2160, -464), 48);
+			secBefore = mo.player.secretcount;
+			Check("pocketSecretNotFoundBefore", PocketSec(1).isSecret() && !secHeld && hg.holeBurst, String.Format("the pocket's sector %d secret %d; the player's secrets %d (rises %d), the level's found %d of %d", PocketSec(1).Index(), PocketSec(1).isSecret(), secBefore, secRises, level.found_secrets, level.total_secrets));
+			secRises = 0;
+		}
 		Go("afterHallThroughTheBurstWall", HallToPocket(), 1, 600, 2160, -464);
-		if (At()) Check("afterInThePocket", mo.pos.x - SHIFT > 2016 && TimeOf(mo) == AjarHinge.AFTER && hg.holeBurst, Where(mo));
+		if (At())
+		{
+			Check("afterInThePocket", mo.pos.x - SHIFT > 2016 && TimeOf(mo) == AjarHinge.AFTER && hg.holeBurst, Where(mo));
+			Check("pocketSecretFoundThroughTheWall", mo.player.secretcount == secBefore + 1 && secRises == 1 && secRoseX > 2016 && secRoseT == AjarHinge.AFTER && secRoseBurst && !PocketSec(1).isSecret(),
+				String.Format("the player's secrets %d (before the walk %d), rises %d, the last at x %.0f (the hole x 1984..2016), %s, the wall %s; the pocket still secret %d", mo.player.secretcount, secBefore, secRises, secRoseX, TimeName(secRoseT), secRoseBurst ? "burst" : "whole", PocketSec(1).isSecret()));
+		}
 		// 13: the found door taken: its name, FOUND's first line (said once, at the swap above)
 		if (At()) { h.said = ""; UseLeaf(mo, found); }
 		if (Seg(2) && tt == 1) Check("s13FoundTakenAfter", h.carried == found && !F(FD_A).door && hg.foundTakenSays == 1 && found.Label() != "", SaidNow() .. String.Format("; its name: %s; FOUND's line said %d times (the first taking, at the swap above)", found.Label(), hg.foundTakenSays));
@@ -2890,7 +2976,13 @@ class Map27Test : HingeTest
 	}
 	void G27Refuse(Actor mo)
 	{
-		if (S() && LetIn27(mo, E(1000, -300))) { Check("refTenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantStr()); Next(); }
+		if (S() && LetIn27(mo, E(1000, -300)))
+		{
+			Check("refTenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantStr());
+			// the first coming in the level: the line as before the clues (2026-12-08), not "Again."
+			Check("firstComingSaysComing", h.said == AjarHinge.COMING && hg.tenantDeaths == 0 && hg.againSays == 0 && hg.comingSays == 1, SaidNow() .. String.Format("; deaths %d, comings %d, again %d", hg.tenantDeaths, hg.comingSays, hg.againSays));
+			Next();
+		}
 		if (S())
 		{
 			// held beside the row, its box 12 from the frames' lines: the player takes the left leaf by USE
@@ -2944,12 +3036,37 @@ class Map27Test : HingeTest
 		}
 		if (S()) { hg.tenantSpeed = 12; hg.tenant.speed = 12; Kill(hg.tenant); Next(); }
 		// G5: killed and again
-		if (S() && LetIn27(mo, E(1000, -300))) { Check("againTenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantStr()); Next(); }
-		if (S()) { Kill(hg.tenant); gMade = hg.tenantsMade; Check("killedByScript", hg.tenant.health <= 0, TenantStr()); Next(); }
-		if (S() && stT >= 350) { Check("noOtherWhileWhole", hg.tenantsMade == gMade && TenantsAlive() == 0 && hg.Whole(AjarHinge.EVE), String.Format("made %d, alive %d", hg.tenantsMade, TenantsAlive())); Next(); }
+		if (S() && LetIn27(mo, E(1000, -300)))
+		{
+			Check("againTenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantStr());
+			// two have died before it (the astride one and the one before it): "Again."; neither's VACANT was said, since
+			// this one came within the second after (untrue then)
+			Check("comingAgainAfterDeaths", h.said == AjarHinge.COMING_AGAIN && hg.tenantDeaths == 2 && hg.againSays == 2 && hg.vacantSays == 0 && hg.vacantDropped == 2,
+				SaidNow() .. String.Format("; deaths %d, again %d, vacant said %d, dropped %d", hg.tenantDeaths, hg.againSays, hg.vacantSays, hg.vacantDropped));
+			Next();
+		}
+		if (S()) { Kill(hg.tenant); gMade = hg.tenantsMade; gCountB = hg.vacantSays; Check("killedByScript", hg.tenant.health <= 0, TenantStr()); Next(); }
+		// about a second after its death, the hall vacant again: said once
+		if (S() && stT >= 45)
+		{
+			Check("vacantSaidAfterScriptKill", hg.vacantSays == gCountB + 1 && h.said == AjarHinge.VACANT_SAYS && hg.vacantSaidAt - hg.diedAt >= 30 && hg.vacantSaidAt - hg.diedAt <= 40,
+				SaidNow() .. String.Format("; said %d times since the kill, %d tics after the death", hg.vacantSays - gCountB, hg.vacantSaidAt - hg.diedAt));
+			Next();
+		}
+		if (S() && stT >= 350)
+		{
+			Check("noOtherWhileWhole", hg.tenantsMade == gMade && TenantsAlive() == 0 && hg.Whole(AjarHinge.EVE), String.Format("made %d, alive %d", hg.tenantsMade, TenantsAlive()));
+			Check("vacantSaidOnceAfterScriptKill", hg.vacantSays == gCountB + 1, String.Format("said %d times since the kill", hg.vacantSays - gCountB));
+			Next();
+		}
 		if (S()) { Breaks(); Next(); }
-		if (S() && stT >= 5) { Arrange(1, 2, 3); g0 = level.maptime; Next(); }
-		if (S() && (hg.tenantClear > g0 || stT > 1400)) { Check("anotherComes", hg.tenantsMade == gMade + 1 && hg.gatePhase == AjarHinge.G_FREE, TenantStr()); Next(); }
+		if (S() && stT >= 5) { Arrange(1, 2, 3); g0 = level.maptime; gFired = hg.againSays; Next(); }
+		if (S() && (hg.tenantClear > g0 || stT > 1400))
+		{
+			Check("anotherComes", hg.tenantsMade == gMade + 1 && hg.gatePhase == AjarHinge.G_FREE, TenantStr());
+			Check("anotherComesAgain", h.said == AjarHinge.COMING_AGAIN && hg.againSays == gFired + 1, SaidNow() .. String.Format("; again %d", hg.againSays - gFired));
+			Next();
+		}
 		// the player's rockets: from the hall's south-west, a rocket every 18 tics at it
 		if (S())
 		{
@@ -2967,10 +3084,22 @@ class Map27Test : HingeTest
 			{
 				Check("killedByRockets", t.health <= 0, String.Format("%d rockets, %s", gCount, TenantStr()));
 				gMade = hg.tenantsMade;
+				gCountB = hg.vacantSays;
 				Next();
 			}
 		}
-		if (S() && stT >= 350) { Check("noOtherAfterRockets", hg.tenantsMade == gMade && TenantsAlive() == 0, String.Format("made %d", hg.tenantsMade)); Next(); }
+		if (S() && (hg.vacantSays > gCountB || stT >= 70))
+		{
+			Check("vacantSaidAfterRockets", hg.vacantSays == gCountB + 1 && h.said == AjarHinge.VACANT_SAYS && hg.vacantSaidAt - hg.diedAt >= 30 && hg.vacantSaidAt - hg.diedAt <= 40,
+				SaidNow() .. String.Format("; said %d times since the kill, %d tics after the death", hg.vacantSays - gCountB, hg.vacantSaidAt - hg.diedAt));
+			Next();
+		}
+		if (S() && stT >= 350)
+		{
+			Check("noOtherAfterRockets", hg.tenantsMade == gMade && TenantsAlive() == 0, String.Format("made %d", hg.tenantsMade));
+			Check("vacantSaidOnceAfterRockets", hg.vacantSays == gCountB + 1, String.Format("said %d times since the kill", hg.vacantSays - gCountB));
+			Next();
+		}
 		// broken and whole again while one lives: no second
 		if (S()) { Breaks(); Next(); }
 		if (S() && stT >= 5) { Arrange(1, 2, 3); g0 = level.maptime; Next(); }
@@ -3013,7 +3142,21 @@ class Map27Test : HingeTest
 	}
 	void G27Wall(Actor mo)
 	{
-		if (S()) { Check("wholeNeverLetIn", !hg.holeBurst && HoleOpen() < 0.01 && hg.holeDress.Size() == 0, String.Format("hole %.0f", HoleOpen())); Next(); }
+		if (S())
+		{
+			Check("wholeNeverLetIn", !hg.holeBurst && HoleOpen() < 0.01 && hg.holeDress.Size() == 0, String.Format("hole %.0f", HoleOpen()));
+			Check("mouthBrickedAtFirst", Bricked() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
+			Next();
+		}
+		// USE at the wall beside the mouth: nothing said; at the mouth: said, its words exactly; USE pressed again every tic
+		// for 20 tics: not said again
+		if (S()) { Pose(mo, XOf(A(1984 - 32, -600)), -600, 0); h.said = ""; gCount = hg.mouthSays; gCountB = hg.mouthUses; PressUse(mo); Check("useBesideTheMouthSaysNothing", hg.mouthSays == gCount && hg.mouthUses == gCountB && h.said == "", SaidNow()); Next(); }
+		if (S()) { Pose(mo, XOf(A(1984 - 32, -464)), -464, 0); PressUse(mo); Check("useAtTheBrickedMouth", hg.mouthSays == gCount + 1 && h.said == AjarHinge.MOUTH_SAYS, SaidNow() .. String.Format("; said %d", hg.mouthSays - gCount)); Next(); }
+		if (S())
+		{
+			PressUse(mo);
+			if (stT >= 20) { Check("useHeldSaysItOnce", hg.mouthSays == gCount + 1 && hg.mouthUses >= gCountB + 21, String.Format("said %d, USEs at the mouth %d", hg.mouthSays - gCount, hg.mouthUses - gCountB)); Next(); }
+		}
 		WallWalks27(mo, "WholeAtFirst", false);
 		// a tenant let in while the player stands AFTER: burst within a tic of its coming into the hall
 		if (S())
@@ -3025,25 +3168,28 @@ class Map27Test : HingeTest
 			if (stT > 2 && (hg.tenantClear > g0 || stT > 1400))
 			{
 				Check("burstAtOnceWhileAfter", gTicA && gTicB && gTicB - gTicA <= 1 && HoleOpen() >= 111, String.Format("in the hall at %d, the wall burst at %d; hole %.0f", gTicA, gTicB, HoleOpen()));
+				Check("mouthHoleWhileBurst", HoleFaced() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
 				Check("burstDressed", hg.holeDress.Size() == hg.HoleDressWant(), String.Format("%d", hg.holeDress.Size()));
 				Check("tenantNotAfter", BonesAfter() == 0 && hg.comingSays >= 1, String.Format("%d", BonesAfter()));
 				Next();
 			}
 		}
+		// USE at the mouth while burst: nothing said (more than MOUTH_QUIET since the last)
+		if (S()) { Pose(mo, XOf(A(1984 - 32, -464)), -464, 0); h.said = ""; gCount = hg.mouthSays; PressUse(mo); Check("useAtTheHoleSaysNothing", hg.mouthSays == gCount && !Said("Bricked"), SaidNow()); Next(); }
 		WallWalks27(mo, "Burst", true);
 		// killed while the player stands AFTER: whole at once
 		if (S())
 		{
 			if (stT == 0) { Pose(mo, XOf(A(1700, -464)), -464, 0); Kill(hg.tenant); g0 = level.maptime; }
-			if (stT == 2) { Check("wholeAtOnceWhileAfter", !hg.holeBurst && HoleOpen() < 0.01 && hg.holeDress.Size() == 0, String.Format("hole %.0f", HoleOpen())); Check("killedNotAfter", BonesAfter() == 0, String.Format("%d", BonesAfter())); Next(); }
+			if (stT == 2) { Check("wholeAtOnceWhileAfter", !hg.holeBurst && HoleOpen() < 0.01 && hg.holeDress.Size() == 0, String.Format("hole %.0f", HoleOpen())); Check("killedNotAfter", BonesAfter() == 0, String.Format("%d", BonesAfter())); Check("mouthBrickedAgain", Bricked() && Run827().Left(2) == "ok", Face(MouthLine())); Next(); }
 		}
 		WallWalks27(mo, "WholeAfterKill", false);
 		// let in and killed while the player is on the eve
-		if (S() && LetInWall(mo, E(1000, -300))) { Check("burstWhileOnEve", hg.holeBurst && HoleOpen() >= 111 && when.TimeOf(mo.pos.xy) == AjarHinge.EVE, String.Format("hole %.0f", HoleOpen())); Next(); }
+		if (S() && LetInWall(mo, E(1000, -300))) { Check("burstWhileOnEve", hg.holeBurst && HoleOpen() >= 111 && when.TimeOf(mo.pos.xy) == AjarHinge.EVE, String.Format("hole %.0f", HoleOpen())); Check("mouthHoleWhileOnEve", HoleFaced() && EveMouthPlain(), Face(MouthLine()) .. "; the eve's " .. Face(EveMouth())); Next(); }
 		if (S())
 		{
 			if (stT == 0) Kill(hg.tenant);
-			if (stT == 2) { Check("wholeWhileOnEve", !hg.holeBurst && HoleOpen() < 0.01, String.Format("hole %.0f", HoleOpen())); Next(); }
+			if (stT == 2) { Check("wholeWhileOnEve", !hg.holeBurst && HoleOpen() < 0.01, String.Format("hole %.0f", HoleOpen())); Check("mouthBrickedWhileOnEve", Bricked() && EveMouthPlain(), Face(MouthLine()) .. "; the eve's " .. Face(EveMouth())); Next(); }
 		}
 		// a body in the hole when the tenant dies: the wall waits for it
 		if (S() && LetInWall(mo, E(1000, -300))) { Pose(mo, XOf(A(2000, -464)), -464, 180); Kill(hg.tenant); gCount = hg.holeStuck; Next(); }
@@ -3056,7 +3202,7 @@ class Map27Test : HingeTest
 		if (S() && WalkFor(mo, (mo.pos.x, mo.pos.y), 180, 40)) { Next(); }
 		if (S() && stT >= 3) { Check("pocketShutsOnceOut", !hg.holeBurst && HoleOpen() < 0.01 && mo.pos.x < XOf(A(1984, 0)), Where(mo) .. String.Format("; hole %.0f", HoleOpen())); Next(); }
 		// the eve's pocket: open (an alcove of the hall) whatever the tenant
-		if (S()) { Check("evePocketAlwaysOpen", OpenAt(E(2000, -464)) >= 120 && OpenAt(E(2160, -464)) >= 140, String.Format("the eve's hole %.0f, pocket %.0f", OpenAt(E(2000, -464)), OpenAt(E(2160, -464)))); Next(); }
+		if (S()) { Check("evePocketAlwaysOpen", OpenAt(E(2000, -464)) >= 120 && OpenAt(E(2160, -464)) >= 140, String.Format("the eve's hole %.0f, pocket %.0f", OpenAt(E(2000, -464)), OpenAt(E(2160, -464)))); Check("eveMouthNeverBricked", EveMouthPlain() && !PocketSec(2).isSecret(), Face(EveMouth())); Next(); }
 	}
 
 	// === MODE=22: a save and a load in each state of the wall (tools/smoke_MAP27_22.cfg) =============================
@@ -3076,6 +3222,8 @@ class Map27Test : HingeTest
 			if (ph == 2)
 			{
 				Check("loadKeepsBurst", hg.holeBurst && HoleOpen() >= 111 && TenantsAlive() == 1 && hg.holeDress.Size() == hg.HoleDressWant() && hg.gatePhase == AjarHinge.G_FREE, String.Format("burst %d hole %.0f alive %d dress %d (saved: %s)", hg.holeBurst, HoleOpen(), TenantsAlive(), hg.holeDress.Size(), CVar.FindCVar("ajar_flipstate").GetString()));
+				// the clues (2026-12-08): the pocket's secret, the hole's face, the deaths as saved (none; one since)
+				Check("loadKeepsSecretHoleFaceDeaths", PocketSec(1).isSecret() && HoleFaced() && hg.tenantDeaths == 0, String.Format("the pocket secret %d; deaths %d (saved with 0, 1 before the load); ", PocketSec(1).isSecret(), hg.tenantDeaths) .. Face(MouthLine()));
 				Next();
 			}
 		}
@@ -3104,6 +3252,7 @@ class Map27Test : HingeTest
 			if (ph == 4)
 			{
 				Check("loadKeepsWhole", !hg.holeBurst && HoleOpen() < 0.01 && TenantsAlive() == 0 && hg.holeDress.Size() == 0, String.Format("burst %d hole %.0f alive %d", hg.holeBurst, HoleOpen(), TenantsAlive()));
+				Check("loadKeepsSecretBrickDeaths", PocketSec(1).isSecret() && Bricked() && hg.tenantDeaths == 1, String.Format("the pocket secret %d; deaths %d (saved with 1); ", PocketSec(1).isSecret(), hg.tenantDeaths) .. Face(MouthLine()));
 				Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 				CVar.FindCVar("ajar_done").SetInt(1);
 				Next();
@@ -3159,7 +3308,20 @@ class Map27Test : HingeTest
 		V(mo, 27, E(-2240, -488), 0, "the eve: the night room's bare doorway (the brass frame's twin), empty");
 		if (Before(28)) { viewT.Destroy(); hg.tenant = null; Arrange(0, 0, 0, true); }
 		V(mo, 28, E(1700, 420), 315, "the eve: the row empty, close at a slant from its north");
-		if (tic == 20 + 70 * 29) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
+		// the bricked-up mouth AFTER, the wall whole (no tenant since view 28; PLAN.md, "MAP27: the secret way's clues and
+		// its count"): from the PINK side's place (as view 25), from mid-hall, close and square on, close at a slant; then
+		// burst again from mid-hall, for comparison
+		Vector2 pink = Off(AX + 2, 48);
+		double toHole = VectorAngle(XOf(A(1984, -464)) - XOf(pink), YOf(A(1984, -464)) - YOf(pink));
+		if (Before(29)) { Aside(pink, A(1984, -464), 48); Aside(A(1300, -464), A(1984, -464), 48); Aside(A(1840, -340), A(1984, -464), 48); }
+		V(mo, 29, pink, toHole, "AFTER: the wall whole, the mouth bricked up, from the PINK side's place (as view 25)");
+		V(mo, 30, A(1300, -464), 0, "AFTER: the wall whole, the mouth bricked up, from mid-hall");
+		V(mo, 31, A(1860, -464), 0, "AFTER: the wall whole, the mouth bricked up, close and square on");
+		V(mo, 32, A(1840, -340), 330, "AFTER: the wall whole, the mouth bricked up, close at a slant (as view 16)");
+		if (Before(33)) HeldTenant(E(1500, -100), 200);
+		V(mo, 33, A(1300, -464), 0, "AFTER: the wall burst, from mid-hall (a tenant lives in the hall on the eve), for comparison with view 30");
+		if (Before(34)) { viewT.Destroy(); hg.tenant = null; }
+		if (tic == 20 + 70 * 34) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
 	}
 
 	// === MODE=14: the study (tools/eve27.py study27, src/zscript/study27.zs) =========================================
