@@ -104,6 +104,8 @@ import map_night                                 # the night lab (then.zs, night
 MAPS["NIGHT"] = map_night                       # map's numbering moves
 import map_quarter                               # the quarter lab (then.zs's SIDE, quarter.zs, quartertest.zs): last, so
 MAPS["QUARTER"] = map_quarter                   # that no other map's numbering moves
+import map_return                                # MAP28 "Return to Depot" (then.zs, quarter.zs, night.zs, map28.zs): last,
+MAPS["MAP28"] = map_return                      # so that no other map's numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
