@@ -45,8 +45,10 @@ place of doors 1 and 2 (GREEN, the store's, and PINK, the hall's):
      self hangs there in Doom's manner, opening onto the night room.
   8, 9, 10  The Chasm's three leaves L, M, R (since stages (b) and (c), PLAN.md "MAP27, the second version, stages (b)
      and (c)", 2026-12-07; in place of The Chasm's door 5, which is no more): 128 wide each, the gate lab's art
-     (hinge.zs LEAF0). On the eve L leans in the cave (LEAN 8, in plain view from door 174's arch), M in the store at
-     the aisle cross (LEAN 9), R on The Chasm's far platform beside YELLOW (CHASM_LEAN 10). Their far sides (FAR0 +
+     (hinge.zs LEAF0). On the eve L leans in the study (LEAN 8: the console room 55, behind id's door 69's arch,
+     against its west wall, facing east, the way in, Doom's own things round it, eve27.study27; where The Chasm's door
+     leaned in the study's own branch; until 2026-12-07 in the cave 167, which is bare), M in the store at the aisle
+     cross (LEAN 9), R on The Chasm's far platform beside YELLOW (CHASM_LEAN 10). Their far sides (FAR0 +
      8..10, 328..330 AFTER / 348..350 on the eve) are the gatehouse's west wall, a third each. They hang in the hinge
      doorways like any door, and in the row: three frames flush in id's line 409, HL's east wall (gate_row; ROW0 107:
      127..129 AFTER / 147..149 on the eve). The gatehouse (gatehouse(): The Chasm's dress, off corridor 50, so of The
@@ -122,8 +124,9 @@ HUNG0 = 1                        # the doorway the night room's door hangs in on
 # Where the doors lean on the eve as the level begins (MAP10's own coordinates, facing; the sector each must stand in);
 # door 3 in The Chasm (CHASM_LEAN). The far side each is placed with: LEAN_FAR
 LEAN = {FLIP: (-1344, -880, 180, 144),  # the Flip: XA's room 144, facing west: seen from door 148's arch (x -1512..-1496)
-        8: (-672, -1600, 90, 167),      # the gate's left leaf: the cave 167, where The Chasm's door leaned, facing north
-                                        # toward door 174's arch
+        8: (-32, -696, 0, 55),          # the gate's left leaf: in the study (the console room 55, behind id's door 69),
+                                        # against its west wall, facing east, the way in (eve27.study27: Doom's things
+                                        # round it; PLAN.md, "MAP27: the study, Doom's own things"); the cave is bare
         9: (1183, 1600, 180, 0)}        # the gate's middle leaf: the store, where its two aisles cross (x 1087..1280,
                                         # y 1537..1662), facing west, down the aisle from the store's west side
 LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 8: FAR0 + 8, 9: FAR0 + 9}

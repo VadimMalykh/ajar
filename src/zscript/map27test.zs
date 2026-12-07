@@ -5,8 +5,8 @@
 //      end of the level: its ten moves of doors by real USE; the ten-year frame, the night room's passage, the
 //      gatehouse and The Chasm's ledges (on the eve and AFTER) walked, the player put down within a place elsewhere; the
 //      Flip's first hang (in the bare doorway: onto GREEN, the store), taken down, hung again (the far doorway: onto
-//      PINK, the hall); the gate's middle leaf taken in the store and hung in doorway 3 (the octagon onto its third of
-//      the gatehouse); AFTER the yellow card in the store's bay 32 and the blue card where id put it, blue door 148 and
+//      PINK, the hall); the gate's left leaf taken in the study (by door 69's arch) and hung in doorway 3 (the octagon
+//      onto its third of the gatehouse); AFTER the yellow card in the store's bay 32 and the blue card where id put it, blue door 148 and
 //      door 152 by real USE, the night room, into the brass frame's mouth: the level ends.
 //   2  AFTER as the level begins, before the eve: doorway 1 (the night room's door's old self) onto the night room;
 //      the night room, the passage, door 152 from inside, XB, blue door 148 shut from behind; doorway 3 shut for good;
@@ -23,7 +23,7 @@
 //      the player through; id's teleporter 1011 AFTER to the ledge, and out of the cave by door 174 from inside
 //      without a card.
 //   6  The Chasm at both times: as the level begins (door 3 and the right leaf on its platform, the left leaf in the
-//      cave, the middle in the store, the far sides and the far doorway shut), the middle leaf taken (its name) and hung
+//      study, the middle in the store, the far sides and the far doorway shut), the left leaf taken (its name) and hung
 //      in doorway 3 (onto the gatehouse), walked both times; music by place; the ledges walked on the eve with a wide
 //      door (the Flip) in hand; the Flip in the far doorway (onto the store, both ways, both times); the leaf carried
 //      into The Chasm through the Flip and swapped into the far doorway (The Chasm opens onto its gatehouse), the Flip
@@ -34,7 +34,7 @@
 //   7  the model's shortest secret way out from the first tic (fourteen door moves and the lever): the ten-year door;
 //      the Flip from XA hung in the bare doorway (onto the store); the middle leaf from the store; the leaf into the
 //      bare doorway taking the Flip, the Flip into it again taking the leaf (onto the hall); the leaf into the row; the
-//      left leaf from the cave into the row; through the row, the gatehouse, the ledges: the right leaf from the
+//      left leaf from the study (door 69's arch) into the row; through the row, the gatehouse, the ledges: the right leaf from the
 //      platform, back, into the row: the gate whole, the tenant comes (its line); at a run out of the hall by the PINK
 //      side; it comes wholly in (then held still by script: the tests' player does not fight); AFTER the wall burst:
 //      the hall, the pocket, the found door taken (its name, FOUND's line); back, the eve, the hall past the tenant, the
@@ -46,25 +46,25 @@
 //      the narrow doors' cases at the found frame (puzzle27.py SWAPS), each coherent.
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
-//  17  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
+//  18  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
 //      through and back, AFTER its old self with the yellow lock; the gate whole (by script, no tenant): its links, no
 //      posts, the old selves AFTER, the leaves not drawn in the row; walks across at every place of the 384 and at
 //      slants, both ways; the gatehouse's music; the six orders' posts and walks at every seam (none trapped); door 3
 //      in the row (the hall onto XA, AFTER too; no tenant); AFTER the old gate walked through, an old leaf rusted, the
 //      posts as the eve's; a cacodemon and a lost soul in the gatehouse kept there by its far sides.
-//  18  the tenant (G3): it comes when the gate is made whole with the player in the hall (three places), in W, AFTER;
+//  19  the tenant (G3): it comes when the gate is made whole with the player in the hall (three places), in W, AFTER;
 //      the line each time; it does not go back; the player leaves by the PINK side or through the gate: it stays; never
 //      two; the time it gives (the third leaf hung by real USE at the row): (a) the player standing in sight, its first
 //      shot; (b) the run to the PINK side and through; (c) the run into the pocket; a cacodemon in the gatehouse and the
 //      tenant in the hall through the gate, 20 s: what they do, nothing crosses.
-//  19  the refusal and killed and again (G4, G5): the left leaf not taken with the tenant beside the row, taken with it
+//  20  the refusal and killed and again (G4, G5): the left leaf not taken with the tenant beside the row, taken with it
 //      away; in the hall for good; astride: not taken; killed by script and by rockets: none while whole; another after
 //      a break after its death, not after a break while it lived; at most one.
-//  20  AFTER: the burst wall (G6): whole at first (walked into both ways), burst within a tic of the tenant's coming in,
+//  21  AFTER: the burst wall (G6): whole at first (walked into both ways), burst within a tic of the tenant's coming in,
 //      dressed, walked through both ways; whole at once at its death; the same with the player on the eve; the hole
 //      and the pocket wait for the player; nothing of the tenant AFTER; the eve's pocket always open.
-//  21  a save and a load in each state of the wall (tools/smoke_MAP27_21.cfg).
-//  22  the gate's views (tools/smoke_MAP27_22.cfg takes the screenshots; the contact sheet sheet_gate27.jpg).
+//  22  a save and a load in each state of the wall (tools/smoke_MAP27_22.cfg).
+//  23  the gate's views (tools/smoke_MAP27_23.cfg takes the screenshots; the contact sheet sheet_gate27.jpg).
 //  15  the Flip saved and loaded (tools/smoke_MAP27_15.cfg): hung twice (onto PINK, in the far doorway), saved, hung
 //      again, loaded: as saved (side, next, faces at both times), and hung once more it turns on.
 //  16  the Flip's views (tools/smoke_MAP27_16.cfg takes the screenshots).
@@ -76,7 +76,7 @@
 //      by script, shots across both ways; a kill on the eve dead AFTER (counted once, his), an item taken on the eve
 //      gone AFTER, pit 54 raised on the eve raised AFTER, the nukage and the lava hurt on the eve; a kill AFTER dead on
 //      the eve; all killed, the exit's door fetched from the far platform and carried out into the octagon.
-//  12  The Chasm at war, views (tools/smoke_MAP27_12.cfg): from the octagon through the middle leaf onto the gatehouse,
+//  12  The Chasm at war, views (tools/smoke_MAP27_12.cfg): from the octagon through the left leaf onto the gatehouse,
 //      from the gatehouse's passage into corridor 50 with its tenants in sight on the eve, the same after a kill on the
 //      eve, the same spot AFTER with the corpse.
 //  10  The Chasm's own music at both hours (map27.zs, classic.zs): on the eve The Chasm's door hung in doorway 3 and
@@ -88,6 +88,15 @@
 //  13  views of the eve's furniture as bodies (tools/smoke_MAP27_13.cfg takes the screenshots; PLAN.md, "MAP27: the
 //      eve's furniture with depth, the signs smaller"): Vadim's seven places of his play notes, then each kind of
 //      body from a slant and from the front. Its cameras are Eb() (not E(): eve27.py's check takes every E() for a walk).
+//  14  the study (tools/eve27.py study27, study27.zs; PLAN.md, "MAP27: the study, Doom's own things"): Doom's six
+//      things stand on their plinths as id's own actors, solid, and the switch's face; the three finds on the table
+//      (30 up on the dais), the marble block's face on its pallet; the gate's left leaf leans in the study (in The
+//      Chasm's door's place: that door is the gate's three leaves since stages (b) and (c)) and the cave is bare; the switch thrown by USE and back (SW2COMP, SW1COMP), nothing else moved by it; the
+//      barrel takes three bullets and a rocket and stands; the log page read by USE (four entries, the fifth USE the
+//      first again); the left leaf taken by USE in the study, hung in doorway 3, leaning again. MODES 1, 6, 10 and
+//      11 fetch the left leaf from the study (ChasmLean, PoseFront).
+//  17  the study's views, 0 to 23 (tools/smoke_MAP27_17.cfg takes the screenshots; the board was tools/board27d_page.py). Its
+//      cameras are Es() (not E(), as 13's).
 // id's monsters are held still in every mode (Deactivate: dormant; map27.zs holdAll), but The Chasm's in MODE 11 and 12;
 // the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
@@ -100,14 +109,14 @@
 // AFTER, + (KX + 2 SHIFT, KY) on the eve. Coordinates below are Refueling Base's own (MAP10's) unless named MAP24's.
 // The doors (the model's names): the Flip (F, hinge door 6: its sides the store, doorway 1's far face EX + 1 / AX + 1,
 // and the south-east hall, doorway 2's far face as was, EX + 2 / AX + 2; doorway 2's frame face is no more), 3 the
-// exit's (X), 4 the night room's (NIGHT), 8, 9, 10 the gate's leaves (CH: 9, the middle, the store's; The Chasm's door,
-// 5, is no more since stages (b) and (c)).
+// exit's (X), 4 the night room's (NIGHT), 8, 9, 10 the gate's leaves (CH: 8, the left, the study's; The Chasm's door,
+// 5, is no more since stages (b) and (c): L leans where it leaned in the study).
 
 class Map27Test : HingeTest
 {
 	const BR_A = 210; const BR_E = 230;      // the brass frame AFTER, its twin on the eve (the bare doorway)
 	const HOME_MOUTH = 590;
-	const CH = 9;                            // the leaf that opens doorway 3 onto The Chasm: the gate's middle (the store's)
+	const CH = 8;                            // the leaf that opens doorway 3 onto The Chasm: the gate's left (the study's)
 	const DK_A = 125; const DK_E = 145;      // The Chasm's far doorway AFTER, on the eve
 	const KX = 2048; const KY = 4992;        // The Chasm: MAP24 + (KX + t SHIFT, KY) (map_vacant.CHASM_D)
 	Map27 lv;
@@ -124,7 +133,7 @@ class Map27Test : HingeTest
 	// cave from the ledge's drop round id's cyberdemon (skills 3 to 5) or baron (1 and 2), held at (-1376, -1696) and
 	// (-1408, -1696), to the bay;
 	// the bay to door 174 north round the void block (x -1184..-1088, y -1664..-1440), through the annex, down the
-	// stairs; on the eve from door 174's arch the other way (The Chasm's door leans at (-672, -1600))
+	// stairs (on the eve the cave is bare: The Chasm's door leans in the study)
 	string LedgeToBay() { return "-1600,-1600;-1300,-1560;-1200,-1640;-1176,-1696"; }
 	string BayTo174() { return "-1200,-1640;-1230,-1500;-1220,-1400;-1040,-1400;-1040,-1600;-800,-1600;-700,-1580;-672,-1560"; }
 	string ArchToBay() { return "-672,-1540;-720,-1560;-800,-1600;-1040,-1600;-1040,-1400;-1220,-1400;-1230,-1500;-1200,-1640;-1176,-1696"; }
@@ -148,13 +157,14 @@ class Map27Test : HingeTest
 	string PassageToNightRoom() { return "-1632,-700;-1632,-648;-2096,-648;-2096,-500"; }
 	string NightRoomTo152() { return "-2096,-560;-2096,-648;-1632,-648;-1632,-700"; }
 	string From152ToXA() { return "-1632,-776;-1632,-800;-1690,-1000;-1660,-1190;-1568,-1190;-1568,-864;-1460,-864;-1420,-920"; }
-	// the gate's leaves where they lean on the eve (map_vacant.LEAN, CHASM_LEAN): L in the cave, M in the store at its
-	// aisle cross, R on The Chasm's platform 31 beside door 3
+	// the gate's leaves where they lean on the eve (map_vacant.LEAN, CHASM_LEAN): L in the study (ChasmLean: the map's
+	// word), M in the store at its aisle cross, R on The Chasm's platform 31 beside door 3
 	double XOf(Vector2 v) { return v.x; }
 	double YOf(Vector2 v) { return v.y; }
 	bool LeavesAtStart()
 	{
-		return door[8] && door[9] && door[10] && !door[8].frame && !door[9].frame && !door[10].frame && (door[8].pos.xy - E(-672, -1600)).Length() < 1
+		return door[8] && door[9] && door[10] && !door[8].frame && !door[9].frame && !door[10].frame && (door[8].pos.xy - ChasmLean()).Length() < 1
+			&& (ChasmLean() - E(-32, -696)).Length() < 1
 			&& (door[9].pos.xy - E(1183, 1600)).Length() < 1 && (door[10].pos.xy - K(-2948, 406, 2)).Length() < 1;
 	}
 	// a door leaning on platform 31 (door 3, the right leaf: map_vacant.CHASM_LEAN, in a V at its west tip) taken by a
@@ -273,6 +283,11 @@ class Map27Test : HingeTest
 		if (At()) Info(String.Format("%s: the lowest the walker stood on the way: %.0f", name, lowest));
 	}
 	Actor mo_() { return players[consoleplayer].mo; }
+	// The study's leaning door's place on the eve as the level begins, the gate's left leaf L (CH; until the gate The
+	// Chasm's door; the map says where: study27.zs AjarStudy27.Lean, from tools/map_vacant.py LEAN[8]). Taken by its
+	// face: 40 before it, facing it
+	Vector2 ChasmLean() { Vector2 p = AjarStudy27.Lean(); return E(p.x, p.y); }
+	void PoseFront(Actor mo, Actor d, double k = 40) { Vector2 p = d.pos.xy + d.AngleToVector(d.angle) * k; Pose(mo, p.x, p.y, VectorAngle(d.pos.x - p.x, d.pos.y - p.y)); }
 	// what stands within 80 of a walker (a walk that stopped short)
 	string Near80(Actor mo)
 	{
@@ -359,12 +374,14 @@ class Map27Test : HingeTest
 		else if (mode == 11) War27(mo);
 		else if (mode == 12) WarViews27(mo);
 		else if (mode == 13) Bodies27(mo);
+		else if (mode == 14) Study27(mo);
 		else if (mode == 15) FlipSave27(mo);
 		else if (mode == 16) FlipViews27(mo);
-		else if (mode >= 17 && mode <= 22) Gate27(mo, mode);
+		else if (mode == 17) StudyViews27(mo);
+		else if (mode >= 18 && mode <= 23) Gate27(mo, mode);
 		PathTick();
 		Drive27(mo);
-		if (mode < 17 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
+		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
 	}
 
 	// id's monsters are held still (Setup: dormant), and deaf to doors: AjarSense (enemies.zs) wakes a monster that sees
@@ -578,17 +595,15 @@ class Map27Test : HingeTest
 		// to the eve (put down at the start room)
 		if (At()) PoseAt(mo, TEN_A, 48);
 		Walk(mo, "tenToTheEveAgain", TEN_A, TEN_E, 30);
-		// the eve, W: doorway 1 (the night room's door) into the night room, the bare doorway (the Flip, onto GREEN) into
-		// the store, to its aisle cross
-		Walk(mo, "eveD1IntoTheNightRoomAgain", EF + 1, EX + 4, 30);
-		Walk(mo, "eveBareDoorwayIntoTheStoreAgain", BR_E, EX + 1, 30);
-		Go("eveStoreToTheLeaf", StoreToLeaf(), 2, 260, 1140, 1600);
-		// 5: the gate's middle leaf, leaning at the store's aisle cross (the model's "pick up a leaf in ST")
-		if (At()) { Pose(mo, door[CH].pos.x - 40, door[CH].pos.y, 0); door[CH].Used(mo); }
-		if (At()) Check("m5TakeTheMiddleLeafInTheStore", h.carried == door[CH] && Said("gate's middle"), SaidNow());
-		Go("eveLeafToTheStoreSide", LeafToStore(), 2, 260, 544, 1530);
-		Walk(mo, "eveStoreToTheNightRoom", EX + 1, BR_E, 30);
-		Walk(mo, "eveNightRoomToW", EX + 4, EF + 1, 30);
+		// the eve, W: by id's door 69's arch into the study, the console room (put down in the cross-shaped hall
+		// before it; until 2026-12-07 The Chasm's door leaned in the cave behind door 174, and until the study's merge
+		// the model's way took the middle leaf in the store)
+		if (At()) PoseT(mo, 2, 344, -640, 180);
+		Go("eveArch69IntoTheStudy", "232,-640;60,-660", 2, 120, 60, -660);
+		// 5: the gate's left leaf, leaning in the study (the model's "pick up a leaf in W")
+		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
+		if (At()) Check("m5TakeTheLeftLeafInTheStudy", h.carried == door[CH] && Said("gate's left"), SaidNow());
+		Go("eveStudyToTheHall", "60,-660;232,-640;344,-640", 2, 120, 344, -640);
 		// 6: hung in doorway 3: the octagon opens onto the gatehouse (the leaf's far side, its third of the gate), The
 		// Chasm's, off corridor 50
 		if (At()) UseAt(mo, EF + 3, 32);
@@ -649,7 +664,7 @@ class Map27Test : HingeTest
 		// the ten-year frame back to AFTER (put down in the start room)
 		if (At()) PoseAt(mo, TEN_E, 48);
 		Walk(mo, "tenBackToAfter", TEN_E, TEN_A, 30);
-		// AFTER: doorway 3 (the middle leaf's old self, id's door, the yellow card's lock) into the gatehouse; the ledges
+		// AFTER: doorway 3 (the left leaf's old self, id's door, the yellow card's lock) into the gatehouse; the ledges
 		if (At()) UseAt(mo, AF + 3, 32);
 		if (Seg(40) && tt == 39) Check("afterD3OpensWithTheYellowCard", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + CH), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AF + 3));
 		Walk(mo, "afterD3IntoTheGatehouse", AF + 3, AX + CH, 22);
@@ -1188,8 +1203,8 @@ class Map27Test : HingeTest
 				&& lv.InChasm(Off(DK_E, 24)) && !lv.InChasm(A(-1312, 2080)) && !lv.InChasm(E(-1312, 2080)) && !lv.InChasm(E(-2096, -500)) && !lv.InChasm(A(-2096, -500))
 				&& !lv.InChasm(Off(EF + 3, 24)) && !lv.InChasm(Off(EX + 1, 24)) && lv.chasmTrack == "D_THEDA3", "");
 		}
-		// the eve: The Chasm's door taken in the cave, hung in doorway 3
-		if (At()) { Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); door[CH].Used(mo); }
+		// the eve: the gate's left leaf taken in the study, hung in doorway 3 (onto its third of the gatehouse)
+		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At())
 		{
@@ -1293,6 +1308,7 @@ class Map27Test : HingeTest
 		{
 			Check("chasmEveDoor3OnPlatform31", !door[3].frame && TimeOf(door[3]) == AjarHinge.EVE && (door[3].pos.xy - K(-2948, 490, 2)).Length() < 1 && abs(Actor.DeltaAngle(door[3].angle, 315)) < 1, DoorS(door[3]));
 			Check("leavesLeanInTheirPlaces", LeavesAtStart(), LeavesS());
+			Check("chasmLeafLeansInTheStudy", !door[CH].frame && (door[CH].pos.xy - ChasmLean()).Length() < 1, DoorS(door[CH]));
 			Check("chasmShutAtBothTimes", Walled(EX + CH) && Walled(AX + CH, "AJHSEAL") && Walled(DK_E) && Walled(DK_A, "AJHSEAL") && !F(DK_E).door,
 				Line_(EX + CH) .. "; " .. Line_(AX + CH) .. "; " .. Line_(DK_E) .. "; " .. Line_(DK_A));
 			Info(String.Format("The Chasm's far side %.0f wide, %.0f deep; the far doorway %.0f wide, %.0f deep, open %.0f", L(EX + CH).delta.Length(), Depth(EX + CH), L(DK_E).delta.Length(), Depth(DK_E), Opening(DoorSec(DK_E))));
@@ -1308,9 +1324,9 @@ class Map27Test : HingeTest
 			while (b = Actor(ti.Next())) { Vector2 p = b.pos.xy - K(0, 0, 1); if (InChasm(b, 1) && p.x > -3264 && p.x < -3008 && p.y > -448 && p.y < -256) isl++; }
 			Check("chasmIslandBare", isl == 0, String.Format("%d items on the island AFTER", isl));
 		}
-		// the middle leaf: taken by a real USE in the store (its name), hung in doorway 3 on the eve
-		if (At()) { Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); door[CH].Used(mo); }
-		if (At()) Check("chasmDoorTakenByName", h.carried == door[CH] && Said("gate's middle"), SaidNow());
+		// the left leaf: taken by a real USE in the study (its name), hung in doorway 3 on the eve
+		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
+		if (At()) Check("chasmDoorTakenByName", h.carried == door[CH] && Said("gate's left"), SaidNow());
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At()) Check("chasmDoorInD3", door[CH].frame == F(EF + 3) && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3) && hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == CH, SaidNow() .. "; " .. Line_(EF + 3));
 		Walk(mo, "eveD3IntoTheGatehouse", EF + 3, EX + CH, 22);
@@ -1573,16 +1589,17 @@ class Map27Test : HingeTest
 		// 8: the middle leaf hung in the row's middle frame
 		if (At()) UseAt(mo, ROW_E + 1, 32);
 		if (At()) Check("s8MiddleLeafInTheRow", door[9].frame == F(ROW_E + 1) && !h.carried && LinkedTo(ROW_E + 1, EX + 9) && LinkedTo(EX + 9, ROW_E + 1) && !hg.Whole(AjarHinge.EVE) && !hg.tenant, SaidNow() .. "; " .. Line_(ROW_E + 1));
-		// back to W: the hall, the PINK side, the night room, doorway 1; door 174's arch into the cave
+		// back to W: the hall, the PINK side, the night room, doorway 1; door 69's arch into the study (put down in the
+		// cross-shaped hall before it; until the study's merge the left leaf leaned in the cave behind door 174)
 		Go("eveRowToTheCorridor", RowToCorridor(2), 2, 420, 560, -290);
 		Walk(mo, "eveHallToTheNightRoom", EX + 2, BR_E, 30);
 		Walk(mo, "eveNightRoomToW", EX + 4, EF + 1, 30);
-		if (At()) PoseT(mo, 2, -672, -1400, 270);
-		Go("eveArch174IntoTheCave", "-672,-1480;-672,-1552", 2, 70, -672, -1552);
-		// 9: the left leaf, leaning in the cave
-		if (At()) UseLeaf(mo, door[8]);      // (before it, by its own facing: wherever it leans)
-		if (At()) Check("s9TakeTheLeftLeafInTheCave", h.carried == door[8] && Said("gate's left"), SaidNow());
-		Go("eveCaveToW", "-672,-1480;-672,-1400", 2, 70, -672, -1400);
+		if (At()) PoseT(mo, 2, 344, -640, 180);
+		Go("eveArch69IntoTheStudy", "232,-640;60,-660", 2, 120, 60, -660);
+		// 9: the left leaf, leaning in the study (the model's "pick up a leaf in W")
+		if (At()) { PoseFront(mo, door[8]); door[8].Used(mo); }
+		if (At()) Check("s9TakeTheLeftLeafInTheStudy", h.carried == door[8] && Said("gate's left"), SaidNow());
+		Go("eveStudyToW", "60,-660;232,-640;344,-640", 2, 120, 344, -640);
 		// (W to the yard: put down) doorway 1, the night room, the bare doorway (the Flip onto PINK) into the hall, the row
 		Walk(mo, "eveD1IntoTheNightRoomWithL", EF + 1, EX + 4, 30);
 		Walk(mo, "eveBareDoorwayIntoTheHallWithL", BR_E, EX + 2, 30);
@@ -1905,7 +1922,7 @@ class Map27Test : HingeTest
 		V(mo, 8, Off(AF + 3, 160), InAngle(AF + 3) + 180, "AFTER: doorway 3 sealed, from the octagon");
 		V(mo, 9, E(-1560, -864), 0, "the eve: the Flip (GREEN and PINK) leaning in XA, from door 148's arch");
 		V(mo, 10, Off(EX + 1, 64), InAngle(EX + 1), "the eve: the store from doorway 1's far side (where door 2 leaned before the Flip)");
-		V(mo, 11, E(-672, -1440), 270, "the eve: the gate's left leaf leaning in the cave, through door 174's arch");
+		V(mo, 11, E(300, -640), 176, "the eve: the gate's left leaf leaning in the study, through door 69's arch");
 		V(mo, 12, K(-3200, 448, 2), 0, "the eve: door 3 (YELLOW) and the gate's right leaf leaning on The Chasm's platform 31");
 		V(mo, 13, E(-1632, -776), 90, "the eve: from 151 north through door 152's arch: the passage");
 		V(mo, 14, E(-1632, -648), 180, "the eve: the passage west toward the night room");
@@ -1931,7 +1948,7 @@ class Map27Test : HingeTest
 		V(mo, 32, Off(EF + 1, 200), InAngle(EF + 1) + 180, "the eve: the Flip hung in doorway 1 (its first hang: onto GREEN), from the yard");
 		if (Before(33)) Aside(Off(AF + 1, 200), Off(AF + 1, 0), 64);
 		V(mo, 33, Off(AF + 1, 200), InAngle(AF + 1) + 180, "AFTER: doorway 1, the Flip's old self as id's door (AJFQ3) (id's monsters in the way moved aside)");
-		V(mo, 34, Off(EF + 3, 160), InAngle(EF + 3) + 180, String.Format("the eve: the gate's middle leaf hung in doorway 3, from the octagon (hung 210 tics before: open %.0f)", Opening(DoorSec(EF + 3))));
+		V(mo, 34, Off(EF + 3, 160), InAngle(EF + 3) + 180, String.Format("the eve: the gate's left leaf hung in doorway 3, from the octagon (hung 210 tics before: open %.0f)", Opening(DoorSec(EF + 3))));
 		if (Before(35)) { HangIn(door[3], EF + 3, mo); h.carried = null; }
 		V(mo, 35, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: door 3 (YELLOW) hung in doorway 3, its own");
 		V(mo, 36, Off(AF + 3, 160), InAngle(AF + 3) + 180, "AFTER: doorway 3, id's own door (BIGDOOR1), the yellow card's lock");
@@ -2292,8 +2309,8 @@ class Map27Test : HingeTest
 			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monA[i].bDormant || !lv.monE[i].bDormant) ok = false;
 			Check("warAfterLiveTheEveAsleepAtStart", ok && lv.live == 0, Tenants27(0) .. " | " .. Tenants27(1));
 		}
-		// the middle leaf hung in doorway 3 on the eve (taken in the store): the octagon onto the gatehouse, The Chasm's
-		if (At()) { Pose(mo, door[CH].pos.x, door[CH].pos.y + 40, 270); door[CH].Used(mo); }
+		// the left leaf hung in doorway 3 on the eve (taken in the study): the octagon onto the gatehouse, The Chasm's
+		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At())
 		{
@@ -2453,7 +2470,7 @@ class Map27Test : HingeTest
 			}
 			Info("views: the eve's tenants " .. Tenants27(1));
 		}
-		V(mo, 0, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: from the octagon through the middle leaf hung in doorway 3: the gatehouse, The Chasm's");
+		V(mo, 0, Off(EF + 3, 160), InAngle(EF + 3) + 180, "the eve: from the octagon through the left leaf hung in doorway 3: the gatehouse, The Chasm's");
 		V(mo, 1, K(-960, -768, 2), 180, "the eve: just inside The Chasm, from the gatehouse's passage: corridor 50, its tenants in sight");
 		if (tic == 20 + 70 + 6 && vCaco) { Vector2 p = K(-1150, -736, 2); vCaco.SetOrigin((p, FloorAt(p) + 8), false); vCaco.DamageMobj(null, mo, vCaco.health + 100, 'None'); Info("the eve's cacodemon killed: " .. Where(vCaco)); }     // (no thrust: it falls where it was)
 		V(mo, 2, K(-960, -768, 2), 180, "the eve: the same, its cacodemon killed");
@@ -2530,7 +2547,7 @@ class Map27Test : HingeTest
 		cur = 20 + 70 * 53 + 30;
 	}
 
-	// === MODES 17 to 22: the gate in MAP27 (hinge.zs's gate; the gate lab's G1 to G7 and its save, gatetest.zs, in
+	// === MODES 18 to 23: the gate in MAP27 (hinge.zs's gate; the gate lab's G1 to G7 and its save, gatetest.zs, in
 	// MAP27's places). Steps as gatetest.zs's: each S() one step, Next() ends it. MAP10's numbers: the row's frames
 	// ROW_E .. ROW_E + 2 (147..149; AFTER 127..129) in the south-east hall's east wall, x 2000, y 192..320, 64..192,
 	// -64..64 (their front west); the leaves' far sides LF_E .. LF_E + 2 (348..350) in the gatehouse's west wall, x 1128,
@@ -2541,18 +2558,18 @@ class Map27Test : HingeTest
 		if (tic == 1)
 		{
 			st = 1; stT = -1;
-			if (mode >= 18 && mode <= 21) mo.player.cheats &= ~CF_NOTARGET;
+			if (mode >= 19 && mode <= 22) mo.player.cheats &= ~CF_NOTARGET;
 		}
 		sn = 0;
-		if (mode == 17) G27Gate(mo);
-		else if (mode == 18) G27Tenant(mo);
-		else if (mode == 19) G27Refuse(mo);
-		else if (mode == 20) G27Wall(mo);
-		else if (mode == 21) G27Save(mo);
-		else if (mode == 22) G27Views(mo);
+		if (mode == 18) G27Gate(mo);
+		else if (mode == 19) G27Tenant(mo);
+		else if (mode == 20) G27Refuse(mo);
+		else if (mode == 21) G27Wall(mo);
+		else if (mode == 22) G27Save(mo);
+		else if (mode == 23) G27Views(mo);
 		stT++;
 		gMax = max(gMax, TenantsAlive());
-		if (mode <= 20 && st > sn && !gateDone)
+		if (mode <= 21 && st > sn && !gateDone)
 		{
 			gateDone = true;
 			Info(String.Format("gate: tenants made %d, most alive at once %d, refusals %d, wall changes %d, hole held open %d tics, the line said %d times", hg.tenantsMade, gMax, hg.gateRefusals, hg.holeChanges, hg.holeStuck, hg.comingSays));
@@ -2584,7 +2601,7 @@ class Map27Test : HingeTest
 		Next();
 	}
 
-	// === MODE=17: the gate (G1, G2, G7 in MAP27) =====================================================================
+	// === MODE=18: the gate (G1, G2, G7 in MAP27) =====================================================================
 	void G27Gate(Actor mo)
 	{
 		if (S())
@@ -2715,7 +2732,7 @@ class Map27Test : HingeTest
 		}
 	}
 
-	// === MODE=18: the tenant (G3 in MAP27; the time it gives) =======================================================
+	// === MODE=19: the tenant (G3 in MAP27; the time it gives) =======================================================
 	// a trial: the gate broken, the player at p, the gate made whole (by script); until the tenant is wholly in
 	void Trial27(Actor mo, string name, Vector2 p, double ang)
 	{
@@ -2863,7 +2880,7 @@ class Map27Test : HingeTest
 	int timeShot, timeRun;
 	double runLen;
 
-	// === MODE=19: the refusal; killed and again (G4, G5 in MAP27) ====================================================
+	// === MODE=20: the refusal; killed and again (G4, G5 in MAP27) ====================================================
 	bool LetIn27(Actor mo, Vector2 p)
 	{
 		if (stT == 0) { ClearTenants(); Arrange(0, 0, 0); Pose(mo, p.x, p.y, 0); }
@@ -2970,7 +2987,7 @@ class Map27Test : HingeTest
 		if (S()) { Check("atMostOneAlive", gMax <= 1, String.Format("%d", gMax)); Kill(hg.tenant); Next(); }
 	}
 
-	// === MODE=20: AFTER: the burst wall (G6 in MAP27) ================================================================
+	// === MODE=21: AFTER: the burst wall (G6 in MAP27) ================================================================
 	void WallWalks27(Actor mo, string state, bool open)
 	{
 		// from the hall AFTER east into the hole, and from the pocket west
@@ -3041,7 +3058,7 @@ class Map27Test : HingeTest
 		if (S()) { Check("evePocketAlwaysOpen", OpenAt(E(2000, -464)) >= 120 && OpenAt(E(2160, -464)) >= 140, String.Format("the eve's hole %.0f, pocket %.0f", OpenAt(E(2000, -464)), OpenAt(E(2160, -464)))); Next(); }
 	}
 
-	// === MODE=21: a save and a load in each state of the wall (tools/smoke_MAP27_21.cfg) =============================
+	// === MODE=22: a save and a load in each state of the wall (tools/smoke_MAP27_22.cfg) =============================
 	void G27Save(Actor mo)
 	{
 		if (S() && LetIn27(mo, E(1000, -300)))
@@ -3093,11 +3110,11 @@ class Map27Test : HingeTest
 		}
 	}
 
-	// === MODE=22: the gate's views (tools/smoke_MAP27_22.cfg: a shot at 50 + 70 n) ==================================
+	// === MODE=23: the gate's views (tools/smoke_MAP27_23.cfg: a shot at 50 + 70 n) ==================================
 	void G27Views(Actor mo)
 	{
 		if (tic == 2) hg.gateSpent = true;
-		V(mo, 0, E(-672, -1440), 270, "the eve: the gate's left leaf leaning in the cave, through door 174's arch");
+		V(mo, 0, E(300, -640), 176, "the eve: the gate's left leaf in the study, first sight from the arch (id's door 69)");
 		V(mo, 1, E(980, 1600), 0, "the eve: the gate's middle leaf leaning at the store's aisle cross");
 		V(mo, 2, K(-3200, 448, 2), 0, "the eve: the gate's right leaf and door 3 leaning on The Chasm's platform 31");
 		V(mo, 3, E(1500, 128), 0, "the eve: the row in the south-east hall's east wall, empty: three empty frames jamb to jamb");
@@ -3142,5 +3159,171 @@ class Map27Test : HingeTest
 		if (Before(28)) { viewT.Destroy(); hg.tenant = null; Arrange(0, 0, 0, true); }
 		V(mo, 28, E(1700, 420), 315, "the eve: the row empty, close at a slant from its north");
 		if (tic == 20 + 70 * 29) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
+	}
+
+	// === MODE=14: the study (tools/eve27.py study27, src/zscript/study27.zs) =========================================
+	AjarStudy27Log stPage;
+	AjarStudy27Switch stSwitch;
+	AjarStudy27Barrel stBarrel;
+	double stHeights;
+	int stMovers, stHealth;
+	Vector3 stDoorAt;
+	string Flat(string s) { s.Replace("\n", " "); return s; }
+	double Heights() { double v = 0; for (int i = 0; i < level.sectors.Size(); i++) v += FZ(level.sectors[i]) + CZ(level.sectors[i]); return v; }
+	int Movers() { int n = 0; let it = ThinkerIterator.Create("SectorEffect"); while (it.Next()) n++; return n; }
+	// a door put back leaning where the map put it, out of the hands
+	void LeanBack(AjarDoor d, double ang)
+	{
+		if (d.frame) d = h.Unhang(d.frame);
+		if (h.carried == d) h.carried = null;
+		d.carried = false;
+		d.SetOrigin(d.SpawnPoint, false);
+		d.angle = ang;
+		d.Show();
+	}
+	void UsePage(Actor mo, string name, string want)
+	{
+		if (At())
+		{
+			h.said = "";
+			if (stPage) PoseFront(mo, stPage, 36);     // (south of the desk, on its step 57, facing it)
+			PressUse(mo);
+			Check(name, Flat(h.said) == want, String.Format("said \"%s\"; reads %d; ", Flat(h.said), stPage ? stPage.reads : -1) .. Where(mo));
+		}
+	}
+	bool Standing(Actor a) { return a && a.health > 0 && a.InStateSequence(a.CurState, a.SpawnState); }
+	void Study27(Actor mo)
+	{
+		if (At())
+		{
+			let ti = ThinkerIterator.Create("AjarStudy27");
+			AjarStudy27 a;
+			int things = 0, ids = 0, solid = 0, raised = 0;
+			string s = "";
+			while (a = AjarStudy27(ti.Next()))
+			{
+				things++;
+				Actor t = a.thing;
+				if (!t) { s = s .. String.Format("%d: none; ", a.args[0]); continue; }
+				if (t.GetClass() == AjarStudy27.Kind(a.args[0])) ids++;
+				if (t.bSolid) solid++;
+				if (abs(t.pos.z - FloorAt(t.pos.xy) - 12) < 0.5) raised++;
+				s = s .. String.Format("%d %s at (%.0f,%.0f) %.0f up%s; ", a.args[0], t.GetClassName(), t.pos.x - 2 * SHIFT, t.pos.y, t.pos.z - FloorAt(t.pos.xy), t.bSolid ? ", solid" : "");
+				if (t is "AjarStudy27Barrel") stBarrel = AjarStudy27Barrel(t);
+			}
+			let si = ThinkerIterator.Create("AjarStudy27Switch");
+			stSwitch = AjarStudy27Switch(si.Next());
+			let pi = ThinkerIterator.Create("AjarStudy27Log");
+			stPage = AjarStudy27Log(pi.Next());
+			int parts = 0, finds = 0, marble = 0;
+			string fs = "";
+			let qi = ThinkerIterator.Create("AjarStudy27Part");
+			Actor q;
+			while (q = Actor(qi.Next()))
+			{
+				if (q is "AjarStudy27Switch" || q is "AjarStudy27Log") continue;
+				parts++;
+				double up = q.pos.z - FloorAt(q.pos.xy);
+				// the finds on the table (AJYB J, K, L: gfx_study27 SLAB poison, screen, lostsoul), 30 up on the dais
+				if (q.args[0] >= 35 && q.args[0] <= 37)
+				{
+					fs = fs .. String.Format("%d at (%.0f,%.0f) %.0f up, floor %.0f, scale %.2f; ", q.args[0], q.pos.x - 2 * SHIFT, q.pos.y, up, FloorAt(q.pos.xy), q.scale.x);
+					if (abs(up - 30) < 0.5 && abs(FloorAt(q.pos.xy) - 16) < 0.5) finds++;
+				}
+				if (q.args[0] == 31 && abs(up - 10) < 0.5) marble++;       // the marble block's face (AJYB F), on its pallet
+			}
+			Info(String.Format("the study: user_study27 %d; %d of Doom's things: %s%d parts; the switch %s; the page %s", AjarStudy27.Bits(), things, s, parts, stSwitch ? "yes" : "no", stPage ? "yes" : "no"));
+			Check("stStudyBuilt", AjarStudy27.Bits() == 1 && things == 6 && parts == 65 && stSwitch != null && stBarrel != null && stPage != null
+				&& !door[CH].frame && (door[CH].pos.xy - ChasmLean()).Length() < 1 && (ChasmLean() - E(-32, -696)).Length() < 1, String.Format("things %d, parts %d; ", things, parts) .. DoorS(door[CH]));
+			Check("stDoomsOwnOnPlinths", ids == 6 && solid == 6 && raised == 6, String.Format("id's classes %d, solid %d, 12 up on their plinths %d", ids, solid, raised));
+			Check("stTableAndMarble", finds == 3 && marble == 1, String.Format("finds on the table %d: %s; the marble's face on its pallet %d", finds, fs, marble));
+			// the cave where The Chasm's door leaned until the study (and the gate's left leaf after it, until the merge of
+			// the two): bare (no door within 128 of its old place)
+			int near = 0;
+			for (int n = 1; n < door.Size(); n++) if (door[n] && (door[n].pos.xy - E(-672, -1600)).Length() < 128) near++;
+			Check("stCaveBare", near == 0, String.Format("doors near the cave's old lean %d", near));
+		}
+		// the switch: USE from before its face throws it (SW2COMP), USE again throws it back (SW1COMP); nothing moves
+		if (At()) { stHeights = Heights(); stMovers = Movers(); stDoorAt = door[CH].pos; h.said = ""; if (stSwitch) PoseFront(mo, stSwitch, 44); PressUse(mo); }
+		if (Seg(35) && tt == 34) Check("stSwitchThrown", stSwitch != null && stSwitch.frame == 1 && stSwitch.uses == 1, String.Format("frame %d, uses %d; ", stSwitch ? stSwitch.frame : -1, stSwitch ? stSwitch.uses : -1) .. Where(mo));
+		if (At()) Check("stSwitchMovesNothing", abs(Heights() - stHeights) < 0.01 && Movers() == stMovers && (door[CH].pos - stDoorAt).Length() < 0.01 && h.said == "",
+			String.Format("the level's floors and ceilings %.1f, then %.1f; movers %d, then %d; said \"%s\"", stHeights, Heights(), stMovers, Movers(), h.said));
+		if (At()) PressUse(mo);
+		if (Seg(35) && tt == 34) Check("stSwitchBack", stSwitch != null && stSwitch.frame == 0 && stSwitch.uses == 2 && abs(Heights() - stHeights) < 0.01 && Movers() == stMovers,
+			String.Format("frame %d, uses %d", stSwitch ? stSwitch.frame : -1, stSwitch ? stSwitch.uses : -1));
+		// the barrel: three bullets and a rocket from 128 before it (god mode: the rocket's blast); it takes them and stands
+		if (At()) { mo.player.cheats |= CF_GODMODE; stHealth = stBarrel ? stBarrel.health : -1; if (stBarrel) Pose(mo, stBarrel.pos.x, stBarrel.pos.y - 128, 90); }
+		if (Seg(3)) { double pit = mo.AimLineAttack(mo.angle, 1024); mo.LineAttack(mo.angle, 1024, pit, 10, 'Hitscan', "BulletPuff"); }
+		if (At()) Check("stBarrelTakesBullets", stBarrel != null && stBarrel.hits == 3 && stBarrel.health == stHealth && Standing(stBarrel),
+			stBarrel ? String.Format("hits %d, health %d (was %d), %s; ", stBarrel.hits, stBarrel.health, stHealth, Standing(stBarrel) ? "standing" : "not standing") .. Where(stBarrel) : "no barrel");
+		if (At()) mo.SpawnPlayerMissile("Rocket");
+		if (Seg(70) && tt == 69) Check("stBarrelTakesARocket", stBarrel != null && stBarrel.hits >= 4 && stBarrel.health == stHealth && Standing(stBarrel),
+			stBarrel ? String.Format("hits %d, health %d, %s", stBarrel.hits, stBarrel.health, Standing(stBarrel) ? "standing" : "not standing") : "gone");
+		if (At()) mo.player.cheats &= ~CF_GODMODE;
+		// the log page on the desk, read by USE: its four entries, the fifth USE the first again
+		UsePage(mo, "stLogEntry1", "Door 5. Test 1. Two clocks set together. One carried through and kept there an hour. Brought back, they agree.");
+		UsePage(mo, "stLogEntry2", "Test 2. The ten-year door moves the clock ten years. This door does not move it at all.");
+		UsePage(mo, "stLogEntry3", "Test 3. Four hundred yards of line paid out through it. The line is not in the house, nor under it.");
+		UsePage(mo, "stLogEntry4", "So: not another year. Another place. It has no date of ours.");
+		UsePage(mo, "stLogFifthUseTheFirstAgain", "Door 5. Test 1. Two clocks set together. One carried through and kept there an hour. Brought back, they agree.");
+		// the gate's left leaf (in The Chasm's door's place) taken by a real USE from before its face in the study, hung in
+		// doorway 3 (onto its third of the gatehouse, The Chasm's), leaning again
+		if (At()) { h.said = ""; PoseFront(mo, door[CH]); PressUse(mo); }
+		if (At()) Check("stLeftLeafTakenInTheStudy", h.carried == door[CH] && Said("gate's left"), SaidNow() .. "; " .. Where(mo));
+		if (At()) UseAt(mo, EF + 3, 32);
+		if (At()) Check("stLeftLeafHungInD3", door[CH].frame == F(EF + 3) && !h.carried && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3), SaidNow() .. "; " .. Line_(EF + 3));
+		if (At()) LeanBack(door[CH], door[CH].SpawnAngle);
+		if (At()) Check("stLeftLeafLeansAgain", !door[CH].frame && !door[CH].carried && (door[CH].pos.xy - ChasmLean()).Length() < 1, DoorS(door[CH]));
+	}
+
+	// === MODE=17: the study's views (tools/smoke_MAP27_17.cfg takes the screenshots) ===================================
+	// The study (tools/eve27.py STUDY, MAP10's numbers): the gate's left
+	// leaf (The Chasm's door until the gate) leaning at (-32, -696) facing east; plinths (40 square, 12 high) facing south: row 1 the lamp (208, -575),
+	// the barrel (96, -575), the skull pillar (-16, -575); row 2 the green firestick (40, -463), the green pillar (152,
+	// -463); row 3 the blue firestick (28, -351), the switch on its pallet (160, -351); the page on the desk (212,
+	// -112). Es() is E() (named apart so that eve27.walks() does not take a camera for a test's walk)
+	Vector2 Es(double x, double y) { return E(x, y); }
+	// a camera r from thing (x, y) (its front south), s degrees off its front, looking at it
+	void VThing(Actor mo, int n, double x, double y, double s, double r, string what, double pitch = 10)
+	{
+		double a = 270 + s;
+		V(mo, n, Es(x + r * cos(a), y + r * sin(a)), a + 180, what, pitch);
+	}
+	void StudyViews27(Actor mo)
+	{
+		let si = ThinkerIterator.Create("AjarStudy27Switch");
+		AjarStudy27Switch sw = AjarStudy27Switch(si.Next());
+		let pi = ThinkerIterator.Create("AjarStudy27Log");
+		AjarStudy27Log page = AjarStudy27Log(pi.Next());
+		V(mo, 0, Es(300, -640), 176, "the study: the first sight, from its way in (id's door 69, an arch)", 2);
+		V(mo, 1, Es(170, -690), 170, "the study: the gate's left leaf and the rows of things beside it, from the way in");
+		V(mo, 2, Es(64, -696), 180, "the study: the gate's left leaf, from 96 before it, in the techno lamp's light");
+		VThing(mo, 3, 208, -575, -40, 80, "thing 1: the tall techno lamp, close from a slant");
+		VThing(mo, 4, 96, -575, 40, 80, "thing 2: the barrel, close from a slant");
+		VThing(mo, 5, -16, -575, 40, 80, "thing 3: the short red pillar with the skull, close from a slant");
+		VThing(mo, 6, 40, -463, 40, 80, "thing 4: the tall green firestick, close from a slant");
+		VThing(mo, 7, 152, -463, 40, 80, "thing 5: the tall green pillar, close from a slant");
+		VThing(mo, 8, 28, -351, 40, 80, "thing 6: the short blue firestick, close from a slant");
+		VThing(mo, 9, 160, -351, -40, 110, "thing 7: the switch on its pallet, from a slant", 4);
+		if (tic == 20 + 70 * 10 - 3 && sw) sw.Used(mo);
+		VThing(mo, 10, 160, -351, -40, 110, "thing 7: the switch thrown by USE (SW2COMP)", 4);
+		V(mo, 11, Es(72, -642), 64, "the study: a tag close (thing 2's, the barrel's)", 22);
+		V(mo, 12, Es(10, -690), 45, "the study: the rows of things from before the gate's left leaf");
+		V(mo, 13, Es(212, -150), 90, "the study: the log page on the desk", 30);
+		if (tic == 20 + 70 * 14 + 2 && page) page.Used(mo);
+		V(mo, 14, Es(212, -150), 90, "the study: the log page read by USE", 30);
+		if (tic == 20 + 70 * 15 + 2 && page) page.Used(mo);
+		V(mo, 15, Es(212, -150), 90, "the study: the log page read by USE again", 30);
+		V(mo, 16, Es(470, -640), 180, "the study from the cross-shaped hall, looking in through the arch");
+		V(mo, 17, Es(-672, -1440), 270, "the cave, where The Chasm's door (then the left leaf) leaned until the study: bare");
+		// Vadim's second word: the finds' table (against the dais's east wall, its middle (240, -232), facing west;
+		// the finds 9, 10, 11 at y -190, -232, -274 from the left), the marble block (8) at (-16, -232) facing south
+		V(mo, 18, Es(130, -232), 0, "the finds' table, from before it", 8);
+		V(mo, 19, Es(192, -190), 0, "find 9: the POISON sign sawn out of The Chasm's wall, on its easel", 12);
+		V(mo, 20, Es(192, -232), 0, "find 10: the computer screen sawn out of its panel, on its easel", 12);
+		V(mo, 21, Es(192, -274), 0, "find 11: the lost soul's skull under its glass bell", 12);
+		VThing(mo, 22, -16, -232, 35, 110, "thing 8: the marble block on its pallet, from a slant", 4);
+		V(mo, 23, Es(230, -660), 125, "the study from the way in, looking to the dais: the rows, the marble block behind them");
+		cur = 20 + 70 * 23 + 30;
 	}
 }

@@ -1,0 +1,433 @@
+"""MAP28 "Return to Depot" (PLAN.md, "MAP28 "Return to Depot": the labs accepted; the outline of the first version"
+and "MAP28, stage 1: the hall, as built"). STAGE 1: part 1, "A quarter to": the machine hall at three times, the
+calibration wing, the rig, the way to the transit house; playable from its start to a marked TEMPORARY end (the exit
+switch where the transit house's north door will be). Parts 2 (the hill) and 3 (the depot) are to come in this file.
+
+The times (tools/ajarthen.py, Times(after=True, side=True); src/zscript/then.zs):
+  AFTER   y - 4096   the hall as MAP25 left it: Doom's walls, roofless, the dead machine, the clocked door's leaf in 161
+  NOW     y          nothing of stage 1 (the hill and the depot NOW are stages 2 and 3)
+  THEN    y + 4096   the 13th at 23.45, a quarter to midnight: the hall dark, the machine behind its shutter, the wing,
+                     the rig bare, the door rest, the goods door bolted on the post's side, no colour door at all;
+                     the way out to the transit house
+  SIDE    y + 8192   the 15th at 11.45, held (quarter.zs AjarStillness): the hall lit, the cast in mid-move (map28.zs
+                     Map28Scene), the wing, the rig wired, the door rest
+
+THE LAYOUT RULES FOR THE WHOLE LEVEL (stages 2 and 3 must fit them):
+  * The AjarThen thing at AT (NOW): every copy lies within 2048 of AT in y, so NOW's coordinates of anything of the
+    level are inside y 848..4944 (THEN +4096, SIDE +8192, AFTER -4096 of those).
+  * Stage 2's hill stands at MAP07's own coordinates: the transit house is the box (-448, 2960) to (-64, 3280), the
+    knoll south of it; its north door (x -288..-224, y 3280) is where the covered way from the hall ends (stage 1:
+    a plain wall piece there with the exit switch, marked TEMPORARY below).
+  * x 800..3300 by y 850..2600 is kept free for the depot (stage 3).
+  * Frame numbers (NOW's n; THEN n + 20, SIDE n + 40, AFTER n + 60): 101 the machine (141 the 15th, its leaf 161
+    AFTER), 102 the rig (142 the 15th, 122 bare on the 13th); 103..106 reserved for stages 2 and 3. The hall's colour
+    frames are on the 15th alone (only=SIDE): 134 f1, 135 f2, 136 f3; on the 13th the same three are dressing only
+    (dummy_frame: no frame thing, no portal; 131..133 unused). Far sides on the 15th only (RED and BLUE of the 15th
+    open there alone): RED 241 in the wing's corridor, BLUE 242 in the hall's south wall; YELLOW is stage 3's.
+  * Thing ids of stage 1: 2801..2814 the cast of the 15th (Map28Scene), 2890 / 2891 the door rest on the 15th / 13th
+    (night.zs NightStand), 2861 / 2862 the goods door's voice on the 13th / 15th, 2863 / 2864 the room door's (map28.zs
+    Map28Voice). Sector tags: 2860 the goods door on the 13th, 2870 the rig's room's door (both days). DoomEdNums:
+    20386 Map28Voice.
+
+NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
+  the hall      MAP25's (tools/map_opendoor_machine.py, its local frame of 1024 by 768) with its south-west corner at
+                O = (-128, 3584): x -128..896, y 3584..4352, floor 0, ceiling 256. The machine 384..640 by 256..448 local,
+                its mouth in its south face (local 480..544 at y 320): the 15th frame 141 (the clocked door's alone), AFTER
+                161 (its leaf); the 13th a steel shutter over the mouth and no frame. The desk on its dais (local 416..608
+                by 112..208), the clock on the south wall (local 640..768), the notice and the calendar on the west wall
+                (local y 256..352), the banks (local x 0..64 and 960..1024, y 448..704; the 15th and the 13th).
+                West doorway local y 352..416 (world 3936..4000): the 13th open to the corridor; the 15th shut doors
+                (AJMHDR2); AFTER a shallow alcove where he starts. East doorway local y 352..416: shut doors (the 15th, the
+                13th), stone AFTER.
+                f1 west wall local y 160..224 (world 3744..3808), f2 east wall the same, f3 north wall local x 224..288
+                (world x 96..160). BLUE's far side in the south wall, local x 832..896 (world 704..768), east of the clock.
+  the wing      (the 15th and the 13th; AFTER that corner is the plain wall) off the hall's north-east corner: the doorway in
+                the east wall at local y 704..768 (world x 896..912, y 4288..4352; CALIBRATION over it), then MAP21's
+                security post (tools/post21.py laid at post21.Spot((-128, 3936))): x 912..1168, y 4160..4480: the porter's
+                desk, the glazed pass office, the key board, the turnstile, a squeeze (ajarmap.squeeze, empty hands only,
+                no monster) in its east wall at x 1168..1184, y 4384..4432;
+                the goods door beside it (x 1168..1184, y 4224..4320, 96 wide): the 13th bolted on the post's side
+                (ajarmap.bolted, tag 2860: USE from the post draws the bolt for good), the 15th sealed for the experiment;
+                the corridor (the stretch) x 1184..1376, y 4096..4576, floor -20, ceiling 140: the plate NO DOORS PAST THIS
+                POINT on its west wall (y 4448..4576), the clock (y 4096..4224); the door rest against its north wall (the
+                rail x 1216..1344 at y 4576, the stand thing at (1280, 4570) facing south); RED's far side in its south
+                wall (x 1248..1312, y 4096; the 15th);
+                the rig's room R x 1392..1648, y 4224..4480 (the quarter lab's R moved by (1056, 3072)), its doorway from
+                the corridor at x 1376..1392, y 4320..4384: the room's door (tag 2870, head 112 open; CALIBRATION over it,
+                the plate DOOR HELD WHILE RIG IS LIVE on its leaf), shut on both days while anything hangs in the rig
+                (map28.zs Map28Rig); the rig
+                in its east wall (x 1648, y 4320..4384): 142 the 15th (the clocked door only), 122 on the 13th (bare).
+  the way out   (the 13th only) the corridor x -384..-144, y 3904..4032 from the west doorway; its south leg x -384..-224,
+                y 3632..3904; the back door (x -320..-224, y 3616..3632); the covered way x -320..-192, y 3280..3616; at its
+                south end (y 3280, x -288..-224) the TEMPORARY end: the labs' exit switch.
+"""
+import ajarmap
+import ajarthen
+import gfx_institute
+import gfx_longrun as GL
+import map_opendoor_machine as MM
+import post21
+from ajarmap import RED, BLUE
+from ajarthen import Times, Part, NOW, THEN, AFTER, SIDE, CO, LA, AR, FC, FA, KC, KA, CLOCK_TRIM
+from udmf import Map
+
+m = Map()
+m.align |= gfx_institute.ALIGNED        # MAP11's walls are laid by where they are
+m.align |= GL.ALIGNED                   # ... and MAP21's machine hall's
+
+AT = (-256, 2896)                       # the AjarThen thing, NOW
+t = Times(m, at=AT, after=True, side=True)
+t.light.update({THEN: 96, SIDE: 208, AFTER: 160})         # (Times(light=) takes no time as a key: set here)
+for _c in t.copies:
+    _c.light = t.light[_c.when]
+
+# STAGE 1 ONLY: a sealed closet NOW round the AjarThen thing (stage 1 has nothing NOW; the knoll of stage 2 takes its
+# place, and the thing stands on the knoll then)
+t.now.room((AT[0] - 32, AT[1] - 32, AT[0] + 32, AT[1] + 32), floor=0, ceil=64, wall="AJTRIM", ftex="AJTRIMF",
+           ctex="AJTRIMF", light=96)
+
+O = (-128, 3584)                        # the hall's south-west corner NOW (MAP25's local (0, 0))
+SIZE = (1024, 768)
+H = 256                                 # the hall's ceiling over its floor (0)
+EX, FE, KE = Part("EX"), Part("FE"), Part("KE")
+MACH, RIG = 101, 102                    # 141 / 161; 142 / 122
+# (the 13th: f1, f2, f3 are dressing only, frames to the eye that nothing hangs in: dummy_frame(); 131..133 unused)
+F15 = {1: 134, 2: 135, 3: 136}          # ... on the 15th (only=SIDE)
+CAST = range(2801, 2815)                # the 15th's cast (map28.zs Map28Scene: the same numbers)
+STAND_T, STAND_TID = 20384, {SIDE: 2890, THEN: 2891}     # night.zs NightStand
+TALL_T, TROLLEY_T, SMALL_T = MM.TALL_T, MM.TROLLEY_T, MM.SMALL_T     # MAP21's apparatus (apparatus.zs)
+DOOM_HALL = dict(wall="STARTAN3", ftex="FLOOR4_8", ctex="F_SKY1")  # AFTER: MAP25's Doom look, roofless
+STONE = "TANROCK2"                      # AFTER: Doom's stone where the Institute had a way
+# the art (tools/gfx_return.py)
+CAL13 = "AJ28RC3"                       # the hall's calendar on the 13th (MAP25's AJMHCL2 shows the 15th)
+CALIB = "AJ28RSG"                       # CALIBRATION over the wing's doorway, the hall's side (EX)
+NO_DOORS = "AJ28RNP"                    # NO DOORS PAST THIS POINT, the corridor's west wall (CO)
+CLOCK = "AJINQ2"                        # MAP11's clock at a quarter to (the 15th: 11.45; the 13th: 23.45, the same face)
+LIGHT = {"hall": {THEN: 96, SIDE: 208}, "post": {THEN: 96, SIDE: 200}, "corridor": {THEN: 96, SIDE: 192},
+         "room": {THEN: 96, SIDE: 200}, "way": {THEN: 96}, "covered": {THEN: 80}}
+
+
+def L(p):
+    """A point of the hall's local frame (MAP25's numbers) NOW."""
+    return (O[0] + p[0], O[1] + p[1])
+
+
+def LB(b):
+    return (O[0] + b[0], O[1] + b[1], O[0] + b[2], O[1] + b[3])
+
+
+def fit(c, box, features, **base):
+    """map_opendoor_machine.fit in this map's frame: `box` (local) cut along every feature's edges; a feature's changes
+    (later ones win), or None: no sector there."""
+    xs = sorted({box[0], box[2]} | {v for r, _ in features for v in (r[0], r[2])})
+    ys = sorted({box[1], box[3]} | {v for r, _ in features for v in (r[1], r[3])})
+    for x1, x2 in zip(xs, xs[1:]):
+        for y1, y2 in zip(ys, ys[1:]):
+            props, there = dict(base), True
+            for (a, b, cc, d), change in features:
+                if a <= x1 and x2 <= cc and b <= y1 and y2 <= d:
+                    if change is None:
+                        there = False
+                    else:
+                        there = True
+                        props.update(change)
+            if there:
+                c.room(LB((x1, y1, x2, y2)), **props)
+
+
+def hang(c, a, b, tex):
+    """A picture on the wall piece a-b (local), in copy c."""
+    c.cut(L(a), L(b))
+    c.line(L(a), L(b), mid=tex, exact=True)
+
+
+# === the hall at three times ========================================================================================
+PILLAR = dict(floor=H, side=Part("MC"))
+MACHINE_BOXES = [r for r, _ in MM.MACHINE]                 # the machine's blocks (and its recess, left out)
+RECESS = (480, 320, 544, 384)
+assert RECESS in MACHINE_BOXES
+SECRET = (576, 176, 608, 208)                              # AFTER: the megasphere's spot on the dais, a secret (one cell)
+MEGA = (592, 192)                                          # (MAP25's at (584, 160), moved into the secret's cell)
+
+
+def hall(c):
+    dead = c.after
+    if dead:
+        pillar = dict(floor=H, side="AJ0MC")
+        machine = [(r, None if r == RECESS else pillar) for r in MACHINE_BOXES]
+        furn = [((MM.DAIS[0]), dict(floor=8, side="AJ0B4", ftex="FLOOR5_1")),
+                (MM.DESK_BOX[0], dict(floor=48, ftex="AJ0DT", side="AJ0DS")), (SECRET, dict(special=1024))]
+        furn += [(r, dict(ftex="AJ0DU")) for r in MM.DUCTS]
+        base = dict(DOOM_HALL, light=LIGHT_AFTER)
+    else:
+        # the 13th: the mouth's recess is the machine's body (no frame), a steel shutter 96 high before it
+        machine = [(r, PILLAR if (r != RECESS or c.then) else None) for r in MACHINE_BOXES]
+        furn = [(MM.DAIS[0], dict(floor=8, side=Part("B4"), ftex=Part("FA"))),
+                (MM.DESK_BOX[0], dict(floor=48, ftex=Part("DT"), side=Part("DS")))]
+        furn += [(r, dict(floor=128, ftex=GL.name("CT", 1), side=GL.name("CS", 1))) for r in MM.BANKS]
+        furn += [(r, dict(ftex="AJUDU2")) for r in MM.DUCTS]
+        if c.then:
+            furn.append((MM.SHUTTER, dict(floor=96, side=MM.SHUTTER_TEX)))
+        base = dict(wall=EX, ftex=FE, ctex=KE, light=LIGHT["hall"][c.when])
+    fit(c, (0, 0) + SIZE, machine + furn, floor=0, ceil=H, **base)
+
+
+LIGHT_AFTER = 160
+for c in (t.then, t.side, t.after):
+    hall(c)
+
+# the machine's frame: the 15th 141 (the clocked door's alone), AFTER 161 (its leaf); none on the 13th
+t.machine_frame(L((480, 320)), L((544, 320)), (0, 1), MACH, when=SIDE)
+for c in (t.then, t.side, t.after):            # the machine's faces (MAP21's), AFTER dead and eighty years old
+    for a, b, face in MM.MACHINE_FACES:
+        c.line(L(a), L(b), lower=("AJ0X" + face) if c.after else GL.mach_name(face), exact="lower")
+    if c.then:                                 # (the 13th: the face where its mouth is, plain, behind the shutter)
+        c.line(L((480, 320)), L((544, 320)), lower=GL.mach_name("I"))
+        c.line(L((480, 312)), L((544, 312)), lower=MM.SHUTTER_TEX, dontpegbottom=True)
+        continue
+    c.line(L((480, 320)), L((544, 320)), upper=("AJ0XO" if c.after else GL.mach_name("O")), dontpegtop=True)
+    for x in (480, 544):
+        c.line(L((x, 320)), L((x, 336)), lower=("AJ0CKTR" if c.after else CLOCK_TRIM[0]), dontpegbottom=True)
+
+# the desk's panel: the 15th both keys turned (the machine runs), the 13th both switches empty, AFTER dead
+t.line(L((480, 176)), L((544, 176)), side=dict(lower=MM.PANEL_ON), then=dict(lower=MM.PANEL_NONE),
+       after=dict(lower="AJ0HK"), only=(THEN, SIDE, AFTER))
+
+# the banks' fronts, the pictures (the 15th and the 13th)
+for c in (t.then, t.side):
+    for (a, b) in (((64, 448), (64, 704)), ((960, 704), (960, 448))):
+        n = (abs(b[0] - a[0]) + abs(b[1] - a[1])) // 64
+        for k in range(n):
+            p = (a[0] + (b[0] - a[0]) * k // n, a[1] + (b[1] - a[1]) * k // n)
+            q = (a[0] + (b[0] - a[0]) * (k + 1) // n, a[1] + (b[1] - a[1]) * (k + 1) // n)
+            c.cut(L(p), L(q))
+            c.line(L(p), L(q), lower=f"AJUCB1{'ABCD'[(p[0] + p[1]) // 64 % 4]}")
+    hang(c, (640, 0), (768, 0), CLOCK)                                  # the clock: 11.45 / 23.45
+    hang(c, (64, 768), (192, 768), Part("CP"))                          # the desk's old controls; a warning
+    hang(c, (832, 768), (896, 768), Part("WS"))
+    hang(c, (576, 768), (704, 768), GL.picture_name("SC", 1, "EX", 0))  # the machine's schematic
+    hang(c, (0, 352), (0, 320), CAL13 if c.then else MM.CALENDAR)      # the calendar: 13, 15
+    if c.side:
+        hang(c, (0, 320), (0, 256), MM.NOTICE)                          # EXPERIMENT 1 TODAY (the 13th: no notice)
+    for (x, y), kind, solid in (((352, 736), TALL_T, 1), ((736, 736), TALL_T, 1), ((168, 584), TROLLEY_T, 0),
+                                ((548, 158), SMALL_T, 0)):
+        c.thing(*L((x, y)), kind, args=(1, solid))
+assert MM.shift(t.then.P(L((0, 320))), t.then.P(L((0, 256))), (-1, 0)) == 0      # (the notice's and calendar's shift)
+assert MM.shift(t.then.P(L((640, 0))), t.then.P(L((768, 0))), (0, -1)) == 0
+
+# the hall's colour frames: single copies, no twin (they refuse the clocked door: then.zs ClockedRefuses)
+FRAMES = {1: ((0, 224), (0, 160), (-1, 0)), 2: ((1024, 224), (1024, 160), (1, 0)), 3: ((224, 768), (288, 768), (0, 1))}
+
+
+def dummy_frame(c, a, b, out):
+    """A frame to the eye only (the 13th's f1, f2, f3): ajarmap.recess's surround and its empty frame, no AjarFrame,
+    no portal, no USE: nothing hangs in it."""
+    b1 = (a[0] + out[0] * ajarmap.DEPTH, a[1] + out[1] * ajarmap.DEPTH)
+    b2 = (b[0] + out[0] * ajarmap.DEPTH, b[1] + out[1] * ajarmap.DEPTH)
+    c.sector([a, b, b2, b1], floor=0, ceil=ajarmap.DOOR_H, light=176, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    c.line(b1, b2, mid="AJFRAME")
+
+
+for k, (a, b, out) in FRAMES.items():
+    dummy_frame(t.then, L(a), L(b), out)
+    t.frame(L(a), L(b), out, F15[k], only=SIDE)
+# BLUE's far side: the south wall east of the clock, on the 15th only (RED and BLUE of the 15th open there alone)
+t.far(L((832, 0)), L((896, 0)), (0, -1), BLUE, now=False, then=False, after=False, target=t.side.fid(MACH))     # 242
+
+# --- the doorways of the hall -----------------------------------------------------------------------------------------
+WD = (L((0, 416)), L((0, 352)))         # the west doorway's mouth (world x -128, y 4000..3936)
+ED = (L((1024, 416)), L((1024, 352)))   # the east doorway's
+
+
+def shut_doors(c, mouth, out, face):
+    """A doorway 16 deep with the Institute's doors shut in it (MAP25's face), or Doom's stone AFTER."""
+    a, b = mouth
+    ca, cb = (a[0] + out[0] * 16, a[1]), (b[0] + out[0] * 16, b[1])
+    c.sector([a, b, cb, ca], floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
+             light=LIGHT["hall"].get(c.when, LIGHT_AFTER))
+    c.line(ca, cb, mid=face, exact=True)
+    c.line(a, b, upper=EX if not c.after else DOOM_HALL["wall"], dontpegtop=True)
+
+
+# west: the 13th open (the way out), the 15th shut, AFTER his start (an alcove 64 deep)
+t.then.opening(WD[0], WD[1], (-1, 0))
+t.then.line(WD[0], WD[1], upper=EX, dontpegtop=True)
+t.then.line((WD[0][0] - 16, WD[0][1]), (WD[1][0] - 16, WD[1][1]), upper=CO, dontpegtop=True)
+shut_doors(t.side, WD, (-1, 0), MM.GATE_FACE)
+START = (-160, 3968)
+t.after.room((-192, 3936, -128, 4000), floor=0, ceil=128, wall=DOOM_HALL["wall"], ftex=DOOM_HALL["ftex"],
+             ctex="CEIL3_5", light=144)
+t.after.line(WD[0], WD[1], upper=DOOM_HALL["wall"], dontpegtop=True)
+t.after.line((-192, 3936), (-192, 4000), mid=STONE)
+# east: shut at both days, stone AFTER
+shut_doors(t.then, ED, (1, 0), MM.GATE_FACE)
+shut_doors(t.side, ED, (1, 0), MM.GATE_FACE)
+shut_doors(t.after, ED, (1, 0), STONE)
+
+# === the calibration wing (the 15th and the 13th) ===================================================================
+SPOT = post21.Spot((O[0], O[1] + 352), 0)       # MAP21's post laid so that its doorway is the hall's NE corner
+WING_DOOR = tuple(SPOT.p(q) for q in post21.DOORWAY)
+assert WING_DOOR == ((896, 4288), (896, 4352)), WING_DOOR
+STRETCH = (1184, 4096, 1376, 4576)              # the corridor
+assert SPOT.p(post21.TURNSTILE[0])[0] + 16 == STRETCH[0]
+STAND = (1216, 1344, 4576)                      # the door rest's rail: x from, x to, y (the notch behind it to 4600)
+STAND_AT = (1280, 4570)                         # the stand thing (a door on it leans here, facing south)
+NOTCH = 24
+WING_FLOOR = -20                                # past the turnstile (MAP21's floor goes down by the post's step)
+GOODS = ((1184, 4320), (1184, 4224))           # the goods door's mouth on the corridor's side (the post's x 1168)
+GOODS_TAG = 2860                                # its sector (the 13th: ajarmap.bolted)
+VOICE_T, VOICE_TID = 20386, {THEN: 2861, SIDE: 2862}     # map28.zs Map28Voice: the goods door's words
+ROOM_DOOR_TAG = 2870                            # the rig's room's door, both days (map28.zs Map28Rig moves it)
+ROOM_DOOR_TEX = "AJ28RDR"                       # its face: CALIBRATION over it, the leaf with its plate (gfx_return.py)
+ROOM_VOICE_TID = {THEN: 2863, SIDE: 2864}       # USE at it held: Map28Voice 3
+SEALED = "AJ28RSE"                              # the goods door on the 15th: steel, sealed with paper (gfx_return.py)
+R = (1392, 4224, 1648, 4480)                    # the rig's room (the quarter lab's R moved by QL)
+QL = (1056, 3072)
+R_DOOR = (1376, 4320, 1392, 4384)
+CORRIDOR = dict(wall=CO, ftex=FC, ctex=KC, ceil=160)
+ROOM = dict(wall=LA, ftex=FA, ctex=KA, ceil=160)
+
+
+def q(p):
+    """A point of the quarter lab's R (tools/map_quarter.py) in this map."""
+    return (p[0] + QL[0], p[1] + QL[1])
+
+
+assert (q((336, 1152)) + q((592, 1408))) == R and (q((320, 1248)) + q((336, 1312))) == R_DOOR
+
+for c in (t.side, t.then):
+    lp = LIGHT["post"][c.when]
+    # the doorway from the hall, CALIBRATION over it on the hall's side
+    a, b = WING_DOOR
+    c.opening(a, b, (1, 0), 0)
+    c.line(a, b, upper=CALIB, dontpegtop=True)
+    c.line((a[0] + 16, a[1]), (b[0] + 16, b[1]), upper=AR, dontpegtop=True)
+    # MAP21's security post: its floor with the porter's desk and the turnstile's step, the glazed pass office, the
+    # key board, the turnstile (a squeeze in its east wall); the wall over the turnstile on the corridor's side
+    n0 = len(m.sectors)
+    post21.post(c, SPOT)
+    post21.booth(c, MM.sign, SPOT)
+    post21.turnstile(m, c, SPOT)
+    post21.turnstile_back(c, SPOT)
+    for i in range(n0, len(m.sectors)):          # (post21 lays them in the copy's light: this level's own)
+        if m.sectors[i]["light"] == t.light[c.when]:
+            m.sectors[i]["light"] = lp
+    pa, pb = SPOT.p(post21.POST_PICTURES[0][0]), SPOT.p(post21.POST_PICTURES[0][1])
+    assert MM.shift(c.P(pa), c.P(pb), (0, 1)) == 0
+    c.cut(pa, pb)
+    c.line(pa, pb, mid=GL.picture_name("PB", 1, "AR", 0), exact=True)      # the pass and key board behind the desk
+    c.thing(*SPOT.p(post21.SMALL_AT), SMALL_T, args=(1, 0))
+    # the corridor, the door rest in a notch of its north wall (night.zs NightStand: the night lab's stand)
+    x1, x2, sy = STAND
+    sx0, sy0, sx1, sy1 = STRETCH
+    lc = LIGHT["corridor"][c.when]
+    wf = dict(floor=WING_FLOOR, ceil=WING_FLOOR + 160)
+    c.room(STRETCH, **dict(CORRIDOR, **wf), light=lc)
+    c.room((x1, sy, x2, sy + NOTCH), **dict(CORRIDOR, **wf), light=lc)
+    c.line((x1, sy), (x2, sy), mid="AJNSTR", blocking=True, dontpegbottom=True, midboth=True,
+           special=130, args=(STAND_TID[c.when],), playeruse=True, repeatspecial=True)
+    for x in (x1, x2):
+        c.line((x, sy), (x, sy + NOTCH), mid="AJNSTS", dontpegbottom=True)
+    c.thing(*STAND_AT, STAND_T, id=STAND_TID[c.when], angle=270)
+    # the corridor's pictures: the plate by the turnstile, the clock
+    for (ya, yb), tex in (((4448, 4576), NO_DOORS), ((4096, 4224), CLOCK)):
+        c.cut((sx0, ya), (sx0, yb))
+        c.line((sx0, yb), (sx0, ya), mid=tex, exact=True)
+    # the goods door, the post to the corridor (x 1168..1184, y 4224..4320): bolted on the post's side on the 13th
+    # (ajarmap.bolted: USE from the post draws the bolt for good; from the corridor its voice says so), sealed for the
+    # experiment on the 15th (never opens; its voice from either side)
+    ga, gb = GOODS
+    if c.then:
+        ajarmap.bolted(m, c.P(ga), c.P(gb), (-1, 0), WING_FLOOR, GOODS_TAG)
+        c.line(ga, gb, special=130, args=(VOICE_TID[THEN],), playeruse=True, repeatspecial=True)
+    else:
+        gc, gd = (ga[0] - 16, ga[1]), (gb[0] - 16, gb[1])
+        c.sector([ga, gb, gd, gc], floor=WING_FLOOR, ceil=WING_FLOOR, light=160, wall=SEALED, ftex="AJTRIMF",
+                 ctex="AJTRIMF")
+        for p_, q_ in ((ga, gb), (gd, gc)):
+            c.line(p_, q_, special=130, args=(VOICE_TID[SIDE],), playeruse=True, repeatspecial=True, exact=True)
+        for p_, q_ in ((ga, gc), (gb, gd)):
+            c.line(p_, q_, mid="AJTRIM", dontpegbottom=True)
+    c.thing(1200, 4272, VOICE_T, id=VOICE_TID[c.when], args=(1 if c.then else 2, GOODS_TAG if c.then else 0))
+    # the rig's room, its doorway, the rig: the quarter lab's (tools/map_quarter.py, moved by QL)
+    # the room's door (the interlock; map28.zs Map28Rig): a rising lab door in the doorway, open while the rig is empty,
+    # held shut on both days while anything hangs in it; its face both sides, DOOR HELD WHILE RIG IS LIVE, and USE at
+    # it held says so (Map28Voice 3)
+    c.room(R_DOOR, **dict(ROOM, floor=WING_FLOOR, ceil=WING_FLOOR + 112), light=LIGHT["room"][c.when], id=ROOM_DOOR_TAG)
+    for p_, q_ in ((q((320, 1312)), q((320, 1248))), (q((336, 1248)), q((336, 1312)))):
+        c.line(p_, q_, upper=ROOM_DOOR_TEX, dontpegtop=True, special=130, args=(ROOM_VOICE_TID[c.when],), playeruse=True,
+               playeruseback=True, repeatspecial=True)
+    c.thing(1360, 4300, VOICE_T, id=ROOM_VOICE_TID[c.when], args=(3, ROOM_DOOR_TAG))
+    c.room(R, **dict(ROOM, **wf), light=LIGHT["room"][c.when])
+    import gfx_quarter as GQ
+    d = 5 if c.side else 3
+    for (y1, y2), tex in (((1152, 1216), GQ.TRAYS), ((1216, 1248), GQ.SIDE_S), ((1312, 1344), GQ.SIDE_N),
+                          ((1344, 1408), GQ.CAL_A)):
+        c.cut(q((592, y2)), q((592, y1)))
+        c.line(q((592, y2)), q((592, y1)), mid=f"{tex}{d}", exact=True)
+    c.line(q((592, 1312)), q((592, 1248)), upper=f"{GQ.PLATE}{d}")
+    c.cut(q((336, 1312)), q((336, 1344)))
+    c.line(q((336, 1312)), q((336, 1344)), mid=f"{GQ.CAL_B}{d}", exact=True)
+t.rig_frame(q((592, 1312)), q((592, 1248)), (1, 0), RIG, WING_FLOOR, bare_trim=("AJTRIM", "AJTRIMF"))     # 142 the 15th, 122 the 13th
+# RED's far side: the corridor's south wall, on the 15th only
+t.far((1248, 4096), (1312, 4096), (0, -1), RED, WING_FLOOR, now=False, then=False, after=False, target=t.side.fid(MACH))     # 241
+
+# === the way out (the 13th) ==========================================================================================
+W_CORR = (-384, 3904, -144, 4032)
+S_LEG = (-384, 3632, -224, 3904)
+BACK_DOOR = (-320, 3616, -224, 3632)
+COVERED = (-320, 3280, -192, 3616)
+END = ((-288, 3280), (-224, 3280))      # TEMPORARY: the transit house's north door (stage 2); the exit switch
+th = t.then
+th.room(W_CORR, **CORRIDOR, light=LIGHT["way"][THEN])
+th.room(S_LEG, **CORRIDOR, light=LIGHT["way"][THEN])
+th.room(BACK_DOOR, floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=LIGHT["way"][THEN])
+th.line((-320, 3632), (-224, 3632), upper=CO, dontpegtop=True)
+th.room(COVERED, wall=CO, ftex=FC, ctex=KC, ceil=128, light=LIGHT["covered"][THEN])
+th.line((-320, 3616), (-224, 3616), upper=CO, dontpegtop=True)
+th.cut(*END)
+th.line(*END, special=243, playeruse=True, mid="AJEXIT", exact=True)       # TEMPORARY: stage 1 ends here
+
+# === the things ======================================================================================================
+# AFTER: the start, what he is given, the company, the megasphere
+t.after.thing(*START, 1, angle=0)
+for (x, y), kind in (((48, 304), 2001), ((48, 464), 2002), ((96, 304), 2049), ((96, 464), 2048), ((144, 304), 2003),
+                     ((144, 464), 2046), ((192, 304), 2046), ((192, 464), 2018), ((240, 384), 2012)):
+    t.after.thing(*L((x, y)), kind)          # a shotgun, a chaingun, shells, bullets, a rocket launcher, rockets, armour, a medikit
+AFTER_COMPANY = [((900, 650), 3001), ((880, 260), 3001), ((150, 660), 3001), ((700, 100), 3001),
+                 ((600, 600), 3002), ((800, 460), 3002), ((330, 110), 3002), ((512, 600), 3005)]
+for (x, y), kind in AFTER_COMPANY:
+    t.after.thing(*L((x, y)), kind, angle=180, **({"height": 48} if kind == 3005 else {}))
+t.after.thing(*L(MEGA), 83)
+# the clocked door, hung in the machine on the 15th from the start (its leaf in 161 AFTER)
+t.clocked(*L((512, 300)), 90, frame=t.side.fid(MACH), when=SIDE)
+# the 15th: RED and BLUE lean by the machine (taken down for the experiment); the 13th has no colour door
+for x, colour in ((440, RED), (584, BLUE)):
+    ajarmap.door(m, colour, *t.side.P(L((x, 232))), angle=270)
+# the cast of the 15th, as each stood at 11.45 (map28.zs Map28Scene sets it going; the stillness holds it)
+CAST_PLACES = [  # (local x, y, kind, angle, z)
+    (300, 400, 3001, 0, 0), (720, 400, 3001, 180, 0), (250, 90, 3001, 45, 0), (760, 610, 3001, 225, 0),   # imps
+    (300, 300, 3002, 0, 0), (690, 250, 3002, 180, 0), (512, 70, 3002, 90, 0),                         # demons
+    (512, 250, 3006, 90, 24), (640, 560, 3006, 135, 40),                                               # lost souls
+    (180, 620, 3005, 0, 32),                                                                           # a cacodemon
+    (940, 300, 69, 180, 0), (840, 72, 3003, 90, 0),                                                    # a hell knight, a baron
+    (330, 192, 67, 180, 0), (780, 240, 66, 0, 0)]                                                      # a mancubus, a revenant
+assert len(CAST_PLACES) == len(CAST)
+for (x, y, kind, angle, z), tid in zip(CAST_PLACES, CAST):
+    t.side.thing(*L((x, y)), kind, angle=angle, id=tid, **({"height": z} if z else {}))
+
+# === AFTER in its eighty-year trim: the machine's frame's far end (look25_after.OLD_CLOCK) ==============================
+_after_y = AT[1] - 2048
+for s, poly in zip(m.sectors, m.polys):
+    if max(p[1] for p in poly) < _after_y:
+        for k, old, new in (("wall", "AJCKTR", "AJ0CKTR"), ("side", "AJCKTR", "AJ0CKTR"), ("ftex", "AJCKTF", "AJ0CKTF"),
+                            ("ctex", "AJCKTF", "AJ0CKTF")):
+            if s[k] == old:
+                s[k] = new
+
+problems = ajarthen.check_ids(m)
+assert not problems, problems
+
+if __name__ == "__main__":
+    import sys
+    sys.stdout.write(m.textmap())

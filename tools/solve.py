@@ -52,6 +52,10 @@ A puzzle is a dict:
                 and one of the two in the two frames, the other of the two
                 in the frame `secret` names. It is won too, and lost() says
                 if it can ever be put out of reach
+  no_stray      optional [regions] where no Stray door can ever hang: none
+                leans there, and no door is carried in (every way in is a
+                squeeze, and no far side is there but a blank's own, whose
+                door never leaves). No draw is made from a frame there
   pool          optional [regions] of the level's stray places, which only a
                 Stray door opens onto (it may also open onto the far side
                 of a coloured door). The Stray doors themselves are not
@@ -69,7 +73,9 @@ A puzzle is a dict:
                 `limit`. A leg is a stretch that can be run with a door in
                 hand, one way; its ends are "lever", "shutter", a frame's
                 line id or a far side's (200 + colour). A hung door joins
-                its frame and its far side
+                its frame and its far side. A list of such dicts: one for
+                each lever and its shutter (each has its own "lever" and
+                "shutter" ends)
   lift          optional dict(car=region, floors=[the region of each landing,
                 from the bottom], buttons={region: (the floors a button
                 there sends the car to)}, at=the floor it starts on, 0 if
@@ -422,9 +428,9 @@ def _moves(p, state, nailed=False):
         for n in lift["buttons"].get(here, ()):
             if n != car:
                 yield 0, f"send the lift to {stops[n]}", out(at=n)
-    dash = p.get("dash")
-    if dash and here == dash["at"] and _run(dash, hung, {c: f for c, f in cutat.items() if f is not None}) <= dash["limit"]:
-        yield 0, f"pull the lever and run to {dash['to']}", out(region=dash["to"])
+    for dash in _dashes(p):
+        if here == dash["at"] and _run(dash, hung, {c: f for c, f in cutat.items() if f is not None}) <= dash["limit"]:
+            yield 0, f"pull the lever and run to {dash['to']}", out(region=dash["to"])
     for f, c in hung.items():
         twin = p["doors"][c].get("pair")
         if p["doors"][c].get("clock"):               # the clocked door: this frame to itself at the other time
@@ -503,6 +509,13 @@ def _moves(p, state, nailed=False):
 DOOR_STEP = 64      # what stepping through a hung door adds to a run
 
 
+def _dashes(p):
+    """The level's timed ways: `dash` is one, or a list of them (MAP08 since the blank door: the fitting shop's grille
+    and the dock's shutter, each with its own lever, legs and limit)."""
+    d = p.get("dash") or ()
+    return (d,) if isinstance(d, dict) else tuple(d)
+
+
 def _run(dash, hung, far=None):
     """The shortest run from the lever to the shutter, in map units, by the
     legs of `dash` and the doors that hang (`hung`: {frame id: colour}).
@@ -572,8 +585,9 @@ def _luck(p, state):
     if nails:
         for _, _, n in _moves(p, state, True):
             yield n
-    if p.get("dash") and here == p["dash"]["at"]:
-        yield (p["dash"]["to"],) + state[1:]
+    for dash in _dashes(p):
+        if here == dash["at"]:
+            yield (dash["to"],) + state[1:]
     if carried is not None or not p.get("pool"):
         return
     colours = sorted(p["doors"])
@@ -581,7 +595,7 @@ def _luck(p, state):
     hung = _hung(p, where)
     cutat = dict(zip(_blanks(p), cut))
     for f, region in p["frames"].items():
-        if region != here or f in cutat.values():
+        if region != here or f in cutat.values() or region in p.get("no_stray", ()):
             continue                                 # (a blank's far side takes no Stray door either)
         hands = [hung.get(f)]                       # what was swapped out, or nothing...
         if hands[0] is None:                         # ...or a door snatched up on the way

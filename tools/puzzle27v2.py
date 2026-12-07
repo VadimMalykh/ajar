@@ -567,6 +567,10 @@ VARIANTS = {
     "SB": dict(TENANT="none", NO_KILL=True, FD_PLACE=CV, CHASM_D=False, LEAN={F: XA, X: CP, L: CV, M: ST, R: CP},
                HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST),
     "B2": dict(TENANT="T", LEAN={F: W, X: CP, L: CV, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,), FLIP_FIRST=ST),
+    # the level as built with the study (reading 17, 2026-12-07): B, the left leaf leaning in the study (the console room
+    # behind id's door 69, in W) in place of the cave
+    "BS": dict(TENANT="T", CHASM_D=False, LEAN={F: XA, X: CP, L: W, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,),
+               FLIP_FIRST=ST),
 }
 
 

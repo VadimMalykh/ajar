@@ -275,6 +275,7 @@ map MAP07 "Small Hours"
 map MAP08 "Closing Time"
 {
 	next = "MAP09"
+	EventHandlers = "FittingShopTest"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump
@@ -1143,6 +1144,17 @@ DoomEdNums
 	20322 = AjarEve27PartFlat
 }
 
+// MAP27's eve, the study (src/zscript/study27.zs, tools/gfx_study27.py: EDNUMS; tools/eve27.py study27)
+DoomEdNums
+{
+	20330 = AjarStudy27                // one of Doom's own things on its plinth (args[0]: gfx_study27.THINGS)
+	20331 = AjarStudy27Part            // a part drawn free (args[0]: gfx_study27.index)
+	20332 = AjarStudy27PartWall        // ... upright, facing its angle
+	20333 = AjarStudy27PartFlat        // ... lying flat
+	20334 = AjarStudy27Switch          // the switch's face: USE throws it and back
+	20335 = AjarStudy27Log             // the log page on the desk: USE reads it
+}
+
 // The blank door lab (tools/map_blank.py; src/zscript/blank.zs the door, blanktest.zs the tests; PLAN.md, "The blank
 // door lab"): an unpainted door that takes the first empty frame it is put to as its far side, for good. MAP=BLANK
 // ./run.sh; MAP=BLANK MODE=1..5 tools/smoke.sh.
@@ -1199,4 +1211,25 @@ map QUARTER "Ajar: the quarter lab"
 	nocrouch
 	music = "AJM_DEAD"
 	EventHandlers = "AjarThenHandler", "QuarterScene", "AjarStillness", "QuarterTest"
+}
+
+// MAP28 "Return to Depot" (tools/map_return.py; PLAN.md, "MAP28 "Return to Depot": the labs accepted; the outline of the
+// first version" and "MAP28, stage 1: the hall, as built"). Stage 1: the machine hall AFTER, the 15th held (quarter.zs
+// AjarStillness; map28.zs Map28Scene, the staged minute), the 13th, the calibration wing with the door rest (night.zs
+// NightStand), the rig (36 hours), the way to the transit house, ending at a temporary exit switch. Sky and music as
+// MAP25's for now. MAP=MAP28 ./run.sh; MAP=MAP28 MODE=3..6 tools/smoke.sh (map28test.zs).
+map MAP28 "Return to Depot"
+{
+	next = "MAP28"
+	sky1 = "SKY1", 0
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test"
+}
+
+DoomEdNums
+{
+	20386 = Map28Voice                // MAP28: the goods door's words, bolted (the 13th) or sealed (the 15th) (map28.zs)
 }

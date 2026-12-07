@@ -1499,6 +1499,8 @@ def make_all():
     gfx_eve27.make(out)
     import gfx_eve27body                                         # ... its furniture's bodies (eve27.furn places them)
     gfx_eve27body.make(out)
+    import gfx_study27                                           # ... the study's plinths, tags, page, switch (eve27.study27)
+    gfx_study27.make(out)
     import gfx_jigsaw                                           # the jigsaw wall lab: the yard's far wall, floor, stripe
     gfx_jigsaw.make(out)
     import gfx_blank                                             # the blank door lab: the blank leaves, their backs, plates
@@ -1507,4 +1509,6 @@ def make_all():
     gfx_night.make(out)
     import gfx_quarter                                           # the quarter lab: the rig's plate, housing, trays, calendars
     gfx_quarter.make(out)
+    import gfx_return                                            # MAP28: the hall's calendar on the 13th, its signs and plate
+    gfx_return.make(out)
     return out

@@ -24,7 +24,8 @@ HL's east wall), FR (the found room, behind PK). Wide doors: F the Flip (its far
 exit's (YELLOW: XA), NIGHT (VIOLET: NR), and The Chasm's three leaves (each GH, by its own third of the gatehouse's
 wall). Frames: D1 and D3 in W (D3 the yellow card's AFTER; id's doorway 2 walled), the far doorway FAR on CP, the brass
 frame BRASS in NR, and the row K1 K2 K3 in HL's east wall. On the eve VIOLET hangs in D1; the Flip leans in XA, YELLOW
-on CP, the leaves in CV, ST and CP. The ten-year frame TF in W, the found door's frame G in PK. The tenant by rule T
+on CP, the leaves in W (the left: the study, the console room behind id's door 69; until 2026-12-07 in CV), ST and
+CP. The ten-year frame TF in W, the found door's frame G in PK. The tenant by rule T
 (reading 14): the three leaves in the row in order and no tenant alive, a spider mastermind comes into HL and stays
 there for good; another only after the gate has been seen not whole after that death and whole again. AFTER the burst
 wall is a hole into PK exactly while a tenant lives in HL on the eve; otherwise PK is shut AFTER. Kills are allowed
@@ -35,8 +36,9 @@ import sys
 import puzzle27v2 as V
 
 
-VARIANT = "B"     # the level as built since stages (b) and (c) (v2's readings 1 to 14; SB, reading 16, was stage (b)
-                  # alone, never built: its lost states, PLAN.md "stage (b): the gate: the model says no")
+VARIANT = "BS"    # the level as built since stages (b) and (c), with the study: B (v2's readings 1 to 14) with the left
+                  # leaf in W (reading 17); SB, reading 16, was stage (b) alone, never built: its lost states, PLAN.md
+                  # "stage (b): the gate: the model says no"
 
 
 def configure(no_kill=False):
@@ -70,8 +72,8 @@ def check(way=False, no_kill=False):
     fs = V.way_facts(states, par, bs) if secs else None
     j1, j2 = V.min_journeys(V.out_built), V.min_journeys(V.secret)
     lines = ["puzzle27: model=Refueling Base, id's back passages shut; the second version: the Flip, doorway 2 walled, "
-             "the gate's three leaves (CV, ST, CP), the row in HL, the gatehouse, the tenant by rule T, the found door "
-             "behind the burst wall (tools/puzzle27v2.py VARIANT=B, the walks folded)",
+             "the gate's three leaves (W: the study, ST, CP), the row in HL, the gatehouse, the tenant by rule T, the found door "
+             "behind the burst wall, the left leaf in the study (tools/puzzle27v2.py VARIANT=BS, the walks folded)",
              f"puzzle27: states={n}",
              f"puzzle27: wayOut={'yes' if ends else 'NO'} moves={dist[be][0] if ends else '-'}",
              f"puzzle27: secretWayOut={'yes' if secs else 'NO'} moves={dist[bs][0] - 1 if secs else '-'}+lever",
