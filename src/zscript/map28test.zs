@@ -705,15 +705,15 @@ class Map28Test : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the 15th, stepping out of the mouth: the held cast, the shots in the air", HL(512, 300, SY), 270, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the mancubus's row on its way west to f1", HL(430, 236, SY), 190, 0);
+		if (At()) View(mo, "the mancubus's row on its way west to f1", HL(380, 300, SY), 210, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the rocket and the revenant's missile on their way east to f2; the baron by BLUE's far side", HL(700, 330, SY), 330, 0);
 		if (Seg(69)) {}
 		if (At()) { HangIn(mo, blue, 134); h.carried = null; View(mo, "BLUE hung in f1 across the row", HL(330, 300, SY), 200, 0); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "the hall's north-east corner: CALIBRATION over the wing's doorway", HL(860, 600, SY), 40, 0);
+		if (At()) View(mo, "the hall's north-east corner: CALIBRATION over the wing's doorway", HL(760, 736, SY), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the checkpoint from the hall's side: the post, the turnstile", (1060, 4330 + SY), 36, 0);
+		if (At()) View(mo, "the checkpoint from the hall's side: the post, the turnstile", (960, 4300 + SY), 27, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the checkpoint from the wing: the turnstile and the plate NO DOORS PAST THIS POINT", (1340, 4380 + SY), 160, 0);
 		if (Seg(69)) {}
