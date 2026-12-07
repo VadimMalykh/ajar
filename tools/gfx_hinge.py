@@ -352,6 +352,125 @@ def hole():
     return im
 
 
+# MAP27's burst wall (tools/map_vacant.py HOLE, burst_wall(): a piece of id's line 827, 128 wide, AFTER BIGBRIK3 at the
+# hall's light): the hole's picture there is id's own wall up to the ragged edge, so that nothing round the hole is of
+# another tone. Nothing of id's is drawn: the wall about the hole is put together in TEXTURES from id's BIGBRIK3 by name,
+# in strips (AJGMnnn, each a strip of the margin: a texture clips its patches), laid as the wall lies on that piece (its
+# offset along line 827's run, 144; the hall's ceiling 256 over the hole's 112: 144 down the texture); over them Ajar's
+# dark broken edge (AJGRIM27). The middle is left empty: seen through.
+HOLE27 = dict(w=128, h=112, wall="BIGBRIK3", tw=64, th=128, u0=144, v0=256 - 112)    # (map_vacant.burst_wall checks the
+                                                                                       # piece's offset and the ceiling)
+HOLE27P = dict(HOLE27, u0=0, v0=144 - 112)     # the pocket's face (AJGHOL2P, strips AJGN...): the pocket's own wall, its
+                                               # lines from 0, under its ceiling 144 (map_vacant.POCKET_H)
+
+
+def hole27_mask():
+    """The hole's outline, 128 by 112 in rows of 2: (left, right, top) margins, broken, wider than the lab's 96 wide
+    picture's (6 to 28 at the sides, 8 to 30 at the top), the foot open."""
+    rnd = random.Random(2727)
+    w, h = HOLE27["w"], HOLE27["h"]
+    left = [rnd.randint(6, 28) for _ in range(h // 2)]
+    right = [rnd.randint(6, 28) for _ in range(h // 2)]
+    top = [rnd.randint(8, 30) for _ in range(w // 2)]
+    for arr in (left, right, top):
+        for _ in range(2):
+            arr[:] = [round((arr[max(i - 1, 0)] + arr[i] + arr[min(i + 1, len(arr) - 1)]) / 3) for i in range(len(arr))]
+    return [left[y // 2] for y in range(h)], [right[y // 2] for y in range(h)], [top[x // 2] for x in range(w)]
+
+
+def hole27():
+    """(the rim, 128 by 112: only the broken edge, dark, shaded inward; the strips of id's wall: (x, y, w, h) each)."""
+    left, right, top = hole27_mask()
+    w, h = HOLE27["w"], HOLE27["h"]
+    rnd = random.Random(2728)
+    im = Img(w, h, (0, 0, 0, 0))
+    inside = lambda x, y: 0 <= x < w and 0 <= y < h and x >= left[y] and x < w - right[y] and y >= top[x]
+    for y in range(h):
+        for x in range(w):
+            if not inside(x, y):
+                # the wall's own broken lip: its last pixel dulled (no outline)
+                if any(inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1))) and rnd.random() < 0.7:
+                    im.set(x, y, shade((96, 82, 70), rnd.uniform(0.85, 1.1)))
+                continue
+            d = min(x - left[y], w - 1 - right[y] - x, y - top[x])
+            if d < 3:                                   # the broken face of the wall's thickness, in shadow
+                im.set(x, y, shade((44, 38, 34), rnd.uniform(0.8, 1.1)))
+    strips = []
+    for y in range(0, h, 2):                            # the sides, a strip per pair of rows (runs of one width joined)
+        for side, wd in (("l", left[y]), ("r", right[y])):
+            x0 = 0 if side == "l" else w - wd
+            if strips and strips[-1][4] == side and strips[-1][0] == x0 and strips[-1][2] == wd and strips[-1][1] + strips[-1][3] == y:
+                strips[-1][3] += 2
+            else:
+                strips.append([x0, y, wd, 2, side])
+    for x in range(0, w, 2):                            # the top, a strip per pair of columns
+        if strips and strips[-1][4] == "t" and strips[-1][3] == top[x] and strips[-1][0] + strips[-1][2] == x:
+            strips[-1][2] += 2
+        else:
+            strips.append([x, 0, 2, top[x], "t"])
+    return im, [tuple(r[:4]) for r in strips]
+
+
+def hole27_textures(out):
+    rim, strips = hole27()
+    out["patches/AJGRIM27.png"] = rim.png()
+    tex = ["\n// MAP27's burst wall (tools/gfx_hinge.py, hole27): id's BIGBRIK3 about the hole, in strips, Ajar's broken edge\n"]
+    for H, name, pre in ((HOLE27, "AJGHOL27", "AJGM"), (HOLE27P, "AJGHOL2P", "AJGN")):
+        tex.append(hole27_one(H, name, pre, strips))
+    return "".join(tex)
+
+
+def hole27_one(H, name, pre, strips):
+    tex, body = [], []
+    for i, (x, y, w, h) in enumerate(strips):
+        nm = f"{pre}{i:03d}"
+        u, v = (H["u0"] + x) % H["tw"], (H["v0"] + y) % H["th"]
+        pats = "".join(f'\tPatch "{H["wall"]}", {-u + a * H["tw"]}, {-v + b * H["th"]}\n'
+                       for a in range(0, (u + w) // H["tw"] + 1) for b in range(0, (v + h) // H["th"] + 1))
+        tex.append(f"WallTexture {nm}, {w}, {h}\n{{\n{pats}}}\n")
+        body.append(f'\tPatch "{nm}", {x}, {y}\n')
+    tex.append(f'WallTexture {name}, {H["w"]}, {H["h"]}\n{{\n{"".join(body)}\tPatch "AJGRIM27", 0, 0\n}}\n')
+    return "".join(tex)
+
+
+# MAP27's row on the eve (tools/map_vacant.py row(), hinge.zs RowBlank): each empty frame of the three as the eve's
+# other empty frames read (an empty panel in a doorway with jambs and a lintel: doorway 3, the night room's bare
+# doorway in its wooden trim), so that the three stand jamb to jamb and not as one dark wall. AJROWP is Ajar's own
+# panel (gfx.py empty_frame's, larger, with the shadow of the recess's depth); the jambs and the lintel are id's WOOD8 by
+# name (the eve's trim, EVE_TRIM), put together in TEXTURES. 128 by 128 at XScale 2, YScale 4/3 (64 by 96 in the world,
+# as AJFRAME): the row's lines scale it to their 128 by 128 (ajarmap.recess fit=True).
+ROWF = dict(jamb=12, lintel=12, wood="WOOD8")
+
+
+def row_panel():
+    w, h = 128 - 2 * ROWF["jamb"], 128 - ROWF["lintel"]
+    fr = Img(w, h, (44, 42, 46))
+    fr.noise(5, 17)
+    for y in range(h):                                  # the recess's depth: shadow under the lintel and inside the jambs
+        for x in range(w):
+            d = min(y / 14, x / 8, (w - 1 - x) / 8, 1.0)
+            r, g, b, _ = fr.px[y * w + x]
+            k = 0.45 + 0.55 * d
+            fr.set(x, y, (round(r * k), round(g * k), round(b * k)))
+    fr.frame(0, 0, w, h, (22, 20, 24), 2)
+    for y in (24, 84):                                  # the two hinge plates waiting for a door (as AJFRAME's)
+        fr.rect(3, y, 11, y + 14, (190, 170, 110))
+        fr.rect(5, y + 3, 8, y + 5, (60, 50, 30))
+        fr.rect(5, y + 9, 8, y + 11, (60, 50, 30))
+    return fr
+
+
+def row_frame_textures(out):
+    out["patches/AJROWP.png"] = row_panel().png()
+    j, l, wd = ROWF["jamb"], ROWF["lintel"], ROWF["wood"]
+    return (f"\n// MAP27's row on the eve, an empty frame (tools/gfx_hinge.py, row_frame_textures): Ajar's panel, id's {wd} jambs and lintel\n"
+            f'WallTexture AJROWJ, {j}, 128\n{{\n\tPatch "{wd}", 0, 0\n}}\n'
+            f'WallTexture AJROWK, {j}, 128\n{{\n\tPatch "{wd}", -40, 0\n}}\n'
+            f'WallTexture AJROWL, 128, {l}\n{{\n\tPatch "{wd}", 0, 0\n\t{{\n\t\tRotate 90\n\t}}\n}}\n'
+            f"WallTexture AJROWF, 128, 128\n{{\n\tXScale 2.0\n\tYScale 1.333333\n"
+            f'\tPatch "AJROWP", {j}, {l}\n\tPatch "AJROWJ", 0, 0\n\tPatch "AJROWK", {128 - j}, 0\n\tPatch "AJROWL", 0, 0\n}}\n')
+
+
 def make_gate(out):
     tex = ["\n// The gate lab (tools/gfx_hinge.py, make_gate): three leaves of id's BIGDOOR5 with Ajar's iron over the three\n"]
     whole = gate_drawing()
@@ -367,4 +486,6 @@ def make_gate(out):
     out["sprites/AJGRA0.png"] = rubble(71).png(grab=(36, 26))
     out["sprites/AJGRB0.png"] = rubble(72).png(grab=(36, 26))
     out["textures/AJGHOLE.png"] = hole().png()
+    tex.append(hole27_textures(out))
+    tex.append(row_frame_textures(out))
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()

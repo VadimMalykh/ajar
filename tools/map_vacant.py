@@ -23,7 +23,7 @@ Refueling Base twice, at two times of then.zs (ajarthen.Times(before=True, old=T
     colour doors, YELLOW, VIOLET (hinge.zs Colour, tools/gfx_hinge.py EVE_COLOUR); AFTER id's leaves with no numeral
     (BIGDOOR1). The Flip is GREEN and PINK (its own pictures, gfx_hinge.make_flip's MAP27 set).
   NOW (the AjarThen thing's own time, at x 0) has nothing.
-  The Chasm (chasm(): MAP24's ledge cavern behind The Chasm's door) is sewn in at both times, north of each house, and
+  The Chasm (chasm(): MAP24's ledge cavern behind doorway 3 by a leaf, or the gate) is sewn in at both times, north of each house, and
   is not of either time (PLAN.md, "MAP27: The Chasm at war at both hours, one place", 2026-12-06): Doom's at both, the
   two copies the same (id's tenants, items, nukage, lava, secret and lines), kept in step as one place by map27.zs.
 
@@ -43,8 +43,20 @@ place of doors 1 and 2 (GREEN, the store's, and PINK, the hall's):
   4  the night room's door: id's BIGDOOR6 by name, no numeral; no doorway of its own (its far side NIGHT_FAR, 324 AFTER,
      344 on the eve, the night room's west end). Hung on the eve in doorway 1 from the first tic (HUNG0): AFTER its old
      self hangs there in Doom's manner, opening onto the night room.
-  5  The Chasm's door (id's BIGDOOR3): leans on the eve in the study (the console room 55, behind id's door 69's arch),
-     facing its way in, Doom's own things round it (eve27.study27); until 2026-12-07 it leaned in the cave 167.
+  8, 9, 10  The Chasm's three leaves L, M, R (since stages (b) and (c), PLAN.md "MAP27, the second version, stages (b)
+     and (c)", 2026-12-07; in place of The Chasm's door 5, which is no more): 128 wide each, the gate lab's art
+     (hinge.zs LEAF0). On the eve L leans in the study (LEAN 8: the console room 55, behind id's door 69's arch,
+     against its west wall, facing east, the way in, Doom's own things round it, eve27.study27; where The Chasm's door
+     leaned in the study's own branch; until 2026-12-07 in the cave 167, which is bare), M in the store at the aisle
+     cross (LEAN 9), R on The Chasm's far platform beside YELLOW (CHASM_LEAN 10). Their far sides (FAR0 +
+     8..10, 328..330 AFTER / 348..350 on the eve) are the gatehouse's west wall, a third each. They hang in the hinge
+     doorways like any door, and in the row: three frames flush in id's line 409, HL's east wall (gate_row; ROW0 107:
+     127..129 AFTER / 147..149 on the eve). The gatehouse (gatehouse(): The Chasm's dress, off corridor 50, so of The
+     Chasm, one place at war) has the picture that breaks when the leaves hang out of order, and the gate's posts
+     (hinge.zs). The tenant (hinge.zs TenantTick, rule T): the three in order and no tenant alive, a spider mastermind
+     comes through the gate into HL and stays there. The burst wall (burst_wall: id's line 827, HL's east wall south
+     of the row's niche): AFTER a hole (HOLE_TAG) into the pocket (POCKET) exactly while a tenant lives in HL on the
+     eve; on the eve the pocket is an alcove of HL.
 Every hinge doorway is made 32 deep face to face (map_hinge.deepen), its faces portal lines, its frame NO_TENYEAR; the
 PINK side's recess the same depth.
 
@@ -58,23 +70,22 @@ and lit, the brass frame's twin (230) a bare doorway.
 Ids: hinge doorways 131, 133 AFTER / 151, 153 on the eve (frame faces), far faces 321, 323 / 341, 343 (321 / 341 the
 Flip's GREEN side), the Flip's PINK side 322 / 342; the night room's
 door's far side 324 / 344; the ten-year frame 121 / 141 (hinge.zs TEN_A, TEN_E); the brass frame 210 / 230; the way
-out's mouths 590 (AFTER only); The Chasm's door's far side 325 / 345, its far doorway 125 / 145; the found door's frame
-124 / 144, its far side 221 / 241 (RED's).
+out's mouths 590 (AFTER only); the leaves' far sides 328..330 / 348..350, the row 127..129 / 147..149, The Chasm's far
+doorway 125 / 145; the found door's frame 124 / 144, its far side 221 / 241 (RED's); the hole's sector tag HOLE_TAG.
 
 The found door (stage 2, as built for Monster Condo: map_hinge.found_room, hinge.zs FOUND_A / FOUND_E): Ajar's RED, 64
-wide, hangs AFTER from the first tic, new and open, in frame FOUND_FRAME (124) cut into the back of the cave's 64 wide
-bay (FOUND_CUT: id's line 1014, x -1120, y -1728..-1664, moved 8 west by FOUND_BACK; in sector 183, where id's sphere stands):
-dead ahead of the ledge 180 where id's teleporter 1011 sets the player down, the secret's own way in; not seen from
-the stairs from door 174 (a found door is found). On the eve its twin (144) is bare and the bay empty. Its far side is
-in the south wall of the found room (FOUND_ROOM, the bay's floor), in the void south of the stairs: on the eve the
-lever of the cause in its north wall, AFTER the gate (shut until the cause is 1) and the secret way out behind it
+wide, hangs AFTER from the first tic, new and open, in frame FOUND_FRAME (124) in the east wall of the pocket behind the
+burst wall (pocket(): FOUND_MOUTH, since stages (b) and (c); the cave's bay is plain cave again). AFTER the pocket is
+shut but while the wall is burst; on the eve it is an alcove of the south-east hall in the Institute's dress, the
+frame's twin (144) bare. Its far side is in the west wall of the found room (FOUND_ROOM), in the void east of the hall:
+on the eve the lever of the cause, AFTER the gate (shut until the cause is 1) and the secret way out behind it
 (secret_way: Exit_Secret, MAPINFO's secretnext MAP34).
 
 The parts check (parts(): the build fails unless it holds): each house flooded on foot from its places' seeds, the
 hinge doorways shut (the PINK side's recess is HL's); on the eve four parts, W (with the cross-shaped hall, the console room and the cave), ST, HL and
-XA + XB + NR; AFTER, id's doors taken as passable (148 from XA only), W with the cave by door 174, ST with its one-way
+XA + XB + NR (HL with the pocket PK); AFTER, id's doors taken as passable (148 from XA only), W with the cave by door 174, ST with its one-way
 teleporter to the cave (and so W), HL, XA + XB + NR (XB not back to XA). FR (the found room, its gate and the
-secret way, Ajar's own map) is a part of its own at both times, joined to the cave only by the found door's frame
+secret way, Ajar's own map) is a part of its own at both times, joined to the pocket only by the found door's frame
 (fr_check()).
 """
 import math
@@ -113,10 +124,12 @@ HUNG0 = 1                        # the doorway the night room's door hangs in on
 # Where the doors lean on the eve as the level begins (MAP10's own coordinates, facing; the sector each must stand in);
 # door 3 in The Chasm (CHASM_LEAN). The far side each is placed with: LEAN_FAR
 LEAN = {FLIP: (-1344, -880, 180, 144),  # the Flip: XA's room 144, facing west: seen from door 148's arch (x -1512..-1496)
-        5: (-32, -696, 0, 55)}          # The Chasm's door: in the study (the console room 55, behind id's door 69),
+        8: (-32, -696, 0, 55),          # the gate's left leaf: in the study (the console room 55, behind id's door 69),
                                         # against its west wall, facing east, the way in (eve27.study27: Doom's things
                                         # round it; PLAN.md, "MAP27: the study, Doom's own things"); the cave is bare
-LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 5: FAR0 + 5}
+        9: (1183, 1600, 180, 0)}        # the gate's middle leaf: the store, where its two aisles cross (x 1087..1280,
+                                        # y 1537..1662), facing west, down the aisle from the store's west side
+LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 8: FAR0 + 8, 9: FAR0 + 9}
 MUSIC = C.MUSIC["MAP27"]         # the house AFTER plays MAP27's own (D_ROMER2), as before, not Refueling Base's
 
 # id's 30 shut sectors (the door sectors that stand shut as the map begins: rooms.txt of the outline)
@@ -171,29 +184,64 @@ CHASM_D = (2048, 4992)           # MAP24 + (SHIFT + 2048, 4992) AFTER, + (2 SHIF
 # the lab's 18 sectors but the door 179 (its place is the far side's recess), the block 51 in corridor 50, and what lies
 # wholly inside the cavern: the nukage's north end 2 with its pad 3 and the pier 5 there, the island 64
 CHASM_KEEP = (0, 24, 25, 26, 31, 50, 54, 62, 63, 178, 60, 61, 52, 53, 30, 1, 27, 51, 2, 3, 5, 64)
-CHASM_DOOR = 5                   # hinge door 5: id's BIGDOOR3 by name, no numeral (hinge.zs Look 6)
-CHASM_FAR = (146, 0)             # its far side: line 146 (id's blue door 179's face toward 178), 128 wide, from its start
-CHASM_FAR_TRIM = ("METAL7", "FLOOR7_1")
+CHASM_FAR_TRIM = ("METAL7", "FLOOR7_1")     # the leaves' far sides' surround (The Chasm's door's, stage (a))
 DK = 105                         # the far doorway (the model's FAR): 125 AFTER, 145 on the eve (hinge.zs DK_A, DK_E)
 DK_CUT = (267, 0)                # line 267 (platform 31 to sector 6, cut away), 128 wide
 DK_TRIM = ("METAL5", "FLOOR7_1")
-# the found door (map_hinge's, Ajar's RED): its frame in the back of the cave's bay (line 1014, 64 long, filled), its
-# room and the secret way in the void east and south of it, south of the stairs (their south wall y -1664)
+# the found door (map_hinge's, Ajar's RED)
 FOUND_FRAME, FOUND_COLOUR = H.FOUND_FRAME, H.FOUND_COLOUR
-FOUND_CUT = (1014, 0)            # id's line 1014: (-1120, -1664) to (-1120, -1728), the bay's back, facing west
-FOUND_BACK = 8                   # the bay's back moved 8 west (to x -1128: the bay 64 wide, 56 deep), and the recess
-FOUND_STUB = 20                  # behind it 16 + 20 deep (to x -1092): a player (radius 16) reaches the portal at the
-                                 # recess's back (16 behind the face) only with 16 more behind it, and the recess may not
-                                 # touch the corner (-1088, -1664) of the stairs' annex (cut_place's rule)
-FOUND_BAY = 183                  # the bay's sector (the cave's east part)
-FOUND_AT = (-1152, -1696)        # the found door hung AFTER: 24 in front of the frame's face, in the bay
-FOUND_ROOM = (-1056, -2112, -864, -1920)    # the found room (192 by 192; its far side's recess south of it to -2176)
-FOUND_FLOOR = 56                 # the bay's floor
+# Since stages (b) and (c) (2026-12-07) the found door, its frame and the found room are behind the burst wall (the
+# survey's B1, v2's readings 8 and 9): the frame in the pocket's east wall (Ajar's own map), the cave's bay plain
+FOUND_MOUTH = ((2304, -432), (2304, -496))  # the frame's mouth in the pocket's east wall (x 2304), facing west
+FOUND_STUB = 20                  # its recess 16 + 20 deep behind it (to x 2340)
+FOUND_AT = (2280, -464)          # the found door hung AFTER: 24 in front of the frame's face, in the pocket
+FOUND_ROOM = (2432, -640, 2624, -448)       # the found room (192 by 192; its far side's recess south of it, the secret
+                                            # way north to y -240), in the void east of the pocket
+FOUND_FLOOR = 0                  # the pocket's floor (the hall's)
 SECRET_LONG = 192                # the secret way out behind the gate: a passage this long (to y -1712), its last 32
                                  # past the exit line
 NO_TENYEAR = 9                   # a frame's args[4]: no ten-year door (then.zs)
-CHASM_LEAN = {3: (-2944, 448, 180)}     # door 3 on the eve on platform 31, facing the ledges (MAP24's own coordinates)
+# door 3 (YELLOW) and the gate's right leaf on the eve on platform 31 (MAP24's own coordinates; the platform is the
+# diamond (-3008, 448), (-2912, 544), (-2880, 512), (-2880, 384), (-2912, 352), the far doorway its east side): each
+# along one of the two west edges where the ledge comes in, 12 in from it and 72 along it from the west point, facing
+# the platform's middle, so that the far doorway between them is clear and neither stands before the other
+CHASM_LEAN = {3: (-2948, 490, 315), 10: (-2948, 406, 45)}
 DEST = (-1136, -1100, 90)        # the pads' destination in corridor 50 (where the ledges begin), facing north
+
+# --- the gate (the second version's stages (b) and (c), PLAN.md 2026-12-07; its rules the gate lab's, hinge.zs) -------
+# Three Doom leaves, hinge doors 8 (left), 9 (middle), 10 (right) (hinge.zs LEAF0), each with its own far side in the
+# gatehouse's west wall (FAR0 + n: 328.. AFTER, 348.. on the eve), side by side; the row of three frames flush in the
+# south-east hall's east wall (ROW0 + k: 127.. AFTER, 147.. on the eve), so that in order the three are one opening 384
+# wide onto the gatehouse. The row's mouths and the far sides are the same three by one translation (MAP10's frame):
+# (1984, y) -> (GATE_X, y + GATE_TOP - ROW_TOP).
+LEAVES = (8, 9, 10)
+ROW0 = 107
+ROW_LINE = 409                   # id's: the hall's east wall, (1984, 320) to (1984, -128): the row from its north end
+ROW_TOP = 320                    # left y 320..192, middle 192..64, right 64..-64 (the last 64 wall)
+GATE_HIGH, GATE_STUB = 128, 160  # (map_hinge's: a spider mastermind, 100 high, radius 128, fits, and stands behind a line)
+GATE_X, GATE_TOP = 1144, 4096    # the far sides in the gatehouse's west wall: left y 4096..3968, middle ..3840, right ..3712
+GATEHOUSE = (1144, 3648, 1656, 4352)        # (MAP10's frame: The Chasm is MAP24 + CHASM_D), north-east of corridor 50
+GATE_PASSAGE = (1016, 4160, 1144, 4288)     # from 178 (id's blue door's face, line 146) east into the gatehouse
+GATE_SEAM = (146, (1016, 4288), (1016, 4160))   # line 146 as trim() leaves it (front 178): its first vertex, its second
+GATE_LOOK = dict(wall="METAL", ftex="FLOOR7_1", ctex="FLOOR4_5")     # The Chasm's own steel (its rooms' METAL; corridor
+                                 # 50's METAL2 read black from the hall), corridor 50's floor and ceiling
+GATE_LIGHT = 208                 # (lit so that the room's walls show through the gate as a room going back)
+DAIS_APEX = 1160                 # the dais: a triangle on the floor, its base the far wall over the gate's width (x 1656,
+                                 # y 3712..4096), its apex at the gate (x 1160, y 3904): its red lights run from the gate
+                                 # to the far wall, so that the room's depth is read at once; one picture, which the gate
+                                 # out of order shows cut (PLAN.md, the gate lab: "the gatehouse's picture")
+DAIS_LOOK = dict(wall="SP_HOT1", ftex="TLITE6_5", floor=8, light=208)
+TORCH = 46                       # id's tall red torch, at the far wall's two ends of the dais
+# the burst wall: the hall's east wall's other half (id's line 827, (1984, -256) to (1984, -672); the survey's B1), the
+# pocket behind it (v2's PK) and the found door's frame in the pocket's east wall
+HOLE_LINE = 827
+HOLE = (1984, -528, 2016, -400)  # AFTER the hole (hinge.zs HOLE_TAG: shut, its ceiling on its floor, until burst; 112
+                                 # high when burst); on the eve the alcove's mouth, 128 high, always open
+HOLE_TAG = 952                   # (hinge.zs HOLE_TAG)
+POCKET = (2016, -656, 2304, -272)
+POCKET_H = 144
+HALL_LOOK = {}                   # the hall's wall, floor, ceiling, light by time (house(): for the pocket's own sectors)
+SEAM_NODE = {}                   # (piece number, line) -> the parts check's node for a seam (NR, PK), or none (a frame)
 DEST_TID = 500                   # its thing id: the piece's tag base + this
 # a pad of id's kind in each lava pit (the session, 2026-12-05: a fall costs the walk and no more, at both times):
 # 63 in its south-east corner, 25 in the east arm of its ring, 54 east of its column (MAP24's own coordinates)
@@ -336,19 +384,12 @@ def house(wadf, xl, eve):
         eve_look(p)
     fid = TEN + THEN_ID * (BEFORE if eve else THEN)
     p.cut(*TEN_CUT, fid, fid - THEN_ID if eve else fid + THEN_ID)
-    # the found door's frame at both times (the eve's twin bare)
-    if p.sectors[FOUND_BAY]["heightfloor"] != FOUND_FLOOR:
-        raise ValueError(f"MAP27: the bay's floor is {p.sectors[FOUND_BAY]['heightfloor']}, not FOUND_FLOOR {FOUND_FLOOR}")
-    l = p.lines[FOUND_CUT[0]]
-    for v in (l["v1"], l["v2"]):
-        x, y = p.verts[v]
-        p.verts[v] = (x - FOUND_BACK, y)
-    p.notes.append(f"line {FOUND_CUT[0]}: the bay's back moved {FOUND_BACK} west (x {-1120 - FOUND_BACK}), the found door's frame in it")
-    fid = FOUND_FRAME + THEN_ID * (BEFORE if eve else THEN)
-    p.cut(*FOUND_CUT, fid, fid - THEN_ID if eve else fid + THEN_ID, stub=FOUND_STUB)
+    gate_row(p, eve)
+    burst_wall(p, eve)
     # id's exit door 152: its inner face (786, made a wall of 152 by trim()) the passage's mouth to the night room
     line, a, b = SEAM
     p.seam(line, (a[0] + dx, a[1]), (b[0] + dx, b[1]))
+    SEAM_NODE[(p.number, line)] = NR
     l = p.lines[line]
     l.pop("dontpegtop", None)                  # (the door's face rides with the door, as id's other face 781)
     if not eve:
@@ -362,6 +403,54 @@ def house(wadf, xl, eve):
 
 
 EXIT_DOOR = 152
+
+
+def gate_row(p, eve):
+    """The row: id's line 409 split at 128, 256 and 384 from its north end; its first three pieces the mouths of the
+    row's frames ROW0 + k (left, middle, right), each a seam into its recess in the own map (own_map: row()), with the
+    frame's USE on it (special 130, as ajarmap.recess's mouth); the last 64 wall."""
+    fid = ROW0 + THEN_ID * (BEFORE if eve else THEN)
+    l = p.lines[ROW_LINE]
+    a, b = p.verts[l["v1"]], p.verts[l["v2"]]
+    if (a[0] - p.dx, a[1], b[0] - p.dx, b[1]) != (1984, ROW_TOP, 1984, -128) or "sideback" in l:
+        raise ValueError(f"MAP27: line {ROW_LINE} is not the hall's east wall as surveyed: {a} {b}")
+    pieces = p.split(ROW_LINE, 128, 256, 384)
+    for k in range(3):
+        q = p.lines[pieces[k]]
+        p.seam(pieces[k], p.verts[q["v1"]], p.verts[q["v2"]])
+        q.update(special=130, arg0=fid + k, playeruse=True, repeatspecial=True)
+        SEAM_NODE[(p.number, pieces[k])] = None
+    p.notes.append(f"line {ROW_LINE}: the row's mouths, lines {pieces[:3]} (frames {fid}..{fid + 2})")
+
+
+def burst_wall(p, eve):
+    """The burst wall: id's line 827 split at the hole (HOLE: y -400..-528), its middle piece a seam into the own map's
+    hole (AFTER: shut until burst, hinge.zs HoleTick; on the eve the pocket's open mouth). The hall's look by time for the
+    pocket (HALL_LOOK)."""
+    l = p.lines[HOLE_LINE]
+    a, b = p.verts[l["v1"]], p.verts[l["v2"]]
+    if (a[0] - p.dx, a[1], b[0] - p.dx, b[1]) != (1984, -256, 1984, -672) or "sideback" in l:
+        raise ValueError(f"MAP27: line {HOLE_LINE} is not the hall's burst wall as surveyed: {a} {b}")
+    hall = p.sectors[p.side_sector(HOLE_LINE, 0)]
+    HALL_LOOK[BEFORE if eve else THEN] = dict(wall=p.sides[l["sidefront"]]["texturemiddle"], ftex=hall["texturefloor"],
+                                              ctex=hall["textureceiling"], light=hall["lightlevel"])
+    pieces = p.split(HOLE_LINE, -256 - HOLE[3], -256 - HOLE[1])
+    q = p.lines[pieces[1]]
+    if not eve:
+        # the hole's picture AFTER (tools/gfx_hinge.py HOLE27) is id's wall laid as it lies here: its texture, its offset
+        # along line 827's run, and the hall's ceiling over the hole's height
+        import gfx_hinge
+        H27, sd = gfx_hinge.HOLE27, p.sides[q["sidefront"]]
+        got = (HALL_LOOK[THEN]["wall"], sd.get("offsetx", 0) % H27["tw"], sd.get("offsety", 0), hall["heightceiling"] - hall["heightfloor"],
+               bool(l.get("dontpegbottom")))
+        want = (H27["wall"], H27["u0"] % H27["tw"], 0, H27["v0"] + H27["h"], False)
+        if gfx_hinge.HOLE27P["v0"] + H27["h"] != POCKET_H:
+            raise ValueError("MAP27: tools/gfx_hinge.py HOLE27P is not laid under the pocket's ceiling")
+        if got != want:
+            raise ValueError(f"MAP27: the burst wall's piece is not as tools/gfx_hinge.py HOLE27 lays its picture: {got}, wanted {want}")
+    p.seam(pieces[1], p.verts[q["v1"]], p.verts[q["v2"]])
+    SEAM_NODE[(p.number, pieces[1])] = "PK" if eve else None      # (AFTER shut: the parts check takes it as a wall)
+    p.notes.append(f"line {HOLE_LINE}: the burst wall's hole, line {pieces[1]} (y {HOLE[1]}..{HOLE[3]})")
 
 
 def hall_side(p, eve):
@@ -433,9 +522,12 @@ def walk_graph(p, eve):
                 continue
             g.setdefault(u, set()).add(v)
     for i in p.seams:
+        node = SEAM_NODE.get((p.number, i))
+        if node is None:
+            continue                            # (the row's frames, the shut hole AFTER: no way by themselves)
         s = p.side_sector(i, 0)
-        g.setdefault(s, set()).add(NR)
-        g.setdefault(NR, set()).add(s)
+        g.setdefault(s, set()).add(node)
+        g.setdefault(node, set()).add(s)
     if not eve:
         a, b = TELEPORT_1011
         g.setdefault(a, set()).add(b)
@@ -461,7 +553,7 @@ def parts(p, eve):
     X = set(XA_SECS) | set(XB_SECS) | {NR}
     if eve:
         # four parts that only hung doors join
-        want = {"W": (134, W | CV, ST | HL | X), "ST": (0, ST, W | CV | HL | X), "HL": (62, HL, W | CV | ST | X),
+        want = {"W": (134, W | CV, ST | HL | X), "ST": (0, ST, W | CV | HL | X), "HL": (62, HL | {"PK"}, W | CV | ST | X),
                 "XA+XB+NR": (144, X, W | CV | ST | HL), "NR": (NR, X, W | CV | ST | HL)}
     else:
         want = {"W": (134, W | CV, ST | HL | X | {LEDGE}), "ST": (0, ST | CV | {LEDGE} | W, HL | X),
@@ -482,7 +574,7 @@ def parts(p, eve):
                 if four[i] & four[j]:
                     bad.append(f"parts {i} and {j} meet in {sorted(four[i] & four[j], key=str)}")
     walkable = {s for s in g} | {v for vs in g.values() for v in vs}
-    none = sorted((walkable - set().union(*four)) - {NR}, key=str)
+    none = sorted((walkable - set().union(*four)) - {NR, "PK"}, key=str)
     when = "the eve" if eve else "AFTER"
     line = (f"MAP27 parts {when}: " + ", ".join(f"{k} {len(got[k])} sectors" for k in ("W", "ST", "HL", "XA+XB+NR"))
             + (f"; ST reaches W and the cave by id's teleporter; XB reaches {sorted(got['XB'], key=str)}"
@@ -519,13 +611,14 @@ def tenants(p):
 
 def chasm(wadf, xl, eve):
     """The Chasm's ledge cavern (MAP24's), at one time: cut to CHASM_KEEP, every opening to what goes sealed (Piece.trim)
-    but two: The Chasm's door's far side where id's blue door stood, and the far doorway on platform 31. Every pad in the
+    but two: the way to the gatehouse where id's blue door stood (line 146), and the far doorway on platform 31. Every pad in the
     nukage, and one of the same kind in each lava pit, brings the player to corridor 50. The same at both times (PLAN.md,
     "MAP27: The Chasm at war at both hours, one place", 2026-12-06): id's monsters (tenants(): skills 1 and 2 have
     skill 3's) and items, the nukage and lava as id made them, id's lines that raise the pits, id's secret; id's look.
     The two copies are kept in step as one place by map27.zs (Map27: what is killed, taken, raised or found in one is so
     in the other; the copy at the time the player is not in is held still), and its tenants are kept in it there
-    (blockmonsters on its door's far side and on the far doorway's frame, and AjarSense does not lead them through)."""
+    (blockmonsters on the leaves' far sides in the gatehouse and on the far doorway's frame, and AjarSense does not lead
+    them through)."""
     k = EVE_C if eve else AFTER_C
     dx = SHIFT * (2 if eve else 1) + CHASM_D[0]
     p = C.Piece(wadf, xl, CHASM, k, dx, CHASM_D[1])
@@ -546,15 +639,15 @@ def chasm(wadf, xl, eve):
             l["arg0"] = tid
             pads.append(i)
     p.notes.append(f"teleporters to corridor 50 (thing {tid}): lines {pads}")
-    # The Chasm's door's far side, where id's blue door 179 stood (its face, line 146, now a wall of 178): the door
-    # seen shut (AJHB6) until it hangs somewhere at this time
-    far = FAR0 + CHASM_DOOR + THEN_ID * (BEFORE if eve else THEN)
-    line, at = CHASM_FAR
-    p.cut(line, at, far, far - THEN_ID if eve else far + THEN_ID, far_colour=1, width=128, height=128, stub=STUB_W,
-          trim=CHASM_FAR_TRIM)
-    fl = next(l for l in p.lines if l is not None and l.get("id") == far)
-    p.sides[fl["sidefront"]]["texturemiddle"] = "AJHB6"
-    fl["blockmonsters"] = True                  # (its tenants do not leave by it: shots and sight still cross)
+    # the way to the gatehouse (the own map's gatehouse(), The Chasm's too): where id's blue door 179 stood, its face
+    # line 146 (a wall of 178 since trim()) a seam into the passage east (stages (b) and (c); The Chasm's door's far
+    # side was here until then)
+    s178 = p.sectors[178]
+    if (s178["heightfloor"], s178["heightceiling"]) != (0, 128):
+        raise ValueError(f"MAP27: sector 178 is {s178['heightfloor']}..{s178['heightceiling']}, not 0..128 (the gatehouse's passage)")
+    line, a, b = GATE_SEAM
+    ox = SHIFT * (2 if eve else 1)
+    p.seam(line, (a[0] + ox, a[1]), (b[0] + ox, b[1]))
     # the far doorway: a frame 128 wide in platform 31's east wall (line 267; sector 6 cut away), no ten-year door
     fid = DK + THEN_ID * (BEFORE if eve else THEN)
     line, at = DK_CUT
@@ -562,7 +655,7 @@ def chasm(wadf, xl, eve):
           trim=DK_TRIM, only=NO_TENYEAR)
     fl = next(l for l in p.lines if l is not None and l.get("id") == fid)
     fl["blockmonsters"] = True                  # (nor by a door hung there)
-    p.notes.append(f"lines {far}, {fid} (its door's far side, the far doorway): blockmonsters")
+    p.notes.append(f"line {fid} (the far doorway): blockmonsters")
     return p
 
 
@@ -628,6 +721,65 @@ def night_room(m, t, look=None):
             then=dict(trim=BRASS_TRIM, home=NIGHT_FAR + THEN_ID), before=dict(trim=EVE_TRIM))
 
 
+def row(m, t):
+    """The row's three frames, their recesses behind the mouths gate_row() made of line 409's pieces (the seams). On the
+    eve in the trim of the eve's other empty frames (the night room's bare doorway: EVE_TRIM), each empty frame's picture
+    the Institute's empty panel between wooden jambs under a lintel (AJROWF: hinge.zs RowBlank, tools/gfx_hinge.py
+    row_frame): three empty door frames of that family standing jamb to jamb."""
+    for k in range(3):
+        top = ROW_TOP - 128 * k
+        t.frame((1984, top), (1984, top - 128), (1, 0), ROW0 + k, 0, only=(THEN, BEFORE), fit=True, height=GATE_HIGH,
+                stub=GATE_STUB, before=dict(trim=EVE_TRIM))
+
+
+def gatehouse(m, t):
+    """The gatehouse at both times, The Chasm's (user_piece AFTER_C, EVE_C and its music, as the piece's sectors: one
+    place with it, map27.zs): the passage from 178 (the seam at line 146) east into the room; in the room's west wall the
+    three leaves' far sides (blockmonsters: The Chasm's tenants do not leave by them; shots and sight cross), left to
+    right from the north; on its floor the dais, its base the far wall over the gate's width, its apex toward the gate;
+    a tall red torch at each end of the dais. Big enough for the tenant (256 wide) to stand and turn: 512 by 704."""
+    x1, y1, x2, y2 = GATEHOUSE
+    music = C.MUSIC.get(CHASM, "")
+    base_n, base_s, apex = (x2, GATE_TOP), (x2, GATE_TOP - 384), (DAIS_APEX, GATE_TOP - 192)
+    for c in (t.then, t.before):
+        raw = dict(user_piece=AFTER_C if c.then else EVE_C, **({"user_music": music} if music else {}))
+        c.room(GATE_PASSAGE, floor=0, ceil=128, light=160, raw=raw, **GATE_LOOK)
+        west = [(x1, y) for y in (y1, GATE_TOP - 384, GATE_TOP - 256, GATE_TOP - 128, GATE_TOP, GATE_PASSAGE[1],
+                                  GATE_PASSAGE[3], y2)]
+        c.sector(west + [(x2, y2), base_n, apex, base_s, (x2, y1)], floor=0, ceil=256, light=GATE_LIGHT, raw=raw, **GATE_LOOK)
+        c.sector([base_n, base_s, apex], ceil=256, ctex=GATE_LOOK["ctex"], raw=raw, **DAIS_LOOK)
+        for k, n in enumerate(LEAVES):
+            top = GATE_TOP - 128 * k
+            lid = FAR0 + n + THEN_ID * c.when
+            other = FAR0 + n + THEN_ID * (BEFORE if c.then else THEN)
+            ajarmap.recess(m, c.P((x1, top)), c.P((x1, top - 128)), (-1, 0), 0, lid, other, far_colour=1,
+                           trim=CHASM_FAR_TRIM, height=GATE_HIGH, stub=GATE_STUB, fit=True)
+            bx = x1 - ajarmap.DEPTH
+            m.line(c.P((bx, top)), c.P((bx, top - 128)), blockmonsters=True)
+        for y in (GATE_TOP - 384 + 24, GATE_TOP - 24):
+            c.thing(x2 - 24, y, TORCH)
+
+
+def pocket(m, t):
+    """The pocket behind the burst wall (v2's PK) and the found door's frame in its east wall, at both times, each in its
+    time's hall's look (HALL_LOOK). AFTER the hole (HOLE_TAG, shut: its ceiling on its floor; hinge.zs HoleTick opens it
+    while a tenant lives in the eve's hall) and the pocket dark behind it; on the eve the hole the pocket's open mouth,
+    128 high: an alcove of the hall."""
+    for c in (t.then, t.before):
+        lk = HALL_LOOK[c.when]
+        look = dict(wall=lk["wall"], ftex=lk["ftex"], ctex=lk["ctex"])
+        if c.then:
+            c.room(HOLE, floor=0, ceil=0, light=112, id=HOLE_TAG, **look)
+            c.room(POCKET, floor=0, ceil=POCKET_H, light=112, **look)
+            for x in (HOLE[0], HOLE[2]):        # (whole: its two faces' uppers hang from the ceiling, as the walls beside)
+                c.line((x, HOLE[1]), (x, HOLE[3]), dontpegtop=True)
+        else:
+            c.room(HOLE, floor=0, ceil=128, light=lk["light"], **look)
+            c.room(POCKET, floor=0, ceil=POCKET_H, light=lk["light"], **look)
+    (a, b) = FOUND_MOUTH
+    t.frame(a, b, (1, 0), FOUND_FRAME, FOUND_FLOOR, only=(THEN, BEFORE), stub=FOUND_STUB)
+
+
 def own_map():
     m = Map()
     look = look27.own_look(look27.setting())
@@ -642,10 +794,13 @@ def own_map():
         t.used(FAR0 + FLIP_HALL + THEN_ID * when, "the Flip's PINK side")
     for when in (THEN, BEFORE):
         t.used(TEN + THEN_ID * when, "the ten-year frame")
-        t.used(FOUND_FRAME + THEN_ID * when, "the found door's frame")
         t.used(DK + THEN_ID * when, "The Chasm's far doorway")
-        t.used(FAR0 + CHASM_DOOR + THEN_ID * when, "The Chasm's door's far side")
+        for n in LEAVES:
+            t.used(FAR0 + n + THEN_ID * when, f"the gate's leaf {n}'s far side")
     night_room(m, t, look)
+    row(m, t)
+    gatehouse(m, t)
+    pocket(m, t)
     H.found_room(m, t, secret=secret_way, before_look=look and look["lab"], room=FOUND_ROOM, floor=FOUND_FLOOR)
     t.ten_year(*TEN_LEAN, when=THEN)
     return m
@@ -662,7 +817,7 @@ def level(wadf, xl):
     nx, ny = H.right(a, b)
     eve.things.append(dict(x=float((a[0] + b[0]) / 2 + nx * 24), y=float((a[1] + b[1]) / 2 + ny * 24), type=ajarmap.DOOR_T,
                            arg0=NIGHT_FAR, arg1=HINGE, arg2=FRAME0 + HUNG0 + THEN_ID * BEFORE, **every))
-    # the Flip and The Chasm's door leaning in the house on the eve, door 3 in The Chasm
+    # the Flip and two of the leaves leaning in the house on the eve (door 3 and the third leaf in The Chasm)
     for n, (x, y, angle, sec) in LEAN.items():
         got = eve.sector_at((x + 2 * SHIFT, y))
         assert got == sec, f"door {n} leans in sector {got}, not {sec}"
@@ -673,11 +828,9 @@ def level(wadf, xl):
         assert pieces[3].sector_at((x + ox, y + oy)) is not None, f"door {n} leans in the void"
         pieces[3].things.append(dict(x=float(x + ox), y=float(y + oy), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,
                                      arg1=HINGE, **every))
-    # the found door: Ajar's RED, hung AFTER in frame 124 from the first tic (24 in front of its face, in the bay)
+    # the found door: Ajar's RED, hung AFTER in frame 124 from the first tic (24 in front of its face, in the pocket)
     after = pieces[0]
     x, y = FOUND_AT
-    got = after.sector_at((x + SHIFT, y))
-    assert got == FOUND_BAY, f"the found door hangs in sector {got}, not the bay {FOUND_BAY}"
     after.things.append(dict(x=float(x + SHIFT), y=float(y), angle=180, type=ajarmap.DOOR_T, arg0=ajarmap.far_id(FOUND_COLOUR),
                              arg1=FOUND_COLOUR, arg2=FOUND_FRAME + THEN_ID * THEN, **every))
     own = own_map()
@@ -689,19 +842,25 @@ def level(wadf, xl):
 
 def fr_check(pieces, m):
     """FR, the found room with its gate and the secret way (Ajar's own map), is a part of its own at both times: none
-    of Ajar's other rooms touches it (the night room and its passage), and in each house the found door's frame opens
-    from the cave alone (its recess's sector meets only CV's sectors). ValueError else; its line in the build's notes."""
+    of Ajar's other rooms touches it, and the found door's frame (its recess and stub, in the pocket's east wall) meets
+    the pocket and nothing else. ValueError else; its line in the build's notes. (The pocket meets the hall only by the
+    burst wall's hole: own_map's pocket(), the parts check.)"""
     x0, y0, x1, y1 = FOUND_ROOM
     area = (x0, y0 - ajarmap.DEPTH - ajarmap.STUB, x1, y1 + 16 + SECRET_LONG)      # the far side's recess to the way's end
     out = []
+
+    def bbox(poly):
+        xs, ys = [v[0] for v in poly], [v[1] for v in poly]
+        return (min(xs), min(ys), max(xs), max(ys))
+
+    def touching(box):
+        return [(i, bbox(poly)) for i, poly in enumerate(m.polys)
+                if not (bbox(poly)[2] < box[0] or bbox(poly)[0] > box[2] or bbox(poly)[3] < box[1] or bbox(poly)[1] > box[3])]
+
     for k, off in ((THEN, SHIFT), (BEFORE, 2 * SHIFT)):
         box = (area[0] + off - 1, area[1] - 1, area[2] + off + 1, area[3] + 1)
         inside, touch = 0, []
-        for i, poly in enumerate(m.polys):
-            xs, ys = [v[0] for v in poly], [v[1] for v in poly]
-            pb = (min(xs), min(ys), max(xs), max(ys))
-            if pb[2] < box[0] or pb[0] > box[2] or pb[3] < box[1] or pb[1] > box[3]:
-                continue
+        for i, pb in touching(box):
             if box[0] < pb[0] and pb[2] < box[2] and box[1] < pb[1] and pb[3] < box[3]:
                 inside += 1
             else:
@@ -709,36 +868,18 @@ def fr_check(pieces, m):
         if touch or not inside:
             raise ValueError(f"MAP27's FR at {k}: {inside} sectors inside, others touching it: {touch}")
         out.append(inside)
-    for p, when in ((pieces[0], "AFTER"), (pieces[1], "the eve")):
-        fid = FOUND_FRAME + THEN_ID * (BEFORE if p is pieces[1] else THEN)
-        fl = [i for i, l in enumerate(p.lines) if l is not None and l.get("id") == fid]
-        if len(fl) != 1:
-            raise ValueError(f"MAP27: the found door's frame {fid} {when}: {len(fl)} lines")
-        rec = {p.sector_at((FOUND_AT[0] + 24 + 8 + p.dx, FOUND_AT[1]))} - {None}        # (behind the frame's face)
-        if not rec or rec & set(CV_SECS):
-            raise ValueError(f"MAP27: no recess behind the found door's frame {fid} {when}: {sorted(rec)}")
-        # the recess and its stub (new sectors of the cut): what they meet outside themselves must be the cave's
-        ids = len(p.doom["sectors"])
-        near, grew = set(), True
-        while grew:
-            grew = False
-            for i, l in enumerate(p.lines):
-                if l is None or "sideback" not in l:
-                    continue
-                a, b = p.side_sector(i, 0), p.side_sector(i, 1)
-                for u, v in ((a, b), (b, a)):
-                    if u in rec and v not in rec:
-                        if v >= ids:
-                            rec.add(v)
-                            grew = True
-                        else:
-                            near.add(v)
-        if not near or not near <= set(CV_SECS) or len(rec) > 3:
-            raise ValueError(f"MAP27: the found door's frame {fid} {when} (recess {sorted(rec)}) opens onto sectors "
-                             f"{sorted(near)}, not the cave alone")
+        (fx, fa), (_, fb) = FOUND_MOUTH
+        rb = (fx + off - 1, min(fa, fb) - 1, fx + off + ajarmap.DEPTH + FOUND_STUB + 1, max(fa, fb) + 1)
+        mine, others = [], []
+        for i, pb in touching(rb):
+            (mine if rb[0] < pb[0] + 1 and pb[2] < rb[2] and rb[1] < pb[1] + 1 and pb[3] < rb[3] else others).append(pb)
+        pocket = (POCKET[0] + off, POCKET[1], POCKET[2] + off, POCKET[3])
+        if len(mine) != 2 or others != [pocket]:
+            raise ValueError(f"MAP27: the found door's frame at {k} (its recess and stub {mine}) meets {others}, not the "
+                             f"pocket {pocket} alone")
     line = (f"MAP27 parts FR: the found room, its gate and the secret way, {out[0]} sectors AFTER, {out[1]} on the eve, "
-            f"touching none of Ajar's other rooms; joined to the cave (sector {FOUND_BAY}) only by the found door's frame "
-            f"{FOUND_FRAME + THEN_ID * THEN} / {FOUND_FRAME + THEN_ID * BEFORE}: ok")
+            f"touching none of Ajar's other rooms; joined to the pocket behind the burst wall only by the found door's "
+            f"frame {FOUND_FRAME + THEN_ID * THEN} / {FOUND_FRAME + THEN_ID * BEFORE}: ok")
     PARTS.append(line)
     pieces[0].notes.append(line)
 

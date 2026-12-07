@@ -342,7 +342,7 @@ class AjarHandler : EventHandler
 		// is only present while the line leads nowhere.
 		TextureID tex;
 		if (toLine) tex.SetNull();
-		else tex = TexMan.CheckForTexture(AjarDecorAfter25.Blank(fromLine, blankTex), TexMan.Type_Any);     // (MAP25's AFTER: after25look.zs)
+		else tex = TexMan.CheckForTexture(AjarDecorAfter25.Blank(fromLine, AjarHinge.RowBlank(fromLine, blankTex)), TexMan.Type_Any);     // (MAP25's AFTER: after25look.zs; MAP27's row on the eve: hinge.zs)
 		l.sidedef[0].SetTexture(Side.mid, tex);
 		if (!toLine) CratesClear(l);      // a crate in the doorway is not left in the wall (belt.zs)
 	}
