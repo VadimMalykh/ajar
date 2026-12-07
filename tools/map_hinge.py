@@ -55,6 +55,12 @@ times (FLIP_SIDES):
                                                hall's east wall, x -992, from 96 along: y 1568..1440), bright
 and a frame of Ajar's, 128 wide (FLIP_FRAME 106: 126 AFTER, 146 the eve), in the same wall as the ORANGE side (line
 929 from 352 along: x 96..224), so that the Flip can hang in a doorway of the very room it opens onto.
+
+The gate lab (2026-12-07; PLAN.md "The gate lab (built 2026-12-07)"; gate() below, hinge.zs's gate, gatetest.zs
+MODE 17..25): south of Monster Condo, at both times, a hall with a row of three frames flush (384) in its north wall,
+a spare frame in its west wall, a way in 80 wide from Ajar's room, and an east wall that AFTER can be burst into a
+pocket; north-west of it a gatehouse 512 by 512 under the sky, with the three far sides of the gate's three leaves
+(hinge doors 8, 9, 10: left, middle, right) side by side in its south wall. The leaves lean in Ajar's room on the eve.
 """
 import math
 
@@ -300,7 +306,80 @@ def own_map():
             t.used(xid + k * THEN_ID, f"the Flip's far side {side}")
     x, y = t.before.P(FLIP_AT[:2])
     m.thing(x, y, ajarmap.DOOR_T, angle=FLIP_AT[2], args=(FLIP_SIDES[1][2], HINGE, 0, 0, 0))     # the Flip, leaning
+    gate(m, t)
     return m
+
+
+# --- the gate lab (2026-12-07; PLAN.md "The gate lab (built 2026-12-07)"; hinge.zs Gate*) ---------------------------
+# MAP27's second version's gate of three Doom leaves, on the lab. All in NOW's numbers (t.then / t.before place them at
+# both times; nothing NOW), south of Ajar's room and well clear of Monster Condo (its south edge y -2496):
+#   the way in   Ajar's room's east wall, y -2448..-2368 (80 wide): corridor C1 (-176..448, -2448..-2368) east, C2
+#                (368..448, -3088..-2448) south into the hall's north wall at its east end; a bend, so that a player in
+#                C1 is out of sight of the hall
+#   the hall     (-320..448, -3600..-3088), ceiling 192: in its north wall the row, frames 107, 108, 109 (127..129 AFTER,
+#                147..149 the eve), 128 wide each, flush, x -128..256 (frame k: -256 + 128 k ..), 128 high, their recesses
+#                (to y -3072) and stubs (160 deep, to -2912) touching; in its west wall the spare frame 116 (136 AFTER,
+#                156 the eve), y -3408..-3280; its east wall (x 448) the burst wall: AFTER a hole sector (448..480,
+#                -3392..-3296, tag HOLE_TAG, 96 wide, shut: ceiling at the floor) and the pocket behind it (480..736,
+#                -3472..-3216); on the eve that wall is plain
+#   the gatehouse (-1664..-1152, -3200..-2688), 512 by 512 under the sky, Doom's dress (ROCKRED1, SP_HOT1, RROCK09, a
+#                LAVA1 stripe on the floor, no damage, two tall red torches): in its south wall the leaves' far sides, left,
+#                middle, right west to east, x -1600..-1216, lines at y -3216 (308, 309, 310: 328..330 AFTER, 348..350 the
+#                eve), so that in order leaf k in frame k carries (x, y) by (-1472, -144): one window
+#   the leaves   hinge doors 8 (left), 9 (middle), 10 (right): args (FAR0 + n, HINGE); id's BIGDOOR5 by name, three
+#                across, with Ajar's iron arch and straps over the three (tools/gfx_hinge.py make_gate); leaning apart on
+#                the eve: the left in the hall's south-west, the middle in its south-east, the right in C2
+GATE_LEAVES = {8: (-1600, (-192, -3584), 90), 9: (-1472, (320, -3584), 90), 10: (-1344, (440, -2760), 180)}
+#                n: (its far side's west end x, where it leans, facing)
+ROW_FRAMES = {107: -128, 108: 0, 109: 128}      # frame id: its west end x (the hall's north wall, y -3088)
+SPARE_FRAME = 116
+HALL = (-320, -3600, 448, -3088)
+GATEHOUSE = (-1664, -3200, -1152, -2688)
+HOLE = (448, -3392, 480, -3296)                  # AFTER only (hinge.zs GateHole)
+POCKET = (480, -3472, 736, -3216)
+HOLE_TAG = 952
+GATE_HIGH, GATE_STUB = 128, 160                 # a spider mastermind (100 high, radius 128) fits, and stands behind a line
+GATE_TRIM = ("SUPPORT3", "FLAT23")              # the far sides' surround (id's, by name)
+
+
+def gate(m, t):
+    both = (THEN, BEFORE)
+    for n in GATE_LEAVES:                       # (the frames: t.frame says so itself)
+        for k in (THEN, BEFORE):
+            t.used(FAR0 + n + k * THEN_ID, f"the gate's leaf {n}'s far side")
+    # the way in, the hall, the row, the spare frame
+    t.room((-176, -2448, 448, -2368), ceil=128, only=both, light=200)
+    t.room((368, -3088, 448, -2448), ceil=128, only=both, light=200)
+    x1, y1, x2, y2 = HALL
+    t.room(HALL, ceil=192, only=both, light=208, then=dict(light=150))
+    for fid, x in ROW_FRAMES.items():
+        t.frame((x, y2), (x + 128, y2), (0, 1), fid, only=both, fit=True, height=GATE_HIGH, stub=GATE_STUB)
+    t.frame((x1, -3280), (x1, -3408), (-1, 0), SPARE_FRAME, only=both, fit=True, height=GATE_HIGH, stub=GATE_STUB)
+    # AFTER: the burst wall's hole (shut) and the pocket behind it
+    t.then.room(HOLE, floor=0, ceil=0, light=150, id=HOLE_TAG)
+    t.then.room(POCKET, ceil=144, light=112)
+    for x in (HOLE[0], HOLE[2]):                # whole, its two faces' uppers hang from the ceiling as the walls beside them
+        t.then.line((x, HOLE[1]), (x, HOLE[3]), dontpegtop=True)
+    # the gatehouse, at both times
+    gx1, gy1, gx2, gy2 = GATEHOUSE
+    look = dict(wall="ROCKRED1", ftex="RROCK09", ctex="F_SKY1", light=192)
+    a1, a2, b1, b2 = (gx1, -3100), (gx1, -3036), (gx2, -2844), (gx2, -2780)
+    t.sector([(gx1, gy1), a1, b1, (gx2, gy1)], only=both, ceil=256, **look)
+    t.sector([a1, a2, b2, b1], only=both, ceil=256, **dict(look, ftex="LAVA1"))
+    t.sector([a2, (gx1, gy2), (gx2, gy2), b2], only=both, ceil=256, **look)
+    t.line((gx1, gy2), (gx2, gy2), only=both, mid="SP_HOT1")
+    for c in (t.then, t.before):
+        for n, (x, _, _) in GATE_LEAVES.items():
+            lid = FAR0 + n + THEN_ID * c.when
+            other = FAR0 + n + THEN_ID * (BEFORE if c.when == THEN else THEN)
+            ajarmap.recess(m, c.P((x, gy1)), c.P((x + 128, gy1)), (0, -1), 0, lid, other, far_colour=1, trim=GATE_TRIM,
+                           height=GATE_HIGH, stub=GATE_STUB, fit=True)
+        for x in (gx1 + 32, gx2 - 32):
+            c.thing(x, gy2 - 32, 46)                                         # tall red torches (id's)
+    # the leaves, leaning apart on the eve
+    for n, (_, (x, y), ang) in GATE_LEAVES.items():
+        px, py = t.before.P((x, y))
+        m.thing(px, py, ajarmap.DOOR_T, angle=ang, args=(FAR0 + n, HINGE, 0, 0, 0))
 
 
 def found_room(m, t, secret=None, before_look=None, room=FOUND_ROOM, floor=FOUND_FLOOR):

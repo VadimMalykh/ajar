@@ -50,7 +50,36 @@ that map, in a part added for it where that keeps the old proof whole.
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
-  the rest): MAP29's design waits on it.
+  the rest): MAP29's design waits on it. **Its lab is built** (2026-12-06, Vadim: "Yes, let's go with Blank door's
+  lab"; map BLANK, the door type, the solver's rule: "The blank door lab (built 2026-12-06)", at the end; headless
+  only, not played by hand). **Still owed: MAP08's design, to him, then MAP08's new version.** The door as the lab
+  has it is Claude's (Fable's) design, told to Vadim when the lab was started and not answered by him:
+  - *The cut leaves the door in the hand*: USE at an empty plain frame with an unpainted blank makes that frame its
+    far side and the door stays carried (hung in its own far side it would lead nowhere, and a shut leaf there would
+    look the same as the far side's shut face). The frame is spent: a far side, it takes no door again.
+  - *For good, no undo.* So a level with a blank has to be built so that no cut loses; the lab's level is, by the
+    solver, and needed a fourth frame in its pit for it.
+  - *Two blanks, chalked I and II; a frame that paints* (a plate beside it): a blank cut there is that colour's door
+    from then on (the lab: VIOLET). That is what MAP29 wants ("a blank hung in the hall's frame is RED").
+
+  What the lab found that MAP08's design has to reckon with:
+  - *An uncut blank fills the hands until it is cut.* The player puts a door down only into a frame, and the one
+    thing a frame does with an uncut blank is to be cut by it. With three frames in the lab's pit the solver found
+    120 stuck states, the one it printed being this: an uncut blank in hand where no empty plain frame is left. In
+    the showroom (two frames, a place doors do not leave) that is the first thing to prove.
+  - *The solver refuses a blank together with a thief, a nailer, a lift, an old door or times*; MAP08 has none of
+    these (its Stray pool and its dash the rule takes). MAP29 (the town THEN) has times: what a cut means across
+    times is not decided and not built ("The blank door lab", B7): a second lab, with MAP29's outline.
+  - *A painted blank's far side is its frame, not 200 + colour*: a brass way-out frame and every `only` frame know
+    a colour door by that number, so a painted blank never makes a way out as that colour's door would, and a
+    route board's lamp would be shared with a real door of the colour ("The blank door lab", B5). For MAP29.
+  - *Unpainted, its `Colour()` reads as the ten-year door's* (14 and 15 clamp to 11) wherever code goes by
+    `Colour()`: the frames' lamps, the ambush cause, the jigsaw lock. Nothing in the lab meets it; to mend with
+    the first level that has one of these and a blank.
+  - *On the automap* a spent frame looks like any empty frame's recess.
+
+  For him, with the lab played (`MAP=BLANK ./run.sh`): the cut in the hand, or the door hung shut in its frame; "for
+  good", or a place where a cut is undone (a plane in the showroom); the names "BLANK I" and "BLANK II"; the look.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
@@ -352,8 +381,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **A: the second version's puzzle is modelled** (2026-12-06, `tools/puzzle27v2.py`; "MAP27, the second version: the
   outline after the model", at the end): the gate's row in the south-east hall's east wall, the tenant by rule T, a
   leaf on The Chasm's platform; nothing lost, the secret the longer way (14 + lever against 10). **The yard's
-  south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: the gate
-  lab on HINGE (task `gate-lab`, started 2026-12-07), then the Flip, the gate, the tenant with the secret way.
+  south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: ~~the gate
+  lab on HINGE~~ (**built 2026-12-07**: "The gate lab", at the end; the gate, the tenant by rule T and the burst wall
+  work on the lab map; for the level it asks a gatehouse whose far wall or floor has a picture crossing the seams,
+  since a shuffled gate is told from a whole one by the posts alone), then the Flip, the gate, the tenant with the
+  secret way.
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
@@ -423,8 +455,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
-- **A: the eve's flat furniture and its oversized signs** (Vadim, 2026-12-06, play notes; task `map27-eve-bodies`,
-  being built): "MAP27: Vadim's play notes of 2026-12-06", at the end.
+- ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
+  2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
+  cabinets and the rest), the three signs and eleven other wall pictures smaller and lower, the store's bench tops
+  laid the right way round. "MAP27: the eve's furniture with depth, the signs smaller", at the end. Not seen by him
+  yet. Weak still (the worker's own words): the filing cabinets' open drawers, the lathe as a plain box.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -616,7 +651,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
-   lab, a design to him and a new version of its map: the blank door (MAP08) first, since MAP29's design waits on
+   lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
+   blank door lab", at the end; MAP08's design is next), since MAP29's design waits on
    it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
@@ -41092,7 +41128,7 @@ secret or sight. Where only a lab has it, that is said.
 | 52 | MAP20's left-handed bath as a room of play | the bath behind one pane (L13013-13020) | USED | The cell under the deep end, a secret (L32562-32583; built L32809) | - |
 | 53 | Conveyors that deliver monsters or barrels through a door | "a belt that ends at a frame delivers ... monsters to the player" (L3999-4001; L4461-4463) | USED | MAP17 "the line delivers" (L50-56; L37685); MAP24's belt crates THEN heaped NOW (L23235-23237, L23946) | - |
 | 54 | Ajar's own company in a level with two times | named (L17634, L21764-21765) | PARTLY | MAP24's lodger, NOW only, gone while an old door hangs in its frame (L30011-30015, L30071-30073) | Thief, lodger or others acting at both times; still owed in MAP21 (L122) and MAP22 (L132) |
-| 55 | The Stray door's rule, or the blank door (kept for 29) | "a Stray door is a door whose room was never built", for the town THEN (L463-466; L38015-38018) | UNUSED | MAP29 not built. (The Stray door itself is built: MAP05, L819, L1245) | The rule and the blank door |
+| 55 | The Stray door's rule, or the blank door (kept for 29) | "a Stray door is a door whose room was never built", for the town THEN (L463-466; L38015-38018) | UNUSED | MAP29 not built. (The Stray door itself is built: MAP05, L819, L1245.) The blank door has its lab since 2026-12-06 (map BLANK, "The blank door lab"), and is in no level yet: MAP08 is to have it first. | The rule and the blank door |
 | 56 | Doom's own doors off their hinges (kept for 27) | "Doom's own doors taken off their hinges is kept for 27 or later" (L30202-30203; concept L37950-37953) | PARTLY | MAP27 has the mechanic (the house's doors re-hung on the eve, old AFTER) but its doors on the eve are the Institute's ordinary doors, so it reads as MAP24's law (L40702-40706) | Unhinging a door that looks like Doom's |
 | 57 | Glass that shows one way (MAP23) | "glass that shows one way (the one-sided doorway in a fight)" (L12000-12001; L17154) | USED | MAP23 (L22742-22745, L36081-36085) | see row 40 |
 | 58 | The bus again (MAP22) | "the teleporter bus ... completely new bus" (L18949-18954) | USED | MAP22 (L20656-20660) | - |
@@ -43419,6 +43455,464 @@ respawning (a respawned twin is not re-paired). The house's monsters AFTER makin
 (the same blockmonsters lines stand in their way, but AFTER's house monsters are held in every mode). id's ledges
 raise pits 63 and 25 as the player walks them (lines 597, 1098), now at both hours: a fall into those pits after
 that finds them raised at both.
+
+## MAP27: the eve's furniture with depth, the signs smaller (built 2026-12-06, from Vadim's play notes)
+
+Task `map27-eve-bodies` (a worker on Opus), from "MAP27: Vadim's play notes of 2026-12-06 (the eve's decoration)"
+above. His words: two pictures of the slatted bench without words; "This could be smaller:" (SAFETY FIRST / REPORT
+ACCIDENTS AT ONCE, the OUTPUT chart with its NORM line, NO ADMITTANCE / PASSES MUST BE SHOWN); "Table drawn on the
+wall? Why?" (G13's office desk); "Things inside boxes are ok, but this one is the issue:" (the trestles in the
+store's aisle); and earlier, of the same: "it shouldn't be flat (just drawn on back wall)".
+
+**How.** The store bench's technique made general: a piece is a body of pictures with fixed directions, a top
+lying flat (FLATSPRITE), a front, a back and ends standing (WALLSPRITE), what stands on it free sprites on its top,
+and unseen solid blocks (AjarEve27Solid) along its length. `tools/gfx_eve27body.py` draws the parts (sprites AJEP,
+AJEQ, AJER, 77 frames) and gives each body (`furn()`); `tools/eve27.py` `furn()` places them from a body's back
+middle on a wall line (or at a point and angle), `sign()` hangs the signs; `src/zscript/eve27body.zs` shows the
+parts (editor numbers 20320 free, 20321 wall, 20322 flat). Sizes true to the 56 high player: a desk's top 30 over
+the floor, a bench's seat 17, a table's 27, a counter's 34. Lit by their sectors, the colours of the pictures they
+were. Nothing else of the map changed: no sector or line, no thing of play, doors, the model (`puzzle27: ok=1`),
+AFTER.
+
+**A flat sprite lies with its picture's first row at its front** (the side its angle faces), its columns left to
+right as seen from that front. Found by the door study's worker; checked here with a marked top (red rows drawn at
+the back, blue at the front, green at the left) swapped into the package: with the rows turned over the blue lay
+at the front and the green on the left, seen from the front. So every top is drawn with row 0 at the back and
+`gfx_eve27.laid()` turns its rows over as the package is made. **The store's bench tops (and its shelf) were laid
+back to front before this** (their comment said row 0 at the back, and they went into the package as drawn): its
+`make()` now lays them through `laid()` too; the saw and the rule lay mirrored front to back, not left to right.
+
+**The kinds, was and is** (41 bodies, 293 parts, with the store's idea 1; 39 bodies with ideas 0 and 2):
+
+| kind (rows) | was | is |
+|---|---|---|
+| slatted bench (11: G1, G4 2, G5 3, G8, G9 2, G11 2) | one picture turning to the eye | seat of slats (flat), back with its rail, front rail, three ends with legs |
+| porter's desk (G1) | one picture turning to the eye | top with an open ledger, front with a pedestal of drawers and a knee hole, back, two ends, the pedestal's side, the lamp on it |
+| office desk (G13) | a picture on the wall | the same desk standing out from the west wall |
+| bare desk (G10) | one picture turning to the eye | the desk with a bare top, free in the room |
+| table and benches (G2, 5) | one picture turning to the eye | table (top, sides, ends) and a bench each side (seat, sides, ends); mugs and a cruet on it |
+| canteen counter (G2) | a picture on the wall | top, cupboard front, ends; the urn and cups on it |
+| short counters (G4, 4) | one picture turning to the eye | the same, 56 long |
+| pump (G3) | one picture turning to the eye | its old picture as the front, a bed, the motor, a case with sides, the pipe |
+| trestles and plank (G6) | one picture turning to the eye | two A-frame trestles (each two legs and a side), the plank's top and edges, a clamp |
+| timber rack (G6) | a picture on the wall | posts, arms and boards at three levels, the stood boards in front |
+| parts trolley (G6) | one picture turning to the eye | its picture as the front, top, ends |
+| reading table (G7) | one picture turning to the eye | top with papers, sides, ends, the lamp |
+| card cabinets (G7 2; G6 in ideas 0 and 2) | one picture turning to the eye | a box: front (its picture), top, ends |
+| box files (G7) | a picture on the wall | shelving: front, top, ends |
+| display case (G9) | one picture turning to the eye | its picture as the front, a glass top, glass ends |
+| switchboard (G10) | a picture on the wall | a box with its shelf for the plugs |
+| steel cabinets (G10, 2) | pictures on the wall | boxes |
+| coal (G12) | one picture turning to the eye | the heap as three mounds one behind the other, the shovel |
+| lathe (G12) | a picture on the wall | a box |
+| oil drums (G12) | one picture turning to the eye | two drums on a pallet (top, sides, ends) |
+| workbench (G12) | one picture turning to the eye | top, front, back, ends; a vice, a toolbox and parts on it |
+| filing cabinets (G13) | a picture on the wall | a box |
+
+**Signs** (middle at 48 over the floor, the eye at 41; before: at their full size, their middles at 82 to 105):
+passes 109x75 at z 48 -> 58%: 63x44 at z 26; safety 113x69 at z 48 -> 55%: 62x38 at z 29; output 113x93 at z 57 ->
+58%: 66x54 at z 21. The same fault in the other wall pictures, made the same: tests 117x67 -> 68x39 (z 29), boiler
+house 109x75 -> 63x44 (z 26), goggles 57x77 -> 33x45 (z 26), furnace 111x95 -> 64x55 (z 20), shift rota 117x89 ->
+70x53 (z 21), recorder 102x81 -> 61x49 (z 24). And lower or smaller: the menu 96x66 at z 100 -> 67x46 at z 64; the
+notice board 112x72 -> 78x50 (z 40); the blackboard 128x84 at z 64 -> 96x63 at z 34; the key board 80x64 at z 56 ->
+56x45 at z 40; the fire point 72x104 -> 43x62.
+
+**Stayed sprites, and why**: the instruments on tripods, the coat stand, the stool (thin upright things: one
+picture reads the same from every side); the palms in their tubs and the boilers (round: a turning picture is what a
+cylinder looks like); the pipes, pans, gauges, coats on hooks, plates and the wall pictures above (flat on a wall in
+life); the ladder (leaning flat against a stack); ideas 0 and 2's trolley and card index wall (not the store's
+default, left as they were).
+
+**Pieces left out or changed, and why**: the timber rack has no blocks (not solid, as before): blocks 22 deep there
+cut the aisle's way in the check. The trestles stand 10 west of where the picture stood (x 1014), 32 clear of MODE
+9's view 87 camera. G13's filing cabinets stand 4 further along the wall (52, not 48) and 2 up, their end clear of
+the west wall and their blocks 96 from door 1's lean. Every block's radius is a whole number (UDMF arguments).
+
+**Checks** (the merged tree, with The Chasm at war): the classic build: `MAP27 parts AFTER ... ok`, `parts the eve
+... ok`, `parts FR ... ok`; `MAP27 the eve's things: ... 908 things (257 solid), 34 paints; the check: clear` (also
+clear with AJAR_STORE27=0 and 2); `puzzle27: ok=1` (states 300652, way out 11 moves, secret 6 + lever). MAP27 MODE
+1 to 8: 55, 29, 55, 61, 15, 69, 60, 14 checks, failed 0; MODE 10: 18; MODE 11 (+skill 1): 43; MODE 9: 111 shots.
+**MODE 13** (new, `tools/smoke_MAP27_13.cfg`): 54 views, Vadim's seven places of his notes, a store bench's top
+from its bay, and each kind from a slant and from the front (MODE 11 and 12 are The Chasm at war's).
+
+**Not tested**: not played by hand. Walking into each body was not tried (its blocks are what the check measured).
+The bodies were seen only in the software-GL container (llvmpipe), not in Vadim's GLES renderer. Flat sprites over
+a 3D floor have GZDoom's left-over bug (PLAN, earlier); no eve sector with a body has one, not checked one by one.
+What still reads weak: the filing cabinets' two open drawers (black in MAP14's picture) look like holes in a box;
+the lathe as a box is plain; in view 3 (his note_image7) the open green door fills the right third, as in his.
+
+
+## The blank door lab (built 2026-12-06)
+
+Built by a worker on Opus in branch `blank-lab`, from the session's brief (B1 to B7). Map BLANK ("Ajar: the blank
+door lab"), `MAP=BLANK ./run.sh`, `MAP=BLANK MODE=1..5 tools/smoke.sh <dir>`. Files: tools/map_blank.py (the level),
+tools/gfx_blank.py (the leaves, the back, the paint plates), src/zscript/blank.zs (AjarBlank, the rule; AjarSpentFrame;
+AjarBlankPaint, map thing 20340 (20310 until the merge with main, whose MAP27 store has 20310 to 20312: the plate then gave no colour); AjarBlankLook), src/zscript/blanktest.zs (BlankTest, MODE 1..5; BlankDummy,
+BlankZombie, BlankTestDone), tools/smoke_BLANK_1..5.cfg, tools/blank_solve_check.py; changed: tools/solve.py (the
+blank door's rule), tools/build.py (MAPS["BLANK"]), tools/gfx.py (calls gfx_blank), src/mapinfo.txt (BLANK, its
+handler, DoomEdNum 20340), src/zscript.zs, src/zscript/ajar.zs (one line each: AjarDoor.BackTex, Label, Show;
+AjarHandler.UseFrame, TakeLeaning, the test dispatcher stands down for BLANK, the status bar's door in hand),
+src/zscript/enemies.zs (the thief skips an uncut blank; the door on its back shows a blank's own leaf). **The package
+differs from main's build only by these:** maps/BLANK.wad, sprites AJBIA0, AJBJA0, AJBLA0, AJBMA0, textures AJBLK1,
+AJBLK2, AJBLKP1..6, zscript/blank.zs and blanktest.zs are new; mapinfo.txt, zscript.zs, zscript/ajar.zs and
+zscript/enemies.zs differ; cvarinfo.txt, zscript/classic.zs, map27.zs and map27test.zs differ as well, but by main's
+merge of map27-chasm-entering (2445476), which main's package (built from 2445476^1) did not have yet; every other
+entry, every other map's wad among them, is byte for byte as main's. Run headless only (docker, software GL):
+**not played by hand**, the look on the real machine (GLES) not checked.
+
+**In short: the blank door works as briefed, with one frame more in the pit than the brief's level.** Uncut it is
+picked up and carried as any door; put to an empty plain frame it cuts that frame as its far side for good and stays
+in the hand; the frame is spent (no door, ever, and no frame to anything that walks the frames); from then on it is a
+colour door whose far side is that frame; a painting frame makes it that colour's door. The lab proves solvable in
+5 door actions with no stuck state and nothing losable, and the long way after a bad cut is played to the end.
+
+### The level as built
+
+- **The shop** x 0..768, y 0..512, ceiling 160. The player starts at (384, 96) facing north. BLANK I leans at
+  (160, 40), BLANK II at (608, 40). Frame 101 in the north wall (x 352..416), frame 102 in the west wall (y 192..256).
+- **The stairs** (y 192..320, x 768..1024, 8 steps of 16) up to **the gallery** x 1024..1280, y 0..512, floor 128:
+  frame 103 in its north wall (x 1120..1184), frame 104 in its east wall (y 224..288) with the VIOLET paint plate
+  beside it (y 304..336, AJBLKP5) and AjarBlankPaint (args 104, 5). Its south side a railing (AJGRIL, blocking) with a
+  gap x 1088..1216: a drop of 128 into
+- **the pit** x 960..1408, y -512..0: frames 105 (x 1056..1120) and 106 (x 1248..1312) in its south wall, 107
+  (y -288..-224) and **108 (y -128..-64)** in its east wall; RED leans at (1184, -472). Out on foot only by a squeeze
+  (empty hands) in its west wall (y -256..-208) and a passage to the shop's south-east corner.
+- **The night room** `ajarmap.way_home(m, -768, 448, RED)` (no grille, no only): RED's far side 201 in its west end,
+  the brass frame 190 in its east end; a hall x -704..0, y 352..448 joins it to the shop's west wall.
+- **Frame 108 is the one frame the brief allowed adding.** With three frames in the pit the solver found 120 stuck
+  states (one: BLANK I cut at 105 and hung at 106, the player in the pit with BLANK II uncut in hand: no empty plain
+  frame there to free his hands, no way out on foot with a door). With 108: 0 stuck, nothing losable.
+
+### The rule (blank.zs; the hooks one line each)
+
+- **B1.** AjarDoor args[1] 14 (BLANK I) or 15 (BLANK II), args[0] 0. Picked up uncut it says "A BLANK door: nobody has
+  painted it yet. / The first frame it hangs in is where it opens onto, for good." Leaning and hung: AJBI / AJBJ
+  (pale planed wood, primer streaks, a bare knob, the numeral chalked), nailed AJBL / AJBM (made, not used: no
+  nailer here), a weak neutral white glow (D8D8D0, 48); its back and the picture in hand AJBLK1 / AJBLK2.
+- **B2.** USE at an empty plain frame (no args[1..4], not a secret frame, no plate of shut.zs) with an uncut blank in
+  hand: args[0] = the frame's line id; the frame's line is shut with the door's back (Link to 0); the AjarFrame is
+  destroyed and an AjarSpentFrame takes its tid (its mouth's Thing_Activate reaches it; the tic it is born it ignores
+  the USE that made it); the set sound; "The BLANK I door takes this frame for its far side, for good. / Hung in any
+  other frame, it opens onto here." Refused, the door uncut in hand: a frame holding a door, "A BLANK door takes an
+  empty frame for its first."; any other frame, "A BLANK door will not take this frame." (the brass frame 190).
+- **B3.** A spent frame says "This frame is the BLANK I door's far side now. / A far side takes no door." to any USE,
+  whatever is in hand. Being no AjarFrame, UseFrame, the lodger, the thief and FindFrame never find it.
+  A thief never picks up an uncut blank (enemies.zs), so it never takes one down, hangs one or cuts one.
+- **B4.** Cut, it goes through Hang and Unhang as a colour door: FarAt gives args[0] (a blank is not then.zs's
+  Placed), both ends linked, every ordinary line said with its label ("You pick up the BLANK I door.", "You unhinge
+  the BLANK I door.", "You swap the RED door for the BLANK I one.").
+- **B5.** Cut at a frame with an AjarBlankPaint (args[0] the frame, args[1] a colour 1..6): args[1] becomes the colour
+  and it IS that colour's door from then on (label, leaf AJD5, glow, back AJDR5, picture in hand), far side the frame:
+  "The BLANK II door takes this frame, and its colour: / it is the VIOLET door now, and opens onto here for good."
+- **B6.** StrayPool takes it unchanged: a cut blank's frame is in the pool, free while the blank hangs nowhere; an
+  uncut one (args[0] 0) never.
+
+### The solver (tools/solve.py)
+
+A door with `blank=True` (it must lean, `lean=region`) has no far side until cut: the state has one entry per blank,
+None or the frame cut. The move "cut X at F" (1 action) with X uncut in hand at an empty frame F of the region that is
+plain (not `only`/`stays`, not the home frame or a chain's, not the secret frame, no time frames, no twins); F is spent
+from then on (no hang, no take, no draw). Through a hung cut blank: its frame and the cut frame. The Stray pool takes
+the cut frame of a blank hanging nowhere; the dash (`_run`) goes by the cut frame, not 200 + colour. `lost()` and
+`secret()` see the cut as for good. Refused (ValueError): times, an old door, a lift, a thief, a nailer.
+**BLANK's proof line:** `BLANK: solvable in 5 door actions, 64286 states, 0 stuck` (pick up BLANK I, cut BLANK I at
+101, walk to pit, hang BLANK I in 105, pick up RED, through BLANK I to shop, walk to night, hang RED in 190; can be
+lost for good: nothing). Every other level's proof lines are as main's build/proofs.json (23 of 23).
+`tools/blank_solve_check.py`: `blankSolve checks=20 failed=0` (the lab: 5, none stuck, nothing lost, a cut in the
+steps; from the bad cut at 105 the way out in 6 door actions more; three pit frames: 120 stuck, the information;
+one pit frame and one blank: stuck with the blank cut, the night room and the shop lost; the pool: a cut blank's frame
+drawn only while it hangs nowhere, an uncut one never; six refusals; the dash 264 by the cut frame, over its limit
+without it).
+
+### What each mode showed (MAP=BLANK, the summary lines)
+
+`viewsDone=1 checks=21 failed=0` (MODE 1), `ruleDone=1 checks=54 failed=0` (2), `passesDone=1 checks=25 failed=0`
+(3), `blankDone=1 checks=11 failed=0` (4), `longWayDone=1 checks=16 failed=0` (5). MAP08 MODE 1 (51 lines) and MAP12
+MODE 1 (44 lines) print the same lines as with main's package (as sets: the order of ambusher lines and of a few
+checks in the same tics changes from run to run, with main's package too).
+
+1. **Views** (16 shots): the two blanks leaning, close; frame 101 before the cut, BLANK I in hand (status bar), 101
+   after the cut (BLANK I's shut back); BLANK I hung at 105, its leaf at the jamb, the shop through it; 101's opening
+   onto the pit, no leaf; frame 104 and its VIOLET plate, the cut (VIOLET's shut back, the VIOLET door in hand), VIOLET
+   hung at 103. **On the automap a spent frame and a cut blank's far side show as any frame's recess** (a notch 64
+   wide, 16 deep): nothing tells them from an empty frame.
+2. **The rule**, every point by real USE presses: B1 (labels, look, first line, one door at a time, not in the pool);
+   B2 refusals (RED hung in 102 by the test; the brass frame by script and by USE), the cut at 101 (line, args[0],
+   spent, the door's back, now in the pool); B3 at the spent frame with BLANK I, empty hands, RED, uncut BLANK II
+   (each refused, said 4 times); B4 hung at 105, linked both ways, walked both ways (out 79 in front of the other
+   frame, facing out), RED carried through, unhung (105 empty, 101 shut with BLANK I's back), walked into 101 and
+   stopped, hung again at 106 and walked, swapped into 102 for RED (still onto 101), walked both ways; B5 BLANK II cut
+   at 104 is VIOLET (args 104 5, its line, its look), refused at its own spent frame with VIOLET's name, hung at 103
+   and walked both ways; both cut and hung at once (102-101, 103-104), one taken down, the other stays.
+3. **What passes** (BLANK I cut at 101, hung at 105): a monster (a still zombie stepped by TryMove) 105 to 101 and
+   101 to 105, one crossing each; a hitscan and a rocket each way hit a dummy 120 past the other end, and nothing
+   passes with the blank down; a weapon's noise in the pit wakes an imp in the shop through the link and not with the
+   blank down (**with test scaffolding**: the lab's pit is joined to the shop by the gallery and the squeeze, so the
+   test makes the two-sided lines of the pit and the sectors next to it block sound for the two checks, 12 lines);
+   a lodger allowed frame 101 only (spent) stays inside 240 tics, one allowed 102 comes out at 102; a Stray door hung
+   in 102 opens onto 101 while BLANK I hangs nowhere (and is walked both ways, and shuts), has nowhere to open while
+   BLANK I hangs and RED hangs, and with RED leaning opens onto 201, not 101; a thief (args[1] 1) leaves uncut BLANK
+   II leaning before it (210 tics), the control takes the cut BLANK I (and hangs it in 102).
+4. **The walk** by the player's own moves: BLANK I taken, cut at 101, up the stairs, the drop, hung at 105, RED taken,
+   through BLANK I to the shop with RED, the hall, RED in the brass frame, the level ends (tic 861).
+5. **The long way**: BLANK I carried uncut into the pit and cut at 105 (the bad cut); hung at 106 (onto 105) to free
+   the hands, RED taken, swapped into 106 for BLANK I; through RED to the night room with BLANK I, the hall, BLANK I
+   hung at 101 (onto 105), through it to the pit, RED taken down from 106, back by 105 to the shop, the brass frame,
+   the level ends (tic 1411).
+
+### B5: what finds a far side by colour (a painted blank's far side is its frame, not 200 + colour)
+
+- `ajarmap.far_id(colour)` = 200 + colour and the solver's dash legs keyed by `200 + c`: the solver goes by the cut
+  frame (`_run`'s far map); a map's own legs for a painted blank must name its frame.
+- then.zs: `Placed` is true for args[1] 1..6, so a painted blank IS Placed: on a map with times FarAt gives its
+  FarCopy (args[0] + THEN_ID * t), copies a map never built for a cut frame; OldHang makes old selves for it.
+- the route board: `Lamp(800 + args[1], ...)` (ajar.zs BoardTick) lights the colour's lamp for the painted door; with a
+  real door of the same colour both drive the one lamp. Frame lamps (`600 + id`) use `Colour()`.
+- `DoorOf(colour)` (doomlab.zs and the tests) returns the first door of that colour: ambiguous with a real door of
+  the same colour.
+- `way_home`'s brass frame has args[1] = far_id(colour): ComeHome wants args[0] == 200 + colour, so a painted blank
+  never comes home there (a real RED does); `only` frames (args[4] 1, 5) compare FarAt with args[1] the same way.
+- the ambush causes 11..16 by `carried.Colour()`, MAP25's theatre (YELLOW_C), jigsaw.zs's reading, map24.zs's paint
+  and map34.zs's trim go by `Colour()`: a painted blank counts as that colour.
+- PlaceTex: a painted blank's frame shows AJDR<c> when nothing is open onto it; a real door of that colour has its own
+  far side, untouched.
+
+### B7: not built for (what the code would need)
+
+- **Times** (then.zs): `Placed`/`FarAt` exclude an unpainted blank (args[1] 14, 15) but take a painted one; a cut at
+  one time would need the frame spent at that time only or at all times (FarCopy, ClockedRefuses, OldRefuses and the
+  machine are not consulted by the cut); OldHang's old selves of a blank; GhostDoors (plate.zs) replay.
+- **Lifts**: a lift's frames carry a tag and ride with the car; a cut frame in a car would need its AjarSpentFrame
+  to ride too, and the car's links (chainHung) to know a spent frame.
+- **The nailer**: ShowDoor has the nailed sprites (AJBL, AJBM) but nothing was tested; a nailed uncut blank would
+  need a rule (it has no far side to show).
+- **The thief**: done for an uncut blank (never taken); a cut one is a door like any other.
+- `Colour()` clamps an unpainted blank's args[1] to 11 (TEN-YEAR) wherever code uses it: the frame lamps on a route
+  board, the ambush cause, jigsaw.zs; each would read a blank as the ten-year door.
+- **The solver** refuses times, an old door, a lift, a thief and a nailer with a blank on the map.
+
+### Departures from the brief
+
+- Frame 108 added in the pit (the allowed cure; see above).
+- MODE 3's noise checks need the test's sound-blocking scaffolding (the lab's level carries noise round by the gallery
+  and the squeeze).
+- MODE 5 plays the brief's long way (BLANK I hung at 101 onto the bad cut); the solver's shortest way out after the
+  bad cut uses the brass frame and is checked in blank_solve_check.py.
+- BlankTestDone (an inventory token): ajar_autotest is a server cvar, so setting it to 0 at the level's end takes
+  effect only after BLANK (its own next) has begun again; the token stops the test there.
+
+## The gate lab (built 2026-12-07)
+
+Built by a worker on Opus from the session's brief (the gate of MAP27's second version: three wide Doom leaves in a row
+of three frames flush, one opening in order; a spider mastermind that comes through the whole gate and stays in the
+hall; a wall of the hall burst AFTER while it lives), in branch `gate-lab`, on the hinge lab: map HINGE,
+`MAP=HINGE ./run.sh`. MAP27 itself is not touched. Files changed: tools/map_hinge.py (gate(): the hall, the row, the
+spare frame, the way in, the gatehouse, the far sides, the hole and the pocket AFTER, the leaves leaning),
+tools/gfx_hinge.py (make_gate: the leaves' pictures, the far sides' faces, the post, the rubble, the broken edge; all
+named AJG*), src/zscript/hinge.zs (the gate: its leaves' names and look, the posts, the refusal, the row closed to
+monsters, rule T, the burst wall; AjarGatePost, AjarGateTenant, AjarGateBones, AjarGateRubble), src/zscript/then.zs
+(company leaves the tenant alone: three calls of AjarHinge.GateNoCompany beside Map27.NoCompany),
+src/zscript/hingetest.zs (door[] to 12; MODE 17 and up to gatetest.zs), src/zscript/gatetest.zs (new: MODE 17..25),
+src/zscript.zs (its include), tools/smoke_HINGE_17..25.cfg.
+
+### The lab as built
+
+In MAP27's numbers (NOW, which is empty); the eve is x + 10240, AFTER x + 5120 (map_hinge.SHIFT). All of it lies south
+of Monster Condo (its south edge y -2496) and is built at both times unless said.
+
+| part | where | what |
+|---|---|---|
+| the way in | C1 (-176..448, -2448..-2368), east from Ajar's room's east wall; C2 (368..448, -3088..-2448), south into the hall | 80 wide, 128 high; the bend puts C1 out of sight of the hall |
+| the hall | (-320..448, -3600..-3088), ceiling 192 | Ajar's grey; light 208 on the eve, 150 AFTER |
+| the row | the hall's north wall, x -128..256: frames 107, 108, 109 (127..129 AFTER, 147..149 the eve), 128 wide each, flush | 128 high (fit), recesses to y -3072 and stubs 160 deep (to -2912) touching: one opening 384 wide and 16 deep with three portal lines at y -3072 |
+| the spare frame | the hall's west wall, y -3408..-3280: frame 116 (136 AFTER, 156 the eve) | 128 wide, 128 high, stub 160 |
+| the burst wall | the hall's east wall, x 448 | on the eve plain. AFTER: the hole, a sector (448..480, -3392..-3296), tag 952, 96 wide, ceiling at its floor while whole (its uppers unpegged from the ceiling: no seam); behind it the pocket (480..736, -3472..-3216), ceiling 144, light 112 |
+| the gatehouse | (-1664..-1152, -3200..-2688), 512 by 512, sky, ceiling 256 | ROCKRED1, RROCK09, SP_HOT1 across its north wall, a LAVA1 stripe across the floor at a slant (no damage), two tall red torches at the north corners |
+| the far sides | the gatehouse's south wall, x -1600..-1216: leaf 8's (308: 328 AFTER, 348 the eve), 9's (309), 10's (310), west to east | each 128 wide, 128 high, recess 16 (line at y -3216), stub 160, trimmed SUPPORT3 / FLAT23; in order leaf k in frame k carries (x, y) by (-1472, -144) |
+| the leaves | hinge doors 8 (left), 9 (middle), 10 (right): AjarDoor args (308 / 309 / 310, HINGE) | leaning on the eve: the left at (-192, -3584) and the middle at (320, -3584), against the hall's south wall; the right at (440, -2760) in C2 |
+| the tenant's place | the gatehouse at (-1408, -2840), 376 north of the middle far side | where a tenant appears (teleport fog), facing south |
+
+### The gate as built (hinge.zs, AjarHinge's gate)
+
+- **The leaves**: "the gate's left door", "the gate's middle door", "the gate's right door". Each is one third of one
+  picture, id's BIGDOOR5 three times across with Ajar's rusted iron over the three: an arch from the left jamb to the
+  right one, two riveted straps with spear tips at the outer edges only, a ring and boss in the middle third. Leaning
+  (AJGA, AJGB, AJGC, 128 by 128 in the world), in the hand (AJGH1..3), and shut on their far sides (AJGS1..3) the
+  thirds read left, middle, right without words; the three far sides shut side by side read as the whole gate (the
+  sheet, 15). A leaf hung in a frame of the row is not drawn (its actor stays hidden at the frame's mouth for USE);
+  hung in the spare frame it is drawn swung open as any wide door.
+- **Order**: the gate is whole on the eve when frames 147, 148, 149 hold leaves 8, 9, 10. Then the three portal
+  lines carry everything by the same (-1472, -144): one opening 384 wide, walked at every x and at a slant.
+- **The posts** (AjarGatePost: 16 wide, 128 high, solid, the strap's iron with rivets): eight are made at the first
+  tic, two at the row's seams (in the recess, 9 in front of the line) and two at the far sides' seams, at each time.
+  A row seam's post stands while both frames hold a door and the two are not leaves k, k + 1; a gatehouse seam's post
+  stands while both far sides are open and their two leaves do not hang side by side in order in the row. AFTER they
+  follow the old selves. Down they are hidden and not solid.
+- **Nothing in or out while a body is in the opening**: a door is not taken from, hung in or swapped in a frame of
+  the row, and no leaf is taken from or hung in any frame, while a living solid body (a monster or the player) has its
+  box within 24 of the frame's line or of the far side the door opens onto (the player who uses it: across the line).
+  Said: "Something is in the opening. / The door will not come off now." (or "will not go in now."). The test switch
+  gateNoRefuse turns it off.
+- **The row closed to monsters going out**: on the eve each of 147..149 blocks monsters (ML_BLOCKMONSTERS) unless a
+  living monster's box is across it at the start of the tic (one coming in).
+- **Rule T** (TenantTick): on the eve, when the gate is whole, no tenant lives, and the gate has been seen not whole
+  at some tic with no tenant alive since the last one came (gateSpent: cleared only when the gate is not whole and no
+  tenant lives; a break made while a tenant lives does not count, as tools/puzzle27v2.py has it: a killed tenant is
+  "waiting" only in a state where the gate is not whole; the coordinator, 2026-12-07), an AjarGateTenant (Doom II's spider
+  mastermind as id made it, a class of its own so that rule T and company know it) appears at the tenant's place with
+  a teleport fog. At most one ever lives.
+- **How it is brought through: its own chase at a lure** (Steer). The tenant chases an AjarLure (the door sense's
+  lure: shootable, no damage) that rule T moves: in the gatehouse to 168 in front of the middle far side; once there,
+  the tenant is slid sideways (TryMove, 4 a tic at most) until its middle is within 8 of the middle far side's middle,
+  and the lure goes 100 behind that line, so that Doom's own A_Chase walks it straight through (the middle three
+  across, 256 wide, in the 384 of the whole gate). In the hall the lure is 428 in front of the row until the tenant's
+  box is 40 clear of the row's line; then the lure goes and its target is the player: from then on it is Doom's
+  monster. While it comes it neither fires nor bites (each tic: reactiontime 4, its missile state turned back to
+  chase, the lure as its target), and AjarSense is taken from it. It waits in front of the middle far side, still,
+  while the gate is not whole or a body stands where it would come out.
+- **How it is kept in**: the row blocks monsters going out (above); the way in is 80 wide and the spare frame 128,
+  narrower than its 256; the burst wall on the eve is plain. It never left the hall in any trial (G3, G4).
+- **AFTER follows the eve at once** (HoleTick): while a tenant lives with its middle in the eve's hall, the hole AFTER
+  is open 112 high, its two faces show the broken edge (AJGHOLE, masked), five heaps of rubble lie at its foot (two on the hall's side, three on the pocket's) and the tenant's bones (id's SPID S) lie in the pocket 112 beyond it; else it is shut (its ceiling down to its
+  floor) and the dress gone. It never shuts on a body: while one stands in the hole the ceiling's move fails and is
+  tried again each tic; and it stays burst while a player has any of his box in the hole or in the pocket behind it,
+  until he is out on the hall's side (PlayerBehindWall; the coordinator, 2026-12-07), so nobody is shut in the
+  pocket. On the eve the wall is always whole.
+- **The tenant is not AFTER**: then.zs's company makes no stand-in and no corpse for it (GateNoCompany).
+
+### What each point showed (MAP=HINGE, default skill; MODE n: `MAP=HINGE MODE=n tools/smoke.sh`)
+
+The last run of every mode, 1 to 23 and 25, was on packages built from this branch with main merged (main at
+3c6dc14: the blank lab and MAP27's eve bodies); MODE 9, 11 and 24 (views) were run before that merge. After the two changes of the coordinator's (rule T's
+break, the pocket) MODE 19, 20, 21, 22, 25 and 1 were run again, with the .zs swapped into that package: as written
+here, 0 failed.
+
+- **G1, one leaf: MODE 17, 17 checks, 0 failed.** At the start the three leaves lean, their far sides walled
+  (gateLeavesAtStart). Each leaf alone in the spare frame (the gate not whole) links 156 with its own far side both
+  ways (g1Leaf1..3HungAlone); the player walks through onto its third in the gatehouse and back (g1Leaf1..3Through,
+  Back). With the right leaf in the spare frame, a spider mastermind 200 in front of the right far side: the engine's
+  sight is blind through it both ways, Ajar's door sight sees through it both ways (g1EngineSightBlind,
+  g1SpiderSeesThrough, g1PlayerSeesSpider). Pushed at the opening by script 12 a tic for 60 tics it stops 144 from the
+  far side's line, its box against the gatehouse's wall either side of the 128 recess (g1SpiderCannotComeThrough).
+  Set after the player for 300 tics it stays in the gatehouse and fires 0 times (it never sees him: the engine's sight
+  is blind through a door and Ajar's door sense works only for bodies of radius 31 or less); it walks about the
+  gatehouse towards where he is in the level's numbers (g1SpiderStaysInGatehouse). Its chaingun, fired by script at an
+  imp's image through the leaf, crosses and hits (g1SpiderShotCrosses: a trace crosses 1 portal); the player's shot at
+  its image hits it (g1PlayerShotCrosses).
+- **G2, the gate whole and out of order: MODE 18, 36 checks, 0 failed.** Whole: 147..149 link to 348..350 and AFTER
+  127..129 to 328..330 (the old selves), no post, the leaves not drawn (g2WholeLinks, g2WholeNoPosts,
+  g2WholeAfterOldSelves, g2LeavesNotDrawnInRow). Walked straight north at x -108, -65, -22, 21, 64, 107, 150, 193,
+  236 of the row and south back at the same nine places: 18 of 18 cross and come out at x - 1472 within 1.5
+  (g2WholeNorthAt*, g2WholeSouthAt*); at a slant across seam 1 and seam 2 both ways, shallow (20 degrees) across the
+  whole width, and back from the gatehouse across both seams: 7 of 7 cross. All six orders: the posts are those
+  expected and each frame links to its leaf's far side (g2Posts123..321). Out of order (the five other orders), at each
+  of the two seams: straight 2 left and 2 right of the seam, at a slant both ways, and from the gatehouse straight
+  and at a slant, 60 runs: 36 crossed, 24 stopped at a post (a straight walk at a seam whose post stands), none
+  trapped (g2OutOfOrderNobodyTrapped). Where a seam is in order (231's seam 1, 312's seam 2) the straight walks cross.
+- **G3, the tenant comes: MODE 19, 9 checks, 0 failed.** Four trials, the gate broken and made whole with the player
+  at the hall's west side, its east side, its south wall, and in C1 out of sight (g3OutOfSightReallyOut): a tenant
+  appears 1 tic after the gate is whole each time; its middle is across 2.9 to 3.9 s after it appeared, and it
+  is wholly in (its box 40 clear of the row) 4.1 to 5.1 s after, but for one trial in each of the three runs, which
+  took about 8 s and 9.3 s (with the player west, south, east once each: Doom's chase is random, and it lost time
+  beside the middle far side before it was lined up); 42 tics astride the line every time; it ends in the hall at x 64 (the middle) every time (g3TenantComesPlayer*). It does not go back: the player
+  standing 40 in front of the gate for 20 s, its box never came nearer the row than 40.4 (40.6 in the first run) (g3DoesNotGoBack). The
+  player walks out by C2 and C1: 20 s later it is in the hall (g3PlayerLeavesTenantStays). The player walks through
+  the gate into the gatehouse: 20 s later it is in the hall (g3PlayerInGatehouseTenantStays). 4 made, never 2 alive
+  (g3NeverTwoAlive).
+- **G4, the gate broken: MODE 20, 5 checks, 0 failed.** Its box 12 from the row's line beside the left frame, a real
+  USE at the left frame is refused: "Something is in the opening. / The door will not come off now."
+  (g4TakeRefusedBesideRow); moved away, the left leaf comes off by USE (g4TakenTenantAway). In the hall for good: 30
+  s with the gate broken, the player by the spare frame then before the gate (g4TenantInHallForGood). A second tenant
+  held astride (its middle 68 past the middle frame's line, its box from y -3268 to -3012 across it): the take is
+  refused (g4TakeRefusedAstride). The refusal off (the switch): the middle leaf comes off, 148 becomes a wall through
+  the tenant's box, and for 6 s it moves 0 and cannot step anywhere (stuck in the wall); hung again it walks free and
+  is wholly in within the next 6 s.
+- **G5, killed and again: MODE 21, 10 checks, 0 failed.** Killed by script (g5KilledByScript), none comes in 10 s while
+  the gate stays whole (g5NoOtherWhileWhole); broken and made whole, another comes and is wholly in
+  (g5AnotherComes); killed by the player's rockets from the hall's south-west, 31 to 36 rockets in three runs, one every 18 tics
+  (g5KilledByRockets); none in 10 s after (g5NoOtherAfterRockets); broken and made whole twice while one lives: no
+  second in 10 s (g5NoSecondWhileOneLives); that one killed with the gate whole all along: none comes in 10 s (the
+  breaks while it lived do not count: g5BreakWhileAliveDoesNotCount); then broken and made whole: another comes
+  (g5BreakAfterDeathCounts); most alive at once 1 (g5AtMostOneAlive).
+- **G6, AFTER: MODE 22, 18 checks, 0 failed; MODE 25, 2 checks, 0 failed.** At the start the wall AFTER is whole and
+  solid from the hall (the player stops at x 5552, 16 short) and from the pocket (5616) (g6WholeNeverLetIn,
+  g6WholeAtFirst*). A tenant let in while the player stands AFTER: the wall bursts in the very tic its middle enters
+  the eve's hall, 112 open, with 6 pieces of dress (g6BurstAtOnceWhileAfter, g6BurstDressed); nothing of it AFTER, no
+  stand-in, no corpse (g6TenantNotAfter). Burst: walked from the hall through the hole into the pocket and back
+  (g6BurstFromHall, FromPocket). Killed while the player is AFTER: whole within 2 tics, the dress gone, no corpse AFTER
+  (g6WholeAtOnceWhileAfter, g6KilledNotAfter), solid both ways again. The same with the player on the eve (burst 112,
+  whole). Killed while the player stands in the hole: the wall waits (36 tics in the test) and shuts the tic he is out
+  (g6HoleWaitsForBody, g6HoleShutsOnceOut). Killed while the player stands in the pocket (x 640): 3 s later the wall
+  is still burst, 112 open (g6PocketKeepsBurst); he walks west through the hole, and it shuts once he is out in the
+  hall (g6PocketShutsOnceOut). MODE 25: saved burst (a tenant in the hall), the tenant killed, loaded:
+  burst, 112, 1 alive, 6 pieces of dress (g6LoadKeepsBurst); saved whole, a tenant let in, loaded: whole, 0 alive
+  (g6LoadKeepsWhole).
+- **G7, the other frames: MODE 23, 13 checks, 0 failed.** With the three in the row the spare frame is empty and
+  walled; AFTER the row holds the three old selves in order, each linked to its far side AFTER (g7SpareEmpty,
+  g7OldSelvesAfterInRow). The middle taken by USE (g7MiddleTakenByUse) and hung in the spare frame: it opens onto its
+  third there, 148 is a wall, and the posts stand at the two gatehouse seams only (both times), not in the row
+  (g7MiddleInSpare, g7PostsGatehouseOnly); walked through onto the middle third and back (g7SpareToMiddleThird,
+  g7MiddleThirdBack); AFTER the spare frame holds its old self, linked to 329 (g7AfterSpareOld). AFTER, the old gate
+  whole: the player walks through the row into the gatehouse AFTER, at x - 1472 within 1.5, and back
+  (g7AfterThroughOldGate, g7AfterBackFromGatehouse); an old leaf there is "Rusted to its frame." (g7AfterOldLeafStays);
+  out of order on the eve, the posts AFTER follow (g7AfterPostsFollow); no tenant AFTER (g7AfterNoTenant).
+- **Views: MODE 24, 17 shots** (tools/smoke_HINGE_24.cfg). The leaves leaning; one leaf in the spare frame with a
+  mastermind beyond; the gate whole from the hall, straight and at a slant; out of order with its posts, far and near;
+  the tenant coming through the whole gate, astride, in the hall; AFTER the wall burst and whole, from the hall and
+  from the pocket; the gatehouse with the gate whole and shut; AFTER's row; out of order at a slant.
+- **The rest of the lab: as on main.** MODE 1: 30 checks, 2: 32, 3: 27, 4: 19, 5: 5, 6: 20, 7: 0, 10: 59, 12: 2,
+  13: 25, 15: 25, all 0 failed; MODE 14 and 16 their eight T3 runs each (damage across the door in 8 of 8); MODE 9 and
+  11 their 19 and 16 views. HINGE at load: 2206 lines, 458 sectors, 177 things (2064 / 416 / 162 at the flip lab);
+  TEXTMAP 445 KB. mapcheck of the lab's own map: 64 sectors, 27 things, 1 problem (main: 22, 12, 1; the same problem,
+  the AjarThen thing at 0, 0).
+
+### Departures and choices
+
+- **The tenant is brought through by its own chase at a lure, steered.** Its feet are Doom's A_Chase all the way; the
+  lab chooses where it walks to (the lure), lines it up by a sideways slide in front of the middle far side, and keeps
+  it from firing until it is wholly in. Not used: (a) AjarSense, the door sense every monster has (it needs a body of
+  radius 31 or less, and it follows a player it has seen through a door: it would fail the trial out of sight, and a
+  spider never fits it); (b) a scripted walk (SetOrigin a step a tic): sure, but not its own will and blind to bodies
+  in its way. The cost of the choice: it comes whatever the player does, even while he is AFTER, and it does not
+  answer fire while it comes (shot then it turns back to the lure next tic).
+- **"One picture" is the view through and the leaves' faces.** Hung, a leaf is open and shows the gatehouse, so in
+  order the three are one view 384 wide; out of order the view is shuffled by thirds. The picture on the leaves
+  themselves is seen leaning, in the hand, and on the far sides shut (from the gatehouse, the sheet's 15: the three
+  read as one gate). What reads badly: from the hall the shuffled view is hard to tell from the whole one (the
+  gatehouse is a red room with little to break across a seam: shots 03 and 05); the posts tell it. For MAP27, a
+  gatehouse with things that cross the seams (a picture on the far wall, a pattern on the floor) would show it.
+- **Leaves in the row are not drawn.** A 128 leaf swung open at a seam of a flush row would stand across its
+  neighbour's opening (the jigsaw lab's choice). The leaf's actor stays at the frame's mouth for USE.
+- **Posts at the gatehouse seams as well as the row's**, by the same rule seen from the far side; seen from the hall,
+  out of order the gatehouse's post stands right behind the hall's (shot 17: doubled posts).
+- **Nothing in or out while a body is in the opening** was added: without it a take with a body across a row line
+  makes the line a wall through the body, which is then stuck until the leaf is hung again (G4 measures it). It is the
+  same for the player.
+- **The burst wall follows the tenant's middle in the eve's hall**, not "has come through": a tenant held in the
+  opening with its middle on the hall's side already bursts it.
+- **The way in is 80 wide** (the brief: 64 to 128), with a bend so that C1 is out of sight.
+- **The hole AFTER is 96 wide and 112 high**, the dress is five heaps of rubble (two on the hall's side, three on the pocket's) and id's
+  spider corpse frame for the bones; AjarGateBones is not solid.
+
+### Not tested
+
+- Nothing was played by hand: every walk, take and hang is the tests' (real USE presses where named: G4, G7).
+- Skills other than the default; the mastermind's own fire at the player in the hall (the player has god mode in the
+  tests); rockets at it while it comes (G5 fires after it is in); a tenant killed astride the opening.
+- A leaf hung in one of the hinge doorways (1 to 4) on the eve: its far face AFTER is not managed (AfterFarFace counts
+  doors 1 to 5 only). Not part of the gate; noted for MAP27.
+
+### Playing it by hand
+
+`MAP=HINGE ./run.sh`. The start is Ajar's room on the eve. Out of its east wall the way in (C1 east, C2 south) leads
+to the hall; the left and middle leaves lean against the hall's south wall, the right one in C2. Hang them in the
+three frames of the north wall left to right (USE on a frame with a leaf in hand): the gate is whole and a spider
+mastermind appears in the gatehouse and comes through into the hall (it does not fire until it is wholly in). A
+rocket launcher is not in the lab: `give rocketlauncher; give rocketammo` (or god mode) to kill it. Hung out of
+order, the posts stand at the seams. The spare frame is in the hall's west wall. To see AFTER, hang the ten-year door in
+the 64 frame in the south wall of Ajar's room (141) and walk through: AFTER the same way in leads to the hall, whose
+east wall is burst, with the pocket behind it, while the tenant lives in the eve's hall, and whole otherwise; the row
+AFTER holds the leaves' old selves (rusted) where they hang on the eve.
 
 
 ## The quarter lab (built 2026-12-06)

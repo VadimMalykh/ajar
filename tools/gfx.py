@@ -1497,8 +1497,12 @@ def make_all():
     gfx_hinge.make(out)
     import gfx_eve27                                             # MAP27's eve: its own things (tools/eve27.py places them)
     gfx_eve27.make(out)
-    import gfx_jigsaw                                            # the jigsaw wall lab: the yard's far wall, floor, stripe
+    import gfx_eve27body                                         # ... its furniture's bodies (eve27.furn places them)
+    gfx_eve27body.make(out)
+    import gfx_jigsaw                                           # the jigsaw wall lab: the yard's far wall, floor, stripe
     gfx_jigsaw.make(out)
+    import gfx_blank                                             # the blank door lab: the blank leaves, their backs, plates
+    gfx_blank.make(out)
     import gfx_night                                             # the night lab: clocks, plates, shutters, the stand
     gfx_night.make(out)
     import gfx_quarter                                           # the quarter lab: the rig's plate, housing, trays, calendars
