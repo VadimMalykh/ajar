@@ -1370,7 +1370,7 @@ class AjarHandler : EventHandler
 		else if (d.IsClocked()) Say("The clocked door. Hung in a frame, it opens\nonto the same frame at the other time.");
 		else if (d.IsPair()) Say("A leaf of the " .. d.Label() .. " pair: it opens onto its twin,\nwherever that hangs.");
 		else if (AjarBlank.Uncut(d)) Say(AjarBlank.FIRST);     // (blank.zs)
-		else if (AjarHinge.IsFlip(d)) Say("The FLIP door. Hung, it opens onto ORANGE or TEAL:\neach time it is hung again, onto the other.");     // (the flip lab)
+		else if (AjarHinge.IsFlip(d)) Say(String.Format("The FLIP door. Hung, it opens onto %s or %s:\neach time it is hung again, onto the other.", AjarHinge.FlipName(1), AjarHinge.FlipName(2)));     // (the flip lab; MAP27)
 		else Say("You pick up the " .. d.Label() .. " door.");
 	}
 
