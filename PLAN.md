@@ -45997,3 +45997,23 @@ the same monster); the full package's build without AJAR_QUICK (the model was ru
   (MAP34), `failed=0` each. MAP27's tests ask `HoleDressWant()` for the dressing (MAP27 11, the lab's 6).
 - Still: through the gate from the hall the gatehouse's floor is a sliver (seen from 600 away through an opening 128
   high); the hole's 32 deep soffit (the hall's ceiling flat) shows grey at a close slant.
+
+**With the study (2026-12-07, the merge of `map27-door-tests`).** The study's branch (main's newest code with MAP28's
+hall, and the study: Doom's own things round a leaning door in the console room behind id's door 69) is merged in. Its
+subject, The Chasm's door, is no more since this stage: the gate's left leaf L leans in its place, against the study's
+west wall facing the way in (`map_vacant.LEAN[8] = (-32, -696, 0, 55)`; `eve27.study_lean` reads it, and the study's
+check prints "the gate's left leaf leans in the study at (-32, -696) (sector 55); the check: clear"). M stays at the
+store's aisle cross, R with door 3 on platform 31; the cave is bare. The log page on the desk is as Vadim picked it.
+- **The model**: `puzzle27v2` VARIANT BS (B with L in W), `puzzle27.py` on it: 201,858 states (150,086 without kills),
+  the way out in 10 door moves and 4 journeys (fewest 2 with 11), the secret way in 14 and the lever, 4 journeys;
+  nothing lost, nobody shut in, never without a way back to the eve; `ok=1` with kills and without. The same numbers
+  as B: on the eve the cave and W are joined by door 174's open arch, so a leaf in either is reached alike; the
+  shortest way out now reads "pick up a leaf in W" (the study), the secret way takes M in the store first and L in W
+  second, as before with L in CV.
+- **The tests**: CH, the leaf that opens doorway 3 onto The Chasm, is now L (MODES 1, 6, 8 to 12 and 14 fetch it from
+  the study by `ChasmLean` and `PoseFront`); MODE 1 walks by door 69's arch into the study for it, as the study's branch
+  walked for The Chasm's door; MODE 7 takes L there (`s9TakeTheLeftLeafInTheStudy`); MODE 6 checks the three leaves and
+  L in the study; MODE 14's door checks are the left leaf's (`stLeftLeaf...`), `stCaveBare` as it was. The gate's modes
+  move up one: 18 the gate, 19 the tenant, 20 refusal and again, 21 the burst wall, 22 save and load, 23 the views (the
+  study keeps 14 and 17). View 0 of 23 and view 11 of 9: the leaf in the study, first sight from door 69's arch.
+- Editor numbers: none used twice in `src/mapinfo.txt` after the merge (the study's 20330 to 20335).
