@@ -33,7 +33,8 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
-MAP01 to MAP16: nothing owed but the four new doors of "New doors in maps 8 to 13", below (01 to 10 were
+MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
+door's later uses if they fall in these maps) (01 to 10 were
 reworked after play, as MAP31 was: its one item is under "MAP31"
 below; 11 to 16 were built from their
 outlines, and what was dropped there is written as dropped). MAP12 to MAP16 wear MAP11's look with props of their
@@ -56,8 +57,10 @@ that map, in a part added for it where that keeps the old proof whole.
   build-in in map08"; the design was told to him as the worker began, not answered): the fitting shop, a room
   sealed for doors off the showroom, where the BLANK door, cut at one of two frames and hung in the other, beats a
   grille that a lever sends up for three seconds, with key 4 behind it ("MAP08: the blank door in the fitting
-  shop (built 2026-12-07)", at the end; 13 door actions; without the blank door no solution). **MAP08 owes nothing
-  but his play.** The door as the lab has it is Claude's (Fable's) design, which he played in the lab ("blank is
+  shop (built 2026-12-07)", at the end; 13 door actions; without the blank door no solution). **Played by him the
+  same day: "Blank door works ok in map08". MAP08 owes nothing**; the item stays for its notes, which the next level
+  with a blank door needs, and for what follows from his play: "the blank door used", the next item. The door as the
+  lab has it is Claude's (Fable's) design, which he played in the lab ("blank is
   working") and did not otherwise answer:
   - *The cut leaves the door in the hand*: USE at an empty plain frame with an unpainted blank makes that frame its
     far side and the door stays carried (hung in its own far side it would lead nowhere, and a shut leaf there would
@@ -90,6 +93,47 @@ that map, in a part added for it where that keeps the old proof whole.
   `no_stray` in its PUZZLE and its frames kept out of the Stray pool in the game (`AjarHandler.SealedPlace`); the
   solver takes a list of timed runs (`dash`); it does not model a Stray door's draw into the place where the player
   stands with a door in hand.
+- **B: the blank door used, in a couple of later maps.** Vadim, 2026-12-07, with MAP08's new version played: "Ok
+  Blank door works ok in map08, but it's mostly for teaching. Let's add this to couple later maps as part of a
+  puzzle, so we not only teach but also use it. Add to "owed" plans, don't start development yet." Owed only: which
+  maps is not chosen, nothing is designed, nothing is built. In each of them the blank door is a piece of the level's
+  own puzzle (no solution without it, and the choice of the frame to cut is the player's), not a room for learning
+  it. MAP29's answer ("Across the maps", below) is another thing and stays owed by itself: these come between MAP08
+  and it, so that MAP29 explains a door the player has worked with. As with the others: a design to him first, then
+  a new version of the map.
+  *Claude's (Fable's) notes for whoever takes it up; not read by Vadim, nothing agreed:*
+  - *What is the blank door's own, so that the use is not the Pair's again.* From MAP11 on the player has the Pair,
+    which also joins two frames of his choice. What the blank has and the Pair has not: (1) **marked in passing**: one
+    door, cut at X and still in the hand, carried on by a way that cannot be walked back with a second leaf (a drop,
+    a run against a clock, a line that runs out and never in) and hung at Y; MAP08's shop is this in small, and
+    there either order of the two frames works. (2) **For good, with fewer blanks than places wanted**: which place
+    to keep. (3) **The frame it spends**: one frame less for the other doors, and a frame shut for good to whatever
+    walks the frames (a lodger, a thief's hanging, a Stray door's draw). (4) **Paint**: cut at a painting frame it
+    counts as that colour wherever code goes by `Colour()` (the lab's B5 lists where, and where it does not: a brass
+    frame and an `only` frame). A use that a Pair would do as well teaches nothing new.
+  - *Which maps can take it, and at what cost.* The solver and the code refuse a blank beside a thief, a nailer, a
+    lift or times ("The blank door lab", B7). So: MAP09 and MAP16 have a thief, MAP12 and MAP14 a lift, MAP21 to
+    MAP28 times (that is the second lab, which MAP29's outline needs anyway: a blank in one of 21 to 25 would be
+    built on it, not before it). Free of all four: MAP10, 11, 13, 15, 17, 18, 19, 20 (18 and 19 are proved by their
+    own measure, not by the solver's states). This is from a count of words in the generators and their opening
+    notes, not from a reading of the levels.
+  - *First thought: MAP10 and MAP18.* **MAP10 "All Change"**: the town's last level, two maps after the lesson, and
+    with no door of its own since the repainter went. The bus's empty frames 2 and 7 are "a line of your own": a
+    blank is a line to a place no line runs to, made once and kept. Its catches are ways that go one way: the
+    museum's cellar and the dome are left by a hole no door fits through, the depot's gate lets out and never in
+    ("marked in passing"). To
+    reckon with there: the Stray doors (a cut blank's frame is in the pool while the blank hangs nowhere; MAP08's
+    `SealedPlace` where that could lose something), the lodgers in the bus's empty frames, and the route board,
+    where an unpainted blank reads as the ten-year door (`Colour()`: the mend the MAP08 item names falls due here).
+    **MAP18 "Time and Motion"**: MAP08's use grown up, a shortcut cut to measure against a clock, in the level whose
+    one measure is the stopwatch. Every frame there is reached on foot with no door hung, so no cut can lose and
+    the lab's first worry (stuck states) does not arise; what is left is the real question, where to cut. Its run
+    has to be made to need it (now it does not).
+  - *In a map built on the Pair's rope* (MAP11 first of all: VIOLET out of the archive) a blank does with one leaf
+    what the lesson asks two for. Wherever a blank goes into a map from 11 on, the old steps must still need what
+    they needed: the proof with the blank and without each old door, not only without the blank.
+  - The lab's two blanks are chalked I and II and MAP08's is plain BLANK with the I still on its leaf: a map with
+    one blank keeps MAP08's; a map with two has the lab's names.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
@@ -679,6 +723,11 @@ One item at a time, each a task of its own, struck above when it is merged.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
    wait at 0:05 (small, can go at once); room 5 for two later selves (his choice of the way first); the later
    self seen through the window (after room 5, since what room 5 shows depends on it).
+11. Added 2026-12-07 (Vadim, MAP08's blank door played: "so we not only teach but also use it"; no place in the
+   order yet, "don't start development yet"): the blank door as part of the puzzle in a couple of later maps
+   ("New doors in maps 8 to 13", above: "the blank door used"). First the maps (his to say; Claude's first thought
+   is MAP10 and MAP18), then a design to him for each, then a new version of each map; before MAP29's design, which
+   then answers a door that has been used.
 
 ## Pitch
 
