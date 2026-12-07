@@ -180,6 +180,7 @@ class Map27Test : HingeTest
 	// before leaf n's far side (its front 48 out: y -960 L, -1088 M, -1216 R), and back
 	string GateToCorridor(int n) { return String.Format("-860,%d;-860,-768;-1000,-768;-1110,-772", -960 - 128 * (n - 8)); }
 	string CorridorToGate(int n) { return String.Format("-1000,-768;-860,-768;-860,%d", -960 - 128 * (n - 8)); }
+	double GateFrontY(int n) { return -960 - 128 * (n - 8); }      // (where CorridorToGate(n) ends)
 	// the south-east hall (MAP10's numbers: x 831..1984, y -860..733; the closets' block x 1090..1730, y 270..520), the
 	// corridor west of it to the Flip's PINK side (x 380..831, y -382..-191), the row's frames k 1..3 in its east wall
 	// (y 256, 128, 0 their middles), the pocket behind the burst wall (x 2016..2304, y -656..-272; the hole x 1984..2016,
@@ -613,7 +614,7 @@ class Map27Test : HingeTest
 		GoK("eveTheLedgesOut", GateToCorridor(CH) .. ";" .. Ledge(), 2, 1100, -2944, 448);
 		if (At()) TakeOnPlatform(mo, door[3]);
 		if (At()) Check("m7TakeXOnPlatform31", h.carried == door[3], SaidNow());
-		GoK("eveTheLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, -1088);
+		GoK("eveTheLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, GateFrontY(CH));
 		Walk(mo, "eveChasmToW", EX + CH, EF + 3, 30);
 		// 8: door 3 hung in doorway 1, taking the night room's door: the yard opens onto XA (door 3's far side)
 		if (At()) UseLeaf(mo, door[4]);
@@ -659,7 +660,7 @@ class Map27Test : HingeTest
 		}
 		Walk(mo, "eveFarIntoTheHall", DK_E, EX + 2, 30);
 		Walk(mo, "eveHallBackToTheChasm", EX + 2, DK_E, 30);
-		GoK("eveTheLedgesBackAgain", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, -1088);
+		GoK("eveTheLedgesBackAgain", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, GateFrontY(CH));
 		Walk(mo, "eveChasmToWAgain", EX + CH, EF + 3, 30);
 		// the ten-year frame back to AFTER (put down in the start room)
 		if (At()) PoseAt(mo, TEN_E, 48);
@@ -679,7 +680,7 @@ class Map27Test : HingeTest
 		if (At()) Check("afterBlueCardTaken", mo.CountInv("BlueCard") > 0, Where(mo));
 		// back: the hall through the Flip's old self to The Chasm (put down before its side), the ledges, doorway 3 by USE
 		Walk(mo, "afterHallToTheChasm", AX + 2, DK_A, 30);
-		GoK("afterTheLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 1, 1100, -860, -1088);
+		GoK("afterTheLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 1, 1100, -860, GateFrontY(CH));
 		if (At()) UseAt(mo, AX + CH, 32);
 		if (Seg(40) && tt == 39) Check("afterD3OpensFromTheChasm", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AX + CH, AF + 3), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AX + CH));
 		Walk(mo, "afterChasmToWByD3", AX + CH, AF + 3, 30);
@@ -2443,7 +2444,7 @@ class Map27Test : HingeTest
 		GoK("warEveLedgesOut", Ledge(), 2, 900, -2944, 448);
 		if (At()) TakeOnPlatform(mo, door[3]);
 		if (At()) Check("warTakeTheExitsDoor", h.carried == door[3], SaidNow());
-		GoK("warEveLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, -1088);
+		GoK("warEveLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, GateFrontY(CH));
 		Walk(mo, "warEveOutWithTheExitsDoor", EX + CH, EF + 3, 30);
 		if (At()) Check("warExitsDoorInTheOctagon", h.carried == door[3] && TimeOf(mo) == AjarHinge.EVE && !InChasm(mo, 2), Where(mo));
 	}
