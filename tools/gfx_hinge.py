@@ -48,6 +48,15 @@ hinge lab with two far sides, ORANGE (its first) and TEAL (its second), drawn as
   AJFTO, AJFTT   texture and flat: the surround of the far sides' recesses, ORANGE and TEAL (as gfx.py's AJTRn)
 ORANGE and TEAL are the colours of the Pairs (MAP12, MAP20, MAP32: gfx.PAIR_COLOURS); the Flip takes the same two
 paints (the brief's), and its leaf is told from a Pair's by the halves, the pointer and its glyph.
+MAP27's Flip (the second version's stage (a), 2026-12-07: PLAN.md "MAP27, the second version, stage (a)"; hinge.zs
+FlipSprite, FlipTex), in place of its GREEN and PINK doors: the same drawing (make_flip, FLIP27) in GREEN (its first
+side, the store) and PINK (its second, the south-east hall), gfx.DOOR_COLOURS' 3 and 6, the Institute's own doors':
+  AJFH, AJFI A0  leaning and in the hand, GREEN or PINK next (as AJFA, AJFB)
+  AJFK, AJFV A0  hung, onto GREEN or PINK (as AJFC, AJFD); AJFW, AJFX A0 ten years old (as AJFE, AJFG)
+  AJFP5..8       their patches
+  AJFS3, AJFS4, AJFO3, AJFO4, AJFQ3, AJFQ4   as AJFS1 ... AJFQ2, every one drawn 128 by 128 (XScale 0.5, YScale 0.75):
+                 MAP27's far faces are hinge doorways' (map_hinge.hinge_faces), unscaled, as AJHIB7's
+  no surround of their own: the store's and the hall's recesses stay as built
 """
 import random
 
@@ -117,12 +126,19 @@ def make(out):
                    f'\tPatch "AJDR{c}", 0, 0\n}}\n')
     out["textures/AJHSEAL.png"] = seal().png()
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
-    make_flip(out)
+    make_flip(out)                                      # the flip lab's
+    make_flip(out, **FLIP27)                            # MAP27's
     make_gate(out)
 
 
 # --- the Flip door (the flip lab) ------------------------------------------------------------------------------
 FLIP = {1: (230, 120, 40), 2: (40, 170, 160)}       # ORANGE (the first side), TEAL (the second): gfx.PAIR_COLOURS
+# make_flip's two sets: the colours (side 1, side 2), the sprites (leaning next 1, next 2, hung 1, 2, old 1, 2), the
+# first patch number, the textures' numbers (side 1, side 2), every texture 128 by 128 (MAP27's), the surrounds
+FLIP_LAB = dict(colours=FLIP, sprites=("AJFA", "AJFB", "AJFC", "AJFD", "AJFE", "AJFG"), patch=1, tex=(1, 2), wide=False,
+                trims=True)
+FLIP27 = dict(colours={1: (60, 170, 80), 2: (240, 120, 180)},      # GREEN, PINK: gfx.DOOR_COLOURS 3, 6
+              sprites=("AJFH", "AJFI", "AJFK", "AJFV", "AJFW", "AJFX"), patch=5, tex=(3, 4), wide=True, trims=False)
 FLIP_BRASS, FLIP_INK = (232, 196, 92), (70, 50, 20)
 
 
@@ -135,12 +151,12 @@ def flip_glyph(im, cx, cy, c):
             im.rect(tip - d * k, y - k, tip - d * k + 1, y + k + 1, c)
 
 
-def flip_leaf(nxt):
+def flip_leaf(nxt, colours=FLIP):
     """Leaning and in the hand: the two halves, and the brass pointer on the half that comes next (1, 2)."""
     from gfx import shade
     im = Img(64, 96)
     for half, (x1, x2) in ((1, (0, 32)), (2, (32, 64))):
-        base = FLIP[half]
+        base = colours[half]
         dim = 1.0 if half == nxt else 0.72
         im.rect(x1, 0, x2, 96, shade(base, dim))
         for y1, y2 in ((8, 44), (52, 88)):
@@ -161,10 +177,10 @@ def flip_leaf(nxt):
     return im
 
 
-def flip_hung(side):
+def flip_hung(side, colours=FLIP):
     """Hung, opening onto `side`: the leaf in its colour, a tab of the other colour, the Flip's glyph."""
     from gfx import shade
-    base, other = FLIP[side], FLIP[3 - side]
+    base, other = colours[side], colours[3 - side]
     im = Img(64, 96, base)
     im.frame(0, 0, 64, 96, shade(base, 0.45), 3)
     for y1, y2 in ((8, 44), (52, 88)):
@@ -201,21 +217,28 @@ def flip_aged(im, seed):
     return im
 
 
-def make_flip(out):
+def make_flip(out, colours=FLIP, sprites=FLIP_LAB["sprites"], patch=1, tex=(1, 2), wide=False, trims=True):
+    """One Flip's pictures (the module's docstring): the lab's by default, MAP27's by FLIP27."""
     from gfx import shade
-    out["sprites/AJFAA0.png"] = flip_leaf(1).png(grab=(32, 96))
-    out["sprites/AJFBA0.png"] = flip_leaf(2).png(grab=(32, 96))
-    tex = ["\n// The Flip door (tools/gfx_hinge.py, make_flip): seen shut on a line, the hung leaf\n"]
-    for k, (spr, side, old) in enumerate((("C", 1, False), ("D", 2, False), ("E", 1, True), ("G", 2, True)), 1):
-        im = flip_hung(side)
+    out[f"sprites/{sprites[0]}A0.png"] = flip_leaf(1, colours).png(grab=(32, 96))
+    out[f"sprites/{sprites[1]}A0.png"] = flip_leaf(2, colours).png(grab=(32, 96))
+    num = dict(zip((1, 2), tex))
+    scale = "\tXScale 0.500000\n\tYScale 0.750000\n"
+    lines = ["\n// The Flip door (tools/gfx_hinge.py, make_flip): seen shut on a line, the hung leaf\n"]
+    for k, (spr, side, old) in enumerate(((sprites[2], 1, False), (sprites[3], 2, False), (sprites[4], 1, True),
+                                          (sprites[5], 2, True)), patch):
+        im = flip_hung(side, colours)
         if old:
             im = flip_aged(im, 900 + side)
-        out[f"sprites/AJF{spr}A0.png"] = im.png(grab=(32, 96))
+        out[f"sprites/{spr}A0.png"] = im.png(grab=(32, 96))
         out[f"patches/AJFP{k}.png"] = im.png()
-        name = f"AJF{'O' if old else 'S'}{side}"
-        tex.append(f'WallTexture {name}, 64, 96\n{{\n\tPatch "AJFP{k}", 0, 0\n}}\n')
+        name = f"AJF{'O' if old else 'S'}{num[side]}"
+        lines.append(f'WallTexture {name}, 64, 96\n{{\n{scale if wide else ""}\tPatch "AJFP{k}", 0, 0\n}}\n')
         if old:
-            tex.append(f'WallTexture AJFQ{side}, 64, 96\n{{\n\tXScale 0.500000\n\tYScale 0.750000\n\tPatch "AJFP{k}", 0, 0\n}}\n')
+            lines.append(f'WallTexture AJFQ{num[side]}, 64, 96\n{{\n{scale}\tPatch "AJFP{k}", 0, 0\n}}\n')
+    out["textures.txt"] = out["textures.txt"] + "".join(lines).encode()
+    if not trims:
+        return
     for side, tag in ((1, "O"), (2, "T")):
         rgb = FLIP[side]
         t = Img(64, 64, shade(rgb, 0.7))
@@ -224,8 +247,6 @@ def make_flip(out):
             t.rect(0, y, 64, y + 1, shade(rgb, 0.4))
         out[f"textures/AJFT{tag}.png"] = t.png()
         out[f"flats/AJFT{tag}.png"] = t.png()
-    out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
-
 
 # --- the gate of three leaves (the gate lab, 2026-12-07; PLAN.md "The gate lab (built 2026-12-07)"; hinge.zs Gate*) ---
 # Three hinge doors (8 left, 9 middle, 10 right) that are one gate: each leaf is id's BIGDOOR5 (wood and iron, by name

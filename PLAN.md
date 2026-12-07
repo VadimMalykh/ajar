@@ -384,8 +384,13 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: ~~the gate
   lab on HINGE~~ (**built 2026-12-07**: "The gate lab", at the end; the gate, the tenant by rule T and the burst wall
   work on the lab map; for the level it asks a gatehouse whose far wall or floor has a picture crossing the seams,
-  since a shuffled gate is told from a whole one by the posts alone), then the Flip, the gate, the tenant with the
-  secret way.
+  since a shuffled gate is told from a whole one by the posts alone), then ~~the Flip~~ (**stage (a) built
+  2026-12-07**: "MAP27, the second version, stage (a)", at the end: the Flip (GREEN, the store | PINK, the hall) in
+  place of GREEN and PINK, doorway 2 walled, VIOLET in doorway 1; way out 10 moves and 4 journeys, **the secret still
+  the shorter way, 6 + lever, until stage (c)**; not seen by Vadim yet), the gate, the tenant with the secret way.
+  Left by stage (a): the Flip's old sides AFTER read as doors only up close (dark boards in dark rooms); YELLOW leans
+  half before the far doorway on the platform; doorway 1 can stand open AFTER after the Flip's old self held it open
+  (as GREEN's did).
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
@@ -44420,3 +44425,112 @@ clocked door (it leans by the start) through 101 at 6.00 (THE DOOR's shutter up)
 the deck stands: cross it into the far tower, hang the clocked door in 102 and come out THEN beside the lever. Pull
 it: both decks fall (NOW's company with it). Out by the south wall, the yard: BLUE on the stand, the wicket in the
 east wall for empty hands. Fall into the ravine and walk to either end to get out.
+
+## MAP27, the second version, stage (a): the Flip door, doorway 2 walled (built 2026-12-07)
+
+The first of the three stages of "the outline after the model" (variant B, Vadim's "Ok, yes let's remove one
+doorway"). Built by Claude on Opus in task `map27-flip`. The gate (stage b) and the tenant (stage c) are not here;
+the secret way is still the found door's.
+
+**What was built.**
+- **The Flip replaces GREEN and PINK.** One 128 wide door (hinge door 6, `AjarHinge.FLIP`) with two far sides: GREEN,
+  the store (doorway 1's far face 321 / 341, its first side) and PINK, the south-east hall (doorway 2's far face as
+  was, 322 / 342). The flip lab's rule unchanged: every hang opens onto the next side and turns next; taken down,
+  nothing changes; AFTER its old self opens onto the side it was left on; the side not opened onto is a wall at both
+  times (AJFS3 / AJFS4 on the eve, AJFO3 / AJFO4 AFTER, with AJFQ3 / AJFQ4 as id's door on top). Its lines: "The FLIP
+  door opens onto GREEN." / "Hung again, it will open onto PINK." It leans in XA at (-1344, -880), where GREEN leaned.
+- **The lab's code and art generalised by map, HINGE as before.** `hinge.zs`: `FlipA()` / `FlipB()` (the lab's 6 / 7,
+  MAP27's 1 / 2), `FlipName` (ORANGE / TEAL, GREEN / PINK), `FlipTex` (the lab's AJFS1/2, MAP27's AJFS3/4 ...),
+  `FlipSprite` (the lab's AJFA..AJFG, MAP27's AJFH, AJFI, AJFK, AJFV, AJFW, AJFX); `AfterSector` holds doorway 1's (or
+  the hall's recess) door sector open AFTER while the Flip's old self opens onto that side. `tools/gfx_hinge.py`:
+  `make_flip` takes the set (`FLIP_LAB`, `FLIP27`: green (60,170,80) and pink (240,120,180), 128 wide like MAP26's wide
+  doors, no trims). The lab's 14 pictures and its texture lines are byte for byte main's (compared).
+- **Doorway 2 is walled** (`tools/map_vacant.py` `hall_side`): its yard side, the vestibule 64, is cut away at both
+  times; lines 189 / 199 / 185 are the yard's south wall unbroken, offsets 0 / 96 / 224 AFTER (ASHWALL4; on the eve
+  look27's AJIEX3 laid on as its neighbours); doorway 2's frame face (132 / 152) is gone; its far face 202 is the
+  Flip's PINK side (322 / 342), its door sector 65 a recess open at both times, 32 deep. id's slow strobe in the yard's strip before that wall took its
+  dark from the vestibule; with the vestibule gone Doom strobes such a sector down to black, so it is taken off (the
+  strip is steady at 192).
+- **VIOLET starts hung in doorway 1** (the night room's door; AFTER its old self, id's door wearing BIGDOOR6, onto the
+  night room).
+- The eve's dressing: the table's rows that kept clear of door 1's and door 2's leans keep clear of the Flip's lean
+  (`tools/eve27.py` G6, G13 comments; door 2's old place (544, 1600) kept clear as it was); nothing in the eve's notes
+  or signs names doorway 2, GREEN or PINK.
+
+**The model** (`tools/puzzle27.py`, the build's lines): states 77761; the way out in 10 door moves, 4 journeys
+through the ten-year door (4 also at the fewest: the yellow card and the blue lie on the Flip's two sides); the secret
+way in 6 and the lever (4 journeys); lost 0 and 0; shut in 0; never AFTER without a way back 0; 8 layouts at the end;
+`ok=1`. Every end layout needs the blue card; none needs no card. With id's back passages open (not built) it would
+be 116697 states, 7 moves, 11 lost.
+
+**The shortest way out, in plain steps.**
+1. AFTER, the start room: take the ten-year door, hang it in its frame, go through to the eve.
+2. Eve: through VIOLET in doorway 1 into the night room, the passage, XB, XA; take the Flip. Back to the night room;
+   hang the Flip in the bare doorway (the brass frame's twin): "The FLIP door opens onto GREEN." Back through VIOLET
+   to the yard, through the ten-year door to AFTER.
+3. AFTER: doorway 1 (VIOLET's old self) into the night room, the Flip's old self in the brass frame into the store;
+   the yellow card in bay 32; switch 999, id's teleporter 1011 to the cave's ledge; out by door 174 from inside; the
+   ten-year door to the eve.
+4. Eve: The Chasm's door from the cave, hung in doorway 3; through it, the ledges to the far platform, take YELLOW
+   (the exit's door); back; hang YELLOW in doorway 1 (VIOLET comes off); through it to XA, XB, the night room; hang
+   VIOLET in the bare doorway (the Flip comes off); back to the yard, through The Chasm to the far platform; hang the
+   Flip in the far doorway: hung again, it opens onto PINK. Back; the ten-year door to AFTER.
+5. AFTER: doorway 3 with the yellow card into The Chasm, the ledges, the Flip's old self in the far doorway into the
+   hall: the blue card; back the same way; doorway 1 (YELLOW's old self) into XA, blue door 148, XB, door 152, the
+   night room: VIOLET's old self stands in the brass frame: through it, the level ends.
+
+**The secret way**: as 1 and 2; AFTER doorway 1, the night room, the Flip's old self into the store, the teleporter,
+the cave: take the found door, out by door 174; on the eve hang it in its frame's twin in the cave, the found room,
+the lever; AFTER again the night room, the store, the teleporter, the found door's old self, the gate: MAP34.
+
+**Tests** (`src/zscript/map27test.zs`; all `failed=0`; old = main's before this task):
+- MODE 1: 85 checks (old 55): the model's way above by real USE from the first tic; the Flip's first hang (in the
+  bare doorway: onto GREEN, its line, PINK a wall at both times, the old self AFTER onto the store), taken down
+  (nothing changes), hung again in the far doorway (onto PINK, GREEN a wall at both times, the old self onto the
+  hall); VIOLET in doorway 1 at the start; the level ends (`levelExited=1`). id's zombieman standing in bay 32's
+  64 wide mouth is killed by script before the walk in (the tests' player does not fight).
+- MODE 2: 38 (old 29): AFTER at the start; doorway 2 gone (no frame face, no frame) and its place a wall at both
+  times laid on as its neighbours, walked into: stopped; the Flip's two sides walls at both times; no card can be had.
+- MODE 3: 52 (old 55): the rules with the Flip: carried AFTER nothing comes off; its sides no USE while it hangs
+  nowhere; the ten-year frame stops it; in doorway 1 (hung again: onto PINK, no card asked), in doorway 3 (onto GREEN,
+  the yellow card from both faces), in the brass frame (onto PINK, no way out); two of the model's end layouts out
+  with the cards.
+- MODE 4: 61 (old 61). MODE 5: 15 (old 15): the monster that opens an old door and follows now goes through the
+  Flip's old self in doorway 1 onto the store (see below). MODE 6: 69 (old 69): the Flip is the wide door on the
+  ledges; swapped back it is hung again, onto PINK. MODE 7: 65 (old 60): the model's secret way, `levelEndsToTheSecret`
+  MAP34. MODE 8: 11 (old 14): the model's end layout by script (the Flip hung twice in the far doorway), out with the
+  cards; the level ends.
+- MODE 9: 111 shots (old 111), its views retargeted (VIOLET in doorway 1, doorway 2's place, the Flip). MODE 10: 18
+  (old 18), with `ajar_chasm_music` 1 and 0. MODE 11: 43 at `+skill 1` and at `+skill 3` (old 43). MODE 12: 4 shots
+  (old 4). MODE 13: 54 shots (old 54).
+- New MODE 15 (`tools/smoke_MAP27_15.cfg`): 3 checks: the Flip hung twice (onto PINK, in the far doorway), saved, hung
+  again in the brass frame, loaded: side, next, frame, far and hang count as saved, faces at both times; hung again
+  it turns on (onto GREEN).
+- New MODE 16 (`tools/smoke_MAP27_16.cfg`): 31 views of the Flip, doorway 2's place and VIOLET (the contact sheet).
+- HINGE, with this branch's code (main's gate lab merged): MODE 1: 30, 2: 32, 3: 27, 4: 19, 5: 5, 6: 20, 10: 59, 12: 2,
+  13: 25, 15: 25, 17: 17, 18: 36, 19: 9, 20: 5, 21: 10, 22: 18, 23: 13, 25: 2, `failed=0` each: main's counts.
+
+**Differences from the brief, and why.**
+- MODE 5's monster follows through the Flip's old self in doorway 1 onto the store, not through VIOLET's old self
+  onto the night room: a monster chases by the map's coordinates, not through a portal, and the night room lies
+  south-west, away from doorway 1 in the yard's north side; the imp opened the door and walked off from it. In play
+  the same: AFTER's monsters do not follow the player through doorway 1 into the night room.
+- The outline gave B as "10 moves with 4 journeys or 11 with 2"; stage (a)'s model finds no way with fewer than 4
+  journeys (its fewest is 4, with 10 moves).
+- Old counts that fell (MODE 3 55 to 52, MODE 8 14 to 11) are checks of GREEN and PINK as two doors that have no
+  counterpart with one door.
+
+**What reads badly** (the sheet, MODE 16).
+- AFTER, a doorway's door sector held open while the Flip's old self opens onto its side (doorway 1 while the Flip is
+  in the brass frame onto GREEN) is not shut again when the hold ends: with the Flip later hung in doorway 1 itself
+  AFTER doorway 1 stands open until a USE runs id's door again. main had the same with GREEN.
+- The PINK side seen from the hall AFTER and the GREEN side from the store AFTER are dark rusty boards in dark rooms:
+  they read as doors only close.
+- YELLOW leans on the far platform right before the far doorway, so from the platform the Flip hung there is half
+  behind it (view 22 is taken between the two).
+- The yard's south wall AFTER is id's ASHWALL4 in a dim corner: plain, but nothing says a doorway was there (as
+  asked).
+
+**Not checked**: the main package's build without AJAR_QUICK (it built with it, the model's lines as above); MODE 1
+at skills other than the default;
+the Flip's sprite at every angle while hung (seen at the front and at two slants).

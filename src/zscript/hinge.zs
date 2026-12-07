@@ -71,6 +71,13 @@
 // half that comes next (AJFA, AJFB); hung, the side's colour with a tab of the other (AJFC, AJFD); its old self AFTER
 // the same ten years old (AJFE, AJFG); as a Doom door AFTER (MOVED) AJFQn on its face, AJFOn at its far face. Its name
 // "FLIP"; its line when hung (SaysFlip) says what it opens onto now and what next time.
+// MAP27, the second version's stage (a) (PLAN.md, "MAP27, the second version, stage (a): the Flip door, doorway 2
+// walled", 2026-12-07): the Flip in place of GREEN and PINK. Its two sides there are doorway 1's far face (the store:
+// FlipA() 1, line 301 + 20 t) and doorway 2's (the south-east hall: FlipB() 2, 302 + 20 t; doorway 2's frame face is a
+// wall now, map_vacant.py), named GREEN and PINK (FlipName), its pictures and faces MAP27's own (FlipSprite, FlipTex:
+// tools/gfx_hinge.py make_flip's second set). Doors 1 and 2 are no more there, so doorways 1 and 2's far faces are the
+// Flip's alone (FlipFaces; AfterFarFace passes them by), and doorway 1's door sector behind the store's side is held
+// open AFTER while that side is a way (AfterSector, as it was for door 1's own far face).
 // The switch "stands open" (standOpen, a bit per door number; 0 in every level, set only by the flip lab's tenant
 // tests, hingetest.zs MODE 15 and 16): a wide door's old self so marked stands open AFTER for good, from both ends: its
 // doorway's door sector held open, no Doom special on either face, the portal (MOVED) always on.
@@ -95,8 +102,8 @@ class AjarHinge : EventHandler
 	const AFTER_MUSIC = "D_ROMER2";
 	const QUIET = 350;
 	const FLIP = 6;                // the Flip door's number (tools/map_hinge.py FLIP_N)
-	const FLIP_A = 6;              // (its first side's line id - FAR0) % THEN_ID: ORANGE
-	const FLIP_B = 7;              // ... its second's: TEAL
+	const FLIP_A = 6;              // (its first side's line id - FAR0) % THEN_ID: ORANGE (the flip lab; FlipA(): MAP27's 1)
+	const FLIP_B = 7;              // ... its second's: TEAL (FlipB(): MAP27's 2)
 	enum EState { S_NONE, S_DOOM_OWN, S_MOVED, S_OLD_AJAR, S_FOUND, S_LIVE, S_SEALED };
 	static const string stateNames[] = { "none", "DOOM_OWN", "MOVED", "OLD_AJAR", "FOUND", "LIVE", "SEALED" };
 
@@ -121,7 +128,7 @@ class AjarHinge : EventHandler
 	int flipLast;                          // ... the side it opened onto at its last hang (0: never hung)
 	int flipHangs, flipSays;               // (the tests) its hangs, its lines
 	bool flipReady;                        // its second side's far face on the eve walled (once, the first tic)
-	bool hasFlip;                          // the level has the Flip (the flip lab; not MAP27)
+	bool hasFlip;                          // the level has the Flip (the flip lab; MAP27 since its second version's stage (a))
 	int standOpen;                         // the switch "stands open": bit n for door n (0 everywhere; the tests set it)
 	Array<int> standWas;                   // per doorway n AFTER: it stood open by the switch last tic
 
@@ -138,7 +145,7 @@ class AjarHinge : EventHandler
 		if (d.args[1] == AjarDoor.OLD) d = d.oldOf;
 		if (!d || d.args[1] != HINGE) return 0;
 		int far = d.ownFar ? d.ownFar : d.args[0];
-		if (far > FAR0 && ((far - FAR0) % THEN_ID == FLIP_A || (far - FAR0) % THEN_ID == FLIP_B)) return FLIP;     // (the flip lab)
+		if (far > FAR0 && ((far - FAR0) % THEN_ID == FlipA() || (far - FAR0) % THEN_ID == FlipB())) return FLIP;     // (the flip lab; MAP27)
 		if (far > FAR0 && LeafK((far - FAR0) % THEN_ID)) return (far - FAR0) % THEN_ID;                        // (the gate lab)
 		return far > FAR0 ? clamp((far - FAR0) % THEN_ID, 0, DOORS) : 0;
 	}
@@ -151,11 +158,26 @@ class AjarHinge : EventHandler
 	{
 		if (!d) return 0;
 		int far = Aged(d) ? d.args[0] : (d.ownFar ? d.ownFar : d.args[0]);
-		return far > FAR0 && (far - FAR0) % THEN_ID == FLIP_B ? 2 : 1;
+		return far > FAR0 && (far - FAR0) % THEN_ID == FlipB() ? 2 : 1;
 	}
 	clearscope static bool Aged(AjarDoor d) { return d && d.args[1] == 12; }      // (AjarDoor.IsOld, clearscope)
-	clearscope static string FlipName(int k) { return k == 2 ? "TEAL" : k == 1 ? "ORANGE" : ""; }
-	clearscope static int FlipFar(int side, int t) { return FAR0 + (side == 2 ? FLIP_B : FLIP_A) + THEN_ID * t; }
+	// the level's Flip: its sides' numbers (FAR0 + n), their names, its pictures (the flip lab's, or MAP27's: the head
+	// of this file)
+	clearscope static int FlipA() { return Vacant() ? 1 : FLIP_A; }
+	clearscope static int FlipB() { return Vacant() ? 2 : FLIP_B; }
+	clearscope static string FlipName(int k) { if (Vacant()) return k == 2 ? "PINK" : k == 1 ? "GREEN" : ""; return k == 2 ? "TEAL" : k == 1 ? "ORANGE" : ""; }
+	clearscope static int FlipFar(int side, int t) { return FAR0 + (side == 2 ? FlipB() : FlipA()) + THEN_ID * t; }
+	// a face's texture of the side (AJFS: shut on the eve, AJFO: AFTER, AJFQ: a Doom door's face AFTER): the lab's 1, 2;
+	// MAP27's 3, 4 (gfx_hinge.py)
+	clearscope static string FlipTex(string base, int side) { return String.Format("%s%d", base, Vacant() ? side + 2 : side); }
+	// its sprite: kind 0 leaning or in the hand (side: the one next), 1 hung, 2 its old self AFTER (side: its side)
+	clearscope static name FlipSprite(int kind, int side)
+	{
+		static const name lab[] = { 'AJFA', 'AJFB', 'AJFC', 'AJFD', 'AJFE', 'AJFG' };
+		static const name vacant[] = { 'AJFH', 'AJFI', 'AJFK', 'AJFV', 'AJFW', 'AJFX' };
+		int i = clamp(kind, 0, 2) * 2 + (side == 2 ? 1 : 0);
+		return Vacant() ? vacant[i] : lab[i];
+	}
 	clearscope int Next() { return flipNext ? flipNext : 1; }
 	clearscope static int NextOf() { let me = AjarHinge(EventHandler.Find("AjarHinge")); return me ? me.Next() : 1; }
 	// AjarHandler.Hang, before it asks where the door opens (FarAt): the Flip turns to its next side
@@ -198,7 +220,7 @@ class AjarHinge : EventHandler
 		}
 		if (d.bNoBlockmap) d.A_ChangeLinkFlags(0);
 		int side = FlipSide(d);
-		name spr = d.IsOld() ? (side == 2 ? 'AJFG' : 'AJFE') : d.frame ? (side == 2 ? 'AJFD' : 'AJFC') : (NextOf() == 2 ? 'AJFB' : 'AJFA');
+		name spr = d.IsOld() ? FlipSprite(2, side) : d.frame ? FlipSprite(1, side) : FlipSprite(0, NextOf());
 		d.sprite = Actor.GetSpriteIndex(spr);
 		if (!d.frame) d.Scale = (1, 1);           // leaning: the ordinary leaf at its own size (hung: leaf.zs to the opening)
 		d.bInvisible = false;
@@ -259,11 +281,11 @@ class AjarHinge : EventHandler
 		for (int i = 0; i < level.sectors.Size(); i++) v = max(v, level.sectors[i].GetUDMFInt('user_look27'));
 		return v ? v : -1;
 	}
-	clearscope static string Back(AjarDoor d) { int n = Num(d); if (LeafK(n)) return String.Format("AJGS%d", LeafK(n)); if (n == FLIP) return String.Format(Aged(d) ? "AJFO%d" : "AJFS%d", FlipSide(d)); return Institute(n) ? String.Format("AJHIB%d", Look(n)) : String.Format("AJHB%d", Look(n)); }
+	clearscope static string Back(AjarDoor d) { int n = Num(d); if (LeafK(n)) return String.Format("AJGS%d", LeafK(n)); if (n == FLIP) return FlipTex(Aged(d) ? "AJFO" : "AJFS", FlipSide(d)); return Institute(n) ? String.Format("AJHIB%d", Look(n)) : String.Format("AJHB%d", Look(n)); }
 	clearscope static string Hand(AjarDoor d)
 	{
 		int n = Num(d);
-		if (n == FLIP) return NextOf() == 2 ? "AJFBA0" : "AJFAA0";
+		if (n == FLIP) return String.Format("%sA0", FlipSprite(0, NextOf()));
 		if (LeafK(n)) return String.Format("AJGH%d", LeafK(n));      // (the gate lab)
 		let me = AjarHinge(EventHandler.Find("AjarHinge"));
 		return Institute(n) && me && me.handEve ? String.Format("AJDR%d", Colour(n)) : String.Format("AJHH%d", Look(n));
@@ -429,14 +451,14 @@ class AjarHinge : EventHandler
 		handEve = pm && when.TimeOf(pm.pos.xy) == EVE;
 		if (!flipReady)
 		{
-			// the Flip's second side on the eve: a wall, the Flip seen shut in TEAL (its first side's faces are linked
-			// blank by AjarHandler.WorldLoaded, as any door's own far side; AFTER both: FlipFaces). Only a level with
-			// the Flip (the lab): hasFlip
+			// the Flip's second side on the eve: a wall, the Flip seen shut in TEAL (MAP27: PINK) (its first side's faces
+			// are linked blank by AjarHandler.WorldLoaded, as any door's own far side; AFTER both: FlipFaces). Only a
+			// level with the Flip (the lab, MAP27): hasFlip
 			flipReady = true;
 			let di = ThinkerIterator.Create("AjarDoor");
 			AjarDoor fd;
 			while (fd = AjarDoor(di.Next())) if (IsFlip(fd)) hasFlip = true;
-			if (hasFlip && L(FlipFar(2, EVE))) h.Link(FlipFar(2, EVE), 0, "AJFS2");
+			if (hasFlip && L(FlipFar(2, EVE))) h.Link(FlipFar(2, EVE), 0, FlipTex("AJFS", 2));
 		}
 		Sync();
 		FoundTick();
@@ -555,7 +577,7 @@ class AjarHinge : EventHandler
 		{
 			let fr = Fr(n, AFTER);
 			AjarDoor od = fr ? fr.door : null;          // (the old self in it)
-			string top = m == FLIP ? String.Format("AJFQ%d", FlipSide(od)) : Face(m);      // (the Flip's: its old self's side, 128 by 128)
+			string top = m == FLIP ? FlipTex("AJFQ", FlipSide(od)) : Face(m);      // (the Flip's: its old self's side, 128 by 128)
 			if (so) SetFace(f, 0, 0, 0, 0, 0, -1, false, "", top);      // (the switch: no Doom special, the portal always on)
 			else DoomFace(f, top);
 			bool open = so || Opening(DoorSector(n, AFTER)) >= OPEN;
@@ -583,6 +605,7 @@ class AjarHinge : EventHandler
 	// door m's own far face AFTER, by where its self AFTER hangs
 	void AfterFarFace(int m)
 	{
+		if (hasFlip && (m == FlipA() || m == FlipB())) return;      // (MAP27: doorways 1 and 2's far faces are the Flip's: FlipFaces)
 		Line x = L(FarId(m, AFTER));
 		if (!x) return;
 		AjarFrame at = AfterOf(m);
@@ -627,16 +650,19 @@ class AjarHinge : EventHandler
 		{
 			Line x = L(FlipFar(k, AFTER));
 			if (!x) continue;
-			string face = String.Format("AJFO%d", k);
+			string face = FlipTex("AJFO", k);
+			// (MAP27: its sides are doorways' far faces, their door sectors shut AFTER but while a way: the upper seen is the
+			// Flip shut, ten years on, 128 by 128, as a Doom door's face. The lab's sides are recesses: their upper stays)
+			string top = Vacant() ? FlipTex("AJFQ", k) : "";
 			int j = at ? Doorway(at.args[0]) : 0;
 			if (k != onto)
 			{
-				SetFace(x, 0, 0, 0, 0, 0, 0, true, face, "");
+				SetFace(x, 0, 0, 0, 0, 0, 0, true, face, top);
 				SetTarget(x, 0);
 			}
 			else if (j && StandsOpen(FLIP))
 			{
-				SetFace(x, 0, 0, 0, 0, 0, 0, false, "", "");
+				SetFace(x, 0, 0, 0, 0, 0, 0, false, "", top);
 				SetTarget(x, FrameId(j, AFTER));
 			}
 			else if (j)
@@ -645,12 +671,12 @@ class AjarHinge : EventHandler
 				int sp = i >= 0 ? noteSp[i] : 12;
 				int lock = sp == 13 && i >= 0 ? noteA3[i] : 0;
 				bool open = Opening(DoorSector(j, AFTER)) >= OPEN;
-				SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, !open, open ? "" : face, "");
+				SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, !open, open ? "" : face, top);
 				SetTarget(x, open ? FrameId(j, AFTER) : 0);
 			}
 			else
 			{
-				SetFace(x, 0, 0, 0, 0, 0, 0, false, "", "");
+				SetFace(x, 0, 0, 0, 0, 0, 0, false, "", top);
 				SetTarget(x, at.args[0]);
 			}
 		}
@@ -669,6 +695,14 @@ class AjarHinge : EventHandler
 		int j = at ? Doorway(at.args[0]) : 0;
 		if (j && j != n && Opening(DoorSector(j, AFTER)) >= OPEN) hold = true;
 		if (at && !j) hold = true;                                 // (in a frame of Ajar's: standing open)
+		// MAP27: doorway n's far face is a side of the Flip (FlipA, FlipB), and the Flip's old self opens onto it: held
+		// open with it as above (in a frame of Ajar's; through another doorway that is open)
+		if (hasFlip && (n == FlipA() || n == FlipB()))
+		{
+			AjarFrame fa = AfterOf(FLIP);
+			int fj = fa ? Doorway(fa.args[0]) : 0;
+			if (fa && fa.door && FlipSide(fa.door) == (n == FlipB() ? 2 : 1) && (!fj || (fj != n && Opening(DoorSector(fj, AFTER)) >= OPEN))) hold = true;
+		}
 		if (!hold) return;
 		double top = OpenTop(s);
 		if (s.ceilingplane.ZAtPoint(s.centerspot) < top - 0.01)
@@ -1211,6 +1245,12 @@ class AjarHingePlate : Actor
 		AJFD A -1;
 		AJFE A -1;
 		AJFG A -1;
+		AJFH A -1;             // (MAP27's Flip: GREEN and PINK)
+		AJFI A -1;
+		AJFK A -1;
+		AJFV A -1;
+		AJFW A -1;
+		AJFX A -1;
 		AJGA A -1;             // (the gate lab: tools/gfx_hinge.py make_gate)
 		AJGB A -1;
 		AJGC A -1;
