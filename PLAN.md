@@ -381,8 +381,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **A: the second version's puzzle is modelled** (2026-12-06, `tools/puzzle27v2.py`; "MAP27, the second version: the
   outline after the model", at the end): the gate's row in the south-east hall's east wall, the tenant by rule T, a
   leaf on The Chasm's platform; nothing lost, the secret the longer way (14 + lever against 10). **The yard's
-  south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: the gate
-  lab on HINGE (task `gate-lab`, started 2026-12-07), then the Flip, the gate, the tenant with the secret way.
+  south doorway is walled: variant B** (Vadim, 2026-12-06: "Ok, yes let's remove one doorway"). To build: ~~the gate
+  lab on HINGE~~ (**built 2026-12-07**: "The gate lab", at the end; the gate, the tenant by rule T and the burst wall
+  work on the lab map; for the level it asks a gatehouse whose far wall or floor has a picture crossing the seams,
+  since a shuffled gate is told from a whole one by the posts alone), then the Flip, the gate, the tenant with the
+  secret way.
 - **A: how The Chasm's door is explained: decided** (Vadim, 2026-12-06: "Yes let's try this"): by words in the
   story's own voice (the Institute's log by the door: the clock carried through kept our time) and by the player's
   own experience (what he kills in The Chasm on the eve lies dead AFTER; its own music at both hours). Being built:
@@ -43697,3 +43700,216 @@ checks in the same tics changes from run to run, with main's package too).
   bad cut uses the brass frame and is checked in blank_solve_check.py.
 - BlankTestDone (an inventory token): ajar_autotest is a server cvar, so setting it to 0 at the level's end takes
   effect only after BLANK (its own next) has begun again; the token stops the test there.
+
+## The gate lab (built 2026-12-07)
+
+Built by a worker on Opus from the session's brief (the gate of MAP27's second version: three wide Doom leaves in a row
+of three frames flush, one opening in order; a spider mastermind that comes through the whole gate and stays in the
+hall; a wall of the hall burst AFTER while it lives), in branch `gate-lab`, on the hinge lab: map HINGE,
+`MAP=HINGE ./run.sh`. MAP27 itself is not touched. Files changed: tools/map_hinge.py (gate(): the hall, the row, the
+spare frame, the way in, the gatehouse, the far sides, the hole and the pocket AFTER, the leaves leaning),
+tools/gfx_hinge.py (make_gate: the leaves' pictures, the far sides' faces, the post, the rubble, the broken edge; all
+named AJG*), src/zscript/hinge.zs (the gate: its leaves' names and look, the posts, the refusal, the row closed to
+monsters, rule T, the burst wall; AjarGatePost, AjarGateTenant, AjarGateBones, AjarGateRubble), src/zscript/then.zs
+(company leaves the tenant alone: three calls of AjarHinge.GateNoCompany beside Map27.NoCompany),
+src/zscript/hingetest.zs (door[] to 12; MODE 17 and up to gatetest.zs), src/zscript/gatetest.zs (new: MODE 17..25),
+src/zscript.zs (its include), tools/smoke_HINGE_17..25.cfg.
+
+### The lab as built
+
+In MAP27's numbers (NOW, which is empty); the eve is x + 10240, AFTER x + 5120 (map_hinge.SHIFT). All of it lies south
+of Monster Condo (its south edge y -2496) and is built at both times unless said.
+
+| part | where | what |
+|---|---|---|
+| the way in | C1 (-176..448, -2448..-2368), east from Ajar's room's east wall; C2 (368..448, -3088..-2448), south into the hall | 80 wide, 128 high; the bend puts C1 out of sight of the hall |
+| the hall | (-320..448, -3600..-3088), ceiling 192 | Ajar's grey; light 208 on the eve, 150 AFTER |
+| the row | the hall's north wall, x -128..256: frames 107, 108, 109 (127..129 AFTER, 147..149 the eve), 128 wide each, flush | 128 high (fit), recesses to y -3072 and stubs 160 deep (to -2912) touching: one opening 384 wide and 16 deep with three portal lines at y -3072 |
+| the spare frame | the hall's west wall, y -3408..-3280: frame 116 (136 AFTER, 156 the eve) | 128 wide, 128 high, stub 160 |
+| the burst wall | the hall's east wall, x 448 | on the eve plain. AFTER: the hole, a sector (448..480, -3392..-3296), tag 952, 96 wide, ceiling at its floor while whole (its uppers unpegged from the ceiling: no seam); behind it the pocket (480..736, -3472..-3216), ceiling 144, light 112 |
+| the gatehouse | (-1664..-1152, -3200..-2688), 512 by 512, sky, ceiling 256 | ROCKRED1, RROCK09, SP_HOT1 across its north wall, a LAVA1 stripe across the floor at a slant (no damage), two tall red torches at the north corners |
+| the far sides | the gatehouse's south wall, x -1600..-1216: leaf 8's (308: 328 AFTER, 348 the eve), 9's (309), 10's (310), west to east | each 128 wide, 128 high, recess 16 (line at y -3216), stub 160, trimmed SUPPORT3 / FLAT23; in order leaf k in frame k carries (x, y) by (-1472, -144) |
+| the leaves | hinge doors 8 (left), 9 (middle), 10 (right): AjarDoor args (308 / 309 / 310, HINGE) | leaning on the eve: the left at (-192, -3584) and the middle at (320, -3584), against the hall's south wall; the right at (440, -2760) in C2 |
+| the tenant's place | the gatehouse at (-1408, -2840), 376 north of the middle far side | where a tenant appears (teleport fog), facing south |
+
+### The gate as built (hinge.zs, AjarHinge's gate)
+
+- **The leaves**: "the gate's left door", "the gate's middle door", "the gate's right door". Each is one third of one
+  picture, id's BIGDOOR5 three times across with Ajar's rusted iron over the three: an arch from the left jamb to the
+  right one, two riveted straps with spear tips at the outer edges only, a ring and boss in the middle third. Leaning
+  (AJGA, AJGB, AJGC, 128 by 128 in the world), in the hand (AJGH1..3), and shut on their far sides (AJGS1..3) the
+  thirds read left, middle, right without words; the three far sides shut side by side read as the whole gate (the
+  sheet, 15). A leaf hung in a frame of the row is not drawn (its actor stays hidden at the frame's mouth for USE);
+  hung in the spare frame it is drawn swung open as any wide door.
+- **Order**: the gate is whole on the eve when frames 147, 148, 149 hold leaves 8, 9, 10. Then the three portal
+  lines carry everything by the same (-1472, -144): one opening 384 wide, walked at every x and at a slant.
+- **The posts** (AjarGatePost: 16 wide, 128 high, solid, the strap's iron with rivets): eight are made at the first
+  tic, two at the row's seams (in the recess, 9 in front of the line) and two at the far sides' seams, at each time.
+  A row seam's post stands while both frames hold a door and the two are not leaves k, k + 1; a gatehouse seam's post
+  stands while both far sides are open and their two leaves do not hang side by side in order in the row. AFTER they
+  follow the old selves. Down they are hidden and not solid.
+- **Nothing in or out while a body is in the opening**: a door is not taken from, hung in or swapped in a frame of
+  the row, and no leaf is taken from or hung in any frame, while a living solid body (a monster or the player) has its
+  box within 24 of the frame's line or of the far side the door opens onto (the player who uses it: across the line).
+  Said: "Something is in the opening. / The door will not come off now." (or "will not go in now."). The test switch
+  gateNoRefuse turns it off.
+- **The row closed to monsters going out**: on the eve each of 147..149 blocks monsters (ML_BLOCKMONSTERS) unless a
+  living monster's box is across it at the start of the tic (one coming in).
+- **Rule T** (TenantTick): on the eve, when the gate is whole, no tenant lives, and the gate has been seen not whole
+  at some tic with no tenant alive since the last one came (gateSpent: cleared only when the gate is not whole and no
+  tenant lives; a break made while a tenant lives does not count, as tools/puzzle27v2.py has it: a killed tenant is
+  "waiting" only in a state where the gate is not whole; the coordinator, 2026-12-07), an AjarGateTenant (Doom II's spider
+  mastermind as id made it, a class of its own so that rule T and company know it) appears at the tenant's place with
+  a teleport fog. At most one ever lives.
+- **How it is brought through: its own chase at a lure** (Steer). The tenant chases an AjarLure (the door sense's
+  lure: shootable, no damage) that rule T moves: in the gatehouse to 168 in front of the middle far side; once there,
+  the tenant is slid sideways (TryMove, 4 a tic at most) until its middle is within 8 of the middle far side's middle,
+  and the lure goes 100 behind that line, so that Doom's own A_Chase walks it straight through (the middle three
+  across, 256 wide, in the 384 of the whole gate). In the hall the lure is 428 in front of the row until the tenant's
+  box is 40 clear of the row's line; then the lure goes and its target is the player: from then on it is Doom's
+  monster. While it comes it neither fires nor bites (each tic: reactiontime 4, its missile state turned back to
+  chase, the lure as its target), and AjarSense is taken from it. It waits in front of the middle far side, still,
+  while the gate is not whole or a body stands where it would come out.
+- **How it is kept in**: the row blocks monsters going out (above); the way in is 80 wide and the spare frame 128,
+  narrower than its 256; the burst wall on the eve is plain. It never left the hall in any trial (G3, G4).
+- **AFTER follows the eve at once** (HoleTick): while a tenant lives with its middle in the eve's hall, the hole AFTER
+  is open 112 high, its two faces show the broken edge (AJGHOLE, masked), five heaps of rubble lie at its foot (two on the hall's side, three on the pocket's) and the tenant's bones (id's SPID S) lie in the pocket 112 beyond it; else it is shut (its ceiling down to its
+  floor) and the dress gone. It never shuts on a body: while one stands in the hole the ceiling's move fails and is
+  tried again each tic; and it stays burst while a player has any of his box in the hole or in the pocket behind it,
+  until he is out on the hall's side (PlayerBehindWall; the coordinator, 2026-12-07), so nobody is shut in the
+  pocket. On the eve the wall is always whole.
+- **The tenant is not AFTER**: then.zs's company makes no stand-in and no corpse for it (GateNoCompany).
+
+### What each point showed (MAP=HINGE, default skill; MODE n: `MAP=HINGE MODE=n tools/smoke.sh`)
+
+The last run of every mode, 1 to 23 and 25, was on packages built from this branch with main merged (main at
+3c6dc14: the blank lab and MAP27's eve bodies); MODE 9, 11 and 24 (views) were run before that merge. After the two changes of the coordinator's (rule T's
+break, the pocket) MODE 19, 20, 21, 22, 25 and 1 were run again, with the .zs swapped into that package: as written
+here, 0 failed.
+
+- **G1, one leaf: MODE 17, 17 checks, 0 failed.** At the start the three leaves lean, their far sides walled
+  (gateLeavesAtStart). Each leaf alone in the spare frame (the gate not whole) links 156 with its own far side both
+  ways (g1Leaf1..3HungAlone); the player walks through onto its third in the gatehouse and back (g1Leaf1..3Through,
+  Back). With the right leaf in the spare frame, a spider mastermind 200 in front of the right far side: the engine's
+  sight is blind through it both ways, Ajar's door sight sees through it both ways (g1EngineSightBlind,
+  g1SpiderSeesThrough, g1PlayerSeesSpider). Pushed at the opening by script 12 a tic for 60 tics it stops 144 from the
+  far side's line, its box against the gatehouse's wall either side of the 128 recess (g1SpiderCannotComeThrough).
+  Set after the player for 300 tics it stays in the gatehouse and fires 0 times (it never sees him: the engine's sight
+  is blind through a door and Ajar's door sense works only for bodies of radius 31 or less); it walks about the
+  gatehouse towards where he is in the level's numbers (g1SpiderStaysInGatehouse). Its chaingun, fired by script at an
+  imp's image through the leaf, crosses and hits (g1SpiderShotCrosses: a trace crosses 1 portal); the player's shot at
+  its image hits it (g1PlayerShotCrosses).
+- **G2, the gate whole and out of order: MODE 18, 36 checks, 0 failed.** Whole: 147..149 link to 348..350 and AFTER
+  127..129 to 328..330 (the old selves), no post, the leaves not drawn (g2WholeLinks, g2WholeNoPosts,
+  g2WholeAfterOldSelves, g2LeavesNotDrawnInRow). Walked straight north at x -108, -65, -22, 21, 64, 107, 150, 193,
+  236 of the row and south back at the same nine places: 18 of 18 cross and come out at x - 1472 within 1.5
+  (g2WholeNorthAt*, g2WholeSouthAt*); at a slant across seam 1 and seam 2 both ways, shallow (20 degrees) across the
+  whole width, and back from the gatehouse across both seams: 7 of 7 cross. All six orders: the posts are those
+  expected and each frame links to its leaf's far side (g2Posts123..321). Out of order (the five other orders), at each
+  of the two seams: straight 2 left and 2 right of the seam, at a slant both ways, and from the gatehouse straight
+  and at a slant, 60 runs: 36 crossed, 24 stopped at a post (a straight walk at a seam whose post stands), none
+  trapped (g2OutOfOrderNobodyTrapped). Where a seam is in order (231's seam 1, 312's seam 2) the straight walks cross.
+- **G3, the tenant comes: MODE 19, 9 checks, 0 failed.** Four trials, the gate broken and made whole with the player
+  at the hall's west side, its east side, its south wall, and in C1 out of sight (g3OutOfSightReallyOut): a tenant
+  appears 1 tic after the gate is whole each time; its middle is across 2.9 to 3.9 s after it appeared, and it
+  is wholly in (its box 40 clear of the row) 4.1 to 5.1 s after, but for one trial in each of the three runs, which
+  took about 8 s and 9.3 s (with the player west, south, east once each: Doom's chase is random, and it lost time
+  beside the middle far side before it was lined up); 42 tics astride the line every time; it ends in the hall at x 64 (the middle) every time (g3TenantComesPlayer*). It does not go back: the player
+  standing 40 in front of the gate for 20 s, its box never came nearer the row than 40.4 (40.6 in the first run) (g3DoesNotGoBack). The
+  player walks out by C2 and C1: 20 s later it is in the hall (g3PlayerLeavesTenantStays). The player walks through
+  the gate into the gatehouse: 20 s later it is in the hall (g3PlayerInGatehouseTenantStays). 4 made, never 2 alive
+  (g3NeverTwoAlive).
+- **G4, the gate broken: MODE 20, 5 checks, 0 failed.** Its box 12 from the row's line beside the left frame, a real
+  USE at the left frame is refused: "Something is in the opening. / The door will not come off now."
+  (g4TakeRefusedBesideRow); moved away, the left leaf comes off by USE (g4TakenTenantAway). In the hall for good: 30
+  s with the gate broken, the player by the spare frame then before the gate (g4TenantInHallForGood). A second tenant
+  held astride (its middle 68 past the middle frame's line, its box from y -3268 to -3012 across it): the take is
+  refused (g4TakeRefusedAstride). The refusal off (the switch): the middle leaf comes off, 148 becomes a wall through
+  the tenant's box, and for 6 s it moves 0 and cannot step anywhere (stuck in the wall); hung again it walks free and
+  is wholly in within the next 6 s.
+- **G5, killed and again: MODE 21, 10 checks, 0 failed.** Killed by script (g5KilledByScript), none comes in 10 s while
+  the gate stays whole (g5NoOtherWhileWhole); broken and made whole, another comes and is wholly in
+  (g5AnotherComes); killed by the player's rockets from the hall's south-west, 31 to 36 rockets in three runs, one every 18 tics
+  (g5KilledByRockets); none in 10 s after (g5NoOtherAfterRockets); broken and made whole twice while one lives: no
+  second in 10 s (g5NoSecondWhileOneLives); that one killed with the gate whole all along: none comes in 10 s (the
+  breaks while it lived do not count: g5BreakWhileAliveDoesNotCount); then broken and made whole: another comes
+  (g5BreakAfterDeathCounts); most alive at once 1 (g5AtMostOneAlive).
+- **G6, AFTER: MODE 22, 18 checks, 0 failed; MODE 25, 2 checks, 0 failed.** At the start the wall AFTER is whole and
+  solid from the hall (the player stops at x 5552, 16 short) and from the pocket (5616) (g6WholeNeverLetIn,
+  g6WholeAtFirst*). A tenant let in while the player stands AFTER: the wall bursts in the very tic its middle enters
+  the eve's hall, 112 open, with 6 pieces of dress (g6BurstAtOnceWhileAfter, g6BurstDressed); nothing of it AFTER, no
+  stand-in, no corpse (g6TenantNotAfter). Burst: walked from the hall through the hole into the pocket and back
+  (g6BurstFromHall, FromPocket). Killed while the player is AFTER: whole within 2 tics, the dress gone, no corpse AFTER
+  (g6WholeAtOnceWhileAfter, g6KilledNotAfter), solid both ways again. The same with the player on the eve (burst 112,
+  whole). Killed while the player stands in the hole: the wall waits (36 tics in the test) and shuts the tic he is out
+  (g6HoleWaitsForBody, g6HoleShutsOnceOut). Killed while the player stands in the pocket (x 640): 3 s later the wall
+  is still burst, 112 open (g6PocketKeepsBurst); he walks west through the hole, and it shuts once he is out in the
+  hall (g6PocketShutsOnceOut). MODE 25: saved burst (a tenant in the hall), the tenant killed, loaded:
+  burst, 112, 1 alive, 6 pieces of dress (g6LoadKeepsBurst); saved whole, a tenant let in, loaded: whole, 0 alive
+  (g6LoadKeepsWhole).
+- **G7, the other frames: MODE 23, 13 checks, 0 failed.** With the three in the row the spare frame is empty and
+  walled; AFTER the row holds the three old selves in order, each linked to its far side AFTER (g7SpareEmpty,
+  g7OldSelvesAfterInRow). The middle taken by USE (g7MiddleTakenByUse) and hung in the spare frame: it opens onto its
+  third there, 148 is a wall, and the posts stand at the two gatehouse seams only (both times), not in the row
+  (g7MiddleInSpare, g7PostsGatehouseOnly); walked through onto the middle third and back (g7SpareToMiddleThird,
+  g7MiddleThirdBack); AFTER the spare frame holds its old self, linked to 329 (g7AfterSpareOld). AFTER, the old gate
+  whole: the player walks through the row into the gatehouse AFTER, at x - 1472 within 1.5, and back
+  (g7AfterThroughOldGate, g7AfterBackFromGatehouse); an old leaf there is "Rusted to its frame." (g7AfterOldLeafStays);
+  out of order on the eve, the posts AFTER follow (g7AfterPostsFollow); no tenant AFTER (g7AfterNoTenant).
+- **Views: MODE 24, 17 shots** (tools/smoke_HINGE_24.cfg). The leaves leaning; one leaf in the spare frame with a
+  mastermind beyond; the gate whole from the hall, straight and at a slant; out of order with its posts, far and near;
+  the tenant coming through the whole gate, astride, in the hall; AFTER the wall burst and whole, from the hall and
+  from the pocket; the gatehouse with the gate whole and shut; AFTER's row; out of order at a slant.
+- **The rest of the lab: as on main.** MODE 1: 30 checks, 2: 32, 3: 27, 4: 19, 5: 5, 6: 20, 7: 0, 10: 59, 12: 2,
+  13: 25, 15: 25, all 0 failed; MODE 14 and 16 their eight T3 runs each (damage across the door in 8 of 8); MODE 9 and
+  11 their 19 and 16 views. HINGE at load: 2206 lines, 458 sectors, 177 things (2064 / 416 / 162 at the flip lab);
+  TEXTMAP 445 KB. mapcheck of the lab's own map: 64 sectors, 27 things, 1 problem (main: 22, 12, 1; the same problem,
+  the AjarThen thing at 0, 0).
+
+### Departures and choices
+
+- **The tenant is brought through by its own chase at a lure, steered.** Its feet are Doom's A_Chase all the way; the
+  lab chooses where it walks to (the lure), lines it up by a sideways slide in front of the middle far side, and keeps
+  it from firing until it is wholly in. Not used: (a) AjarSense, the door sense every monster has (it needs a body of
+  radius 31 or less, and it follows a player it has seen through a door: it would fail the trial out of sight, and a
+  spider never fits it); (b) a scripted walk (SetOrigin a step a tic): sure, but not its own will and blind to bodies
+  in its way. The cost of the choice: it comes whatever the player does, even while he is AFTER, and it does not
+  answer fire while it comes (shot then it turns back to the lure next tic).
+- **"One picture" is the view through and the leaves' faces.** Hung, a leaf is open and shows the gatehouse, so in
+  order the three are one view 384 wide; out of order the view is shuffled by thirds. The picture on the leaves
+  themselves is seen leaning, in the hand, and on the far sides shut (from the gatehouse, the sheet's 15: the three
+  read as one gate). What reads badly: from the hall the shuffled view is hard to tell from the whole one (the
+  gatehouse is a red room with little to break across a seam: shots 03 and 05); the posts tell it. For MAP27, a
+  gatehouse with things that cross the seams (a picture on the far wall, a pattern on the floor) would show it.
+- **Leaves in the row are not drawn.** A 128 leaf swung open at a seam of a flush row would stand across its
+  neighbour's opening (the jigsaw lab's choice). The leaf's actor stays at the frame's mouth for USE.
+- **Posts at the gatehouse seams as well as the row's**, by the same rule seen from the far side; seen from the hall,
+  out of order the gatehouse's post stands right behind the hall's (shot 17: doubled posts).
+- **Nothing in or out while a body is in the opening** was added: without it a take with a body across a row line
+  makes the line a wall through the body, which is then stuck until the leaf is hung again (G4 measures it). It is the
+  same for the player.
+- **The burst wall follows the tenant's middle in the eve's hall**, not "has come through": a tenant held in the
+  opening with its middle on the hall's side already bursts it.
+- **The way in is 80 wide** (the brief: 64 to 128), with a bend so that C1 is out of sight.
+- **The hole AFTER is 96 wide and 112 high**, the dress is five heaps of rubble (two on the hall's side, three on the pocket's) and id's
+  spider corpse frame for the bones; AjarGateBones is not solid.
+
+### Not tested
+
+- Nothing was played by hand: every walk, take and hang is the tests' (real USE presses where named: G4, G7).
+- Skills other than the default; the mastermind's own fire at the player in the hall (the player has god mode in the
+  tests); rockets at it while it comes (G5 fires after it is in); a tenant killed astride the opening.
+- A leaf hung in one of the hinge doorways (1 to 4) on the eve: its far face AFTER is not managed (AfterFarFace counts
+  doors 1 to 5 only). Not part of the gate; noted for MAP27.
+
+### Playing it by hand
+
+`MAP=HINGE ./run.sh`. The start is Ajar's room on the eve. Out of its east wall the way in (C1 east, C2 south) leads
+to the hall; the left and middle leaves lean against the hall's south wall, the right one in C2. Hang them in the
+three frames of the north wall left to right (USE on a frame with a leaf in hand): the gate is whole and a spider
+mastermind appears in the gatehouse and comes through into the hall (it does not fire until it is wholly in). A
+rocket launcher is not in the lab: `give rocketlauncher; give rocketammo` (or god mode) to kill it. Hung out of
+order, the posts stand at the seams. The spare frame is in the hall's west wall. To see AFTER, hang the ten-year door in
+the 64 frame in the south wall of Ajar's room (141) and walk through: AFTER the same way in leads to the hall, whose
+east wall is burst, with the pocket behind it, while the tenant lives in the eve's hall, and whole otherwise; the row
+AFTER holds the leaves' old selves (rusted) where they hang on the eve.
