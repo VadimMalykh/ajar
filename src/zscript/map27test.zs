@@ -1580,7 +1580,7 @@ class Map27Test : HingeTest
 		if (At()) PoseT(mo, 2, -672, -1400, 270);
 		Go("eveArch174IntoTheCave", "-672,-1480;-672,-1552", 2, 70, -672, -1552);
 		// 9: the left leaf, leaning in the cave
-		if (At()) { Pose(mo, door[8].pos.x, door[8].pos.y + 40, 270); door[8].Used(mo); }
+		if (At()) UseLeaf(mo, door[8]);      // (before it, by its own facing: wherever it leans)
 		if (At()) Check("s9TakeTheLeftLeafInTheCave", h.carried == door[8] && Said("gate's left"), SaidNow());
 		Go("eveCaveToW", "-672,-1480;-672,-1400", 2, 70, -672, -1400);
 		// (W to the yard: put down) doorway 1, the night room, the bare doorway (the Flip onto PINK) into the hall, the row
