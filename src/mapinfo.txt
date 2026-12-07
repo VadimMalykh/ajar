@@ -1216,9 +1216,15 @@ map MAP28 "Return to Depot"
 	nocrouch
 	music = "AJM_DEAD"
 	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test"
+	EventHandlers = "Map28Depot", "Map28DepotTest"        // STAGE 3: the depot (map28depot.zs, map28depottest.zs)
 }
 
 DoomEdNums
 {
 	20386 = Map28Voice                // MAP28: the goods door's words, bolted (the 13th) or sealed (the 15th) (map28.zs)
+	// STAGE 3: the depot (map28depot.zs)
+	20400 = Map28DepotClock           // MAP28: the works halt's clock, its faces at this level's hours
+	20401 = Map28DepotPlate           // MAP28: the FITTERS line by the clock, its own hour plate
+	20402 = Map28DepotWinder          // MAP28: the halt's winder, naming FITTERS
+	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
 }

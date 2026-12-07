@@ -37,7 +37,7 @@ class Map28Test : EventHandler
 	Actor fatso, rev, baron, knight;
 	int viewN;
 
-	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() >= 3 && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return k >= 3 && k <= 6 && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;

@@ -109,6 +109,8 @@ def make(out):
     out["textures/AJ28RC3.png"] = LR.calendar("EX", 2, 0, w=32, day="13").png()
     out["textures/AJ28RSG.png"] = calibration().png()
     out["textures/AJ28RNP.png"] = no_doors().png()
+    import gfx_return_depot                     # STAGE 3: the depot's clock faces, the FITTERS plate, shelves, the rack
+    gfx_return_depot.make(out)
 
 
 if __name__ == "__main__":

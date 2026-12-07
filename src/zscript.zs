@@ -109,3 +109,5 @@ version "4.10"
 #include "zscript/quartertest.zs"
 #include "zscript/map28.zs"
 #include "zscript/map28test.zs"
+#include "zscript/map28depot.zs"          // STAGE 3
+#include "zscript/map28depottest.zs"
