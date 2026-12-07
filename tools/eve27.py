@@ -675,30 +675,40 @@ ROW_SECTORS = {
     "G11": (157, 158, 160, 161, 162, 163, 164, 165, 166), "M7": (157, 163),
     "G12": (117, 118, 109, 156, 150, 155, 154, 153, 167, 168, 169, 170, 171, 173, 179, 180, 184, 185),
     "G13": (141, 142, 143, 144, 145, 146, 147, 148),
+    "D": (54, 55, 56, 57),                     # the study (study27)
 }
 
 
 def dress(p, doors):
-    """The eve's house piece p, its things by the switch; nothing at all when no row is on. Then check()."""
+    """The eve's house piece p, its things by the switch, and the study (study27, always). Then check()."""
     on = setting()
-    if not on:
-        return None
     d = Dress(p)
     BODIES.clear()
     for r in ROWS:
         if r in on:
             d.row = r
             ROW_FN[r](d)
+    d.row = "D"
+    study27(d, "G10" in on)                 # (the log page lies on G10's desk: with G10 off, no page)
     check(d, doors)
-    solid = sum(1 for t in d.placed if t["kind"] == "solid")
+    rows = [t for t in d.placed if t["row"] != "D"]          # (the study: its own line below)
+    solid = sum(1 for t in rows if t["kind"] == "solid")
     if BENCHLESS:
         NOTES.append(f"MAP27 the store: no bench in bays {', '.join(f'{n} ({why})' for n, why in BENCHLESS)}")
     NOTES.append(f"MAP27 the eve's things: AJAR_THINGS27={os.environ.get('AJAR_THINGS27', '(unset: the table)')}; "
-                 f"rows on {', '.join(r for r in ROWS if r in on)}; {len(d.placed)} things ({solid} solid), "
+                 f"rows on {', '.join(r for r in ROWS if r in on)}; {len(rows)} things ({solid} solid), "
                  f"{len(d.painted)} paints; the check: clear")
+    mine = [t for t in d.placed if t["row"] == "D"]
+    lx, ly, _a, ls = study_lean()
+    NOTES.append(f"MAP27 the study: {sum(1 for t in mine if t['kind'] == 'thing')} of Doom's things on plinths, the "
+                 f"switch and the marble block on pallets ({len(STUDY)} tags); the finds' table with "
+                 f"{sum(1 for t in mine if t['kind'] == 'free')} finds; "
+                 f"{'the log page' if any(t['kind'] == 'log' for t in mine) else 'no log page (G10 off)'}; "
+                 f"{len(mine)} things ({sum(1 for t in mine if t['kind'] == 'solid')} solid); The Chasm's door leans in "
+                 f"the study at ({lx}, {ly}) (sector {ls}); the check: clear")
     NOTES.append(f"MAP27 the eve's furniture: {len(BODIES)} bodies ("
                  + ", ".join(f"{k} {sum(1 for b in BODIES if b[1] == k)}" for k in dict.fromkeys(b[1] for b in BODIES))
-                 + f"), {sum(1 for t in d.placed if (t['key'] or '') in B.KIND_OF)} parts of AJEP..")
+                 + f"), {sum(1 for t in rows if (t['key'] or '') in B.KIND_OF)} parts of AJEP..")
     return d
 
 
@@ -911,3 +921,127 @@ def check(d, doors):
     if bad:
         raise ValueError("MAP27 the eve's things, the check:\n  " + "\n  ".join(bad))
     return True
+
+
+# === the study (PLAN.md, "MAP27: the study, Doom's own things (Vadim, 2026-12-07; a board, nothing merged)") ======
+# How The Chasm's door is shown to lead to another world, Doom's (Vadim, 2026-12-07: "this should be some doom
+# artefacts. Pillar, standard doom switch, something like that. Not clocks or something that never appeared in doom.";
+# his pick on the board the same day: everything, log 1, the switch SW1COMP). The Chasm's door leans in the console
+# room 55 (id's sectors 54 to 57, behind id's door 69, an arch: line 516 on its east), not in the cave: against the
+# west wall, facing the way in (map_vacant.LEAN[5]: the one place that says so). Before it, on the north side of the
+# way from the arch to the door, Doom's own things that the Institute brought back through it, each on a plinth of the
+# Institute's make with its numbered tag on the plinth's front edge (STUDY: in the tags' order), all facing that way:
+# a row of three nearest it (the techno lamp, its light on the door; the barrel; the skull pillar), two behind them,
+# between (the tall green firestick, the tall green pillar), and at the back the short blue firestick and the switch
+# on its pallet. Plinths 40 square and 12 high (gfx_study27), the switch's pallet 80 by 32; 72 clear between any two
+# and between the rows, so that a way 64 wide still runs between them wherever one ran (eve27's check, on its grid of
+# 4: the room's north end, its steps and the desk, stay reached); the way from the arch to the door is clear, 64
+# before the door. A row or an arc before the door itself does not fit: it stands 72 north of the lift 59 (line 946, y
+# -768), and eve27's check keeps everything 96 from the lift and from the door's lean, so the floor south of y -672
+# and within 96 of the door is bare; east of the door is the way in. The log page lies on the room's desk (G10's
+# deskbare, at (200, -110) on the steps 57), read by USE.
+STUDY_FLAG_SECTOR = 134                   # the eve's start room: its user_study27 (1: built) and user_doorleanx,
+                                          # user_doorleany (where The Chasm's door leans: the tests, study27.zs Lean)
+STUDY_FACE = 270                          # the plinths' fronts and tags: south, to the way in
+STUDY = (("lamp", 208, -575), ("barrel", 96, -575), ("skullcol", -16, -575),
+         ("greentorch", 40, -463), ("greencol", 152, -463),
+         ("bluetorch", 28, -351), ("switch", 160, -351),
+         ("marble", -16, -232))
+# Vadim's second word (the same day: "I liked Lost Soul and some doom signs from the last version though. We can leave
+# them. So they're on the table, and some bigger ones (like pillars, or fragments of walls) nearby in the study
+# room."): the last board's trestle table, a body, where it stood (against the dais's east wall, line 505, x 256, its
+# middle at y -232; sector 56, floor 16), with the small things on it behind their cards 9 to 11 (gfx_study27.FINDS);
+# and the marble block (8, a fragment of a wall, as the switch is) on its pallet on the dais's west side. The dais
+# (56) is a band round the steps 57: wide only at its two walls, so it holds the table at one and one block at the
+# other; a second new fragment has no room (72 clear) on the floor or the dais.
+STUDY_TABLE = (240, -232, 180)            # its middle (16 out of line 505), facing west
+STUDY_TABLE_BLOCKS = ((-50, -17, 17, 50), 16)   # four unseen solid blocks r 16 along it
+STUDY_DESK = (200, -110)                  # G10's deskbare's middle (eve27.g10); the page on it, a little east
+STUDY_PAGE = (12, -2)                     # (along the desk, out of its back's middle line)
+STUDY_SECTORS = (54, 55, 56, 57)
+
+
+def study_lean():
+    """Where The Chasm's door leans on the eve (MAP10's x, y, facing, sector): map_vacant.LEAN[5], in the study."""
+    import map_vacant as V
+    return V.LEAN[5]
+
+
+def _sput(d, kind, key, x, y, z=0, angle=0, args=(), h=1):
+    """One of the study's things (src/zscript/study27.zs; gfx_study27.EDNUMS) at (x, y) of MAP10's, its foot (a
+    flat one: its middle) z over the floor."""
+    import gfx_study27 as S
+    t = dict(x=float(round(x + d.p.dx, 1)), y=float(round(y + d.p.dy, 1)), type=S.EDNUMS[kind],
+             angle=int(round(angle)) % 360, **EVERY)
+    for i, a in enumerate(args):
+        t[f"arg{i}"] = a
+    if z:
+        t["height"] = float(round(z, 1))
+    d.p.things.append(t)
+    d.placed.append(dict(row=d.row, key=key, kind=kind, x=x, y=y, z=z, r=0, h=h, why=None))
+
+
+def _box(d, x, y, W, D, H, top, front, back, end, z=0, front_kind="wall", face=STUDY_FACE):
+    """A box standing at (x, y) (its middle), facing `face`: its top lying at z + H, its front, back and ends
+    upright (each 0.5 inside its edge, as eve27.furn's), each facing out of the box as furn's parts do (its picture
+    reads as drawn from the side it faces). Returns P(u, v): along the front (u) and out of it (v)."""
+    import gfx_study27 as S
+    a = math.radians(face)
+    nx, ny = round(math.cos(a), 9), round(math.sin(a), 9)
+    tx, ty = -ny, nx
+    an, at_ = face, math.degrees(math.atan2(ty, tx))
+
+    def P(u, v):
+        return x + tx * u + nx * v, y + ty * u + ny * v
+
+    def A(k):
+        return (S.index(k), S.scale(k)) if S.scale(k) else (S.index(k),)
+    _sput(d, "flat", top, *P(0, 0), z + H, an, A(top))
+    _sput(d, front_kind, front, *P(0, D / 2 - 0.5), z, an, A(front), S.height(front))
+    _sput(d, "wall", back, *P(0, -D / 2 + 0.5), z, an + 180, A(back), S.height(back))
+    for s in (-1, 1):
+        _sput(d, "wall", end, *P(s * (W / 2 - 0.5), 0), z, at_ if s > 0 else at_ + 180, A(end), S.height(end))
+    return P
+
+
+def study27(d, page=True):
+    """The study: Doom's things on their plinths with their tags, the switch on its pallet, the page on the desk."""
+    import gfx_study27 as S
+    lx, ly, _a, _s = study_lean()
+    for n, (key, x, y) in enumerate(STUDY, 1):
+        if key in ("switch", "marble"):
+            P = _box(d, x, y, S.PALLET_W, S.PALLET_D, S.PALLET_H, "pallet_top", "pallet_side", "pallet_side", "pallet_end")
+            for u in (-24, 0, 24):                       # (the pallet's 80 by 32: three blocks, unseen)
+                d.put(None, "solid", *P(u, 0), 0, 16)
+            if key == "switch":
+                _box(d, x, y, S.SLAB_W, S.SLAB_D, S.SLAB_H, "slab_top", "slab_sw1", "slab_back", "slab_end",
+                     z=S.PALLET_H, front_kind="switch")
+            else:
+                _box(d, x, y, S.MARBLE_W, S.MARBLE_D, S.MARBLE_H, "marble_top", "marble_face", "marble_back",
+                     "marble_end", z=S.PALLET_H)
+            depth, top = S.PALLET_D, S.PALLET_H
+        else:
+            P = _box(d, x, y, S.PLINTH_W, S.PLINTH_W, S.PLINTH_H, "plinth_top", "plinth_side", "plinth_side", "plinth_side")
+            d.put(None, "solid", x, y, 0, S.PLINTH_W // 2)
+            k = S.THING_OF[key]
+            angle = math.degrees(math.atan2(ly - y, lx - x)) if key == "lamp" else STUDY_FACE   # (the lamp: on the door)
+            _sput(d, "thing", key, x, y, S.PLINTH_H, angle, (k,), S.THINGS[k][5])
+            depth, top = S.PLINTH_W, S.PLINTH_H
+        _sput(d, "wall", f"tag{n}", *P(0, depth / 2 - 2), top, STUDY_FACE, (S.index(f"tag{n}"),), S.TAG_H)
+    # the finds' table, its cards on its top; on it the finds, each behind its card, 9 to 11 from the left as seen
+    tx_, ty_, tf = STUDY_TABLE
+    P = _box(d, tx_, ty_, S.FT_W, S.FT_D, S.FT_H, "ft_top", "ft_front", "ft_back", "ft_end", face=tf)
+    us, r = STUDY_TABLE_BLOCKS
+    for u in us:
+        d.put(None, "solid", *P(u, 0), 0, r)
+    for i, (key, _n, _w, sc) in enumerate(S.FINDS):
+        _sput(d, "free", key, *P((i - (len(S.FINDS) - 1) / 2) * S.FT_STEP, 1), S.FT_H, tf, (S.index(key), sc),
+              S.height(key))
+    if page:
+        import gfx_eve27body as Bd
+        dx, dy = STUDY_DESK
+        u, v = STUDY_PAGE
+        _sput(d, "log", "page", dx + u, dy + v, Bd.DESK_H + 0.5, 270, (S.index("page"),))
+    p = d.p
+    p.sectors[STUDY_FLAG_SECTOR]["user_study27"] = 1
+    p.sectors[STUDY_FLAG_SECTOR]["user_doorleanx"], p.sectors[STUDY_FLAG_SECTOR]["user_doorleany"] = lx, ly
