@@ -126,6 +126,15 @@
 // (after.zs, AjarSkyWind: made in Setup where some sector AFTER has a sky ceiling). The automap
 // draws AFTER alone as any other time. Without args[4] 1 nothing here is AFTER and every map is as before.
 //
+// A side copy (the quarter lab QUARTER: tools/map_quarter.py, quarter.zs; PLAN.md, "The quarter lab"). With args[2] 4
+// the AjarThen thing names a fifth time, SIDE (T_SIDE, 4): THEN two days on (the 15th, THEN being the 13th), at twice
+// the shift (where BEFORE would lie: a map has one or the other). Its frames and far sides have the line ids of NOW's
+// + 2 x THEN_ID (IdStep). A colour door hung SIDE opens on its far side SIDE. The clocked door reaches SIDE only in
+// two frames: a machine's frame SIDE (CLOCK_MACHINE, as THEN's: its other leaf AFTER) and the rig's (CLOCK_RIG): hung
+// there, its other leaf hangs in the frame at the same spot THEN (RIG_BARE: "the rig is not wired yet", it takes no
+// door, but the leaf in it comes down as any). SIDE has no company and no old doors (as AFTER). Without args[2] 4
+// nothing is SIDE and every map is as before.
+//
 // One time on the automap (PLAN.md, "One time on the automap", 2026-11-30): the copies lie side by side on the
 // map and would give the trick away, so the automap draws only the time the player stands in. At its first tic the
 // handler gives each line its time (TimeOf its two ends) and each sector its time (TimeOf the ends of all its
@@ -154,18 +163,23 @@ class AjarThen : Actor
 	const T_THEN = 1;
 	const T_BEFORE = 2;       // the third time (the three times lab): ten years before THEN, at twice the shift
 	const T_AFTER = 3;        // a time later than NOW (the after lab): at NOW minus the shift (args[4] 1)
+	const T_SIDE = 4;         // a side copy, THEN two days on (the quarter lab): at twice the shift (args[2] 4)
 
 	Vector2 Off() { return (args[0], args[1]); }
 	// a door left hanging is an old door at every later time (args[3] 1: ajarthen.Times(old=True))
 	bool OldDoors() { return args[3] == 1; }
 	// 2, or 3 with args[2] 3 (ajarthen.Times(before=True))
-	int Times() { return args[2] >= 3 ? 3 : 2; }
+	int Times() { return args[2] == 3 ? 3 : 2; }
+	// a side copy, SIDE, THEN two days on, at twice the shift (args[2] 4: ajarthen.Times(side=True))
+	bool HasSide() { return args[2] == 4; }
 	// a time later than NOW, AFTER, at NOW minus the shift (args[4] 1: ajarthen.Times(after=True))
 	bool HasAfter() { return args[4] == 1; }
 	// does the map have time t? (NOW, THEN, BEFORE with three, AFTER with args[4] 1)
-	bool Has(int t) { return (t >= T_NOW && t < Times()) || (t == T_AFTER && HasAfter()); }
+	bool Has(int t) { return (t >= T_NOW && t < Times()) || (t == T_AFTER && HasAfter()) || (t == T_SIDE && HasSide()); }
 	// where time t lies, in shifts from NOW (AFTER -1)
-	static int Shift(int t) { return t == T_AFTER ? -1 : t; }
+	static int Shift(int t) { return t == T_AFTER ? -1 : t == T_SIDE ? 2 : t; }
+	// a copy's ids: NOW's + IdStep x THEN_ID (SIDE: as BEFORE's)
+	static int IdStep(int t) { return t == T_SIDE ? 2 : t; }
 	// which time p is at: NOW 0, THEN 1 (past half the shift), BEFORE 2 (past one and a half, three times only),
 	// AFTER 3 (more than half the shift before NOW, with args[4] 1)
 	int TimeOf(Vector2 p)
@@ -175,6 +189,7 @@ class AjarThen : Actor
 		if (l2 <= 0) return T_NOW;
 		double t = ((p - pos.xy) dot o) / l2;
 		if (t < -0.5 && HasAfter()) return T_AFTER;
+		if (t > 1.5 && HasSide()) return T_SIDE;
 		return Times() == 3 && t > 1.5 ? T_BEFORE : t > 0.5 ? T_THEN : T_NOW;
 	}
 	bool InThen(Vector2 p) { return TimeOf(p) == T_THEN; }
@@ -1036,7 +1051,7 @@ class AjarThenHandler : EventHandler
 		{
 			if (!a.bIsMonster || a.health <= 0 || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) continue;      // (MAP27's The Chasm: a place, not a time)
 			int t = when.TimeOf(a.pos.xy);
-			if (t == AjarThen.T_AFTER) continue;           // AFTER has no company
+			if (t == AjarThen.T_AFTER || t == AjarThen.T_SIDE) continue;           // AFTER (and SIDE) has no company
 			for (int u = AjarThen.T_NOW; u < t; u++)
 				if (!Joined(u, t) && !StandsIn(a, u) && !Returns(a, u) && !(u == AjarThen.T_NOW && AjarHinge.NoNow())) OldCorpse(a, a, u);     // (no NOW: hinge.zs)
 		}
@@ -1079,7 +1094,7 @@ class AjarThenHandler : EventHandler
 		let a = e.thing;
 		if (!ready || !when || !a || !a.bIsMonster || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) return;      // (MAP27's The Chasm: map27.zs)
 		int t = when.TimeOf(a.pos.xy);
-		if (t == AjarThen.T_AFTER) return;              // (AFTER: no corpse at another time)
+		if (t == AjarThen.T_AFTER || t == AjarThen.T_SIDE) return;              // (AFTER, SIDE: no corpse at another time)
 		for (int u = AjarThen.T_NOW; u < t; u++) if (!(u == AjarThen.T_NOW && AjarHinge.NoNow())) DiedAt(a, u);     // (no NOW: hinge.zs)
 	}
 
@@ -1112,7 +1127,7 @@ class AjarThenHandler : EventHandler
 	override void WorldThingRevived(WorldEvent e)
 	{
 		let a = e.thing;
-		if (!ready || !when || !a || !a.bIsMonster || when.TimeOf(a.pos.xy) == AjarThen.T_NOW || when.TimeOf(a.pos.xy) == AjarThen.T_AFTER || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) return;
+		if (!ready || !when || !a || !a.bIsMonster || when.TimeOf(a.pos.xy) == AjarThen.T_NOW || when.TimeOf(a.pos.xy) == AjarThen.T_AFTER || when.TimeOf(a.pos.xy) == AjarThen.T_SIDE || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) return;
 		int t = when.TimeOf(a.pos.xy);
 		revived++;
 		for (int i = 0; i < corpses.Size(); i++)
@@ -1199,7 +1214,7 @@ extend class AjarHandler
 	{
 		let w = AjarThen.Find();
 		if (!Placed(d) || !d.args[0] || !w || t == AjarThen.T_NOW) return 0;
-		int id = (d.ownFar ? d.ownFar : d.args[0]) + AjarThen.THEN_ID * t;
+		int id = (d.ownFar ? d.ownFar : d.args[0]) + AjarThen.THEN_ID * AjarThen.IdStep(t);
 		Line l = FindLine(id);
 		return l && w.TimeOf(l.v1.p) == t ? id : 0;
 	}
@@ -1208,7 +1223,7 @@ extend class AjarHandler
 	AjarFrame TwinFrame(AjarFrame f)
 	{
 		let w = AjarThen.Find();
-		if (!w || !f || w.TimeOf(f.pos.xy) == AjarThen.T_BEFORE || w.TimeOf(f.pos.xy) == AjarThen.T_AFTER) return null;
+		if (!w || !f || w.TimeOf(f.pos.xy) == AjarThen.T_BEFORE || w.TimeOf(f.pos.xy) == AjarThen.T_AFTER || w.TimeOf(f.pos.xy) == AjarThen.T_SIDE) return null;
 		return FrameAt(f, AjarThen.T_THEN - w.TimeOf(f.pos.xy));
 	}
 
@@ -1229,6 +1244,7 @@ extend class AjarHandler
 	{
 		let w = AjarThen.Find();
 		int t = w ? w.TimeOf(f.pos.xy) : AjarThen.T_NOW;
+		if (t == AjarThen.T_SIDE) return !d.SpanFrom() && (MachineFrame(f) || RigFrame(f));     // (SIDE: the machine and the rig alone)
 		return t == d.SpanFrom() || t == d.SpanFrom() + 1;
 	}
 
@@ -1240,8 +1256,9 @@ extend class AjarHandler
 		let w = AjarThen.Find();
 		if (!w || !f || !ClockReaches(d, f)) return null;
 		if (MachineFrame(f)) return d.SpanFrom() == 0 ? FrameAt(f, AjarThen.T_AFTER) : null;
+		if (RigFrame(f)) return d.SpanFrom() == 0 ? FrameAt(f, AjarThen.T_THEN) : null;      // (the rig: two days back)
 		AjarFrame t = FrameAt(f, w.TimeOf(f.pos.xy) == d.SpanFrom() ? d.SpanFrom() + 1 : d.SpanFrom());
-		return MachineFrame(t) || MachineFarEnd(t) ? null : t;
+		return MachineFrame(t) || MachineFarEnd(t) || RigBare(t) ? null : t;
 	}
 
 	// --- the machine (PLAN.md, "MAP25: the machine is the way AFTER, in one step", 2026-12-03) -------------------------
@@ -1256,6 +1273,7 @@ extend class AjarHandler
 	const NO_TENYEAR = 9;                  // AjarFrame args[4]: the ten-year door does not hang in it (ClockedRefuses)
 	const MACHINE_QUIET = 350;
 	const MACHINE_HOLDS = "The machine holds the clocked door.\nIt comes down only THEN.";
+	const MACHINE_HOLDS_SIDE = "The machine holds the clocked door.\nIt comes down only on the 15th.";     // (its frame at SIDE: the quarter lab)
 	int machineSaidAt, machineRefused;     // (the tests) the tic its words were last said (0: never), USEs refused there
 	int machineCleared;                    // (the tests) things set clear of the far end's line when the door came down
 
@@ -1263,7 +1281,7 @@ extend class AjarHandler
 	{
 		if (!f || f.args[4] != CLOCK_MACHINE) return false;
 		let w = AjarThen.Find();
-		return w && w.HasAfter() && w.TimeOf(f.pos.xy) == AjarThen.T_THEN;
+		return w && w.HasAfter() && (w.TimeOf(f.pos.xy) == AjarThen.T_THEN || w.TimeOf(f.pos.xy) == AjarThen.T_SIDE);     // (SIDE: the quarter lab)
 	}
 
 	// f is AFTER, at the spot of a machine's frame THEN
@@ -1271,8 +1289,22 @@ extend class AjarHandler
 	{
 		let w = AjarThen.Find();
 		if (!f || !w || !w.HasAfter() || w.TimeOf(f.pos.xy) != AjarThen.T_AFTER) return false;
-		return MachineFrame(FrameAt(f, AjarThen.T_THEN));
+		return MachineFrame(FrameAt(f, AjarThen.T_THEN)) || (w.HasSide() && MachineFrame(FrameAt(f, AjarThen.T_SIDE)));
 	}
+
+	// --- the rig (the quarter lab, PLAN.md "The quarter lab"; ajarthen.Times.rig_frame) --------------------------------
+	// A rig's frame SIDE (args[4] CLOCK_RIG) takes the clocked door only, and hung there its other leaf hangs in the
+	// frame at the same spot THEN (args[4] RIG_BARE): two days back. The bare frame THEN takes no door ("not wired"); the
+	// leaf in it is taken down as any, both leaves at once.
+	const CLOCK_RIG = 10;
+	const RIG_BARE = 11;
+	const RIG_BARE_WORDS = "The rig is not wired yet.\nNothing will hang in it.";
+	bool RigFrame(AjarFrame f)
+	{
+		let w = AjarThen.Find();
+		return f && f.args[4] == CLOCK_RIG && w && w.HasSide() && w.TimeOf(f.pos.xy) == AjarThen.T_SIDE;
+	}
+	bool RigBare(AjarFrame f) { return f && f.args[4] == RIG_BARE; }
 
 	// UseFrame: at the machine's far end AFTER with the leaf in it nothing is taken down, swapped or hung; the words
 	// once in a while
@@ -1283,7 +1315,7 @@ extend class AjarHandler
 		if (!machineSaidAt || level.maptime - machineSaidAt >= MACHINE_QUIET)
 		{
 			machineSaidAt = level.maptime ? level.maptime : 1;
-			Say(MACHINE_HOLDS);
+			Say(MachineFrame(FrameAt(f, AjarThen.T_SIDE)) ? MACHINE_HOLDS_SIDE : MACHINE_HOLDS);
 		}
 		return true;
 	}
@@ -1338,7 +1370,12 @@ extend class AjarHandler
 	// the ten-year door, between THEN and BEFORE; and neither hangs at a time its clock does not reach.
 	bool ClockedRefuses(AjarFrame f)
 	{
-		if (carried && !carried.IsClocked() && (f.args[4] == 6 || MachineFrame(f)))
+		if (carried && RigBare(f))
+		{
+			Say(RIG_BARE_WORDS);
+			return true;
+		}
+		if (carried && !carried.IsClocked() && (f.args[4] == 6 || MachineFrame(f) || RigFrame(f)))
 		{
 			Say("This frame takes only the clocked door.");
 			return true;
@@ -1388,7 +1425,7 @@ extend class AjarHandler
 		let w = AjarThen.Find();
 		if (!w || !w.OldDoors() || !Placed(d) || !f) return;
 		int t = w.TimeOf(f.pos.xy);
-		if (t == AjarThen.T_AFTER) return;             // (no time is later than AFTER)
+		if (t == AjarThen.T_AFTER || t == AjarThen.T_SIDE) return;             // (no time is later than AFTER; SIDE leaves none)
 		for (int u = AjarThen.T_NOW; u < t; u++)
 		{
 			AjarFrame g = FrameAt(f, u);
@@ -1497,7 +1534,7 @@ extend class AjarHandler
 		if (!w || !w.OldDoors() || !Placed(d) || !f) return null;
 		AjarDoor gone = f.door;
 		int t = w.TimeOf(f.pos.xy);
-		if (t == AjarThen.T_AFTER) return null;
+		if (t == AjarThen.T_AFTER || t == AjarThen.T_SIDE) return null;
 		for (int u = AjarThen.T_NOW; u <= t; u++)
 		{
 			// (AFTER, the latest time, last: u == t stands for it)

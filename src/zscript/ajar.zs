@@ -1355,6 +1355,7 @@ class AjarHandler : EventHandler
 
 	void TakeLeaning(AjarDoor d, Actor user)
 	{
+		if (AjarNight.FromStand(self, d, user)) return;     // a door on a stand: taken, or swapped for the one carried (night.zs)
 		if (carried)
 		{
 			Say("You can only carry one door.");
@@ -1403,7 +1404,7 @@ class AjarHandler : EventHandler
 		// the leak lab's, MAP25's and MAP34's fight's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs, map34.zs)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
-			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27"))
+			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27") && !(level.mapname ~== "QUARTER"))
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1448,6 +1449,7 @@ class AjarHandler : EventHandler
 			Link(ThenFar(d), 0, d.BackTex());      // its far side's copy THEN, on a map with two times (then.zs)
 			Link(FarCopy(d, AjarThen.T_BEFORE), 0, d.BackTex());     // ... and BEFORE, on a map with three
 			Link(FarCopy(d, AjarThen.T_AFTER), 0, d.BackTex());      // ... and AFTER, on a map with AFTER (the after lab)
+			Link(FarCopy(d, AjarThen.T_SIDE), 0, d.BackTex());       // ... and SIDE, on a map with a side copy (the quarter lab)
 			f = null;
 			if (d.args[2]) f = FindFrame(d.args[2]);
 			if (f && d.args[3]) d.nailer = d;
@@ -1693,6 +1695,8 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
+		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
+		if (level.mapname ~== "QUARTER") return;   // and the quarter lab (quartertest.zs)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);
