@@ -1711,6 +1711,10 @@ planetarium borrows the night room's walls and ceiling.
 
 ## MAP08 "Closing Time" (2026-11-16)
 
+**2026-12-07: the fitting shop and the BLANK door were added, and key 4 moved from the office into its cage: see
+"MAP08: the blank door in the fitting shop (built 2026-12-07)" at the end. The proof is now 13 door actions,
+289002 states, none stuck, nothing losable; the figures below are the level before it.**
+
 Built, solver-proven and walked headlessly. **Not played by hand yet.**
 `tools/map_hinges8.py`: a department store after the doors are locked. Five
 doors in the puzzle (PINK is a sixth, in a secret), four keys, five frames
@@ -44534,3 +44538,113 @@ the lever; AFTER again the night room, the store, the teleporter, the found door
 **Not checked**: the main package's build without AJAR_QUICK (it built with it, the model's lines as above); MODE 1
 at skills other than the default;
 the Flip's sprite at every angle while hung (seen at the front and at two slants).
+
+## MAP08: the blank door in the fitting shop (built 2026-12-07)
+
+Built by a worker on Opus in branch `map08-blank`, from the session's brief. `MAP=MAP08 ./run.sh`; the tests
+`MAP=MAP08 MODE=1|2|3 tools/smoke.sh <dir>`. Run headless only (docker, software GL): **not played by hand**, the look
+on the real machine (GLES) not checked.
+
+**In short: the player meets the BLANK door once, in a sealed room, and must use it.** West of the showroom, by a
+squeeze, is the fitting shop: the door department's workshop. The BLANK door leans by the way in. A lever at the start
+of a winding way round three benches sends the grille of the key cage up for three seconds; the grille is at the far
+end of the way, 2793 round on foot. The BLANK door cut at one of the shop's two frames (111 by the lever, 112 by the
+grille) and hung in the other is a step from the lever to the grille. Key 4 has moved from the office into the cage.
+The proof: **13 door actions, 289002 states, 0 stuck, nothing losable** (was 10 actions); without the BLANK door the
+level has no solution (10894 states).
+
+### The room as built (tools/map_hinges8.py, "the fitting shop")
+
+- **The shop** x -1040..-528, y 1136..1904, floor 0, ceiling 160, the showroom's look (walls SH, its floor and
+  ceiling, WARM light, lux(180, 120); four TECHLAMPs on the benches).
+- **The squeeze** in its east wall, x -528..-512, y 1296..1344 (48 wide, 64 high): empty hands only, so no door comes
+  in and none leaves. A plate "FITTING / SHOP" over it on the showroom side.
+- **Three benches**, 32 wide, 32 high (seen and shot over, not climbed: eye 41, step 24), wood: x -664..-632 and
+  -936..-904 from the north wall to y 1216, x -800..-768 from the south wall to y 1824. Four aisles of 104 between
+  them, ends of 80: one winding way.
+- **At its start** (the first aisle's north end): the lever in the east wall (x -528, y 1824..1888, line 312, tag 603,
+  3 seconds) and frame 111 in the north wall (x -616..-552). **At its end** (the fourth aisle's north end): frame 112
+  in the north wall (x -1000..-936) and the grille in the west wall (x -1040, y 1832..1896, line 311, sector tag 603),
+  facing the lever down the shop; a porch before it (x -1040..-1008, y 1824..1904, blockmonsters on two sides: nothing
+  but the player stands under the grille). Beside it a barred window (y 1768..1816, sill 8): key 4 is seen from across
+  the shop.
+- **The key cage** x -1152..-1056, y 1760..1904, ceiling 112; key 4 at (-1104, 1832). Out only by pushing the grille
+  up from inside (one second, as the dock's shutter).
+- **The BLANK door** (args[1] 14, uncut) leans at (-612, 1320), by the way in; placed by m.thing as map_blank.py does
+  (ajarmap.door would cut it at once). Its name in MAP08 is "BLANK".
+- **Company**: two imps (-716, 1560), (-852, 1400), a sergeant (-988, 1500), a box of shells (-580, 1180). Budget:
+  178 monsters at skill 3 (was 175), ammo x2.13. mapcheck: 781 sectors, 372 things, the same 3 SLOT notes as main's;
+  thingcheck: 0 problems.
+- **The showroom's lodger** has args (300, -111, -112): a negative arg keeps it out of that frame (enemies.zs,
+  AjarLodger.Lets). It never knocks at 111 or 112; a spent frame is no AjarFrame, so it never comes to one anyway.
+
+### Measures and times
+
+- On foot from the lever to the grille: **2793** at the least, the corners hugged (2812 line to line). The grille is
+  up 105 tics, below 56 high (no way under) 126 tics after the pull, shut at 133. A scripted runner (running, round
+  the corners) from the lever comes to the grille at +235: **late by 109 tics**, 3115 run.
+- Through the BLANK door: lever to 111 is 74, 112 to under the grille 82, and the step through. The scripted run
+  (MODE 3, cut at 112, hung in 111) is under the grille 42 tics after the pull; MODE 1 (cut at 111, hung in 112)
+  as well in time. Both runs the same in two runs each.
+- The solver's dash for the shop: `dict(at="fit", to="cage", limit=(GRILLE_SECONDS - 2) * RUN, legs={("lever",
+  111): 74, (112, "shutter"): 82})` beside the office's; `no_stray=["fit", "cage"]`.
+
+### Two shutters (src/zscript/ajar.zs; tools/ajarmap.py)
+
+- `ajarmap.GRILLE = 603`; `ajarmap.shutter(..., tag=)` and `ajarmap.lever(..., tag=)` take the tag (default 600, the
+  dock's; every other level as before). 601 and 602 are taken (MAP34's gate, PDOX's), so the brief's 601 became 603.
+- AjarHandler keeps a time and a wait per shutter (SHUTTER_TAG 600, GRILLE_TAG 603; ShutterTimeOf(tag)); each has its
+  own message ("At the far end of the fitting shop a grille goes up. / It comes down again in %d seconds."; the dock's
+  as before). The HUD shows whichever is up, the sooner down when both are. The grille's is counted only where a
+  lever with tag 603 exists (MAP08).
+- CLOCK MODE 7 (a tag-600 level): its 7 checks pass.
+
+### Colour()
+
+The blank reads 11 (args[1] 14 is no colour): the ambush's causes in MAP08 are keys 1, 3 and 4 only, so no colour
+cause can match it; MAP08 has no route-board lamps (no AJR lines); BoardTick's door loop skips args[1] 14; the
+door's picture, back and label are blank.zs's. **Nothing to mend.** Key 4's ambush (two demons) now springs when key
+4 is taken in the cage.
+
+### Tests (all run on this branch's package, twice where timing matters)
+
+- **MAP08 MODE 1** (the walkthrough): the walk goes into the shop after YELLOW is hung in the showroom (from tic 555,
+  620 tics; map08.zs FittingShopWalk): the BLANK door taken, cut at 111, carried down and up the four aisles, hung in
+  112, the lever, through the door, under the grille, key 4, the grille down, pushed out, back through the door and
+  out by the squeeze. `closingTimeDone=1 checks=53 failed=0` (18 of them the shop's), then to the exit as before.
+- **MAP08 MODE 2** (the tour): six views more (81): from the way in (the BLANK door, the benches), the lever and 111,
+  across the benches from the lever, the cage through its bars, the grille up, the squeeze and its plate from the
+  showroom.
+- **MAP08 MODE 3** (new, map08test.zs, FittingShopTest; `tools/smoke_MAP08_3.cfg`): the label; the squeeze refuses
+  the BLANK door in and out and lets empty hands in; an uncut BLANK door refused by a full frame and by the brass
+  frame; cut at 112 (the other order); the spent 112 refuses the BLANK door, empty hands and VIOLET; hung in 111; the
+  lever, the grille up 3 s, the dock left shut; through and under in time (42 tics); key 4; the grille down (133);
+  pushed up from inside and out; the office's lever leaves the grille shut; the HUD follows the grille, the dock, both
+  in turn, and is gone when both are down; on foot too late (109 tics); the lodger never at 111/112, and the control
+  (its frames let loose) comes to 111 and never to the spent 112. `fittingShopDone=1 checks=34 failed=0`, twice, the
+  same tics.
+- **BLANK MODE 1..5**: 21, 54, 25, 11, 16 checks, `failed=0` each: unchanged (the lab's two blanks keep I and II).
+- **tools/blank_solve_check.py**: `blankSolve checks=23 failed=0` (new (f): the dash list, each dash its own, no
+  Stray draw in a no_stray region).
+- **The build** (full, every level's proof): `MAP08: solvable in 13 door actions, 289002 states, 0 stuck`, "can be
+  lost for good: nothing"; the package built. AJAR_STORE=0 (the plain look): the level generates and mapcheck gives the
+  same 3 SLOT notes (781 sectors, 372 things); no plain-look package was built.
+
+### Departures from the brief, and why
+
+- The grille's tag is 603, not 601 (taken by MAP34's gate and PDOX).
+- The shop reaches y 1904, not 1840: with 1840 the way round was under 2600.
+- The benches are 32 high, not about 48: at 48 the eye (41) does not see over them, and the lever must see the grille.
+- The squeeze's refusals are checked by where the player stands, not by its words: the squeeze says nothing in the
+  first seconds of pushing against it (as everywhere else); MODE 3 prints the words as info.
+
+### To decide
+
+- **The shop is not strictly sealed.** While the BLANK door hangs nowhere its cut frame is in the Stray pool (blank
+  rule B6): a Stray door hung elsewhere may open onto the cut frame, so a door can come in by luck. The solver allows
+  that draw; it does not allow for a second Stray door carried in by it and hung in the shop (no_stray).
+- The shop's south-east corner (light 120, far from the lamps) reads near black in software GL (view 1).
+- Key 4's ambush now springs in the cage.
+
+**Not checked**: play by hand; the look on GLES; skills other than the default; the Stray door's luck into the shop
+walked.

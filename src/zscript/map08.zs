@@ -97,12 +97,12 @@ extend class AjarHandler
 	{
 		shopView = tourViews.Size() / 5;
 		static const double v[] = {
-			-544, 1320, 0, 180, 0,         // from the way in: the BLANK door leaning, the benches beyond
+			-540, 1460, 0, 225, 0,         // from the way in: the BLANK door leaning, the benches beyond
 			-600, 1660, 0, 60, 0,          // the first aisle's end: the lever and frame 111
 			-552, 1856, 0, 186, 0,         // from the lever, across the benches: the grille, the bars, frame 112
 			-990, 1792, 0, 180, 0,         // the key cage through its bars: key 4
 			-985, 1864, 0, 180, 0,         // the grille up (the lever is pulled for this view)
-			-430, 1320, 0, 180, 5          // from the showroom: the squeeze, its plate
+			-340, 1320, 0, 180, -6         // from the showroom: the squeeze, its plate
 		};
 		for (int k = 0; k < v.Size(); k++) tourViews.Push(v[k]);
 	}
