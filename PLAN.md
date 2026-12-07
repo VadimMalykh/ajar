@@ -481,6 +481,28 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   laid the right way round. "MAP27: the eve's furniture with depth, the signs smaller", at the end. Not seen by him
   yet. Weak still (the worker's own words): the filing cabinets' open drawers, the lathe as a plain box.
 
+### MAP28 "Return to Depot"
+
+On main since 2026-12-07: **stage 1 only** (part 1: the hall AFTER, on the 15th, on the 13th; the wing, the rig, the
+way out), ending at a TEMPORARY end switch, and the model (`tools/puzzle28.py`). It is not in the game's order yet:
+MAP27 and MAP34 do not lead to it. Owed, each struck by the task that merges it:
+
+- **Stage 2, the hill** (in work 2026-12-07, branch `map28-hill`): the transit house as the Institute's stop with
+  the PORTERS bay, the knoll, the bridge and its fall, frame 104, the ravine, the cave (a secret), the low road's
+  tunnel; lamps on the 13th (the hall and the covered way are too dark to read).
+- **Stage 3, the depot** (in work 2026-12-07, branch `map28-depot`): the low road's drop and squeeze, the works
+  halt, the fitters' shop, the yard at night with the stand, the wicket, the lane and the end; the night shelter
+  (a secret).
+- **The joining**: the low road opened between stages 2 and 3; one walk test from the start to the lane; MAP27's
+  and MAP34's `next` = "MAP28".
+- **MAP22's corner** (decor): the stand's trestles under the leaning clocked door, if MAP22's tests stay as they are.
+- **From play** (nothing of MAP28 has been played by Vadim): the hall's fight on the 15th and every fight after
+  it are staged by the workers, untuned; a demon cannot follow through the machine's leaf AFTER (too wide for the
+  mouth's line), imps can.
+- **Vadim has not answered**: the rig's reach as 36 hours (the 13th at 23.45) instead of 48; no night room at the
+  end (he walks into the town, where MAP29 begins); the eve's words in MAP27 ("NO DOOR, NO EXPERIMENT.", a
+  proposal, not built); MAP27's night room does not meet MAP28's start.
+
 ### MAP31 "This Is Where We Came In"
 
 - **B: music of its own for each of the three fights.** Vadim, 2026-12-03: "Add to "owed" for map31 - change music
