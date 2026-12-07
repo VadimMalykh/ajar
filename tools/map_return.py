@@ -87,7 +87,8 @@ map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built").
                 guard line at y 1216 (line id 2963, map28depot.zs; its words 2961)
   the lane      (THEN) x 1664..3264, y 896..1152, floor 0; the DEPOT porch x 2592..2688, y 1088..1152; walk-over exit
                 lines at x 2112 and 3136
-DoomEdNums 20400..20403 (map28depot.zs). Thing ids, tags and causes 2950..2963.
+DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00, PLATES[7] FITTERS). Thing ids, tags and causes
+2950..2963.
 """
 import ajarmap
 import ajarthen

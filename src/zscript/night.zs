@@ -21,8 +21,10 @@
 //   * NightLine (20385, THEN, over the line's mouth): args[0] its clock, args[1] and args[2] the THEN and NOW shutters'
 //     causes, args[3] and args[4] its hours; user_plate its plate (PLATES, the sprite frame of AJNP and AJNQ). It
 //     draws its hour plate THEN and its NOW self.
-// The hours a face is drawn for (Hours: every line's FIRST and LAST, every clock's start, 11.45) are the sprite frames
-// A, B, ... in that order: tools/map_night.py's HOURS, made the same way.
+// The hours a face is drawn for are the sprite frames A, B, ... in the order of FACES (AjarNight): the night lab's
+// (tools/map_night.py's HOURS: every line's FIRST and LAST, every clock's start, 11.45, sorted), then MAP28's
+// (tools/gfx_return_hill.py FACES_MORE, then tools/gfx_return_depot.py FACES_MORE). An hour not in FACES falls back on
+// the map's own sorted list (hours).
 //
 // The bridge. NightFelled (20382) is a long cause of two settings (standing, felled), set by its lever THEN
 // (Thing_Activate) and never back: USE again says so. Each NightDeck (20383; args[0] the cause, args[1] its deck's
@@ -187,7 +189,12 @@ class NightStand : Actor
 class AjarNight : EventHandler
 {
 	const NOON = 705;          // 11.45: NOW every clock that goes THEN stands there
-	static const string PLATES[] = { "LINE 4", "LINE N4", "THE DOOR", "LINE 7", "LINE 9", "LINE N2" };
+	static const string PLATES[] = { "LINE 4", "LINE N4", "THE DOOR", "LINE 7", "LINE 9", "LINE N2", "PORTERS", "FITTERS" };     // (6: MAP28's stop; 7: MAP28's works halt)
+	// Every hour a clock face is drawn for, in the order of the sprite frames A, B, ...: the night lab's fourteen
+	// (tools/map_night.py HOURS, sorted), then MAP28's (tools/gfx_return_hill.py FACES_MORE: 23.45, 22.00; then
+	// tools/gfx_return_depot.py FACES_MORE: 18.00). A map's hour not in it falls back on the map's own sorted list (as the
+	// lab had it).
+	static const int FACES[] = { 20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430, 1425, 1320, 1080 };
 
 	AjarThen when;
 	AjarThenHandler th;
@@ -235,7 +242,12 @@ class AjarNight : EventHandler
 	}
 
 	void AddHour(int v) { for (int i = 0; i < hours.Size(); i++) if (hours[i] == v) return; hours.Push(v); }
-	int Frame(int v) { for (int i = 0; i < hours.Size(); i++) if (hours[i] == v) return i; return 0; }
+	int Frame(int v)
+	{
+		for (int i = 0; i < FACES.Size(); i++) if (FACES[i] == v) return i;
+		for (int i = 0; i < hours.Size(); i++) if (hours[i] == v) return i;
+		return 0;
+	}
 
 	void Setup()
 	{

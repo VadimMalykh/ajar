@@ -1,12 +1,11 @@
 """MAP28's pictures for stage 3, the depot (tools/map_return_depot.py names them; PLAN.md, "MAP28, stage 3: the depot,
 as built"). gfx_return.make calls make(out). Everything here is drawn as the night lab's (tools/gfx_night.py) and MAP22's
 depot are: nothing new in kind.
-  sprites AJTC   the halt's clock at this level's hours (map_return_depot.HOURS, in order): frames A.. going (THEN, lit),
-                 the next as many stopped (THEN, unlit with the red flag), the next as many NOW (forty years on). The
-                 night lab's AJNG / AJNS / AJNO are drawn for its own hours (map_night.HOURS), so they cannot serve here;
-                 map28depot.zs (Map28DepotClock) shows these instead.
-  sprites AJTP   FITTERS 5.00-18.00, the bay's hour plate: A THEN, B NOW (gfx_night.plate). LINE 4 and LINE N4 have the
-                 night lab's own plates (AJNP / AJNQ A and B: the same names and hours).
+  sprites AJNG / AJNS / AJNO <f>  the halt's clock at the hours night.zs AjarNight.FACES has after the night lab's
+                 fourteen: O 23.45 and P 22.00 (stage 2's, tools/gfx_return_hill.py FACES_MORE, drawn the same here so
+                 that this branch shows them), Q 18.00 (FITTERS' last; FACES_MORE below): going, stopped, NOW.
+  sprites AJNP / AJNQ H  FITTERS 5.00-18.00, the bay's hour plate (night.zs PLATES[7]): THEN, NOW. LINE 4 and LINE N4
+                 are the night lab's own plates (A and B: the same names and hours).
   AJ28DSV  64 by 96   the night shelter's shelves THEN: three boards on uprights, the night crew's supplies on them
   AJ28DSW  64 by 96   the same NOW: bare, a tin or two, dust, a board down
   AJ28DRK  64 by 112  the fitters' rack: steel uprights, hinges, handles, a leaf's fittings in boxes
@@ -15,7 +14,13 @@ import random
 
 import gfx_night as GN
 from gfx import Img, shade
+import map_night
 from map_return_depot import HOURS, LINES, hm
+
+# night.zs AjarNight.FACES after the lab's fourteen: stage 2's two (gfx_return_hill.FACES_MORE), then stage 3's
+FACES_HILL = [23 * 60 + 45, 22 * 60]
+FACES_MORE = [18 * 60]                          # 18.00, FITTERS' last
+PLATE = 7                                       # night.zs PLATES[7], "FITTERS"
 
 WOOD = (112, 84, 56)
 STEEL = (88, 92, 96)
@@ -90,14 +95,19 @@ def rack():
 
 
 def make(out):
-    n = len(HOURS)
-    for f, v in enumerate(HOURS):
-        for k, how in enumerate(("going", "stopped", "now")):
-            out[f"sprites/AJTC{chr(65 + f + k * n)}0.png"] = GN.clock(v, how).png(grab=(20, 40))
+    faces = map_night.HOURS + FACES_HILL + FACES_MORE
+    assert map_night.HOURS == [20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430], \
+        "night.zs AjarNight.FACES: the night lab's fourteen hours, then stage 2's, then FACES_MORE"
+    assert all(v in faces for v in HOURS), "every hour the halt's clock can show has its face"
+    for f, v in enumerate(faces[len(map_night.HOURS):], len(map_night.HOURS)):
+        L = chr(65 + f)
+        out[f"sprites/AJNG{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
+        out[f"sprites/AJNS{L}0.png"] = GN.clock(v, "stopped").png(grab=(20, 40))
+        out[f"sprites/AJNO{L}0.png"] = GN.clock(v, "now").png(grab=(20, 40))
     for label, first, last, plate, _ in LINES:
-        if plate is None:
-            out["sprites/AJTPA0.png"] = GN.plate(label, hm(first), hm(last), False).png(grab=(30, 24))
-            out["sprites/AJTPB0.png"] = GN.plate(label, hm(first), hm(last), True).png(grab=(30, 24))
+        if plate == PLATE:
+            out[f"sprites/AJNP{chr(65 + PLATE)}0.png"] = GN.plate(label, hm(first), hm(last), False).png(grab=(30, 24))
+            out[f"sprites/AJNQ{chr(65 + PLATE)}0.png"] = GN.plate(label, hm(first), hm(last), True).png(grab=(30, 24))
     out["textures/AJ28DSV.png"] = shelves(False).png()
     out["textures/AJ28DSW.png"] = shelves(True).png()
     out["textures/AJ28DRK.png"] = rack().png()

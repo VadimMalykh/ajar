@@ -4,7 +4,7 @@ the depot, as built"). tools/map_return.py calls build(m, t) once stage 1 is lai
 (THEN y + 4096), and its docstring has them in a block of their own (STAGE 3).
 
 The low road's lower end (THEN only), the works halt (THEN and NOW: the night lab's clock, winder, stop switch and
-three lines by the clock, night.zs, with this level's hours: map28depot.zs), the fitters' shop (THEN locked, frame F
+three lines by the clock, night.zs, with this level's hours: AjarNight.FACES and PLATES[7]), the fitters' shop (THEN locked, frame F
 106 / 126 and YELLOW in it; NOW a ruin with company and a lodger in F), the den and the night shelter behind the
 halt's lines, YELLOW's far side (THEN the yard's south wall under the porch, NOW a choked recess), MAP22's yard at
 night with the stand (THEN only) and a piece of the lane with the way out at either end (THEN only).
@@ -14,16 +14,16 @@ from ajarmap import YELLOW
 from ajarthen import NOW, THEN, heights
 
 # === the numbers of stage 3 (thing ids, sector tags, cause ids 2950..2999; DoomEdNums 20400..20409) ===============
-CLOCK_TID = 2950                        # the halt's clock (map28depot.zs Map28DepotClock, a NightClock)
-SWITCH_TID, WINDER_TID = 2951, 2952     # its stop switch (night.zs NightFixture) and its winder (Map28DepotWinder)
+CLOCK_TID = 2950                        # the halt's clock (night.zs NightClock)
+SWITCH_TID, WINDER_TID = 2951, 2952     # its stop switch and its winder (night.zs NightFixture)
 SHUT = {"FITTERS": (2953, 2954), "LINE 4": (2955, 2956), "LINE N4": (2957, 2958)}     # shutters' causes THEN, NOW (= tags)
 STAND_TID = 2959                        # the yard's stand (night.zs NightStand)
 LOCKED_TID = 2960                       # "Locked for the night." (then.zs AjarThenLocked): every door that says it
 WICKET_TID = 2961                       # the wicket's words (map28depot.zs Map28DepotVoice)
 SKY_TAG = 2962                          # THEN's sky sectors here: MAP07's stars (a sky transfer, Static_Init 255)
 GUARD_ID = 2963                         # line id: the wicket's guard (map28depot.zs Map28Depot holds it shut)
-CLOCK_T, PLATE_T, WINDER_T, VOICE_T = 20400, 20401, 20402, 20403      # map28depot.zs
-FIXTURE_T, STAND_T, LINE_T, LOCKED_T = 20381, 20384, 20385, 20186     # night.zs, then.zs
+VOICE_T = 20403                         # map28depot.zs (20400..20402 are free: the halt is night.zs's own)
+CLOCK_T, FIXTURE_T, STAND_T, LINE_T, LOCKED_T = 20380, 20381, 20384, 20385, 20186     # night.zs, then.zs
 DOORWAY = {"LINE 4": (45, 46), "LINE N4": (47, 48)}      # fixed doorways (ajarmap.doorway): NOW's n, THEN's n
 BAY, F = 105, 106                       # the FITTERS bay's frame (125 THEN) and the shop's frame F (126 THEN)
 
@@ -45,12 +45,12 @@ def in_service(v, first, last):
     return first <= v < last if first < last else (v >= first or v < last)
 
 
-# label, first, last, the plate (night.zs: LINE 4 and LINE N4 are the lab's plates 0 and 1, the same hours; FITTERS is
-# this level's own: Map28DepotPlate), the line's y on the halt's wall (its mouth y .. y + 64)
+# label, first, last, the plate (night.zs PLATES: LINE 4 and LINE N4 are the lab's 0 and 1, the same hours; FITTERS is
+# 7, after stage 2's PORTERS), the line's y on the halt's wall (its mouth y .. y + 64)
 LINES = [("LINE 4", mins("5.30"), mins("23.10"), 0, 2224),
-         ("FITTERS", mins("5.00"), mins("18.00"), None, 2320),
+         ("FITTERS", mins("5.00"), mins("18.00"), 7, 2320),
          ("LINE N4", mins("23.30"), mins("4.30"), 1, 2512)]
-HOURS = sorted({START, NOON} | {v for _, f, l, _, _ in LINES for v in (f, l)})   # the faces (map28depot.zs HOURS)
+HOURS = sorted({START, NOON} | {v for _, f, l, _, _ in LINES for v in (f, l)})   # the faces (night.zs FACES has each)
 
 
 def row():
@@ -259,14 +259,13 @@ def build(m, t):
     # the lines' things over their mouths (THEN; night.zs draws the plates THEN and their NOW selves) and causes
     for lab, first, last, plate, y in LINES:
         ct, cn = SHUT[lab]
-        kind = LINE_T if plate is not None else PLATE_T
-        th.thing(HALT_X - 1, y + 32, kind, angle=180, height=102, args=(CLOCK_TID, ct, cn, first, last),
-                 user_plate=plate or 0)
+        th.thing(HALT_X - 1, y + 32, LINE_T, angle=180, height=102, args=(CLOCK_TID, ct, cn, first, last),
+                 user_plate=plate)
         t.cause(HALT_X - 64, y + 32, ct, 2, tag=ct, start=1 if in_service(START, first, last) else 0)
         t.cause(HALT_X - 72, y + 32, cn, 2, tag=cn, start=1 if in_service(NOON, first, last) else 0)
     # the clock (z 96..136 over the ground) and under it its winder and its stop switch: live THEN, dead NOW
     th.thing(HALT_X - 1, CLOCK_Y, CLOCK_T, id=CLOCK_TID, angle=180, height=96, args=(START, 0, 100, 0, 0))
-    for kind, (ya, yb), tid, ednum in ((0, (CLOCK_Y - 32, CLOCK_Y), WINDER_TID, WINDER_T),
+    for kind, (ya, yb), tid, ednum in ((0, (CLOCK_Y - 32, CLOCK_Y), WINDER_TID, FIXTURE_T),
                                        (1, (CLOCK_Y, CLOCK_Y + 32), SWITCH_TID, FIXTURE_T)):
         a, b = (HALT_X, yb), (HALT_X, ya)
         t.cut(a, b, only=(NOW, THEN))
