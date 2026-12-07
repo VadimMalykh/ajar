@@ -339,7 +339,7 @@ class Map28Test : EventHandler
 		if (St() && W(mo, HL(900, 736, SY))) Next();
 		if (St() && W(mo, (1040, 4300 + SY))) Next();
 		if (St() && W(mo, (1140, 4408 + SY), 8)) { h.said = ""; Next(); }
-		if (St()) { mo.angle = 0; Keys(WALKKEY); if (Waited(20) && !Waited(24)) Info(String.Format("at the turnstile: blocking line %d (id %d), flags %x; %s", mo.BlockingLine ? mo.BlockingLine.Index() : -1, mo.BlockingLine ? mo.BlockingLine.GetId(0) : -1, mo.BlockingLine ? mo.BlockingLine.flags : 0, Where(mo))); if (Waited(40)) { Keys(); Check("checkpointRefusesBlue", mo.pos.x < 1168 && h.carried == blue && Said("will not go through here"), Where(mo) .. "; said: " .. h.said); Next(); } }
+		if (St()) { mo.angle = 0; Keys(WALKKEY); if (Waited(40)) { Keys(); Check("checkpointRefusesBlue", mo.pos.x < 1168 && h.carried == blue && Map28Rig.Get().squeezeSays == 1, Where(mo) .. String.Format("; the checkpoint's words said %d times", Map28Rig.Get().squeezeSays)); Next(); } }
 		// BLUE hung in f1, and through the checkpoint with empty hands
 		if (St() && W(mo, (1040, 4300 + SY))) Next();
 		if (St() && W(mo, HL(900, 736, SY))) Next();
@@ -435,7 +435,7 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (1420, 4352 + OFF))) Next();
 		if (St() && W(mo, (1330, 4352 + OFF))) Next();
 		if (St() && W(mo, (1220, 4408 + OFF), 8)) { h.said = ""; Next(); }
-		if (St()) { mo.angle = 180; Keys(WALKKEY); if (Waited(40)) { Keys(); Check("checkpointRefusesTheClocked", mo.pos.x > 1184 && h.carried == clocked && Said("will not go through here"), Where(mo) .. "; said: " .. h.said); Next(); } }
+		if (St()) { mo.angle = 180; Keys(WALKKEY); if (Waited(40)) { Keys(); Check("checkpointRefusesTheClocked", mo.pos.x > 1184 && h.carried == clocked && Map28Rig.Get().squeezeSays == 2, Where(mo) .. String.Format("; the checkpoint's words said %d times", Map28Rig.Get().squeezeSays)); Next(); } }
 		if (St() && W(mo, (1214, 4272 + OFF), 5)) Next();
 		if (St()) { UseAt(mo, 180); Next(); }
 		if (St() && Waited(30)) { Check("goodsDoorBoltedFromTheWing", !GoodsOpen(OFF) && h.said == Map28Voice.BOLTED && h.carried == clocked, "said: " .. h.said); Next(); }
