@@ -44646,6 +44646,27 @@ the Flip's sprite at every angle while hung (seen at the front and at two slants
 
 ## MAP27: the handover of 2026-12-07 (the session that builds the second version, to the next)
 
+**State at 20:30 on 2026-12-07 (read this first; it replaces the 17:45 state below where they differ).**
+
+- **The second version is whole in main**: the study (87ff5da) and stages (b) and (c) with the study taken in
+  (`map27-gate`, merged 20:27 as 02c7fe1; its round on main's code with MAP28's hill: MAP27 MODE 1: 85, 2: 40, 3: 52,
+  4: 61, 5: 15, 6: 70, 7: 98, 8: 11, 10: 18, 11 at skills 1 and 3: 43, 14: 17, 15: 3, 18: 60, 19: 18, 20: 15, 21: 19,
+  22: 2, 23: 29 views; HINGE 1: 30, 10: 59, 17: 17, 18: 36, 19: 9, 20: 5, 21: 10, 22: 18, 23: 13, 25: 2; all failed 0).
+  No task of this session is open. The session's two workers are finished; nothing of theirs is unmerged.
+- **Nothing of it has been played by Vadim**: The Chasm at war, the furniture as bodies, the Flip, the study, the
+  gate, the tenant, the burst wall, the secret way. His play is the next step, and the first questions after it
+  are in "Owed" (MAP27's bullet on the second version): the two crossings of the hall with the tenant alive, what
+  comes through at skills 1 and 2, the log page's "Door 5.".
+- **Not built, owed**: the fights tuned, the way out to MAP28 (MAP28's own session sets `next = "MAP28"` with its
+  depot task), the errand's words, the memorable things in maps 11 to 20, the store in an earlier map, the Flip in
+  an earlier map.
+- Kept off the failing disk in `~/data-rescue-2026-12-06/map27-gate/`: the gate's sheet as of the look fixes
+  (`sheet_gate27.jpg`, before the study: view 0 there is the leaf in the cave), the 29 views of the final round
+  (`views/`, view 0 the leaf in the study), the task's helpers (`helpers/`: mkpk.sh, runmap.sh, run27.sh, batch.sh,
+  hbatch.sh, m27only.sh; they carry the old task's paths). No sheet of the final round was made.
+- With the MAP28 session (ajar-9c) it was agreed at 19:45 that its `map28-depot` merged `map27-gate` into itself
+  and built on it; it stepped out of the line at 20:14 so that the gate could merge five minutes past its turn.
+
 **State at 17:45 on 2026-12-07 (read this first; the two numbered tasks below are as they were at noon).**
 
 - **The study is in main** (87ff5da, built and pushed 17:41): his pick as quoted under 2 below, the study
