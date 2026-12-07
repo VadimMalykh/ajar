@@ -267,9 +267,9 @@ class Map28HillTest : EventHandler
 		// company on NOW's deck when it falls: an imp, a demon, a hell knight (held: speed 0); a cacodemon over the ravine
 		if (At())
 		{
-			imp = Put("DoomImp", 130, 2440, 90);
-			demon = Put("Demon", 180, 2520, 270);
-			knight = Put("HellKnight", 150, 2565, 270);
+			imp = Put("DoomImp", 124, 2430, 90);                // (apart: bodies put down overlapping hold each other up)
+			demon = Put("Demon", 180, 2480, 270);
+			knight = Put("HellKnight", 150, 2560, 270);
 			caco = Put("Cacodemon", 300, 2500, 180, 64);
 			cacoZ = caco.pos.z;
 			imp.speed = demon.speed = knight.speed = 0;
@@ -285,6 +285,8 @@ class Map28HillTest : EventHandler
 		// the bridge's lever, by a real USE THEN (at the stump, beside frame 124)
 		if (At()) { UseAt(mo, 64, 2384 + OFF, 180); felledAt = level.maptime; }
 		if (At()) Check("leverFells", felled && felled.setting == 1 && Said("goes down"), h.said);
+		if (Seg(70) && tt % 10 == 0 && tt < 69) Info(String.Format("t+%d: on NOW's deck %s %s %s", tt, Where(imp), Where(demon), Where(knight)));
+		cur -= 70;
 		if (Seg(70) && tt == 69)
 		{
 			Check("bothDecksDown", Near(DeckFloor(OFF), -120) && Near(DeckFloor(0), -120) && Near(FloorAt((100, 2496)), -120) && Near(FloorAt((220, 2496 + OFF)), -120)

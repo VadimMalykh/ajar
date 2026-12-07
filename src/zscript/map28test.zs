@@ -519,17 +519,16 @@ class Map28Test : EventHandler
 		}
 		if (St()) { UseAt(mo, 0); Next(); }
 		if (St() && Waited(1)) { Check("clockedHungIn123", clocked.frame == F(123) && shadow.frame == F(103), Doors()); Next(); }
-		// through the leaf to NOW: the shutter NOW is down, he stays in 103's recess
-		if (St() && X(mo, (0, 3152 + OFF))) Next();
+		// at the leaf: NOW's shutter is down behind 103, there is no room for him there, and the walk stops at the portal
+		// (as the night lab's THE DOOR: "the player stays NOW"): he stays THEN
 		if (St())
 		{
 			if (!Waited(1)) Kill(AjarThen.T_NOW);           // (NOW's company: the walk is not a fight)
-			mo.angle = 180;
+			mo.angle = 0;
 			Keys(WALKKEY);
-			if (Waited(40)) { Keys(); Check("shutterNowHoldsHim", TimeOf(mo) == AjarThen.T_NOW && mo.pos.x > -56, Where(mo)); Next(); }
+			if (Waited(40)) { Keys(); Check("shutterNowStopsHimAtTheLeaf", TimeOf(mo) == AjarThen.T_THEN && mo.pos.x > -48 && mo.pos.x < -16, Where(mo)); Next(); }
 		}
-		if (St() && X(mo, (0, 3152))) Next();
-		if (St() && W(mo, (-96, 3152 + OFF), 6)) { Check("backThen", TimeOf(mo) == AjarThen.T_THEN && InHouse(mo, OFF), Where(mo)); Next(); }
+		if (St() && W(mo, (-96, 3152 + OFF), 6)) Next();
 		// the clock stopped: NOW shows 23.45, the shutter NOW goes up
 		if (St() && W(mo, (-96, 3072 + OFF), 5)) Next();
 		if (St()) { UseAt(mo, 0); Next(); }
