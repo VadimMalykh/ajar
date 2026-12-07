@@ -266,7 +266,7 @@ class AjarHinge : EventHandler
 	// and a MAP27 built with AJAR_LOOK27=0: id's at both times.
 	clearscope static bool Institute(int n)
 	{
-		if (!Vacant() || n < 1 || Look(n) == 6) return false;
+		if (!Vacant() || n < 1 || Look(n) == 6 || LeafK(n)) return false;      // (the gate's leaves: id's at both times)
 		let me = AjarHinge(EventHandler.Find("AjarHinge"));
 		return (me && me.leaves ? me.leaves : BuiltLeaves()) > 0;
 	}
@@ -549,6 +549,7 @@ class AjarHinge : EventHandler
 		}
 		for (int n = 1; n <= DOORS; n++) AfterFrameFace(n);
 		for (int m = 1; m <= DOORS; m++) AfterFarFace(m);
+		if (hasGate && Vacant()) for (int m = LEAF0; m < LEAF0 + 3; m++) AfterFarFace(m);      // (MAP27: a leaf hung in a hinge doorway)
 		FlipFaces();
 		for (int n = 1; n <= DOORS; n++) AfterSector(n);
 		if (Vacant()) FarDoorway();
@@ -783,6 +784,7 @@ class AjarHinge : EventHandler
 		bool far = false;
 		for (int k = 1; k <= DOORS; k++) if (id == FarId(k, AFTER)) far = true;
 		if (hasFlip && (id == FlipFar(1, AFTER) || id == FlipFar(2, AFTER))) far = true;      // (the Flip's, the flip lab)
+		if (hasGate && Vacant() && LeafK(id - FAR0 - THEN_ID * AFTER)) far = true;            // (MAP27: the leaves')
 		if (!(n && id == FrameId(n, AFTER)) && !far) return;
 		if (afterSaidAt && level.maptime - afterSaidAt < QUIET) return;
 		afterSaidAt = level.maptime ? level.maptime : 1;
@@ -851,10 +853,12 @@ class AjarHinge : EventHandler
 	const SHIFT_X = 5120;          // a time's x offset (map_hinge.SHIFT): AFTER 1, the eve 2
 	const HOLE_HIGH = 112;
 	const BUSY = 24;               // how near a line a body is "in the opening"
+	const COMING = "The gate is whole.\nSomething big is coming through.";      // (MAP27: as the tenant starts to come)
 	enum EGate { G_NONE, G_COMING, G_ENTERING, G_FREE };
 	bool hasGate, gateReady, gateSpent, gateNoRefuse, holeBurst;
 	Actor tenant, gateLure;
 	int gatePhase, tenantsMade, tenantMaxAlive, tenantAt, tenantFirstIn, tenantClear, gateRefusals, holeChanges, holeStuck;
+	int comingSays;                // (MAP27, the tests) the line as the tenant starts to come
 	double tenantSpeed;
 	Array<AjarGatePost> posts;     // by time (0 AFTER, 1 the eve) x (0, 1 the hall's seams; 2, 3 the gatehouse's)
 	Array<Actor> holeDress;
@@ -881,9 +885,22 @@ class AjarHinge : EventHandler
 		for (int k = 1; k <= 3; k++) if (RowLeafAt(k, t, hung) != k) return false;
 		return true;
 	}
-	// where the time t's hall, gatehouse are (map_hinge.HALL, GATEHOUSE; the hall to its row's lines)
-	static bool InHall(Vector2 p, int t) { double x = p.x - SHIFT_X * t; return x >= -320 && x <= 448 && p.y >= -3600 && p.y <= -3072; }
-	static bool InGatehouse(Vector2 p, int t) { double x = p.x - SHIFT_X * t; return x >= -1664 && x <= -1152 && p.y >= -3216 && p.y <= -2688; }
+	// where the time t's hall, gatehouse are (map_hinge.HALL, GATEHOUSE; the hall to its row's lines, the gatehouse to its
+	// far sides' lines). MAP27 (tools/map_vacant.py, MAP10's frame): the south-east hall with its aisle (x 384..2000, y
+	// -864..736; the row's lines at x 2000) and on the eve the pocket behind the burst wall (x 1984..2304, y -656..-272);
+	// the gatehouse x 1128..1656, y 3648..4352
+	static bool InHall(Vector2 p, int t)
+	{
+		double x = p.x - SHIFT_X * t;
+		if (Vacant()) return (x >= 384 && x <= 2000 && p.y >= -864 && p.y <= 736) || (x >= 1984 && x <= 2304 && p.y >= -656 && p.y <= -272);
+		return x >= -320 && x <= 448 && p.y >= -3600 && p.y <= -3072;
+	}
+	static bool InGatehouse(Vector2 p, int t)
+	{
+		double x = p.x - SHIFT_X * t;
+		if (Vacant()) return x >= 1128 && x <= 1656 && p.y >= 3648 && p.y <= 4352;
+		return x >= -1664 && x <= -1152 && p.y >= -3216 && p.y <= -2688;
+	}
 
 	static void ShowLeaf(AjarDoor d)
 	{
@@ -1071,6 +1088,7 @@ class AjarHinge : EventHandler
 		Actor.Spawn("TeleportFog", (p, z + 16));
 		tenant.angle = VectorAngle(-n.x, -n.y);
 		tenant.TakeInventory("AjarSense", 1);
+		tenant.bNoBlockMonst = Vacant();       // (MAP27: the far sides block The Chasm's tenants; the tenant comes through them)
 		tenantSpeed = tenant.speed;
 		if (!gateLure) gateLure = Actor.Spawn("AjarLure", (p, z));
 		tenant.target = gateLure;
@@ -1080,6 +1098,7 @@ class AjarHinge : EventHandler
 		tenantAt = level.maptime;
 		tenantFirstIn = tenantClear = 0;
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: a tenant comes (%d) at t=%d", tenantsMade, level.maptime);
+		if (Vacant() && h) { h.Say(COMING); comingSays++; }      // (MAP27: the player who made it whole is in the hall)
 		return true;
 	}
 	void Mute(bool hold)
@@ -1141,6 +1160,7 @@ class AjarHinge : EventHandler
 					return;
 				}
 				gatePhase = G_FREE;
+				tenant.bNoBlockMonst = false;
 				tenantClear = level.maptime;
 				tenant.reactiontime = 0;
 				tenant.speed = tenantSpeed;
@@ -1153,15 +1173,18 @@ class AjarHinge : EventHandler
 	}
 
 	// --- AFTER follows the eve: the burst wall -------------------------------------------------------------------
-	// a player AFTER with any of his box in the hole or the pocket (map_hinge.HOLE, POCKET: x 448..736, y -3472..-3216)
+	// a player AFTER with any of his box in the hole or the pocket (map_hinge.HOLE, POCKET: x 448..736, y -3472..-3216;
+	// MAP27, map_vacant.HOLE, POCKET: x 1984..2304, y -656..-272)
 	static bool PlayerBehindWall()
 	{
+		bool v = Vacant();
+		double x0 = v ? 1984 : 448, x1 = v ? 2304 : 736, y0 = v ? -656 : -3472, y1 = v ? -272 : -3216;
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if (!playeringame[i] || !players[i].mo) continue;
 			let mo = players[i].mo;
 			double x = mo.pos.x - SHIFT_X * AFTER, r = mo.radius;
-			if (x + r > 448 && x - r < 736 && mo.pos.y + r > -3472 && mo.pos.y - r < -3216) return true;
+			if (x + r > x0 && x - r < x1 && mo.pos.y + r > y0 && mo.pos.y - r < y1) return true;
 		}
 		return false;
 	}
@@ -1196,6 +1219,9 @@ class AjarHinge : EventHandler
 			if (!l.backsector) continue;
 			l.sidedef[0].SetTexture(Side.mid, tx);
 			l.sidedef[1].SetTexture(Side.mid, tx);
+			double sx = 96.0 / max(1.0, l.delta.Length());       // (AJGHOLE is 96 wide: across the hole's width; the lab's 1)
+			l.sidedef[0].SetTextureXScale(Side.mid, sx);
+			l.sidedef[1].SetTextureXScale(Side.mid, sx);
 		}
 		for (int k = 0; k < holeDress.Size(); k++) if (holeDress[k]) holeDress[k].Destroy();
 		holeDress.Clear();
@@ -1292,7 +1318,38 @@ class AjarHingePlates : EventHandler
 // rule T and then.zs know it), its bones AFTER and the rubble of the burst wall.
 class AjarGatePost : Actor
 {
+	// a body, not a card: an iron post 16 by 16 by 128, its four faces the post's picture (AJGP) as wall sprites round it
+	// (AjarGatePostSide), shown and hidden with it (AjarHinge.GatePosts sets bInvisible, bSolid)
+	Array<Actor> faces;
 	Default { Radius 8; Height 128; +SOLID +NOGRAVITY +DONTTHRUST +NOTELEPORT +NOBLOOD +DONTSPLASH }
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	Card:                      // only so that the sprite is loaded
+		AJGP A -1;
+		Stop;
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		if (!faces.Size())
+		{
+			for (int k = 0; k < 4; k++)
+			{
+				double a = 90 * k;
+				let f = Actor.Spawn("AjarGatePostSide", pos + (AngleToVector(a, radius), 0));
+				if (f) { f.angle = a; faces.Push(f); }
+			}
+		}
+		for (int k = 0; k < faces.Size(); k++) if (faces[k] && faces[k].bInvisible != bInvisible) faces[k].bInvisible = bInvisible;
+	}
+}
+
+class AjarGatePostSide : Actor
+{
+	Default { Radius 8; Height 128; +NOGRAVITY +WALLSPRITE +NOBLOCKMAP +NOINTERACTION +DONTSPLASH +NOTELEPORT }
 	States
 	{
 	Spawn:
