@@ -2631,7 +2631,34 @@ class Map27Test : HingeTest
 		V(mo, 51, Eb(-1655, 888), 0, "the eve, G12: the workbench from the front", 12);
 		V(mo, 52, Eb(-1466, -880), 62, "the eve, G13: the filing from a slant");
 		V(mo, 53, Eb(-1420, -930), 90, "the eve, G13: the filing from the front");
-		cur = 20 + 70 * 53 + 30;
+		// Vadim's play notes of 2026-12-08 (firepoint.png, pipes_way117.png, cistern_gauges.png): the fire point, the
+		// boiler house's feed along the cistern's walk and the way 117, the gauge board, the canteen's pans (eve27.py
+		// firepoint, pipe_run, g3, pans): each square on, from about 40 degrees on each side, and from where he stood
+		V(mo, 54, Eb(-640, 1986), 180, "the eve, G1: the fire point, square on");
+		V(mo, 55, Eb(-676, 2063), 220, "the eve, G1: the fire point from 40 degrees north");
+		V(mo, 56, Eb(-676, 1909), 140, "the eve, G1: the fire point from 40 degrees south");
+		V(mo, 57, Eb(-600, 1900), 162, "the eve, G1: the fire point as first seen down the corridor (his firepoint.png)");
+		V(mo, 58, Eb(160, 2130), 90, "the eve, G2: the pans and jars, square on", -15);
+		V(mo, 59, Eb(109, 2179), 50, "the eve, G2: the pans from 40 degrees west", -12);
+		V(mo, 60, Eb(224, 2163), 130, "the eve, G2: the pans from 40 degrees east", -12);
+		V(mo, 61, Eb(-300, 1900), 36, "the eve, G2: the pans as first seen from the alcove's mouth", -5);
+		V(mo, 62, Eb(-1161, 1455), 315, "the eve, G3: the gauge board, the run and the pump, square on (his cistern_gauges.png)");
+		V(mo, 63, Eb(-1140, 1411), 355, "the eve, G3: the gauge board from 40 degrees south-west");
+		V(mo, 64, Eb(-1040, 1511), 275, "the eve, G3: the gauge board from 40 degrees north-east");
+		V(mo, 65, Eb(-1233, 1318), 355, "the eve, G3: the pump's riser and its branch into the feed from a slant", -8);
+		V(mo, 66, Eb(-988, 1543), 349, "the eve, G3: the run's north-east end at the pool, where it turns into the wall, from a slant", -10);
+		V(mo, 67, Eb(-1250, 1290), 236, "the eve, G3: the run round the walls 557 and 558 to the doorway into the way 117", -5);
+		V(mo, 68, Eb(-1450, 1300), 255, "the eve, G3: through the doorway into the way 117: both runs turning into the wall at its jambs", -5);
+		V(mo, 69, Eb(-1580, 1060), 250, "the eve, G12: the way 117 looking south (his pipes_way117.png)");
+		V(mo, 70, Eb(-1575, 856), 180, "the eve, G12: the run on the way's west wall 564, square on", -10);
+		V(mo, 71, Eb(-1611, 920), 220, "the eve, G12: the run on 564 from 40 degrees north", -8);
+		V(mo, 72, Eb(-1611, 792), 140, "the eve, G12: the run on 564 from 40 degrees south", -8);
+		V(mo, 73, Eb(-1600, 820), 225, "the eve, G12: the run round the outside corner at (-1688, 728) from the north-east", -8);
+		V(mo, 74, Eb(-1700, 560), 80, "the eve, G12: the outside corner at (-1688, 728) from the south", -8);
+		V(mo, 75, Eb(-1730, 420), 262, "the eve, G12: the run's end at the doorway into the cellar 118", -5);
+		V(mo, 76, Eb(-1560, 1040), 92, "the eve, G12: the run's end at the doorway to the cistern's walk", -5);
+		V(mo, 77, Eb(-850, 1610), 228, "the eve, G3: the run's north-east end from the pool, beyond it", -14);
+		cur = 20 + 70 * 77 + 30;
 	}
 
 	// === MODES 18 to 23: the gate in MAP27 (hinge.zs's gate; the gate lab's G1 to G7 and its save, gatetest.zs, in
