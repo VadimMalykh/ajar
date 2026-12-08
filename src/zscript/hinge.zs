@@ -29,7 +29,9 @@
 //               to that door's far face and back, off while the door is shut (the door sector, the face's back, stops
 //               bodies as any Doom door's; 2026-12-08, Vadim's "issues with how this door opens and closes": until then
 //               the portal came on only at OPEN, and the view under the rising door jumped). Its face the moved door's,
-//               its upper scaled to show the whole picture where that is taller than the opening (FitTop). The far
+//               its upper scaled to show the whole picture where that is taller than the opening (FitTop).
+//               USE at the face while the door is open under OPEN is given to its special here (MovedUse: a portal
+//               line gets no USE), so that it turns as id's door does. The far
 //               face, from its own room, has the doorway's Door_Raise (or locked raise) on it, by tag, for USE and for
 //               a monster that walks into it, and is the moved door as that side's Doom door: where the sector behind
 //               it is free (Free: not the live Doom door of a hinge doorway; the night room's door's stub, the leaves',
@@ -482,6 +484,7 @@ class AjarHinge : EventHandler
 			if (hasFlip && L(FlipFar(2, EVE))) h.Link(FlipFar(2, EVE), 0, FlipTex("AJFS", 2));
 		}
 		Sync();
+		UseTick();
 		FoundTick();
 		Narrow();
 		GateTick();          // (the gate lab)
@@ -825,6 +828,51 @@ class AjarHinge : EventHandler
 			if (cz < slaveBase[k] - 0.01) b.MoveCeiling(slaveBase[k] - cz, slaveBase[k], -1, 1, false);
 		}
 	}
+	// USE at a MOVED doorway's face while its door is open but under OPEN. Its portal is on then (since 2026-12-08), and
+	// GZDoom gives no USE to the special of a line that is a portal: the press went through and the door went on as it
+	// was, where id's door (and this one, until then portal-less under OPEN) goes back up as it shuts, or down as it
+	// rises. So the press is seen here and given to the face's own special, as the engine would have: the player in
+	// front of the face, facing it, its line met along the aim within the use range before any other portal. At OPEN
+	// and over, as before: the press goes through. (A far face's special opens by tag and so never turns a moving door,
+	// as before too.) Seen in play by the use button going down in this tic's command (read before the player's think,
+	// whose use trace comes after); the tests, whose USE is the player's CheckUse with the button set and cleared at
+	// once, call MovedUse after it (hingetest.zs PressUse).
+	bool useWas;
+	int movedUses;          // (the tests)
+	void UseTick()
+	{
+		let mo = players[consoleplayer].mo;
+		if (!mo || !mo.player) return;
+		bool down = (mo.player.cmd.buttons & BT_USE) != 0;
+		bool press = down && !useWas;
+		useWas = down;
+		if (press) MovedUse(mo);
+	}
+	bool MovedUse(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		if (!ready || !pp || mo.health <= 0) return false;
+		Vector2 from = mo.pos.xy, dir = Actor.AngleToVector(mo.angle);
+		double range = pp.UseRange;
+		for (int n = 1; n < afterState.Size(); n++)
+		{
+			if (afterState[n] != S_MOVED) continue;
+			Line l = L(FrameId(n, AFTER));
+			if (!l || !l.getPortalDestination() || level.PointOnLineSide(from, l) != 0) continue;
+			double o = Opening(DoorSector(n, AFTER));
+			if (o <= 0.01 || o >= OPEN) continue;
+			double t = AjarLeafRoom.RayHit(from, dir, l.v1.p, l.v2.p);
+			if (t < 0 || t > range) continue;
+			Array<int> skip;
+			skip.Push(l.Index());
+			if (h.FirstPortal(mo, from, dir, range, skip) < t) continue;
+			movedUses++;
+			l.Activate(mo, 0, SPAC_Use);
+			return true;
+		}
+		return false;
+	}
+
 	// a face's upper where it is a moved door's: scaled to show the whole picture where that is taller than the opening it
 	// stands in (MAP27: AJHB5, 128, in the yard's 112); else (on: false) at its own scale
 	void FitTop(Line l, bool on)
