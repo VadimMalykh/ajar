@@ -46851,3 +46851,115 @@ square not), and a larger offset between the times changes every number of all t
   MAP22's.
 - "Too small" is his word for the level, not only its end: this part adds the square and four moves, the mends add
   the start's fight. Whether the middle wants more is for his next play.
+
+## MAP34: Vadim's verdict of 2026-12-08, and what could replace the credit rooms, the found door's room and the fight (a brainstorm; Claude's candidates, nothing agreed, nothing built)
+
+**Vadim**, 2026-12-08 (he counts the rooms as played, from 1; this file's numbers are one higher, since "Shoot the
+past" was cut: his 1 and 2 are rooms 2 and 3 here, his 3 and 4 the credit rooms 4 and 5, his 5 the found door's
+room 6): "Let's maybe brainstorm some better ideas for map34. I don't really like it as it is now. Rooms 1 and 2 -
+maybe ok, they kind of repeat ideas from map25 (you change past to use it in future), but some new way, and room 2
+you really should figure out that you can turn that switch 2 times. But then, room 3 and 4 basically almost repeats
+ending of map33 and part of map32, but much more simplified. Nothing new there at all. Also it doesn't seem like a
+puzzle, it's too simple and obvious. room5 (wiht green door) again - nothing new really, we just added door. Same
+switches and plates and no real puzzle. Final fight - just very simplified version of map25 really. What would be
+great to have - some real puzzles. Maybe with more than 2 or 3 copies. Maybe something with monsters (not fight
+neceserally, maybe something that I need or need not to kill, need to keep it's attention or something like
+that). The fact that we have better puzzles with time doors in real maps, but secret map is expected to be more
+puzzled, not less actually."
+
+Everything below is Claude's (Fable). **Nothing was asked of the engine, nothing is designed in full, nothing is
+agreed.** How it was checked: against the table of "The ideas of the plan, checked against the built levels" where
+an idea has a row (the row is named), and against the built sections of MAP19, MAP23, MAP27, MAP28, MAP31, MAP32
+and MAP33 for the nearest built thing, which is named with each; beyond that only by a search of this file, so
+"not found" means that and no more.
+
+### Why the second half reads flat (Claude's reading)
+
+- Each room is a lab's room moved in, one rule to a room, and what the rule asks is always the same act: be at a
+  place (a plate) or pull something at a moment. The credit gate turns MAP32's "hold, then walk" round, and to the
+  player it is the same plate.
+- The copies are free. With as many goes as one likes every room is answered by "one more of me", so nothing has
+  to be found. The two things he did find and name were not hands but tricks: the second throw of the timetable's
+  lever, and the pause in the middle room of "Deeper in debt".
+- In MAP24, MAP27 and MAP28 the puzzle runs through a whole level and a model proves it. Here nothing links one
+  room to the next and nothing proves that a room needs what it claims to need (his note of 2026-12-06: room 5
+  done by one later self).
+
+**So, for whatever replaces rooms 4 to 6**: fewer and bigger rooms, each with a trick to find; a model for each
+that asserts the least number of goes and that the trick is needed (as `tools/puzzle28.py` does for MAP28); and
+monsters as pieces of a puzzle, with no weapon that could settle it.
+
+### The candidates
+
+1. **The specimen: needed alive, then dead, then alive again** (monster; two times; goes). NOW a cyberdemon sits
+   in the neck of the hall, the only way on, and the player has a pistol. In the hall's side wall a blast shutter
+   that only a rocket opens; behind it a small room with the fixed clocked doorway; THEN, in that room, the same
+   creature in its tank and the tank's feed valve (a cause of two settings: fed, it is alive NOW; shut, it starved
+   forty years ago and is bones in the neck from that tic). The steps: (a) its rocket is the key: stand before the
+   shutter and step aside. (b) Through the hole, THEN, shut the valve: bones. And the shutter is whole again,
+   because what the creature did while it lived belongs to the setting in which it lived: the one who shut the
+   valve is sealed in (a time door there). So a second self has to be waiting in the hall, and while the creature
+   lives it is busy with the first (below, 2) as long as the second does not hurt it. (c) Behind the neck a second
+   blast shutter: the valve is opened again, the creature lives again behind the self that walked through its
+   bones, fires at it, and opens the way out. Two goes, four things to find; the timetable's second throw comes
+   back as a life. One body cannot: whoever shuts the valve is behind a whole shutter.
+   Built nearest: killed THEN, bones NOW (MAP23; MAP27's The Chasm, forward only); a monster too wide for a frame
+   (row 6, Wardens, PARTLY: "a monster that blocks a frame with its body" untried); the cause's second throw (room
+   3). Not found: a monster's shot as a key; a monster's works undone with it. To ask the engine: a monster as part
+   of a cause inside a room of goes (alive or bones by the setting, put back each go); a shutter that takes only
+   a rocket; how surely a cyberdemon is made to hit a wall 192 wide.
+2. **It has eyes for the first of you only** (monster; goes; a rule the engine has, used in fights only). MAP31's
+   and MAP32's fights play the monsters with the earlier go: they go where they went, a shot wakes the one it
+   hits, and all wake when that go ends (MAP31 wakes a share at random on stepping in; a puzzle room would wake
+   none). As a puzzle's rule, in Doom's own terms: a monster stays with the one it saw first until somebody else
+   hurts it. So: the earlier self keeps it busy for as long as its go lasts and no longer; the later self walks
+   past unseen and must not fire; where the earlier self stood is where its fire goes. Part of 1 as it stands. A
+   room of its own would be the other way round: **keep it off your earlier self.** A later go has to let
+   something out (its only way leads through the kennel), and the earlier self walks on as it walked, seeing
+   nothing; touched or bitten, the universe ends. No weapon: the later self keeps the thing on itself until the
+   earlier one is out, then shuts it away. What go 1 does slowly, go 2 pays for.
+   Built nearest: MAP32's press room (a go as bait while the next works the lever, in a fight); MAP19's decoy;
+   MAP23's baiting into pens. Not found: an earlier self that has to be guarded. New rule: an earlier self can be
+   hurt, and that ends the universe.
+3. **The slow hall** (monster or none; held back on 2026-11-30 as "a room where time runs slower", the engine
+   never asked). A hall behind glass in which everything runs at a quarter: monsters, their shots, an earlier
+   self. A rocket takes ten seconds to cross it, so the player can go round and be at its far end first: to hang
+   a door in its path, to stand where it is wanted and be gone, to walk between a mancubus's fireballs. An earlier
+   self inside is a wall that moves slowly. Claude's thought for the level's end in place of the fight: nothing
+   to shoot with, and every shot in the air is a thing to use.
+   Built nearest: MAP28's stopped hall (speed nought, doors hung across held shots); its stillness (quarter.zs:
+   things held by copy and let go exactly) is the likely means: hold three tics of four. To ask the engine: that,
+   for monsters, shots and the player; what the player's own slowness feels like, or whether he stays outside.
+4. **No more of you than the box allows** (a rule for any room; goes). A room of goes has no limit of goes; the
+   fights have (their boxes). With a limit (the box's dial: four of you, and a fifth ends the universe) "one more
+   of me" is no answer, each self has to do two things, and who goes where when becomes the puzzle. It is what
+   would make "more than 2 or 3 copies" a puzzle and not more hands: a room for five that seems to need seven.
+   The tricks that save a go are the ones to plant: a self that does its second job on the way to its first; a
+   self that ends its go by being killed where no time door is (built: "Killed in a room of goes"); a wait made
+   for somebody who is not there yet. Needs the model more than any other: the least number is its whole point.
+5. **The room already manned** (his wish of 2026-12-06, "Like I see future me?", grown into a room; goes). The
+   player comes in and the room is being worked by later selves: figures at their posts, seen through glass, never
+   on their way. He walks through on their work. Then he owes each of them: he has to become every one, in a room
+   where his earlier selves now walk, and how each got to its post is the puzzle (no way up there is in sight).
+   The debts are the credit gate's rule, which is built; the figures are the owed note 1. With 4 it is the level's
+   title: four goes borrowed, four paid. The risk is this file's own warning ("Avoid: a prophecy that must be
+   reproduced exactly"): only the post and the moments bind, the way there is free.
+6. **Smaller, or riskier.**
+   - *A number nobody made up.* A dial lock NOW whose number is set THEN, behind it. Any number opens it on credit;
+     a later self sets that number THEN before the moment. Two goes, one thought; the credit gate without a plate.
+   - *One thing that going back does not put back* (a lever, a door, or a monster: where it was left, there it is
+     at 0:00 of the next go; killed stays killed). It turns goes into moves, which is where the many-copy puzzles
+     of other games come from. Against it: every earlier self that leaned on the thing as it was breaks the
+     paradox watch; a lab before anything is promised.
+   - *Give way.* Selves as traffic in a way one body wide: the earlier go has to wait in a bay for a self that does
+     not exist yet. Touching ends the universe, so it may be more nerves than puzzle.
+
+### Claude's pick (advice)
+
+Rooms 2 and 3 stay as the way in. Then two big rooms and an end: **1, the specimen** (with 2's rule in it), as the
+monster puzzle he asked for; **4 with 5**, one room for four or five of him under a limit, his later selves seen
+first, as the many-copy puzzle; **3, the slow hall**, as the end in place of the fight. The found door's room goes
+(the found door stays MAP27's secret way in). Each new rule a lab first (the monster in a cause and the rocket's
+shutter; the slow hall; the figures), then a model for each room, then the version.
+
+**Open, for Vadim**: which of these, if any; whether the fight goes altogether; whether a limit of goes is wanted.
