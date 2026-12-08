@@ -47348,6 +47348,130 @@ some seconds after it is opened, so the three shots have to be in the air togeth
 walks the passage they open: he sets up a rocket that needs twelve seconds to arrive, fetches the missile, hangs
 the door. One body; no goes. Whether it is a puzzle or a dance is what the lab is for.
 
+## MAP34: the rig and the end, as to be built (2026-12-09, Claude on Fable; after the three labs' results; not read by Vadim)
+
+The three labs are built ("The specimen lab", "The slow hall lab", "The manned room lab", all "built 2026-12-08").
+What they changed in "MAP34: the three new rooms as designed", and what is built next: each room first as a map of
+its own (RIG, END), made by a function that MAP34's generator then calls, as the lab PDOX's rooms are. The specimen
+is built: MAP34 takes the lab's room as it is.
+
+### What the labs changed
+
+- **The slow hall does not thin a volley** (2 hits in 10 runs slowed, 3 at full speed): "walk between a
+  Mancubus's fireballs" is no move, and the Mancubus is not in the end. What slow time gives is time: to go round,
+  to lead, to hang a door. **A Revenant's missile homes by chance** (10 of 28): the end never needs one given
+  missile; he waits for one that follows. **A shot that leaves the zone is at full speed.**
+- **The specimen**: the creature looks all round; the bait spots are marked; the walk to W1's spot is in cover but
+  for 247 units. The bones want to be old bones, the tank glass, the valve a valve: the look's.
+- **The manned room**: a post THEN is not tested (the rig has one); figures appear at their posts and are small
+  from afar, so the rig is folded (below) and has its board.
+
+### The rig, as to be built (map RIG, `tools/map_rig.py`, `rig_room()`; src/zscript/rig.zs, rigtest.zs; the model tools/puzzle34.py)
+
+"The rig: six posts, a crew of four" above stands, with **the plan folded and two levers changed over**, so that
+what a figure does is seen from where the player stands when it does it.
+
+**The plan** (compass as on the automap; sizes the generator's, the walks below asserted).
+- The hall is about 1400 square. **N**, the near side, is its north-west quarter; **F**, the far side, its
+  north-east quarter; between them a gap 320 wide and 96 deep that no bridge crosses (N sees F and its stair
+  across it). The walk is a U: from N south over **b1** to **M** (south-west), east through the shutter **s** to
+  **Q** (south-east), north over **b2** to F.
+- **The booth** is off F's east wall, 32 below F (the step down is the one-way in); its plate is post **P2**; its
+  way back is the shutter **x**, with steps up behind it. A window from the booth onto Q and M.
+- **The north gallery** (96 up) runs along the north wall from the stair's head above F, where post **P1** is
+  (east end), to the fixed clocked doorway **cdN** above N (west end). **The south gallery** runs from **cdS** and
+  post **P5** above M (west end) over the middle span to post **P3** at its east end, which is carried round the
+  south-east corner to above F's south edge, with a drop into F.
+- **THEN** the hall is whole and plain; the cross-walk joins the two galleries along the west wall, with the
+  balcony of post **P4** off its middle.
+- **E** on N, 96 from the landing, and beside it the first crew board; the second in F by the box.
+
+**The posts** (the changed table; seconds of the go's clock).
+
+| post | where | time | does |
+|---|---|---|---|
+| E | N | 0:03 to 0:07 | 0:05 lever a: the stair from F to the north gallery rises (seen across the gap) |
+| P1 | north gallery, east, the stair's head | 0:12 to 0:16 | 0:14 lever c: b2 rises (the far bridge) |
+| P5 | south gallery, west, above M | 0:24 to 0:30 | 0:26 lever b: b1 rises (before the player) |
+| P4 | THEN, the balcony | 0:28 to 0:36 | 0:32 lever d: the south gallery's middle span stands |
+| P2 | the booth | 0:32 to 0:50 | holds s open |
+| P3 | south gallery, east | 0:54 to 1:02 | holds x open |
+
+**The walks** (seconds at a walk of 8 a tic; asserted by the generator from the built map, each within a
+quarter-second of its number or the timetable moved to fit): box to F 1; F up the stair to P1 3; P1 to cdN 5; cdN
+to the cross-walk's middle 3, on to cdS 3, the balcony 1 off the middle; cdS to P5 1; P5 over the span to P3 5; P3
+down into F 1; F into the booth 2, out through x 2; F to W 3; N over b1 to M 3; M through s to Q 2; Q over b2 to
+F 3. A bridge and the stair take 2 to rise.
+
+**The model** (tools/puzzle34.py; the session's sketch, run 2026-12-09 with this table): the least number of selves
+is **4**; the first self holds E alone in every answer; no self holds P1 and P5. Four answers: P1 with P2, or with
+P4, or with P4 and P3; P5 alone or with P3; P4 alone or with P3. To assert besides: the same least number **at a
+run** (16 a tic), since a player runs; every region reaches a time door on foot; from the box N is not reached
+before E's time is over.
+
+**The limit: 4**, and a plate TEST RIG. CREW OF FOUR by each board.
+
+**The crew board** (rig.zs; reads AjarPost.state): six rows, the post's name and its time, a lamp each: dark before
+its time, white while a figure holds it, green while or once a self of his holds it, red if it was left. One on N
+beside E, one in F by the box; drawn large enough to be read from 256.
+
+**What RIG has to show beyond the lab CREW.**
+1. **A post THEN** (P4): the room's zones cover the THEN copy; a real self on the balcony THEN pays it; its figure
+   stands THEN, is seen through cdN and cdS, and its throw moves NOW's span as an earlier self's throw does.
+2. **Two selves out of the box in the same seconds**: what happens at the box's door (touching is the paradox);
+   if it is a trap, the box's mouth is made wide enough for a later self to step round the earlier ones, and that
+   is asserted.
+3. **The solution by script**: a first visit (go 1 walks across on the figures' work and the way on is shut to
+   it), the plate that forgets, then the four goes of one answer; and once the other family's answer.
+4. **Three selves fail**: every post but one held, the way on shut and saying so; a fifth go refused.
+5. **The watch**: lever b thrown late by a self on P5 leaves go 1's self no bridge: the universe ends.
+6. The fist only (in RIG; MAP34 takes the weapons at its own door).
+
+### The end, as to be built (map END, `tools/map_end.py`, `end_room()`; src/zscript/end.zs, endtest.zs)
+
+**One door, three latches, twelve seconds.** No goes, one time, nothing in the player's hands. The slow hall of
+the lab, about 1280 by 512, the zone; the Cyberdemon caged at its west end, the Revenant caged in the middle of
+its north side behind a screen, so that it sees one lane of the hall and no more. No Mancubus.
+
+- **The way out** is a steel door **D** in the hall's south wall near its east end, with three lamps over it. It
+  opens when its three latches are blown at one time, and then stays open. Each latch is a blast plate (the
+  specimen's blast shutter made general: which shots blow it, no cause, a lamp) that stays blown **12 seconds**
+  (the number is the build's to settle from its runs, see below) and then sets itself again.
+- **Latch A**, in the east wall, straight down the hall from the Cyberdemon: a rocket's. Stand before it, step
+  aside (the specimen's lesson, at a crawl: the rocket is six or seven seconds in the air).
+- **Latch C**, in a sealed room behind glass in the east wall: no way in. RED's far side is in that room's wall,
+  facing the latch. A frame that takes RED in the hall's east wall, south of A; RED leans in the hall. Hung, a
+  rocket fired at somebody standing before it goes in and comes out before the latch (at full speed: the sealed
+  room is not in the zone).
+- **Latch B**, at the end of a passage with two turns off the hall's north-east corner (in the zone): no straight
+  line from either cage reaches it (asserted). Only a thing that follows gets there: a Revenant's missile that
+  homes, led on foot, at a walking pace.
+- **What has to be found**: that each latch wants another kind of shot; that RED sends a rocket where no line
+  goes; that the three must be blown together, so the shots have to be in the air at once: fetch a missile that
+  follows first, then stand before RED until a rocket is on its way, then before A until the next is, then walk
+  the missile round the two turns while the rockets crawl.
+- A megasphere where the room is come into, there again after a death (Doom's death here: no time door).
+- Words on D when used: "Three latches hold this door. / Each lets go for twelve seconds after a blast."
+
+**What END has to show.**
+1. The blast plate made general (in spec.zs, the specimen's own unchanged: SPEC's tests as before): the kinds of
+   shot that blow it, a time after which it sets itself again, a lamp.
+2. Each latch alone, and that it sets itself again; D shut with two.
+3. Latch B is not blown by any shot fired straight (ten rockets drawn towards the passage's mouth: none).
+4. **The solution by script, ten runs**: in how many D opens, the time from the first latch to the third, the
+   health lost. From that the latch's time is set so that the script's own margin is about half as much again.
+   If the scripted solution cannot be made to work in at least eight runs of ten with a time under 20 seconds,
+   stop and report: the room is then a dance and not a puzzle, and is to be thought again.
+5. A save and a load in the middle of it.
+6. MODE 1 views, looked at.
+
+### After RIG and END: MAP34's new version (not begun)
+
+One task: tools/map_borrowed.py keeps rooms 2 and 3 and calls the specimen's, the rig's and the end's room
+functions in a row (each come into by a drop); rooms 4 to 6 and the fight, Map34Exit and the leak go out of the
+map; the weapons taken at the door and given back at the way out; map34.zs's tests rewritten (the walk through
+the whole level, and each room's own); "Owed" struck.
+
 ## The specimen lab (built 2026-12-08)
 
 Built by a worker on Opus from "The specimen lab (map SPEC): what it has to show" above, in branch `spec-lab`. Map
