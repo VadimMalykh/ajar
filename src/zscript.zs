@@ -118,3 +118,5 @@ version "4.10"
 #include "zscript/spectest.zs"
 #include "zscript/slow.zs"
 #include "zscript/slowtest.zs"
+#include "zscript/crew.zs"                // the manned room lab (map CREW): posts, figures of later selves, a limit
+#include "zscript/crewtest.zs"

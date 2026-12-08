@@ -1251,11 +1251,19 @@ DoomEdNums
 map SPEC "Ajar: the specimen lab"
 {
 	next = "SPEC"
+// The manned room lab (tools/map_crew.py, src/zscript/crew.zs; PLAN.md, "The manned room lab (map CREW): what it has
+// to show" and "The manned room lab (built 2026-12-08)"): a room of goes under a limit, whose posts are held by real
+// selves or by figures of the player's later self. MAP=CREW ./run.sh; the tests are crewtest.zs (MAP=CREW MODE=1,
+// 3..8 tools/smoke.sh). AjarCrewHud draws the go and the limit in the corner.
+map CREW "Ajar: the manned room lab"
+{
+	next = "CREW"
 	nointermission
 	nojump
 	nocrouch
 	music = ""
 	EventHandlers = "AjarThenHandler", "SpecTest"
+	EventHandlers = "AjarThenHandler", "AjarCrewHud", "CrewTest"
 }
 
 DoomEdNums
@@ -1280,4 +1288,7 @@ map SLOW "Ajar: the slow hall lab"
 DoomEdNums
 {
 	20430 = AjarSlow                  // the slow hall: the zone (args: sector tag, factor) (slow.zs)
+	20440 = AjarCrewRoom              // the manned room lab (crew.zs): a room of goes' limit, its way on, the fist only
+	20441 = AjarPost                  // ... a post: a spot, a span of the go's clock, an act
+	20442 = AjarCrewWay               // ... the way on, open once every post is held to its end by a real self
 }

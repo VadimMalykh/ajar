@@ -110,6 +110,8 @@ import map_spec                                  # the specimen lab (pdox.zs, sp
 MAPS["SPEC"] = map_spec                         # other map's numbering moves
 import map_slow                                  # the slow hall lab (slow.zs, slowtest.zs): last, so that no other map's
 MAPS["SLOW"] = map_slow                         # numbering moves
+import map_crew                                  # the manned room lab (crew.zs, crewtest.zs): last, so that no other map's
+MAPS["CREW"] = map_crew                         # numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
