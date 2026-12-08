@@ -831,7 +831,8 @@ class AjarHinge : EventHandler
 	// USE at a MOVED doorway's face while its door is open but under OPEN. Its portal is on then (since 2026-12-08), and
 	// GZDoom gives no USE to the special of a line that is a portal: the press went through and the door went on as it
 	// was, where id's door (and this one, until then portal-less under OPEN) goes back up as it shuts, or down as it
-	// rises. So the press is seen here and given to the face's own special, as the engine would have: the player in
+	// rises (and a far face that is a slave, Slave, was a wall under OPEN that had the USE). So the press is seen here
+	// and given to the face's own special, as the engine would have: the player in
 	// front of the face, facing it, its line met along the aim within the use range before any other portal. At OPEN
 	// and over, as before: the press goes through. (A far face's special opens by tag and so never turns a moving door,
 	// as before too.) Seen in play by the use button going down in this tic's command (read before the player's think,
@@ -854,12 +855,27 @@ class AjarHinge : EventHandler
 		if (!ready || !pp || mo.health <= 0) return false;
 		Vector2 from = mo.pos.xy, dir = Actor.AngleToVector(mo.angle);
 		double range = pp.UseRange;
-		for (int n = 1; n < afterState.Size(); n++)
+		// the doorways' faces, then the far faces that are slaves (theirs opens by tag: it turns no moving door, but its
+		// USE is seen, as when the face was a still wall under OPEN: "Ten years on its hinges", Doom's lock)
+		int faces = max(afterState.Size() - 1, 0);
+		for (int i = 1; i <= faces + slaveLine.Size(); i++)
 		{
-			if (afterState[n] != S_MOVED) continue;
-			Line l = L(FrameId(n, AFTER));
+			Line l;
+			double o;
+			if (i <= faces)
+			{
+				if (afterState[i] != S_MOVED) continue;
+				l = L(FrameId(i, AFTER));
+				o = Opening(DoorSector(i, AFTER));
+			}
+			else
+			{
+				int k = i - faces - 1;
+				if (!slaveOf[k]) continue;
+				l = level.lines[slaveLine[k]];
+				o = Opening(l.backsector);
+			}
 			if (!l || !l.getPortalDestination() || level.PointOnLineSide(from, l) != 0) continue;
-			double o = Opening(DoorSector(n, AFTER));
 			if (o <= 0.01 || o >= OPEN) continue;
 			double t = AjarLeafRoom.RayHit(from, dir, l.v1.p, l.v2.p);
 			if (t < 0 || t > range) continue;

@@ -947,8 +947,10 @@ class Map27Test : HingeTest
 			UseAt(mo, AF + 3, 32);
 		}
 		if (Seg(40) && tt == 39) Check("afterD3NoCardRefused", Opening(DoorSec(AF + 3)) < 1, String.Format("open %.0f", Opening(DoorSec(AF + 3))));
+		// (the store's side: the Flip shut as that side's Doom door, its sector free while doorway 1 is not live, hinge.zs
+		// Slave; until 2026-12-08 a still mid texture, Walled)
 		if (At()) UseAt(mo, AX + 1, 32);
-		if (Seg(40) && tt == 39) Check("afterD3NoCardRefusedFromTheStore", Opening(DoorSec(AF + 3)) < 1 && Walled(AX + 1), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AX + 1));
+		if (Seg(40) && tt == 39) Check("afterD3NoCardRefusedFromTheStore", Opening(DoorSec(AF + 3)) < 1 && ShutDoorFace(AX + 1, "AJFQ3"), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AX + 1));
 		if (At()) { mo.GiveInventory("YellowCard", 1); UseAt(mo, AF + 3, 32); }
 		if (Seg(40) && tt == 39) Check("afterD3OpensWithTheCard", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + 1), String.Format("open %.0f", Opening(DoorSec(AF + 3))));
 		Walk(mo, "afterD3ToTheStore", AF + 3, AX + 1, 30);
