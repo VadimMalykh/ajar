@@ -806,7 +806,7 @@ class AjarHinge : EventHandler
 		if (mouthSaidAt && level.maptime - mouthSaidAt < MOUTH_QUIET) return true;
 		mouthSaidAt = level.maptime ? level.maptime : 1;
 		mouthSays++;
-		h.Say(MOUTH_SAYS);
+		SayLong(MOUTH_SAYS);
 		e.Thing.A_StartSound("*usefail", CHAN_VOICE);
 		return true;
 	}
@@ -868,7 +868,9 @@ class AjarHinge : EventHandler
 	//   * MAP27's clues to the secret way (PLAN.md, "MAP27: the secret way's clues and its count", 2026-12-08): AFTER while
 	//     whole the hall's face of the hole is its mouth bricked up (HoleFaces27; USE there says so: MouthUsed); a tenant
 	//     that had come into the hall dies: the hall is vacant again (VacantTick); one comes again after a death: "Again."
-	//     (SpawnTenant). The pocket AFTER is a counted secret (the map's: tools/map_vacant.py pocket()).
+	//     (SpawnTenant). The pocket AFTER is a counted secret (the map's: tools/map_vacant.py pocket()). Since 2026-12-08
+	//     also before it is killed: wholly in and free, "It has the hall to itself." (SETTLED, Steer); and these lines stay
+	//     on the screen at least five seconds (SayLong).
 	const LEAF0 = 8;               // the leaves: hinge doors 8, 9, 10 (left, middle, right)
 	const ROW0 = 107;              // the row's frames 107..109 (+ 20 AFTER, + 40 the eve)
 	const SPARE = 116;             // the hall's other frame (136 AFTER, 156 the eve)
@@ -887,6 +889,18 @@ class AjarHinge : EventHandler
 	const VACANT_SAYS = "The hall is vacant again.\nTen more years and it would have had a wall down.";
 	const VACANT_DELAY = 35;
 	const MOUTH_SAYS = "Bricked up years ago.\nNothing you carry will bring it down.";
+	// MAP27, before he kills it (2026-12-08; Vadim from play: "Some clue was promised that I
+	// need to leave spider mastermind alive, but I don't see any?"; the words a first wording, Vadim's to change): said
+	// once for each tenant as it is wholly in the hall and free (G_FREE), wherever the player is (settledSays)
+	const SETTLED = "It has the hall to itself.\nTen years of this and it will have a wall down.";
+	// MAP27's lines above (COMING, COMING_AGAIN, SETTLED, VACANT_SAYS, MOUTH_SAYS) stay on the screen at least SAY_LONG
+	// tics: AjarHandler.Say shows a line by Console.MidPrint for con_midtime seconds (3 by default), so it is printed again
+	// as it is just before it would go, while it is still the last line said (h.said: a later line of any kind ends it).
+	// Each print also goes to the console's log.
+	const SAY_LONG = 175;
+	string longSaid;
+	int longUntil, longNext, longPrints;     // (the tests read longPrints)
+	int settledSays, settledAt, settledFor;  // (the tests: SETTLED said, when last; settledFor: the tenant it was said for)
 	const MOUTH_ID = 952;
 	const MOUTH_QUIET = 105;
 	const BRICK27 = "AJGBRK27";
@@ -1031,6 +1045,7 @@ class AjarHinge : EventHandler
 			MakePosts();
 		}
 		if (!hasGate) return;
+		LongTick();
 		GatePosts();
 		RowBlock();
 		TenantTick();
@@ -1054,9 +1069,32 @@ class AjarHinge : EventHandler
 		if (!vacantAt || level.maptime < vacantAt) return;
 		vacantAt = 0;
 		if ((tenant && tenant.health > 0) || !h) { vacantDropped++; return; }     // (another lives already: untrue)
-		h.Say(VACANT_SAYS);
+		SayLong(VACANT_SAYS);
 		vacantSays++;
 		vacantSaidAt = level.maptime;
+	}
+	// MAP27's clue lines, held SAY_LONG tics (above)
+	void SayLong(string msg)
+	{
+		if (!h) return;
+		h.Say(msg);
+		longSaid = msg;
+		longUntil = level.maptime + SAY_LONG;
+		longNext = level.maptime + LongEvery();
+	}
+	static int LongEvery()
+	{
+		let cv = CVar.FindCVar("con_midtime");
+		return max(1, int((cv ? cv.GetFloat() : 3.0) * TICRATE) - 3);
+	}
+	void LongTick()
+	{
+		if (longSaid == "") return;
+		if (!h || h.said != longSaid || level.maptime >= longUntil) { longSaid = ""; return; }
+		if (level.maptime < longNext) return;
+		Console.MidPrint(smallfont, longSaid);
+		longPrints++;
+		longNext = level.maptime + LongEvery();
 	}
 
 	// the posts: made once, at both times, at the row's two seams and the far sides' two
@@ -1171,7 +1209,7 @@ class AjarHinge : EventHandler
 		if (Vacant() && h)        // (MAP27: the player who made it whole is in the hall)
 		{
 			bool again = tenantDeaths > 0;
-			h.Say(again ? COMING_AGAIN : COMING);
+			SayLong(again ? COMING_AGAIN : COMING);
 			comingSays++;
 			if (again) againSays++;
 		}
@@ -1244,6 +1282,13 @@ class AjarHinge : EventHandler
 				tenant.target = pm && pm.health > 0 ? pm : null;
 				if (gateLure) gateLure.Destroy();
 				if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant is wholly in at t=%d (%d tics after it came)", level.maptime, level.maptime - tenantAt);
+				if (Vacant() && h && settledFor != tenantsMade)      // (MAP27: once for each tenant, wherever he is)
+				{
+					settledFor = tenantsMade;
+					SayLong(SETTLED);
+					settledSays++;
+					settledAt = level.maptime;
+				}
 			}
 		}
 	}

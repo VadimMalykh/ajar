@@ -6,7 +6,8 @@
 //     to the next floor up; 25 and 54 to the ledges); each pit has a pad of id's kind in it (tools/map_vacant.py
 //     PIT_PADS) and a ring round the pad. A pit that rises takes its ring and pad with it (flush with its floor, never
 //     lower than the pad was; the ring wears the pit's flat and special); once its floor is within a step of the ledges
-//     (-24) the pad no longer teleports: the way is on foot. The same at both times.
+//     (-24) the pad no longer teleports: the way is on foot, the pad wears the pit's flat, laid as the pit's (its own
+//     panning, which lays id's teleporter flat whole on it, goes). The same at both times.
 //   * The Chasm at war at both hours, one place (PLAN.md, "MAP27: The Chasm at war at both hours, one place (built
 //     2026-12-06)"). The Chasm is sewn in twice (AFTER's copy and the eve's, the same: id's tenants, items, nukage,
 //     lava, secret and lines; tools/map_vacant.py chasm), and the two are kept in step here as one place (OnePlace):
@@ -108,6 +109,10 @@ class Map27 : EventHandler
 				padsOff++;
 				for (int i = 0; i < pad.lines.Size(); i++) if (pad.lines[i].special == 70) pad.lines[i].special = 0;
 				pad.SetTexture(Sector.floor, pit.GetTexture(Sector.floor));
+				// (the pad's own panning lays id's teleporter flat whole on it, tools/classic.py Piece.pad; the pit's flat
+				// lies as the pit's)
+				pad.SetXOffset(Sector.floor, pit.GetXOffset(Sector.floor));
+				pad.SetYOffset(Sector.floor, pit.GetYOffset(Sector.floor, false));
 			}
 		}
 	}

@@ -20,7 +20,8 @@
 //      it), the night room's door in the bare doorway on the eve and AFTER, the Flip in the brass frame (no way out);
 //      two of the model's layouts at the way out (door 3 in doorway 1; door 3 home in doorway 3): out with the cards.
 //   4  the eve's house: nothing to count, nothing hurts (the nukage stood in), every arch and closet both ways (the
-//      pods with them), id's lifts and the block 25, the teleporters inert (1011 walked), the four parts flooded.
+//      pods with them), id's lifts inert on the eve (no special, USE and the walked line move no floor) and working
+//      AFTER, the block 25 working on the eve, the teleporters inert (1011 walked), the four parts flooded.
 //   5  id's monsters by class for the skill and the items AFTER; a monster opens an old door (doorway 1's) and follows
 //      the player through; id's teleporter 1011 AFTER to the ledge, and out of the cave by door 174 from inside
 //      without a card.
@@ -31,8 +32,9 @@
 //      into The Chasm through the Flip and swapped into the far doorway (The Chasm opens onto its gatehouse), the Flip
 //      swapped back (hung again: onto the hall); every pad at both times to corridor 50; a fall into each lava pit at
 //      both times to its pad (it hurts at both); the nukage hurts at both times; AFTER id's line 1093 raising pit 54,
-//      its ring and pad with it, and the eve's pit 54 with them (one place: map27.zs). At the start the eve's Chasm as
-//      AFTER's.
+//      its ring and pad with it, and the eve's pit 54 with them (one place: map27.zs), the pad then the pit's flat laid
+//      as the pit's. At the start the eve's Chasm as AFTER's; id's teleporter flat whole on every pad at both times, as
+//      on id's pad 60 (its corner at the pad's north-west corner).
 //   7  the model's shortest secret way out from the first tic (fourteen door moves and the lever): the ten-year door;
 //      the Flip from XA hung in the bare doorway (onto the store); the middle leaf from the store; the leaf into the
 //      bare doorway taking the Flip, the Flip into it again taking the leaf (onto the hall); the leaf into the row; the
@@ -75,6 +77,9 @@
 //      the tenants' deaths kept as well.
 //  23  the gate's views (tools/smoke_MAP27_23.cfg takes the screenshots; the contact sheet sheet_gate27.jpg); 29 to 33
 //      the bricked-up mouth AFTER (sheet_clues27.jpg).
+//  24  The Chasm's pads' views (tools/smoke_MAP27_24.cfg takes the screenshots; EXTRA="+r_drawplayersprites 0" keeps
+//      the gun out of them): from above, id's pad 60 and each pit's pad at both times; the pad by pit 54's column as
+//      Vadim saw it; pit 54 raised by id's line 1093, its pad done, from above at both times.
 //  15  the Flip saved and loaded (tools/smoke_MAP27_15.cfg): hung twice (onto PINK, in the far doorway), saved, hung
 //      again, loaded: as saved (side, next, faces at both times), and hung once more it turns on.
 //  16  the Flip's views (tools/smoke_MAP27_16.cfg takes the screenshots).
@@ -390,6 +395,7 @@ class Map27Test : HingeTest
 		else if (mode == 16) FlipViews27(mo);
 		else if (mode == 17) StudyViews27(mo);
 		else if (mode >= 18 && mode <= 23) Gate27(mo, mode);
+		else if (mode == 24) PadViews27(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -1030,6 +1036,22 @@ class Map27Test : HingeTest
 		}
 		Seg(160);                                       // (back up before the next)
 	}
+	// on the eve id's lifts are inert (map_vacant.LIFTS, 2026-12-08): the line at `mid` (its middle) has no special, and
+	// USE at it (or walking over it) moves no floor at the lift's point `lift` in 70 tics
+	void LiftStill(Actor mo, string name, Vector2 lift, Vector2 p, double ang, Vector2 mid, bool walk = false)
+	{
+		if (At()) { zLift = FloorOf(lift); PoseV(mo, p, ang); if (walk) Keys(WALKKEY); else PressUse(mo); }
+		if (Seg(70))
+		{
+			if (tt == 15 && walk) Keys();
+			if (tt == 69)
+			{
+				Line l = LineNear(mid);
+				Check(name, l && l.special == 0 && abs(FloorOf(lift) - zLift) < 0.01,
+					String.Format("line %d special %d; floor from %.0f to %.0f; ", l ? l.Index() : -1, l ? l.special : -1, zLift, FloorOf(lift)) .. Where(mo));
+			}
+		}
+	}
 	// the eve's look pass (stage 3, tools/look27.py): no sky over the eve's house (id's MAP10 box: The Chasm, the night
 	// room and the found room are outside it); the round hall's roof-light the brightest (47, 95: 255); no liquid floor
 	// but the nukage cave's (127, 139, 140), which is water and harmless
@@ -1089,8 +1111,8 @@ class Map27Test : HingeTest
 			Check("eveTeleportersInert", ok, s);
 			// the four parts, with the hinge doorways as they stand (3 empty, 1 the night room's door: a portal; the Flip's
 			// two sides walls)
-			lifts.Push(level.PointInSector(E(-160, -1504))); lifts.Push(level.PointInSector(E(28, -800)));
-			lifts.Push(level.PointInSector(E(-352, -1504))); lifts.Push(level.PointInSector(E(0, 1888)));
+			// (on the eve the block 25 is the only lift: id's 177, 59, 176 are inert, map_vacant.EVE_LIFT_SECTORS)
+			lifts.Push(level.PointInSector(E(0, 1888)));
 			string sizes = "";
 			for (int p = 0; p < 4; p++)
 			{
@@ -1136,11 +1158,17 @@ class Map27Test : HingeTest
 		Arch("door152", -1632, -792, -1632, -688);
 		Arch("door166", -152, -1120, -40, -1120);
 		Arch("door174", -672, -1552, -672, -1440);
-		// id's lifts at both their ends' switches, the walked one walked over, the block 25 by its switch
-		Lift(mo, "lift59By946", E(28, -800), E(28, -720), 270);
-		Lift(mo, "lift177By855", E(-160, -1504), E(-288, -1504), 0);
-		Lift(mo, "lift177By590", E(-160, -1504), E(-96, -1630), 270);
-		Lift(mo, "lift176By592Walked", E(-352, -1504), E(-32, -1440), 90, true);
+		// id's lifts, at both their ends' switches, the walked one walked over: on the eve inert (2026-12-08: an invisible
+		// switch in the wallpaper, and they led only to id's secret closets), AFTER as id made them; the block 25 (the eve's
+		// HOIST) by its switch on the eve
+		LiftStill(mo, "eveLift59By946Inert", E(28, -800), E(28, -720), 270, E(28, -768));
+		LiftStill(mo, "eveLift177By855Inert", E(-160, -1504), E(-288, -1504), 0, E(-256, -1504));
+		LiftStill(mo, "eveLift177By590Inert", E(-160, -1504), E(-96, -1630), 270, E(-96, -1664));
+		LiftStill(mo, "eveLift176By592WalkedInert", E(-352, -1504), E(-32, -1440), 90, E(-32, -1408), true);
+		Lift(mo, "afterLift59By946", A(28, -800), A(28, -720), 270);
+		Lift(mo, "afterLift177By855", A(-160, -1504), A(-288, -1504), 0);
+		Lift(mo, "afterLift177By590", A(-160, -1504), A(-96, -1630), 270);
+		Lift(mo, "afterLift176By592Walked", A(-352, -1504), A(-32, -1440), 90, true);
 		Lift(mo, "block25By822", E(0, 1888), E(0, 1760), 90);
 	}
 
@@ -1328,6 +1356,7 @@ class Map27Test : HingeTest
 	int pitStart, pitArrived, pitHealth;
 	bool InCorridor50(Actor a, int t) { Vector2 p = a.pos.xy - K(0, 0, t); return TimeOf(a) == (t == 1 ? AjarHinge.AFTER : AjarHinge.EVE) && p.x > -1184 && p.x < -1088 && p.y > -1696 && p.y < -584; }
 	Sector Tagged27(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
+	static double Off64(double u) { double r = u - 64 * floor(u / 64); return min(r, 64 - r); }     // how far u is off a 64 grid
 	// a fall into a lava pit at time t from the ledge at (lx, ly) (MAP24's numbers), then on foot along `path` to the
 	// pad: back in corridor 50 within n tics. Not in god mode, from 100: it hurts at both times (id's lava)
 	void PitFall(Actor mo, string name, int t, double lx, double ly, string path, int n)
@@ -1375,6 +1404,27 @@ class Map27Test : HingeTest
 			ti = ThinkerIterator.Create("Inventory");
 			while (b = Actor(ti.Next())) { Vector2 p = b.pos.xy - K(0, 0, 1); if (InChasm(b, 1) && p.x > -3264 && p.x < -3008 && p.y > -448 && p.y < -256) isl++; }
 			Check("chasmIslandBare", isl == 0, String.Format("%d items on the island AFTER", isl));
+			// id's teleporter flat whole on each pit's pad at both times, as on id's pad 60 (Vadim, 2026-12-08: the pads
+			// off the grid showed it cut): the flat's corner at the pad's north-west corner (a flat is read at x + x
+			// panning, -y + y panning; tools/classic.py Piece.pad)
+			bool whole = true;
+			string ws = "";
+			for (int t = 1; t <= 2; t++)
+			{
+				for (int j = 0; j < 4; j++)
+				{
+					Sector s = j < 3 ? Tagged27((t == 1 ? 30610 : 40610) + j) : level.PointInSector(K(-1760, -160, t));
+					if (!s) { whole = false; continue; }
+					double x0 = 1e9, y1 = -1e9;
+					for (int i = 0; i < s.lines.Size(); i++) { Line l = s.lines[i]; x0 = min(x0, min(l.v1.p.x, l.v2.p.x)); y1 = max(y1, max(l.v1.p.y, l.v2.p.y)); }
+					double du = Off64(x0 + s.GetXOffset(Sector.floor)), dv = Off64(-y1 + s.GetYOffset(Sector.floor, false));
+					string tex = TexMan.GetName(s.GetTexture(Sector.floor));
+					if (du > 0.01 || dv > 0.01 || !(tex ~== "GATE3")) whole = false;
+					Vector2 c = s.centerspot - K(0, 0, t);
+					ws = ws .. String.Format("%s %s at (%.0f,%.0f): %s panned %.0f,%.0f, off the flat's grid by %.0f,%.0f; ", t == 1 ? "AFTER" : "the eve", j < 3 ? "a pit's pad" : "id's pad 60", c.x, c.y, tex, s.GetXOffset(Sector.floor), s.GetYOffset(Sector.floor, false), du, dv);
+				}
+			}
+			Check("padsFlatWholeAsIdsPad60", whole, ws);
 		}
 		// the left leaf: taken by a real USE in the study (its name), hung in doorway 3 on the eve
 		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
@@ -1487,6 +1537,18 @@ class Map27Test : HingeTest
 			Check("pit54RaisedPadDone", abs(zPit) < 0.5 && abs(zRing) < 0.5 && abs(zPad) < 0.5 && abs(FZ(pe)) < 0.5 && tele == 0 && lv.padsOff == 2,
 				String.Format("pit %.0f ring %.0f pad %.0f; pad lines still teleporting %d; pads done %d; flats %s %s %s", zPit, zRing, zPad, tele, lv.padsOff,
 				TexMan.GetName(Tagged27(30031).GetTexture(Sector.floor)), TexMan.GetName(Tagged27(30602).GetTexture(Sector.floor)), TexMan.GetName(pd.GetTexture(Sector.floor))));
+			// done, the pad wears the pit's flat laid as the pit's (its own panning gone), at both times
+			bool same = true;
+			string ss = "";
+			for (int t = 0; t < 2; t++)
+			{
+				Sector pit = Tagged27(t ? 40031 : 30031), pad = Tagged27(t ? 40612 : 30612);
+				if (pad.GetTexture(Sector.floor) != pit.GetTexture(Sector.floor) || abs(pad.GetXOffset(Sector.floor) - pit.GetXOffset(Sector.floor)) > 0.01
+					|| abs(pad.GetYOffset(Sector.floor, false) - pit.GetYOffset(Sector.floor, false)) > 0.01) same = false;
+				ss = ss .. String.Format("%s: pit %s %.0f,%.0f, pad %s %.0f,%.0f; ", t ? "the eve" : "AFTER", TexMan.GetName(pit.GetTexture(Sector.floor)), pit.GetXOffset(Sector.floor), pit.GetYOffset(Sector.floor, false),
+					TexMan.GetName(pad.GetTexture(Sector.floor)), pad.GetXOffset(Sector.floor), pad.GetYOffset(Sector.floor, false));
+			}
+			Check("pit54PadDoneLiesAsThePit", same, ss);
 		}
 		if (At()) { PoseK(mo, 1, -1476, -992, 180); Path("-1620,-992", 1, true); }
 		if (Seg(60) && tt == 59) { StopPath(); Check("afterOverTheRaisedPadOnFoot", !InCorridor50(mo, 1) && (mo.pos.xy - K(-1620, -992, 1)).Length() < 40 && abs(mo.pos.z) < 1, Where(mo)); }
@@ -2640,6 +2702,14 @@ class Map27Test : HingeTest
 	// -64..64 (their front west); the leaves' far sides LF_E .. LF_E + 2 (348..350) in the gatehouse's west wall, x 1128,
 	// y 3968..4096, 3840..3968, 3712..3840 (their front east): the row + (-856, 3776)
 	const GY = 3776;
+	int freeMade, freeCount, settledBad, comingMade, gSettled, gLong;
+	string comingLine;
+	// SETTLED said once for each tenant that turned free, at that tic, never more
+	void SettledOnce(string name)
+	{
+		Check(name, hg.settledSays == freeCount && freeCount > 0 && settledBad == 0,
+			String.Format("said %d times; %d tenants turned free; %d out of step", hg.settledSays, freeCount, settledBad));
+	}
 	void Gate27(Actor mo, int mode)
 	{
 		if (tic == 1)
@@ -2656,6 +2726,16 @@ class Map27Test : HingeTest
 		else if (mode == 23) G27Views(mo);
 		stT++;
 		gMax = max(gMax, TenantsAlive());
+		// SETTLED (hinge.zs, 2026-12-08): each tenant that turns free, seen once (by its number); the line said for it, at
+		// the tic it turned free, and no more often; the line said as each tenant came
+		if (hg.tenantClear > 0 && hg.tenantsMade != freeMade)
+		{
+			freeMade = hg.tenantsMade;
+			freeCount++;
+			if (hg.settledFor != hg.tenantsMade || hg.settledAt != hg.tenantClear || hg.settledSays != freeCount) settledBad++;
+			Info(String.Format("SETTLED: tenant %d free at t=%d, the line said %d times, last at t=%d for tenant %d", hg.tenantsMade, hg.tenantClear, hg.settledSays, hg.settledAt, hg.settledFor));
+		}
+		if (hg.tenantsMade != comingMade) { comingMade = hg.tenantsMade; comingLine = h.said; }
 		if (mode <= 21 && st > sn && !gateDone)
 		{
 			gateDone = true;
@@ -2824,7 +2904,7 @@ class Map27Test : HingeTest
 	void Trial27(Actor mo, string name, Vector2 p, double ang)
 	{
 		if (S()) { ClearTenants(); Arrange(0, 0, 0); Pose(mo, p.x, p.y, ang); Next(); }
-		if (S()) { Arrange(1, 2, 3); g0 = level.maptime; gMade = hg.tenantsMade; gTicA = 0; gCount = hg.comingSays; Next(); }
+		if (S()) { Arrange(1, 2, 3); g0 = level.maptime; gMade = hg.tenantsMade; gTicA = 0; gCount = hg.comingSays; gSettled = hg.settledSays; Next(); }
 		if (S())
 		{
 			Actor t = hg.tenant;
@@ -2835,6 +2915,9 @@ class Map27Test : HingeTest
 				Info(String.Format("%s: appeared %s after the gate was whole, through %s after, wholly in %s after it appeared; astride %d tics; the line said %d", name,
 					Secs(hg.tenantAt - g0), Secs(hg.tenantFirstIn - hg.tenantAt), Secs(hg.tenantClear - hg.tenantAt), gTicA, hg.comingSays - gCount));
 				Check(name, came && gTicA < 175 && InHallE(t) && hg.comingSays == gCount + 1, TenantStr());
+				// wholly in and free: "It has the hall to itself.", once, at that tic, wherever the player is
+				Check(name .. "Settled", came && hg.settledSays == gSettled + 1 && hg.settledFor == hg.tenantsMade && hg.settledAt == hg.tenantClear && h.said == AjarHinge.SETTLED,
+					SaidNow() .. String.Format("; said %d times in this trial, at t=%d, free at t=%d; ", hg.settledSays - gSettled, hg.settledAt, hg.tenantClear) .. Where(mo));
 				Next();
 			}
 		}
@@ -2962,6 +3045,7 @@ class Map27Test : HingeTest
 				Next();
 			}
 		}
+		if (S()) { SettledOnce("settledOncePerTenant"); Next(); }
 	}
 	int TenantsAlive() { int n = 0; let ti = ThinkerIterator.Create("AjarGateTenant"); Actor a; while (a = Actor(ti.Next())) if (a.health > 0) n++; return n; }
 	int timeShot, timeRun;
@@ -2979,8 +3063,12 @@ class Map27Test : HingeTest
 		if (S() && LetIn27(mo, E(1000, -300)))
 		{
 			Check("refTenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantStr());
-			// the first coming in the level: the line as before the clues (2026-12-08), not "Again."
-			Check("firstComingSaysComing", h.said == AjarHinge.COMING && hg.tenantDeaths == 0 && hg.againSays == 0 && hg.comingSays == 1, SaidNow() .. String.Format("; deaths %d, comings %d, again %d", hg.tenantDeaths, hg.comingSays, hg.againSays));
+			// the first coming in the level: the line as before the clues (2026-12-08), not "Again." (the line said as it
+			// came: by now SETTLED is the last)
+			Check("firstComingSaysComing", comingLine == AjarHinge.COMING && hg.tenantDeaths == 0 && hg.againSays == 0 && hg.comingSays == 1, "said as it came: " .. comingLine .. String.Format("; deaths %d, comings %d, again %d", hg.tenantDeaths, hg.comingSays, hg.againSays));
+			// wholly in and free: SETTLED, at that tic, once
+			Check("settledSaidAsItTurnsFree", h.said == AjarHinge.SETTLED && hg.settledSays == 1 && hg.settledAt == hg.tenantClear && hg.settledFor == hg.tenantsMade,
+				SaidNow() .. String.Format("; said %d times, at t=%d, free at t=%d", hg.settledSays, hg.settledAt, hg.tenantClear));
 			Next();
 		}
 		if (S())
@@ -3041,11 +3129,14 @@ class Map27Test : HingeTest
 			Check("againTenantIn", hg.gatePhase == AjarHinge.G_FREE, TenantStr());
 			// two have died before it (the astride one and the one before it): "Again."; neither's VACANT was said, since
 			// this one came within the second after (untrue then)
-			Check("comingAgainAfterDeaths", h.said == AjarHinge.COMING_AGAIN && hg.tenantDeaths == 2 && hg.againSays == 2 && hg.vacantSays == 0 && hg.vacantDropped == 2,
-				SaidNow() .. String.Format("; deaths %d, again %d, vacant said %d, dropped %d", hg.tenantDeaths, hg.againSays, hg.vacantSays, hg.vacantDropped));
+			Check("comingAgainAfterDeaths", comingLine == AjarHinge.COMING_AGAIN && hg.tenantDeaths == 2 && hg.againSays == 2 && hg.vacantSays == 0 && hg.vacantDropped == 2,
+				"said as it came: " .. comingLine .. String.Format("; deaths %d, again %d, vacant said %d, dropped %d", hg.tenantDeaths, hg.againSays, hg.vacantSays, hg.vacantDropped));
+			// the astride one never turned free: SETTLED not said for it; said for this one (the third made)
+			Check("settledNotForTheAstride", h.said == AjarHinge.SETTLED && hg.settledSays == 2 && hg.tenantsMade == 3 && hg.settledFor == 3 && hg.settledAt == hg.tenantClear,
+				SaidNow() .. String.Format("; said %d times, made %d, last for %d", hg.settledSays, hg.tenantsMade, hg.settledFor));
 			Next();
 		}
-		if (S()) { Kill(hg.tenant); gMade = hg.tenantsMade; gCountB = hg.vacantSays; Check("killedByScript", hg.tenant.health <= 0, TenantStr()); Next(); }
+		if (S()) { Kill(hg.tenant); gMade = hg.tenantsMade; gCountB = hg.vacantSays; gLong = hg.longPrints; Check("killedByScript", hg.tenant.health <= 0, TenantStr()); Next(); }
 		// about a second after its death, the hall vacant again: said once
 		if (S() && stT >= 45)
 		{
@@ -3057,6 +3148,11 @@ class Map27Test : HingeTest
 		{
 			Check("noOtherWhileWhole", hg.tenantsMade == gMade && TenantsAlive() == 0 && hg.Whole(AjarHinge.EVE), String.Format("made %d, alive %d", hg.tenantsMade, TenantsAlive()));
 			Check("vacantSaidOnceAfterScriptKill", hg.vacantSays == gCountB + 1, String.Format("said %d times since the kill", hg.vacantSays - gCountB));
+			// kept on the screen SAY_LONG tics: printed again as often as con_midtime asks (once at 3 s), then let go
+			int want = 0;
+			for (int k = AjarHinge.LongEvery(); k < AjarHinge.SAY_LONG; k += AjarHinge.LongEvery()) want++;
+			Check("vacantShownFiveSeconds", hg.longPrints - gLong == want && hg.longSaid == "" && h.said == AjarHinge.VACANT_SAYS,
+				SaidNow() .. String.Format("; printed again %d times (wanted %d, every %d tics); still held: %s", hg.longPrints - gLong, want, AjarHinge.LongEvery(), hg.longSaid == "" ? "no" : "yes"));
 			Next();
 		}
 		if (S()) { Breaks(); Next(); }
@@ -3064,7 +3160,7 @@ class Map27Test : HingeTest
 		if (S() && (hg.tenantClear > g0 || stT > 1400))
 		{
 			Check("anotherComes", hg.tenantsMade == gMade + 1 && hg.gatePhase == AjarHinge.G_FREE, TenantStr());
-			Check("anotherComesAgain", h.said == AjarHinge.COMING_AGAIN && hg.againSays == gFired + 1, SaidNow() .. String.Format("; again %d", hg.againSays - gFired));
+			Check("anotherComesAgain", comingLine == AjarHinge.COMING_AGAIN && hg.againSays == gFired + 1, "said as it came: " .. comingLine .. String.Format("; again %d", hg.againSays - gFired));
 			Next();
 		}
 		// the player's rockets: from the hall's south-west, a rocket every 18 tics at it
@@ -3115,6 +3211,7 @@ class Map27Test : HingeTest
 		if (S() && stT >= 5) { Arrange(1, 2, 3); g0 = level.maptime; Next(); }
 		if (S() && (hg.tenantClear > g0 || stT > 1400)) { Check("breakAfterDeathCounts", hg.tenantsMade == gMade + 1 && hg.gatePhase == AjarHinge.G_FREE, TenantStr()); Next(); }
 		if (S()) { Check("atMostOneAlive", gMax <= 1, String.Format("%d", gMax)); Kill(hg.tenant); Next(); }
+		if (S()) { SettledOnce("settledOncePerTenant"); Next(); }
 	}
 
 	// === MODE=21: AFTER: the burst wall (G6 in MAP27) ================================================================
@@ -3322,6 +3419,50 @@ class Map27Test : HingeTest
 		V(mo, 33, A(1300, -464), 0, "AFTER: the wall burst, from mid-hall (a tenant lives in the hall on the eve), for comparison with view 30");
 		if (Before(34)) { viewT.Destroy(); hg.tenant = null; }
 		if (tic == 20 + 70 * 34) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
+	}
+
+	// === MODE=24: The Chasm's pads' views (tools/smoke_MAP27_24.cfg: a shot at 50 + 70 n) ==============================
+	// view n held from tic 20 + 70 n for 69 tics, `dz` over the floor at p (MAP24's numbers, time t), not falling
+	void VAbove(Actor mo, int n, int t, double x, double y, double dz, double ang, double pitch, string what)
+	{
+		if (tic == 20 + 70 * n - 1) Console.MidPrint(smallfont, "");
+		if (tic < 20 + 70 * n || tic > 20 + 70 * n + 68) return;
+		Vector2 p = K(x, y, t);
+		mo.bNoGravity = true;
+		mo.SetOrigin((p, level.PointInSector(p).floorplane.ZAtPoint(p) + dz), false);
+		mo.angle = ang;
+		mo.pitch = pitch;
+		mo.vel = (0, 0, 0);
+		if (tic == 20 + 70 * n) Info(String.Format("view %d: %s: %s; ", n, t == 1 ? "AFTER" : "the eve", what) .. Where(mo));
+	}
+	void PadViews27(Actor mo)
+	{
+		for (int t = 1; t <= 2; t++)
+		{
+			VAbove(mo, t - 1, t, -1760, -160, 160, 90, 89, "id's pad 60 in the nukage from above (the model)");
+			VAbove(mo, 1 + t, t, -2632, -444, 160, 90, 89, "pit 63's pad from above");
+			VAbove(mo, 3 + t, t, -1924, 160, 160, 90, 89, "pit 25's pad from above");
+			VAbove(mo, 5 + t, t, -1608, -992, 160, 90, 89, "pit 54's pad from above");
+			VAbove(mo, 7 + t, t, -1520, -1110, 40, 127, 24, "pit 54's pad from 40 over the pit's floor, its column beyond (as Vadim saw it)");
+		}
+		// pit 54 raised by id's line 1093 AFTER (the eve's with it: map27.zs), by script; done well before view 29
+		if (tic == 20 + 70 * 10)
+		{
+			mo.bNoGravity = false;
+			let it = level.CreateLineIdIterator(30031);
+			int i;
+			while ((i = it.Next()) >= 0) if (level.lines[i].special == 228) { level.lines[i].Activate(mo, 0, SPAC_Cross); Info(String.Format("line %d (id's 1093 AFTER) set off", i)); break; }
+		}
+		if (tic == 20 + 70 * 29 - 2) Info(String.Format("pit 54 AFTER at %.0f, on the eve at %.0f; its pad at %.0f, %.0f; pads done %d", FZ(Tagged27(30031)), FZ(Tagged27(40031)), FZ(Tagged27(30612)), FZ(Tagged27(40612)), lv.padsOff));
+		for (int t = 1; t <= 2; t++)
+			VAbove(mo, 28 + t, t, -1608, -992, 160, 90, 89, "pit 54 raised, its pad done, from above");
+		VAbove(mo, 31, 1, -1520, -1110, 40, 127, 24, "pit 54 raised, its pad done, as view 8");
+		if (tic == 20 + 70 * 32)
+		{
+			mo.bNoGravity = false;
+			Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+			CVar.FindCVar("ajar_done").SetInt(1);
+		}
 	}
 
 	// === MODE=14: the study (tools/eve27.py study27, src/zscript/study27.zs) =========================================
