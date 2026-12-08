@@ -652,8 +652,13 @@ seen is his own idea and is kept as a wish: candidate 5 there.)
 **Chosen 2026-12-08** ("Yes, let's go by your pick now. Keep remaining in plans for map34 as possible candidates":
 "MAP34: Vadim's choice of 2026-12-08: the specimen, the manned room, the slow hall; the three labs", at the end).
 MAP34 now owes, each struck by the task that builds it:
-- **A: the three labs** (SPEC, SLOW, CREW), for him to play.
-- **A: the three rooms designed in full, each with its model** (the least number of goes, each trick needed).
+- ~~**A: the three labs** (SPEC, SLOW, CREW), for him to play.~~ Built 2026-12-08 and merged 2026-12-09 ("The
+  specimen lab", "The slow hall lab", "The manned room lab", each "built 2026-12-08", at the end): `MAP=SPEC
+  ./run.sh`, `MAP=SLOW ./run.sh`, `MAP=CREW ./run.sh`. Checked by script only: **not played by Vadim**, and the
+  slow hall's feel (its motion, its sounds, whether it reads as slow) is his to judge.
+- **A: the three rooms designed in full, each with its model** (the least number of goes, each trick needed). The
+  specimen: the lab's room, with its one-body search. The rig and the end: "MAP34: the rig and the end, as to be
+  built", each first as a map of its own (RIG, END).
 - **A: the new version**: rooms 2 and 3 as they are, then the specimen, the manned room, the slow hall as the end;
   the credit rooms, the found door's room and the fight out; no weapons in the level (taken at its door, given
   back at its way out).
@@ -47347,3 +47352,767 @@ foot. The third behind glass, opposite RED's far side: RED hung in a rocket's pa
 some seconds after it is opened, so the three shots have to be in the air together and land in turn while he
 walks the passage they open: he sets up a rocket that needs twelve seconds to arrive, fetches the missile, hangs
 the door. One body; no goes. Whether it is a puzzle or a dance is what the lab is for.
+
+## MAP34: the rig and the end, as to be built (2026-12-09, Claude on Fable; after the three labs' results; not read by Vadim)
+
+The three labs are built ("The specimen lab", "The slow hall lab", "The manned room lab", all "built 2026-12-08").
+What they changed in "MAP34: the three new rooms as designed", and what is built next: each room first as a map of
+its own (RIG, END), made by a function that MAP34's generator then calls, as the lab PDOX's rooms are. The specimen
+is built: MAP34 takes the lab's room as it is.
+
+### What the labs changed
+
+- **The slow hall does not thin a volley** (2 hits in 10 runs slowed, 3 at full speed): "walk between a
+  Mancubus's fireballs" is no move, and the Mancubus is not in the end. What slow time gives is time: to go round,
+  to lead, to hang a door. **A Revenant's missile homes by chance** (10 of 28): the end never needs one given
+  missile; he waits for one that follows. **A shot that leaves the zone is at full speed.**
+- **The specimen**: the creature looks all round; the bait spots are marked; the walk to W1's spot is in cover but
+  for 247 units. The bones want to be old bones, the tank glass, the valve a valve: the look's.
+- **The manned room**: a post THEN is not tested (the rig has one); figures appear at their posts and are small
+  from afar, so the rig is folded (below) and has its board.
+
+### The rig, as to be built (map RIG, `tools/map_rig.py`, `rig_room()`; src/zscript/rig.zs, rigtest.zs; the model tools/puzzle34.py)
+
+"The rig: six posts, a crew of four" above stands, with **the plan folded and two levers changed over**, so that
+what a figure does is seen from where the player stands when it does it.
+
+**The plan** (compass as on the automap; sizes the generator's, the walks below asserted).
+- The hall is about 1400 square. **N**, the near side, is its north-west quarter; **F**, the far side, its
+  north-east quarter; between them a gap 320 wide and 96 deep that no bridge crosses (N sees F and its stair
+  across it). The walk is a U: from N south over **b1** to **M** (south-west), east through the shutter **s** to
+  **Q** (south-east), north over **b2** to F.
+- **The booth** is off F's east wall, 32 below F (the step down is the one-way in); its plate is post **P2**; its
+  way back is the shutter **x**, with steps up behind it. A window from the booth onto Q and M.
+- **The north gallery** (96 up) runs along the north wall from the stair's head above F, where post **P1** is
+  (east end), to the fixed clocked doorway **cdN** above N (west end). **The south gallery** runs from **cdS** and
+  post **P5** above M (west end) over the middle span to post **P3** at its east end, which is carried round the
+  south-east corner to above F's south edge, with a drop into F.
+- **THEN** the hall is whole and plain; the cross-walk joins the two galleries along the west wall, with the
+  balcony of post **P4** off its middle.
+- **E** on N, 96 from the landing, and beside it the first crew board; the second in F by the box.
+
+**The posts** (the changed table; seconds of the go's clock).
+
+| post | where | time | does |
+|---|---|---|---|
+| E | N | 0:03 to 0:07 | 0:05 lever a: the stair from F to the north gallery rises (seen across the gap) |
+| P1 | north gallery, east, the stair's head | 0:12 to 0:16 | 0:14 lever c: b2 rises (the far bridge) |
+| P5 | south gallery, west, above M | 0:24 to 0:30 | 0:26 lever b: b1 rises (before the player) |
+| P4 | THEN, the balcony | 0:28 to 0:36 | 0:32 lever d: the south gallery's middle span stands |
+| P2 | the booth | 0:32 to 0:50 | holds s open |
+| P3 | south gallery, east | 0:54 to 1:02 | holds x open |
+
+**The walks** (seconds at a walk of 8 a tic; asserted by the generator from the built map, each within a
+quarter-second of its number or the timetable moved to fit): box to F 1; F up the stair to P1 3; P1 to cdN 5; cdN
+to the cross-walk's middle 3, on to cdS 3, the balcony 1 off the middle; cdS to P5 1; P5 over the span to P3 5; P3
+down into F 1; F into the booth 2, out through x 2; F to W 3; N over b1 to M 3; M through s to Q 2; Q over b2 to
+F 3. A bridge and the stair take 2 to rise.
+
+**The model** (tools/puzzle34.py; the session's sketch, run 2026-12-09 with this table): the least number of selves
+is **4**; the first self holds E alone in every answer; no self holds P1 and P5. Four answers: P1 with P2, or with
+P4, or with P4 and P3; P5 alone or with P3; P4 alone or with P3. To assert besides: the same least number **at a
+run** (16 a tic), since a player runs; every region reaches a time door on foot; from the box N is not reached
+before E's time is over.
+
+**The limit: 4**, and a plate TEST RIG. CREW OF FOUR by each board.
+
+**The crew board** (rig.zs; reads AjarPost.state): six rows, the post's name and its time, a lamp each: dark before
+its time, white while a figure holds it, green while or once a self of his holds it, red if it was left. One on N
+beside E, one in F by the box; drawn large enough to be read from 256.
+
+**What RIG has to show beyond the lab CREW.**
+1. **A post THEN** (P4): the room's zones cover the THEN copy; a real self on the balcony THEN pays it; its figure
+   stands THEN, is seen through cdN and cdS, and its throw moves NOW's span as an earlier self's throw does.
+2. **Two selves out of the box in the same seconds**: what happens at the box's door (touching is the paradox);
+   if it is a trap, the box's mouth is made wide enough for a later self to step round the earlier ones, and that
+   is asserted.
+3. **The solution by script**: a first visit (go 1 walks across on the figures' work and the way on is shut to
+   it), the plate that forgets, then the four goes of one answer; and once the other family's answer.
+4. **Three selves fail**: every post but one held, the way on shut and saying so; a fifth go refused.
+5. **The watch**: lever b thrown late by a self on P5 leaves go 1's self no bridge: the universe ends.
+6. The fist only (in RIG; MAP34 takes the weapons at its own door).
+
+### The end, as to be built (map END, `tools/map_end.py`, `end_room()`; src/zscript/end.zs, endtest.zs)
+
+**One door, three latches, twelve seconds.** No goes, one time, nothing in the player's hands. The slow hall of
+the lab, about 1280 by 512, the zone; the Cyberdemon caged at its west end, the Revenant caged in the middle of
+its north side behind a screen, so that it sees one lane of the hall and no more. No Mancubus.
+
+- **The way out** is a steel door **D** in the hall's south wall near its east end, with three lamps over it. It
+  opens when its three latches are blown at one time, and then stays open. Each latch is a blast plate (the
+  specimen's blast shutter made general: which shots blow it, no cause, a lamp) that stays blown **12 seconds**
+  (the number is the build's to settle from its runs, see below) and then sets itself again.
+- **Latch A**, in the east wall, straight down the hall from the Cyberdemon: a rocket's. Stand before it, step
+  aside (the specimen's lesson, at a crawl: the rocket is six or seven seconds in the air).
+- **Latch C**, in a sealed room behind glass in the east wall: no way in. RED's far side is in that room's wall,
+  facing the latch. A frame that takes RED in the hall's east wall, south of A; RED leans in the hall. Hung, a
+  rocket fired at somebody standing before it goes in and comes out before the latch (at full speed: the sealed
+  room is not in the zone).
+- **Latch B**, at the end of a passage with two turns off the hall's north-east corner (in the zone): no straight
+  line from either cage reaches it (asserted). Only a thing that follows gets there: a Revenant's missile that
+  homes, led on foot, at a walking pace.
+- **What has to be found**: that each latch wants another kind of shot; that RED sends a rocket where no line
+  goes; that the three must be blown together, so the shots have to be in the air at once: fetch a missile that
+  follows first, then stand before RED until a rocket is on its way, then before A until the next is, then walk
+  the missile round the two turns while the rockets crawl.
+- A megasphere where the room is come into, there again after a death (Doom's death here: no time door).
+- Words on D when used: "Three latches hold this door. / Each lets go for twelve seconds after a blast."
+
+**What END has to show.**
+1. The blast plate made general (in spec.zs, the specimen's own unchanged: SPEC's tests as before): the kinds of
+   shot that blow it, a time after which it sets itself again, a lamp.
+2. Each latch alone, and that it sets itself again; D shut with two.
+3. Latch B is not blown by any shot fired straight (ten rockets drawn towards the passage's mouth: none).
+4. **The solution by script, ten runs**: in how many D opens, the time from the first latch to the third, the
+   health lost. From that the latch's time is set so that the script's own margin is about half as much again.
+   If the scripted solution cannot be made to work in at least eight runs of ten with a time under 20 seconds,
+   stop and report: the room is then a dance and not a puzzle, and is to be thought again.
+5. A save and a load in the middle of it.
+6. MODE 1 views, looked at.
+
+### After RIG and END: MAP34's new version (not begun)
+
+One task: tools/map_borrowed.py keeps rooms 2 and 3 and calls the specimen's, the rig's and the end's room
+functions in a row (each come into by a drop); rooms 4 to 6 and the fight, Map34Exit and the leak go out of the
+map; the weapons taken at the door and given back at the way out; map34.zs's tests rewritten (the walk through
+the whole level, and each room's own); "Owed" struck.
+
+## The specimen lab (built 2026-12-08)
+
+Built by a worker on Opus from "The specimen lab (map SPEC): what it has to show" above, in branch `spec-lab`. Map
+SPEC ("Ajar: the specimen lab"), `MAP=SPEC ./run.sh`. Files: tools/map_spec.py (the map, its asserts and the
+search), src/zscript/spec.zs (the rules), src/zscript/spectest.zs (the tests), tools/smoke_SPEC_1.cfg and 3..10.cfg; one
+import in tools/build.py, two includes in src/zscript.zs, a map block and a DoomEdNums block (20420..20424) at the
+end of src/mapinfo.txt. Nothing in plate.zs, pdox.zs, time.zs, shut.zs, then.zs or paradox.zs was changed: the
+valve is a subclass of AjarPdoxCause, the blast shutter of AjarShutter, and the one new handler method
+(AjarTimeHandler.SpecValveLog) is added from spec.zs. Every new rule runs only where the lab's own things are.
+
+### The map as built
+
+THEN is NOW moved 4096 north (`Times(off=(0, 4096))`). Plain colours, no look. One room of goes (fight 1), the
+room thing AjarPdoxRoom at (800,176) (args room 1, frame 101).
+
+- **H** (0,0)-(768,896), floor 0, ceiling 192, cut round two pillars: **P1** (656,556)-(720,620) hides HIDE1
+  (728,516), the place the bait steps to; **P2** (272,752)-(336,816), west of the cell's mouth (moved there from
+  (96,160) in the follow-up, below): its shadow hides the start (88,64, facing north) and most of H's west side.
+- **The cell** (336,896)-(432,992), walls AJBOLT, lit 150. Its two mouths (y 896 and 992, line id 4201) block
+  monsters always and the player while the cause is at fed. The creature (AjarSpecimen 20420, tid 42) stands at
+  (384,944) facing south; the keeper (AjarSpecCell 20421, args cause 41, lines 4201, creature 42, room 1) at the
+  cell's middle.
+- **F** (128,992)-(640,1632). Its time door (j2) on its west wall at y 1248..1312.
+- **W1**: a blast shutter (AjarBlast 20422, tag 4211, user_cause 41) in H's east wall, face x 768, y 192..384,
+  16 deep, open 96. Its bait spot (667,461): 200 before its middle on the line from the creature, marked on the
+  floor by a patch of boards (AJBOARD) 64 square centred on it.
+- **W2**: the same in F's north wall, face y 1632, x 288..480 (tag 4212). Bait spot (384,1432), marked the same way.
+  Behind it the way
+  on (288,1648)-(480,1744) and the exit line at y 1744, outside the room's zones.
+- **K NOW** (784,160)-(1040,416), ceiling 160: W1 in its west side, the fixed clocked doorway in its east wall
+  (frame 101 at x 1040, y 320..384; 121 THEN), its time door (j3) in its north wall at x 880..944.
+- **K THEN** (784,4256)-(1040,4512): the tank (880,4352)-(944,4416), a glass case (lines that block everything,
+  nothing drawn on them) with the creature in it as a figure (ajartime.figure "standing", scale 0.45); the valve,
+  a lever on the south wall at x 944..1008 (live THEN, dead NOW), the cause AjarSpecValve 20423 tid 41 (2
+  settings: 0 fed, 1 starved) at (976,4272); a time door (j4) in the north wall at x 880..944.
+- **Time door 1** in H's west wall at y 704..768 (out of the creature's sight); the box (-400,640)-(-208,832), its
+  door on its east side at y 704..768, the plate that forgets at its west end.
+- **The megasphere** (AjarSpecSphere 20424, not counted) at (96,800), by the box's way out.
+- **Kept aside**: a sealed sector (-960,-960)-(-832,-832), out of every zone, where the starved creature waits.
+- Zones: NOW (-80,-16)-(1120,1648), THEN (760,4236)-(1120,4596); the box's own.
+
+The generator asserts (tools/map_spec.py): from every place the creature can stand (its home and 8 either way in x
+and y: nine eyes at 82.5) it sees both ends of W1 and of W2 and each bait spot at 32 and 56 over the floor; each
+pillar hides a place 64 wide across the creature's view (HIDE1, the start) from every eye; time door 1 and the
+place before it are out of every eye's sight; HIDE1 is within 120 of the bait spot (it is 83); each bait spot's
+floor patch is 64 square and centred on the creature's line to its shutter's middle (within 1, the rounding to whole
+units), between the two; the covered way (below, follow-up 2) walks at most 250 in the creature's sight; the cell holds the
+creature with room to turn and lets a player through; every region reaches a time door on foot (on_foot, covers;
+the cell joined to H and F as it is while starved, the only time a player is in it; W1 not counted); the ids are
+clean (check_ids). And the search, below.
+
+### The rules as built (src/zscript/spec.zs)
+
+- **The creature in a room of goes** (AjarSpecCell, the keeper: Record, NewGo, Pose, FireAgain, Wake). spec.zs keeps
+  a small record of its own (AjarSpecTake): each tic of a go where the creature stands, its turning and its picture
+  (sprite and frame; -1 while it is kept aside), and every rocket it fires (the tic, where, how fast). time.zs's
+  fight demo (AjarDemo, AjarRole, AjarRail) was not used: it belongs to the open fights' state (`demo`, `rec`,
+  `open`) and would have needed hooks in time.zs. At a new go (a new AjarTake) the go that ended becomes the one
+  played; at the first go and after the plate that forgets nothing is played and the creature is a monster. While
+  played it is posed tic by tic (tics -1, invulnerable, no target: no eyes, nothing hurts or wakes it) and its
+  rockets are fired again at their tics, real AjarSpecRockets that hurt and open shutters, only while it is there
+  now; they are written into this go's record too, so only the last go's record is ever played. When that record
+  ends it wakes: if it sees the player (CheckSight, from anywhere, not only ahead) it is after them (See state),
+  else it is asleep and looks (Spawn state), all round (below). Rockets in the air at a go's end are gone with it.
+- **The creature** (AjarSpecimen): Doom's cyberdemon, deaf (+AMBUSH: it wakes by sight only), looking all round
+  whenever it is a live monster (+LOOKALLAROUND: it stands in a cell with a hall on each side; follow-up 1), speed 0
+  (below), firing AjarSpecRocket, a rocket that passes through earlier selves (CanCollideWith: not AjarGhost).
+- **The cause** (AjarSpecValve, an AjarPdoxCause: put back at every go's start and done again by earlier selves as
+  pdox.zs does; its Activate writes the throw into the go's log as PdoxLeverLog does, but with the valve's own
+  words, SpecValveLog). The keeper follows its setting each tic. **Starved**: the creature is kept aside (moved to
+  the sealed sector, invisible, not solid, not shootable, frozen, its health kept), AjarSpecBones (CYBR P, the
+  cyberdemon's last death picture) lie where it stood, the cell's mouths no longer block the player. **Fed**: the
+  bones go; a player whose body is in the cell is put clear, to the side of its middle (y 944) they are on, 1 past
+  their radius beyond the mouth; the mouths block the player again; the creature stands at home, facing south,
+  whole (its spawn health), asleep (Spawn state, no target), or, while played, posed (at home until the record has
+  it there; a record that has it kept aside while it is fed now leaves it standing at home).
+- **The cell** (rule 3): the mouths' lines (id 4201) block monsters always and players while the cause is at fed.
+- **The cell watch** (SpecCellWatch; an addition, see Choices): while the cell is shut, an earlier self whose
+  middle is in the cell while its record runs ends the universe ("You changed the past, and where your earlier
+  self walked through the cell / the creature stood. This timeline cannot be."), apart, as pdox.zs's watch; not in
+  the 3 tics after a feed (its record has it put clear the tic after).
+- **The blast shutter** (AjarBlast, an AjarShutter with user_cause): whole at every go's start (ShuttersShut, and
+  its `blown` forgotten at a new AjarTake; kept when the room is left by the way on, so W2 does not slam behind the
+  player); a rocket of the creature's (one whose owner is an AjarSpecimen) bursting within 24 of its face, on the
+  side it is worked from and before its opening, opens it (`blown`) for the rest of the go, with the rocket's burst
+  and a door's sound, in 3 tics (96 high: a step of High/12 and one of High/4 a tic); nothing else opens it. Wants
+  = blown and the cause at fed. At the throw to starved it is whole at once (Slam: the player in it put clear on its
+  worked side, its ceiling down in one move that stops for nothing), and at fed again it opens again if blown.
+- **The watch** (rule 5): pdox.zs's PdoxWatch, unchanged, ends the universe when an earlier self stands where a
+  blast shutter is whole now (less than 32 between floor and ceiling).
+- **The fist only**: on the keeper's first tic every weapon but the fist and all ammunition are taken.
+- **Health by the start** (AjarSpecSphere, a megasphere that counts for nothing): at every go's start, if it was
+  taken, it lies again where it lay at the start.
+
+### Choices made
+
+- **Speed 0.** Penned in a cell that leaves it 8 a side, the cyberdemon's every step of 16 failed, and a monster
+  that cannot step never fires (A_Chase: its movecount runs below 0 and stays non-zero; found in the first run: it
+  stood with its target for two minutes and fired nothing). With speed 0 it stands at home, turns and fires; its
+  walking animation and hooves still play. The sight asserts still take nine eyes 8 either way.
+- **Its own record, not time.zs's demo** (above). What it records is enough for one creature that never leaves its
+  cell: place, turning, picture, rockets.
+- **The cell watch is an addition** the rules did not name. Without it a later go could feed the creature while an
+  earlier self is walking through the cell (MODE 7: go 3 opens the valve early), and that self would walk through
+  the creature unpunished: the same kind of impossible walk as through a whole shutter.
+- **No eyes while played** is total: its pose is the record's, it is invulnerable, and nothing wakes it before the
+  record ends (MAP31's "a share wakes" is not used). A player's fist on it does nothing then.
+- **It sees all round, always** (follow-up 1, the coordinator's decision): at the record's end (CheckSight) and
+  whenever it is asleep (LOOKALLAROUND), so a player in F behind it when it is fed again, or who comes into F after
+  the record has ended, is seen and fired at. Played, it still has no eyes.
+- **The bait spot** is 200 before each shutter's middle on the line from the creature, so a rocket aimed at the
+  spot flies on into the shutter's face; HIDE1 (728,516) is 83 from W1's spot, behind P1.
+- **Blast shutters open 96** and in 3 tics; they close at once by one ceiling move with crush 0 (nothing in it
+  stops it; the player is put clear first; an earlier self is caught by pdox.zs's watch).
+- **The tank** is a 64 square of glass lines (blocking everything, drawn as nothing) round a still figure of the
+  cyberdemon at 0.45 size; the bones are the cyberdemon's last death picture, not a dulled one.
+- **Time doors**: j1 H's west wall (y 704..768, asserted out of sight), j2 F's west wall, j3 K NOW's north wall, j4
+  K THEN's north wall. The megasphere by the box's way out (96,800): a go walking from the box to the cell picks it
+  up on the way.
+- **Editor numbers** 20420..20424 (20425..20429 left free).
+
+### The tests (MAP=SPEC MODE=n tools/smoke.sh)
+
+On a quick package (main's build/ajar.pk3 of 2026-12-08 21:51 with maps/SPEC.wad and spec.zs, spectest.zs added,
+and the lab's lines appended to the package's zscript.zs and mapinfo.txt). God mode except in MODE 6. Walks on foot
+at 10 a tic, a step aside at 12.
+
+- **The search** (the generator): states (place H, K, F or out; the setting; W1 and W2 opened or not), moves: the
+  bait at W1 from H and at W2 from F while fed; through W1 while it is opened and fed; the valve from K; through
+  the cell while starved; out through W2 while it is opened and fed. From the start one body reaches 4 states and
+  never F. Asserted too: with W1 left open at the throw (rule 4 undone) the search reaches F, so the rule is what
+  stops one body.
+- **MODE 3, the solution in two goes**: go 1 baits W1 (opened by its rocket at ot 122), goes through, THEN shuts
+  the valve at T1 (ot 347): starved (kept aside, health kept, not shootable), bones, the mouths open, W1 whole at
+  once with go 1 sealed in K, the valve's line with 0:09; opens it at T2 (ot 647): fed, at home, asleep, whole
+  (4000), the mouths shut, the line with 0:18; W1 open again 10 tics later; out by K THEN's time door. Go 2 begins
+  in the box with the creature played, W1 whole, the cause at fed; comes out of the box unseen (no sight from the
+  creature to it, no target); go 1's self starves it at T1; go 2 walks through the cell at ot 406 (between T1 and
+  T2) into F and stands at W2's spot; go 1's self feeds it at T2; go 1's record ends at ot 686: it wakes, sees go
+  2 and fires; go 2 steps aside, W2 opens by its rocket (ot 761), out, the level left. 16 checks, 16 pass.
+- **MODE 4, three goes**: go 1 the bait only (W1 opened at ot 122; it waits in K NOW to ot 1400, then out by K
+  NOW's time door); go 2 comes out of the box, finds W1 opened again in its go by the played rocket, goes through
+  it after go 1's self, shuts the valve at T1 (ot 437) and opens it at T2 (ot 737) with the same checks as go 1 of
+  MODE 3 (the creature played all the while: go 1's record is the longer); go 3 walks the cell between them (ot
+  496), it wakes at go 2's record's end (ot 775) and sees go 3, W2 opens (ot 865), out. 17 checks, 17 pass.
+- **MODE 5, the valve too early**: go 1 baits W1 and waits behind P1 400 tics before going through; go 2 comes out
+  of the box, through W1 (opened by the played rocket) before go 1's self, and shuts the valve at ot 273 while go
+  1's self is still behind P1: W1 whole at once; go 1's self walks into it at ot 539: the universe ends there
+  (pdox.zs's watch: "where your earlier self went through there was no way through"). 4 checks, 4 pass.
+- **MODE 6 and MODE 9, how surely the bait works**: below. 2 checks each (both shutters measured).
+- **MODE 10, its eyes all round** (follow-up 1): as MODE 3, but go 2, through the cell between T1 and T2, waits in F
+  beside the cell's south mouth at (176,1024), the cell's wall between it and the creature, until go 1's record
+  has ended (ot 715: it wakes and sees nobody, asleep, facing 270, no sight to go 2); 70 tics later it walks to W2's
+  spot, behind the creature: seen 10 tics after it stepped out, at (229,1115), 138 degrees off the creature's
+  facing; the bait opens W2 by its rocket (ot 875), out, the level left. 16 checks, 16 pass. The same run with the
+  creature as before (no LOOKALLAROUND) fails at lateSeenFromBehind ("not seen within 6 s").
+- **MODE 1, views** (follow-up 3): six screenshots, below ("The views"). 7 checks (the creature put back, six
+  places), 7 pass. AjarHandler.WorldLoaded clears every monster in MODE 1 on a map it does not name; the views put
+  the creature back at its home (tid 42) and let the keeper find it again; nothing outside spectest.zs was changed
+  for it.
+- **MODE 7, the cell watch**: go 1 as in MODE 3 (T1 ot 338); go 2 waits off the box's way, walks into the cell
+  after T1 and stands in it 150 tics, then into F and out by F's time door; go 3 goes through W1 behind go 1's
+  self, round the tank to K THEN's west side, and opens the valve at ot 386 while go 2's self is in the cell: the
+  universe ends 3 tics later ("where your earlier self walked through the cell the creature stood"). 3 checks, 3
+  pass.
+- **MODE 8, the rules one by one**: the fist only (no pistol, no bullets), the megasphere there; starved: kept
+  aside (in the sealed sector, invisible, not solid, not shootable, its health kept), the bones at its place, the
+  mouths open, the valve's words with 0:00; the player into the cell; fed: the player put clear to (384,879), the
+  creature at home, whole, and awake at once (it sees the player in front of it), the bones gone, the mouths shut,
+  the valve's words; a plain rocket on W2's face opens nothing; the creature's rocket on W1's face opens it, fully
+  in under 15 tics; the player in W1, the throw to starved: W1 whole at once, the player put clear at x 751; fed
+  again: W1 open again; the megasphere taken (health 200); go 2: W1 and W2 whole, the megasphere there again (not
+  counted), the creature played at home. 17 checks, 17 pass.
+
+### How surely the bait works (MODE 6 and MODE 9)
+
+Ten runs at W1, each after the plate that forgets, from the start (88,64) with 100 health, no armour, no god mode:
+walk to the spot (667,461) in the creature's view, stand there, step behind P1 to (728,516) once a rocket of its is
+in the air, back to the spot once nothing is in the air and W1 is still whole; 30 seconds for each. Ten at W2: the
+player put on its spot (384,1432) and the creature made after them (as at a record's end), the same bait with no
+cover: each new rocket while aside, a step to the other side ((480,1432), (288,1432)); then on foot into W2's
+opening. Two ways of standing on the spot: MODE 6 steps aside only for a rocket fired while the player stands
+there; MODE 9 (wary) also for one fired at them while they walked to it.
+
+- **W1, MODE 6** (two passes of ten): opened in 9 of 10 and in 7 of 10, 3.1 to 6.6 s from the start (mean about
+  4 s, of which the walk to the spot is 2). The other four runs were killed on the spot (100 health lost, in one
+  blow): by a rocket fired at the player as they walked up, which they waited out. No health lost in any run that
+  opened W1.
+- **W1, MODE 9**: opened in 10 of 10, 3.1 to 5.9 s (mean 4.1 s), no health lost, 2 to 5 rockets drawn.
+- **W2** (MODE 6 twice, MODE 9 once): opened and through in 30 of 30, 1.7 to 5.3 s (mean about 3 s), no health
+  lost, 3 rockets each.
+- So the bait is sure for a player who heeds every rocket in the air: a rocket fired at a player standing on the
+  spot goes on into the shutter (every wary run opened it), and P1 covers the step. What costs is the walk to W1's
+  spot in the creature's view: a rocket fired at the walking player arrives as they stand. To make it surer for a
+  player who does not know that: a mark on the floor at the spot and the way to it from behind P1 (step out from
+  HIDE1 onto the spot, 83 away, rather than walk 700 in view). Neither a wider shutter nor another distance is
+  needed. Nothing was changed.
+
+**After the follow-up (P2 moved, the spots marked, the covered way):** MODE 6 and 9 at W1 now walk the generator's
+covered way from the start to HIDE1 (up the west side in P2's shadow, round P2, along the north wall past the cell's
+mouth, down the east wall behind P1: 1639 long, 247 of it in the creature's sight, nearly all of that the stretch
+before the mouth), wait at HIDE1 until nothing is in the air, then step out to the spot (34 of 68 in sight, the spot
+itself) and bait as before.
+
+- **W1, MODE 6**: opened in 10 of 10, 7.5 to 11.7 s from the start (mean 8.6 s, most of it the longer walk), no
+  health lost, 2 rockets in every run: none was fired at the player on the way, the creature fired only at the
+  player standing on the spot.
+- **W1, MODE 9** (wary): 10 of 10, 7.4 to 11.7 s (mean 8.9 s), no health lost, 2 rockets each.
+- **W2**: 20 of 20 (MODE 6 and 9), 1.7 to 7.9 s, no health lost, 3 rockets each.
+- Before P2 was moved, the same covered walk (then the diagonal across H, 684 of 848 in sight) also opened W1 in
+  10 of 10 with no health lost (mean 6.6 s, 2 to 5 rockets: fired at the player crossing H, which they waited out
+  at HIDE1); with P2 moved (tried before it was kept) also 10 of 10. So what made the bait sure was the wait behind
+  P1 before stepping onto the spot; the move of P2 takes away the rockets on the way.
+
+### The follow-up of 2026-12-08 (the coordinator's three points)
+
+1. **It looks all round** (+LOOKALLAROUND on AjarSpecimen, spec.zs; deaf as before; played, no eyes as before). A
+   player in F behind it when it is fed again, or who comes into F after the record has ended, is seen and fired
+   at. New check MODE 10 (above). MODE 3, 4, 5, 7 and 8 run again: 16, 17, 4, 3 and 17 checks, all pass, no script
+   errors (the tics differ from the first runs by the rockets' chance: in MODE 3 W1 opened at ot 114, T1 339, T2
+   639, go 2 through the cell at ot 399, the record's end 676, W2 opened 780).
+2. **The bait spots marked, the way to W1's spot covered.** A patch of boards (AJBOARD) 64 square on the floor at
+   each bait spot, the generator asserting it is centred on the creature's line to its shutter's middle. The
+   generator finds the most covered way on foot (covered_way: a grid of 16 over H, the player's radius clear of
+   walls and pillars, a place in sight when any of the creature's nine eyes sees the player's middle; `python3
+   tools/map_spec.py --lines` prints the numbers, `--way` its turns) and asserts the start-to-HIDE1 stretch in
+   sight is at most 250. With P2 before the start it was 684 of 848: no cover reaches across the creature's view of
+   H, whose cone through the mouth spans the whole hall but for the pillars' shadows. Every place of a 64 square
+   pillar in H was tried (a grid of 32, P1 kept, W1's ends and spot still seen, the start still hidden, the way to
+   the mouth left open): the least is 225 with the pillar half before the cell's mouth (x 320..384, y 768..832);
+   P2 now stands just west of the mouth, (272,752)-(336,816), for 247 (1639 long), clear of the mouth's width.
+   Its shadow hides the start and H's west side; the open stretch is the crossing before the mouth along the north
+   wall, 64 to 80 from the creature. HIDE1 to the spot: 34 of 68 in sight. The shutters, the cell and the rules
+   are unchanged. The tests that walk from time door 1 to the cell go round P2's north side (ToCell). The bait
+   numbers: above.
+3. **Views (MODE 1)**: below.
+
+### The views (MAP=SPEC MODE=1, tools/smoke_SPEC_1.cfg)
+
+Six screenshots, 1024x640 software GL, the test's text over the top: (0) H from (230,40) facing 45: the creature
+in its cell far off, P2 beside the cell, P1, W1 on the right; (1) from beside P1 (620,520), the creature firing, the
+rocket in the air; (2) K NOW from (820,300): the clocked doorway open, K THEN through it; (3) K THEN from
+(1000,4488): the tank and the creature in it, the valve on the south wall; (4) the cell starved from (384,780):
+the bones, F beyond through both open mouths, W2 at F's far end; (5) W1's bait spot from (600,560): the patch of
+boards with W1 beyond it.
+
+What reads wrong in them:
+- **The tank is not seen as a tank.** The glass lines draw nothing: the creature stands on a blue square of floor in
+  K THEN, and at 0.45 size close up it reads as an ordinary cyberdemon in the room, not a specimen in a case.
+  Through the clocked doorway (view 2) it looks like a live monster standing in K. It wants a drawn glass (a
+  translucent mid texture) or a low rim.
+- **The bones read as a fresh kill**: CYBR P is a red heap in a pool of blood, not the remains of something starved
+  forty years ago (view 4).
+- **The valve is a plain wall lever** (a red handle in a frame), not a valve (view 3).
+- **The patch is square to the hall, not to the creature's line**: it marks a place well (view 5) but not that the
+  line runs on to W1 at a slant; it is plain boards, nearly lost from the start (view 0).
+- **The creature is small and far from the start** (view 0, 900 away): the hall shows two pillars and a shutter
+  long before it shows what is in the cell.
+- **The megasphere** by time door 1 reads as a small brown ball (view 1).
+- W1 reads as a roller shutter, which is right; the cell reads as a short corridor.
+
+### Regression runs
+
+On the same quick package (the lab's files in it): PDOX MODE 3 (27 checks, 27 pass), PDOX MODE 8 (12, 12), MAP34
+MODE 3 (100, 100), MAP32 MODE 3 TIMEOUT=300 (79 pass, none failed, the level left), MAP31 MODE 3 TIMEOUT=250 (63
+pass, none failed, the level left). No script errors or warnings in any run, SPEC's included.
+
+### What reads differently in play than on paper
+
+- **It marches on the spot.** With speed 0 it never steps, but its walking frames and hooves still play while it is
+  after somebody.
+- **Asleep, it saw only ahead** (first build): settled in the follow-up, it looks all round (MODE 10).
+- **A played creature is untouchable**: a fist on it in go 2 does nothing, not even a flinch.
+- **The rockets fired again fly at where go 1 stood**, not at go 2: a go 2 that walks into go 1's bait line is hit.
+- **The bones are the cyberdemon's corpse** as Doom draws it (CYBR P), not old bones; and the tank THEN shows a small
+  standing cyberdemon behind invisible glass.
+- **The walk to W1's spot was the bait's cost** (first MODE 6): a salvo fired at the walking player. Settled in the
+  follow-up by the covered way and the wait at HIDE1; the covered way is long (1639) and runs close past the
+  cell's mouth, which a player has to find for themselves: nothing in the level shows it.
+- **Starved and fed again while played**, it stands at home until the record has it somewhere: here always at
+  home, since it never leaves its place.
+
+### Not tested / not played by hand
+
+- Nothing was played by hand; all is by scripted runs (and six views, MODE 1).
+- A death in the room as the start of a go with the creature played (MODE 6 has a death, then the plate that
+  forgets at once).
+- The plate that forgets used by the player in the middle of a solution (MODE 6 uses it between runs only: the
+  creature a monster again, W1 whole, the rockets in the air gone).
+- A player put clear of the cell by an earlier self's throw (MODE 8 shows it by the player's own throw).
+- The creature killed (4000 health against a fist), and the record of a creature that dies.
+- W2 slamming under an earlier self, and W1 slamming on the player from K's side (MODE 8 puts the player in W1 from
+  H's side only; Clear() puts whoever is in it on the worked side, H's).
+- The rockets fired again hitting the player of a later go.
+- The creature after the room is left by the way on (it is woken if played; the level ends at once here).
+
+## The slow hall lab (built 2026-12-08)
+
+Built by a worker on Opus in branch `slow-lab`, from the session's brief (points 1 to 10 of "The slow hall lab (map
+SLOW): what it has to show"). Map SLOW ("Ajar: the slow hall lab"), `MAP=SLOW ./run.sh`, `MAP=SLOW MODE=1..9
+tools/smoke.sh <dir>`. Files: tools/map_slow.py (the level), src/zscript/slow.zs (AjarSlow, the zone's thing;
+AjarSlowZone, the rule; AjarSlowPass, its pass after the actors; SlowLab, the fist only), src/zscript/slowtest.zs
+(SlowTest, MODE 1..9), tools/smoke_SLOW_1..9.cfg. Changed, one place each: src/mapinfo.txt (the map, DoomEdNums
+20430 = AjarSlow), src/zscript.zs (two includes), tools/build.py (MAPS["SLOW"]), src/zscript/ajar.zs (one line: the
+test dispatcher stands down for SLOW, as for QUARTER). Nothing of quarter.zs is shared or changed. Run headless only
+(docker, software GL, GZDoom 4.12.2), on a quick package (main's build/ajar.pk3 with this branch's .zs, mapinfo and
+SLOW.wad): **not played by hand**, the look on the real machine (GLES) not checked.
+
+**In short.** A monster or a missile in the zone runs one tic in four and is otherwise what it was. It is done
+by the stillness's means, by the tic: between its tics a slowed thing is parked in a thinker list the engine does
+not tick, and on its tic it is put back to think once. It stays in the blockmap, solid and shootable. Tried first and
+kept: every point works. A rocket, a mancubus's shot and a revenant's missile fly **exactly** the steps they fly at
+full speed (54, 54, 72 of 72 compared, homing included), one tic in four (3 to 5 tics apart, 4.000 on average); a
+caged Cyberdemon fires every 96 tics against 24, aimed where he is. Its picture is eased, so it is drawn moving every
+tic at a quarter of its speed, up to one step behind where it is. The player and Ajar's things run as ever; RED hung
+in a slowed rocket's path sends it out of the far side at full speed. A save and a load keep all of it. The pass
+costs about 0.02 ms a tic. What it costs in play: a slowed missile hits only on the tics it moves (crossed between
+them it misses him: 3 crossings of 12 at a run), and Doom's revenant missile homes or not by chance as ever (here 10
+of 28 homed).
+
+### The level as built
+
+- **The hall** x 0..1280, y 0..512, ceiling 256, light 160, its surfaces tinted cool blue (0xB4C8FF): **the zone**,
+  sector tag 430 (ZONE_TAG); the thing AjarSlow (20430) at (640, 64), args (430, 4). A pillar x 544..608, y 288..352,
+  floor 256 (to the ceiling). Marks on its floor (AJRUG): a ruler across the Cyberdemon's line (y 224..288) at x
+  256, 512, 768, 1024, 16 wide; the Mancubus's lane, a strip y 184..200 from x 640 to 1088. On its south wall at x
+  448..512 the Revenant's mark (LITE3, a lamp panel).
+- **The cages**, part of the zone (tag 430, the tint): the Cyberdemon's x -160..0, y 128..384 (west end, the
+  Cyberdemon at (-80, 256) facing east, tid 431); the Revenant's x 320..448, y 512..608 (north side, at (384, 560)
+  facing south, tid 432); the Mancubus's x 768..960, y -128..0 (south side, at (864, -64) facing north, tid 433).
+  Their mouths on the hall are lines that block monsters and the player, with bars (MIDBARS1, both sides); shots
+  and sight pass.
+- **RED's frame** in the hall's east wall, y 224..288, out east, frame 102 (its recess in the zone); RED leans by it
+  at (1232, 368). Its far side in the corridor's north wall at x 1440..1504, 201, out north: what comes out flies
+  south down the east corridor.
+- **Four doorways**, 128 wide, through the long walls at x 64..192 and 1088..1216 (north and south): not slow.
+- **The corridor** round it all, x -320..1536, y -288..768, 128 wide, ceiling 128, light 192, not slow. Health:
+  medikits at its four corners ((-256 | 1472, -224 | 704)), stimpacks at (448, -224) and (448, 704). The player
+  starts at (1152, -224) facing north, at the south-east doorway.
+- SlowLab: at the first tic the player's weapons but the fist and all ammo are taken, the fist selected.
+
+### The rules as built (slow.zs)
+
+- **What is slowed** (AjarSlowZone.Kind): a thing of Doom's whose middle is in a sector of the zone (FactorAt: the
+  sector at its x, y; `secFactor` by sector index, from every AjarSlow's tag, factor args[1], 4 if none): a missile;
+  a monster alive or still falling (tics not -1); and what flies off them (no blockmap, not solid, not shootable,
+  tics not -1: puffs, smoke, a burst). Not: the player, an item someone carries, anything whose class begins with
+  "Ajar" (the doors, the frames, the probes), a corpse at rest, a barrel or a lamp that never changes state.
+- **The means: the stillness's, by the tic.** Between its tics a slowed thing is parked (Park): it, its inventory
+  (AjarSense) and a missile's AjarShotWatch are moved to Thinker.STAT_INFO, a list the engine does not tick. On its
+  tic it is put back (Unpark: STAT_DEFAULT, STAT_INVENTORY) and thinks once as ever. Nothing else of it is touched:
+  it stays in the blockmap and its sector, solid and shootable, keeps its target, speed and state; it is hurt,
+  pushed and killed between its tics, and what that starts (its pain, its death) runs on at its pace.
+- **Its tics** (Due): one in each run of `factor` tics of the level's clock, the first of the run or the second.
+  Its own tics are numbered (`own`) on the clock it had at full speed: from the tic it came into the zone, or was
+  spawned, or (a missile fired by a slowed monster on that one's tic) from the monster's own number. Own tic n with
+  n % 4 == 0 falls on the first tic of a run (a multiple of 4 of level.maptime), the others on the second. This
+  keeps Doom's homing: A_Tracer turns only when level.maptime is a multiple of 4, so a revenant's missile turns on
+  the same own tics as at full speed and flies the same path. Its tics are 3 to 5 apart, 4 on average.
+- **The order in a tic.** WorldTick (before the actors): what ran last tic is booked (own + 1, its step, the tic of
+  its next) and parked again, or let go for good (LetGo) if it has left the zone on its tic; then what is due is put
+  back. AjarSlowPass (a thinker in list STAT_DEFAULT + 20, ticked after the actors and the sector movers) calls
+  After: what has come into the zone (or stood there from the start) is taken and parked; a parked thing that is
+  out of the zone now (pushed out, or the zone switched off) or no longer of the Kind (dead and still) is let go;
+  the pictures are eased. A thing **spawned** in the zone is taken by WorldThingSpawned, which the engine calls
+  just before its first tic (PostBeginPlay, in its pass of fresh thinkers): it thinks that first tic at full speed
+  and is slow from the next. It must: a thing parked before its first tic never gets its PostBeginPlay nor any
+  handler's WorldThingSpawned (Ajar's own gives a monster its AjarSense and a missile its AjarShotWatch).
+- **Its picture** (Draw, DrawStep, Ease): a thing moving a whole step one tic in four would jump. Its drawn place
+  is eased from where its last step began to where it ended over the tics until its next step, by Actor.Prev (where
+  the renderer interpolates from) and Actor.WorldOffset (a drawn offset): Prev = to - d / span, WorldOffset = d *
+  ((k + 1) / span - 1), k tics after the step. So it is drawn moving every tic, up to one step behind where it is.
+  A step longer than 128 (EASE_MAX, a portal) is not eased. Its frames (sprites) change on its own tics only: a
+  quarter of the pace, by themselves.
+- **Its sounds**: after each of its tics the pitch of its sound channels 0..7 is set to 0.6 (SOUND_PITCH,
+  A_SoundPitch) where the engine still plays them. A sound started on its tic plays at the normal pitch for that
+  tic's start. Not heard: the tests run without sound.
+- **Switches** (netevent, for play by hand): `slow_off` switches the zone off and on (off: everything let go at
+  once), `slow_rough` draws slowed things where they are (they jump). The console says which.
+- **Save and load**: everything is in the handler's fields and the thinker lists, which are saved with the game.
+
+### What the ten points showed
+
+1. **Zone and factor: works, exact.** MODE 2 flies a rocket, a mancubus's shot and two revenant missiles through the
+   hall with the zone off and again with it on, and compares their steps: the rocket 54 of 54 the same, the fat
+   shot 54 of 54, the tracer fired on a tic it does not home 72 of 72, the one fired a tic later (it homes, 45
+   degrees) 71 of 71. The rocket's tics: 52 gaps, 3 to 5 tics, **4.000** on average. An imp spawned in the zone is
+   parked from its first tic (in STAT_INFO, solid, shootable); over 159 tics it thought on 40 and changed between
+   them 0 times. Walked into, it stops him (at y 293.24, the imp at 330); punched, 60 -> 50 and parked still; a
+   slowed rocket hurts it. The stillness was tried first and kept; nothing else was tried. **What it costs**: the
+   pass, 682 tics, 13.4 ms all told, **0.020 ms a tic** (73 taken, 1362 runs); the drawn rocket moves 4.00 to 6.67 a
+   tic (20 over 3 to 5 tics: its pace changes a little at each of its steps), at most 20 behind where it is. With
+   `slow_rough` (not eased) it jumps 20 every 3 to 5 tics: that is the jerkiness the easing takes away.
+2. **The player and Ajar's things: not slowed.** Walking 20 tics: 97.36 in the hall, 97.36 in the corridor. Four of
+   Ajar's things stand in the zone (RED among them), none taken; RED hung in 102 opens on 201 as ever.
+3. **The border: works.** A rocket from the corridor north: 12 tics before the hall, all full steps; 102 in it, a
+   step on 26; 11 after, all full steps; its speed 20 all the way (125 tics of 125). One fired inside (the caged
+   Cyberdemon's) steps on its first tic as ever (the tic it is fired) and is slow from the next: 5 steps in its
+   first 16 tics. The caged Cyberdemon is in the zone (parked); its rockets 96 and 96 tics apart (24 with the zone
+   off: **4.00 times**); it turned only on its own tics (0 changes between them); moved between its rockets, he is
+   aimed at where he is (the second rocket 0.00 degrees off him).
+4. **Hits are real: works.** Standing in a slowed rocket's path he is hit (2 hits, 210: the rocket and its burst).
+   Crossing its line at a run, 12 ways (0 to 3 tics after its step, 0, 20 or 40 ahead of it): hit exactly when it
+   made a step while he stood across its line, **12 of 12**; not hit when it made none, **3 of 12** (all at 2 tics
+   after its step). At full speed the same 12 crossings: hit 12 of 12.
+5. **Walked across a Mancubus's volley, ten runs.** He walks east along the lane (y 192) from x 600 to 1120, starting
+   16 r tics after the first pair (r 0..9; one volley, three pairs, each run): **2 hits in all (24, 40), 8 runs
+   without a hit**. The same at full speed (starting 4 r tics after): 3 hits (40, 24, 48), 7 without. So a volley
+   is no easier to walk through slowed in this lane: it is as dense, only later.
+6. **Led round the pillar, ten runs: 10 of 10 within 48 of the mark**, all within 16 (7, 10, 3, 13, 16, 10, 2, 12, 9,
+   9 from x 480 on the south wall). He starts at (440, 380) south of the Revenant's cage, leads it east of the
+   pillar and back west at 2.6 to 3.5 a tic (each run its own pace), waits at (480, 40) by the mark and steps east
+   when it is within 64. It turned 75 to 102 degrees on its way; he was hit in none. **Stepping west** instead
+   (along its line, it comes from the north-east) he was hit in 4 runs of 4. **Doom's chance**: a revenant missile
+   homes only if its A_Tracer falls on the tics it turns on, which a random 0..3 tics off its first state at its
+   spawn decides (as at full speed); of 28 fired 18 did not home and were fired again (he waits for one that does).
+7. **Outrun: works.** The Cyberdemon's rocket down the hall: fired at (-50, 256), landed at the east wall, 1333
+   away, **268 tics (7.7 s)**; at full speed 67. He runs from (1200, 256) out of the south-east doorway, round the
+   south corridor to the west end (-256, 256): there **174 tics** after it was fired, 94 before it landed; no hit.
+8. **RED in the rocket's path: works.** Hung 40 tics after the rocket was fired (it at x 150): in the hall 271 tics,
+   a step on 67; through the frame at 298, out of 201 at (1472, 770) heading south, its velocity (0, -20); after the
+   frame 52 tics, **52 full steps of 20**, not slowed (the corridor is not the zone) until it burst.
+9. **How it reads** (MODE 1, eleven views, see below).
+10. **Save and load: works.** Saved at 200 with a rocket in the hall (its own tic 121, 7 slowed), the rocket destroyed
+   and the zone switched off before the load; loaded: the rocket back, slowed, the zone on, 7 slowed; in the 41
+   tics from the load it stepped 11 times, every step 20, the pass ran 41 times, its own tics 124 -> 135.
+
+Checks (MODE=n, tools/smoke_SLOW_n.cfg, on the quick package): MODE 2 the zone `slowDone=1 checks=14 failed=0`;
+MODE 3 the border 7, 0; MODE 4 hits 3, 0; MODE 5 the volley 2, 0; MODE 6 led 1, 0; MODE 7 outrun 2, 0; MODE 8
+RED 3, 0; MODE 9 save and load 2, 0 (a third, before the load, is undone by it); MODE 1 views 0, 0. No script
+error or warning in any run. tools/mapcheck.py map_slow: 33 sectors, 13 things, 3 monsters, 0 problems.
+Regressions on the same package (with slow.zs, slowtest.zs, the mapinfo block and ajar.zs's line), each as PLAN.md's
+last counts: QUARTER MODE 3 `quarterDone=1 checks=8 failed=0`; QUARTER MODE 5 (RED and BLUE hung across held shots)
+`quarterDone=1 checks=12 failed=0`; MAP28 MODE 3 (the whole level walked) `returnDone=1 checks=82 failed=0`,
+`levelExited=1`.
+
+### What reads (MODE 1, read on the shots; not seen on the real machine)
+
+- From the south corridor (v01) the hall reads as another room: darker (160 against 192), blue-grey against the
+  corridor's warm grey, with a hard edge at the doorway. It says "a different place", not "slow": nothing in a still
+  says slow. RED's glow by its frame shows from the doorway.
+- The Cyberdemon in its cage (v02, v03; close, v09) behind the bars, the Mancubus in its (v10) over the lane. The
+  Cyberdemon's rocket in the hall (v04) side on, the Mancubus's shots at its cage's mouth (v04), the Revenant's
+  missile coming at the camera round the pillar (v05).
+- RED hung (v07) with the rocket on its way: its message centred ("The RED door opens where it always opens.").
+- The far side in the east corridor (v08): through it the hall and the Cyberdemon; the rocket out of it, seen from
+  behind, is a speck.
+- What looks wrong or weak: in a still a slowed thing looks like any other. In motion (not seen here: the shots are
+  stills) its frames change one tic in four while it glides every tic, so a monster walks like a slowed film and a
+  missile's flicker (the rocket's flame, the fat shot's) is slow: that is the point, but no one has watched it.
+  Black scorch marks of earlier bursts on the east wall by RED's frame. v11 (the west corridor) stands on a medikit
+  and shows little: a poor view, not a fault of the level.
+
+### Not tested
+
+- **Not played by hand**: the easing, the slowed frames and the sounds have not been watched or heard in motion; the
+  look on the real machine (GLES) is not checked. `MAP=SLOW ./run.sh`: he starts at the south-east doorway with the
+  fist; the three monsters wake when they see him (Doom's sight through the bars).
+- The sounds' lower pitch (SOUND_PITCH 0.6): set, not heard (the tests run without sound).
+- The player's own missiles slowed in the zone (they are missiles, so they are): not tested here (the fist only).
+- A slowed monster's melee, its pain and its death: they run as its other states do, one tic in four; measured only
+  for its walk and its attack (MODE 2, MODE 3), not one by one.
+- A monster half in the zone: by its middle only (FactorAt at its x, y); not tested at the edge.
+- Many slowed things: 7 at most here. The pass scans every thinking actor of the level each tic (the cost grows
+  with the level, not the zone).
+- A map with both the slow zone and the stillness (quarter.zs): both park in STAT_INFO and neither knows the other;
+  not to be put together without work.
+
+### What a level's room built on this must know
+
+- **What is slowed**: missiles, monsters (alive, or still falling), and their puffs, smoke and bursts, by their
+  middle. **Not**: the player, his weapon and its timing, hitscan (a zombie's, a chaingunner's, the player's: the
+  shot itself is instant; only the monster's aiming and its frames are slow), sector movers (doors, lifts,
+  crushers), Ajar's things (doors, frames, probes), items, barrels and other things that never change state, and
+  anything of the level's clock (ACS or ZScript timers, level.maptime) but A_Tracer, which the numbering keeps.
+- **It is exact**: a slowed thing does at a quarter exactly what it does at full speed, the same steps, the same
+  states, the same homing. So everything that is Doom's chance stays chance (a revenant's missile homes about
+  half the time or less, by the tic it was fired on).
+- **It is not a softer world**: slowed, a missile moves its whole step one tic in four and hits only on that tic. A
+  player crossing its line between its tics is not hit (at a run, 3 crossings of 12); one who stands in it is hit
+  as hard. A volley in a lane is as dense as at full speed (8 runs of 10 clean slowed, 7 of 10 at full speed): only
+  later. What the room gives the player is time: to see a shot coming, to run round (the corridor beat a rocket
+  across 1333 units by 94 tics), to lead a homing missile (10 of 10 to a mark), to hang a door in a shot's way.
+- **What crosses the border**: a missile from outside slows where its middle enters; one that leaves (through a
+  doorway or a door) is at full speed on the tic it is out; one fired inside makes its first step at full speed (on
+  the tic it is fired) and is slow from the next. A slowed thing that a door throws out of the zone runs at once.
+- **A slowed monster is solid and shootable** and can be fought; its pain and death run at a quarter. It stops the
+  player as ever, so a slowed monster in a doorway blocks it for four times as long.
+- **The zone is sectors with a tag** (AjarSlow: args tag, factor); the tint and the light are the map's (here the
+  surfaces 0xB4C8FF, light 160 against 192): give it an edge the player sees. The factor is any whole number; only
+  4 is tested (the homing rule assumes it: with another factor homing missiles do not keep their path).
+- **What it costs**: about 0.02 ms a tic for a handful of slowed things here, plus a scan of every thinking actor
+  each tic. The picture is eased (drawn up to one step behind); `slow_rough` shows it raw.
+- **Hold-ups**: one handler per map (AjarSlowZone in MAPINFO's EventHandlers); not with the stillness on the same
+  map; editor number 20430.
+
+## The manned room lab (built 2026-12-08)
+
+Map CREW ("Ajar: the manned room lab"), `MAP=CREW ./run.sh`. Built by Claude on Opus in the task `crew-lab` to
+"The manned room lab (map CREW): what it has to show" above. Files: `tools/map_crew.py` (the map; its walks are
+asserted), `src/zscript/crew.zs` (the rules; its header is the map contract), `src/zscript/crewtest.zs` (the tests),
+`tools/smoke_CREW_{1,3..8}.cfg`, the translation `AjarLater` in `src/trnslate.txt`. Editor numbers: 20440
+AjarCrewRoom, 20441 AjarPost, 20442 AjarCrewWay (20443 to 20449 free).
+
+**The room** (NOW only, no monsters, the fist only).
+- N (0,0)-(640,448), where the player lands.
+- The trench, y 448..768, floor -96. B1 (x 192..320) is a cause of two settings (tid 31, an AjarPdoxCause; floor
+  -80, then 0).
+- M, y 768..960. S2 (x 224..288) is on M's south edge.
+- The gallery, x 512..640 at 64, along the hall's east side. L1 and post 1 are at its middle. Its steps go down to
+  F at its south end.
+- The booth (368,976)-(448,1040), with P2 and post 2. Its door opens into a strip on F's west; a window looks onto
+  M.
+- F, y 976..1280. The way on W (an AjarCrewWay) is at its south.
+- The box lies east of the gallery; its door opens onto the gallery.
+- Time doors: on the gallery by post 1, in F's west wall, in the trench, and in N.
+- Walks (asserted, at 280 a second): box to post 1 0.5 s, box to post 2 1.2 s, post 1 to post 2 1.4 s.
+- Go 1 from N: B1 up at 0:06, S2 open at 0:08, through S2 at 0:09.
+- The gallery, its steps and the booth cannot be reached from N (asserted).
+- The room has an AjarPdoxRoom too. It puts the cause back at each go, has an earlier self's throw done again, and
+  keeps the watch on the earlier selves' floors.
+
+**What was built, point by point.**
+1. **The limit.** AjarCrewRoom's args: the fight, the limit (3), the way on's tag, and 1 for the fist only.
+   - The first line says "This minute holds three of you, no more. This is go 1 of 3."
+   - Each go's line reads "Go n of 3."; the last adds "It is the last this minute holds."
+   - The go and the limit also stand at the screen's top right (`AjarCrewHud`): gold, orange on the last go, red
+     once the room is full.
+   - When the last go enters the box, the box's door stays shut and the box says "This minute holds no more of
+     you." The go runs on with the player in the box; only the plate that forgets is left. Nothing ends.
+2. **AjarPost**: args (fight, from, to, the tid of its act, the second of its act). Its spot is within 28 of its
+   middle and 4 of its floor; its angle is the way the one who mans it faces. Posts are numbered in the order of
+   their times.
+3. **The figure** (AjarCrewFigure, an AjarGhost).
+   - It comes at the post's first tic if no real self is on the spot. A real self is the player in the hall, or an
+     earlier self whose record is still running.
+   - It is drawn with the player's green turned pale steel blue (AjarLater). It stands on the spot's middle until
+     the post's last tic, then is gone. It does not walk in or out.
+   - Its act: a cause's lever is thrown only if the cause is at the setting the room had when first come into;
+     otherwise the figure mimes and nothing happens. Anything else is Activate()d. The act makes a click, and the
+     figure's arm is up for ten tics.
+   - It presses plates (a plate counts AjarGhost by class).
+   - Touching it, once the player has been clear of it in this go, is the paradox: "You touched your later self.",
+     with the paradox lab's ending.
+   - The first figure in sight (in the line of sight, within 40 degrees of the view) brings "That is you, later. /
+     You have still to be there.", once per level.
+4. **Paid.** A post is paid when a real self holds it at its first tic and at every tic to its last.
+   - A self that steps off once has LEFT the post for this go. It is said once: "You left the post at 0:09, and it
+     is kept until 0:12. / In this go nobody holds it to the end."
+   - When an earlier self does it again, the line is "Your earlier self left ...".
+   - Standing on the post again changes nothing.
+5. **AjarCrewWay** (an AjarShutter whose Wants() is the posts).
+   - It opens once every post is paid in this go, and stays open for good once the room is left by it.
+   - Come up to while shut (within 96), it says why, once each time: "Not yet: two posts are still held by somebody
+     you have still to be." (or "one post is"). Otherwise "Not yet: one post was left before its time was out.";
+     otherwise "Not yet: a post's time is not out."
+6. **The plate that forgets** puts the player back where the room was first come into, with the place and angle
+   kept from the first tic they stood in it. The box's door is open again, and it is go 1 of 3.
+7. **The tests**: below.
+
+**Hooks in shared files** (one line each).
+- plate.zs:
+  - BeginGoes: `CrewBegin()`.
+  - GoesTick: `!CrewRefuse(mo)` before NextGo, and `CrewTick(mo); if (paradox) return;` after PdoxTick.
+  - NextGo: `CrewNextGo(killed)`.
+  - EndGoes: `CrewEnd()`.
+  - Anew: `CrewAnew(mo, PdoxAnew(mo))`.
+- No hooks in pdox.zs, paradox.zs, goes.zs or time.zs.
+- Other shared files: two includes in src/zscript.zs; the map and a DoomEdNums block in src/mapinfo.txt; one import
+  in tools/build.py; one translation in src/trnslate.txt.
+
+Every rule is behind an AjarCrewRoom with the room's fight number, so PDOX, PLATE, MAP32 and MAP34 run as before.
+
+**Tests.** Run as `MAP=CREW MODE=n tools/smoke.sh`. The package was a quick one: main's built package, with this
+task's ZScript, the map and the mapinfo block swapped in. No script errors or warnings in any run.
+- MODE 3, the walk-through: 29 checks, failed 0.
+  - Go 1 crosses on the figures' work: B1 thrown at 0:05, P2 pressed, through at 0:09. The way on refuses it with
+    "two posts".
+  - Go 2 mans post 1 and throws the lever. Post 2's figure is there, and the way on says "one post".
+  - Go 3 mans post 2, while go 2's self holds and throws again. All posts are paid at 0:16, W opens, and the level
+    is left.
+- MODE 4, the limit: 6 checks, failed 0. Go 2 of 3 and go 3 of 3; a fourth go is refused and the box's door stays
+  shut. The plate that forgets puts the player back at (256,64) facing 90, and the next go is "Go 2 of 3" with the
+  door open.
+- MODE 5, one self and two posts: 11 checks, failed 0. The second setting is set by the test: post 1 until 0:07,
+  post 2 from 0:10. Post 1 to post 2 takes until 0:08.4, and two goes are enough.
+- MODE 6, a post left early: 5 checks, failed 0. Left at 0:09: said once, not paid, the way shut, standing on it
+  again changes nothing. In go 3 the earlier self leaves it too, said as "Your earlier self left".
+- MODE 7, the lever thrown late: 3 checks, failed 0. Go 2 holds post 1, so there is no figure and no throw at
+  0:05. Go 1's self comes to B1 still down at 0:06.9, and the universe ends ("You changed the past ...").
+- MODE 8, come late, then touch: 5 checks, failed 0.
+  - The player is at the gallery at 0:04; the figure is there and throws in go 2.
+  - The post is not go 2's.
+  - The player walks into the figure: "You touched your later self." at 0:05.9.
+- MODE 1, the views:
+  1. The room from N, with both figures.
+  2. The box at the start of go 2.
+  3. Post 2's figure through the booth's window, from M.
+  4. Post 1's figure on the gallery beside go 1's earlier self.
+- Regression, no check failed:
+  - PDOX MODE 3: 27 checks.
+  - PDOX MODE 8: 12 checks.
+  - PLATE MODE 3: 33 lines =1.
+  - MAP32 MODE 3: 79 lines =1, levelExited.
+  - MAP34 MODE 3: 100 checks, levelLeft stage 6, levelExited.
+
+**Decided in the build** (not in the specification).
+- The figure appears and vanishes on the spot; it is not seen to walk there.
+- A figure throws a lever only from the room's first setting. It acts for a self who has still to come, in a go
+  that is as the room was when first come into.
+- LEFT holds for the go: once left, the post stays unpaid in this go even if stood on again, and no figure comes.
+- The second setting of point 7 is set by the test (MODE 5), not built as a second map.
+- A go entered by being killed (shut.zs GoesKilled, NextGo) is not held to the limit. The lab has no monsters; a
+  level's room with monsters needs the refusal there too.
+
+**Reads wrong** (MODE 1's views).
+- The figures and the earlier selves hold the rifle of Doom's player sprite in a room where the player has only
+  his fist.
+- From N the two figures are small and far off. Post 2's is seen only through the booth's window, from M; from F
+  the booth's walls hide it.
+- The HUD's "go n of 3" stands in the top right corner, where the test lines also run (the tests only).
+
+**For a level's room built on this** (the rig in MAP34).
+- **Posts**: any number per room, and several rooms per map (by fight number). The way on's line names numbers up
+  to nine in words. Posts are numbered by time only for the tests; the rules do not depend on the order.
+- **Acts other than a lever**: args[3] may be the tid of anything. A then.zs cause is set one step on, from the
+  room's first setting only. Anything else is Activate()d with the figure as activator, every go the figure comes
+  (a door, a script thing). It is not guarded against the room's state, so an act that is not a cause must be safe
+  to do again. A post with no act holds a plate by standing on it.
+- **A post THEN, its figure seen through a clocked doorway**: not tested, since the lab is NOW only.
+  - A real self counts on the spot only if `Where()` puts it in the room's hall (k == fight, b == 0). A post in the
+    THEN copy needs the hall's zone to cover that copy.
+  - The figure is an ordinary actor spawned at the post's place, so a line portal should draw it like any other
+    actor.
+  - A figure's throw of a cause goes through then.zs `SetCause` as a lever's does, so NOW's sectors should move.
+  - All three need a lab or the version's own test.
+- **Two selves leaving the box at once**: nothing here touches that (paradox.zs as before).
+- **The crew board** (six lamps) is not built; the post states it would read are `AjarPost.state` (BEFORE,
+  FIGURE, HELD, LEFT, PAID, GONE).
