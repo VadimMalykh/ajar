@@ -184,8 +184,9 @@ def slab(a, b, w):
 # (wrecked, rotted, overgrown, by day), and NOW it is the player's cover where he fights. Things with volume are
 # bodies: raised sectors, their sides and tops drawn for them (tools/gfx_return_depot.py, AJ28D...). Nothing here
 # moves a way, a line, a frame or a thing the puzzle uses; every body keeps off the tests' walks (map28depottest.zs).
-LAMPS_BACK = [(1488, 2256), (1464, 2568), (1776, 2240), (2000, 2568)]   # by the bench, by the drop, by the shop's
-                                                                        # door, the lane's south side
+LAMPS_BACK = [(1488, 2256), (1464, 2568), (1776, 2240), (1912, 2568)]   # by the squeeze stair, by the drop, by the
+                                                                        # shop's door, at the bench's end (the north wall)
+BACK_POOLS = ((176, 10),) + MAP10_POOLS         # (a faint ring round MAP10's pools: the dark between them less sheer)
 LANTERN = ((HALT_X, 2416), (HALT_X, 2384))      # the halt's lantern, on the wall between FITTERS and the winder
 LANTERN_TEX = {"THEN": "AJ28DLW", "NOW": "AJ28DLX"}
 GRATE = {"THEN": "AJ28DGR", "NOW": "AJ28DGS"}
@@ -202,7 +203,7 @@ def back_lane(c, lt):
     now = c.now
     F = []
     if c.then:
-        F += pools(LAMPS_BACK, lt, MAP10_POOLS) + pools([(HALT_X - 16, 2400)], lt, ((112, 20), (72, 45), (40, 70)))
+        F += pools(LAMPS_BACK, lt, BACK_POOLS) + pools([(HALT_X - 16, 2400)], lt, ((112, 20), (72, 45), (40, 70)))
     else:
         for r in ((1440, 2208, 2240, 2224), (1440, 2576, 2240, 2592), (1440, 2208, 1456, 2592), (2224, 2208, 2240, 2592)):
             F.append((r, dict(ftex=WEEDS_THICK)))                               # along the walls' feet
@@ -217,11 +218,11 @@ def back_lane(c, lt):
     F.append(((1440, 2512, 1472, 2544), dict(floor=BL - 8, ftex="AJ28DWG" if now else "AJWATER", side="AJ28DKB")))
     for r in ((1472, 2512, 1480, 2552), (1440, 2544, 1472, 2552)):
         F.append(body(r, 8, "AJ28DKB", "AJQPV"))
-    # the waiting bench along the north wall (MAP22's seat); NOW its east end down
+    # the waiting bench along the north wall (MAP22's seat) under the south lamp's light; NOW its east end down
     if now:
-        F += [body((1520, 2208, 1584, 2240), 16, "AJQBE", "AJQBE"), body((1584, 2208, 1648, 2240), 6, "AJQBE", "AJQBE")]
+        F += [body((1760, 2560, 1824, 2592), 16, "AJQBE", "AJQBE"), body((1824, 2560, 1888, 2592), 6, "AJQBE", "AJQBE")]
     else:
-        F.append(body((1520, 2208, 1648, 2240), 16, "AJQBE", "AJQBE"))
+        F.append(body((1760, 2560, 1888, 2592), 16, "AJQBE", "AJQBE"))
     # the porters' goods by the drop's foot (the landing and the stair's foot clear): crates, parcels on them, a low
     # one; NOW the crates rotted lower, the parcels a heap beside them
     if now:
@@ -384,6 +385,14 @@ def build(m, t):
     assert x == STAIR_X[0] and BL + 96 == LOW_F
     ajarmap.squeeze(m, th.P((STAIR_X[0], TUNNEL[1])), th.P((STAIR_X[0] + 48, TUNNEL[1])), (0, -1), LOW_F)  # the top one
 
+    # (the second version) the hoist's guide rails up the mouth's face over its platform: THEN the face's lower
+    # texture, one picture (after the low road's own line above, which gives the face its brick); NOW the same rails
+    # rusted on the plain wall (one picture, the wall's 256 from the sky down; no mark of the mouth: a bricked-up
+    # mouth reads as a way in this game, MAP27's secret)
+    th.line((bx1, TUNNEL[1]), (bx1, TUNNEL[3]), lower="AJ28DRL", exact="lower")
+    nw.cut((bx1, TUNNEL[1]), (bx1, TUNNEL[3]))
+    nw.line((bx1, TUNNEL[1]), (bx1, TUNNEL[3]), mid="AJ28DRM", exact=True)
+
     # --- the halt's wall: three lines, each a mouth (8 deep, lintel 96), a shutter (8 deep, a long cause, `hold`),
     # then what is behind it; the clock over its winder and switch between FITTERS and LINE N4
     def mouth(c, y, tag, start_open):
@@ -470,9 +479,9 @@ def build(m, t):
         (GEARBOX, dict(floor=BL + 64, side="AJ28DGB", ftex="AJTRIMF")),
         # on the benches, as small bodies: vices at their front edges, toolboxes, a tray of parts
     ] + [(r, dict(floor=BL + 40 + h, side=sd, ftex=tp)) for r, h, sd, tp in (
-        ((1648, 1952, 1664, 1968), 14, "AJ28DVC", "AJTRIMF"), ((1616, 2032, 1648, 2048), 12, "AJ28DTX", "AJ28DTF"),
-        ((1768, 2032, 1784, 2048), 14, "AJ28DVC", "AJTRIMF"), ((1800, 1992, 1840, 2008), 6, "AJ28DPT", "AJ28DHF"),
-        ((2000, 1888, 2016, 1904), 14, "AJ28DVC", "AJTRIMF"), ((2080, 1864, 2112, 1880), 12, "AJ28DTX", "AJ28DTF"))] + [
+        ((1640, 1952, 1656, 1968), 14, "AJ28DVC", "AJTRIMF"), ((1616, 2032, 1648, 2048), 12, "AJ28DTX", "AJ28DTF"),
+        ((1768, 2024, 1784, 2040), 14, "AJ28DVC", "AJTRIMF"), ((1800, 1992, 1840, 2008), 6, "AJ28DPT", "AJ28DHF"),
+        ((2000, 1880, 2016, 1896), 14, "AJ28DVC", "AJTRIMF"), ((2080, 1864, 2112, 1880), 12, "AJ28DTX", "AJ28DTF"))] + [
         (STOVE, dict(floor=BL + 48, side="AJ28DST", ftex="AJ28DSF")),
         (FLUE, dict(floor=SHOP_C, side="AJ28DFP", ftex="AJ28DSF")),
         (TYRES, dict(floor=BL + 32, side="AJ28DTY", ftex="AJ28DTT")),
@@ -486,7 +495,8 @@ def build(m, t):
         ((1760, 2160, 1952, 2192), dict(ftex=WEEDS_THICK)),
         (WEST_BENCH, dict(wreck, floor=BL + 24)), (MID_BENCH, dict(wreck, floor=BL + 40)),
         (SOUTH_BENCH, dict(wreck, floor=BL + 32)),
-        ((1888, 1984, 1952, 2048), dict(floor=BL + 64, ftex=ROCK_FLAT, side=BRICK)),             # roof fallen on it
+        ((1880, 1984, 1952, 2048), dict(floor=BL + 44, ftex=RUBBLE, side=RUBBLE)),               # roof fallen on it
+        ((1896, 1992, 1944, 2040), dict(floor=BL + 64, ftex=RUBBLE, side=RUBBLE)),
         ((sx1, 2128, sx1 + 112, sy2_), dict(floor=BL + 16, ftex=ROCK_FLAT, side=BRICK)),          # the fallen roof
         ((sx2 - 112, 2112, sx2, sy2_), dict(floor=BL + 24, ftex=ROCK_FLAT, side=BRICK)),
         (RACKS, dict(ftex=ROCK_FLAT, side=RACK, floor=BL + 24)),
@@ -550,11 +560,14 @@ def build(m, t):
     # wicket or the stand's rail: the grid of fitted() runs across the whole yard): by the north wall west of the
     # depot's bench, between bus A and the pocket; by the south wall between the gate's lever and the wicket
     LAMP_N, LAMP_S = (2080, 1664), (2552, 1280)
-    lamp_pools = [((1984, 1552, 2144, 1696), dict(light=lt + 25)), ((2016, 1600, 2144, 1696), dict(light=lt + 50)),
+    lamp_pools = [((2048, 1568, 2304, 1696), dict(light=lt + 24)), ((2240, 1600, 2304, 1696), dict(light=lt + 48)),
+                  ((1984, 1552, 2144, 1696), dict(light=lt + 25)), ((2016, 1600, 2144, 1696), dict(light=lt + 50)),
                   ((2048, 1632, 2112, 1696), dict(light=lt + 80)),
                   ((2496, 1248, 2608, 1408), dict(light=lt + 25)), ((2496, 1248, 2608, 1344), dict(light=lt + 50)),
                   ((2512, 1248, 2592, 1312), dict(light=lt + 80)),
-                  ((2304, 1632, 2624, 1696), dict(light=lt + 40))]      # the pocket behind bus B, under the stand's lamp
+                  ((2304, 1632, 2624, 1696), dict(light=lt + 56))]      # the pocket behind bus B, under the stand's lamp
+    # (the second version: the pocket +40 -> +56, and first in the list the way to it from YELLOW's far side lit,
+    # between the buses and at the pocket's mouth, so that the eye is led to the stand's corner)
     ajarmap.fitted(th, YARD, yard_feats + clip(pools(lamps_yard, lt, MAP10_POOLS), YARD) + lamp_pools, floor=D,
                    ceil=512, ctex="F_SKY1", wall=BRICK, ftex=FLOOR, light=lt)
     t.far(FAR[0], FAR[1], (0, -1), YELLOW, floor=D, after=False, side=False)       # 204 NOW, 224 THEN

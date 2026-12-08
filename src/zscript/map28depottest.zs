@@ -843,21 +843,21 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the back lane from the bay's mouth, west: the cover", (2216, 2352), 180);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the back lane's north side from its south wall: the bench, the lamp, the shop's door, the drums", (1904, 2560 + T), 90);
+		if (At()) View(mo, "THEN, the back lane from the shop's door, north: the bench under its lamp, the stack, the barrow", (1904, 2232 + T), 90);
 		if (Seg(69)) {}
-		if (At()) View(mo, "NOW, the same: the breach, the fallen lamp post", (1904, 2560), 90);
+		if (At()) View(mo, "NOW, the same from the breach: the bench broken, the stack rotted, the barrow's wreck", (1904, 2232), 90);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the goods hoist under the low road's mouth and the stream's trough", (1600, 2470 + T), 190, -10);
+		if (At()) View(mo, "THEN, the goods hoist under the low road's mouth and the stream's trough", (1640, 2440 + T), 163, 10);
 		if (Seg(69)) {}
-		if (At()) View(mo, "NOW, the hoist rusted, the trough dry", (1600, 2470), 190, -10);
+		if (At()) View(mo, "NOW, the hoist rusted, the trough dry", (1640, 2440), 163, 10);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the shop from F: the workbenches, the stove, the calendar, YELLOW", (1888, 1880 + T), 80);
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the ruin from F's spot: the benches broken, the stove under a beam", (1888, 1880), 80);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the calendar by the shop's door: the 13th", (2080, 2120 + T), 90);
+		if (At()) View(mo, "THEN, the calendar by the shop's door: the 13th", (2080, 2040 + T), 90);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the shop's west wall: the tool board over the bench, the tyres", (1760, 2000 + T), 200);
+		if (At()) View(mo, "THEN, the shop's west wall: the tool board over the bench, the tyres", (1752, 2000 + T), 193);
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the shelter: the hole in its roof", (2600, 2000), 10, -8);
 		if (Seg(69)) {}

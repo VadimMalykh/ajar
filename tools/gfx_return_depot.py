@@ -383,6 +383,41 @@ def rails():
     return im
 
 
+def rails_now():
+    """96 by 256 (NOW the same face, x 1440, y 2448..2544, the plain wall from the sky down to the lane, mid texture,
+    u 0 at y 2448 as rails() is): the hoist's two guide channels rusted in their bolts up to 96 from the ground, the
+    plate gone (its four holes and a paler patch), the walkway's band a ghost; a stain down where the stream fell into
+    the trough, long dry; weeds at the foot."""
+    im = lime_brick(96, 256)
+    y0 = 256 - 96                                                            # the ground's 96, rows 160..255
+    for x in range(64):                                                      # the band's ghost under the old edge
+        for y in range(y0, y0 + 6):
+            if ((x + y) // 6) % 2 == 0:
+                blend(im, x, y, (150, 120, 50), 0.35)
+    for x0 in (0, 56):
+        im.rect(x0, y0, x0 + 8, 256, (96, 64, 44))
+        im.rect(x0 + 2, y0, x0 + 6, 256, (44, 30, 22))
+        for y in range(y0 + 4, 256, 16):
+            im.rect(x0, y, x0 + 8, y + 2, (120, 78, 48))                     # the bolts' plates, rust
+        for k in range(14):                                                  # rust run down the brick under them
+            blend(im, x0 + 3 + (k % 3) - 1, y0 - 6 + k, (110, 62, 36), 0.5 * (1 - k / 14))
+    for x in range(14, 50):                                                  # where the plate was
+        for y in range(y0 + 32, y0 + 48):
+            blend(im, x, y, (236, 232, 220), 0.25)
+    for x, y in ((15, y0 + 33), (47, y0 + 33), (15, y0 + 46), (47, y0 + 46)):
+        im.rect(x, y, x + 2, y + 2, (40, 30, 26))
+    rnd = random.Random(2885)
+    for x in range(64, 96):                                                  # the stream's stain, dry
+        for y in range(y0 - 8, 256):
+            blend(im, x, y, (58, 60, 50), 0.12 + 0.25 * max(0, y - y0) / 96 + rnd.uniform(0, 0.06))
+    for _ in range(70):                                                      # weeds at the foot
+        x, h = rnd.randrange(96), rnd.randrange(3, 14)
+        for k in range(h):
+            blend(im, x, 255 - k, shade((70, 110, 50), rnd.uniform(0.7, 1.1)), 0.8)
+    im.noise(3, 2886)
+    return im
+
+
 def stripes(now):
     """64 square: hazard stripes for the floor round the hoist's platform (flush with the lane)."""
     im = Img(64, 64, (28, 28, 28))
@@ -703,7 +738,7 @@ def toolboard(now):
                     im.rect(x - 2, yy + ln - 10, x + w + 2, yy + ln, (120, 80, 40))   # a handle
             im.rect(x + w // 2, yy - 4, x + w // 2 + 1, yy - 1, (40, 40, 40))  # its hook
             x += w + rnd.randrange(5, 10)
-    return board_on_brick(128, 160, now, paint, 2900 + now)
+    return board_on_brick(128, 256 if now else 160, now, paint, 2900 + now)     # (NOW the roof is gone over it)
 
 
 def jobboard(now):
@@ -727,9 +762,11 @@ def jobboard(now):
 
 
 def calendar(now):
-    """32 by 160: the depot's tear-off calendar by the shop's door, showing 13 (THEN); NOW a nail and a scrap."""
-    im = lime_brick(32, 160)
-    x1, x2, y1 = 3, 29, 160 - 124
+    """32 by 160: the depot's tear-off calendar by the shop's door, showing 13 (THEN); NOW (32 by 256: the roof gone
+    over it) a nail and a scrap. Laid from the floor."""
+    h = 256 if now else 160
+    im = lime_brick(32, h)
+    x1, x2, y1 = 3, 29, h - 124
     if not now:
         im.rect(x1 + 1, y1 + 1, x2 + 1, y1 + 47, (50, 46, 40))
         im.rect(x1, y1, x2, y1 + 9, (30, 60, 120))                           # the depot's blue head
@@ -758,18 +795,24 @@ def beam(now):
 
 
 def rubble():
-    """64 square: the yard's sand-lime brick broken down: bricks at angles, halves, mortar dust, dark gaps."""
-    im = Img(64, 64, (70, 68, 62))
+    """64 square: the yard's sand-lime brick broken down: halves and pieces at all angles in a dark heap, mortar
+    dust, a whole brick here and there (it tiles both ways: a heap's side and its top)."""
+    im = Img(64, 64, (46, 44, 40))
     rnd = random.Random(2905)
-    for _ in range(46):
-        x, y = rnd.randrange(-8, 64), rnd.randrange(-4, 64)
-        w, h = rnd.choice(((16, 8), (8, 8), (12, 7), (16, 7), (6, 5)))
-        c = shade(LIME, rnd.uniform(0.6, 1.0))
-        im.rect(max(0, x), max(0, y), min(64, x + w), min(64, y + h), c)
-        im.rect(max(0, x), min(63, y + h - 1), min(64, x + w), min(64, y + h), shade(c, 0.6))
-    for _ in range(200):
-        blend(im, rnd.randrange(64), rnd.randrange(64), (150, 146, 136), 0.4)
-    im.noise(6, 2906)
+    for _ in range(90):
+        x, y = rnd.randrange(64), rnd.randrange(64)
+        w, h = rnd.choice(((8, 4), (6, 4), (5, 3), (8, 3), (4, 3), (16, 7)))
+        c = shade(LIME, rnd.uniform(0.45, 0.85))
+        if rnd.random() < 0.15:
+            c = shade((150, 110, 80), rnd.uniform(0.6, 0.9))                 # the odd old red brick
+        for yy in range(h):
+            for xx in range(w):
+                im.set((x + xx) % 64, (y + yy) % 64, c)
+        for xx in range(w):
+            im.set((x + xx) % 64, (y + h) % 64, shade(c, 0.4))               # its shadow
+    for _ in range(260):
+        blend(im, rnd.randrange(64), rnd.randrange(64), (120, 116, 106), 0.45)
+    im.noise(8, 2906)
     return im
 
 
@@ -885,6 +928,7 @@ def make_second(out):
     both("AJ28DHF", checker(False))
     both("AJ28DHG", checker(True))
     tex("AJ28DRL", rails())
+    tex("AJ28DRM", rails_now())
     both("AJ28DHS", stripes(False))
     both("AJ28DHT", stripes(True))
     both("AJ28DBL", bin_lid(False))
