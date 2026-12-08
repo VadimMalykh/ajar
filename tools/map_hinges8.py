@@ -489,8 +489,8 @@ opening((-480, 1040), (-416, 1040), (0, 1), UP, "H", "SH")                   # t
 
 # === the loading dock, the night room behind its shutter ==========================
 fit((-512, 1520, 384, 1840), [
-    ((-320, 1520, -192, 1584), low(wall=T("KA"))),                           # before VIOLET's far side
-    ((-320, 1776, -192, 1840), low(wall=T("KA"))),                           # before the shutter
+    ((-320, 1520, -192, 1584), low(wall=T("KP"))),                           # before VIOLET's far side (KP: no half numbers beside it)
+    ((-320, 1776, -192, 1840), low(wall=T("KP"))),                           # before the shutter
     ((0, 1616, 128, 1744), dict(CRATE, floor=48)),     # crates
     ((192, 1552, 256, 1616), dict(CRATE, floor=48)),
 ], floor=0, light=NIGHT, ftex=DOCKF, **OPEN)
@@ -593,7 +593,7 @@ recess((-1248, -432), (-1184, -432), (0, -1), 0, 102, 201, color=PLUM)       # t
 # north. West and north-west it ends at a parapet: below are the roofs next
 # door, and beyond them the town's against the sky.
 fit((-1408, 416, -592, 1040), [
-    ((-1056, 976, -928, 1040), low(ROOF, wall=T("KA"))),                     # before GREEN's far side
+    ((-1056, 976, -928, 1040), low(ROOF, wall=T("KP"))),                     # before GREEN's far side
     ((-1216, 544, -1088, 672), SKYLIGHT),                                    # skylights
     ((-896, 608, -768, 736), SKYLIGHT),
     ((-1216, 800, -1088, 928), SKYLIGHT),
