@@ -606,14 +606,10 @@ day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth ro
 fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
 
 From Vadim's play notes of 2026-12-06 (three notes, two pictures; whole, with the facts they stand on and Claude's
-proposals: "MAP34: Vadim's play notes of 2026-12-06", at the end). Recorded only: nothing is built, and each has
-its design to settle first.
+proposals: "MAP34: Vadim's play notes of 2026-12-06", at the end). The second note, the gates' wait at 0:05, is
+built (2026-12-08: "MAP34: the gates' wait is 0:05 (built 2026-12-08)", at the end: struck here; not played by him
+yet). Of the other two nothing is built, and each has its design to settle first.
 
-- **A: the gates' wait, 0:10 to 0:05** (rooms 4 and 5). Vadim: "we probably don't need to wait 10 sec, it's too
-  long, Let's make it 5 before door opens." Room 4's gate and room 5's C1 (C2 has no wait). Plan: a small task:
-  the two numbers in the generators (room 4's by an argument of `credit_room`, so that the lab's own room keeps
-  its 0:10 and its TEXTMAP), the two test checks that quote "0:10", the MAP34 modes run again. 5 s still leaves a
-  later self its walk to the plate: under a second in room 4; in room 5, 2 s running and 3.9 s on foot.
 - **B: the later self seen through the gate's window** (room 4; room 5 to settle). Vadim, of the view from room
   4's near side through the window beside the gate, the plate and the time door's mouth in sight: "here future me
   should stay on the plate. Can we put here doom guy who exits from temp room and stay on the plate? Like I see
@@ -771,7 +767,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
-   wait at 0:05 (small, can go at once); room 5 for two later selves (his choice of the way first); the later
+   wait at 0:05 (built 2026-12-08); room 5 for two later selves (his choice of the way first); the later
    self seen through the window (after room 5, since what room 5 shows depends on it).
 11. Added 2026-12-07 (Vadim, MAP08's blank door played: "so we not only teach but also use it"; no place in the
    order yet, "don't start development yet"): the blank door as part of the puzzle in a couple of later maps
@@ -43338,7 +43334,7 @@ through by rule T and held on the hall's side; posts at the seams out of order; 
 the eve left). Then the three stages of the outline: (a) the Flip for GREEN and PINK (and doorway 2, if B); (b) the
 gate and the gatehouse (`Piece.cut` with three mouths); (c) the tenant, the burst wall, the secret way moved.
 
-## MAP34: Vadim's play notes of 2026-12-06 (recorded; nothing built)
+## MAP34: Vadim's play notes of 2026-12-06 (recorded; note 2 built 2026-12-08, nothing else)
 
 A Google Doc of Vadim's, "Map34 some improvements": three notes and two screenshots, read whole, both pictures
 looked at. He asked for them to be added to MAP34's owed plans; they are in "Owed" at the top, under MAP34, and in
@@ -43410,6 +43406,9 @@ does not, and the universe ends. If room 5 is rebuilt (note 3) its distances are
 **Plan**: 5 for MAP34's two gates; room 4's by a new argument of `credit_room` so that the lab keeps 0:10 and its
 TEXTMAP byte for byte (unless Vadim wants the lab's at 0:05 too: then the constant, and pdoxtest.zs's two checks).
 The two map34.zs checks and their names; MODE 3 and MODE 6 run again, and the scripted waits in them shortened.
+
+**Built 2026-12-08** as planned, the lab's room left at 0:10: "MAP34: the gates' wait is 0:05 (built 2026-12-08)",
+at the end.
 
 ### 3. Room 5: not to be done by one later self
 
@@ -46589,3 +46588,29 @@ pass of pictures) as before: if he wants it.
 
 **The exits' tests the joining left unrun** (MAP27 MODES 7 and 8, MAP34 MODES 3 and 11, whose expected next map
 became MAP28): run by this session on main's package; the result is with the second version's section.
+
+## MAP34: the gates' wait is 0:05 (built 2026-12-08)
+
+Vadim's second play note of 2026-12-06 ("we probably don't need to wait 10 sec, it's too long, Let's make it 5
+before door opens"; "MAP34: Vadim's play notes of 2026-12-06", 2), built as planned there. Task `map34-gate-wait`,
+on Fable (a few lines).
+
+- **What changed.** Room 4's gate (601) and room 5's C1 (611) open on credit no sooner than 0:05 of the go, and the
+  refusal reads "This gate opens no sooner than 0:05." (pdox.zs makes the line from the thing's args[4]). C2 has
+  no wait, as before. `tools/map_borrowed.py`: `WAIT = 5`, given to room 4 by `credit_room`'s new argument
+  `not_before` (`tools/map_pdox.py`; its default is the lab's `NOT_BEFORE`, 10) and written into C1's room thing.
+- **The lab keeps 0:10.** The paradox lab's room 2, its map and `pdoxtest.zs` are untouched: the task's package
+  against main's differs in two files only, `maps/MAP34.wad` (two things, `arg4=10` to `arg4=5`) and
+  `zscript/map34.zs`.
+- **A new assert** in the generator: a later self on foot (8 a tic) is on C1's plate from the time door a second
+  or more before anybody can have gone through C1 (137 of 175 tics as built). Whoever rebuilds room 5 ("room 5
+  cannot be done by one later self", Owed) meets it if the plate moves away.
+- **Tests** (`map34.zs`: `NOT_BEFORE` 175, the two checks now `r4gateRefusesBeforeFive` and
+  `r5c1RefusesBeforeFive`, their line at 0:05; the scripted waits follow the constant). MODE 3, the whole
+  walk-through: 100 checks, none failed, the level left (room 4: refused at ot 44, through at 188..193, said "at
+  0:05"; room 5: C1 refused at ot 59, through at 187..192, one later self pays both). MODE 6, room 5 rushed: 11,
+  none failed (C1 owed to 193, C2 from 254: go 2 still cannot hold both, go 3 on C2's plate at ot 181). MODE 1, the
+  views: 22 shots, view 13's go bar as before (its go 1 comes to C1 at ot 398, past either wait).
+- **Not played by Vadim.** For play: whether five seconds at the gate now feel right, and, in room 5 as it stands,
+  that a later self who looks about before walking to C1's plate (3.9 s on foot of the 5) is late: the moment then
+  stays owed and another go pays it ("a moment nobody held stays owed"), nothing ends.

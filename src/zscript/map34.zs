@@ -19,7 +19,7 @@
 //     first throw, bridge 2 between them, bridge 3 after; NOW at once with a shimmer,
 //     THEN over 64 tics), room 4 in two goes (the lab's room 2; nothing passes its
 //     window; the gate's line names its moment; the bar's mark), room 5 in two goes
-//     (go 1 tries C1's window, through C1 after 0:10, tries C2's window while it waits
+//     (go 1 tries C1's window, through C1 after 0:05, tries C2's window while it waits
 //     in the middle room, through C2, out by the time door; go 2 holds C1's plate,
 //     runs to C2's and holds it, the marks go out as each is paid, and it leaves by
 //     the way on), the passage round to room 6, room 6 in two goes by the found door
@@ -107,7 +107,7 @@ class Map34Test : EventHandler
 	const OFF = 8192;
 	const FOOT = 8;             // on foot: a walk
 	const RUN = 16;             // running
-	const NOT_BEFORE = 350;     // the credit gates' 0:10 (room 4's, room 5's C1)
+	const NOT_BEFORE = 175;     // the credit gates' 0:05 (room 4's, room 5's C1; the lab's own room: 0:10)
 	const LEVER2 = 240;         // room 2: go 1's throw
 	const T1 = 280;             // room 3: go 1's two throws (NOW is so at once: a walk over bridge 2 apart is enough)
 	const T2 = 385;
@@ -520,7 +520,7 @@ class Map34Test : EventHandler
 			if (Leg(0, key) && To(mo, (620, 3760))) Next();
 			if (Leg(1, key) && Since() == 10)
 			{
-				Check("r4gateRefusesBeforeTen", g4.IsShut() && Said() == "This gate opens no sooner than 0:10." && th.PdoxOwedFirst(0) < 0, Said());
+				Check("r4gateRefusesBeforeFive", g4.IsShut() && Said() == "This gate opens no sooner than 0:05." && th.PdoxOwedFirst(0) < 0, Said());
 				Next();
 			}
 			Leg2(mo, 2, key, (660, 3824));
@@ -579,7 +579,7 @@ class Map34Test : EventHandler
 			}
 			if (Leg(6, key)) To(mo, (1700, 3760));
 		}
-		// --- room 5, go 1: C1's window tried, C1 after 0:10, a wait in the middle room (C2's window tried), C2, out by the time door
+		// --- room 5, go 1: C1's window tried, C1 after 0:05, a wait in the middle room (C2's window tried), C2, out by the time door
 		if (r == 5 && g == 1)
 		{
 			if (o == 3) refusalsAt = th.pdxRefusals;
@@ -599,7 +599,7 @@ class Map34Test : EventHandler
 			if (Leg(2, key) && To(mo, (1840, 3760))) Next();
 			if (Leg(3, key) && Since() == 10)
 			{
-				Check("r5c1RefusesBeforeTen", g51.IsShut() && Said() == "This gate opens no sooner than 0:10." && th.pdxRefusals == refusalsAt + 1, Said());
+				Check("r5c1RefusesBeforeFive", g51.IsShut() && Said() == "This gate opens no sooner than 0:05." && th.pdxRefusals == refusalsAt + 1, Said());
 				Next();
 			}
 			if (Leg(4, key) && o >= NOT_BEFORE + 5) Next();
