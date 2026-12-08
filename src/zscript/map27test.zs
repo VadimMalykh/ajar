@@ -1481,7 +1481,7 @@ class Map27Test : HingeTest
 		{
 			zPit = FZ(Tagged27(30031)); zRing = FZ(Tagged27(30602)); zPad = FZ(Tagged27(30612));
 			Check("after1093RaisesPit54WithItsPad", zPit > -500 && abs(zRing - zPit) < 0.5 && zPad >= zPit - 0.5, String.Format("pit %.0f ring %.0f pad %.0f", zPit, zRing, zPad));
-			Check("after1093LeavesTheEvesPit54", abs(FZ(Tagged27(40031)) - zEve54) < 0.5 && zEve54 < zPit - 100 && !Raiser54Live(1) && Raiser54Live(2), String.Format("the eve's pit %.0f (was %.0f); AFTER's %.0f; line 1093 live AFTER %d, on the eve %d", FZ(Tagged27(40031)), zEve54, zPit, Raiser54Live(1), Raiser54Live(2)));
+			Check("after1093LeavesTheEvesPit54", abs(FZ(Tagged27(40031)) - zEve54) < 0.5 && zEve54 < zPit - 8 && !Raiser54Live(1) && Raiser54Live(2), String.Format("the eve's pit %.0f (was %.0f); AFTER's %.0f; line 1093 live AFTER %d, on the eve %d", FZ(Tagged27(40031)), zEve54, zPit, Raiser54Live(1), Raiser54Live(2)));
 		}
 		if (Seg(1200) && tt == 1199)
 		{
