@@ -16,12 +16,16 @@ NOW's coordinates (THEN y + 4096):
                 hillside), the shelf along the far bank's foot, the cave's porch and door (x -816..-752, y 2592; a
                 door sector of both times tagged 2905, raised by Map28Bolt 2905 THEN: the cave's lever, MAP07's, on
                 the transit house's west wall x -448, y 3088..3152), the pool (x 288..416, y 2464..2528). NOW only:
-                rock steps out of the east half (x 544..800, y 2400..2464, up eastward to the hillside). THEN both
+                rock steps out of the east half (x 544..800, from y 2400 to 2464..2504, unevenly, up eastward to the
+                hillside). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east side
+                along the north part into the low road, and the low road's portal round its mouth in the east end
+                wall (x 800: dressed stone jambs and lintel, the plate DEPOT). THEN both
                 banks are railed (blocking lines, MAP07's rail) along their whole length but the west steps and the
                 deck: the south bank x -736..-96 and 32..96 and 224..800, the north bank x -480..104 and 216..416
                 (the parapets' ends too).
   the deck      x 96..224 (parapets 8 wide, 40 high), y 2400..2592, floor 0, at both times (NOW old planks, THEN new):
-                NightDeck, tags 2911 NOW / 2912 THEN, felled by NightFelled 2910 down to 8 over the ravine's floor.
+                NightDeck, tags 2911 NOW / 2912 THEN, felled by NightFelled 2910 down to 8 over the ravine's floor
+                (NOW its wreck's flat AJ28HWK). While it stands its sides are a trestle (its parapets' side).
                 THEN a steel gate across its knoll end (y 2592, x 104..216, a blocking mid texture AJ28HGA, "Locked for
                 the night."). While it stands it parts the ravine into a west half (x -992..96) and an east half
                 (x 224..800).
@@ -38,11 +42,15 @@ NOW's coordinates (THEN y + 4096):
   the cave      x -896..-672, y 2608..2800 (MAP07's), 112 high; THEN the porters' store: shelves along its north wall
                 (x -896..-672, y 2768..2800, 32 high) with supplies, its inner room (y 2672..2768) a secret; NOW the same
                 cave forty years on, a stimpack and two candles, no secret.
-  the low road  THEN only: a tunnel x 800..1056, y 2448..2544, floor -128, ceiling -32, two lit fittings; at x 1056 it
-                runs on into stage 3's (tools/map_return_depot.py TUNNEL, x 1056..1440) to the drop into the back lane.
+  the low road  THEN only: one tunnel x 800..1440 (stage 3's stretch x 1056..1440 included; tools/map_return_depot.py
+                builds only its end: the drop into the back lane at x 1440, the squeeze stair), ceiling -32: the
+                walkway y 2448..2512 (floor -128), the stream's channel along its north wall y 2512..2544 (floor -136,
+                AJWATER, running east: Scroll_Floor on STREAM_TAG); MAP07's rock all along, a lit fitting (AJLITE)
+                every 112 over the walkway with its pool of light (LOW_LIGHT).
 Thing ids, tags, causes (2900..2949): 2900 the clock, 2901 / 2902 PORTERS' shutter THEN / NOW, 2903 the winder, 2904
 the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum 20387), 2906 AjarThenLocked (every "Locked for the
-night." of part 2), 2910 NightFelled, 2911 / 2912 the deck NOW / THEN, 2949 THEN's sky (Static_Init 190). Frames 103 /
+night." of part 2), 2910 NightFelled, 2911 / 2912 the deck NOW / THEN, 2913 the stream's sectors THEN (the ravine's and
+the low road's channel), 2949 THEN's sky (Static_Init 190). Frames 103 /
 123 and 104 / 124.
 Lamps (the 13th's, stage 1's places): lit_room() lays a room with ceiling fittings (AJLITE) and their pools of light.
 """
@@ -93,23 +101,35 @@ SHELF_BOX = (-896, 2768, -672, 2800)    # THEN: the store's shelves (32 high)
 POOL = (288, 2464, 416, 2528)
 OBS_PORCH = (320, 2000, 448, 2064)
 OBS_DOOR = ((352, 2000), (416, 2000))
-TUNNEL = (800, 2448, 1056, 2544)        # THEN; at x 1056 stage 3's low road goes on (one tunnel)
+TUNNEL = (800, 2448, 1440, 2544)        # THEN: the low road, one tunnel to the drop into the back lane (stage 3's, x 1440)
+WALKWAY, CHANNEL = (2448, 2512), (2512, 2544)       # ... its walkway and the stream's channel along its north wall
+STREAM = (416, 2512, 800, 2544)         # THEN: the stream out of the pool along the ravine's north part into the low road
+STREAM_TAG = 2913                       # ... its sectors and the channel's: the water runs east (Scroll_Floor)
+STREAM_F = PIT - 8
+LOW_FITTINGS = [856 + 112 * k for k in range(6)]    # the low road's lit fittings (32 by 32 over the walkway's middle)
+LOW_LIGHT = dict(base=144, pool=192, lamp=216)      # between them, round them (80 long), under them
+LOW_LOOK = dict(wall="AJ7XR", ftex=H7.ROCKF, ctex="AJ7XR")      # MAP07's rock, end to end (and the squeeze stair's)
+PORTAL = {(2400, 2448): "AJ28HP1", (2544, 2592): "AJ28HP2"}       # THEN: the end wall's pieces beside the mouth (x 800)
+LINTEL = "AJ28HPL"                      # ... and over it (tools/gfx_return_hill.py portal())
 WEST_STEPS = [((-768 - 32 * i, 2400, -736 - 32 * i, 2464), PIT + 16 * (i + 1)) for i in range(8)]
-EAST_STEPS = [((544 + 32 * i, 2400, 576 + 32 * i, 2464), PIT + 16 * (i + 1)) for i in range(8)]    # NOW only
+EAST_STEPS = [((544 + 32 * i, 2400, 576 + 32 * i, y2), PIT + 16 * (i + 1))          # NOW only: rock, uneven
+              for i, y2 in enumerate((2464, 2472, 2472, 2480, 2488, 2496, 2504, 2504))]
 RAILS_THEN = [((-736, 2400), (-96, 2400)), ((32, 2400), (96, 2400)), ((224, 2400), (800, 2400)),
               ((-480, 2592), (104, 2592)), ((216, 2592), (416, 2592))]       # (the parapets' ends too)
 
 LIGHT = {NOW: dict(hill=200, knoll=200, ravine=168, house=176, cave=120),
-         THEN: dict(hill=120, knoll=120, ravine=104, house=168, cave=144, tunnel=112)}
+         THEN: dict(hill=120, knoll=120, ravine=124, house=168, cave=144)}
 LAMP, TECHLAMP, CANDLE = 2028, 86, 34
 LAMPS_THEN = [(60, 2250), (-600, 2060), (200, 2060), (640, 2060),          # the hillside
               (-340, 2912), (-170, 2912), (110, 2912), (274, 2912),       # the knoll (MAP07's)
-              (-680, 2496), (300, 2420), (760, 2420)]                     # the ravine
+              (-680, 2496), (300, 2420), (760, 2420),                     # the ravine: the west steps' foot, the pool,
+              (48, 2424), (560, 2424)]                                    # the portal; the wreck's west end, the stream
 HOUSE_LAMPS = [(-424, 2984), (-96, 2984)]                                 # MAP07's first; the second moved from the bay
 
 DECK_FLAT = {NOW: "FLAT5_1", THEN: "FLAT5_2"}       # (the night lab's)
 RAIL_WALL = {NOW: "WOOD3", THEN: "WOOD1"}
-WRECK_FLAT = "GRASS2"
+WRECK_FLAT = "AJ28HWK"                  # (tools/gfx_return_hill.py wreck())
+TRESTLE = {NOW: "AJ28HTN", THEN: "AJ28HTR"}         # the deck's sides while it stands (its parapets' side)
 SLATS = {NOW: "AJNSHN", THEN: "AJNSHT"}
 
 
@@ -193,14 +213,16 @@ def piece(when):
         H7.fit((-992, 2400, 96, 2592), [((-992, 2576, -480, 2592), H7.SHELF), ((-864, 2512, -704, 2592), H7.SHELF)]
                + steps + [((-848, 2528, -720, 2592), H7.low(PIT))], above="AJ7XR", **rav)
         east = [(POOL, dict(ftex="AJWATER"))]
-        if not then:
-            east += [(r, dict(floor=f, ftex=H7.PAVE, side=H7.STONE)) for r, f in EAST_STEPS]
+        if then:
+            east += [(STREAM, dict(floor=STREAM_F, ftex="AJWATER", id=STREAM_TAG))]
+        else:
+            east += [(r, dict(floor=f, ftex=H7.ROCKF, side="AJ7XR")) for r, f in EAST_STEPS]
         H7.fit((224, 2400, 800, 2592), east, above="AJ7XR", **rav)
         for a, b in (((-992, 2576), (-864, 2576)), ((-864, 2576), (-864, 2512)), ((-864, 2512), (-704, 2512)),
                      ((-704, 2512), (-704, 2576)), ((-704, 2576), (-480, 2576))):
             tmp.line(a, b, mid="AJ7XT", midboth=True, upper="-", midraise=128)
-        for (x1, y1, x2, y2) in ((800, 2400, 800, 2448), (800, 2544, 800, 2592)) if then else ():
-            tmp.line((x1, y1), (x2, y2), mid="AJ7XR")
+        for (y1, y2), tex in PORTAL.items() if then else ():       # the portal's jambs (and MAP07's rock over them)
+            tmp.line((800, y1), (800, y2), mid=tex, exact=True)
         # the deck (the night lab's, turned): planks, parapets; NightDeck moves them
         tag = DECK[when]
         d = dict(ctex="F_SKY1", ceil=512, id=tag, raw=dict(user_wreck=WRECK_FLAT) if not then else {},
@@ -208,7 +230,7 @@ def piece(when):
         tmp.sector(rect(104, 2400, 216, 2592), floor=0, ftex=DECK_FLAT[when], wall=RAIL_WALL[when], **d)
         for x1, x2 in ((96, 104), (216, 224)):
             tmp.sector(rect(x1, 2400, x2, 2592), floor=40, ftex=DECK_FLAT[when], wall=RAIL_WALL[when],
-                       side=RAIL_WALL[when], **d)
+                       side=TRESTLE[when], **d)
         # the cave: its door (a bolt of both times, Map28Bolt), the two rooms; THEN the porters' store
         a, b = CAVE_DOOR
         c, e = (a[0], a[1] + 16), (b[0], b[1] + 16)
@@ -269,18 +291,7 @@ def piece(when):
             # the bridge's gate across the deck's knoll end
             tmp.line(*GATE, mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True, exact=True,
                      special=130, args=(LOCKED,), playeruse=True, repeatspecial=True)
-            # the low road: a tunnel out of the ravine's east end, two lit fittings across it; open at x 1056 into
-            # stage 3's stretch of it (map_return_depot.TUNNEL)
-            tun = dict(floor=PIT, ceil=PIT + 96, light=L["tunnel"], wall="AJ7XR", ftex=H7.ROCKF, ctex="AJ7XR")
-            xs = [800, 848, 880, 912, 944, 976, 1008, 1056]
-            for x1, x2 in zip(xs, xs[1:]):
-                lit = dict(tun)
-                if x1 in (880, 976):
-                    lit.update(ceil=PIT + 104, ctex="AJLITE", light=208)
-                elif x1 in (848, 912, 944, 1008):
-                    lit.update(light=152)
-                tmp.sector(rect(x1, 2448, x2, 2544), **lit)
-            tmp.line((800, 2448), (800, 2544), upper="AJ7XR")
+            low_road(tmp)
             # the sky transfer: MAP07's night (on a line between two of the hillside's sky sectors, never drawn)
             tmp.cut((32, 2000), (32, 2064))
             tmp.line((32, 2000), (32, 2064), special=190, args=(SKY_TAG, 255), upper=NIGHT_SKY)
@@ -288,6 +299,31 @@ def piece(when):
         if sec["light"] == H7.NIGHT:
             sec["light"] = L["hill"]
     return tmp
+
+
+def low_road(tmp):
+    """THEN: the low road, one tunnel x 800..1440 (TUNNEL; stage 3 builds its end in the back lane's west wall, the drop and
+    the squeeze stair): the walkway, the stream's channel along the north wall (STREAM_TAG, running east), MAP07's rock
+    all along, a lit fitting every 112 over the walkway with its pool of light; the portal's lintel over its mouth."""
+    x1, y1, x2, y2 = TUNNEL
+    w1, w2 = WALKWAY
+    xs = sorted({x1, x2} | {v for f in LOW_FITTINGS for v in (f - 40, f - 16, f + 16, f + 40) if x1 < v < x2})
+    for a, b in zip(xs, xs[1:]):
+        near = any(f - 40 <= a and b <= f + 40 for f in LOW_FITTINGS)
+        under = any(f - 16 <= a and b <= f + 16 for f in LOW_FITTINGS)
+        walk = dict(floor=PIT, ceil=PIT + 96, light=LOW_LIGHT["pool" if near else "base"], **LOW_LOOK)
+        if under:
+            tmp.sector(rect(a, w1, b, w1 + 16), **walk)
+            tmp.sector(rect(a, w1 + 16, b, w2 - 16), **dict(walk, ceil=PIT + 104, ctex="AJLITE", light=LOW_LIGHT["lamp"]))
+            tmp.sector(rect(a, w2 - 16, b, w2), **walk)
+        else:
+            tmp.sector(rect(a, w1, b, w2), **walk)
+        tmp.sector(rect(a, CHANNEL[0], b, CHANNEL[1]), **dict(walk, floor=STREAM_F, ftex="AJWATER", id=STREAM_TAG))
+    tmp.line((x1, y1), (x1, y2), upper=LINTEL, dontpegtop=True, exact=True)     # laid from the ravine's sky (512)
+    # the stream runs east: Scroll_Floor(tag, no control sector, the texture only, x, y), 128 + 32 a unit a tic
+    flow = ((1024, y2), (1032, y2))
+    tmp.cut(*flow)
+    tmp.line(*flow, special=223, args=(STREAM_TAG, 0, 0, 128 + 16, 128), exact=True)
 
 
 def bay(c):
