@@ -2646,7 +2646,7 @@ class Map27Test : HingeTest
 		V(mo, 63, Eb(-1140, 1411), 355, "the eve, G3: the gauge board from 40 degrees south-west");
 		V(mo, 64, Eb(-1040, 1511), 275, "the eve, G3: the gauge board from 40 degrees north-east");
 		V(mo, 65, Eb(-1233, 1318), 355, "the eve, G3: the pump's riser and its branch into the feed from a slant", -8);
-		V(mo, 66, Eb(-988, 1543), 349, "the eve, G3: the run's north-east end at the pool, where it turns into the wall, from a slant", -10);
+		V(mo, 66, Eb(-1080, 1470), 15, "the eve, G3: the run's north-east end at the pool, where it turns into the wall", -14);
 		V(mo, 67, Eb(-1250, 1290), 236, "the eve, G3: the run round the walls 557 and 558 to the doorway into the way 117", -5);
 		V(mo, 68, Eb(-1450, 1300), 255, "the eve, G3: through the doorway into the way 117: both runs turning into the wall at its jambs", -5);
 		V(mo, 69, Eb(-1580, 1060), 250, "the eve, G12: the way 117 looking south (his pipes_way117.png)");
