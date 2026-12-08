@@ -20,8 +20,8 @@
 //      it), the night room's door in the bare doorway on the eve and AFTER, the Flip in the brass frame (no way out);
 //      two of the model's layouts at the way out (door 3 in doorway 1; door 3 home in doorway 3): out with the cards.
 //   4  the eve's house: nothing to count, nothing hurts (the nukage stood in), every arch and closet both ways (the
-//      pods with them), id's lifts inert on the eve (no special, USE and the walked line move no floor) and working
-//      AFTER, the block 25 working on the eve, the teleporters inert (1011 walked), the four parts flooded.
+//      pods with them), id's lifts and the block 25 inert on the eve (no special, USE and the walked line move no
+//      floor) and working AFTER, the teleporters inert (1011 walked), the four parts flooded.
 //   5  id's monsters by class for the skill and the items AFTER; a monster opens an old door (doorway 1's) and follows
 //      the player through; id's teleporter 1011 AFTER to the ledge, and out of the cave by door 174 from inside
 //      without a card.
@@ -1034,7 +1034,7 @@ class Map27Test : HingeTest
 	}
 	bool InFlood(Vector2 p) { return reached.Find(level.PointInSector(p)) < reached.Size(); }
 	double zLift;
-	// a lift (or the block 25) at the eve's point `lift`, set off from p facing ang: by USE, or walked over (walk)
+	// a lift (or the block 25) at point `lift`, set off from p facing ang: by USE, or walked over (walk)
 	void Lift(Actor mo, string name, Vector2 lift, Vector2 p, double ang, bool walk = false)
 	{
 		if (At()) { zLift = FloorOf(lift); PoseV(mo, p, ang); if (walk) Keys(WALKKEY); else PressUse(mo); }
@@ -1045,9 +1045,10 @@ class Map27Test : HingeTest
 		}
 		Seg(160);                                       // (back up before the next)
 	}
-	// on the eve id's lifts are inert (map_vacant.LIFTS, 2026-12-08): the line at `mid` (its middle) has no special, and
-	// USE at it (or walking over it) moves no floor at the lift's point `lift` in 70 tics
-	void LiftStill(Actor mo, string name, Vector2 lift, Vector2 p, double ang, Vector2 mid, bool walk = false)
+	// on the eve id's lifts and the block 25 are inert (map_vacant.LIFTS, BLOCK25, 2026-12-08): the line at `mid` (its
+	// middle) has no special, and USE at it (or walking over it) moves no floor at the lift's point `lift` in 70 tics;
+	// with `at` the floor is that height then (the block 25: as the map starts it)
+	void LiftStill(Actor mo, string name, Vector2 lift, Vector2 p, double ang, Vector2 mid, bool walk = false, double at = -32768)
 	{
 		if (At()) { zLift = FloorOf(lift); PoseV(mo, p, ang); if (walk) Keys(WALKKEY); else PressUse(mo); }
 		if (Seg(70))
@@ -1056,7 +1057,7 @@ class Map27Test : HingeTest
 			if (tt == 69)
 			{
 				Line l = LineNear(mid);
-				Check(name, l && l.special == 0 && abs(FloorOf(lift) - zLift) < 0.01,
+				Check(name, l && l.special == 0 && abs(FloorOf(lift) - zLift) < 0.01 && (at == -32768 || abs(FloorOf(lift) - at) < 0.01),
 					String.Format("line %d special %d; floor from %.0f to %.0f; ", l ? l.Index() : -1, l ? l.special : -1, zLift, FloorOf(lift)) .. Where(mo));
 			}
 		}
@@ -1120,8 +1121,7 @@ class Map27Test : HingeTest
 			Check("eveTeleportersInert", ok, s);
 			// the four parts, with the hinge doorways as they stand (3 empty, 1 the night room's door: a portal; the Flip's
 			// two sides walls)
-			// (on the eve the block 25 is the only lift: id's 177, 59, 176 are inert, map_vacant.EVE_LIFT_SECTORS)
-			lifts.Push(level.PointInSector(E(0, 1888)));
+			// (on the eve no lift: id's 177, 59, 176 and the block 25 are inert, map_vacant.EVE_LIFT_SECTORS is empty)
 			string sizes = "";
 			for (int p = 0; p < 4; p++)
 			{
@@ -1168,8 +1168,9 @@ class Map27Test : HingeTest
 		Arch("door166", -152, -1120, -40, -1120);
 		Arch("door174", -672, -1552, -672, -1440);
 		// id's lifts, at both their ends' switches, the walked one walked over: on the eve inert (2026-12-08: an invisible
-		// switch in the wallpaper, and they led only to id's secret closets), AFTER as id made them; the block 25 (the eve's
-		// HOIST) by its switch on the eve
+		// switch in the wallpaper, and they led only to id's secret closets), AFTER as id made them; the block 25 in the
+		// canteen the same (2026-12-08, Vadim: "This still working in institute"): on the eve USE at each of its four
+		// faces moves nothing, its floor stays 240; AFTER its south face lowers it as id made it
 		LiftStill(mo, "eveLift59By946Inert", E(28, -800), E(28, -720), 270, E(28, -768));
 		LiftStill(mo, "eveLift177By855Inert", E(-160, -1504), E(-288, -1504), 0, E(-256, -1504));
 		LiftStill(mo, "eveLift177By590Inert", E(-160, -1504), E(-96, -1630), 270, E(-96, -1664));
@@ -1178,7 +1179,11 @@ class Map27Test : HingeTest
 		Lift(mo, "afterLift177By855", A(-160, -1504), A(-288, -1504), 0);
 		Lift(mo, "afterLift177By590", A(-160, -1504), A(-96, -1630), 270);
 		Lift(mo, "afterLift176By592Walked", A(-352, -1504), A(-32, -1440), 90, true);
-		Lift(mo, "block25By822", E(0, 1888), E(0, 1760), 90);
+		LiftStill(mo, "eveBlock25SouthInert", E(0, 1888), E(0, 1760), 90, E(0, 1792), false, 240);
+		LiftStill(mo, "eveBlock25NorthInert", E(0, 1888), E(0, 2016), 270, E(0, 1984), false, 240);
+		LiftStill(mo, "eveBlock25WestInert", E(0, 1888), E(-128, 1888), 0, E(-96, 1888), false, 240);
+		LiftStill(mo, "eveBlock25EastInert", E(0, 1888), E(128, 1888), 180, E(96, 1888), false, 240);
+		Lift(mo, "afterBlock25By822", A(0, 1888), A(0, 1760), 90);
 	}
 
 	// === MODE=5: company ===========================================================================================
@@ -2176,7 +2181,7 @@ class Map27Test : HingeTest
 		V(mo, 76, E(-1250, 2090), 138, "the eve, G1: the porter's lodge, its desk and key board");
 		V(mo, 77, E(-600, 1500), 66, "the eve, G1: the corridor south (123), its notice board and bench");
 		V(mo, 78, E(220, 1490), 128, "the eve, G2: the canteen from the mouth's leg");
-		V(mo, 79, E(0, 1560), 90, "the eve, M1: block 25, the kitchen hoist");
+		V(mo, 79, E(0, 1560), 90, "the eve: block 25, a plain pier");
 		V(mo, 80, E(-1320, 1520), 330, "the eve, G3: the cistern's walk, the pump set");
 		V(mo, 81, E(-1240, 1590), 130, "the eve, M2: the pool's piers, their depth marks");
 		V(mo, 82, E(-608, 420), 270, "the eve, G4: pod 110 through its arch, the coat rail and counter");
