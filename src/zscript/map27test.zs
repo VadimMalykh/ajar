@@ -766,8 +766,10 @@ class Map27Test : HingeTest
 	{
 		if (At())
 		{
+			// (the far face: the night room's door shut as that side's Doom door, its stub a slave of doorway 1's door sector,
+			// hinge.zs Slave; until 2026-12-08 a still mid texture, Walled)
 			Check("afterDoorway1Moved", hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4 && Opening(DoorSec(AF + 1)) < 1 && L(AF + 1).special == 12 && L(AX + 4).special == 12
-				&& Walled(AX + 4, "AJHB5"), Line_(AF + 1) .. "; " .. Line_(AX + 4));
+				&& ShutDoorFace(AX + 4, "AJHB5"), Line_(AF + 1) .. "; " .. Line_(AX + 4) .. String.Format("; its back sector open %.0f", Opening(L(AX + 4).backsector)));
 			Check("afterDoorway3Sealed", hg.afterState[3] == AjarHinge.S_SEALED && Walled(AF + 3, "AJHSEAL") && Walled(AX + 3, "AJHSEAL"), Line_(AF + 3) .. "; " .. Line_(AX + 3));
 			Check("afterFlipSidesWalled", Walled(AX + 1, "AJFO3") && Walled(AX + 2, "AJFO4") && TopOf(AX + 1) == "AJFQ3" && TopOf(AX + 2) == "AJFQ4",
 				Line_(AX + 1) .. "; " .. Line_(AX + 2) .. " (the Flip leans on the eve: AFTER it hangs nowhere)");
