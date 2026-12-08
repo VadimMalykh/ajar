@@ -85,8 +85,9 @@
 // Company: a monster alive at an earlier time shows at each later time as its
 // old corpse while no chain of hung clocked doors joins the two (Joined); one
 // killed BEFORE leaves a corpse THEN and NOW. BEFORE has its own music
-// (BEFORE_MUSIC). With two times all of this is as before. MAP27's The Chasm (a place of Doom's own, at
-// no time of ours: map27.zs) has no company: its tenants on the eve leave no old corpse AFTER (Map27.NoCompany).
+// (BEFORE_MUSIC). With two times all of this is as before. MAP27's The Chasm (a place of Doom's own, on
+// our clock: map27.zs) has no company of this handler's: a tenant alive on the eve is alive AFTER as its own twin
+// there (Map27.NoCompany); one that dies on the eve has its old corpse AFTER made by Map27 (with OldCorpse).
 //
 // A door left hanging (the old door lab, the same map; PLAN.md, "The old door lab"). With args[3] 1 the AjarThen
 // thing switches on the rule (ajarthen.Times(old=True)); every other map is as before. A colour door (RED .. PINK)
@@ -1049,7 +1050,7 @@ class AjarThenHandler : EventHandler
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
-			if (!a.bIsMonster || a.health <= 0 || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) continue;      // (MAP27's The Chasm: a place, not a time)
+			if (!a.bIsMonster || a.health <= 0 || (Map27.NoCompany(a) || AjarHinge.GateNoCompany(a))) continue;      // (MAP27's The Chasm: its tenant's twin lives AFTER, map27.zs)
 			int t = when.TimeOf(a.pos.xy);
 			if (t == AjarThen.T_AFTER || t == AjarThen.T_SIDE) continue;           // AFTER (and SIDE) has no company
 			for (int u = AjarThen.T_NOW; u < t; u++)

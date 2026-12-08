@@ -17,15 +17,17 @@ Refueling Base twice, at two times of then.zs (ajarthen.Times(before=True, old=T
     door 81 (DEAD_SWITCH, line 369) a plain wall; the ten-year door's frame (TEN) in the start room's south wall.
   * the EVE, ten years earlier, at MAP10 + (2 x SHIFT, 0): then.zs's BEFORE, ids + 40, tags 20000 +. The same walls,
     lit, empty: no monsters, no items, no cards, no locks, nothing that hurts; every teleporter and every walked trigger
-    inert. Doorways 1 and 3 are hinge doorways; every other door of id's stands open (ARCHES); id's lifts work (LIFTS);
-    what was done with each of id's 30 shut sectors is in the build's notes (EVE_NOTES). Its look (eve_look, look27.py):
+    inert. Doorways 1 and 3 are hinge doorways; every other door of id's stands open (ARCHES); id's lifts are inert too,
+    their floors as the map starts them (LIFTS: they led only to id's secret closets; since 2026-12-08), but the block
+    25, the eve's kitchen hoist (BLOCK25); what was done with each of id's 30 shut sectors is in the build's notes (EVE_NOTES). Its look (eve_look, look27.py):
     the Institute's, room by room from looktry.HAND["MAP10"]; door 3 and the night room's are the Institute's ordinary
     colour doors, YELLOW, VIOLET (hinge.zs Colour, tools/gfx_hinge.py EVE_COLOUR); AFTER id's leaves with no numeral
     (BIGDOOR1). The Flip is GREEN and PINK (its own pictures, gfx_hinge.make_flip's MAP27 set).
   NOW (the AjarThen thing's own time, at x 0) has nothing.
   The Chasm (chasm(): MAP24's ledge cavern behind doorway 3 by a leaf, or the gate) is sewn in at both times, north of each house, and
-  is not of either time (PLAN.md, "MAP27: The Chasm at war at both hours, one place", 2026-12-06): Doom's at both, the
-  two copies the same (id's tenants, items, nukage, lava, secret and lines), kept in step as one place by map27.zs.
+  shares our clock (PLAN.md, "MAP27: The Chasm at war at both hours, one place", 2026-12-06; Vadim, 2026-12-08: the
+  eve's copy is The Chasm ten years before AFTER's): Doom's at both, the two copies the same (id's tenants, items,
+  nukage, lava, secret and lines); what is done in it on the eve is so AFTER (map27.zs), nothing AFTER reaches back.
 
 The doors (hinge door n: AjarDoor args[1] HINGE, args[0] its far side FAR0 + n; hinge.zs). Since the second version's
 stage (a) (PLAN.md, "MAP27, the second version, stage (a): the Flip door, doorway 2 walled", 2026-12-07) the Flip in
@@ -52,7 +54,7 @@ place of doors 1 and 2 (GREEN, the store's, and PINK, the hall's):
      8..10, 328..330 AFTER / 348..350 on the eve) are the gatehouse's west wall, a third each. They hang in the hinge
      doorways like any door, and in the row: three frames flush in id's line 409, HL's east wall (gate_row; ROW0 107:
      127..129 AFTER / 147..149 on the eve). The gatehouse (gatehouse(): The Chasm's dress, off corridor 50, so of The
-     Chasm, one place at war) has the picture that breaks when the leaves hang out of order, and the gate's posts
+     Chasm, at war at both hours) has the picture that breaks when the leaves hang out of order, and the gate's posts
      (hinge.zs). The tenant (hinge.zs TenantTick, rule T): the three in order and no tenant alive, a spider mastermind
      comes through the gate into HL and stays there. The burst wall (burst_wall: id's line 827, HL's east wall south
      of the row's niche): AFTER a hole (HOLE_TAG) into the pocket (POCKET) exactly while a tenant lives in HL on the
@@ -152,9 +154,13 @@ TRIGGERS = {296: "the gun line for closet 6", 255: "the gun line for closet 15",
             98: "the walked line for pod 112", 103: "the walked line for pod 116",
             602: "the walked lines for door 140 (in 119)", 603: ""}
 TELEPORTS = (903, 904, 905, 907, 1011)              # the monsters' four and the player's one: inert on the eve
-LIFTS = {590: 177, 855: 177, 946: 59, 592: 176}     # id's lifts' lines (592 walked over): working at both times
-BLOCK25 = (821, 822, 823, 824)   # id's switches round the block 25 in 24 (lower it): working at both times
-LIFT_SECTORS = (177, 59, 176, 25)    # (the parts check takes their floors as meeting any floor)
+# id's lifts' lines (592 walked over): working AFTER; inert on the eve (Vadim, 2026-12-08, from play: their faces there
+# are plain wallpaper, an invisible switch; they lead only to id's secret closets, the low passage and 176's dead end,
+# and the eve counts no secrets), their floors as the map starts them
+LIFTS = {590: 177, 855: 177, 946: 59, 592: 176}
+BLOCK25 = (821, 822, 823, 824)   # id's switches round the block 25 in 24 (lower it): working at both times (the eve: HOIST)
+LIFT_SECTORS = (177, 59, 176, 25)    # id's lifts (the parts check AFTER takes their floors as meeting any floor)
+EVE_LIFT_SECTORS = (25,)         # ... on the eve only the block 25's
 NIGHT_DOOR_TAG = 960             # sector 152's tag AFTER (10960): its inner face 786 opens it by tag
 SEAM = (786, (-1664, -736), (-1600, -736))     # 786 as trim() turns it (front 152): its first vertex, its second
 # the passage: north from door 152 over 149's place, then west to the night room's south wall (x1, y1, x2, y2); it
@@ -323,10 +329,13 @@ def dead_switch(p):
 
 
 def eve_house(p):
-    """The eve's machinery: every door open, every trigger and teleporter inert, nothing that hurts; the lifts work."""
+    """The eve's machinery: every door open, every trigger, teleporter and lift (LIFTS) inert, nothing that hurts; the
+    block 25 works (the eve's HOIST)."""
     for i in TRIGGERS:
         p.set_line(i, None)
     for i in TELEPORTS:
+        p.set_line(i, None)
+    for i in LIFTS:
         p.set_line(i, None)
     no_damage(p)
     EVE_NOTES.clear()
@@ -345,8 +354,8 @@ def eve_house(p):
             what = f"open (ceiling {p.sectors[s]['heightceiling']})" + (f"; its trigger{'s' if len(lines) > 1 else ''} "
                                                                          f"{lines} inert" if lines else "")
         EVE_NOTES.append(f"{s}: {what}")
-    EVE_NOTES.append(f"teleporters {list(TELEPORTS)} inert; lifts by lines {sorted(LIFTS)} and the block 25 (lines "
-                     f"{list(BLOCK25)}) working")
+    EVE_NOTES.append(f"teleporters {list(TELEPORTS)} inert; lifts by lines {sorted(LIFTS)} inert (sectors "
+                     f"{sorted(set(LIFTS.values()))} as the map starts them); the block 25 (lines {list(BLOCK25)}) working")
     p.notes.append("the eve's shut sectors: " + "; ".join(EVE_NOTES))
 
 
@@ -515,9 +524,10 @@ def hall_side(p, eve):
 def walk_graph(p, eve):
     """Where the player walks in piece p, one way each: {sector: {sector}} (NR for the night room beyond the seam).
     A two-sided line that is not blocking, its opening 56 or more, a step up of 24 or less (a drop either way); the
-    hinge doorways shut; a lift's floor meets any floor. AFTER every other door of id's open (but door 148 from XB,
+    hinge doorways shut; a lift's floor meets any floor (on the eve only the block 25 is one: EVE_LIFT_SECTORS). AFTER every other door of id's open (but door 148 from XB,
     ONE_WAY), and id's teleporter 1011."""
     hinge = {d["sector"] for d in DOORS.values()}
+    lifts = EVE_LIFT_SECTORS if eve else LIFT_SECTORS
 
     def fc(s):
         S = p.sectors[s]
@@ -538,7 +548,7 @@ def walk_graph(p, eve):
                 continue
             fu, cu = fc(u)
             fv, cv = fc(v)
-            lift = u in LIFT_SECTORS or v in LIFT_SECTORS
+            lift = u in lifts or v in lifts
             if cv - fv < OPENING or cu - fu < OPENING:
                 continue
             if not lift and (fv - fu > STEP or min(cu, cv) - max(fu, fv) < OPENING):
@@ -638,8 +648,9 @@ def chasm(wadf, xl, eve):
     nukage, and one of the same kind in each lava pit, brings the player to corridor 50. The same at both times (PLAN.md,
     "MAP27: The Chasm at war at both hours, one place", 2026-12-06): id's monsters (tenants(): skills 1 and 2 have
     skill 3's) and items, the nukage and lava as id made them, id's lines that raise the pits, id's secret; id's look.
-    The two copies are kept in step as one place by map27.zs (Map27: what is killed, taken, raised or found in one is so
-    in the other; the copy at the time the player is not in is held still), and its tenants are kept in it there
+    The eve's copy is The Chasm ten years before AFTER's (map27.zs, Map27: what is killed, taken, raised, spent or found
+    on the eve is so AFTER, a tenant killed there lying AFTER as an old corpse; nothing done AFTER reaches back; each
+    copy's tenants live by themselves at both hours), and its tenants are kept in it there
     (blockmonsters on the leaves' far sides in the gatehouse and on the far doorway's frame, and AjarSense does not lead
     them through)."""
     k = EVE_C if eve else AFTER_C

@@ -3,8 +3,11 @@
 // piece is a top lying flat, a front, a back and ends standing upright with fixed directions, and the small things on
 // it free sprites turning to the eye (the store's workbench's technique, tools/store27.zs, made general: these are in
 // the package always, as eve27.zs's are).
-//   args[0]  the part's picture: sprite AJEP, AJEQ, AJER by args[0] / 26, frame args[0] % 26 (gfx_eve27body.PARTS)
+//   args[0]  the part's picture: sprite AJEP, AJEQ, AJER, AJET, AJEW by args[0] / 26, frame args[0] % 26
+//            (gfx_eve27body.PARTS)
 //   args[1]  its scale in hundredths (0: as drawn)
+//   args[2]  its width alone in hundredths (0: as args[1]): a picture that is the same down every column stretched to
+//            a length (the boiler house's feed along a wall, a rail; eve27.pipe_run, rail)
 // Its foot (a flat one: its middle) stands at its height over the floor (the thing's UDMF height). Masked, lit by its
 // sector; not shot, no tid, counted for nothing, in nobody's way (the piece's solid part is AjarEve27Solid, unseen).
 class AjarEve27Part : Actor            // a thing standing free, turning to the eye (a lamp, a mug, the urn)
@@ -27,15 +30,18 @@ class AjarEve27Part : Actor            // a thing standing free, turning to the 
 	Sprites:           // only so that these sprites are loaded
 		AJEQ A -1;
 		AJER A -1;
+		AJET A -1;
+		AJEW A -1;
 		Stop;
 	}
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		static const name sprs[] = { 'AJEP', 'AJEQ', 'AJER' };     // (gfx_eve27body.SPRS)
+		static const name sprs[] = { 'AJEP', 'AJEQ', 'AJER', 'AJET', 'AJEW' };     // (gfx_eve27body.SPRS)
 		sprite = GetSpriteIndex(sprs[clamp(args[0] / 26, 0, sprs.Size() - 1)]);
 		frame = args[0] % 26;
 		if (args[1] > 0) Scale = (args[1] / 100., args[1] / 100.);
+		if (args[2] > 0) Scale.X = args[2] / 100.;
 	}
 }
 
