@@ -27,7 +27,7 @@
 class SpecTest : EventHandler
 {
 	const OFF = 4096;
-	const DEBUG = 1;
+	const DEBUG = 0;            // 1: the bait's state and the player's speed every second
 	const FOOT = 10;            // on foot
 	const STEP = 12;            // a step aside
 	const LATER = 150;          // the valve shut this long after its turner reaches it (T1); opened again 300 later
@@ -430,7 +430,7 @@ class SpecTest : EventHandler
 			int cost = killed ? hp0 : hp0 - mo.health;
 			resW.Push(atW2 ? 2 : 1); resOpen.Push(done ? t - t0 : -1); resCost.Push(cost); resKilled.Push(killed ? 1 : 0);
 			Info(String.Format("bait W%d run %d: %s, health %d (rockets fired %d)", atW2 ? 2 : 1, trial % 10 + 1,
-				done ? String.Format("opened and %s at %.1f s", atW2 ? "through" : "opened", (t - t0) / 35.) : killed ? "killed" : "not opened in 30 s",
+				done ? String.Format("%s at %.1f s", atW2 ? "opened and through" : "opened", (t - t0) / 35.) : killed ? "killed" : "not opened in 30 s",
 				killed ? -hp0 : -cost, keeper.firedRec - trialFired));
 			trial++;
 			t0 = 0;
@@ -472,27 +472,29 @@ class SpecTest : EventHandler
 		{
 			int t1 = ThrowAt(0, 0), t2 = ThrowAt(0, 1);
 			OutOfTheBox(mo, key);
-			if (Leg(1, key) && keeper.starved && o > t1 && To(mo, (384, 850))) Next();
-			if (Leg(2, key) && To(mo, (384, 944))) { cellAt = o; Next(); }
-			if (Leg(3, key) && o > t1 + 150) Next();
-			Leg2(mo, 4, key, (384, 1060));
-			Leg2(mo, 5, key, (150, 1280));
-			if (Leg(6, key)) To(mo, (40, 1280));
+			Leg2(mo, 1, key, (40, 620));            // (out of go 3's way from the box)
+			if (Leg(2, key) && keeper.starved && o > t1 && To(mo, (384, 850))) Next();
+			if (Leg(3, key) && To(mo, (384, 944))) { cellAt = o; Next(); }
+			if (Leg(4, key) && o > t1 + 150) Next();
+			Leg2(mo, 5, key, (384, 1060));
+			Leg2(mo, 6, key, (150, 1280));
+			if (Leg(7, key)) To(mo, (40, 1280));
 		}
 		if (g == 3)
 		{
 			int t1 = ThrowAt(0, 0);
 			AjarGhost e = Self(0), e2 = Self(1);
-			// (out of the box once W1 is open and go 1's self through it; by go 2's self, which waits by time door 1)
-			if (Leg(0, key) && w1.blown && e && e.pos.x > 800 && To(mo, (40, 600))) Next();
+			// (out of the box once W1 is open and go 1's self through it)
+			if (Leg(0, key) && w1.blown && e && e.pos.x > 800 && To(mo, (40, 736))) Next();
 			Leg2(mo, 1, key, (740, 300));
 			if (Leg(2, key) && w1.IsOpen() && To(mo, (750, 300))) Next();
 			Leg2(mo, 3, key, (840, 300));
 			if (Leg(4, key) && e && InThen(e) && th.ot > legAt + 35 && To(mo, (1000, 352))) Next();
 			if (Leg(5, key) && (!InThen(mo) ? To(mo, (1100, 352)) : true)) Next();
-			Leg2(mo, 6, key, (1000, OFF + 352));
-			Leg2(mo, 7, key, (920, OFF + 260));
-			if (Leg(8, key) && o > t1 && cause.setting == 1 && e2 && keeper.InCell(e2.pos.xy))
+			Leg2(mo, 6, key, (1000, OFF + 380));    // (round the tank's north side, clear of go 1's self at the valve)
+			Leg2(mo, 7, key, (840, OFF + 380));
+			Leg2(mo, 8, key, (840, OFF + 220));
+			if (Leg(9, key) && o > t1 && cause.setting == 1 && e2 && keeper.InCell(e2.pos.xy))
 			{
 				Check("go3InKBeforeT1", InThen(mo) && !th.paradox, String.Format("ot %d T1 %d", o, t1));
 				cause.Activate(mo);
