@@ -174,14 +174,15 @@ class AjarStudy27Log : AjarStudy27PartFlat     // the log page lying on the desk
 		-NOBLOCKMAP
 		-NOINTERACTION
 	}
-	// the log's entries; broken into lines for the screen only
+	// the log's entries; broken into lines for the screen only. The fourth since 2026-12-08 (The Chasm shares our clock,
+	// map27.zs; it said "It has no date of ours."): a first wording, Vadim's to change.
 	clearscope static string Entry(int k)
 	{
 		static const string entries[] = {
 			"Door 5. Test 1. Two clocks set together.\nOne carried through and kept there an hour.\nBrought back, they agree.",
 			"Test 2. The ten-year door moves the clock\nten years. This door does not move it at all.",
 			"Test 3. Four hundred yards of line paid out\nthrough it. The line is not in the house,\nnor under it.",
-			"So: not another year. Another place.\nIt has no date of ours."
+			"So: not another year. Another place.\nThe same day there as here."
 		};
 		return entries[k % entries.Size()];
 	}

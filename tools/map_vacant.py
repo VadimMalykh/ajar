@@ -24,8 +24,9 @@ Refueling Base twice, at two times of then.zs (ajarthen.Times(before=True, old=T
     (BIGDOOR1). The Flip is GREEN and PINK (its own pictures, gfx_hinge.make_flip's MAP27 set).
   NOW (the AjarThen thing's own time, at x 0) has nothing.
   The Chasm (chasm(): MAP24's ledge cavern behind doorway 3 by a leaf, or the gate) is sewn in at both times, north of each house, and
-  is not of either time (PLAN.md, "MAP27: The Chasm at war at both hours, one place", 2026-12-06): Doom's at both, the
-  two copies the same (id's tenants, items, nukage, lava, secret and lines), kept in step as one place by map27.zs.
+  shares our clock (PLAN.md, "MAP27: The Chasm at war at both hours, one place", 2026-12-06; Vadim, 2026-12-08: the
+  eve's copy is The Chasm ten years before AFTER's): Doom's at both, the two copies the same (id's tenants, items,
+  nukage, lava, secret and lines); what is done in it on the eve is so AFTER (map27.zs), nothing AFTER reaches back.
 
 The doors (hinge door n: AjarDoor args[1] HINGE, args[0] its far side FAR0 + n; hinge.zs). Since the second version's
 stage (a) (PLAN.md, "MAP27, the second version, stage (a): the Flip door, doorway 2 walled", 2026-12-07) the Flip in
@@ -52,7 +53,7 @@ place of doors 1 and 2 (GREEN, the store's, and PINK, the hall's):
      8..10, 328..330 AFTER / 348..350 on the eve) are the gatehouse's west wall, a third each. They hang in the hinge
      doorways like any door, and in the row: three frames flush in id's line 409, HL's east wall (gate_row; ROW0 107:
      127..129 AFTER / 147..149 on the eve). The gatehouse (gatehouse(): The Chasm's dress, off corridor 50, so of The
-     Chasm, one place at war) has the picture that breaks when the leaves hang out of order, and the gate's posts
+     Chasm, at war at both hours) has the picture that breaks when the leaves hang out of order, and the gate's posts
      (hinge.zs). The tenant (hinge.zs TenantTick, rule T): the three in order and no tenant alive, a spider mastermind
      comes through the gate into HL and stays there. The burst wall (burst_wall: id's line 827, HL's east wall south
      of the row's niche): AFTER a hole (HOLE_TAG) into the pocket (POCKET) exactly while a tenant lives in HL on the
@@ -638,8 +639,9 @@ def chasm(wadf, xl, eve):
     nukage, and one of the same kind in each lava pit, brings the player to corridor 50. The same at both times (PLAN.md,
     "MAP27: The Chasm at war at both hours, one place", 2026-12-06): id's monsters (tenants(): skills 1 and 2 have
     skill 3's) and items, the nukage and lava as id made them, id's lines that raise the pits, id's secret; id's look.
-    The two copies are kept in step as one place by map27.zs (Map27: what is killed, taken, raised or found in one is so
-    in the other; the copy at the time the player is not in is held still), and its tenants are kept in it there
+    The eve's copy is The Chasm ten years before AFTER's (map27.zs, Map27: what is killed, taken, raised, spent or found
+    on the eve is so AFTER, a tenant killed there lying AFTER as an old corpse; nothing done AFTER reaches back; each
+    copy's tenants live by themselves at both hours), and its tenants are kept in it there
     (blockmonsters on the leaves' far sides in the gatehouse and on the far doorway's frame, and AjarSense does not lead
     them through)."""
     k = EVE_C if eve else AFTER_C

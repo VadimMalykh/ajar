@@ -31,8 +31,8 @@
 //      into The Chasm through the Flip and swapped into the far doorway (The Chasm opens onto its gatehouse), the Flip
 //      swapped back (hung again: onto the hall); every pad at both times to corridor 50; a fall into each lava pit at
 //      both times to its pad (it hurts at both); the nukage hurts at both times; AFTER id's line 1093 raising pit 54,
-//      its ring and pad with it, and the eve's pit 54 with them (one place: map27.zs). At the start the eve's Chasm as
-//      AFTER's.
+//      its ring and pad with it, and the eve's pit 54 left as it was (The Chasm on our clock: nothing done AFTER reaches
+//      back to the eve, map27.zs). At the start the eve's Chasm as AFTER's.
 //   7  the model's shortest secret way out from the first tic (fourteen door moves and the lever): the ten-year door;
 //      the Flip from XA hung in the bare doorway (onto the store); the middle leaf from the store; the leaf into the
 //      bare doorway taking the Flip, the Flip into it again taking the leaf (onto the hall); the leaf into the row; the
@@ -79,16 +79,23 @@
 //      again, loaded: as saved (side, next, faces at both times), and hung once more it turns on.
 //  16  the Flip's views (tools/smoke_MAP27_16.cfg takes the screenshots).
 //   9  views (tools/smoke_MAP27_9.cfg takes the screenshots).
-//  11  The Chasm at war at both hours, one place (map27.zs; run at skill 2 and 4: EXTRA="+skill 1", "+skill 3"): its
-//      tenants for the skill at both times, paired, counted once; the live copy the player's time, the other asleep
-//      where its twin stands; on the eve they wake and fire at him; 20 s just inside the house's side of The Chasm's
-//      door and of a door hung in the far doorway, at each time: no tenant in the house, none led, none pushed through
-//      by script, shots across both ways; a kill on the eve dead AFTER (counted once, his), an item taken on the eve
-//      gone AFTER, pit 54 raised on the eve raised AFTER, the nukage and the lava hurt on the eve; a kill AFTER dead on
-//      the eve; all killed, the exit's door fetched from the far platform and carried out into the octagon.
+//  11  The Chasm at war at both hours, on our clock (map27.zs; run at skill 2 and 4: EXTRA="+skill 1", "+skill 3"; the
+//      eve's Chasm is AFTER's ten years before): its tenants for the skill at both times, paired, counted once; each
+//      copy's on its own (none asleep, none moved by the other's); on the eve they wake and fire at him while AFTER's
+//      stand as id left them; what the ledges' lines raise and spend on the eve is so AFTER; 20 s just inside the
+//      house's side of The Chasm's door and of a door hung in the far doorway, at each time: no tenant in the house,
+//      none led, none pushed through by script, shots across both ways; a cacodemon killed on the eve over a pit: its
+//      twin AFTER gone at once, counted once for him, one old corpse (then.zs's) AFTER where the eve's came to rest, no
+//      fresh corpse AFTER; a lost soul killed on the eve: nothing AFTER; an item taken on the eve gone AFTER and counted;
+//      one taken AFTER still on the eve (taken there too, not counted again); a save and a load (tools/smoke_MAP27_11.cfg)
+//      keep it and undo a kill made since the save; after the load that tenant killed AFTER: its twin on the eve alive,
+//      unhurt, where it was; killed on the eve too: the fresh corpse AFTER gives way to an old one, the count as it was;
+//      pit 25 raised AFTER (its line set off by script) not on the eve, its line live there; pit 54 raised on the eve
+//      (line 1093 walked) raised AFTER; every raised sector and spent line forward only; the rest killed on the eve,
+//      nothing of them AFTER; the exit's door fetched from the far platform and carried out into the octagon.
 //  12  The Chasm at war, views (tools/smoke_MAP27_12.cfg): from the octagon through the left leaf onto the gatehouse,
 //      from the gatehouse's passage into corridor 50 with its tenants in sight on the eve, the same after a kill on the
-//      eve, the same spot AFTER with the corpse.
+//      eve, the same spot AFTER with its old corpse (then.zs's).
 //  10  The Chasm's own music at both hours (map27.zs, classic.zs): on the eve The Chasm's door hung in doorway 3 and
 //      walked through: MAP24's music at the step; out, in and out again: the change at once each way; AFTER through
 //      doorway 3's old self: MAP24's at the step in, the house's at the step out; put into the cavern by script: MAP24's;
@@ -1353,7 +1360,7 @@ class Map27Test : HingeTest
 			}
 		}
 	}
-	double zPit, zRing, zPad;
+	double zPit, zRing, zPad, zEve54;
 	void Chasm(Actor mo)
 	{
 		if (At())
@@ -1468,13 +1475,13 @@ class Map27Test : HingeTest
 		if (At()) { PoseK(mo, 1, -2400, -200, 0); mo.A_SetHealth(100); }
 		if (Seg(100) && tt == 99) { Check("afterNukageHurts", mo.health < 100 && mo.health > 0 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); mo.A_SetHealth(100); mo.player.cheats |= CF_GODMODE; }
 		// AFTER id's line 1093 (the ledge's corner by pit 54) raises the pit to the ledges: its ring and pad with it; the
-		// eve's pit 54 with it (one place: map27.zs)
-		if (At()) { PoseK(mo, 1, -1916, -1180, 270); Path("-1916,-1240", 1, true); }
+		// eve's pit 54 and its line 1093 as they were (The Chasm on our clock: AFTER does not reach back, map27.zs)
+		if (At()) { zEve54 = FZ(Tagged27(40031)); PoseK(mo, 1, -1916, -1180, 270); Path("-1916,-1240", 1, true); }
 		if (Seg(100) && tt == 99)
 		{
 			zPit = FZ(Tagged27(30031)); zRing = FZ(Tagged27(30602)); zPad = FZ(Tagged27(30612));
 			Check("after1093RaisesPit54WithItsPad", zPit > -500 && abs(zRing - zPit) < 0.5 && zPad >= zPit - 0.5, String.Format("pit %.0f ring %.0f pad %.0f", zPit, zRing, zPad));
-			Check("after1093RaisesTheEvesPit54Too", abs(FZ(Tagged27(40031)) - zPit) < 0.5 && !Raiser54Live(1) && !Raiser54Live(2), String.Format("the eve's pit %.0f; AFTER's %.0f", FZ(Tagged27(40031)), zPit));
+			Check("after1093LeavesTheEvesPit54", abs(FZ(Tagged27(40031)) - zEve54) < 0.5 && zEve54 < zPit - 100 && !Raiser54Live(1) && Raiser54Live(2), String.Format("the eve's pit %.0f (was %.0f); AFTER's %.0f; line 1093 live AFTER %d, on the eve %d", FZ(Tagged27(40031)), zEve54, zPit, Raiser54Live(1), Raiser54Live(2)));
 		}
 		if (Seg(1200) && tt == 1199)
 		{
@@ -1482,10 +1489,12 @@ class Map27Test : HingeTest
 			Sector pd = Tagged27(30612);
 			int tele = 0;
 			for (int i = 0; i < pd.lines.Size(); i++) if (pd.lines[i].special == 70) tele++;
+			// (the eve's pad: still at work, its pit not raised: AFTER does not reach back)
 			Sector pe = Tagged27(40612);
-			for (int i = 0; i < pe.lines.Size(); i++) if (pe.lines[i].special == 70) tele++;
-			Check("pit54RaisedPadDone", abs(zPit) < 0.5 && abs(zRing) < 0.5 && abs(zPad) < 0.5 && abs(FZ(pe)) < 0.5 && tele == 0 && lv.padsOff == 2,
-				String.Format("pit %.0f ring %.0f pad %.0f; pad lines still teleporting %d; pads done %d; flats %s %s %s", zPit, zRing, zPad, tele, lv.padsOff,
+			int teleE = 0;
+			for (int i = 0; i < pe.lines.Size(); i++) if (pe.lines[i].special == 70) teleE++;
+			Check("pit54RaisedPadDone", abs(zPit) < 0.5 && abs(zRing) < 0.5 && abs(zPad) < 0.5 && tele == 0 && teleE > 0 && FZ(pe) < -100 && lv.padOff[2] && !lv.padOff[5] && lv.padsOff == 1,
+				String.Format("pit %.0f ring %.0f pad %.0f; pad lines still teleporting %d (the eve's %d, its pad at %.0f); pads done %d; flats %s %s %s", zPit, zRing, zPad, tele, teleE, FZ(pe), lv.padsOff,
 				TexMan.GetName(Tagged27(30031).GetTexture(Sector.floor)), TexMan.GetName(Tagged27(30602).GetTexture(Sector.floor)), TexMan.GetName(pd.GetTexture(Sector.floor))));
 		}
 		if (At()) { PoseK(mo, 1, -1476, -992, 180); Path("-1620,-992", 1, true); }
@@ -2231,7 +2240,7 @@ class Map27Test : HingeTest
 		cur = 20 + 70 * 30 + 30;
 	}
 
-	// === MODE=11: The Chasm at war at both hours, one place (map27.zs; run at skill 2, +skill 1, and 4, +skill 3) =====
+	// === MODE=11: The Chasm at war at both hours, on our clock (map27.zs; run at skill 2, +skill 1, and 4, +skill 3) ==
 	// The Chasm's tenants are not held (Setup); the player goes about in buddha mode (hurt, never killed) where a check
 	// is after the tenants' fire, else god mode and NOTARGET as in every mode.
 	Actor Tenant(int k, int i) { return k ? lv.monE[i] : lv.monA[i]; }
@@ -2370,12 +2379,155 @@ class Map27Test : HingeTest
 		}
 	}
 	Actor victim;
-	int victimPair, killsWas, pKillsWas;
+	int victimPair, cacoPair, killsWas, pKillsWas, foundWas, pFoundWas, oldWas, freshWas, twinWas;
+	bool vCorpse, countsAfter;
 	Inventory taken;
 	string takenName;
-	int takenPair;
-	class<Inventory> takenAmmo;
+	int takenPair, takenPair2;
+	Vector3 eveItemAt;
 	bool heard;     // his gun heard (SoundAlert every 20 tics): what wakes id's tenants in id's Chasm too
+	Array<double> stX, stY;               // AFTER's tenants where they stood at the start, by pair
+	Array<int> stHp;                      // ... their health
+	Array<double> secZA, secZE;           // the sectors id's lines raise: their floors at the start, AFTER and the eve
+	double zE54;
+	int afterPair, eHp;
+	Vector3 eAt;
+	// a pair whose two tenants live (of class cls, if given), -1 none
+	int LivePair(class<Actor> cls = null)
+	{
+		for (int i = 0; i < lv.monA.Size(); i++)
+		{
+			Actor a = lv.monA[i], e = lv.monE[i];
+			if (a && e && a.health > 0 && e.health > 0 && (!cls || e is cls)) return i;
+		}
+		return -1;
+	}
+	// does a monster of a's kind leave a corpse (then.zs OldCorpse's own test: its Death ends on a frame that lasts)?
+	static bool LeavesCorpse(Actor a)
+	{
+		if (!a) return false;
+		State s = a.FindState("Death");
+		for (int k = 0; s && s.Tics != -1 && k < 64; k++) s = s.NextState;
+		return s != null;
+	}
+	// then.zs's old corpses: of the monster `who`; and all lying in The Chasm AFTER
+	int OldCorpsesOf(Actor who)
+	{
+		if (!who) return 0;
+		int n = 0;
+		let ti = ThinkerIterator.Create("AjarThenCorpse");
+		AjarThenCorpse c;
+		while (c = AjarThenCorpse(ti.Next())) if (c.who == who) n++;
+		return n;
+	}
+	int OldCorpsesAfter()
+	{
+		int n = 0;
+		let ti = ThinkerIterator.Create("AjarThenCorpse");
+		AjarThenCorpse c;
+		while (c = AjarThenCorpse(ti.Next())) if (InChasm(c, 1)) n++;
+		return n;
+	}
+	// fresh corpses (monsters dead in their own time) in The Chasm AFTER
+	int FreshAfter()
+	{
+		int n = 0;
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.bIsMonster && a.health <= 0 && InChasm(a, 1)) n++;
+		return n;
+	}
+	// the old corpse AFTER of the eve's tenant `who` (pair `pair`): with `corpse`, one of then.zs's (its kind, its last
+	// death frame) at the twin of `at` (where the eve's came to rest), at its height or on AFTER's floor there if that
+	// is higher; without, none
+	bool OldOk(Actor who, int pair, bool corpse, Vector3 at)
+	{
+		AjarThenCorpse c = pair >= 0 ? lv.oldA[pair] : null;
+		if (!corpse) return !c && OldCorpsesOf(who) == 0;
+		if (!c || !who || c.who != who || OldCorpsesOf(who) != 1) return false;
+		Vector2 p = at.xy - (SHIFT, 0);
+		return (c.pos.xy - p).Length() < 1 && abs(c.pos.z - max(at.z, FloorAt(p))) < 1 && TimeOf(c) == AjarHinge.AFTER && InChasm(c, 1) && c.sprite == who.sprite && c.frame == who.frame && !c.bSolid;
+	}
+	string OldS(int pair)
+	{
+		AjarThenCorpse c = pair >= 0 ? lv.oldA[pair] : null;
+		if (!c) return "no old corpse AFTER";
+		Vector2 p = c.pos.xy - K(0, 0, 1);
+		return String.Format("the old corpse AFTER at (%.0f,%.0f,%.0f) of MAP24 (AFTER's floor there %.0f), frame %d, of %s", p.x, p.y, c.pos.z, FloorAt(c.pos.xy), c.frame, c.who ? c.who.GetClassName() : 'none');
+	}
+	// the eve's corpse followed until it lies still (8 tics unmoved): restTic the tic it came to rest, restPos where.
+	// True once: 35 tics after it came to rest, or at the segment's last tic (n) if it never did (a lost soul: gone)
+	Vector3 restLast, restPos;
+	int restStill, restTic, restMoved;
+	bool restChecked;
+	void RestStart() { restStill = 0; restTic = 0; restMoved = 0; restChecked = false; restLast = (1e9, 0, 0); }
+	bool Rested(Actor e, int n)
+	{
+		if (e && !restTic)
+		{
+			if ((e.pos - restLast).Length() < 0.01 && e.vel.Length() < 0.01) restStill++;
+			else { restStill = 0; restMoved++; }
+			restLast = e.pos;
+			if (restStill == 8) { restTic = tic - 8; restPos = e.pos; }
+		}
+		if (restChecked) return false;
+		if ((restTic && tic == restTic + 35) || tt == n - 1) { restChecked = true; return true; }
+		return false;
+	}
+	string RestS(Actor e)
+	{
+		if (!e) return "the eve's tenant gone (no corpse)";
+		Vector3 p = restPos - (K(0, 0, 2), 0);
+		return restTic ? String.Format("the eve's corpse came to rest at (%.0f,%.0f,%.0f) of MAP24 after %d tics of moving", p.x, p.y, p.z, restMoved) : "the eve's corpse never lay still: " .. Where(e);
+	}
+	// AFTER's tenants as they stood at the start: not asleep, after no one, where they stood, unhurt (one gone because its
+	// twin died on the eve is as it should be)
+	bool AfterUntouched(out string off)
+	{
+		off = "";
+		for (int i = 0; i < lv.monA.Size(); i++)
+		{
+			Actor a = lv.monA[i];
+			if (!a) { if (!Map27.Dead(lv.monE[i])) off = off .. String.Format("pair %d gone AFTER, its twin alive on the eve; ", i); continue; }
+			double d = (a.pos.xy - (stX[i], stY[i])).Length();
+			if (a.bDormant || a.target || d > 1 || a.health != stHp[i])
+				off = off .. String.Format("pair %d: dormant %d, target %d, %.1f from where it stood, health %d (was %d); ", i, a.bDormant, a.target != null, d, a.health, stHp[i]);
+		}
+		return off == "";
+	}
+	// no tenant of copy k (0 AFTER, 1 the eve) asleep
+	bool NoneAsleep(int k)
+	{
+		for (int i = 0; i < lv.monA.Size(); i++) { Actor a = Tenant(k, i); if (a && a.health > 0 && a.bDormant) return false; }
+		return true;
+	}
+	// a pair of items both lying (counting AFTER: one that counts; else ammo), not a key, -1 none
+	int ItemPair(bool counting)
+	{
+		for (int i = 0; i < lv.itemA.Size(); i++)
+		{
+			Actor a = lv.itemA[i], e = lv.itemE[i];
+			if (!a || !e || Map27.Gone(a) || Map27.Gone(e) || a is "Key") continue;
+			if (counting ? a.bCountItem : a is "Ammo") return i;
+		}
+		return -1;
+	}
+	// he steps onto item x (as walking does: posed on it here, a step of 2 the next tic): low health, no armour and none of
+	// its ammo first, so that it is picked up whatever it is
+	void PoseOnItem(Actor mo, Actor x)
+	{
+		mo.A_SetHealth(50);
+		mo.TakeInventory("BasicArmor", 999);
+		if (x is "Ammo") mo.TakeInventory(Ammo(x).GetParentAmmo(), 999);
+		Pose(mo, x.pos.x, x.pos.y, 0);
+	}
+	string ItemS(Actor x, int t) { if (!x) return "gone"; Vector2 p = x.pos.xy - K(0, 0, t); return String.Format("%s at (%.0f,%.0f) of MAP24%s", x.GetClassName(), p.x, p.y, Inventory(x) && Inventory(x).owner ? " (owned)" : ""); }
+	// a save and a load in the middle (tools/smoke_MAP27_11.cfg saves on ajar_flipsave, loads on ajar_flipload; as MODE 10)
+	int p2, sKills, sOld, sFound, sPairs;
+	Vector3 sOldAt;
+	bool afterSave, loadDone;
+	transient bool warUnloaded;          // set before the save; false again from a load on (not in the save)
+	void KillQuiet(Actor a, Actor mo) { if (a && a.health > 0) { a.bDormant = false; a.DamageMobj(null, mo, a.health + 100, 'None'); } }     // (no inflictor: no thrust)
 	void War27(Actor mo)
 	{
 		if (heard && tic % 20 == 0) mo.SoundAlert(mo);
@@ -2392,22 +2544,33 @@ class Map27Test : HingeTest
 			for (int i = 0; i < monCount.Size(); i++) after += monCount[i];
 			Check("warCountedOnce", level.total_monsters == after && level.total_secrets == secretsAfter && secretsEve == 0,
 				String.Format("level: monsters %d (AFTER's %d, The Chasm's with them), secrets %d (AFTER's %d, the eve's %d), items %d", level.total_monsters, after, level.total_secrets, secretsAfter, secretsEve, level.total_items));
-			bool ok = true;
-			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monA[i].bDormant || !lv.monE[i].bDormant) ok = false;
-			Check("warAfterLiveTheEveAsleepAtStart", ok && lv.live == 0, Tenants27(0) .. " | " .. Tenants27(1));
+			// each copy's tenants on their own, as id's ambush monsters: none asleep, none after anyone, each where id put it
+			bool ok = lv.oldA.Size() == lv.monA.Size();
+			string off = "";
+			for (int k = 0; k < 2; k++)
+				for (int i = 0; i < lv.monA.Size(); i++)
+				{
+					Actor a = Tenant(k, i);
+					if (!a || a.health <= 0 || a.bDormant || a.target || (a.pos.xy - a.SpawnPoint.xy).Length() > 1 || lv.oldA[i]) { ok = false; off = off .. String.Format("%s pair %d; ", k ? "the eve's" : "AFTER's", i); }
+				}
+			for (int i = 0; i < lv.monA.Size(); i++) { stX.Push(lv.monA[i].pos.x); stY.Push(lv.monA[i].pos.y); stHp.Push(lv.monA[i].health); }
+			for (int i = 0; i < lv.secA.Size(); i++) { secZA.Push(FZ(lv.secA[i])); secZE.Push(FZ(lv.secE[i])); }
+			Check("warEachCopyOnItsOwnAtStart", ok, off .. Tenants27(0) .. " | " .. Tenants27(1));
+			Info(String.Format("The Chasm's items paired: %d; that count AFTER: %d", lv.itemA.Size(), CountingItems()));
 		}
-		// the left leaf hung in doorway 3 on the eve (taken in the study): the octagon onto the gatehouse, The Chasm's
+		// the left leaf hung in doorway 3 on the eve (taken in the study): the octagon onto the gatehouse, The Chasm's;
+		// nothing put to sleep or woken at the step, AFTER's as they were
 		if (At()) { PoseFront(mo, door[CH]); door[CH].Used(mo); }
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At())
 		{
 			Check("warChasmDoorInD3", door[CH].frame == F(EF + 3) && LinkedTo(EF + 3, EX + CH) && LinkedTo(EX + CH, EF + 3), SaidNow());
-			bool ok = true;
-			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monA[i] && lv.monE[i] && (!lv.monA[i].bDormant || lv.monE[i].bDormant)) ok = false;
-			Check("warTheEveLiveAfterAsleep", ok && lv.live == 1 && lv.switches == 1, Tenants27(1) .. " | " .. Tenants27(0));
+			string off;
+			bool ok = AfterUntouched(off);
+			Check("warNoneAsleepAtTheEve", ok && NoneAsleep(0) && NoneAsleep(1), off .. Tenants27(1) .. " | " .. Tenants27(0));
 		}
-		// they wake and fire at a player who steps in on the eve and goes out along the ledges past them, his gun heard
-		// (buddha mode: hurt, never killed)
+		// the eve's wake and fire at a player who steps in on the eve and goes out along the ledges past them, his gun
+		// heard (buddha mode: hurt, never killed); AFTER's meanwhile as id left them: the player is not at their hour
 		if (At()) { mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE); mo.player.cheats |= CF_BUDDHA; mo.A_SetHealth(300); heard = true; mo.bDontThrust = true; }     // (no thrust: a lost soul's blow does not knock the walker off a ledge)
 		Walk(mo, "warEveIntoTheChasm", EF + 3, EX + CH, 22);
 		GoK("warEveAlongTheLedges", GateToCorridor(CH) .. ";" .. Ledge(), 2, 1100, -2944, 448, 120);     // (onto the far platform: its tenants may stand in the way)
@@ -2415,100 +2578,24 @@ class Map27Test : HingeTest
 		{
 			int awake = 0;
 			for (int i = 0; i < lv.monA.Size(); i++) { Actor e = lv.monE[i]; if (e && e.target == mo && !e.InStateSequence(e.CurState, e.SpawnState)) awake++; }
-			// (AFTER's twin is set where the eve's stands once a tic, by map27.zs's WorldTick: it may be a tic behind, by
-			// the eve's last step and last wound)
-			bool held = true;
-			string off = "";
-			for (int i = 0; i < lv.monA.Size(); i++)
-			{
-				Actor a = lv.monA[i], e = lv.monE[i];
-				if (!a || !e || a.health <= 0) continue;
-				double d = (a.pos.xy - (e.pos.xy - (SHIFT, 0))).Length();
-				if (!a.bDormant || a.target || d > e.vel.xy.Length() + 0.5 || a.health < e.health)
-				{
-					held = false;
-					off = off .. String.Format("pair %d: dormant %d, target %d, %.1f from its twin's place (its speed %.1f), health %d / %d; ", i, a.bDormant, a.target != null, d, e.vel.xy.Length(), a.health, e.health);
-				}
-			}
+			string off;
+			bool ok = AfterUntouched(off);
 			Check("warEveTenantsWake", awake > 0, String.Format("%d after him; ", awake) .. Tenants27(1));
 			Check("warEveTenantsFire", Fire(1) > 0, String.Format("their missiles and blows at him: %d; his health %d", Fire(1), mo.health));
-			Check("warAfterHeldMeanwhile", held && Fire(0) == 0, String.Format("their fire %d; ", Fire(0)) .. off .. "AFTER's: " .. Tenants27(0));
+			Check("warAfterUntouchedMeanwhile", ok && Fire(0) == 0, String.Format("their fire %d; ", Fire(0)) .. off .. "AFTER's: " .. Tenants27(0));
 			heard = false;
 			mo.bDontThrust = false;
 		}
 		// the nukage and the lava (pit 54) hurt on the eve
 		if (At()) { Info(String.Format("the pits on the eve: 63 at %.0f, 25 at %.0f, 54 at %.0f", FZ(Tagged27(40014)), FZ(Tagged27(40030)), FZ(Tagged27(40031)))); PoseK(mo, 2, -2400, -200, 0); mo.player.cheats &= ~(CF_GODMODE | CF_BUDDHA); mo.player.cheats |= CF_NOTARGET; Calm(mo); mo.A_SetHealth(100); }
 		if (Seg(100) && tt == 99) { Check("warEveNukageHurts", mo.health < 100 && mo.pos.z < -500, String.Format("health %d; ", mo.health) .. Where(mo)); mo.A_SetHealth(100); mo.player.cheats |= CF_GODMODE; }
-		PitFall(mo, "warEveLavaHurts", 2, -1916, -800, "-1880,-800;-1640,-935;-1608,-990", 300);     // (pit 54: the ledges' lines have raised 63 and 25)
-		// no tenant leaves by The Chasm's door, nor by a door hung in the far doorway; shots cross both
+		PitFall(mo, "warEveLavaHurts", 2, -1916, -800, "-1880,-800;-1640,-935;-1608,-990", 300);     // (pit 54)
+		if (At()) Info("id's raising lines (AFTER / the eve): " .. RaisersS());
+		// no tenant leaves by The Chasm's door, nor by a door hung in the far doorway; shots cross both; at each hour
 		KeptIn(mo, "warEveChasmDoor", 1, EF + 3, EX + CH);
 		if (At()) { PoseK(mo, 2, -2944, 448, 0); HangIn(flip, DK_E, mo); }
 		if (At()) Check("warFlipInDK", flip.frame == F(DK_E) && !h.carried && LinkedTo(DK_E, EX + 1) && LinkedTo(EX + 1, DK_E), Line_(DK_E));
 		KeptIn(mo, "warEveFarDoorway", 1, EX + 1, DK_E);
-		// a tenant killed on the eve (by the player): dead AFTER where it lies, counted once, for him
-		if (At())
-		{
-			victim = Alive(1, "Cacodemon");
-			if (!victim) victim = Alive(1);
-			victimPair = Pair(victim);
-			killsWas = level.killed_monsters; pKillsWas = mo.player.killcount;
-			PoseK(mo, 2, -1300, -768, 180);
-			if (victim) victim.DamageMobj(mo, mo, victim.health + 100, 'None');
-		}
-		if (Seg(70) && tt == 69)
-		{
-			Actor a = victimPair >= 0 ? lv.monA[victimPair] : null, e = victimPair >= 0 ? lv.monE[victimPair] : null;
-			bool lies = (!a && !e) || (a && e && (a.pos.xy - (e.pos.xy - (SHIFT, 0))).Length() < 1);
-			Check("warKilledOnTheEveDeadAfter", victim && (!e || e.health <= 0) && (!a || a.health <= 0) && lies && lv.twinKills >= 1,
-				String.Format("the eve's %s, AFTER's %s", e ? Where(e) .. String.Format(" hp %d", e.health) : "gone", a ? Where(a) .. String.Format(" hp %d", a.health) : "gone"));
-			Check("warKillCountedOnceForHim", level.killed_monsters == killsWas + 1 && mo.player.killcount == pKillsWas + 1,
-				String.Format("killed %d (was %d), his %d (was %d)", level.killed_monsters, killsWas, mo.player.killcount, pKillsWas));
-		}
-		// an item taken on the eve: gone AFTER
-		if (At())
-		{
-			taken = null; takenPair = -1;
-			for (int i = 0; i < lv.itemA.Size() && !taken; i++)
-			{
-				let e = Inventory(lv.itemE[i]);
-				if (e && !e.owner && e is "Ammo") { taken = e; takenPair = i; }
-			}
-			if (taken) { takenName = String.Format("%s at (%.0f,%.0f) of MAP24", taken.GetClassName(), taken.pos.x - KX - 2 * SHIFT, taken.pos.y - KY); takenAmmo = Ammo(taken).GetParentAmmo(); mo.TakeInventory(takenAmmo, 999); Pose(mo, taken.pos.x, taken.pos.y, 0); }
-		}
-		if (At()) mo.TryMove(mo.pos.xy + (2, 0), 0);        // (a step onto it picks it up, as walking does)
-		if (Seg(10) && tt == 9)
-		{
-			bool gone = takenPair >= 0 && !lv.itemE[takenPair] && !lv.itemA[takenPair];
-			Check("warItemTakenOnTheEveGoneAfter", takenPair >= 0 && mo.CountInv(takenAmmo) > 0 && gone && lv.twinTakes >= 1, takenName .. String.Format(": %d in hand", takenAmmo ? mo.CountInv(takenAmmo) : 0));
-		}
-		// a pit raised on the eve (id's line 1093): raised AFTER, the line spent at both times
-		if (At()) { Calm(mo); mo.player.cheats |= CF_GODMODE; PoseK(mo, 2, -1916, -1180, 270); Path("-1916,-1240", 2, true); }
-		if (Seg(100) && tt == 99)
-		{
-			double ze = FZ(Tagged27(40031)), za = FZ(Tagged27(30031));
-			Check("warPitRaisedOnTheEveRaisedAfter", ze > -500 && abs(ze - za) < 0.5 && !Raiser54Live(1) && !Raiser54Live(2), String.Format("pit 54 on the eve %.0f, AFTER %.0f; line 1093 live AFTER %d, on the eve %d", ze, za, Raiser54Live(1), Raiser54Live(2)));
-		}
-		if (Seg(1100) && tt == 1099)
-			Check("warPit54UpAtBothTimes", abs(FZ(Tagged27(40031))) < 0.5 && abs(FZ(Tagged27(30031))) < 0.5 && lv.padOff[2] && lv.padOff[5], String.Format("pit 54 on the eve %.0f, AFTER %.0f; its pad done AFTER %d, on the eve %d; pads done in all %d (pits 63, 25 AFTER at %.0f, %.0f, on the eve %.0f, %.0f)", FZ(Tagged27(40031)), FZ(Tagged27(30031)), lv.padOff[2], lv.padOff[5], lv.padsOff, FZ(Tagged27(30014)), FZ(Tagged27(30030)), FZ(Tagged27(40014)), FZ(Tagged27(40030))));
-		// AFTER, just inside The Chasm (put down there): what was done on the eve is so
-		if (At()) { Calm(mo); PoseAt(mo, AX + CH, 40, false); }
-		if (Seg(5) && tt == 4)
-		{
-			Actor a = victimPair >= 0 ? lv.monA[victimPair] : null;
-			Check("warAfterTheEvesKillLiesDead", victimPair >= 0 && (!a || a.health <= 0), a ? Where(a) : "gone (no corpse: a lost soul)");
-			Check("warAfterTheEvesItemGone", takenPair >= 0 && !lv.itemA[takenPair], "");
-			bool ok = true;
-			for (int i = 0; i < lv.monA.Size(); i++) { Actor x = lv.monA[i], e = lv.monE[i]; if (x && e && x.health > 0 && (x.bDormant || !e.bDormant)) ok = false; }
-			Check("warAfterLiveTheEveAsleep", ok && lv.live == 0 && lv.switches == 2, Tenants27(0) .. " | " .. Tenants27(1));
-		}
-		// a tenant killed AFTER: dead on the eve
-		if (At()) { victim = Alive(0); victimPair = Pair(victim); killsWas = lv.twinKills; if (victim) victim.DamageMobj(mo, mo, victim.health + 100, 'None'); }
-		if (Seg(35) && tt == 34)
-		{
-			Actor a = victimPair >= 0 ? lv.monA[victimPair] : null, e = victimPair >= 0 ? lv.monE[victimPair] : null;
-			Check("warKilledAfterDeadOnTheEve", victimPair >= 0 && (!a || a.health <= 0) && (!e || e.health <= 0) && lv.twinKills == killsWas + 1,
-				String.Format("AFTER's %s, the eve's %s (a lost soul leaves nothing)", a ? Where(a) : "gone", e ? Where(e) .. String.Format(" hp %d", e.health) : "gone"));
-		}
 		// AFTER: doorway 3 (The Chasm's door's old self, id's door, the yellow card's lock), held open while measured
 		if (At()) { mo.GiveInventory("YellowCard", 1); UseAt(mo, AF + 3, 32); }
 		if (Seg(40) && tt == 39) { HoldOpen(); mo.TakeInventory("YellowCard", 99); }
@@ -2516,14 +2603,248 @@ class Map27Test : HingeTest
 		KeptIn(mo, "warAfterChasmDoor", 0, AF + 3, AX + CH);
 		if (At()) Check("warAfterDKOntoTheStore", LinkedTo(DK_A, AX + 1) && LinkedTo(AX + 1, DK_A), Line_(DK_A) .. " | " .. Line_(AX + 1));
 		KeptIn(mo, "warAfterFarDoorway", 0, AX + 1, DK_A);
-		// the rest killed AFTER (by script): dead at both times
-		if (At()) { for (int i = 0; i < lv.monA.Size(); i++) { Actor a = lv.monA[i]; if (a && a.health > 0) a.DamageMobj(mo, mo, a.health + 100, 'None'); } }
-		if (Seg(70) && tt == 69)
+		// a cacodemon killed on the eve (by the player) over the pit by the ledges' corner, its twin AFTER alive: that twin
+		// gone at once, counted once, for him; its old corpse AFTER where the eve's comes to rest, no fresh corpse AFTER
+		if (At())
 		{
-			int left = 0;
-			for (int k = 0; k < 2; k++) for (int i = 0; i < lv.monA.Size(); i++) { Actor a = Tenant(k, i); if (a && a.health > 0) left++; }
-			Check("warAllDeadAtBothTimes", left == 0, Tenants27(0) .. " | " .. Tenants27(1));
-			Info(String.Format("kept in step: switches %d, kills %d, items %d, raises %d, lines spent %d, secrets %d; level kills %d of %d", lv.switches, lv.twinKills, lv.twinTakes, lv.twinRaises, lv.twinSpent, lv.twinSecrets, level.killed_monsters, level.total_monsters));
+			Calm(mo);
+			mo.player.cheats |= CF_GODMODE;
+			cacoPair = victimPair = LivePair("Cacodemon");
+			if (victimPair < 0) victimPair = LivePair();
+			victim = victimPair >= 0 ? lv.monE[victimPair] : null;
+			vCorpse = LeavesCorpse(victim);
+			killsWas = level.killed_monsters; pKillsWas = mo.player.killcount; oldWas = OldCorpsesAfter(); freshWas = FreshAfter(); twinWas = lv.twinKills;
+			PoseK(mo, 2, -1300, -768, 180);
+			if (victim)
+			{
+				Vector2 p = K(-1600, -896, 2);
+				victim.SetOrigin((p, 32), false);
+				victim.vel = (0, 0, 0);
+				Info(String.Format("the eve's %s (pair %d) set at (-1600,-896,32) of MAP24 over the floor at %.0f and killed; AFTER's %s", victim.GetClassName(), victimPair, FloorAt(p), Where(lv.monA[victimPair])));
+				KillQuiet(victim, mo);
+			}
+			RestStart();
+		}
+		if (Seg(2) && tt == 1)
+		{
+			Actor a = victimPair >= 0 ? lv.monA[victimPair] : null;
+			Check("warKilledOnTheEveTwinGoneAtOnce", victim && victim.health <= 0 && victimPair >= 0 && !a && lv.twinKills == twinWas + 1,
+				String.Format("the eve's %s hp %d, AFTER's %s", Where(victim), victim ? victim.health : 0, a ? Where(a) .. String.Format(" hp %d", a.health) : "gone"));
+			Check("warKillCountedOnceForHim", level.killed_monsters == killsWas + 1 && mo.player.killcount == pKillsWas + 1,
+				String.Format("killed %d (was %d), his %d (was %d)", level.killed_monsters, killsWas, mo.player.killcount, pKillsWas));
+		}
+		if (Seg(250) && Rested(victim, 250))
+			Check("warOldCorpseAfterWhereTheEvesCameToRest", vCorpse && restTic > 0 && OldOk(victim, victimPair, true, restPos) && OldCorpsesAfter() == oldWas + 1 && FreshAfter() == freshWas,
+				RestS(victim) .. "; " .. OldS(victimPair) .. String.Format("; old corpses AFTER %d (were %d), fresh corpses AFTER %d (were %d)", OldCorpsesAfter(), oldWas, FreshAfter(), freshWas));
+		// a lost soul killed on the eve (its twin AFTER alive): nothing of it AFTER, its kill counted
+		if (At())
+		{
+			victimPair = LivePair("LostSoul");
+			victim = victimPair >= 0 ? lv.monE[victimPair] : null;
+			killsWas = level.killed_monsters; oldWas = OldCorpsesAfter();
+			KillQuiet(victim, mo);
+		}
+		if (Seg(70) && tt == 69)
+			Check("warLostSoulKilledOnTheEveNothingAfter", victimPair >= 0 && !lv.monA[victimPair] && !lv.oldA[victimPair] && Map27.Dead(lv.monE[victimPair]) && OldCorpsesAfter() == oldWas && level.killed_monsters == killsWas + 1,
+				String.Format("pair %d: AFTER's %s, the eve's %s; old corpses AFTER %d (were %d); killed %d (was %d)", victimPair, victimPair >= 0 ? Where(lv.monA[victimPair]) : "-", victimPair >= 0 ? Where(lv.monE[victimPair]) : "-", OldCorpsesAfter(), oldWas, level.killed_monsters, killsWas));
+		// an item taken on the eve (one that counts AFTER, if there is one): gone AFTER, counted once for him
+		if (At())
+		{
+			takenPair = ItemPair(true);
+			if (takenPair < 0) takenPair = ItemPair(false);
+			taken = takenPair >= 0 ? Inventory(lv.itemE[takenPair]) : null;
+			countsAfter = takenPair >= 0 && lv.itemA[takenPair].bCountItem;
+			foundWas = level.found_items; pFoundWas = mo.player.itemcount;
+			takenName = ItemS(taken, 2);
+			if (taken) PoseOnItem(mo, taken);
+		}
+		if (At()) mo.TryMove(mo.pos.xy + (2, 0), 0);
+		if (Seg(10) && tt == 9)
+		{
+			bool gone = takenPair >= 0 && !lv.itemE[takenPair] && !lv.itemA[takenPair] && (!taken || taken.owner == mo);
+			int want = countsAfter ? 1 : 0;
+			Check("warItemTakenOnTheEveGoneAfter", gone && lv.twinTakes >= 1, takenName .. String.Format("; the eve's %s, AFTER's %s", takenPair >= 0 ? ItemS(lv.itemE[takenPair], 2) : "-", takenPair >= 0 ? ItemS(lv.itemA[takenPair], 1) : "-"));
+			Check("warItemTakenOnTheEveCountedOnce", level.found_items == foundWas + want && mo.player.itemcount == pFoundWas + want,
+				String.Format("AFTER's counts %d; found %d (was %d), his %d (was %d), of %d", countsAfter, level.found_items, foundWas, mo.player.itemcount, pFoundWas, level.total_items));
+			mo.A_SetHealth(100);
+		}
+		// an item taken AFTER: still on the eve, where it lay; taken there too, it is not counted again
+		if (At())
+		{
+			takenPair2 = ItemPair(true);
+			if (takenPair2 < 0) takenPair2 = ItemPair(false);
+			Actor a = takenPair2 >= 0 ? lv.itemA[takenPair2] : null;
+			countsAfter = a && a.bCountItem;
+			if (takenPair2 >= 0) eveItemAt = lv.itemE[takenPair2].pos;
+			foundWas = level.found_items;
+			takenName = ItemS(a, 1);
+			if (a) PoseOnItem(mo, a);
+		}
+		if (At()) mo.TryMove(mo.pos.xy + (2, 0), 0);
+		if (Seg(10) && tt == 9)
+		{
+			Actor a = takenPair2 >= 0 ? lv.itemA[takenPair2] : null, e = takenPair2 >= 0 ? lv.itemE[takenPair2] : null;
+			Check("warItemTakenAfterStillOnTheEve", takenPair2 >= 0 && Map27.Gone(a) && e && !Map27.Gone(e) && (e.pos - eveItemAt).Length() < 0.01 && level.found_items == foundWas + (countsAfter ? 1 : 0),
+				takenName .. String.Format(" taken AFTER: AFTER's %s, the eve's %s; found %d (was %d)", ItemS(a, 1), ItemS(e, 2), level.found_items, foundWas));
+			if (e) PoseOnItem(mo, e);
+			foundWas = level.found_items;
+		}
+		if (At()) mo.TryMove(mo.pos.xy + (2, 0), 0);
+		if (Seg(10) && tt == 9)
+		{
+			Actor e = takenPair2 >= 0 ? lv.itemE[takenPair2] : null;
+			Check("warItemTakenAgainOnTheEveCountedOnce", takenPair2 >= 0 && Map27.Gone(e) && level.found_items == foundWas, String.Format("the eve's %s; found %d (was %d before it)", ItemS(e, 2), level.found_items, foundWas));
+			mo.A_SetHealth(100);
+		}
+		// a save and a load: what the eve did AFTER is kept (the old corpse, the twin gone, the item gone); a kill on the
+		// eve made after the save is undone by the load; after it, a kill on the eve is carried AFTER as before
+		if (At())
+		{
+			Calm(mo);
+			PoseK(mo, 2, -1300, -768, 180);
+			sOldAt = (0, 0, 0);
+			if (cacoPair >= 0 && lv.oldA[cacoPair]) sOldAt = lv.oldA[cacoPair].pos;
+			sKills = level.killed_monsters; sOld = OldCorpsesAfter(); sFound = level.found_items; sPairs = lv.monA.Size();
+			p2 = LivePair("Cacodemon");
+			if (p2 < 0) p2 = LivePair();
+			Info(String.Format("saving: the eve's kill (pair %d) %s; to be killed after the save: pair %d, ", cacoPair, OldS(cacoPair), p2) .. (p2 >= 0 ? Where(lv.monE[p2]) : "none"));
+			CVar.FindCVar("ajar_flipsave").SetInt(1);
+			warUnloaded = true;
+		}
+		if (Seg(3000))
+		{
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 1 && !afterSave && warUnloaded)
+			{
+				afterSave = true;
+				if (p2 >= 0) KillQuiet(lv.monE[p2], mo);
+				Info("saved; since the save the eve's pair " .. p2 .. " killed: AFTER's twin " .. (p2 >= 0 && lv.monA[p2] ? "still there" : "gone") .. String.Format("; killed %d", level.killed_monsters));
+				CVar.FindCVar("ajar_flipload").SetInt(1);
+			}
+			if (!warUnloaded && !loadDone && ph == 2)
+			{
+				loadDone = true;
+				AjarThenCorpse c = cacoPair >= 0 ? lv.oldA[cacoPair] : null;
+				Check("warLoadKeepsWhatTheEveDid", c && (c.pos - sOldAt).Length() < 0.01 && !lv.monA[cacoPair] && OldCorpsesAfter() == sOld && level.found_items == sFound
+					&& takenPair >= 0 && !lv.itemA[takenPair] && !lv.itemE[takenPair] && lv.monA.Size() == sPairs && lv.oldA.Size() == sPairs,
+					OldS(cacoPair) .. String.Format(" (saved at (%.0f,%.0f,%.0f)); AFTER's twin %s; old corpses AFTER %d (saved %d); found %d (saved %d); pairs %d (saved %d)",
+					sOldAt.x - KX - SHIFT, sOldAt.y - KY, sOldAt.z, cacoPair >= 0 && lv.monA[cacoPair] ? "back" : "gone", OldCorpsesAfter(), sOld, level.found_items, sFound, lv.monA.Size(), sPairs));
+				Check("warLoadUndoesTheKillSinceTheSave", p2 >= 0 && lv.monA[p2] && lv.monA[p2].health > 0 && lv.monE[p2] && lv.monE[p2].health > 0 && !lv.oldA[p2] && level.killed_monsters == sKills,
+					String.Format("pair %d: AFTER's %s, the eve's %s; killed %d (saved %d)", p2, p2 >= 0 ? Where(lv.monA[p2]) : "-", p2 >= 0 ? Where(lv.monE[p2]) : "-", level.killed_monsters, sKills));
+				tic = cur - 1;      // (on at once to what follows)
+			}
+		}
+		// after the load (the pairs as saved): the tenant killed after the save (a cacodemon if one was left) is killed
+		// AFTER: its twin on the eve alive, unhurt, where it was, nothing counted for it there; then killed on the eve too:
+		// AFTER's fresh corpse gives way to the old one, the count as it was
+		if (At())
+		{
+			Calm(mo);
+			afterPair = p2;
+			Actor e = afterPair >= 0 ? lv.monE[afterPair] : null;
+			if (e) { eAt = e.pos; eHp = e.health; }
+			killsWas = level.killed_monsters; twinWas = lv.twinKills;
+			if (afterPair >= 0) { Info("killed AFTER: " .. Where(lv.monA[afterPair]) .. "; its twin on the eve " .. Where(e)); KillQuiet(lv.monA[afterPair], mo); }
+		}
+		if (Seg(40) && tt == 39)
+		{
+			Actor a = afterPair >= 0 ? lv.monA[afterPair] : null, e = afterPair >= 0 ? lv.monE[afterPair] : null;
+			Check("warKilledAfterAliveOnTheEve", afterPair >= 0 && Map27.Dead(a) && e && e.health > 0 && e.health == eHp && (e.pos - eAt).Length() < 1 && !e.bDormant && !lv.oldA[afterPair] && lv.twinKills == twinWas && level.killed_monsters == killsWas + 1,
+				String.Format("pair %d: AFTER's %s, the eve's %s hp %d (was %d, %.1f from where it was); killed %d (was %d)", afterPair, a ? Where(a) .. String.Format(" hp %d", a.health) : "gone (no corpse)", Where(e), e ? e.health : 0, eHp, e ? (e.pos - eAt).Length() : -1, level.killed_monsters, killsWas));
+		}
+		if (At())
+		{
+			victimPair = afterPair;
+			victim = afterPair >= 0 ? lv.monE[afterPair] : null;
+			vCorpse = LeavesCorpse(victim);
+			freshWas = FreshAfter(); killsWas = level.killed_monsters; oldWas = OldCorpsesAfter();
+			Info(String.Format("then killed on the eve; AFTER's fresh corpses %d", freshWas));
+			KillQuiet(victim, mo);
+			RestStart();
+		}
+		if (Seg(250) && Rested(victim, 250))
+			Check("warThenKilledOnTheEveOldCorpseInstead", victimPair >= 0 && !lv.monA[victimPair] && level.killed_monsters == killsWas && OldOk(victim, victimPair, vCorpse, restPos) && OldCorpsesAfter() == oldWas + (vCorpse ? 1 : 0) && FreshAfter() == freshWas - (vCorpse ? 1 : 0),
+				RestS(victim) .. "; " .. OldS(victimPair) .. String.Format("; killed %d (was %d); old corpses AFTER %d (were %d); fresh corpses AFTER %d (were %d)", level.killed_monsters, killsWas, OldCorpsesAfter(), oldWas, FreshAfter(), freshWas));
+		// AFTER, just inside The Chasm (put down there): what was done on the eve is so
+		if (At()) { Calm(mo); PoseAt(mo, AX + CH, 40, false); }
+		if (Seg(5) && tt == 4)
+		{
+			AjarThenCorpse c = cacoPair >= 0 ? lv.oldA[cacoPair] : null;
+			Actor e = cacoPair >= 0 ? lv.monE[cacoPair] : null;
+			Check("warAfterTheEvesKillAnOldCorpse", cacoPair >= 0 && !lv.monA[cacoPair] && c && e && (c.pos.xy - (e.pos.xy - (SHIFT, 0))).Length() < 1 && TimeOf(c) == AjarHinge.AFTER && TimeOf(mo) == AjarHinge.AFTER, OldS(cacoPair) .. "; the eve's " .. Where(e));
+			Check("warAfterTheEvesItemGone", takenPair >= 0 && !lv.itemA[takenPair], "");
+			Check("warAfterNoneAsleep", NoneAsleep(0) && NoneAsleep(1), Tenants27(0) .. " | " .. Tenants27(1));
+		}
+		// a pit raised AFTER (one of id's lines for pit 63 or 25 set off AFTER by script, as he would by walking or USE):
+		// not raised on the eve, its line there still live
+		if (At())
+		{
+			backPair = FindBackPair();
+			Line l = backPair >= 0 ? lv.lineA[backPair] : null;
+			if (l)
+			{
+				backSec = Tagged27(l.args[0]);
+				backSecE = Tagged27(l.args[0] + Map27.EVE_TAGS);
+				backZA = FZ(backSec); backZE = FZ(backSecE);
+				Vector2 m = (l.v1.p + l.v2.p) / 2;
+				Pose(mo, m.x, m.y, 0);
+				bool ok = l.Activate(mo, 0, (l.activation & SPAC_Use) ? SPAC_Use : SPAC_Cross);
+				Info(String.Format("AFTER's line %d (special %d, tag %d) set off: %d", l.Index(), lv.lineE[backPair].special, l.args[0], ok));
+			}
+		}
+		if (Seg(100) && tt == 99)
+		{
+			Line a = backPair >= 0 ? lv.lineA[backPair] : null, e = backPair >= 0 ? lv.lineE[backPair] : null;
+			double za = backSec ? FZ(backSec) : 0, ze = backSecE ? FZ(backSecE) : 0;
+			Check("warPitRaisedAfterNotOnTheEve", backSec && backSecE && za > backZA + 8 && abs(ze - backZE) < 0.5, String.Format("sector %d AFTER %.0f (was %.0f), its twin on the eve %.0f (was %.0f)", backSec ? backSec.Index() : -1, za, backZA, ze, backZE));
+			Check("warLineSpentAfterLiveOnTheEve", a && e && !a.special && e.special, String.Format("line %d AFTER special %d, line %d on the eve %d", a ? a.Index() : -1, a ? a.special : -1, e ? e.Index() : -1, e ? e.special : -1));
+		}
+		// a pit raised on the eve (id's line 1093 walked there): raised AFTER with it, the line spent at both times
+		if (At()) { zE54 = FZ(Tagged27(40031)); Calm(mo); mo.player.cheats |= CF_GODMODE; PoseK(mo, 2, -1916, -1180, 270); Path("-1916,-1240", 2, true); }
+		if (Seg(100) && tt == 99)
+		{
+			double ze = FZ(Tagged27(40031)), za = FZ(Tagged27(30031));
+			Check("warPitRaisedOnTheEveRaisedAfter", ze > zE54 + 8 && abs(za - ze) < 0.5 && !Raiser54Live(1) && !Raiser54Live(2), String.Format("pit 54 on the eve %.0f (was %.0f), AFTER %.0f; line 1093 live AFTER %d, on the eve %d", ze, zE54, za, Raiser54Live(1), Raiser54Live(2)));
+		}
+		if (Seg(1150) && tt == 1149)
+		{
+			Check("warPit54UpAtBothTimes", abs(FZ(Tagged27(40031))) < 0.5 && abs(FZ(Tagged27(30031))) < 0.5 && lv.padOff[2] && lv.padOff[5], String.Format("pit 54 on the eve %.0f, AFTER %.0f; its pad done AFTER %d, on the eve %d; pads done in all %d (pits 63, 25 AFTER at %.0f, %.0f, on the eve %.0f, %.0f)", FZ(Tagged27(40031)), FZ(Tagged27(30031)), lv.padOff[2], lv.padOff[5], lv.padsOff, FZ(Tagged27(30014)), FZ(Tagged27(30030)), FZ(Tagged27(40014)), FZ(Tagged27(40030))));
+			// every pair: AFTER's sector at the higher of its own and the eve's; a line spent on the eve spent AFTER, the
+			// one spent AFTER live on the eve
+			string s = "";
+			bool ok = true;
+			for (int i = 0; i < lv.secA.Size(); i++)
+			{
+				double za = FZ(lv.secA[i]), ze = FZ(lv.secE[i]);
+				if (za < ze - 0.5 || (lv.secA[i] != backSec && abs(za - ze) > 0.5) || (lv.secA[i] == backSec && za <= ze)) ok = false;
+				s = s .. String.Format("sector %d: AFTER %.0f (was %.0f), the eve %.0f (was %.0f); ", lv.secA[i].Index(), za, secZA[i], ze, secZE[i]);
+			}
+			for (int i = 0; i < lv.lineA.Size(); i++) if ((!lv.lineE[i].special && lv.lineA[i].special) || (i == backPair && !lv.lineE[i].special)) ok = false;
+			Check("warForwardOnlyEveryPair", ok, s .. RaisersS());
+		}
+		// the rest killed on the eve (by script): nothing of them alive AFTER, their twins alive there counted once, an
+		// old corpse AFTER for each that leaves a corpse
+		if (At())
+		{
+			killsWas = level.killed_monsters; oldWas = OldCorpsesAfter();
+			int restWant = 0, corpsesWant = 0;
+			for (int i = 0; i < lv.monA.Size(); i++)
+			{
+				Actor e = lv.monE[i], a = lv.monA[i];
+				if (!e || e.health <= 0) continue;
+				if (a && a.health > 0) restWant++;
+				if (LeavesCorpse(e)) corpsesWant++;
+				KillQuiet(e, mo);
+			}
+			restKills = restWant; restCorpses = corpsesWant;
+		}
+		if (Seg(120) && tt == 119)
+		{
+			int left = 0, after = 0;
+			for (int i = 0; i < lv.monA.Size(); i++) { if (!Map27.Dead(lv.monE[i])) left++; if (lv.monA[i]) after++; }
+			Check("warRestKilledOnTheEveNoneAfter", left == 0 && after == 0 && level.killed_monsters == killsWas + restKills && OldCorpsesAfter() == oldWas + restCorpses,
+				String.Format("alive on the eve %d, AFTER's left %d; killed %d (was %d, %d more wanted); old corpses AFTER %d (were %d, %d more wanted); ", left, after, level.killed_monsters, killsWas, restKills, OldCorpsesAfter(), oldWas, restCorpses) .. Tenants27(0) .. " | " .. Tenants27(1));
+			Info(String.Format("carried forward: eve deaths %d, items %d, raises %d, lines spent %d, secrets %d; level kills %d of %d", lv.twinKills, lv.twinTakes, lv.twinRaises, lv.twinSpent, lv.twinSecrets, level.killed_monsters, level.total_monsters));
 		}
 		// the exit's door fetched from the far platform on the eve and carried back out into the octagon
 		if (At()) { PoseK(mo, 2, -1110, -772, 180); mo.player.cheats |= CF_GODMODE | CF_NOTARGET; }
@@ -2533,7 +2854,39 @@ class Map27Test : HingeTest
 		GoK("warEveLedgesBack", LedgeBack() .. ";" .. CorridorToGate(CH), 2, 1100, -860, GateFrontY(CH));
 		Walk(mo, "warEveOutWithTheExitsDoor", EX + CH, EF + 3, 30);
 		if (At()) Check("warExitsDoorInTheOctagon", h.carried == door[3] && TimeOf(mo) == AjarHinge.EVE && !InChasm(mo, 2), Where(mo));
+		if (tic == cur + 4) CVar.FindCVar("ajar_done").SetInt(1);     // (the cfg quits on it, once map27Done is said: at cur + 2, WorldTick)
 	}
+	int restKills, restCorpses;
+	// a pair of id's raising lines, live at both times and not repeatable, that raise pit 63 or 25 (not 54: line 1093 is
+	// walked on the eve), -1 none
+	int backPair;
+	Sector backSec, backSecE;
+	double backZA, backZE;
+	int FindBackPair()
+	{
+		for (int pass = 0; pass < 2; pass++)
+			for (int i = 0; i < lv.lineA.Size(); i++)
+			{
+				Line a = lv.lineA[i], e = lv.lineE[i];
+				int tag = a.args[0];
+				if (!a.special || !e.special || (a.flags & Line.ML_REPEAT_SPECIAL) || tag == 30031) continue;
+				if (pass == 0 && tag != 30014 && tag != 30030) continue;
+				return i;
+			}
+		return -1;
+	}
+	string RaisersS()
+	{
+		string s = "";
+		for (int i = 0; i < lv.lineA.Size(); i++)
+		{
+			Line a = lv.lineA[i], e = lv.lineE[i];
+			Vector2 m = (a.v1.p + a.v2.p) / 2 - K(0, 0, 1);
+			s = s .. String.Format("%d / %d at (%.0f,%.0f) tag %d act %d%s: %d, %d; ", a.Index(), e.Index(), m.x, m.y, a.args[0], a.activation, (a.flags & Line.ML_REPEAT_SPECIAL) ? " repeat" : "", a.special, e.special);
+		}
+		return s;
+	}
+	int CountingItems() { int n = 0; for (int i = 0; i < lv.itemA.Size(); i++) if (lv.itemA[i] && lv.itemA[i].bCountItem) n++; return n; }
 
 	// === MODE=12: The Chasm at war, views (tools/smoke_MAP27_12.cfg takes the screenshots) ============================
 	Actor vCaco;
@@ -2561,11 +2914,13 @@ class Map27Test : HingeTest
 		V(mo, 1, K(-960, -768, 2), 180, "the eve: just inside The Chasm, from the gatehouse's passage: corridor 50, its tenants in sight");
 		if (tic == 20 + 70 + 6 && vCaco) { Vector2 p = K(-1150, -736, 2); vCaco.SetOrigin((p, FloorAt(p) + 8), false); vCaco.DamageMobj(null, mo, vCaco.health + 100, 'None'); Info("the eve's cacodemon killed: " .. Where(vCaco)); }     // (no thrust: it falls where it was)
 		V(mo, 2, K(-960, -768, 2), 180, "the eve: the same, its cacodemon killed");
-		V(mo, 3, K(-960, -768, 1), 180, "AFTER: the same spot: the cacodemon killed on the eve lies dead AFTER");
+		V(mo, 3, K(-960, -768, 1), 180, "AFTER: the same spot: the cacodemon killed on the eve lies AFTER as an old corpse (ten years dead)");
 		if (tic == 20 + 70 * 3 + 2)
 		{
-			Actor a = vCaco ? TwinOf(vCaco) : null;
-			Info("views: AFTER's cacodemon " .. (a ? Where(a) .. String.Format(" hp %d", a.health) : "none") .. "; the eve's " .. (vCaco ? Where(vCaco) : "none"));
+			int i = vCaco ? Pair(vCaco) : -1;
+			Actor a = i >= 0 ? lv.monA[i] : null;
+			AjarThenCorpse c = i >= 0 ? lv.oldA[i] : null;
+			Info("views: AFTER's cacodemon " .. (a ? Where(a) .. String.Format(" hp %d", a.health) : "gone") .. "; its old corpse " .. (c ? Where(c) : "none") .. "; the eve's " .. (vCaco ? Where(vCaco) : "none"));
 		}
 	}
 
@@ -3427,7 +3782,7 @@ class Map27Test : HingeTest
 		UsePage(mo, "stLogEntry1", "Door 5. Test 1. Two clocks set together. One carried through and kept there an hour. Brought back, they agree.");
 		UsePage(mo, "stLogEntry2", "Test 2. The ten-year door moves the clock ten years. This door does not move it at all.");
 		UsePage(mo, "stLogEntry3", "Test 3. Four hundred yards of line paid out through it. The line is not in the house, nor under it.");
-		UsePage(mo, "stLogEntry4", "So: not another year. Another place. It has no date of ours.");
+		UsePage(mo, "stLogEntry4", "So: not another year. Another place. The same day there as here.");
 		UsePage(mo, "stLogFifthUseTheFirstAgain", "Door 5. Test 1. Two clocks set together. One carried through and kept there an hour. Brought back, they agree.");
 		// the gate's left leaf (in The Chasm's door's place) taken by a real USE from before its face in the study, hung in
 		// doorway 3 (onto its third of the gatehouse, The Chasm's), leaning again
