@@ -228,7 +228,8 @@ def piece(when):
         if then:                                                       # the blasting box: its sides, pushed from any
             x1, y1, x2, y2 = BOX
             for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2))):
-                tmp.line(a, b, blocking=True, special=130, args=(BRIDGE,), playeruse=True, repeatspecial=True)
+                tmp.line(a, b, blocking=True, special=130, args=(BRIDGE,), playeruse=True, playeruseback=True,
+                         repeatspecial=True)   # (its sides face the box: pushed from the porch, their back)
         # the ravine: the west steps, the shelf along the far bank's foot, the cave's porch; the pool; NOW the east steps
         rav = dict(floor=PIT, light=L["ravine"], ftex=H7.ROCKF, **H7.WILD)
         steps = [(r, dict(floor=f, ftex=H7.PAVE, side=H7.STONE)) for r, f in WEST_STEPS]
@@ -316,7 +317,8 @@ def piece(when):
             # the barrier across its south end: condemned, wired to be blown (the blast takes it: Map28Blast; its
             # face to the hillside, its back AJ28HBB set by Map28Blast on the deck's side)
             tmp.line(*BARRIER, mid="AJ28HBA", midboth=True, midscale=(2, 2), blocking=True, dontpegbottom=True,
-                     exact=True, id=BARRIER_ID, special=130, args=(CONDEMNED,), playeruse=True, repeatspecial=True)
+                     exact=True, id=BARRIER_ID, special=130, args=(CONDEMNED,), playeruse=True, playeruseback=True,
+                     repeatspecial=True)
             low_road(tmp)
             # the sky transfer: MAP07's night (on a line between two of the hillside's sky sectors, never drawn)
             tmp.cut((32, 2000), (32, 2064))

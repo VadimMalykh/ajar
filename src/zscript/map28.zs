@@ -169,7 +169,7 @@ class Map28Voice : Actor
 	{
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
-		if (args[0] != 2 && Open()) return;
+		if ((args[0] == 1 || args[0] == 3) && Open()) return;     // (4 and 5 have no door: args[1] 0 would find any sector)
 		said++;
 		h.Say(args[0] == 1 ? BOLTED : args[0] == 3 ? HELD : args[0] == 4 ? RUSTED : args[0] == 5 ? CONDEMNED : SEALED);
 		if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
