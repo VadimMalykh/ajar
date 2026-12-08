@@ -3660,7 +3660,7 @@ class Map27Test : HingeTest
 				Check("burstAtOnceWhileAfter", gTicA && gTicB && gTicB - gTicA <= 1 && HoleOpen() >= 111, String.Format("in the hall at %d, the wall burst at %d; hole %.0f", gTicA, gTicB, HoleOpen()));
 				Check("mouthHoleWhileBurst", HoleFaced() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
 				Check("burstDressed", hg.holeDress.Size() == hg.HoleDressWant(), String.Format("%d", hg.holeDress.Size()));
-				Check("burstBonesOld", GateBones() && GateBones().Translation == Translation.GetID('AjarDust'), GateBones() ? String.Format("the bones' translation %d, AjarDust's %d", GateBones().Translation, Translation.GetID('AjarDust')) : "no bones");
+				Check("burstBonesOld", GateBones() && GateBones().Translation == Translation.GetID('AjarDustAfter'), GateBones() ? String.Format("the bones' translation %d, AjarDustAfter's %d", GateBones().Translation, Translation.GetID('AjarDustAfter')) : "no bones");
 				Check("tenantNotAfter", BonesAfter() == 0 && hg.comingSays >= 1, String.Format("%d", BonesAfter()));
 				Next();
 			}
