@@ -64,40 +64,57 @@ def gate():
 
 
 def wreck():
-    """The deck NOW, forty years in the ravine (a flat, 64 by 64): grey planks along x, rotten, some gone (the rock under
-    them), gaps and moss, rust where the nails were."""
+    """The deck NOW, forty years in the ravine (a flat, 64 by 64): its planks as THEN's deck lays them (FLAT5_2: along y,
+    the way across), five long boards to the 64, gone grey; butt joints, a board rotted through here and there (the
+    ravine's rock under it, the ends ragged), open gaps between them with moss in them, rust where the nails were on the
+    two joists (rows 14 and 46). It wraps both ways."""
     r = random.Random(2841)
-    im = Img(64, 64, (40, 42, 38))                                 # the ravine's floor where a plank is gone
-    for _ in range(64 * 6):
-        im.set(r.randrange(64), r.randrange(64), shade((58, 60, 54), r.uniform(0.7, 1.2)))
-    for row in range(8):
-        y0 = row * 8
-        x = r.randrange(64)
-        for _ in range(3):                                         # a row of planks: three runs (it wraps round)
-            n = r.choice((18, 22, 22, 26))
-            if r.random() < 0.16:                                  # gone
-                x += n
+    im = Img(64, 64, (34, 36, 32))                                 # the ravine's floor under the deck
+    for _ in range(64 * 8):
+        im.set(r.randrange(64), r.randrange(64), shade((60, 62, 56), r.uniform(0.6, 1.2)))
+    MOSS = (70, 96, 50)
+
+    def moss(x, y, n):
+        for _ in range(n):
+            im.set((x + r.randrange(-2, 3)) % 64, (y + r.randrange(-3, 4)) % 64, shade(MOSS, r.uniform(0.7, 1.2)))
+
+    x0 = 0
+    for k, w in enumerate((13, 13, 12, 13, 13)):
+        base = shade((118, 114, 104), r.uniform(0.74, 1.04))
+        gone = set()                                               # rows rotted through
+        if k in (1, 4):
+            g0, n = r.randrange(64), r.randrange(9, 16)
+            gone = {(g0 + i) % 64 for i in range(n)}
+        joint = r.randrange(64)
+        streak = [r.uniform(0.88, 1.06) for _ in range(w)]         # the grain: a shade a column, opened by the weather
+        for y in range(64):
+            if y in gone:
                 continue
-            base = shade((112, 108, 98), r.uniform(0.72, 1.06))
-            sag = r.choice((0, 0, 0, 1))
-            for dx in range(n - 1):
-                xx = (x + dx) % 64
-                for yy in range(y0 + sag, y0 + 7):
-                    c = shade(base, r.uniform(0.9, 1.08))
-                    if (yy + xx // 5) % 3 == 0:                    # the grain, opened by the weather
-                        c = shade(c, 0.82)
-                    if r.random() < 0.05:
-                        c = shade((84, 72, 56), r.uniform(0.8, 1.1))   # rot
-                    im.set(xx, yy, c)
-                im.set(xx, y0 + 6, shade(base, 0.6))               # its lower edge
-            for nx in (x + 2, x + n - 4):                          # rust where the nails were
-                im.set(nx % 64, y0 + 3, (112, 66, 40))
-            x += n
-    for _ in range(14):                                            # moss along the gaps and over the rot
-        cx, cy = r.randrange(64), r.randrange(8) * 8 + r.choice((0, 6, 7))
-        for _ in range(r.randrange(6, 16)):
-            im.set((cx + r.randrange(-3, 4)) % 64, (cy + r.randrange(-2, 3)) % 64,
-                   shade((70, 96, 50), r.uniform(0.75, 1.2)))
+            for i in range(1, w):                                  # (column 0 the gap to the next board)
+                c = shade(base, streak[i] * r.uniform(0.94, 1.05))
+                if i in (1, w - 1):
+                    c = shade(c, 0.78)                             # its edges, worn round
+                if r.random() < 0.04:
+                    c = shade((86, 76, 60), r.uniform(0.8, 1.1))   # rot
+                im.set(x0 + i, y, c)
+            if y == joint:
+                im.rect(x0 + 1, y, x0 + w, y + 1, shade(base, 0.45))   # a butt joint
+        for y in sorted(gone):                                     # the ragged ends where it rotted through
+            for e in ((y - 1) % 64, (y + 1) % 64):
+                if e not in gone:
+                    for i in range(1, w):
+                        if r.random() < 0.5:
+                            im.set(x0 + i, e, (34, 36, 32))
+            if r.random() < 0.3:
+                moss(x0 + r.randrange(1, w), y, 6)
+        for jy in (14, 46):                                        # rust where the nails were, on the joists
+            if jy not in gone:
+                for nx in (x0 + 3, x0 + w - 3):
+                    im.set(nx, jy, (112, 66, 40))
+                    im.set(nx, jy + 1, (84, 52, 34))
+        for _ in range(3):                                         # moss in the gap beside it
+            moss(x0, r.randrange(64), 8)
+        x0 += w
     return im
 
 
