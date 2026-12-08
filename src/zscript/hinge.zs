@@ -1435,8 +1435,10 @@ class AjarHinge : EventHandler
 				if (rb) { rb.frame = k % 2; rb.angle = 180; holeDress.Push(rb); }
 			}
 			Vector2 b = s.centerspot + (112, 0);
+			// (old bones: the tenant lived and died ten years before, in then.zs's dust as its old corpses, OldCorpse;
+			// Vadim, 2026-12-08: "After 10 years mastermind's corpse is still fresh?")
 			let bones = Actor.Spawn("AjarGateBones", (b, level.PointInSector(b).floorplane.ZAtPoint(b)));
-			if (bones) { bones.angle = 30; holeDress.Push(bones); }
+			if (bones) { bones.angle = 30; bones.A_SetTranslation('AjarDust'); holeDress.Push(bones); }
 			if (Vacant())
 			{
 				// MAP27: the secret's one sign, seen from across the dark hall: rubble spilt a little way into the hall, and

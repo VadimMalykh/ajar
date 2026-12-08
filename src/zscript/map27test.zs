@@ -70,8 +70,9 @@
 //      a coming after a death "Again."; a death in the hall (by script, by rockets) "The hall is vacant again." once,
 //      about a second after, unless another lives by then.
 //  21  AFTER: the burst wall (G6): whole at first (walked into both ways), burst within a tic of the tenant's coming in,
-//      dressed, walked through both ways; whole at once at its death; the same with the player on the eve; the hole
-//      and the pocket wait for the player; nothing of the tenant AFTER; the eve's pocket always open. The mouth AFTER
+//      dressed (the tenant's bones in the pocket old: then.zs's dust), walked through both ways; whole at once at its
+//      death; the same with the player on the eve; the hole and the pocket wait for the player; nothing of the tenant
+//      AFTER; the eve's pocket always open. The mouth AFTER
 //      bricked up while whole, the hole's faces while burst, at both times of the player; USE at it (said once while
 //      USE is pressed every tic), beside it (nothing), while burst (nothing).
 //  22  a save and a load in each state of the wall (tools/smoke_MAP27_22.cfg): the pocket's secret, the mouth's face and
@@ -3622,6 +3623,8 @@ class Map27Test : HingeTest
 		if (stT == 5) { Arrange(1, 2, 3); g0 = level.maptime; }
 		return stT > 5 && (hg.tenantClear > g0 || stT > 1400);
 	}
+	// the tenant's bones in the pocket AFTER while the wall is burst (hinge.zs HoleTick), or null
+	Actor GateBones() { for (int k = 0; k < hg.holeDress.Size(); k++) if (hg.holeDress[k] is "AjarGateBones") return hg.holeDress[k]; return null; }
 	void G27Wall(Actor mo)
 	{
 		if (S())
@@ -3652,6 +3655,7 @@ class Map27Test : HingeTest
 				Check("burstAtOnceWhileAfter", gTicA && gTicB && gTicB - gTicA <= 1 && HoleOpen() >= 111, String.Format("in the hall at %d, the wall burst at %d; hole %.0f", gTicA, gTicB, HoleOpen()));
 				Check("mouthHoleWhileBurst", HoleFaced() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
 				Check("burstDressed", hg.holeDress.Size() == hg.HoleDressWant(), String.Format("%d", hg.holeDress.Size()));
+				Check("burstBonesOld", GateBones() && GateBones().Translation == Translation.GetID('AjarDust'), GateBones() ? String.Format("the bones' translation %d, AjarDust's %d", GateBones().Translation, Translation.GetID('AjarDust')) : "no bones");
 				Check("tenantNotAfter", BonesAfter() == 0 && hg.comingSays >= 1, String.Format("%d", BonesAfter()));
 				Next();
 			}
