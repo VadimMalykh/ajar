@@ -483,12 +483,13 @@ class HatchTest : EventHandler
 		if (At()) Check("h6BrassTakesItNoWayOut", HungRaised(HOME) && !h.wayOutBuilt && h.said == AjarHatch.HUNG, SaidNow() .. "; " .. RecS(HOME));
 		if (At()) { Carry(red); UseAt(mo, HOME); }
 		if (At()) Check("h6RedMakesTheWayOut", red.frame == F(HOME) && h.wayOutBuilt && h.carried == hatch && BothFlat(HOME), SaidNow() .. "; " .. RecS(HOME));
+		// (the way out made, RED stays home: a press there leaves it, as with every way_home)
 		if (At()) UseAt(mo, HOME);
-		if (At()) Check("h6WayOutShutAgain", HungRaised(HOME) && !h.wayOutBuilt && h.carried == red, SaidNow());
+		if (At()) Check("h6RedStaysHome", red.frame == F(HOME) && h.wayOutBuilt && h.carried == hatch, SaidNow() .. "; " .. DoorS(red));
 		if (At()) { Lean(red, 824, 80); Put(hatch, 101); }
 		// the reach rule: a real USE from the cell through the hatch, at its own frame and leaf
 		if (At()) { h.reachSaid = 0; h.said = ""; activated = -1; PoseAt(mo, FAR, 33); PressUse(mo); }
-		if (At()) Check("h3ReachRefused", HungRaised(101) && !h.carried && h.said == AjarHatch.REACH, SaidNow() .. "; " .. Where(mo));
+		if (At()) Check("h3ReachRefused", HungRaised(101) && !h.carried && h.said == AjarHatch.REACH, SaidNow() .. "; " .. Where(mo) .. "; the leaf at " .. String.Format("(%.1f,%.1f,%.1f)", hatch.pos.x, hatch.pos.y, hatch.pos.z));
 		// (information: a switch just beyond the hatch: frame 101's mouth given Door_Close on no sector for one press)
 		if (At())
 		{

@@ -216,7 +216,21 @@ class AjarHatch play
 	// AjarDoor.Show: leaning, its leaf; hung, nothing (the hatch is drawn by its frame's own faces: Raise)
 	static void ShowDoor(AjarDoor d)
 	{
-		if (d.frame || d.nailer == d) { d.Hide(); return; }
+		if (d.frame || d.nailer == d)
+		{
+			d.Hide();
+			// hung, the leaf is shut in its frame: it stands (unseen) on the frame's line, where a press that comes
+			// through the hatch from the far side meets it first (and reach.zs refuses it with REACH)
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			Line l = d.frame && h ? h.FindLine(d.frame.args[0]) : null;
+			if (l)
+			{
+				Vector2 m = (l.v1.p + l.v2.p) / 2 + Normal(l);
+				d.SetOrigin((m, l.frontsector.floorplane.ZatPoint(m)), false);
+				d.angle = VectorAngle(l.delta.x, l.delta.y) + 90;
+			}
+			return;
+		}
 		d.Scale = (1, 1);
 		d.sprite = Sprite(d);
 		d.bInvisible = false;
