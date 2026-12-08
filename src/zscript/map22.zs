@@ -1069,6 +1069,12 @@ class DayReturnTest : EventHandler
 		V(mo, "THEN the gallery from the cellar's stair", -1528, OFF + 176, 0);
 		// the two laws (2026-11-28): RED hangs THEN in 121 from the start, so old RED hangs NOW in 101
 		V(mo, "NOW door 2 of the old bus close: old RED in 101, forty years (RED hangs THEN in 121)", -192, -110, 90, 2);
+		// the fitters' stand under the tag THEN (MAP28 leaves the clocked door on it the night before). It stands in a
+		// pocket 64 deep (x 128..320) between the north wall and a parked bus (y 928), open to the west only: from the
+		// west, from inside the pocket, and from the front off the bus's roof (z 192), looking down
+		V(mo, "THEN the fitters' stand from the west, along the wall: a trestle's side, the door leaning on the rail", 104, OFF + 950, 8, -4);
+		V(mo, "THEN the fitters' stand from inside the pocket: the rail, both trestles, the door, the tag over them", 150, OFF + 940, 22, -8);
+		V(mo, "THEN the fitters' stand from the front, off the bus's roof: the door on the rail, the trestles, the tag", 256, OFF + 922, 90, 50);
 		if (S()) { Info("views done"); Next(); }
 	}
 

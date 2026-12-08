@@ -10,10 +10,11 @@ depot are: nothing new in kind.
   AJ28DSW  64 by 96   the same NOW: bare, a tin or two, dust, a board down
   AJ28DRK  64 by 112  the fitters' rack: steel uprights, hinges, handles, a leaf's fittings in boxes
 """
+import math
 import random
 
 import gfx_night as GN
-from gfx import Img, shade
+from gfx import Img, shade, text, digit
 import map_night
 from map_return_depot import HOURS, LINES, hm
 
@@ -94,7 +95,892 @@ def rack():
     return im
 
 
+# =================================================================================================================
+# THE SECOND VERSION (PLAN.md, "MAP28, the second version: the depot dressed"): the depot's things as bodies (raised
+# sectors: their sides these textures, their tops these flats), THEN new and in use, NOW the same forty years on;
+# the pictures on the shop's walls; the town's lit windows at the lane's ends. All in MAP22's manner: its brick
+# (gfx_square's AJQB, the same drawing), its plain paint, its asphalt.
+# =================================================================================================================
+from gfx_bus import blend, mix, RUST                    # noqa: E402
+from gfx_square import bricks, LIME                     # noqa: E402
+
+PINE = (170, 132, 84)
+GREEN_P = (62, 92, 70)                                  # the depot's green paint (barrow, lamp posts)
+IRON = (46, 46, 50)
+OIL = (64, 58, 50)
+
+
+def lime_brick(w, h):
+    """MAP22's sand-lime brick (gfx_square's AJQB, the same drawing) tiled to w by h, row 0 at its top."""
+    tile = bricks(64, 64, LIME, 321, mortar=0.78)
+    rnd = random.Random(322)
+    for _ in range(5):
+        x, n = rnd.randrange(64), rnd.randrange(10, 40)
+        for k in range(n):
+            blend(tile, x, k, (60, 56, 50), 0.25 * (1 - k / n))
+    im = Img(w, h)
+    for y in range(h):
+        for x in range(w):
+            im.px[y * w + x] = list(tile.px[(y % 64) * 64 + x % 64])
+    return im
+
+
+def planks(w, h, c, seed, step=8, gaps=True, aged=0.0):
+    """Boards across (a crate's side, a pallet), each a little another tone, the gap between them dark."""
+    im = Img(w, h, c)
+    rnd = random.Random(seed)
+    for y in range(0, h, step):
+        t = shade(c, rnd.uniform(0.86, 1.08))
+        im.rect(0, y, w, min(h, y + step), t)
+        for _ in range(w // 6):                                              # the grain
+            x0, yy = rnd.randrange(w), y + rnd.randrange(step)
+            im.rect(x0, yy, min(w, x0 + rnd.randrange(4, 14)), yy + 1, shade(t, 0.9))
+        if gaps:
+            im.rect(0, min(h, y + step) - 1, w, min(h, y + step), shade(c, 0.45))
+    if aged:
+        rot(im, seed + 7, aged)
+    im.noise(4, seed)
+    return im
+
+
+def rot(im, seed, f):
+    """Forty years: greyed, streaked, split, a hole or two."""
+    rnd = random.Random(seed)
+    for i, p in enumerate(im.px):
+        g = sum(p[:3]) // 3
+        im.px[i] = list(mix(p, (g + 10, g + 8, g + 4), f * 0.8)) + [255]
+        im.px[i] = list(shade(im.px[i][:3], 1 - 0.25 * f)) + [255]
+    for _ in range(int(6 * f) + 1):                                          # splits and holes
+        x, y = rnd.randrange(im.w), rnd.randrange(im.h)
+        for k in range(rnd.randrange(6, 18)):
+            blend(im, x, y + k, (20, 18, 16), 0.8)
+            x += rnd.choice((-1, 0, 0, 1))
+    for _ in range(int(3 * f)):
+        x, y = rnd.randrange(im.w - 6), rnd.randrange(im.h - 5)
+        im.rect(x, y, x + rnd.randrange(3, 7), y + rnd.randrange(2, 5), (16, 14, 12))
+    for y in range(im.h - 6, im.h):                                         # damp at the foot
+        for x in range(im.w):
+            blend(im, x, y, (40, 50, 34), 0.25 * f * (y - im.h + 7) / 6)
+
+
+def rusted(im, seed, f=0.6):
+    """Paint gone to rust: blotches, runs down."""
+    rnd = random.Random(seed)
+    for _ in range(int(im.w * im.h * f / 40)):
+        x, y, r = rnd.randrange(im.w), rnd.randrange(im.h), rnd.randrange(2, 6)
+        for yy in range(y - r, y + r):
+            for xx in range(x - r, x + r):
+                if (xx - x) ** 2 + (yy - y) ** 2 < r * r:
+                    blend(im, xx, yy, shade(RUST, rnd.uniform(0.7, 1.1)), 0.7)
+    for _ in range(int(im.w * f / 3)):
+        x, y = rnd.randrange(im.w), rnd.randrange(im.h)
+        for k in range(rnd.randrange(4, 16)):
+            blend(im, x, y + k, (96, 52, 30), 0.5)
+    im.noise(5, seed)
+
+
+def crate(now):
+    """64 by 64: a porters' crate's side (two crates of 32 one on another as the stack is laid): pine boards, a
+    batten framing each, a stencil; NOW grey, split, sagging."""
+    im = planks(64, 64, PINE, 2861, step=8, aged=0.9 if now else 0)
+    for y0 in (0, 32):
+        c = shade(PINE, 0.72) if not now else (88, 84, 76)
+        im.frame(0, y0, 64, y0 + 32, c, 3)
+        for k in range(26):                                                  # the diagonal brace
+            im.rect(4 + k * 2, y0 + 28 - k, 7 + k * 2, y0 + 30 - k, c)
+    if not now:
+        text(im, "DEPOT", 8, 9, (40, 34, 30), 1)
+        text(im, "UP", 26, 42, (40, 34, 30), 1)
+    return im
+
+
+def crate_top(now):
+    im = planks(64, 64, shade(PINE, 1.05), 2862, step=16, aged=0.9 if now else 0)
+    for x in (0, 32):
+        im.rect(x, 0, x + 3, 64, shade(PINE, 0.7) if not now else (80, 76, 70))
+    return im
+
+
+def parcel(now):
+    """64 by 32: parcels in brown paper and string stacked on the crates."""
+    im = Img(64, 32, (150, 116, 76))
+    rnd = random.Random(2863)
+    x = 0
+    while x < 64:
+        w = rnd.randrange(14, 26)
+        c = shade((156, 120, 78), rnd.uniform(0.85, 1.1))
+        h = rnd.randrange(14, 32)
+        im.rect(x, 32 - h, min(64, x + w), 32, c)
+        im.rect(x, 32 - h, min(64, x + w), 32 - h + 1, shade(c, 1.2))
+        im.rect(x + w // 2, 32 - h, x + w // 2 + 1, 32, (210, 200, 170))   # the string
+        im.rect(x, 32 - h // 2, min(64, x + w), 32 - h // 2 + 1, (210, 200, 170))
+        im.rect(min(63, x + w - 1), 32 - h, min(64, x + w), 32, shade(c, 0.6))
+        if rnd.random() < 0.5:                                               # a label
+            im.rect(x + 3, 32 - h + 3, x + 10, 32 - h + 7, (230, 226, 210))
+        x += w
+    if now:
+        rot(im, 2864, 1.0)
+    im.noise(3, 2865)
+    return im
+
+
+def heap_flat():
+    """64 square: rotted boards and paper fallen together, grey, weeds through."""
+    im = Img(64, 64, (78, 74, 66))
+    rnd = random.Random(2866)
+    for _ in range(40):
+        x, y, w = rnd.randrange(64), rnd.randrange(64), rnd.randrange(8, 24)
+        c = shade((104, 98, 86), rnd.uniform(0.7, 1.1))
+        for k in range(w):
+            blend(im, (x + k) % 64, (y + k // 4) % 64, c, 0.9)
+            blend(im, (x + k) % 64, (y + k // 4 + 1) % 64, c, 0.9)
+    for _ in range(60):
+        blend(im, rnd.randrange(64), rnd.randrange(64), (70, 104, 52), 0.8)
+    im.noise(6, 2867)
+    return im
+
+
+def barrow(now):
+    """64 by 32: the porters' barrow's side: a green-painted box on its iron frame, the wheel's half showing under
+    it (the wheel is in the side, as on a cart seen square on); NOW rust, the wheel's spokes gone."""
+    im = Img(64, 32, (0, 0, 0))
+    im.rect(0, 0, 64, 32, (30, 30, 32))                                     # under it: shadow
+    box = GREEN_P if not now else (92, 70, 54)
+    im.rect(0, 0, 64, 20, box)
+    for x in (0, 21, 42, 63):
+        im.rect(x, 0, x + 1, 20, shade(box, 0.6))
+    im.rect(0, 0, 64, 2, shade(box, 1.3))
+    im.rect(0, 18, 64, 21, IRON)                                             # the frame
+    cx, cy, r = 20, 22, 10                                                   # the wheel
+    for y in range(32):
+        for x in range(64):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if r - 2 <= d <= r:
+                im.set(x, y, (24, 24, 26))
+            elif d < r - 2 and y > 20:
+                im.set(x, y, (60, 60, 64) if not now else (40, 36, 34))
+    if not now:
+        for a in range(0, 360, 45):
+            for k in range(1, r - 2):
+                im.set(cx + int(k * math.cos(math.radians(a))), cy + int(k * math.sin(math.radians(a))), (110, 110, 116))
+    im.rect(56, 20, 59, 32, IRON)                                            # its leg
+    if now:
+        rusted(im, 2868, 0.8)
+    im.noise(3, 2869)
+    return im
+
+
+def drum(now):
+    """64 by 48: an oil drum's side (an octagon's eight faces each show a part): paint, two rolled hoops, a run of
+    oil; NOW rust through, dented."""
+    c = (40, 70, 120) if not now else (96, 62, 44)
+    im = Img(64, 48, c)
+    for x in range(64):                                                       # round: lit at the middle
+        f = 0.8 + 0.35 * (1 - abs(x - 32) / 32)
+        im.rect(x, 0, x + 1, 48, shade(c, f))
+    for y in (0, 15, 31, 46):
+        im.rect(0, y, 64, y + 2, shade(c, 0.6))
+        im.rect(0, y + 2, 64, y + 3, shade(c, 1.3))
+    if not now:
+        im.rect(20, 18, 44, 28, (220, 200, 60))                              # its label
+        text(im, "OIL", 23, 21, (30, 30, 30), 1)
+        for k in range(14):
+            blend(im, 50, 3 + k, OIL, 0.6)
+    else:
+        rusted(im, 2870, 1.0)
+        for y in range(8, 30):
+            blend(im, 30 + (y % 5), y, (40, 24, 16), 0.5)                    # a dent
+    im.noise(3, 2871)
+    return im
+
+
+def drum_top(now):
+    im = Img(64, 64, (52, 80, 128) if not now else (100, 64, 44))
+    rnd = random.Random(2872)
+    for x in range(0, 64, 4):
+        im.rect(x, 0, x + 1, 64, shade(im.px[0][:3], 0.85))
+    for cx, cy in ((16, 16), (48, 48), (48, 16), (16, 48)):                   # bungs, wherever a lid falls
+        im.disc(cx, cy, 3, (30, 30, 34))
+        im.disc(cx, cy, 1, (140, 140, 140))
+    if now:
+        rusted(im, 2873, 1.2)
+    im.noise(4, rnd.randrange(1000))
+    return im
+
+
+def dustbin(now):
+    """64 by 64: a galvanised dustbin's side, ribbed, its handles; NOW dull, dented, rust at the foot."""
+    c = (150, 154, 156) if not now else (104, 100, 92)
+    im = Img(64, 64, c)
+    for x in range(64):
+        f = 0.78 + 0.35 * (1 - abs(x - 32) / 32)
+        im.rect(x, 0, x + 1, 64, shade(c, f))
+    for y in range(10, 60, 6):
+        im.rect(0, y, 64, y + 1, shade(c, 0.7))
+        im.rect(0, y + 1, 64, y + 2, shade(c, 1.15))
+    im.rect(0, 0, 64, 6, shade(c, 0.9))                                      # the lid's rim
+    im.rect(0, 5, 64, 6, (40, 40, 42))
+    im.rect(26, 10, 38, 13, (60, 60, 62))                                    # a handle
+    if now:
+        rusted(im, 2874, 0.5)
+        for y in range(48, 64):
+            for x in range(64):
+                blend(im, x, y, (110, 56, 30), 0.5 * (y - 47) / 16)
+    im.noise(3, 2875)
+    return im
+
+
+def hazard(now):
+    """64 by 16: the hoist's platform's edge: black and yellow stripes; NOW rust through the yellow."""
+    im = Img(64, 16, (28, 28, 28))
+    for x in range(64):
+        for y in range(16):
+            if ((x + y) // 8) % 2 == 0:
+                im.set(x, y, (226, 186, 40))
+    im.rect(0, 0, 64, 2, (70, 70, 74))
+    if now:
+        rusted(im, 2876, 1.3)
+    im.noise(4, 2877)
+    return im
+
+
+def checker(now):
+    """64 square: the hoist's floor, steel checker plate; NOW rust."""
+    im = Img(64, 64, (96, 98, 102))
+    for y in range(2, 64, 8):
+        for x in range(2, 64, 8):
+            o = 4 if (y // 8) % 2 else 0
+            im.rect((x + o) % 64, y, (x + o) % 64 + 3, y + 1, (140, 142, 146))
+            im.rect((x + o) % 64, y + 1, (x + o) % 64 + 3, y + 2, (60, 60, 64))
+    if now:
+        rusted(im, 2878, 1.5)
+    im.noise(4, 2879)
+    return im
+
+
+def rails():
+    """96 by 96 (the mouth's face over the back lane, x 1440, y 2448..2544, z -224..-128, its lower texture, one
+    picture from the face's south end, u 0 at y 2448 as seen from the lane looking west): the brick with the hoist's
+    two steel guide channels up it either side of the walkway (u 0..8 and 56..64), its plate between, a hazard band
+    at the top; the channel's part (u 64..96) wet under the stream."""
+    im = lime_brick(96, 96)
+    for x0 in (0, 56):
+        im.rect(x0, 0, x0 + 8, 96, (70, 74, 78))
+        im.rect(x0 + 2, 0, x0 + 6, 96, (34, 36, 40))
+        for y in range(4, 96, 16):
+            im.rect(x0, y, x0 + 8, y + 2, (110, 112, 116))                  # the bolts' plates
+    for x in range(64):                                                      # the walkway's edge
+        for y in range(0, 6):
+            im.set(x, y, (226, 186, 40) if ((x + y) // 6) % 2 == 0 else (28, 28, 28))
+    im.rect(12, 30, 52, 50, (230, 226, 210))                                 # GOODS HOIST, its plate
+    im.frame(12, 30, 52, 50, (40, 40, 44), 1)
+    text(im, "GOODS", 17, 34, (30, 30, 34), 1)
+    text(im, "HOIST", 17, 42, (180, 40, 30), 1)
+    for x in range(64, 96):                                                  # under the stream: wet, green
+        for y in range(96):
+            blend(im, x, y, (40, 52, 48), 0.25 + 0.3 * y / 96)
+    im.noise(2, 2880)
+    return im
+
+
+def rails_now():
+    """96 by 256 (NOW the same face, x 1440, y 2448..2544, the plain wall from the sky down to the lane, mid texture,
+    u 0 at y 2448 as rails() is): the hoist's two guide channels rusted in their bolts up to 96 from the ground, the
+    plate gone (its four holes and a paler patch), the walkway's band a ghost; a stain down where the stream fell into
+    the trough, long dry; weeds at the foot."""
+    im = lime_brick(96, 256)
+    y0 = 256 - 96                                                            # the ground's 96, rows 160..255
+    for x in range(64):                                                      # the band's ghost under the old edge
+        for y in range(y0, y0 + 6):
+            if ((x + y) // 6) % 2 == 0:
+                blend(im, x, y, (150, 120, 50), 0.35)
+    for x0 in (0, 56):
+        im.rect(x0, y0, x0 + 8, 256, (96, 64, 44))
+        im.rect(x0 + 2, y0, x0 + 6, 256, (44, 30, 22))
+        for y in range(y0 + 4, 256, 16):
+            im.rect(x0, y, x0 + 8, y + 2, (120, 78, 48))                     # the bolts' plates, rust
+        for k in range(14):                                                  # rust run down the brick under them
+            blend(im, x0 + 3 + (k % 3) - 1, y0 - 6 + k, (110, 62, 36), 0.5 * (1 - k / 14))
+    for x in range(14, 50):                                                  # where the plate was
+        for y in range(y0 + 32, y0 + 48):
+            blend(im, x, y, (236, 232, 220), 0.25)
+    for x, y in ((15, y0 + 33), (47, y0 + 33), (15, y0 + 46), (47, y0 + 46)):
+        im.rect(x, y, x + 2, y + 2, (40, 30, 26))
+    rnd = random.Random(2885)
+    for x in range(64, 96):                                                  # the stream's stain, dry
+        for y in range(y0 - 8, 256):
+            blend(im, x, y, (58, 60, 50), 0.12 + 0.25 * max(0, y - y0) / 96 + rnd.uniform(0, 0.06))
+    for _ in range(70):                                                      # weeds at the foot
+        x, h = rnd.randrange(96), rnd.randrange(3, 14)
+        for k in range(h):
+            blend(im, x, 255 - k, shade((70, 110, 50), rnd.uniform(0.7, 1.1)), 0.8)
+    im.noise(3, 2886)
+    return im
+
+
+def stripes(now):
+    """64 square: hazard stripes for the floor round the hoist's platform (flush with the lane)."""
+    im = Img(64, 64, (28, 28, 28))
+    for y in range(64):
+        for x in range(64):
+            if ((x + y) // 8) % 2 == 0:
+                im.set(x, y, (214, 176, 40))
+    if now:
+        rusted(im, 2912, 1.6)
+    im.noise(5, 2913)
+    return im
+
+
+def bin_lid(now):
+    im = Img(64, 64, (140, 144, 146) if not now else (100, 96, 88))
+    for y in range(0, 64, 8):
+        im.rect(0, y, 64, y + 1, shade(im.px[0][:3], 0.8))
+    im.rect(28, 0, 36, 64, shade(im.px[0][:3], 1.15))                       # its handle
+    if now:
+        rusted(im, 2914, 0.6)
+    im.noise(3, 2915)
+    return im
+
+
+def grate(now):
+    """64 by 16: the trough's iron grate on its east side; NOW rusted, a bar gone."""
+    im = Img(64, 16, (20, 22, 24))
+    for x in range(0, 64, 6):
+        if now and x in (18, 42):
+            continue
+        im.rect(x, 0, x + 3, 16, (70, 72, 76) if not now else (110, 64, 40))
+    im.rect(0, 0, 64, 3, (90, 92, 96) if not now else (120, 70, 44))
+    if now:
+        rusted(im, 2881, 0.8)
+    im.noise(3, 2882)
+    return im
+
+
+def kerb():
+    """64 by 16: the trough's stone kerb."""
+    im = Img(64, 16, (150, 146, 136))
+    for x in (0, 31):
+        im.rect(x, 0, x + 1, 16, (96, 94, 88))
+    im.rect(0, 0, 64, 2, (176, 172, 160))
+    im.noise(7, 2883)
+    return im
+
+
+def weeds(base, seed, thick):
+    """64 square: the asphalt (or a flat given) with what grows forty years on: grass, dock, a nettle."""
+    im = Img(64, 64)
+    im.px = [list(p) for p in base.px]
+    rnd = random.Random(seed)
+    for _ in range(int(220 * thick)):
+        x, y = rnd.randrange(64), rnd.randrange(64)
+        c = rnd.choice(((72, 112, 48), (96, 128, 56), (58, 88, 40), (120, 136, 64)))
+        for k in range(rnd.randrange(2, 6)):
+            blend(im, (x + rnd.choice((-1, 0, 1))) % 64, (y + k) % 64, c, 0.9)
+    for _ in range(int(8 * thick)):                                           # leaves
+        x, y = rnd.randrange(64), rnd.randrange(64)
+        for yy in range(y - 2, y + 3):
+            for xx in range(x - 3, x + 4):
+                if (xx - x) ** 2 / 9 + (yy - y) ** 2 / 4 <= 1:
+                    blend(im, xx % 64, yy % 64, (64, 100, 44), 0.85)
+    return im
+
+
+def asphalt_like():
+    """gfx_square's AJQAS's ground tone (without its patches), for weeds to grow on."""
+    im = Img(64, 64, (62, 62, 66))
+    im.noise(9, 361)
+    return im
+
+
+def lamp_post(now):
+    """64 by 16: a fallen lamp post seen from its side: green iron, its seams (NOW; THEN the post stands)."""
+    im = Img(64, 16, GREEN_P)
+    for y in range(16):
+        im.rect(0, y, 64, y + 1, shade(GREEN_P, 0.7 + 0.5 * (1 - abs(y - 6) / 8)))
+    for x in (0, 30, 60):
+        im.rect(x, 0, x + 2, 16, shade(GREEN_P, 0.5))
+    rusted(im, 2884, 0.7)
+    return im
+
+
+def lantern(now):
+    """32 by 256: the halt's wall (the back lane is 256 to its sky) with a lantern on a bracket over the clock's
+    side, its glass at 144..176 over the ground (rows 80..112 from the top); NOW the bracket alone, rusted."""
+    im = lime_brick(32, 256)
+    top = 256 - 180
+    im.rect(14, top - 8, 18, top + 6, IRON)                                  # the bracket from the wall
+    im.rect(6, top - 10, 26, top - 6, IRON)
+    if not now:
+        im.rect(8, top, 24, top + 28, (40, 40, 44))                          # the lantern: a cage, lit glass
+        im.rect(10, top + 2, 22, top + 26, (255, 230, 160))
+        im.rect(13, top + 4, 19, top + 24, (255, 250, 220))
+        im.rect(8, top + 28, 24, top + 31, (30, 30, 32))
+        for y in range(top - 30, top + 60):                                  # its light on the brick
+            for x in range(32):
+                d = ((x - 16) ** 2 + (y - top - 14) ** 2) ** 0.5
+                if d > 14:
+                    blend(im, x, y, (255, 220, 150), max(0, 0.35 - d / 120))
+    else:
+        im.rect(14, top - 8, 18, top + 2, (110, 60, 36))
+        for k in range(30):
+            blend(im, 16, top + 2 + k, (110, 60, 36), 0.5 - k / 60)          # a rust run
+    im.noise(2, 2885)
+    return im
+
+
+def stove(now):
+    """64 by 48: the shop's iron stove: its door with a grille, the ash door under, two legs; NOW rust, the door
+    hanging."""
+    im = Img(64, 48, IRON)
+    for x in range(64):
+        im.rect(x, 0, x + 1, 48, shade(IRON, 0.85 + 0.4 * (1 - abs(x - 32) / 32)))
+    im.rect(0, 0, 64, 3, (70, 70, 74))
+    door = (16, 8, 48, 30)
+    im.rect(*door, (30, 30, 32))
+    im.frame(*door, (84, 84, 88), 2)
+    for x in range(20, 46, 4):
+        im.rect(x, 12, x + 2, 26, (200, 90, 30) if not now else (24, 22, 22))   # the fire behind the grille
+    im.rect(22, 34, 42, 40, (28, 28, 30))                                    # the ash door
+    im.rect(4, 42, 10, 48, (20, 20, 22))
+    im.rect(54, 42, 60, 48, (20, 20, 22))
+    im.rect(0, 42, 64, 44, (36, 36, 38))
+    if now:
+        rusted(im, 2886, 1.2)
+        im.rect(14, 8, 18, 30, (20, 18, 18))                                 # the door hangs open
+    im.noise(3, 2887)
+    return im
+
+
+def stove_top(now):
+    im = Img(64, 64, (52, 52, 56))
+    for cx, cy in ((16, 16), (48, 48), (48, 16), (16, 48)):
+        for r in (12, 8, 4):
+            for y in range(cy - r, cy + r + 1):
+                for x in range(cx - r, cx + r + 1):
+                    if abs(((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 - r) < 0.7:
+                        im.set(x, y, (84, 84, 88))
+    if now:
+        rusted(im, 2888, 1.4)
+    im.noise(3, 2889)
+    return im
+
+
+def pipe(now):
+    im = Img(16, 64, (34, 34, 36))
+    for x in range(16):
+        im.rect(x, 0, x + 1, 64, shade((40, 40, 44), 0.7 + 0.6 * (1 - abs(x - 6) / 8)))
+    for y in (0, 32):
+        im.rect(0, y, 16, y + 2, (70, 70, 74))
+    if now:
+        rusted(im, 2890, 1.0)
+    return im
+
+
+def tyres(now):
+    """64 by 32: two lorry tyres lying one on the other, seen from the side: the tread; NOW cracked, grey."""
+    c = (36, 36, 38) if not now else (70, 68, 66)
+    im = Img(64, 32, c)
+    for y0 in (0, 16):
+        for y in range(16):
+            f = 0.7 + 0.5 * (1 - abs(y - 8) / 8)
+            im.rect(0, y0 + y, 64, y0 + y + 1, shade(c, f))
+        for x in range(0, 64, 6):                                             # the tread
+            im.rect(x, y0 + 4, x + 3, y0 + 12, shade(c, 0.6))
+        im.rect(0, y0 + 15, 64, y0 + 16, (10, 10, 10))
+    if now:
+        rnd = random.Random(2891)
+        for _ in range(30):
+            x, y = rnd.randrange(64), rnd.randrange(32)
+            im.rect(x, y, x + rnd.randrange(3, 9), y + 1, (30, 30, 30))
+    im.noise(3, 2892)
+    return im
+
+
+def tyre_top(now):
+    """64 square: a tyre lying flat from above: the ring, the hole dark."""
+    c = (36, 36, 38) if not now else (70, 68, 66)
+    im = Img(64, 64, (14, 14, 14))
+    for y in range(64):
+        for x in range(64):
+            d = ((x - 32) ** 2 + (y - 32) ** 2) ** 0.5
+            if 14 <= d <= 31:
+                im.set(x, y, shade(c, 0.8 + 0.4 * (1 - abs(d - 22) / 9)))
+            elif d > 31:
+                im.set(x, y, c)
+    im.noise(3, 2893)
+    return im
+
+
+def bench_front(now):
+    """64 by 40: a fitters' workbench seen from the front: the top's thick edge, two drawers with handles, a shelf
+    under with what is kept there (a can, rags, a box of bolts); NOW the drawers gone, the shelf rotted down."""
+    W = (118, 84, 50)
+    im = Img(64, 40, shade(W, 0.5))
+    rnd = random.Random(2894 + now)
+    im.rect(0, 0, 64, 5, shade(W, 1.1))                                     # the top's edge
+    im.rect(0, 4, 64, 5, shade(W, 0.6))
+    for x in (0, 60):
+        im.rect(x, 0, x + 4, 40, shade(W, 0.85))                             # legs
+    for x0 in (6, 34):                                                       # the drawers
+        im.rect(x0, 7, x0 + 24, 17, shade(W, 0.95))
+        im.frame(x0, 7, x0 + 24, 17, shade(W, 0.6), 1)
+        im.rect(x0 + 9, 11, x0 + 15, 13, (170, 160, 120))
+    im.rect(4, 30, 60, 33, shade(W, 0.9))                                    # the shelf
+    if not now:
+        im.rect(8, 21, 16, 30, (170, 40, 34))                                # an oil can
+        im.rect(11, 19, 13, 21, (170, 40, 34))
+        im.rect(22, 25, 38, 30, (190, 180, 150))                             # rags
+        im.rect(44, 23, 56, 30, (90, 90, 96))                                # a box of bolts
+        im.rect(45, 22, 55, 23, (140, 140, 146))
+    else:
+        for x0 in (6, 34):
+            im.rect(x0, 7, x0 + 24, 17, (22, 18, 14))                        # the drawers gone
+        im.rect(4, 30, 30, 33, (22, 18, 14))
+        rot(im, 2896, 0.9)
+    im.noise(3, 2895)
+    return im
+
+
+def gearbox(now):
+    """64 by 24: a part in work on the middle bench: a gearbox casing opened, its cover off beside it."""
+    im = Img(64, 24, (70, 84, 90))
+    for x in range(64):
+        im.rect(x, 0, x + 1, 24, shade((70, 84, 90), 0.8 + 0.3 * (1 - abs(x - 32) / 32)))
+    im.rect(0, 0, 64, 2, (120, 130, 136))
+    for x in range(4, 64, 12):
+        im.disc(x, 4, 1, (160, 160, 150))                                    # the bolts round its flange
+    im.rect(10, 8, 54, 20, (40, 44, 46))
+    for x in range(14, 50, 6):                                               # the gears inside
+        im.rect(x, 10, x + 4, 18, (150, 150, 140))
+    if now:
+        rusted(im, 2897, 1.5)
+    im.noise(3, 2898)
+    return im
+
+
+def vice():
+    """16 by 16: a bench vice at the bench's front edge: its jaws, the screw, the bar through it."""
+    im = Img(16, 16, (70, 84, 96))
+    im.rect(0, 0, 16, 5, (96, 110, 122))                                     # the jaws
+    im.rect(7, 0, 9, 5, (30, 30, 34))
+    im.rect(0, 8, 16, 10, (180, 180, 176))                                   # the bar
+    im.rect(6, 5, 10, 16, (60, 70, 80))
+    im.noise(4, 2950)
+    return im
+
+
+def toolbox():
+    """32 by 16: a red toolbox, its lid's edge, the catch, the handle's shadow."""
+    im = Img(32, 16, (176, 40, 34))
+    im.rect(0, 0, 32, 3, (200, 60, 50))
+    im.rect(0, 5, 32, 6, (110, 24, 20))
+    im.rect(14, 6, 18, 9, (200, 196, 180))
+    im.noise(4, 2951)
+    return im
+
+
+def toolbox_top():
+    im = Img(64, 64, (186, 46, 38))
+    for x in range(0, 64, 16):
+        im.rect(x, 0, x + 1, 64, (120, 28, 22))
+    im.rect(0, 30, 64, 34, (60, 60, 64))                                     # the handle
+    im.noise(4, 2952)
+    return im
+
+
+def parts_tray():
+    """64 by 8: a tray of parts: bolts, a bearing, a spring."""
+    im = Img(64, 8, (90, 92, 96))
+    rnd = random.Random(2953)
+    for x in range(2, 62, 5):
+        im.rect(x, 1, x + 3, 6, rnd.choice(((170, 170, 160), (140, 120, 70), (110, 110, 116))))
+    im.rect(0, 0, 64, 1, (130, 132, 136))
+    return im
+
+
+def board_on_brick(w, h, now, what, seed):
+    """w by h: the shop's brick (h is the shop's height, 160, from its ceiling) with a board on it at z 56..120 over
+    the floor: `what` paints the board's face (im, x1, y1, x2, y2)."""
+    im = lime_brick(w, h)
+    y1, y2 = h - 124, h - 52
+    x1, x2 = 6, w - 6
+    im.rect(x1 + 2, y1 + 2, x2 + 2, y2 + 2, (60, 56, 50))
+    what(im, x1, y1, x2, y2)
+    if now:
+        rnd = random.Random(seed)
+        for _ in range(120):
+            blend(im, rnd.randrange(w), rnd.randrange(h), (90, 84, 70), 0.5)
+    im.noise(2, seed)
+    return im
+
+
+def toolboard(now):
+    """128 by 160: the tool board over the west bench: painted outlines, a tool in each THEN; NOW the outlines alone,
+    one spanner left, the paint flaking."""
+    def paint(im, x1, y1, x2, y2):
+        im.rect(x1, y1, x2, y2, (64, 88, 74) if not now else (96, 108, 96))
+        im.frame(x1, y1, x2, y2, (40, 30, 22), 2)
+        rnd = random.Random(2899)
+        x = x1 + 6
+        while x < x2 - 10:
+            kind = rnd.randrange(4)
+            ln = rnd.randrange(22, 44)
+            yy = y1 + 6 + rnd.randrange(0, 12)
+            w = 4 if kind < 2 else 8
+            outline = (220, 220, 200) if not now else (180, 186, 170)
+            im.frame(x - 1, yy - 1, x + w + 1, yy + ln + 1, outline, 1)
+            if not now or (kind == 0 and x < x1 + 30):
+                c = ((150, 150, 156), (170, 40, 34), (60, 60, 64), (200, 170, 60))[kind]
+                im.rect(x, yy, x + w, yy + ln, c)
+                if kind == 0:
+                    im.rect(x - 2, yy, x + w + 2, yy + 6, c)                # a spanner's jaw
+                if kind == 1:
+                    im.rect(x - 2, yy + ln - 10, x + w + 2, yy + ln, (120, 80, 40))   # a handle
+            im.rect(x + w // 2, yy - 4, x + w // 2 + 1, yy - 1, (40, 40, 40))  # its hook
+            x += w + rnd.randrange(5, 10)
+    return board_on_brick(128, 256 if now else 160, now, paint, 2900 + now)     # (NOW the roof is gone over it)
+
+
+def jobboard(now):
+    """128 by 160: the fitters' job board, chalk on black: a heading, bus numbers, a few lines; NOW faded grey,
+    the chalk all but gone."""
+    def paint(im, x1, y1, x2, y2):
+        im.rect(x1, y1, x2, y2, (28, 32, 30) if not now else (70, 72, 68))
+        im.frame(x1, y1, x2, y2, (110, 78, 46), 3)
+        ink = (226, 226, 214) if not now else (110, 112, 106)
+        text(im, "JOBS", x1 + 8, y1 + 6, ink, 1)
+        rnd = random.Random(2901)
+        for k in range(6):
+            yy = y1 + 18 + k * 8
+            if now and rnd.random() < 0.6:
+                continue
+            text(im, str(rnd.choice((10, 20, 4, 7, 12, 31))), x1 + 8, yy, ink, 1)
+            im.rect(x1 + 24, yy + 2, x1 + 24 + rnd.randrange(30, 80), yy + 3, ink)
+            if rnd.random() < 0.5:
+                im.rect(x2 - 14, yy, x2 - 8, yy + 5, ink)                   # a tick
+    return board_on_brick(128, 160, now, paint, 2902 + now)
+
+
+def calendar(now):
+    """32 by 160: the depot's tear-off calendar by the shop's door, showing 13 (THEN); NOW (32 by 256: the roof gone
+    over it) a nail and a scrap. Laid from the floor."""
+    h = 256 if now else 160
+    im = lime_brick(32, h)
+    x1, x2, y1 = 3, 29, h - 124
+    if not now:
+        im.rect(x1 + 1, y1 + 1, x2 + 1, y1 + 47, (50, 46, 40))
+        im.rect(x1, y1, x2, y1 + 9, (30, 60, 120))                           # the depot's blue head
+        text(im, "BUS", x1 + 4, y1 + 2, (230, 230, 230), 1)
+        im.rect(x1, y1 + 9, x2, y1 + 46, (246, 244, 236))
+        for k, ch in enumerate("13"):
+            digit(im, ch, 16 - 9 + k * 10, y1 + 14, (30, 30, 34), 3)
+        for x in range(x1 + 3, x2 - 3, 3):
+            im.rect(x, y1 + 34, x + 2, y1 + 35, (206, 36, 30))
+        im.rect(x1, y1 + 44, x2, y1 + 46, (200, 198, 190))
+    else:
+        im.rect(15, y1 - 2, 17, y1 + 1, (90, 60, 40))                        # the nail
+        im.rect(12, y1, 21, y1 + 7, (190, 170, 120))                         # what is left of the head
+        for x in range(12, 21):
+            im.rect(x, y1 + 7, x + 1, y1 + 7 + (x * 7) % 5, (190, 170, 120))
+    im.noise(1, 2903)
+    return im
+
+
+def beam(now):
+    """64 by 16: an old roof timber (NOW fallen: the ruin's beams); its sawn face's grain, rot."""
+    im = planks(64, 16, (96, 72, 48), 2904, step=16, gaps=False, aged=1.0)
+    for x in range(0, 64, 21):
+        im.rect(x, 0, x + 1, 16, (30, 24, 18))
+    return im
+
+
+def rubble():
+    """64 square: the yard's sand-lime brick broken down: halves and pieces at all angles in a dark heap, mortar
+    dust, a whole brick here and there (it tiles both ways: a heap's side and its top)."""
+    im = Img(64, 64, (46, 44, 40))
+    rnd = random.Random(2905)
+    for _ in range(90):
+        x, y = rnd.randrange(64), rnd.randrange(64)
+        w, h = rnd.choice(((8, 4), (6, 4), (5, 3), (8, 3), (4, 3), (16, 7)))
+        c = shade(LIME, rnd.uniform(0.45, 0.85))
+        if rnd.random() < 0.15:
+            c = shade((150, 110, 80), rnd.uniform(0.6, 0.9))                 # the odd old red brick
+        for yy in range(h):
+            for xx in range(w):
+                im.set((x + xx) % 64, (y + yy) % 64, c)
+        for xx in range(w):
+            im.set((x + xx) % 64, (y + h) % 64, shade(c, 0.4))               # its shadow
+    for _ in range(260):
+        blend(im, rnd.randrange(64), rnd.randrange(64), (120, 116, 106), 0.45)
+    im.noise(8, 2906)
+    return im
+
+
+def room_light(im, x1, y1, x2, y2, lit, seed):
+    """A window's room seen from the street: THEN lit (warm, curtains drawn back, a lampshade, a chair's back), or
+    dark (a blind half down)."""
+    rnd = random.Random(seed)
+    w, h = x2 - x1, y2 - y1
+    if lit:
+        cx, cy = x1 + rnd.randrange(w // 3, 2 * w // 3), y1 + h // 3
+        for y in range(y1, y2):
+            for x in range(x1, x2):
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                im.set(x, y, mix((255, 228, 156), (172, 108, 56), min(1, d / 44)))
+        c = rnd.choice(((150, 46, 40), (60, 96, 70), (170, 140, 70)))
+        for x0, x1_ in ((x1, x1 + 8), (x2 - 8, x2)):                       # the curtains
+            for x in range(x0, x1_):
+                im.rect(x, y1, x + 1, y2, shade(c, 0.75 + 0.3 * ((x - x0) % 4 < 2)))
+        im.rect(cx - 7, cy - 8, cx + 7, cy - 2, (252, 216, 124))             # a lampshade
+        im.rect(cx - 1, cy - 2, cx + 1, cy + 6, (90, 60, 30))
+        im.rect(x1 + 10, y2 - 16, x1 + 24, y2, (96, 60, 34))                 # a chair's back
+    else:
+        im.rect(x1, y1, x2, y2, (14, 16, 22))
+        im.rect(x1, y1, x2, y1 + h // 2, (44, 42, 36))
+        for y in range(y1, y1 + h // 2, 3):
+            im.rect(x1, y, x2, y + 1, (32, 30, 26))
+
+
+UP, DOWN = (0, 56), (128, 184)          # the windows' rows in a bay 224 high (row r at z 224 - r): 168..224, 40..96
+DOOR = (128, 216)                       # the door's opening, 8..96
+
+
+def house_inside(ground, upstairs):
+    """64 by 224: what is seen through a bay's front: the rooms behind its windows (lit or dark), or the house's
+    door in its opening (ground "door"), set 8 back."""
+    im = Img(64, 224, (20, 18, 16))
+    room_light(im, 0, UP[0], 64, UP[1], upstairs, 2920 + upstairs)
+    if ground == "door":
+        im.rect(0, DOOR[0], 64, DOOR[1], (40, 34, 28))
+        im.rect(12, DOOR[0] + 18, 52, DOOR[1], (96, 58, 34))                 # the door, its fanlight lit over it
+        im.frame(12, DOOR[0] + 18, 52, DOOR[1], (60, 36, 20), 2)
+        for y1, y2 in ((DOOR[0] + 26, DOOR[0] + 50), (DOOR[0] + 56, DOOR[1] - 6)):
+            im.frame(18, y1, 46, y2, (70, 42, 24), 1)
+        im.disc(46, DOOR[0] + 54, 2, (206, 180, 96))
+        im.rect(12, DOOR[0], 52, DOOR[0] + 16, (255, 222, 150))
+        for x in range(16, 52, 8):
+            im.rect(x, DOOR[0], x + 1, DOOR[0] + 16, (90, 70, 50))
+    else:
+        room_light(im, 0, DOWN[0], 64, DOWN[1], ground, 2930 + ground)
+    im.noise(2, 2940)
+    return im
+
+
+def house_front(stone, door):
+    """64 by 224: a bay of a house front, laid from 224 (the front's own wall: MAP22's brick, AJQB, or the museum's
+    front, AJQM, as their rows fall on a wall 320 high laid from its top), with the window openings clear: a painted
+    frame, glazing bars, a stone sill and lintel; or the door's opening (`door`) under a window."""
+    import gfx_square as SQ
+    tile = SQ.museum(311) if stone else None
+    brick = lime_brick(64, 64)
+    im = Img(64, 224)
+    for y in range(224):
+        for x in range(64):
+            if stone:
+                im.px[y * 64 + x] = list(tile.px[((96 + y) % 144) * 64 + x])
+            else:
+                im.px[y * 64 + x] = list(brick.px[((96 + y) % 64) * 64 + x])
+    stone_c = (206, 196, 172) if not stone else shade((212, 170, 112), 1.05)
+    frame_c = (226, 222, 206)
+    openings = [UP, DOOR] if door else [UP, DOWN]
+    for k, (y1, y2) in enumerate(openings):
+        is_door = door and k == 1
+        x1, x2 = (12, 52) if is_door else (8, 56)
+        im.rect(x1 - 4, y1 - 6, x2 + 4, y1, stone_c)                         # the lintel
+        im.rect(x1 - 4, y1 - 1, x2 + 4, y1, shade(stone_c, 0.7))
+        if not is_door:
+            im.rect(x1 - 4, y2, x2 + 4, y2 + 5, stone_c)                     # the sill
+            im.rect(x1 - 4, y2 + 4, x2 + 4, y2 + 5, shade(stone_c, 0.6))
+        for y in range(y1, y2):
+            for x in range(x1, x2):
+                im.px[y * 64 + x] = [0, 0, 0, 0]                              # the panes, clear
+        if not is_door:
+            im.frame(x1, y1, x2, y2, frame_c, 3)                             # the frame, the bars
+            im.rect((x1 + x2) // 2 - 1, y1, (x1 + x2) // 2 + 1, y2, frame_c)
+            im.rect(x1, (y1 + y2) // 2 - 1, x2, (y1 + y2) // 2 + 1, frame_c)
+    return im
+
+
+def make_second(out):
+    def tex(name, im):
+        out[f"textures/{name}.png"] = im.png()
+
+    def both(name, im):
+        out[f"textures/{name}.png"] = out[f"flats/{name}.png"] = im.png()
+
+    tex("AJ28DCR", crate(False))
+    tex("AJ28DCN", crate(True))
+    both("AJ28DCT", crate_top(False))
+    both("AJ28DCU", crate_top(True))
+    tex("AJ28DPK", parcel(False))
+    tex("AJ28DPN", parcel(True))
+    both("AJ28DHP", heap_flat())
+    tex("AJ28DBX", barrow(False))
+    tex("AJ28DBY", barrow(True))
+    tex("AJ28DDR", drum(False))
+    tex("AJ28DDN", drum(True))
+    both("AJ28DDT", drum_top(False))
+    both("AJ28DDU", drum_top(True))
+    tex("AJ28DBN", dustbin(False))
+    tex("AJ28DBO", dustbin(True))
+    tex("AJ28DHZ", hazard(False))
+    tex("AJ28DHR", hazard(True))
+    both("AJ28DHF", checker(False))
+    both("AJ28DHG", checker(True))
+    tex("AJ28DRL", rails())
+    tex("AJ28DRM", rails_now())
+    both("AJ28DHS", stripes(False))
+    both("AJ28DHT", stripes(True))
+    both("AJ28DBL", bin_lid(False))
+    both("AJ28DBK", bin_lid(True))
+    tex("AJ28DGR", grate(False))
+    tex("AJ28DGS", grate(True))
+    tex("AJ28DKB", kerb())
+    ground = asphalt_like()
+    both("AJ28DWE", weeds(ground, 2908, 0.6))
+    both("AJ28DWF", weeds(ground, 2909, 1.6))
+    rock = Img(64, 64, (96, 88, 76))
+    rock.noise(10, 2910)
+    both("AJ28DWG", weeds(rock, 2911, 1.0))                                 # the dry trough, weeds in it
+    tex("AJ28DLP", lamp_post(True))
+    tex("AJ28DLW", lantern(False))
+    tex("AJ28DLX", lantern(True))
+    tex("AJ28DST", stove(False))
+    tex("AJ28DSR", stove(True))
+    both("AJ28DSF", stove_top(False))
+    both("AJ28DSG", stove_top(True))
+    tex("AJ28DFP", pipe(False))
+    tex("AJ28DFQ", pipe(True))
+    tex("AJ28DTY", tyres(False))
+    tex("AJ28DTZ", tyres(True))
+    both("AJ28DTT", tyre_top(False))
+    both("AJ28DTU", tyre_top(True))
+    tex("AJ28DWB", bench_front(False))
+    tex("AJ28DWR", bench_front(True))
+    tex("AJ28DGB", gearbox(False))
+    tex("AJ28DTB", toolboard(False))
+    tex("AJ28DTO", toolboard(True))
+    tex("AJ28DJB", jobboard(False))
+    tex("AJ28DJN", jobboard(True))
+    tex("AJ28DCL", calendar(False))
+    tex("AJ28DCS", calendar(True))
+    tex("AJ28DBM", beam(True))
+    both("AJ28DRU", rubble())
+    tex("AJ28DF1", house_front(False, False))
+    tex("AJ28DF2", house_front(False, True))
+    tex("AJ28DF3", house_front(True, False))
+    tex("AJ28DI1", house_inside(1, 1))
+    tex("AJ28DI2", house_inside(1, 0))
+    tex("AJ28DI3", house_inside(0, 1))
+    tex("AJ28DI4", house_inside("door", 1))
+    tex("AJ28DVC", vice())
+    tex("AJ28DTX", toolbox())
+    both("AJ28DTF", toolbox_top())
+    tex("AJ28DPT", parts_tray())
+
+
 def make(out):
+    make_second(out)
     faces = map_night.HOURS + FACES_HILL + FACES_MORE
     assert map_night.HOURS == [20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430], \
         "night.zs AjarNight.FACES: the night lab's fourteen hours, then stage 2's, then FACES_MORE"

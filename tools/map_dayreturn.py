@@ -397,6 +397,7 @@ over(St, (NX + 320, NY + 96), (NX + 320, NY + 160), "AJXW2")
 # =================================================================================================================
 FITTERS = (320, 944, 512, 992)          # THEN: the fitters' bench along the north wall, east of the clocked door
 PLATE4 = ((192, 992), (320, 992))       # ... the fitters' tag over the clocked door: FOUND IN THE YARD. NOT OURS.
+STAND22, STAND22_T = ((256, 972), 200, 312), 20404     # THEN: the stand under it (the rail; its ends' x), Map22Stand
 CACHE = (-496, 992, -400, 1056)         # NOW: the cache in the far corner (MAP10's key 2), a secret
 for c in t.copies:
     S = AT_[c.when]
@@ -419,6 +420,12 @@ for c in t.copies:
     if c.then:
         S.cut(*PLATE4)
         S.line(*PLATE4, mid="AJ22P4", dontpegbottom=True, exact=True)
+        # the fitters' stand under the tag, where MAP28 leaves the clocked door the night before (map_return_depot's
+        # stand, NightStand's rail and trestles): decor only (town.zs Map22Stand: wall sprites, not solid), its rail 6
+        # behind the door that leans on it, 20 out from the wall, its trestles' sides at its ends
+        S.thing(*STAND22[0], STAND22_T, angle=90)
+        for x in STAND22[1:]:
+            S.thing(x, 982, STAND22_T, angle=0, args=(1, 0, 0, 0, 0))
         things(S, TECHLAMP, (472, 968))
     else:
         S.sector(rect(*CACHE), floor=D, ceil=D + 112, light=120, wall=BRICK, ftex="AJQOC" if ten.LOOK else "AJSTEEL",
