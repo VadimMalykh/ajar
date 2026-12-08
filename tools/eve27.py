@@ -168,10 +168,11 @@ class Dress:
         self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=0, h=1 if kind == "flat" else im.h,
                                 why=why))
 
-    def part(self, key, x, y, z=0, angle=0, scale=100):
+    def part(self, key, x, y, z=0, angle=0, scale=100, width=None):
         """A part of a piece's body (gfx_eve27body.PARTS: sprites AJEP.., src/zscript/eve27body.zs) at (x, y) of
         MAP10's, its foot (a flat one: its middle) z over the floor, a wall or flat part facing `angle`; or, key
-        "art:<ART key>", a picture of gfx_eve27.ART standing upright as the body's face."""
+        "art:<ART key>", a picture of gfx_eve27.ART standing upright as the body's face. `width`: its width alone in
+        hundredths (a picture the same down every column, stretched to a length)."""
         if key.startswith("art:"):
             self.put(key[4:], "wall", x, y, z, 0, angle, scale)
             return
@@ -182,6 +183,8 @@ class Dress:
             t["height"] = float(round(z, 1))
         if scale != 100:
             t["arg1"] = scale
+        if width is not None and round(width) != scale:
+            t["arg2"] = max(1, round(width))
         self.p.things.append(t)
         self.placed.append(dict(row=self.row, key=key, kind=kind, x=x, y=y, z=z, r=0,
                                 h=1 if kind == "flat" else max(1, round(B.part(key).h * scale / 100)), why=None))
@@ -258,6 +261,109 @@ def furn(d, name, line=None, at=None, back=False, xy=None, angle=None, z=0, keep
     BODIES.append((d.row, name, *P(0, D / 2), round(an)))
 
 
+# === runs along walls: the boiler house's feed, a rail (Vadim, 2026-12-08, of the pipes "drawn on the wall": "what
+# the idea of that piece of pipe drawn on the wall?") ==================================================================
+# A run is a body along whole wall lines: `lines` in order, each from its start to its end as seen from the room (its
+# front side), each starting where the last ended. At a corner the run turns with the wall, mitred: each piece of it
+# ends where its offset line meets the next one's (an inside corner short of the corner, an outside one past it), so
+# that no gap shows from anywhere in the room. At its two ends it turns into its own wall (an elbow, a flange on the
+# wall), `start` along the first line and `end` short of the last one's end, never across an opening.
+RUNS = []                                  # (row, what, lines, from (x, y), to (x, y), length): the notes, the report
+
+
+def _wall(d, line):
+    a, b = d.side_line(line)
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    t = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    return a, b, L, t, (t[1], -t[0])
+
+
+def pipe_run(d, what, lines, z, start, end, flow=1, valves=(), flows=(), skip=()):
+    """The feed and its return along `lines` (gfx_eve27body: PIPE_*), the feed's underside z over the floor. valves,
+    flows: (line's index in `lines`, along it) where a stop valve and a FLOW stencil stand (flow 1: the water goes
+    with the lines, -1 against them); skip: (index, from, to) where no bracket goes (something stands under the run).
+    Returns P(k, u, v): the point u along line k, v out of it."""
+    W = [_wall(d, ln) for ln in lines]
+    for k in range(len(W) - 1):
+        assert math.dist(W[k][1], W[k + 1][0]) < 0.01, (what, lines[k], lines[k + 1], "the lines do not meet")
+    ext = [0.0]                                # tan of half the turn at each line's start (left turn > 0)
+    for k in range(len(W) - 1):
+        t0, t1 = W[k][3], W[k + 1][3]
+        turn = math.atan2(t0[0] * t1[1] - t0[1] * t1[0], t0[0] * t1[0] + t0[1] * t1[1])
+        ext.append(math.tan(turn / 2))
+    ext.append(0.0)
+
+    def P(k, u, v):
+        a, _b, _L, t, n = W[k]
+        return a[0] + t[0] * u + n[0] * v, a[1] + t[1] * u + n[1] * v
+
+    O, V = B.PIPE_OUT, B.PIPE_V
+    first, last = 0, len(W) - 1
+    for k, (a, b, L, t, n) in enumerate(W):
+        an, at_ = math.degrees(math.atan2(n[1], n[0])), math.degrees(math.atan2(t[1], t[0]))
+        # the front's ends at v = O, the undersides' to the farthest of v 1 and O on their own side of the mitre
+        u0 = start if k == first else -O * ext[k] - 0.5
+        u1 = L - end if k == last else L + O * ext[k + 1] + 0.5
+        w0 = start if k == first else min(-1 * ext[k], -O * ext[k])
+        w1 = L - end if k == last else L + max(1 * ext[k + 1], O * ext[k + 1])
+        d.part("pipe_front", *P(k, (u0 + u1) / 2, O), z, an, 100, (u1 - u0) / B.STRIP * 100)
+        for key, dz in (("pipe_under_gr", 0), ("pipe_under_cu", B.PIPE_DIA + B.PIPE_GAP)):
+            d.part(key, *P(k, (w0 + w1) / 2, V), z + dz, an, 100, (w1 - w0) / B.STRIP * 100)
+        # what stands on this line of the run: valves, stencils, then brackets where nothing is
+        busy = []
+        for kk, u in valves:
+            if kk == k:
+                d.part("pipe_valvebody", *P(k, u, O + 0.6), z - 3, an)
+                d.part("pipe_wheel", *P(k, u, O + 3.5), z + B.PIPE_DIA / 2 - 6.5, an)
+                busy.append((u - 8, u + 8))
+        for kk, u in flows:
+            if kk == k:
+                d.part("flow_r" if flow > 0 else "flow_l", *P(k, u, O + 0.3), z, an)
+                busy.append((u - 20, u + 20))
+        busy += [(f, t_) for kk, f, t_ in skip if kk == k]
+        lo, hi = u0 + 12, u1 - 12
+        n_br = max(1, round((hi - lo) / 48) + 1) if hi > lo else 0
+        for i in range(n_br):
+            u = (lo + hi) / 2 if n_br == 1 else lo + i * (hi - lo) / (n_br - 1)
+            hit = [(f, t_) for f, t_ in busy if f - 3 <= u <= t_ + 3]
+            if hit:                                 # (moved off what stands there, to its nearer side)
+                f, t_ = hit[0]
+                u = f - 4 if u - f < t_ - u else t_ + 4
+                if not lo - 8 <= u <= hi + 8:
+                    continue
+            d.part("pipe_bracket", *P(k, u, O / 2 + 0.5), z - 2, at_)
+            d.part("pipe_strap", *P(k, u, O + 0.4), z - 2, an)
+        if k < last:                                # the joint: a bolted flange over the mitre, square to its middle
+            m = P(k, L + O * ext[k + 1], O + 0.4)
+            n1 = W[k + 1][4]
+            bx, by = n[0] + n1[0], n[1] + n1[1]
+            d.part("pipe_flange", *m, z - 2, math.degrees(math.atan2(by, bx)))
+    # the two ends: the elbow into the wall, its front darkening, the flange plate on the wall
+    for k, u, s in ((first, start, -1), (last, W[last][2] - end, 1)):
+        a, b, L, t, n = W[k]
+        an, at_ = math.degrees(math.atan2(n[1], n[0])), math.degrees(math.atan2(t[1], t[0]))
+        d.part("pipe_elbow", *P(k, u, O / 2 + 0.5), z, at_)
+        d.part("pipe_cap_r" if s > 0 else "pipe_cap_l", *P(k, u - s * 3, O + 0.2), z, an)
+        d.part("wall_flange", *P(k, u - s * V, 0.6), z - 4, an)
+    ends = (P(first, start, 0), P(last, W[last][2] - end, 0))
+    length = sum(w[2] for w in W) - start - end
+    RUNS.append((d.row, what, tuple(lines), tuple(round(c) for c in ends[0]), tuple(round(c) for c in ends[1]),
+                 round(length)))
+    return P
+
+
+def rail(d, line, at, z, length, out=B.RAIL_OUT):
+    """A bar on two brackets `out` from line's side (gfx_eve27body: RAIL_*), its top z over the floor, `length`
+    long, its middle `at` along the line. Returns P(u, v) from that middle, and the angles out of the wall and along
+    it."""
+    P, an, at_ = on_wall(d, line, at)
+    d.part("rail_front", *P(0, out), z - B.RAIL_H, an, 100, length / 32 * 100)
+    d.part("rail_top", *P(0, out - B.RAIL_D / 2), z, an, 100, length / 32 * 100)
+    for s in (-1, 1):
+        d.part("rail_bracket", *P(s * (length / 2 - 3), out / 2), z - 9, at_)
+    return P, an, at_
+
+
 # === the rows =====================================================================================================
 # G1: the start room 134 (the porter's lodge: id's 136 its step, 135 its niche), the corridors 137, 138, 125 to 133
 # and 128, and the corridor south 123 (with 124 to the canteen). The ten-year frame's wall (line 78, the frame at x
@@ -268,10 +374,28 @@ def g1(d):
     d.wall("plate_lodge", 0, 120, z=100)                    # PORTER on the west wall, over the desk's end
     d.wall("noticeboard", 79, 96, z=40, scale=70)           # the corridor south 123 (128 high): a notice board (x -448, y 1696)
     furn(d, "bench", 79, 96)                                # a bench under it
-    d.wall("firepoint", 80, 64, z=0, scale=60)              # a fire point (x -768, y 1984)
+    firepoint(d, 80, 64)                                    # a fire point (x -768, y 1984)
     d.wall("warning", 5, 100, z=64)                         # MAP11's DO NOT OPEN ANYTHING (x -704, y 1444)
     sign(d, "passes", 6, 64)                                # MAP18's PASSES MUST BE SHOWN (x -512, y 1408)
     sign(d, "safety", 82, 32)                               # MAP18's SAFETY FIRST (x -448, y 2016)
+
+
+# the fire point (Vadim, 2026-12-08: "this just drawn doesn't look good"; it was one picture on the wall): the board
+# FIRE POINT alone a picture (a plate is flat), its middle FP_MID over the floor; under it a rail on two brackets 9 out
+# of the wall, two fire buckets hung from it by their handles (round: free sprites), the extinguisher standing at the
+# wall's foot beside them. Nothing of it more than 13 out of the wall: not solid.
+FP_MID, FP_RAIL = 52, 40
+FP_BUCKETS = (-12, 2)                       # along the wall from the board's middle (north +); the rail -20..10
+FP_EXT = 19
+
+
+def firepoint(d, line, at):
+    s = 60
+    d.wall("firepoint", line, at, z=round(FP_MID - A.painted("firepoint")[0].h * s / 200), scale=s)
+    P, _an, _at = rail(d, line, at - 5, FP_RAIL, 30)
+    for u in FP_BUCKETS:
+        d.part("bucket", *P(u + 5, B.RAIL_OUT - 1), FP_RAIL + 4 - B.part("bucket").h)     # (its handle over the bar)
+    d.part("extinguisher", *P(FP_EXT + 5, 5), 0)
 
 
 # the signs and charts drawn for MAP17's and MAP18's walls (look4) were hung here at their size there, larger than a
@@ -298,9 +422,32 @@ def g2(d):
         furn(d, "tableset", xy=(x, y), angle=270, keep=28)    # (its length east-west, a bench north and south)
     furn(d, "counter", 813, 96)                              # the counter (x 256, y 2144), the urn at its end
     d.wall("menu", 813, 96, z=64, scale=70)
-    d.wall("pans", 816, 448, z=96)                           # pans on a rail (the north wall, x 192)
+    pans(d, 816, 416)                                        # pans on a rail, jars on a shelf (the north wall, x 160)
     sign(d, "rota", 811, 128)                                # the shift rota (the west wall, y 1600)
     d.wall("plate_canteen", 815, 96, z=120)                  # CANTEEN (the alcove's north, x -256, y 2144)
+
+
+# the pans (MAP14's picture of pans on a rail over a shelf of jars was one picture on the wall: the fire point's fault,
+# Vadim 2026-12-08), as the fire point: a rail on brackets, the pans and ladles hung from it by their handles, flat as
+# a pan is and facing out (wall parts, 2 in front of the wall); over it a shelf on brackets, the jars on it (round:
+# free sprites). 32 west of where the picture hung, so that the counter's end (x 233) leaves a slant to see it from.
+PAN_RAIL, PAN_SHELF, PAN_LEN = 78, 100, 104
+PAN_HANG = (("pan_big", -40), ("ladle", -25), ("pan_small", -12), ("pan_big", 6), ("ladle", 21), ("pan_small", 36),
+            ("ladle", 47))
+JARS = (("jar_a", -44), ("jar_b", -33), ("jar_c", -22), ("jar_a", -8), ("jar_c", 7), ("jar_b", 20), ("jar_a", 33),
+        ("jar_b", 45))
+
+
+def pans(d, line, at):
+    P, an, at_ = rail(d, line, at, PAN_RAIL, PAN_LEN)
+    for key, u in PAN_HANG:
+        d.part(key, *P(u, B.RAIL_OUT - 2), PAN_RAIL + 1 - B.part(key).h, an)
+    d.part("shelf_top", *P(0, B.SHELF_D / 2 + 0.5), PAN_SHELF, an, 100, PAN_LEN / 32 * 100)
+    d.part("shelf_edge", *P(0, B.SHELF_D + 0.5), PAN_SHELF - 3, an, 100, PAN_LEN / 32 * 100)
+    for s in (-1, 1):
+        d.part("rail_bracket", *P(s * (PAN_LEN / 2 - 6), B.RAIL_OUT / 2), PAN_SHELF - 3 - 9, at_)
+    for key, u in JARS:
+        d.part(key, *P(u, 4.5), PAN_SHELF, 0)
 
 
 def m1(d):
@@ -312,11 +459,52 @@ def m1(d):
 
 # G3: the pool cave as the cistern: the pump set and its pipes on the dry walk 119 (against its south-east wall 556),
 # the gauge board; the water as it is (FWATER1: the Institute has no still water of its own, MAP20's is FWATER1)
+#   (2026-12-08, Vadim: "what the idea of that piece of pipe drawn on the wall?" and "this thing in the middle looks
+#   like displaced"): the boiler house's feed. The pump sends the cistern's water along the cellar way to the boilers:
+#   the pair of pipes runs the walk's whole south-east wall and on round its two short walls 557, 558 to the doorway
+#   into the way 117 (line 117), where it turns into the wall; at its north-east end, where the walk ends at the pool,
+#   it turns into the wall too. The pump's riser goes up to the feed and back to it; the gauge board hangs under the
+#   run, a shallow box, its three tappings going up into the feed.
+WALK_RUN = (556, 557, 558)
+PUMP_AT = 300                               # the pump's middle along 556 (its riser at + 22, 22 out of its back)
+GAUGE_AT = 190                              # the gauge board's middle along 556 (its 65 clear of the pump's 88)
+GAUGE_TAPS = (-20, 0, 20)
+
+
 def g3(d):
-    furn(d, "pump", 556, 300)
-    d.wall("pipes", 556, 150, z=64)
-    d.wall("pipes", 556, 410, z=64)
-    d.wall("gauges", 556, 220, z=0, scale=80)               # (the walk is 128 high)
+    furn(d, "pump", 556, PUMP_AT)
+    z = B.RUN_Z["walk"]
+    rx = PUMP_AT + 22                       # the riser (furn "pump": u 22, v 22, from its back 1 out of the wall)
+    pipe_run(d, "the cistern's walk", WALK_RUN, z, start=12, end=12, flow=1,
+             valves=((0, 372),), flows=((0, 440), (1, 37)),
+             skip=((0, GAUGE_AT - 28, GAUGE_AT + 28), (0, rx - 8, rx + 8)))
+    # the riser's branch back to the feed: from inside the run's front (v 8) into the riser's back (v 1 + 22 - 4)
+    P, an, at_ = on_wall(d, 556, rx)
+    v0, v1 = B.PIPE_OUT - 1, GAP + 22 - B.PIPE_DIA / 2 + 1
+    for s in (-1, 1):
+        d.part("pipe_seg", *P(s * B.PIPE_DIA / 2, (v0 + v1) / 2), z, at_, 100, (v1 - v0) / 16 * 100)
+    d.part("branch_under", *P(0, (v0 + v1) / 2), z, an, round((v1 - v0) / 16 * 100), 100)
+    # the gauge board: a box GB_D deep on the wall, its top GB_TOP, its three tappings up into the feed
+    P, an, at_ = on_wall(d, 556, GAUGE_AT)
+    g, D = B.part("gb_front"), B.GB_D
+    W, H = g.w * B.GB_S / 100, g.h * B.GB_S / 100
+    d.part("gb_front", *P(0, D + 0.5), B.GB_TOP - H, an, B.GB_S)
+    d.part("gb_top", *P(0, D / 2 + 0.5), B.GB_TOP, an, B.GB_S)
+    for s in (-1, 1):
+        d.part("gb_end", *P(s * (W / 2 - 0.5), D / 2 + 0.5), B.GB_TOP - H, at_, B.GB_S)
+    for u in GAUGE_TAPS:                    # (over the dials: 34 of the picture's 108 apart, at 60 hundredths)
+        d.part("tap", *P(u, 3), B.GB_TOP, 0)
+        d.part("pipe_wheel", *P(u, 4.5), B.GB_TOP + 3, an, 50)
+
+
+def on_wall(d, line, at):
+    """P(u, v) from the point `at` along line's side (u along it, v out of it), the angles out of it and along it."""
+    (x, y), (nx, ny) = d.on_line(line, at)
+    tx, ty = -ny, nx
+
+    def P(u, v):
+        return x + tx * u + nx * v, y + ty * u + ny * v
+    return P, math.degrees(math.atan2(ny, nx)), math.degrees(math.atan2(ty, tx))
 
 
 PIERS = {"A": range(119, 127), "B": range(127, 135), "C": range(135, 143)}     # id's three piers in the pool 127
@@ -642,8 +830,14 @@ def g12(d):
     sign(d, "furnace", 532)
     furn(d, "lathe", 147)
     furn(d, "drums", 577)                                     # 118's north wall
-    d.wall("pipes", 564, 128, z=20)                           # the way 117: pipes on its west wall
-    furn(d, "workbench", 569)                                 # and the workbench on its east
+    # the way 117: the feed from the cistern (g3) along its whole west side, from the doorway to the walk (line 117)
+    # to the doorway into the cellar 118 (line 155), the drums' and the boilers' side; the workbench on its east
+    pipe_run(d, "the way 117", WAY_RUN, B.RUN_Z["way"], start=12, end=12, flow=-1,
+             valves=((0, 60), (6, 90)), flows=((2, 130), (4, 128)))
+    furn(d, "workbench", 569)
+
+
+WAY_RUN = (572, 573, 571, 570, 564, 565, 566)     # from the doorway into 118 (x -1744, y 128) to the walk's (-1560, 1208)
 
 
 # G13: the exit's rooms 141 to 148 as the offices: a desk, a coat stand, filing, the output chart, the plate; nothing
@@ -685,6 +879,7 @@ def dress(p, doors):
     on = setting()
     d = Dress(p)
     BODIES.clear()
+    RUNS.clear()
     for r in ROWS:
         if r in on:
             d.row = r
@@ -710,6 +905,9 @@ def dress(p, doors):
     NOTES.append(f"MAP27 the eve's furniture: {len(BODIES)} bodies ("
                  + ", ".join(f"{k} {sum(1 for b in BODIES if b[1] == k)}" for k in dict.fromkeys(b[1] for b in BODIES))
                  + f"), {sum(1 for t in rows if (t['key'] or '') in B.KIND_OF)} parts of AJEP..")
+    for row, what, lines, a, b, n in RUNS:
+        NOTES.append(f"MAP27 {row}'s feed along {what}: lines {', '.join(map(str, lines))}, from {a} to {b} (MAP10's), "
+                     f"{n} long, turning into the wall at both ends")
     return d
 
 

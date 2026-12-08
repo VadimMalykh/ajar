@@ -243,24 +243,13 @@ def n_noticeboard():
 
 
 def n_firepoint():
-    """A fire point: a red board FIRE POINT, two red buckets on hooks under it and an extinguisher."""
-    im = spr(72, 104)
-    im.rect(2, 2, 70, 24, RED)
-    im.frame(2, 2, 70, 24, shade(RED, 0.6), 1)
-    words(im, "FIRE", 36, 5, PALE, 2)
-    words(im, "POINT", 36, 16, PALE, 1)
-    im.rect(4, 28, 68, 31, KHAKI_D)                             # the rail
-    for x0 in (8, 30):                                          # buckets
-        im.rect(x0 + 6, 31, x0 + 8, 36, (60, 60, 56))
-        for y in range(36, 56):
-            k = (y - 36) // 6
-            im.rect(x0 + 1 + k, y, x0 + 15 - k, y + 1, shade(RED, 1.05 - 0.02 * (y - 36)))
-        im.rect(x0, 36, x0 + 16, 38, shade(RED, 0.7))
-    for y in range(40, 102):                                    # the extinguisher, standing
-        im.rect(54, y, 66, y + 1, shade(RED, 0.75 + 0.35 * math.sin(math.pi * (y - 40) / 62)))
-    im.rect(56, 34, 62, 40, (50, 50, 46))
-    im.rect(62, 36, 68, 38, (50, 50, 46))
-    im.rect(55, 60, 65, 72, PALE)
+    """A fire point's board, FIRE POINT on red (2026-12-08: the board alone; the rail, the buckets and the
+    extinguisher under it are a body of their own, eve27.firepoint, gfx_eve27body)."""
+    im = spr(68, 22)
+    im.rect(0, 0, 68, 22, RED)
+    im.frame(0, 0, 68, 22, shade(RED, 0.6), 1)
+    words(im, "FIRE", 34, 3, PALE, 2)
+    words(im, "POINT", 34, 14, PALE, 1)
     return im, 0
 
 
@@ -291,25 +280,6 @@ def n_pump():
     GI.drips(im, random.Random(2762), 3, GI.RUST, 40, 24)
     grain(im, 0, 0, 88, 80, 2, 2763)
     return im, 0
-
-
-def n_pipes():
-    """Pipes along a wall: two runs, flanged, a valve on each, a red band and a stencilled arrow, rust at the joints."""
-    im = spr(128, 56)
-    for y0, c in ((6, (110, 70, 44)), (30, (84, 92, 80))):
-        for y in range(y0, y0 + 14):
-            im.rect(0, y, 128, y + 1, shade(c, 0.7 + 0.5 * math.sin(math.pi * (y - y0 + 0.5) / 14)))
-        for x in (0, 62, 124):
-            im.rect(x, y0 - 2, x + 4, y0 + 16, shade(c, 0.7))
-        im.rect(40, y0, 46, y0 + 14, RED)
-        im.disc(92, y0 + 7, 9, (170, 40, 34) if y0 == 6 else (60, 60, 56))
-        im.disc(92, y0 + 7, 6, shade(c, 0.5))
-        im.rect(90, y0 + 7, 94, y0 + 22 if y0 == 6 else y0 + 14, (40, 40, 38))
-    for k in range(5):                                          # brackets to the wall
-        im.rect(14 + 26 * k, 20, 17 + 26 * k, 30, (40, 40, 38))
-    stencil(im, "FLOW", 14, 10, PALE, seed=2771)
-    GI.drips(im, random.Random(2772), 4, GI.RUST, 20, 30)
-    return im, 120
 
 
 def n_trolley():
@@ -726,7 +696,6 @@ ART = [
     ("noticeboard", n_noticeboard),
     ("firepoint",   n_firepoint),
     ("pump",        n_pump),
-    ("pipes",       n_pipes),
     ("trolley",     n_trolley),
     ("ladder",      n_ladder),
     ("cardcab",     n_cardcab),

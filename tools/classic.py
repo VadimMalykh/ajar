@@ -860,8 +860,20 @@ class Piece:
         flat, special) with no tag, so that a special that raises `sec` to its next higher floor finds what id's map
         had (the pad is no neighbour of `sec`). `ids`: the ring's and the pad's sector ids (the map's script finds them
         by these). Refuses a box that is not wholly in `sec` with no line in or about it. Returns the four edge lines'
-        indices."""
+        indices.
+        The pad's floor is panned so that its flat lies whole on the box, as id's pad `like` lies on Doom's 64 grid (a
+        flat is read at x + x panning, -y + y panning: the flat's corner at the box's west edge and north edge); a box
+        off the grid otherwise shows id's teleporter flat cut in four (MAP27's pads until 2026-12-08). Refuses a `like`
+        that is not 64 square on the grid itself."""
         x1, y1, x2, y2 = box[0] + self.dx, box[1] + self.dy, box[2] + self.dx, box[3] + self.dy
+        lx = [self.verts[o[v]] for o in self.lines if o is not None
+              for k in ("sidefront", "sideback") if k in o and self.sides[o[k]]["sector"] == like for v in ("v1", "v2")]
+        lb = (min(v[0] for v in lx) - self.dx, min(v[1] for v in lx) - self.dy, max(v[0] for v in lx) - self.dx,
+              max(v[1] for v in lx) - self.dy)
+        if lb[0] % 64 or lb[1] % 64 or lb[2] - lb[0] != 64 or lb[3] - lb[1] != 64:
+            raise ValueError(f"{self.name}: the model pad {like} at {lb} is not 64 square on the grid")
+        if x2 - x1 != 64 or y2 - y1 != 64:
+            raise ValueError(f"{self.name}: a pad at {box} is not 64 square")
         outer = (x1 - ring, y1 - ring, x2 + ring, y2 + ring)
         for i, o in enumerate(self.lines):
             if o is not None and _clip(self.verts[o["v1"]], self.verts[o["v2"]], (outer[0] - 1, outer[1] - 1, outer[2] + 1, outer[3] + 1)):
@@ -871,7 +883,9 @@ class Piece:
         rs = len(self.sectors)
         self.sectors.append({k: v for k, v in self.sectors[sec].items() if k not in ("id", "moreids")})
         ps = len(self.sectors)
-        self.sectors.append({k: v for k, v in self.sectors[like].items() if k not in ("id", "moreids")})
+        self.sectors.append({k: v for k, v in self.sectors[like].items() if k not in ("id", "moreids", "xpanningfloor",
+                                                                                         "ypanningfloor")})
+        self.sectors[ps].update({k: float(v) for k, v in (("xpanningfloor", -x1 % 64), ("ypanningfloor", y1 % 64)) if v})
         for k, i in zip((rs, ps), ids):
             if i:
                 self.sectors[k]["id"] = i
@@ -889,7 +903,8 @@ class Piece:
                     d.update({k2: v for k2, v in model.items() if k2 == "special" or k2.startswith("arg") or k2 in self.ACTIVATION})
                     out.append(len(self.lines))
                 self.lines.append(d)
-        self.notes.append(f"a pad in sector {sec} at {box} (sectors {rs}, {ps}; lines {out})")
+        pan = (self.sectors[ps].get("xpanningfloor", 0), self.sectors[ps].get("ypanningfloor", 0))
+        self.notes.append(f"a pad in sector {sec} at {box} (sectors {rs}, {ps}, its floor panned {pan}; lines {out})")
         return out
 
     def vertex(self, v):
