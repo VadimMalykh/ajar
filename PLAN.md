@@ -572,21 +572,28 @@ model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP3
 `secretnext` is still MAP34); its own `next` is MAP28 until MAP29 is built. Owed, each struck by the task that
 builds it:
 
-- **MAP22's corner** (decor): the stand's trestles under the leaning clocked door, if MAP22's tests stay as they are.
-- **The second version is being built** (2026-12-08, tasks `map28-second` and `map28-second-hill`): parts 2 and 3
-  lit and dressed, the stream and the low road as one, the town at the lane's ends, MAP22's corner. Its design and
-  why: "MAP28: the second version", at the end. It takes on the look items of the next entry and MAP22's corner;
-  each is struck here when it is merged.
+- ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
+  leaning clocked door (`town.zs` Map22Stand, three wall sprites), the tag unmoved, MAP22's tests as they were.
+- ~~**The second version**~~: built and merged 2026-12-08 (task `map28-second`, with `map28-second-hill` joined into
+  it): parts 2 and 3 lit and dressed, the stream and the low road as one tunnel, the portal, the wreck, the goods
+  hoist, the fitters' shop, the town at the lane's ends, MAP22's corner. "MAP28: the second version" (the design)
+  and "MAP28: the second version, as built", at the end. Not seen by Vadim yet. Part 1, the hall, is as he played it.
 - **From play.** Vadim, 2026-12-08: "I played map28 and start is great. Let's continue with this map." How far
   "the start" reaches he has not said (asked the same day): taken as part 1, the hall. So the hill and the depot
-  are not known to be played, and no fight is tuned: the hall's fight on the 15th and every fight after
+  are not known to be played, and **no fight is tuned**: the hall's fight on the 15th and every fight after
   it are staged by the workers, untuned; a demon cannot follow through the machine's leaf AFTER (too wide for the
-  mouth's line), imps can. The baron right behind the PORTERS bay NOW (the house's ambush). The
-  ravine THEN round the wreck is dark. The east steps NOW look built (stone steps, not rock). The fallen deck NOW
-  reads as grass. Seen at the joining (views, software GL): the depot's stretch of the low road (x 1056..1440, light
-  80, TANROCK2) is near black and another rock than the hill's stretch (AJ7XR, lit fittings), so the tunnel's two
-  halves do not read as one; the back lane THEN (96) is dark away from its two lamps; the night shelter NOW (104)
-  is dark.
+  mouth's line), imps can. The baron right behind the PORTERS bay NOW (the house's ambush). The second version gave
+  the back lane and the ruined shop NOW bodies to stand behind (56 and more), placed by the design and not tried
+  against the company in play.
+  ~~The ravine THEN round the wreck is dark. The east steps NOW look built. The fallen deck NOW reads as grass. The
+  depot's stretch of the low road is near black and another rock than the hill's. The back lane THEN is dark away
+  from its two lamps. The night shelter NOW is dark.~~ (the second version)
+- **The second version's weak spots** (the workers' words and the session's look, 2026-12-08; his to judge in
+  play): the back lane THEN still dark between its lamps' pools; the ravine's far wall THEN near black away from
+  the lamps; the wreck THEN the plain deck lying down; the east steps NOW stacked rock blocks, not natural rock;
+  MAP22's stand three flat cards with thin legs, walked through; the houses at the lane's ends a front with sky to
+  both sides. All views are software GL: on his GLES the night may be darker.
+- **The music** is a stand-in (as in the first version): no piece chosen for MAP28.
 - **Vadim has not answered**: the rig's reach as 36 hours (the 13th at 23.45) instead of 48; no night room at the
   end (he walks into the town, where MAP29 begins); the eve's words in MAP27 ("NO DOOR, NO EXPERIMENT.", a
   proposal, not built); MAP27's night room does not meet MAP28's start.
@@ -622,14 +629,10 @@ day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth ro
 fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
 
 From Vadim's play notes of 2026-12-06 (three notes, two pictures; whole, with the facts they stand on and Claude's
-proposals: "MAP34: Vadim's play notes of 2026-12-06", at the end). Recorded only: nothing is built, and each has
-its design to settle first.
+proposals: "MAP34: Vadim's play notes of 2026-12-06", at the end). The second note, the gates' wait at 0:05, is
+built (2026-12-08: "MAP34: the gates' wait is 0:05 (built 2026-12-08)", at the end: struck here; not played by him
+yet). Of the other two nothing is built, and each has its design to settle first.
 
-- **A: the gates' wait, 0:10 to 0:05** (rooms 4 and 5). Vadim: "we probably don't need to wait 10 sec, it's too
-  long, Let's make it 5 before door opens." Room 4's gate and room 5's C1 (C2 has no wait). Plan: a small task:
-  the two numbers in the generators (room 4's by an argument of `credit_room`, so that the lab's own room keeps
-  its 0:10 and its TEXTMAP), the two test checks that quote "0:10", the MAP34 modes run again. 5 s still leaves a
-  later self its walk to the plate: under a second in room 4; in room 5, 2 s running and 3.9 s on foot.
 - **B: the later self seen through the gate's window** (room 4; room 5 to settle). Vadim, of the view from room
   4's near side through the window beside the gate, the plate and the time door's mouth in sight: "here future me
   should stay on the plate. Can we put here doom guy who exits from temp room and stay on the plate? Like I see
@@ -787,7 +790,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
-   wait at 0:05 (small, can go at once); room 5 for two later selves (his choice of the way first); the later
+   wait at 0:05 (built 2026-12-08); room 5 for two later selves (his choice of the way first); the later
    self seen through the window (after room 5, since what room 5 shows depends on it).
 11. Added 2026-12-07 (Vadim, MAP08's blank door played: "so we not only teach but also use it"; no place in the
    order yet, "don't start development yet"): the blank door as part of the puzzle in a couple of later maps
@@ -43354,7 +43357,7 @@ through by rule T and held on the hall's side; posts at the seams out of order; 
 the eve left). Then the three stages of the outline: (a) the Flip for GREEN and PINK (and doorway 2, if B); (b) the
 gate and the gatehouse (`Piece.cut` with three mouths); (c) the tenant, the burst wall, the secret way moved.
 
-## MAP34: Vadim's play notes of 2026-12-06 (recorded; nothing built)
+## MAP34: Vadim's play notes of 2026-12-06 (recorded; note 2 built 2026-12-08, nothing else)
 
 A Google Doc of Vadim's, "Map34 some improvements": three notes and two screenshots, read whole, both pictures
 looked at. He asked for them to be added to MAP34's owed plans; they are in "Owed" at the top, under MAP34, and in
@@ -43426,6 +43429,9 @@ does not, and the universe ends. If room 5 is rebuilt (note 3) its distances are
 **Plan**: 5 for MAP34's two gates; room 4's by a new argument of `credit_room` so that the lab keeps 0:10 and its
 TEXTMAP byte for byte (unless Vadim wants the lab's at 0:05 too: then the constant, and pdoxtest.zs's two checks).
 The two map34.zs checks and their names; MODE 3 and MODE 6 run again, and the scripted waits in them shortened.
+
+**Built 2026-12-08** as planned, the lab's room left at 0:10: "MAP34: the gates' wait is 0:05 (built 2026-12-08)",
+at the end.
 
 ### 3. Room 5: not to be done by one later self
 
@@ -46544,7 +46550,7 @@ beside the mouth (on BIGBRIK3) says nothing.
 light is GZDoom's dynamic light: with dynamic lights off the brick alone must do. The full (not QUICK) art build not
 run; the classic package is main's with MAP27 respliced.
 
-## MAP28: the second version (2026-12-08, Claude on Fable; being built, nothing merged)
+## MAP28: the second version (2026-12-08, Claude on Fable; the design; built the same day: "as built", at the end)
 
 **Vadim**, 2026-12-08: "I played map28 and start is great. Let's continue with this map."
 
@@ -46604,7 +46610,165 @@ proposal he sees in play.
 pass of pictures) as before: if he wants it.
 
 **The exits' tests the joining left unrun** (MAP27 MODES 7 and 8, MAP34 MODES 3 and 11, whose expected next map
-became MAP28): run by this session on main's package; the result is with the second version's section.
+became MAP28): run by this session on main's package; all four pass, the lines are in "MAP28: the second
+version, as built", Checks.
+
+## MAP34: the gates' wait is 0:05 (built 2026-12-08)
+
+Vadim's second play note of 2026-12-06 ("we probably don't need to wait 10 sec, it's too long, Let's make it 5
+before door opens"; "MAP34: Vadim's play notes of 2026-12-06", 2), built as planned there. Task `map34-gate-wait`,
+on Fable (a few lines).
+
+- **What changed.** Room 4's gate (601) and room 5's C1 (611) open on credit no sooner than 0:05 of the go, and the
+  refusal reads "This gate opens no sooner than 0:05." (pdox.zs makes the line from the thing's args[4]). C2 has
+  no wait, as before. `tools/map_borrowed.py`: `WAIT = 5`, given to room 4 by `credit_room`'s new argument
+  `not_before` (`tools/map_pdox.py`; its default is the lab's `NOT_BEFORE`, 10) and written into C1's room thing.
+- **The lab keeps 0:10.** The paradox lab's room 2, its map and `pdoxtest.zs` are untouched: the task's package
+  against main's differs in two files only, `maps/MAP34.wad` (two things, `arg4=10` to `arg4=5`) and
+  `zscript/map34.zs`.
+- **A new assert** in the generator: a later self on foot (8 a tic) is on C1's plate from the time door a second
+  or more before anybody can have gone through C1 (137 of 175 tics as built). Whoever rebuilds room 5 ("room 5
+  cannot be done by one later self", Owed) meets it if the plate moves away.
+- **Tests** (`map34.zs`: `NOT_BEFORE` 175, the two checks now `r4gateRefusesBeforeFive` and
+  `r5c1RefusesBeforeFive`, their line at 0:05; the scripted waits follow the constant). MODE 3, the whole
+  walk-through: 100 checks, none failed, the level left (room 4: refused at ot 44, through at 188..193, said "at
+  0:05"; room 5: C1 refused at ot 59, through at 187..192, one later self pays both). MODE 6, room 5 rushed: 11,
+  none failed (C1 owed to 193, C2 from 254: go 2 still cannot hold both, go 3 on C2's plate at ot 181). MODE 1, the
+  views: 22 shots, view 13's go bar as before (its go 1 comes to C1 at ot 398, past either wait).
+- **Not played by Vadim.** For play: whether five seconds at the gate now feel right, and, in room 5 as it stands,
+  that a later self who looks about before walking to C1's plate (3.9 s on foot of the 5) is late: the moment then
+  stays owed and another go pays it ("a moment nobody held stays owed"), nothing ends.
+
+## MAP28: the second version, as built (2026-12-08)
+
+The design is "MAP28: the second version", above (the session's, Claude on Fable). Built by Claude on Opus in two
+tasks joined into one, `map28-second` (part 3, the depot) and `map28-second-hill` (part 2 and MAP22's corner). The
+first two workers were cut off mid-work when the session's account changed; their commits stood, and two more
+workers finished from them. Nothing of the puzzle changed: no frame, stand, squeeze, cause, hour or way was touched,
+`tools/puzzle28.py` was not run again, and no check of the first version was weakened. Part 1, the hall, is as it
+was. Not seen by Vadim yet.
+
+Coordinates are NOW's; THEN is y + 4096. Heights of the depot's things are above the back level (-224).
+
+### Part 2: the ravine and the low road (`tools/map_return_hill.py`, `tools/gfx_return_hill.py`)
+
+- **The stream** (THEN only): x 416..800, y 2512..2544, floor -136 (8 under the ravine's), AJWATER, banks of MAP07's
+  rock; out of the pool's east side, along the ravine's north part, through the portal into the low road's channel.
+  Its sectors carry tag **2913**; one line in the tunnel's north wall (x 1024..1032, y 2544) has Scroll_Floor (2913,
+  0, 0, 144, 128): the water's picture moves east, nothing is carried (arg 2 is 0; MODES 3, 9 and 10 walk the low
+  road with no drift). NOW no stream.
+- **The low road is one tunnel** (THEN only), x 800..1440, built whole by `map_return_hill.low_road`: the walkway y
+  2448..2512 at -128, the channel y 2512..2544 at -136 along the north wall, ceiling -32, MAP07's rock end to end
+  (AJ7XR, H7.ROCKF). A lit fitting (AJLITE) every 112, at x 856, 968, 1080, 1192, 1304, 1416; light 144 between
+  them, 192 within 40 of one, 216 under one. `map_return_depot.py` no longer builds x 1056..1440: it keeps the
+  drop's line at x 1440 and the squeeze stair (x 1184..1440, y 2384..2432; the same rock at 144, its geometry, both
+  squeezes, the drop and all heights untouched; it takes the rock and the light from `map_return_hill.LOW_LOOK` and
+  `LOW_LIGHT`). Nothing stands on the walkway.
+- **The portal** in the wall at x 800, THEN: dressed stone quoins, plinths, a three-stone lintel and a cornice on
+  MAP07's rock (AJ28HP1 south of the mouth, AJ28HPL over it, AJ28HP2 north), over the mouth a plate 64 by 24,
+  **"DEPOT"** with an arrow, in MAP07's midnight blue and gilt (a first wording, his to change). A lamp at (760,
+  2420). The plate reads from the wreck's east side.
+- **The wreck** NOW: the fallen deck's own flat AJ28HWK (through the deck sector's `user_wreck`; it was GRASS2): five
+  long grey boards per 64 along y, as THEN's deck lays them, two rotted through, moss, rust on two joist rows. While
+  the deck stands, its parapets' side is a trestle: AJ28HTR THEN (new timber), AJ28HTN NOW (grey). The deck's
+  sectors, tags and heights unchanged. MODE 7's `bothDecksDown` reads AJ28HWK where it read GRASS2.
+- **The ravine THEN, lit**: base light 124 (was 104); lamps at the west steps' foot (-680, 2496), the pool (300,
+  2420), the portal (760, 2420), and two new, at the wreck's west end (48, 2424) and by the stream (560, 2424), each
+  with MAP07's three-step pool. The hillside and the knoll as they were.
+- **The east steps NOW**: the same eight steps (x 544..800, 16 each) as rock (ROCKF, AJ7XR), their north ends
+  uneven (y 2464 to 2504); no height changed, the way never under 64.
+
+### Part 3: the depot (`tools/map_return_depot.py`, `tools/gfx_return_depot.py`; 66 pictures AJ28D..)
+
+- **The back lane** (1440..2240, 2208..2592). THEN: base light 120 (was 96); four lamps, by the squeeze stair (1488,
+  2256), by the drop (1464, 2568), by the shop's door (1776, 2240), at the bench's east end (1912, 2568), each
+  with MAP10's three pools and a faint ring (176, +10); a lantern on the halt's wall at x 2240, y 2384..2416 (AJ28DLW,
+  NOW AJ28DLX) with its own pool: the clock, the winder, the switch and the three plates read from across the lane.
+  Bodies in the same spots at both times: the **waiting bench** on the north wall (1760..1888, 2560..2592; 16 high;
+  NOW its east end down to 6); the **porters' stack** (crates 1576..1656, 2544..2592 at 64, parcels to 88, a low
+  crate to 1688 at 32; NOW rotted at 56, a heap of parcels to 1712 at 16); the **barrow** with a crate (1816..1912,
+  2376..2424; 32 and 72; NOW sunk, 60, a fallen crate 28); by LINE 4 a **pallet, two oil drums** (octagons, 60; NOW
+  one 50) **and a dustbin** (58), 72 from LINE 4's mouth: the cover by the bay. NOW only: THEN's lamp by the shop's
+  door fallen (1696..1784, 2232..2240), weeds along every wall's foot and in six patches.
+- **Under the low road's mouth**: the **goods hoist**, down for the night, flush with the lane (1440..1504,
+  2448..2512: a checker plate in a hazard border, AJ28DHS/HF, NOW rusted AJ28DHT/HG; flush and not raised, since
+  the drop's checks want the lane's ground there); its guide rails up the wall with a plate GOODS HOIST and a hazard
+  band (AJ28DRL), NOW rusted on the plain wall with weeds and a dry stain (AJ28DRM; no bricked-up mouth NOW: after
+  MAP27 that would read as a secret way). The **trough** (1440..1472, 2512..2544, floor -8: water THEN, dry and
+  weeds NOW) with a kerb 8 high and a grate. No way back up but the squeeze stair.
+- **The fitters' shop** (1600..2176, 1856..2192). THEN: base 112, the old lamps' pools and three ceiling fittings,
+  over F (1888, 1904), over the way (2040, 1992), over YELLOW (2112, 2112). The three benches are workbenches with
+  drawer fronts (AJ28DWB), on them vices, toolboxes, a parts tray, a gearbox (1888..1936, 2000..2032, 64). A stove
+  (1800..1840, 2104..2144, 48) with its flue to the roof; a stack of tyres, an octagon (1608..1656, 1864..1912, 32).
+  Wall pictures laid from the floor: the tool board (west wall, y 1984..2112), the job board (south wall, x
+  1696..1824), the tear-off calendar **"BUS 13"** (north wall, x 2064..2096), read from F. NOW: the benches wrecks
+  (AJ28DWR; 24, 40, 32), a heap of the yard's fallen brick (AJ28DRU) on the middle bench's east end (44 and 64), the
+  stove rusted with a roof beam across it (60), two beams on the floor (12), the tyres perished, weeds under the open
+  sky, the calendar a nail and a scrap. Cover between the breach and F: the heap (64) and the beam (60). Ways round
+  the middle bench 96 west and 176 east; YELLOW (2152, 2112) and F keep 64 clear.
+- **Behind the lines**: LINE 4's stop THEN at 136 with a ceiling light (not a lamp post) and a pool on the bench and
+  the way on; the night shelter NOW at 136 with a hole in its roof (2640..2752, 1960..2048) open to the sky, weeds,
+  two fallen boards. THEN's shelter unchanged.
+- **The yard**: no bus added. The pocket behind bus B at +56 (was +40) with a lit band to it: the bright wall over
+  bus B marks the stand's corner from YELLOW's far side.
+- **The lane's ends** (THEN): past each exit line a street of the town at night, WEST_STREET 1536..1664 and
+  EAST_STREET 3264..3392, y 864..1248: two house fronts each (MAP22's brick, the museum's stone) with recessed bays,
+  warm lit rooms behind the panes, a door, a pavement, two street lamps. From the DEPOT porch both ends show lit
+  windows.
+- **The choked recess NOW**: the yard's own brick broken down (AJ28DRU), a thin gap of daylight above it.
+- **Moved, so that nothing stands on a new body**: two demons NOW, (1880, 2400) to (1880, 2336) and (2120, 2280) to
+  (2064, 2336); four supplies THEN to (1520, 2568), (1552, 2568), (1712, 2568), (1744, 2568).
+
+### MAP22's corner (`tools/map_dayreturn.py` STAND22, `src/zscript/town.zs`)
+
+Class **Map22Stand**, DoomEdNum **20404**: three wall sprites THEN, decor only, not solid: the rail at (256, 972)
+facing the yard, 112 wide, and a trestle's side at (200, 982) and (312, 982), 20 deep; the night lab's drawings
+(sprites AJWSA0, AJWSB0). The tag (AJ22P4 on x 192..320, y 992), the door's place and facing and all of MAP22's
+geometry are unchanged; MAP22's wad differs from before by these three things. `tools/mapcheck.py` names 20404
+among the things that stand at a wall on purpose, nothing else. The stand is in a pocket 64 deep between the north
+wall and a parked bus, open to the west only; MAP22's MODE 3 has three more views of it (70 to 72), no earlier
+view moved.
+
+### Checks
+
+On the full build of the joined task, after main's code was merged in (the turn; software GL, headless):
+
+- MAP28 MODE 3 `returnDone=1 checks=82 failed=0`, `levelExited=1`; MODE 4 `checks=24 failed=0`; MODE 5 `checks=14
+  failed=0`; MODE 7 `checks=37 failed=0` (`banksThenHoldFelled=1`, `banksThenHoldStanding=1`, 0 runs of 19 failed
+  each); MODE 9 `checks=21 failed=0`, `levelExited=1`; MODE 10 `checks=42 failed=0`: every count as the first
+  version's. MODE 8 38 views (26 before), MODE 11 40 views (22 before); the tests changed in their views only, and
+  in MODE 7's one flat name.
+- MAP22 MODE 1 `dayReturnDone=1 checks=106 failed=0`, `levelExited=1` (it needs more than 300 seconds headless);
+  MODE 3 its views, three more. MAP07 MODE 1: the same 83 test lines as main's package, `levelExited=1`.
+- mapcheck MAP28: 12 problems, the same lines as main's (8 WALL, 4 SLOT in MAP07's horizon strips); 2809 sectors,
+  220 things, 54 monsters, 3 secrets (main: 2174 sectors, 212 things: the bodies, the pools, the stream; six lamps
+  in the depot and its streets, two in the ravine). MAP22: 26 problems, as main's; 531 things (528). thingcheck and
+  itemcheck: 0 problems for both maps.
+- The package against main's: of the maps only `MAP22.wad` and `MAP28.wad` differ; besides them `mapinfo.txt`,
+  `town.zs`, `map22.zs` (views), `map28hilltest.zs`, `map28depottest.zs`; 94 new files, all the AJ28D and AJ28H
+  pictures but the two sprites AJWSA0 and AJWSB0.
+
+The exits' tests the joining left unrun, run on main's package of 2026-12-08: MAP27 MODE 7 `map27Done=1 checks=100
+failed=0`, `levelExited=1`; MAP27 MODE 8 `map27Done=1 checks=11 failed=0`, `levelEndsToNext=1 MAP28`,
+`levelExited=1`; MAP34 MODE 3 `levelLeft=1 stage 6`, `levelExited=1`; MAP34 MODE 11 `fightLeftByTheExit=1`,
+`levelExited=1`.
+
+### What reads weak (the workers' words and the session's look at the views)
+
+- The back lane THEN is dark between the lamps' pools, and the walls show stepped bands of light; all he needs
+  there (the halt, the drop, the stack, the barrow, the shop's door) is lit.
+- The ravine's far wall THEN goes near black away from the lamps, seen from the south bank; the walk itself reads.
+- The wreck THEN is the plain deck lying 8 above the floor. The east steps NOW read as stacked rock blocks, no
+  longer as a white stair, not as natural rock.
+- MAP22's stand is three flat cards with thin legs (as MAP28's own stand is drawn), and he can walk through it.
+- The houses at the lane's ends stand as a front across the street with sky to both sides of it.
+- No view shows the stream falling into the trough, nor the bench under its lamp (the barrow hides it).
+
+### Not tested
+
+Not played by hand; the fights as played (every walk kills by script: the cover NOW is placed by the design, not
+tried against the company); the look on GLES (all views are software GL, and his renderer may show the night
+darker).
 
 ## MAP27: Vadim's play notes of 2026-12-08 (built 2026-12-08)
 

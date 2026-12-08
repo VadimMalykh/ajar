@@ -834,6 +834,43 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the choked recess behind YELLOW's far side", (2176, 1262), 90);
 		if (Seg(69)) {}
+		// (the second version: the places dressed, THEN and NOW from the same spots)
+		if (At()) View(mo, "THEN, the back lane from the drop's landing, east: the bench, the barrow, the drums, the halt", (1470, 2496 + T), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the back lane from the drop's landing, east", (1470, 2496), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the back lane from the bay's mouth, west: the barrow, the porters' stack", (2216, 2352 + T), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the back lane from the bay's mouth, west: the cover", (2216, 2352), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the back lane from the shop's door, north: the bench under its lamp, the stack, the barrow", (1904, 2232 + T), 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the same from the breach: the bench broken, the stack rotted, the barrow's wreck", (1904, 2232), 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the goods hoist under the low road's mouth and the stream's trough", (1640, 2440 + T), 163, 10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the hoist rusted, the trough dry", (1640, 2440), 163, 10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the shop from F: the workbenches, the stove, the calendar, YELLOW", (1888, 1880 + T), 80);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the ruin from F's spot: the benches broken, the stove under a beam", (1888, 1880), 80);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the calendar by the shop's door: the 13th", (2080, 2040 + T), 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the shop's west wall: the tool board over the bench, the tyres", (1752, 2000 + T), 193);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the shelter: the hole in its roof", (2600, 2000), 10, -8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the yard from YELLOW's far side toward the stand's corner", (2176, 1290 + T), 57);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the lane from the DEPOT porch, west", (2640, 1100 + T), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the lane from the DEPOT porch, east", (2640, 1100 + T), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the lane 200 before its west exit: the town", (2312, 1024 + T), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the lane 200 before its east exit: the town", (2936, 1024 + T), 0);
+		if (Seg(69)) {}
 		if (At()) { Info("views done"); Done(); }
 	}
 }

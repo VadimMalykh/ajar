@@ -279,7 +279,8 @@ def gate_window(m, a, b, out, floor, *, thick=16, sill=32, top=120, wall="AJWALL
     return si
 
 
-def credit_room(m, k, *, at=(0, 0), z=-64, gate=GATE, way=WAY, name="room 2", ledge=0, colour=None, window=False):
+def credit_room(m, k, *, at=(0, 0), z=-64, gate=GATE, way=WAY, name="room 2", ledge=0, colour=None, window=False,
+                not_before=NOT_BEFORE):
     """Room 2, on credit, as a room of goes `k` with the lab's room 2 moved by `at` and its floor at `z` (the
     lab: (0, 0), -64). `gate` and `way` the sector tags of the credit gate C and the way on W. Its near side is
     come into by a drop from the south at x 192..320; `ledge`: its zone begins that far north of the drop (16:
@@ -288,7 +289,9 @@ def credit_room(m, k, *, at=(0, 0), z=-64, gate=GATE, way=WAY, name="room 2", le
     MAP34's second version (both None/False in the lab): `colour` (0xRRGGBB) C's colour, as room 5's gates: C
     lit in it, a band of it 80 deep across B2 under the plate, and C's thing's user_colour (its owed stretches'
     marks on the go bar, table.zs); `window`: an opening beside C in the same wall (gate_window), from which
-    one in B2 watches an earlier self come up to C and go through. The return has "window": its sector."""
+    one in B2 watches an earlier self come up to C and go through. The return has "window": its sector.
+    `not_before`: C opens on credit no sooner than that many seconds of the go (the lab: NOT_BEFORE, 0:10;
+    MAP34 since 2026-12-08: 5)."""
     X, Y = at
 
     def P(x, y):
@@ -311,7 +314,7 @@ def credit_room(m, k, *, at=(0, 0), z=-64, gate=GATE, way=WAY, name="room 2", le
     win = gate_window(m, P(704, 1432), P(704, 1480), (1, 0), z) if window else None              # beside C, north of it
     ajartime.shutter_plate(m, *P(*PLATE), gate)
     pdox_shutter(m, P(1376, 1360), P(1376, 1424), (-1, 0), z, way, CREDIT_WAY_T)              # W, worked from the exit side
-    m.thing(X + 1300, Y + 1500, PDOX_ROOM_T, args=(k, gate, way, 0, NOT_BEFORE))
+    m.thing(X + 1300, Y + 1500, PDOX_ROOM_T, args=(k, gate, way, 0, not_before))
     assert min(dist(PLATE, (712, 1392)), dist(PLATE, (720, 1392))) >= 256, "the plate is too near its gate"
     assert dist(PLATE, (1040, 1232)) <= 200, "the plate is too far from the time door's mouth"
     assert abs(PLATE[1] - 1392) >= 64, "the plate stands on the way from the gate to the way on"
