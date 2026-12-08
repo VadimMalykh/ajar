@@ -45,7 +45,7 @@ ledge inside the room and walks back out of it (which would end the room).
    blue (as room 5's C1), and a window beside the gate. Behind the way on a
    passage east to the drop into room 5.
 5. Deeper in debt (fight 5; floor -192): the near side, credit gate C1 (tag
-   611, not before 0:10), the middle room, credit gate C2 (tag 612, no wait of
+   611, not before 0:05), the middle room, credit gate C2 (tag 612, no wait of
    its own), and the far side, a long hall north and south (x 2464..2784, y
    2544..4976) with the time door in its east wall straight across from C2 (the
    box east of it), C1's plate at its south end and C2's at its north end (each
@@ -293,8 +293,11 @@ assert ajartime.walk(DOORS3["isl1"], (480, Y3 + 800)) / 8 < 2 * SEC, "the doorwa
 # === room 4: on credit (the lab's room 2), its gate blue and a window beside it ==============================
 DY4, Z4 = 3664 - 1296, -128
 COL1, COL2 = 0x90B0FF, 0xFFB070      # C1's colour (its plate's band and its gate's light; room 4's gate too), C2's
+# The credit gates' wait, room 4's and room 5's C1 (seconds of the go). Vadim, from play, 2026-12-06: "we probably
+# don't need to wait 10 sec, it's too long, Let's make it 5 before door opens." The lab's own room keeps its 0:10.
+WAIT = 5
 R4 = lab.credit_room(m, 4, at=(0, DY4), z=Z4, gate=601, way=602, name="MAP34 room 4", ledge=16, colour=COL1,
-                     window=True)
+                     window=True, not_before=WAIT)
 assert R4["zones"][0][1] == ZONE3_NOW[3], "rooms 3 and 4 meet 16 past the drop"
 # from B2 one watches through the window an earlier self come up to the gate (A2 x 128..704, y 1296..1488)
 S4 = [(128, DY4 + 1296, 704, DY4 + 1488, Z4, Z4 + 192), (704, DY4 + 1432, 720, DY4 + 1480, Z4 + 32, Z4 + 120),
@@ -327,7 +330,7 @@ for y1, y2 in zip(cuts, cuts[1:]):
 ajartime.shutter_plate(m, *P1, C1)
 ajartime.shutter_plate(m, *P2, C2)
 pdox_shutter(m, (2592, 4992), (2656, 4992), (0, -1), Z5, WAY5, CREDIT_WAY_T)       # W5, worked from the exit side
-m.thing(1660, 3660, PDOX_ROOM_T, args=(5, C1, WAY5, 0, 10))                       # C1: not before 0:10
+m.thing(1660, 3660, PDOX_ROOM_T, args=(5, C1, WAY5, 0, WAIT))                     # C1: not before 0:05
 m.thing(1660, 3860, PDOX_ROOM_T, args=(5, C2, 0, 0, 0))                           # C2: no wait of its own
 ajartime.hall_door(m, 5, 1, (2784, YM - 32), (2784, YM + 32), (1, 0), Z5, color=FAR2)
 m.sector(rect(2944, YM - 96, 3136, YM + 96), floor=Z5, ceil=Z5 + 160, light=210, color=BOX)
@@ -362,6 +365,9 @@ for p, g in ((P1, (1928, YM)), (P2, (2456, YM))):
     assert dist(p, g) >= 256, "a plate is too near its gate"
     assert abs(p[1] - YM) >= 64, "a plate stands on the way from C2 to the time door"
     assert F5[0] + 40 <= p[0] - 28 and p[0] + 28 <= F5[2] and F5[1] + 40 <= p[1] - 28 and p[1] + 28 <= F5[3] - 40
+# C1's wait is long enough for a later self to walk (8 a tic) from the time door to C1's plate before anybody
+# can have gone through C1
+assert (dist(P1, TDOOR5) - 28) / 8 <= WAIT * SEC - 35, f"C1's plate is {dist(P1, TDOOR5):.0f} from the time door: too far for 0:{WAIT:02d}"
 # behind W5: a passage round the far hall's north-east corner and under room 6's box, to the drop into room 6
 # (NOW lies under y 6144: room 6's A is come into from the south, so the passage turns back south first)
 PASS6 = [(2560, 4992, 2688, 5120), (2688, 4992, 2992, 5120), (2864, 4672, 2992, 4992), (2992, 4672, 3840, 4800),
