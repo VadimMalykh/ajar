@@ -20,7 +20,9 @@
 // came in, or was spawned), and the one in four that would have fallen on such a tic falls on one; the rest on the tic
 // after it. So a homing missile turns on the same own tics as at full speed, and its path is the one it would have
 // flown, at a quarter of the pace (slowtest.zs MODE 2 flies them with the zone and without and compares them step by
-// step). Its tics are three to five apart, four on average.
+// step). Its tics are three to five apart, four on average. A missile fired by a slowed monster on its
+// tic is numbered on from that monster's own tics, as it would have been at full speed (so whether a revenant's
+// missile homes at all is decided as at full speed).
 //
 // The order in a tic: WorldTick (before the actors) books what ran in the last tic (its own tic number, its step, its
 // next tic) and parks it again, or lets it go for good if it has left the zone; then puts back what is due. The pass
@@ -240,7 +242,9 @@ class AjarSlowZone : EventHandler
 	{
 		let a = e.thing;
 		if (!ready || !a || !Kind(a) || FactorOf(a) <= 0 || Find(a) >= 0) return;
-		Take(a, level.maptime - 1, level.maptime, true);
+		// its own tics numbered on from the clock of the slowed thing that fired it on its tic; else from the level's
+		int j = a.target ? Find(a.target) : -1;
+		Take(a, j >= 0 && running[j] ? own[j] : level.maptime - 1, level.maptime, true);
 	}
 
 	override void NetworkProcess(ConsoleEvent e)

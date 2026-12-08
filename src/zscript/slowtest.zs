@@ -698,11 +698,22 @@ class SlowTest : EventHandler
 		{
 			Info("walked across the volley at y 192 from x 600 eastward, starting 16 r tics after the first pair was fired: " .. runs);
 			Check("walkedAcrossTenTimes", runN == 10 && firedAll == 60, String.Format("%d runs, %d shots fired, %d hits in all; %d runs without a hit", runN, firedAll, totalHits, cleanRuns));
+			slowHits = totalHits; slowClean = cleanRuns;
+			runN = totalHits = cleanRuns = firedAll = 0; runs = "";
+			zone.SetOff(true);
+		}
+		for (int r = 0; r < 10; r++) if (Seg(400)) VolleyRun(mo, r, tt, 4);      // the same at full speed, 4 times as fast
+		if (At())
+		{
+			zone.SetOff(false);
+			Info("the same, the zone off, starting 4 r tics after the first pair: " .. runs);
+			Check("fullSpeedTenTimes", runN == 10 && firedAll == 60, String.Format("the zone off: %d hits in all, %d runs without a hit (slowed: %d hits, %d without)", totalHits, cleanRuns, slowHits, slowClean));
 		}
 		if (At()) Done();
 	}
 	int firstPair;
-	void VolleyRun(Actor mo, int r, int t)
+	int slowHits, slowClean;
+	void VolleyRun(Actor mo, int r, int t, int every = 16)
 	{
 		if (t == 0)
 		{
@@ -718,7 +729,7 @@ class SlowTest : EventHandler
 			Attack(fat, probe);
 		}
 		if (firstPair < 0 && Nth("FatShot", runFrom) >= 0) firstPair = t;
-		if (firstPair >= 0 && t == firstPair + 16 * r) Keys(WALKKEY);
+		if (firstPair >= 0 && t == firstPair + every * r) Keys(WALKKEY);
 		if (fwd && mo.pos.x > 1120) Keys();
 		if (t == 399)
 		{
@@ -737,7 +748,7 @@ class SlowTest : EventHandler
 
 	// === MODE=6: the Revenant's missile led round the pillar to the mark, ten runs (point 6) =========================
 	Actor tr;
-	int ledN, ledNear, ledPillar, ledLost;
+	int ledN, ledNear, ledPillar, ledLost, ledHit;
 	string ledSaid;
 	double leadX, leadY;
 	int leadLeg, aside;
@@ -749,7 +760,7 @@ class SlowTest : EventHandler
 		if (At())
 		{
 			Info("the Revenant's missile led round the pillar to the mark (x 480 on the south wall): " .. ledSaid);
-			Check("ledToTheMark", ledN == 10 && ledNear >= 8, String.Format("%d runs: burst within 48 of the mark in %d, on the pillar %d, lost %d", ledN, ledNear, ledPillar, ledLost));
+			Check("ledToTheMark", ledN == 10 && ledNear >= 8, String.Format("%d runs: burst within 48 of the mark in %d, on the pillar %d, lost %d; he was hit in %d; %d missiles that did not home fired again", ledN, ledNear, ledPillar, ledLost, ledHit, ledStraight));
 		}
 		if (At()) Done();
 	}
@@ -757,12 +768,17 @@ class SlowTest : EventHandler
 	const RUN_TICS = 600;
 	const LEAD = 3.;
 	const NEAR = 64;
-	static const double LX[] = { 384, 700, 720, 480, 480 };
+	static const double LX[] = { 440, 700, 720, 480, 480 };
 	static const double LY[] = { 380, 430, 190, 130, 40 };
 	Vector2 burst;
 	bool burstSeen;
 	string pathSaid;
 	int ledFrom;
+	bool fired;
+	int firedAt;
+	string fireSaid;
+	int straightNow, ledStraight;
+	double firstAng;
 	double maxTurn;
 	void LedRun(Actor mo, int r, int t)
 	{
@@ -775,37 +791,64 @@ class SlowTest : EventHandler
 			leadX = LX[0]; leadY = LY[0]; leadLeg = 1; aside = 0;
 			burstSeen = false;
 			maxTurn = 0;
-			rev.target = mo;
-			ledFrom = spawned.Size();
-			rev.A_SkelMissile();
 			tr = null;
+			fired = false;
+			hits = 0;
+			straightNow = 0;
+			ledFrom = spawned.Size();
+		}
+		// fired (again: Doom's revenant missile homes or not by chance, its first state shortened by 0..3 random tics at
+		// its spawn, so that its A_Tracer falls on the tics of the clock it turns on, or never; he waits for one that homes)
+		if (!fired)
+		{
+			fired = true;
+			firedAt = level.maptime;
+			fireSaid = String.Format("fired at %d, the revenant slowed %d parked %d", firedAt, zone.IsSlowed(rev), zone.IsParked(rev));
+			rev.target = mo;
+			rev.A_SkelMissile();
 			Calm(rev);
 			rev.target = null;
 		}
-		if (!tr && !burstSeen && t > 0)
+		if (!fired || level.maptime == firedAt) return;
+		if (!tr && !burstSeen)
 		{
 			int i = Nth("RevenantTracer", ledFrom);      // (its WorldThingSpawned comes with its first tic)
 			if (i >= 0) tr = spawned[i];
-			if (!tr) burstSeen = true;
+			if (tr) firstAng = tr.angle;
+			if (tr) fireSaid = fireSaid .. String.Format(", the missile's own tics %d at %d", OwnOf(tr), level.maptime);
+			if (!tr) { burstSeen = true; burst = (9999, 9999); }
+		}
+		if (tr && tr.bMissile && level.maptime - firedAt == 24 && maxTurn < 1)
+		{
+			ledStraight++;
+			straightNow++;
+			tr.Destroy();
+			tr = null;
+			fired = false;
+			ledFrom = spawned.Size();
+			Pose(mo, LX[0], LY[0], 90);
+			leadX = LX[0]; leadY = LY[0]; leadLeg = 1;
+			return;
 		}
 		if (tr && tr.bMissile && t % 20 == 0) pathSaid = pathSaid .. String.Format(" %d:(%.0f,%.0f)/(%.0f,%.0f)", t, tr.pos.x, tr.pos.y, mo.pos.x, mo.pos.y);
 		if (tr && tr.bMissile)
 		{
-			maxTurn = max(maxTurn, abs(Actor.deltaangle(270, tr.angle)));
+			maxTurn = max(maxTurn, abs(Actor.deltaangle(firstAng, tr.angle)));     // (turned from its first heading)
 			if (leadLeg < 5)
 			{
 				Vector2 to = (LX[leadLeg], LY[leadLeg]);
 				Vector2 d = to - (leadX, leadY);
-				if (d.Length() <= LEAD) { leadX = to.x; leadY = to.y; leadLeg++; }
-				else { Vector2 u = d.Unit() * LEAD; leadX += u.x; leadY += u.y; }
+				double pace = LEAD - 0.4 + 0.1 * r;                     // (each run at its own pace: 2.6 .. 3.5 a tic)
+				if (d.Length() <= pace) { leadX = to.x; leadY = to.y; leadLeg++; }
+				else { Vector2 u = d.Unit() * pace; leadX += u.x; leadY += u.y; }
 				StepTo(mo, leadX, leadY);
 				mo.angle = VectorAngle(tr.pos.x - mo.pos.x, tr.pos.y - mo.pos.y);
 			}
 			else if (!aside && tr.Distance2D(mo) < NEAR) aside = 1;
-			if (aside && aside <= 6) { StepTo(mo, mo.pos.x + 16, mo.pos.y); aside++; }
+			if (aside && aside <= 6) { StepTo(mo, mo.pos.x + 16, mo.pos.y); aside++; }     // (east, under it: stepped west, along its line from the north-east, he was hit in 4 runs of 4)
 		}
 		else if (tr && !burstSeen) { burstSeen = true; burst = tr.pos.xy; }
-		else if (!tr && !burstSeen && t > 0) { burstSeen = true; burst = (9999, 9999); }
+		else if (!tr && !burstSeen) { burstSeen = true; burst = (9999, 9999); }
 		if (t == RUN_TICS - 1)
 		{
 			ledN++;
@@ -814,9 +857,11 @@ class SlowTest : EventHandler
 			if (!burstSeen) { ledLost++; what = String.Format("still flying at %s", tr ? Where(tr) : "?"); }
 			else if (burst.x >= 528 && burst.x <= 624 && burst.y >= 276 && burst.y <= 364) { ledPillar++; what = "on the pillar"; }
 			else if (off <= 48) ledNear++;
-			if (r < 2) Info(String.Format("run %d, the missile / him every 20 tics:%s", r, pathSaid));
+			if (r < 1) Info(String.Format("run %d, the missile / him every 20 tics:%s", r, pathSaid));
 			pathSaid = "";
-			ledSaid = ledSaid .. String.Format("run %d: burst at (%.0f,%.0f), %.0f from the mark%s%s, it turned up to %.0f; ", r, burst.x, burst.y, off, what != "" ? ", " : "", what, maxTurn);
+			if (hits) ledHit++;
+			Info(String.Format("led run %d: turned up to %.0f; %d straight ones before it; %s", r, maxTurn, straightNow, fireSaid));
+			ledSaid = ledSaid .. String.Format("run %d: burst at (%.0f,%.0f), %.0f from the mark%s%s, it turned up to %.0f, he was hit %d times (%s); ", r, burst.x, burst.y, off, what != "" ? ", " : "", what, maxTurn, hits, fireSaid);
 			ClearShots();
 			tr = null;
 		}
