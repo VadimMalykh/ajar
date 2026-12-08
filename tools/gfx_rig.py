@@ -48,6 +48,7 @@ def lamp_y(i):
 
 
 def board():
+    assert list(puzzle34.ORDER) == sorted(puzzle34.ORDER, key=lambda n: puzzle34.POSTS[n][1:3])   # crew.zs's order
     im = Img(BOARD_W, BOARD_H, (38, 52, 48))
     im.frame(0, 0, BOARD_W, BOARD_H, (150, 128, 70), 3)
     ink, dim = (236, 230, 206), (160, 170, 150)

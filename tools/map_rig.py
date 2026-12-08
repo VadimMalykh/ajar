@@ -3,37 +3,38 @@
 MAP34's manned room as it is to be built (PLAN.md, "The rig: six posts, a crew of four" and "The rig, as to be built
 (map RIG ...)"; the lab's report "The rig lab (built 2026-12-09)"): one room of goes in two times, six posts, a limit of
 four goes, the fist only. The rules are src/zscript/crew.zs (the manned room lab's) and src/zscript/rig.zs (the crew
-board, the plate), the tests src/zscript/rigtest.zs (MAP=RIG MODE=1, 3..8 tools/smoke.sh), the model tools/puzzle34.py.
+board, the plate), the tests src/zscript/rigtest.zs (MAP=RIG MODE=1, 3..6 tools/smoke.sh), the model tools/puzzle34.py.
 The room is made by rig_room(), which MAP34's generator is to call (moved, with ids of its own), as PDOX's rooms are.
 
 The hall (compass as on the automap; sizes in the room's own coordinates, its south-west corner at `at`; floors over
 `z`): 1408 wide, 1600 deep, ceiling 320; THEN is NOW + (0, 4096).
-  N, the near side (x 0..544, y 896..1472, floor 0): the room is come into by a drop from the west onto it (the
-    landing about (32, 1312)); post E 96 north of the landing, its lever a on the west wall; the first crew board and
-    the plate TEST RIG. CREW OF FOUR on the north gallery's face.
+  N, the near side (x 0..544, y 896..1472, floor 0): the room is come into by a drop of 64 from the west onto it (the
+    landing about (32, 1024)); post E just north of the landing, its lever a on the west wall; the first crew board
+    and the plate TEST RIG. CREW OF FOUR on the west wall beyond it.
   The pit (floor -96): trench 1 (y 576..896, x 0..544) with bridge b1 (x 192..320; down -80, up 0); the gap between N
     and F (x 544..864, y 576..1472: 320 wide, no bridge); trench 2 (x 864..1280, y 576..896) with bridge b2 (x
     1136..1264) and the booth standing in it.
   M (x 0..704, y 128..576) and Q (x 784..1280), floor 0, the wall between them 80 thick: the shutter s (y 448..512)
     and a window (y 224..432) in it.
   F, the far side (x 864..1408, y 896..1472): time door 1 (the box's) and the second board and plate on its east wall,
-    the way on W (an AjarCrewWay) at its east end, the stair (x 960..1280, eight steps along the north gallery's face,
-    flat until lever a) up to the north gallery.
-  The booth (x 880..1104, y 720..880, floor -32) in trench 2, south of F: in from F by a step down 32 (one way), out by
-    the shutter x and a step of 16 each side of it; post P2 on the plate that holds s; a window south onto Q and M
-    (through the wall's window) and one east onto trench 2 and the south gallery's east end; its own time door.
-  The north gallery (y 1472..1600, floor 96, railed): post P1 at its east end by the stair's head, its lever c on the
-    east wall; the clocked doorway cdN in the north wall at its west end (x 32..96), fixed.
+    the way on W (an AjarCrewWay) in the same wall north of them (y 960..1024); the stair (x 960..1280, y
+    1344..1472, eight steps rising east from its foot at the west, flat until lever a) up to the north gallery.
+  The booth (x 880..1104, y 656..880, floor -32) in trench 2, south of F: in from F by a step down 32 (one way), out
+    by the shutter x (x 1024..1088) and a step of 16 each side of it; post P2 on the plate that holds s; windows west
+    (across the gap onto M), south (onto Q, and through the wall's window onto M) and east (onto trench 2 and the
+    south gallery's east part); its own time door in its south wall.
+  The north gallery (y 1472..1600, floor 96, railed; the stair's head at x 1200..1280): post P1 at its east end, its
+    lever c on the east wall; the clocked doorway cdN in the north wall at its west end (x 32..96), fixed.
   The south gallery (y 0..128, floor 96, railed): the clocked doorway cdS in the south wall at its west end, fixed; post
     P5 by it, its lever b on the south wall; the middle span (x 544..864; down -96, up 96: a slot with a time door
     while it is down); the east part, carried round the south-east corner along the east wall (x 1280..1408) to F's
-    south edge, where post P3 stands on the plate that holds x, with a drop into F.
+    south edge, where post P3 stands on the plate that holds x, with a drop of 96 into F.
   THEN: the hall whole and plain (floor 0, out of reach), both galleries and a cross-walk along the west wall (x
-    0..128) joining them, railed; off its middle the balcony (x 128..448, y 736..864) with post P4 and lever d on a
-    pillar at its end. Lever d THEN moves NOW's span (a long cause of the room).
-  Time doors (hall lines 3001 + 100 k ..): 1 F (the box's), 2 trench 1, 3 trench 2 (both at their floors), 4 M, 5 Q, 6
-    the booth, 7 the north gallery, 8 THEN, 9 the south gallery west, 10 its east part (the east wall), 11 the span's
-    slot. N has none of its own (the trench's). The box lies east of the hall.
+    0..128) joining them, railed; off its middle the balcony (x 128..416, y 736..864) with post P4, lever d on the
+    face of a pillar at its end (x 416..448). Lever d THEN moves NOW's span (a long cause of the room).
+  Time doors (hall lines 3001 + 100 k ..): 1 F (the box's), 2 trench 1, 3 the gap (both at the pit's floor), 4 M, 5
+    Q, 6 the booth, 7 the north gallery, 8 THEN (the cross-walk), 9 the south gallery west, 10 its east part (the east
+    wall), 11 the span's slot. N has none of its own (the trench's). The box lies east of the hall.
 The posts and the walks are puzzle34's (the specification's), the walks asserted against the built map.
 """
 import ajarthen
@@ -173,10 +174,10 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
     # --- the way on W, worked from the far side (x 1424 on is the caller's) ----------------------------------------
     shutters[pdox_shutter(m, P(1424, 960), P(1424, 1024), (-1, 0), FL, ids["way"], CREW_WAY_T)] = 96
     # --- the boards and the plates: on N's west wall beside E, on F's east wall by time door 1 --------------------
-    m.thing(X + 1, Y + 1272, BOARD_T, angle=0, height=8.0, args=(k,))
-    m.thing(X + 1, Y + 1424, RIG_PLATE_T, angle=0, height=40.0)
+    m.thing(X + 1, Y + 1250, BOARD_T, angle=0, height=8.0, args=(k,))         # (rig.zs: 200 across, 145 high)
+    m.thing(X + 1, Y + 1410, RIG_PLATE_T, angle=0, height=48.0)
     m.thing(X + 1407, Y + 1328, BOARD_T, angle=180, height=8.0, args=(k,))
-    m.thing(X + 1407, Y + 1088, RIG_PLATE_T, angle=180, height=40.0)
+    m.thing(X + 1407, Y + 1088, RIG_PLATE_T, angle=180, height=48.0)
 
     # --- time doors, the box, the zones ----------------------------------------------------------------------------
     doors = [(P(1408, 1152), P(1408, 1216), (1, 0), FL, FAR), (P(0, 704), P(0, 768), (-1, 0), PT, PIT),
