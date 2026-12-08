@@ -5,8 +5,10 @@ A piece that has a depth in life is not one picture turning to the eye but a bod
 as the store's workbench is (gfx_eve27.BODY, tools/store27.zs; that one stays as it is, in the package for the
 store's idea 1 only): a top seen from above (a flat sprite), a front, a back, ends (wall sprites), and the small
 things on it free sprites standing on its top. This is the same technique made general for the whole eve, in the
-package always (as gfx_eve27.ART is): sprites AJEP, AJEQ, AJER (26 frames each, in PARTS' order), editor numbers
-20320 (free, turns to the eye), 20321 (wall: upright, facing its angle), 20322 (flat: lying, laid across its angle).
+package always (as gfx_eve27.ART is): sprites AJEP, AJEQ, AJER, AJET, AJEW (26 frames each, in PARTS' order), editor
+numbers 20320 (free, turns to the eye), 20321 (wall: upright, facing its angle), 20322 (flat: lying, laid across its
+angle). A part may be stretched in its width alone (eve27body.zs args[2]): the runs along walls (eve27.pipe_run, rail),
+whose pictures are the same down every column.
 
 A body (FURN) is given from its back's middle M, along the wall t (u) and out of it n (v), its height z over the
 floor, as bench() gives the store's: each part (key, u, v, z, face[, scale]): face "n" stands square to n (a
@@ -28,7 +30,7 @@ from gfx_bus import blend
 from gfx_eve27 import BRASS, BRASS_D, GREEN, STEEL, grain, legs, spr
 from gfx_look17_4 import INK, KHAKI, KHAKI_D, KHAKI_L, LINO, PALE, PAPER, RED, WOOD, WOOD_D, khaki_box, stencil
 
-SPRS = ("AJEP", "AJEQ", "AJER")
+SPRS = ("AJEP", "AJEQ", "AJER", "AJET", "AJEW")             # (not AJES: the store's bench; not AJEU, AJEV: textures)
 EDNUMS = {"free": 20320, "wall": 20321, "flat": 20322}       # src/mapinfo.txt (eve27body.zs)
 CLEAR = (0, 0, 0, 0)
 
@@ -662,19 +664,6 @@ def pump_case_side():
     return im
 
 
-def pump_pipe():
-    """The pipe standing up out of the pump's case, its flange and its gauge (n_pump's)."""
-    im = blank(24, 40)
-    for x in range(8, 16):
-        im.rect(x, 0, x + 1, 40, shade((110, 70, 44), 0.75 + 0.45 * math.sin(math.pi * (x - 8 + 0.5) / 8)))
-    im.rect(5, 16, 19, 20, (80, 54, 36))
-    im.rect(16, 27, 18, 29, (50, 50, 46))
-    im.disc(20, 28, 4, (50, 50, 46))
-    im.disc(20, 28, 2.6, (206, 198, 168))
-    im.set(20, 26, RED)
-    return im
-
-
 # === the timber rack (g6, idea 1): uprights at the wall, arms out of them, timber lying on the arms ==============
 RACK_W, RACK_H, RACK_D = 124, 116, 22
 RACK_ARMS = (22, 46, 70)         # the arms' rows in the picture (z 94, 70, 46 to their tops)
@@ -969,7 +958,404 @@ def trolley_end():
     return im
 
 
-# === the parts, in frame order (sprites AJEP, AJEQ, AJER) ========================================================
+# === the boiler house's feed (g3, g12; Vadim, 2026-12-08: "what the idea of that piece of pipe drawn on the wall?") ==
+# A pair of pipes held off the wall on brackets, the run a body along whole wall lines (eve27.pipe_run): the copper
+# return over the green-grey feed, each PIPE_DIA across, PIPE_GAP between, their middles PIPE_V out of the wall (the
+# front PIPE_OUT); seen from below (the eye at 41 is under every run) their undersides as flats. A part's foot is the
+# run's z (the feed's underside) unless said. Every picture of the run's length is the same down its columns, so that
+# it is stretched to a wall's length (eve27body.zs: args[2], the width in hundredths) without a seam.
+PIPE_DIA, PIPE_GAP = 8, 4
+PAIR_H = 2 * PIPE_DIA + PIPE_GAP          # 20: the feed z 0..8, the return z 12..20
+PIPE_V, PIPE_OUT = 5, 9
+STRIP = 64                                # the run's pictures' width (stretched to the length)
+CU, GRN = (118, 74, 44), (84, 96, 82)     # the return's copper (rust-brown paint), the feed's green-grey
+IRONC = (52, 50, 46)
+WHEEL = (176, 40, 32)
+RUN_Z = {"walk": 76, "way": 52}           # the feed's underside over the floor: the cistern's walk (128 high: over
+                                          # the gauge board and the pump's riser), the way 117 (88 high); both at 92
+                                          # over the map's 0, so that through the doorway between them they are level
+PUMP_RISE = 40                            # the pump's riser stands on its case's top, z 40 (furn "pump")
+
+
+def cyl(f):
+    """A cylinder's light across it, f 0..1 from its top (lit from above and the front)."""
+    return 0.55 + 0.62 * math.sin(math.pi * f) ** 0.8 + (0.18 if 0.18 < f < 0.32 else 0)
+
+
+def pipe_band(im, x1, x2, y1, d, c):
+    for k in range(d):
+        im.rect(x1, y1 + k, x2, y1 + k + 1, shade(c, cyl((k + 0.5) / d)))
+
+
+def pipe_front():
+    """The pair from the front: the return (rows 0..8), clear, the feed (rows 12..20); the same down every column."""
+    im = blank(STRIP, PAIR_H)
+    pipe_band(im, 0, STRIP, 0, PIPE_DIA, CU)
+    pipe_band(im, 0, STRIP, PIPE_DIA + PIPE_GAP, PIPE_DIA, GRN)
+    return im
+
+
+def pipe_under(c):
+    """A pipe from below (rows along v: row 0 at the wall), the light falling off to both sides."""
+    im = blank(STRIP, PIPE_DIA)
+    for k in range(PIPE_DIA):
+        f = (k + 0.5) / PIPE_DIA
+        im.rect(0, k, STRIP, k + 1, shade(c, 0.42 + 0.3 * math.sin(math.pi * f)))
+    return im
+
+
+def pipe_seg():
+    """The feed from its side, 16 long: the riser's branch to the run (face t, stretched)."""
+    im = blank(16, PIPE_DIA)
+    pipe_band(im, 0, 16, 0, PIPE_DIA, GRN)
+    return im
+
+
+def branch_under():
+    """The branch from below (it runs along v: its columns across it, its rows along it)."""
+    im = blank(PIPE_DIA, 16)
+    for k in range(PIPE_DIA):
+        im.rect(k, 0, k + 1, 16, shade(GRN, 0.42 + 0.3 * math.sin(math.pi * (k + 0.5) / PIPE_DIA)))
+    return im
+
+
+def pipe_bracket():
+    """A bracket from the side (face t; column 0 the front, v 10; the last the wall): the back plate on the wall, an
+    arm out to each pipe and the clamp round it, the pipe's round section inside. 24 high, its foot 2 under the run."""
+    im = blank(10, PAIR_H + 4)
+    im.rect(8, 0, 10, PAIR_H + 4, shade(IRONC, 0.9))
+    im.rect(8, 0, 9, PAIR_H + 4, shade(IRONC, 1.3))
+    for cy in (2 + PIPE_DIA / 2, 2 + PIPE_DIA + PIPE_GAP + PIPE_DIA / 2):
+        im.rect(4, int(cy) - 1, 9, int(cy) + 1, IRONC)
+        im.disc(4.5, cy - 0.5, 5.2, IRONC)
+        im.disc(4.5, cy - 0.5, 4.2, shade(IRONC, 1.35))
+        c = CU if cy < 10 else GRN
+        im.disc(4.5, cy - 0.5, 3.6, shade(c, 0.8))
+        im.disc(3.8, cy - 1.2, 1.6, shade(c, 1.15))
+    return im
+
+
+def pipe_strap():
+    """A bracket's clamps from the front (over the pipes' fronts): a band round each, a bar between. Foot 2 under."""
+    im = blank(3, PAIR_H + 4)
+    for y1 in (1, 1 + PIPE_DIA + PIPE_GAP):
+        im.rect(0, y1, 3, y1 + PIPE_DIA + 2, IRONC)
+        im.rect(0, y1, 3, y1 + 1, shade(IRONC, 1.5))
+        im.rect(0, y1 + PIPE_DIA + 1, 3, y1 + PIPE_DIA + 2, shade(IRONC, 0.7))
+        im.rect(1, y1 + 2, 2, y1 + PIPE_DIA, shade(IRONC, 1.25))
+    im.rect(1, 1 + PIPE_DIA + 2, 2, 1 + PIPE_DIA + PIPE_GAP, shade(IRONC, 0.8))
+    return im
+
+
+def pipe_flange():
+    """A bolted joint from the front: a collar a little larger than each pipe, in its own paint, two bolt heads."""
+    im = blank(4, PAIR_H + 4)
+    for y1, c in ((1, CU), (1 + PIPE_DIA + PIPE_GAP, GRN)):
+        for k in range(PIPE_DIA + 2):
+            im.rect(0, y1 + k, 4, y1 + k + 1, shade(c, 0.85 * cyl((k + 0.5) / (PIPE_DIA + 2))))
+        im.rect(1, y1, 3, y1 + PIPE_DIA + 2, shade(c, 0.62))
+        im.rect(1, y1 + 1, 2, y1 + PIPE_DIA + 1, shade(c, 1.05))
+        im.set(1, y1, shade(IRONC, 1.6))
+        im.set(1, y1 + PIPE_DIA + 1, shade(IRONC, 1.2))
+    return im
+
+
+def pipe_cap(right=True):
+    """The run's last 6 from the front where it turns into the wall: each pipe darkening as it turns away."""
+    im = blank(6, PAIR_H)
+    for y1, c in ((0, CU), (PIPE_DIA + PIPE_GAP, GRN)):
+        for x in range(6):
+            f = 1 - 0.55 * ((x + 0.5) / 6) ** 1.5 if right else 1 - 0.55 * ((5.5 - x) / 6) ** 1.5
+            for k in range(PIPE_DIA):
+                im.set(x, y1 + k, shade(c, cyl((k + 0.5) / PIPE_DIA) * f))
+    return im
+
+
+def pipe_elbow():
+    """The bend into the wall from the run's end (face t; column 0 the front): each pipe a band from the wall,
+    rounded at the front where it comes round from along the wall."""
+    im = blank(10, PAIR_H)
+    for y1, c in ((0, CU), (PIPE_DIA + PIPE_GAP, GRN)):
+        r = PIPE_DIA / 2
+        cy = y1 + r
+        for y in range(y1, y1 + PIPE_DIA):
+            for x in range(10):
+                dx = max(0, PIPE_V - (x + 0.5) + 0.5) if x < PIPE_V else 0
+                dy = (y + 0.5) - cy
+                if dx * dx + dy * dy <= r * r:
+                    f = cyl((y - y1 + 0.5) / PIPE_DIA) * (0.75 + 0.25 * min(1, (x + 0.5) / 6))
+                    im.set(x, y, shade(c, f))
+    return im
+
+
+def wall_flange():
+    """Where the pair goes into the wall: a plate on the wall, four bolts, rust run from them. Foot 4 under the run."""
+    im = blank(14, PAIR_H + 8)
+    fill(im, 0, 0, 14, PAIR_H + 8, shade(IRONC, 1.1), 6101, 3)
+    im.frame(0, 0, 14, PAIR_H + 8, shade(IRONC, 0.75), 1)
+    im.rect(0, 0, 14, 1, shade(IRONC, 1.45))
+    for x, y in ((2, 2), (11, 2), (2, PAIR_H + 5), (11, PAIR_H + 5)):
+        im.rect(x, y, x + 1, y + 1, shade(IRONC, 1.8))
+        im.rect(x, y + 1, x + 1, min(PAIR_H + 8, y + 4), (120, 64, 36))
+    return im
+
+
+def pipe_valvebody():
+    """A stop valve on the feed from the front: its iron body round the pipe, its flanges, the gland. Foot 3 under."""
+    im = blank(12, PIPE_DIA + 6)
+    for x1, x2 in ((0, 2), (10, 12)):
+        im.rect(x1, 1, x2, PIPE_DIA + 5, shade(IRONC, 1.15))
+        im.rect(x1, 1, x2, 2, shade(IRONC, 1.6))
+    im.disc(6, 3 + PIPE_DIA / 2, 5.4, IRONC)
+    im.disc(5.2, 2.2 + PIPE_DIA / 2, 3.2, shade(IRONC, 1.45))
+    im.disc(6, 3 + PIPE_DIA / 2, 2.2, shade(IRONC, 0.7))
+    return im
+
+
+def pipe_wheel():
+    """The valve's hand wheel, facing out: its rim, four spokes, the hub (13 across)."""
+    im = blank(13, 13)
+    im.disc(6.5, 6.5, 6.5, WHEEL)
+    im.disc(6.5, 6.5, 4.8, CLEAR)
+    for y in range(13):
+        for x in range(13):
+            p = im.px[y * 13 + x]
+            if p[3] and x + y < 10:
+                im.px[y * 13 + x] = list(shade(WHEEL, 1.3)) + [255]
+    im.rect(6, 1, 7, 12, shade(WHEEL, 0.85))
+    im.rect(1, 6, 12, 7, shade(WHEEL, 0.85))
+    im.disc(6.5, 6.5, 2.1, shade(WHEEL, 0.65))
+    im.set(6, 6, (40, 40, 38))
+    return im
+
+
+def flow(right=True):
+    """FLOW stencilled on the feed's front with an arrow the way the water goes (as the viewer sees it)."""
+    im = blank(36, PIPE_DIA)
+    tmp = blank(36, PIPE_DIA)
+    stencil(tmp, "FLOW", 0 if right else 11, 1, PALE, seed=6131 if right else 6132, wear=0.08)
+    ax = (26, 35) if right else (0, 9)
+    for y in range(PIPE_DIA):
+        for x in range(36):
+            if tmp.px[y * 36 + x][3]:
+                im.px[y * 36 + x] = list(tmp.px[y * 36 + x])
+    im.rect(ax[0], 3, ax[1] - 2, 5, PALE)                     # the arrow's shaft and head
+    tip = ax[1] - 1 if right else ax[0]
+    for k in range(4):
+        x = tip - k if right else tip + k
+        im.rect(x, 4 - k, x + 1, 4 + k, PALE)
+    return im
+
+
+def pump_riser():
+    """The pump's riser from its case (z 40) up to the feed, in the feed's paint, an elbow at its top turning back to
+    the wall (it goes on as the branch, eve27.g3), its flange and its gauge as n_pump drew them."""
+    h = RUN_Z["walk"] + PIPE_DIA - PUMP_RISE
+    im = blank(24, h)
+    for x in range(8, 16):
+        im.rect(x, 4, x + 1, h, shade(GRN, 0.7 + 0.5 * math.sin(math.pi * (x - 8 + 0.5) / 8)))
+    for y in range(PIPE_DIA):                                 # the elbow: the feed's paint, lit as a ball
+        for x in range(7, 17):
+            dx, dy = x + 0.5 - 12, y + 0.5 - 4.5
+            if dx * dx + dy * dy <= 22 or (y >= 4 and 8 <= x < 16):
+                f = 1.15 - 0.09 * math.hypot(dx + 1.5, dy + 1.5)
+                im.set(x, y, shade(GRN, max(0.45, f)))
+    yf = h - 24                                               # (n_pump's flange and gauge, from the foot up)
+    im.rect(5, yf, 19, yf + 4, (80, 54, 36))
+    im.rect(16, yf + 11, 18, yf + 13, (50, 50, 46))
+    im.disc(20, yf + 12, 4, (50, 50, 46))
+    im.disc(20, yf + 12, 2.6, (206, 198, 168))
+    im.set(20, yf + 10, RED)
+    return im
+
+
+# --- the gauge board (g3): a shallow box on the wall under the run, its taps going up into the feed ---------------
+GB_S = 60                                 # the board drawn for MAP11's wall (108 by 70), at 60 hundredths: 65 by 42
+GB_ROWS, GB_D = 70, 5
+GB_TOP = 62                               # the board's top over the walk's floor: its middle (62 - 21) at 41, the eye's
+
+
+def gb_front():
+    """MAP11's gauge board (gfx_eve27 "gauges"), its board alone: the pipes it stood on to the floor cut off."""
+    im, _ = A.painted("gauges")
+    out = blank(im.w, GB_ROWS)
+    out.px = [list(p) for p in im.px[:GB_ROWS * im.w]]
+    return out
+
+
+def gb_colour():
+    im = gb_front()
+    return tuple(im.px[(GB_ROWS // 2) * im.w + 2][:3])       # (its frame, at the left edge)
+
+
+def gb_top():
+    """Its top (row 0 at the wall), in the frame's colour, the front edge lit; at GB_S."""
+    c = gb_colour()
+    w = gb_front().w
+    im = blank(w, round(GB_D * 100 / GB_S))
+    fill(im, 0, 0, w, im.h, shade(c, 1.05), 6141, 2)
+    im.rect(0, im.h - 1, w, im.h, shade(c, 1.35))
+    return im
+
+
+def gb_end():
+    """Its end (column 0 the front), at GB_S."""
+    c = gb_colour()
+    im = blank(round(GB_D * 100 / GB_S), GB_ROWS)
+    fill(im, 0, 0, im.w, GB_ROWS, shade(c, 0.8), 6142, 2)
+    im.rect(0, 0, 1, GB_ROWS, shade(c, 1.1))
+    return im
+
+
+def tap():
+    """A gauge's tapping: a thin pipe up from the board into the feed, a union half way (free: thin and round)."""
+    h = RUN_Z["walk"] - GB_TOP
+    im = blank(4, h)
+    for x in range(1, 3):
+        im.rect(x, 0, x + 1, h, shade((110, 70, 44), (1.15, 0.75)[x - 1]))
+    im.rect(0, h // 2 - 1, 4, h // 2 + 1, (60, 58, 52))
+    im.rect(0, 0, 4, 1, (60, 58, 52))
+    return im
+
+
+# --- the rail of the fire point (g1) and of the canteen's pans (g2): a bar on two brackets 9 out of the wall -----
+RAIL_OUT, RAIL_H, RAIL_D = 9, 3, 2
+
+
+def rail_front():
+    im = blank(32, RAIL_H)
+    for y, f in enumerate((1.45, 1.0, 0.62)):
+        im.rect(0, y, 32, y + 1, shade(STEEL, f * 0.8))
+    return im
+
+
+def rail_top():
+    im = blank(32, RAIL_D)
+    im.rect(0, 0, 32, RAIL_D, shade(STEEL, 0.95))
+    im.rect(0, RAIL_D - 1, 32, RAIL_D, shade(STEEL, 1.15))
+    return im
+
+
+def rail_bracket():
+    """A bracket from the side (column 0 the front, v 9): the arm under the bar, a stay down to the wall plate."""
+    im = blank(RAIL_OUT, 9)
+    c = shade(KHAKI_D, 0.85)
+    im.rect(0, 0, RAIL_OUT, 2, c)
+    im.rect(0, 0, RAIL_OUT, 1, shade(c, 1.4))
+    im.rect(RAIL_OUT - 2, 0, RAIL_OUT, 9, c)
+    for k in range(RAIL_OUT - 2):                             # the stay: from under the arm's front to the plate's foot
+        im.rect(1 + k, 2 + k, 3 + k, 3 + k, c)
+    return im
+
+
+def bucket():
+    """A fire bucket hung from the rail (free: round): its wire handle over the bar, the red body with its rolled rim,
+    the round bottom of a fire bucket, lit from the left. 12 high under its handle."""
+    im = blank(12, 17)
+    for x in range(1, 11):                                    # the handle, an arc
+        y = round(4.6 - 4.4 * math.sin(math.pi * (x - 0.5) / 10))
+        im.set(x, max(0, y), (46, 44, 40))
+    for y in range(4, 17):
+        f = (y - 4) / 12
+        half = 6 - 1.3 * f - (1.4 if y == 15 else 3.0 if y == 16 else 0)
+        for x in range(12):
+            u = (x + 0.5 - 6) / max(0.5, half)
+            if abs(u) <= 1:
+                im.set(x, y, shade(RED, 0.62 + 0.55 * (1 - (u + 0.35) ** 2 / 1.8)))
+    im.rect(0, 4, 12, 6, shade(RED, 1.25))                    # the rim
+    im.rect(0, 5, 12, 6, shade(RED, 0.8))
+    return im
+
+
+def extinguisher():
+    """The extinguisher standing at the wall's foot (free: a cylinder): red, a domed top, the head and lever, the hose
+    down its side, a cream label. 26 high."""
+    im = blank(11, 26)
+    for y in range(5, 26):
+        for x in range(1, 9):
+            u = (x + 0.5 - 5) / 4
+            im.set(x, y, shade(RED, 0.6 + 0.62 * (1 - (u + 0.3) ** 2 / 1.7)))
+    for x in range(2, 8):
+        im.set(x, 4, shade(RED, 0.95))
+    im.rect(4, 1, 6, 4, (40, 40, 38))                         # the head
+    im.rect(2, 0, 8, 1, (60, 60, 56))                         # the lever
+    im.rect(6, 2, 9, 3, (40, 40, 38))                         # the hose
+    im.rect(9, 2, 10, 18, (30, 30, 28))
+    im.rect(8, 18, 10, 20, (30, 30, 28))
+    im.rect(2, 11, 8, 17, (222, 214, 186))                    # the label
+    im.rect(3, 12, 7, 13, RED)
+    im.rect(3, 14, 7, 15, (110, 104, 90))
+    im.rect(1, 25, 9, 26, shade(RED, 0.45))
+    return im
+
+
+# --- the canteen's pans and jars (g2) ---------------------------------------------------------------------------
+PAN = (124, 122, 116)
+
+
+def pan(r):
+    """A pan hung from the rail (a wall part facing out: flat as a pan): the hook over the bar, the handle down, the
+    pan seen from inside, its rim lit at the top and its dish darker."""
+    w = 2 * r
+    h = 12 + 2 * r
+    im = blank(w, h)
+    cx = r - 0.5
+    im.rect(int(cx), 0, int(cx) + 1, 3, (54, 54, 52))           # the hook
+    im.rect(int(cx) - 1, 0, int(cx), 1, (54, 54, 52))
+    im.rect(int(cx), 3, int(cx) + 1, 13, shade(PAN, 0.6))       # the handle
+    im.rect(int(cx) + 1, 3, int(cx) + 2, 13, shade(PAN, 0.85))
+    im.disc(cx + 0.5, 12 + r, r, shade(PAN, 0.95))
+    im.disc(cx + 0.5, 12 + r, r - 1.6, shade(PAN, 0.7))
+    im.disc(cx + 1.2, 12.8 + r, r - 3.2, shade(PAN, 0.6))
+    for y in range(12, 12 + r):
+        for x in range(w):
+            p = im.px[y * w + x]
+            if p[3] and math.hypot(x + 0.5 - cx - 0.5, y + 0.5 - 12 - r) > r - 1.6:
+                im.px[y * w + x] = list(shade(PAN, 1.25)) + [255]
+    return im
+
+
+def ladle():
+    im = blank(6, 24)
+    im.rect(2, 0, 3, 3, (54, 54, 52))
+    im.rect(1, 0, 2, 1, (54, 54, 52))
+    im.rect(2, 3, 3, 19, shade(PAN, 0.95))
+    im.rect(3, 3, 4, 19, shade(PAN, 0.65))
+    im.disc(3, 20.5, 3, shade(PAN, 0.95))
+    im.disc(3.4, 20.9, 1.8, shade(PAN, 0.62))
+    return im
+
+
+SHELF_D = 8
+
+
+def shelf_top():
+    im = blank(32, SHELF_D)
+    fill(im, 0, 0, 32, SHELF_D, WOOD, 6161, 3)
+    im.rect(0, SHELF_D - 1, 32, SHELF_D, shade(WOOD, 1.2))
+    return im
+
+
+def shelf_edge():
+    im = blank(32, 3)
+    im.rect(0, 0, 32, 3, shade(WOOD, 0.9))
+    im.rect(0, 0, 32, 1, shade(WOOD, 1.2))
+    im.rect(0, 2, 32, 3, WOOD_D)
+    return im
+
+
+def jar(w, h, c):
+    """A jar on the shelf (free: round): its lid, its paper label, lit from the left."""
+    im = blank(w, h)
+    for x in range(w):
+        f = 0.7 + 0.45 * math.sin(math.pi * (x + 0.5) / w) - 0.12 * (x / w)
+        im.rect(x, 3, x + 1, h, shade(c, f))
+        im.rect(x, 0, x + 1, 3, shade((40, 40, 44), 0.8 + 0.5 * math.sin(math.pi * (x + 0.5) / w)))
+    im.rect(2, h // 2 - 1, w - 2, h // 2 + 3, PAPER)
+    return im
+
+
+# === the parts, in frame order (sprites AJEP, AJEQ, AJER, AJET, AJEW) ============================================
 PARTS = [
     ("bench_seat", bench_seat, "flat"), ("bench_back", bench_back, "wall"), ("bench_front", bench_front, "wall"),
     ("bench_end", bench_end, "wall"),
@@ -993,7 +1379,7 @@ PARTS = [
     ("pallet_end", pallet_end, "wall"),
     ("pump_front", pump_front, "wall"), ("pump_bed_top", pump_bed_top, "flat"), ("pump_bed_end", pump_bed_end, "wall"),
     ("pump_motor_top", pump_motor_top, "flat"), ("pump_motor_end", pump_motor_end, "wall"),
-    ("pump_case_top", pump_case_top, "flat"), ("pump_case_side", pump_case_side, "wall"), ("pump_pipe", pump_pipe, "free"),
+    ("pump_case_top", pump_case_top, "flat"), ("pump_case_side", pump_case_side, "wall"), ("pump_riser", pump_riser, "free"),
     ("rack_front", rack_front, "wall"), ("rack_post", rack_post, "wall"), ("rack_side", rack_side, "wall"),
     ("rack_board", rack_board, "flat"),
     ("coal_mound", coal_mound, "wall"),
@@ -1003,7 +1389,22 @@ PARTS = [
 ] + [(f"{k}_top", (lambda k: lambda: box_top(k, *BOXES[k]))(k), "flat") for k in ("cardcab", "cabinet", "filing",
                                                                                   "switchboard", "lathe", "boxfiles")] \
   + [(f"{k}_end", (lambda k: lambda: box_end(k, *BOXES[k]))(k), "wall") for k in ("cardcab", "cabinet", "filing",
-                                                                                 "switchboard", "lathe", "boxfiles")]
+                                                                                 "switchboard", "lathe", "boxfiles")] \
+  + [   # (2026-12-08) the feed's run (g3, g12), the gauge board (g3), the fire point (g1), the pans and jars (g2)
+    ("pipe_front", pipe_front, "wall"), ("pipe_under_cu", lambda: pipe_under(CU), "flat"),
+    ("pipe_under_gr", lambda: pipe_under(GRN), "flat"), ("pipe_bracket", pipe_bracket, "wall"),
+    ("pipe_strap", pipe_strap, "wall"), ("pipe_flange", pipe_flange, "wall"), ("pipe_valvebody", pipe_valvebody, "wall"),
+    ("pipe_wheel", pipe_wheel, "wall"), ("flow_r", flow, "wall"), ("flow_l", lambda: flow(False), "wall"),
+    ("pipe_cap_r", pipe_cap, "wall"), ("pipe_cap_l", lambda: pipe_cap(False), "wall"), ("pipe_elbow", pipe_elbow, "wall"),
+    ("wall_flange", wall_flange, "wall"), ("pipe_seg", pipe_seg, "wall"), ("branch_under", branch_under, "flat"),
+    ("gb_front", gb_front, "wall"), ("gb_top", gb_top, "flat"), ("gb_end", gb_end, "wall"), ("tap", tap, "free"),
+    ("rail_front", rail_front, "wall"), ("rail_top", rail_top, "flat"), ("rail_bracket", rail_bracket, "wall"),
+    ("bucket", bucket, "free"), ("extinguisher", extinguisher, "free"),
+    ("pan_big", lambda: pan(8), "wall"), ("pan_small", lambda: pan(6), "wall"), ("ladle", ladle, "wall"),
+    ("shelf_top", shelf_top, "flat"), ("shelf_edge", shelf_edge, "wall"),
+    ("jar_a", lambda: jar(8, 12, (176, 60, 50)), "free"), ("jar_b", lambda: jar(7, 9, (190, 170, 110)), "free"),
+    ("jar_c", lambda: jar(9, 14, (120, 150, 110)), "free"),
+]
 PART_OF = {k: i for i, (k, _, _) in enumerate(PARTS)}
 KIND_OF = {k: kind for k, _, kind in PARTS}
 assert len(PARTS) == len(PART_OF), "a part's key twice"
@@ -1086,7 +1487,7 @@ def furn(name):
                  ("pump_bed_end", -43.5, D / 2, 0, "t"), ("pump_bed_end", 43.5, D / 2, 0, "t"),
                  ("pump_motor_top", -20, 18, 44, "n"), ("pump_motor_end", -40, 18, 12, "t"),
                  ("pump_motor_end", 0, 18, 12, "t"), ("pump_case_top", 22, 26, 43, "n"),
-                 ("pump_case_side", 36.5, 26, 13, "t"), ("pump_pipe", 22, 22, 40, None)]
+                 ("pump_case_side", 36.5, 26, 13, "t"), ("pump_riser", 22, 22, PUMP_RISE, None)]
     elif name == "timberrack":
         W, D = RACK_W, RACK_D
         parts = [("rack_front", 0, D - 4, 0, "n")]
