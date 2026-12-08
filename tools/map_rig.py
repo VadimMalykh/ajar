@@ -1,0 +1,420 @@
+"""The rig lab (map RIG, "Ajar: the rig lab"): MAP=RIG ./run.sh
+
+MAP34's manned room as it is to be built (PLAN.md, "The rig: six posts, a crew of four" and "The rig, as to be built
+(map RIG ...)"; the lab's report "The rig lab (built 2026-12-09)"): one room of goes in two times, six posts, a limit of
+four goes, the fist only. The rules are src/zscript/crew.zs (the manned room lab's) and src/zscript/rig.zs (the crew
+board, the plate), the tests src/zscript/rigtest.zs (MAP=RIG MODE=1, 3..8 tools/smoke.sh), the model tools/puzzle34.py.
+The room is made by rig_room(), which MAP34's generator is to call (moved, with ids of its own), as PDOX's rooms are.
+
+The hall (compass as on the automap; sizes in the room's own coordinates, its south-west corner at `at`; floors over
+`z`): 1408 wide, 1600 deep, ceiling 320; THEN is NOW + (0, 4096).
+  N, the near side (x 0..544, y 896..1472, floor 0): the room is come into by a drop from the west onto it (the
+    landing about (32, 1312)); post E 96 north of the landing, its lever a on the west wall; the first crew board and
+    the plate TEST RIG. CREW OF FOUR on the north gallery's face.
+  The pit (floor -96): trench 1 (y 576..896, x 0..544) with bridge b1 (x 192..320; down -80, up 0); the gap between N
+    and F (x 544..864, y 576..1472: 320 wide, no bridge); trench 2 (x 864..1280, y 576..896) with bridge b2 (x
+    1136..1264) and the booth standing in it.
+  M (x 0..704, y 128..576) and Q (x 784..1280), floor 0, the wall between them 80 thick: the shutter s (y 448..512)
+    and a window (y 224..432) in it.
+  F, the far side (x 864..1408, y 896..1472): time door 1 (the box's) and the second board and plate on its east wall,
+    the way on W (an AjarCrewWay) at its east end, the stair (x 960..1280, eight steps along the north gallery's face,
+    flat until lever a) up to the north gallery.
+  The booth (x 880..1104, y 720..880, floor -32) in trench 2, south of F: in from F by a step down 32 (one way), out by
+    the shutter x and a step of 16 each side of it; post P2 on the plate that holds s; a window south onto Q and M
+    (through the wall's window) and one east onto trench 2 and the south gallery's east end; its own time door.
+  The north gallery (y 1472..1600, floor 96, railed): post P1 at its east end by the stair's head, its lever c on the
+    east wall; the clocked doorway cdN in the north wall at its west end (x 32..96), fixed.
+  The south gallery (y 0..128, floor 96, railed): the clocked doorway cdS in the south wall at its west end, fixed; post
+    P5 by it, its lever b on the south wall; the middle span (x 544..864; down -96, up 96: a slot with a time door
+    while it is down); the east part, carried round the south-east corner along the east wall (x 1280..1408) to F's
+    south edge, where post P3 stands on the plate that holds x, with a drop into F.
+  THEN: the hall whole and plain (floor 0, out of reach), both galleries and a cross-walk along the west wall (x
+    0..128) joining them, railed; off its middle the balcony (x 128..448, y 736..864) with post P4 and lever d on a
+    pillar at its end. Lever d THEN moves NOW's span (a long cause of the room).
+  Time doors (hall lines 3001 + 100 k ..): 1 F (the box's), 2 trench 1, 3 trench 2 (both at their floors), 4 M, 5 Q, 6
+    the booth, 7 the north gallery, 8 THEN, 9 the south gallery west, 10 its east part (the east wall), 11 the span's
+    slot. N has none of its own (the trench's). The box lies east of the hall.
+The posts and the walks are puzzle34's (the specification's), the walks asserted against the built map.
+"""
+import ajarthen
+import ajartime
+import puzzle34
+from ajarthen import Times, CLOCK_ONLY, CLOCK_TRIM, LIVE, NOW, THEN
+from map_pdox import pdox_shutter, PDOX_CAUSE_T, PDOX_ROOM_T
+from udmf import Map, rect
+
+CREW_ROOM_T, POST_T, CREW_WAY_T = 20440, 20441, 20442      # crew.zs
+BOARD_T, RIG_PLATE_T = 20450, 20451                         # rig.zs: the crew board, the plate TEST RIG. CREW OF FOUR
+OFF = 4096
+WALK = 8 * 35                   # a walk, units a second
+RADIUS = 16
+HALL_NOW, HALL_THEN, PIT, BRIDGE, GALLERY = 0xD4D8DC, 0xF0E2C4, 0x9C9890, 0xA8C0E0, 0xDCE8D4
+BOOTH, FAR, BOX, OUT = 0xE8DCD0, 0xE0E4D8, 0xFFE8C0, 0xE0F0D8
+
+# the ids of the lab (MAP34 gives its own): causes' tids a b c d, their sector tags, the shutters', the way on's, the
+# clocked doorways' frames (+ THEN_ID THEN) and their doors' numbers, the posts' tids (the boards read them)
+IDS = dict(cause=dict(stair=31, b1=32, b2=33, span=34), tag=dict(stair=11, b1=12, b2=13, span=14), s=21, x=22, way=23,
+           frame_n=101, frame_s=102, door_n=0, door_s=1, post=dict(E=41, P1=42, P5=43, P4=44, P2=45, P3=46))
+
+# the specification's walks (puzzle34.WALKS); where the built map could not keep one within a quarter-second, the
+# number it keeps instead (PLAN.md, "The rig lab (built 2026-12-09)", the walks)
+SPEC_WALKS = dict(puzzle34.WALKS)
+MOVED = {"P5_P3": "the south gallery runs the hall's width and round the corner to F's south edge",
+         "P3_F": "F's walks are reckoned from before time door 1, west of the drop",
+         "F_W": "W is at F's east end, by time door 1"}
+SPEC_WALKS.update(P5_P3=6.5, P3_F=1.5, F_W=1)
+
+
+def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=True, name="the rig"):
+    """The rig as room of goes `k` with its south-west corner at `at`, its floors over `z`; THEN is t's copy. Builds
+    the hall at both times, its box (east of it), time doors, zones, posts, causes, shutters, the way on W (its far
+    side, east of x 1424, is the caller's) and the boards. Returns {"landing", "way" (W's mouth on the far side),
+    "walks" (measured, seconds at a walk), "regions", "zones"}. Asserts its walks, sights and the model."""
+    X, Y = at
+    OFF = t.off[1]
+    FL, PT, GL, CE = z, z - 96, z + 96, z + 320
+
+    def P(x, y):
+        return (X + x, Y + y)
+
+    def B(x1, y1, x2, y2):
+        return (X + x1, Y + y1, X + x2, Y + y2)
+
+    def T(x, y):                                # a point of the copy THEN
+        return (X + x, Y + y + OFF)
+
+    tag, tid = ids["tag"], ids["cause"]
+    first = len(m.polys)
+    shutters = {}                               # sector index: how high it opens (the walks are measured open)
+    windows = []                                # (seen through, never walked)
+    # --- NOW -----------------------------------------------------------------------------------------------------
+    m.sector(rect(*B(0, 896, 544, 1472)), floor=FL, ceil=CE, light=200, color=HALL_NOW)                 # N
+    m.sector(rect(*B(0, 576, 192, 896)), floor=PT, ceil=CE, light=168, color=PIT)                       # trench 1
+    m.sector(rect(*B(192, 576, 320, 896)), floor=z - 80, ceil=CE, light=192, color=BRIDGE, id=tag["b1"],  # b1
+             raw={"user_floors": 1, "user_f0": z - 80, "user_f1": FL})
+    m.sector(rect(*B(320, 576, 544, 896)), floor=PT, ceil=CE, light=168, color=PIT)
+    for b in ((544, 576, 704, 1472), (704, 640, 784, 1472), (784, 576, 864, 1472)):                     # the gap
+        m.sector(rect(*B(*b)), floor=PT, ceil=CE, light=160, color=PIT)
+    for b in ((864, 576, 1136, 640), (1120, 640, 1136, 896), (1264, 576, 1280, 896)):                    # trench 2
+        m.sector(rect(*B(*b)), floor=PT, ceil=CE, light=168, color=PIT)
+    m.sector(rect(*B(1136, 576, 1264, 896)), floor=z - 80, ceil=CE, light=192, color=BRIDGE, id=tag["b2"],  # b2
+             raw={"user_floors": 1, "user_f0": z - 80, "user_f1": FL})
+    m.sector(rect(*B(0, 128, 704, 576)), floor=FL, ceil=CE, light=200, color=HALL_NOW)                  # M
+    m.sector(rect(*B(784, 128, 1280, 576)), floor=FL, ceil=CE, light=200, color=HALL_NOW)               # Q
+    # F, with the stair along the north gallery's face: eight steps rising east, flat until lever a
+    m.sector(rect(*B(864, 896, 1408, 1344)), floor=FL, ceil=CE, light=200, color=FAR)
+    m.sector(rect(*B(864, 1344, 960, 1472)), floor=FL, ceil=CE, light=200, color=FAR)
+    for i in range(8):
+        m.sector(rect(*B(960 + 40 * i, 1344, 1000 + 40 * i, 1472)), floor=FL, ceil=CE, light=208, color=GALLERY,
+                 id=tag["stair"], raw={"user_floors": 1, "user_f0": FL, "user_f1": FL + 12 * (i + 1)})
+    m.sector(rect(*B(1280, 1344, 1408, 1472)), floor=FL, ceil=CE, light=200, color=FAR)
+    # the galleries
+    m.sector(rect(*B(0, 1472, 1408, 1600)), floor=GL, ceil=CE, light=216, color=GALLERY)                # north
+    m.sector(rect(*B(0, 0, 544, 128)), floor=GL, ceil=CE, light=216, color=GALLERY)                     # south, west
+    m.sector(rect(*B(544, 0, 864, 128)), floor=PT, ceil=CE, light=192, color=BRIDGE, id=tag["span"],    # the span
+             raw={"user_floors": 1, "user_f0": PT, "user_f1": GL})
+    m.sector(rect(*B(864, 0, 1280, 128)), floor=GL, ceil=CE, light=216, color=GALLERY)                  # south, east
+    m.sector(rect(*B(1280, 0, 1408, 896)), floor=GL, ceil=CE, light=216, color=GALLERY)                 # ... round the corner
+    for a, b in ((P(0, 1472), P(1200, 1472)), (P(1280, 1472), P(1408, 1472)),                          # railings: the stair's
+                 (P(0, 128), P(704, 128)), (P(784, 128), P(1280, 128)), (P(1280, 128), P(1280, 896))):  # head and P3's drop open
+        ajarthird_railing(m, a, b)
+    # the wall between M and Q (x 704..784): s, and a window beside it
+    shutters[ajartime.shutter(m, P(704, 448), P(704, 512), (1, 0), FL, ids["s"], thick=80)] = 96
+    windows.append(window(m, P(704, 224), P(704, 432), (1, 0), FL, thick=80))   # onto Q and the booth
+    # the booth in trench 2 (outer walls x 864..1120, y 640..896)
+    m.sector(rect(*B(880, 656, 1024, 880)), floor=z - 32, ceil=z + 96, light=224, color=BOOTH)
+    m.sector(rect(*B(1024, 720, 1104, 880)), floor=z - 32, ceil=z + 96, light=224, color=BOOTH)        # (its door south)
+    m.sector(rect(*B(896, 880, 960, 896)), floor=z - 32, ceil=z + 96, light=210, color=BOOTH)           # in: a step down
+    shutters[ajartime.shutter(m, P(1024, 880), P(1088, 880), (0, 1), z - 16, ids["x"])] = 96              # out: x
+    windows.append(window(m, P(880, 672), P(880, 768), (-1, 0), z - 32))         # west, across the gap onto M
+    windows.append(window(m, P(944, 656), P(1008, 656), (0, -1), z - 32))        # south, onto Q
+    windows.append(window(m, P(1104, 752), P(1104, 848), (1, 0), z - 32))        # east, onto P3
+    # --- THEN: the hall whole and plain; the galleries, the cross-walk and the balcony ------------------------------
+    t.then.sector([P(128, 128), P(128, 736), P(448, 736), P(448, 864), P(128, 864), P(128, 1472), P(1408, 1472),
+                   P(1408, 128)], floor=FL, ceil=CE, light=232, color=HALL_THEN)
+    t.then.room(B(0, 1472, 1408, 1600), floor=GL, ceil=CE, light=232, color=HALL_THEN)
+    t.then.room(B(0, 0, 1408, 128), floor=GL, ceil=CE, light=232, color=HALL_THEN)
+    t.then.room(B(0, 128, 128, 1472), floor=GL, ceil=CE, light=232, color=HALL_THEN)                    # the cross-walk
+    t.then.room(B(128, 736, 416, 864), floor=GL, ceil=CE, light=240, color=HALL_THEN)                  # the balcony; the
+                                                                                                    # pillar x 416..448
+    for a, b in ((T(128, 1472), T(1408, 1472)), (T(128, 128), T(1408, 128)), (T(128, 128), T(128, 736)),
+                 (T(128, 864), T(128, 1472)), (T(128, 736), T(416, 736)), (T(416, 864), T(128, 864))):
+        ajarthird_railing(m, a, b)
+    # --- the clocked doorways, fixed: cdN (north wall, the north gallery's west end) and cdS (south wall) -------------
+    for c in t.copies:
+        c.frame(P(32, 1600), P(96, 1600), (0, 1), ids["frame_n"], GL, only=CLOCK_ONLY, trim=CLOCK_TRIM)
+        c.frame(P(96, 0), P(32, 0), (0, -1), ids["frame_s"], GL, only=CLOCK_ONLY, trim=CLOCK_TRIM)
+    t.clocked(X + 64, Y + 1568, 90, frame=ids["frame_n"], n=ids["door_n"])
+    t.clocked(X + 64, Y + 32, 270, frame=ids["frame_s"], n=ids["door_s"])
+    m.thing(X + 480, Y + 1000, PDOX_ROOM_T, args=(k, 0, 0, ids["frame_n"]))        # the room's (causes put back ...)
+    m.thing(X + 480, Y + 1040, PDOX_ROOM_T, args=(0, 0, 0, ids["frame_s"]))        # cdS: it only nails
+    # --- causes and levers ------------------------------------------------------------------------------------------
+    for i, what in enumerate(("stair", "b1", "b2")):                              # NOW, live NOW
+        m.thing(X + 400 + 32 * i, Y + 960, PDOX_CAUSE_T, id=tid[what], args=(2, tag[what], 0, 0, 0))
+    t.then.thing(X + 700, Y + 1000, PDOX_CAUSE_T, id=tid["span"], args=(2, tag["span"], 0, 0, 0))   # d, THEN
+    levers = {"E": (P(0, 1088), P(0, 1152), "stair", NOW), "P1": (P(1408, 1568), P(1408, 1504), "b2", NOW),
+              "P5": (P(352, 0), P(288, 0), "b1", NOW), "P4": (P(416, 832), P(416, 768), "span", THEN)}
+    for post, (a, b, what, when) in levers.items():
+        if when == THEN:
+            a, b = (a[0], a[1] + OFF), (b[0], b[1] + OFF)
+        m.cut(a, b)
+        m.line(a, b, special=130, args=(tid[what],), playeruse=True, repeatspecial=True, mid=LIVE[when], exact=True,
+               dontpegbottom=True)
+    # --- the posts: E, P1, P5 NOW; P4 THEN; P2 and P3 on their plates ----------------------------------------------
+    spots = {"E": (P(40, 1120), 180), "P1": (P(1376, 1536), 0), "P5": (P(320, 40), 270), "P4": (T(384, 800), 0),
+             "P2": (P(912, 704), 180), "P3": (P(1344, 856), 90)}
+    for name_, (where, frm, to, act, what) in puzzle34.POSTS.items():
+        (x, y), ang = spots[name_]
+        m.thing(x, y, POST_T, angle=ang, id=ids["post"][name_],
+                args=(k, frm, to, tid[what] if act is not None else 0, act or 0))
+    ajartime.shutter_plate(m, *spots["P2"][0], ids["s"])
+    ajartime.shutter_plate(m, *spots["P3"][0], ids["x"])
+    m.thing(X + 480, Y + 1080, CREW_ROOM_T, args=(k, limit, ids["way"], int(fist)))
+    # --- the way on W, worked from the far side (x 1424 on is the caller's) ----------------------------------------
+    shutters[pdox_shutter(m, P(1424, 960), P(1424, 1024), (-1, 0), FL, ids["way"], CREW_WAY_T)] = 96
+    # --- the boards and the plates: on N's west wall beside E, on F's east wall by time door 1 --------------------
+    m.thing(X + 1, Y + 1272, BOARD_T, angle=0, height=8.0, args=(k,))
+    m.thing(X + 1, Y + 1424, RIG_PLATE_T, angle=0, height=40.0)
+    m.thing(X + 1407, Y + 1328, BOARD_T, angle=180, height=8.0, args=(k,))
+    m.thing(X + 1407, Y + 1088, RIG_PLATE_T, angle=180, height=40.0)
+
+    # --- time doors, the box, the zones ----------------------------------------------------------------------------
+    doors = [(P(1408, 1152), P(1408, 1216), (1, 0), FL, FAR), (P(0, 704), P(0, 768), (-1, 0), PT, PIT),
+             (P(784, 640), P(720, 640), (0, -1), PT, PIT), (P(0, 256), P(0, 320), (-1, 0), FL, HALL_NOW),
+             (P(784, 144), P(784, 208), (-1, 0), FL, HALL_NOW), (P(1104, 720), P(1040, 720), (0, -1), z - 32, BOOTH),
+             (P(640, 1600), P(704, 1600), (0, 1), GL, GALLERY), (T(0, 384), T(0, 448), (-1, 0), GL, HALL_THEN),
+             (P(448, 0), P(384, 0), (0, -1), GL, GALLERY), (P(1408, 384), P(1408, 448), (1, 0), GL, GALLERY),
+             (P(736, 0), P(672, 0), (0, -1), PT, PIT)]
+    for j, (a, b, out, fl, colour) in enumerate(doors, 1):
+        ajartime.hall_door(m, k, j, a, b, out, fl, color=colour)
+    BOXR = B(1760, 1088, 1952, 1280)
+    m.sector(rect(*BOXR), floor=FL, ceil=z + 160, light=210, color=BOX)
+    ajartime.box_door(m, k, 1, P(1760, 1152), P(1760, 1216), (-1, 0), FL, color=BOX)
+    ajartime.zone(m, k, 1, *BOXR, grow=64)
+    ajartime.anew(m, X + 1950, Y + 1184, 180)
+    zones = [B(-80, -80, 1440, 944), B(0, 944, 1408, 1680), B(1408, 1088, 1488, 1280)]   # not W (y 960..1024 east of 1408)
+    zone_then = (X - 80, Y + OFF - 80, X + 1488, Y + OFF + 1680)
+    for zz in zones + [zone_then]:
+        ajartime.zone(m, k, 0, *zz, goes=True)
+    assert zones[0][2] < BOXR[0] - 64 and zones[2][2] < BOXR[0] - 64, "the hall's zone and the box's overlap"
+
+    # --- no dead end: from every place, at both settings of every cause, a time door on foot -----------------------
+    R = {"N": B(0, 896, 544, 1472), "T1w": B(0, 576, 192, 896), "b1": B(192, 576, 320, 896),
+         "pit": B(320, 576, 864, 1472), "T2": B(864, 576, 1136, 640), "b2": B(1120, 576, 1280, 896),
+         "M": B(0, 128, 704, 576), "Q": B(784, 128, 1280, 576), "F": B(864, 896, 1408, 1472),
+         "booth": B(880, 656, 1104, 896), "GN": B(0, 1472, 1408, 1600), "GSw": B(0, 0, 544, 128),
+         "span": B(544, 0, 864, 128), "GSe": B(864, 0, 1408, 896), "then": (X, Y + OFF, X + 1408, Y + OFF + 1600)}
+    DOORS = {"F": [P(1408, 1184)], "T1w": [P(0, 736)], "pit": [P(752, 640)], "M": [P(0, 288)], "Q": [P(784, 176)],
+             "booth": [P(1072, 720)], "GN": [P(672, 1600)], "then": [T(0, 416)], "GSw": [P(416, 0)],
+             "GSe": [P(1408, 416)], "span": [P(704, 0)]}
+    always = [("N", "T1w"), ("N", "b1"), ("N", "pit"), ("M", "T1w"), ("M", "b1"), ("M", "pit"), ("b1", "T1w", True),
+              ("b1", "pit", True), ("pit", "T2", True), ("Q", "pit"), ("Q", "T2"), ("Q", "b2"), ("F", "pit"),
+              ("F", "b2"), ("b2", "T2", True), ("F", "booth"), ("GSw", "span"), ("GSe", "span"), ("GSe", "F"),
+              ("GN", "then", True), ("GSw", "then", True)]
+    up = [("N", "b1", True), ("M", "b1", True), ("Q", "b2", True), ("F", "b2", True), ("F", "GN", True),
+          ("GSw", "span", True), ("GSe", "span", True), ("M", "Q", True), ("booth", "F")]
+    ajartime.on_foot(name, R, always, DOORS)                    # every cause at its first setting, the shutters shut
+    upr = dict(R, T1w=R["T1w"])                                 # every cause thrown, the shutters open: b1 and b2 up
+    ajartime.on_foot(name + " (thrown)", upr,                   # cut the pit (the bridges at 0 are no step from it)
+                     [l for l in always if l[:2] not in {("b1", "T1w"), ("b1", "pit"), ("b2", "T2")}] + up, DOORS)
+    regions = dict(R)
+    then_floor = [si for si in range(first, len(m.polys)) if m.sectors[si]["color"] == HALL_THEN
+                  and m.sectors[si]["floor"] == FL]           # THEN's hall floor: out of reach (railed)
+    ajartime.covers(m, name, first, R, zone=(X - 80, Y - 80, X + 1488, Y + 1680), exempt=list(shutters) + windows)
+    ajartime.covers(m, name + " THEN", first, R, zone=zone_then, exempt=then_floor)
+
+    # --- the walks, measured on the built map (every cause thrown, the shutters open) --------------------------------
+    g = Geo(m, first, shutters)
+    door1, boxdoor = P(1408, 1184), P(1760, 1184)
+    FH = P(1136, 1184)                          # F: where its walks are reckoned from (before time door 1's mouth)
+    MP, QP = P(441, 525), P(993, 519)           # M and Q: on the way from b1 to s, and from s to b2
+    E, P1, P5, P2, P3 = (spots[n][0] for n in ("E", "P1", "P5", "P2", "P3"))
+    P4 = spots["P4"][0]
+    cdN, cdS = (P(64, 1616), T(64, 1616)), (T(64, -16), P(64, -16))     # each doorway's portal NOW and THEN
+    TM = T(64, 800)
+    paths = {
+        "BOX_F": [("jump", 32), door1, P(1376, 1184), FH],              # out of the box's door: two recesses
+        "F_P1": [FH, P(944, 1400), P(1248, 1400), P(1248, 1504), P1],   # to the stair's foot, up it, east to P1
+        "P1_cdN": [P1, P(1248, 1536), P(64, 1540), cdN[0]],
+        "cdN_Tm": [cdN[1], T(64, 1560), TM],
+        "Tm_cdS": [TM, T(64, 40), cdS[0]],
+        "Tm_P4": [TM, P4],
+        "cdS_P5": [cdS[1], P(64, 40), P5],
+        "P5_P3": [P5, P(1344, 64), P3],                                 # over the span, round the corner
+        "P3_F": [P3, P(1344, 930), FH],                                 # the drop
+        "F_P2": [FH, P(928, 920), P(928, 860), P2],                     # the step down into the booth
+        "P2_F": [P2, P(1056, 860), P(1056, 920), FH],                   # out through x
+        "F_W": [FH, P(1392, 992)],                                     # to W (it opens at the end)
+        "N_M": [E, P(256, 912), P(256, 560), MP],                       # over b1
+        "M_Q": [MP, P(680, 480), P(800, 480), QP],                      # through s
+        "Q_F": [QP, P(1200, 560), P(1200, 912), FH],                    # over b2
+    }
+    walks = {w: g.length(p, w) / WALK for w, p in paths.items()}
+    walks["drop"] = SPEC_WALKS["drop"]
+    for w, sec in walks.items():
+        want = SPEC_WALKS[w]
+        assert abs(sec - want) <= 0.25, f"{name}: walk {w} measures {sec:.2f}s, the table says {want}s"
+    # the selves out of the box: the way from time door 1 to the stair is open, and the stair wide enough for a later
+    # self to step round an earlier one standing on it (four radii)
+    assert 1472 - 1344 >= 8 * RADIUS, "the stair is too narrow to step round a self on it"
+
+    # --- sight: the figure at each post seen from where the player stands when it acts ------------------------------
+    eye, head = 41, 48
+    def at_(p, zz):
+        return (p[0], p[1], zz)
+    sights = [
+        ("E's figure from the landing", at_(P(32, 1024), FL + eye), at_(E, FL + head)),
+        ("E's figure from F", at_(FH, FL + eye), at_(E, FL + head)),
+        ("P1's figure from F, before time door 1", at_(P(1300, 1150), FL + eye), at_(P1, GL + head)),
+        ("P5's figure from b1's north end", at_(P(256, 920), FL + eye), at_(P5, GL + head)),
+        ("P2's figure from M off b1, across the gap through the booth's west window", at_(P(360, 556), FL + eye),
+         at_(P2, z - 32 + head)),
+        ("P3's figure from the booth", at_(P2, z - 32 + eye), at_(P3, GL + head)),
+    ]
+    for what, p, q in sights:
+        assert g.sees(p, q), f"{name}: {what} is not seen"
+    # P4's figure THEN, through cdN from the north gallery and through cdS from the south gallery: the line through
+    # the doorway's portal, THEN turned about its middle (a door in the same wall at the other time)
+    for what, v, portal_now, portal_then in (("cdN", at_(P(96, 1488), GL + eye), cdN[0], cdN[1]),
+                                              ("cdS", at_(P(96, 112), GL + eye), cdS[1], cdS[0])):
+        q = at_(P4, GL + head)
+        cx, cy = portal_then
+        folded = (2 * portal_now[0] - (q[0] - cx + portal_now[0]), 2 * portal_now[1] - (q[1] - cy + portal_now[1]))
+        tt = (portal_now[1] - v[1]) / (folded[1] - v[1])
+        cross = (v[0] + (folded[0] - v[0]) * tt, portal_now[1], v[2] + (q[2] - v[2]) * tt)
+        assert abs(cross[0] - portal_now[0]) <= 32 - 4, f"{name}: P4 is not seen through {what} ({cross[0]:.0f})"
+        back = (2 * portal_then[0] - (cross[0] - portal_now[0] + portal_then[0]), portal_then[1], cross[2])
+        nudge = 24 if what == "cdN" else -24
+        assert g.sees(v, (cross[0], cross[1] - nudge, cross[2])), f"{name}: the way to {what} is not clear"
+        assert g.sees((back[0], back[1] - nudge, back[2]), q), f"{name}: THEN, P4 is not seen from {what}"
+
+    return {"landing": P(32, 1024), "way": P(1424, 992), "walks": walks, "regions": regions, "zones": zones,
+            "spots": spots, "then": zone_then}
+
+
+def ajarthird_railing(m, a, b):
+    """A gallery's railing (ajarthird.railing): a two-sided line nobody walks over; shots and sight pass it."""
+    m.line(a, b, mid="AJRAIL", midboth=True, blocking=True, blockmonsters=True, dontpegbottom=True)
+
+
+def window(m, a, b, out, floor, *, thick=16, sill=8, top=120):
+    """An opening in a wall, seen through, never walked (both its faces block): a-b its edge on one side, `out`
+    through the wall. Returns its sector."""
+    c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
+    d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
+    si = m.sector([a, b, d, c], floor=floor + sill, ceil=floor + top, light=200, wall="AJTRIM", ftex="AJTRIMF",
+                  ctex="AJTRIMF")
+    for p, q in ((a, b), (c, d)):
+        m.line(p, q, blocking=True, blockmonsters=True)
+    return si
+
+
+class Geo:
+    """The built map as the generator measures it: which sector a point is in, its floor and ceiling with every
+    cause thrown (a sector's user_f1) and the shutters open; the railings and windows that block."""
+
+    def __init__(self, m, first, shutters):
+        self.m, self.shutters = m, shutters
+        self.boxes = []
+        for si, p in enumerate(m.polys):
+            xs, ys = [q[0] for q in p], [q[1] for q in p]
+            self.boxes.append((min(xs), min(ys), max(xs), max(ys)))
+        self.block = [tuple(key) for key, v in m.lineprops.items() if v.get("blocking") or v.get("blockplayers")]
+
+    def at(self, p):
+        x, y = p
+        for si, (x1, y1, x2, y2) in enumerate(self.boxes):
+            if not (x1 <= x <= x2 and y1 <= y <= y2):
+                continue
+            poly, inside = self.m.polys[si], False
+            for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+                if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                    inside = not inside
+            if inside:
+                return si
+        return None
+
+    def floor(self, si):
+        s = self.m.sectors[si]
+        return s["raw"].get("user_f1", s["floor"]) if s["raw"].get("user_floors") else s["floor"]
+
+    def ceil(self, si):
+        s = self.m.sectors[si]
+        return s["floor"] + self.shutters[si] if si in self.shutters else s["ceil"]
+
+    def length(self, path, name):
+        """The length of a walk through `path` (points, and ("jump", n): through a portal, n units of recesses),
+        asserted walkable by a body of RADIUS: in the level at every 4 units, no step up over 24, room to stand,
+        clear of the railings and windows."""
+        total, prev, last = 0.0, None, None
+        for p in path:
+            if isinstance(p[0], str):
+                total += p[1]
+                prev, last = None, None
+                continue
+            if prev is not None:
+                d = ((p[0] - prev[0]) ** 2 + (p[1] - prev[1]) ** 2) ** 0.5
+                total += d
+                for i in range(int(d // 4) + 1):
+                    f = i * 4 / d if d else 0
+                    q = (prev[0] + (p[0] - prev[0]) * f, prev[1] + (p[1] - prev[1]) * f)
+                    last = self.stand(q, last, name)
+            else:
+                last = self.stand(p, last, name)
+            prev = p
+        return total
+
+    def stand(self, q, last, name):
+        r = RADIUS - 1
+        sis = [self.at((q[0] + dx, q[1] + dy)) for dx, dy in ((0, 0), (-r, -r), (-r, r), (r, -r), (r, r))]
+        assert None not in sis, f"walk {name}: a body at {q} is in a wall"
+        fl = max(self.floor(si) for si in sis)
+        ce = min(self.ceil(si) for si in sis)
+        assert ce - fl >= 56, f"walk {name}: no room to stand at {q}"
+        assert last is None or fl <= last + 24, f"walk {name}: a step of {fl - last} up at {q}"
+        for a, b in self.block:
+            assert seg_dist(q, a, b) >= RADIUS, f"walk {name}: at {q} it runs into the railing or window {a}-{b}"
+        return fl
+
+    def sees(self, p, q):
+        """Is the point q (x, y, z) seen from p: every 4 units of the line in the level, between floor and ceiling (the
+        shutters and windows open, railings no bar)."""
+        d = ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2) ** 0.5
+        for i in range(1, int(d // 4)):
+            f = i * 4 / d
+            x, y, zz = (p[j] + (q[j] - p[j]) * f for j in range(3))
+            si = self.at((x, y))
+            if si is None or not self.floor(si) < zz < self.ceil(si):
+                return False
+        return True
+
+
+def seg_dist(p, a, b):
+    ax, ay = a
+    dx, dy = b[0] - ax, b[1] - ay
+    t = max(0, min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy)))
+    return ((p[0] - ax - t * dx) ** 2 + (p[1] - ay - t * dy) ** 2) ** 0.5
+
+
+# === the lab: the room, a start that drops onto N, and behind W a short passage to the exit ======================
+m = Map()
+t = Times(m, off=(0, OFF), at=(64, 400))        # THEN if y > 2448
+built = rig_room(m, t, 1)
+m.sector(rect(-192, 960, 0, 1088), floor=64, ceil=224, light=200, color=OUT)           # the way in: a drop of 64 onto N
+m.thing(-160, 1024, 1, angle=0)
+m.sector(rect(1424, 960, 1552, 1024), floor=0, ceil=128, light=200, color=OUT)         # behind W
+m.sector(rect(1552, 960, 1616, 1024), floor=0, ceil=128, light=230, color=OUT, ftex="AJTRIMF")
+m.line((1552, 960), (1552, 1024), special=243, playercross=True)
+m.line((1616, 960), (1616, 1024), mid="AJEXIT", exact=True)
+assert not ajarthen.check_ids(m), ajarthen.check_ids(m)
+WALKS = built["walks"]
+MODEL = puzzle34.check(WALKS, say=lambda s: None, name="the rig as built")
+
+if __name__ == "__main__":
+    import sys
+    for w in puzzle34.WALKS:
+        print(f"walk {w:7s} measured {WALKS[w]:5.2f}s, specification {puzzle34.WALKS[w]}s"
+              + (f", the table {SPEC_WALKS[w]}s ({MOVED[w]})" if w in MOVED else ""), file=sys.stderr)
+    for line in MODEL:
+        print(line, file=sys.stderr)
+    sys.stdout.write(m.textmap())
