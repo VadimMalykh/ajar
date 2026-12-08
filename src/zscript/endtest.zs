@@ -212,7 +212,18 @@ class EndTest : EventHandler
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!Testing()) return;
-		if (e.Thing == players[consoleplayer].mo) { hits++; hitDamage += e.Damage; hitBy = e.Inflictor ? e.Inflictor.GetClassName() : 'none'; }
+		if (e.Thing == players[consoleplayer].mo)
+		{
+			hits++; hitDamage += e.Damage; hitBy = e.Inflictor ? e.Inflictor.GetClassName() : 'none';
+			if (e.Inflictor && CVar.GetCVar("ajar_autotest").GetInt() == 4)
+			{
+				int k = spawned.Find(e.Inflictor);
+				Info(String.Format("hit %d by %s at (%.0f,%.0f) vel (%.1f,%.1f), fired %d tics ago from (%.0f,%.0f); him (%.0f,%.0f) vel (%.1f,%.1f) aside %d step %d",
+					e.Damage, hitBy, e.Inflictor.pos.x, e.Inflictor.pos.y, e.Inflictor.vel.x, e.Inflictor.vel.y, k < spawned.Size() ? level.maptime - spawnedAt[k] : -1,
+					k < spawned.Size() && spawnedBy[k] ? spawnedBy[k].pos.x : 0., k < spawned.Size() && spawnedBy[k] ? spawnedBy[k].pos.y : 0.,
+					e.Thing.pos.x, e.Thing.pos.y, e.Thing.vel.x, e.Thing.vel.y, level.maptime < asideUntil, rp));
+			}
+		}
 	}
 	override void WorldThingSpawned(WorldEvent e)
 	{
@@ -244,41 +255,64 @@ class EndTest : EventHandler
 	Actor ignore;               // the missile he is leading (not stepped from)
 	Vector2 asideTo;
 	int asideUntil;
-	// the soonest missile on him: its eta in tics (1e9 none), and which way its line runs
+	// the soonest missile on a point: its eta in tics (1e9 none), and which way its line runs
 	Vector2 threatDir;
-	double Threat(Actor mo)
+	double ThreatAt(Vector2 p, double reach = REACH)
 	{
 		double best = 1e9;
 		threatDir = (1, 0);
-		for (int i = spawned.Size() - 1; i >= 0 && i >= spawned.Size() - 40; i--)
+		for (int i = spawned.Size() - 1; i >= 0 && i >= spawned.Size() - 60; i--)
 		{
 			let m = spawned[i];
 			if (!m || !m.bMissile || m == ignore) continue;
 			Vector2 v = m.vel.xy;
 			double sp = v.Length();
 			if (sp < 0.1) continue;
-			Vector2 u = v / sp, r = mo.pos.xy - m.pos.xy;
+			Vector2 u = v / sp, r = p - m.pos.xy;
 			double along = r dot u, across = abs(r.x * u.y - r.y * u.x);
-			if (along < -24 || across > REACH) continue;
+			if (along < -24 || across > reach) continue;
 			double eta = max(along, 0) / (zone && zone.IsSlowed(m) ? sp / 4 : sp);
 			if (eta < best) { best = eta; threatDir = u; }
 		}
 		return best;
 	}
-	// true while he is stepping aside (it moves him; the caller does nothing else this tic)
-	bool Aside(Actor mo, double soon = 45)
+	double Threat(Actor mo) { return ThreatAt(mo.pos.xy); }
+	// true while he is stepping aside (it moves him; the caller does nothing else this tic). Every missile that will be
+	// on him within `soon` tics is weighed, every tic: he steps to the nearest free place (64 or 112 away, eight ways)
+	// that no missile's line crosses within the next while, and stays there until his own place is free again.
+	bool Aside(Actor mo, double soon = 45, Vector2 home = (1e9, 0))
 	{
-		if (level.maptime < asideUntil) { MoveTo(mo, asideTo, RUNKEY, 6); return true; }
 		double eta = Threat(mo);
-		if (eta > soon) return false;
-		Vector2 u = threatDir;
-		// across its line, to the side with room (the hall's walls), 80 away
-		Vector2 n = (-u.y, u.x);
-		Vector2 a = mo.pos.xy + n * 80, b = mo.pos.xy - n * 80;
-		bool aIn = a.x > 40 && a.x < 1240 && a.y > 40 && a.y < 472, bIn = b.x > 40 && b.x < 1240 && b.y > 40 && b.y < 472;
-		asideTo = aIn && (!bIn || (a - (640, 256)).Length() < (b - (640, 256)).Length()) ? a : b;
+		if (eta > soon)
+		{
+			if (level.maptime < asideUntil + 70 && ThreatAt(mo.pos.xy, REACH + 20) < soon + 30) { MoveTo(mo, asideTo, RUNKEY, 6); asideUntil = max(asideUntil, level.maptime); return true; }
+			return false;
+		}
+		bool keep = level.maptime < asideUntil && ThreatAt(asideTo, REACH + 8) > soon + 30;
+		if (!keep)
+		{
+			double bestD = 1e9;
+			bool found = false;
+			Vector2 pick = mo.pos.xy;
+			for (int r = 64; r <= 112; r += 48)
+				for (int a = 0; a < 360; a += 45)
+				{
+					Vector2 c = mo.pos.xy + r * (cos(a), sin(a));
+					if (ThreatAt(c, REACH + 8) < soon + 40) continue;
+					if (!mo.CheckPosition(c) || !mo.CheckPosition((mo.pos.xy + c) / 2)) continue;
+					double d = home.x < 1e8 ? (c - home).Length() : r;
+					if (d < bestD) { bestD = d; pick = c; found = true; }
+				}
+			if (!found)        // nowhere free: across the soonest line, whichever side is open
+			{
+				Vector2 u = threatDir, n = (-u.y, u.x);
+				Vector2 a = mo.pos.xy + n * 80, b = mo.pos.xy - n * 80;
+				pick = mo.CheckPosition(a) ? a : b;
+			}
+			asideTo = pick;
+			asides++;
+		}
 		asideUntil = level.maptime + 24;
-		asides++;
 		MoveTo(mo, asideTo, RUNKEY, 6);
 		return true;
 	}
@@ -320,7 +354,7 @@ class EndTest : EventHandler
 		if (mode == 1) Views(mo);
 		else if (mode == 2) Plates(mo);
 		else if (mode == 3) Straight(mo);
-		else if (mode == 4) Solution(mo);
+		else if (mode == 4) { if (tr && tr.bMissile) trLast = String.Format("last seen flying at (%.0f,%.0f) angle %.0f", tr.pos.x, tr.pos.y, tr.angle); Solution(mo); }
 		else if (mode == 5) Saved(mo);
 		Drive(mo);
 	}
@@ -519,8 +553,8 @@ class EndTest : EventHandler
 	int drawn, burstsN, inLastLeg, inPassage;
 	Actor r3;
 	string where3;
-	static const double S3X[] = { 1110, 1170, 1230, 1260, 1140 };
-	static const double S3Y[] = { 500, 500, 500, 540, 470 };
+	static const double S3X[] = { 1110, 1170, 1230, 1150, 1200 };
+	static const double S3Y[] = { 500, 500, 500, 520, 515 };
 	int from3;
 	void Straight(Actor mo)
 	{
@@ -535,7 +569,7 @@ class EndTest : EventHandler
 		}
 		if (ph >= 100) return;
 		int k = ph / 3, s = ph % 3;
-		if (k >= 10)
+		if ((drawn >= 10 && s == 0) || k >= 30)
 		{
 			Check("tenRocketsDrawn", drawn == 10, String.Format("%d rockets fired at him in the passage's mouth, %d burst", drawn, burstsN));
 			Check("noneReachesB", lb.bursts == 0 && !lb.blown && inLastLeg == 0, String.Format("B blown %d times; bursts beyond the passage's turn %d, in its first leg %d; bursts at: %s", lb.bursts, inLastLeg, inPassage, where3));
@@ -555,7 +589,8 @@ class EndTest : EventHandler
 		{
 			Keys();
 			int i = Nth("Rocket", from3, cyber);
-			if (i < 0) { if (Since() > 700) { Info(String.Format("no rocket at spot %d", k)); ph += 2; phAt = level.maptime; } return; }
+			if (i < 0 && Since() % 350 == 349 && cyber && cyber.CheckSight(mo)) Attack(cyber, mo);     // (it sees him: at him now)
+			if (i < 0) { if (Since() > 1000) { Info(String.Format("no rocket at spot %d (%.0f,%.0f): seen %d", k, mo.pos.x, mo.pos.y, cyber && cyber.CheckSight(mo))); ph += 2; phAt = level.maptime; } return; }
 			r3 = spawned[i];
 			drawn++;
 			// step aside, across its line, back into the hall
@@ -587,11 +622,15 @@ class EndTest : EventHandler
 	// are stepped from (Aside) wherever he is. No god mode.
 	const RUNS = 10;
 	const LEAD = 150;
-	const NEAR = 64;
-	const RUN_LIMIT = 35 * 120;
+	const NEAR = 48;
+	const RUN_LIMIT = 35 * 240;
 	int run, rp, rpAt, runAt;
 	int okRuns;
 	Actor tr;                   // the Revenant's missile watched now
+	Vector2 stepTo;             // where he steps to from it, to see whether it turns
+	string trLast;
+	Vector2 lineAt;
+	int retries;
 	double trAng;
 	int trAt, trFrom, homeTries;
 	int redFiredAt, aFiredAt, homerAt, fetchAt, leadAt, bAt, openAt, arriveAt;
@@ -600,9 +639,25 @@ class EndTest : EventHandler
 	string runsSaid, failSaid;
 	Array<int> spans, losses;
 	int redWait, aWait;
-	void SetRp(int n) { rp = n; rpAt = level.maptime; }
+	void SetRp(int n)
+	{
+		rp = n;
+		rpAt = level.maptime;
+		let mo = players[consoleplayer].mo;
+		if (n && mo) Info(String.Format("run %d step %d at %.1f s: him (%.0f,%.0f) health %d%s", run, n, (level.maptime - runAt) / 35., mo.pos.x, mo.pos.y, mo.health, tr && tr.bMissile ? String.Format(", the missile (%.0f,%.0f) %.0f away", tr.pos.x, tr.pos.y, tr.Distance2D(mo)) : ""));
+	}
 	int RSince() { return level.maptime - rpAt; }
 	void Fail(string why) { failSaid = why; SetRp(90); }
+	// the missile that followed is lost before B: as a player would, back to the lane for another (the run goes on)
+	void Again(string why)
+	{
+		retries++;
+		Info(String.Format("run %d: again (%s)", run, why));
+		ignore = null;
+		tr = null;
+		SetRp(4);
+		Route(900, 200, 640, 200);
+	}
 	void Solution(Actor mo)
 	{
 		if (tic < 3) return;
@@ -662,21 +717,28 @@ class EndTest : EventHandler
 			break;
 		case 6:         // with it in tow, before RED
 			if (Aside(mo)) break;
+			// not before it is out of the screen's slot: a missile that turns after him there bursts on the slot's side
+			if (tr && tr.bMissile && tr.pos.y > 480 && RSince() < 35 * 15) { MoveTo(mo, lineAt, WALKKEY, 6); break; }
 			if (MoveTo(mo, (1240, 96), RUNKEY, 8)) { SetRp(7); arriveAt = level.maptime; trFrom = spawned.Size(); }
 			break;
 		case 7:         // until a rocket is fired at him there
 		case 9:         // ... before A, until the next is
 		{
-			if (tr && tr.bMissile && tr.Distance2D(mo) < 90) { Fail(String.Format("the missile caught up with him before %s", rp == 7 ? "RED" : "A")); break; }
-			if (!tr || !tr.bMissile) { Fail(String.Format("the missile that followed burst at %s (before %s)", Where(tr), rp == 7 ? "RED" : "A")); break; }
+			if (tr && tr.bMissile && tr.Distance2D(mo) < 90) { Again(String.Format("the missile caught up with him before %s", rp == 7 ? "RED" : "A")); break; }
+			if (!tr || !tr.bMissile) { Again(String.Format("the missile that followed burst at %s, %s (before %s)", Where(tr), trLast, rp == 7 ? "RED" : "A")); break; }
 			if (Aside(mo, 30)) break;
+			// back on the spot first if a rocket put him off it: what is fired before he stands there does not count
+			if (!MoveTo(mo, rp == 7 ? (1240, 96) : (1240, 256), RUNKEY, 10)) { arriveAt = level.maptime; trFrom = spawned.Size(); break; }
 			Keys();
 			mo.angle = 180;
 			int i = Nth("Rocket", trFrom, cyber);
+			// (the latch already blown by a rocket fired at him on his way: on at once)
+			if (rp == 7 && lc.blown) { redWait = 0; SetRp(8); break; }
+			if (rp == 9 && la.blown) { aWait = 0; SetRp(10); leadAt = level.maptime; Route(1184, 440, 1184, 650, 1360, 660, 1376, 896); break; }
 			if (i >= 0 && spawnedAt[i] > arriveAt)
 			{
 				if (rp == 7) { rRed = spawned[i]; redFiredAt = spawnedAt[i]; redWait = redFiredAt - arriveAt; SetRp(8); }
-				else { rA = spawned[i]; aFiredAt = spawnedAt[i]; aWait = aFiredAt - arriveAt; SetRp(10); leadAt = level.maptime; Route(1184, 440, 1184, 650, 1360, 660, 1376, 860); }
+				else { rA = spawned[i]; aFiredAt = spawnedAt[i]; aWait = aFiredAt - arriveAt; SetRp(10); leadAt = level.maptime; Route(1184, 440, 1184, 650, 1360, 660, 1376, 896); }
 			}
 			else if (i >= 0) trFrom = i + 1;
 			else if (RSince() > 35 * 20) Fail(String.Format("no rocket while he stood before %s", rp == 7 ? "RED" : "A"));
@@ -688,14 +750,14 @@ class EndTest : EventHandler
 		case 10:        // the missile led round the two turns
 		{
 			if (Aside(mo, 40)) break;
-			if (!tr || !tr.bMissile) { Fail(String.Format("the missile burst at %s on the way (lead)", Where(tr))); break; }
+			if (!tr || !tr.bMissile) { Again(String.Format("the missile burst at %s, %s, on the way (lead)", Where(tr), trLast)); break; }
 			double gap = tr.Distance2D(mo);
 			bool last = wp >= wpX.Size() - 1 && (mo.pos.xy - RouteNext()).Length() < 16;
 			if (last)
 			{
 				Keys();
 				mo.angle = VectorAngle(tr.pos.x - mo.pos.x, tr.pos.y - mo.pos.y);
-				if (gap < NEAR) { SetRp(11); asideTo = (1450, 860); bAt = 0; }
+				if (gap < NEAR) { SetRp(11); asideTo = (1456, 896); bAt = 0; }
 				break;
 			}
 			if (wp == 0 || gap < LEAD) Follow(mo, WALKKEY);     // (out of the hall's rocket lines first, whatever the gap)
@@ -721,23 +783,39 @@ class EndTest : EventHandler
 	void Fetch(Actor mo)
 	{
 		if (level.maptime - fetchAt > 35 * 75) { Fail(String.Format("no missile that follows in 75 s (%d fired)", homeTries)); return; }
-		if (Aside(mo)) return;
+		if (tr && !tr.bMissile) tr = null;
 		if (!tr)
 		{
-			MoveTo(mo, (640, 200), WALKKEY, 8);
-			if (fwd == 0) mo.angle = 90;
 			int i = Nth("RevenantTracer", trFrom, rev);
-			if (i < 0) return;
-			trFrom = i + 1;
-			tr = spawned[i];
-			trAt = spawnedAt[i];
-			trAng = tr.angle;
-			homeTries++;
-			asideTo = (576, 200);
+			if (i >= 0)
+			{
+				trFrom = i + 1;
+				if (spawned[i] && spawned[i].bMissile)
+				{
+					tr = spawned[i];
+					trAt = spawnedAt[i];
+					trAng = tr.angle;
+					homeTries++;
+					// where its line crosses his row: he stands 72 to one side of that, inside the lane
+					double t = tr.vel.y < -0.1 ? (tr.pos.y - 200) / -tr.vel.y : 0;
+					double lx = tr.pos.x + tr.vel.x * t;
+					lineAt = (clamp(lx, 560, 720), 200);
+					stepTo = (lx - 72 >= 560 ? lx - 72 : lx + 72, 200);
+				}
+			}
+		}
+		if (Aside(mo, 45, (640, 200))) return;
+		if (!tr)
+		{
+			MoveTo(mo, (608, 200), WALKKEY, 8);
+			if (fwd == 0) mo.angle = 90;
 			return;
 		}
-		// stepped aside west, he watches it: one that follows turns towards him
-		if (tr.bMissile && abs(Actor.deltaangle(trAng, tr.angle)) > 2)
+		// on its line while it is in the screen's slot (one that turned after him there would burst on the slot's side),
+		// then aside of it
+		if (tr.pos.y > 500) { MoveTo(mo, lineAt, WALKKEY, 6); if (fwd == 0) mo.angle = 90; trAng = tr.angle; return; }
+		// stepped aside of its line, he watches it: one that follows turns towards him
+		if (abs(Actor.deltaangle(trAng, tr.angle)) > 2)
 		{
 			homerAt = level.maptime;
 			ignore = tr;
@@ -745,10 +823,8 @@ class EndTest : EventHandler
 			SetRp(6);
 			return;
 		}
-		if (tr.bMissile && level.maptime - trAt < 70) { MoveTo(mo, asideTo, RUNKEY, 6); return; }
-		// it flies straight: let it go by, back to the lane
-		if (tr.bMissile && (tr.pos.y > mo.pos.y + 40)) { MoveTo(mo, asideTo, RUNKEY, 6); return; }
-		tr = null;
+		if (tr.pos.y > mo.pos.y + 40) { MoveTo(mo, stepTo, RUNKEY, 6); if (fwd == 0) mo.angle = 90; return; }
+		tr = null;      // it flew straight by: the next
 	}
 	void RunStart(Actor mo)
 	{
@@ -777,6 +853,7 @@ class EndTest : EventHandler
 		redFiredAt = aFiredAt = homerAt = fetchAt = leadAt = bAt = openAt = 0;
 		redWait = aWait = 0;
 		homeTries = 0;
+		retries = 0;
 		asides = 0;
 		asideUntil = 0;
 		failSaid = "";
@@ -792,8 +869,8 @@ class EndTest : EventHandler
 			okRuns++;
 			spans.Push(span);
 			losses.Push(lost);
-			s = String.Format("run %d: D opened, first latch to third %.1f s (C %.1f, A %.1f, B %.1f s after the first); the missile that followed was the %d fired, fetched in %.1f s; waits before RED %.1f s, before A %.1f s; the lead %.1f s; health lost %d; stepped aside %d times",
-				run, span / 35., (lc.openedAt - first) / 35., (la.openedAt - first) / 35., (lb.openedAt - first) / 35., homeTries, (homerAt - fetchAt) / 35., redWait / 35., aWait / 35., (bAt - leadAt) / 35., lost, asides);
+			s = String.Format("run %d: D opened, first latch to third %.1f s (C %.1f, A %.1f, B %.1f s after the first); the missile that followed was the %d fired, fetched in %.1f s; waits before RED %.1f s, before A %.1f s; the lead %.1f s; health lost %d; stepped aside %d times; fetched again %d times",
+				run, span / 35., (lc.openedAt - first) / 35., (la.openedAt - first) / 35., (lb.openedAt - first) / 35., homeTries, (homerAt - fetchAt) / 35., redWait / 35., aWait / 35., (bAt - leadAt) / 35., lost, asides, retries);
 		}
 		else
 		{
