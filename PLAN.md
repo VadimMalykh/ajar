@@ -652,8 +652,13 @@ seen is his own idea and is kept as a wish: candidate 5 there.)
 **Chosen 2026-12-08** ("Yes, let's go by your pick now. Keep remaining in plans for map34 as possible candidates":
 "MAP34: Vadim's choice of 2026-12-08: the specimen, the manned room, the slow hall; the three labs", at the end).
 MAP34 now owes, each struck by the task that builds it:
-- **A: the three labs** (SPEC, SLOW, CREW), for him to play.
-- **A: the three rooms designed in full, each with its model** (the least number of goes, each trick needed).
+- ~~**A: the three labs** (SPEC, SLOW, CREW), for him to play.~~ Built 2026-12-08 and merged 2026-12-09 ("The
+  specimen lab", "The slow hall lab", "The manned room lab", each "built 2026-12-08", at the end): `MAP=SPEC
+  ./run.sh`, `MAP=SLOW ./run.sh`, `MAP=CREW ./run.sh`. Checked by script only: **not played by Vadim**, and the
+  slow hall's feel (its motion, its sounds, whether it reads as slow) is his to judge.
+- **A: the three rooms designed in full, each with its model** (the least number of goes, each trick needed). The
+  specimen: the lab's room, with its one-body search. The rig and the end: "MAP34: the rig and the end, as to be
+  built", each first as a map of its own (RIG, END).
 - **A: the new version**: rooms 2 and 3 as they are, then the specimen, the manned room, the slow hall as the end;
   the credit rooms, the found door's room and the fight out; no weapons in the level (taken at its door, given
   back at its way out).
