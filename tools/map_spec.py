@@ -162,8 +162,9 @@ for z in (ZONE_NOW, ZONE_THEN):
     ajartime.zone(m, K, 0, *z, goes=True)
 assert ZONE_NOW[3] == W2[0][1] + 16, "the way on behind W2 begins where the room's zone ends"
 
-# no dead end: from every place a time door on foot (the cell is open only while the creature is starved; W1 only
-# after a rocket, while it is fed: neither is counted)
+# no dead end: from every place a time door on foot (the cell joined to H and F, as it is while the creature is
+# starved, the only time a player is in it; W1, open only after a rocket while it is fed, not counted: H and K each
+# have their own)
 REGIONS = {"H": H, "cell": CELL, "F": F, "Kn": KN, "Kt": KT}
 ajartime.on_foot("the specimen lab", REGIONS, [("cell", "H", True), ("cell", "F", True), ("Kn", "Kt", True)],
                  {"H": [(0, 736)], "F": [(128, 1280)], "Kn": [(912, 416)], "Kt": [(912, OFF + 416)]})
