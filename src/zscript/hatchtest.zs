@@ -181,11 +181,11 @@ class HatchTest : EventHandler
 	bool BothFlat(int id) { return FlatAt(id) && FlatAt(FAR) && !AjarHatch.SetOf(hatch); }
 
 	// --- the player's controls ------------------------------------------------------------------------------------
-	int fwd, side;
+	int fwd, sideKey;
 	uint btn;
 	Vector2 walkGoal;
 	bool walking;
-	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; side = s; }
+	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; sideKey = s; }
 	void WalkTo(double x, double y) { walkGoal = (x, y); walking = true; }
 	void Drive(Actor mo)
 	{
@@ -194,12 +194,12 @@ class HatchTest : EventHandler
 		if (walking)
 		{
 			Vector2 d = walkGoal - mo.pos.xy;
-			if (d.Length() < 6) { walking = false; fwd = 0; side = 0; mo.vel.xy = (0, 0); }
+			if (d.Length() < 6) { walking = false; fwd = 0; sideKey = 0; mo.vel.xy = (0, 0); }
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = d.Length() < 32 ? 0x800 : WALKKEY; }
 		}
-		if (!(fwd || btn || side)) return;
+		if (!(fwd || btn || sideKey)) return;
 		pp.player.cmd.forwardmove = fwd;
-		pp.player.cmd.sidemove = side;
+		pp.player.cmd.sidemove = sideKey;
 		pp.player.cmd.buttons = btn;
 		pp.HandleMovement();
 	}
@@ -331,7 +331,7 @@ class HatchTest : EventHandler
 		if (!Testing() || !e.Thing || !e.Thing.player) return;
 		hurtBy.Push(String.Format("%s/%s", e.DamageSource ? e.DamageSource.GetClassName() : 'none', e.Inflictor ? e.Inflictor.GetClassName() : 'none'));
 	}
-	int activated = -1;
+	int activated;
 	override void WorldLineActivated(WorldEvent e) { if (Testing() && e.ActivatedLine) activated = e.ActivatedLine.Index(); }
 
 	// === MODE=1: views (set up at 10 + 70 n, posed at 20 + 70 n, checked at 45 + 70 n, a screenshot at 50 + 70 n) ====
@@ -605,7 +605,7 @@ class HatchTest : EventHandler
 	}
 
 	// the player 160 in front of `from`, facing it, fires; a dummy 120 in front of `to`, on the line through both middles
-	void Shot(Actor mo, string name, int from, int to, bool isRocket, bool want)
+	void ShotThrough(Actor mo, string name, int from, int to, bool isRocket, bool want)
 	{
 		if (At())
 		{
@@ -847,10 +847,10 @@ class HatchTest : EventHandler
 		Step(mo, "h3ControlZombieThroughRed", "ZombieMan", 101, 40, true, -1, RED_FAR);
 		if (At()) { Lean(red, 824, 80); Put(hatch, 101); }
 		// shots past the other end, both ways; and with the door down nothing
-		Shot(mo, "h3HitscanHallToCell", 101, FAR, false, true);
-		Shot(mo, "h3RocketHallToCell", 101, FAR, true, true);
-		Shot(mo, "h3HitscanCellToHall", FAR, 101, false, true);
-		Shot(mo, "h3RocketCellToHall", FAR, 101, true, true);
+		ShotThrough(mo, "h3HitscanHallToCell", 101, FAR, false, true);
+		ShotThrough(mo, "h3RocketHallToCell", 101, FAR, true, true);
+		ShotThrough(mo, "h3HitscanCellToHall", FAR, 101, false, true);
+		ShotThrough(mo, "h3RocketCellToHall", FAR, 101, true, true);
 		// H4: from 200 and 40, both ways
 		Probes(mo, 101, FAR, "HallToCell");
 		Probes(mo, FAR, 101, "CellToHall");
@@ -871,8 +871,8 @@ class HatchTest : EventHandler
 		if (At()) { Carry(hatch); Check("downForTheControls", BothFlat(101) && Walled(FAR, "AJDR16"), RecS(FAR)); }
 		Noise(mo, "h3NoNoiseWhenDown", false);
 		Sight(mo, "h3NoSightWhenDown", false);
-		Shot(mo, "h3HitscanNotWhenDown", 101, FAR, false, false);
-		Shot(mo, "h3RocketNotWhenDown", 101, FAR, true, false);
+		ShotThrough(mo, "h3HitscanNotWhenDown", 101, FAR, false, false);
+		ShotThrough(mo, "h3RocketNotWhenDown", 101, FAR, true, false);
 		if (At()) Lean(hatch, 160, 40);
 		Noise(mo, "h3NoNoiseWhenLeaning", false);
 		// the target, set off by a real shot through the hatch: the steel door opens; a demon in the cell walks out by it
@@ -1057,7 +1057,7 @@ class HatchTest : EventHandler
 			}
 		}
 		// the target, with the pistol (its first shot goes true)
-		if (At()) { mo.A_SelectWeapon("Pistol"); Pose(mo, Off(101, 64).x, Off(101, 64).y, InAngle(101) + 180); }
+		if (At()) { mo.A_SelectWeapon("Pistol"); Vector2 p = Off(101, 64); Pose(mo, p.x, p.y, InAngle(101) + 180); }
 		if (Seg(30) && tt == 29) Keys(0, BT_ATTACK);
 		if (Seg(4) && tt == 3) Keys();
 		if (Seg(60) && tt == 59)

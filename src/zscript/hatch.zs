@@ -50,7 +50,7 @@ class AjarHatchSet : Thinker
 	AjarDoor door;
 	int portal[2];             // the portal lines' indices
 	int mouth[2];              // the mouth lines' indices (the recess's room side)
-	int side[2];               // which side of the mouth faces the room
+	int face[2];               // which side of the mouth faces the room
 	double floor[2], ceil[2];
 	string top[2], bottom[2];
 	double topX[2], topY[2], botX[2], botY[2];
@@ -83,7 +83,7 @@ class AjarHatchEye : Inventory
 	Actor aim;
 	int src;                   // the hatch's portal line on its side (index)
 	Vector2 img;               // where the player appears through it
-	int until;
+	int till;
 	double ownRange;
 	bool on;
 	int fired;                 // (the tests) attacks started while aiming
@@ -109,7 +109,7 @@ class AjarHatchEye : Inventory
 		bool idle = !m.target;
 		s.via = null;
 		s.Unmute();
-		e.Aim(l, img);
+		e.TakeAim(l, img);
 		if (idle && m.SeeState)
 		{
 			m.A_StartSound(m.SeeSound, CHAN_VOICE);
@@ -118,11 +118,11 @@ class AjarHatchEye : Inventory
 		return true;
 	}
 
-	void Aim(Line l, Vector2 at)
+	void TakeAim(Line l, Vector2 at)
 	{
 		src = l.Index();
 		img = at;
-		until = level.time + 70;
+		till = level.time + 70;
 		if (!aim) aim = Actor.Spawn("AjarHatchAim", owner.pos);
 		if (!on)
 		{
@@ -170,7 +170,7 @@ class AjarHatchEye : Inventory
 		Super.DoEffect();
 		if (!on) return;
 		let p = players[consoleplayer].mo;
-		if (!owner || owner.health <= 0 || !p || p.health <= 0 || owner.target != aim || level.time > until || owner.CheckSight(p))
+		if (!owner || owner.health <= 0 || !p || p.health <= 0 || owner.target != aim || level.time > till || owner.CheckSight(p))
 		{
 			Release();
 			return;
@@ -181,7 +181,7 @@ class AjarHatchEye : Inventory
 			Vector2 at;
 			Line l;
 			[seen, at, l] = AjarSight.DoorImage(owner, p);
-			if (seen && AjarHatch.HatchLine(l)) { src = l.Index(); img = at; until = level.time + 70; }
+			if (seen && AjarHatch.HatchLine(l)) { src = l.Index(); img = at; till = level.time + 70; }
 		}
 		if (!AjarHatch.HatchLine(level.lines[src]) || !Place()) { Release(); return; }
 		owner.meleerange = -10000;
@@ -276,8 +276,8 @@ class AjarHatch play
 		Line pl = h.FindLine(id);
 		Sector r;
 		Line mouth;
-		int side;
-		[r, mouth, side] = Recess(h, id);
+		int rs;
+		[r, mouth, rs] = Recess(h, id);
 		if (!pl || !r || !mouth) return false;
 		if (abs(pl.delta.Length() - 64) > 0.5 || abs(mouth.delta.Length() - 64) > 0.5) return false;
 		if (abs(r.CenterCeiling() - r.CenterFloor() - 96) > 0.5) return false;
@@ -303,19 +303,18 @@ class AjarHatch play
 
 	// --- the recess's room: whatever stands over it is put clear ----------------------------------------------------
 	// The recess of portal line pl, `depth` deep (to its mouth): across 0 at the portal line, growing into the room.
-	static double, double Across(Line pl, Vector2 p, out Vector2 n)
+	// (Normal: the portal line's front, its recess, then the room. Not an out Vector2: the VM has none.)
+	static Vector2 Normal(Line pl) { Vector2 u = pl.delta.Unit(); return (u.y, -u.x); }     // the right: the front
+	static double, double Across(Line pl, Vector2 p)
 	{
-		Vector2 u = pl.delta.Unit();
-		n = (-u.y, u.x);                                     // the portal line's front: its recess, then the room
 		Vector2 w = p - pl.v1.p;
-		return w dot n, w dot u;
+		return w dot Normal(pl), w dot pl.delta.Unit();
 	}
 
 	static bool Over(Actor a, Line pl, double depth)
 	{
-		Vector2 n;
 		double across, along;
-		[across, along] = Across(pl, a.pos.xy, n);
+		[across, along] = Across(pl, a.pos.xy);
 		Vector2 u = pl.delta.Unit();
 		double r = a.radius * (abs(u.x) + abs(u.y));         // the box, seen across the line
 		return across > -r && across < depth + r && along > -r && along < pl.delta.Length() + r;
@@ -328,12 +327,12 @@ class AjarHatch play
 		Line pl = h.FindLine(id);
 		Sector r;
 		Line mouth;
-		int side;
-		[r, mouth, side] = Recess(h, id);
+		int rs;
+		[r, mouth, rs] = Recess(h, id);
 		if (!pl || !mouth) return true;
-		Vector2 n;
+		Vector2 n = Normal(pl);
 		double depth, along;
-		[depth, along] = Across(pl, mouth.v1.p, n);
+		[depth, along] = Across(pl, mouth.v1.p);
 		bool ok = true;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
@@ -347,7 +346,7 @@ class AjarHatch play
 		{
 			a = over[i];
 			double across;
-			[across, along] = Across(pl, a.pos.xy, n);
+			[across, along] = Across(pl, a.pos.xy);
 			Vector2 u = pl.delta.Unit();
 			double rr = a.radius * (abs(u.x) + abs(u.y));
 			Vector3 was = a.pos;
@@ -412,14 +411,14 @@ class AjarHatch play
 			int id = k ? d.args[0] : f.args[0];
 			Sector r;
 			Line mouth;
-			int side;
-			[r, mouth, side] = Recess(h, id);
+			int rs;
+			[r, mouth, rs] = Recess(h, id);
 			s.portal[k] = h.FindLine(id).Index();
 			s.mouth[k] = mouth.Index();
-			s.side[k] = side;
+			s.face[k] = rs;
 			s.floor[k] = r.CenterFloor();
 			s.ceil[k] = r.CenterCeiling();
-			Side sd = mouth.sidedef[side];
+			Side sd = mouth.sidedef[rs];
 			s.top[k] = TexMan.GetName(sd.GetTexture(Side.top));
 			s.bottom[k] = TexMan.GetName(sd.GetTexture(Side.bottom));
 			s.topX[k] = sd.GetTextureXOffset(Side.top);
@@ -452,7 +451,7 @@ class AjarHatch play
 			Line pl = level.lines[s.portal[k]];
 			Sector r = pl.frontsector;
 			Planes(r, s.floor[k], s.ceil[k]);
-			Side sd = level.lines[s.mouth[k]].sidedef[s.side[k]];
+			Side sd = level.lines[s.mouth[k]].sidedef[s.face[k]];
 			sd.SetTexture(Side.top, Tex(s.top[k]));
 			sd.SetTexture(Side.bottom, Tex(s.bottom[k]));
 			sd.SetTextureXOffset(Side.top, s.topX[k]);
@@ -465,7 +464,7 @@ class AjarHatch play
 	}
 
 	// AjarHandler.HandsDoNotReach: the first portal along a refused press is a hung hatch's: its own words.
-	static bool Reach(AjarHandler h, Actor user)
+	static bool ThroughHatch(AjarHandler h, Actor user)
 	{
 		let pp = PlayerPawn(user);
 		if (!pp) return false;
