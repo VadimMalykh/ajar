@@ -1244,3 +1244,17 @@ DoomEdNums
 	// STAGE 3: the depot (map28depot.zs)
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
 }
+
+// The hatch door lab (tools/map_hatch.py; src/zscript/hatch.zs the door, hatchtest.zs the tests; PLAN.md, "The hatch
+// door lab"): a door whose leaf stays fastened in its frame with only the hatch in it open: sight, shots and sound pass,
+// nobody walks through. MAP=HATCH ./run.sh; MAP=HATCH MODE=1..4 tools/smoke.sh.
+map HATCH "Ajar: the hatch door lab"
+{
+	next = "HATCH"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "HatchTest"
+}

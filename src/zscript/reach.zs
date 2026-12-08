@@ -53,7 +53,7 @@ extend class AjarHandler
 		if (!reachSaid || level.time + 1 - reachSaid >= 105)
 		{
 			reachSaid = level.time + 1;
-			Say("Your hands do not reach through a doorway.\nStep through first.");
+			Say(AjarHatch.Reach(self, user) ? AjarHatch.REACH : "Your hands do not reach through a doorway.\nStep through first.");     // (a hung hatch door's own words: hatch.zs)
 		}
 		return true;
 	}
