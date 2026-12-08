@@ -1734,6 +1734,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
 		if (level.mapname ~== "QUARTER") return;   // and the quarter lab (quartertest.zs)
+		if (level.mapname ~== "SLOW") return;      // and the slow hall lab (slowtest.zs)
 		if (level.mapname ~== "LAB" && mode == 2) LabThiefScript(mo, t);
 		else if (level.mapname ~== "LAB" && mode == 4) LabReachScript(mo, t);      // the reach survey (reachtest.zs)
 		else if (level.mapname ~== "LAB") LabScript(mo, t);

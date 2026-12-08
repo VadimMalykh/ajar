@@ -1244,3 +1244,20 @@ DoomEdNums
 	// STAGE 3: the depot (map28depot.zs)
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
 }
+
+// The slow hall lab (tools/map_slow.py; src/zscript/slow.zs the zone, slowtest.zs the tests; PLAN.md, "The slow hall
+// lab"): a hall in which monsters and missiles run one tic in four, a corridor round it, three monsters caged, the fist
+// only. MAP=SLOW ./run.sh; MAP=SLOW MODE=1..n tools/smoke.sh.
+map SLOW "Ajar: the slow hall lab"
+{
+	next = "SLOW"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarSlowZone", "SlowLab", "SlowTest"
+}
+DoomEdNums
+{
+	20430 = AjarSlow                  // the slow hall: the zone (args: sector tag, factor) (slow.zs)
+}
