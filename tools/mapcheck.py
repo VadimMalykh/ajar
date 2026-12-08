@@ -60,7 +60,8 @@ MONSTERS = {3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3006, 3005, 67, 68, 71, 6
 # a long cause's target (then.zs: 12 off its wall, radius 10, shot, never walked into), MAP24's decor (hanging.zs),
 # MAP25's (decor25.zs), MAP33's detail (decor33.zs), MAP25's AFTER look (after25look.zs: wall sprites, markers)
 ON_WALL = {20043, 20045, 20047, 20048, 20051, 20052, 20053, 20071, 20165, 20171, 20193, 20199, 20202, 20203,
-           20182, 20210, 20211, 20212, 20220, 20221, 20222, 20223, 20233, 20234, 20235, 20252, 20404}
+           20182, 20210, 20211, 20212, 20220, 20221, 20222, 20223, 20233, 20234, 20235, 20252, 20404,
+           20422, 20460, 20461}     # (the end room lab: a latch in its plate, the door D's thing before it, the lamps)
 RADIUS = {3002: 30, 58: 30, 69: 24, 3003: 24, 3005: 31, 67: 48, 68: 64, 71: 31, 66: 20, 16: 40}
 for t in m.things:
     x, y = t["x"], t["y"]

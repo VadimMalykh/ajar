@@ -112,6 +112,8 @@ import map_slow                                  # the slow hall lab (slow.zs, s
 MAPS["SLOW"] = map_slow                         # numbering moves
 import map_crew                                  # the manned room lab (crew.zs, crewtest.zs): last, so that no other map's
 MAPS["CREW"] = map_crew                         # numbering moves
+import map_end                                   # the end room lab (slow.zs, spec.zs, end.zs, endtest.zs): last, so that no
+MAPS["END"] = map_end                           # other map's numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)

@@ -1,0 +1,92 @@
+// The end room (map END, tools/map_end.py end_room(); PLAN.md, "The end, as to be built (map END ...)" and "The end
+// room lab (built 2026-12-09)"). The tests: endtest.zs. No goes, one time: the slow hall (slow.zs) with a Cyberdemon
+// and a Revenant caged, three latches (spec.zs: AjarBlast with user_kinds and user_time, the blast plate made general;
+// their lamps AjarBlastLamp) and one door.
+//
+// Map contract (editor numbers 20460..20469 are this room's):
+//  * AjarEndDoor (20460), the way out D: args[0] its door sector's tag, args[1] how high it opens; user_latcha,
+//    user_latchb, user_latchc the tags of its three latches (AjarBlast). Stand it in the room just before the door
+//    (it is what a USE at the door meets). It opens when all three latches are blown at one time, and then stays
+//    open; used while shut it says what holds it.
+//  * AjarBlastLamp (20461, spec.zs): a latch's lamp (args[0] the latch's tag), by the latch and over D.
+//  * AjarEndRevenant (20462): Doom's revenant that stands where it is put (speed 0): caged behind a screen, it turns,
+//    sees down its slot and fires; with steps it could not take in its cage it would never fire (A_Chase, as the
+//    specimen's cyberdemon: spec.zs).
+
+class AjarEndRevenant : Revenant
+{
+	Default { Speed 0; }
+}
+
+class AjarEndDoor : AjarShutter
+{
+	int user_latcha, user_latchb, user_latchc;     // its latches' tags
+	bool unlatched;             // all three were blown at one time: open for good
+	int openedAt;               // (the tests) the tic it began to open
+	int refusals;               // (the tests) times it was used while shut
+	Array<AjarBlast> latches;
+
+	Default { -NOBLOCKMAP Radius 64; Height 128; }
+
+	void FindLatches()
+	{
+		if (latches.Size()) return;
+		let it = ThinkerIterator.Create("AjarBlast");
+		AjarBlast b;
+		Array<AjarBlast> all;
+		while (b = AjarBlast(it.Next())) all.Push(b);
+		for (int k = 0; k < 3; k++)
+		{
+			int tag = k == 0 ? user_latcha : k == 1 ? user_latchb : user_latchc;
+			for (int i = 0; i < all.Size(); i++) if (all[i].args[0] == tag) latches.Push(all[i]);
+		}
+	}
+	int Blown()
+	{
+		FindLatches();
+		int n = 0;
+		for (int i = 0; i < latches.Size(); i++) if (latches[i] && latches[i].blown) n++;
+		return n;
+	}
+
+	override bool Wants()
+	{
+		if (!unlatched && latches.Size() == 3 && Blown() == 3)
+		{
+			unlatched = true;
+			openedAt = level.maptime;
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the door %d opens at t=%d: its three latches blown", args[0], level.maptime);
+		}
+		return unlatched;
+	}
+
+	override void Tick()
+	{
+		FindLatches();
+		Super.Tick();
+	}
+
+	static string Number(int n)
+	{
+		static const string words[] = { "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+			"ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty" };
+		return n >= 0 && n <= 20 ? words[n] : String.Format("%d", n);
+	}
+	string Words()
+	{
+		FindLatches();
+		int t = latches.Size() ? latches[0].user_time : 0;
+		return String.Format("Three latches hold this door.\nEach lets go for %s seconds after a blast.", Number(int(t / 35. + 0.5)));
+	}
+
+	override bool Used(Actor user)
+	{
+		if (unlatched || !user || !user.player) return false;
+		refusals++;
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (h) h.Say(Words());
+		else Console.MidPrint(smallfont, Words());
+		user.A_StartSound("*usefail", CHAN_VOICE);
+		return true;
+	}
+}

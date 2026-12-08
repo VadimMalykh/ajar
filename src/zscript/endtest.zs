@@ -1,0 +1,899 @@
+// The end room lab's checks (map END, tools/map_end.py; end.zs the door, spec.zs the latches (AjarBlast made general),
+// slow.zs the zone; PLAN.md, "The end room lab (built 2026-12-09)"). MAP=END MODE=n tools/smoke.sh.
+// The room (map_end.py): the hall x 0..1280, y 0..512 (the zone); the Cyberdemon caged at (-80, 256); the Revenant
+// behind its screen at (640, 704), its lane x 552..728; D in the south wall x 1056..1184; RED's frame in the east wall
+// y 64..128 (102), RED leaning at (896, 24); latch A in the east wall y 208..304; the glass y 336..432; the sealed room
+// x 1376..1632, y 320..528, RED's far side (201) in its west wall y 448..512, latch C in its east wall; the passage
+// north x 1088..1280, y 512..736, east and north x 1280..1472, y 544..928, latch B in its north wall x 1328..1424.
+//   1 views (tools/smoke_END_1.cfg shoots at 50 + 70 n) (point 6)
+//   2 the blast plate made general: the kinds of shot, the time, the lamp; each latch alone and set again; D shut
+//     with two, used while shut, open with three and open for good; RED by the game's own means sends a rocket to C;
+//     nobody walks into the sealed room; out through D (points 1, 2)
+//   3 latch B: ten rockets drawn towards the passage's mouth, none arrives (point 3)
+//   4 the solution by script, ten runs (point 4)
+//   5 a save and a load in the middle of it (tools/smoke_END_5.cfg) (point 5)
+
+class EndTest : EventHandler
+{
+	const WALKKEY = 0x1900;
+	const RUNKEY = 0x3200;
+	const TID_CYBER = 4621;
+	const TID_REV = 4622;
+	const TAG_A = 4611;
+	const TAG_B = 4612;
+	const TAG_C = 4613;
+	const REDF = 102;
+	const SLIDE = 9.67;         // how far the player slides once let go, a unit of speed (Doom's friction 0.90625)
+	const TRY_TIME = 700;       // MODE 4: the latches' time for the runs (tics; 0: the map's)
+
+	int tic, cur, tt, checks, fails;
+	AjarHandler h;
+	AjarSlowZone zone;
+	AjarDoor red;
+	AjarEndDoor door;
+	AjarBlast la, lb, lc;
+	AjarBlastLamp lampA, lampB, lampC, dLampA, dLampB, dLampC;
+	Actor cyber, rev;
+	int ph, phAt;               // the step of a mode's sequence, and the tic it began
+
+	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "END"; }
+	bool Seg(int n)
+	{
+		bool now = tic >= cur && tic < cur + n;
+		if (now) tt = tic - cur;
+		cur += n;
+		return now;
+	}
+	bool At() { return Seg(1); }
+	void Check(string what, bool ok, string info = "")
+	{
+		checks++;
+		if (!ok) fails++;
+		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
+	}
+	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
+	void Done() { Console.Printf("AJARTEST endDone=1 checks=%d failed=%d", checks, fails); }
+	void Next() { ph++; phAt = level.maptime; }
+	int Since() { return level.maptime - phAt; }
+
+	// --- the place and the cast --------------------------------------------------------------------------------------
+	AjarFrame F(int id) { return h.FindFrame(id); }
+	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+	string Where(Actor a) { return a ? String.Format("%s (%.1f,%.1f,%.1f)", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z) : "gone"; }
+	AjarBlast Latch(int tag)
+	{
+		let it = ThinkerIterator.Create("AjarBlast");
+		AjarBlast b;
+		while (b = AjarBlast(it.Next())) if (b.args[0] == tag) return b;
+		return null;
+	}
+	int T() { return la ? la.user_time : 420; }
+	string Lamp(AjarLamp l) { return !l ? "none" : l.frame == AjarLamp.GREEN ? "green" : l.frame == AjarLamp.AMBER ? "amber" : l.frame == AjarLamp.RED ? "red" : "?"; }
+	string Lamps() { return String.Format("lamps A %s B %s C %s, over D %s %s %s", Lamp(lampA), Lamp(lampB), Lamp(lampC), Lamp(dLampA), Lamp(dLampB), Lamp(dLampC)); }
+	string Status() { return String.Format("A %d B %d C %d (open %.2f %.2f %.2f), D %s (%.2f)", la.blown, lb.blown, lc.blown, la.Opened(), lb.Opened(), lc.Opened(), door.unlatched ? "open" : "shut", door.Opened()); }
+
+	Actor CastAt(int tid, class<Actor> kind, double x, double y, double ang)
+	{
+		let it = level.CreateActorIterator(tid);
+		Actor a = it.Next();
+		if (a && a.health > 0) return a;
+		if (a) a.Destroy();
+		a = Actor.Spawn(kind, (x, y, 0));
+		if (a) { a.angle = ang; a.ChangeTid(tid); }
+		return a;
+	}
+	void FindCast()
+	{
+		cyber = CastAt(TID_CYBER, "Cyberdemon", -80, 256, 0);
+		rev = CastAt(TID_REV, "AjarEndRevenant", 640, 704, 270);
+	}
+	void Keep(bool c, bool r)
+	{
+		if (!c && cyber) { cyber.Destroy(); cyber = null; }
+		if (!r && rev) { rev.Destroy(); rev = null; }
+	}
+	void Attack(Actor m, Actor victim) { if (!m) return; m.target = victim; m.SetState(m.MissileState); }
+	void Calm(Actor m) { if (!m) return; m.target = null; m.SetState(m.SpawnState); }
+	void Home(Actor m, double x, double y, double ang)
+	{
+		if (!m) return;
+		m.SetOrigin((x, y, 0), false);
+		m.angle = ang;
+		m.vel = (0, 0, 0);
+		m.A_SetHealth(m.SpawnHealth());
+		Calm(m);
+	}
+	static bool IsShot(Actor a) { return a && (a.bMissile || a is "Rocket" || a is "RevenantTracer"); }
+	void ClearShots()
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (IsShot(a)) gone.Push(a);
+		it = ThinkerIterator.Create("Actor", Thinker.STAT_INFO);
+		while (a = Actor(it.Next())) if (IsShot(a)) gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) if (gone[i]) gone[i].Destroy();
+	}
+	// the latches holding again, the door shut again (between the tests' runs: not the room's own doing)
+	void ResetLatch(AjarBlast b) { if (!b) return; b.blown = false; b.want = false; b.Slam(); }
+	void ResetRoom()
+	{
+		ResetLatch(la); ResetLatch(lb); ResetLatch(lc);
+		door.unlatched = false;
+		door.want = false;
+		for (int i = 0; i < door.secs.Size(); i++)
+		{
+			Sector s = level.sectors[door.secs[i]];
+			double now = s.CenterCeiling();
+			if (now > door.bottom[i]) s.MoveCeiling(now - door.bottom[i], door.bottom[i], 0, -1, false);
+		}
+	}
+	// RED leaning where the map has it
+	void RedBack()
+	{
+		if (red.frame) h.Unhang(red.frame);
+		if (h.carried == red) h.carried = null;
+		red.carried = false;
+		red.SetOrigin((896, 24, 0), false);
+		red.angle = 90;
+		red.Show();
+	}
+
+	// --- the player's controls ----------------------------------------------------------------------------------------
+	void Pose(Actor mo, double x, double y, double ang)
+	{
+		mo.SetOrigin((x, y, FloorAt((x, y))), false);
+		mo.angle = ang;
+		mo.pitch = 0;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		Keys();
+	}
+	int fwd;
+	void Keys(int f = 0) { fwd = f; }
+	void Drive(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		if (!pp || !fwd || mo.health <= 0) return;
+		pp.player.cmd.forwardmove = fwd;
+		pp.player.cmd.sidemove = 0;
+		pp.HandleMovement();
+	}
+	// a real USE: the engine's own CheckUse, looking where the player looks
+	void PressUse(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		pp.player.usedown = false;
+		pp.player.cmd.buttons = BT_USE;
+		pp.CheckUse();
+		pp.player.cmd.buttons = 0;
+	}
+	// towards `to` with `key` held, let go in time to stop there (it slides SLIDE x its speed): true once there and slow
+	bool MoveTo(Actor mo, Vector2 to, int key, double near = 10)
+	{
+		Vector2 d = to - mo.pos.xy;
+		double dist = d.Length(), v = mo.vel.xy.Length();
+		if (dist < near && v < 1) { Keys(); return true; }
+		if (dist > 1) mo.angle = VectorAngle(d.x, d.y);
+		if (dist > v * SLIDE + 6) Keys(key); else Keys();
+		return false;
+	}
+	// along waypoints (passing each within 32, stopping at the last): true once at the last
+	Array<double> wpX, wpY;
+	int wp;
+	void Route(double x0, double y0, double x1 = 1e9, double y1 = 0, double x2 = 1e9, double y2 = 0, double x3 = 1e9, double y3 = 0, double x4 = 1e9, double y4 = 0)
+	{
+		wpX.Clear(); wpY.Clear(); wp = 0;
+		wpX.Push(x0); wpY.Push(y0);
+		if (x1 < 1e8) { wpX.Push(x1); wpY.Push(y1); }
+		if (x2 < 1e8) { wpX.Push(x2); wpY.Push(y2); }
+		if (x3 < 1e8) { wpX.Push(x3); wpY.Push(y3); }
+		if (x4 < 1e8) { wpX.Push(x4); wpY.Push(y4); }
+	}
+	bool Follow(Actor mo, int key)
+	{
+		while (wp < wpX.Size() - 1 && (mo.pos.xy - (wpX[wp], wpY[wp])).Length() < 32) wp++;
+		if (wp < wpX.Size() - 1)
+		{
+			mo.angle = VectorAngle(wpX[wp] - mo.pos.x, wpY[wp] - mo.pos.y);
+			Keys(key);
+			return false;
+		}
+		return MoveTo(mo, (wpX[wp], wpY[wp]), key);
+	}
+	Vector2 RouteNext() { return (wpX[min(wp, wpX.Size() - 1)], wpY[min(wp, wpX.Size() - 1)]); }
+
+	// --- what happens, counted -----------------------------------------------------------------------------------------
+	int hits, hitDamage;
+	string hitBy;
+	Array<Actor> spawned;
+	Array<int> spawnedAt;
+	Array<Actor> spawnedBy;
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!Testing()) return;
+		if (e.Thing == players[consoleplayer].mo) { hits++; hitDamage += e.Damage; hitBy = e.Inflictor ? e.Inflictor.GetClassName() : 'none'; }
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!Testing() || !e.Thing || !e.Thing.bMissile) return;
+		spawned.Push(e.Thing);
+		spawnedAt.Push(level.maptime);
+		spawnedBy.Push(e.Thing.target);
+	}
+	// the first missile of `kind` fired by `by` since index `from`: its index, -1 none
+	int Nth(class<Actor> kind, int from, Actor by = null)
+	{
+		for (int i = from; i < spawned.Size(); i++)
+			if (spawned[i] && spawned[i] is kind && (!by || spawnedBy[i] == by)) return i;
+		return -1;
+	}
+	Actor Shoot(class<Actor> kind, Actor by, double x, double y, double z, double ang, Actor homes = null)
+	{
+		let s = Actor.Spawn(kind, (x, y, z), ALLOW_REPLACE);
+		if (!s) return null;
+		s.angle = ang;
+		s.Vel3DFromAngle(s.Speed, ang, 0);
+		s.target = by;
+		s.tracer = homes;
+		return s;
+	}
+
+	// --- stepping aside: a missile whose line passes within REACH of him and that will be on him soon ----------------
+	const REACH = 44;
+	Actor ignore;               // the missile he is leading (not stepped from)
+	Vector2 asideTo;
+	int asideUntil;
+	// the soonest missile on him: its eta in tics (1e9 none), and which way its line runs
+	Vector2 threatDir;
+	double Threat(Actor mo)
+	{
+		double best = 1e9;
+		threatDir = (1, 0);
+		for (int i = spawned.Size() - 1; i >= 0 && i >= spawned.Size() - 40; i--)
+		{
+			let m = spawned[i];
+			if (!m || !m.bMissile || m == ignore) continue;
+			Vector2 v = m.vel.xy;
+			double sp = v.Length();
+			if (sp < 0.1) continue;
+			Vector2 u = v / sp, r = mo.pos.xy - m.pos.xy;
+			double along = r dot u, across = abs(r.x * u.y - r.y * u.x);
+			if (along < -24 || across > REACH) continue;
+			double eta = max(along, 0) / (zone && zone.IsSlowed(m) ? sp / 4 : sp);
+			if (eta < best) { best = eta; threatDir = u; }
+		}
+		return best;
+	}
+	// true while he is stepping aside (it moves him; the caller does nothing else this tic)
+	bool Aside(Actor mo, double soon = 45)
+	{
+		if (level.maptime < asideUntil) { MoveTo(mo, asideTo, RUNKEY, 6); return true; }
+		double eta = Threat(mo);
+		if (eta > soon) return false;
+		Vector2 u = threatDir;
+		// across its line, to the side with room (the hall's walls), 80 away
+		Vector2 n = (-u.y, u.x);
+		Vector2 a = mo.pos.xy + n * 80, b = mo.pos.xy - n * 80;
+		bool aIn = a.x > 40 && a.x < 1240 && a.y > 40 && a.y < 472, bIn = b.x > 40 && b.x < 1240 && b.y > 40 && b.y < 472;
+		asideTo = aIn && (!bIn || (a - (640, 256)).Length() < (b - (640, 256)).Length()) ? a : b;
+		asideUntil = level.maptime + 24;
+		asides++;
+		MoveTo(mo, asideTo, RUNKEY, 6);
+		return true;
+	}
+	int asides;
+
+	override void WorldTick()
+	{
+		if (!Testing()) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		zone = AjarSlowZone.Get();
+		if (!zone || !zone.ready) return;
+		tic++;
+		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (tic == 1)
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next())) if (d.args[1] == 1) red = d;
+			let ei = ThinkerIterator.Create("AjarEndDoor");
+			door = AjarEndDoor(ei.Next());
+			la = Latch(TAG_A); lb = Latch(TAG_B); lc = Latch(TAG_C);
+			let li = ThinkerIterator.Create("AjarBlastLamp");
+			AjarBlastLamp l;
+			while (l = AjarBlastLamp(li.Next()))
+			{
+				bool overD = l.pos.y < 10;
+				if (l.args[0] == TAG_A) { if (overD) dLampA = l; else lampA = l; }
+				if (l.args[0] == TAG_B) { if (overD) dLampB = l; else lampB = l; }
+				if (l.args[0] == TAG_C) { if (overD) dLampC = l; else lampC = l; }
+			}
+			FindCast();
+			ph = 0; phAt = level.maptime;
+			Info(String.Format("red %d door %d latches %d %d %d lamps %d %d %d / %d %d %d cyber %d rev %d; the latches' time %d tics",
+				red != null, door != null, la != null, lb != null, lc != null, lampA != null, lampB != null, lampC != null, dLampA != null, dLampB != null, dLampC != null, cyber != null, rev != null, T()));
+		}
+		cur = 2;
+		if (mode == 1) Views(mo);
+		else if (mode == 2) Plates(mo);
+		else if (mode == 3) Straight(mo);
+		else if (mode == 4) Solution(mo);
+		else if (mode == 5) Saved(mo);
+		Drive(mo);
+	}
+
+	override void WorldUnloaded(WorldEvent e)
+	{
+		if (!Testing()) return;
+		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (mode == 2 && ph >= 40) Console.Printf("AJARTEST levelExited=1  out by the passage behind D");
+	}
+
+	// === MODE=2: the blast plate made general; each latch alone; D (points 1, 2) =====================================
+	int t0, bWas;
+	Actor shot, rk2;
+	int fullSteps, slowSteps;
+	Vector3 lastAt;
+	void Plates(Actor mo)
+	{
+		if (tic < 3) return;
+		switch (ph)
+		{
+		case 0:
+		{
+			Keep(false, false);
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			int weapons = 0, ammo = 0;
+			for (Inventory i = mo.Inv; i; i = i.Inv) { if (i is "Weapon" && !(i is "Fist")) weapons++; if (i is "Ammo" && i.Amount > 0) ammo++; }
+			Check("fistOnly", weapons == 0 && ammo == 0 && mo.player.ReadyWeapon is "Fist", String.Format("weapons but the fist %d, ammunition %d, in hand %s", weapons, ammo, mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'none'));
+			Check("allHoldAtStart", !la.blown && !lb.blown && !lc.blown && la.IsShut() && lb.IsShut() && lc.IsShut() && !door.unlatched && door.IsShut()
+				&& lampA.frame == AjarLamp.RED && dLampB.frame == AjarLamp.RED, Status() .. "; " .. Lamps());
+			Check("kinds", la.user_kinds == AjarBlast.KIND_ROCKET && lb.user_kinds == (AjarBlast.KIND_ROCKET | AjarBlast.KIND_TRACER) && lc.user_kinds == AjarBlast.KIND_ROCKET,
+				String.Format("A %d, B %d, C %d; time %d %d %d", la.user_kinds, lb.user_kinds, lc.user_kinds, la.user_time, lb.user_time, lc.user_time));
+			Pose(mo, 1100, 440, 0);
+			shot = Shoot("RevenantTracer", null, 1100, 256, 40, 0);       // a revenant's missile at A: not its kind
+			Next();
+			break;
+		}
+		case 1:
+			if ((shot && shot.bMissile) && Since() < 300) break;
+			Check("trackerDoesNotBlowA", !la.blown && la.bursts == 0, String.Format("the missile burst at %s after %d tics; A blown %d", Where(shot), Since(), la.blown));
+			shot = Shoot("Rocket", null, 1000, 256, 32, 0);
+			Next();
+			break;
+		case 2:
+			if (!la.blown && Since() < 300) break;
+			Check("rocketBlowsA", la.blown && la.burstKind == AjarBlast.KIND_ROCKET, String.Format("after %d tics: %s", Since(), Status()));
+			Next();
+			break;
+		case 3:
+			if (Since() < 20) break;
+			Check("blownOpensAndLamps", la.IsOpen() && lampA.frame == AjarLamp.GREEN && dLampA.frame == AjarLamp.GREEN && dLampB.frame == AjarLamp.RED && dLampC.frame == AjarLamp.RED,
+				Status() .. "; " .. Lamps());
+			Check("doorShutWithOne", !door.unlatched && door.IsShut() && door.Blown() == 1, Status());
+			Pose(mo, 1120, 64, 270);
+			PressUse(mo);
+			Check("doorSaysWhenUsed", door.refusals == 1 && h.said == door.Words() && (h.said.IndexOf("twelve") >= 0) == (T() == 420),
+				String.Format("refusals %d; said \"%s\"", door.refusals, h.said));
+			Next();
+			break;
+		case 4:
+			if (level.maptime < la.openedAt + T() - AjarBlast.WARN - 2) break;
+			Check("greenBeforeItsLastSeconds", la.blown && lampA.frame == AjarLamp.GREEN, String.Format("%d tics after the blast: %s", level.maptime - la.openedAt, Lamps()));
+			Next();
+			break;
+		case 5:
+			if (level.maptime < la.openedAt + T() - AjarBlast.WARN + 2) break;
+			Check("amberInItsLastSeconds", la.blown && lampA.frame == AjarLamp.AMBER && dLampA.frame == AjarLamp.AMBER, String.Format("%d tics after the blast: %s", level.maptime - la.openedAt, Lamps()));
+			Next();
+			break;
+		case 6:
+			if (level.maptime < la.openedAt + T() - 2) break;
+			Check("blownToItsTime", la.blown && la.IsOpen(), String.Format("%d tics after: %s", level.maptime - la.openedAt, Status()));
+			t0 = la.openedAt;
+			Next();
+			break;
+		case 7:
+			if (level.maptime < t0 + T() + 3) break;
+			Check("setsItselfAgain", !la.blown && la.IsShut() && la.sets == 1 && lampA.frame == AjarLamp.RED && dLampA.frame == AjarLamp.RED,
+				String.Format("%d tics after the blast: %s; set again %d times; %s", level.maptime - t0, Status(), la.sets, Lamps()));
+			Pose(mo, 1200, 600, 90);
+			shot = Shoot("RevenantTracer", null, 1376, 700, 40, 90);        // a revenant's missile at B (straight: it needs no lead here)
+			Next();
+			break;
+		case 8:
+			if (!lb.blown && Since() < 300) break;
+			Check("trackerBlowsB", lb.blown && lb.burstKind == AjarBlast.KIND_TRACER, String.Format("after %d tics: %s", Since(), Status()));
+			Next();
+			break;
+		case 9:
+			if (Since() < 30) break;
+			t0 = lb.openedAt;
+			shot = Shoot("Rocket", null, 1376, 760, 32, 90);
+			Next();
+			break;
+		case 10:
+			if (lb.bursts < 2 && Since() < 300) break;
+			Check("rocketBlowsBAgain", lb.blown && lb.bursts == 2 && lb.burstKind == AjarBlast.KIND_ROCKET && lb.openedAt > t0,
+				String.Format("its time begun again at %d (first blast %d); %s", lb.openedAt, t0, Status()));
+			shot = Shoot("RevenantTracer", null, 1440, 440, 40, 0);          // in the sealed room: not C's kind
+			Next();
+			break;
+		case 11:
+			if ((shot && shot.bMissile) && Since() < 300) break;
+			Check("trackerDoesNotBlowC", !lc.blown && lc.bursts == 0, String.Format("burst at %s; %s", Where(shot), Status()));
+			shot = Shoot("Rocket", null, 1440, 440, 32, 0);
+			Next();
+			break;
+		case 12:
+			if (!lc.blown && Since() < 300) break;
+			Check("rocketBlowsC", lc.blown && lc.burstKind == AjarBlast.KIND_ROCKET, Status());
+			Check("doorShutWithTwo", !la.blown && lb.blown && lc.blown && !door.unlatched && door.IsShut() && door.Blown() == 2, Status() .. "; " .. Lamps());
+			Pose(mo, 1120, 64, 270);
+			PressUse(mo);
+			Check("doorSaysAgain", door.refusals == 2 && h.said == door.Words(), String.Format("refusals %d", door.refusals));
+			shot = Shoot("Rocket", null, 1000, 256, 32, 0);
+			Next();
+			break;
+		case 13:
+			if (!la.blown && Since() < 300) break;
+			Next();
+			break;
+		case 14:
+			if (Since() < 2) break;
+			Check("doorOpensWithThree", la.blown && lb.blown && lc.blown && door.unlatched && door.Blown() == 3, Status() .. "; " .. Lamps());
+			Next();
+			break;
+		case 15:
+			if (Since() < 30) break;
+			Check("doorOpenFully", door.IsOpen(), Status());
+			Next();
+			break;
+		case 16:
+			if (la.blown || lb.blown || lc.blown) { if (Since() < 900) break; }
+			Check("doorStaysOpen", !la.blown && !lb.blown && !lc.blown && door.unlatched && door.IsOpen() && dLampA.frame == AjarLamp.RED,
+				String.Format("all three set again %d tics later: %s; %s", Since(), Status(), Lamps()));
+			Pose(mo, 960, 120, 90);
+			Route(896, 76);
+			Next();
+			break;
+		// RED by the game's own means: taken where it leans, hung in its frame, both by USE presses
+		case 17:
+			if (!Follow(mo, WALKKEY) && Since() < 300) break;
+			mo.angle = 270;
+			PressUse(mo);
+			Check("redTakenByUse", h.carried == red && red.carried, String.Format("carried %s; said \"%s\"; at %s", h.carried ? h.carried.Label() : "-", h.said, Where(mo)));
+			Route(1180, 96, 1240, 96);
+			Next();
+			break;
+		case 18:
+			if (!Follow(mo, WALKKEY) && Since() < 300) break;
+			mo.angle = 0;
+			PressUse(mo);
+			Check("redHungByUse", !h.carried && red.frame == F(REDF), String.Format("RED in %d; said \"%s\"", red.frame ? red.frame.args[0] : 0, h.said));
+			rk2 = Shoot("Rocket", null, 900, 96, 32, 0);
+			lastAt = rk2.pos;
+			fullSteps = slowSteps = 0;
+			Pose(mo, 1100, 300, 0);
+			Next();
+			break;
+		case 19:
+			if (rk2 && rk2.bMissile)
+			{
+				double step = (rk2.pos - lastAt).Length();
+				if (rk2.pos.x > 1376 && step > 0.01 && step < 64) { if (abs(step - 20) < 0.01 && !zone.IsSlowed(rk2)) fullSteps++; else slowSteps++; }
+				lastAt = rk2.pos;
+			}
+			if (!lc.blown && Since() < 400) break;
+			Check("redSendsARocketToC", lc.blown && lc.burstKind == AjarBlast.KIND_ROCKET, String.Format("after %d tics; %s", Since(), Status()));
+			Check("fullSpeedInTheSealedRoom", fullSteps >= 8 && slowSteps == 0, String.Format("in the sealed room %d full steps, %d others", fullSteps, slowSteps));
+			Pose(mo, 1220, 96, 0);
+			Next();
+			break;
+		// nobody walks into the sealed room through RED: walked into it for two seconds
+		case 20:
+			if (Since() < 70) { Keys(WALKKEY); mo.angle = 0; break; }
+			Keys();
+			Check("noWayIntoTheSealedRoom", !(mo.pos.x > 1376 && mo.pos.y > 320 && mo.pos.y < 528), String.Format("walked east into RED: %s", Where(mo)));
+			Pose(mo, 1120, 200, 270);
+			Route(1120, 40, 1120, -100);
+			Next();
+			break;
+		case 21:
+			if (!Follow(mo, WALKKEY) && Since() < 300) break;
+			Check("outThroughD", mo.pos.y < -60, Where(mo));
+			Done();
+			ph = 40;
+			Route(1120, -260);
+			break;
+		case 40:
+			Follow(mo, WALKKEY);
+			break;
+		}
+	}
+
+	// === MODE=3: latch B and the rockets fired straight (point 3) ======================================================
+	int drawn, burstsN, inLastLeg, inPassage;
+	Actor r3;
+	string where3;
+	static const double S3X[] = { 1110, 1170, 1230, 1260, 1140 };
+	static const double S3Y[] = { 500, 500, 500, 540, 470 };
+	int from3;
+	void Straight(Actor mo)
+	{
+		if (tic < 3) return;
+		if (tic == 3)
+		{
+			Keep(true, false);
+			mo.player.cheats |= CF_GODMODE;
+			mo.player.cheats &= ~CF_NOTARGET;
+			where3 = "";
+			ph = 0;
+		}
+		if (ph >= 100) return;
+		int k = ph / 3, s = ph % 3;
+		if (k >= 10)
+		{
+			Check("tenRocketsDrawn", drawn == 10, String.Format("%d rockets fired at him in the passage's mouth, %d burst", drawn, burstsN));
+			Check("noneReachesB", lb.bursts == 0 && !lb.blown && inLastLeg == 0, String.Format("B blown %d times; bursts beyond the passage's turn %d, in its first leg %d; bursts at: %s", lb.bursts, inLastLeg, inPassage, where3));
+			Done();
+			ph = 100;
+			return;
+		}
+		if (s == 0)
+		{
+			// to the spot, stand, let it see him
+			if (!MoveTo(mo, (S3X[k % 5], S3Y[k % 5]), RUNKEY) && Since() < 200) return;
+			if (cyber && !cyber.target) Attack(cyber, mo);
+			from3 = spawned.Size();
+			Next();
+		}
+		else if (s == 1)
+		{
+			Keys();
+			int i = Nth("Rocket", from3, cyber);
+			if (i < 0) { if (Since() > 700) { Info(String.Format("no rocket at spot %d", k)); ph += 2; phAt = level.maptime; } return; }
+			r3 = spawned[i];
+			drawn++;
+			// step aside, across its line, back into the hall
+			Vector2 u = r3.vel.xy.Unit();
+			asideTo = mo.pos.xy + (u.y, -u.x) * 96;
+			Next();
+		}
+		else
+		{
+			if (Since() < 30) MoveTo(mo, asideTo, RUNKEY, 6);
+			else Keys();
+			if (r3 && r3.bMissile && Since() < 700) return;
+			if (r3)
+			{
+				burstsN++;
+				if (r3.pos.y > 736) inLastLeg++;
+				else if (r3.pos.y > 512) inPassage++;
+				where3 = where3 .. String.Format("(%.0f,%.0f) ", r3.pos.x, r3.pos.y);
+			}
+			Next();
+		}
+	}
+
+	// === MODE=4: the solution by script, ten runs (point 4) ============================================================
+	// Each run: from the start room; down the drop, the megasphere; RED taken and hung (USE); into the Revenant's lane
+	// until it fires a missile that follows (he steps aside from each and watches it turn); before RED until a rocket is
+	// fired at him; before A until the next is; the missile led round the passage's two turns at a walk (he walks while
+	// it is within LEAD, stands while it is farther), at B he waits for it and steps aside. Rockets on their way to him
+	// are stepped from (Aside) wherever he is. No god mode.
+	const RUNS = 10;
+	const LEAD = 150;
+	const NEAR = 64;
+	const RUN_LIMIT = 35 * 120;
+	int run, rp, rpAt, runAt;
+	int okRuns;
+	Actor tr;                   // the Revenant's missile watched now
+	double trAng;
+	int trAt, trFrom, homeTries;
+	int redFiredAt, aFiredAt, homerAt, fetchAt, leadAt, bAt, openAt, arriveAt;
+	Actor rRed, rA;
+	int damage0;
+	string runsSaid, failSaid;
+	Array<int> spans, losses;
+	int redWait, aWait;
+	void SetRp(int n) { rp = n; rpAt = level.maptime; }
+	int RSince() { return level.maptime - rpAt; }
+	void Fail(string why) { failSaid = why; SetRp(90); }
+	void Solution(Actor mo)
+	{
+		if (tic < 3) return;
+		if (run >= RUNS)
+		{
+			if (rp != 99)
+			{
+				int lo = 99999, hi = 0, sum = 0, lost = 0, maxLost = 0;
+				for (int i = 0; i < spans.Size(); i++) { lo = min(lo, spans[i]); hi = max(hi, spans[i]); sum += spans[i]; }
+				for (int i = 0; i < losses.Size(); i++) { lost += losses[i]; maxLost = max(maxLost, losses[i]); }
+				Info("the ten runs: " .. runsSaid);
+				Check("solvedInEightOfTen", okRuns >= 8, String.Format("D opened in %d of %d runs; first latch to third %.1f..%.1f s (mean %.1f); health lost %d in all, at most %d in a run; the latches' time %d tics",
+					okRuns, RUNS, lo / 35., hi / 35., spans.Size() ? sum / 35. / spans.Size() : 0., lost, maxLost, T()));
+				Check("underTwentySeconds", spans.Size() > 0 && hi < 20 * 35, String.Format("the longest %.1f s", hi / 35.));
+				Done();
+				rp = 99;
+			}
+			return;
+		}
+		if (rp != 0 && rp != 90 && mo.health <= 0) { Fail(String.Format("killed (by %s)", hitBy)); return; }
+		if (rp != 0 && rp != 90 && level.maptime - runAt > RUN_LIMIT) { Fail("out of time"); return; }
+		switch (rp)
+		{
+		case 0:
+			RunStart(mo);
+			SetRp(1);
+			Route(48, -140, 48, -20, 48, 48);
+			break;
+		case 1:         // down the drop, the megasphere
+			if (Aside(mo)) break;
+			if (Follow(mo, RUNKEY)) { SetRp(2); Route(896, 76); }
+			break;
+		case 2:         // to RED, taken by USE
+			if (Aside(mo)) break;
+			if (!Follow(mo, RUNKEY)) break;
+			mo.angle = 270;
+			PressUse(mo);
+			if (h.carried != red) { Fail("RED not taken: " .. h.said); break; }
+			SetRp(3);
+			Route(1180, 96, 1240, 96);
+			break;
+		case 3:         // to its frame, hung by USE
+			if (Aside(mo)) break;
+			if (!Follow(mo, RUNKEY)) break;
+			mo.angle = 0;
+			PressUse(mo);
+			if (red.frame != F(REDF)) { Fail("RED not hung: " .. h.said); break; }
+			SetRp(4);
+			Route(900, 200, 640, 200);
+			break;
+		case 4:         // into the Revenant's lane
+			if (Aside(mo)) break;
+			if (Follow(mo, RUNKEY)) { SetRp(5); fetchAt = level.maptime; trFrom = spawned.Size(); tr = null; }
+			break;
+		case 5:         // fetch a missile that follows
+			Fetch(mo);
+			break;
+		case 6:         // with it in tow, before RED
+			if (Aside(mo)) break;
+			if (MoveTo(mo, (1240, 96), RUNKEY, 8)) { SetRp(7); arriveAt = level.maptime; trFrom = spawned.Size(); }
+			break;
+		case 7:         // until a rocket is fired at him there
+		case 9:         // ... before A, until the next is
+		{
+			if (tr && tr.bMissile && tr.Distance2D(mo) < 90) { Fail(String.Format("the missile caught up with him before %s", rp == 7 ? "RED" : "A")); break; }
+			if (!tr || !tr.bMissile) { Fail(String.Format("the missile that followed burst at %s (before %s)", Where(tr), rp == 7 ? "RED" : "A")); break; }
+			if (Aside(mo, 30)) break;
+			Keys();
+			mo.angle = 180;
+			int i = Nth("Rocket", trFrom, cyber);
+			if (i >= 0 && spawnedAt[i] > arriveAt)
+			{
+				if (rp == 7) { rRed = spawned[i]; redFiredAt = spawnedAt[i]; redWait = redFiredAt - arriveAt; SetRp(8); }
+				else { rA = spawned[i]; aFiredAt = spawnedAt[i]; aWait = aFiredAt - arriveAt; SetRp(10); leadAt = level.maptime; Route(1184, 440, 1184, 650, 1360, 660, 1376, 860); }
+			}
+			else if (i >= 0) trFrom = i + 1;
+			else if (RSince() > 35 * 20) Fail(String.Format("no rocket while he stood before %s", rp == 7 ? "RED" : "A"));
+			break;
+		}
+		case 8:
+			if (MoveTo(mo, (1240, 256), RUNKEY, 8)) { SetRp(9); arriveAt = level.maptime; trFrom = spawned.Size(); }
+			break;
+		case 10:        // the missile led round the two turns
+		{
+			if (Aside(mo, 40)) break;
+			if (!tr || !tr.bMissile) { Fail(String.Format("the missile burst at %s on the way (lead)", Where(tr))); break; }
+			double gap = tr.Distance2D(mo);
+			bool last = wp >= wpX.Size() - 1 && (mo.pos.xy - RouteNext()).Length() < 16;
+			if (last)
+			{
+				Keys();
+				mo.angle = VectorAngle(tr.pos.x - mo.pos.x, tr.pos.y - mo.pos.y);
+				if (gap < NEAR) { SetRp(11); asideTo = (1450, 860); bAt = 0; }
+				break;
+			}
+			if (wp == 0 || gap < LEAD) Follow(mo, WALKKEY);     // (out of the hall's rocket lines first, whatever the gap)
+			else { Keys(); mo.angle = VectorAngle(tr.pos.x - mo.pos.x, tr.pos.y - mo.pos.y); }
+			break;
+		}
+		case 11:        // at B: stepped aside; it bursts; the door
+			MoveTo(mo, asideTo, RUNKEY, 6);
+			if (tr && tr.bMissile) { if (RSince() > 300) Fail("the missile did not burst at B"); break; }
+			if (!bAt) { bAt = level.maptime; if (!lb.blown) { Fail(String.Format("the missile burst at %s, not on B", Where(tr))); break; } }
+			if (door.unlatched) { openAt = door.openedAt; SetRp(12); break; }
+			if (RSince() > T() + 70) Fail(String.Format("D did not open: %s", Status()));
+			break;
+		case 12:
+			EndRun(mo, true);
+			break;
+		case 90:
+			Keys();
+			EndRun(mo, false);
+			break;
+		}
+	}
+	void Fetch(Actor mo)
+	{
+		if (level.maptime - fetchAt > 35 * 75) { Fail(String.Format("no missile that follows in 75 s (%d fired)", homeTries)); return; }
+		if (Aside(mo)) return;
+		if (!tr)
+		{
+			MoveTo(mo, (640, 200), WALKKEY, 8);
+			if (fwd == 0) mo.angle = 90;
+			int i = Nth("RevenantTracer", trFrom, rev);
+			if (i < 0) return;
+			trFrom = i + 1;
+			tr = spawned[i];
+			trAt = spawnedAt[i];
+			trAng = tr.angle;
+			homeTries++;
+			asideTo = (576, 200);
+			return;
+		}
+		// stepped aside west, he watches it: one that follows turns towards him
+		if (tr.bMissile && abs(Actor.deltaangle(trAng, tr.angle)) > 2)
+		{
+			homerAt = level.maptime;
+			ignore = tr;
+			Keys();
+			SetRp(6);
+			return;
+		}
+		if (tr.bMissile && level.maptime - trAt < 70) { MoveTo(mo, asideTo, RUNKEY, 6); return; }
+		// it flies straight: let it go by, back to the lane
+		if (tr.bMissile && (tr.pos.y > mo.pos.y + 40)) { MoveTo(mo, asideTo, RUNKEY, 6); return; }
+		tr = null;
+	}
+	void RunStart(Actor mo)
+	{
+		ClearShots();
+		FindCast();
+		Home(cyber, -80, 256, 0);
+		Home(rev, 640, 704, 270);
+		if (TRY_TIME) { la.user_time = lb.user_time = lc.user_time = TRY_TIME; }
+		ResetRoom();
+		RedBack();
+		let si = ThinkerIterator.Create("Megasphere");
+		Inventory s;
+		bool there = false;
+		while (s = Inventory(si.Next())) if (!s.Owner) there = true;
+		if (!there) Actor.Spawn("Megasphere", (48, 48, 0));
+		if (mo.health <= 0) mo.player.Resurrect();
+		mo.player.cheats &= ~(CF_GODMODE | CF_NOTARGET);
+		mo.A_SetHealth(100);
+		mo.player.health = 100;
+		let ar = mo.FindInventory("BasicArmor");
+		if (ar) ar.Amount = 0;
+		Pose(mo, -160, -160, 0);
+		runAt = level.maptime;
+		damage0 = hitDamage;
+		tr = rRed = rA = ignore = null;
+		redFiredAt = aFiredAt = homerAt = fetchAt = leadAt = bAt = openAt = 0;
+		redWait = aWait = 0;
+		homeTries = 0;
+		asides = 0;
+		asideUntil = 0;
+		failSaid = "";
+	}
+	void EndRun(Actor mo, bool ok)
+	{
+		int lost = hitDamage - damage0;
+		string s;
+		if (ok)
+		{
+			int first = min(la.openedAt, min(lb.openedAt, lc.openedAt));
+			int span = openAt - first;
+			okRuns++;
+			spans.Push(span);
+			losses.Push(lost);
+			s = String.Format("run %d: D opened, first latch to third %.1f s (C %.1f, A %.1f, B %.1f s after the first); the missile that followed was the %d fired, fetched in %.1f s; waits before RED %.1f s, before A %.1f s; the lead %.1f s; health lost %d; stepped aside %d times",
+				run, span / 35., (lc.openedAt - first) / 35., (la.openedAt - first) / 35., (lb.openedAt - first) / 35., homeTries, (homerAt - fetchAt) / 35., redWait / 35., aWait / 35., (bAt - leadAt) / 35., lost, asides);
+		}
+		else
+		{
+			losses.Push(lost);
+			s = String.Format("run %d: FAILED, %s (latches %s; %.1f s into the run; missiles fired by the Revenant %d); health lost %d", run, failSaid, Status(), (level.maptime - runAt) / 35., homeTries, lost);
+		}
+		Info(s);
+		runsSaid = runsSaid .. s .. "; ";
+		run++;
+		SetRp(0);
+	}
+
+	// === MODE=5: a save and a load in the middle of it (tools/smoke_END_5.cfg: saves at 200, loads 20 later) ==========
+	transient bool live5;
+	bool afterLoad5;
+	int loaded5At, cAt5;
+	Actor ra5, tr5;
+	Vector3 raAt5;
+	void Saved(Actor mo)
+	{
+		bool loaded = !live5 && tic > 1;
+		live5 = true;
+		if (tic == 3)
+		{
+			Keep(false, false);
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			Pose(mo, 1200, 300, 0);
+			red.carried = true; red.Hide(); h.carried = red;
+			h.UseFrame(F(REDF), mo);
+			h.carried = null;
+			Shoot("Rocket", null, 1100, 96, 32, 0);                 // into RED: C
+			ra5 = Shoot("Rocket", null, 200, 256, 32, 0);           // down the hall: A
+			Pose(mo, 1250, 760, 90);
+		}
+		if (tic == 150) tr5 = Shoot("RevenantTracer", null, 1376, 700, 40, 90);       // up the passage's last leg: B
+		if (tic == 190) { cAt5 = lc.openedAt; raAt5 = ra5 ? ra5.pos : (0, 0, 0); Info(String.Format("to be saved: C blown %d at %d, the rocket for A %s (slowed %d), the missile for B %s; %s", lc.blown, lc.openedAt, Where(ra5), ra5 && zone.IsSlowed(ra5), Where(tr5), Status())); }
+		if (tic == 210 && !afterLoad5)
+		{
+			if (ra5) ra5.Destroy();
+			if (tr5) tr5.Destroy();
+			lc.blown = false;
+			Check("changedBeforeTheLoad", !ra5 && !tr5 && !lc.blown);
+		}
+		if (loaded) { afterLoad5 = true; loaded5At = tic; Info(String.Format("loaded at %d", tic)); }
+		if (!afterLoad5) return;
+		if (tic == loaded5At)
+			Check("loadedInTheMiddle", ra5 && ra5.bMissile && zone.IsSlowed(ra5) && tr5 && tr5.bMissile && lc.blown && lc.openedAt == cAt5 && !door.unlatched,
+				String.Format("the rocket for A %s (slowed %d), the missile for B %s, C blown %d at %d (saved %d); %s", Where(ra5), ra5 && zone.IsSlowed(ra5), Where(tr5), lc.blown, lc.openedAt, cAt5, Status()));
+		if (tic == loaded5At + 200)
+		{
+			Check("solvedAfterTheLoad", la.blown && lb.blown && lc.blown && door.unlatched && door.openedAt - lc.openedAt < T(),
+				String.Format("%s; D opened %d tics after C", Status(), door.openedAt - lc.openedAt));
+			Done();
+		}
+	}
+
+	// === MODE=1: views (point 6; tools/smoke_END_1.cfg shoots 50 + 70 n) =================================================
+	void View(Actor mo, string what, double x, double y, double ang, double pitch = 0)
+	{
+		Pose(mo, x, y, ang);
+		mo.pitch = pitch;
+		Info(String.Format("view %d at tic %d: %s", ++viewN, tic, what));
+	}
+	int viewN;
+	void Views(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At())
+		{
+			mo.bInvisible = true;
+			mo.bShootable = false;
+			mo.player.cheats |= CF_NOTARGET;
+			FindCast();
+			Home(cyber, -80, 256, 0);
+			Home(rev, 640, 704, 270);
+			View(mo, "the hall from where the room is come into (the drop, the megasphere at the feet): the Cyberdemon's cage left, the Revenant's screen right", 48, 4, 78);
+		}
+		if (Seg(70)) {}
+		if (At())
+		{
+			red.carried = true; red.Hide(); h.carried = red;
+			h.UseFrame(F(REDF), mo);
+			h.carried = null;
+			Check("viewRedHung", red.frame == F(REDF));
+			View(mo, "latch A and RED's frame in the east wall (RED hung: through it the sealed room, latch C ahead)", 1000, 176, 0);
+		}
+		if (Seg(70)) {}
+		if (At()) View(mo, "latch C through the glass, from the hall", 1180, 400, 5);
+		if (Seg(70)) {}
+		if (At()) View(mo, "the passage from its mouth, north: its first leg and the turn east", 1184, 440, 90);
+		if (Seg(70)) {}
+		if (At()) View(mo, "the passage's last leg and latch B at its end, from the turn", 1376, 600, 90);
+		if (Seg(70)) {}
+		if (At())
+		{
+			la.Burst(mo);
+			lc.Burst(mo);
+			View(mo, "D and its three lamps from the hall (A and C blown: green; B red)", 1120, 330, 270, 5);
+		}
+		if (Seg(70)) {}
+		if (At()) Done();
+	}
+}
