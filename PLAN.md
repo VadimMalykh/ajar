@@ -47246,3 +47246,104 @@ act. The limit: 3.
    0:10) one self mans both and two goes are enough. A post left early; the lever thrown late so that go 1's self
    has no bridge (the universe ends by the watch that is built); come to a post late (the figure is there);
    touching a figure.
+
+## MAP34: the three new rooms as designed (2026-12-08, Claude on Fable; before the labs' results; not read by Vadim)
+
+For "MAP34: Vadim's choice of 2026-12-08: the specimen, the manned room, the slow hall; the three labs". Everything
+here is Claude's (Fable) and stands until a lab says otherwise; what a lab changes is written under the lab.
+Times are seconds of the go's clock; walks are reckoned at a walk (8 a tic, 280 a second), so that a player who
+runs has twice the room.
+
+**The level in order**: the door (his weapons kept there, all but the fist); room 2, the bridge and the gate, and
+room 3, the timetable, as they are; the specimen; the rig; the slow hall; the way out (his weapons given back),
+`next` as now. Each room is come into by a drop, as now.
+
+### The specimen (the lab's room, in the level)
+
+As "The specimen lab (map SPEC): what it has to show": H come into by the drop from room 3's passage, the way on
+behind W2 a passage and a drop into the rig. Nothing more is planned for it before the lab is played.
+
+### The rig: six posts, a crew of four
+
+**What the player meets.** He drops onto the near side and the place is being worked: one of him at a lever beside
+where he landed, one at a lever on a gallery, one in a booth, others further on. A bridge rises before him, a
+shutter opens, a second bridge rises, and he is across. The box says "go 2 of 4", the way on that six posts are
+held by somebody he has still to be. The crew board (below) shows the six with their times.
+
+**The places** (NOW unless said).
+- **N**, the near side, where the room is come into. Post **E** is here, 96 from the landing: a lever (cause a).
+- **Trench 1** with bridge **b1** (cause b: up), the island **M**, the shutter **s**, a strip **Q**, **trench 2**
+  with bridge **b2** (cause c: up), and **F**, the far side: the box and its time door, the stair's foot, the
+  booth's door, the way on **W** at its east end.
+- **The booth** off F: come into from F one way (a turnstile); post **P2** on the plate that holds s; its way
+  back into F is a shutter **x**; a time door inside.
+- **The north gallery** above the hall's north wall: the stair from F (cause a: the stair is there) lands at its
+  west end, by post **P1** (the lever of cause b); at its east end the fixed clocked doorway **cdN**.
+- **THEN**: the two galleries are joined by a cross-walk; a balcony off its middle with post **P4**, the lever of
+  cause d (THEN the prop is left under the south gallery's middle span: NOW the span stands).
+- **The south gallery**: its west landing by the fixed clocked doorway **cdS** with post **P5** (the lever of
+  cause c); the middle span (cause d: there); its east end with post **P3**, on the plate that holds x, and a
+  drop into F.
+- Time doors: trench 1 and trench 2 at their floors, M, Q, F (the box's), the booth, the north gallery, THEN, both
+  parts of the south gallery. N has none of its own (the trench's).
+
+**The posts** (first tic to last; the act).
+
+| post | where | time | does | for whom |
+|---|---|---|---|---|
+| E | N | 0:03 to 0:07 | 0:05 lever a: the stair rises | whoever goes up to the galleries |
+| P1 | north gallery, west | 0:12 to 0:16 | 0:14 lever b: b1 rises | the one who walks across |
+| P2 | the booth | 0:22 to 0:40 | holds s open | the one who walks across |
+| P5 | south gallery, west | 0:24 to 0:30 | 0:26 lever c: b2 rises | the one who walks across |
+| P4 | THEN, the balcony | 0:28 to 0:36 | 0:32 lever d: the span stands | whoever goes to P3 |
+| P3 | south gallery, east | 0:44 to 0:52 | holds x open | the one in the booth |
+
+**The limit: 4.** A plate on the wall says it as the Institute would: TEST RIG. CREW OF FOUR.
+
+**The walks** (seconds at a walk; a bridge or the stair takes 2 to rise, a shutter under 1): box to F 1; F to the
+stair's head and P1 3; P1 to cdN 5; cdN to the cross-walk's middle 3, on to cdS 3, the balcony 1 off the middle;
+cdS to P5 1; P5 over the span to P3 4; F to the booth 2, the booth to F 2; F to W 3; N over b1 to M 3; M through s
+to Q 2; Q over b2 to F 3.
+
+**The solution** (one of the model's two; in the other P1 is taken by the one who then goes down into the booth).
+- N cannot be reached again from the box before 0:28, so E is nobody's but the first self's, and the first go of a
+  first visit was spent walking: **begin anew** (the plate that forgets puts him back on N at 0:00), stand on E,
+  throw at 0:05, off at 0:07; then across on the others' work (b1 from 0:16, s from 0:22, b2 from 0:28) and out
+  by a time door.
+- **X**: up the stair (there from 0:07), P1 by 0:10, lever b at 0:14; off at 0:16, through cdN, the cross-walk,
+  the balcony by 0:25: P4, lever d at 0:32; out by THEN's time door.
+- **Z**: up the stair, through cdN and cdS, P5 by 0:22, lever c at 0:26; off at 0:30, over the span once it
+  stands (0:34), P3 by 0:38, on its plate from 0:44 to 0:52; down into F.
+- **Y**: into the booth, on P2 from 0:22 to 0:40; out through x from 0:44; at W when the last post's time is past.
+- **Why four and not fewer**: P2, P5 and P4 overlap two by two, so three selves from the box, and E is the first
+  self's. **Why not more**: P1 is taken by the one who goes on to P4 (P1 and then P5 is 12 seconds' walk for 8),
+  and P3 by the one who comes from P5. Six posts and one to walk across look like seven; the box allows four.
+- What has to be found: that the one beside the landing is himself, now (begin anew); that two of the six are the
+  same two selves seen twice; the way to the south gallery through THEN; that the span is there only once somebody
+  THEN has left the prop; that the one in the booth is let out by the last post.
+
+**The crew board**: in F and in the box, a board of six lamps with the posts' names and times. A lamp is lit
+through its post's time: white while a figure holds it, green when a self of his does. It is the room's statement
+and its progress. (The version's; the lab has no board.)
+
+**The model** (to be written with the version, `tools/puzzle34.py`, and asserted by the generator): places and
+walks as above, each way open in its window; each self a walk from N or from the box at 0:00 that stands on some
+posts for their whole time and ends at a time door or at W; the least number of selves that hold all six is 4, the
+first self holds E in every answer, and no answer has a self on P1 and P5 both. **A first model was run by the
+session on 2026-12-08** (a sketch in Python, half-second steps, not kept): the least number is 4, and there are two
+answers: E; P1 and P4; P2; P5 and P3, and E; P1 and P2; P4; P5 and P3. In both the first self has E alone and P5
+goes with P3.
+
+**Open, for the lab to answer**: whether a post can be THEN (P4) and its figure be seen through a clocked doorway;
+how two selves leave the box in the same seconds without touching; whether a figure's lever throw THEN moves NOW's
+sectors as an earlier self's does.
+
+### The slow hall (the end): a first thought, to be settled after its lab is played
+
+Three locks on the way out, each a blast shutter that one kind of shot opens, the three monsters of the lab in
+their cages, nothing in the player's hands. The Cyberdemon's rocket for the shutter at the hall's far end (what
+the specimen taught, now at a crawl). The Revenant's missile for the one round two corners: it is led there on
+foot. The third behind glass, opposite RED's far side: RED hung in a rocket's path. Each shutter falls shut again
+some seconds after it is opened, so the three shots have to be in the air together and land in turn while he
+walks the passage they open: he sets up a rocket that needs twelve seconds to arrive, fetches the missile, hangs
+the door. One body; no goes. Whether it is a puzzle or a dance is what the lab is for.
