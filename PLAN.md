@@ -649,6 +649,20 @@ nothing below that belongs to rooms 4 to 6 or to the fight is to be built**: the
 window, room 5 for two later selves, the fight's tuning, cover and look, the look of rooms 4 to 6. (The later self
 seen is his own idea and is kept as a wish: candidate 5 there.)
 
+**Chosen 2026-12-08** ("Yes, let's go by your pick now. Keep remaining in plans for map34 as possible candidates":
+"MAP34: Vadim's choice of 2026-12-08: the specimen, the manned room, the slow hall; the three labs", at the end).
+MAP34 now owes, each struck by the task that builds it:
+- **A: the three labs** (SPEC, SLOW, CREW), for him to play.
+- **A: the three rooms designed in full, each with its model** (the least number of goes, each trick needed).
+- **A: the new version**: rooms 2 and 3 as they are, then the specimen, the manned room, the slow hall as the end;
+  the credit rooms, the found door's room and the fight out; no weapons in the level (taken at its door, given
+  back at its way out).
+- **Candidates kept, not owed** (his word): "keep it off your earlier self" as a room of its own, the number nobody
+  made up, one thing that going back does not put back, give way.
+- So the items below on rooms 4 to 6 and on the fight (the later self seen through the window, room 5 for two
+  later selves, the prepared fight finished, the look of rooms 4 to 6) are **not owed any more**; they are kept for
+  what they say of the rules. The look, the name, "played by hand" and the way out stand for the new version.
+
 From Vadim's play notes of 2026-12-06 (three notes, two pictures; whole, with the facts they stand on and Claude's
 proposals: "MAP34: Vadim's play notes of 2026-12-06", at the end). The second note, the gates' wait at 0:05, is
 built (2026-12-08: "MAP34: the gates' wait is 0:05 (built 2026-12-08)", at the end: struck here; not played by him
@@ -47079,3 +47093,156 @@ half of the one at each of its sides. A foot without it (`gfx_store.back(n, plai
 three porches of that wall: GREEN's far side on the roof, VIOLET's far side and the shutter in the dock
 (`tools/map_hinges8.py`). Seen in the level's tour (MODE 2, views 33, 34, 56): plain brick at the doors' sides, the
 plates whole on the wall beyond.
+
+## MAP34: Vadim's choice of 2026-12-08: the specimen, the manned room, the slow hall; the three labs (Claude on Fable; the labs to be built)
+
+**Vadim**, 2026-12-08, to "Claude's pick" of the section above: "Yes, let's go by your pick now. Keep remaining in
+plans for map34 as possible candidates."
+
+**So decided.** Rooms 2 and 3 stay as the way in. After them: **the specimen** (candidate 1, with candidate 2's
+rule in it), **the manned room** (candidates 4 and 5 as one room), **the slow hall** as the end in place of the
+fight (candidate 3). The credit rooms (4 and 5), the found door's room (6) and the fight go out of MAP34 (the found
+door stays MAP27's secret way in; the lab maps PDOX and FOUND stay). **Kept as candidates for MAP34, not owed**:
+"keep it off your earlier self" as a room of its own (2), the number nobody made up, one thing that going back does
+not put back, give way (6). Everything below is Claude's (Fable), and nothing of it has been asked of the engine:
+the labs are for that.
+
+**No weapons in MAP34** (Claude's; told to Vadim with the labs). The player comes from MAP27 with whatever he
+carries, and a monster that is a piece of a puzzle must not be settled by a BFG. The level takes his weapons at its
+door (all but the fist) and gives them back at its way out; how that is shown is the version's. In the three labs
+the player has the fist only.
+
+**Order**: three labs at once, each a task and a worker of its own (SPEC, SLOW, CREW; editor numbers 20420 to
+20429, 20430 to 20439, 20440 to 20449); meanwhile the three rooms designed in full, each with a model that asserts
+the least number of goes and that each trick is needed; then MAP34's new version. The labs are Vadim's to play: the
+slow hall above all is a question of feel.
+
+### The specimen lab (map SPEC): what it has to show
+
+Map SPEC ("Ajar: the specimen lab"), `MAP=SPEC ./run.sh`; tools/map_spec.py on `ajarthen.Times` and `ajartime` as
+tools/map_pdox.py; src/zscript/spec.zs, tests src/zscript/spectest.zs. Plain colours, no look. One room of goes in
+two times (a paradox room: an AjarPdoxRoom), fist only.
+
+**The room.**
+- **H**, the hall NOW, about 768 by 896, ceiling 192, two pillars 64 square for cover. The player starts at its
+  south-west end (in the level: a drop). A time door in its west wall and the box behind it.
+- **The cell**: a neck 96 wide and about 96 long in H's north wall, the only way to **F**, the far hall (about 512
+  by 640). In it the creature: Doom's Cyberdemon, awake by sight as always. Lines that block monsters keep it in
+  the cell; it turns and fires to both sides.
+- **W1**, a blast shutter 192 wide in a wall of H that the creature sees from its cell; behind it **K** NOW, a
+  room about 256 square with the fixed clocked doorway (a frame nailed by the room thing, as the lab PDOX's) and a
+  time door. **W2**, a blast shutter 192 wide in F's far wall, seen from the cell; behind it the way on (in the
+  lab the exit line). A time door in F.
+- **THEN**: K only (K THEN), with the creature's tank (a prop; a plain glass column will do) and the tank's feed
+  valve, a lever on the wall: the cause's. A time door there.
+- The generator asserts: sight from where the creature stands to both ends of W1 and of W2 and to a bait spot
+  some 200 before each; each pillar hides a place 64 wide from it; the box's door out of its sight; every region
+  reaches a time door on foot (`ajartime.on_foot`, `covers`); and the search below.
+
+**The rules** (each shown by a test).
+1. **The creature in a room of goes.** Each go it is recorded and in the next it is played with that go, as the
+   fights of MAP31 and MAP32 play their monsters (time.zs: AjarDemo, AjarRole, AjarRail): where it stood, how it
+   turned, what it fired, and its rockets fly again for real. While it is played it has no eyes for the player:
+   nobody is woken by stepping in (MAP31 wakes a share; here none). When the earlier go ends it wakes, and is after
+   whoever it sees. In a first go it is simply a monster.
+2. **The cause: fed or starved** (an AjarPdoxCause of two settings, put back and done again as the lab PDOX's
+   causes are; 0 fed, 1 starved). Starved: the creature is not there NOW (kept aside, not killed) and its bones lie
+   in the cell. Fed again: the bones are gone and it stands in the cell again, whole, asleep until it sees somebody
+   or the record has it doing something. A player standing in the cell at that tic is put clear of it, to the side
+   of the cell's middle he is on. The valve's words give the moment, as the lab's lever: "The valve is shut at m:ss
+   of this go. / It starved in its tank, forty years ago." and "The valve is open at m:ss of this go. / It was fed
+   after all."
+3. **The cell is shut to the player while the creature lives** (lines that block the player at both mouths, lifted
+   while it is starved), so that the way through does not hang on whether a played monster is solid.
+4. **The blast shutter** (a thing of its own, AjarBlast, with the shutter's sector tag and the cause's tid). Whole
+   at the start of every go. A rocket of the creature's that bursts on its face opens it, with a burst and in a few
+   tics, for the rest of the go; nothing else does. **It is open only while the cause stands at fed**: at the throw
+   to starved it is whole again at once (who stands in it is put clear, as a shutter does), and at fed again it
+   stands open again if a rocket opened it in this go. What the creature did while it lived belongs to the setting
+   in which it lived.
+5. **The watch that is built already** ends the universe when an earlier self walks through a shutter that is whole
+   now ("an earlier self where it could not have walked", PDX_ROOM): to be shown, not built.
+
+**What follows, and the tests must show** (`MAP=SPEC MODE=n tools/smoke.sh`).
+- *The solution in two goes.* Go 1 stands before W1 and steps aside: W1 opens. Through it, through the clocked
+  doorway, THEN the valve is shut at t1: bones, the cell open, W1 whole, the self sealed in K. It opens the valve
+  again at t2 and leaves by a time door. Go 2 comes out of the box, is not looked at while go 1's self is fired at,
+  walks through the cell between t1 and t2, and stands in F. The creature is back behind it at t2, wakes when go
+  1's record ends, fires at it; it steps aside, W2 opens, out.
+- *One body cannot*: shut the valve and W1 is whole behind you; open it and the cell is shut. As a search in the
+  generator (places, the cause's setting, W1 and W2 opened or not): from the start one body never reaches F.
+- *Three goes do it too* (go 1 only the bait, go 2 the valve, go 3 the walk): shown once.
+- *The valve too early* (a later go shuts it before the earlier self is through W1): the universe ends.
+- *How surely the bait works*: a scripted bait (stand on the spot, step aside once a rocket is in the air), ten
+  runs: of how many W1 opens within 30 seconds, and what it costs in health. If it is not sure enough, say what
+  would make it so (a wider shutter, the spot's distance, a mark on the floor); do not change the rule.
+- Health by the start, there again in every go (as MAP32's megasphere).
+
+### The slow hall lab (map SLOW): what it has to show
+
+Map SLOW ("Ajar: the slow hall lab"), `MAP=SLOW ./run.sh`; tools/map_slow.py; src/zscript/slow.zs, tests
+src/zscript/slowtest.zs. No goes, one time, fist only. A hall about 1280 by 512 that is the slow zone, a corridor
+round it that is not, and three monsters in cages on the hall's edges (lines that block monsters; shots pass): a
+Cyberdemon at the west end, a Revenant on the north side, a Mancubus on the south side. Marks on the floor and
+walls for the tests.
+
+1. **The zone** (a thing, AjarSlow: a sector tag and a factor, 4). A monster or a missile whose middle is in a
+   sector of the zone runs one tic in four. The means to try first is the stillness of MAP28's lab (quarter.zs,
+   AjarStillness: a held thing is moved to a list the engine does not tick, and put back exactly): held three tics
+   of four. A slowed monster stays solid and is as it is in every other way. QUARTER's and MAP28's own tests pass
+   as before, whatever is shared.
+2. **The player is not slowed**, nor Ajar's own things. He walks, turns and uses at full speed inside.
+3. **The border.** A missile fired outside slows where it enters and one that leaves runs on at full speed; one
+   fired inside is slow from its first tic. A monster in a cage on the edge is in the zone (its cage's sector has
+   the tag): it turns, aims and fires at a quarter.
+4. **Hits are real.** A slow missile hits what is in its way on a tic it moves; measured: the player standing in
+   a rocket's path is hit; the player crossing its path between its tics is not.
+5. **Walked between**: a scripted walk across a Mancubus's volley, ten runs: hits taken.
+6. **Led**: a Revenant's homing missile follows the player at a quarter. A scripted walk leads it round a pillar
+   to a mark on a wall and steps aside: of ten runs, in how many it bursts within 48 of the mark.
+7. **Outrun**: the Cyberdemon fires down the hall at the player at its east end; how long the rocket takes to
+   cross (tics), and that the player is round the corridor and at the west end before it lands.
+8. **A door in its path**: a frame in the hall's east wall, RED leaning by it, its far side in the corridor: hung
+   while a rocket is on its way, the rocket comes out of the far side, at full speed there.
+9. **How it reads.** The zone has a light or colour of its own so that its edge is seen; a slowed thing's pictures
+   run at a quarter by themselves; its sounds lower if that is cheap. MODE 1's views, and a short note of what
+   looks wrong. For play by hand the lab is left so that Vadim can walk in and try all of it.
+10. A save and a load in the middle of it.
+
+### The manned room lab (map CREW): what it has to show
+
+Map CREW ("Ajar: the manned room lab"), `MAP=CREW ./run.sh`; tools/map_crew.py as tools/map_pdox.py; src/zscript/
+crew.zs, tests src/zscript/crewtest.zs. One room of goes, NOW only, fist only, no monsters. The rules run only in a
+room that has an AjarCrewRoom thing.
+
+**The room** (small; it shows the rules and is no puzzle). The near side N, where the room is first come into; a
+trench with a bridge B1, down at the start (a cause of two settings, its lever L1 NOW on a gallery); a shutter S2
+beyond the bridge with its plate P2 in a booth; the far side F with the box, its time door and the way on. The
+gallery and the booth are reached on foot from the box in a few seconds, and not from N. Two posts: **post 1** on
+the gallery at L1, from 0:03 to 0:12, its act the lever's throw at 0:05; **post 2** on P2, from 0:08 to 0:16, no
+act. The limit: 3.
+
+1. **The limit** (AjarCrewRoom: the fight's number, the limit). The box says which go this is of how many. When
+   the last is used the box's door into the hall stays shut and it says "This minute holds no more of you."; the
+   plate that forgets is what is left. Nothing ends.
+2. **A post** (AjarPost: the fight, from and to in seconds of the go's clock, an act: a tid to activate at a
+   second of its own, or none; its angle the way the one who mans it faces). Its spot is within 28 of its middle,
+   as a plate's.
+3. **The figure.** In a go in which no real self (the player, an earlier self) stands on the spot at the post's
+   first tic, a figure of the player stands there from then to the post's last tic, drawn as the earlier selves
+   are with a tint of its own, and does the act at its tic as an earlier self throws a lever. It presses a plate
+   it stands on and counts as a body wherever an earlier self does. Touching it is the paradox, as an earlier
+   self. The first time one is in the player's sight: "That is you, later. / You have still to be there."
+4. **Paid.** A post is paid in a go if a real self stands on its spot from its first tic to its last. Then there
+   is no figure, and the act is that self's own to do (an earlier self does again what it did). A self that steps
+   off before the last tic has left its post: said once, and the post is not paid in this go.
+5. **The way on** (AjarCrewWay, a shutter as AjarCreditWay) opens in a go once every post's time is past and each
+   was paid. Come up to before that it says how many posts are still "held by somebody you have still to be".
+6. **The plate that forgets** forgets the goes and puts the player back where the room was first come into (as in
+   a room with a credit gate).
+7. **The tests.** Three goes: go 1 walks over on the figures' work and leaves by the time door; go 2 mans post 1
+   and throws the lever; go 3 mans post 2 and leaves by the way on. The limit: a fourth go refused, begin anew.
+   One self, two posts: with the posts' times apart (a second setting of the lab: post 1 until 0:07, post 2 from
+   0:10) one self mans both and two goes are enough. A post left early; the lever thrown late so that go 1's self
+   has no bridge (the universe ends by the watch that is built); come to a post late (the figure is there);
+   touching a figure.
