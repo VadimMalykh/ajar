@@ -114,3 +114,5 @@ version "4.10"
 #include "zscript/map28hilltest.zs"
 #include "zscript/map28depot.zs"          // STAGE 3
 #include "zscript/map28depottest.zs"
+#include "zscript/crew.zs"                // the manned room lab (map CREW): posts, figures of later selves, a limit
+#include "zscript/crewtest.zs"
