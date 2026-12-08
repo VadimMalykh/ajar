@@ -47251,7 +47251,7 @@ act. The limit: 3.
 
 Built by a worker on Opus from "The specimen lab (map SPEC): what it has to show" above, in branch `spec-lab`. Map
 SPEC ("Ajar: the specimen lab"), `MAP=SPEC ./run.sh`. Files: tools/map_spec.py (the map, its asserts and the
-search), src/zscript/spec.zs (the rules), src/zscript/spectest.zs (the tests), tools/smoke_SPEC_3..9.cfg; one
+search), src/zscript/spec.zs (the rules), src/zscript/spectest.zs (the tests), tools/smoke_SPEC_1.cfg and 3..10.cfg; one
 import in tools/build.py, two includes in src/zscript.zs, a map block and a DoomEdNums block (20420..20424) at the
 end of src/mapinfo.txt. Nothing in plate.zs, pdox.zs, time.zs, shut.zs, then.zs or paradox.zs was changed: the
 valve is a subclass of AjarPdoxCause, the blast shutter of AjarShutter, and the one new handler method
@@ -47263,15 +47263,18 @@ THEN is NOW moved 4096 north (`Times(off=(0, 4096))`). Plain colours, no look. O
 room thing AjarPdoxRoom at (800,176) (args room 1, frame 101).
 
 - **H** (0,0)-(768,896), floor 0, ceiling 192, cut round two pillars: **P1** (656,556)-(720,620) hides HIDE1
-  (728,516), the place the bait steps to; **P2** (96,160)-(160,224) hides the start (88,64), facing north.
+  (728,516), the place the bait steps to; **P2** (272,752)-(336,816), west of the cell's mouth (moved there from
+  (96,160) in the follow-up, below): its shadow hides the start (88,64, facing north) and most of H's west side.
 - **The cell** (336,896)-(432,992), walls AJBOLT, lit 150. Its two mouths (y 896 and 992, line id 4201) block
   monsters always and the player while the cause is at fed. The creature (AjarSpecimen 20420, tid 42) stands at
   (384,944) facing south; the keeper (AjarSpecCell 20421, args cause 41, lines 4201, creature 42, room 1) at the
   cell's middle.
 - **F** (128,992)-(640,1632). Its time door (j2) on its west wall at y 1248..1312.
 - **W1**: a blast shutter (AjarBlast 20422, tag 4211, user_cause 41) in H's east wall, face x 768, y 192..384,
-  16 deep, open 96. Its bait spot (667,461): 200 before its middle on the line from the creature.
-- **W2**: the same in F's north wall, face y 1632, x 288..480 (tag 4212). Bait spot (384,1432). Behind it the way
+  16 deep, open 96. Its bait spot (667,461): 200 before its middle on the line from the creature, marked on the
+  floor by a patch of boards (AJBOARD) 64 square centred on it.
+- **W2**: the same in F's north wall, face y 1632, x 288..480 (tag 4212). Bait spot (384,1432), marked the same way.
+  Behind it the way
   on (288,1648)-(480,1744) and the exit line at y 1744, outside the room's zones.
 - **K NOW** (784,160)-(1040,416), ceiling 160: W1 in its west side, the fixed clocked doorway in its east wall
   (frame 101 at x 1040, y 320..384; 121 THEN), its time door (j3) in its north wall at x 880..944.
@@ -47288,7 +47291,9 @@ room thing AjarPdoxRoom at (800,176) (args room 1, frame 101).
 The generator asserts (tools/map_spec.py): from every place the creature can stand (its home and 8 either way in x
 and y: nine eyes at 82.5) it sees both ends of W1 and of W2 and each bait spot at 32 and 56 over the floor; each
 pillar hides a place 64 wide across the creature's view (HIDE1, the start) from every eye; time door 1 and the
-place before it are out of every eye's sight; HIDE1 is within 120 of the bait spot (it is 83); the cell holds the
+place before it are out of every eye's sight; HIDE1 is within 120 of the bait spot (it is 83); each bait spot's
+floor patch is 64 square and centred on the creature's line to its shutter's middle (within 1, the rounding to whole
+units), between the two; the covered way (below, follow-up 2) walks at most 250 in the creature's sight; the cell holds the
 creature with room to turn and lets a player through; every region reaches a time door on foot (on_foot, covers;
 the cell joined to H and F as it is while starved, the only time a player is in it; W1 not counted); the ids are
 clean (check_ids). And the search, below.
@@ -47305,9 +47310,10 @@ clean (check_ids). And the search, below.
   rockets are fired again at their tics, real AjarSpecRockets that hurt and open shutters, only while it is there
   now; they are written into this go's record too, so only the last go's record is ever played. When that record
   ends it wakes: if it sees the player (CheckSight, from anywhere, not only ahead) it is after them (See state),
-  else it is asleep and looks (Spawn state). Rockets in the air at a go's end are gone with it.
-- **The creature** (AjarSpecimen): Doom's cyberdemon, deaf (+AMBUSH: it wakes by sight only), speed 0 (below),
-  firing AjarSpecRocket, a rocket that passes through earlier selves (CanCollideWith: not AjarGhost).
+  else it is asleep and looks (Spawn state), all round (below). Rockets in the air at a go's end are gone with it.
+- **The creature** (AjarSpecimen): Doom's cyberdemon, deaf (+AMBUSH: it wakes by sight only), looking all round
+  whenever it is a live monster (+LOOKALLAROUND: it stands in a cell with a hall on each side; follow-up 1), speed 0
+  (below), firing AjarSpecRocket, a rocket that passes through earlier selves (CanCollideWith: not AjarGhost).
 - **The cause** (AjarSpecValve, an AjarPdoxCause: put back at every go's start and done again by earlier selves as
   pdox.zs does; its Activate writes the throw into the go's log as PdoxLeverLog does, but with the valve's own
   words, SpecValveLog). The keeper follows its setting each tic. **Starved**: the creature is kept aside (moved to
@@ -47348,8 +47354,9 @@ clean (check_ids). And the search, below.
   the creature unpunished: the same kind of impossible walk as through a whole shutter.
 - **No eyes while played** is total: its pose is the record's, it is invulnerable, and nothing wakes it before the
   record ends (MAP31's "a share wakes" is not used). A player's fist on it does nothing then.
-- **Woken at the record's end, it sees all round** (CheckSight), so that go 2 in F behind it is fired at as the
-  rules say; fed while it is a monster, it is asleep facing south and wakes by Doom's own sight (its front half).
+- **It sees all round, always** (follow-up 1, the coordinator's decision): at the record's end (CheckSight) and
+  whenever it is asleep (LOOKALLAROUND), so a player in F behind it when it is fed again, or who comes into F after
+  the record has ended, is seen and fired at. Played, it still has no eyes.
 - **The bait spot** is 200 before each shutter's middle on the line from the creature, so a rocket aimed at the
   spot flies on into the shutter's face; HIDE1 (728,516) is 83 from W1's spot, behind P1.
 - **Blast shutters open 96** and in 3 tics; they close at once by one ceiling move with crush 0 (nothing in it
@@ -47390,6 +47397,16 @@ at 10 a tic, a step aside at 12.
   1's self is still behind P1: W1 whole at once; go 1's self walks into it at ot 539: the universe ends there
   (pdox.zs's watch: "where your earlier self went through there was no way through"). 4 checks, 4 pass.
 - **MODE 6 and MODE 9, how surely the bait works**: below. 2 checks each (both shutters measured).
+- **MODE 10, its eyes all round** (follow-up 1): as MODE 3, but go 2, through the cell between T1 and T2, waits in F
+  beside the cell's south mouth at (176,1024), the cell's wall between it and the creature, until go 1's record
+  has ended (ot 715: it wakes and sees nobody, asleep, facing 270, no sight to go 2); 70 tics later it walks to W2's
+  spot, behind the creature: seen 10 tics after it stepped out, at (229,1115), 138 degrees off the creature's
+  facing; the bait opens W2 by its rocket (ot 875), out, the level left. 16 checks, 16 pass. The same run with the
+  creature as before (no LOOKALLAROUND) fails at lateSeenFromBehind ("not seen within 6 s").
+- **MODE 1, views** (follow-up 3): six screenshots, below ("The views"). 7 checks (the creature put back, six
+  places), 7 pass. AjarHandler.WorldLoaded clears every monster in MODE 1 on a map it does not name; the views put
+  the creature back at its home (tid 42) and let the keeper find it again; nothing outside spectest.zs was changed
+  for it.
 - **MODE 7, the cell watch**: go 1 as in MODE 3 (T1 ot 338); go 2 waits off the box's way, walks into the cell
   after T1 and stands in it 150 tics, then into F and out by F's time door; go 3 goes through W1 behind go 1's
   self, round the tank to K THEN's west side, and opens the valve at ot 386 while go 2's self is in the cell: the
@@ -47428,6 +47445,69 @@ there; MODE 9 (wary) also for one fired at them while they walked to it.
   HIDE1 onto the spot, 83 away, rather than walk 700 in view). Neither a wider shutter nor another distance is
   needed. Nothing was changed.
 
+**After the follow-up (P2 moved, the spots marked, the covered way):** MODE 6 and 9 at W1 now walk the generator's
+covered way from the start to HIDE1 (up the west side in P2's shadow, round P2, along the north wall past the cell's
+mouth, down the east wall behind P1: 1639 long, 247 of it in the creature's sight, nearly all of that the stretch
+before the mouth), wait at HIDE1 until nothing is in the air, then step out to the spot (34 of 68 in sight, the spot
+itself) and bait as before.
+
+- **W1, MODE 6**: opened in 10 of 10, 7.5 to 11.7 s from the start (mean 8.6 s, most of it the longer walk), no
+  health lost, 2 rockets in every run: none was fired at the player on the way, the creature fired only at the
+  player standing on the spot.
+- **W1, MODE 9** (wary): 10 of 10, 7.4 to 11.7 s (mean 8.9 s), no health lost, 2 rockets each.
+- **W2**: 20 of 20 (MODE 6 and 9), 1.7 to 7.9 s, no health lost, 3 rockets each.
+- Before P2 was moved, the same covered walk (then the diagonal across H, 684 of 848 in sight) also opened W1 in
+  10 of 10 with no health lost (mean 6.6 s, 2 to 5 rockets: fired at the player crossing H, which they waited out
+  at HIDE1); with P2 moved (tried before it was kept) also 10 of 10. So what made the bait sure was the wait behind
+  P1 before stepping onto the spot; the move of P2 takes away the rockets on the way.
+
+### The follow-up of 2026-12-08 (the coordinator's three points)
+
+1. **It looks all round** (+LOOKALLAROUND on AjarSpecimen, spec.zs; deaf as before; played, no eyes as before). A
+   player in F behind it when it is fed again, or who comes into F after the record has ended, is seen and fired
+   at. New check MODE 10 (above). MODE 3, 4, 5, 7 and 8 run again: 16, 17, 4, 3 and 17 checks, all pass, no script
+   errors (the tics differ from the first runs by the rockets' chance: in MODE 3 W1 opened at ot 114, T1 339, T2
+   639, go 2 through the cell at ot 399, the record's end 676, W2 opened 780).
+2. **The bait spots marked, the way to W1's spot covered.** A patch of boards (AJBOARD) 64 square on the floor at
+   each bait spot, the generator asserting it is centred on the creature's line to its shutter's middle. The
+   generator finds the most covered way on foot (covered_way: a grid of 16 over H, the player's radius clear of
+   walls and pillars, a place in sight when any of the creature's nine eyes sees the player's middle; `python3
+   tools/map_spec.py --lines` prints the numbers, `--way` its turns) and asserts the start-to-HIDE1 stretch in
+   sight is at most 250. With P2 before the start it was 684 of 848: no cover reaches across the creature's view of
+   H, whose cone through the mouth spans the whole hall but for the pillars' shadows. Every place of a 64 square
+   pillar in H was tried (a grid of 32, P1 kept, W1's ends and spot still seen, the start still hidden, the way to
+   the mouth left open): the least is 225 with the pillar half before the cell's mouth (x 320..384, y 768..832);
+   P2 now stands just west of the mouth, (272,752)-(336,816), for 247 (1639 long), clear of the mouth's width.
+   Its shadow hides the start and H's west side; the open stretch is the crossing before the mouth along the north
+   wall, 64 to 80 from the creature. HIDE1 to the spot: 34 of 68 in sight. The shutters, the cell and the rules
+   are unchanged. The tests that walk from time door 1 to the cell go round P2's north side (ToCell). The bait
+   numbers: above.
+3. **Views (MODE 1)**: below.
+
+### The views (MAP=SPEC MODE=1, tools/smoke_SPEC_1.cfg)
+
+Six screenshots, 1024x640 software GL, the test's text over the top: (0) H from (230,40) facing 45: the creature
+in its cell far off, P2 beside the cell, P1, W1 on the right; (1) from beside P1 (620,520), the creature firing, the
+rocket in the air; (2) K NOW from (820,300): the clocked doorway open, K THEN through it; (3) K THEN from
+(1000,4488): the tank and the creature in it, the valve on the south wall; (4) the cell starved from (384,780):
+the bones, F beyond through both open mouths, W2 at F's far end; (5) W1's bait spot from (600,560): the patch of
+boards with W1 beyond it.
+
+What reads wrong in them:
+- **The tank is not seen as a tank.** The glass lines draw nothing: the creature stands on a blue square of floor in
+  K THEN, and at 0.45 size close up it reads as an ordinary cyberdemon in the room, not a specimen in a case.
+  Through the clocked doorway (view 2) it looks like a live monster standing in K. It wants a drawn glass (a
+  translucent mid texture) or a low rim.
+- **The bones read as a fresh kill**: CYBR P is a red heap in a pool of blood, not the remains of something starved
+  forty years ago (view 4).
+- **The valve is a plain wall lever** (a red handle in a frame), not a valve (view 3).
+- **The patch is square to the hall, not to the creature's line**: it marks a place well (view 5) but not that the
+  line runs on to W1 at a slant; it is plain boards, nearly lost from the start (view 0).
+- **The creature is small and far from the start** (view 0, 900 away): the hall shows two pillars and a shutter
+  long before it shows what is in the cell.
+- **The megasphere** by time door 1 reads as a small brown ball (view 1).
+- W1 reads as a roller shutter, which is right; the cell reads as a short corridor.
+
 ### Regression runs
 
 On the same quick package (the lab's files in it): PDOX MODE 3 (27 checks, 27 pass), PDOX MODE 8 (12, 12), MAP34
@@ -47438,23 +47518,20 @@ pass, none failed, the level left). No script errors or warnings in any run, SPE
 
 - **It marches on the spot.** With speed 0 it never steps, but its walking frames and hooves still play while it is
   after somebody.
-- **Asleep, it sees only ahead.** Fed while it is a monster (go 1, or after its record ended) it stands facing H and
-  wakes by Doom's sight, its front half: a player in F behind it is not seen, and W2 cannot be baited in such a go
-  until it has turned (it turns only towards a target). Only at a record's end does it look all round. In the
-  two-go solution go 2 is in F at go 1's record's end, so it is seen; a go 2 that comes into F later (after the
-  record ended, the creature asleep) has no way to wake it. In the level this wants deciding (an all-round look
-  while it is fed, or F's bait spot in its front view, which F behind the cell does not give).
+- **Asleep, it saw only ahead** (first build): settled in the follow-up, it looks all round (MODE 10).
 - **A played creature is untouchable**: a fist on it in go 2 does nothing, not even a flinch.
 - **The rockets fired again fly at where go 1 stood**, not at go 2: a go 2 that walks into go 1's bait line is hit.
 - **The bones are the cyberdemon's corpse** as Doom draws it (CYBR P), not old bones; and the tank THEN shows a small
   standing cyberdemon behind invisible glass.
-- **The walk to W1's spot is the bait's cost** (MODE 6): a salvo fired at the walking player.
+- **The walk to W1's spot was the bait's cost** (first MODE 6): a salvo fired at the walking player. Settled in the
+  follow-up by the covered way and the wait at HIDE1; the covered way is long (1639) and runs close past the
+  cell's mouth, which a player has to find for themselves: nothing in the level shows it.
 - **Starved and fed again while played**, it stands at home until the record has it somewhere: here always at
   home, since it never leaves its place.
 
 ### Not tested / not played by hand
 
-- Nothing was played by hand; all is by scripted runs. No views were taken (no MODE 1).
+- Nothing was played by hand; all is by scripted runs (and six views, MODE 1).
 - A death in the room as the start of a go with the creature played (MODE 6 has a death, then the plate that
   forgets at once).
 - The plate that forgets used by the player in the middle of a solution (MODE 6 uses it between runs only: the

@@ -22,7 +22,9 @@
 //    it stands, turns and looks as it did, and its rockets fly again for real at their tics (only while it is
 //    there now). While played it has no eyes, nothing hurts it and nothing wakes it. When that record ends it
 //    wakes and is after the player if it sees them (from anywhere, not only ahead: CheckSight), else it is
-//    asleep and looks. In a first go (and after the plate that forgets) it is simply a monster. Only the last
+//    asleep and looks. Whenever it is a live monster (not played) it looks all round (LOOKALLAROUND: it stands in a
+//    cell with a hall on each side, so a player behind it in F is seen as one before it in H) and it is deaf
+//    (AMBUSH: no sound wakes it). In a first go (and after the plate that forgets) it is simply a monster. Only the last
 //    go's record is played: it holds what the creature did with every earlier self about.
 //  2 THE CAUSE, FED (0) OR STARVED (1). Starved: the creature is not there NOW, kept aside (not killed:
 //    LIMBO_X/Y, out of every zone), and its bones lie in the cell. Fed again: the bones are gone and it stands
@@ -43,7 +45,8 @@ class AjarSpecimen : Cyberdemon
 {
 	// Speed 0: it stands where it is put. Penned in a cell that leaves it 8 a side, every step of its 16 failed, and
 	// a monster that cannot step never fires (A_Chase: its movecount runs below 0 and stays non-zero).
-	Default { +AMBUSH Speed 0; }
+	// LOOKALLAROUND: it sees F behind it as H before it; AMBUSH: deaf. (Played, it runs no states: no eyes at all.)
+	Default { +AMBUSH +LOOKALLAROUND Speed 0; }
 	States
 	{
 	Missile:

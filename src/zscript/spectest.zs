@@ -1,5 +1,8 @@
 // The specimen lab's checks (map SPEC, tools/map_spec.py; spec.zs; PLAN.md, "The specimen lab (built 2026-12-08)").
 // MAP=SPEC MODE=n tools/smoke.sh, n:
+//  1  views for the write-up (a screenshot each, the cfg's): H from the start with the creature in its cell and W1;
+//     the creature firing, from beside P1; K NOW with the clocked doorway; K THEN with the tank and the valve; the
+//     cell starved, its bones and F beyond; W1's bait spot (its floor patch) with W1 beyond.
 //  3  the two-go solution: go 1 baits W1 (stands on the spot, steps behind P1 once a rocket is in the air), goes
 //     through into K, through the fixed clocked doorway to K THEN, shuts the valve at T1 (sealed in K: W1 whole),
 //     opens it at T2 (W1 open again), leaves by K THEN's time door. Go 2 comes out of the box unseen, waits by
@@ -10,7 +13,7 @@
 //  5  the valve too early: go 1 baits W1 and waits behind P1 before going through; go 2 goes through W1 first and
 //     shuts the valve before go 1's self is through: the universe ends where it meets the whole shutter.
 //  6  how surely the bait works: ten runs of the bait at W1 from the start (each after the plate that forgets,
-//     real health), then ten at W2 (the player at its spot in F, the creature after them); for each, opened or
+//     real health; the covered way to HIDE1, there until nothing is in the air, then out onto the spot), then ten at W2 (the player at its spot in F, the creature after them); for each, opened or
 //     not within 30 seconds, when, and the health it cost.
 //  9  as 6, the bait wary: on the spot it steps aside once any rocket of the creature's is in the air, also one
 //     fired at the player while they walked to the spot (6: only one fired at them while they stand there).
@@ -20,6 +23,9 @@
 //     again (the player in the cell put clear, whole, asleep, mouths shut, its words), W1 opened only by a rocket
 //     of the creature's (not a plain rocket at W2), whole at once at the throw to starved (the player in it put
 //     clear), open again at fed; at go 2's start W1 whole, the megasphere there again, the creature played.
+// 10 its eyes all round (LOOKALLAROUND): as 3, but go 2 waits in F beside the cell's mouth, out of its sight, until
+//     go 1's record has ended (it wakes and sees nobody); then walks to W2's spot, behind the creature: it is seen
+//     and fired at, the bait opens W2, out.
 // THEN is NOW + (0, 4096). H x 0..768, y 0..896; the cell x 336..432, y 896..992 (the creature at (384,944));
 // F x 128..640, y 992..1632; W1 x 768..784, y 192..384 (tag 4211); W2 x 288..480, y 1632..1648 (tag 4212); K
 // x 784..1040, y 160..416, the doorway in its east wall at y 320..384, its time door (880..944, 416), THEN's at
@@ -51,8 +57,11 @@ class SpecTest : EventHandler
 	int atValve, opened1, w2At, paradoxSeen, cellAt;
 	bool unseen, through, wokeSeen, sawStarved, sawFed;
 	// MODE 6
-	int trial, t0, hp0, trialFired;
+	int trial, t0, hp0, trialFired, wp, wq;
 	Array<int> resW, resOpen, resCost, resKilled;
+	// MODE 10
+	int lateFrom, seenAt;
+	double faceAng;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
 	void Check(string what, bool ok, string info = "")
@@ -149,7 +158,7 @@ class SpecTest : EventHandler
 	{
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "SPEC")) return;
-		if (mode == 3 || mode == 4) Check("levelLeft", e.NextMap ~== "SPEC" && through);
+		if (mode == 3 || mode == 4 || mode == 10) Check("levelLeft", e.NextMap ~== "SPEC" && through);
 		Sum();
 		CVar.FindCVar("ajar_autotest").SetInt(0);
 	}
@@ -184,7 +193,8 @@ class SpecTest : EventHandler
 		if (t % 35 == 0 && DEBUG)
 			Info(String.Format("debug bState %d side %d vel (%.1f,%.1f) cheats %x solid %d shootable %d leg %d", bState, bSide, mo.vel.x, mo.vel.y, mo.player.cheats, mo.bSolid, mo.bShootable, legNow));
 		if (th.paradox && !paradoxSeen) { paradoxSeen = t; Info(String.Format("the universe ended at t=%d ot=%d go=%d copy=%d: %s", t, th.ot, th.takes.Size(), th.paradoxCopy, th.paradoxWhy)); }
-		if (mode == 3) TwoGoes(mo, t);
+		if (mode == 1) Views(mo, t);
+		else if (mode == 3 || mode == 10) TwoGoes(mo, t, mode == 10);
 		else if (mode == 4) ThreeGoes(mo, t);
 		else if (mode == 5) ValveEarly(mo, t);
 		else if (mode == 6 || mode == 9) { wary = mode == 9; Measure(mo, t); }
@@ -255,10 +265,12 @@ class SpecTest : EventHandler
 			Next();
 		}
 	}
+	// before the cell's mouth, round P2's north side from the west
+	Vector2 ToCell(Actor mo) { if (mo.pos.x < 230) return (248, 864); return (384, 850); }
 	// from time door 1's side through the cell into F (the cell open: starved), to W2's spot; true there
 	bool TheWalk(Actor mo, int first, int key, int t1, int t2)
 	{
-		if (Leg(first, key) && keeper.starved && th.ot > t1 && To(mo, (384, 850))) Next();
+		if (Leg(first, key) && keeper.starved && th.ot > t1 && To(mo, ToCell(mo)) && mo.pos.x > 300) Next();
 		if (Leg(first + 1, key) && To(mo, (384, 1060)))
 		{
 			Check(String.Format("go%dThroughTheCellBetweenT1andT2", GoNum()), th.ot > t1 && th.ot < t2 && mo.pos.y > 1000,
@@ -287,7 +299,7 @@ class SpecTest : EventHandler
 	}
 
 	// --- MODE 3 -------------------------------------------------------------------------------------------
-	void TwoGoes(PlayerPawn mo, int t)
+	void TwoGoes(PlayerPawn mo, int t, bool late = false)
 	{
 		int g = GoNum(), o = th.ot, key = g;
 		if (g == 1)
@@ -311,9 +323,92 @@ class SpecTest : EventHandler
 				th.at, cause.setting, AtHome(), keeper.played, w1.Opened(), w1.blown, t1, t2, th.GhostsHere()));
 			OutOfTheBox(mo, key);
 			if (o == t1 + 2) Check("go1sSelfStarvesIt", keeper.starved && keeper.bones && !keeper.MouthsShut() && th.pdxDone == 1);
-			if (TheWalk(mo, 1, key, t1, t2)) W2Out(mo, 4, key);
+			if (late) LateWalk(mo, key, t1);
+			else if (TheWalk(mo, 1, key, t1, t2)) W2Out(mo, 4, key);
 			if (o == t2 + 2) Check("go1sSelfFeedsIt", !keeper.starved && AtHome() && keeper.MouthsShut() && keeper.played && th.pdxDone == 2);
 		}
+	}
+
+	// --- MODE 10: through the cell, beside its south mouth until the record has ended, then behind it to W2's spot
+	void LateWalk(PlayerPawn mo, int key, int t1)
+	{
+		int o = th.ot;
+		let a = It();
+		if (Leg(1, key) && keeper.starved && o > t1 && To(mo, ToCell(mo)) && mo.pos.x > 300) Next();
+		Leg2(mo, 2, key, (384, 1060));
+		Leg2(mo, 3, key, (176, 1024));          // beside the mouth: the cell's wall between it and the creature
+		if (Leg(4, key) && !keeper.played && keeper.wakes == 1 && keeper.n > keeper.wokeAt + 70)
+		{
+			faceAng = a.angle;
+			Check("lateItWokeAndSeesNobody", !a.target && Asleep() && !a.CheckSight(mo) && !keeper.starved,
+				String.Format("ot %d, the record ended at %d, it faces %.0f", o, keeper.wokeAt, faceAng));
+			lateFrom = o;
+			BaitReset();
+			Next();
+		}
+		if (Leg(5, key))
+		{
+			if (!seenAt && a.target == mo)
+			{
+				seenAt = o;
+				double toMe = (a.AngleTo(mo) - faceAng) % 360;
+				if (toMe < 0) toMe += 360;
+				if (toMe > 180) toMe = 360 - toMe;
+				Check("lateSeenFromBehind", toMe > 90 && o - lateFrom < 140 && mo.pos.y > 1000,
+					String.Format("ot %d, %d after it stepped out, at (%d,%d), %.0f off its facing", o, o - lateFrom, mo.pos.x, mo.pos.y, toMe));
+			}
+			if (!seenAt && o == lateFrom + 210) Check("lateSeenFromBehind", false, "not seen within 6 s");
+			if (seenAt && Bait(mo, (384, 1432), (480, 1432), w2, (288, 1432), true))
+			{
+				Check("lateW2OpenedByItsRocket", w2.blown && w2.bursts == 1, String.Format("ot %d", o));
+				through = true;
+				Next();
+			}
+			else if (!seenAt) To(mo, (384, 1432));
+		}
+		if (Leg(6, key)) To(mo, (384, 1800));
+	}
+
+	// --- MODE 1: views ---------------------------------------------------------------------------------------
+	const NVIEWS = 6;
+	bool Set(int n) { return tic == 10 + 70 * n; }
+	void View(PlayerPawn mo, int n, double x, double y, double ang, string what, double pitch = 0)
+	{
+		if (tic == 20 + 70 * n)
+		{
+			Go(mo, x, y, ang);
+			mo.pitch = pitch;
+			Info(String.Format("view %d: %s; at (%.0f,%.0f) facing %.0f", n, what, x, InThen(mo) ? y - OFF : y, ang));
+		}
+		if (tic == 45 + 70 * n) Check(String.Format("view%d", n), (mo.pos.xy - (x, y)).Length() < 1 && !th.paradox);
+	}
+	void Views(PlayerPawn mo, int t)
+	{
+		mo.player.cheats |= CF_NOTARGET;
+		// (AjarHandler.WorldLoaded clears the monsters in MODE 1 on a map it does not name: the creature is put back)
+		if (t == 0 && !It())
+		{
+			let c = Actor.Spawn("AjarSpecimen", (384, 944, 0));
+			c.angle = 270;
+			c.ChangeTid(42);
+			keeper.ready = false;
+		}
+		let a = It();
+		if (t == 2) Check("viewsTheCreatureBack", a && (a.pos.xy - (384, 944)).Length() < 1);
+		if (!a) return;
+		if (t < 12 && a && !keeper.played) { a.target = null; a.SetState(a.SpawnState); }
+		View(mo, 0, 230, 40, 45, "H from the start: the creature in its cell, W1 to the right, P1 and P2");
+		if (tic == 20 + 70 * 1 + 4) { a.target = mo; a.SetState(a.MissileState); }
+		if (tic == 20 + 70 * 1 + 40) { a.target = null; a.SetState(a.SpawnState); }
+		View(mo, 1, 620, 520, VectorAngle(384 - 620, 944 - 520), "the creature fires, from beside P1");
+		View(mo, 2, 820, 300, 10, "K NOW: the clocked doorway in its east wall");
+		if (Set(3)) Go(mo, 1000, OFF + 392, 225);
+		View(mo, 3, 1000, OFF + 392, 232, "K THEN: the tank with the creature, the valve on the south wall");
+		if (Set(4)) { Go(mo, 976, OFF + 208, 270); cause.Activate(mo); }
+		View(mo, 4, 384, 780, 90, "the cell starved: its bones, F beyond through the open mouths");
+		if (Set(5)) cause.Activate(mo);
+		View(mo, 5, 600, 560, 300, "W1's bait spot: its floor patch, W1 beyond it on the creature's line", 10);
+		if (tic == 30 + 70 * NVIEWS) Sum();      // (before the cfg quits)
 	}
 
 	// --- MODE 4 -------------------------------------------------------------------------------------------
@@ -422,13 +517,17 @@ class SpecTest : EventHandler
 			else Go(mo, 88, 64, 90);
 			t0 = t; hp0 = mo.health; trialFired = keeper.firedRec;
 			BaitReset();
+			wp = atW2 ? WAY_N + 1 : 0; wq = 0;
 			return;
 		}
 		bool killed = GoNum() > 1;
 		bool done = false;
 		Vector2 spot = (667, 461), hide = (728, 516);
 		if (atW2) { spot = (384, 1432); hide = (480, 1432); }
-		if (!killed && Bait(mo, spot, hide, b, (288, 1432), atW2))
+		// W1: the covered way to P1's hiding place (tools/map_spec.py --way), there until nothing is in the air
+		if (!killed && wp < WAY_N) { if (To(mo, Way(wp))) wp++; }
+		else if (!killed && wp == WAY_N) { Stand(mo); if (RocketsUp()) wq = 0; else if (++wq > 20) wp++; }
+		else if (!killed && Bait(mo, spot, hide, b, (288, 1432), atW2))
 		{
 			// W1: opened is the end of it; W2: on foot into the opening
 			done = !atW2 || To(mo, (384, 1625), STEP) || mo.pos.y > 1615;
@@ -445,6 +544,15 @@ class SpecTest : EventHandler
 			Stand(mo);
 			if (trial == 20) Summary();
 		}
+	}
+	// MODE 6 and 9 at W1: the covered way from the start (88,64) to HIDE1 (728,516) (tools/map_spec.py --way): up the
+	// west side in P2's shadow, round P2, along the north wall past the cell's mouth, down the east wall behind P1
+	const WAY_N = 9;
+	Vector2 Way(int i)
+	{
+		static const double X[] = { 80, 240, 240, 270, 304, 544, 752, 744, 728 };
+		static const double Y[] = { 320, 480, 760, 864, 880, 880, 672, 540, 516 };
+		return (X[i], Y[i]);
 	}
 	void Summary()
 	{
@@ -481,7 +589,7 @@ class SpecTest : EventHandler
 			int t1 = ThrowAt(0, 0), t2 = ThrowAt(0, 1);
 			OutOfTheBox(mo, key);
 			Leg2(mo, 1, key, (40, 620));            // (out of go 3's way from the box)
-			if (Leg(2, key) && keeper.starved && o > t1 && To(mo, (384, 850))) Next();
+			if (Leg(2, key) && keeper.starved && o > t1 && To(mo, ToCell(mo)) && mo.pos.x > 300) Next();
 			if (Leg(3, key) && To(mo, (384, 944))) { cellAt = o; Next(); }
 			if (Leg(4, key) && o > t1 + 150) Next();
 			Leg2(mo, 5, key, (384, 1060));

@@ -6,9 +6,10 @@ paradox room: an AjarPdoxRoom, tools/map_pdox.py's rules), the fist only, plain 
 src/zscript/spec.zs, the tests src/zscript/spectest.zs (MAP=SPEC MODE=n tools/smoke.sh). THEN is NOW + (0, 4096).
 
 NOW, from south to north:
-  H     the hall, x 0..768, y 0..896, ceiling 192. The player starts at its south-west end, behind the pillar P2;
-        two pillars 64 square (P1 by W1's bait spot, P2 before the start). Time door 1 in its west wall (out of the
-        creature's sight), the box behind it.
+  H     the hall, x 0..768, y 0..896, ceiling 192. The player starts at its south-west end, in the shadow of the
+        pillar P2; two pillars 64 square (P1 by W1's bait spot, P2 west of the cell's mouth: its shadow hides the
+        start and most of H's west side). Time door 1 in its west wall (out of the creature's sight), the box behind
+        it. The bait spots before W1 and W2 are marked on the floor (a patch of boards 64 square).
   CELL  a neck 96 wide and 96 long in H's north wall (x 336..432, y 896..992), the only way on to F. In it the
         creature (AjarSpecimen: Doom's cyberdemon, its rockets pass through earlier selves). Its two mouths
         (line id CELL_LINES) block monsters always and the player while it lives (spec.zs).
@@ -42,7 +43,7 @@ FRAME = 101                         # the fixed clocked doorway (121 THEN)
 
 H = (0, 0, 768, 896)
 P1 = (656, 556, 720, 620)           # the pillar by W1's bait spot: it hides HIDE1
-P2 = (96, 160, 160, 224)            # the pillar before the start: it hides START
+P2 = (272, 752, 336, 816)           # the pillar west of the cell's mouth: it hides START (see covered_way)
 CELL = (336, 896, 432, 992)
 F = (128, 992, 640, 1632)
 KN = (784, 160, 1040, 416)
@@ -52,6 +53,7 @@ W1 = ((768, 192), (768, 384))       # its face on H's side
 W2 = ((288, 1632), (480, 1632))     # its face on F's side
 HOME = (384, 944)                   # where the creature stands, facing south (270)
 START = (88, 64)
+OPEN_TO_HIDE1 = 250                 # the most of the way from START to HIDE1 that may lie in the creature's sight
 HIDE1 = (728, 516)                  # behind P1, out of the creature's sight: where the bait steps aside to
 DOOR1 = ((0, 704), (0, 768))        # H's time door (the box's door opens onto it)
 SPHERE = (96, 800)                  # the megasphere that lies there again in every go (by the box's way out)
@@ -72,6 +74,8 @@ def toward(p, q, d):
 
 BAIT1 = tuple(round(v) for v in toward(mid(*W1), HOME, 200))   # 200 before W1's middle, on the line from the creature
 BAIT2 = tuple(round(v) for v in toward(mid(*W2), HOME, 200))
+SPOT = "AJBOARD"                    # the bait spots' floor: a patch 64 square of boards, centred on the spot
+PATCH1, PATCH2 = ((b[0] - 32, b[1] - 32, b[0] + 32, b[1] + 32) for b in (BAIT1, BAIT2))
 
 
 def tiles(box, holes):
@@ -97,13 +101,17 @@ t = Times(m, off=(0, OFF), at=(64, 400))        # THEN if y > 2448
 
 # === NOW: the hall, the cell, the far hall ====================================
 first = len(m.polys)
-H_TILES = tiles(H, [P1, P2])
+H_TILES = tiles(H, [P1, P2, PATCH1])
 for b in H_TILES:
     m.sector(rect(*b), floor=0, ceil=192, light=190, color=HALL)
+F_TILES = tiles(F, [PATCH2])
+for b, colour in ((PATCH1, HALL), (PATCH2, FAR)):      # the bait spots marked on the floor
+    m.sector(rect(*b), floor=0, ceil=192, light=190, color=colour, ftex=SPOT)
 m.sector(rect(*CELL), floor=0, ceil=192, light=150, color=CELL_C, wall="AJBOLT")
 for y in (CELL[1], CELL[3]):        # the mouths: monsters never, the player while it lives (spec.zs)
     m.line((CELL[0], y), (CELL[2], y), id=CELL_LINES, blockmonsters=True, blockplayers=True)
-m.sector(rect(*F), floor=0, ceil=192, light=190, color=FAR)
+for b in F_TILES:
+    m.sector(rect(*b), floor=0, ceil=192, light=190, color=FAR)
 m.thing(*START, 1, angle=90)
 m.thing(*HOME, SPECIMEN_T, angle=270, id=CREATURE)
 m.thing(*mid((CELL[0], CELL[1]), (CELL[2], CELL[3])), CELL_T, args=(CAUSE, CELL_LINES, CREATURE, K))
@@ -176,7 +184,7 @@ ajartime.covers(m, "the specimen lab THEN", first, REGIONS, zone=ZONE_THEN)
 # Its eye (82.5 over the floor, as the engine's sight) wherever it can stand in the cell: 96 wide less its radius
 # 40 a side, and between the mouths less its radius (the mouths block it).
 EYES = [(x, y, 82.5) for x in (HOME[0] - 8, HOME[0], HOME[0] + 8) for y in (HOME[1] - 8, HOME[1], HOME[1] + 8)]
-SPACES = [b + (0, 192) for b in H_TILES] + [CELL + (0, 192), F + (0, 192)]
+SPACES = [b + (0, 192) for b in H_TILES + F_TILES + [PATCH1, PATCH2, CELL]]
 
 
 def seen_from_all(q):
@@ -200,6 +208,12 @@ for name, (a, b), bait, inward in (("W1", W1, BAIT1, (-2, 0)), ("W2", W2, BAIT2,
     for q in ends + [(bait[0], bait[1], 32), (bait[0], bait[1], 56)]:
         assert seen_from_all(q), f"{name}: the creature does not see {q} from every place in the cell"
     assert abs(math.hypot(bait[0] - mid(a, b)[0], bait[1] - mid(a, b)[1]) - 200) < 1
+    # its floor patch: centred on the creature's line to the shutter's middle (within the rounding to whole units)
+    (mx, my), patch = mid(a, b), PATCH1 if name == "W1" else PATCH2
+    cx, cy = (patch[0] + patch[2]) / 2, (patch[1] + patch[3]) / 2
+    ux, uy = mx - HOME[0], my - HOME[1]
+    assert abs((cx - HOME[0]) * uy - (cy - HOME[1]) * ux) / math.hypot(ux, uy) < 1, f"{name}'s patch is off the line"
+    assert 0 < (cx - HOME[0]) * ux + (cy - HOME[1]) * uy < ux * ux + uy * uy and patch[2] - patch[0] == 64
 for name, pillar, place in (("P1", P1, HIDE1), ("P2", P2, START)):
     assert all(hidden_from_all(q) for q in strip(place)), f"{name} does not hide a place 64 wide at {place}"
     assert not (pillar[0] - 16 < place[0] < pillar[2] + 16 and pillar[1] - 16 < place[1] < pillar[3] + 16)
@@ -207,6 +221,56 @@ for name, pillar, place in (("P1", P1, HIDE1), ("P2", P2, START)):
 for q in [(8, DOOR1[0][1] + s, z) for s in range(0, 65, 16) for z in (8, 56)] + [(40, 736, 32)]:
     assert hidden_from_all(q), f"the creature sees the box's door at {q}"
 assert math.hypot(HIDE1[0] - BAIT1[0], HIDE1[1] - BAIT1[1]) <= 120, "the bait's hiding place is far from its spot"
+
+
+# The way to W1's spot under cover: from the start to P1's hiding place, and from there to the spot, the way that
+# walks least in the creature's sight (a grid of 16 over H, the player's radius 16 clear of the walls and the
+# pillars; a place is in its sight when any of its eyes sees the player's middle). P2 stands where that open stretch
+# is about shortest (PLAN.md, the specimen lab: every place of a 64 square pillar in H tried on a grid of 32, P1 kept;
+# the least, 225, wants it half before the cell's mouth; here 247, against 684 with P2 before the start). The way
+# goes up H's west side in P2's shadow, round P2, along the north wall past the mouth (the open stretch), and down
+# the east wall behind P1.
+def covered_way(a, b, step=16, r=16):
+    """(the stretch in sight, the whole length, its turns) of the most covered way on foot from a to b in H."""
+    import heapq
+    pillars = [P1, P2]
+    free = lambda x, y: not any(p[0] - r < x < p[2] + r and p[1] - r < y < p[3] + r for p in pillars)
+    pts = [(x, y) for x in range(H[0] + r, H[2] - r + 1, step) for y in range(H[1] + r, H[3] - r + 1, step) if free(x, y)]
+    seen = {p: any(ajartime.seen(SPACES, e, (p[0], p[1], 32)) for e in EYES) for p in pts}
+    near = lambda q: min(pts, key=lambda p: math.hypot(p[0] - q[0], p[1] - q[1]))
+    a, b = near(a), near(b)
+    best, todo, back = {a: (0.0, 0.0)}, [(0.0, 0.0, a)], {}
+    while todo:
+        o, n, p = heapq.heappop(todo)
+        if p == b:
+            way = [b]
+            while way[-1] != a:
+                way.append(back[way[-1]])
+            way.reverse()
+            turns = [way[0]] + [q for i, q in enumerate(way[1:-1], 1)
+                                if (q[0] - way[i - 1][0], q[1] - way[i - 1][1]) != (way[i + 1][0] - q[0], way[i + 1][1] - q[1])] + [way[-1]]
+            return o, n, [(q, seen[q]) for q in turns]
+        if best[p][0] < o:
+            continue
+        for dx in (-step, 0, step):
+            for dy in (-step, 0, step):
+                q = (p[0] + dx, p[1] + dy)
+                if q == p or q not in seen or (dx and dy and ((p[0] + dx, p[1]) not in seen or (p[0], p[1] + dy) not in seen)):
+                    continue
+                d = math.hypot(dx, dy)
+                oq = o + d * (seen[p] + seen[q]) / 2 + d * 1e-6
+                if oq < best.get(q, (1e18,))[0]:
+                    best[q] = (oq, n + d)
+                    back[q] = p
+                    heapq.heappush(todo, (oq, n + d, q))
+    raise AssertionError(f"no way on foot from {a} to {b}")
+
+
+WAY1 = covered_way(START, HIDE1)
+WAY2 = covered_way(HIDE1, BAIT1)
+assert WAY1[0] <= OPEN_TO_HIDE1, f"the way from the start to P1 walks {WAY1[0]:.0f} in the creature's sight"
+COVER = (f"start to P1's hiding place: {WAY1[0]:.0f} of {WAY1[1]:.0f} in its sight; on to W1's spot: "
+         f"{WAY2[0]:.0f} of {WAY2[1]:.0f}")
 # the cell holds the creature (radius 40) with room to turn, and lets a player (48 wide) through
 assert CELL[2] - CELL[0] >= 2 * 40 + 16 and CELL[2] - CELL[0] >= 48
 
@@ -257,6 +321,8 @@ assert all(OFF > 400 + OFF / 2 > y for y in (ZONE_NOW[3], 1808)), "a NOW room li
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["--lines"]:
-        print(SEARCH, "| BAIT1", BAIT1, "BAIT2", BAIT2)
+        print(SEARCH, "| BAIT1", BAIT1, "BAIT2", BAIT2, "|", COVER)
+    elif sys.argv[1:] == ["--way"]:
+        print(WAY1[2], WAY2[2])
     else:
         sys.stdout.write(m.textmap())
