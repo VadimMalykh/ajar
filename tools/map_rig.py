@@ -3,7 +3,7 @@
 MAP34's manned room as it is to be built (PLAN.md, "The rig: six posts, a crew of four" and "The rig, as to be built
 (map RIG ...)"; the lab's report "The rig lab (built 2026-12-09)"): one room of goes in two times, six posts, a limit of
 four goes, the fist only. The rules are src/zscript/crew.zs (the manned room lab's) and src/zscript/rig.zs (the crew
-board, the plate), the tests src/zscript/rigtest.zs (MAP=RIG MODE=1, 3..6 tools/smoke.sh), the model tools/puzzle34.py.
+board, the plate), the tests src/zscript/rigtest.zs (MAP=RIG MODE=1, 3..7 tools/smoke.sh), the model tools/puzzle34.py.
 The room is made by rig_room(), which MAP34's generator is to call (moved, with ids of its own), as PDOX's rooms are.
 
 The hall (compass as on the automap; sizes in the room's own coordinates, its south-west corner at `at`; floors over
@@ -47,6 +47,10 @@ from udmf import Map, rect
 CREW_ROOM_T, POST_T, CREW_WAY_T = 20440, 20441, 20442      # crew.zs
 BOARD_T, RIG_PLATE_T = 20450, 20451                         # rig.zs: the crew board, the plate TEST RIG. CREW OF FOUR
 OFF = 4096
+REACH = 28                      # crew.zs AjarPost.REACH: a self's middle within this of the spot is on the post
+MARK, MARK_FLAT = 32, "AJKMARK"  # the floor mark of a post without a plate: a square of another flat (gfx_rig), its
+                                # corners within REACH of the spot (so that one who stands anywhere on it is on the
+                                # post: a 64 square's corners are 45 off) and on the grid of 8; the player's own width
 WALK = 8 * 35                   # a walk, units a second
 RADIUS = 16
 HALL_NOW, HALL_THEN, PIT, BRIDGE, GALLERY = 0xD4D8DC, 0xF0E2C4, 0x9C9890, 0xA8C0E0, 0xDCE8D4
@@ -86,10 +90,27 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
 
     tag, tid = ids["tag"], ids["cause"]
     first = len(m.polys)
+    # the posts without a plate, their spots (NOW's coordinates; P4's is THEN's), marked on the floor
+    marks = {"E": P(40, 1120), "P1": P(1376, 1536), "P5": P(320, 40), "P4": P(384, 800)}
+
+    def marked(make, box, spot, **k):
+        """The floor `box` made by make(rect, **k) in pieces round the mark centred on `spot` (columns, so that the
+        walls at the box's sides are not cut by it); the mark's flat is MARK_FLAT."""
+        x1, y1, x2, y2 = box
+        h = MARK // 2
+        mx1, my1, mx2, my2 = spot[0] - h, spot[1] - h, spot[0] + h, spot[1] + h
+        assert x1 < mx1 and mx2 < x2 and y1 < my1 and my2 < y2, f"{name}: a mark at {spot} leaves its floor"
+        for r in ((x1, y1, mx1, y2), (mx1, y1, mx2, my1), (mx1, my2, mx2, y2), (mx2, y1, x2, y2)):
+            make(r, **k)
+        make((mx1, my1, mx2, my2), **dict(k, ftex=MARK_FLAT))
+
+    def now_room(r, **k):
+        m.sector(rect(*r), **k)
+
     shutters = {}                               # sector index: how high it opens (the walks are measured open)
     windows = []                                # (seen through, never walked)
     # --- NOW -----------------------------------------------------------------------------------------------------
-    m.sector(rect(*B(0, 896, 544, 1472)), floor=FL, ceil=CE, light=200, color=HALL_NOW)                 # N
+    marked(now_room, B(0, 896, 544, 1472), marks["E"], floor=FL, ceil=CE, light=200, color=HALL_NOW)     # N
     m.sector(rect(*B(0, 576, 192, 896)), floor=PT, ceil=CE, light=168, color=PIT)                       # trench 1
     m.sector(rect(*B(192, 576, 320, 896)), floor=z - 80, ceil=CE, light=192, color=BRIDGE, id=tag["b1"],  # b1
              raw={"user_floors": 1, "user_f0": z - 80, "user_f1": FL})
@@ -110,8 +131,8 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
                  id=tag["stair"], raw={"user_floors": 1, "user_f0": FL, "user_f1": FL + 12 * (i + 1)})
     m.sector(rect(*B(1280, 1344, 1408, 1472)), floor=FL, ceil=CE, light=200, color=FAR)
     # the galleries
-    m.sector(rect(*B(0, 1472, 1408, 1600)), floor=GL, ceil=CE, light=216, color=GALLERY)                # north
-    m.sector(rect(*B(0, 0, 544, 128)), floor=GL, ceil=CE, light=216, color=GALLERY)                     # south, west
+    marked(now_room, B(0, 1472, 1408, 1600), marks["P1"], floor=GL, ceil=CE, light=216, color=GALLERY)  # north
+    marked(now_room, B(0, 0, 544, 128), marks["P5"], floor=GL, ceil=CE, light=216, color=GALLERY)       # south, west
     m.sector(rect(*B(544, 0, 864, 128)), floor=PT, ceil=CE, light=192, color=BRIDGE, id=tag["span"],    # the span
              raw={"user_floors": 1, "user_f0": PT, "user_f1": GL})
     m.sector(rect(*B(864, 0, 1280, 128)), floor=GL, ceil=CE, light=216, color=GALLERY)                  # south, east
@@ -121,7 +142,10 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
         ajarthird_railing(m, a, b)
     # the wall between M and Q (x 704..784): s, and a window beside it
     shutters[ajartime.shutter(m, P(704, 448), P(704, 512), (1, 0), FL, ids["s"], thick=80)] = 96
-    windows.append(window(m, P(704, 224), P(704, 432), (1, 0), FL, thick=80))   # onto Q and the booth
+    windows.append(window(m, P(704, 224), P(704, 432), (1, 0), FL, thick=80, sill=48, top=88))  # onto Q: a sill 48
+    #   up and a head 8 under s's, so that it reads as a window and not as a second way
+    mq = m.sectors[windows[-1]]
+    assert mq["floor"] - FL >= 40 and mq["ceil"] - FL < 96, f"{name}: the window beside s reads as a way"
     # the booth in trench 2 (outer walls x 864..1120, y 640..896)
     m.sector(rect(*B(880, 656, 1024, 880)), floor=z - 32, ceil=z + 96, light=224, color=BOOTH)
     m.sector(rect(*B(1024, 720, 1104, 880)), floor=z - 32, ceil=z + 96, light=224, color=BOOTH)        # (its door south)
@@ -136,7 +160,7 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
     t.then.room(B(0, 1472, 1408, 1600), floor=GL, ceil=CE, light=232, color=HALL_THEN)
     t.then.room(B(0, 0, 1408, 128), floor=GL, ceil=CE, light=232, color=HALL_THEN)
     t.then.room(B(0, 128, 128, 1472), floor=GL, ceil=CE, light=232, color=HALL_THEN)                    # the cross-walk
-    t.then.room(B(128, 736, 416, 864), floor=GL, ceil=CE, light=240, color=HALL_THEN)                  # the balcony; the
+    marked(t.then.room, B(128, 736, 416, 864), marks["P4"], floor=GL, ceil=CE, light=240, color=HALL_THEN)  # the balcony; the
                                                                                                     # pillar x 416..448
     for a, b in ((T(128, 1472), T(1408, 1472)), (T(128, 128), T(1408, 128)), (T(128, 128), T(128, 736)),
                  (T(128, 864), T(128, 1472)), (T(128, 736), T(416, 736)), (T(416, 864), T(128, 864))):
@@ -162,12 +186,23 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
         m.line(a, b, special=130, args=(tid[what],), playeruse=True, repeatspecial=True, mid=LIVE[when], exact=True,
                dontpegbottom=True)
     # --- the posts: E, P1, P5 NOW; P4 THEN; P2 and P3 on their plates ----------------------------------------------
-    spots = {"E": (P(40, 1120), 180), "P1": (P(1376, 1536), 0), "P5": (P(320, 40), 270), "P4": (T(384, 800), 0),
+    spots = {"E": (marks["E"], 180), "P1": (marks["P1"], 0), "P5": (marks["P5"], 270), "P4": ((marks["P4"][0], marks["P4"][1] + OFF), 0),
              "P2": (P(912, 704), 180), "P3": (P(1344, 856), 90)}
     for name_, (where, frm, to, act, what) in puzzle34.POSTS.items():
         (x, y), ang = spots[name_]
         m.thing(x, y, POST_T, angle=ang, id=ids["post"][name_],
                 args=(k, frm, to, tid[what] if act is not None else 0, act or 0))
+    # each mark lies on its post's spot, wholly within REACH of it (crew.zs: one whose middle stands anywhere on it is on
+    # the post), at the post's floor
+    for n, c in marks.items():
+        (x, y), _ = spots[n]
+        h = MARK // 2
+        mk = [si for si in range(first, len(m.polys)) if m.sectors[si].get("ftex") == MARK_FLAT
+              and min(q[0] for q in m.polys[si]) == x - h and min(q[1] for q in m.polys[si]) == y - h]
+        assert len(mk) == 1, f"{name}: post {n} has {len(mk)} marks under its spot"
+        poly = m.polys[mk[0]]
+        assert all(((q[0] - x) ** 2 + (q[1] - y) ** 2) ** 0.5 < REACH for q in poly), f"{name}: {n}'s mark is wider than its reach"
+        assert all(abs(q[0] - x) == h and abs(q[1] - y) == h for q in poly), f"{name}: {n}'s mark is not centred on its spot"
     ajartime.shutter_plate(m, *spots["P2"][0], ids["s"])
     ajartime.shutter_plate(m, *spots["P3"][0], ids["x"])
     m.thing(X + 480, Y + 1080, CREW_ROOM_T, args=(k, limit, ids["way"], int(fist)))

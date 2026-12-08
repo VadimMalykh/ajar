@@ -48123,7 +48123,7 @@ Map RIG ("Ajar: the rig lab"), `MAP=RIG ./run.sh`. Built by Claude on Opus in th
 be built" above. Files: `tools/map_rig.py` (`rig_room()`, which MAP34's generator is to call with ids of its own;
 the lab map around it), `tools/puzzle34.py` (the model), `src/zscript/rig.zs` (the crew board and the plate; its
 header is the map contract), `src/zscript/rigtest.zs` (the tests), `tools/gfx_rig.py` (the board, its lamps, the
-plate), `tools/smoke_RIG_{1,3..6}.cfg`. Editor numbers: 20450 AjarCrewBoard, 20451 AjarRigPlate (20452 to 20459
+plate), `tools/smoke_RIG_{1,3..7}.cfg`. Editor numbers: 20450 AjarCrewBoard, 20451 AjarRigPlate (20452 to 20459
 free). crew.zs is not changed: a post THEN works under its rules as they are. mapcheck's ON_WALL has 20450 and 20451.
 
 **The room as built** (room coordinates; the lab puts it at (0,0); THEN is + (0, 4096); the fist only, no
@@ -48133,7 +48133,15 @@ monsters). As the plan above, with these places:
   1150..1350 (200 by 145), the plate at y 1356..1464.
 - Trench 1 with b1 (x 192..320, -80 to 0); the gap x 544..864 (320 wide); trench 2 with b2 (x 1136..1264, the whole
   trench's depth y 576..896).
-- M (0..704, 128..576), Q (784..1280); the wall between them 80 thick: s at y 448..512, a window at y 224..432.
+- M (0..704, 128..576), Q (784..1280); the wall between them 80 thick: s at y 448..512, a window at y 224..432
+  with its sill 48 up and its head at 88, under s's 96 (asserted), so that it reads as a window and not a way.
+- **Floor marks** (follow-up of 2026-12-09): each post without a plate (E, P1, P5, P4) has a 32 square of the flat
+  AJKMARK (steel blue, the figures' colour; gfx_rig) centred on its spot. The coordinator asked for 64 square
+  patches lying within the post's reach, which cannot both hold: a 64 square's corners are 45 from its middle and
+  crew.zs's REACH is 28. 32 keeps the whole mark within REACH, so one who stands anywhere on it is on the post
+  (corners 22.6 off), and it is on the grid of 8 (mapcheck's slots stay exact). The generator asserts one mark under
+  each such post, centred on its spot, every corner within REACH. The floor round a mark is cut into columns, so
+  that no wall (E's lever, cdN, P1's lever) is cut. P2 and P3 keep their plates.
 - F (864..1408, 896..1472). Time door 1 in the east wall at y 1152..1216; W in the same wall at y 960..1024; the
   second board at y 1228..1428 and the plate at y 1034..1142 on that wall. The stair (x 960..1280, y 1344..1472, 128
   wide), eight steps rising east from a flat foot at x 864..960; its head opens onto the north gallery at x
@@ -48158,7 +48166,7 @@ monsters). As the plan above, with these places:
   from M off b1 through the booth's west window, P3 from the booth; P4 through cdN from the north gallery and
   through cdS from the south gallery, folded through the doorway); the walks (below); the model on the measured
   walks.
-- mapcheck map_rig: 80 sectors, 38 things, 0 problems (so no way under 48 wide).
+- mapcheck map_rig: 96 sectors, 38 things, 0 problems (so no way under 48 wide).
 
 **The walks**, measured on the built map by a body of radius 16 at 8 a tic (every cause thrown, the shutters open),
 against the specification (puzzle34.WALKS), seconds:
@@ -48226,6 +48234,12 @@ times; no script error or warning in any run).
    steps onto b1 at 0:27.9 (ot 978), it is down, and the universe ends ("You changed the past, and the way your
    earlier self took ...", copy 1, at (251, 894)).
 6. **The fist only**: `fistOnly` (MODE 3): the fist in hand, no pistol, no clip.
+7. **The red lamp** (follow-up). MODE 7, as MODE 4 but go 1 steps off E at 0:06: E is red on both boards at once
+   ("300000", `leftEarlyRedOnBothBoards`, "You left the post at 0:06, and it is kept until 0:07.") and after its
+   time (`redAfterItsTimeToo`); in go 2 go 1's self leaves it again ("Your earlier self left the post at 0:06",
+   red); at 1:02 in go 4 the other five are paid, E is red ("322222"), the way on shut
+   (`fiveOthersPaidERedTheWayShut`), and come up to it says "Not yet: one post was left before its time was out."
+   (`theWayOnSaysOnePostWasLeft`). 13 checks, failed 0, twice.
 
 **The board and the plate** (rig.zs). AjarCrewBoard (20450, args[0] the fight) is a wall sprite 160 by 116 at
 scale 1.25 (200 by 145; letters 12.5 high, readable from 256): CREW BOARD and a row a post, its name and its
@@ -48239,17 +48253,21 @@ lamps of both boards at nine moments (`boards...`): "100000" at 0:03 in the firs
 **Regression** on the quick package (main's built package with this task's ZScript, RIG's mapinfo block, the rig's
 sprites and maps/RIG.wad), no check failed, no script error or warning: CREW MODE 3 29, 4 6, 5 11, 6 5, 7 3, 8 5;
 PDOX MODE 3 27, MODE 8 12; PLATE MODE 3 33 lines =1; MAP34 MODE 3 100 checks, levelExited. The same counts as
-yesterday's.
+yesterday's. After the follow-up (marks, window, MODE 7), run again on the new package: RIG MODE 3 95, 4 11, 5
+56, 6 5, 7 13 (twice), all passed, no script error or warning; CREW MODE 3 29, failed 0.
 
 **MODE 1, the views** (`tools/smoke_RIG_1.cfg`; each pose held 90 tics, since the shots drift by up to 25 tics from
-run to run): 1. N from by b1, the board and plate on the west wall, E's figure at its lever, "That is you, later.";
-2. the gap from N: F, the stair up, the north gallery, F's board far off; 3. the north gallery's west end at
-0:29: cdN, and through it P4's figure THEN; 4. THEN: the cross-walk and the balcony, P4's figure at its lever on the
-pillar; 5. M towards s (open) and the window; 6. the booth: P2's figure on its plate, the windows; 7. F: the second
-board (E, P1, P5, P4 grey, P2 white, P3 dark) and plate by time door 1, W's shutter beyond.
+run to run):
+1. N from by b1: the board and plate on the west wall, E's figure at its lever, "That is you, later.".
+2. The gap from N: F, the stair up, the north gallery, F's board far off.
+3. E's floor mark, empty, in front of lever a, the board beyond (follow-up).
+4. The north gallery's west end at 0:29: cdN, and through it P4's figure THEN.
+5. THEN: the cross-walk and the balcony, P4's figure at its lever on the pillar.
+6. M towards s (open) and the window beside it, a slot above the floor.
+7. The booth: P2's figure on its plate, the windows.
+8. F: the second board (E, P1, P5, P4 grey, P2 white, P3 dark) and plate by time door 1, W's shutter beyond.
 
 **Not tested.**
-- A real self that is LEFT (red lamp) in the rig: CREW's MODE 6 tests the rule; the red lamp is not checked here.
 - P4's figure seen through cdS in a screenshot (only through cdN; cdS is the generator's assert).
 - The answers (P1 P3 P4)(P2)(P5) and (P1 P2)(P3 P4)(P5) by script; one of each family is run.
 - A running player (the model's run: still 4).
@@ -48261,14 +48279,11 @@ board (E, P1, P5, P4 grey, P2 white, P3 dark) and plate by time door 1, W's shut
   would not be noticed by one who does not look for it. THEN, on the cross-walk, it reads well.
 - The clocked doorways' frames are big for a 128-deep gallery: from the gallery the clock fills the left of the view.
 - From N the board in F is too small to read (900 off); it is meant for F, and N has its own.
-- s reads as a narrow dark opening with the ribbed shutter over it; with the window beside it the wall looks like
-  two openings, of which only s is a way.
-- The figure at E is seen from the landing with the board behind it; from N the post spots have no mark on the
-  floor (plates have, at P2 and P3; E, P1, P5 and P4 do not).
+- (Mended in the follow-up: the window beside s now has a sill 48 up and reads as a slot, s as the one door.)
+- The figure at E is seen from the landing with the board behind it. The floor marks (follow-up) are small: a
+  32 square reads close to (view 3), is hidden under a figure while one stands on it, and P1's and P5's are on the
+  galleries, out of sight from below.
 
-**Open questions.**
-- A running first self can hold E and P3 (the model at a run): the least is still 4, but a runner has a fifth
-  answer shape. Keep, or put P3's start earlier?
-- Post spots without a plate are unmarked; a floor mark (as the plates' yellow) would tell the player where to stand.
-- MAP34's generator is to call rig_room() with ids of its own; the posts' tids are not read by anything (the boards
-  find the posts by fight), so they could go.
+**Open questions** (answered by the coordinator, 2026-12-09). The running first self that can hold E and P3 stays
+(the least is still 4; a runner has more answers). The posts' tids are the version's matter and stay. Unplated posts
+get floor marks (above).

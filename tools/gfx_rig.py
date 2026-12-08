@@ -8,6 +8,8 @@ height, one pixel a map unit (so that the letters, 10 high, are read from 256 aw
                 holds it, or held it to its end), D red (left before its time was out), E grey (a figure held it, and
                 its time is over)
   AJKPA0        the plate TEST RIG. CREW OF FOUR, 108 x 36, brass
+  AJKMARK       the flat of a post's floor mark (map_rig.MARK: where a post without a plate is stood on), plain steel
+                blue, the figures' colour, so that it reads at any cut of the 64 grid
 """
 import puzzle34
 from gfx import Img, shade
@@ -87,6 +89,9 @@ def make(out):
                     ("E", (120, 122, 118))):
         out[f"sprites/AJKL{fr}0.png"] = lamp(lit).png(grab=(LAMP_D // 2, LAMP_D))
     out["sprites/AJKPA0.png"] = plate().png(grab=(54, 36))
+    mk = Img(64, 64, (78, 112, 140))
+    mk.noise(5, 34)
+    out["flats/AJKMARK.png"] = mk.png()
 
 
 if __name__ == "__main__":

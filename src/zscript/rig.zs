@@ -1,5 +1,5 @@
 // The rig lab (PLAN.md, "The rig lab (built 2026-12-09)"; the map RIG, tools/map_rig.py; the model
-// tools/puzzle34.py; the tests rigtest.zs, MAP=RIG MODE=1, 3..6 tools/smoke.sh). A manned room (crew.zs) of six
+// tools/puzzle34.py; the tests rigtest.zs, MAP=RIG MODE=1, 3..7 tools/smoke.sh). A manned room (crew.zs) of six
 // posts, one of them THEN, and a limit of four goes. What is here is only what the player reads: the crew board
 // and the plate. The rules are crew.zs's, unchanged.
 //

@@ -13,6 +13,8 @@
 //     go 4 goes back into the box: the fifth go is refused.
 //  6  the watch: go 2 holds P5 and throws b at 0:28.6 instead of 0:26; go 1's self comes onto b1 when it rose before
 //     and it is down: the universe ends.
+//  7  a post left: as 4, but go 1 steps off E at 0:06; E red on both boards; at 1:02 the other five are paid and the
+//     way on stays shut: "Not yet: one post was left before its time was out."
 // The map (tools/map_rig.py's docstring): N y 896..1472 x 0..544, the landing about (60, 1024), E at (40, 1120); b1
 // x 192..320; M y 128..576; s at x 704..784, y 448..512; Q x 784..1280; b2 x 1136..1264; F y 896..1472 x 864..1408,
 // time door 1 at (1408, 1152..1216), W at (1408..1424, 960..1024); the stair x 960..1280, y 1344..1472, its foot
@@ -165,9 +167,10 @@ class RigTest : EventHandler
 		if (th.paradox && !pdxSeen) { pdxSeen = t; pdxAt = th.ot; Info(String.Format("the universe ended at t=%d ot=%d go=%d copy=%d at (%d,%d) why \"%s\"", t, th.ot, th.takes.Size(), th.paradoxCopy, th.paradoxAt.x, th.paradoxAt.y, th.paradoxWhy)); }
 		if (mode == 1) Views(mo, t);
 		else if (mode == 3) Solution(mo, t);
-		else if (mode == 4) OtherFamily(mo, t);
+		else if (mode == 4) OtherFamily(mo, t, false);
 		else if (mode == 5) ThreeFail(mo, t);
 		else if (mode == 6) TheWatch(mo, t);
+		else if (mode == 7) OtherFamily(mo, t, true);
 		lastGo = GoNum() ? GoNum() : lastGo;
 	}
 
@@ -496,11 +499,23 @@ class RigTest : EventHandler
 
 	// ======================================================================================
 	// MODE 4: the other family: go 2 P1 and P2, go 3 P4 (climbing late), go 4 P5 and P3, out by W
-	void OtherFamily(PlayerPawn mo, int t)
+	// (MODE 7, `leftE`: go 1 steps off E at 0:06, a second before its end; E is red on both boards and stays so,
+	// every later go's go-1 self leaves it again, and at 1:02, the other five paid, the way on stays shut and says why)
+	void OtherFamily(PlayerPawn mo, int t, bool leftE)
 	{
 		int g = GoNum(), o = th.ot, key = g;
 		Arrive(mo);
 		if (g == 1) Go1(mo, key, true, false);
+		if (g == 1 && leftE)
+		{
+			if (o == 210) Go(mo, 100, 1120, 0);
+			if (o == 212)
+				Check("leftEarlyRedOnBothBoards", pE.state == 3 && BoardsRead("300000") && SaidStarts("You left the post at 0:06, and it is kept until 0:07."),
+					String.Format("%s %s", Said(), BoardInfo()));
+			if (o == 260) Check("redAfterItsTimeToo", pE.state == 3 && BoardsRead("300000"), BoardInfo());
+		}
+		if (g == 2 && leftE && o == 212)
+			Check("go1sSelfLeavesItAgainRed", pE.state == 3 && Lamps(bN).Left(1) == "3" && SaidStarts("Your earlier self left the post at 0:06"), String.Format("%s %s", Said(), BoardInfo()));
 		if (g == 2)
 		{
 			if (FromBox(mo, key, 3)) ToP1(mo, key);
@@ -528,7 +543,23 @@ class RigTest : EventHandler
 			if (Leg(11, key)) To(mo, (-60, 416 + OFF));
 			if (o == 1261) Check("famGo3PaysP4", p4.state == 4 && p1.state == 4 && p1.heldBy == 2 && p2.state == 2 && p2.heldBy == 2, Posts());
 		}
-		if (g == 4)
+		if (g == 4 && leftE)
+		{
+			if (FromBox(mo, key, 20)) ToP5P3(mo, key);
+			Wait(15, key, o >= p3.Last() + 1);
+			Leg2(mo, 16, key, (1344, 930));
+			Leg2(mo, 17, key, (1380, 992));
+			if (o == 2171)
+				Check("fiveOthersPaidERedTheWayShut", pE.state == 3 && p1.state == 4 && p5.state == 4 && p4.state == 4 && p2.state == 4 && p3.state == 4
+					&& !th.CrewWayOpen(23) && BoardsRead("322222"), BoardInfo());
+			if (Leg(18, key) && o == legAt + 5)
+			{
+				Check("theWayOnSaysOnePostWasLeft", way.IsShut() && !th.CrewWayOpen(23) && Said() == "Not yet: one post was left before its time was out.", Said());
+				Next();
+				Tally();
+			}
+		}
+		if (g == 4 && !leftE)
 		{
 			if (FromBox(mo, key, 20)) ToP5P3(mo, key);
 			Wait(15, key, o >= p3.Last() + 1);
@@ -593,6 +624,8 @@ class RigTest : EventHandler
 		if (t == 130) View("N from by b1: the board and the plate on the west wall, E's figure at its lever", t);
 		if (t == 175) Go(mo, 470, 1250, 10);
 		if (t == 260) View("the gap from N: F, the stair up, the north gallery, P1's lever", t);
+		if (t == 300) Go(mo, 200, 1010, 150);
+		if (t == 345) View("E's floor mark, empty, beside the lever a, the board beyond", t);
 		if (t == 985) Go(mo, 96, 1488, 90);
 		if (t == 1030) View("the north gallery's west end: cdN, P4's figure THEN beyond it", t);
 		if (t == 1075) Go(mo, 64, 1400 + OFF, 265);
