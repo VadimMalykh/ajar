@@ -560,12 +560,6 @@ class SlowTest : EventHandler
 		{
 			int a = Nth("Rocket", cyFrom, 0, cyber), b = Nth("Rocket", cyFrom, 1, cyber), c = Nth("Rocket", cyFrom, 2, cyber);
 			int g1 = b >= 0 && a >= 0 ? spawnedAt[b] - spawnedAt[a] : -1, g2 = c >= 0 && b >= 0 ? spawnedAt[c] - spawnedAt[b] : -1;
-			string sp = "";
-			for (int i = 0; i < spawned.Size(); i++) sp = sp .. String.Format("%s at %d by %s; ", spawned[i] ? spawned[i].GetClassName() : 'gone', spawnedAt[i], spawned[i] && spawned[i].target ? spawned[i].target.GetClassName() : 'none');
-			int nr = 0;
-			let ri = ThinkerIterator.Create("Rocket", AjarSlowZone.HELD_STAT);
-			while (ri.Next()) nr++;
-			Info(String.Format("spawned: %s; rockets held now %d; the cyber %s state tics %d", sp, nr, Where(cyber), cyber.tics));
 			Info(String.Format("slowed: its rockets at %d, %d, %d (from the order at %d)", a >= 0 ? spawnedAt[a] : -1, b >= 0 ? spawnedAt[b] : -1, c >= 0 ? spawnedAt[c] : -1, cyOwn.Size()));
 			slowGap = (g1 + g2) / 2.;
 			double aimed = b >= 0 ? spawnedAim[b] : 999;
@@ -583,9 +577,6 @@ class SlowTest : EventHandler
 		{
 			int a = Nth("Rocket", cyOffFrom, 0, cyber), b = Nth("Rocket", cyOffFrom, 1, cyber);
 			int g = b >= 0 && a >= 0 ? spawnedAt[b] - spawnedAt[a] : -1;
-			string sp = "";
-			for (int i = cyOffFrom; i < spawned.Size(); i++) sp = sp .. String.Format("%s at %d by %s; ", spawned[i] ? spawned[i].GetClassName() : 'gone', spawnedAt[i], spawned[i] && spawned[i].target ? spawned[i].target.GetClassName() : 'none');
-			Info(String.Format("zone off, spawned: %s; the cyber %s state tics %d target %s", sp, Where(cyber), cyber.tics, cyber.target ? cyber.target.GetClassName() : 'none'));
 			Check("aQuarterOfItsPace", g > 0 && abs(slowGap / g - 4) < 0.35, String.Format("zone off: %d tics between its rockets; slowed %.1f: %.2f times", g, slowGap, g > 0 ? slowGap / g : 0.));
 			Calm(cyber);
 			ClearShots();
@@ -729,6 +720,7 @@ class SlowTest : EventHandler
 			Attack(fat, probe);
 		}
 		if (firstPair < 0 && Nth("FatShot", runFrom) >= 0) firstPair = t;
+		if (fat && fat.target && Nth("FatShot", runFrom, 5, fat) >= 0) Calm(fat);     // one volley (three pairs) a run
 		if (firstPair >= 0 && t == firstPair + every * r) Keys(WALKKEY);
 		if (fwd && mo.pos.x > 1120) Keys();
 		if (t == 399)
@@ -921,12 +913,12 @@ class SlowTest : EventHandler
 		}
 		if (Seg(500))
 		{
-			if (!rocket8)
+			if (!rocket8 && track8 <= 0)
 			{
 				int i = Nth("Rocket", from8, 0, cyber);
-				if (i >= 0) { rocket8 = spawned[i]; Calm(cyber); last8 = rocket8.pos; track8 = level.maptime; }
+				if (i >= 0 && spawned[i]) { rocket8 = spawned[i]; Calm(cyber); last8 = rocket8.pos; track8 = level.maptime; }
 			}
-			else if (rocket8.bMissile)
+			else if (rocket8 && rocket8.bMissile)
 			{
 				Vector3 p = rocket8.pos;
 				double step = (p - last8).Length();
@@ -985,7 +977,7 @@ class SlowTest : EventHandler
 			at9 = rocket9 ? rocket9.pos : (0, 0, 0);
 			passes9 = zone.passes;
 		}
-		if (tic > loaded9At && tic <= loaded9At + 40 && rocket9)
+		if (tic > loaded9At && tic <= loaded9At + 41 && rocket9)       // (its runs in the 41 tics from the load's)
 		{
 			double step = (rocket9.pos - at9).Length();
 			if (step > 0.001) { steps9++; if (abs(step - 20) > 0.01) wrong9++; }
@@ -994,7 +986,7 @@ class SlowTest : EventHandler
 		if (tic == loaded9At + 41)
 		{
 			Check("loadedRunsAtAQuarter", steps9 >= 9 && steps9 <= 11 && wrong9 == 0 && zone.passes - passes9 == 41 && OwnOf(rocket9) - own9 == steps9,
-				String.Format("in 40 tics after the load it stepped %d times (%d not 20); the pass ran %d times; its own tics %d -> %d", steps9, wrong9, zone.passes - passes9, own9, OwnOf(rocket9)));
+				String.Format("in 41 tics from the load it stepped %d times (%d not 20); the pass ran %d times; its own tics %d -> %d", steps9, wrong9, zone.passes - passes9, own9, OwnOf(rocket9)));
 			Done();
 		}
 	}
@@ -1006,57 +998,54 @@ class SlowTest : EventHandler
 		Info(String.Format("view %d at tic %d: %s", ++viewN, tic, what));
 	}
 	int viewN;
-	Actor v1, v2;
+	Actor v1;
 	void Views(Actor mo)
 	{
+		// each view is posed at 17 + 70 n and shot 53 tics later (tools/smoke_SLOW_1.cfg); the camera is not shootable
 		if (Seg(15)) {}
 		if (At())
 		{
 			mo.bInvisible = true;
+			mo.bShootable = false;
 			Keep(true, true, true);
 			View(mo, "from the south corridor, north through the south-east doorway: the zone's light and its edge", 1152, -232, 90);
 		}
-		if (Seg(30)) {}
+		if (Seg(70)) {}
 		if (At())
 		{
+			View(mo, "the hall from its east end, west: the Cyberdemon in its cage firing, its rocket on its way, the ruler", 1200, 256, 180);
 			Attack(cyber, mo);
+		}
+		if (Seg(70)) {}
+		if (At())
+		{
+			View(mo, "the same a little later: the rocket's crawl", 1200, 256, 180);
 			Attack(fat, mo);
 			Attack(rev, mo);
-			Pose(mo, 1200, 256, 180);
 		}
-		if (Seg(39)) {}
-		if (At()) View(mo, "the hall from its east end, west: the Cyberdemon in its cage firing, its rocket on its way, the ruler", 1200, 256, 180);
-		if (Seg(69)) {}
-		if (At()) View(mo, "the same a little later: the rocket's crawl", 1200, 256, 180);
-		if (Seg(69)) {}
+		if (Seg(70)) {}
 		if (At()) { Calm(cyber); View(mo, "from the north-east, south-west over the hall: the Mancubus's shots in the air, the lane", 1100, 470, 225, 6); }
-		if (Seg(69)) {}
+		if (Seg(70)) {}
 		if (At()) View(mo, "from the pillar's east, north-west: the Revenant in its cage, its missile following", 720, 250, 140);
-		if (Seg(69)) {}
+		if (Seg(70)) {}
 		if (At()) { Calm(fat); Calm(rev); ClearShots(); View(mo, "the pillar and the Revenant's mark on the south wall, from the north-east", 760, 430, 225, 8); }
-		if (Seg(69)) {}
+		if (Seg(70)) {}
 		if (At())
 		{
 			HangIn(mo, red, REDF);
 			h.carried = null;
-			v1 = Shoot("Rocket", cyber, 950, 256, 32, 0);
+			v1 = Shoot("Rocket", cyber, 800, 256, 32, 0);
 			View(mo, "RED hung in the east wall, a rocket crawling into it, from the north-west", 1000, 420, 330);
 		}
-		if (Seg(69)) {}
-		if (At())
-		{
-			if (v1) v1.Destroy();
-			View(mo, "the east corridor, north: RED's far side, a rocket out of it at full speed", 1472, -250, 90);
-		}
-		if (Seg(30)) {}
-		if (At()) v2 = Shoot("Rocket", cyber, 1472, 700, 32, 270);
-		if (Seg(38)) {}
+		if (Seg(70)) {}
+		if (At()) View(mo, "the east corridor, north: RED's far side, the same rocket out of it at full speed", 1472, -250, 90);
+		if (Seg(70)) {}
 		if (At()) { TakeDown(mo, REDF); h.carried = null; ClearShots(); View(mo, "the Cyberdemon's cage close, from the hall", 160, 256, 180); }
-		if (Seg(69)) {}
+		if (Seg(70)) {}
 		if (At()) View(mo, "the Mancubus's cage and the south doorways from inside the hall", 864, 330, 270);
-		if (Seg(69)) {}
+		if (Seg(70)) {}
 		if (At()) View(mo, "the corridor's west end, north: health, the cage's back wall", -256, -230, 90);
-		if (Seg(69)) {}
+		if (Seg(70)) {}
 		if (At()) Done();
 	}
 }
