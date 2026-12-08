@@ -404,6 +404,22 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **A: Vadim's play notes of 2026-12-08 (a Google Doc, nine notes with screenshots): mended, not seen by him yet.**
+  "MAP27: Vadim's play notes of 2026-12-08", at the end: the pit pads' flat whole; id's three lifts inert on the eve;
+  a line before the tenant is killed ("It has the hall to itself. / Ten years of this and it will have a wall
+  down.", a first wording, his to change) and the clue lines held five seconds; the fire point, the boiler house's
+  feed (pipe runs, the gauge board, the pump's riser) and the canteen's pans as bodies. **Still owed of it:** seven
+  more wall pictures that show a thing with depth (the pods' coats, the lodge's key board, the card index and the
+  ladder of the store's idea 0, the SEALED boards, the recorder, the blackboard's ledge): listed there, not built,
+  his to ask for; the pipe runs' end elbows are edge-on from a slant.
+- **A: The Chasm shares our clock** (Vadim, 2026-12-08, after seeing AFTER the fresh corpse of a cacodemon killed on
+  the eve: "But why in the same time?"; of keeping "one place" with a reason in the log, or the plain rule: "Let's
+  go with B, I'm not sure if we can properly explain A. Also it still don't quite make sense to me."). **Built
+  2026-12-08**: the eve's Chasm is The Chasm ten years before AFTER's; killed on the eve an old corpse AFTER, taken
+  or raised on the eve so AFTER, nothing back. "One place, kept in step" ("MAP27: The Chasm at war at both hours,
+  one place") is history. Same section at the end. **Open, his to say:** an item taken AFTER first can be taken
+  again on the eve (accepted by the session, told to him); the log's last entry, "The same day there as here.", a
+  first wording.
 - **A: the secret way out is found more easily than the plain one** (Vadim, 2026-12-06, from play: "secret exit
   is much easier to find than normal exit. Should be kind of the opposite."), and **A: The Chasm is optional
   AFTER** (the same day, with a picture of its ledges: "this part is completely optional AFTER, only needed in the
@@ -46589,3 +46605,94 @@ pass of pictures) as before: if he wants it.
 
 **The exits' tests the joining left unrun** (MAP27 MODES 7 and 8, MAP34 MODES 3 and 11, whose expected next map
 became MAP28): run by this session on main's package; the result is with the second version's section.
+
+## MAP27: Vadim's play notes of 2026-12-08 (built 2026-12-08)
+
+Vadim's notes came as a Google Doc, nine notes, a screenshot under each (read whole, every picture looked at). One
+is MAP08's ("MAP08: the number plates beside a door", below). Built in four tasks joined into one
+(`map27-notes-rules`): the rules and The Chasm's clock by Claude on Opus (both cut off by a change of account at
+their last test rounds, their code committed; finished by the session), the look by Claude on Opus, MAP08 by the
+session.
+
+**His notes, his words, and what was done.**
+- *"Map27 - teleport misaligned"* (the pad by pit 54's column). Ajar's three pads in The Chasm's lava pits
+  (`map_vacant.PIT_PADS`) are off Doom's 64 grid of flats, so id's teleporter flat lay cut in four. The pads stay
+  where they are; their floors are panned so that the flat lies whole on each, as on id's pad 60
+  (`classic.Piece.pad`: xpanningfloor -x1 % 64, ypanningfloor y1 % 64; it refuses a pad or a model pad that is not
+  64 square). A pad done (its pit raised to the ledges) takes the pit's flat laid as the pit's (`map27.zs`). MODE 6:
+  `padsFlatWholeAsIdsPad60`, `pit54PadDoneLiesAsThePit`; MODE 24 (new): the pads' views.
+- *"this just drawn doesn't look good"* (the fire point), *"what the idea of that piece of pipe drawn on the
+  wall?"*, *"this thing in the middle looks like displaced"* (the gauge board): "The eve's look", below.
+- *"I killed him 10 years ago, then returned to AFTER, and corpse is not old. Is this because that doom world is
+  actually somewhere in the same time?"*: "The Chasm shares our clock", below.
+- *"if I press here invisible switch (which only exists in the future) it lowers flow as in Doom. Shouldn't it be
+  working in institute? I think it's something done later by Doom monsters?"* and *"Same here - this part lowers as
+  in doom"*. id's three lifts (lines 590, 855, 946, the walked 592; sectors 177, 59, 176) worked on the eve behind
+  plain wallpaper. All three lead only to id's secret closets and the eve counts no secrets: **inert on the eve**,
+  their floors as the map starts them (`eve_house`); AFTER as id made them. The block 25 works at both times (on
+  the eve it is the kitchen HOIST and is seen to be one). The parts check takes only the block 25 as a lift on the
+  eve (`EVE_LIFT_SECTORS`): the same four parts, W 93 sectors (95: the alcove 59 and the low passage 175 are no
+  more reached); `tools/puzzle27.py` names none of them. MODE 4: 65 checks (61).
+- *"Some clue was promised that I need to leave spider mastermind alive, but I don't see any?"* The three clues of
+  the morning all come too late or elsewhere (the bricked-up mouth is AFTER; the vacant line when it is dead;
+  "Again." after that). **One more line, before he kills it**: as the tenant is wholly in the hall and free
+  (G_FREE), once for each tenant, wherever he is, MAP27 only: **"It has the hall to itself. / Ten years of this and
+  it will have a wall down."** (`hinge.zs` SETTLED; a first wording, his to change). And MAP27's clue lines
+  (COMING, COMING_AGAIN, SETTLED, VACANT_SAYS, MOUTH_SAYS) stay on the screen at least 175 tics (`SayLong`: the line
+  is printed again just before con_midtime would end it, while it is still the last line said). Rule T, the
+  timings, the burst rule, the model and HINGE's behaviour unchanged. MODES 19 and 20: SETTLED at the tic it turns
+  free, once per tenant, not for the one astride; 24 and 26 checks (18, 22).
+
+**How he gets to the secret exit** (told to him the same day; he had it nearly right). A mastermind alive in the
+hall on the eve; AFTER through the burst wall, take the found door (RED) in the pocket; on the eve hang it in the
+bare frame in the hall's alcove, through it, the lever; the door stays there. AFTER through the burst wall again:
+its old self hangs in the pocket, the gate behind it open, MAP34. The wall must be burst at both visits AFTER: a
+tenant killed in between is called again by taking a leaf off the row and hanging it back ("Again.").
+
+**The Chasm shares our clock** (his decision, above in "Owed"). `map27.zs`: no live copy, no sleep, nothing kept
+in step (`OnePlace` is `Forward`). Each copy's tenants live by themselves as id's ambush monsters at both hours.
+- A tenant that dies on the eve: its twin AFTER, alive or a fresh corpse, is taken away unseen and unheard (counted
+  for the player once, if it lived), and one old corpse of then.zs's kind (`OldCorpse`) lies AFTER at the twin of
+  where the eve's corpse comes to rest (followed each tic). A lost soul leaves none.
+- A tenant that dies AFTER changes nothing on the eve; killed there too later, the fresh corpse AFTER gives way to
+  the old one, the count unchanged.
+- An item taken on the eve is gone AFTER (counted); taken AFTER it stays on the eve (so it can be had twice:
+  accepted). No key is among The Chasm's paired items (the load prints them).
+- Raised pits and spent lines forward only; id's secret (62) once, as before. then.zs's company stays off for The
+  Chasm's living tenants (`NoCompany`); the gate's tenant is not touched.
+- The log's fourth entry: "So: not another year. Another place. / The same day there as here." (it said "It has no
+  date of ours."; a first wording). The other three already say this rule.
+- MODE 11 rewritten (with a save and a load): 54 checks at skills 1 and 3 (43). MODE 6:
+  `after1093RaisesTheEvesPit54Too` is `after1093LeavesTheEvesPit54`; `pit54RaisedPadDone` and
+  `pit54PadDoneLiesAsThePit` want the eve's pad at work as it was. MODE 12's view 3: the old corpse.
+
+**The eve's look** (`tools/eve27.py`, `tools/gfx_eve27body.py`, `tools/gfx_eve27.py`, `src/zscript/eve27body.zs`;
+sprites AJET, AJEW added, no new editor number; a part's args[2] is its width alone in hundredths, so a picture
+that is the same down every column is stretched to a length).
+- **The fire point** (G1, line 80): the board alone on the wall (68 by 22 at 60); a rail on two brackets 9 out,
+  two buckets hung on it, the extinguisher on the floor. Nothing solid.
+- **The boiler house's feed.** The pair of pipes (copper over the green feed, 8 thick, 9 out, at 92) is a body
+  with brackets, straps, flanges at the corners, valves and FLOW arrows, and ends in its own wall by an elbow at
+  both ends. The cistern's walk (lines 556 to 558): (-904, 1528) to (-1396, 1165), 644 long, crossing no opening.
+  The way 117 (lines 572, 573, 571, 570, 564 to 566): (-1750, 138), the jamb of the opening into cellar 118, round
+  the outside corner at (-1688, 728) to (-1566, 1198), 1137 long. The gauge board a shallow box under the walk's
+  run, clear of the pump, three taps with valves up into the feed. The pump M1's riser goes up and joins the feed
+  by a branch. The old "pipes" picture is gone.
+- **The canteen's pans** (G2): a rail on brackets, pans and a ladle hung on it, a shelf with jars over it.
+- **The same fault elsewhere, listed, not built** (a wall picture of a thing with depth): G4 `coats` (five, the
+  pods' backs: a peg rail, the coats a few units out); G1 `keyboard` (a shallow box, the keys out of it); G6 idea 0
+  `cardindex` (a box body) and `ladder` (leaning, its foot out); M4 `sealed` (planks over the mouth, the notice on
+  them); G10 `recorder` (a shallow box); G8 `blackboard` (a chalk ledge). Flat in life and right as they are: the
+  notice boards, signs, plates, charts and numbers.
+- MODE 13: views 54 to 77 (each piece square on, from 40 degrees each side, and as first seen).
+- **Reads badly**: the runs' end elbows are edge-on from a slant (at the pool end the run seems to stop at the
+  corner); the buckets and pans are flat-faced at a steep slant; mitred corners show a small seam at the flanges.
+
+## MAP08: the number plates beside a door (built 2026-12-08)
+
+Vadim, 2026-12-08, a shot of GREEN's far side on the roof: "Map08 - what's here on sides near the door?" The
+store's back wall (look 3) has a number painted once on every 64 of its foot; a door 64 wide in a porch of 128 hid
+half of the one at each of its sides. A foot without it (`gfx_store.back(n, plain=True)`, texture KP) under the
+three porches of that wall: GREEN's far side on the roof, VIOLET's far side and the shutter in the dock
+(`tools/map_hinges8.py`). Seen in the level's tour (MODE 2, views 33, 34, 56): plain brick at the doors' sides, the
+plates whole on the wall beyond.
