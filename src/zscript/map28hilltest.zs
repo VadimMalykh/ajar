@@ -295,7 +295,7 @@ class Map28HillTest : EventHandler
 		if (Seg(70) && tt == 69)
 		{
 			Check("bothDecksDown", Near(DeckFloor(OFF), -120) && Near(DeckFloor(0), -120) && Near(FloorAt((100, 2496)), -120) && Near(FloorAt((220, 2496 + OFF)), -120)
-				&& TexMan.GetName(level.PointInSector((160, 2496)).GetTexture(Sector.floor)) ~== "GRASS2" && nh.falls == 2,
+				&& TexMan.GetName(level.PointInSector((160, 2496)).GetTexture(Sector.floor)) ~== "AJ28HWK" && nh.falls == 2,
 				String.Format("THEN %.1f NOW %.1f falls %d", DeckFloor(OFF), DeckFloor(0), nh.falls));
 			bool ok = true;
 			string w = "";
@@ -389,6 +389,10 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) { HangIn(clocked, 104); View(mo, "THEN: the leaf in 124, the bridge's lever beside it", (120, 2336 + OFF), 180, 0); }
 		if (Seg(69)) {}
+		if (At()) View(mo, "the deck standing THEN, from the ravine's west half: its side, the trestle (new timber)", (-190, 2450 + OFF), 15, -12);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the deck standing NOW, from the ravine's east half: its side, the trestle (forty years grey)", (420, 2540), 195, -12);
+		if (Seg(69)) {}
 		if (At()) View(mo, "the fall seen THEN from the hillside (the lever pulled 12 tics after this pose)", (160, 2200 + OFF), 90, 8);
 		if (Seg(69) && tt == 12) th.SetCause(felled, 1, mo);
 		if (At()) View(mo, "the wreck THEN, the rails along both banks", (160, 2380 + OFF), 90, 30);
@@ -416,6 +420,26 @@ class Map28HillTest : EventHandler
 		if (At()) View(mo, "the low road's mouth THEN, at the ravine's east end", (600, 2496 + OFF), 0, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the low road THEN, one tunnel on past x 1056 to the drop into the back lane", (830, 2496 + OFF), 0, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the wreck THEN from the ravine's west half: the bridge down, the way across it, the lamps", (-120, 2480 + OFF), 0, 4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the stream THEN from the wreck's east side: out of the pool, along the north side to the portal", (236, 2470 + OFF), 8, 2);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the portal THEN, close: the dressed stone round the mouth, the plate DEPOT, the lamp", (620, 2480 + OFF), 0, -6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the low road THEN from its mouth: the walkway, the stream along the north wall, the fittings", (812, 2470 + OFF), 0, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the low road THEN from its middle, east to the drop", (1130, 2470 + OFF), 0, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the low road THEN from its middle, west to the ravine", (1130, 2470 + OFF), 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the squeeze stair's top squeeze THEN, from the walkway", (1208, 2496 + OFF), 270, 10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the low road THEN from above the drop, back west", (1424, 2470 + OFF), 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the wreck NOW from the ravine's floor: the old deck's planks, rotten", (330, 2440), 165, 12);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the east steps NOW, rock, up to the hillside", (470, 2585), 318, -6);
 		if (Seg(69)) {}
 		if (At()) { Unhang(); h.carried = null; View(mo, "the hillside THEN: the observatory's back, its windows lit, its door under the porch", (650, 2330 + OFF), 215, 0); }
 		if (Seg(69)) {}

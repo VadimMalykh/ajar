@@ -211,14 +211,14 @@ def build(m, t):
 
     # --- THEN: the low road comes in high in the west wall, a free drop of 96 (wide enough for a door in hand); beside
     # it the way back up, a squeeze stair (empty hands only, no monster), a squeeze at each end
-    th.room(TUNNEL, floor=LOW_F, ceil=LOW_C, wall=ROCK, ftex=ROCK_FLAT, ctex=ROCK_FLAT, light=LIGHT["low"])
-    # (its west end, x 1056, is open: stage 2's low road out of the ravine, map_return_hill.TUNNEL, one tunnel)
+    # (the low road itself, x 800..1440, is stage 2's: map_return_hill.low_road, one tunnel; its end is here)
     th.line((bx1, TUNNEL[1]), (bx1, TUNNEL[3]), upper=BRICK, lower=BRICK)
     sy1, sy2 = STAIR_Y
     ajarmap.squeeze(m, th.P((bx1, sy2)), th.P((bx1, sy1)), (-1, 0), BL)          # the bottom squeeze, x 1424..1440
     # (a squeeze is 64 high: the floor beside each end is the squeeze's own, so that he is never on a step with his
     # head still under it) a flat 48 behind the bottom squeeze, three steps of 24, the landing at the low road's floor
-    rock = dict(ceil=LOW_C, wall=ROCK, ftex=ROCK_FLAT, ctex=ROCK_FLAT, light=LIGHT["low"])
+    import map_return_hill as HILL                                             # the low road's rock and light
+    rock = dict(ceil=LOW_C, light=HILL.LOW_LIGHT["base"], **HILL.LOW_LOOK)
     x = bx1 - 16
     th.room((x - 48, sy1, x, sy2), floor=BL, **rock)
     x -= 48
