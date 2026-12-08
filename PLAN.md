@@ -593,10 +593,22 @@ builds it:
   the lamps; the wreck THEN the plain deck lying down; the east steps NOW stacked rock blocks, not natural rock;
   MAP22's stand three flat cards with thin legs, walked through; the houses at the lane's ends a front with sky to
   both sides. All views are software GL: on his GLES the night may be darker.
-- **The music** is a stand-in (as in the first version): no piece chosen for MAP28.
-- **Vadim has not answered**: the rig's reach as 36 hours (the 13th at 23.45) instead of 48; no night room at the
-  end (he walks into the town, where MAP29 begins); the eve's words in MAP27 ("NO DOOR, NO EXPERIMENT.", a
-  proposal, not built); MAP27's night room does not meet MAP28's start.
+- **Vadim's play notes of 2026-12-08** (he played to the end; a Google Doc, seven notes with six pictures): being
+  built in task `map28-notes` (a worker on Opus): AFTER's fight bigger and the megasphere no secret; the transit
+  house's door NOW from both sides (he was locked out with the clocked door inside: MAP07's locks 3 and 4 on a level
+  with no keys); a backdrop that read as a glitch from the ravine NOW; the transit house's clock with the stop switch
+  alone and words that say what it did NOW; the cave lever's words; **the bridge blown by a blasting box** in place
+  of the lever (his choice of three); the music (AJM_ENF4 with Doom's company, AJM_ENS4 on the 13th: "could you
+  arrange two random pieces? If I don't like we try other ones."). The worker's section, at the end, has his words.
+- **The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
+  2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
+  finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
+  then map is too small."), and it is a ready-made way out.
+- **The fights** after the first are untuned; he played them all and named none but the start.
+- **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
+  start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
+  in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
+  ("maybe not").
 
 ### MAP31 "This Is Where We Came In"
 
@@ -627,6 +639,15 @@ builds it:
 (The first version built 2026-12-01: "MAP34 "Borrowed Time": the first playable version"; the second the same
 day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth room and a first version of the
 fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
+
+**Vadim's verdict of 2026-12-08: the level's second half is to be thought again** ("MAP34: Vadim's verdict of
+2026-12-08, and what could replace the credit rooms, the found door's room and the fight", at the end). In this
+file's numbers: rooms 2 and 3 (the bridge and the gate, the timetable) "maybe ok"; rooms 4 and 5 (the credit
+gates) repeat MAP33's end and part of MAP32 and are "too simple and obvious"; room 6 (the found door) "nothing new
+really"; the fight "just very simplified version of map25". **Until he has chosen among the candidates there,
+nothing below that belongs to rooms 4 to 6 or to the fight is to be built**: the later self seen through the
+window, room 5 for two later selves, the fight's tuning, cover and look, the look of rooms 4 to 6. (The later self
+seen is his own idea and is kept as a wish: candidate 5 there.)
 
 From Vadim's play notes of 2026-12-06 (three notes, two pictures; whole, with the facts they stand on and Claude's
 proposals: "MAP34: Vadim's play notes of 2026-12-06", at the end). The second note, the gates' wait at 0:05, is
@@ -46769,6 +46790,204 @@ failed=0`, `levelExited=1`; MAP27 MODE 8 `map27Done=1 checks=11 failed=0`, `leve
 Not played by hand; the fights as played (every walk kills by script: the cover NOW is placed by the design, not
 tried against the company); the look on GLES (all views are software GL, and his renderer may show the night
 darker).
+
+## MAP28: Vadim's answers of 2026-12-08; the last part: the square at night (the outline; Claude on Fable; nothing built)
+
+**Vadim**, 2026-12-08, after playing MAP28 to its end, to the open questions:
+"- yes 36, I simplified (15th to 13th)
+- still not sure, I thought it's not finished, and something will be there. At least there should be the bus, right.
+Or it's some alternative past? Also if it's exit already - then map is too small.
+- "NO DOOR, NO EXPERIMENT." - how that could be there? It was a door in that reality, right?
+- it's ok
+- music - could you arrange two random pieces? If I don't like we try other ones.
+- played to the end (exit into city from depot)
+- maybe not"
+
+(In order: the rig's 36 hours; the ending with no night room and the stand; the eve's words; MAP27's night room not
+meeting MAP28's start; the music; how far he played; a pass of pictures for MAP07.)
+
+**The eve's words are dropped.** The door was there and the experiment happened: the door he leaves in the depot on
+the 13th is the one found there on the 14th and hung in the machine that evening. A notice that promises "no
+experiment" promises what the game knows to be false. MAP28 says nothing about the errand.
+
+**What he saw at the end, and why it read as another past** (a survey by a reader on Opus the same day, from
+`tools/map_dayreturn.py` and `tools/map_return_depot.py`). In MAP22 the wicket drops under the DEPOT porch into a
+lane 256 deep whose south side is bus 10's north face (door 7 ДЕПО, door 8 ПЕРЕСАДКА), fenced dead ends at both
+ends, the square round the bus's ends. MAP28 built the yard as MAP22's and then a lane of its own: a fence where the
+bus stands, streets with house fronts at ends MAP22 does not have, and two walk-over exit lines. So the bus is
+missing exactly where MAP22 has it, and the end is a ready-made way out.
+
+Everything below is Claude's (Fable), told to him the same day in short; he has not answered it.
+
+### The last part, "The last bus": MAP22's square on the night of the 13th (THEN only)
+
+He comes out of the wicket with empty hands; the clocked door is on the stand and nothing of NOW can follow any
+more. The part is the level's quiet end, in peace, and its way out is the town's own: the night room behind the
+shelter, where MAP22 ends.
+
+- **The place, as MAP22 has it, by night**: the lane (MAP22's x -640..640, fenced ends; the second version's streets
+  and house fronts go), bus 10 in its new livery across it, the square south of the bus, the shelter with its
+  timetable and route board, the stop's post and its clock (going, 23.45), the kiosk shut with the 13th's paper on
+  its front, the museum's door ("Locked for the night."), the first-aid post shut, the seats, lamps lit, MAP07's
+  stars. MAP22's own look THEN (look 1, Working Day), in the dark.
+- **The bus at night: the rule of the level, where it belongs.** Every door of the bus is a line and its blind
+  follows the hours. At a quarter to midnight the day lines are down (1, 2, 3, 5, 6, 7, 8: USE says the line does
+  not run at night; they are blinds with no line behind them in this level), and the one night line is up: **door
+  4**, the door whose plate is blank by day and whose line the timetable gives a dash: LINE N4, 23.30 to 4.30, the
+  halt's night line. No clock is worked here: the hour does it.
+- **VIOLET hangs in door 4**, and its far side is in the night room's west end (as in MAP10, where VIOLET's home is
+  the night room; MAP22 uses BLUE, and BLUE is the 15th's colour in this level). The night bus runs to the night
+  room.
+- **The night room** (MAP22's place, up the stair behind the shelter's brass door; the clean room, no gate in it):
+  VIOLET's far side at the west end, the brass frame at the east. The brass door at the stair's foot is **bolted on
+  the stair's side** ("Bolted on the other side. / It opens from the stair.", `ajarmap.bolted`, as the goods door of
+  part 1).
+- **The way out, his own work, four moves**: through VIOLET on the bus into the night room with empty hands; down
+  the stair, the bolt drawn from inside; VIOLET taken off the bus; up the stair with it and into the brass frame:
+  "The violet door opens onto the room it hangs in. / That is the way out." It is the move the Institute taught
+  him at the start of the 13th (the door rest, the squeeze, the goods door's bolt, back for the door), asked once
+  more without the rest.
+- **Why nothing of the model's is touched.** The wicket is one way (a squeeze and a drop of 48) and no door passes
+  it; the bus gate is down; no far side of this part lies before the wicket. So in every ending the clocked door is
+  on the stand as before, and the last part is a small graph of its own: the square, the night room, one door, one
+  frame on the bus, one bolt, the brass frame. To be added to `tools/puzzle28.py` with the ending moved from the
+  wicket to the brass frame: no state from which the end cannot be reached, the bolt and VIOLET each necessary.
+- **The wicket's guard stays** (nothing of another time alive in the shop or the yard).
+
+### What it costs: the depot part moves north in the map
+
+`then.zs` tells the times apart by bands in y round the AjarThen thing: in NOW's coordinates everything THEN must
+lie in y 848..4944. MAP22's square under the yard as built (moved by (2176, 704)) falls at y 64..656: NOW's band.
+There is no limit in x, and the ground north of the depot part is free up to the band's top (the Institute's wing
+is west of x 1650). So **the whole of part 3 moves 1024 north** (every piece of `map_return_depot.py` at both
+times, its tests' coordinates, `map28depot.zs`'s boxes), which puts the square at y 1088..1680 and the night room
+at y 1168..1424; and **the low road gets a bend** (east out of the ravine, north 1024, east to the drop). The
+other ways were worse: the AjarThen thing can move south by 368 at most (the bus and the shelter would fit, the
+square not), and a larger offset between the times changes every number of all three parts.
+
+### Also to settle in the build
+
+- Ids: MAP22's bus frames 122 to 126 are taken in MAP28 (the rig, PORTERS, the stump, FITTERS, F): door 4's frame
+  takes a free one (107..110; 127..130 THEN). VIOLET's far side THEN is new in this map; stage 1's check "the 13th
+  has no colour door" keeps the Institute's ground and learns the square's box.
+- The yard as built wears MAP22's plain names, not look 1: whether it matches MAP22's yard THEN by eye is to be
+  looked at with the square beside it, and mended with it if it does not.
+- A free-standing bus wants nothing taller than itself in view behind it (`ajarmap.bus`): the square's walls as
+  MAP22's.
+- "Too small" is his word for the level, not only its end: this part adds the square and four moves, the mends add
+  the start's fight. Whether the middle wants more is for his next play.
+
+## MAP34: Vadim's verdict of 2026-12-08, and what could replace the credit rooms, the found door's room and the fight (a brainstorm; Claude's candidates, nothing agreed, nothing built)
+
+**Vadim**, 2026-12-08 (he counts the rooms as played, from 1; this file's numbers are one higher, since "Shoot the
+past" was cut: his 1 and 2 are rooms 2 and 3 here, his 3 and 4 the credit rooms 4 and 5, his 5 the found door's
+room 6): "Let's maybe brainstorm some better ideas for map34. I don't really like it as it is now. Rooms 1 and 2 -
+maybe ok, they kind of repeat ideas from map25 (you change past to use it in future), but some new way, and room 2
+you really should figure out that you can turn that switch 2 times. But then, room 3 and 4 basically almost repeats
+ending of map33 and part of map32, but much more simplified. Nothing new there at all. Also it doesn't seem like a
+puzzle, it's too simple and obvious. room5 (wiht green door) again - nothing new really, we just added door. Same
+switches and plates and no real puzzle. Final fight - just very simplified version of map25 really. What would be
+great to have - some real puzzles. Maybe with more than 2 or 3 copies. Maybe something with monsters (not fight
+neceserally, maybe something that I need or need not to kill, need to keep it's attention or something like
+that). The fact that we have better puzzles with time doors in real maps, but secret map is expected to be more
+puzzled, not less actually."
+
+Everything below is Claude's (Fable). **Nothing was asked of the engine, nothing is designed in full, nothing is
+agreed.** How it was checked: against the table of "The ideas of the plan, checked against the built levels" where
+an idea has a row (the row is named), and against the built sections of MAP19, MAP23, MAP27, MAP28, MAP31, MAP32
+and MAP33 for the nearest built thing, which is named with each; beyond that only by a search of this file, so
+"not found" means that and no more.
+
+### Why the second half reads flat (Claude's reading)
+
+- Each room is a lab's room moved in, one rule to a room, and what the rule asks is always the same act: be at a
+  place (a plate) or pull something at a moment. The credit gate turns MAP32's "hold, then walk" round, and to the
+  player it is the same plate.
+- The copies are free. With as many goes as one likes every room is answered by "one more of me", so nothing has
+  to be found. The two things he did find and name were not hands but tricks: the second throw of the timetable's
+  lever, and the pause in the middle room of "Deeper in debt".
+- In MAP24, MAP27 and MAP28 the puzzle runs through a whole level and a model proves it. Here nothing links one
+  room to the next and nothing proves that a room needs what it claims to need (his note of 2026-12-06: room 5
+  done by one later self).
+
+**So, for whatever replaces rooms 4 to 6**: fewer and bigger rooms, each with a trick to find; a model for each
+that asserts the least number of goes and that the trick is needed (as `tools/puzzle28.py` does for MAP28); and
+monsters as pieces of a puzzle, with no weapon that could settle it.
+
+### The candidates
+
+1. **The specimen: needed alive, then dead, then alive again** (monster; two times; goes). NOW a cyberdemon sits
+   in the neck of the hall, the only way on, and the player has a pistol. In the hall's side wall a blast shutter
+   that only a rocket opens; behind it a small room with the fixed clocked doorway; THEN, in that room, the same
+   creature in its tank and the tank's feed valve (a cause of two settings: fed, it is alive NOW; shut, it starved
+   forty years ago and is bones in the neck from that tic). The steps: (a) its rocket is the key: stand before the
+   shutter and step aside. (b) Through the hole, THEN, shut the valve: bones. And the shutter is whole again,
+   because what the creature did while it lived belongs to the setting in which it lived: the one who shut the
+   valve is sealed in (a time door there). So a second self has to be waiting in the hall, and while the creature
+   lives it is busy with the first (below, 2) as long as the second does not hurt it. (c) Behind the neck a second
+   blast shutter: the valve is opened again, the creature lives again behind the self that walked through its
+   bones, fires at it, and opens the way out. Two goes, four things to find; the timetable's second throw comes
+   back as a life. One body cannot: whoever shuts the valve is behind a whole shutter.
+   Built nearest: killed THEN, bones NOW (MAP23; MAP27's The Chasm, forward only); a monster too wide for a frame
+   (row 6, Wardens, PARTLY: "a monster that blocks a frame with its body" untried); the cause's second throw (room
+   3). Not found: a monster's shot as a key; a monster's works undone with it. To ask the engine: a monster as part
+   of a cause inside a room of goes (alive or bones by the setting, put back each go); a shutter that takes only
+   a rocket; how surely a cyberdemon is made to hit a wall 192 wide.
+2. **It has eyes for the first of you only** (monster; goes; a rule the engine has, used in fights only). MAP31's
+   and MAP32's fights play the monsters with the earlier go: they go where they went, a shot wakes the one it
+   hits, and all wake when that go ends (MAP31 wakes a share at random on stepping in; a puzzle room would wake
+   none). As a puzzle's rule, in Doom's own terms: a monster stays with the one it saw first until somebody else
+   hurts it. So: the earlier self keeps it busy for as long as its go lasts and no longer; the later self walks
+   past unseen and must not fire; where the earlier self stood is where its fire goes. Part of 1 as it stands. A
+   room of its own would be the other way round: **keep it off your earlier self.** A later go has to let
+   something out (its only way leads through the kennel), and the earlier self walks on as it walked, seeing
+   nothing; touched or bitten, the universe ends. No weapon: the later self keeps the thing on itself until the
+   earlier one is out, then shuts it away. What go 1 does slowly, go 2 pays for.
+   Built nearest: MAP32's press room (a go as bait while the next works the lever, in a fight); MAP19's decoy;
+   MAP23's baiting into pens. Not found: an earlier self that has to be guarded. New rule: an earlier self can be
+   hurt, and that ends the universe.
+3. **The slow hall** (monster or none; held back on 2026-11-30 as "a room where time runs slower", the engine
+   never asked). A hall behind glass in which everything runs at a quarter: monsters, their shots, an earlier
+   self. A rocket takes ten seconds to cross it, so the player can go round and be at its far end first: to hang
+   a door in its path, to stand where it is wanted and be gone, to walk between a mancubus's fireballs. An earlier
+   self inside is a wall that moves slowly. Claude's thought for the level's end in place of the fight: nothing
+   to shoot with, and every shot in the air is a thing to use.
+   Built nearest: MAP28's stopped hall (speed nought, doors hung across held shots); its stillness (quarter.zs:
+   things held by copy and let go exactly) is the likely means: hold three tics of four. To ask the engine: that,
+   for monsters, shots and the player; what the player's own slowness feels like, or whether he stays outside.
+4. **No more of you than the box allows** (a rule for any room; goes). A room of goes has no limit of goes; the
+   fights have (their boxes). With a limit (the box's dial: four of you, and a fifth ends the universe) "one more
+   of me" is no answer, each self has to do two things, and who goes where when becomes the puzzle. It is what
+   would make "more than 2 or 3 copies" a puzzle and not more hands: a room for five that seems to need seven.
+   The tricks that save a go are the ones to plant: a self that does its second job on the way to its first; a
+   self that ends its go by being killed where no time door is (built: "Killed in a room of goes"); a wait made
+   for somebody who is not there yet. Needs the model more than any other: the least number is its whole point.
+5. **The room already manned** (his wish of 2026-12-06, "Like I see future me?", grown into a room; goes). The
+   player comes in and the room is being worked by later selves: figures at their posts, seen through glass, never
+   on their way. He walks through on their work. Then he owes each of them: he has to become every one, in a room
+   where his earlier selves now walk, and how each got to its post is the puzzle (no way up there is in sight).
+   The debts are the credit gate's rule, which is built; the figures are the owed note 1. With 4 it is the level's
+   title: four goes borrowed, four paid. The risk is this file's own warning ("Avoid: a prophecy that must be
+   reproduced exactly"): only the post and the moments bind, the way there is free.
+6. **Smaller, or riskier.**
+   - *A number nobody made up.* A dial lock NOW whose number is set THEN, behind it. Any number opens it on credit;
+     a later self sets that number THEN before the moment. Two goes, one thought; the credit gate without a plate.
+   - *One thing that going back does not put back* (a lever, a door, or a monster: where it was left, there it is
+     at 0:00 of the next go; killed stays killed). It turns goes into moves, which is where the many-copy puzzles
+     of other games come from. Against it: every earlier self that leaned on the thing as it was breaks the
+     paradox watch; a lab before anything is promised.
+   - *Give way.* Selves as traffic in a way one body wide: the earlier go has to wait in a bay for a self that does
+     not exist yet. Touching ends the universe, so it may be more nerves than puzzle.
+
+### Claude's pick (advice)
+
+Rooms 2 and 3 stay as the way in. Then two big rooms and an end: **1, the specimen** (with 2's rule in it), as the
+monster puzzle he asked for; **4 with 5**, one room for four or five of him under a limit, his later selves seen
+first, as the many-copy puzzle; **3, the slow hall**, as the end in place of the fight. The found door's room goes
+(the found door stays MAP27's secret way in). Each new rule a lab first (the monster in a cause and the rocket's
+shutter; the slow hall; the figures), then a model for each room, then the version.
+
+**Open, for Vadim**: which of these, if any; whether the fight goes altogether; whether a limit of goes is wanted.
 
 ## MAP27: Vadim's play notes of 2026-12-08 (built 2026-12-08)
 
