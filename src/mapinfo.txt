@@ -1265,4 +1265,19 @@ DoomEdNums
 	20422 = AjarBlast                 // ... a blast shutter: opened by its rocket, open while the cause stands at fed
 	20423 = AjarSpecValve             // ... the feed valve, a long cause of the room (fed 0, starved 1)
 	20424 = AjarSpecSphere            // ... a megasphere there again at the start of every go
+// The slow hall lab (tools/map_slow.py; src/zscript/slow.zs the zone, slowtest.zs the tests; PLAN.md, "The slow hall
+// lab"): a hall in which monsters and missiles run one tic in four, a corridor round it, three monsters caged, the fist
+// only. MAP=SLOW ./run.sh; MAP=SLOW MODE=1..n tools/smoke.sh.
+map SLOW "Ajar: the slow hall lab"
+{
+	next = "SLOW"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarSlowZone", "SlowLab", "SlowTest"
+}
+DoomEdNums
+{
+	20430 = AjarSlow                  // the slow hall: the zone (args: sector tag, factor) (slow.zs)
 }

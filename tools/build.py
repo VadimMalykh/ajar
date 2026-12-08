@@ -108,6 +108,8 @@ import map_return                                # MAP28 "Return to Depot" (then
 MAPS["MAP28"] = map_return                      # so that no other map's numbering moves
 import map_spec                                  # the specimen lab (pdox.zs, spec.zs, spectest.zs): last, so that no
 MAPS["SPEC"] = map_spec                         # other map's numbering moves
+import map_slow                                  # the slow hall lab (slow.zs, slowtest.zs): last, so that no other map's
+MAPS["SLOW"] = map_slow                         # numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)

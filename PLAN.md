@@ -47542,3 +47542,203 @@ pass, none failed, the level left). No script errors or warnings in any run, SPE
   H's side only; Clear() puts whoever is in it on the worked side, H's).
 - The rockets fired again hitting the player of a later go.
 - The creature after the room is left by the way on (it is woken if played; the level ends at once here).
+
+## The slow hall lab (built 2026-12-08)
+
+Built by a worker on Opus in branch `slow-lab`, from the session's brief (points 1 to 10 of "The slow hall lab (map
+SLOW): what it has to show"). Map SLOW ("Ajar: the slow hall lab"), `MAP=SLOW ./run.sh`, `MAP=SLOW MODE=1..9
+tools/smoke.sh <dir>`. Files: tools/map_slow.py (the level), src/zscript/slow.zs (AjarSlow, the zone's thing;
+AjarSlowZone, the rule; AjarSlowPass, its pass after the actors; SlowLab, the fist only), src/zscript/slowtest.zs
+(SlowTest, MODE 1..9), tools/smoke_SLOW_1..9.cfg. Changed, one place each: src/mapinfo.txt (the map, DoomEdNums
+20430 = AjarSlow), src/zscript.zs (two includes), tools/build.py (MAPS["SLOW"]), src/zscript/ajar.zs (one line: the
+test dispatcher stands down for SLOW, as for QUARTER). Nothing of quarter.zs is shared or changed. Run headless only
+(docker, software GL, GZDoom 4.12.2), on a quick package (main's build/ajar.pk3 with this branch's .zs, mapinfo and
+SLOW.wad): **not played by hand**, the look on the real machine (GLES) not checked.
+
+**In short.** A monster or a missile in the zone runs one tic in four and is otherwise what it was. It is done
+by the stillness's means, by the tic: between its tics a slowed thing is parked in a thinker list the engine does
+not tick, and on its tic it is put back to think once. It stays in the blockmap, solid and shootable. Tried first and
+kept: every point works. A rocket, a mancubus's shot and a revenant's missile fly **exactly** the steps they fly at
+full speed (54, 54, 72 of 72 compared, homing included), one tic in four (3 to 5 tics apart, 4.000 on average); a
+caged Cyberdemon fires every 96 tics against 24, aimed where he is. Its picture is eased, so it is drawn moving every
+tic at a quarter of its speed, up to one step behind where it is. The player and Ajar's things run as ever; RED hung
+in a slowed rocket's path sends it out of the far side at full speed. A save and a load keep all of it. The pass
+costs about 0.02 ms a tic. What it costs in play: a slowed missile hits only on the tics it moves (crossed between
+them it misses him: 3 crossings of 12 at a run), and Doom's revenant missile homes or not by chance as ever (here 10
+of 28 homed).
+
+### The level as built
+
+- **The hall** x 0..1280, y 0..512, ceiling 256, light 160, its surfaces tinted cool blue (0xB4C8FF): **the zone**,
+  sector tag 430 (ZONE_TAG); the thing AjarSlow (20430) at (640, 64), args (430, 4). A pillar x 544..608, y 288..352,
+  floor 256 (to the ceiling). Marks on its floor (AJRUG): a ruler across the Cyberdemon's line (y 224..288) at x
+  256, 512, 768, 1024, 16 wide; the Mancubus's lane, a strip y 184..200 from x 640 to 1088. On its south wall at x
+  448..512 the Revenant's mark (LITE3, a lamp panel).
+- **The cages**, part of the zone (tag 430, the tint): the Cyberdemon's x -160..0, y 128..384 (west end, the
+  Cyberdemon at (-80, 256) facing east, tid 431); the Revenant's x 320..448, y 512..608 (north side, at (384, 560)
+  facing south, tid 432); the Mancubus's x 768..960, y -128..0 (south side, at (864, -64) facing north, tid 433).
+  Their mouths on the hall are lines that block monsters and the player, with bars (MIDBARS1, both sides); shots
+  and sight pass.
+- **RED's frame** in the hall's east wall, y 224..288, out east, frame 102 (its recess in the zone); RED leans by it
+  at (1232, 368). Its far side in the corridor's north wall at x 1440..1504, 201, out north: what comes out flies
+  south down the east corridor.
+- **Four doorways**, 128 wide, through the long walls at x 64..192 and 1088..1216 (north and south): not slow.
+- **The corridor** round it all, x -320..1536, y -288..768, 128 wide, ceiling 128, light 192, not slow. Health:
+  medikits at its four corners ((-256 | 1472, -224 | 704)), stimpacks at (448, -224) and (448, 704). The player
+  starts at (1152, -224) facing north, at the south-east doorway.
+- SlowLab: at the first tic the player's weapons but the fist and all ammo are taken, the fist selected.
+
+### The rules as built (slow.zs)
+
+- **What is slowed** (AjarSlowZone.Kind): a thing of Doom's whose middle is in a sector of the zone (FactorAt: the
+  sector at its x, y; `secFactor` by sector index, from every AjarSlow's tag, factor args[1], 4 if none): a missile;
+  a monster alive or still falling (tics not -1); and what flies off them (no blockmap, not solid, not shootable,
+  tics not -1: puffs, smoke, a burst). Not: the player, an item someone carries, anything whose class begins with
+  "Ajar" (the doors, the frames, the probes), a corpse at rest, a barrel or a lamp that never changes state.
+- **The means: the stillness's, by the tic.** Between its tics a slowed thing is parked (Park): it, its inventory
+  (AjarSense) and a missile's AjarShotWatch are moved to Thinker.STAT_INFO, a list the engine does not tick. On its
+  tic it is put back (Unpark: STAT_DEFAULT, STAT_INVENTORY) and thinks once as ever. Nothing else of it is touched:
+  it stays in the blockmap and its sector, solid and shootable, keeps its target, speed and state; it is hurt,
+  pushed and killed between its tics, and what that starts (its pain, its death) runs on at its pace.
+- **Its tics** (Due): one in each run of `factor` tics of the level's clock, the first of the run or the second.
+  Its own tics are numbered (`own`) on the clock it had at full speed: from the tic it came into the zone, or was
+  spawned, or (a missile fired by a slowed monster on that one's tic) from the monster's own number. Own tic n with
+  n % 4 == 0 falls on the first tic of a run (a multiple of 4 of level.maptime), the others on the second. This
+  keeps Doom's homing: A_Tracer turns only when level.maptime is a multiple of 4, so a revenant's missile turns on
+  the same own tics as at full speed and flies the same path. Its tics are 3 to 5 apart, 4 on average.
+- **The order in a tic.** WorldTick (before the actors): what ran last tic is booked (own + 1, its step, the tic of
+  its next) and parked again, or let go for good (LetGo) if it has left the zone on its tic; then what is due is put
+  back. AjarSlowPass (a thinker in list STAT_DEFAULT + 20, ticked after the actors and the sector movers) calls
+  After: what has come into the zone (or stood there from the start) is taken and parked; a parked thing that is
+  out of the zone now (pushed out, or the zone switched off) or no longer of the Kind (dead and still) is let go;
+  the pictures are eased. A thing **spawned** in the zone is taken by WorldThingSpawned, which the engine calls
+  just before its first tic (PostBeginPlay, in its pass of fresh thinkers): it thinks that first tic at full speed
+  and is slow from the next. It must: a thing parked before its first tic never gets its PostBeginPlay nor any
+  handler's WorldThingSpawned (Ajar's own gives a monster its AjarSense and a missile its AjarShotWatch).
+- **Its picture** (Draw, DrawStep, Ease): a thing moving a whole step one tic in four would jump. Its drawn place
+  is eased from where its last step began to where it ended over the tics until its next step, by Actor.Prev (where
+  the renderer interpolates from) and Actor.WorldOffset (a drawn offset): Prev = to - d / span, WorldOffset = d *
+  ((k + 1) / span - 1), k tics after the step. So it is drawn moving every tic, up to one step behind where it is.
+  A step longer than 128 (EASE_MAX, a portal) is not eased. Its frames (sprites) change on its own tics only: a
+  quarter of the pace, by themselves.
+- **Its sounds**: after each of its tics the pitch of its sound channels 0..7 is set to 0.6 (SOUND_PITCH,
+  A_SoundPitch) where the engine still plays them. A sound started on its tic plays at the normal pitch for that
+  tic's start. Not heard: the tests run without sound.
+- **Switches** (netevent, for play by hand): `slow_off` switches the zone off and on (off: everything let go at
+  once), `slow_rough` draws slowed things where they are (they jump). The console says which.
+- **Save and load**: everything is in the handler's fields and the thinker lists, which are saved with the game.
+
+### What the ten points showed
+
+1. **Zone and factor: works, exact.** MODE 2 flies a rocket, a mancubus's shot and two revenant missiles through the
+   hall with the zone off and again with it on, and compares their steps: the rocket 54 of 54 the same, the fat
+   shot 54 of 54, the tracer fired on a tic it does not home 72 of 72, the one fired a tic later (it homes, 45
+   degrees) 71 of 71. The rocket's tics: 52 gaps, 3 to 5 tics, **4.000** on average. An imp spawned in the zone is
+   parked from its first tic (in STAT_INFO, solid, shootable); over 159 tics it thought on 40 and changed between
+   them 0 times. Walked into, it stops him (at y 293.24, the imp at 330); punched, 60 -> 50 and parked still; a
+   slowed rocket hurts it. The stillness was tried first and kept; nothing else was tried. **What it costs**: the
+   pass, 682 tics, 13.4 ms all told, **0.020 ms a tic** (73 taken, 1362 runs); the drawn rocket moves 4.00 to 6.67 a
+   tic (20 over 3 to 5 tics: its pace changes a little at each of its steps), at most 20 behind where it is. With
+   `slow_rough` (not eased) it jumps 20 every 3 to 5 tics: that is the jerkiness the easing takes away.
+2. **The player and Ajar's things: not slowed.** Walking 20 tics: 97.36 in the hall, 97.36 in the corridor. Four of
+   Ajar's things stand in the zone (RED among them), none taken; RED hung in 102 opens on 201 as ever.
+3. **The border: works.** A rocket from the corridor north: 12 tics before the hall, all full steps; 102 in it, a
+   step on 26; 11 after, all full steps; its speed 20 all the way (125 tics of 125). One fired inside (the caged
+   Cyberdemon's) steps on its first tic as ever (the tic it is fired) and is slow from the next: 5 steps in its
+   first 16 tics. The caged Cyberdemon is in the zone (parked); its rockets 96 and 96 tics apart (24 with the zone
+   off: **4.00 times**); it turned only on its own tics (0 changes between them); moved between its rockets, he is
+   aimed at where he is (the second rocket 0.00 degrees off him).
+4. **Hits are real: works.** Standing in a slowed rocket's path he is hit (2 hits, 210: the rocket and its burst).
+   Crossing its line at a run, 12 ways (0 to 3 tics after its step, 0, 20 or 40 ahead of it): hit exactly when it
+   made a step while he stood across its line, **12 of 12**; not hit when it made none, **3 of 12** (all at 2 tics
+   after its step). At full speed the same 12 crossings: hit 12 of 12.
+5. **Walked across a Mancubus's volley, ten runs.** He walks east along the lane (y 192) from x 600 to 1120, starting
+   16 r tics after the first pair (r 0..9; one volley, three pairs, each run): **2 hits in all (24, 40), 8 runs
+   without a hit**. The same at full speed (starting 4 r tics after): 3 hits (40, 24, 48), 7 without. So a volley
+   is no easier to walk through slowed in this lane: it is as dense, only later.
+6. **Led round the pillar, ten runs: 10 of 10 within 48 of the mark**, all within 16 (7, 10, 3, 13, 16, 10, 2, 12, 9,
+   9 from x 480 on the south wall). He starts at (440, 380) south of the Revenant's cage, leads it east of the
+   pillar and back west at 2.6 to 3.5 a tic (each run its own pace), waits at (480, 40) by the mark and steps east
+   when it is within 64. It turned 75 to 102 degrees on its way; he was hit in none. **Stepping west** instead
+   (along its line, it comes from the north-east) he was hit in 4 runs of 4. **Doom's chance**: a revenant missile
+   homes only if its A_Tracer falls on the tics it turns on, which a random 0..3 tics off its first state at its
+   spawn decides (as at full speed); of 28 fired 18 did not home and were fired again (he waits for one that does).
+7. **Outrun: works.** The Cyberdemon's rocket down the hall: fired at (-50, 256), landed at the east wall, 1333
+   away, **268 tics (7.7 s)**; at full speed 67. He runs from (1200, 256) out of the south-east doorway, round the
+   south corridor to the west end (-256, 256): there **174 tics** after it was fired, 94 before it landed; no hit.
+8. **RED in the rocket's path: works.** Hung 40 tics after the rocket was fired (it at x 150): in the hall 271 tics,
+   a step on 67; through the frame at 298, out of 201 at (1472, 770) heading south, its velocity (0, -20); after the
+   frame 52 tics, **52 full steps of 20**, not slowed (the corridor is not the zone) until it burst.
+9. **How it reads** (MODE 1, eleven views, see below).
+10. **Save and load: works.** Saved at 200 with a rocket in the hall (its own tic 121, 7 slowed), the rocket destroyed
+   and the zone switched off before the load; loaded: the rocket back, slowed, the zone on, 7 slowed; in the 41
+   tics from the load it stepped 11 times, every step 20, the pass ran 41 times, its own tics 124 -> 135.
+
+Checks (MODE=n, tools/smoke_SLOW_n.cfg, on the quick package): MODE 2 the zone `slowDone=1 checks=14 failed=0`;
+MODE 3 the border 7, 0; MODE 4 hits 3, 0; MODE 5 the volley 2, 0; MODE 6 led 1, 0; MODE 7 outrun 2, 0; MODE 8
+RED 3, 0; MODE 9 save and load 2, 0 (a third, before the load, is undone by it); MODE 1 views 0, 0. No script
+error or warning in any run. tools/mapcheck.py map_slow: 33 sectors, 13 things, 3 monsters, 0 problems.
+Regressions on the same package (with slow.zs, slowtest.zs, the mapinfo block and ajar.zs's line), each as PLAN.md's
+last counts: QUARTER MODE 3 `quarterDone=1 checks=8 failed=0`; QUARTER MODE 5 (RED and BLUE hung across held shots)
+`quarterDone=1 checks=12 failed=0`; MAP28 MODE 3 (the whole level walked) `returnDone=1 checks=82 failed=0`,
+`levelExited=1`.
+
+### What reads (MODE 1, read on the shots; not seen on the real machine)
+
+- From the south corridor (v01) the hall reads as another room: darker (160 against 192), blue-grey against the
+  corridor's warm grey, with a hard edge at the doorway. It says "a different place", not "slow": nothing in a still
+  says slow. RED's glow by its frame shows from the doorway.
+- The Cyberdemon in its cage (v02, v03; close, v09) behind the bars, the Mancubus in its (v10) over the lane. The
+  Cyberdemon's rocket in the hall (v04) side on, the Mancubus's shots at its cage's mouth (v04), the Revenant's
+  missile coming at the camera round the pillar (v05).
+- RED hung (v07) with the rocket on its way: its message centred ("The RED door opens where it always opens.").
+- The far side in the east corridor (v08): through it the hall and the Cyberdemon; the rocket out of it, seen from
+  behind, is a speck.
+- What looks wrong or weak: in a still a slowed thing looks like any other. In motion (not seen here: the shots are
+  stills) its frames change one tic in four while it glides every tic, so a monster walks like a slowed film and a
+  missile's flicker (the rocket's flame, the fat shot's) is slow: that is the point, but no one has watched it.
+  Black scorch marks of earlier bursts on the east wall by RED's frame. v11 (the west corridor) stands on a medikit
+  and shows little: a poor view, not a fault of the level.
+
+### Not tested
+
+- **Not played by hand**: the easing, the slowed frames and the sounds have not been watched or heard in motion; the
+  look on the real machine (GLES) is not checked. `MAP=SLOW ./run.sh`: he starts at the south-east doorway with the
+  fist; the three monsters wake when they see him (Doom's sight through the bars).
+- The sounds' lower pitch (SOUND_PITCH 0.6): set, not heard (the tests run without sound).
+- The player's own missiles slowed in the zone (they are missiles, so they are): not tested here (the fist only).
+- A slowed monster's melee, its pain and its death: they run as its other states do, one tic in four; measured only
+  for its walk and its attack (MODE 2, MODE 3), not one by one.
+- A monster half in the zone: by its middle only (FactorAt at its x, y); not tested at the edge.
+- Many slowed things: 7 at most here. The pass scans every thinking actor of the level each tic (the cost grows
+  with the level, not the zone).
+- A map with both the slow zone and the stillness (quarter.zs): both park in STAT_INFO and neither knows the other;
+  not to be put together without work.
+
+### What a level's room built on this must know
+
+- **What is slowed**: missiles, monsters (alive, or still falling), and their puffs, smoke and bursts, by their
+  middle. **Not**: the player, his weapon and its timing, hitscan (a zombie's, a chaingunner's, the player's: the
+  shot itself is instant; only the monster's aiming and its frames are slow), sector movers (doors, lifts,
+  crushers), Ajar's things (doors, frames, probes), items, barrels and other things that never change state, and
+  anything of the level's clock (ACS or ZScript timers, level.maptime) but A_Tracer, which the numbering keeps.
+- **It is exact**: a slowed thing does at a quarter exactly what it does at full speed, the same steps, the same
+  states, the same homing. So everything that is Doom's chance stays chance (a revenant's missile homes about
+  half the time or less, by the tic it was fired on).
+- **It is not a softer world**: slowed, a missile moves its whole step one tic in four and hits only on that tic. A
+  player crossing its line between its tics is not hit (at a run, 3 crossings of 12); one who stands in it is hit
+  as hard. A volley in a lane is as dense as at full speed (8 runs of 10 clean slowed, 7 of 10 at full speed): only
+  later. What the room gives the player is time: to see a shot coming, to run round (the corridor beat a rocket
+  across 1333 units by 94 tics), to lead a homing missile (10 of 10 to a mark), to hang a door in a shot's way.
+- **What crosses the border**: a missile from outside slows where its middle enters; one that leaves (through a
+  doorway or a door) is at full speed on the tic it is out; one fired inside makes its first step at full speed (on
+  the tic it is fired) and is slow from the next. A slowed thing that a door throws out of the zone runs at once.
+- **A slowed monster is solid and shootable** and can be fought; its pain and death run at a quarter. It stops the
+  player as ever, so a slowed monster in a doorway blocks it for four times as long.
+- **The zone is sectors with a tag** (AjarSlow: args tag, factor); the tint and the light are the map's (here the
+  surfaces 0xB4C8FF, light 160 against 192): give it an edge the player sees. The factor is any whole number; only
+  4 is tested (the homing rule assumes it: with another factor homing missiles do not keep their path).
+- **What it costs**: about 0.02 ms a tic for a handful of slowed things here, plus a scan of every thinking actor
+  each tic. The picture is eased (drawn up to one step behind); `slow_rough` shows it raw.
+- **Hold-ups**: one handler per map (AjarSlowZone in MAPINFO's EventHandlers); not with the stillness on the same
+  map; editor number 20430.
