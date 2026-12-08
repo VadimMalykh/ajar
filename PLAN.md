@@ -47246,3 +47246,147 @@ act. The limit: 3.
    0:10) one self mans both and two goes are enough. A post left early; the lever thrown late so that go 1's self
    has no bridge (the universe ends by the watch that is built); come to a post late (the figure is there);
    touching a figure.
+
+## The manned room lab (built 2026-12-08)
+
+Map CREW ("Ajar: the manned room lab"), `MAP=CREW ./run.sh`. Built by Claude on Opus in the task `crew-lab` to
+"The manned room lab (map CREW): what it has to show" above. Files: `tools/map_crew.py` (the map; its walks are
+asserted), `src/zscript/crew.zs` (the rules; its header is the map contract), `src/zscript/crewtest.zs` (the tests),
+`tools/smoke_CREW_{1,3..8}.cfg`, the translation `AjarLater` in `src/trnslate.txt`. Editor numbers: 20440
+AjarCrewRoom, 20441 AjarPost, 20442 AjarCrewWay (20443 to 20449 free).
+
+**The room** (NOW only, no monsters, the fist only).
+- N (0,0)-(640,448), where the player lands.
+- The trench, y 448..768, floor -96. B1 (x 192..320) is a cause of two settings (tid 31, an AjarPdoxCause; floor
+  -80, then 0).
+- M, y 768..960. S2 (x 224..288) is on M's south edge.
+- The gallery, x 512..640 at 64, along the hall's east side. L1 and post 1 are at its middle. Its steps go down to
+  F at its south end.
+- The booth (368,976)-(448,1040), with P2 and post 2. Its door opens into a strip on F's west; a window looks onto
+  M.
+- F, y 976..1280. The way on W (an AjarCrewWay) is at its south.
+- The box lies east of the gallery; its door opens onto the gallery.
+- Time doors: on the gallery by post 1, in F's west wall, in the trench, and in N.
+- Walks (asserted, at 280 a second): box to post 1 0.5 s, box to post 2 1.2 s, post 1 to post 2 1.4 s.
+- Go 1 from N: B1 up at 0:06, S2 open at 0:08, through S2 at 0:09.
+- The gallery, its steps and the booth cannot be reached from N (asserted).
+- The room has an AjarPdoxRoom too. It puts the cause back at each go, has an earlier self's throw done again, and
+  keeps the watch on the earlier selves' floors.
+
+**What was built, point by point.**
+1. **The limit.** AjarCrewRoom's args: the fight, the limit (3), the way on's tag, and 1 for the fist only.
+   - The first line says "This minute holds three of you, no more. This is go 1 of 3."
+   - Each go's line reads "Go n of 3."; the last adds "It is the last this minute holds."
+   - The go and the limit also stand at the screen's top right (`AjarCrewHud`): gold, orange on the last go, red
+     once the room is full.
+   - When the last go enters the box, the box's door stays shut and the box says "This minute holds no more of
+     you." The go runs on with the player in the box; only the plate that forgets is left. Nothing ends.
+2. **AjarPost**: args (fight, from, to, the tid of its act, the second of its act). Its spot is within 28 of its
+   middle and 4 of its floor; its angle is the way the one who mans it faces. Posts are numbered in the order of
+   their times.
+3. **The figure** (AjarCrewFigure, an AjarGhost).
+   - It comes at the post's first tic if no real self is on the spot. A real self is the player in the hall, or an
+     earlier self whose record is still running.
+   - It is drawn with the player's green turned pale steel blue (AjarLater). It stands on the spot's middle until
+     the post's last tic, then is gone. It does not walk in or out.
+   - Its act: a cause's lever is thrown only if the cause is at the setting the room had when first come into;
+     otherwise the figure mimes and nothing happens. Anything else is Activate()d. The act makes a click, and the
+     figure's arm is up for ten tics.
+   - It presses plates (a plate counts AjarGhost by class).
+   - Touching it, once the player has been clear of it in this go, is the paradox: "You touched your later self.",
+     with the paradox lab's ending.
+   - The first figure in sight (in the line of sight, within 40 degrees of the view) brings "That is you, later. /
+     You have still to be there.", once per level.
+4. **Paid.** A post is paid when a real self holds it at its first tic and at every tic to its last.
+   - A self that steps off once has LEFT the post for this go. It is said once: "You left the post at 0:09, and it
+     is kept until 0:12. / In this go nobody holds it to the end."
+   - When an earlier self does it again, the line is "Your earlier self left ...".
+   - Standing on the post again changes nothing.
+5. **AjarCrewWay** (an AjarShutter whose Wants() is the posts).
+   - It opens once every post is paid in this go, and stays open for good once the room is left by it.
+   - Come up to while shut (within 96), it says why, once each time: "Not yet: two posts are still held by somebody
+     you have still to be." (or "one post is"). Otherwise "Not yet: one post was left before its time was out.";
+     otherwise "Not yet: a post's time is not out."
+6. **The plate that forgets** puts the player back where the room was first come into, with the place and angle
+   kept from the first tic they stood in it. The box's door is open again, and it is go 1 of 3.
+7. **The tests**: below.
+
+**Hooks in shared files** (one line each).
+- plate.zs:
+  - BeginGoes: `CrewBegin()`.
+  - GoesTick: `!CrewRefuse(mo)` before NextGo, and `CrewTick(mo); if (paradox) return;` after PdoxTick.
+  - NextGo: `CrewNextGo(killed)`.
+  - EndGoes: `CrewEnd()`.
+  - Anew: `CrewAnew(mo, PdoxAnew(mo))`.
+- No hooks in pdox.zs, paradox.zs, goes.zs or time.zs.
+- Other shared files: two includes in src/zscript.zs; the map and a DoomEdNums block in src/mapinfo.txt; one import
+  in tools/build.py; one translation in src/trnslate.txt.
+
+Every rule is behind an AjarCrewRoom with the room's fight number, so PDOX, PLATE, MAP32 and MAP34 run as before.
+
+**Tests.** Run as `MAP=CREW MODE=n tools/smoke.sh`. The package was a quick one: main's built package, with this
+task's ZScript, the map and the mapinfo block swapped in. No script errors or warnings in any run.
+- MODE 3, the walk-through: 29 checks, failed 0.
+  - Go 1 crosses on the figures' work: B1 thrown at 0:05, P2 pressed, through at 0:09. The way on refuses it with
+    "two posts".
+  - Go 2 mans post 1 and throws the lever. Post 2's figure is there, and the way on says "one post".
+  - Go 3 mans post 2, while go 2's self holds and throws again. All posts are paid at 0:16, W opens, and the level
+    is left.
+- MODE 4, the limit: 6 checks, failed 0. Go 2 of 3 and go 3 of 3; a fourth go is refused and the box's door stays
+  shut. The plate that forgets puts the player back at (256,64) facing 90, and the next go is "Go 2 of 3" with the
+  door open.
+- MODE 5, one self and two posts: 11 checks, failed 0. The second setting is set by the test: post 1 until 0:07,
+  post 2 from 0:10. Post 1 to post 2 takes until 0:08.4, and two goes are enough.
+- MODE 6, a post left early: 5 checks, failed 0. Left at 0:09: said once, not paid, the way shut, standing on it
+  again changes nothing. In go 3 the earlier self leaves it too, said as "Your earlier self left".
+- MODE 7, the lever thrown late: 3 checks, failed 0. Go 2 holds post 1, so there is no figure and no throw at
+  0:05. Go 1's self comes to B1 still down at 0:06.9, and the universe ends ("You changed the past ...").
+- MODE 8, come late, then touch: 5 checks, failed 0.
+  - The player is at the gallery at 0:04; the figure is there and throws in go 2.
+  - The post is not go 2's.
+  - The player walks into the figure: "You touched your later self." at 0:05.9.
+- MODE 1, the views:
+  1. The room from N, with both figures.
+  2. The box at the start of go 2.
+  3. Post 2's figure through the booth's window, from M.
+  4. Post 1's figure on the gallery beside go 1's earlier self.
+- Regression, no check failed:
+  - PDOX MODE 3: 27 checks.
+  - PDOX MODE 8: 12 checks.
+  - PLATE MODE 3: 33 lines =1.
+  - MAP32 MODE 3: 79 lines =1, levelExited.
+  - MAP34 MODE 3: 100 checks, levelLeft stage 6, levelExited.
+
+**Decided in the build** (not in the specification).
+- The figure appears and vanishes on the spot; it is not seen to walk there.
+- A figure throws a lever only from the room's first setting. It acts for a self who has still to come, in a go
+  that is as the room was when first come into.
+- LEFT holds for the go: once left, the post stays unpaid in this go even if stood on again, and no figure comes.
+- The second setting of point 7 is set by the test (MODE 5), not built as a second map.
+- A go entered by being killed (shut.zs GoesKilled, NextGo) is not held to the limit. The lab has no monsters; a
+  level's room with monsters needs the refusal there too.
+
+**Reads wrong** (MODE 1's views).
+- The figures and the earlier selves hold the rifle of Doom's player sprite in a room where the player has only
+  his fist.
+- From N the two figures are small and far off. Post 2's is seen only through the booth's window, from M; from F
+  the booth's walls hide it.
+- The HUD's "go n of 3" stands in the top right corner, where the test lines also run (the tests only).
+
+**For a level's room built on this** (the rig in MAP34).
+- **Posts**: any number per room, and several rooms per map (by fight number). The way on's line names numbers up
+  to nine in words. Posts are numbered by time only for the tests; the rules do not depend on the order.
+- **Acts other than a lever**: args[3] may be the tid of anything. A then.zs cause is set one step on, from the
+  room's first setting only. Anything else is Activate()d with the figure as activator, every go the figure comes
+  (a door, a script thing). It is not guarded against the room's state, so an act that is not a cause must be safe
+  to do again. A post with no act holds a plate by standing on it.
+- **A post THEN, its figure seen through a clocked doorway**: not tested, since the lab is NOW only.
+  - A real self counts on the spot only if `Where()` puts it in the room's hall (k == fight, b == 0). A post in the
+    THEN copy needs the hall's zone to cover that copy.
+  - The figure is an ordinary actor spawned at the post's place, so a line portal should draw it like any other
+    actor.
+  - A figure's throw of a cause goes through then.zs `SetCause` as a lever's does, so NOW's sectors should move.
+  - All three need a lab or the version's own test.
+- **Two selves leaving the box at once**: nothing here touches that (paradox.zs as before).
+- **The crew board** (six lamps) is not built; the post states it would read are `AjarPost.state` (BEFORE,
+  FIGURE, HELD, LEFT, PAID, GONE).
