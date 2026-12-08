@@ -8,25 +8,32 @@
 //     lower than the pad was; the ring wears the pit's flat and special); once its floor is within a step of the ledges
 //     (-24) the pad no longer teleports: the way is on foot, the pad wears the pit's flat, laid as the pit's (its own
 //     panning, which lays id's teleporter flat whole on it, goes). The same at both times.
-//   * The Chasm at war at both hours, one place (PLAN.md, "MAP27: The Chasm at war at both hours, one place (built
-//     2026-12-06)"). The Chasm is sewn in twice (AFTER's copy and the eve's, the same: id's tenants, items, nukage,
-//     lava, secret and lines; tools/map_vacant.py chasm), and the two are kept in step here as one place (OnePlace):
-//     - the live copy is the one at the player's time (he is in it, or in the house at that time, where its door
-//       leads); the other is held: its tenants dormant (Deactivate; woken again, Activate, when it is live, those this
-//       handler put to sleep and no others), each standing where its twin stands, as its twin faces, with its twin's
-//       health; at the switch the copy coming live takes the other's tenants' state (awake, after whom);
-//     - a tenant killed in either copy is killed in the other where it stands (its kill counted once: the eve's tenants
-//       do not count, ClearCounters at load; killed by the player, the twin's death is his too);
-//     - an item taken in either is gone from the other (the eve's do not count; one that counts AFTER taken on the
-//       eve counts for him);
-//     - the sectors id's lines raise (the pits, 62) stand at the higher of the two copies' floors, with its flat and
-//       its damage; a line of id's spent in one is spent in the other;
+//   * The Chasm at war at both hours, on our clock (PLAN.md, "MAP27: The Chasm at war at both hours, one place (built
+//     2026-12-06)", and Vadim's decision of 2026-12-08 after his play: The Chasm shares our clock). The Chasm is sewn
+//     in twice (AFTER's copy and the eve's, the same: id's tenants, items, nukage, lava, secret and lines;
+//     tools/map_vacant.py chasm). The eve's copy is The Chasm ten years before AFTER's, as the house is: what is done
+//     in it on the eve is so AFTER, and nothing done AFTER reaches back to the eve (Forward, each tic):
+//     - each copy's tenants live by themselves as id's ambush monsters at both hours, whichever hour the player is in:
+//       nothing is put to sleep, woken, moved, turned, healed or given a target here;
+//     - a tenant that dies on the eve (any death) is not alive AFTER: its twin AFTER (alive, or a fresh corpse) is
+//       taken away unseen and unheard, and in its place lies ONE old corpse of then.zs's kind (AjarThenCorpse, made
+//       by then.zs's OldCorpse) at the twin of the spot where the eve's corpse comes to rest (followed each tic: a
+//       cacodemon falls, perhaps into a pit). One that leaves no corpse (a lost soul) leaves none AFTER. Its kill
+//       counts once: the eve's tenants do not count (ClearCounters at load); a twin alive AFTER is counted for the
+//       player at the eve's death, one already dead AFTER is not counted again;
+//     - a tenant that dies AFTER changes nothing on the eve (it is alive there, ten years earlier);
+//     - an item taken on the eve is gone AFTER (one that counts AFTER counted for him); one taken AFTER stays on the
+//       eve (it lay there ten years before: a player can take both, which is accepted);
+//     - a sector id's lines raise (the pits, 62) stands AFTER at the higher of its own floor and the eve's twin's
+//       (with the higher one's flat, special and damage); the eve's is never raised by AFTER's. A line of id's spent
+//       on the eve is spent AFTER; one spent AFTER leaves the eve's as it is;
 //     - id's secret (sector 62) counts once: the eve's is no secret at load, and standing in it on the eve finds AFTER's.
 //     Its tenants do not leave it: its door's far side and the far doorway's frame block monsters (map_vacant.py), and
 //     AjarSense does not lead one in it through any door (KeepsIn, enemies.zs). Doom's doors' sight and shots cross as
-//     before. then.zs's company (a monster of the eve as an old corpse AFTER) is not for The Chasm's (NoCompany).
-//     holdAll (the tests, map27test.zs: id's monsters held still in every mode but the war's): nothing put to sleep or
-//     woken here.
+//     before. then.zs's company does not take The Chasm's living tenants (NoCompany): a tenant alive on the eve is
+//     alive AFTER as its own twin, not an old corpse; the only old corpses there are those made here at an eve death.
+//     holdAll (the tests, map27test.zs: id's monsters held still in every mode but the war's): the tests hold them
+//     themselves; nothing here puts any to sleep.
 // (Monster Condo's two guarded switches, 727 and 804, went with that house, 2026-12-05.)
 // Music: AFTER by place (classic.zs): the house D_ROMER2 (hinge.zs SetThenMusic, and its pieces' own: map_vacant.MUSIC),
 // The Chasm D_THEDA3 (MAP24's own), with the usual wait; the eve AJM_EMY3 everywhere (then.zs BEFORE_MUSIC).
@@ -92,7 +99,7 @@ class Map27 : EventHandler
 	static void FloorTo(Sector s, double z) { s.MoveFloor(4096, s.floorplane.PointToDist(s.centerspot, z), -1, 1, false, true); }
 	override void WorldTick()
 	{
-		OnePlace();
+		Forward();
 		for (int k = 0; k < 6; k++)
 		{
 			int dt = k < 3 ? 0 : EVE_TAGS, j = k % 3;
@@ -117,26 +124,25 @@ class Map27 : EventHandler
 		}
 	}
 
-	// --- The Chasm at war at both hours, one place (the head of this file) -------------------------------------------
+	// --- The Chasm at war at both hours, on our clock (the head of this file) -----------------------------------------
 	const AFTER_T = AjarThen.T_THEN;    // MAP27's AFTER (AjarHinge.AFTER)
 	const EVE_T = AjarThen.T_BEFORE;    // ... the eve (AjarHinge.EVE)
-	bool holdAll;                       // (the tests: id's monsters held still by them; nothing put to sleep or woken here)
-	int live;                           // the live copy: 0 AFTER's, 1 the eve's
-	bool liveKnown;                     // (not before the first tic)
+	bool holdAll;                       // (the tests: id's monsters held still by them; nothing here puts any to sleep)
 	Array<Actor> monA, monE;            // the tenants, by pair: AFTER's, the eve's twin (the same kind at the same place)
-	Array<int> slept;                   // per pair: 1 AFTER's put to sleep here, 2 the eve's, 0 neither
+	Array<AjarThenCorpse> oldA;         // per pair: the old corpse AFTER of the eve's tenant, once it died (null before)
 	Array<Actor> itemA, itemE;          // the items, by pair
 	Array<Sector> secA, secE;           // the sectors id's lines raise (the pits, 62), by pair
 	Array<Line> lineA, lineE;           // id's lines that raise them, by pair
 	Array<Sector> secretA, secretE;     // id's secret, by pair (the eve's no secret from the load)
-	int switches, twinKills, twinTakes, twinRaises, twinSpent, twinSecrets;     // (the tests) what was kept in step
+	int twinKills, twinTakes, twinRaises, twinSpent, twinSecrets;     // (the tests) what the eve carried forward
 	clearscope static bool Vacant() { return level.mapname ~== "MAP27"; }
 	clearscope static int Copy(Sector s) { int k = s ? s.GetUDMFInt('user_piece') : 0; return k == CHASM_AFTER ? 0 : k == CHASM_AFTER + 1 ? 1 : -1; }
 	// a tenant (or an item) of The Chasm: which copy it is in, -1 none
 	clearscope static int CopyOf(Actor a) { return a && a.CurSector ? Copy(a.CurSector) : -1; }
 	static Vector2 Twin(Vector2 p, int k) { return p + (k ? -SHIFT : SHIFT, 0); }        // (from copy k to the other)
 
-	// then.zs's company does not take The Chasm's tenants (a place, not a time: no old corpse AFTER of one on the eve)
+	// then.zs's company does not take The Chasm's living tenants: a tenant alive on the eve is alive AFTER as its own
+	// twin, not an old corpse (an eve death makes its old corpse here, WorldThingDied)
 	static bool NoCompany(Actor a)
 	{
 		if (!Vacant() || !a) return false;
@@ -172,7 +178,7 @@ class Map27 : EventHandler
 				if (!y || y.GetClass() != x.GetClass() || (y.pos.xy - p).Length() > 1) continue;
 				b[j] = null;
 				y.ClearCounters();
-				if (x.bIsMonster) { monA.Push(x); monE.Push(y); slept.Push(0); }
+				if (x.bIsMonster) { monA.Push(x); monE.Push(y); oldA.Push(null); }
 				else { itemA.Push(x); itemE.Push(y); }
 				break;
 			}
@@ -212,121 +218,99 @@ class Map27 : EventHandler
 			}
 		}
 		if (CVar.GetCVar("ajar_autotest").GetInt())
-			Console.Printf("AJARTEST info The Chasm, one place: %d tenants and %d items paired, %d sectors id's lines raise, %d of their lines, %d secret", monA.Size(), itemA.Size(), secA.Size(), lineA.Size(), secretA.Size());
+		{
+			string keys = "";
+			for (int i = 0; i < itemA.Size(); i++) if (itemA[i] is "Key") keys = keys .. itemA[i].GetClassName() .. " ";
+			Console.Printf("AJARTEST info The Chasm, on our clock: %d tenants and %d items paired (keys among them: %s), %d sectors id's lines raise, %d of their lines, %d secret", monA.Size(), itemA.Size(), keys == "" ? "none" : keys, secA.Size(), lineA.Size(), secretA.Size());
+		}
 	}
 
 	static bool Gone(Actor x) { return !x || (x is "Inventory" && Inventory(x).owner); }
 	static bool Dead(Actor x) { return !x || x.health <= 0; }
-	void Sleep(Actor x, int i, int bit)
-	{
-		if (holdAll || Dead(x)) return;
-		if (!x.bDormant) { x.Deactivate(null); x.bDormant = true; slept[i] |= bit; }
-		if ((slept[i] & bit) && x.tics != -1) x.tics = -1;          // (AjarSense may set a state on a dormant monster)
-		x.vel = (0, 0, 0);
-	}
-	void Wake(Actor x, Actor was, int i, int bit)
-	{
-		if (holdAll || Dead(x)) return;
-		if (slept[i] & bit) { x.bDormant = false; x.Activate(null); x.tics = 1; slept[i] &= ~bit; }
-		if (!was || was.bDormant) return;
-		// it takes its twin's state: awake, after whom (a tenant after a tenant: after that one's twin here)
-		Actor tg = was.target;
-		if (tg)
-		{
-			int j = monA.Find(tg), k = monE.Find(tg);
-			if (j < monA.Size()) tg = monE[j]; else if (k < monE.Size()) tg = monA[k];
-		}
-		x.target = tg;
-		if (tg && x.SeeState && x.InStateSequence(x.CurState, x.SpawnState)) x.SetState(x.SeeState);
-	}
-	// kill x where it stands (its twin died): by the player, if he killed the twin
-	void KillTwin(Actor x, Actor by)
-	{
-		if (Dead(x)) return;
-		x.bDormant = false;
-		x.DamageMobj(null, by && by.player ? by : null, x.health, 'None', DMG_FORCED | DMG_THRUSTLESS | DMG_NO_ARMOR);
-		twinKills++;
-	}
+
+	// A tenant that dies on the eve is not alive AFTER: its twin AFTER, alive or a fresh corpse, is taken away (no
+	// death of it AFTER, seen or heard), counted for the player if it was alive (once), and its old corpse lies AFTER
+	// (then.zs's, made as for a monster that died at an earlier time; none for a monster that leaves no corpse). A
+	// tenant that dies AFTER changes nothing on the eve.
 	override void WorldThingDied(WorldEvent e)
 	{
 		if (!Vacant() || !e.Thing) return;
-		Actor by = e.Inflictor;                              // (the killer, or its missile: then whose it is)
-		if (by && !by.player && by.target && by.target.player) by = by.target;
-		int i = monA.Find(e.Thing), j = monE.Find(e.Thing);
-		if (i < monA.Size()) { Actor y = monE[i]; if (!Dead(y)) { y.SetOrigin((Twin(e.Thing.pos.xy, 0), e.Thing.pos.z), false); KillTwin(y, by); } }
-		else if (j < monE.Size()) { Actor y = monA[j]; if (!Dead(y)) { y.SetOrigin((Twin(e.Thing.pos.xy, 1), e.Thing.pos.z), false); KillTwin(y, by); } }
+		int j = monE.Find(e.Thing);
+		if (j >= monE.Size()) return;
+		Actor y = monA[j];
+		if (y)
+		{
+			if (y.health > 0 && y.bCountKill)
+			{
+				level.killed_monsters++;
+				let mo = players[consoleplayer].mo;
+				if (mo && mo.player) mo.player.killcount++;
+				y.bCountKill = false;
+			}
+			y.Destroy();
+			monA[j] = null;
+		}
+		twinKills++;
+		let th = AjarThenHandler.Get();
+		if (!oldA[j] && th && th.when) oldA[j] = th.OldCorpse(e.Thing, null, AFTER_T);
 	}
 
-	void OnePlace()
+	// each tic: what was done on the eve is so AFTER, never the other way
+	void Forward()
 	{
 		if (!Vacant() || !monA.Size() && !itemA.Size() && !secA.Size()) return;
-		let th = AjarThen.Find();
 		let mo = players[consoleplayer].mo;
-		if (!th || !mo) return;
-		int now = th.TimeOf(mo.pos.xy) == EVE_T ? 1 : 0;
-		if (!liveKnown || now != live)
+		if (!mo) return;
+		// an old corpse AFTER lies at the twin of the spot where the eve's corpse is (it falls, it slides, it rides a pit),
+		// on the floor the eve's lies on (its floorz: a corpse half over a pit lies on the ledge), or AFTER's floor there
+		// where that is higher (a pit raised AFTER and not on the eve)
+		for (int i = 0; i < oldA.Size(); i++)
 		{
-			// the copy coming live takes the other's tenants' state
-			for (int i = 0; i < monA.Size(); i++)
-			{
-				Actor x = now ? monE[i] : monA[i], was = now ? monA[i] : monE[i];
-				if (!liveKnown) was = null;
-				Wake(x, was, i, now ? 2 : 1);
-			}
-			if (liveKnown) switches++;
-			live = now;
-			liveKnown = true;
+			let c = oldA[i];
+			Actor e = monE[i];
+			if (!c || !e) continue;
+			Vector2 p = Twin(e.pos.xy, 1);
+			Sector s = level.PointInSector(p);
+			double z = max(e.floorz, s.floorplane.ZAtPoint(p));
+			if ((c.pos.xy - p).Length() > 0.01 || abs(c.pos.z - z) > 0.01) c.SetOrigin((p, z), false);
 		}
-		for (int i = 0; i < monA.Size(); i++)
-		{
-			Actor x = live ? monE[i] : monA[i], y = live ? monA[i] : monE[i];
-			if (Dead(x) || Dead(y))                         // (a death is kept in step at once: WorldThingDied)
-			{
-				if (x && y && Dead(x) && Dead(y) && (y.pos - (Twin(x.pos.xy, live), x.pos.z)).Length() > 0.01) y.SetOrigin((Twin(x.pos.xy, live), x.pos.z), false);   // (the corpse where it slid)
-				continue;
-			}
-			Vector3 p = (Twin(x.pos.xy, live), x.pos.z);
-			if ((y.pos - p).Length() > 0.01) y.SetOrigin(p, false);
-			y.angle = x.angle;
-			if (y.health != x.health) y.health = x.health;
-			Sleep(y, i, live ? 1 : 2);
-		}
+		// an item taken on the eve: gone AFTER (one that counts AFTER counted for him); one taken AFTER stays on the eve
 		for (int i = 0; i < itemA.Size(); i++)
 		{
-			bool ga = Gone(itemA[i]), ge = Gone(itemE[i]);
-			if (ga == ge) continue;
-			Actor left = ga ? itemE[i] : itemA[i];
-			if (ge && itemA[i] && itemA[i].bCountItem)
+			if ((!itemA[i] && !itemE[i]) || !Gone(itemE[i])) continue;      // (both null: done with; the eve's still lies there)
+			Actor x = itemA[i];
+			if (!Gone(x))
 			{
-				// taken on the eve: AFTER's counted for him
-				level.found_items++;
-				if (mo.player) mo.player.itemcount++;
-				itemA[i].ClearCounters();
+				if (x.bCountItem)
+				{
+					level.found_items++;
+					if (mo.player) mo.player.itemcount++;
+					x.ClearCounters();
+				}
+				x.Destroy();
+				twinTakes++;
 			}
-			if (left) left.Destroy();
-			if (ga) itemE[i] = null; else itemA[i] = null;
-			twinTakes++;
+			itemA[i] = null;
+			itemE[i] = null;
 		}
+		// the sectors id's lines raise: AFTER's at the higher of its own floor and the eve's (its flat, special and damage)
 		for (int i = 0; i < secA.Size(); i++)
 		{
 			Sector a = secA[i], b = secE[i];
 			double za = a.floorplane.ZAtPoint(a.centerspot), zb = b.floorplane.ZAtPoint(b.centerspot);
-			if (abs(za - zb) < 0.01) continue;
-			Sector hi = za > zb ? a : b, lo = za > zb ? b : a;
-			FloorTo(lo, max(za, zb));
-			if (lo.GetTexture(Sector.floor) != hi.GetTexture(Sector.floor)) lo.SetTexture(Sector.floor, hi.GetTexture(Sector.floor));
-			lo.special = hi.special;
-			lo.damageamount = hi.damageamount;
-			lo.damagetype = hi.damagetype;
-			lo.damageinterval = hi.damageinterval;
-			lo.leakydamage = hi.leakydamage;
+			if (zb <= za + 0.01) continue;
+			FloorTo(a, zb);
+			if (a.GetTexture(Sector.floor) != b.GetTexture(Sector.floor)) a.SetTexture(Sector.floor, b.GetTexture(Sector.floor));
+			a.special = b.special;
+			a.damageamount = b.damageamount;
+			a.damagetype = b.damagetype;
+			a.damageinterval = b.damageinterval;
+			a.leakydamage = b.leakydamage;
 			twinRaises++;
 		}
+		// a line spent on the eve is spent AFTER
 		for (int i = 0; i < lineA.Size(); i++)
-		{
-			Line a = lineA[i], b = lineE[i];
-			if ((a.special == 0) != (b.special == 0)) { if (a.special) a.special = 0; else b.special = 0; twinSpent++; }
-		}
+			if (lineE[i].special == 0 && lineA[i].special != 0) { lineA[i].special = 0; twinSpent++; }
 		for (int i = 0; i < secretA.Size(); i++)
 		{
 			Sector a = secretA[i], b = secretE[i];
