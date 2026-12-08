@@ -85,7 +85,8 @@ class AjarHatchEye : Inventory
 	Vector2 img;               // where the player appears through it
 	int till;
 	double ownRange;
-	bool on;
+	double ownSpeed;
+	bool on, held;
 	int fired;                 // (the tests) attacks started while aiming
 
 	Default
@@ -152,10 +153,19 @@ class AjarHatchEye : Inventory
 		return true;
 	}
 
+	void Stand(bool on)
+	{
+		if (on == held || !owner) return;
+		held = on;
+		if (on) { ownSpeed = owner.speed; owner.speed = 0; }
+		else owner.speed = ownSpeed;
+	}
+
 	void Release()
 	{
 		if (!on) return;
 		on = false;
+		Stand(false);
 		if (owner)
 		{
 			owner.meleerange = ownRange;
@@ -185,6 +195,8 @@ class AjarHatchEye : Inventory
 		}
 		if (!AjarHatch.HatchLine(level.lines[src]) || !Place()) { Release(); return; }
 		owner.meleerange = -10000;
+		// at the hatch's mouth (as near the mark as its box lets it come) it stands, and only turns and fires
+		Stand((owner.pos.xy - aim.pos.xy).Length() <= owner.radius + 16 + 8);
 		if (owner.MissileState && owner.InStateSequence(owner.CurState, owner.MissileState) && owner.tics == owner.CurState.tics) fired++;
 	}
 

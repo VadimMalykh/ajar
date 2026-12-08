@@ -297,7 +297,8 @@ class HatchTest : EventHandler
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
 			while (a = Actor(mi.Next())) if (a.bIsMonster && a.health > 0) cellOwn.Push(a);
-			mo.player.cheats |= CF_GODMODE;
+			// (MODE 4: buddha, so that what hurts him through the hatch is counted, WorldThingDamaged)
+			mo.player.cheats |= mode == 4 ? CF_BUDDHA : CF_GODMODE;
 			if (mode != 4) mo.player.cheats |= CF_NOTARGET;
 			Info("start " .. Where(mo) .. "; " .. DoorS(hatch) .. "; " .. DoorS(red) .. String.Format("; %d monsters", cellOwn.Size()));
 			if (mode == 2 || mode == 3) ClearOwn();
@@ -1008,6 +1009,23 @@ class HatchTest : EventHandler
 		return n;
 	}
 	Actor demonOwn;
+	int shots;
+	// a real shot: the weapon in hand fired through its own states (as the fire key does), when it is ready
+	bool Fire(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		if (!pp || !pp.player.ReadyWeapon || !(pp.player.WeaponState & WF_WEAPONREADY)) return false;
+		pp.FireWeapon(null);
+		shots++;
+		return true;
+	}
+	string Fight()
+	{
+		string r = String.Format("%d alive, %d shots, weapon %s", Alive(), shots, players[consoleplayer].ReadyWeapon ? players[consoleplayer].ReadyWeapon.GetClassName() : 'none');
+		for (int i = 0; i < cellOwn.Size(); i++) if (cellOwn[i]) r = r .. String.Format("; %s %d %s eye %d", cellOwn[i].GetClassName(), cellOwn[i].health, Where(cellOwn[i]),
+			cellOwn[i].FindInventory("AjarHatchEye") && AjarHatchEye(cellOwn[i].FindInventory("AjarHatchEye")).on);
+		return r;
+	}
 	int demonNear, demonCross, fightStart;
 	Vector2 demonWas;
 	void TheWalk(Actor mo)
@@ -1038,11 +1056,13 @@ class HatchTest : EventHandler
 				if ((demonOwn.pos.xy - demonWas).Length() > 96 || Region(demonOwn) != "cell") demonCross++;
 				demonWas = demonOwn.pos.xy;
 			}
+			if (tt % 70 == 0) Info(String.Format("waiting %d: ", tt) .. Fight());
 			if (tt == 419) Check("demonAtTheHatchTenSeconds", demonOwn && demonOwn.health > 0 && demonNear >= 350 && demonCross == 0 && Region(mo) == "hall",
 				String.Format("near the hatch %d tics of 420, crossings %d; %s; hurt %d", demonNear, demonCross, Where(demonOwn), 100 - mo.health));
 		}
 		// kill the three through the hatch: aim at whichever is seen through it, fire
-		if (At()) fightStart = tic;
+		// (with the shotgun: the rockets on the floor of the hall end it in two shots, before an imp has fired)
+		if (At()) { fightStart = tic; mo.A_SelectWeapon("Shotgun"); hurtBy.Clear(); }
 		if (Seg(1400))
 		{
 			Actor best;
@@ -1062,28 +1082,31 @@ class HatchTest : EventHandler
 			{
 				Vector2 img = AjarSight.ImageThrough(a, b, best.pos.xy);
 				mo.angle = VectorAngle(img.x - mo.pos.x, img.y - mo.pos.y);
-				Keys(0, BT_ATTACK);
+				Fire(mo);
 			}
-			else
-			{
-				Keys();
-				mo.angle = InAngle(101) + 180;
-			}
+			else mo.angle = InAngle(101) + 180;
+			if (tt % 70 == 0) Info(String.Format("fight %d: ", tt) .. Fight());
 			if (!Alive() || tt == 1399)
 			{
 				Keys();
-				Check("killedTheThreeThroughTheHatch", !Alive() && Region(mo) == "hall" && RaisedAt(101), String.Format("%d alive after %d tics; %s", Alive(), tic - fightStart, Where(mo)));
+				Check("killedTheThreeThroughTheHatch", !Alive() && Region(mo) == "hall" && RaisedAt(101), String.Format("%d alive after %d tics, %d shots; %s", Alive(), tic - fightStart, shots, Where(mo)));
+				int imp = 0, zom = 0, other = 0;
+				for (int i = 0; i < hurtBy.Size(); i++) if (hurtBy[i].Left(7) == "DoomImp") imp++; else other++;
+				string f = "";
+				for (int i = 0; i < cellOwn.Size(); i++) if (cellOwn[i]) { let e = AjarHatchEye(cellOwn[i].FindInventory("AjarHatchEye")); f = f .. String.Format(" %s %d,", cellOwn[i].GetClassName(), e ? e.fired : -1); }
+				Info(String.Format("the fight: the player hurt %d times through the hatch by imps, %d by others; attacks begun while aiming through it:%s", imp, other, f));
 				Cut();
 			}
 		}
 		// the target, with the pistol (its first shot goes true)
 		if (At()) { mo.A_SelectWeapon("Pistol"); Vector2 p = Off(101, 64); Pose(mo, p.x, p.y, InAngle(101) + 180); }
-		if (Seg(30) && tt == 29) Keys(0, BT_ATTACK);
-		if (Seg(4) && tt == 3) Keys();
+		if (Seg(30)) { }
+		if (Seg(40)) { if (tt == 0) took = false; if (!took) took = Fire(mo); }
 		if (Seg(60) && tt == 59)
 		{
 			let ti = ThinkerIterator.Create("AjarTarget");
 			AjarTarget t = AjarTarget(ti.Next());
+			Info("the pistol: " .. Fight());
 			Check("targetShotThroughTheHatch", t && t.done && level.PointInSector((776, 256)).CenterCeiling() > 100, String.Format("ceiling %.0f", level.PointInSector((776, 256)).CenterCeiling()));
 		}
 		Go(mo, 700, 256, 120);
