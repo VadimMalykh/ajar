@@ -268,6 +268,7 @@ extend class AjarTimeHandler
 		PdoxBegin();                // pdox.zs: the paradox lab's rooms (nothing elsewhere)
 		if (atWin) Say("The fight is won, and its clock door stays: through it you are here again,\nas it is now, and every go of yours from now on with you.");
 		else Say("A door with a clock on it: through it you are here again,\nas you first came in, and every earlier go of yours with you.");
+		CrewBegin();                // crew.zs: a manned room's limit and posts (nothing elsewhere)
 	}
 
 	// A door in the player's hands as they first come in is, as at the first
@@ -295,7 +296,7 @@ extend class AjarTimeHandler
 		int k, b;
 		[k, b] = Where(mo.pos.xy);
 		if (k != fight || b < 0) { mo.bBuddha = false; EndGoes(); return; }       // out by a way that is not a time door
-		if (at == 0 && b > 0) NextGo(mo);
+		if (at == 0 && b > 0 && !CrewRefuse(mo)) NextGo(mo);      // (crew.zs: a manned room's last go stays in the box)
 		else if (at > 0 && b == 0) at = 0;
 		GoWatch(ot);
 		RecordTake(mo);
@@ -306,6 +307,7 @@ extend class AjarTimeHandler
 		GhostPresses();
 		PdoxTick(mo);               // pdox.zs: causes done again, the impossible place, credit (the paradox lab only)
 		if (paradox) return;
+		CrewTick(mo); if (paradox) return;      // crew.zs: the posts, their figures, the way on (a manned room only)
 		ot++;
 	}
 
@@ -404,6 +406,7 @@ extend class AjarTimeHandler
 		string first = goesWon ? "as when the fight was won" : "as when you first came in";
 		if (killed) Say(String.Format("You were killed. Go %d: it is %s,\nand you are here again.", takes.Size(), first) .. door);
 		else Say(String.Format("Go %d. It is %s,\nand your earlier selves do again what they did.", takes.Size(), first) .. door);
+		CrewNextGo(killed);         // crew.zs: the posts as before their times; the go of the limit
 	}
 
 	// What the earlier selves hold is left leaning where they stand.
@@ -422,6 +425,7 @@ extend class AjarTimeHandler
 	void EndGoes()
 	{
 		PdoxEnd();                  // pdox.zs
+		CrewEnd();                  // crew.zs
 		LeaveHeld();
 		GoesDoors(false);
 		DropGhosts();
@@ -446,7 +450,8 @@ extend class AjarTimeHandler
 		ShuttersShut();
 		takes.Clear(); logs.Clear();
 		GoTake(mo);
-		bool back = PdoxAnew(mo);   // pdox.zs: the room's causes as at its first entry (a credit room: the player too)
+		bool back = CrewAnew(mo, PdoxAnew(mo));     // pdox.zs: the room's causes as at its first entry (a credit
+		                            // room: the player too); crew.zs: a manned room's player too, its box's door open
 		mo.A_SetBlend("a0d0ff", 0.8, 30);
 		mo.A_StartSound("misc/teleport", CHAN_AUTO);
 		if (back) Say("Every go is forgotten. Nobody else is here, nobody is owed,\nand you are back where you first came in.");

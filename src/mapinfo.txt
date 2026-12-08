@@ -1244,3 +1244,63 @@ DoomEdNums
 	// STAGE 3: the depot (map28depot.zs)
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
 }
+
+// The specimen lab (tools/map_spec.py, src/zscript/spec.zs; PLAN.md, "The specimen lab (map SPEC): what it has to show"
+// and "The specimen lab (built 2026-12-08)"): MAP34's room "the specimen", its rules alone. MAP=SPEC ./run.sh; the tests
+// are spectest.zs (MAP=SPEC MODE=1, 3..10 tools/smoke.sh).
+map SPEC "Ajar: the specimen lab"
+{
+	next = "SPEC"
+	nointermission
+	nojump
+	nocrouch
+	music = ""
+	EventHandlers = "AjarThenHandler", "SpecTest"
+}
+
+DoomEdNums
+{
+	20420 = AjarSpecimen              // the specimen lab (spec.zs): the creature, played from its record in a room of goes
+	20421 = AjarSpecCell              // ... its cell and keeper: the record, starving and feeding, the cell's mouths
+	20422 = AjarBlast                 // ... a blast shutter: opened by its rocket, open while the cause stands at fed
+	20423 = AjarSpecValve             // ... the feed valve, a long cause of the room (fed 0, starved 1)
+	20424 = AjarSpecSphere            // ... a megasphere there again at the start of every go
+}
+
+// The slow hall lab (tools/map_slow.py; src/zscript/slow.zs the zone, slowtest.zs the tests; PLAN.md, "The slow hall
+// lab"): a hall in which monsters and missiles run one tic in four, a corridor round it, three monsters caged, the fist
+// only. MAP=SLOW ./run.sh; MAP=SLOW MODE=1..n tools/smoke.sh.
+map SLOW "Ajar: the slow hall lab"
+{
+	next = "SLOW"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarSlowZone", "SlowLab", "SlowTest"
+}
+DoomEdNums
+{
+	20430 = AjarSlow                  // the slow hall: the zone (args: sector tag, factor) (slow.zs)
+}
+
+// The manned room lab (tools/map_crew.py, src/zscript/crew.zs; PLAN.md, "The manned room lab (map CREW): what it has
+// to show" and "The manned room lab (built 2026-12-08)"): a room of goes under a limit, whose posts are held by real
+// selves or by figures of the player's later self. MAP=CREW ./run.sh; the tests are crewtest.zs (MAP=CREW MODE=1,
+// 3..8 tools/smoke.sh). AjarCrewHud draws the go and the limit in the corner.
+map CREW "Ajar: the manned room lab"
+{
+	next = "CREW"
+	nointermission
+	nojump
+	nocrouch
+	music = ""
+	EventHandlers = "AjarThenHandler", "AjarCrewHud", "CrewTest"
+}
+
+DoomEdNums
+{
+	20440 = AjarCrewRoom              // the manned room lab (crew.zs): a room of goes' limit, its way on, the fist only
+	20441 = AjarPost                  // ... a post: a spot, a span of the go's clock, an act
+	20442 = AjarCrewWay               // ... the way on, open once every post is held to its end by a real self
+}
