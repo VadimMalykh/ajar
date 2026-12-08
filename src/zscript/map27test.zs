@@ -4033,7 +4033,8 @@ class Map27Test : HingeTest
 	Sector ms25, sb25;
 	double lastMZ25, maxGap25[2], minOpen25;
 	int lastMD25, gapN25[2];
-	Array<int> mStart25, mDir25, mSeq25, sSeq25;      // the master's starts (tic, 1 up / -1 down), the sound sequences seen then
+	Array<int> mStart25, mDir25, mSeq25, sSeq25, mTime25;     // the master's starts (tic, 1 up / -1 down), the sound sequences
+	                                                          // on then at either end (sampled), level.maptime then
 	int sSeqOn25, mSeqOn25;                           // (sampled each tic: a sequence on at the slave, at the master)
 	Array<int> sSeqTic25;                             // the tics a sequence came on at the slave
 	Vector3 astrideAt25;
@@ -4071,7 +4072,7 @@ class Map27Test : HingeTest
 		sSeqOn25 = sOn; mSeqOn25 = mOn;
 		if (tic > 2 && d != 0 && d != lastMD25)
 		{
-			mStart25.Push(tic); mDir25.Push(d); mSeq25.Push(mOn); sSeq25.Push(sOn);
+			mStart25.Push(tic); mDir25.Push(d); mSeq25.Push(mOn); sSeq25.Push(sOn); mTime25.Push(level.maptime);
 			Info(String.Format("the master starts %s at tic %d (opening %.1f); a sound sequence on at the master %d, at the slave %d", d > 0 ? "up" : "down", tic, Opening(ms25), mOn, sOn));
 		}
 		lastMD25 = d; lastMZ25 = mz;
@@ -4082,7 +4083,8 @@ class Map27Test : HingeTest
 			if (g > 2.01) gapN25[k]++;
 		}
 	}
-	// the slave's sound for each start of the master from tic `from` to `to`: a sequence came on at the slave within 2 tics
+	// the door's sound at both ends for each start of the master from tic `from` to `to`: Doom's own sequence on at the
+	// master (sampled), and the handler's at the slave (AjarHinge.slaveSndTic: the same way, its sector, within 2 tics)
 	bool Sounds25(int from, int to, out string s)
 	{
 		bool ok = true;
@@ -4092,12 +4094,13 @@ class Map27Test : HingeTest
 		{
 			if (mStart25[i] < from || mStart25[i] >= to) continue;
 			n++;
-			bool heard = false;
-			for (int j = 0; j < sSeqTic25.Size(); j++) if (abs(sSeqTic25[j] - mStart25[i]) <= 2) heard = true;
-			s = s .. String.Format("%s at %d: master's %d, slave's %s; ", mDir25[i] > 0 ? "up" : "down", mStart25[i], mSeq25[i], heard ? "heard" : "none");
-			if (!heard) ok = false;
+			int at = -99;
+			for (int j = 0; j < hg.slaveSndTic.Size(); j++)
+				if (abs(hg.slaveSndTic[j] - mTime25[i]) <= 2 && hg.slaveSndDir[j] == mDir25[i] && sb25 && hg.slaveSndSec[j] == sb25.Index()) at = hg.slaveSndTic[j] - mTime25[i];
+			s = s .. String.Format("%s at %d: the master's on %d, the slave's %s; ", mDir25[i] > 0 ? "up" : "down", mStart25[i], mSeq25[i], at != -99 ? String.Format("started %+d tics from it", at) : "none");
+			if (at == -99 || !mSeq25[i]) ok = false;
 		}
-		s = s .. String.Format("slave's sequences at: %d of them", sSeqTic25.Size());
+		s = s .. String.Format("the slave's sounds in all: %d", hg.slaveSndTic.Size());
 		return ok && n >= 2;
 	}
 	// at the rise (and the fall) the first tic the master's opening passes 8, 24, 40: the checks of each side

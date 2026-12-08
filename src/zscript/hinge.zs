@@ -25,11 +25,20 @@
 //     DOOM_OWN  the door's old self in its own doorway: id's door as it stands (both faces' own Doom specials, no
 //               portal, the door sector Doom's).
 //     MOVED     another hinge door's old self: the doorway's own Doom door (its special, its lock: the lock stays with
-//               the doorway) leads, while it is open (OPEN high), onto the moved door's own room: a portal from this
-//               face to that door's far face and back, off while the door is shut. The far face, from its own room,
-//               is the moved door shut (its texture) with the doorway's Door_Raise (or locked raise) on it, by tag,
-//               for USE and for a monster that walks into it; the door sector behind it is held open (so that what
-//               comes through is not stuck there).
+//               the doorway) leads, while it is open at all, onto the moved door's own room: a portal from this face
+//               to that door's far face and back, off while the door is shut (the door sector, the face's back, stops
+//               bodies as any Doom door's; 2026-12-08, Vadim's "issues with how this door opens and closes": until then
+//               the portal came on only at OPEN, and the view under the rising door jumped). Its face the moved door's,
+//               its upper scaled to show the whole picture where that is taller than the opening (FitTop). The far
+//               face, from its own room, has the doorway's Door_Raise (or locked raise) on it, by tag, for USE and for
+//               a monster that walks into it, and is the moved door as that side's Doom door: where the sector behind
+//               it is free (Free: not the live Doom door of a hinge doorway; the night room's door's stub, the leaves',
+//               a doorway's own door sector while its doorway is sealed, empty or held), that sector is a slave of
+//               doorway j's door sector (Slave): the door's face on its upper, its ceiling as open as the master's each
+//               tic, the door's sounds played there too, the portal on while it is open; a body under it sends the
+//               master up again, as a Doom door that meets one. Where it is not free (MAP27: the Flip's GREEN side,
+//               doorway 1's far face, while doorway 1 is a live Doom door), as before: the moved door shut as a still
+//               mid texture until doorway j is OPEN high, the sector behind held open while it is.
 //     OLD_AJAR  an old self of Ajar's colour door: standing open onto its far side (Link), the door sector held open.
 //     FOUND     a hinge door hung AFTER, not old, in its own doorway: plain, held open (none in the lab since the
 //               found door is Ajar's narrow RED, 2026-12-05; kept for the level).
@@ -96,7 +105,10 @@ class AjarHinge : EventHandler
 	const FOUND_COLOUR = 1;        // RED
 	const TEN_A = 121;             // the ten-year door's frame AFTER, and on the eve
 	const TEN_E = 141;
-	const OPEN = 56;               // a Doom door this far open is walked through (the player's height): its portal is on
+	const OPEN = 56;               // a Doom door this far open is walked through (the player's height); (since 2026-12-08 a
+	                               // MOVED doorway's portal is on while its door is open at all: only a far face whose sector
+	                               // is not free still waits for OPEN)
+	const SND_CEILING = 2;         // a sector's sound channel: its ceiling (CHAN_CEILING, as a Doom door's sequence)
 	const SEAL = "AJHSEAL";
 	const AFTER_TAG = 10900;       // + n: door n's door sector AFTER (map_hinge.AFTER_TAG)
 	const AFTER_MUSIC = "D_ROMER2";
@@ -130,6 +142,15 @@ class AjarHinge : EventHandler
 	bool flipReady;                        // its second side's far face on the eve walled (once, the first tic)
 	bool hasFlip;                          // the level has the Flip (the flip lab; MAP27 since its second version's stage (a))
 	int standOpen;                         // the switch "stands open": bit n for door n (0 everywhere; the tests set it)
+	// the slaves (Slave): per far face line that has been one, its index, the doorway it follows (0: none now), followed
+	// this tic, its sector's ceiling when first made one (given back when it is free and no slave), the master's ceiling
+	// and its way last tic (1 up, -1 down, 0 still)
+	Array<int> slaveLine, slaveOf;
+	Array<bool> slaveLive;
+	Array<double> slaveBase, slaveMZ;
+	Array<int> slaveMD;
+	Array<int> slaveSndTic, slaveSndDir, slaveSndSec;     // (the tests) the door's sounds played at a slave: tic, 1 open / -1 close, sector
+	int slaveBounces;                                      // (the tests) masters sent up again by a body under a slave
 	Array<int> standWas;                   // per doorway n AFTER: it stood open by the switch last tic
 
 	static AjarHinge Get() { return AjarHinge(EventHandler.Find("AjarHinge")); }
@@ -548,9 +569,11 @@ class AjarHinge : EventHandler
 			standWas[n] = so;
 		}
 		for (int n = 1; n <= DOORS; n++) AfterFrameFace(n);
+		for (int k = 0; k < slaveLive.Size(); k++) slaveLive[k] = false;
 		for (int m = 1; m <= DOORS; m++) AfterFarFace(m);
 		if (hasGate && Vacant()) for (int m = LEAF0; m < LEAF0 + 3; m++) AfterFarFace(m);      // (MAP27: a leaf hung in a hinge doorway)
 		FlipFaces();
+		Unslave();
 		for (int n = 1; n <= DOORS; n++) AfterSector(n);
 		if (Vacant()) FarDoorway();
 	}
@@ -572,6 +595,7 @@ class AjarHinge : EventHandler
 		if (!f) return;
 		int st = afterState[n], m = afterOwner[n];
 		bool so = StandsOpenAt(n);
+		if (st != S_MOVED) FitTop(f, false);
 		if (st == S_DOOM_OWN && so) { SetFace(f, 0, 0, 0, 0, 0, -1, false, "", faceTop[n]); SetTarget(f, 0); }     // (the switch)
 		else if (st == S_DOOM_OWN) { DoomFace(f, faceTop[n]); SetTarget(f, 0); }
 		else if (st == S_MOVED)
@@ -581,7 +605,10 @@ class AjarHinge : EventHandler
 			string top = m == FLIP ? FlipTex("AJFQ", FlipSide(od)) : Face(m);      // (the Flip's: its old self's side, 128 by 128)
 			if (so) SetFace(f, 0, 0, 0, 0, 0, -1, false, "", top);      // (the switch: no Doom special, the portal always on)
 			else DoomFace(f, top);
-			bool open = so || Opening(DoorSector(n, AFTER)) >= OPEN;
+			FitTop(f, true);
+			// the portal on while the door is open at all: under the rising door the moved door's room from its first
+			// unit (the door sector behind the face stops bodies until it is open enough, as any Doom door's)
+			bool open = so || Opening(DoorSector(n, AFTER)) > 0.01;
 			int far = m == FLIP ? (od ? od.args[0] : 0) : FarId(m, AFTER);
 			SetTarget(f, open ? far : 0);
 		}
@@ -623,6 +650,7 @@ class AjarHinge : EventHandler
 			int i = Note(L(FrameId(j, AFTER)));
 			int sp = i >= 0 ? noteSp[i] : 12;
 			int lock = sp == 13 && i >= 0 ? noteA3[i] : 0;
+			if (Free(x.backsector)) { Slave(x, j, lock, Face(m)); return; }
 			bool open = Opening(DoorSector(j, AFTER)) >= OPEN;
 			SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, !open, open ? "" : Face(m), Face(m));
 			SetTarget(x, open ? FrameId(j, AFTER) : 0);
@@ -671,6 +699,7 @@ class AjarHinge : EventHandler
 				int i = Note(L(FrameId(j, AFTER)));
 				int sp = i >= 0 ? noteSp[i] : 12;
 				int lock = sp == 13 && i >= 0 ? noteA3[i] : 0;
+				if (Free(x.backsector)) { Slave(x, j, lock, FlipTex("AJFQ", k)); continue; }
 				bool open = Opening(DoorSector(j, AFTER)) >= OPEN;
 				SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, !open, open ? "" : face, top);
 				SetTarget(x, open ? FrameId(j, AFTER) : 0);
@@ -684,11 +713,12 @@ class AjarHinge : EventHandler
 	}
 
 	// door n's door sector AFTER: Doom's (DOOM_OWN, MOVED) or held open; and, while a moved door's doorway is open,
-	// the door sector behind that door's far face open with it
+	// the door sector behind that door's far face open with it where that is not free (where it is, it is a slave:
+	// Slave)
 	void AfterSector(int n)
 	{
 		Sector s = DoorSector(n, AFTER);
-		if (!s) return;
+		if (!s || SlaveNow(s)) return;            // (a slave: Slave moves it)
 		int st = afterState[n];
 		bool hold = (st != S_DOOM_OWN && st != S_MOVED) || StandsOpenAt(n);
 		// door n's far face leads through another doorway j that is open: its own door sector stands open with it
@@ -711,6 +741,103 @@ class AjarHinge : EventHandler
 			if (s.ceilingdata) s.ceilingdata.Destroy();
 			s.MoveCeiling(64, top, -1, 1, false);
 		}
+	}
+
+	// --- the moved door's far side as that side's Doom door (MOVED: the slaves) --------------------------------------
+	// a sector behind a far face is free unless it is the live Doom door of a hinge doorway (DOOM_OWN, MOVED)
+	bool Free(Sector b)
+	{
+		if (!b) return false;
+		for (int n = 1; n <= DOORS; n++)
+			if ((afterState[n] == S_DOOM_OWN || afterState[n] == S_MOVED) && DoorSector(n, AFTER) == b) return false;
+		return true;
+	}
+	int SlaveSlot(Line x)
+	{
+		int i = slaveLine.Find(x.Index());
+		if (i < slaveLine.Size()) return i;
+		slaveLine.Push(x.Index()); slaveOf.Push(0); slaveLive.Push(false); slaveBase.Push(x.backsector.ceilingplane.ZAtPoint(x.backsector.centerspot));
+		slaveMZ.Push(0); slaveMD.Push(0);
+		return slaveLine.Size() - 1;
+	}
+	bool SlaveNow(Sector s)
+	{
+		for (int k = 0; k < slaveLine.Size(); k++) if (slaveOf[k] && level.lines[slaveLine[k]].backsector == s) return true;
+		return false;
+	}
+	// far face x leads through doorway j (its lock with it); the free sector behind it is that side's door: its ceiling
+	// as open above its floor as doorway j's door sector each tic (at most its own open top), put there at once (at the
+	// level's start, at a change); a body under it sends the master up again (destroyed, Door_Raise on its tag, as a
+	// Doom door that meets one), so that the two never part. The door's face on the upper (it rides on the ceiling),
+	// nothing across the face (the shut sector stops bodies), the portal on while it is open at all; as the master starts
+	// up or down, the Doom door's sound here too (sndseq.txt DoorOpenNormal, DoorCloseNormal: Door_Raise's at speed 16)
+	void Slave(Line x, int j, int lock, string face)
+	{
+		Sector b = x.backsector, ms = DoorSector(j, AFTER);
+		if (!ms) return;
+		int k = SlaveSlot(x);
+		double mz = ms.ceilingplane.ZAtPoint(ms.centerspot);
+		bool fresh = slaveOf[k] != j;
+		if (fresh) { slaveMZ[k] = mz; slaveMD[k] = 0; }
+		slaveOf[k] = j;
+		slaveLive[k] = true;
+		SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, false, "", face);
+		FitTop(x, true);
+		// the master's way: a start up or down sounds here as at the master
+		int d = mz > slaveMZ[k] + 0.01 ? 1 : mz < slaveMZ[k] - 0.01 ? -1 : 0;
+		if (d && d != slaveMD[k])
+		{
+			b.StartSoundSequence(SND_CEILING, d > 0 ? 'DoorOpenNormal' : 'DoorCloseNormal', 0);
+			slaveSndTic.Push(level.maptime); slaveSndDir.Push(d); slaveSndSec.Push(b.Index());
+		}
+		slaveMZ[k] = mz; slaveMD[k] = d;
+		// the slave's ceiling
+		double fl = b.floorplane.ZAtPoint(b.centerspot), cz = b.ceilingplane.ZAtPoint(b.centerspot);
+		double want = clamp(fl + Opening(ms), fl, max(fl, OpenTop(b)));
+		if (abs(cz - want) > 0.01)
+		{
+			if (b.ceilingdata) b.ceilingdata.Destroy();
+			b.MoveCeiling(abs(want - cz), want, -1, want > cz ? 1 : -1, false);
+			// a body under it: the ceiling stays where it was (MoveCeiling's result does not say so when the move
+			// reaches its destination in one step, as here)
+			if (want < cz && b.ceilingplane.ZAtPoint(b.centerspot) > want + 0.01)
+			{
+				if (ms.ceilingdata) ms.ceilingdata.Destroy();
+				level.ExecuteSpecial(12 /* Door_Raise */, null, null, false, AFTER_TAG + j, 16, 150);
+				slaveBounces++;
+			}
+		}
+		SetTarget(x, Opening(b) > 0.01 ? FrameId(j, AFTER) : 0);
+	}
+	// a far face that was a slave and is none this tic: its sector, where it is still free and nothing moves it, given
+	// back its ceiling as it was (where it is a hinge doorway's live Doom door now, Doom's: Sync shuts it)
+	void Unslave()
+	{
+		for (int k = 0; k < slaveLine.Size(); k++)
+		{
+			if (slaveLive[k] || !slaveOf[k]) continue;
+			slaveOf[k] = 0;
+			Line x = level.lines[slaveLine[k]];
+			Sector b = x.backsector;
+			FitTop(x, false);
+			if (!Free(b) || b.ceilingdata) continue;
+			double cz = b.ceilingplane.ZAtPoint(b.centerspot);
+			if (cz < slaveBase[k] - 0.01) b.MoveCeiling(slaveBase[k] - cz, slaveBase[k], -1, 1, false);
+		}
+	}
+	// a face's upper where it is a moved door's: scaled to show the whole picture where that is taller than the opening it
+	// stands in (MAP27: AJHB5, 128, in the yard's 112); else (on: false) at its own scale
+	void FitTop(Line l, bool on)
+	{
+		double want = 1;
+		if (on && l.frontsector)
+		{
+			Sector f = l.frontsector;
+			double room = f.ceilingplane.ZAtPoint(f.centerspot) - f.floorplane.ZAtPoint(f.centerspot);
+			Vector2 sz = TexMan.GetScaledSize(l.sidedef[0].GetTexture(Side.top));
+			if (room > 1 && sz.y > room + 0.5) want = sz.y / room;
+		}
+		if (abs(l.sidedef[0].GetTextureYScale(Side.top) - want) > 0.0001) { l.sidedef[0].SetTextureYScale(Side.top, want); syncs++; }
 	}
 
 	// --- line plumbing ---------------------------------------------------------------------------------------
