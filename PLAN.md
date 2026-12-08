@@ -557,7 +557,13 @@ model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP3
 builds it:
 
 - **MAP22's corner** (decor): the stand's trestles under the leaning clocked door, if MAP22's tests stay as they are.
-- **From play** (nothing of MAP28 has been played by Vadim): the hall's fight on the 15th and every fight after
+- **The second version is being built** (2026-12-08, tasks `map28-second` and `map28-second-hill`): parts 2 and 3
+  lit and dressed, the stream and the low road as one, the town at the lane's ends, MAP22's corner. Its design and
+  why: "MAP28: the second version", at the end. It takes on the look items of the next entry and MAP22's corner;
+  each is struck here when it is merged.
+- **From play.** Vadim, 2026-12-08: "I played map28 and start is great. Let's continue with this map." How far
+  "the start" reaches he has not said (asked the same day): taken as part 1, the hall. So the hill and the depot
+  are not known to be played, and no fight is tuned: the hall's fight on the 15th and every fight after
   it are staged by the workers, untuned; a demon cannot follow through the machine's leaf AFTER (too wide for the
   mouth's line), imps can. The baron right behind the PORTERS bay NOW (the house's ambush). The
   ravine THEN round the wreck is dark. The east steps NOW look built (stone steps, not rock). The fallen deck NOW
@@ -46521,3 +46527,65 @@ beside the mouth (on BIGBRIK3) says nothing.
 **Not checked.** Not played by hand; the clues are not seen by Vadim yet. Skills 4 and 5 not run (as before). The
 light is GZDoom's dynamic light: with dynamic lights off the brick alone must do. The full (not QUICK) art build not
 run; the classic package is main's with MAP27 respliced.
+
+## MAP28: the second version (2026-12-08, Claude on Fable; being built, nothing merged)
+
+**Vadim**, 2026-12-08: "I played map28 and start is great. Let's continue with this map."
+
+The whole level stands as a first version since 2026-12-07, so "continue" is taken as: bring the rest up to the
+start. How far he played he did not say; asked. The session shot the level's three tours from main's package (MODE
+6, 8 and 11: 69 views, software GL) and looked at all of them. What it saw:
+
+- **Part 1, the hall**, is full: the held minute, the checkpoint, the rest, the rig with its two calendars, the
+  goods door, every room with its own things. Nothing asked of it here.
+- **Part 2, the hill**: the transit house and the knoll are MAP07's and good. The ravine, which is "the level's
+  long quiet walk", is dark grey brick with nothing in it THEN; the fallen deck is a strip of planks THEN and a
+  patch of lawn NOW; the east steps NOW are a white built stair; the low road's mouth is a hole, and no stream runs
+  although the outline sends him "down the stream".
+- **Part 3, the depot**, where the time door's story ends, is the barest part of the level: the low road's lower
+  half near black in another rock; the back lane THEN near black, NOW an empty brick box 800 by 384 in which he
+  meets nine of the den's company with nothing to stand behind; the shop three brown boxes and a rack; LINE 4's
+  stop THEN and the shelter NOW dark; the lane a fenced corridor that ends in a blank wall with a lamp, which is the
+  level's last picture.
+
+**The design** (the session's; the briefs of the two workers say it in full, with coordinates):
+
+1. **Both times, the same things in the same spots**: THEN new, in use, under lamps; NOW wrecked and overgrown, by
+   day. The player who steps through the leaf knows the place and reads the forty years. **NOW the things are his
+   cover**: the back lane and the ruin get bodies at least 56 high between the bay, the breach and F, ways of 96
+   left for the demons and the hell knight.
+2. **The stream** (THEN only; NOW dry, as MAP07 shows no stream): out of the pool, east along the ravine's north
+   part (x 416..800, y 2512..2544, 8 below the ravine's floor), into the low road.
+3. **The low road is one tunnel**, x 800..1440: the walkway y 2448..2512 at -128, the stream's channel along the
+   north wall y 2512..2544 at -136 (north: the stair's top squeeze is in the south wall), one rock, lit fittings at
+   one rhythm. In the ravine its mouth is a portal with a lamp and a small plate, **"DEPOT"** with an arrow (a
+   first wording, Vadim's to change: the level stays wordless on the errand, the plate only says where the porters'
+   way leads). At the depot's end the water falls into a trough, and the drop has a reason: **the goods hoist is
+   down for the night** (its platform on the lane's floor, its guide rails up the wall; no way back up but the
+   squeeze stair, as the model wants).
+4. **The wreck** NOW in a flat of its own (rotten planks, moss), the standing deck's sides a trestle picture at both
+   times; the ravine THEN lit by pools at the steps' foot, the wreck, the pool and the portal; the east steps NOW
+   rock.
+5. **The works halt** THEN a lit night street (four lamps, the clock and the plates read from across the lane): a
+   waiting bench, the porters' goods by the hoist, a barrow, drums. **The fitters' shop** THEN a bus depot's shop
+   locked up for the night: workbenches with things on them, a tool board, a tear-off calendar at **13** where he
+   steps out of F, a stove or cabinet; no stand, nothing that looks like a frame or a leaf. NOW the same, ruined.
+   LINE 4's stop THEN lit; the shelter NOW with a hole in its roof.
+6. **The yard** stays MAP22's; one more bus only if every way stays 96 wide; the stand's corner the best-lit thing
+   seen from YELLOW's far side.
+7. **The last picture**: beyond each exit line the lane opens onto the town at night, MAP22's house fronts THEN with
+   lit windows, so that from the DEPOT porch he sees warm windows either way and walks toward them.
+8. **MAP22's corner**: the stand's rail and trestles under the leaning clocked door, the tag unmoved, MAP22's tests
+   as they are; if that cannot be had, not built and said why.
+
+Nothing of the puzzle changes (`tools/puzzle28.py` is not run again: no frame, stand, squeeze, cause, hour or way
+is touched); the tests of the first version are the check that the ways still hold. No look board: every place is
+a neighbour's (MAP07's hill, MAP22's depot by night), so the walls are not up for choice, and the dressing is one
+proposal he sees in play.
+
+**Not in this version, still owed**: the fights tuned (his play), the music (stand-ins), his four open answers
+(36 hours, no night room, the eve's words in MAP27, MAP27's night room and MAP28's start). MAP07 after MAP28 (a
+pass of pictures) as before: if he wants it.
+
+**The exits' tests the joining left unrun** (MAP27 MODES 7 and 8, MAP34 MODES 3 and 11, whose expected next map
+became MAP28): run by this session on main's package; the result is with the second version's section.
