@@ -12,6 +12,8 @@
 //  6  how surely the bait works: ten runs of the bait at W1 from the start (each after the plate that forgets,
 //     real health), then ten at W2 (the player at its spot in F, the creature after them); for each, opened or
 //     not within 30 seconds, when, and the health it cost.
+//  9  as 6, the bait wary: on the spot it steps aside once any rocket of the creature's is in the air, also one
+//     fired at the player while they walked to the spot (6: only one fired at them while they stand there).
 //  7  the cell watch (an addition): go 2 stands in the cell between T1 and T2; go 3 goes into K before T1 and
 //     opens the valve again while go 2's self is in the cell: the universe ends.
 //  8  the rules one by one in go 1 and 2: the fist only, starved (kept aside, bones, mouths open, its words), fed
@@ -44,6 +46,7 @@ class SpecTest : EventHandler
 	int legKey, legNow, legAt;
 	// the bait
 	int bState, bFired, bQuiet, bSide;
+	bool wary;
 	// along the way
 	int atValve, opened1, w2At, paradoxSeen, cellAt;
 	bool unseen, through, wokeSeen, sawStarved, sawFed;
@@ -125,7 +128,12 @@ class SpecTest : EventHandler
 	{
 		if (b.blown) { Stand(mo); return true; }
 		if (bState == 0) { if (To(mo, spot)) { bState = 1; bFired = keeper.firedRec; } }
-		else if (bState == 1) { Stand(mo); if (keeper.firedRec > bFired) { bState = 2; bFired = keeper.firedRec; } }
+		else if (bState == 1)
+		{
+			Stand(mo);
+			// (wary, MODE 9: any rocket in the air, also one fired before the player stood on the spot)
+			if (keeper.firedRec > bFired || (wary && RocketsUp())) { bState = 2; bFired = keeper.firedRec; }
+		}
 		else if (bState == 2) { if (To(mo, bSide ? hide2 : hide, STEP)) { bState = 3; bQuiet = 0; } }
 		else
 		{
@@ -166,7 +174,7 @@ class SpecTest : EventHandler
 		}
 		if (!cause || !keeper || !w1 || !w2) return;
 		int t = tic++;
-		if (!th.paradox && mode != 6) mo.player.cheats |= CF_GODMODE;
+		if (!th.paradox && mode != 6 && mode != 9) mo.player.cheats |= CF_GODMODE;
 		let a = It();
 		if (t % 35 == 0)
 			Console.Printf("AJARTEST t=%d pos=(%d,%d) %s go=%d ot=%d at=%d selves=%d cause=%d it=%s(%d,%d)%s W1=%.2f W2=%.2f fired=%d paradox=%d health=%d",
@@ -179,7 +187,7 @@ class SpecTest : EventHandler
 		if (mode == 3) TwoGoes(mo, t);
 		else if (mode == 4) ThreeGoes(mo, t);
 		else if (mode == 5) ValveEarly(mo, t);
-		else if (mode == 6) Measure(mo, t);
+		else if (mode == 6 || mode == 9) { wary = mode == 9; Measure(mo, t); }
 		else if (mode == 7) CellWatch(mo, t);
 		else if (mode == 8) Rules(mo, t);
 	}
