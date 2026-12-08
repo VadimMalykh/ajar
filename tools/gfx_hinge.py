@@ -433,6 +433,43 @@ def hole27_one(H, name, pre, strips):
     return "".join(tex)
 
 
+# MAP27's bricked-up mouth (PLAN.md, "MAP27: the secret way's clues and its count"; tools/map_vacant.py burst_wall(),
+# hinge.zs HoleFaces27): AFTER, while the burst wall is whole, the hall's face of the hole is the hall's wall (its upper:
+# the shut hole leaves the whole 256 of it) with the eve's alcove mouth (the hole's 128 width, 128 high from the floor)
+# bricked up in another of id's bricks, newer and paler than id's BIGBRIK3 round it: Doom's own sign of a secret, a patch
+# of wall that does not match. Nothing of id's is drawn: id's BIGBRIK3 and the brick are put together in TEXTURES by
+# name, laid as the wall lies on that piece of line 827 (its offset along the run, 144: the texture is 128 wide, so the
+# mouth's two edges meet in its column 144 % 128 = 16; pegged to the hall's ceiling, 256: the mouth is its lower half),
+# and a thin seam of Ajar's own round the mouth (AJGBRKS). Burst, the face is id's wall again (BRICK27["wall"]).
+BRICK27 = dict(name="AJGBRK27", w=128, h=256, wall="BIGBRIK3", tw=64, th=128, u0=144, mouth=128, brick="BRICK12", bw=64,
+               seam=(46, 36, 26))       # (map_vacant.burst_wall checks the piece's offset, the ceiling and the pegging)
+
+
+def brick27_seam():
+    """The seam round the mouth (128 by 256, clear but for it): a line of dark mortar along the mouth's top (row 256 -
+    128) and down its two edges (columns 16 and 15: the line's first and last)."""
+    B = BRICK27
+    im = Img(B["w"], B["h"], (0, 0, 0, 0))
+    top, c0 = B["h"] - B["mouth"], B["u0"] % B["w"]
+    rnd = random.Random(2729)
+    for x in range(B["w"]):
+        im.set(x, top, shade(B["seam"], rnd.uniform(0.85, 1.1)))
+    for y in range(top, B["h"]):
+        for x in (c0, (c0 - 1) % B["w"]):
+            im.set(x, y, shade(B["seam"], rnd.uniform(0.85, 1.1)))
+    return im
+
+
+def brick27_textures(out):
+    B = BRICK27
+    out["patches/AJGBRKS.png"] = brick27_seam().png()
+    top = B["h"] - B["mouth"]
+    wall = "".join(f'\tPatch "{B["wall"]}", {x}, {y}\n' for y in range(0, B["h"], B["th"]) for x in range(0, B["w"], B["tw"]))
+    brick = "".join(f'\tPatch "{B["brick"]}", {x}, {top}\n' for x in range(0, B["w"], B["bw"]))
+    return (f"\n// MAP27's bricked-up mouth (tools/gfx_hinge.py, brick27_textures): id's {B['wall']} and {B['brick']} by name, "
+            f"Ajar's seam\nWallTexture {B['name']}, {B['w']}, {B['h']}\n{{\n{wall}{brick}\tPatch \"AJGBRKS\", 0, 0\n}}\n")
+
+
 # MAP27's row on the eve (tools/map_vacant.py row(), hinge.zs RowBlank): each empty frame of the three as the eve's
 # other empty frames read (an empty panel in a doorway with jambs and a lintel: doorway 3, the night room's bare
 # doorway in its wooden trim), so that the three stand jamb to jamb and not as one dark wall. AJROWP is Ajar's own
@@ -487,5 +524,6 @@ def make_gate(out):
     out["sprites/AJGRB0.png"] = rubble(72).png(grab=(36, 26))
     out["textures/AJGHOLE.png"] = hole().png()
     tex.append(hole27_textures(out))
+    tex.append(brick27_textures(out))
     tex.append(row_frame_textures(out))
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
