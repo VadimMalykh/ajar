@@ -577,10 +577,22 @@ builds it:
   the lamps; the wreck THEN the plain deck lying down; the east steps NOW stacked rock blocks, not natural rock;
   MAP22's stand three flat cards with thin legs, walked through; the houses at the lane's ends a front with sky to
   both sides. All views are software GL: on his GLES the night may be darker.
-- **The music** is a stand-in (as in the first version): no piece chosen for MAP28.
-- **Vadim has not answered**: the rig's reach as 36 hours (the 13th at 23.45) instead of 48; no night room at the
-  end (he walks into the town, where MAP29 begins); the eve's words in MAP27 ("NO DOOR, NO EXPERIMENT.", a
-  proposal, not built); MAP27's night room does not meet MAP28's start.
+- **Vadim's play notes of 2026-12-08** (he played to the end; a Google Doc, seven notes with six pictures): being
+  built in task `map28-notes` (a worker on Opus): AFTER's fight bigger and the megasphere no secret; the transit
+  house's door NOW from both sides (he was locked out with the clocked door inside: MAP07's locks 3 and 4 on a level
+  with no keys); a backdrop that read as a glitch from the ravine NOW; the transit house's clock with the stop switch
+  alone and words that say what it did NOW; the cave lever's words; **the bridge blown by a blasting box** in place
+  of the lever (his choice of three); the music (AJM_ENF4 with Doom's company, AJM_ENS4 on the 13th: "could you
+  arrange two random pieces? If I don't like we try other ones."). The worker's section, at the end, has his words.
+- **The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
+  2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
+  finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
+  then map is too small."), and it is a ready-made way out.
+- **The fights** after the first are untuned; he played them all and named none but the start.
+- **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
+  start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
+  in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
+  ("maybe not").
 
 ### MAP31 "This Is Where We Came In"
 
@@ -46753,3 +46765,89 @@ failed=0`, `levelExited=1`; MAP27 MODE 8 `map27Done=1 checks=11 failed=0`, `leve
 Not played by hand; the fights as played (every walk kills by script: the cover NOW is placed by the design, not
 tried against the company); the look on GLES (all views are software GL, and his renderer may show the night
 darker).
+
+## MAP28: Vadim's answers of 2026-12-08; the last part: the square at night (the outline; Claude on Fable; nothing built)
+
+**Vadim**, 2026-12-08, after playing MAP28 to its end, to the open questions:
+"- yes 36, I simplified (15th to 13th)
+- still not sure, I thought it's not finished, and something will be there. At least there should be the bus, right.
+Or it's some alternative past? Also if it's exit already - then map is too small.
+- "NO DOOR, NO EXPERIMENT." - how that could be there? It was a door in that reality, right?
+- it's ok
+- music - could you arrange two random pieces? If I don't like we try other ones.
+- played to the end (exit into city from depot)
+- maybe not"
+
+(In order: the rig's 36 hours; the ending with no night room and the stand; the eve's words; MAP27's night room not
+meeting MAP28's start; the music; how far he played; a pass of pictures for MAP07.)
+
+**The eve's words are dropped.** The door was there and the experiment happened: the door he leaves in the depot on
+the 13th is the one found there on the 14th and hung in the machine that evening. A notice that promises "no
+experiment" promises what the game knows to be false. MAP28 says nothing about the errand.
+
+**What he saw at the end, and why it read as another past** (a survey by a reader on Opus the same day, from
+`tools/map_dayreturn.py` and `tools/map_return_depot.py`). In MAP22 the wicket drops under the DEPOT porch into a
+lane 256 deep whose south side is bus 10's north face (door 7 ДЕПО, door 8 ПЕРЕСАДКА), fenced dead ends at both
+ends, the square round the bus's ends. MAP28 built the yard as MAP22's and then a lane of its own: a fence where the
+bus stands, streets with house fronts at ends MAP22 does not have, and two walk-over exit lines. So the bus is
+missing exactly where MAP22 has it, and the end is a ready-made way out.
+
+Everything below is Claude's (Fable), told to him the same day in short; he has not answered it.
+
+### The last part, "The last bus": MAP22's square on the night of the 13th (THEN only)
+
+He comes out of the wicket with empty hands; the clocked door is on the stand and nothing of NOW can follow any
+more. The part is the level's quiet end, in peace, and its way out is the town's own: the night room behind the
+shelter, where MAP22 ends.
+
+- **The place, as MAP22 has it, by night**: the lane (MAP22's x -640..640, fenced ends; the second version's streets
+  and house fronts go), bus 10 in its new livery across it, the square south of the bus, the shelter with its
+  timetable and route board, the stop's post and its clock (going, 23.45), the kiosk shut with the 13th's paper on
+  its front, the museum's door ("Locked for the night."), the first-aid post shut, the seats, lamps lit, MAP07's
+  stars. MAP22's own look THEN (look 1, Working Day), in the dark.
+- **The bus at night: the rule of the level, where it belongs.** Every door of the bus is a line and its blind
+  follows the hours. At a quarter to midnight the day lines are down (1, 2, 3, 5, 6, 7, 8: USE says the line does
+  not run at night; they are blinds with no line behind them in this level), and the one night line is up: **door
+  4**, the door whose plate is blank by day and whose line the timetable gives a dash: LINE N4, 23.30 to 4.30, the
+  halt's night line. No clock is worked here: the hour does it.
+- **VIOLET hangs in door 4**, and its far side is in the night room's west end (as in MAP10, where VIOLET's home is
+  the night room; MAP22 uses BLUE, and BLUE is the 15th's colour in this level). The night bus runs to the night
+  room.
+- **The night room** (MAP22's place, up the stair behind the shelter's brass door; the clean room, no gate in it):
+  VIOLET's far side at the west end, the brass frame at the east. The brass door at the stair's foot is **bolted on
+  the stair's side** ("Bolted on the other side. / It opens from the stair.", `ajarmap.bolted`, as the goods door of
+  part 1).
+- **The way out, his own work, four moves**: through VIOLET on the bus into the night room with empty hands; down
+  the stair, the bolt drawn from inside; VIOLET taken off the bus; up the stair with it and into the brass frame:
+  "The violet door opens onto the room it hangs in. / That is the way out." It is the move the Institute taught
+  him at the start of the 13th (the door rest, the squeeze, the goods door's bolt, back for the door), asked once
+  more without the rest.
+- **Why nothing of the model's is touched.** The wicket is one way (a squeeze and a drop of 48) and no door passes
+  it; the bus gate is down; no far side of this part lies before the wicket. So in every ending the clocked door is
+  on the stand as before, and the last part is a small graph of its own: the square, the night room, one door, one
+  frame on the bus, one bolt, the brass frame. To be added to `tools/puzzle28.py` with the ending moved from the
+  wicket to the brass frame: no state from which the end cannot be reached, the bolt and VIOLET each necessary.
+- **The wicket's guard stays** (nothing of another time alive in the shop or the yard).
+
+### What it costs: the depot part moves north in the map
+
+`then.zs` tells the times apart by bands in y round the AjarThen thing: in NOW's coordinates everything THEN must
+lie in y 848..4944. MAP22's square under the yard as built (moved by (2176, 704)) falls at y 64..656: NOW's band.
+There is no limit in x, and the ground north of the depot part is free up to the band's top (the Institute's wing
+is west of x 1650). So **the whole of part 3 moves 1024 north** (every piece of `map_return_depot.py` at both
+times, its tests' coordinates, `map28depot.zs`'s boxes), which puts the square at y 1088..1680 and the night room
+at y 1168..1424; and **the low road gets a bend** (east out of the ravine, north 1024, east to the drop). The
+other ways were worse: the AjarThen thing can move south by 368 at most (the bus and the shelter would fit, the
+square not), and a larger offset between the times changes every number of all three parts.
+
+### Also to settle in the build
+
+- Ids: MAP22's bus frames 122 to 126 are taken in MAP28 (the rig, PORTERS, the stump, FITTERS, F): door 4's frame
+  takes a free one (107..110; 127..130 THEN). VIOLET's far side THEN is new in this map; stage 1's check "the 13th
+  has no colour door" keeps the Institute's ground and learns the square's box.
+- The yard as built wears MAP22's plain names, not look 1: whether it matches MAP22's yard THEN by eye is to be
+  looked at with the square beside it, and mended with it if it does not.
+- A free-standing bus wants nothing taller than itself in view behind it (`ajarmap.bus`): the square's walls as
+  MAP22's.
+- "Too small" is his word for the level, not only its end: this part adds the square and four moves, the mends add
+  the start's fight. Whether the middle wants more is for his next play.
