@@ -413,7 +413,9 @@ class Level:
         for clock, place, ci, gi in (("transit", "transitT", "tc", "tgo"), ("halt", "haltT", "hc", "hgo")):
             if r != place:
                 continue
-            if not (clock == "halt" and self.v.get("no_winder")):
+            if not (clock == "halt" and self.v.get("no_winder")) and not (clock == "transit" and self.mended):
+                # (the mended design: no winder at the transit house since 2026-12-08, Vadim's play note; the switch
+                # alone there. The design as given keeps it, as history)
                 to(("wind", clock, wound(clock, s[ci])), **{ci: wound(clock, s[ci])})
             if not (clock == "transit" and self.v.get("no_switch")):
                 to(("switch", clock, s[ci], s[gi]), **{gi: not s[gi]})

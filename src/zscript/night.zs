@@ -17,7 +17,11 @@
 //     (Thing_Activate on its tid) works it THEN; NOW its self is dead (no special on the wall). The winder puts the
 //     clock's hands on to the next hour at which one of its lines changes (a stopped clock too: it stays stopped, and
 //     NOW shows the new hour); the switch stops it and starts it again. A clock driven by a master has no fixtures:
-//     the master's work it.
+//     the master's work it. Each says what it did: the winder the lines that open or shut THEN, the switch the lines
+//     whose NOW shutter it moves ("Forty years on, it still shows 23.45: PORTERS opens there.", 2026-12-08).
+//   * The clocked door hung in a line's frame (the frame behind the mouth, found by the plate's place at each time)
+//     while that line's shutter at the other time is down: the walk stops at the leaf, and he is told why ("Forty
+//     years on, PORTERS is shut: / the clock there stands at 11.45.", or "Forty years back, ..."; LeafWords).
 //   * NightLine (20385, THEN, over the line's mouth): args[0] its clock, args[1] and args[2] the THEN and NOW shutters'
 //     causes, args[3] and args[4] its hours; user_plate its plate (PLATES, the sprite frame of AJNP and AJNQ). It
 //     draws its hour plate THEN and its NOW self.
@@ -90,6 +94,7 @@ class NightLine : Actor
 	AjarThenCause causeThen, causeNow;
 	int openThen, openNow;     // as last set (-1: not yet)
 	Actor nowSelf;
+	AjarFrame frameThen, frameNow;     // the frame behind the line's mouth at each time, if it has one
 	Default { Radius 4; Height 8; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
 	States
 	{
@@ -292,6 +297,18 @@ class AjarNight : EventHandler
 			AddHour(l.args[4]);
 		}
 		AddHour(NOON);
+		let fri = ThinkerIterator.Create("AjarFrame");      // each line's frame behind its mouth, at both times
+		AjarFrame fr;
+		while (fr = AjarFrame(fri.Next()))
+		{
+			for (int i = 0; i < lines.Size(); i++)
+			{
+				l = lines[i];
+				Vector2 lp = l.pos.xy;
+				if ((fr.pos.xy - lp).Length() < LINE_FRAME) l.frameThen = fr;
+				else if (when && (fr.pos.xy - when.At(lp, AjarThen.T_NOW)).Length() < LINE_FRAME) l.frameNow = fr;
+			}
+		}
 		for (int i = 1; i < hours.Size(); i++)             // in order: the sprite frames A, B, ...
 			for (int k = i; k > 0 && hours[k - 1] > hours[k]; k--) { int x = hours[k]; hours[k] = hours[k - 1]; hours[k - 1] = x; }
 		let fi = ThinkerIterator.Create("NightFixture");
@@ -349,6 +366,19 @@ class AjarNight : EventHandler
 		return best >= 0 ? best : least;
 	}
 
+	// the lines of the clock d whose service differs between the hours was and next: "PORTERS opens, LINE 4 shuts"
+	string Changed(NightClock d, int was, int next)
+	{
+		string changed = "";
+		for (int i = 0; i < lines.Size(); i++)
+		{
+			let l = lines[i];
+			if (!l.clock || l.clock.driver != d || l.InService(was) == l.InService(next)) continue;
+			changed = changed .. (changed != "" ? ", " : "") .. PLATES[clamp(l.user_plate, 0, PLATES.Size() - 1)] .. (l.InService(next) ? " opens" : " shuts");
+		}
+		return changed;
+	}
+
 	void Work(NightFixture f, Actor who)
 	{
 		NightClock c = null;
@@ -362,23 +392,22 @@ class AjarNight : EventHandler
 			if (next < 0) return;
 			d.minute = next;
 			winds++;
-			string changed = "";
-			for (int i = 0; i < lines.Size(); i++)
-			{
-				let l = lines[i];
-				if (!l.clock || l.clock.driver != d || l.InService(was) == l.InService(next)) continue;
-				changed = changed .. (changed != "" ? ", " : "") .. PLATES[clamp(l.user_plate, 0, PLATES.Size() - 1)] .. (l.InService(next) ? " opens" : " shuts");
-			}
-			if (h) h.Say(String.Format("%s is put on to %s.\n%s.", whose, HM(next), changed));
+			if (h) h.Say(String.Format("%s is put on to %s.\n%s.", whose, HM(next), Changed(d, was, next)));
 			f.A_StartSound("switches/normbutn", CHAN_AUTO);
 			f.A_StartSound("plats/pt1_mid", CHAN_AUTO, 0, 0.6, ATTN_NORM, 1.6);
 			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info clock %d put on from %s to %s at t=%d", d.tid, HM(was), HM(next), level.maptime);
 			return;
 		}
+		int nowWas = HourNow(c);
 		d.going = !d.going;
 		toggles++;
-		if (h) h.Say(d.going ? String.Format("%s goes again.\nForty years on, it stands at a quarter to twelve.", whose)
-			: String.Format("%s stops at %s.\nForty years on, it still shows %s.", whose, HM(d.minute), HM(d.minute)));
+		// what changes NOW by it: every line of this clock whose NOW shutter goes up or down (Vadim, 2026-12-08: "One
+		// open door, another one stops clock? Why?")
+		int nowIs = HourNow(c);
+		string there = Changed(d, nowWas, nowIs);
+		if (there != "") there = ": " .. there .. " there";
+		if (h) h.Say(d.going ? String.Format("%s goes again.\nForty years on, it stands at %s%s.", whose, HM(nowIs), there)
+			: String.Format("%s stops at %s.\nForty years on, it still shows %s%s.", whose, HM(d.minute), HM(nowIs), there));
 		f.A_StartSound("switches/exitbutn", CHAN_AUTO);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info clock %d %s at %s, t=%d", d.tid, d.going ? "started" : "stopped", HM(d.minute), level.maptime);
 	}
@@ -435,6 +464,44 @@ class AjarNight : EventHandler
 		if (!at) return;
 		at.A_StartSound(open ? "doors/dr1_open" : "doors/dr1_clos", CHAN_AUTO);
 		shutterSounds++;
+	}
+
+	// --- the clocked door at a line's frame, its other time's shutter down ----------------------------------------------
+	// The leaf hangs in the frame behind a line's mouth; at the other time that line's shutter is down, so there is no
+	// room for him behind it and the walk stops at the leaf (the portal). He is told why, not more than once in LEAF_SAY
+	// tics while he stands there (Vadim, 2026-12-08: he could not see NOW's clock or shutter from THEN).
+	const LINE_FRAME = 64;     // a line's frame stands this near its plate (the plate over the mouth, the frame behind)
+	const LEAF_NEAR = 36;      // he stands at the leaf: this near the frame's thing (8 inside its portal line)
+	const LEAF_SAY = 140;
+	int leafSaidAt, leafSays;  // (leafSays: the tests)
+	string leafSaid;
+
+	void LeafWords()
+	{
+		if (!when || !h) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo || mo.health <= 0) return;
+		for (int i = 0; i < lines.Size(); i++)
+		{
+			let l = lines[i];
+			if (!l.clock) continue;
+			for (int k = 0; k < 2; k++)
+			{
+				AjarFrame f = k == 0 ? l.frameThen : l.frameNow;
+				if (!f || !f.door || !(f.door.IsClocked() || f.door.IsShadow())) continue;
+				if ((mo.pos.xy - f.pos.xy).Length() > LEAF_NEAR || when.TimeOf(mo.pos.xy) != when.TimeOf(f.pos.xy)) continue;
+				bool isThen = k == 0;
+				if ((isThen ? l.openThen : l.openNow) != 1 || (isThen ? l.openNow : l.openThen) != 0) continue;
+				if (leafSaidAt > 0 && level.maptime - leafSaidAt < LEAF_SAY) return;
+				string plate = PLATES[clamp(l.user_plate, 0, PLATES.Size() - 1)];
+				leafSaid = String.Format("Forty years %s, %s is shut:\nthe clock there stands at %s.", isThen ? "on" : "back", plate,
+					HM(isThen ? HourNow(l.clock) : HourThen(l.clock)));
+				h.Say(leafSaid);
+				leafSaidAt = level.maptime;
+				leafSays++;
+				return;
+			}
+		}
 	}
 
 	// --- the stand ----------------------------------------------------------------------------------------------------
@@ -617,5 +684,6 @@ class AjarNight : EventHandler
 		ShowClocks();
 		KeepStands();
 		MoveDecks();
+		LeafWords();
 	}
 }

@@ -142,12 +142,16 @@ class Map28Scene : EventHandler
 
 // The goods door's words (map_return.py: VOICE_T 20386; the lines of the door's faces set it off, Thing_Activate):
 // args[0] 1 the 13th's, bolted on the post's side (said from the corridor while it is shut; args[1] its sector tag),
-// 2 the 15th's, sealed for the experiment (said from either side); 3 the rig's room's door, held (said while it is shut).
+// 2 the 15th's, sealed for the experiment (said from either side); 3 the rig's room's door, held (said while it is shut);
+// 4 the cave's lever in the transit house NOW (map_return_hill.py, tid 2907): rusted solid; 5 the barrier across the
+// footbridge's south end THEN (tid 2908): condemned, wired to be blown (the blast takes the barrier, map28hill.zs).
 class Map28Voice : Actor
 {
 	const BOLTED = "Bolted on the other side.\nIt opens from the post.";
 	const SEALED = "Sealed for the experiment.\nIt stays shut today.";
 	const HELD = "The door is held while the rig is live.\nIt opens when the rig is empty.";
+	const RUSTED = "The lever is rusted solid.";
+	const CONDEMNED = "The footbridge is condemned.\nIt is wired to be blown on the 16th.";
 	int said;                  // (the tests)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -167,7 +171,7 @@ class Map28Voice : Actor
 		if (!h) return;
 		if (args[0] != 2 && Open()) return;
 		said++;
-		h.Say(args[0] == 1 ? BOLTED : args[0] == 3 ? HELD : SEALED);
+		h.Say(args[0] == 1 ? BOLTED : args[0] == 3 ? HELD : args[0] == 4 ? RUSTED : args[0] == 5 ? CONDEMNED : SEALED);
 		if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
 	}
 }
@@ -221,8 +225,22 @@ class Map28Rig : EventHandler
 		h.Say("The " .. h.carried.Label() .. " door will not go through here.\nYou would have to leave it behind.");
 	}
 
+	// MAP28's music (Vadim, 2026-12-08: "music - could you arrange two random pieces? If I don't like we try other
+	// ones."): AJM_ENF4 where Doom's company is, AFTER, on the 15th and NOW (the mapinfo's, for NOW and AFTER; SIDE by
+	// SetSideMusic), AJM_ENS4 on the night of the 13th, THEN. then.zs changes it with the time, at once (a change by
+	// event: PLAN.md, "Music: a change by place waits until the one playing has had 30 seconds"); nothing changes it
+	// by place here.
+	const NIGHT_MUSIC = "AJM_ENS4";
+	const DAY_MUSIC = "AJM_ENF4";
+	bool musicSet;
+
 	override void WorldTick()
 	{
+		if (!musicSet)
+		{
+			let th = AjarThenHandler.Get();
+			if (th) { th.SetThenMusic(NIGHT_MUSIC); th.SetSideMusic(DAY_MUSIC); musicSet = true; }
+		}
 		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
 		Checkpoint();
