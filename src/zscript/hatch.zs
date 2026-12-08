@@ -76,7 +76,7 @@ class AjarHatchAim : Actor
 
 // A monster that sees the player through a hung hatch door (AjarSense.Look, Through): its chase is after an
 // AjarHatchAim standing just inside the hatch on the line to where the player appears, so Doom's own attack fires
-// through the opening and its walk brings it to the hatch, where it stops (no melee meanwhile). Let go when the player
+// through the opening and its walk brings it to the hatch, where one with no missile attack stops (no melee meanwhile). Let go when the player
 // is seen straight, after 2 seconds without a sight of him through the hatch, or when the hatch door comes down.
 class AjarHatchEye : Inventory
 {
@@ -195,8 +195,9 @@ class AjarHatchEye : Inventory
 		}
 		if (!AjarHatch.HatchLine(level.lines[src]) || !Place()) { Release(); return; }
 		owner.meleerange = -10000;
-		// at the hatch's mouth (as near the mark as its box lets it come) it stands, and only turns and fires
-		Stand((owner.pos.xy - aim.pos.xy).Length() <= owner.radius + 16 + 8);
+		// a monster with no missile attack (the demon), at the hatch's mouth (as near the mark as its box lets it come),
+		// stands there. (Not one that shoots: at speed 0 Doom's chase keeps it from firing, its movecount never 0.)
+		Stand(!owner.MissileState && (owner.pos.xy - aim.pos.xy).Length() <= owner.radius + 16 + 8);
 		if (owner.MissileState && owner.InStateSequence(owner.CurState, owner.MissileState) && owner.tics == owner.CurState.tics) fired++;
 	}
 
