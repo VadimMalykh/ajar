@@ -624,6 +624,15 @@ builds it:
 day: "MAP34 "Borrowed Time": the second version", which cut room 1; the sixth room and a first version of the
 fight the same day: "MAP34 "Borrowed Time": the sixth room and the fight (built 2026-12-01)".)
 
+**Vadim's verdict of 2026-12-08: the level's second half is to be thought again** ("MAP34: Vadim's verdict of
+2026-12-08, and what could replace the credit rooms, the found door's room and the fight", at the end). In this
+file's numbers: rooms 2 and 3 (the bridge and the gate, the timetable) "maybe ok"; rooms 4 and 5 (the credit
+gates) repeat MAP33's end and part of MAP32 and are "too simple and obvious"; room 6 (the found door) "nothing new
+really"; the fight "just very simplified version of map25". **Until he has chosen among the candidates there,
+nothing below that belongs to rooms 4 to 6 or to the fight is to be built**: the later self seen through the
+window, room 5 for two later selves, the fight's tuning, cover and look, the look of rooms 4 to 6. (The later self
+seen is his own idea and is kept as a wish: candidate 5 there.)
+
 From Vadim's play notes of 2026-12-06 (three notes, two pictures; whole, with the facts they stand on and Claude's
 proposals: "MAP34: Vadim's play notes of 2026-12-06", at the end). The second note, the gates' wait at 0:05, is
 built (2026-12-08: "MAP34: the gates' wait is 0:05 (built 2026-12-08)", at the end: struck here; not played by him
