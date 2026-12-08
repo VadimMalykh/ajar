@@ -106,6 +106,8 @@ import map_quarter                               # the quarter lab (then.zs's SI
 MAPS["QUARTER"] = map_quarter                   # that no other map's numbering moves
 import map_return                                # MAP28 "Return to Depot" (then.zs, quarter.zs, night.zs, map28.zs): last,
 MAPS["MAP28"] = map_return                      # so that no other map's numbering moves
+import map_spec                                  # the specimen lab (pdox.zs, spec.zs, spectest.zs): last, so that no
+MAPS["SPEC"] = map_spec                         # other map's numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
