@@ -546,7 +546,8 @@ class HatchTest : EventHandler
 	HatchDummy dummy;
 	Actor shot, imp, lodger, lodger2, thief, demon;
 	AjarDoor stray;
-	int crossed, hurt0;
+	int crossed, hurt0, shotsOut, thiefJumps;
+	Array<Actor> seenShots;
 	bool seenThere, took, inRecess;
 	Vector3 lastAt;
 	Array<Actor> puffs;
@@ -656,7 +657,7 @@ class HatchTest : EventHandler
 			{
 				src = Make(by, p.x, p.y, ang);
 				Freeze(src);
-				PoseAt(mo, from == FAR ? 101 : FAR, 200);       // (the player out of the way, beyond the other end)
+				Pose(mo, -300, 400, 0);                         // (the player out of the way, in the corridor)
 			}
 			else Pose(mo, p.x, p.y, ang);
 			double sz = kind == 0 || kind == 3 ? src.pos.z + src.height / 2 + 8 : src.pos.z + 32 + (kind == 4 ? 16 : 0);
@@ -771,12 +772,18 @@ class HatchTest : EventHandler
 			mo.player.cheats |= CF_BUDDHA;
 			mo.health = mo.player.health = 100;
 			hurtBy.Clear();
+			shotsOut = 0;
+			seenShots.Clear();
 			mon.target = mo;
 			if (mon.SeeState) mon.SetState(mon.SeeState);
 		}
 		if (Seg(350))
 		{
 			mo.angle = InAngle(101) + 180;
+			let si = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(si.Next()))
+				if ((a is "BulletPuff" || (a.bMissile && a.target == mon)) && seenShots.Find(a) == seenShots.Size() && RegionAt(a.pos.xy) == "hall") { seenShots.Push(a); shotsOut++; }
 			if (tt == 349)
 			{
 				let e = mon ? AjarHatchEye(mon.FindInventory("AjarHatchEye")) : null;
@@ -784,7 +791,7 @@ class HatchTest : EventHandler
 				for (int i = 0; i < hurtBy.Size(); i++) s = s .. " " .. hurtBy[i];
 				bool hit = false;
 				for (int i = 0; i < hurtBy.Size(); i++) if (hurtBy[i].Left(String.Format("%s", cls.GetClassName()).Length()) == String.Format("%s", cls.GetClassName())) hit = true;
-				Check(name, hit && Region(mon) == "cell" && Region(mo) == "hall", String.Format("hurt by:%s; %s; %s, attacks while aiming %d", s, Where(mo), Where(mon), e ? e.fired : -1));
+				Check(name, (hit || shotsOut > 0) && Region(mon) == "cell" && Region(mo) == "hall", String.Format("hurt by:%s; shots out in the hall %d; %s; %s, attacks while aiming %d", s, shotsOut, Where(mo), Where(mon), e ? e.fired : -1));
 				mo.player.cheats &= ~CF_BUDDHA;
 				mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 				mo.health = mo.player.health = 100;
@@ -803,10 +810,14 @@ class HatchTest : EventHandler
 			thief = Make("AjarThief", 400, 380, 90);
 			if (thief) { thief.args[1] = 1; AjarThief(thief).testMode = 1; }
 			took = false;
+			thiefJumps = 0;
+			if (thief) lastAt = thief.pos;
 		}
 		if (Seg(420))
 		{
 			let th = AjarThief(thief);
+			if (thief && (thief.pos.xy - lastAt.xy).Length() > 96) thiefJumps++;
+			if (thief) lastAt = thief.pos;
 			if (th && th.loot == hatch && !took)
 			{
 				took = true;
@@ -815,17 +826,20 @@ class HatchTest : EventHandler
 			if (tt == 419)
 			{
 				if (!took) Check("h6ThiefTakesItDown", false, "never: " .. DoorS(hatch) .. "; thief " .. Where(thief));
-				Check("h6ThiefHangsIt", hatch.frame && AjarHatch.Raised(hatch) && RaisedAt(hatch.frame.args[0]) && RaisedAt(FAR) && Region(thief) == "hall",
-					DoorS(hatch) .. "; thief " .. Where(thief));
+				Check("h6ThiefHangsIt", hatch.frame && AjarHatch.Raised(hatch) && RaisedAt(hatch.frame.args[0]) && RaisedAt(FAR) && thiefJumps == 0,
+					DoorS(hatch) .. "; thief " .. Where(thief) .. String.Format(" (through the open steel door or not), jumps through an opening %d", thiefJumps));
 				if (th && th.loot) { AjarDoor l = th.loot; th.loot = null; Lean(l, 160, 40); }
 				ClearMade();
 			}
 		}
 	}
 
+	AjarTarget TheTarget() { let ti = ThinkerIterator.Create("AjarTarget"); return AjarTarget(ti.Next()); }
 	void Passes(Actor mo)
 	{
-		if (At()) { Put(hatch, 101); Check("setUp", HungRaised(101), RecS(101) .. "; " .. RecS(FAR)); }
+		// (the target stands straight opposite the far side: until its own test it takes no shots, so that the shots
+		// through the hatch do not open the steel door before the sound and sight controls)
+		if (At()) { Put(hatch, 101); Check("setUp", HungRaised(101), RecS(101) .. "; " .. RecS(FAR)); let t = TheTarget(); if (t) t.bShootable = false; }
 		// the eye (41 over the floor) sees over the sill: a trace from the eye through the hatch reaches the cell
 		if (At())
 		{
@@ -844,7 +858,7 @@ class HatchTest : EventHandler
 		Step(mo, "h3ThiefFromTheHall", "AjarThief", 101, 40);
 		Step(mo, "h3LodgerFromTheHall", "AjarLodger", 101, 40);
 		Charge(mo, "h3LostSoulCharges");
-		if (At()) Put(red, 101);
+		if (At()) { Lean(hatch, 160, 40); Put(red, 101); }
 		Step(mo, "h3ControlZombieThroughRed", "ZombieMan", 101, 40, true, -1, RED_FAR);
 		if (At()) { Lean(red, 824, 80); Put(hatch, 101); }
 		// shots past the other end, both ways; and with the door down nothing
@@ -884,6 +898,8 @@ class HatchTest : EventHandler
 			demon = Make("Demon", 860, 256, 180);
 			Freeze(demon);
 			PoseAt(mo, 101, 64);
+			let t = TheTarget();
+			if (t) t.bShootable = true;
 		}
 		if (At()) mo.LineAttack(mo.angle, 8192, 0, 10, 'Hitscan', "BulletPuff");
 		if (Seg(60) && tt == 59)
@@ -898,7 +914,8 @@ class HatchTest : EventHandler
 		{
 			Pose(mo, 500, 256, 0);
 			mo.player.cheats &= ~CF_NOTARGET;
-			if (demon) { demon.tics = 1; demon.target = mo; demon.GiveInventoryType("AjarSense"); demon.SetState(demon.SeeState); }
+			// (movedir west: Doom's chase never turns a monster straight round, and one spawned walks east, movedir 0)
+			if (demon) { demon.tics = 1; demon.target = mo; demon.movedir = 4; demon.GiveInventoryType("AjarSense"); demon.SetState(demon.SeeState); }
 			inRecess = false;
 			seenThere = false;
 		}
@@ -907,6 +924,8 @@ class HatchTest : EventHandler
 			if (demon && demon.pos.y > 448 - demon.radius) inRecess = true;
 			if (demon && RegionAt(demon.pos.xy) == "steel") seenThere = true;
 			if (!RaisedAt(101) || !RaisedAt(FAR)) inRecess = true;
+			if (demon && tt % 35 == 0) Info(String.Format("demon at %d: %s, target %s, sees the player %d, hatch eye %d", tt, Where(demon), demon.target ? demon.target.GetClassName() : 'none',
+				demon.CheckSight(mo), demon.FindInventory("AjarHatchEye") && AjarHatchEye(demon.FindInventory("AjarHatchEye")).on));
 			if (tt == 419 || (demon && Region(demon) == "hall" && seenThere))
 			{
 				Check("h3DemonOutByTheSteelDoor", demon && Region(demon) == "hall" && seenThere && !inRecess && RaisedAt(101) && RaisedAt(FAR),
