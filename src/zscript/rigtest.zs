@@ -36,7 +36,7 @@ class RigTest : EventHandler
 	AjarPost pE, p1, p5, p4, p2, p3;
 	AjarCrewBoard bN, bF;
 	int legKey, legNow, legAt;
-	int pdxSeen, pdxAt, viewN, lastGo, outX, outMe, figsAt, actsAt;
+	int pdxSeen, pdxAt, viewN, lastGo, outX, outMe, figsAt, refusedAt;
 	bool said1, said2;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
@@ -481,6 +481,7 @@ class RigTest : EventHandler
 			if (th.crewFull && !said2)
 			{
 				said2 = true;
+				refusedAt = tic;
 				Check("theFifthGoIsRefused", th.crewRefusals == 1 && th.takes.Size() == 4 && InBox(mo) && th.at == 1 && BoxShut() && Said() == "This minute holds no more of you." && !th.paradox,
 					Said());
 			}
@@ -550,7 +551,7 @@ class RigTest : EventHandler
 		int g = GoNum(), o = th.ot, key = g;
 		Arrive(mo);
 		Answer(mo, t, g, o, key, false);
-		if (said2 && o == 40) Tally();
+		if (said2 && tic == refusedAt + 40) Tally();
 	}
 
 	// ======================================================================================
@@ -582,7 +583,7 @@ class RigTest : EventHandler
 	}
 
 	// ======================================================================================
-	// MODE 1: views (go 1, nothing held: every post's figure in its time)
+	// MODE 1: views (go 1, nothing held: every post's figure in its time; each pose held 90 tics, the shot in the middle)
 	void View(string what, int t) { viewN++; Info(String.Format("view %d at t=%d: %s", viewN, t, what)); }
 
 	void Views(PlayerPawn mo, int t)
@@ -590,17 +591,17 @@ class RigTest : EventHandler
 		Stand(mo);
 		if (t == 1) Go(mo, 300, 990, 150);
 		if (t == 130) View("N from by b1: the board and the plate on the west wall, E's figure at its lever", t);
-		if (t == 140) Go(mo, 470, 1250, 10);
+		if (t == 175) Go(mo, 470, 1250, 10);
 		if (t == 260) View("the gap from N: F, the stair up, the north gallery, P1's lever", t);
-		if (t == 975) Go(mo, 96, 1488, 90);
-		if (t == 990) View("the north gallery's west end: cdN, P4's figure THEN beyond it", t);
-		if (t == 1035) Go(mo, 64, 1400 + OFF, 265);
-		if (t == 1050) View("THEN: the cross-walk and the balcony, P4's figure on it", t);
-		if (t == 1135) Go(mo, 430, 330, 22);
-		if (t == 1150) View("M towards s (open) and the window, the booth beyond", t);
-		if (t == 1185) Go(mo, 1060, 850, 200);
-		if (t == 1200) View("the booth: P2's figure on its plate, the windows", t);
-		if (t == 1235) Go(mo, 1120, 1250, 5);
-		if (t == 1250) View("F: the second board and plate by time door 1, W", t);
+		if (t == 985) Go(mo, 96, 1488, 90);
+		if (t == 1030) View("the north gallery's west end: cdN, P4's figure THEN beyond it", t);
+		if (t == 1075) Go(mo, 64, 1400 + OFF, 265);
+		if (t == 1120) View("THEN: the cross-walk and the balcony, P4's figure on it", t);
+		if (t == 1165) Go(mo, 430, 330, 22);
+		if (t == 1210) View("M towards s (open) and the window, the booth beyond", t);
+		if (t == 1255) Go(mo, 1060, 850, 200);
+		if (t == 1300) View("the booth: P2's figure on its plate, the windows", t);
+		if (t == 1345) Go(mo, 1120, 1250, 5);
+		if (t == 1390) View("F: the second board and plate by time door 1, W", t);
 	}
 }

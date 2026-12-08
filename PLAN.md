@@ -48116,3 +48116,159 @@ task's ZScript, the map and the mapinfo block swapped in. No script errors or wa
 - **Two selves leaving the box at once**: nothing here touches that (paradox.zs as before).
 - **The crew board** (six lamps) is not built; the post states it would read are `AjarPost.state` (BEFORE,
   FIGURE, HELD, LEFT, PAID, GONE).
+
+## The rig lab (built 2026-12-09)
+
+Map RIG ("Ajar: the rig lab"), `MAP=RIG ./run.sh`. Built by Claude on Opus in the task `rig-lab` to "The rig, as to
+be built" above. Files: `tools/map_rig.py` (`rig_room()`, which MAP34's generator is to call with ids of its own;
+the lab map around it), `tools/puzzle34.py` (the model), `src/zscript/rig.zs` (the crew board and the plate; its
+header is the map contract), `src/zscript/rigtest.zs` (the tests), `tools/gfx_rig.py` (the board, its lamps, the
+plate), `tools/smoke_RIG_{1,3..6}.cfg`. Editor numbers: 20450 AjarCrewBoard, 20451 AjarRigPlate (20452 to 20459
+free). crew.zs is not changed: a post THEN works under its rules as they are. mapcheck's ON_WALL has 20450 and 20451.
+
+**The room as built** (room coordinates; the lab puts it at (0,0); THEN is + (0, 4096); the fist only, no
+monsters). As the plan above, with these places:
+- N (0..544, 896..1472). The way in drops 64 from the west at y 960..1088; the landing is about (40, 1024).
+  E's spot (40, 1120), its lever a on the west wall at y 1088..1152. The first board on the west wall at y
+  1150..1350 (200 by 145), the plate at y 1356..1464.
+- Trench 1 with b1 (x 192..320, -80 to 0); the gap x 544..864 (320 wide); trench 2 with b2 (x 1136..1264, the whole
+  trench's depth y 576..896).
+- M (0..704, 128..576), Q (784..1280); the wall between them 80 thick: s at y 448..512, a window at y 224..432.
+- F (864..1408, 896..1472). Time door 1 in the east wall at y 1152..1216; W in the same wall at y 960..1024; the
+  second board at y 1228..1428 and the plate at y 1034..1142 on that wall. The stair (x 960..1280, y 1344..1472, 128
+  wide), eight steps rising east from a flat foot at x 864..960; its head opens onto the north gallery at x
+  1200..1280.
+- The booth (880..1104, 656..880, floor -32) in trench 2: in from F by a step down at x 896..960; out by x (x
+  1024..1088); P2's spot (912, 704) on s's plate, facing west; windows west (across the gap onto M), south (onto
+  Q) and east (onto trench 2 and the east part of the south gallery); its own time door (6) in its south wall.
+- The north gallery (y 1472..1600, floor 96): P1 (1376, 1536), lever c on the east wall; cdN at x 32..96.
+- The south gallery (y 0..128): cdS at x 32..96; P5 (320, 40), lever b on the south wall at x 288..352; the span x
+  544..864 (-96 to 96); the east part round the corner along the east wall (x 1280..1408) to y 896, P3 (1344,
+  856) on x's plate, a drop of 96 into F.
+- THEN: the cross-walk (x 0..128) between the two galleries; the balcony (128..416, 736..864); P4 (384, 800 + 4096)
+  facing east, lever d on the pillar's face at x 416. d is a THEN cause whose sectors are NOW's span.
+- Time doors 1 F, 2 trench 1, 3 the gap (in the M/Q wall's foot, at the pit's floor), 4 M, 5 Q, 6 the booth, 7 the
+  north gallery, 8 THEN's cross-walk, 9 the south gallery west, 10 its east part, 11 the span's slot. The box east
+  of the hall, x 1760..1952.
+- The generator asserts: every place reaches a time door on foot at the first setting and with everything thrown
+  (ajartime.on_foot, twice); every sector of the NOW zone and of the THEN copy is in a region (ajartime.covers;
+  THEN's out-of-reach hall floor and the windows exempt); the stair is at least 128 wide (four radii, so that a later
+  self steps round an earlier one on it); each figure is seen from where the player stands when it acts (a line in
+  the open from eye to head: E from the landing and from F, P1 from F before time door 1, P5 from b1's north end, P2
+  from M off b1 through the booth's west window, P3 from the booth; P4 through cdN from the north gallery and
+  through cdS from the south gallery, folded through the doorway); the walks (below); the model on the measured
+  walks.
+- mapcheck map_rig: 80 sectors, 38 things, 0 problems (so no way under 48 wide).
+
+**The walks**, measured on the built map by a body of radius 16 at 8 a tic (every cause thrown, the shutters open),
+against the specification (puzzle34.WALKS), seconds:
+
+| walk | measured | spec | table |  | walk | measured | spec | table |
+|---|---|---|---|---|---|---|---|---|
+| box to F | 1.09 | 1 | | | P5 to P3 | 6.49 | 5 | **6.5** |
+| F to P1 | 2.96 | 3 | | | P3 to F | 1.44 | 1 | **1.5** |
+| P1 to cdN | 4.96 | 5 | | | F to P2 | 1.97 | 2 | |
+| cdN to THEN's middle | 2.91 | 3 | | | P2 to F | 1.96 | 2 | |
+| THEN's middle to cdS | 2.91 | 3 | | | F to W | 1.14 | 3 | **1** |
+| THEN's middle to P4 | 1.14 | 1 | | | N to M | 3.00 | 3 | |
+| cdS to P5 | 1.11 | 1 | | | M to Q | 2.00 | 2 | |
+| | | | | | Q to F | 3.01 | 3 | |
+
+Three walks could not be kept within a quarter-second; the table (map_rig.SPEC_WALKS, MOVED) takes the built
+number, and the model runs on the measured walks. P5 to P3: the south gallery runs the hall's width and round the
+corner to F's south edge. P3 to F: F's walks are reckoned from before time door 1, west of the
+drop. F to W: W is in F's east wall next to time door 1. None of the three moves an answer: P3's time (0:54) is 15 s
+after the earliest arrival over the span, and W opens only at P3's end.
+
+**The model** (`tools/puzzle34.py`; `python3 tools/map_rig.py > /dev/null` prints it on the measured walks; the same
+on the specification's).
+- At a walk: the least number of selves is 4. The first self (from N) can hold E only; a self from the box at most
+  (P1 P2), (P1 P3 P4) or (P3 P5). Four answers: first self E, and from the box (P1 P2)(P3 P4)(P5); (P1 P2)(P3
+  P5)(P4); (P1 P3 P4)(P2)(P5); (P1 P4)(P2)(P3 P5). The first self holds E alone in every answer; no self holds P1
+  and P5.
+- At a run (16 a tic: every walk half as long, the windows as they are): the least is still 4, nine answers; a
+  running first self can hold E and P3, a self from the box (P1 P2), (P1 P3 P4) or (P1 P3 P5).
+- Every region reaches a time door on foot, at the first setting and with all thrown.
+- From the box N is reached at 37.3 s at the earliest (34.8 s at a run); E's time is over at 7 s.
+
+**What RIG had to show, with its test** (`MAP=RIG MODE=n`, the quick package; each mode run twice, the same both
+times; no script error or warning in any run).
+1. **A post THEN (P4).** The zones cover the THEN copy (asserted by the generator). MODE 3: in the first visit
+   P4's figure stands THEN on its spot (`p4sFigureStandsThen`) and throws d at 0:32; NOW's span is up at 0:33.8
+   (`theThenThrowMovesNowsSpan`, in every go). In go 2 a real self, the player, is on P4 at 0:25 (ot 875), holds it
+   (`aRealSelfHoldsTheThenPost`), throws d itself and pays it (`aRealSelfPaysTheThenPost`); in go 3 go 2's self
+   holds it and throws again (`theThenPostHeldByGo2sSelf`, `go2sSelfThrowsDAgain`). Seen through cdN and cdS: the
+   generator's folded-line assert, and MODE 1's view 3 (through cdN). The THEN view (4) shows it on the balcony.
+2. **Two selves out of the box in the same seconds.** MODE 3 go 3: X's self (go 2) is out of the box at ot 9, the
+   player at ot 26, half a second later (`twoSelvesOutOfTheBoxInTheSameSecond`); both wait on the flat stair (X's
+   self on the top step, the player on the fifth, about 110 apart), are lifted with it and climb, no paradox
+   (`bothOnTheStairNoParadox`). The same in MODE 4 (go 4 behind go 2's self) and MODE 5. The box's mouth stays 64
+   wide: it was not needed wider, since the selves leave it one after another; the stair's width is asserted.
+3. **The solution by script.** MODE 3, 95 checks, failed 0:
+   - The first visit: from the start over the drop; all six posts by figures, each at its spot and time, the
+     boards' lamps with them; go 1 walks over on the figures' work (b1 at 0:27.8, s at 0:32.3, b2 since 0:15.8) and
+     W refuses it: "Not yet: five posts are still held by somebody you have still to be." Into time door 1, go 2
+     of 4 in the box, and the plate that forgets: back on N where the room was first come into, every cause put
+     back, go 1.
+   - Answer "X = P1 P4, Z = P5 P3, Y = P2": go 1 holds E and throws a itself, then walks over; go 2 holds P1 (on
+     it at 0:07.6, the stair up at 0:06.8) and P4 (at 0:25); go 3 holds P5 (on it at 0:19.8) and P3 (on it at
+     0:39.6, over the span when it rises), out by time door 10; go 4 holds P2 in the booth (on it at 0:04.9), out
+     through x when go 3's self is on P3, waits off W, and at 1:02 all six are paid by real selves with no figure
+     in go 4 (`allSixPaidByFourSelvesNoFigureTheWayOpens`); out by W, the level left.
+   - MODE 4, the other family: go 2 holds P1 and P2 (down the stair to the booth, out by the booth's time door);
+     go 3 holds P4, leaving the box at 0:08.6 (it climbs late); go 4 holds P5 and P3 and leaves by W. 11 checks,
+     failed 0 (the timetable is checked in MODE 3; MODE 4 checks each self on its posts in time and the end).
+4. **Three selves fail, a fifth go is refused.** MODE 5, 56 checks, failed 0: go 1 E, go 2 P1 P4, go 3 P5 P3; P2 is
+   held by its figure, so after P3's end W stays shut and says "Not yet: one post is still held by somebody you
+   have still to be."; go 3 goes into time door 1, go 4 of 4 ("It is the last this minute holds."), goes out and
+   back in: "This minute holds no more of you.", the box's door shut.
+5. **The watch.** MODE 6, 5 checks, failed 0: go 2 holds P5 and throws b at 0:28.6 instead of 0:26; go 1's self
+   steps onto b1 at 0:27.9 (ot 978), it is down, and the universe ends ("You changed the past, and the way your
+   earlier self took ...", copy 1, at (251, 894)).
+6. **The fist only**: `fistOnly` (MODE 3): the fist in hand, no pistol, no clip.
+
+**The board and the plate** (rig.zs). AjarCrewBoard (20450, args[0] the fight) is a wall sprite 160 by 116 at
+scale 1.25 (200 by 145; letters 12.5 high, readable from 256): CREW BOARD and a row a post, its name and its
+time, in the order of the times (gfx_rig asserts puzzle34.ORDER is that order). It spawns a lamp (AjarCrewLamp)
+over each row's socket, which reads `AjarPost.state` each tic: dark before its time and while the room is not on;
+white while a figure holds it; green while a real self holds it and once paid; red once left; grey once a figure
+held it to its end (GONE). AjarRigPlate (20451): TEST RIG. CREW OF FOUR, brass, 108 by 36. MODE 3 checks the
+lamps of both boards at nine moments (`boards...`): "100000" at 0:03 in the first visit, "441100" at P4's start,
+"224210" at the end of go 2, "222242" when go 3 pays P3, "222222" when all are paid.
+
+**Regression** on the quick package (main's built package with this task's ZScript, RIG's mapinfo block, the rig's
+sprites and maps/RIG.wad), no check failed, no script error or warning: CREW MODE 3 29, 4 6, 5 11, 6 5, 7 3, 8 5;
+PDOX MODE 3 27, MODE 8 12; PLATE MODE 3 33 lines =1; MAP34 MODE 3 100 checks, levelExited. The same counts as
+yesterday's.
+
+**MODE 1, the views** (`tools/smoke_RIG_1.cfg`; each pose held 90 tics, since the shots drift by up to 25 tics from
+run to run): 1. N from by b1, the board and plate on the west wall, E's figure at its lever, "That is you, later.";
+2. the gap from N: F, the stair up, the north gallery, F's board far off; 3. the north gallery's west end at
+0:29: cdN, and through it P4's figure THEN; 4. THEN: the cross-walk and the balcony, P4's figure at its lever on the
+pillar; 5. M towards s (open) and the window; 6. the booth: P2's figure on its plate, the windows; 7. F: the second
+board (E, P1, P5, P4 grey, P2 white, P3 dark) and plate by time door 1, W's shutter beyond.
+
+**Not tested.**
+- A real self that is LEFT (red lamp) in the rig: CREW's MODE 6 tests the rule; the red lamp is not checked here.
+- P4's figure seen through cdS in a screenshot (only through cdN; cdS is the generator's assert).
+- The answers (P1 P3 P4)(P2)(P5) and (P1 P2)(P3 P4)(P5) by script; one of each family is run.
+- A running player (the model's run: still 4).
+- MAP34's own room: rig_room() takes `at`, `z` and `ids`, but only (0, 0) with the lab's ids is built.
+
+**Reads wrong** (MODE 1's views, `/tmp/doomer-scratch/ajar/rig-lab/m1`, not kept).
+- The figures hold the rifle of Doom's player sprite in a room of the fist only (as in CREW).
+- Through cdN, P4's figure is a speck: it is about 750 units off through the doorway, beside the frame's clock, and
+  would not be noticed by one who does not look for it. THEN, on the cross-walk, it reads well.
+- The clocked doorways' frames are big for a 128-deep gallery: from the gallery the clock fills the left of the view.
+- From N the board in F is too small to read (900 off); it is meant for F, and N has its own.
+- s reads as a narrow dark opening with the ribbed shutter over it; with the window beside it the wall looks like
+  two openings, of which only s is a way.
+- The figure at E is seen from the landing with the board behind it; from N the post spots have no mark on the
+  floor (plates have, at P2 and P3; E, P1, P5 and P4 do not).
+
+**Open questions.**
+- A running first self can hold E and P3 (the model at a run): the least is still 4, but a runner has a fifth
+  answer shape. Keep, or put P3's start earlier?
+- Post spots without a plate are unmarked; a floor mark (as the plates' yellow) would tell the player where to stand.
+- MAP34's generator is to call rig_room() with ids of its own; the posts' tids are not read by anything (the boards
+  find the posts by fight), so they could go.
