@@ -47347,3 +47347,60 @@ foot. The third behind glass, opposite RED's far side: RED hung in a rocket's pa
 some seconds after it is opened, so the three shots have to be in the air together and land in turn while he
 walks the passage they open: he sets up a rocket that needs twelve seconds to arrive, fetches the missile, hangs
 the door. One body; no goes. Whether it is a puzzle or a dance is what the lab is for.
+
+## MAP27: Vadim's second play notes of 2026-12-08 (built 2026-12-09)
+
+After the first notes' build ("Map27 looks much better now. Some remaining stuff, please fix") a second Google
+Doc, three notes, a screenshot under each (read whole, every picture looked at). Built in two tasks joined into
+one (`map27-bones-block`): the remains and the block by Claude on Opus, the door by Claude on Opus; the remains'
+tint, the review and these notes by the session.
+
+**His notes, his words, and what was done.**
+- *"After 10 years mastermind's courpse is still fresh?"* (the pocket AFTER behind the burst wall, RED open behind
+  it). `AjarGateBones` (`hinge.zs` HoleTick) was the mastermind's own last frame, fresh. The tenant lived and died
+  in the ten years between, so the remains are old: after.zs's tint for what lies dead years on AFTER
+  (`AjarDustAfter`: grey-brown, no blood). then.zs's paler `AjarDust` (The Chasm's old corpses) was tried first and
+  came out a pale blur in the lit pocket. MODE 21: `burstBonesOld`, 30 checks; HINGE MODE 22: 18. **Not built,
+  offered to him**: a mastermind killed on the eve in the hall leaves nothing in the hall AFTER (the wall is whole
+  then, the pocket not seen). The Chasm's old corpses keep the paler tint.
+- *"This still working in institute"* (the eve's canteen, id's block 25 lowered after USE). The first notes' round
+  left the block working on the eve as "the kitchen HOIST". **Inert on the eve**: its four lines have no special
+  (`map_vacant.eve_house`: `LIFTS` and `BLOCK25` alike; `EVE_LIFT_SECTORS` is empty), the floor stays at 240. The
+  HOIST stencil and its hazard edging are gone (`gfx_eve27.py` hoist, AJEVHO); the block wears the canteen's own
+  wall (`eve27.py` m1 only asserts it): a plain pier. AFTER it lowers as id made it. The parts check: the eve W 92
+  sectors (93), ST 48, HL 15, XA + XB + NR 11. MODE 4: `eveBlock25SouthInert`, `NorthInert`, `WestInert`,
+  `EastInert`, `afterBlock25By822`; 69 checks (65). MODE 9's view 79: the pier.
+- *"Thers's some issues with how this door opens and closes"* (doorway 1 AFTER from the yard: the night room's
+  door's old self there, id's BIGDOOR6, the doorway MOVED). He named no fault; MODE 25 (new: frames every 6 tics
+  of the rise and the fall from both sides, the sounds, a walk through, standing astride) showed four.
+  1. From the yard the view under the rising door was the doorway's own inside and the store behind it until the
+     door was 56 open, then it jumped to the night room; the same backwards as it shut.
+  2. From the night room the door was a still picture that vanished at 56 and came back below it; no movement,
+     and the door was heard only at the yard.
+  3. AJHB5 is 128 high and the yard's opening 112: the picture's top band was cut off.
+  4. A player astride the far face as the door shut was walled in.
+  **The mend** (`hinge.zs`, state MOVED; it holds for every moved door, the lab's too):
+  - A MOVED doorway's portal is on while its door is open at all (`AfterFrameFace`).
+  - The far face of a door hanging in another doorway j: where the sector behind it is **free** (`Free`: not the
+    live Doom door of a hinge doorway; the night room's door's stub, the leaves', a doorway's own door sector while
+    that doorway is sealed, empty or held) that sector is a **slave** of doorway j's door sector (`Slave`): as open
+    as the master each tic, the door's face on its upper, nothing across the face, the portal on while it is open,
+    Doom's door sounds there too as the master starts up or down; a body under it sends the master up again.
+    `Unslave` gives the sector back when the door hangs elsewhere.
+  - `FitTop`: a moved door's face is scaled to show its whole picture where that is taller than the opening.
+  - `MovedUse` (the worker's, found by HINGE MODE 3): GZDoom gives no USE to the special of a line that is a
+    portal, so with the portal on under 56 a USE at a shutting door went through and the door shut on. The press is
+    seen in the tic's command and given to the face's own special (the player in front of the face, facing it,
+    within use range, no other portal before it), for the doorway's face and for a slave far face (its lock and
+    "Ten years on its hinges" are said as before).
+  - **Not free, as before**: the Flip's GREEN side (far face 321, behind it doorway 1's door sector 44) while
+    doorway 1 is a live Doom door: a still picture until 56. Any far face whose back is a live doorway's door.
+  - Checks: MODE 25, 36 (24 of them failed before the mend). Seven checks that asserted the far face as a still
+    wall now assert a shut Doom door there (HINGE 3 `b13MovedState`, `b13ShutsItselfPortalOff`; HINGE 4
+    `a41LockedFromOwnRoom`; HINGE 10 `flipMovedAfter`, `flipAfterShutsItself`; MAP27 2 `afterDoorway1Moved`; MAP27
+    3 `afterD3NoCardRefusedFromTheStore`); HINGE 3 new `b13UseTurnsTheShuttingDoor`, 28 checks (27).
+  - **Weak still**: the slave is moved by the script a step each tic, with no interpolation, so from the night room
+    the door may look less smooth than from the yard at a high frame rate (ZScript has no call for a sector's
+    interpolation; a mover of the engine's own kept in step would be the way). MAP27 MODE 5's
+    `monsterFollowsThrough` (an imp's walk through doorway 1) failed once in four runs after the mend and passed
+    once on the base: a walk against time, not shown to be the mend's.
