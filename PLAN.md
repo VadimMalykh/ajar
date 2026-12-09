@@ -48287,3 +48287,390 @@ run to run):
 **Open questions** (answered by the coordinator, 2026-12-09). The running first self that can hold E and P3 stays
 (the least is still 4; a runner has more answers). The posts' tids are the version's matter and stay. Unplated posts
 get floor marks (above).
+
+## The end room lab (built 2026-12-09)
+
+Built by a worker on Opus in branch `end-lab`, from "MAP34: the rig and the end, as to be built", "The end, as to be
+built (map END ...)" (points 1 to 6 of "What END has to show") and "What the labs changed". Map END ("Ajar: the end
+room lab"), `MAP=END ./run.sh`, `MAP=END MODE=1..5 tools/smoke.sh <dir>`. Files: tools/map_end.py (`end_room(m, o,
+...)`, the room, which MAP34's generator is to call; the lab around it), src/zscript/end.zs (AjarEndDoor, D;
+AjarEndRevenant, the screened Revenant), src/zscript/spec.zs (the blast plate made general: AjarBlast's kinds, time
+and lamp, AjarBlastWatch, AjarBlastLamp), src/zscript/endtest.zs (EndTest, MODE 1..5), tools/smoke_END_1..5.cfg.
+Changed, one place each: src/mapinfo.txt (the map; DoomEdNums 20460 = AjarEndDoor, 20461 = AjarBlastLamp, 20462 =
+AjarEndRevenant, 20463 = AjarEndMark, 20464 = AjarEndCyber), src/zscript/slow.zs (one rule: the zone slows
+every monster and every missile, Ajar's own kinds too), src/zscript.zs (two includes), tools/build.py (MAPS["END"]), tools/gfx.py
+(gfx_end.make at the end of make_all: tools/gfx_end.py, the lettered lamps and the painted letters),
+tools/mapcheck.py (20422, 20460, 20461 and 20463 stand on walls; 20462 and 20464 are monsters). Run headless only (docker, software GL, GZDoom 4.12.2) on a quick package (a build of main of
+2026-12-08 with this branch's .zs, the END.wad and the map's mapinfo block and includes appended): **not played by
+hand**, the look on the real machine (GLES) not checked.
+
+**In short.** Every point works. The specimen's blast shutter is now a general plate (which shots blow it, a time
+after which it sets itself again, a lamp) with the specimen's own unchanged. D opens only with all three latches
+blown at once and stays open; one or two are not enough. No rocket reaches B. The lamps are plain round lamps
+lettered A, B, C (no clock face), over each latch and over D in the order A, B, C as seen from the hall, and the
+letters are painted large on the walls. **The Cyberdemon fires on time** (AjarEndCyber: Doom's Cyberdemon without its
+random skipped beats; slowed, a rocket every 83 to 96 tics where Doom's gave 96 to 661) and **sits behind a screen**
+(a slot through 272 of wall) that hides the fetch spot and the passage's mouth from it. **Every missile of the
+Revenant follows** (AjarEndTracer: Doom's tracer that never flies straight; 20 of 20 turned after him, and slowed it
+flies its full-speed path step for step): "its missile follows" is the room's plain rule. At the time settled, **12
+s**, the scripted solution opened D **10 of 10**, each time with the first missile the Revenant fired (fetched in 2.6
+to 9.9 s), C's last blast to B 4.1 to 5.0 s (from the blast of the rocket he drew into RED 6.8 to 7.7 s), losing no
+health. Found on the way: **the zone never slowed the end room's
+Revenant and Cyberdemon** (it lets Ajar's own classes run, by name); it does now. A save and a load in the middle
+keep everything.
+
+### The level as built
+
+- **The hall** x 0..1280, y 0..512, ceiling 256, light 160, tinted 0xB4C8FF (as SLOW): **the zone**, sector tag 4600;
+  AjarSlow (20430) at (640, 64), args (4600, 4). No pillar.
+- **The Cyberdemon** (AjarEndCyber, 20464: below) at (-320, 256) facing east (tid 4621), in a cage x -368..-272, y
+  208..304 (ceiling 160, the zone; speed 0: its home is the one place it stands). **Its screen**: a slot 64 wide (y
+  208..272) through 272 of wall (x -272..0, ceiling 128, the zone), barred at the hall (MIDBARS1; blocks monsters and
+  the player, shots and sight pass). It sees a fan of the hall (asserted): RED's spot, A's spot and the lane's south
+  part; **not the fetch** (every place he holds on a missile's line at x 568..712 of row 360, and the first 112 of the
+  long way round from either end towards (300, 250): 87 places, his whole body), **not the passage's mouth** (MODE 3's
+  spots and (1184, 496)), not the drop, the megasphere or the start room. Its rockets at RED's spot and at A's leave by
+  the slot (their lines, with a rocket's radius, inside it at both ends: asserted). Before (2026-12-09 morning) the
+  cage was x -160..0, y 128..384, open to the hall along its whole side, and the Cyberdemon saw the whole hall.
+- **The Revenant** (AjarEndRevenant, 20462: Doom's Revenant with speed 0, so it cannot walk out of the place its
+  sight is asserted from, and whose every missile follows: AjarEndTracer, below) at (640, 704) facing south (tid 4622), in a cage x 592..688, y 576..800 (ceiling 160, the
+  zone). **The screen**: a slot 48 wide (x 616..664) through 64 of wall (y 512..576, ceiling 128), barred at the hall.
+  What it sees of the hall lies in the lane x 552..728 and all the lane's middle is seen (asserted); it sees none of
+  RED's spot, A's spot, the passage, D, the megasphere or the glass.
+- **D** in the south wall, x 1056..1184: an arch 16 deep (y -16..0, ceiling 128), the door 16 deep behind it (sector
+  tag 4610, BIGDOOR2, rises 128). AjarEndDoor (20460) at (1120, 8) (args 4610, 128; user_latcha/b/c 4611, 4612,
+  4613: its latches' tags), not solid; three lamps over D at x 1160, 1120, 1080, z 152: A, B, C from left to right
+  as seen from the hall (A the east one).
+- **RED's frame** in the east wall, y 64..128, out east, frame 102 (its recess in the zone); RED leans by the south
+  wall at (896, 24). Its far side (201) in the sealed room's west wall, x 1376, y 448..512, out west, with bars on its
+  mouth line (shots pass; nobody walks into the sealed room).
+- **The glass**: a window x 1280..1376, y 336..432 (sill 32, head 128), its pane (AJPANE, blocks everything) on the
+  hall's wall. Through it the sealed room and latch C.
+- **The sealed room** x 1376..1632, y 320..528, ceiling 160, light 200, warm (0xE8DCC8), not the zone.
+- **The passage** (the zone): north from the hall's north-east corner (x 1088..1280, y 512..736), then east into a
+  second leg (x 1280..1472, y 544..928) that runs north to latch B. No straight line from either cage reaches B or
+  the second leg north of y 736 (asserted).
+- **The latches**, each a plate 96 wide in a framed alcove (8 deep, floor 16, head 104, AJTRIM), the plate a sector 8
+  deep behind it (AJBOLT, the latch's tag) whose face is a roller shutter (AJSHUT): blown, its ceiling springs up 88
+  in 4 tics and shows the dark slot. AjarBlast (20422) in it (args tag, 88; user_kinds; user_time 420), its lamp
+  (AjarBlastLamp, 20461, args (tag, 1..3: its letter)) over the alcove at z 116, 2 off the wall (C's seen through the
+  glass from most of the hall). **The latches keep the roller-shutter look** (the session's decision): it is the
+  specimen's blast shutter, which the player has learned to blow one room earlier. **A** in the east wall, y 208..304 (a rocket's). **B** in the
+  second leg's north wall, x 1328..1424 (a rocket's or a revenant missile's). **C** in the sealed room's east wall,
+  y 400..496 (a rocket's): its middle is computed (latch_c_y) from where a rocket fired at somebody before the hung
+  RED, from the Cyberdemon's home, comes out of the far side and lands (y 437..458, asserted within
+  C ±40).
+- **The letters** (AjarEndMark, 20463, a wall sprite: tools/gfx_end.py, worn yellow paint in brush strokes, 50 x
+  60): A on the east wall over A's lamp (z 164; beside A, between it and RED's frame, the hung RED's leaf hides it
+  from most of the hall), C on the east wall beside the glass (y 472), B beside B on the second leg's north wall (x
+  1304, at 80 %), and B again on the hall's north wall by the passage's mouth (x 1000) with an arrow pointing right,
+  into the mouth (x 1056): from the hall the player learns there is a B and where.
+- **The megasphere** at (48, 48), at the foot of the drop the room is come into, out of both monsters' sight.
+- **The lab around the room**: a start room x -224..96, y -256..-64, floor 48 (the player at (-160, -160) facing
+  east; its west part out of the Cyberdemon's sight, asserted), a neck x 0..96, y -64..0 (floor 48), dropping 48 into
+  the hall's south-west corner; behind D a passage x 1056..1184, y -224..-32 to an exit line at y -224 (AJEXIT on the
+  wall beyond). SlowLab: the fist only. MAPINFO: next "END", music AJM_DEAD.
+- `end_room(m, o, zone=, door=, latches=, tids=, frame=, latch_time=)` builds all the room with its south-west corner
+  at o and returns 'in' (the way in, an edge of the hall's south wall), 'out' (D's far edge) and 'start'. The asserts
+  (sight lines from both cages, rocket lines into A and through RED onto C, widths of 48 or more, ids) run at import.
+
+### The rules as built
+
+- **The blast plate made general** (spec.zs, AjarBlast): `user_kinds` says which shots blow it (KIND_ROCKET 1: a
+  rocket of anyone's; KIND_TRACER 2: a revenant's missile; KIND_OTHER 4: any other missile), whoever fired them.
+  AjarBlastWatch (a thinker after the actors and after the slow hall's pass, list STAT_DEFAULT + 21) looks at every
+  missile each tic: one that was flying last tic and has burst since (Doom's ExplodeMissile takes its MISSILE flag)
+  blows each plate of its kind whose face it burst within REACH 40 of (and within its width, and below its opening +
+  32). A shot taken away unburst blows nothing. `user_time`: it sets itself again (shuts at once) that many tics after
+  its last blast; **a blast while it is blown starts its time again**. In its last 105 tics (3 s) it beeps each second
+  (switches/exitbutn). `user_cause` 0 now means no cause (always fed). With user_kinds 0 and user_time 0 (the
+  specimen's W1 and W2) nothing of this applies: AjarSpecRocket.A_SpecBurst bursts only plates without kinds, and its
+  old rule stands (SPEC's counts as before, below). Its console line now names the shot ("opened by a Rocket").
+- **AjarBlastLamp** (an AjarLamp, scale 1.5, args[0] the plate's tag, args[1] 1, 2, 3 its letter): a plain round lamp
+  with the latch's letter on it (AJEA, AJEB, AJEC; **no hands: in this game a clock face means a time door**), red while
+  the plate holds, green while it is blown, amber while 0 < its time left <= 105. The same lamp over the plate and
+  over D. (args[1] 0: AjarLamp's own clock-face sprite.)
+- **AjarEndCyber** (end.zs, 20464): Doom's Cyberdemon that fires whenever it has him in sight and is free to. Doom's
+  skips beats twice over: its chance to fire falls with distance (MinMissileChance 160 against a random number), and
+  after each volley and each turn it walks movecount steps (random 0..15) before it may fire again. Here
+  MinMissileChance is 0 and movecount is cleared before each chase (its See state as Doom's, every frame
+  A_EndChase); its Missile and Pain states are the Cyberdemon's own, copied so that their `Goto See` comes back to
+  this See (inherited, they went to Doom's See and its random walk). What it fires, how it aims, the volley of three
+  and the pauses are Doom's. Speed 0. **Measured** (MODE 6: he stands in its sight at (1200, 256), god mode, 60 s from
+  its first rocket): Doom's Cyberdemon, slowed, **11 rockets, gaps 96..661 tics, 208.9 on average** (96 96 240 96 96
+  661 96 96 516 96); AjarEndCyber, slowed, **23 rockets, gaps 83..96, 92.2 on average** (96 within a volley, 83 to 85
+  between volleys). (Unslowed, before the zone took it: gaps of 24 within a volley.)
+- **AjarEndTracer** (end.zs; AjarEndRevenant's Missile state is Doom's with A_EndSkelMissile, Doom's A_SkelMissile
+  firing this): Doom's RevenantTracer (its speed 10, its turn of 16.875 degrees, smoke and puff on each turn, damage,
+  its first tics made random) that turns on every other call of its action by its own count (the 1st, the 3rd, ...).
+  Doom's turns only on calls that fall on a tic of the level's clock that is a multiple of 4: with its calls 2 tics
+  apart, one fired so that they fall on even tics turns on every other call, one whose calls fall on odd tics flies
+  straight, by the tic it was fired on (about 1 in 3 followed, by the earlier runs; slowed by the zone the Revenant's
+  missiles ran in streaks: one run none of 14, another the 12th). This one is the first kind always. Its calls are on
+  its own tics, so slowed it turns on the same steps as at full speed. **Checked** (MODE 7): twenty fired at him
+  standing in the lane at (640, 360), made to fire; when each was out of the slot he ran 72 aside, east and west in
+  turn: **20 of 20 turned after him**, 33.8 degrees to his side in 40 tics each (two turns). Then flown from (300, 300)
+  east after him at (900, 150) with the zone off and on: fired on a tic that is a multiple of 4, 59 steps off, 59 on,
+  all 59 the same; fired one tic later, the same (Doom's would have flown straight one of the two times).
+- **The zone slows every monster and every missile** (slow.zs, AjarSlowZone.Kind): it let every class whose name
+  begins with "Ajar" run (Ajar's own things: doors, frames, lamps), and so it never slowed AjarEndRevenant nor
+  AjarEndCyber: in all the runs before the Cyberdemon's change the Revenant turned and fired at full speed (its
+  missiles were slowed). Now a monster or a missile is slowed whatever its class's name (AjarEndTracer is one). SLOW has no such monster: its MODE 2 and 3 give the same lines as main's package (but
+  two that differ on main's newer code and Doom's chance: the imp hurt by a slowed rocket stands elsewhere, and main
+  has a fourth Ajar thing in the zone).
+- **AjarEndDoor** (an AjarShutter: the door sector rises 128): open for good once all three of its latches are blown
+  at one time. Used while shut it says "Three latches hold this door. / Each lets go for twelve seconds after a
+  blast." (the number from the latches' user_time, in words to twenty-nine) and plays *usefail. Not solid: it stands
+  in the arch so that USE on the door finds it. A latch that set itself again in the very tic it looks counts as
+  blown: it was blown at the end of the tic before, when AjarBlastWatch (after every actor) blew the third. Without
+  this the door missed a third blast made in the last tic of another latch's time (MODE 4, the first set of ten at 20
+  s: B blown at 2617, C set itself at 2618, D shut).
+
+### The latch's time (12 s)
+
+**LATCH_TIME is 12 * 35** (map_end.py); D says "twelve seconds". History: 21 s from the first ten runs, then 20 s by the
+session's decision (the Cyberdemon, the shutter look and B taking a rocket kept as they were); at 20 s Doom's
+Cyberdemon opened D in 6 and 8 of 10 (its long gaps between its rocket into RED and its rocket at A; spans to B of 20.3
+to 38.7 s in the failures). The session then changed the monster: with AjarEndCyber behind its screen the ten runs at
+20 s all opened D, **C's last blast to B 4.2 to 5.1 s, from the blast of the rocket he drew into RED 6.9 to 7.8 s**
+(the volley's second rocket, fired 96 tics later while he still stands before RED, blows C again). One and a half to
+two times the longest (7.8 s) is 11.7 to 15.6; the rule "not under 12" and the spans' shortness settle **12 s**. At
+12 s the ten runs opened D 9 times (the spans the same: 4.2 to 5.0 s, 6.9 to 7.7 s from the drawn rocket's blast);
+the tenth failed at the fetch, before any latch (below).
+
+What the time covers: C is blown about 7.5 s after the Cyberdemon fires into RED; it fires at him before A one beat
+(96 tics, 2.7 s) after the rocket into RED and once more after that, and the lead to B takes 11 to 12 s from the
+rocket at A. With the Cyberdemon on time that is about 7.5 s from the drawn rocket's blast on C to B, whoever plays.
+
+### What the six points showed
+
+1. **The blast plate made general: works** (MODE 2). The kinds as set (A 1, B 3, C 1; time 420 each). A revenant
+   missile bursting on A's face: A not blown (68 tics); a rocket: A blown after 52 tics, its plate open, its lamp
+   and its lamp over D green. 313 tics after the blast green, at 317 amber (both lamps), at 418 still blown, at 423
+   set again (shut, lamps red, `sets` 1). A revenant missile blows B (87 tics); a rocket on B while it is blown starts
+   its time again (blast at 633, again at 696). A revenant missile on C: not blown; a rocket: blown. SPEC's regression
+   counts, below, are as before.
+2. **Each latch alone, D shut with two: works** (MODE 2). D shut with A alone and used: refused, the words said; shut
+   with B and C blown: refused again; with A blown as well D begins to open at once (its three lamps green), opens
+   fully, and stays open when all three have set themselves again (388 tics later). Out through D: the level
+   exited. RED taken by a real USE press ("You pick up the RED door."), hung by another ("The RED door opens where it
+   always opens."), a rocket fired at him before it reaches C (89 tics), at full speed in the sealed room (12 full
+   steps, 0 slowed). Walking east into the hung RED he stops at x 1360 on the bars: no way into the sealed room.
+3. **B by a straight shot: no** (MODE 3). He stands at five places in the passage's first leg and its mouth ((1110 |
+   1170 | 1230, 500), (1150, 520), (1200, 515)): **the Cyberdemon sees him at none of them** (asserted in the
+   generator too), so it fires at none of its own accord; made to (its Missile state, at him), **10 fired, 10 burst,
+   all on its cage's own wall at (-290, 261)** (the line to the mouth leaves by no part of the slot), B blown 0 times.
+   (Before the screen, drawn by the Cyberdemon's own will: 10 fired, 7 burst in the first leg, 3 on the hall's
+   north-east walls, none beyond the turn.)
+4. **The solution by script, ten runs at 12 s with AjarEndCyber and AjarEndTracer: D opened in 10 of 10, first latch
+   to third 4.1..5.0 s (mean 4.4), health lost 0, the fetch 2.6 to 9.9 s, always the first missile fired.** With
+   AjarEndCyber and Doom's tracer: at 20 s 10 of 10 (4.2..5.1 s), at 12 s 9 of 10 (4.2..5.0 s; the tenth found no
+   missile that followed in 120 s, 14 fired), health lost 0. With Doom's
+   Cyberdemon (and the Revenant unslowed, unknowingly), at 20 s: 6 of 10 (5.1..7.1 s, health lost 584), the set before
+   8 of 10 (5.4..15.4 s, 374; one failure missed by a tic: B blown at 2617, C set itself again at 2618, now counted, see
+   AjarEndDoor; the other lost C while a missile chased him 25 s before A, now he goes back before RED, below), the
+   first ten 9 of 10 (5.4..13.8 s, 324). MODE 4, one run after another (each from the start: health 100, the megasphere back, the
+   latches set, RED leaning, the monsters home). The
+   script plays as a player could: walk and run speeds only (forwardmove, his own momentum braked by letting go
+   in time), RED taken and hung by real USE presses, stepping aside from missiles. Its round:
+   - down the drop, the megasphere (200), RED taken, hung in its frame (6.2 s from the start);
+   - **fetch**: in the Revenant's lane at (640, 360) (nearer, the Revenant fires more often; Doom's revenant fires
+     the less the farther he is); on the line of each missile while it is in the slot (one that turns there bursts
+     on the slot's side), then 72 aside; one that turns after him follows (it is let go if it has come level with
+     him). 2.3 to 24.9 s; the followed missile the 1st to the 12th fired;
+   - **the long way round** to RED's spot: west to (300, 250), then east to (1140, 112): it follows the longer way and
+     turns round in the open (from y 150 its turn took it into the south wall);
+   - **before RED** until a rocket is fired at him (0.3 to 5.1 s), then before A (1140, 256) until the next is (0.3
+     to 2.4 s). Both spots are on the Cyberdemon's lines through the frame's mouth and onto A, 140 short of the east
+     wall: nearer, a missile that follows him bursts on the wall when he moves, and rockets bursting there hurt him.
+     When the missile comes within 160 he runs out past it to the side of the hall's middle and back (0 to 8 times a
+     run), and does not come back past it;
+   - **the lead**: up the passage's first leg to y 700, east, north to (1376, 906) before B, at a walk, waiting
+     whenever it falls more than 150 behind (10.7 to 13.8 s; 11.0 to 11.9 with AjarEndCyber); when it is 56 from him on the last leg he steps 80
+     aside, away from the side it comes on, and it goes on into B. D opens.
+   - **Back before RED** when, before A, C is red again 12 s or more after its rocket (it set itself while he waited,
+     or its rocket was lost), as a player who sees C's lamp would (once in the last ten, run 3, which then opened D).
+   - When the missile that follows is lost on the way (burst on a wall, or on him), he goes back for another as a
+     player would (0 to 4 times a run; none in the last ten). The run limit is 6 minutes, the fetch's 120 s (kept,
+     though no fetch took more than 10 s); the last ten runs took 12040 tics (5.7 minutes; with Doom's tracer 18655
+     at 20 s and 19670 at 12 s, with Doom's Cyberdemon 42245); the cfg waits 140000. The fetch's watch whether the
+     missile turns, and the going back for another, stay: a missile can still burst in the slot or on a wall.
+
+   With AjarEndCyber and AjarEndTracer, at 12 s (the code as committed):
+
+   | run | D | first to third | C's blast by his rocket to B | fetched | waits RED, A | lead | lost | aside | again | out and back |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | 0 | open | 5.0 s | 7.7 s | 8.2 s (1st) | 0.8, 1.8 | 11.8 s | 0 | 0 | 0 | 0 |
+   | 1 | open | 4.1 | 6.8 | 5.8 (1st) | 0.8, 1.8 | 10.9 | 0 | 0 | 0 | 0 |
+   | 2 | open | 4.7 | 7.4 | 3.0 (1st) | 0.5, 1.8 | 11.4 | 0 | 0 | 0 | 0 |
+   | 3 | open | 4.3 | 7.0 | 9.4 (1st) | 0.6, 1.8 | 11.1 | 0 | 0 | 0 | 0 |
+   | 4 | open | 4.5 | 7.2 | 9.0 (1st) | 0.7, 1.8 | 11.2 | 0 | 0 | 0 | 0 |
+   | 5 | open | 4.1 | 6.8 | 2.6 (1st) | 0.9, 1.8 | 10.8 | 0 | 1 | 0 | 0 |
+   | 6 | open | 4.4 | 7.1 | 9.9 (1st) | 0.5, 1.8 | 11.2 | 0 | 0 | 0 | 0 |
+   | 7 | open | 4.5 | 7.3 | 5.9 (1st) | 0.6, 1.8 | 11.3 | 0 | 0 | 0 | 0 |
+   | 8 | open | 4.3 | 7.0 | 3.9 (1st) | 0.6, 1.8 | 11.1 | 0 | 0 | 0 | 0 |
+   | 9 | open | 4.5 | 7.2 | 2.7 (1st) | 0.7, 1.8 | 11.2 | 0 | 0 | 0 | 0 |
+
+   (The fetch: from his coming into the lane to the missile's turning after him; the Revenant, slowed, fires about
+   once in 3 to 10 s at that range.)
+
+   With AjarEndCyber and Doom's tracer, at 12 s:
+
+   | run | D | first to third | C, A, B after the first | fetched | waits RED, A | lead | lost | aside | again | out and back |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | 0 | open | 5.0 s | 0, 2.2, 5.0 | 7.1 s (1st) | 0.9, 1.8 | 11.8 s | 0 | 0 | 0 | 0 |
+   | 1 | shut | | | none of 14 in 120 s | | | 0 | | | |
+   | 2 | open | 4.7 | 0, 2.2, 4.6 | 10.3 (2nd) | 0.7, 1.8 | 11.4 | 0 | 0 | 0 | 0 |
+   | 3 | open | 4.8 | 0, 2.2, 4.7 | 14.3 (2nd) | 1.0, 1.8 | 11.5 | 0 | 0 | 0 | 0 |
+   | 4 | open | 4.2 | 0, 2.2, 4.2 | 28.3 (4th) | 0.3, 1.8 | 11.0 | 0 | 0 | 0 | 0 |
+   | 5 | open | 5.0 | 0, 2.3, 5.0 | 2.9 (1st) | 0.7, 1.8 | 11.8 | 0 | 0 | 0 | 0 |
+   | 6 | open | 4.3 | 0, 2.3, 4.3 | 8.1 (1st) | 0.6, 1.8 | 11.1 | 0 | 0 | 0 | 0 |
+   | 7 | open | 4.9 | 0, 2.2, 4.9 | 4.3 (1st) | 0.4, 1.8 | 11.7 | 0 | 0 | 0 | 0 |
+   | 8 | open | 4.7 | 0, 2.2, 4.6 | 11.6 (2nd) | 0.8, 1.8 | 11.4 | 0 | 0 | 0 | 0 |
+   | 9 | open | 4.8 | 0, 2.2, 4.7 | 55.9 (6th) | 0.5, 1.8 | 11.5 | 0 | 0 | 0 | 0 |
+
+   With AjarEndCyber, at 20 s:
+
+   | run | D | first to third | C, A, B after the first | fetched | waits RED, A | lead | lost | aside | again | out and back |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | 0 | open | 4.4 s | 0, 2.2, 4.4 | 7.1 s (1st) | 0.5, 1.8 | 11.2 s | 0 | 0 | 0 | 0 |
+   | 1 | open | 4.7 | 0, 2.2, 4.6 | 34.9 (4th) | 0.8, 1.8 | 11.4 | 0 | 0 | 0 | 0 |
+   | 2 | open | 4.9 | 0, 2.2, 4.9 | 13.9 (1st) | 0.4, 1.8 | 11.7 | 0 | 0 | 0 | 0 |
+   | 3 | open | 4.8 | 0, 2.2, 4.7 | 92.5 (12th) | 0.6, 1.8 | 11.5 | 0 | 0 | 0 | 0 |
+   | 4 | open | 5.1 | 0, 2.2, 5.1 | 10.0 (2nd) | 0.5, 1.8 | 11.9 | 0 | 0 | 0 | 0 |
+   | 5 | open | 4.3 | 0, 2.3, 4.3 | 6.0 (1st) | 0.6, 1.8 | 11.1 | 0 | 0 | 0 | 0 |
+   | 6 | open | 4.9 | 0, 2.2, 4.9 | 4.3 (1st) | 0.4, 1.8 | 11.7 | 0 | 0 | 0 | 0 |
+   | 7 | open | 5.0 | 0, 2.3, 5.0 | 4.3 (1st) | 0.7, 1.8 | 11.8 | 0 | 0 | 0 | 0 |
+   | 8 | open | 4.2 | 0, 2.2, 4.2 | 9.1 (2nd) | 0.6, 1.8 | 11.0 | 0 | 0 | 0 | 0 |
+   | 9 | open | 4.7 | 0, 2.2, 4.6 | 8.8 (1st) | 0.1, 1.8 | 11.4 | 0 | 0 | 0 | 0 |
+
+   The runs are alike now: the Cyberdemon fires one beat after he stands still before RED and before A, no rocket
+   comes near him at the fetch (it does not see him there) nor on the lead (nor in the mouth), and nothing makes him
+   step aside or run out and back. What was left to chance was the Revenant: whether its missile homed (Doom's
+   A_Tracer turns only on tics that are a multiple of 4, which the zone keeps as at full speed). Slowed, it fired 14
+   missiles in 120 s of run 1 at 12 s and none homed; in the other runs the missile that followed was the 1st to the
+   12th fired, fetched in 2.9 to 92.5 s. A player who saw two fly straight would conclude that they do not follow:
+   hence AjarEndTracer (the set above).
+
+   With Doom's Cyberdemon, at 20 s, the last set (the Revenant unslowed):
+
+   | run | D | first to third (failed: C's last blast to B) | C, A, B after the first | fetched | waits RED, A | lead | lost | aside | again | out and back |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | 0 | open | 5.1 s | 0, 2.2, 5.1 | 55.4 s (13th) | 1.6, 1.8 | 10.7 s | 0 | 14 | 0 | 0 |
+   | 1 | open | 5.4 | 0, 2.2, 5.4 | 2.9 (4th) | 0.9, 1.8 | 10.6 | 87 | 21 | 3 | 6 |
+   | 2 | open | 6.5 | 0, 2.1, 6.5 | 21.3 (4th) | 1.5, 1.8 | 11.8 | 75 | 12 | 0 | 6 |
+   | 3 | open | 7.1 | 0, 2.1, 7.1 | 2.4 (7th) | 1.1, 1.5 | 12.5 | 120 | 38 | 4 | 16 |
+   | 4 | shut | (20.3) | | | | | 151 | | | |
+   | 5 | shut | (27.9) | | | | | 24 | | | |
+   | 6 | open | 7.1 | 0, 2.3, 7.0 | 9.4 (3rd) | 0.3, 0.3 | 12.3 | 46 | 5 | 1 | 0 |
+   | 7 | open | 6.7 | 0, 2.2, 6.7 | 8.3 (2nd) | 0.1, 1.8 | 11.9 | 30 | 3 | 0 | 0 |
+   | 8 | shut | (24.2) | | | | | 31 | | | |
+   | 9 | shut | (29.5) | | | | | 20 | | | |
+
+   ("C, A, B after the first": the seconds of each latch's last blast after the first; C is always first, A about 2 s
+   later, B 3 to 5 s after A. The waits are counted from when he stood still on the spot.) In the four that failed A
+   and B were blown but C had set itself again: 0.3 s before B in run 4; before A was blown in runs 5, 8 and 9 (the
+   Cyberdemon fired at him before A 12 to 22 s after C). Health is lost to the Cyberdemon's rockets bursting by him (on
+   A's wall, or in the lane while he fetches) and to missiles he did not step aside from in time.
+
+   The first ten (at 20 s, the old clock lamps), for the spans:
+
+   | run | D | first to third | C, A, B after the first | fetched | waits RED, A | lead | lost | aside | again | out and back |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | 0 | open | 13.8 s | 0, 7.4, 13.8 | 16.6 s (5th) | 4.2, 0.3 | 13.8 s | 28 | 8 | 1 | 2 |
+   | 1 | open | 7.3 | 0, 2.1, 7.3 | 4.6 (1st) | 0.3, 1.1 | 12.6 | 0 | 0 | 0 | 2 |
+   | 2 | open | 5.9 | 0, 2.1, 5.9 | 4.7 (1st) | 1.6, 1.8 | 11.2 | 0 | 0 | 0 | 0 |
+   | 3 | open | 12.9 | 0, 8.1, 12.8 | 6.1 (2nd) | 5.1, 1.5 | 12.3 | 28 | 4 | 0 | 2 |
+   | 4 | open | 5.7 | 0, 2.3, 5.7 | 15.0 (4th) | 1.3, 1.8 | 11.1 | 0 | 3 | 0 | 0 |
+   | 5 | open | 5.4 | 0, 2.1, 5.4 | 3.3 (2nd) | 1.1, 1.8 | 10.7 | 0 | 10 | 1 | 1 |
+   | 6 | open | 5.5 | 0, 2.1, 5.5 | 9.4 (2nd) | 1.3, 1.8 | 11.1 | 0 | 0 | 0 | 0 |
+   | 7 | open | 6.5 | 0, 2.1, 6.4 | 2.3 (1st) | 1.2, 1.8 | 11.7 | 0 | 4 | 0 | 8 |
+   | 8 | open | 7.6 | 0, 3.1, 7.6 | 24.9 (12th) | 0.9, 2.4 | 11.9 | 53 | 15 | 2 | 4 |
+   | 9 | killed at 49.3 s | | | | | | 215 | | 1 | |
+
+   (Run 9 of the first ten: in the lane two rockets hit him (160 to 22) while he fetched; the missile that then followed hit
+   him. The script's stepping aside from the slowed rockets while it fetches in the lane is the weakest of it.)
+
+   **How the script got there** (for whoever writes MAP34's test): the first versions failed most runs, each for a
+   reason a player meets too: a homing missile stepped away from is never seen to home (look before stepping); one
+   that turns in the slot bursts on its sides; one led along a wall, or made to turn near one, bursts on it (its turn,
+   slowed, is about 136 wide); a slowed missile moves 10 at a time, so from 37 away it is one step from him (the step
+   aside at B from 56); waiting on a spot with the missile near, walking back past it ends the run.
+5. **A save and a load in the middle: works** (MODE 5). Set up by the test (RED hung, a rocket shot into RED at tic
+   3, one down the hall at A, a revenant missile up the passage's last leg at tic 150). Saved at 200 with C blown (at
+   50), the rocket for A in the hall (slowed) and the missile for B in the last leg; before the load both destroyed
+   and C set again (a check, undone by the load); loaded: both back where they were (slowed), C blown at 50 as saved,
+   D shut; 200 tics later A, B and C blown and D open, 188 tics after C.
+6. **MODE 1 views, looked at**: below.
+
+Checks (MODE=n, tools/smoke_END_n.cfg, on the quick package, the latches at 12 s; give smoke.sh `TIMEOUT=500` for
+MODE 3 and `TIMEOUT=4800` for MODE 4): MODE 2 `endDone=1 checks=27 failed=0`, `levelExited=1`; MODE 3 3, 0
+(`mouthUnseen`, `tenRocketsDrawn`, `noneReachesB`); MODE 4 2, 0 (`solvedInEightOfTen=1`: 10 of 10;
+`underTwentySeconds=1`); MODE 5 2, 0 (a third, before the load, undone by it); MODE 6 1, 0 (`cyberFiresOnTime`: 23
+rockets, the gaps 83..96; Doom's Cyberdemon failed it, 96..661); MODE 7 2, 0 (`everyMissileFollows` 20 of 20,
+`followsTheSamePathSlowed`); MODE 1 1, 0. No script
+error or warning in any run. The generator's asserts pass (now with the fetch hidden and the rocket lines through the
+slot); tools/mapcheck.py map_end: 25 sectors, 22 things, 2 monsters, 0 problems.
+Regressions on the same package: SLOW MODE 2 `slowDone=1 checks=14 failed=0` and MODE 3 7, 0, each line as main's
+package gives it (but the two of MODE 2 above); SPEC MODE 4 17, 0 three runs out of three (`theValveSaysShut` now takes
+the clock reading of the tic the words were said at or of up to three tics before the check: it once failed at a
+second's edge); from the first round, before the zone's one rule and spec.zs's lamp changed: SPEC MODE 3 16, 0, MODE 5
+4, 0, MODE 7 3, 0, MODE 8 17, 0, MODE 10 16, 0; SLOW MODE 4 3, 0, MODE 5 2, 0, MODE 6 1, 0, MODE 7 2, 0, MODE 8 3, 0,
+MODE 9 2, 0; QUARTER MODE 3 8, 0.
+
+### What reads (MODE 1, seven views, read on the shots; not seen on the real machine)
+
+- **v1, the hall from the drop** (48, 4, facing north-east): on the left the Cyberdemon's screen, a narrow barred slot in
+  the west wall (it was a wide barred cage), the long blue hall, on its far north wall the Revenant's screen, a dark slot with bars. Ajar's opening words are centred over it.
+  Big and empty: nothing in it says where to go first. The slot reads as a slot, not as "it sees only this lane".
+- **v2, the east wall** (1000, 176, facing east, RED hung): from left the glass (the sealed room's wall behind it, C
+  not in sight from here), latch A (a roller shutter in a frame, its red lamp over it), RED hung in its frame with
+  the far side's bars seen through it. **The latches read as shutters, doors to be opened**, not plates to be blown;
+  nothing says a blast opens them (kept: the specimen taught it one room earlier). Over A its lamp, a red disc with a
+  black A, and over the lamp a big painted A; beside the glass a big painted C. (With the old lamps: they read as
+  clocks, which in this game mean time doors; now plain.)
+- **v3, C through the glass** (1180, 400, facing east): the warm sealed room, latch C and its lettered lamp straight
+  ahead, the painted C on the hall's wall beside the glass. Reads well: something to reach that cannot be walked to.
+- **v4, the passage from its mouth** (1184, 440, facing north): the first leg and, at its end round the corner, a
+  latch with its lamp. **B is in sight from the passage's mouth** (a line through the opening between the legs; the
+  asserts are about the cages' lines, which never reach it, and MODE 3's rockets fired from the hall at him there all
+  burst in the first leg). So a player sees B from the hall's corner, which helps him read the passage.
+- **v5, B from the turn** (1376, 600, facing north): the second leg and B at its end, alike A and C, its lamp lettered
+  B and a painted B on the wall to its left.
+- **v6, D** (1120, 330, facing south, A and C blown): the steel door behind its arch, the three lamps over it green,
+  red, green, lettered A, B, C from left to right, RED hung on the left and the painted A on the east wall. Reads as
+  "three things, two done", and which two.
+- **v7, the passage's mouth from the hall** (940, 250, facing north-east): on the north wall a big painted B and an
+  arrow pointing right, into the mouth; on the east wall the painted C beside the glass, C's green lamp through it.
+  A player in the hall learns that there is a B and where.
+- What looks wrong or weak: the three latches look alike and nothing tells which shot each wants (B also takes a
+  rocket, the session's decision; only its place makes it a missile's that follows). The fist and the health show on the shots (as on SLOW's).
+  The amber and the beeps are not seen or heard in stills.
+
+### Not tested
+
+- **Not played by hand**: a person's run, the beeps, the look on the real machine. `MAP=END ./run.sh`: he starts west
+  of the drop with the fist; the monsters wake when they see him.
+- The words on D with other times than 12 and 20; in words up to twenty-nine.
+- The Cyberdemon shot at, hurt or in pain (its Pain state comes back to its See): the player has the fist only and
+  cannot reach it.
+- A latch blown by any other missile (KIND_OTHER) or by a Mancubus's: not in the room.
+- What a dead player does to the room: the megasphere is there again only because each MODE 4 run puts it back; in
+  play after a death Doom's own restart applies (the plan: no time door).
+- end_room at another origin than (0, 0): its asserts are at (0, 0) only.
+
+### What MAP34 must know
+
+- Call `map_end.end_room(m, o, zone=..., door=..., latches=(...), tids=(...), frame=...)`: tags, tids and the frame's
+  id are parameters (defaults 4600, 4610, 4611..4613, 4621/4622, 102); RED's far side is `ajarmap.far_id(RED)` (201),
+  so no other RED frame pair may use those ids. The room needs AjarSlowZone in MAPINFO's EventHandlers.
+- The latches are AjarBlast things with `user_kinds` and `user_time` (any level can have such plates); AjarBlastWatch
+  starts itself. D is AjarEndDoor with the three tags in user_latcha/b/c.
+- The time is LATCH_TIME (12 s); the words follow it. The Cyberdemon is AjarEndCyber (fires on time, speed 0) at its
+  home behind its screen; the fetch's being out of its sight is asserted by end_room's generator at (0, 0) only. The
+  room needs a zone that slows Ajar's monster and missile classes (slow.zs as changed here). The Revenant is
+  AjarEndRevenant, whose every missile (AjarEndTracer) follows. The lamps take their letter in args[1]
+  and the painted letters (AjarEndMark) are placed by end_room.
+- The solution needs RED (it leans in the room here; in MAP34 it may come in with the player), the megasphere (the
+  fetch cost health with Doom's Cyberdemon; with AjarEndCyber none was lost) and a little patience with the
+  Revenant (slowed, it fires about once in 3 to 10 s at the fetch's range: the fetch took 2.6 to 9.9 s).

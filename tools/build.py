@@ -114,6 +114,8 @@ import map_crew                                  # the manned room lab (crew.zs,
 MAPS["CREW"] = map_crew                         # numbering moves
 import map_rig                                   # the rig lab (crew.zs, rig.zs, rigtest.zs; the model puzzle34): last,
 MAPS["RIG"] = map_rig                           # so that no other map's numbering moves
+import map_end                                   # the end room lab (slow.zs, spec.zs, end.zs, endtest.zs): last, so that no
+MAPS["END"] = map_end                           # other map's numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
