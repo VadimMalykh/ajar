@@ -505,7 +505,9 @@ class AjarThenHandler : EventHandler
 	string nowMusic;
 	string nowPiece;           // the level's piece for NOW, named before the first tic ("": the mapinfo's; MAP22 starts THEN, so its mapinfo names THEN's)
 	string thenPiece;          // the level's piece for THEN ("": THEN_MUSIC)
+	string sidePiece;          // the level's piece for SIDE ("": THEN's, as before; MAP28: NOW's, SetSideMusic)
 	int musicChanges;          // (the tests)
+	string musicPlaying;       // (the tests) the piece Music() last put on
 	int joinedAt;              // the tic the two times were first joined; -1: not yet
 	bool atStart;              // the first tic's company: stand-ins made then are there at once
 	// one time on the automap
@@ -1151,7 +1153,9 @@ class AjarThenHandler : EventHandler
 		if (th == AjarThen.T_AFTER && AfterMusic() == "") th = AjarThen.T_NOW;       // AFTER plays NOW's, unless the level names its own
 		if (th == musicThen) return;
 		musicThen = th;
-		S_ChangeMusic(th == AjarThen.T_BEFORE ? BEFORE_MUSIC : th == AjarThen.T_AFTER ? AfterMusic() : th ? ThenMusic() : nowMusic);
+		musicPlaying = th == AjarThen.T_BEFORE ? BEFORE_MUSIC : th == AjarThen.T_AFTER ? AfterMusic()
+			: th == AjarThen.T_SIDE && sidePiece != "" ? sidePiece : th ? ThenMusic() : nowMusic;
+		S_ChangeMusic(musicPlaying);
 		musicChanges++;
 	}
 
@@ -1166,6 +1170,14 @@ class AjarThenHandler : EventHandler
 	{
 		thenPiece = piece;
 		if (musicThen == 1) musicThen = -1;
+	}
+
+	// A level names its own piece for SIDE (MAP28: NOW's, where Doom's company is; 2026-12-08); played at once if the
+	// player is at SIDE. Without it SIDE plays THEN's piece, as it always has (the quarter lab).
+	void SetSideMusic(string piece)
+	{
+		sidePiece = piece;
+		if (musicThen == AjarThen.T_SIDE) musicThen = -1;
 	}
 
 	// AjarAmbush cause 64 (ajar.zs): the two times have been joined

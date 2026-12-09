@@ -120,6 +120,8 @@ version "4.10"
 #include "zscript/slowtest.zs"
 #include "zscript/crew.zs"                // the manned room lab (map CREW): posts, figures of later selves, a limit
 #include "zscript/crewtest.zs"
+#include "zscript/hatch.zs"
+#include "zscript/hatchtest.zs"
 #include "zscript/rig.zs"                 // the rig lab (map RIG): the crew board and its plate
 #include "zscript/rigtest.zs"
 #include "zscript/end.zs"                 // the end room lab (map END): the door of three latches (spec.zs's blast plate made general)

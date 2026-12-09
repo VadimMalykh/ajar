@@ -8,7 +8,8 @@ the end). The three parts were joined on 2026-12-07 (PLAN.md, "MAP28: the three 
 alcove to the lane's exit lines.
 
 The times (tools/ajarthen.py, Times(after=True, side=True); src/zscript/then.zs):
-  AFTER   y - 4096   the hall as MAP25 left it: Doom's walls, roofless, the dead machine, the clocked door's leaf in 161
+  AFTER   y - 4096   the hall as MAP25 left it: Doom's walls, roofless, the dead machine, the clocked door's leaf in 161;
+                     the opening fight (AFTER_COMPANY, AFTER_MORE, AFTER_HEAVY), the megasphere on the dais (no secret)
   NOW     y          nothing of stage 1; the hill forty years on, a quarter to noon (stage 2); the depot (stage 3)
   THEN    y + 4096   the 13th at 23.45, a quarter to midnight: the hall dark, the machine behind its shutter, the wing,
                      the rig bare, the door rest, the goods door bolted on the post's side, no colour door at all;
@@ -181,8 +182,8 @@ PILLAR = dict(floor=H, side=Part("MC"))
 MACHINE_BOXES = [r for r, _ in MM.MACHINE]                 # the machine's blocks (and its recess, left out)
 RECESS = (480, 320, 544, 384)
 assert RECESS in MACHINE_BOXES
-SECRET = (576, 176, 608, 208)                              # AFTER: the megasphere's spot on the dais, a secret (one cell)
-MEGA = (592, 192)                                          # (MAP25's at (584, 160), moved into the secret's cell)
+MEGA = (592, 192)                                          # AFTER: the megasphere on the dais (MAP25's at (584, 160));
+                                                           # until 2026-12-08 in a secret cell, which it was not
 
 
 def hall(c):
@@ -191,7 +192,7 @@ def hall(c):
         pillar = dict(floor=H, side="AJ0MC")
         machine = [(r, None if r == RECESS else pillar) for r in MACHINE_BOXES]
         furn = [((MM.DAIS[0]), dict(floor=8, side="AJ0B4", ftex="FLOOR5_1")),
-                (MM.DESK_BOX[0], dict(floor=48, ftex="AJ0DT", side="AJ0DS")), (SECRET, dict(special=1024))]
+                (MM.DESK_BOX[0], dict(floor=48, ftex="AJ0DT", side="AJ0DS"))]
         furn += [(r, dict(ftex="AJ0DU")) for r in MM.DUCTS]
         base = dict(DOOM_HALL, light=LIGHT_AFTER)
     else:
@@ -436,11 +437,31 @@ t.after.thing(*START, 1, angle=0)
 for (x, y), kind in (((48, 304), 2001), ((48, 464), 2002), ((96, 304), 2049), ((96, 464), 2048), ((144, 304), 2003),
                      ((144, 464), 2046), ((192, 304), 2046), ((192, 464), 2018), ((240, 384), 2012)):
     t.after.thing(*L((x, y)), kind)          # a shotgun, a chaingun, shells, bullets, a rocket launcher, rockets, armour, a medikit
+# AFTER's company: the level's opening fight (Vadim, 2026-12-08: "start battle could be bigger"), twenty at skill 3 and
+# up, in two beats. The first awake: the first version's eight where they stood, with the chaingunners, two imps and a
+# demon more in the west half. The second deaf (`ambush`), the heavy ones in the east half and behind the machine: the
+# fight grows as he comes round the machine to its mouth. Nothing in the west doorway's alcove, nothing within 96 of
+# the mouth's line (local x 480..544 at y 320), every one its width clear of the machine, the dais and the others.
 AFTER_COMPANY = [((900, 650), 3001), ((880, 260), 3001), ((150, 660), 3001), ((700, 100), 3001),
                  ((600, 600), 3002), ((800, 460), 3002), ((330, 110), 3002), ((512, 600), 3005)]
+AFTER_MORE = [((200, 560), 65), ((300, 680), 65), ((260, 40), 3001), ((60, 720), 3001), ((330, 520), 3002)]
+AFTER_HEAVY = [((840, 140), 3005), ((940, 120), 69), ((640, 720), 69), ((560, 700), 66), ((960, 560), 66),
+               ((420, 690), 67), ((780, 620), 68)]
 for (x, y), kind in AFTER_COMPANY:
     t.after.thing(*L((x, y)), kind, angle=180, **({"height": 48} if kind == 3005 else {}))
-t.after.thing(*L(MEGA), 83)
+# the twelve more are thinned on the easier skills as udmf._skills thins a kind (of each kind 1 keeps every second, 2
+# three in four, the first always), counted among themselves, so that the rest of the level keeps its own count
+_seen = {}
+for beat, places in ((False, AFTER_MORE), (True, AFTER_HEAVY)):
+    for (x, y), kind in places:
+        i = _seen[kind] = _seen.get(kind, -1) + 1
+        t.after.thing(*L((x, y)), kind, angle=180 if x > 512 else 0, ambush=beat,
+                      skill=1 if i % 2 == 0 else 3 if i % 4 == 3 else 2, **({"height": 64} if kind == 3005 else {}))
+# AFTER's supplies for it (PLAN.md, "MAP28: Vadim's play notes of 2026-12-08"): a super shotgun beside the shotgun,
+# a box of rockets and of bullets by the row, a box of shells and a medikit in the east half
+for (x, y), kind in (((48, 256), 82), ((240, 304), 2046), ((240, 464), 2048), ((900, 380), 2049), ((880, 520), 2012)):
+    t.after.thing(*L((x, y)), kind)
+t.after.thing(*L(MEGA), 83)          # the megasphere on the dais, in plain sight (no secret since 2026-12-08)
 # the clocked door, hung in the machine on the 15th from the start (its leaf in 161 AFTER)
 t.clocked(*L((512, 300)), 90, frame=t.side.fid(MACH), when=SIDE)
 # the 15th: RED and BLUE lean by the machine (taken down for the experiment); the 13th has no colour door
