@@ -144,7 +144,9 @@ class Map28Scene : EventHandler
 // args[0] 1 the 13th's, bolted on the post's side (said from the corridor while it is shut; args[1] its sector tag),
 // 2 the 15th's, sealed for the experiment (said from either side); 3 the rig's room's door, held (said while it is shut);
 // 4 the cave's lever in the transit house NOW (map_return_hill.py, tid 2907): rusted solid; 5 the barrier across the
-// footbridge's south end THEN (tid 2908): condemned, wired to be blown (the blast takes the barrier, map28hill.zs).
+// footbridge's south end THEN (tid 2908): condemned, wired to be blown (the blast takes the barrier, map28hill.zs);
+// NOW in the court (Vadim's notes of 2026-12-09): 6 the gate across the roof steps' foot (tid 2915), rusted shut, 8 the
+// stile's door (tid 2916), nailed shut; 7 the blasting box on the hillside (tid 2917), rusted through.
 class Map28Voice : Actor
 {
 	const BOLTED = "Bolted on the other side.\nIt opens from the post.";
@@ -152,6 +154,10 @@ class Map28Voice : Actor
 	const HELD = "The door is held while the rig is live.\nIt opens when the rig is empty.";
 	const RUSTED = "The lever is rusted solid.";
 	const CONDEMNED = "The footbridge is condemned.\nIt is wired to be blown on the 16th.";
+	// NOW (Vadim's notes of 2026-12-09): the court's gate (6), the rusted blasting box (7), the stile's door (8)
+	const GATE_RUSTED = "The gate is rusted shut.";
+	const BOX_RUSTED = "The blasting box is rusted through.";
+	const NAILED = "The door is nailed shut.";
 	int said;                  // (the tests)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -169,9 +175,10 @@ class Map28Voice : Actor
 	{
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
-		if ((args[0] == 1 || args[0] == 3) && Open()) return;     // (4 and 5 have no door: args[1] 0 would find any sector)
+		if ((args[0] == 1 || args[0] == 3) && Open()) return;     // (4 to 8 have no door: args[1] 0 would find any sector)
 		said++;
-		h.Say(args[0] == 1 ? BOLTED : args[0] == 3 ? HELD : args[0] == 4 ? RUSTED : args[0] == 5 ? CONDEMNED : SEALED);
+		h.Say(args[0] == 1 ? BOLTED : args[0] == 3 ? HELD : args[0] == 4 ? RUSTED : args[0] == 5 ? CONDEMNED
+			: args[0] == 6 ? GATE_RUSTED : args[0] == 7 ? BOX_RUSTED : args[0] == 8 ? NAILED : SEALED);
 		if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
 	}
 }

@@ -34,7 +34,8 @@ class Map28Bolt : AjarThenCause
 }
 
 // The bridge is blown, not levered (Vadim, 2026-12-08: "It's very non-realistic"; he chose the blasting box). THEN the
-// footbridge is condemned and wired: a blasting box on the stump's porch (tools/map_return_hill.py BOX), its plunger
+// footbridge is condemned and wired: a blasting box on the hillside south of the deck (tools/map_return_hill.py BOX; it
+// stood on the stump's porch until Vadim's note of 2026-12-09, "a little bit further from explosion"), its plunger
 // (Map28Plunger, tid args[3]) on top, the cable to the deck, the charges on the trestle, a striped barrier with the
 // notice across the deck's south end (line id args[1]). Pushed (a USE on the box's sides): the handle goes down with a
 // click; half a second on, six charges go off along THEN's deck at its bents (Doom's rocket explosion and sound, 3 tics
@@ -152,13 +153,15 @@ class Map28Plunger : Actor     // the box's plunger, turning to the eye: frame A
 	States { Spawn: AJBP A -1; Stop; Sprites: AJBP B -1; Stop; }
 }
 
-class Map28Board : Actor       // NOW: the notice's board fallen from one post (a wall sprite; args[0] 1 its back)
+// The notice's board on the knoll at the deck's mouth (a wall sprite): args[0] 0 NOW fallen from one post, its face; 1 its
+// back; THEN (Vadim, 2026-12-09: a condemned bridge is posted at both ends) 2 upright on its two posts, its face; 3 its back
+class Map28Board : Actor
 {
 	Default { Scale 0.5; +WALLSPRITE +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH }
-	States { Spawn: AJBW A -1; Stop; Sprites: AJBW B -1; Stop; }
+	States { Spawn: AJBW A -1; Stop; Sprites: AJBW BCD -1; Stop; }
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		frame = args[0] ? 1 : 0;
+		frame = clamp(args[0], 0, 3);
 	}
 }
