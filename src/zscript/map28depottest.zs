@@ -1422,7 +1422,7 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the shelter: the timetable, the stop's clock, the brass door", (2560, 1640 + T), 270);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the timetable close", (2656, 1560 + T), 270, -6);
+		if (At()) View(mo, "THEN, the timetable close: all eight lines, readable", (2656, 1606 + T), 270, -10);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the stop's post and its clock at 23.45", (2300, 1580 + T), 315, -6);
 		if (Seg(69)) {}

@@ -279,6 +279,7 @@ class AjarNight : EventHandler
 			c = clocks[i];
 			c.driver = c;
 			if (c.args[1]) for (int k = 0; k < clocks.Size(); k++) if (clocks[k].tid == c.args[1]) c.driver = clocks[k];
+			c.nowSelf = NowSelf(c, 'AJNO', 0, c.scale.x);
 			Vector2 face = (cos(c.angle), sin(c.angle));
 			c.hand = Actor.Spawn("NightDecor", c.pos + (face * 0.6, 0));
 			c.hand.angle = c.angle;
@@ -301,7 +302,8 @@ class AjarNight : EventHandler
 			AddHour(l.args[4]);
 		}
 		AddHour(NOON);
-		for (int i = 0; i < clocks.Size(); i++) if (!ThenAlone(clocks[i])) clocks[i].nowSelf = NowSelf(clocks[i], 'AJNO', 0, clocks[i].scale.x);
+		// a clock of lines of THEN alone has no NOW self (made above, in the order the lab's clocks always had theirs)
+		for (int i = 0; i < clocks.Size(); i++) if (clocks[i].nowSelf && ThenAlone(clocks[i])) { clocks[i].nowSelf.Destroy(); clocks[i].nowSelf = null; }
 		let fri = ThinkerIterator.Create("AjarFrame");      // each line's frame behind its mouth, at both times
 		AjarFrame fr;
 		while (fr = AjarFrame(fri.Next()))

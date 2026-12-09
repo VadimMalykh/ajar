@@ -12,7 +12,8 @@ depot are: nothing new in kind.
 The last part, "The last bus" by the clock (make_last; tools/map_return_square.py):
   AJ28DN4  64 by 48   door 4's route plate on the 10: N4, 23.30-4.30 (MAP22's door 4 is blank)
   AJ28DN5  64 by 48   door 5's: 5 ВОКЗАЛ, 4.00-23.10
-  AJ28DT4  64 by 128  the shelter's timetable on look 1's steel: every line and its hours, N4's and 5's in red
+  AJ28DT4  64 by 128  the shelter's timetable on look 1's steel: the eight lines and their hours, N4's and 5's in
+                      red (patch AJ28DT4H at twice the size, textures.txt)
   AJ28DBB  64 by 128  the brass door from the stair: its leaf on the passage's wall, no plate over it
   sprites AJJSF0..AJJSI0  the stop's post at 4.00, 4.30, 23.10, 23.30 (map28depot.zs sets the post's face to the
                       stop's clock: E 23.45 is the first version's)
@@ -923,11 +924,12 @@ def make(out):
 # --- the last part, "The last bus" (tools/map_return_square.py): MAP22's look 1 at night, the 13th -------------------
 def make_last(out):
     """AJ28DN4 door 4's route plate (the bus's piece over the door, as gfx_dayreturn draws AJEN4, its plate N4 and the
-    hours 23.30 - 4.30); AJ28DT4 the shelter's timetable on look 1's steel (gfx_dayreturn.timetable_on, line 4 N4 with
-    its hours where MAP22's has a dash); AJ28DKP the kiosk's shut front with the 13th's paper in its glazed board (look
-    1's painter, drawn at twice the size as MAP22's pictures: patch AJ28DKPH, scaled in textures.txt); sprite AJJSE0
-    the stop's post as look 1 draws it THEN, its clock at a quarter to twelve (town.zs AjarTownStand args[0] 5);
-    AJ28DBD the shelter's brass door (look 1's) and AJ28DMD the museum's door (AJQMD1's), both without lock plates."""
+    hours 23.30 - 4.30); AJ28DT4 the shelter's timetable on look 1's steel, the eight lines as MAP22's lists them (line
+    4 N4 with its hours where MAP22's has a dash), drawn at twice the size: patch AJ28DT4H; AJ28DKP the kiosk's shut
+    front with the 13th's paper in its glazed board (look 1's painter, drawn at twice the size as MAP22's pictures:
+    patch AJ28DKPH, scaled in textures.txt); sprite AJJSE0 the stop's post as look 1 draws it THEN, its clock at a
+    quarter to twelve (town.zs AjarTownStand args[0] 5); AJ28DBD the shelter's brass door (look 1's) and AJ28DMD the
+    museum's door (AJQMD1's), both without lock plates."""
     import gfx_dayreturn as GD
     import gfx_look22
     import gfx_clock
@@ -968,30 +970,42 @@ def make_last(out):
     hours(top, 12, 35, red, "4.00", "23.10")
     out["textures/AJ28DN5.png"] = top.png()
 
-    w = Wall(64, 128, 128, 0, 64)                       # the timetable on look 1's shelter steel (its slot TT's way)
+    # the timetable on look 1's shelter steel (its slot TT's way), drawn at twice the size as the kiosk's paper (patch
+    # AJ28DT4H, scaled in textures.txt): the stop's sign, then the eight lines as MAP22's timetable lists them (branch
+    # owed-small, gfx_dayreturn.timetable_on: 3 the number alone, 6 ИНСТИТУТ), each with its first and last bus; line 4
+    # is N4 here, and N4's and 5's hours are in red (the night line, and 5 with the first bus of the morning)
+    w = Wall(64, 128, 128, 0, 64)
     look1.WALLS["SS"](w)
-    im = w.im
-    im.rect(6, 4, 58, 30, (236, 232, 214))
-    im.frame(6, 4, 58, 30, (40, 60, 100), 2)
-    im.disc(32, 17, 9, (40, 60, 100))
-    im.disc(32, 17, 7, (236, 232, 214))
-    text(im, "A", 29, 15, (40, 60, 100), 1)
-    im.rect(1, 34, 63, 124, (244, 242, 236))           # the timetable: each line, its first and last bus (the night
-    im.frame(1, 34, 63, 124, (120, 118, 110), 1)       # lines' in red: N4, and 5 with the first bus of the morning)
+    tt = gfx_look22.double(w)
+    im = tt.im
+    im.rect(12, 4, 116, 40, (236, 232, 214))           # the stop's sign
+    im.frame(12, 4, 116, 40, (40, 60, 100), 3)
+    im.disc(64, 22, 14, (40, 60, 100))
+    im.disc(64, 22, 11, (236, 232, 214))
+    text(im, "A", 60, 17, (40, 60, 100), 2)
+    im.rect(2, 44, 126, 252, (244, 242, 236))          # the timetable, pinned
+    im.frame(2, 44, 126, 252, (120, 118, 110), 2)
+    day = (60, 60, 70)
     for k, (n, words, first, last) in enumerate((("1", "ГОСТИНИЦА", "5.30", "23.00"), ("2", "ТЕАТР", "6.00", "22.30"),
-                                                 ("N4", None, "23.30", "4.30"), ("5", "ВОКЗАЛ", "4.00", "23.10"),
+                                                 ("3", "", "6.30", "22.00"), ("N4", None, "23.30", "4.30"),
+                                                 ("5", "ВОКЗАЛ", "4.00", "23.10"), ("6", "ИНСТИТУТ", "6.00", "21.30"),
                                                  ("7", "ДЕПО", "5.45", "23.15"), ("8", "ПЕРЕСАДКА", "6.15", "22.45"))):
-        y = 38 + k * 14
+        y = 48 + k * 25                                 # a row: the number and the place 10 high, the hours 10 high
         night = n in ("N4", "5")
         if words is None:                               # line 4: the night line, N4
-            GN.text(im, "N4", 2, y, GD.INK)
+            big(im, "N4", 4, y, GD.INK)
         else:
-            digit(im, n, 2, y, GD.INK, 1)
-            GD.cyr(im, words, 8, y, (60, 60, 70), 1)
-        hours(im, 8, y + 7, red if night else (60, 60, 70), first, last)
-    for x, y in ((3, 36), (60, 36), (3, 121), (60, 121)):
-        im.set(x, y, (150, 40, 40))
-    out["textures/AJ28DT4.png"] = im.png()
+            digit(im, n, 4, y, GD.INK, 2)
+            if words:
+                GD.cyr(im, words, 14, y, day, 2)
+        c = red if night else day
+        big(im, first, 14, y + 13, c)
+        x = 14 + len(first) * 8
+        im.rect(x, y + 17, x + 6, y + 19, c)
+        big(im, last, x + 8, y + 13, c)
+    for x, y in ((5, 47), (121, 47), (5, 247), (121, 247)):
+        im.rect(x, y, x + 2, y + 2, (150, 40, 40))
+    out["patches/AJ28DT4H.png"] = im.png()
 
     b = Wall(64, 128, 128, 0, 64)                       # the kiosk's front (look 1's KS, shown 0..128) and the paper
     look1.WALLS["KS"](b)
@@ -1002,7 +1016,10 @@ def make_last(out):
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + ("\n// MAP28's last part (tools/gfx_return_depot.py make_last): the kiosk's paper, twice the size\n"
                                  f'WallTexture "AJ28DKP", {p.w}, {p.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
-                                 '\tPatch "AJ28DKPH", 0, 0\n}\n').encode()
+                                 '\tPatch "AJ28DKPH", 0, 0\n}\n'
+                                 "// the shelter's timetable, twice the size\n"
+                                 f'WallTexture "AJ28DT4", {tt.w}, {tt.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                                 '\tPatch "AJ28DT4H", 0, 0\n}\n').encode()
 
     im, grab = look1.s_stand(hm=gfx_clock.STOPPED)
     out["sprites/AJJSE0.png"] = im.png(grab=grab)
