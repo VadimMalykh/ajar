@@ -48280,7 +48280,9 @@ to fire on time (nearer, or a fixed beat): that is a change of the monsters, not
    D shut; 200 tics later A, B and C blown and D open, 188 tics after C.
 6. **MODE 1 views, looked at**: below.
 
-Checks (MODE=n, tools/smoke_END_n.cfg, on the quick package, the latches at 21 s; MODE 4 at 20 s, as above): MODE 2
+Checks (MODE=n, tools/smoke_END_n.cfg, on the quick package, the latches at 21 s; MODE 4 at 20 s, as above; give
+smoke.sh `TIMEOUT=500` for MODE 3 and `TIMEOUT=1400` for MODE 4: the ten runs took 19320 tics, 9.2 minutes, and its
+cfg waits 45000): MODE 2
 `endDone=1 checks=27 failed=0`, `levelExited=1`; MODE 3 2, 0; MODE 4 2, 0 (`solvedInEightOfTen`,
 `underTwentySeconds`); MODE 5 2, 0 (a third, before the load, undone by it); MODE 1 1, 0. No script error or warning
 in any run. The generator's asserts pass; tools/mapcheck.py map_end: 24 sectors, 17 things, 0 problems.
