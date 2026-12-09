@@ -48608,3 +48608,155 @@ and the barrier's words never came; now only the doors' voices, 1 and 3, ask whe
   time door.
 - The backdrops were looked at from the places in MODE 8's "west end" views (`$S/glitch/`), both times; not from
   every spot of the ravine's east half or the wreck.
+
+## MAP28: the last part, "The last bus", as built (2026-12-09)
+
+Built by a worker on Opus in task `map28-square`, from "MAP28: Vadim's answers of 2026-12-08; the last part: the square
+at night" (the design as decided there and in the session's brief). THEN only, the night of the 13th. The level no
+longer ends at a line across the lane: past the wicket lie MAP22's lane and square at night, bus 10, the shelter, the
+stair and the night room, and the way out is the player's own, four moves.
+
+### Part 3 moved 1024 north, the low road's bend
+
+- `then.zs` tells the times apart by y (NOW's coordinates of everything in y 848..4944). MAP22's square under the yard
+  fell at NOW y 64..656, so all of part 3 moved (0, +1024): `map_return_depot.build()` puts every copy's points DY
+  (1024) north while it lays the part (one offset; the module's numbers stay in part 3's own frame, its docstring says
+  so). Frames, far sides, causes, things, the clock and the stand moved with it; `map28depot.zs`'s boxes and every
+  coordinate of `map28depottest.zs` were moved by a script and read over; `map28hilltest.zs` had one depot pose
+  (FITTERS, MODE 7) and its low-road views; `map28test.zs` the hand-off walk and the colour-door box.
+- The low road (stage 2's, `map_return_hill.low_road`) now bends: east out of the ravine at y 2448..2544 to x 1152, a
+  north leg x 1056..1152 from y 2448 to 3568 (walkway x 1088..1152, its channel the west 32, x 1056..1088, its water
+  running north: Scroll_Floor on tag 2915, eight lit fittings), then the upper stretch y 3472..3568 east to the drop at
+  x 1440 (walkway y 3472..3536, channel y 3536..3568). The squeeze stair moved with the drop (its top squeeze x
+  1184..1232 at y 3456..3472 opens onto the upper stretch).
+- Checked on the moved part before anything else was built (a package with MAP28's wad as the full build makes it
+  swapped into main's): MAP28 MODE 3 (86 checks, levelExited), 4 (24), 5 (14), 7 (45; after its FITTERS pose was
+  moved), 9 (21, levelExited), 10 (42), all failed=0; mapcheck the same eleven problems as before.
+
+### The last part as built (`tools/map_return_square.py`, called at the end of part 3)
+
+Every piece at MAP22's own coordinates moved by (2176, 704) in part 3's frame, as the yard is: in the map's NOW
+coordinates MAP22's (x, y) is (x + 2176, y + 1728), THEN y + 4096 more. THEN only.
+
+- **The look**: what MAP22 writes there THEN (its look 1, Working Day), read from MAP22's built map: the fence AJJ1QF0,
+  the museum's side AJJ1MS0 and its windows AJJ1MW0, the shelter's steel AJJ1SS0, the kiosk's front AJJ1KS0, the depot's
+  brick on the lane's side AJJ1DB1, the canopies' edges AJJ1SF0 / KF0 / MF0 / DF0, asphalt AJJ1AS, slabs AJJ1PV, the
+  soffits AJJ1SC, the benches AJJ1BE / BE0, the first-aid post's plate and handle AJJ1FQ0 / HQ0, the brass door's skin
+  AJJ1SD0, MAP22's four bills (AJJ1P00..P03) where MAP22 hangs them, its decor (tubs, bins: town.zs, look 1). In the
+  dark: light 144 (the lane's), the shelter 154, MAP10's pools round nine lamps (MAP22's seven and two more along the
+  lane's north fence), the night's stars over it all as over the yard. Nothing stands taller than the bus
+  (every wall BUS_H, sky over it).
+- **The yard mended to match**: it wore MAP22's plain names (which MAP22 shows NOW only); THEN it now wears what MAP22's
+  yard wears THEN: the brick AJJ1DB0, the floor AJJ1OC, the buses' roofs AJJ1RF, the benches AJJ1BW / BW0, the post's
+  plate and handle and the gate's lever on that brick AJJ1FD0 / HD0 / GL0.
+- **The lane** x 1536..2816, y 1920..2176 (MAP22's x -640..640, y 192..448), fenced at both ends; the DEPOT porch over the
+  wicket's foot, two seats, the bills. The second version's streets, house fronts (and their pictures AJ28DF1..3,
+  AJ28DI1..4) and the two exit lines are gone.
+- **Bus 10** across the lane's south side, x 1776..2576, y 1728..1872 (`ajarmap.bus`, free, livery E), its ends
+  (`bus_ends`), the strips before its faces, the ground round its two ends (x 1536..1776 and 2576..2816, y 1680..1920).
+  North face (onto the lane): door 7 ДЕПО x 2336..2400, door 8 ПЕРЕСАДКА x 1952..2016; south face (onto the square):
+  doors 1..6, door n x 1824 + 128 (n - 1) .. + 64.
+- **The blinds**: doors 1, 2, 3, 5, 6, 7, 8 each a lip 4 deep (the opening 96 high, so its plate AJEN<n> stays over it)
+  and behind it the blind, a body 8 deep from the ground to the lintel (ceiling on its floor) showing the night slats
+  AJNSHT. USE at the door: "This line does not run at night." with *usefail (`map28depot.zs` Map28DepotVoice args[0] 2,
+  tid 2964). No frame: nothing hangs there.
+- **Door 4**, LINE N4: its plate AJ28DN4 (N4, 23.30-4.30, drawn as gfx_dayreturn draws the 10's plates), its blind up,
+  frame 127 (THEN alone), VIOLET hung in it from the start (`ajarmap.door(frame=127)`). The route board on the shelter's
+  east wall: the day lines' lamps dark (AJR<n>0, no id), lamp 4 line id 727 (shows VIOLET while it hangs in 127).
+- **The square** x 1664..2400, y 1088..1680: the kiosk under its canopy, shut (its door a plain piece as MAP22's THEN,
+  its middle piece AJ28DKP: look 1's paper board with "THE 13TH" and "THE INSTITUTE: THE 15TH", its window barred with
+  the shutter AJ22FS down and nothing behind it); the museum's side and porch, its door (AJQMD1, MAP22's face) "Locked
+  for the night." (AjarThenLocked 2960); the first-aid post in the east wall (x 2400, y 1408..1472), its shutter down,
+  its handle "Locked for the night."; two seats; the stop's post at (2384, 1496), MAP22's stand with its clock at a
+  quarter to twelve (town.zs AjarTownStand args[0] 5, sprite AJJSE0, look 1's post new).
+- **The shelter** x 2400..2688, y 1520..1680: its roof, its edge (BUS STOP), the timetable AJ28DT4 (MAP22's, line 4 "N4
+  23.30-4.30" where MAP22's has a dash), the route board, and the **brass door** x 2464..2528 at y 1520 (MAP22's place,
+  its skin AJJ1SD0), `ajarmap.bolted` on the stair's side (sector tag 2966): from the square USE says "Bolted on the
+  other side.\nIt opens from the stair." (Map28DepotVoice 3, tid 2965, silent once open); from the stair USE opens it
+  for good.
+- **The stair** (MAP22's: four steps of 16 up to 64) y 1440..1504, its landing y 1424..1440 under the night room's north
+  wall.
+- **The night room** x 2480..2800, y 1168..1424, floor 64: `ajarmap.way_home` (the clean room, NIGHT_ROOM's look, four
+  candelabra), VIOLET's far side 225 (THEN alone) in its west wall, the brass frame in its east wall (frame 128, THEN
+  alone; VIOLET only: its brass inlaid violet), both y 1264..1328. No gate wall, no grille, no unbolt line.
+- Ids: frames 127, 128; far side 225; tids 2964, 2965; tag 2966; no new DoomEdNum (20403 Map28DepotVoice, 20220..20222
+  town.zs). The brass frame is 128, not ajarmap.HOME (190): a map with two times keeps 190 off portal lines
+  (`ajarthen.check_ids`), as MAP21's night room (106).
+
+### The model (`tools/puzzle28.py`, part "last", run first; the design-as-given history kept)
+
+A small graph from the lane on (class `LastPart`): states (VIOLET in door 4 / carried / in the brass frame, the bolt
+drawn or not, where the player is: lane and square, night room, stair), moves walks, through VIOLET (its door 4 side
+into the night room's west end, its far side back), the bolt from the stair, VIOLET taken and hung (door 4, the brass
+frame; the blinds take nothing).
+
+- [PASS] L1. a way from the lane to the end (VIOLET in the brass frame): 6 moves, 5 of them not a walk: through VIOLET
+  on the bus, empty-handed, into the night room's west end; draw the brass door's bolt at the stair's foot; back
+  through VIOLET's far side onto the bus's door 4; take VIOLET off the bus; through the shelter's brass door and up the
+  stair; hang VIOLET in the brass frame: the way out. (The design's four moves are the four that change something:
+  through, the bolt, take, hang. The model counts the way back and the way up as moves too.)
+- [PASS] L2. nobody shut in, nothing needed lost: 0 lost states of 9.
+- [PASS] L3. without the bolt (the brass door never opens): no way (3 states); without VIOLET (nothing in door 4): no
+  way (1 state). Each is necessary.
+- [PASS] L4. nothing in the last part changes where the clocked door is at the end: the wicket is one way, empty
+  hands; no frame here takes it; so the main graph's claim 2 holds at every end.
+
+### The tests
+
+- `map28depottest.zs`: MODE 3, 9 and 10 no longer end at the wicket. Past it, `LastWalk` (MODE 3, 9): the lane fenced
+  at both ends (runs east and west stop at x 2800 and 1552), a trace south from the lane hits the bus's north face,
+  USE at each of the seven blinds says "This line does not run at night.", the brass door refuses from the square
+  with "Bolted on the other side.", through VIOLET into the night room, the bolt drawn from the stair, VIOLET taken
+  off the bus, no blind takes it (seven refuse), then `LastUp`: through the brass door, up the stair, VIOLET hung in
+  the brass frame with "The VIOLET door opens onto the room it hangs in." and "That is the way out.", and the level
+  ends there (levelExited). MODE 10 (the edges) adds `LastEdges`: VIOLET taken off the bus first, the brass door
+  still refuses with it in hand, hung back in door 4 ("opens where it always opens"), through it after all, its far
+  side takes nothing, the bolt, VIOLET taken again, then `LastUp`.
+- MODE 12 (new): seventeen views of the last part at night; MAP22 MODE 12 (new, `map22.zs` Views28): the same
+  places in MAP22 THEN by day. The pairs were looked at side by side (in the task's scratch, not kept).
+- MODE 8's two views of the second version's town now look along the lane at its fences.
+
+Results on the full build (`./build.sh`'s package, written to the task's scratch; commit dc13d6a):
+
+- MAP28 MODE 3 `returnDone=1 checks=97 failed=0`, `levelExited=1` (at the brass frame); MODE 4 `checks=24 failed=0`;
+  MODE 5 `checks=14 failed=0`; MODE 7 `checks=45 failed=0`; MODE 9 `checks=32 failed=0`, `levelExited=1`; MODE 10
+  `checks=50 failed=0`, `levelExited=1`; MODE 12 `views done`; MAP22 MODE 12 `dayReturnDone=1 checks=1 failed=0`
+  (its views done).
+- NIGHT 1 `checks=24 failed=0`, NIGHT 2 `checks=12 failed=0` (first run; impWalksTheOpenedLine held), NIGHT 3
+  `checks=20 failed=0`, NIGHT 4 `checks=21 failed=0`, NIGHT 5 `checks=15 failed=0`; QUARTER 1 `checks=21 failed=0`;
+  MAP07 MODE 1 52 test lines, none 0, `levelExited=1`; MAP22 MODE 1 `dayReturnDone=1 checks=106 failed=0`,
+  `levelExited=1`.
+- mapcheck map_return: 3015 sectors, 258 things, 66 monsters, 2 secret sectors, 11 problems (before: 2828 sectors, 241
+  things, the same eleven problems; three of them moved 1024 north with part 3). thingcheck and itemcheck: 0 problems.
+- puzzle28: the last part's L1..L4 PASS; the rest of its output the same as main's but for the lane's name.
+- maps/*: only maps/MAP28.wad differs from main's package (69 maps, md5 of each).
+
+### Differences from the brief, and why
+
+- **The brass frame is frame 128 (THEN alone), not ajarmap.HOME (190)**: `ajarthen.check_ids` refuses 190 on a portal
+  line in a map with times ("an id the engine keeps"); MAP21's night room did the same (106). The level ends at it all
+  the same (the frame's `way_home` exit).
+- **The model's way is six moves, not four**: the four that change something (through VIOLET, the bolt, take VIOLET,
+  hang it) plus the way back from the room to the bus and the way up the stair, which the model counts as moves.
+- **The timetable is AJ28DT4**, not AJ28DTT: that name was the tyre stack's top in the yard already.
+- **The blinds** are a lip 4 deep and the blind behind it (8 deep), not a texture on the door's mouth: the plate over
+  each door stays where the bus draws it, and the blind reads as a thing pulled down in the doorway.
+- **Two more lamps** along the lane's north fence (MAP22 has none there): the lane was otherwise dark from end to end.
+- **The kiosk's paper piece** is laid by hand where a lamp's pool cuts it (its picture is drawn at twice the size, and
+  an exact line's offset is in world units); the other pictures across cuts are exact lines.
+- **The stair seen from its landing** shows the bolted side of the brass door (`ajarmap.bolted`'s face), not MAP22's
+  brass skin with its key plates.
+- **The brass door keeps MAP22's skin, with its key plates "3 4"** (look 1's AJJ1SD0), though nothing here takes a key:
+  the brief asked for MAP22's own skin. His to judge.
+
+### Not tested
+
+- The look by eye in play: the views were seen as screenshots (llvmpipe), not in his renderer; the lamps' pools and
+  the night's light in the hardware renderer are not seen.
+- The blinds' words and the bolt's words were read from the screen's message text, not heard (*usefail).
+- Monsters: none were placed in the last part, and nothing tests that none come into it from the yard (the wicket is
+  one way, walls BUS_H round it all).
+- Skills 1 and 3..5 in the last part (the walks run on skill 2; the part has no monsters or pickups).
+- A save made in the last part and loaded again.
+- Walking up to the bus's ends and the fence corners at every angle: the fences were tested by two runs along the lane,
+  not by a full sweep.
