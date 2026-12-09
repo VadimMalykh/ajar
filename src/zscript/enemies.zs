@@ -82,6 +82,7 @@ struct AjarSight play
 			if (AjarDoomLab.Leash() && !a.getPortalDestination()) continue;
 			for (int i = 0; i < 2; i++)
 			{
+				if (i && AjarTrio.IsTrio(door)) break;      // a Trio's leaf: into its frame and out of its target's only (trio.zs)
 				Line src = i ? b : a;
 				Line dst = i ? a : b;
 				double ang, back;
@@ -345,7 +346,7 @@ class AjarThief : AjarWorker
 		AjarFrame f;
 		while (f = AjarFrame(fi.Next()))
 		{
-			if (f == lastFrame || f == avoid || (f.door && f.door.Stuck())) continue;
+			if (f == lastFrame || f == avoid || (f.door && (f.door.Stuck() || AjarTrio.IsTrio(f.door)))) continue;     // (a Trio's leaf is nothing to a thief: trio.zs)
 			if (loot && (h.OldBlocker(loot, f) || AjarHatch.WillNot(h, loot, f))) continue;     // a later time has a door in it (then.zs, a door left hanging); a frame the hatch door will not take (hatch.zs)
 			// with a door: hang it, or swap; without: take the one that hangs there.
 			// Anything that takes a hung door down needs the player watching.
@@ -359,7 +360,7 @@ class AjarThief : AjarWorker
 		AjarDoor d;
 		while (d = AjarDoor(di.Next()))
 		{
-			if (d.carried || d.IsStray() || AjarBlank.Uncut(d)) continue;      // a Stray door is nothing to a thief, nor an uncut blank (blank.zs)
+			if (d.carried || d.IsStray() || AjarBlank.Uncut(d) || AjarTrio.IsTrio(d)) continue;      // a Stray door is nothing to a thief, nor an uncut blank (blank.zs), nor a Trio's leaf (trio.zs)
 			if (!d.frame)
 			{
 				if (!loot && d != avoid && (!own || (seen && Porters(d))) && CanReach(d.pos.xy)) leaning.Push(d);
@@ -1134,7 +1135,7 @@ class AjarSense : Inventory
 		bool jumped = via && (owner.pos.xy - lastPos.xy).Length() > 96;
 		lastPos = owner.pos;
 
-		bool below = dogged && abs(q.floorz - owner.floorz) > 24;     // seen, but not to be walked at
+		bool below = (dogged || AjarTrio.Any()) && abs(q.floorz - owner.floorz) > 24;     // seen, but not to be walked at (on a map with a Trio: trio.zs, T6)
 		if (jumped || !Fits() || level.time < noDoorUntil || (owner.CheckSight(q) && !below)) via = null;
 		else
 		{
@@ -1142,6 +1143,7 @@ class AjarSense : Inventory
 			Vector2 img;
 			Line src;
 			[seen, img, src] = AjarSight.DoorImage(owner, q);
+			if (!seen && everWoken) [seen, img, src] = AjarTrio.Way(owner, q);     // by Trio links, one way each, once awake (trio.zs, T6)
 			if (seen && (Leashed(src) || Map27.KeepsIn(owner))) seen = false;     // (MAP27: The Chasm's tenants stay in it, map27.zs)
 			if (AjarHatchEye.Through(self, seen, src, img, q)) return;     // a hung hatch door: aimed through, never led (hatch.zs)
 			// Having seen you through a door it keeps making for that door for

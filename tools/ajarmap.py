@@ -20,6 +20,21 @@ NAMES = {RED: "RED", BLUE: "BLUE", GREEN: "GREEN", YELLOW: "YELLOW", VIOLET: "VI
 # both are one colour. doors={**ajarmap.leaves(TEAL, "hall", "hall"), ...}
 LEAVES = {TEAL: (81, 82), ORANGE: (91, 92)}
 NAMES.update({81: "a TEAL leaf", 82: "the other TEAL leaf", 91: "an ORANGE leaf", 92: "the other ORANGE leaf"})
+# The Trio (the Trio lab, tools/map_trio.py; src/zscript/trio.zs): three leaves of BLACK, chalked I, II and III. In a
+# PUZZLE graph (solve.py, "The Trio") each leaf has a key of its own, 170 + 10 x (the trio's number - 1) + its index:
+# the first trio's are 171, 172, 173. doors={**ajarmap.trio_leaves(1, "hall", "hall", 105), ...}, and
+# names={**ajarmap.NAMES, **ajarmap.trio_names(1)}
+BLACK = 17          # the Trio's colour: AjarDoor args[1] (AjarTrio.BLACK)
+TRIO_LEAF = 10      # a Trio leaf's door thing args[3]: TRIO_LEAF x the trio's number + its index (1, 2, 3)
+NUMERALS = ("I", "II", "III")
+
+
+def trio_key(number, index):
+    return 170 + 10 * (number - 1) + index
+
+
+def trio_names(number):
+    return {trio_key(number, i): f"BLACK {n}" for i, n in enumerate(NUMERALS, 1)}
 
 
 def leaves(colour, *where):
@@ -28,6 +43,14 @@ def leaves(colour, *where):
     a, b = LEAVES[colour]
     return {k: dict(pair=o, **({"lean": w} if isinstance(w, str) else {"frame": w}))
             for k, o, w in ((a, b, where[0]), (b, a, where[1]))}
+
+
+def trio_leaves(number, *where):
+    """The PUZZLE entries of a Trio's three leaves, I, II, III: each of `where` is the region a leaf leans in, or the
+    line id of the frame it starts hung in (solve.py, "The Trio"; the PUZZLE also needs trio_rule)."""
+    assert len(where) == 3
+    return {trio_key(number, i): dict(trio=(number, i), **({"lean": w} if isinstance(w, str) else {"frame": w}))
+            for i, w in enumerate(where, 1)}
 DEPTH = 16          # recess depth
 DOOR_H = 96
 # Space behind each portal line (engine requirement). A thing crosses when its
@@ -219,6 +242,17 @@ def pair(m, colour, *leaves, unseen=None, rusted=None):
     for i, (x, y, angle, *frame) in enumerate(leaves):
         flag = 2 if i == unseen else RUSTED_LEAF if i == rusted else 0
         m.thing(x, y, DOOR_T, angle=angle, args=(0, colour, frame[0] if frame else 0, flag, colour))
+
+
+def trio(m, *leaves, number=1):
+    """A Trio (src/zscript/trio.zs): three leaves of BLACK, chalked I, II and III, with no far side of their own. Hung,
+    a leaf opens one way onto the frame where another leaf of the trio hangs (which one is the rule: AjarTrio); a leaf
+    whose target hangs nowhere is a shut door. Each of `leaves`, in the order I, II, III, is (x, y, angle) for one that
+    leans there, or (x, y, angle, frame) for one that starts hung in that frame. `number` tells two trios in one map
+    apart (1 on). In a PUZZLE graph: trio_leaves()."""
+    assert len(leaves) == 3 and 1 <= number <= 9
+    for i, (x, y, angle, *frame) in enumerate(leaves, 1):
+        m.thing(x, y, DOOR_T, angle=angle, args=(0, BLACK, frame[0] if frame else 0, TRIO_LEAF * number + i, 0))
 
 
 def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=None, b_color=None, trim=None):

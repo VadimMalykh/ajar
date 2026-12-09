@@ -220,6 +220,26 @@ through it as through any door. Refused (solve() raises): a hatch door with
 times (twins, befores and the like), a lift or `old`, or one that is also a
 clocked door, a Pair's leaf or a blank.
 
+The Trio (the Trio lab, tools/map_trio.py; PLAN.md, "The Trio lab"): three
+leaves of one trio, each a door dict(trio=(number, index), lean=region or
+frame=id), index 1, 2, 3 for leaves I, II, III (ajarmap.trio_leaves). A leaf
+has no far side of its own (no `home`): hung, it opens onto the frame where
+another leaf of its trio hangs, ONE WAY: through leaf X's frame the player
+goes from X's frame's region to that frame's region, and not back (what that
+frame opens onto is its own leaf's business). Which leaf, by the PUZZLE's
+  trio_rule     "ring": I onto II, II onto III, III onto I, always (a leaf
+                whose next one hangs nowhere is shut); "next": each leaf onto
+                the next of I, II, III, I that hangs somewhere (two hung are
+                a Pair; three hung, a ring one way)
+It is picked up, carried, hung, unhinged and swapped as any door, a lure
+follows the player through it (one way, as he goes), and it makes no way out
+by itself (no home). Not modelled: a dash through it (it joins nothing for a
+run), a `sights` entry through it, the Stray pool (a leaf is never a place a
+Stray door opens onto, as a Pair's). Refused (solve() raises): a Trio with
+times (twins, befores and the like), `old`, a lift, a thief or a nailer; a
+leaf that is also a clocked door, a Pair's leaf, a blank or a hatch door, or
+has a home; a trio that is not three leaves I, II, III; trio_rule missing.
+
 Regions are places you can walk around freely. Walking, picking up a key and
 stepping through a hung door are free; pick up / hang / unhinge / swap cost
 one action each. Keys are never lost.
@@ -282,8 +302,19 @@ def _now(p, f, span=0):
 
 
 def _plain(p, c):
-    """A door with a far side of its own: no clock, no pair."""
-    return not p["doors"][c].get("clock") and "pair" not in p["doors"][c]
+    """A door with a far side of its own: no clock, no pair (and no Trio leaf)."""
+    return not p["doors"][c].get("clock") and "pair" not in p["doors"][c] and "trio" not in p["doors"][c]
+
+
+def _trio_target(p, c, where):
+    """The leaf a hung Trio leaf c opens onto under the PUZZLE's trio_rule (it hangs in a frame), or None: shut."""
+    n, i = p["doors"][c]["trio"]
+    leaves = {d["trio"][1]: k for k, d in p["doors"].items() if d.get("trio", (None,))[0] == n}
+    for step in ((1,) if p.get("trio_rule") == "ring" else (1, 2)):
+        k = leaves.get((i - 1 + step) % 3 + 1)
+        if k is not None and where[k][0] == "frame":
+            return k
+    return None
 
 
 def _blanks(p):
@@ -442,12 +473,14 @@ def _moves(p, state, nailed=False):
         for n in lift["buttons"].get(here, ()):
             if n != car:
                 yield 0, f"send the lift to {stops[n]}", out(at=n)
-    runs = {f: c for f, c in hung.items() if not p["doors"][c].get("hatch")}     # (no run through a hatch door)
+    runs = {f: c for f, c in hung.items() if not p["doors"][c].get("hatch") and "trio" not in p["doors"][c]}
+    # (no run through a hatch door, nor through a Trio leaf: not modelled)
     for dash in _dashes(p):
         if here == dash["at"] and _run(dash, runs, {c: f for c, f in cutat.items() if f is not None}) <= dash["limit"]:
             yield 0, f"pull the lever and run to {dash['to']}", out(region=dash["to"])
     for f, c in hung.items():
         twin = p["doors"][c].get("pair")
+        oneway = False
         if p["doors"][c].get("clock"):               # the clocked door: this frame to itself at the other time
             if where[c][1] != f:
                 continue                             # (once, from the now id)
@@ -456,6 +489,11 @@ def _moves(p, state, nailed=False):
             if where[twin][0] != "frame" or twin < c:
                 continue
             ends = (p["frames"][f], p["frames"][where[twin][1]])
+        elif "trio" in p["doors"][c]:                  # a Trio leaf: one way, to the frame its target leaf hangs in
+            t = _trio_target(p, c, where)
+            if t is None:
+                continue                             # shut
+            ends, oneway = (p["frames"][f], p["frames"][where[t][1]]), True
         elif p["doors"][c].get("barred") or p["doors"][c].get("hatch"):
             continue                                 # a rail before its far side, or the hatch door: shots and
                                                      # sight, no walking
@@ -463,7 +501,7 @@ def _moves(p, state, nailed=False):
             ends = (p["frames"][f], p["frames"][cutat[c]])     # a cut blank: to the frame it was cut at
         else:
             ends = (p["frames"][f], _home(p, c, f))
-        for a, b in (ends, ends[::-1]):
+        for a, b in ((ends,) if oneway else (ends, ends[::-1])):
             if a == here and b != here:
                 yield 0, f"through {nm(c)} to {b}", out(region=b)
                 for i, lu in enumerate(lures):         # a lure here may come too
@@ -697,6 +735,17 @@ def solve(p):
     The solution is the player's alone (the thief does nothing in it); the
     states are everything player and thief can bring about between them."""
     colours = sorted(p["doors"])
+    trios = [c for c in colours if "trio" in p["doors"][c]]
+    if trios:
+        if any(p.get(k) for k in ("twins", "befores", "then_frames", "before_frames", "old", "lift", "thief", "nailer")):
+            raise ValueError("the Trio is not modelled with times, an old door, a lift, a thief or a nailer")
+        if any(p["doors"][c].get(k) or k in p["doors"][c] for c in trios for k in ("clock", "pair", "blank", "hatch", "home")):
+            raise ValueError("a Trio's leaf is not a clocked door, a Pair's leaf, a blank or a hatch door, and has no home")
+        if p.get("trio_rule") not in ("ring", "next"):
+            raise ValueError("a Trio needs trio_rule, 'ring' or 'next'")
+        for n in {p["doors"][c]["trio"][0] for c in trios}:
+            if sorted(p["doors"][c]["trio"][1] for c in trios if p["doors"][c]["trio"][0] == n) != [1, 2, 3]:
+                raise ValueError(f"the Trio {n} is not three leaves I, II and III")
     if any(d.get("clock") for d in p["doors"].values()):
         if any(p.get(k) for k in ("thief", "nailer", "dash", "pool")):
             raise ValueError("the clocked door is not modelled with a thief, a nailer, a dash or the Stray pool")

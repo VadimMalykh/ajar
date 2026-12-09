@@ -120,6 +120,8 @@ import map_end                                   # the end room lab (slow.zs, sp
 MAPS["END"] = map_end                           # other map's numbering moves
 import map_uturn                                 # the return wall lab (uturn.zs, uturntest.zs): last, so that no other map's
 MAPS["UTURN"] = map_uturn                       # numbering moves
+import map_trio                                  # the Trio lab (trio.zs, triotest.zs): last, so that no other map's
+MAPS["TRIO"] = map_trio                         # numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
