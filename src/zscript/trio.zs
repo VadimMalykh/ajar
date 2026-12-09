@@ -1,7 +1,7 @@
 // The Trio (the Trio lab, map TRIO: tools/map_trio.py; PLAN.md, "The Trio lab"; MAP13 next, if he chooses it).
 // The tests: triotest.zs (MAP=TRIO MODE=n tools/smoke.sh).
 //
-// Three AjarDoor things with args[1] BLACK (17), args[4] 0 (no Pair), and in the map args[3] = 10 x the trio's number
+// Three AjarDoor things with args[1] BLACK (18), args[4] 0 (no Pair), and in the map args[3] = 10 x the trio's number
 // + the leaf's index (1 I, 2 II, 3 III; ajarmap.trio). At load (Load, from AjarHandler.WorldLoaded, before anything
 // else looks at a door) args[3] goes into trioNo and trioIdx and is 0 from then on, as the old door's and the rusted
 // leaf's flags are, so that a leaf that starts hung is not taken for a fixed doorway.
@@ -102,7 +102,7 @@ class AjarTrioProbe : Actor
 
 class AjarTrio play
 {
-	const BLACK = 17;
+	const BLACK = 18;     // (17 is BLANK III, blank.zs)
 	const RING = 0;
 	const NEXT = 1;
 	const GLOW = 0xC8C8D8;

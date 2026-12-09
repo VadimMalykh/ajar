@@ -8,8 +8,10 @@ The room is made by rig_room(), which MAP34's generator is to call (moved, with 
 
 The hall (compass as on the automap; sizes in the room's own coordinates, its south-west corner at `at`; floors over
 `z`): 1408 wide, 1600 deep, ceiling 320; THEN is NOW + (0, 4096).
-  N, the near side (x 0..544, y 896..1472, floor 0): the room is come into by a drop of 64 from the west onto it (the
-    landing about (32, 1024)); post E just north of the landing, its lever a on the west wall; the first crew board
+  N, the near side (x 0..544, y 896..1472, floor 0): the room is come into by a drop of 64 from the west into a neck
+    at N's floor (x -32..0, y 960..1088, open to N; the room's zone begins 16 past the drop, so that once the room is
+    on he cannot step back onto the ledge; the caller's way in ends at x -32) and onto N (the landing about (32,
+    1024)); post E just north of the landing, its lever a on the west wall; the first crew board
     and the plate TEST RIG. CREW OF FOUR on the west wall beyond it.
   The pit (floor -96): trench 1 (y 576..896, x 0..544) with bridge b1 (x 192..320; down -80, up 0); the gap between N
     and F (x 544..864, y 576..1472: 320 wide, no bridge); trench 2 (x 864..1280, y 576..896) with bridge b2 (x
@@ -53,6 +55,7 @@ MARK, MARK_FLAT = 32, "AJKMARK"  # the floor mark of a post without a plate: a s
                                 # post: a 64 square's corners are 45 off) and on the grid of 8; the player's own width
 WALK = 8 * 35                   # a walk, units a second
 RADIUS = 16
+NECK_LONG = 32                  # the neck of the way in (x -32..0 at N's floor): the drop of 64 is at its west edge
 HALL_NOW, HALL_THEN, PIT, BRIDGE, GALLERY = 0xD4D8DC, 0xF0E2C4, 0x9C9890, 0xA8C0E0, 0xDCE8D4
 BOOTH, FAR, BOX, OUT = 0xE8DCD0, 0xE0E4D8, 0xFFE8C0, 0xE0F0D8
 
@@ -73,8 +76,9 @@ SPEC_WALKS.update(P5_P3=6.5, P3_F=1.5, F_W=1)
 def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=True, name="the rig"):
     """The rig as room of goes `k` with its south-west corner at `at`, its floors over `z`; THEN is t's copy. Builds
     the hall at both times, its box (east of it), time doors, zones, posts, causes, shutters, the way on W (its far
-    side, east of x 1424, is the caller's) and the boards. Returns {"landing", "way" (W's mouth on the far side),
-    "walks" (measured, seconds at a walk), "regions", "zones"}. Asserts its walks, sights and the model."""
+    side, east of x 1424, is the caller's), the boards and the neck of the way in (x -32..0: the caller's way in ends
+    at its west edge, 64 over N). Returns {"landing", "way" (W's mouth on the far side), "walks" (measured, seconds at
+    a walk), "regions", "zones", "neck"}. Asserts its walks, sights and the model."""
     X, Y = at
     OFF = t.off[1]
     FL, PT, GL, CE = z, z - 96, z + 96, z + 320
@@ -111,6 +115,10 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
     windows = []                                # (seen through, never walked)
     # --- NOW -----------------------------------------------------------------------------------------------------
     marked(now_room, B(0, 896, 544, 1472), marks["E"], floor=FL, ceil=CE, light=200, color=HALL_NOW)     # N
+    # the neck: the way in's last 32 at N's floor, open to N; the caller's way in ends at its west edge, the lip of
+    # the drop of 64 (PLAN.md, "MAP34: the rig's dead end after the plate that forgets")
+    NECK = B(-NECK_LONG, 960, 0, 1088)
+    neck = m.sector(rect(*NECK), floor=FL, ceil=CE, light=200, color=HALL_NOW)
     m.sector(rect(*B(0, 576, 192, 896)), floor=PT, ceil=CE, light=168, color=PIT)                       # trench 1
     m.sector(rect(*B(192, 576, 320, 896)), floor=z - 80, ceil=CE, light=192, color=BRIDGE, id=tag["b1"],  # b1
              raw={"user_floors": 1, "user_f0": z - 80, "user_f1": FL})
@@ -228,14 +236,22 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
     ajartime.box_door(m, k, 1, P(1760, 1152), P(1760, 1216), (-1, 0), FL, color=BOX)
     ajartime.zone(m, k, 1, *BOXR, grow=64)
     ajartime.anew(m, X + 1950, Y + 1184, 180)
-    zones = [B(-80, -80, 1440, 944), B(0, 944, 1408, 1680), B(1408, 1088, 1488, 1280)]   # not W (y 960..1024 east of 1408)
+    zones = [B(-80, -80, 1440, 944), B(0, 944, 1408, 1680), B(1408, 1088, 1488, 1280),   # not W (y 960..1024 east of 1408)
+             B(-NECK_LONG + RADIUS, 960, 0, 1088)]                                         # the neck, 16 past the lip
     zone_then = (X - 80, Y + OFF - 80, X + 1488, Y + OFF + 1680)
     for zz in zones + [zone_then]:
         ajartime.zone(m, k, 0, *zz, goes=True)
     assert zones[0][2] < BOXR[0] - 64 and zones[2][2] < BOXR[0] - 64, "the hall's zone and the box's overlap"
+    # the way in: the room begins only once the body is wholly past the lip (a place on the ledge is never in the room,
+    # a place in the room never on the ledge: once the room is on he cannot step back onto the ledge and out of it,
+    # which ended the room for good; the plate that forgets puts him back where he first stood, so on the room's floor)
+    lip = NECK[0]
+    assert all(zz[0] - lip >= RADIUS for zz in zones + [zone_then] if zz[1] < NECK[3] and zz[3] > NECK[1]), \
+        f"{name}: on the way in, the room's zone begins less than a player's radius (16) past the lip of the drop"
+    assert m.sectors[neck]["floor"] == m.sectors[first]["floor"] == FL, f"{name}: the neck's floor is not N's"
 
     # --- no dead end: from every place, at both settings of every cause, a time door on foot -----------------------
-    R = {"N": B(0, 896, 544, 1472), "T1w": B(0, 576, 192, 896), "b1": B(192, 576, 320, 896),
+    R = {"N": B(0, 896, 544, 1472), "neck": NECK, "T1w": B(0, 576, 192, 896), "b1": B(192, 576, 320, 896),
          "pit": B(320, 576, 864, 1472), "T2": B(864, 576, 1136, 640), "b2": B(1120, 576, 1280, 896),
          "M": B(0, 128, 704, 576), "Q": B(784, 128, 1280, 576), "F": B(864, 896, 1408, 1472),
          "booth": B(880, 656, 1104, 896), "GN": B(0, 1472, 1408, 1600), "GSw": B(0, 0, 544, 128),
@@ -243,7 +259,7 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
     DOORS = {"F": [P(1408, 1184)], "T1w": [P(0, 736)], "pit": [P(752, 640)], "M": [P(0, 288)], "Q": [P(784, 176)],
              "booth": [P(1072, 720)], "GN": [P(672, 1600)], "then": [T(0, 416)], "GSw": [P(416, 0)],
              "GSe": [P(1408, 416)], "span": [P(704, 0)]}
-    always = [("N", "T1w"), ("N", "b1"), ("N", "pit"), ("M", "T1w"), ("M", "b1"), ("M", "pit"), ("b1", "T1w", True),
+    always = [("neck", "N", True), ("N", "T1w"),("N", "b1"), ("N", "pit"), ("M", "T1w"), ("M", "b1"), ("M", "pit"), ("b1", "T1w", True),
               ("b1", "pit", True), ("pit", "T2", True), ("Q", "pit"), ("Q", "T2"), ("Q", "b2"), ("F", "pit"),
               ("F", "b2"), ("b2", "T2", True), ("F", "booth"), ("GSw", "span"), ("GSe", "span"), ("GSe", "F"),
               ("GN", "then", True), ("GSw", "then", True)]
@@ -325,7 +341,7 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
         assert g.sees((back[0], back[1] - nudge, back[2]), q), f"{name}: THEN, P4 is not seen from {what}"
 
     return {"landing": P(32, 1024), "way": P(1424, 992), "walks": walks, "regions": regions, "zones": zones,
-            "spots": spots, "then": zone_then}
+            "spots": spots, "then": zone_then, "neck": NECK}
 
 
 def ajarthird_railing(m, a, b):
@@ -436,7 +452,8 @@ def seg_dist(p, a, b):
 m = Map()
 t = Times(m, off=(0, OFF), at=(64, 400))        # THEN if y > 2448
 built = rig_room(m, t, 1)
-m.sector(rect(-192, 960, 0, 1088), floor=64, ceil=224, light=200, color=OUT)           # the way in: a drop of 64 onto N
+m.sector(rect(-192, 960, -NECK_LONG, 1088), floor=64, ceil=224, light=200, color=OUT)  # the way in: a drop of 64 into
+#                                                                                         the neck (rig_room's)
 m.thing(-160, 1024, 1, angle=0)
 m.sector(rect(1424, 960, 1552, 1024), floor=0, ceil=128, light=200, color=OUT)         # behind W
 m.sector(rect(1552, 960, 1616, 1024), floor=0, ceil=128, light=230, color=OUT, ftex="AJTRIMF")

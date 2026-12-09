@@ -9,7 +9,8 @@
 //     hatch behind the start and its plate, 8 the hatch close, its shelf with what he carried, 9 room 3's passage
 //     and the drop into the specimen's neck, 10 the neck from inside H, 11 the passage behind W2 and the drop onto
 //     the rig's N, 12 the end's start room and the neck to the drop, 13 the hall from the drop, 14 the way out from
-//     behind D, the rack in its east wall, 15 the rack close, 16 Doom's exit door at the passage's end.
+//     behind D, the rack in its east wall, 15 the rack close, 16 Doom's exit door at the passage's end,
+//     17 the rig's neck from N, west, the drop from the passage into it.
 //  3  the walk: given a shotgun, shells and armour before the level takes them (PlayerEntered), he starts in room 2
 //     with the fist only, the words said, the shelves showing his arms; rooms 2 and 3 as before (each in two goes);
 //     the specimen in two goes (the lab's MODE 3, spectest.zs TwoGoes, driven at its place); the passage to the rig;
@@ -899,5 +900,6 @@ class Map34Test : EventHandler
 		View(mo, t, 15, END_X + 1076, END_Y - 208, 0, "the rack close (out of its reach)");
 		if (t == 20 + 80 * 15 + 30) Info(String.Format("view 15: the rack shows%s", Shelves("Map34ArmsRack")));
 		View(mo, t, 16, END_X + 1104, END_Y - 156, 270, "Doom's exit door at the passage's end (out of the rack's reach)");
+		View(mo, t, 17, RIG_X + 240, 5408, 180, "the rig's neck seen from N, west: the drop from the passage into it");
 	}
 }

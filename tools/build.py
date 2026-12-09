@@ -118,6 +118,10 @@ import map_rig                                   # the rig lab (crew.zs, rig.zs,
 MAPS["RIG"] = map_rig                           # so that no other map's numbering moves
 import map_end                                   # the end room lab (slow.zs, spec.zs, end.zs, endtest.zs): last, so that no
 MAPS["END"] = map_end                           # other map's numbering moves
+import map_secondfix                             # MAP29 "Second Fix" (stage 0: the ground): last, so that no other map's
+MAPS["MAP29"] = map_secondfix                   # numbering moves
+import map_fitter                                # the fitter's lab (blank.zs, fitter.zs, fittertest.zs): last, so that no
+MAPS["FITTER"] = map_fitter                     # other map's numbering moves
 import map_uturn                                 # the return wall lab (uturn.zs, uturntest.zs): last, so that no other map's
 MAPS["UTURN"] = map_uturn                       # numbering moves
 import map_trio                                  # the Trio lab (trio.zs, triotest.zs): last, so that no other map's
