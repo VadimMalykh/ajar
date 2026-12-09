@@ -49920,3 +49920,132 @@ hill's task had; none on the hill or in the last part); thingcheck and itemcheck
 `maps/MAP28.wad`, `textures.txt`, MAP28's own pictures and `map22.zs` (the views mode), `map28*.zs`, `town.zs` differ:
 no picture of MAP22's changed with `gfx_dayreturn.brass_door_on`'s new parameter. The ids of the two tasks do not
 clash (2915 the low road's north leg, 2916..2923 and 2925 the hill's; frames 127, 128, far side 225 the last part's).
+
+## The Trio lab (built 2026-12-09)
+
+Designed by the session (Claude on Fable), built by a worker on Opus in branch `trio-lab`. Map TRIO ("Ajar: the Trio
+lab"), `MAP=TRIO ./run.sh`, `MAP=TRIO MODE=1..5 tools/smoke.sh <dir>` (rule B: `EXTRA="+set ajar_trio_rule 1"`).
+Files: tools/map_trio.py (the level), tools/gfx_trio.py (the three leaves, their sprites, the rule's lever and sign),
+src/zscript/trio.zs (AjarTrio, the rule; AjarTrioLever; AjarTrioProbe, a monster's Way), src/zscript/triotest.zs
+(TrioTest, MODE 1..5), tools/smoke_TRIO_1..5.cfg, tools/trio_solve_check.py; changed: tools/solve.py (the Trio's
+rule, directed links), tools/ajarmap.py (BLACK 17, `trio()`, `trio_leaves()`, `trio_names()`), tools/build.py
+(MAPS["TRIO"]), tools/gfx.py (calls gfx_trio), src/mapinfo.txt (TRIO; editor number 20620 AjarTrioLever),
+src/cvarinfo.txt (`ajar_trio_rule`), src/zscript.zs, src/zscript/ajar.zs (one line each: AjarDoor.BackTex, Label,
+Show, Shut; AjarHandler.StrayPool, Hang, Unhang, SayHung, UseFrame, TakeLeaning, WorldLoaded, WorldTick; the test
+dispatcher and the autotest's clearing of monsters stand down for TRIO; the status bar's door in hand),
+src/zscript/enemies.zs (AjarSight.DoorImage looks through a leaf one way; the thief takes no leaf; AjarSense.Look).
+Run headless only (docker, software GL): **not played by hand**, the look on the real machine (GLES) not checked.
+
+**In short: it works as designed, both rules.** GZDoom's teleporter line portals are one way already (each line has
+its own destination): a leaf's frame is linked onto its target's frame and nothing is linked back. Walking, every
+kind of shot, sight and monsters' ways all follow the link one way. One thing in the brief does not hold, and is
+the engine's: **a shot in the hall is heard in the pen through I (101 onto 104).** Sound does not go back against a
+link.
+
+### The level as built
+
+- **The hall** x 0..1024, y 0..512, ceiling 256. The player starts at (512, 160) facing north. Frames 101 (x
+  160..224) and 102 (x 352..416) in the south wall, 103 in the west wall (y 224..288). Leaves I and II lean on the
+  south wall at (256, 40) and (320, 40). A shotgun, shells, a rocket launcher and rockets.
+- **The loft** x 0..1024, y 512..704, floor 128. Frame 105 in its north wall (x 480..544), leaf III hung in it from
+  the start; RED leans at (640, 684). Its edge is a low rail (a blocking line with a railing drawn on it) with one
+  gap, x 96..144, the squeeze (empty hands only, no monster). **Departure:** the brief's raised parapet would have
+  hidden 105 from the hall; the rail is a drawn line on the loft's edge instead.
+- **The rule's lever** (x 416..480) and **its sign** (x 480..992) on the loft's face, hall side: "RULE A: I ONTO II,
+  II ONTO III, III ONTO I" and "RULE B: EACH LEAF ONTO THE NEXT THAT HANGS", the rule that holds lit, the other dim.
+  The lever is a line that activates the AjarTrioLever thing (tid 660); its pictures (AJTRLV0 up, AJTRLV1 down) are
+  not in ANIMDEFS and are set from ZScript, so they do not spring back.
+- **The pen**: its room x 1136..1472, y 0..512, ceiling 160. **Departure:** the brief's pen began at x 1088; the strip
+  x 1088..1136 holds a vestibule (x 1088..1120, y 288..496) and a link round a baffle (x 1120..1136, y 352..512), so
+  that nothing in the room sees the doorway. The doorway (x 1024..1088, y 432..496, ceiling 128) has a line across it
+  that no monster crosses. Frame 104 in the room's south wall (x 1272..1336). Three imps and two demons near the north
+  wall, deaf, facing north, all skills.
+- **The night room** `ajarmap.way_home(m, -768, 448, RED)`, joined to the hall's west wall by a corridor x -704..0,
+  y 352..448.
+- **No spare frame on the loft was needed.**
+
+### The rule (trio.zs; the hooks one line each)
+
+- **T1.** A leaf is an AjarDoor with args[1] 17 (BLACK); in the map args[3] = 10 x the trio's number + its index
+  (1 I, 2 II, 3 III). At load that goes into `trioNo` and `trioIdx` and args[3] is 0, so a leaf that starts hung is
+  not taken for nailed. Label "BLACK I" and so on. Its back is AJ3LF1..3, its sprites AJ3I, AJ3J, AJ3K: near-black
+  panels with a pale numeral and knob, a weak pale glow (radius 48). In the screenshots they read as dark grey, the
+  numeral clear.
+- **T2.** Hung, a leaf's args[0] is the line of the frame where its target hangs, or 0: shut, its own face on its
+  frame's line, the line walled (as a Pair's leaf hung alone). Rule A: I onto II, II onto III, III onto I. Rule B:
+  onto the next of I, II, III, I that hangs. Every hang, take-down, swap and flip of the rule works all three out
+  again (Relink).
+- **Words.** Picked up, rule A: "Leaf I of the BLACK trio. It opens onto leaf II, wherever that hangs." Hung and
+  open: the same. Hung and shut: "... It stays shut until leaf II hangs in a frame somewhere." Rule B: "... It opens
+  onto the next leaf of the three that hangs.", hung adds " Now: leaf III." (the leaf it opens onto); shut: "... It
+  stays shut until another leaf of the three hangs somewhere." A swap: "You swap the RED door for BLACK II." and the
+  hung line. The lever says the rule's line ("RULE B: each leaf onto the next that hangs.").
+- **Frames.** Any plain frame. The brass frame takes a leaf as it takes a Pair's leaf and builds no way out (tested).
+- **Refused** in the game, "The BLACK trio does not hang on this map.": a map with times, with a lift button, with a
+  live thief (each tested but times). The thief takes no leaf, leaning or hung (tested; the control, RED, was taken
+  and hung). Leaves are out of the Stray pool (tested). **Stray doors and lodgers: not built for.** A Stray door's
+  pool skips the leaves, so it never lands in a leaf's place; a lodger was not looked at.
+- **Unstick (the worker's addition).** One who comes out of a shut leaf's frame (another leaf opens onto it, as II in
+  102 onto III shut in 105 under rule A) is let out by the engine onto that frame's line, his box across it; the line
+  is walled, and he was stuck for good (measured: MODE 5's trap, the player at 3 in front of 105, no move worked).
+  On a map with a Trio, every tic, a player or monster whose box crosses a shut leaf's line is set just in front of
+  it. With it the trap walks as designed.
+
+### Monsters (enemies.zs, trio.zs T6)
+
+- AjarSight.DoorImage looks through a leaf only into its frame and out of its target's.
+- AjarSense.Look, when no door shows the player, takes a **Way**: up to three links, one way each, found when from 48
+  in front of the last link's exit the player is in sight on a floor within 24. **Departure:** only a monster that
+  has been awake takes a Way; a Way is no sight and wakes nothing. Without that, an idle imp in the pen woke and
+  walked the ring to the loft while the player stood in the hall (measured, MODE 3, before the change).
+- On a map with a Trio, a monster that sees the player straight but on another floor (more than 24 apart) keeps
+  making for its door, as MAP16's dogged barons.
+- Monsters never fire through a hung door (unchanged).
+
+### The solver (tools/solve.py)
+
+A door `dict(trio=(number, index), lean=... or frame=...)`, the PUZZLE key `trio_rule` "ring" or "next", links one
+way. Refused (ValueError): times, an old door, a lift, a thief, a nailer; a leaf that is clocked, a Pair's, a blank,
+a hatch door or has a home; a trio not of three leaves I, II, III; no rule. The lab:
+- rule A ("ring", the level's PUZZLE): solvable in 6 door actions, 2643 states, 0 stuck, nothing lost: I in 101, II
+  in 102, through II up to the loft, RED, through III down to the hall (out of 101), RED in the brass frame.
+- rule B ("next"): 4 door actions, 3171 states, 0 stuck, nothing lost: I in 101, through I up to the loft (onto III),
+  RED, down by III.
+- Without the Trio: no solution. `tools/trio_solve_check.py`: 40 checks, 0 failed (the rule's cases, the trap, a
+  lure that cannot come back against a link, every refusal).
+
+### The checks (all headless, on a package built with AJAR_QUICK and the ZScript swapped in)
+
+- **MODE 1** views: 20 checks, 0 failed; 16 screenshots (rule A and B on the sign, the pen's five through I).
+- **MODE 2** the rule: 46 checks, 0 failed. Every set of hung leaves (I in 101, II in 102, III in 105) under both
+  rules, the words by real USE presses, take-down, swaps both ways, the lever by real presses both ways, a flip with
+  three and with two hung, the refusals, brass, the thief, the Stray pool.
+- **MODE 3** one way (I in 101, II in 104, III in 105, rule A): 20 checks, 0 failed. Walked 101 out of 104, 104 out of
+  105 (not 101), 105 out of 101; out of a shut leaf's frame and on. The player's hitscan, rocket and plasma: 101 into
+  the pen, 104 onto the loft, never back to the hall; an imp's ball and a zombieman's shot from the pen into 104 come
+  out on the loft. Sound, the hall's doorway shut by the test: **a shot in the hall wakes an imp in the pen, and the
+  deaf one too** (it took the player as its target and did not move in 2 s); the control, I taken down, the pen
+  stays asleep; a flag that blocks sound on 101 does not stop it. A shot in the pen wakes an imp in the hall while
+  the ring is whole (104, 105, the loft open to the hall), and not with III down: nothing goes back through 101.
+  Sight: an imp in the pen facing 104 does not see the player in front of 101; an imp in the hall facing 101 sees
+  the player in the pen at once and is in the pen 44 tics later.
+- **MODE 4** the company, three runs, each 4 checks, 0 failed. The ring whole: the five shot in the back through I
+  (5 of 5 hit), all five wake, **all five came round to the hall** in every run (by 104, the loft, III), the first
+  demon in 183 to 243 tics; the player (buddha) was hurt 30 to 65 times in 40 s. The ring broken (I taken down after
+  the shots): none left the pen in 30 s, the player not hurt. A demon after the player follows him through I into the
+  pen (47 to 57 tics), and when the player is put back in the hall it comes back round the ring (122 to 216 tics).
+- **MODE 5** the walk: rule A 17 checks, 0 failed (the trap first: II alone, up to the loft, III shut, RED will not
+  pass the squeeze, off by the squeeze with empty hands; then the solver's answer to the level's end); rule B 9
+  checks, 0 failed (one leaf, I in 101, is enough).
+- **Regressions**, main's package against this one, the sets of `AJARTEST name=result` lines: LAB MODE 1 (32 lines)
+  and 2 (42), MAP11 MODE 1 (33), MAP13 MODE 1 (73), HATCH MODE 2 (64), BLANK MODE 2 (75), MAP09 MODE 1 (96): all
+  the same.
+- **The full build** (the solver changed, so every level solved again): 26 proofs; the 25 maps of main's proofs.json
+  have the same lines as main's, line for line (972 lines compared by a script over both proofs.json files); TRIO is
+  new.
+
+### Open
+
+- **His to say:** whether the hall's noise reaching the pen through a leaf is wanted. It is the engine's sound through
+  a portal; this build does not block it.
+- Not played by hand; how near-black reads on the real machine is not seen.
