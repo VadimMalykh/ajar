@@ -119,12 +119,12 @@ def apply(S, n):
 
     D = dict(dressed={}, ways=set(), gates=set(), yard=set(), shutters=set())
 
-    def dress(i, group, wall=None, side=None, ftex=None, ctex=None, way=False, panel=False):
+    def dress(i, group, wall=None, side=None, ftex=None, ctex=None, way=False, panel=False, kind=None):
         then = is_then(i)
         s = secs[i]
         if wall:
             s["wall"] = L.wall(group, wall, then, **(dict(panel=True) if panel else {}))
-            s["side"] = L.wall(group, side or wall, then)
+            s["side"] = L.wall(group, side or wall, then, **(dict(kind=kind) if kind else {}))
         if ftex:
             s["ftex"] = L.flat(group, ftex, then)
         if ctex:
@@ -407,6 +407,11 @@ def hang(S, L, D):
         back = {(-1, 0): ((x1, y1), (x1, y2)), (1, 0): ((x2, y1), (x2, y2)), (0, -1): ((x1, y1), (x2, y1)),
                 (0, 1): ((x1, y2), (x2, y2))}[out]
         pic(*back, out, False, kind, W("hall", "SL", False), note=f"8, case {k + 1} ({kind})", seed=k, **spec)
+    # the house bigger's furniture: the fronts that face the room, drawn from their own ends (the bodies' other
+    # sides are the slot FU, laid by the world)
+    for a, b, out, kind, spec in S.FRONTS:
+        pic(a, b, out, False, kind, L.wall("hall", "FU", False, kind="cabinet" if kind == "cabinet" else "desk"),
+            parts=("bottom",), note=f"8, a front ({kind})", **spec)
 
 
 # =============================================================================================================

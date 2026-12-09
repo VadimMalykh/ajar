@@ -2461,7 +2461,7 @@ class SleepingDogsTest : EventHandler
 	{
 		if (S()) { mo.bInvisible = true; Wait(15); }
 		V(mo, "NOW the hall's east half from the old hall: the piers", 560, 900, 0);
-		V(mo, "NOW the visitors' desk by the front door, from the door", 330, 620, 150);
+		V(mo, "NOW the visitors' desk by the front door, from the hall", 330, 860, 310);
 		V(mo, "NOW the north passage from the hall's north-east corner", 1088, 1120, 90);
 		V(mo, "NOW the lecture room from the passage's mouth: the tiers, the aisle", 1088, 1520, 140);
 		V(mo, "NOW the lecture room from the top tier: the lectern, the board", 900, 1860, 260, 10);
@@ -2487,6 +2487,9 @@ class SleepingDogsTest : EventHandler
 		V(mo, "NOW the stalls' run from its old north end, the new length beyond", 1280, 1400, 90);
 		V(mo, "THEN the stalls' run from the pad, the new length beyond", 1280, 1420 + OFF, 90);
 		V(mo, "NOW the hall's east half from the opening to the stalls' run", 1128, 1088, 200);
+		V(mo, "NOW the lectern on its dais under the board, from the first tier", 832, 1660, 270, 6);
+		V(mo, "NOW the surgery's west cabinet and the table, close", 200, 1700, 110, 8);
+		V(mo, "NOW the visitors' desk close: its front, the plate", 470, 780, 270, 10);
 		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews9=1"); Next(); }
 	}
 
@@ -2564,6 +2567,22 @@ class SleepingDogsTest : EventHandler
 			bool awake = ExhibitsAre(false);
 			for (int i = 0; i < exhibits.Size(); i++) if (exhibits[i].target != mo) awake = false;
 			Check("exhibitsWakeWithThePrize", awake, String.Format("%d exhibits; woke at t=%d", exhibits.Size(), AjarSleepingDogs.Get().exhibitsWokeAt));
+			Next();
+		}
+		// each walks off its plinth (8 high: a step) once awake
+		if (S())
+		{
+			First();
+			int off = 0;
+			for (int i = 0; i < exhibits.Size(); i++) if (!exhibits[i] || exhibits[i].health <= 0 || exhibits[i].pos.z < 1) off++;
+			if (off == exhibits.Size() || Age() >= 280)
+			{
+				Check("exhibitsWalkOffTheirPlinths", off == exhibits.Size() && exhibits.Size() == 4, String.Format("%d of %d off at t+%d", off, exhibits.Size(), Age()));
+				Next();
+			}
+		}
+		if (S())
+		{
 			// the same shot as at the start, from the same place, now hurts it (so the first did reach it)
 			if (exhibit && exhibit.health > 0)
 			{

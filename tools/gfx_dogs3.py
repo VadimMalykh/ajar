@@ -590,9 +590,76 @@ def house_door(w, then):
     w.frame(52, 82, 57, 75, IRON, 1)
 
 
+# === the house bigger's furniture (NOW only): bodies, not boxes of wall board ====================================
+MAHOG = (104, 66, 40)             # the Institute's furniture: polished mahogany-brown, French-polished
+MAHOG_N = (112, 90, 70)           # forty years: the polish gone dull and grey
+ENAMEL = (204, 206, 198)          # the surgery's steel, white enamelled
+ENAMEL_N = (168, 168, 158)
+
+
+def polish(x, z, then, seed, base=MAHOG):
+    """Polished wood: a fine grain along the height, a soft sheen; NOW dull, dusty, scuffed."""
+    c = jt(base, x // 3, z // 9, seed, 0.06)
+    c = jt(c, x, z // 2, seed + 1, 0.03)
+    if then:
+        return c
+    c = mix(c, MAHOG_N, 0.55)
+    if h32(x // 2, z, seed + 2) < 0.012:
+        c = shade(c, 1.2)                                           # a scuff
+    return c
+
+
+def furniture_side(w, then, kind="desk"):
+    """A body's side (the house bigger): `kind` desk, lectern or cabinet: polished wood framed in panels 32 wide
+    (stiles and rails a shade darker, the panel's bevel lit on top and left), a black kick at the foot, a lip
+    under the top; plinth: a dais' or an exhibit's plinth, dark wood with a lit edge; steel: the surgery table's
+    base, white enamelled steel, a dark kick, NOW chipped to rust."""
+    top, bot = w.z0, w.bot
+    if kind == "steel":
+        def fn(x, z):
+            if z <= bot + 4:
+                return (40, 40, 42) if then else (58, 54, 50)
+            c = jt(ENAMEL if then else ENAMEL_N, x // 4, z // 4, 401, 0.03)
+            if z > top - 3:
+                c = shade(c, 1.1 if z == top else 0.8)
+            elif x % 32 in (0, 31):
+                c = shade(c, 0.82)
+            if not then and vn(x, z, 402, 4) < 0.16:
+                return mix(RUST, (70, 50, 40), h32(x, z, 403))
+            return c
+        w.fill(top, bot, fn)
+        return
+    if kind == "plinth":
+        def fn(x, z):
+            if z == top:
+                return shade(OAK, 1.2) if then else (150, 140, 120)
+            if z <= bot + 1:
+                return (24, 20, 18)
+            return polish(x, z, then, 411, shade(MAHOG, 0.7))
+        w.fill(top, bot, fn)
+        return
+    seed = {"desk": 421, "lectern": 431, "cabinet": 441}.get(kind, 421)
+
+    def fn(x, z):
+        if z <= bot + 3:
+            return (22, 18, 16) if then else (44, 38, 34)           # the kick
+        if z > top - 3:
+            c = polish(x, z, then, seed + 5, shade(MAHOG, 1.15))     # the lip under the top
+            return shade(c, 0.7) if z == top - 2 else c
+        u = x % 32
+        inner = 4 <= u <= 27 and bot + 8 < z <= top - 7
+        c = polish(x, z, then, seed, MAHOG if inner else shade(MAHOG, 0.86))
+        if inner and (u == 4 or z == top - 7):
+            c = shade(c, 1.2)                                       # the panel's bevel, lit
+        elif inner and (u == 27 or z == bot + 9):
+            c = shade(c, 0.7)
+        return c
+    w.fill(top, bot, fn)
+
+
 WALLS = {"YF": yard_front, "YW": yard_wall, "SM": shelter_mass, "SL": sill, "GW": gateway, "HD": house_door,
          "HW": hall_wall, "RW": runs_wall, "PW": pens_wall, "LF": ledge_face, "GL": gate_leaf, "GR": gate_reveal,
-         "HS": hatch_surround, "KW": passage_wall, "TS": turnstile_jamb}
+         "HS": hatch_surround, "KW": passage_wall, "TS": turnstile_jamb, "FU": furniture_side}
 
 
 # === flats =====================================================================================================
@@ -853,11 +920,40 @@ def concrete(then):
     return im
 
 
+def leather_top(then):
+    """The furniture's top (the house bigger): dark green-black leather, its grain mottled; NOW dusty grey-green,
+    a ring or two where something stood."""
+    def fn(x, y):
+        c = jt((38, 46, 36), x // 2, y // 2, 451, 0.12)
+        c = shade(c, 1 + 0.08 * (vn(x, y, 452, 9) - 0.5))
+        if then:
+            return c
+        return mix(c, (96, 98, 88), 0.35 + 0.2 * vn(x, y, 453, 16))
+    return flat(fn)
+
+
+def steel_top(then):
+    """The surgery table's top: brushed steel, light, its long strokes along x, a drain groove round its edge
+    every 64; NOW dull, stained brown."""
+    def fn(x, y):
+        if y in (3, 60):
+            return (110, 114, 118) if then else (96, 92, 86)
+        c = jt((196, 202, 206), x // 16, y, 461, 0.035)
+        if then:
+            return c
+        c = mix(c, (160, 158, 150), 0.4)
+        if vn(x, y, 462, 12) < 0.2:
+            c = mix(c, (120, 84, 60), 0.4)
+        return c
+    return flat(fn)
+
+
 FLATS = {"YG": setts, "SC": rafters, "SF": sill_top, "HF": hall_floor,
          "HC": lambda then: plain_boards(then, 241, 32), "RF": run_floor,
          "RC": lambda then: plain_boards(then, 261, 32), "PF": straw_floor, "WP": weigh_plate,
          "PC": lambda then: rafters(then, 331, wash_it=True), "LT": rubble, "GT": gate_top,
-         "KF": concrete, "KK": lambda then: plain_boards(then, 321, 64), "TF": lambda then: gate_top(then, 341)}
+         "KF": concrete, "KK": lambda then: plain_boards(then, 321, 64), "TF": lambda then: gate_top(then, 341),
+         "FT": lambda then: leather_top(then), "ST": lambda then: steel_top(then)}
 
 
 # === pictures: slates in thin oak frames, white chalk capitals ===================================================
@@ -1316,9 +1412,73 @@ def p_bigbones(w, spec, then):
          then)
 
 
+def p_counter(w, spec, then):
+    """The visitors' counter's front (the house bigger): the wood's panels laid from its own left end, as wide as
+    the face allows, and a small brass plate ENQUIRIES in the middle of the longest face (spec plate)."""
+    top, bot = w.z0, w.bot
+    n = max(1, round(w.w / 40))
+    pw = w.w / n
+    edges = [int(round(k * pw)) for k in range(n + 1)]
+
+    def fn(x, z):                                                   # (x is the column here: a picture's own)
+        if z <= bot + 3:
+            return (22, 18, 16) if then else (44, 38, 34)           # the kick
+        if z > top - 3:
+            c = polish(x, z, then, 476, shade(MAHOG, 1.15))         # the lip under the top
+            return shade(c, 0.7) if z == top - 2 else c
+        k = max(i for i in range(n) if edges[i] <= x) if x >= 0 else 0
+        u1, u2 = edges[k] + 4, edges[min(k + 1, n)] - 4
+        inner = u1 <= x < u2 and bot + 8 < z <= top - 7
+        c = polish(x, z, then, 471, MAHOG if inner else shade(MAHOG, 0.84))
+        if inner and (x == u1 or z == top - 7):
+            c = shade(c, 1.22)                                      # the panel's bevel, lit
+        elif inner and (x == u2 - 1 or z == bot + 9):
+            c = shade(c, 0.68)
+        return c
+    for r in range(w.H):
+        z = w.z0 - r
+        for c in range(w.w):
+            w.at(c, z, fn(c, z))
+    if spec.get("plate"):
+        cx, zc = w.w // 2, bot + (top - bot) * 0.62
+        tw = text_width("ENQUIRIES")
+        w.rect(cx - tw // 2 - 3, zc + 4, cx + (tw + 1) // 2 + 3, zc - 5, (186, 150, 70) if then else (128, 110, 70))
+        w.frame(cx - tw // 2 - 3, zc + 4, cx + (tw + 1) // 2 + 3, zc - 5, (110, 82, 36), 1)
+        w.centre("ENQUIRIES", cx, zc + 2, (40, 28, 14) if then else (62, 50, 34))
+
+
+def p_cabinet(w, spec, then):
+    """A cabinet's front (the surgery): doors about 32 wide laid from its own left end, each a panel with a
+    small brass handle near the meeting edge and a keyhole; the upper third of each door glazed, dark behind."""
+    top, bot = w.z0, w.bot
+    n = max(1, round(w.w / 32))
+    dw = w.w / n
+    for r in range(w.H):                                            # the carcase: plain polished wood, a kick
+        z = w.z0 - r
+        for c in range(w.w):
+            w.at(c, z, (22, 18, 16) if z <= bot + 3 else polish(c, z, then, 486, shade(MAHOG, 0.92)))
+    for k in range(n):
+        c1, c2 = int(round(k * dw)), int(round((k + 1) * dw))
+        w.rect(c1, top - 3, c1 + 1, bot + 3, (30, 22, 16))          # the gap between the doors
+        g1, g2, gt, gb = c1 + 4, c2 - 4, top - 8, top - 8 - (top - bot) // 3
+        w.rect(g1, gt, g2, gb, (30, 36, 38) if then else (24, 26, 26))     # the glass, dark
+        w.frame(g1, gt, g2, gb, shade(MAHOG, 0.6), 1)
+        if then or h32(k, 0, 481) > 0.4:
+            w.rect(g1 + 2, gt - 2, g1 + 4, gb + 6, (120, 130, 134))  # a glint
+        else:
+            for i in range(6):                                      # NOW: a pane cracked
+                w.at(g1 + 3 + i, gt - 3 - i * 2, (150, 156, 150))
+        w.frame(g1, gb - 4, g2, bot + 8, shade(MAHOG, 1.2) if then else (140, 118, 96), 1)    # the lower panel
+        hx = c2 - 6 if k % 2 == 0 else c1 + 4
+        w.rect(hx, gb - 6, hx + 2, gb - 16, (226, 190, 96) if then else (176, 150, 92))    # the handle, brass
+        w.rect(hx + 2, gb - 7, hx + 3, gb - 16, (90, 66, 30))
+        w.rect(hx, gb - 19, hx + 1, gb - 22, (16, 12, 10))          # the keyhole
+
+
 PICTURES = {"shelter": p_shelter, "house": p_house, "plan": p_plan, "gate": p_gate, "hatch": p_hatch,
             "lever": p_lever, "rules": p_rules, "weigh": p_weigh, "glass": p_glass, "keepers": p_keepers,
-            "board": p_board, "card": p_card, "bones": p_bones, "skulls": p_skulls, "bigbones": p_bigbones}
+            "board": p_board, "card": p_card, "bones": p_bones, "skulls": p_skulls, "bigbones": p_bigbones,
+            "counter": p_counter, "cabinet": p_cabinet}
 
 
 # === sprites ======================================================================================================

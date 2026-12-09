@@ -285,10 +285,17 @@ m.thing(*START, 1, angle=10)                                            # facing
 # The house bigger (PLAN.md, "MAP23: the house bigger, the same puzzle: as designed"): the hall doubled east to x 1136,
 # over the corridor to the stalls' run (gone; the run's own opening stays at x 1136..1152); four piers 64 square in
 # the new east half for cover (none in the strip y 1024..1152 the tests walk, none west of x 800); a visitors' desk by
-# the front door (a body: its top at 40, its front and ends).
+# the front door: a counter 160 long and 32 deep, 40 high, its short return at the east end northward (an L), east of
+# the door, 72 out from the south wall (the staff's side behind it), clear of the tests' walks west of the door.
 HALL = (0, 592, 1136, 1216)
 PIERS = [(864, 704, 928, 768), (1008, 704, 1072, 768), (864, 880, 928, 944), (1008, 880, 1072, 944)]
-DESK = (176, 664, 256, 696)
+COUNTER = (400, 664, 560, 696)
+RETURN = (528, 696, 560, 744)
+# the fronts that face the room, drawn from their own ends (tools/dogs23.py hangs them): (a, b, the way the viewer
+# looks, picture, its parameters); the surgery's cabinets' come with them below
+FRONTS = [((400, 696), (528, 696), (0, -1), "counter", dict(plate=True)),
+          ((528, 696), (528, 744), (1, 0), "counter", {}),
+          ((528, 744), (560, 744), (0, -1), "counter", {})]
 DRESS = {}                  # NOW's new sectors: how the look dresses each (tools/dogs23.py; index -> what)
 
 
@@ -300,11 +307,11 @@ def dressing(first, **how):
 
 n = t.now
 _first = len(m.sectors)
-fit(n, HALL, [(p, None) for p in PIERS] + [(DESK, dict(floor=40, side=AR, ftex=FR, d_desk=1))], floor=0, ceil=192,
-    wall=LB, ftex=FL, ctex=KL, light=136)
-for i in range(_first, len(m.sectors)):     # the desk: boards to its top, an oak top
-    DRESS[i] = dict(group="hall", wall="HW", side="PW", ftex="GT", ctex="HC") if m.sectors[i].get("d_desk") else \
-        dict(group="hall", wall="HW", ftex="HF", ctex="HC")
+fit(n, HALL, [(p, None) for p in PIERS] + [(b, dict(floor=40, side=AR, ftex=FR, d_desk=1)) for b in (COUNTER, RETURN)],
+    floor=0, ceil=192, wall=LB, ftex=FL, ctex=KL, light=136)
+for i in range(_first, len(m.sectors)):     # the desk: polished wood in panels, a dark leather top
+    DRESS[i] = dict(group="hall", wall="HW", side="FU", kind="desk", ftex="FT", ctex="HC") if \
+        m.sectors[i].get("d_desk") else dict(group="hall", wall="HW", ftex="HF", ctex="HC")
 n.room((-16, 600, 0, 664), floor=0, ceil=128, wall=LB, ftex=FL, ctex=KL, light=128)        # to the kennels' passage
 n.room((-16, 1056, 0, 1184), floor=0, ceil=160, wall=LB, ftex=FL, ctex=KL, light=128)      # to the kennels' run
 n.room((96, 1216, 160, 1280), floor=0, ceil=128, wall=LB, ftex=FL, ctex=KL, light=128)     # to the antechamber
@@ -560,16 +567,23 @@ NPASS = (1040, 1216, 1136, 1504)                                        # from t
 LECTURE = (560, 1504, 1136, 1888)
 AISLE_X = 656                                                           # the lecture room's west aisle (floor 0) ends
 TIERS = [(1632, 1696, 16), (1696, 1760, 32), (1760, 1824, 48), (1824, 1888, 64)]     # rising north, walked up
-LECTERN = (832, 1560, 864, 1592)
 BOARD = ((704, 1504), (960, 1504))                                      # the board on the south wall, behind the lectern
+DAIS = (768, 1504, 896, 1584)                                           # under the board, 8 high: where the lecturer stands
+LECTERN = (816, 1560, 848, 1584)                                        # a stand on the dais' front edge, its top at 52
+# (the dais 80 deep, not 64: behind a stand 24 deep the lecturer needs 48, as everybody)
 SURGERY = (16, 1504, 496, 1888)
 SURG_DOOR = (496, 1632, 560, 1728)                                      # into the lecture room's aisle, 96 wide
 TABLE = (192, 1744, 320, 1792)                                          # a block 32 high
 CABINETS = [(16, 1856, 144, 1888), (368, 1856, 496, 1888), (176, 1504, 304, 1536)]   # 96 high, against the walls
+FRONTS += [((16, 1856), (144, 1856), (0, 1), "cabinet", {}), ((368, 1856), (496, 1856), (0, 1), "cabinet", {}),
+           ((176, 1536), (304, 1536), (0, -1), "cabinet", {})]
 CUPBOARD = (256, 1888, 320, 1904)                                       # the drug cupboard's panel (USE): the secret
 CUPBOARD_IN = (224, 1904, 352, 1984)
 BCORR = (-400, 1632, 16, 1728)                                          # the surgery's west door to the bone room
 BONES = (-1040, 1504, -400, 1952)
+# the exhibits' plinths, 48 square and 8 high, beside or between the cases (none in front of a picture): between the
+# west cases, west of the south ones, south of the east one by the corridor's door, one in the room
+PLINTHS = [(-1040, 1704, -992, 1752), (-776, 1504, -728, 1552), (-448, 1736, -400, 1784), (-680, 1704, -632, 1752)]
 CASES = [((-1056, 1568, -1040, 1696), (-1, 0), "bones", dict(beast="demon", label=("DAEMON ROSEUS", "NO 14"))),
          ((-1056, 1760, -1040, 1888), (-1, 0), "skulls", dict(label=("CRANIA", "VARIA"))),
          ((-400, 1792, -384, 1920), (1, 0), "bones", dict(beast="knight", label=("EQUES INFERNI", "NO 3"))),
@@ -611,22 +625,25 @@ def house(c):
     # the lecture room: the front and the west aisle at 0, the tiers rising north in steps of 16; the lectern
     first = len(m.sectors)
     feats = [((AISLE_X, y1, LECTURE[2], y2), dict(floor=z, side=AR, d_tier=1)) for y1, y2, z in TIERS]
-    feats.append((LECTERN, dict(floor=48, side=AR, d_tier=2)))
+    feats.append((DAIS, dict(floor=8, side=AR, d_tier=5)))
+    feats.append((LECTERN, dict(floor=52, side=AR, d_tier=2)))
     fit(c, LECTURE, feats, ceil=224, light=136, **room)
     for i in range(first, len(m.sectors)):
         k = m.sectors[i].get("d_tier")
-        DRESS[i] = dict(hall_look, side="PW", ftex="GT") if k else hall_look
+        DRESS[i] = dict(hall_look, side="PW", ftex="GT") if k == 1 else \
+            dict(hall_look, side="FU", kind="lectern", ftex="FT") if k == 2 else \
+            dict(hall_look, side="FU", kind="plinth", ftex="HF") if k == 5 else hall_look
     # the surgery (the pens' look): the table, the cabinets; the drug cupboard behind a panel in the north wall
     first = len(m.sectors)
     feats = [(TABLE, dict(floor=32, side=AR, d_tier=3))] + [(b, dict(floor=96, side=AR, d_tier=4)) for b in CABINETS]
-    fit(c, SURGERY, feats, ceil=160, light=128, floor=0, wall=AR, ftex=FR, ctex=KA)
+    fit(c, SURGERY, feats, ceil=160, light=144, floor=0, wall=AR, ftex=FR, ctex=KA)
     for i in range(first, len(m.sectors)):
         k = m.sectors[i].get("d_tier")
         DRESS[i] = dict(group="pens", wall="PW", ftex="RF", ctex="PC")
-        if k == 3:
-            DRESS[i].update(side="HS", ftex="GT")
-        elif k == 4:
-            DRESS[i].update(side="PW", ftex="GT")
+        if k == 3:                                                      # the table: an enamelled base, a steel top
+            DRESS[i].update(side="FU", kind="steel", ftex="ST")
+        elif k == 4:                                                    # the cabinets: wood, doors drawn on their fronts
+            DRESS[i].update(side="FU", kind="cabinet", ftex="FT")
     first = len(m.sectors)
     c.room(SURG_DOOR, floor=0, ceil=128, wall=AR, ftex=FR, ctex=KA, light=128)
     dressing(first, group="pens", wall="GR", ftex="GT", ctex="GT", way=True)
@@ -642,12 +659,13 @@ def house(c):
     c.room(BCORR, ceil=128, light=120, **room)
     dressing(first, **hall_look, way=True)
     first = len(m.sectors)
-    c.room(BONES, ceil=192, light=128, **room)
-    dressing(first, **hall_look)
+    fit(c, BONES, [(p, dict(floor=8, d_plinth=1)) for p in PLINTHS], ceil=192, light=144, **room)
+    for i in range(first, len(m.sectors)):                              # the plinths: the cases' trim
+        DRESS[i] = dict(hall_look, side="SL", ftex="SF") if m.sectors[i].get("d_plinth") else hall_look
     for box, out, kind, spec in CASES:
         lo, hi = BIG_CASE_Z if kind == "bigbones" else CASE_Z
         first = len(m.sectors)
-        c.room(box, floor=lo, ceil=hi, wall=TRIM, ftex=TRIMF, ctex=TRIMF, light=144)
+        c.room(box, floor=lo, ceil=hi, wall=TRIM, ftex=TRIMF, ctex=TRIMF, light=200)     # lit: the room's point
         dressing(first, group="hall", wall="SL", ftex="SF", ctex="SF", way=True)
         x1, y1, x2, y2 = box
         front = {(-1, 0): ((x2, y1), (x2, y2)), (1, 0): ((x1, y1), (x1, y2)), (0, -1): ((x1, y2), (x2, y2)),
@@ -838,7 +856,7 @@ for i, _ in PART_OF[-6:]:
 # more on skill 3; each new part paid at 1.6 to 2.0 times its own monsters' hit points, in shells, bullets, health
 # and armour only (the bone room's backpack, its prize, brings its own rocket and cells: budget.reckon counts them)
 BONE_REVS, PRIZE = 2319, 2320               # the revenants among the cases (dormant until the prize is taken); the prize
-for box in PIERS + [DESK, LECTERN, TABLE] + CABINETS:                   # furniture and piers: no thing in them
+for box in PIERS + [COUNTER, RETURN, DAIS, TABLE] + CABINETS + PLINTHS:  # furniture, piers, plinths: no thing in them
     x1, y1, x2, y2 = box
     half = min(x2 - x1, y2 - y1) // 2
     for cx in range(x1 + half, x2 - half + 1, max(1, half)):
@@ -872,15 +890,14 @@ items("secrets", (288, 1944, 2023), (248, 1960, 2012), (328, 1960, 2012))
 # prize (a backpack, before the largest case) is taken: AjarSleepingDogs.Exhibits (map23.zs) wakes them
 put("bone room", (-392, 1640, 8, 1720), IMP, 3, 180)
 _first = len(m.things)
-for x, y, a in ((-984, 1632, 0), (-984, 1824, 0), (-616, 1560, 90), (-456, 1856, 180)):
-    m.thing(x, y, REVENANT, angle=a, id=BONE_REVS, dormant=True)
-    TAKEN.append((x, y, 20))
+for (x1, y1, x2, y2), a in zip(PLINTHS, (0, 90, 180, 0)):              # each on its plinth's middle
+    m.thing((x1 + x2) // 2, (y1 + y2) // 2, REVENANT, angle=a, id=BONE_REVS, dormant=True)
 mark("bone room", _first)
 _first = len(m.things)
 m.thing(-720, 1904, 8, id=PRIZE)                                        # the prize, before the largest case
 mark("bone room", _first)
 items("bone room", (-1016, 1528, 2008), (-424, 1528, 2008), (-1016, 1928, 2012), (-424, 1928, 2048),
-      (-1016, 1728, 2008))
+      (-1016, 1640, 2008))
 # behind the largest case (a secret): green armour and shells
 items("secrets", (-680, 2048, 2018), (-760, 2048, 2049))
 # the corridor to the gallery; the gallery: imps and sergeants that fire through the windows into the run
