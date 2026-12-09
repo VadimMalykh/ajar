@@ -19,6 +19,7 @@ class HingeTest : EventHandler
 	int checks, fails;
 	AjarHandler h;
 	AjarHinge hg;
+	double useOpen;
 	AjarThenHandler th;
 	AjarClassic c;
 	AjarThen when;
@@ -95,6 +96,9 @@ class HingeTest : EventHandler
 	}
 	bool LineOpen(int id) { Line l = L(id); return l && !(l.flags & Line.ML_BLOCKING) && !l.getPortalDestination(); }
 	bool LinkedTo(int id, int to) { Line l = L(id); Line d = l ? l.getPortalDestination() : null; return d && d.GetID(0) == to; }
+	// a far face that is its side's Doom door, shut (hinge.zs Slave, since 2026-12-08): nothing across it, not blocking,
+	// no portal, the door's face on its upper, the sector behind it shut
+	bool ShutDoorFace(int id, string face) { Line l = L(id); return l && !(l.flags & Line.ML_BLOCKING) && l.sidedef[0].GetTexture(Side.mid).IsNull() && !l.getPortalDestination() && Top(id) ~== face && l.backsector && Opening(l.backsector) < 1; }
 	bool Walled(int id, string mid = "") { Line l = L(id); return l && (l.flags & Line.ML_BLOCKING) && !l.getPortalDestination() && (mid == "" || TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) ~== mid); }
 
 	// --- the player's controls ----------------------------------------------------------------------------------
@@ -125,6 +129,7 @@ class HingeTest : EventHandler
 		pp.player.cmd.buttons = BT_USE;
 		pp.CheckUse();
 		pp.player.cmd.buttons = 0;
+		if (hg) hg.MovedUse(mo);      // (in play seen from the use button in the tic's command: hinge.zs UseTick)
 	}
 	// a real USE at line id from k in front of it (its middle), facing it
 	void UseAt(Actor mo, int id, double k = 32, double side = 0) { PoseAt(mo, id, k, true, side); PressUse(mo); }
@@ -446,7 +451,8 @@ class HingeTest : EventHandler
 		}
 		// (b) door 1 into doorway 3 on the eve (door 3 carried): AFTER doorway 3 has door 1's old self, shut, Doom's manner
 		if (At()) { h.carried = null; HangIn(door[1], EF + 3, mo); }
-		if (At()) Check("b13MovedState", hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == 1 && Opening(DoorSec(AF + 3)) < 1 && !L(AF + 3).getPortalDestination() && Walled(AX + 1, "BIGDOOR7") && L(AX + 1).special == 12,
+		// (its far face: door 1 shut as its own room's Doom door, hinge.zs Slave; until 2026-12-08 a still mid texture, Walled)
+		if (At()) Check("b13MovedState", hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == 1 && Opening(DoorSec(AF + 3)) < 1 && !L(AF + 3).getPortalDestination() && ShutDoorFace(AX + 1, "BIGDOOR7") && L(AX + 1).special == 12,
 			Line_(AF + 3) .. "; " .. Line_(AX + 1));
 		if (At()) Check("c1SealedFromFront", hg.afterState[1] == AjarHinge.S_SEALED && Walled(AF + 1, "AJHSEAL"), Line_(AF + 1));
 		Stopped(mo, "c1SealedWalk", AF + 1);
@@ -461,7 +467,7 @@ class HingeTest : EventHandler
 		{
 			if (tt == 0) shutAt = 0;
 			if (!shutAt && Opening(DoorSec(AF + 3)) < 56) shutAt = tic;
-			if (tt == 259) Check("b13ShutsItselfPortalOff", shutAt > 0 && !L(AF + 3).getPortalDestination() && Walled(AX + 1, "BIGDOOR7"), String.Format("shut at %d; ", shutAt) .. Line_(AF + 3));
+			if (tt == 259) Check("b13ShutsItselfPortalOff", shutAt > 0 && !L(AF + 3).getPortalDestination() && ShutDoorFace(AX + 1, "BIGDOOR7"), String.Format("shut at %d; ", shutAt) .. Line_(AF + 3));
 		}
 		// from the moved door's own room: USE at its far face opens the doorway's door
 		if (At()) UseAt(mo, AX + 1, 32);
@@ -481,8 +487,14 @@ class HingeTest : EventHandler
 			}
 		}
 		// seen and shot both ways through it while open
-		if (At()) UseAt(mo, AF + 3, 32);
-		if (Seg(40) && tt == 39) { PutImp(Off(AX + 1, 120), InAngle(AX + 1) + 180); PoseAt(mo, AF + 3, 120); }
+		// (the door is still shutting here, a few units open, its portal on: the USE turns it back up as id's door,
+		// hinge.zs MovedUse; until 2026-12-08 its portal was off under OPEN and the line had the USE itself)
+		if (At()) { useOpen = Opening(DoorSec(AF + 3)); UseAt(mo, AF + 3, 32); }
+		if (Seg(40) && tt == 39)
+		{
+			Check("b13UseTurnsTheShuttingDoor", useOpen > 0 && useOpen < 56 && Opening(DoorSec(AF + 3)) >= 56, String.Format("open %.0f at the USE, %.0f now; MovedUse %d", useOpen, Opening(DoorSec(AF + 3)), hg.movedUses));
+			PutImp(Off(AX + 1, 120), InAngle(AX + 1) + 180); PoseAt(mo, AF + 3, 120);
+		}
 		if (At()) { Check("b13SeenFromRoom", SeesThrough(imp, mo), Where(imp)); Check("b13ShotFromDoorway", ShotThrough(mo, imp, AF + 3, AX + 1), Where(imp)); }
 		if (At()) { PutImp(Off(AF + 3, 120), InAngle(AF + 3) + 180); PoseAt(mo, AX + 1, 120); }
 		if (At()) { Check("b13SeenFromDoorway", SeesThrough(imp, mo), Where(imp)); Check("b13ShotFromRoom", ShotThrough(mo, imp, AX + 1, AF + 3), Where(imp)); if (imp) imp.Destroy(); }
@@ -548,7 +560,7 @@ class HingeTest : EventHandler
 		if (At()) { Check("a41Moved", hg.afterState[4] == AjarHinge.S_MOVED && hg.afterOwner[4] == 1 && L(AX + 1).special == 13 && L(AX + 1).args[3] == L(AF + 4).args[3], Line_(AF + 4) .. "; " .. Line_(AX + 1)); UseAt(mo, AF + 4, 32); }
 		if (Seg(40) && tt == 39) Check("a41LockedFromDoorway", Opening(DoorSec(AF + 4)) < 1 && !L(AF + 4).getPortalDestination(), String.Format("open %.0f", Opening(DoorSec(AF + 4))));
 		if (At()) { UseAt(mo, AX + 1, 32); Info("from door 1's own room: " .. Line_(AX + 1)); }
-		if (Seg(40) && tt == 39) Check("a41LockedFromOwnRoom", Opening(DoorSec(AF + 4)) < 1 && Walled(AX + 1, "BIGDOOR7"), String.Format("open %.0f; ", Opening(DoorSec(AF + 4))) .. Line_(AX + 1));
+		if (Seg(40) && tt == 39) Check("a41LockedFromOwnRoom", Opening(DoorSec(AF + 4)) < 1 && ShutDoorFace(AX + 1, "BIGDOOR7"), String.Format("open %.0f; ", Opening(DoorSec(AF + 4))) .. Line_(AX + 1));
 		Stopped(mo, "a41NoWayRoundFromRoom", AX + 1);
 		// with the yellow skull: it opens, and leads onto door 1's own room
 		if (At()) { mo.GiveInventory("YellowSkull", 1); UseAt(mo, AF + 4, 32); }
@@ -947,10 +959,11 @@ class HingeTest : EventHandler
 		Walk(mo, "flipDoorway3ToTeal", EF + 3, TL_E, 30);
 		Walk(mo, "flipTealToDoorway3", TL_E, EF + 3, 30);
 		// door 3 stays in the hand (hung anywhere, its old self AFTER would hold its own doorway open: hinge.zs
-		// AfterSector); AFTER doorway 3 holds the Flip's old self, shut, in Doom's manner, its face AJFQ2
+		// AfterSector); AFTER doorway 3 holds the Flip's old self, shut, in Doom's manner, its face AJFQ2 (TEAL's side: the
+		// Flip shut as that side's Doom door, hinge.zs Slave; until 2026-12-08 a still mid texture AJFO2, Walled)
 		if (Seg(2) && tt == 1)
 			Check("flipMovedAfter", hg.afterState[3] == AjarHinge.S_MOVED && hg.afterOwner[3] == AjarHinge.FLIP && Opening(DoorSec(AF + 3)) < 1 && !L(AF + 3).getPortalDestination() && Top(AF + 3) ~== "AJFQ2"
-				&& Walled(TL_A, "AJFO2") && L(TL_A).special == 12 && Walled(OR_A, "AJFO1") && L(OR_A).special == 0,
+				&& ShutDoorFace(TL_A, "AJFQ2") && L(TL_A).special == 12 && Walled(OR_A, "AJFO1") && L(OR_A).special == 0,
 				Line_(AF + 3) .. " | " .. Line_(TL_A) .. " | " .. Line_(OR_A));
 		Stopped(mo, "flipAfterShutStops", AF + 3);
 		if (At()) UseAt(mo, AF + 3, 32);
@@ -961,7 +974,7 @@ class HingeTest : EventHandler
 		{
 			if (tt == 0) shutAt = 0;
 			if (!shutAt && Opening(DoorSec(AF + 3)) < 56) shutAt = tic;
-			if (tt == 259) Check("flipAfterShutsItself", shutAt > 0 && !L(AF + 3).getPortalDestination() && Walled(TL_A, "AJFO2"), String.Format("shut at %d | ", shutAt) .. Line_(AF + 3));
+			if (tt == 259) Check("flipAfterShutsItself", shutAt > 0 && !L(AF + 3).getPortalDestination() && ShutDoorFace(TL_A, "AJFQ2"), String.Format("shut at %d | ", shutAt) .. Line_(AF + 3));
 		}
 		if (At()) UseAt(mo, TL_A, 32);
 		if (Seg(40) && tt == 39) Check("flipAfterOpensFromTeal", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(TL_A, AF + 3), String.Format("open %.0f | ", Opening(DoorSec(AF + 3))) .. Line_(TL_A));

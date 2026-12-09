@@ -580,10 +580,12 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (72, 2336 + OFF), 6)) { Check("throughTheStumpThen", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 32, 2272 + OFF, 96, 2400 + OFF), Where(mo)); Next(); }
 		if (St()) { UseAt(mo, 180); Next(); }
 		if (St() && Waited(1)) { Check("clockedDownIn124", h.carried == clocked && !clocked.frame, Doors()); Next(); }
-		// the blasting box beside it (Vadim, 2026-12-08: the bridge is blown, not levered): its plunger fells the bridge,
-		// at both times (the charges go off half a second after the push)
-		if (St() && W(mo, (76, 2384 + OFF), 5)) Next();
-		if (St()) { UseAt(mo, 180); Next(); }
+		// the blasting box (Vadim, 2026-12-08: the bridge is blown, not levered; 2026-12-09: on the hillside south of the
+		// deck, x 88..112, y 2132..2156, pushed from its north side): its plunger fells the bridge, at both times (the
+		// charges go off half a second after the push)
+		if (St() && W(mo, (100, 2240 + OFF))) Next();
+		if (St() && W(mo, (100, 2180 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 270); Next(); }
 		if (St() && Waited(90))
 		{
 			Check("theBridgeIsDown", Said("goes down") && abs(DeckFloor(OFF) + 120) < 1 && abs(DeckFloor(0) + 120) < 1,
