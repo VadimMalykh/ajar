@@ -1304,3 +1304,17 @@ DoomEdNums
 	20441 = AjarPost                  // ... a post: a spot, a span of the go's clock, an act
 	20442 = AjarCrewWay               // ... the way on, open once every post is held to its end by a real self
 }
+
+// The hatch door lab (tools/map_hatch.py; src/zscript/hatch.zs the door, hatchtest.zs the tests; PLAN.md, "The hatch
+// door lab"): a door whose leaf stays fastened in its frame with only the hatch in it open: sight, shots and sound pass,
+// nobody walks through. MAP=HATCH ./run.sh; MAP=HATCH MODE=1..4 tools/smoke.sh.
+map HATCH "Ajar: the hatch door lab"
+{
+	next = "HATCH"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "HatchTest"
+}

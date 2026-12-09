@@ -206,6 +206,20 @@ Not modelled with times (twins, befores and the like), a lift, a thief, a
 nailer or `old` (solve() refuses those), and it never makes a home_frame's way
 out (it has no `home`).
 
+The hatch door (the hatch door lab, tools/map_hatch.py; PLAN.md, "The hatch
+door lab"), a door dict(hatch=True, home=region, lean=region or frame=id): a
+colour door in every respect but one. It is picked up, carried, hung,
+unhinged, swapped, taken by a thief and hung by one as any door; a frame it
+hangs in is filled; while it hangs nowhere its far side is one more place a
+Stray door may open onto. But hung, only the hatch in its leaf is open: sight,
+shots and sound pass, no body. So nothing walks through it: not the player,
+not a lure, not a thief, and a dash does not run through it (it joins no
+frame and far side for a run). What it is for: a `sights` entry
+dict(through=it), a target in its home shot from wherever it hangs, works
+through it as through any door. Refused (solve() raises): a hatch door with
+times (twins, befores and the like), a lift or `old`, or one that is also a
+clocked door, a Pair's leaf or a blank.
+
 Regions are places you can walk around freely. Walking, picking up a key and
 stepping through a hung door are free; pick up / hang / unhinge / swap cost
 one action each. Keys are never lost.
@@ -392,7 +406,7 @@ def _moves(p, state, nailed=False):
                 yield 0, f"kill the {lu.get('name', 'monster')} (another comes to {lu['home']})", (
                     here, carried, locs, keys, thief, nails, car, tuple(ls), cs, cut)
         elif (here == lu["at"] and lu["key"] not in keys and all(k in keys for k in lu.get("needs", ""))
-                and where[lu["door"]] == ("frame", lu["frame"])):
+                and where[lu["door"]] == ("frame", lu["frame"]) and not p["doors"][lu["door"]].get("hatch")):
             yield 0, f"through {nm(lu['door'])} to {lu['to']}, followed (key {lu['key']})", (
                 lu["to"], carried, locs, tuple(sorted(keys + (lu["key"],))), thief, nails, car, lur, cs, cut)
     if nails and here in _zone(p["nailer"], keys):
@@ -428,8 +442,9 @@ def _moves(p, state, nailed=False):
         for n in lift["buttons"].get(here, ()):
             if n != car:
                 yield 0, f"send the lift to {stops[n]}", out(at=n)
+    runs = {f: c for f, c in hung.items() if not p["doors"][c].get("hatch")}     # (no run through a hatch door)
     for dash in _dashes(p):
-        if here == dash["at"] and _run(dash, hung, {c: f for c, f in cutat.items() if f is not None}) <= dash["limit"]:
+        if here == dash["at"] and _run(dash, runs, {c: f for c, f in cutat.items() if f is not None}) <= dash["limit"]:
             yield 0, f"pull the lever and run to {dash['to']}", out(region=dash["to"])
     for f, c in hung.items():
         twin = p["doors"][c].get("pair")
@@ -441,8 +456,9 @@ def _moves(p, state, nailed=False):
             if where[twin][0] != "frame" or twin < c:
                 continue
             ends = (p["frames"][f], p["frames"][where[twin][1]])
-        elif p["doors"][c].get("barred"):
-            continue                                 # a rail before its far side: shots and sight, no walking
+        elif p["doors"][c].get("barred") or p["doors"][c].get("hatch"):
+            continue                                 # a rail before its far side, or the hatch door: shots and
+                                                     # sight, no walking
         elif c in cutat:
             ends = (p["frames"][f], p["frames"][cutat[c]])     # a cut blank: to the frame it was cut at
         else:
@@ -690,6 +706,14 @@ def solve(p):
         for c in colours:
             if p["doors"][c].get("clock") and "frame" in p["doors"][c] and p["doors"][c]["frame"] not in _twins(p, _span(p, c)):
                 raise ValueError("the clocked door hangs only in a frame with a twin")
+    hatches = [c for c in colours if p["doors"][c].get("hatch")]
+    if hatches:
+        if any(p.get(k) for k in ("twins", "befores", "then_frames", "before_frames", "old", "lift")):
+            raise ValueError("the hatch door is not modelled with times, an old door or a lift")
+        if any(p["doors"][c].get(k) or k in p["doors"][c] for c in hatches for k in ("clock", "pair", "blank")):
+            raise ValueError("a hatch door is a colour door: not a clocked door, a Pair's leaf or a blank")
+        if any("home" not in p["doors"][c] for c in hatches):
+            raise ValueError("a hatch door has a home (its far side's region)")
     blanks = _blanks(p)
     if blanks:
         if any(p.get(k) for k in ("twins", "befores", "then_frames", "before_frames", "old", "lift", "thief", "nailer")):
