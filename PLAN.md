@@ -49920,3 +49920,170 @@ hill's task had; none on the hill or in the last part); thingcheck and itemcheck
 `maps/MAP28.wad`, `textures.txt`, MAP28's own pictures and `map22.zs` (the views mode), `map28*.zs`, `town.zs` differ:
 no picture of MAP22's changed with `gfx_dayreturn.brass_door_on`'s new parameter. The ids of the two tasks do not
 clash (2915 the low road's north leg, 2916..2923 and 2925 the hill's; frames 127, 128, far side 225 the last part's).
+
+## The return wall lab (built 2026-12-09)
+
+Owed, "New doors in maps 8 to 13", B: the return wall (MAP11 or MAP12): the lab first. Designed by the session (Claude
+on Fable), made by a worker on Opus in branch `uturn-lab`. Map UTURN ("Ajar: the return wall lab"), `MAP=UTURN
+./run.sh`, `MAP=UTURN MODE=1..5 tools/smoke.sh <dir>` (MODE 4 takes its case from `+set ajar_uturn_case <10 x case +
+run>`). Files: tools/map_uturn.py (the level), tools/gfx_uturn.py (the two levers' plates), src/zscript/uturn.zs
+(UturnRule: rule N and the words; UturnLever), src/zscript/uturntest.zs (UturnTest, MODE 1..5),
+tools/smoke_UTURN_1..5.cfg; changed: tools/build.py (MAPS["UTURN"]), tools/gfx.py (calls gfx_uturn), src/mapinfo.txt
+(UTURN; DoomEdNum 20600 = UturnLever), src/cvarinfo.txt (`ajar_shot_nobodys`, `ajar_uturn_case`), src/zscript.zs (two
+includes), src/zscript/ajar.zs (two lines: the autotest's clearing of monsters and the test dispatcher stand down for
+UTURN). No door, no rule of the Pair, no solver changed. Run headless only (docker, software GL): **not played by
+hand**, the look on the real machine (GLES) not checked.
+
+**In short: the half-turn is exact, the player never sees himself, and the wall does next to nothing in a fight.**
+Everything that goes into one leaf comes out of the other heading straight back, displaced by 2|M-e|cos(angle) to
+the hundredth: the player, bullets and every missile alike. But in the counted fight (MODE 4) the shots that came
+back hit the company 0 to 2 times in a minute and the player, who stands in their way back, 0 to 22 times; the
+monsters infight about as much with no leaf hung. A fight that needs the return wall needs a room made for it, not a
+company in front of a wall.
+
+### The level as made
+
+- **The hall** x 0..640, y 256..1152, ceiling 160. The player starts at (320, 640) facing north. The north wall is
+  the return wall: frames 111 (x 176..240) and 112 (x 256..320) with a pier of 16 between them, and 113 (x 432..496).
+  Both ORANGE leaves lean on the west wall (28, 760 and 28, 840), TEAL's loose leaf on the east wall (612, 800). The
+  arms south of the start: a shotgun and two boxes of shells, a rocket launcher and five rockets, a plasma rifle and
+  a cell, green armour, four medikits. Lever "THE COMPANY" on the east wall, lever "A SHOT THROUGH A DOOR IS NOBODY'S:
+  ON / OFF" on the west wall (y 576..704 both; UturnLever things, DoomEdNum 20600, fired by Thing_Activate).
+- **The booth** x 528..624, y 1040..1152 (inside x 536..616), ceiling 128, at the north wall's east end: frame 114
+  (x 544..608), TEAL's other leaf hung in it from the start. Its south side is a pane (AJPANE: sight passes; bodies,
+  bullets and missiles do not). The target (tag 1, hit only, no blast) stands 12 inside the pane straight opposite
+  114's middle: only a shot that comes out of 114 reaches it.
+- **The cell** x -272..-16, y 768..960, behind a steel door with no handle in the hall's west wall (tag 1, y
+  832..896): RED leans in it.
+- **The night room** `ajarmap.way_home(m, -768, 416, RED)`, joined to the hall's west wall by a corridor x -704..0,
+  y 320..416.
+- **The company** at the south end, behind a steel shutter the full width (y 240..256, tag 2) that THE COMPANY opens
+  for good: a dais y 0..160, floor 24, its edge a line that blocks monsters, with 3 imps, 2 shotgun guys, a mancubus
+  and an arachnotron; in front of it an apron y 160..240 at floor 0 with 2 demons and 2 lost souls. Shut, they
+  neither see nor hear the hall.
+- **The way**: TEAL's loose leaf hung in 111, 112 or 113; a shot into it comes out of 114 at the target; the steel
+  door opens; RED out of the cell and into the brass frame. No solver PUZZLE (as LAB): nothing here can be lost; the
+  booth, reached through the pair, is left the same way.
+- **The words**, the first time both leaves of a pair hang in two of 111..114: "Side by side: what goes in by one
+  leaf / comes out of the other, heading back."
+
+### Rule N (uturn.zs; `ajar_shot_nobodys`, this map only, off by default)
+
+"A shot that has been through a door is nobody's." A missile that crosses a hung door's portal line has its firer
+(`target`) cleared as it crosses: from then on it hits whoever it meets, its firer and his kind too, and the damage
+is nobody's. There is no hook for a portal crossing, so each tic, before the thinkers move, every live missile's next
+move is tested against the lines that are portals just then; a second look after the move catches a heading turned
+by more than 30 degrees or a jump past its speed. A monster hurt by a nobody's missile or its blast is turned back to
+nobody (target cleared, threshold 0). Bullets are not touched (a bullet is not a thing).
+
+### The findings (MODE 1 to 4)
+
+- **N1. He never sees himself** (MODE 1: 17 views, the automap, and a survey). With ORANGE in 111 and 112 (the close
+  setting), straight in front of 111 at 96 and 320, from 45 degrees on either side, in line with 111's inner edge and
+  with the pier's edge: what he sees through 111 is the hall turned half round from beyond 112, looking south (the
+  company's end, the arms on the floor), and no figure. The survey casts rays from every 32 of the hall into the pair
+  (60228 came back): the nearest any passes his eye on the way back is **16.00** close (at the pier's edge, x 240),
+  that is his radius, a ray that grazes his outline; **85.82** wide (111 and 113). In the views: 16.00 to 35.58
+  close, 160.46 to 194.52 wide. In the pictures no sliver of him shows at 16.00 either. The open leaves stand at their
+  jambs in the room and hide much of the aslant views.
+- **N2. The half-turn, measured** (MODE 2). Walked into 111 at x 208, he comes out at x 288 (close) or 464 (wide),
+  facing 270, at 7.42 a tic for 7.40 in. Rocket, plasma ball, BFG ball and bullet, fired at 111's middle, at its inner
+  edge less the missile's radius, and at 30 degrees: every displacement equals 2|M-e|cos to the hundredth (close: 80;
+  40 or 44; 69.28. Wide: 256; 216 or 220; 221.70). A missile fired at the inner edge itself (x 239) does not go in: it
+  bursts on the jamb. A bullet at the inner edge at 30 degrees comes out in 112's recess and stops on its side wall:
+  it never comes back into the room.
+- **N3. His own rocket.** Standing still where he fired, his rocket never comes back on him (at the inner edge less
+  its radius a straight return passes 40 from his middle). Stepped into its way back, rule N off: **it hits him**
+  (direct hit and blast together 148 to 288). That is not Doom's rule failing in general: flown at him with no door
+  between, his rocket, plasma and BFG ball and an imp's ball never hit him (the "no door" cases, standing there or
+  stepping in late). Through the pair, a missile of speed 20 or less hits its firer (rocket, a plasma ball slowed to
+  20, the mancubus's shot, the imp's ball); one of speed 25 does not (plasma ball, BFG ball, arachnotron plasma, a
+  rocket sped to 25). The engine's reason was not found. Rule N on: all of them hit him (plasma 10 to 30, the BFG ball
+  600). The blast hurts him either way when it bursts beside him (Doom's own rule: a blast spares its firer nothing).
+- **N4. Bullets never hit the shooter:** of 107 that came back from a sweep in front of the pair, the nearest passed
+  16.00 from his middle; he was hurt 0 times.
+- **N5. Theirs** (MODE 3; a monster at 600 in line with 111's inner half, its missile fired from it with it as the
+  firer, the player out of sight). Every missile came back. Rule N off: it never hit its firer, burst harmless on one
+  of its own kind standing in its way back, and hurt one of another kind, which then turned on the firer (imp,
+  mancubus, arachnotron, revenant, cyberdemon alike). Rule N on: the mancubus (48), the arachnotron (5) and the
+  cyberdemon (60) were hit by their own; the imp and the revenant are narrow enough for theirs to pass beside them;
+  one of its own kind was hurt, one of another kind too, and neither turned on anybody. The zombieman's bullet came
+  back; one standing in its way was hurt and the two then shot each other, rule or none (rule N does not touch
+  bullets). A charging lost soul does not come back (it stops in the recess). A revenant's homing missile turned in
+  front of the wall and burst on it.
+- **N6. Their walking.** A demon 128 behind him as he walks into 111 does not follow: he comes out in the same room
+  in its plain sight, and it turns to him (3 runs, 0 crossings). A demon and an imp with him in plain sight in the
+  hall never walk into the pair (0 crossings, led by AjarSense 0 tics of 350). Ajar's monsters never aim through a
+  hung door (AjarSight), and in this room every monster that could see him through the pair sees him directly:
+  firing at his image did not arise and was not tested apart. In the counted fight a monster was led towards the pair
+  by AjarSense in 4 runs of 9 with leaves hung; none was seen to cross.
+- **N7. A target and a nobody's missile** (read in the code, not run): AjarTarget goes off for a hit whose source is
+  the player; under rule N a missile through a pair has no source, so it would not set a target off. A bullet does.
+  The lab's way works either way (MODE 5 uses the pistol). In a level with rule N, a target behind a pair is for
+  bullets, or AjarTarget is to be taught otherwise.
+
+### MODE 4: the fight, counted (as it came out)
+
+The lever pulled by a real USE; the player in buddha (hurt, never killed: the brief's god mode would hide his hits) as
+bait, not firing, walking 64 left and right of the pier (x 184..312) at 200 from the wall for 60 seconds. Damage and
+kills are the company's (11 monsters); "came back" counts the company's missiles that crossed the pair; "returned hit"
+counts hits by such a shot; "on him" is the damage he took.
+
+| case | run | damage | kills | turned on another | shots | came back | returned hit company | returned hit him | on him |
+|---|---|---|---|---|---|---|---|---|---|
+| no leaf hung | 0 | 747 | 7 | 7 | 283 | 0 | 0 | 0 | 1601 |
+| no leaf hung | 1 | 695 | 7 | 7 | 239 | 0 | 0 | 0 | 1028 |
+| no leaf hung | 2 | 807 | 8 | 9 | 246 | 0 | 0 | 0 | 2298 |
+| 111/112, rule N off | 0 | 892 | 8 | 9 | 276 | 42 | 0 | 7 | 2082 |
+| 111/112, rule N off | 1 | 981 | 9 | 10 | 255 | 43 | 0 | 22 | 1540 |
+| 111/112, rule N off | 2 | 956 | 9 | 10 | 257 | 28 | 0 | 3 | 1929 |
+| 111/112, rule N on | 0 | 818 | 8 | 9 | 285 | 56 | 2 (45 damage, nobody's) | 7 | 1310 |
+| 111/112, rule N on | 1 | 708 | 6 | 8 | 273 | 59 | 0 | 8 | 1163 |
+| 111/112, rule N on | 2 | 887 | 9 | 7 | 287 | 65 | 0 | 12 | 1368 |
+| 111/113, rule N on | 0 | 802 | 7 | 8 | 277 | 14 | 0 | 0 | 1098 |
+| 111/113, rule N on | 1 | 891 | 9 | 11 | 201 | 9 | 0 | 0 | 909 |
+| 111/113, rule N on | 2 | 826 | 8 | 7 | 308 | 22 | 0 | 0 | 2261 |
+
+What it says: the company tears itself apart with no leaf hung (the dais shoots into the backs of the demons and
+souls on the apron). Averages of damage: no leaf 750; 111/112 rule N off 943; rule N on 804; 111/113 rule N on 840.
+None of the difference with rule N off came from shots that came back (0 hits): it is the fight's own chance. The
+shots that come back come back into the lane he walks: they hit him, not the company. Wide, fewer go in and none hit
+anyone.
+
+### The checks
+
+- On the quick test package (main's package with these files swapped in): MODE 1 `viewsDone=1 checks=23 failed=0`;
+  MODE 2 `halfTurnDone=1 checks=50 failed=0`; MODE 4 `fightDone=1 checks=1 failed=0` in all twelve runs (the check is
+  the lever; the table is the result); MODE 5 `walkDone=1 checks=10 failed=0`.
+- **The full package** (AJAR_QUICK=1, into scratch, 2026-12-09) and the modes again on it: MODE 1 `viewsDone=1
+  checks=23 failed=0`; MODE 2 `halfTurnDone=1 checks=50 failed=0`; MODE 3 `theirsDone=1 checks=60 failed=0` (the checks
+  of N5: back, firer spared, own kind spared or hurt, the victim turning on the firer or on nobody); MODE 4, case 1 run
+  1 once more: `fightDone=1 checks=1 failed=0`, damage 1015, kills 8, 35 came back, 0 hit the company, 8 hit him;
+  MODE 5 `walkDone=1 checks=10 failed=0`. UTURN has no PUZZLE, so no proof line; every other map's proof ran as
+  before.
+- Against main's package, as sets of AJARTEST lines: LAB MODE 1 (13 lines), MAP11 MODE 1 (37), MAP13 MODE 1 (58),
+  HATCH MODE 2 (79): the same.
+- Main moved while the lab was made (src/zscript/time.zs, a MAP31 cfg, PLAN.md); not merged in the branch: none of
+  these files is the lab's.
+
+### What the worker departed from
+
+- The hall is y 256..1152, with the company's end (dais y 0..160, apron 160..240, shutter 240..256) south of it, so
+  the start and the arms are 384 and more from the shutter.
+- The booth's inside is x 536..616 (its side walls solid), ceiling 128.
+- Shells: the shotgun and two boxes of 4 (the brief: "8 shells"); five single rockets beside the launcher; the plasma
+  rifle and one cell.
+- The levers are things (UturnLever, DoomEdNum 20600) fired from their wall lines; THE COMPANY works once, rule N's
+  lever every time and says which it now is.
+- MODE 4 has the player in buddha, not god mode, so that the hits on him are counted.
+- MODE 2 has more cases than asked (missiles made by hand at speeds 20 and 25, the mancubus's, imp's and
+  arachnotron's missiles with him waiting on their way back, and the "no door" controls), to find why his rocket
+  hits him.
+
+### Not tested, and what is his to judge
+
+- Not tested: saved games, the look on the real machine, a monster firing at his image through the pair (N6), the
+  BFG's spray under rule N (the ball has no firer after it crosses: its tracers likely do nothing), N7 in play.
+- His to judge, played: whether the return wall is worth a fight at all (MODE 4 says not as a company in front of
+  it); rule N (it makes his own missiles dangerous to him, which the slow ones already are with it off: N3); the
+  levers' words; the look.
