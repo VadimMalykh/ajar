@@ -1181,6 +1181,26 @@ DoomEdNums
 	20340 = AjarBlankPaint            // the blank door lab (blank.zs): a frame that paints a blank cut there
 }
 
+// The fitter's lab (tools/map_fitter.py; src/zscript/fitter.zs the rules, fittertest.zs the tests; MAP29's skeleton):
+// the fitter's patterns, where a blank is cut and nothing hangs; bays, frames fitted for one door; BLANK III; the
+// fitters' rack of door stands. MAP=FITTER ./run.sh; MAP=FITTER MODE=n tools/smoke.sh.
+map FITTER "Ajar: the fitter's lab"
+{
+	next = "FITTER"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "FitterTest"
+}
+
+DoomEdNums
+{
+	20560 = AjarPattern               // the fitter's lab (fitter.zs): a fitter's pattern (ajarmap.pattern)
+	20561 = AjarFitterStand           // ... a door stand of the fitters' rack (ajarmap.stand)
+}
+
 // The night lab (tools/map_night.py; src/zscript/night.zs the rules, nighttest.zs the tests; PLAN.md, "The night lab"):
 // lines by the clock, the bridge felled THEN, the stand. THEN the night of the 13th (its sky by a sky transfer), NOW
 // a quarter to noon. MAP=NIGHT ./run.sh; MAP=NIGHT MODE=1..7 tools/smoke.sh.

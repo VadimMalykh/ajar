@@ -63,8 +63,10 @@
 //    never times.
 //  * Lines 700 + a frame's id and 801..806 are the lamps of a route board
 //    (ajarmap.route_board; BoardTick).
-//  * A blank door (args[1] 14 or 15, blank.zs; the blank door lab): no far side (args[0] 0) until first put to an
-//    empty plain frame, which is its far side from then on, for good.
+//  * A blank door (args[1] 14, 15 or 17, blank.zs; the blank door lab): no far side (args[0] 0) until first put to an
+//    empty plain frame, which is its far side from then on, for good; or to a fitter's pattern (fitter.zs).
+//  * AjarFrame args[4] 12: a bay (fitter.zs; ajarmap.bay): no door but the colour door of args[1] (a blank painted
+//    that colour at a pattern included; 0: a blank cut at a plain pattern) and the level's way-out door.
 //  * USE works a door or a frame from its own side only: a real press that
 //    reaches it through an opening (any line portal) does nothing (reach.zs).
 
@@ -1289,6 +1291,7 @@ class AjarHandler : EventHandler
 	void UseFrame(AjarFrame f, Actor user)
 	{
 		if (AjarBlank.Uses(self, f, user)) return;     // an uncut blank door in the hand: cut at f, or refused (blank.zs)
+		if (AjarFitter.Refuses(self, f)) return;       // a bay: a door it is not fitted for (fitter.zs)
 		if (f.door && (f.door.IsOld() || f.door.rusted))
 		{
 			// an old door (then.zs), a rusted leaf (MAP26): nobody takes it down or swaps it out; an old self AFTER, shut,
@@ -1397,6 +1400,7 @@ class AjarHandler : EventHandler
 	void TakeLeaning(AjarDoor d, Actor user)
 	{
 		if (AjarNight.FromStand(self, d, user)) return;     // a door on a stand: taken, or swapped for the one carried (night.zs)
+		if (AjarFitter.FromStand(self, d, user)) return;    // ... on a fitters' stand (fitter.zs)
 		if (carried)
 		{
 			Say("You can only carry one door.");
@@ -1466,6 +1470,7 @@ class AjarHandler : EventHandler
 		let fi = ThinkerIterator.Create("AjarFrame");
 		AjarFrame f;
 		while (f = AjarFrame(fi.Next())) Link(f.args[0], 0, FRAME_TEX);
+		AjarFitter.Loaded(self);       // a fitter's pattern: its outline (fitter.zs)
 		for (int id = STRAY_ID; id < STRAY_ID + STRAY_PLACES; id++) Link(id, 0, "AJDR7");
 
 		let di = ThinkerIterator.Create("AjarDoor");
@@ -1745,6 +1750,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)
+		if (level.mapname ~== "FITTER") return;    // and the fitter's lab (fittertest.zs)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
