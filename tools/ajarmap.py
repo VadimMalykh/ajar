@@ -138,14 +138,16 @@ def steel(m, a, b, out, floor, tag, *, thick=16):
         m.line(p, q, mid="AJTRIM", dontpegbottom=True)
 
 
-def target(m, x, y, tag, *, beam=False, z=32, unseen=False):
+def target(m, x, y, tag, *, beam=False, z=32, unseen=False, noblast=False):
     """Something to shoot, `z` above the floor at x, y (stand it 12 clear of
     its wall): set off, it opens every steel() door with `tag`. A plain one
     is set off by any shot of the player's, also through a hung door (the
     engine carries bullets through). With `beam` it is a sensor, and only an
     emitter()'s beam sets it off. In a PUZZLE graph: `sights`. `unseen`:
-    until it is set off it is drawn only in mirrors."""
-    m.thing(x, y, TARGET_T, height=z, args=(tag, int(beam), int(unseen)))
+    until it is set off it is drawn only in mirrors. `noblast` (MAP09's bolt,
+    behind a glass pane: a blast goes by sight, and sight passes the pane):
+    a blast does not set it off, only a direct hit (args[3])."""
+    m.thing(x, y, TARGET_T, height=z, args=(tag, int(beam), int(unseen), int(noblast)))
 
 
 UNSEEN_T = 20093    # AjarUnseen

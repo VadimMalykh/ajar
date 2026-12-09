@@ -20,6 +20,11 @@ NOW, from south to north:
 THEN: K only (K THEN), with the creature's tank (a glass case, the creature standing in it, small) and the tank's
 feed valve, a lever on K's south wall: the cause's (AjarSpecValve, tid CAUSE: 0 fed, 1 starved). A time door
 in its north wall.
+
+The room is made by spec_room() (2026-12-09), which MAP34's generator calls too (tools/map_borrowed.py: room of goes 4,
+moved and lowered, come into by a drop through H's south wall), as PDOX's and RIG's rooms are; the lab around it is the
+start and, behind W2, the way on to the exit. The asserts (sight, the covered way, the search) are the room's, in its own
+coordinates, and hold wherever it stands; asserts() adds those of a room come into elsewhere (the landing, the way in).
 """
 import math
 
@@ -97,87 +102,124 @@ def tiles(box, holes):
     return out
 
 
-t = Times(m, off=(0, OFF), at=(64, 400))        # THEN if y > 2448
-
-# === NOW: the hall, the cell, the far hall ====================================
-first = len(m.polys)
-H_TILES = tiles(H, [P1, P2, PATCH1])
-for b in H_TILES:
-    m.sector(rect(*b), floor=0, ceil=192, light=190, color=HALL)
+H_TILES = tiles(H, [P1, P2, PATCH1])           # the room's floors in its own coordinates (the sight asserts')
 F_TILES = tiles(F, [PATCH2])
-for b, colour in ((PATCH1, HALL), (PATCH2, FAR)):      # the bait spots marked on the floor
-    m.sector(rect(*b), floor=0, ceil=192, light=190, color=colour, ftex=SPOT)
-m.sector(rect(*CELL), floor=0, ceil=192, light=150, color=CELL_C, wall="AJBOLT")
-for y in (CELL[1], CELL[3]):        # the mouths: monsters never, the player while it lives (spec.zs)
-    m.line((CELL[0], y), (CELL[2], y), id=CELL_LINES, blockmonsters=True, blockplayers=True)
-for b in F_TILES:
-    m.sector(rect(*b), floor=0, ceil=192, light=190, color=FAR)
-m.thing(*START, 1, angle=90)
-m.thing(*HOME, SPECIMEN_T, angle=270, id=CREATURE)
-m.thing(*mid((CELL[0], CELL[1]), (CELL[2], CELL[3])), CELL_T, args=(CAUSE, CELL_LINES, CREATURE, K))
-m.thing(*SPHERE, SPHERE_T)
-m.sector(rect(*LIMBO), floor=0, ceil=128, light=0, color=0x000000)     # kept aside: no line out of it
 
 
-def blast(a, b, out, tag):
-    """A blast shutter (spec.zs, AjarBlast): ajartime.shutter's sector and thing, its thing the lab's own, with the
-    cause's tid (user_cause): opened by a rocket of the creature's, open only while the cause stands at fed."""
-    si = ajartime.shutter(m, a, b, out, 0, tag, high=96)
-    assert m.things[-1]["type"] == ajartime.SHUTTER_T
-    m.things[-1]["type"] = BLAST_T
-    m.things[-1]["user_cause"] = CAUSE
-    return si
+def spec_room(m, t, k=K, *, at=(0, 0), z=0, frame=FRAME, n=0, zone_y=-16, start=None, landing=START, drop=None,
+              limbo=LIMBO, keep_arms=False, beyond=None, name="the specimen lab"):
+    """The specimen as room of goes `k` with H's south-west corner at `at` and its floors at `z` (the lab: (0, 0), 0);
+    THEN (K THEN) is t's copy. Builds H, the cell and the creature, F, the blast shutters W1 and W2, K at both times
+    with the tank and the valve, the time doors, the box (west of H), the zones and the place where the starved
+    creature is kept aside (`limbo`, a box in the room's coordinates, out of every zone). The ids are the lab's
+    (CAUSE, CREATURE, CELL_LINES, W1_TAG, W2_TAG); `frame` the fixed clocked doorway's line id (+ THEN_ID THEN),
+    `n` its clocked door's number. `zone_y`: where the hall's zone begins in the room's y (the lab -16; a room come
+    into by a drop through H's south wall 16, the body wholly over it). `start`: the player's start (the lab's).
+    `landing`: the place the player first stands on (the lab: the start; MAP34: below the drop), asserted out of the
+    creature's sight; `drop`: (x1, x2) of a way in through H's south wall, asserted out of its sight. `keep_arms`:
+    the level keeps the player's arms itself, the cell takes nothing (AjarSpecCell user_keeparms). `beyond(m)`: the
+    caller's way on behind W2 (its floor at W2's, from y 1648 of the room). Returns {"zones", "then", "regions",
+    "w2" (W2's face on F's side), "home" (the creature's), "landing"}. Asserts the room's rules (asserts())."""
+    X, Y = at
+    OFF = t.off[1]
 
+    def P(x, y):
+        return (X + x, Y + y)
 
-blast(W1[0], W1[1], (1, 0), W1_TAG)
-blast(W2[0], W2[1], (0, 1), W2_TAG)
+    def B(x1, y1, x2, y2):
+        return (X + x1, Y + y1, X + x2, Y + y2)
 
-# K NOW and K THEN: one room at two times; the fixed clocked doorway in its east wall
-t.now.room(KN, floor=0, ceil=160, light=180, color=KNOW)
-for b in tiles(KT, [TANK]):                     # THEN cut round the tank
-    m.sector(rect(*b), floor=0, ceil=160, light=225, color=KTHEN)
-for c, colour in ((t.now, KNOW), (t.then, KTHEN)):
-    c.frame((1040, 320), (1040, 384), (1, 0), FRAME, 0, only=CLOCK_ONLY, trim=CLOCK_TRIM, color=colour)
-t.clocked(1008, 352, 0, frame=FRAME)
-m.thing(800, 176, PDOX_ROOM_T, args=(K, 0, 0, FRAME))
-# THEN: the tank (a glass case with the creature in it, small) and the feed valve on the south wall
-m.sector(rect(*TANK), floor=0, ceil=128, light=240, color=0xB0E0F0, ftex="AJTRIMF", ctex="AJTRIMF")
-for p, q in ((TANK[0], TANK[1]), (TANK[2], TANK[1])), ((TANK[2], TANK[1]), (TANK[2], TANK[3])), \
-            ((TANK[2], TANK[3]), (TANK[0], TANK[3])), ((TANK[0], TANK[3]), (TANK[0], TANK[1])):
-    m.line(p, q, blocking=True, blockeverything=True)          # glass: seen through, nothing passes
-ajartime.figure(m, *mid((TANK[0], TANK[1]), (TANK[2], TANK[3])), "standing", kind=16, angle=270, scale=0.45)
-t.lever(VALVE[0], VALVE[1], CAUSE)
-t.then.thing(976, 176, VALVE_T, id=CAUSE, args=(2, 0, 0, 0, 0))
+    def T(x, y):                                # a point THEN
+        return (X + x, Y + y + OFF)
 
-# the way on behind W2, out of the room's zones: the exit
-m.sector(rect(288, 1648, 480, 1744), floor=0, ceil=128, light=200, color=OUT)
-m.sector(rect(288, 1744, 480, 1808), floor=0, ceil=128, light=230, color=OUT, ftex="AJTRIMF")
-m.line((288, 1744), (480, 1744), special=243, playercross=True)
-m.line((288, 1808), (480, 1808), mid="AJEXIT", exact=True)
+    # === NOW: the hall, the cell, the far hall ====================================
+    first = len(m.polys)
+    for b in H_TILES:
+        m.sector(rect(*B(*b)), floor=z, ceil=z + 192, light=190, color=HALL)
+    for b, colour in ((PATCH1, HALL), (PATCH2, FAR)):      # the bait spots marked on the floor
+        m.sector(rect(*B(*b)), floor=z, ceil=z + 192, light=190, color=colour, ftex=SPOT)
+    m.sector(rect(*B(*CELL)), floor=z, ceil=z + 192, light=150, color=CELL_C, wall="AJBOLT")
+    for y in (CELL[1], CELL[3]):        # the mouths: monsters never, the player while it lives (spec.zs)
+        m.line(P(CELL[0], y), P(CELL[2], y), id=CELL_LINES, blockmonsters=True, blockplayers=True)
+    for b in F_TILES:
+        m.sector(rect(*B(*b)), floor=z, ceil=z + 192, light=190, color=FAR)
+    if start:
+        m.thing(*P(*start), 1, angle=90)
+    m.thing(*P(*HOME), SPECIMEN_T, angle=270, id=CREATURE)
+    keeper = dict(args=(CAUSE, CELL_LINES, CREATURE, k))
+    lim = ((limbo[0] + limbo[2]) // 2 + X, (limbo[1] + limbo[3]) // 2 + Y)
+    if keep_arms:
+        keeper["user_keeparms"] = 1
+    if (lim[0], lim[1]) != (-896, -896):        # (spec.zs: AjarSpecCell.LIMBO_X, LIMBO_Y, the lab's)
+        keeper.update(user_limbox=lim[0], user_limboy=lim[1])
+    m.thing(*P(*mid((CELL[0], CELL[1]), (CELL[2], CELL[3]))), CELL_T, **keeper)
+    m.thing(*P(*SPHERE), SPHERE_T)
+    m.sector(rect(*B(*limbo)), floor=0, ceil=128, light=0, color=0x000000)     # kept aside: no line out of it (its
+    #   heights the lab's whatever `z`: spec.zs puts the creature there at z 0)
 
-# the time doors, the box and the zones
-ajartime.hall_door(m, K, 1, DOOR1[0], DOOR1[1], (-1, 0), 0, color=HALL)
-ajartime.hall_door(m, K, 2, (128, 1248), (128, 1312), (-1, 0), 0, color=FAR)
-ajartime.hall_door(m, K, 3, (880, 416), (944, 416), (0, 1), 0, color=KNOW)
-ajartime.hall_door(m, K, 4, (880, OFF + 416), (944, OFF + 416), (0, 1), 0, color=KTHEN)
-m.sector(rect(-400, 640, -208, 832), floor=0, ceil=160, light=210, color=BOX)
-ajartime.box_door(m, K, 1, (-208, 704), (-208, 768), (1, 0), 0, color=BOX)
-ajartime.zone(m, K, 1, -400, 640, -208, 832, grow=64)
-ajartime.anew(m, -398, 736, 0)
-ZONE_NOW = (-80, -16, 1120, 1648)       # H, the cell, F, W2's opening, W1, K NOW, the stubs (not the way on)
-ZONE_THEN = (760, OFF + 140, 1120, OFF + 500)
-for z in (ZONE_NOW, ZONE_THEN):
-    ajartime.zone(m, K, 0, *z, goes=True)
-assert ZONE_NOW[3] == W2[0][1] + 16, "the way on behind W2 begins where the room's zone ends"
+    def blast(a, b, out, tag):
+        """A blast shutter (spec.zs, AjarBlast): ajartime.shutter's sector and thing, its thing the lab's own, with the
+        cause's tid (user_cause): opened by a rocket of the creature's, open only while the cause stands at fed."""
+        si = ajartime.shutter(m, P(*a), P(*b), out, z, tag, high=96)
+        assert m.things[-1]["type"] == ajartime.SHUTTER_T
+        m.things[-1]["type"] = BLAST_T
+        m.things[-1]["user_cause"] = CAUSE
+        return si
 
-# no dead end: from every place a time door on foot (the cell joined to H and F, as it is while the creature is
-# starved, the only time a player is in it; W1, open only after a rocket while it is fed, not counted: H and K each
-# have their own)
-REGIONS = {"H": H, "cell": CELL, "F": F, "Kn": KN, "Kt": KT}
-ajartime.on_foot("the specimen lab", REGIONS, [("cell", "H", True), ("cell", "F", True), ("Kn", "Kt", True)],
-                 {"H": [(0, 736)], "F": [(128, 1280)], "Kn": [(912, 416)], "Kt": [(912, OFF + 416)]})
-ajartime.covers(m, "the specimen lab", first, REGIONS, zone=ZONE_NOW)
-ajartime.covers(m, "the specimen lab THEN", first, REGIONS, zone=ZONE_THEN)
+    blast(W1[0], W1[1], (1, 0), W1_TAG)
+    blast(W2[0], W2[1], (0, 1), W2_TAG)
+
+    # K NOW and K THEN: one room at two times; the fixed clocked doorway in its east wall
+    kt, tank = (KN[0], KN[1] + OFF, KN[2], KN[3] + OFF), (880, OFF + 256, 944, OFF + 320)
+    t.now.room(B(*KN), floor=z, ceil=z + 160, light=180, color=KNOW)
+    for b in tiles(kt, [tank]):                     # THEN cut round the tank
+        m.sector(rect(*B(*b)), floor=z, ceil=z + 160, light=225, color=KTHEN)
+    for c, colour in ((t.now, KNOW), (t.then, KTHEN)):
+        c.frame(P(1040, 320), P(1040, 384), (1, 0), frame, z, only=CLOCK_ONLY, trim=CLOCK_TRIM, color=colour)
+    t.clocked(X + 1008, Y + 352, 0, frame=frame, n=n)
+    m.thing(X + 800, Y + 176, PDOX_ROOM_T, args=(k, 0, 0, frame))
+    # THEN: the tank (a glass case with the creature in it, small) and the feed valve on the south wall
+    m.sector(rect(*B(*tank)), floor=z, ceil=z + 128, light=240, color=0xB0E0F0, ftex="AJTRIMF", ctex="AJTRIMF")
+    for p, q in ((tank[0], tank[1]), (tank[2], tank[1])), ((tank[2], tank[1]), (tank[2], tank[3])), \
+                ((tank[2], tank[3]), (tank[0], tank[3])), ((tank[0], tank[3]), (tank[0], tank[1])):
+        m.line(P(*p), P(*q), blocking=True, blockeverything=True)          # glass: seen through, nothing passes
+    ajartime.figure(m, *P(*mid((tank[0], tank[1]), (tank[2], tank[3]))), "standing", kind=16, angle=270, scale=0.45)
+    t.lever(P(*VALVE[0]), P(*VALVE[1]), CAUSE)
+    t.then.thing(X + 976, Y + 176, VALVE_T, id=CAUSE, args=(2, 0, 0, 0, 0))
+
+    # the way on behind W2, out of the room's zones: the caller's
+    if beyond:
+        beyond(m)
+
+    # the time doors, the box and the zones
+    ajartime.hall_door(m, k, 1, P(*DOOR1[0]), P(*DOOR1[1]), (-1, 0), z, color=HALL)
+    ajartime.hall_door(m, k, 2, P(128, 1248), P(128, 1312), (-1, 0), z, color=FAR)
+    ajartime.hall_door(m, k, 3, P(880, 416), P(944, 416), (0, 1), z, color=KNOW)
+    ajartime.hall_door(m, k, 4, T(880, 416), T(944, 416), (0, 1), z, color=KTHEN)
+    m.sector(rect(*B(-400, 640, -208, 832)), floor=z, ceil=z + 160, light=210, color=BOX)
+    ajartime.box_door(m, k, 1, P(-208, 704), P(-208, 768), (1, 0), z, color=BOX)
+    ajartime.zone(m, k, 1, *B(-400, 640, -208, 832), grow=64)
+    ajartime.anew(m, X - 398, Y + 736, 0)
+    zone_now = B(-80, zone_y, 1120, 1648)       # H, the cell, F, W2's opening, W1, K NOW, the stubs (not the way on)
+    zone_then = B(760, OFF + 140, 1120, OFF + 500)
+    for zz in (zone_now, zone_then):
+        ajartime.zone(m, k, 0, *zz, goes=True)
+    assert zone_now[3] == Y + W2[0][1] + 16, "the way on behind W2 begins where the room's zone ends"
+    lb = B(*limbo)
+    for zz in (zone_now, zone_then, B(-400 - 64, 640 - 64, -208 + 64, 832 + 64)):
+        assert lb[2] <= zz[0] or zz[2] <= lb[0] or lb[3] <= zz[1] or zz[3] <= lb[1], f"{name}: the creature's limbo lies in a zone"
+
+    # no dead end: from every place a time door on foot (the cell joined to H and F, as it is while the creature is
+    # starved, the only time a player is in it; W1, open only after a rocket while it is fed, not counted: H and K each
+    # have their own)
+    regions = {"H": B(*H), "cell": B(*CELL), "F": B(*F), "Kn": B(*KN), "Kt": B(*kt)}
+    ajartime.on_foot(name, regions, [("cell", "H", True), ("cell", "F", True), ("Kn", "Kt", True)],
+                     {"H": [P(0, 736)], "F": [P(128, 1280)], "Kn": [P(912, 416)], "Kt": [T(912, 416)]})
+    ajartime.covers(m, name, first, regions, zone=zone_now)
+    ajartime.covers(m, name + " THEN", first, regions, zone=zone_then)
+    asserts(landing, drop)
+    return {"zones": [zone_now, B(-400, 640, -208, 832)], "then": zone_then, "regions": regions, "w2": (P(*W2[0]), P(*W2[1])),
+            "home": P(*HOME), "landing": P(*landing)}
 
 
 # === sight: what the creature sees from the cell ================================
@@ -313,6 +355,39 @@ ONE = search()
 assert not any(p in ("F", "OUT") for p, *_ in ONE), "one body reaches F"
 assert any(p == "F" for p, *_ in search(False)), "without W1 whole at the throw one body would reach F"
 SEARCH = f"one body: {len(ONE)} states, F never reached (with W1 left open at the throw it would be)"
+
+
+
+def asserts(landing=START, drop=None):
+    """What holds of the room wherever it stands (its own coordinates): the rules above (sight, the covered way from
+    the start, the search: checked once, at import) and, for a room come into elsewhere, that the place first stood
+    on is out of the creature's sight as the lab's start is (P2's shadow), the covered way from there to P1 no
+    more open than the lab's, and the way in (`drop`, x1..x2 of H's south wall) unseen. Returns the covered way."""
+    if landing == START and drop is None:
+        return WAY1
+    assert all(hidden_from_all(q) for q in strip(landing)), f"the creature sees the landing {landing}"
+    if drop:
+        for x in range(drop[0] + 8, drop[1] - 7, 16):
+            for zz in (8, 56):
+                assert hidden_from_all((x, 8, zz)), f"the creature sees the way in at {(x, 8, zz)}"
+    way = covered_way(landing, HIDE1)
+    assert way[0] <= OPEN_TO_HIDE1, f"the way from the landing to P1 walks {way[0]:.0f} in the creature's sight"
+    return way
+
+
+# === the lab: the room alone, the start in H, the exit behind W2 ===============
+t = Times(m, off=(0, OFF), at=(64, 400))        # THEN if y > 2448
+
+
+def exit_way(m):
+    m.sector(rect(288, 1648, 480, 1744), floor=0, ceil=128, light=200, color=OUT)
+    m.sector(rect(288, 1744, 480, 1808), floor=0, ceil=128, light=230, color=OUT, ftex="AJTRIMF")
+    m.line((288, 1744), (480, 1744), special=243, playercross=True)
+    m.line((288, 1808), (480, 1808), mid="AJEXIT", exact=True)
+
+
+ROOM = spec_room(m, t, K, start=START, beyond=exit_way)
+ZONE_NOW, ZONE_THEN, REGIONS = ROOM["zones"][0], ROOM["then"], ROOM["regions"]
 
 import ajarthen
 assert not ajarthen.check_ids(m), ajarthen.check_ids(m)

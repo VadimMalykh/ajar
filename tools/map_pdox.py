@@ -8,7 +8,7 @@ credit; the rules are src/zscript/pdox.zs, the tests src/zscript/pdoxtest.zs
 (MAP=PDOX MODE=1, 3..8 tools/smoke.sh). Plain colours, no look, no monsters.
 THEN is NOW + (0, 4096). The two rooms are built by bridge_room() and
 credit_room(), which MAP34 (tools/map_borrowed.py) calls too, moved and with
-ids of its own; with the lab's arguments they make this map as before.
+ids of its own (bridge_room() as its room 2; credit_room() was its room 4 until its third version, 2026-12-09); with the lab's arguments they make this map as before.
 
 Room 1, the bridge and the gate (fight 1, a room of goes in two times). NOW,
 from south to north: the near side N (0..512 by 0..512, where the player

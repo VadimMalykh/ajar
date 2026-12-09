@@ -1443,7 +1443,7 @@ class AjarHandler : EventHandler
 		int autotest = CVar.GetCVar("ajar_autotest").GetInt();
 		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's, the Doom piece lab's, the eight doors lab's and MAP26's tests clear what they do not use;
 		// MAP27's tests hold id's monsters still, map27test.zs;
-		// the leak lab's, MAP25's and MAP34's fight's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs, map34.zs)
+		// the leak lab's and MAP25's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs; MAP34's are its rooms': the specimen, the end's Cyberdemon and Revenant)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
 			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27") && !(level.mapname ~== "QUARTER")
@@ -1740,6 +1740,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
+		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
 		if (level.mapname ~== "QUARTER") return;   // and the quarter lab (quartertest.zs)
 		if (level.mapname ~== "SLOW") return;      // and the slow hall lab (slowtest.zs)
@@ -2580,10 +2581,14 @@ class AjarHandler : EventHandler
 	int dashFrom, dashTook;
 
 	// MAP09: the shortest solution as printed by tools/build.py, with the
-	// places that refuse a door tried on the way.
+	// places that refuse a door tried on the way. Key 3 is in the fuse store
+	// (2026-12-09): at STORE_AT the walk goes there (map09.zs, FuseStoreWalk),
+	// and the rest of it is STORE_TICS later.
 	void PuttingThroughScript(Actor mo, int t)
 	{
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (t >= STORE_AT && t < STORE_AT + STORE_TICS) { FuseStoreWalk(mo, t - STORE_AT); return; }
+		if (t >= STORE_AT + STORE_TICS) t -= STORE_TICS;
 		string have = carried ? carried.Label() : "-";
 		bool inTrunk = mo.pos.z == 0 && mo.pos.x > 336 && mo.pos.x < 848 && mo.pos.y > 304 && mo.pos.y < 560;
 		bool onBalcony = mo.pos.z == 160 && mo.pos.x > -768 && mo.pos.x < -512 && mo.pos.y > -288 && mo.pos.y < -32;
@@ -2622,9 +2627,7 @@ class AjarHandler : EventHandler
 		if (t == 270) Pose(mo, -1640, -190, 0, 270);
 		Forward(mo, t, 275, 10);
 		if (t == 295) Check("haveKey2", Has(mo, 2));
-		// key 3 is in the far corner of the battery room
-		if (t == 300) Pose(mo, 1428, 790, -128, 90);
-		Forward(mo, t, 305, 12);
+		// key 3 was taken in the fuse store (FuseStoreWalk, just before)
 		if (t == 330) Check("haveKey3", Has(mo, 3));
 		// keys 2 and 3 open the east wing: YELLOW, where the thief dropped it
 		if (t == 340) { Pose(mo, 730, -168, 0, 0); FindLine(302).Activate(mo, 0, SPAC_Use); }

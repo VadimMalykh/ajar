@@ -1513,4 +1513,8 @@ def make_all():
     gfx_return.make(out)
     import gfx_hatch                                             # the hatch door lab: the leaf, its back, the hung faces
     gfx_hatch.make(out)
+    import gfx_rig                                               # the rig lab: the crew board, its lamps, the plate
+    gfx_rig.make(out)
+    import gfx_end                                               # the end room lab: the latches' lettered lamps, the wall letters
+    gfx_end.make(out)
     return out

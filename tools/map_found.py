@@ -48,9 +48,9 @@ times:
 - D hangs in F NOW from the start, marked found (found_door(): the AjarFoundDoor
   thing); nothing hangs in F THEN.
 
-The room is found_room() (2026-12-01), so that MAP34 builds it again as its sixth
-room (tools/map_borrowed.py: fight 6, moved and lowered, its own frames, tags,
-cause and clocked door's number, no start, MAP34's passage on behind W); the lab
+The room is found_room() (2026-12-01), so that MAP34 built it again as its sixth
+room (until its third version, 2026-12-09, which has it no more; (tools/map_borrowed.py: fight 6, moved and lowered, its own frames, tags,
+cause and clocked door's number, no start, MAP34's passage on behind W)); the lab
 calls it with its own numbers and its passage to the exit. Its search (alone())
 asserts that one body alone never reaches the far side of W.
 """
@@ -220,7 +220,7 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
     `seized` the seized lever's thing's tid. `zone_y`: where A's zone NOW begins, in the room's own y (the lab:
     -16; MAP34, whose A is come into by a drop at its south wall: 16, once the body is wholly over it). `start`:
     the player's start (the lab's; None: none). `beyond(m)`: what lies behind W NOW (the lab: its passage and
-    exit). MAP34 (tools/map_borrowed.py) builds it as its room 6. Returns {"zones": the zones, "regions":
+    exit). MAP34's second version built it as its room 6. Returns {"zones": the zones, "regions":
     on_foot's, "walk_p_to_s": MODE 6's run, "x_foot": X with its recesses (x1, y1, x2, y2), "s_seen": S's far
     face in sight from P, "go2": go 2's walk of order one from the box's door to S (its length)}."""
     X, Y = at
