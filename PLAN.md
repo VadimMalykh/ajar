@@ -687,9 +687,29 @@ MAP34 now owes, each struck by the task that builds it:
   least crew is 4 on the built map's walks). The end's latches hold 12 seconds; its Cyberdemon fires on time and
   its Revenant's missile always follows (both the session's changes to Doom's monsters, for the room not to turn
   on luck). Checked by script only: **not played by Vadim**.
-- **A: the new version**: rooms 2 and 3 as they are, then the specimen, the manned room, the slow hall as the end;
+- ~~**A: the new version**: rooms 2 and 3 as they are, then the specimen, the manned room, the slow hall as the end;
   the credit rooms, the found door's room and the fight out; no weapons in the level (taken at its door, given
-  back at its way out).
+  back at its way out).~~ Built 2026-12-09 ("MAP34: the third version (built 2026-12-09)", at the end):
+  `MAP=MAP34 ./run.sh`. Checked by script only (the walk through rooms 2 and 3, the specimen and the rig, 147
+  checks; the end to the exit line and on to MAP28): **not played by Vadim**. A version, not the map. **The third
+  version still owes:**
+  - **Played by hand by Vadim**, the three new rooms above all: whether each reads as a puzzle and not as a
+    chore, and the slow hall's feel. The session's own decisions he has not answered yet stand until he does: no
+    weapons in the level, the end's Cyberdemon firing on time and its Revenant's missile always following, the
+    latches' 12 seconds, the game saved on landing in the end hall.
+  - **The look of the three new rooms and of the joins between them** (they wear the labs' plain colours). Seen
+    to read wrong in the labs' and the version's views: the specimen's tank without glass that shows, its bones
+    like a fresh kill, its valve a plain wall lever, the bait's mark hard to see; the slow hall does not read as
+    slow in a still; the rig's far board unreadable from the near side, P4's figure a speck through the clocked
+    doorway, the floor marks small; the hatch at the start reads as an open niche (no glass that shows) and the
+    weapons on its shelf and on the rack are small and far back.
+  - **The earlier selves carry the rifle**, and appear on the spot at their time (the figures of the crew are
+    the rooms of goes' own, drawn armed though he has only his fists here).
+  - **Both megaspheres**: he comes to the end full from the specimen's, so the end's lies unused unless he is
+    hurt. Kept as built until he has played the end; then one of them may go.
+  - **Secrets**: none in this version; whether the level has any is not settled.
+  - **Not tested**: loading the game saved at the end hall (only that it is saved); arms other than the tests'
+    own at the rack (a backpack, the later weapons).
 - **Candidates kept, not owed** (his word): "keep it off your earlier self" as a room of its own, the number nobody
   made up, one thing that going back does not put back, give way.
 - So the items below on rooms 4 to 6 and on the fight (the later self seen through the window, room 5 for two
