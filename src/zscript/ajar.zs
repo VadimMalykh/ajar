@@ -1477,7 +1477,7 @@ class AjarHandler : EventHandler
 		for (int id = STRAY_ID; id < STRAY_ID + STRAY_PLACES; id++) Link(id, 0, "AJDR7");
 
 		trioAny = AjarTrio.LoadAll();     // a Trio's leaves: their trio and index out of args[3] (trio.zs)
-		trioRule = CVar.GetCVar("ajar_trio_rule").GetInt() ? AjarTrio.NEXT : AjarTrio.RING;     // (rule A unless the tests say B)
+		trioRule = CVar.GetCVar("ajar_trio_rule").GetInt() ? AjarTrio.NEXT : AjarTrio.RING;     // (rule B, the game's rule; rule A only where a test sets the cvar to 0)
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
 		while (d = AjarDoor(di.Next()))

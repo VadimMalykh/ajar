@@ -50125,7 +50125,7 @@ anyone.
 ## The Trio lab (built 2026-12-09)
 
 Designed by the session (Claude on Fable), built by a worker on Opus in branch `trio-lab`. Map TRIO ("Ajar: the Trio
-lab"), `MAP=TRIO ./run.sh`, `MAP=TRIO MODE=1..5 tools/smoke.sh <dir>` (rule B: `EXTRA="+set ajar_trio_rule 1"`).
+lab"), `MAP=TRIO ./run.sh`, `MAP=TRIO MODE=1..5 tools/smoke.sh <dir>` (rule A: `EXTRA="+set ajar_trio_rule 0"`).
 Files: tools/map_trio.py (the level), tools/gfx_trio.py (the three leaves, their sprites, the rule's lever and sign),
 src/zscript/trio.zs (AjarTrio, the rule; AjarTrioLever; AjarTrioProbe, a monster's Way), src/zscript/triotest.zs
 (TrioTest, MODE 1..5), tools/smoke_TRIO_1..5.cfg, tools/trio_solve_check.py; changed: tools/solve.py (the Trio's
@@ -50136,6 +50136,12 @@ Show, Shut; AjarHandler.StrayPool, Hang, Unhang, SayHung, UseFrame, TakeLeaning,
 dispatcher and the autotest's clearing of monsters stand down for TRIO; the status bar's door in hand),
 src/zscript/enemies.zs (AjarSight.DoorImage looks through a leaf one way; the thief takes no leaf; AjarSense.Look).
 Run headless only (docker, software GL): **not played by hand**, the look on the real machine (GLES) not checked.
+
+**The rule is chosen: B, each leaf onto the next that hangs (Vadim, 2026-12-09: "B").** The cvar `ajar_trio_rule`
+defaults to 1 (rule B); the lab starts in B, its PUZZLE is "next" (4 door actions), and its lever flips to A, kept as
+the other rule to compare. The tests written for rule A (MODES 1, 3, 4, and MODE 5's walk with the trap) are run with
+`EXTRA="+set ajar_trio_rule 0"`; MODE 2 takes either; MODE 5 by default walks rule B's answer. The runs below were
+made before the choice, when the lab started in A.
 
 **In short: it works as designed, both rules.** GZDoom's teleporter line portals are one way already (each line has
 its own destination): a leaf's frame is linked onto its target's frame and nothing is linked back. Walking, every
@@ -50208,9 +50214,9 @@ link.
 A door `dict(trio=(number, index), lean=... or frame=...)`, the PUZZLE key `trio_rule` "ring" or "next", links one
 way. Refused (ValueError): times, an old door, a lift, a thief, a nailer; a leaf that is clocked, a Pair's, a blank,
 a hatch door or has a home; a trio not of three leaves I, II, III; no rule. The lab:
-- rule A ("ring", the level's PUZZLE): solvable in 6 door actions, 2643 states, 0 stuck, nothing lost: I in 101, II
+- rule A ("ring", by the lever): solvable in 6 door actions, 2643 states, 0 stuck, nothing lost: I in 101, II
   in 102, through II up to the loft, RED, through III down to the hall (out of 101), RED in the brass frame.
-- rule B ("next"): 4 door actions, 3171 states, 0 stuck, nothing lost: I in 101, through I up to the loft (onto III),
+- rule B ("next", the level's PUZZLE and its start): 4 door actions, 3171 states, 0 stuck, nothing lost: I in 101, through I up to the loft (onto III),
   RED, down by III.
 - Without the Trio: no solution. `tools/trio_solve_check.py`: 40 checks, 0 failed (the rule's cases, the trap, a
   lure that cannot come back against a link, every refusal).

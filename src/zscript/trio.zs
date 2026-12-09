@@ -10,6 +10,8 @@
 //   T2  Which leaf, by the rule (AjarHandler.trioRule, from the cvar ajar_trio_rule at load; AjarTrioLever flips it):
 //       RING (0, rule A): I onto II, II onto III, III onto I, always; NEXT (1, rule B): each leaf onto the next of
 //       I, II, III, I that hangs somewhere (two hung: a Pair; three: a ring, one way).
+//       Rule B is the game's rule (Vadim, 2026-12-09: "B"): the cvar's default is 1, and a level starts in it. Rule A
+//       is kept for the lab's lever, as the other rule to compare, and for the tests that set the cvar to 0.
 //   T3  ONE WAY: Link(its frame, the target's frame) and nothing back. What the target's frame opens onto is the
 //       target's own business. Every hang, take-down and swap of a leaf (Hang, Unhang), and every flip of the rule,
 //       works all of them out again at once (Relink).

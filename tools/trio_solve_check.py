@@ -11,8 +11,8 @@ b), 3 (in c), and the lab's own PUZZLE (tools/map_trio.py):
   (d) rule B, the third taken down again: the Pair is back (the moves out of the state with two hung)
   (e) a lure (a monster that follows through doors) follows one way only
   (f) a dash does not run through a leaf (not modelled)
-  (g) the lab under rule A and rule B: the numbers, the solution, nothing stuck, nothing lost; without the Trio no
-      solution; the trap of rule A (II alone, up to the loft, III shut: off by the squeeze with empty hands, and never
+  (g) the lab under rule A and rule B: the numbers, the solution, nothing stuck, nothing lost; the level's own PUZZLE
+      in rule B (the game's rule, Vadim 2026-12-09); without the Trio no solution; the trap of rule A (II alone, up to the loft, III shut: off by the squeeze with empty hands, and never
       with RED in hand)
   (h) the refusals: times, old, a lift, a thief, a nailer; a leaf that is a clocked door, a Pair's leaf, a blank, a
       hatch door, or has a home; two leaves only; no trio_rule
@@ -130,6 +130,7 @@ check("labNothingLost", not lab["ring"][4] and not lab["next"][4], "nothing, und
 check("labRingUpByIIDownByIII", "through BLACK II to loft" in lab["ring"][1] and "through BLACK III to hall" in lab["ring"][1],
       "; ".join(lab["ring"][1]))
 check("labNextOneLeafEnough", sum(s.startswith("hang BLACK") for s in lab["next"][1]) == 1, "; ".join(lab["next"][1]))
+check("labStartsInRuleB", map_trio.PUZZLE["trio_rule"] == "next", map_trio.PUZZLE["trio_rule"])
 P = copy.deepcopy(map_trio.PUZZLE)
 for k in (I, II, III):
     del P["doors"][k]
@@ -137,6 +138,7 @@ actions, steps, seen, stuck = solve.solve(P)
 check("labNoTrioNoSolution", actions is None, f"{actions} actions, {seen} states")
 # the trap of rule A: II alone hung in 101, the player on the loft with empty hands; III in 105 is shut
 P = copy.deepcopy(map_trio.PUZZLE)
+P["trio_rule"] = "ring"
 locs = {RED: L("loft"), I: L("hall"), II: F(101), III: F(105)}
 order = sorted(P["doors"])
 s = ("loft", None, tuple(locs[c] for c in order), (), 0, 0, 0, (), (), ())

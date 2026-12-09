@@ -1387,7 +1387,8 @@ map UTURN "Ajar: the return wall lab"
 
 // The Trio lab (tools/map_trio.py; src/zscript/trio.zs the door, triotest.zs the tests; PLAN.md, "The Trio lab (built
 // 2026-12-09)"): three leaves of BLACK, I, II and III, each opening one way onto the frame of another; rule A (the
-// ring) and rule B (the next that hangs), flipped by a lever on the loft's face (the tests: +set ajar_trio_rule 1).
+// ring) and rule B (the next that hangs), flipped by a lever on the loft's face. It starts in B, the game's rule (the
+// tests' rule A: +set ajar_trio_rule 0).
 // MAP=TRIO ./run.sh; MAP=TRIO MODE=1..5 tools/smoke.sh.
 map TRIO "Ajar: the Trio lab"
 {
