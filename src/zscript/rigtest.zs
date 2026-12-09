@@ -219,7 +219,7 @@ class RigTest : EventHandler
 		int o = th.ot;
 		if (holdE)
 		{
-			if (Leg(0, key) && To(mo, pE.pos.xy))
+			if (Leg(0, key) && To(mo, pE.pos.xy) && mo.pos.z <= mo.floorz + 1)     // (landed: MAP34's go begins on the drop's edge)
 			{
 				mo.angle = 180;
 				Check("go1OnEInTime", pE.On(mo) && o < pE.First(), String.Format("ot %d", o));

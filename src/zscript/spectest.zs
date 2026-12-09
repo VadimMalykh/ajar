@@ -68,6 +68,7 @@ class SpecTest : EventHandler
 	Vector2 o;
 	double offY;
 	int fightNo;
+	int pdx0;                   // the paradoxes undone before this room's go 1
 	Vector2 P(double x, double y) { return (o.x + x, o.y + y); }
 	Vector2 T(double x, double y) { return (o.x + x, o.y + (offY ? offY : OFF) + y); }
 	int Fight() { return fightNo ? fightNo : 1; }
@@ -338,7 +339,7 @@ class SpecTest : EventHandler
 		int g = GoNum(), o = th.ot, key = g;
 		if (g == 1)
 		{
-			if (o == 5) Check("begun", Begun(), BegunWhy());
+			if (o == 5) { Check("begun", Begun(), BegunWhy()); pdx0 = th.pdxDone; }     // (MAP34: rooms 2 and 3 undid theirs before)
 			if (Leg(0, key) && Bait(mo, P(667, 461), P(728, 516), w1, P(728, 516)))
 			{
 				Check("w1OpenedByItsRocket", w1.blown && w1.bursts == 1, String.Format("ot %d", o));
@@ -356,10 +357,10 @@ class SpecTest : EventHandler
 				&& t1 > 0 && t2 > t1 && th.GhostsHere() == 1, String.Format("at %d cause %d home %d played %d W1 %.2f blown %d t1 %d t2 %d selves %d",
 				th.at, cause.setting, AtHome(), keeper.played, w1.Opened(), w1.blown, t1, t2, th.GhostsHere()));
 			OutOfTheBox(mo, key);
-			if (o == t1 + 2) Check("go1sSelfStarvesIt", keeper.starved && keeper.bones && !keeper.MouthsShut() && th.pdxDone == 1);
+			if (o == t1 + 2) Check("go1sSelfStarvesIt", keeper.starved && keeper.bones && !keeper.MouthsShut() && th.pdxDone - pdx0 == 1, String.Format("paradoxes undone %d", th.pdxDone - pdx0));
 			if (late) LateWalk(mo, key, t1);
 			else if (TheWalk(mo, 1, key, t1, t2)) W2Out(mo, 4, key);
-			if (o == t2 + 2) Check("go1sSelfFeedsIt", !keeper.starved && AtHome() && keeper.MouthsShut() && keeper.played && th.pdxDone == 2);
+			if (o == t2 + 2) Check("go1sSelfFeedsIt", !keeper.starved && AtHome() && keeper.MouthsShut() && keeper.played && th.pdxDone - pdx0 == 2, String.Format("paradoxes undone %d", th.pdxDone - pdx0));
 		}
 	}
 

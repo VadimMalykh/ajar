@@ -618,6 +618,7 @@ class Map34Test : EventHandler
 			Leg2(mo, 0, 400, (3088, 5376));
 			Leg2(mo, 1, 400, (3088, 4864));
 			Leg2(mo, 2, 400, (END_X - 160, 4864));
+			if (Leg(3, 400) && Since() == 0) megaBefore = MegaInHall();
 			Leg2(mo, 3, 400, (END_X + 48, END_Y - 140));
 			Leg2(mo, 4, 400, (END_X + 48, END_Y - 20));
 			if (Leg(5, 400) && To(mo, (END_X + 48, END_Y + 48))) Next();
@@ -625,7 +626,8 @@ class Map34Test : EventHandler
 			{
 				Check("intoTheEndsHallTheFistOnlyAllTheWay", armedNotFist == 0 && armedLooks > 100 && FistOnly(mo),
 					String.Format("looked %d times, not the fist only %d; %s", armedLooks, armedNotFist, ArmsSaid(mo)));
-				Check("theMegasphereThere", mo.health == 200 && Map34Arms.ArmorOf(mo) == 200 && abs(mo.pos.z - END_Z) < 1, ArmsSaid(mo));
+				Check("theMegasphereThere", megaBefore == 1 && MegaInHall() == 0 && mo.health == 200 && Map34Arms.ArmorOf(mo) == 200 && abs(mo.pos.z - END_Z) < 1,
+					String.Format("megaspheres in the hall %d, then %d; %s", megaBefore, MegaInHall(), ArmsSaid(mo)));
 				Check("theGameSavedAsHeLands", arms.saved && arms.savedAt > stageAt, String.Format("saved %d at %d", arms.saved, arms.savedAt));
 				Next();
 				stage = 5;
@@ -655,6 +657,16 @@ class Map34Test : EventHandler
 		Check("armsBackAsHeLeftThem", arms.given && mo.FindInventory("Pistol") && mo.FindInventory("Shotgun") && mo.CountInv("Clip") == 50 && mo.CountInv("Shell") == 17
 			&& w is "Shotgun" && arms.healthAtGive == arms.healthAfterGive && arms.armorAtGive == arms.armorAfterGive && SaidStarts(Map34Arms.WORDS_OUT),
 			String.Format("%s; said \"%s\"", ArmsSaid(mo), Said()));
+	}
+	int megaBefore;
+	int MegaInHall()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Megasphere");
+		Inventory i;
+		while (i = Inventory(it.Next()))
+			if (!i.owner && i.pos.x > END_X && i.pos.x < END_X + 1280 && i.pos.y > END_Y && i.pos.y < END_Y + 512) n++;
+		return n;
 	}
 	bool Plate()
 	{
@@ -885,6 +897,6 @@ class Map34Test : EventHandler
 		View(mo, t, 14, END_X + 1120, END_Y - 46, 270, "the way out from behind D, the rack in its east wall");
 		View(mo, t, 15, END_X + 1076, END_Y - 208, 0, "the rack close (out of its reach)");
 		if (t == 20 + 80 * 15 + 30) Info(String.Format("view 15: the rack shows%s", Shelves("Map34ArmsRack")));
-		View(mo, t, 16, END_X + 1076, END_Y - 296, 270, "Doom's exit door at the passage's end");
+		View(mo, t, 16, END_X + 1104, END_Y - 156, 270, "Doom's exit door at the passage's end (out of the rack's reach)");
 	}
 }

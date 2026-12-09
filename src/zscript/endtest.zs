@@ -91,7 +91,7 @@ class EndTest : EventHandler
 		Actor a = it.Next();
 		if (a && a.health > 0) return a;
 		if (a) a.Destroy();
-		a = Actor.Spawn(kind, (x, y, 0));
+		a = Actor.Spawn(kind, (x, y, oz ? level.PointInSector((x, y)).floorplane.ZAtPoint((x, y)) : 0));
 		if (a) { a.angle = ang; a.ChangeTid(tid); }
 		return a;
 	}
