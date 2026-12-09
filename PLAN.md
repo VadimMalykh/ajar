@@ -416,6 +416,14 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **A: Vadim's second play notes of 2026-12-08 (a Google Doc, three notes with screenshots): mended, not seen by
+  him yet.** "MAP27: Vadim's second play notes of 2026-12-08", at the end: the mastermind's remains in the pocket
+  AFTER old, not fresh; id's block 25 in the canteen inert on the eve, a plain pier (the HOIST of the first notes
+  is gone); the night room's door's old self in doorway 1 AFTER opens and shuts as a Doom door from both sides.
+  **Still owed of it:** from the night room the door moves a step each tic (the script moves it: it may look less
+  smooth than from the yard; his to say if it shows); the Flip's GREEN side seen from the store, while doorway 1
+  is a live Doom door, is still a picture that goes at 56 open; offered to him, not built: old remains in the hall
+  AFTER when the mastermind is killed on the eve (now nothing of it is left there).
 - **A: Vadim's play notes of 2026-12-08 (a Google Doc, nine notes with screenshots): mended, not seen by him yet.**
   "MAP27: Vadim's play notes of 2026-12-08", at the end: the pit pads' flat whole; id's three lifts inert on the eve;
   a line before the tenant is killed ("It has the hall to itself. / Ten years of this and it will have a wall
@@ -605,13 +613,17 @@ builds it:
   the lamps; the wreck THEN the plain deck lying down; the east steps NOW stacked rock blocks, not natural rock;
   MAP22's stand three flat cards with thin legs, walked through; the houses at the lane's ends a front with sky to
   both sides. All views are software GL: on his GLES the night may be darker.
-- **Vadim's play notes of 2026-12-08** (he played to the end; a Google Doc, seven notes with six pictures): being
-  built in task `map28-notes` (a worker on Opus): AFTER's fight bigger and the megasphere no secret; the transit
-  house's door NOW from both sides (he was locked out with the clocked door inside: MAP07's locks 3 and 4 on a level
-  with no keys); a backdrop that read as a glitch from the ravine NOW; the transit house's clock with the stop switch
-  alone and words that say what it did NOW; the cave lever's words; **the bridge blown by a blasting box** in place
-  of the lever (his choice of three); the music (AJM_ENF4 with Doom's company, AJM_ENS4 on the 13th: "could you
-  arrange two random pieces? If I don't like we try other ones."). The worker's section, at the end, has his words.
+- ~~**Vadim's play notes of 2026-12-08**~~ (he played to the end; a Google Doc, seven notes with six pictures): built
+  and merged 2026-12-09 (task `map28-notes`, a worker on Opus): AFTER's fight twenty in two beats and the megasphere no
+  secret; the transit house's door NOW from both sides (he was locked out with the clocked door inside: MAP07's locks
+  3 and 4 on a level with no keys); the backdrop that read as a glitch from the knoll's west end NOW; the transit
+  house's clock with the stop switch alone and words that say what it did NOW; the cave lever's words; **the bridge
+  blown by a blasting box** in place of the lever (his choice of three); the music (AJM_ENF4 with Doom's company,
+  AJM_ENS4 on the 13th: "could you arrange two random pieces? If I don't like we try other ones."). "MAP28: Vadim's
+  play notes of 2026-12-08, the mends", at the end, has his words, the table of one-way passages against the model
+  and what is not tested. **His to judge in play**: the two pieces by ear; whether the stop switch's words make the
+  clock's idea plain (if not, the rule goes from this stop: told to him 2026-12-08); the blast's look; a thin sliver
+  of treetops at the garden wall's corner seen from the knoll's west end (the session's look, left).
 - **The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
   2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
   finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
@@ -48294,6 +48306,376 @@ needed once, one of the level's keys behind it, the old proof moved by as little
   "main": to be decided by the first solve.
 - **Unchanged**: every other room, door, key, lock, secret and ambush.
 
+## MAP34: the third version, as to be built (2026-12-09, Claude on Fable; not read by Vadim)
+
+For "Owed", MAP34, "A: the new version". The five rooms exist: rooms 2 and 3 in the level, the specimen, the rig and
+the end as lab maps (SPEC; RIG and END, "The rig lab" and "The end room lab", both "built 2026-12-09"). The third
+version puts them in a row and takes the old second half out. One task, one worker; nothing new is designed in it
+but the joins, the arms and the tests.
+
+**The level in order** (each room come into by a drop of 64, as now; floors 0, -64, -128, -192, -256):
+1. The start, on room 2's near side as now. **His arms are kept at the door** (below).
+2. Room 2, the bridge and the gate, and room 3, the timetable: as they are, untouched.
+3. From room 3's far side the passage and the drop, now into **the specimen**'s H at its landing (the lab's room as
+   built, the megasphere, both bait marks, the covered way). Rooms of goes keep their numbers in a row: the
+   specimen is 4.
+4. Behind W2 a passage and a drop onto the **rig**'s N (room 5; the lab's room, the boards, the plates, the marks).
+5. Behind the rig's W a passage and a drop into **the end**'s hall at its south-west (no room of goes; the slow
+   zone; the megasphere by the drop; a save of the game's own as he lands, so that a death there costs the end and
+   no more).
+6. Behind D the way out: a passage, his arms on a rack in it, Doom's exit door and line. `next` as now (MAP28).
+
+**What goes out of the map**: rooms 4 and 5 (on credit, deeper in debt), room 6 (the found door's room), the fight
+"prepared forty years ahead" with its fire doors, tenants, budget and plan, Map34Exit, the leak's handler, their
+pictures' precache. Their generators' functions stay where other maps use them (the lab PDOX keeps its credit
+room, the found door lab its room); what only MAP34 used goes. map34.zs keeps what tests rooms 2 and 3 and loses
+the rest.
+
+**The room functions.** The rig and the end have theirs (`map_rig.rig_room`, `map_end.end_room`). The specimen's
+lab is one script: it is turned into `map_spec.spec_room(m, t, k, at=, z=, ...)` with the lab map built from it,
+SPEC's own tests passing unchanged. Each function is asserted where MAP34 puts it: the specimen's one-body search
+and sight lines, the rig's measured walks and `puzzle34`'s results, the end's lanes and lines. THEN is NOW + (0,
+8192) as now; the rooms are laid so that no NOW room and no THEN copy overlap (asserted), east of rooms 2 and 3
+where the row would run past y 6144.
+
+**His arms.** Nothing but the fist anywhere in the level: with a weapon the specimen is shot dead and the end's
+cages emptied. He comes from MAP27 with what he has.
+- At the start, in the wall behind him, a hatch with a window: what he carried is seen on its shelves (the
+  weapons' own pictures, not to be picked up), and the words once as the level opens: "Test wing. Your arms are
+  kept at the door." A plate by the hatch: TEST WING. NO ARMS PAST THIS DOOR.
+- In the way out's passage the same shelves, open: walking by gives everything back as it was (weapons, ammunition,
+  the weapon that was in his hands), with "Your arms, as you left them."
+- Health and armour are his own throughout. If the shelves' pictures cost much, the plate and the words alone
+  are the version's, and the shelves are owed to the look.
+- A level started alone (`MAP=MAP34 ./run.sh`) gives him the pistol start's things back at the way out.
+
+**What the level's words must carry** (the labs said them as tests; here the player has nothing else):
+- The specimen: as the lab. The valve says its own lines.
+- The rig: the crew board and the plate TEST RIG. CREW OF FOUR; the way on's lines as the lab's.
+- The end: D's words when used, the latches' letters and lamps (the lab's follow-up).
+
+**The tests** (map34.zs; the labs keep their own on their own maps):
+- MODE 3, the walk: rooms 2 and 3 as now, the specimen in two goes, the rig (a first visit, the plate that
+  forgets, the four goes), the drop into the end's hall: he has the fist only all the way, the megasphere is
+  there, the game was saved.
+- MODE 4, the end from its drop (the test puts him there): the lab's scripted solution, D, his arms back on the
+  way, the exit: the level is left. It leans on chance (the lab: 9 runs of 10): the mode is passed when it is
+  left, and is run again when not; say how many runs it took.
+- The old modes that concern rooms 2 and 3 alone, kept as they are.
+- MODE 1 views of the joins: the hatch at the start, the drop into each room, the way out with the rack.
+- The other maps' checks that share code: SPEC, RIG, END, CREW, SLOW, PDOX, PLATE as the labs' rounds ran them.
+
+**Not in this version** (MAP34 owes them after it): the look of the three new rooms (the specimen's tank, bones
+and valve; the rig; the end's latches) and of the joins; the figures' rifle in a level with no arms; secrets, if
+a secret level is to have any; the name as it stands; a play by hand by Vadim, the slow hall's feel above all.
+
+## MAP28: Vadim's play notes of 2026-12-08, the mends (built 2026-12-08)
+
+Vadim played MAP28 (the second version) on 2026-12-08 and wrote seven notes with six screenshots. The session (Claude on
+Fable) decided the mends with him; built by Claude on Opus in the task `map28-notes`. Coordinates are NOW's; THEN is
+y + 4096, AFTER y - 4096, the 15th (SIDE) y + 8192.
+
+His notes that this task mends, word for word (numbered as the session numbered them; note 6 is not this task's):
+
+1. "Map28 - start battle could be bigger, also what's the secret in the beginning when I take completely open and
+   visible mega, it's not a secret."
+2. "If I go out this way - there's not way back and nowhere I can go (maybe it's just test version still)" (image6:
+   NOW on the knoll before the transit house's door, the clocked door hanging in the PORTERS bay inside).
+3. "Here's glitch:" (image1: NOW, on the knoll at its west end, looking south-west past the observatory's back).
+4. "Frankly I completely don't understand idea of those 2 switches. One open door, another one stops clock? Why?"
+   (image5: the transit house THEN, the clock, the stop switch and the winder under it, the PORTERS bay).
+5. "Also cannot find what this switch is doing?" (image2: MAP07's cave lever on the transit house's west wall).
+7. "Ok, I get that I need to break the bridge, it's a great idea. But this way? It's very non-realistic." (image3:
+   THEN, the porch, the leaf in 124, the lever on the stump beside it). Asked how instead, he chose the blasting box.
+And on the music: "music - could you arrange two random pieces? If I don't like we try other ones."
+
+### 1. AFTER's opening fight; the megasphere no secret (`tools/map_return.py`)
+
+- The megasphere stands where it stood, on the dais at local (592, 192), in plain sight: its cell's `special=1024` is
+  gone (the constant SECRET with it, MEGA kept). MAP28 now counts **two secrets**, the porters' store THEN and the
+  night shelter THEN. MODE 5's `oneSecret` became `twoSecrets` (total 2); MODE 7's `intoTheStoreThen` wants 1 of 2.
+- **The company AFTER is twenty** at Resident and Night shift: the first version's eight where they stood, awake
+  (`AFTER_COMPANY`: four imps, three demons, a cacodemon), and twelve more (`AFTER_MORE`, `AFTER_HEAVY`, local
+  coordinates of MAP25's frame): awake in the west half two chaingunners (200, 560), (300, 680), two imps (260, 40),
+  (60, 720), a demon (330, 520); deaf (`ambush`) in the east half and behind the machine a cacodemon (840, 140, 64
+  up), two hell knights (940, 120), (640, 720), two revenants (560, 700), (960, 560), the mancubus (420, 690) and the
+  arachnotron (780, 620). In all 6 imps, 4 demons, 2 cacodemons, 2 hell knights, 2 revenants, 2 chaingunners, a
+  mancubus, an arachnotron. The twelve carry their own `skill=` (1 for the first of a kind, then 2, 1, 3 by udmf's
+  rule counted among themselves), so the rest of the level keeps its thinning; at Just visiting and Short stay fewer
+  come. Nothing in the west doorway's alcove, nothing within 96 of the mouth's line, each its width clear (mapcheck,
+  thingcheck).
+- **Supplies AFTER**, added: a super shotgun beside the shotgun (48, 256), a box of rockets (240, 304), a box of
+  bullets (240, 464), and in the east half a box of shells (900, 380) and a medikit (880, 520). The sum: the company's
+  hit points are 4600 (imps 6 x 60, demons 4 x 150, cacodemons 2 x 400, knights 2 x 500, revenants 2 x 300,
+  chaingunners 2 x 70, mancubus 600, arachnotron 500); 1.5 times is 6900. Counting a shell 70, a bullet 10, a rocket
+  100 (a shotgun's seven pellets, a chaingun's bullet, a rocket's blast at full): what lay there before, 28 shells
+  (1960), 70 bullets (700), 12 rockets (1200), 3860; added 8 shells with the super shotgun (560), a box of shells
+  (1400), a box of rockets (500), a box of bullets (500): 6820, 1.48 times; with the pistol start's 50 bullets 7320,
+  1.59 times. The megasphere and two medikits besides.
+- MODE 3 kills AFTER's company by script by its time (every monster AFTER), so the twelve with it.
+
+### 2. The transit house's door to the knoll NOW (`tools/map_return_hill.py`)
+
+- The cause: NOW's door was built `ajarmap.roomdoor(..., keys="34", free_inside=True)` with MAP07's lock plates: it
+  opened from inside only, and MAP28 has no keys 3 and 4. Out on the knoll with empty hands, the clocked door left in
+  the PORTERS bay, there was no way back. Now `ajarmap.roomdoor(tmp, a, b, (0, 1), 0)`: an ordinary door, USE from
+  either side, monsters may open it; its faces `H7._doors("D", ..., "A", "T", 16)` without keys, plain on both faces
+  (new face names after MAP07's, so MAP07's own are untouched). THEN it is locked for the night as before.
+- MODE 7: `outOnTheKnollNowEmptyHanded`, `knollDoorShutBehindHim`, `knollDoorOpensFromTheKnoll`, `backInTheHouseNow`.
+- Every one-way or conditional passage of the level against `tools/puzzle28.py` (the mended design):
+
+| passage | as built | in the model | same |
+|---|---|---|---|
+| transit house - knoll, NOW | ordinary door, both ways (mended) | transitN - knollN both ways | yes (was not: the build was one way out) |
+| transit house - knoll, THEN | locked for the night | no link | yes |
+| transit house north door - covered way - hall, THEN | ordinary door; open corridor, back door | hallT - transitT both ways | yes |
+| west steps, THEN / NOW | steps, both ways | hillT - ravWT, hillN - ravWN both ways | yes |
+| banks NOW (no rail): knoll and hillside into the ravine | drops of 128, no way up but the steps | knollN to ravWN, knollN to pitN, hillN to pitN, one way | yes |
+| the east half NOW up to the hillside | NOW's rock steps (x 544..800) | pitN to deckN ("a timber stair") while the deck stands; after the fall pitN - ravWN | not in name: the build's steps go to the hillside, the model's onto the deck; deckN - hillN both ways while it stands and ravWN - hillN always, so what is reached is the same. Not mended |
+| the deck NOW, its sides | parapets 40 high (nojump): no way off but its ends | deckN to ravWN, deckN to pitN (drops) | not in name: in the build those drops are made from the hillside at the deck's end; same reach. Not mended |
+| the deck THEN | gate locked at the knoll end; since mend 6 the barrier at the south end | no region (THEN's deck is no way) | yes |
+| ravine halves THEN | parted by the deck while it stands; over the wreck after | ravWT - ravET only when felled | yes |
+| banks THEN | railed, both banks | no link | yes |
+| the cave's door, both times | bolted until the lever THEN (Map28Bolt), then open both ways | open from the start (exact reduction; the lever in variant cave_lever) | yes |
+| the low road down into the back lane THEN | a free drop of 96 at x 1440 | ravET to haltT one way | yes |
+| the squeeze stair back up THEN | two squeezes, empty hands | haltT to ravET, empty hands | yes |
+| the shop's ruin NOW - the back lane | open at the back | haltN - shopN both ways | yes |
+| the fitters' shop THEN - the lane | locked for the night | no link (F's frame only) | yes |
+| LINE 4 THEN / NOW | fixed doorway behind a shutter by the halt's clock | haltT - stop4T, haltN - denN while the line is up | yes |
+| LINE N4 THEN | fixed doorway behind its shutter | haltT - shelterT while up | yes |
+| LINE N4 NOW | fixed doorway 47 behind NOW's shutter into the shelter NOW (a dead end, nothing in it) | "NOW nothing is behind N4" | no: the build has the shelter NOW behind it (up only while the halt's clock is stopped in N4's hours). A dead end with nothing to use, entered and left both ways while the shutter stands; the model's claims are not changed by it. Not mended (not a plain mend: the model's region list) |
+| the stop's way on THEN | locked for the night | no link | yes |
+| the yard - the lane | the wicket, a squeeze (empty hands), the guard | yardT to laneT, empty hands, one way (the end) | yes |
+| the bus gate | down for good | no link | yes |
+| hall - wing, the 15th | the checkpoint squeeze (empty hands) | hallS - wingS empty hands | yes |
+| the goods door, the 13th | bolted on the post's side; drawn from the post for good | hallT - wingT both ways once the bolt is drawn (drawn from hallT) | yes |
+| the goods door, the 15th | sealed | no link | yes |
+| the rig's room's door, both days | held shut while anything hangs in the rig (only the clocked door can) | wing - rig's room while the clocked door is not in the rig | yes |
+
+### 3. The backdrop glitch at the west end (image1; `tools/map_return_hill.py` backdrop(), `tools/gfx_return_hill.py`)
+
+Reproduced in MODE 8 (views "west end 1..14 NOW", "1, 3, 5, 8, 11 THEN"); image1 is "west end 8 NOW": on the knoll
+at its west end (-420, 2660), looking south-west. What makes the two things in the picture (all MAP07's, laid into
+MAP28's hill by its own piece and seen here by day; at night, in MAP07, they melt into the dark):
+- **The flat sheet of firs**: the garden wall, the one-sided line y 2000, x -992..-400, with MAP07's picture AJ7G3
+  (64 by 640) laid from the sky's 512 down: the wall itself is only its bottom 152 (rows 360..512: the coping and the
+  cream wall); over it rows 0..360 are firs with MAP07's night sky painted between them. By day under MAP28's sky
+  they stand as a flat dark rectangle with a blue band along its top. **The white pilaster**: the hill's west horizon
+  ends at its south (y 2016) on "the building's front" (MAP07's lane and shed are there): two one-sided lines,
+  (-1008..-1104, 2016) and (-992, 2000..2016), AJ7Y3 to 512: in MAP28 a lone cream pillar 512 high.
+- **The second block with a blue strip under it**: the wood west of the knoll (map_hinges7.horizon along x -480,
+  its treetops AJ7XT on x -496, 32..160) ends open at y 2592, on the ravine's north bank; over its last 32 the sky
+  comes down (ceilings 48 and 32) and what closes it are one-sided walls facing the knoll: 16 of rock (AJ7XR) and
+  the country (AJ7XH, the blue strip seen just over the knoll's rim). A one-sided wall under the sky draws the sky
+  above itself and hides everything behind it: from the knoll the wood is cut off sharp and nothing beyond it shows.
+
+Mended in MAP28's piece only (MAP07's map and module untouched; its wad byte for byte as before), at both times:
+- The garden wall is a wall: a strip behind the line, floor 152 (GARDEN_WALL), its face AJ28HGW (a picture of
+  MAP28's own: AJ7G3's rows 360..512, the coping and the wall), and on the line the wood's treetops AJ7XT 152..280
+  (the strip's sky ceiling at 280, the opening they stand in); over them the sky. It turns the corner at x -992 and
+  closes the hill's west horizon at y 2016 (x -1136..-992) the same way: no pilaster. The observatory's front ends
+  in a west face, x -400, 80 deep (OBS_END, a sector at 512 under the sky, its face the front's AJ7Y3, seen over
+  the wall from the hill; in front of it the wall's top is open to the sky to 512, OBS_END_BY, since a face under
+  a lower sky would be cut off at that sky). Round them strips closed under the sky (nothing drawn) so that no wall
+  of theirs stands alone.
+- The wood west of the knoll ends square at y 2608 and keeps its full height to the end (no low last 32, no walls
+  of rock and country there); between it and the ravine a strip of the bank's top at 48, closed under the sky
+  (KNOLL_END, x -624..-480, y 2592..2608): the ravine's north wall there is the same wall, the knoll's rim the same
+  rim. The wood's last 32 (x -496, y 2608..2640) is a picture of its own, AJ28HTE: AJ7XT's last columns thinning to
+  two small firs and their foot, then nothing: the wood ends on the bank with its last trees, not with a cut.
+
+### 4. The transit house's clock (`src/zscript/night.zs`, `tools/map_return_hill.py`, `tools/puzzle28.py`)
+
+- **No winder at the transit house**: its fixture (2903) and its line are gone; the stop switch (2904) stays,
+  centred under the clock (the wall x -64, y 3040..3072; the clock at y 3056). The works halt keeps its winder and
+  switch. `tools/puzzle28.py`: in the mended design the transit clock has no winder move (the design as given keeps
+  it, as history).
+- **The switch says what it does NOW** (`AjarNight.Work`, the lines found by `Changed(clock, was, next)`, shared with
+  the winder's words): stopping, "The clock stops at 23.45. / Forty years on, it still shows 23.45: PORTERS opens
+  there."; going again, "The clock goes again. / Forty years on, it stands at 11.45: PORTERS shuts there." With no
+  line changed the second line ends at the hour ("it stands at 11.45.").
+- **At the leaf** (`AjarNight.LeafWords`): when he stands within 36 of a line's frame (found in Setup: the frame
+  within 64 of the line's plate at THEN, or of its NOW place) that holds the clocked door or its other leaf, at the
+  frame's own time, with this time's shutter up and the other time's down, he is told, at most once in 140 tics:
+  "Forty years on, PORTERS is shut: / the clock there stands at 11.45." (THEN; the hour NOW's clock shows), or from
+  NOW into a shut THEN "Forty years back, FITTERS is shut: / the clock there stands at 23.45." Nothing was said there
+  before.
+
+### 5. The red lever in the transit house (`src/zscript/map28hill.zs`, `map28.zs`)
+
+- THEN, the first pull (Map28Bolt 2905): the switch's click, the bolt's sound (doors/dr1_open, as an `ajarmap.bolted`
+  door's Door_Open makes it) and "A bolt is drawn, somewhere below. / The porters' store, down in the ravine."
+  Again: "The bolt is drawn already." with the refusal sound.
+- NOW the lever's line works Map28Voice 2907 (args 4): "The lever is rusted solid." with the refusal sound.
+- MODE 7: `caveLeverRustedNow`, `caveOpenBothTimes` (with the words), `caveLeverOnce` (with the words).
+
+### 6. The bridge is blown, not levered (`tools/map_return_hill.py`, `tools/gfx_return_hill.py`, `map28hill.zs`)
+
+The fiction: THEN the footbridge is condemned and already wired, to be blown on the 16th, the day after the
+experiment; so NOW it still stands, forty years rotten. He blows it himself on the night of the 13th.
+
+- **The lever is gone**: the stump's east face beside frame 124 (x 32, y 2368..2400) is plain stump wall at both
+  times; AJ28HLV, AJ28HLVN and their ANIMDEFS switch line are no longer drawn (nothing else used them).
+- **The blasting box** (THEN only): a sector x 32..56, y 2372..2396 on the porch against the stump, 20 high, its top
+  AJ28HBT (oak boards, a hinge strip), its sides AJ28HBX (oak, dovetailed corners, a red band with two terminals, a
+  brass plate); its three open sides blocking two-sided lines with special 130 (Thing_Activate 2910): USE from the
+  porch pushes it, nobody steps onto it. The plunger is a sprite of its own on the top (Map28Plunger 20389, tid 2909,
+  AJBP A up and B down, a T-handle on its rod, at half scale 20 wide): it turns to the eye and so reads from any side
+  as a handle on a rod; pushed, its frame is B for good. Frame 124's mouth (y 2304..2368) is 4 clear of it; the way off
+  the porch is 40 wide beside it (x 56..96) and north (mapcheck: no slot there).
+- **The cable**: a floor strip x 56..100, y 2390..2396 (AJ28HWR, black rubber) from the box's east side along the
+  porch by its rail to the deck's south-west corner post; on the trestle's pictures the cable runs along the edge
+  beam's foot and down to each charge.
+- **The charges** on the trestle's side pictures: on each post (every 64 of the deck's length) a bundle of sticks tied
+  under the edge beam with two bands, the cable to its cap. AJ28HTR THEN red sticks, black bands, the cable taut;
+  AJ28HTN NOW the sticks brown and grey, the bands rusted, the cable sagging between the posts.
+- **The barrier** THEN across the deck's south end (y 2400, x 104..216): a blocking two-sided line (id 2914) with the
+  mid texture AJ28HBA at half scale (112 by 40), two galvanised posts, two red-and-white boards, the notice card wired
+  on between them in the Institute's notice manner (white card, red rim, blue band): "FOOTBRIDGE CONDEMNED" (red),
+  "BLASTING ON THE 16TH" (blue), "CHARGES LAID. KEEP OFF." (red). From the deck's side its back, AJ28HBB (the card's
+  blank back; set by Map28Blast on the side that faces the deck). USE: Map28Voice 2908 (args 5), "The footbridge is
+  condemned. / It is wired to be blown on the 16th." THEN's deck cannot be walked onto from the south any more; the
+  gate at the knoll end as before. The model has no region for THEN's deck: nothing of it changes.
+- **NOW at the knoll end**: the same notice forty years on, on its board fallen from one of its posts, leaning, the
+  post still standing (Map28Board 20390: two wall sprites back to back at (272, 2604) and (272, 2603), AJBW A its face
+  to the knoll, B its grey back toward the deck; 104 wide at half scale; the card yellowed, stained, its corner torn,
+  the words faded). Beside the deck's mouth (x 104..216), east of it: the way onto the deck is untouched. Not solid.
+  Nothing else NOW: no box, no barrier.
+- **The push** (Map28Blast 20388, tid 2910, a subclass of night.zs's NightFelled; args (2, 2914, 192, 2909)): the
+  plunger goes down with a click (switches/normbutn); 17 tics on, six charges go off 3 tics apart at the bents along
+  THEN's deck, alternately west and east of it (x 100 and 220; 8, 64, 64, 128, 128 and 184 north of the barrier's
+  line), 24 under the deck: Map28Boom, Doom's rocket explosion (MISL B, C, D, bright) and its sound weapons/rocklx.
+  With the first the cause is set (both decks fall as NightDeck has them: the lurch, the fall, splinters, crash, dust)
+  and the barrier is blown away: its mid textures, its blocking and its special go, eight splinters thrown. Words at
+  the blast: "The bridge goes down. / Forty years on, it is long gone." USE again: "The charges are spent. / Nothing
+  raises the bridge again." with the refusal sound (between the push and the blast a USE does nothing).
+  **They hurt nobody**: Map28Boom is not a missile and calls no A_Explode or RadiusAttack; it shows the sprite and
+  plays the sound, nothing more. The explosions are THEN only (NOW the bridge has simply been gone forty years).
+  The night lab NIGHT keeps NightFelled, its lever and its words as they were; night.zs got no hook for this.
+- `tools/puzzle28.py` was not changed for it (its words still say "the bridge's lever" for the move).
+
+### The music (`src/mapinfo.txt`, `src/zscript/map28.zs`, `src/zscript/then.zs`)
+
+Two pieces of the game's that no map had: **AJM_ENF4** where Doom's company is, AFTER, on the 15th (SIDE) and NOW;
+**AJM_ENS4** on the night of the 13th, THEN. MAP28's mapinfo names AJM_ENF4 (it was AJM_DEAD): NOW's, and AFTER's
+(then.zs plays NOW's piece AFTER when a level names none of its own). THEN's is named as the levels name theirs,
+`SetThenMusic` (Map28Rig, on its first tic). The 15th played THEN's piece in then.zs, for every level; so then.zs got
+the smallest change that leaves every other level's music as it is: a level may name a piece for SIDE,
+`AjarThenHandler.SetSideMusic(piece)` (Map28Rig: AJM_ENF4); with none named SIDE plays THEN's as before, in
+every other level. `musicPlaying` keeps the name of the piece last put on, for the tests. Between
+the 15th, AFTER and NOW the piece is the same and S_ChangeMusic leaves it playing; between them and the 13th it
+changes when he goes through, at once: a change of time is an event (PLAN.md, "Music": a change by place waits until
+the piece playing has had 30 seconds; he said of the time doors "not when I go through temp door - it's ok"), and
+MAP28 has no change by place. If the time doors are to wait too, that is a change of the rule for every level.
+- MODE 3: `musicAfter` (AFTER at the start, AJM_ENF4), `musicOnTheFifteenth` (AJM_ENF4), `musicOnTheThirteenth`
+  (AJM_ENS4), `musicNowAfterTheBay` (AJM_ENF4).
+
+### Departures from the brief, and why
+
+- Mend 3: the brief guessed image1 was taken low by the west steps; it was taken on the knoll at its west end (view
+  "west end 8 NOW" matches it). Besides the garden wall's sheet and the knoll's wood end, the pilaster (the hill's
+  west horizon closed on "the building's front" to 512) and the observatory's paper-thin west end over the lowered
+  wall were mended too: both were the same kind of thing and would have stood out once the sheet was gone.
+- Mend 6: the blasting box's plunger is a sprite on the box's top (it turns to the eye, a T-handle on its rod reads
+  the same from every side), not a part of the box's sector; the box itself is a body (top and three sides).
+  MODE 7's push stands at (76, 2384) THEN (SOUTH_X 64 became 76 in map28hilltest.zs: the box now takes the porch's
+  west part).
+- The music: changes of time are made at once (an event), not after 30 seconds; see the music above.
+- `tools/puzzle28.py` keeps the words "Pull the bridge's lever" for the move that is now the plunger (the model was not
+  to change; only the transit clock's winder went, by the brief's mend 4).
+
+### Tests (the full build of 2026-12-09, MAP28's wad swapped in after the last change of its map)
+
+    MAP28 3: AJARTEST returnDone=1 checks=86 failed=0 / AJARTEST levelExited=1
+    MAP28 4: AJARTEST returnDone=1 checks=24 failed=0
+    MAP28 5: AJARTEST returnDone=1 checks=14 failed=0
+    MAP28 7: AJARTEST returnDone=1 checks=45 failed=0
+    MAP28 9: AJARTEST returnDone=1 checks=21 failed=0 / AJARTEST levelExited=1
+    MAP28 10: AJARTEST returnDone=1 checks=42 failed=0
+    MAP28 6, 8, 11: AJARTEST returnDone=1 checks=0 failed=0
+    NIGHT 1..5: nightDone=1 checks=24 / 12 / 20 / 21 / 15, failed=0 each
+    QUARTER 1: AJARTEST quarterDone=1 checks=21 failed=0
+    MAP07 1: AJARTEST levelExited=1
+    MAP22 1: AJARTEST dayReturnDone=1 checks=106 failed=0 / AJARTEST levelExited=1
+    thingcheck map_return: 0 problems; itemcheck map_return: 0 problems
+    mapcheck map_return: 2828 sectors, 241 things, 66 monsters, 2 secret sectors, 11 problems (before: 2809, 220, 54,
+      3, 12): no new kind. Gone: the four SLOTs in the knoll's wood's mitred end. New: three SLOTs on the garden wall's
+      top strips at floor 152 (nobody reaches them: 152 up, no jumping), the plunger's WALL (a sprite on the box against
+      the stump), the stop switch's WALL now one (centred) instead of two.
+    tools/puzzle28.py: 3561 states; claims 1 (44 moves), 2, 3, 4 (all eight), 5a..5d, 7 PASS; 5e FAIL as before (288
+      states, harmless: YELLOW hung THEN in the fitters' bay, taken out again); far_take as before.
+    Every other map's wad byte for byte as main's package (65 maps, only MAP28's differs).
+
+On the way: MODE 7 found the blasting box's sides and the barrier facing away from the porch (a line is used from its
+front only; both now `playeruseback`), and Map28Voice's door check finding any sector for args[1] 0 (the rusted lever's
+and the barrier's words never came; now only the doors' voices, 1 and 3, ask whether their door is open).
+
+### Not tested
+
+- The look of the blast in play: MODE 7 counts the six explosions at THEN's deck and the barrier's removal, and MODE 8
+  shows the barrier gone and the splinters; no view catches a fireball in the air.
+- The music by ear: the tests read the piece's name (`musicPlaying`), not what is heard, nor how the change sounds at a
+  time door.
+- The backdrops were looked at from the places in MODE 8's "west end" views (`$S/glitch/`), both times; not from
+  every spot of the ravine's east half or the wreck.
+
+## MAP27: Vadim's second play notes of 2026-12-08 (built 2026-12-09)
+
+After the first notes' build ("Map27 looks much better now. Some remaining stuff, please fix") a second Google
+Doc, three notes, a screenshot under each (read whole, every picture looked at). Built in two tasks joined into
+one (`map27-bones-block`): the remains and the block by Claude on Opus, the door by Claude on Opus; the remains'
+tint, the review and these notes by the session.
+
+**His notes, his words, and what was done.**
+- *"After 10 years mastermind's courpse is still fresh?"* (the pocket AFTER behind the burst wall, RED open behind
+  it). `AjarGateBones` (`hinge.zs` HoleTick) was the mastermind's own last frame, fresh. The tenant lived and died
+  in the ten years between, so the remains are old: after.zs's tint for what lies dead years on AFTER
+  (`AjarDustAfter`: grey-brown, no blood). then.zs's paler `AjarDust` (The Chasm's old corpses) was tried first and
+  came out a pale blur in the lit pocket. MODE 21: `burstBonesOld`, 30 checks; HINGE MODE 22: 18. **Not built,
+  offered to him**: a mastermind killed on the eve in the hall leaves nothing in the hall AFTER (the wall is whole
+  then, the pocket not seen). The Chasm's old corpses keep the paler tint.
+- *"This still working in institute"* (the eve's canteen, id's block 25 lowered after USE). The first notes' round
+  left the block working on the eve as "the kitchen HOIST". **Inert on the eve**: its four lines have no special
+  (`map_vacant.eve_house`: `LIFTS` and `BLOCK25` alike; `EVE_LIFT_SECTORS` is empty), the floor stays at 240. The
+  HOIST stencil and its hazard edging are gone (`gfx_eve27.py` hoist, AJEVHO); the block wears the canteen's own
+  wall (`eve27.py` m1 only asserts it): a plain pier. AFTER it lowers as id made it. The parts check: the eve W 92
+  sectors (93), ST 48, HL 15, XA + XB + NR 11. MODE 4: `eveBlock25SouthInert`, `NorthInert`, `WestInert`,
+  `EastInert`, `afterBlock25By822`; 69 checks (65). MODE 9's view 79: the pier.
+- *"Thers's some issues with how this door opens and closes"* (doorway 1 AFTER from the yard: the night room's
+  door's old self there, id's BIGDOOR6, the doorway MOVED). He named no fault; MODE 25 (new: frames every 6 tics
+  of the rise and the fall from both sides, the sounds, a walk through, standing astride) showed four.
+  1. From the yard the view under the rising door was the doorway's own inside and the store behind it until the
+     door was 56 open, then it jumped to the night room; the same backwards as it shut.
+  2. From the night room the door was a still picture that vanished at 56 and came back below it; no movement,
+     and the door was heard only at the yard.
+  3. AJHB5 is 128 high and the yard's opening 112: the picture's top band was cut off.
+  4. A player astride the far face as the door shut was walled in.
+  **The mend** (`hinge.zs`, state MOVED; it holds for every moved door, the lab's too):
+  - A MOVED doorway's portal is on while its door is open at all (`AfterFrameFace`).
+  - The far face of a door hanging in another doorway j: where the sector behind it is **free** (`Free`: not the
+    live Doom door of a hinge doorway; the night room's door's stub, the leaves', a doorway's own door sector while
+    that doorway is sealed, empty or held) that sector is a **slave** of doorway j's door sector (`Slave`): as open
+    as the master each tic, the door's face on its upper, nothing across the face, the portal on while it is open,
+    Doom's door sounds there too as the master starts up or down; a body under it sends the master up again.
+    `Unslave` gives the sector back when the door hangs elsewhere.
+  - `FitTop`: a moved door's face is scaled to show its whole picture where that is taller than the opening.
+  - `MovedUse` (the worker's, found by HINGE MODE 3): GZDoom gives no USE to the special of a line that is a
+    portal, so with the portal on under 56 a USE at a shutting door went through and the door shut on. The press is
+    seen in the tic's command and given to the face's own special (the player in front of the face, facing it,
+    within use range, no other portal before it), for the doorway's face and for a slave far face (its lock and
+    "Ten years on its hinges" are said as before).
+  - **Not free, as before**: the Flip's GREEN side (far face 321, behind it doorway 1's door sector 44) while
+    doorway 1 is a live Doom door: a still picture until 56. Any far face whose back is a live doorway's door.
+  - Checks: MODE 25, 36 (24 of them failed before the mend). Seven checks that asserted the far face as a still
+    wall now assert a shut Doom door there (HINGE 3 `b13MovedState`, `b13ShutsItselfPortalOff`; HINGE 4
+    `a41LockedFromOwnRoom`; HINGE 10 `flipMovedAfter`, `flipAfterShutsItself`; MAP27 2 `afterDoorway1Moved`; MAP27
+    3 `afterD3NoCardRefusedFromTheStore`); HINGE 3 new `b13UseTurnsTheShuttingDoor`, 28 checks (27).
+  - **Weak still**: the slave is moved by the script a step each tic, with no interpolation, so from the night room
+    the door may look less smooth than from the yard at a high frame rate (ZScript has no call for a sector's
+    interpolation; a mover of the engine's own kept in step would be the way). MAP27 MODE 5's
+    `monsterFollowsThrough` (an imp's walk through doorway 1) failed once in four runs after the mend and passed
+    once on the base: a walk against time, not shown to be the mend's.
+
 ## MAP09: the hatch door in the fuse store (built 2026-12-09)
 
 Built by a worker on Opus in branch `map09-hatch`, from the session's brief and "MAP09: the hatch door's part
@@ -48399,8 +48781,12 @@ lines (the position lines left out) of each pair compared sorted.
   fresh monster must notice the player through the hatch within 350 tics: `h3ZombieFiresThroughIt` (three of five
   runs, both packages), `h3ImpFiresThroughIt` (once, main's), `h6ThiefHangsIt` (once, this branch's). When the
   zombie fails it has made no attack at all ("attacks while aiming 0"), which comes before the aim point that
-  hatch.zs's mend moves (and in the lab it moves by 0). **For the lab**: those three checks wait on monster
-  wandering and are flaky headless; their 350 tics may want widening.
+  hatch.zs's mend moves (and in the lab it moves by 0). **Mended for the two "fires" checks** (the session, the
+  same day, hatchtest.zs `Fires`): in the failing runs the monster had walked west in the cell, out of the view of
+  the hatch (x 808..862; in the passing ones x 940..1032), so it had nothing to fire at; the test now keeps it
+  where it was put, (976, 240). Three runs after: `passesDone=1 checks=78 failed=0` each, the zombie with 15 to
+  19 attacks, the imp with 9 to 12. **`h6ThiefHangsIt` is as it was** (a thief's walk against 420 tics; failed
+  once in eight runs): it may fail again, and a failure of it alone is not a break of the door.
 - No error lines in any run.
 
 ### What was found and mended on the way

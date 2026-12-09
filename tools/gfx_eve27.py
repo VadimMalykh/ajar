@@ -15,8 +15,6 @@ origin is the middle of its foot. `base` is how high its foot stands over the fl
 wall (a picture keeps its height on the wall): eve27.py hangs it there unless it says otherwise.
 
 Textures and a flat (the paint of the memorable rows and of the round hall's roof-light):
-  AJEVHO   192 by 256: the canteen's wall with HOIST stencilled on it and yellow and black edging at its foot (M1,
-           block 25's four faces, 192 each)
   AJEVD1   64 by 256: the pump room's wall with a depth scale, its figures and the red line (M2, the faces of the
            pool's piers toward the walk); AJEVD2 the same wall with the red line only (their other faces)
   AJEVSC   2048 by 256: the hall's wall (the gallery's) with a painted scale, a tick every 64 and a figure every 128,
@@ -32,7 +30,7 @@ import gfx_look17_4 as L4
 from gfx import Img, shade, text
 from gfx_bus import blend, mix
 from gfx_cinema import blot
-from gfx_look17_4 import (FRAME, INK, KHAKI, KHAKI_D, KHAKI_L, LINO, PALE, PAPER, RED, SHADOW, WOOD, WOOD_D, board,
+from gfx_look17_4 import (INK, KHAKI, KHAKI_D, KHAKI_L, LINO, PALE, PAPER, RED, SHADOW, WOOD, WOOD_D, board,
                           khaki_box, lines, paper, stencil, words)
 
 SPRS = ("AJEA", "AJEB", "AJEC", "AJED")
@@ -40,7 +38,6 @@ BRASS, BRASS_D, BRASS_L = (176, 140, 70), (110, 84, 40), (222, 192, 116)
 IRON = (58, 56, 50)
 GREEN = GI.IGREEN                       # the Institute's green enamel (84, 118, 98)
 STEEL = (150, 152, 146)
-YELLOW, BLACK = (214, 174, 40), (28, 26, 24)
 MAG, GRN = (255, 0, 255), (0, 255, 0)
 
 
@@ -757,25 +754,6 @@ def painted(key):
 
 
 # === the paint of the memorable rows and the roof-light =====================================================
-def hoist():
-    """AJEVHO (M1): the canteen's wall CA (look 3), 192 wide, HOIST stencilled large in the middle at eye height, a
-    pale plate under it KITCHEN HOIST, and yellow and black edging at its foot (the block's faces from the floor up)."""
-    base = GI.wall(3, "CA")
-    im = Img(192, 256)
-    for y in range(256):
-        for x in range(192):
-            im.px[y * 192 + x] = list(base.px[y * 64 + x % 64])
-    for y in range(240, 256):                                   # the edging: yellow and black, 16 high
-        for x in range(192):
-            im.set(x, y, YELLOW if (x + y) // 12 % 2 else BLACK)
-    im.rect(0, 238, 192, 240, shade(BLACK, 1.2))
-    stencil(im, "HOIST", 96 - 5 * 18 // 2 - 4, 150, RED, 3, seed=2901, wear=0.1)
-    im.rect(56, 176, 136, 192, PALE)
-    im.frame(56, 176, 136, 192, FRAME, 1)
-    words(im, "KITCHEN HOIST", 96, 181, INK, 1)
-    return im
-
-
 DEPTH_LINE = 112                # M2: the red line, this high over the pool's floor (the water at -8: 104 over the walk)
 
 
@@ -1423,7 +1401,6 @@ def make(out):
     for i, (key, _) in enumerate(art()):
         im, base = painted(key)
         out[f"sprites/{sprite_name(i)}.png"] = im.png(grab=(im.w // 2, im.h))
-    out["textures/AJEVHO.png"] = hoist().png()
     out["textures/AJEVD1.png"] = depth(True).png()
     out["textures/AJEVD2.png"] = depth(False).png()
     out["textures/AJEVSC.png"] = gallery_scale().png()

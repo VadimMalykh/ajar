@@ -28,7 +28,7 @@ import sys
 ROWS = [
     ("G1", "The porter's lodge", "the start room and its corridors: the porter's desk and key board, a notice board "
      "and bench, a fire point, the Institute's notices", (76, 77)),
-    ("G2", "The canteen", "the tall room: tables with their benches in two rows clear of the hoist, the serving "
+    ("G2", "The canteen", "the tall room: tables with their benches in two rows clear of block 25, the serving "
      "counter with its urn, the menu, pans, the rota", (78,)),
     ("G3", "The cistern", "the pool cave: the pump set, its pipes and the gauge board on the dry walk (the water as "
      "it is: FWATER1)", (80,)),
@@ -48,7 +48,8 @@ ROWS = [
     ("G12", "The boiler house", "the cellars: two boilers, the coal heap, drums, pipes, the workbench, the boiler "
      "house's notices", (101, 102)),
     ("G13", "The offices", "the exit's rooms: a desk, a coat stand, filing, the output chart", (103,)),
-    ("M1", "The kitchen hoist", "block 25: HOIST stencilled on its faces, yellow and black edging at its foot", (79,)),
+    ("M1", "A plain pier", "block 25: the canteen's own wall on its faces, nothing on them; it does not move on the eve",
+     (79,)),
     ("M2", "Depth marks", "the pool's piers: a scale with its figures, one red line at the same height on all", (81,)),
     ("M3", "The gallery's scale", "the yard's east wall: a tick every 64, a figure every 128, 0 at its north end",
      (85,)),
