@@ -82,9 +82,12 @@ def plate_strip(seed):
 
 def tag(c):
     """The pattern's plate: a paper tag pinned to the wall, the colour daubed on it, or a chip of bare wood."""
+    return tag_on(plate_strip(340 + c), c, 160 - 92, 160 - 44)    # 44 to 92 over the floor
+
+
+def tag_on(im, c, top, bot):
+    """The tag drawn on `im` (a strip 32 wide: the lab's stone, or a level's own wall) between rows top and bot."""
     rnd = random.Random(330 + c)
-    im = plate_strip(340 + c)
-    top, bot = 160 - 92, 160 - 44                                   # 44 to 92 over the floor
     im.rect(5, top + 4, 27, bot, shade(PAPER, 0.75))                # its shadow
     im.rect(4, top + 2, 26, bot - 2, PAPER)
     im.rect(4, top + 2, 26, top + 4, shade(PAPER, 0.85))
@@ -103,8 +106,11 @@ def tag(c):
 
 def bay_plate(c):
     """A bay's plate: brass, screwed to the wall, a little door on it in the colour (or bare wood)."""
-    im = plate_strip(350 + c)
-    top, bot = 160 - 100, 160 - 44                                  # 44 to 100 over the floor
+    return bay_on(plate_strip(350 + c), c, 160 - 100, 160 - 44)    # 44 to 100 over the floor
+
+
+def bay_on(im, c, top, bot):
+    """The bay's plate drawn on `im` (a strip 32 wide) between rows top and bot (56 apart: its little door's size)."""
     im.rect(3, top + 1, 30, bot + 1, shade(BRASS, 0.5))
     im.rect(2, top, 29, bot, BRASS)
     im.frame(2, top, 29, bot, shade(BRASS, 0.72), 2)

@@ -1747,6 +1747,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP26") return;     // and MAP26 (map26.zs, Map26Test)
 		if (level.mapname ~== "HINGE") return;     // and the hinge lab (hingetest.zs)
 		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
+		if (level.mapname ~== "MAP29") return;     // and MAP29 (map29test.zs, Map29Test: its modes 1 to 4 and 10 to 16)
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)

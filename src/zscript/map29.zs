@@ -21,6 +21,11 @@
 // music is MAP22's fight; from COMPANY tics on the turn's company is due (ajar.zs AmbushTick cause 69, CompanyDue: the
 // first wave comes a moment after, the others by their `after`).
 // MorningHasCome(): the morning has come (a later stage asks).
+// Stage 2, the night's work (tools/map_secondfix.py THE NIGHT'S WORK; the door rules are the fitter's lab's, fitter.zs):
+//   * Map29Sheet (20575): the fitters' works order pinned over the fitters' bench in the fitting shop (a wall sprite,
+//     AJ2VA0, a third of its size); its words on USE come from a Map29Voice with args[0] 1 (tid 2997).
+//   * Map29Stop (20574): the stop's post in the square with its clock (look 1's, as MAP28's AjarTownStand args[0] 5),
+//     its face going with the level's clocks: 23.50 through the night, 11.45 from the morning (sprites AJ2J, AJ2N).
 
 class Map29Clock : Actor
 {
@@ -76,8 +81,45 @@ class Map29Voice : Actor
 	override void Activate(Actor activator)
 	{
 		let m = Map29.Get();
-		if (m) m.UseLock(activator);
+		if (!m) return;
+		if (args[0] == 1) m.Say(Map29.SHEET_WORDS);           // the fitters' works order
+		else m.UseLock(activator);                             // the strongroom door
 	}
+}
+
+// the fitters' works order on the wall over the fitters' bench (gfx_secondfix.order_sheet: 192 by 130, a third of it)
+class Map29Sheet : Actor
+{
+	Default { Radius 4; Height 8; Scale 0.3333; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States { Spawn: AJ2V A -1; Stop; }
+}
+
+// the stop's post in the square, its clock as the level's: frame k shows Map29.MinuteOf(k) (gfx_secondfix.stop_faces)
+class Map29Stop : AjarTownDecor
+{
+	int step;
+	Default { Height 100; }
+	States
+	{
+	Spawn:
+		AJ2J A -1;
+		Stop;
+	Load:                      // only so that these sprites are loaded
+		AJ2N A 0;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		Show(0);
+	}
+	void Show(int k)
+	{
+		step = clamp(k, 0, Map29.STEPS - 1);
+		sprite = GetSpriteIndex(step < 26 ? 'AJ2J' : 'AJ2N');
+		frame = step % 26;
+	}
+	int Minute() { return Map29.MinuteOf(step); }
 }
 
 class Map29Leaf : Actor
@@ -127,6 +169,7 @@ class Map29 : EventHandler
 	const NIGHT_STOP = "AJ29NT";
 	const NIGHT_STOP_LIGHT = 200;
 	const TURN_WORDS = "The line runs to the same stop, forty years on.\nSomething is coming the other way.";     // MAP22's
+	const SHEET_WORDS = "The fitters' sheet: three lines for the safe deposit.\nGallery to shop, plain. Hall to gallery, blue.\nLobby to hall, red.";
 
 	bool morning;              // the morning has come (MorningHasCome)
 	int waitFrom;              // the tic the wait began; -1 not yet
@@ -135,6 +178,7 @@ class Map29 : EventHandler
 	bool skyChanged, gateDown;
 	int blindsUp, lampsOut;
 	Array<Map29Clock> clocks;
+	Map29Stop post;            // the stop's post in the square (stage 2)
 	Array<int> outdoor, nightLight;
 	Array<Actor> lamps;
 	Array<int> lampAt;
@@ -192,7 +236,10 @@ class Map29 : EventHandler
 		let fi = ThinkerIterator.Create("Map29Leaf");
 		leaf = Map29Leaf(fi.Next());
 		let vi = ThinkerIterator.Create("Map29Voice");
-		voice = Actor(vi.Next());
+		Actor v;
+		while (v = Actor(vi.Next())) if (v.args[0] == 0) voice = v;          // the strongroom door's (1: the works order)
+		let pi = ThinkerIterator.Create("Map29Stop");
+		post = Map29Stop(pi.Next());
 	}
 
 	// --- the bench and the strongroom door -------------------------------------------------------------------------
@@ -256,6 +303,7 @@ class Map29 : EventHandler
 			level.sectors[outdoor[i]].SetLightLevel(int(nightLight[i] + (DAY - nightLight[i]) * f + 0.5));
 		if (t >= SKY_AT) ChangeSky();
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i]) clocks[i].Show(min(t, WAIT) * (STEPS - 1) / WAIT);
+		if (post) post.Show(min(t, WAIT) * (STEPS - 1) / WAIT);
 		for (int i = 0; i < lamps.Size(); i++) if (lamps[i] && t >= lampAt[i]) LampOut(i);
 		while (blindsUp < blinds.Size() && t >= BLINDS_AT + blindsUp * BLINDS_EACH) BlindUp(blindsUp++);
 		if (t >= WAIT) EndWait();
@@ -294,6 +342,7 @@ class Map29 : EventHandler
 		morning = true;
 		turnAt = level.maptime;
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i]) clocks[i].Show(STEPS - 1);
+		if (post) post.Show(STEPS - 1);
 		for (int i = 0; i < outdoor.Size(); i++) level.sectors[outdoor[i]].SetLightLevel(DAY);
 		ChangeSky();
 		for (int i = 0; i < lamps.Size(); i++) LampOut(i);

@@ -31,6 +31,22 @@ The morning (stage 1: src/zscript/map29.zs):
                     the niche (its mouth 40..120 over the ground)
   textures/AJ29SP   the dock's opened crate, its face 64 by 48: planks (as AJWOOD), SPORTING / DEPT stencilled
   flats/AJ29CO      the same crate opened, from above: straw and paper in it, the lid gone
+
+The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S WORK; the lab's drawings, gfx_fitter):
+  textures/AJ29P<c><w>  a pattern's tag (gfx_fitter.tag_on: a paper tag, the colour daubed on it, or a chip of bare
+                    wood) on a strip 32 wide of this level's own wall <w>: S the fitting shop's (MAP08's showroom wall,
+                    over the end of the bench at the pattern: 128 high, the tag 44..92 over the shop's floor), H the
+                    hall's (MAP01's, 336) and G the gallery's (176), the tag on the dado at 16..60 over the floor
+  textures/AJ29B<c><w>  a bay's plate (gfx_fitter.bay_on: brass, a little door on it in the colour, or bare wood) on
+                    the same strips: G the gallery, H the hall, L the lobby (the hall's wall), on the dado at 8..64
+  textures/AJ29PR   the two piers on the safe deposit's front (behind the hall's pattern and the gallery's bay): AJ29SF
+                    without its windows
+  textures/AJ29RK   the fitters' rack in the lobby, a stand's front between two posts, 64 by 72: a padded rail on two
+                    brackets and a kick rail at the foot (a mid texture; ajarmap.stand's rail, as AJNSTR is the lab's)
+  sprites/AJ2VA0    the fitters' works order, typed, pinned over the fitters' bench in the fitting shop: a wall sprite
+                    (map29.zs Map29Sheet) drawn at three times its size and scaled to 64 by 43
+  sprites AJ2J, AJ2N  the stop's post in the square with its clock (gfx_look22_1.s_stand, look 1's, as MAP28's AJJSE0)
+                    at each minute of STEPS: AJ2J A..Z the first 26, AJ2N A.. the rest (map29.zs Map29Stop)
 """
 import random
 
@@ -40,6 +56,8 @@ from gfx import Img, shade, text, DIGITS
 DIGITS.setdefault("X", ("10001", "01010", "00100", "01010", "10001"))     # as gfx_cinema's
 DIGITS.setdefault("K", ("10001", "10010", "11100", "10010", "10001"))
 DIGITS.setdefault(".", ("000", "000", "000", "000", "010"))
+DIGITS.setdefault("W", ("10001", "10001", "10101", "11011", "10001"))
+DIGITS.setdefault(",", ("000", "000", "000", "010", "100"))
 
 # The minutes a clock of the morning shows, in order (src/zscript/map29.zs Map29.MinuteOf): 23.50, the night's, then
 # from 0.00 to 11.45 every quarter of an hour, the wait on the bench
@@ -55,7 +73,7 @@ BROWN = (86, 56, 34)
 IVORY = (232, 224, 200)
 
 
-def front():
+def front(windows=True):
     im = Img(64, 640, STONE)
     im.noise(6, 2901)
     rnd = random.Random(2902)
@@ -70,6 +88,8 @@ def front():
     im.rect(0, 14, 64, 18, shade(STONE, 0.78))
     im.rect(0, 18, 64, 24, shade(STONE, 0.5))
     # a tall narrow window in each 64: dark glass, iron bars, a stone surround and sill (182..290 over the pavement)
+    if not windows:
+        return plinth(im)
     im.rect(18, 214, 46, 334, shade(STONE, 1.1))
     im.rect(22, 220, 42, 326, (26, 30, 38))
     for y in range(220, 326):
@@ -81,6 +101,10 @@ def front():
         im.rect(22, y, 42, y + 2, IRON)
     im.rect(14, 334, 50, 342, shade(STONE, 1.15))
     im.rect(14, 342, 50, 344, shade(STONE, 0.55))
+    return plinth(im)
+
+
+def plinth(im):
     im.rect(0, 470, 64, 640, GRANITE)                                  # the plinth
     im.noise(5, 2903)
     im.rect(0, 470, 64, 474, shade(GRANITE, 1.3))
@@ -212,6 +236,7 @@ def first_aid():
 
 def make(out):
     out["textures/AJ29SF.png"] = front().png()
+    out["textures/AJ29PR.png"] = front(windows=False).png()            # the piers (stage 2), the same stone, no window
     out["textures/AJ29S1.png"] = sign(["SAFE DEPOSIT"], 128, BLACK, GILT, 2911).png()
     out["textures/AJ29S2.png"] = sign(["TELEPHONE", "EXCHANGE"], 64, BROWN, IVORY, 2912).png()
 
@@ -319,3 +344,141 @@ def make(out):
     for x in (6, 30, 56):
         im.rect(x, 1, x + 3, 7, (60, 44, 34))
     out["sprites/AJ2EA0.png"] = im.png(grab=(32, 4))
+    make_night(out)
+
+
+# --- the night's work (stage 2) -----------------------------------------------------------------------------------
+TYPE = (34, 34, 50)                     # a typewriter's ribbon (as gfx_look22_3.TYPE)
+SHEET = (240, 236, 222)
+
+
+def strip(wall, rows):
+    """A strip 32 wide of a wall picture 64 wide (`wall`: an Img), its rows `rows` (a range)."""
+    im = Img(32, len(rows))
+    im.px = [list(wall.px[y * 64 + x]) for y in rows for x in range(32)]
+    return im
+
+
+def walls():
+    """This level's walls where its plates hang: the hall's (AJHW2, 336), the gallery's (AJHS2, 176: its top 76 rows
+    over its bottom 100, as gfx.hall_walls makes it) and the fitting shop's (MAP08's showroom, AJ8SH<look>)."""
+    import os
+    import gfx_store
+    hall = gfx.hall_walls({})[2][0]
+    gallery = Img(64, 176)
+    gallery.px = [list(p) for p in hall.px[:76 * 64]] + [list(p) for p in hall.px[(336 - 100) * 64:]]
+    shop = gfx_store.showroom((os.environ.get("AJAR_STORE") or "3").replace("0", ""))
+    return hall, gallery, shop
+
+
+def plates(out):
+    import gfx_fitter as GF
+    hall, gallery, shop = walls()
+    # the patterns' tags: the shop's (plain) over the bench's end, 44..92 over the floor (12..60 over the bench at 32)
+    out["textures/AJ29P0S.png"] = GF.tag_on(strip(shop, range(128)), 0, 128 - 60, 128 - 12).png()
+    out["textures/AJ29P1H.png"] = GF.tag_on(strip(hall, range(336)), 1, 336 - 62, 336 - 14).png()
+    out["textures/AJ29P2G.png"] = GF.tag_on(strip(gallery, range(176)), 2, 176 - 62, 176 - 14).png()
+    # the bays' plates, on the dado
+    out["textures/AJ29B0G.png"] = GF.bay_on(strip(gallery, range(176)), 0, 176 - 64, 176 - 8).png()
+    out["textures/AJ29B2H.png"] = GF.bay_on(strip(hall, range(336)), 2, 336 - 64, 336 - 8).png()
+    out["textures/AJ29B1L.png"] = GF.bay_on(strip(hall, range(336)), 1, 336 - 64, 336 - 8).png()
+
+
+def rack_front():
+    """A stand of the fitters' rack between two posts, 64 by 72 (row 0 at 72 over the floor): a padded rail on two
+    brackets from the posts, at 56..64 (as AJNSTR's), and a kick rail at the foot, where a door's foot stands."""
+    import gfx_night as GN
+    im = Img(64, 72, (0, 0, 0, 0))
+    wood = GN.WOOD
+    im.rect(0, 8, 64, 14, shade(wood, 1.1))                            # the rail
+    im.rect(0, 6, 64, 9, GN.PAD)                                       # its felt pad
+    im.rect(0, 14, 64, 15, shade(wood, 0.6))
+    for x0 in (0, 58):                                                 # the brackets on the posts
+        im.rect(x0, 8, x0 + 6, 26, shade(wood, 0.8))
+        im.rect(x0 + (0 if x0 else 5), 8, x0 + (1 if x0 else 6), 26, shade(wood, 0.55))
+    im.rect(0, 62, 64, 72, shade(wood, 0.95))                          # the kick rail
+    im.rect(0, 62, 64, 63, shade(wood, 1.2))
+    im.rect(0, 71, 64, 72, shade(wood, 0.6))
+    return im
+
+
+ORDER = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "THREE LINES, BEFORE THE 14TH",
+         ("GALLERY TO SHOP", "PLAIN"), ("HALL TO GALLERY", "BLUE"), ("LOBBY TO HALL", "RED"),
+         "A BLANK IS CUT AT ITS PATTERN", "AND HUNG IN ITS BAY"]
+SHEET_SCALE = 1 / 3                     # (map29.zs Map29Sheet): 192 by 130 drawn, 64 by 43 on the wall
+
+
+def typed(im, s, x, y, seed, scale=1):
+    """s typed at (x, y): every letter struck a little harder or softer."""
+    rnd = random.Random(seed)
+    for n, ch in enumerate(s):
+        if ch == " ":
+            continue
+        f = rnd.uniform(0.0, 0.35)
+        c = tuple(int(a + (b - a) * f) for a, b in zip(TYPE, SHEET))
+        gfx.digit(im, ch, x + n * 6 * scale, y + rnd.choice((0, 0, 0, 1)) * (scale == 1), c, scale)
+
+
+def order_sheet():
+    """The fitters' works order: a typed sheet, two drawing pins, the Institute's round stamp in violet."""
+    W, H = 192, 130
+    im = Img(W, H, (0, 0, 0, 0))
+    im.rect(0, 0, W - 3, H - 3, SHEET)
+    im.noise(3, 2981)
+    for x in range(0, W - 3):                                          # the paper's edge, a little grey
+        im.set(x, 0, shade(SHEET, 0.86))
+        im.set(x, H - 4, shade(SHEET, 0.8))
+    for y in range(0, H - 3):
+        im.set(0, y, shade(SHEET, 0.86))
+        im.set(W - 4, y, shade(SHEET, 0.8))
+    for x, y in ((8, 6), (W - 12, 6)):                                 # drawing pins
+        im.disc(x, y, 3, (196, 160, 64))
+        im.set(x - 1, y - 1, (240, 220, 150))
+
+    def centred(s, y, seed, scale=1):
+        typed(im, s, (W - 3 - (len(s) * 6 - 1) * scale) // 2, y, seed, scale)
+
+    y = 9
+    centred(ORDER[0], y, 1)
+    y += 9
+    centred(ORDER[1], y, 2, 2)
+    y += 14
+    im.rect(20, y, W - 23, y + 1, TYPE)                                # a typed rule
+    y += 5
+    for k, line in enumerate(ORDER[2:]):
+        if isinstance(line, tuple):
+            typed(im, line[0], 12, y, 10 + k)
+            typed(im, line[1], W - 3 - 12 - (len(line[1]) * 6 - 1), y, 20 + k)
+            for x in range(12 + len(line[0]) * 6 + 2, W - 3 - 14 - len(line[1]) * 6, 4):   # a dotted leader
+                im.set(x, y + 4, shade(TYPE, 1.6))
+        else:
+            centred(line, y, 10 + k)
+        y += 9 if k not in (1, 4) else 13
+    sx, sy = W - 30, H - 22                                            # the stamp, struck askew
+    violet = (86, 66, 150)
+    import math
+    for yy in range(sy - 15, sy + 16):
+        for xx in range(sx - 15, sx + 16):
+            d = math.hypot(xx + 0.5 - sx, yy + 0.5 - sy)
+            if 12 <= d <= 14 or 8.5 <= d <= 9.5:
+                p = im.px[yy * W + xx]
+                if len(p) == 4 and p[3] > 200:
+                    im.set(xx, yy, tuple(int(a * 0.45 + b * 0.55) for a, b in zip(p[:3], violet)))
+    return im
+
+
+def stop_faces(out):
+    """The stop's post in the square (look 1's, as MAP28 draws it THEN: AJJSE0) at each minute of STEPS."""
+    import gfx_look22
+    look1 = gfx_look22.module(1)
+    for k, v in enumerate(STEPS):
+        name = "AJ2J" if k < 26 else "AJ2N"
+        im, grab = look1.s_stand(hm=(v // 60, v % 60))
+        out[f"sprites/{name}{chr(65 + k % 26)}0.png"] = im.png(grab=grab)
+
+
+def make_night(out):
+    plates(out)
+    out["textures/AJ29RK.png"] = rack_front().png()
+    out["sprites/AJ2VA0.png"] = order_sheet().png(grab=(96, 130))
+    stop_faces(out)

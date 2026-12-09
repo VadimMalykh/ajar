@@ -81,17 +81,22 @@ Night and day: every sector under the open sky has OUTDOOR_TAG (or it among its 
 the street's, the square's, the dock's, the yard's) has the thing id LAMP_TID. Sky AJ7SKY, music AJM_ENS4
 (src/mapinfo.txt), the night's light as MAP28's square (144, the lamps' pools as MAP10's).
 
-Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squeezes), DOOR4_BACK 2993, GATE_ID 2994;
-sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992; thing ids LAMP_TID 2991, BENCH_TID 2995, VOICE_TID 2996. No PUZZLE yet.
+Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squeezes), DOOR4_BACK 2993, GATE_ID 2994,
+the patterns 150, 151, 152 and the bays 104, 102, 105 (stage 2); sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992; thing
+ids LAMP_TID 2991, BENCH_TID 2995, VOICE_TID 2996, SHEET_TID 2997, the stands 301, 302, 303 (stage 2). PUZZLE: stage 2.
 
 Stage 1, the morning (THE MORNING below; src/zscript/map29.zs): VIOLET leans in the vault behind the time lock; three
 clocks stand at 23.50; USE at the bench twice and the night goes in ten seconds (the light up to MAP22's day, its sky,
 the clocks' hands, the lamps out, bus 10's blinds up); at 11.45 the strongroom door opens and the clocked door is hung
 in door 4 (the turn); two seconds on the gate comes down and the first of three waves walks out of the bus. Taking
 VIOLET brings MAP01's own company at MAP01's places and more on the way back.
+
+Stage 2, the night's work (THE NIGHT'S WORK below; the fitter's lab's rules, src/zscript/fitter.zs): three blanks in the
+fitting shop's rack, three patterns, three bays, the fitters' rack of three stands in the lobby, the works order over the
+fitters' bench; PUZZLE. The stop's clock in the square goes with the level's clocks (map29.zs Map29Stop).
 """
 import ajarmap
-from ajarmap import VIOLET
+from ajarmap import VIOLET, RED, BLUE, PLAIN_DOOR
 from udmf import Map, rect, MONSTERS
 import budget
 import map_return_square as SQ
@@ -105,6 +110,7 @@ m = Map()
 MEASURE = []
 
 OUTDOOR_TAG, LAMP_TID, VAULT_DOOR_TAG = 2990, 2991, 2992
+STOP_T = 20574                          # map29.zs Map29Stop: the stop's post in the square, its clock as the level's
 LAMP = 2028
 NIGHT_LIGHT = 144                       # MAP28's square at night (map_return_depot.LIGHT["lane"])
 SKY_TOP = 512                           # the street's sky: every outdoor place but the square is open to 512
@@ -127,7 +133,7 @@ SIGN_SD, SIGN_EX = "AJ29S1", "AJ29S2"   # SAFE DEPOSIT, TELEPHONE EXCHANGE (gfx_
 GREAT_OUT, GREAT_IN = "AJ29GO", "AJ29GI"
 CLOCK_FACE, GANGWAY = "AJ29CK", "AJ29GW"
 SOFFIT = SQ.SOFFIT
-m.align |= gfx_store.aligned(H8.LOOK) | gfx_store.ALWAYS | gfx_exchange.aligned("1") | {FACADE}
+m.align |= gfx_store.aligned(H8.LOOK) | gfx_store.ALWAYS | gfx_exchange.aligned("1") | {FACADE, "AJ29PR"}
 
 PICKUPS = set(budget.AMMO) | set(budget.HEAL) | set(budget.ARM) | set(budget.WEAP) | {83, 2022, 2024, 2025, 2026, 2045,
                                                                                        5, 6, 13, 38, 39, 40}
@@ -343,7 +349,7 @@ def square():
         m.thing(*Z(p), LAMP, id=LAMP_TID)
     for kind, x, y in SQ.SPOTS:
         m.thing(*Z((x, y)), SQ.DECOR[kind], angle=0, args=(1,))
-    m.thing(*Z(SQ.STOP_POST), SQ.DECOR["stand"], angle=0, args=(SQ.STAND_AT_2345,))
+    m.thing(*Z(SQ.STOP_POST), STOP_T, angle=0, args=(1,))              # (MAP28's stand at 23.45; here the level's time)
 
 
 square()
@@ -367,6 +373,12 @@ SD_FRONT = 2480                         # the safe deposit's stone front (its ha
 SD_N = SD[1] + 832                      # the north end of its frontage (the gallery's north wall)
 PORCH = (2400, SD[1] + 48, SD_FRONT, SD[1] + 272)
 CLOCK_POST = (2360, 40, 2376, 56)       # the street clock's post by the gate's east end (stage 1: THE MORNING)
+# Two piers on the safe deposit's front, 40 deep: behind the hall's pattern (SD y 288..352) and the gallery's bay (704..768)
+# the wall is only 16 thick, and a portal's stub needs 32 or more (ajarmap.pattern, bay: stub=). A pier is a body to
+# the sky (PIER_STONE, the front without its windows), hollow where the stub is: (y1, y2) its north and south ends.
+PIERS = [(SD[1] + 280, SD[1] + 360), (SD[1] + 696, SD[1] + 776)]
+PIER_X = 2440                           # its street face; the stub behind it from 2448 to the hall's wall at SD[0]
+PIER_STONE = "AJ29PR"
 CLOCK_POST_H = 112
 
 
@@ -389,9 +401,18 @@ def street():
         floor=PAVE, light=LT, ftex=SLABS, side=KERB, wall=HOUSES_W, **OPEN)
     # the safe deposit's pavement, wider, and its porch
     box = (EF, STREET_S, SD_FRONT, SD_N)
+    body = dict(floor=SKY_TOP, ftex="AJTRIMF", side=PIER_STONE)
+    piers = []
+    for y1, y2 in PIERS:
+        piers += [((PIER_X, y1, PIER_X + 8, y2), body), ((PIER_X + 8, y1, SD_FRONT, y1 + 8), body),
+                  ((PIER_X + 8, y2 - 8, SD_FRONT, y2), body), ((PIER_X + 8, y1 + 8, SD_FRONT, y2 - 8), dict(d_hole=1))]
+    first = len(m.sectors)
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
-        (PORCH, dict(ceil=128, ctex=SOFFIT, light=LT + 30))],
+        (PORCH, dict(ceil=128, ctex=SOFFIT, light=LT + 30))] + piers,
         floor=PAVE, light=LT, ftex=SLABS, wall=FACADE, **OPEN)
+    for i in range(len(m.sectors) - 1, first - 1, -1):                 # the piers' hollows: the stubs' places
+        if m.sectors[i].get("d_hole"):
+            del m.sectors[i], m.polys[i]
     for p in STREET_LAMPS:
         m.thing(*p, LAMP, id=LAMP_TID)
     m.thing(START["x"], START["y"], 1, angle=START["angle"])
@@ -427,6 +448,11 @@ DOCK_DOOR = (-688, -560)                # its y, in the street's west front (x 1
 SHOP_DOOR = ((1072, -624), (1088, -528))
 RACK = [dict(x=1040, y=y, angle=180) for y in (-1024, -928, -832)]       # three door places on its east wall
 PATTERN_SHOP = ((984, -400), (1048, -400))
+SHOP_WALL = f"AJ8SH{H8.LOOK}"
+# the fitters' bench (stage 2): a short bench against the east wall between the rack and the doorway from the dock,
+# the works order pinned on the wall over it (map29.zs Map29Sheet, gfx_secondfix AJ2VA0), what it says on USE
+FITTERS_BENCH = (1040, -752, 1072, -640)
+SHEET = dict(x=1071, y=-696, angle=180, height=10)      # (over the bench's top at 32: 42..85 over the floor)
 
 
 def store():
@@ -459,7 +485,8 @@ def store():
     m.sector(rect(a1, b1, a2, b2), floor=0, ceil=128, light=130, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
     over((a2, b1), (a2, b2), "AJ8K3")
     over((a1, b1), (a1, b2), "AJ8SH3", both=True)
-    cut_line(*PATTERN_SHOP)                                             # (bare: a later stage hangs the pattern here)
+    # the fitters' bench: 32 high (as MAP08's benches), against the east wall
+    carve(fs, FITTERS_BENCH, [(FITTERS_BENCH, dict(floor=32, ftex="AJ8WD3", side="AJ8WD3"))])
     # the front: dark show windows either side of the trade entrance
     front(WF, -1264, y1, STORE, windows=(-1216, -1088, -960, -832), win=STORE_WIN)
     front(WF, y2, FORE_S, STORE, windows=(-448, -320), win=STORE_WIN)
@@ -610,7 +637,9 @@ WELL_STAIR = dict(x=(960, 1024), y=(160, 416), landing=(416, 512))     # MAP01's
 VAULT_DOOR = (sdp(1296, 256), sdp(1296, 384))
 VAULT = (1312, 160, 1632, 480)
 VIOLET_LEANS = dict(x=sdp(1618, 0)[0], y=sdp(0, 320)[1], angle=180)
-LOBBY_RACK = [dict(x=sdp(x, 0)[0], y=sdp(0, 612)[1], angle=270) for x in (1072, 1152, 1232)]   # facing south
+RACK_POSTS = (1024, 1104, 1184, 1264)   # MAP01's x of the fitters' rack's four posts (16 wide, 40 deep, 72 high)
+STANDS = (301, 302, 303)                # the rack's three stands (ajarmap.stand; fitter.zs AjarFitterStand), west to east
+LOBBY_RACK = [dict(tid=t, a=sdp(x + 16, 640), b=sdp(x + 80, 640)) for t, x in zip(STANDS, RACK_POSTS)]  # their rails
 LANTERN = (448, 848, 688, 1024)
 LIP = (480, 832, 656, 848)
 SERVICE_SQUEEZE = (sdp(704, 0), sdp(752, 0))
@@ -642,8 +671,6 @@ def safe_deposit():
         m.sector(R(x, -32, x + 64, 0), floor=32, ceil=112, light=255, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
         m.thing(*P(x + 32, -16), 35)
         m.line(P(x, 0), P(x + 64, 0), upper=LOOK1["wall"], lower=LOOK1["wall"], dontpegtop=True, dontpegbottom=True)
-    cut_line(*PATTERN_HALL)
-    cut_line(*BAY_HALL)
     cut_line(*GREAT_DOORS, mid=GREAT_IN, exact=True)
     ajarmap.squeeze(m, P(-16, 208), P(-16, 256), (1, 0), PAVE)            # the wicket: empty hands only
     m.line(P(0, 208), P(0, 256), upper=LOOK1["wall"], dontpegtop=True)
@@ -680,15 +707,13 @@ def safe_deposit():
     # the lobby's edge over the well: railed but for the stair's landing; the gangway raised on end at y 256..384
     rails(((1024, 0), (1024, 256)), ((1024, 384), (1024, 416)), ((1024, 512), (1024, 640)))
     gang = dict(floor=256, ftex="AJSTEEL", side=GANGWAY, light=190)
-    # the fitters' rack on the north wall: a low rail in the wall's foot, four posts, three bays between them
+    # the fitters' rack on the north wall: four posts, three stands between them (THE NIGHT'S WORK: ajarmap.stand)
     wood = dict(ftex="AJWOOD", side="AJWOOD")
     carve(first, (1024 + X, 256 + Y, 1280 + X, 640 + Y),
-          [((1024 + X, 256 + Y, 1040 + X, 384 + Y), gang),
-           ((1024 + X, 624 + Y, 1280 + X, 640 + Y), dict(wood, floor=24))] +
-          [((x + X, 600 + Y, x + 16 + X, 640 + Y), dict(wood, floor=72)) for x in (1024, 1104, 1184, 1264)], last)
+          [((1024 + X, 256 + Y, 1040 + X, 384 + Y), gang)] +
+          [((x + X, 600 + Y, x + 16 + X, 640 + Y), dict(wood, floor=72)) for x in RACK_POSTS], last)
     m.line(P(1024, 256), P(1024, 384), lower=GANGWAY)
     m.line(P(1040, 256), P(1040, 384), lower=GANGWAY)
-    cut_line(*BAY_LEDGE)
     # --- the strongroom door: a reveal 16 deep under the clock, the steel door (VAULT_DOOR_TAG), the vault
     m.sector(R(1280, 256, 1296, 384), floor=0, ceil=128, light=180, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
     m.line(P(1280, 256), P(1280, 384), upper=CLOCK_FACE, exact=True)
@@ -700,8 +725,6 @@ def safe_deposit():
     ajarmap.room(m, xs([0, 352, 416, 768]), ys([640, 704, 768, 832]), lambda i, j: i == 1 or (i == 0 and j == 1),
                  floor=160, ceil=TALL - 16, light=200, **dict(LOOK1, wall=f"AJHS{H1.HALL}", side=f"AJHF{H1.HALL}"))
     rails(((0, 640), (320, 640)), ((448, 640), (768, 640)))
-    cut_line(*PATTERN_GALLERY)
-    cut_line(*BAY_GALLERY)
     # --- the lantern: floor 256, glazed, open to the gallery by its lip (a drop of 96); its stair up to the roof
     lx1, ly1_, lx2, ly2_ = LANTERN
     m.sector(R(*LANTERN), floor=256, ceil=ROOF + 128, ctex="AJ8XI", light=170, wall=f"AJHS{H1.HALL}",
@@ -833,6 +856,82 @@ def morning():
 
 
 morning()
+
+
+# =================================================================================================================
+# THE NIGHT'S WORK (stage 2): the door puzzle, the fitter's lab's (tools/map_fitter.py, src/zscript/fitter.zs) in this
+# level's own places. Three blanks lean in the fitting shop's rack; a blank is cut at a pattern (where nothing hangs) and
+# hung in a bay (which takes only its plate's door, and VIOLET); the fitters' rack in the lobby has three door stands.
+#   patterns  150 the fitting shop's north wall (plain), 152 the gallery's north wall (BLUE), 151 the hall's west wall (RED)
+#   bays      104 the gallery's west wall (plain), 102 the hall's south wall (BLUE), 105 the lobby's south wall (RED)
+#   stands    301, 302, 303 the fitters' rack on the lobby's north wall, between its four posts
+# The three lines: GALLERY TO SHOP (BLANK cut at 150, hung in 104), HALL TO GALLERY (cut at 152, hung in 102), LOBBY TO
+# HALL (cut at 151, hung in 105): out of the safe deposit with a door (VIOLET) only by them. The fitters' works order
+# says so, pinned over the fitters' bench by the shop's rack (Map29Sheet; USE: its Map29Voice, args[0] 1).
+# =================================================================================================================
+BLANK1, BLANK2, BLANK3 = ajarmap.BLANKS
+SHEET_T, SHEET_TID = 20575, 2997        # map29.zs Map29Sheet; the sheet's voice (Map29Voice, tid SHEET_TID, args[0] 1)
+HALL_WALL, GALLERY_WALL = LOOK1["wall"], f"AJHS{H1.HALL}"
+RACK_LOOK = dict(light=190, wall="AJWOOD", ftex="AJWOOD", ctex="AJWOOD")    # a stand's notch: the rack's boarded back
+
+
+def night_work():
+    for spot, kind in zip(RACK, ajarmap.BLANKS):                       # BLANK I, II, III in the shop's rack
+        m.thing(spot["x"], spot["y"], ajarmap.DOOR_T, angle=spot["angle"], args=(0, kind, 0, 0))
+    # the patterns: the slate set into the wall, its lintel the room's wall laid from the ceiling, the tag beside it
+    for (a, b), out, floor, tid, colour, wall, side, tex, stub in (
+            (PATTERN_SHOP, (0, 1), 0, 150, None, SHOP_WALL, -1, "AJ29P0S", ajarmap.STUB),     # (tag over the bench's end)
+            (PATTERN_GALLERY, (0, 1), 160, 152, BLUE, GALLERY_WALL, 1, "AJ29P2G", ajarmap.STUB),
+            (PATTERN_HALL, (-1, 0), 0, 151, RED, HALL_WALL, -1, "AJ29P1H", 40)):                 # (a pier behind it)
+        ajarmap.pattern(m, a, b, out, floor, tid, colour, wall=wall, plate=side, plate_tex=tex, stub=stub)
+        m.line(a, b, dontpegtop=True)
+    # the bays: frames, their brass plates beside them
+    for (a, b), out, floor, tid, colour, tex, stub in (
+            (BAY_GALLERY, (-1, 0), 160, 104, PLAIN_DOOR, "AJ29B0G", 32),                      # (a pier behind it)
+            (BAY_HALL, (0, -1), 0, 102, BLUE, "AJ29B2H", None),
+            (BAY_LEDGE, (0, -1), 0, 105, RED, "AJ29B1L", None)):
+        ajarmap.bay(m, a, b, out, floor, tid, colour, plate=1, plate_tex=tex, stub=stub)
+    # the fitters' rack: a stand between each two posts, its rail (AJ29RK) at the wall's foot, a boarded notch behind it
+    for st in LOBBY_RACK:
+        ajarmap.stand(m, st["a"], st["b"], (0, 1), 0, st["tid"], ceil=72, **RACK_LOOK)
+        m.line(st["a"], st["b"], mid="AJ29RK", upper=HALL_WALL, dontpegtop=True)
+    # the works order over the fitters' bench, and its words on USE (at the bench's front or at the wall)
+    m.thing(SHEET["x"], SHEET["y"], SHEET_T, angle=SHEET["angle"], height=SHEET["height"])
+    x1, y1, x2, y2 = FITTERS_BENCH
+    m.line((x1, y1), (x1, y2), args=(SHEET_TID,), **USE)
+    cut_line((x2, y1), (x2, y2), args=(SHEET_TID,), **USE)
+    m.thing(x2 - 8, (y1 + y2) // 2, VOICE_T, id=SHEET_TID, args=(1,))
+
+
+night_work()
+
+# The model (tools/build.py proves it as the lab's: tools/solve.py, "The fitter's rules"). The lab's graph with this
+# level's places: "street" is one ground with a door (the forecourt, the street, the dock, the fitting shop, the yard,
+# the roofs, the lantern; after the turn the square as well: no frame there); the gallery, the hall and the lobby (the
+# well and its stair, the landing, the lobby) are left with empty hands only, by the lantern's narrow stair, the
+# wicket and the service stair; the bench gives the morning, which opens the strongroom door.
+PUZZLE = dict(
+    start="street", goal="exit", complete=True, home_frame=ajarmap.HOME,
+    names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III"},
+    walk=[("street", "night"), ("night", "street"),
+          ("street", "gallery"),                                # the lantern's lip: a drop of 96
+          ("gallery", "street", "", "squeeze"),                 # the lantern's narrow stair
+          ("gallery", "hall"),                                  # the gallery's gap: a drop of 160
+          ("hall", "lobby"),                                    # the hall's gap (a drop of 192), the well and its stair
+          ("hall", "street", "", "squeeze"), ("street", "hall", "", "squeeze"),     # the night wicket
+          ("lobby", "hall", "", "squeeze"),                     # the service stair
+          ("street", "bench"), ("bench", "street"),
+          ("lobby", "vault", "t"), ("vault", "lobby", "t")],
+    keys={"t": "bench"},
+    frames={150: "street", 151: "hall", 152: "gallery", 104: "gallery", 102: "hall", 105: "lobby",
+            ajarmap.HOME: "night"},
+    patterns={150: None, 151: RED, 152: BLUE},
+    only={104: (PLAIN_DOOR, VIOLET), 102: (BLUE, VIOLET), 105: (RED, VIOLET)},
+    stands={t: "lobby" for t in STANDS},
+    doors={VIOLET: dict(home="night", lean="vault"),
+           BLANK1: dict(blank=True, lean="street"), BLANK2: dict(blank=True, lean="street"),
+           BLANK3: dict(blank=True, lean="street")},
+)
 
 
 # =================================================================================================================
