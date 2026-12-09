@@ -264,12 +264,12 @@ that map, in a part added for it where that keeps the old proof whole.
 
 ### MAP23 "Sleeping Dogs"
 
-- **Bigger** (owed; designed, not built). Vadim, 2026-12-05, from play (his notes of that day, the first of
-  ten): "Map23 could be bigger". Asked which: (1) more puzzle (a fourth wing with a rule of its own and a third
-  key; the session's candidate a moat that a wide specimen's bones bridge); (2) more house: the same puzzle with a
-  real hall, longer runs, more fights NOW and a secret or two; (3) both. **Vadim: "MAP23 - 2"**, and when the
-  session said it would hand the building to a worker: "No, just add to plans". So: the design is "MAP23: the house
-  bigger, the same puzzle: as designed (2026-12-05)", at the end of this file, and it is built when he says so.
+- **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
+  file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
+  run to y 1920, two secrets. Still owed: played by hand by Vadim (not yet); the new fights tuned by play (paid
+  1.6 to 1.8 times, never fought by a test: the tests clear NOW's company); a look board for the new rooms if he
+  wants one (their dressing is a first take, seen in MODE=9's shots only: the desk, the lectern and the cabinets
+  are plain blocks in the boards' and the tiles' textures).
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -50228,3 +50228,104 @@ down behind the player in a fight (the pitch's "Denial").
 9. The name.
 10. The order: the blank door in two earlier maps first (owed since 2026-12-07; first thought MAP10 and MAP18), or
     MAP29's labs before them?
+
+## MAP23: the house bigger (built 2026-12-09)
+
+Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. Not played
+by Vadim. The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
+
+### The places as built (NOW's coordinates)
+
+- **The hall** (0, 592, 1136, 1216), ceiling 192: the old corridor to the stalls' run is gone, the run's opening
+  stays at (1136, 1024, 1152, 1152) (`HALL_OPENING`). Four piers 64 square in the east half at x 864..928 and
+  1008..1072, y 704..768 and 880..944 (none in the strip y 1024..1152, none west of x 800). The visitors' desk
+  (176, 664, 256, 696), 40 high, by the front door, clear of MODE=1's paths.
+- **The north passage** (1040, 1216, 1136, 1504), 96 wide, ceiling 160.
+- **The lecture room** (560, 1504, 1136, 1888), ceiling 224: four tiers rising north, 16 each, from y 1632 (16, 32,
+  48, 64; the top tier y 1824..1888), the aisle the room's east part; the lectern (832, 1560, 864, 1592), 48 high;
+  the board LECTURE 7 / WEIGHT AND SLEEP / IN THE KEPT ANIMAL on the south wall (704..960) facing the tiers.
+- **The surgery** (16, 1504, 496, 1888), ceiling 160, in the pens' look: its doorway (496..560, y 1632..1728) from
+  the lecture room; the table (192, 1744, 320, 1792), 32 high; three cabinets 96 high against the walls, (16, 1856,
+  144, 1888), (368, 1856, 496, 1888) and (176, 1504, 304, 1536) (the first moved from x 48..176: it left a 32 wide
+  slot by the west wall).
+- **The drug cupboard (a secret)**: a door sector (256, 1888, 320, 1904) in the surgery's north wall, opened by USE
+  (Door_Open, special 11 on the surgery's face), and the closet (224, 1904, 352, 1984) behind it, special 1024:
+  the berserk pack and two medikits. Its panel is the pens' boarding with a door's hairline seams up to 112, a
+  small keyhole plate and no board gone (`pens_wall(panel=True)`, AJD3PWN1).
+- **The bone room** (-1040, 1504, -400, 1952), ceiling 192, by the corridor (-400, 1632, 16, 1728). Seven cases,
+  niches 16 deep behind a pane (AJGLAS, blocking, hitscan and projectiles blocked), each a drawn picture on its
+  back wall (new in `gfx_dogs3`: "bones", one mounted skeleton, a demon's, a hound's, a knight's or an imp's, with
+  its card; "skulls", skulls on two shelves; "bigbones", a baron's skeleton standing): two in the west wall, one
+  in the east wall, two in the south wall, a small one and the largest (-848..-592, 24..160 high) in the north wall.
+  The looks 1 and 2 borrow look 3's painters for them.
+- **Behind the largest case (a secret)**: a panel (-576, 1952, -512, 1968) east of it, the hall's wall with a door's
+  seams up to 132, a finger hole and no pegs (`hall_wall(panel=True)`, AJD3HWN1), opened by USE; a stub 64 wide,
+  then the room (-880, 1984, -480, 2112), special 1024: green armour and 20 shells.
+- **The exhibits**: four revenants (tid 2319) stand among the cases, dormant (UDMF `dormant`: they neither move nor
+  take harm); the backpack (tid 2320) before the largest case is the room's prize. AjarSleepingDogs wakes them
+  (target the player, no stale direction, their see sound) once the prize is gone from the floor, checked every 5
+  tics.
+- **The gallery** (-912, 1232, -144, 1360), ceiling 160, by the corridor (-912, 1360, -784, 1504) from the bone
+  room. In the run's north wall (y 1216..1232) three windows at x -848, -656 and -464, 128 wide, **sill 24** (not
+  40: a shot from the floor, the player's and a sergeant's at about 41, an imp's fireball at 32, would have hit a
+  sill of 40), head 120, both lines blocking: shots and sight pass, nobody walks or flies through. The doorway
+  -272..-176 into the run, 128 high.
+- **THEN** the three windows and the doorway are recesses in the run's north wall with a shutter (AJSHUT, dressed
+  as the pens' gate boards) at y 1232. Nothing else THEN is new but the stalls' run's length.
+- **The stalls' run** (1152, 640, 1408, 1920) at both times (was to 1536).
+- **Moved**: the kennels' name board, from the run's north wall west of the gallery's doorway to (-168..-24, y
+  1216); MODE=5's view of it with it. The house's plan NOW (the yard's and the hall's) shows the lecture room, the
+  surgery, the bone room and the gallery, named SURGERY and BONES (four names do not fit), and not the isolation
+  passage, which NOW is not there; THEN's plan as it was but for the hall's and the stalls' run's new size.
+
+### Fights and pay
+
+New things come after every old one in the generator, so `spot` and the skill thinning give the old ones their
+old places and skills. Monsters by skill (the specimens apart): {1: 79, 2: 119, 3: 153, 4: 153}, from 55 and 103
+(the assertion is now 150..175 on skill 3). Every old part's budget line is the same as before. The new parts, on
+skill 3 (shells, bullets, health and armour only; the backpack's ro1 ce20 the one exception, asserted):
+- hall east: 4 imps, 2 zombies, a sergeant, a chaingunner; x1.79
+- north passage: 3 imps, a zombie; x1.65
+- lecture room: 12 imps on the tiers, 2 cacodemons; x1.68
+- surgery: 3 demons, 2 spectres, a hell knight, an imp; x1.65
+- bone room: 3 imps in the corridor, the 4 revenants; x1.64 (the backpack's ammunition in it)
+- gallery: a zombie in the corridor; a zombie, 6 imps and 2 sergeants in the gallery; x1.65
+The secrets' prizes are not pay (the "secrets" line: 40 shells, 150 of health, 100 of armour, the berserk).
+
+### Checks
+One full build into the task's scratch (`AJAR_OUT`), then MAP23's ZScript and the house's two plans swapped into
+that package as they changed; the last full build of the committed tree is below.
+- `puzzle23.py`: the same 62 lines as before (md5 684a7cda...).
+- `mapcheck map_sleepingdogs`: 316 sectors, 323 things (299 without the look's decor), 126 monsters, 4 secret
+  sectors, 0 problems. thingcheck: 0 problems. itemcheck: its three OUT OF REACH on the stalls' ledge (20012, 2013,
+  2046 at y 272, floor 48), the same three as before the house grew.
+- The budget's assertions: every new part paid 1.6 to 2.0 times, no rockets and no cells but the backpack's; 153 on
+  skill 3 within 150..175.
+- `MAP=MAP23`: `MODE=1` checks=63 failed=0 (levelExited=1); `MODE=2` 50/0; `MODE=3` done (measures); `MODE=4`
+  sleepingDogsViews=1; `MODE=5` the tour's 70 views (the kennels' board at its new place); `MODE=6` 27/0;
+  `MODE=7` sleepingDogsViews3=1; `MODE=40` mapTimesDone=1, 10/0; `MODE=8` (logged, nothing checked) ten fights,
+  the hell knight dead in all ten, the demons 28 of 30.
+- New, **`MODE=9`** (`tools/smoke_MAP23_9.cfg`, two shots a view): 29 views of the new places, the cupboard and the
+  panel opened by USE, THEN's shutters, the kennels' board, the stalls' run longer at both times.
+- New, **`MODE=10`** (`tools/smoke_MAP23_10.cfg`, quits when through): checks=25 failed=0. The round walked from
+  the hall: the north passage, up the tiers (z 64), the surgery by its doorway, the cupboard opened by USE (its
+  head to 108) and its secret counted with the berserk; the bone room: the exhibits dormant at the start, a shot at
+  one does no harm (300 of 300) and the same shot hurts it once awake (200 of 300); still dormant before the prize,
+  awake and set on the player when the backpack is taken (shells to 100); the panel opened by USE, its secret
+  counted with the green armour; the gallery: a shot through the west window hurts a zombie in the run, an imp in
+  the gallery sees a zombie in the run through the middle window and cannot walk through it, the player pushed at
+  a window stays in the gallery; out by the gallery's doorway into the run and back to the hall; 2 of 4 secrets.
+- Every other map's wad the same as main's package, byte for byte; besides MAP23's wad only `zscript/map23.zs`
+  and MAP23's look textures differ (the new ones, the hall's wall taller for the bone room, the plans, the kennels'
+  board narrower at its new place).
+
+### Weak, or left
+
+- The new rooms' things are plain blocks: the visitors' desk and the cabinets in the pens' boards (the desk reads
+  as a crate), the lectern and the table likewise; no lamps or decor of the look's kinds in them.
+- The bone room and the surgery are dim (light 128), the cases' pictures readable only from near. The exhibits stand
+  in a walking frame, frozen (Doom's dormant), and two stand in front of a case each.
+- No test fights the new parts' monsters (every test clears NOW's company): their fights are as placed and paid,
+  not tried. The gallery's imps and sergeants shooting into the run while the demons are fought there is the
+  design's one new situation, and it is untried.
+- The secrets are told by their panels only (seams, a keyhole plate, a finger hole), with no clue elsewhere.
