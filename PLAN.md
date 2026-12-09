@@ -847,6 +847,10 @@ frame, door, key or monster moves, and the proofs stay as they are.
   **MAP29's outline is written** (2026-12-09, Claude on Fable: "MAP29: the outline", at the end): the morning of the
   14th, the lines cut from blanks, the turn seen from outside, the Stray door as a blank cut at a frame with no room
   behind it. A proposal with eight questions for him: not read by him, nothing agreed, nothing built.
+  **Read a second time the same day** by the session he asked for MAP29's concept ("MAP29: the survey, and the
+  concept read a second time", at the end): the survey, the five points where it differs (the High Street with the
+  four places never shown THEN, the night and a wait, RED cut in MAP01's hall, VIOLET out of the vault) and one
+  list of ten questions that replaces the outline's eight. Not read by him, nothing agreed, nothing built.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -907,7 +911,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    then answers a door that has been used.
 12. Added 2026-12-09 (Vadim, to the session's recommendation: "Yes go"): the return wall's lab and the Trio's lab
    (9, above), built side by side by two workers, and MAP29's outline ("MAP29: the outline", at the end), written
-   meanwhile: his to read and to answer before its survey, its lab and its model.
+   meanwhile: his to read and to answer before its survey, its lab and its model. The survey is made and the questions
+   are now the ten of "MAP29: the survey, and the concept read a second time", at the end.
 
 ## Pitch
 
@@ -50057,3 +50062,169 @@ blank door lab has the two together already (B6: the Stray pool takes a cut blan
 7. The name.
 8. Whether the blank door goes into two earlier maps first (Claude's first thought: MAP10 and MAP18), or MAP29 is
    built before them.
+
+## MAP29: the survey, and the concept read a second time (2026-12-09, Claude on Fable; a proposal beside "MAP29: the outline": nothing agreed, nothing built)
+
+**Vadim**, 2026-12-09, to this session: "Let's start working on map29 concept and ideas."
+
+Two sessions wrote about MAP29 in the same hour: the section above ("MAP29: the outline") and this one. That
+session has said it writes no more on MAP29. This section **builds on the outline**: it adds the survey the outline
+asks for as its first step, mends the outline where the survey says otherwise, and differs from it on five points,
+each put as a choice. **Its list of questions at the end replaces the outline's eight.** Everything below is Claude's
+(Fable). The survey was made by two readers on Opus from the generators and the scripts (part 1: `tools/map_hinges1.py`
+to `10`, `ajarmap.excerpt`, `map_opendoor_theatre.py`; the town THEN: `map_dayreturn.py`, `puzzle22.py`,
+`map_return_square.py`, `map_return_depot.py`, `night.zs`, `blank.zs`, `solve.py`).
+
+### The survey
+
+1. **Four places of part 1 have never been shown THEN, and no line runs to them.** MAP22 has the square, both stops,
+   the depot, the theatre, the hotel's ground floor, the station's platforms, the museum's hall, gallery and cellar
+   and the observatory's library and dome (the last two are rooms made again in MAP06's and MAP07's dress, not
+   excerpts). Never THEN: **MAP01** (the cell, the hall, the pit, the ledge, the gallery, the vault), **MAP04** (houses
+   round an open yard: balcony, roof, loft, kennel, the light well with its boiler, the landlord's strongroom),
+   **MAP08** (the department store: arcade, atrium, showroom, the caretaker's office, the dock, the fitting shop) and
+   **MAP09** (the telephone exchange: forecourt and call office, switchroom, galleries, trunk room, battery room).
+   None of the four is on either bus's timetable; MAP25's trials room has the cell in its row and not the other three.
+2. **The game's blanks belong to the store's fitting shop.** MAP08's four showroom doors are props (low blocks with
+   the picture AJ8XD); the one blank a player can take leans in the fitting shop, "the door department's workshop".
+   That shop exists NOW only (in by a squeeze, frames 111 and 112, the key cage): what it is THEN is not built.
+3. **MAP01's building has no name anywhere**, in code or in this file. Its vault has "walls of small locked doors";
+   MAP01's own way out is VIOLET, leaning in that vault; RED's far side is the hall's west wall; the trials room's
+   card for the site is a barred window. MAP01's hall has two zombies and two imps, its pit a demon.
+4. **The blank door as built is two blanks, in a map of one time.** Kinds 14 and 15 (I and II); a third needs a new
+   kind, sprites and a name; `solve.py` takes any number. The solver refuses a blank beside twins, frames of another
+   time, an old door, a lift, a thief or a nailer. A paint plate is in the lab alone (VIOLET); MAP08 has none.
+5. **The town THEN has no builders to call.** MAP22's town is one module's own code on `ajarthen.Times`, which
+   always builds two times, and importing it builds all of MAP22. MAP28's square redrew every piece at MAP22's
+   coordinates with `ajarmap` calls and the look's texture names as built. `ajarmap.excerpt` with MAP22's `peaceful()`
+   brings a place in without monsters and pick-ups; it has been used for MAP02, 03 and 05 only. It leaves frames and
+   far sides as plain wall and locked rooms behind, and gives the caller the old recesses' places.
+6. **Lines by the clock**: a line is a doorway or a frame behind a roller shutter that is up between its hours; a
+   winder puts a clock on, a switch stops it. A master clock is in the lab's code and in no level. MAP28's square uses
+   none of this: its blinds are fixed and its clock is a picture.
+7. **MAP22's start, and what differs from MAP28's end** (the bus's half of the town). The 14th: RED hangs in door 2
+   (frame 121; the theatre's foyer); YELLOW leans on the station's far platform (the depot's south wall); BLUE leans
+   NOW, its far side in the night room's west end; door 4 is frame 124, empty, its plate blank; doors 1, 5 and 8 are
+   doorways that always run; the night room has a gate wall and a frame for the clocked door; the brass door has locks
+   3 and 4; no key lies anywhere THEN; the clocks go at 11:40. The 13th at MAP28's end: VIOLET in the night room's
+   brass frame, its far side where BLUE's is on the 14th; YELLOW in the fitters' shop; no RED; every blind down but
+   door 4's; the brass door unbolted and without locks; the night room clean. About twenty differences in all.
+   So **the same spot in the night room is VIOLET's far side on the 13th and BLUE's on the 14th** (in MAP10 that
+   room holds both, BLUE's at its west end and VIOLET's at its east), and a level that begins as MAP28 ends cannot
+   end exactly as MAP22 begins: one of the two has to give.
+   Two loose ends seen and not mended: the fence notice "LINE 6 CLOSED / TOMORROW / FROM A QUARTER TO" is the same
+   picture on the 13th in MAP28 as on the 14th in MAP22, where alone it is true; MAP28's stand works out at
+   (256, 986) where MAP22's door leans at (256, 966).
+8. **The Stray door as built** opens onto a place drawn from a pool for 2 to 5 seconds and is then destroyed, with
+   whatever stands in its opening; the solver treats a draw as luck and never uses one. The outline's Stray ("somewhere
+   once, and somewhere else the next time") is therefore a second behaviour, not the built one.
+
+### What both readings hold
+
+The blank door is the level's puzzle and the fitting shop its source: he makes the lines. He stays THEN, in one time,
+so the level is within what the blank door's code and `solve.py` take, and "what a cut means across times" needs no
+lab. The turn comes not by his hand and is seen from outside. After it the lines he made are the ground of the
+fight, and a door taken down is a way shut: MAP30's verb met first as a move. No thief, nailer or lift. PINK's store
+is not here. The Stray door's rule is the outline's, **taken here as it stands**: a blank cut at a frame with no room
+behind it, on a building site. (This session's own first thought, a frame broken at the turn, is dropped for it: the
+outline's is the agreed sentence, and it can be met in the peace.)
+
+So the three maps read as one line, which neither section needs a word for: MAP28 supplies the door; **MAP29
+supplies the lines**; MAP30 takes them down, too late, and the last one hanging is RED.
+
+### Where this reading differs, and Claude's pick in each
+
+1. **The ground: the High Street, not the bus's half again.** The outline has MAP22's town with the fitting shop
+   added, and names its own risk ("nothing new really"): that ground is MAP10's, MAP22's and MAP28's end. This
+   reading: a street south of the square, behind the fence with the Institute's notice, with the four places of
+   finding 1: the store, the exchange, the passage to the houses' yard, and at its far end MAP01's building; one
+   known piece of each, by `excerpt`, in peace. At its near end a gate onto the square, shut all through the level:
+   through its bars the shelter, the stop's clock and bus 10 are seen. *For it*: new ground in a known town; with
+   MAP22's six places, every place of part 1 has been walked whole before MAP30 shows it taken; and he never shares
+   ground with his earlier self, who after the turn is fighting in the bus's half with RED in his hands (in the
+   outline both selves would use the same doors in the same minutes). *Against it*: the cost (four excerpts never
+   tried, a look board), and it gives up the outline's best link, below.
+2. **The aim of the peace: need, not MAP22's start.** The outline's first part ends when the town stands as MAP22
+   finds it (RED cut at the theatre's foyer and hung in door 2, YELLOW cut at the depot and left on the station's
+   far platform): it says who hung MAP22's and MAP10's lines, and it needs only the two blanks the code has. Finding
+   7 limits it (the night room cannot both begin as MAP28's and end as MAP22's). This reading: the street is locked
+   for the night, a line is the only way into a locked place, and what he wants is the way out. The fitters' work
+   sheet is on the bench in either reading.
+3. **The hour: the night, a wait, a quarter to.** The outline is the morning before the first bus, and the turn
+   comes when his last line is in. This reading goes on from MAP28's night: he works by night; the door of the way
+   out is behind a time lock, a shutter that follows a clock nobody can put on, opening at 11.45; nothing is left
+   but a bench. He sits and the night goes in ten seconds: the sky lightens, the clocks' hands run round, the day
+   lines' blinds go up. A quarter to: the lock opens, and the turn. *For it*: the minute the whole game's clocks
+   stand at is reached by waiting for something he needs. *Against it*: a lab the outline does not need.
+4. **MAP01's hall is in it, and RED is cut there.** "A blank hung in the hall's frame is RED" is the sentence the
+   blank door was kept for (the blank door lab; "Owed"). The hall is shut to the street and is entered once from
+   above, over the houses' roofs (MAP04's balcony, roof and loft are the ground of ways that go one way); the blank
+   cut at its west wall, under a red plate, is RED. From then on RED is the hall's only line, and after the turn the
+   first monsters ever to stand in that hall come through the door he made. He leaves it hanging. MAP30 ends with
+   him fleeing through RED the other way and taking it down: here he learns what leaving it up costs.
+   With it, **a name for MAP01's place** (Claude's candidate; it has none): the safe deposit. The vault of small
+   locked doors is its strongroom; the cell, a small brick room with one door and no window, is one of the private
+   rooms a customer is shut into with his box: "Borrowed Rooms". The time lock of point 3 follows from it. The level
+   works as well with a vault that is simply shut until its hour.
+5. **The way out: VIOLET out of the vault, carried home with full hands.** The outline: he begins where MAP28 ended,
+   VIOLET in the brass frame, takes it down as his first move and hangs it there again at the end. This reading:
+   VIOLET is where MAP01 has it, in the vault, behind the time lock; the brass frame is at the other end of the
+   street. With VIOLET in his hands he can move no other door, so the run is made on the lines exactly as he hung
+   them in the night, and what comes uses them too; a line is shut behind him only by a swap that costs him
+   VIOLET's place in his hands. The test of the fitting is that he cannot mend it.
+
+**The three parts, in this reading.** (1) *The night shift*: the street at peace; the exchange's call office and
+the store's dock are what a town leaves open at night; the fitting shop's rack (three or four blanks, fewer than the
+places that want a line: the model settles the number) and the work sheet; a paint frame with the Institute's small
+brass plate in each place; the building site with its frame and no room; RED in the hall. (2) *For those who wait*:
+the bench. (3) *A quarter to*: through the gate the clocked door hangs in door 4 of the bus, the old square at night
+in its leaf, MAP22's line on the screen word for word; VIOLET; the run; the brass frame.
+
+**Supplies** (either reading): nothing lies about in a town at peace, and the level has no NOW to pay for the fight.
+He fights with what he put by: the store sells guns (a sporting counter, its case locked for the night), and the
+first-aid posts are MAP22's. "Supplies put down in the peace" was optional in MAP22 (the table's row 36); here it is
+needed.
+
+**Names** (both sections' candidates): "Second Fix" (the joiner's word for the day the doors are hung; and his
+second try at mending things), "Trade Entrance", "Cut to Size"; "Mind the Doors", "First Service", "Request Stop".
+
+**By the table of "The ideas of the plan"** (and not by name): the blank door as a level's whole puzzle is row 55,
+unused; a fight on lines that cannot be rearranged because the hands are full has no row; a shutter that follows a
+clock is MAP28's; the turn and its ambushes are MAP22's. Not checked: whether a level has asked for a door taken
+down behind the player in a fight (the pitch's "Denial").
+
+### What it costs, in this reading
+
+- **The fitter's lab**, in place of the second blank lab: a third and a fourth blank (kinds, sprites, names); paint
+  plates for more colours; the route board's lamps with blanks; the outline's Stray (a blank cut at a frame with no
+  room, and its second behaviour) with the solver's word that nothing is lost.
+- **A lab for the morning**: the bench; the sky and the light changed in play; the clocks' hands; the blinds; a time
+  lock; door 4's leaf seen through the gate as a fixed view; the turn's ambushes in a map without `then.zs`.
+- `excerpt` on MAP01, 04, 08 and 09, with frames set at the old recesses; the street itself in MAP22's "Working Day".
+- A look board for the four places at a time no map has shown, with "as the early map, new and lit" as one look.
+- The model (`solve.py` with blanks, one time) before the map: no cut loses; from every state of the night the
+  morning's run can be made; each blank is necessary.
+- Not checked before the outline's next version: whether a hung door can be taken down from its far side; whether
+  weapons carry over from MAP28; whether the sky can be changed in play; how large the four excerpts come out.
+- The outline's reading costs less: two blanks as built and a spare, ground that MAP28's square has shown how to
+  redraw, no morning lab.
+
+### Open, for Vadim (this list replaces the outline's)
+
+1. The level's line: he makes the town's lines from blanks in peace, the turn is seen from outside, the fight is on
+   the lines he made? (Both readings.)
+2. The ground: the High Street with the store, the exchange, the houses and MAP01's hall (Claude's pick), or MAP22's
+   town again with the fitting shop, where the peace ends as MAP22 begins?
+3. The hour: the night, the bench and a quarter to (Claude's pick), or the morning before the first bus, the turn
+   coming when the last line is in?
+4. RED cut in MAP01's hall, and that place named the safe deposit? Or the place left without a name, or the hall
+   kept for MAP30 alone?
+5. The way out: VIOLET out of the vault and carried home with full hands (Claude's pick), or VIOLET taken from the
+   brass frame he begins at and brought back to it?
+6. At the turn: nobody seen, a door on the bus (both sections' pick), or his earlier self glimpsed, which needs the
+   figure that MAP30's end needs in any case?
+7. The Stray door's rule as the outline has it: a blank cut at a frame with no room behind it?
+8. A Doom II map here: none (both)?
+9. The name.
+10. The order: the blank door in two earlier maps first (owed since 2026-12-07; first thought MAP10 and MAP18), or
+    MAP29's labs before them?
