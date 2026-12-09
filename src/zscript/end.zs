@@ -52,7 +52,7 @@ class AjarEndDoor : AjarShutter
 		// a latch that set itself again this very tic counts: it was blown at the end of the last, when the watch
 		// (AjarBlastWatch, after every actor) blew the third; else the door, ticking before the watch and, by the
 		// order of thinkers, after a latch's own tick, misses a third blast made in the last tic of another's time
-		for (int i = 0; i < latches.Size(); i++) if (latches[i] && (latches[i].blown || latches[i].setAt == level.maptime)) n++;
+		for (int i = 0; i < latches.Size(); i++) if (latches[i] && (latches[i].blown || latches[i].setAt == level.maptime + 1)) n++;
 		return n;
 	}
 

@@ -126,7 +126,8 @@ class AjarBlast : AjarShutter
 	int openedAt;               // (the tests) the tic it was opened (level.maptime), and how often
 	int bursts, slams;          // (the tests) rockets that opened it; throws to starved that shut it at once
 	int sets;                   // (the tests) times it has set itself again (user_time)
-	int setAt = -1;             // the tic it last set itself again: it was still blown at the end of the tic before
+	int setAt;                  // the tic it last set itself again, + 1 (0: never): it was still blown at the end of the
+	                            // tic before
 	int burstKind;              // (the tests) the kind of the shot that blew it last
 	AjarTake goTake;            // the go it was opened in (a new go: whole again)
 	AjarThenCause cause;
@@ -155,7 +156,7 @@ class AjarBlast : AjarShutter
 		if (!blown || !user_time || level.maptime - openedAt < user_time) return;
 		blown = false;
 		sets++;
-		setAt = level.maptime;
+		setAt = level.maptime + 1;
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info blast %d sets itself again at t=%d", args[0], level.maptime);
 	}
 	override bool Wants() { Know2(); Expire(); return blown && Fed(); }
