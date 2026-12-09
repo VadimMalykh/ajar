@@ -253,7 +253,8 @@ class Map28HillTest : EventHandler
 				Where(mo) .. String.Format("; said %d times: %s", nh.leafSays - leafSays0, h.said));
 		}
 		// the other way round, from NOW into a shut THEN: the works halt's FITTERS, up NOW (11.45), down THEN (23.45)
-		if (Seg(140)) {}                                     // (the words come at most once in 140 tics)
+		if (At()) Pose(mo, 2190, 2352, 0);                   // (away from 123's leaf: the words come at most once in 140
+		if (Seg(140)) {}                                     // tics, and standing there THEN they would come again)
 		if (At()) { HangIn(clocked, 105); Pose(mo, 2190, 2352, 0); h.said = ""; leafSays0 = nh.leafSays; Keys(WALKKEY); }
 		if (Seg(40) && tt == 39)
 		{
