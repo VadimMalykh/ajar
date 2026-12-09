@@ -221,6 +221,15 @@ The fitter's rules (the fitter's lab, tools/map_fitter.py; MAP29), with blanks:
                 colour None. A blank cut at a plain frame matches neither. So a
                 bay (ajarmap.bay) is `only={frame: (its colour or "plain", the
                 way-out door)}`; an `only` frame is never cut (_cuttable)
+  stands        optional {stand id: region}: door stands (ajarmap.stand, the
+                fitters' rack). A stand holds one door or none, any door (an
+                uncut blank too). In its region: with a door carried and the
+                stand empty, put it there; with empty hands, take the door on
+                it; carried and full, swap the two. One action each. A door on
+                a stand joins nothing and fills no frame (it hangs nowhere: its
+                far side is in the Stray pool as a leaning door's). Not
+                modelled with a thief, a nailer, a lift, times (twins, befores
+                and the like, `old`) or the clocked door: solve() refuses those
 
 The hatch door (the hatch door lab, tools/map_hatch.py; PLAN.md, "The hatch
 door lab"), a door dict(hatch=True, home=region, lean=region or frame=id): a
@@ -490,6 +499,17 @@ def _moves(p, state, nailed=False):
     for c, loc in where.items():
         if loc == ("lean", here) and carried is None:
             yield 1, f"pick up {nm(c)}", out(carry=c, **{f"d{c}": ("carried",)})
+    for k, region in sorted(p.get("stands", {}).items()):
+        if region != here:
+            continue                                 # a door stand: put a door on it, take it off, or swap
+        on = next((c for c, loc in where.items() if loc == ("stand", k)), None)
+        if carried is None and on is not None:
+            yield 1, f"take {nm(on)} off stand {k}", out(carry=on, **{f"d{on}": ("carried",)})
+        elif carried is not None and on is None:
+            yield 1, f"put {nm(carried)} on stand {k}", out(carry=None, **{f"d{carried}": ("stand", k)})
+        elif carried is not None:
+            yield 1, f"swap {nm(on)} for {nm(carried)} on stand {k}", out(
+                carry=on, **{f"d{on}": ("carried",), f"d{carried}": ("stand", k)})
     twins = _twins(p)
     clock = carried is not None and p["doors"][carried].get("clock")
     span = _span(p, carried) if clock else 0
@@ -752,6 +772,9 @@ def solve(p):
             raise ValueError("the blank door is not modelled with times, an old door, a lift, a thief or a nailer")
         if any("lean" not in p["doors"][c] for c in blanks):
             raise ValueError("a blank door starts leaning (lean=region), uncut")
+    if p.get("stands") and (any(p.get(k) for k in ("thief", "nailer", "lift", "twins", "befores", "then_frames", "before_frames", "old"))
+                            or any(d.get("clock") for d in p["doors"].values())):
+        raise ValueError("a door stand is not modelled with a thief, a nailer, a lift, times or the clocked door")
     pats = p.get("patterns", {})
     if pats:
         if not blanks:
@@ -822,7 +845,7 @@ def lost(p):
     back, dist = solve.back, solve.dist
     live = [s for s in dist if not _won(p, s)]
     regions = {p["start"]} | {r for link in p["walk"] for r in link[:2]} | set(p["frames"].values())
-    regions |= set(p.get("pool", ()))
+    regions |= set(p.get("pool", ())) | set(p.get("stands", {}).values())
     for cz in p.get("causes", {}).values():
         regions |= set(cz.get("at", ())) | set(cz.get("via", {}).values())
     for d in p["doors"].values():
