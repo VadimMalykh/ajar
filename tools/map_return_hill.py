@@ -428,7 +428,7 @@ def build(m, t):
         t.cut(*piece_, only=(NOW, THEN))
         th.line(*piece_, special=130, args=(ftid,), playeruse=True, repeatspecial=True)
         mx, my = (piece_[0][0] + piece_[1][0]) / 2, (piece_[0][1] + piece_[1][1]) / 2
-        th.thing(mx - 1, my, FIXTURE_T, id=ftid, angle=180, height=40, args=(CLOCK_TID, kind))
+        th.thing(mx - 2, my, FIXTURE_T, id=ftid, angle=180, height=40, args=(CLOCK_TID, kind))   # (2 off: not on the clock's spot)
     yc = sum(BAY) / 2
     th.thing(-65, yc, LINE_T, angle=180, height=102, args=(CLOCK_TID, SHUT[THEN], SHUT[NOW], FIRST, LAST),
              user_plate=PORTERS_PLATE)
