@@ -3,15 +3,19 @@ as built"). gfx_return.make calls make(out). Everything here is drawn as the nig
 depot are: nothing new in kind.
   sprites AJNG / AJNS / AJNO <f>  the halt's clock at the hours night.zs AjarNight.FACES has after the night lab's
                  fourteen and stage 2's two (O 23.45 and P 22.00, drawn by tools/gfx_return_hill.py): Q 18.00
-                 (FITTERS' last; FACES_MORE below): going, stopped, NOW.
+                 (FITTERS' last; FACES_MORE below), R 4.00 (LINE 5's first, the last part): going, stopped, NOW.
   sprites AJNP / AJNQ H  FITTERS 5.00-18.00, the bay's hour plate (night.zs PLATES[7]): THEN, NOW. LINE 4 and LINE N4
                  are the night lab's own plates (A and B: the same names and hours).
   AJ28DSV  64 by 96   the night shelter's shelves THEN: three boards on uprights, the night crew's supplies on them
   AJ28DSW  64 by 96   the same NOW: bare, a tin or two, dust, a board down
   AJ28DRK  64 by 112  the fitters' rack: steel uprights, hinges, handles, a leaf's fittings in boxes
-The last part, "The last bus" (make_last; tools/map_return_square.py):
+The last part, "The last bus" by the clock (make_last; tools/map_return_square.py):
   AJ28DN4  64 by 48   door 4's route plate on the 10: N4, 23.30-4.30 (MAP22's door 4 is blank)
-  AJ28DT4  64 by 128  the shelter's timetable on look 1's steel, line 4 N4 23.30-4.30 (MAP22's has a dash)
+  AJ28DN5  64 by 48   door 5's: 5 ВОКЗАЛ, 4.00-23.10
+  AJ28DT4  64 by 128  the shelter's timetable on look 1's steel: every line and its hours, N4's and 5's in red
+  AJ28DBB  64 by 128  the brass door from the stair: its leaf on the passage's wall, no plate over it
+  sprites AJJSF0..AJJSI0  the stop's post at 4.00, 4.30, 23.10, 23.30 (map28depot.zs sets the post's face to the
+                      stop's clock: E 23.45 is the first version's)
   AJ28DKP  64 by 128  the kiosk's shut front with the 13th's paper (patch AJ28DKPH at twice the size, textures.txt)
   sprite AJJSE0       the stop's post THEN, look 1, its clock at a quarter to twelve (town.zs AjarTownStand args[0] 5)
   AJ28DBD  64 by 128  the shelter's brass door, look 1's (LINE 6 over it), no lock plates: MAP28 has no numbered keys
@@ -27,7 +31,7 @@ from map_return_depot import HOURS, LINES, hm
 
 # night.zs AjarNight.FACES after the lab's fourteen: stage 2's two (gfx_return_hill.FACES_MORE, drawn there), then stage 3's
 from gfx_return_hill import FACES_MORE as FACES_HILL       # noqa: E402
-FACES_MORE = [18 * 60]                          # 18.00, FITTERS' last
+FACES_MORE = [18 * 60, 4 * 60]                  # 18.00, FITTERS' last; 4.00, LINE 5's first (the last part)
 PLATE = 7                                       # night.zs PLATES[7], "FITTERS"
 
 WOOD = (112, 84, 56)
@@ -939,10 +943,11 @@ def make_last(out):
                     if g[j * 3 + i] == "1":
                         im.rect(x + (n * 4 + i) * k, y + j * k, x + (n * 4 + i + 1) * k, y + (j + 1) * k, c)
 
-    def hours(im, x, y, c):                             # 23.30-4.30 in gfx_night's face, the dash drawn
-        GN.text(im, "23.30", x, y, c)
-        im.rect(x + 20, y + 2, x + 23, y + 3, c)
-        GN.text(im, "4.30", x + 24, y, c)
+    def hours(im, x, y, c, first="23.30", last="4.30"):    # FIRST-LAST in gfx_night's face, the dash drawn
+        GN.text(im, first, x, y, c)
+        w = len(first) * 4
+        im.rect(x + w, y + 2, x + w + 3, y + 3, c)
+        GN.text(im, last, x + w + 4, y, c)
 
     top = Img(64, 48, GD.FRESH)                         # as gfx_dayreturn.bus draws the piece over door 4 of the 10
     top.rect(0, 0, 64, 9, GD.STRIPE)
@@ -953,26 +958,38 @@ def make_last(out):
     hours(top, 32 - 19, 35, red)
     out["textures/AJ28DN4.png"] = top.png()
 
+    top = Img(64, 48, GD.FRESH)                         # door 5's piece: 5 ВОКЗАЛ, 4.00-23.10
+    top.rect(0, 0, 64, 9, GD.STRIPE)
+    top.rect(0, 9, 64, 11, shade(GD.STRIPE, 0.6))
+    top.noise(3, 2200 + 40 + 5)
+    GD.new_plate(top, 3, 15, 61, 45)
+    big(top, "5", 9, 18, GD.INK)
+    GD.cyr(top, "ВОКЗАЛ", 20, 21, GD.INK, 1)
+    hours(top, 12, 35, red, "4.00", "23.10")
+    out["textures/AJ28DN5.png"] = top.png()
+
     w = Wall(64, 128, 128, 0, 64)                       # the timetable on look 1's shelter steel (its slot TT's way)
     look1.WALLS["SS"](w)
     im = w.im
-    im.rect(6, 6, 58, 34, (236, 232, 214))
-    im.frame(6, 6, 58, 34, (40, 60, 100), 2)
-    im.disc(32, 20, 9, (40, 60, 100))
-    im.disc(32, 20, 7, (236, 232, 214))
-    text(im, "A", 29, 18, (40, 60, 100), 1)
-    im.rect(1, 40, 63, 118, (244, 242, 236))
-    im.frame(1, 40, 63, 118, (120, 118, 110), 1)
-    for k, (n, words) in enumerate((("1", "ГОСТИНИЦА"), ("2", "ТЕАТР"), ("4", None), ("5", "ВОКЗАЛ"), ("7", "ДЕПО"),
-                                    ("8", "ПЕРЕСАДКА"))):
-        y = 46 + k * 11
-        if words is None:                               # line 4: the night line, N4, and its hours
+    im.rect(6, 4, 58, 30, (236, 232, 214))
+    im.frame(6, 4, 58, 30, (40, 60, 100), 2)
+    im.disc(32, 17, 9, (40, 60, 100))
+    im.disc(32, 17, 7, (236, 232, 214))
+    text(im, "A", 29, 15, (40, 60, 100), 1)
+    im.rect(1, 34, 63, 124, (244, 242, 236))           # the timetable: each line, its first and last bus (the night
+    im.frame(1, 34, 63, 124, (120, 118, 110), 1)       # lines' in red: N4, and 5 with the first bus of the morning)
+    for k, (n, words, first, last) in enumerate((("1", "ГОСТИНИЦА", "5.30", "23.00"), ("2", "ТЕАТР", "6.00", "22.30"),
+                                                 ("N4", None, "23.30", "4.30"), ("5", "ВОКЗАЛ", "4.00", "23.10"),
+                                                 ("7", "ДЕПО", "5.45", "23.15"), ("8", "ПЕРЕСАДКА", "6.15", "22.45"))):
+        y = 38 + k * 14
+        night = n in ("N4", "5")
+        if words is None:                               # line 4: the night line, N4
             GN.text(im, "N4", 2, y, GD.INK)
-            hours(im, 12, y, (60, 60, 70))
         else:
             digit(im, n, 2, y, GD.INK, 1)
             GD.cyr(im, words, 8, y, (60, 60, 70), 1)
-    for x, y in ((3, 42), (60, 42), (3, 115), (60, 115)):
+        hours(im, 8, y + 7, red if night else (60, 60, 70), first, last)
+    for x, y in ((3, 36), (60, 36), (3, 121), (60, 121)):
         im.set(x, y, (150, 40, 40))
     out["textures/AJ28DT4.png"] = im.png()
 
@@ -989,12 +1006,27 @@ def make_last(out):
 
     im, grab = look1.s_stand(hm=gfx_clock.STOPPED)
     out["sprites/AJJSE0.png"] = im.png(grab=grab)
+    for L, (h, mi) in zip("FGHI", ((4, 0), (4, 30), (23, 10), (23, 30))):     # the post at the stop's clock's hours
+        im, grab = look1.s_stand(hm=(h % 12, mi))
+        out[f"sprites/AJJS{L}0.png"] = im.png(grab=grab)
 
     # the shelter's brass door as look 1 draws its slot SD (gfx_look22.on_image: gfx_dayreturn.brass_door_on on the
     # shelter's steel), LINE 6 over it, its leaf without the lock plates: MAP28 has no numbered keys
     w = Wall(64, 128, 128, 0, 64)
     look1.WALLS["SS"](w)
     out["textures/AJ28DBD.png"] = GD.brass_door_on(w.im, locks="").png()
+    # the same door from the stair (AJ28DBB): its leaf and lintel on the passage's wall (the night room's AJXW2), no
+    # plate over it
+    base = unpng(out["textures/AJXW2.png"]) if "textures/AJXW2.png" in out else None
+    back = Img(64, 128, (92, 88, 96))
+    if base:
+        for y in range(128):
+            for x in range(64):
+                back.px[y * 64 + x] = list(base.px[(y % base.h) * base.w + x % base.w])
+    keep = [list(q) for q in back.px[:28 * 64]]
+    back = GD.brass_door_on(back, locks="")
+    back.px[:28 * 64] = keep
+    out["textures/AJ28DBB.png"] = back.png()
 
     # the museum's door from the square as gfx_square draws AJQMD1 (the museum's front over 32 rows, its lintel, the
     # leaf under it), the leaf the plain room door's (gfx.py AJHDOR: its small brass plate and its knob) in place of

@@ -25,6 +25,10 @@
 //   * NightLine (20385, THEN, over the line's mouth): args[0] its clock, args[1] and args[2] the THEN and NOW shutters'
 //     causes, args[3] and args[4] its hours; user_plate its plate (PLATES, the sprite frame of AJNP and AJNQ). It
 //     draws its hour plate THEN and its NOW self.
+//   * A line with no NOW shutter (args[2] 0) is a line of THEN alone (MAP28's last part, "The last bus", 2026-12-09:
+//     bus 10's doors 4 and 5 on the stop's clock): it has no NOW self and draws no plate (the map draws its plate on
+//     the wall). A clock whose driver drives lines of THEN alone and no other, and that clock's fixtures, have no NOW
+//     self either: nothing of them stands NOW.
 // The hours a face is drawn for are the sprite frames A, B, ... in the order of FACES (AjarNight): the night lab's
 // (tools/map_night.py's HOURS: every line's FIRST and LAST, every clock's start, 11.45, sorted), then MAP28's
 // (tools/gfx_return_hill.py FACES_MORE, then tools/gfx_return_depot.py FACES_MORE). An hour not in FACES falls back on
@@ -194,12 +198,12 @@ class NightStand : Actor
 class AjarNight : EventHandler
 {
 	const NOON = 705;          // 11.45: NOW every clock that goes THEN stands there
-	static const string PLATES[] = { "LINE 4", "LINE N4", "THE DOOR", "LINE 7", "LINE 9", "LINE N2", "PORTERS", "FITTERS" };     // (6: MAP28's stop; 7: MAP28's works halt)
+	static const string PLATES[] = { "LINE 4", "LINE N4", "THE DOOR", "LINE 7", "LINE 9", "LINE N2", "PORTERS", "FITTERS", "LINE 5" };     // (6: MAP28's stop; 7: MAP28's works halt; 8: MAP28's last part, the station's line)
 	// Every hour a clock face is drawn for, in the order of the sprite frames A, B, ...: the night lab's fourteen
 	// (tools/map_night.py HOURS, sorted), then MAP28's (tools/gfx_return_hill.py FACES_MORE: 23.45, 22.00; then
-	// tools/gfx_return_depot.py FACES_MORE: 18.00). A map's hour not in it falls back on the map's own sorted list (as the
-	// lab had it).
-	static const int FACES[] = { 20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430, 1425, 1320, 1080 };
+	// tools/gfx_return_depot.py FACES_MORE: 18.00, 4.00). A map's hour not in it falls back on the map's own sorted list
+	// (as the lab had it).
+	static const int FACES[] = { 20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430, 1425, 1320, 1080, 240 };
 
 	AjarThen when;
 	AjarThenHandler th;
@@ -275,7 +279,6 @@ class AjarNight : EventHandler
 			c = clocks[i];
 			c.driver = c;
 			if (c.args[1]) for (int k = 0; k < clocks.Size(); k++) if (clocks[k].tid == c.args[1]) c.driver = clocks[k];
-			c.nowSelf = NowSelf(c, 'AJNO', 0, c.scale.x);
 			Vector2 face = (cos(c.angle), sin(c.angle));
 			c.hand = Actor.Spawn("NightDecor", c.pos + (face * 0.6, 0));
 			c.hand.angle = c.angle;
@@ -292,11 +295,13 @@ class AjarNight : EventHandler
 			l.causeNow = th.FindCause(l.args[2]);
 			l.openThen = l.openNow = -1;
 			l.frame = l.user_plate;
-			l.nowSelf = NowSelf(l, 'AJNQ', l.user_plate);
+			if (l.args[2]) l.nowSelf = NowSelf(l, 'AJNQ', l.user_plate);
+			else l.bInvisible = true;          // a line of THEN alone: its plate is the map's
 			AddHour(l.args[3]);
 			AddHour(l.args[4]);
 		}
 		AddHour(NOON);
+		for (int i = 0; i < clocks.Size(); i++) if (!ThenAlone(clocks[i])) clocks[i].nowSelf = NowSelf(clocks[i], 'AJNO', 0, clocks[i].scale.x);
 		let fri = ThinkerIterator.Create("AjarFrame");      // each line's frame behind its mouth, at both times
 		AjarFrame fr;
 		while (fr = AjarFrame(fri.Next()))
@@ -317,7 +322,9 @@ class AjarNight : EventHandler
 		{
 			fixtures.Push(f);
 			if (f.args[1] == 1) f.sprite = Actor.GetSpriteIndex('AJNX');
-			f.nowSelf = NowSelf(f, f.args[1] == 1 ? 'AJNX' : 'AJNW', f.args[1] == 1 ? 2 : 1);
+			NightClock fc = null;
+			for (int k = 0; k < clocks.Size(); k++) if (clocks[k].tid == f.args[0]) fc = clocks[k];
+			if (!fc || !ThenAlone(fc)) f.nowSelf = NowSelf(f, f.args[1] == 1 ? 'AJNX' : 'AJNW', f.args[1] == 1 ? 2 : 1);
 		}
 		let si = ThinkerIterator.Create("NightStand");
 		NightStand s;
@@ -342,6 +349,20 @@ class AjarNight : EventHandler
 		if (CVar.GetCVar("ajar_autotest").GetInt())
 			Console.Printf("AJARTEST info night: %d clocks, %d lines, %d fixtures, %d stands, %d decks, %d hours", clocks.Size(),
 				lines.Size(), fixtures.Size(), stands.Size(), decks.Size(), hours.Size());
+	}
+
+	// True if the lines c's driver drives are all lines of THEN alone (no NOW shutter), and there is one
+	bool ThenAlone(NightClock c)
+	{
+		int n = 0;
+		for (int i = 0; i < lines.Size(); i++)
+		{
+			let l = lines[i];
+			if (!l.clock || l.clock.driver != c.driver) continue;
+			if (l.args[2]) return false;
+			n++;
+		}
+		return n > 0;
 	}
 
 	// --- the clocks ---------------------------------------------------------------------------------------------------
