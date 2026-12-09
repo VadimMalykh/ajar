@@ -50212,3 +50212,34 @@ down behind the player in a fight (the pitch's "Denial").
 9. The name.
 10. The order: the blank door in two earlier maps first (owed since 2026-12-07; first thought MAP10 and MAP18), or
     MAP29's labs before them?
+
+## Four small owed items: MAP17's gun, MAP20's fender posts, MAP22's words and post (built 2026-12-09)
+
+Four C items of the Owed list, built by a worker on Opus. None changes a puzzle: no frame, door, key, monster or
+walked sector moves, and every proof and MAP20's measure are as they were. Headless only, **not played by him**.
+
+- **MAP17: the sergeant's shotgun rides to the bay.** Doom tossed his drop aside, and in about 1 run of 4 it came
+  down over a curb of the press hall's belt and stayed there. Now the hopper (`AjarHopper.MindTheDrops`, map17.zs)
+  watches the stores' monsters: one that dies under the press or in its hatch has what it drops in the next 70 tics
+  set on the belt's middle at the x where it died, at rest. Only the stores' monsters, only under the press; every
+  other drop in the game is Doom's. Tested: MODE 7 eight times, `redSergeantsGunRidesToTheBay` true 8 of 8; modes 1
+  to 11 none failed. To look at in play: nothing should show, but the gun no longer jumps aside under the press.
+- **MAP20: iron fender posts where the float stops.** At each of the float's two stops two black iron posts (12
+  square, their tops at 40) stand in the water on its stop line, one against each side wall of the cut, 2 short of
+  the float's end at rest. The look's only: the stop is the script's, the float never comes onto them, 50 is left
+  between a post and the end wall (the way from a frame's mouth to its notch) and 72 between the posts; their tops
+  are out of every step from the quay, the cut and the water. Their picture is `AJVFN` (rivet bands, a worn cap, wet
+  and limed below the brim). Tested: modes 1 to 12 and 20 none failed; mapcheck and itemcheck 0 problems (thingcheck
+  the same 3 as before, far from the dock); the measure line for line as before; the level's things unchanged. To
+  look at in play: whether the float reads as stopped by them, at both ends, dry and afloat.
+- **MAP22: the stop's words.** The brass door's plate reads LINE 6 over THE INSTITUTE (the second line in the small
+  face); MAP28's shelter door is drawn by the same function and reads the same. The timetable lists the lines by
+  number, 1 to 8: 3 the number only, as its plate on the new bus (the design names no place for line 3: it is
+  GREEN's far side, shut); 4 the dash; 6 ИНСТИТУТ (the line closes only from tomorrow, by the institute's notice, so
+  today it runs). MAP28's own timetable (`AJ28DT4`, `gfx_return_depot.py`) is not changed: it still lists 1, 2, N4,
+  5, 7 and 8, for whoever has that file next. Tested: MAP22 modes 1 to 12 and 40 and MAP28 modes 3 to 12 none
+  failed; no picture name added, moved or renamed. To look at in play: the plate from the stop, and whether line 3
+  with no name reads as meant.
+- **MAP22: the stop's post NOW.** `AjarTownStand` args[0] 4, MAP10's post forty years on with its clock stopped at
+  11:45, at (208, -232) NOW, the spot of THEN's post. Tested with MAP22's modes above; thingcheck 0 problems. To look
+  at in play: the post by the shelter NOW, as in MAP10.
