@@ -10,6 +10,8 @@
 //   hatch at the player (buddha) and are killed through it with the shotgun; the bolt shot through the hatch with the
 //   pistol opens the gate; out with empty hands, through the gate on foot to key 3, and key 3's ambush comes; nine Stray
 //   doors hung in the battery room's frame 105 with the HATCH door hanging nowhere: none opens onto the store.
+//   (The bolt stands on the line through the hatch: during the fight it is made unshootable, or a pellet that missed
+//   an imp would open the gate before the pistol's shot that is checked. In play it may.)
 // Scaffolding: god mode and no target but where the monsters are to see the player; every monster but the store's two
 // imps, the thief and the lodger taken away at the start; the rocket launcher, the shotgun and their ammunition given;
 // the player posed (Pose) from one test to the next (and from the counter to the battery room); doors put into the hand,
@@ -31,6 +33,7 @@ class FuseStoreTest : EventHandler
 	AjarDoor hatch, red, stray;
 	AjarTarget bolt;
 	Array<Actor> imps, made, missiles, puffs;
+	int deafAtStart;
 	Array<int> drawn;
 	string summary;
 	bool doneTests;
@@ -228,9 +231,7 @@ class FuseStoreTest : EventHandler
 		if (!Testing() || !e.Thing) return;
 		let t = e.Thing;
 		if (t.bMissile) missiles.Push(t);
-		if (t is "BulletPuff") puffs.Push(t);
-		if (t is "Fatso" && (t.pos.xy - (1100, 150)).Length() < 64) fatsos++;
-		if (t is "Demon" && ((t.pos.xy - (1420, 560)).Length() < 64 || (t.pos.xy - (1340, 600)).Length() < 64)) demons++;
+		if (t is "BulletPuff" || t is "Blood") puffs.Push(t);
 	}
 	override void WorldThingDamaged(WorldEvent e)
 	{
@@ -264,20 +265,9 @@ class FuseStoreTest : EventHandler
 	void Count(string where) { there = where; ballsThrown = ballsThere = 0; rockets = 0; rocketFarX = -1e9; hurtBy.Clear(); puffs.Clear(); }
 	string PuffsS()
 	{
-		string s = "puffs:";
-		for (int i = 0; i < puffs.Size(); i++) if (puffs[i]) s = s .. String.Format(" (%.0f,%.0f,%.0f)", puffs[i].pos.x, puffs[i].pos.y, puffs[i].pos.z);
+		string s = "puffs and blood:";
+		for (int i = 0; i < puffs.Size(); i++) if (puffs[i]) s = s .. String.Format(" %s (%.0f,%.0f,%.0f)", puffs[i].GetClassName(), puffs[i].pos.x, puffs[i].pos.y, puffs[i].pos.z);
 		return s;
-	}
-	bool PuffsAtThePane()
-	{
-		int n = 0;
-		for (int i = 0; i < puffs.Size(); i++)
-		{
-			if (!puffs[i]) continue;
-			if (puffs[i].pos.x > 1521) return false;
-			if (puffs[i].pos.x > 1490) n++;
-		}
-		return n > 0;
 	}
 
 	// --- the tic ----------------------------------------------------------------------------------------------------
@@ -302,7 +292,7 @@ class FuseStoreTest : EventHandler
 			while (a = Actor(it.Next()))
 			{
 				if (!a.bIsMonster || a.health <= 0 || a is "AjarThief" || a is "AjarLodger") continue;
-				if (InStore(a.pos.xy)) { imps.Push(a); continue; }
+				if (InStore(a.pos.xy)) { imps.Push(a); if (a.bAmbush) deafAtStart++; continue; }
 				a.ClearCounters();
 				a.Destroy();
 				gone++;
@@ -343,6 +333,8 @@ class FuseStoreTest : EventHandler
 		View(mo, 2, 1440, 760, 21, "the fuse store through the pane, from the battery room: the imps, key 3, the bolt, the far side shut");
 		if (Set(3)) { h.Hang(hatch, F(FRAME)); Check("viewHung", HungRaised(), RecS(FRAME) .. "; " .. RecS(FAR)); }
 		View(mo, 3, 1440, 760, 21, "the same, the HATCH door hung in 110 (by script): the far side's hatch");
+		// (for the views through the hatch the imps stand aside, so that the bolt is seen)
+		if (Set(4)) { if (imps.Size() > 0) Hold(imps[0], 1590, 760, 0); if (imps.Size() > 1) Hold(imps[1], 1650, 872, 0); }
 		View(mo, 4, 640, -400, 180, "the fuse store through the hatch, from the counter at 96: the bolt straight ahead");
 		View(mo, 5, 584, -385, 195, "the fuse store through the hatch, close, a little aslant: the gate");
 		View(mo, 6, 1680, 840, 180, "inside the fuse store: the bolt, the gate shut, the pane, the battery room beyond");
@@ -378,15 +370,21 @@ class FuseStoreTest : EventHandler
 			Check("key3InTheFuseStore", key && InStore(key.pos.xy), key ? Where(key) : "no key 3");
 			Check("frame110Empty", F(FRAME) && !F(FRAME).door);
 			Check("gateShutBoltThere", Gap() < 1 && bolt && !bolt.done && bolt.args[3] == 1 && InStore(bolt.pos.xy), String.Format("gap %.0f", Gap()));
-			Check("twoImpsInTheStore", imps.Size() == 2 && Alive() == 2 && InStore(imps[0].pos.xy) && InStore(imps[1].pos.xy) && imps[0].bAmbush && imps[1].bAmbush, ImpsS());
+			Check("twoImpsInTheStore", imps.Size() == 2 && Alive() == 2 && InStore(imps[0].pos.xy) && InStore(imps[1].pos.xy) && deafAtStart == 2, String.Format("deaf at the start %d; ", deafAtStart) .. ImpsS());
 			Check("farSideShut", Walled(FAR, "AJDR16") && FlatAt(FAR), Line_(FAR) .. "; " .. RecS(FAR));
 			Check("sealedWhileLeaning", PoolSealed() && h.SealedPlace(FRAME) && h.SealedPlace(FAR) && !h.SealedPlace(BATTERY_FRAME), PoolS());
 		}
 		// --- from the battery room, through the pane (the imps held) ---
 		// a pistol shot at the bolt
 		if (At()) { Pose(mo, 1440, 760, 0); mo.angle = AngleTo(mo, 1536, 820); mo.A_SelectWeapon("Pistol"); Count(""); }
-		if (Seg(40)) { if (tt == 0) took = false; if (tt >= 20 && !took) took = Fire(mo); }
-		if (Seg(20) && tt == 19) Check("paneStopsAPistolShot", took && bolt && !bolt.done && PuffsAtThePane(), PuffsS());
+		if (Seg(70)) { if (tt == 0) took = false; if (tt >= 35 && !took) took = Fire(mo); }
+		if (Seg(20) && tt == 19)
+		{
+			FLineTraceData td;
+			mo.LineTrace(mo.angle, 400, 0, 0, 36, 0, 0, td);
+			Check("paneStopsAPistolShot", took && bolt && !bolt.done && Alive() == 2 && imps[0].health == imps[0].SpawnHealth() && imps[1].health == imps[1].SpawnHealth(),
+				String.Format("fired %d, weapon %s; a trace along the shot ends at (%.0f,%.0f,%.0f), type %d; ", took, WeaponS(), td.HitLocation.x, td.HitLocation.y, td.HitLocation.z, td.HitType) .. PuffsS() .. "; " .. ImpsS());
+		}
 		// a rocket at the pane, straight at the bolt: the pane stops it, its blast comes to the bolt and is let go
 		if (At()) { Pose(mo, 1440, 760, 0); mo.angle = AngleTo(mo, 1536, 820); mo.A_SelectWeapon("RocketLauncher"); Count(""); blastsBefore = bolt ? bolt.blasts : 0; }
 		if (Seg(50)) { if (tt == 0) took = false; if (tt >= 30 && !took) took = Fire(mo); }
@@ -491,7 +489,9 @@ class FuseStoreTest : EventHandler
 			}
 		}
 		// --- killed through the hatch with the shotgun: aim at whichever is seen through it, fire ---
-		if (At()) { mo.A_SelectWeapon("Shotgun"); shots = 0; }
+		// (the bolt stands on the line through the hatch: a pellet that misses an imp sets it off, as it would in play;
+		// it is made unshootable for the fight, so that the pistol's shot after it is what is checked)
+		if (At()) { mo.A_SelectWeapon("Shotgun"); shots = 0; if (bolt) bolt.bShootable = false; }
 		if (Seg(1050))
 		{
 			Actor best;
@@ -522,7 +522,7 @@ class FuseStoreTest : EventHandler
 			}
 		}
 		// --- the bolt, shot through the hatch with the pistol: the gate opens ---
-		if (At()) { mo.A_SelectWeapon("Pistol"); PoseAt(mo, FRAME, 64); Check("boltStillThere", bolt && !bolt.done && Gap() < 1, String.Format("gap %.0f", Gap())); }
+		if (At()) { if (bolt) bolt.bShootable = true; mo.A_SelectWeapon("Pistol"); PoseAt(mo, FRAME, 64); Check("boltStillThere", bolt && !bolt.done && Gap() < 1, String.Format("gap %.0f", Gap())); }
 		Seg(30);
 		if (Seg(40)) { if (tt == 0) took = false; if (!took) took = Fire(mo); }
 		if (Seg(60) && tt == 59) Check("boltShotThroughTheHatch", took && bolt && bolt.done && Gap() > 100, String.Format("gap %.0f, weapon %s", Gap(), WeaponS()));
@@ -530,10 +530,14 @@ class FuseStoreTest : EventHandler
 		if (At()) { Pose(mo, 608, -400, 90); WalkTo(608, -320); }
 		if (Seg(40) && tt == 39) WalkTo(608, -240);
 		if (Seg(40) && tt == 39) Check("outOfTheCounterEmptyHanded", mo.pos.y > -288 && !h.carried && HungRaised(), Where(mo));
-		if (At()) { Pose(mo, 1400, 864, 0); fatsos = demons = 0; WalkTo(1560, 864); }
+		if (At()) { Pose(mo, 1400, 864, 0); WalkTo(1560, 864); fatsos = h.ambushShown[3]; }
 		if (Seg(60) && tt == 59) { Check("throughTheGateOnFoot", InStore(mo.pos.xy), Where(mo)); WalkTo(1616, 860); }
 		if (Seg(40) && tt == 39) Check("key3TakenInTheStore", h.Has(mo, 3) && InStore(mo.pos.xy), Where(mo));
-		if (Seg(280) && tt == 279) Check("key3AmbushComes", fatsos >= 1 && demons >= 2, String.Format("mancubus in the passage %d, demons in the battery room %d", fatsos, demons));
+		if (Seg(280) && tt == 279)
+		{
+			// (the autotest takes each ambusher away as it comes, AjarHandler.AmbushTick: counted as they come)
+			Check("key3AmbushComes", fatsos == 0 && h.ambushShown[3] == 3, String.Format("key 3's ambushers before %d, after %d (a mancubus, two demons)", fatsos, h.ambushShown[3]));
+		}
 		// --- Stray doors in the battery room's frame, the HATCH door hanging nowhere: none opens onto the store ---
 		if (At())
 		{

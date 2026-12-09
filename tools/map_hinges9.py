@@ -41,8 +41,9 @@ puzzle is the one above; the building and the way into it are its own:
   it lives in the east wing with YELLOW on its back, and has no frame there
   to hang it in: it is to be caught.
 - North-east, under the trunk room's chute: the battery room, down stairs
-  from the cable passage, and key 3 in its far corner; off the passage the
-  generator room.
+  from the cable passage; off the passage the generator room. Beyond the
+  battery room's east wall, at its far corner, the fuse store (since
+  2026-12-09), where key 3 is.
 - The line hangs over the east end of the forecourt, the kiosk is at its
   west end.
 
@@ -54,11 +55,23 @@ cellar moved. The start went onto the roof too, and came back the same day
 (Vadim: not a place to start, and too hard at once): it is in the forecourt.
 
 Places. The forecourt (start), the call office, the switchroom, the cable
-passage and the battery room under it (key 3) are one place to walk about
-in, and the west wing with them. The roof (RED's far side; key 1). The
-supervisor's gallery and the cable loft north of it (GREEN's). The cloakroom
-(key 1): key 2. The monitor's balcony (YELLOW's; key 4). The manager's
-office (key 4): BLUE.
+passage and the battery room under it are one place to walk about in, and
+the west wing with them. The roof (RED's far side; key 1). The supervisor's
+gallery and the cable loft north of it (GREEN's). The cloakroom (key 1): key
+2. The monitor's balcony (YELLOW's; key 4). The manager's office (key 4):
+BLUE. The fuse store (the HATCH door's far side): key 3.
+
+The hatch door (2026-12-09; PLAN.md, "MAP09: the hatch door in the fuse
+store"): the fuse store is bolted inside, and two imps are in there with key
+3. Its steel gate into the battery room opens for good when the bolt on its
+inside (ajarmap.target, noblast) is shot; an armoured pane beside the gate
+shows the store from the battery room (sight passes, no shot and no body;
+the bolt takes no blast, which would pass by sight). The HATCH door leans in
+the stores counter, a cubby off the switchroom's south wall entered only by
+a squeeze, beside frame 110: hung there, its hatch looks into the store from
+its east wall, straight at the bolt. No door leaves the counter and none
+comes in, and no Stray door opens onto 110 or onto the store
+(AjarHandler.SealedPlace, map08.zs).
 
 Secrets: the kiosk in the forecourt (a lever at the trunk positions puts a
 call through and draws its bolt, or a Stray door); the strongroom, PINK's
