@@ -1371,7 +1371,7 @@ DoomEdNums
 	20472 = Map34ArmsPlate            // ... the plate TEST WING. NO ARMS PAST THIS DOOR.
 }
 
-// The return wall lab (tools/map_uturn.py; src/zscript/uturn.zs rule N, the levers and the words, uturntest.zs the
+// The return wall lab (tools/map_uturn.py; src/zscript/uturn.zs the lever and the words, uturntest.zs the
 // tests; PLAN.md, "The return wall lab (built 2026-12-09)"): both leaves of a Pair in two frames side by side in one
 // wall: what goes in by one comes out of the other, heading back. MAP=UTURN ./run.sh; MAP=UTURN MODE=1..5 tools/smoke.sh.
 map UTURN "Ajar: the return wall lab"
@@ -1402,6 +1402,6 @@ map TRIO "Ajar: the Trio lab"
 
 DoomEdNums
 {
-	20600 = UturnLever                // the return wall lab (uturn.zs): a lever's work (args[0] 1 the company's shutter, 2 rule N on / off)
+	20600 = UturnLever                // the return wall lab (uturn.zs): a lever's work (args[0] 1 the company's shutter)
 	20620 = AjarTrioLever             // the Trio lab (trio.zs): the rule's lever, flips rule A and rule B
 }

@@ -19,6 +19,5 @@ server noarchive int ajar_flipload = 0;      // ... and to load
 server noarchive int ajar_flipphase = 0;     // the cfg: 1 saved, 2 loaded
 server noarchive string ajar_flipstate = ""; // the Flip's state as saved
 server noarchive int ajar_chasm_music = 1;    // MAP27 (map27.zs): 1 The Chasm plays MAP24's music at both times, at the step; 0 as before
-server noarchive int ajar_shot_nobodys = 0;   // the return wall lab (map UTURN, uturn.zs): 1, a shot that has been through a door is nobody's (rule N)
-server noarchive int ajar_uturn_case = 0;     // ... its MODE=4 (uturntest.zs): the case (0 no leaf, 1 the pair in 111/112 rule N off, 2 on, 3 the pair in 111/113 on)
+server noarchive int ajar_uturn_case = 0;     // the return wall lab's MODE=4 (map UTURN, uturntest.zs): the case and run (10 x case + run; case 0 no leaf, 1 the pair in 111/112)
 server noarchive int ajar_trio_rule = 0;    // the Trio (trio.zs): the rule a level starts in, 0 rule A (the ring), 1 rule B (the next that hangs)

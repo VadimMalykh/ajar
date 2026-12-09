@@ -2,8 +2,7 @@
 
   textures/AJUTL1, AJUTL1N   the lever THE COMPANY (east wall): a steel panel 128 by 160 (the hall's height), a brass
                              plate with the words at eye height, the lever (gfx.lever's) at hand height; N pulled
-  textures/AJUTL2, AJUTL2N   the lever A SHOT THROUGH A DOOR IS NOBODY'S: ON / OFF (west wall), the same
-Both pairs are switches (animdefs.txt, appended): the lever moves and clacks when it is used.
+The pair is a switch (animdefs.txt, appended): the lever moves and clacks when it is used.
 """
 from gfx import Img, shade
 from gfx_rig import FONT
@@ -59,7 +58,7 @@ def panel(words, on):
     return im
 
 
-LEVERS = {"AJUTL1": ("THE", "COMPANY"), "AJUTL2": ("A SHOT", "THROUGH A DOOR", "IS NOBODY'S:", "ON / OFF")}
+LEVERS = {"AJUTL1": ("THE", "COMPANY")}
 
 
 def make(out):
