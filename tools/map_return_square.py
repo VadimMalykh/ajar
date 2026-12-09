@@ -94,8 +94,9 @@ def porch(th, box, tex, sides):
 
 
 def piece(th, a, b, **k):
+    """A wall piece showing one picture: exact, so that a cut across it (a pool's edge) shows each part's own share."""
     th.cut(Z(a), Z(b))
-    th.line(Z(a), Z(b), **k)
+    th.line(Z(a), Z(b), **dict(dict(exact=True), **k))
 
 
 def blind(th, a, b, into, light, voice):
@@ -133,7 +134,10 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     # the kiosk, shut: its front (the door a plain piece THEN, as MAP22's), the day's paper in the middle piece, the
     # window barred with its shutter down (nothing behind it)
     piece(th, (-448, -640), (-384, -640), mid=KIOSK)
-    piece(th, (-384, -640), (-320, -640), mid=PAPER)
+    # (a lamp's pool cuts this piece at x -368; PAPER is drawn at twice the size, and an exact line's offset is the
+    # world's, not the texture's: so the west 16 is laid by hand, its offset 48 world = 96 texels)
+    piece(th, (-384, -640), (-320, -640), mid=PAPER, exact=False)
+    piece(th, (-384, -640), (-368, -640), mid=PAPER, exact=False, sideuser=dict(offsetx_mid=96.0))
     wa, wb = Z((-320, -640)), Z((-256, -640))
     o8 = lambda p, d: (p[0], p[1] - d)
     th.sector([wa, wb, o8(wb, 8), o8(wa, 8)], floor=32, ceil=96, light=170, wall="AJTRIM", ftex="AJTRIMF",
@@ -156,7 +160,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     th.sector([ox(a, 12), ox(b, 12), ox(b, 32), ox(a, 32)], ceil=top, wall="AJTRIM", **nook)
     for p in (a, b):
         th.line(ox(p, 4), ox(p, 12), mid="AJTRIM")
-    th.line(a, b, upper=FIRST_AID, lower=FENCE, dontpegtop=True, dontpegbottom=True)
+    th.line(a, b, upper=FIRST_AID, lower=FENCE, dontpegtop=True, dontpegbottom=True, exact=True)
     piece(th, (224, -384), (224, -320), mid=HANDLE, exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
           repeatspecial=True)
 
@@ -202,7 +206,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     th.thing(*Z((0, -24)), VOICE_T, id=BUS_VOICE, args=(2,))     # (on the strip before the south face)
     # door 4: LINE N4, its blind up, a frame of this time alone, VIOLET in it
     t.frame(*doors[4], (0, 1), DOOR4, only=t.then.when)
-    th.line(*doors[4], upper=PLATE4)
+    th.line(*doors[4], upper=PLATE4, exact=True)
     ajarmap.door(m, VIOLET, *th.P(Z((64, 8))), frame=DOOR4)
 
     # --- the stair up from the brass door (MAP22's: four steps of 16) and its landing under the night room
@@ -214,7 +218,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     # is the sector laid first, and the bolt's line is used from the door's own side, the stair's)
     ba, bb = Z((288, -208)), Z((352, -208))
     ajarmap.bolted(m, th.P(ba), th.P(bb), (0, -1), 0, BRASS_TAG)
-    th.line(ba, bb, upper=BRASS_SKIN, dontpegtop=True, special=130, args=(BRASS_VOICE,), playeruse=True,
+    th.line(ba, bb, upper=BRASS_SKIN, dontpegtop=True, exact=True, special=130, args=(BRASS_VOICE,), playeruse=True,
             repeatspecial=True)
     th.thing(*Z((320, -200)), VOICE_T, id=BRASS_VOICE, args=(3, BRASS_TAG))
     # --- the night room, clean (ajarmap.way_home): VIOLET's far side in its west end, the brass frame in its east end
