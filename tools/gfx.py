@@ -1517,4 +1517,6 @@ def make_all():
     gfx_rig.make(out)
     import gfx_end                                               # the end room lab: the latches' lettered lamps, the wall letters
     gfx_end.make(out)
+    import gfx_trio                                              # the Trio lab: the three leaves, the rule's lever and sign
+    gfx_trio.make(out)
     return out
