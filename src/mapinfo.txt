@@ -1324,4 +1324,5 @@ DoomEdNums
 	20461 = AjarBlastLamp             // ... a latch's lamp (spec.zs): red holding, green blown, amber in its last seconds
 	20462 = AjarEndRevenant           // ... Doom's revenant, standing where it is put (speed 0), caged behind a screen
 	20463 = AjarEndMark               // ... a latch's letter painted large on a wall (A, B, C), or an arrow
+	20464 = AjarEndCyber              // ... Doom's Cyberdemon that fires whenever it has him in sight (no skipped beats)
 }

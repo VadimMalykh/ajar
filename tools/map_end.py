@@ -11,8 +11,10 @@ end_room(m, o) makes the room with its south-west corner at o (MAP34's generator
 drops into the hall at its south-west and, behind D, a short passage to the exit. Room coordinates (o = (0, 0)):
 
   the hall    x 0..1280, y 0..512, ceiling 256, all of it the zone (tag ZONE, factor 4), tinted cool blue.
-  the cyber   cage x -160..0, y 128..384 (the zone), its mouth on the hall barred; Doom's Cyberdemon at (-80, 256)
-              facing east. It sees the whole hall.
+  the cyber   cage x -368..-272, y 208..304 (the zone): AjarEndCyber (Doom's Cyberdemon that fires
+              on time, speed 0) at (-320, 256) facing east; between it and the hall its screen: a slot 64 wide (y
+              208..272) through 272 of wall (x -272..0), barred at the hall. It sees a fan of the hall: RED's spot, A's
+              spot, the lane's south part, not the fetch spot in the lane nor the passage's mouth (asserted).
   the rev     cage x 592..688, y 576..800 (the zone), the Revenant (AjarEndRevenant: Doom's, speed 0) at (640, 704)
               facing south; between it and the hall the screen: a slot 48 wide (x 616..664) through 64 of wall
               (y 512..576), barred at the hall. It sees one lane of the hall, a strip about x 552..728 (asserted).
@@ -54,15 +56,20 @@ DOOR_T = 20460                  # AjarEndDoor (end.zs)
 LAMP_T = 20461                  # AjarBlastLamp (spec.zs)
 REV_T = 20462                   # AjarEndRevenant (end.zs)
 MARK_T = 20463                  # AjarEndMark (end.zs): a latch's letter painted on a wall (args 0..2), an arrow (3)
-CYBER_ED = 16
+CYBER_ED = 20464                # AjarEndCyber (end.zs): Doom's Cyberdemon that fires on time, speed 0
 MEGA_ED = 83
 KIND_ROCKET, KIND_TRACER = 1, 2  # AjarBlast.KIND_*
 
 # --- the room, in its own coordinates --------------------------------------------------------------------------------
 HALL = (0, 0, 1280, 512)
 HALL_CEIL = 256
-CYBER_CAGE = (-160, 128, 0, 384)
-CYBER_HOME = (-80, 256)
+CYBER_CAGE = (-368, 208, -272, 304)    # 96 square: with speed 0 it stands at its home, the one place
+CYBER_HOME = (-320, 256)
+CYBER_SLOT = (-272, 208, 0, 272)        # its screen: the slot from its cage to the hall (barred at x 0)
+FETCH_ROW = 360                         # the fetch (endtest.zs MODE 4): he holds on a missile's line at x 592..688 of
+FETCH_X = (568, 712)                    # this row and steps 72 aside; then the long way round, west towards
+FETCH_WEST = (300, 250)                 # this, its first FETCH_STEPS out of the Cyberdemon's sight (asserted)
+FETCH_STEPS = 112
 REV_SLOT = (616, 512, 664, 576)          # the screen's slot (barred at y 512)
 REV_CAGE = (592, 576, 688, 800)
 REV_HOME = (640, 704)
@@ -97,9 +104,9 @@ def latch_c_y():
 
 
 def cyber_places(step=20):
-    """Where the Cyberdemon's middle can be in its cage (radius 40)."""
-    x1, y1, x2, y2 = CYBER_CAGE
-    return [(x, y) for x in range(x1 + 40, x2 - 40 + 1, step) for y in range(y1 + 40, y2 - 40 + 1, step)]
+    """Where the Cyberdemon's middle can be: its home. It has speed 0 (AjarEndCyber), takes no splash (Doom's
+    NORADIUSDMG), and nothing reaches it to push it (the bars keep the player out; the Revenant does not see it)."""
+    return [CYBER_HOME]
 
 
 def spots(p, d=8):
@@ -143,9 +150,10 @@ def end_room(m, o=(0, 0), *, zone=4600, door=4610, latches=(4611, 4612, 4613), t
 
     # --- the hall, the cages, the passage: the zone -----------------------------------------------------------------
     m.sector(rect(*R(HALL)), **zone_look)
-    x1, y1, x2, y2 = R(CYBER_CAGE)
-    m.sector(rect(x1, y1, x2, y2), **zone_look)
-    m.line(P(0, 128), P(0, 384), blockmonsters=True, blockplayers=True, mid="MIDBARS1", midboth=True, dontpegbottom=True)
+    m.sector(rect(*R(CYBER_CAGE)), floor=0, ceil=160, light=176, color=ZONE_COLOR, id=zone, wall="AJBOLT")
+    m.sector(rect(*R(CYBER_SLOT)), floor=0, ceil=128, light=150, color=ZONE_COLOR, id=zone, wall="AJBOLT")
+    m.line(P(0, CYBER_SLOT[1]), P(0, CYBER_SLOT[3]), blockmonsters=True, blockplayers=True, mid="MIDBARS1", midboth=True,
+           dontpegbottom=True)
     m.sector(rect(*R(REV_SLOT)), floor=0, ceil=128, light=150, color=ZONE_COLOR, id=zone, wall="AJBOLT")
     m.line(P(616, 512), P(664, 512), blockmonsters=True, blockplayers=True, mid="MIDBARS1", midboth=True, dontpegbottom=True)
     m.sector(rect(*R(REV_CAGE)), floor=0, ceil=160, light=176, color=ZONE_COLOR, id=zone, wall="AJBOLT")
@@ -236,7 +244,7 @@ m.line((DOOR_X[0], -288), (DOOR_X[1], -288), mid="AJEXIT", exact=True)
 
 
 # === the asserts ======================================================================================================
-SPACES = [b + (0, HALL_CEIL) for b in (HALL, CYBER_CAGE, P1, P2)] + [
+SPACES = [b + (0, HALL_CEIL) for b in (HALL, P1, P2)] + [CYBER_CAGE + (0, 160), CYBER_SLOT + (0, 128),
     REV_SLOT + (0, 128), REV_CAGE + (0, 160), WINDOW + (32, 128), SEALED + (0, 160), START_ROOM + (48, 176), NECK + (48, 176),
     (DOOR_X[0], -16, DOOR_X[1], 0, 0, DOOR_H)]
 seen = ajartime.seen
@@ -286,13 +294,18 @@ for name, p in (("RED's spot", RED_SPOT), ("A's spot", A_SPOT), ("the passage", 
                 ("the megasphere", MEGA), ("the glass", (1250, 384))):
     assert not any(rev_sees(q) for q in body(p)), f"the Revenant sees {name}"
 
-# 3. the start room's west part is out of the Cyberdemon's sight (it sees into the neck, the drop and the megasphere at
-#    its foot: the player comes in under its eye, and the rest of the hall: RED's spot, A's spot, the passage's mouth)
-for x in range(START_ROOM[0] + 16, 16, 16):
+# 3. the start room is out of the Cyberdemon's sight (and the drop and the megasphere: its screen shows it a fan of the
+#    hall); it sees RED's spot, A's spot and the lane's south part, not the passage's mouth
+for x in range(START_ROOM[0] + 16, START_ROOM[2] - 15, 16):
     for y in range(START_ROOM[1] + 16, START_ROOM[3] - 15, 16):
         assert not any(cyber_sees((q[0], q[1], q[2] + 48)) for q in body((x, y))), f"the Cyberdemon sees the start room at {(x, y)}"
-for name, p in (("RED's spot", RED_SPOT), ("A's spot", A_SPOT), ("the passage's mouth", (1184, 496)), ("the lane", (640, 200))):
-    assert all(seen(SPACES, (*CYBER_HOME, EYE_CYBER), (p[0], p[1], 28)) for _ in (0,)), f"the Cyberdemon does not see {name}"
+for name, p in (("RED's spot", RED_SPOT), ("A's spot", A_SPOT), ("the lane", (640, 200))):
+    assert all(cyber_sees(q) for q in body(p) if q[2] == 28), f"the Cyberdemon does not see {name}"
+MOUTH_SPOTS = ((1110, 500), (1170, 500), (1230, 500), (1150, 520), (1200, 515), (1184, 496))     # (MODE 3's and more)
+for p in MOUTH_SPOTS:
+    assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees the passage's mouth at {p}"
+for name, p in (("the megasphere", MEGA), ("the drop", (48, 16))):
+    assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees {name}"
 
 # 4. latch A is straight down the hall: a rocket fired at the player standing before it (from every place of the
 #    Cyberdemon in its cage) lands on its face, well within its width
@@ -317,10 +330,30 @@ assert WAY_IN[1][0] - WAY_IN[0][0] >= 48 and P1[2] - P1[0] >= 48 and P2[2] - P2[
 # the passage's two legs turn: its mouth faces north, its second leg runs from P1 east, its end (B) faces south
 assert P1[1] == HALL[3] and P2[0] == P1[2] and P2[1] > P1[1] and P2[3] > P1[3]
 
+# 7. the fetch is out of the Cyberdemon's sight: every place he holds on a missile's line in the lane (x 568..712 of
+#    FETCH_ROW, 8 either side of it) and the first FETCH_STEPS of the long way round from either end towards FETCH_WEST,
+#    the whole of his body
+FETCH_PLACES = [(x, FETCH_ROW + dy) for x in range(FETCH_X[0], FETCH_X[1] + 1, 8) for dy in (-8, 0, 8)]
+for x0 in FETCH_X:
+    d = math.hypot(FETCH_WEST[0] - x0, FETCH_WEST[1] - FETCH_ROW)
+    FETCH_PLACES += [(x0 + (FETCH_WEST[0] - x0) * k / d, FETCH_ROW + (FETCH_WEST[1] - FETCH_ROW) * k / d)
+                     for k in range(0, FETCH_STEPS + 1, 8)]
+for p in FETCH_PLACES:
+    assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees the fetch at ({p[0]:.0f}, {p[1]:.0f})"
+assert all(rev_sees((x, FETCH_ROW, 28)) for x in range(616, 665, 8)), "the Revenant does not see the fetch row's middle"
+
+# 8. its rockets at RED's spot and at A's leave by its slot: their lines, with a rocket's radius, inside the slot at
+#    both its ends
+for c in cyber_places():
+    for p in spots(A_SPOT) + spots(RED_SPOT):
+        for x in (CYBER_SLOT[0], CYBER_SLOT[2]):
+            y = c[1] + (p[1] - c[1]) * (x - c[0]) / (p[0] - c[0])
+            assert CYBER_SLOT[1] + ROCKET_R <= y <= CYBER_SLOT[3] - ROCKET_R, f"a rocket at {p} from {c} meets its slot's side at x {x}, y {y:.0f}"
+
 import ajarthen
 assert not ajarthen.check_ids(m), ajarthen.check_ids(m)
 
-LINES = (f"the Revenant sees the hall at x {LANE_SEEN[0]}..{LANE_SEEN[1]} (its lane, asserted within {LANE[0]}..{LANE[2]}); "
+LINES = (f"the fetch hidden from the Cyberdemon ({len(FETCH_PLACES)} places); the Revenant sees the hall at x {LANE_SEEN[0]}..{LANE_SEEN[1]} (its lane, asserted within {LANE[0]}..{LANE[2]}); "
          f"latch C at y {CY - 48}..{CY + 48}, rockets through RED land at y {C_LAND[0]:.0f}..{C_LAND[1]:.0f}; "
          f"latch B seen from neither cage ({len(B_FACE)} points of its face)")
 

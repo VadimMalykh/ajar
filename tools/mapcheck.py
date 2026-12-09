@@ -52,7 +52,8 @@ for i in range(len(polys)):
                 print(f"OVERLAP sectors {i} {boxes[i]} and {j} {boxes[j]}")
                 bad += 1
 
-MONSTERS = {3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3006, 3005, 67, 68, 71, 64, 16, 20003, 20005}
+MONSTERS = {3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3006, 3005, 67, 68, 71, 64, 16, 20003, 20005,
+            20462, 20464}       # (the end room's Revenant and Cyberdemon: Doom's, standing)
 # things that are not solid and stand against a wall on purpose: the wind and
 # begin-anew plates, the press's switch, the lamps, the figures in a glass
 # case, MAP16's weighbridge dial, MAP33's plates that wind (third.zs),
@@ -63,7 +64,7 @@ ON_WALL = {20043, 20045, 20047, 20048, 20051, 20052, 20053, 20071, 20165, 20171,
            20182, 20210, 20211, 20212, 20220, 20221, 20222, 20223, 20233, 20234, 20235, 20252, 20404,
            20422, 20460, 20461, 20463}  # (the end room lab: a latch in its plate, the door D's thing before it, the
                                         # lamps, the painted letters)
-RADIUS = {3002: 30, 58: 30, 69: 24, 3003: 24, 3005: 31, 67: 48, 68: 64, 71: 31, 66: 20, 16: 40}
+RADIUS = {3002: 30, 58: 30, 69: 24, 3003: 24, 3005: 31, 67: 48, 68: 64, 71: 31, 66: 20, 16: 40, 20462: 20, 20464: 40}
 for t in m.things:
     x, y = t["x"], t["y"]
     s = sector_at(x + 0.5, y + 0.5)

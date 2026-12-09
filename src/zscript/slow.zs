@@ -136,10 +136,12 @@ class AjarSlowZone : EventHandler
 	{
 		if (!a || a.player) return false;
 		if (a is "Inventory" && Inventory(a).Owner) return false;
+		// a monster, whatever its class (Ajar's own kinds of Doom's monsters too: the end room's Revenant and
+		// Cyberdemon), alive or still falling
+		if (a.bIsMonster) return a.health > 0 || a.tics != -1;
 		string n = a.GetClassName();
 		if (n.Left(4) ~== "Ajar") return false;                 // Ajar's own things run
 		if (a.bMissile) return true;
-		if (a.bIsMonster) return a.health > 0 || a.tics != -1;  // alive, or still falling
 		return a.bNoBlockmap && !a.bSolid && !a.bShootable && a.tics != -1;     // puffs, smoke, a burst
 	}
 

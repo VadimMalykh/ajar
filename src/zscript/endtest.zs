@@ -1,6 +1,7 @@
 // The end room lab's checks (map END, tools/map_end.py; end.zs the door, spec.zs the latches (AjarBlast made general),
 // slow.zs the zone; PLAN.md, "The end room lab (built 2026-12-09)"). MAP=END MODE=n tools/smoke.sh.
-// The room (map_end.py): the hall x 0..1280, y 0..512 (the zone); the Cyberdemon caged at (-80, 256); the Revenant
+// The room (map_end.py): the hall x 0..1280, y 0..512 (the zone); the Cyberdemon caged at (-320, 256) behind a slot
+// (x -272..0, y 208..272: it sees a fan of the hall, not the fetch spot nor the passage's mouth); the Revenant
 // behind its screen at (640, 704), its lane x 552..728; D in the south wall x 1056..1184; RED's frame in the east wall
 // y 64..128 (102), RED leaning at (896, 24); latch A in the east wall y 208..304; the glass y 336..432; the sealed room
 // x 1376..1632, y 320..528, RED's far side (201) in its west wall y 448..512, latch C in its east wall; the passage
@@ -9,9 +10,11 @@
 //   2 the blast plate made general: the kinds of shot, the time, the lamp; each latch alone and set again; D shut
 //     with two, used while shut, open with three and open for good; RED by the game's own means sends a rocket to C;
 //     nobody walks into the sealed room; out through D (points 1, 2)
-//   3 latch B: ten rockets drawn towards the passage's mouth, none arrives (point 3)
+//   3 latch B: at the passage's mouth the Cyberdemon does not see him; ten rockets fired at him there all the same
+//     (made to), none arrives (point 3)
 //   4 the solution by script, ten runs (point 4)
 //   5 a save and a load in the middle of it (tools/smoke_END_5.cfg) (point 5)
+//   6 the Cyberdemon's beat: the gaps between its rockets at him standing in its sight for 60 s
 
 class EndTest : EventHandler
 {
@@ -84,7 +87,7 @@ class EndTest : EventHandler
 	}
 	void FindCast()
 	{
-		cyber = CastAt(TID_CYBER, "Cyberdemon", -80, 256, 0);
+		cyber = CastAt(TID_CYBER, "AjarEndCyber", -320, 256, 0);
 		rev = CastAt(TID_REV, "AjarEndRevenant", 640, 704, 270);
 	}
 	void Keep(bool c, bool r)
@@ -366,6 +369,7 @@ class EndTest : EventHandler
 		else if (mode == 3) Straight(mo);
 		else if (mode == 4) { debugAside = true; if (tic % 35 == 0 && cyber && cyber.target != mo) Info(String.Format("the Cyberdemon's target: %s", cyber.target ? cyber.target.GetClassName() : 'none')); if (tr && tr.bMissile) trLast = String.Format("last seen flying at (%.0f,%.0f) angle %.0f", tr.pos.x, tr.pos.y, tr.angle); Solution(mo); }
 		else if (mode == 5) Saved(mo);
+		else if (mode == 6) Steady(mo);
 		Drive(mo);
 	}
 
@@ -560,7 +564,7 @@ class EndTest : EventHandler
 	}
 
 	// === MODE=3: latch B and the rockets fired straight (point 3) ======================================================
-	int drawn, burstsN, inLastLeg, inPassage;
+	int drawn, burstsN, inLastLeg, inPassage, seen3;
 	Actor r3;
 	string where3;
 	static const double S3X[] = { 1110, 1170, 1230, 1150, 1200 };
@@ -581,6 +585,7 @@ class EndTest : EventHandler
 		int k = ph / 3, s = ph % 3;
 		if ((drawn >= 10 && s == 0) || k >= 30)
 		{
+			Check("mouthUnseen", seen3 == 0, String.Format("the Cyberdemon saw him at %d of the spots", seen3));
 			Check("tenRocketsDrawn", drawn == 10, String.Format("%d rockets fired at him in the passage's mouth, %d burst", drawn, burstsN));
 			Check("noneReachesB", lb.bursts == 0 && !lb.blown && inLastLeg == 0, String.Format("B blown %d times; bursts beyond the passage's turn %d, in its first leg %d; bursts at: %s", lb.bursts, inLastLeg, inPassage, where3));
 			Done();
@@ -589,9 +594,10 @@ class EndTest : EventHandler
 		}
 		if (s == 0)
 		{
-			// to the spot, stand, let it see him
+			// to the spot, stand; it does not see him there (map_end.py asserts it): made to fire at him all the same
 			if (!MoveTo(mo, (S3X[k % 5], S3Y[k % 5]), RUNKEY) && Since() < 200) return;
-			if (cyber && !cyber.target) Attack(cyber, mo);
+			if (cyber && cyber.CheckSight(mo)) seen3++;
+			if (cyber && !cyber.InStateSequence(cyber.curstate, cyber.MissileState)) Attack(cyber, mo);
 			from3 = spawned.Size();
 			Next();
 		}
@@ -599,7 +605,7 @@ class EndTest : EventHandler
 		{
 			Keys();
 			int i = Nth("Rocket", from3, cyber);
-			if (i < 0 && Since() % 350 == 349 && cyber && cyber.CheckSight(mo)) Attack(cyber, mo);     // (it sees him: at him now)
+			if (i < 0 && Since() % 350 == 349 && cyber) Attack(cyber, mo);
 			if (i < 0) { if (Since() > 1000) { Info(String.Format("no rocket at spot %d (%.0f,%.0f): seen %d", k, mo.pos.x, mo.pos.y, cyber && cyber.CheckSight(mo))); ph += 2; phAt = level.maptime; } return; }
 			r3 = spawned[i];
 			drawn++;
@@ -907,7 +913,7 @@ class EndTest : EventHandler
 	{
 		ClearShots();
 		FindCast();
-		Home(cyber, -80, 256, 0);
+		Home(cyber, -320, 256, 0);
 		Home(rev, 640, 704, 270);
 		if (TRY_TIME) { la.user_time = lb.user_time = lc.user_time = TRY_TIME; }
 		ResetRoom();
@@ -965,6 +971,38 @@ class EndTest : EventHandler
 	// === MODE=5: a save and a load in the middle of it (tools/smoke_END_5.cfg: saves at 200, loads 20 later) ==========
 	transient bool live5;
 	bool afterLoad5;
+	// === MODE=6: the Cyberdemon's beat: he stands in its sight at the hall's far end (god mode), 60 s from its first
+	// rocket; the gaps between its rockets ===========================================================================
+	const STEADY_TIME = 35 * 60;
+	const STEADY_MOST = 140;    // the longest gap allowed: a volley's beat slowed is 96, between volleys about 108
+	int firstAt6, from6;
+	Array<int> t6;
+	void Steady(Actor mo)
+	{
+		if (tic == 2)
+		{
+			Keep(true, false);
+			mo.player.cheats |= CF_GODMODE;
+			from6 = spawned.Size();
+			Info(String.Format("the Cyberdemon: %s at (%.0f,%.0f), speed %.0f, MinMissileChance %d", cyber.GetClassName(), cyber.pos.x, cyber.pos.y, cyber.Speed, cyber.MinMissileChance));
+		}
+		Pose(mo, 1200, 256, 180);
+		mo.vel = (0, 0, 0);
+		if (tic % 140 == 0) Info(String.Format("t=%d the Cyberdemon at (%.0f,%.0f) angle %.0f, target %s, movecount %d, reactiontime %d, sees him %d, health %d, state %s", level.maptime, cyber.pos.x, cyber.pos.y, cyber.angle, cyber.target ? cyber.target.GetClassName() : 'none', cyber.movecount, cyber.reactiontime, cyber.CheckSight(mo), cyber.health, cyber.curstate == cyber.SpawnState ? "spawn" : cyber.InStateSequence(cyber.curstate, cyber.MissileState) ? "missile" : cyber.InStateSequence(cyber.curstate, cyber.SeeState) ? "see" : "other"));
+		// each rocket counted in the tic it is fired (one that has burst and gone is null in `spawned`)
+		for (; from6 < spawned.Size(); from6++) if (spawned[from6] is "Rocket" && spawnedBy[from6] == cyber) t6.Push(spawnedAt[from6]);
+		if (t6.Size() && !firstAt6) { firstAt6 = t6[0]; Info(String.Format("its first rocket at %d", firstAt6)); }
+		if (firstAt6 && level.maptime == firstAt6 + STEADY_TIME)
+		{
+			int lo = 99999, hi = 0, sum = 0, n = 0;
+			string all = "";
+			for (int i = 1; i < t6.Size(); i++) { int g = t6[i] - t6[i - 1]; n++; sum += g; lo = min(lo, g); hi = max(hi, g); all = all .. String.Format(" %d", g); }
+			Check("cyberFiresOnTime", n >= 15 && hi <= STEADY_MOST, String.Format("%d rockets in %d s, the gaps %d..%d tics, %.1f on average:%s", t6.Size(), STEADY_TIME / 35, lo, hi, n ? sum / double(n) : 0., all));
+			Done();
+		}
+		else if (!firstAt6 && tic > 35 * 30) { Check("cyberFiresOnTime", false, "no rocket in 30 s"); Done(); }
+	}
+
 	int loaded5At, cAt5;
 	Actor ra5, tr5;
 	Vector3 raAt5;
@@ -1023,7 +1061,7 @@ class EndTest : EventHandler
 			mo.bShootable = false;
 			mo.player.cheats |= CF_NOTARGET;
 			FindCast();
-			Home(cyber, -80, 256, 0);
+			Home(cyber, -320, 256, 0);
 			Home(rev, 640, 704, 270);
 			View(mo, "the hall from where the room is come into (the drop, the megasphere at the feet): the Cyberdemon's cage left, the Revenant's screen right", 48, 4, 78);
 		}

@@ -10,6 +10,8 @@
 //    open; used while shut it says what holds it.
 //  * AjarBlastLamp (20461, spec.zs): a latch's lamp (args[0] the latch's tag, args[1] 1, 2, 3 its letter A, B, C),
 //    over the latch's plate and over D.
+//  * AjarEndCyber (20464): Doom's Cyberdemon that fires whenever it has him in sight and is free to (no random
+//    skipped beats), standing where it is put (speed 0).
 //  * AjarEndMark (20463): a latch's letter painted large on a wall (a wall sprite, its bottom at the thing's height):
 //    args[0] 0, 1, 2 the letter A, B, C; 3 an arrow pointing right (as the wall is seen); args[1] its size in
 //    percent (0: 100; 100 is 50 across).
@@ -20,6 +22,43 @@
 class AjarEndRevenant : Revenant
 {
 	Default { Speed 0; }
+}
+
+// Doom's Cyberdemon that fires on time: whenever it has him in sight and is free to. Doom's skips beats twice over:
+// its chance to fire falls with distance (MinMissileChance 160: a random number against the distance), and after
+// each volley and each turn it walks movecount steps (random, 0..15) before it may fire again. Here the chance is
+// always (MinMissileChance 0) and movecount is cleared before each chase. What it fires, how it aims, its volley of
+// three and its pauses stay Doom's (the Missile and Pain states the Cyberdemon's own, copied so that they come back to this
+// See; the See state as Doom's, every frame a chase): unslowed a rocket every 24 tics, between volleys 24 as well; slowed (factor 4) one every 96. Speed 0: it is
+// caged and stands where it is put (the sight lines of map_end.py are asserted from every place in its cage).
+class AjarEndCyber : Cyberdemon
+{
+	Default { Speed 0; MinMissileChance 0; }
+	States
+	{
+	See:
+		CYBR A 3 A_EndChase;
+		CYBR ABBCC 3 A_EndChase;
+		CYBR D 3 A_EndChase;
+		CYBR D 3 A_EndChase;
+		Loop;
+	Missile:                    // the Cyberdemon's own, copied so that its Goto See comes back to this See
+		CYBR E 6 A_FaceTarget;
+		CYBR F 12 A_CyberAttack;
+		CYBR E 12 A_FaceTarget;
+		CYBR F 12 A_CyberAttack;
+		CYBR E 12 A_FaceTarget;
+		CYBR F 12 A_CyberAttack;
+		Goto See;
+	Pain:
+		CYBR G 10 A_Pain;
+		Goto See;
+	}
+	void A_EndChase()
+	{
+		movecount = 0;
+		A_Chase();
+	}
 }
 
 class AjarEndDoor : AjarShutter
