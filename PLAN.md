@@ -48290,3 +48290,66 @@ needed once, one of the level's keys behind it, the old proof moved by as little
   carry (the old proof has 277 thousand; MAP15 and MAP21 carry over a million), the part is proved by its own small PUZZLE and the old one keeps key 3 in
   "main": to be decided by the first solve.
 - **Unchanged**: every other room, door, key, lock, secret and ambush.
+
+## MAP34: the third version, as to be built (2026-12-09, Claude on Fable; not read by Vadim)
+
+For "Owed", MAP34, "A: the new version". The five rooms exist: rooms 2 and 3 in the level, the specimen, the rig and
+the end as lab maps (SPEC; RIG and END, "The rig lab" and "The end room lab", both "built 2026-12-09"). The third
+version puts them in a row and takes the old second half out. One task, one worker; nothing new is designed in it
+but the joins, the arms and the tests.
+
+**The level in order** (each room come into by a drop of 64, as now; floors 0, -64, -128, -192, -256):
+1. The start, on room 2's near side as now. **His arms are kept at the door** (below).
+2. Room 2, the bridge and the gate, and room 3, the timetable: as they are, untouched.
+3. From room 3's far side the passage and the drop, now into **the specimen**'s H at its landing (the lab's room as
+   built, the megasphere, both bait marks, the covered way). Rooms of goes keep their numbers in a row: the
+   specimen is 4.
+4. Behind W2 a passage and a drop onto the **rig**'s N (room 5; the lab's room, the boards, the plates, the marks).
+5. Behind the rig's W a passage and a drop into **the end**'s hall at its south-west (no room of goes; the slow
+   zone; the megasphere by the drop; a save of the game's own as he lands, so that a death there costs the end and
+   no more).
+6. Behind D the way out: a passage, his arms on a rack in it, Doom's exit door and line. `next` as now (MAP28).
+
+**What goes out of the map**: rooms 4 and 5 (on credit, deeper in debt), room 6 (the found door's room), the fight
+"prepared forty years ahead" with its fire doors, tenants, budget and plan, Map34Exit, the leak's handler, their
+pictures' precache. Their generators' functions stay where other maps use them (the lab PDOX keeps its credit
+room, the found door lab its room); what only MAP34 used goes. map34.zs keeps what tests rooms 2 and 3 and loses
+the rest.
+
+**The room functions.** The rig and the end have theirs (`map_rig.rig_room`, `map_end.end_room`). The specimen's
+lab is one script: it is turned into `map_spec.spec_room(m, t, k, at=, z=, ...)` with the lab map built from it,
+SPEC's own tests passing unchanged. Each function is asserted where MAP34 puts it: the specimen's one-body search
+and sight lines, the rig's measured walks and `puzzle34`'s results, the end's lanes and lines. THEN is NOW + (0,
+8192) as now; the rooms are laid so that no NOW room and no THEN copy overlap (asserted), east of rooms 2 and 3
+where the row would run past y 6144.
+
+**His arms.** Nothing but the fist anywhere in the level: with a weapon the specimen is shot dead and the end's
+cages emptied. He comes from MAP27 with what he has.
+- At the start, in the wall behind him, a hatch with a window: what he carried is seen on its shelves (the
+  weapons' own pictures, not to be picked up), and the words once as the level opens: "Test wing. Your arms are
+  kept at the door." A plate by the hatch: TEST WING. NO ARMS PAST THIS DOOR.
+- In the way out's passage the same shelves, open: walking by gives everything back as it was (weapons, ammunition,
+  the weapon that was in his hands), with "Your arms, as you left them."
+- Health and armour are his own throughout. If the shelves' pictures cost much, the plate and the words alone
+  are the version's, and the shelves are owed to the look.
+- A level started alone (`MAP=MAP34 ./run.sh`) gives him the pistol start's things back at the way out.
+
+**What the level's words must carry** (the labs said them as tests; here the player has nothing else):
+- The specimen: as the lab. The valve says its own lines.
+- The rig: the crew board and the plate TEST RIG. CREW OF FOUR; the way on's lines as the lab's.
+- The end: D's words when used, the latches' letters and lamps (the lab's follow-up).
+
+**The tests** (map34.zs; the labs keep their own on their own maps):
+- MODE 3, the walk: rooms 2 and 3 as now, the specimen in two goes, the rig (a first visit, the plate that
+  forgets, the four goes), the drop into the end's hall: he has the fist only all the way, the megasphere is
+  there, the game was saved.
+- MODE 4, the end from its drop (the test puts him there): the lab's scripted solution, D, his arms back on the
+  way, the exit: the level is left. It leans on chance (the lab: 9 runs of 10): the mode is passed when it is
+  left, and is run again when not; say how many runs it took.
+- The old modes that concern rooms 2 and 3 alone, kept as they are.
+- MODE 1 views of the joins: the hatch at the start, the drop into each room, the way out with the rack.
+- The other maps' checks that share code: SPEC, RIG, END, CREW, SLOW, PDOX, PLATE as the labs' rounds ran them.
+
+**Not in this version** (MAP34 owes them after it): the look of the three new rooms (the specimen's tank, bones
+and valve; the rig; the end's latches) and of the joins; the figures' rifle in a level with no arms; secrets, if
+a secret level is to have any; the name as it stands; a play by hand by Vadim, the slow hall's feel above all.
