@@ -1227,7 +1227,7 @@ map QUARTER "Ajar: the quarter lab"
 // MAP25's for now. MAP=MAP28 ./run.sh; MAP=MAP28 MODE=3..6 tools/smoke.sh (map28test.zs).
 map MAP28 "Return to Depot"
 {
-	next = "MAP28"
+	next = "MAP29"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump
@@ -1236,6 +1236,17 @@ map MAP28 "Return to Depot"
 	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test", "Map28HillTest"
 	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test"
 	EventHandlers = "Map28Depot", "Map28DepotTest"        // STAGE 3: the depot (map28depot.zs, map28depottest.zs)
+}
+
+map MAP29 "Second Fix"
+{
+	next = "MAP29"
+	sky1 = "AJ7SKY", 0
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_ENS4"                 // the night of the 13th, as MAP28's (map28.zs NIGHT_MUSIC)
+	EventHandlers = "Map29Test"        // STAGE 0: the ground; the test's views and walks only (map29test.zs)
 }
 
 DoomEdNums

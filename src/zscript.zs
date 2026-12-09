@@ -116,6 +116,7 @@ version "4.10"
 #include "zscript/map28hilltest.zs"
 #include "zscript/map28depot.zs"          // STAGE 3
 #include "zscript/map28depottest.zs"
+#include "zscript/map29test.zs"
 #include "zscript/spec.zs"
 #include "zscript/spectest.zs"
 #include "zscript/slow.zs"

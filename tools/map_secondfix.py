@@ -1,0 +1,760 @@
+"""MAP29 "Second Fix", stage 0: the ground (PLAN.md, "MAP29"). The places, walkable, at night, with no doors and no
+puzzle things yet: a later stage adds the doors, the wait on the bench, the morning and the fight.
+
+The night of the 13th in the town THEN (forty years before NOW), at peace, nobody about. The High Street runs south
+from MAP22's square, closed by the Institute's notice; the safe deposit (MAP01's building, new) stands at its far end.
+One time only: no AjarThen, no copies.
+
+Coordinates. MAP22's square is drawn where MAP28 draws it THEN: MAP22's coordinates + (2176, 704) (MX, MY, as
+map_return_square.Z), so that its pieces are drawn by map_return_square's own helpers. Everything else is in this map's
+own coordinates (x east, y north):
+
+  the square   (scenery, never entered) MAP22's square at night as MAP28 ends: x 1664..2400, y 64..656, its south
+               fence at y 64 (the notice x 1984..2048 on it, square side), the shelter x 2400..2688, y 496..656 with
+               the timetable and the route board, the stop's post and clock at (2384, 472), bus 10 x 1776..2576, y
+               704..848 (its south face y 704; door 4 x 2208..2272, its blind up: DOOR4), the pockets past its ends,
+               the lane y 896..1152. Sky at BUS_H (144), as MAP28's. Not drawn: MAP22's stair and night room (the
+               shelter's brass door is a shut face on its wall), the blinds' voices, the depot's wicket (wall). From
+               the street the square's east wall (MAP22's, with the first-aid post) hides the shelter's inside; the
+               bus, door 4 and the stop's post at the shelter's mouth are seen through the gate.
+  the fence    y 64, x 2048..2400 between the square and the street: two-sided, the fence's panels (AJJ1QF0) as a
+               blocking middle texture; THE GATE x 2224..2352 in it (GATE), iron bars (AJ8XG), shut for good; the
+               notice's second copy (AJJ1P00) on the fence x 2144..2208, west of the gate.
+  the forecourt  x 2048..2400, y -256..64, floor 0 (slabs): the street's closed end before the gate. THE BENCH
+               (BENCH) x 2232..2344, y -176..-144, facing north to the gate: seat, back, two ends.
+  the street   x 2048..2400 (352 between the fronts), y -2944..-256: carriageway x 2128..2320 (floor 0), pavements
+               x 2048..2128 and 2320..2400 (floor 8, kerbs). Lamps lit (2028, tid LAMP_TID), the fronts dark.
+               The player starts at START on the east pavement south of the gate, facing south.
+  east side    the night room (ajarmap.way_home for VIOLET, no grille, no only) x 2480..2800, y -256..0 (floor 0),
+               entered by a hall x 2400..2752, y -368..-272 from the street (its mouth 400 from the gate) and an
+               opening x 2624..2752, y -272..-256 in its south wall; VIOLET's far side (205) in its west end (its
+               recess to x 2416), the brass frame (190) in its east end (to x 2864, clear of the yard at 2880).
+               The telephone exchange's shut front x 2400, y -1104..-656 (MAP09's front, AJ9Y1), its porch x
+               2400..2432, y -912..-784 with the shut door x 2432..2448, y -880..-816 and its sign.
+               The archway to the houses' yard: covered x 2400..2528, then an alley under the sky x 2528..2848, y
+               -1280..-1184, into MAP04's wash house porch.
+               The houses' roof x 2416..3584, y -1744..-1472 (ROOF, 320), its parapet over the street x 2400..2416.
+               The safe deposit's front x 2480, y -2944..-2048 (the pavement wider there, x 2400..2480), its porch x
+               2400..2480, y -2832..-2608 under the sign.
+  west side    the department store (MAP08, DX8/DY8 = (1600, -2304) from MAP08's coordinates): its front x 2048, y
+               -1264..-256 (AJ8Y3, dark show windows AJ8YB3), the dock doorway x 1984..2048, y -688..-560 (128) into
+               the dock x 1088..1984, y -784..-464 (MAP08's, under the sky), and from the dock a doorway x 1072..1088,
+               y -624..-528 into the fitting shop x 560..1072, y -1168..-400 (MAP08's, its benches). RACK: three
+               places on its east wall x 1048..1072, y -1080..-768 (a plinth 8 high, four posts 96), PATTERN_SHOP
+               the bare wall x 984..1048 at y -400 (frame 111's place in MAP08). MAP08's lever (the grille's) is
+               plain wall, its key cage, grille and the squeeze to the showroom are not here; its crate by the
+               dock's south wall is carried to the wall (no slot behind it).
+               The building site behind a hoarding x 2032..2048, y -2304..-1792 (144 high, the notice on it): the
+               site x 1792..2032, nothing there to reach.
+  the yard     MAP04's yard, its balcony, roof, loft and light well (scenery), DX4/DY4 = (2880, -1344): yard x
+               2880..4416, y -1344..-192. The stair to the roofs: from the yard's south front x 3408..3504 (y -1344)
+               into a stairwell x 2800..3504, y -1456..-1360, 16 steps of 20 west up to 320, out at x 2800..2896 onto
+               the roof (y -1472).
+  the safe deposit  MAP01's building, new, at SD = (2496, -2880) from MAP01's coordinates (MAP01's (0, 0) is the
+               hall's south-west corner). In MAP01's coordinates:
+               the hall x 0..768, y 0..640 (ceiling 336, HALL_LOOK). PATTERN_HALL west wall y 288..352 (plain),
+               BAY_HALL south wall x 352..416 (plain), the niches with candelabra either side. The great doors in
+               the west wall y 64..192, shut for good; the wicket (a squeeze) y 208..256 to the porch. The rail at x
+               768 with a gap y 256..384 (HALL_GAP): a drop of 192 into the well, one way.
+               the well x 768..1024, y 0..640, floor -192; its stair (WELL_STAIR) x 960..1024 up 192 from y 160 to
+               the landing y 416..512 (floor 0), through a gap in the lobby's rail at x 1024; the rest railed.
+               the lobby x 1024..1280, y 0..640: BAY_LEDGE south wall x 1120..1184, the strongroom door (sector tag
+               VAULT_DOOR_TAG) in its east wall y 256..384 with the clock over it, the fitters' rack (LOBBY_RACK) on
+               its north wall x 1024..1280 (a rail 24 high, four posts 16 wide and 72 high, three bays 64 wide
+               facing south, 64 clear before each), the gangway raised on end at its west edge x 1024..1040, y 256..384.
+               the vault x 1312..1632, y 160..480 (AJSAFE), VIOLET_LEANS on its east wall.
+               the gallery x 0..768, y 640..832, floor 160: its rail at y 640 with one gap x 320..448 (GALLERY_GAP: a
+               drop of 160 into the hall), PATTERN_GALLERY north wall x 352..416, BAY_GALLERY west wall y 704..768.
+               the lantern x 448..688, y 848..1024, floor 256 (glazed), open to the gallery by the lip x 480..656
+               (a drop of 96, one way); a stair x 496..640 up to the roof (y 1136 = the roof's south edge); beside
+               it the narrow stair x 704..768 from the gallery (a squeeze in its north wall x 712..760, a landing
+               48 deep, four steps of 24, a landing y 976..1024 at 256) into the lantern's east side (empty hands).
+               the service stair: a squeeze in the hall's south wall x 704..752, a landing, a narrow stair x
+               752..960 at y -112..-16 down to the well's floor (x 960..1024, into the well by its south wall).
+
+The ways: street, dock, fitting shop, yard and roofs are one ground, walked both ways with a door. Roof to gallery by
+the lantern's drop; gallery to hall by the gallery's gap; hall to well by the hall's gap; well and lobby (and the vault,
+later) one ground. Out of the gallery, the hall and the well/lobby only with empty hands: the lantern's stair, the
+wicket, the service stair.
+
+Night and day: every sector under the open sky has OUTDOOR_TAG (or it among its moreids); every outdoor lamp (2028:
+the street's, the square's, the dock's, the yard's) has the thing id LAMP_TID. Sky AJ7SKY, music AJM_ENS4
+(src/mapinfo.txt), the night's light as MAP28's square (144, the lamps' pools as MAP10's).
+
+Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squeezes); sector tags OUTDOOR_TAG 2990,
+VAULT_DOOR_TAG 2992; thing id LAMP_TID 2991. No PUZZLE in this stage.
+"""
+import ajarmap
+from ajarmap import VIOLET
+from udmf import Map, rect, MONSTERS
+import budget
+import map_return_square as SQ
+import map_hinges1 as H1
+import map_hinges4 as H4
+import map_hinges8 as H8
+import gfx_store
+import gfx_exchange
+
+m = Map()
+MEASURE = []
+
+OUTDOOR_TAG, LAMP_TID, VAULT_DOOR_TAG = 2990, 2991, 2992
+LAMP = 2028
+NIGHT_LIGHT = 144                       # MAP28's square at night (map_return_depot.LIGHT["lane"])
+SKY_TOP = 512                           # the street's sky: every outdoor place but the square is open to 512
+OPEN = dict(ceil=SKY_TOP, ctex="F_SKY1")
+
+# --- the look's names (MAP22's look 1, Working Day, as MAP28 writes it THEN) --------------------------------------
+ASPHALT, SLABS = SQ.ASPHALT, SQ.SLABS
+FENCE = SQ.FENCE
+NOTICE = SQ.POSTERS[0][2]               # the Institute's notice on the fence (AJJ1P00)
+KERB = "AJ28DKB"                        # a stone kerb (MAP28's)
+SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0")
+GATE_BARS = "AJ8XG"                     # MAP08's iron gate, shut for the night
+HOUSES_W, HOUSES_E = "AJ8XS", "AJ9XS"   # the town's fronts (MAP08's and MAP09's houses across the way), 640 from 512 down
+STORE, STORE_WIN = "AJ8Y3", "AJ8YB3"    # MAP08's front (look 3), a dark show window
+EXCH, EXCH_WIN, EXCH_PORCH = "AJ9Y1", "AJ9YB1", "AJ9YP1"    # MAP09's front (look 1)
+YARD_FRONT = f"AJ4Y{H4.LOOK}W"          # MAP04's houses' front (look 1), 512
+PASSAGE4 = H4.PASSAGE                   # MAP04's gate passage
+FACADE = "AJ29SF"                       # the safe deposit's stone front (gfx_secondfix)
+SIGN_SD, SIGN_EX = "AJ29S1", "AJ29S2"   # SAFE DEPOSIT, TELEPHONE EXCHANGE (gfx_secondfix)
+GREAT_OUT, GREAT_IN = "AJ29GO", "AJ29GI"
+CLOCK_FACE, GANGWAY = "AJ29CK", "AJ29GW"
+SOFFIT = SQ.SOFFIT
+m.align |= gfx_store.aligned(H8.LOOK) | gfx_store.ALWAYS | gfx_exchange.aligned("1") | {FACADE}
+
+PICKUPS = set(budget.AMMO) | set(budget.HEAL) | set(budget.ARM) | set(budget.WEAP) | {83, 2022, 2024, 2025, 2026, 2045,
+                                                                                       5, 6, 13, 38, 39, 40}
+GORE = {10, 12, 15, 18, 19, 20, 21, 22, 23, 24, 79, 80, 81}
+TORCHES = {44, 45, 46, 55, 56, 57}
+BARREL = 2035
+
+
+def cut_line(a, b, **k):
+    m.cut(a, b)
+    m.line(a, b, **k)
+
+
+def pools(spots, base, box):
+    return SQ.pools(spots, base, box)
+
+
+def plain(a, b):
+    """The line a-b does nothing (an excerpt's lever, MAP28's voices): its special and id go."""
+    for key, p in m.lineprops.items():
+        if ajarmap._on(key, a, b) or key == frozenset((a, b)):
+            for k in ("special", "args", "playeruse", "repeatspecial", "id", "impact"):
+                p.pop(k, None)
+
+
+def carve(first, box, feats, last=None):
+    """Sectors made since `first` (rectangles) that reach into `box` are cut along it and along the rectangles of
+    `feats` [((x1, y1, x2, y2), changes)], each piece inside a feature taking its changes (later ones win): furniture
+    in a room drawn by someone else (an excerpt, ajarmap.room)."""
+    last = len(m.sectors) if last is None else last
+    x1, y1, x2, y2 = box
+    out = []
+    for i in range(first, last):
+        p = m.polys[i]
+        a1, a2 = min(v[0] for v in p), max(v[0] for v in p)
+        b1, b2 = min(v[1] for v in p), max(v[1] for v in p)
+        if not ({(a1, b1), (a1, b2), (a2, b1), (a2, b2)} <= set(map(tuple, p))
+                and all(v[0] in (a1, a2) or v[1] in (b1, b2) for v in p)):   # a rectangle (its sides perhaps cut)
+            continue
+        if not (a1 < x2 and a2 > x1 and b1 < y2 and b2 > y1):
+            continue
+        out.append(i)
+    keep_s, keep_p = [], []
+    for i in out:
+        s, p = m.sectors[i], m.polys[i]
+        a1, a2 = min(v[0] for v in p), max(v[0] for v in p)
+        b1, b2 = min(v[1] for v in p), max(v[1] for v in p)
+        xs = sorted({a1, a2} | {v for r, _ in feats for v in (r[0], r[2]) if a1 < v < a2} | {v for v in (x1, x2) if a1 < v < a2})
+        ys = sorted({b1, b2} | {v for r, _ in feats for v in (r[1], r[3]) if b1 < v < b2} | {v for v in (y1, y2) if b1 < v < b2})
+        for c1, c2 in zip(xs, xs[1:]):
+            for d1, d2 in zip(ys, ys[1:]):
+                props = dict(s)
+                for (f1, g1, f2, g2), ch in feats:
+                    if f1 <= c1 and c2 <= f2 and g1 <= d1 and d2 <= g2:
+                        props.update(ch)
+                keep_p.append(rect(c1, d1, c2, d2))
+                keep_s.append(props)
+    for i in sorted(out, reverse=True):
+        del m.polys[i]
+        del m.sectors[i]
+    for p, s in zip(keep_p, keep_s):
+        from udmf import _clockwise
+        m.polys.append(_clockwise([tuple(v) for v in p]))
+        m.sectors.append(s)
+
+
+def trimmed(src, keep):
+    """A copy of the Map `src` with only the sectors whose bounding box `keep` takes (and the things standing in
+    them), for ajarmap.excerpt: a piece of a level without the rest it is joined to (MAP08's dock and fitting shop
+    without the store; MAP04's yard without its gate passage and wash house). Line properties keep no `back` (a
+    sector index of `src`)."""
+    t = Map()
+    for poly, s in zip(src.polys, src.sectors):
+        xs, ys = [v[0] for v in poly], [v[1] for v in poly]
+        if keep(min(xs), min(ys), max(xs), max(ys)):
+            t.polys.append(poly)
+            t.sectors.append(s)
+    edges = [(p[i], p[(i + 1) % len(p)]) for p in t.polys for i in range(len(p))]
+    for k, v in src.lineprops.items():
+        k1, k2 = tuple(k)
+        if not any(ajarmap._on(k, a, b) or ajarmap._on(frozenset((a, b)), k1, k2) for a, b in edges):
+            continue
+        v = dict(v)
+        v.pop("back", None)
+        t.lineprops[k] = v
+        t.cuts |= {k1, k2}
+    inside = lambda c: any(min(v[0] for v in p) <= c[0] <= max(v[0] for v in p)
+                           and min(v[1] for v in p) <= c[1] <= max(v[1] for v in p) for p in t.polys)
+    t.cuts |= {c for c in src.cuts if inside(c)}
+    t.align = set(src.align)
+    t.things = list(src.things)
+    return t
+
+
+def peaceful(first_thing, first_sector, light=None):
+    """What an excerpt brought along since these indices loses its monsters, pick-ups, gore, barrels and torches:
+    nothing lies about in a town at peace. Its lamps (2028) are the town's lamps (LAMP_TID). `light`: (outdoor,
+    indoor) changes to its sectors' light (night)."""
+    m.things[first_thing:] = [th for th in m.things[first_thing:]
+                              if th["type"] not in MONSTERS | PICKUPS | GORE | TORCHES | {BARREL}]
+    for th in m.things[first_thing:]:
+        if th["type"] == LAMP:
+            th["id"] = LAMP_TID
+    if light:
+        for s in m.sectors[first_sector:]:
+            s["light"] = light[0] if s["ctex"] == "F_SKY1" else min(s["light"], light[1])
+
+
+# =================================================================================================================
+# THE SQUARE (scenery): MAP22's at night, as MAP28's last part draws it (tools/map_return_square.py), MAP22 + (MX, MY)
+# =================================================================================================================
+MX, MY = SQ.MX, SQ.MY
+Z, ZB = SQ.Z, SQ.ZB
+SKY144 = SQ.SKY
+LT = NIGHT_LIGHT
+FENCE_Y = Z((0, -640))[1]                     # 64
+GATE = ((2224, FENCE_Y), (2352, FENCE_Y))
+NOTICE_ST = ((2144, FENCE_Y), (2208, FENCE_Y))   # the notice's second copy, on the street's side of the fence
+DOOR4 = None                                  # door 4's mouth (set below): where a later stage shows a door
+
+
+def square():
+    global DOOR4
+    box = (-512, -640, 224, -48)
+    ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(SQ.LAMPS, LT, box) + [
+        ((-448, -640, -256, -576), dict(ceil=128, ctex=SOFFIT, wall=SQ.KIOSK)),
+        ((-512, -432, -448, -304), dict(ceil=128, ctex="AJBOARD", wall=SQ.MUSEUM)),
+        ((-192, -400, -64, -368), dict(SQ.SEAT)), ((64, -400, 192, -368), dict(SQ.SEAT))]],
+        floor=0, light=LT, ftex=ASPHALT, wall=FENCE, **SKY144)
+    SQ.porch(m, (-448, -640, -256, -576), SQ.EDGE["kiosk"], "NEW")
+    SQ.porch(m, (-512, -432, -448, -304), SQ.EDGE["museum"], "NES")
+    for a, b in (((-512, -640), (-512, -432)), ((-512, -304), (-512, -128))):
+        SQ.piece(m, a, b, mid=SQ.MUSEUM)
+    for a, b in (((-512, -432), (-512, -400)), ((-512, -336), (-512, -304))):
+        m.line(Z(a), Z(b), dontpegbottom=True)
+    for y in (-576, -256):
+        SQ.piece(m, (-512, y), (-512, y + 64), mid=SQ.MUSEUM_WIN)
+    SQ.piece(m, (-512, -400), (-512, -336), mid=SQ.MUSEUM_DOOR)           # the museum's door, shut for the night
+    SQ.piece(m, (-448, -640), (-384, -640), mid=SQ.KIOSK)
+    SQ.piece(m, (-384, -640), (-320, -640), mid=SQ.PAPER, exact=False)
+    SQ.piece(m, (-384, -640), (-368, -640), mid=SQ.PAPER, exact=False, sideuser=dict(offsetx_mid=96.0))
+    wa, wb = Z((-320, -640)), Z((-256, -640))
+    o8 = lambda p, d: (p[0], p[1] - d)
+    m.sector([wa, wb, o8(wb, 8), o8(wa, 8)], floor=32, ceil=96, light=170, wall="AJTRIM", ftex="AJTRIMF",
+             ctex="AJTRIMF")
+    m.line(wa, wb, mid="AJWIN", midboth=True, blocking=True, upper=SQ.KIOSK, lower=SQ.KIOSK, dontpegtop=True,
+           dontpegbottom=True)
+    m.sector([o8(wa, 8), o8(wb, 8), o8(wb, 16), o8(wa, 16)], floor=32, ceil=32, light=170, wall="AJ22FS",
+             ftex="AJTRIMF", ctex="AJTRIMF")
+    m.line(o8(wa, 8), o8(wb, 8), upper="AJ22FS", dontpegtop=True)
+    for a, b, tex in SQ.POSTERS[:1]:
+        SQ.piece(m, a, b, mid=tex)
+    # the first-aid post on the square's east wall: its niche, the shutter down, the handle (no voice here)
+    a, b = Z((224, -256)), Z((224, -320))
+    sill, top = 40, 120
+    nook = dict(floor=sill, light=LT - 16, ftex="AJTRIMF", ctex="AJTRIMF")
+    ox = lambda p, d: (p[0] + d, p[1])
+    m.sector([a, b, ox(b, 4), ox(a, 4)], ceil=top, wall="AJTRIM", **nook)
+    m.sector([ox(a, 4), ox(b, 4), ox(b, 12), ox(a, 12)], ceil=sill, wall="AJ22FS", **nook)
+    m.sector([ox(a, 12), ox(b, 12), ox(b, 32), ox(a, 32)], ceil=top, wall="AJTRIM", **nook)
+    for p in (a, b):
+        m.line(ox(p, 4), ox(p, 12), mid="AJTRIM")
+    m.line(a, b, upper=SQ.FIRST_AID, lower=FENCE, dontpegtop=True, dontpegbottom=True, exact=True)
+    SQ.piece(m, (224, -384), (224, -320), mid=SQ.HANDLE, exact=True)
+
+    # the shelter: its roof, the timetable, the route board (no ids: nothing hangs on the bus here), its brass door shut
+    box = (224, -208, 512, -48)
+    roof = dict(ceil=128, ctex=SOFFIT, wall=SQ.SHELTER)
+    ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(SQ.LAMPS, LT + 10, box) + [
+        ((256, -208, 512, -144), roof), ((448, -208, 512, -48), roof)]],
+        floor=0, light=LT + 10, ftex=SLABS, wall=FENCE, **SKY144)
+    for a, b in (((256, -144), (448, -144)), ((256, -208), (256, -144)), ((448, -144), (448, -48)),
+                 ((448, -48), (512, -48))):
+        m.line(Z(a), Z(b), upper=SQ.EDGE["shelter"], exact=True)
+    SQ.piece(m, (448, -208), (512, -208), mid=SQ.TIMETABLE)
+    SQ.piece(m, (288, -208), (352, -208), mid=SQ.BRASS_SKIN)             # the brass door to MAP22's stair, shut
+    for i in range(8):
+        p, q = Z((512, -56 - 16 * i)), Z((512, -72 - 16 * i))
+        m.cut(p, q)
+        m.line(p, q, mid=f"AJR{i + 1}0", exact=True)
+
+    # the bus, free in the middle: the ground past its two ends, the lane behind it
+    for box in ((-640, -48, -400, 192), (400, -48, 640, 192)):
+        ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(SQ.LAMPS, LT, box)], floor=0, light=LT,
+                       ftex=ASPHALT, wall=FENCE, **SKY144)
+    box = (-640, 192, 640, 448)
+    ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(SQ.LAMPS, LT, box) + [
+        ((416, 384, 512, 448), dict(ceil=128, ctex="AJBOARD", wall=SQ.LANE_BRICK)),
+        ((-192, 304, -64, 336), dict(SQ.SEAT)), ((64, 304, 192, 336), dict(SQ.SEAT))]],
+        floor=0, light=LT, ftex=ASPHALT, wall=FENCE, **SKY144)
+    SQ.porch(m, (416, 384, 512, 448), SQ.EDGE["depot"], "SEW")
+    for a, b, tex in SQ.POSTERS[1:]:
+        SQ.piece(m, a, b, mid=tex)
+    bus = dict(floor=0, free=True, livery="E", light=LT + 20, ftex=SLABS)
+    south = ajarmap.bus(m, *Z((-400, 0)), face=1, first=1, **bus)
+    north = ajarmap.bus(m, *Z((-400, 144)), face=-1, first=7, slots=(4, 1), **bus)
+    ajarmap.bus_ends(m, *Z((-400, 0)), livery="E")
+    doors = {n + 1: mouth for n, mouth in enumerate(south)}
+    doors[7], doors[8] = north
+    for n, (a, b) in sorted(doors.items()):
+        if n != 4:
+            SQ.blind(m, a, b, (0, 1) if n <= 6 else (0, -1), LT + 10, 0)
+            plain(a, b)
+    # door 4: LINE N4, its blind up: an opening 16 deep into the dark bus, where a later stage shows a door
+    a, b = doors[4]
+    DOOR4 = (a, b)
+    m.sector([a, b, (b[0], b[1] + 16), (a[0], a[1] + 16)], floor=0, ceil=96, light=96, wall="AJTRIM",
+             ftex="AJTRIMF", ctex="AJTRIMF")
+    m.line(a, b, upper=SQ.PLATE4, exact=True)
+    m.line((a[0], a[1] + 16), (b[0], b[1] + 16), mid="AJNSHT")            # the bus inside, dark: its far wall in shadow
+    # lamps, MAP22's decor, the stop's post with its clock at a quarter to twelve
+    for p in SQ.LAMPS:
+        m.thing(*Z(p), LAMP, id=LAMP_TID)
+    for kind, x, y in SQ.SPOTS:
+        m.thing(*Z((x, y)), SQ.DECOR[kind], angle=0, args=(1,))
+    m.thing(*Z(SQ.STOP_POST), SQ.DECOR["stand"], angle=0, args=(SQ.STAND_AT_2345,))
+
+
+square()
+
+# =================================================================================================================
+# THE STREET: the forecourt before the gate, the carriageway and the pavements, the fronts
+# =================================================================================================================
+WF, EF = 2048, 2400                     # the west and east fronts
+CW = (2128, 2320)                       # the carriageway
+FORE_S, STREET_S = -256, -2944          # the forecourt's south edge, the street's south end
+PAVE = 8
+START = dict(x=2360, y=-320, angle=270)
+BENCH = dict(x=2288, y=-160, angle=90, seat=(2240, -168, 2336, -144), back=(2232, -176, 2344, -168),
+             ends=((2232, -168, 2240, -144), (2336, -168, 2344, -144)))
+STREET_LAMPS = [(2072, -200), (2376, -200),
+                (2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
+                (2376, -640), (2376, -1120), (2376, -1600), (2376, -2080), (2376, -2520),
+                (2072, -2920), (2456, -2920)]                   # (the last two light the building across the end)
+SD = (2496, -2880)                      # MAP01's (0, 0) here
+SD_FRONT = 2480                         # the safe deposit's stone front (its hall's west wall is at SD[0])
+SD_N = SD[1] + 832                      # the north end of its frontage (the gallery's north wall)
+PORCH = (2400, SD[1] + 48, SD_FRONT, SD[1] + 272)
+
+
+def sdp(x, y):
+    return (x + SD[0], y + SD[1])
+
+
+def street():
+    # the forecourt: floor 0, slabs; the bench
+    box = (WF, FORE_S, EF, FENCE_Y)
+    s, b, e1, e2 = BENCH["seat"], BENCH["back"], *BENCH["ends"]
+    ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
+        (s, dict(SEAT, floor=16)), (b, dict(SEAT, floor=44)), (e1, dict(SEAT, floor=28)), (e2, dict(SEAT, floor=28))],
+        floor=0, light=LT, ftex=SLABS, wall=HOUSES_W, **OPEN)
+    # the street: pavements (floor 8, kerbs) and the carriageway
+    box = (WF, STREET_S, EF, FORE_S)
+    ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
+        ((CW[0], STREET_S, CW[1], FORE_S), dict(floor=0, ftex=ASPHALT))],
+        floor=PAVE, light=LT, ftex=SLABS, side=KERB, wall=HOUSES_W, **OPEN)
+    # the safe deposit's pavement, wider, and its porch
+    box = (EF, STREET_S, SD_FRONT, SD_N)
+    ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
+        (PORCH, dict(ceil=128, ctex=SOFFIT, light=LT + 30))],
+        floor=PAVE, light=LT, ftex=SLABS, wall=FACADE, **OPEN)
+    for p in STREET_LAMPS:
+        m.thing(*p, LAMP, id=LAMP_TID)
+    m.thing(START["x"], START["y"], 1, angle=START["angle"])
+
+    # the fence and the gate: two-sided, the panels and the bars as blocking middle textures, laid from the ground
+    fence = dict(midboth=True, blocking=True, dontpegbottom=True, exact=True)
+    cut_line((WF, FENCE_Y), GATE[0], mid=FENCE, **fence)
+    cut_line(GATE[1], (EF, FENCE_Y), mid=FENCE, **fence)
+    cut_line(*NOTICE_ST, mid=NOTICE, **fence)
+    cut_line(*GATE, mid=GATE_BARS, **fence)
+
+
+street()
+
+
+def front(x, y1, y2, tex, windows=(), win=None):
+    """A run of a front (x fixed) in `tex`, with `win` on the 64-long pieces starting at `windows`."""
+    cut_line((x, y1), (x, y2), mid=tex)
+    for y in windows:
+        cut_line((x, y), (x, y + 64), mid=win)
+
+
+def over(a, b, tex, both=False):
+    """The wall over an opening a-b carries on as `tex` (a front laid from the sky's edge: top-pegged)."""
+    m.line(a, b, upper=tex, dontpegtop=True, **(dict(lower=tex, dontpegbottom=True) if both else {}))
+
+
+# =================================================================================================================
+# THE WEST SIDE: the department store (MAP08: the dock and the fitting shop by excerpt), the building site
+# =================================================================================================================
+DX8, DY8 = 1600, -2304
+DOCK_DOOR = (-688, -560)                # its y, in the street's west front (x 1984..2048)
+SHOP_DOOR = ((1072, -624), (1088, -528))
+RACK = [dict(x=1040, y=y, angle=180) for y in (-1024, -928, -832)]       # three door places on its east wall
+PATTERN_SHOP = ((984, -400), (1048, -400))
+
+
+def store():
+    ft, fs = len(m.things), len(m.sectors)
+    dock = (-512, 1520, 384, 1840)
+    shop = H8.SHOP
+    inside = lambda b, box: box[0] <= b[0] and b[2] <= box[2] and box[1] <= b[1] and b[3] <= box[3]
+    src = trimmed(H8.m, lambda *b: inside(b, dock) or inside(b, shop))
+    ajarmap.excerpt(m, src, (-100, 1680), DX8, DY8, nailed=False)
+    ajarmap.excerpt(m, src, (-580, 1300), DX8, DY8, nailed=False)
+    peaceful(ft, fs)
+    # MAP08's lever on the shop's east wall (the grille's) is a plain piece of wall here: no grille, no cage
+    plain((-528 + DX8, 1824 + DY8), (-528 + DX8, 1888 + DY8))
+    # MAP08's crate by the dock's south wall stands 32 from it: carried to the wall, so that nobody goes into the slot
+    crate = next(dict(m.sectors[i]) for i in range(fs, len(m.sectors))
+                 if m.polys[i][0] in ((1792, -752), (1856, -752), (1792, -688), (1856, -688))
+                 and m.sectors[i]["floor"] == 48)
+    carve(fs, (1792, -784, 1856, -752), [((1792, -784, 1856, -752),
+                                          dict(floor=48, ftex=crate["ftex"], side=crate["side"]))])
+    # the rack: a plinth along the east wall (8 high, 24 deep) and four posts (96), three places between them
+    carve(fs, (1048, -1080, 1072, -768),
+          [((1048, -1080, 1072, -768), dict(floor=8, ftex="AJ8WD3", side="AJ8WD3"))] +
+          [((1048, y, 1072, y + 8), dict(floor=96, ftex="AJ8WD3", side="AJ8WD3")) for y in (-1080, -984, -888, -776)])
+    # the trade entrance: the dock doorway from the street (128 wide), and from the dock into the shop
+    y1, y2 = DOCK_DOOR
+    m.sector(rect(1984, y1, WF, y2), floor=0, ceil=192, light=LT, wall="AJTRIM", ftex="AJ8FK3", ctex="AJTRIMF")
+    over((WF, y1), (WF, y2), STORE)
+    over((1984, y1), (1984, y2), "AJ8K3")
+    (a1, b1), (a2, b2) = SHOP_DOOR
+    m.sector(rect(a1, b1, a2, b2), floor=0, ceil=128, light=130, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    over((a2, b1), (a2, b2), "AJ8K3")
+    over((a1, b1), (a1, b2), "AJ8SH3", both=True)
+    cut_line(*PATTERN_SHOP)                                             # (bare: a later stage hangs the pattern here)
+    # the front: dark show windows either side of the trade entrance
+    front(WF, -1264, y1, STORE, windows=(-1216, -1088, -960, -832), win=STORE_WIN)
+    front(WF, y2, FORE_S, STORE, windows=(-448, -320), win=STORE_WIN)
+
+
+store()
+
+SITE = (1792, -2304, 2032, -1792)
+
+
+def site():
+    x1, y1, x2, y2 = SITE
+    ajarmap.shaped(m, SITE, [((1856, -2240, 1952, -2176), dict(floor=48, ftex="AJBOARD", side="AJWOOD")),     # stacked planks
+                             ((1872, -1920, 1952, -1856), dict(floor=32, ftex="AJ4XF", side="AJ4XR"))],      # a heap of bricks
+                   floor=0, light=LT + 40, ftex="AJPIT", wall=HOUSES_W, **OPEN)   # (lit: seen from afar it is a wall, not a hole)
+    # the hoarding: a body 16 deep and 144 high along the front, the fence's panels and the notice on it
+    m.sector(rect(x2, y1, WF, y2), floor=144, light=LT, ftex="AJTRIMF", wall=FENCE, side=FENCE, **OPEN)
+    cut_line((WF, y1), (WF, y2), lower=FENCE)
+    cut_line((WF, -2080), (WF, -2016), lower=NOTICE)
+    cut_line((x2, y1), (x2, y2), lower=FENCE)
+    m.line((WF, y1), (WF, y2), blocking=True)
+
+
+site()
+front(WF, -1792, -1264, HOUSES_W)
+front(WF, STREET_S, -2304, HOUSES_W)
+
+# =================================================================================================================
+# THE EAST SIDE: the night room, the telephone exchange's front, the archway, the yard (MAP04), the roofs
+# =================================================================================================================
+NR = (2480, -256)                       # the night room's south-west corner
+NR_HALL = (2400, -368, 2752, -272)
+NR_DOOR = (2624, -272, 2752, -256)
+
+
+def night_room():
+    ajarmap.way_home(m, *NR, VIOLET)
+    hall = dict(light=170, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+    m.sector(rect(*NR_HALL), ceil=128, **hall)
+    m.sector(rect(*NR_DOOR), ceil=128, **hall)
+    over((EF, NR_HALL[1]), (EF, NR_HALL[3]), HOUSES_E)
+    m.line((NR_DOOR[0], NR_DOOR[3]), (NR_DOOR[2], NR_DOOR[3]), upper="AJXW2", dontpegtop=True)
+
+
+night_room()
+
+EXCH_PORCH_BOX = (EF, -912, 2432, -784)
+EXCH_DOOR = ((2432, -880), (2432, -816))
+
+
+def exchange():
+    x1, y1, x2, y2 = EXCH_PORCH_BOX
+    m.sector(rect(*EXCH_PORCH_BOX), floor=PAVE, ceil=128, light=LT - 10, wall=EXCH_PORCH, ftex=SLABS, ctex=SOFFIT)
+    over((EF, y1), (EF, y2), EXCH)
+    (a, b) = EXCH_DOOR
+    m.sector(rect(2432, a[1], 2448, b[1]), floor=PAVE, ceil=PAVE + 96, light=LT - 30, wall="AJTRIM",
+             ftex="AJTRIMF", ctex="AJTRIMF")
+    m.line((2448, a[1]), (2448, b[1]), mid="AJHDOR", dontpegbottom=True)    # the shut door
+    m.line(a, b, upper=EXCH_PORCH, dontpegtop=True)
+    m.cut((EF, -880), (EF, -816))
+    m.line((EF, -880), (EF, -816), mid=SIGN_EX)                           # its sign, hung under the porch's edge
+    front(EF, -1104, y1, EXCH, windows=(-1072, -992), win=EXCH_WIN)
+    front(EF, y2, -656, EXCH, windows=(-752,), win=EXCH_WIN)
+
+
+exchange()
+
+DX4, DY4 = 2880, -1344                  # MAP04 -> this map
+ARCH = (EF, DY4 + 64, 2848, DY4 + 160)  # the archway: covered to x 2528, then an alley under the sky
+ARCH_COVER = 2528
+
+
+def yard():
+    ft, fs = len(m.things), len(m.sectors)
+    washdoor = (-48, 80, -32, 144)
+    src = trimmed(H4.m, lambda x1, y1, x2, y2: (-256 <= x1 and x2 <= 1920 and 0 <= y1 and y2 <= 1536
+                                                and (x1, y1, x2, y2) != washdoor))
+    ajarmap.excerpt(m, src, (768, 600), DX4, DY4, nailed=False)
+    peaceful(ft, fs, light=(LT, 170))
+    # the archway from the street, into the wash house's porch (the wash house is not here)
+    x1, y1, x2, y2 = ARCH
+    m.sector(rect(x1, y1, ARCH_COVER, y2), ceil=160, light=LT - 20, **PASSAGE4)
+    m.sector(rect(ARCH_COVER, y1, x2, y2), light=LT, wall=YARD_FRONT, ftex=PASSAGE4["ftex"], **OPEN)
+    over((EF, y1), (EF, y2), YARD_FRONT)
+    over((ARCH_COVER, y1), (ARCH_COVER, y2), YARD_FRONT)
+    over((x2, y1), (x2, y2), YARD_FRONT)
+    plain((x2, DY4 + 80), (x2, DY4 + 144))                               # (the wash house's door was here)
+    front(EF, y2, -1104, YARD_FRONT)
+    front(EF, -1472, y1, YARD_FRONT)
+
+
+yard()
+
+ROOF = 320
+STAIR_IN = (3408, 3504)                 # the stairwell's door in the yard's south front (MAP04 x 528..624)
+STAIR_Y = (-1456, -1360)
+STAIR_TOP = (2800, 2896)
+ROOF_BOX = (EF, SD[1] + 1136, 3584, -1472)
+
+
+def roofs():
+    yb = DY4                            # the yard's south front
+    lo, hi = STAIR_Y
+    a, b = STAIR_IN
+    well = dict(light=150, wall=PASSAGE4["wall"], ftex="AJBOARD", ctex=PASSAGE4["ctex"])
+    m.sector(rect(a, hi, b, yb), ceil=128, **well)                       # the door from the yard
+    over((a, yb), (b, yb), YARD_FRONT)
+    m.sector(rect(a, lo, b, hi), ceil=ROOF + 128, **well)                # the stair's foot
+    for i in range(16):
+        m.sector(rect(a - 32 * (i + 1), lo, a - 32 * i, hi), floor=20 * (i + 1), ceil=ROOF + 128, side="AJWOOD", **well)
+    t1, t2 = STAIR_TOP
+    m.sector(rect(t1, lo, t2, hi), floor=ROOF, ceil=ROOF + 128, **well)
+    m.sector(rect(t1, lo - 16, t2, lo), floor=ROOF, ceil=ROOF + 112, **well)
+    # the roof: a flat roof between the houses, chimney stacks and a skylight, the parapet over the street
+    x1, y1, x2, y2 = ROOF_BOX
+    slates = dict(ftex=f"AJ4M{H4.LOOK}", wall=f"AJ4G{H4.LOOK}", side=f"AJ4L{H4.LOOK}")
+    ajarmap.shaped(m, ROOF_BOX, [
+        ((EF, y1, EF + 16, y2), dict(floor=ROOF + 24, ftex="AJTRIMF", side=YARD_FRONT)),        # the parapet
+        ((2640, -1640, 2704, -1576), dict(floor=ROOF + 128, ftex="AJTRIMF", side="AJBRICK")),   # chimney stacks
+        ((3328, -1600, 3392, -1536), dict(floor=ROOF + 128, ftex="AJTRIMF", side="AJBRICK")),
+        ((3264, -1712, 3456, -1648), dict(floor=ROOF + 16, ftex="AJ8FL3", side="AJTRIM")),     # a skylight
+    ], floor=ROOF, light=LT + 6, **slates, **OPEN)
+    m.line((EF + 16, y1), (EF + 16, y2), blocking=True)                  # nobody steps onto the parapet
+    cut_line((EF, y1), (EF, y2), lower=YARD_FRONT, dontpegbottom=True)
+
+
+roofs()
+front(EF, SD_N, ROOF_BOX[1], HOUSES_E)
+front(EF, -656, NR_HALL[1], HOUSES_E)
+front(EF, NR_HALL[3], FENCE_Y, HOUSES_E)
+
+# =================================================================================================================
+# THE SAFE DEPOSIT: MAP01's building, new, at SD; MAP01's calls and looks
+# =================================================================================================================
+LOOK1 = H1.HALL_LOOK
+TALL = H1.TALL
+PATTERN_HALL = (sdp(0, 352), sdp(0, 288))
+BAY_HALL = (sdp(352, 0), sdp(416, 0))
+BAY_LEDGE = (sdp(1120, 0), sdp(1184, 0))
+BAY_GALLERY = (sdp(0, 704), sdp(0, 768))
+PATTERN_GALLERY = (sdp(352, 832), sdp(416, 832))
+GREAT_DOORS = (sdp(0, 64), sdp(0, 192))
+WICKET = (sdp(-16, 208), sdp(-16, 256))
+HALL_GAP = (sdp(768, 256), sdp(768, 384))
+GALLERY_GAP = (sdp(320, 640), sdp(448, 640))
+LANDING_GAP = (sdp(1024, 416), sdp(1024, 512))
+WELL_STAIR = dict(x=(960, 1024), y=(160, 416), landing=(416, 512))     # MAP01's coordinates
+VAULT_DOOR = (sdp(1296, 256), sdp(1296, 384))
+VAULT = (1312, 160, 1632, 480)
+VIOLET_LEANS = dict(x=sdp(1618, 0)[0], y=sdp(0, 320)[1], angle=180)
+LOBBY_RACK = [dict(x=sdp(x, 0)[0], y=sdp(0, 612)[1], angle=270) for x in (1072, 1152, 1232)]   # facing south
+LANTERN = (448, 848, 688, 1024)
+LIP = (480, 832, 656, 848)
+SERVICE_SQUEEZE = (sdp(704, 0), sdp(752, 0))
+LANTERN_SQUEEZE = (sdp(712, 832), sdp(760, 832))
+RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True, floorpeg=True)
+
+
+def P(x, y):
+    return sdp(x, y)
+
+
+def R(x1, y1, x2, y2):
+    return rect(*sdp(x1, y1), *sdp(x2, y2))
+
+
+def rails(*runs):
+    for a, b in runs:
+        cut_line(P(*a), P(*b), **RAIL)
+
+
+def safe_deposit():
+    X, Y = SD
+    xs = lambda v: [X + i for i in v]
+    ys = lambda v: [Y + i for i in v]
+    # --- the hall (ceiling 336 as MAP01's: TALL - 16), its niches, the great doors and the wicket
+    ajarmap.room(m, xs([0, 352, 416, 768]), ys([0, 288, 352, 640]), lambda i, j: j == 1 or (i == 1 and j == 0),
+                 ceil=TALL - 16, light=200, **LOOK1)
+    for x in (128, 576):
+        m.sector(R(x, -32, x + 64, 0), floor=32, ceil=112, light=255, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+        m.thing(*P(x + 32, -16), 35)
+        m.line(P(x, 0), P(x + 64, 0), upper=LOOK1["wall"], lower=LOOK1["wall"], dontpegtop=True, dontpegbottom=True)
+    cut_line(*PATTERN_HALL)
+    cut_line(*BAY_HALL)
+    cut_line(*GREAT_DOORS, mid=GREAT_IN, exact=True)
+    ajarmap.squeeze(m, P(-16, 208), P(-16, 256), (1, 0), PAVE)            # the wicket: empty hands only
+    m.line(P(0, 208), P(0, 256), upper=LOOK1["wall"], dontpegtop=True)
+    m.line(*WICKET, upper=FACADE, dontpegtop=True)
+    # the front: the doors under the porch, the sign hung under its edge, the stone front either side
+    cut_line(P(-16, 64), P(-16, 192), mid=GREAT_OUT, exact=True)
+    m.line((PORCH[0], PORCH[1]), (PORCH[0], PORCH[3]), upper=FACADE, dontpegtop=True)
+    for yy in (PORCH[1], PORCH[3]):
+        m.line((PORCH[0], yy), (PORCH[2], yy), upper=FACADE, dontpegtop=True)
+    cut_line(P(-96, 64), P(-96, 192), mid=SIGN_SD)
+    cut_line((EF, SD_N), (SD_FRONT, SD_N), mid=HOUSES_E)
+    cut_line((EF, STREET_S), (SD_FRONT, STREET_S), mid=HOUSES_W)
+    cut_line((WF, STREET_S), (EF, STREET_S), mid=HOUSES_W)
+
+    # --- the well: floor -192 as MAP01's pit, its stair up the east side to the lobby
+    pit = dict(light=190, ftex=f"AJPG{H1.PIT}", wall=f"AJPE{H1.PIT}", side=H1.PIT_SIDE, color=H1.WARM,
+               raw=dict(lightfloor=H1.PIT_LOOK[0], lightfloorabsolute=True))
+    sx1, sx2 = WELL_STAIR["x"]
+    sy1, sy2 = WELL_STAIR["y"]
+    ly1, ly2 = WELL_STAIR["landing"]
+    m.sector(R(768, 0, sx1, 640), floor=-192, ceil=TALL, **pit)
+    m.sector(R(sx1, 0, sx2, sy1), floor=-192, ceil=TALL, **pit)
+    steel = dict(pit, ftex="AJSTEEL", side="AJSTEEL", raw={})          # (lit as the rooms: the pit's floor light is its own)
+    for i in range(8):
+        m.sector(R(sx1, sy1 + 32 * i, sx2, sy1 + 32 * (i + 1)), floor=-192 + 24 * (i + 1), ceil=TALL, **steel)
+    m.sector(R(sx1, ly1, sx2, ly2), floor=0, ceil=TALL, **steel)
+    m.sector(R(sx1, ly2, sx2, 640), floor=-192, ceil=TALL, **pit)
+    # the hall's edge: railed, but for the gap where the gangway would land (a drop of 192, one way)
+    rails(((768, 0), (768, 256)), ((768, 384), (768, 640)))
+    # --- the lobby (MAP01's ledge), its runner to the strongroom door
+    first = len(m.sectors)
+    ajarmap.room(m, xs([1024, 1280]), ys([0, 256, 384, 640]), lambda i, j: j == 1, ceil=TALL - 16, light=200, **LOOK1)
+    last = len(m.sectors)
+    # the lobby's edge over the well: railed but for the stair's landing; the gangway raised on end at y 256..384
+    rails(((1024, 0), (1024, 256)), ((1024, 384), (1024, 416)), ((1024, 512), (1024, 640)))
+    gang = dict(floor=256, ftex="AJSTEEL", side=GANGWAY, light=190)
+    # the fitters' rack on the north wall: a low rail in the wall's foot, four posts, three bays between them
+    wood = dict(ftex="AJWOOD", side="AJWOOD")
+    carve(first, (1024 + X, 256 + Y, 1280 + X, 640 + Y),
+          [((1024 + X, 256 + Y, 1040 + X, 384 + Y), gang),
+           ((1024 + X, 624 + Y, 1280 + X, 640 + Y), dict(wood, floor=24))] +
+          [((x + X, 600 + Y, x + 16 + X, 640 + Y), dict(wood, floor=72)) for x in (1024, 1104, 1184, 1264)], last)
+    m.line(P(1024, 256), P(1024, 384), lower=GANGWAY)
+    m.line(P(1040, 256), P(1040, 384), lower=GANGWAY)
+    cut_line(*BAY_LEDGE)
+    # --- the strongroom door: a reveal 16 deep under the clock, the steel door (VAULT_DOOR_TAG), the vault
+    m.sector(R(1280, 256, 1296, 384), floor=0, ceil=128, light=180, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    m.line(P(1280, 256), P(1280, 384), upper=CLOCK_FACE, exact=True)
+    ajarmap.steel(m, P(1296, 256), P(1296, 384), (1, 0), 0, VAULT_DOOR_TAG)
+    vx1, vy1, vx2, vy2 = VAULT
+    ajarmap.room(m, xs([vx1, vx2]), ys([vy1, 288, 352, vy2]), lambda i, j: j == 1,
+                 ceil=160, light=210, color=H1.LEAF, wall="AJSAFE", rug=LOOK1.get("rug", "AJRUG"))
+    # --- the gallery: MAP01's, its rail with one gap over the hall
+    ajarmap.room(m, xs([0, 352, 416, 768]), ys([640, 704, 768, 832]), lambda i, j: i == 1 or (i == 0 and j == 1),
+                 floor=160, ceil=TALL - 16, light=200, **dict(LOOK1, wall=f"AJHS{H1.HALL}", side=f"AJHF{H1.HALL}"))
+    rails(((0, 640), (320, 640)), ((448, 640), (768, 640)))
+    cut_line(*PATTERN_GALLERY)
+    cut_line(*BAY_GALLERY)
+    # --- the lantern: floor 256, glazed, open to the gallery by its lip (a drop of 96); its stair up to the roof
+    lx1, ly1_, lx2, ly2_ = LANTERN
+    m.sector(R(*LANTERN), floor=256, ceil=ROOF + 128, ctex="AJ8XI", light=170, wall=f"AJHS{H1.HALL}",
+             ftex=LOOK1["ftex"])                                     # (glazed: MAP08's glass roof)
+    m.sector(R(*LIP), floor=256, ceil=TALL, light=180, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
+             side=f"AJHF{H1.HALL}")
+    m.line(P(LIP[0], 832), P(LIP[2], 832), upper=f"AJHS{H1.HALL}", dontpegtop=True)
+    for i in range(4):
+        m.sector(R(496, 1024 + 24 * i, 640, 1024 + 24 * (i + 1)), floor=256 + 16 * (i + 1), ceil=ROOF + 128,
+                 light=165, wall=f"AJHS{H1.HALL}", ftex="AJBOARD", ctex="AJ8XI", side="AJWOOD")
+    m.sector(R(496, 1120, 640, 1136), floor=ROOF, ceil=ROOF + 112, light=165, wall="AJTRIM", ftex="AJTRIMF",
+             ctex="AJTRIMF")
+    # ... and the narrow stair beside it, from the gallery (a squeeze) up into the lantern: empty hands only
+    ajarmap.squeeze(m, LANTERN_SQUEEZE[0], LANTERN_SQUEEZE[1], (0, 1), 160)
+    m.line(*LANTERN_SQUEEZE, upper=f"AJHS{H1.HALL}", dontpegtop=True)
+    narrow = dict(light=160, wall="AJTRIM", ftex="AJBOARD", ctex="AJTRIMF", side="AJWOOD")
+    m.sector(R(704, 848, 768, 896), floor=160, ceil=256 + 96, **narrow)
+    for i in range(4):
+        m.sector(R(704, 896 + 20 * i, 768, 916 + 20 * i), floor=160 + 24 * (i + 1), ceil=256 + 96, **narrow)
+    m.sector(R(704, 976, 768, 1024), floor=256, ceil=256 + 96, **narrow)
+    m.sector(R(688, 976, 704, 1024), floor=256, ceil=256 + 96, **narrow)
+    # --- the service stair: a squeeze in the hall's south wall, down to the well's floor
+    ajarmap.squeeze(m, SERVICE_SQUEEZE[0], SERVICE_SQUEEZE[1], (0, -1), 0)
+    m.line(*SERVICE_SQUEEZE, upper=LOOK1["wall"], dontpegtop=True)
+    serv = dict(light=150, wall="AJTRIM", ftex="AJBOARD", ctex="AJTRIMF", side="AJWOOD")
+    m.sector(R(688, -112, 752, -16), floor=0, ceil=112, **serv)
+    for i in range(8):
+        m.sector(R(752 + 26 * i, -112, 752 + 26 * (i + 1), -16), floor=-24 * (i + 1), ceil=112, **serv)
+    m.sector(R(960, -112, 1024, -16), floor=-192, ceil=112, **serv)
+    m.sector(R(960, -16, 1024, 0), floor=-192, ceil=-192 + 128, **serv)
+    m.line(P(960, 0), P(1024, 0), upper=f"AJPE{H1.PIT}", dontpegtop=True)
+
+    # --- light: the vault's lamps in its corners (the rest is lit by the sectors, as MAP01)
+    for x, y in ((1336, 184), (1608, 184), (1336, 456), (1608, 456)):
+        m.thing(*P(x, y), 86)
+
+
+safe_deposit()
+
+
+# =================================================================================================================
+# NIGHT AND DAY: every sector under the open sky has OUTDOOR_TAG
+# =================================================================================================================
+def outdoor():
+    n = 0
+    for s in m.sectors:
+        if s["ctex"] == "F_SKY1":
+            if not s["id"]:
+                s["id"] = OUTDOOR_TAG
+            elif s["id"] != OUTDOOR_TAG:
+                s["raw"] = dict(s["raw"], moreids=str(OUTDOOR_TAG))
+            n += 1
+    return n
+
+
+OUTDOORS = outdoor()
+
+MEASURE.append(f"MAP29 stage 0 (the ground): {len(m.sectors)} sectors, {OUTDOORS} under the sky (tag {OUTDOOR_TAG}), "
+               f"{sum(1 for t in m.things if t.get('id') == LAMP_TID)} lamps (tid {LAMP_TID}); the safe deposit at "
+               f"MAP01 + {SD}, the yard at MAP04 + {(DX4, DY4)}, the store at MAP08 + {(DX8, DY8)}, the square at "
+               f"MAP22 + {(MX, MY)}")
+
+if __name__ == "__main__":
+    import sys
+    sys.stdout.write(m.textmap("MAP29"))
