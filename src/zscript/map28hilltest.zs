@@ -219,7 +219,8 @@ class Map28HillTest : EventHandler
 	// the garden wall, walked into from the hillside; the steps' gate holds and says its words (THEN locked for the night,
 	// NOW rusted shut), the rail beside the first step holds; the stile's door says its words (THEN locked, NOW nailed
 	// shut) and holds; the blasting box at its new place (THEN live, its cable to the deck; NOW rusted, its words; the
-	// porch plain); THEN the notice's board upright at the knoll end, NOW fallen, both as two wall sprites back to back
+	// porch plain); NOW the barrier's notice fallen at the deck's south end, where the barrier stands THEN (two wall
+	// sprites back to back, its face to the hillside), nothing at the knoll end at either time, and nothing THEN
 	const BOX_X = 100;               // where he pushes the box: at its north side (the box x 88..112, y 2132..2156)
 	const BOX_Y = 2180;
 	Map28Board Board(int kind)
@@ -284,14 +285,33 @@ class Map28HillTest : EventHandler
 			Run(mo, BOX_X, BOX_Y, 270);
 		}
 		if (Seg(20) && tt == 19) { Keys(); Check("boxIsABodyNow", mo.pos.y > 2156 + 15 && Near(mo.pos.z, 0), Where(mo)); }
-		// the notice's board at the knoll end: THEN upright (frames C, D), NOW fallen (A, B), each face to the knoll
+		// the notice at one end, both times (Vadim, 2026-12-09: "Still demolition sign on the wrong side of the bridge in
+		// the future."): NOW its board fallen at the deck's south end beside a post of THEN's barrier (its line's east or
+		// west end), on the hillside (south of y 2400), its face to the south; no board north of the deck's knoll end
+		// (y 2592) at either time, none THEN at all
 		if (At())
 		{
-			Map28Board a = Board(2), b = Board(3), c = Board(0), d = Board(1);
-			Check("boardAtBothEnds", a && b && c && d && InThen(a) && InThen(b) && !InThen(c) && !InThen(d)
-				&& a.frame == 2 && b.frame == 3 && c.frame == 0 && d.frame == 1 && Near(a.pos.x, 272) && Near(a.pos.y, 2604 + OFF)
-				&& Near(b.pos.y, 2603 + OFF) && Near(c.pos.y, 2604) && Near(a.angle, 90) && Near(b.angle, 270) && Near(c.angle, 90),
-				String.Format("THEN face %s back %s; NOW face %s back %s", Where(a), Where(b), Where(c), Where(d)));
+			Map28Board c = Board(0), d = Board(1);
+			bool south = c && d;
+			for (int k = 0; k < 2 && south; k++)
+			{
+				Map28Board bb = k ? d : c;
+				double ex = min(abs(bb.pos.x - 104), abs(bb.pos.x - 216));
+				if (InThen(bb) || bb.bInvisible || ex > 80 || bb.pos.y >= 2400 || bb.pos.y < 2400 - 40) south = false;
+			}
+			Check("boardAtTheSouthEnd", south && c.frame == 0 && d.frame == 1 && Near(c.angle, 270) && Near(d.angle, 90) && c.pos.y < d.pos.y,
+				String.Format("NOW face %s angle %.0f frame %d; back %s angle %.0f frame %d", Where(c), c ? c.angle : -1, c ? c.frame : -1,
+				Where(d), d ? d.angle : -1, d ? d.frame : -1));
+			int north = 0, nThen = 0, nAll = 0;
+			let it = ThinkerIterator.Create("Map28Board");
+			Map28Board b;
+			while (b = Map28Board(it.Next()))
+			{
+				nAll++;
+				if (InThen(b)) nThen++;
+				if (b.pos.y - (InThen(b) ? OFF : 0) > 2592) north++;
+			}
+			Check("noBoardAtTheKnollEnd", north == 0 && nThen == 0 && nAll == 2, String.Format("%d boards: %d north of 2592, %d THEN", nAll, north, nThen));
 		}
 	}
 
@@ -447,6 +467,10 @@ class Map28HillTest : EventHandler
 				&& bl && !(bl.flags & Line.ML_BLOCKING) && !bl.sidedef[0].GetTexture(Side.mid).IsValid() && !bl.sidedef[1].GetTexture(Side.mid).IsValid() && !bl.special,
 				String.Format("setting %d fired at +%d; %d explosions, %d at THEN's deck; barrier blocking %d special %d; said: %s", blast.setting,
 				blast.firedAt - felledAt, booms, boomsThen, bl && (bl.flags & Line.ML_BLOCKING), bl ? bl.special : -1, h.said));
+			// what was blown away on the 13th does not lie there forty years on: NOW's fallen notice goes with the barrier
+			Map28Board c = Board(0), d = Board(1);
+			Check("boardGoesWithTheBridge", (!c || c.bInvisible) && (!d || d.bInvisible) && blast.setting == 1,
+				String.Format("NOW face %s %s, back %s %s", Where(c), c && c.bInvisible ? "hidden" : "shown", Where(d), d && d.bInvisible ? "hidden" : "shown"));
 		}
 		if (Seg(70) && tt % 10 == 0 && tt < 69) Info(String.Format("t+%d: on NOW's deck %s %s %s", tt, Where(imp), Where(demon), Where(knight)));
 		cur -= 70;
@@ -566,9 +590,15 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW: the trestle forty years on, the charges rusted, the cable slack", (44, 2470), 20, -24);
 		if (Seg(69)) {}
-		if (At()) View(mo, "NOW: the notice's board fallen at the deck's knoll end, from the knoll", (240, 2720), 285, 6);
+		if (At()) View(mo, "NOW: the deck's knoll end from the knoll: bare (no board)", (240, 2720), 285, 6);
 		if (Seg(69)) {}
-		if (At()) View(mo, "NOW: the board from the old deck (its back), the way onto the knoll", (160, 2470), 50, 0);
+		if (At()) View(mo, "NOW: the deck's knoll end from the old deck: bare, the way onto the knoll", (160, 2470), 50, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW: the barrier's notice fallen at the deck's south end, from the hillside where THEN's is read", (160, 2330), 70, 4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW: from the old deck back south: the board's back beside the deck's mouth, the way clear", (160, 2500), 290, 4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN: the deck's knoll end from its south end: bare, the gate", (160, 2420 + OFF), 90, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the deck standing THEN, from the ravine's west half: its side, the trestle (new timber)", (-190, 2450 + OFF), 15, -12);
 		if (Seg(69)) {}
@@ -671,7 +701,7 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		// Vadim's notes of 2026-12-09 (map_return_hill.py court(), garden(), wood_west(), BOX, BOARD_AT): the court, its gate and
 		// the stile's door, his image4, 5 and 6 spots, the building over the knoll's wood from the hillside's west part,
-		// the board at the knoll end THEN, the box at its new place (by now the bridge is down and the plunger pushed)
+		// the knoll end THEN (bare), the box at its new place (by now the bridge is down and the plunger pushed)
 		if (At()) View(mo, "notes 12-09 court NOW from the hillside: the steps behind their gate, the roof's edge, the stile's door", (-600, 2330), 250, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "notes 12-09 court THEN from the hillside", (-600, 2330 + OFF), 250, 0);
@@ -718,9 +748,11 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "notes 12-09 the hillside's far west NOW to the east horizon", (-960, 2200), 5, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "notes 12-09 the knoll end THEN from across the ravine: the board's back on its posts", (330, 2370 + OFF), 105, 0);
+		if (At()) View(mo, "notes 12-09 the knoll end THEN from across the ravine, the bridge down: bare, the gate", (330, 2370 + OFF), 105, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "notes 12-09 the bridge's south end THEN: the barrier, and the board at the knoll end", (160, 2330 + OFF), 80, 4);
+		if (At()) View(mo, "notes 12-09 the bridge's south end THEN after the blast: the barrier gone, the knoll end bare", (160, 2330 + OFF), 80, 4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the bridge's south end NOW after the blast: no board", (160, 2330), 70, 4);
 		if (Seg(69)) {}
 		if (At()) View(mo, "notes 12-09 the box THEN from the leaf in 124: its cable to the deck", (56, 2336 + OFF), 285, 6);
 		if (Seg(69)) {}

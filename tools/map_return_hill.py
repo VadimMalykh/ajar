@@ -34,8 +34,10 @@ NOW's coordinates (THEN y + 4096):
                 THEN a steel gate across its knoll end (y 2592, x 104..216, a blocking mid texture AJ28HGA, "Locked for
                 the night."), a striped barrier with the notice FOOTBRIDGE CONDEMNED across its south end (y 2400,
                 AJ28HBA, blocking, line id 2914, Map28Voice 2908; the blast takes it), the charges on the trestle;
-                NOW the notice on its board fallen from one post on the knoll by the deck's mouth. While it stands
-                it parts the ravine into a west half (x -992..96) and an east half (x 224..800).
+                NOW, while the bridge stands, that notice forty years on at the same end: its board fallen from the
+                barrier's east post, which still stands at the east parapet's end (x 216), lying east along the
+                hillside's edge, its face to the hillside (BOARD_AT; Map28Board, gone with the bridge's cause). While
+                it stands it parts the ravine into a west half (x -992..96) and an east half (x 224..800).
   the knoll     x -480..416, y 2592..2944, MAP07's (the AjarThen thing stands on it NOW at (-256, 2896)).
   the house     MAP07's transit house x -448..-64, y 2960..3280, 160 high: the door to the knoll x -288..-224, y 2944
                 (NOW an ordinary door, both ways, no lock plates; THEN shut, "Locked for the night."),
@@ -111,7 +113,7 @@ STUMP_PORCH = ((32, 2368), (32, 2400))  # the stump's east face beside frame 104
 # the bridge is blown, not levered (Vadim, 2026-12-08: "It's very non-realistic"; he chose the blasting box): THEN a
 # blasting box on the porch against the stump, south of frame 124's mouth (y 2304..2368), the firing cable along the
 # porch's floor by the rail to the deck's south-west corner, the charges on the trestle (gfx_return_hill.trestle), a
-# striped barrier with the notice across the deck's south end; NOW the notice's board, fallen, at the deck's knoll end
+# striped barrier with the notice across the deck's south end; NOW the notice's board, fallen, at the same end
 # (Vadim, 2026-12-09: "Realistically this thing should be a little bit further from explosion"): the box stands on the
 # open hillside straight south of the deck's west parapet, 244 from it, the cable straight north to the deck's corner;
 # NOW the same box at the same place, rusted, its handle gone (Map28Voice 7)
@@ -120,9 +122,13 @@ BOX_H = 20
 WIRE = (97, 2156, 103, 2400)            # THEN: the cable on the ground, from the box's north side to the deck's corner
 BOX_NOW = 2917                          # NOW: its words (Map28Voice 7, "rusted through")
 BARRIER = ((104, 2400), (216, 2400))    # THEN: across the deck's south end, 40 high (AJ28HBA at half scale)
-BOARD_AT = (272, 2604)                  # the notice on the knoll beside the deck's mouth (x 104..216): NOW fallen, THEN
-                                        # upright on its two posts (Vadim, 2026-12-09: a condemned bridge is posted at
-                                        # both ends)
+BOARD_AT = (260, 2396)                  # NOW: the barrier's notice forty years on, at the deck's south end where the
+                                        # barrier stands THEN (Vadim, 2026-12-09: "Still demolition sign on the wrong
+                                        # side of the bridge in the future."): its board fallen from the east post,
+                                        # which stands at x 212..218 (the east parapet's end), lying east along the
+                                        # hillside's edge to x 312, so the deck's mouth (x 104..216) is clear; its face
+                                        # south to the hillside as the barrier's, its back to the deck. Gone once the
+                                        # bridge is blown (args[1] BRIDGE). Nothing at the knoll end at either time
 # MAP07's court under the roof's north edge (Vadim, 2026-12-09: "Can we build it as in early Observatory map, but get it
 # closed (door and stairs)?"), in place of the garden wall: map_hinges7's "the hillside, the ravine, the knoll"
 COURT = (-992, 1696, -400, 2000)
@@ -640,11 +646,9 @@ def build(m, t):
     th.thing(40, 2100, BLAST_T, id=BRIDGE, args=(2, BARRIER_ID, DECK_BOX[3] - DECK_BOX[1], PLUNGER, 0))
     th.thing((BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2, PLUNGER_T, id=PLUNGER, angle=0)
     th.thing(150, 2300, VOICE_T, id=CONDEMNED, args=(5, 0))
-    x, y = BOARD_AT                                    # the notice's board, its face to the knoll: NOW fallen, THEN upright
-    now.thing(x, y, BOARD_T, angle=90, args=(0,))
-    now.thing(x, y - 1, BOARD_T, angle=270, args=(1,))
-    th.thing(x, y, BOARD_T, angle=90, args=(2,))
-    th.thing(x, y - 1, BOARD_T, angle=270, args=(3,))
+    x, y = BOARD_AT                                    # NOW: the notice's board, fallen, its face to the hillside (south),
+    now.thing(x, y, BOARD_T, angle=270, args=(0, BRIDGE))      # its back to the deck; gone with the bridge (BRIDGE set)
+    now.thing(x, y + 1, BOARD_T, angle=90, args=(1, BRIDGE))
     # NOW: the words of the court's shut ways and of the rusted box (map28.zs Map28Voice 6, 8, 7); THEN the gate and the
     # stile's door are "Locked for the night." (LOCKED)
     for k, (tid, voice) in enumerate(((GATE_NOW, 6), (STILE_NOW, 8), (BOX_NOW, 7))):
