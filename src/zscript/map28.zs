@@ -145,7 +145,7 @@ class Map28Scene : EventHandler
 // 2 the 15th's, sealed for the experiment (said from either side); 3 the rig's room's door, held (said while it is shut);
 // 4 the cave's lever in the transit house NOW (map_return_hill.py, tid 2907): rusted solid; 5 the barrier across the
 // footbridge's south end THEN (tid 2908): condemned, wired to be blown (the blast takes the barrier, map28hill.zs);
-// NOW in the court (Vadim's notes of 2026-12-09): 6 the gate across the roof steps' foot (tid 2915), rusted shut, 8 the
+// NOW in the court (Vadim's notes of 2026-12-09): 6 the gate across the roof steps' foot (tid 2918), rusted shut, 8 the
 // stile's door (tid 2916), nailed shut; 7 the blasting box on the hillside (tid 2917), rusted through.
 class Map28Voice : Actor
 {

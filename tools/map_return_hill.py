@@ -15,7 +15,7 @@ NOW's coordinates (THEN y + 4096):
                 at x 352..416 (THEN "Locked for the night.", NOW nailed up).
   the court     x -992..-400, y 1696..2000 (MAP07's, court()): open to the hillside, the observatory's west wall along
                 x -400, the eight steps up to the roof along it (x -464..-400, y 1728..1984) behind a gate at their foot
-                (THEN locked for the night, NOW rusted shut: Map28Voice 2915), the roof's edge along y 1696 (a strip
+                (THEN locked for the night, NOW rusted shut: Map28Voice 2918), the roof's edge along y 1696 (a strip
                 at UP, y 1568..1696, MAP07's rail), the garden wall along x -992 (152 high, treetops over it) with the
                 stile's door in a recess (y 1792..1856; THEN locked, NOW nailed up: Map28Voice 2916) (garden()).
   the ravine    x -992..800, y 2400..2592, floor -128: the west steps (x -992..-736, y 2400..2464, eight of 16 up to the
@@ -58,9 +58,9 @@ Thing ids, tags, causes (2900..2949): 2900 the clock, 2901 / 2902 PORTERS' shutt
 gone), 2904 the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum 20387), 2906 AjarThenLocked (every
 "Locked for the night." of part 2), 2907 the cave's lever NOW (Map28Voice 4: "rusted solid"), 2908 the barrier's words
 (Map28Voice 5), 2909 the plunger, 2910 the bridge's cause (Map28Blast, a NightFelled), 2911 / 2912 the deck NOW / THEN,
-2913 the stream's sectors THEN (the ravine's and the low road's channel), 2914 the barrier's line THEN, 2915 / 2916
-the court's gate / the stile's door NOW (Map28Voice 6 / 8), 2917 the rusted blasting box NOW (Map28Voice 7), 2949
-THEN's sky (Static_Init 190). Frames 103 / 123 and 104 / 124.
+2913 the stream's sectors THEN (the ravine's and the low road's channel), 2914 the barrier's line THEN, 2916 the
+stile's door NOW (Map28Voice 8), 2917 the rusted blasting box NOW (Map28Voice 7), 2918 the court's gate NOW
+(Map28Voice 6), 2949 THEN's sky (Static_Init 190). Frames 103 / 123 and 104 / 124.
 Lamps (the 13th's, stage 1's places): lit_room() lays a room with ceiling fittings (AJLITE) and their pools of light.
 """
 import ajarmap
@@ -121,7 +121,7 @@ ROOF = (-992, 1568, -400, 1696)         # a strip of the roof at UP, MAP07's rai
 ROOF_RAILS = (((-992, 1696), (-704, 1696)), ((-640, 1696), (-464, 1696)))   # MAP07's (a gap to jump down by)
 STEPS_GATE = ((-464, 1984), (-400, 1984))   # across the steps' foot: THEN locked for the night, NOW rusted shut
 STEPS_SIDE = ((-464, 1952), (-464, 1984))   # MAP07's rail beside the first step (the only one stepped onto)
-GATE_NOW = 2915                         # NOW: the gate's words (Map28Voice 6)
+GATE_NOW = 2918                         # NOW: the gate's words (Map28Voice 6)
 STILE = ((-992, 1792), (-992, 1856))    # the stile's place in the court's west wall: a door in a recess 16 deep
 STILE_NOW = 2916                        # NOW: nailed up (Map28Voice 8)
 GARDEN = (-1136, 1568, -992, 2000)      # behind the court's west wall and the roof's west end: the wall's top (152)
