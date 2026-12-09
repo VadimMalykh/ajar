@@ -163,9 +163,12 @@ that map, in a part added for it where that keeps the old proof whole.
   them). The one sure use is **his own shot round a corner** (the lab's target in a glass booth, hit only by a shot
   that comes out of the wall: its way out depends on it). *Claude's (Fable's) reading, not read by him:* the fight
   that "needs it" is not a room of company; it is a shot round a corner, and with rule N a lane where one wide
-  monster is made to shoot itself. **Owed still:** his play of the lab and his word on rule N (it would be a rule of
-  the game, for every door: to be judged against "Plain rule over explained device"); then the design to him, MAP11
-  or MAP12; then that map's new version.
+  monster is made to shoot itself. **Rule N is agreed** (Vadim, 2026-12-09, told what it is and that it would be
+  a rule of the game for every door: "N - ok"; and: "We already have N for doom guy, right, becasue I can shoot
+  myself through the door". Half so: the lab's N3, his rocket and every missile of speed 20 or less already hits
+  him through a pair, his plasma and BFG ball do not, a monster's own shot never hits the monster; rule N makes it
+  one rule for all). It is made the game's rule in its own task, after the lab is in (`rule-n`). **Owed still:** his
+  play of the lab; then the design to him, MAP11 or MAP12; then that map's new version.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
   between them, and the choice is put to him with the lab's result.
@@ -178,8 +181,10 @@ that map, in a part added for it where that keeps the old proof whole.
   and III are a Pair); without the Trio no solution; nothing stuck or lost under either. One way holds for walking,
   shots and sight (a monster on the out side does not see him); monsters walk the whole ring round to reach him
   and have no way when it is broken. **Not as designed: sound passes** (a shot in the hall wakes the pen through
-  the leaf), the engine's doing, left as it is. **Owed still:** his play and **his choice of the rule**; his word on
-  the sound, the BLACK leaves and the words; then the design of MAP13's part to him; then MAP13's new version.
+  the leaf), the engine's doing, left as it is. **The rule is chosen: B** (Vadim, 2026-12-09, told both: "B"): each
+  leaf opens onto the next that hangs. The lab starts in B from then on; its lever still shows A. **Owed still:**
+  his play; his word on the sound, the BLACK leaves and the words; then the design of MAP13's part to him; then
+  MAP13's new version.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
@@ -921,7 +926,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
    built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; not played), the return wall (MAP11 or MAP12; its lab built
    2026-12-09: "The return wall lab", at the end; not played), the Trio (MAP13; its lab built 2026-12-09 with both rules: "The Trio
-   lab", at the end; not played, the rule not chosen). No place among 1 to 8 yet:
+   lab", at the end; not played; the rule chosen 2026-12-09: B, the next that hangs). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
    wait at 0:05 (built 2026-12-08); room 5 for two later selves (his choice of the way first); the later
