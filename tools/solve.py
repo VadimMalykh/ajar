@@ -206,6 +206,22 @@ Not modelled with times (twins, befores and the like), a lift, a thief, a
 nailer or `old` (solve() refuses those), and it never makes a home_frame's way
 out (it has no `home`).
 
+The fitter's rules (the fitter's lab, tools/map_fitter.py; MAP29), with blanks:
+  patterns      optional {frame id: colour, or None}: fitter's patterns
+                (ajarmap.pattern), each id listed in `frames` with its region as
+                well. A blank is cut there as at a plain frame (one action, the
+                player in its region, an uncut blank in hand, the pattern not
+                yet cut): it is the blank's far side for good. Nothing ever
+                hangs or is swapped there, cut or not, and no Stray door is
+                drawn from there. A blank cut at a pattern has the pattern's
+                colour (None: it stays plain); one cut at a plain frame has none
+  only          (as above) also admits a cut blank by its colour: a colour in
+                the tuple admits a blank cut at a pattern of that colour, and
+                the token "plain" (ajarmap.PLAIN_DOOR) one cut at a pattern of
+                colour None. A blank cut at a plain frame matches neither. So a
+                bay (ajarmap.bay) is `only={frame: (its colour or "plain", the
+                way-out door)}`; an `only` frame is never cut (_cuttable)
+
 The hatch door (the hatch door lab, tools/map_hatch.py; PLAN.md, "The hatch
 door lab"), a door dict(hatch=True, home=region, lean=region or frame=id): a
 colour door in every respect but one. It is picked up, carried, hung,
@@ -352,6 +368,7 @@ def _moves(p, state, nailed=False):
     blanks = _blanks(p)
     cutat = dict(zip(blanks, cut))                   # a blank door's far side (its cut frame), or None: uncut
     spent = set(cut) - {None}
+    pats = p.get("patterns", {})
 
     def out(region=here, carry=carried, at=car, cuts=cut, **change):
         w = dict(where)
@@ -481,6 +498,10 @@ def _moves(p, state, nailed=False):
         if region != here or f in spent:
             continue                                 # (a blank's far side: no frame any more)
         c = hung.get(f)
+        if f in pats:                                # a fitter's pattern: a blank is cut here, nothing hangs
+            if carried in cutat and cutat[carried] is None:
+                yield 1, f"cut {nm(carried)} at {f}", out(cuts=tuple(f if b == carried else x for b, x in cutat.items()))
+            continue
         if carried in cutat and cutat[carried] is None:
             if c is None and _cuttable(p, f):        # an uncut blank: cut here, or nothing
                 yield 1, f"cut {nm(carried)} at {f}", out(cuts=tuple(f if b == carried else x for b, x in cutat.items()))
@@ -499,7 +520,7 @@ def _moves(p, state, nailed=False):
         sec = p.get("home_chain", {}).get("secret", {})
         if carried is not None and f == sec.get("frame") and carried == sec.get("door"):
             continue                                 # a longer chain's third door, in its own room: it would open onto itself
-        if carried is not None and carried not in (takes if isinstance(takes, tuple) else (takes,)):
+        if carried is not None and not _admits(p, takes, carried, cutat):
             continue                                 # a frame that takes one door only, or two
         to = f
         if clock:
@@ -520,6 +541,17 @@ def _moves(p, state, nailed=False):
         elif c is not None:
             yield 1, f"swap {nm(c)} for {nm(carried)} in {f}", out(
                 carry=c, **{f"d{c}": ("carried",), f"d{carried}": ("frame", to)})
+
+
+def _admits(p, takes, carried, cutat):
+    """Whether a frame whose `only` is `takes` (a door, or a tuple of them) takes the door carried: by its key, or a
+    blank cut at a fitter's pattern by that pattern's colour ("plain" for a pattern of colour None)."""
+    takes = takes if isinstance(takes, tuple) else (takes,)
+    if carried in takes:
+        return True
+    pats = p.get("patterns", {})
+    at = cutat.get(carried)
+    return at in pats and ("plain" if pats[at] is None else pats[at]) in takes
 
 
 DOOR_STEP = 64      # what stepping through a hung door adds to a run
@@ -611,8 +643,8 @@ def _luck(p, state):
     hung = _hung(p, where)
     cutat = dict(zip(_blanks(p), cut))
     for f, region in p["frames"].items():
-        if region != here or f in cutat.values() or region in p.get("no_stray", ()):
-            continue                                 # (a blank's far side takes no Stray door either)
+        if region != here or f in cutat.values() or region in p.get("no_stray", ()) or f in p.get("patterns", {}):
+            continue                                 # (a blank's far side takes no Stray door either, nor a pattern)
         hands = [hung.get(f)]                       # what was swapped out, or nothing...
         if hands[0] is None:                         # ...or a door snatched up on the way
             hands += [c for c, loc in where.items() if loc == ("lean", here)]
@@ -720,6 +752,15 @@ def solve(p):
             raise ValueError("the blank door is not modelled with times, an old door, a lift, a thief or a nailer")
         if any("lean" not in p["doors"][c] for c in blanks):
             raise ValueError("a blank door starts leaning (lean=region), uncut")
+    pats = p.get("patterns", {})
+    if pats:
+        if not blanks:
+            raise ValueError("a pattern is for blank doors: the level has none")
+        if any(f not in p["frames"] for f in pats):
+            raise ValueError("a pattern's id is listed in `frames` with its region")
+        chain = p.get("home_chain", {})
+        if set(pats) & (set(p.get("only", {})) | set(p.get("stays", {})) | {p.get("home_frame")} | set(chain.get("frames", ()))):
+            raise ValueError("a pattern is no frame: not in `only` or `stays`, not a way out's")
     start = (p["start"], None, tuple(
         ("frame", _now(p, d["frame"], d.get("span", 0)) if d.get("clock") else d["frame"]) if "frame" in d
         else ("thief",) if d.get("thief") else ("lean", d["lean"])
