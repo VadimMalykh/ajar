@@ -844,6 +844,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
 - **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
   MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
   blank door's lab; the Stray door's rule (above) may come out of the same lab.
+  **MAP29's outline is written** (2026-12-09, Claude on Fable: "MAP29: the outline", at the end): the morning of the
+  14th, the lines cut from blanks, the turn seen from outside, the Stray door as a blank cut at a frame with no room
+  behind it. A proposal with eight questions for him: not read by him, nothing agreed, nothing built.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -902,6 +905,9 @@ One item at a time, each a task of its own, struck above when it is merged.
    ("New doors in maps 8 to 13", above: "the blank door used"). First the maps (his to say; Claude's first thought
    is MAP10 and MAP18), then a design to him for each, then a new version of each map; before MAP29's design, which
    then answers a door that has been used.
+12. Added 2026-12-09 (Vadim, to the session's recommendation: "Yes go"): the return wall's lab and the Trio's lab
+   (9, above), built side by side by two workers, and MAP29's outline ("MAP29: the outline", at the end), written
+   meanwhile: his to read and to answer before its survey, its lab and its model.
 
 ## Pitch
 
@@ -49920,3 +49926,134 @@ hill's task had; none on the hill or in the last part); thingcheck and itemcheck
 `maps/MAP28.wad`, `textures.txt`, MAP28's own pictures and `map22.zs` (the views mode), `map28*.zs`, `town.zs` differ:
 no picture of MAP22's changed with `gfx_dayreturn.brass_door_on`'s new parameter. The ids of the two tasks do not
 clash (2915 the low road's north leg, 2916..2923 and 2925 the hill's; frames 127, 128, far side 225 the last part's).
+
+## MAP29: the outline (2026-12-09, Claude on Fable; a proposal: not read by Vadim, nothing agreed, nothing built)
+
+**Vadim**, 2026-12-09, to "what's next with our owed plans" and the session's recommendation (the return wall's and the
+Trio's labs by two workers, and meanwhile MAP29's outline): "Yes go regarding your recommendation". Everything below is
+Claude's (Fable). It is an outline before its survey and its model, as MAP27's second version and MAP28 had: the graph
+of the puzzle is not in it, and the model may mend it.
+
+### What is fixed already (from this file)
+
+- MAP29 is the town THEN ("The ten levels, in outline"; "Claude's advice: ... maps 28 to 30 as one journey", which he
+  asked for and did not answer point by point).
+- **The blank door is answered here**: met in MAP08, "explained in the town THEN, where the player cuts part 1's doors
+  himself" (agreed 2026-12-06, "New doors in maps 8 to 13"). The story has said it since the first outline of 21 to 30:
+  "the doors of the hotel, the theatre and the station were hung where MAP01 to MAP10 found them by the player, then."
+- **The Stray door's rule is here**: "a Stray door is a door whose room was never built" (2026-12-05, "All agreed"),
+  its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change.
+- From MAP28 as built: he is in the night room behind the shelter of MAP22's square, on the night of the 13th, with
+  empty hands. VIOLET hangs in that room's brass frame (he hung it there). The clocked door leans on the fitters' stand
+  in the depot. The bridge is down. Nothing of NOW is alive THEN.
+- From MAP22 as built: on the 14th by day the early player finds the clocked door in the depot and hangs it on the bus:
+  the turn. At MAP22's start the town has its lines already (RED hangs in door 2 of the bus and is the theatre; YELLOW
+  leans on the station's far platform and is the depot; the hotel's and the station's lines always run).
+- MAP30 is AFTER: the town taken, walked from the stop back to MAP01's hall, and what he tries there is taking doors
+  down ("Yes we can try that", 2026-12-06). The places AFTER are met in MAP30 and not before (Claude's advice).
+- Not MAP29's: PINK's store on foot (it is in the Institute, off the trials room: with MAP25's next version); MAP07's
+  bridge (MAP28 has it).
+
+### The level in one line
+
+**The morning of the 14th, before the first bus: he makes the town's lines himself, and then watches what he left in
+the depot being found.** The peace is where doors are made; the turn comes, not by his hand; and every line he made
+that morning is a way for what comes through.
+
+Name (Claude's candidates): "Mind the Doors"; "First Service"; "Request Stop" (MAP22's other candidate).
+
+### One idea: a line is a door, and nobody has cut today's yet
+
+In this town a bus line is a door hung on the bus (MAP10, MAP22). MAP22 shows the lines running and never says who
+hung them. Here the day's doors are still blanks. A blank takes the first frame it is cut at as its far side, for good;
+cut at a frame with a colour's plate it is that colour's door from then on (the blank door lab, B2 and B5; MAP08). So:
+- **RED is a blank cut at the theatre's foyer.** YELLOW is a blank cut in the depot's south wall. He cuts them, and
+  hangs or leaves them where MAP22 finds them an hour later. The model's goal for the first part is MAP22's start,
+  read from `tools/map_dayreturn.py`, not chosen here.
+- **What is the blank door's own is asked for, not the Pair's again** ("the blank door used", Claude's notes in
+  "Owed"): *marked in passing* (each place is reached the first time by a way that takes no door back, a drop, a
+  squeeze, a wicket: he cuts there, goes on with the door in his hand, and hangs it where the line is to start);
+  *for good, with fewer blanks than plates* (one blank is spare at most, and a cut in the wrong place has to be
+  provably no loss, as the lab's level is); *the frame it spends* (a cut frame takes no door again: one frame less
+  in a place for the rest of the level, and after the turn a frame shut to whatever walks the frames).
+- **After the turn the same lines belong to both sides.** Rule 5: what is on the far side of a hung door can come
+  through. He chose where the lines run when the town was at peace; now that choice is the battlefield, and a line
+  taken off the bus is a place cut off, with what is in it. MAP30's "taking doors down" is met here first, as a
+  move in a fight, one level before it is the errand.
+
+### The three parts
+
+1. **Before the first bus** (peace; nobody about; the game's quietest puzzle after MAP28's night). He starts where
+   MAP28 ended: the night room, VIOLET in the brass frame, the room opening onto itself. Taking VIOLET down is the
+   first move, and VIOLET is his one door (its far side is this room). Down the stair, the bolt he drew last night,
+   the square at first light: the bus with the night line's blind down and only the two lines that always run (the
+   hotel, the station). The blanks come from the store's fitting shop (MAP08's new room of 2026-12-07, THEN, open and
+   left: its rack of unpainted leaves, the work sheet for the day's lines on the bench). The places are MAP22's town
+   THEN, from the same generator, whole and in order, and the store's piece added to it. He ends the part by putting
+   the last line where MAP22 finds it, and that last move is made away from the square (YELLOW left on the station's
+   far platform is the candidate), so that:
+2. **The turn, seen from outside.** He is at the station, or at the theatre looking back through his own line, when
+   the clocked door hangs on the bus. MAP22's line stands on the screen again, word for word. In that door of the bus
+   is MAP10's square at night, and what lives there comes out. Nobody is seen: the door on the bus is a thing ("no
+   copies" holds; the other way is question 2). He knows that door: he leant it on the fitters' stand twelve hours
+   ago to make this impossible. That is the level's one moment, and it needs no word.
+3. **The lines are theirs too** (the fight; the town THEN with NOW's company in it, and Doom's stone where MAP22
+   puts it). He has the doors he made, the frames he did not spend, and VIOLET. The way out is the room he started
+   in: VIOLET carried up the stair and hung in the brass frame, with the square in front of the shelter now the
+   worst place in the town. Before that, VIOLET's work has to be done by a line of his own making, or it cannot be
+   spared: what, the model says. The shelter's brass door is LINE 6, THE INSTITUTE, and the kiosk's paper says THE
+   INSTITUTE: TOMORROW: where he goes next is said by the town's own notices, and MAP30 begins AFTER at the same stop.
+
+### The Stray door's rule, as this level would have it
+
+**A blank cut at a frame that has no room behind it is a Stray door.** THEN the hotel's annex (or the store's new
+wing: the survey chooses) is a building site: a door frame set in the first courses of a wall, a plate beside it,
+planks, nothing behind. A blank cut there is a door onto a room that is not built yet: hung, it opens somewhere, once,
+and somewhere else the next time, in MAP05's own words but for one ("it has not learnt where it belongs"). The room
+was never built, because of this morning: forty years on such doors lie in the station's lost property office. So he
+makes one, by curiosity or by need, and knows what MAP05's were. Its use in the level: the spare blank's one good
+place (a Stray reaches, once, a place no line runs to). For the lab to settle, as "Seen early, explained later", 6,
+asked: where its "somewhere" is, that it is never lost for good, what the solver makes of a Stray made in play. The
+blank door lab has the two together already (B6: the Stray pool takes a cut blank's frame), which is where it starts.
+
+### Decisions in this outline that save work, and what each costs
+
+- **The player stays THEN.** NOW is seen through the turned door of the bus and its company comes through; he does
+  not walk there. Then the level has no times in the solver's sense, the blank door needs no second lab ("what a cut
+  means across times", the blank door lab's B7), and the level is proved by `tools/solve.py` as MAP08 is. The turned
+  door is a fixed doorway opened by the script, and NOW's square a piece behind it. Cost: no second time to walk, in a
+  part of the game where every level since MAP21 has had one. If he wants NOW walked, the second lab comes first.
+- **No thief, nailer or lift** (the blank door refuses them); company after the turn is Doom's own and MAP22's.
+- **MAP22's town again.** It is the cheapest and the truest place (the same morning), and the risk is his word for
+  MAP34's rooms, "nothing new really": MAP22 walked this town THEN already. What is new here is what is done in it
+  (lines made, not found; the turn from outside), the store's piece, the site, and the hour (first light, the lamps
+  still on, then day). To be judged by him on this outline before anything is built.
+
+### Before it can be built
+
+1. **A survey** (a reader on Opus): MAP22's start state door by door and frame by frame; which places of the town
+   are joined on foot THEN and by which one-way ways; where MAP10 and MAP22 disagree (the night room's door is
+   VIOLET in MAP10 and in MAP28's night, BLUE in MAP22: one of them has to be said); what the fitting shop is THEN.
+2. **The Stray-by-blank lab** (on map BLANK, a mode or a second room): the rule above.
+3. **The model**: the PUZZLE for `tools/solve.py` (blanks, the lines, the frames that paint; no cut that loses; the
+   end of part 1 equal to MAP22's start; part 3 from every state the turn can find him in).
+4. **Then** the outline mended by the model, read by him, and built in stages as MAP28 was (the peace; the turn and
+   the fight; the look).
+- Owed before it by his word of 2026-12-07 and not begun ("don't start development yet"): the blank door used in a
+  couple of maps between MAP08 and this one, so that MAP29 answers a door he has worked with. Nothing in this
+  outline needs them technically; the order is his.
+
+### Open, for Vadim
+
+1. The level as above: the morning he makes the lines, the turn seen from outside, the fight on the lines he made?
+2. The turn: nobody seen (a door appears on the bus), or his earlier self glimpsed carrying it across the yard,
+   behind the depot's fence? The second needs a lab (a figure that carries and hangs a door), which MAP30's end needs
+   in any case ("a Doom guy ... takes the door, carries it to the frame").
+3. He stays THEN and NOW is only seen through the bus (no second blank lab), or NOW is walked?
+4. The way out: the night room he started in, with VIOLET, behind LINE 6 (the Institute, tomorrow, a quarter to;
+   MAP30 then begins AFTER at the stop)? Or another end.
+5. The places: MAP22's town again with the store's fitting shop added? More (the exchange, MAP04's yard), or fewer?
+6. The Stray door's rule as "a blank cut at a frame with no room behind it"?
+7. The name.
+8. Whether the blank door goes into two earlier maps first (Claude's first thought: MAP10 and MAP18), or MAP29 is
+   built before them.
