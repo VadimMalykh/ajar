@@ -50218,8 +50218,8 @@ a hatch door or has a home; a trio not of three leaves I, II, III; no rule. The 
   in 102, through II up to the loft, RED, through III down to the hall (out of 101), RED in the brass frame.
 - rule B ("next", the level's PUZZLE and its start): 4 door actions, 3171 states, 0 stuck, nothing lost: I in 101, through I up to the loft (onto III),
   RED, down by III.
-- Without the Trio: no solution. `tools/trio_solve_check.py`: 40 checks, 0 failed (the rule's cases, the trap, a
-  lure that cannot come back against a link, every refusal).
+- Without the Trio: no solution. `tools/trio_solve_check.py`: 41 checks, 0 failed (the rule's cases, the trap, a
+  lure that cannot come back against a link, every refusal, the level's PUZZLE in rule B).
 
 ### The checks (all headless, on a package built with AJAR_QUICK and the ZScript swapped in)
 
