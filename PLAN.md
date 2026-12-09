@@ -48127,7 +48127,7 @@ AjarEndRevenant, the screened Revenant), src/zscript/spec.zs (the blast plate ma
 and lamp, AjarBlastWatch, AjarBlastLamp), src/zscript/endtest.zs (EndTest, MODE 1..5), tools/smoke_END_1..5.cfg.
 Changed, one place each: src/mapinfo.txt (the map; DoomEdNums 20460 = AjarEndDoor, 20461 = AjarBlastLamp, 20462 =
 AjarEndRevenant, 20463 = AjarEndMark, 20464 = AjarEndCyber), src/zscript/slow.zs (one rule: the zone slows
-every monster, Ajar's own kinds too), src/zscript.zs (two includes), tools/build.py (MAPS["END"]), tools/gfx.py
+every monster and every missile, Ajar's own kinds too), src/zscript.zs (two includes), tools/build.py (MAPS["END"]), tools/gfx.py
 (gfx_end.make at the end of make_all: tools/gfx_end.py, the lettered lamps and the painted letters),
 tools/mapcheck.py (20422, 20460, 20461 and 20463 stand on walls; 20462 and 20464 are monsters). Run headless only (docker, software GL, GZDoom 4.12.2) on a quick package (a build of main of
 2026-12-08 with this branch's .zs, the END.wad and the map's mapinfo block and includes appended): **not played by
@@ -48139,10 +48139,12 @@ blown at once and stays open; one or two are not enough. No rocket reaches B. Th
 lettered A, B, C (no clock face), over each latch and over D in the order A, B, C as seen from the hall, and the
 letters are painted large on the walls. **The Cyberdemon fires on time** (AjarEndCyber: Doom's Cyberdemon without its
 random skipped beats; slowed, a rocket every 83 to 96 tics where Doom's gave 96 to 661) and **sits behind a screen**
-(a slot through 272 of wall) that hides the fetch spot and the passage's mouth from it. With it the scripted solution
-opened D **10 of 10 at 20 s and 9 of 10 at the time settled, 12 s** (C's last blast to B 4.2 to 5.1 s; from the blast
-of the rocket he drew into RED 6.9 to 7.8 s), losing no health. The one failure is the Revenant's chance: no missile
-of 14 homed in the 120 s the script gives the fetch. Found on the way: **the zone never slowed the end room's
+(a slot through 272 of wall) that hides the fetch spot and the passage's mouth from it. **Every missile of the
+Revenant follows** (AjarEndTracer: Doom's tracer that never flies straight; 20 of 20 turned after him, and slowed it
+flies its full-speed path step for step): "its missile follows" is the room's plain rule. At the time settled, **12
+s**, the scripted solution opened D **10 of 10**, each time with the first missile the Revenant fired (fetched in 2.6
+to 9.9 s), C's last blast to B 4.1 to 5.0 s (from the blast of the rocket he drew into RED 6.8 to 7.7 s), losing no
+health. Found on the way: **the zone never slowed the end room's
 Revenant and Cyberdemon** (it lets Ajar's own classes run, by name); it does now. A save and a load in the middle
 keep everything.
 
@@ -48160,7 +48162,7 @@ keep everything.
   the slot (their lines, with a rocket's radius, inside it at both ends: asserted). Before (2026-12-09 morning) the
   cage was x -160..0, y 128..384, open to the hall along its whole side, and the Cyberdemon saw the whole hall.
 - **The Revenant** (AjarEndRevenant, 20462: Doom's Revenant with speed 0, so it cannot walk out of the place its
-  sight is asserted from) at (640, 704) facing south (tid 4622), in a cage x 592..688, y 576..800 (ceiling 160, the
+  sight is asserted from, and whose every missile follows: AjarEndTracer, below) at (640, 704) facing south (tid 4622), in a cage x 592..688, y 576..800 (ceiling 160, the
   zone). **The screen**: a slot 48 wide (x 616..664) through 64 of wall (y 512..576, ceiling 128), barred at the hall.
   What it sees of the hall lies in the lane x 552..728 and all the lane's middle is seen (asserted); it sees none of
   RED's spot, A's spot, the passage, D, the megasphere or the glass.
@@ -48227,10 +48229,22 @@ keep everything.
   its first rocket): Doom's Cyberdemon, slowed, **11 rockets, gaps 96..661 tics, 208.9 on average** (96 96 240 96 96
   661 96 96 516 96); AjarEndCyber, slowed, **23 rockets, gaps 83..96, 92.2 on average** (96 within a volley, 83 to 85
   between volleys). (Unslowed, before the zone took it: gaps of 24 within a volley.)
-- **The zone slows every monster** (slow.zs, AjarSlowZone.Kind): it let every class whose name begins with "Ajar" run
-  (Ajar's own things: doors, frames, lamps), and so it never slowed AjarEndRevenant nor AjarEndCyber: in all the runs
-  before this one the Revenant turned and fired at full speed (its missiles were slowed). Now a monster is slowed
-  whatever its class's name. SLOW has no such monster: its MODE 2 and 3 give the same lines as main's package (but
+- **AjarEndTracer** (end.zs; AjarEndRevenant's Missile state is Doom's with A_EndSkelMissile, Doom's A_SkelMissile
+  firing this): Doom's RevenantTracer (its speed 10, its turn of 16.875 degrees, smoke and puff on each turn, damage,
+  its first tics made random) that turns on every other call of its action by its own count (the 1st, the 3rd, ...).
+  Doom's turns only on calls that fall on a tic of the level's clock that is a multiple of 4: with its calls 2 tics
+  apart, one fired so that they fall on even tics turns on every other call, one whose calls fall on odd tics flies
+  straight, by the tic it was fired on (about 1 in 3 followed, by the earlier runs; slowed by the zone the Revenant's
+  missiles ran in streaks: one run none of 14, another the 12th). This one is the first kind always. Its calls are on
+  its own tics, so slowed it turns on the same steps as at full speed. **Checked** (MODE 7): twenty fired at him
+  standing in the lane at (640, 360), made to fire; when each was out of the slot he ran 72 aside, east and west in
+  turn: **20 of 20 turned after him**, 33.8 degrees to his side in 40 tics each (two turns). Then flown from (300, 300)
+  east after him at (900, 150) with the zone off and on: fired on a tic that is a multiple of 4, 59 steps off, 59 on,
+  all 59 the same; fired one tic later, the same (Doom's would have flown straight one of the two times).
+- **The zone slows every monster and every missile** (slow.zs, AjarSlowZone.Kind): it let every class whose name
+  begins with "Ajar" run (Ajar's own things: doors, frames, lamps), and so it never slowed AjarEndRevenant nor
+  AjarEndCyber: in all the runs before the Cyberdemon's change the Revenant turned and fired at full speed (its
+  missiles were slowed). Now a monster or a missile is slowed whatever its class's name (AjarEndTracer is one). SLOW has no such monster: its MODE 2 and 3 give the same lines as main's package (but
   two that differ on main's newer code and Doom's chance: the imp hurt by a slowed rocket stands elsewhere, and main
   has a fourth Ajar thing in the zone).
 - **AjarEndDoor** (an AjarShutter: the door sector rises 128): open for good once all three of its latches are blown
@@ -48277,8 +48291,10 @@ rocket at A. With the Cyberdemon on time that is about 7.5 s from the drawn rock
    all on its cage's own wall at (-290, 261)** (the line to the mouth leaves by no part of the slot), B blown 0 times.
    (Before the screen, drawn by the Cyberdemon's own will: 10 fired, 7 burst in the first leg, 3 on the hall's
    north-east walls, none beyond the turn.)
-4. **The solution by script, ten runs with AjarEndCyber: at 20 s D opened in 10 of 10, first latch to third 4.2..5.1 s
-   (mean 4.7); at 12 s, the time settled, in 9 of 10, 4.2..5.0 s (mean 4.7); health lost 0 in both.** With Doom's
+4. **The solution by script, ten runs at 12 s with AjarEndCyber and AjarEndTracer: D opened in 10 of 10, first latch
+   to third 4.1..5.0 s (mean 4.4), health lost 0, the fetch 2.6 to 9.9 s, always the first missile fired.** With
+   AjarEndCyber and Doom's tracer: at 20 s 10 of 10 (4.2..5.1 s), at 12 s 9 of 10 (4.2..5.0 s; the tenth found no
+   missile that followed in 120 s, 14 fired), health lost 0. With Doom's
    Cyberdemon (and the Revenant unslowed, unknowingly), at 20 s: 6 of 10 (5.1..7.1 s, health lost 584), the set before
    8 of 10 (5.4..15.4 s, 374; one failure missed by a tic: B blown at 2617, C set itself again at 2618, now counted, see
    AjarEndDoor; the other lost C while a missile chased him 25 s before A, now he goes back before RED, below), the
@@ -48304,11 +48320,30 @@ rocket at A. With the Cyberdemon on time that is about 7.5 s from the drawn rock
    - **Back before RED** when, before A, C is red again 12 s or more after its rocket (it set itself while he waited,
      or its rocket was lost), as a player who sees C's lamp would (once in the last ten, run 3, which then opened D).
    - When the missile that follows is lost on the way (burst on a wall, or on him), he goes back for another as a
-     player would (0 to 4 times a run). The run limit is 6 minutes, the fetch's 120 s; the ten runs took 18655 tics
-     at 20 s and 19670 at 12 s (Doom's Cyberdemon's last set 42245); the cfg waits 140000 (the fetch is the long part
-     now that the Revenant is slowed).
+     player would (0 to 4 times a run; none in the last ten). The run limit is 6 minutes, the fetch's 120 s (kept,
+     though no fetch took more than 10 s); the last ten runs took 12040 tics (5.7 minutes; with Doom's tracer 18655
+     at 20 s and 19670 at 12 s, with Doom's Cyberdemon 42245); the cfg waits 140000. The fetch's watch whether the
+     missile turns, and the going back for another, stay: a missile can still burst in the slot or on a wall.
 
-   With AjarEndCyber, at 12 s (the code as committed):
+   With AjarEndCyber and AjarEndTracer, at 12 s (the code as committed):
+
+   | run | D | first to third | C's blast by his rocket to B | fetched | waits RED, A | lead | lost | aside | again | out and back |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | 0 | open | 5.0 s | 7.7 s | 8.2 s (1st) | 0.8, 1.8 | 11.8 s | 0 | 0 | 0 | 0 |
+   | 1 | open | 4.1 | 6.8 | 5.8 (1st) | 0.8, 1.8 | 10.9 | 0 | 0 | 0 | 0 |
+   | 2 | open | 4.7 | 7.4 | 3.0 (1st) | 0.5, 1.8 | 11.4 | 0 | 0 | 0 | 0 |
+   | 3 | open | 4.3 | 7.0 | 9.4 (1st) | 0.6, 1.8 | 11.1 | 0 | 0 | 0 | 0 |
+   | 4 | open | 4.5 | 7.2 | 9.0 (1st) | 0.7, 1.8 | 11.2 | 0 | 0 | 0 | 0 |
+   | 5 | open | 4.1 | 6.8 | 2.6 (1st) | 0.9, 1.8 | 10.8 | 0 | 1 | 0 | 0 |
+   | 6 | open | 4.4 | 7.1 | 9.9 (1st) | 0.5, 1.8 | 11.2 | 0 | 0 | 0 | 0 |
+   | 7 | open | 4.5 | 7.3 | 5.9 (1st) | 0.6, 1.8 | 11.3 | 0 | 0 | 0 | 0 |
+   | 8 | open | 4.3 | 7.0 | 3.9 (1st) | 0.6, 1.8 | 11.1 | 0 | 0 | 0 | 0 |
+   | 9 | open | 4.5 | 7.2 | 2.7 (1st) | 0.7, 1.8 | 11.2 | 0 | 0 | 0 | 0 |
+
+   (The fetch: from his coming into the lane to the missile's turning after him; the Revenant, slowed, fires about
+   once in 3 to 10 s at that range.)
+
+   With AjarEndCyber and Doom's tracer, at 12 s:
 
    | run | D | first to third | C, A, B after the first | fetched | waits RED, A | lead | lost | aside | again | out and back |
    |---|---|---|---|---|---|---|---|---|---|---|
@@ -48340,13 +48375,11 @@ rocket at A. With the Cyberdemon on time that is about 7.5 s from the drawn rock
 
    The runs are alike now: the Cyberdemon fires one beat after he stands still before RED and before A, no rocket
    comes near him at the fetch (it does not see him there) nor on the lead (nor in the mouth), and nothing makes him
-   step aside or run out and back. **What is left to chance is the Revenant**: whether its missile homes (Doom's
-   A_Tracer turns only on tics that are a multiple of 4, which the zone keeps as at full speed) and how often it
-   fires at range. Slowed now, it fired 14 missiles in 120 s of run 1 at 12 s and none homed; in the other runs the
-   missile that followed was the 1st to the 12th fired, fetched in 2.9 to 92.5 s. A player meets the same: he can
-   wait at the fetch out of the Cyberdemon's sight as long as it takes, so it costs time, not the room (the script's
-   120 s limit is the script's). If the room should not turn on this either, the Revenant's missile has to home every
-   time (a change of the monster, not made here).
+   step aside or run out and back. What was left to chance was the Revenant: whether its missile homed (Doom's
+   A_Tracer turns only on tics that are a multiple of 4, which the zone keeps as at full speed). Slowed, it fired 14
+   missiles in 120 s of run 1 at 12 s and none homed; in the other runs the missile that followed was the 1st to the
+   12th fired, fetched in 2.9 to 92.5 s. A player who saw two fly straight would conclude that they do not follow:
+   hence AjarEndTracer (the set above).
 
    With Doom's Cyberdemon, at 20 s, the last set (the Revenant unslowed):
 
@@ -48401,9 +48434,10 @@ rocket at A. With the Cyberdemon on time that is about 7.5 s from the drawn rock
 
 Checks (MODE=n, tools/smoke_END_n.cfg, on the quick package, the latches at 12 s; give smoke.sh `TIMEOUT=500` for
 MODE 3 and `TIMEOUT=4800` for MODE 4): MODE 2 `endDone=1 checks=27 failed=0`, `levelExited=1`; MODE 3 3, 0
-(`mouthUnseen`, `tenRocketsDrawn`, `noneReachesB`); MODE 4 2, 0 (`solvedInEightOfTen=1`: 9 of 10;
-`underTwentySeconds=1`; at 20 s 2, 0 as well, 10 of 10); MODE 5 2, 0 (a third, before the load, undone by it); MODE 6
-1, 0 (`cyberFiresOnTime`: 23 rockets, the gaps 83..96; Doom's Cyberdemon failed it, 96..661); MODE 1 1, 0. No script
+(`mouthUnseen`, `tenRocketsDrawn`, `noneReachesB`); MODE 4 2, 0 (`solvedInEightOfTen=1`: 10 of 10;
+`underTwentySeconds=1`); MODE 5 2, 0 (a third, before the load, undone by it); MODE 6 1, 0 (`cyberFiresOnTime`: 23
+rockets, the gaps 83..96; Doom's Cyberdemon failed it, 96..661); MODE 7 2, 0 (`everyMissileFollows` 20 of 20,
+`followsTheSamePathSlowed`); MODE 1 1, 0. No script
 error or warning in any run. The generator's asserts pass (now with the fetch hidden and the rocket lines through the
 slot); tools/mapcheck.py map_end: 25 sectors, 22 things, 2 monsters, 0 problems.
 Regressions on the same package: SLOW MODE 2 `slowDone=1 checks=14 failed=0` and MODE 3 7, 0, each line as main's
@@ -48463,8 +48497,9 @@ MODE 9 2, 0; QUARTER MODE 3 8, 0.
   starts itself. D is AjarEndDoor with the three tags in user_latcha/b/c.
 - The time is LATCH_TIME (12 s); the words follow it. The Cyberdemon is AjarEndCyber (fires on time, speed 0) at its
   home behind its screen; the fetch's being out of its sight is asserted by end_room's generator at (0, 0) only. The
-  room needs a zone that slows Ajar's monster classes (slow.zs as changed here). The lamps take their letter in args[1]
+  room needs a zone that slows Ajar's monster and missile classes (slow.zs as changed here). The Revenant is
+  AjarEndRevenant, whose every missile (AjarEndTracer) follows. The lamps take their letter in args[1]
   and the painted letters (AjarEndMark) are placed by end_room.
 - The solution needs RED (it leans in the room here; in MAP34 it may come in with the player), the megasphere (the
-  fetch cost health with Doom's Cyberdemon; with AjarEndCyber none was lost) and patience with the Revenant (slowed,
-  it fires rarely at range: the fetch took 2.9 to 92.5 s, once longer than 120 s).
+  fetch cost health with Doom's Cyberdemon; with AjarEndCyber none was lost) and a little patience with the
+  Revenant (slowed, it fires about once in 3 to 10 s at the fetch's range: the fetch took 2.6 to 9.9 s).
