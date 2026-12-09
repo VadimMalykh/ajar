@@ -11,11 +11,34 @@
 // The wicket's words (USE at the line across its passage, Thing_Activate 2961): refused while it is held.
 class Map28DepotVoice : Actor
 {
+	// args[0] 1 the wicket's guard (said while it holds); the last part (tools/map_return_square.py, 2026-12-09): 2 a door
+	// of the bus with its blind down, 3 the shelter's brass door from the square while it is bolted (args[1] its tag)
+	const NIGHT_LINE = "This line does not run at night.";
+	const BOLTED = "Bolted on the other side.\nIt opens from the stair.";
 	int said;                  // (the tests)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
+
+	bool Open()
+	{
+		let it = level.CreateSectorTagIterator(args[1]);
+		int n = it.Next();
+		if (n < 0) return false;
+		Sector s = level.sectors[n];
+		return s.ceilingplane.ZAtPoint(s.centerspot) > s.floorplane.ZAtPoint(s.centerspot) + 8;
+	}
+
 	override void Activate(Actor activator)
 	{
+		if (args[0] == 2 || args[0] == 3)
+		{
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (!h || (args[0] == 3 && Open())) return;
+			said++;
+			h.Say(args[0] == 2 ? NIGHT_LINE : BOLTED);
+			if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
+			return;
+		}
 		let md = Map28Depot.Get();
 		if (!md || !md.held) return;
 		said++;
@@ -28,12 +51,13 @@ class Map28Depot : EventHandler
 	const GUARD_ID = 2963;                   // the line across the wicket's passage (line id)
 	const THEN_DY = 4096;
 	const REFUSAL = "Something of another time is still alive here.\nThe night cannot be left like that.";
-	// NOW's coordinates (x1, y1, x2, y2): where nothing may live THEN when he leaves; the wicket's passage
-	static const double SHOP[] = { 1600, 1856, 2176, 2192 };
-	static const double YARD[] = { 1664, 1248, 2688, 1696 };
-	static const double WICKET[] = { 2608, 1216, 2672, 1248 };
+	// NOW's coordinates (x1, y1, x2, y2; part 3 as moved 1024 north on 2026-12-09): where nothing may live THEN when he
+	// leaves; the wicket's passage
+	static const double SHOP[] = { 1600, 2880, 2176, 3216 };
+	static const double YARD[] = { 1664, 2272, 2688, 2720 };
+	static const double WICKET[] = { 2608, 2240, 2672, 2272 };
 	// the squeezes of stage 3 (THEN): x1, y1, x2, y2 of each, the wicket's, the stair's bottom and top
-	static const double SQUEEZES[] = { 2616, 1232, 2664, 1248,   1424, 2384, 1440, 2432,   1184, 2432, 1232, 2448 };
+	static const double SQUEEZES[] = { 2616, 2256, 2664, 2272,   1424, 3408, 1440, 3456,   1184, 3456, 1232, 3472 };
 
 	AjarHandler h;
 	bool ready, held;

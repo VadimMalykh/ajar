@@ -61,7 +61,22 @@ class Map28HillTest : EventHandler
 	bool Near(double a, double b, double e = 1) { return abs(a - b) <= e; }
 	double ShutterCeil(double dy) { return CeilAt((-52, 3152 + dy)); }
 	double DeckFloor(double dy) { return FloorAt((160, 2496 + dy)); }
-	double CaveDoor(double dy) { return CeilAt((-784, 2600 + dy)) - FloorAt((-784, 2600 + dy)); }
+	// the cave door's opening: from its floor to the lowest solid 3D floor over it (its leaf; since 2026-12-09 the door's
+	// sector is open to the sky over the bank and its leaf a 3D floor whose control sector the bolt moves)
+	double CaveDoor(double dy)
+	{
+		Vector2 p = (-784, 2600 + dy);
+		Sector s = level.PointInSector(p);
+		double f = s.floorplane.ZAtPoint(p), c = s.ceilingplane.ZAtPoint(p);
+		for (int i = 0; i < s.Get3DFloorCount(); i++)
+		{
+			let ff = s.Get3DFloor(i);
+			if (!(ff.flags & F3DFloor.FF_SOLID)) continue;
+			double b = ff.bottom.ZAtPoint(p);
+			if (b > f - 0.5) c = min(c, b);
+		}
+		return c - f;
+	}
 	double KnollDoor() { return CeilAt((-256, 2952)) - FloorAt((-256, 2952)); }
 	bool Said(string s) { return h.said.IndexOf(s) >= 0; }
 	bool InBox(Actor a, double x1, double y1, double x2, double y2) { return a && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2; }
@@ -158,7 +173,7 @@ class Map28HillTest : EventHandler
 	void Run(Actor mo, double x, double y, double ang) { Pose(mo, x, y, ang); Keys(RUNKEY); }
 	const RUN_TICS = 45;
 	static const int SOUTH_X[] = { -700, -400, -150, 76, 300, 560, 760 };     // the south bank (the hillside), y 2400
-	// (76 on the porch: beside the blasting box, x 32..56, 2026-12-08)
+	// (76 on the porch beside frame 124: the porch plain since 2026-12-09, the box on the hillside x 88..112, y 2132..2156)
 	static const int NORTH_X[] = { -440, -200, 40, 260, 380 };                 // the north bank (the knoll), y 2592
 	int bankFails;
 	string bankWhere;
@@ -197,6 +212,86 @@ class Map28HillTest : EventHandler
 			Check("banksThenHold" .. pass, bankFails == 0, String.Format("%d runs of %d failed;%s", bankFails, SOUTH_X.Size() * 2 + NORTH_X.Size(), bankWhere));
 			bankFails = 0;
 			bankWhere = "";
+		}
+	}
+
+	// Vadim's notes of 2026-12-09 (tools/map_return_hill.py court(), garden(), BOX, BOARD_AT): MAP07's court in place of
+	// the garden wall, walked into from the hillside; the steps' gate holds and says its words (THEN locked for the night,
+	// NOW rusted shut), the rail beside the first step holds; the stile's door says its words (THEN locked, NOW nailed
+	// shut) and holds; the blasting box at its new place (THEN live, its cable to the deck; NOW rusted, its words; the
+	// porch plain); THEN the notice's board upright at the knoll end, NOW fallen, both as two wall sprites back to back
+	const BOX_X = 100;               // where he pushes the box: at its north side (the box x 88..112, y 2132..2156)
+	const BOX_Y = 2180;
+	Map28Board Board(int kind)
+	{
+		let it = ThinkerIterator.Create("Map28Board");
+		Map28Board b;
+		while (b = Map28Board(it.Next())) if (b.args[0] == kind) return b;
+		return null;
+	}
+	string Tex(Vector2 p) { return TexMan.GetName(level.PointInSector(p).GetTexture(Sector.floor)); }
+	void Court(Actor mo)
+	{
+		// into the court from the hillside, at both times
+		if (At()) Pose(mo, -700, 2120 + OFF, 270);
+		if (At()) Keys(WALKKEY);
+		if (Seg(40) && tt == 39) { Keys(); Check("intoTheCourtThen", InThen(mo) && InBox(mo, -992, 1696 + OFF, -400, 2000 + OFF) && Near(mo.pos.z, 0), Where(mo)); }
+		if (At()) Pose(mo, -700, 2120, 270);
+		if (At()) Keys(WALKKEY);
+		if (Seg(40) && tt == 39) { Keys(); Check("intoTheCourtNow", !InThen(mo) && InBox(mo, -992, 1696, -400, 2000) && Near(mo.pos.z, 0), Where(mo)); }
+		// the steps' gate: its words, and it holds (a run at it from the court); the steps rise behind it
+		if (At()) UseAt(mo, -432, 2030 + OFF, 270);
+		if (At()) { Check("stepsGateLockedThen", h.said == "Locked for the night.", h.said); Run(mo, -432, 2060 + OFF, 270); }
+		if (Seg(30) && tt == 29) { Keys(); Check("stepsGateHoldsThen", InThen(mo) && mo.pos.y > 1984 + OFF + 15 && Near(mo.pos.z, 0)
+			&& Near(FloorAt((-432, 1968 + OFF)), 20) && Near(FloorAt((-432, 1744 + OFF)), 160), Where(mo)); }
+		if (At()) UseAt(mo, -432, 2030, 270);
+		if (At()) { Check("stepsGateRustedNow", h.said == "The gate is rusted shut.", h.said); Run(mo, -432, 2060, 270); }
+		if (Seg(30) && tt == 29) { Keys(); Check("stepsGateHoldsNow", !InThen(mo) && mo.pos.y > 1984 + 15 && Near(mo.pos.z, 0), Where(mo)); }
+		// beside the first step (20 up, the only one stepped onto from the court): MAP07's rail
+		if (At()) Run(mo, -540, 1968, 0);
+		if (Seg(30) && tt == 29) { Keys(); Check("stepsSideHolds", mo.pos.x < -464 - 15 && Near(mo.pos.z, 0), Where(mo)); }
+		// the stile's door in the west wall: its words at each time; nobody goes into its recess
+		if (At()) UseAt(mo, -960, 1824 + OFF, 180);
+		if (At()) { Check("stileLockedThen", h.said == "Locked for the night.", h.said); Run(mo, -940, 1824 + OFF, 180); }
+		if (Seg(30) && tt == 29) { Keys(); Check("stileHoldsThen", InThen(mo) && mo.pos.x > -992 + 15, Where(mo)); }
+		if (At()) UseAt(mo, -960, 1824, 180);
+		if (At()) { Check("stileNailedNow", h.said == "The door is nailed shut.", h.said); Run(mo, -940, 1824, 180); }
+		if (Seg(30) && tt == 29) { Keys(); Check("stileHoldsNow", !InThen(mo) && mo.pos.x > -992 + 15, Where(mo)); }
+		// the blasting box at its new place: THEN its top and its cable to the deck's corner, the porch plain; NOW the
+		// same box rusted, no cable, no plunger NOW, its words
+		if (At())
+		{
+			let fb = Map28Blast(felled);
+			Actor pl = null;
+			if (fb) pl = fb.plunger;
+			Check("boxAtItsPlace", Near(FloorAt((100, 2144 + OFF)), 20) && Tex((100, 2144 + OFF)) ~== "AJ28HBT" && Tex((100, 2300 + OFF)) ~== "AJ28HWR"
+				&& Tex((100, 2396 + OFF)) ~== "AJ28HWR" && Near(FloorAt((44, 2384 + OFF)), 0) && Tex((44, 2384 + OFF)) ~== "AJGRASS"
+				&& Near(FloorAt((100, 2144)), 20) && Tex((100, 2144)) ~== "AJ28HBU" && !(Tex((100, 2300)) ~== "AJ28HWR")
+				&& pl && InThen(pl) && Near(pl.pos.x, 100) && Near(pl.pos.y, 2144 + OFF) && Near(pl.pos.z, 20),
+				String.Format("THEN top %.0f %s, cable %s %s, porch %.0f %s; NOW top %.0f %s, cable? %s; plunger %s", FloorAt((100, 2144 + OFF)),
+				Tex((100, 2144 + OFF)), Tex((100, 2300 + OFF)), Tex((100, 2396 + OFF)), FloorAt((44, 2384 + OFF)), Tex((44, 2384 + OFF)),
+				FloorAt((100, 2144)), Tex((100, 2144)), Tex((100, 2300)), Where(pl)));
+		}
+		if (At()) UseAt(mo, BOX_X, BOX_Y, 270);
+		if (At())
+		{
+			int pls = 0;
+			let pi = ThinkerIterator.Create("Map28Plunger");
+			Actor p;
+			while (p = Actor(pi.Next())) if (!InThen(p)) pls++;
+			Check("boxRustedNow", h.said == "The blasting box is rusted through." && pls == 0 && !Map28Blast(felled).pushed,
+				String.Format("plungers NOW %d; said: %s", pls, h.said));
+			Run(mo, BOX_X, BOX_Y, 270);
+		}
+		if (Seg(20) && tt == 19) { Keys(); Check("boxIsABodyNow", mo.pos.y > 2156 + 15 && Near(mo.pos.z, 0), Where(mo)); }
+		// the notice's board at the knoll end: THEN upright (frames C, D), NOW fallen (A, B), each face to the knoll
+		if (At())
+		{
+			Map28Board a = Board(2), b = Board(3), c = Board(0), d = Board(1);
+			Check("boardAtBothEnds", a && b && c && d && InThen(a) && InThen(b) && !InThen(c) && !InThen(d)
+				&& a.frame == 2 && b.frame == 3 && c.frame == 0 && d.frame == 1 && Near(a.pos.x, 272) && Near(a.pos.y, 2604 + OFF)
+				&& Near(b.pos.y, 2603 + OFF) && Near(c.pos.y, 2604) && Near(a.angle, 90) && Near(b.angle, 270) && Near(c.angle, 90),
+				String.Format("THEN face %s back %s; NOW face %s back %s", Where(a), Where(b), Where(c), Where(d)));
 		}
 	}
 
@@ -253,9 +348,9 @@ class Map28HillTest : EventHandler
 				Where(mo) .. String.Format("; said %d times: %s", nh.leafSays - leafSays0, h.said));
 		}
 		// the other way round, from NOW into a shut THEN: the works halt's FITTERS, up NOW (11.45), down THEN (23.45)
-		if (At()) Pose(mo, 2190, 2352, 0);                   // (away from 123's leaf: the words come at most once in 140
+		if (At()) Pose(mo, 2190, 3376, 0);                   // (away from 123's leaf: the words come at most once in 140
 		if (Seg(140)) {}                                     // tics, and standing there THEN they would come again)
-		if (At()) { HangIn(clocked, 105); Pose(mo, 2190, 2352, 0); h.said = ""; leafSays0 = nh.leafSays; Keys(WALKKEY); }
+		if (At()) { HangIn(clocked, 105); Pose(mo, 2190, 3376, 0); h.said = ""; leafSays0 = nh.leafSays; Keys(WALKKEY); }
 		if (Seg(40) && tt == 39)
 		{
 			Keys();
@@ -288,6 +383,7 @@ class Map28HillTest : EventHandler
 		if (Seg(40) && tt == 39) Check("knollDoorOpensFromTheKnoll", KnollDoor() > 64 && h.said == "", String.Format("its opening %.0f; said: %s", KnollDoor(), h.said));
 		if (At()) Keys(WALKKEY);
 		if (Seg(50) && tt == 49) { Keys(); Check("backInTheHouseNow", !InThen(mo) && InBox(mo, -448, 2960, -64, 3280), Where(mo)); Unhang(); h.carried = null; }
+		Court(mo);
 		// the banks THEN, before the fall
 		Banks(mo, "Standing");
 		// THEN the east half is shut while the deck stands: from the west half at the deck, from the deck over its parapet
@@ -325,15 +421,16 @@ class Map28HillTest : EventHandler
 		if (Seg(40) && tt == 39) { Keys(); Check("caveShutThenHolds", mo.pos.y < 2592 + OFF, Where(mo)); }
 		if (At()) Run(mo, -784, 2540, 90);
 		if (Seg(40) && tt == 39) { Keys(); Check("caveShutNowHolds", mo.pos.y < 2592, Where(mo)); }
-		// the blasting box, by a real USE THEN (on the porch, beside frame 124; Vadim, 2026-12-08): the plunger goes down,
-		// half a second on the charges go off along THEN's deck, with the first both decks go and the barrier with
-		// them; he stands 20 from the box, within 100 of the charges, without god mode: no harm
+		// the blasting box, by a real USE THEN (on the hillside south of the deck's west parapet since Vadim's note of
+		// 2026-12-09; it stood on the porch beside frame 124): the plunger goes down, half a second on the charges go off
+		// along THEN's deck, with the first both decks go and the barrier with them; he stands at the box's north side
+		// on its cable, without god mode: no harm
 		if (At())
 		{
 			blast = Map28Blast(felled);
 			mo.player.cheats &= ~CF_GODMODE;
 			mo.player.health = mo.health = 100;
-			UseAt(mo, 76, 2384 + OFF, 180);
+			UseAt(mo, BOX_X, BOX_Y + OFF, 270);
 			felledAt = level.maptime;
 		}
 		if (At()) Check("plungerDown", blast && blast.pushed && blast.setting == 0 && blast.plunger && blast.plunger.frame == 1 && h.said == "",
@@ -375,12 +472,12 @@ class Map28HillTest : EventHandler
 		}
 		if (At())
 		{
-			Check("noHarmAtTheBox", mo.health == 100 && blast.shots == 6 && InBox(mo, 70, 2370 + OFF, 82, 2398 + OFF),
+			Check("noHarmAtTheBox", mo.health == 100 && blast.shots == 6 && InBox(mo, BOX_X - 6, BOX_Y - 6 + OFF, BOX_X + 6, BOX_Y + 6 + OFF),
 				String.Format("health %d, %d charges; %s", mo.health, blast.shots, Where(mo)));
 			mo.player.cheats |= CF_GODMODE;
 			mo.player.health = mo.health = 1000;
 		}
-		if (At()) UseAt(mo, 76, 2384 + OFF, 180);
+		if (At()) UseAt(mo, BOX_X, BOX_Y + OFF, 270);
 		if (At()) Check("plungerOnce", blast.setting == 1 && blast.refused == 1 && blast.shots == 6
 			&& h.said == "The charges are spent.\nNothing raises the bridge again.", h.said);
 		// after the fall: the banks THEN still hold; where the deck was he drops into the ravine
@@ -505,7 +602,7 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the low road's mouth THEN, at the ravine's east end", (600, 2496 + OFF), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN, one tunnel on past x 1056 to the drop into the back lane", (830, 2496 + OFF), 0, 0);
+		if (At()) View(mo, "the low road THEN, one tunnel on past x 1056 to its bend (x 1152)", (830, 2496 + OFF), 0, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the wreck THEN from the ravine's west half: the bridge down, the way across it, the lamps", (-120, 2480 + OFF), 0, 4);
 		if (Seg(69)) {}
@@ -515,13 +612,13 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the low road THEN from its mouth: the walkway, the stream along the north wall, the fittings", (812, 2470 + OFF), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN from its middle, east to the drop", (1130, 2470 + OFF), 0, 0);
+		if (At()) View(mo, "the low road THEN at its bend: up the north leg", (1120, 2480 + OFF), 90, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN from its middle, west to the ravine", (1130, 2470 + OFF), 180, 0);
+		if (At()) View(mo, "the low road THEN from its bend, west to the ravine", (1120, 2480 + OFF), 180, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the squeeze stair's top squeeze THEN, from the walkway", (1208, 2496 + OFF), 270, 10);
+		if (At()) View(mo, "the squeeze stair's top squeeze THEN, from the walkway", (1208, 3520 + OFF), 270, 10);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN from above the drop, back west", (1424, 2470 + OFF), 180, 0);
+		if (At()) View(mo, "the low road THEN from above the drop, back west to the bend", (1424, 3494 + OFF), 180, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the wreck NOW from the ravine's floor: the old deck's planks, rotten", (330, 2440), 165, 12);
 		if (Seg(69)) {}
@@ -571,6 +668,67 @@ class Map28HillTest : EventHandler
 		if (At()) View(mo, "west end 8 THEN: from the knoll's west end, south-west", (-420, 2660 + OFF), 220, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "west end 11 THEN: from the hillside, north-west at the ravine's corner", (-700, 2300 + OFF), 125, 0);
+		if (Seg(69)) {}
+		// Vadim's notes of 2026-12-09 (map_return_hill.py court(), garden(), wood_west(), BOX, BOARD_AT): the court, its gate and
+		// the stile's door, his image4, 5 and 6 spots, the building over the knoll's wood from the hillside's west part,
+		// the board at the knoll end THEN, the box at its new place (by now the bridge is down and the plunger pushed)
+		if (At()) View(mo, "notes 12-09 court NOW from the hillside: the steps behind their gate, the roof's edge, the stile's door", (-600, 2330), 250, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 court THEN from the hillside", (-600, 2330 + OFF), 250, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 court NOW inside, to the steps and the gate", (-640, 2080), 330, -4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 court THEN inside, to the steps and the gate", (-640, 2080 + OFF), 330, -4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the steps' gate close NOW (rusted)", (-432, 2070), 270, -6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the steps' gate close THEN", (-432, 2070 + OFF), 270, -6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the stile's door NOW (nailed up)", (-840, 1824), 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the stile's door THEN", (-840, 1824 + OFF), 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 court NOW to the roof's edge and its rail", (-760, 1980), 285, -10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 image5's spot NOW", (-250, 2380), 215, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 image4's spot NOW (the corner)", (-420, 2660), 220, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 image4's spot THEN", (-420, 2660 + OFF), 220, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 image6's spot THEN, the building over the knoll's wood", (-850, 2380 + OFF), 62, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 image6's spot NOW", (-850, 2380), 62, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 hillside west 1 THEN to the building", (-960, 2060 + OFF), 55, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 hillside west 2 THEN to the building", (-720, 2220 + OFF), 68, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 hillside west 3 THEN to the building", (-960, 2320 + OFF), 48, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 hillside middle THEN to the building", (-560, 2300 + OFF), 75, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the west steps' top THEN to the building", (-976, 2432 + OFF), 40, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the ravine's floor THEN to the building", (-560, 2480 + OFF), 70, -10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the court THEN to the building", (-800, 1900 + OFF), 62, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the hillside's far west THEN to the east horizon", (-960, 2200 + OFF), 5, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the hillside's far west NOW to the east horizon", (-960, 2200), 5, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the knoll end THEN from across the ravine: the board's back on its posts", (330, 2370 + OFF), 105, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the bridge's south end THEN: the barrier, and the board at the knoll end", (160, 2330 + OFF), 80, 4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the box THEN from the leaf in 124: its cable to the deck", (56, 2336 + OFF), 285, 6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the box NOW from the leaf in 104: rusted, no handle", (56, 2336), 285, 6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the box close THEN", (100, 2210 + OFF), 270, 28);
+		if (Seg(69)) {}
+		if (At()) View(mo, "notes 12-09 the box close NOW", (100, 2210), 270, 28);
 		if (Seg(69)) {}
 		if (At()) Done();
 	}

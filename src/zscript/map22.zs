@@ -439,8 +439,9 @@ class DayReturnTest : EventHandler
 		else if (mode == 9) Posts(mo);
 		else if (mode == 10) Views10(mo);
 		else if (mode == 11) Kiosk(mo);
+		else if (mode == 12) Views28(mo);
 		Drive(mo);
-		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 70 == 0 && mode != 3 && mode != 12) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST dayReturnDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -1297,6 +1298,31 @@ class DayReturnTest : EventHandler
 		if (S()) Use(mo, HANDLE[2]);
 		if (S()) Wait(20);
 		if (S()) { Check("handleDeadNow", Cause(AjarDayReturn.POST).setting == 0, PostInfo(0)); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=12: MAP28's last part's views (map28depottest.zs Views12: MAP28 MODE 12) posed here THEN, by day, for the
+	// pairs (tools/smoke_MAP22_12.cfg: as MODE 3's, a screenshot every 70 tics, two a view)
+	void Views28(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		V(mo, "THEN (by day), the wicket's foot under the DEPOT porch, toward the bus", 464, OFF + 396, 225);
+		V(mo, "THEN (by day), the lane west, from its east end", 524, OFF + 320, 180);
+		V(mo, "THEN (by day), the lane east, from its west end", -576, OFF + 320, 0);
+		V(mo, "THEN (by day), round the bus's east end, toward the square", 524, OFF + 232, 270);
+		V(mo, "THEN (by day), round the bus's west end, toward the square", -526, OFF + 232, 270);
+		V(mo, "THEN (by day), the square from the bus, toward the kiosk", 64, OFF - 38, 235);
+		V(mo, "THEN (by day), the square from the bus, toward the museum and the shelter", -176, OFF - 38, 300);
+		V(mo, "THEN (by day), door 4 close: its plate and the door in it", 64, OFF - 108, 90, -12);
+		V(mo, "THEN (by day), door 5's blind close", 240, OFF - 104, 115, -4);
+		V(mo, "THEN (by day), the shelter: the timetable and the brass door", 384, OFF - 100, 270);
+		V(mo, "THEN (by day), the stop's post and its clock", 124, OFF - 148, 315, -6);
+		V(mo, "THEN (by day), the kiosk's front and its paper", -352, OFF - 536, 270, -4);
+		V(mo, "THEN (by day), the museum's door", -420, OFF - 368, 180);
+		V(mo, "THEN (by day), the stair from its landing, down to the brass door", 368, OFF - 296, 90, 12);
+		V(mo, "THEN (by day), the night room from its west end", 330, OFF - 432, 0);
+		V(mo, "THEN (by day), the night room from its east end", 596, OFF - 432, 180);
+		V(mo, "THEN (by day), the route board", 440, OFF - 128, 0);
 		if (S()) Done();
 	}
 

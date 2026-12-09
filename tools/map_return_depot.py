@@ -1,15 +1,23 @@
 """MAP28 "Return to Depot", STAGE 3: part 3, the depot (PLAN.md, "MAP28 "Return to Depot": the labs accepted; the
 outline of the first version", its "Part 3"; "MAP28: the outline as mended by its model", mend C; "MAP28, stage 3:
-the depot, as built"). tools/map_return.py calls build(m, t) once stage 1 is laid; every coordinate below is NOW's
-(THEN y + 4096), and its docstring has them in a block of their own (STAGE 3).
+the depot, as built"). tools/map_return.py calls build(m, t) once stage 1 is laid; its docstring has part 3's
+coordinates in a block of their own (STAGE 3).
+
+The numbers here are part 3's own frame, NOW's as first built (THEN y + 4096). Since 2026-12-09 the whole part lies DY
+(1024) further north in the map than they say (PLAN.md, "MAP28: the last part, "The last bus", as built": then.zs tells
+the times apart by y, and MAP22's square south of the lane had to come into THEN's band): build() puts every copy's
+points DY north while it lays the part, so that one offset moves all of it, the things, the frames and the causes with
+it. The map's own NOW coordinates are these plus (0, DY); the tests (map28depottest.zs) and map28depot.zs use the map's.
 
 The low road's lower end (THEN only), the works halt (THEN and NOW: the night lab's clock, winder, stop switch and
 three lines by the clock, night.zs, with this level's hours: AjarNight.FACES and PLATES[7]), the fitters' shop (THEN locked, frame F
 106 / 126 and YELLOW in it; NOW a ruin with company and a lodger in F), the den and the night shelter behind the
 halt's lines, YELLOW's far side (THEN the yard's south wall under the porch, NOW a choked recess), MAP22's yard at
-night with the stand (THEN only) and a piece of the lane with the way out at either end (THEN only).
+night with the stand (THEN only); then the last part, MAP22's lane and square at night with the bus and the night room
+(THEN only: tools/map_return_square.py).
 """
 import ajarmap
+import map_return_square
 from ajarmap import YELLOW
 from ajarthen import NOW, THEN, heights
 
@@ -114,13 +122,16 @@ POST_HANDLE = (Y((64, 992)), Y((128, 992)))
 STAND = (2376, 2488, 1696)              # the stand's rail: x from, x to (8 in from the post and the fitters' bench), y
 STAND_AT = (2432, 1690)                 # where a door on it leans, facing south: MAP22's (256, 966) on the rail
 NOTCH = 24
-LANE = (1664, 896, 3264, 1152)          # the lane (MAP22's y 192..448), the stretch either way of the wicket
-EXITS = (2112, 3136)                    # the walk-over exit lines across it
 LANE_PORCH = YB((416, 384, 512, 448))   # the DEPOT porch over the wicket's foot
 CHOKED = (2112, 1248, 2240, 1344)       # NOW: YELLOW's far side opens into this, choked with the fallen wall
 
 # === the looks (MAP22's names; THEN is dark, lamps lit) ===========================================================
 BRICK, FENCE, PAVE, FLOOR = "AJQB", "AJQF", "AJQAS", "AJQOC"
+# the yard THEN wears what MAP22 writes there THEN (its look 1, Working Day: tools/look22.py; read from MAP22's built
+# map, 2026-12-09): the depot's brick over its floor (DB, F 48), its floor, the buses' roofs, the benches' wood, the
+# first-aid post's plate and handle and the gate's lever drawn on that brick (FD, HD, GL). Until 2026-12-09 it wore the
+# plain names (AJQB, AJQOC, ...), which MAP22 shows NOW only
+YARD_BRICK, YARD_FLOOR = "AJJ1DB0", "AJJ1OC"
 ROCK, ROCK_FLAT = "TANROCK2", "RROCK09"
 RUBBLE = "AJ28DRU"                      # the yard's sand-lime brick fallen (tools/gfx_return_depot.py)
 NIGHT_SKY = "AJ7SKY"
@@ -249,51 +260,6 @@ def back_lane(c, lt):
     return F
 
 
-WEST_STREET = (1536, 864, 1664, 1248)  # THEN, past the lane's west exit: a street across its end, the fronts at x 1536
-EAST_STREET = (3264, 864, 3392, 1248)  # ... past the east exit, the fronts at x 3392 (nothing of the level is past 3264)
-TOWN_H = 320                           # the houses' fronts up to the sky (the lane's fences are ajarmap.BUS_H)
-# the houses along a front: (y from, y to, wall, its two bays' y, the bay with the door); each bay a recess 8 deep
-# from the ground to 224 behind one face (AJ28DF<n>, tools/gfx_return_depot.py: the front's own brick or stone with
-# the panes clear and MAP22's glazing bars, or the door's opening), the rooms behind it lit (AJ28DI<n>) or dark
-HOUSES = ((864, 1072, BRICK, (896, 976), 1), (1072, 1248, "AJQM", (1096, 1168), None))
-FRONT = {(BRICK, False): "AJ28DF1", (BRICK, True): "AJ28DF2", ("AJQM", False): "AJ28DF3"}
-INSIDE = {(1, 1): "AJ28DI1", (1, 0): "AJ28DI2", (0, 1): "AJ28DI3", ("door", 1): "AJ28DI4"}   # (ground, upstairs)
-LIT = {0: (1, 1), 1: ("door", 1), 2: (0, 1), 3: (1, 0)}                                       # each bay's rooms
-
-
-def town(c, street, fx, out):
-    """A street of the town at night across the lane's end (THEN): asphalt, a pavement before the fronts, two street
-    lamps; on the front at x fx (the street's side away from the lane; `out` the way from the street into it) two
-    houses, MAP22's brick and the museum's stone, their windows lit warm (the rooms behind them light 240), a door."""
-    x1, y1, x2, y2 = street
-    lt = 112
-    pave = (x1, y1, x1 + 32, y2) if out < 0 else (x2 - 32, y1, x2, y2)
-    lx = (x1 + x2) // 2 + (-16 if out < 0 else 16)
-    lamps = [(lx, y1 + 40), (lx, y2 - 40)]
-    feats = clip(pools(lamps, lt, MAP10_POOLS), street) + [(pave, dict(floor=8, ftex="AJQPV", side="AJ28DKB"))]
-    bays = []
-    for k, (ya, yb, wall, ys, door) in enumerate(HOUSES):
-        for j, yy in enumerate(ys):
-            n = 2 * k + j
-            bays.append((n, yy, wall, door == j))
-            glow = (x1, yy - 8, x1 + 72, yy + 72) if out < 0 else (x2 - 72, yy - 8, x2, yy + 72)
-            feats.append((glow, dict(light=lt + 40)))
-    ajarmap.shaped(c, street, feats, floor=0, ceil=TOWN_H, ctex="F_SKY1", wall=BRICK, ftex=PAVE, light=lt)
-    for p in lamps:
-        c.thing(*p, LAMP)
-    for ya, yb, wall, _, _ in HOUSES:
-        c.cut((fx, ya), (fx, yb))
-        c.line((fx, ya), (fx, yb), mid=wall)
-    for n, yy, wall, is_door in bays:
-        a, b = (fx, yy), (fx, yy + 64)
-        ra, rb = (fx + 8 * out, yy), (fx + 8 * out, yy + 64)
-        c.sector([a, b, rb, ra], floor=8, ceil=224, wall=INSIDE[LIT[n]], ftex="AJTRIMF", ctex="AJTRIMF", light=240)
-        for p, q in ((a, ra), (b, rb)):
-            c.line(p, q, mid="AJTRIM")
-        c.line(ra, rb, mid=INSIDE[LIT[n]])                              # (both laid from 224: row r at z 224 - r)
-        c.line(a, b, upper=wall, mid=FRONT[wall, is_door], blocking=True)
-
-
 def stops_and_shelter(th, nw):
     """Behind the lines: LINE 4's stop (THEN shut for the night, NOW the den), LINE N4's night shelter (a secret THEN)."""
     WOOD = dict(ftex="AJWOOD", side="AJWOOD")
@@ -341,7 +307,21 @@ def stops_and_shelter(th, nw):
 
 
 
+DY = 1024                               # part 3 in the map: this much north of the numbers here (see above)
+
+
 def build(m, t):
+    """Part 3, laid DY north of its numbers (every copy's P() moved while it is built)."""
+    for c in t.copies:
+        c.dy += DY
+    try:
+        return _build(m, t)
+    finally:
+        for c in t.copies:
+            c.dy -= DY
+
+
+def _build(m, t):
     th, nw = t.then, t.now
     MEASURE = []
 
@@ -547,15 +527,16 @@ def build(m, t):
     ], floor=D, ceil=D + 112, wall=BRICK, ftex=RUBBLE, ctex=ROCK_FLAT, light=LIGHT["choked"])
 
     # =========================================================================================================
-    # THE YARD AT NIGHT (THEN only): MAP22's, moved by (2176, 704); dark, its lamps and the bench lamp lit; no tag, no
+    # THE YARD AT NIGHT (THEN only): MAP22's, moved by (2176, 704), in MAP22's look THEN (YARD_BRICK); dark, its lamps
+    # and the bench lamp lit; no tag, no
     # clocked door; the stand in the pocket behind bus B; the bus gate down; the wicket chained ajar
     # =========================================================================================================
     lt = LIGHT["yard"]
     lamps_yard = [Y((-488, 968)), Y((-440, 568)), Y((472, 968))]
-    buses = dict(ftex="AJQRF", side="AJEUS", floor=D + ajarmap.BUS_H)
-    yard_feats = [(BUS_A, buses), (BUS_B, buses), (BENCH, dict(WOOD, floor=D + 48)),
+    buses = dict(ftex="AJJ1RF", side="AJEUS", floor=D + ajarmap.BUS_H)
+    yard_feats = [(BUS_A, buses), (BUS_B, buses), (BENCH, dict(ftex="AJJ1BW", side="AJJ1BW0", floor=D + 48)),
                   (PORCH, dict(ceil=D + 128, ctex="AJBOARD", lift=D + 128 - 512)),
-                  (FITTERS_BENCH, dict(ftex="AJWOOD", side="AJWOOD", floor=D + 40))]
+                  (FITTERS_BENCH, dict(ftex="AJJ1BW", side="AJJ1BW0", floor=D + 40))]
     # the joining's two lamps (their pools drawn so that no edge cuts YELLOW's far side, the gate, its lever, the
     # wicket or the stand's rail: the grid of fitted() runs across the whole yard): by the north wall west of the
     # depot's bench, between bus A and the pocket; by the south wall between the gate's lever and the wicket
@@ -569,13 +550,13 @@ def build(m, t):
     # (the second version: the pocket +40 -> +56, and first in the list the way to it from YELLOW's far side lit,
     # between the buses and at the pocket's mouth, so that the eye is led to the stand's corner)
     ajarmap.fitted(th, YARD, yard_feats + clip(pools(lamps_yard, lt, MAP10_POOLS), YARD) + lamp_pools, floor=D,
-                   ceil=512, ctex="F_SKY1", wall=BRICK, ftex=FLOOR, light=lt)
+                   ceil=512, ctex="F_SKY1", wall=YARD_BRICK, ftex=YARD_FLOOR, light=lt)
     t.far(FAR[0], FAR[1], (0, -1), YELLOW, floor=D, after=False, side=False)       # 204 NOW, 224 THEN
-    th.line(FAR[0], FAR[1], upper=BRICK, dontpegtop=True)
+    th.line(FAR[0], FAR[1], upper=YARD_BRICK, dontpegtop=True)
     nw.line(FAR[0], FAR[1], upper=BRICK, dontpegtop=True)
     # the stand (night.zs NightStand) in a notch of the north wall, so that the pocket stays 64 deep
     x1, x2, sy = STAND
-    th.room((x1, sy, x2, sy + NOTCH), floor=D, ceil=D + 96, wall=BRICK, ftex=FLOOR, ctex="AJLITE", light=lt + 80)   # lit from above
+    th.room((x1, sy, x2, sy + NOTCH), floor=D, ceil=D + 96, wall=YARD_BRICK, ftex=YARD_FLOOR, ctex="AJLITE", light=lt + 80)   # lit from above
     th.line((x1, sy), (x2, sy), mid="AJNSTR", blocking=True, dontpegbottom=True, midboth=True,
             midscale=(128 / (x2 - x1), 1), special=130, args=(STAND_TID,), playeruse=True, repeatspecial=True)
     for xx in (x1, x2):
@@ -592,9 +573,9 @@ def build(m, t):
               **nook)
     for p in (a, b):
         th.line((p[0], p[1] + 4), (p[0], p[1] + 12), mid="AJTRIM")
-    th.line(a, b, upper="AJ22FD", lower=BRICK, dontpegtop=True, dontpegbottom=True)
+    th.line(a, b, upper="AJJ1FD0", lower=YARD_BRICK, dontpegtop=True, dontpegbottom=True)
     th.cut(*POST_HANDLE)
-    th.line(*POST_HANDLE, mid="AJ22HD", exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
+    th.line(*POST_HANDLE, mid="AJJ1HD0", exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
             repeatspecial=True)
     # the bus gate (x 2304..2432): its leaf down at the lane's mouth, the steps behind it, its lever "locked"
     gx1, gx2 = GATE
@@ -603,9 +584,9 @@ def build(m, t):
         th.room((gx1, y1, gx2, y2), floor=f, ceil=176, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=lt)
     for xx in GATE:
         th.line((xx, 1152), (xx, 1168), mid="AJTRIM")
-    th.line((gx1, 1248), (gx2, 1248), upper=BRICK, dontpegtop=True)
+    th.line((gx1, 1248), (gx2, 1248), upper=YARD_BRICK, dontpegtop=True)
     th.cut(*GATE_LEVER)
-    th.line(*GATE_LEVER, mid="AJ22GL", exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
+    th.line(*GATE_LEVER, mid="AJJ1GL0", exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
             repeatspecial=True)
     # the wicket: chained ajar, a squeeze at the yard's side (empty hands only), then MAP22's passage with the guard
     # across it (while anything of another time lives in the shop or the yard: map28depot.zs), out to the lane's porch
@@ -617,7 +598,7 @@ def build(m, t):
     th.line((wx1, GUARD_Y), (wx2, GUARD_Y), id=GUARD_ID, special=130, args=(WICKET_TID,), playeruse=True,
             repeatspecial=True)
     th.thing((wx1 + wx2) / 2, GUARD_Y + 8, VOICE_T, id=WICKET_TID, args=(1,))
-    th.line((wx1 + 8, 1248), (wx2 - 8, 1248), upper=BRICK, dontpegtop=True)
+    th.line((wx1 + 8, 1248), (wx2 - 8, 1248), upper=YARD_BRICK, dontpegtop=True)
     for p, q in (((wx1, 1248), (wx1 + 8, 1248)), ((wx2 - 8, 1248), (wx2, 1248))):
         th.cut(p, q)
     # lamps, the bench lamp, the fitters' kit (MAP22's decor, town.zs, look 1)
@@ -628,39 +609,11 @@ def build(m, t):
         th.thing(*p, 20223, args=(1,))
 
     # =========================================================================================================
-    # THE LANE AT NIGHT (THEN only): the step down under the DEPOT porch; either way along it, the end
+    # THE LAST PART, "The last bus" (THEN only): MAP22's lane and square at night, the bus, the shelter, the stair, the
+    # night room (tools/map_return_square.py; the lane's piece of the second version, its streets and its two exit lines
+    # are gone, 2026-12-09)
     # =========================================================================================================
-    lt = LIGHT["lane"]
-    lx1, ly1, lx2, ly2 = LANE
-    lamps_lane = [Y((616, 424)), (1696, 1120), (3232, 1120)]
-    # the joining's three along the south wall (the middle one's pool small: none of its edges cuts the gate's leaf
-    # or the porch)
-    lamps_south = [(1888, 912), (2960, 912)]
-    LAMP_MID = (2520, 912)
-    seats = [(YB((-192, 304, -64, 336)), dict(ftex="AJQBE", side="AJQBE", floor=16)),
-             (YB((64, 304, 192, 336)), dict(ftex="AJQBE", side="AJQBE", floor=16)),
-             (LANE_PORCH, dict(ceil=128, ctex="AJBOARD", wall=BRICK))]
-    edges = [lx1, EXITS[0], EXITS[1], lx2]
-    for xa, xb in zip(edges, edges[1:]):
-        box = (xa, ly1, xb, ly2)
-        lit = pools(lamps_lane + lamps_south, lt, MAP10_POOLS) + pools([LAMP_MID], lt, ((64, 25), (32, 60)))
-        ajarmap.fitted(th, box, clip(seats + lit, box), floor=0, ceil=ajarmap.BUS_H, ctex="F_SKY1",
-                       wall=FENCE, ftex=PAVE, light=lt)
-    for xx in EXITS:
-        th.line((xx, ly1), (xx, ly2), special=243, playercross=True)
-    # (the second version) the depot's wall on the lane's north side along the yard (the porch, the gate's leaf and
-    # the wicket keep their own lines); at either end the lane runs out between its fences into a street of the town
-    # at night: house fronts with lit windows across it, street lamps (a view: past the exit lines)
-    for a, b in (((lx1, ly2), (GATE[0], ly2)), ((GATE[1], ly2), (wx1, ly2)), ((wx2, ly2), (LANE_PORCH[2], ly2))):
-        th.line(a, b, mid=BRICK)
-    for street, front, out in ((WEST_STREET, WEST_STREET[0], -1), (EAST_STREET, EAST_STREET[2], 1)):
-        town(th, street, front, out)
-    px1, py1, px2, py2 = LANE_PORCH
-    for p, q in (((px1, py1), (px2, py1)), ((px2, py1), (px2, py2)), ((px1, py2), (px1, py1))):
-        th.line(p, q, upper="AJQDF", exact=True)
-    th.line((wx1, 1152), (wx2, 1152), lower=BRICK, upper="AJTRIM")
-    for p in lamps_lane + lamps_south + [LAMP_MID]:
-        th.thing(*p, LAMP)
+    MEASURE += map_return_square.build(m, t, LANE_LIGHT=LIGHT["lane"], LOCKED_TID=LOCKED_TID, VOICE_T=VOICE_T)
 
     # =========================================================================================================
     # THE THINGS: the night's supplies THEN, NOW's company and supplies, the lodger in F

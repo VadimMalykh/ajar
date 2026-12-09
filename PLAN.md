@@ -587,7 +587,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 ### MAP28 "Return to Depot"
 
 The whole level is built as a **first version** (2026-12-07): part 1 the hall (stage 1), part 2 the hill (stage 2),
-part 3 the depot (stage 3), joined by the low road into one level from AFTER's alcove to the lane's exit lines; the
+part 3 the depot (stage 3), joined by the low road into one level from AFTER's alcove to the night room behind
+MAP22's square at night (the last part, 2026-12-09; until then it ended at exit lines across the lane); the
 model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP34's `next` lead to it (MAP27's
 `secretnext` is still MAP34); its own `next` is MAP28 until MAP29 is built. Owed, each struck by the task that
 builds it:
@@ -611,8 +612,9 @@ builds it:
 - **The second version's weak spots** (the workers' words and the session's look, 2026-12-08; his to judge in
   play): the back lane THEN still dark between its lamps' pools; the ravine's far wall THEN near black away from
   the lamps; the wreck THEN the plain deck lying down; the east steps NOW stacked rock blocks, not natural rock;
-  MAP22's stand three flat cards with thin legs, walked through; the houses at the lane's ends a front with sky to
-  both sides. All views are software GL: on his GLES the night may be darker.
+  MAP22's stand three flat cards with thin legs, walked through; ~~the houses at the lane's ends a front with sky to
+  both sides~~ (gone with the last part: the lane is fenced). All views are software GL: on his GLES the night may
+  be darker.
 - ~~**Vadim's play notes of 2026-12-08**~~ (he played to the end; a Google Doc, seven notes with six pictures): built
   and merged 2026-12-09 (task `map28-notes`, a worker on Opus): AFTER's fight twenty in two beats and the megasphere no
   secret; the transit house's door NOW from both sides (he was locked out with the clocked door inside: MAP07's locks
@@ -622,12 +624,26 @@ builds it:
   AJM_ENS4 on the 13th: "could you arrange two random pieces? If I don't like we try other ones."). "MAP28: Vadim's
   play notes of 2026-12-08, the mends", at the end, has his words, the table of one-way passages against the model
   and what is not tested. **His to judge in play**: the two pieces by ear; whether the stop switch's words make the
-  clock's idea plain (if not, the rule goes from this stop: told to him 2026-12-08); the blast's look; a thin sliver
-  of treetops at the garden wall's corner seen from the knoll's west end (the session's look, left).
-- **The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
+  clock's idea plain (if not, the rule goes from this stop: told to him 2026-12-08); the blast's look. (The sliver
+  of treetops at the garden wall's corner that the session saw and left was his second doc's "the hole": mended
+  2026-12-09, below.)
+- ~~**Vadim's play notes of 2026-12-09**~~ (a second Google Doc on the mends, five notes with six pictures, all on the
+  hill): built and merged 2026-12-09 (task `map28-notes2`, a worker on Opus, joined into `map28-square`): MAP07's
+  court with the roof's steps behind a gate and the stile's door, shut, in place of the garden wall ("Can we build it
+  as in early Observatory map, but get it closed (door and stairs)?"); the hole at its corner; the sky that cut the
+  building behind the knoll; the bridge's notice at the knoll end THEN too; the blasting box out on the hillside.
+  "MAP28: Vadim's play notes of 2026-12-09, the hill", at the end. **His to judge in play**: the building behind the
+  knoll is now one long front across the hill's whole north edge at both times (it came with the sky rule: every
+  open-air sector of the hill at 512; before, a narrow tower stood there; told to him 2026-12-09, he may want the
+  tower back); the cave's roof, porch and door are 3D floors now; whether the court's steps should be climbable to a
+  gate at the top (asked 2026-12-09, not answered: built with the gate at their foot).
+- ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
   2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
   finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
-  then map is too small."), and it is a ready-made way out.
+  then map is too small."), and it is a ready-made way out.~~ Built and merged 2026-12-09 (task `map28-square`):
+  "MAP28: the last part, "The last bus", as built (2026-12-09)", at the end. **His to judge in play**: whether this
+  ending is the one he wants (told to him as "The last bus", no word against it); whether the level's middle still
+  reads as too small; the square's night on his GLES.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
@@ -49554,3 +49570,353 @@ SLOW 2 to 9; CREW 3 (29), 4 (6), 5 (11), 6 (5), 7 (3), 8 (5); PDOX 3 (27), 8 (12
 Not run in this round: the other maps' tests (the labs' rooms and their scripts are what changed; of shared code
 ajar.zs's change is a comment, spec.zs's and slow.zs's are covered by SPEC, SLOW and END). MODE 1's pictures were
 looked at by the worker and, three of them, by the session; nothing was played by hand.
+
+## MAP28: Vadim's play notes of 2026-12-09, the hill (built 2026-12-09)
+
+Vadim played MAP28 after the mends of 2026-12-08 and wrote notes with six screenshots. Five of them are about part 2,
+the hill; the session (Claude on Fable) decided the mends and Claude on Opus built them in the task `map28-notes2`
+(tools/map_return_hill.py, tools/gfx_return_hill.py, src/zscript/map28.zs, map28hill.zs, map28hilltest.zs,
+map28test.zs, tools/smoke_MAP28_8.cfg). Coordinates are NOW's; THEN is y + 4096.
+
+**His notes, word for word, and their pictures.**
+1. "I don't quite like that this whole area is just a wall. Doesn't make much sense. Can we build it as in early
+   Observatory map, but get it closed (door and stairs)?" (image5: NOW on the hillside, looking south-west at the
+   garden wall west of the observatory's back, the treetops over it)
+2. "The issue is still here (the hole)" (image4: NOW from the knoll's west end looking south-west: at the garden
+   wall's west corner a dark block of treetops hangs with sky under it and a piece of stone below)
+3. "Also here - the sky overlaps the building" (image6: THEN, from the west part of the hillside (about x -850,
+   y 2380) looking north-north-east over the ravine and the knoll's west wood: a tall cream building with green
+   pilasters stands beyond the knoll with its left edge and its lower part cut away by sky)
+4. "Is this sign on the wrong side of the bridge?" (image2: NOW the fallen notice board on the knoll at the deck's
+   north end; image3: THEN the barrier with the notice across the deck's south end, the locked gate at the far end)
+5. "Realistically this thing should be a little bit further from explosion:" (image1: THEN the blasting box on the
+   stump's porch, a few steps from the deck's corner)
+
+**1. MAP07's court in place of the garden wall** (`court()`, `garden()`). Cause: the previous round's `backdrop()`
+was a 152-high wall along y 2000 from x -992 to -400, the wood over it: nothing behind, nothing to do. Built, at
+both times, as `map_hinges7.py` builds the court: COURT x -992..-400, y 1696..2000, floor 0, AJGRASS, MAP07's
+BUILT (sky at 512, the observatory's FRONT); the eight steps up to the roof (x -464..-400, from y 1984 south to
+1728, 20 each, MAP07's paving and stone), the landing at UP 160 and MAP07's gatepost; the roof's edge: a strip at
+UP (ROOF, y 1568..1696, MAP07's roof flat and walls), MAP07's rail along y 1696 with its gap; the observatory's west
+wall along x -400 (FRONT, to 512); the garden wall along x -992 (AJ28HGW, 152 high, MAP07's treetops over it) with
+the stile's door in a recess 16 deep (STILE, y 1792..1856). Behind the wall's top and the roof strip: strips closed
+under the sky (nothing stands behind them). **Shut, both:** an iron gate across the steps' foot (y 1984, a blocking
+two-sided mid texture: AJ28HSG THEN, black; AJ28HSR NOW, rusted, a bar bent): THEN "Locked for the night."
+(AjarThenLocked 2906), NOW "The gate is rusted shut." (Map28Voice args 6, tid **2918**); MAP07's rail beside the
+first step (x -464, y 1952..1984: the only step one can step onto from the court). The stile: a plain oak door with
+ledges and a brace under a stone lintel in the recess (the recess's back face, AJ28HSD THEN; AJ28HSB NOW: grey, three
+planks nailed across as the observatory's back door NOW), the recess's mouth a blocking line: THEN "Locked for the
+night.", NOW "The door is nailed shut." (Map28Voice args 8, tid 2916; the words are the worker's choice). No things
+in the court; tools/puzzle28.py unchanged (its output is the same line for line before and after).
+
+**2. The hole at the corner.** Cause: the west horizon (H7.horizon along x -992) ended 16 short of the garden
+wall's corner, with its last treetops on two lines at x -992, y 2000..2016, a block of trees standing alone with sky
+under it. Now the horizon runs from the building (y 2944) to the court's wall (y 2000) in one piece and ends square
+on the wall's top; the wall's top turns the corner behind the horizon's own trees (x -1136..-992 at 152, its
+treetops along y 2000 from x -1072 to -992, thinning out to x -1104: AJ28HTW, new). From his spot (-420, 2660)
+looking 220 and from the "west end" views of MODE 8: the wall and its trees end on the bank, no opening.
+
+**3. The sky over the building.** Cause, reproduced from his spot (`before_12`): GZDoom draws the sky over
+everything behind a sector whose sky is lower than what is behind it, or one closed under the sky. Between the
+hillside and the building (the knoll's north wall along y 2944, 512 high) lay MAP07's SHELF (the sky down to 48 along
+the ravine's far bank, x -992..-480, and round the cave's porch), the knoll's west horizon along x -480 (its country
+under a sky at 32) and its closed end strip, and east of the knoll the horizon along y 2592 and x 416 (country at
+32). A first mend made the wood west of the knoll open ground (x -656..-480) and left the rest: the session found
+the building still cut from the west steps and the hillside's west part (after_16, after_18 of that round), by the
+SHELF over the cave and the porch, and by the strip closing that wood's west edge. **The rule now** (structural, as
+the session asked): every open-air sector of the hill that can lie between a place the player stands on and a
+building has its sky at 512, the height of the tallest top seen (the knoll's and the observatory's walls, FRONT and
+AJ7XN to 512); the only skies lower than that are at the hill's outer edges with nothing built behind them (the
+horizons' country strips along x -992 and x 800, the garden wall's top and the strips closing it and the roof strip).
+Built:
+- `far_bank()`: the ravine's far bank from the hill's west edge to the knoll (x -992..-480) and from the knoll to the
+  east edge (x 416..800), y 2592..2944: open ground at 48 (AJ7XK), sky at 512, the knoll's light; a grid of strips
+  whose inner lines carry MAP07's treetops (AJ7XT, two-sided, dontpegbottom: standing on the ground); its north edge
+  the building's front (FRONT), its knoll side and its ravine side blocking (but at the cave's door). The building's
+  front now runs the whole width (x -992..800 and over the horizons' strips); THEN at night it is lit no lower than
+  160 (below, "Mended after the session's review").
+- The horizons run only along the hill's west and east edges, each from end to end, ending on the building:
+  [(-992, 2944), (-992, 2000)]; NOW [(800, 2000), (800, 2944)], THEN [(800, 2000), (800, 2400)] and
+  [(800, 2592), (800, 2944)] (the low road's portal between). MAP07's horizons along x -480, y 2592 and x 416 are gone.
+- MAP07's SHELF and its treetop lines along the bank's foot are gone; the cave (x -896..-672, y 2608..2800), its
+  porch (x -848..-720, y 2528..2592) and its door (x -816..-752, y 2592..2608) lie under the open ground, so their
+  sectors are open to the sky at 512 and roofed by **3D floors** (Sector_Set3dFloor, solid; `slabs()`, the control
+  sectors 64 by 64 at x -1280, y 2600, 2696, 2792 and THEN's at y + 4096): the cave's roof -16..48 (tags 2919 NOW /
+  2920 THEN, the cave's light under it), the porch's roof 0..48 over the porch and the door (2921 / 2922, MAP07's rock
+  on its sides, the porch's ceiling flat under it), the door's leaf (2923 / 2925): -128..0 shut, -32..0 open, its
+  faces MAP07's door faces (flag 16, the lines' upper textures, laid 128 down: below). The leaf's control sector carries the tag 2905 and
+  the cause's floors (`heights(floors=(PIT, PIT + 96))`: -128 shut, -32 open): Map28Bolt moves it as it moved the door's ceiling before (THEN
+  travelling, NOW with it). Trees stand on the cave's walls (the slab's top is the ground there), not on the door's.
+- MODE 7's `CaveDoor` measures the opening under the lowest solid 3D floor (it measured the door's ceiling).
+- The proof is a sweep, not chosen spots (`$S/views/sweep_sheet.jpg`, 66 views, their list in
+  `$S/views/sweep/views.txt`): THEN toward the building from 21 places 128 apart over the hillside's west half
+  (x -960..-192, y 2064, 2192, 2320), the west steps' top, middle and foot, the ravine's floor at its west end and at
+  x -640; NOW from six of them and the east steps' top, middle and foot; THEN from 16 places over the east half
+  (x 160..768) and two in the ravine's east part toward the building's east end, NOW six of those; the court (THEN
+  north and east, NOW north), the knoll along the building (THEN both ways, NOW west), the deck THEN. In all of them
+  the building's outline is whole: no part of it is sky. Where anything hides it, it is solid: the bank's rock face
+  from the ravine's floor and the steps' foot, the porch's roof from the west steps' middle, the bridge tower's stump,
+  the rocks on the hillside, the observatory's west wall.
+
+**4. The board at the knoll end THEN.** THEN the same notice board stands upright on its two posts at BOARD_AT
+(272, 2604), its face to the knoll, its back to the hillside (Map28Board args 2 and 3, two wall sprites back to back,
+frames AJBWC0 / AJBWD0: new boards, the barrier's fresh card, two battens on the back). NOW's fallen board is
+unchanged; the barrier and its notice at the south end stay. **Departure:** the posts THEN are longer than NOW's
+standing post (the board 41..73 over the ground, NOW's post 54): at NOW's height the deck's parapets (40) hid all but
+its top from the deck's south end; now it stands clear over them beside the gate (`after_24`, `after_23`).
+
+**5. The blasting box further from the blast.** The box moves to the open hillside south of the deck's west parapet:
+BOX x 88..112, y 2132..2156, 20 high, its four sides pushed from outside (special 130); THEN its plunger (Map28Plunger
+2909) on top and the cable (AJ28HWR) north along x 97..103 to the deck's south-west corner at y 2400 (no shift
+needed); Map28Blast 2910 at (40, 2100). The porch is plain again. NOW the same box at the same place, rusted (AJ28HBN
+sides, AJ28HBU top: grey split oak, the band faded, the brass green, rust run down from the terminals, the plunger's
+collar rusted with a hole where the rod was), a static body: "The blasting box is rusted through." (Map28Voice args
+7, tid 2917). MODE 7's push pose moves with it (at its north side, (100, 2180) facing south); MODE 3's walk goes from
+the leaf in 124 to (100, 2180 + OFF) and pushes it there. Its checks stay as they were and pass.
+
+**Mended after the session's review (2026-12-09).** Two defects in the first after-pictures:
+- *The cave's door had lost its face* (after_29/30: the leaf showed the cream jamb stone, the jambs were dark rock).
+  Causes: a 3D floor's side with flag 16 takes the line's upper texture but lays it from the slab's top (0) by the
+  line's *mid* offsets, so the leaf showed the upper half of MAP07's door face (AJ7Z303 / AJ7Z308: the wall over the
+  door) where an upper texture laid from the door's ceiling had shown its lower half (the lintel and the steel); and
+  the porch's back wall beside the door, MAP07's cream jambs (AJ7A3, one-sided under the porch's ceiling at 0), had
+  become two-sided lines to the bank's top (48) with the bank's rock as their lower. Now: the door's two lines carry
+  `offsety_mid` 128 (both sides), the jambs (x -848..-816 and -752..-720 on y 2592) are blocking lines with AJ7A3 as
+  their lower, laid from 0 as before (`offsety_bottom` -48, x offsets 48 and 16 as MAP07's), the door's reveals AJTRIM
+  laid from the floor (-48), and the cave's walls (lower AJ6XG on lower-unpegged lines, laid from the sky's 512) laid
+  from the roof's -16 as MAP07's (`offsety_bottom` -16). Pairs (main's package / this branch), `$S/views/cave_door.jpg`:
+  29 THEN bolted, 30 NOW shut, 31 the porch THEN, 33 / 34 open from the porch THEN / NOW, 35 / 36 open from inside the
+  store / the cave, 37..40 the cave's roof and walls THEN and NOW: the same door, jambs, lintel and reveals, the same
+  roof and walls. What differs: open, the 32 over the opening shows the lintel and the leaf's top (the slab's face is
+  laid from its fixed top) where the old door's ceiling showed the leaf's bottom edge; the light on the leaf and the
+  left jamb THEN is a little darker (the porch is 128 wide now, the ravine lamp's pool falls differently on it); from
+  inside the cave NOW the sky shows over the porch where MAP07's SHELF showed treetops (the SHELF is gone, as above).
+- *THEN the building's wings were a black slab* (sweep 0..20, 35..50, 59, 62, 63; after_12/16/18): the front along
+  y 2944 beyond the knoll's lamp pools lay at the knoll's 120, which far off at night draws black. Now every one-sided
+  line of the front THEN (y 2944 + 4096, the far bank's, the horizons' and the knoll's stretches between its pools) is
+  lit no lower than FRONT_NIGHT 160 (`build()`, a line hook; lightabsolute), the pools over the knoll (170, 200)
+  stay the brightest. By night it now reads as by day, the dark green bands being its texture's (sweep 26 / 61 NOW
+  by day beside them). `$S/views/night_front.jpg`: sweep 0, 9, 14, 15, 21, 37, 44, 59, 62, 63 and after_12, 16, 18,
+  before the mend and now.
+- Checks on `$S/pk/n2d.pk3` (n2b with MAP28's wad of this round): MAP28 MODE 3 `returnDone=1 checks=86 failed=0`,
+  `levelExited=1`; MODE 7 `checks=60 failed=0` (`caveShutBothTimes` "NOW 0 THEN 0", `caveOpenBothTimes` "NOW 96
+  THEN 96"); MODE 9 `checks=21 failed=0`, `levelExited=1`; MODES 6 (21 shots), 8 (94), 11 (40): `returnDone=1`.
+  mapcheck 7 problems (the same 7 WALL), 2973 sectors, 246 things; thingcheck and itemcheck 0. Only maps/MAP28.wad
+  differs among maps/* (e5006205… here).
+
+**Ids.** tids/tags 2916 (the stile NOW), 2917 (the box NOW), 2918 (the steps' gate NOW; first 2915, which the task
+`map28-square` took for its BEND_TAG), 2919..2923 and 2925 (the slabs; 2924 is `map28-square`'s too). No new
+DoomEdNum, no change to mapinfo.
+
+**Checks** (the full build of the branch at d3306e2 into `$S/pk/n2.pk3`, then MAP28's wad and the map28*.zs swapped in
+for the later commits, as the session allowed: `$S/pk/n2b.pk3`):
+- MAP28 MODE 3: `returnDone=1 checks=86 failed=0`, `levelExited=1`. MODE 4: `checks=24 failed=0`. MODE 5:
+  `checks=14 failed=0`. MODE 7: `checks=60 failed=0` (15 new: `intoTheCourtThen`, `intoTheCourtNow`,
+  `stepsGateLockedThen`, `stepsGateHoldsThen`, `stepsGateRustedNow`, `stepsGateHoldsNow`, `stepsSideHolds`,
+  `stileLockedThen`, `stileHoldsThen`, `stileNailedNow`, `stileHoldsNow`, `boxAtItsPlace`, `boxRustedNow`,
+  `boxIsABodyNow`, `boardAtBothEnds`; `caveShutBothTimes`, `caveOpenBothTimes` "NOW 96 THEN 96" through the leaf).
+  MODE 9: `checks=21 failed=0`, `levelExited=1`. MODE 10: `checks=42 failed=0`. MODES 6, 8 (94 views, 29 of them
+  appended), 11: `returnDone=1`.
+- NIGHT 1 `checks=24 failed=0`, 2 `checks=12 failed=0` (first run), 3 `checks=20`, 4 `checks=21`, 5 `checks=15`, all
+  `failed=0`; QUARTER 1 `checks=21 failed=0`; MAP07 1 `levelExited=1`; MAP22 1 `checks=106 failed=0`,
+  `levelExited=1`.
+- mapcheck map_return: main's 11 problems (8 WALL, among them the old plunger at 44,6480 on the porch; 3 SLOT on the
+  old garden wall's top, NOW and THEN), this branch's 7 (the same 7 WALL elsewhere in the level, none
+  of the hill's); 2828 sectors and 241 things before, 2973 and 246 after. thingcheck and itemcheck: 0 problems before
+  and after.
+- tools/puzzle28.py: the same 1843 lines before and after but for run times and memory (its [FAIL] lines are
+  main's, unchanged).
+- Only maps/MAP28.wad differs among the package's maps/* (69 compared; e95fe4a1… on main's, 3c707553… here).
+- Picture pairs (main's package / this branch, the same poses): `$S/views/before_NN.jpg`, `after_NN.jpg`,
+  `views.txt`.
+
+**What differs from the brief, and why.**
+- Note 3 asked for the wood's stretch the sight crosses made open ground, closed only where nothing stands behind it.
+  That was built first and was not enough (the cave's, the porch's and the door's skies and MAP07's SHELF cut the
+  building from the west steps); the session asked for one rule for the whole hill, so the whole far bank is open
+  ground, MAP07's horizons along x -480, x 416 and y 2592 and its SHELF are gone, and the cave, its porch and its
+  door are roofed by 3D floors instead of their own ceilings. The building's front runs the whole north edge.
+- THEN's board stands higher than NOW's post (above, under 4).
+- The stile's words NOW, "The door is nailed shut.", are the worker's.
+- The box's place was free: not shifted.
+- GATE_NOW is 2918, not the first 2915 (map28-square's BEND_TAG).
+- The tests ran on one full build (d3306e2) with MAP28's wad, the map28*.zs and the hill's pictures of the later
+  commits swapped in (tools/build.py's order for the wad), not on a second full build; maps/* compared on that
+  package.
+- For about a minute the "before" checks' container ran beside a wad-building one (two containers at once).
+
+**Not tested.** The 3D floors with the software renderer (the game is played on GL). The leaf's faces at every
+angle (seen straight on from the porch and from the cave in MODE 8). A monster's sight or sound through the cave's
+walls, which are now two-sided lines to the bank's top (none lives in the cave). The court NOW with the company
+walking into it in play (it may; nothing hinders it). The far bank seen from the knoll THEN in play (the knoll THEN is
+not reached).
+
+## MAP28: the last part, "The last bus", as built (2026-12-09)
+
+Built by a worker on Opus in task `map28-square`, from "MAP28: Vadim's answers of 2026-12-08; the last part: the square
+at night" (the design as decided there and in the session's brief). THEN only, the night of the 13th. The level no
+longer ends at a line across the lane: past the wicket lie MAP22's lane and square at night, bus 10, the shelter, the
+stair and the night room, and the way out is the player's own, four moves.
+
+### Part 3 moved 1024 north, the low road's bend
+
+- `then.zs` tells the times apart by y (NOW's coordinates of everything in y 848..4944). MAP22's square under the yard
+  fell at NOW y 64..656, so all of part 3 moved (0, +1024): `map_return_depot.build()` puts every copy's points DY
+  (1024) north while it lays the part (one offset; the module's numbers stay in part 3's own frame, its docstring says
+  so). Frames, far sides, causes, things, the clock and the stand moved with it; `map28depot.zs`'s boxes and every
+  coordinate of `map28depottest.zs` were moved by a script and read over; `map28hilltest.zs` had one depot pose
+  (FITTERS, MODE 7) and its low-road views; `map28test.zs` the hand-off walk and the colour-door box.
+- The low road (stage 2's, `map_return_hill.low_road`) now bends: east out of the ravine at y 2448..2544 to x 1152, a
+  north leg x 1056..1152 from y 2448 to 3568 (walkway x 1088..1152, its channel the west 32, x 1056..1088, its water
+  running north: Scroll_Floor on tag 2915, eight lit fittings), then the upper stretch y 3472..3568 east to the drop at
+  x 1440 (walkway y 3472..3536, channel y 3536..3568). The squeeze stair moved with the drop (its top squeeze x
+  1184..1232 at y 3456..3472 opens onto the upper stretch).
+- Checked on the moved part before anything else was built (a package with MAP28's wad as the full build makes it
+  swapped into main's): MAP28 MODE 3 (86 checks, levelExited), 4 (24), 5 (14), 7 (45; after its FITTERS pose was
+  moved), 9 (21, levelExited), 10 (42), all failed=0; mapcheck the same eleven problems as before.
+
+### The last part as built (`tools/map_return_square.py`, called at the end of part 3)
+
+Every piece at MAP22's own coordinates moved by (2176, 704) in part 3's frame, as the yard is: in the map's NOW
+coordinates MAP22's (x, y) is (x + 2176, y + 1728), THEN y + 4096 more. THEN only.
+
+- **The look**: what MAP22 writes there THEN (its look 1, Working Day), read from MAP22's built map: the fence AJJ1QF0,
+  the museum's side AJJ1MS0 and its windows AJJ1MW0, the shelter's steel AJJ1SS0, the kiosk's front AJJ1KS0, the depot's
+  brick on the lane's side AJJ1DB1, the canopies' edges AJJ1SF0 / KF0 / MF0 / DF0, asphalt AJJ1AS, slabs AJJ1PV, the
+  soffits AJJ1SC, the benches AJJ1BE / BE0, the first-aid post's plate and handle AJJ1FQ0 / HQ0, the brass door's skin
+  (AJJ1SD0's, its locks left off: AJ28DBD), MAP22's four bills (AJJ1P00..P03) where MAP22 hangs them, its decor (tubs, bins: town.zs, look 1). In the
+  dark: light 144 (the lane's), the shelter 154, MAP10's pools round nine lamps (MAP22's seven and two more along the
+  lane's north fence), the night's stars over it all as over the yard. Nothing stands taller than the bus
+  (every wall BUS_H, sky over it).
+- **The yard mended to match**: it wore MAP22's plain names (which MAP22 shows NOW only); THEN it now wears what MAP22's
+  yard wears THEN: the brick AJJ1DB0, the floor AJJ1OC, the buses' roofs AJJ1RF, the benches AJJ1BW / BW0, the post's
+  plate and handle and the gate's lever on that brick AJJ1FD0 / HD0 / GL0.
+- **The lane** x 1536..2816, y 1920..2176 (MAP22's x -640..640, y 192..448), fenced at both ends; the DEPOT porch over the
+  wicket's foot, two seats, the bills. The second version's streets, house fronts (and their pictures AJ28DF1..3,
+  AJ28DI1..4) and the two exit lines are gone.
+- **Bus 10** across the lane's south side, x 1776..2576, y 1728..1872 (`ajarmap.bus`, free, livery E), its ends
+  (`bus_ends`), the strips before its faces, the ground round its two ends (x 1536..1776 and 2576..2816, y 1680..1920).
+  North face (onto the lane): door 7 ДЕПО x 2336..2400, door 8 ПЕРЕСАДКА x 1952..2016; south face (onto the square):
+  doors 1..6, door n x 1824 + 128 (n - 1) .. + 64.
+- **The blinds**: doors 1, 2, 3, 5, 6, 7, 8 each a lip 4 deep (the opening 96 high, so its plate AJEN<n> stays over it)
+  and behind it the blind, a body 8 deep from the ground to the lintel (ceiling on its floor) showing the night slats
+  AJNSHT. USE at the door: "This line does not run at night." with *usefail (`map28depot.zs` Map28DepotVoice args[0] 2,
+  tid 2964). No frame: nothing hangs there.
+- **Door 4**, LINE N4: its plate AJ28DN4 (N4, 23.30-4.30, drawn as gfx_dayreturn draws the 10's plates), its blind up,
+  frame 127 (THEN alone), VIOLET hung in it from the start (`ajarmap.door(frame=127)`). The route board on the shelter's
+  east wall: the day lines' lamps dark (AJR<n>0, no id), lamp 4 line id 727 (shows VIOLET while it hangs in 127).
+- **The square** x 1664..2400, y 1088..1680: the kiosk under its canopy, shut (its door a plain piece as MAP22's THEN,
+  its middle piece AJ28DKP: look 1's paper board with "THE 13TH" and "THE INSTITUTE: THE 15TH", its window barred with
+  the shutter AJ22FS down and nothing behind it); the museum's side and porch, its door (AJ28DMD: MAP22's face without its lock plate) "Locked
+  for the night." (AjarThenLocked 2960); the first-aid post in the east wall (x 2400, y 1408..1472), its shutter down,
+  its handle "Locked for the night."; two seats; the stop's post at (2384, 1496), MAP22's stand with its clock at a
+  quarter to twelve (town.zs AjarTownStand args[0] 5, sprite AJJSE0, look 1's post new).
+- **The shelter** x 2400..2688, y 1520..1680: its roof, its edge (BUS STOP), the timetable AJ28DT4 (MAP22's, line 4 "N4
+  23.30-4.30" where MAP22's has a dash), the route board, and the **brass door** x 2464..2528 at y 1520 (MAP22's place,
+  its skin AJ28DBD: look 1's without the lock plates), `ajarmap.bolted` on the stair's side (sector tag 2966): from the square USE says "Bolted on the
+  other side.\nIt opens from the stair." (Map28DepotVoice 3, tid 2965, silent once open); from the stair USE opens it
+  for good.
+- **The stair** (MAP22's: four steps of 16 up to 64) y 1440..1504, its landing y 1424..1440 under the night room's north
+  wall.
+- **The night room** x 2480..2800, y 1168..1424, floor 64: `ajarmap.way_home` (the clean room, NIGHT_ROOM's look, four
+  candelabra), VIOLET's far side 225 (THEN alone) in its west wall, the brass frame in its east wall (frame 128, THEN
+  alone; VIOLET only: its brass inlaid violet), both y 1264..1328. No gate wall, no grille, no unbolt line.
+- Ids: frames 127, 128; far side 225; tids 2964, 2965; tag 2966; no new DoomEdNum (20403 Map28DepotVoice, 20220..20222
+  town.zs). The brass frame is 128, not ajarmap.HOME (190): a map with two times keeps 190 off portal lines
+  (`ajarthen.check_ids`), as MAP21's night room (106).
+
+### The model (`tools/puzzle28.py`, part "last", run first; the design-as-given history kept)
+
+A small graph from the lane on (class `LastPart`): states (VIOLET in door 4 / carried / in the brass frame, the bolt
+drawn or not, where the player is: lane and square, night room, stair), moves walks, through VIOLET (its door 4 side
+into the night room's west end, its far side back), the bolt from the stair, VIOLET taken and hung (door 4, the brass
+frame; the blinds take nothing).
+
+- [PASS] L1. a way from the lane to the end (VIOLET in the brass frame): 6 moves, 5 of them not a walk: through VIOLET
+  on the bus, empty-handed, into the night room's west end; draw the brass door's bolt at the stair's foot; back
+  through VIOLET's far side onto the bus's door 4; take VIOLET off the bus; through the shelter's brass door and up the
+  stair; hang VIOLET in the brass frame: the way out. (The design's four moves are the four that change something:
+  through, the bolt, take, hang. The model counts the way back and the way up as moves too.)
+- [PASS] L2. nobody shut in, nothing needed lost: 0 lost states of 9.
+- [PASS] L3. without the bolt (the brass door never opens): no way (3 states); without VIOLET (nothing in door 4): no
+  way (1 state). Each is necessary.
+- [PASS] L4. nothing in the last part changes where the clocked door is at the end: the wicket is one way, empty
+  hands; no frame here takes it; so the main graph's claim 2 holds at every end.
+
+### The tests
+
+- `map28depottest.zs`: MODE 3, 9 and 10 no longer end at the wicket. Past it, `LastWalk` (MODE 3, 9): the lane fenced
+  at both ends (runs east and west stop at x 2800 and 1552), a trace south from the lane hits the bus's north face,
+  USE at each of the seven blinds says "This line does not run at night.", the brass door refuses from the square
+  with "Bolted on the other side.", through VIOLET into the night room, the bolt drawn from the stair, VIOLET taken
+  off the bus, no blind takes it (seven refuse), then `LastUp`: through the brass door, up the stair, VIOLET hung in
+  the brass frame with "The VIOLET door opens onto the room it hangs in." and "That is the way out.", and the level
+  ends there (levelExited). MODE 10 (the edges) adds `LastEdges`: VIOLET taken off the bus first, the brass door
+  still refuses with it in hand, hung back in door 4 ("opens where it always opens"), through it after all, its far
+  side takes nothing, the bolt, VIOLET taken again, then `LastUp`.
+- MODE 12 (new): seventeen views of the last part at night; MAP22 MODE 12 (new, `map22.zs` Views28): the same
+  places in MAP22 THEN by day. The pairs were looked at side by side (in the task's scratch, not kept).
+- MODE 8's two views of the second version's town now look along the lane at its fences.
+
+Results on the full build (`./build.sh`'s package, written to the task's scratch; commit dc13d6a):
+
+- MAP28 MODE 3 `returnDone=1 checks=97 failed=0`, `levelExited=1` (at the brass frame); MODE 4 `checks=24 failed=0`;
+  MODE 5 `checks=14 failed=0`; MODE 7 `checks=45 failed=0`; MODE 9 `checks=32 failed=0`, `levelExited=1`; MODE 10
+  `checks=50 failed=0`, `levelExited=1`; MODE 12 `views done`; MAP22 MODE 12 `dayReturnDone=1 checks=1 failed=0`
+  (its views done).
+- NIGHT 1 `checks=24 failed=0`, NIGHT 2 `checks=12 failed=0` (first run; impWalksTheOpenedLine held), NIGHT 3
+  `checks=20 failed=0`, NIGHT 4 `checks=21 failed=0`, NIGHT 5 `checks=15 failed=0`; QUARTER 1 `checks=21 failed=0`;
+  MAP07 MODE 1 52 test lines, none 0, `levelExited=1`; MAP22 MODE 1 `dayReturnDone=1 checks=106 failed=0`,
+  `levelExited=1`.
+- mapcheck map_return: 3015 sectors, 258 things, 66 monsters, 2 secret sectors, 11 problems (before: 2828 sectors, 241
+  things, the same eleven problems; three of them moved 1024 north with part 3). thingcheck and itemcheck: 0 problems.
+- puzzle28: the last part's L1..L4 PASS; the rest of its output the same as main's but for the lane's name.
+- maps/*: only maps/MAP28.wad differs from main's package (69 maps, md5 of each).
+
+### Differences from the brief, and why
+
+- **The brass frame is frame 128 (THEN alone), not ajarmap.HOME (190)**: `ajarthen.check_ids` refuses 190 on a portal
+  line in a map with times ("an id the engine keeps"); MAP21's night room did the same (106). The level ends at it all
+  the same (the frame's `way_home` exit).
+- **The model's way is six moves, not four**: the four that change something (through VIOLET, the bolt, take VIOLET,
+  hang it) plus the way back from the room to the bus and the way up the stair, which the model counts as moves.
+- **The timetable is AJ28DT4**, not AJ28DTT: that name was the tyre stack's top in the yard already.
+- **The blinds** are a lip 4 deep and the blind behind it (8 deep), not a texture on the door's mouth: the plate over
+  each door stays where the bus draws it, and the blind reads as a thing pulled down in the doorway.
+- **Two more lamps** along the lane's north fence (MAP22 has none there): the lane was otherwise dark from end to end.
+- **The kiosk's paper piece** is laid by hand where a lamp's pool cuts it (its picture is drawn at twice the size, and
+  an exact line's offset is in world units); the other pictures across cuts are exact lines.
+- **The stair seen from its landing** shows the bolted side of the brass door (`ajarmap.bolted`'s face), not the brass
+  skin.
+- **Two doors without MAP22's lock plates** (the session's review): MAP28 has no numbered keys, and plates would send the
+  player looking for keys that do not exist. The shelter's brass door is AJ28DBD (look 1's slot SD as gfx_look22 draws
+  it, `gfx_dayreturn.brass_door_on` on the shelter's steel with LINE 6 over it, called with no locks); the museum's door
+  is AJ28DMD (AJQMD1's face with the plain room door's leaf, AJHDOR: its small brass plate and knob, no lock plate 1).
+  Both in `gfx_return_depot.make_last`. The stair's side keeps the bolt's plain face. Seen in the same picture and
+  mended: the museum's wall under its porch (ceiling 128) is laid from the ground, so its plinth runs level with the
+  rest of the wall (it stood 16 lower beside the door).
+
+### Not tested
+
+- The look by eye in play: the views were seen as screenshots (llvmpipe), not in his renderer; the lamps' pools and
+  the night's light in the hardware renderer are not seen.
+- The blinds' words and the bolt's words were read from the screen's message text, not heard (*usefail).
+- Monsters: none were placed in the last part, and nothing tests that none come into it from the yard (the wicket is
+  one way, walls BUS_H round it all).
+- Skills 1 and 3..5 in the last part (the walks run on skill 2; the part has no monsters or pickups).
+- A save made in the last part and loaded again.
+- Walking up to the bus's ends and the fence corners at every angle: the fences were tested by two runs along the lane,
+  not by a full sweep.
+
+### The last round before the merge (2026-12-09, the session; `map28-notes2` joined into `map28-square`, main at bb70741)
+
+One full build of the joined work, then on that package: MAP28 MODE 3 `checks=97 failed=0` `levelExited=1`, MODE 4
+`24 / 0`, MODE 5 `14 / 0`, MODE 7 `60 / 0`, MODE 9 `32 / 0` `levelExited=1`, MODE 10 `50 / 0` `levelExited=1`, the view
+modes 6, 8, 11 and 12 done; MAP22 MODE 12 `1 / 0`, MODE 1 `106 / 0` `levelExited=1`; MAP07 MODE 1 `levelExited=1`;
+QUARTER 1 `21 / 0`; NIGHT 1 `24 / 0`, 3 `20 / 0`, 4 `21 / 0`, 5 `15 / 0`; NIGHT 2 `12 / 2` on the first run
+(`impWalksTheOpenedLine`, `line4ShutHoldsTheOther`: the imp left to walk, as on 2026-12-08) and `12 / 0` on both reruns.
+mapcheck `map_return`: 3160 sectors, 263 things, 66 monsters, 2 secret sectors, 7 problems (the same 7 WALL as the
+hill's task had; none on the hill or in the last part); thingcheck and itemcheck 0. Against main's package only
+`maps/MAP28.wad`, `textures.txt`, MAP28's own pictures and `map22.zs` (the views mode), `map28*.zs`, `town.zs` differ:
+no picture of MAP22's changed with `gfx_dayreturn.brass_door_on`'s new parameter. The ids of the two tasks do not
+clash (2915 the low road's north leg, 2916..2923 and 2925 the hill's; frames 127, 128, far side 225 the last part's).

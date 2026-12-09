@@ -7,7 +7,8 @@
 //     squeeze, the bolt drawn from the post, in by the goods door, out with the clocked door, the hall's frames
 //     (dressing), the machine, the way out; STAGE 2 (Hill): on through the transit house's north door, the stop, PORTERS'
 //     bay (the clocked door in 123, the shutter NOW down, the clock stopped, through to NOW), out on the knoll, the deck,
-//     frame 104, the blasting box, the west steps, over the wreck, the low road past x 1056 (one tunnel); STAGE 3: from there
+//     frame 104, the blasting box, the west steps, over the wreck, the low road past x 1056 and round its bend (one
+//     tunnel); STAGE 3: from there
 //     map28depottest.zs's MODE 9 walk goes on with the door he carries (Map28DepotTest.whole): the drop, the halt, 125,
 //     the ruin, 106, YELLOW, the yard, the stand, the wicket, the lane (levelExited); its checks are counted here
 //   4 arranged, ten runs each: BLUE in f1 across the mancubus's row, BLUE in f2 across the rocket; the baron turns
@@ -80,8 +81,10 @@ class Map28Test : EventHandler
 		int n = 0;
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
-		// (the depot's ground THEN is left out: YELLOW and the halt's two fixed doors are stage 3's, not the 13th's hall)
-		while (d = AjarDoor(di.Next())) if (!d.IsClocked() && !d.IsShadow() && TimeOf(d) == AjarThen.T_THEN && !Map28Depot.InBox(d.pos.xy, 1056, 896, 3264, 2608)) n++;
+		// (the depot's ground THEN is left out: YELLOW and the halt's two fixed doors are stage 3's, not the 13th's hall; and
+		// VIOLET in the last part's square, door 4 of the bus, 2026-12-09: there and nowhere else)
+		while (d = AjarDoor(di.Next())) if (!d.IsClocked() && !d.IsShadow() && TimeOf(d) == AjarThen.T_THEN && !Map28Depot.InBox(d.pos.xy, 1056, 1920, 3264, 3632)
+			&& !(d.args[1] == 5 && Map28Depot.InBox(d.pos.xy, 1536, 860, 2816, 1930))) n++;
 		return n;
 	}
 	string Doors()
@@ -577,10 +580,12 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (72, 2336 + OFF), 6)) { Check("throughTheStumpThen", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 32, 2272 + OFF, 96, 2400 + OFF), Where(mo)); Next(); }
 		if (St()) { UseAt(mo, 180); Next(); }
 		if (St() && Waited(1)) { Check("clockedDownIn124", h.carried == clocked && !clocked.frame, Doors()); Next(); }
-		// the blasting box beside it (Vadim, 2026-12-08: the bridge is blown, not levered): its plunger fells the bridge,
-		// at both times (the charges go off half a second after the push)
-		if (St() && W(mo, (76, 2384 + OFF), 5)) Next();
-		if (St()) { UseAt(mo, 180); Next(); }
+		// the blasting box (Vadim, 2026-12-08: the bridge is blown, not levered; 2026-12-09: on the hillside south of the
+		// deck, x 88..112, y 2132..2156, pushed from its north side): its plunger fells the bridge, at both times (the
+		// charges go off half a second after the push)
+		if (St() && W(mo, (100, 2240 + OFF))) Next();
+		if (St() && W(mo, (100, 2180 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 270); Next(); }
 		if (St() && Waited(90))
 		{
 			Check("theBridgeIsDown", Said("goes down") && abs(DeckFloor(OFF) + 120) < 1 && abs(DeckFloor(0) + 120) < 1,
@@ -602,19 +607,23 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (1020, 2496 + OFF), 6)) Next();
 		if (St())
 		{
-			// no wall ahead: the trace east along the tunnel's middle meets nothing for 384 (stage 3's stretch to the drop)
+			// no wall ahead: the trace east along the tunnel's middle meets nothing for 112 (on to the bend, x 1152, where the
+			// low road turns north since part 3 moved 1024 north on 2026-12-09)
 			mo.angle = 0;
 			mo.pitch = 0;
 			FLineTraceData d;
-			mo.LineTrace(0, 384, 0, TRF_THRUACTORS, 40, 0, 0, d);
+			mo.LineTrace(0, 112, 0, TRF_THRUACTORS, 40, 0, 0, d);
 			Check("theLowRoadRunsOnPast1056", TimeOf(mo) == AjarThen.T_THEN && d.HitType == TRACE_HitNone && InBox(mo, 800, 2448 + OFF, 1056, 2544 + OFF),
 				Where(mo) .. String.Format("; the trace ahead hit %d at x %.0f", d.HitType, d.HitLocation.x));
 			Next();
 		}
-		if (St() && W(mo, (1300, 2496 + OFF), 6))
+		// round the bend: up the north leg (x 1056..1152) to the upper stretch (y 3472..3568)
+		if (St() && W(mo, (1120, 2480 + OFF))) Next();
+		if (St() && W(mo, (1120, 3504 + OFF))) Next();
+		if (St() && W(mo, (1300, 3520 + OFF), 6))
 		{
 			Check("onTheLowRoadsLowerStretchWithTheDoor", TimeOf(mo) == AjarThen.T_THEN && abs(mo.pos.z + 128) < 1 && h.carried == clocked
-				&& InBox(mo, 1056, 2448 + OFF, 1440, 2544 + OFF), Where(mo) .. "; " .. Doors());
+				&& InBox(mo, 1056, 3472 + OFF, 1440, 3568 + OFF), Where(mo) .. "; " .. Doors());
 			// STAGE 3: MODE 9's walk on from here, with the door in his hands (map28depottest.zs, Map28DepotTest.whole)
 			let dt = Map28DepotTest(EventHandler.Find("Map28DepotTest"));
 			Check("theDepotsWalkTakesOver", dt != null, "");

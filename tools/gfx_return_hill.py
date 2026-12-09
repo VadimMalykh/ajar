@@ -165,6 +165,158 @@ def board(back=False):
     return im
 
 
+def board_then(back=False):
+    """THEN: the same notice board upright at the deck's knoll end (Vadim, 2026-12-09: "Is this sign on the wrong side of
+    the bridge?": a condemned bridge is posted at both ends), on its two posts, the boards new, the notice fresh (the
+    barrier's card): Map28Board frames C and D, 208 by 152 at two pixels a unit (NOW's board() is 112 high: the posts
+    are 20 longer THEN, the board 41..73 over the ground, so that from the deck's south end it stands clear over the
+    parapets at the knoll end; a departure from NOW's picture, whose standing post is 54 high). The right post at
+    x 188..200 as NOW's. `back`: seen from behind (the hillside, the deck): the boards' back, the two battens, the
+    posts in front, mirrored as NOW's back is."""
+    r = random.Random(2855)
+    w, h = 208, 152
+    im = Img(w, h, (0, 0, 0, 0))
+    post = (134, 104, 66)
+    posts = (24, w - 20)
+
+    def draw_posts():
+        for px in posts:
+            im.rect(px, 4, px + 12, h, post)
+            im.rect(px + 9, 4, px + 12, h, shade(post, 0.6))
+            im.rect(px, 4, px + 12, 7, shade(post, 1.25))
+
+    bx, by, bw, bh = 32, 6, 160, 64                                  # the board: x 32..192 (NOW's top right at 192, 6)
+    if not back:
+        draw_posts()                                                  # (behind the board, seen from the front)
+    wood = (176, 136, 88)
+    for y in range(0, bh, 16):                                       # three new boards, a gap between
+        b = shade(wood, r.uniform(0.92, 1.04))
+        for yy in range(y, min(bh, y + 15)):
+            for x in range(bw):
+                im.set(bx + x, by + yy, shade(b, r.uniform(0.94, 1.05) * (0.9 if back else 1.0)))
+        im.rect(bx, by + y + 15, bx + bw, by + y + 16, shade(wood, 0.45))
+    if back:
+        for y in (by + 10, by + bh - 18):                            # the battens across the back
+            im.rect(bx + 2, y, bx + bw - 2, y + 8, shade(wood, 0.78))
+            im.rect(bx + 2, y + 7, bx + bw - 2, y + 8, shade(wood, 0.5))
+        draw_posts()                                                  # (in front of the board, seen from behind)
+    else:
+        c = card()
+        cx, cy = bx + (bw - c.w) // 2, by + 12
+        for y in range(c.h):
+            for x in range(c.w):
+                if c.px[y * c.w + x][3]:
+                    im.set(cx + x, cy + y, c.px[y * c.w + x])
+    for px in (bx + 2, bx + bw - 6):                                 # the nails into the posts
+        for y in (by + 6, by + 38):
+            im.rect(px, y, px + 3, y + 3, (60, 60, 64))
+    if back:
+        im.px = [im.px[y * w + (w - 1 - x)] for y in range(h) for x in range(w)]
+    return im
+
+
+def steps_gate(rusted=False):
+    """The iron gate across the court's steps (map_return_hill.court, a middle texture 64 by 96 standing on the first
+    step): a post at each end, bars with spear heads, two rails, a lock box with its chain. THEN black paint; NOW (rusted
+    shut) red-brown rust, flaking, the chain seized, a bar bent."""
+    r = random.Random(2856 + rusted)
+    w, h = 64, 96
+    im = Img(w, h, (0, 0, 0, 0))
+    iron, dark = ((112, 66, 42), (66, 40, 28)) if rusted else ((44, 46, 50), (20, 21, 24))
+    hi = (150, 92, 58) if rusted else (84, 88, 96)
+
+    def col(c):
+        return shade(c, r.uniform(0.8, 1.15)) if rusted else c
+
+    for x in range(7, w - 7, 7):                                     # the bars
+        bend = 2 if rusted and x == 28 else 0
+        for y in range(6, h):
+            dx = bend if 40 < y < 70 else 0
+            im.set(x + dx, y, col(iron))
+            im.set(x + dx + 1, y, col(hi))
+            im.set(x + dx + 2, y, col(dark))
+        im.disc(x + 1, 4, 2, col(iron))                              # their spear heads
+        im.set(x + 1, 1, col(iron))
+    for y in (16, 62):                                               # the two rails
+        for x in range(0, w):
+            for yy in range(y, y + 5):
+                im.set(x, yy, col(hi if yy == y else iron))
+            im.set(x, y + 5, col(dark))
+    for x0 in (0, w - 6):                                            # the posts
+        for y in range(0, h):
+            for x in range(x0, x0 + 6):
+                im.set(x, y, col(dark if x in (x0, x0 + 5) else iron))
+        im.rect(x0 - 1 if x0 else 0, 0, x0 + 7 if x0 + 7 <= w else w, 3, col(hi))
+    im.rect(w // 2 - 6, 36, w // 2 + 6, 54, col(dark))               # the lock box, its keyhole
+    im.frame(w // 2 - 6, 36, w // 2 + 6, 54, col(hi), 1)
+    im.rect(w // 2 - 1, 42, w // 2 + 1, 48, (10, 10, 12))
+    chain = (120, 74, 46) if rusted else (90, 92, 98)
+    for k in range(6):                                               # the chain round the closing post
+        im.rect(w // 2 + 6 + k * 3, 46 + (k % 2), w // 2 + 8 + k * 3, 48 + (k % 2), col(chain))
+    if rusted:
+        for _ in range(120):                                         # rust flaking, runs down the bars
+            x, y = r.randrange(w), r.randrange(h)
+            p = im.px[y * w + x]
+            if p[3]:
+                im.set(x, y, shade((140, 84, 50), r.uniform(0.6, 1.2)))
+    return im
+
+
+def stile_door(out, nailed=False):
+    """The stile's door in the court's west wall (map_return_hill.garden, STILE): the lower of the recess's back, 64 by
+    152 laid from the wall's top: the garden wall's coping and a course of it over the doorway (AJ28HGW's rows 0..24),
+    a stone lintel, under it a plain door of vertical oak boards, two ledges and a brace, black strap hinges, a ring
+    handle, 128 high. NOW forty years on, nailed up (as gfx.boarded nails an old door): the boards grey, three planks
+    nailed across."""
+    g = garden_wall(out)
+    im = Img(64, 152)
+    for y in range(152):
+        im.px[y * 64:(y + 1) * 64] = [list(p) for p in g.px[y * 64:(y + 1) * 64]]
+    r = random.Random(2857)
+    im.rect(0, 18, 64, 24, (196, 186, 164))                          # the lintel
+    im.rect(0, 23, 64, 24, (120, 112, 98))
+    oak = (100, 96, 88) if nailed else (118, 78, 44)
+    for k in range(8):                                               # the boards
+        b = shade(oak, r.uniform(0.88, 1.05))
+        for y in range(24, 152):
+            for x in range(k * 8, k * 8 + 8):
+                im.set(x, y, shade(b, r.uniform(0.93, 1.05)))
+        im.rect(k * 8, 24, k * 8 + 1, 152, shade(oak, 0.45))
+    for y in (44, 128):                                              # the ledges
+        im.rect(2, y, 62, y + 8, shade(oak, 1.08))
+        im.rect(2, y + 7, 62, y + 8, shade(oak, 0.5))
+    for t in range(-2, 3):                                           # the brace between them
+        for y in range(52, 128):
+            x = int(6 + 52 * (128 - y) / 76) + t
+            im.set(x, y, shade(oak, 0.95 if t < 2 else 0.55))
+    iron = (40, 38, 36) if not nailed else (98, 64, 42)
+    for y in (46, 130):                                              # the strap hinges (on the left)
+        im.rect(0, y + 1, 30, y + 5, iron)
+        im.disc(30, y + 3, 2.2, iron)
+    im.disc(52, 92, 3.5, iron)                                       # the ring handle
+    im.disc(52, 92, 2, shade(oak, 0.9))
+    im.rect(51, 86, 54, 89, iron)
+    if nailed:
+        for _ in range(500):                                         # the weather
+            x, y = r.randrange(64), r.randrange(24, 152)
+            im.set(x, y, shade(im.px[y * 64 + x][:3], r.uniform(0.75, 1.08)))
+        for k, y in enumerate((152 - 84, 152 - 56, 152 - 26)):       # three planks nailed across (gfx.boarded's)
+            wood = shade((150, 118, 78), r.uniform(0.7, 0.86))
+            tilt = r.choice((-3, -2, 2, 3))
+            for x in range(64):
+                top = y + round(tilt * (x - 32) / 32)
+                for yy in range(top, top + 13):
+                    edge = yy in (top, top + 12)
+                    grain = 0.9 if (yy - top) in (4, 8) and (x + k * 7) % 23 > 3 else 1
+                    im.set(x, yy, shade(wood, 0.6 if edge else grain))
+                im.set(x, top + 13, shade(tuple(im.px[min(151, top + 13) * 64 + x][:3]), 0.6))
+            for nx in (5, 58):
+                ny = y + round(tilt * (nx - 32) / 32) + 6
+                im.disc(nx, ny - 3, 1, (110, 64, 40))
+                im.disc(nx, ny + 3, 1, (110, 64, 40))
+    return im
+
+
 def plunger(down):
     """The blasting box's handle (a sprite standing on the box's top, turning to the eye): a T-handle on its rod, a collar
     where it goes into the box; pushed down, only the handle over the collar. 40 by 40 at two pixels a unit."""
@@ -183,36 +335,63 @@ def plunger(down):
     return im
 
 
-def box_side():
+def box_side(now=False):
     """The blasting box's sides (a lower, 64 by 24, laid from its top, 20 high): oak, dovetailed corners, a brass plate,
-    a red band stencilled DANGER-red, the terminals on it."""
+    a red band stencilled DANGER-red, the terminals on it. NOW (Vadim, 2026-12-09: the same box at the same place forty
+    years on): the oak gone grey and split, the band a faded brown-red, the brass green, the terminals rusted away, rust
+    run down from them, moss at its foot."""
     r = random.Random(2852)
     w, h = 64, 24
-    oak = (124, 86, 48)
+    oak = (112, 104, 92) if now else (124, 86, 48)
+    band, brass, term = ((120, 70, 56), (96, 128, 104), (110, 66, 40)) if now else ((176, 40, 30), (196, 168, 84),
+                                                                                  (220, 220, 210))
     im = Img(w, h, oak)
     for y in range(h):
         for x in range(w):
             im.set(x, y, shade(oak, r.uniform(0.86, 1.06) * (0.92 if (y // 6) % 2 else 1.0)))
     im.rect(0, 0, w, 2, shade(oak, 1.25))                             # the lid's edge
     im.rect(0, 2, w, 3, shade(oak, 0.5))
-    im.rect(0, 9, w, 13, (176, 40, 30))                               # the red band
+    im.rect(0, 9, w, 13, band)                                        # the red band
     for x in range(0, w, 24):
         im.rect(x, 0, x + 1, h, shade(oak, 0.55))                     # the corners (the box is 24 a side)
-        im.rect(x + 9, 15, x + 15, 19, (196, 168, 84))                # the brass plate
-        im.rect(x + 4, 10, x + 6, 12, (220, 220, 210))                # two terminals on the band
-        im.rect(x + 18, 10, x + 20, 12, (220, 220, 210))
+        im.rect(x + 9, 15, x + 15, 19, brass)                         # the brass plate
+        im.rect(x + 4, 10, x + 6, 12, term)                           # two terminals on the band
+        im.rect(x + 18, 10, x + 20, 12, term)
+    if now:
+        for x in range(0, w, 24):                                     # rust run down from the terminals
+            for tx in (x + 4, x + 18):
+                for y in range(12, 12 + r.randrange(4, 9)):
+                    im.set(tx + r.randrange(0, 2), y, shade((118, 70, 44), r.uniform(0.8, 1.1)))
+        for _ in range(5):                                            # splits in the boards
+            x, y = r.randrange(w), r.randrange(3, 9)
+            im.rect(x, y, min(w, x + r.randrange(6, 14)), y + 1, shade(oak, 0.45))
+        for _ in range(60):                                           # moss and grime at its foot
+            im.set(r.randrange(w), r.randrange(h - 5, h), shade((70, 92, 52), r.uniform(0.7, 1.15)))
     return im
 
 
-def box_top():
-    """The box's lid (a flat, 64 by 64): oak boards with a hinge strip."""
+def box_top(now=False):
+    """The box's lid (a flat, 64 by 64): oak boards with a hinge strip. NOW grey, split, lichen on it, and where the
+    plunger was (the box's middle, world (100, 2144): column 36, row 32 of the flat) only its collar, rusted, the rod
+    and the handle gone, a dark hole in it."""
     r = random.Random(2853)
+    base = (112, 106, 96) if now else (132, 92, 52)
     im = Img(64, 64, (124, 86, 48))
     for y in range(64):
         for x in range(64):
-            im.set(x, y, shade((132, 92, 52), r.uniform(0.86, 1.06) * (0.9 if (x // 8) % 2 else 1.0)))
+            c = shade(base, r.uniform(0.86, 1.06) * (0.9 if (x // 8) % 2 else 1.0))
+            if now and r.random() < 0.05:
+                c = shade((84, 100, 66), r.uniform(0.8, 1.1))         # lichen
+            im.set(x, y, c)
     for x in range(0, 64, 24):
-        im.rect(x, 0, x + 1, 64, (70, 48, 28))
+        im.rect(x, 0, x + 1, 64, (70, 48, 28) if not now else (62, 58, 52))
+    if now:
+        im.disc(36, 32, 4.5, (104, 62, 38))                           # the collar, rusted
+        im.disc(36, 32, 3.2, (128, 76, 44))
+        im.disc(36, 32, 1.6, (24, 20, 18))                            # the hole where the rod went
+        for _ in range(4):
+            x = r.randrange(64)
+            im.rect(x, 0, x + 1, 64, shade(base, 0.5))                # the boards split
     return im
 
 
@@ -415,6 +594,15 @@ def wood_end(out):
     return im
 
 
+def wood_end_west(out):
+    """AJ28HTW: wood_end mirrored, the wood thinning out to the right (map_return_hill.garden: the treetops over the
+    garden wall where it turns the corner behind the hill's west horizon end at its west end, seen from the hillside)."""
+    e = wood_end(out)
+    im = Img(32, 128, (0, 0, 0, 0))
+    im.px = [list(e.px[y * 32 + (31 - x)]) for y in range(128) for x in range(32)]
+    return im
+
+
 def portal(out):
     """The low road's portal (see the docstring): 192 by 640, column m at y 2592 - m (the ravine's side of x 800 is laid
     from north to south), row r at z 512 - r. Returns the three pieces: P2 (m 0..48), PL (48..144), P1 (144..192)."""
@@ -484,6 +672,15 @@ def make(out):
     out["textures/AJ28HBB.png"] = barrier(True).png()
     out["textures/AJ28HBX.png"] = box_side().png()
     out["flats/AJ28HBT.png"] = box_top().png()
+    out["textures/AJ28HBN.png"] = box_side(True).png()                 # NOW: the same box, rusted, no handle
+    out["flats/AJ28HBU.png"] = box_top(True).png()
+    out["sprites/AJBWC0.png"] = board_then().png(grab=(104, 152))     # THEN: the board upright at the knoll end
+    out["sprites/AJBWD0.png"] = board_then(True).png(grab=(104, 152))
+    out["textures/AJ28HSG.png"] = steps_gate().png()                  # the court (map_return_hill.court, garden)
+    out["textures/AJ28HSR.png"] = steps_gate(True).png()
+    out["textures/AJ28HSD.png"] = stile_door(out).png()
+    out["textures/AJ28HSB.png"] = stile_door(out, True).png()
+    out["textures/AJ28HTW.png"] = wood_end_west(out).png()
     out["flats/AJ28HWR.png"] = wire_flat().png()
     out["sprites/AJBPA0.png"] = plunger(False).png(grab=(20, 40))     # map28hill.zs Map28Plunger (scale 0.5)
     out["sprites/AJBPB0.png"] = plunger(True).png(grab=(20, 40))
