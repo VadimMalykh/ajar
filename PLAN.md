@@ -136,6 +136,15 @@ that map, in a part added for it where that keeps the old proof whole.
     one blank keeps MAP08's; a map with two has the lab's names.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
+  **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
+  "The hatch door lab (built 2026-12-09)", at the end; headless only, **not played by him**). The door as the lab
+  has it is Claude's (Fable's) design, told to him and not answered: **the verb of the line above was dropped** (USE
+  on a hung door is "take it down" since MAP01), so hung it is never a doorway: its leaf stays fastened and only the
+  hatch is open, both ways, for sight, shots and sound; no body passes. Monsters fire through it (the worker's
+  AjarHatchEye, against "monsters never fire through a hung door"). His to judge, played: that, the opening's size,
+  the words and the look. **MAP09's new version is owed**: its design is "MAP09: the hatch door's part (design,
+  2026-12-09)", at the end (key 3 in a fuse store bolted inside, the HATCH door at a stores counter sealed for
+  doors; told to him, not answered, not built).
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
   the other heading back. No new door; a lab's point on the Pair (a rocket, a charging monster, the player's own
   shot, what he sees of himself), then a fight that needs it. Which of the two maps is the design's.
@@ -827,7 +836,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
    the end), since MAP29's design waits on
-   it; then the hatch door (MAP09), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
+   it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
+   next, its design at the end), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
    wait at 0:05 (built 2026-12-08); room 5 for two later selves (his choice of the way first); the later
@@ -48116,3 +48126,167 @@ task's ZScript, the map and the mapinfo block swapped in. No script errors or wa
 - **Two selves leaving the box at once**: nothing here touches that (paradox.zs as before).
 - **The crew board** (six lamps) is not built; the post states it would read are `AjarPost.state` (BEFORE,
   FIGURE, HELD, LEFT, PAID, GONE).
+
+## The hatch door lab (built 2026-12-09)
+
+Owed, "New doors in maps 8 to 13", MAP09's hatch door: the lab first (Vadim, 2026-12-08: "Ok, let's go with map09").
+Designed by the session (Claude on Fable), built by a worker on Opus in branch `hatch-lab`. Map HATCH ("Ajar: the
+hatch door lab"), `MAP=HATCH ./run.sh`, `MAP=HATCH MODE=1..4 tools/smoke.sh <dir>`. Files: tools/map_hatch.py (the
+level), tools/gfx_hatch.py (the leaf, its back, the strips above and below the hatch), src/zscript/hatch.zs (AjarHatch,
+the rule; AjarHatchSet, what a hung one changed; AjarHatchEye and AjarHatchAim, a monster aiming through it;
+AjarHatchLook), src/zscript/hatchtest.zs (HatchTest, MODE 1..4), tools/smoke_HATCH_1..4.cfg,
+tools/hatch_solve_check.py; changed: tools/solve.py (the hatch door's rule), tools/build.py (MAPS["HATCH"]),
+tools/gfx.py (calls gfx_hatch), src/mapinfo.txt (HATCH), src/zscript.zs, src/zscript/ajar.zs (one line each:
+AjarDoor.BackTex, Label, Show; AjarHandler.Hang, Unhang, UseFrame, SayHung, TakeLeaning; the test dispatcher and the
+autotest's clearing of monsters stand down for HATCH; the status bar's door in hand), src/zscript/enemies.zs (the
+thief: its pack's picture, no hanging where the door is refused, no way through a hung one; AjarSight.ClearTo aims at
+the opening; AjarSense gives AjarHatchEye), src/zscript/reach.zs (the words of a press through the hatch). No editor
+number taken. Run headless only (docker, software GL): **not played by hand**, the look on the real machine (GLES)
+not checked.
+
+**In short: it works, as a door that is never a doorway.** The plan's line was "USE on the hung leaf shuts the door
+and leaves the hatch open". That verb was dropped by the session before the brief, and Vadim was told, not asked: USE
+on a hung door has been "take it down" since MAP01, and a second meaning of the same press on the same leaf would
+have to be told apart by something the player cannot see. So the HATCH door is a colour door in every respect but
+one: **hung, its leaf stays fastened and only the hatch in it is open. Sight, shots and sound pass, both ways; no
+body does, the player's or a monster's.** It is picked up, hung, taken down and swapped by USE as any door, with no
+verb of its own. What that loses against the plan's line: it is never a way, so "close a way without taking the door
+down" is not in it. **His to say** whether he wants the plan's form after all (a hatch door that is also a door); it
+would be a second rule on this one's code, not a rebuild.
+
+### The level as built
+
+- **The hall** x 0..768, y 0..512, ceiling 160. The player starts at (384, 96) facing north. The HATCH door leans at
+  (160, 40). Frames 101 (x 160..224) and 102 (x 544..608) in the north wall. A shotgun and shells, a rocket launcher
+  and rockets.
+- **The cell** x 784..1168, y 64..448, ceiling 128, east of the hall behind a steel door with no handle (tag 1, x
+  768..784, y 224..288). The HATCH door's far side (line 216) is in its north wall (x 944..1008); the target that
+  opens the steel door (tag 1) stands at (976, 76), opposite it. RED leans there at (824, 80). Two imps, a demon.
+- **The night room** `ajarmap.way_home(m, -768, 448, RED)`, joined to the hall's west wall by a corridor x -704..0,
+  y 352..448.
+- **The way**: hang the HATCH door (either frame), shoot the target through the hatch, the steel door opens; RED out
+  of the cell and into a frame; through it and out by the brass frame. The solver: 4 door actions, 52 states, none
+  stuck, nothing losable. Without the HATCH door: no solution.
+
+### The rule (hatch.zs; the hooks one line each)
+
+- **H1.** AjarDoor args[1] 16, args[0] its far side's line id (`ajarmap.far_id(16)` = 216). Label "HATCH". Picked up:
+  "The HATCH door: its leaf is fastened, only the hatch opens. / Sight, shots and sound pass. Nobody walks through."
+  Hung: "The HATCH door: its hatch opens where it always opens." Its own leaf leaning and in the hand (AJHX; nailed
+  AJHZ, made and not used; AJHXHAND), its back AJDR16 on its far side while it hangs nowhere, a weak neutral glow.
+- **H2. The opening is real.** Hung in frame F, F and the far side are linked both ways as for any colour door, and
+  both recesses (the 16-deep sectors in front of the two portal lines) stand with their floor 28 over their room's and
+  their ceiling at 76 (`SILL`, `TOP`): an opening the leaf's width and 48 high, a shelf 16 deep in it. The faces this
+  makes on the two mouths carry the leaf's strips above and below the hatch (the front at the frame, the back at the
+  far side). Taken down, by anyone, both are put back as they were (heights, pictures, offsets). At once: no mover.
+  This is the form the session asked for first; the other (a masked picture on a blocking line) was the fallback and
+  was not needed.
+- **Whatever stands in a recess when it hangs** is put clear into its room, to the first spot it fits (steps of 8, up
+  to 64 past the recess). A monster with no such spot is telefragged. The player is never killed by it: with no spot
+  for him the hang is refused, "Something stands in the HATCH door's far side."
+- **Refused**, "The HATCH door will not take this frame.": a frame or a far side that is not 64 by 96, one in a lift
+  car (a sector tag), a map with times. A thief does not hang it where it is refused.
+- **H3. No body.** A step of 28 (over 24) and an opening of 48 (under 56): nothing of Doom's walks or floats in. Tried
+  from either side: zombie, imp, demon, cacodemon at the sill's height, a lost soul charging; the thief (52 high) and
+  the lodger (60). The thief takes no hung hatch door for a way; the lodger finds its frame filled. The control,
+  through RED in the same frame, crosses.
+- **H3. No hands.** A real USE through the hatch works nothing and says "Your hands do not reach through the hatch."
+  (tried at a line special put just beyond it). The hung leaf, unseen, stands shut on its frame's line, so that a
+  press coming through meets it first: that is the worker's addition, and what makes reach.zs's refusal fire.
+- **H4. Shots, both ways.** From 200 and from 40, from the hall and from the cell, all of these come out at the far
+  end: the player's hitscan, rocket, plasma and BFG ball; an imp's ball, a mancubus's shot, a revenant's tracer, a
+  zombieman's shot, each from its own height (32 checks). Aimed at the lower panel (z 10) or the upper (z 86), hitscan
+  and rockets stop at the leaf. With the door in the hand or leaning, nothing passes. The eye at 41 sees over the
+  sill.
+- **H5. Sound.** Hung: a shot in the hall wakes an imp in the cell. In the hand or leaning, the steel door shut: it
+  does not. A deaf imp in the cell wakes at the sight of the player through the hatch, and only while it hangs.
+- **H6. Monsters fire through it: AjarHatchEye (the worker's departure, kept).** Ajar's monsters never fire through a
+  hung door: AjarSense leads them through it instead. Led to a hatch a monster would stand in its mouth for good. So a
+  monster that sees the player through a hung hatch is given a mark just inside the hatch as its target, on the line
+  to where the player appears, and Doom's own attack fires through the opening; its melee is off meanwhile. It is let
+  go after 70 tics without that sight, or when it sees him directly. One with no missile attack is held at the hatch's
+  mouth at speed 0 (a demon stood there 402 of 420 tics and never crossed); a shooter is not held, since at speed 0
+  Doom's chase never fires. In the runs: an imp 15 attacks begun, 4 balls out in the hall, 4 hits on a player standing
+  136 in front of the frame; a zombieman 18 attacks, 1 hit. **Monsters behind an ordinary colour door are as they
+  were**: the eye is given only on the portal line of a hung HATCH door, and the four regressions below match main's
+  line for line, their ambushers and MAP09's thief among them.
+- **H7. `Colour()` reads 11** (the ten-year door's: 16 clamps to 11) wherever code goes by `Colour()`: a frame's lamp
+  (`Lamp(600 + frame, colour)`: MAP10's board), the jigsaw lock, map34's trim, a door as an ambush's cause (10 plus
+  the colour: never true for it, since 21 is read as a target's cause). Nothing in the lab meets one; MAP09 has none
+  of them. To mend with the first level that has one of these and a hatch door.
+- **H8. On the automap** a hung hatch shows a line across its recess at the mouth, as a step is drawn; an empty or
+  flat recess shows none.
+
+### The solver (tools/solve.py)
+
+A door with `hatch=True` (`dict(hatch=True, home=region, lean=region or frame=id)`): carried, hung and swapped as a
+colour door; hung, no walk through it for the player, no lure of a monster through it, no dash; a `sights` entry
+`dict(through=door, ...)` is what it gives (the shot at a target). Refused with a ValueError: a hatch door with times,
+old or a lift, one that is also clock, pair or blank, one without `home`. tools/hatch_solve_check.py: 24 checks, 0
+failed. A thief beside it is taken (MAP09 has one).
+
+### The checks
+
+- `MAP=HATCH MODE=1` (the views, 16 shots): `viewsDone=1 checks=20 failed=0`. MODE 2 (the rule): `ruleDone=1
+  checks=37 failed=0`. MODE 3 (what passes): `passesDone=1 checks=78 failed=0`. MODE 4 (the walk, to the level's end,
+  with a fight through the hatch): `hatchDone=1 checks=12 failed=0`.
+- Against main's package, as sets of AJARTEST lines: MAP09 MODE 1 (45 lines), MAP13 MODE 1 (45), BLANK MODE 2 (55),
+  MAP08 MODE 1 (63): the same.
+- **The full build** (2026-12-09, after main's merge at the task's turn: the three MAP34 labs' hooks beside these,
+  both kept): every level solved again, since solve.py changed. The proof lines of all 24 maps main has proofs for
+  are the same as main's, line for line (MAP09: 10 door actions, 277015 states, 0 stuck); HATCH is new: "solvable in
+  4 door actions, 52 states, 0 stuck", "can be lost for good: nothing". The four modes and the four regressions were
+  run again on that package: the same results.
+  The turn's merge of the hooks had lost the brace that closes main's DoomEdNums block in src/mapinfo.txt (GZDoom:
+  "Number expected"); mended there, and the test package's mapinfo.txt given the same line by hand instead of a
+  third build: the build changes only other maps' lines in that file and appends to it.
+- The build is not quick with `AJAR_QUICK=1`: MAP27's model still runs, and a package took 40 minutes beside three
+  other sessions' builds; the full one 64. ZScript mends went into the built package by swapping `zscript/*.zs`.
+
+### What the worker met (for whoever writes ZScript here next)
+
+- `until` is a keyword. Names clash without regard to case, a field with a method (`aim` and `Aim`), a constant with
+  a method (`REACH` and `Reach`). A local or a member named `side` hides the type `Side`. The VM has no `out Vector2`.
+- A freshly spawned monster has movedir 0 (east), and Doom's chase never turns straight round: a test that wants a
+  monster to leave by a door behind it gives it the direction.
+- The attack button set in WorldTick does not fire: a test's shots go through `PlayerPawn.FireWeapon`.
+
+### Not tested, and what is his to judge
+
+- Not tested: the nailed leaf (AJHZ; no nailer here), saved games with the door hung, the look on the real machine.
+  A hatch door in a map with times is refused, in the game and in the solver.
+- His to judge, played: the opening's size (28 to 76: the eye sees over the sill, a rocket passes), whether monsters
+  firing through it is right (H6: it is against "monsters never fire through a hung door", and it is what makes the
+  door two-sided), the words, the look, and the dropped verb (above).
+
+## MAP09: the hatch door's part (design, 2026-12-09, Claude on Fable; told to Vadim, not answered; not built)
+
+Read from tools/map_hinges9.py as built. The pattern is MAP08's fitting shop: a place sealed for doors, the new door
+needed once, one of the level's keys behind it, the old proof moved by as little as can be.
+
+- **Why key 3.** Key 3 lies free in the battery room's far corner ("main"), and the east wing's lock asks for 2 and
+  3: so it is the one key that can be put behind the new door without touching any other step. Its ambush (the
+  mancubus at the head of the stairs, the cellar behind) stays as it is.
+- **The fuse store**: a small new room beyond the battery room's east wall at its far corner, key 3 in it (about a
+  hundred units east of where it lies now). Its steel gate into the battery room is bolted inside, as the kiosk, the
+  generator room and the strongroom are: here somebody bolted himself in, and two imps are in there with the key. An
+  armoured glass pane (ajarmap's AJPANE line: sight passes, shots and bodies do not) shows the store from the
+  battery room: the key, the imps, the bolt on the gate's inside, and a door's back with a hatch in it in the wall.
+  The bolt is `ajarmap.target` on the inside of `ajarmap.steel`: a thing that could do it, seen with its link. To
+  check when built: no shot from the battery room reaches it (the pane; a rocket's blast through the pane, so the
+  target takes no radius damage or stands over 128 from it).
+- **The stores counter**: a cubby off the switchroom's south wall, in the free block east of the call office (about
+  x 528..744, y -544..-304), entered by a hole no door fits through (the level's own "hatch": the trunk room and the
+  test room have one each). The HATCH door leans there beside one frame (110), its own: the storeman issued spares
+  through it without going down. No door leaves the cubby and none comes in; Stray doors are kept out of it as out of
+  MAP08's shop (`no_stray`, `AjarHandler.SealedPlace`).
+- **What the player does.** In either order: sees the store through the pane, from the battery room, with a far side
+  in it; finds the HATCH door. Hangs it: the leaf stays shut, the hatch opens on the store from inside. The imps throw
+  through the hatch; he kills them through it or leaves them. He shoots the bolt, the gate opens, he walks down for
+  key 3, and the ambush on the stairs is as before.
+- **The model**: the old PUZZLE with one door more (16: `hatch=True, home="store", lean="counter"`), one frame (110:
+  "counter"), two places ("counter" off "main" by a squeeze, "store" off "main" by a sight through 16), key 3 in
+  "store", `no_stray` for the counter. The thief stays in the east wing. If the states grow past what a build can
+  carry (the old proof has 277 thousand; MAP15 and MAP21 carry over a million), the part is proved by its own small PUZZLE and the old one keeps key 3 in
+  "main": to be decided by the first solve.
+- **Unchanged**: every other room, door, key, lock, secret and ambush.
