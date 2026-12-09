@@ -29,7 +29,14 @@ extend class AjarHandler
 	// hanging elsewhere could then open onto the shop, the BLANK door be carried out through it, and key 4 be out of
 	// reach for good (the shop is entered with a door no other way, and only the BLANK door hung between the shop's
 	// two frames beats the grille). The shop is sealed for doors, and that holds for luck too.
-	bool SealedPlace(int id) { return level.mapname ~== "MAP08" && (id == 111 || id == 112); }
+	// MAP09 the same for the stores counter and the fuse store (tools/map_hinges9.py; PLAN.md, "MAP09: the hatch door in
+	// the fuse store"): no Stray door hangs in the counter's frame 110, and the HATCH door's far side (216, in the fuse
+	// store, which is bolted inside) is never in the pool while the door hangs nowhere. Otherwise a Stray door would
+	// open onto the store, and key 3 be had without the HATCH door.
+	bool SealedPlace(int id)
+	{
+		return (level.mapname ~== "MAP08" && (id == 111 || id == 112)) || (level.mapname ~== "MAP09" && (id == 110 || id == 216));
+	}
 
 	void PressUseNow(Actor mo)
 	{

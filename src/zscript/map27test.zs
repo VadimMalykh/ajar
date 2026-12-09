@@ -20,8 +20,8 @@
 //      it), the night room's door in the bare doorway on the eve and AFTER, the Flip in the brass frame (no way out);
 //      two of the model's layouts at the way out (door 3 in doorway 1; door 3 home in doorway 3): out with the cards.
 //   4  the eve's house: nothing to count, nothing hurts (the nukage stood in), every arch and closet both ways (the
-//      pods with them), id's lifts inert on the eve (no special, USE and the walked line move no floor) and working
-//      AFTER, the block 25 working on the eve, the teleporters inert (1011 walked), the four parts flooded.
+//      pods with them), id's lifts and the block 25 inert on the eve (no special, USE and the walked line move no
+//      floor) and working AFTER, the teleporters inert (1011 walked), the four parts flooded.
 //   5  id's monsters by class for the skill and the items AFTER; a monster opens an old door (doorway 1's) and follows
 //      the player through; id's teleporter 1011 AFTER to the ledge, and out of the cave by door 174 from inside
 //      without a card.
@@ -70,8 +70,9 @@
 //      a coming after a death "Again."; a death in the hall (by script, by rockets) "The hall is vacant again." once,
 //      about a second after, unless another lives by then.
 //  21  AFTER: the burst wall (G6): whole at first (walked into both ways), burst within a tic of the tenant's coming in,
-//      dressed, walked through both ways; whole at once at its death; the same with the player on the eve; the hole
-//      and the pocket wait for the player; nothing of the tenant AFTER; the eve's pocket always open. The mouth AFTER
+//      dressed (the tenant's bones in the pocket old: then.zs's dust), walked through both ways; whole at once at its
+//      death; the same with the player on the eve; the hole and the pocket wait for the player; nothing of the tenant
+//      AFTER; the eve's pocket always open. The mouth AFTER
 //      bricked up while whole, the hole's faces while burst, at both times of the player; USE at it (said once while
 //      USE is pressed every tic), beside it (nothing), while burst (nothing).
 //  22  a save and a load in each state of the wall (tools/smoke_MAP27_22.cfg): the pocket's secret, the mouth's face and
@@ -81,6 +82,12 @@
 //  24  The Chasm's pads' views (tools/smoke_MAP27_24.cfg takes the screenshots; EXTRA="+r_drawplayersprites 0" keeps
 //      the gun out of them): from above, id's pad 60 and each pit's pad at both times; the pad by pit 54's column as
 //      Vadim saw it; pit 54 raised by id's line 1093, its pad done, from above at both times.
+//  25  doorway 1 AFTER, the night room's door's old self as Doom's door, seen and heard from both sides
+//      (tools/smoke_MAP27_25.cfg takes the screenshots, a frame every 6 tics, and saves and loads; EXTRA="+r_drawplayersprites
+//      0"): A from the yard, B from the night room, the rise and the fall (the frame face's portal on while the door is
+//      open at all; the far face the slave's door, its back sector following the master within 2, the sound at both
+//      ends); C walked both ways, shut no way through, astride each face while the door comes down (up again, unhurt,
+//      on his feet where he stood, walks on); D a save and a load in the middle of a rise: the two in step.
 //  15  the Flip saved and loaded (tools/smoke_MAP27_15.cfg): hung twice (onto PINK, in the far doorway), saved, hung
 //      again, loaded: as saved (side, next, faces at both times), and hung once more it turns on.
 //  16  the Flip's views (tools/smoke_MAP27_16.cfg takes the screenshots).
@@ -404,6 +411,7 @@ class Map27Test : HingeTest
 		else if (mode == 17) StudyViews27(mo);
 		else if (mode >= 18 && mode <= 23) Gate27(mo, mode);
 		else if (mode == 24) PadViews27(mo);
+		else if (mode == 25) Door25(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -759,8 +767,10 @@ class Map27Test : HingeTest
 	{
 		if (At())
 		{
+			// (the far face: the night room's door shut as that side's Doom door, its stub a slave of doorway 1's door sector,
+			// hinge.zs Slave; until 2026-12-08 a still mid texture, Walled)
 			Check("afterDoorway1Moved", hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4 && Opening(DoorSec(AF + 1)) < 1 && L(AF + 1).special == 12 && L(AX + 4).special == 12
-				&& Walled(AX + 4, "AJHB5"), Line_(AF + 1) .. "; " .. Line_(AX + 4));
+				&& ShutDoorFace(AX + 4, "AJHB5"), Line_(AF + 1) .. "; " .. Line_(AX + 4) .. String.Format("; its back sector open %.0f", Opening(L(AX + 4).backsector)));
 			Check("afterDoorway3Sealed", hg.afterState[3] == AjarHinge.S_SEALED && Walled(AF + 3, "AJHSEAL") && Walled(AX + 3, "AJHSEAL"), Line_(AF + 3) .. "; " .. Line_(AX + 3));
 			Check("afterFlipSidesWalled", Walled(AX + 1, "AJFO3") && Walled(AX + 2, "AJFO4") && TopOf(AX + 1) == "AJFQ3" && TopOf(AX + 2) == "AJFQ4",
 				Line_(AX + 1) .. "; " .. Line_(AX + 2) .. " (the Flip leans on the eve: AFTER it hangs nowhere)");
@@ -938,8 +948,10 @@ class Map27Test : HingeTest
 			UseAt(mo, AF + 3, 32);
 		}
 		if (Seg(40) && tt == 39) Check("afterD3NoCardRefused", Opening(DoorSec(AF + 3)) < 1, String.Format("open %.0f", Opening(DoorSec(AF + 3))));
+		// (the store's side: the Flip shut as that side's Doom door, its sector free while doorway 1 is not live, hinge.zs
+		// Slave; until 2026-12-08 a still mid texture, Walled)
 		if (At()) UseAt(mo, AX + 1, 32);
-		if (Seg(40) && tt == 39) Check("afterD3NoCardRefusedFromTheStore", Opening(DoorSec(AF + 3)) < 1 && Walled(AX + 1), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AX + 1));
+		if (Seg(40) && tt == 39) Check("afterD3NoCardRefusedFromTheStore", Opening(DoorSec(AF + 3)) < 1 && ShutDoorFace(AX + 1, "AJFQ3"), String.Format("open %.0f; ", Opening(DoorSec(AF + 3))) .. Line_(AX + 1));
 		if (At()) { mo.GiveInventory("YellowCard", 1); UseAt(mo, AF + 3, 32); }
 		if (Seg(40) && tt == 39) Check("afterD3OpensWithTheCard", Opening(DoorSec(AF + 3)) >= 56 && LinkedTo(AF + 3, AX + 1), String.Format("open %.0f", Opening(DoorSec(AF + 3))));
 		Walk(mo, "afterD3ToTheStore", AF + 3, AX + 1, 30);
@@ -1033,7 +1045,7 @@ class Map27Test : HingeTest
 	}
 	bool InFlood(Vector2 p) { return reached.Find(level.PointInSector(p)) < reached.Size(); }
 	double zLift;
-	// a lift (or the block 25) at the eve's point `lift`, set off from p facing ang: by USE, or walked over (walk)
+	// a lift (or the block 25) at point `lift`, set off from p facing ang: by USE, or walked over (walk)
 	void Lift(Actor mo, string name, Vector2 lift, Vector2 p, double ang, bool walk = false)
 	{
 		if (At()) { zLift = FloorOf(lift); PoseV(mo, p, ang); if (walk) Keys(WALKKEY); else PressUse(mo); }
@@ -1044,9 +1056,10 @@ class Map27Test : HingeTest
 		}
 		Seg(160);                                       // (back up before the next)
 	}
-	// on the eve id's lifts are inert (map_vacant.LIFTS, 2026-12-08): the line at `mid` (its middle) has no special, and
-	// USE at it (or walking over it) moves no floor at the lift's point `lift` in 70 tics
-	void LiftStill(Actor mo, string name, Vector2 lift, Vector2 p, double ang, Vector2 mid, bool walk = false)
+	// on the eve id's lifts and the block 25 are inert (map_vacant.LIFTS, BLOCK25, 2026-12-08): the line at `mid` (its
+	// middle) has no special, and USE at it (or walking over it) moves no floor at the lift's point `lift` in 70 tics;
+	// with `at` the floor is that height then (the block 25: as the map starts it)
+	void LiftStill(Actor mo, string name, Vector2 lift, Vector2 p, double ang, Vector2 mid, bool walk = false, double at = -32768)
 	{
 		if (At()) { zLift = FloorOf(lift); PoseV(mo, p, ang); if (walk) Keys(WALKKEY); else PressUse(mo); }
 		if (Seg(70))
@@ -1055,7 +1068,7 @@ class Map27Test : HingeTest
 			if (tt == 69)
 			{
 				Line l = LineNear(mid);
-				Check(name, l && l.special == 0 && abs(FloorOf(lift) - zLift) < 0.01,
+				Check(name, l && l.special == 0 && abs(FloorOf(lift) - zLift) < 0.01 && (at == -32768 || abs(FloorOf(lift) - at) < 0.01),
 					String.Format("line %d special %d; floor from %.0f to %.0f; ", l ? l.Index() : -1, l ? l.special : -1, zLift, FloorOf(lift)) .. Where(mo));
 			}
 		}
@@ -1119,8 +1132,7 @@ class Map27Test : HingeTest
 			Check("eveTeleportersInert", ok, s);
 			// the four parts, with the hinge doorways as they stand (3 empty, 1 the night room's door: a portal; the Flip's
 			// two sides walls)
-			// (on the eve the block 25 is the only lift: id's 177, 59, 176 are inert, map_vacant.EVE_LIFT_SECTORS)
-			lifts.Push(level.PointInSector(E(0, 1888)));
+			// (on the eve no lift: id's 177, 59, 176 and the block 25 are inert, map_vacant.EVE_LIFT_SECTORS is empty)
 			string sizes = "";
 			for (int p = 0; p < 4; p++)
 			{
@@ -1167,8 +1179,9 @@ class Map27Test : HingeTest
 		Arch("door166", -152, -1120, -40, -1120);
 		Arch("door174", -672, -1552, -672, -1440);
 		// id's lifts, at both their ends' switches, the walked one walked over: on the eve inert (2026-12-08: an invisible
-		// switch in the wallpaper, and they led only to id's secret closets), AFTER as id made them; the block 25 (the eve's
-		// HOIST) by its switch on the eve
+		// switch in the wallpaper, and they led only to id's secret closets), AFTER as id made them; the block 25 in the
+		// canteen the same (2026-12-08, Vadim: "This still working in institute"): on the eve USE at each of its four
+		// faces moves nothing, its floor stays 240; AFTER its south face lowers it as id made it
 		LiftStill(mo, "eveLift59By946Inert", E(28, -800), E(28, -720), 270, E(28, -768));
 		LiftStill(mo, "eveLift177By855Inert", E(-160, -1504), E(-288, -1504), 0, E(-256, -1504));
 		LiftStill(mo, "eveLift177By590Inert", E(-160, -1504), E(-96, -1630), 270, E(-96, -1664));
@@ -1177,7 +1190,11 @@ class Map27Test : HingeTest
 		Lift(mo, "afterLift177By855", A(-160, -1504), A(-288, -1504), 0);
 		Lift(mo, "afterLift177By590", A(-160, -1504), A(-96, -1630), 270);
 		Lift(mo, "afterLift176By592Walked", A(-352, -1504), A(-32, -1440), 90, true);
-		Lift(mo, "block25By822", E(0, 1888), E(0, 1760), 90);
+		LiftStill(mo, "eveBlock25SouthInert", E(0, 1888), E(0, 1760), 90, E(0, 1792), false, 240);
+		LiftStill(mo, "eveBlock25NorthInert", E(0, 1888), E(0, 2016), 270, E(0, 1984), false, 240);
+		LiftStill(mo, "eveBlock25WestInert", E(0, 1888), E(-128, 1888), 0, E(-96, 1888), false, 240);
+		LiftStill(mo, "eveBlock25EastInert", E(0, 1888), E(128, 1888), 180, E(96, 1888), false, 240);
+		Lift(mo, "afterBlock25By822", A(0, 1888), A(0, 1760), 90);
 	}
 
 	// === MODE=5: company ===========================================================================================
@@ -2175,7 +2192,7 @@ class Map27Test : HingeTest
 		V(mo, 76, E(-1250, 2090), 138, "the eve, G1: the porter's lodge, its desk and key board");
 		V(mo, 77, E(-600, 1500), 66, "the eve, G1: the corridor south (123), its notice board and bench");
 		V(mo, 78, E(220, 1490), 128, "the eve, G2: the canteen from the mouth's leg");
-		V(mo, 79, E(0, 1560), 90, "the eve, M1: block 25, the kitchen hoist");
+		V(mo, 79, E(0, 1560), 90, "the eve: block 25, a plain pier");
 		V(mo, 80, E(-1320, 1520), 330, "the eve, G3: the cistern's walk, the pump set");
 		V(mo, 81, E(-1240, 1590), 130, "the eve, M2: the pool's piers, their depth marks");
 		V(mo, 82, E(-608, 420), 270, "the eve, G4: pod 110 through its arch, the coat rail and counter");
@@ -3622,6 +3639,8 @@ class Map27Test : HingeTest
 		if (stT == 5) { Arrange(1, 2, 3); g0 = level.maptime; }
 		return stT > 5 && (hg.tenantClear > g0 || stT > 1400);
 	}
+	// the tenant's bones in the pocket AFTER while the wall is burst (hinge.zs HoleTick), or null
+	Actor GateBones() { for (int k = 0; k < hg.holeDress.Size(); k++) if (hg.holeDress[k] is "AjarGateBones") return hg.holeDress[k]; return null; }
 	void G27Wall(Actor mo)
 	{
 		if (S())
@@ -3652,6 +3671,7 @@ class Map27Test : HingeTest
 				Check("burstAtOnceWhileAfter", gTicA && gTicB && gTicB - gTicA <= 1 && HoleOpen() >= 111, String.Format("in the hall at %d, the wall burst at %d; hole %.0f", gTicA, gTicB, HoleOpen()));
 				Check("mouthHoleWhileBurst", HoleFaced() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
 				Check("burstDressed", hg.holeDress.Size() == hg.HoleDressWant(), String.Format("%d", hg.holeDress.Size()));
+				Check("burstBonesOld", GateBones() && GateBones().Translation == Translation.GetID('AjarDustAfter'), GateBones() ? String.Format("the bones' translation %d, AjarDustAfter's %d", GateBones().Translation, Translation.GetID('AjarDustAfter')) : "no bones");
 				Check("tenantNotAfter", BonesAfter() == 0 && hg.comingSays >= 1, String.Format("%d", BonesAfter()));
 				Next();
 			}
@@ -4014,5 +4034,227 @@ class Map27Test : HingeTest
 		VThing(mo, 22, -16, -232, 35, 110, "thing 8: the marble block on its pallet, from a slant", 4);
 		V(mo, 23, Es(230, -660), 125, "the study from the way in, looking to the dais: the rows, the marble block behind them");
 		cur = 20 + 70 * 23 + 30;
+	}
+	// === MODE=25: doorway 1 AFTER, the night room's door's old self as Doom's door, from both sides (tools/smoke_MAP27_25.cfg
+	// takes a screenshot every 6 tics through A and B, then saves and loads for D). A: from the yard, 160 before the frame
+	// face, a real USE: the door's rise, its wait, its fall; B: the same from the night room, 160 before the far face;
+	// C: walked through both ways, and astride each face while the door comes down; D: a save and a load in the middle
+	// of a rise. Each tic one "frame" line (the master's opening, both portals, the far face, the slave's opening)
+	const D25_A = 100;               // A's first tic (before it the two views shown once each, while the renderer settles)
+	const D25_B = 400;               // B's
+	const D25_C = 720;               // C's
+	Sector ms25, sb25;
+	double lastMZ25, maxGap25[2], minOpen25;
+	int lastMD25, gapN25[2];
+	Array<int> mStart25, mDir25, mSeq25, sSeq25, mTime25;     // the master's starts (tic, 1 up / -1 down), the sound sequences
+	                                                          // on then at either end (sampled), level.maptime then
+	int sSeqOn25, mSeqOn25;                           // (sampled each tic: a sequence on at the slave, at the master)
+	Array<int> sSeqTic25;                             // the tics a sequence came on at the slave
+	Vector3 astrideAt25;
+	int hurt25, falls25, risesAfter25, saveAsked25, loadAsked25, savedSeen25, loaded25, loadChecks25, loadBad25;
+	string loadSay25;
+	transient int live25;                             // (not saved: 0 again at the first tic after a load)
+	double loadOpen25;
+	bool checked25[6];
+
+	// the tic each frame shows, drawn into it (MODE 25's shots come from a renderer that falls behind the game now and
+	// then: tools/frames25.py reads this to name each shot by the tic it shows): at the top left, a white square, then
+	// 12 squares, white for a 1, black for a 0, the lowest bit first; 6 by 6, 8 apart
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (CVar.GetCVar("ajar_autotest").GetInt() != 25 || !(level.mapname ~== "MAP27")) return;
+		Screen.Clear(2, 2, 8, 8, Color(255, 255, 255));
+		for (int b = 0; b < 12; b++) Screen.Clear(10 + 8 * b, 2, 16 + 8 * b, 8, (tic >> b) & 1 ? Color(255, 255, 255) : Color(0, 0, 0));
+	}
+	string Portal25(Line l) { Line d = l ? l.getPortalDestination() : null; return d ? String.Format("%d", d.GetID(0)) : "off"; }
+	void Trace25(Actor mo, string part)
+	{
+		Line f = L(AF + 1), x = L(AX + 4);
+		double so = sb25 ? Opening(sb25) : -1;
+		Console.Printf("AJARTEST info frame %s tic=%d open=%.1f portal131=%s slave=%.1f far324: mid=%s top=%s yscale=%.3f solid=%d portal=%s special=%d | 131 top=%s yscale=%.3f | player %s",
+			part, tic, Opening(ms25), Portal25(f), so, Tex(x, Side.mid), Tex(x, Side.top), x.sidedef[0].GetTextureYScale(Side.top), (x.flags & Line.ML_BLOCKING) != 0, Portal25(x), x.special,
+			Tex(f, Side.top), f.sidedef[0].GetTextureYScale(Side.top), Where(mo));
+	}
+	// each tic: the master's starts (and the sound sequences on at both ends then), the gap between master and slave
+	void Watch25(int k)
+	{
+		double mz = CZ(ms25);
+		int d = mz > lastMZ25 + 0.01 ? 1 : mz < lastMZ25 - 0.01 ? -1 : 0;
+		int sOn = sb25 && sb25.CheckSoundSequence(2) ? 1 : 0, mOn = ms25.CheckSoundSequence(2) ? 1 : 0;
+		if (sOn && !sSeqOn25) sSeqTic25.Push(tic);
+		sSeqOn25 = sOn; mSeqOn25 = mOn;
+		if (tic > 2 && d != 0 && d != lastMD25)
+		{
+			mStart25.Push(tic); mDir25.Push(d); mSeq25.Push(mOn); sSeq25.Push(sOn); mTime25.Push(level.maptime);
+			Info(String.Format("the master starts %s at tic %d (opening %.1f); a sound sequence on at the master %d, at the slave %d", d > 0 ? "up" : "down", tic, Opening(ms25), mOn, sOn));
+		}
+		lastMD25 = d; lastMZ25 = mz;
+		if (k >= 0 && sb25 && hg.afterState[1] == AjarHinge.S_MOVED)
+		{
+			double g = abs(Opening(ms25) - Opening(sb25));
+			if (g > maxGap25[k]) maxGap25[k] = g;
+			if (g > 2.01) gapN25[k]++;
+		}
+	}
+	// the door's sound at both ends for each start of the master from tic `from` to `to`: Doom's own sequence on at the
+	// master (sampled), and the handler's at the slave (AjarHinge.slaveSndTic: the same way, its sector, within 2 tics)
+	bool Sounds25(int from, int to, out string s)
+	{
+		bool ok = true;
+		int n = 0;
+		s = "";
+		for (int i = 0; i < mStart25.Size(); i++)
+		{
+			if (mStart25[i] < from || mStart25[i] >= to) continue;
+			n++;
+			int at = -99;
+			for (int j = 0; j < hg.slaveSndTic.Size(); j++)
+				if (abs(hg.slaveSndTic[j] - mTime25[i]) <= 2 && hg.slaveSndDir[j] == mDir25[i] && sb25 && hg.slaveSndSec[j] == sb25.Index()) at = hg.slaveSndTic[j] - mTime25[i];
+			s = s .. String.Format("%s at %d: the master's on %d, the slave's %s; ", mDir25[i] > 0 ? "up" : "down", mStart25[i], mSeq25[i], at != -99 ? String.Format("started %+d tics from it", at) : "none");
+			if (at == -99 || !mSeq25[i]) ok = false;
+		}
+		s = s .. String.Format("the slave's sounds in all: %d", hg.slaveSndTic.Size());
+		return ok && n >= 2;
+	}
+	// at the rise (and the fall) the first tic the master's opening passes 8, 24, 40: the checks of each side
+	void AtOpenings25(string who, bool yard)
+	{
+		static const int at[] = { 8, 24, 40 };
+		double o = Opening(ms25);
+		for (int i = 0; i < 3; i++)
+		{
+			int k = (lastMD25 > 0 ? 0 : 3) + i;
+			if (lastMD25 == 0 || checked25[k]) continue;
+			if (lastMD25 > 0 ? o < at[i] : o > at[i]) continue;
+			checked25[k] = true;
+			string nm = String.Format("%s%s%d", who, lastMD25 > 0 ? "Rise" : "Fall", at[i]);
+			Line x = L(AX + 4);
+			if (yard) Check(nm .. "PortalOn", LinkedTo(AF + 1, AX + 4), String.Format("open %.1f; ", o) .. Line_(AF + 1));
+			else Check(nm .. "SlaveDoor", x.sidedef[0].GetTexture(Side.mid).IsNull() && abs(Opening(sb25) - o) <= 2 && Tex(x, Side.top) ~== "AJHB5" && LinkedTo(AX + 4, AF + 1) && !(x.flags & Line.ML_BLOCKING),
+				String.Format("open %.1f, slave %.1f; ", o, Opening(sb25)) .. Line_(AX + 4));
+		}
+	}
+	bool Shut25(out string s)
+	{
+		s = String.Format("open %.1f, slave %.1f; ", Opening(ms25), Opening(sb25)) .. Line_(AF + 1) .. "; " .. Line_(AX + 4);
+		return Opening(ms25) < 1 && Opening(sb25) < 1 && !L(AF + 1).getPortalDestination() && !L(AX + 4).getPortalDestination();
+	}
+	void Door25(Actor mo)
+	{
+		if (tic == 2)
+		{
+			ms25 = DoorSec(AF + 1); sb25 = L(AX + 4).backsector; lastMZ25 = CZ(ms25);
+			Info(String.Format("MODE 25: doorway 1 AFTER %s (door %d); its door sector %d (floor %.0f, ceiling %.0f, its front %d: %.0f..%.0f); the far face's back sector %d (floor %.0f, ceiling %.0f), front %d (%.0f..%.0f); 131 dontpegtop %d, 324 dontpegtop %d",
+				AjarHinge.stateNames[hg.afterState[1]], hg.afterOwner[1], ms25.Index(), FZ(ms25), CZ(ms25), L(AF + 1).frontsector.Index(), FZ(L(AF + 1).frontsector), CZ(L(AF + 1).frontsector),
+				sb25 ? sb25.Index() : -1, sb25 ? FZ(sb25) : 0, sb25 ? CZ(sb25) : 0, L(AX + 4).frontsector.Index(), FZ(L(AX + 4).frontsector), CZ(L(AX + 4).frontsector),
+				(L(AF + 1).flags & Line.ML_DONTPEGTOP) != 0, (L(AX + 4).flags & Line.ML_DONTPEGTOP) != 0));
+			Info("start: " .. Line_(AF + 1) .. " | " .. Line_(AX + 4));
+		}
+		if (tic < 2) return;
+		int k = tic < D25_A ? -1 : tic < D25_B ? 0 : tic < D25_C ? 1 : -1;
+		Watch25(k);
+		Trace25(mo, tic < D25_A ? "-" : tic < D25_B ? "A" : tic < D25_C ? "B" : tic < D25_C + 1400 ? "C" : "D");
+		// the two views first, each for a while (the first frames of a new view come late: its textures)
+		if (tic == 20)
+		{
+			Aside(Off(AF + 1, 200), Off(AF + 1, 0), 64);
+			Aside(Off(AX + 4, 200), Off(AX + 4, 0), 64);
+			PoseAt(mo, AF + 1, 160);
+		}
+		if (tic == 50) PoseAt(mo, AX + 4, 160);
+		// A: from the yard
+		if (tic == D25_A) { PoseAt(mo, AF + 1, 160); for (int i = 0; i < 6; i++) checked25[i] = false; }
+		if (tic == D25_A + 10) { UseAt(mo, AF + 1, 32); PoseAt(mo, AF + 1, 160); Info("A: USE at the frame face (from 32), back to 160"); }
+		if (tic > D25_A + 10 && tic < D25_B) AtOpenings25("yard", true);
+		if (tic == D25_B - 1)
+		{
+			string s;
+			Check("yardShutAgain", Shut25(s), s);
+			Check("yardSlaveFollows", maxGap25[0] <= 2.01 && gapN25[0] == 0, String.Format("the most apart %.1f, tics more than 2 apart %d", maxGap25[0], gapN25[0]));
+			Check("yardSoundsBothEnds", Sounds25(D25_A, D25_B, s), s);
+		}
+		// B: from the night room
+		if (tic == D25_B) { PoseAt(mo, AX + 4, 160); for (int i = 0; i < 6; i++) checked25[i] = false; }
+		if (tic == D25_B + 10) { UseAt(mo, AX + 4, 32); PoseAt(mo, AX + 4, 160); Info("B: USE at the far face (from 32), back to 160"); }
+		if (tic > D25_B + 10 && tic < D25_C) AtOpenings25("night", false);
+		if (tic == D25_C - 1)
+		{
+			string s;
+			Check("nightShutAgain", Shut25(s), s);
+			Check("nightSlaveFollows", maxGap25[1] <= 2.01 && gapN25[1] == 0, String.Format("the most apart %.1f, tics more than 2 apart %d", maxGap25[1], gapN25[1]));
+			Check("nightSoundsBothEnds", Sounds25(D25_B, D25_C, s), s);
+		}
+		if (tic < D25_C) return;
+		cur = D25_C;
+		// C1: through the open door both ways, then shut: no way through either face
+		if (At()) UseAt(mo, AF + 1, 32);
+		if (Seg(60) && tt == 59) Check("walkDoorOpen", Opening(ms25) >= 100 && LinkedTo(AF + 1, AX + 4) && LinkedTo(AX + 4, AF + 1), String.Format("open %.1f; ", Opening(ms25)) .. Line_(AF + 1) .. "; " .. Line_(AX + 4));
+		Walk(mo, "walkYardToNightRoom", AF + 1, AX + 4, 30);
+		Walk(mo, "walkNightRoomToYard", AX + 4, AF + 1, 30);
+		if (Seg(190) && tt == 189) { string s; Check("walkShutAgain", Shut25(s), s); }
+		Stopped(mo, "shutStopsFromYard", AF + 1, 30);
+		Stopped(mo, "shutStopsFromNightRoom", AX + 4, 30);
+		// C2, C3: astride the frame face, then the far face, while the door comes down
+		for (int sd = 0; sd < 2; sd++)
+		{
+			int face = sd ? AX + 4 : AF + 1, other = sd ? AF + 1 : AX + 4;
+			string nm = sd ? "astrideFar" : "astrideFrame";
+			if (At()) UseAt(mo, face, 32);
+			if (Seg(60) && tt == 59)
+			{
+				PoseAt(mo, face, 6);
+				astrideAt25 = mo.pos;
+				mo.player.cheats &= ~CF_GODMODE;
+				mo.A_SetHealth(100);
+				hurt25 = DamageTo(mo); falls25 = 0; risesAfter25 = 0; minOpen25 = 1e9;
+				Info(nm .. ": posed " .. Where(mo) .. String.Format(", open %.1f", Opening(ms25)));
+			}
+			if (Seg(300))
+			{
+				if (lastMD25 < 0 && mStart25.Size() && mStart25[mStart25.Size() - 1] == tic) falls25++;
+				if (lastMD25 > 0 && mStart25.Size() && mStart25[mStart25.Size() - 1] == tic && falls25) risesAfter25++;
+				if (falls25) minOpen25 = min(minOpen25, Opening(ms25));
+				if (tt == 299)
+				{
+					string w = Where(mo) .. String.Format("; open %.1f, slave %.1f; fell %d, up again %d, lowest %.1f", Opening(ms25), Opening(sb25), falls25, risesAfter25, minOpen25);
+					Check(nm .. "DoorGoesUpAgain", falls25 >= 1 && risesAfter25 >= 1 && minOpen25 >= 50 && Opening(ms25) >= 100, w);
+					Check(nm .. "StaysWhereHeStood", (mo.pos - astrideAt25).Length() < 1, w);
+					Check(nm .. "Unhurt", mo.health == 100 && DamageTo(mo) == hurt25, String.Format("health %d, damage %d", mo.health, DamageTo(mo) - hurt25));
+					Keys(WALKKEY);
+				}
+			}
+			if (Seg(30) && tt == 29) { Keys(); mo.player.cheats |= CF_GODMODE; Check(nm .. "WalksOn", CameOut(mo, other), OutAt(mo, other)); }
+			if (Seg(280) && tt == 279) { string s; Check(nm .. "ShutAfter", Shut25(s), s); PoseAt(mo, AX + 4, 160); }
+		}
+		// D: a save and a load in the middle of a rise, from the night room
+		if (At()) { UseAt(mo, AX + 4, 32); PoseAt(mo, AX + 4, 160); Info("D: USE at the far face"); }
+		if (Seg(5000))
+		{
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (saveAsked25 && !live25 && tt > 0 && !loaded25) { loaded25 = tic; Info(String.Format("D: loaded: at tic %d again, open %.1f, slave %.1f", tic, Opening(ms25), Opening(sb25))); }
+			live25 = 1;
+			if (!saveAsked25 && Opening(ms25) >= 16) { saveAsked25 = tic; Info(String.Format("D: the save asked at tic %d, open %.1f, slave %.1f", tic, Opening(ms25), Opening(sb25))); CVar.FindCVar("ajar_flipsave").SetInt(1); }
+			if (ph >= 1 && !loaded25 && !loadAsked25)
+			{
+				if (!savedSeen25) savedSeen25 = tic;
+				if (tic - savedSeen25 >= 20) { loadAsked25 = tic; Info(String.Format("D: saved; the load asked at tic %d, open %.1f, slave %.1f", tic, Opening(ms25), Opening(sb25))); CVar.FindCVar("ajar_flipload").SetInt(1); }
+			}
+			if (loaded25)
+			{
+				loadChecks25++;
+				Line x = L(AX + 4);
+				double o = Opening(ms25), so = Opening(sb25);
+				bool ok = abs(o - so) <= 2.01 && (o <= 0 || (LinkedTo(AF + 1, AX + 4) && LinkedTo(AX + 4, AF + 1) && x.sidedef[0].GetTexture(Side.mid).IsNull()));
+				if (!ok) loadBad25++;
+				if (loadChecks25 == 1) { loadOpen25 = o; loadSay25 = String.Format("after the load (tic %d): open %.1f, slave %.1f; ", tic, o, so) .. Line_(AF + 1) .. "; " .. Line_(AX + 4); }
+				if (loadChecks25 == 60)
+				{
+					Check("loadMidRise", loadOpen25 >= 8 && loadOpen25 <= 100 && Opening(ms25) > loadOpen25 + 50, loadSay25 .. String.Format("; 60 tics on: open %.1f", Opening(ms25)));
+					Check("loadInStep", loadBad25 == 0, String.Format("%d of 60 tics out of step; ", loadBad25) .. loadSay25);
+					Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+					CVar.FindCVar("ajar_done").SetInt(1);
+				}
+			}
+		}
 	}
 }
