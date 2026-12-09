@@ -8,34 +8,37 @@ coordinates and moved into this one at each time (transplant), so that the hill 
 NOW's coordinates (THEN y + 4096):
   the hillside  x -992..800, y 2000..2400, floor 0, under the sky: the stump of the bridge tower (no sector) x -96..32,
                 y 2272..2400, its porch x 32..96 (128 high); frame 104 (124 THEN) in the stump's east face, x 32,
-                y 2304..2368, plain; THEN the bridge's lever beside it on the same face, y 2368..2400 (AJ28HLV, 32 wide;
-                NightFelled 2910: down only). The observatory's back along y 2000: x -400..800 its front with windows
-                (lit THEN, dark by day NOW) and a door under a porch at x 352..416 (THEN "Locked for the night.",
-                NOW nailed up); x -992..-400 the garden wall (MAP07's way to the roof steps and the stile: shut).
+                y 2304..2368, plain; THEN the blasting box beside it on the porch (x 32..56, y 2372..2396, 20 high, its
+                plunger: Map28Blast 2910, once), the cable along the porch to the deck's south-west corner. The
+                observatory's back along y 2000: x -400..800 its front with windows (lit THEN, dark by day NOW) and
+                a door under a porch at x 352..416 (THEN "Locked for the night.", NOW nailed up); x -992..-400 the
+                garden wall (MAP07's way to the roof steps and the stile: shut), 152 high, the wood over it
+                (backdrop()).
   the ravine    x -992..800, y 2400..2592, floor -128: the west steps (x -992..-736, y 2400..2464, eight of 16 up to the
-                hillside), the shelf along the far bank's foot, the cave's porch and door (x -816..-752, y 2592; a
-                door sector of both times tagged 2905, raised by Map28Bolt 2905 THEN: the cave's lever, MAP07's, on
-                the transit house's west wall x -448, y 3088..3152), the pool (x 288..416, y 2464..2528). NOW only:
-                rock steps out of the east half (x 544..800, from y 2400 to 2464..2504, unevenly, up eastward to the
-                hillside). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east side
-                along the north part into the low road, and the low road's portal round its mouth in the east end
-                wall (x 800: dressed stone jambs and lintel, the plate DEPOT). THEN both
-                banks are railed (blocking lines, MAP07's rail) along their whole length but the west steps and the
-                deck: the south bank x -736..-96 and 32..96 and 224..800, the north bank x -480..104 and 216..416
-                (the parapets' ends too).
+                hillside), the shelf along the far bank's foot, the cave's porch and door (x -816..-752, y 2592; a door
+                sector of both times tagged 2905, raised by Map28Bolt 2905 THEN: the cave's lever, MAP07's, on the
+                transit house's west wall x -448, y 3088..3152; NOW rusted solid), the pool (x 288..416, y 2464..2528).
+                NOW only: rock steps out of the east half (x 544..800, from y 2400 to 2464..2504, unevenly, up eastward
+                to the hillside). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east
+                side along the north part into the low road, and the low road's portal round its mouth in the east end
+                wall (x 800: dressed stone jambs and lintel, the plate DEPOT). THEN both banks are railed (blocking
+                lines, MAP07's rail) along their whole length but the west steps and the deck: the south bank x
+                -736..-96 and 32..96 and 224..800, the north bank x -480..104 and 216..416 (the parapets' ends too).
   the deck      x 96..224 (parapets 8 wide, 40 high), y 2400..2592, floor 0, at both times (NOW old planks, THEN new):
                 NightDeck, tags 2911 NOW / 2912 THEN, felled by NightFelled 2910 down to 8 over the ravine's floor
                 (NOW its wreck's flat AJ28HWK). While it stands its sides are a trestle (its parapets' side).
                 THEN a steel gate across its knoll end (y 2592, x 104..216, a blocking mid texture AJ28HGA, "Locked for
-                the night."). While it stands it parts the ravine into a west half (x -992..96) and an east half
-                (x 224..800).
+                the night."), a striped barrier with the notice FOOTBRIDGE CONDEMNED across its south end (y 2400,
+                AJ28HBA, blocking, line id 2914, Map28Voice 2908; the blast takes it), the charges on the trestle;
+                NOW the notice on its board fallen from one post on the knoll by the deck's mouth. While it stands
+                it parts the ravine into a west half (x -992..96) and an east half (x 224..800).
   the knoll     x -480..416, y 2592..2944, MAP07's (the AjarThen thing stands on it NOW at (-256, 2896)).
   the house     MAP07's transit house x -448..-64, y 2960..3280, 160 high: the door to the knoll x -288..-224, y 2944
-                (NOW opens from inside only, MAP07's lock plates 3 and 4 outside; THEN shut, "Locked for the night."),
+                (NOW an ordinary door, both ways, no lock plates; THEN shut, "Locked for the night."),
                 windows x -416..-352 and -160..-96 in its south wall (both times), THEN the north door x -288..-224,
                 y 3280..3296 to the covered way (an ordinary door; NOW a wall). THEN the Institute's stop: the clock
-                (NightClock 2900, 23.45, going) on the east wall at y 3056 (96 up), its winder (2903, y 3024..3056)
-                and stop switch (2904, y 3056..3088) under it; the PORTERS bay (FIRST 22.00, LAST 5.00) in the east wall
+                (NightClock 2900, 23.45, going) on the east wall at y 3056 (96 up), its stop switch (2904, y
+                3040..3072) under it (no winder since 2026-12-08); the PORTERS bay (FIRST 22.00, LAST 5.00) in the east wall
                 y 3120..3184: the mouth x -64..-56 (96 high), the shutter x -56..-48 (causes 2901 THEN / 2902 NOW,
                 tag = tid, `hold`), frame 103 (123 THEN) behind it at x -48, the clocked door's kind only (both times).
                 The plate (NightLine, user_plate 6) over the mouth.
@@ -47,11 +50,12 @@ NOW's coordinates (THEN y + 4096):
                 walkway y 2448..2512 (floor -128), the stream's channel along its north wall y 2512..2544 (floor -136,
                 AJWATER, running east: Scroll_Floor on STREAM_TAG); MAP07's rock all along, a lit fitting (AJLITE)
                 every 112 over the walkway with its pool of light (LOW_LIGHT).
-Thing ids, tags, causes (2900..2949): 2900 the clock, 2901 / 2902 PORTERS' shutter THEN / NOW, 2903 the winder, 2904
-the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum 20387), 2906 AjarThenLocked (every "Locked for the
-night." of part 2), 2910 NightFelled, 2911 / 2912 the deck NOW / THEN, 2913 the stream's sectors THEN (the ravine's and
-the low road's channel), 2949 THEN's sky (Static_Init 190). Frames 103 /
-123 and 104 / 124.
+Thing ids, tags, causes (2900..2949): 2900 the clock, 2901 / 2902 PORTERS' shutter THEN / NOW, (2903 the winder's,
+gone), 2904 the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum 20387), 2906 AjarThenLocked (every
+"Locked for the night." of part 2), 2907 the cave's lever NOW (Map28Voice 4: "rusted solid"), 2908 the barrier's words
+(Map28Voice 5), 2909 the plunger, 2910 the bridge's cause (Map28Blast, a NightFelled), 2911 / 2912 the deck NOW / THEN,
+2913 the stream's sectors THEN (the ravine's and the low road's channel), 2914 the barrier's line THEN, 2949 THEN's sky
+(Static_Init 190). Frames 103 / 123 and 104 / 124.
 Lamps (the 13th's, stage 1's places): lit_room() lays a room with ceiling fittings (AJLITE) and their pools of light.
 """
 import ajarmap
@@ -62,10 +66,16 @@ from udmf import Map, rect
 # --- numbers -----------------------------------------------------------------------------------------------------------
 CLOCK_TID = 2900
 SHUT = {THEN: 2901, NOW: 2902}          # PORTERS' shutter: its cause at each time (tid = its sector's tag)
-WINDER_TID, SWITCH_TID = 2903, 2904
+SWITCH_TID = 2904                       # (2903 was the winder's, gone 2026-12-08)
 CAVE = 2905                             # the cave door's bolt: Map28Bolt THEN, tag of the door's sector at both times
 LOCKED = 2906                           # AjarThenLocked: "Locked for the night."
-BRIDGE = 2910                           # NightFelled: the bridge's lever
+RUSTED = 2907                           # NOW: the cave's lever, rusted solid (map28.zs Map28Voice 4)
+VOICE_T = 20386                         # Map28Voice
+BRIDGE = 2910                           # the bridge's cause (map28hill.zs Map28Blast, a NightFelled): the blasting box
+CONDEMNED = 2908                        # THEN: the barrier's words (map28.zs Map28Voice 5)
+PLUNGER = 2909                          # THEN: the box's plunger (Map28Plunger), pushed down by the cause
+BARRIER_ID = 2914                       # THEN: the barrier's line (the blast takes it away)
+BLAST_T, PLUNGER_T, BOARD_T = 20388, 20389, 20390      # map28hill.zs
 DECK = {NOW: 2911, THEN: 2912}          # NightDeck's sectors
 SKY_TAG = 2949                          # THEN's sky sectors (AJ7SKY, by a sky transfer)
 BAY_FRAME, STUMP_FRAME = 103, 104       # 123, 124 THEN
@@ -81,7 +91,16 @@ HILL_BOX = (-992, 2000, 800, 2400)
 STUMP = (-96, 2272, 32, 2400)
 PORCH = (32, 2272, 96, 2400)
 STUMP_FACE = ((32, 2368), (32, 2304))   # frame 104 (its mouth; it goes west into the stump)
-LEVER = ((32, 2368), (32, 2400))        # THEN: the bridge's lever beside it
+STUMP_PORCH = ((32, 2368), (32, 2400))  # the stump's east face beside frame 104: plain (the lever there went 2026-12-08)
+# the bridge is blown, not levered (Vadim, 2026-12-08: "It's very non-realistic"; he chose the blasting box): THEN a
+# blasting box on the porch against the stump, south of frame 124's mouth (y 2304..2368), the firing cable along the
+# porch's floor by the rail to the deck's south-west corner, the charges on the trestle (gfx_return_hill.trestle), a
+# striped barrier with the notice across the deck's south end; NOW the notice's board, fallen, at the deck's knoll end
+BOX = (32, 2372, 56, 2396)              # THEN: the box, 20 high (blocking sides: not stepped on), its plunger on top
+BOX_H = 20
+WIRE = (56, 2390, 100, 2396)            # THEN: the cable on the ground, from the box to the deck's corner (x 96..104)
+BARRIER = ((104, 2400), (216, 2400))    # THEN: across the deck's south end, 40 high (AJ28HBA at half scale)
+BOARD_AT = (272, 2604)                  # NOW: the fallen notice on the knoll beside the deck's mouth (x 104..216)
 RAVINE = (-992, 2400, 800, 2592)
 DECK_BOX = (96, 2400, 224, 2592)        # parapets x 96..104 and 216..224
 GATE = ((104, 2592), (216, 2592))       # THEN
@@ -91,8 +110,7 @@ DOOR_KNOLL = ((-288, 2944), (-224, 2944))
 DOOR_NORTH = ((-288, 3280), (-224, 3280))
 WINDOWS = (-416, -160)                  # the house's two windows onto the knoll (x .. x + 64, y 2944..2960)
 BAY = (3120, 3184)                      # PORTERS' bay in the east wall (x -64): its y
-WINDER = ((-64, 3024), (-64, 3056))
-SWITCH = ((-64, 3056), (-64, 3088))
+SWITCH = ((-64, 3040), (-64, 3072))     # the stop switch, under the clock (no winder: Vadim's note of 2026-12-08)
 CLOCK_AT = (-65, 3056)
 CAVE_LEVER = ((-448, 3088), (-448, 3152))
 CAVE_DOOR = ((-816, 2592), (-752, 2592))
@@ -100,6 +118,9 @@ CAVE1, CAVE2 = (-896, 2608, -672, 2672), (-896, 2672, -672, 2800)
 SHELF_BOX = (-896, 2768, -672, 2800)    # THEN: the store's shelves (32 high)
 POOL = (288, 2464, 416, 2528)
 OBS_PORCH = (320, 2000, 448, 2064)
+OBS_END = (-400, 1920, -384, 2000)       # the observatory's west end over the garden wall: its face x -400, y 1920..2000
+OBS_END_BY = (-496, 1920, -400, 2000)    # before it, the wall's top open to the sky (a face is drawn only under one)
+KNOLL_END = (-624, 2592, -480, 2608)     # the bank's top between the ravine and the knoll's west horizon
 OBS_DOOR = ((352, 2000), (416, 2000))
 TUNNEL = (800, 2448, 1440, 2544)        # THEN: the low road, one tunnel to the drop into the back lane (stage 3's, x 1440)
 WALKWAY, CHANNEL = (2448, 2512), (2512, 2544)       # ... its walkway and the stream's channel along its north wall
@@ -186,7 +207,8 @@ def piece(when):
         rock = dict(floor=48, side=H7.STONE)
         H7.fit((-992, 2000, -96, 2400), [((-672, 2128, -608, 2192), rock), ((-352, 2256, -288, 2320), rock)], **hill)
         H7.fit((-96, 2000, 32, 2272), [], **hill)
-        H7.fit((32, 2000, 800, 2400), [(PORCH, H7.low()), (OBS_PORCH, H7.low()), ((416, 2128, 480, 2192), rock)],
+        blast = [(BOX, dict(floor=BOX_H, ftex="AJ28HBT", side="AJ28HBX")), (WIRE, dict(ftex="AJ28HWR"))] if then else []
+        H7.fit((32, 2000, 800, 2400), [(PORCH, H7.low()), (OBS_PORCH, H7.low()), ((416, 2128, 480, 2192), rock)] + blast,
                above=H7.FRONT, **hill)
         H7.over((32, 2400), (96, 2400), H7.FRONT)                     # the stump's porch, from the ravine
         # the observatory's back: windows (lit THEN), a door under a porch, the garden wall west of it
@@ -201,12 +223,13 @@ def piece(when):
             tmp.line(*OBS_DOOR, mid=ajarmap.boarded(face), exact=True)
         tmp.cut((-400, 2000))
         H7.front(((-400, 2000), (800, 2000)))
-        H7.front(((-992, 2000), (-400, 2000)), tex=T("G"))
         H7.front(((-96, 2272), (-96, 2400)), ((-96, 2272), (32, 2272)), ((-96, 2400), (32, 2400)))   # the stump
-        tmp.cut(*LEVER)
-        if then:                                                       # the bridge's lever, beside frame 124
-            tmp.line(*LEVER, mid="AJ28HLV", special=130, args=(BRIDGE,), playeruse=True, repeatspecial=True,
-                     exact=True, dontpegbottom=True)
+        tmp.cut(*STUMP_PORCH)
+        if then:                                                       # the blasting box: its sides, pushed from any
+            x1, y1, x2, y2 = BOX
+            for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2))):
+                tmp.line(a, b, blocking=True, special=130, args=(BRIDGE,), playeruse=True, playeruseback=True,
+                         repeatspecial=True)   # (its sides face the box: pushed from the porch, their back)
         # the ravine: the west steps, the shelf along the far bank's foot, the cave's porch; the pool; NOW the east steps
         rav = dict(floor=PIT, light=L["ravine"], ftex=H7.ROCKF, **H7.WILD)
         steps = [(r, dict(floor=f, ftex=H7.PAVE, side=H7.STONE)) for r, f in WEST_STEPS]
@@ -270,11 +293,11 @@ def piece(when):
             for p, q in ((a, c), (b, e)):
                 tmp.line(p, q, mid="AJTRIM", dontpegbottom=True)
             ajarmap.roomdoor(tmp, *DOOR_NORTH, (0, 1), 0)              # to the covered way (stage 1's)
-        else:                                                          # opens from inside; MAP07's locks outside
-            ajarmap.roomdoor(tmp, a, b, (0, 1), 0, keys="34", free_inside=True)
-        H7._doors("D", a, b, (0, 1), "A", "T", 16, "34")
+        else:                                                          # an ordinary door, both ways (Vadim, 2026-12-08:
+            ajarmap.roomdoor(tmp, a, b, (0, 1), 0)                     # MAP07's locks 3 and 4 shut him out on the knoll)
+        H7._doors("D", a, b, (0, 1), "A", "T", 16)                     # (no lock plates on either face)
         tmp.cut(*CAVE_LEVER)                                           # MAP07's lever of the cave (THEN it works)
-        live = dict(special=130, args=(CAVE,), playeruse=True, repeatspecial=True) if then else {}
+        live = dict(special=130, args=(CAVE if then else RUSTED,), playeruse=True, repeatspecial=True)   # NOW: its words
         tmp.line(*CAVE_LEVER, mid=("AJ7LV" + H7.LOOK) if H7.LOOK else "AJLEVR", exact=True, **live)
         # the horizon round the hill (MAP07's); THEN the ravine's east end is the low road's
         back = H7.FRONT or "AJBRICK"
@@ -283,14 +306,19 @@ def piece(when):
             H7.horizon([(800, 2592), (416, 2592), (416, 2944)], "AJ7XR", back)
         else:
             H7.horizon([(800, 2000), (800, 2592), (416, 2592), (416, 2944)], back, back)
-        H7.horizon([(-992, 2592), (-992, 2016)], None, back)
-        tmp.line((-992, 2000), (-992, 2016), mid=back)
-        H7.horizon([(-480, 2944), (-480, 2592)], back, None, end=(-1, 0))
+        H7.horizon([(-992, 2592), (-992, 2016)], None, "")                # (its south end: the garden wall's corner)
+        H7.horizon([(-480, 2944), (-480, 2608)], back, "")                # (its south end: on the bank, KNOLL_END)
+        backdrop(tmp, L, back)
         if then:
             H7.rail(*RAILS_THEN)
             # the bridge's gate across the deck's knoll end
             tmp.line(*GATE, mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True, exact=True,
                      special=130, args=(LOCKED,), playeruse=True, repeatspecial=True)
+            # the barrier across its south end: condemned, wired to be blown (the blast takes it: Map28Blast; its
+            # face to the hillside, its back AJ28HBB set by Map28Blast on the deck's side)
+            tmp.line(*BARRIER, mid="AJ28HBA", midboth=True, midscale=(2, 2), blocking=True, dontpegbottom=True,
+                     exact=True, id=BARRIER_ID, special=130, args=(CONDEMNED,), playeruse=True, playeruseback=True,
+                     repeatspecial=True)
             low_road(tmp)
             # the sky transfer: MAP07's night (on a line between two of the hillside's sky sectors, never drawn)
             tmp.cut((32, 2000), (32, 2064))
@@ -299,6 +327,50 @@ def piece(when):
         if sec["light"] == H7.NIGHT:
             sec["light"] = L["hill"]
     return tmp
+
+
+GARDEN_WALL = 152      # MAP07's garden wall, its coping (AJ7G3 rows 360..512 under MAP07's sky at 512)
+
+
+def backdrop(tmp, L, back):
+    """The west end's backdrops by day (Vadim's image1, 2026-12-08). MAP07 lays the garden wall west of the observatory
+    (y 2000, x -992..-400) as one picture to the sky's 512, AJ7G3: the wall 152 high, over it firs and its night sky
+    painted; the horizon west of the hill ends on the building's front to 512 (a pilaster alone in MAP28); and the
+    horizon west of the knoll ends open on the ravine's north bank, where its last 32 close it with walls of rock and
+    of the country, seen from the knoll as the end of a block of firs with a blue strip under it, everything behind
+    cut off (a wall under the sky draws the sky above itself, and so does a closed sector under it: they hide all
+    behind them). By day those read as a flat sheet, a lone pillar and a floating block. Mended in MAP28's piece
+    alone, at both times:
+    - the garden wall is a wall: GARDEN_WALL high (AJ28HGW: AJ7G3's coping and wall), the wood's treetops behind it
+      (AJ7XT, 128 high in the opening over the wall's strip), the sky over them; it turns the corner at x -992 and
+      closes the hill's west horizon at y 2016 (no pilaster); the observatory's front ends in a west face 80 deep
+      over it (OBS_END, seen from the hill across OBS_END_BY, open to the sky to 512: under a lower sky the face would
+      be cut off at that sky); round them strips closed under the sky, where nothing is drawn;
+    - the horizon west of the knoll keeps its full height to its end, square at y 2608, on a strip of the bank's top
+      (KNOLL_END, closed under the sky: the ravine's north wall and the knoll's rim as they were); its last 32 is
+      AJ28HTE, the wood thinning out to two small firs: it ends with its last trees, not with a cut."""
+    h = GARDEN_WALL
+    shut = dict(floor=h, ceil=h, ctex="F_SKY1", ftex="AJ7XK", light=L["hill"], wall="AJ7XR", side="AJ7XR")
+    wall = dict(shut, ceil=h + 128, side="AJ28HGW")                    # the treetops' 128 is the opening over it
+    for r in ((-1136, 1984, -496, 2000), (-1136, 2000, -992, 2016)):
+        tmp.sector(rect(*r), **wall)
+    tmp.sector(rect(*OBS_END_BY), **dict(wall, ceil=512))              # by the building: the sky to its top
+    tmp.sector(rect(*OBS_END), floor=512, ceil=512, ctex="F_SKY1", ftex="AJ7XK", light=L["hill"], wall=back, side=back)
+    for r in ((-1152, 1968, -496, 1984), (-1152, 1984, -1136, 2016), (-512, 1904, -496, 1968), (-496, 1904, -384, 1920)):
+        tmp.sector(rect(*r), **shut)                                   # what closes them, under the sky (nothing drawn)
+    tmp.cut((-400, 2000), (-384, 2000))
+    tmp.line((-400, 2000), (-384, 2000), mid="-")                      # (the front's piece over the face's end)
+    # the treetops: hung from the opening's top (h + 128), the wall under them laid from its own top (both pegged as
+    # Doom pegs them: lower-unpegged would lay the wall from the hill's sky); by the building, under its sky, lowered
+    for a, b in (((-992, 2000), (-496, 2000)), ((-992, 2000), (-992, 2016)), ((-1104, 2016), (-992, 2016))):
+        tmp.line(a, b, mid="AJ7XT", blocking=True)
+    tmp.line((-496, 2000), (-400, 2000), mid="AJ7XT", midraise=h + 128 - 512, blocking=True)
+    tmp.sector(rect(*KNOLL_END), floor=48, ceil=48, ctex="F_SKY1", ftex="AJ7XR", light=L["ravine"], wall="AJ7XR",
+               side="AJ7XR")
+    x, y = KNOLL_END[2] - 16, KNOLL_END[3]                             # the wood's last 32 there thins out
+    tmp.cut((x, y + 32))
+    tmp.line((x, y), (x, y + 32), mid="AJ28HTE", midboth=True, dontpegbottom=True)
+
 
 
 def low_road(tmp):
@@ -350,21 +422,30 @@ def build(m, t):
     th, now = t.then, t.now
     # the stop THEN: the clock, its winder and switch, PORTERS' line (night.zs; map_night.py's mouth() and clock())
     th.thing(*CLOCK_AT, CLOCK_T, id=CLOCK_TID, angle=180, height=96, args=(START, 0, 100, 0, 0))
-    for kind, piece_, ftid in ((0, WINDER, WINDER_TID), (1, SWITCH, SWITCH_TID)):
+    # (no winder here since 2026-12-08: NOW's shutter follows only a stopped clock, so winding it does nothing that
+    # matters; the works halt keeps both. The stop switch alone, under the clock)
+    for kind, piece_, ftid in ((1, SWITCH, SWITCH_TID),):
         t.cut(*piece_, only=(NOW, THEN))
         th.line(*piece_, special=130, args=(ftid,), playeruse=True, repeatspecial=True)
         mx, my = (piece_[0][0] + piece_[1][0]) / 2, (piece_[0][1] + piece_[1][1]) / 2
-        th.thing(mx - 1, my, FIXTURE_T, id=ftid, angle=180, height=40, args=(CLOCK_TID, kind))
+        th.thing(mx - 2, my, FIXTURE_T, id=ftid, angle=180, height=40, args=(CLOCK_TID, kind))   # (2 off: not on the clock's spot)
     yc = sum(BAY) / 2
     th.thing(-65, yc, LINE_T, angle=180, height=102, args=(CLOCK_TID, SHUT[THEN], SHUT[NOW], FIRST, LAST),
              user_plate=PORTERS_PLATE)
     t.cause(-120, yc, SHUT[THEN], 2, tag=SHUT[THEN], start=1 if in_service(START) else 0)
     t.cause(-120, yc + 8, SHUT[NOW], 2, tag=SHUT[NOW], start=1 if in_service(NOON) else 0)
     # the bridge: its cause (down only), the deck at each time; the cave's bolt; the words for what is locked THEN
-    th.thing(40, 2140, FELLED_T, id=BRIDGE, args=(2, 0, 0, 0, 0))
+    # (the blast: args[1] the barrier's line, args[2] the deck's length; the plunger on the box's top)
+    th.thing(40, 2140, BLAST_T, id=BRIDGE, args=(2, BARRIER_ID, DECK_BOX[3] - DECK_BOX[1], PLUNGER, 0))
+    th.thing((BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2, PLUNGER_T, id=PLUNGER, angle=0)
+    th.thing(150, 2300, VOICE_T, id=CONDEMNED, args=(5, 0))
+    x, y = BOARD_AT                                                    # NOW: the notice's board, its face to the knoll
+    now.thing(x, y, BOARD_T, angle=90, args=(0,))
+    now.thing(x, y - 1, BOARD_T, angle=270, args=(1,))
     for c in (now, th):
         c.thing(160, 2496, DECK_T, args=(BRIDGE, DECK[c.when], 128, 8, 1 if c.now else 0))
     th.thing(-400, 3120, BOLT_T, id=CAVE, args=(2, CAVE, 0, 0, 0))
+    now.thing(-400, 3120, VOICE_T, id=RUSTED, args=(4, 0))
     t.locked(-400, 3200, LOCKED)
     things(t)
     # THEN's sky: every THEN sector under the sky takes MAP07's night (Static_Init on the line in piece())
