@@ -49907,3 +49907,16 @@ Results on the full build (`./build.sh`'s package, written to the task's scratch
 - A save made in the last part and loaded again.
 - Walking up to the bus's ends and the fence corners at every angle: the fences were tested by two runs along the lane,
   not by a full sweep.
+
+### The last round before the merge (2026-12-09, the session; `map28-notes2` joined into `map28-square`, main at bb70741)
+
+One full build of the joined work, then on that package: MAP28 MODE 3 `checks=97 failed=0` `levelExited=1`, MODE 4
+`24 / 0`, MODE 5 `14 / 0`, MODE 7 `60 / 0`, MODE 9 `32 / 0` `levelExited=1`, MODE 10 `50 / 0` `levelExited=1`, the view
+modes 6, 8, 11 and 12 done; MAP22 MODE 12 `1 / 0`, MODE 1 `106 / 0` `levelExited=1`; MAP07 MODE 1 `levelExited=1`;
+QUARTER 1 `21 / 0`; NIGHT 1 `24 / 0`, 3 `20 / 0`, 4 `21 / 0`, 5 `15 / 0`; NIGHT 2 `12 / 2` on the first run
+(`impWalksTheOpenedLine`, `line4ShutHoldsTheOther`: the imp left to walk, as on 2026-12-08) and `12 / 0` on both reruns.
+mapcheck `map_return`: 3160 sectors, 263 things, 66 monsters, 2 secret sectors, 7 problems (the same 7 WALL as the
+hill's task had; none on the hill or in the last part); thingcheck and itemcheck 0. Against main's package only
+`maps/MAP28.wad`, `textures.txt`, MAP28's own pictures and `map22.zs` (the views mode), `map28*.zs`, `town.zs` differ:
+no picture of MAP22's changed with `gfx_dayreturn.brass_door_on`'s new parameter. The ids of the two tasks do not
+clash (2915 the low road's north leg, 2916..2923 and 2925 the hill's; frames 127, 128, far side 225 the last part's).
