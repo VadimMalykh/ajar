@@ -15,8 +15,14 @@
 //     and it is down: the universe ends.
 //  7  a post left: as 4, but go 1 steps off E at 0:06; E red on both boards; at 1:02 the other five are paid and the
 //     way on stays shut: "Not yet: one post was left before its time was out."
-// The map (tools/map_rig.py's docstring): N y 896..1472 x 0..544, the landing about (60, 1024), E at (40, 1120); b1
-// x 192..320; M y 128..576; s at x 704..784, y 448..512; Q x 784..1280; b2 x 1136..1264; F y 896..1472 x 864..1408,
+//  8  the plate after the last go (PLAN.md, "MAP34: the rig's dead end after the plate that forgets"): in along the
+//     way in's middle; where he is at the first tic the room is on (off the ledge: in the air or on the room's floor)
+//     and the place kept as the first entry; once he stands, a walk west for a second (the room stays on); then
+//     MODE 5's three goes and the refused fifth; the plate that forgets: where it puts him (the room's floor, not the
+//     way in's), a walk west for a second from there (the room on, not won, every hall door into the box), and east
+//     onto N until E's figure comes at 0:03.
+// The map (tools/map_rig.py's docstring): N y 896..1472 x 0..544 (the neck x -32..0, y 960..1088, the lip of the
+// drop at x -32), the landing about (60, 1024), E at (40, 1120); b1 x 192..320; M y 128..576; s at x 704..784, y 448..512; Q x 784..1280; b2 x 1136..1264; F y 896..1472 x 864..1408,
 // time door 1 at (1408, 1152..1216), W at (1408..1424, 960..1024); the stair x 960..1280, y 1344..1472, its foot
 // west; the north gallery y 1472..1600 (96), P1 (1376, 1536), cdN at x 32..96; the south gallery y 0..128, P5 (320,
 // 40), the span x 544..864, cdS at x 32..96; the east part x 1280..1408 to y 896, P3 (1344, 856); the booth x
@@ -205,6 +211,7 @@ class RigTest : EventHandler
 		else if (mode == 5) ThreeFail(mo, t);
 		else if (mode == 6) TheWatch(mo, t);
 		else if (mode == 7) OtherFamily(mo, t, true);
+		else if (mode == 8) PlateAfterLast(mo, t);
 		lastGo = GoNum() ? GoNum() : lastGo;
 	}
 
@@ -617,6 +624,108 @@ class RigTest : EventHandler
 		Arrive(mo);
 		Answer(mo, t, g, o, key, false);
 		if (said2 && tic == refusedAt + 40) Tally();
+	}
+
+	// ======================================================================================
+	// MODE 8: the plate after the last go
+	int m8, m8At;
+	// the hall's time doors, and how many lead into the box (live)
+	int HallDoors() { int n = 0; while (h.FindLine(th.HallLine(K(), n + 1))) n++; return n; }
+	int HallDoorsLive()
+	{
+		int n = 0;
+		for (int j = 1; j <= HallDoors(); j++)
+		{
+			Line l = h.FindLine(th.HallLine(K(), j));
+			Line d = l ? l.getPortalDestination() : null;
+			if (d && d.GetID(0) == th.BoxLine(K(), 1) && !(l.flags & Line.ML_BLOCKING)) n++;
+		}
+		return n;
+	}
+	// the lip of the drop into the room (room x, along the way in's middle): the floor 64 begins west of it
+	double Lip() { for (double x = 16; x > -128; x -= 0.5) if (FZ(x, 1024) > 63) return x + 0.5; return 999; }
+	bool RoomOn() { return th.goes && th.fight == K() && th.won.Find(K()) == th.won.Size(); }
+	string Place(Actor mo)
+	{
+		return String.Format("at (%.1f,%.1f) z %.1f floorz %.1f (room coordinates, N's floor 0, the way in's 64; the lip at x %.1f)",
+			mo.pos.x - o.x, mo.pos.y - o.y, mo.pos.z - oz, mo.floorz - oz, Lip());
+	}
+	string RoomState()
+	{
+		return String.Format("goes %d fight %d won %d go %d crewGo %d crewFull %d entryState %d entry (%.1f,%.1f) z %.1f, hall doors live %d of %d",
+			th.goes, th.fight, th.won.Find(K()) < th.won.Size(), GoNum(), th.crewGo, th.crewFull, th.crewEntryState,
+			th.crewEntry.x - o.x, th.crewEntry.y - o.y, th.crewEntry.z - oz, HallDoorsLive(), HallDoors());
+	}
+
+	void PlateAfterLast(PlayerPawn mo, int t)
+	{
+		int g = GoNum(), o = th.ot;
+		if (m8 == 0)                    // in along the way in's middle, east
+		{
+			if (!th.goes) { To(mo, P(256, 1024)); return; }
+			Info("the first tic the room is on: " .. Place(mo) .. "; " .. RoomState());
+			Check("firstEntryOffTheLedge", mo.pos.z > mo.floorz + 1 || abs(mo.floorz - oz) < 1, Place(mo));
+			m8 = 1;
+		}
+		if (m8 == 1)                    // on until he stands on the room's floor (N's, the neck's)
+		{
+			if (mo.pos.z > mo.floorz + 1 || abs(mo.floorz - oz) >= 1) { To(mo, P(256, 1024)); return; }
+			Info("first stands on the room's floor: " .. Place(mo) .. "; " .. RoomState());
+			Check("firstEntryKeptOnTheRoomsFloor", th.crewEntryState == 2 && abs(th.crewEntry.z - oz) < 1 && th.crewEntry.x - self.o.x > Lip() + 16, RoomState());
+			m8 = 2; m8At = t;
+		}
+		if (m8 == 2)                    // west for a second, back towards the way in
+		{
+			if (t < m8At + 35) { mo.angle = 180; Walk(mo, (-FOOT, 0)); return; }
+			Stand(mo);
+			Check("firstEntryWalkWestRoomStaysOn", RoomOn() && HallDoorsLive() == HallDoors(), Place(mo) .. "; " .. RoomState());
+			m8 = 3;
+		}
+		if (m8 == 3)                    // MODE 5: three selves fail, the fifth go is refused
+		{
+			if (!said2) { Answer(mo, t, g, o, g, false); return; }
+			if (t < refusedAt + 10) { Stand(mo); return; }
+			Info("before the plate: " .. Place(mo) .. "; " .. RoomState());
+			Go(mo, 1930, 1184, 0);
+			Anew(mo);
+			Info(String.Format("the plate that forgets at t=%d: ", t) .. Place(mo) .. "; " .. RoomState() .. "; said \"" .. Said() .. "\"");
+			m8 = 4; m8At = t;
+			return;
+		}
+		if (m8 == 4)                    // the tic after: where it put him
+		{
+			Info("the tic after the plate: " .. Place(mo) .. "; " .. RoomState());
+			Check("plateBackOnTheRoomsFloor", RoomOn() && th.crewGo == 1 && !th.crewFull && GoNum() == 1 && abs(mo.pos.z - oz) < 1 && abs(mo.floorz - oz) < 1
+				&& mo.pos.x - self.o.x > Lip() + 16 && SaidHas("you are back where you first came in"), Place(mo) .. "; " .. RoomState());
+			m8 = 5; m8At = t;
+		}
+		if (m8 == 5)                    // west for a second from there
+		{
+			if (t < m8At + 35) { mo.angle = 180; Walk(mo, (-FOOT, 0)); return; }
+			Stand(mo);
+			Info("after a second's walk west: " .. Place(mo) .. "; " .. RoomState());
+			Check("plateWalkWestRoomStaysOnDoorsLive", RoomOn() && HallDoorsLive() == HallDoors() && HallDoors() == 11 && th.crewGo == 1, Place(mo) .. "; " .. RoomState());
+			m8 = 6; m8At = t;
+			if (!th.goes)
+			{
+				Check("plateEsFigureAgainAt3", false, "the room is over: " .. RoomState());
+				Tally();
+				m8 = 7;
+			}
+			return;
+		}
+		if (m8 == 6)                    // east onto N; E's figure at 0:03: the room runs again
+		{
+			if (To(mo, P(256, 1024))) mo.angle = 135;
+			if (o == 107)
+			{
+				Check("plateEsFigureAgainAt3", RoomOn() && pE.state == 1 && pE.fig && AtSpot(pE.fig, pE) && Later(pE.fig) && BoardsRead("100000"),
+					String.Format("ot %d %s %s", o, BoardInfo(), RoomState()));
+				Tally();
+				m8 = 7;
+			}
+		}
+		if (m8 == 7) Stand(mo);
 	}
 
 	// ======================================================================================

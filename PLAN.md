@@ -723,6 +723,12 @@ MAP34 now owes, each struck by the task that builds it:
   - **Secrets**: none in this version; whether the level has any is not settled.
   - **Not tested**: loading the game saved at the end hall (only that it is saved); arms other than the tests'
     own at the rack (a backpack, the later weapons).
+  - **The specimen's stray rocket**: in one run of the walk of 2026-12-09 the creature's second rocket of go 1
+    opened W2 before the bait (`w2OpenedByItsRocket` failed; passed when run again). Not looked into: whether a
+    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round").
+  - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
+    F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
+    plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
 - **Candidates kept, not owed** (his word): "keep it off your earlier self" as a room of its own, the number nobody
   made up, one thing that going back does not put back, give way.
 - So the items below on rooms 4 to 6 and on the fight (the later self seen through the window, room 5 for two
@@ -48899,6 +48905,8 @@ free). crew.zs is not changed: a post THEN works under its rules as they are. ma
 **The room as built** (room coordinates; the lab puts it at (0,0); THEN is + (0, 4096); the fist only, no
 monsters). As the plan above, with these places:
 - N (0..544, 896..1472). The way in drops 64 from the west at y 960..1088; the landing is about (40, 1024).
+  Since 2026-12-09 the drop is at x -32, into a neck at N's floor, and the room's zone begins 16 past it (see "MAP34:
+  the rig's dead end after the plate that forgets (mended 2026-12-09)").
   E's spot (40, 1120), its lever a on the west wall at y 1088..1152. The first board on the west wall at y
   1150..1350 (200 by 145), the plate at y 1356..1464.
 - Trench 1 with b1 (x 192..320, -80 to 0); the gap x 544..864 (320 wide); trench 2 with b2 (x 1136..1264, the whole
@@ -49464,6 +49472,8 @@ north of it: asserted). Floors 0, -64, -128, -192, -256; each room come into by 
   its limbo moved with it (the keeper's `user_limbox/y`) and the keeper told not to take his arms
   (`user_keeparms`: the level has). The landing (48, 40) in room coordinates.
 - **Passage 4-5** behind W2: y 5344..5472, x from W2 to 1536, floor -128, then the drop onto the rig's N.
+  Since 2026-12-09 it ends at x 1504, the drop into the rig's neck (see "MAP34: the rig's dead end after the plate
+  that forgets (mended 2026-12-09)").
 - **The rig** (room 5, floor -192): `map_rig.rig_room` at (1536, 4384), causes and tags 51..54, shutters 55 and
   56, the way 57, frames 104/105, posts 61..66, `fist=False`. `puzzle34.check` on it as built: least selves 4, the
   same four answers at a walk, 9 at a run, as the lab.
@@ -50459,3 +50469,64 @@ rather than due north: from (160, 2330) due north the board east of the mouth is
 **Not tested.** A save and load after the blast (the board follows the cause's setting each tic, which is saved);
 entering MAP28 with the bridge already blown (not a way the level is played). The board seen from the east part of
 the hillside (only from the deck's axis and the deck). The software renderer.
+
+## MAP34: the rig's dead end after the plate that forgets (mended 2026-12-09)
+
+Vadim, playing main's package on 2026-12-09: "map34 - I get here, and looks like there's no way out". His
+screenshot showed the rig's pit floor beside time door 3, with no "go n of 4" in the corner of the screen; the
+game's log ended with "This minute holds no more of you." and "Every go is forgotten. Nobody else is here, nobody
+is owed, and you are back where you first came in." He was right: a dead end in the built map, not a puzzle.
+Found by Claude on Fable from the picture, the log and the scripts; proved and mended by a worker on Opus in the
+task `map34-rig-trap`.
+
+**The cause.** A room of goes is over for good the first tic the player's place is in none of its zones
+(plate.zs, `GoesTick`: `EndGoes`, the room in `won`, every time door shut). The rig's zone began exactly at the
+lip of the drop from the passage (x 0 of the room), and crew.zs keeps the place of first entry at the first tic
+he stands in the room: on the ledge, at the passage's height. The plate that forgets put him back there, and one
+step back west was out of the room. He then dropped onto N with the room over: no figures, no bridges, no time
+door. The same step back killed the room on the very first entry.
+
+**Proved** on main's package with only the tests' ZScript swapped in (the lab RIG, the new MODE 8; room
+coordinates, N's floor 0, the way in's 64, the lip at x 0): the first tic the room is on he stands at (0, 1024),
+z 64, on the ledge, and that place is kept; after three goes and the refused fifth the plate puts him back at
+(0, 1024), z 64, the room on, 11 of 11 hall doors live; after a second's walk west he is at (-176, 1024), the room
+over (`goes` 0, the room in `won`), 0 of 11 doors live. A walk west from the first tic ended it as well. 62
+checks, 5 failed: the five written for the mended map.
+
+**The mend** (the map only; no rule changed, crew.zs untouched). The rig's way in has a neck, as the specimen's:
+`rig_room()` builds it at N's floor (room x -32..0, y 960..1088, `map_rig.NECK_LONG`), the caller's passage ends
+at its west edge with the drop of 64 there (the lab's way in; MAP34's passage 4-5 now ends at x 1504), and on the
+way in the room's zone begins 16 past the lip (one more zone piece, x -16..0). So a place on the ledge is never
+in the room and a place in the room is never on the ledge. `rig_room()` asserts it: every zone piece across the
+way in begins at least a player's radius past the lip, and the neck's floor is N's. The neck is a region of its
+own for `on_foot` and `covers`. Nothing else of the room moved; puzzle34 on the lab and on MAP34's room: least
+4 selves, the same four answers at a walk, nine at a run.
+
+**Checked** on a full build of the worktree (mapcheck: map_rig 97 sectors, MAP34 286 sectors, 0 problems each),
+every log without a script error, warning or unknown name:
+- RIG MODE 8 (new, `tools/smoke_RIG_8.cfg`, rigtest.zs `PlateAfterLast`): 62, failed 0. The first tic the room is
+  on he is at (-16, 1024), z 64 with the floor under him at 0: off the ledge, falling. The place kept is where he
+  first stands, (64, 1024) on N. A walk west from there ends at the neck's wall, the room on. After the refused
+  fifth go the plate puts him at (64, 1024), z 0; a second's walk west leaves the room on, the room not in `won`,
+  11 of 11 doors live; E's figure stands at 0:03.
+- RIG MODE 3 95, 4 11, 5 56, 6 5, 7 13; MAP34 MODE 3 147 (the level's 38, the specimen's 15, the rig's 94), 4 7,
+  5 3, 6 3, 7 4; CREW MODE 3 29; SPEC MODE 3 16: failed 0 each, the counts as before.
+- MAP34 MODE 1 has one more view (17: the neck seen from N, looking west). Looked at by Claude: the neck reads as
+  the passage's mouth with the ledge above it; nothing reads wrong.
+
+**Not tested.** A running entry, and MODE 8 at MAP34's own place (only the lab has it; MAP34's walk drives the
+lab's MODE 3 through the neck). Air control is about 1/256, so a player cannot turn back onto the ledge while
+falling; no test tries it with a set velocity. **Not played by Vadim.**
+
+**The last round** (after main's merge of MAP31's music and MAP28's notice; a full build, the same thirteen runs):
+all as above but MAP34 MODE 3, which failed one check of the specimen's at its first run, `w2OpenedByItsRocket`:
+in go 1 the creature's second rocket, 107 tics after W1's, flew on into W2 (blast 4212 at (629, 5307)), so W2 was
+open before the bait. The specimen and its test are not this task's and are as on main. Run again: 147, failed 0,
+on this package and on main's own. So the walk's specimen part turns on the creature's timing (W1 opened at tic
+1799, 1808 and 1871 in three runs) and can fail by it: a flaky check, and perhaps a stray rocket a player could
+meet too. In "Owed", MAP34.
+
+**Seen and not mended** (Claude's reading of the scripts, not run): once the rig is over, left by W, W stays open
+and the hall's time doors are shut. One who walks back in and steps off F into the pit has no way out. It needs
+a choice (W shut behind him once he is clear of it, or a drop behind W as every room has at its way in). In
+"Owed", MAP34.
