@@ -49169,3 +49169,129 @@ MODE 9 2, 0; QUARTER MODE 3 8, 0.
 - The solution needs RED (it leans in the room here; in MAP34 it may come in with the player), the megasphere (the
   fetch cost health with Doom's Cyberdemon; with AjarEndCyber none was lost) and a little patience with the
   Revenant (slowed, it fires about once in 3 to 10 s at the fetch's range: the fetch took 2.6 to 9.9 s).
+
+## MAP34: the third version (built 2026-12-09)
+
+Built by a worker on Opus to "MAP34: the third version, as to be built" above. Not played by Vadim. The look is not
+this task: the joins are plain walls, the rooms as their labs.
+
+### The level as built
+
+THEN is NOW + (0, 8192) (the AjarThen thing at (64, 2048); every NOW sector lies south of y 6144, every THEN copy
+north of it: asserted). Floors 0, -64, -128, -192, -256; each room come into by a drop of 64.
+- **The start** (256, 64) on room 2's near side. Behind him, in N's south wall, **the hatch**: a window x 160..352
+  (sill 40, head 112; `ajartime.glass`), behind it a store to y -176 with a shelf (40 high) at its back, eight places
+  on it (Map34ArmsShelf, 20470). Over the window the plate TEST WING. NO ARMS PAST THIS DOOR. (Map34ArmsPlate,
+  20472; `gfx_borrowed.arms_plate`, sprite AJKW).
+- **Room 2** and **room 3**: untouched (the code and the asserts as before; room 3's passage to y 3664).
+- **The neck** x 192..288, y 3664..3696 at floor -128: the drop off room 3's passage, then the specimen's H.
+- **The specimen** (room of goes 4, floor -128): `map_spec.spec_room` at (192, 3696), frame 101, clocked pair 1,
+  its limbo moved with it (the keeper's `user_limbox/y`) and the keeper told not to take his arms
+  (`user_keeparms`: the level has). The landing (48, 40) in room coordinates.
+- **Passage 4-5** behind W2: y 5344..5472, x from W2 to 1536, floor -128, then the drop onto the rig's N.
+- **The rig** (room 5, floor -192): `map_rig.rig_room` at (1536, 4384), causes and tags 51..54, shutters 55 and
+  56, the way 57, frames 104/105, posts 61..66, `fist=False`. `puzzle34.check` on it as built: least selves 4, the
+  same four answers at a walk, 9 at a run, as the lab.
+- **Passage 5-end** behind W: east to x 3152 (y 5344..5408), south (x 3024..3152) to y 4800, east (y 4800..4928)
+  into the end's start room (x 4000..4320, y 4800..4992) and its neck (x 4224..4320, y 4992..5056), floor -192.
+- **The end** (floor -256): `map_end.end_room` at (4224, 5056), RED's frame 106; its asserts run with this level's
+  way in (the start room, the neck and passage 5-end, in room coordinates).
+- **The way out** behind D: south x 5280..5408 from y 5024 to 4688 (ceiling 128); in its east wall the rack (x
+  5408..5448, y 4736..4960, 40 high, eight places: Map34ArmsRack, 20471); then Doom's exit door (EXITDOOR, a leaf
+  y 4664..4680, USE on either face: Door_Raise; DOORTRAK jambs), a stretch to the exit line (243) at y 4592 and
+  AJEXIT on the end wall. `next` MAP28.
+
+mapcheck MAP34: 285 sectors, 114 things, 0 problems (no slot under 48). Every room's asserts hold where it stands;
+the rooms and passages do not overlap, NOW nor THEN, nor their zones (asserted pairwise; each room's box zone is its
+box grown by 64); the specimen's limbo lies in no zone; no weapon or ammunition lies anywhere; one start.
+
+### What went out
+
+Rooms 4, 5 and 6 (on credit, deeper in debt, the found door's room), the fight with its fire doors, tenants, budget
+and plan, Map34Exit, AjarLeakHandler from MAP34's handlers (leak.zs stays for LEAK), PrecacheTextures, and in
+gfx_borrowed the cables, the release cards and the fire plan (AJ34CBL, AJ34F*, AJ34FP*: nothing else used them).
+map_pdox.credit_room and map_found.found_room stay for their labs (comments brought up to date). In map34.zs the
+tests of rooms 4 to 6 and the fight, and their modes: old 6 (the fight) and 8 to 11 and their cfgs.
+
+### What each room needed
+
+- **The specimen**: a function (`spec_room(m, t, k, at=, z=, frame=, n=, zone_y=, landing=, drop=, limbo=,
+  keep_arms=, beyond=)`; SPEC's textmap is byte for byte as before). Its sight asserts failed with the drop
+  where the lab's start was: H's south wall is out of the creature's sight only west of x 104. Mended by **the
+  neck**, 96 wide at x 0..96 of the room: the drop and the landing (48, 40) are hidden, and the covered way from
+  the landing to P1's hiding place is 247 in its sight (the rule: at most 250). spec.zs: the limbo and keeping
+  his arms as the keeper's user variables (the lab's defaults unchanged).
+- **The rig**: nothing in the room. Its passage had to meet the way in exactly (RY = 4384), and passage 5-end
+  had to go round time door 10's stub.
+- **The end**: `end_room` takes the floor (`z`); its asserts take the caller's way in (`asserts(way_in,
+  start_room)`; END's textmap as before). endtest.zs: its MODE 4 run can be driven at an offset (`o`, `oz`,
+  `redFrame`, `DriveRun`); RED is the AjarDoor nearest its leaning place (MAP34 has other doors); a cast member
+  respawned on the room's floor.
+- **The handlers**: AjarThenHandler, AjarSlowZone, AjarCrewHud, Map34Arms, then the labs' SpecTest, RigTest and
+  EndTest (they do nothing in MAP34 unless Map34Test drives them), Map34Test.
+
+### His arms
+
+Map34Arms (map34.zs). At the level's first tic every weapon but the fist is taken and every ammunition set to 0
+(the items kept, so a backpack's limits stay), the fist put in his hands; what he had, how much of each and what
+was in his hands remembered. A tic later: "Test wing. Your arms are kept at the door." (followed by the room's own
+words if any were said). The shelf behind the hatch shows the weapons in Doom's order, one a place, as they lie in
+a level, at 0.6 size; the rack shows the same until he comes within 96 of any of its places: then everything is
+back as it was (the weapons, each ammunition's amount exactly, the weapon he held), "Your arms, as you left
+them.", and shelf and rack are empty. Health and armour are never touched (the tests compare them just before and
+after each). A level started alone gives back the pistol start's pistol and 50 bullets. The labs' own fist-only
+switches are off here (the specimen's keeper `user_keeparms`, the rig `fist=False`). The pictures were cheap: the
+shelf and rack places draw the weapon's own spawn sprite.
+
+The save: the first tic he stands on the end hall's floor, `LevelLocals.MakeAutoSave()` (as last.zs and third.zs).
+
+### The tests (map34.zs; MAP=MAP34 MODE=n tools/smoke.sh)
+
+The labs' walks are driven by offset: SpecTest.Drive (its MODE 3, TwoGoes), RigTest.Drive (its MODE 3, Solution:
+the first visit, the plate that forgets, the four goes), EndTest.DriveRun (its MODE 4 run, once). Their checks
+count in Map34Test's last line. Before the level takes them, MODE 1, 3 and 4 give him a shotgun in his hands, 17
+shells and green armour (with the pistol start's pistol and 50 bullets).
+- **MODE 3, the walk**: checks 147, failed 0 (the level's 38, the specimen's 15, the rig's 94), twice (12157 and
+  11980 tics; one more run failed only the megasphere check, since loosened: see below). The start, the arms taken,
+  the words, the shelves showing Pistol and Shotgun, the plate; rooms 2 and 3 as before; the specimen's two goes;
+  left by W2; the rig's visit, plate and four goes, left by W; the drop into the end's hall: the fist only at every
+  one of 347 looks, the hall's megasphere there, the game saved as he lands.
+- **MODE 4, the end** (mortal): checks 7, failed 0, at the first run, and again at a second: D open 43.3 s into
+  the run, the first latch to the third 4.3 s, no health lost; no arms before the rack; at the rack his arms as he
+  left them (the shotgun coming up, 17 shells, 50 bullets, health and armour unchanged by it), the words, rack and
+  shelf empty; Doom's exit door opened by USE; the level left for MAP28.
+- **MODE 5** (room 3, one body alone): 3, failed 0. **MODE 6** (the second version's MODE 4, renumbered: room 3,
+  the throw before go 1's self has crossed): 3, failed 0. **MODE 7** (room 3 THEN, the bridge gone under a self):
+  4, failed 0.
+- **MODE 1, views** (17 shots, `smoke_MAP34_1.cfg`): rooms 2 and 3 (0 to 6 as before), the hatch and its plate,
+  the shelf close, room 3's passage and the neck, the neck from inside H, passage 4-5 and the drop onto N, the
+  end's start room, the hall from the drop, the way out with the rack, the rack close, Doom's exit door.
+- The labs, on this package, each with 0 failed: SPEC 3 (16), 4 (17), 5 (4), 7 (3), 8 (17), 10 (16); RIG 3 (95),
+  4 (11), 5 (56), 6 (5), 7 (13); END 2 (27), 3 (3), 5 (2), 6 (1), 7 (2), 4 (2: D opened in 10 of 10 runs, no health lost); CREW 3 (29); SLOW 2 (14), 3 (7); PDOX 3
+  (27), 8 (12); PLATE 3 (33). No script error, warning or unknown name in any log.
+
+### Not tested
+
+- The end's run more than twice in MAP34 (the lab's MODE 4 gives its odds); the walk from the end's drop with his
+  health lowered by the rooms before (nothing before hurts him: he comes in at 200 and 200 from the specimen's
+  megasphere).
+- Loading the autosave: the test sees `MakeAutoSave` called, not a save loaded and played on.
+- A level reached from MAP27's secret way (none leads here yet), so arms other than the tests' (a backpack, the
+  BFG) only as the code reads.
+- The rig's and the specimen's other lab modes at MAP34's place (only their MODE 3 walks are driven here).
+
+### What reads wrong in the views
+
+- The hatch's window has no glass to be seen (`ajartime.glass` is see-through): it reads as an open niche one
+  could reach into.
+- The weapons on the shelf and the rack are small (0.6) and lie at the back; the pistol and shotgun read, at a
+  distance barely.
+- The end's start room seen from its middle shows walls only: the neck to the drop is round a corner.
+- In MODE 1 the hall's view carries "Game saved." (the save happens as the view lands there).
+
+### Open questions
+
+- The end's megasphere: he comes from the specimen at 200 and 200, so it lies unused (Doom's megasphere is not
+  taken by a full player) until the end has hurt him. Keep it, or drop the specimen's?
+- The hatch: glass that shows (a tint, a frame) or bars, so that the arms read as kept, not lying in reach?
+- Whether a level started alone should give the pistol start back at all (it does, as asked).

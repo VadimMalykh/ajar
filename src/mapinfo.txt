@@ -614,11 +614,12 @@ map MAP33 "Third Person"
 	music = "AJM_WATR"
 }
 
-// The fourth secret level (tools/map_borrowed.py, src/zscript/map34.zs; the rules are the paradox lab's,
-// pdox.zs): five puzzle rooms in a row (2 to 6; room 1 was cut in the second version), goes in two times and on
-// credit, then the fight at the end on the leak's rules (leak.zs: AjarLeakHandler; the Doom textures its regions
-// take are precached; Map34Exit, map34.zs: the exit door, shut while a tenant of N lives). No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh.
-// Its way out leads on to MAP28 (as MAP27's main way out does). The tests: MAP=MAP34 MODE=1, 3..10 tools/smoke.sh.
+// The fourth secret level, third version (tools/map_borrowed.py, src/zscript/map34.zs; PLAN.md "MAP34: the third
+// version (built 2026-12-09)"): rooms 2 and 3 on the paradox lab's rules (pdox.zs), then the specimen (spec.zs), the
+// rig (crew.zs, rig.zs) and the end (slow.zs, end.zs), each the lab's room at its place; his arms kept at the door and
+// given back in the way out (Map34Arms, map34.zs). The labs' tests' handlers drive their rooms' walks in MAP34's tests.
+// No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh.
+// Its way out leads on to MAP28 (as MAP27's main way out does). The tests: MAP=MAP34 MODE=1, 3..7 tools/smoke.sh.
 map MAP34 "Borrowed Time"
 {
 	next = "MAP28"

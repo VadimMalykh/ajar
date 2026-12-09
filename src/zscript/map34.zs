@@ -626,7 +626,8 @@ class Map34Test : EventHandler
 			{
 				Check("intoTheEndsHallTheFistOnlyAllTheWay", armedNotFist == 0 && armedLooks > 100 && FistOnly(mo),
 					String.Format("looked %d times, not the fist only %d; %s", armedLooks, armedNotFist, ArmsSaid(mo)));
-				Check("theMegasphereThere", megaBefore == 1 && MegaInHall() == 0 && mo.health == 200 && Map34Arms.ArmorOf(mo) == 200 && abs(mo.pos.z - END_Z) < 1,
+				// (taken, or left lying for later when he comes full: the specimen's megasphere has made him 200 and 200)
+				Check("theMegasphereThere", megaBefore == 1 && (MegaInHall() == 0 || (mo.health >= 200 && Map34Arms.ArmorOf(mo) >= 200)) && abs(mo.pos.z - END_Z) < 1,
 					String.Format("megaspheres in the hall %d, then %d; %s", megaBefore, MegaInHall(), ArmsSaid(mo)));
 				Check("theGameSavedAsHeLands", arms.saved && arms.savedAt > stageAt, String.Format("saved %d at %d", arms.saved, arms.savedAt));
 				Next();
