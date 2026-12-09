@@ -118,6 +118,10 @@ import map_rig                                   # the rig lab (crew.zs, rig.zs,
 MAPS["RIG"] = map_rig                           # so that no other map's numbering moves
 import map_end                                   # the end room lab (slow.zs, spec.zs, end.zs, endtest.zs): last, so that no
 MAPS["END"] = map_end                           # other map's numbering moves
+import map_secondfix                             # MAP29 "Second Fix" (stage 0: the ground): last, so that no other map's
+MAPS["MAP29"] = map_secondfix                   # numbering moves
+import map_fitter                                # the fitter's lab (blank.zs, fitter.zs, fittertest.zs): last, so that no
+MAPS["FITTER"] = map_fitter                     # other map's numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)

@@ -1181,6 +1181,26 @@ DoomEdNums
 	20340 = AjarBlankPaint            // the blank door lab (blank.zs): a frame that paints a blank cut there
 }
 
+// The fitter's lab (tools/map_fitter.py; src/zscript/fitter.zs the rules, fittertest.zs the tests; MAP29's skeleton):
+// the fitter's patterns, where a blank is cut and nothing hangs; bays, frames fitted for one door; BLANK III; the
+// fitters' rack of door stands. MAP=FITTER ./run.sh; MAP=FITTER MODE=n tools/smoke.sh.
+map FITTER "Ajar: the fitter's lab"
+{
+	next = "FITTER"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "FitterTest"
+}
+
+DoomEdNums
+{
+	20560 = AjarPattern               // the fitter's lab (fitter.zs): a fitter's pattern (ajarmap.pattern)
+	20561 = AjarFitterStand           // ... a door stand of the fitters' rack (ajarmap.stand)
+}
+
 // The night lab (tools/map_night.py; src/zscript/night.zs the rules, nighttest.zs the tests; PLAN.md, "The night lab"):
 // lines by the clock, the bridge felled THEN, the stand. THEN the night of the 13th (its sky by a sky transfer), NOW
 // a quarter to noon. MAP=NIGHT ./run.sh; MAP=NIGHT MODE=1..7 tools/smoke.sh.
@@ -1227,7 +1247,7 @@ map QUARTER "Ajar: the quarter lab"
 // MAP25's for now. MAP=MAP28 ./run.sh; MAP=MAP28 MODE=3..6 tools/smoke.sh (map28test.zs).
 map MAP28 "Return to Depot"
 {
-	next = "MAP28"
+	next = "MAP29"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump
@@ -1236,6 +1256,28 @@ map MAP28 "Return to Depot"
 	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test", "Map28HillTest"
 	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test"
 	EventHandlers = "Map28Depot", "Map28DepotTest"        // STAGE 3: the depot (map28depot.zs, map28depottest.zs)
+}
+
+map MAP29 "Second Fix"
+{
+	next = "MAP29"
+	sky1 = "AJ7SKY", 0
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_ENS4"                 // the night of the 13th, as MAP28's (map28.zs NIGHT_MUSIC)
+	EventHandlers = "Map29", "Map29Test"      // the morning (map29.zs, stage 1); the tests (map29test.zs)
+}
+
+// MAP29 "Second Fix", stage 1: the morning (map29.zs; tools/map_secondfix.py, THE MORNING). 20570..20579 are MAP29's.
+DoomEdNums
+{
+	20570 = Map29Clock                // a clock at 23.50 until the wait, then 11.45 (args[0] 0 lit, 1 the lobby's; args[1] size %)
+	20571 = Map29Bench                // the bench: USE to wait for the morning
+	20572 = Map29Voice                // the strongroom door's words while the time lock holds it
+	20573 = Map29Leaf                 // the clocked door's leaf in door 4, shown at the turn
+	20574 = Map29Stop                 // stage 2: the stop's post in the square, its clock going with the level's
+	20575 = Map29Sheet                // stage 2: the fitters' works order over the fitters' bench (a wall sprite)
 }
 
 DoomEdNums

@@ -1399,3 +1399,97 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
                 out = ((cx > mx) - (cx < mx), (cy > my) - (cy < my))
                 places.append((move(a), move(b), out, S[si]["floor"]))
     return places
+
+
+# --- the fitter's rules (MAP29; the fitter's lab, tools/map_fitter.py, src/zscript/fitter.zs) -------------------------
+BLANKS = (14, 15, 17)       # a blank door's args[1]: BLANK I, BLANK II, BLANK III (blank.zs AjarBlank.BLANK1..3)
+PLAIN_DOOR = "plain"        # bay()'s colour for a bay fitted for a plain door (a blank cut at a pattern of no colour); the
+                            # same token in a PUZZLE's `only` (solve.py)
+BAY = 12                    # a frame's args[4] (recess only=): a bay, args[1] its colour, 0 plain (fitter.zs)
+PATTERN_T = 20560           # AjarPattern (fitter.zs): args[0] the pattern's line id, args[1] its colour (0: none)
+STAND_T = 20561             # AjarFitterStand (fitter.zs): a door stand, its tid the rail's Thing_Activate
+PATTERN_DEPTH = 8           # a pattern's recess: a slate board set into the wall, not a frame's 16 of trim
+STAND_W, STAND_NOTCH = 128, 24      # a stand's rail (gfx_night AJNSTR) and the notch behind it
+
+
+def _plate(m, a, b, side, tex):
+    """A strip of wall 32 wide, 16 past the end b (side 1) or before a (side -1) of the mouth a-b, showing `tex` (a
+    plate on plain STONE2, laid from the floor: gfx_fitter)."""
+    L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    o, k = (b, 1) if side > 0 else (a, -1)
+    p = (round(o[0] + u[0] * 16 * k), round(o[1] + u[1] * 16 * k))
+    q = (round(o[0] + u[0] * 48 * k), round(o[1] + u[1] * 48 * k))
+    p, q = (p, q) if side > 0 else (q, p)
+    m.cut(p, q)
+    m.line(p, q, mid=tex, dontpegbottom=True)
+
+
+def pattern(m, a, b, out, floor, line_id, colour=None, *, target=HOME, wall=None, plate=1, plate_tex=None, stub=STUB):
+    """A fitter's pattern (MAP29): a marked place on a wall where a blank door is cut and where nothing ever hangs.
+    a-b is its 64-wide mouth on the room's wall, `out` points into the wall. A slate board set PATTERN_DEPTH into the
+    wall, a door's outline chalked on it (gfx_fitter AJPN<c>: its portal line, as a frame's; the stub behind it as
+    any recess's), and beside it a plate (AJPNP<c>, `plate` 1: past b, -1: before a) with the colour a blank cut
+    here takes, or a bare one (colour None: the blank stays plain). An AjarPattern thing (fitter.zs) with the line's
+    id as its tid; the mouth's USE activates it. Cut, it is the blank's far side, as a frame where a blank is cut.
+    `target`: any line id the map has (the portal is emptied at load; the night room's brass frame by default).
+    `wall`: the room's wall texture, for the lintel over it (else the slate's). `plate_tex`: the plate's texture
+    instead of AJPNP<c> (a level's own wall with the same tag on it: MAP29, gfx_secondfix); `stub`: the stub that deep,
+    not STUB (MAP29: where the wall's far face is near). In a PUZZLE graph: the id in `frames` (its region) and in
+    `patterns` ({id: colour or None})."""
+    c = 0 if colour is None else colour
+    assert c in range(7), colour
+    d = PATTERN_DEPTH
+    b1 = (a[0] + out[0] * d, a[1] + out[1] * d)
+    b2 = (b[0] + out[0] * d, b[1] + out[1] * d)
+    slate = dict(wall="AJPNE", ftex="AJPNE", ctex="AJPNE")
+    m.sector([a, b, b2, b1], floor=floor, ceil=floor + DOOR_H, light=176, **slate)
+    m.sector([b1, b2, (b2[0] + out[0] * stub, b2[1] + out[1] * stub), (b1[0] + out[0] * stub, b1[1] + out[1] * stub)],
+             floor=floor, ceil=floor + DOOR_H, light=96, **slate)
+    m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=f"AJPN{c}")
+    m.line(a, b, special=130, args=(line_id,), playeruse=True, repeatspecial=True, **({"upper": wall} if wall else {}))
+    m.thing((b1[0] + b2[0]) / 2 - out[0] * 4, (b1[1] + b2[1]) / 2 - out[1] * 4, PATTERN_T, id=line_id, height=0,
+            args=(line_id, c))
+    _plate(m, a, b, plate, plate_tex or f"AJPNP{c}")
+
+
+def bay(m, a, b, out, floor, line_id, colour, *, target=HOME, plate=1, plate_tex=None, stub=None):
+    """A bay (MAP29): a frame like any other (recess()) that takes only its own door: the door of `colour` (a colour
+    door, or a blank cut at a pattern of that colour), or with PLAIN_DOOR a blank cut at a pattern of no colour; and
+    the level's way-out door (the one whose far side the brass frame HOME names), so that the level is never stuck.
+    No blank is cut in it. Its frame's args[4] is BAY, args[1] the colour (0 plain); beside it a brass plate
+    (gfx_fitter AJBAY<c>, `plate`, `plate_tex` and `stub` as pattern()). In a PUZZLE graph: `only={id: (colour or
+    "plain", the way-out door)}`."""
+    c = 0 if colour == PLAIN_DOOR else colour
+    assert c in range(7) and (c or colour == PLAIN_DOOR), colour
+    recess(m, a, b, out, floor, line_id, target, home=c, only=BAY, stub=stub)
+    _plate(m, a, b, plate, plate_tex or f"AJBAY{c}")
+
+
+def stand(m, a, b, out, floor, tid, *, ceil, **look):
+    """A door stand (the fitters' rack, MAP29; as night.zs's NightStand, MAP28's door rest): a-b is its rail, STAND_W
+    long, on the room's wall, `out` points into the wall, where a notch STAND_NOTCH deep is made (a sector with
+    `ceil` and `look`, the room's textures). USE at the rail, or at the door on it, puts the door carried there, takes
+    it, or swaps the two (fitter.zs AjarFitterStand). In a PUZZLE graph: `stands={tid: region}`."""
+    n1 = (a[0] + out[0] * STAND_NOTCH, a[1] + out[1] * STAND_NOTCH)
+    n2 = (b[0] + out[0] * STAND_NOTCH, b[1] + out[1] * STAND_NOTCH)
+    m.sector([a, b, n2, n1], floor=floor, ceil=ceil, **look)
+    m.line(a, b, mid="AJNSTR", blocking=True, dontpegbottom=True, midboth=True, special=130, args=(tid,),
+           playeruse=True, repeatspecial=True)
+    import math
+    m.thing((a[0] + b[0]) / 2 - out[0] * 6, (a[1] + b[1]) / 2 - out[1] * 6, STAND_T, id=tid,
+            angle=int(math.degrees(math.atan2(-out[1], -out[0]))) % 360)
+
+
+def rack(m, a, b, out, floor, tids, *, ceil, **look):
+    """A rack of stands side by side along the wall a-b, as many as `tids`, evenly spaced (stand())."""
+    L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+    n = len(tids)
+    gap = (L - STAND_W * n) / (n + 1)
+    assert gap >= 16, "the wall is too short for the rack"
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    for i, tid in enumerate(tids):
+        s = gap + i * (STAND_W + gap)
+        p = (round(a[0] + u[0] * s), round(a[1] + u[1] * s))
+        q = (round(p[0] + u[0] * STAND_W), round(p[1] + u[1] * STAND_W))
+        stand(m, p, q, out, floor, tid, ceil=ceil, **look)
