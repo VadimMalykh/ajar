@@ -662,7 +662,9 @@ builds it:
 
 ### MAP32 "Double Shift"
 
-- **C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").
+- ~~**C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").~~
+  Built 2026-12-09 (task `map32-beams`): "MAP32: the roof beams (built 2026-12-09)", at the end. Room 4's are four
+  at a pitch of 352, not about 280 (its side walls leave no even set nearer). **Not seen by Vadim.**
 
 ### MAP33 "Third Person"
 
@@ -876,7 +878,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    company, the left-handed bath as a room of play: built 2026-12-02, its second version); MAP21's three (the lift car as a bridge, bones, the company
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the one-way glass, the one-way circuit: built 2026-12-04, with its cells; the bus at the stop was built with them
-   and taken out the same day, Vadim: no need for it, see "MAP23: the bus taken out"); MAP25's cut theatre rooms (built 2026-12-02); MAP32's roof beams;
+   and taken out the same day, Vadim: no need for it, see "MAP23: the bus taken out"); MAP25's cut theatre rooms (built 2026-12-02); MAP32's roof beams (built 2026-12-09);
    MAP33's Pair behind bars; the keys on the automap of 21 to 25 (built 2026-12-03: "Keys on the automap by time"). Where a map has a B
    item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
@@ -50530,3 +50532,55 @@ meet too. In "Owed", MAP34.
 and the hall's time doors are shut. One who walks back in and steps off F into the pit has no way out. It needs
 a choice (W shut behind him once he is clear of it, or a drop behind W as every room has at its way in). In
 "Owed", MAP34.
+
+## MAP32: the roof beams (built 2026-12-09)
+
+The C item of "Owed": steel beams across the open roofs of room 3's hall and room 4's range, so the sky over
+them is a roof's frame and not a hole. Built by Claude (task `map32-beams`), no puzzle, fight or rule changed.
+
+**What they are.** A beam is a sector of the room under it (the same floor, flats, light, tags, zone and role),
+with only a lower ceiling: steel (AJZKP) underneath, the sky open between the beams. The room's ceiling stays
+in the sector as `d_beam` (kept, never written), and works32 reads a room's height, its wall lamps, its door
+glow and its sky by it: so nothing of the look moved. The long faces carry a riveted girder, two new pictures
+drawn by `gfx_works.girder()` (AJZGD48 for the hall's 48, AJZGD32 for the range's 32), added after every other
+picture of the package. Under a beam the walls' pictures keep their line (the offset by the beam's depth). A beam
+ends in the walls, the lintel and the slabs or pillars (they win: they rise through it to the sky).
+- **Room 3's hall** (x 5000..6536, y 0..768, floor 0, sky 320): four beams north-south, 32 wide, at x 5320,
+  5608, 5896, 6184 (HX + 320, 608, 896, 1184), underside 272, from the south wall to the lintel. As given:
+  none moved. The east one stands over box 3's glass, whose upper is plain; none is over the shutter, the
+  window or a wall lamp. The west one's east side is slab 1's east face, the east one's west side slab 2's west
+  face, so they meet the slabs flush.
+- **Room 4's range** (x 7200..7712, y 0..1400, floor F4 = -96, sky F4 + 256): four beams east-west, 32 wide,
+  centred at y 160, 512, 864, 1216, underside F4 + 224 (32 deep), wall to wall. **Moved from the brief:** four
+  at a pitch of 352, not four or five at about 280. The range's side walls hold the lobby's mouth, the case,
+  time door 1 with its glow (W 368..496), the steel door (E 420..484), time door 2 with its glow (E 528..656),
+  the doorways (720..848), the lamps (1024..1152), the windows (1268..1364) and the wind plates; no even set
+  at about 280 leaves them all whole. The first beam stands over the lobby's mouth and the case's glass (both
+  with a plain upper), the second just touches the glows' ends without cutting them. No pillar is under one.
+- map_secret2 asserts it all: the hall's beams symmetric and off the wing's shutter and window, the range's
+  even and off the pillars, no beam end on a doorway, window, time door's glow or the steel door, and every
+  kind in the fights under the beams' undersides (room 3's below 272, room 4's below 224, no cacodemon there).
+
+**Checked** on a full build of the worktree into scratch (main at 0ff983d as before):
+- The package: 5610 files then 5612, the two girders the only new names, at the end of the look's list; the
+  old names in their order. Only `maps/MAP32.wad`, `zscript/map32.zs` and `zscript/time.zs` differ; the 70
+  other maps' wads byte for byte the same; proofs.json and puzzle26.json the same (MAP32 has no proof).
+- MAP32's map: things 345, the same; sectors 249 then 319 (36 beam sectors, 30 sectors of the room cut by
+  them); lines 1019 then 1169 (120 of the beams, 6 new lines inside a slab between its two pieces); no line's
+  flags, special or id changed (48 with a special or id at both times); the 21 tag areas the same; 16 x offsets
+  changed, all on wall pieces cut at a beam's end, by world alignment. works32's prints and signs, TEXTURES and
+  GLDEFS the same; the generator's prints the same but the sector count.
+- mapcheck 13 problems and thingcheck 11, the same lists as main's (none new).
+- MAP32 smoke on the package, every check the same name and value as on main's package (main.pk3 of 0ff983d),
+  no script error or warning: MODE 2 1 (56 shots), 3 77 of MAP32's own and `levelExited` (the run's two more
+  are MAP16's first tics, `caseIsThere` and `baronOnTheGalleryAtTheStart`, reached before the timeout this
+  time), 4 7, 5 27, 6 0 (6 shots), 7 34, 8 6, 9 8, 10 34, 11 43: failed 0. MODE 20 (the played fight) 3 and 1
+  failed, `won3=0`, as on main's own package: not this task's.
+- MODE 12 (new, `smoke_MAP32_12.cfg`, map32.zs `BeamViews32`): fourteen views of the two rooms, the fights'
+  monsters hidden and stopped. Looked at by Claude, each beside the same view on main's map: the girders read
+  as steel against the stars; the walls, lamps, signs, glass and doors as before; nothing missing or plain.
+  The one line in time.zs is MODE 12's dispatch beside MODE 2 to 11 and 20 (only `ajar_autotest 12` on MAP32
+  runs it).
+
+**Not tested:** a beam within reach. The undersides are 272 over the hall's floor and 224 over the range's,
+the slabs and pillars rise to the sky, so none is reachable on foot; no test flies to one. **Not seen by Vadim.**
