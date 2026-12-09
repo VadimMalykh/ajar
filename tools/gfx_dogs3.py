@@ -194,8 +194,10 @@ def passage_wall(w, then):
                 rust_run(w, c, 93, 22, RUST, 0.45, 1)
 
 
-def hall_wall(w, then):
-    """The harness room's hall: tar to 48, whitewash, an oak peg rail at 116..124, its pegs every 16."""
+def hall_wall(w, then, panel=False):
+    """The harness room's hall: tar to 48, whitewash, an oak peg rail at 116..124, its pegs every 16. `panel`
+    (the house bigger: the bone room's secret, a panel beside the largest case that opens by USE): the same wall
+    with a door's hairline seams in it (columns 1 and 62, up to 132), no pegs on it, a finger hole."""
     def fn(x, z):
         if z <= 48:
             return tar(x, z, then, 41)
@@ -212,15 +214,38 @@ def hall_wall(w, then):
     w.fill(w.z0, w.bot, fn)
     for c in range(w.w):
         xw = (w.shift + c) % 64
-        if xw % 16 == 8 and (then or h32(xw, 3, 46) < 0.5):
+        if xw % 16 == 8 and (then or h32(xw, 3, 46) < 0.5) and not panel:
             col = shade(OAK, 1.15) if then else (120, 110, 94)
             w.rect(c - 1, 116, c + 2, 112, col)
             w.at(c - 1, 112, shade(col, 0.6))
+    if panel:
+        seam(w, 1, 62, 132)
+        for c in range(w.w):
+            if (w.shift + c) % 64 in (55, 56):
+                w.rect(c, 68, c + 1, 62, (30, 28, 26))                  # the finger hole
 
 
-def pens_wall(w, then):
+def seam(w, x1, x2, top):
+    """A door's outline cut in a wall: hairline dark seams at columns x1 and x2 (of 64) from the floor to `top`
+    and across at `top`, each with a lit edge beside it."""
+    for c in range(w.w):
+        xw = (w.shift + c) % 64
+        if xw in (x1, x2):
+            w.rect(c, top, c + 1, w.bot, (24, 22, 20))
+        elif xw in (x1 + 1, x2 - 1):
+            for z in range(int(w.bot) + 1, top):
+                p = w.get(c, z)
+                if p:
+                    w.at(c, z, shade(p, 1.12))
+        if x1 <= xw <= x2:
+            w.rect(c, top + 1, c + 1, top, (24, 22, 20))
+
+
+def pens_wall(w, then, panel=False):
     """An iron kicking plate to 12, creosoted upright boards to 96, a capping rail to 102, whitewash above.
-    NOW: the plate rusted, the boards grey and rotted through at the foot, here and there one gone to the brick."""
+    NOW: the plate rusted, the boards grey and rotted through at the foot, here and there one gone to the brick.
+    `panel` (the house bigger: the surgery's drug cupboard, a secret that opens by USE): the boarding with a door's
+    seams in it up to 112, a small iron keyhole plate, no board gone."""
     def fn(x, z):
         if z <= 12:
             c = iron(x, z, then, 21)
@@ -230,7 +255,7 @@ def pens_wall(w, then):
         if z <= 96:
             c = boards_v(x, z, then, 22)
             if not then:
-                if h32(x // 8, 5, 23) < 0.1:
+                if h32(x // 8, 5, 23) < 0.1 and not panel:
                     return raw_brick(x, z, 24)                       # a board gone
                 c = wood_now(mix(c, PEN_N, 0.6), x, z, 25, 34, 12)
             return c
@@ -246,6 +271,13 @@ def pens_wall(w, then):
     for c in range(w.w):
         if (w.shift + c) % 16 == 8:
             w.at(c, 6, IRON_HI if then else (150, 100, 64))         # the plate's bolts
+    if panel:
+        seam(w, 2, 61, 112)
+        for c in range(w.w):
+            if (w.shift + c) % 64 in (50, 51, 52, 53):
+                w.rect(c, 66, c + 1, 58, IRON if then else (112, 80, 58))     # the keyhole plate
+            if (w.shift + c) % 64 == 51:
+                w.rect(c, 64, c + 2, 60, (8, 8, 8))
 
 
 def ledge_face(w, then):
@@ -1062,9 +1094,231 @@ def p_card(w, spec, then):
     name_slate(w, run, then, top, 1, 1, 430, pad=3, gap=3)
 
 
+# === the bone room's cases (the house bigger, NOW only): the institute's collection, mounted bones on a dark
+# board at the back of a niche behind its pane; a card under each. What was led away is bones now. ================
+BAIZE = (34, 44, 38)              # the cases' backboard: green baize, dark
+BAIZE_N = (52, 60, 54)
+BONE = (228, 216, 186)
+BONE_N = (204, 192, 162)          # yellowed, dusty
+CARD = (222, 210, 172)
+CARD_N = (190, 180, 150)
+
+
+def backboard(w, then, seed):
+    """The case's back: baize, the nap's grain, a dark border; NOW faded, dust at the foot."""
+    base = BAIZE if then else BAIZE_N
+    for c in range(w.w):
+        for z in range(int(w.bot) + 1, int(w.z0) + 1):
+            col = jt(base, c // 2, z // 3, seed, 0.06)
+            if not then:
+                col = mix(col, (120, 112, 96), 0.35 * max(0, 1 - (z - w.bot) / 18))
+                col = mix(col, (90, 92, 84), 0.12 * h32(c // 9, z // 9, seed + 1))
+            w.at(c, z, col)
+    w.frame(0, int(w.z0), w.w, int(w.bot), (12, 14, 12), 2)
+
+
+def bone(w, c1, z1, c2, z2, then, t=2, knob=1.6):
+    """One bone: a shaft `t` thick with a knob at each end, its shadow down and right on the baize."""
+    col = BONE if then else BONE_N
+    sh = (14, 18, 16)
+    w.line(c1 + 1, z1 - 1, c2 + 1, z2 - 1, sh, t)
+    w.disc(c1 + 1.5, z1 - 0.5, knob, sh)
+    w.disc(c2 + 1.5, z2 - 0.5, knob, sh)
+    w.line(c1, z1, c2, z2, col, t)
+    w.disc(c1 + 0.5, z1 + 0.5, knob, shade(col, 1.04))
+    w.disc(c2 + 0.5, z2 + 0.5, knob, shade(col, 1.04))
+
+
+def skull(w, cx, cz, r, then, horns=0, jaw=True, snout=0):
+    """A skull facing the viewer or (snout != 0) in profile, snout that way: the cranium, the sockets, teeth;
+    `horns` their length."""
+    col = BONE if then else BONE_N
+    w.disc(cx + 1, cz - 1, r, (14, 18, 16))
+    w.disc(cx, cz, r, col)
+    if snout:
+        for i in range(int(r * 1.4)):
+            w.disc(cx + snout * (r * 0.6 + i * 0.7), cz - r * 0.35 - i * 0.12, r * 0.55, col)
+        w.disc(cx + snout * r * 0.35, cz + r * 0.1, r * 0.28, (20, 18, 16))                 # the socket
+        tip = cx + snout * (r * 0.6 + r * 1.4 * 0.7)
+        for k in range(int(r)):
+            w.at(cx + snout * (r * 0.3 + k * 0.9), cz - r * 0.85, (30, 26, 22))            # the jaw's line
+            if k % 2 == 0:
+                w.at(cx + snout * (r * 0.3 + k * 0.9), cz - r * 0.75, shade(col, 1.08))     # teeth
+        if jaw:
+            bone(w, cx - snout * r * 0.2, cz - r * 0.9, tip, cz - r * 1.1, then, 2, 1.2)
+    else:
+        for dx in (-1, 1):
+            w.disc(cx + dx * r * 0.4, cz + r * 0.05, r * 0.27, (20, 18, 16))
+        w.rect(cx - 1, cz - r * 0.3, cx + 1, cz - r * 0.5, (36, 30, 26))                    # the nose
+        w.rect(cx - r * 0.55, cz - r * 0.6, cx + r * 0.55, cz - r * 0.95, col)
+        for k in range(int(-r * 0.5), int(r * 0.5) + 1, 2):
+            w.at(cx + k, cz - r * 0.75, (40, 34, 28))                                       # between the teeth
+    for dx in ((-1, 1) if horns and not snout else (-snout,) if horns else ()):
+        hx, hz = cx + dx * r * 0.6, cz + r * 0.6
+        for i in range(int(horns)):
+            f = i / max(1, horns)
+            w.disc(hx + dx * (i * 0.5 + 2 * f * f * horns * 0.3), hz + i * 0.8, max(0.8, r * 0.3 * (1 - f)),
+                   shade(col, 0.9))
+
+
+def card(w, lines, cx, ztop, then):
+    """The card under a specimen: cream, black capitals, a pin each side."""
+    tw = max(text_width(s) for s in lines)
+    c1, c2 = int(cx - tw // 2 - 3), int(cx + (tw + 1) // 2 + 3)
+    zbot = ztop - 6 * len(lines) - 4
+    w.rect(c1 + 1, ztop - 1, c2 + 1, zbot - 1, (14, 18, 16))
+    w.rect(c1, ztop, c2, zbot, CARD if then else CARD_N)
+    z = ztop - 3
+    for s in lines:
+        w.centre(s, cx, z, (30, 26, 22) if then else (64, 58, 50))
+        z -= 6
+    for c in (c1 + 1, c2 - 2):
+        w.at(c, ztop - 1, IRON_HI)
+
+
+def stand(w, cx, zfoot, ztop, then):
+    """An iron stand: a rod up from a foot plate."""
+    col = IRON if then else (92, 70, 54)
+    w.rect(cx - 6, zfoot + 2, cx + 7, zfoot, col)
+    w.rect(cx, ztop, cx + 2, zfoot, col)
+
+
+def quadruped(w, cx, zfoot, size, then, beast, seed):
+    """A mounted four-footed skeleton in profile, head to the left: legs, the spine's arch, ribs hung from it,
+    the skull; a demon's heavy and hunched, a hound's long with a tail."""
+    s = size
+    r = random.Random(seed)
+    hip, sho = (cx + 0.55 * s, zfoot + 0.62 * s), (cx - 0.45 * s, zfoot + (0.72 if beast == "demon" else 0.62) * s)
+    stand(w, cx, zfoot - 2, (hip[1] + sho[1]) / 2 - 2, then)
+    for (x, z), back in ((hip, 1), (sho, -1)):                          # the legs, far and near
+        for dx in (-0.06 * s, 0.06 * s):
+            knee = (x + dx + back * 0.12 * s, z - 0.32 * s)
+            foot = (x + dx - back * 0.02 * s, zfoot + 1)
+            bone(w, x + dx, z, *knee, then, 2)
+            bone(w, *knee, *foot, then, 2)
+            bone(w, foot[0], foot[1], foot[0] - 0.08 * s, foot[1], then, 1, 1.0)
+    n = 14
+    pts = []
+    for i in range(n + 1):                                              # the spine: an arch from hip to shoulder
+        f = i / n
+        x = hip[0] + (sho[0] - hip[0]) * f
+        z = hip[1] + (sho[1] - hip[1]) * f + math.sin(f * math.pi) * (0.14 if beast == "demon" else 0.08) * s
+        pts.append((x, z))
+    for (x1, z1), (x2, z2) in zip(pts, pts[1:]):
+        bone(w, x1, z1, x2, z2, then, 2, 1.4)
+    for i in range(3, n - 1):                                           # the ribs
+        x, z = pts[i]
+        depth = math.sin((i - 2) / (n - 3) * math.pi) * (0.36 if beast == "demon" else 0.26) * s
+        w.line(x + 1, z - 1, x - 0.06 * s + 1, z - depth - 1, (14, 18, 16), 1)
+        w.line(x, z, x - 0.06 * s, z - depth, BONE if then else BONE_N, 1)
+    bone(w, hip[0] - 0.08 * s, hip[1] + 0.04 * s, hip[0] + 0.12 * s, hip[1] - 0.1 * s, then, 3, 2)   # the pelvis
+    if beast == "hound":                                                # the tail
+        x, z = hip
+        for i in range(8):
+            nx, nz = x + 0.05 * s, z - 0.03 * s + 0.01 * s * i
+            bone(w, x, z, nx, nz, then, 1, 0.9)
+            x, z = nx, nz
+    hr = (0.2 if beast == "demon" else 0.13) * s
+    neck = pts[-1]
+    head = (neck[0] - 0.22 * s, neck[1] + (0.02 if beast == "demon" else 0.1) * s)
+    bone(w, neck[0], neck[1], head[0] + hr * 0.4, head[1], then, 2)
+    skull(w, head[0], head[1], hr, then, horns=int(0.1 * s) if beast == "demon" else 0, snout=-1)
+
+
+def biped(w, cx, zfoot, size, then, beast, seed):
+    """A mounted skeleton standing up: legs, pelvis, spine, ribcage, arms down at its sides, the skull; a
+    knight's and a baron's horned, an imp's spined at the shoulders."""
+    s = size
+    col = BONE if then else BONE_N
+    pel = (cx, zfoot + 0.45 * s)
+    neck = (cx, zfoot + 0.86 * s)
+    stand(w, cx + 0.22 * s, zfoot - 2, pel[1], then)
+    for dx in (-1, 1):
+        knee = (cx + dx * 0.1 * s, zfoot + 0.24 * s)
+        foot = (cx + dx * 0.12 * s, zfoot + 1)
+        bone(w, cx + dx * 0.07 * s, pel[1], *knee, then, 3 if beast != "imp" else 2)
+        bone(w, *knee, *foot, then, 2)
+        bone(w, foot[0], foot[1], foot[0] + dx * 0.08 * s, foot[1], then, 1, 1.0)
+    bone(w, cx - 0.12 * s, pel[1] + 0.03 * s, cx + 0.12 * s, pel[1] + 0.03 * s, then, 3, 2)     # the pelvis
+    bone(w, *pel, *neck, then, 2, 1.4)                                  # the spine
+    top, ribs = neck[1] - 0.04 * s, 7 if beast != "imp" else 5
+    for k in range(ribs):                                               # the ribcage
+        z = top - k * 0.035 * s
+        half = (0.17 - 0.012 * k) * s
+        for dx in (-1, 1):
+            w.line(cx + 1, z - 1, cx + dx * half + 1, z - 0.04 * s - 1, (14, 18, 16), 1)
+            w.line(cx, z, cx + dx * half, z - 0.04 * s, col, 1)
+    sh = 0.2 * s
+    for dx in (-1, 1):                                                  # the arms
+        shoulder = (cx + dx * sh, neck[1] - 0.02 * s)
+        elbow = (cx + dx * (sh + 0.04 * s), neck[1] - 0.24 * s)
+        hand = (cx + dx * (sh + 0.02 * s), neck[1] - 0.44 * s)
+        bone(w, cx, neck[1] - 0.01 * s, *shoulder, then, 2)
+        bone(w, *shoulder, *elbow, then, 2)
+        bone(w, *elbow, *hand, then, 2)
+        for f in (-1, 0, 1):
+            w.line(hand[0], hand[1], hand[0] + f * 0.025 * s + dx * 0.01 * s, hand[1] - 0.06 * s, col, 1)
+        if beast == "imp":
+            for k in range(3):
+                w.line(shoulder[0], shoulder[1] + k * 2, shoulder[0] + dx * 0.05 * s, shoulder[1] + 0.06 * s + k * 2,
+                       col, 1)
+    hr = 0.08 * s
+    skull(w, cx, neck[1] + hr * 1.1, hr, then, horns=int(0.16 * s) if beast in ("knight", "baron") else 0)
+
+
+def specimen_frame(w, then, seed, spec):
+    backboard(w, then, seed)
+    lo, hi = int(w.bot), int(w.z0)
+    return lo, hi
+
+
+def p_bones(w, spec, then):
+    """A case with one mounted skeleton (spec["beast"]: demon, hound, knight, imp) and its card."""
+    lo, hi = specimen_frame(w, then, 501 + 7 * spec.get("seed", 0), spec)
+    beast = spec.get("beast", "demon")
+    foot = lo + 18
+    if beast in ("demon", "hound"):
+        quadruped(w, w.w * 0.58, foot, min(w.w * 0.5, (hi - foot) * 0.95), then, beast, spec.get("seed", 0))
+    else:
+        biped(w, w.w / 2 - 14, foot, (hi - foot) * 0.84, then, beast, spec.get("seed", 0))
+    card(w, spec["label"], w.w - 4 - max(text_width(s) for s in spec["label"]) // 2 - 3, lo + 6 * len(spec["label"]) + 7,
+         then)
+
+
+def p_skulls(w, spec, then):
+    """A case of skulls on two oak shelves, a card on the lower one."""
+    lo, hi = specimen_frame(w, then, 531 + 7 * spec.get("seed", 0), spec)
+    r = random.Random(spec.get("seed", 0) * 17 + 3)
+    shelves = (lo + 10, lo + (hi - lo) // 2 + 4)
+    for z in shelves:
+        w.rect(3, z, w.w - 3, z - 3, OAK if then else (138, 126, 106))
+        w.rect(3, z - 3, w.w - 3, z - 5, (14, 18, 16))
+    for k, z in enumerate(shelves):
+        n = 4 if spec.get("small") else 3
+        for i in range(n):
+            if k == 0 and i == n - 1:
+                continue                                                # the card's place
+            cx = (i + 0.5) * (w.w - 8) / n + 4
+            rad = r.uniform(6, 9) if not spec.get("small") else r.uniform(4.5, 6.5)
+            kind = r.choice(("front", "front", "side", "horn"))
+            skull(w, cx, z + rad + 1, rad, then, horns=int(rad) if kind == "horn" else 0,
+                  snout=(r.choice((-1, 1)) if kind == "side" else 0))
+    card(w, spec["label"], w.w - 4 - max(text_width(s) for s in spec["label"]) // 2 - 3, shelves[0] + 15, then)
+
+
+def p_bigbones(w, spec, then):
+    """The largest case, at the bone room's north end: a baron's skeleton standing, horned, its card at its
+    foot."""
+    lo, hi = specimen_frame(w, then, 561, spec)
+    foot = lo + 16
+    biped(w, w.w / 2, foot, (hi - foot) * 0.86, then, "baron", 9)
+    card(w, spec["label"], w.w - 8 - max(text_width(s) for s in spec["label"]) // 2 - 3, lo + 6 * len(spec["label"]) + 7,
+         then)
+
+
 PICTURES = {"shelter": p_shelter, "house": p_house, "plan": p_plan, "gate": p_gate, "hatch": p_hatch,
             "lever": p_lever, "rules": p_rules, "weigh": p_weigh, "glass": p_glass, "keepers": p_keepers,
-            "board": p_board, "card": p_card}
+            "board": p_board, "card": p_card, "bones": p_bones, "skulls": p_skulls, "bigbones": p_bigbones}
 
 
 # === sprites ======================================================================================================

@@ -111,6 +111,10 @@ PICTURES = {
     "keepers": "KEEPERS ONLY over a turnstile, passage's side (lines; z: the turnstile's head)",
     "board": "a run's name board on its wall (run: a key of RUNS; the look says what the animals are)",
     "card": "the small board by a run's hatch (run)",
+    # the house bigger (NOW only; look 3 paints them, the other looks borrow its painters)
+    "bones": "a bone room's case: one mounted skeleton (beast: demon, hound, knight, imp) and its card (label)",
+    "skulls": "a bone room's case: skulls on two shelves and a card (label; small)",
+    "bigbones": "the bone room's largest case: a baron's skeleton standing (label)",
 }
 
 # what each run holds: the name boards' matter (each look shows what it takes the animals for)
@@ -270,7 +274,10 @@ def wall_image(look, spec, w=None, H=None, z0=None, shift=0):
     """The wall texture of `spec` (its slot, time and parameters), or a piece of it w wide for a picture."""
     W = spec["W"]
     out = Wall(w or W, H or spec["H"], spec["z0"] if z0 is None else z0, shift, W)
-    look.WALLS[spec["slot"]](out, spec["then"], **spec["params"])
+    painter = look.WALLS[spec["slot"]]
+    import inspect
+    known = inspect.signature(painter).parameters      # (a variant only some looks paint, the panels: dropped)
+    painter(out, spec["then"], **{k: v for k, v in spec["params"].items() if k in known})
     return out
 
 
@@ -281,7 +288,11 @@ def picture(look, spec, base_look):
         w = wall_image(base_look, b, spec["w"], spec["H"], spec["z0"], spec["shift"])
     else:
         w = Wall(spec["w"], spec["H"], spec["z0"])
-    look.PICTURES[spec["pic"]](w, spec, spec["then"])
+    if spec["pic"] in look.PICTURES:
+        look.PICTURES[spec["pic"]](w, spec, spec["then"])
+    else:                                       # (the bone room's cases: look 3's painters in the other looks)
+        import gfx_dogs3
+        gfx_dogs3.PICTURES[spec["pic"]](w, spec, spec["then"])
     return w
 
 

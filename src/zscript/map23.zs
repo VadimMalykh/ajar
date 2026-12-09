@@ -283,6 +283,10 @@ class AjarSleepingDogs : EventHandler
 	const OFF = -8192;
 	bool saidLain, saidNotDead, saidAnother;
 	int woke;                  // (the tests) the big one woken by the passage
+	const BONE_REVS = 2319;    // the house bigger: the revenants among the bone room's cases, dormant (exhibits)
+	const PRIZE = 2320;        // ... until its prize (a backpack, before the largest case) is taken
+	bool exhibitsWoke;
+	int exhibitsWokeAt;
 
 	static AjarSleepingDogs Get() { return AjarSleepingDogs(EventHandler.Find("AjarSleepingDogs")); }
 	static bool Here() { return level.mapname ~== "MAP23"; }
@@ -358,6 +362,36 @@ class AjarSleepingDogs : EventHandler
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info said at t=%d: %s", level.maptime, s);
 	}
 
+	// --- the bone room's exhibits (the house bigger; tools/map_sleepingdogs.py, BONE_REVS): revenants that stand
+	// among the cases dormant (they neither move nor take harm) until the room's prize is taken, then come for him
+	static bool PrizeThere()
+	{
+		let it = level.CreateActorIterator(PRIZE);
+		Actor a;
+		while (a = it.Next()) { let inv = Inventory(a); if (!inv || (!inv.owner && inv.bSpecial)) return true; }
+		return false;
+	}
+	void Exhibits(Actor mo)
+	{
+		if (exhibitsWoke || !mo || level.maptime % 5 || PrizeThere()) return;
+		exhibitsWoke = true;
+		exhibitsWokeAt = level.maptime;
+		let it = level.CreateActorIterator(BONE_REVS);
+		Actor a;
+		while (a = it.Next())
+		{
+			if (a.health <= 0) continue;
+			a.bDormant = false;
+			a.bAmbush = false;
+			a.target = mo;
+			a.movedir = 8;
+			a.movecount = 0;
+			if (a.SeeState) a.SetState(a.SeeState);
+			a.A_StartSound(a.SeeSound, CHAN_VOICE);
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the exhibits woken at t=%d", level.maptime);
+	}
+
 	void Another()
 	{
 		if (saidAnother) return;
@@ -393,6 +427,7 @@ class AjarSleepingDogs : EventHandler
 			while (s = AjarKennelScales(si.Next())) if (s.Holds()) { saidLain = true; Say("It has lain there for forty years."); break; }
 		}
 		let mo = players[consoleplayer].mo;
+		Exhibits(mo);
 		Turnstiles(mo, th);
 		if (!mo || !th.when.InThen(mo.pos.xy)) return;
 		double y = mo.pos.y - OFF;
@@ -438,6 +473,12 @@ class AjarSleepingDogs : EventHandler
 //     the wrong way, with RED in hand and without; the round walked with RED in hand (in west, the prizes, the
 //     secret, out east)
 //   7 views of the third version (tools/smoke_MAP23_7.cfg shoots every 70 tics; two a view, as 4)
+//   9 views of the house bigger (tools/smoke_MAP23_9.cfg; two a view, as 4): every new place from where a player
+//     first sees it, the cupboard and the panel opened, THEN the run's north wall shuttered
+//   10 the round of the house bigger (tools/smoke_MAP23_10.cfg quits once through): hall, north passage, lecture room
+//     (up the tiers), surgery (the drug cupboard: a secret), bone room (the exhibits dormant until the prize is taken;
+//     the panel beside the largest case: a secret), gallery (its windows: a shot and sight through, nobody), the
+//     kennels' run by the gallery's doorway, the hall
 //   8 the row's fights, as the kennel lab's MODE 8 part D (tools/smoke_MAP23_8.cfg quits when through): a mancubus
 //     in pen 2, a hell knight in pen 3 (asleep, deaf, facing east), three demons in pen 1 (its gate shut), the player
 //     held at the west hatch's mouth (health 100000, no god mode); at t 0 the noise of a shot, the demons set on him.
@@ -623,12 +664,12 @@ class SleepingDogsTest : EventHandler
 	}
 	int CountAlive(int tid) { Array<Actor> l; Of(tid, l); return l.Size(); }
 	// ordinary company out of the way (every tic of MODE 1 and 4: the ambushes too); the specimens and guards kept
-	void ClearOrdinary()
+	void ClearOrdinary(bool keepExhibits = false)
 	{
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		Array<Actor> gone;
-		while (a = Actor(it.Next())) if (a.bIsMonster && !AjarSleepingDogs.Specimen(a)) gone.Push(a);
+		while (a = Actor(it.Next())) if (a.bIsMonster && !AjarSleepingDogs.Specimen(a) && !(keepExhibits && a.tid == AjarSleepingDogs.BONE_REVS && a.health > 0)) gone.Push(a);
 		for (int i = 0; i < gone.Size(); i++) { gone[i].Destroy(); cleared++; }
 	}
 	int cleared;
@@ -702,12 +743,15 @@ class SleepingDogsTest : EventHandler
 			AjarKennelScales s;
 			while (s = AjarKennelScales(si.Next())) if (s.args[1] == 1000) sc2 = s;
 			if (mode != 3) mo.player.cheats |= CF_GODMODE;
-			if (mode == 4 || mode == 5 || mode == 7) mo.player.cheats |= CF_NOTARGET;
+			if (mode == 4 || mode == 5 || mode == 7 || mode == 9) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("clocked %d shadow %d red %d blue %d; scales %d %d; monsters to kill %d", clocked != null, shadow != null, red != null, blue != null, sc1 != null, sc2 != null, level.total_monsters));
 		}
 		if (mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 7 || (mode == 8 && tic == 1)) ClearOrdinary();
+		if (mode == 9 || mode == 10) ClearOrdinary(true);       // (the bone room's exhibits kept: they are part of it)
 		cur = 0;
 		if (mode == 1) Walk(mo);
+		else if (mode == 9) Views9(mo);
+		else if (mode == 10) Round(mo);
 		else if (mode == 6) Row(mo);
 		else if (mode == 7) Views3(mo);
 		else if (mode == 8) Fights(mo);
@@ -716,7 +760,7 @@ class SleepingDogsTest : EventHandler
 		else if (mode == 4) Views(mo);
 		else if (mode == 5) { Tour(mo); return; }
 		Drive(mo);
-		if (tic % 140 == 0 && mode != 4 && mode != 7) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 140 == 0 && mode != 4 && mode != 7 && mode != 9) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST sleepingDogsDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -2404,6 +2448,193 @@ class SleepingDogsTest : EventHandler
 		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews3=1"); Next(); }
 	}
 
+	// === MODE=9: views of the house bigger (two a view, as MODE=4; tools/smoke_MAP23_9.cfg) =========================
+	// Each new place from where a player first sees it; the cupboard and the panel opened by USE; THEN the run's north
+	// wall shuttered. The bone room's exhibits are kept (they stand among the cases); the rest of NOW's company cleared.
+	void UseAt(Actor mo, string what, double x, double y, double ang, double vx, double vy, double vang, double pitch = 0)
+	{
+		if (S()) { Pose(mo, x, y, ang); PressUse(mo); Info(String.Format("view %d: (opening)", viewN++)); Next(); }
+		if (S()) Wait(139);         // (a cycle of two shots, as a view: the views keep their phase)
+		V(mo, what, vx, vy, vang, pitch);
+	}
+	void Views9(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		V(mo, "NOW the hall's east half from the old hall: the piers", 560, 900, 0);
+		V(mo, "NOW the visitors' desk by the front door, from the door", 330, 620, 150);
+		V(mo, "NOW the north passage from the hall's north-east corner", 1088, 1120, 90);
+		V(mo, "NOW the lecture room from the passage's mouth: the tiers, the aisle", 1088, 1520, 140);
+		V(mo, "NOW the lecture room from the top tier: the lectern, the board", 900, 1860, 260, 10);
+		V(mo, "NOW the surgery from the lecture room's aisle, through its doorway", 620, 1680, 180);
+		V(mo, "NOW the surgery: the table, the cabinets, the drug cupboard's panel", 450, 1600, 125);
+		V(mo, "NOW the drug cupboard's panel close", 288, 1824, 90);
+		UseAt(mo, "NOW the drug cupboard open: the berserk pack, the medikits", 288, 1840, 90, 288, 1836, 90, 6);
+		V(mo, "NOW the corridor west from the surgery", 40, 1680, 180);
+		V(mo, "NOW the bone room from its east door: the cases, the exhibits among them", -410, 1680, 165);
+		V(mo, "NOW the bone room's north end: the largest case, the prize before it, the panel", -720, 1700, 90);
+		V(mo, "NOW a case close: the demon's bones (west wall)", -900, 1600, 185, 4);
+		V(mo, "NOW the east case close: the knight's bones", -520, 1856, 0, 4);
+		V(mo, "NOW the south wall's cases", -560, 1660, 270, 6);
+		V(mo, "NOW the panel beside the largest case, close", -544, 1880, 90);
+		UseAt(mo, "NOW the panel open: the room behind the largest case", -544, 1900, 90, -544, 1904, 100, 4);
+		V(mo, "NOW the room behind the largest case: the green armour, the shells", -500, 2048, 180, 6);
+		V(mo, "NOW the gallery's corridor from the bone room", -848, 1540, 270);
+		V(mo, "NOW the gallery from its east end: the windows onto the run", -170, 1300, 180);
+		V(mo, "NOW the run through a window, from the gallery", -592, 1280, 270, 4);
+		V(mo, "NOW the kennels' run's north wall: the gallery's windows and its doorway", -500, 1010, 90);
+		V(mo, "THEN the kennels' run's north wall: the windows and the doorway shuttered", -500, 1010 + OFF, 90);
+		V(mo, "NOW the kennels' name board, east of the gallery's doorway", -96, 1100, 90, -10);
+		V(mo, "NOW the stalls' run from its old north end, the new length beyond", 1280, 1400, 90);
+		V(mo, "THEN the stalls' run from the pad, the new length beyond", 1280, 1420 + OFF, 90);
+		V(mo, "NOW the hall's east half from the opening to the stalls' run", 1128, 1088, 200);
+		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews9=1"); Next(); }
+	}
+
+	// === MODE=10: the round of the house bigger (tools/smoke_MAP23_10.cfg quits once it is through) ===================
+	// Walked from the hall: the north passage, the lecture room (up its tiers), the surgery (the drug cupboard opened
+	// by USE: a secret), the bone room (its exhibits dormant and untouched by shots until the prize is taken, then
+	// awake; the panel beside the largest case opened by USE: a secret), the gallery (its windows let a shot and sight
+	// through and no body), the kennels' run by the gallery's doorway, the hall. The rest of NOW's company cleared.
+	Actor exhibit;
+	Vector3 exhibitAt, shotFrom;
+	int secretsAt;
+	Array<Actor> exhibits;
+	bool ExhibitsAre(bool dormant)
+	{
+		Of(AjarSleepingDogs.BONE_REVS, exhibits);
+		if (!exhibits.Size()) return false;
+		for (int i = 0; i < exhibits.Size(); i++) if (exhibits[i].bDormant != dormant) return false;
+		return true;
+	}
+	void Round(Actor mo)
+	{
+		if (S()) Wait(2);
+		if (S())
+		{
+			Check("fourSecretsInTheLevel", level.total_secrets == 4, String.Format("%d secrets", level.total_secrets));
+			Check("exhibitsDormantAtTheStart", ExhibitsAre(true), String.Format("%d exhibits", exhibits.Size()));
+			Check("prizeThere", AjarSleepingDogs.PrizeThere());
+			Put(mo, 320, 700, 90);
+		}
+		if (S()) Go(mo, 600, 1088);
+		if (S()) Go(mo, 1088, 1088);
+		if (S()) { Check("hallsEastHalf", mo.pos.x > 1000 && mo.pos.y > 1024 && mo.pos.y < 1152, Where(mo)); Next(); }
+		if (S()) Go(mo, 1088, 1300);
+		if (S()) Go(mo, 1088, 1530);
+		if (S()) { Check("lectureRoomByThePassage", mo.pos.y > 1504 && mo.pos.x > 1040, Where(mo)); Next(); }
+		if (S()) Go(mo, 900, 1860);
+		if (S()) { Check("upTheTiers", abs(mo.pos.z - 64) < 1, Where(mo)); Next(); }
+		if (S()) Go(mo, 600, 1860);
+		if (S()) Go(mo, 600, 1680);
+		if (S()) Go(mo, 450, 1680);
+		if (S()) { Check("surgeryByItsDoorway", mo.pos.x < 496 && mo.pos.y > 1632 && mo.pos.y < 1728, Where(mo)); Next(); }
+		// the drug cupboard: its panel opens by USE, the secret counted
+		if (S()) Go(mo, 420, 1832);
+		if (S()) Go(mo, 288, 1832);
+		if (S()) { secretsAt = level.found_secrets; Use(mo, 90); }
+		if (S()) Wait(50);
+		if (S()) { Check("cupboardOpens", CZ(288, 1896) > 56, String.Format("its head %.0f", CZ(288, 1896))); Next(); }
+		if (S()) Go(mo, 288, 1944);
+		if (S()) Wait(5);
+		if (S()) { Check("cupboardSecretCounted", level.found_secrets == secretsAt + 1 && mo.FindInventory("PowerStrength") != null, String.Format("secrets %d of %d; berserk %d; %s", level.found_secrets, level.total_secrets, mo.FindInventory("PowerStrength") != null, Where(mo))); Next(); }
+		if (S()) Go(mo, 288, 1832);
+		if (S()) Go(mo, 160, 1832);
+		if (S()) Go(mo, 120, 1680);
+		if (S()) Go(mo, 40, 1680);
+		if (S()) Go(mo, -420, 1680);
+		if (S()) { Check("boneRoomByItsCorridor", mo.pos.x < -400 && mo.pos.y > 1504, Where(mo)); Next(); }
+		// the exhibits: dormant, a shot does them no harm; the prize taken wakes them
+		if (S())
+		{
+			ExhibitsAre(true);
+			exhibit = exhibits.Size() ? exhibits[0] : null;
+			int before = exhibit ? exhibit.health : -1;
+			if (exhibit) { exhibitAt = exhibit.pos; shotFrom = mo.pos; mo.angle = mo.AngleTo(exhibit); mo.LineAttack(mo.angle, 4096, 0, 100, 'Hitscan', "BulletPuff"); }
+			Check("exhibitUnharmedWhileDormant", exhibit && exhibit.health == before && exhibit.bDormant, exhibit ? String.Format("health %d of %d at %s", exhibit.health, before, Where(exhibit)) : "none");
+			Next();
+		}
+		if (S()) Go(mo, -720, 1820);
+		if (S()) { Check("exhibitsStillDormantBeforeThePrize", ExhibitsAre(true) && !AjarSleepingDogs.Get().exhibitsWoke); Next(); }
+		if (S()) Go(mo, -720, 1900);
+		if (S()) Wait(12);
+		if (S())
+		{
+			let sh = mo.FindInventory("Shell");
+			Check("prizeTaken", !AjarSleepingDogs.PrizeThere() && sh && sh.MaxAmount > 50, String.Format("shells to %d", sh ? sh.MaxAmount : -1));
+			bool awake = ExhibitsAre(false);
+			for (int i = 0; i < exhibits.Size(); i++) if (exhibits[i].target != mo) awake = false;
+			Check("exhibitsWakeWithThePrize", awake, String.Format("%d exhibits; woke at t=%d", exhibits.Size(), AjarSleepingDogs.Get().exhibitsWokeAt));
+			// the same shot as at the start, from the same place, now hurts it (so the first did reach it)
+			if (exhibit && exhibit.health > 0)
+			{
+				Vector3 was = mo.pos;
+				int before = exhibit.health;
+				exhibit.SetOrigin(exhibitAt, false);
+				exhibit.vel = (0, 0, 0);
+				mo.SetOrigin(shotFrom, false);
+				mo.angle = mo.AngleTo(exhibit);
+				mo.LineAttack(mo.angle, 4096, 0, 100, 'Hitscan', "BulletPuff");
+				Check("theSameShotHurtsItAwake", exhibit.health < before, String.Format("health %d of %d", exhibit.health, before));
+				mo.SetOrigin(was, false);
+			}
+			for (int i = 0; i < exhibits.Size(); i++) Kill(exhibits[i], mo);
+			Next();
+		}
+		// the panel beside the largest case: opens by USE, the room behind it a secret
+		if (S()) Go(mo, -544, 1920);
+		if (S()) { secretsAt = level.found_secrets; Use(mo, 90); }
+		if (S()) Wait(50);
+		if (S()) { Check("panelOpens", CZ(-544, 1960) > 56, String.Format("its head %.0f", CZ(-544, 1960))); Next(); }
+		if (S()) Go(mo, -544, 1976);
+		if (S()) Go(mo, -544, 2016);
+		if (S()) Go(mo, -680, 2040);
+		if (S()) Wait(5);
+		if (S()) { Check("behindTheLargestCaseCounted", level.found_secrets == secretsAt + 1 && mo.CountInv("BasicArmor") >= 100, String.Format("secrets %d of %d; armour %d; %s", level.found_secrets, level.total_secrets, mo.CountInv("BasicArmor"), Where(mo))); Next(); }
+		if (S()) Go(mo, -544, 2016);
+		if (S()) Go(mo, -544, 1976);
+		if (S()) Go(mo, -544, 1900);
+		if (S()) Go(mo, -848, 1620);
+		if (S()) Go(mo, -848, 1430);
+		if (S()) Go(mo, -784, 1290);
+		if (S()) { Check("galleryByItsCorridor", mo.pos.y > 1232 && mo.pos.y < 1360, Where(mo)); Next(); }
+		// the windows: a shot through, sight through, nobody through (the player pushed at one; a monster's move)
+		if (S())
+		{
+			Pose(mo, -784, 1260, 270);
+			// the player at the west window shoots a zombie in the run; an imp at the middle window looks at another
+			// and tries to walk through
+			let z = Actor.Spawn("ZombieMan", (-784, 1100, FZ(-784, 1100)));
+			let z2 = Actor.Spawn("ZombieMan", (-592, 1100, FZ(-592, 1100)));
+			let imp = Actor.Spawn("DoomImp", (-592, 1290, FZ(-592, 1290)));
+			int before = z ? z.health : -1;
+			mo.LineAttack(270, 4096, 0, 10, 'Hitscan', "BulletPuff");
+			Check("aShotThroughTheWindow", z && z.health < before, z ? String.Format("health %d of %d", z.health, before) : "none");
+			Check("sightThroughTheWindow", imp && z2 && imp.CheckSight(z2, SF_IGNOREVISIBILITY), "");
+			for (int k = 0; imp && k < 16; k++) if (!imp.TryMove((imp.pos.x, imp.pos.y - 8), 0)) break;     // (in steps: a line is met)
+			Check("noMonsterThroughTheWindow", imp && imp.pos.y > 1232, imp ? Where(imp) : "none");
+			if (z) z.Destroy();
+			if (z2) z2.Destroy();
+			if (imp) imp.Destroy();
+			Next();
+		}
+		if (S()) Push(mo, 270, 70);
+		if (S()) { Check("noPlayerThroughTheWindow", mo.pos.y > 1232, Where(mo)); Next(); }
+		// out by the gallery's doorway into the kennels' run, and back to the hall
+		if (S()) Go(mo, -224, 1290);
+		if (S()) Go(mo, -224, 1150);
+		if (S()) { Check("intoTheRunByTheGallerysDoorway", mo.pos.y < 1216 && mo.pos.y > 960 && !InThen(mo), Where(mo)); Next(); }
+		if (S()) Go(mo, -60, 1120);
+		if (S()) Go(mo, 120, 1120);
+		if (S())
+		{
+			Check("roundClosedInTheHall", mo.pos.x > 0 && mo.pos.y > 592 && mo.pos.y < 1216 && !InThen(mo), Where(mo));
+			Check("bothNewSecretsFound", level.found_secrets == 2, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			let c = CVar.FindCVar("ajar_done");
+			if (c) c.SetInt(1);
+			Done();
+		}
+	}
+
 	// === MODE=5: the tour of the look board (tools/dogs23.py; tools/board23_shots.sh, whose header numbers the
 	// shots) ============================================================================================================
 	// A camera of its own (AjarTourCam23) at each view for 70 tics from tic 20 (tools/smoke_MAP23_5.cfg shoots every
@@ -2443,7 +2674,7 @@ class SleepingDogsTest : EventHandler
 		-1030, 1088, 0, -8, 0,     // plates 6: KEEPERS ONLY (kennels)
 		1530, 1376, 180, -8, 0,    // plates 6: KEEPERS ONLY (stalls)
 		208, 1610, 270, -8, 1,     // plates 6: KEEPERS ONLY (isolation)
-		-480, 1056, 90, -12, 0,    // plates 7: the kennels' name board
+		-96, 1100, 90, -12, 0,     // plates 7: the kennels' name board (east of the gallery's doorway since the house is bigger)
 		1248, 1024, 0, -12, 0,     // plates 7: the stalls' name board
 		480, 1440, 270, -12, 0,    // plates 7: the isolation run's name board
 		752, 288, 0, -12, 0,       // plates 7: the big run's name board
