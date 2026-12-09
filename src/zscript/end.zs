@@ -15,13 +15,67 @@
 //  * AjarEndMark (20463): a latch's letter painted large on a wall (a wall sprite, its bottom at the thing's height):
 //    args[0] 0, 1, 2 the letter A, B, C; 3 an arrow pointing right (as the wall is seen); args[1] its size in
 //    percent (0: 100; 100 is 50 across).
-//  * AjarEndRevenant (20462): Doom's revenant that stands where it is put (speed 0): caged behind a screen, it turns,
-//    sees down its slot and fires; with steps it could not take in its cage it would never fire (A_Chase, as the
-//    specimen's cyberdemon: spec.zs).
+//  * AjarEndRevenant (20462): Doom's revenant whose every missile follows (AjarEndTracer), standing where it is put
+//    (speed 0): caged behind a screen, it turns, sees down its slot and fires; with steps it could not take in its
+//    cage it would never fire (A_Chase, as the specimen's cyberdemon: spec.zs).
 
 class AjarEndRevenant : Revenant
 {
 	Default { Speed 0; }
+	States
+	{
+	Missile:                    // Doom's, but its missile is AjarEndTracer (one that always follows)
+		SKEL J 0 BRIGHT A_FaceTarget;
+		SKEL J 10 BRIGHT A_FaceTarget;
+		SKEL K 10 A_EndSkelMissile;
+		SKEL K 10 A_FaceTarget;
+		Goto See;
+	}
+	// Doom's A_SkelMissile with AjarEndTracer
+	void A_EndSkelMissile()
+	{
+		if (target == null) return;
+		A_FaceTarget();
+		AddZ(16);
+		Actor missile = SpawnMissile(target, "AjarEndTracer");
+		AddZ(-16);
+		if (missile != null)
+		{
+			missile.SetOrigin(missile.Vec3Offset(missile.Vel.X, missile.Vel.Y, 0.), false);
+			missile.tracer = target;
+		}
+	}
+}
+
+// The end Revenant's missile: Doom's tracer (its speed, turn, smoke, damage, its first tics made random) that always
+// follows. Doom's turns (and smokes) only on its calls of A_Tracer that fall on a tic that is a multiple of 4: with
+// its calls 2 tics apart, a missile whose calls fall on even tics turns on every other call, one whose calls fall on
+// odd tics never, by the tic it was fired on. This one turns on every other call by its own count of calls (the
+// first, the third, ...), whatever the tic: the path of Doom's that follows. Its calls are made on its own tics, so
+// in the slow zone (which slows it as any missile) it turns on the same steps of its path as at full speed.
+class AjarEndTracer : RevenantTracer
+{
+	int calls;
+	States
+	{
+	Spawn:
+		FATB AB 2 BRIGHT A_EndTracer;
+		Loop;
+	}
+	void A_EndTracer()
+	{
+		if (calls++ % 2) return;
+		// the rest Doom's A_Tracer
+		SpawnPuff("BulletPuff", pos, angle, angle, 3);
+		Actor smoke = Spawn("RevenantTracerSmoke", Vec3Offset(-Vel.X, -Vel.Y, 0.), ALLOW_REPLACE);
+		if (smoke != null)
+		{
+			smoke.Vel.Z = 1.;
+			smoke.tics -= random[Tracer](0, 3);
+			if (smoke.tics < 1) smoke.tics = 1;
+		}
+		A_Tracer2(16.875);
+	}
 }
 
 // Doom's Cyberdemon that fires on time: whenever it has him in sight and is free to. Doom's skips beats twice over:

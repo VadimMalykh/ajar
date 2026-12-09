@@ -15,6 +15,7 @@
 //   4 the solution by script, ten runs (point 4)
 //   5 a save and a load in the middle of it (tools/smoke_END_5.cfg) (point 5)
 //   6 the Cyberdemon's beat: the gaps between its rockets at him standing in its sight for 60 s
+//   7 the Revenant's missile follows: twenty fired at him, every one turns after him
 
 class EndTest : EventHandler
 {
@@ -370,6 +371,7 @@ class EndTest : EventHandler
 		else if (mode == 4) { debugAside = true; if (tic % 35 == 0 && cyber && cyber.target != mo) Info(String.Format("the Cyberdemon's target: %s", cyber.target ? cyber.target.GetClassName() : 'none')); if (tr && tr.bMissile) trLast = String.Format("last seen flying at (%.0f,%.0f) angle %.0f", tr.pos.x, tr.pos.y, tr.angle); Solution(mo); }
 		else if (mode == 5) Saved(mo);
 		else if (mode == 6) Steady(mo);
+		else if (mode == 7) Follows(mo);
 		Drive(mo);
 	}
 
@@ -1001,6 +1003,126 @@ class EndTest : EventHandler
 			Done();
 		}
 		else if (!firstAt6 && tic > 35 * 30) { Check("cyberFiresOnTime", false, "no rocket in 30 s"); Done(); }
+	}
+
+	// === MODE=7: the Revenant's missile follows, every one: twenty fired at him (made to fire) as he stands in the lane
+	// at (640, 360); when one is out of the slot (y 470) he runs 72 aside, east and west in turn; 40 tics later it has
+	// turned after him (10 degrees or more, to his side) ======================================================
+	const FOLLOW_N = 20;
+	int ph7, at7, n7, turned7, from7;
+	Actor m7;
+	double ang7;
+	Vector2 to7;
+	string turns7;
+	void Follows(Actor mo)
+	{
+		if (tic == 2)
+		{
+			Keep(false, true);
+			mo.player.cheats |= CF_GODMODE;
+			turns7 = "";
+		}
+		if (tic < 3 || ph7 == 99) return;
+		int since = level.maptime - at7;
+		if (ph7 == 0)
+		{
+			Pose(mo, 640, 360, 90);
+			Keys();
+			from7 = spawned.Size();
+			Attack(rev, mo);
+			ph7 = 1; at7 = level.maptime;
+		}
+		else if (ph7 == 1)
+		{
+			int i = Nth("AjarEndTracer", from7, rev);
+			if (i >= 0) { m7 = spawned[i]; ph7 = 2; at7 = level.maptime; }
+			else if (since > 35 * 20) { Info("no missile in 20 s: made to fire again"); ph7 = 0; }
+		}
+		else if (ph7 == 2)
+		{
+			if (!m7 || !m7.bMissile) { Info(String.Format("missile %d burst before it was out of the slot", n7)); ph7 = 0; return; }
+			if (m7.pos.y > 470) return;
+			ang7 = m7.angle;
+			to7 = (640 + (n7 % 2 ? -72 : 72), 360);
+			ph7 = 3; at7 = level.maptime;
+		}
+		else if (ph7 == 3)
+		{
+			MoveTo(mo, to7, RUNKEY, 6);
+			bool gone = !m7 || !m7.bMissile;
+			if (since < 40 && !gone) return;
+			double turn = gone ? 0. : Actor.deltaangle(ang7, m7.angle);
+			bool ok = !gone && turn * (to7.x > 640 ? 1 : -1) >= 10;
+			if (ok) turned7++;
+			turns7 = turns7 .. String.Format(" %.0f", turn);
+			Info(String.Format("missile %d: he ran %s; it turned %.1f degrees in %d tics%s", n7, to7.x > 640 ? "east" : "west", turn, since, gone ? " (burst first)" : ""));
+			if (m7) m7.Destroy();
+			n7++;
+			ph7 = 0;
+			if (n7 == FOLLOW_N)
+			{
+				Check("everyMissileFollows", turned7 == FOLLOW_N, String.Format("%d of %d turned after him (degrees in 40 tics, his side positive:%s)", turned7, FOLLOW_N, turns7));
+				ph7 = 10; n7++;
+				Keep(false, false);
+				Pose(mo, 900, 150, 90);
+			}
+		}
+		else if (ph7 >= 10) Paths(mo);
+	}
+	// ... and slowed it flies the path it flies at full speed, step by step: flown from (300, 300) east, after him
+	// standing at (900, 150), with the zone off and on, fired on a tic that is a multiple of 4 and on the tic after
+	// (Doom's would follow on the one and fly straight on the other; this one follows on both)
+	Array<double> pathX, pathY, pathV;
+	Array<double> refX, refY, refV;
+	int pathPhase, pathRun, pathsSame;
+	string pathsSaid;
+	Actor pathShot;
+	Vector3 pathLast;
+	void Paths(Actor mo)
+	{
+		Pose(mo, 900, 150, 90);
+		if (ph7 == 10)                  // fire, when the clock is right
+		{
+			bool off = pathRun % 2 == 0;
+			if ((level.maptime - pathPhase) % 4 != 0) return;
+			zone.SetOff(off);
+			pathX.Clear(); pathY.Clear(); pathV.Clear();
+			pathShot = Shoot("AjarEndTracer", null, 300, 300, 40, 0, mo);
+			pathLast = pathShot.pos;
+			ph7 = 11; at7 = level.maptime;
+			return;
+		}
+		// each step it makes
+		if (pathShot && pathShot.bMissile && pathShot.pos != pathLast)
+		{
+			pathX.Push(pathShot.pos.x); pathY.Push(pathShot.pos.y); pathV.Push(pathShot.vel.Length());
+			pathLast = pathShot.pos;
+		}
+		if (pathShot && pathShot.bMissile && level.maptime - at7 < 600) return;
+		bool off = pathRun % 2 == 0;
+		if (off) { refX.Move(pathX); refY.Move(pathY); refV.Move(pathV); }
+		else
+		{
+			int n = min(refX.Size(), pathX.Size()), same = 0;
+			for (; same < n; same++)
+				if ((refX[same] - pathX[same], refY[same] - pathY[same]).Length() > 0.01 || abs(refV[same] - pathV[same]) > 0.01) break;
+			bool ok = n > 20 && same == n && refX.Size() == pathX.Size();
+			if (ok) pathsSame++;
+			double ex = pathX.Size() ? pathX[pathX.Size() - 1] : 0, ey = pathY.Size() ? pathY[pathY.Size() - 1] : 0;
+			pathsSaid = pathsSaid .. String.Format("%sfired on a tic %d after a multiple of 4: %d steps off, %d on, the same %d, ending at (%.0f,%.0f)", pathsSaid != "" ? "; " : "", pathPhase % 4, refX.Size(), pathX.Size(), same, ex, ey);
+		}
+		if (pathShot) pathShot.Destroy();
+		zone.SetOff(false);
+		pathRun++;
+		if (pathRun == 2) pathPhase = level.maptime + 1 - level.maptime % 4;       // the second pair one tic after a multiple of 4
+		if (pathRun == 4)
+		{
+			Check("followsTheSamePathSlowed", pathsSame == 2, pathsSaid);
+			Done();
+			ph7 = 99;
+			return;
+		}
+		ph7 = 10;
 	}
 
 	int loaded5At, cAt5;
