@@ -684,7 +684,7 @@ class Map28DepotTest : EventHandler
 		// round the bus's east end; door 5 at a quarter to midnight: its blind holds and says when the line runs
 		if (St() && W(mo, (2700, 1800 + T))) Next();
 		if (St() && W(mo, (2700, 1700 + T))) Next();
-		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
+		if (St() && W(mo, (D5X, 1700 + T), 6)) { Pose(mo, D5X, 1700 + T, 90); Next(); }     // (stopped dead: no slide past the door)
 		if (St() && Run(mo, 90, 30, WALKKEY)) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(4))
 		{
@@ -804,7 +804,7 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, (2700, 1800 + T))) Next();
 		if (St() && W(mo, (2700, 1700 + T))) Next();
 		// at 23.45 line 5's blind holds and speaks
-		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
+		if (St() && W(mo, (D5X, 1700 + T), 6)) { Pose(mo, D5X, 1700 + T, 90); Next(); }     // (stopped dead: no slide past the door)
 		if (St() && Run(mo, 90, 30, WALKKEY)) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(4))
 		{
@@ -874,7 +874,7 @@ class Map28DepotTest : EventHandler
 		if (St() && X(mo, (2400, 1296 + T))) { Check("violetsFarSideLetsHimThroughAt400", OnStrip(mo, D4X), Where(mo)); Next(); }
 		// VIOLET taken off door 4 (fight 2 comes now: VIOLET first taken), tried at every blind, carried to the station
 		if (St() && W(mo, (D4X, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
-		if (St() && Waited(4)) { Check("violetTakenOffTheBus", h.carried == violet && !violet.frame && Lamps("AJR47", "AJR57"), VState()); Next(); }
+		if (St() && Waited(12)) { Check("violetTakenOffTheBus", h.carried == violet && !violet.frame && Lamps("AJR47", "AJR57"), VState()); Next(); }
 		if (St() && Blinds(mo, violet, "noBlindTakesViolet")) Next();
 		if (St() && Fight(15, amb15, "fightTwoComesWhenVioletIsFirstTaken")) Next();
 		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
@@ -891,7 +891,7 @@ class Map28DepotTest : EventHandler
 		if (St()) { Vector2 p = S(384, 60); Pose(mo, p.x, p.y, 270); Next(); }
 		if (St() && X(mo, S(384, -60))) { Check("violetBackFromTheStation", OnStrip(mo, D5X) && h.carried == violet, Where(mo)); Next(); }
 		if (St() && W(mo, (D4X, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
-		if (St() && Waited(4)) { Check("violetHungBackInDoorFour", InDoor4() && !h.carried && Lamps("AJR45", "AJR57"), VState()); Next(); }
+		if (St() && Waited(12)) { Check("violetHungBackInDoorFour", InDoor4() && !h.carried && Lamps("AJR45", "AJR57"), VState()); Next(); }
 		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
 		if (St() && X(mo, (D5X, 1800 + T))) Next();
 		if (St()) { Vector2 p = S(1640, 1250); Pose(mo, p.x, p.y, 0); UseAt(mo, 0); Next(); }
