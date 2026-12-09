@@ -287,6 +287,7 @@ map MAP08 "Closing Time"
 map MAP09 "Putting You Through"
 {
 	next = "MAP10"
+	EventHandlers = "FuseStoreTest"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump
