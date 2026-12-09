@@ -7,7 +7,7 @@
 //     squeeze, the bolt drawn from the post, in by the goods door, out with the clocked door, the hall's frames
 //     (dressing), the machine, the way out; STAGE 2 (Hill): on through the transit house's north door, the stop, PORTERS'
 //     bay (the clocked door in 123, the shutter NOW down, the clock stopped, through to NOW), out on the knoll, the deck,
-//     frame 104, the lever, the west steps, over the wreck, the low road past x 1056 (one tunnel); STAGE 3: from there
+//     frame 104, the blasting box, the west steps, over the wreck, the low road past x 1056 (one tunnel); STAGE 3: from there
 //     map28depottest.zs's MODE 9 walk goes on with the door he carries (Map28DepotTest.whole): the drop, the halt, 125,
 //     the ruin, 106, YELLOW, the yard, the stand, the wicket, the lane (levelExited); its checks are counted here
 //   4 arranged, ten runs each: BLUE in f1 across the mancubus's row, BLUE in f2 across the rocket; the baron turns
@@ -309,7 +309,7 @@ class Map28Test : EventHandler
 			Check("goodsDoorsShut", !GoodsOpen(OFF) && !GoodsOpen(SY), String.Format("13th open %d, 15th open %d", GoodsOpen(OFF), GoodsOpen(SY)));
 			Check("roomDoorOpenWhileRigEmpty", Map28Rig.Open(OFF) && Map28Rig.Open(SY), String.Format("head the 13th %.1f, the 15th %.1f", Map28Rig.HeadAt(OFF), Map28Rig.HeadAt(SY)));
 			afterCompany = Alive(AjarThen.T_AFTER);
-			Check("afterHasItsCompany", afterCompany >= 6 && afterCompany <= 8 && Alive(AjarThen.T_THEN) == 0, String.Format("%d alive AFTER at skill %d, %d on the 13th", afterCompany, G_SkillPropertyInt(SKILLP_ACSReturn), Alive(AjarThen.T_THEN)));
+			Check("afterHasItsCompany", afterCompany >= (G_SkillPropertyInt(SKILLP_ACSReturn) >= 2 ? 20 : 10) && afterCompany <= 20 && Alive(AjarThen.T_THEN) == 0, String.Format("%d alive AFTER at skill %d, %d on the 13th", afterCompany, G_SkillPropertyInt(SKILLP_ACSReturn), Alive(AjarThen.T_THEN)));
 			heldAtStart = still.heldNow;
 			Check("castHeldFromTheStart", CastHeld() == CastThere() && CastThere() >= 12 && ShotsHeld() == ShotsThere() && ShotsThere() == 7 && still.heldNow == CastThere() + ShotsThere(),
 				String.Format("cast %d of %d held, shots %d of %d; ", CastHeld(), CastThere(), ShotsHeld(), ShotsThere()) .. StillSaid());
@@ -320,10 +320,16 @@ class Map28Test : EventHandler
 		if (St() && W(mo, HL(210, 304, AY))) Next();
 		if (St() && W(mo, HL(300, 230, AY))) Next();
 		if (St() && W(mo, HL(512, 230, AY))) Next();
-		if (St() && W(mo, HL(512, 286, AY), 6)) Next();
+		if (St() && W(mo, HL(512, 286, AY), 6))
+		{
+			// MAP28's music (2026-12-08): AJM_ENF4 where Doom's company is (AFTER, the 15th, NOW), AJM_ENS4 on the 13th
+			Check("musicAfter", TimeOf(mo) == AjarThen.T_AFTER && th.musicPlaying == "AJM_ENF4", "playing " .. th.musicPlaying);
+			Next();
+		}
 		if (St() && X(mo, HL(512, 420, AY)))
 		{
 			Check("throughTheLeaf", TimeOf(mo) == AjarThen.T_SIDE && InBox(mo, HX(464), HY(200, SY), HX(560), HY(345, SY)), Where(mo));
+			Check("musicOnTheFifteenth", th.musicPlaying == "AJM_ENF4", "playing " .. th.musicPlaying);
 			Check("armedAfter", mo.FindInventory("Shotgun") != null || mo.FindInventory("Chaingun") != null, String.Format("shotgun %d, chaingun %d, rocket launcher %d",
 				mo.FindInventory("Shotgun") != null, mo.FindInventory("Chaingun") != null, mo.FindInventory("RocketLauncher") != null));
 			Next();
@@ -427,6 +433,7 @@ class Map28Test : EventHandler
 		if (St() && X(mo, (1760, 4352 + SY)))
 		{
 			Check("throughTheRigToTheThirteenth", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1392, 4224 + OFF, 1680, 4480 + OFF), Where(mo));
+			Check("musicOnTheThirteenth", th.musicPlaying == "AJM_ENS4", "playing " .. th.musicPlaying);
 			Next();
 		}
 		if (St()) { Aim(mo, (1200, 4352 + OFF)); Keys(WALKKEY); if (Waited(70)) { Keys(); Check("cannotLeaveTheRoomWhileTheLeafHangs", mo.pos.x > 1392 && Map28Rig.Shut(OFF) && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); } }
@@ -501,7 +508,7 @@ class Map28Test : EventHandler
 
 	// --- STAGE 2 (map28hilltest.zs has the hill's own modes, 7 and 8): the walk on from the covered way, over the hill -----
 	// the transit house's north door, the stop, the clocked door through PORTERS' bay to NOW (the shutter NOW down, then
-	// up once the clock is stopped), out on the knoll, the deck, frame 104 to THEN, the lever, the west steps, the wreck,
+	// up once the clock is stopped), out on the knoll, the deck, frame 104 to THEN, the blasting box, the west steps, the wreck,
 	// the low road, one tunnel past x 1056 into stage 3's, where MODE 9's walk takes over (map28depottest.zs)
 	const HOUSE_X1 = -448;
 	const HOUSE_X2 = -64;
@@ -531,7 +538,8 @@ class Map28Test : EventHandler
 			if (!Waited(1)) Kill(AjarThen.T_NOW, 1056);     // (NOW's company on the hill: the walk is not a fight; the depot's is MODE 9's walk's)
 			mo.angle = 0;
 			Keys(WALKKEY);
-			if (Waited(40)) { Keys(); Check("shutterNowStopsHimAtTheLeaf", TimeOf(mo) == AjarThen.T_THEN && mo.pos.x > -48 && mo.pos.x < -16, Where(mo)); Next(); }
+			if (Waited(40)) { Keys(); Check("shutterNowStopsHimAtTheLeaf", TimeOf(mo) == AjarThen.T_THEN && mo.pos.x > -48 && mo.pos.x < -16
+				&& h.said == "Forty years on, PORTERS is shut:\nthe clock there stands at 11.45.", Where(mo) .. "; said: " .. h.said); Next(); }
 		}
 		if (St() && W(mo, (-96, 3152 + OFF), 6)) Next();
 		// the clock stopped: NOW shows 23.45, the shutter NOW goes up
@@ -549,6 +557,7 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (-120, 3152), 8))
 		{
 			Check("throughTheBayIntoTheHouseNow", TimeOf(mo) == AjarThen.T_NOW && InHouse(mo, 0), Where(mo));
+			Check("musicNowAfterTheBay", th.musicPlaying == "AJM_ENF4", "playing " .. th.musicPlaying);
 			Next();
 		}
 		if (St() && W(mo, (-90, 3152), 5)) Next();
@@ -568,13 +577,14 @@ class Map28Test : EventHandler
 		if (St() && W(mo, (72, 2336 + OFF), 6)) { Check("throughTheStumpThen", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 32, 2272 + OFF, 96, 2400 + OFF), Where(mo)); Next(); }
 		if (St()) { UseAt(mo, 180); Next(); }
 		if (St() && Waited(1)) { Check("clockedDownIn124", h.carried == clocked && !clocked.frame, Doors()); Next(); }
-		// the lever beside it fells the bridge, at both times
-		if (St() && W(mo, (64, 2384 + OFF), 5)) Next();
+		// the blasting box beside it (Vadim, 2026-12-08: the bridge is blown, not levered): its plunger fells the bridge,
+		// at both times (the charges go off half a second after the push)
+		if (St() && W(mo, (76, 2384 + OFF), 5)) Next();
 		if (St()) { UseAt(mo, 180); Next(); }
-		if (St() && Waited(70))
+		if (St() && Waited(90))
 		{
 			Check("theBridgeIsDown", Said("goes down") && abs(DeckFloor(OFF) + 120) < 1 && abs(DeckFloor(0) + 120) < 1,
-				String.Format("deck THEN %.1f NOW %.1f; said: %s", DeckFloor(OFF), DeckFloor(0), h.said));
+				String.Format("deck THEN %.1f NOW %.1f; health %d; said: %s", DeckFloor(OFF), DeckFloor(0), mo.health, h.said));
 			Next();
 		}
 		// the hillside west to the steps, down into the ravine, east over the wreck, the low road
@@ -796,8 +806,8 @@ class Map28Test : EventHandler
 		if (St() && Waited(2))
 		{
 			Check("afterMonsterHeldAsItComes", demon && TimeOf(demon) == AjarThen.T_SIDE && still.IsHeld(demon) && !demon.bSolid && !demon.bShootable, Where(demon) .. String.Format(" after %d tics; ", tic - stepAt) .. StillSaid());
-			// (stage 2 adds the porters' store THEN, MAP07's cave: AFTER's one and that one)
-			Check("oneSecret", level.total_secrets == 3, String.Format("%d secrets (the megasphere AFTER, the porters' store, the night shelter)", level.total_secrets));
+			// (the porters' store THEN, MAP07's cave; the night shelter THEN. The megasphere AFTER is no secret since 2026-12-08)
+			Check("twoSecrets", level.total_secrets == 2, String.Format("%d secrets (the porters' store, the night shelter)", level.total_secrets));
 			Done();
 			Next();
 		}

@@ -47,7 +47,7 @@ struct AjarSight play
 		// Level, at half its height; a floating monster, which can come down
 		// or up to the opening, looks at the middle of it.
 		double pitch = 0;
-		if (who.bFloat)
+		if (who.bFloat || AjarHatch.HatchLine(src))     // (a hung hatch door: its opening is from SILL to TOP, hatch.zs)
 		{
 			Vector2 c = who.pos.xy + d * at;
 			Vector2 near = c - d.Unit() * 4;
@@ -296,7 +296,7 @@ class AjarThief : AjarWorker
 		pack.bInvisible = !alive || !loot;
 		if (alive && loot)
 		{
-			pack.sprite = AjarBlank.IsBlank(loot) ? AjarBlank.Sprite(loot) : GetSpriteIndex(spr[loot.Colour()]);     // (a cut blank: blank.zs)
+			pack.sprite = AjarBlank.IsBlank(loot) ? AjarBlank.Sprite(loot) : AjarHatch.IsHatch(loot) ? AjarHatch.Sprite(loot) : GetSpriteIndex(spr[loot.Colour()]);     // (a cut blank: blank.zs; the hatch door: hatch.zs)
 			pack.SetOrigin((pos.xy - AngleToVector(angle, 7), pos.z + 6), true);
 		}
 		eyes.bInvisible = !alive || !cam || abs(DeltaAngle(angle, AngleTo(cam))) > 50;
@@ -346,7 +346,7 @@ class AjarThief : AjarWorker
 		while (f = AjarFrame(fi.Next()))
 		{
 			if (f == lastFrame || f == avoid || (f.door && f.door.Stuck())) continue;
-			if (loot && h.OldBlocker(loot, f)) continue;     // a later time has a door in it (then.zs, a door left hanging)
+			if (loot && (h.OldBlocker(loot, f) || AjarHatch.WillNot(h, loot, f))) continue;     // a later time has a door in it (then.zs, a door left hanging); a frame the hatch door will not take (hatch.zs)
 			// with a door: hang it, or swap; without: take the one that hangs there.
 			// Anything that takes a hung door down needs the player watching.
 			bool job = loot ? (!f.door || seen) : (f.door && seen);
@@ -365,7 +365,7 @@ class AjarThief : AjarWorker
 				if (!loot && d != avoid && (!own || (seen && Porters(d))) && CanReach(d.pos.xy)) leaning.Push(d);
 				continue;
 			}
-			if (d.Shut()) continue;                      // a Pair leaf hung alone is a wall
+			if (d.Shut() || AjarHatch.IsHatch(d)) continue;     // a Pair leaf hung alone is a wall; the hatch door lets no body through (hatch.zs)
 			// a hung door can be walked through from either end
 			for (int i = 0; i < 2; i++)
 			{
@@ -1143,6 +1143,7 @@ class AjarSense : Inventory
 			Line src;
 			[seen, img, src] = AjarSight.DoorImage(owner, q);
 			if (seen && (Leashed(src) || Map27.KeepsIn(owner))) seen = false;     // (MAP27: The Chasm's tenants stay in it, map27.zs)
+			if (AjarHatchEye.Through(self, seen, src, img, q)) return;     // a hung hatch door: aimed through, never led (hatch.zs)
 			// Having seen you through a door it keeps making for that door for
 			// a while: the view through an opening is lost after a step or two.
 			if (seen)

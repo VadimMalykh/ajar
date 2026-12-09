@@ -3,14 +3,21 @@
   AJNG<f>, AJNS<f>, AJNO<f>  the stop's clock at the hours the night lab has no face for, frames after its fourteen
                              (FACES_MORE; night.zs AjarNight.FACES lists the same hours in the same order): O 23.45, P 22.00
   AJNPG0, AJNQG0             the porters' hour plate (night.zs PLATES[6]): PORTERS, FIRST 22.00, LAST 5.00; THEN, NOW
-  AJ28HLV, AJ28HLVN          the bridge's lever, 32 wide, on the stump's porch wall (MAP07's AJ7A3, 128 high): the
-                             plain lever of gfx.lever cut to its plate (a switch: ANIMDEFS, added here)
+  AJ28HBA                    THEN: the barrier across the deck's south end (a mid texture, 224 by 80 at two pixels a
+                             unit: 112 by 40), striped boards on two posts, the notice: FOOTBRIDGE CONDEMNED, BLASTING
+                             ON THE 16TH, CHARGES LAID. KEEP OFF. (the Institute's notice manner, gfx_longrun.notice)
+  AJ28HBB                    ... its back, seen from the deck (set by map28hill.zs Map28Blast)
+  AJ28HBX, AJ28HBT, AJ28HWR  THEN: the blasting box's sides (a lower) and lid (a flat), the firing cable (a flat)
+  AJBP A, B                  the box's plunger (map28hill.zs Map28Plunger): up, pushed down
+  AJBW A, B                  NOW: the notice forty years on, on its fallen board (Map28Board), its face and its back
+  (the bridge's lever AJ28HLV of the first version is gone: Vadim, 2026-12-08)
   AJ28HGA                    the bridge's gate THEN, 112 by 96, a mid texture: steel bars, a cross rail, the lock box
   AJ28HWK                    (flat) the deck's wreck NOW, forty years in the ravine: rotten grey planks, gaps, moss
                              (the deck's sectors' user_wreck: night.zs NightDeck lays it when NOW's deck lands)
   AJ28HTR, AJ28HTN           the deck's sides while it stands (its parapets' `side`), THEN new timber, NOW grey: 64 by
                              168, rows 0..40 the parapet's boarding (z 40..0), 40..50 the deck's edge beam, 50..168 the
-                             trestle under it (posts on every 64 of the deck's length, cross-braces over dark)
+                             trestle under it (posts on every 64 of the deck's length, cross-braces over dark); on each
+                             post the charge tied under the beam, the cable along it (NOW rusted, slack)
   AJ28HP1, AJ28HPL, AJ28HP2  the low road's portal THEN in the ravine's east end wall (x 800): the south wall piece
                              (y 2400..2448, 48 wide), the lintel over the mouth (y 2448..2544, 96, an upper laid from
                              the ravine's sky at 512), the north piece (2544..2592, 48); 640 high, row r at z 512 - r:
@@ -20,6 +27,7 @@
   AJWSA0, AJWSB0             MAP22's fitters' stand under the tag THEN (town.zs Map22Stand: wall sprites): the night
                              lab's stand (gfx_night.stand_front, stand_side), the rail from the front, a trestle's side
 """
+import math
 import random
 
 import gfx
@@ -32,13 +40,189 @@ PORTERS = ("PORTERS", "22.00", "5.00")           # night.zs PLATES[6]
 PLATE = 6
 
 
-def lever(out, on):
-    wall = unpng(out["textures/AJ7A3.png"])
-    big = gfx.lever(wall, on, 128)
-    im = Img(32, 128)
-    for y in range(128):
-        for x in range(32):
-            im.px[y * 32 + x] = list(big.px[y * 64 + x + 16])
+# --- the bridge is blown, not levered (Vadim, 2026-12-08: "It's very non-realistic"; the blasting box) -----------------
+gfx.DIGITS.setdefault("K", ("10001", "10010", "11100", "10010", "10001"))     # (no text of the game had K or a stop)
+gfx.DIGITS.setdefault(".", ("00000", "00000", "00000", "00000", "00100"))
+NOTICE_LINES = [("FOOTBRIDGE CONDEMNED", "r"), ("BLASTING ON THE 16TH", "b"), ("CHARGES LAID. KEEP OFF.", "r")]
+RED, BLUE, CARD = (196, 36, 30), (36, 64, 140), (248, 248, 244)        # the Institute's notice (gfx_longrun.notice)
+
+
+def card(now=False, seed=2850):
+    """The notice in the Institute's manner (gfx_longrun.notice): a white card, a red rim, a blue band at the top, the
+    three lines in red, blue, red; 146 by 40 at two pixels a unit. NOW forty years on: yellowed, the ink faded, stained,
+    a corner gone, the letters there to be read with effort."""
+    r = random.Random(seed)
+    w, h = 146, 40
+    im = Img(w, h, (0, 0, 0, 0))
+    paper = (196, 184, 140) if now else CARD
+    red, blue = ((150, 96, 80), (96, 104, 124)) if now else (RED, BLUE)
+    im.rect(0, 0, w, h, paper)
+    im.frame(0, 0, w, h, red, 1)
+    im.rect(2, 2, w - 2, 4, blue)
+    for k, (line, c) in enumerate(NOTICE_LINES):
+        tw = len(line) * 6 - 1
+        text(im, line, (w - tw) // 2, 8 + k * 10, red if c == "r" else blue, 1)
+    if now:
+        for _ in range(900):                                          # the weather: stains, the ink flaking
+            x, y = r.randrange(w), r.randrange(h)
+            p = im.px[y * w + x]
+            im.set(x, y, shade(p[:3], r.uniform(0.72, 1.06)))
+        for _ in range(9):
+            x, y = r.randrange(w), r.randrange(h)
+            im.disc(x, y, r.uniform(2, 5), shade((150, 128, 90), r.uniform(0.8, 1.05)))
+        for y in range(h - 12, h):                                    # its bottom right corner torn away
+            for x in range(w - 22 + (h - y) * 2, w):
+                im.set(x, y, (0, 0, 0, 0))
+    return im
+
+
+def stripes(im, x1, y1, x2, y2, now=False):
+    """A barrier's board: red and white bands on the slant."""
+    a, b = ((150, 70, 58), (176, 170, 150)) if now else ((200, 34, 28), (240, 238, 230))
+    for y in range(y1, y2):
+        for x in range(x1, x2):
+            im.set(x, y, a if ((x + y) // 10) % 2 else b)
+    im.rect(x1, y2 - 1, x2, y2, shade(a, 0.4))
+
+
+def barrier(back=False):
+    """THEN: the striped barrier across the deck's south end (a mid texture, 112 by 40 at two pixels a unit: 224 by 80),
+    two posts, two boards, the notice card wired to them in the middle; see-through between. `back`: from the deck's
+    side, the card's blank back."""
+    w, h = 224, 80
+    im = Img(w, h, (0, 0, 0, 0))
+    post, dark = (110, 112, 118), (52, 54, 60)
+    for x in (6, w - 16):                                             # the posts, galvanised, on the deck's edge
+        im.rect(x, 0, x + 10, h, post)
+        im.rect(x + 8, 0, x + 10, h, dark)
+        im.rect(x - 2, 0, x + 12, 3, dark)
+    stripes(im, 0, 6, w, 22)                                          # the top board, the lower rail
+    stripes(im, 0, 54, w, 64)
+    c = card()
+    if back:
+        c.rect(0, 0, c.w, c.h, (214, 212, 204))
+        c.frame(0, 0, c.w, c.h, (150, 148, 140), 1)
+    cx, cy = (w - c.w) // 2, 16
+    im.rect(cx + 2, cy + 2, cx + c.w + 2, cy + c.h + 2, (30, 30, 30))  # its shadow
+    for y in range(c.h):
+        for x in range(c.w):
+            if c.px[y * c.w + x][3]:
+                im.set(cx + x, cy + y, c.px[y * c.w + x])
+    for x in (cx + 6, cx + c.w - 7):                                  # the wire it is tied on with
+        im.rect(x, cy - 2, x + 1, cy + 1, (60, 60, 64))
+    return im
+
+
+def board(back=False):
+    """NOW: the same notice forty years on, on its board, fallen from one of its two posts: the post left standing at
+    the right, the board's right end still nailed to it, its left end down on the ground (a wall sprite, map28hill.zs
+    Map28Board: 208 by 112 at two pixels a unit, its foot the ground). `back`: seen from behind, the board's grey back
+    (the post on the left)."""
+    r = random.Random(2851)
+    w, h = 208, 112
+    im = Img(w, h, (0, 0, 0, 0))
+    bw, bh = 160, 64                                                 # the board, flat, before it is turned
+    flat = Img(bw, bh, (0, 0, 0, 0))
+    grey = (112, 108, 98)
+    for y in range(0, bh, 16):                                       # three boards, weathered grey, a gap between
+        base = shade(grey, r.uniform(0.82, 1.02))
+        for yy in range(y, min(bh, y + 15)):
+            for x in range(bw):
+                c = shade(base, r.uniform(0.9, 1.06))
+                if r.random() < 0.05:
+                    c = shade((74, 86, 60), r.uniform(0.8, 1.1))     # lichen
+                flat.set(x, yy, c)
+    if not back:
+        c = card(now=True)
+        cx, cy = (bw - c.w) // 2, 12
+        for y in range(c.h):
+            for x in range(c.w):
+                if c.px[y * c.w + x][3]:
+                    flat.set(cx + x, cy + y, c.px[y * c.w + x])
+    for x in (6, bw - 10):                                           # the batten's nails, rust run down
+        for y in (6, 38):
+            flat.rect(x, y, x + 3, y + 3, (110, 64, 40))
+            flat.rect(x, y + 3, x + 1, y + 8, (96, 62, 44))
+    post = (88, 80, 66)
+    px = w - 20                                                      # the post standing, grey, split at its top
+    im.rect(px, 4, px + 12, h, post)
+    im.rect(px + 9, 4, px + 12, h, shade(post, 0.6))
+    im.rect(px, 4, px + 12, 7, shade(post, 1.25))
+    # the board turned down to the left by `tilt`: its top right corner by the post's top, its bottom left on the ground
+    tilt = math.radians(15)
+    ox, oy = px + 4, 6                                               # where its top right corner hangs
+    cs, sn = math.cos(tilt), math.sin(tilt)
+    for y in range(h):
+        for x in range(w):
+            dx, dy = x - ox, y - oy                                  # back into the board's own coordinates (s along it
+            s, v = -dx * cs + dy * sn, dx * sn + dy * cs             # leftward from its right end, v down across it)
+            bx, by = int(round(bw - 1 - s)), int(round(v))
+            if 0 <= bx < bw and 0 <= by < bh and flat.px[by * bw + bx][3]:
+                im.set(x, y, flat.px[by * bw + bx])
+    im.rect(px - 2, 10, px + 6, 14, (96, 62, 44))                   # the nail that holds it, rusted
+    if back:
+        im.px = [im.px[y * w + (w - 1 - x)] for y in range(h) for x in range(w)]
+    return im
+
+
+def plunger(down):
+    """The blasting box's handle (a sprite standing on the box's top, turning to the eye): a T-handle on its rod, a collar
+    where it goes into the box; pushed down, only the handle over the collar. 40 by 40 at two pixels a unit."""
+    w, h = 40, 40
+    im = Img(w, h, (0, 0, 0, 0))
+    steel, dark, grip = (150, 152, 158), (70, 72, 78), (46, 36, 30)
+    top = 26 if down else 2
+    im.rect(18, top + 6, 22, h - 4, steel)                           # the rod
+    im.rect(21, top + 6, 22, h - 4, dark)
+    im.rect(2, top, w - 2, top + 7, grip)                            # the T-handle, its grips worn
+    im.rect(2, top, w - 2, top + 2, (96, 84, 72))
+    im.rect(2, top, 4, top + 7, (30, 24, 20))
+    im.rect(w - 4, top, w - 2, top + 7, (30, 24, 20))
+    im.rect(12, h - 4, 28, h, dark)                                  # the collar on the box's top
+    im.rect(12, h - 4, 28, h - 3, steel)
+    return im
+
+
+def box_side():
+    """The blasting box's sides (a lower, 64 by 24, laid from its top, 20 high): oak, dovetailed corners, a brass plate,
+    a red band stencilled DANGER-red, the terminals on it."""
+    r = random.Random(2852)
+    w, h = 64, 24
+    oak = (124, 86, 48)
+    im = Img(w, h, oak)
+    for y in range(h):
+        for x in range(w):
+            im.set(x, y, shade(oak, r.uniform(0.86, 1.06) * (0.92 if (y // 6) % 2 else 1.0)))
+    im.rect(0, 0, w, 2, shade(oak, 1.25))                             # the lid's edge
+    im.rect(0, 2, w, 3, shade(oak, 0.5))
+    im.rect(0, 9, w, 13, (176, 40, 30))                               # the red band
+    for x in range(0, w, 24):
+        im.rect(x, 0, x + 1, h, shade(oak, 0.55))                     # the corners (the box is 24 a side)
+        im.rect(x + 9, 15, x + 15, 19, (196, 168, 84))                # the brass plate
+        im.rect(x + 4, 10, x + 6, 12, (220, 220, 210))                # two terminals on the band
+        im.rect(x + 18, 10, x + 20, 12, (220, 220, 210))
+    return im
+
+
+def box_top():
+    """The box's lid (a flat, 64 by 64): oak boards with a hinge strip."""
+    r = random.Random(2853)
+    im = Img(64, 64, (124, 86, 48))
+    for y in range(64):
+        for x in range(64):
+            im.set(x, y, shade((132, 92, 52), r.uniform(0.86, 1.06) * (0.9 if (x // 8) % 2 else 1.0)))
+    for x in range(0, 64, 24):
+        im.rect(x, 0, x + 1, 64, (70, 48, 28))
+    return im
+
+
+def wire_flat():
+    """The firing cable lying on the ground (a flat): black rubber, a dull sheen."""
+    r = random.Random(2854)
+    im = Img(64, 64, (22, 22, 24))
+    for y in range(64):
+        for x in range(64):
+            im.set(x, y, shade((30, 30, 34), r.uniform(0.7, 1.3)))
     return im
 
 
@@ -164,6 +348,25 @@ def trestle(now):
             im.set(r.randrange(64), r.randrange(146, 168), shade((66, 92, 48), r.uniform(0.7, 1.2)))
         for _ in range(30):
             im.set(r.randrange(64), r.randrange(44, 50), shade((66, 92, 48), r.uniform(0.7, 1.2)))
+    # the charges (2026-12-08: the footbridge is condemned and wired, to be blown on the 16th): a bundle of sticks tied
+    # to each post (at the seam, half a bundle each side) under the edge beam, the firing cable along the beam's foot
+    # and down to each; NOW forty years on, the sticks gone brown and grey, the bands rusted, the cable slack
+    stick = (120, 92, 70) if now else (176, 52, 40)
+    for x in range(-6, 6):
+        for y in range(56, 76):
+            c = shade(stick, (0.7 if x % 3 == 2 else 1.0) * r.uniform(0.88, 1.06))
+            if now and r.random() < 0.2:
+                c = shade((92, 90, 80), r.uniform(0.8, 1.1))
+            im.set(x % 64, y, c)
+        for y in (59, 71):                                         # the two bands round it
+            im.set(x % 64, y, (110, 60, 36) if now else (40, 40, 44))
+            im.set(x % 64, y + 1, (90, 52, 34) if now else (30, 30, 34))
+    cable = (30, 28, 26) if now else (16, 16, 18)
+    for x in range(64):
+        sag = int(5 * math.sin(math.pi * x / 64)) if now else 0   # NOW hanging slack between the posts
+        im.set(x, 51 + sag, cable)
+    for y in range(51, 57):                                        # down to the bundle's cap
+        im.set(1, y, cable)
     for y in range(110, 168):                                      # darker towards the foot
         for x in range(64):
             p = im.px[y * 64 + x]
@@ -175,6 +378,41 @@ def trestle(now):
 
 
 GILT, MIDN, STONE = (204, 168, 84), (28, 36, 76), (206, 190, 160)      # MAP07's (gfx_observatory: GILT, MIDN, TRAV)
+
+
+def garden_wall(out):
+    """MAP07's garden wall as a wall alone (map_return_hill.backdrop): AJ7G3's rows 360..512, its coping and the wall
+    under it, 152 high (MAP07 lays the picture from the sky's 512 down to the lawn)."""
+    g = unpng(out["textures/AJ7G3.png"])
+    assert (g.w, g.h) == (64, 640)
+    im = Img(64, 152)
+    for y in range(152):
+        im.px[y * 64:(y + 1) * 64] = [list(p) for p in g.px[(360 + y) * 64:(361 + y) * 64]]
+    return im
+
+
+def wood_end(out):
+    """The last 32 of the wood west of the knoll, where it ends on the ravine's bank (map_return_hill.backdrop): 32 by
+    128, AJ7XT's last 32 columns (the piece north of it starts again at AJ7XT's first) thinning out to the left (the
+    south, seen from the knoll): two small firs of their own over a foot that ends, then nothing."""
+    t = unpng(out["textures/AJ7XT.png"])
+    assert (t.w, t.h) == (256, 128)
+    im = Img(32, 128, (0, 0, 0, 0))
+    for y in range(128):
+        for x in range(20, 32):
+            im.px[y * 32 + x] = list(t.px[y * 256 + 224 + x])
+    r = random.Random(2846)
+    for cx, top, c in ((15, 64, (16, 32, 26)), (7, 90, (19, 38, 31))):
+        w = 0.0
+        for y in range(top, 128):
+            w = min(7, w + r.choice((0.0, 0.2, 0.34)))
+            jag = int(w) - (y % 7) // 2
+            for x in range(cx - jag, cx + jag + 1):
+                im.set(x, y, c)
+    for x in range(3, 20):                                         # their feet (AJ7XT's), lower to the end
+        for y in range(112 + (x * 7 % 5) + (20 - x) // 2, 128):
+            im.set(x, y, (12, 24, 20))
+    return im
 
 
 def portal(out):
@@ -242,10 +480,18 @@ def make(out):
     L = chr(65 + PLATE)
     out[f"sprites/AJNP{L}0.png"] = GN.plate(*PORTERS, False).png(grab=(30, 24))
     out[f"sprites/AJNQ{L}0.png"] = GN.plate(*PORTERS, True).png(grab=(30, 24))
-    out["textures/AJ28HLV.png"] = lever(out, False).png()
-    out["textures/AJ28HLVN.png"] = lever(out, True).png()
-    out["animdefs.txt"] = out["animdefs.txt"] + b"switch AJ28HLV on pic AJ28HLVN tics 0\n"
+    out["textures/AJ28HBA.png"] = barrier().png()                       # the bridge's blasting (THEN; NOW the board)
+    out["textures/AJ28HBB.png"] = barrier(True).png()
+    out["textures/AJ28HBX.png"] = box_side().png()
+    out["flats/AJ28HBT.png"] = box_top().png()
+    out["flats/AJ28HWR.png"] = wire_flat().png()
+    out["sprites/AJBPA0.png"] = plunger(False).png(grab=(20, 40))     # map28hill.zs Map28Plunger (scale 0.5)
+    out["sprites/AJBPB0.png"] = plunger(True).png(grab=(20, 40))
+    out["sprites/AJBWA0.png"] = board().png(grab=(104, 112))          # Map28Board (scale 0.5): its face, its back
+    out["sprites/AJBWB0.png"] = board(True).png(grab=(104, 112))
     out["textures/AJ28HGA.png"] = gate().png()
+    out["textures/AJ28HGW.png"] = garden_wall(out).png()              # map_return_hill.backdrop
+    out["textures/AJ28HTE.png"] = wood_end(out).png()
     out["flats/AJ28HWK.png"] = wreck().png()
     out["textures/AJ28HTR.png"] = trestle(False).png()
     out["textures/AJ28HTN.png"] = trestle(True).png()
