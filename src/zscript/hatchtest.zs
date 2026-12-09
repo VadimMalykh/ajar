@@ -781,6 +781,9 @@ class HatchTest : EventHandler
 		if (Seg(350))
 		{
 			mo.angle = InAngle(101) + 180;
+			// it is kept where it was put, in view of the hatch: left to walk it wandered out of the view in three
+			// runs of five and never fired in the 350 tics (2026-12-09, on main's package too)
+			if (mon && mon.health > 0) mon.SetOrigin((at.x, at.y, mon.pos.z), false);
 			let si = ThinkerIterator.Create("Actor");
 			Actor a;
 			while (a = Actor(si.Next()))
