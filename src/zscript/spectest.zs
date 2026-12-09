@@ -642,7 +642,7 @@ class SpecTest : EventHandler
 			{
 				let a = It();
 				Check("starvedKeptAsideNotKilled", keeper.starved && a && a.bInvisible && !a.bSolid && !a.bShootable && a.health > 0
-					&& (a.pos.xy - (AjarSpecCell.LIMBO_X, AjarSpecCell.LIMBO_Y)).Length() < 1);
+					&& (a.pos.xy - keeper.Limbo()).Length() < 1);
 				Check("bonesAndMouthsOpen", keeper.bones && (keeper.bones.pos.xy - keeper.home.xy).Length() < 1 && !keeper.MouthsShut());
 				Check("theValveSaysShut", SaidStarts("The valve is shut at 0:00 of this go.\nIt starved in its tank, forty years ago."), h.said);
 			}

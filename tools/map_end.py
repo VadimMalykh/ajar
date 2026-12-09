@@ -134,11 +134,12 @@ def red_rocket_lines():
     return out
 
 
-def end_room(m, o=(0, 0), *, zone=4600, door=4610, latches=(4611, 4612, 4613), tids=(4621, 4622), frame=102,
+def end_room(m, o=(0, 0), *, z=0, zone=4600, door=4610, latches=(4611, 4612, 4613), tids=(4621, 4622), frame=102,
              latch_time=LATCH_TIME):
     """The end room with its south-west corner at o: the hall (the zone), both cages and their monsters, D and its
     lamps, RED's frame and RED, latch A, the glass and the sealed room with RED's far side and latch C, the passage
-    and latch B, the megasphere. `zone` the zone's sector tag; `door` D's sector tag; `latches` A's, B's and C's
+    and latch B, the megasphere. `z` the hall's floor (the lab 0; every height of the room over it); `zone` the zone's
+    sector tag; `door` D's sector tag; `latches` A's, B's and C's
     plate tags; `tids` the Cyberdemon's and the Revenant's; `frame` the frame's line id (RED's far side is
     ajarmap.far_id(RED)). Returns the places a caller joins to: 'in' (the way in, an edge of the hall's south wall,
     to be met by the caller's own sector), 'out' (D's far edge, y o-32: the caller's passage meets it), 'start' (a
@@ -146,31 +147,31 @@ def end_room(m, o=(0, 0), *, zone=4600, door=4610, latches=(4611, 4612, 4613), t
     ox, oy = o
     P = lambda x, y: (x + ox, y + oy)
     R = lambda b: (b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy)
-    zone_look = dict(ceil=HALL_CEIL, light=160, color=ZONE_COLOR, id=zone)
+    zone_look = dict(floor=z, ceil=z + HALL_CEIL, light=160, color=ZONE_COLOR, id=zone)
     ta, tb, tc = latches
 
     # --- the hall, the cages, the passage: the zone -----------------------------------------------------------------
     m.sector(rect(*R(HALL)), **zone_look)
-    m.sector(rect(*R(CYBER_CAGE)), floor=0, ceil=160, light=176, color=ZONE_COLOR, id=zone, wall="AJBOLT")
-    m.sector(rect(*R(CYBER_SLOT)), floor=0, ceil=128, light=150, color=ZONE_COLOR, id=zone, wall="AJBOLT")
+    m.sector(rect(*R(CYBER_CAGE)), floor=z, ceil=z + 160, light=176, color=ZONE_COLOR, id=zone, wall="AJBOLT")
+    m.sector(rect(*R(CYBER_SLOT)), floor=z, ceil=z + 128, light=150, color=ZONE_COLOR, id=zone, wall="AJBOLT")
     m.line(P(0, CYBER_SLOT[1]), P(0, CYBER_SLOT[3]), blockmonsters=True, blockplayers=True, mid="MIDBARS1", midboth=True,
            dontpegbottom=True)
-    m.sector(rect(*R(REV_SLOT)), floor=0, ceil=128, light=150, color=ZONE_COLOR, id=zone, wall="AJBOLT")
+    m.sector(rect(*R(REV_SLOT)), floor=z, ceil=z + 128, light=150, color=ZONE_COLOR, id=zone, wall="AJBOLT")
     m.line(P(616, 512), P(664, 512), blockmonsters=True, blockplayers=True, mid="MIDBARS1", midboth=True, dontpegbottom=True)
-    m.sector(rect(*R(REV_CAGE)), floor=0, ceil=160, light=176, color=ZONE_COLOR, id=zone, wall="AJBOLT")
+    m.sector(rect(*R(REV_CAGE)), floor=z, ceil=z + 160, light=176, color=ZONE_COLOR, id=zone, wall="AJBOLT")
     m.sector(rect(*R(P1)), **zone_look)
     m.sector(rect(*R(P2)), **zone_look)
 
     # --- RED's frame (its recess and stub in the zone), RED leaning -------------------------------------------------
-    ajarmap.recess(m, P(*RED_MOUTH[0]), P(*RED_MOUTH[1]), (1, 0), 0, frame, ajarmap.far_id(RED), color=ZONE_COLOR, tag=zone)
+    ajarmap.recess(m, P(*RED_MOUTH[0]), P(*RED_MOUTH[1]), (1, 0), z, frame, ajarmap.far_id(RED), color=ZONE_COLOR, tag=zone)
     ajarmap.door(m, RED, *P(*RED_LEAN), angle=90)
 
     # --- the glass and the sealed room (not the zone), RED's far side, bars in its mouth ----------------------------
-    m.sector(rect(*R(WINDOW)), floor=32, ceil=128, light=200, color=SEALED_COLOR, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    m.sector(rect(*R(WINDOW)), floor=z + 32, ceil=z + 128, light=200, color=SEALED_COLOR, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
     m.line(P(1280, WINDOW[1]), P(1280, WINDOW[3]), mid="AJPANE", midboth=True, blocking=True, blockprojectiles=True,
            blockhitscan=True, exact=True, midscale=(128 / 96, 1.0))
-    m.sector(rect(*R(SEALED)), floor=0, ceil=160, light=200, color=SEALED_COLOR)
-    ajarmap.recess(m, P(*RED_FAR[0]), P(*RED_FAR[1]), (-1, 0), 0, ajarmap.far_id(RED), frame, far_colour=RED)
+    m.sector(rect(*R(SEALED)), floor=z, ceil=z + 160, light=200, color=SEALED_COLOR)
+    ajarmap.recess(m, P(*RED_FAR[0]), P(*RED_FAR[1]), (-1, 0), z, ajarmap.far_id(RED), frame, far_colour=RED)
     m.line(P(*RED_FAR[0]), P(*RED_FAR[1]), blockmonsters=True, blockplayers=True, mid="MIDBARS1", midboth=True,
            dontpegbottom=True)
 
@@ -183,10 +184,10 @@ def end_room(m, o=(0, 0), *, zone=4600, door=4610, latches=(4611, 4612, 4613), t
         a, b = P(*a), P(*b)
         o1 = lambda p, d: (p[0] + out[0] * d, p[1] + out[1] * d)
         a2, b2, a3, b3 = o1(a, ALCOVE), o1(b, ALCOVE), o1(a, ALCOVE + PLATE), o1(b, ALCOVE + PLATE)
-        m.sector([a, b, b2, a2], floor=LATCH_SILL, ceil=LATCH_HEAD, light=176, wall="AJTRIM", ftex="AJTRIMF",
+        m.sector([a, b, b2, a2], floor=z + LATCH_SILL, ceil=z + LATCH_HEAD, light=176, wall="AJTRIM", ftex="AJTRIMF",
                  ctex="AJTRIMF", color=color)
         m.line(a, b, upper="AJWALL", lower="AJWALL")
-        m.sector([a2, b2, b3, a3], floor=LATCH_SILL, ceil=LATCH_SILL, light=112, wall="AJBOLT", ftex="AJTRIMF",
+        m.sector([a2, b2, b3, a3], floor=z + LATCH_SILL, ceil=z + LATCH_SILL, light=112, wall="AJBOLT", ftex="AJTRIMF",
                  ctex="AJTRIMF", id=tag)
         m.line(a2, b2, upper="AJSHUT")
         ang = {(0, 1): 270, (0, -1): 90, (1, 0): 180, (-1, 0): 0}[tuple(out)]
@@ -209,10 +210,10 @@ def end_room(m, o=(0, 0), *, zone=4600, door=4610, latches=(4611, 4612, 4613), t
 
     # --- D: the arch, the door, its lamps and its thing --------------------------------------------------------------
     dx1, dx2 = DOOR_X
-    m.sector(rect(*R((dx1, -16, dx2, 0))), floor=0, ceil=DOOR_H, light=160, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
+    m.sector(rect(*R((dx1, -16, dx2, 0))), floor=z, ceil=z + DOOR_H, light=160, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
              color=ZONE_COLOR)
     m.line(P(dx1, 0), P(dx2, 0), upper="AJWALL")
-    m.sector(rect(*R((dx1, -32, dx2, -16))), floor=0, ceil=0, light=160, wall="DOORTRAK", ftex="AJTRIMF", ctex="AJTRIMF",
+    m.sector(rect(*R((dx1, -32, dx2, -16))), floor=z, ceil=z, light=160, wall="DOORTRAK", ftex="AJTRIMF", ctex="AJTRIMF",
              id=door)
     m.line(P(dx1, -16), P(dx2, -16), upper=DOOR_TEX)
     m.line(P(dx1, -32), P(dx2, -32), upper=DOOR_TEX)
@@ -245,9 +246,9 @@ m.line((DOOR_X[0], -288), (DOOR_X[1], -288), mid="AJEXIT", exact=True)
 
 
 # === the asserts ======================================================================================================
-SPACES = [b + (0, HALL_CEIL) for b in (HALL, P1, P2)] + [CYBER_CAGE + (0, 160), CYBER_SLOT + (0, 128),
-    REV_SLOT + (0, 128), REV_CAGE + (0, 160), WINDOW + (32, 128), SEALED + (0, 160), START_ROOM + (48, 176), NECK + (48, 176),
-    (DOOR_X[0], -16, DOOR_X[1], 0, 0, DOOR_H)]
+ROOM_SPACES = [b + (0, HALL_CEIL) for b in (HALL, P1, P2)] + [CYBER_CAGE + (0, 160), CYBER_SLOT + (0, 128),
+    REV_SLOT + (0, 128), REV_CAGE + (0, 160), WINDOW + (32, 128), SEALED + (0, 160), (DOOR_X[0], -16, DOOR_X[1], 0, 0, DOOR_H)]
+SPACES = list(ROOM_SPACES)      # with the way in's (asserts())
 seen = ajartime.seen
 
 
@@ -272,91 +273,102 @@ def body(p):
     return [(p[0] + dx, p[1] + dy, z) for dx, dy in ((0, 0), (-16, 0), (16, 0), (0, -16), (0, 16)) for z in (4, 28, 52)]
 
 
-# 1. no straight line from either cage reaches latch B: every point of its face (and of its alcove's mouth), at
-#    every height of the plate, from every place of the Cyberdemon's eye and the Revenant's
-B_FACE = [(x, 928 - 1, z) for x in range(B_X[0] + 2, B_X[1] - 1, 8) for z in (LATCH_SILL + 2, 60, LATCH_HEAD - 2)]
-for q in B_FACE:
-    assert not cyber_sees(q), f"latch B is seen from the Cyberdemon's cage at {q}"
-    assert not rev_sees(q), f"latch B is seen from the Revenant's cage at {q}"
-# ... nor any place of its last leg north of the turn (the whole of P2 above y 736)
-for x in range(P2[0] + 16, P2[2] - 15, 32):
-    for y in range(752, P2[3] - 15, 32):
-        assert not cyber_sees((x, y, 28)), f"the Cyberdemon sees the passage's last leg at {(x, y)}"
+def asserts(way_in, start_room):
+    """The room's sight lines, aims and widths (room coordinates, the hall's floor 0), with the caller's way in:
+    `way_in` its spaces, (x1, y1, x2, y2, floor, ceiling) each, joined to the hall by the drop at WAY_IN; `start_room`
+    (x1, y1, x2, y2, floor) the place the player waits in before the drop, out of the Cyberdemon's sight. Returns the
+    lines the lab prints (LINES)."""
+    global LANE_SEEN, CY, C_LAND, FETCH_PLACES, B_FACE
+    SPACES[:] = ROOM_SPACES + [tuple(b) for b in way_in]
+    START_ROOM, floor_in = start_room[:4], start_room[4]
+    # 1. no straight line from either cage reaches latch B: every point of its face (and of its alcove's mouth), at
+    #    every height of the plate, from every place of the Cyberdemon's eye and the Revenant's
+    B_FACE = [(x, 928 - 1, z) for x in range(B_X[0] + 2, B_X[1] - 1, 8) for z in (LATCH_SILL + 2, 60, LATCH_HEAD - 2)]
+    for q in B_FACE:
+        assert not cyber_sees(q), f"latch B is seen from the Cyberdemon's cage at {q}"
+        assert not rev_sees(q), f"latch B is seen from the Revenant's cage at {q}"
+    # ... nor any place of its last leg north of the turn (the whole of P2 above y 736)
+    for x in range(P2[0] + 16, P2[2] - 15, 32):
+        for y in range(752, P2[3] - 15, 32):
+            assert not cyber_sees((x, y, 28)), f"the Cyberdemon sees the passage's last leg at {(x, y)}"
 
-# 2. the Revenant sees one lane: what it sees of the hall (a grid of 16, a body's middle) lies within LANE, and the
-#    lane's middle from y 32 to 480 is seen; it sees nothing of RED's frame, latch A, the glass, D, the passage, the
-#    way in
-VIS = [(x, y) for x in range(8, 1280, 16) for y in range(8, 512, 16) if rev_sees((x, y, 28))]
-assert VIS and all(LANE[0] <= x <= LANE[2] for x, y in VIS), \
-    f"the Revenant sees the hall outside its lane: x {min(x for x, _ in VIS)}..{max(x for x, _ in VIS)}"
-assert all(rev_sees((640, y, 28)) for y in range(32, 481, 16)), "the Revenant does not see the whole of its lane's middle"
-LANE_SEEN = (min(x for x, _ in VIS), max(x for x, _ in VIS))
-for name, p in (("RED's spot", RED_SPOT), ("A's spot", A_SPOT), ("the passage", (1184, 600)), ("D", (1120, 24)),
-                ("the megasphere", MEGA), ("the glass", (1250, 384))):
-    assert not any(rev_sees(q) for q in body(p)), f"the Revenant sees {name}"
+    # 2. the Revenant sees one lane: what it sees of the hall (a grid of 16, a body's middle) lies within LANE, and the
+    #    lane's middle from y 32 to 480 is seen; it sees nothing of RED's frame, latch A, the glass, D, the passage, the
+    #    way in
+    VIS = [(x, y) for x in range(8, 1280, 16) for y in range(8, 512, 16) if rev_sees((x, y, 28))]
+    assert VIS and all(LANE[0] <= x <= LANE[2] for x, y in VIS), \
+        f"the Revenant sees the hall outside its lane: x {min(x for x, _ in VIS)}..{max(x for x, _ in VIS)}"
+    assert all(rev_sees((640, y, 28)) for y in range(32, 481, 16)), "the Revenant does not see the whole of its lane's middle"
+    LANE_SEEN = (min(x for x, _ in VIS), max(x for x, _ in VIS))
+    for name, p in (("RED's spot", RED_SPOT), ("A's spot", A_SPOT), ("the passage", (1184, 600)), ("D", (1120, 24)),
+                    ("the megasphere", MEGA), ("the glass", (1250, 384))):
+        assert not any(rev_sees(q) for q in body(p)), f"the Revenant sees {name}"
 
-# 3. the start room is out of the Cyberdemon's sight (and the drop and the megasphere: its screen shows it a fan of the
-#    hall); it sees RED's spot, A's spot and the lane's south part, not the passage's mouth
-for x in range(START_ROOM[0] + 16, START_ROOM[2] - 15, 16):
-    for y in range(START_ROOM[1] + 16, START_ROOM[3] - 15, 16):
-        assert not any(cyber_sees((q[0], q[1], q[2] + 48)) for q in body((x, y))), f"the Cyberdemon sees the start room at {(x, y)}"
-for name, p in (("RED's spot", RED_SPOT), ("A's spot", A_SPOT), ("the lane", (640, 200))):
-    assert all(cyber_sees(q) for q in body(p) if q[2] == 28), f"the Cyberdemon does not see {name}"
-MOUTH_SPOTS = ((1110, 500), (1170, 500), (1230, 500), (1150, 520), (1200, 515), (1184, 496))     # (MODE 3's and more)
-for p in MOUTH_SPOTS:
-    assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees the passage's mouth at {p}"
-for name, p in (("the megasphere", MEGA), ("the drop", (48, 16))):
-    assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees {name}"
+    # 3. the start room is out of the Cyberdemon's sight (and the drop and the megasphere: its screen shows it a fan of the
+    #    hall); it sees RED's spot, A's spot and the lane's south part, not the passage's mouth
+    for x in range(START_ROOM[0] + 16, START_ROOM[2] - 15, 16):
+        for y in range(START_ROOM[1] + 16, START_ROOM[3] - 15, 16):
+            assert not any(cyber_sees((q[0], q[1], q[2] + floor_in)) for q in body((x, y))), f"the Cyberdemon sees the start room at {(x, y)}"
+    for name, p in (("RED's spot", RED_SPOT), ("A's spot", A_SPOT), ("the lane", (640, 200))):
+        assert all(cyber_sees(q) for q in body(p) if q[2] == 28), f"the Cyberdemon does not see {name}"
+    MOUTH_SPOTS = ((1110, 500), (1170, 500), (1230, 500), (1150, 520), (1200, 515), (1184, 496))     # (MODE 3's and more)
+    for p in MOUTH_SPOTS:
+        assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees the passage's mouth at {p}"
+    for name, p in (("the megasphere", MEGA), ("the drop", (48, 16))):
+        assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees {name}"
 
-# 4. latch A is straight down the hall: a rocket fired at the player standing before it (from every place of the
-#    Cyberdemon in its cage) lands on its face, well within its width
-for c in cyber_places():
-    for p in spots(A_SPOT):
-        k = (p[1] - c[1]) / (p[0] - c[0])
-        y = c[1] + k * (1280 - ROCKET_R - c[0])
-        assert A_Y[0] + 8 <= y <= A_Y[1] - 8, f"a rocket at the player before A from {c} lands at y {y:.0f}"
+    # 4. latch A is straight down the hall: a rocket fired at the player standing before it (from every place of the
+    #    Cyberdemon in its cage) lands on its face, well within its width
+    for c in cyber_places():
+        for p in spots(A_SPOT):
+            k = (p[1] - c[1]) / (p[0] - c[0])
+            y = c[1] + k * (1280 - ROCKET_R - c[0])
+            assert A_Y[0] + 8 <= y <= A_Y[1] - 8, f"a rocket at the player before A from {c} lands at y {y:.0f}"
 
-# 5. RED sends it to latch C: the rocket crosses the frame's mouth and its portal within the opening (less its
-#    radius), and out of the far side it lands on C's face within its width
-CY = latch_c_y()
-for ym, yp, yl in red_rocket_lines():
-    for yy in (ym, yp):
-        assert RED_MOUTH[0][1] + ROCKET_R <= yy <= RED_MOUTH[1][1] - ROCKET_R, f"a rocket meant for RED crosses its mouth at y {yy:.0f}"
-    assert CY - 40 <= yl <= CY + 40, f"a rocket through RED lands at y {yl:.0f}, latch C is at {CY}"
-    assert SEALED[1] + 16 <= CY - 48 and CY + 48 <= SEALED[3] - 16
-C_LAND = (min(l for *_, l in red_rocket_lines()), max(l for *_, l in red_rocket_lines()))
+    # 5. RED sends it to latch C: the rocket crosses the frame's mouth and its portal within the opening (less its
+    #    radius), and out of the far side it lands on C's face within its width
+    CY = latch_c_y()
+    for ym, yp, yl in red_rocket_lines():
+        for yy in (ym, yp):
+            assert RED_MOUTH[0][1] + ROCKET_R <= yy <= RED_MOUTH[1][1] - ROCKET_R, f"a rocket meant for RED crosses its mouth at y {yy:.0f}"
+        assert CY - 40 <= yl <= CY + 40, f"a rocket through RED lands at y {yl:.0f}, latch C is at {CY}"
+        assert SEALED[1] + 16 <= CY - 48 and CY + 48 <= SEALED[3] - 16
+    C_LAND = (min(l for *_, l in red_rocket_lines()), max(l for *_, l in red_rocket_lines()))
 
-# 6. ways the player passes are 48 or more wide: the way in, the passage, D
-assert WAY_IN[1][0] - WAY_IN[0][0] >= 48 and P1[2] - P1[0] >= 48 and P2[2] - P2[0] >= 48 and DOOR_X[1] - DOOR_X[0] >= 48
-# the passage's two legs turn: its mouth faces north, its second leg runs from P1 east, its end (B) faces south
-assert P1[1] == HALL[3] and P2[0] == P1[2] and P2[1] > P1[1] and P2[3] > P1[3]
+    # 6. ways the player passes are 48 or more wide: the way in, the passage, D
+    assert WAY_IN[1][0] - WAY_IN[0][0] >= 48 and P1[2] - P1[0] >= 48 and P2[2] - P2[0] >= 48 and DOOR_X[1] - DOOR_X[0] >= 48
+    # the passage's two legs turn: its mouth faces north, its second leg runs from P1 east, its end (B) faces south
+    assert P1[1] == HALL[3] and P2[0] == P1[2] and P2[1] > P1[1] and P2[3] > P1[3]
 
-# 7. the fetch is out of the Cyberdemon's sight: every place he holds on a missile's line in the lane (x 568..712 of
-#    FETCH_ROW, 8 either side of it) and the first FETCH_STEPS of the long way round from either end towards FETCH_WEST,
-#    the whole of his body
-FETCH_PLACES = [(x, FETCH_ROW + dy) for x in range(FETCH_X[0], FETCH_X[1] + 1, 8) for dy in (-8, 0, 8)]
-for x0 in FETCH_X:
-    d = math.hypot(FETCH_WEST[0] - x0, FETCH_WEST[1] - FETCH_ROW)
-    FETCH_PLACES += [(x0 + (FETCH_WEST[0] - x0) * k / d, FETCH_ROW + (FETCH_WEST[1] - FETCH_ROW) * k / d)
-                     for k in range(0, FETCH_STEPS + 1, 8)]
-for p in FETCH_PLACES:
-    assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees the fetch at ({p[0]:.0f}, {p[1]:.0f})"
-assert all(rev_sees((x, FETCH_ROW, 28)) for x in range(616, 665, 8)), "the Revenant does not see the fetch row's middle"
+    # 7. the fetch is out of the Cyberdemon's sight: every place he holds on a missile's line in the lane (x 568..712 of
+    #    FETCH_ROW, 8 either side of it) and the first FETCH_STEPS of the long way round from either end towards FETCH_WEST,
+    #    the whole of his body
+    FETCH_PLACES = [(x, FETCH_ROW + dy) for x in range(FETCH_X[0], FETCH_X[1] + 1, 8) for dy in (-8, 0, 8)]
+    for x0 in FETCH_X:
+        d = math.hypot(FETCH_WEST[0] - x0, FETCH_WEST[1] - FETCH_ROW)
+        FETCH_PLACES += [(x0 + (FETCH_WEST[0] - x0) * k / d, FETCH_ROW + (FETCH_WEST[1] - FETCH_ROW) * k / d)
+                         for k in range(0, FETCH_STEPS + 1, 8)]
+    for p in FETCH_PLACES:
+        assert not any(cyber_sees(q) for q in body(p)), f"the Cyberdemon sees the fetch at ({p[0]:.0f}, {p[1]:.0f})"
+    assert all(rev_sees((x, FETCH_ROW, 28)) for x in range(616, 665, 8)), "the Revenant does not see the fetch row's middle"
 
-# 8. its rockets at RED's spot and at A's leave by its slot: their lines, with a rocket's radius, inside the slot at
-#    both its ends
-for c in cyber_places():
-    for p in spots(A_SPOT) + spots(RED_SPOT):
-        for x in (CYBER_SLOT[0], CYBER_SLOT[2]):
-            y = c[1] + (p[1] - c[1]) * (x - c[0]) / (p[0] - c[0])
-            assert CYBER_SLOT[1] + ROCKET_R <= y <= CYBER_SLOT[3] - ROCKET_R, f"a rocket at {p} from {c} meets its slot's side at x {x}, y {y:.0f}"
+    # 8. its rockets at RED's spot and at A's leave by its slot: their lines, with a rocket's radius, inside the slot at
+    #    both its ends
+    for c in cyber_places():
+        for p in spots(A_SPOT) + spots(RED_SPOT):
+            for x in (CYBER_SLOT[0], CYBER_SLOT[2]):
+                y = c[1] + (p[1] - c[1]) * (x - c[0]) / (p[0] - c[0])
+                assert CYBER_SLOT[1] + ROCKET_R <= y <= CYBER_SLOT[3] - ROCKET_R, f"a rocket at {p} from {c} meets its slot's side at x {x}, y {y:.0f}"
+    return (f"the fetch hidden from the Cyberdemon ({len(FETCH_PLACES)} places); the Revenant sees the hall at x {LANE_SEEN[0]}..{LANE_SEEN[1]} (its lane, asserted within {LANE[0]}..{LANE[2]}); "
+            f"latch C at y {CY - 48}..{CY + 48}, rockets through RED land at y {C_LAND[0]:.0f}..{C_LAND[1]:.0f}; "
+            f"latch B seen from neither cage ({len(B_FACE)} points of its face)")
+
+
+LINES = asserts([START_ROOM + (48, 176), NECK + (48, 176)], START_ROOM + (48,))
 
 import ajarthen
 assert not ajarthen.check_ids(m), ajarthen.check_ids(m)
 
-LINES = (f"the fetch hidden from the Cyberdemon ({len(FETCH_PLACES)} places); the Revenant sees the hall at x {LANE_SEEN[0]}..{LANE_SEEN[1]} (its lane, asserted within {LANE[0]}..{LANE[2]}); "
-         f"latch C at y {CY - 48}..{CY + 48}, rockets through RED land at y {C_LAND[0]:.0f}..{C_LAND[1]:.0f}; "
-         f"latch B seen from neither cage ({len(B_FACE)} points of its face)")
 
 if __name__ == "__main__":
     import sys

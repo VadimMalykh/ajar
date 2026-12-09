@@ -361,8 +361,11 @@ class AjarSpecTake play
 class AjarSpecCell : Actor
 {
 	const CLEAR = 1;            // a player put clear of the cell: this far past its mouth, beyond their radius
-	const LIMBO_X = -896;       // where the starved creature is kept aside (map_spec.LIMBO's middle)
-	const LIMBO_Y = -896;
+	const LIMBO_X = -896;       // where the starved creature is kept aside (map_spec.LIMBO's middle; a room placed
+	const LIMBO_Y = -896;       // elsewhere, MAP34's: user_limbox, user_limboy)
+	int user_limbox, user_limboy;   // (0, 0: LIMBO_X, LIMBO_Y)
+	int user_keeparms;          // 1: the level keeps the player's arms itself (MAP34, map34.zs), the cell takes nothing
+	Vector2 Limbo() { return user_limbox || user_limboy ? (user_limbox, user_limboy) : (LIMBO_X, LIMBO_Y); }
 	const GRACE = 3;            // tics after a feed in which an earlier self still in the cell is no paradox (its
 	                            // record has it put clear the next tic)
 
@@ -564,7 +567,7 @@ class AjarSpecCell : Actor
 			it.target = null;
 			it.vel = (0, 0, 0);
 			it.tics = -1;
-			it.SetOrigin((LIMBO_X, LIMBO_Y, 0), false);
+			it.SetOrigin((Limbo(), 0), false);
 		}
 		if (!bones) bones = AjarSpecBones(Actor.Spawn("AjarSpecBones", home));
 		if (bones) bones.angle = homeA;
@@ -669,7 +672,7 @@ class AjarSpecCell : Actor
 		if (!th) return;
 		if (!ready) Setup();
 		let mo = PlayerPawn(players[consoleplayer].mo);
-		if (!firstTic && mo) { firstTic = true; FistOnly(mo); }
+		if (!firstTic && mo) { firstTic = true; if (!user_keeparms) FistOnly(mo); }
 		if (!it || th.paradox) return;
 		bool inRoom = th.goes && th.fight == args[3] && th.takes.Size() > 0;
 		AjarTake t = inRoom ? th.takes[th.takes.Size() - 1] : null;
