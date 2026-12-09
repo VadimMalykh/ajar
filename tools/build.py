@@ -106,6 +106,14 @@ import map_quarter                               # the quarter lab (then.zs's SI
 MAPS["QUARTER"] = map_quarter                   # that no other map's numbering moves
 import map_return                                # MAP28 "Return to Depot" (then.zs, quarter.zs, night.zs, map28.zs): last,
 MAPS["MAP28"] = map_return                      # so that no other map's numbering moves
+import map_spec                                  # the specimen lab (pdox.zs, spec.zs, spectest.zs): last, so that no
+MAPS["SPEC"] = map_spec                         # other map's numbering moves
+import map_slow                                  # the slow hall lab (slow.zs, slowtest.zs): last, so that no other map's
+MAPS["SLOW"] = map_slow                         # numbering moves
+import map_crew                                  # the manned room lab (crew.zs, crewtest.zs): last, so that no other map's
+MAPS["CREW"] = map_crew                         # numbering moves
+import map_hatch                                 # the hatch door lab (hatch.zs, hatchtest.zs): last, so that no other
+MAPS["HATCH"] = map_hatch                       # map's numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)

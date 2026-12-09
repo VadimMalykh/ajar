@@ -6,7 +6,8 @@ Three looks for the whole store, numbered 1 to 3. For look n (name = AJ8 + tag +
        the ground floor, 512..640 below ground. YA, YB with windows: a lit
        shop window under dark upper floors; a dark one under a lit office.
        YP its ground floor alone (128), for porches
-  K    the back of the store, 640: the dock, the roof. KA its foot (128)
+  K    the back of the store, 640: the dock, the roof. KA its foot (128),
+       KP the foot beside a door (without the number painted on every 64)
   L    lobby, 192          A  porches indoors, 128
   H    atrium, 448: clerestory (128), the gallery's wall (160), the ground
        floor's (160). GV what carries the gallery and the balcony (160)
@@ -119,7 +120,7 @@ LOOKS = {
 }
 
 ROOMS = {"TY": "ty", "HB": "hb", "FU": "fu", "CH": "ch", "LN": "ln", "CP": "cp"}
-ALIGNED = ("Y", "YA", "YB", "YP", "K", "KA", "L", "A", "H", "GV", "SH", "CO") + tuple(ROOMS)
+ALIGNED = ("Y", "YA", "YB", "YP", "K", "KA", "KP", "L", "A", "H", "GV", "SH", "CO") + tuple(ROOMS)
 SAME = ("AJ8XS", "AJ8XSA", "AJ8XT", "AJ8XP", "AJ8XN", "AJ8XW", "AJ8XL", "AJ6XK", "AJ6XB", "AJ6XC")
 ALWAYS = {"AJ8XJ"}                      # laid by their place in the world in the plain level too
 
@@ -310,8 +311,9 @@ def front(n, win=0):
     return im
 
 
-def back(n):
-    """The back of the store, 640: what the dock and the roof see."""
+def back(n, plain=False):
+    """The back of the store, 640: what the dock and the roof see. `plain`: without what a look puts once on every
+    64 of its foot (the blind arch, the painted number), for the wall beside a door (KP)."""
     c = {"1": shade(BRICK, 0.82), "2": (176, 160, 130), "3": (190, 176, 150)}[n]
     im = th.brick(64, 640, c, shade(c, 0.62), 1310 + int(n), course=8 if n != "3" else 6)
     cop = {"1": (90, 84, 80), "2": shade(STONE, 0.9), "3": WHITE}[n]
@@ -323,8 +325,9 @@ def back(n):
     for y in range(60, 512, 90):
         im.rect(0, y, 5, y + 3, shade(pipe, 0.6))
     if n == "1":                                                     # a blind arch of brick
-        arch(im, 32, 380, 14, 470, shade(c, 0.8))
-        im.rect(18, 470, 46, 474, (90, 84, 80))
+        if not plain:
+            arch(im, 32, 380, 14, 470, shade(c, 0.8))
+            im.rect(18, 470, 46, 474, (90, 84, 80))
     elif n == "2":                                                   # white glazed brick to head height
         for y in range(384, 512, 8):
             for x in range(0, 32, 16):
@@ -333,9 +336,10 @@ def back(n):
         im.rect(0, 10, 3, 512, pipe)
     else:                                                            # a concrete band, a painted number
         im.rect(0, 376, 64, 384, (170, 168, 160))
-        im.rect(22, 420, 42, 452, WHITE)
-        im.rect(26, 424, 38, 448, CHAR)
-        im.rect(29, 428, 35, 444, WHITE)
+        if not plain:
+            im.rect(22, 420, 42, 452, WHITE)
+            im.rect(26, 424, 38, 448, CHAR)
+            im.rect(29, 428, 35, 444, WHITE)
     im.rect(0, 500, 64, 512, shade(c, 0.55))
     darken(im, 512, 640, 0.7, 0.5)
     im.noise(5, 1314 + int(n))
@@ -1141,6 +1145,10 @@ def make(out, rd, faces={}, signs={}):
         walls["YP"] = tex(name("YP"), gy.crop(_base(n), 384, 512))
         bk = tex(name("K"), back(n))
         walls["KA"] = tex(name("KA"), gy.crop(bk, 384, 512))
+        # the same foot beside a door (the porches of GREEN's and VIOLET's far sides and of the shutter): the number
+        # is painted once on every 64, and a door 64 wide in a porch of 128 hid half of the one at each of its sides
+        # (Vadim, 2026-12-08, of the roof: "what's here on sides near the door?")
+        walls["KP"] = tex(name("KP"), gy.crop(back(n, plain=True), 384, 512))
 
         # indoors
         walls["L"] = tex(name("L"), mu.wall(c["lobby"], 192, seed=k))
