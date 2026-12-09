@@ -652,16 +652,11 @@ builds it:
 
 ### MAP31 "This Is Where We Came In"
 
-- **B: music of its own for each of the three fights.** Vadim, 2026-12-03: "Add to "owed" for map31 - change music
-  for all 3 fights (so 3 different music parts - all active)". Now the whole level plays One Door Short
-  (`AJM_SEVN`) from the foyer on, and Paradox Engine, Cathedral (`AJM_ENE5`) under the reel at the end. Wanted:
-  each of the three halls' fights has a piece of its own, three different ones, all of them active (fast) pieces.
-  Nothing designed. Claude's notes for whoever takes it up (not read by Vadim): which three is his to choose, from
-  the pieces no map plays yet or as three parts of one work ("Music", the table of pieces by map); when each
-  starts and stops (at the count's end, when the hall's fight is on, and back to the level's piece between the
-  halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
-  fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
-  reads better by ear.
+- **B: music of its own for each of the three fights: built 2026-12-09** ("MAP31: music by the fight", at the
+  end). Hall 1 `AJM_ENE1` (Paradox Engine, the March), hall 2 `AJM_GARF` (fast, on his sketch garmonic), hall 3
+  `AJM_ENE2` (Paradox Engine, the band at full power). Not heard by anybody: the tests run without sound. **His to
+  judge by ear.** A piece is changed in one line: `src/zscript/time.zs`, class `AjarFightMusic`, `HALL1`, `HALL2`,
+  `HALL3`.
 
 ### MAP32 "Double Shift"
 
@@ -880,7 +875,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    more of Circle of Death in MAP26 (its places, all its secrets, the way out at id's exit: under MAP26 above), to
    be designed with MAP26's exit puzzle, its frame and its Pair as one version (built 2026-12-03 as MAP26's fourth
    version, with MAP26's own frame: the other maps' frames stay). And MAP31's music for its three fights
-   (under MAP31 above).
+   (built 2026-12-09: "MAP31: music by the fight", at the end).
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
    MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
@@ -50228,3 +50223,69 @@ down behind the player in a fight (the pitch's "Denial").
 9. The name.
 10. The order: the blank door in two earlier maps first (owed since 2026-12-07; first thought MAP10 and MAP18), or
     MAP29's labs before them?
+
+## MAP31: music by the fight (built 2026-12-09)
+
+Task `map31-music` (Claude on Opus, a worker of the Fable session). Vadim, 2026-12-03: "change music for all 3 fights
+(so 3 different music parts - all active)". The Owed item B under MAP31.
+
+**The pieces.** Three fast pieces no map played before (checked with grep over `src` and `tools`):
+- hall 1's fight: `AJM_ENE1`, Paradox Engine, the March;
+- hall 2's fight: `AJM_GARF`, fast, the Doom way, on Vadim's sketch garmonic;
+- hall 3's fight (the great hall): `AJM_ENE2`, Paradox Engine, the band at full power.
+The level's own piece stays One Door Short (`AJM_SEVN`, mapinfo), and the reel's stays The Ride (`AJM_ENE3`,
+`REEL_MUSIC`). So the level rises to its end: the three fights, then the reel. The three names are three constants
+at the top of class `AjarFightMusic` (`src/zscript/time.zs`, `HALL1`, `HALL2`, `HALL3`): a piece is changed in one
+line. Nobody has heard them in the level: the tests run without sound. They are his to judge by ear.
+
+**When.**
+- The level's piece plays from the load, through each hall's empty start and its count (3, 2, 1).
+- A hall's piece starts when its fight is on: at the end of the count, the tic after the monsters are let go (the
+  fight's tic past `SHOW_GO`). Not when the player walks in, not in the count.
+- It stops when that fight is won (`won` holds it). Then the level's piece comes back and plays between the halls.
+- A go back to the fight's beginning does not start the piece again. It plays on through the count of the new go:
+  out by a time door and the replay watched from a box (hall 1), killed into a box (all halls), an open fight's new
+  go (halls 2 and 3), killed and on as an earlier self, time wound back or on (hall 2's plates), killed into a spare
+  box of an earlier hall (the fight is put back, and still on). For the music a fight is on from its count's end
+  until it is won.
+- Once the reel's piece is on, nothing of this changes the music again.
+
+**How.** One small class, `AjarFightMusic` (a `play` object, at the end of `time.zs`). `AjarTimeHandler` makes it
+in `WorldLoaded` on MAP31 alone, keeps it in a field (`music31`) and ticks it first thing in its `WorldTick`. Each
+tic it reads the fights' state: the fight that is on (`fight`, `phase` LIVE and the fight's tic past the count),
+the fights won (`won`), the spare box (`comeBack`), the reel (`reel`, `reelMusic`). It sets the music with a plain
+`S_ChangeMusic` only when the piece it wants differs from the one it last set, and counts its changes. No new file,
+no new include, no line in `zscript.zs` or `mapinfo.txt`. No geometry, monster or timing of MAP31 changed.
+
+**A save.** As MAP20's: nothing is done at a load. The class is saved with the handler, and GZDoom puts on again
+at a load the music that played when the game was saved. So a game saved in a fight comes back with that fight's
+piece, and one saved between fights with the level's.
+
+**The tests** (each on main's package with `time.zs` swapped in; ZScript only, no build). The checks named
+`music...`:
+- `MAP=MAP31 MODE=3 TIMEOUT=300` (`SecretScript`): 89 checks, 0 failed (63 old ones and 26 new). The three
+  pieces are in the package, differ from each other, from the level's and from the reel's. For each hall: the
+  level's piece before the fight and in its count; the hall's piece once the fight is on, set at the fight's tic
+  176 (`SHOW_GO` 175 and one); in hall 1 the replay's count from a box; in hall 2 killed into the box and the new
+  go's count; in hall 3 on as an earlier self, the new go's count, killed into hall 1's spare box, begun over and
+  its count again: each time the same piece and no change counted; after the win the level's piece. Changes 1 to 6
+  as they come, and at the reel and at THE END still 6, the last the level's piece: the reel's is left alone
+  (`theReelsMusic` passes). The changes in the run: `AJM_ENE1` t=179, `AJM_SEVN` t=676, `AJM_GARF` t=1079,
+  `AJM_SEVN` t=1576, `AJM_ENE2` t=1979, `AJM_SEVN` t=2676.
+- `MAP=MAP31 MODE=7` (`WindScript`, hall 2): 19 checks, 0 failed (16 old and 3 new): hall 2's piece held, one
+  change, after time is wound back, wound to the start (into the count again) and at the last go's end.
+- The same mode with `CFG=smoke_MAP31_7save.cfg` (new: saved at 1000 tics, in hall 2's fight with its piece on,
+  loaded 20 after): the same 19, 0 failed (20 lines: `notFromTheHallOnceAwake` falls between the save and the
+  load and runs twice). The class comes back with the save, its piece and its count of changes as they were, and
+  the two music checks after the load pass.
+- `MODE=5` 4, `MODE=6` 10, `MODE=8` 8, none failed, as before. `MODE=2` (the tour, pictures) runs through. The
+  tour poses the player from hall to hall, so a hall's fight begins while another's is on: that ends the other for
+  the music (the level's piece, then the new hall's at its count's end). In play the halls come one after another.
+- `MAP=TIME MODE=3` (the lab, the same `time.zs`) 14, none failed, and no music line: the class is made on MAP31
+  alone.
+No error or warning lines.
+
+**Not tested.** Nothing was heard. Under `-nosound` the engine names no music playing (`musplaying.name` was empty
+in every run), so the checks see what was asked of the engine (the class's own state and its count of changes),
+not what the engine played. That the engine puts the saved piece on again at a load is the engine's (MAP20's
+test leaned on the same).
