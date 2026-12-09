@@ -80,6 +80,7 @@ class Map28Depot : EventHandler
 	NightLine n4, l5;
 	NightClock stopClock;
 	AjarFrame frame4;
+	AjarDoor hidLeaf;                        // the door in door 4 while its leaf is hidden behind N4's blind
 	Actor post;
 	bool lastReady;
 	int farSaidAt, farSays;               // (farSays: the tests)
@@ -175,6 +176,15 @@ class Map28Depot : EventHandler
 		if (!nh || !nh.ready || !h) return;
 		if (!lastReady) LastSetup(nh);
 		bool n4up = n4 && n4.openThen == 1, l5up = l5 && l5.openThen == 1;
+		// the leaf of the door in door 4 swings out onto the square: while N4's blind is down it is not drawn (it would
+		// stand open in front of the shut blind), and it comes back when the blind goes up
+		AjarDoor hung = frame4 ? frame4.door : null;
+		if (hung && !n4up && !hung.bInvisible) { hung.Hide(); hidLeaf = hung; }
+		else if (hidLeaf && (n4up || hidLeaf != hung))
+		{
+			if (hidLeaf == hung && hidLeaf.frame == frame4) hidLeaf.Show();
+			hidLeaf = null;
+		}
 		if (level.maptime % 8 == 4)
 		{
 			h.Lamp(LAMP4, n4up ? (frame4 && frame4.door && frame4.door.args[1] ? frame4.door.Colour() : 7) : 0);

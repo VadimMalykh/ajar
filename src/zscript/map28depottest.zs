@@ -1412,13 +1412,13 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, round the bus's east end, toward the square", (2700, 1960 + T), 270);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the square from the bus, toward the kiosk", (2240, 1690 + T), 235);
+		if (At()) View(mo, "THEN, the square from the bus, toward the kiosk", (2290, 1660 + T), 235);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the square from the bus, toward the museum and the shelter", (2000, 1690 + T), 300);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN 23.45, doors 4 and 5 from the square: N4 up with VIOLET, LINE 5 down", (2304, 1590 + T), 90, -4);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, door 5 close: its plate and its blind", (2368, 1640 + T), 90, -8);
+		if (At()) View(mo, "THEN, door 5 close: its plate and its blind", (2368, 1676 + T), 90, -8);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the shelter: the timetable, the stop's clock, the brass door", (2560, 1640 + T), 270);
 		if (Seg(69)) {}
@@ -1426,9 +1426,9 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the stop's post and its clock at 23.45", (2300, 1580 + T), 315, -6);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN 23.45, the shelter's route board", (2616, 1600 + T), 0);
+		if (At()) View(mo, "THEN 23.45, the shelter's route board", (2630, 1590 + T), 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the stair from its landing down to the brass door's back", (2496, 1450 + T), 90, 10);
+		if (At()) View(mo, "THEN, the stair from its landing down to the brass door's back", (2496, 1440 + T), 90, 30);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the landing: the night room's mouth, the hall east", (2490, 1470 + T), 330);
 		if (Seg(69)) {}
@@ -1452,7 +1452,7 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN 4.00, the office's route board", (2864, 1540 + T), 270);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN 4.00, the shelter's route board", (2616, 1600 + T), 0);
+		if (At()) View(mo, "THEN 4.00, the shelter's route board", (2630, 1590 + T), 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN 4.00, the stop's clock and the post", (2500, 1640 + T), 300, -4);
 		if (Seg(69)) {}
@@ -1480,11 +1480,11 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) { StandUp(13); View(mo, "fight 1: the far platform's company, from the turnstile", S(560, 1152), 0); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "fight 1: the tracks, from the far platform", S(1300, 1060), 270, 10);
+		if (At()) View(mo, "fight 1: the tracks, from the far platform", S(1300, 1060), 180, 10);
 		if (Seg(69)) {}
 		if (At()) View(mo, "fight 1: the concourse's second waves, from the turnstile", S(500, 1152), 240);
 		if (Seg(69)) {}
-		if (At()) { StandUp(15); View(mo, "fight 2: the square's company, from door 4", (D4X, 1700 + T), 250); }
+		if (At()) { StandUp(15); View(mo, "fight 2: the square's company, from door 4", (D4X + 50, 1660 + T), 245); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "fight 2: the square from the museum's side", (1700, 1500 + T), 0);
 		if (Seg(69)) {}
