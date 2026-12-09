@@ -2566,7 +2566,9 @@ class SleepingDogsTest : EventHandler
 			Check("prizeTaken", !AjarSleepingDogs.PrizeThere() && sh && sh.MaxAmount > 50, String.Format("shells to %d", sh ? sh.MaxAmount : -1));
 			bool awake = ExhibitsAre(false);
 			for (int i = 0; i < exhibits.Size(); i++) if (exhibits[i].target != mo) awake = false;
-			Check("exhibitsWakeWithThePrize", awake, String.Format("%d exhibits; woke at t=%d", exhibits.Size(), AjarSleepingDogs.Get().exhibitsWokeAt));
+			string zs = "";
+			for (int i = 0; i < exhibits.Size(); i++) zs = zs .. String.Format(" %.0f", exhibits[i].pos.z);
+			Check("exhibitsWakeWithThePrize", awake, String.Format("%d exhibits; woke at t=%d, now t=%d; their z%s", exhibits.Size(), AjarSleepingDogs.Get().exhibitsWokeAt, level.maptime, zs));
 			Next();
 		}
 		// each walks off its plinth (8 high: a step) once awake

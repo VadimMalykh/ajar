@@ -268,8 +268,7 @@ that map, in a part added for it where that keeps the old proof whole.
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. Still owed: played by hand by Vadim (not yet); the new fights tuned by play (paid
   1.6 to 1.8 times, never fought by a test: the tests clear NOW's company); a look board for the new rooms if he
-  wants one (their dressing is a first take, seen in MODE=9's shots only: the desk, the lectern and the cabinets
-  are plain blocks in the boards' and the tiles' textures).
+  wants one (their dressing, mended once after the first look, is seen in MODE=9's shots only).
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -50553,11 +50552,48 @@ that package, every file byte for byte.
 
 ### Weak, or left
 
-- The new rooms' things are plain blocks: the visitors' desk and the cabinets in the pens' boards (the desk reads
-  as a crate), the lectern and the table likewise; no lamps or decor of the look's kinds in them.
-- The bone room and the surgery are dim (light 128), the cases' pictures readable only from near. The exhibits stand
-  in a walking frame, frozen (Doom's dormant), and two stand in front of a case each.
+- No lamps or decor of the look's kinds in the new rooms.
+- The exhibits stand in a walking frame, frozen: Doom's revenant has no standing frame (its Spawn state is SKEL A
+  and B, the stride), so dormant it holds that. (Mended: the bodies, the plinths, the light; below.)
 - No test fights the new parts' monsters (every test clears NOW's company): their fights are as placed and paid,
   not tried. The gallery's imps and sergeants shooting into the run while the demons are fought there is the
   design's one new situation, and it is untried.
 - The secrets are told by their panels only (seams, a keyhole plate, a finger hole), with no clue elsewhere.
+
+### Mended after the first look (2026-12-09)
+
+The session looked at MODE=9's views and sent three things back before the merge (main merged first, at c0f39af):
+- **The furniture are bodies of their kind.** A new wall slot FU (the furniture's sides: polished mahogany in
+  panels 32 wide with a black kick and a lip, kinds desk, lectern and cabinet; plinth, a dais' side; steel, the
+  table's enamelled base) and two flats, FT (a dark green-black leather top) and ST (brushed steel), all in
+  `gfx_dogs3` (looks 1 and 2 borrow them, as the cases' pictures). The fronts that face the room are pictures
+  drawn from their own ends (`FRONTS` in the generator, hung by `dogs23` on the bodies' lower faces), added after
+  every older picture so no texture name moved (AJD3Q13N..Q18N): "counter" (panels, the brass plate ENQUIRIES on
+  the long face) and "cabinet" (doors about 32 wide, glazed above, brass handles, keyholes).
+  - *The visitors' desk* is a counter (400, 664, 560, 696) 40 high with its return (528, 696, 560, 744) north at
+    the east end: an L east of the front door, 72 out from the south wall (the staff's side behind it, under the
+    plan). Not west of the door: the tests' walks pass there (MODE=1's (320, 660) to (128, 1150), (40, 632) to
+    (320, 640), (700, 1088) to (40, 632)).
+  - *The lectern* is a stand (816, 1560, 848, 1584), its top at 52, on the front edge of a dais (768, 1504, 896,
+    1584), 8 high, under the board. The dais is 80 deep, not 64: behind a stand 24 deep a 64 dais left the
+    lecturer 40 (mapcheck's SLOT).
+  - *The surgery*: the table's base enamelled steel (chipped to rust NOW) under a steel top; the cabinets' fronts
+    doors, their sides the wood, their tops leather.
+- **The exhibits stand on plinths** (`PLINTHS`), 48 square and 8 high, sides and top the cases' trim: between the
+  west cases (-1040, 1704, -992, 1752), west of the south cases (-776, 1504, -728, 1552), south of the east case by
+  the corridor's door (-448, 1736, -400, 1784), one in the room (-680, 1704, -632, 1752). None in front of a
+  picture. The frame is left: Doom's revenant has no standing frame (its Spawn state is SKEL A and B, the
+  stride), so a dormant one holds that. Woken, all four are off their plinths within 29 tics (MODE=10).
+- **The cases are lit**: each niche at 200; the bone room 128 to 144. The surgery 128 to 144 (its right half was
+  near black at 128).
+
+**Checks** (one full build of d138cc1 into scratch, map23.zs swapped in after for one more log line):
+- `tools/puzzle23.py`: the same 62 lines (md5 684a7cda...). The budget: skill 3 153 monsters, by skill {1: 79,
+  2: 119, 3: 153, 4: 153}, the new rooms paid 1.64 to 1.79 as before. mapcheck: 384 sectors, 323 things, 126
+  monsters, 4 secrets, 0 problems; thingcheck 0; itemcheck the same 3 OUT OF REACH as main (by the stalls' run).
+- MODE=1 checks=63 failed=0; MODE=2 50/0; MODE=6 27/0; MODE=40 10/0; MODE=10 26/0 (the new one,
+  `exhibitsWalkOffTheirPlinths`: all four at z 0 by 29 tics after the wake); MODE=4's views and MODE=9's 34
+  views (the desk's view from the hall, and three new at the end: the lectern on its dais, the surgery's cabinet
+  and table close, the counter's front) looked at.
+- Every other map's wad byte for byte the same as main's package built from c0f39af (copied 2026-12-09 20:22);
+  besides MAP23 only its look's pictures and flats and `zscript/map23.zs` differ.
