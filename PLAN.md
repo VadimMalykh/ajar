@@ -50530,3 +50530,66 @@ meet too. In "Owed", MAP34.
 and the hall's time doors are shut. One who walks back in and steps off F into the pit has no way out. It needs
 a choice (W shut behind him once he is clear of it, or a drop behind W as every room has at its way in). In
 "Owed", MAP34.
+
+## MAP34: Vadim's play notes of 2026-12-09: the rig's lever seen twice, the board's names (mended 2026-12-09)
+
+**Vadim**, 2026-12-09, playing MAP34's third version from main (three screenshots of the rig, one of the specimen):
+1. Of the lever beside the landing: "Here's the issue, on the top there's another switch (near the ceiling)".
+2. Of the crew board: "Also here what E, P1, P2 ... means?", and then, standing before lever E with the board beside
+   it: "But how should I understand which is which? Which is this one?"
+3. To the mend as told to him (rows named for what each post works, a plate at each post): "Can we also mark posts?"
+4. Of the small Cyberdemon on a blue tile in the valve's room THEN: "map34 - what it's here for?"
+
+**What was wrong.**
+- Lever E wore AJTHL3, a picture 256 high, on N's wall of 320, pegged at the foot: the picture began again 256 up, so
+  a second lever showed under the ceiling; and its strip was another level's white tiles in the rig's plain hall.
+- The board's rows were named by the design notes' labels (E, P1, P5, P4, P2, P3). Nothing in the room carried
+  them: a row could be matched to a place only by the time at which a figure stood there.
+- The board's letters: the W (three dots wide) read as an H: "CREH BOARD", "CREH OF FOUR".
+- The same lever defect stood in two other levels (found by reading main's package: every switch picture on a
+  one-sided wall higher than itself): MAP09's kiosk lever (AJLEVR, 128, on a wall of 160) and MAP24's belt lever
+  (AJTHL2, 256, on a wall of 280; and the dead plate NOW in the same place).
+
+**Decided by the session (Claude on Fable), built by a worker on Opus in branch `map34-rig-names`.** Not chosen by
+Vadim: the names; he was told that BOOTH DOOR says outright what that post is for, which was one of the things to
+be found, and that plain numbers are the other way. No puzzle, time or walk changed.
+
+- **The posts' shown names** (tools/puzzle34.py `NAMES`; the keys stay in the code, the model and the tests):
+
+  | key | shown | works |
+  |---|---|---|
+  | E | STAIR | lever a: the stair from F to the north gallery |
+  | P1 | BRIDGE 2 | lever c: b2, the far bridge |
+  | P5 | BRIDGE 1 | lever b: b1, the bridge before the player |
+  | P4 | SPAN | lever d, THEN: the south gallery's middle span |
+  | P2 | SHUTTER | the booth's plate: holds s open |
+  | P3 | BOOTH DOOR | holds x, the booth's way out, open |
+
+- **The board** (tools/gfx_rig.py, src/zscript/rig.zs): each row the shown name, the time, the lamp; 184 x 116 (230
+  x 145 on the wall). The font's letters have their own widths: H and N new, W five dots wide. gfx_rig.py asserts
+  that rig.zs's constants are its own. On N the plate TEST RIG. CREW OF FOUR now hangs over the board (the wider
+  board does not fit beside it).
+- **A name plate with a lamp at each post** (AjarRigPlate, args[0] 1..6: sprites AJKPB0..G0; no new editor number):
+  brass, the shown name; beside it (over it at SHUTTER, whose wall piece is 64 long) an AjarCrewLamp at 1.5 times
+  the board's, set by the board in the same tic and to the same frame as that post's row, so that a row that goes
+  white on the board goes white in the room. STAIR, BRIDGE 2, BRIDGE 1 over their levers, 88 up; SPAN on the
+  pillar THEN, 88 up, THEN only; SHUTTER on the booth's south wall, BOOTH DOOR on the south gallery's east wall,
+  64 up. The generator asserts that nothing on a wall overlaps (8 apart, on the wall), the plates' heights, and
+  that SHUTTER's and BOOTH DOOR's are within 160 of the post and seen from it and from the way to it. The floor
+  marks are as they were (a mark is the place to stand: REACH).
+- **The levers** (map_rig.py, gfx_rig.py): AJKV320 for STAIR (N's wall, 320), AJKV224 for BRIDGE 2, BRIDGE 1 and
+  SPAN (the galleries, 224), drawn on AJWALL, the hall's own wall, so that the wall runs on behind the switch. The
+  generator asserts each wall's height and picture. The lab RIG and MAP34 share `rig_room`.
+- **MAP09**: the kiosk's lever is AJ9LT1..3 by the look (AJLEVB on the plain level), on the trunk room's own wall,
+  160 high (tools/gfx_exchange.py, map_hinges9.py; a 49th view in the tour). **MAP24**: the belt's lever is AJ24LV
+  THEN and its dead plate AJ24DV NOW, on the wet bay's own wall, 280 high (tools/gfx_lefthanging.py,
+  map_lefthanging.py, gfx_then.py `dead_lever`; two views in MODE 7). Under MAP24's looks 1 to 3 (AJAR_LOOK24, not
+  the default) the lever is still on MAP11's plain wall, as before.
+- **The build's check** (tools/build.py `switch_walls`, called once before the package is written): every switch
+  picture ANIMDEFS names, both states, on a one-sided line whose wall (ceiling less floor as built) is higher than
+  the picture stops the build with the map, the picture, both heights and the line. gfx.py `levers()` adds its
+  switch line when it is called after ANIMDEFS is written.
+
+**Not built: the specimen's tank** (note 4). It is the creature in its tank forty years ago, the picture for the
+valve's words, and it does not read as one: no glass that shows, nothing joining the valve to it. Already in the
+third version's owed list ("the look of the three new rooms"); offered to him as a task of its own, not answered.
