@@ -47,10 +47,12 @@ NOW's coordinates (THEN y + 4096):
                 tag = tid, `hold`), frame 103 (123 THEN) behind it at x -48, the clocked door's kind only (both times).
                 The plate (NightLine, user_plate 6) over the mouth.
   the far bank  x -992..-480 and 416..800, y 2592..2944: open ground at 48 under the sky at 512, treetops through it
-                (far_bank()), the building's front along its north edge, the horizons along x -992 and x 800 ending
-                on it; under its west part:
+                (far_bank()), the building's front along its north edge (THEN at night never darker than 160:
+                FRONT_NIGHT, build()), the horizons along x -992 and x 800 ending on it; under its west part:
   the cave      x -896..-672, y 2608..2800 (MAP07's), 112 high (its roof a 3D floor, the door's leaf and the porch's
-                roof too: slabs(); the sectors open to the sky over the bank's top); THEN the porters' store: shelves along its north wall
+                roof too: slabs(); the sectors open to the sky over the bank's top; the leaf's faces MAP07's door faces
+                by the door lines' upper textures, laid 128 down; the porch's cream jambs beside the door and the
+                cave's walls laid as MAP07's by their lines' offsets); THEN the porters' store: shelves along its north wall
                 (x -896..-672, y 2768..2800, 32 high) with supplies, its inner room (y 2672..2768) a secret; NOW the same
                 cave forty years on, a stimpack and two candles, no secret.
   the low road  THEN only: one tunnel x 800..1440 (stage 3's stretch x 1056..1440 included; tools/map_return_depot.py
@@ -182,6 +184,7 @@ RAILS_THEN = [((-736, 2400), (-96, 2400)), ((32, 2400), (96, 2400)), ((224, 2400
 
 LIGHT = {NOW: dict(hill=200, knoll=200, ravine=168, house=176, cave=120),
          THEN: dict(hill=120, knoll=120, ravine=124, house=168, cave=144)}
+FRONT_NIGHT = 160         # THEN: the least light of the building's front at night (build(); the knoll's pools 145..200)
 LAMP, TECHLAMP, CANDLE = 2028, 86, 34
 LAMPS_THEN = [(60, 2250), (-600, 2060), (200, 2060), (640, 2060),          # the hillside
               (-340, 2912), (-170, 2912), (110, 2912), (274, 2912),       # the knoll (MAP07's)
@@ -304,11 +307,18 @@ def piece(when):
         c, e = (a[0], a[1] + 16), (b[0], b[1] + 16)
         tmp.sector([a, b, e, c], floor=PIT, ceil=512, light=L["knoll"], wall="AJBOLT", ftex="AJTRIMF", ctex="F_SKY1",
                    id=LEAF[when], raw=dict(moreids=str(PORCH_SLAB[when])))
-        tmp.line(a, b, exact=True)
-        tmp.line(c, e, exact=True)
-        for p, q in ((a, c), (b, e)):
-            tmp.line(p, q, lower="AJTRIM")                             # the jambs (the bank's top beside them)
+        # the leaf's faces: the lower half of MAP07's door faces (the lintel and the steel), as an upper texture laid
+        # from the door's ceiling showed them; a 3D floor's side is laid from the slab's top (0) by the line's mid
+        # offsets, so 128 down
+        tmp.line(a, b, exact=True, sideuser={"offsety_mid": 128.0})
+        tmp.line(c, e, exact=True, sideuser={"offsety_mid": 128.0})
+        for p, q in ((a, c), (b, e)):                                  # the reveals (the bank's top beside them),
+            tmp.line(p, q, lower="AJTRIM", sideuser={"offsety_bottom": -48.0})   # laid from the floor as before
         H7._doors("Z", a, b, (0, 1), "A", "XG", 16)                    # (its faces: the leaf's, FF_UPPERTEXTURE)
+        for (x1, x2), u in (((CAVE_PORCH[0], a[0]), 48.0), ((b[0], CAVE_PORCH[2]), 16.0)):   # the cream jambs beside
+            tmp.cut((x1, a[1]), (x2, a[1]))                            # it, under the porch's roof (0) as before:
+            tmp.line((x1, a[1]), (x2, a[1]), blocking=True, lower=T("A"),   # the bank's top (48) behind them
+                     sideuser={"offsetx_bottom": u, "offsety_bottom": -48.0})
         cave = dict(floor=PIT, ceil=512, ctex="F_SKY1", light=L["knoll"], wall=H7.CAVEW, ftex=H7.ROCKF,
                     id=CAVE_SLAB[when])
         tmp.sector(rect(*CAVE1), **cave)
@@ -478,18 +488,20 @@ def far_bank(tmp, L, back, xs, ys, door=None):
             if kind((x1 + x2) / 2, (y1 + y2) / 2) == "wood":
                 tmp.sector(rect(x1, y1, x2, y2), **g)
     tree = dict(mid="AJ7XT", midboth=True, dontpegbottom=True)
+    cavewall = dict(tree, lower=H7.CAVEW, sideuser={"offsety_bottom": -16.0})   # the cave's walls laid from its
+    #                                    roof (-16) as MAP07's (a lower-unpegged lower is laid from the sky at 512)
     for i, x in enumerate(xs[1:-1], 1):                                # the treetops on the inner lines: not on the
         for y1, y2 in zip(ys, ys[1:]):                                 # door's, none inside the cave
             k = {kind(x - 8, (y1 + y2) / 2), kind(x + 8, (y1 + y2) / 2)}
             if "door" not in k and k != {"cave"}:
                 tmp.cut((x, y1), (x, y2))
-                tmp.line((x, y1), (x, y2), **dict(tree, lower=H7.CAVEW) if "cave" in k else tree)
+                tmp.line((x, y1), (x, y2), **cavewall if "cave" in k else tree)
     for y in ys[1:-1]:
         for x1, x2 in zip(xs, xs[1:]):
             k = {kind((x1 + x2) / 2, y - 8), kind((x1 + x2) / 2, y + 8)}
             if "door" not in k and k != {"cave"}:
                 tmp.cut((x1, y), (x2, y))
-                tmp.line((x1, y), (x2, y), **dict(tree, lower=H7.CAVEW) if "cave" in k else tree)
+                tmp.line((x1, y), (x2, y), **cavewall if "cave" in k else tree)
     knoll = xs[-1] if door else xs[0]
     tmp.line((knoll, ys[0]), (knoll, ys[-1]), blocking=True)          # nothing walks or flies off the knoll
     for x1, x2 in ((xs[0], dx1), (dx2, xs[-1])) if door else ((xs[0], xs[-1]),):    # ... or out of the ravine, but
@@ -561,6 +573,18 @@ def build(m, t):
     for c in (t.now, t.then):
         transplant(piece(c.when), m, c.dy)
         bay(c)
+    # THEN at night the building's front along the hill's north edge (y 2944) is drawn dim, never darker than
+    # FRONT_NIGHT: at the knoll's 120 its stretches beyond the lamps' pools, the far bank's and the horizons', were a
+    # black slab against the stars from the hillside (the session, 2026-12-09); the pools over the knoll (170, 200) stay
+    # the brightest part
+    hook, north = m.line_hook, 2944 + t.then.dy
+
+    def front_at_night(ld, sides, a, b, si, other, tex):
+        if hook:
+            hook(ld, sides, a, b, si, other, tex)
+        if other is None and a[1] == b[1] == north and m.sectors[si]["light"] < FRONT_NIGHT:
+            sides[ld["sidefront"]].update(light=FRONT_NIGHT, lightabsolute=True)
+    m.line_hook = front_at_night
     # the frames: 103 / 123 (the bay's, built in bay()), 104 / 124 in the stump, plain
     t.frame(*STUMP_FACE, (-1, 0), STUMP_FRAME, only=(NOW, THEN))
     th, now = t.then, t.now

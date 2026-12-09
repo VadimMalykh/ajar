@@ -48735,7 +48735,8 @@ Built:
   east edge (x 416..800), y 2592..2944: open ground at 48 (AJ7XK), sky at 512, the knoll's light; a grid of strips
   whose inner lines carry MAP07's treetops (AJ7XT, two-sided, dontpegbottom: standing on the ground); its north edge
   the building's front (FRONT), its knoll side and its ravine side blocking (but at the cave's door). The building's
-  front now runs the whole width (x -992..800 and over the horizons' strips), dark at night where no lamp lights it.
+  front now runs the whole width (x -992..800 and over the horizons' strips); THEN at night it is lit no lower than
+  160 (below, "Mended after the session's review").
 - The horizons run only along the hill's west and east edges, each from end to end, ending on the building:
   [(-992, 2944), (-992, 2000)]; NOW [(800, 2000), (800, 2944)], THEN [(800, 2000), (800, 2400)] and
   [(800, 2592), (800, 2944)] (the low road's portal between). MAP07's horizons along x -480, y 2592 and x 416 are gone.
@@ -48745,7 +48746,7 @@ Built:
   sectors 64 by 64 at x -1280, y 2600, 2696, 2792 and THEN's at y + 4096): the cave's roof -16..48 (tags 2919 NOW /
   2920 THEN, the cave's light under it), the porch's roof 0..48 over the porch and the door (2921 / 2922, MAP07's rock
   on its sides, the porch's ceiling flat under it), the door's leaf (2923 / 2925): -128..0 shut, -32..0 open, its
-  faces MAP07's door faces (flag 16, the lines' upper textures). The leaf's control sector carries the tag 2905 and
+  faces MAP07's door faces (flag 16, the lines' upper textures, laid 128 down: below). The leaf's control sector carries the tag 2905 and
   the cause's floors (`heights(floors=(PIT, PIT + 96))`: -128 shut, -32 open): Map28Bolt moves it as it moved the door's ceiling before (THEN
   travelling, NOW with it). Trees stand on the cave's walls (the slab's top is the ground there), not on the door's.
 - MODE 7's `CaveDoor` measures the opening under the lowest solid 3D floor (it measured the door's ceiling).
@@ -48774,6 +48775,36 @@ sides, AJ28HBU top: grey split oak, the band faded, the brass green, rust run do
 collar rusted with a hole where the rod was), a static body: "The blasting box is rusted through." (Map28Voice args
 7, tid 2917). MODE 7's push pose moves with it (at its north side, (100, 2180) facing south); MODE 3's walk goes from
 the leaf in 124 to (100, 2180 + OFF) and pushes it there. Its checks stay as they were and pass.
+
+**Mended after the session's review (2026-12-09).** Two defects in the first after-pictures:
+- *The cave's door had lost its face* (after_29/30: the leaf showed the cream jamb stone, the jambs were dark rock).
+  Causes: a 3D floor's side with flag 16 takes the line's upper texture but lays it from the slab's top (0) by the
+  line's *mid* offsets, so the leaf showed the upper half of MAP07's door face (AJ7Z303 / AJ7Z308: the wall over the
+  door) where an upper texture laid from the door's ceiling had shown its lower half (the lintel and the steel); and
+  the porch's back wall beside the door, MAP07's cream jambs (AJ7A3, one-sided under the porch's ceiling at 0), had
+  become two-sided lines to the bank's top (48) with the bank's rock as their lower. Now: the door's two lines carry
+  `offsety_mid` 128 (both sides), the jambs (x -848..-816 and -752..-720 on y 2592) are blocking lines with AJ7A3 as
+  their lower, laid from 0 as before (`offsety_bottom` -48, x offsets 48 and 16 as MAP07's), the door's reveals AJTRIM
+  laid from the floor (-48), and the cave's walls (lower AJ6XG on lower-unpegged lines, laid from the sky's 512) laid
+  from the roof's -16 as MAP07's (`offsety_bottom` -16). Pairs (main's package / this branch), `$S/views/cave_door.jpg`:
+  29 THEN bolted, 30 NOW shut, 31 the porch THEN, 33 / 34 open from the porch THEN / NOW, 35 / 36 open from inside the
+  store / the cave, 37..40 the cave's roof and walls THEN and NOW: the same door, jambs, lintel and reveals, the same
+  roof and walls. What differs: open, the 32 over the opening shows the lintel and the leaf's top (the slab's face is
+  laid from its fixed top) where the old door's ceiling showed the leaf's bottom edge; the light on the leaf and the
+  left jamb THEN is a little darker (the porch is 128 wide now, the ravine lamp's pool falls differently on it); from
+  inside the cave NOW the sky shows over the porch where MAP07's SHELF showed treetops (the SHELF is gone, as above).
+- *THEN the building's wings were a black slab* (sweep 0..20, 35..50, 59, 62, 63; after_12/16/18): the front along
+  y 2944 beyond the knoll's lamp pools lay at the knoll's 120, which far off at night draws black. Now every one-sided
+  line of the front THEN (y 2944 + 4096, the far bank's, the horizons' and the knoll's stretches between its pools) is
+  lit no lower than FRONT_NIGHT 160 (`build()`, a line hook; lightabsolute), the pools over the knoll (170, 200)
+  stay the brightest. By night it now reads as by day, the dark green bands being its texture's (sweep 26 / 61 NOW
+  by day beside them). `$S/views/night_front.jpg`: sweep 0, 9, 14, 15, 21, 37, 44, 59, 62, 63 and after_12, 16, 18,
+  before the mend and now.
+- Checks on `$S/pk/n2d.pk3` (n2b with MAP28's wad of this round): MAP28 MODE 3 `returnDone=1 checks=86 failed=0`,
+  `levelExited=1`; MODE 7 `checks=60 failed=0` (`caveShutBothTimes` "NOW 0 THEN 0", `caveOpenBothTimes` "NOW 96
+  THEN 96"); MODE 9 `checks=21 failed=0`, `levelExited=1`; MODES 6 (21 shots), 8 (94), 11 (40): `returnDone=1`.
+  mapcheck 7 problems (the same 7 WALL), 2973 sectors, 246 things; thingcheck and itemcheck 0. Only maps/MAP28.wad
+  differs among maps/* (e5006205… here).
 
 **Ids.** tids/tags 2916 (the stile NOW), 2917 (the box NOW), 2918 (the steps' gate NOW; first 2915, which the task
 `map28-square` took for its BEND_TAG), 2919..2923 and 2925 (the slabs; 2924 is `map28-square`'s too). No new
