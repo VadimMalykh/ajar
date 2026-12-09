@@ -48787,6 +48787,11 @@ lines (the position lines left out) of each pair compared sorted.
   where it was put, (976, 240). Three runs after: `passesDone=1 checks=78 failed=0` each, the zombie with 15 to
   19 attacks, the imp with 9 to 12. **`h6ThiefHangsIt` is as it was** (a thief's walk against 420 tics; failed
   once in eight runs): it may fail again, and a failure of it alone is not a break of the door.
+- **The last round** (the session, after main's merge at 8dcdd9b; the first full build with the two ZScript mends
+  in it, 41 minutes): MAP09's proof as above, every other level's as main's; MAP09 MODE 4 `fuseStoreDone=1
+  checks=42 failed=0`; MAP09 MODE 1, 2, 3, MAP08 MODE 1 and MAP13 MODE 1 line for line as the worker's runs; HATCH
+  MODE 1 `checks=20 failed=0`, MODE 2 `checks=37 failed=0`, MODE 3 `checks=78 failed=0`, MODE 4 `checks=12
+  failed=0`; no error lines.
 - No error lines in any run.
 
 ### What was found and mended on the way
