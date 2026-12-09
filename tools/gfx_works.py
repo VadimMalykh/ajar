@@ -32,7 +32,8 @@ Pictures: AJZN<h> a frame's surround (pale neutral steel, 64 each side and
 over the frame), AJZQ a slab's or pillar's side (an orange line along its
 top), AJZSTP a step, AJZHAZ hazard stripes, AJZSKY the stars,
 AJZHA/AJZHB/AJZHC/AJZHD the hatch round the way out (an orange lit border),
-AJZI1 a sign over an opening. Flats: AJZFT tread plate, AJZKP the ceiling's
+AJZI1 a sign over an opening, AJZGD48/AJZGD32 a roof beam's long face (a riveted girder, 48 or 32
+deep; drawn last). Flats: AJZFT tread plate, AJZKP the ceiling's
 steel plate, AJZPLT the press's face (ribbed), AJZBED the bed under it (a
 composite: hazard border, the load cells). Sprite AJZT: a dash of white
 light, laid flat (the plate line, works.zs).
@@ -415,6 +416,36 @@ def lit_border(im, x1, y1, x2, y2):
         im.rect(x1 + 2, y1, x2 - 2, y2, CORE)
 
 
+GIRDER = {48: "AJZGD48", 32: "AJZGD32"}     # a roof beam's long face (MAP32's roof beams), by the beam's depth
+
+
+def girder(h, seed=33):
+    """A roof beam's long face, h high (the beam's depth), 128 wide, hung from the room's ceiling: a riveted steel
+    girder a shade lighter than the walls (it is seen against the stars), a flange along its top and its foot with
+    a rivet every 16, a stiffener every 32 between them."""
+    f = 6 if h >= 48 else 5                     # a flange's depth
+    im = Canvas(128, h)
+    for y in range(h):
+        im.rect(0, y, 128, y + 1, mix((54, 66, 84), (36, 45, 58), y / (h - 1)))
+    im.noise(3, seed)
+    im.rect(0, 0, 128, f, (76, 90, 110))                # the top flange, lit along its edge
+    im.rect(0, 0, 128, 1, (108, 122, 142))
+    im.rect(0, f, 128, f + 1, SEAM)
+    im.rect(0, h - f, 128, h, (64, 76, 94))             # the foot's flange, its edge in shadow
+    im.rect(0, h - f - 1, 128, h - f, (90, 104, 124))
+    im.rect(0, h - 1, 128, h, (12, 15, 20))
+    for x in range(16, 128, 32):                        # the stiffeners
+        im.rect(x - 2, f + 1, x - 1, h - f - 1, SEAM)
+        im.rect(x - 1, f + 1, x + 1, h - f - 1, (72, 86, 106))
+        im.rect(x + 1, f + 1, x + 2, h - f - 1, SEAM)
+    for x in range(6, 128, 16):                         # the rivets
+        for y in (f // 2 - 1, h - f + f // 2 - 1):
+            im.rect(x, y, x + 2, y + 2, (120, 132, 150))
+            im.set(x + 1, y + 2, SEAM)
+            im.set(x + 2, y + 1, SEAM)
+    return im
+
+
 # --- all of it ----------------------------------------------------------------
 def make(out, signs=()):
     """Writes the pictures and returns the text of TEXTURES and GLDEFS, as a dict."""
@@ -540,5 +571,8 @@ def make(out, signs=()):
             bm = f"brightmaps/{sg['name'].lower()}.png"
             out[bm] = bright(128, h, mask=[((8, y), p)]).png()
             comp.brightmap("texture", sg["name"], bm)
+    # the roof beams' long faces (map_secret2 BEAMS3, BEAMS4; works32.py), drawn last so that no name before moves
+    for h, nm in GIRDER.items():
+        out[f"textures/{nm}.png"] = girder(h).png()
     return {"textures": "\n\n".join(comp.tex) + "\n",
             "gldefs": "\n\n".join(comp.glow) + "\n"}

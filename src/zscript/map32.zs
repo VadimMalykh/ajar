@@ -13,6 +13,7 @@
 //   MAP=MAP32 MODE=9 tools/smoke.sh   room 3: an earlier self's shots wake nobody
 //   MAP=MAP32 MODE=10 tools/smoke.sh  winding the fights of goes, rooms 3 and 4
 //   MAP=MAP32 MODE=11 tools/smoke.sh  room 1's own secret: the glass shows later
+//   MAP=MAP32 MODE=12 tools/smoke.sh  the roof beams over rooms 3 and 4, views
 // The coordinates are the generator's.
 
 extend class AjarTimeHandler
@@ -970,6 +971,45 @@ extend class AjarTimeHandler
 			h.FindFrame(191).Activate(mo);
 			Console.Printf("AJARTEST info chain=%d", h.chainLen);
 		}
+	}
+
+	// MODE=12 (tools/smoke_MAP32_12.cfg): the roof beams over room 3's hall and room 4's range (map_secret2
+	// BEAMS3, BEAMS4; PLAN.md, "MAP32: the roof beams"), views only, one every 40 tics
+	void BeamViews32(PlayerPawn mo)
+	{
+		int t = testTic++;
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		// (the fights' monsters are hidden and stopped, their shots taken away: they would stand in the views)
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (a.bMissile) a.Destroy();
+			else if (a.bIsMonster) { a.bInvisible = true; a.tics = -1; a.vel = (0, 0, 0); }
+		}
+		static const double v[] = {
+			4872, 60, 96, 28, -14,          // room 3's hall from the lobby's ledge (YELLOW's far side)
+			4800, 150, 0, 8, -18,           // from the lobby, as the player comes in
+			5768, 40, 0, 90, -32,           // from the hall's floor, along the beams to the lintel
+			5040, 560, 0, 0, -24,           // across the beams, from the west wall
+			5768, -40, 96, 90, -22,         // from the upper room's window
+			5768, 520, 0, 90, -26,          // two beams' ends in the lintel, over TEST BAY 3 and LOAD 4000 t
+			6200, 640, 0, 270, -22,         // the south wall: the east beam's end over box 3's glass, a wall lamp
+			5336, 640, 0, 270, -22,         // the south wall: the west beam's end by the shutter's lamp, a wall lamp
+			6920, 100, -96, 50, -14,        // room 4's range as entered, from its lobby
+			7456, 40, -96, 90, -14,         // the range from its south end
+			7456, 700, -96, 90, -55,        // mid-range, looking up
+			7150, 1316, -96, 0, -8,         // from the west wing's window, across the range
+			7640, 330, -96, 180, -20,       // the west wall: a beam's end over the lobby's mouth, one between the lamps' glow
+			7270, 330, -96, 0, -20          // the east wall: a beam's end over the case
+		};
+		int i = t / 40;
+		if (i >= v.Size() / 5) return;
+		Go(mo, v[i * 5], v[i * 5 + 1], v[i * 5 + 2], v[i * 5 + 3]);
+		mo.pitch = v[i * 5 + 4];
+		mo.player.SetFOV(90);
+		Quiet(mo);
+		if (t % 40 == 30) Console.Printf("AJARTEST view %d at (%.0f,%.0f,%.0f) angle %.0f", i + 1, mo.pos.x, mo.pos.y, mo.pos.z, mo.angle);
 	}
 }
 
