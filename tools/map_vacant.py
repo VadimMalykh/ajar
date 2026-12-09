@@ -18,8 +18,9 @@ Refueling Base twice, at two times of then.zs (ajarthen.Times(before=True, old=T
   * the EVE, ten years earlier, at MAP10 + (2 x SHIFT, 0): then.zs's BEFORE, ids + 40, tags 20000 +. The same walls,
     lit, empty: no monsters, no items, no cards, no locks, nothing that hurts; every teleporter and every walked trigger
     inert. Doorways 1 and 3 are hinge doorways; every other door of id's stands open (ARCHES); id's lifts are inert too,
-    their floors as the map starts them (LIFTS: they led only to id's secret closets; since 2026-12-08), but the block
-    25, the eve's kitchen hoist (BLOCK25); what was done with each of id's 30 shut sectors is in the build's notes (EVE_NOTES). Its look (eve_look, look27.py):
+    their floors as the map starts them (LIFTS: they led only to id's secret closets; since 2026-12-08), and so is the
+    block 25 in the canteen (BLOCK25: a plain pier of the house, its top at 240; since 2026-12-08, the second round);
+    what was done with each of id's 30 shut sectors is in the build's notes (EVE_NOTES). Its look (eve_look, look27.py):
     the Institute's, room by room from looktry.HAND["MAP10"]; door 3 and the night room's are the Institute's ordinary
     colour doors, YELLOW, VIOLET (hinge.zs Colour, tools/gfx_hinge.py EVE_COLOUR); AFTER id's leaves with no numeral
     (BIGDOOR1). The Flip is GREEN and PINK (its own pictures, gfx_hinge.make_flip's MAP27 set).
@@ -158,9 +159,11 @@ TELEPORTS = (903, 904, 905, 907, 1011)              # the monsters' four and the
 # are plain wallpaper, an invisible switch; they lead only to id's secret closets, the low passage and 176's dead end,
 # and the eve counts no secrets), their floors as the map starts them
 LIFTS = {590: 177, 855: 177, 946: 59, 592: 176}
-BLOCK25 = (821, 822, 823, 824)   # id's switches round the block 25 in 24 (lower it): working at both times (the eve: HOIST)
+# id's switches round the block 25 in 24 (lower it): working AFTER; inert on the eve as the lifts (Vadim, 2026-12-08,
+# from play: "This still working in institute"), the block a plain pier there, its floor as the map starts it (240)
+BLOCK25 = (821, 822, 823, 824)
 LIFT_SECTORS = (177, 59, 176, 25)    # id's lifts (the parts check AFTER takes their floors as meeting any floor)
-EVE_LIFT_SECTORS = (25,)         # ... on the eve only the block 25's
+EVE_LIFT_SECTORS = ()            # ... on the eve none (all inert)
 NIGHT_DOOR_TAG = 960             # sector 152's tag AFTER (10960): its inner face 786 opens it by tag
 SEAM = (786, (-1664, -736), (-1600, -736))     # 786 as trim() turns it (front 152): its first vertex, its second
 # the passage: north from door 152 over 149's place, then west to the night room's south wall (x1, y1, x2, y2); it
@@ -329,13 +332,13 @@ def dead_switch(p):
 
 
 def eve_house(p):
-    """The eve's machinery: every door open, every trigger, teleporter and lift (LIFTS) inert, nothing that hurts; the
-    block 25 works (the eve's HOIST)."""
+    """The eve's machinery: every door open, every trigger, teleporter and lift (LIFTS, and the block 25: BLOCK25)
+    inert, nothing that hurts."""
     for i in TRIGGERS:
         p.set_line(i, None)
     for i in TELEPORTS:
         p.set_line(i, None)
-    for i in LIFTS:
+    for i in (*LIFTS, *BLOCK25):
         p.set_line(i, None)
     no_damage(p)
     EVE_NOTES.clear()
@@ -355,7 +358,8 @@ def eve_house(p):
                                                                          f"{lines} inert" if lines else "")
         EVE_NOTES.append(f"{s}: {what}")
     EVE_NOTES.append(f"teleporters {list(TELEPORTS)} inert; lifts by lines {sorted(LIFTS)} inert (sectors "
-                     f"{sorted(set(LIFTS.values()))} as the map starts them); the block 25 (lines {list(BLOCK25)}) working")
+                     f"{sorted(set(LIFTS.values()))} as the map starts them); the block 25 (lines {list(BLOCK25)}) inert, its "
+                     f"floor {p.sectors[25]['heightfloor']}")
     p.notes.append("the eve's shut sectors: " + "; ".join(EVE_NOTES))
 
 
@@ -524,7 +528,7 @@ def hall_side(p, eve):
 def walk_graph(p, eve):
     """Where the player walks in piece p, one way each: {sector: {sector}} (NR for the night room beyond the seam).
     A two-sided line that is not blocking, its opening 56 or more, a step up of 24 or less (a drop either way); the
-    hinge doorways shut; a lift's floor meets any floor (on the eve only the block 25 is one: EVE_LIFT_SECTORS). AFTER every other door of id's open (but door 148 from XB,
+    hinge doorways shut; a lift's floor meets any floor (on the eve none is one: EVE_LIFT_SECTORS). AFTER every other door of id's open (but door 148 from XB,
     ONE_WAY), and id's teleporter 1011."""
     hinge = {d["sector"] for d in DOORS.values()}
     lifts = EVE_LIFT_SECTORS if eve else LIFT_SECTORS

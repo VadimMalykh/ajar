@@ -47,7 +47,7 @@ NAMES = {
     "G11": "the octagon: the waiting hall",
     "G12": "the cellars: the boiler house",
     "G13": "the exit's rooms: the offices",
-    "M1": "block 25 as the kitchen hoist",
+    "M1": "block 25 a plain pier: the canteen's own wall, nothing on it",
     "M2": "depth marks on the pool's piers",
     "M3": "the gallery's painted scale",
     "M4": "a bay boarded up: SEALED BY ORDER",
@@ -412,8 +412,8 @@ def sign(d, key, line, at=None):
 
 
 # G2: the tall room 24 as the canteen (its mouth 46 from the yard, the alcove to corridor 124): tables with their
-# benches in two rows clear of block 25's lift (96 round it), the aisle from the mouth 46 free; the serving counter
-# with its urn on the east wall, the menu over it; the pans, the rota, the plate.
+# benches in two rows clear of block 25 (96 round it: AFTER id's lift), the aisle from the mouth 46 free; the serving
+# counter with its urn on the east wall, the menu over it; the pans, the rota, the plate.
 CANTEEN_TABLES = ((-164, 1500), (-164, 1620), (-164, 2148), (-36, 2148), (92, 2148))
 
 
@@ -451,10 +451,22 @@ def pans(d, line, at):
 
 
 def m1(d):
-    """Block 25 (id's lift, lowered by its four faces 821..824): HOIST stencilled on each face and yellow and black
-    edging at its foot (its lower texture, 192 by 240 seen: AJEVHO from its row 16)."""
-    for line in (821, 822, 823, 824):
-        d.paint(line, "bottom", "AJEVHO", ox=0, oy=16)
+    """Block 25 (id's lift, its four faces 821..824 inert on the eve: map_vacant.BLOCK25): a plain pier of the house
+    (2026-12-08, Vadim: "This still working in institute"; until then the kitchen hoist, HOIST stencilled on its faces
+    and yellow and black edging at their foot). Its faces (their lower textures, 240 high) wear the canteen's own wall
+    as look27.apply laid it on every wall of the room, by world position and from the floor up, so that the dado runs
+    on from the room's walls at the same height: nothing is painted on them, nothing invites USE. This only checks
+    that they do."""
+    import look27
+    import map_vacant as V
+    p = d.p
+    want = look27.T(look27.ROWS["canteen"][0])
+    for i in V.BLOCK25:
+        l = p.lines[i]
+        sd = [p.sides[l[k]] for k in ("sidefront", "sideback") if k in l and p.sides[l[k]]["sector"] == 24]
+        assert len(sd) == 1 and sd[0].get("texturebottom") == want, \
+            f"M1: block 25's face {i} toward the canteen wears {[s.get('texturebottom') for s in sd]}, not {want}"
+        assert not l.get("special"), f"M1: block 25's face {i} has special {l.get('special')} on the eve"
 
 
 # G3: the pool cave as the cistern: the pump set and its pipes on the dry walk 119 (against its south-east wall 556),
@@ -1073,8 +1085,8 @@ def check(d, doors):
     lift_secs = set(V.LIFT_SECTORS)
     for i, l in lines:
         ss = {p.sides[l[k]]["sector"] for k in ("sidefront", "sideback") if k in l}
-        if ss & lift_secs or i in V.LIFTS or i in V.BLOCK25:
-            keep.append((f"a lift (line {i})", *seg(i)))
+        if ss & lift_secs or i in V.LIFTS or i in V.BLOCK25:          # (AFTER's lifts, the block 25 among them: kept
+            keep.append((f"a lift or the block 25 (line {i})", *seg(i)))  # clear on the eve too, inert as they are)
     for (x1, y1, x2, y2) in V.PASSAGES + ((V.NIGHT[0], V.NIGHT[1], V.NIGHT[0] + 320, V.NIGHT[1] + 256), V.FOUND_ROOM):
         for t in d.placed:
             if min(x1, x2) - CLEAR <= t["x"] <= max(x1, x2) + CLEAR and min(y1, y2) - CLEAR <= t["y"] <= max(y1, y2) + CLEAR:
