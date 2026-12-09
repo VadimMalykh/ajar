@@ -2,7 +2,9 @@
 // lab (built 2026-12-09)"). MAP=RIG MODE=n tools/smoke.sh, n:
 //  1  views for screenshots (tools/smoke_RIG_1.cfg shoots at the level tics printed as "view n at t="): N with the
 //     board and E's figure; the gap with F and the stair; M towards s; the booth; the north gallery's clocked
-//     doorway with P4's figure THEN beyond it; THEN's cross-walk and balcony; F's board by time door 1.
+//     doorway with P4's figure THEN beyond it; THEN's cross-walk and balcony; F's board by time door 1; and (2026-12-09)
+//     the names: N's west wall square on and from the landing, both boards close, each post's plate and lamp from
+//     where one comes to it. Its checks: the name plates and their lamps, the boards' lamps on their rows (Plates).
 //  3  the solution, answer "X = P1 P4, Z = P5 P3, Y = P2": the first visit (go 1 walks over on the figures' work and
 //     is refused at the way on), into the box and the plate that forgets; then go 1 holds E and walks over; go 2
 //     (X) holds P1 and, THEN, P4; go 3 (Z) leaves the box in the same second as X's self and holds P5 and P3; go 4
@@ -55,6 +57,7 @@ class RigTest : EventHandler
 	AjarCrewWay way;
 	AjarPost pE, p1, p5, p4, p2, p3;
 	AjarCrewBoard bN, bF;
+	Array<AjarRigPlate> namePlates, testPlates;     // the posts' (by args[0] 1..6, in the thinkers' order) and TEST RIG's
 	int legKey, legNow, legAt;
 	int pdxSeen, pdxAt, viewN, lastGo, outX, outMe, figsAt, refusedAt;
 	bool said1, said2;
@@ -77,11 +80,11 @@ class RigTest : EventHandler
 	double SOpen() { return sS ? sS.Opened() : -1; }
 	double XOpen() { return sX ? sX.Opened() : -1; }
 
-	void Go(Actor mo, double x, double y, double ang)       // (room coordinates)
+	void Go(Actor mo, double x, double y, double ang, double pit = 0)       // (room coordinates)
 	{
 		mo.SetOrigin((o.x + x, o.y + y, FZ(x, y) + oz), false);
 		mo.angle = ang;
-		mo.pitch = 0;
+		mo.pitch = pit;
 		mo.vel = (0, 0, 0);
 		mo.ClearInterpolation();
 	}
@@ -127,8 +130,61 @@ class RigTest : EventHandler
 		for (int i = 1; i <= 6; i++) s = s .. String.Format("%d", b.LampOf(i));
 		return s;
 	}
-	bool BoardsRead(string want) { return Lamps(bN) == want && Lamps(bF) == want; }
-	string BoardInfo() { return String.Format("N %s F %s %s", Lamps(bN), Lamps(bF), Posts()); }
+	// the posts' own lamps on their name plates, posts 1..6 (rig.zs: the same frames as the boards' rows; 9 none)
+	string PlateLamps()
+	{
+		string s = "";
+		for (int n = 1; n <= 6; n++)
+		{
+			int f = 9;
+			for (int j = 0; j < namePlates.Size(); j++) if (namePlates[j].args[0] == n) f = namePlates[j].LampFrame();
+			s = s .. String.Format("%d", f);
+		}
+		return s;
+	}
+	bool BoardsRead(string want) { return Lamps(bN) == want && Lamps(bF) == want && PlateLamps() == want; }
+	string BoardInfo() { return String.Format("N %s F %s plates %s %s", Lamps(bN), Lamps(bF), PlateLamps(), Posts()); }
+
+	// The name plates (PLAN.md, "MAP34: Vadim's play notes of 2026-12-09"): one for each post, at its post's time
+	// (P4's THEN, the rest NOW), within 160 of its spot, showing its post's frame, with its own lamp beside it at the
+	// same time; the two plates TEST RIG, frame A, no lamp. And each board's lamps on their rows: lamp n's middle
+	// within row n's letters (rig.zs's constants, as gfx_rig.py draws them), at the board's right end.
+	void Plates()
+	{
+		string bad = "";
+		for (int n = 1; n <= 6; n++)
+		{
+			int k = 0;
+			AjarRigPlate pl;
+			for (int j = 0; j < namePlates.Size(); j++) if (namePlates[j].args[0] == n) { k++; pl = namePlates[j]; }
+			AjarPost p = th.CrewPost(n);
+			bool ok = k == 1 && p && pl.frame == n && (pl.pos.y > ThenY()) == (p.pos.y > ThenY()) && pl.Distance2D(p) <= 160
+				&& pl.lamp && (pl.lamp.pos.y > ThenY()) == (p.pos.y > ThenY()) && pl.Distance2D(pl.lamp) <= 64;
+			if (!ok) bad = bad .. String.Format(" post %d: %d plates, frame %d, %.0f from its spot, lamp %d;", n, k, pl ? pl.frame : -1,
+				pl && p ? pl.Distance2D(p) : -1, (pl && pl.lamp) ? 1 : 0);
+		}
+		bool tests = testPlates.Size() == 2;
+		for (int j = 0; j < testPlates.Size(); j++) tests = tests && testPlates[j].frame == 0 && !testPlates[j].lamp;
+		Check("namePlatesAtTheirPostsWithLamps", bad == "" && tests, bad .. String.Format(" test plates %d", testPlates.Size()));
+		bad = "";
+		for (int b = 0; b < 2; b++)
+		{
+			AjarCrewBoard bd = b ? bF : bN;
+			if (!bd || bd.lamps.Size() != 6) { bad = bad .. " a board without its six lamps;"; continue; }
+			double sc = bd.scale.x;
+			Vector2 right = (cos(bd.angle + 90), sin(bd.angle + 90));
+			for (int i = 0; i < 6; i++)
+			{
+				let l = bd.lamps[i];
+				double down = (bd.pos.z + AjarCrewBoard.H * sc - (l.pos.z + AjarCrewBoard.LAMP_D * sc / 2)) / sc;
+				double across = (l.pos.xy - bd.pos.xy) dot right / sc + AjarCrewBoard.W / 2;
+				double top = AjarCrewBoard.ROW0 + AjarCrewBoard.ROW_H * i;
+				if (down < top || down > top + 10 || abs(across - AjarCrewBoard.LAMP_X) > 1 || across + AjarCrewBoard.LAMP_D / 2 > AjarCrewBoard.W)
+					bad = bad .. String.Format(" board %d row %d: lamp %.1f down, %.1f across;", b, i + 1, down, across);
+			}
+		}
+		Check("boardLampsOnTheirRows", bad == "", bad);
+	}
 
 	void Anew(Actor mo)
 	{
@@ -164,6 +220,16 @@ class RigTest : EventHandler
 			let it = ThinkerIterator.Create("AjarCrewBoard");
 			AjarCrewBoard b;
 			while (b = AjarCrewBoard(it.Next())) { if (b.pos.x - o.x < 700) bN = b; else bF = b; }
+		}
+		if (!namePlates.Size() && !testPlates.Size())
+		{
+			let it = ThinkerIterator.Create("AjarRigPlate");
+			AjarRigPlate pl;
+			while (pl = AjarRigPlate(it.Next()))
+			{
+				if (pl.args[0] >= 1 && pl.args[3] == K()) namePlates.Push(pl);
+				else if (!pl.args[0] && pl.pos.x - o.x > -64 && pl.pos.x - o.x < 1472 && pl.pos.y - o.y > -64 && pl.pos.y - o.y < 1664) testPlates.Push(pl);
+			}
 		}
 	}
 
@@ -397,6 +463,7 @@ class RigTest : EventHandler
 						&& way.IsShut() && pE.args[1] == 3 && p1.args[1] == 12 && p5.args[1] == 24 && p4.args[1] == 28 && p2.args[1] == 32 && p3.args[1] == 54
 						&& SaidHas("This minute holds four of you, no more. This is go 1 of 4."), Said());
 				if (o == 6) Check("boardsDarkAtTheStart", BoardsRead("000000"), BoardInfo());
+				if (o == 6) Plates();
 				if (o == 60)
 					Check("fistOnly", mo.FindInventory("Fist") && !mo.FindInventory("Pistol") && !mo.CountInv("Clip") && (mo.player.ReadyWeapon is "Fist" || mo.player.PendingWeapon is "Fist"),
 						mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'none');
@@ -764,14 +831,31 @@ class RigTest : EventHandler
 	{
 		Stand(mo);
 		if (t == 1) Go(mo, 300, 990, 150);
-		if (t == 130) View("N from by b1: the board and the plate on the west wall, E's figure at its lever", t);
+		if (t == 2) Plates();
+		if (t == 130) View("N from by b1: the board and the plate on the west wall, E's figure at its lever (its plate's lamp and the board's row white)", t);
 		if (t == 175) Go(mo, 470, 1250, 10);
 		if (t == 260) View("the gap from N: F, the stair up, the north gallery, P1's lever", t);
 		if (t == 300) Go(mo, 200, 1010, 150);
 		if (t == 345) View("E's floor mark, empty, beside the lever a, the board beyond", t);
+		// the names (PLAN.md, "MAP34: Vadim's play notes of 2026-12-09"): the walls, the boards, each post's plate
+		// from where one comes to it
+		if (t == 390) Go(mo, 400, 1220, 180, -14);
+		if (t == 430) View("N's west wall square on: lever STAIR to the ceiling, its plate and lamp, the board, TEST RIG over it", t);
+		if (t == 470) Go(mo, 48, 1000, 105, -8);
+		if (t == 510) View("from the landing: lever STAIR, its plate and lamp, the board beyond", t);
+		if (t == 550) Go(mo, 150, 1324, 180, -12);
+		if (t == 590) View("N's board close: every row", t);
+		if (t == 630) Go(mo, 1200, 1320, 8, -10);         // (on F's floor, south of the stair)
+		if (t == 670) View("F's board close, by time door 1", t);
+		if (t == 710) Go(mo, 1240, 1528, 0, -10);
+		if (t == 750) View("the north gallery's east end: lever BRIDGE 2 to the ceiling, its plate and lamp", t);
+		if (t == 790) Go(mo, 120, 70, 340, -10);
+		if (t == 830) View("the south gallery from cdS: lever BRIDGE 1, its plate and lamp, time door 9", t);
+		if (t == 870) Go(mo, 928, 862, 270, -6);
+		if (t == 910) View("the booth from its step: the plate SHUTTER and its lamp on the south wall", t);
 		if (t == 985) Go(mo, 96, 1488, 90);
 		if (t == 1030) View("the north gallery's west end: cdN, P4's figure THEN beyond it", t);
-		if (t == 1075) Go(mo, 64, 1400 + OFF, 265);
+		if (t == 1075) Go(mo, 64, 1400 + Shift(), 265);
 		if (t == 1120) View("THEN: the cross-walk and the balcony, P4's figure on it", t);
 		if (t == 1165) Go(mo, 430, 330, 22);
 		if (t == 1210) View("M towards s (open) and the window, the booth beyond", t);
@@ -779,5 +863,9 @@ class RigTest : EventHandler
 		if (t == 1300) View("the booth: P2's figure on its plate, the windows", t);
 		if (t == 1345) Go(mo, 1120, 1250, 5);
 		if (t == 1390) View("F: the second board and plate by time door 1, W", t);
+		if (t == 1435) Go(mo, 200, 800 + Shift(), 0, -10);
+		if (t == 1475) View("THEN from the cross-walk: lever SPAN on the pillar, to the ceiling, its plate and lamp", t);
+		if (t == 1515) Go(mo, 1310, 640, 70, -6);
+		if (t == 1555) View("the south gallery's east part, coming north: the plate BOOTH DOOR and its lamp on the east wall", t);
 	}
 }

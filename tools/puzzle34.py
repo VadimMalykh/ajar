@@ -28,6 +28,11 @@ POSTS = {
     "P3": ("P3", 54, 62, None, "x"),    # holds the booth's shutter x open
 }
 ORDER = ("E", "P1", "P5", "P4", "P2", "P3")     # by time (the crew board's rows)
+# the name each post is shown by, on the crew board and on its plate, by what it works (the keys above are the design
+# notes' labels, which nothing in the room carries: Vadim, 2026-12-09, "what E, P1, P2 ... means?"). b1, the bridge
+# before the player, is BRIDGE 1; b2, the far one, BRIDGE 2
+NAMES = {"E": "STAIR", "P1": "BRIDGE 2", "P5": "BRIDGE 1", "P4": "SPAN", "P2": "SHUTTER", "P3": "BOOTH DOOR"}
+assert set(NAMES) == set(POSTS) and len(set(NAMES.values())) == len(NAMES)
 LIMIT = 4
 
 # the specification's walks, seconds at a walk
