@@ -45,16 +45,20 @@ NOW's coordinates (THEN y + 4096):
   the cave      x -896..-672, y 2608..2800 (MAP07's), 112 high; THEN the porters' store: shelves along its north wall
                 (x -896..-672, y 2768..2800, 32 high) with supplies, its inner room (y 2672..2768) a secret; NOW the same
                 cave forty years on, a stimpack and two candles, no secret.
-  the low road  THEN only: one tunnel x 800..1440 (stage 3's stretch x 1056..1440 included; tools/map_return_depot.py
-                builds only its end: the drop into the back lane at x 1440, the squeeze stair), ceiling -32: the
-                walkway y 2448..2512 (floor -128), the stream's channel along its north wall y 2512..2544 (floor -136,
-                AJWATER, running east: Scroll_Floor on STREAM_TAG); MAP07's rock all along, a lit fitting (AJLITE)
-                every 112 over the walkway with its pool of light (LOW_LIGHT).
+  the low road  THEN only: one tunnel from x 800 to the drop into the back lane at x 1440 (tools/map_return_depot.py
+                builds only its end: the drop, the squeeze stair), ceiling -32, with a bend since 2026-12-09 (part 3
+                moved 1024 north): east along y 2448..2544 to x 1152, the north leg x 1056..1152 up to y 3568, east
+                along y 3472..3568 to x 1440. The walkway 64 wide (floor -128), the stream's channel 32 wide on its
+                left going down (floor -136, AJWATER: along the north wall y 2512..2544, the north leg's west wall x
+                1056..1088, the upper stretch's north wall y 3536..3568; Scroll_Floor on STREAM_TAG east, BEND_TAG
+                north); MAP07's rock all along, a lit fitting (AJLITE) every 112 over the walkway with its pool of
+                light (LOW_LIGHT).
 Thing ids, tags, causes (2900..2949): 2900 the clock, 2901 / 2902 PORTERS' shutter THEN / NOW, (2903 the winder's,
 gone), 2904 the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum 20387), 2906 AjarThenLocked (every
 "Locked for the night." of part 2), 2907 the cave's lever NOW (Map28Voice 4: "rusted solid"), 2908 the barrier's words
 (Map28Voice 5), 2909 the plunger, 2910 the bridge's cause (Map28Blast, a NightFelled), 2911 / 2912 the deck NOW / THEN,
-2913 the stream's sectors THEN (the ravine's and the low road's channel), 2914 the barrier's line THEN, 2949 THEN's sky
+2913 the stream's sectors THEN (the ravine's and the low road's channel), 2914 the barrier's line THEN, 2915 the
+low road's north leg's channel (running north), 2949 THEN's sky
 (Static_Init 190). Frames 103 / 123 and 104 / 124.
 Lamps (the 13th's, stage 1's places): lit_room() lays a room with ceiling fittings (AJLITE) and their pools of light.
 """
@@ -124,6 +128,11 @@ KNOLL_END = (-624, 2592, -480, 2608)     # the bank's top between the ravine and
 OBS_DOOR = ((352, 2000), (416, 2000))
 TUNNEL = (800, 2448, 1440, 2544)        # THEN: the low road, one tunnel to the drop into the back lane (stage 3's, x 1440)
 WALKWAY, CHANNEL = (2448, 2512), (2512, 2544)       # ... its walkway and the stream's channel along its north wall
+# (2026-12-09: part 3 moved 1024 north in the map; the low road bends to it, low_road(): the north leg x 1056..1152 from
+# y 2448, its channel the west 32; the upper stretch y 3472..3568 east to the drop at x 1440, its channel the north 32)
+BEND_X, BEND_Y = (1056, 1152), (3472, 3568)
+BEND_FITTINGS = [2592 + 112 * k for k in range(8)]  # the north leg's lit fittings (along y)
+BEND_TAG = 2915                         # the north leg's channel: its water runs north (Scroll_Floor)
 STREAM = (416, 2512, 800, 2544)         # THEN: the stream out of the pool along the ravine's north part into the low road
 STREAM_TAG = 2913                       # ... its sectors and the channel's: the water runs east (Scroll_Floor)
 STREAM_F = PIT - 8
@@ -373,29 +382,53 @@ def backdrop(tmp, L, back):
 
 
 
+def stretch(tmp, axis, a1, a2, walk, chan, fittings, chan_span=None, tag=STREAM_TAG):
+    """One straight stretch of the low road, along x (axis 0) or y (1): the walkway from a1 to a2 across `walk` (its two
+    edges), the channel across `chan` from `chan_span`'s first to its second (along the stretch), a lit fitting at each
+    of `fittings` (along it) over the walkway's middle, its pool of light round it (80 long)."""
+    w1, w2 = walk
+    c1, c2 = chan
+    s1, s2 = chan_span or (a1, a2)
+    lo, hi = min(a1, s1), max(a2, s2)
+    vs = sorted({a1, a2, s1, s2} | {v for f in fittings for v in (f - 40, f - 16, f + 16, f + 40) if lo < v < hi})
+    r = (lambda a, b, u, v: rect(a, u, b, v)) if axis == 0 else (lambda a, b, u, v: rect(u, a, v, b))
+    for a, b in zip(vs, vs[1:]):
+        near = any(f - 40 <= a and b <= f + 40 for f in fittings)
+        under = any(f - 16 <= a and b <= f + 16 for f in fittings)
+        lit = dict(floor=PIT, ceil=PIT + 96, light=LOW_LIGHT["pool" if near else "base"], **LOW_LOOK)
+        if a1 <= a and b <= a2:
+            if under:
+                tmp.sector(r(a, b, w1, w1 + 16), **lit)
+                tmp.sector(r(a, b, w1 + 16, w2 - 16), **dict(lit, ceil=PIT + 104, ctex="AJLITE", light=LOW_LIGHT["lamp"]))
+                tmp.sector(r(a, b, w2 - 16, w2), **lit)
+            else:
+                tmp.sector(r(a, b, w1, w2), **lit)
+        if s1 <= a and b <= s2:
+            tmp.sector(r(a, b, c1, c2), **dict(lit, floor=STREAM_F, ftex="AJWATER", id=tag))
+
+
 def low_road(tmp):
-    """THEN: the low road, one tunnel x 800..1440 (TUNNEL; stage 3 builds its end in the back lane's west wall, the drop and
-    the squeeze stair): the walkway, the stream's channel along the north wall (STREAM_TAG, running east), MAP07's rock
-    all along, a lit fitting every 112 over the walkway with its pool of light; the portal's lintel over its mouth."""
+    """THEN: the low road, one tunnel from x 800 (TUNNEL's west end) to the drop into the back lane at x 1440 (stage 3
+    builds its end in the back lane's west wall, the drop and the squeeze stair). Since 2026-12-09 with a bend (part 3
+    lies 1024 further north than it was first built: PLAN.md, "MAP28: the last part, "The last bus", as built"): east to
+    x 1152, north up the north leg (x 1056..1152) to y 3568, east again (y 3472..3568) to the drop. The walkway 64 wide,
+    the stream's channel 32 wide and 8 under it on the walkway's left going down (the north wall, the west wall, the
+    north wall: STREAM_TAG running east, the north leg's BEND_TAG running north), MAP07's rock all along, a lit fitting
+    every 112 over the walkway with its pool of light; the portal's lintel over its mouth."""
     x1, y1, x2, y2 = TUNNEL
-    w1, w2 = WALKWAY
-    xs = sorted({x1, x2} | {v for f in LOW_FITTINGS for v in (f - 40, f - 16, f + 16, f + 40) if x1 < v < x2})
-    for a, b in zip(xs, xs[1:]):
-        near = any(f - 40 <= a and b <= f + 40 for f in LOW_FITTINGS)
-        under = any(f - 16 <= a and b <= f + 16 for f in LOW_FITTINGS)
-        walk = dict(floor=PIT, ceil=PIT + 96, light=LOW_LIGHT["pool" if near else "base"], **LOW_LOOK)
-        if under:
-            tmp.sector(rect(a, w1, b, w1 + 16), **walk)
-            tmp.sector(rect(a, w1 + 16, b, w2 - 16), **dict(walk, ceil=PIT + 104, ctex="AJLITE", light=LOW_LIGHT["lamp"]))
-            tmp.sector(rect(a, w2 - 16, b, w2), **walk)
-        else:
-            tmp.sector(rect(a, w1, b, w2), **walk)
-        tmp.sector(rect(a, CHANNEL[0], b, CHANNEL[1]), **dict(walk, floor=STREAM_F, ftex="AJWATER", id=STREAM_TAG))
+    nx1, nx2 = BEND_X
+    ny1, ny2 = BEND_Y
+    stretch(tmp, 0, x1, nx1 + 32, WALKWAY, CHANNEL, LOW_FITTINGS[:2], chan_span=(x1, nx1))
+    stretch(tmp, 1, y1, ny1 + 64, (nx1 + 32, nx2), (nx1, nx1 + 32), BEND_FITTINGS, chan_span=(CHANNEL[0], ny2),
+            tag=BEND_TAG)
+    stretch(tmp, 0, nx2, x2, (ny1, ny1 + 64), (ny1 + 64, ny2), LOW_FITTINGS[3:], chan_span=(nx1 + 32, x2))
     tmp.line((x1, y1), (x1, y2), upper=LINTEL, dontpegtop=True, exact=True)     # laid from the ravine's sky (512)
-    # the stream runs east: Scroll_Floor(tag, no control sector, the texture only, x, y), 128 + 32 a unit a tic
-    flow = ((1024, y2), (1032, y2))
-    tmp.cut(*flow)
-    tmp.line(*flow, special=223, args=(STREAM_TAG, 0, 0, 128 + 16, 128), exact=True)
+    # the stream runs east: Scroll_Floor(tag, no control sector, the texture only, x, y), 128 + 32 a unit a tic; up the
+    # north leg it runs north
+    for tag, flow, speed in ((STREAM_TAG, ((1024, y2), (1032, y2)), (128 + 16, 128)),
+                             (BEND_TAG, ((nx1, 2608), (nx1, 2600)), (128, 128 + 16))):
+        tmp.cut(*flow)
+        tmp.line(*flow, special=223, args=(tag, 0, 0) + speed, exact=True)
 
 
 def bay(c):

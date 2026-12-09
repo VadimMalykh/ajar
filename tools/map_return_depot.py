@@ -1,7 +1,13 @@
 """MAP28 "Return to Depot", STAGE 3: part 3, the depot (PLAN.md, "MAP28 "Return to Depot": the labs accepted; the
 outline of the first version", its "Part 3"; "MAP28: the outline as mended by its model", mend C; "MAP28, stage 3:
-the depot, as built"). tools/map_return.py calls build(m, t) once stage 1 is laid; every coordinate below is NOW's
-(THEN y + 4096), and its docstring has them in a block of their own (STAGE 3).
+the depot, as built"). tools/map_return.py calls build(m, t) once stage 1 is laid; its docstring has part 3's
+coordinates in a block of their own (STAGE 3).
+
+The numbers here are part 3's own frame, NOW's as first built (THEN y + 4096). Since 2026-12-09 the whole part lies DY
+(1024) further north in the map than they say (PLAN.md, "MAP28: the last part, "The last bus", as built": then.zs tells
+the times apart by y, and MAP22's square south of the lane had to come into THEN's band): build() puts every copy's
+points DY north while it lays the part, so that one offset moves all of it, the things, the frames and the causes with
+it. The map's own NOW coordinates are these plus (0, DY); the tests (map28depottest.zs) and map28depot.zs use the map's.
 
 The low road's lower end (THEN only), the works halt (THEN and NOW: the night lab's clock, winder, stop switch and
 three lines by the clock, night.zs, with this level's hours: AjarNight.FACES and PLATES[7]), the fitters' shop (THEN locked, frame F
@@ -341,7 +347,21 @@ def stops_and_shelter(th, nw):
 
 
 
+DY = 1024                               # part 3 in the map: this much north of the numbers here (see above)
+
+
 def build(m, t):
+    """Part 3, laid DY north of its numbers (every copy's P() moved while it is built)."""
+    for c in t.copies:
+        c.dy += DY
+    try:
+        return _build(m, t)
+    finally:
+        for c in t.copies:
+            c.dy -= DY
+
+
+def _build(m, t):
     th, nw = t.then, t.now
     MEASURE = []
 

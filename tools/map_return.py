@@ -23,7 +23,8 @@ THE LAYOUT RULES FOR THE WHOLE LEVEL (stages 2 and 3 must fit them):
   * Stage 2's hill stands at MAP07's own coordinates: the transit house is the box (-448, 2960) to (-64, 3280), the
     knoll south of it; its north door (x -288..-224, y 3280..3296, THEN only) is where the covered way from the hall
     ends (built by stage 2; stage 1's temporary exit switch there is gone).
-  * x 800..3300 by y 850..2600 is kept free for the depot (stage 3).
+  * x 1040..3300 by y 850..3650 is the depot's (stage 3; moved 1024 north on 2026-12-09, the last part's square and
+    night room in its south, y 850..1900), less the low road's north leg (x 1056..1152 from y 2448, stage 2's).
   * Frame numbers (NOW's n; THEN n + 20, SIDE n + 40, AFTER n + 60): 101 the machine (141 the 15th, its leaf 161
     AFTER), 102 the rig (142 the 15th, 122 bare on the 13th); 103 PORTERS' bay (123 THEN; the clocked door only) and
     104 the stump (124 THEN), stage 2's; 105, 106 reserved for stage 3. The hall's colour
@@ -71,30 +72,32 @@ NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
   the hill      stage 2: tools/map_return_hill.py.
 
 STAGE 3: part 3, the depot (tools/map_return_depot.py, called at the end; src/zscript/map28depot.zs; the tests
-map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built"). NOW's coordinates, THEN y + 4096:
-  the low road's end  (THEN) x 1056..1440, y 2448..2544, floor -128, ceiling -32 (open at x 1056 to stage 2's low road:
-                one tunnel); its mouth in the back lane's west wall at x 1440, a free drop of 96. Beside it the
-                squeeze stair: a squeeze x 1424..1440, y 2384..2432, 48 flat, three steps of 24 west, the landing x
-                1184..1232, a squeeze x 1184..1232, y 2432..2448 up into the low road (empty hands only, no monster)
-  the back lane  (both times) x 1440..2240, y 2208..2592, floor -224, sky 256 up (THEN MAP07's stars: a sky transfer on
-                x 1840, tag 2962). The works halt in its east wall (x 2240): LINE 4 y 2224..2288 (fixed doorway 45 NOW,
-                46 THEN, to the stop), FITTERS y 2320..2384 (frame 105 NOW, 125 THEN), the clock (2950, at y 2448; its
-                winder y 2416..2448, 2952; its stop switch y 2448..2480, 2951), LINE N4 y 2512..2576 (doorway 47 NOW,
+map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built"). NOW's coordinates, THEN y + 4096
+(since 2026-12-09 the whole part lies 1024 further north than it was first built: map_return_depot.DY):
+  the low road's end  (THEN) its upper stretch x 1152..1440, y 3472..3568, floor -128, ceiling -32 (stage 2's low road
+                bends to it: map_return_hill.low_road); its mouth in the back lane's west wall at x 1440, a free drop
+                of 96. Beside it the squeeze stair: a squeeze x 1424..1440, y 3408..3456, 48 flat, three steps of 24
+                west, the landing x 1184..1232, a squeeze x 1184..1232, y 3456..3472 up into the low road (empty hands
+                only, no monster)
+  the back lane  (both times) x 1440..2240, y 3232..3616, floor -224, sky 256 up (THEN MAP07's stars: a sky transfer on
+                x 1840, tag 2962). The works halt in its east wall (x 2240): LINE 4 y 3248..3312 (fixed doorway 45 NOW,
+                46 THEN, to the stop), FITTERS y 3344..3408 (frame 105 NOW, 125 THEN), the clock (2950, at y 3472; its
+                winder y 3440..3472, 2952; its stop switch y 3472..3504, 2951), LINE N4 y 3536..3600 (doorway 47 NOW,
                 48 THEN, to the shelter); each line a mouth 8 deep and a shutter 8 deep (causes and tags 2953 / 2954
                 FITTERS, 2955 / 2956 LINE 4, 2957 / 2958 LINE N4, THEN / NOW)
-  the shop      x 1600..2176, y 1856..2192, floor -224: THEN the fitters' shop locked for the night (its door x 1856..1952,
-                y 2192..2208, and every locked thing of the depot: AjarThenLocked 2960), F in its south wall x 1856..1920
-                (126 THEN, 106 NOW), YELLOW leaning at (2152, 2112); NOW a ruin, the north half under the sky, open to the
-                back lane x 1728..2048, the lodger at (1888, 1952) (frame 106 alone)
-  the stop      x 2560..2880, y 2240..2496 (LINE 4's far end, its west wall y 2336..2400): THEN shut, its way on (x 2880)
+  the shop      x 1600..2176, y 2880..3216, floor -224: THEN the fitters' shop locked for the night (its door x 1856..1952,
+                y 3216..3232, and every locked thing of the depot: AjarThenLocked 2960), F in its south wall x 1856..1920
+                (126 THEN, 106 NOW), YELLOW leaning at (2152, 3136); NOW a ruin, the north half under the sky, open to the
+                back lane x 1728..2048, the lodger at (1888, 2976) (frame 106 alone)
+  the stop      x 2560..2880, y 3264..3520 (LINE 4's far end, its west wall y 3360..3424): THEN shut, its way on (x 2880)
                 locked; NOW the den
-  the shelter   x 2560..2816, y 1888..2112 (LINE N4's far end, its west wall y 1968..2032): THEN a secret
-  the yard      (THEN) MAP22's depot moved by (2176, 704): x 1664..2688, y 1248..1696, floor 48, sky at 512. YELLOW's far
-                side x 2144..2208 at y 1248 (224 THEN; NOW 204 opens a choked recess x 2112..2240, y 1248..1344); the
-                stand's rail x 2376..2488 at y 1696 (NightStand 2959 at (2432, 1690)); the bus gate x 2304..2432 (down for
-                good), its lever x 2432..2496; the wicket x 2608..2672, y 1152..1248: a squeeze (x 2616..2664) and the
-                guard line at y 1216 (line id 2963, map28depot.zs; its words 2961)
-  the lane      (THEN) x 1664..3264, y 896..1152, floor 0; the DEPOT porch x 2592..2688, y 1088..1152; walk-over exit
+  the shelter   x 2560..2816, y 2912..3136 (LINE N4's far end, its west wall y 2992..3056): THEN a secret
+  the yard      (THEN) MAP22's depot moved by (2176, 1728): x 1664..2688, y 2272..2720, floor 48, sky at 512. YELLOW's far
+                side x 2144..2208 at y 2272 (224 THEN; NOW 204 opens a choked recess x 2112..2240, y 2272..2368); the
+                stand's rail x 2376..2488 at y 2720 (NightStand 2959 at (2432, 2714)); the bus gate x 2304..2432 (down for
+                good), its lever x 2432..2496; the wicket x 2608..2672, y 2176..2272: a squeeze (x 2616..2664) and the
+                guard line at y 2240 (line id 2963, map28depot.zs; its words 2961)
+  the lane      (THEN) x 1664..3264, y 1920..2176, floor 0; the DEPOT porch x 2592..2688, y 2112..2176; walk-over exit
                 lines at x 2112 and 3136
 DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00, PLATES[7] FITTERS). Thing ids, tags and causes
 2950..2963.

@@ -28,12 +28,13 @@ class Map28Depot : EventHandler
 	const GUARD_ID = 2963;                   // the line across the wicket's passage (line id)
 	const THEN_DY = 4096;
 	const REFUSAL = "Something of another time is still alive here.\nThe night cannot be left like that.";
-	// NOW's coordinates (x1, y1, x2, y2): where nothing may live THEN when he leaves; the wicket's passage
-	static const double SHOP[] = { 1600, 1856, 2176, 2192 };
-	static const double YARD[] = { 1664, 1248, 2688, 1696 };
-	static const double WICKET[] = { 2608, 1216, 2672, 1248 };
+	// NOW's coordinates (x1, y1, x2, y2; part 3 as moved 1024 north on 2026-12-09): where nothing may live THEN when he
+	// leaves; the wicket's passage
+	static const double SHOP[] = { 1600, 2880, 2176, 3216 };
+	static const double YARD[] = { 1664, 2272, 2688, 2720 };
+	static const double WICKET[] = { 2608, 2240, 2672, 2272 };
 	// the squeezes of stage 3 (THEN): x1, y1, x2, y2 of each, the wicket's, the stair's bottom and top
-	static const double SQUEEZES[] = { 2616, 1232, 2664, 1248,   1424, 2384, 1440, 2432,   1184, 2432, 1232, 2448 };
+	static const double SQUEEZES[] = { 2616, 2256, 2664, 2272,   1424, 3408, 1440, 3456,   1184, 3456, 1232, 3472 };
 
 	AjarHandler h;
 	bool ready, held;

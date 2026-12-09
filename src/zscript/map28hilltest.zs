@@ -505,7 +505,7 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the low road's mouth THEN, at the ravine's east end", (600, 2496 + OFF), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN, one tunnel on past x 1056 to the drop into the back lane", (830, 2496 + OFF), 0, 0);
+		if (At()) View(mo, "the low road THEN, one tunnel on past x 1056 to its bend (x 1152)", (830, 2496 + OFF), 0, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the wreck THEN from the ravine's west half: the bridge down, the way across it, the lamps", (-120, 2480 + OFF), 0, 4);
 		if (Seg(69)) {}
@@ -515,13 +515,13 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the low road THEN from its mouth: the walkway, the stream along the north wall, the fittings", (812, 2470 + OFF), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN from its middle, east to the drop", (1130, 2470 + OFF), 0, 0);
+		if (At()) View(mo, "the low road THEN at its bend: up the north leg", (1120, 2480 + OFF), 90, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN from its middle, west to the ravine", (1130, 2470 + OFF), 180, 0);
+		if (At()) View(mo, "the low road THEN from its bend, west to the ravine", (1120, 2480 + OFF), 180, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the squeeze stair's top squeeze THEN, from the walkway", (1208, 2496 + OFF), 270, 10);
+		if (At()) View(mo, "the squeeze stair's top squeeze THEN, from the walkway", (1208, 3520 + OFF), 270, 10);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the low road THEN from above the drop, back west", (1424, 2470 + OFF), 180, 0);
+		if (At()) View(mo, "the low road THEN from above the drop, back west to the bend", (1424, 3494 + OFF), 180, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the wreck NOW from the ravine's floor: the old deck's planks, rotten", (330, 2440), 165, 12);
 		if (Seg(69)) {}
