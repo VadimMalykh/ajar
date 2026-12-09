@@ -164,10 +164,18 @@ that map, in a part added for it where that keeps the old proof whole.
   that comes out of the wall: its way out depends on it). *Claude's (Fable's) reading, not read by him:* the fight
   that "needs it" is not a room of company; it is a shot round a corner, and with rule N a lane where one wide
   monster is made to shoot itself. **Rule N is agreed** (Vadim, 2026-12-09, told what it is and that it would be
-  a rule of the game for every door: "N - ok"; and: "We already have N for doom guy, right, becasue I can shoot
-  myself through the door". Half so: the lab's N3, his rocket and every missile of speed 20 or less already hits
-  him through a pair, his plasma and BFG ball do not, a monster's own shot never hits the monster; rule N makes it
-  one rule for all). It is made the game's rule in its own task, after the lab is in (`rule-n`). **Owed still:** his
+  a rule of the game for every door: "N - ok"; then: "We already have N for doom guy, right, becasue I can shoot
+  myself through the door" and "Not only rocket, I can shot myself by gun or pistol, we tested it"). **He is right,
+  and the lab and Claude's account of it were wrong:** the game has had it since the first levels (ajar.zs,
+  "shooting yourself through a door": his bullets are traced again, and every missile, his or a monster's, has an
+  AjarShotWatch and hits whoever fired it once it has been through a door). The lab did not know it, built a second
+  rule beside it ("nobody's": the firer cleared, nobody blamed) and called the watch's work an unexplained thing of
+  the engine. So what "N - ok" adds to the game is small, and is built in its own task (`rule-n`, "Rule N: a shot
+  through a door spares nobody", at the end): the watch made sure at every speed and for doors close together
+  (it missed his plasma and BFG ball through the side-by-side pair), and **a shot that has been through a door
+  hurts its firer's own kind too**. Blame stays Doom's (Claude's decision, not read by him: "nobody's" would have
+  stopped the BFG's spray, the shootable targets, a monster turning on him, and infighting through every door).
+  The lab's own rule and its lever go. **Owed still:** his
   play of the lab; then the design to him, MAP11 or MAP12; then that map's new version.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
