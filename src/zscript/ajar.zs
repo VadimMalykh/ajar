@@ -1447,7 +1447,8 @@ class AjarHandler : EventHandler
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
 			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27") && !(level.mapname ~== "QUARTER")
-			&& !(level.mapname ~== "HATCH"))     // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)
+			&& !(level.mapname ~== "HATCH")      // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)
+			&& !(level.mapname ~== "UTURN"))     // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1739,6 +1740,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)
+		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)

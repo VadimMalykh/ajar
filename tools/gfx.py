@@ -1517,4 +1517,6 @@ def make_all():
     gfx_rig.make(out)
     import gfx_end                                               # the end room lab: the latches' lettered lamps, the wall letters
     gfx_end.make(out)
+    import gfx_uturn                                             # the return wall lab: its two levers (and their switches)
+    gfx_uturn.make(out)
     return out
