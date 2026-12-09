@@ -49541,3 +49541,16 @@ shells and green armour (with the pistol start's pistol and 50 bullets).
   taken by a full player) until the end has hurt him. Keep it, or drop the specimen's?
 - The hatch: glass that shows (a tint, a frame) or bars, so that the arms read as kept, not lying in reach?
 - Whether a level started alone should give the pistol start back at all (it does, as asked).
+
+### MAP34's third version with RIG and END: the last round (2026-12-09)
+
+One round for the three tasks joined (map34-v3 with rig-lab, which held end-lab): one full package (tools/build.py
+in the worktree, written to scratch) and 40 scripted runs on it, one container at a time, all passed with no
+failed check and no script error:
+MAP34 3 (147 checks: the level's 38, the specimen's 15, the rig's 94), 4 (7: the end to the exit, on to MAP28),
+5 (3), 6 (3), 7 (4); RIG 3 (95), 4 (11), 5 (56), 6 (5), 7 (13); END 2 (27), 3, 4 (D opened in 10 of 10 runs, first
+latch to third 4.2 to 5.0 s, no health lost), 5, 6, 7; SPEC 3 (16), 4 (17), 5 (4), 7 (3), 8 (17), 10 (16);
+SLOW 2 to 9; CREW 3 (29), 4 (6), 5 (11), 6 (5), 7 (3), 8 (5); PDOX 3 (27), 8 (12); PLATE 3; QUARTER 3.
+Not run in this round: the other maps' tests (the labs' rooms and their scripts are what changed; of shared code
+ajar.zs's change is a comment, spec.zs's and slow.zs's are covered by SPEC, SLOW and END). MODE 1's pictures were
+looked at by the worker and, three of them, by the session; nothing was played by hand.
