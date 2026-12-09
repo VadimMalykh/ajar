@@ -48126,17 +48126,20 @@ room lab"), `MAP=END ./run.sh`, `MAP=END MODE=1..5 tools/smoke.sh <dir>`. Files:
 AjarEndRevenant, the screened Revenant), src/zscript/spec.zs (the blast plate made general: AjarBlast's kinds, time
 and lamp, AjarBlastWatch, AjarBlastLamp), src/zscript/endtest.zs (EndTest, MODE 1..5), tools/smoke_END_1..5.cfg.
 Changed, one place each: src/mapinfo.txt (the map; DoomEdNums 20460 = AjarEndDoor, 20461 = AjarBlastLamp, 20462 =
-AjarEndRevenant), src/zscript.zs (two includes), tools/build.py (MAPS["END"]), tools/mapcheck.py (20422, 20460 and
-20461 stand on walls). Run headless only (docker, software GL, GZDoom 4.12.2) on a quick package (a build of main of
+AjarEndRevenant, 20463 = AjarEndMark), src/zscript.zs (two includes), tools/build.py (MAPS["END"]), tools/gfx.py
+(gfx_end.make at the end of make_all: tools/gfx_end.py, the lettered lamps and the painted letters),
+tools/mapcheck.py (20422, 20460, 20461 and 20463 stand on walls). Run headless only (docker, software GL, GZDoom 4.12.2) on a quick package (a build of main of
 2026-12-08 with this branch's .zs, the END.wad and the map's mapinfo block and includes appended): **not played by
 hand**, the look on the real machine (GLES) not checked.
 
 **In short.** Every point works. The specimen's blast shutter is now a general plate (which shots blow it, a time
 after which it sets itself again, a lamp) with the specimen's own unchanged. D opens only with all three latches
 blown at once and stays open; one or two are not enough. No rocket drawn at the passage's mouth reaches B. **The
-scripted solution opened D in 9 runs of 10, the first latch to the third 5.4 to 13.8 s (7.8 on average)**, so the
-latch's time is set at **21 s** (1.5 times the longest), not the plan's 12: see "The latch's time" below, the one
-thing for the session to settle. A save and a load in the middle of it keep everything.
+latch's time is 20 s, the session's decision** (below). The lamps are plain round lamps lettered A, B, C (no clock
+face), over each latch and over D in the order A, B, C as seen from the hall, and the letters are painted large on
+the walls. **At 20 s the scripted solution opened D in 6 of 10 runs in the last set (8 of 10 in the set before it)**:
+every failure is the Cyberdemon's chance, a long gap between its rocket into RED and its rocket at A (see "The
+latch's time"). A save and a load in the middle keep everything.
 
 ### The level as built
 
@@ -48152,7 +48155,8 @@ thing for the session to settle. A save and a load in the middle of it keep ever
   RED's spot, A's spot, the passage, D, the megasphere or the glass.
 - **D** in the south wall, x 1056..1184: an arch 16 deep (y -16..0, ceiling 128), the door 16 deep behind it (sector
   tag 4610, BIGDOOR2, rises 128). AjarEndDoor (20460) at (1120, 8) (args 4610, 128; user_latcha/b/c 4611, 4612,
-  4613: its latches' tags), not solid; three lamps over D at x 1080, 1120, 1160, z 152 (A, B, C from west to east).
+  4613: its latches' tags), not solid; three lamps over D at x 1160, 1120, 1080, z 152: A, B, C from left to right
+  as seen from the hall (A the east one).
 - **RED's frame** in the east wall, y 64..128, out east, frame 102 (its recess in the zone); RED leans by the south
   wall at (896, 24). Its far side (201) in the sealed room's west wall, x 1376, y 448..512, out west, with bars on its
   mouth line (shots pass; nobody walks into the sealed room).
@@ -48164,12 +48168,19 @@ thing for the session to settle. A save and a load in the middle of it keep ever
   the second leg north of y 736 (asserted).
 - **The latches**, each a plate 96 wide in a framed alcove (8 deep, floor 16, head 104, AJTRIM), the plate a sector 8
   deep behind it (AJBOLT, the latch's tag) whose face is a roller shutter (AJSHUT): blown, its ceiling springs up 88
-  in 4 tics and shows the dark slot. AjarBlast (20422) in it (args tag, 88; user_kinds; user_time 735), its lamp
-  (AjarBlastLamp, 20461) over the alcove at z 120. **A** in the east wall, y 208..304 (a rocket's). **B** in the
+  in 4 tics and shows the dark slot. AjarBlast (20422) in it (args tag, 88; user_kinds; user_time 700), its lamp
+  (AjarBlastLamp, 20461, args (tag, 1..3: its letter)) over the alcove at z 116, 2 off the wall (C's seen through the
+  glass from most of the hall). **The latches keep the roller-shutter look** (the session's decision): it is the
+  specimen's blast shutter, which the player has learned to blow one room earlier. **A** in the east wall, y 208..304 (a rocket's). **B** in the
   second leg's north wall, x 1328..1424 (a rocket's or a revenant missile's). **C** in the sealed room's east wall,
   y 392..488 (a rocket's): its middle is computed (latch_c_y) from where a rocket fired at somebody before the hung
   RED, from any place of the Cyberdemon in its cage, comes out of the far side and lands (y 411..474, asserted within
   C ±40).
+- **The letters** (AjarEndMark, 20463, a wall sprite: tools/gfx_end.py, worn yellow paint in brush strokes, 50 x
+  60): A on the east wall over A's lamp (z 164; beside A, between it and RED's frame, the hung RED's leaf hides it
+  from most of the hall), C on the east wall beside the glass (y 472), B beside B on the second leg's north wall (x
+  1304, at 80 %), and B again on the hall's north wall by the passage's mouth (x 1000) with an arrow pointing right,
+  into the mouth (x 1056): from the hall the player learns there is a B and where.
 - **The megasphere** at (48, 48), at the foot of the drop the room is come into. The Cyberdemon sees it (eyes high in
   the cage, through the mouth): it cannot be hidden from it without moving the way in, so the start is hidden instead.
 - **The lab around the room**: a start room x -224..96, y -256..-64, floor 48 (the player at (-160, -160) facing
@@ -48192,31 +48203,43 @@ thing for the session to settle. A save and a load in the middle of it keep ever
   (switches/exitbutn). `user_cause` 0 now means no cause (always fed). With user_kinds 0 and user_time 0 (the
   specimen's W1 and W2) nothing of this applies: AjarSpecRocket.A_SpecBurst bursts only plates without kinds, and its
   old rule stands (SPEC's counts as before, below). Its console line now names the shot ("opened by a Rocket").
-- **AjarBlastLamp** (an AjarLamp, scale 1.5, args[0] the plate's tag): red while the plate holds, green while it is
-  blown, amber while 0 < its time left <= 105. The same lamp over the plate and over D.
+- **AjarBlastLamp** (an AjarLamp, scale 1.5, args[0] the plate's tag, args[1] 1, 2, 3 its letter): a plain round lamp
+  with the latch's letter on it (AJEA, AJEB, AJEC; **no hands: in this game a clock face means a time door**), red while
+  the plate holds, green while it is blown, amber while 0 < its time left <= 105. The same lamp over the plate and
+  over D. (args[1] 0: AjarLamp's own clock-face sprite.)
 - **AjarEndDoor** (an AjarShutter: the door sector rises 128): open for good once all three of its latches are blown
-  at one time. Used while shut it says "Three latches hold this door. / Each lets go for twenty-one seconds after a
+  at one time. Used while shut it says "Three latches hold this door. / Each lets go for twenty seconds after a
   blast." (the number from the latches' user_time, in words to twenty-nine) and plays *usefail. Not solid: it stands
-  in the arch so that USE on the door finds it.
+  in the arch so that USE on the door finds it. A latch that set itself again in the very tic it looks counts as
+  blown: it was blown at the end of the tic before, when AjarBlastWatch (after every actor) blew the third. Without
+  this the door missed a third blast made in the last tic of another latch's time (MODE 4, the first set of ten at 20
+  s: B blown at 2617, C set itself at 2618, D shut).
 
-### The latch's time (point 4's result, to be settled by the session)
+### The latch's time (the session's decision: 20 s)
 
-The plan's 12 s was a guess "for the build to settle from its runs". The ten runs were made with the latches at 20 s
-(the stop rule's limit); every span was under it. 1.5 times the longest (13.8 s) is 20.7: **LATCH_TIME is 21 * 35**
-(map_end.py). At 21 s the ten runs come out the same (the script takes his rockets whatever the lamps show). **At 12
-s, 7 of these 10 would have opened D** (the 13.8 and 12.9 s runs not). What makes the long spans is the Cyberdemon,
-not the walk: slowed and far, it fires on 96-tic beats but skips beats at random (Doom's chance to fire falls with
-distance, to its floor beyond about 384), so in two runs A was blown 7.4 and 8.1 s after C against about 2 s in the
-rest (he waited before RED 4.2 and 5.1 s, and ran out from the missile and back meanwhile). A player meets the same chance. If the room is to be a tight 12 s, the Cyberdemon has
-to fire on time (nearer, or a fixed beat): that is a change of the monsters, not made here.
+**LATCH_TIME is 20 * 35** (map_end.py); D says "twenty seconds". Decided by the session on 2026-12-09 from the first
+ten runs (the longest span of the nine that opened D, 13.8 s, with room to spare), with three things kept as they
+are: **the Cyberdemon stays as it is** (no nearer cage, no fixed beat); **the latches keep the roller-shutter look**
+(the specimen's blast shutter, which the player has learned to blow one room earlier); **B taking a rocket stays**.
+
+What the time has to cover, from the runs: C is blown about 7.5 s after the Cyberdemon fires into RED; he leaves A's
+spot as soon as it fires at him there, and the lead to B takes 11 to 15 s; so **C's last blast to B is about the gap
+between the Cyberdemon's two rockets plus 4 s**, and the two must come at most about 16 s apart. Slowed and far, the
+Cyberdemon fires on 96-tic beats (2.7 s) but skips beats at random (Doom's chance to fire falls with distance, to its
+floor beyond about 384), and a missile following him near makes him run out and back instead of standing on the
+spot. In the runs that opened D the spans were 5.1 to 15.4 s; in the failures C's last blast to B was 20.3, 24.2,
+27.9 and 29.5 s (the last set) and 38.7 s (the set before). **At 21 s one more of the last ten would have opened
+(the 20.3 s one): 7 of 10; at 12 s the same 6 would have** (their spans were all under 7.2 s). A player meets the
+same chance. If the room is to open more reliably, the Cyberdemon has to fire on time (nearer, or a fixed beat): a
+change of the monsters, not made here.
 
 ### What the six points showed
 
-1. **The blast plate made general: works** (MODE 2). The kinds as set (A 1, B 3, C 1; time 735 each). A revenant
+1. **The blast plate made general: works** (MODE 2). The kinds as set (A 1, B 3, C 1; time 700 each). A revenant
    missile bursting on A's face: A not blown (68 tics); a rocket: A blown after 52 tics, its plate open, its lamp
-   and its lamp over D green. 628 tics after the blast green, at 632 amber (both lamps), at 733 still blown, at 738
+   and its lamp over D green. 593 tics after the blast green, at 597 amber (both lamps), at 698 still blown, at 703
    set again (shut, lamps red, `sets` 1). A revenant missile blows B (87 tics); a rocket on B while it is blown starts
-   its time again (blast at 945, again at 1008). A revenant missile on C: not blown; a rocket: blown. SPEC's regression
+   its time again (blast at 913, again at 976). A revenant missile on C: not blown; a rocket: blown. SPEC's regression
    counts, below, are as before.
 2. **Each latch alone, D shut with two: works** (MODE 2). D shut with A alone and used: refused, the words said; shut
    with B and C blown: refused again; with A blown as well D begins to open at once (its three lamps green), opens
@@ -48227,9 +48250,13 @@ to fire on time (nearer, or a fixed beat): that is a change of the monsters, not
 3. **B by a straight shot: no** (MODE 3). He stands at five places in the passage's first leg and its mouth ((1110 |
    1170 | 1230, 500), (1150, 520), (1200, 515)), two rockets drawn at each, stepping aside 96 when one is near: **10
    fired, 10 burst, 7 in the first leg, 3 on the hall's north-east walls, none beyond the turn, B blown 0 times**.
-4. **The solution by script, ten runs: D opened in 9 of 10, first latch to third 5.4..13.8 s (mean 7.8), health lost
-   324 in all (0 in six runs; 28, 28, 53 in three; 215 in the run that failed).** MODE 4, one run after another
-   (each from the start: health 100, the megasphere back, the latches set, RED leaning, the monsters home). The
+4. **The solution by script, ten runs at 20 s: D opened in 6 of 10, first latch to third 5.1..7.1 s (mean 6.3),
+   health lost 584 in all (at most 151 in a run).** The set before it (the same lamps and time, before the two fits
+   below): **8 of 10, 5.4..15.4 s (mean 8.9), health lost 374**; of its two failures one missed by a tic (B blown at
+   2617, C set itself again at 2618: now counted, see AjarEndDoor), the other lost C while a missile chased him 25 s
+   before A (now he goes back before RED, below). The first ten (the old lamps): 9 of 10, 5.4..13.8 s (mean 7.8),
+   health lost 324. MODE 4, one run after another (each from the start: health 100, the megasphere back, the
+   latches set, RED leaning, the monsters home). The
    script plays as a player could: walk and run speeds only (forwardmove, his own momentum braked by letting go
    in time), RED taken and hung by real USE presses, stepping aside from missiles. Its round:
    - down the drop, the megasphere (200), RED taken, hung in its frame (6.2 s from the start);
@@ -48247,8 +48274,34 @@ to fire on time (nearer, or a fixed beat): that is a change of the monsters, not
    - **the lead**: up the passage's first leg to y 700, east, north to (1376, 906) before B, at a walk, waiting
      whenever it falls more than 150 behind (10.7 to 13.8 s); when it is 56 from him on the last leg he steps 80
      aside, away from the side it comes on, and it goes on into B. D opens.
+   - **Back before RED** when, before A, C is red again 12 s or more after its rocket (it set itself while he waited,
+     or its rocket was lost), as a player who sees C's lamp would (once in the last ten, run 3, which then opened D).
    - When the missile that follows is lost on the way (burst on a wall, or on him), he goes back for another as a
-     player would (0 to 2 times a run). The run limit is 6 minutes.
+     player would (0 to 4 times a run). The run limit is 6 minutes; the last ten runs took 42245 tics (20 minutes):
+     the cfg now waits 60000.
+
+   The last ten (at 20 s, the code as committed):
+
+   | run | D | first to third (failed: C's last blast to B) | C, A, B after the first | fetched | waits RED, A | lead | lost | aside | again | out and back |
+   |---|---|---|---|---|---|---|---|---|---|---|
+   | 0 | open | 5.1 s | 0, 2.2, 5.1 | 55.4 s (13th) | 1.6, 1.8 | 10.7 s | 0 | 14 | 0 | 0 |
+   | 1 | open | 5.4 | 0, 2.2, 5.4 | 2.9 (4th) | 0.9, 1.8 | 10.6 | 87 | 21 | 3 | 6 |
+   | 2 | open | 6.5 | 0, 2.1, 6.5 | 21.3 (4th) | 1.5, 1.8 | 11.8 | 75 | 12 | 0 | 6 |
+   | 3 | open | 7.1 | 0, 2.1, 7.1 | 2.4 (7th) | 1.1, 1.5 | 12.5 | 120 | 38 | 4 | 16 |
+   | 4 | shut | (20.3) | | | | | 151 | | | |
+   | 5 | shut | (27.9) | | | | | 24 | | | |
+   | 6 | open | 7.1 | 0, 2.3, 7.0 | 9.4 (3rd) | 0.3, 0.3 | 12.3 | 46 | 5 | 1 | 0 |
+   | 7 | open | 6.7 | 0, 2.2, 6.7 | 8.3 (2nd) | 0.1, 1.8 | 11.9 | 30 | 3 | 0 | 0 |
+   | 8 | shut | (24.2) | | | | | 31 | | | |
+   | 9 | shut | (29.5) | | | | | 20 | | | |
+
+   ("C, A, B after the first": the seconds of each latch's last blast after the first; C is always first, A about 2 s
+   later, B 3 to 5 s after A. The waits are counted from when he stood still on the spot.) In the four that failed A
+   and B were blown but C had set itself again: 0.3 s before B in run 4; before A was blown in runs 5, 8 and 9 (the
+   Cyberdemon fired at him before A 12 to 22 s after C). Health is lost to the Cyberdemon's rockets bursting by him (on
+   A's wall, or in the lane while he fetches) and to missiles he did not step aside from in time.
+
+   The first ten (at 20 s, the old clock lamps), for the spans:
 
    | run | D | first to third | C, A, B after the first | fetched | waits RED, A | lead | lost | aside | again | out and back |
    |---|---|---|---|---|---|---|---|---|---|---|
@@ -48263,10 +48316,8 @@ to fire on time (nearer, or a fixed beat): that is a change of the monsters, not
    | 8 | open | 7.6 | 0, 3.1, 7.6 | 24.9 (12th) | 0.9, 2.4 | 11.9 | 53 | 15 | 2 | 4 |
    | 9 | killed at 49.3 s | | | | | | 215 | | 1 | |
 
-   ("C, A, B after the first": the seconds of each latch's blast after the first; C is always first, A about 2 s
-   later, B 3 to 5 s after A. The waits are counted from when he stood still on the spot.) Run 9: in the lane two
-   rockets hit him (160 to 22) while he fetched; the missile that then followed hit him. The script's stepping aside
-   from the slowed rockets while it fetches in the lane is the weakest of it.
+   (Run 9 of these: in the lane two rockets hit him (160 to 22) while he fetched; the missile that then followed hit
+   him. The script's stepping aside from the slowed rockets while it fetches in the lane is the weakest of it.)
 
    **How the script got there** (for whoever writes MAP34's test): the first versions failed most runs, each for a
    reason a player meets too: a homing missile stepped away from is never seen to home (look before stepping); one
@@ -48280,20 +48331,20 @@ to fire on time (nearer, or a fixed beat): that is a change of the monsters, not
    D shut; 200 tics later A, B and C blown and D open, 188 tics after C.
 6. **MODE 1 views, looked at**: below.
 
-Checks (MODE=n, tools/smoke_END_n.cfg, on the quick package, the latches at 21 s; MODE 4 at 20 s, as above; give
-smoke.sh `TIMEOUT=500` for MODE 3 and `TIMEOUT=1400` for MODE 4: the ten runs took 19320 tics, 9.2 minutes, and its
-cfg waits 45000): MODE 2
-`endDone=1 checks=27 failed=0`, `levelExited=1`; MODE 3 2, 0; MODE 4 2, 0 (`solvedInEightOfTen`,
-`underTwentySeconds`); MODE 5 2, 0 (a third, before the load, undone by it); MODE 1 1, 0. No script error or warning
-in any run. The generator's asserts pass; tools/mapcheck.py map_end: 24 sectors, 17 things, 0 problems.
-Regressions on the same package, each as the labs' last counts: SPEC MODE 3 `checks 16, failed 0`, MODE 4 17, 0 (on
-a second run: the first failed one, `theValveSaysShut`, its words said at tic 488 "0:13" and the check made at 490
-reckoning "0:14", a second's edge the specimen's own test can fall on with Doom's chance; main's package passed it
-the same day at 434), MODE 5 4, 0, MODE 7 3, 0, MODE 8 17, 0, MODE 10 16, 0; SLOW MODE 2 `slowDone=1 checks=14
-failed=0`, MODE 3 7, 0, MODE 4 3, 0, MODE 5 2, 0, MODE 6 1, 0, MODE 7 2, 0, MODE 8 3, 0, MODE 9 2, 0; QUARTER MODE 3
-`quarterDone=1 checks=8 failed=0`.
+Checks (MODE=n, tools/smoke_END_n.cfg, on the quick package, the latches at 20 s; give smoke.sh `TIMEOUT=500` for
+MODE 3 and `TIMEOUT=2400` for MODE 4): MODE 2 `endDone=1 checks=27 failed=0`, `levelExited=1`; MODE 3 2, 0; **MODE 4
+2, 1** (`solvedInEightOfTen=0`: 6 of 10, above; `underTwentySeconds=1`; the set before: 2, 0); MODE 5 2, 0 (a third,
+before the load, undone by it); MODE 1 1, 0. No script error or warning in any run. The generator's asserts pass;
+tools/mapcheck.py map_end: 24 sectors, 22 things, 0 problems.
+Regressions on the same package, each as the labs' last counts: SPEC MODE 3 `checks 16, failed 0`, **MODE 4 17, 0
+three runs out of three** (`theValveSaysShut` now takes the clock reading of the tic the words were said at or of up
+to three tics before the check: it once failed at a second's edge, the words said at tic 488 "0:13" and the check
+made at 490 reckoning "0:14"), MODE 5 4, 0, MODE 7 3, 0, MODE 8 17, 0, MODE 10 16, 0; SLOW MODE 2 `slowDone=1
+checks=14 failed=0`, MODE 3 7, 0, MODE 4 3, 0, MODE 5 2, 0, MODE 6 1, 0, MODE 7 2, 0, MODE 8 3, 0, MODE 9 2, 0;
+QUARTER MODE 3 `quarterDone=1 checks=8 failed=0` (these SPEC, SLOW and QUARTER counts but SPEC MODE 4 from the
+first round: the follow-up changed only the lamp's class in spec.zs and spectest.zs's one check).
 
-### What reads (MODE 1, six views, read on the shots; not seen on the real machine)
+### What reads (MODE 1, seven views, read on the shots; not seen on the real machine)
 
 - **v1, the hall from the drop** (48, 4, facing north-east): the Cyberdemon's bars close on the left, the long blue
   hall, on its far north wall the Revenant's screen, a dark slot with bars. Ajar's opening words are centred over it.
@@ -48301,28 +48352,32 @@ failed=0`, MODE 3 7, 0, MODE 4 3, 0, MODE 5 2, 0, MODE 6 1, 0, MODE 7 2, 0, MODE
 - **v2, the east wall** (1000, 176, facing east, RED hung): from left the glass (the sealed room's wall behind it, C
   not in sight from here), latch A (a roller shutter in a frame, its red lamp over it), RED hung in its frame with
   the far side's bars seen through it. **The latches read as shutters, doors to be opened**, not plates to be blown;
-  nothing says a blast opens them. **The lamp reads as a clock** (the AJTW sprite's hands): apt for a time, but its
-  colour is the only state it shows.
-- **v3, C through the glass** (1180, 400, facing east): the warm sealed room, latch C and its lamp straight ahead. Reads
-  well: something to reach that cannot be walked to.
+  nothing says a blast opens them (kept: the specimen taught it one room earlier). Over A its lamp, a red disc with a
+  black A, and over the lamp a big painted A; beside the glass a big painted C. (With the old lamps: they read as
+  clocks, which in this game mean time doors; now plain.)
+- **v3, C through the glass** (1180, 400, facing east): the warm sealed room, latch C and its lettered lamp straight
+  ahead, the painted C on the hall's wall beside the glass. Reads well: something to reach that cannot be walked to.
 - **v4, the passage from its mouth** (1184, 440, facing north): the first leg and, at its end round the corner, a
   latch with its lamp. **B is in sight from the passage's mouth** (a line through the opening between the legs; the
   asserts are about the cages' lines, which never reach it, and MODE 3's rockets fired from the hall at him there all
   burst in the first leg). So a player sees B from the hall's corner, which helps him read the passage.
-- **v5, B from the turn** (1376, 600, facing north): the second leg and B at its end, alike A and C.
+- **v5, B from the turn** (1376, 600, facing north): the second leg and B at its end, alike A and C, its lamp lettered
+  B and a painted B on the wall to its left.
 - **v6, D** (1120, 330, facing south, A and C blown): the steel door behind its arch, the three lamps over it green,
-  red, green, RED hung on the left. Reads as "three things, two done". The lamps are in the same order as nothing in
-  the room (A, B, C from west to east; A is east, B north-east, C east behind glass): nothing tells which lamp is
-  which latch but watching one change.
+  red, green, lettered A, B, C from left to right, RED hung on the left and the painted A on the east wall. Reads as
+  "three things, two done", and which two.
+- **v7, the passage's mouth from the hall** (940, 250, facing north-east): on the north wall a big painted B and an
+  arrow pointing right, into the mouth; on the east wall the painted C beside the glass, C's green lamp through it.
+  A player in the hall learns that there is a B and where.
 - What looks wrong or weak: the three latches look alike and nothing tells which shot each wants (B also takes a
-  rocket; only its place makes it a missile's that follows). The fist and the health show on the shots (as on SLOW's).
+  rocket, the session's decision; only its place makes it a missile's that follows). The fist and the health show on the shots (as on SLOW's).
   The amber and the beeps are not seen or heard in stills.
 
 ### Not tested
 
 - **Not played by hand**: a person's run, the beeps, the look on the real machine. `MAP=END ./run.sh`: he starts west
   of the drop with the fist; the monsters wake when they see him.
-- The words on D with another time than 21 (12, as planned: "twelve"); in words up to twenty-nine.
+- The words on D with another time than 20 (12, as planned: "twelve"); in words up to twenty-nine.
 - A latch blown by any other missile (KIND_OTHER) or by a Mancubus's: not in the room.
 - What a dead player does to the room: the megasphere is there again only because each MODE 4 run puts it back; in
   play after a death Doom's own restart applies (the plan: no time door).
@@ -48335,6 +48390,7 @@ failed=0`, MODE 3 7, 0, MODE 4 3, 0, MODE 5 2, 0, MODE 6 1, 0, MODE 7 2, 0, MODE
   so no other RED frame pair may use those ids. The room needs AjarSlowZone in MAPINFO's EventHandlers.
 - The latches are AjarBlast things with `user_kinds` and `user_time` (any level can have such plates); AjarBlastWatch
   starts itself. D is AjarEndDoor with the three tags in user_latcha/b/c.
-- The time is LATCH_TIME (21 s) unless the session settles otherwise; the words follow it.
+- The time is LATCH_TIME (20 s, the session's decision); the words follow it. The lamps take their letter in args[1]
+  and the painted letters (AjarEndMark) are placed by end_room.
 - The solution needs RED (it leans in the room here; in MAP34 it may come in with the player), the megasphere (the
   fetch costs health) and patience with the Revenant (it fires rarely at range: the fetch took 2 to 25 s).
