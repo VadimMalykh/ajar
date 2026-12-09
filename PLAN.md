@@ -404,6 +404,14 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **A: Vadim's second play notes of 2026-12-08 (a Google Doc, three notes with screenshots): mended, not seen by
+  him yet.** "MAP27: Vadim's second play notes of 2026-12-08", at the end: the mastermind's remains in the pocket
+  AFTER old, not fresh; id's block 25 in the canteen inert on the eve, a plain pier (the HOIST of the first notes
+  is gone); the night room's door's old self in doorway 1 AFTER opens and shuts as a Doom door from both sides.
+  **Still owed of it:** from the night room the door moves a step each tic (the script moves it: it may look less
+  smooth than from the yard; his to say if it shows); the Flip's GREEN side seen from the store, while doorway 1
+  is a live Doom door, is still a picture that goes at 56 open; offered to him, not built: old remains in the hall
+  AFTER when the mastermind is killed on the eve (now nothing of it is left there).
 - **A: Vadim's play notes of 2026-12-08 (a Google Doc, nine notes with screenshots): mended, not seen by him yet.**
   "MAP27: Vadim's play notes of 2026-12-08", at the end: the pit pads' flat whole; id's three lifts inert on the eve;
   a line before the tenant is killed ("It has the hall to itself. / Ten years of this and it will have a wall
