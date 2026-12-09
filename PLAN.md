@@ -248,9 +248,6 @@ that map, in a part added for it where that keeps the old proof whole.
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
-- **C: the stop's words** (the outline check): the shelter's brass door reads "LINE 6", the design "LINE 6, THE
-  INSTITUTE"; the timetable has lines 1, 2, 4, 5, 7 and 8 and not 3 and 6 (the design: "the lines by number").
-  Two pictures (`gfx_dayreturn.brass_door_on`, and the look's copy of it).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -882,8 +879,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
-   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN, MAP22's
-   stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
+   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN,
+   MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
