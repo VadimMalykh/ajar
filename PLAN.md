@@ -636,7 +636,9 @@ builds it:
   knoll is now one long front across the hill's whole north edge at both times (it came with the sky rule: every
   open-air sector of the hill at 512; before, a narrow tower stood there; told to him 2026-12-09, he may want the
   tower back); the cave's roof, porch and door are 3D floors now; whether the court's steps should be climbable to a
-  gate at the top (asked 2026-12-09, not answered: built with the gate at their foot).
+  gate at the top (asked 2026-12-09, not answered: built with the gate at their foot). The bridge's notice now stands
+  at the deck's south end at both times: THEN the barrier, NOW its board fallen there, gone once the bridge is blown;
+  no board at the knoll end at either time (task `map28-sign`, "MAP28: the bridge's notice at one end", at the end).
 - ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
   2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
   finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
@@ -50228,3 +50230,53 @@ down behind the player in a fight (the pitch's "Denial").
 9. The name.
 10. The order: the blank door in two earlier maps first (owed since 2026-12-07; first thought MAP10 and MAP18), or
     MAP29's labs before them?
+
+## MAP28: the bridge's notice at one end (built 2026-12-09)
+
+Vadim, after playing the round that put an upright board at the knoll end THEN too: "Still demolition sign on the
+wrong side of the bridge in the future." Task `map28-sign` (the session on Fable decided, a worker on Opus built it;
+tools/map_return_hill.py, tools/gfx_return_hill.py, src/zscript/map28hill.zs, map28hilltest.zs,
+tools/smoke_MAP28_8.cfg). Coordinates NOW's; THEN is y + 4096.
+
+**What was wrong.** THEN the notice FOOTBRIDGE CONDEMNED stands on the striped barrier across the deck's SOUTH end (the
+hillside's end, line (104,2400)-(216,2400)); NOW its board lay fallen at the deck's NORTH end on the knoll (272, 2604).
+A thing shown at both times was at different ends. The last round answered his first note ("Is this sign on the wrong
+side of the bridge?") by adding a board at the knoll end THEN as well, which left NOW's board at the wrong end.
+
+**What is built.** One notice, one place, both times: the deck's south end.
+- THEN: the barrier as before, unchanged.
+- NOW: the barrier forty years on: its board fallen from the east post, which still stands at the east parapet's end
+  (post x 212..218, y 2396), the board lying east along the hillside's edge to x 312, its low end on the ground. Its
+  face (the notice, weathered, as before) to the south, read from the hillside where THEN's barrier is read; its back
+  to the deck and the knoll. The way onto the deck (x 104..216) is clear. Two wall sprites back to back as before
+  (Map28Board args[0] 0 the face at y 2396, angle 270; 1 the back at y 2397, angle 90); BOARD_AT (260, 2396). The
+  pictures AJBW A and B are the same drawing turned the other way: the post now at the left seen from the hillside
+  (the face's card drawn mirrored before the whole is mirrored, so the notice reads).
+- NOW's board goes with the bridge: Map28Board args[1] is the bridge's cause (BRIDGE 2910, Map28Blast); every tic the
+  board is hidden while that cause is set, so from the blast on (and after a save and load, or entering with the cause
+  set) nothing of the barrier lies there forty years on.
+- The knoll end has no board at either time: NOW's fallen board there and THEN's upright one (Map28Board 2 and 3) are
+  gone, with their pictures AJBW C and D (`board_then()`).
+- map_return has 2 things fewer: 263 before, 261 after (NOW's two sprites moved, THEN's two gone).
+
+**Checks** (a full build of the branch, `$S/pk/sign.pk3`):
+- MAP28 MODE 7: `returnDone=1 checks=62 failed=0`: `boardAtBothEnds` replaced by `boardAtTheSouthEnd` ("NOW face
+  Map28Board (260.0,2396.0,0.0) NOW angle 270 frame 0; back Map28Board (260.0,2397.0,0.0) NOW angle 90 frame 1") and
+  `noBoardAtTheKnollEnd` ("2 boards: 0 north of 2592, 0 THEN"), and after the blast `boardGoesWithTheBridge` (both
+  sprites hidden).
+- MODE 3: `returnDone=1 checks=97 failed=0`, `levelExited=1`. MODE 8: `returnDone=1`, 98 views (four more: the
+  south end NOW from the hillside and from the deck, the knoll end THEN from the deck's south end, the south end NOW
+  after the blast). MODE 9: `returnDone=1 checks=32 failed=0`, `levelExited=1`.
+- mapcheck map_return: 7 problems before and after (the same 7 WALL, none on the hill), 3160 sectors; thingcheck and
+  itemcheck 0 problems before and after.
+- The package against main's: maps/MAP28.wad differs (19a0ce86... main, 1fb9bedd... here) and no other of the 71
+  maps; AJBWA0 and AJBWB0 redrawn, AJBWC0 and AJBWD0 gone; map28hill.zs and map28hilltest.zs.
+- Pictures (main's package with this branch's map28hilltest.zs, and this branch, the same poses): `$S/before/`,
+  `$S/after/` (`before_NN`, `after_NN`, `views.txt`), the pairs 12, 15..19, 91..93 in `$S/pairs.jpg`.
+
+**What differs from the brief.** The view "NOW from the hillside where THEN's is read" looks north-east (angle 70)
+rather than due north: from (160, 2330) due north the board east of the mouth is at the picture's right edge.
+
+**Not tested.** A save and load after the blast (the board follows the cause's setting each tic, which is saved);
+entering MAP28 with the bridge already blown (not a way the level is played). The board seen from the east part of
+the hillside (only from the deck's axis and the deck). The software renderer.

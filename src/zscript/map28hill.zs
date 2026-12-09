@@ -40,7 +40,8 @@ class Map28Bolt : AjarThenCause
 // notice across the deck's south end (line id args[1]). Pushed (a USE on the box's sides): the handle goes down with a
 // click; half a second on, six charges go off along THEN's deck at its bents (Doom's rocket explosion and sound, 3 tics
 // apart); with the first the cause is set (both decks fall, as the night lab's NightDeck) and the barrier is blown
-// away (its mid texture, its blocking, its words). The explosions are THEN only and hurt nobody: Map28Boom is no
+// away (its mid texture, its blocking, its words); NOW its notice's fallen board (Map28Board) goes with it, by the
+// cause's setting. The explosions are THEN only and hurt nobody: Map28Boom is no
 // missile and calls no A_Explode or RadiusAttack, only shows the sprite and plays the sound. Pushed again: the
 // charges are spent. args[2] the deck's length north from the barrier's line.
 class Map28Blast : NightFelled
@@ -153,15 +154,30 @@ class Map28Plunger : Actor     // the box's plunger, turning to the eye: frame A
 	States { Spawn: AJBP A -1; Stop; Sprites: AJBP B -1; Stop; }
 }
 
-// The notice's board on the knoll at the deck's mouth (a wall sprite): args[0] 0 NOW fallen from one post, its face; 1 its
-// back; THEN (Vadim, 2026-12-09: a condemned bridge is posted at both ends) 2 upright on its two posts, its face; 3 its back
+// NOW: the barrier's notice forty years on, at the deck's south end where the barrier stands THEN (Vadim, 2026-12-09:
+// "Still demolition sign on the wrong side of the bridge in the future."; tools/map_return_hill.py BOARD_AT): its board
+// fallen from the east post, lying east along the hillside's edge beside the deck's mouth; a wall sprite each way:
+// args[0] 0 its face (south, to the hillside), 1 its back (north, to the deck). args[1] the bridge's cause (Map28Blast):
+// once it is set the barrier was blown away on the 13th, and nothing of it lies here forty years on: the board is not
+// shown while the cause stands set (each tic, from the setting: so after a save and load too). Nothing at the knoll end.
 class Map28Board : Actor
 {
+	AjarThenCause cause;
 	Default { Scale 0.5; +WALLSPRITE +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH }
-	States { Spawn: AJBW A -1; Stop; Sprites: AJBW BCD -1; Stop; }
+	States { Spawn: AJBW A -1; Stop; Sprites: AJBW B -1; Stop; }
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		frame = clamp(args[0], 0, 3);
+		frame = clamp(args[0], 0, 1);
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		if (!cause && args[1])
+		{
+			let th = AjarThenHandler.Get();
+			if (th) cause = th.FindCause(args[1]);
+		}
+		bInvisible = cause && cause.setting != 0;
 	}
 }
