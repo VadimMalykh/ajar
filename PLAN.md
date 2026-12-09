@@ -613,10 +613,11 @@ builds it:
   and what is not tested. **His to judge in play**: the two pieces by ear; whether the stop switch's words make the
   clock's idea plain (if not, the rule goes from this stop: told to him 2026-12-08); the blast's look; a thin sliver
   of treetops at the garden wall's corner seen from the knoll's west end (the session's look, left).
-- **The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
+- ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
   2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
   finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
-  then map is too small."), and it is a ready-made way out.
+  then map is too small."), and it is a ready-made way out.~~ Built 2026-12-09 (task `map28-square`): "MAP28: the
+  last part, "The last bus", as built (2026-12-09)", at the end.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door

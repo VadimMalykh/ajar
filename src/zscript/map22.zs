@@ -1313,10 +1313,10 @@ class DayReturnTest : EventHandler
 		V(mo, "THEN (by day), round the bus's west end, toward the square", -526, OFF + 232, 270);
 		V(mo, "THEN (by day), the square from the bus, toward the kiosk", 64, OFF - 38, 235);
 		V(mo, "THEN (by day), the square from the bus, toward the museum and the shelter", -176, OFF - 38, 300);
-		V(mo, "THEN (by day), door 4 close: its plate and the door in it", 64, OFF - 100, 90, -6);
-		V(mo, "THEN (by day), door 5's blind close", 192, OFF - 90, 90, -4);
+		V(mo, "THEN (by day), door 4 close: its plate and the door in it", 64, OFF - 108, 90, -12);
+		V(mo, "THEN (by day), door 5's blind close", 240, OFF - 104, 115, -4);
 		V(mo, "THEN (by day), the shelter: the timetable and the brass door", 384, OFF - 100, 270);
-		V(mo, "THEN (by day), the stop's post and its clock", 208, OFF - 180, 270, -8);
+		V(mo, "THEN (by day), the stop's post and its clock", 124, OFF - 148, 315, -6);
 		V(mo, "THEN (by day), the kiosk's front and its paper", -352, OFF - 536, 270, -4);
 		V(mo, "THEN (by day), the museum's door", -420, OFF - 368, 180);
 		V(mo, "THEN (by day), the stair from its landing, down to the brass door", 368, OFF - 296, 90, 12);

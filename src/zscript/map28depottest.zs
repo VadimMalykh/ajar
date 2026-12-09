@@ -1086,9 +1086,9 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the lane from the DEPOT porch, east", (2640, 2124 + T), 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the lane 200 before its west exit: the town", (2312, 2048 + T), 180);
+		if (At()) View(mo, "THEN, the lane toward its west fence", (1792, 2048 + T), 180);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the lane 200 before its east exit: the town", (2936, 2048 + T), 0);
+		if (At()) View(mo, "THEN, the lane toward its east fence", (2560, 2048 + T), 0);
 		if (Seg(69)) {}
 		if (At()) { Info("views done"); Done(); }
 	}
@@ -1120,13 +1120,13 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the square from the bus, toward the museum and the shelter", (2000, 1690 + T), 300);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, door 4 close: its plate and the door in it", (2240, 1628 + T), 90, -6);
+		if (At()) View(mo, "THEN, door 4 close: its plate and the door in it", (2240, 1620 + T), 90, -12);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, door 5's blind close", (2368, 1638 + T), 90, -4);
+		if (At()) View(mo, "THEN, door 5's blind close", (2416, 1624 + T), 115, -4);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the shelter: the timetable and the brass door", (2560, 1628 + T), 270);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the stop's post and its clock", (2384, 1548 + T), 270, -8);
+		if (At()) View(mo, "THEN, the stop's post and its clock", (2300, 1580 + T), 315, -6);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the kiosk's front and its paper", (1824, 1192 + T), 270, -4);
 		if (Seg(69)) {}
