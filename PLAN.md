@@ -194,12 +194,6 @@ that map, in a part added for it where that keeps the old proof whole.
   hall's north wall, east of the board, now looks along labelling's east wall onto it. For play (Vadim): whether
   the frame reads through it (it is seen aslant, and only what stands higher than the sill, as through every
   window of the level).
-- **C: the sergeant's shotgun sometimes stays on the belt's curb** (found 2026-12-05 while the window was checked;
-  on main as well, nothing of the window's). With RED in 101 the sergeant is pressed in the cell and his gun is
-  tossed as Doom tosses a drop; in 2 of 8 runs of MODE 7 (1 of 4 on main's package, 1 of 4 with the window) it came
-  down with its box over a curb in the press hall (x 1120 to 1143, y 244, z 16) and rested there, and never rode to
-  the bay: `redSergeantsGunRidesToTheBay` fails then. "The goods clean in the bay" counts the gun. Not mended:
-  either the belt takes what rests on its curbs, or the gun is put down on the belt's middle.
 
 ### MAP18 "Time and Motion"
 
@@ -238,10 +232,6 @@ that map, in a part added for it where that keeps the old proof whole.
   between the pieces.
 - Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
   Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
-- **C: two iron fender posts or a chain where the float stops in the coal dock** (the outline check: the second
-  version, as decided, "the stop is the script's; two iron fender posts or a chain there are the look's";
-  nothing on the quay shows why the float halts 64 short of each wall). The look's only: nothing solid in the
-  float's way.
 
 ### MAP21 "In the Long Run"
 
@@ -258,9 +248,6 @@ that map, in a part added for it where that keeps the old proof whole.
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
-- **C: the stop's words** (the outline check): the shelter's brass door reads "LINE 6", the design "LINE 6, THE
-  INSTITUTE"; the timetable has lines 1, 2, 4, 5, 7 and 8 and not 3 and 6 (the design: "the lines by number").
-  Two pictures (`gfx_dayreturn.brass_door_on`, and the look's copy of it).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -813,9 +800,6 @@ frame, door, key or monster moves, and the proofs stay as they are.
   (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
   room, and MAP08's in its light of 120; in MAP25 the lights' dip at the machine's start, and the clocks THEN
   going at 11:40 and striking 11:45 at the first start (Claude's two choices, not asked of Vadim beforehand).
-- **C: the stop's post NOW in MAP22** (left out of the clocks' task): MAP10 has the stop's post forty years on,
-  its clock stopped at 11:45, where MAP22 THEN has the post with its clock going; MAP22 NOW, the same place,
-  has no post. One thing (`AjarTownStand`, args[0] 4) at (208, -232) NOW.
 - **For play (Vadim), the bones** (built 2026-12-04, seen in pictures only): whether the pit's baron in MAP03 is
   seen often enough (it shows only from about 24 short of the pit's lip, not from the stalls' aisle); whether the
   pale heaps read as old remains and not as a fresh kill; MAP06's place for the mancubus (Claude's choice).
@@ -891,8 +875,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
-   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
-   stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
+   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN,
+   MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
@@ -50597,3 +50581,34 @@ The session looked at MODE=9's views and sent three things back before the merge
   and table close, the counter's front) looked at.
 - Every other map's wad byte for byte the same as main's package built from c0f39af (copied 2026-12-09 20:22);
   besides MAP23 only its look's pictures and flats and `zscript/map23.zs` differ.
+
+## Four small owed items: MAP17's gun, MAP20's fender posts, MAP22's words and post (built 2026-12-09)
+
+Four C items of the Owed list, built by a worker on Opus. None changes a puzzle: no frame, door, key, monster or
+walked sector moves, and every proof and MAP20's measure are as they were. Headless only, **not played by him**.
+
+- **MAP17: the sergeant's shotgun rides to the bay.** Doom tossed his drop aside, and in about 1 run of 4 it came
+  down over a curb of the press hall's belt and stayed there. Now the hopper (`AjarHopper.MindTheDrops`, map17.zs)
+  watches the stores' monsters: one that dies under the press or in its hatch has what it drops in the next 70 tics
+  set on the belt's middle at the x where it died, at rest. Only the stores' monsters, only under the press; every
+  other drop in the game is Doom's. Tested: MODE 7 eight times, `redSergeantsGunRidesToTheBay` true 8 of 8; modes 1
+  to 11 none failed. To look at in play: nothing should show, but the gun no longer jumps aside under the press.
+- **MAP20: iron fender posts where the float stops.** At each of the float's two stops two black iron posts (12
+  square, their tops at 40) stand in the water on its stop line, one against each side wall of the cut, 2 short of
+  the float's end at rest. The look's only: the stop is the script's, the float never comes onto them, 50 is left
+  between a post and the end wall (the way from a frame's mouth to its notch) and 72 between the posts; their tops
+  are out of every step from the quay, the cut and the water. Their picture is `AJVFN` (rivet bands, a worn cap, wet
+  and limed below the brim). Tested: modes 1 to 12 and 20 none failed; mapcheck and itemcheck 0 problems (thingcheck
+  the same 3 as before, far from the dock); the measure line for line as before; the level's things unchanged. To
+  look at in play: whether the float reads as stopped by them, at both ends, dry and afloat.
+- **MAP22: the stop's words.** The brass door's plate reads LINE 6 over THE INSTITUTE (the second line in the small
+  face); MAP28's shelter door is drawn by the same function and reads the same. The timetable lists the lines by
+  number, 1 to 8: 3 the number only, as its plate on the new bus (the design names no place for line 3: it is
+  GREEN's far side, shut); 4 the dash; 6 ИНСТИТУТ (the line closes only from tomorrow, by the institute's notice, so
+  today it runs). MAP28's own timetable (`AJ28DT4`, `gfx_return_depot.py`) is not changed: it still lists 1, 2, N4,
+  5, 7 and 8, for whoever has that file next. Tested: MAP22 modes 1 to 12 and 40 and MAP28 modes 3 to 12 none
+  failed; no picture name added, moved or renamed. To look at in play: the plate from the stop, and whether line 3
+  with no name reads as meant.
+- **MAP22: the stop's post NOW.** `AjarTownStand` args[0] 4, MAP10's post forty years on with its clock stopped at
+  11:45, at (208, -232) NOW, the spot of THEN's post. Tested with MAP22's modes above; thingcheck 0 problems. To look
+  at in play: the post by the shelter NOW, as in MAP10.
