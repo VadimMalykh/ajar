@@ -41,8 +41,9 @@ puzzle is the one above; the building and the way into it are its own:
   it lives in the east wing with YELLOW on its back, and has no frame there
   to hang it in: it is to be caught.
 - North-east, under the trunk room's chute: the battery room, down stairs
-  from the cable passage, and key 3 in its far corner; off the passage the
-  generator room.
+  from the cable passage; off the passage the generator room. Beyond the
+  battery room's east wall, at its far corner, the fuse store (since
+  2026-12-09), where key 3 is.
 - The line hangs over the east end of the forecourt, the kiosk is at its
   west end.
 
@@ -54,11 +55,23 @@ cellar moved. The start went onto the roof too, and came back the same day
 (Vadim: not a place to start, and too hard at once): it is in the forecourt.
 
 Places. The forecourt (start), the call office, the switchroom, the cable
-passage and the battery room under it (key 3) are one place to walk about
-in, and the west wing with them. The roof (RED's far side; key 1). The
-supervisor's gallery and the cable loft north of it (GREEN's). The cloakroom
-(key 1): key 2. The monitor's balcony (YELLOW's; key 4). The manager's
-office (key 4): BLUE.
+passage and the battery room under it are one place to walk about in, and
+the west wing with them. The roof (RED's far side; key 1). The supervisor's
+gallery and the cable loft north of it (GREEN's). The cloakroom (key 1): key
+2. The monitor's balcony (YELLOW's; key 4). The manager's office (key 4):
+BLUE. The fuse store (the HATCH door's far side): key 3.
+
+The hatch door (2026-12-09; PLAN.md, "MAP09: the hatch door in the fuse
+store"): the fuse store is bolted inside, and two imps are in there with key
+3. Its steel gate into the battery room opens for good when the bolt on its
+inside (ajarmap.target, noblast) is shot; an armoured pane beside the gate
+shows the store from the battery room (sight passes, no shot and no body;
+the bolt takes no blast, which would pass by sight). The HATCH door leans in
+the stores counter, a cubby off the switchroom's south wall entered only by
+a squeeze, beside frame 110: hung there, its hatch looks into the store from
+its east wall, straight at the bolt. No door leaves the counter and none
+comes in, and no Stray door opens onto 110 or onto the store
+(AjarHandler.SealedPlace, map08.zs).
 
 Secrets: the kiosk in the forecourt (a lever at the trunk positions puts a
 call through and draws its bolt, or a Stray door); the strongroom, PINK's
@@ -445,6 +458,27 @@ m.sector(rect(944, 304, 1264, 464), ceil=128, light=120, wall=GENW, ftex="AJPIT"
 bolted((1072, 224), (1136, 224), (0, 1), 0, GENERATOR, "XP", "XG", line_id=306)
 ajarmap.unbolt(m, (944, 304), (1264, 304), GENERATOR)
 ajarmap.stray_place(m, 0, (1264, 352), (1264, 416), (1, 0), 0)
+# the fuse store (2026-12-09; PLAN.md, "MAP09: the hatch door in the fuse store"): beyond the battery room's east wall
+# at its far corner, key 3 in it. Somebody bolted himself in: its steel gate into the battery room opens for good
+# when the bolt on its inside (a target that takes no blast) is shot. An armoured pane beside the gate shows the
+# store from the battery room (sight passes it, no shot and no body); the HATCH door's far side is in its east wall,
+# facing the bolt across the store
+HATCH = 16                                            # the hatch door (hatch.zs); its far side far_id(16) = 216
+FUSE = 407                                            # the fuse store's gate and its bolt (ajarmap.steel, target)
+STORE = (1520, 736, 1712, 928)
+fit(STORE, [((1584, 896, 1712, 928), dict(RACK, floor=PIT + 72))],          # shelves of fuses
+    floor=PIT, ceil=128, light=140, **BATTERY)
+ajarmap.steel(m, (1504, 832), (1504, 896), (1, 0), PIT, FUSE)
+_doors("Z", (1504, 832), (1504, 896), (1, 0), "XB", "XB", 16)
+m.sector([(1504, 752), (1504, 816), (1520, 816), (1520, 752)], floor=PIT + 32, ceil=PIT + 96, light=140, wall=HOLE,
+         ftex="AJTRIMF", ctex="AJTRIMF")
+# the pane as way_home's glass (not blockeverything: sight must pass), on the store's face of the wall
+m.line((1520, 752), (1520, 816), mid="AJPANE", midboth=True, blocking=True, blockprojectiles=True, blockhitscan=True,
+       exact=True, midscale=(2, 2))
+over((1504, 752), (1504, 816), BATTERY["wall"])
+over((1520, 752), (1520, 816), BATTERY["wall"])
+ajarmap.target(m, 1536, 820, FUSE, noblast=True)                            # the bolt, beside the gate (16 clear)
+recess((1712, 788), (1712, 852), (1, 0), PIT, far_id(HATCH), 101, far_colour=HATCH)
 
 # === the west wing: open. Canteen, rest room; the cloakroom has the lock ===========
 hall((-1360, -288, -848, 96), [((-1232, -160, -1104, -96), CASE), ((-1040, -32, -976, 32), CASE),
@@ -489,6 +523,13 @@ fit((1200, -560, 1520, -304), [
 squeeze((1256, -288), (1304, -288), (0, -1), 0, "AP", "TS")
 recess((1328, -560), (1392, -560), (0, -1), 0, 104, 201, color=GOLD)         # the test room's frame
 
+# === the stores counter (2026-12-09): off the switchroom's south wall by a hole no door fits through. The HATCH door
+# leans there beside frame 110, the storeman's: he issued spares through it without going down. No door leaves the
+# counter and none comes in; no Stray door opens onto it (AjarHandler.SealedPlace) ===
+fit((544, -528, 672, -304), [((632, -528, 672, -448), CASE)], floor=0, ceil=112, light=170, wall=STOREW)
+squeeze((584, -288), (632, -288), (0, -1), 0, "H", "XL")
+recess((544, -432), (544, -368), (-1, 0), 0, 110, 201)                       # the counter's frame
+
 # --- doors and keys ----------------------------------------------------------
 THIEF = 20003
 m.thing(0, -768, 1, angle=90)                                             # player start, in the forecourt
@@ -499,6 +540,7 @@ ajarmap.door(m, YELLOW, 1640, -100, angle=180)                            # (on 
 ajarmap.door(m, VIOLET, 1220, -324, angle=0)                              # leaning in the test room
 ajarmap.door(m, BLUE, -700, -540, angle=0)                                # leaning in the manager's office
 ajarmap.door(m, PINK, -1716, -268, angle=180)                             # leaning in the stationery store
+ajarmap.door(m, HATCH, 568, -480, angle=0)                                # leaning in the stores counter, beside 110
 ajarmap.stray(m, 748, 204, angle=180)                                     # Stray doors: in the switchroom
 ajarmap.stray(m, -1324, 908, angle=0)                                     # on the roof
 ajarmap.stray(m, -1340, 270, angle=0)                                     # in the rest room
@@ -506,7 +548,7 @@ ajarmap.stray(m, 884, 908, angle=0)                                       # in t
 ajarmap.stray(m, 212, 780, angle=0)                                       # in the cable loft
 ajarmap.key(m, 1, -1290, 350)                                             # the roof's far corner
 ajarmap.key(m, 2, -1640, -250)                                            # the cloakroom
-ajarmap.key(m, 3, 1420, 860)                                              # the far corner of the battery room
+ajarmap.key(m, 3, 1616, 860)                                              # the fuse store
 ajarmap.key(m, 4, -560, -250)                                             # the monitor's balcony
 
 ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE, LODGER = 3004, 9, 3001, 3002, 58, 20005
@@ -632,6 +674,11 @@ things(SERGEANT, (1440, 560), (900, 900), angle=180)
 things(TORCH_G, (1480, 904), (1480, 504))
 things(MEDIKIT, (1150, 640), (890, 700))
 things(SHELLBOX, (1340, 900))
+# the fuse store: two imps bolted in with key 3, deaf: they wake when they see you (through the pane or the hatch)
+things(IMP, (1600, 784), (1664, 864), angle=180, ambush=True)
+things(TECHLAMP, (1690, 758))
+# the stores counter
+things(CANDLE, (652, -488))
 # the cable passage
 things(ZOMBIE, (860, 150), (1100, 120), (1300, 140), angle=180)
 things(IMP, (980, 180), (1400, 110), angle=180)
@@ -735,9 +782,17 @@ ajarmap.ambush(m, 4, KNIGHT, (0, -150), angle=180, after=5)
 # the rest room, open from the start; "cloak" the cloakroom; "east" the
 # apparatus and relay rooms, where the thief lives; "night" is the line. The
 # stationery store, the strongroom and PINK are left out: PINK never leaves,
-# and nothing else needs it.
+# and nothing else needs it. "counter" is the stores counter, off "main" by a
+# squeeze both ways: the HATCH door leans there beside frame 110, and neither
+# leaves (no_stray). "store" is the fuse store (key 3), the HATCH door's home:
+# its gate opens ("a") when the bolt is shot through the hatch, wherever the
+# HATCH door hangs (in 110, then). From inside, the bolt is at hand: whoever is
+# in the store can always get out ("store" -> "main" with no key). In the game
+# nobody is in there before the gate is open (no Stray door opens onto it:
+# AjarHandler.SealedPlace); the solver still draws its far side from the pool
+# while the HATCH door hangs nowhere, and that link is the way out of that draw.
 PUZZLE = dict(
-    start="main", goal="exit", names=ajarmap.NAMES, complete=True,
+    start="main", goal="exit", names={**ajarmap.NAMES, HATCH: "HATCH"}, complete=True,
     home_chain=dict(frames=[ajarmap.HOME, ajarmap.HOME2], doors=[BLUE, VIOLET]),
     walk=[("gallery", "main"), ("gallery", "trunk"), ("roof", "gallery"),
           ("main", "trunk", "", "squeeze"), ("trunk", "main", "", "squeeze"),             # the hatch
@@ -748,9 +803,12 @@ PUZZLE = dict(
           ("main", "west"), ("west", "main"),
           ("west", "cloak", "1"), ("cloak", "west", "1"),
           ("main", "east", "23"), ("east", "main", "23"),
-          ("main", "office", "4"), ("office", "main", "4")],
-    keys={"1": "roof", "2": "cloak", "3": "main", "4": "balcony"},
-    frames={101: "main", 102: "main", 105: "main", 103: "west", 104: "test",
+          ("main", "office", "4"), ("office", "main", "4"),
+          ("main", "counter", "", "squeeze"), ("counter", "main", "", "squeeze"),       # the stores counter's hole
+          ("main", "store", "a"), ("store", "main", "a"),                                # the fuse store's gate
+          ("store", "main")],                                                             # (the bolt, from inside)
+    keys={"1": "roof", "2": "cloak", "3": "store", "4": "balcony"},
+    frames={101: "main", 102: "main", 105: "main", 103: "west", 104: "test", 110: "counter",
             ajarmap.HOME: "trunk", ajarmap.HOME2: "trunk"},
     doors={
         RED: dict(home="roof", lean="main"),
@@ -758,9 +816,12 @@ PUZZLE = dict(
         YELLOW: dict(home="balcony", thief=True),
         BLUE: dict(home="night", lean="office"),
         VIOLET: dict(home="night", lean="test"),
+        HATCH: dict(hatch=True, home="store", lean="counter"),
     },
+    sights={"a": dict(through=HATCH, say="shoot the bolt in the fuse store through the HATCH door")},
     thief=dict(zone="east", sees=()),
     pool=["main"],                         # the generator room; the kiosk
+    no_stray=["counter"],
 )
 
 if __name__ == "__main__":

@@ -116,6 +116,7 @@ class AjarTarget : Actor
 {
 	bool done;
 	int told;
+	int blasts;                // (noblast) blasts that came to it and were let go: MAP09's test counts them
 	Default
 	{
 		Radius 10;
@@ -150,6 +151,17 @@ class AjarTarget : Actor
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
 		if (done) return 0;
+		// ajarmap.target(noblast=True): a blast is no hit (MAP09's bolt, seen through a glass pane: Doom's blast goes
+		// by sight, and sight passes the pane). This engine's blast does not say so in `flags` (DMG_EXPLOSION is not
+		// set: seen in MAP09's test), so a blast is also told by its inflictor: a thing other than the shooter that
+		// does not touch the target (a rocket that burst elsewhere). A direct hit touches it; a bullet's inflictor is
+		// its puff, at the target, or the shooter himself.
+		if (args[3] && (flags & DMG_EXPLOSION || (inflictor && inflictor != source && Distance2D(inflictor) > radius + inflictor.radius + 8)))
+		{
+			blasts++;
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info target %d takes no blast t=%d by=%s at %.0f, flags %d", args[0], level.maptime, inflictor ? inflictor.GetClassName() : 'none', inflictor ? Distance2D(inflictor) : -1, flags);
+			return 0;
+		}
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		bool beam = inflictor is "AjarBeam", player = source && source.player;
 		if (args[1] ? beam : player)

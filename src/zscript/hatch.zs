@@ -148,7 +148,11 @@ class AjarHatchEye : Inventory
 		double t = clamp(at - 2 / len, 0, 1);
 		Vector2 p = owner.pos.xy + d * t;
 		let pp = players[consoleplayer].mo;
-		double imgZ = pp ? pp.pos.z : owner.pos.z;
+		// (the player's height as seen through the portal: its two recesses' floors differ by what its floors do,
+		// MAP09's 110 at 0 and 216 at -128; the lab's are level)
+		Line dl = l.getPortalDestination();
+		double dz = dl && l.frontsector && dl.frontsector ? l.frontsector.CenterFloor() - dl.frontsector.CenterFloor() : 0;
+		double imgZ = pp ? pp.pos.z + dz : owner.pos.z;
 		aim.SetOrigin((p, owner.pos.z + (imgZ - owner.pos.z) * t), false);
 		return true;
 	}

@@ -142,9 +142,12 @@ that map, in a part added for it where that keeps the old proof whole.
   on a hung door is "take it down" since MAP01), so hung it is never a doorway: its leaf stays fastened and only the
   hatch is open, both ways, for sight, shots and sound; no body passes. Monsters fire through it (the worker's
   AjarHatchEye, against "monsters never fire through a hung door"). His to judge, played: that, the opening's size,
-  the words and the look. **MAP09's new version is owed**: its design is "MAP09: the hatch door's part (design,
-  2026-12-09)", at the end (key 3 in a fuse store bolted inside, the HATCH door at a stores counter sealed for
-  doors; told to him, not answered, not built).
+  the words and the look. **MAP09's new version is built** (2026-12-09, by a worker on Opus: "MAP09: the hatch
+  door in the fuse store (built 2026-12-09)", at the end; headless only, **not played by him**): key 3 in a fuse
+  store bolted inside, seen through a pane from the battery room; the HATCH door at a stores counter sealed for
+  doors; hung in its frame 110, its hatch looks at the bolt. Its design ("MAP09: the hatch door's part (design,
+  2026-12-09)") was told to him and not answered. His to judge, played: the store and the counter, the pane, the
+  imps through the hatch, the words.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
   the other heading back. No new door; a lab's point on the Pair (a rocket, a charging monster, the player's own
   shot, what he sees of himself), then a fight that needs it. Which of the two maps is the design's.
@@ -413,6 +416,14 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **A: Vadim's second play notes of 2026-12-08 (a Google Doc, three notes with screenshots): mended, not seen by
+  him yet.** "MAP27: Vadim's second play notes of 2026-12-08", at the end: the mastermind's remains in the pocket
+  AFTER old, not fresh; id's block 25 in the canteen inert on the eve, a plain pier (the HOIST of the first notes
+  is gone); the night room's door's old self in doorway 1 AFTER opens and shuts as a Doom door from both sides.
+  **Still owed of it:** from the night room the door moves a step each tic (the script moves it: it may look less
+  smooth than from the yard; his to say if it shows); the Flip's GREEN side seen from the store, while doorway 1
+  is a live Doom door, is still a picture that goes at 56 open; offered to him, not built: old remains in the hall
+  AFTER when the mastermind is killed on the eve (now nothing of it is left there).
 - **A: Vadim's play notes of 2026-12-08 (a Google Doc, nine notes with screenshots): mended, not seen by him yet.**
   "MAP27: Vadim's play notes of 2026-12-08", at the end: the pit pads' flat whole; id's three lifts inert on the eve;
   a line before the tenant is killed ("It has the hall to itself. / Ten years of this and it will have a wall
@@ -845,7 +856,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
    the end), since MAP29's design waits on
    it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
-   next, its design at the end), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
+   built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; not played), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
    wait at 0:05 (built 2026-12-08); room 5 for two later selves (his choice of the way first); the later
@@ -48611,6 +48622,221 @@ and the barrier's words never came; now only the doors' voices, 1 and 3, ask whe
   time door.
 - The backdrops were looked at from the places in MODE 8's "west end" views (`$S/glitch/`), both times; not from
   every spot of the ravine's east half or the wreck.
+
+## MAP27: Vadim's second play notes of 2026-12-08 (built 2026-12-09)
+
+After the first notes' build ("Map27 looks much better now. Some remaining stuff, please fix") a second Google
+Doc, three notes, a screenshot under each (read whole, every picture looked at). Built in two tasks joined into
+one (`map27-bones-block`): the remains and the block by Claude on Opus, the door by Claude on Opus; the remains'
+tint, the review and these notes by the session.
+
+**His notes, his words, and what was done.**
+- *"After 10 years mastermind's courpse is still fresh?"* (the pocket AFTER behind the burst wall, RED open behind
+  it). `AjarGateBones` (`hinge.zs` HoleTick) was the mastermind's own last frame, fresh. The tenant lived and died
+  in the ten years between, so the remains are old: after.zs's tint for what lies dead years on AFTER
+  (`AjarDustAfter`: grey-brown, no blood). then.zs's paler `AjarDust` (The Chasm's old corpses) was tried first and
+  came out a pale blur in the lit pocket. MODE 21: `burstBonesOld`, 30 checks; HINGE MODE 22: 18. **Not built,
+  offered to him**: a mastermind killed on the eve in the hall leaves nothing in the hall AFTER (the wall is whole
+  then, the pocket not seen). The Chasm's old corpses keep the paler tint.
+- *"This still working in institute"* (the eve's canteen, id's block 25 lowered after USE). The first notes' round
+  left the block working on the eve as "the kitchen HOIST". **Inert on the eve**: its four lines have no special
+  (`map_vacant.eve_house`: `LIFTS` and `BLOCK25` alike; `EVE_LIFT_SECTORS` is empty), the floor stays at 240. The
+  HOIST stencil and its hazard edging are gone (`gfx_eve27.py` hoist, AJEVHO); the block wears the canteen's own
+  wall (`eve27.py` m1 only asserts it): a plain pier. AFTER it lowers as id made it. The parts check: the eve W 92
+  sectors (93), ST 48, HL 15, XA + XB + NR 11. MODE 4: `eveBlock25SouthInert`, `NorthInert`, `WestInert`,
+  `EastInert`, `afterBlock25By822`; 69 checks (65). MODE 9's view 79: the pier.
+- *"Thers's some issues with how this door opens and closes"* (doorway 1 AFTER from the yard: the night room's
+  door's old self there, id's BIGDOOR6, the doorway MOVED). He named no fault; MODE 25 (new: frames every 6 tics
+  of the rise and the fall from both sides, the sounds, a walk through, standing astride) showed four.
+  1. From the yard the view under the rising door was the doorway's own inside and the store behind it until the
+     door was 56 open, then it jumped to the night room; the same backwards as it shut.
+  2. From the night room the door was a still picture that vanished at 56 and came back below it; no movement,
+     and the door was heard only at the yard.
+  3. AJHB5 is 128 high and the yard's opening 112: the picture's top band was cut off.
+  4. A player astride the far face as the door shut was walled in.
+  **The mend** (`hinge.zs`, state MOVED; it holds for every moved door, the lab's too):
+  - A MOVED doorway's portal is on while its door is open at all (`AfterFrameFace`).
+  - The far face of a door hanging in another doorway j: where the sector behind it is **free** (`Free`: not the
+    live Doom door of a hinge doorway; the night room's door's stub, the leaves', a doorway's own door sector while
+    that doorway is sealed, empty or held) that sector is a **slave** of doorway j's door sector (`Slave`): as open
+    as the master each tic, the door's face on its upper, nothing across the face, the portal on while it is open,
+    Doom's door sounds there too as the master starts up or down; a body under it sends the master up again.
+    `Unslave` gives the sector back when the door hangs elsewhere.
+  - `FitTop`: a moved door's face is scaled to show its whole picture where that is taller than the opening.
+  - `MovedUse` (the worker's, found by HINGE MODE 3): GZDoom gives no USE to the special of a line that is a
+    portal, so with the portal on under 56 a USE at a shutting door went through and the door shut on. The press is
+    seen in the tic's command and given to the face's own special (the player in front of the face, facing it,
+    within use range, no other portal before it), for the doorway's face and for a slave far face (its lock and
+    "Ten years on its hinges" are said as before).
+  - **Not free, as before**: the Flip's GREEN side (far face 321, behind it doorway 1's door sector 44) while
+    doorway 1 is a live Doom door: a still picture until 56. Any far face whose back is a live doorway's door.
+  - Checks: MODE 25, 36 (24 of them failed before the mend). Seven checks that asserted the far face as a still
+    wall now assert a shut Doom door there (HINGE 3 `b13MovedState`, `b13ShutsItselfPortalOff`; HINGE 4
+    `a41LockedFromOwnRoom`; HINGE 10 `flipMovedAfter`, `flipAfterShutsItself`; MAP27 2 `afterDoorway1Moved`; MAP27
+    3 `afterD3NoCardRefusedFromTheStore`); HINGE 3 new `b13UseTurnsTheShuttingDoor`, 28 checks (27).
+  - **Weak still**: the slave is moved by the script a step each tic, with no interpolation, so from the night room
+    the door may look less smooth than from the yard at a high frame rate (ZScript has no call for a sector's
+    interpolation; a mover of the engine's own kept in step would be the way). MAP27 MODE 5's
+    `monsterFollowsThrough` (an imp's walk through doorway 1) failed once in four runs after the mend and passed
+    once on the base: a walk against time, not shown to be the mend's.
+
+## MAP09: the hatch door in the fuse store (built 2026-12-09)
+
+Built by a worker on Opus in branch `map09-hatch`, from the session's brief and "MAP09: the hatch door's part
+(design, 2026-12-09)" above. `MAP=MAP09 ./run.sh`; the tests `MAP=MAP09 MODE=1|2|3|4 tools/smoke.sh <dir>`. Run
+headless only (docker, software GL): **not played by hand**, the look on the real machine (GLES) not checked.
+
+**In short: key 3 is behind the HATCH door, and the HATCH door is needed once.** Key 3 has moved from the battery
+room's far corner into a fuse store beyond its east wall. The store's steel gate is bolted inside; an armoured pane
+beside the gate shows the store from the battery room: the key, two imps, the bolt (a target) and a door's back in
+the far wall. The HATCH door leans in the stores counter, a cubby off the switchroom's south wall entered by a
+squeeze (empty hands only), beside frame 110. Hung there, the leaf stays fastened and the hatch opens in the store's
+east wall, straight across at the bolt: shoot it and the gate opens for good. The proof: **12 door actions, 950289
+states, 0 stuck, nothing losable** (was 10 actions, 277015 states); without the HATCH door the level has no
+solution (830 states).
+
+### The rooms as built (tools/map_hinges9.py)
+
+- **The fuse store** x 1520..1712, y 736..928, floor -128 (the battery room's PIT), ceiling 128, light 140, the
+  battery room's look; a rack of fuses along its north wall (x 1584..1712, y 896..928, 72 high), a TECHLAMP in the
+  south-east corner. Key 3 at (1616, 860).
+- **Its gate** in the west wall (the battery room's east wall), x 1504..1520, y 832..896 (64 wide): `ajarmap.steel`
+  with the new tag 407 (`FUSE`), "XB" faces both sides. **The bolt**: `ajarmap.target(m, 1536, 820, 407,
+  noblast=True)`, on the inside just south of the gate. Shot, the gate goes up for good (as the generator room's).
+  From inside the bolt is at hand, so nobody is ever shut in.
+- **The pane** in the same wall, y 752..816, sill 32, top 96 above the store's floor (eye height 41 sees through it
+  from the battery room's floor): a 16-thick hole whose store-side line is way_home's glass (AJPANE, both sides,
+  blocking, blockprojectiles, blockhitscan, not blockeverything: sight and sound pass).
+- **The HATCH door's far side** 216 (`far_id(16)`) in the store's east wall, x 1712, y 788..852, a 64x96 recess, no
+  tag; hung, hatch.zs raises its opening to 28..76 above the store's floor (216: floor -100, ceiling -52). From it
+  the bolt is 176 straight west.
+- **Two imps** in the store, (1600, 784) and (1664, 864), facing west, deaf: they wake when they see the player,
+  through the pane or the hatch. Budget: 134 monsters at skill 3 (was 132).
+- **The stores counter** x 544..672, y -528..-304, floor 0, ceiling 112, light 170, the store-room walls (STOREW);
+  a counter (CASE) along its east wall's south end (x 632..672, y -528..-448) with a candle. **The squeeze** in the
+  switchroom's south wall, x 584..632 (48 wide), y -304..-288. **Frame 110** in the counter's west wall, x 544, y
+  -432..-368. **The HATCH door** (args 216, 16) leans at (568, -480), by the frame. Its name in MAP09 is "HATCH".
+- mapcheck: 887 sectors, 311 things, the same 11 problems as main's (one WALL note on thing 34 and ten SLOT
+  notes, none in the new rooms); thingcheck: 0 problems.
+
+### PUZZLE
+
+The old one, plus: names `{**ajarmap.NAMES, 16: "HATCH"}`; walks ("main", "counter") and back by the squeeze,
+("main", "store") and back with the sight "a", and ("store", "main") with nothing (the bolt from inside); key 3 in
+"store"; frame 110 in "counter"; door 16 `dict(hatch=True, home="store", lean="counter")`; sights `{"a":
+dict(through=16, say="shoot the bolt in the fuse store through the HATCH door")}`; `no_stray=["counter"]`.
+
+- `MAP09: solvable in 12 door actions, 950289 states, 0 stuck`, "can be lost for good: nothing" (131 s, 667 MB
+  at its peak, in the solver alone; the full build carried it).
+- Without the HATCH door (PUZZLE with door 16 and frame 110 taken out): `no solution, 830 states`.
+- The solution begins: RED hung in 101, key 1 on the roof, back; into the counter by the squeeze, the HATCH door hung
+  in 110, the bolt shot through it; out, through the gate, key 3; then as before.
+
+### Code
+
+- **The bolt that takes no blast** (`ajarmap.target(..., noblast=True)` sets args[3]; optics.zs, AjarTarget): a
+  blast passes by sight, so a rocket bursting on the pane would set the bolt off through the glass. With args[3] the
+  target ignores damage marked DMG_EXPLOSION and damage whose inflictor is a missile farther from it than the two
+  radii and 8 (**this engine's rocket blast calls DamageMobj first with no flags**, then with DMG_EXPLOSION; only the
+  distance catches the first). A direct hit (a bullet, a pellet, a missile touching it) sets it off. Every other
+  target is unchanged (args[3] is 0). `blasts` counts what was let go; under autotest each prints an info line.
+- **SealedPlace** (map08.zs): MAP09's 110 and 216 as MAP08's 111 and 112: no Stray door opens onto the counter or
+  the store (MODE 4's `strayNeverOntoTheStore`: nine draws, never onto 110 or 216).
+- **hatch.zs, AjarHatchEye.Place**: a monster aiming through a hatch whose two floors differ (here 0 and -128) aimed
+  at the player's height on the wrong side: its balls struck the panel. The image of the player is now moved by the
+  difference of the two sides' floors, as the portal carries everything else. In the lab both floors are level
+  (difference 0): unchanged there, HATCH MODE 2 and 3 as on main.
+- **map09.zs** (new): MODE 1's part (FuseStoreWalk, from tic 300 for 130 tics of PuttingThroughScript; the old walk to
+  key 3 in the battery room is gone, `haveKey3` checked after). **map09test.zs** (new): FuseStoreTest, MODE 4;
+  `tools/smoke_MAP09_4.cfg`; mapinfo.txt's MAP09 has `EventHandlers = "FuseStoreTest"`; ajar.zs's dispatcher leaves
+  MAP09 MODE 4 to it.
+
+### Tests
+
+Run on this branch's package; "main's" is main's package at ed7ebac, run the same way for comparison. The AJARTEST
+lines (the position lines left out) of each pair compared sorted.
+
+- **The build** (full, every level's proof; 59 minutes, not killed): `MAP09: solvable in 12 door actions, 950289
+  states, 0 stuck`, "can be lost for good: nothing"; every other level's proof as main's. The solver alone without
+  the HATCH door: `no solution, 830 states`.
+- **MAP09 MODE 1** (the walkthrough): the walk goes into the counter at tic 300 (map09.zs FuseStoreWalk, 130 tics):
+  in by the squeeze, the HATCH door taken and hung in 110, the bolt shot through the hatch, out, through the gate,
+  key 3, back. Seven checks more than main's (`intoTheStoresCounter`, `hatchTaken`, `hatchHungIn110`,
+  `boltShotThroughTheHatch`, `outOfTheStoresCounter`, `haveKey3InTheFuseStore`, `backThroughTheGate`), every one of
+  main's as on main, to `levelExited=1`. `tools/smoke_MAP09_1.cfg`'s second wait is 130 tics longer (1230) for it.
+- **MAP09 MODE 2** (the tour): the same 48 views as main's; the only difference is the count, 134 monsters (132).
+- **MAP09 MODE 3**: the same 21 lines as main's.
+- **MAP09 MODE 4** (new, map09test.zs, FuseStoreTest; `tools/smoke_MAP09_4.cfg`): ten views (the squeeze from the
+  switchroom; the counter with the HATCH door leaning; the store through the pane from the battery room, shut and
+  with the HATCH door hung; the store through the hatch from the counter; the hatch aslant; inside the store
+  towards the gate and the pane; the east wall from the battery room; the gate open; through it). Then: the state
+  at the start; a pistol shot, a rocket at the pane and one beside it from the battery room (the bolt holds; the
+  blasts let go are counted); the imps wake through the pane and their balls stop at it; the squeeze refuses RED in,
+  lets empty hands in, refuses the HATCH door out; the HATCH door taken (its first words) and hung in 110 (both
+  openings raised, 110 and 216 sealed from the Stray pool all the time); neither the player nor an imp passes the
+  hatch; the imps throw through it (3 balls out in the counter); the shotgun kills them through it; the pistol sets
+  the bolt off through it (the gate up 252); out empty-handed, through the gate on foot, key 3, its ambush (the
+  mancubus, two demons, as before), the HATCH door leant again; nine Stray draws in frame 105, never onto 110 or
+  216. `fuseStoreDone=1 checks=42 failed=0`, the same twice.
+- **Regressions** (main's tests on both packages): MAP08 MODE 1 `closingTimeDone=1 checks=53 failed=0`, the same
+  70 lines as main's; MAP13 MODE 1 the same 54 lines; HATCH MODE 2 `ruleDone=1 checks=37 failed=0`, the same 38
+  lines. **HATCH MODE 3** passes on both (`passesDone=1 checks=78 failed=0`) but not every time, on either:
+  this branch's package failed 1, 2, 0 in three runs, main's 2, 0 in two. The checks that fail are those where a
+  fresh monster must notice the player through the hatch within 350 tics: `h3ZombieFiresThroughIt` (three of five
+  runs, both packages), `h3ImpFiresThroughIt` (once, main's), `h6ThiefHangsIt` (once, this branch's). When the
+  zombie fails it has made no attack at all ("attacks while aiming 0"), which comes before the aim point that
+  hatch.zs's mend moves (and in the lab it moves by 0). **Mended for the two "fires" checks** (the session, the
+  same day, hatchtest.zs `Fires`): in the failing runs the monster had walked west in the cell, out of the view of
+  the hatch (x 808..862; in the passing ones x 940..1032), so it had nothing to fire at; the test now keeps it
+  where it was put, (976, 240). Three runs after: `passesDone=1 checks=78 failed=0` each, the zombie with 15 to
+  19 attacks, the imp with 9 to 12. **`h6ThiefHangsIt` is as it was** (a thief's walk against 420 tics; failed
+  once in eight runs): it may fail again, and a failure of it alone is not a break of the door.
+- **The last round** (the session, after main's merge at 8dcdd9b; the first full build with the two ZScript mends
+  in it, 41 minutes): MAP09's proof as above, every other level's as main's; MAP09 MODE 4 `fuseStoreDone=1
+  checks=42 failed=0`; MAP09 MODE 1, 2, 3, MAP08 MODE 1 and MAP13 MODE 1 line for line as the worker's runs; HATCH
+  MODE 1 `checks=20 failed=0`, MODE 2 `checks=37 failed=0`, MODE 3 `checks=78 failed=0`, MODE 4 `checks=12
+  failed=0`; no error lines.
+- No error lines in any run.
+
+### What was found and mended on the way
+
+- A rocket burst on the pane set the bolt off (the blast's first call has no flags): the distance rule above.
+- The imps' balls through the hatch struck the panel: the AjarHatchEye mend above.
+- In MODE 4 a shotgun pellet at the imps through the hatch can hit the bolt, which is beside them: the test makes
+  the bolt unshootable while it fights, and shoots it with the pistol after. **In play the same can happen**: the
+  gate opens while the player fights the imps. It is what he wants anyway; nothing is lost.
+- A rocket at the pane or beside it does not hit the bolt, **but its blast hurts the imps through the glass** (one
+  was left at 5 health): blast damage goes by sight. The player can soften or kill the imps from the battery room
+  with rockets; he still needs the HATCH door for the bolt.
+
+### Departures from the brief and the design, and why
+
+- **("store", "main") with no key** in the PUZZLE, besides the two walks with "a": while the HATCH door hangs
+  nowhere the solver draws its far side 216 from the pool and puts the player in the store; without a way out that
+  is a stuck state. In the game the bolt is at hand inside, so the link is true; the game never puts anybody in
+  there (SealedPlace).
+- The bolt is at x 1536, not 1532: at 1532 mapcheck called it into the wall.
+- The counter is x 544..672, y -528..-304 (within the design's free block), its squeeze 16 thick as the level's
+  others; the counter (CASE) is at y -528..-448 so that it leaves room to stand before frame 110.
+- The noblast rule is by distance as well as by the flag (the flag alone missed the engine's first call).
+- The hatch.zs mend touches the shared door code (one line's worth); neutral where the floors are level.
+- The gate shows "XB" on both faces (the battery room's door look); no plate over the squeeze (MAP08's shop has
+  one; the design asked for none).
+- MODE 2's tour has no views of the new rooms; MODE 4 makes ten of its own (below).
+
+### Not tested
+
+Played by hand; the look on GLES; skills other than 3; the BFG (its spray at the bolt through the pane, its ball
+bursting near it); saved games with the HATCH door hung; the plain-look package (AJAR_EXCHANGE=0); a player who
+shoots the bolt through the hatch with the imps alive and walks in (MODE 4 kills them first).
+
+### His to judge, played
+
+The store seen through the pane (is it clear that the door's back in the far wall is the way?); the counter, its
+squeeze and where the HATCH door leans; whether the imps should wake on sight through the pane; that rockets
+through the glass hurt them; the words (hatch.zs's); the look of both rooms.
+
+MAP09: nothing owed of this part (every item of the design is built); what is left is his play.
 
 ## The rig lab (built 2026-12-09)
 
