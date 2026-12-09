@@ -401,9 +401,11 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     # --- the line office (floor LINE, lit): the master clock and its winder on the north wall, the second route board
     # in a niche of the south wall, GREEN's far side in the east wall; the night's supplies
     ox1, oy1, ox2, oy2 = OFFICE
-    th.sector([Z(p) for p in ((ox1, oy1), (ox1, oy2), (ox2, oy2), (ox2, oy1))], floor=LINE, ceil=OFFICE_CEIL,
-              light=184, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
-    th.line(Z((ox1, -288)), Z((ox1, -224)), upper="AJXW2", dontpegtop=True)
+    # (its look is the stop's, not the night room's: the shelter's steel, paving and soffit. It is a room of the line,
+    # and the stars stop at its door: the session's look at the views, 2026-12-09)
+    office = dict(light=184, wall=SHELTER, ftex=SLABS, ctex=SOFFIT)
+    th.sector([Z(p) for p in ((ox1, oy1), (ox1, oy2), (ox2, oy2), (ox2, oy1))], floor=LINE, ceil=OFFICE_CEIL, **office)
+    th.line(Z((ox1, -288)), Z((ox1, -224)), upper=SHELTER, dontpegtop=True)
     mx = 640                                            # the clock and its winder
     th.thing(*Z((mx, oy2 - 1)), CLOCK_T, id=MASTER, angle=270, height=72, args=(START, 0, 125, 1, 0))
     wa_, wb_ = Z((mx + 16, oy2)), Z((mx - 16, oy2))
@@ -412,7 +414,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     th.thing(*Z((mx, oy2 - 2)), FIXTURE_T, id=WINDER, angle=270, height=40, args=(MASTER, 0))     # (not on the clock's spot)
     bx = 624                                            # the board: a niche 4 deep, 128 high, its eight lamps
     th.sector([Z(p) for p in ((bx, oy1 - 4), (bx, oy1), (bx + 128, oy1), (bx + 128, oy1 - 4))], floor=LINE,
-              ceil=LINE + 128, light=184, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+              ceil=LINE + 128, **office)
     for i in range(8):
         n = i + 1
         p, q = Z((bx + 128 - 16 * i, oy1 - 4)), Z((bx + 112 - 16 * i, oy1 - 4))
