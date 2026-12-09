@@ -151,9 +151,36 @@ that map, in a part added for it where that keeps the old proof whole.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
   the other heading back. No new door; a lab's point on the Pair (a rocket, a charging monster, the player's own
   shot, what he sees of himself), then a fight that needs it. Which of the two maps is the design's.
+  **Its lab is built** (2026-12-09, Vadim to the session's recommendation: "Yes go"; map UTURN, by a worker on Opus:
+  "The return wall lab (built 2026-12-09)", at the end; `MAP=UTURN ./run.sh`; headless only, **not played by him**).
+  What it found, in short: the half-turn is exact (what goes in comes back parallel, displaced by twice its distance
+  from the point midway between the frames); **he never sees himself through it** (the pier hides him: the line above
+  was wrong there); **in an open fight it does next to nothing** (twelve counted runs: the company fights itself as
+  much with no leaf hung, and what comes back lands where he walks); a demon does not follow him through, a charging
+  lost soul stops in the frame. By Doom's rule a returned shot never hits its firer and bursts harmless on his kind;
+  the lab has a second rule on a lever, N, "a shot that has been through a door is nobody's" (map UTURN only), under
+  which the wide ones are hit by their own (mancubus, arachnotron, cyberdemon; an imp's and a revenant's pass beside
+  them). The one sure use is **his own shot round a corner** (the lab's target in a glass booth, hit only by a shot
+  that comes out of the wall: its way out depends on it). *Claude's (Fable's) reading, not read by him:* the fight
+  that "needs it" is not a room of company; it is a shot round a corner, and with rule N a lane where one wide
+  monster is made to shoot itself. **Owed still:** his play of the lab and his word on rule N (it would be a rule of
+  the game, for every door: to be judged against "Plain rule over explained device"); then the design to him, MAP11
+  or MAP12; then that map's new version.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
   between them, and the choice is put to him with the lab's result.
+  **Its lab is built** (2026-12-09, the same word; map TRIO, by a worker on Opus: "The Trio lab (built 2026-12-09)",
+  at the end; `MAP=TRIO ./run.sh`; headless only, **not played by him**): three BLACK leaves chalked I, II, III, each
+  opening ONE WAY onto the frame of another; a leaf whose target hangs nowhere is a shut door that can still be come
+  out of. **Both rules are in it, on a lever in the hall**: A, the ring (I onto II, II onto III, III onto I), and B,
+  each onto the next that hangs. The lab's level (leaf III hung on a loft nothing else reaches, RED beside it) by
+  the solver: **rule A 6 door actions** (II and I both hung: up by II, down by III onto I), **rule B 4** (one leaf
+  and III are a Pair); without the Trio no solution; nothing stuck or lost under either. One way holds for walking,
+  shots and sight (a monster on the out side does not see him); monsters walk the whole ring round to reach him
+  and have no way when it is broken. **Not as designed: sound passes** (a shot in the hall wakes the pen through
+  the leaf), the engine's doing, left as it is. **Owed still:** his play and **his choice of the rule**; his word on
+  the sound, the BLACK leaves and the words; then the design of MAP13's part to him; then MAP13's new version.
+  The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
   One leaf with two far sides: each time it is hung it opens onto the other (the flip lab, built 2026-12-06 on
@@ -892,7 +919,9 @@ One item at a time, each a task of its own, struck above when it is merged.
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
    the end), since MAP29's design waits on
    it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
-   built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; not played), the return wall (MAP11 or MAP12), the Trio (MAP13). No place among 1 to 8 yet:
+   built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; not played), the return wall (MAP11 or MAP12; its lab built
+   2026-12-09: "The return wall lab", at the end; not played), the Trio (MAP13; its lab built 2026-12-09 with both rules: "The Trio
+   lab", at the end; not played, the rule not chosen). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
    wait at 0:05 (built 2026-12-08); room 5 for two later selves (his choice of the way first); the later
