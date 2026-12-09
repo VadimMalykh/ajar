@@ -50267,40 +50267,58 @@ things follow from the game's own rules, and they shaped the level:
    make. *VIOLET in every bay* is what keeps the level from being stuck: blanks dropped uncut into a place no door
    leaves are fetched out, after the time lock, through VIOLET hung there (the model is to show that without this
    exception there are stuck states). Both are choices of Claude's for him to judge in play.
+   A third thing is the game's own: **a door stand** (MAP28's door rest), three of them as a rack in the lobby.
 
-### The three lines: MAP01's building, and each door cut where the last one leads
+### The three lines: MAP01's building, and each door cut where the last one leads (mended the same day)
+
+**Mended 2026-12-09, an hour after it was written.** The first graph (the gallery with a second drop onto the lobby,
+the well railed off, no stand) was wrong on a rule of the game that this file has had since MAP02 ("Running out of
+frames": a door cannot be put down, only hung). The lab's worker ran it before building anything: solvable in 11
+actions, 564 states stuck, the first after one action (a blank carried into the hall has nowhere to go). Claude had
+reasoned as if a door could be leant anywhere. What follows is the mended graph, checked by a model of its own before
+it went back to the lab (59,770 states, nothing stuck, 11 actions).
 
 The safe deposit is MAP01's building forty years new, drawn from MAP01's own code: the hall, the gallery over it,
 the pit (now **the well**: it parts the public hall from the strongroom lobby, and the gangway across it is run back
 for the night, and for the closed day), the ledge (now **the lobby**), and the vault behind a strongroom door with a
-time lock and a clock, set directly east of the lobby. Railings keep everything out of the well; a service way for
-empty hands goes down through it (hall to lobby). The gallery has a new east run to over the lobby.
+time lock and a clock, set directly east of the lobby. The well has a stair of its own up to the lobby: well, stair
+and lobby are one ground.
 
 - **Ways for a door, all one way, all down**: from the houses' roofs by the roof lantern into the gallery; from the
-  gallery by a gap in its rail into the hall, and at its east end onto the lobby. Out of the gallery, the hall and
-  the lobby: with empty hands only (the lantern's stair, the night wicket beside the great doors, the service way).
+  gallery by a gap in its rail into the hall; from the hall by a gap in the well's rail into the well, and so to the
+  lobby. Out of the gallery, the hall and the lobby: with empty hands only (the lantern's stair, the night wicket
+  beside the great doors, a service stair from the well up to the hall). The three places drain into the lobby.
 - **Patterns**: in the fitting shop, plain (the trade door: a fitter's own door home, never painted); in the
   gallery's north wall, BLUE (where MAP01 has BLUE's far side); in the hall's west wall, RED (where MAP01 has RED's).
 - **Bays**: gallery, west wall: plain (MAP01's frame 104); hall, south wall: BLUE (MAP01's frame 102); lobby, south
   wall: RED.
+- **The fitters' rack**: three door stands in the lobby (MAP28's door rest, three side by side). A stand takes one
+  door of any kind, an uncut blank too. It is where a door brought down by mistake is put, so that the hands are
+  free for the service stair; the level's own solution does not need it.
 - **Three blanks** on the fitting shop's rack (BLANK I, II and a new III), three patterns: no cut can be wasted.
 - **The night's work** (9 actions): the first blank is cut in the shop, carried over the roofs, dropped into the
   gallery and hung there: gallery to shop. The second goes through it, is cut BLUE in the gallery, dropped into the
-  hall and hung: hall to gallery. The third goes through both, is cut RED in the hall, goes back up through BLUE,
-  along the gallery, down onto the lobby, and is hung: lobby to hall. MAP01's line was "every door you need is
-  somewhere the last one leads"; here every door he makes is the way to where the next is cut.
+  hall and hung: hall to gallery. The third goes through both, is cut RED in the hall, dropped into the well,
+  carried up to the lobby and hung: lobby to hall. MAP01's line was "every door you need is somewhere the last one
+  leads"; here every door he makes is the way to where the next is cut.
 - **The morning** (2 actions): the bench; the vault opens at a quarter to; VIOLET goes lobby, RED, hall, BLUE,
-  gallery, the trade door, shop, dock, the street, the night room by the gate. What comes into the town comes up
-  the same three lines the other way: the first monsters ever in MAP01's hall come through the doors he hung.
-- Each of the three is necessary (the lobby's only way out for a door is the RED bay, the hall's the BLUE bay, the
-  gallery's the plain bay). RED cannot be hung before BLUE (it has to climb out of the hall). The order of the
-  other steps is free, and so is doing all of it after the bench, in the fight.
+  gallery, the trade door, shop, dock, the street, the night room by the gate. With VIOLET in his hands he can
+  move no other door, by the game's own rule: the run is made on the lines as hung. What comes into the town comes
+  up the same three lines the other way: the first monsters ever in MAP01's hall come through the doors he hung.
+- **What the model says** (Claude's own, `m4.py`, before the lab's solver has it): each of the three patterns is
+  necessary and so is each blank (no solution without); nothing is ever stuck, with three stands and VIOLET taken
+  by every bay; without VIOLET in the bays 22,452 states are stuck; with two stands 270 (three doors can be brought
+  down and the hands still hold a fourth); with bays that take any door the level is solved in 5 actions with one
+  blank, which is why the bays are plated. Why nothing is stuck: whatever is carried down ends in the lobby, and
+  after the time lock VIOLET hung in the lobby's bay opens the lobby onto the night room, so everything stood in
+  the rack can be carried out and used.
 
 The model, as given to the lab (regions; the bench is where key t lies):
-`walk`: shop to gallery (the lantern's drop), gallery to hall, gallery to lobby; squeezes gallery/shop, hall/shop,
-hall/lobby; lobby and vault joined by key t; shop, bench and night room joined freely. `patterns` 150 shop (plain),
-151 hall (RED), 152 gallery (BLUE). `only` 104 gallery (plain, VIOLET), 102 hall (BLUE, VIOLET), 105 lobby (RED,
-VIOLET). VIOLET leans in the vault, its home the night room, `home_frame` there.
+`walk`: shop to gallery (the lantern's drop), gallery to hall, hall to lobby (the well); squeezes gallery to shop,
+hall and shop both ways, lobby to hall; lobby and vault joined by key t; shop, bench and night room joined freely.
+`patterns` 150 shop (plain), 151 hall (RED), 152 gallery (BLUE). `only` 104 gallery (plain, VIOLET), 102 hall
+(BLUE, VIOLET), 105 lobby (RED, VIOLET). `stands` 301 to 303 in the lobby. VIOLET leans in the vault, its home the
+night room, `home_frame` there.
 
 **Against the concept, by name**: the exchange and the building site are fronts only in the first version (no
 room, no frame); MAP04's houses give the yard and the roofs, not a line; "fewer blanks than plates" is three and
@@ -50310,7 +50328,7 @@ and left hanging, the time lock, the bench, the gate with the square behind it, 
 
 ### How it is being built
 
-- **The fitter's lab**, map FITTER (task `map29-fitter`, a worker on Opus): the pattern, the bay, BLANK III,
+- **The fitter's lab**, map FITTER (task `map29-fitter`, a worker on Opus): the pattern, the bay, BLANK III, the rack of stands,
   `ajarmap.pattern()` and `bay()`, `solve.py`'s `patterns` and `only` by a blank's colour, the level's graph in
   stock walls with its proof (solvable, nothing stuck, nothing lost, each line necessary, the stuck states without
   the VIOLET exception counted). Editor numbers 20560 to 20569.
