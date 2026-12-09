@@ -500,6 +500,7 @@ class AjarTimeHandler : EventHandler
 		}
 		FindShows();
 		ThirdLoaded();              // third.zs: a map played whole in goes (MAP33)
+		if (level.mapname ~== "MAP31") music31 = AjarFightMusic.Make();
 	}
 
 	// --- the show ---------------------------------------------------------------
@@ -1558,6 +1559,7 @@ class AjarTimeHandler : EventHandler
 	const REEL_ROOM = 3071;     // the screening room's sectors (ajartime.REEL_ROOM)
 	const REEL_MUSIC = "AJM_ENE3";      // the reel's own piece (Paradox Engine, The Ride, theme 46; Vadim, 2026-12-03; before it Cathedral), from the lights going down
 	string reelMusic;           // what StartReel put on
+	AjarFightMusic music31;     // MAP31: each hall's fight its own piece (AjarFightMusic, at the end of this file)
 	const SCREENING = -1;       // their showFight: no fight's
 	Vector2 reelLo, reelHi;     // the screening room's corners (none: lo is north-east of hi)
 	Vector2 reelHall;           // the south-west corner of hall 1, of which it is a copy
@@ -2525,6 +2527,7 @@ class AjarTimeHandler : EventHandler
 		if (!zf.Size()) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
+		if (music31) music31.Tick(self);        // MAP31: the fights' music, by the state the tic before left
 		if (third) { ThirdTick(PlayerPawn(mo)); return; }       // third.zs: the whole map in goes
 		if (paradox) { ParadoxTick(PlayerPawn(mo)); Tests(mo); return; }      // paradox.zs: this universe is over
 		if (reel && reel < 4) { ReelTick(PlayerPawn(mo)); Tests(mo); return; }
@@ -2904,6 +2907,7 @@ class AjarTimeHandler : EventHandler
 			{
 				Check("woundBack", Rails(true) * 1000 + RailsDead() == seenB && !Rails(false) && takes.Size() == 2
 					&& takes[1].x.Size() == ot && rec.fx.first.Size() == ot);
+				MusicCheck("musicHeldWoundBack", 2, 1);
 				Console.Printf("AJARTEST seenB=%d now=%d", seenB, Rails(true) * 1000 + RailsDead());
 				testStep = 4;
 			}
@@ -2935,6 +2939,7 @@ class AjarTimeHandler : EventHandler
 			else if (ot == 2 && testStep == 14)
 			{
 				Check("backToTheStart", !Rails(true) && takes.Size() == 3);
+				MusicCheck("musicHeldWoundToTheStart", 2, 1);       // in the count again: hall 2's piece plays on
 				Check("itCosts", mo.health == seenA - 10 && mo.CountInv("BasicArmor") == 95);
 				testStep = 15;
 			}
@@ -2954,6 +2959,7 @@ class AjarTimeHandler : EventHandler
 			{
 				Check("awakeAtItsEnd", !Rails(true) && Rails(false) > 5);
 				Check("noParadox", !paradoxes && !paradox);      // paradox.zs
+				MusicCheck("musicHeldToTheLastGosEnd", 2, 1);
 				testStep = 20;
 			}
 		}
@@ -3222,6 +3228,29 @@ class AjarTimeHandler : EventHandler
 		Console.Printf("AJARTEST info hall 1's clip: %d puppets seen, %d things in the screening room, the camera in zone %d,%d", seen, there, ck, cb);
 		return seen > 3 && ck == 1 && !InReelRoom(cam.pos.xy, 400) && there >= 2;
 	}
+	// MAP31 MODE=3 and 7: the fights' music (AjarFightMusic). The tests run under -nosound: what is checked is what
+	// was asked of the engine (the class's own state, and its count of changes, so that a piece set again would
+	// show), the engine's own name only where it gives one. hall: 0 the level's own piece, else that hall's.
+	void MusicCheck(string what, int hall, int changes)
+	{
+		let m = music31;
+		string want = !m ? "-" : hall ? AjarFightMusic.PieceOf(hall) : m.own;
+		Console.Printf("AJARTEST info %s: playing %s (the engine: %s), changes %d, on %d, the last at %d (its fight tic %d), maptime %d",
+			what, m ? m.playing : "-", musplaying.name, m ? m.changes : -1, m ? m.on : -1, m ? m.changedAt : -1, m ? m.changedTic : -1, level.maptime);
+		Check(what, m && !m.reelOn && m.playing == want && m.on == hall && m.changes == changes && (musplaying.name == "" || musplaying.name ~== want));
+	}
+	bool MusicPieces()
+	{
+		if (!music31 || music31.own != "AJM_SEVN") return false;
+		for (int i = 1; i <= 3; i++)
+		{
+			string p = AjarFightMusic.PieceOf(i);
+			if (p == "" || p == music31.own || p == REEL_MUSIC || Wads.CheckNumForName(p, Wads.ns_music) < 0) return false;
+			for (int j = 1; j < i; j++) if (AjarFightMusic.PieceOf(j) == p) return false;
+		}
+		return true;
+	}
+
 	void SecretScript(PlayerPawn mo)
 	{
 		static const int hx[] = { -192, 2752, 5696 };
@@ -3266,6 +3295,10 @@ class AjarTimeHandler : EventHandler
 			if (v == 10) Console.Printf("AJARTEST lastKills=%d clips=%d", lastKills.Size(), clips.Size());
 			if (v == 10) Check("theReelBegins", reel == 1 && clips.Size() == 3 + lastKills.Size() && mo.bInvisible && RoomLight(false) && ShowLight(1, true));
 			if (v == 10) Check("theReelsMusic", reelMusic == "AJM_ENE3");
+			// the fights' music let the reel's be: the last it set was the level's own, after hall 3 (six in all)
+			if (v == 10 || v == 610)
+				Check(v == 10 ? "musicLeftToTheReel" : "musicNotSetInTheReel", music31 && music31.reelOn && music31.changes == 6
+					&& music31.playing == music31.own && (musplaying.name == "" || musplaying.name ~== REEL_MUSIC));
 			if (v == 10) Check("aLastKillForEveryHall", lastKills.Size() == Fights() && lastKills[0].fight == 1 && lastKills[0].stills.Size() > 10 && clips[clips.Size() - 1].last);
 			if (v == 150)
 			{
@@ -3303,6 +3336,15 @@ class AjarTimeHandler : EventHandler
 		if (u == 30) Check("emptyAndLit" .. n, !Left() && ShowLight(k + 1, true) && showDigit == 0);
 		if (u == 100) Check("count" .. n, !Left() && ShowLight(k + 1, false) && showDigit == 3);
 		if (u == 200) Check("theyCome" .. n, Left() > 5 && showDigit == 0);
+		// the music: the level's piece before the fight and in its count, the hall's from the count's end
+		if (k == 0 && u == 30) Check("musicPieces", MusicPieces());
+		if (u == 30) MusicCheck("musicBefore" .. n, 0, 2 * k);
+		if (u == 100) MusicCheck("musicInTheCount" .. n, 0, 2 * k);
+		if (u == 200) { MusicCheck("musicOn" .. n, k + 1, 2 * k + 1); Check("musicAtTheCountsEnd" .. n, music31 && music31.changedTic == SHOW_GO + 1); }
+		// a go back to the fight's beginning does not set it again: the replay from a box (hall 1), an open
+		// fight's new go (halls 2 and 3), each in its count
+		if (phase == REPLAY && rt == SHOW_COUNT + SHOW_STEP + 5) MusicCheck("musicHeldInTheReplay" .. n, k + 1, 2 * k + 1);
+		if (open && phase == LIVE && takes.Size() > 1 && ot == SHOW_COUNT + SHOW_STEP + 5) MusicCheck("musicHeldInANewGo" .. n, k + 1, 2 * k + 1);
 		// and the same again from the box
 		if (phase == REPLAY && rt == 30) Check("againEmptyAndLit" .. n, Selves() == 1 && puppets.Size() < 8 && ShowLight(k + 1, true));
 		if (phase == REPLAY && rt == SHOW_COUNT + SHOW_STEP + 5) Check("againCount" .. n, ShowLight(k + 1, false) && showDigit == 2);
@@ -3318,6 +3360,7 @@ class AjarTimeHandler : EventHandler
 			if (u == 82) Check("killedIntoTheBox", open && phase == LIVE && at == 1 && mo.health == RESCUE_HEALTH && used == HallLine(2, 3));
 			// the open fight: it has begun again, empty, with the earlier self in it, whose shots were kept
 			if (u == 84) Check("begunAgain", ot < 6 && !Left() && takes.Size() == 2 && takes[0].evTic.Size() == 2 && takes[0].died);
+			if (u == 84) MusicCheck("musicHeldKilledIntoTheBox2", 2, 3);
 			if (u == 100) Check("besideMyself", ghosts.Size() == 1 && ghosts[0] && ghosts[0].pos.z < 40 && ShowLight(2, true));
 			if (u == 82 + 215) Check("itFiresAgain", takes[0].next == 2);
 			if (u == 82 + 225)
@@ -3359,6 +3402,7 @@ class AjarTimeHandler : EventHandler
 			if (u == 132) Check("onAsMyEarlierSelf", at == 0 && trips == 1 && phase == LIVE && mo.health == RESCUE_HEALTH && ghosts.Size() == 1 && !ghosts[0]
 				&& takes.Size() == 2 && takes[0].x.Size() < 60 && abs(mo.pos.x - takes[0].x[takes[0].x.Size() - 1]) < 20 && (mo.pos.xy - (cx, 300)).Length() > 50);
 			if (u == 133) { at = 1; Go(mo, x - 40, cy, 64, 0); }
+			if (u == 134) MusicCheck("musicHeldOnAsMyself3", 3, 5);
 			// into the hall while the last go is still playing: nothing wakes for that
 			// (at a spot no monster on the demo comes near in the next 10 tics: one that walks into the
 			// player wakes by the game's own rule, which is not what this checks; StepInSpot)
@@ -3413,6 +3457,8 @@ class AjarTimeHandler : EventHandler
 			// the first by the way in and the second as the first; there it would touch them, paradox.zs)
 			if (u == 269) Go(mo, cx + 150, 40, 0, 90);
 			if (u == 275) Check("begunOver", phase == LIVE && !comeBack && FightTic() < 12 && !Left() && ShowLight(3, true));
+			if (u == 268) MusicCheck("musicHeldInASpareBox3", 3, 5);
+			if (u == 275) MusicCheck("musicHeldBegunOver3", 3, 5);
 		}
 		if (u >= 270 && u <= 536 && (u % 20 == 10 || (u > 440 && u % 4 == 0)))
 		{
@@ -3427,5 +3473,67 @@ class AjarTimeHandler : EventHandler
 			Check("won" .. n, phase == IDLE && won.Size() == k + 1 && i >= 0 && level.sectors[i].CenterCeiling() > level.sectors[i].CenterFloor() + 60);
 			if (k > 0) Check("noParadox" .. n, !paradoxes && !paradox);      // paradox.zs (halls 2 and 3: open fights)
 		}
+		if (u == 539) MusicCheck("musicAfterTheWin" .. n, 0, 2 * k + 2);       // (the win is in by 538: the tic after)
+	}
+}
+
+// MAP31 "This Is Where We Came In": a piece of music of its own for each hall's fight (PLAN.md, "MAP31: music by
+// the fight", 2026-12-09). Vadim, 2026-12-03: "change music for all 3 fights (so 3 different music parts - all
+// active)". The level's own piece (mapinfo's AJM_SEVN, One Door Short) plays from the load and between the halls;
+// a hall's piece from the end of its count (the tic after the monsters are let go: the fight's tic past SHOW_GO)
+// until the fight is won. A go back to the fight's beginning (out by a time door, killed into a box, the open
+// fights' new go and its count again, killed and on as an earlier self, winding time, killed into a spare box of an
+// earlier hall) does not start it again: the fight is still on for the music until it is won. Once the reel's piece
+// is on (StartReel, REEL_MUSIC) nothing here changes the music again.
+// Made by AjarTimeHandler.WorldLoaded on MAP31 alone, ticked first in its WorldTick (so it reads the fights' state
+// as the tic before left it). A savegame keeps it with the handler, and GZDoom puts on again at a load the music that
+// played when it was saved (as MAP20's, music20.zs): nothing to do at a load.
+// The tests: MAP=MAP31 MODE=3 (SecretScript) and MODE=7 (WindScript; with CFG=smoke_MAP31_7save.cfg a save and a
+// load in hall 2's fight), the checks named music... (MusicCheck).
+class AjarFightMusic play
+{
+	// the three pieces, one line each (Vadim judges them by ear; tools/music.py has the others)
+	const HALL1 = "AJM_ENE1";       // hall 1's fight: Paradox Engine, the March
+	const HALL2 = "AJM_GARF";       // hall 2's: fast, the Doom way, on Vadim's sketch garmonic
+	const HALL3 = "AJM_ENE2";       // hall 3's (the great hall): Paradox Engine, the band at full power
+
+	string own;                     // the level's piece (level.Music when made)
+	string playing;                 // what plays as far as this knows (own from the load)
+	int on;                         // the fight whose piece is due: its count is over, it is not won (0: none)
+	int changes;                    // how many times this has set the music
+	int changedAt;                  // level.maptime of the last change (-1: none)
+	int changedTic;                 // the fight's tic (FightTic) then
+	bool reelOn;                    // the reel's piece has been put on: nothing changes it again
+
+	static AjarFightMusic Make()
+	{
+		let m = new("AjarFightMusic");
+		m.own = level.Music;
+		m.playing = m.own;
+		m.changedAt = -1;
+		return m;
+	}
+
+	static string PieceOf(int k) { return k == 1 ? HALL1 : k == 2 ? HALL2 : k == 3 ? HALL3 : ""; }
+
+	void Tick(AjarTimeHandler h)
+	{
+		if (reelOn || h.reel || h.reelMusic != "") { reelOn = true; return; }
+		// won, or left (shift.zs Quit: idle with nothing to come back to, or another hall's fight begun at once);
+		// killed into a spare box (idle, comeBack) the fight is put back to before it began, but it is still on
+		if (on && (h.won.Find(on) < h.won.Size() || h.fight != on || h.phase == AjarTimeHandler.IDLE && !h.comeBack)) on = 0;
+		if (h.phase == AjarTimeHandler.LIVE && h.fight != on && h.won.Find(h.fight) == h.won.Size()
+			&& h.FightTic() > (h.HasShow(h.fight) ? AjarTimeHandler.SHOW_GO : 0))
+			on = h.fight;
+		string want = PieceOf(on);
+		if (want == "") want = own;
+		if (want == playing) return;
+		playing = want;
+		changes++;
+		changedAt = level.maptime;
+		changedTic = h.FightTic();
+		S_ChangeMusic(want);
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info music=%s t=%d fight=%d phase=%d fightTic=%d won=%d", want, level.maptime, h.fight, h.phase, changedTic, h.won.Size());
 	}
 }

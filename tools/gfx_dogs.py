@@ -73,6 +73,9 @@ SLOTS = {
     # passages
     "KW": dict(w=64, group="passages", what="the keepers' passages and their legs, S1's closet and the "
                                              "secrets (0..128)"),
+    "FU": dict(w=64, group="hall", what="the house bigger's furniture, NOW: a body's side (kind desk, lectern, "
+                                        "cabinet: polished wood in panels; plinth: a dais' or a plinth's side; "
+                                        "steel: the surgery table's base); look 3 paints it, the others borrow"),
     "TS": dict(w=64, group="passages", what="a turnstile's jambs (0..96; NOW the jambs of a gap)"),
 }
 
@@ -93,6 +96,8 @@ FLATS = {
     "GT": dict(group="pens", what="a gate's and a hatch's head and sill (steel or stone)"),
     "KF": dict(group="passages", what="a passage's floor"),
     "KK": dict(group="passages", what="a passage's ceiling"),
+    "FT": dict(group="hall", what="the house bigger's furniture tops: dark leather (look 3's; the others borrow)"),
+    "ST": dict(group="pens", what="the surgery table's top: brushed steel (look 3's; the others borrow)"),
     "TF": dict(group="passages", what="a turnstile's head and floor"),
 }
 
@@ -111,6 +116,12 @@ PICTURES = {
     "keepers": "KEEPERS ONLY over a turnstile, passage's side (lines; z: the turnstile's head)",
     "board": "a run's name board on its wall (run: a key of RUNS; the look says what the animals are)",
     "card": "the small board by a run's hatch (run)",
+    # the house bigger (NOW only; look 3 paints them, the other looks borrow its painters)
+    "bones": "a bone room's case: one mounted skeleton (beast: demon, hound, knight, imp) and its card (label)",
+    "skulls": "a bone room's case: skulls on two shelves and a card (label; small)",
+    "bigbones": "the bone room's largest case: a baron's skeleton standing (label)",
+    "counter": "the visitors' counter's front: panels from its own end (plate: ENQUIRIES on it)",
+    "cabinet": "a cabinet's front in the surgery: doors from its own end, glazed above, handles",
 }
 
 # what each run holds: the name boards' matter (each look shows what it takes the animals for)
@@ -270,7 +281,14 @@ def wall_image(look, spec, w=None, H=None, z0=None, shift=0):
     """The wall texture of `spec` (its slot, time and parameters), or a piece of it w wide for a picture."""
     W = spec["W"]
     out = Wall(w or W, H or spec["H"], spec["z0"] if z0 is None else z0, shift, W)
-    look.WALLS[spec["slot"]](out, spec["then"], **spec["params"])
+    if spec["slot"] in look.WALLS:
+        painter = look.WALLS[spec["slot"]]
+    else:                                       # (the house bigger's furniture: look 3's painter in the others)
+        import gfx_dogs3
+        painter = gfx_dogs3.WALLS[spec["slot"]]
+    import inspect
+    known = inspect.signature(painter).parameters      # (a variant only some looks paint, the panels: dropped)
+    painter(out, spec["then"], **{k: v for k, v in spec["params"].items() if k in known})
     return out
 
 
@@ -281,7 +299,11 @@ def picture(look, spec, base_look):
         w = wall_image(base_look, b, spec["w"], spec["H"], spec["z0"], spec["shift"])
     else:
         w = Wall(spec["w"], spec["H"], spec["z0"])
-    look.PICTURES[spec["pic"]](w, spec, spec["then"])
+    if spec["pic"] in look.PICTURES:
+        look.PICTURES[spec["pic"]](w, spec, spec["then"])
+    else:                                       # (the bone room's cases: look 3's painters in the other looks)
+        import gfx_dogs3
+        gfx_dogs3.PICTURES[spec["pic"]](w, spec, spec["then"])
     return w
 
 
@@ -310,7 +332,11 @@ def make(out, S):
             put("textures", nm, picture(mod(spec["look"]), dict(spec, **spec["params"]),
                                         mod(b["look"]) if b else None).im.png())
     for nm, (lk, slot, then) in sorted(L.flats.items()):
-        im = mod(lk).FLATS[slot](then)
+        fl = mod(lk).FLATS
+        if slot not in fl:                      # (the house bigger's furniture: look 3's flats in the others)
+            import gfx_dogs3
+            fl = gfx_dogs3.FLATS
+        im = fl[slot](then)
         size = FLATS[slot].get("size", 64)
         assert (im.w, im.h) == (size, size), (nm, im.w, im.h)
         put("flats", nm, im.png())

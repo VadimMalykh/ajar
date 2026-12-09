@@ -405,9 +405,35 @@ def m_timber(w, top, **k):
     w.fill(top, top - 4, flat_band((70, 48, 30))(top, top - 4))
 
 
+def m_fender(w, face, water, **k):
+    """A fender post in the coal dock (FENDER square): black iron, its corners dark, a band of rivets round it every
+    24, a worn cap at its top; rusted where the float's ends knock it, wet and limed below the brim."""
+    top, bot = w.z0, w.z0 - w.H
+
+    def f(x, z):
+        c = x % face
+        col = shade(IRON, 0.86 + 0.18 * h32(c // 2, z // 5, 88) + 0.06 * math.sin(c * math.pi / face))
+        if h32(c, z // 2, 89) < 0.16:
+            col = mix(col, RUST, 0.55)
+        if c in (0, face - 1):
+            col = shade(col, 0.62)
+        m = (top - z) % 24
+        if m in (6, 7):
+            col = shade(IRON, 1.18 if m == 6 else 0.55)
+        if m == 9 and c % 4 == 2:
+            col = shade(IRON, 1.6)
+        if m == 10 and c % 4 == 2:
+            col = shade(IRON, 0.5)
+        return col
+    w.fill(top, bot, f)
+    w.fill(top, top - 3, lambda x, z: shade(IRON, 1.45 if z == top else 1.15))
+    w.fill(top - 3, top - 4, lambda x, z: shade(IRON, 0.5))
+    stain(w, water, bot, c=(30, 26, 22), strength=0.5, seed=90)
+
+
 MATS = dict(tiled=m_tiled, plunge=m_plunge, bath=m_bath, engine=m_engine, pumps=m_pumps, hall=m_hall,
             boiler=m_boiler, tank=m_tank, yard=m_yard, tower=m_tower, vault=m_vault, reservoir=m_reservoir,
-            stone=m_stone, timber=m_timber)
+            stone=m_stone, timber=m_timber, fender=m_fender)
 
 
 def wall(spec, w=64, H=None, z0=None, shift=0):

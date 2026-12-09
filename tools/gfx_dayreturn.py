@@ -213,12 +213,26 @@ def brass_door(out):
     out["textures/AJ22D34.png"] = brass_door_on(tiled(unpng(out["textures/AJQS.png"]), 64, 128)).png()
 
 
+SMALL = {"E": "111100110100111", "H": "101101111101101", "I": "111010010010111", "N": "101111111111101",
+         "S": "011100010001110", "T": "111010010010010", "U": "101101101101111", " ": "000000000000000"}
+
+
+def small(im, s, x, y, c):
+    """3x5 capitals, one pixel each, a column between (gfx_night's face, with its U)."""
+    for n, ch in enumerate(s):
+        for j in range(5):
+            for i in range(3):
+                if SMALL[ch][j * 3 + i] == "1":
+                    im.set(x + n * 4 + i, y + j, c)
+
+
 def brass_door_on(im, locks="34"):
     """The brass door drawn on `im` (64 x 128: the shelter's wall, its row 0 at the shelter's ceiling); `locks` its lock
     plates (MAP28's last part draws it with none: tools/gfx_return_depot.py make_last)."""
-    im.rect(4, 10, 60, 26, (34, 32, 30))                                     # the plate over it: LINE 6
-    im.frame(4, 10, 60, 26, BRASS, 1)
-    text(im, "LINE 6", 8, 14, BRASS, 1)
+    im.rect(4, 10, 60, 26, (34, 32, 30))                                     # the plate over it: LINE 6 over
+    im.frame(4, 10, 60, 26, BRASS, 1)                                       # THE INSTITUTE (PLAN.md, "MAP22 "Day
+    text(im, "LINE 6", 32 - 17, 12, BRASS, 1)                               # Return": the first version, as decided";
+    small(im, "THE INSTITUTE", 32 - 25, 19, BRASS)                          # the second line in the small face, 3 by 5)
     im.rect(0, 28, 64, 32, shade(BRASS, 0.6))                               # its lintel
     leaf = shade(BRASS, 0.92)
     im.rect(0, 32, 64, 128, leaf)
@@ -249,13 +263,16 @@ def timetable_on(im):
     text(im, "A", 29, 18, (40, 60, 100), 1)
     im.rect(1, 40, 63, 118, (244, 242, 236))                                 # the timetable, pinned: the paper is
     im.frame(1, 40, 63, 118, (120, 118, 110), 1)                             # as wide as ГОСТИНИЦА needs (8..61)
-    for k, (n, words) in enumerate((("1", "ГОСТИНИЦА"), ("2", "ТЕАТР"), ("4", "-"), ("5", "ВОКЗАЛ"), ("7", "ДЕПО"),
-                                    ("8", "ПЕРЕСАДКА"))):
-        y = 46 + k * 11
+    # the lines by number, 1 to 8 (PLAN.md, "Four small owed items", 2026-12-09): 3 the number only, as its plate
+    # on the new bus (GREEN's far side: the design names no place for it); 4 a dash (nothing runs); 6 the institute,
+    # the brass door's LINE 6 (closed only from tomorrow, by the institute's notice)
+    for k, (n, words) in enumerate((("1", "ГОСТИНИЦА"), ("2", "ТЕАТР"), ("3", ""), ("4", "-"), ("5", "ВОКЗАЛ"),
+                                    ("6", "ИНСТИТУТ"), ("7", "ДЕПО"), ("8", "ПЕРЕСАДКА"))):
+        y = 44 + k * 9
         digit(im, n, 2, y, INK, 1)
         if words == "-":                                                     # line 4: nothing runs
             im.rect(8, y + 2, 20, y + 3, (60, 60, 70))
-        else:
+        elif words:
             cyr(im, words, 8, y, (60, 60, 70), 1)
     for x, y in ((3, 42), (60, 42), (3, 115), (60, 115)):
         im.set(x, y, (150, 40, 40))
