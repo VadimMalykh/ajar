@@ -896,6 +896,8 @@ def levers(out, name, wall, h=None):
     """Both states of a lever on `wall` as textures `name` and `name`N."""
     out[f"textures/{name}.png"] = lever(wall, False, h).png()
     out[f"textures/{name}N.png"] = lever(wall, True, h).png()
+    if "animdefs.txt" in out and name not in LEVERS:    # drawn after make_all wrote ANIMDEFS: its switch line too
+        out["animdefs.txt"] += f"switch {name} on pic {name}N tics 0\n".encode()
     LEVERS.append(name)
 
 
