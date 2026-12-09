@@ -723,6 +723,9 @@ MAP34 now owes, each struck by the task that builds it:
   - **Secrets**: none in this version; whether the level has any is not settled.
   - **Not tested**: loading the game saved at the end hall (only that it is saved); arms other than the tests'
     own at the rack (a backpack, the later weapons).
+  - **The specimen's stray rocket**: in one run of the walk of 2026-12-09 the creature's second rocket of go 1
+    opened W2 before the bait (`w2OpenedByItsRocket` failed; passed when run again). Not looked into: whether a
+    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round").
   - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
@@ -50514,6 +50517,14 @@ every log without a script error, warning or unknown name:
 **Not tested.** A running entry, and MODE 8 at MAP34's own place (only the lab has it; MAP34's walk drives the
 lab's MODE 3 through the neck). Air control is about 1/256, so a player cannot turn back onto the ledge while
 falling; no test tries it with a set velocity. **Not played by Vadim.**
+
+**The last round** (after main's merge of MAP31's music and MAP28's notice; a full build, the same thirteen runs):
+all as above but MAP34 MODE 3, which failed one check of the specimen's at its first run, `w2OpenedByItsRocket`:
+in go 1 the creature's second rocket, 107 tics after W1's, flew on into W2 (blast 4212 at (629, 5307)), so W2 was
+open before the bait. The specimen and its test are not this task's and are as on main. Run again: 147, failed 0,
+on this package and on main's own. So the walk's specimen part turns on the creature's timing (W1 opened at tic
+1799, 1808 and 1871 in three runs) and can fail by it: a flaky check, and perhaps a stray rocket a player could
+meet too. In "Owed", MAP34.
 
 **Seen and not mended** (Claude's reading of the scripts, not run): once the rig is over, left by W, W stays open
 and the hall's time doors are shut. One who walks back in and steps off F into the pit has no way out. It needs
