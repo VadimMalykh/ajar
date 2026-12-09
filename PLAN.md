@@ -232,10 +232,6 @@ that map, in a part added for it where that keeps the old proof whole.
   between the pieces.
 - Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
   Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
-- **C: two iron fender posts or a chain where the float stops in the coal dock** (the outline check: the second
-  version, as decided, "the stop is the script's; two iron fender posts or a chain there are the look's";
-  nothing on the quay shows why the float halts 64 short of each wall). The look's only: nothing solid in the
-  float's way.
 
 ### MAP21 "In the Long Run"
 
@@ -886,7 +882,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
-   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP20's fender posts, MAP21's lobby and gallery THEN, MAP22's
+   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN, MAP22's
    stop's words, MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
