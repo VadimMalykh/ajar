@@ -654,16 +654,11 @@ builds it:
 
 ### MAP31 "This Is Where We Came In"
 
-- **B: music of its own for each of the three fights.** Vadim, 2026-12-03: "Add to "owed" for map31 - change music
-  for all 3 fights (so 3 different music parts - all active)". Now the whole level plays One Door Short
-  (`AJM_SEVN`) from the foyer on, and Paradox Engine, Cathedral (`AJM_ENE5`) under the reel at the end. Wanted:
-  each of the three halls' fights has a piece of its own, three different ones, all of them active (fast) pieces.
-  Nothing designed. Claude's notes for whoever takes it up (not read by Vadim): which three is his to choose, from
-  the pieces no map plays yet or as three parts of one work ("Music", the table of pieces by map); when each
-  starts and stops (at the count's end, when the hall's fight is on, and back to the level's piece between the
-  halls, or held until the next fight), as MAP20's music by the fight does it (`music20.zs`: "MAP20: music by the
-  fight"); a trip back to the beginning of the fight that is on should not start the piece again unless that
-  reads better by ear.
+- **B: music of its own for each of the three fights: built 2026-12-09** ("MAP31: music by the fight", at the
+  end). Hall 1 `AJM_ENE1` (Paradox Engine, the March), hall 2 `AJM_GARF` (fast, on his sketch garmonic), hall 3
+  `AJM_ENE2` (Paradox Engine, the band at full power). Not heard by anybody: the tests run without sound. **His to
+  judge by ear.** A piece is changed in one line: `src/zscript/time.zs`, class `AjarFightMusic`, `HALL1`, `HALL2`,
+  `HALL3`.
 
 ### MAP32 "Double Shift"
 
@@ -853,6 +848,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   concept read a second time", at the end): the survey, the five points where it differs (the High Street with the
   four places never shown THEN, the night and a wait, RED cut in MAP01's hall, VIOLET out of the vault) and one
   list of ten questions that replaces the outline's eight. Not read by him, nothing agreed, nothing built.
+  **Answered and begun** (2026-12-09, Vadim: "Go as you proposed, do the first version"): the second reading's
+  picks stand, and MAP29 "Second Fix" is being built ("MAP29 'Second Fix': Vadim's go, and the first version as
+  designed", at the end): a lab for the fitter's rules, the ground, then the night and the morning.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -882,7 +880,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    more of Circle of Death in MAP26 (its places, all its secrets, the way out at id's exit: under MAP26 above), to
    be designed with MAP26's exit puzzle, its frame and its Pair as one version (built 2026-12-03 as MAP26's fourth
    version, with MAP26's own frame: the other maps' frames stay). And MAP31's music for its three fights
-   (under MAP31 above).
+   (built 2026-12-09: "MAP31: music by the fight", at the end).
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
    MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
@@ -914,7 +912,9 @@ One item at a time, each a task of its own, struck above when it is merged.
 12. Added 2026-12-09 (Vadim, to the session's recommendation: "Yes go"): the return wall's lab and the Trio's lab
    (9, above), built side by side by two workers, and MAP29's outline ("MAP29: the outline", at the end), written
    meanwhile: his to read and to answer before its survey, its lab and its model. The survey is made and the questions
-   are now the ten of "MAP29: the survey, and the concept read a second time", at the end.
+   are now the ten of "MAP29: the survey, and the concept read a second time", at the end. Answered the same day
+   ("Go as you proposed, do the first version"): MAP29's first version is being built before 11, by Claude's
+   reading of his "Go"; 11 stays owed as it stands.
 
 ## Pitch
 
@@ -50230,6 +50230,167 @@ down behind the player in a fight (the pitch's "Denial").
 9. The name.
 10. The order: the blank door in two earlier maps first (owed since 2026-12-07; first thought MAP10 and MAP18), or
     MAP29's labs before them?
+
+## MAP29 "Second Fix": Vadim's go, and the first version as designed (2026-12-09, Claude on Fable)
+
+**Vadim**, 2026-12-09, to the ten questions of "MAP29: the survey, and the concept read a second time": "Ok inform
+sibling session that we're working on map29 here. Go as you proposed, do the first version."
+
+**Taken as decided by that** (Claude's picks in the ten questions): (1) he makes the lines from blanks in peace, the
+turn is seen from outside, the fight is on the lines he made; (2) the High Street, not the bus's half again; (3) the
+night, the bench, a quarter to; (4) RED cut in MAP01's hall, the place named the safe deposit; (5) VIOLET out of the
+vault, carried home with full hands; (6) nobody seen at the turn; (7) the Stray door's rule as the outline has it; (8)
+no Doom II map. **Claude's reading, not his words**: (9) the name is the first candidate, "Second Fix" (he named
+none); (10) MAP29 is built now, before the blank door goes into two earlier maps (that item stays owed as it stands).
+
+Everything below is Claude's (Fable): the design of the first version, made after his go and not read by him.
+
+### What the puzzle had to be, and why it is not the concept's sketch
+
+The concept said "a line is the only way into a locked place" and left the graph to the model. Worked out, three
+things follow from the game's own rules, and they shaped the level:
+
+1. **A line is necessary only out of a place that no door leaves on foot.** A door is carried over any drop and
+   through any doorway; only a squeeze stops it. So VIOLET needs a line exactly where its place has a way in for a
+   door (to bring the line's door) and none out.
+2. **With frames as the blank door lab has them (any empty plain frame is cut, any frame takes any door), one blank
+   solves any such level**: cut it anywhere outside, carry it down to the deepest frame VIOLET can reach, hang it.
+   RED would never be cut. A door that only helps another door out (a ferry) is itself that line. Nothing in the
+   geometry can force a second line.
+3. **So the level's frames are fitted ones**, two new things (the fitter's lab, below):
+   - **a pattern**: a marked place on a wall with a plate, where a blank is cut and nothing ever hangs. Its plate
+     gives the colour, or none (a plain door);
+   - **a bay**: a frame with a colour plate that takes that colour's door only, and the way-out door (VIOLET).
+   The plates are the Institute's plan of the lines, as the fitters' work sheet in the shop has it; the level has no
+   plain frame, so MAP08's rule is not changed, only not met here. *The cost, said plainly*: the plan is given, and
+   the puzzle is how to carry it out (what leads where, in which order, by which one-way ways), not which lines to
+   make. *VIOLET in every bay* is what keeps the level from being stuck: blanks dropped uncut into a place no door
+   leaves are fetched out, after the time lock, through VIOLET hung there (the model is to show that without this
+   exception there are stuck states). Both are choices of Claude's for him to judge in play.
+
+### The three lines: MAP01's building, and each door cut where the last one leads
+
+The safe deposit is MAP01's building forty years new, drawn from MAP01's own code: the hall, the gallery over it,
+the pit (now **the well**: it parts the public hall from the strongroom lobby, and the gangway across it is run back
+for the night, and for the closed day), the ledge (now **the lobby**), and the vault behind a strongroom door with a
+time lock and a clock, set directly east of the lobby. Railings keep everything out of the well; a service way for
+empty hands goes down through it (hall to lobby). The gallery has a new east run to over the lobby.
+
+- **Ways for a door, all one way, all down**: from the houses' roofs by the roof lantern into the gallery; from the
+  gallery by a gap in its rail into the hall, and at its east end onto the lobby. Out of the gallery, the hall and
+  the lobby: with empty hands only (the lantern's stair, the night wicket beside the great doors, the service way).
+- **Patterns**: in the fitting shop, plain (the trade door: a fitter's own door home, never painted); in the
+  gallery's north wall, BLUE (where MAP01 has BLUE's far side); in the hall's west wall, RED (where MAP01 has RED's).
+- **Bays**: gallery, west wall: plain (MAP01's frame 104); hall, south wall: BLUE (MAP01's frame 102); lobby, south
+  wall: RED.
+- **Three blanks** on the fitting shop's rack (BLANK I, II and a new III), three patterns: no cut can be wasted.
+- **The night's work** (9 actions): the first blank is cut in the shop, carried over the roofs, dropped into the
+  gallery and hung there: gallery to shop. The second goes through it, is cut BLUE in the gallery, dropped into the
+  hall and hung: hall to gallery. The third goes through both, is cut RED in the hall, goes back up through BLUE,
+  along the gallery, down onto the lobby, and is hung: lobby to hall. MAP01's line was "every door you need is
+  somewhere the last one leads"; here every door he makes is the way to where the next is cut.
+- **The morning** (2 actions): the bench; the vault opens at a quarter to; VIOLET goes lobby, RED, hall, BLUE,
+  gallery, the trade door, shop, dock, the street, the night room by the gate. What comes into the town comes up
+  the same three lines the other way: the first monsters ever in MAP01's hall come through the doors he hung.
+- Each of the three is necessary (the lobby's only way out for a door is the RED bay, the hall's the BLUE bay, the
+  gallery's the plain bay). RED cannot be hung before BLUE (it has to climb out of the hall). The order of the
+  other steps is free, and so is doing all of it after the bench, in the fight.
+
+The model, as given to the lab (regions; the bench is where key t lies):
+`walk`: shop to gallery (the lantern's drop), gallery to hall, gallery to lobby; squeezes gallery/shop, hall/shop,
+hall/lobby; lobby and vault joined by key t; shop, bench and night room joined freely. `patterns` 150 shop (plain),
+151 hall (RED), 152 gallery (BLUE). `only` 104 gallery (plain, VIOLET), 102 hall (BLUE, VIOLET), 105 lobby (RED,
+VIOLET). VIOLET leans in the vault, its home the night room, `home_frame` there.
+
+**Against the concept, by name**: the exchange and the building site are fronts only in the first version (no
+room, no frame); MAP04's houses give the yard and the roofs, not a line; "fewer blanks than plates" is three and
+three until the site has its frame; MAP01's other two far sides (YELLOW on the ledge, GREEN in the vault) are not
+cut here. Kept: the store's fitting shop as the source, the roofs as the way in from above, RED cut in the hall
+and left hanging, the time lock, the bench, the gate with the square behind it, VIOLET's run.
+
+### How it is being built
+
+- **The fitter's lab**, map FITTER (task `map29-fitter`, a worker on Opus): the pattern, the bay, BLANK III,
+  `ajarmap.pattern()` and `bay()`, `solve.py`'s `patterns` and `only` by a blank's colour, the level's graph in
+  stock walls with its proof (solvable, nothing stuck, nothing lost, each line necessary, the stuck states without
+  the VIOLET exception counted). Editor numbers 20560 to 20569.
+- **The ground**, stage 0 (task `map29-first`, a second worker): the gate and the square behind it, the High Street
+  in MAP22's look, the store's dock and fitting shop and the houses' yard by `excerpt`, the roofs, the safe deposit
+  from MAP01's code, the night room, the bench; at night, every outdoor sector under one tag for the day to come.
+  `tools/map_secondfix.py`, MAP28's `next`. Editor numbers 20570 to 20579.
+- **Then, in the same task**: stage 1, the lab joined in: blanks, patterns, bays, the work sheet, the model
+  `tools/puzzle29.py`, the night playable to the bench; stage 2, the morning: the wait (sky, light, the clocks),
+  the time lock, the turn seen through the gate with MAP22's line word for word, the company and the supplies.
+
+**What the first version will leave out** (to go into "Owed" with its merge): the Stray door's rule and the building
+site's frame (its lab, the fourth blank); the exchange's call office and anything of MAP09 inside; a look board for
+the four places THEN; secrets; the turn as more than a fixed view (door 4's leaf); anything his first play finds.
+
+## MAP31: music by the fight (built 2026-12-09)
+
+Task `map31-music` (Claude on Opus, a worker of the Fable session). Vadim, 2026-12-03: "change music for all 3 fights
+(so 3 different music parts - all active)". The Owed item B under MAP31.
+
+**The pieces.** Three fast pieces no map played before (checked with grep over `src` and `tools`):
+- hall 1's fight: `AJM_ENE1`, Paradox Engine, the March;
+- hall 2's fight: `AJM_GARF`, fast, the Doom way, on Vadim's sketch garmonic;
+- hall 3's fight (the great hall): `AJM_ENE2`, Paradox Engine, the band at full power.
+The level's own piece stays One Door Short (`AJM_SEVN`, mapinfo), and the reel's stays The Ride (`AJM_ENE3`,
+`REEL_MUSIC`). So the level rises to its end: the three fights, then the reel. The three names are three constants
+at the top of class `AjarFightMusic` (`src/zscript/time.zs`, `HALL1`, `HALL2`, `HALL3`): a piece is changed in one
+line. Nobody has heard them in the level: the tests run without sound. They are his to judge by ear.
+
+**When.**
+- The level's piece plays from the load, through each hall's empty start and its count (3, 2, 1).
+- A hall's piece starts when its fight is on: at the end of the count, the tic after the monsters are let go (the
+  fight's tic past `SHOW_GO`). Not when the player walks in, not in the count.
+- It stops when that fight is won (`won` holds it). Then the level's piece comes back and plays between the halls.
+- A go back to the fight's beginning does not start the piece again. It plays on through the count of the new go:
+  out by a time door and the replay watched from a box (hall 1), killed into a box (all halls), an open fight's new
+  go (halls 2 and 3), killed and on as an earlier self, time wound back or on (hall 2's plates), killed into a spare
+  box of an earlier hall (the fight is put back, and still on). For the music a fight is on from its count's end
+  until it is won.
+- Once the reel's piece is on, nothing of this changes the music again.
+
+**How.** One small class, `AjarFightMusic` (a `play` object, at the end of `time.zs`). `AjarTimeHandler` makes it
+in `WorldLoaded` on MAP31 alone, keeps it in a field (`music31`) and ticks it first thing in its `WorldTick`. Each
+tic it reads the fights' state: the fight that is on (`fight`, `phase` LIVE and the fight's tic past the count),
+the fights won (`won`), the spare box (`comeBack`), the reel (`reel`, `reelMusic`). It sets the music with a plain
+`S_ChangeMusic` only when the piece it wants differs from the one it last set, and counts its changes. No new file,
+no new include, no line in `zscript.zs` or `mapinfo.txt`. No geometry, monster or timing of MAP31 changed.
+
+**A save.** As MAP20's: nothing is done at a load. The class is saved with the handler, and GZDoom puts on again
+at a load the music that played when the game was saved. So a game saved in a fight comes back with that fight's
+piece, and one saved between fights with the level's.
+
+**The tests** (each on main's package with `time.zs` swapped in; ZScript only, no build). The checks named
+`music...`:
+- `MAP=MAP31 MODE=3 TIMEOUT=300` (`SecretScript`): 89 checks, 0 failed (63 old ones and 26 new). The three
+  pieces are in the package, differ from each other, from the level's and from the reel's. For each hall: the
+  level's piece before the fight and in its count; the hall's piece once the fight is on, set at the fight's tic
+  176 (`SHOW_GO` 175 and one); in hall 1 the replay's count from a box; in hall 2 killed into the box and the new
+  go's count; in hall 3 on as an earlier self, the new go's count, killed into hall 1's spare box, begun over and
+  its count again: each time the same piece and no change counted; after the win the level's piece. Changes 1 to 6
+  as they come, and at the reel and at THE END still 6, the last the level's piece: the reel's is left alone
+  (`theReelsMusic` passes). The changes in the run: `AJM_ENE1` t=179, `AJM_SEVN` t=676, `AJM_GARF` t=1079,
+  `AJM_SEVN` t=1576, `AJM_ENE2` t=1979, `AJM_SEVN` t=2676.
+- `MAP=MAP31 MODE=7` (`WindScript`, hall 2): 19 checks, 0 failed (16 old and 3 new): hall 2's piece held, one
+  change, after time is wound back, wound to the start (into the count again) and at the last go's end.
+- The same mode with `CFG=smoke_MAP31_7save.cfg` (new: saved at 1000 tics, in hall 2's fight with its piece on,
+  loaded 20 after): the same 19, 0 failed (20 lines: `notFromTheHallOnceAwake` falls between the save and the
+  load and runs twice). The class comes back with the save, its piece and its count of changes as they were, and
+  the two music checks after the load pass.
+- `MODE=5` 4, `MODE=6` 10, `MODE=8` 8, none failed, as before. `MODE=2` (the tour, pictures) runs through. The
+  tour poses the player from hall to hall, so a hall's fight begins while another's is on: that ends the other for
+  the music (the level's piece, then the new hall's at its count's end). In play the halls come one after another.
+- `MAP=TIME MODE=3` (the lab, the same `time.zs`) 14, none failed, and no music line: the class is made on MAP31
+  alone.
+No error or warning lines.
+
+**Not tested.** Nothing was heard. Under `-nosound` the engine names no music playing (`musplaying.name` was empty
+in every run), so the checks see what was asked of the engine (the class's own state and its count of changes),
+not what the engine played. That the engine puts the saved piece on again at a load is the engine's (MAP20's
+test leaned on the same).
 
 ## MAP28: the bridge's notice at one end (built 2026-12-09)
 
