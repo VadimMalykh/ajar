@@ -584,7 +584,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 ### MAP28 "Return to Depot"
 
 The whole level is built as a **first version** (2026-12-07): part 1 the hall (stage 1), part 2 the hill (stage 2),
-part 3 the depot (stage 3), joined by the low road into one level from AFTER's alcove to the lane's exit lines; the
+part 3 the depot (stage 3), joined by the low road into one level from AFTER's alcove to the night room behind
+MAP22's square at night (the last part, 2026-12-09; until then it ended at exit lines across the lane); the
 model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP34's `next` lead to it (MAP27's
 `secretnext` is still MAP34); its own `next` is MAP28 until MAP29 is built. Owed, each struck by the task that
 builds it:
@@ -608,8 +609,9 @@ builds it:
 - **The second version's weak spots** (the workers' words and the session's look, 2026-12-08; his to judge in
   play): the back lane THEN still dark between its lamps' pools; the ravine's far wall THEN near black away from
   the lamps; the wreck THEN the plain deck lying down; the east steps NOW stacked rock blocks, not natural rock;
-  MAP22's stand three flat cards with thin legs, walked through; the houses at the lane's ends a front with sky to
-  both sides. All views are software GL: on his GLES the night may be darker.
+  MAP22's stand three flat cards with thin legs, walked through; ~~the houses at the lane's ends a front with sky to
+  both sides~~ (gone with the last part: the lane is fenced). All views are software GL: on his GLES the night may
+  be darker.
 - ~~**Vadim's play notes of 2026-12-08**~~ (he played to the end; a Google Doc, seven notes with six pictures): built
   and merged 2026-12-09 (task `map28-notes`, a worker on Opus): AFTER's fight twenty in two beats and the megasphere no
   secret; the transit house's door NOW from both sides (he was locked out with the clocked door inside: MAP07's locks
@@ -619,13 +621,26 @@ builds it:
   AJM_ENS4 on the 13th: "could you arrange two random pieces? If I don't like we try other ones."). "MAP28: Vadim's
   play notes of 2026-12-08, the mends", at the end, has his words, the table of one-way passages against the model
   and what is not tested. **His to judge in play**: the two pieces by ear; whether the stop switch's words make the
-  clock's idea plain (if not, the rule goes from this stop: told to him 2026-12-08); the blast's look; a thin sliver
-  of treetops at the garden wall's corner seen from the knoll's west end (the session's look, left).
+  clock's idea plain (if not, the rule goes from this stop: told to him 2026-12-08); the blast's look. (The sliver
+  of treetops at the garden wall's corner that the session saw and left was his second doc's "the hole": mended
+  2026-12-09, below.)
+- ~~**Vadim's play notes of 2026-12-09**~~ (a second Google Doc on the mends, five notes with six pictures, all on the
+  hill): built and merged 2026-12-09 (task `map28-notes2`, a worker on Opus, joined into `map28-square`): MAP07's
+  court with the roof's steps behind a gate and the stile's door, shut, in place of the garden wall ("Can we build it
+  as in early Observatory map, but get it closed (door and stairs)?"); the hole at its corner; the sky that cut the
+  building behind the knoll; the bridge's notice at the knoll end THEN too; the blasting box out on the hillside.
+  "MAP28: Vadim's play notes of 2026-12-09, the hill", at the end. **His to judge in play**: the building behind the
+  knoll is now one long front across the hill's whole north edge at both times (it came with the sky rule: every
+  open-air sector of the hill at 512; before, a narrow tower stood there; told to him 2026-12-09, he may want the
+  tower back); the cave's roof, porch and door are 3D floors now; whether the court's steps should be climbable to a
+  gate at the top (asked 2026-12-09, not answered: built with the gate at their foot).
 - ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
   2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
   finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
-  then map is too small."), and it is a ready-made way out.~~ Built 2026-12-09 (task `map28-square`): "MAP28: the
-  last part, "The last bus", as built (2026-12-09)", at the end.
+  then map is too small."), and it is a ready-made way out.~~ Built and merged 2026-12-09 (task `map28-square`):
+  "MAP28: the last part, "The last bus", as built (2026-12-09)", at the end. **His to judge in play**: whether this
+  ending is the one he wants (told to him as "The last bus", no word against it); whether the level's middle still
+  reads as too small; the square's night on his GLES.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
