@@ -19,8 +19,8 @@ NOW's coordinates (THEN y + 4096):
                 at UP, y 1568..1696, MAP07's rail), the garden wall along x -992 (152 high, treetops over it) with the
                 stile's door in a recess (y 1792..1856; THEN locked, NOW nailed up: Map28Voice 2916) (garden()).
   the ravine    x -992..800, y 2400..2592, floor -128: the west steps (x -992..-736, y 2400..2464, eight of 16 up to the
-                hillside), the shelf along the far bank's foot, the cave's porch and door (x -816..-752, y 2592; a door
-                sector of both times tagged 2905, raised by Map28Bolt 2905 THEN: the cave's lever, MAP07's, on the
+                hillside), the cave's porch and door (x -816..-752, y 2592; its leaf a 3D floor of both times whose
+                control sector is tagged 2905, raised by Map28Bolt 2905 THEN: the cave's lever, MAP07's, on the
                 transit house's west wall x -448, y 3088..3152; NOW rusted solid), the pool (x 288..416, y 2464..2528).
                 NOW only: rock steps out of the east half (x 544..800, from y 2400 to 2464..2504, unevenly, up eastward
                 to the hillside). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east
@@ -46,7 +46,11 @@ NOW's coordinates (THEN y + 4096):
                 y 3120..3184: the mouth x -64..-56 (96 high), the shutter x -56..-48 (causes 2901 THEN / 2902 NOW,
                 tag = tid, `hold`), frame 103 (123 THEN) behind it at x -48, the clocked door's kind only (both times).
                 The plate (NightLine, user_plate 6) over the mouth.
-  the cave      x -896..-672, y 2608..2800 (MAP07's), 112 high; THEN the porters' store: shelves along its north wall
+  the far bank  x -992..-480 and 416..800, y 2592..2944: open ground at 48 under the sky at 512, treetops through it
+                (far_bank()), the building's front along its north edge, the horizons along x -992 and x 800 ending
+                on it; under its west part:
+  the cave      x -896..-672, y 2608..2800 (MAP07's), 112 high (its roof a 3D floor, the door's leaf and the porch's
+                roof too: slabs(); the sectors open to the sky over the bank's top); THEN the porters' store: shelves along its north wall
                 (x -896..-672, y 2768..2800, 32 high) with supplies, its inner room (y 2672..2768) a secret; NOW the same
                 cave forty years on, a stimpack and two candles, no secret.
   the low road  THEN only: one tunnel x 800..1440 (stage 3's stretch x 1056..1440 included; tools/map_return_depot.py
@@ -60,7 +64,8 @@ gone), 2904 the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum
 (Map28Voice 5), 2909 the plunger, 2910 the bridge's cause (Map28Blast, a NightFelled), 2911 / 2912 the deck NOW / THEN,
 2913 the stream's sectors THEN (the ravine's and the low road's channel), 2914 the barrier's line THEN, 2916 the
 stile's door NOW (Map28Voice 8), 2917 the rusted blasting box NOW (Map28Voice 7), 2918 the court's gate NOW
-(Map28Voice 6), 2949 THEN's sky (Static_Init 190). Frames 103 / 123 and 104 / 124.
+(Map28Voice 6), 2919 / 2920 the cave's roof NOW / THEN, 2921 / 2922 the porch's roof (the porch's and the door's
+sectors), 2923 / 2925 the door's leaf (3D floors, slabs()), 2949 THEN's sky (Static_Init 190). Frames 103 / 123 and 104 / 124.
 Lamps (the 13th's, stage 1's places): lit_room() lays a room with ceiling fittings (AJLITE) and their pools of light.
 """
 import ajarmap
@@ -142,13 +147,22 @@ CAVE1, CAVE2 = (-896, 2608, -672, 2672), (-896, 2672, -672, 2800)
 SHELF_BOX = (-896, 2768, -672, 2800)    # THEN: the store's shelves (32 high)
 POOL = (288, 2464, 416, 2528)
 OBS_PORCH = (320, 2000, 448, 2064)
-# the wood west of the knoll (Vadim, 2026-12-09, image6: "the sky overlaps the building"): open ground at the bank's top
-# under the sky to 512, treetops on two-sided lines through it, closed only along its west edge (the cave below)
-WOOD_W = (-656, 2592, -480, 2944)
-WOOD_XS, WOOD_YS = (-656, -576, -496, -480), (2592, 2624, 2752, 2880, 2944)
+# the far bank west of the knoll (Vadim, 2026-12-09, image6: "the sky overlaps the building"): open ground at the bank's
+# top from the hill's west edge to the knoll, under the sky to 512 as all the hill's open air, treetops on two-sided
+# lines through it (far_bank()); the cave and its porch under it are roofed by 3D floors (Sector_Set3dFloor, solid),
+# so that nothing over them is closed under a lower sky (MAP07's SHELF is gone)
+WOOD_W = (-992, 2592, -480, 2944)
+WOOD_XS = (-992, -896, -816, -752, -672, -576, -496, -480)
+WOOD_YS = (2592, 2608, 2704, 2800, 2880, 2944)
+WOOD_E_XS = (416, 496, 576, 656, 736, 800)   # ... and east of the knoll, where MAP07's horizon ran along y 2592, x 416
 WOOD_F = 48
-WOOD_SHUT = (-672, 2592, -656, 2944)
-CAVE_EAST = -672                         # the cave's east wall (MAP07's): what lies west of it can be no open ground
+CAVE_BOX = (-896, 2608, -672, 2800)      # CAVE1 and CAVE2 together
+CAVE_PORCH = (-848, 2528, -720, 2592)    # the cave door's porch in the ravine (MAP07's low(), 128 high)
+CAVE_SLAB = {NOW: 2919, THEN: 2920}      # the cave's roof (-16..48 over its floor's -128), tag of the cave's sectors
+PORCH_SLAB = {NOW: 2921, THEN: 2922}     # the porch's roof (0..48), tag of the porch's and the door's sectors
+LEAF = {NOW: 2923, THEN: 2925}           # the door's leaf (from -128 shut, from -32 open, to 0), tag of the door's sector;
+                                         # its control sector is tagged CAVE (2905): Map28Bolt moves its floor
+CTRL_AT = (-1280, 2600)                  # the control sectors (64 by 64, 96 apart northward), at each time's place
 OBS_DOOR = ((352, 2000), (416, 2000))
 TUNNEL = (800, 2448, 1440, 2544)        # THEN: the low road, one tunnel to the drop into the back lane (stage 3's, x 1440)
 WALKWAY, CHANNEL = (2448, 2512), (2512, 2544)       # ... its walkway and the stream's channel along its north wall
@@ -262,19 +276,16 @@ def piece(when):
         # the ravine: the west steps, the shelf along the far bank's foot, the cave's porch; the pool; NOW the east steps
         rav = dict(floor=PIT, light=L["ravine"], ftex=H7.ROCKF, **H7.WILD)
         steps = [(r, dict(floor=f, ftex=H7.PAVE, side=H7.STONE)) for r, f in WEST_STEPS]
-        # (MAP07's SHELF, the sky down to 48 along the bank's foot, only where the cave and its porch are behind the
-        # bank: east of them the wood west of the knoll is open ground, wood_west())
-        H7.fit((-992, 2400, 96, 2592), [((-992, 2576, CAVE_EAST, 2592), H7.SHELF), ((-864, 2512, -704, 2592), H7.SHELF)]
-               + steps + [((-848, 2528, -720, 2592), H7.low(PIT))], above="AJ7XR", **rav)
+        # (no SHELF, MAP07's sky down to 48 along the bank's foot: the bank's top is open ground under the sky at 512,
+        # far_bank(); the porch's roof is a 3D floor, PORCH_SLAB, as the cave's and the door's leaf: slabs())
+        H7.fit((-992, 2400, 96, 2592), steps + [(CAVE_PORCH, dict(id=PORCH_SLAB[when]))], above="AJ7XR",
+               **rav)
         east = [(POOL, dict(ftex="AJWATER"))]
         if then:
             east += [(STREAM, dict(floor=STREAM_F, ftex="AJWATER", id=STREAM_TAG))]
         else:
             east += [(r, dict(floor=f, ftex=H7.ROCKF, side="AJ7XR")) for r, f in EAST_STEPS]
         H7.fit((224, 2400, 800, 2592), east, above="AJ7XR", **rav)
-        for a, b in (((-992, 2576), (-864, 2576)), ((-864, 2576), (-864, 2512)), ((-864, 2512), (-704, 2512)),
-                     ((-704, 2512), (-704, 2576)), ((-704, 2576), (CAVE_EAST, 2576))):
-            tmp.line(a, b, mid="AJ7XT", midboth=True, upper="-", midraise=128)
         for (y1, y2), tex in PORTAL.items() if then else ():       # the portal's jambs (and MAP07's rock over them)
             tmp.line((800, y1), (800, y2), mid=tex, exact=True)
         # the deck (the night lab's, turned): planks, parapets; NightDeck moves them
@@ -285,23 +296,28 @@ def piece(when):
         for x1, x2 in ((96, 104), (216, 224)):
             tmp.sector(rect(x1, 2400, x2, 2592), floor=40, ftex=DECK_FLAT[when], wall=RAIL_WALL[when],
                        side=TRESTLE[when], **d)
-        # the cave: its door (a bolt of both times, Map28Bolt), the two rooms; THEN the porters' store
+        # the cave: its door (a bolt of both times, Map28Bolt), the two rooms; THEN the porters' store. Over all of
+        # them the bank's top is open ground under the sky (far_bank()): the door's sector and the cave's are open to
+        # the sky at 512 and roofed by 3D floors (slabs()): the leaf (LEAF, its control sector moved by the bolt), the
+        # porch's roof over the door (PORCH_SLAB), the cave's roof (CAVE_SLAB, 112 over its floor as MAP07's)
         a, b = CAVE_DOOR
         c, e = (a[0], a[1] + 16), (b[0], b[1] + 16)
-        tmp.sector([a, b, e, c], floor=PIT, ceil=PIT, light=160, wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF",
-                   id=CAVE, raw=heights(ceils=(PIT, PIT + 96)))
+        tmp.sector([a, b, e, c], floor=PIT, ceil=512, light=L["knoll"], wall="AJBOLT", ftex="AJTRIMF", ctex="F_SKY1",
+                   id=LEAF[when], raw=dict(moreids=str(PORCH_SLAB[when])))
         tmp.line(a, b, exact=True)
         tmp.line(c, e, exact=True)
         for p, q in ((a, c), (b, e)):
-            tmp.line(p, q, mid="AJTRIM", dontpegbottom=True)
-        H7._doors("Z", a, b, (0, 1), "A", "XG", 16)
-        cave = dict(floor=PIT, ceil=PIT + 112, light=L["cave"], wall=H7.CAVEW, ftex=H7.ROCKF)
+            tmp.line(p, q, lower="AJTRIM")                             # the jambs (the bank's top beside them)
+        H7._doors("Z", a, b, (0, 1), "A", "XG", 16)                    # (its faces: the leaf's, FF_UPPERTEXTURE)
+        cave = dict(floor=PIT, ceil=512, ctex="F_SKY1", light=L["knoll"], wall=H7.CAVEW, ftex=H7.ROCKF,
+                    id=CAVE_SLAB[when])
         tmp.sector(rect(*CAVE1), **cave)
         if then:
             tmp.sector(rect(CAVE2[0], CAVE2[1], CAVE2[2], SHELF_BOX[1]), special=1024, **cave)    # the store: a secret
             tmp.sector(rect(*SHELF_BOX), **dict(cave, floor=PIT + 32, ftex=T("WD"), side=T("WD")))
         else:
             tmp.sector(rect(*CAVE2), **cave)
+        slabs(tmp, when, L)                                            # (its walls: far_bank(), with the trees on them)
         # the knoll
         kn = dict(floor=0, light=L["knoll"], ftex="AJGRASS", **H7.WILD)
         H7.fit(KNOLL, [((128, 2880, 256, 2944), H7.low()), ((-320, 2880, -192, 2944), H7.low()),
@@ -332,14 +348,17 @@ def piece(when):
         tmp.line(*CAVE_LEVER, mid=("AJ7LV" + H7.LOOK) if H7.LOOK else "AJLEVR", exact=True, **live)
         # the horizon round the hill (MAP07's); THEN the ravine's east end is the low road's
         back = H7.FRONT or "AJBRICK"
+        # (since 2026-12-09 along the hill's east and west edges only, from end to end, each ending on the building:
+        # the far bank between them is open ground, far_bank(), so no sky lower than the building's lies before it)
         if then:
             H7.horizon([(800, 2000), (800, 2400)], back, "AJ7XR")
-            H7.horizon([(800, 2592), (416, 2592), (416, 2944)], "AJ7XR", back)
+            H7.horizon([(800, 2592), (800, 2944)], "AJ7XR", back)
         else:
-            H7.horizon([(800, 2000), (800, 2592), (416, 2592), (416, 2944)], back, back)
-        H7.horizon([(-992, 2592), (-992, 2000)], None, "")                # (its south end: on the court's west wall)
+            H7.horizon([(800, 2000), (800, 2944)], back, back)
+        H7.horizon([(-992, 2944), (-992, 2000)], back, "")                # (its ends: the building, the court's wall)
         garden(tmp, when, L)
-        wood_west(tmp, L, back)
+        far_bank(tmp, L, back, WOOD_XS, WOOD_YS, CAVE_DOOR)
+        far_bank(tmp, L, back, WOOD_E_XS, WOOD_YS)
         if then:
             H7.rail(*RAILS_THEN)
             # the bridge's gate across the deck's knoll end
@@ -429,32 +448,73 @@ def garden(tmp, when, L):
     tmp.line((-1104, y2), (-1072, y2), mid="AJ28HTW", blocking=True)   # ... and thinning out
 
 
-def wood_west(tmp, L, back):
-    """The wood west of the knoll (Vadim, 2026-12-09, image6, THEN from the hillside's west part: "Also here - the sky
-    overlaps the building"). It was MAP07's horizon (strips of bank, wood and country, the country under a sky at 32),
-    ending on the ravine's bank in a strip closed under the sky (KNOLL_END), with MAP07's SHELF before the bank (the sky
-    down to 48): a sector closed under the sky, a sky lower than what is behind it, draws the sky over all behind it, and
-    the knoll's north wall (the building, 512 high, AJ7XN and the windows) was seen over them. Now real open ground at
-    the bank's top (WOOD_F) under the sky to 512, as high as the building's own, in a grid of strips whose inner lines
-    carry the treetops (AJ7XT, two-sided, standing on the ground): what is behind shows over and between them. Its north
-    edge is the building's front (as MAP07's horizon's end was), its east edge the knoll's (48 up from it, blocking), its
-    south edge the ravine's bank (48 over the bank's top, blocking). Closed only along its west edge (WOOD_SHUT), on the
-    cave's east wall: west of x CAVE_EAST the cave and its porch are under the bank (MAP07's), and there the bank stays
-    MAP07's SHELF."""
+def far_bank(tmp, L, back, xs, ys, door=None):
+    """The far bank west and east of the knoll (Vadim, 2026-12-09, image6, THEN from the hillside's west part: "Also here -
+    the sky overlaps the building"). In MAP07 nothing could lie on the bank's top over the cave, so the sky came down to
+    48 along the bank's foot (SHELF), the knoll's horizons ran along x -480 and along y 2592 and x 416 (their country
+    under a sky at 32) and a strip closed under the sky ended the west one on the bank: each a sky lower than the
+    building behind it (the knoll's north wall, 512, AJ7XN and FRONT), and a sky draws over everything behind it. Now
+    the bank from the hill's west edge to the knoll (xs WOOD_XS) and from the knoll to the east edge (WOOD_E_XS) is real
+    open ground at WOOD_F under the sky at 512, as every open-air sector of the hill: a grid of strips (xs by ys) whose
+    inner lines carry the treetops (AJ7XT, two-sided, standing on the ground), so what is behind shows over and between
+    them. The west one has the cave and its door cut out of it (their sectors open to the same sky, roofed by 3D floors:
+    slabs()); trees stand on the cave's walls too (the slab's top is the ground there), not on the door's. Its north edge
+    is the building's front, the west and east horizons end on it; the knoll's edge blocking (48 down to it), the
+    ravine's bank blocking but at the door."""
     g = dict(floor=WOOD_F, ceil=512, ctex="F_SKY1", ftex="AJ7XK", light=L["knoll"], wall=back, side="AJ7XR")
-    xs, ys = WOOD_XS, WOOD_YS
+    holes = []
+    if door:
+        (dx1, dy1), (dx2, _) = door
+        holes = [(CAVE_BOX, "cave"), ((dx1, dy1, dx2, dy1 + 16), "door")]
+
+    def kind(x, y):                                                    # what the point (a cell's middle) is in
+        for box, name in holes:
+            if box[0] < x < box[2] and box[1] < y < box[3]:
+                return name
+        return "wood"
+
     for x1, x2 in zip(xs, xs[1:]):
         for y1, y2 in zip(ys, ys[1:]):
-            tmp.sector(rect(x1, y1, x2, y2), **g)
-    tmp.sector(rect(*WOOD_SHUT), floor=WOOD_F, ceil=WOOD_F, ctex="F_SKY1", ftex="AJ7XK", light=L["knoll"],
-               wall="AJ7XR", side="AJ7XR")
-    for x in xs[1:-1]:
-        tmp.line((x, ys[0]), (x, ys[-1]), mid="AJ7XT", midboth=True, dontpegbottom=True)
+            if kind((x1 + x2) / 2, (y1 + y2) / 2) == "wood":
+                tmp.sector(rect(x1, y1, x2, y2), **g)
+    tree = dict(mid="AJ7XT", midboth=True, dontpegbottom=True)
+    for i, x in enumerate(xs[1:-1], 1):                                # the treetops on the inner lines: not on the
+        for y1, y2 in zip(ys, ys[1:]):                                 # door's, none inside the cave
+            k = {kind(x - 8, (y1 + y2) / 2), kind(x + 8, (y1 + y2) / 2)}
+            if "door" not in k and k != {"cave"}:
+                tmp.cut((x, y1), (x, y2))
+                tmp.line((x, y1), (x, y2), **dict(tree, lower=H7.CAVEW) if "cave" in k else tree)
     for y in ys[1:-1]:
-        tmp.line((xs[0], y), (xs[-1], y), mid="AJ7XT", midboth=True, dontpegbottom=True)
-    tmp.line((xs[-1], ys[0]), (xs[-1], ys[-1]), blocking=True)        # nothing walks or flies off the knoll
-    tmp.line((WOOD_SHUT[0], ys[0]), (xs[-1], ys[0]), blocking=True)   # ... or out of the ravine
-    tmp.line((CAVE_EAST, 2608), (CAVE_EAST, 2800), lower=H7.CAVEW)    # the cave's east wall, from inside
+        for x1, x2 in zip(xs, xs[1:]):
+            k = {kind((x1 + x2) / 2, y - 8), kind((x1 + x2) / 2, y + 8)}
+            if "door" not in k and k != {"cave"}:
+                tmp.cut((x1, y), (x2, y))
+                tmp.line((x1, y), (x2, y), **dict(tree, lower=H7.CAVEW) if "cave" in k else tree)
+    knoll = xs[-1] if door else xs[0]
+    tmp.line((knoll, ys[0]), (knoll, ys[-1]), blocking=True)          # nothing walks or flies off the knoll
+    for x1, x2 in ((xs[0], dx1), (dx2, xs[-1])) if door else ((xs[0], xs[-1]),):    # ... or out of the ravine, but
+        tmp.cut((x1, ys[0]), (x2, ys[0]))                              # by the door
+        tmp.line((x1, ys[0]), (x2, ys[0]), blocking=True)
+
+
+def slabs(tmp, when, L):
+    """The 3D floors under the bank's top (Sector_Set3dFloor, 160, solid): the cave's roof (CAVE_SLAB, -16..48), the
+    porch's roof over the porch and the door (PORCH_SLAB, 0..48, its sides MAP07's rock), the door's leaf (LEAF: its
+    control sector tagged CAVE with the cause's floors, from -128 shut to -32 open, its top 0; its faces the door's
+    lines' upper textures, MAP07's door faces: flag 16). The light under each is its control sector's (the cave's,
+    the ravine's), over them the open air's. The control sectors stand off the hill, at this time's place."""
+    x, y = CTRL_AT
+    for k, (tag, lo, hi, light, side, bottom, top, flags, raw, cid) in enumerate((
+            (CAVE_SLAB[when], PIT + 112, WOOD_F, L["cave"], H7.CAVEW, "AJCEIL", "AJ7XK", 0, None, 0),
+            (PORCH_SLAB[when], 0, WOOD_F, L["ravine"], "AJ7XR", H7.PORCH or "AJCEIL", "AJ7XK", 0, None, 0),
+            (LEAF[when], PIT, 0, L["ravine"], "AJBOLT", "AJTRIMF", "AJTRIMF", 16, heights(floors=(PIT, PIT + 96)),
+             CAVE))):
+        y0 = y + 96 * k
+        tmp.sector(rect(x, y0, x + 64, y0 + 64), floor=lo, ceil=hi, light=light, wall=side, ftex=bottom, ctex=top,
+                   id=cid, raw=raw)
+        tmp.line((x, y0), (x, y0 + 64), special=160, args=(tag, 1, flags, 255), dontdraw=True)
+        for p, q in (((x, y0 + 64), (x + 64, y0 + 64)), ((x + 64, y0 + 64), (x + 64, y0)), ((x + 64, y0), (x, y0))):
+            tmp.line(p, q, dontdraw=True)
 
 
 def low_road(tmp):

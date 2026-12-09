@@ -61,7 +61,22 @@ class Map28HillTest : EventHandler
 	bool Near(double a, double b, double e = 1) { return abs(a - b) <= e; }
 	double ShutterCeil(double dy) { return CeilAt((-52, 3152 + dy)); }
 	double DeckFloor(double dy) { return FloorAt((160, 2496 + dy)); }
-	double CaveDoor(double dy) { return CeilAt((-784, 2600 + dy)) - FloorAt((-784, 2600 + dy)); }
+	// the cave door's opening: from its floor to the lowest solid 3D floor over it (its leaf; since 2026-12-09 the door's
+	// sector is open to the sky over the bank and its leaf a 3D floor whose control sector the bolt moves)
+	double CaveDoor(double dy)
+	{
+		Vector2 p = (-784, 2600 + dy);
+		Sector s = level.PointInSector(p);
+		double f = s.floorplane.ZAtPoint(p), c = s.ceilingplane.ZAtPoint(p);
+		for (int i = 0; i < s.Get3DFloorCount(); i++)
+		{
+			let ff = s.Get3DFloor(i);
+			if (!(ff.flags & F3DFloor.FF_SOLID)) continue;
+			double b = ff.bottom.ZAtPoint(p);
+			if (b > f - 0.5) c = min(c, b);
+		}
+		return c - f;
+	}
 	double KnollDoor() { return CeilAt((-256, 2952)) - FloorAt((-256, 2952)); }
 	bool Said(string s) { return h.said.IndexOf(s) >= 0; }
 	bool InBox(Actor a, double x1, double y1, double x2, double y2) { return a && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2; }
