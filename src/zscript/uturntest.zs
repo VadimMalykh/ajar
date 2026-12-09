@@ -298,7 +298,7 @@ class UturnTest : EventHandler
 			if (!s.hit) { s.hit = e.Thing; s.hitDmg = e.Damage; }
 			s.hits++;
 		}
-		if (mode == 4 && company.Find(e.Thing) < company.Size()) FightHurt(e);
+		if (mode == 4 && (e.Thing.player || company.Find(e.Thing) < company.Size())) FightHurt(e);
 	}
 	void ClearHurt() { hurtThing.Clear(); hurtSrc.Clear(); hurtInf.Clear(); hurtDmg.Clear(); hurtTic.Clear(); }
 	// what hurt `a` since the last ClearHurt: events and damage, and by what (inflictor/source)
@@ -347,7 +347,7 @@ class UturnTest : EventHandler
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
 			while (a = Actor(mi.Next())) if (a.bIsMonster && a.health > 0) company.Push(a);
-			mo.player.cheats |= mode == 2 ? CF_BUDDHA : CF_GODMODE;
+			mo.player.cheats |= mode == 2 || mode == 4 ? CF_BUDDHA : CF_GODMODE;
 			if (mode == 1 || mode == 3) mo.player.cheats |= CF_NOTARGET;
 			Rule(0);
 			Info("start " .. Where(mo) .. String.Format("; TEAL in %d, loose at (%.0f,%.0f); ORANGE %d, %d; RED %d; %d in the company",
@@ -870,6 +870,17 @@ class UturnTest : EventHandler
 			pn ? String.Format("hurt %d times (%s)", pn, pb) : "not hurt"));
 		Console.Printf("AJARTEST their %s back=%d firerHurt=%d victimHurt=%d victimOn=%s", name,
 			how == 1 ? soulCrossed : !cls ? trace.NumPortals > 0 : shot && shot.crossed, fn > 0, vn > 0, victimLater);
+		// a monster's missile sent straight back: Doom's rules with rule N off, nobody's with it on
+		if (cls && how == 0)
+		{
+			Check(name .. "Back", shot && shot.crossed, back);
+			bool alone = name.IndexOf("Alone") >= 0, own = name.IndexOf("WithOwnKind") >= 0;
+			if (alone && !rule) Check(name .. "FirerSpared", fn == 0, "Doom's rule: a missile never hits its firer");
+			if (own && !rule) Check(name .. "OwnKindSpared", vn == 0, "Doom's rule: its own kind takes no harm of it");
+			if (own && rule) Check(name .. "OwnKindHurt", vn > 0, "nobody's: its own kind is hurt");
+			if (!alone && !own && !rule) Check(name .. "VictimTurns", victimLater == "its firer", "infighting: " .. victimLater);
+			if (!alone && rule) Check(name .. "VictimBlamesNobody", vn > 0 && victimLater == "none", "nobody's: " .. victimLater);
+		}
 	}
 	// the player 160 in front of 111, a demon 128 behind him chasing him; he walks into 111 and stands where he comes out
 	Actor demon;
@@ -949,19 +960,26 @@ class UturnTest : EventHandler
 	int lured;
 
 	// === MODE=4: the fight counted =====================================================================================
-	int fCase, fRun, fStart, fDamage, fByMonster, fByPlayer, fByNobody, fShots, fCrossed, fReturnHits, fNotAtHim, fMonCross;
+	int fCase, fRun, fStart, fDamage, fByMonster, fByPlayer, fByNobody, fShots, fCrossed, fReturnHits, fNotAtHim, fMonCross, fOnHim, fReturnOnHim;
 	Array<Actor> turned, luredBy;
 	Array<double> monX, monY;
 	int stepSide;
 	void FightHurt(WorldEvent e)
 	{
 		if (!fStart) return;
+		let s = RecOf(e.Inflictor);
+		if (e.Thing.player)
+		{
+			// him (in buddha: hurt, never killed): kept apart from the company's count
+			fOnHim += e.Damage;
+			if (s && s.crossed) fReturnOnHim++;
+			return;
+		}
 		fDamage += e.Damage;
 		Actor src = e.DamageSource;
 		if (src && src.player) fByPlayer += e.Damage;
 		else if (src && src.bIsMonster) fByMonster += e.Damage;
 		else fByNobody += e.Damage;
-		let s = RecOf(e.Inflictor);
 		if (s && s.crossed) fReturnHits++;
 	}
 	void TheFight(Actor mo)
@@ -1019,8 +1037,8 @@ class UturnTest : EventHandler
 			for (int i = 0; i < company.Size(); i++) if (company[i] && company[i].health > 0) alive++;
 			string list = "";
 			for (int i = 0; i < turned.Size(); i++) if (turned[i]) list = list .. String.Format(" %s", turned[i].GetClassName());
-			Console.Printf("AJARTEST fight case=%d run=%d rule=%d damage=%d kills=%d turnedOnAnother=%d byMonsters=%d byNobody=%d byPlayer=%d shots=%d crossed=%d returnedHits=%d notAtHim=%d monsterCrossings=%d lured=%d alive=%d",
-				fCase, fRun, fCase >= 2, fDamage, kills, turned.Size(), fByMonster, fByNobody, fByPlayer, fShots, fCrossed, fReturnHits, fNotAtHim, fMonCross, luredBy.Size(), alive);
+			Console.Printf("AJARTEST fight case=%d run=%d rule=%d damage=%d kills=%d turnedOnAnother=%d byMonsters=%d byNobody=%d byPlayer=%d shots=%d crossed=%d returnedHits=%d returnedOnHim=%d onHim=%d notAtHim=%d monsterCrossings=%d lured=%d alive=%d",
+				fCase, fRun, fCase >= 2, fDamage, kills, turned.Size(), fByMonster, fByNobody, fByPlayer, fShots, fCrossed, fReturnHits, fReturnOnHim, fOnHim, fNotAtHim, fMonCross, luredBy.Size(), alive);
 			Info("turned on another:" .. list .. String.Format("; unblamed by rule N: %d", r.unblamed));
 			Done("fight");
 		}
