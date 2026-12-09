@@ -48642,7 +48642,7 @@ coordinates MAP22's (x, y) is (x + 2176, y + 1728), THEN y + 4096 more. THEN onl
   the museum's side AJJ1MS0 and its windows AJJ1MW0, the shelter's steel AJJ1SS0, the kiosk's front AJJ1KS0, the depot's
   brick on the lane's side AJJ1DB1, the canopies' edges AJJ1SF0 / KF0 / MF0 / DF0, asphalt AJJ1AS, slabs AJJ1PV, the
   soffits AJJ1SC, the benches AJJ1BE / BE0, the first-aid post's plate and handle AJJ1FQ0 / HQ0, the brass door's skin
-  AJJ1SD0, MAP22's four bills (AJJ1P00..P03) where MAP22 hangs them, its decor (tubs, bins: town.zs, look 1). In the
+  (AJJ1SD0's, its locks left off: AJ28DBD), MAP22's four bills (AJJ1P00..P03) where MAP22 hangs them, its decor (tubs, bins: town.zs, look 1). In the
   dark: light 144 (the lane's), the shelter 154, MAP10's pools round nine lamps (MAP22's seven and two more along the
   lane's north fence), the night's stars over it all as over the yard. Nothing stands taller than the bus
   (every wall BUS_H, sky over it).
@@ -48665,13 +48665,13 @@ coordinates MAP22's (x, y) is (x + 2176, y + 1728), THEN y + 4096 more. THEN onl
   east wall: the day lines' lamps dark (AJR<n>0, no id), lamp 4 line id 727 (shows VIOLET while it hangs in 127).
 - **The square** x 1664..2400, y 1088..1680: the kiosk under its canopy, shut (its door a plain piece as MAP22's THEN,
   its middle piece AJ28DKP: look 1's paper board with "THE 13TH" and "THE INSTITUTE: THE 15TH", its window barred with
-  the shutter AJ22FS down and nothing behind it); the museum's side and porch, its door (AJQMD1, MAP22's face) "Locked
+  the shutter AJ22FS down and nothing behind it); the museum's side and porch, its door (AJ28DMD: MAP22's face without its lock plate) "Locked
   for the night." (AjarThenLocked 2960); the first-aid post in the east wall (x 2400, y 1408..1472), its shutter down,
   its handle "Locked for the night."; two seats; the stop's post at (2384, 1496), MAP22's stand with its clock at a
   quarter to twelve (town.zs AjarTownStand args[0] 5, sprite AJJSE0, look 1's post new).
 - **The shelter** x 2400..2688, y 1520..1680: its roof, its edge (BUS STOP), the timetable AJ28DT4 (MAP22's, line 4 "N4
   23.30-4.30" where MAP22's has a dash), the route board, and the **brass door** x 2464..2528 at y 1520 (MAP22's place,
-  its skin AJJ1SD0), `ajarmap.bolted` on the stair's side (sector tag 2966): from the square USE says "Bolted on the
+  its skin AJ28DBD: look 1's without the lock plates), `ajarmap.bolted` on the stair's side (sector tag 2966): from the square USE says "Bolted on the
   other side.\nIt opens from the stair." (Map28DepotVoice 3, tid 2965, silent once open); from the stair USE opens it
   for good.
 - **The stair** (MAP22's: four steps of 16 up to 64) y 1440..1504, its landing y 1424..1440 under the night room's north
@@ -48744,10 +48744,15 @@ Results on the full build (`./build.sh`'s package, written to the task's scratch
 - **Two more lamps** along the lane's north fence (MAP22 has none there): the lane was otherwise dark from end to end.
 - **The kiosk's paper piece** is laid by hand where a lamp's pool cuts it (its picture is drawn at twice the size, and
   an exact line's offset is in world units); the other pictures across cuts are exact lines.
-- **The stair seen from its landing** shows the bolted side of the brass door (`ajarmap.bolted`'s face), not MAP22's
-  brass skin with its key plates.
-- **The brass door keeps MAP22's skin, with its key plates "3 4"** (look 1's AJJ1SD0), though nothing here takes a key:
-  the brief asked for MAP22's own skin. His to judge.
+- **The stair seen from its landing** shows the bolted side of the brass door (`ajarmap.bolted`'s face), not the brass
+  skin.
+- **Two doors without MAP22's lock plates** (the session's review): MAP28 has no numbered keys, and plates would send the
+  player looking for keys that do not exist. The shelter's brass door is AJ28DBD (look 1's slot SD as gfx_look22 draws
+  it, `gfx_dayreturn.brass_door_on` on the shelter's steel with LINE 6 over it, called with no locks); the museum's door
+  is AJ28DMD (AJQMD1's face with the plain room door's leaf, AJHDOR: its small brass plate and knob, no lock plate 1).
+  Both in `gfx_return_depot.make_last`. The stair's side keeps the bolt's plain face. Seen in the same picture and
+  mended: the museum's wall under its porch (ceiling 128) is laid from the ground, so its plinth runs level with the
+  rest of the wall (it stood 16 lower beside the door).
 
 ### Not tested
 

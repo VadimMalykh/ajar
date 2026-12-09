@@ -213,8 +213,9 @@ def brass_door(out):
     out["textures/AJ22D34.png"] = brass_door_on(tiled(unpng(out["textures/AJQS.png"]), 64, 128)).png()
 
 
-def brass_door_on(im):
-    """The brass door drawn on `im` (64 x 128: the shelter's wall, its row 0 at the shelter's ceiling)."""
+def brass_door_on(im, locks="34"):
+    """The brass door drawn on `im` (64 x 128: the shelter's wall, its row 0 at the shelter's ceiling); `locks` its lock
+    plates (MAP28's last part draws it with none: tools/gfx_return_depot.py make_last)."""
     im.rect(4, 10, 60, 26, (34, 32, 30))                                     # the plate over it: LINE 6
     im.frame(4, 10, 60, 26, BRASS, 1)
     text(im, "LINE 6", 8, 14, BRASS, 1)
@@ -224,8 +225,8 @@ def brass_door_on(im):
     im.frame(0, 32, 64, 128, shade(BRASS, 0.55), 3)
     for y1, y2 in ((42, 76), (84, 120)):
         im.frame(10, y1, 54, y2, shade(BRASS, 0.7), 2)
-    for n, ch in enumerate("34"):                                           # the locks, as AJHK34's
-        x = 32 - 18 + 18 * n + 1
+    for n, ch in enumerate(locks):                                          # the locks, as AJHK34's
+        x = 32 - 9 * len(locks) + 18 * n + 1
         im.rect(x, 62, x + 16, 82, (60, 50, 30))
         im.frame(x, 62, x + 16, 82, (40, 30, 14), 1)
         digit(im, ch, x + 5, 65, BRASS)

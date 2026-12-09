@@ -14,12 +14,14 @@ The last part, "The last bus" (make_last; tools/map_return_square.py):
   AJ28DT4  64 by 128  the shelter's timetable on look 1's steel, line 4 N4 23.30-4.30 (MAP22's has a dash)
   AJ28DKP  64 by 128  the kiosk's shut front with the 13th's paper (patch AJ28DKPH at twice the size, textures.txt)
   sprite AJJSE0       the stop's post THEN, look 1, its clock at a quarter to twelve (town.zs AjarTownStand args[0] 5)
+  AJ28DBD  64 by 128  the shelter's brass door, look 1's (LINE 6 over it), no lock plates: MAP28 has no numbered keys
+  AJ28DMD  64 by 128  the museum's door from the square, AJQMD1's with the plain room door's leaf (no lock plate 1)
 """
 import math
 import random
 
 import gfx_night as GN
-from gfx import Img, shade, text, digit
+from gfx import Img, shade, text, digit, unpng
 import map_night
 from map_return_depot import HOURS, LINES, hm
 
@@ -920,7 +922,8 @@ def make_last(out):
     hours 23.30 - 4.30); AJ28DT4 the shelter's timetable on look 1's steel (gfx_dayreturn.timetable_on, line 4 N4 with
     its hours where MAP22's has a dash); AJ28DKP the kiosk's shut front with the 13th's paper in its glazed board (look
     1's painter, drawn at twice the size as MAP22's pictures: patch AJ28DKPH, scaled in textures.txt); sprite AJJSE0
-    the stop's post as look 1 draws it THEN, its clock at a quarter to twelve (town.zs AjarTownStand args[0] 5)."""
+    the stop's post as look 1 draws it THEN, its clock at a quarter to twelve (town.zs AjarTownStand args[0] 5);
+    AJ28DBD the shelter's brass door (look 1's) and AJ28DMD the museum's door (AJQMD1's), both without lock plates."""
     import gfx_dayreturn as GD
     import gfx_look22
     import gfx_clock
@@ -986,6 +989,20 @@ def make_last(out):
 
     im, grab = look1.s_stand(hm=gfx_clock.STOPPED)
     out["sprites/AJJSE0.png"] = im.png(grab=grab)
+
+    # the shelter's brass door as look 1 draws its slot SD (gfx_look22.on_image: gfx_dayreturn.brass_door_on on the
+    # shelter's steel), LINE 6 over it, its leaf without the lock plates: MAP28 has no numbered keys
+    w = Wall(64, 128, 128, 0, 64)
+    look1.WALLS["SS"](w)
+    out["textures/AJ28DBD.png"] = GD.brass_door_on(w.im, locks="").png()
+
+    # the museum's door from the square as gfx_square draws AJQMD1 (the museum's front over 32 rows, its lintel, the
+    # leaf under it), the leaf the plain room door's (gfx.py AJHDOR: its small brass plate and its knob) in place of
+    # the locked one's (AJHK1, the lock plate 1)
+    face, leaf = unpng(out["textures/AJQMD1.png"]), unpng(out["textures/AJHDOR.png"])
+    for y in range(96):
+        face.px[(32 + y) * 64:(33 + y) * 64] = [list(q) for q in leaf.px[(leaf.h - 96 + y) * 64:(leaf.h - 95 + y) * 64]]
+    out["textures/AJ28DMD.png"] = face.png()
 
 
 if __name__ == "__main__":

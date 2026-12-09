@@ -5,7 +5,9 @@ build() at the end of part 3, while every copy's points lie part 3's DY (1024) n
 THEN only, the night of the 13th: MAP22's lane, bus 10, the square, the shelter, the stair and the night room, each at
 MAP22's own coordinates moved by (2176, 704) as the yard is (Z(); NOW's coordinates in the map: MAP22's + (2176, 1728)),
 in what MAP22 writes there THEN (its look 1, Working Day: the AJJ1... names, read from MAP22's built map), in the dark
-under MAP07's stars, its lamps lit. Nothing of NOW, no monster, no pick-up, no secret.
+under MAP07's stars, its lamps lit. Two doors have faces of their own, MAP22's without the lock plates (MAP28 has no
+numbered keys): the brass door AJ28DBD, the museum's door AJ28DMD (gfx_return_depot.make_last). Nothing of NOW, no
+monster, no pick-up, no secret.
 
 The bus at night: every door of it is a line, and at a quarter to midnight only the night line runs. Doors 1, 2, 3, 5,
 6 (the south face, onto the square), 7 and 8 (the north face, onto the lane) have their blinds down (a body in the
@@ -14,8 +16,9 @@ at night." (map28depot.zs Map28DepotVoice 2). Door 4 (the south face) is LINE N4
 shelter's timetable AJ28DT4): its blind is up, it is a frame (127, THEN alone) and VIOLET hangs in it from the start.
 VIOLET's far side is the west end of the night room (225: far_id(VIOLET) + 20, THEN alone), the brass frame (128) its
 east end (ajarmap.way_home, VIOLET only, as MAP22's for BLUE): the room clean, nothing across it. The shelter's brass
-door (MAP22's place and skin) is bolted on the stair's side (ajarmap.bolted, sector tag BRASS_TAG): from the square USE
-says "Bolted on the other side. / It opens from the stair." (Map28DepotVoice 3); from the stair it opens and stays open.
+door (MAP22's place, its skin without the locks) is bolted on the stair's side (ajarmap.bolted, sector tag BRASS_TAG):
+from the square USE says "Bolted on the other side. / It opens from the stair." (Map28DepotVoice 3); from the stair it
+opens and stays open.
 
 The way out, four moves: through VIOLET on the bus into the night room with empty hands; down the stair, the bolt
 drawn; VIOLET taken off the bus; up the stair and into the brass frame (AjarHandler.ComeHome ends the level).
@@ -45,7 +48,8 @@ EDGE = dict(shelter="AJJ1SF0", kiosk="AJJ1KF0", museum="AJJ1MF0", depot="AJJ1DF0
 ASPHALT, SLABS, SOFFIT = "AJJ1AS", "AJJ1PV", "AJJ1SC"
 SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0", floor=16)
 FIRST_AID, HANDLE = "AJJ1FQ0", "AJJ1HQ0"
-BRASS_SKIN = "AJJ1SD0"                  # the shelter's brass door on the look's steel (LINE 6's plate over it)
+BRASS_SKIN = "AJ28DBD"                  # the shelter's brass door, look 1's (LINE 6 over it), no lock plates: no keys here
+MUSEUM_DOOR = "AJ28DMD"                 # the museum's door, AJQMD1's face with the plain leaf: no lock plate 1
 POSTERS = [((-192, -640), (-128, -640), "AJJ1P00"),     # the notice on the square's south fence
            ((-448, 448), (-384, 448), "AJJ1P01"),       # the playbill on the lane's north fence
            ((256, 448), (320, 448), "AJJ1P02"),         # the hotel's bill, the same fence
@@ -126,10 +130,12 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     porch(th, (-512, -432, -448, -304), EDGE["museum"], "NES")
     for a, b in (((-512, -640), (-512, -432)), ((-512, -304), (-512, -128))):    # the museum's side of the square
         piece(th, a, b, mid=MUSEUM)
+    for a, b in (((-512, -432), (-512, -400)), ((-512, -336), (-512, -304))):    # its wall under the porch (ceiling 128):
+        th.line(Z(a), Z(b), dontpegbottom=True)                                   # laid from the ground, its plinth level
     for y in (-576, -256):
         piece(th, (-512, y), (-512, y + 64), mid=MUSEUM_WIN)
-    # the museum's door, locked for the night (its face as MAP22's, AJQMD1)
-    piece(th, (-512, -400), (-512, -336), mid="AJQMD1", special=130, args=(LOCKED_TID,), playeruse=True,
+    # the museum's door, locked for the night (MAP22's face, AJQMD1, without its lock plate: AJ28DMD)
+    piece(th, (-512, -400), (-512, -336), mid=MUSEUM_DOOR, special=130, args=(LOCKED_TID,), playeruse=True,
           repeatspecial=True)
     # the kiosk, shut: its front (the door a plain piece THEN, as MAP22's), the day's paper in the middle piece, the
     # window barred with its shutter down (nothing behind it)
