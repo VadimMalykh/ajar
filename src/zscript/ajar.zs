@@ -1443,7 +1443,7 @@ class AjarHandler : EventHandler
 		int autotest = CVar.GetCVar("ajar_autotest").GetInt();
 		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's, the Doom piece lab's, the eight doors lab's and MAP26's tests clear what they do not use;
 		// MAP27's tests hold id's monsters still, map27test.zs;
-		// the leak lab's, MAP25's and MAP34's fight's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs, map34.zs)
+		// the leak lab's and MAP25's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs; MAP34's are its rooms': the specimen, the end's Cyberdemon and Revenant)
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
 			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27") && !(level.mapname ~== "QUARTER")

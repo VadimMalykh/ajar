@@ -40,7 +40,16 @@ class EndTest : EventHandler
 	Actor cyber, rev;
 	int ph, phAt;               // the step of a mode's sequence, and the tic it began
 
-	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "END"; }
+	// where the room stands (MAP34 drives MODE 4's run once in its own copy of the room: map34.zs, Map34Test): the hall's
+	// south-west corner and floor; `driven` while it does (its missiles and hits are counted as the lab's)
+	Vector2 o;
+	double oz;
+	bool driven, drivenDone, drivenFailed;
+	int redFrame;               // RED's frame's line id (the lab's REDF)
+	int RedId() { return redFrame ? redFrame : REDF; }
+	Vector2 R(double x, double y) { return (o.x + x, o.y + y); }
+	bool Lab() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "END"; }
+	bool Testing() { return Lab() || driven; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -88,8 +97,8 @@ class EndTest : EventHandler
 	}
 	void FindCast()
 	{
-		cyber = CastAt(TID_CYBER, "AjarEndCyber", -320, 256, 0);
-		rev = CastAt(TID_REV, "AjarEndRevenant", 640, 704, 270);
+		cyber = CastAt(TID_CYBER, "AjarEndCyber", o.x - 320, o.y + 256, 0);
+		rev = CastAt(TID_REV, "AjarEndRevenant", o.x + 640, o.y + 704, 270);
 	}
 	void Keep(bool c, bool r)
 	{
@@ -187,12 +196,12 @@ class EndTest : EventHandler
 	int wp;
 	void Route(double x0, double y0, double x1 = 1e9, double y1 = 0, double x2 = 1e9, double y2 = 0, double x3 = 1e9, double y3 = 0, double x4 = 1e9, double y4 = 0)
 	{
-		wpX.Clear(); wpY.Clear(); wp = 0;
-		wpX.Push(x0); wpY.Push(y0);
-		if (x1 < 1e8) { wpX.Push(x1); wpY.Push(y1); }
-		if (x2 < 1e8) { wpX.Push(x2); wpY.Push(y2); }
-		if (x3 < 1e8) { wpX.Push(x3); wpY.Push(y3); }
-		if (x4 < 1e8) { wpX.Push(x4); wpY.Push(y4); }
+		wpX.Clear(); wpY.Clear(); wp = 0;             // (room coordinates)
+		wpX.Push(o.x + x0); wpY.Push(o.y + y0);
+		if (x1 < 1e8) { wpX.Push(o.x + x1); wpY.Push(o.y + y1); }
+		if (x2 < 1e8) { wpX.Push(o.x + x2); wpY.Push(o.y + y2); }
+		if (x3 < 1e8) { wpX.Push(o.x + x3); wpY.Push(o.y + y3); }
+		if (x4 < 1e8) { wpX.Push(o.x + x4); wpY.Push(o.y + y4); }
 	}
 	bool Follow(Actor mo, int key)
 	{
@@ -334,36 +343,14 @@ class EndTest : EventHandler
 
 	override void WorldTick()
 	{
-		if (!Testing()) return;
+		if (!Lab()) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
 		zone = AjarSlowZone.Get();
 		if (!zone || !zone.ready) return;
 		tic++;
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
-		if (tic == 1)
-		{
-			h = AjarHandler(EventHandler.Find("AjarHandler"));
-			let di = ThinkerIterator.Create("AjarDoor");
-			AjarDoor d;
-			while (d = AjarDoor(di.Next())) if (d.args[1] == 1) red = d;
-			let ei = ThinkerIterator.Create("AjarEndDoor");
-			door = AjarEndDoor(ei.Next());
-			la = Latch(TAG_A); lb = Latch(TAG_B); lc = Latch(TAG_C);
-			let li = ThinkerIterator.Create("AjarBlastLamp");
-			AjarBlastLamp l;
-			while (l = AjarBlastLamp(li.Next()))
-			{
-				bool overD = l.pos.y < 10;
-				if (l.args[0] == TAG_A) { if (overD) dLampA = l; else lampA = l; }
-				if (l.args[0] == TAG_B) { if (overD) dLampB = l; else lampB = l; }
-				if (l.args[0] == TAG_C) { if (overD) dLampC = l; else lampC = l; }
-			}
-			FindCast();
-			ph = 0; phAt = level.maptime;
-			Info(String.Format("red %d door %d latches %d %d %d lamps %d %d %d / %d %d %d cyber %d rev %d; the latches' time %d tics",
-				red != null, door != null, la != null, lb != null, lc != null, lampA != null, lampB != null, lampC != null, dLampA != null, dLampB != null, dLampC != null, cyber != null, rev != null, T()));
-		}
+		if (tic == 1) Setup();
 		cur = 2;
 		if (mode == 1) Views(mo);
 		else if (mode == 2) Plates(mo);
@@ -373,6 +360,48 @@ class EndTest : EventHandler
 		else if (mode == 6) Steady(mo);
 		else if (mode == 7) Follows(mo);
 		Drive(mo);
+	}
+
+	// MAP34 (map34.zs, Map34Test): one run of MODE 4's solution, from the start room to D open, a tic of it (o, oz set
+	// first); drivenDone once D is open, drivenFailed if the run failed (killed, out of time, ...)
+	void DriveRun(Actor mo)
+	{
+		driven = true;
+		zone = AjarSlowZone.Get();
+		if (!zone || !zone.ready) return;
+		tic++;
+		if (tic == 1) Setup();
+		debugAside = true;
+		if (tr && tr.bMissile) trLast = String.Format("last seen flying at (%.0f,%.0f) angle %.0f", tr.pos.x, tr.pos.y, tr.angle);
+		Solution(mo);
+		Drive(mo);
+	}
+
+	void Setup()
+	{
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next()))      // (the nearest to where RED leans: MAP34 has other rooms' doors)
+				if (d.args[1] == 1 && (!red || (d.pos.xy - R(896, 24)).Length() < (red.pos.xy - R(896, 24)).Length())) red = d;
+			let ei = ThinkerIterator.Create("AjarEndDoor");
+			door = AjarEndDoor(ei.Next());
+			la = Latch(TAG_A); lb = Latch(TAG_B); lc = Latch(TAG_C);
+			let li = ThinkerIterator.Create("AjarBlastLamp");
+			AjarBlastLamp l;
+			while (l = AjarBlastLamp(li.Next()))
+			{
+				bool overD = l.pos.y - o.y < 10;
+				if (l.args[0] == TAG_A) { if (overD) dLampA = l; else lampA = l; }
+				if (l.args[0] == TAG_B) { if (overD) dLampB = l; else lampB = l; }
+				if (l.args[0] == TAG_C) { if (overD) dLampC = l; else lampC = l; }
+			}
+			FindCast();
+			ph = 0; phAt = level.maptime;
+			Info(String.Format("red %d door %d latches %d %d %d lamps %d %d %d / %d %d %d cyber %d rev %d; the latches' time %d tics",
+				red != null, door != null, la != null, lb != null, lc != null, lampA != null, lampB != null, lampC != null, dLampA != null, dLampB != null, dLampC != null, cyber != null, rev != null, T()));
+		}
 	}
 
 	override void WorldUnloaded(WorldEvent e)
@@ -689,6 +718,7 @@ class EndTest : EventHandler
 	void Solution(Actor mo)
 	{
 		if (tic < 3) return;
+		if (driven && (drivenDone || drivenFailed)) { Keys(); return; }
 		if (run >= RUNS)
 		{
 			if (rp != 99)
@@ -710,7 +740,7 @@ class EndTest : EventHandler
 		switch (rp)
 		{
 		case 0:
-			RunStart(mo);
+			if (driven) DrivenStart(mo); else RunStart(mo);
 			SetRp(1);
 			Route(48, -140, 48, -20, 48, 48);
 			break;
@@ -732,7 +762,7 @@ class EndTest : EventHandler
 			if (!Follow(mo, RUNKEY)) break;
 			mo.angle = 0;
 			PressUse(mo);
-			if (red.frame != F(REDF)) { Fail("RED not hung: " .. h.said); break; }
+			if (red.frame != F(RedId())) { Fail("RED not hung: " .. h.said); break; }
 			SetRp(4);
 			Route(900, 300, 640, ROW);
 			break;
@@ -746,7 +776,7 @@ class EndTest : EventHandler
 		case 6:         // with it in tow, before RED
 			if (Aside(mo)) break;
 			// not before it is out of the screen's slot: a missile that turns after him there bursts on the slot's side
-			if (tr && tr.bMissile && tr.pos.y > 480 && RSince() < 35 * 15) { MoveTo(mo, lineAt, WALKKEY, 6); stage6 = 0; stage6At = level.maptime; break; }
+			if (tr && tr.bMissile && tr.pos.y > o.y + 480 && RSince() < 35 * 15) { MoveTo(mo, lineAt, WALKKEY, 6); stage6 = 0; stage6At = level.maptime; break; }
 			if (!tr || !tr.bMissile) { Again(String.Format("the missile that followed burst at %s, %s (led away)", Where(tr), trLast)); break; }
 			// the long way round, west first (to x 300, the hall's middle) and back east: it follows him the longer way
 			// and turns round in the open (turning after him it swings about 136 to the side: from y 250 it clears the
@@ -783,8 +813,8 @@ class EndTest : EventHandler
 				Vector2 a = tr.pos.xy + n * 260 - d * 160, b = tr.pos.xy - n * 260 - d * 160;
 				// the side towards the hall's middle (y 256): it turns after him with a radius of about 136, so it needs that
 				// much room on the side it turns to
-				Vector2 ca = (clamp(a.x, 700, 1100), clamp(a.y, 120, 392)), cb = (clamp(b.x, 700, 1100), clamp(b.y, 120, 392));
-				kiteTo = abs(a.y - 256) <= abs(b.y - 256) ? ca : cb;
+				Vector2 ca = (clamp(a.x, o.x + 700, o.x + 1100), clamp(a.y, o.y + 120, o.y + 392)), cb = (clamp(b.x, o.x + 700, o.x + 1100), clamp(b.y, o.y + 120, o.y + 392));
+				kiteTo = abs(a.y - o.y - 256) <= abs(b.y - o.y - 256) ? ca : cb;
 				kiteUntil = level.maptime + 60;
 				kites++;
 				if (debugAside) Info(String.Format("kite at %d: him (%.0f,%.0f), the missile (%.0f,%.0f) angle %.0f; to (%.0f,%.0f)", level.maptime, mo.pos.x, mo.pos.y, tr.pos.x, tr.pos.y, tr.angle, kiteTo.x, kiteTo.y));
@@ -792,7 +822,7 @@ class EndTest : EventHandler
 			}
 			// back to the spot, but not past it: while the way back runs near it, he waits where he is
 			{
-				Vector2 spot = rp == 7 ? (1140, 112) : (1140, 256), w = spot - mo.pos.xy;
+				Vector2 spot = rp == 7 ? R(1140, 112) : R(1140, 256), w = spot - mo.pos.xy;
 				double wl = w.Length();
 				if (wl > 24)
 				{
@@ -801,7 +831,7 @@ class EndTest : EventHandler
 				}
 			}
 			// back on the spot first if a rocket put him off it: what is fired before he stands there does not count
-			if (!MoveTo(mo, rp == 7 ? (1140, 112) : (1140, 256), RUNKEY, 10)) { arriveAt = level.maptime; trFrom = spawned.Size(); break; }
+			if (!MoveTo(mo, rp == 7 ? R(1140, 112) : R(1140, 256), RUNKEY, 10)) { arriveAt = level.maptime; trFrom = spawned.Size(); break; }
 			Keys();
 			mo.angle = 180;
 			int i = Nth("Rocket", trFrom, cyber);
@@ -817,7 +847,7 @@ class EndTest : EventHandler
 			break;
 		}
 		case 8:
-			if (MoveTo(mo, (1140, 256), RUNKEY, 8)) { SetRp(9); arriveAt = level.maptime; trFrom = spawned.Size(); }
+			if (MoveTo(mo, R(1140, 256), RUNKEY, 8)) { SetRp(9); arriveAt = level.maptime; trFrom = spawned.Size(); }
 			break;
 		case 10:        // the missile led round the two turns
 		{
@@ -827,7 +857,7 @@ class EndTest : EventHandler
 			bool onLast = wp >= wpX.Size() - 1;
 			// at the last moment aside, away from the side it comes on: it cannot turn in time and goes on into B
 			// (whether he has stopped before B yet or not)
-			if (onLast && gap < NEAR && tr.pos.y > 760) { SetRp(11); asideTo = tr.pos.x > mo.pos.x + 8 ? (1296, 906) : (1456, 906); bAt = 0; break; }
+			if (onLast && gap < NEAR && tr.pos.y > o.y + 760) { SetRp(11); asideTo = tr.pos.x > mo.pos.x + 8 ? R(1296, 906) : R(1456, 906); bAt = 0; break; }
 			if (onLast && (mo.pos.xy - RouteNext()).Length() < 16)
 			{
 				Keys();
@@ -846,10 +876,12 @@ class EndTest : EventHandler
 			if (RSince() > T() + 70) Fail(String.Format("D did not open: %s", Status()));
 			break;
 		case 12:
+			if (driven) { drivenDone = true; Info(String.Format("the end: D opened %.1f s into the run, first latch to third %.1f s; health lost %d", (level.maptime - runAt) / 35., (openAt - min(la.openedAt, min(lb.openedAt, lc.openedAt))) / 35., hitDamage - damage0)); break; }
 			EndRun(mo, true);
 			break;
 		case 90:
 			Keys();
+			if (driven) { drivenFailed = true; Info(String.Format("the end: the run FAILED, %s (latches %s; %.1f s into it)", failSaid, Status(), (level.maptime - runAt) / 35.)); break; }
 			EndRun(mo, false);
 			break;
 		}
@@ -871,17 +903,17 @@ class EndTest : EventHandler
 					trAng = tr.angle;
 					homeTries++;
 					// where its line crosses his row: he stands 72 to one side of that, inside the lane
-					double t = tr.vel.y < -0.1 ? (tr.pos.y - ROW) / -tr.vel.y : 0;
+					double t = tr.vel.y < -0.1 ? (tr.pos.y - o.y - ROW) / -tr.vel.y : 0;
 					double lx = tr.pos.x + tr.vel.x * t;
-					lineAt = (clamp(lx, 592, 688), ROW);
-					stepTo = (lx - 72 >= 560 ? lx - 72 : lx + 72, ROW);
+					lineAt = (clamp(lx, o.x + 592, o.x + 688), o.y + ROW);
+					stepTo = (lx - 72 >= o.x + 560 ? lx - 72 : lx + 72, o.y + ROW);
 				}
 			}
 		}
 		// stepped aside of its line, he watches it: one that follows turns towards him (looked at before he steps aside
 		// from missiles: one that follows comes at him, and he would step aside from it unseen). One out of the slot
 		// only, and not one that has come down level with him already: it would turn round on him.
-		if (tr && tr.pos.y <= 524 && abs(Actor.deltaangle(trAng, tr.angle)) > 2 && tr.pos.y > mo.pos.y + 40)
+		if (tr && tr.pos.y <= o.y + 524 && abs(Actor.deltaangle(trAng, tr.angle)) > 2 && tr.pos.y > mo.pos.y + 40)
 		{
 			homerAt = level.maptime;
 			ignore = tr;
@@ -891,16 +923,16 @@ class EndTest : EventHandler
 			SetRp(6);
 			return;
 		}
-		if (Aside(mo, 45, (640, ROW))) return;
+		if (Aside(mo, 45, R(640, ROW))) return;
 		if (!tr)
 		{
-			MoveTo(mo, (640, ROW), WALKKEY, 8);
+			MoveTo(mo, R(640, ROW), WALKKEY, 8);
 			if (fwd == 0) mo.angle = 90;
 			return;
 		}
 		// on its line while it is in the screen's slot (one that turned after him there would burst on the slot's side),
 		// then aside of it
-		if (tr.pos.y > 524)
+		if (tr.pos.y > o.y + 524)
 		{
 			// (not into the way of another still flying)
 			if (ThreatAt(lineAt, REACH + 8) > 60) MoveTo(mo, lineAt, WALKKEY, 6); else Keys();
@@ -910,6 +942,16 @@ class EndTest : EventHandler
 		}
 		if (tr.pos.y > mo.pos.y - 40) { MoveTo(mo, stepTo, RUNKEY, 6); if (fwd == 0) mo.angle = 90; return; }
 		tr = null;      // it flew straight by: the next
+	}
+	// MAP34's run: nothing reset, nobody moved (he has come down to the start room on foot); the counters only
+	void DrivenStart(Actor mo)
+	{
+		FindCast();
+		runAt = level.maptime;
+		damage0 = hitDamage;
+		tr = rRed = rA = ignore = null;
+		redFiredAt = aFiredAt = homerAt = fetchAt = leadAt = bAt = openAt = 0;
+		failSaid = "";
 	}
 	void RunStart(Actor mo)
 	{

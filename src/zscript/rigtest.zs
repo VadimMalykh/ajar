@@ -28,6 +28,18 @@ class RigTest : EventHandler
 	const FOOT = 8;
 	const THEN_Y = 2448;            // a point is THEN north of this
 	const OFF = 4096;
+	// where the room stands and its ids (MAP34 drives Solution in its own copy of the room: map34.zs, Map34Test); set
+	// before the first tic, else the lab's: the hall's south-west corner, THEN's shift and line, the fight number, the
+	// causes' tids a b c d, the shutters' tags s and x, the way on's
+	Vector2 o;
+	double offY, thenLine, oz;         // (oz: the room's floor; heights below are over it)
+	int fight, causeA, tagS, tagX, tagWay;
+	Vector2 P(double x, double y) { return (o.x + x, o.y + y); }
+	Vector2 T(double x, double y) { return (o.x + x, o.y + Shift() + y); }
+	double Shift() { return offY ? offY : OFF; }
+	double ThenY() { return thenLine ? thenLine : THEN_Y; }
+	int K() { return fight ? fight : 1; }
+	int WayTag() { return tagWay ? tagWay : 23; }
 	int tic, checks, fails, step;
 	AjarTimeHandler th;
 	AjarThenHandler tn;
@@ -51,7 +63,7 @@ class RigTest : EventHandler
 	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
 	void Tally() { Info(String.Format("checks %d, failed %d", checks, fails)); }
 
-	double FZ(double x, double y) { Sector s = level.PointInSector((x, y)); return s.floorplane.ZAtPoint(s.centerspot); }
+	double FZ(double x, double y) { Sector s = level.PointInSector(P(x, y)); return s.floorplane.ZAtPoint(s.centerspot) - oz; }   // (room coordinates)
 	double Stair() { return FZ(1260, 1420); }
 	double B1() { return FZ(256, 700); }
 	double B2() { return FZ(1200, 700); }
@@ -59,9 +71,9 @@ class RigTest : EventHandler
 	double SOpen() { return sS ? sS.Opened() : -1; }
 	double XOpen() { return sX ? sX.Opened() : -1; }
 
-	void Go(Actor mo, double x, double y, double ang)
+	void Go(Actor mo, double x, double y, double ang)       // (room coordinates)
 	{
-		mo.SetOrigin((x, y, FZ(x, y)), false);
+		mo.SetOrigin((o.x + x, o.y + y, FZ(x, y) + oz), false);
 		mo.angle = ang;
 		mo.pitch = 0;
 		mo.vel = (0, 0, 0);
@@ -87,16 +99,16 @@ class RigTest : EventHandler
 	void Leg2(Actor mo, int n, int key, Vector2 p) { if (Leg(n, key) && To(mo, p)) Next(); }
 	void Wait(int n, int key, bool done) { if (Leg(n, key) && done) Next(); }
 	// through a clocked doorway: north from the north gallery into THEN, south from THEN into the south gallery
-	void North(Actor mo, int n, int key) { if (!Leg(n, key)) return; if (mo.pos.y > THEN_Y) Next(); else { mo.angle = 90; Walk(mo, (0, FOOT)); } }
-	void South(Actor mo, int n, int key) { if (!Leg(n, key)) return; if (mo.pos.y < THEN_Y) Next(); else { mo.angle = 270; Walk(mo, (0, -FOOT)); } }
+	void North(Actor mo, int n, int key) { if (!Leg(n, key)) return; if (mo.pos.y > ThenY()) Next(); else { mo.angle = 90; Walk(mo, (0, FOOT)); } }
+	void South(Actor mo, int n, int key) { if (!Leg(n, key)) return; if (mo.pos.y < ThenY()) Next(); else { mo.angle = 270; Walk(mo, (0, -FOOT)); } }
 
 	int GoNum() { return th.goes ? th.takes.Size() : 0; }
 	AjarGhost Self(int i) { return i < th.ghosts.Size() ? th.ghosts[i] : null; }
 	string Said() { return h.said; }
 	bool SaidStarts(string s) { return h.said.IndexOf(s) == 0; }
 	bool SaidHas(string s) { return h.said.IndexOf(s) >= 0; }
-	bool InBox(Actor a) { int k, b; [k, b] = th.Where(a.pos.xy); return k == 1 && b > 0; }
-	bool BoxShut() { Line l = h.FindLine(th.BoxLine(1, 1)); return l && (l.flags & Line.ML_BLOCKING); }
+	bool InBox(Actor a) { int k, b; [k, b] = th.Where(a.pos.xy); return k == K() && b > 0; }
+	bool BoxShut() { Line l = h.FindLine(th.BoxLine(K(), 1)); return l && (l.flags & Line.ML_BLOCKING); }
 	bool Later(Actor a) { return a && a.Translation == Translation.GetID('AjarLater'); }
 	bool AtSpot(Actor a, AjarPost p) { return a && p && (a.pos.xy - p.pos.xy).Length() < 1 && abs(a.angle - p.angle) < 1; }
 	string Posts() { return String.Format("posts E%d P1%d P5%d P4%d P2%d P3%d", pE.state, p1.state, p5.state, p4.state, p2.state, p3.state); }
@@ -114,8 +126,10 @@ class RigTest : EventHandler
 
 	void Anew(Actor mo)
 	{
-		let w = AjarAnew(ThinkerIterator.Create("AjarAnew").Next());
-		if (w) w.Used(mo);
+		let it = ThinkerIterator.Create("AjarAnew");          // the nearest (MAP34 has one in each room's box)
+		AjarAnew w, best;
+		while (w = AjarAnew(it.Next())) if (!best || mo.Distance2D(w) < mo.Distance2D(best)) best = w;
+		if (best) best.Used(mo);
 	}
 
 	override void WorldUnloaded(WorldEvent e)
@@ -129,12 +143,13 @@ class RigTest : EventHandler
 
 	void Know()
 	{
-		if (!ca) { ca = tn.FindCause(31); cb = tn.FindCause(32); cc = tn.FindCause(33); cd = tn.FindCause(34); }
+		int a0 = causeA ? causeA : 31;
+		if (!ca) { ca = tn.FindCause(a0); cb = tn.FindCause(a0 + 1); cc = tn.FindCause(a0 + 2); cd = tn.FindCause(a0 + 3); }
 		if (!sS)
 		{
 			let it = ThinkerIterator.Create("AjarShutter");
 			AjarShutter s;
-			while (s = AjarShutter(it.Next())) { if (s.args[0] == 21) sS = s; if (s.args[0] == 22) sX = s; }
+			while (s = AjarShutter(it.Next())) { if (s.args[0] == (tagS ? tagS : 21)) sS = s; if (s.args[0] == (tagX ? tagX : 22)) sX = s; }
 		}
 		if (!way) way = AjarCrewWay(ThinkerIterator.Create("AjarCrewWay").Next());
 		if (!pE) { pE = th.CrewPost(1); p1 = th.CrewPost(2); p5 = th.CrewPost(3); p4 = th.CrewPost(4); p2 = th.CrewPost(5); p3 = th.CrewPost(6); }
@@ -142,8 +157,32 @@ class RigTest : EventHandler
 		{
 			let it = ThinkerIterator.Create("AjarCrewBoard");
 			AjarCrewBoard b;
-			while (b = AjarCrewBoard(it.Next())) { if (b.pos.x < 700) bN = b; else bF = b; }
+			while (b = AjarCrewBoard(it.Next())) { if (b.pos.x - o.x < 700) bN = b; else bF = b; }
 		}
+	}
+
+	bool Ready()
+	{
+		th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+		tn = AjarThenHandler.Get();
+		h = AjarHandler(EventHandler.Find("AjarHandler"));
+		let mo = PlayerPawn(players[consoleplayer].mo);
+		if (!mo || !th || !tn || !h) return false;
+		Know();
+		return pE && ca && sS && way;
+	}
+
+	// MAP34 (map34.zs, Map34Test): its rig's solution, MODE 3's, a tic of it (o, offY, thenLine, oz, the ids set first)
+	void Drive(PlayerPawn mo)
+	{
+		if (!Ready()) return;
+		int t = tic++;
+		if (th.paradox && !pdxSeen) { pdxSeen = t; pdxAt = th.ot; Info(String.Format("the rig: the universe ended at ot=%d go=%d why \"%s\"", th.ot, th.takes.Size(), th.paradoxWhy)); }
+		if (t % 35 == 0)
+			Console.Printf("AJARTEST rig t=%d pos=(%d,%d,%d) go=%d ot=%d selves=%d stair=%d b1=%d b2=%d span=%d s=%.2f x=%.2f way=%.2f %s",
+				t, mo.pos.x, mo.pos.y, mo.pos.z, GoNum(), th.ot, th.GhostsHere(), Stair(), B1(), B2(), Span(), SOpen(), XOpen(), way.Opened(), Posts());
+		Solution(mo, t);
+		lastGo = GoNum() ? GoNum() : lastGo;
 	}
 
 	override void WorldTick()
@@ -151,13 +190,8 @@ class RigTest : EventHandler
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "RIG")) return;
 		if (level.totaltime > level.maptime + 10) return;
-		th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
-		tn = AjarThenHandler.Get();
-		h = AjarHandler(EventHandler.Find("AjarHandler"));
 		let mo = PlayerPawn(players[consoleplayer].mo);
-		if (!mo || !th || !tn || !h) return;
-		Know();
-		if (!pE || !ca || !sS || !way) return;
+		if (!Ready()) return;
 		int t = tic++;
 		if (!th.paradox) mo.player.cheats |= CF_GODMODE;
 		if (t % 35 == 0)
@@ -176,7 +210,7 @@ class RigTest : EventHandler
 
 	// ======================================================================================
 	// Before the room: from the start east, over the drop onto N.
-	void Arrive(PlayerPawn mo) { if (!th.goes) To(mo, (256, 930)); }
+	void Arrive(PlayerPawn mo) { if (!th.goes) To(mo, P(256, 930)); }
 
 	// The first self (go 1): `holdE`: to E, holds it, throws a at 0:05, holds to 0:07; then over b1 (on its rise), M,
 	// s (on its opening), Q, b2, F; `wayToo`: up to the way on (refused: `refusal`); then into time door 1.
@@ -195,33 +229,33 @@ class RigTest : EventHandler
 			Wait(1, key, o >= 246);
 		}
 		else if (Leg(0, key)) { Next(); Next(); }
-		Leg2(mo, 2, key, (256, 930));
+		Leg2(mo, 2, key, P(256, 930));
 		Wait(3, key, B1() > -0.5);
-		Leg2(mo, 4, key, (256, 540));
-		Leg2(mo, 5, key, (680, 480));
+		Leg2(mo, 4, key, P(256, 540));
+		Leg2(mo, 5, key, P(680, 480));
 		Wait(6, key, SOpen() > 0.99);
-		Leg2(mo, 7, key, (800, 480));
-		Leg2(mo, 8, key, (993, 519));
-		Leg2(mo, 9, key, (1200, 560));
+		Leg2(mo, 7, key, P(800, 480));
+		Leg2(mo, 8, key, P(993, 519));
+		Leg2(mo, 9, key, P(1200, 560));
 		Wait(10, key, B2() > -0.5);
-		Leg2(mo, 11, key, (1200, 912));
-		if (Leg(12, key) && To(mo, (1136, 1184)))
+		Leg2(mo, 11, key, P(1200, 912));
+		if (Leg(12, key) && To(mo, P(1136, 1184)))
 		{
 			Info(String.Format("go 1 over to F at ot %d", o));
 			Next();
 		}
 		if (wayToo)
 		{
-			Leg2(mo, 13, key, (1380, 992));
+			Leg2(mo, 13, key, P(1380, 992));
 			if (Leg(14, key) && o == legAt + 5)
 			{
-				Check("go1RefusedAtTheWayOn", way.IsShut() && !th.CrewWayOpen(23) && Said() == refusal, Said());
+				Check("go1RefusedAtTheWayOn", way.IsShut() && !th.CrewWayOpen(WayTag()) && Said() == refusal, Said());
 				Next();
 			}
 		}
 		else if (Leg(13, key)) { Next(); Next(); }
-		Leg2(mo, 15, key, (1376, 1184));
-		if (Leg(16, key)) To(mo, (1480, 1184));
+		Leg2(mo, 15, key, P(1376, 1184));
+		if (Leg(16, key)) To(mo, P(1480, 1184));
 	}
 
 	// a go from the box: placed in it at ot 1, out by its door at `from` into F before time door 1 (leg 0)
@@ -230,7 +264,7 @@ class RigTest : EventHandler
 		int o = th.ot;
 		if (o == 1) Go(mo, 1790, 1184, 180);
 		if (o < from) { Leg(0, key); Stand(mo); return false; }
-		Leg2(mo, 0, key, (1376, 1184));
+		Leg2(mo, 0, key, P(1376, 1184));
 		return legNow > 0;
 	}
 
@@ -238,10 +272,10 @@ class RigTest : EventHandler
 	void ToP1(PlayerPawn mo, int key)
 	{
 		int o = th.ot;
-		Leg2(mo, 1, key, (1340, 1420));
-		Leg2(mo, 2, key, (1260, 1420));
+		Leg2(mo, 1, key, P(1340, 1420));
+		Leg2(mo, 2, key, P(1260, 1420));
 		Wait(3, key, Stair() > 95);
-		Leg2(mo, 4, key, (1250, 1520));
+		Leg2(mo, 4, key, P(1250, 1520));
 		if (Leg(5, key) && To(mo, p1.pos.xy))
 		{
 			mo.angle = 0;
@@ -255,13 +289,13 @@ class RigTest : EventHandler
 	void ToP4(PlayerPawn mo, int n, int key)
 	{
 		int o = th.ot;
-		Leg2(mo, n, key, (64, 1540));
+		Leg2(mo, n, key, P(64, 1540));
 		North(mo, n + 1, key);
-		Leg2(mo, n + 2, key, (64, 800 + OFF));
+		Leg2(mo, n + 2, key, T(64, 800));
 		if (Leg(n + 3, key) && To(mo, p4.pos.xy))
 		{
 			mo.angle = 0;
-			Check(String.Format("go%dOnP4ThenInTime", GoNum()), p4.On(mo) && o < p4.First() && mo.pos.y > THEN_Y, String.Format("ot %d", o));
+			Check(String.Format("go%dOnP4ThenInTime", GoNum()), p4.On(mo) && o < p4.First() && mo.pos.y > ThenY(), String.Format("ot %d", o));
 			Next();
 		}
 		if (o == 1120) cd.Activate(mo);
@@ -273,13 +307,13 @@ class RigTest : EventHandler
 	void ToP5P3(PlayerPawn mo, int key, int throwB = 910)
 	{
 		int o = th.ot;
-		Leg2(mo, 1, key, (1160, 1360));
+		Leg2(mo, 1, key, P(1160, 1360));
 		Wait(2, key, Stair() > 95 && o >= 255);
-		Leg2(mo, 3, key, (1248, 1400));
-		Leg2(mo, 4, key, (1248, 1504));
-		Leg2(mo, 5, key, (64, 1540));
+		Leg2(mo, 3, key, P(1248, 1400));
+		Leg2(mo, 4, key, P(1248, 1504));
+		Leg2(mo, 5, key, P(64, 1540));
 		North(mo, 6, key);
-		Leg2(mo, 7, key, (64, 40 + OFF));
+		Leg2(mo, 7, key, T(64, 40));
 		South(mo, 8, key);
 		if (Leg(9, key) && To(mo, p5.pos.xy))
 		{
@@ -289,9 +323,9 @@ class RigTest : EventHandler
 		}
 		if (o == throwB) cb.Activate(mo);
 		Wait(10, key, o >= p5.Last() + 1);
-		Leg2(mo, 11, key, (520, 64));
+		Leg2(mo, 11, key, P(520, 64));
 		Wait(12, key, Span() > 95);
-		Leg2(mo, 13, key, (1344, 64));
+		Leg2(mo, 13, key, P(1344, 64));
 		if (Leg(14, key) && To(mo, p3.pos.xy))
 		{
 			mo.angle = 90;
@@ -305,8 +339,8 @@ class RigTest : EventHandler
 	{
 		int o = th.ot;
 		Leg2(mo, n, key, from);
-		Leg2(mo, n + 1, key, (928, 920));
-		Leg2(mo, n + 2, key, (928, 860));
+		Leg2(mo, n + 1, key, P(928, 920));
+		Leg2(mo, n + 2, key, P(928, 860));
 		if (Leg(n + 3, key) && To(mo, p2.pos.xy))
 		{
 			mo.angle = 180;
@@ -318,9 +352,9 @@ class RigTest : EventHandler
 	// up to the way on from F, waiting off its mouth for it to open (legs n..), out and to the exit
 	void OutByW(PlayerPawn mo, int n, int key)
 	{
-		Leg2(mo, n, key, (1250, 1000));
+		Leg2(mo, n, key, P(1250, 1000));
 		Wait(n + 1, key, way.Opened() > 0.99);
-		Leg2(mo, n + 2, key, (1380, 992));
+		Leg2(mo, n + 2, key, P(1380, 992));
 		if (Leg(n + 3, key)) Walk(mo, (FOOT, 0));
 	}
 
@@ -333,7 +367,7 @@ class RigTest : EventHandler
 		if (o == 555) Check(where .. "b2UpAt15_8", B2() > -0.1);
 		if (o == 911) Check(where .. "bThrownAt26", cb.setting == 1 && B1() < -70);
 		if (o == 975) Check(where .. "b1UpAt27_8", B1() > -0.1);
-		if (o == 1121) Check(where .. "dThrownThenAt32", cd.setting == 1 && cd.pos.y > THEN_Y && Span() < -85);
+		if (o == 1121) Check(where .. "dThrownThenAt32", cd.setting == 1 && cd.pos.y > ThenY() && Span() < -85);
 		if (o == 1185) Check(where .. "theThenThrowMovesNowsSpan", Span() > 95.9);
 		if (o == 1135) Check(where .. "sOpenFor32", SOpen() > 0.99);
 		if (o == 1800 && where != "go4") Check(where .. "sShutAfter50", SOpen() < 0.01, String.Format("%.2f", SOpen()));
@@ -351,7 +385,7 @@ class RigTest : EventHandler
 			{
 				Go1(mo, key, false, true, "Not yet: five posts are still held by somebody you have still to be.");
 				if (o == 5)
-					Check("begun", th.goes && th.fight == 1 && GoNum() == 1 && th.crewLimit == 4 && th.crewGo == 1 && ca.setting == 0 && cb.setting == 0
+					Check("begun", th.goes && th.fight == K() && GoNum() == 1 && th.crewLimit == 4 && th.crewGo == 1 && ca.setting == 0 && cb.setting == 0
 						&& cc.setting == 0 && cd.setting == 0 && Stair() == 0 && B1() == -80 && B2() == -80 && Span() == -96 && sS.IsShut() && sX.IsShut()
 						&& way.IsShut() && pE.args[1] == 3 && p1.args[1] == 12 && p5.args[1] == 24 && p4.args[1] == 28 && p2.args[1] == 32 && p3.args[1] == 54
 						&& SaidHas("This minute holds four of you, no more. This is go 1 of 4."), Said());
@@ -367,7 +401,7 @@ class RigTest : EventHandler
 				if (o == 422) Check("visitP1Figure", p1.state == 1 && p1.fig && AtSpot(p1.fig, p1) && th.crewFigures == 2, Posts());
 				if (o == 842) Check("visitP5Figure", p5.state == 1 && p5.fig && AtSpot(p5.fig, p5), Posts());
 				if (o == 982)
-					Check("p4sFigureStandsThen", p4.state == 1 && p4.fig && AtSpot(p4.fig, p4) && Later(p4.fig) && p4.fig.pos.y > THEN_Y && th.crewFigures == 4, Posts());
+					Check("p4sFigureStandsThen", p4.state == 1 && p4.fig && AtSpot(p4.fig, p4) && Later(p4.fig) && p4.fig.pos.y > ThenY() && th.crewFigures == 4, Posts());
 				if (o == 983) Check("boardsAtP4", BoardsRead("441100"), BoardInfo());
 				if (o == 1122) Check("visitP2FigureInTheBooth", p2.state == 1 && p2.fig && AtSpot(p2.fig, p2) && th.crewFigures == 5, Posts());
 				if (o == 1262) Check("boardsP4Gone", BoardsRead("444410"), BoardInfo());
@@ -383,7 +417,7 @@ class RigTest : EventHandler
 			return;
 		}
 		if (step == 1 && g == 1 && o == 1)
-			Check("forgottenBackOnN", th.takes.Size() == 1 && !InBox(mo) && mo.pos.x > 0 && mo.pos.x < 200 && mo.pos.y > 900 && th.crewGo == 1 && !th.GhostsHere()
+			Check("forgottenBackOnN", th.takes.Size() == 1 && !InBox(mo) && mo.pos.x > self.o.x && mo.pos.x < self.o.x + 200 && mo.pos.y > self.o.y + 900 && th.crewGo == 1 && !th.GhostsHere()
 				&& pE.state == 0 && ca.setting == 0 && cb.setting == 0 && cc.setting == 0 && cd.setting == 0 && Stair() == 0 && Span() == -96
 				&& SaidHas("you are back where you first came in"), String.Format("(%d,%d) %s", mo.pos.x, mo.pos.y, Said()));
 		Answer(mo, t, g, o, key, true);
@@ -406,12 +440,12 @@ class RigTest : EventHandler
 			if (o == 2) Check("go2Of4", th.at == 1 && InBox(mo) && th.crewGo == 2 && th.GhostsHere() == 1 && SaidStarts("Go 2 of 4."), Said());
 			if (FromBox(mo, key, 3)) ToP1(mo, key);
 			Wait(6, key, o >= p1.Last() + 1);
-			Leg2(mo, 7, key, (1248, 1540));
+			Leg2(mo, 7, key, P(1248, 1540));
 			ToP4(mo, 8, key);
 			Wait(12, key, o >= p4.Last() + 1);
-			Leg2(mo, 13, key, (64, 800 + OFF));
-			Leg2(mo, 14, key, (64, 416 + OFF));
-			if (Leg(15, key)) To(mo, (-60, 416 + OFF));
+			Leg2(mo, 13, key, T(64, 800));
+			Leg2(mo, 14, key, T(64, 416));
+			if (Leg(15, key)) To(mo, T(-60, 416));
 			if (o == 421) Check("go2HoldsP1", p1.state == 2 && p1.heldBy == 1 && !p1.fig, Posts());
 			if (o == 561) Check("go2PaysP1", p1.state == 4 && pE.state == 4 && pE.heldBy == 2, Posts());
 			if (o == 981) Check("aRealSelfHoldsTheThenPost", p4.state == 2 && p4.heldBy == 1 && !p4.fig, Posts());
@@ -430,57 +464,57 @@ class RigTest : EventHandler
 			if (o == 70)
 				Check("twoSelvesOutOfTheBoxInTheSameSecond", outX && outMe && outMe - outX < 35 && !th.paradox && !InBox(mo) && x && !InBox(x),
 					String.Format("X's self out at ot %d, the player at %d", outX, outMe));
-			if (o == 300) Check("bothOnTheStairNoParadox", !th.paradox && mo.pos.z > 40 && x && x.pos.z > 90, String.Format("%d %d", mo.pos.z, x ? x.pos.z : -1));
+			if (o == 300) Check("bothOnTheStairNoParadox", !th.paradox && mo.pos.z - oz > 40 && x && x.pos.z - oz > 90, String.Format("%d %d", mo.pos.z - oz, x ? x.pos.z - oz : -1));
 			if (all)
 			{
 				Wait(15, key, o >= p3.Last() + 1);
-				Leg2(mo, 16, key, (1344, 416));
-				if (Leg(17, key)) To(mo, (1480, 416));
+				Leg2(mo, 16, key, P(1344, 416));
+				if (Leg(17, key)) To(mo, P(1480, 416));
 			}
 			else
 			{
 				Wait(15, key, o >= p3.Last() + 1);
-				Leg2(mo, 16, key, (1344, 930));
-				Leg2(mo, 17, key, (1380, 992));
+				Leg2(mo, 16, key, P(1344, 930));
+				Leg2(mo, 17, key, P(1380, 992));
 				if (Leg(18, key) && o == legAt + 5)
 				{
-					Check("threeSelvesFailTheWayShut", way.IsShut() && !th.CrewWayOpen(23) && p2.state == 5 && p3.state == 4 && p4.state == 4 && p5.state == 4
+					Check("threeSelvesFailTheWayShut", way.IsShut() && !th.CrewWayOpen(WayTag()) && p2.state == 5 && p3.state == 4 && p4.state == 4 && p5.state == 4
 						&& Said() == "Not yet: one post is still held by somebody you have still to be.", String.Format("%s %s", Said(), Posts()));
 					Next();
 				}
-				Leg2(mo, 19, key, (1376, 1184));
-				if (Leg(20, key)) To(mo, (1480, 1184));
+				Leg2(mo, 19, key, P(1376, 1184));
+				if (Leg(20, key)) To(mo, P(1480, 1184));
 			}
 			if (o == 841) Check("go3HoldsP5", p5.state == 2 && p5.heldBy == 1 && !p5.fig, Posts());
 			if (o == 981) Check("theThenPostHeldByGo2sSelf", p4.state == 2 && p4.heldBy == 2 && !p4.fig, Posts());
 			if (o == 1121) Check("go2sSelfThrowsDAgain", cd.setting == 1 && !th.pdxMimes);
 			if (o == 1122) Check("p2ByItsFigure", p2.state == 1 && p2.fig, Posts());
 			if (o == 1891) Check("go3HoldsP3", p3.state == 2 && p3.heldBy == 1, Posts());
-			if (o == 2171) Check("go3PaysP3WayShut", p3.state == 4 && p5.state == 4 && !th.CrewWayOpen(23) && BoardsRead("222242"), BoardInfo());
+			if (o == 2171) Check("go3PaysP3WayShut", p3.state == 4 && p5.state == 4 && !th.CrewWayOpen(WayTag()) && BoardsRead("222242"), BoardInfo());
 			Timetable(o, "go3");
 		}
 		if (g == 4 && all)
 		{
 			if (o == 1) figsAt = th.crewFigures;
 			if (o == 2) Check("go4Of4TheLast", th.crewGo == 4 && th.GhostsHere() == 3 && SaidStarts("Go 4 of 4.") && SaidHas("It is the last this minute holds."), Said());
-			if (FromBox(mo, key, 60)) ToP2(mo, 1, key, (1136, 1184));
+			if (FromBox(mo, key, 60)) ToP2(mo, 1, key, P(1136, 1184));
 			Wait(5, key, o >= p2.Last() + 1);
 			Wait(6, key, XOpen() > 0.99);
-			Leg2(mo, 7, key, (1056, 860));
-			Leg2(mo, 8, key, (1056, 920));
+			Leg2(mo, 7, key, P(1056, 860));
+			Leg2(mo, 8, key, P(1056, 920));
 			OutByW(mo, 9, key);
 			if (o == 1121) Check("go4HoldsP2", p2.state == 2 && p2.heldBy == 1 && !p2.fig && SOpen() > 0.99, Posts());
 			if (o == 1751) Check("go4PaysP2", p2.state == 4, Posts());
-			if (o == 2170) Check("wayShutUntilP3sLastTic", !th.CrewWayOpen(23) && p3.state == 2);
+			if (o == 2170) Check("wayShutUntilP3sLastTic", !th.CrewWayOpen(WayTag()) && p3.state == 2);
 			if (o == 2171)
-				Check("allSixPaidByFourSelvesNoFigureTheWayOpens", AllPaid() && th.CrewWayOpen(23) && th.crewFigures == figsAt && !th.paradox && BoardsRead("222222"),
+				Check("allSixPaidByFourSelvesNoFigureTheWayOpens", AllPaid() && th.CrewWayOpen(WayTag()) && th.crewFigures == figsAt && !th.paradox && BoardsRead("222222"),
 					String.Format("figures %d (were %d) %s", th.crewFigures, figsAt, BoardInfo()));
 			Timetable(o, "go4");
 		}
 		if (g == 4 && !all)
 		{
 			if (o == 2) Check("go4Of4", th.crewGo == 4 && SaidStarts("Go 4 of 4."), Said());
-			if (FromBox(mo, key, 100) && Leg(1, key)) To(mo, (1480, 1184));
+			if (FromBox(mo, key, 100) && Leg(1, key)) To(mo, P(1480, 1184));
 			if (th.crewFull && !said2)
 			{
 				said2 = true;
@@ -492,7 +526,7 @@ class RigTest : EventHandler
 		if (g == 0 && lastGo == 4 && all && !said1)
 		{
 			said1 = true;
-			Check("roomOverByTheWayOn", th.won.Find(1) < th.won.Size() && !th.goes && !th.paradox && mo.pos.x > 1400);
+			Check("roomOverByTheWayOn", th.won.Find(K()) < th.won.Size() && !th.goes && !th.paradox && mo.pos.x > self.o.x + 1400);
 		}
 		if (said1) Walk(mo, (FOOT, 0));
 	}

@@ -63,6 +63,15 @@ class SpecTest : EventHandler
 	int lateFrom, seenAt;
 	double faceAng;
 
+	// where the room stands (MAP34 drives TwoGoes in its own copy of the room: map34.zs, Map34Test): H's south-west
+	// corner, how far THEN is from NOW, the room's fight number; the lab's own by default
+	Vector2 o;
+	double offY;
+	int fightNo;
+	Vector2 P(double x, double y) { return (o.x + x, o.y + y); }
+	Vector2 T(double x, double y) { return (o.x + x, o.y + (offY ? offY : OFF) + y); }
+	int Fight() { return fightNo ? fightNo : 1; }
+
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
 	void Check(string what, bool ok, string info = "")
 	{
@@ -168,20 +177,8 @@ class SpecTest : EventHandler
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "SPEC")) return;
 		if (level.totaltime > level.maptime + 10) return;
-		th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
-		tn = AjarThenHandler.Get();
-		h = AjarHandler(EventHandler.Find("AjarHandler"));
 		let mo = PlayerPawn(players[consoleplayer].mo);
-		if (!mo || !th || !tn || !h) return;
-		if (!cause) cause = tn.FindCause(41);
-		if (!keeper) keeper = AjarSpecCell.Keeper();
-		if (!w1 || !w2)
-		{
-			let it = ThinkerIterator.Create("AjarBlast");
-			AjarBlast b;
-			while (b = AjarBlast(it.Next())) { if (b.args[0] == 4211) w1 = b; if (b.args[0] == 4212) w2 = b; }
-		}
-		if (!cause || !keeper || !w1 || !w2) return;
+		if (!Ready()) return;
 		int t = tic++;
 		if (!th.paradox && mode != 6 && mode != 9) mo.player.cheats |= CF_GODMODE;
 		let a = It();
@@ -202,11 +199,43 @@ class SpecTest : EventHandler
 		else if (mode == 8) Rules(mo, t);
 	}
 
+	// the handlers and the room's actors found (true once all are)
+	bool Ready()
+	{
+		th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+		tn = AjarThenHandler.Get();
+		h = AjarHandler(EventHandler.Find("AjarHandler"));
+		let mo = PlayerPawn(players[consoleplayer].mo);
+		if (!mo || !th || !tn || !h) return false;
+		if (!cause) cause = tn.FindCause(41);
+		if (!keeper) keeper = AjarSpecCell.Keeper();
+		if (!w1 || !w2)
+		{
+			let it = ThinkerIterator.Create("AjarBlast");
+			AjarBlast b;
+			while (b = AjarBlast(it.Next())) { if (b.args[0] == 4211) w1 = b; if (b.args[0] == 4212) w2 = b; }
+		}
+		return cause && keeper && w1 && w2;
+	}
+
+	// MAP34 (map34.zs, Map34Test): its specimen's two goes, MODE 3's, a tic of them (o, offY, fightNo set first)
+	void Drive(PlayerPawn mo)
+	{
+		if (!Ready()) return;
+		int t = tic++;
+		if (th.paradox && !paradoxSeen) { paradoxSeen = t; Info(String.Format("the specimen: the universe ended at ot=%d go=%d: %s", th.ot, th.takes.Size(), th.paradoxWhy)); }
+		if (t % 35 == 0)
+			Console.Printf("AJARTEST spec t=%d pos=(%d,%d) go=%d ot=%d selves=%d cause=%d %s W1=%.2f W2=%.2f fired=%d",
+				t, mo.pos.x, mo.pos.y, GoNum(), th.ot, th.GhostsHere(), cause.setting, keeper.starved ? "aside" : keeper.played ? "played" : "real",
+				w1.Opened(), w2.Opened(), keeper.firedRec);
+		TwoGoes(mo, t);
+	}
+
 	// --- pieces of the walks ---------------------------------------------------------------------------------
 	bool Begun()
 	{
 		let mo = players[consoleplayer].mo;
-		return th.goes && th.fight == 1 && cause.setting == 0 && AtHome() && keeper.MouthsShut() && w1.IsShut()
+		return th.goes && th.fight == Fight() && cause.setting == 0 && AtHome() && keeper.MouthsShut() && w1.IsShut()
 			&& w2.IsShut() && mo.FindInventory("Fist") && !mo.FindInventory("Pistol") && mo.CountInv("Clip") == 0;
 	}
 	string BegunWhy()
@@ -217,14 +246,14 @@ class SpecTest : EventHandler
 			mo.FindInventory("Pistol") != null, mo.CountInv("Clip"));
 	}
 	// from just before W1 (H) through it into K NOW, to the doorway, through it, to the valve THEN: true there
-	bool ToValve(Actor mo, int first, int key, Vector2 stand = (976, 4096 + 208))
+	bool ToValve(Actor mo, int first, int key)
 	{
-		if (Leg(first, key) && w1.IsOpen() && To(mo, (750, 300))) Next();
-		Leg2(mo, first + 1, key, (840, 300));
-		Leg2(mo, first + 2, key, (1000, 352));
-		if (Leg(first + 3, key) && (!InThen(mo) ? To(mo, (1100, 352)) : true)) Next();
-		Leg2(mo, first + 4, key, (1000, OFF + 352));
-		if (Leg(first + 5, key) && To(mo, stand)) { mo.angle = 270; Next(); return true; }
+		if (Leg(first, key) && w1.IsOpen() && To(mo, P(750, 300))) Next();
+		Leg2(mo, first + 1, key, P(840, 300));
+		Leg2(mo, first + 2, key, P(1000, 352));
+		if (Leg(first + 3, key) && (!InThen(mo) ? To(mo, P(1100, 352)) : true)) Next();
+		Leg2(mo, first + 4, key, T(1000, 352));
+		if (Leg(first + 5, key) && To(mo, T(976, 208))) { mo.angle = 270; Next(); return true; }
 		return Leg(first + 6, key);
 	}
 	// the throws at T1 and T2 (from atValve), with the checks of starved and fed; then out by K THEN's time door
@@ -256,14 +285,14 @@ class SpecTest : EventHandler
 		if (o == t2 + 10 && checks) Check("w1OpenAgainAtFed", w1.IsOpen(), String.Format("%.2f", w1.Opened()));
 		if (o > t2 + 10)
 		{
-			Leg2(mo, first, key, (912, OFF + 380));
-			if (Leg(first + 1, key)) To(mo, (912, OFF + 520));
+			Leg2(mo, first, key, T(912, 380));
+			if (Leg(first + 1, key)) To(mo, T(912, 520));
 		}
 	}
 	// out of the box to time door 1's side (unseen), and there until `until` (an ot)
 	void OutOfTheBox(Actor mo, int key)
 	{
-		if (Leg(0, key) && th.ot >= 3 && To(mo, (40, 736)))       // (ot 2: the checks that it begins in the box)
+		if (Leg(0, key) && th.ot >= 3 && To(mo, P(40, 736)))       // (ot 2: the checks that it begins in the box)
 		{
 			Check(String.Format("go%dOutOfTheBoxUnseen", GoNum()), th.at == 0 && It() && !It().CheckSight(mo) && !It().target,
 				String.Format("ot %d", th.ot));
@@ -271,31 +300,31 @@ class SpecTest : EventHandler
 		}
 	}
 	// before the cell's mouth, round P2's north side from the west
-	Vector2 ToCell(Actor mo) { if (mo.pos.x < 230) return (248, 864); return (384, 850); }
+	Vector2 ToCell(Actor mo) { if (mo.pos.x - o.x < 230) return P(248, 864); return P(384, 850); }
 	// from time door 1's side through the cell into F (the cell open: starved), to W2's spot; true there
 	bool TheWalk(Actor mo, int first, int key, int t1, int t2)
 	{
-		if (Leg(first, key) && keeper.starved && th.ot > t1 && To(mo, ToCell(mo)) && mo.pos.x > 300) Next();
-		if (Leg(first + 1, key) && To(mo, (384, 1060)))
+		if (Leg(first, key) && keeper.starved && th.ot > t1 && To(mo, ToCell(mo)) && mo.pos.x - o.x > 300) Next();
+		if (Leg(first + 1, key) && To(mo, P(384, 1060)))
 		{
-			Check(String.Format("go%dThroughTheCellBetweenT1andT2", GoNum()), th.ot > t1 && th.ot < t2 && mo.pos.y > 1000,
+			Check(String.Format("go%dThroughTheCellBetweenT1andT2", GoNum()), th.ot > t1 && th.ot < t2 && mo.pos.y - o.y > 1000,
 				String.Format("ot %d, T1 %d, T2 %d", th.ot, t1, t2));
 			Next();
 		}
-		Leg2(mo, first + 2, key, (384, 1432));
+		Leg2(mo, first + 2, key, P(384, 1432));
 		return Leg(first + 3, key) || Leg(first + 4, key);
 	}
 	// at W2's spot: when the record ends the creature wakes and fires; the bait, then out by W2
 	void W2Out(Actor mo, int first, int key)
 	{
-		if (!Leg(first, key)) { if (Leg(first + 1, key) && To(mo, (384, 1800))) Next(); return; }
+		if (!Leg(first, key)) { if (Leg(first + 1, key) && To(mo, P(384, 1800))) Next(); return; }
 		if (keeper.played) { BaitReset(); return; }
 		if (!wokeSeen)
 		{
 			wokeSeen = true;
 			Check("wokeAtTheRecordsEndAndSees", keeper.wakes == 1 && It() && It().target == mo, String.Format("ot %d", th.ot));
 		}
-		if (Bait(mo, (384, 1432), (480, 1432), w2, (288, 1432), true))
+		if (Bait(mo, P(384, 1432), P(480, 1432), w2, P(288, 1432), true))
 		{
 			Check("w2OpenedByItsRocket", w2.blown && w2.bursts == 1, String.Format("ot %d", th.ot));
 			through = true;
@@ -310,7 +339,7 @@ class SpecTest : EventHandler
 		if (g == 1)
 		{
 			if (o == 5) Check("begun", Begun(), BegunWhy());
-			if (Leg(0, key) && Bait(mo, (667, 461), (728, 516), w1, (728, 516)))
+			if (Leg(0, key) && Bait(mo, P(667, 461), P(728, 516), w1, P(728, 516)))
 			{
 				Check("w1OpenedByItsRocket", w1.blown && w1.bursts == 1, String.Format("ot %d", o));
 				opened1 = o;

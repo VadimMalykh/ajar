@@ -626,8 +626,7 @@ map MAP34 "Borrowed Time"
 	nojump
 	nocrouch
 	music = "AJM_GAR2"
-	PrecacheTextures = "BROWN1", "CEIL3_3", "CEIL3_5", "CEIL5_1", "DOOR3", "DOORTRAK", "EXITDOOR", "FLAT20", "FLOOR0_1", "FLOOR4_8", "FLOOR5_1", "FLOOR7_1", "GRAY1", "MIDBARS3", "STARTAN3", "TEKGREN2"
-	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "Map34Exit", "Map34Test"
+	EventHandlers = "AjarThenHandler", "AjarSlowZone", "AjarCrewHud", "Map34Arms", "SpecTest", "RigTest", "EndTest", "Map34Test"
 }
 
 // The Pair door's demo (tools/map_lab.py): MAP=LAB ./run.sh
@@ -1361,4 +1360,11 @@ DoomEdNums
 	20462 = AjarEndRevenant           // ... Doom's revenant, standing where it is put (speed 0), caged behind a screen
 	20463 = AjarEndMark               // ... a latch's letter painted large on a wall (A, B, C), or an arrow
 	20464 = AjarEndCyber              // ... Doom's Cyberdemon that fires whenever it has him in sight (no skipped beats)
+}
+
+DoomEdNums
+{
+	20470 = Map34ArmsShelf            // MAP34 (map34.zs): a place on the hatch's shelf behind the start, showing a weapon he carried
+	20471 = Map34ArmsRack             // ... a place on the rack in the way out: the same, and passing it gives his arms back
+	20472 = Map34ArmsPlate            // ... the plate TEST WING. NO ARMS PAST THIS DOOR.
 }
