@@ -15,6 +15,22 @@ two signs in the lettering of MAP22's shop signs (gfx_square.fascia: 5 by 5 capi
                     (a later stage draws them), over a stone lintel.
   textures/AJ29GW   the gangway raised on end, 128 by 256 (its face 128 long): chequer plate between two side stringers
                     with their folded handrail posts, the hinge along its foot, the hoist's eye at its head.
+
+The morning (stage 1: src/zscript/map29.zs):
+  sprites AJ2A, AJ2B  a street clock's face, the night lab's (gfx_night.clock "going": the dial lit from inside, its
+                    glow on the wall), one frame for each minute of STEPS: AJ2A A..Z the first 26, AJ2B A.. the rest
+  sprites AJ2C, AJ2D  the same faces without the glow, a brass rim: the lobby's clock, laid over the painted dial of AJ29CK
+  sprites AJ2EA0    a bar of the gate, fallen (a flat sprite on the ground)
+  textures/AJ29TL   the plate beside the strongroom door, 128 by 336 (MAP01's hall wall, as AJ29CK): a brass plate at eye
+                    height (52..24 over the floor, on the dado), TIME LOCK / OPENS 11.45
+  textures/AJ29NT   door 4's back wall once the clocked door hangs there, 64 by 96: the same stop at night forty years on
+                    (a dark sky, the stop's post and its clock, a lamp, dim)
+  textures/AJ29BO   a door of bus 10 with its blind up, 64 by 96 (an upper, from the lintel down): the dark bus inside
+  textures/AJ29FA   the first-aid post on the forecourt's west wall, 64 by 640 (MAP08's houses, AJ8XS, laid from the sky's
+                    edge at 512): a brick pier instead of the shop's shutter, the FIRST AID plate on the shutter's box over
+                    the niche (its mouth 40..120 over the ground)
+  textures/AJ29SP   the dock's opened crate, its face 64 by 48: planks (as AJWOOD), SPORTING / DEPT stencilled
+  flats/AJ29CO      the same crate opened, from above: straw and paper in it, the lid gone
 """
 import random
 
@@ -22,6 +38,12 @@ import gfx
 from gfx import Img, shade, text, DIGITS
 
 DIGITS.setdefault("X", ("10001", "01010", "00100", "01010", "10001"))     # as gfx_cinema's
+DIGITS.setdefault("K", ("10001", "10010", "11100", "10010", "10001"))
+DIGITS.setdefault(".", ("000", "000", "000", "000", "010"))
+
+# The minutes a clock of the morning shows, in order (src/zscript/map29.zs Map29.MinuteOf): 23.50, the night's, then
+# from 0.00 to 11.45 every quarter of an hour, the wait on the bench
+STEPS = [23 * 60 + 50] + [15 * k for k in range(48)]
 
 STONE = (176, 168, 152)
 GRANITE = (104, 102, 104)
@@ -102,6 +124,92 @@ def leaves(im, x0, y0, w, h, seed):
     im.frame(x0, y0, x0 + w, y0 + h, shade(OAK, 0.45), 2)
 
 
+def wood(w, h, seed):
+    """Planks as AJWOOD (gfx.furniture), w by h."""
+    im = Img(w, h, (122, 86, 54))
+    for x in range(4, w, 9):
+        im.rect(x, 0, x + 1, h, (104, 72, 44))
+    im.noise(5, seed)
+    return im
+
+
+def indoor_face(v):
+    """The lobby's clock at minute v: the night lab's face without its glow, a brass rim."""
+    import gfx_clock
+    im = Img(40, 40, (0, 0, 0, 0))
+    gfx_clock.face(im, 19.5, 19.5, 16, (150, 118, 50), (240, 236, 222), (30, 28, 26), hm=(v // 60, v % 60), rim_w=2,
+                   marks="bars", boss=(200, 40, 30))
+    return im
+
+
+def night_stop():
+    """Door 4's back wall when the clocked door hangs there: the same stop at night forty years on, seen through it."""
+    im = Img(64, 96, (10, 12, 24))
+    for y in range(72):                                                # the sky, darker overhead
+        f = y / 72
+        im.rect(0, y, 64, y + 1, (int(8 + 14 * f), int(10 + 16 * f), int(22 + 26 * f)))
+    rnd = random.Random(2951)
+    for _ in range(14):                                                # stars
+        im.set(rnd.randrange(64), rnd.randrange(44), (150, 150, 170))
+    im.rect(0, 58, 64, 72, (20, 20, 26))                               # the houses across the square, unlit
+    for x in (6, 22, 44):
+        im.rect(x, 62, x + 5, 66, (54, 46, 30))                        # one window still lit
+    im.rect(0, 72, 64, 96, (34, 34, 38))                               # the ground, wet and dim
+    for y in range(72, 96, 3):
+        im.rect(0, y, 64, y + 1, (30, 30, 34))
+    im.rect(14, 22, 16, 92, (52, 54, 58))                              # the lamp's standard
+    im.rect(10, 20, 20, 23, (60, 62, 66))
+    im.disc(15, 18, 7, (58, 54, 42))                                   # its glow
+    im.disc(15, 18, 3, (250, 220, 150))
+    im.rect(4, 86, 27, 92, (46, 44, 40))                               # its pool on the ground
+    im.rect(44, 34, 46, 94, (40, 42, 46))                              # the stop's post and its clock, stopped
+    im.disc(45, 32, 6, (40, 42, 46))
+    im.disc(45, 32, 5, (150, 146, 124))
+    im.rect(45, 28, 46, 32, (30, 28, 26))
+    im.rect(45, 32, 48, 33, (30, 28, 26))
+    im.rect(40, 40, 50, 48, (70, 60, 40))                              # its route plate
+    im.noise(3, 2952)
+    return im
+
+
+def blind_up():
+    """A door of bus 10 with its blind up: the dark inside of the bus, seat backs against the far windows."""
+    im = Img(64, 96, (16, 16, 20))
+    im.rect(0, 0, 64, 4, (54, 56, 60))                                 # the blind rolled up under the lintel
+    im.rect(0, 4, 64, 6, (30, 30, 34))
+    im.rect(4, 14, 60, 46, (28, 32, 42))                               # the far windows, dark sky
+    for x in (4, 31, 58):
+        im.rect(x, 14, x + 2, 46, (14, 14, 18))
+    for x in (8, 36):                                                  # seat backs
+        im.rect(x, 40, x + 20, 62, (40, 30, 28))
+        im.rect(x, 40, x + 20, 42, (58, 44, 40))
+    im.rect(0, 84, 64, 96, (24, 24, 28))                               # the floor
+    im.noise(3, 2953)
+    return im
+
+
+def first_aid():
+    """MAP08's houses (AJ8XS) with a brick pier where the shop's fascia and shutter are, the FIRST AID plate on the
+    roll shutter's box over the niche (rows 392..472, 120..40 over the ground: map_secondfix.AID)."""
+    import gfx_store
+    im = gfx_store.street(False)
+    c = (74, 62, 62)
+    brick = gfx_store.th.brick(64, 640, c, shade(c, 0.6), 2961)
+    brick.noise(5, 2962)
+    for y in range(352, 512):
+        for x in range(64):
+            im.px[y * 64 + x] = list(brick.px[y * 64 + x])
+    im.rect(0, 376, 64, 392, (96, 98, 104))                            # the roll shutter's box
+    im.rect(0, 376, 64, 377, (140, 142, 150))
+    im.rect(0, 391, 64, 392, (50, 52, 56))
+    im.rect(4, 378, 60, 390, (236, 232, 222))                          # the plate
+    im.frame(4, 378, 60, 390, (176, 30, 26))
+    text(im, "FIRST AID", 32 - (9 * 6 - 1) // 2, 381, (176, 30, 26), 1)
+    im.rect(0, 392, 2, 472, shade(c, 0.5))                             # the niche's reveal
+    im.rect(62, 392, 64, 472, shade(c, 0.5))
+    return im
+
+
 def make(out):
     out["textures/AJ29SF.png"] = front().png()
     out["textures/AJ29S1.png"] = sign(["SAFE DEPOSIT"], 128, BLACK, GILT, 2911).png()
@@ -160,3 +268,54 @@ def make(out):
     im.disc(64, 10, 3, steel)
     im.noise(5, 2941)
     out["textures/AJ29GW.png"] = im.png()
+
+    # --- the morning (stage 1) -------------------------------------------------------------------------------------
+    import gfx_night as GN
+    for k, v in enumerate(STEPS):
+        a, b = ("AJ2A", "AJ2C") if k < 26 else ("AJ2B", "AJ2D")
+        L = chr(65 + k % 26)
+        out[f"sprites/{a}{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
+        out[f"sprites/{b}{L}0.png"] = indoor_face(v).png(grab=(20, 40))
+
+    im = hall(336)                                                     # TIME LOCK / OPENS 11.45, at eye height
+    plate = (182, 150, 78)
+    y0 = 284                                                           # 52..24 over the floor, on the dado
+    im.rect(23, y0 - 1, 105, y0 + 29, (60, 46, 30))
+    im.rect(24, y0, 104, y0 + 28, plate)
+    im.rect(24, y0, 104, y0 + 1, shade(plate, 1.25))
+    im.rect(24, y0 + 27, 104, y0 + 28, shade(plate, 0.6))
+    for x, y in ((27, y0 + 3), (100, y0 + 3), (27, y0 + 24), (100, y0 + 24)):
+        im.disc(x, y, 1, shade(plate, 0.55))
+    text(im, "TIME LOCK", 64 - (9 * 6 - 1) // 2, y0 + 5, (40, 30, 20), 1)
+    text(im, "OPENS 11.45", 64 - (11 * 6 - 1) // 2, y0 + 17, (40, 30, 20), 1)
+    out["textures/AJ29TL.png"] = im.png()
+
+    out["textures/AJ29NT.png"] = night_stop().png()
+    out["textures/AJ29BO.png"] = blind_up().png()
+    out["textures/AJ29FA.png"] = first_aid().png()
+
+    im = wood(64, 48, 2971)                                            # the consignment's crate
+    im.rect(0, 0, 64, 3, (84, 58, 34))
+    im.rect(0, 45, 64, 48, (84, 58, 34))
+    for x in (0, 61):
+        im.rect(x, 0, x + 3, 48, (96, 66, 40))
+    ink = (34, 28, 24)
+    text(im, "SPORTING", 32 - (8 * 6 - 1) // 2, 14, ink, 1)
+    text(im, "DEPT", 32 - (4 * 6 - 1) // 2, 24, ink, 1)
+    out["textures/AJ29SP.png"] = im.png()
+    im = Img(64, 64, (176, 150, 92))                                   # opened: straw, a sheet of paper, the planks' edges
+    rnd = random.Random(2972)
+    for _ in range(260):
+        x, y = rnd.randrange(64), rnd.randrange(64)
+        im.rect(x, y, x + rnd.randint(2, 6), y + 1, shade((176, 150, 92), rnd.uniform(0.6, 1.25)))
+    im.rect(10, 34, 30, 50, (226, 222, 206))
+    im.rect(0, 0, 64, 3, (122, 86, 54))
+    im.rect(0, 0, 3, 64, (122, 86, 54))
+    out["flats/AJ29CO.png"] = im.png()
+
+    im = Img(64, 8, (0, 0, 0, 0))                                      # a bar of the gate, fallen
+    im.rect(0, 2, 64, 6, (40, 40, 44))
+    im.rect(0, 2, 64, 3, (84, 84, 90))
+    for x in (6, 30, 56):
+        im.rect(x, 1, x + 3, 7, (60, 44, 34))
+    out["sprites/AJ2EA0.png"] = im.png(grab=(32, 4))

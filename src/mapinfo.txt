@@ -1246,7 +1246,16 @@ map MAP29 "Second Fix"
 	nojump
 	nocrouch
 	music = "AJM_ENS4"                 // the night of the 13th, as MAP28's (map28.zs NIGHT_MUSIC)
-	EventHandlers = "Map29Test"        // STAGE 0: the ground; the test's views and walks only (map29test.zs)
+	EventHandlers = "Map29", "Map29Test"      // the morning (map29.zs, stage 1); the tests (map29test.zs)
+}
+
+// MAP29 "Second Fix", stage 1: the morning (map29.zs; tools/map_secondfix.py, THE MORNING). 20570..20579 are MAP29's.
+DoomEdNums
+{
+	20570 = Map29Clock                // a clock at 23.50 until the wait, then 11.45 (args[0] 0 lit, 1 the lobby's; args[1] size %)
+	20571 = Map29Bench                // the bench: USE to wait for the morning
+	20572 = Map29Voice                // the strongroom door's words while the time lock holds it
+	20573 = Map29Leaf                 // the clocked door's leaf in door 4, shown at the turn
 }
 
 DoomEdNums

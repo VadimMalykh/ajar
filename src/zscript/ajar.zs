@@ -568,7 +568,8 @@ class AjarHandler : EventHandler
 	// setting args[4] % 16 (then.zs). 64, MAP22's turn: the two times first joined (then.zs, JoinedDue); one
 	// with args[4] 1..4 carries that room key (map22.zs, AjarKeyBearer). 65, the two room keys args[4] names
 	// both in hand (34: keys 3 and 4). 66, MAP20's: a door first hangs in the frame args[4] or in the other brass
-	// frame of its night room (ajarmap.way_pair): a leaf of a Pair, not any door (PairLeafIn).
+	// frame of its night room (ajarmap.way_pair): a leaf of a Pair, not any door (PairLeafIn). 67 and 68 MAP25's
+	// (below). 69, MAP29's turn: the morning has come and the clocked door hangs in door 4 (map29.zs, CompanyDue).
 	// args[3], if set: it holds back until the player is
 	// within that distance of it and in sight of it. args[1]
 	// is the monster's Doom editor number. It comes in a flash where the thing stands, a moment
@@ -613,6 +614,7 @@ class AjarHandler : EventHandler
 	}
 
 	int ambushHid[50], ambushShown[50];      // by cause: ambushers that came unseen (UnseenJoin), and seen
+	bool keepAmbushers;                      // (a test that wants to see them: they stay and fight, as in play)
 
 	void AmbushTick(PlayerPawn mo)
 	{
@@ -660,6 +662,10 @@ class AjarHandler : EventHandler
 				{
 					if (!AjarLedger.Arrived()) continue;
 				}
+				else if (g == 69)                               // MAP29: the turn, its company out of door 4 (map29.zs)
+				{
+					if (!Map29.CompanyDue()) continue;
+				}
 				else if (g == 50)                               // MAP18: the first lap a pulse has made (clock.zs)
 				{
 					if (!delayFirstLap) continue;
@@ -705,7 +711,7 @@ class AjarHandler : EventHandler
 				// the tests kill it themselves, to see the key given
 				Console.Printf("AJARTEST ambusher=%s cause=%d unseen=%d bears=%d", m.GetClassName(), g, hid, a.args[4]);
 			}
-			else if (CVar.GetCVar("ajar_autotest").GetInt())
+			else if (CVar.GetCVar("ajar_autotest").GetInt() && !keepAmbushers)
 			{
 				// a scripted walkthrough: it came, which is all the test wants
 				// to know, and it must not stand in the walker's way

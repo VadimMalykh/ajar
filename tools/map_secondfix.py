@@ -81,8 +81,14 @@ Night and day: every sector under the open sky has OUTDOOR_TAG (or it among its 
 the street's, the square's, the dock's, the yard's) has the thing id LAMP_TID. Sky AJ7SKY, music AJM_ENS4
 (src/mapinfo.txt), the night's light as MAP28's square (144, the lamps' pools as MAP10's).
 
-Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squeezes); sector tags OUTDOOR_TAG 2990,
-VAULT_DOOR_TAG 2992; thing id LAMP_TID 2991. No PUZZLE in this stage.
+Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squeezes), DOOR4_BACK 2993, GATE_ID 2994;
+sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992; thing ids LAMP_TID 2991, BENCH_TID 2995, VOICE_TID 2996. No PUZZLE yet.
+
+Stage 1, the morning (THE MORNING below; src/zscript/map29.zs): VIOLET leans in the vault behind the time lock; three
+clocks stand at 23.50; USE at the bench twice and the night goes in ten seconds (the light up to MAP22's day, its sky,
+the clocks' hands, the lamps out, bus 10's blinds up); at 11.45 the strongroom door opens and the clocked door is hung
+in door 4 (the turn); two seconds on the gate comes down and the first of three waves walks out of the bus. Taking
+VIOLET brings MAP01's own company at MAP01's places and more on the way back.
 """
 import ajarmap
 from ajarmap import VIOLET
@@ -360,6 +366,8 @@ SD = (2496, -2880)                      # MAP01's (0, 0) here
 SD_FRONT = 2480                         # the safe deposit's stone front (its hall's west wall is at SD[0])
 SD_N = SD[1] + 832                      # the north end of its frontage (the gallery's north wall)
 PORCH = (2400, SD[1] + 48, SD_FRONT, SD[1] + 272)
+CLOCK_POST = (2360, 40, 2376, 56)       # the street clock's post by the gate's east end (stage 1: THE MORNING)
+CLOCK_POST_H = 112
 
 
 def sdp(x, y):
@@ -371,7 +379,8 @@ def street():
     box = (WF, FORE_S, EF, FENCE_Y)
     s, b, e1, e2 = BENCH["seat"], BENCH["back"], *BENCH["ends"]
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
-        (s, dict(SEAT, floor=16)), (b, dict(SEAT, floor=44)), (e1, dict(SEAT, floor=28)), (e2, dict(SEAT, floor=28))],
+        (s, dict(SEAT, floor=16)), (b, dict(SEAT, floor=44)), (e1, dict(SEAT, floor=28)), (e2, dict(SEAT, floor=28)),
+        (CLOCK_POST, dict(floor=CLOCK_POST_H, ftex="AJTRIMF", side="AJSTEEL"))],
         floor=0, light=LT, ftex=SLABS, wall=HOUSES_W, **OPEN)
     # the street: pavements (floor 8, kerbs) and the carriageway
     box = (WF, STREET_S, EF, FORE_S)
@@ -731,6 +740,99 @@ def safe_deposit():
 
 
 safe_deposit()
+
+
+# =================================================================================================================
+# THE MORNING (stage 1; src/zscript/map29.zs, the level's handler Map29): VIOLET in the vault behind the time lock, the
+# three clocks at 23.50, the bench where the player waits for the morning, the plate and the strongroom door's words,
+# door 4 where the clocked door is hung at the turn, the gate that comes down, the company, and what lies about in the
+# peace. Nothing of it moves before the wait; no monster is in the level before the turn (only ambushers).
+# =================================================================================================================
+CLOCK_T, BENCH_T, VOICE_T, LEAF_T = 20570, 20571, 20572, 20573      # map29.zs: Map29Clock, Map29Bench, Map29Voice, Map29Leaf
+BENCH_TID, VOICE_TID = 2995, 2996       # the bench's and the strongroom door's things (Thing_Activate from their lines)
+DOOR4_BACK, GATE_ID = 2993, 2994        # line ids: door 4's back wall (the night picture at the turn), the gate
+TURN = 69                               # the ambushers' cause: the turn (ajar.zs AmbushTick: Map29.CompanyDue)
+TIME_LOCK, NIGHT_STOP, AID_TEX = "AJ29TL", "AJ29NT", "AJ29FA"
+CRATE_FACE, CRATE_TOP = "AJ29SP", "AJ29CO"
+AID = ((WF, -144), (WF, -80))           # the first-aid post: a niche in the forecourt's west wall, its mouth 40..120 high
+CRATE = (1792, -784, 1856, -688)        # MAP08's crate by the dock's south wall: the consignment, opened
+USE = dict(special=130, playeruse=True, playeruseback=True, repeatspecial=True)   # used from either side
+# the clocks: (x, y, angle, height over the floor, args (0 lit, 1 the lobby's), size in per cent)
+CLOCKS = [(2368, CLOCK_POST[1] - 1, 270, CLOCK_POST_H, 0, 125),        # the street clock on its post at the gate
+          (*P(1279, 320), 180, 192, 1, 240),                            # over the strongroom door, on AJ29CK's dial
+          (PORCH[0] - 1, PORCH[1] + 184, 180, 126, 0, 80)]              # the safe deposit's, on the porch beside the sign
+# the turn's company: three waves out of door 4, in front of it, walking for the gate (after: seconds, AjarAmbush args[2])
+WAVE_SPOTS = [(x, y) for y in (640, 560, 480) for x in (2128, 2208, 2288)]      # 80 apart, the bus 64 behind
+WAVES = [(0, [(3001, 4), (9, 3), (3004, 2)]),          # imps, shotgun zombies, zombiemen: 2 s after the turn
+         (18, [(3002, 3), (3001, 2), (69, 1)]),        # demons, imps, a hell knight: 20 s
+         (43, [(3005, 2), (65, 2)])]                   # cacodemons, chaingunners: 45 s
+# VIOLET's company (cause 10 + VIOLET, near): MAP01's own at MAP01's places, forty years early, then the way back
+CAST = [(3004, P(540, 470), 180, 640), (3004, P(600, 170), 180, 640),   # the hall's two zombies
+        (3002, P(896, 180), 90, 448),                                   # the demon in the well
+        (3001, P(1160, 150), 180, 512),                                 # the imp on the lobby (MAP01's ledge)
+        (3001, P(610, 740), 270, 800)]                                  # the imp on the gallery
+BACK = [(9, (1008, -1000), 90, 512), (9, (1008, -460), 270, 512), (3001, (1008, -820), 90, 512),  # the fitting shop:
+        # its east aisle by the rack, seen from the dock's doorway (behind a bench an ambusher sees nobody: 32 high)
+        (65, (1500, -640), 0, 640), (3001, (1300, -720), 0, 640),                             # the dock
+        (3006, (2900, -1560), 270, 640), (3006, (3200, -1660), 270, 640),                     # the roofs
+        (3001, (3100, -700), 180, 640), (3001, (3500, -1000), 180, 640), (3001, (3900, -600), 180, 640),   # the yard
+        (66, (2224, -480), 270, 640), (3002, (2160, -560), 270, 640), (3002, (2288, -560), 270, 640)]     # the street
+# what lies about in the peace: (kind, x, y)
+SUPPLIES = [(2001, 1776, -656), (2002, 1840, -652), (2049, 1896, -656), (2049, 1904, -612),   # the consignment
+            (2048, 1768, -612), (2048, 1832, -608),
+            (2012, 1920, -736),                                         # the dock's medikit
+            (2012, WF - 16, -124), (2012, WF - 16, -100),               # the first-aid post by the bench
+            (2011, *P(48, 96)), (2011, *P(48, 160)),                    # the hall, by the great doors
+            (2012, *P(1582, 250)), (2008, *P(1582, 390)),               # the vault: MAP01's (2270, 90), (2270, 230)
+            (2049, 3170, -1712),                                        # the roofs, by the lantern's stair
+            (2018, *P(1152, 496))]                                      # the lobby, by the fitters' rack
+
+
+def morning():
+    ajarmap.door(m, VIOLET, VIOLET_LEANS["x"], VIOLET_LEANS["y"], angle=VIOLET_LEANS["angle"])
+    # the bench: USE at its front (the gate's side) or its back
+    s, b = BENCH["seat"], BENCH["back"]
+    m.line((BENCH["ends"][0][0], s[3]), (BENCH["ends"][1][2], s[3]), args=(BENCH_TID,), **USE)
+    m.line((b[0], b[1]), (b[2], b[1]), args=(BENCH_TID,), **USE)
+    m.thing(BENCH["x"], BENCH["y"], BENCH_T, id=BENCH_TID, angle=90)
+    # the clocks
+    for x, y, a, z, kind, size in CLOCKS:
+        m.thing(x, y, CLOCK_T, angle=a, height=z, args=(kind, size))
+    # the strongroom door: its plate, its words while shut
+    cut_line(P(1280, 384), P(1280, 512), mid=TIME_LOCK, exact=True)
+    m.line(*VAULT_DOOR, args=(VOICE_TID,), **USE)
+    m.thing(*P(1288, 320), VOICE_T, id=VOICE_TID)
+    # door 4: its back wall (the night picture at the turn), the clocked door's leaf (shown at the turn), open 120 degrees
+    a, b = DOOR4
+    m.line((a[0], a[1] + 16), (b[0], b[1] + 16), id=DOOR4_BACK)
+    hinge = min(a, b)
+    m.thing(hinge[0] - 16, hinge[1] - 28, LEAF_T, angle=330)
+    m.line(*GATE, id=GATE_ID)
+    # the first-aid post: a niche 32 deep, its shutter up, the FIRST AID plate on the pier over it (AJ29FA)
+    (x, y1), (_, y2) = AID
+    m.sector(rect(x - 32, y1, x, y2), floor=40, ceil=120, light=LT - 16, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    m.cut(*AID)
+    m.line(*AID, upper=AID_TEX, lower=AID_TEX, dontpegtop=True, dontpegbottom=True, exact=True)
+    # the consignment: MAP08's crate by the dock's south wall, opened, stencilled
+    x1, y1, x2, y2 = CRATE
+    for i, poly in enumerate(m.polys):
+        if m.sectors[i]["floor"] == 48 and all(x1 <= v[0] <= x2 and y1 <= v[1] <= y2 for v in poly):
+            m.sectors[i]["ftex"] = CRATE_TOP
+    m.line((x1, y2), (x2, y2), lower=CRATE_FACE)
+    # the company
+    k = 0
+    for after, kinds in WAVES:
+        k = 0
+        for kind, n in kinds:
+            ajarmap.ambush(m, TURN, kind, *WAVE_SPOTS[k:k + n], angle=270, after=after)
+            k += n
+    for kind, p, ang, near in CAST + BACK:
+        ajarmap.ambush(m, 10 + VIOLET, kind, p, angle=ang, near=near)
+    for kind, x, y in SUPPLIES:
+        m.thing(x, y, kind)
+
+
+morning()
 
 
 # =================================================================================================================
