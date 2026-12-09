@@ -1370,3 +1370,38 @@ DoomEdNums
 	20471 = Map34ArmsRack             // ... a place on the rack in the way out: the same, and passing it gives his arms back
 	20472 = Map34ArmsPlate            // ... the plate TEST WING. NO ARMS PAST THIS DOOR.
 }
+
+// The return wall lab (tools/map_uturn.py; src/zscript/uturn.zs rule N, the levers and the words, uturntest.zs the
+// tests; PLAN.md, "The return wall lab (built 2026-12-09)"): both leaves of a Pair in two frames side by side in one
+// wall: what goes in by one comes out of the other, heading back. MAP=UTURN ./run.sh; MAP=UTURN MODE=1..5 tools/smoke.sh.
+map UTURN "Ajar: the return wall lab"
+{
+	next = "UTURN"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "UturnRule", "UturnTest"
+}
+
+// The Trio lab (tools/map_trio.py; src/zscript/trio.zs the door, triotest.zs the tests; PLAN.md, "The Trio lab (built
+// 2026-12-09)"): three leaves of BLACK, I, II and III, each opening one way onto the frame of another; rule A (the
+// ring) and rule B (the next that hangs), flipped by a lever on the loft's face (the tests: +set ajar_trio_rule 1).
+// MAP=TRIO ./run.sh; MAP=TRIO MODE=1..5 tools/smoke.sh.
+map TRIO "Ajar: the Trio lab"
+{
+	next = "TRIO"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "TrioTest"
+}
+
+DoomEdNums
+{
+	20600 = UturnLever                // the return wall lab (uturn.zs): a lever's work (args[0] 1 the company's shutter, 2 rule N on / off)
+	20620 = AjarTrioLever             // the Trio lab (trio.zs): the rule's lever, flips rule A and rule B
+}

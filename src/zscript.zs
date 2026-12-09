@@ -128,3 +128,7 @@ version "4.10"
 #include "zscript/rigtest.zs"
 #include "zscript/end.zs"                 // the end room lab (map END): the door of three latches (spec.zs's blast plate made general)
 #include "zscript/endtest.zs"
+#include "zscript/uturn.zs"               // the return wall lab (map UTURN): rule N (a shot through a door is nobody's), the levers, its words
+#include "zscript/uturntest.zs"
+#include "zscript/trio.zs"                // the Trio lab (map TRIO): three leaves, each onto another, one way
+#include "zscript/triotest.zs"
