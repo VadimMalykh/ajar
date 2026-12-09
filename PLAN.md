@@ -657,8 +657,12 @@ MAP34 now owes, each struck by the task that builds it:
   ./run.sh`, `MAP=SLOW ./run.sh`, `MAP=CREW ./run.sh`. Checked by script only: **not played by Vadim**, and the
   slow hall's feel (its motion, its sounds, whether it reads as slow) is his to judge.
 - **A: the three rooms designed in full, each with its model** (the least number of goes, each trick needed). The
-  specimen: the lab's room, with its one-body search. The rig and the end: "MAP34: the rig and the end, as to be
-  built", each first as a map of its own (RIG, END).
+  specimen: the lab's room, with its one-body search. ~~The rig and the end: "MAP34: the rig and the end, as to be
+  built", each first as a map of its own (RIG, END).~~ Built 2026-12-09 ("The rig lab", "The end room lab", each
+  "built 2026-12-09", at the end): `MAP=RIG ./run.sh`, `MAP=END ./run.sh`. The rig's model: tools/puzzle34.py (the
+  least crew is 4 on the built map's walks). The end's latches hold 12 seconds; its Cyberdemon fires on time and
+  its Revenant's missile always follows (both the session's changes to Doom's monsters, for the room not to turn
+  on luck). Checked by script only: **not played by Vadim**.
 - **A: the new version**: rooms 2 and 3 as they are, then the specimen, the manned room, the slow hall as the end;
   the credit rooms, the found door's room and the fight out; no weapons in the level (taken at its door, given
   back at its way out).
