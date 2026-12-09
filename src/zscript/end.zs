@@ -70,7 +70,9 @@ class AjarEndDoor : AjarShutter
 	{
 		static const string words[] = { "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
 			"ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty" };
-		return n >= 0 && n <= 20 ? words[n] : String.Format("%d", n);
+		if (n >= 0 && n <= 20) return words[n];
+		if (n > 20 && n < 30) return "twenty-" .. words[n - 20];
+		return String.Format("%d", n);
 	}
 	string Words()
 	{

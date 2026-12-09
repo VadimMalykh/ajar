@@ -24,7 +24,7 @@ class EndTest : EventHandler
 	const TAG_C = 4613;
 	const REDF = 102;
 	const SLIDE = 9.67;         // how far the player slides once let go, a unit of speed (Doom's friction 0.90625)
-	const TRY_TIME = 700;       // MODE 4: the latches' time for the runs (tics; 0: the map's)
+	const TRY_TIME = 0;         // MODE 4: the latches' time for the runs (tics; 0: the map's)
 
 	int tic, cur, tt, checks, fails;
 	AjarHandler h;
@@ -632,14 +632,15 @@ class EndTest : EventHandler
 	// are stepped from (Aside) wherever he is. No god mode.
 	const RUNS = 10;
 	const LEAD = 150;
-	const NEAR = 44;
+	const NEAR = 56;            // (a slowed missile moves 10 at a time, one tic in four: from 56 it is three steps from him;
+	                            // farther, it has time to turn after him and misses B)
 	// where he stands to draw a rocket into RED and onto A: on the Cyberdemon's line through the frame's mouth (or A),
 	// 140 short of the east wall (nearer, a missile that follows him bursts on the wall, and the rockets that burst there
 	// hurt him)
 	// (RED: (1140, 112); A: (1140, 256))
 	const ROW = 360;            // where he stands in the Revenant's lane to fetch its missile (near enough that it fires often:
 	                            // Doom's revenant fires the less the farther he is)
-	const RUN_LIMIT = 35 * 240;
+	const RUN_LIMIT = 35 * 360;
 	int run, rp, rpAt, runAt;
 	int okRuns;
 	Actor tr;                   // the Revenant's missile watched now
@@ -739,7 +740,11 @@ class EndTest : EventHandler
 			// not before it is out of the screen's slot: a missile that turns after him there bursts on the slot's side
 			if (tr && tr.bMissile && tr.pos.y > 480 && RSince() < 35 * 15) { MoveTo(mo, lineAt, WALKKEY, 6); stage6 = 0; stage6At = level.maptime; break; }
 			if (!tr || !tr.bMissile) { Again(String.Format("the missile that followed burst at %s, %s (led away)", Where(tr), trLast)); break; }
-			if (MoveTo(mo, (1140, 112), RUNKEY, 8)) { SetRp(7); arriveAt = level.maptime; trFrom = spawned.Size(); }
+			// the long way round, west first (to x 300, the hall's middle) and back east: it follows him the longer way
+			// and turns round in the open (turning after him it swings about 136 to the side: from y 250 it clears the
+			// south wall, from y 150 it does not), so he has time before RED and before A
+			if (stage6 == 0) { Route(300, 250, 1140, 112); stage6 = 1; }
+			if (Follow(mo, RUNKEY)) { SetRp(7); arriveAt = level.maptime; trFrom = spawned.Size(); }
 			break;
 		case 7:         // until a rocket is fired at him there
 		case 9:         // ... before A, until the next is
@@ -768,6 +773,16 @@ class EndTest : EventHandler
 				kites++;
 				if (debugAside) Info(String.Format("kite at %d: him (%.0f,%.0f), the missile (%.0f,%.0f) angle %.0f; to (%.0f,%.0f)", level.maptime, mo.pos.x, mo.pos.y, tr.pos.x, tr.pos.y, tr.angle, kiteTo.x, kiteTo.y));
 				break;
+			}
+			// back to the spot, but not past it: while the way back runs near it, he waits where he is
+			{
+				Vector2 spot = rp == 7 ? (1140, 112) : (1140, 256), w = spot - mo.pos.xy;
+				double wl = w.Length();
+				if (wl > 24)
+				{
+					double t = clamp(((tr.pos.xy - mo.pos.xy) dot w) / (wl * wl), 0, 1);
+					if ((mo.pos.xy + w * t - tr.pos.xy).Length() < 110) { Keys(); break; }
+				}
 			}
 			// back on the spot first if a rocket put him off it: what is fired before he stands there does not count
 			if (!MoveTo(mo, rp == 7 ? (1140, 112) : (1140, 256), RUNKEY, 10)) { arriveAt = level.maptime; trFrom = spawned.Size(); break; }
@@ -825,7 +840,7 @@ class EndTest : EventHandler
 	}
 	void Fetch(Actor mo)
 	{
-		if (level.maptime - fetchAt > 35 * 75) { Fail(String.Format("no missile that follows in 75 s (%d fired)", homeTries)); return; }
+		if (level.maptime - fetchAt > 35 * 120) { Fail(String.Format("no missile that follows in 120 s (%d fired)", homeTries)); return; }
 		if (tr && !tr.bMissile) tr = null;
 		if (!tr)
 		{
@@ -847,6 +862,19 @@ class EndTest : EventHandler
 				}
 			}
 		}
+		// stepped aside of its line, he watches it: one that follows turns towards him (looked at before he steps aside
+		// from missiles: one that follows comes at him, and he would step aside from it unseen). One out of the slot
+		// only, and not one that has come down level with him already: it would turn round on him.
+		if (tr && tr.pos.y <= 524 && abs(Actor.deltaangle(trAng, tr.angle)) > 2 && tr.pos.y > mo.pos.y + 40)
+		{
+			homerAt = level.maptime;
+			ignore = tr;
+			Keys();
+			stage6 = 0;
+			stage6At = level.maptime;
+			SetRp(6);
+			return;
+		}
 		if (Aside(mo, 45, (640, ROW))) return;
 		if (!tr)
 		{
@@ -856,24 +884,12 @@ class EndTest : EventHandler
 		}
 		// on its line while it is in the screen's slot (one that turned after him there would burst on the slot's side),
 		// then aside of it
-		if (tr.pos.y > 500)
+		if (tr.pos.y > 524)
 		{
 			// (not into the way of another still flying)
 			if (ThreatAt(lineAt, REACH + 8) > 60) MoveTo(mo, lineAt, WALKKEY, 6); else Keys();
 			if (fwd == 0) mo.angle = 90;
 			trAng = tr.angle;
-			return;
-		}
-		// stepped aside of its line, he watches it: one that follows turns towards him
-		// (one that has come down level with him already is let go: it would turn round on him)
-		if (abs(Actor.deltaangle(trAng, tr.angle)) > 2 && tr.pos.y > mo.pos.y + 60)
-		{
-			homerAt = level.maptime;
-			ignore = tr;
-			Keys();
-			stage6 = 0;
-			stage6At = level.maptime;
-			SetRp(6);
 			return;
 		}
 		if (tr.pos.y > mo.pos.y - 40) { MoveTo(mo, stepTo, RUNKEY, 6); if (fwd == 0) mo.angle = 90; return; }

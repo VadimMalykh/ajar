@@ -43,7 +43,8 @@ from udmf import Map, rect
 
 ZONE_COLOR = 0xB4C8FF           # the zone's tint (as SLOW)
 SEALED_COLOR = 0xE8DCC8         # the sealed room: warm, out of the zone
-LATCH_TIME = 12 * 35            # tics a latch stays blown after its last blast (settled from MODE 4: PLAN.md)
+LATCH_TIME = 21 * 35            # tics a latch stays blown after its last blast (settled from MODE 4: PLAN.md, "The end
+                                # room lab": 1.5 times the longest of the scripted solution's ten spans, 13.8 s)
 SLOW_T = 20430                  # AjarSlow (slow.zs): the zone (args tag, factor)
 BLAST_T = 20422                 # AjarBlast (spec.zs): a latch is one with user_kinds and user_time
 DOOR_T = 20460                  # AjarEndDoor (end.zs)
