@@ -9,7 +9,9 @@
   AJ28HBB                    ... its back, seen from the deck (set by map28hill.zs Map28Blast)
   AJ28HBX, AJ28HBT, AJ28HWR  THEN: the blasting box's sides (a lower) and lid (a flat), the firing cable (a flat)
   AJBP A, B                  the box's plunger (map28hill.zs Map28Plunger): up, pushed down
-  AJBW A, B                  NOW: the notice forty years on, on its fallen board (Map28Board), its face and its back
+  AJBW A, B                  NOW: the barrier's notice forty years on at the deck's south end, on its board fallen
+                             from the east post (Map28Board): its face (the post at the left, seen from the hillside)
+                             and its back (the post at the right, seen from the deck); no board at the knoll end
   (the bridge's lever AJ28HLV of the first version is gone: Vadim, 2026-12-08)
   AJ28HGA                    the bridge's gate THEN, 112 by 96, a mid texture: steel bars, a cross rail, the lock box
   AJ28HWK                    (flat) the deck's wreck NOW, forty years in the ravine: rotten grey planks, gaps, moss
@@ -114,10 +116,12 @@ def barrier(back=False):
 
 
 def board(back=False):
-    """NOW: the same notice forty years on, on its board, fallen from one of its two posts: the post left standing at
-    the right, the board's right end still nailed to it, its left end down on the ground (a wall sprite, map28hill.zs
-    Map28Board: 208 by 112 at two pixels a unit, its foot the ground). `back`: seen from behind, the board's grey back
-    (the post on the left)."""
+    """NOW: the barrier's notice forty years on at the deck's south end (map_return_hill.BOARD_AT), on its board, fallen
+    from the barrier's east post: seen from the hillside (its face, south) the post stands at the left, the board's left
+    end still nailed to it, its right end down on the ground, so that it lies east of the deck's mouth (a wall sprite,
+    map28hill.zs Map28Board: 208 by 112 at two pixels a unit, its foot the ground; the post at x 7..19, the sprite's
+    left edge). `back`: seen from behind (the deck), the board's grey back, the post at the right. Drawn with the post
+    at the right and mirrored for the face (the board with its card mirrored first, so that the notice reads)."""
     r = random.Random(2851)
     w, h = 208, 112
     im = Img(w, h, (0, 0, 0, 0))
@@ -139,6 +143,8 @@ def board(back=False):
             for x in range(c.w):
                 if c.px[y * c.w + x][3]:
                     flat.set(cx + x, cy + y, c.px[y * c.w + x])
+    if not back:                                                     # (mirrored again with the whole below: reads)
+        flat.px = [flat.px[y * bw + (bw - 1 - x)] for y in range(bh) for x in range(bw)]
     for x in (6, bw - 10):                                           # the batten's nails, rust run down
         for y in (6, 38):
             flat.rect(x, y, x + 3, y + 3, (110, 64, 40))
@@ -160,57 +166,7 @@ def board(back=False):
             if 0 <= bx < bw and 0 <= by < bh and flat.px[by * bw + bx][3]:
                 im.set(x, y, flat.px[by * bw + bx])
     im.rect(px - 2, 10, px + 6, 14, (96, 62, 44))                   # the nail that holds it, rusted
-    if back:
-        im.px = [im.px[y * w + (w - 1 - x)] for y in range(h) for x in range(w)]
-    return im
-
-
-def board_then(back=False):
-    """THEN: the same notice board upright at the deck's knoll end (Vadim, 2026-12-09: "Is this sign on the wrong side of
-    the bridge?": a condemned bridge is posted at both ends), on its two posts, the boards new, the notice fresh (the
-    barrier's card): Map28Board frames C and D, 208 by 152 at two pixels a unit (NOW's board() is 112 high: the posts
-    are 20 longer THEN, the board 41..73 over the ground, so that from the deck's south end it stands clear over the
-    parapets at the knoll end; a departure from NOW's picture, whose standing post is 54 high). The right post at
-    x 188..200 as NOW's. `back`: seen from behind (the hillside, the deck): the boards' back, the two battens, the
-    posts in front, mirrored as NOW's back is."""
-    r = random.Random(2855)
-    w, h = 208, 152
-    im = Img(w, h, (0, 0, 0, 0))
-    post = (134, 104, 66)
-    posts = (24, w - 20)
-
-    def draw_posts():
-        for px in posts:
-            im.rect(px, 4, px + 12, h, post)
-            im.rect(px + 9, 4, px + 12, h, shade(post, 0.6))
-            im.rect(px, 4, px + 12, 7, shade(post, 1.25))
-
-    bx, by, bw, bh = 32, 6, 160, 64                                  # the board: x 32..192 (NOW's top right at 192, 6)
     if not back:
-        draw_posts()                                                  # (behind the board, seen from the front)
-    wood = (176, 136, 88)
-    for y in range(0, bh, 16):                                       # three new boards, a gap between
-        b = shade(wood, r.uniform(0.92, 1.04))
-        for yy in range(y, min(bh, y + 15)):
-            for x in range(bw):
-                im.set(bx + x, by + yy, shade(b, r.uniform(0.94, 1.05) * (0.9 if back else 1.0)))
-        im.rect(bx, by + y + 15, bx + bw, by + y + 16, shade(wood, 0.45))
-    if back:
-        for y in (by + 10, by + bh - 18):                            # the battens across the back
-            im.rect(bx + 2, y, bx + bw - 2, y + 8, shade(wood, 0.78))
-            im.rect(bx + 2, y + 7, bx + bw - 2, y + 8, shade(wood, 0.5))
-        draw_posts()                                                  # (in front of the board, seen from behind)
-    else:
-        c = card()
-        cx, cy = bx + (bw - c.w) // 2, by + 12
-        for y in range(c.h):
-            for x in range(c.w):
-                if c.px[y * c.w + x][3]:
-                    im.set(cx + x, cy + y, c.px[y * c.w + x])
-    for px in (bx + 2, bx + bw - 6):                                 # the nails into the posts
-        for y in (by + 6, by + 38):
-            im.rect(px, y, px + 3, y + 3, (60, 60, 64))
-    if back:
         im.px = [im.px[y * w + (w - 1 - x)] for y in range(h) for x in range(w)]
     return im
 
@@ -674,8 +630,6 @@ def make(out):
     out["flats/AJ28HBT.png"] = box_top().png()
     out["textures/AJ28HBN.png"] = box_side(True).png()                 # NOW: the same box, rusted, no handle
     out["flats/AJ28HBU.png"] = box_top(True).png()
-    out["sprites/AJBWC0.png"] = board_then().png(grab=(104, 152))     # THEN: the board upright at the knoll end
-    out["sprites/AJBWD0.png"] = board_then(True).png(grab=(104, 152))
     out["textures/AJ28HSG.png"] = steps_gate().png()                  # the court (map_return_hill.court, garden)
     out["textures/AJ28HSR.png"] = steps_gate(True).png()
     out["textures/AJ28HSD.png"] = stile_door(out).png()
@@ -684,7 +638,7 @@ def make(out):
     out["flats/AJ28HWR.png"] = wire_flat().png()
     out["sprites/AJBPA0.png"] = plunger(False).png(grab=(20, 40))     # map28hill.zs Map28Plunger (scale 0.5)
     out["sprites/AJBPB0.png"] = plunger(True).png(grab=(20, 40))
-    out["sprites/AJBWA0.png"] = board().png(grab=(104, 112))          # Map28Board (scale 0.5): its face, its back
+    out["sprites/AJBWA0.png"] = board().png(grab=(104, 112))          # Map28Board (scale 0.5): its face, its back (NOW)
     out["sprites/AJBWB0.png"] = board(True).png(grab=(104, 112))
     out["textures/AJ28HGA.png"] = gate().png()
     out["textures/AJ28HGW.png"] = garden_wall(out).png()              # map_return_hill.backdrop
