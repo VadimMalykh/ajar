@@ -9,6 +9,11 @@ depot are: nothing new in kind.
   AJ28DSV  64 by 96   the night shelter's shelves THEN: three boards on uprights, the night crew's supplies on them
   AJ28DSW  64 by 96   the same NOW: bare, a tin or two, dust, a board down
   AJ28DRK  64 by 112  the fitters' rack: steel uprights, hinges, handles, a leaf's fittings in boxes
+The last part, "The last bus" (make_last; tools/map_return_square.py):
+  AJ28DN4  64 by 48   door 4's route plate on the 10: N4, 23.30-4.30 (MAP22's door 4 is blank)
+  AJ28DT4  64 by 128  the shelter's timetable on look 1's steel, line 4 N4 23.30-4.30 (MAP22's has a dash)
+  AJ28DKP  64 by 128  the kiosk's shut front with the 13th's paper (patch AJ28DKPH at twice the size, textures.txt)
+  sprite AJJSE0       the stop's post THEN, look 1, its clock at a quarter to twelve (town.zs AjarTownStand args[0] 5)
 """
 import math
 import random
@@ -816,91 +821,6 @@ def rubble():
     return im
 
 
-def room_light(im, x1, y1, x2, y2, lit, seed):
-    """A window's room seen from the street: THEN lit (warm, curtains drawn back, a lampshade, a chair's back), or
-    dark (a blind half down)."""
-    rnd = random.Random(seed)
-    w, h = x2 - x1, y2 - y1
-    if lit:
-        cx, cy = x1 + rnd.randrange(w // 3, 2 * w // 3), y1 + h // 3
-        for y in range(y1, y2):
-            for x in range(x1, x2):
-                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-                im.set(x, y, mix((255, 228, 156), (172, 108, 56), min(1, d / 44)))
-        c = rnd.choice(((150, 46, 40), (60, 96, 70), (170, 140, 70)))
-        for x0, x1_ in ((x1, x1 + 8), (x2 - 8, x2)):                       # the curtains
-            for x in range(x0, x1_):
-                im.rect(x, y1, x + 1, y2, shade(c, 0.75 + 0.3 * ((x - x0) % 4 < 2)))
-        im.rect(cx - 7, cy - 8, cx + 7, cy - 2, (252, 216, 124))             # a lampshade
-        im.rect(cx - 1, cy - 2, cx + 1, cy + 6, (90, 60, 30))
-        im.rect(x1 + 10, y2 - 16, x1 + 24, y2, (96, 60, 34))                 # a chair's back
-    else:
-        im.rect(x1, y1, x2, y2, (14, 16, 22))
-        im.rect(x1, y1, x2, y1 + h // 2, (44, 42, 36))
-        for y in range(y1, y1 + h // 2, 3):
-            im.rect(x1, y, x2, y + 1, (32, 30, 26))
-
-
-UP, DOWN = (0, 56), (128, 184)          # the windows' rows in a bay 224 high (row r at z 224 - r): 168..224, 40..96
-DOOR = (128, 216)                       # the door's opening, 8..96
-
-
-def house_inside(ground, upstairs):
-    """64 by 224: what is seen through a bay's front: the rooms behind its windows (lit or dark), or the house's
-    door in its opening (ground "door"), set 8 back."""
-    im = Img(64, 224, (20, 18, 16))
-    room_light(im, 0, UP[0], 64, UP[1], upstairs, 2920 + upstairs)
-    if ground == "door":
-        im.rect(0, DOOR[0], 64, DOOR[1], (40, 34, 28))
-        im.rect(12, DOOR[0] + 18, 52, DOOR[1], (96, 58, 34))                 # the door, its fanlight lit over it
-        im.frame(12, DOOR[0] + 18, 52, DOOR[1], (60, 36, 20), 2)
-        for y1, y2 in ((DOOR[0] + 26, DOOR[0] + 50), (DOOR[0] + 56, DOOR[1] - 6)):
-            im.frame(18, y1, 46, y2, (70, 42, 24), 1)
-        im.disc(46, DOOR[0] + 54, 2, (206, 180, 96))
-        im.rect(12, DOOR[0], 52, DOOR[0] + 16, (255, 222, 150))
-        for x in range(16, 52, 8):
-            im.rect(x, DOOR[0], x + 1, DOOR[0] + 16, (90, 70, 50))
-    else:
-        room_light(im, 0, DOWN[0], 64, DOWN[1], ground, 2930 + ground)
-    im.noise(2, 2940)
-    return im
-
-
-def house_front(stone, door):
-    """64 by 224: a bay of a house front, laid from 224 (the front's own wall: MAP22's brick, AJQB, or the museum's
-    front, AJQM, as their rows fall on a wall 320 high laid from its top), with the window openings clear: a painted
-    frame, glazing bars, a stone sill and lintel; or the door's opening (`door`) under a window."""
-    import gfx_square as SQ
-    tile = SQ.museum(311) if stone else None
-    brick = lime_brick(64, 64)
-    im = Img(64, 224)
-    for y in range(224):
-        for x in range(64):
-            if stone:
-                im.px[y * 64 + x] = list(tile.px[((96 + y) % 144) * 64 + x])
-            else:
-                im.px[y * 64 + x] = list(brick.px[((96 + y) % 64) * 64 + x])
-    stone_c = (206, 196, 172) if not stone else shade((212, 170, 112), 1.05)
-    frame_c = (226, 222, 206)
-    openings = [UP, DOOR] if door else [UP, DOWN]
-    for k, (y1, y2) in enumerate(openings):
-        is_door = door and k == 1
-        x1, x2 = (12, 52) if is_door else (8, 56)
-        im.rect(x1 - 4, y1 - 6, x2 + 4, y1, stone_c)                         # the lintel
-        im.rect(x1 - 4, y1 - 1, x2 + 4, y1, shade(stone_c, 0.7))
-        if not is_door:
-            im.rect(x1 - 4, y2, x2 + 4, y2 + 5, stone_c)                     # the sill
-            im.rect(x1 - 4, y2 + 4, x2 + 4, y2 + 5, shade(stone_c, 0.6))
-        for y in range(y1, y2):
-            for x in range(x1, x2):
-                im.px[y * 64 + x] = [0, 0, 0, 0]                              # the panes, clear
-        if not is_door:
-            im.frame(x1, y1, x2, y2, frame_c, 3)                             # the frame, the bars
-            im.rect((x1 + x2) // 2 - 1, y1, (x1 + x2) // 2 + 1, y2, frame_c)
-            im.rect(x1, (y1 + y2) // 2 - 1, x2, (y1 + y2) // 2 + 1, frame_c)
-    return im
-
-
 def make_second(out):
     def tex(name, im):
         out[f"textures/{name}.png"] = im.png()
@@ -966,13 +886,6 @@ def make_second(out):
     tex("AJ28DCS", calendar(True))
     tex("AJ28DBM", beam(True))
     both("AJ28DRU", rubble())
-    tex("AJ28DF1", house_front(False, False))
-    tex("AJ28DF2", house_front(False, True))
-    tex("AJ28DF3", house_front(True, False))
-    tex("AJ28DI1", house_inside(1, 1))
-    tex("AJ28DI2", house_inside(1, 0))
-    tex("AJ28DI3", house_inside(0, 1))
-    tex("AJ28DI4", house_inside("door", 1))
     tex("AJ28DVC", vice())
     tex("AJ28DTX", toolbox())
     both("AJ28DTF", toolbox_top())
@@ -998,6 +911,81 @@ def make(out):
     out["textures/AJ28DSV.png"] = shelves(False).png()
     out["textures/AJ28DSW.png"] = shelves(True).png()
     out["textures/AJ28DRK.png"] = rack().png()
+    make_last(out)
+
+
+# --- the last part, "The last bus" (tools/map_return_square.py): MAP22's look 1 at night, the 13th -------------------
+def make_last(out):
+    """AJ28DN4 door 4's route plate (the bus's piece over the door, as gfx_dayreturn draws AJEN4, its plate N4 and the
+    hours 23.30 - 4.30); AJ28DT4 the shelter's timetable on look 1's steel (gfx_dayreturn.timetable_on, line 4 N4 with
+    its hours where MAP22's has a dash); AJ28DKP the kiosk's shut front with the 13th's paper in its glazed board (look
+    1's painter, drawn at twice the size as MAP22's pictures: patch AJ28DKPH, scaled in textures.txt); sprite AJJSE0
+    the stop's post as look 1 draws it THEN, its clock at a quarter to twelve (town.zs AjarTownStand args[0] 5)."""
+    import gfx_dayreturn as GD
+    import gfx_look22
+    import gfx_clock
+    from gfx_power import Wall
+    look1 = gfx_look22.module(1)
+    red = (170, 30, 26)
+
+    def big(im, s, x, y, c, k=2):                       # gfx_night's 3x5 face, k pixels a dot
+        for n, ch in enumerate(s):
+            g = GN.FONT[ch]
+            for j in range(5):
+                for i in range(3):
+                    if g[j * 3 + i] == "1":
+                        im.rect(x + (n * 4 + i) * k, y + j * k, x + (n * 4 + i + 1) * k, y + (j + 1) * k, c)
+
+    def hours(im, x, y, c):                             # 23.30-4.30 in gfx_night's face, the dash drawn
+        GN.text(im, "23.30", x, y, c)
+        im.rect(x + 20, y + 2, x + 23, y + 3, c)
+        GN.text(im, "4.30", x + 24, y, c)
+
+    top = Img(64, 48, GD.FRESH)                         # as gfx_dayreturn.bus draws the piece over door 4 of the 10
+    top.rect(0, 0, 64, 9, GD.STRIPE)
+    top.rect(0, 9, 64, 11, shade(GD.STRIPE, 0.6))
+    top.noise(3, 2200 + 40 + 4)
+    GD.new_plate(top, 3, 15, 61, 45)
+    big(top, "N4", 32 - 7, 18, GD.INK)
+    hours(top, 32 - 19, 35, red)
+    out["textures/AJ28DN4.png"] = top.png()
+
+    w = Wall(64, 128, 128, 0, 64)                       # the timetable on look 1's shelter steel (its slot TT's way)
+    look1.WALLS["SS"](w)
+    im = w.im
+    im.rect(6, 6, 58, 34, (236, 232, 214))
+    im.frame(6, 6, 58, 34, (40, 60, 100), 2)
+    im.disc(32, 20, 9, (40, 60, 100))
+    im.disc(32, 20, 7, (236, 232, 214))
+    text(im, "A", 29, 18, (40, 60, 100), 1)
+    im.rect(1, 40, 63, 118, (244, 242, 236))
+    im.frame(1, 40, 63, 118, (120, 118, 110), 1)
+    for k, (n, words) in enumerate((("1", "ГОСТИНИЦА"), ("2", "ТЕАТР"), ("4", None), ("5", "ВОКЗАЛ"), ("7", "ДЕПО"),
+                                    ("8", "ПЕРЕСАДКА"))):
+        y = 46 + k * 11
+        if words is None:                               # line 4: the night line, N4, and its hours
+            GN.text(im, "N4", 2, y, GD.INK)
+            hours(im, 12, y, (60, 60, 70))
+        else:
+            digit(im, n, 2, y, GD.INK, 1)
+            GD.cyr(im, words, 8, y, (60, 60, 70), 1)
+    for x, y in ((3, 42), (60, 42), (3, 115), (60, 115)):
+        im.set(x, y, (150, 40, 40))
+    out["textures/AJ28DT4.png"] = im.png()
+
+    b = Wall(64, 128, 128, 0, 64)                       # the kiosk's front (look 1's KS, shown 0..128) and the paper
+    look1.WALLS["KS"](b)
+    p = gfx_look22.double(b)
+    look1.PICTURES["paper"](p, dict(w=64, words=("THE 13TH", "THE INSTITUTE: THE 15TH")))
+    out["patches/AJ28DKPH.png"] = p.im.png()
+    old = out.get("textures.txt", b"")
+    old = old if isinstance(old, bytes) else old.encode()
+    out["textures.txt"] = old + ("\n// MAP28's last part (tools/gfx_return_depot.py make_last): the kiosk's paper, twice the size\n"
+                                 f'WallTexture "AJ28DKP", {p.w}, {p.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                                 '\tPatch "AJ28DKPH", 0, 0\n}\n').encode()
+
+    im, grab = look1.s_stand(hm=gfx_clock.STOPPED)
+    out["sprites/AJJSE0.png"] = im.png(grab=grab)
 
 
 if __name__ == "__main__":

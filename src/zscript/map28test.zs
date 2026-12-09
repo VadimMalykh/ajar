@@ -81,8 +81,10 @@ class Map28Test : EventHandler
 		int n = 0;
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
-		// (the depot's ground THEN is left out: YELLOW and the halt's two fixed doors are stage 3's, not the 13th's hall)
-		while (d = AjarDoor(di.Next())) if (!d.IsClocked() && !d.IsShadow() && TimeOf(d) == AjarThen.T_THEN && !Map28Depot.InBox(d.pos.xy, 1056, 1920, 3264, 3632)) n++;
+		// (the depot's ground THEN is left out: YELLOW and the halt's two fixed doors are stage 3's, not the 13th's hall; and
+		// VIOLET in the last part's square, door 4 of the bus, 2026-12-09: there and nowhere else)
+		while (d = AjarDoor(di.Next())) if (!d.IsClocked() && !d.IsShadow() && TimeOf(d) == AjarThen.T_THEN && !Map28Depot.InBox(d.pos.xy, 1056, 1920, 3264, 3632)
+			&& !(d.args[1] == 5 && Map28Depot.InBox(d.pos.xy, 1536, 860, 2816, 1930))) n++;
 		return n;
 	}
 	string Doors()

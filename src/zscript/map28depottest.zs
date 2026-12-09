@@ -4,11 +4,17 @@
 // and the player put on the low road THEN, as if he had come down it with the door.
 //   9  part 3 walked with USE: off the drop with the door, the winder twice, the door into 125, through, down NOW, the
 //      ruin, the lodger, into 106, through, down in 126, YELLOW taken, swapped into 126, through YELLOW into the yard,
-//      the door left on the stand, the wicket, the lane, out
+//      the door left on the stand, the wicket, the lane; then the last part (2026-12-09, tools/map_return_square.py):
+//      the lane fenced at both ends, the bus across its south side, every blind but door 4's refuses with its words,
+//      VIOLET in door 4, the brass door refuses from the square, through VIOLET into the night room, the bolt drawn from
+//      the stair, VIOLET taken off the bus (the blinds refuse it), up the stair, into the brass frame, out (levelExited)
 //   10 the edges: the drop, the squeezes, the halt's lines by the clock, the shelter a secret, the stop switch, the
 //      shop's locked doors, nothing in the shop takes a door but F, YELLOW in 106 NOW and in 125 THEN, the gate's lever,
-//      the stand, the yard shut but for the wicket, the wicket held while anything lives in the shop or the yard THEN
+//      the stand, the yard shut but for the wicket, the wicket held while anything lives in the shop or the yard THEN;
+//      then the last part the other way round: VIOLET taken off the bus first, the brass door refuses it, VIOLET hung
+//      back, through it, its far side takes nothing, the bolt, VIOLET into the brass frame, out (levelExited)
 //   11 views (tools/smoke_MAP28_11.cfg shoots at 70 n)
+//   12 the last part's views (tools/smoke_MAP28_12.cfg); MAP22 MODE 12 (map22.zs Views28) the same places in MAP22
 // MAP28 MODE 3 (map28test.zs, the whole level) hands its walk on to MODE 9's at the low road's lower stretch: `whole`
 // is then set, the door is the one he carried down the low road (nothing is given by script), the checks are counted in
 // Map28Test, and at the lane three more: the clocked door on the stand, his hands empty, the bridge down at both times.
@@ -19,7 +25,14 @@
 // 2880..3216, F (126 / 106) in its south wall x 1856..1920, its door x 1856..1952 at y 3216..3232; the stop x 2560..2880,
 // y 3264..3520; the shelter x 2560..2816, y 2912..3136; the yard x 1664..2688, y 2272..2720 (THEN), YELLOW's far side x
 // 2144..2208 at y 2272, the stand's rail x 2376..2488 at y 2720, the gate x 2304..2432, its lever x 2432..2496, the
-// wicket x 2608..2672, its guard at y 2240; the lane x 1664..3264, y 1920..2176, its exit lines at x 2112 and 3136.
+// wicket x 2608..2672, its guard at y 2240; the last part (MAP22's coordinates + (2176, 1728)): the lane x 1536..2816,
+// y 1920..2176 (fenced at both ends; the second version's exit lines were at x 2112 and 3136); the bus x 1776..2576,
+// y 1728..1872 (its south face y 1728, north face 1872; door n's middle x 1856 + 128 (n - 1) for n 1..6, door 7 x 2368
+// and 8 x 1984 on the north face), its strips y 1680..1728 and 1872..1920, the pockets past its ends x 1536..1776 and
+// 2576..2816 (y 1680..1920); the square x 1664..2400, y 1088..1680; the shelter x 2400..2688, y 1520..1680, the brass
+// door x 2464..2528 at y 1504..1520 (its tag 2966); the stair y 1440..1504 (up to 64), its landing y 1424..1440; the night
+// room x 2480..2800, y 1168..1424 (floor 64), VIOLET's far side (225) in its west wall and the brass frame in its
+// east wall (frame 128), both y 1264..1328.
 
 class Map28DepotTest : EventHandler
 {
@@ -39,14 +52,16 @@ class Map28DepotTest : EventHandler
 	AjarStillness still;
 	AjarNight nh;
 	Map28Depot md;
-	AjarDoor clocked, shadow, yellow;
+	AjarDoor clocked, shadow, yellow, violet;
+	Vector2 exitTo;                    // where the walk goes once it is done (the way out: the brass frame's mouth)
+	int blindsSaid, blindsTried;
 	NightStand stand;
 	NightClock clock;
 	Actor lodger, imp;
 	int viewN, secrets0, winds0;
 	Map28Test whole;                   // MAP28 MODE 3: the whole level's walk, handed on to Walk at the low road (see above)
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (whole != null || k >= 9 && k <= 11) && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (whole != null || k >= 9 && k <= 12) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -219,7 +234,7 @@ class Map28DepotTest : EventHandler
 	override void WorldUnloaded(WorldEvent e)
 	{
 		// MAP28's next is MAP28 again: no test runs there twice
-		if (Testing()) { Info("the level ends (the lane's exit line)"); CVar.FindCVar("ajar_autotest").SetInt(0); }
+		if (Testing()) { Info("the level ends (the night room's brass frame)"); CVar.FindCVar("ajar_autotest").SetInt(0); }
 	}
 
 	override void WorldTick()
@@ -244,6 +259,7 @@ class Map28DepotTest : EventHandler
 				if (d.IsShadow()) shadow = d;
 				else if (d.IsClocked()) clocked = d;
 				else if (d.args[1] == 4 && TimeOf(d) == AjarThen.T_THEN) yellow = d;
+				else if (d.args[1] == 5 && TimeOf(d) == AjarThen.T_THEN) violet = d;
 			}
 			for (int i = 0; i < nh.stands.Size(); i++) if (nh.stands[i].tid == 2959) stand = nh.stands[i];
 			for (int i = 0; i < nh.clocks.Size(); i++) if (nh.clocks[i].tid == 2950) clock = nh.clocks[i];
@@ -256,16 +272,17 @@ class Map28DepotTest : EventHandler
 		}
 		cur = 2;
 		sn = 0;
-		if (!finished && mode != 11 && tic - stepAt > STEP_LIMIT)
+		if (!finished && mode < 11 && tic - stepAt > STEP_LIMIT)
 		{
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
 			Done();
 		}
-		if (exiting) { W(mo, (3240, 2048 + T)); Drive(mo); return; }       // (MODE 9: on along the lane, over its exit line)
+		if (exiting) { Aim(mo, exitTo); Keys(WALKKEY); Drive(mo); return; }  // (into the brass frame with VIOLET in it: the end)
 		if (finished) { Keys(); return; }
 		if (mode == 9) Walk(mo);
 		else if (mode == 10) Edges(mo);
 		else if (mode == 11) Views(mo);
+		else if (mode == 12) Views12(mo);
 		Drive(mo);
 	}
 
@@ -418,9 +435,210 @@ class Map28DepotTest : EventHandler
 				Check("atTheLaneTheBridgeIsDownAtBothTimes", abs(FloorAt(deck + (0, T)) + 120) < 1 && abs(FloorAt(deck) + 120) < 1,
 					String.Format("the deck THEN %.1f, NOW %.1f", FloorAt(deck + (0, T)), FloorAt(deck)));
 			}
-			Done();
-			exiting = true;                       // on east along the lane: its exit line at x 3136 (ajar.zs: levelExited)
+			Next();
 		}
+		LastWalk(mo);
+	}
+
+	// === the last part (MODE 9 and 3: the way; MODE 10: the other way round) ==========================================
+	const NIGHT_LINE = "This line does not run at night.";
+	const BOLTED = "Bolted on the other side.";
+	const HOME = 128;                  // the brass frame (map_return_square.BRASS_FRAME, THEN alone)
+	const DOOR4 = 127;
+	bool InLane(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1536, 1920 + T, 2816, 2176 + T); }
+	bool InNightRoom(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2440, 1168 + T, 2800, 1424 + T); }     // (with the far side's recess)
+	bool InDoor4() { return violet && violet.frame && violet.frame.args[0] == DOOR4; }
+	bool BrassOpen() { return CeilAt((2496, 1512 + T)) - FloorAt((2496, 1512 + T)) > 90; }
+	string VState() { return String.Format("VIOLET in %d, carried %s, the brass door %s; said: %s", violet && violet.frame ? violet.frame.args[0] : 0,
+		Carried(), BrassOpen() ? "open" : "shut", h.said); }
+	// a blind's USE: from the lane (the north face) or the strip before the south face
+	void Blind(Actor mo, double x, bool north) { Pose(mo, x, (north ? 1900 : 1700) + T, north ? 270 : 90); UseAt(mo, north ? 270 : 90); }
+	// the blinds of doors 1, 2, 3, 5, 6 (south) and 7, 8 (north), by number
+	double DoorX(int n) { return n <= 6 ? 1856 + 128 * (n - 1) : n == 7 ? 2368 : 1984; }
+	int blindN;
+	static const int BLIND_ORDER[] = { 8, 7, 6, 5, 3, 2, 1 };
+	// all seven blinds, one every 6 tics (a pose apart): each must say NIGHT_LINE and leave the door in hand where it was
+	bool AllBlinds(Actor mo, bool carrying)
+	{
+		if (blindN >= 7 * 2) return true;
+		int k = blindN / 2;
+		int n = BLIND_ORDER[k];
+		if (blindN % 2 == 0) { if ((tic - stepAt) % 6 == 1) { Blind(mo, DoorX(n), n >= 7); blindN++; } }
+		else if ((tic - stepAt) % 6 == 4)
+		{
+			blindsTried++;
+			bool ok = Said(NIGHT_LINE) && (carrying ? h.carried == violet && !violet.frame : InDoor4());
+			if (ok) blindsSaid++;
+			else Info(String.Format("door %d's blind: %s", n, VState()));
+			blindN++;
+		}
+		return false;
+	}
+
+	void LastWalk(Actor mo)
+	{
+		if (St())
+		{
+			Check("violetInDoorFourAtTheStart", InDoor4() && F(DOOR4) && L(225) && F(HOME), VState());
+			Next();
+		}
+		// the lane: fenced at both ends; past where the second version's exit lines were, nothing ends the level
+		if (St() && W(mo, (2700, 2000 + T))) Next();
+		if (St() && W(mo, (2780, 2000 + T))) Next();
+		if (St() && Run(mo, 0, 35, WALKKEY))
+		{
+			Check("theLaneIsFencedInTheEast", InLane(mo) && mo.pos.x > 2760 && mo.pos.x < 2816, Where(mo));
+			Next();
+		}
+		if (St() && W(mo, (2112, 2000 + T))) Next();
+		if (St() && W(mo, (1580, 2000 + T))) Next();
+		if (St() && Run(mo, 180, 35, WALKKEY))
+		{
+			Check("theLaneIsFencedInTheWest", InLane(mo) && mo.pos.x > 1536 && mo.pos.x < 1580, Where(mo));
+			Next();
+		}
+		// the bus across the lane's south side: a trace south from the lane's middle meets its north face at y 1872
+		if (St() && W(mo, (2176, 2000 + T), 6))
+		{
+			mo.angle = 270;
+			mo.pitch = 0;
+			FLineTraceData d;
+			mo.LineTrace(270, 512, 0, TRF_THRUACTORS, 40, 0, 0, d);
+			Check("theBusStandsAcrossTheLane", d.HitType == TRACE_HitWall && abs(d.HitLocation.y - (1872 + T)) < 1
+				&& d.HitLocation.x > 1776 && d.HitLocation.x < 2576, String.Format("hit %d at (%.1f,%.1f)", d.HitType, d.HitLocation.x, d.HitLocation.y - T));
+			blindN = 0;
+			blindsSaid = blindsTried = 0;
+			Next();
+		}
+		// every blind but door 4's: its words (posed at each: the walk round the bus's ends is the walk below)
+		if (St() && AllBlinds(mo, false))
+		{
+			Check("everyBlindButDoorFoursRefuses", blindsTried == 7 && blindsSaid == 7, String.Format("%d of %d said so", blindsSaid, blindsTried));
+			Pose(mo, 2700, 2000 + T, 270);
+			Next();
+		}
+		// round the bus's east end to the square; the brass door from the square: bolted
+		if (St() && W(mo, (2700, 1800 + T))) Next();
+		if (St() && W(mo, (2700, 1700 + T))) Next();
+		if (St() && W(mo, (2496, 1700 + T))) Next();
+		if (St() && W(mo, (2496, 1545 + T), 6)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("theBrassDoorRefusesFromTheSquare", Said(BOLTED) && Said("It opens from the stair.") && !BrassOpen(), VState());
+			Next();
+		}
+		// through VIOLET on the bus: into the night room's west end, empty-handed
+		if (St() && W(mo, (2496, 1700 + T))) Next();
+		if (St() && W(mo, (2240, 1700 + T), 6)) Next();
+		if (St() && X(mo, (2240, 1800 + T)))
+		{
+			Check("throughVioletIntoTheNightRoom", InNightRoom(mo) && mo.pos.x < 2560 && !h.carried && InDoor4(), Where(mo) .. "; " .. VState());
+			Next();
+		}
+		// down the stair, the bolt drawn from its side
+		if (St() && W(mo, (2560, 1296 + T))) Next();
+		if (St() && W(mo, (2560, 1400 + T))) Next();
+		if (St() && W(mo, (2496, 1432 + T))) Next();
+		if (St() && W(mo, (2496, 1484 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(45))
+		{
+			Check("theBoltIsDrawnFromTheStair", BrassOpen(), VState());
+			Next();
+		}
+		// out into the square, VIOLET taken off the bus; the blinds take no door
+		if (St() && W(mo, (2496, 1560 + T))) Next();
+		if (St() && W(mo, (2496, 1700 + T))) Next();
+		if (St() && W(mo, (2240, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("violetTakenOffTheBus", h.carried == violet && !violet.frame && TimeOf(mo) == AjarThen.T_THEN, VState());
+			blindN = 0;
+			blindsSaid = blindsTried = 0;
+			Next();
+		}
+		if (St() && AllBlinds(mo, true))
+		{
+			Check("noBlindTakesTheDoor", blindsTried == 7 && blindsSaid == 7, String.Format("%d of %d refused it", blindsSaid, blindsTried));
+			Pose(mo, 2496, 1700 + T, 270);
+			Next();
+		}
+		LastUp(mo);
+	}
+
+	// with VIOLET in hand from the square: up the stair, VIOLET into the brass frame, out
+	void LastUp(Actor mo)
+	{
+		if (St() && W(mo, (2496, 1560 + T))) Next();
+		if (St() && W(mo, (2496, 1470 + T))) Next();
+		if (St() && W(mo, (2496, 1432 + T))) Next();
+		if (St() && W(mo, (2560, 1400 + T))) Next();
+		if (St() && W(mo, (2700, 1296 + T))) Next();
+		if (St() && W(mo, (2770, 1296 + T), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("violetHungInTheBrassFrame", violet.frame && violet.frame.args[0] == HOME && !h.carried
+				&& Said("The VIOLET door opens onto the room it hangs in.") && Said("That is the way out."), VState());
+			Done();
+			exitTo = (2900, 1296 + T);
+			exiting = true;                       // into the frame's mouth (ajar.zs ComeHome: levelExited)
+		}
+	}
+
+	// MODE 10: the other way round
+	void LastEdges(Actor mo)
+	{
+		if (St() && W(mo, (2700, 2000 + T))) Next();
+		if (St() && W(mo, (2700, 1800 + T))) Next();
+		if (St() && W(mo, (2700, 1700 + T))) Next();
+		if (St() && W(mo, (2240, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("violetTakenOffTheBusFirst", h.carried == violet && !violet.frame, VState());
+			Next();
+		}
+		if (St() && W(mo, (2496, 1700 + T))) Next();
+		if (St() && W(mo, (2496, 1545 + T), 6)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("theBrassDoorRefusesWithTheDoorInHand", Said(BOLTED) && h.carried == violet && !BrassOpen(), VState());
+			Next();
+		}
+		if (St() && W(mo, (2496, 1700 + T))) Next();
+		if (St() && W(mo, (2240, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("violetHungBackInDoorFour", InDoor4() && !h.carried, VState());
+			Next();
+		}
+		if (St() && X(mo, (2240, 1800 + T)))
+		{
+			Check("throughVioletAfterAll", InNightRoom(mo) && !h.carried, Where(mo));
+			Next();
+		}
+		if (St() && Waited(3)) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("itsFarSideTakesNothing", InDoor4() && !h.carried && InNightRoom(mo), VState());
+			Next();
+		}
+		if (St() && W(mo, (2560, 1296 + T))) Next();
+		if (St() && W(mo, (2560, 1400 + T))) Next();
+		if (St() && W(mo, (2496, 1432 + T))) Next();
+		if (St() && W(mo, (2496, 1484 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(45))
+		{
+			Check("theBoltIsDrawnAfterAll", BrassOpen(), VState());
+			Next();
+		}
+		if (St() && W(mo, (2496, 1560 + T))) Next();
+		if (St() && W(mo, (2496, 1700 + T))) Next();
+		if (St() && W(mo, (2240, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("violetTakenOffTheBusAgain", h.carried == violet && !violet.frame, VState());
+			Next();
+		}
+		LastUp(mo);
 	}
 
 	// === MODE=10: the edges =======================================================================================
@@ -721,9 +939,9 @@ class Map28DepotTest : EventHandler
 		if (St() && Waited(10) && W(mo, (2640, 2124 + T), 8))
 		{
 			Check("throughOnceItIsDead", !md.held && InBox(mo, 2560, 1920 + T, 2720, 2176 + T), Where(mo));
-			Done();
 			Next();
 		}
+		LastEdges(mo);
 	}
 	bool Shut(double x, double y) { return CeilAt((x, y + T)) - FloorAt((x, y + T)) <= 1; }
 
@@ -871,6 +1089,56 @@ class Map28DepotTest : EventHandler
 		if (At()) View(mo, "THEN, the lane 200 before its west exit: the town", (2312, 2048 + T), 180);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the lane 200 before its east exit: the town", (2936, 2048 + T), 0);
+		if (Seg(69)) {}
+		if (At()) { Info("views done"); Done(); }
+	}
+
+	// === MODE=12: the last part's views (tools/smoke_MAP28_12.cfg shoots at 70 n); MAP22's of the same places THEN by day:
+	// MAP=MAP22 MODE=12 (map22.zs Views28), the same poses in MAP22's coordinates (these less (2176, 1728))
+	void Views12(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At())
+		{
+			mo.bInvisible = true;
+			mo.player.cheats |= CF_NOTARGET;
+			Clear(AjarThen.T_SIDE);
+			Info("the last part's views");
+		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the wicket's foot under the DEPOT porch, toward the bus", (2640, 2124 + T), 225);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the lane west, from its east end", (2700, 2048 + T), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the lane east, from its west end", (1600, 2048 + T), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, round the bus's east end, toward the square", (2700, 1960 + T), 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, round the bus's west end, toward the square", (1650, 1960 + T), 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the square from the bus, toward the kiosk", (2240, 1690 + T), 235);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the square from the bus, toward the museum and the shelter", (2000, 1690 + T), 300);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, door 4 close: its plate and the door in it", (2240, 1628 + T), 90, -6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, door 5's blind close", (2368, 1638 + T), 90, -4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the shelter: the timetable and the brass door", (2560, 1628 + T), 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the stop's post and its clock", (2384, 1548 + T), 270, -8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the kiosk's front and its paper", (1824, 1192 + T), 270, -4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the museum's door", (1756, 1360 + T), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the stair from its landing, down to the brass door", (2544, 1432 + T), 90, 12);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the night room from its west end", (2506, 1296 + T), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the night room from its east end", (2772, 1296 + T), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the route board", (2616, 1600 + T), 0);
 		if (Seg(69)) {}
 		if (At()) { Info("views done"); Done(); }
 	}

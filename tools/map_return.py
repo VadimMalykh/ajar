@@ -5,7 +5,8 @@ machine hall at three times, the calibration wing, the rig, the way to the trans
 transit house (the Institute's stop, PORTERS' bay), the knoll, the bridge, the hillside, the ravine and the cave, at
 NOW and THEN; its low road runs on at x 1056 into STAGE 3: part 3, the depot (tools/map_return_depot.py, called at
 the end). The three parts were joined on 2026-12-07 (PLAN.md, "MAP28: the three parts joined"): one level from AFTER's
-alcove to the lane's exit lines.
+alcove to the lane's exit lines; since 2026-12-09 to the night room behind MAP22's square at night (the last part, "The
+last bus": tools/map_return_square.py), its brass frame with VIOLET in it.
 
 The times (tools/ajarthen.py, Times(after=True, side=True); src/zscript/then.zs):
   AFTER   y - 4096   the hall as MAP25 left it: Doom's walls, roofless, the dead machine, the clocked door's leaf in 161;
@@ -97,10 +98,21 @@ map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built").
                 stand's rail x 2376..2488 at y 2720 (NightStand 2959 at (2432, 2714)); the bus gate x 2304..2432 (down for
                 good), its lever x 2432..2496; the wicket x 2608..2672, y 2176..2272: a squeeze (x 2616..2664) and the
                 guard line at y 2240 (line id 2963, map28depot.zs; its words 2961)
-  the lane      (THEN) x 1664..3264, y 1920..2176, floor 0; the DEPOT porch x 2592..2688, y 2112..2176; walk-over exit
-                lines at x 2112 and 3136
+THE LAST PART, "The last bus" (THEN only; tools/map_return_square.py: MAP22's coordinates + (2176, 1728)):
+  the lane      x 1536..2816, y 1920..2176, floor 0, fenced at both ends; the DEPOT porch x 2592..2688, y 2112..2176
+  the bus 10    x 1776..2576, y 1728..1872 (south face y 1728: doors 1..6, door n x 1824 + 128 (n - 1) .. + 64; north
+                face y 1872: door 7 x 2336..2400, door 8 x 1952..2016); blinds down but door 4's: frame 127 (THEN
+                alone), VIOLET in it; its strips y 1680..1728 and 1872..1920, the ground past its ends x 1536..1776 and
+                2576..2816, y 1680..1920
+  the square    x 1664..2400, y 1088..1680; the kiosk's front at y 1088 (x 1728..1920), the museum's door at x 1664
+                (y 1328..1392), the first-aid post at x 2400 (y 1408..1472), the stop's post at (2384, 1496)
+  the shelter   x 2400..2688, y 1520..1680; the timetable x 2624..2688 and the brass door x 2464..2528 at y 1520 (bolted on
+                the stair's side, tag 2966), the route board on x 2688
+  the stair     x 2464..2624, y 1440..1504 (up to 64), its landing y 1424..1440
+  the night room x 2480..2800, y 1168..1424, floor 64 (ajarmap.way_home): VIOLET's far side 225 in its west wall, the
+                brass frame 128 in its east wall, both y 1264..1328
 DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00, PLATES[7] FITTERS). Thing ids, tags and causes
-2950..2963.
+2950..2966 (2964, 2965 the last part's voices, 2966 the brass door's tag); frames 127 and 128 and far side 225 the last part's.
 """
 import ajarmap
 import ajarthen

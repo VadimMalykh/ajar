@@ -11,11 +11,34 @@
 // The wicket's words (USE at the line across its passage, Thing_Activate 2961): refused while it is held.
 class Map28DepotVoice : Actor
 {
+	// args[0] 1 the wicket's guard (said while it holds); the last part (tools/map_return_square.py, 2026-12-09): 2 a door
+	// of the bus with its blind down, 3 the shelter's brass door from the square while it is bolted (args[1] its tag)
+	const NIGHT_LINE = "This line does not run at night.";
+	const BOLTED = "Bolted on the other side.\nIt opens from the stair.";
 	int said;                  // (the tests)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
+
+	bool Open()
+	{
+		let it = level.CreateSectorTagIterator(args[1]);
+		int n = it.Next();
+		if (n < 0) return false;
+		Sector s = level.sectors[n];
+		return s.ceilingplane.ZAtPoint(s.centerspot) > s.floorplane.ZAtPoint(s.centerspot) + 8;
+	}
+
 	override void Activate(Actor activator)
 	{
+		if (args[0] == 2 || args[0] == 3)
+		{
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (!h || (args[0] == 3 && Open())) return;
+			said++;
+			h.Say(args[0] == 2 ? NIGHT_LINE : BOLTED);
+			if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
+			return;
+		}
 		let md = Map28Depot.Get();
 		if (!md || !md.held) return;
 		said++;
