@@ -50294,7 +50294,8 @@ The secrets' prizes are not pay (the "secrets" line: 40 shells, 150 of health, 1
 
 ### Checks
 One full build into the task's scratch (`AJAR_OUT`), then MAP23's ZScript and the house's two plans swapped into
-that package as they changed; the last full build of the committed tree is below.
+that package as they changed; the tests ran on it. A second full build of the committed tree came out the same as
+that package, every file byte for byte.
 - `puzzle23.py`: the same 62 lines as before (md5 684a7cda...).
 - `mapcheck map_sleepingdogs`: 316 sectors, 323 things (299 without the look's decor), 126 monsters, 4 secret
   sectors, 0 problems. thingcheck: 0 problems. itemcheck: its three OUT OF REACH on the stalls' ledge (20012, 2013,
