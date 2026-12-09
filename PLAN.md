@@ -846,6 +846,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   concept read a second time", at the end): the survey, the five points where it differs (the High Street with the
   four places never shown THEN, the night and a wait, RED cut in MAP01's hall, VIOLET out of the vault) and one
   list of ten questions that replaces the outline's eight. Not read by him, nothing agreed, nothing built.
+  **Answered and begun** (2026-12-09, Vadim: "Go as you proposed, do the first version"): the second reading's
+  picks stand, and MAP29 "Second Fix" is being built ("MAP29 'Second Fix': Vadim's go, and the first version as
+  designed", at the end): a lab for the fitter's rules, the ground, then the night and the morning.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -907,7 +910,9 @@ One item at a time, each a task of its own, struck above when it is merged.
 12. Added 2026-12-09 (Vadim, to the session's recommendation: "Yes go"): the return wall's lab and the Trio's lab
    (9, above), built side by side by two workers, and MAP29's outline ("MAP29: the outline", at the end), written
    meanwhile: his to read and to answer before its survey, its lab and its model. The survey is made and the questions
-   are now the ten of "MAP29: the survey, and the concept read a second time", at the end.
+   are now the ten of "MAP29: the survey, and the concept read a second time", at the end. Answered the same day
+   ("Go as you proposed, do the first version"): MAP29's first version is being built before 11, by Claude's
+   reading of his "Go"; 11 stays owed as it stands.
 
 ## Pitch
 
@@ -50223,6 +50228,101 @@ down behind the player in a fight (the pitch's "Denial").
 9. The name.
 10. The order: the blank door in two earlier maps first (owed since 2026-12-07; first thought MAP10 and MAP18), or
     MAP29's labs before them?
+
+## MAP29 "Second Fix": Vadim's go, and the first version as designed (2026-12-09, Claude on Fable)
+
+**Vadim**, 2026-12-09, to the ten questions of "MAP29: the survey, and the concept read a second time": "Ok inform
+sibling session that we're working on map29 here. Go as you proposed, do the first version."
+
+**Taken as decided by that** (Claude's picks in the ten questions): (1) he makes the lines from blanks in peace, the
+turn is seen from outside, the fight is on the lines he made; (2) the High Street, not the bus's half again; (3) the
+night, the bench, a quarter to; (4) RED cut in MAP01's hall, the place named the safe deposit; (5) VIOLET out of the
+vault, carried home with full hands; (6) nobody seen at the turn; (7) the Stray door's rule as the outline has it; (8)
+no Doom II map. **Claude's reading, not his words**: (9) the name is the first candidate, "Second Fix" (he named
+none); (10) MAP29 is built now, before the blank door goes into two earlier maps (that item stays owed as it stands).
+
+Everything below is Claude's (Fable): the design of the first version, made after his go and not read by him.
+
+### What the puzzle had to be, and why it is not the concept's sketch
+
+The concept said "a line is the only way into a locked place" and left the graph to the model. Worked out, three
+things follow from the game's own rules, and they shaped the level:
+
+1. **A line is necessary only out of a place that no door leaves on foot.** A door is carried over any drop and
+   through any doorway; only a squeeze stops it. So VIOLET needs a line exactly where its place has a way in for a
+   door (to bring the line's door) and none out.
+2. **With frames as the blank door lab has them (any empty plain frame is cut, any frame takes any door), one blank
+   solves any such level**: cut it anywhere outside, carry it down to the deepest frame VIOLET can reach, hang it.
+   RED would never be cut. A door that only helps another door out (a ferry) is itself that line. Nothing in the
+   geometry can force a second line.
+3. **So the level's frames are fitted ones**, two new things (the fitter's lab, below):
+   - **a pattern**: a marked place on a wall with a plate, where a blank is cut and nothing ever hangs. Its plate
+     gives the colour, or none (a plain door);
+   - **a bay**: a frame with a colour plate that takes that colour's door only, and the way-out door (VIOLET).
+   The plates are the Institute's plan of the lines, as the fitters' work sheet in the shop has it; the level has no
+   plain frame, so MAP08's rule is not changed, only not met here. *The cost, said plainly*: the plan is given, and
+   the puzzle is how to carry it out (what leads where, in which order, by which one-way ways), not which lines to
+   make. *VIOLET in every bay* is what keeps the level from being stuck: blanks dropped uncut into a place no door
+   leaves are fetched out, after the time lock, through VIOLET hung there (the model is to show that without this
+   exception there are stuck states). Both are choices of Claude's for him to judge in play.
+
+### The three lines: MAP01's building, and each door cut where the last one leads
+
+The safe deposit is MAP01's building forty years new, drawn from MAP01's own code: the hall, the gallery over it,
+the pit (now **the well**: it parts the public hall from the strongroom lobby, and the gangway across it is run back
+for the night, and for the closed day), the ledge (now **the lobby**), and the vault behind a strongroom door with a
+time lock and a clock, set directly east of the lobby. Railings keep everything out of the well; a service way for
+empty hands goes down through it (hall to lobby). The gallery has a new east run to over the lobby.
+
+- **Ways for a door, all one way, all down**: from the houses' roofs by the roof lantern into the gallery; from the
+  gallery by a gap in its rail into the hall, and at its east end onto the lobby. Out of the gallery, the hall and
+  the lobby: with empty hands only (the lantern's stair, the night wicket beside the great doors, the service way).
+- **Patterns**: in the fitting shop, plain (the trade door: a fitter's own door home, never painted); in the
+  gallery's north wall, BLUE (where MAP01 has BLUE's far side); in the hall's west wall, RED (where MAP01 has RED's).
+- **Bays**: gallery, west wall: plain (MAP01's frame 104); hall, south wall: BLUE (MAP01's frame 102); lobby, south
+  wall: RED.
+- **Three blanks** on the fitting shop's rack (BLANK I, II and a new III), three patterns: no cut can be wasted.
+- **The night's work** (9 actions): the first blank is cut in the shop, carried over the roofs, dropped into the
+  gallery and hung there: gallery to shop. The second goes through it, is cut BLUE in the gallery, dropped into the
+  hall and hung: hall to gallery. The third goes through both, is cut RED in the hall, goes back up through BLUE,
+  along the gallery, down onto the lobby, and is hung: lobby to hall. MAP01's line was "every door you need is
+  somewhere the last one leads"; here every door he makes is the way to where the next is cut.
+- **The morning** (2 actions): the bench; the vault opens at a quarter to; VIOLET goes lobby, RED, hall, BLUE,
+  gallery, the trade door, shop, dock, the street, the night room by the gate. What comes into the town comes up
+  the same three lines the other way: the first monsters ever in MAP01's hall come through the doors he hung.
+- Each of the three is necessary (the lobby's only way out for a door is the RED bay, the hall's the BLUE bay, the
+  gallery's the plain bay). RED cannot be hung before BLUE (it has to climb out of the hall). The order of the
+  other steps is free, and so is doing all of it after the bench, in the fight.
+
+The model, as given to the lab (regions; the bench is where key t lies):
+`walk`: shop to gallery (the lantern's drop), gallery to hall, gallery to lobby; squeezes gallery/shop, hall/shop,
+hall/lobby; lobby and vault joined by key t; shop, bench and night room joined freely. `patterns` 150 shop (plain),
+151 hall (RED), 152 gallery (BLUE). `only` 104 gallery (plain, VIOLET), 102 hall (BLUE, VIOLET), 105 lobby (RED,
+VIOLET). VIOLET leans in the vault, its home the night room, `home_frame` there.
+
+**Against the concept, by name**: the exchange and the building site are fronts only in the first version (no
+room, no frame); MAP04's houses give the yard and the roofs, not a line; "fewer blanks than plates" is three and
+three until the site has its frame; MAP01's other two far sides (YELLOW on the ledge, GREEN in the vault) are not
+cut here. Kept: the store's fitting shop as the source, the roofs as the way in from above, RED cut in the hall
+and left hanging, the time lock, the bench, the gate with the square behind it, VIOLET's run.
+
+### How it is being built
+
+- **The fitter's lab**, map FITTER (task `map29-fitter`, a worker on Opus): the pattern, the bay, BLANK III,
+  `ajarmap.pattern()` and `bay()`, `solve.py`'s `patterns` and `only` by a blank's colour, the level's graph in
+  stock walls with its proof (solvable, nothing stuck, nothing lost, each line necessary, the stuck states without
+  the VIOLET exception counted). Editor numbers 20560 to 20569.
+- **The ground**, stage 0 (task `map29-first`, a second worker): the gate and the square behind it, the High Street
+  in MAP22's look, the store's dock and fitting shop and the houses' yard by `excerpt`, the roofs, the safe deposit
+  from MAP01's code, the night room, the bench; at night, every outdoor sector under one tag for the day to come.
+  `tools/map_secondfix.py`, MAP28's `next`. Editor numbers 20570 to 20579.
+- **Then, in the same task**: stage 1, the lab joined in: blanks, patterns, bays, the work sheet, the model
+  `tools/puzzle29.py`, the night playable to the bench; stage 2, the morning: the wait (sky, light, the clocks),
+  the time lock, the turn seen through the gate with MAP22's line word for word, the company and the supplies.
+
+**What the first version will leave out** (to go into "Owed" with its merge): the Stray door's rule and the building
+site's frame (its lab, the fourth blank); the exchange's call office and anything of MAP09 inside; a look board for
+the four places THEN; secrets; the turn as more than a fixed view (door 4's leaf); anything his first play finds.
 
 ## MAP31: music by the fight (built 2026-12-09)
 
