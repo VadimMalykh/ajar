@@ -194,12 +194,6 @@ that map, in a part added for it where that keeps the old proof whole.
   hall's north wall, east of the board, now looks along labelling's east wall onto it. For play (Vadim): whether
   the frame reads through it (it is seen aslant, and only what stands higher than the sill, as through every
   window of the level).
-- **C: the sergeant's shotgun sometimes stays on the belt's curb** (found 2026-12-05 while the window was checked;
-  on main as well, nothing of the window's). With RED in 101 the sergeant is pressed in the cell and his gun is
-  tossed as Doom tosses a drop; in 2 of 8 runs of MODE 7 (1 of 4 on main's package, 1 of 4 with the window) it came
-  down with its box over a curb in the press hall (x 1120 to 1143, y 244, z 16) and rested there, and never rode to
-  the bay: `redSergeantsGunRidesToTheBay` fails then. "The goods clean in the bay" counts the gun. Not mended:
-  either the belt takes what rests on its curbs, or the gun is put down on the belt's middle.
 
 ### MAP18 "Time and Motion"
 
