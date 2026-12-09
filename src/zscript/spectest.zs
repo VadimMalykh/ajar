@@ -239,7 +239,12 @@ class SpecTest : EventHandler
 			Check("starvedAtT1", cause.setting == 1 && keeper.starved && a && a.bInvisible && !a.bShootable && a.health > 0
 				&& keeper.bones && !keeper.MouthsShut(), String.Format("ot %d", o));
 			Check("sealedInK", w1.IsShut() && w1.slams == 1 && InThen(mo));
-			Check("theValveSaysShut", SaidStarts(String.Format("The valve is shut at %d:%02d of this go.\nIt starved in its tank, forty years ago.", o / 35 / 60, o / 35 % 60)), h.said);
+			// the words are said a tic or two before this check: their clock reading is that tic's, which can be the
+			// second before this one's
+			bool said = false;
+			for (int k = 0; k <= 3 && !said; k++)
+				said = SaidStarts(String.Format("The valve is shut at %d:%02d of this go.\nIt starved in its tank, forty years ago.", (o - k) / 35 / 60, (o - k) / 35 % 60));
+			Check("theValveSaysShut", said, h.said);
 		}
 		if (o == t2) cause.Activate(mo);
 		if (o == t2 + 1 && checks)

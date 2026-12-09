@@ -1323,4 +1323,5 @@ DoomEdNums
 	20460 = AjarEndDoor               // the end room (end.zs): the door D, open once its three latches are blown at one time
 	20461 = AjarBlastLamp             // ... a latch's lamp (spec.zs): red holding, green blown, amber in its last seconds
 	20462 = AjarEndRevenant           // ... Doom's revenant, standing where it is put (speed 0), caged behind a screen
+	20463 = AjarEndMark               // ... a latch's letter painted large on a wall (A, B, C), or an arrow
 }

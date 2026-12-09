@@ -126,6 +126,7 @@ class AjarBlast : AjarShutter
 	int openedAt;               // (the tests) the tic it was opened (level.maptime), and how often
 	int bursts, slams;          // (the tests) rockets that opened it; throws to starved that shut it at once
 	int sets;                   // (the tests) times it has set itself again (user_time)
+	int setAt = -1;             // the tic it last set itself again: it was still blown at the end of the tic before
 	int burstKind;              // (the tests) the kind of the shot that blew it last
 	AjarTake goTake;            // the go it was opened in (a new go: whole again)
 	AjarThenCause cause;
@@ -154,6 +155,7 @@ class AjarBlast : AjarShutter
 		if (!blown || !user_time || level.maptime - openedAt < user_time) return;
 		blown = false;
 		sets++;
+		setAt = level.maptime;
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info blast %d sets itself again at t=%d", args[0], level.maptime);
 	}
 	override bool Wants() { Know2(); Expire(); return blown && Fed(); }
@@ -279,11 +281,26 @@ class AjarBlastWatch : Thinker
 }
 
 // A lamp for a blast plate (args[0] its tag), on a wall or over the door it holds: red while the plate holds, green
-// while it is blown, amber in its last WARN tics (AjarBlast.user_time).
+// while it is blown, amber in its last WARN tics (AjarBlast.user_time). args[1] 1, 2, 3: a plain round lamp with the
+// letter A, B, C on it (AJEA, AJEB, AJEC: tools/gfx_end.py; the end room's latches); 0: AjarLamp's own.
 class AjarBlastLamp : AjarLamp
 {
 	AjarBlast plate;
 	Default { Scale 1.5; }
+	States
+	{
+	Letters:                    // only so that these are loaded: C green, D red, E amber
+		AJEA CDE -1;
+		AJEB CDE -1;
+		AJEC CDE -1;
+		Stop;
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		static const string letters[] = {"AJEA", "AJEB", "AJEC"};
+		if (args[1] >= 1 && args[1] <= 3) sprite = GetSpriteIndex(letters[args[1] - 1]);
+	}
 	override int Shows()
 	{
 		if (!plate)

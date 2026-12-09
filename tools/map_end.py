@@ -17,8 +17,9 @@ drops into the hall at its south-west and, behind D, a short passage to the exit
               facing south; between it and the hall the screen: a slot 48 wide (x 616..664) through 64 of wall
               (y 512..576), barred at the hall. It sees one lane of the hall, a strip about x 552..728 (asserted).
   D           a steel door 128 wide in the south wall, x 1056..1184 (an arch 16 deep, the door 16 deep behind it);
-              three lamps over it, one per latch (A, B, C from west to east). It opens when all three latches are
-              blown at once, and stays open. Used while shut it says so (AjarEndDoor).
+              three lamps over it, one per latch, lettered A, B, C from left to right as seen from the hall (A the
+              east one). It opens when all three latches are blown at once, and stays open. Used while shut it says
+              so (AjarEndDoor).
   RED         its frame in the east wall, y 64..128 (out east); RED leans by the south wall at (896, 24). Its far side
               is in the sealed room's west wall, facing latch C across it.
   latch A     in the east wall, y 208..304, straight down the hall from the Cyberdemon: rockets blow it.
@@ -30,9 +31,11 @@ drops into the hall at its south-west and, behind D, a short passage to the exit
               revenant missiles blow it). No straight line from either cage reaches it (asserted).
   megasphere  at (48, 48), where the room is come into (out of both monsters' sight: asserted).
 
-A latch: a plate 96 wide in a framed alcove (floor 16, head 104) with its lamp over it: red while it holds, green
-while it is blown (let go), amber in its last three seconds; blown, its plate springs up and shows the dark slot
-behind; it sets itself again LATCH_TIME tics after its last blast.
+A latch: a plate 96 wide in a framed alcove (floor 16, head 104) with its lamp over it: a plain round lamp with the
+latch's letter on it (no clock face: in this game a clock means a time door), red while it holds, green while it is
+blown (let go), amber in its last three seconds; blown, its plate springs up and shows the dark slot behind; it sets
+itself again LATCH_TIME tics after its last blast. Its letter is painted large on the wall by it (A over its lamp, C
+beside the glass, B beside its latch and once more by the passage's mouth with an arrow into it).
 """
 import math
 
@@ -43,13 +46,14 @@ from udmf import Map, rect
 
 ZONE_COLOR = 0xB4C8FF           # the zone's tint (as SLOW)
 SEALED_COLOR = 0xE8DCC8         # the sealed room: warm, out of the zone
-LATCH_TIME = 21 * 35            # tics a latch stays blown after its last blast (settled from MODE 4: PLAN.md, "The end
-                                # room lab": 1.5 times the longest of the scripted solution's ten spans, 13.8 s)
+LATCH_TIME = 20 * 35            # tics a latch stays blown after its last blast: twenty seconds, the session's decision
+                                # (PLAN.md, "The end room lab": MODE 4's longest span of ten, 13.8 s, and room to spare)
 SLOW_T = 20430                  # AjarSlow (slow.zs): the zone (args tag, factor)
 BLAST_T = 20422                 # AjarBlast (spec.zs): a latch is one with user_kinds and user_time
 DOOR_T = 20460                  # AjarEndDoor (end.zs)
 LAMP_T = 20461                  # AjarBlastLamp (spec.zs)
 REV_T = 20462                   # AjarEndRevenant (end.zs)
+MARK_T = 20463                  # AjarEndMark (end.zs): a latch's letter painted on a wall (args 0..2), an arrow (3)
 CYBER_ED = 16
 MEGA_ED = 83
 KIND_ROCKET, KIND_TRACER = 1, 2  # AjarBlast.KIND_*
@@ -164,7 +168,7 @@ def end_room(m, o=(0, 0), *, zone=4600, door=4610, latches=(4611, 4612, 4613), t
     # --- the latches -----------------------------------------------------------------------------------------------
     cy = latch_c_y()
 
-    def latch(a, b, out, tag, kinds, color=None):
+    def latch(a, b, out, tag, kinds, letter, color=None):
         """A latch whose alcove's mouth is a-b on the room's wall, `out` into the wall: the alcove (fixed), the plate
         behind it (spec.zs AjarBlast: its ceiling springs up when blown), the lamp over it."""
         a, b = P(*a), P(*b)
@@ -180,11 +184,19 @@ def end_room(m, o=(0, 0), *, zone=4600, door=4610, latches=(4611, 4612, 4613), t
         mx, my = (a2[0] + b3[0]) / 2, (a2[1] + b3[1]) / 2
         m.thing(mx, my, BLAST_T, angle=ang, args=(tag, LATCH_HEAD - LATCH_SILL), user_kinds=kinds, user_time=latch_time)
         lx, ly = (a[0] + b[0]) / 2 - out[0] * 2, (a[1] + b[1]) / 2 - out[1] * 2
-        m.thing(lx, ly, LAMP_T, angle=ang, height=float(LATCH_HEAD + 16), args=(tag,))
+        m.thing(lx, ly, LAMP_T, angle=ang, height=float(LATCH_HEAD + 12), args=(tag, letter))
 
-    latch((1280, A_Y[1]), (1280, A_Y[0]), (1, 0), ta, KIND_ROCKET)
-    latch((B_X[0], 928), (B_X[1], 928), (0, 1), tb, KIND_ROCKET | KIND_TRACER)
-    latch((1632, cy + 48), (1632, cy - 48), (1, 0), tc, KIND_ROCKET, color=SEALED_COLOR)
+    latch((1280, A_Y[1]), (1280, A_Y[0]), (1, 0), ta, KIND_ROCKET, 1)
+    latch((B_X[0], 928), (B_X[1], 928), (0, 1), tb, KIND_ROCKET | KIND_TRACER, 2)
+    latch((1632, cy + 48), (1632, cy - 48), (1, 0), tc, KIND_ROCKET, 3, color=SEALED_COLOR)
+
+    # --- the letters painted on the walls (2 off the wall; 50 across and 60 high, B's beside its latch 40 by 48). A's
+    #     over its lamp: beside it, between it and RED's frame, the hung RED's leaf would hide it from the hall ------
+    m.thing(*P(1278, (A_Y[0] + A_Y[1]) / 2), MARK_T, angle=180, height=float(LATCH_HEAD + 60), args=(0,))  # A, over A
+    m.thing(*P(1278, (WINDOW[3] + HALL[3]) / 2), MARK_T, angle=180, height=40.0, args=(2,))        # C, beside the glass
+    m.thing(*P((P2[0] + B_X[0]) / 2, 926), MARK_T, angle=270, height=40.0, args=(1, 80))          # B, beside B
+    m.thing(*P(P1[0] - 88, 510), MARK_T, angle=270, height=48.0, args=(1,))                       # B at the passage's mouth
+    m.thing(*P(P1[0] - 32, 510), MARK_T, angle=270, height=63.0, args=(3,))                       # ... and an arrow into it
 
     # --- D: the arch, the door, its lamps and its thing --------------------------------------------------------------
     dx1, dx2 = DOOR_X
@@ -196,8 +208,8 @@ def end_room(m, o=(0, 0), *, zone=4600, door=4610, latches=(4611, 4612, 4613), t
     m.line(P(dx1, -16), P(dx2, -16), upper=DOOR_TEX)
     m.line(P(dx1, -32), P(dx2, -32), upper=DOOR_TEX)
     m.thing(*P((dx1 + dx2) / 2, 8), DOOR_T, angle=90, args=(door, DOOR_H), user_latcha=ta, user_latchb=tb, user_latchc=tc)
-    for i, t in enumerate((ta, tb, tc)):
-        m.thing(*P((dx1 + dx2) / 2 + (i - 1) * 40, 2), LAMP_T, angle=90, height=float(DOOR_H + 24), args=(t,))
+    for i, t in enumerate((ta, tb, tc)):                   # A, B, C from left to right as seen from the hall: A east
+        m.thing(*P((dx1 + dx2) / 2 + (1 - i) * 40, 2), LAMP_T, angle=90, height=float(DOOR_H + 24), args=(t, i + 1))
 
     # --- the monsters, the zone's thing, the megasphere ----------------------------------------------------------------
     m.thing(*P(*CYBER_HOME), CYBER_ED, angle=0, id=tids[0], skill=1)

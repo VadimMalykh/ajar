@@ -1511,4 +1511,6 @@ def make_all():
     gfx_quarter.make(out)
     import gfx_return                                            # MAP28: the hall's calendar on the 13th, its signs and plate
     gfx_return.make(out)
+    import gfx_end                                               # the end room lab: the latches' lettered lamps, the wall letters
+    gfx_end.make(out)
     return out

@@ -8,7 +8,11 @@
 //    user_latchb, user_latchc the tags of its three latches (AjarBlast). Stand it in the room just before the door
 //    (it is what a USE at the door meets). It opens when all three latches are blown at one time, and then stays
 //    open; used while shut it says what holds it.
-//  * AjarBlastLamp (20461, spec.zs): a latch's lamp (args[0] the latch's tag), by the latch and over D.
+//  * AjarBlastLamp (20461, spec.zs): a latch's lamp (args[0] the latch's tag, args[1] 1, 2, 3 its letter A, B, C),
+//    over the latch's plate and over D.
+//  * AjarEndMark (20463): a latch's letter painted large on a wall (a wall sprite, its bottom at the thing's height):
+//    args[0] 0, 1, 2 the letter A, B, C; 3 an arrow pointing right (as the wall is seen); args[1] its size in
+//    percent (0: 100; 100 is 50 across).
 //  * AjarEndRevenant (20462): Doom's revenant that stands where it is put (speed 0): caged behind a screen, it turns,
 //    sees down its slot and fires; with steps it could not take in its cage it would never fire (A_Chase, as the
 //    specimen's cyberdemon: spec.zs).
@@ -45,7 +49,10 @@ class AjarEndDoor : AjarShutter
 	{
 		FindLatches();
 		int n = 0;
-		for (int i = 0; i < latches.Size(); i++) if (latches[i] && latches[i].blown) n++;
+		// a latch that set itself again this very tic counts: it was blown at the end of the last, when the watch
+		// (AjarBlastWatch, after every actor) blew the third; else the door, ticking before the watch and, by the
+		// order of thinkers, after a latch's own tick, misses a third blast made in the last tic of another's time
+		for (int i = 0; i < latches.Size(); i++) if (latches[i] && (latches[i].blown || latches[i].setAt == level.maptime)) n++;
 		return n;
 	}
 
@@ -90,5 +97,27 @@ class AjarEndDoor : AjarShutter
 		else Console.MidPrint(smallfont, Words());
 		user.A_StartSound("*usefail", CHAN_VOICE);
 		return true;
+	}
+}
+
+// A latch's letter painted on a wall, or an arrow (args[0]: 0 A, 1 B, 2 C, 3 the arrow; args[1] its size in percent;
+// tools/gfx_end.py).
+class AjarEndMark : Actor
+{
+	Default { Radius 8; Height 16; +NOGRAVITY +WALLSPRITE +NOBLOCKMAP +DONTTHRUST +NOTELEPORT +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJEM A -1;
+		Stop;
+	Marks:                      // only so that these are loaded
+		AJEM ABCD -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		frame = clamp(args[0], 0, 3);
+		if (args[1] > 0) A_SetScale(args[1] / 100.);
 	}
 }

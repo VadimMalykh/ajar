@@ -752,6 +752,14 @@ class EndTest : EventHandler
 			if (tr && tr.bMissile && tr.Distance2D(mo) < 40) { Again(String.Format("the missile caught up with him before %s", rp == 7 ? "RED" : "A")); break; }
 			if (!tr || !tr.bMissile) { Again(String.Format("the missile that followed burst at %s, %s (before %s)", Where(tr), trLast, rp == 7 ? "RED" : "A")); break; }
 			if (Aside(mo, 30)) break;
+			// before A with C red again (it set itself while he waited, or its rocket was lost): back before RED, as a
+			// player who sees C's lamp would (its rocket reaches C within about 8 s of being fired)
+			if (rp == 9 && lc && !lc.blown && level.maptime - redFiredAt > 35 * 12)
+			{
+				Info(String.Format("run %d: back before RED, C has set itself again (%.1f s after its rocket)", run, (level.maptime - redFiredAt) / 35.));
+				SetRp(7); arriveAt = level.maptime; trFrom = spawned.Size();
+				break;
+			}
 			// the missile that follows near: he runs out across its way and back, as a player would, to gain time (it
 			// turns slowly: 17 degrees in 16 tics, slowed)
 			if (kiteUntil > level.maptime)
@@ -1041,6 +1049,8 @@ class EndTest : EventHandler
 			lc.Burst(mo);
 			View(mo, "D and its three lamps from the hall (A and C blown: green; B red)", 1120, 330, 270, 5);
 		}
+		if (Seg(70)) {}
+		if (At()) View(mo, "the passage's mouth from the hall: B painted beside it with an arrow in, C beside the glass", 940, 250, 55);
 		if (Seg(70)) {}
 		if (At()) Done();
 	}
