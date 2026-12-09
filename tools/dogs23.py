@@ -117,14 +117,14 @@ def apply(S, n):
     def within(b, box):
         return box[0] <= b[0] and b[2] <= box[2] and box[1] <= b[1] and b[3] <= box[3]
 
-    D = dict(dressed={}, ways=set(), gates=set(), yard=set())
+    D = dict(dressed={}, ways=set(), gates=set(), yard=set(), shutters=set())
 
-    def dress(i, group, wall=None, side=None, ftex=None, ctex=None, way=False):
+    def dress(i, group, wall=None, side=None, ftex=None, ctex=None, way=False, panel=False, kind=None):
         then = is_then(i)
         s = secs[i]
         if wall:
-            s["wall"] = L.wall(group, wall, then)
-            s["side"] = L.wall(group, side or wall, then)
+            s["wall"] = L.wall(group, wall, then, **(dict(panel=True) if panel else {}))
+            s["side"] = L.wall(group, side or wall, then, **(dict(kind=kind) if kind else {}))
         if ftex:
             s["ftex"] = L.flat(group, ftex, then)
         if ctex:
@@ -134,7 +134,7 @@ def apply(S, n):
         D["dressed"][i] = (group, then)
 
     STUBS = [(-16, 600, 0, 664), (-16, 1056, 0, 1184), (96, 1216, 160, 1280)]
-    CORRIDOR = (768, 1024, 1152, 1152)
+    CORRIDOR = S.HALL_OPENING                    # (the corridor to the stalls' run until the hall was doubled)
     SFUN = (1152, 512, 1408, 640)
     BFUN = (656, -1024, 912, -896)
     PEN_BOXES = [(x1, S.PEN_Y[0], x2, S.PEN_Y[1]) for x1, x2 in S.PENS]
@@ -144,11 +144,17 @@ def apply(S, n):
     ANTE, GUARD, DOORWAY = (0, 1280, 256, 1472), (272, 1280, 1024, 1472), (256, 1344, 272, 1408)
     YARD_SECRET = [(-16, 192, 0, 256), (-112, 176, -16, 272)]
     KEEP = []
+    NEW = getattr(S, "DRESS", {})                  # the house bigger: the generator says how each new sector is dressed
     for i, s in enumerate(secs):
         b, T = nbox(i), is_then(i)
         sky = s["ctex"] == "F_SKY1"
         pad = s["ftex"] == S.PAD
-        if within(b, S.YARD):
+        if i in NEW:
+            how = dict(NEW[i])
+            if how.pop("shutter", False):           # THEN: a window or doorway shuttered (its back the gates' leaf)
+                D["shutters"].add(i)
+            dress(i, how.pop("group"), **how)
+        elif within(b, S.YARD):
             if sky:
                 dress(i, "yard", "YW", ftex="YG")
                 D["yard"].add(i)
@@ -245,12 +251,17 @@ def apply(S, n):
 # THE PICTURES (group plates; each painted over the wall of its own place's look). Places in NOW's coordinates;
 # `out` the way the viewer looks at it. Kept 16 clear of frames, levers, hatches, readouts, shutters and the gap.
 # =============================================================================================================
-def plan(S, here, side, edge):
-    """The house's plan, from the generator's own boxes (gfx_dogs.draw_plan)."""
+def plan(S, here, side, edge, bigger=False):
+    """The house's plan, from the generator's own boxes (gfx_dogs.draw_plan). `bigger`: NOW's, with the house's
+    new rooms (the lecture room, the surgery, the bone room, the gallery; not the secrets), and without the
+    isolation passage, which NOW is not there."""
     rooms = [(S.YARD, "YARD"), (S.HALL, "HALL"), (S.KRUN, "KENNELS"), (S.SRUN, "STALLS"), (S.STALL, ""),
              (S.IRUN, "ISOLATION"), (S.IPEN, ""), (S.BRUN, "BIG/RUN"), (S.CRUSH_BOX, "")]
     rooms += [((x1, S.PEN_Y[0], x2, S.PEN_Y[1]), "") for x1, x2 in S.PENS]
     thin = [S.KPASS, S.KLEG, S.SPASS[1], S.SLEG[1], S.IPASS, S.BPASS[1]]
+    if bigger:
+        rooms += [(S.LECTURE, ""), (S.SURGERY, "SURGERY"), (S.BONES, "BONES"), (S.GALLERY, "")]     # (room for two names)
+        thin = [b for b in thin if b != S.IPASS] + [S.NPASS, S.BCORR, S.GCORR]
     xs = [b[0] for b, _ in rooms] + [b[0] for b in thin]
     ys = [b[1] for b, _ in rooms] + [b[1] for b in thin]
     xe = [b[2] for b, _ in rooms] + [b[2] for b in thin]
@@ -298,13 +309,13 @@ def hang(S, L, D):
         pic((240, 512), (400, 512), (0, 1), then, "house", W("yard", "YF", then), parts=("mid", "top"),
             note="2, ANIMAL HOUSE", lines=("ANIMAL HOUSE",), door=(48, 112), head=128 if then else 96)
         pic((64, 512), (224, 512), (0, 1), then, "plan", W("yard", "YF", then), note="2, the plan (yard)",
-            plan=plan(S, (144, 470), -1, 0))
+            plan=plan(S, (144, 470), -1, 0, bigger=not then))
         # 6. DO NOT TAP ON THE GLASS, on the wall over the glass, the yard's side
         pic((640, -64), (640, 128), (1, 0), then, "glass", W("yard", "SL", then), parts=("top",), cut=True,
             note="6, DO NOT TAP ON THE GLASS", lines=("DO NOT TAP", "ON THE GLASS"))
     # the plan once in the hall NOW (its south wall, east of the door)
     pic((416, 592), (576, 592), (0, -1), False, "plan", W("hall", "HW", False), note="2, the plan (hall)",
-        plan=plan(S, (496, 640), 1, 768))
+        plan=plan(S, (496, 640), 1, 768, bigger=True))
 
     # 3. over each gate, the run's side (the leaf THEN, the run's own wall NOW where the gate is gone); the
     # hatches' names in the passages; GATE by the levers
@@ -367,7 +378,8 @@ def hang(S, L, D):
                 note="6, KEEPERS ONLY", lines=("KEEPERS ONLY",), head=96)
 
     # 7. the name boards: one on each run's wall, a small one by its hatch in the passage
-    for a, b, out, run, whens in (((-576, 1216), (-384, 1216), (0, 1), "kennels", BOTH),
+    # (the kennels' board: east of the gallery's doorway since the house is bigger; its windows were here)
+    for a, b, out, run, whens in (((-168, 1216), (-24, 1216), (0, 1), "kennels", BOTH),
                                   ((1408, 960), (1408, 1088), (1, 0), "stalls", BOTH),
                                   ((384, 1280), (576, 1280), (0, -1), "isolation", BOTH),
                                   ((912, 224), (912, 352), (1, 0), "big", BOTH)):
@@ -384,6 +396,22 @@ def hang(S, L, D):
 
     # the yard's own faces (group yard): the front door's face THEN, the gateway's gate is a slot (the hook)
     wallface((288, 528), (352, 528), (0, 1), True, W("yard", "HD", True), 64)
+
+    # the house bigger (NOW): the lecture room's board; the bone room's cases, a drawn picture at the back of each
+    # niche (its sill and head the case's, behind its pane)
+    a, b = S.BOARD
+    pic(a, b, (0, -1), False, "rules", W("hall", "HW", False), note="8, the lecture room's board",
+        lines=("LECTURE 7", "WEIGHT AND SLEEP", "IN THE KEPT ANIMAL"))
+    for k, (box, out, kind, spec) in enumerate(S.CASES):
+        x1, y1, x2, y2 = box
+        back = {(-1, 0): ((x1, y1), (x1, y2)), (1, 0): ((x2, y1), (x2, y2)), (0, -1): ((x1, y1), (x2, y1)),
+                (0, 1): ((x1, y2), (x2, y2))}[out]
+        pic(*back, out, False, kind, W("hall", "SL", False), note=f"8, case {k + 1} ({kind})", seed=k, **spec)
+    # the house bigger's furniture: the fronts that face the room, drawn from their own ends (the bodies' other
+    # sides are the slot FU, laid by the world)
+    for a, b, out, kind, spec in S.FRONTS:
+        pic(a, b, out, False, kind, L.wall("hall", "FU", False, kind="cabinet" if kind == "cabinet" else "desk"),
+            parts=("bottom",), note=f"8, a front ({kind})", **spec)
 
 
 # =============================================================================================================
@@ -459,6 +487,8 @@ def make_hook(S, L, D):
                 if B is None:
                     if given["mid"] == "AJSHUT" and gateway(p, q, then):
                         sd["texturemiddle"] = L.wall("yard", "GW", then)
+                    elif given["mid"] == "AJSHUT" and f in D["shutters"]:
+                        sd["texturemiddle"] = L.wall("pens", "GL", then)
                     elif given["mid"] is None and f in yard and north(p, q, then):
                         sd["texturemiddle"] = L.wall("yard", "YF", then)
                 else:
