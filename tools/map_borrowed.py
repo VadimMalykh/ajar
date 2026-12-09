@@ -38,8 +38,8 @@ hands off, user_keeparms; the rig's crew room args[3] 0).
    of H; the starved creature kept aside at (-704, 2800). Behind W2 a passage east (y 5344..5472) to the drop into
    the rig.
 5. The rig (fight 5; floor -192): the rig lab's room (map_rig.rig_room) at (1536, 4384): come into from the west
-   onto N by the drop (y 5344..5472); causes a b c d 51..54 (sector tags the same), the shutters s 55 and x 56, the
-   way on W 57, the clocked doorways cdN 104 and cdS 105 (124, 125 THEN; clocked doors 3 and 4), the posts 61..66,
+   by the drop (y 5344..5472, at x 1504) into its neck (x 1504..1536, N's floor) and onto N; causes a b c d 51..54
+   (sector tags the same), the shutters s 55 and x 56, the way on W 57, the clocked doorways cdN 104 and cdS 105 (124, 125 THEN; clocked doors 3 and 4), the posts 61..66,
    the box east of the hall (x 3296..3488). A limit of four goes. Behind W (x 2960, y 5312..5376) a passage east,
    south (x 3024..3152) and east again (y 4800..4928) into the end's start room.
 The end (no goes; floor -256): the end room lab's room (map_end.end_room) with the hall's south-west corner at
@@ -296,7 +296,7 @@ assert DROP4[1] - DROP4[0] >= 48 and SPEC["zones"][0][1] > NECK4[1] and SPEC["zo
 # --- behind W2: a passage east to the drop onto the rig's N ---------------------------------------------------------
 RX, RY, Z5 = 1536, SY + 1648 - 960, -192           # (W2's back, y 5344, level with the rig's way in)
 W2A, W2B = SPEC["w2"]
-PASS45 = (W2A[0], W2A[1] + 16, RX, RY + 1088)             # (from W2's back to the rig's west wall)
+PASS45 = (W2A[0], W2A[1] + 16, RX - map_rig.NECK_LONG, RY + 1088)    # (from W2's back to the rig's neck: the drop)
 assert PASS45[1] == RY + 960 and PASS45[3] - PASS45[1] == 128, "the passage meets the rig's way in"
 _f = len(m.polys)
 m.sector(rect(*PASS45), floor=Z4, ceil=Z4 + 160, light=200, color=OUT)
