@@ -615,11 +615,12 @@ map MAP33 "Third Person"
 	music = "AJM_WATR"
 }
 
-// The fourth secret level (tools/map_borrowed.py, src/zscript/map34.zs; the rules are the paradox lab's,
-// pdox.zs): five puzzle rooms in a row (2 to 6; room 1 was cut in the second version), goes in two times and on
-// credit, then the fight at the end on the leak's rules (leak.zs: AjarLeakHandler; the Doom textures its regions
-// take are precached; Map34Exit, map34.zs: the exit door, shut while a tenant of N lives). No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh.
-// Its way out leads on to MAP28 (as MAP27's main way out does). The tests: MAP=MAP34 MODE=1, 3..10 tools/smoke.sh.
+// The fourth secret level, third version (tools/map_borrowed.py, src/zscript/map34.zs; PLAN.md "MAP34: the third
+// version (built 2026-12-09)"): rooms 2 and 3 on the paradox lab's rules (pdox.zs), then the specimen (spec.zs), the
+// rig (crew.zs, rig.zs) and the end (slow.zs, end.zs), each the lab's room at its place; his arms kept at the door and
+// given back in the way out (Map34Arms, map34.zs). The labs' tests' handlers drive their rooms' walks in MAP34's tests.
+// No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh.
+// Its way out leads on to MAP28 (as MAP27's main way out does). The tests: MAP=MAP34 MODE=1, 3..7 tools/smoke.sh.
 map MAP34 "Borrowed Time"
 {
 	next = "MAP28"
@@ -627,8 +628,7 @@ map MAP34 "Borrowed Time"
 	nojump
 	nocrouch
 	music = "AJM_GAR2"
-	PrecacheTextures = "BROWN1", "CEIL3_3", "CEIL3_5", "CEIL5_1", "DOOR3", "DOORTRAK", "EXITDOOR", "FLAT20", "FLOOR0_1", "FLOOR4_8", "FLOOR5_1", "FLOOR7_1", "GRAY1", "MIDBARS3", "STARTAN3", "TEKGREN2"
-	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "Map34Exit", "Map34Test"
+	EventHandlers = "AjarThenHandler", "AjarSlowZone", "AjarCrewHud", "Map34Arms", "SpecTest", "RigTest", "EndTest", "Map34Test"
 }
 
 // The Pair door's demo (tools/map_lab.py): MAP=LAB ./run.sh
@@ -1321,4 +1321,52 @@ map HATCH "Ajar: the hatch door lab"
 	sky1 = "SKY1", 0
 	music = ""
 	EventHandlers = "HatchTest"
+}
+
+// The rig lab (tools/map_rig.py, the model tools/puzzle34.py, src/zscript/rig.zs; PLAN.md, "The rig lab (built
+// 2026-12-09)"): MAP34's manned room, six posts (one THEN) and a crew of four. MAP=RIG ./run.sh; the tests are
+// rigtest.zs (MAP=RIG MODE=1, 3..7 tools/smoke.sh).
+map RIG "Ajar: the rig lab"
+{
+	next = "RIG"
+	nointermission
+	nojump
+	nocrouch
+	music = ""
+	EventHandlers = "AjarThenHandler", "AjarCrewHud", "RigTest"
+}
+
+DoomEdNums
+{
+	20450 = AjarCrewBoard             // the rig lab (rig.zs): a manned room's crew board, its lamps reading the posts
+	20451 = AjarRigPlate              // ... the plate TEST RIG. CREW OF FOUR
+}
+
+// The end room lab (tools/map_end.py end_room(); src/zscript/end.zs, spec.zs's AjarBlast made general, slow.zs the zone;
+// PLAN.md, "The end, as to be built (map END ...)" and "The end room lab (built 2026-12-09)"): MAP34's room "One door,
+// three latches, twelve seconds" alone. MAP=END ./run.sh; the tests are endtest.zs (MAP=END MODE=1..5 tools/smoke.sh).
+map END "Ajar: the end room lab"
+{
+	next = "END"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	EventHandlers = "AjarSlowZone", "SlowLab", "EndTest"
+}
+
+DoomEdNums
+{
+	20460 = AjarEndDoor               // the end room (end.zs): the door D, open once its three latches are blown at one time
+	20461 = AjarBlastLamp             // ... a latch's lamp (spec.zs): red holding, green blown, amber in its last seconds
+	20462 = AjarEndRevenant           // ... Doom's revenant, standing where it is put (speed 0), caged behind a screen
+	20463 = AjarEndMark               // ... a latch's letter painted large on a wall (A, B, C), or an arrow
+	20464 = AjarEndCyber              // ... Doom's Cyberdemon that fires whenever it has him in sight (no skipped beats)
+}
+
+DoomEdNums
+{
+	20470 = Map34ArmsShelf            // MAP34 (map34.zs): a place on the hatch's shelf behind the start, showing a weapon he carried
+	20471 = Map34ArmsRack             // ... a place on the rack in the way out: the same, and passing it gives his arms back
+	20472 = Map34ArmsPlate            // ... the plate TEST WING. NO ARMS PAST THIS DOOR.
 }

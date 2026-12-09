@@ -40,6 +40,13 @@
 //    worked side; an earlier self in it meets pdox.zs's watch), and at fed again it is open again if a rocket
 //    opened it in this go.
 //  5 pdox.zs's watch (PdoxWatch) ends the universe when an earlier self walks where a shutter is whole now.
+//
+// The blast plate made general (the end room lab, map END: end.zs; PLAN.md, "The end room lab"): an AjarBlast with
+// user_kinds is blown by any shot of those kinds bursting on its face, whoever fired it (KIND_*: Doom's rockets, a
+// revenant's missiles, anything else that flies), seen by AjarBlastWatch; with user_time it sets itself again (shut
+// at once, as at a throw to starved) that many tics after its last blast, a blast while it is blown starting its time
+// again; AjarBlastLamp shows it: red while it holds, green while it is blown, amber in its last WARN tics. With
+// user_kinds 0 and user_time 0 (the specimen's W1 and W2) it is as above, rule 4, unchanged.
 
 class AjarSpecimen : Cyberdemon
 {
@@ -97,21 +104,34 @@ class AjarSpecRocket : Rocket
 		AjarBlast b;
 		while (b = AjarBlast(it.Next()))
 		{
-			if (b.OnFace(pos.xy, FACE)) b.Burst(self);
+			if (!b.user_kinds && b.OnFace(pos.xy, FACE)) b.Burst(self);     // (a plate with kinds of its own: AjarBlastWatch)
 		}
 	}
 }
 
-// The blast shutter (rule 4).
+// The blast shutter (rule 4), and the blast plate made general (the header).
 class AjarBlast : AjarShutter
 {
 	const BLAST_TICS = 4;       // tics to open
-	int user_cause;             // the cause's tid: open only while it stands at fed (0)
+	const KIND_ROCKET = 1;      // user_kinds: a rocket (Doom's, the specimen's)
+	const KIND_TRACER = 2;      // ... a revenant's missile
+	const KIND_OTHER = 4;       // ... any other missile
+	const REACH = 40;           // a shot of its kinds bursting this near its face (and the wall of its alcove) blows it
+	const WARN = 105;           // its lamp turns amber this long before it sets itself again
+	int user_cause;             // the cause's tid: open only while it stands at fed (0); none: always
+	int user_kinds;             // which shots blow it (KIND_*), whoever fired them; 0: the specimen's rule (a rocket of
+	                            // an AjarSpecimen's, AjarSpecRocket.A_SpecBurst)
+	int user_time;              // tics it stays blown after its last blast, then it sets itself again; 0: for the go
 	bool blown;                  // a rocket of the creature's opened it in this go
 	int openedAt;               // (the tests) the tic it was opened (level.maptime), and how often
 	int bursts, slams;          // (the tests) rockets that opened it; throws to starved that shut it at once
+	int sets;                   // (the tests) times it has set itself again (user_time)
+	int setAt;                  // the tic it last set itself again, + 1 (0: never): it was still blown at the end of the
+	                            // tic before
+	int burstKind;              // (the tests) the kind of the shot that blew it last
 	AjarTake goTake;            // the go it was opened in (a new go: whole again)
 	AjarThenCause cause;
+	AjarBlastWatch watch;
 
 	AjarTake NowTake()
 	{
@@ -120,6 +140,7 @@ class AjarBlast : AjarShutter
 	}
 	bool Fed()
 	{
+		if (!user_cause) return true;
 		if (!cause) { let tn = AjarThenHandler.Get(); if (tn) cause = tn.FindCause(user_cause); }
 		return !cause || cause.setting == 0;
 	}
@@ -129,7 +150,30 @@ class AjarBlast : AjarShutter
 		AjarTake t = NowTake();
 		if (t && t != goTake) { goTake = t; blown = false; }     // (the room left by the way on: as it was)
 	}
-	override bool Wants() { Know2(); return blown && Fed(); }
+	// its time is over: it sets itself again
+	void Expire()
+	{
+		if (!blown || !user_time || level.maptime - openedAt < user_time) return;
+		blown = false;
+		sets++;
+		setAt = level.maptime + 1;
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info blast %d sets itself again at t=%d", args[0], level.maptime);
+	}
+	override bool Wants() { Know2(); Expire(); return blown && Fed(); }
+	// tics left blown (0: holds; user_time 0 and blown: -1, for the go)
+	int Left()
+	{
+		if (!blown) return 0;
+		return user_time ? max(0, openedAt + user_time - level.maptime) : -1;
+	}
+
+	static int KindOf(Actor shot)
+	{
+		if (shot is "Rocket") return KIND_ROCKET;
+		if (shot is "RevenantTracer") return KIND_TRACER;
+		return KIND_OTHER;
+	}
+	bool Blows(Actor shot) { return user_kinds && (user_kinds & KindOf(shot)) != 0; }
 
 	// p within `reach` of its face on the side it is worked from, and before its opening
 	bool OnFace(Vector2 p, double reach)
@@ -142,11 +186,14 @@ class AjarBlast : AjarShutter
 	void Burst(Actor by)
 	{
 		Know2();
-		if (blown) return;
+		Expire();
+		if (blown && !user_time) return;
+		bool again = blown;
 		blown = true;
 		openedAt = level.maptime;
 		bursts++;
-		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info blast %d opened by a rocket at t=%d (%d,%d)", args[0], level.maptime, by.pos.x, by.pos.y);
+		burstKind = KindOf(by);
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info blast %d %s by a %s at t=%d (%d,%d)", args[0], again ? "blown again" : "opened", by.GetClassName(), level.maptime, by.pos.x, by.pos.y);
 	}
 
 	// whole at once: the player in it put clear on its worked side, then its ceiling down
@@ -167,6 +214,7 @@ class AjarBlast : AjarShutter
 	override void Tick()
 	{
 		Know();
+		if (user_kinds && !watch) watch = AjarBlastWatch.Get();
 		bool w = Wants();
 		if (w != want)
 		{
@@ -178,8 +226,93 @@ class AjarBlast : AjarShutter
 			}
 			else Slam();
 		}
+		// a blown plate's last seconds: a beep each second (as a keyed shutter's)
+		int left = Left();
+		if (user_time && left > 0 && left <= WARN && left % 35 == 0) A_StartSound("switches/exitbutn", CHAN_VOICE);
 		Super.Tick();               // (want is as wanted: no sound there; a step of High / TICS)
 		if (want) Move(High() / BLAST_TICS);
+	}
+}
+
+// What blows a plate with kinds of its own (AjarBlast.user_kinds): every missile is looked at after the actors have
+// moved (and after the slow hall's pass); one that was flying last time and has burst since (Doom's ExplodeMissile
+// takes its MISSILE flag) blows each plate of its kind whose face it burst on. A shot taken away unburst blows nothing.
+class AjarBlastWatch : Thinker
+{
+	const STAT = Thinker.STAT_DEFAULT + 21;     // after the actors and slow.zs's pass (+20)
+	Array<Actor> shots;
+	Array<AjarBlast> plates;
+
+	static AjarBlastWatch Get()
+	{
+		let it = ThinkerIterator.Create("AjarBlastWatch", STAT);
+		let w = AjarBlastWatch(it.Next());
+		if (w) return w;
+		w = new("AjarBlastWatch");
+		w.ChangeStatNum(STAT);
+		return w;
+	}
+
+	override void Tick()
+	{
+		if (!plates.Size())
+		{
+			let pi = ThinkerIterator.Create("AjarBlast");
+			AjarBlast b;
+			while (b = AjarBlast(pi.Next())) if (b.user_kinds) plates.Push(b);
+		}
+		for (int i = 0; i < shots.Size(); i++)
+		{
+			let s = shots[i];
+			if (!s || s.bMissile) continue;
+			for (int k = 0; k < plates.Size(); k++)
+			{
+				let b = plates[k];
+				if (b && b.Blows(s) && b.OnFace(s.pos.xy, AjarBlast.REACH) && (!b.bottom.Size() || s.pos.z < b.bottom[0] + b.High() + 32)) b.Burst(s);
+			}
+		}
+		shots.Clear();
+		// the missiles now: those that think, and those the slow hall holds between their tics (slow.zs, STAT_INFO)
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bMissile) shots.Push(a);
+		it = ThinkerIterator.Create("Actor", Thinker.STAT_INFO);
+		while (a = Actor(it.Next())) if (a.bMissile) shots.Push(a);
+	}
+}
+
+// A lamp for a blast plate (args[0] its tag), on a wall or over the door it holds: red while the plate holds, green
+// while it is blown, amber in its last WARN tics (AjarBlast.user_time). args[1] 1, 2, 3: a plain round lamp with the
+// letter A, B, C on it (AJEA, AJEB, AJEC: tools/gfx_end.py; the end room's latches); 0: AjarLamp's own.
+class AjarBlastLamp : AjarLamp
+{
+	AjarBlast plate;
+	Default { Scale 1.5; }
+	States
+	{
+	Letters:                    // only so that these are loaded: C green, D red, E amber
+		AJEA CDE -1;
+		AJEB CDE -1;
+		AJEC CDE -1;
+		Stop;
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		static const string letters[] = {"AJEA", "AJEB", "AJEC"};
+		if (args[1] >= 1 && args[1] <= 3) sprite = GetSpriteIndex(letters[args[1] - 1]);
+	}
+	override int Shows()
+	{
+		if (!plate)
+		{
+			let it = ThinkerIterator.Create("AjarBlast");
+			AjarBlast b;
+			while (b = AjarBlast(it.Next())) if (b.args[0] == args[0]) plate = b;
+		}
+		if (!plate || !plate.blown) return RED;
+		int left = plate.Left();
+		return left > 0 && left <= AjarBlast.WARN ? AMBER : GREEN;
 	}
 }
 
@@ -228,8 +361,11 @@ class AjarSpecTake play
 class AjarSpecCell : Actor
 {
 	const CLEAR = 1;            // a player put clear of the cell: this far past its mouth, beyond their radius
-	const LIMBO_X = -896;       // where the starved creature is kept aside (map_spec.LIMBO's middle)
-	const LIMBO_Y = -896;
+	const LIMBO_X = -896;       // where the starved creature is kept aside (map_spec.LIMBO's middle; a room placed
+	const LIMBO_Y = -896;       // elsewhere, MAP34's: user_limbox, user_limboy)
+	int user_limbox, user_limboy;   // (0, 0: LIMBO_X, LIMBO_Y)
+	int user_keeparms;          // 1: the level keeps the player's arms itself (MAP34, map34.zs), the cell takes nothing
+	Vector2 Limbo() { return user_limbox || user_limboy ? (user_limbox, user_limboy) : (LIMBO_X, LIMBO_Y); }
 	const GRACE = 3;            // tics after a feed in which an earlier self still in the cell is no paradox (its
 	                            // record has it put clear the next tic)
 
@@ -431,7 +567,7 @@ class AjarSpecCell : Actor
 			it.target = null;
 			it.vel = (0, 0, 0);
 			it.tics = -1;
-			it.SetOrigin((LIMBO_X, LIMBO_Y, 0), false);
+			it.SetOrigin((Limbo(), 0), false);
 		}
 		if (!bones) bones = AjarSpecBones(Actor.Spawn("AjarSpecBones", home));
 		if (bones) bones.angle = homeA;
@@ -536,7 +672,7 @@ class AjarSpecCell : Actor
 		if (!th) return;
 		if (!ready) Setup();
 		let mo = PlayerPawn(players[consoleplayer].mo);
-		if (!firstTic && mo) { firstTic = true; FistOnly(mo); }
+		if (!firstTic && mo) { firstTic = true; if (!user_keeparms) FistOnly(mo); }
 		if (!it || th.paradox) return;
 		bool inRoom = th.goes && th.fight == args[3] && th.takes.Size() > 0;
 		AjarTake t = inRoom ? th.takes[th.takes.Size() - 1] : null;
