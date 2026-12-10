@@ -53788,3 +53788,69 @@ what comes back near the pier comes in by it (his own rocket, 82 to 114; once a 
 them in. **His to judge, played:** whether it is a fight or a turkey shoot (the bot: rockets 33 to 38 s, plasma 44
 to 60 s, the shotgun 138 to 206 s for the 25 and those raised), the size of the targets in the leaves, the
 arch-vile through the glass, a cacodemon the bot twice could not hit when it was the last one.
+
+## MAP29 "Second Fix": the second version as designed (2026-12-10, Claude on Fable; told to Vadim in short, not read by him; the lab being built)
+
+**Vadim**, 2026-12-10, in his second play, past the bench for the first time (the morning, the square by day): "Ok
+fix issues and continue on map29, what we have is looking good so far". The issues are the task `map29-play2`
+("MAP29: Vadim's second play", its own section). This section is "continue": what the first version left out
+("Owed", MAP29), designed as one second version. Everything in it is Claude's.
+
+### What it is
+
+One new place and one old rule met from the other side: **the building site, where a blank becomes a Stray door.**
+With it the level gets its three secrets, the exchange gets its inside, and MAP05's lost property office gets its
+answer ("a Stray door is a door whose room was never built": agreed 2026-12-05, and pick 7 of his go on MAP29).
+
+1. **The building site** (the hoarding on the street's west side, x 2032..2048, y -2304..-1792; the site behind it x
+   1792..2032): entered by a gap between two boards of the hoarding, **a squeeze**: he goes in, no door goes in or
+   out. Inside, the first courses of a wall with **one door frame set in it and nothing behind it** (he can walk
+   round it: planks, a trench, the sky), a plate beside it in the Institute's small brass: `ROOM 14 / NOT BUILT`;
+   on a fitters' trestle beside it, **BLANK IV**. Lit by a site lamp, seen through the hoarding's gap from the
+   street.
+2. **The rule.** A blank hung in a plain frame is cut there (MAP08's rule; MAP29's patterns and bays are the
+   fitters' way of the same). This frame is plain, and there is no room: **the blank is cut onto nothing, and is a
+   Stray door from then on.** It does what MAP05's do (the game's own Stray door, nothing new): it opens onto
+   somewhere at once, for a few seconds, and is gone, with whatever stands in its opening. The words: "The BLANK IV
+   door is cut where no room was built. / It belongs nowhere: it is a STRAY door now." and then the Stray door's
+   own.
+3. **Where it opens.** The level's Stray pool is its one stray place and nothing else (not the far sides of the
+   lines, not VIOLET's in the night room: a draw that lands him there loses the secret to luck). That place is
+   **the telephone exchange's call office** (MAP09's, THEN, in peace, the night lamps on): a counted secret.
+   He leaves it by the exchange's front door, which opens from inside by its latch and stays open.
+   A made Stray stays open the longest of the game's times (5 seconds), not a drawn one: it is made once.
+4. **Why the puzzle does not move.** The site is sealed for doors (the squeeze), and its one blank can only be hung
+   in its one frame. The three lines, their three blanks, the three stands and the model's proof are as they are; the
+   site is an island of one door and one frame, and the call office lets a man out and nothing in.
+5. **The other two secrets** need no door: **the loft** over the houses' yard (MAP04's, from the roofs by a way
+   that goes one way, out by the balcony and the yard), and **the kiosk in the square forty years on** (through
+   door 4 after the turn, once `map29-play2` has made that place real: the secret is that he went through).
+6. **What lies in them** (first numbers, with the fights, which are not balanced by play): the call office the
+   level's heavy weapon for the morning (a rocket launcher and rockets) and a soul sphere; the loft blue armour
+   and shells; the kiosk a megasphere.
+
+### What it settles in "Owed"
+
+"No secrets" (three); "the Stray door's rule and the building site's frame, its lab, a fourth blank" (as above; the
+outline's "opens somewhere, once, and somewhere else the next time" is not built: the game's own Stray door is
+used as it is, the survey's finding 8); "the exchange's call office, and anything of MAP09 inside" (the call
+office; the rest of the exchange stays a front). Not in it: the look board (his word of the day is "looking good so
+far": kept in "Owed" for him to ask), the fights' balance, MAP30.
+
+### Checked against the game before it was written
+
+- The Stray door is built (ajar.zs: `IsStray`, `StrayPool`, `DrawStray`, `StrayTick`, `StrayShut`; colour 7) and
+  has a hook that keeps a place out of the pool (`SealedPlace`, MAP08's fitting shop). The blank lab's B6: the pool
+  takes a cut blank's frame while the blank hangs nowhere, an uncut one never.
+- A squeeze is the game's (line id 500 in MAP29).
+- Door kinds in use: 14, 15, 17 the blanks, 18 the Trio's BLACK; frame kinds 12 a bay, 18 a black frame (the task
+  `map13-trio`, in flight). BLANK IV is kind 19.
+- **Not run as a model**: the claim of point 4. The lab's solver check is to show it (the first version's graph
+  with the site added: the same answer, nothing stuck, and the site's blank never west of the hoarding).
+
+### How it is built
+
+- **The lab first** (task `map29-site`, a worker on Opus): map FITTER gets the site (the frame with no room, BLANK
+  IV, a squeeze into it, one stray place with a one-way way back), the rule, the pool, tests and the solver check.
+- **Then the level** (a task from main once `map29-play2` is merged, since both change `tools/map_secondfix.py`):
+  the site, the call office by `excerpt` from MAP09, the loft, the kiosk forty years on, the supplies.
