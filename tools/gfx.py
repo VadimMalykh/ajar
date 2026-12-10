@@ -890,6 +890,8 @@ def lever(wall, on, h=None, up=52):
 
 
 LEVERS = []         # the textures lever() pairs made: [off, on], for ANIMDEFS
+PICTURE_SWITCHES = []   # switch pictures that the game's code sets, not ANIMDEFS (gfx_rig: the START lever): the
+                        # build's check of switch walls (build.py switch_walls) takes them as it takes ANIMDEFS' own
 
 
 def levers(out, name, wall, h=None):

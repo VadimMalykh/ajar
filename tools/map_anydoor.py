@@ -736,6 +736,7 @@ def level(wadf, xl):
     m.places = [t.pop("d_place", None) for t in m.things]     # (counts(): where each of the own map's things is)
     classic.music_by_place(pieces, m)
     check_void(pieces, m)
+    barrels(pieces, m)
     return pieces, m
 
 
@@ -751,6 +752,298 @@ def check_void(pieces, m):
                 s = p.sector_at(q)
                 if s is not None:
                     raise ValueError(f"MAP26: own sector {k} at {q} lies in {p.name}'s sector {s}")
+
+
+# --- barrels where a shot through a door reaches them (PLAN.md, "MAP26: barrels where a shot through a door reaches
+# them (built 2026-12-10)": the rule as built, and every opening measured) ---------------------------------------------
+# No blast goes through a door: a barrel serves only the room it stands in. A cluster (2 or 3 of Doom's barrels) stands
+# in front of an "opening" (one end of a door's portal: a colour door's far side, a frame, an end of a fixed doorway),
+# where a level shot fired through the door at the other end comes out. barrels() checks every rule on the level as
+# built and refuses the build when a cluster breaks one (a monster or a wall moved later):
+#   1 in the opening's room and its fire cone: 192 to 512 in front, no further to the side than 32 + a quarter of that;
+#   2 the first barrel (the one shot) reached by a level shot of a player 200 in front of the other end's middle: on
+#     the line from his image (200 behind the opening's middle) to it, from where that line comes out of the opening,
+#     no wall, no floor over 16 up, no ceiling under 64, no solid thing's box (monsters of the skills the cluster
+#     stands on, 4 clear of it; an item does not stop a shot), no other barrel of its own;
+#   3 its floor at the opening's floor or up to 16 above (a level shot flies about 36 over the shooter's floor);
+#   4 the cluster stands on exactly the skills on which three or more weak monsters (150 hp or less) stand within 112 of
+#     one of its barrels; its barrels a chain, 40 to 72 apart (they set each other off);
+#   5 out of the way: 8 clear of every thing's box, 64 from any other thing, 24 from a wall or a line with a special, in
+#     no passage under 160 wide, on no sector with a tag something refers to, no damaging floor, no teleporter's pad, and
+#     every way 64 wide past it still there (cells a body 64 wide stands in, joined, before and after);
+#   6 only in Doom's pieces (not in Ajar's own rooms, not in Dead Simple, not in K), 256 or more from the start;
+#   and in The Crusher (where the horde is led and crushed): none within 192 of the crusher's box or of RED's far side,
+#   and every way 160 wide there still 160 wide.
+# Each cluster: the opening's line id, its barrels (the level's coordinates; the first is the one shot), the lowest
+# skill it stands on (it stands on that one and every harder one).
+BARRELS = [
+    (151, ((3072, 1840), (3128, 1880), (3096, 1928)), 1),     # the pit's doorway end: imps all round
+    # (none elsewhere: every other opening, the hub's gates included, was measured and takes none; PLAN.md's table)
+]
+BARREL_T, BARREL_R = 2035, 10
+SHOT_CLEAR = 4                                      # rule 2: the shot passes that far clear of a box (a test's shot that
+                                                    # passed 1 off an imp's box hit the imp: GZDoom's sums, not ours)
+WEAK = {3004, 9, 65, 84, 3001, 3002, 58}           # 150 hp or less
+BOX_R = {3004: 20, 9: 20, 3001: 20, 65: 20, 84: 20, 3002: 30, 58: 30, 69: 24, 3003: 24, 66: 20, 3006: 16, 3005: 31,
+         67: 48, 68: 64, 71: 31, 16: 40, 64: 20, 7: 128, 72: 16, 2035: 10}
+SOLID_DECOR = {25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 37, 41, 42, 43, 44, 45, 46, 47, 48, 54, 55, 56, 57, 70, 72,
+               85, 86, 2028, 2035}
+NOT_THINGS = {ajarmap.FRAME_T, ajarmap.DOOR_T, classic.NOTE_T, 1}   # no box (frames, doors, notes); the start
+TELEPORTS = {70, 71, 215}
+ZS_TAGS = {20013, 20090, 20091, 10027, 667, 666, 50046, 50004, 10013, 50013, 50015, 6004, 6005, 6006, 6001, 10022,
+           10011, 30001, 10001}             # sector tags map26.zs names (and Dead Simple's two: A_BossDeath's)
+CRUSHER_TAG = 20013
+
+
+def _dist(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = dx * dx + dy * dy
+    t = 0 if n == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def _crosses(p, q, a, b):
+    def cr(o, u, v):
+        return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
+    return (cr(a, b, p) > 0) != (cr(a, b, q) > 0) and (cr(p, q, a) > 0) != (cr(p, q, b) > 0)
+
+
+def _ray(p, d, lines, far=400):
+    q = (p[0] + d[0] * far, p[1] + d[1] * far)
+    best = far
+    for a, b, *_r in lines:
+        den = (q[0] - p[0]) * (b[1] - a[1]) - (q[1] - p[1]) * (b[0] - a[0])
+        if abs(den) < 1e-9:
+            continue
+        t = ((a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0])) / den
+        s = ((a[0] - p[0]) * (q[1] - p[1]) - (a[1] - p[1]) * (q[0] - p[0])) / den
+        if 0 <= t <= 1 and 0 <= s <= 1:
+            best = min(best, t * far)
+    return best
+
+
+class Level:
+    """The joined level's records (classic.records), for the barrels' rules."""
+    def __init__(self, pieces, m):
+        verts, lines, sides, self.sectors, self.things = classic.records(pieces, m)
+        self.n_piece = sum(1 for p in pieces for s in p.sectors if s is not None)
+        self.lines = []
+        for ld in lines:
+            fs = sides[ld["sidefront"]]["sector"]
+            bs = sides[ld["sideback"]]["sector"] if "sideback" in ld else None
+            self.lines.append((tuple(verts[ld["v1"]]), tuple(verts[ld["v2"]]), fs, bs, ld))
+        self.band = {}
+        for i, (a, b, *_r) in enumerate(self.lines):
+            for k in range(int(min(a[1], b[1]) // 64), int(max(a[1], b[1]) // 64) + 1):
+                self.band.setdefault(k, []).append(i)
+        self.referred = set(ZS_TAGS)          # sector tags something refers to
+        for l in self.lines:
+            if l[4].get("special"):
+                self.referred |= {l[4].get(f"arg{k}") for k in range(5)}
+        for t in self.things:
+            self.referred |= {t.get(f"arg{k}") for k in range(5)}
+        self.referred -= {None, 0}
+        self.start = next((t["x"], t["y"]) for t in self.things if t["type"] == 1)
+
+    def sector_at(self, p):
+        best, hit = None, None
+        for i in self.band.get(int(p[1] // 64), ()):
+            a, b = self.lines[i][0], self.lines[i][1]
+            if (a[1] > p[1]) == (b[1] > p[1]):
+                continue
+            x = a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+            if x >= p[0] and (best is None or x < best):
+                best, hit = x, i
+        if hit is None:
+            return None
+        a, b, fs, bs, _ = self.lines[hit]
+        return fs if (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) < 0 else bs
+
+    def wall_like(self, l):
+        """A wall to a walker: one-sided, blocking, a step over 24, or under 56 between floor and ceiling."""
+        a, b, fs, bs, ld = l
+        if bs is None or ld.get("blocking"):
+            return True
+        f, k = self.sectors[fs], self.sectors[bs]
+        if abs(f["heightfloor"] - k["heightfloor"]) > 24:
+            return True
+        return min(f["heightceiling"], k["heightceiling"]) - max(f["heightfloor"], k["heightfloor"]) < 56
+
+    def opening(self, lid):
+        got = [l for l in self.lines if l[4].get("id") == lid and l[4].get("special") == 156]
+        assert len(got) == 1, f"MAP26 barrels: {len(got)} portal lines with id {lid}"
+        a, b = got[0][0], got[0][1]
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        n = (u[1], -u[0])                       # the side the portal line faces: the room (eight.zs, Inward)
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        floor = self.sectors[self.sector_at((mid[0] + n[0] * 8, mid[1] + n[1] * 8))]["heightfloor"]
+        return mid, n, u, L, floor
+
+
+def _skills_of(t):
+    return {k for k in range(1, 6) if t.get(f"skill{k}")}
+
+
+def barrels(pieces, m, clusters=BARRELS):
+    """The clusters, checked by the rule (above) on the level as built, put at the end of Ajar's own map's things (no
+    other thing's index moves) on the skills they stand on. m.barrel_lines: what the build prints."""
+    lv = Level(pieces, m)
+    m.barrel_lines = []
+    assert len(clusters) <= 5 and sum(len(c[1]) for c in clusters) <= 14, "MAP26 barrels: at most 5 clusters, 14 barrels"
+    crusher = {i for i, sd in enumerate(lv.sectors) if sd.get("id") == CRUSHER_TAG}
+    c_lines = [l for l in lv.lines if l[2] in crusher or l[3] in crusher or l[4].get("id") == far_id(RED)]
+    for lid, spots, least in clusters:
+        mid, n, u, width, of = lv.opening(lid)
+        say = f"MAP26 barrels at {lid}"
+        near = [l for l in lv.lines if _dist(mid, l[0], l[1]) < 1100]
+        walls = [l for l in near if lv.wall_like(l)]
+        special = [l for l in near if l[4].get("special") and not (l[4].get("id") == lid and l[4]["special"] == 156)]
+        things = [t for t in lv.things if math.hypot(t["x"] - mid[0], t["y"] - mid[1]) < 1100]
+        on = tuple(range(least, 6))
+        pieces_of = set()
+        for k, p in enumerate(spots):
+            rx, ry = p[0] - mid[0], p[1] - mid[1]
+            f, s = rx * n[0] + ry * n[1], rx * u[0] + ry * u[1]
+            what = f"{say}: barrel {k + 1} at {p} ({f:.0f} in front, {s:.0f} along)"
+            # 1
+            assert 192 <= f <= 512 and abs(s) <= 32 + f / 4, f"{what}: out of the fire cone (rule 1)"
+            ends = [(mid[0] + u[0] * (width / 2 - 8) * j, mid[1] + u[1] * (width / 2 - 8) * j) for j in (-1, -0.5, 0, 0.5, 1)]
+            assert any(not any(_crosses(q, p, l[0], l[1]) for l in walls) for q in ends), f"{what}: not in the opening's room (rule 1)"
+            sec = lv.sector_at(p)
+            assert sec is not None, f"{what}: in the void"
+            sd = lv.sectors[sec]
+            # 6
+            assert sec < lv.n_piece and sd.get("user_piece") in (H_N, C_N, A_N, O_N, T_N), f"{what}: not in Doom's pieces (rule 6)"
+            assert place_of(pieces, m, p[0], p[1], sd["user_piece"]) != "K", f"{what}: in K (rule 6)"
+            assert math.hypot(p[0] - lv.start[0], p[1] - lv.start[1]) >= 256, f"{what}: by the start (rule 6)"
+            pieces_of.add(sd["user_piece"])
+            # 3
+            assert 0 <= sd["heightfloor"] - of <= 16, f"{what}: its floor {sd['heightfloor']}, the opening's {of} (rule 3)"
+            # 5
+            assert sd.get("id") not in lv.referred and not sd.get("special", 0) & ~1024, \
+                f"{what}: a tagged or damaging sector (rule 5)"
+            for l in special:
+                if l[4]["special"] in TELEPORTS and sec in (l[2], l[3]):
+                    vs = [v for x in lv.lines if sec in (x[2], x[3]) for v in (x[0], x[1])]
+                    assert max(v[0] for v in vs) - min(v[0] for v in vs) > 160 or \
+                        max(v[1] for v in vs) - min(v[1] for v in vs) > 160, f"{what}: on a teleporter's pad (rule 5)"
+            assert all(_dist(p, l[0], l[1]) >= 24 for l in walls), f"{what}: within 24 of a wall (rule 5)"
+            assert all(_dist(p, l[0], l[1]) >= 24 for l in special), f"{what}: within 24 of a line with a special (rule 5)"
+            for t in things:
+                if t["type"] in NOT_THINGS or not _skills_of(t):
+                    continue
+                r = BOX_R.get(t["type"])
+                if r is not None:
+                    assert max(abs(t["x"] - p[0]), abs(t["y"] - p[1])) >= BARREL_R + r + 8, \
+                        f"{what}: in the box of {NAMES.get(t['type'], t['type'])} at ({t['x']:.0f}, {t['y']:.0f}) (rule 5)"
+                else:
+                    assert math.hypot(t["x"] - p[0], t["y"] - p[1]) >= 64 + BARREL_R, \
+                        f"{what}: within 64 of thing {t['type']} at ({t['x']:.0f}, {t['y']:.0f}) (rule 5)"
+            for q in spots[:k]:
+                assert math.hypot(q[0] - p[0], q[1] - p[1]) >= 40, f"{what}: under 40 from another barrel (rule 4)"
+            lw = [l for l in walls if _dist(p, l[0], l[1]) < 400]
+            chord = min(_ray(p, (math.cos(a), math.sin(a)), lw) + _ray(p, (-math.cos(a), -math.sin(a)), lw)
+                        for a in (math.radians(d) for d in range(0, 180, 15)))
+            assert chord >= 160, f"{what}: in a passage {chord:.0f} wide (rule 5)"
+            if sd["user_piece"] == C_N:
+                assert all(_dist(p, l[0], l[1]) >= 192 for l in c_lines), \
+                    f"{what}: within 192 of the crusher's box or RED's far side"
+        # 4: a chain, 40 to 72 apart
+        linked = {0}
+        while True:
+            more = {j for j in range(len(spots)) if j not in linked and any(
+                math.hypot(spots[j][0] - spots[i][0], spots[j][1] - spots[i][1]) <= 72 for i in linked)}
+            if not more:
+                break
+            linked |= more
+        assert 2 <= len(spots) <= 3 and len(linked) == len(spots), f"{say}: not a chain of 2 or 3 within 72 (rule 4)"
+        # 4: the skills it stands on
+        weak = {k: sum(1 for t in things if t["type"] in WEAK and t.get(f"skill{k}")
+                       and any(math.hypot(t["x"] - p[0], t["y"] - p[1]) <= 112 for p in spots)) for k in range(1, 6)}
+        want = tuple(k for k in range(1, 6) if weak[k] >= 3)
+        assert want == on, f"{say}: weak monsters within 112 by skill {weak}: it stands on {want}, not {on} (rule 4)"
+        # 2: the first barrel reached by the shot of a player 200 in front of the other end's middle: it comes out of the
+        # opening where the line from his image (200 behind this one's middle) to the barrel crosses it
+        p = spots[0]
+        f = (p[0] - mid[0]) * n[0] + (p[1] - mid[1]) * n[1]
+        v = (mid[0] - n[0] * 200, mid[1] - n[1] * 200)
+        out_at = (v[0] + (p[0] - v[0]) * 200 / (200 + f), v[1] + (p[1] - v[1]) * 200 / (200 + f))
+        for a, b, fs, bs, ld in near:
+            if (ld.get("id") == lid and ld.get("special") == 156) or not _crosses(out_at, p, a, b):
+                continue
+            assert bs is not None, f"{say}: a wall between the opening and the first barrel (rule 2)"
+            for sx in (fs, bs):
+                assert lv.sectors[sx]["heightfloor"] <= of + 16 and lv.sectors[sx]["heightceiling"] >= of + 64, \
+                    f"{say}: a step or a low ceiling between the opening and the first barrel (rule 2)"
+        L = math.hypot(p[0] - out_at[0], p[1] - out_at[1])
+        for t in things:
+            if t["type"] in NOT_THINGS or not (_skills_of(t) & set(on)) or not (t["type"] in BOX_R or t["type"] in SOLID_DECOR):
+                continue
+            r = BOX_R.get(t["type"], 32 if t["type"] == 54 else 16)
+            r += SHOT_CLEAR
+            if _dist((t["x"], t["y"]), out_at, p) > r * 1.5:
+                continue
+            for k in range(int(L / 4) + 1):
+                q = (out_at[0] + (p[0] - out_at[0]) * k * 4 / L, out_at[1] + (p[1] - out_at[1]) * k * 4 / L)
+                assert not (max(abs(q[0] - t["x"]), abs(q[1] - t["y"])) < r and math.hypot(q[0] - p[0], q[1] - p[1]) > 1), \
+                    f"{say}: {NAMES.get(t['type'], t['type'])} at ({t['x']:.0f}, {t['y']:.0f}) across the shot (rule 2)"
+        for q in spots[1:]:                     # nor another barrel of its own (the shot would set that one off first)
+            assert _dist(q, out_at, p) >= BARREL_R + 2, f"{say}: its barrel at {q} across the shot at the first (rule 2)"
+        # 5: the ways past it (64 wide), and in The Crusher the horde's (160)
+        for clear in ((32, 80) if C_N in pieces_of else (32,)):
+            cut = _ways_cut(lv, walls, spots, clear, (mid[0] + n[0] * 40, mid[1] + n[1] * 40))
+            assert not cut, f"{say}: {cut} (rule 5)"
+        for p in spots:
+            m.thing(p[0], p[1], BARREL_T, skill=least)
+            m.places.append(place_of(pieces, m, p[0], p[1], next(iter(pieces_of))))
+        m.barrel_lines.append(
+            f"    MAP26 barrels at {lid}: {len(spots)} at {', '.join(f'({x}, {y})' for x, y in spots)} (the first is the "
+            f"one shot), on skills {least} to 5; weak monsters within 112, skill 1 / 3 / 4: {weak[1]} / {weak[3]} / {weak[4]}")
+
+
+def _ways_cut(lv, walls, spots, clear, point, pad=320, cell=8):
+    """Whether the cluster cuts a way `2 clear` wide: the cells of a box round it where a body stands `clear` from
+    every wall, joined 4-ways, before and after the barrels stand (each `clear` + 10 from them); cells on the box's edge
+    (and `point`, before the opening) joined before must still be joined after. Returns why, or None."""
+    x0, y0 = min(p[0] for p in spots) - pad, min(p[1] for p in spots) - pad
+    nx = int((max(p[0] for p in spots) + pad - x0) / cell) + 1
+    ny = int((max(p[1] for p in spots) + pad - y0) / cell) + 1
+    c = (x0 + nx * cell / 2, y0 + ny * cell / 2)
+    lw = [l for l in walls if _dist(c, l[0], l[1]) < pad * 2 + 200]
+    base = [[lv.sector_at((x0 + i * cell, y0 + j * cell)) is not None
+             and all(_dist((x0 + i * cell, y0 + j * cell), l[0], l[1]) >= clear for l in lw)
+             for j in range(ny)] for i in range(nx)]
+    after = [[base[i][j] and all(math.hypot(x0 + i * cell - p[0], y0 + j * cell - p[1]) >= BARREL_R + clear for p in spots)
+              for j in range(ny)] for i in range(nx)]
+
+    def parts(free):
+        lab = [[-1] * ny for _ in range(nx)]
+        k = 0
+        for i in range(nx):
+            for j in range(ny):
+                if free[i][j] and lab[i][j] < 0:
+                    todo = [(i, j)]
+                    lab[i][j] = k
+                    while todo:
+                        a, b = todo.pop()
+                        for x, y in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                            if 0 <= x < nx and 0 <= y < ny and free[x][y] and lab[x][y] < 0:
+                                lab[x][y] = k
+                                todo.append((x, y))
+                    k += 1
+        return lab
+    la, lb = parts(base), parts(after)
+    edge = [(i, j) for i in range(nx) for j in (0, ny - 1)] + [(i, j) for i in (0, nx - 1) for j in range(ny)]
+    i, j = round((point[0] - x0) / cell), round((point[1] - y0) / cell)
+    if 0 <= i < nx and 0 <= j < ny:
+        edge.append((i, j))
+    joined = {}
+    for i, j in edge:
+        if after[i][j]:
+            joined.setdefault(la[i][j], set()).add(lb[i][j])
+    split = [v for v in joined.values() if len(v) > 1]
+    return f"a way {2 * clear} wide cut in {len(split[0])}" if split else None
 
 
 # --- what the build prints ------------------------------------------------------------------------------------------
@@ -802,7 +1095,7 @@ def counts(pieces, m):
         out.append(f"    MAP26 {label}: {n['1-2']} / {n['3']} / {n['4-5']} monsters (skill 1-2 / 3 / 4-5); skill 3: {kinds}")
     out.append(f"    MAP26 in all: {tot['1-2']} / {tot['3']} / {tot['4-5']} "
                f"({tot['1-2'] / tot['3']:.2f} and {tot['4-5'] / tot['3']:.2f} of skill 3)")
-    return out + budget(pieces, m)
+    return out + budget(pieces, m) + getattr(m, "barrel_lines", [])
 
 
 # --- the budget (the second version, point 6) ----------------------------------------------------------------------

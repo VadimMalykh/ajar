@@ -1,10 +1,12 @@
 // The rig lab's checks (map RIG, tools/map_rig.py; crew.zs, rig.zs; the model tools/puzzle34.py; PLAN.md, "The rig
 // lab (built 2026-12-09)"). MAP=RIG MODE=n tools/smoke.sh, n:
-//  1  views for screenshots (tools/smoke_RIG_1.cfg shoots at the level tics printed as "view n at t="): N with the
-//     board and E's figure; the gap with F and the stair; M towards s; the booth; the north gallery's clocked
+//  1  views for screenshots (tools/smoke_RIG_1.cfg shoots at the level tics printed as "view n at t="): (2026-12-10)
+//     N's west wall while the minute waits, START thrown at t 95 and the rest timed by the go's clock from there
+//     (u = ot + 2, the tics of the views before START was built); N with the board and E's figure; the gap with F and the stair; M towards s; the booth; the north gallery's clocked
 //     doorway with P4's figure THEN beyond it; THEN's cross-walk and balcony; F's board by time door 1; and (2026-12-09)
 //     the names: N's west wall square on and from the landing, both boards close, each post's plate and lamp from
-//     where one comes to it. Its checks: the name plates and their lamps, the boards' lamps on their rows (Plates).
+//     where one comes to it; (2026-12-10) F's east wall with START, W, time door 1 and the board. Its checks: the name
+//     plates and their lamps, the boards' lamps on their rows, the START levers and their plates (Plates).
 //  3  the solution, answer "X = P1 P4, Z = P5 P3, Y = P2": the first visit (go 1 walks over on the figures' work and
 //     is refused at the way on), into the box and the plate that forgets; then go 1 holds E and walks over; go 2
 //     (X) holds P1 and, THEN, P4; go 3 (Z) leaves the box in the same second as X's self and holds P5 and P3; go 4
@@ -21,10 +23,18 @@
 //     way in's middle; where he is at the first tic the room is on (off the ledge: in the air or on the room's floor)
 //     and the place kept as the first entry; once he stands, a walk west for a second (the room stays on); then
 //     MODE 5's three goes and the refused fifth; the plate that forgets: where it puts him (the room's floor, not the
-//     way in's), a walk west for a second from there (the room on, not won, every hall door into the box), and east
-//     onto N until E's figure comes at 0:03.
+//     way in's), a walk west for a second from there (the room on, not won, every hall door into the box), and
+//     onto N, START, until E's figure comes at 0:03.
+//  9  the minute waits (PLAN.md, "MAP34: the rig's minute waits for START (built 2026-12-10)"): the first entry, ten
+//     seconds on N with nothing running, lever STAIR refused; a pit's time door before START (no go spent, back where
+//     he came in); START on N, E held at 0:03, START again refused; go 2: ten seconds in the box and in F with nothing
+//     running, the boards showing go 1's lamps, P2's plate stood on (s stays shut), time doors 6 and 1 (still go 2);
+//     START in F: go 1's self from N's START to E; the plate that forgets: back on N, go 1, waiting, all dark.
+// Since 2026-12-10 the minute waits for START (crew.zs): every scripted go throws START first, from its lever's spot
+// (go 1 N's, every later go F's: ToStart), and its go's clock runs from there; the scripts' tics are the go's.
 // The map (tools/map_rig.py's docstring): N y 896..1472 x 0..544 (the neck x -32..0, y 960..1088, the lip of the
-// drop at x -32), the landing about (60, 1024), E at (40, 1120); b1 x 192..320; M y 128..576; s at x 704..784, y 448..512; Q x 784..1280; b2 x 1136..1264; F y 896..1472 x 864..1408,
+// drop at x -32), the landing about (60, 1024), E at (40, 1120), N's START lever (0, 1416..1464), its spot (40, 1440);
+// F's START lever (1408, 1096..1144), its spot (1368, 1120); b1 x 192..320; M y 128..576; s at x 704..784, y 448..512; Q x 784..1280; b2 x 1136..1264; F y 896..1472 x 864..1408,
 // time door 1 at (1408, 1152..1216), W at (1408..1424, 960..1024); the stair x 960..1280, y 1344..1472, its foot
 // west; the north gallery y 1472..1600 (96), P1 (1376, 1536), cdN at x 32..96; the south gallery y 0..128, P5 (320,
 // 40), the span x 544..864, cdS at x 32..96; the east part x 1280..1408 to y 896, P3 (1344, 856); the booth x
@@ -57,7 +67,9 @@ class RigTest : EventHandler
 	AjarCrewWay way;
 	AjarPost pE, p1, p5, p4, p2, p3;
 	AjarCrewBoard bN, bF;
-	Array<AjarRigPlate> namePlates, testPlates;     // the posts' (by args[0] 1..6, in the thinkers' order) and TEST RIG's
+	AjarCrewStart sN, sF;           // the START levers: N's, F's
+	Array<AjarRigPlate> namePlates, testPlates, startPlates;    // the posts' (by args[0] 1..6, in the thinkers' order), TEST RIG's, START's
+	int wt, wkey;                   // the tics the minute has waited in this go (W)
 	int legKey, legNow, legAt;
 	int pdxSeen, pdxAt, viewN, lastGo, outX, outMe, figsAt, refusedAt;
 	bool said1, said2;
@@ -143,6 +155,56 @@ class RigTest : EventHandler
 		return s;
 	}
 	bool BoardsRead(string want) { return Lamps(bN) == want && Lamps(bF) == want && PlateLamps() == want; }
+	// what the boards show while the minute waits: how the last go left each post (crew.zs AjarPost.lastState)
+	string LastLamps()
+	{
+		string s = "";
+		for (int n = 1; n <= 6; n++) { let p = th.CrewPost(n); s = s .. String.Format("%d", p ? AjarCrewBoard.Lamp(th, p.lastState) : 9); }
+		return s;
+	}
+
+	// --- the minute that waits (crew.zs) ---
+	// the n-th tic of this go's wait
+	bool W(int n) { return th.crewWait && wt == n; }
+	void WaitCount(int key)
+	{
+		if (!th.crewWait) { wt = 0; wkey = -1; return; }
+		if (key != wkey) { wkey = key; wt = 0; }
+		wt++;
+	}
+	// USE on the line of the lever whose Thing_Activate names `tid`, as the player's USE does (the engine's switch too)
+	bool UseLine(Actor mo, int tid)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 130 && l.args[0] == tid) return l.Activate(mo, 0, SPAC_Use);
+		}
+		return false;
+	}
+	string LinePic(int tid)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+			if (level.lines[i].special == 130 && level.lines[i].args[0] == tid) return TexMan.GetName(level.lines[i].sidedef[0].GetTexture(Side.mid));
+		return "none";
+	}
+	// to START lever s while the minute waits: out of the box first (its door leads to time door 1 in F), onto its
+	// spot facing it, and USE on it
+	void ToStart(PlayerPawn mo, AjarCrewStart s)
+	{
+		if (!th.crewWait || !s) return;
+		if (InBox(mo)) { To(mo, P(1376, 1184)); return; }
+		if (!To(mo, s.pos.xy)) return;
+		Throw(mo, s);
+	}
+	void Throw(PlayerPawn mo, AjarCrewStart s)
+	{
+		mo.SetOrigin((s.pos.xy, mo.pos.z), false);
+		mo.angle = s.angle;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		UseLine(mo, s.tid);
+	}
 	string BoardInfo() { return String.Format("N %s F %s plates %s %s", Lamps(bN), Lamps(bF), PlateLamps(), Posts()); }
 
 	// The name plates (PLAN.md, "MAP34: Vadim's play notes of 2026-12-09"): one for each post, at its post's time
@@ -166,6 +228,18 @@ class RigTest : EventHandler
 		bool tests = testPlates.Size() == 2;
 		for (int j = 0; j < testPlates.Size(); j++) tests = tests && testPlates[j].frame == 0 && !testPlates[j].lamp;
 		Check("namePlatesAtTheirPostsWithLamps", bad == "" && tests, bad .. String.Format(" test plates %d", testPlates.Size()));
+		// the START levers (crew.zs): one on each side, each with its plate START (frame H, no lamp) over its line,
+		// its picture up, a line that names it
+		string sb = "";
+		for (int i = 0; i < 2; i++)
+		{
+			AjarCrewStart st = i ? sF : sN;
+			int k = 0;
+			for (int j = 0; j < startPlates.Size(); j++)
+				if (st && startPlates[j].Distance2D(st) < 48 && startPlates[j].frame == AjarRigPlate.START && !startPlates[j].lamp) k++;
+			if (!st || k != 1 || LinePic(st.tid) != st.upPic || st.upPic == "" || st.Thrown()) sb = sb .. String.Format(" START %d: plates %d, picture %s;", i, k, st ? LinePic(st.tid) : "none");
+		}
+		Check("startLeversWithTheirPlatesUp", sb == "" && startPlates.Size() == 2, sb .. String.Format(" START plates %d", startPlates.Size()));
 		bad = "";
 		for (int b = 0; b < 2; b++)
 		{
@@ -214,6 +288,12 @@ class RigTest : EventHandler
 			while (s = AjarShutter(it.Next())) { if (s.args[0] == (tagS ? tagS : 21)) sS = s; if (s.args[0] == (tagX ? tagX : 22)) sX = s; }
 		}
 		if (!way) way = AjarCrewWay(ThinkerIterator.Create("AjarCrewWay").Next());
+		if (!sN)
+		{
+			let it = ThinkerIterator.Create("AjarCrewStart");
+			AjarCrewStart st;
+			while (st = AjarCrewStart(it.Next())) if (st.args[0] == K()) { if (st.pos.x - o.x < 700) sN = st; else sF = st; }
+		}
 		if (!pE) { pE = th.CrewPost(1); p1 = th.CrewPost(2); p5 = th.CrewPost(3); p4 = th.CrewPost(4); p2 = th.CrewPost(5); p3 = th.CrewPost(6); }
 		if (!bN)
 		{
@@ -227,7 +307,8 @@ class RigTest : EventHandler
 			AjarRigPlate pl;
 			while (pl = AjarRigPlate(it.Next()))
 			{
-				if (pl.args[0] >= 1 && pl.args[3] == K()) namePlates.Push(pl);
+				if (pl.args[0] == AjarRigPlate.START) { if (pl.args[3] == K()) startPlates.Push(pl); }
+				else if (pl.args[0] >= 1 && pl.args[3] == K()) namePlates.Push(pl);
 				else if (!pl.args[0] && pl.pos.x - o.x > -64 && pl.pos.x - o.x < 1472 && pl.pos.y - o.y > -64 && pl.pos.y - o.y < 1664) testPlates.Push(pl);
 			}
 		}
@@ -241,7 +322,7 @@ class RigTest : EventHandler
 		let mo = PlayerPawn(players[consoleplayer].mo);
 		if (!mo || !th || !tn || !h) return false;
 		Know();
-		return pE && ca && sS && way;
+		return pE && ca && sS && way && sN && sF;
 	}
 
 	// MAP34 (map34.zs, Map34Test): its rig's solution, MODE 3's, a tic of it (o, offY, thenLine, oz, the ids set first)
@@ -251,8 +332,9 @@ class RigTest : EventHandler
 		int t = tic++;
 		if (th.paradox && !pdxSeen) { pdxSeen = t; pdxAt = th.ot; Info(String.Format("the rig: the universe ended at ot=%d go=%d why \"%s\"", th.ot, th.takes.Size(), th.paradoxWhy)); }
 		if (t % 35 == 0)
-			Console.Printf("AJARTEST rig t=%d pos=(%d,%d,%d) go=%d ot=%d selves=%d stair=%d b1=%d b2=%d span=%d s=%.2f x=%.2f way=%.2f %s",
-				t, mo.pos.x, mo.pos.y, mo.pos.z, GoNum(), th.ot, th.GhostsHere(), Stair(), B1(), B2(), Span(), SOpen(), XOpen(), way.Opened(), Posts());
+			Console.Printf("AJARTEST rig t=%d pos=(%d,%d,%d) go=%d ot=%d wait=%d selves=%d stair=%d b1=%d b2=%d span=%d s=%.2f x=%.2f way=%.2f %s",
+				t, mo.pos.x, mo.pos.y, mo.pos.z, GoNum(), th.ot, th.crewWait, th.GhostsHere(), Stair(), B1(), B2(), Span(), SOpen(), XOpen(), way.Opened(), Posts());
+		WaitCount(GoNum() + 10 * step);
 		Solution(mo, t);
 		lastGo = GoNum() ? GoNum() : lastGo;
 	}
@@ -267,9 +349,10 @@ class RigTest : EventHandler
 		int t = tic++;
 		if (!th.paradox) mo.player.cheats |= CF_GODMODE;
 		if (t % 35 == 0)
-			Console.Printf("AJARTEST t=%d pos=(%d,%d,%d) go=%d ot=%d at=%d selves=%d stair=%d b1=%d b2=%d span=%d s=%.2f x=%.2f way=%.2f %s figs=%d acts=%d paradox=%d",
-				t, mo.pos.x, mo.pos.y, mo.pos.z, GoNum(), th.ot, th.at, th.GhostsHere(), Stair(), B1(), B2(), Span(), SOpen(), XOpen(),
+			Console.Printf("AJARTEST t=%d pos=(%d,%d,%d) go=%d ot=%d wait=%d at=%d selves=%d stair=%d b1=%d b2=%d span=%d s=%.2f x=%.2f way=%.2f %s figs=%d acts=%d paradox=%d",
+				t, mo.pos.x, mo.pos.y, mo.pos.z, GoNum(), th.ot, th.crewWait, th.at, th.GhostsHere(), Stair(), B1(), B2(), Span(), SOpen(), XOpen(),
 				way.Opened(), Posts(), th.crewFigures, th.crewActs, th.paradoxes);
+		WaitCount(GoNum() + 10 * step + 100 * m8 + 1000 * m9);
 		if (th.paradox && !pdxSeen) { pdxSeen = t; pdxAt = th.ot; Info(String.Format("the universe ended at t=%d ot=%d go=%d copy=%d at (%d,%d) why \"%s\"", t, th.ot, th.takes.Size(), th.paradoxCopy, th.paradoxAt.x, th.paradoxAt.y, th.paradoxWhy)); }
 		if (mode == 1) Views(mo, t);
 		else if (mode == 3) Solution(mo, t);
@@ -278,6 +361,7 @@ class RigTest : EventHandler
 		else if (mode == 6) TheWatch(mo, t);
 		else if (mode == 7) OtherFamily(mo, t, true);
 		else if (mode == 8) PlateAfterLast(mo, t);
+		else if (mode == 9) MinuteWaits(mo, t);
 		lastGo = GoNum() ? GoNum() : lastGo;
 	}
 
@@ -289,6 +373,7 @@ class RigTest : EventHandler
 	// s (on its opening), Q, b2, F; `wayToo`: up to the way on (refused: `refusal`); then into time door 1.
 	void Go1(PlayerPawn mo, int key, bool holdE, bool wayToo, string refusal = "")
 	{
+		if (th.crewWait) { ToStart(mo, sN); return; }       // the minute waits: START on N first (from its spot E is 1.1 s)
 		int o = th.ot;
 		if (holdE)
 		{
@@ -331,11 +416,12 @@ class RigTest : EventHandler
 		if (Leg(16, key)) To(mo, P(1480, 1184));
 	}
 
-	// a go from the box: placed in it at ot 1, out by its door at `from` into F before time door 1 (leg 0)
+	// a later go: while the minute waits, out of the box by its door into F and START there; at `from` from F's START
+	// spot to before time door 1 (leg 0)
 	bool FromBox(PlayerPawn mo, int key, int from)
 	{
+		if (th.crewWait) { ToStart(mo, sF); return false; }
 		int o = th.ot;
-		if (o == 1) Go(mo, 1790, 1184, 180);
 		if (o < from) { Leg(0, key); Stand(mo); return false; }
 		Leg2(mo, 0, key, P(1376, 1184));
 		return legNow > 0;
@@ -456,14 +542,18 @@ class RigTest : EventHandler
 			Arrive(mo);
 			if (g == 1)
 			{
-				Go1(mo, key, false, true, "Not yet: five posts are still held by somebody you have still to be.");
-				if (o == 5)
+				// (the first entry: the minute waits until START on N; from then on the go's tics are as before)
+				if (W(5))
 					Check("begun", th.goes && th.fight == K() && GoNum() == 1 && th.crewLimit == 4 && th.crewGo == 1 && ca.setting == 0 && cb.setting == 0
 						&& cc.setting == 0 && cd.setting == 0 && Stair() == 0 && B1() == -80 && B2() == -80 && Span() == -96 && sS.IsShut() && sX.IsShut()
 						&& way.IsShut() && pE.args[1] == 3 && p1.args[1] == 12 && p5.args[1] == 24 && p4.args[1] == 28 && p2.args[1] == 32 && p3.args[1] == 54
-						&& SaidHas("This minute holds four of you, no more. This is go 1 of 4."), Said());
-				if (o == 6) Check("boardsDarkAtTheStart", BoardsRead("000000"), BoardInfo());
-				if (o == 6) Plates();
+						&& SaidHas("This minute holds four of you, no more. This is go 1 of 4.") && SaidHas("It does not run until you throw START.")
+						&& th.ot == 0 && !th.GhostsHere(), Said());
+				if (W(6)) Check("boardsDarkAtTheStart", BoardsRead("000000"), BoardInfo());
+				if (W(6)) Plates();
+				Go1(mo, key, false, true, "Not yet: five posts are still held by somebody you have still to be.");
+				if (o == 2 && !th.crewWait) Check("visitStartedOnN", th.crewStarts == 1 && SaidStarts("The minute runs.") && sN.Thrown() && sF.Thrown(), Said());
+				if (o == 6) Check("boardsDarkOnceItRuns", BoardsRead("000000"), BoardInfo());
 				if (o == 60)
 					Check("fistOnly", mo.FindInventory("Fist") && !mo.FindInventory("Pistol") && !mo.CountInv("Clip") && (mo.player.ReadyWeapon is "Fist" || mo.player.PendingWeapon is "Fist"),
 						mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'none');
@@ -483,17 +573,21 @@ class RigTest : EventHandler
 			}
 			if (g == 2)
 			{
-				if (o == 2)
-					Check("visitGo2InTheBox", th.at == 1 && InBox(mo) && th.crewGo == 2 && th.GhostsHere() == 1 && SaidStarts("Go 2 of 4.") && BoardsRead("000000"),
+				// (in the box, the minute waiting: no earlier self yet; the boards show how go 1 left the posts, STAIR grey)
+				if (W(2))
+					Check("visitGo2InTheBox", th.at == 1 && InBox(mo) && th.crewGo == 2 && th.GhostsHere() == 0 && th.ot == 0 && SaidStarts("Go 2 of 4.")
+						&& SaidHas("The minute waits for START.") && BoardsRead(LastLamps()) && Lamps(bN).Left(1) == "4" && !sN.Thrown(),
 						String.Format("%s %s", Said(), BoardInfo()));
-				if (o == 10) { Go(mo, 1930, 1184, 0); Anew(mo); step = 1; Info(String.Format("the plate that forgets at t=%d", t)); }
+				if (W(10)) { Go(mo, 1930, 1184, 0); Anew(mo); step = 1; Info(String.Format("the plate that forgets at t=%d", t)); }
 			}
 			return;
 		}
-		if (step == 1 && g == 1 && o == 1)
-			Check("forgottenBackOnN", th.takes.Size() == 1 && !InBox(mo) && mo.pos.x > self.o.x && mo.pos.x < self.o.x + 200 && mo.pos.y > self.o.y + 900 && th.crewGo == 1 && !th.GhostsHere()
+		// (since START: where he first stood may be in the neck at N's floor, x -32..0, past the lip by his radius)
+		if (step == 1 && g == 1 && W(1))
+			Check("forgottenBackOnN", th.takes.Size() == 1 && !InBox(mo) && mo.pos.x > self.o.x - 16 && mo.pos.x < self.o.x + 200 && mo.pos.y > self.o.y + 900 && th.crewGo == 1 && !th.GhostsHere()
 				&& pE.state == 0 && ca.setting == 0 && cb.setting == 0 && cc.setting == 0 && cd.setting == 0 && Stair() == 0 && Span() == -96
-				&& SaidHas("you are back where you first came in"), String.Format("(%d,%d) %s", mo.pos.x, mo.pos.y, Said()));
+				&& SaidHas("you are back where you first came in") && SaidHas("The minute waits for START.") && th.ot == 0 && BoardsRead("000000"),
+				String.Format("(%d,%d) %s %s", mo.pos.x, mo.pos.y, Said(), BoardInfo()));
 		Answer(mo, t, g, o, key, true);
 	}
 
@@ -511,7 +605,18 @@ class RigTest : EventHandler
 		}
 		if (g == 2)
 		{
-			if (o == 2) Check("go2Of4", th.at == 1 && InBox(mo) && th.crewGo == 2 && th.GhostsHere() == 1 && SaidStarts("Go 2 of 4."), Said());
+			// (in the box while the minute waits, the tic he is in it, before he walks out to F's START: nobody else; the
+			// boards show how go 1 left the posts, STAIR green: it was paid)
+			if (W(1))
+				Check("go2Of4", th.at == 1 && InBox(mo) && th.crewGo == 2 && th.GhostsHere() == 0 && SaidStarts("Go 2 of 4.") && SaidHas("The minute waits for START.")
+					&& BoardsRead(LastLamps()) && Lamps(bN).Left(1) == "2", String.Format("%s %s last %s at %d in the box %d selves %d go %d", Said(), BoardInfo(), LastLamps(), th.at, InBox(mo), th.GhostsHere(), th.crewGo));
+			// (START in F: go 1's self begins at N's START, the player at F's)
+			if (o == 1 && !th.crewWait)
+			{
+				AjarGhost e = Self(0);
+				Check("go2StartsInFGo1sSelfAtNsStart", e && (e.pos.xy - sN.pos.xy).Length() <= 9 && (mo.pos.xy - sF.pos.xy).Length() < 1 && th.crewStarts >= 2,
+					String.Format("go 1's self at (%d,%d), N's START (%d,%d)", e ? e.pos.x : 0, e ? e.pos.y : 0, sN.pos.x, sN.pos.y));
+			}
 			if (FromBox(mo, key, 3)) ToP1(mo, key);
 			Wait(6, key, o >= p1.Last() + 1);
 			Leg2(mo, 7, key, P(1248, 1540));
@@ -531,7 +636,12 @@ class RigTest : EventHandler
 		if (g == 3)
 		{
 			AjarGhost x = Self(1);
-			if (o == 2) Check("go3Of4", th.crewGo == 3 && th.GhostsHere() == 2 && SaidStarts("Go 3 of 4."), Said());
+			if (W(2)) Check("go3Of4", th.crewGo == 3 && th.GhostsHere() == 0 && SaidStarts("Go 3 of 4.") && SaidHas("The minute waits for START."), Said());
+			// (go 2's self begins on F's START, where the player stands: no paradox until they have parted)
+			if (o == 1 && !th.crewWait)
+				Check("go3BeginsInsideGo2sSelfOnFsStart", x && AjarTimeHandler.Touching(mo, x) && th.GhostsHere() == 2 && !th.paradox && !InBox(mo) && !InBox(x),
+					String.Format("go 2's self at (%d,%d), the player at (%d,%d)", x ? x.pos.x : 0, x ? x.pos.y : 0, mo.pos.x, mo.pos.y));
+			if (o == 40) Check("go3PartedFromGo2sSelfNoParadox", x && !AjarTimeHandler.Touching(mo, x) && th.parted.Size() > 1 && th.parted[1] && !th.paradox);
 			if (x && !outX && !InBox(x) && th.ot > 1) outX = o;
 			if (!outMe && o > 1 && !InBox(mo)) outMe = o;
 			if (FromBox(mo, key, 20)) ToP5P3(mo, key);
@@ -569,8 +679,10 @@ class RigTest : EventHandler
 		}
 		if (g == 4 && all)
 		{
-			if (o == 1) figsAt = th.crewFigures;
-			if (o == 2) Check("go4Of4TheLast", th.crewGo == 4 && th.GhostsHere() == 3 && SaidStarts("Go 4 of 4.") && SaidHas("It is the last this minute holds."), Said());
+			if (W(1)) figsAt = th.crewFigures;
+			if (W(2))
+				Check("go4Of4TheLast", th.crewGo == 4 && th.GhostsHere() == 0 && SaidStarts("Go 4 of 4.") && SaidHas("It is the last this minute holds.")
+					&& SaidHas("The minute waits for START.") && h.said.IndexOf("The minute waits for START.") < h.said.IndexOf("It is the last this minute holds."), Said());
 			if (FromBox(mo, key, 60)) ToP2(mo, 1, key, P(1136, 1184));
 			Wait(5, key, o >= p2.Last() + 1);
 			Wait(6, key, XOpen() > 0.99);
@@ -587,7 +699,7 @@ class RigTest : EventHandler
 		}
 		if (g == 4 && !all)
 		{
-			if (o == 2) Check("go4Of4", th.crewGo == 4 && SaidStarts("Go 4 of 4."), Said());
+			if (W(2)) Check("go4Of4", th.crewGo == 4 && SaidStarts("Go 4 of 4."), Said());
 			if (FromBox(mo, key, 100) && Leg(1, key)) To(mo, P(1480, 1184));
 			if (th.crewFull && !said2)
 			{
@@ -763,7 +875,7 @@ class RigTest : EventHandler
 		{
 			Info("the tic after the plate: " .. Place(mo) .. "; " .. RoomState());
 			Check("plateBackOnTheRoomsFloor", RoomOn() && th.crewGo == 1 && !th.crewFull && GoNum() == 1 && abs(mo.pos.z - oz) < 1 && abs(mo.floorz - oz) < 1
-				&& mo.pos.x - self.o.x > Lip() + 16 && SaidHas("you are back where you first came in"), Place(mo) .. "; " .. RoomState());
+				&& mo.pos.x - self.o.x > Lip() + 16 && SaidHas("you are back where you first came in") && th.crewWait, Place(mo) .. "; " .. RoomState());
 			m8 = 5; m8At = t;
 		}
 		if (m8 == 5)                    // west for a second from there
@@ -781,10 +893,11 @@ class RigTest : EventHandler
 			}
 			return;
 		}
-		if (m8 == 6)                    // east onto N; E's figure at 0:03: the room runs again
+		if (m8 == 6)                    // onto N, START; E's figure at 0:03: the room runs again
 		{
-			if (To(mo, P(256, 1024))) mo.angle = 135;
-			if (o == 107)
+			if (th.crewWait) ToStart(mo, sN);
+			else if (To(mo, P(256, 1024))) mo.angle = 135;
+			if (o == 107 && !th.crewWait)
 			{
 				Check("plateEsFigureAgainAt3", RoomOn() && pE.state == 1 && pE.fig && AtSpot(pE.fig, pE) && Later(pE.fig) && BoardsRead("100000"),
 					String.Format("ot %d %s %s", o, BoardInfo(), RoomState()));
@@ -824,14 +937,238 @@ class RigTest : EventHandler
 	}
 
 	// ======================================================================================
+	// MODE 9: the minute waits (crew.zs; PLAN.md, "MAP34: the rig's minute waits for START (built 2026-12-10)")
+	int m9, m9At, m9Leg, m9Ot, shotN;
+	void Shot(string what) { shotN++; Info(String.Format("shot %d at level tic %d: %s", shotN, level.maptime, what)); }
+	int Ghosts() { int n = 0; let it = ThinkerIterator.Create("AjarGhost"); while (it.Next()) n++; return n; }     // (figures too)
+	bool AllBefore() { return !pE.state && !p1.state && !p5.state && !p4.state && !p2.state && !p3.state; }
+	// legs of a walk, by m9Leg: true once at the last
+	bool Path(PlayerPawn mo, int n, Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+	{
+		if (m9Leg >= n) { Stand(mo); return true; }
+		Vector2 p = m9Leg == 0 ? a : m9Leg == 1 ? b : m9Leg == 2 ? c : d;
+		if (To(mo, P(p.x, p.y))) m9Leg++;
+		return false;
+	}
+	// into trench 1 off N's south edge and through its time door (2, x 0, y 704..768)
+	bool IntoPitDoor(PlayerPawn mo) { return Path(mo, 4, (96, 1000), (96, 860), (96, 736), (-60, 736)); }
+	void Step9(int n, int t) { m9 = n; m9At = t; m9Leg = 0; m9Ot = 0; }
+
+	void MinuteWaits(PlayerPawn mo, int t)
+	{
+		int o = th.ot, s9 = t - m9At;
+		if (m9 == 0)                    // in from the start: the room begins on the drop into N
+		{
+			if (!th.goes) { To(mo, P(160, 1024)); return; }
+			Step9(1, t);
+		}
+		// --- 1: the first entry: ten seconds on N, nothing runs ---
+		if (m9 == 1)
+		{
+			if (s9 < 60) To(mo, P(200, 1200)); else Stand(mo);
+			if (s9 == 40) Shot("the first entry's words; the clock waits");
+			if (s9 == 350)
+			{
+				Check("firstEntryTenSecondsNothingRuns", th.crewWait && th.ot == 0 && GoNum() == 1 && th.takes[0].x.Size() == 0 && !Ghosts() && !th.crewFigures
+					&& AllBefore() && BoardsRead("000000") && !sN.Thrown() && !sF.Thrown() && ca.setting == 0 && Stair() == 0
+					&& SaidHas("This is go 1 of 4.\nIt does not run until you throw START."), String.Format("ot %d %s %s", th.ot, BoardInfo(), Said()));
+				Step9(2, t);
+			}
+			return;
+		}
+		// lever STAIR used while it waits: refused, the stair down, its picture up
+		if (m9 == 2)
+		{
+			if (!To(mo, pE.pos.xy)) return;
+			Go(mo, pE.pos.x - self.o.x, pE.pos.y - self.o.y, 180);
+			UseLine(mo, ca.tid);
+			Step9(3, t);
+			return;
+		}
+		if (m9 == 3)
+		{
+			Stand(mo);
+			if (s9 == 3)
+				Check("stairLeverRefusedWhileItWaits", ca.setting == 0 && th.crewLeversRefused == 1 && Said() == "Nothing answers before the minute runs."
+					&& LinePic(ca.tid) ~== "AJKV320" && !th.logs[0].cTic.Size() && th.ot == 0, String.Format("%s, picture %s", Said(), LinePic(ca.tid)));
+			if (s9 == 20) Shot("the lever refused");
+			if (s9 == 70)
+			{
+				Check("stairStaysDown", ca.setting == 0 && Stair() == 0 && LinePic(ca.tid) ~== "AJKV320" && th.ot == 0 && th.crewWait, String.Format("stair %d picture %s", Stair(), LinePic(ca.tid)));
+				Step9(4, t);
+			}
+			return;
+		}
+		// --- 2: a pit's time door before START: no go spent, back where he came in ---
+		if (m9 == 4)
+		{
+			if (th.crewWaitDoors == 0) { IntoPitDoor(mo); return; }
+			Stand(mo);
+			if (m9Ot == 0) m9Ot = t;
+			if (t == m9Ot + 2)
+				Check("pitDoorBeforeStartSpendsNoGo", GoNum() == 1 && th.takes.Size() == 1 && th.crewWait && th.crewGo == 1 && th.ot == 0 && !InBox(mo) && th.at == 0
+					&& (mo.pos - th.crewEntry).Length() < 1 && !BoxShut() && !th.crewFull && th.crewWaitDoors == 1
+					&& Said() == "The minute has not begun: no go is spent.\nYou are back where you came in.",
+					String.Format("%s at (%.0f,%.0f), first came in at (%.0f,%.0f)", Said(), mo.pos.x - self.o.x, mo.pos.y - self.o.y, th.crewEntry.x - self.o.x, th.crewEntry.y - self.o.y));
+			if (t == m9Ot + 20) Shot("the pit's time door before START");
+			if (t == m9Ot + 40) Step9(5, t);
+			return;
+		}
+		// --- 3: START on N: the clock from 0; E held at 0:03 (no figure); START again: refused ---
+		if (m9 == 5)
+		{
+			if (th.crewWait) { ToStart(mo, sN); return; }
+			Step9(6, t);
+		}
+		if (m9 == 6)
+		{
+			if (o == 2) Check("startOnNTheMinuteRuns", th.crewStarts == 1 && GoNum() == 1 && SaidStarts("The minute runs.") && sN.Thrown() && sF.Thrown() && !th.crewWait, Said());
+			if (o == 20) Shot("START thrown on N");
+			if (o == 35)
+				Check("theClockRunsFromStart", th.takes[0].x.Size() == 35 && ((th.takes[0].x[0], th.takes[0].y[0]) - sN.pos.xy).Length() < 1 && th.crewGo == 1,
+					String.Format("record %d at ot %d, from (%.0f,%.0f)", th.takes[0].x.Size(), o, th.takes[0].x[0] - self.o.x, th.takes[0].y[0] - self.o.y));
+			if (o < 250) { if (To(mo, pE.pos.xy)) mo.angle = 180; }
+			if (o == 106) Check("go1HoldsEAt3NoFigure", pE.state == 2 && pE.heldBy == 1 && !pE.fig && !th.crewFigures, Posts());
+			if (o == 250) Check("go1PaysE", pE.state == 4, Posts());
+			if (o >= 250)
+			{
+				if (!To(mo, sN.pos.xy)) return;
+				Step9(7, t);
+				m9Ot = o;
+				Throw(mo, sN);
+			}
+			return;
+		}
+		if (m9 == 7)
+		{
+			Stand(mo);
+			if (s9 == 2)
+				Check("startAgainRefusedTheClockUnchanged", !th.crewWait && th.ot == m9Ot + 2 && th.crewStarts == 1 && th.crewStartRefused == 1 && Said() == "The minute is running."
+					&& sN.Thrown() && GoNum() == 1, String.Format("ot %d (thrown at %d) %s", th.ot, m9Ot, Said()));
+			if (s9 == 20) Shot("START thrown again");
+			if (s9 == 40) Step9(8, t);
+			return;
+		}
+		// into the pit's time door: go 2, the minute waiting in the box
+		if (m9 == 8)
+		{
+			if (GoNum() == 1) { IntoPitDoor(mo); return; }
+			Step9(9, t);
+		}
+		// --- 4: go 2 waits: ten seconds in the box, then in F; nothing runs; the boards show go 1's posts ---
+		if (m9 == 9)
+		{
+			Stand(mo);
+			if (W(2))
+				Check("go2WaitsInTheBox", InBox(mo) && th.at == 1 && th.crewWait && th.ot == 0 && GoNum() == 2 && !Ghosts() && SaidStarts("Go 2 of 4.")
+					&& SaidHas("The minute waits for START.") && BoardsRead(LastLamps()) && Lamps(bN).Left(1) == "2", String.Format("%s %s", Said(), BoardInfo()));
+			if (W(20)) Shot("go 2's words in the box");
+			if (W(350))
+			{
+				Check("go2TenSecondsInTheBoxNothingRuns", InBox(mo) && th.crewWait && th.ot == 0 && th.takes[1].x.Size() == 0 && !Ghosts() && BoardsRead(LastLamps()), BoardInfo());
+				Step9(10, t);
+			}
+			return;
+		}
+		if (m9 == 10)                   // out into F, a second there
+		{
+			if (!Path(mo, 2, (1376, 1184), (1250, 1150), (0, 0), (0, 0))) return;
+			if (m9Leg == 2 && !m9Ot) m9Ot = t;
+			if (t < m9Ot + 35) return;
+			Check("go2InFNothingRuns", !InBox(mo) && th.crewWait && th.ot == 0 && !Ghosts() && BoardsRead(LastLamps()) && Lamps(bN).Left(1) == "2" && Lamps(bF).Left(1) == "2",
+				BoardInfo());
+			Go(mo, 912, 704, 180);      // onto P2's plate in the booth
+			Step9(11, t);
+			return;
+		}
+		if (m9 == 11)                   // P2's plate: pressed, s stays shut while it waits
+		{
+			Stand(mo);
+			if (s9 < 40) return;
+			bool pressed = false;
+			let it = ThinkerIterator.Create("AjarPlate");
+			AjarPlate pl;
+			while (pl = AjarPlate(it.Next())) if (pl.args[1] == sS.args[0] && pl.pressed) pressed = true;
+			Check("shutterStaysShutWhileItWaits", pressed && SOpen() < 0.01 && !p2.state && th.crewWait, String.Format("pressed %d s %.2f", pressed, SOpen()));
+			Step9(12, t);
+			return;
+		}
+		if (m9 == 12)                   // the booth's time door (6), then time door 1 from F: still go 2
+		{
+			if (th.crewWaitDoors < 2) { Path(mo, 3, (1000, 760), (1072, 760), (1072, 680), (0, 0)); return; }
+			if (!m9Ot) m9Ot = t;
+			Stand(mo);
+			if (t == m9Ot + 2)
+				Check("boothDoorBeforeStartStillGo2", InBox(mo) && th.at == 1 && GoNum() == 2 && th.takes.Size() == 2 && th.crewWait && th.crewGo == 2 && th.ot == 0
+					&& Said() == "The minute has not begun: this is still go 2 of 4.", Said());
+			if (t == m9Ot + 20) Shot("the booth's time door before START");
+			if (t == m9Ot + 40) { Step9(13, t); m9Ot = 0; }
+			return;
+		}
+		if (m9 == 13)
+		{
+			if (th.crewWaitDoors < 3) { Path(mo, 3, (1376, 1184), (1300, 1184), (1480, 1184), (0, 0)); return; }
+			if (!m9Ot) m9Ot = t;
+			Stand(mo);
+			if (t == m9Ot + 2)
+				Check("timeDoor1AndOutStillGo2", InBox(mo) && GoNum() == 2 && th.takes.Size() == 2 && th.crewWait && th.ot == 0 && !Ghosts()
+					&& Said() == "The minute has not begun: this is still go 2 of 4.", Said());
+			if (t == m9Ot + 20) Step9(14, t);
+			return;
+		}
+		// --- 5: START in F: go 1's self from N's START to E, the lamps this go's ---
+		if (m9 == 14)
+		{
+			if (th.crewWait) { ToStart(mo, sF); return; }
+			Step9(15, t);
+		}
+		if (m9 == 15)
+		{
+			Stand(mo);
+			AjarGhost e = Self(0);
+			if (o == 1)
+				Check("go1sSelfAppearsAtNsStart", e && (e.pos.xy - sN.pos.xy).Length() <= 9 && th.GhostsHere() == 1 && (mo.pos.xy - sF.pos.xy).Length() < 1 && th.crewStarts == 2,
+					String.Format("go 1's self at (%.0f,%.0f)", e ? e.pos.x - self.o.x : 0, e ? e.pos.y - self.o.y : 0));
+			if (o == 106) Check("go1sSelfHoldsEAgain", pE.state == 2 && pE.heldBy == 2 && !pE.fig && e && pE.On(e), Posts());
+			if (o == 107) Check("theLampsAreTheRunningGos", BoardsRead("200000") && !th.crewWait, BoardInfo());
+			if (o == 120)
+			{
+				Go(mo, 1930, 1184, 0);
+				Anew(mo);
+				Step9(16, t);
+			}
+			return;
+		}
+		// --- 6: the plate that forgets: back on N, go 1, waiting at 0:00, every lamp dark ---
+		if (m9 == 16)
+		{
+			Stand(mo);
+			if (s9 == 2)
+				Check("anewBackOnNWaitingDark", GoNum() == 1 && th.crewGo == 1 && th.crewWait && th.ot == 0 && !InBox(mo) && (mo.pos - th.crewEntry).Length() < 1
+					&& !Ghosts() && BoardsRead("000000") && !sN.Thrown() && !sF.Thrown() && SaidHas("you are back where you first came in")
+					&& SaidHas("The minute waits for START."), String.Format("%s %s", Said(), BoardInfo()));
+			if (s9 == 20) Shot("the plate that forgets");
+			if (s9 == 40) { Tally(); Step9(17, t); }
+			return;
+		}
+		Stand(mo);
+	}
+
+	// ======================================================================================
 	// MODE 1: views (go 1, nothing held: every post's figure in its time; each pose held 90 tics, the shot in the middle)
-	void View(string what, int t) { viewN++; Info(String.Format("view %d at t=%d: %s", viewN, t, what)); }
+	void View(string what, int t) { viewN++; Info(String.Format("view %d at t=%d (level tic %d): %s", viewN, t, level.maptime, what)); }
 
 	void Views(PlayerPawn mo, int t)
 	{
 		Stand(mo);
-		if (t == 1) Go(mo, 300, 990, 150);
+		// the minute waits: N's west wall, the clock waiting
+		if (t == 1) Go(mo, 420, 1290, 180, -8);
 		if (t == 2) Plates();
+		if (t == 60) View("N's west wall while the minute waits: lever STAIR, the board and TEST RIG, lever START and its plate; the clock 0:00 waiting", t);
+		if (t == 95) Throw(mo, sN);
+		if (t <= 95 || th.crewWait) return;
+		t = th.ot + 2;              // (the views as before START: the room on from about tic 2)
+		if (t == 3) Go(mo, 300, 990, 150);
 		if (t == 130) View("N from by b1: the board and the plate on the west wall, E's figure at its lever (its plate's lamp and the board's row white)", t);
 		if (t == 175) Go(mo, 470, 1250, 10);
 		if (t == 260) View("the gap from N: F, the stair up, the north gallery, P1's lever", t);
@@ -867,5 +1204,7 @@ class RigTest : EventHandler
 		if (t == 1475) View("THEN from the cross-walk: lever SPAN on the pillar, to the ceiling, its plate and lamp", t);
 		if (t == 1515) Go(mo, 1310, 640, 70, -6);
 		if (t == 1555) View("the south gallery's east part, coming north: the plate BOOTH DOOR and its lamp on the east wall", t);
+		if (t == 1595) Go(mo, 1100, 1100, 0, -6);
+		if (t == 1640) View("F's east wall: W, lever START (thrown) and its plate, time door 1, the board with TEST RIG over it", t);
 	}
 }

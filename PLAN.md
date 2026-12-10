@@ -49,20 +49,20 @@ for 28 to 30 and for the built maps: a brainstorm", at the end ("Taken and place
 by itself, the solver taught it), then a design to him, then a new version of its map; the door is needed once in
 that map, in a part added for it where that keeps the old proof whole.
 
-**The return wall and the Trio: where they stand, and what the next session starts with** (2026-12-10; Vadim, the
-Trio's lab played again: "Let's update our owed plans and continue in a new session"). Both labs are built, in main
-and played by him; neither map is touched yet.
-- *The Trio (MAP13)*: the lab works for him, rule B alone. **Next: the design of MAP13's part, put to him** (nothing
-  of it exists: what the added part is, where it joins "Sight Unseen", what the three leaves are needed for once,
-  how the level's beam shows which way a leaf leads). With it, the three things he has not spoken of: sound passes
-  a leaf, the BLACK leaves' look, the plate's words. Then a worker builds MAP13's new version.
-- *The return wall (MAP11)*: the lab works for him. The design, "the control booth", is written and was put to him
-  twice with the question "Shall I build the booth as a second room in the return wall lab for you to try?"; **he
-  has not answered it** (his two messages since spoke of the Trio only). **Next: his word on the booth** (ask it
-  again, alone); on yes, the booth as a second room of the lab UTURN (the design's "not known" list is what that
-  room has to find out), his play of it, then MAP11's new version.
-Which of the two goes first is his to say; Claude's (Fable's) order is the Trio's design first, since it needs only
-thinking and his reading, and the booth's trial beside it once he has said yes.
+**The return wall and the Trio: where they stand** (2026-12-10, the session after Vadim's "Let's continue by our
+owed plan with it's Trio and Return wall parts"). Both labs are built, in main and played by him; neither map is
+touched yet.
+- *The Trio (MAP13)*: **the design is written and put to him**: "The Trio in MAP13: the ring bench", at the end
+  (the beam sent round the three leaves comes home to the lamp; leaves II and III bolted face to face on a bench,
+  leaf I his; key 3 and a third lock on the way out). Modelled, not built. **Next: his word on it** (the design,
+  and with it the sound through a leaf, the BLACK leaves' look and the plate's words); then a worker builds
+  MAP13's new version.
+- *The return wall (MAP11)*: the question "Shall I build the booth for you to try?" had been put to him twice and
+  not answered; his "continue ... Return wall parts" is taken as the yes (Claude's reading, said to him). **The
+  booth's trial is being built** (task `uturn-booth`, a worker on Opus) as its own lab map BOOTH and not as a room
+  of UTURN (the game has two Pair colours and UTURN uses both): the design's "not known" list is what it has to
+  find out. **Next:** its findings and pictures read by the session, his play of it (`MAP=BOOTH ./run.sh`), then
+  MAP11's new version.
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
@@ -194,8 +194,10 @@ thinking and his reading, and the booth's trial beside it once he has said yes.
   "Return wall - works."). **The design is proposed** (2026-12-10, Claude's, told to him, not yet answered: "The
   return wall in MAP11: the control booth", at the end): the test hall's desk a glass booth he is sealed into, the
   institute's own pair hung side by side out of reach, his only line of fire. Asked twice whether the booth should
-  be built as a second room of the lab for him to try: not answered by 2026-12-10's end of session. **Owed still:**
-  his word on it; a trial of the booth in the lab; then MAP11's new version.
+  be built as a second room of the lab for him to try: not answered by 2026-12-10's end of session; then (Vadim,
+  2026-12-10: "Let's continue by our owed plan with it's Trio and Return wall parts") taken as yes, and **the trial
+  is being built as the lab map BOOTH** (task `uturn-booth`; "The control booth trial", at the end, once it is
+  merged). **Owed still:** the trial's findings read, his play of it; then MAP11's new version.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
   (below).
@@ -217,7 +219,10 @@ thinking and his reading, and the booth's trial beside it once he has said yes.
   a plate with the one rule, rule A only the tests' cvar). **He played the mended lab** (Vadim, 2026-12-10: "Yes,
   Trio is working now. Where it's planned to be used?"). Told: here, MAP13, in a part added for it and needed once
   (agreed 2026-12-06; the reasons and the later uses thought of, MAP17, MAP18 and the fights from 21 on, in "Taken
-  and placed", at the end); nothing of that part is designed. **Owed still:** the design of MAP13's part to him, and
+  and placed", at the end); nothing of that part was designed then. **The design is proposed** (2026-12-10, Claude's,
+  told to him, not yet answered: "The Trio in MAP13: the ring bench", at the end): two BLACK leaves bolted face to
+  face on a bench, the third his; hung facing RED's frame it closes a ring, and the emitter's beam goes round it and
+  comes back to the lamp, where a second sensor opens key 3's locker. **Owed still:** his word on it, and
   with it the sound, the BLACK leaves and the words, which he has not spoken of; then MAP13's new version.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
@@ -303,11 +308,14 @@ thinking and his reading, and the booth's trial beside it once he has said yes.
 
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
   The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
-- **C: the lobby and the gallery THEN as designed** (the outline check): RED's cage on the gallery (RED leans on a
+- ~~**C: the lobby and the gallery THEN as designed**~~ (the outline check): RED's cage on the gallery (RED leans on a
   plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
   street doors THEN with evening light in their glass; the board of honour with every photograph up (THEN the
   long wall is the mosaic, so the board is never seen whole: it wants a wall of its own THEN, and it is the
   place for "one photograph back on the board", "Seen early, explained later", 9, if that is ever taken).
+  **Built 2026-12-10**: "MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)", at the end (the
+  board of honour has its own wall THEN, the south wall east of the street doors). **Seen by Vadim in play,
+  2026-12-10:** all four (the cage, the key board with key 1, the evening doors, the board of honour); no note.
 
 ### MAP22 "Day Return"
 
@@ -319,9 +327,13 @@ thinking and his reading, and the booth's trial beside it once he has said yes.
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
-  run to y 1920, two secrets. Still owed: played by hand by Vadim (not yet); the new fights tuned by play (paid
-  1.6 to 1.8 times, never fought by a test: the tests clear NOW's company); a look board for the new rooms if he
-  wants one (their dressing, mended once after the first look, is seen in MODE=9's shots only).
+  run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
+  (paid 1.6 to 1.8 times, never fought by a test) or on the new rooms' dressing; the session reads it as nothing
+  owed of the bigger house: a tuning of the fights or a look board for the rooms only if he asks for one.
+- **To check later (Vadim, 2026-12-10): the bone room's revenants show a walking pose.** The four exhibits
+  stand dormant on their plinths beside the cases in the revenant's walking frame, since a still one needs a
+  new sprite. He played the bigger house the same day ("map23 is good") and did not name it. To do: look at them
+  in play or in MODE=9's shots; if they read as walking and not as mounted exhibits, draw a standing frame.
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -414,7 +426,10 @@ thinking and his reading, and the booth's trial beside it once he has said yes.
 The fourth version (built 2026-12-03: "MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)", at the
 end: the whole Circle of Death, The Citadel, the way out in its exit building behind id's three bars, the Pair). Struck
 with it: "an exit puzzle", "a Pair somewhere in MAP26", "more of Circle of Death", and MAP26 in "the way out's brass
-frame takes any door" (below: the other maps' frames stay owed there).
+frame takes any door" (below: the other maps' frames stay owed there). Struck 2026-12-10: C, "barrels put where a
+shot through a door reaches them": the geometry allows one cluster, three barrels among the pit's imps before the
+first doorway's end 151, on every skill; every other opening and the hub's gates were measured and take none (the
+table in "MAP26: barrels where a shot through a door reaches them (built 2026-12-10)", at the end).
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -456,9 +471,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
-- **C: barrels put where a shot through a door reaches them** (the outline check: the first version, as decided,
-  "Barrels are put where a shot through a door reaches them, not where a blast should"; no barrel is placed in
-  Ajar's own rooms). With "puzzle places of other Doom II maps" above, or alone.
 
 ### MAP27 "Vacant Possession"
 
@@ -719,13 +731,20 @@ builds it:
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
   ("maybe not").
+- **To check later (Vadim, 2026-12-10): the shelter's timetable against MAP22's.** MAP22's timetable now lists
+  the lines by number, 1 to 8 (3 the number only, 4 the dash, 6 ИНСТИТУТ; "Four small owed items", 2026-12-09).
+  MAP28's own (`AJ28DT4`, `tools/gfx_return_depot.py`) was not changed with it and still lists 1, 2, N4, 5, 7
+  and 8. It is the same stop at night: decide whether the two should read alike (and what line 2 to the theatre,
+  task `map28-lines`, makes of it), then redraw the one that is wrong.
 
 ### MAP29 "Second Fix"
 
 Built as a **first version** (2026-12-10; "MAP29 'Second Fix' as built: the first version", at the end): the High
 Street on the night of the 13th, the three lines cut and hung in the safe deposit, the wait on the bench, the turn
-and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Not played by
-anybody but the tests.** Owed, each struck by the task that builds it:
+and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Played by Vadim
+for the first time on 2026-12-10, as far as the lobby with two lines hung; the morning, the turn and VIOLET's run are
+not played by anybody but the tests** ("MAP29: Vadim's first play, five notes", at the end: what he noted is mended
+there). Owed, each struck by the task that builds it:
 - **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
   lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
   way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
@@ -747,8 +766,8 @@ anybody but the tests.** Owed, each struck by the task that builds it:
 
 - **B: music of its own for each of the three fights: built 2026-12-09** ("MAP31: music by the fight", at the
   end). Hall 1 `AJM_ENE1` (Paradox Engine, the March), hall 2 `AJM_GARF` (fast, on his sketch garmonic), hall 3
-  `AJM_ENE2` (Paradox Engine, the band at full power). Not heard by anybody: the tests run without sound. **His to
-  judge by ear.** A piece is changed in one line: `src/zscript/time.zs`, class `AjarFightMusic`, `HALL1`, `HALL2`,
+  `AJM_ENE2` (Paradox Engine, the band at full power). **Heard by Vadim, 2026-12-10: "map31 - music is ok".**
+  A piece is changed in one line: `src/zscript/time.zs`, class `AjarFightMusic`, `HALL1`, `HALL2`,
   `HALL3`.
 
 ### MAP32 "Double Shift"
@@ -765,6 +784,12 @@ anybody but the tests.** Owed, each struck by the task that builds it:
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
   2026-12-10, "MAP33: the wrecks and the scorched walls (built 2026-12-10)", at the end: the marks are tied to
   the bodies, so they are in go 1 from the start, in go 2 from each death, in go 3 by the record.
+- **To check later (Vadim, 2026-12-10: "add that to plan to check later"): test mode 6's `windByUse` fails.** In
+  the last round of `map33-wrecks` (2026-12-10) it was 0 twice running, and the same on main's own package: the
+  cfg's USE at t 1700 did not arrive and the script's fallback wound the clock at 1771 (`windInGoOne=1` passed).
+  It had passed that morning on main's e76a8b7 package; the round ran at a load average of 34 to 40. Not found:
+  the load, or something main brought. To do: run `tools/smoke_MAP33_6.cfg` on main's package on a quiet machine;
+  if it still fails, find what changed since e76a8b7. Details in "MAP33: the wrecks and the scorched walls".
 
 ### MAP34 "Borrowed Time"
 
@@ -824,6 +849,10 @@ MAP34 now owes, each struck by the task that builds it:
   - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
+  - **The rig's minute waits for START**, built 2026-12-10 after his play note of that day ("give me time to
+    understand the puzzle and make some plan"): nothing in the rig runs until he throws a START lever (N's for go 1,
+    F's for every later go); the design is the session's, **not played by him** ("MAP34: the rig's minute waits for
+    START (built 2026-12-10)", at the end). His to judge, played: whether the wait reads at once and he finds START.
 - **Candidates kept, not owed** (his word): "keep it off your earlier self" as a room of its own, the number nobody
   made up, one thing that going back does not put back, give way.
 - So the items below on rooms 4 to 6 and on the fight (the later self seen through the window, room 5 for two
@@ -994,7 +1023,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN,
-   MAP26's barrels, MAP33's wrecks (built 2026-12-10: "MAP33: the wrecks and the scorched walls", at the end)) with each map's other C items, as one version.
+   MAP26's barrels (built 2026-12-10: "MAP26: barrels where a shot through a door reaches them", at the end), MAP33's
+   wrecks (built 2026-12-10: "MAP33: the wrecks and the scorched walls", at the end)) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
@@ -4359,6 +4389,61 @@ Several sessions were building in this checkout at once and wrote over each
 other's `build/ajar.pk3` (seen as "ZIP file corrupt", and as Doom's own
 MAP13). `AJAR_OUT=build/mine.pk3 ./build.sh` builds to another file and
 `PK3=build/mine.pk3 tools/smoke.sh` tests it.
+
+### The build under PyPy (2026-12-10, branch `build-speed`)
+
+`./build.sh` runs `tools/build.py` and `tools/classic.py` under PyPy, in the image `ajar-build:2`
+(`tools/Dockerfile.build`: `pypy:3.11-8.0.1-slim-trixie` with libsndfile1 for the door sounds and Debian's python3;
+build.sh builds the image when it is missing; a change of the Dockerfile takes the next number). Extra docker
+arguments come from `DOCKER_ARGS`, so nobody needs to call docker by hand:
+`DOCKER_ARGS="-v $S/pk:/pk" AJAR_OUT=/pk/x.pk3 AJAR_CLASSIC_OUT=/pk/x-classic.pk3 ./build.sh`. Each container gets
+3 GB and no swap beyond it by itself (`BUILD_MEM`, e.g. `BUILD_MEM=5g ./build.sh`): a build over it stops with exit
+137 instead of grinding in swap. A map's proof made again (`solve.solve`, when its PUZZLE changed) still runs inside
+the build's process, and its memory under PyPy is not measured.
+The CPython way still works and gives the same bytes: `docker run ... ajar-tools python3 tools/build.py` (and
+`tools/classic.py`). `tools/pkgdiff.py a.pk3 b.pk3` compares two packages entry by entry (exit 0 when identical; a
+PNG by its pixels, a map as geometry without numbering) and proved it: CPython's and PyPy's packages of the same
+tree, 5887 entries and the classic package's 9, all identical.
+
+- **Times and memory** (8 cores at a load of about 35, other sessions building): `build.py` 672 s under PyPy against
+  2449 s under CPython, `classic.py` 201 s against 411 s; peak 1.9 GB against 1.3 GB (classic 0.9 against 1.0).
+- **MAP26's and MAP27's models** run first, each in a process of its own, and only when their files changed: their
+  lines are kept in `build/puzzle26.json` and (new) `build/puzzle27.json`, beside the SHA-1 of `tools/puzzle26.py`
+  and of `tools/puzzle27.py` + `puzzle27v2.py`, and printed from there with a line saying since when. MAP27's is
+  run even with `AJAR_QUICK` when none are kept. PyPy gives no heap back, and MAP26's model alone takes it to 4.2 GB
+  (3 GB with a tighter collector), which killed the first trial build at 3 GB; under CPython it needs 2.1 GB, so it
+  runs under Debian's python3 in the image (977 s); MAP27's runs under PyPy (0.5 GB, 308 s against seven minutes).
+  A build that runs both peaked at 2.2 GB in 1820 s.
+- **What changed in the output** (against main's CPython package of 84c6866; nothing else differs):
+  - `ajarmap.excerpt`: what comes along as scenery hung on the order of a set, which is the interpreter's, not the
+    level's (a piece first come to as a "hole" was never looked past). Now a piece that goes on from any side goes
+    on. MAP10's and MAP22's copies of MAP03's theatre gain five pieces: the circle's back is whole (before, a wall
+    stub stood in its middle), with the projection booth behind it, its window and the bolted booth door as in
+    MAP03 itself, and the far end of the raised side box (its seats along the wall) with the top of the back stairs
+    beyond it, where a wall stood across it before. MAP29's copy of MAP04 gains the
+    64 x 96 corner of the balcony (a notch before). All of them out of reach as before: no gained piece shares a
+    line with the walked ground; seen from the ground only the circle's back changes (the booth's window shows over
+    its rail).
+  - `gfx_olddoor.bare` laid the bare wood in a set's order: now row by row. The aged doors and surrounds are
+    regrained (pixels by up to 11 levels): AJ0TR1..6 / AJ0TF1..6, AJTR1Q..6Q / AJTF1Q..6Q, AJDQ1..6, sprites
+    AJO1..6, AJQ1..6, AJFE, AJFG, AJFW, AJFX, patches AJFP3, 4, 7, 8.
+  - `gfx_title.whitespace` sums with `math.fsum` (CPython 3.12's `sum()` of floats is compensated, PyPy's is not;
+    PyPy drew fonts/ajarcell/0054.png 19 pixels off by one). CPython's output is kept.
+- **Checks**: every smoke script of the three maps whose wads changed (MAP10 1 to 3, MAP22 1 to 12 and 40, MAP29 1
+  to 4 and 10 to 16; `TIMEOUT=900` on both packages) gives the same check lines and values on the new package as on
+  main's (MAP22 MODE=1 106 checks, 0 failed, the level left; MAP29 MODE=1 48/0, 2 53/0, 3 30/0, 11 28/0, 13 46/0, 14
+  14/0, 15 15/0). Only info text differs: the automap's counts in MAP22 (MODE=1 4680 lines and 1602 sectors against
+  4638 and 1592; MODE=40 21 lines and 5 sectors more in each time: the gained pieces), and kill counts that differ
+  between two runs of main's package as well. Pictures of the gained pieces, before and after, were looked at: no
+  missing texture, nothing seen through a wall, the circle as MAP03 has it.
+- **The last round** (the task's turn, main a4cc577 merged in): `wt.sh pack` built both packages in 447 s (688 s the
+  round before, at a higher load). Against main's own package of a4cc577 (CPython's): 5915 entries, 5862 identical,
+  53 differ, the three maps and the 50 pictures above and nothing else; the classic package's 9 entries identical.
+  Smoke scripts on both packages (main a5cf932): MAP29 1, 2, 3, 5, 13, MAP22 2 and 40, MAP10 1, the same checks and
+  values, none failed. One info line differs in MAP22 MODE=40: the test's spot "the middle" (-1446, 5592) lies in the
+  void between the two times, and the height the engine gives there (288 before, 0 now) follows the node tree.
+- **Kept lines**: the second build printed MAP26's and MAP27's kept lines (672 s against 1820 s for the build that
+  ran both models); with `tools/puzzle27.py` touched, MAP27's model ran again (even with `AJAR_QUICK`).
 
 ### MAP13 made harder, MAP14 given a boss (2026-11-19, branch `map13-harder`)
 
@@ -50464,7 +50549,7 @@ Task `map31-music` (Claude on Opus, a worker of the Fable session). Vadim, 2026-
 The level's own piece stays One Door Short (`AJM_SEVN`, mapinfo), and the reel's stays The Ride (`AJM_ENE3`,
 `REEL_MUSIC`). So the level rises to its end: the three fights, then the reel. The three names are three constants
 at the top of class `AjarFightMusic` (`src/zscript/time.zs`, `HALL1`, `HALL2`, `HALL3`): a piece is changed in one
-line. Nobody has heard them in the level: the tests run without sound. They are his to judge by ear.
+line. The tests run without sound; **Vadim heard them in the level, 2026-12-10: "map31 - music is ok".**
 
 **When.**
 - The level's piece plays from the load, through each hall's empty start and its count (3, 2, 1).
@@ -50631,8 +50716,8 @@ a choice (W shut behind him once he is clear of it, or a drop behind W as every 
 
 ## MAP23: the house bigger (built 2026-12-09)
 
-Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. Not played
-by Vadim. The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
+Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. **Played
+by Vadim, 2026-12-10: "map23 is good".** The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
 
 ### The places as built (NOW's coordinates)
 
@@ -50794,10 +50879,10 @@ walked sector moves, and every proof and MAP20's measure are as they were. Headl
   today it runs). MAP28's own timetable (`AJ28DT4`, `gfx_return_depot.py`) is not changed: it still lists 1, 2, N4,
   5, 7 and 8, for whoever has that file next. Tested: MAP22 modes 1 to 12 and 40 and MAP28 modes 3 to 12 none
   failed; no picture name added, moved or renamed. To look at in play: the plate from the stop, and whether line 3
-  with no name reads as meant.
+  with no name reads as meant. **Played by Vadim, 2026-12-10: "map22 is ok"**, no note on the plate or line 3.
 - **MAP22: the stop's post NOW.** `AjarTownStand` args[0] 4, MAP10's post forty years on with its clock stopped at
   11:45, at (208, -232) NOW, the spot of THEN's post. Tested with MAP22's modes above; thingcheck 0 problems. To look
-  at in play: the post by the shelter NOW, as in MAP10.
+  at in play: the post by the shelter NOW, as in MAP10. **Played by Vadim, 2026-12-10: "map22 is ok"**, no note.
 
 ## MAP29 "Second Fix" as built: the first version (2026-12-10)
 
@@ -51891,6 +51976,642 @@ is not found: not this task's, and owed a look. THIRD 3 to 9: 53, 37, 25, 52, 58
 the same names, `w1AsItWas`/`w1RealUnseen` asked three times less). THIRD's runs differ from run to run on
 main's own package too (the player's place at t 105, `won`), and its mode 4 stalled once at step 1 on main's
 package under load (2 checks of 37).
+
+## The Trio in MAP13: the ring bench (design, 2026-12-10; proposed to Vadim, not agreed)
+
+Owed, "New doors in maps 8 to 13", B: MAP13 "Sight Unseen": the design of the part added for the Trio. Claude's
+(Fable's), after his play of the mended lab (Vadim, 2026-12-10: "Yes, Trio is working now. Where it's planned to be
+used?") and his "Let's continue by our owed plan with it's Trio and Return wall parts". Modelled (below); nothing of
+it is built.
+
+**What only a Trio can do under rule B** (reckoned first, since the lab's own level did not need it: one leaf and
+III were a Pair there). Two leaves hung are a Pair, so whatever goes through one leaf, a Pair does as well. The
+Trio differs only where something goes through two leaves in a row: in by one, out by the next, across a room, in
+by the third, and out by the first again. For a walker that is "the leaf behind does not lead back, it leads on".
+For the beam it is more: **the second step brings it out of the frame it first went into, flying back the way it
+came**. A beam sent round the three comes home. A Pair's beam stops in the second room, and no plain door of the
+level turns it (a beam comes out of a plain door's frame only if it flew into that door's far side).
+
+**The idea: the beam goes round the ring and comes back to the lamp.**
+
+- **The ring bench**, a new room off the optics hall's west wall (between the darkroom and the range; the place is
+  free): two frames face each other across it, about 384 apart, with the institute's own BLACK leaves **II and III
+  bolted in them** (nobody takes them down). As found they are a Pair face to face: in either leaf the room goes on
+  for ever, and walking into one he comes out of the other still walking. **Leaf I leans beside them.** A third
+  frame on the bench faces a wall and takes any door (why: below). The Trio's plate hangs here.
+- **RETURN**, a second sensor in the range, on the wall behind the emitter's lamp.
+- **The shot.** RED in 101 or 102, as for the level's other two shots, and leaf I in the frame that faces it. The
+  beam: lamp, RED's far side, out of RED's frame, across the hall, in at I, out at II, across the bench, in at III,
+  out at I, back across the hall, in at RED's frame, out of RED's far side, back down the range onto RETURN. About
+  5200 of flight, six seconds: he stands at the button and sees his own beam come back to him.
+- **What it opens**: a locker on the bench with key 3 (behind bars, seen from the first visit). The way out's door
+  takes locks 1, 2 and 3.
+
+**Each step seen** (what tells him, at the place):
+- that there is a third leaf and what it does: II and III hung and chalked, I leaning, the plate ("THE TRIO: EACH
+  LEAF OPENS ONTO THE NEXT THAT HANGS");
+- that the beam is to come back: RETURN's plate at the lamp, and a chart of the ring on the bench beside the locker
+  (as the hall's chart of how the beam goes);
+- that it will: the level's own lesson, "what stands straight ahead in the door is what the beam hits". With I hung
+  facing RED he looks into I and sees the bench, III's leaf straight ahead, in it the hall and RED's frame, and in
+  that the range down to the lamp. With I hung anywhere else, the wall that frame faces;
+- which way a leaf leads: a window from the firing desk into the bench room, if the room fits against the range's
+  west end (the worker's to place): from the button he sees the beam come out of II, cross the bench and go in at
+  III, and seconds later come up the range.
+
+**The model** (MAP13's own PUZZLE with the part added; tools/solve.py, 2026-12-10, a throwaway script in the
+session's scratch; the build's proof replaces it):
+- MAP13 as it is: 15 door actions, 55,403 states, 0 stuck.
+- With the part (II and III fixed by `stays`, leaf I leaning on the bench, the third bench frame taking any door,
+  sight "e" = RED in 101 or 102 and BLACK I in the other, lock "123"): **17 door actions, 1,588,621 states, 0 stuck,
+  nothing lost** (ten minutes with the machine's load at 35 to 40). The two new actions: BLACK I picked up, and
+  swapped into the frame facing RED.
+- **The third bench frame is needed, and for any door.** Without it there is no solution (seven doors and six
+  places: VIOLET cannot be carried out last). Taking leaves only, there is a solution in 18 and **33,024 stuck
+  states**: once the six old doors are all in play, with five of them for four frames, his hands are never empty
+  again, leaf I is never picked up, and the brass frame is behind lock 3.
+- With the old lock (1 and 2 only) the level is still 15: the part costs the old way nothing.
+
+**Why II and III are bolted** (the cost, said plainly). Free, the three leaves multiply the proof by some hundreds
+(three more doors over six or seven frames; not run), and frames would have to be kept from the leaves to hold it
+down. Bolted, it is 1.6 million states. What is lost: he does not build the ring's far half himself. What is kept:
+the insight (the third leaf, hung facing the lamp's door, closes the ring), and the Trio met as the plan said of
+rule B, "the Pair's third leaf, found". **The dearer form**, his to choose: all three loose, two frames face to
+face and one facing a wall on the bench; he has to see that two leaves must face each other and the third the
+lamp's door. More of a puzzle; the proof to be made to fit first (a leaf hangs only on the bench and in 101 and
+102, said by the frames' trim), with its own model run before any build.
+
+**Fights** (proposed, the worker's numbers to be checked against the level's 106): leaf I taken, an ambush in the
+bench room and the hall behind him; key 3 taken, a last one in the hall and before the way out. The Trio's fight
+(seeing and shooting what cannot see him; a company walking the ring round to him) is not here: it wants loose
+leaves and belongs to a later map (the plan names MAP17, MAP18 and the fights from 21 on).
+
+**With it, his to say** (not spoken of yet): sound passes a leaf (the engine's; left as it is); the BLACK leaves'
+look (near-black, a pale numeral); the plate's words.
+
+**Not known, for the build to find** (to be checked first in the lab TRIO or a test of MAP13, before the level's
+dressing): the beam through five door crossings and two flights of 1600, and that the returning beam passes the
+lamp (not solid) onto RETURN; rule N's watch on a beam that has been through doors (its firer is the lamp); a
+monster or he himself in the line stops it, as now; how two leaves face to face draw (as the way out's endless
+room does) and what it costs in frames per second; whether he sees himself in the ring (from the hall into I, III's
+leaf shows the hall from I's frame); a leaf bolted to its frame (the Pair has `rusted`; the Trio has none yet); the
+solver's `stays` with a Trio (worked in the model).
+
+**Considered and set aside:**
+- Two sealed chambers with II and III hung in them, a ring to walk (in by I, on by II, home by III, key 3 on the
+  way): modelled first. No solution without a further frame, and with one, 51,456 stuck states; and the ring is
+  only a corridor there, nothing is aimed.
+- The beam turned back by a reflector in the second room and sent on by the third leaf to a sensor that takes only
+  a changed beam: needs two devices (a reflector, which is MAP15's mirror, and a filter), since without the filter
+  two leaves put the beam on that sensor directly.
+- A fight only: against "needed once".
+
+## MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)
+
+The C item of "Owed", MAP21.
+Built by Claude on Opus (task `map21-then-lobby`), a worker of the Fable session; no puzzle, fight, cause or count
+changed. **Seen by Vadim in play, 2026-12-10** (the day it was merged): he saw all four pieces; no note.
+
+**RED's cage on the gallery** (goods bay, map_longrun section 5). The gallery's north end, x 2032..2160, y
+1440..1536, is the cage at both times: its own floor of tread plate (Part `PT`: AJIPT2 THEN, AJIPT3 NOW; the same
+floor 56 and ceiling), wire mesh 96 high on the gallery's floor (z 56..152) along its edge over the bay (x 2032) and
+across the gallery (y 1440) either side of the gate's opening (x 2064..2128, 64 wide). The mesh lines are `blocking`
+(players and monsters, not shots), two-sided, seen through; posts of steel angle drawn in the pictures' edges. THEN
+the mesh is clean and the gate's leaf is shut across the opening, a hasp and a brass padlock on it (blocking); NOW
+the mesh is rusted, sags off its top rail, is torn in the corner by the corner post (at the top, so it is seen from
+the bay's floor), the leaf gone and its two hinges left on the post: the opening is free. RED leans at (2096, 1480)
+as before, one object, NOW's side.
+- Pictures (gfx_longrun, `mesh()`, `MESH`): AJUWL (the long side, 96), AJUWW (the cross piece west of the gate,
+  32: the corner post and the gate's catch post with the hasp's staple), AJUWE (east of it, 32: the hinge post and
+  the bay's wall), AJUWG (the gate's leaf, 64, THEN only); 2 THEN, 3 NOW. Each is drawn as seen from outside the
+  cage; within the cage each side shows the same piece mirrored (the names ending in I), set by `cage_hook` in
+  map_longrun (a line_hook after the pipe's), so a post, a hinge or the tear is at one place from both sides.
+- The gallery's monsters (`put("bay", "gallery", ...)`) stand where they stood: the nearest, a sergeant at (2064,
+  1384) from Short stay up, is 56 from the cage's lines; the area's box was not changed.
+
+**Key 1 on the porter's key board** (the lobby THEN, section 7). On the north wall's free piece x LX+320..LX+384
+(behind the desk's west end, between the mosaic and the shutter): AJUKB2, a dark wooden board 56 by 52 (x 4..60 of
+the 64, its middle 52 over the floor), KEYS on a brass plate, two rows of four brass hooks numbered 1 to 8 on white
+tags, keys on six; hook 1 is empty in the picture (key 1 itself hangs there) and hook 6 (a key out). NOW its ghost
+there (AJUG12). Key 1 (the thing, `KEY1_AT`, `KEY1_Z`) is at (LX+340, 623), height 47, UDMF gravity 0 (no
+gravity: GZDoom makes a thing whose gravity is 0 NOGRAVITY) and scale 0.5: the class (AjarKey1, every map's) is
+unchanged. Its ring hangs from hook 1; it is taken by walking up to the wall under the board. Half size, since whole
+(28 by 20) it was half the board's width beside keys drawn 5 wide.
+- Moved from the brief: x LX+340, not LX+352 (the ring, at the sprite's left, under hook 1); y 623, not 624
+  (tools/mapcheck.py wants the thing's radius, 16, clear of the wall); z 47 (the brief: about 40 to 48).
+- Its old place (LX+512, 470) in AVOID went with it (the ambush's spots are the same: every thing of the map
+  but key 1 is as on main, by place, kind and skill).
+
+**The street doors THEN with evening light** (south wall, LX+448..576): AJUDE2, gfx_institute's look-2 doors
+(`street_doors(2)`, called, not changed) with their two panes repainted: a pale sky at the top, dusty rose, warm amber
+at the foot, a low sun glowing in the west leaf's pane, the doors' aluminium darker against the light round the
+panes and a bloom on the panes' edges. Hung with hang_raw in the THEN copy; NOW keeps the shared AJIST3. On the
+floor before them, THEN only, a patch x LX+456..568, y 0..160 whose floor alone is lit 255 (the lobby 216: +39,
+UDMF lightfloor, absolute) and tinted FFD8B0 (color_floor): only the floor, so that no brighter strip runs up the
+wall over the doors (the first try lit the whole sector and showed one).
+
+**The board of honour, whole, on a wall of its own THEN** (south wall east of the doors, LX+640..896, facing
+north): AJUHB2, the board of gfx_institute's look-3 long wall at its size and height (x 20..236, rows 34..126 of
+the 256), fresh: red cloth in a wooden frame, OUR BEST WORKERS in gold, all eight photographs up, each a black and
+white portrait of its own (head, hair, collar and tie or none, glasses on some), the name strips; no drips. NOW
+its ghost there (AJUG13); NOW the long wall keeps the shared look-3 board (two photographs down) as before.
+
+**Numbering.** The new pictures have names of their own (AJUW*, AJUKB2, AJUDE2, AJUHB2, none used before); the two
+ghosts are AJUG12 and AJUG13, after the twelve MAP21 had (gfx_longrun's GHOSTS are MAP21's alone). No sign or door
+face was added (map_institute1's SIGNS and FACES, which MAP22 numbers after: 11 and 7 as before).
+
+**Tests** (src/zscript/map21.zs), on a package of main's (84c6866) with this task's MAP21 put in (its wad, its
+pictures, map21.zs; the same steps run on main's own tree gave main's bytes), against main's package; every run
+ended, no script error:
+
+| MAP21 MODE | main | this task |
+|---|---|---|
+| 1, the way through | 92 checks, 0 failed | 97, 0 failed |
+| 2 | 14, 0 | 14, 0 |
+| 4 | 22, 0 | 22, 0 |
+| 9 | 50, 0 | 50, 0 |
+| 40 | 10, 0 | 10, 0 |
+| 3, 5, 7, 8, 41 (views) | 132, 78, 72, 18, 14 pictures | the same |
+| 42 (new: the cage and the lobby) | | 18 views, 36 pictures |
+
+- New in MODE 1: `cageGateFreeNow` (the gate's line NOW two-sided and blocking nothing, the four mesh lines
+  blocking, not shots), `cageShutThen` (the gate's line THEN blocking, the mesh too), `redTakenFromItsCage`
+  (RED taken with the player inside the cage's box: (2096, 1445)), `cageMeshHoldsOverTheBay` (pushed west from
+  the cage's middle the player stops at x 2048 on the gallery's floor), `key1HangsOnTheBoard` (key 1 at (LX+340,
+  OFF+623), z 47, NOGRAVITY, the level 3465 tics on). `key1` is now taken at the board (walking to (LX+340,
+  OFF+600)); `key1AmbushOneCyberdemonAtTheStreetDoors`, `key1Ambush`, `key1CyberdemonCameInAtTheStreetDoors` as
+  before (the cyberdemon came 246 tics after the key's check). The walk goes into the cage through the gate and
+  out of it the same way, then west off the gallery at y 1400,
+  south of the cage (main's walk stepped off at y 1450, now behind the mesh).
+- MODE 42 (`LobbyViews`, smoke_MAP21_42.cfg): an eye held still, as MODE 41: the cage NOW and THEN from the bay's
+  floor and from the gallery, the torn corner, the mesh and the hinge post from within the cage; the lobby THEN
+  from RED's far side, the key board with key 1 and (the last view) after it is taken, the street doors with their
+  light, the board of honour, from behind the desk; the same places NOW. Looked at by Claude: the mesh stands on
+  the gallery's floor, the padlock and hinges where drawn, the inside mirrored right; key 1's ring on hook 1; the
+  ghosts where the boards hang THEN; no picture cut by its wall.
+- tools/mapcheck.py, thingcheck.py, itemcheck.py on map_longrun: 0, 0 and 2 problems, the same lists as main's (the
+  2 are main's: 20182 at (588, 9568) and 2046 at (2120, 1120)). Sectors 1160 then 1172 (the cage's and the
+  evening patch's, at both times where they are cut); things 261, all as on main but key 1.
+- The full build of the worktree (build.py and classic.py, into scratch): ajar.pk3 5887 entries then 5906; only
+  `maps/MAP21.wad` and `zscript/map21.zs` differ, the 19 new pictures are the only new names (the old names in
+  their order), every other entry byte for byte main's (zip CRC); MAP21's wad, map21.zs and the new pictures the
+  same bytes as the test package's, so the runs above stand for it. classic.pk3 the same as main's. The build's
+  model and proof lines as another task's build of the same day (MAP21: solvable in 16 door actions, 2,377,061
+  states, 0 stuck); only a timing differs.
+
+**Weak or not tested.** Nobody has played it. The cage, the key board and the lobby were looked at only in still
+views (MODE 42), not in motion, and not on the software renderer. The NOW tear is small (a corner of the long side
+at the top) and hard to make out from the bay's floor (MODE 42's view 4): the rust, the sag and the open gate carry
+NOW's look more than the tear does. Key 1 is taken by touching it at the wall, as any item; that it is seen at
+half size from across the lobby was looked at in two views only. A shot through the mesh was not tested in play
+(the line's flags let it pass).
+
+**The last round before the merge (2026-12-10, the session, on the package packed at 43f3b86, which holds main
+f863340: rule N, MAP33's wrecks, the Trio lab without its lever).** MAP21 mode 1: 97 checks, 0 failed; mode 2: 14, 0;
+mode 4: 22, 0; mode 9: 50, 0; mode 40: 10, 0; mode 42's views taken and looked at (the cage's gate way, key 1 on the
+board). Against main's package entry by entry: `ajar.pk3` differs only in `maps/MAP21.wad` and `zscript/map21.zs`,
+with the 19 new pictures (AJUDE2, AJUG12, AJUG13, AJUHB2, AJUKB2, the cage's sixteen AJUW*); `ajar-classic.pk3` is the
+same. mapcheck, thingcheck and itemcheck were not run again in this round: `tools/map_longrun.py` and what it reads
+did not change with main (the worker's run stands: 0, 0, and main's own 2). Nobody has played it.
+
+## MAP34: the rig's minute waits for START (built 2026-12-10)
+
+**Vadim**, 2026-12-10, playing MAP34's rig from main (a screenshot from the near side N at 0:23 of GO 1 OF 4, the
+crew board's STAIR and BRIDGE 2 lamps white): "map34 - still don't quite get it. There's not enough time to uderstand
+that and make some plan. When it starts, time already ticks. So I need to stay on that first post already. If I
+didn't and go reading that scema instead - there's future me there, and I cannot do it already. At this moment I'm not
+sure where to go next and time keeps ticking." "So maybe we can not start time right away, give me time to understand
+the puzzle and make some plan?" And then: "Or it's planned that way, so first me just watch what's happening and
+making plan, and second and following me executing it?"
+
+**What was wrong** (the session's finding, Claude on Fable). The go's clock started the tic the room was come into
+(plate.zs `BeginGoes`), at every new go the tic the box was entered (`NextGo`), and at once after the plate that
+forgets (`Anew`). STAIR (post E) is 0:03 to 0:07 and only the first self can hold it (from the box N is reached at 37 s
+at the earliest), so a first go spent reading the board was lost, and the watch run that the design meant as the
+lesson cost go 1 unless he knew to forget it. Nothing in the room said so.
+
+**The design is the session's (Claude on Fable); built by a worker on Opus in the task `map34-rig-start`. Not played
+by Vadim.** One rule for the player: nothing in the rig runs until he throws START; in every go the minute waits at
+0:00. The posts, their times, the walks, the limit of four and the answers are not changed. The lab CREW (no START
+lever) is as it was; so are every other room of goes.
+
+### The rules as built (src/zscript/crew.zs; its header is the contract)
+
+- **A. AjarCrewStart** (editor number 20452; 20453 not taken): a START lever of a manned room, args[0] the fight, its
+  tid its lever line's (special 130 Thing_Activate, repeatable). A manned room with at least one waits; every new rule
+  is switched on by it only (`CrewWaits`). The lever's picture is set by the thing itself (AJKS320 up, AJKS320N
+  thrown; not in ANIMDEFS, so the engine's switch does not flip it back after a second): thrown while the minute runs,
+  up while it waits and while the room is not on.
+- **B. The wait.** `AjarTimeHandler.crewWait`, set in `CrewBegin`, `CrewNextGo` and `CrewAnew`, cleared by START,
+  cleared in `CrewEnd`. GoesTick (plate.zs) runs its first lines (buddha, killed, `Where`, the room over when he is out
+  of its zones), then the time-door line, then `if (CrewWaitTick(mo)) return;`: while it waits only the place of first
+  entry is kept (`CrewKeepEntry`); `ot` stays 0, nothing is recorded, no earlier self, no figure, no post.
+  - A time door taken while it waits spends no go (`CrewWaitDoor`, before `CrewRefuse` on the same line): in go 1 he
+    is put back where the room was first come into (`CrewPutBack`, the code `CrewAnew` used, now shared), "The minute
+    has not begun: no go is spent.\nYou are back where you came in."; in a later go he stays in the box, the same go,
+    "The minute has not begun: this is still go N of 4.".
+  - The room's levers do not answer: AjarPdoxCause.Activate (pdox.zs, one line) asks `CrewLeverStill`: refused, the
+    cause as it was, "Nothing answers before the minute runs." and the player's *usefail grunt; the engine flips the
+    switch picture after the special, so its up picture is put back at the next tic (`CrewUnthrowDue`; the engine's
+    button still clicks back a second later, over a picture that is up already).
+  - Shutters held by plates stay shut while it waits: one hook in AjarShutter.Wants (shut.zs; not screens, not the
+    credit gates or the way on, which have their own). The plate itself still goes down under him.
+  - At START the room is as `NextGo` left it: nothing could change it while it waited.
+- **C. START thrown** while it waits (`CrewStart`): the wait ends, `parted` is cleared, `ot` 0; the next GoesTick is
+  the go's tic 0, its record starting where he stands; the earlier selves appear at their own first places (each at a
+  START lever: go 1's on N, every later one's on F). The lever's "switches/exitbutn" and Doom's platform start
+  ("plats/pt1_strt") at the player; the picture thrown; "The minute runs.". Thrown while the minute runs: nothing
+  changes, *usefail, "The minute is running.". Two selves that begin on one spot are safe until they part, in the
+  hall: RIG MODE 3 go 3 begins inside go 2's self on F's START (`go3BeginsInsideGo2sSelfOnFsStart`) and parts from
+  it (`go3PartedFromGo2sSelfNoParadox`).
+- **D. The levers** (tools/map_rig.py, tools/gfx_rig.py). AJKS320: 48 wide, as high as N's and F's walls (320), on
+  AJWALL from its column 8 (the wall piece before it on its line ends there), a wider brass rim than a post's lever, a
+  gold lamp (green when thrown) and a round green knob on a short arm instead of the red grip. Over each a brass plate
+  START in the name plates' style (AjarRigPlate args[0] 7, frame H, AJKPH0; no lamp), 88 up.
+  - N: the west wall, y 1416..1464 (48: a 64 piece does not fit the run with the board and STAIR's lever and plate),
+    its spot (40, 1440). The board moved south to the first free place after STAIR's lamp, y 1175..1405 (it was
+    1209..1439), the plate TEST RIG still over it. STAIR's lever and plate did not move.
+  - F: the east wall, y 1096..1144, 8 from time door 1, where the plate TEST RIG hung; its spot (1368, 1120). The
+    plate TEST RIG now hangs over F's board, as on N.
+  - The generator asserts: nothing on N's and F's walls overlaps (`apart`, 8); each START line's wall is 320 high on
+    AJWALL; N's START spot to E's spot 1.14 s at a walk (at most 1.5; E begins at 0:03); with every way shut neither
+    START's region is reached on foot from the other's (the `always` links). The build's check of switch walls takes
+    AJKS320 and AJKS320N too (gfx.PICTURE_SWITCHES, tools/build.py `switch_walls`).
+  - MAP34's rig: the same, tids 67 (N) and 68 (F) (tools/map_borrowed.py RIG_IDS); the lab's 47 and 48.
+- **E. The clock** (plate.zs GoesClock, one line, `CrewWaitClock`): while it waits "0:00" in gold and under it in the
+  small font "the minute waits for START"; no "ot / len", no go bar. Running: as before.
+- **F. The boards while it waits**: each row's lamp (and so each post's own lamp) shows `AjarPost.lastState`, the
+  post's state taken in `CrewNextGo` before `CrewReset`; all dark at the first entry and after the plate that forgets
+  (`CrewForget`). Once it runs, this go's. (The field is `lastState`: `last` clashes with AjarPost.Last().)
+- **G. Words**: the first entry says two lines only, "This minute holds four of you, no more. This is go 1 of 4." and
+  "It does not run until you throw START." (the session's change after the worker's views: with the room of goes'
+  two lines before them the four covered the top of N's board; by the rig he has met the door with a clock three
+  times; CREW's first entry is as it was); a new go's "Go N of 4. ..."
+  lines, then "The minute waits for START." (before "It is the last this minute holds."); the plate that forgets'
+  line, then "The minute waits for START." (`CrewAnewSaid`, a line after Anew's Say). Each looked at in RIG MODE 9's
+  screenshots: all fit the message area (the first entry's were four lines then, two since).
+- **H.** The headers of crew.zs and rig.zs, map_rig.py's docstring, puzzle34.py's docstring.
+
+### The model (tools/puzzle34.py)
+
+A self begins at N's START (NS, the first) or at F's START (FS, every later one) at 0:00. `BOX_F` is now `FS_F`, F's
+START spot to F's reference point (spec 1 s, measured 0.86); new `NS_N`, N's START spot to E's spot (spec 1 s,
+measured 1.14). On the lab's measured walks (and the same on MAP34's room, `RIG_MODEL`):
+
+    the rig as built, at a walk: least number of selves 4
+      the first self (from N's START) can hold at most: [('E',)]
+      a later self (from F's START) can hold at most: [('P1', 'P2'), ('P1', 'P3', 'P4'), ('P3', 'P5')]
+      answer: first self ('E',); from F's START (('P1', 'P2'), ('P3', 'P4'), ('P5',))
+      answer: first self ('E',); from F's START (('P1', 'P2'), ('P3', 'P5'), ('P4',))
+      answer: first self ('E',); from F's START (('P1', 'P3', 'P4'), ('P2',), ('P5',))
+      answer: first self ('E',); from F's START (('P1', 'P4'), ('P2',), ('P3', 'P5'))
+      the first self holds E alone in every answer; no answer has one self on P1 and P5
+    the rig as built, at a run: least number of selves 4 (9 answers; the first self can hold [('E', 'P3')], a later self [('P1', 'P2'), ('P1', 'P3', 'P4'), ('P1', 'P3', 'P5')])
+      every place reaches a time door on foot, with every bridge down and shutter shut and with all up
+      from F's START N is reached at 37.3s at the earliest (E's time is over at 7s); at a run 34.8s
+
+The same four answers at a walk and nine at a run as before.
+
+### The tests
+
+Every scripted go throws START first from its lever's spot (rigtest.zs `ToStart`: go 1 on N, every later go out of
+the box into F and on F's), and its tics are the go's, as before; the checks of a go's first tics moved into the wait
+(`W(n)`: the n-th tic the minute has waited in this go). Changed: `begun` (now in the wait, with the new line, ot 0, no
+self), `boardsDarkAtTheStart` (in the wait; and `boardsDarkOnceItRuns` at 0:00.2), `visitGo2InTheBox`, `go2Of4`,
+`go3Of4`, `go4Of4TheLast`, `go4Of4` (no earlier self while it waits; the words; the boards show the last go's lamps:
+STAIR grey after the visit, green after go 1), `forgottenBackOnN` (waiting, dark; where he first stood may now be in
+the neck at N's floor, x > -16), MODE 8's `plateBackOnTheRoomsFloor` (waiting) and `plateEsFigureAgainAt3` (START
+first). New in MODE 3: `visitStartedOnN`, `go2StartsInFGo1sSelfAtNsStart`, `go3BeginsInsideGo2sSelfOnFsStart`,
+`go3PartedFromGo2sSelfNoParadox`; in Plates (MODE 1 and 3) `startLeversWithTheirPlatesUp`. The old
+`twoSelvesOutOfTheBoxInTheSameSecond` stays and passes trivially (both selves now begin in F at 0:00).
+
+**RIG MODE 9** (new, `tools/smoke_RIG_9.cfg`, rigtest.zs `MinuteWaits`), 19 checks: the first entry, ten seconds on
+N: ot 0, nothing recorded, no self or figure, every lamp dark, both START up (`firstEntryTenSecondsNothingRuns`);
+lever STAIR used by its line: refused, its picture up, the stair down 70 tics later (`stairLeverRefusedWhileItWaits`,
+`stairStaysDown`); time door 2 (trench 1) before START: back where he first stood, still go 1, one take, the box's door
+open (`pitDoorBeforeStartSpendsNoGo`); START on N: "The minute runs.", both pictures thrown, the record 35 tics long at
+0:01 from N's START (`startOnNTheMinuteRuns`, `theClockRunsFromStart`); E held at 0:03 by him, no figure, paid
+(`go1HoldsEAt3NoFigure`, `go1PaysE`); START again at 0:08.2: "The minute is running.", ot runs on
+(`startAgainRefusedTheClockUnchanged`); time door 2: go 2 in the box, waiting, nobody, the boards "210000" (go 1's:
+STAIR green, BRIDGE 2's figure white when he left) (`go2WaitsInTheBox`), ten seconds there and a second in F with
+nothing running (`go2TenSecondsInTheBoxNothingRuns`, `go2InFNothingRuns`); on P2's plate: pressed, s shut
+(`shutterStaysShutWhileItWaits`); the booth's time door 6 and time door 1: still go 2 of 4, in the box
+(`boothDoorBeforeStartStillGo2`, `timeDoor1AndOutStillGo2`); START on F: go 1's self at N's START at 0:00, holds E
+again, the lamps the running go's "200000" (`go1sSelfAppearsAtNsStart`, `go1sSelfHoldsEAgain`,
+`theLampsAreTheRunningGos`); the plate that forgets: back where he first stood, go 1, waiting at 0:00, all dark, both
+START up, the words (`anewBackOnNWaitingDark`). Eight screenshots of the words.
+
+**RIG MODE 1** has two more views: 1 N's west wall square on while the minute waits (the board, STAIR, START, the gold
+clock), 19 F's east wall (W, START thrown, time door 1, the board with TEST RIG over it). The other views are timed by
+the go's clock from START (thrown at tic 95; the cfg's shots 93 tics later than before).
+
+### Checked
+
+On a quick package (main's build/ajar.pk3 of 08:03 with this branch's zscript/*.zs, sprites, textures, RIG.wad and
+MAP34.wad swapped in, the DoomEdNums line 20452 added to its mapinfo); every run without a script error, a warning or an
+unknown name:
+
+    python3 tools/puzzle34.py (spec walks)  least 4, the same four answers, nine at a run
+    tools/map_rig.py                         every assert (the walks above; NS_N 1.14, FS_F 0.86)
+    mapcheck RIG                             97 sectors, 49 things, 0 problems
+    mapcheck MAP34                           286 sectors, 125 things, 0 problems (the usual SLOT note); RIG_MODEL's asserts
+    tids                                     none twice; START 47/48 (lab), 67/68 (MAP34), one line each
+    switch_walls (a copy, RIG and MAP34)     70 pictures, none lower than its wall
+    RIG 1      twice   3 checks each (namePlatesAtTheirPostsWithLamps, startLeversWithTheirPlatesUp,
+                       boardLampsOnTheirRows), 19 views
+    RIG 3      twice   103, failed 0
+    RIG 4      twice   11, failed 0
+    RIG 5      twice   59, failed 0
+    RIG 6      twice   5, failed 0
+    RIG 7      twice   13, failed 0
+    RIG 8      twice   65, failed 0
+    RIG 9      twice   19, failed 0 (new)
+    MAP34 3    twice   155, failed 0 (the level's 38, the specimen's 15, the rig's 102 (was 96), the end's 0)
+    MAP34 4 5 6 7      7, 3, 3, 4, failed 0
+    CREW 3..8          29, 6, 11, 5, 3, 5, failed 0
+    PDOX 3, 8          27, 12, failed 0
+    PLATE 3            33 checks at 1, none at 0 (it prints no tally)
+    SPEC 3             16, failed 0
+
+**The last round** (the session, 2026-12-10, in the task's turn; main at d5dfb84 merged in, which brought MAP33's
+wrecks, the Trio lab as rule B only and MAP21's lobby THEN: `third.zs`, `time.zs`, `trio.zs`, `map21.zs`, none of this
+task's files; 20452 is still one line in mapinfo and no number is there twice). `wt.sh pack` at e00710b, the full
+`./build.sh`: it built, so `switch_walls` passed with the START pictures in the build itself. On that package, with
+the classic package beside it as `tools/smoke.sh` loads it, each mode once, every run without a script error, a
+warning or an unknown name, exit 0:
+
+    RIG 1              3 checks, 19 views
+    RIG 3 4 5 6 7 8    103, 11, 59, 5, 13, 65, failed 0
+    RIG 9              19, failed 0; 8 views
+    MAP34 3            155, failed 0 (the level's 38, the specimen's 15, the rig's 102, the end's 0)
+    MAP34 4 5 6 7      7, 3, 3, 4, failed 0
+    CREW 3..8          29, 6, 11, 5, 3, 5, failed 0
+    PDOX 3, 8          27, 12, failed 0
+    PLATE 3            33 checks at 1, none at 0
+    SPEC 3             16, failed 0
+
+RIG 9's view 1 (the first entry, the minute waiting): the two lines "This minute holds four of you, no more. This is
+go 1 of 4." / "It does not run until you throw START." stand in the middle of the screen above the far board, clear
+of it; the gold "the minute waits for START" under the top. View 3 (a time door before START): "The minute has not
+begun: no go is spent." / "You are back where you came in.", GO 1 OF 4 still.
+
+### Not tested
+
+- Played by hand by Vadim: not. Whether the wait reads at once, whether he finds START, whether the gold clock and
+  its line are enough.
+- A running player; a player killed while it waits (nothing in the rig hurts him; `GoesKilled` would spend a go).
+- MAP34's own room by MODE 9 (only the lab; MAP34's walk is the lab's MODE 3 at its place, so it throws both START
+  levers there).
+- The answers (P1 P3 P4)(P2)(P5) and (P1 P2)(P3 P4)(P5) by script (as before).
+
+### Reads wrong (RIG MODE 1 and 9's screenshots)
+
+- (Mended by the session: the first entry's four lines, centred, covered the top of N's board, its TEST RIG plate
+  and the CREW BOARD title, while they showed, view 1. Two lines now, clear of the board: the last round's view.)
+- START has the post levers' form; it is told from them by its plate, its gold lamp and its round green knob, not by
+  its shape. On N it is the board's north neighbour, STAIR's lever the south one: the two read as a pair.
+- F's START is 8 from time door 1's frame: a player coming out of the box may take the door for START's or the
+  reverse at a glance (view 19).
+- A refused cause lever: its picture is up again at the next tic, but the engine's button still clicks back about a
+  second later, over a picture that is already up.
+- The gold "0:00" and its line sit at the top, centred, where the tests' console text also prints: in the test
+  screenshots they are partly covered (tests only; in play there is no console text).
+- View 16 (an old pose): the stair's side hides part of F's board.
+
+## MAP29: Vadim's first play, five notes (2026-12-10)
+
+Task `map29-play1` (Claude on Fable; a worker on Opus). **Vadim**, 2026-12-10, playing MAP29 from main: "map29 - I'm
+trying to play. How much it's already implemented? Please check my logs, this is how far I can go now, or I'm missing
+something?", with a doc of three notes and pictures, and two more notes during the session.
+
+**Where he stood** (the game's log to 07:59, his screenshots to 08:16; he started at 07:55): the first blank cut plain
+in the shop and hung, the second cut BLUE in the gallery and hung, the third taken and tried uncut in a bay ("A blank
+is cut at a pattern, not in a bay"), then the lobby in front of the strongroom door, then out to the street and the
+yard with empty hands. He read the lock's words and did not go to the bench. So in his first five minutes he
+found the way over the roofs and the lantern and carried out two of the three lines with nobody telling him the way
+in: evidence for the two "A" items under "MAP29" in "Owed" (the way in, the works order's two places), which stay
+his to judge since he said nothing of them. **What stopped him were two things the level did not show**: the RED
+pattern (note 5) and the wait (nothing said that the night is sat out on the bench by the gate, and the bench is
+behind the player at the start).
+
+**His notes, the cause of each, and what was done** (Claude's decisions, not read by him before the making):
+
+1. "It says 'opens at 11:45', but it's already 11:50 on clock? So why it's not open then?" The lobby's clock is a
+   12-hour dial at 23.50 and the plate said "TIME LOCK / OPENS 11.45": the night's time and the morning's are five
+   minutes apart on a dial. 23.50 is the story's time (MAP28 ends at 23.45 on the 13th) and stays.
+   - The plate reads "TIME LOCK / OPENS 11.45 A.M." (a wider plate).
+   - The strongroom door's words on USE: "The time lock is set for a quarter to twelve in the morning. / It is ten
+     to midnight. There is a bench by the gate." The last sentence is the level's one pointer to the wait: a first
+     wording, his to change.
+2. "What is this art? Planned that way or just draft?" The store's dark show window (MAP08's `AJ8YB3`): a dummy in a
+   dark dress on dark glass, drawn 64 wide for a front seen from across a street, and a lamp's glint that the
+   texture's mirroring made into two diagonal lines. Planned, not a placeholder, and it did not read. Now the store's
+   six show windows have their **blinds down** (the night; the 14th is a closed day): `AJ29W1`, and `AJ29W2` with the
+   blind a hand short of the sill and the display's floor in the slot. MAP08's own windows are not changed. A rule
+   for whoever draws on an aligned front again: the picture is mirrored left to right, so no diagonals and no
+   lettering.
+3. "Is this windows or what? Look strange any way." The exchange's window pieces stood at y -1072, -992 and -752. A
+   front's textures are laid by their place in the world, a bay every 64, so the round-headed window was cut and a
+   pier stood in its middle. Now at -1088, -1024 and -768, and `front()` in `tools/map_secondfix.py` refuses a
+   window piece of an aligned front that does not start on a multiple of 64. Found on the way: once on their bays
+   the windows were not drawn at all, since a window piece that a lamp pool's cut had split took the texture of the
+   run's first line; `front()` now draws the stretches between the windows and each window as its own piece.
+4. "Also this light way is going directly into the wall". MAP04's path from its gate, brought along with the yard:
+   MAP29 leaves MAP04's gate passage out, so the path led from the grass bed to a plain wall. The strip takes the
+   yard's own paving. (The other answer, MAP04's gate forty years new and shut in that wall, was not taken: one
+   more shut door to try in a level about ways in. His to ask for.)
+
+5. During the session: "The third blank is here now ... and looks like there's no way to get it from here", with
+   a picture of BLANK I, BLANK III and BLUE in the lobby's rack. The log's next block told the rest: after the two
+   lines he walked the third blank from the hall into the well and the lobby **uncut**; the RED bay refused it ("A
+   blank is cut at a pattern, not in a bay", four times); he then unhinged the plain door and BLUE and carried them
+   down as well, trying each in the RED bay ("This bay is fitted for the RED door"). He never read the RED pattern's
+   words: **he did not see it**. It stood on the hall's west wall, 768 from the well's gap and behind whoever walks
+   to it. And nothing said that a door which goes down does not come up. By the model this state is not stuck
+   (after the time lock VIOLET hangs in the RED bay and opens the lobby onto the night room, and each door is
+   carried out that way), but he could not know that, and it is three round trips under VIOLET's company: Claude
+   advised him to start the level again.
+   - **The RED pattern stands beside the BLUE bay**: the hall's south wall, x 256..320 of MAP01's coordinates, its
+     tag on its west side. Whoever hangs BLUE stands in front of it, and whoever drops from the gallery's gap lands
+     facing it. It is no longer where MAP01 has RED's far side (the west wall): given up for being seen. The rug's
+     west arm, which led to the old place, is gone; the pier on the front stays as it was built (hollow: filled
+     solid it made a new SLOT in `mapcheck`), plain from the street.
+   - **A fitters' board at each of the three drops** (the lantern's lip, the gallery's gap, the hall's gap): "DOORS /
+     DOWN ONLY" with an arrow down, a wall sprite (`Map29Notice`, 20576) with a second sprite as its plank back, so
+     that nothing reads mirrored from the far side. The lantern's hangs under its lintel; the two at the rails
+     stand on two posts before the rail (the first build had them in the air over the rail: seen in the pictures,
+     mended before the merge). A first wording.
+   - The graph is as it was: pattern 151 is in the hall, the model's result is the same.
+
+**Open, his to decide** (not built): whether the lobby should hold a mistaken door until the morning at all. It is
+what makes the third line necessary (if a door could be carried up the service stair, VIOLET would leave the lobby
+by it and RED would never be cut), so taking it away means a new graph, not a mend. Claude's advice: keep it with
+the pattern now in view and the boards at the drops, and judge it again on his next play.
+
+Not changed: the puzzle's graph, the model, the fights, the start, the bench and its words, the clocks.
+
+
+**The last round** (2026-12-10, on main 1277fdc, the package of `wt.sh pack` at efa9dde):
+- The build: `MAP29: solvable in 11 door actions, 125902 states, 0 stuck`, as before the task.
+- `mapcheck map_secondfix`: 1136 sectors, 141 things, 2 problems, both main's own (the two SLOTs of MAP04's excerpt at
+  (4712, -800, 4800, -768) and (4416, -360, 4448, -240)); `thingcheck` and `itemcheck`: 0 problems.
+- The tests, none failed: `map29Played=1 checks=48`, `map29Recovery=1 checks=53`, `map29Rules=1 checks=30`,
+  `map29Done=1 checks=28`, `map29Morning=1 checks=46`, `map29Company=1 checks=14`, `map29Run=1 checks=15`.
+- Pictures: a new mode 5 (`tools/smoke_MAP29_5.cfg`, 18 views at night at his five spots, `map29Pictures5=1`, with the
+  strongroom door's words checked by a real USE). Claude looked at all 18 before the merge.
+
+Not played by Vadim yet: all five mends. The words on the plate, at the strongroom door and on the boards, the blinds,
+and the pattern's new place are first versions for him to judge.
+
+## MAP26: barrels where a shot through a door reaches them (built 2026-12-10)
+
+"Owed", MAP26, C (the outline check: "Barrels are put where a shot through a door reaches them, not where a blast
+should"). Built by a worker (Opus) to the design as revised by the session (Fable) on 2026-12-10: one cluster, three
+barrels among the pit's imps before the first doorway's end 151, on every skill. The Crusher gets none.
+
+### The rule as built
+
+No blast goes through a door (a portal carries a shot, not a splash): a barrel serves only the room it stands in. So
+a cluster stands in front of an *opening* (one end of a door's portal: a colour door's far side, a frame, an end of a
+fixed doorway, a hub gate), where a level shot fired through the door at the other end comes out, among monsters it
+can hurt. `tools/map_anydoor.py`, `barrels()`, checks every rule on the level as built and refuses the build when a
+cluster breaks one (a monster or a wall moved later); the rule is general, the table `BARRELS` holds the one cluster:
+
+1. In the opening's room and its fire cone: 192 to 512 in front, no further to the side than 32 + a quarter of that.
+2. The first barrel (the one shot) is reached by a level shot of a player 200 in front of the other end's middle: on
+   the line from his image (200 behind this opening's middle) to the barrel, from where that line comes out of the
+   opening, no wall, no floor over 16 up, no ceiling under 64, no solid thing's box 4 clear (monsters on the cluster's
+   skills, barrels, solid decorations; an item, a frame, a door, a note or a teleport spot does not stop a shot), and
+   no other barrel of its own.
+3. Its floor at the opening's floor or up to 16 above (a level shot flies about 36 over the shooter's floor).
+4. The cluster stands on exactly the skills on which three or more weak monsters (150 hp or less: zombies, sergeants,
+   chaingunners, imps, demons, spectres) stand within 112 of one of its barrels; its barrels a chain, 40 to 72 apart.
+5. Out of the way: 8 clear of every thing's box, 64 from any other thing, 24 from a wall or a line with a special, in
+   no passage under 160 wide, on no sector with a tag something refers to (a tag nothing names does not count), no
+   damaging floor, no teleporter's pad; every way 64 wide past it still there (a flood of the cells a body 64 wide
+   stands in, before and after).
+6. Only in Doom's pieces (not in Ajar's own rooms, not Dead Simple, not K), 256 or more from the start.
+7. In The Crusher: none within 192 of the crusher's box or of RED's far side (201), the horde's ways kept 160 wide.
+
+What the build prints: `MAP26 barrels at 151: 3 at (3072, 1840), (3128, 1880), (3096, 1928) (the first is the one
+shot), on skills 1 to 5; weak monsters within 112, skill 1 / 3 / 4: 7 / 11 / 11`.
+
+### Every opening measured
+
+Each opening's cone on an 8 grid (1241 points), rules 1, 3, 5 and 6 first, then rule 2 and rule 4 on what was left
+(the scripts are the task's scratch, gone with it; the numbers are here). The measure of 2026-12-10, with rule 2 from
+the opening's middle; the final rule 2 (along the shot from the image, 4 clear of a box, no own barrel across it) was
+measured again for 151 only, where it moved the cluster (below).
+
+| Opening | Where | Points left (of 1241) | Weak monsters near | Barrels | Why |
+|---|---|---|---|---|---|
+| 151 | the first doorway's near end, the pit's south wall (SE, behind the hub's door) | 416; 14 with the shot clear | 7 on skill 1, 11 on 3 to 5 | **3, every skill** | built |
+| 251 | the first doorway's far end, the Circle's east court | 0 | 3 | none | 1085 behind walls, the rest walls, items, monsters' boxes |
+| 152 | the second doorway's near end, The Citadel's courtyard | 1013; 919 clear | 0 | none | no weak monster within 112 of its cone |
+| 252, 104 to 106 | the second doorway's far end and three frames, in Dead Simple (D) | not measured | | none | rule 6: not in Dead Simple (Ajar's block and the stair 667 raises) |
+| 109, 190, 202 | the night room: the rusted TEAL frame, the brass frame, BLUE's far side | not measured | | none | rule 6: Ajar's own room |
+| 204 | YELLOW's far side, in K | not measured | | none | rule 6: not in K |
+| 153 | the third doorway's near end, the Circle's exit room | 0 | 2 | none | behind walls (359), void, passages under 160 (204), walls, a tagged sector (107) |
+| 253 | the third doorway's far end, the alcove behind The Citadel's start | 0 | 14 | none | the alcove's floor is 8, the courtyard's 0: every point in front is 8 down (rule 3: 496), the rest behind walls |
+| 101 | the frame in Underhalls (A) | 0 | 4 | none | void south of the hall (1107), behind walls (134) |
+| 102 | a frame in The Crusher (C) | 291; 291 clear | 1 on skill 3, 3 on 4 and 5 | none | rule 4 allows a cluster on skills 4 and 5 only ((4936, 2500), (4912, 2436)): not seen on the skill the game is played on; dropped (Fable) |
+| 103 | the other frame in The Crusher | 205; 184 clear | 3 on skill 3 | none | the skill-3 cluster ((4776, 2108), (4816, 2108)) has its shot across a revenant on skills 4 and 5; rule 4 allows only one on 4 and 5 ((4968, 2316), (4968, 2244): 4 weak there, 1 on skill 3); dropped as 102 |
+| 201 | RED's far side, in The Crusher | 770 | 3 | none | every point within 192 of the crusher's box or of 201 itself (rule 7); the clusters the hall has stand on skills 4 and 5 only |
+| 107 | the frame on the pit's rim | 0 | 0 | none | behind walls and void once the untagged rule was right (sector 5's tag 10018 is named by nothing); no weak monster near anyway |
+| 108 | the frame in the Circle's room 36 | 0 | 2 | none | behind walls (1169), void (72) |
+| 203 | GREEN's far side, the bay of Underhalls' closet | 0 | 2 | none | the bay is 144 deep, void beyond (1010), behind walls (231) |
+| 205 | VIOLET's far side, the bay of Underhalls' blue armour room | 0 | 7 | none | the room is 80 wide with sergeants down its middle: void (529), behind walls (423), walls within 24 (169), monsters' boxes (120); a passage under 160 and the shot across the sergeants anyway |
+| 4001 to 4008 | the hub's gates (the room of eight doors, Tricks and Traps) | 570 to 780 each, all clear | 0 | none | a gate's portal line is on the Doom door's face on the hub side, its frame 8 in front in the hub: a shot through a hung door comes out into the hub, not the room behind the gate, and no weak monster stands in the hub at the load (the weak ones "near" 4006 to 4008's cones are behind the hub's walls, E's tenants and others) |
+
+So the geometry allows one cluster on the skill the game is played on: 151's. 102 and 103 allow clusters on skills 4
+and 5 only, in the place the horde is led; Fable: "The Crusher gets none".
+
+### The cluster
+
+(3072, 1840), (3128, 1880), (3096, 1928) in the pit (piece 1, sector 4), the first the one shot, 192 in front of 151
+and 32 to its side; on skills 1 to 5. Two places were tried before it and failed in the test, which is why rule 2 is
+what it is:
+- (3096, 1928) first: the test's shot (from 200 in front of 251) does not come out of 151's middle but where the line
+  from the image crosses it, and on that line stood an imp: the imp took the shot. Rule 2 now follows that line.
+- (3008, 1944), (3056, 1992), (3104, 2040): the shot passed 1 clear of an imp's box in the sums and hit the imp in
+  GZDoom (and a barrel of its own can stand across the shot to the first). Rule 2 now keeps the shot 4 clear of a box
+  and the cluster's own barrels off it.
+
+### Tests
+
+New: MAP26 MODE 12 (`src/zscript/map26.zs`, `tools/smoke_MAP26_12.cfg`). The monsters stand still and leave the
+player alone (one that sees him through a door fires, and a fireball that hits a barrel moves it); the player stands
+200 in front of 251 and fires one level shot (the pistol's, 100 damage, no random puff height) through the doorway at
+the first barrel. Per cluster: `cluster1BarrelSetOffThroughTheDoor` (the first barrel dies), `cluster1ChainWentOff`
+(every barrel does), `cluster1HurtItsNeighbours` (2 or more of the weak monsters within 112 lose health),
+`cluster1NobodyHurtAcrossTheDoor` (the player loses none). Views: 2, 3, 4 before (from where it is fired, from 151
+in the pit, from the pit's east side), one just after the shot (the explosion through the doorway), 7 and 8 after.
+
+New in every mode (the census at the load): `barrelsOnlyInTheClusters`: the level's barrels are id's one (Underhalls,
+(1616, 496)) and the clusters' that stand on this skill, each where it should be.
+
+On the full build of the worktree (both packages built into the task's scratch, 2026-12-10, `build.py` 53 minutes,
+`classic.py` 8):
+
+- MODE 12, skill 3: `map26Done=1 checks=5 failed=0`: the shot hit the first barrel 1 tic after it was fired, the other
+  two went 13 tics later, 11 of 11 weak neighbours hurt (60 hp each, after: -89 to 10), the player 100 (was 100).
+- MODE 12, skill 1 (`+skill 0`): `map26Done=1 checks=5 failed=0`: the same tics (1, 13, 13), 7 of 7 hurt, the player
+  untouched.
+- MODES 1 to 8, 10 and 11, against main's packages of d967cd5 (as sets of `AJARTEST name=0|1` lines): each run has
+  main's checks plus `barrelsOnlyInTheClusters=1`, 0 failed. `map26Done` checks/failed, main / new: MODE 1 88/0 and
+  89/0, 2 90/0 and 91/0, 3 15/0 and 16/0, 4 1/0 and 2/0, 5 5/0 and 6/0, 6 26/0 and 27/0, 7 14/0 and 15/0, 8 56/0 and
+  57/0, 10 0/0 and 1/0, 11 (`citadelWalkDone`) 14/0 and 15/0. The only other differences: MODE 1's run on the new
+  package reached two of MAP27's opening checks after the level's exit (`m1TenTaken`, `m2TenHungAfter`), which
+  main's did not before the cfg's quit (as in "Rule N", the walks); MODE 8 printed one `t=0` position line fewer.
+- Every other entry of both packages is main's byte for byte (zip CRCs): `ajar.pk3` differs from main's only in
+  `zscript/map26.zs`, `ajar-classic.pk3` only in `maps/MAP26.wad`. MAP26's TEXTMAP is main's with three things added
+  at its end (type 2035, skills 1 to 5).
+- The model: `MAP26 model: 935973 states reached ... 7527272 moves`, kept lines, `tools/puzzle26.py` unchanged.
+- The budget lines are unchanged (a barrel is no ammunition): skill 3 hp 52260, ammunition 112430 (x2.15), health
+  2519, armour 1420; skill 1 hp 25870, ammunition 104070 (x4.02); skill 4 hp 77650, ammunition 114870 (x1.48);
+  monsters 278 / 489 / 623.
+- The generator refuses what breaks the rule (tried in the container): a cluster in 205's room (in a sergeant's box,
+  rule 5), 151's cluster on skill 3 only (rule 4: it stands on 1 to 5),
+  253's alcove (rule 3, 8 down), 103's skill-3 cluster (rule 2, the revenant).
+- `classic.py mapcheck`, `thingcheck`, `itemcheck MAP26` in the container, on main's tools (d967cd5) and the
+  worktree's: the same lists, 96, 20 and 0 problems; the only line that differs is mapcheck's count of things, 1176
+  and 1179.
+
+### What differs from the brief, and why
+
+- One cluster, not "151 and three others": the brief's revised design dropped the minimum of four; then 102 and 103
+  were dropped (skills 4 and 5 only, in The Crusher). 205, which the brief named with 151, takes none (the table).
+- Rule 4 by skill (the revised design): a barrel stands on exactly the skills where 3 or more weak monsters stand
+  within 112, so 151's stands on all five (7 weak on skill 1).
+- Rule 2 counts only solid things: the first measure stopped shots at a plasma gun at 201, the teleport spot in the
+  hub's middle and the gates' notes. And rule 2 follows the real shot's line, 4 clear of a box (the cluster above).
+- A tag nothing refers to does not count (107's sector 5, tag 10018).
+- "24 from a wall" is measured from the barrel's centre.
+
+### Weak or not tested
+
+- Played by hand: not. Whether a player sees the barrels through 251's doorway (view 2: small, among imps, at the
+  bottom of the frame) and thinks of shooting them is his to judge; on skill 3 the imps come at him before he does.
+- The test's monsters stand still: in play the imps move, and the cluster may be set off by their fireballs or by the
+  player's first shot at an imp, before the door is ever used for it. A barrel pushed by a blast is not checked.
+- Only one shot, from one place (200 in front of 251, level). Shots from the side of 251's room are not tested.
+- The table's measure of the other openings is of the rules before the final rule 2; none of them was near a
+  cluster on skill 3 but 103, whose result is the same either way (the revenant).
+
+**The last round before the merge (2026-12-10, the session, on the package packed at d4ae7d9, which holds main
+a5cf932: MAP29's play notes, MAP34's START lever, MAP21's lobby, the Trio lab, MAP33's wrecks).** MAP26 on the packed
+package (passed, failed): mode 1 `map26Done=1 checks=89 failed=0` and `levelExited=1` in three runs; 2 92, 0; 3 17,
+0; 4 3, 0; 5 7, 0; 6 28, 0; 7 16, 0; 8 59, 0; 10 2, 0 (34 pictures); 11 16, 0; 12 on skill 3 6, 0 and on skill 1
+6, 0 (6 pictures each: the barrels among the imps through the doorway, the blast). All as the worker's on its own
+build. classic.py mapcheck, thingcheck and itemcheck MAP26: the worker's output line for line. The packed
+packages against main's: `zscript/map26.zs` alone differs in ajar.pk3 (5915 entries each), `maps/MAP26.wad` alone
+in ajar-classic.pk3.
+- **Mode 1's count after the level's end varies by run and is not MAP26's.** After `levelExited` the run goes on
+  into MAP27 and prints its start checks (`startAfterOnIdsStart`, `startLayout`, `startVioletInDoorway1`,
+  `startLeaning`, `musicAfter`, `m1TenTaken`, `m2TenHungAfter`) until the cfg quits: all seven came in the
+  worker's run, five on main's own package that morning, four in this round's first run and none in its second
+  and in a third with the cfg's wait raised from 7300 to 9500. None failed in any run. MAP27's own modes are
+  where those are checked; why a longer wait gave fewer is not looked into.
 
 ## The control booth trial (built 2026-12-10)
 
