@@ -30,6 +30,11 @@
 //     he came in); START on N, E held at 0:03, START again refused; go 2: ten seconds in the box and in F with nothing
 //     running, the boards showing go 1's lamps, P2's plate stood on (s stays shut), time doors 6 and 1 (still go 2);
 //     START in F: go 1's self from N's START to E; the plate that forgets: back on N, go 1, waiting, all dark.
+// 10  the grace after START (PLAN.md, "MAP34: after START the earlier selves cannot be touched for three seconds
+//     (built 2026-12-11)"): go 1 START on N and into the pit; go 2 START on F's spot and onto P2's plate inside three
+//     seconds; go 3 START 44 north of F's spot, clear of go 2's self, and at once through it: no paradox, both selves
+//     pale at ot 1, go 2's self on P2's plate as in go 2, both whole and parted at CREW_GRACE + 1; then onto go 2's
+//     self in the booth: the paradox.
 // Since 2026-12-10 the minute waits for START (crew.zs): every scripted go throws START first, from its lever's spot
 // (go 1 N's, every later go F's: ToStart), and its go's clock runs from there; the scripts' tics are the go's.
 // The map (tools/map_rig.py's docstring): N y 896..1472 x 0..544 (the neck x -32..0, y 960..1088, the lip of the
@@ -362,6 +367,7 @@ class RigTest : EventHandler
 		else if (mode == 7) OtherFamily(mo, t, true);
 		else if (mode == 8) PlateAfterLast(mo, t);
 		else if (mode == 9) MinuteWaits(mo, t);
+		else if (mode == 10) Grace(mo, t);
 		lastGo = GoNum() ? GoNum() : lastGo;
 	}
 
@@ -641,7 +647,9 @@ class RigTest : EventHandler
 			if (o == 1 && !th.crewWait)
 				Check("go3BeginsInsideGo2sSelfOnFsStart", x && AjarTimeHandler.Touching(mo, x) && th.GhostsHere() == 2 && !th.paradox && !InBox(mo) && !InBox(x),
 					String.Format("go 2's self at (%d,%d), the player at (%d,%d)", x ? x.pos.x : 0, x ? x.pos.y : 0, mo.pos.x, mo.pos.y));
-			if (o == 40) Check("go3PartedFromGo2sSelfNoParadox", x && !AjarTimeHandler.Touching(mo, x) && th.parted.Size() > 1 && th.parted[1] && !th.paradox);
+			// (parted once the grace after START is over: crew.zs, CREW_GRACE; it was ot 40 before the grace)
+			if (o == AjarTimeHandler.CREW_GRACE + 1)
+				Check("go3PartedFromGo2sSelfNoParadox", x && !AjarTimeHandler.Touching(mo, x) && th.parted.Size() > 1 && th.parted[1] && !th.paradox);
 			if (x && !outX && !InBox(x) && th.ot > 1) outX = o;
 			if (!outMe && o > 1 && !InBox(mo)) outMe = o;
 			if (FromBox(mo, key, 20)) ToP5P3(mo, key);
@@ -1149,6 +1157,150 @@ class RigTest : EventHandler
 					&& SaidHas("The minute waits for START."), String.Format("%s %s", Said(), BoardInfo()));
 			if (s9 == 20) Shot("the plate that forgets");
 			if (s9 == 40) { Tally(); Step9(17, t); }
+			return;
+		}
+		Stand(mo);
+	}
+
+	// ======================================================================================
+	// MODE 10: the grace after START (crew.zs, CREW_GRACE; PLAN.md, "MAP34: after START the earlier selves cannot be
+	// touched for three seconds (built 2026-12-11)")
+	int m10, m10Leg, plateAt2, plateAt3, heldAt3, touchOt, touchTics;
+	bool paleAt3;
+	bool P2Pressed()
+	{
+		let it = ThinkerIterator.Create("AjarPlate");
+		AjarPlate pl;
+		while (pl = AjarPlate(it.Next())) if (pl.args[1] == sS.args[0] && pl.pressed) return true;
+		return false;
+	}
+	static bool Pale(Actor a) { return a && abs(a.alpha - AjarTimeHandler.PALE_ALPHA) < 0.01 && a.GetRenderStyle() == STYLE_Translucent; }
+	static bool Whole(Actor a) { return a && a.alpha == 1 && a.GetRenderStyle() == STYLE_Normal; }
+	// go 2's way (room coordinates, at 12 a tic): from F's START down the step into the booth onto P2's plate (legs
+	// 0..2), and from it to the booth's time door 6 (legs 3..5)
+	Vector2 Way10(int i)
+	{
+		switch (i)
+		{
+		case 0: return (928, 920); case 1: return (928, 860); case 2: return (912, 704);
+		case 3: return (1000, 760); case 4: return (1072, 760);
+		}
+		return (1072, 680);
+	}
+	// the legs of go 2's way up to leg n (not included): true once there
+	bool Walk10(PlayerPawn mo, int n)
+	{
+		if (m10Leg >= n) { Stand(mo); return true; }
+		Vector2 p = Way10(m10Leg);
+		if (To(mo, P(p.x, p.y), 12)) m10Leg++;
+		return false;
+	}
+	string Selves10(Actor mo, Actor e)
+	{
+		return String.Format("go 2's self at (%.0f,%.0f) alpha %.2f style %d, the player at (%.0f,%.0f), parted %d",
+			e ? e.pos.x - o.x : 0, e ? e.pos.y - o.y : 0, e ? e.alpha : -1, e ? e.GetRenderStyle() : -1, mo.pos.x - o.x, mo.pos.y - o.y,
+			th.parted.Size() > 1 ? th.parted[1] : -1);
+	}
+
+	// Go 1: START on N, into the pit's time door. Go 2: START on F's spot, to P2's plate at 12 a tic (pressed well
+	// inside three seconds), on it until 0:08.6, out by the booth's time door. Go 3: START from 44 north of F's spot
+	// (the two boxes clear of each other at tic 0), and at once after go 2's self at 16 a tic, on it for ten
+	// tics: no paradox; go 2's self pale at ot 1, on P2's plate as in go 2, whole at CREW_GRACE + 1. Then into
+	// the booth after it, onto it: the paradox, "You touched your earlier self.".
+	void Grace(PlayerPawn mo, int t)
+	{
+		int o = th.ot, gr = AjarTimeHandler.CREW_GRACE;
+		if (m10 == 0)                   // in from the start: the room begins on the drop into N
+		{
+			if (!th.goes) { To(mo, P(160, 1024)); return; }
+			m10 = 1;
+		}
+		if (m10 == 1)                   // go 1: START on N, into the pit's time door
+		{
+			if (GoNum() == 1)
+			{
+				if (th.crewWait) ToStart(mo, sN);
+				else IntoPitDoor(mo);
+				return;
+			}
+			m10 = 2; m10Leg = 0;
+		}
+		if (m10 == 2)                   // go 2: START on F's spot, P2's plate, the booth's time door
+		{
+			if (GoNum() == 2)
+			{
+				if (th.crewWait) { ToStart(mo, sF); return; }
+				if (!plateAt2 && P2Pressed())
+				{
+					plateAt2 = o;
+					Info(String.Format("go 2 presses P2's plate at ot %d", o));
+				}
+				if (!Walk10(mo, 3) || o < 300) return;
+				Walk10(mo, 6);
+				return;
+			}
+			m10 = 3; m10Leg = 0;
+		}
+		Vector2 beside = sF.pos.xy + (0, 44);
+		if (m10 == 3)                   // go 3 waits in the box: out into F, START from 44 north of F's spot
+		{
+			if (InBox(mo)) { To(mo, P(1376, 1184)); return; }
+			if (th.crewWait)
+			{
+				if (!To(mo, beside)) return;
+				mo.SetOrigin((beside, mo.pos.z), false);
+				mo.angle = 0;
+				mo.vel = (0, 0, 0);
+				mo.ClearInterpolation();
+				UseLine(mo, sF.tid);
+				return;
+			}
+			m10 = 4;
+		}
+		AjarGhost e = Self(1), e1 = Self(0);
+		if (m10 == 4)
+		{
+			if (o == 1)
+				Check("graceGo3BeginsClearOfGo2sSelfBothSelvesPale", e && e1 && (e.pos.xy - sF.pos.xy).Length() <= 13 && !AjarTimeHandler.Touching(mo, e)
+					&& (mo.pos.xy - beside).Length() < 1 && Pale(e) && Pale(e1) && th.crewStarts == 3 && GoNum() == 3 && !th.paradox, Selves10(mo, e));
+			if (o >= 1 && e)
+			{
+				bool touching = AjarTimeHandler.Touching(mo, e);
+				if (touching && o < gr) touchTics++;
+				if (!touchOt && touching) touchOt = o;
+				if (!touchOt || o < touchOt + 10) To(mo, e.pos.xy, 16);
+				else Stand(mo);
+			}
+			if (!plateAt3 && P2Pressed()) { plateAt3 = o; heldAt3 = th.CrewRealOn(mo, p2); paleAt3 = Pale(e); }
+			if (o == 60)
+				Check("graceWalkThroughGo2sSelfNoParadox", touchOt > 0 && touchOt < 35 && touchTics >= 5 && !th.paradox && !th.paradoxes && e
+					&& !AjarTimeHandler.Touching(mo, e) && th.parted.Size() > 1 && !th.parted[1],
+					String.Format("touched from ot %d, %d tics; %s", touchOt, touchTics, Selves10(mo, e)));
+			// (a replayed self presses a plate the tic after the go that made it did: so on main's code before the grace
+			// too, measured 2026-12-11 with go 3 standing beside it, 60 after 59)
+			if (o == gr)
+				Check("graceGo2sSelfOnP2sPlateAsInGo2", plateAt2 > 0 && plateAt3 == plateAt2 + 1 && plateAt3 < gr && heldAt3 == 2 && paleAt3,
+					String.Format("go 2 pressed it at ot %d, its self at %d (on P2: %d, pale %d)", plateAt2, plateAt3, heldAt3, paleAt3));
+			if (o == gr + 1)
+			{
+				Check("graceOverGo2sSelfWholePartedNoParadox", Whole(e) && Whole(e1) && !AjarTimeHandler.Touching(mo, e) && th.parted.Size() > 1 && th.parted[1]
+					&& !th.paradox, Selves10(mo, e));
+				m10 = 5; m10Leg = 0;
+			}
+			return;
+		}
+		if (m10 == 5)                   // after the grace: into the booth after go 2's self, onto it
+		{
+			if (th.paradox)
+			{
+				Check("touchAfterTheGraceIsTheParadox", th.paradoxes == 1 && th.paradoxCopy == 2 && pdxAt > gr && th.paradoxWhy == "" && GoNum() == 3,
+					String.Format("at ot %d, copy %d, why \"%s\"", pdxAt, th.paradoxCopy, th.paradoxWhy));
+				Tally();
+				m10 = 6;
+				return;
+			}
+			if (o > 600) { Check("touchAfterTheGraceIsTheParadox", false, "no paradox by ot 600"); Tally(); m10 = 6; return; }
+			if (Walk10(mo, 2) && e) To(mo, e.pos.xy);
 			return;
 		}
 		Stand(mo);

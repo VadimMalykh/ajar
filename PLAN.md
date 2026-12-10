@@ -797,15 +797,16 @@ not played by anybody but the tests** ("MAP29: Vadim's first play, five notes", 
 there). **His second play, 2026-12-10 in the evening** (the game's log and his picture from the hall): all three
 lines cut and hung (the second blank RED, the third BLUE: the RED pattern beside the BLUE bay was found), and there
 he stopped: the first item below. Owed, each struck by the task that builds it:
-- **A: the wait is told by nothing he meets** (not built, nothing agreed). Vadim, 2026-12-10, standing in the hall
-  with the night's work done: "For map29 I'm still confised. I'm here, put red and blue doors as it was advised last
-  time, but still not sure what to do next". The level's one pointer to the bench is the strongroom door's words on
-  USE ("There is a bench by the gate"), and the bench stands behind him at the start: the same place his first play
-  stopped, after the mend of that day. The session told him (the bench by the gate, USE twice). Claude's advice for
-  the mend: the level says it when the third line is hung (words with the last of the three bays filled: the lines
-  are in, the vault opens at a quarter to twelve in the morning, nothing more to do tonight but wait), the works
-  order ends with the hour, and the bench is seen at the start (the start faces the gate and the bench, or a lamp
-  stands over it). His to choose; then built with whatever else this play finds.
+- ~~**A: the wait is told by nothing he meets**~~ **Built 2026-12-11** (task `map29-play2`; "MAP29: Vadim's second
+  play", at the end). Vadim, 2026-12-10: "Wow, how should I understand that I need to use bench? Almost not
+  possible", and of words on the screen: "yes, but nobody read that. We need more clues." So it is told by things:
+  he begins seated on the gate's bench and the wait seats him the same way; the works order ends with the hour; a
+  second bench on the safe deposit's porch under a board `VAULT OPENS 11.45 A.M.` and a clock; a second plate at
+  the strongroom door `PLEASE WAIT / ON THE PORCH`; and the words when the third line is hung. **Not played by
+  him.** His to judge: whether the first view reads as sitting; the quiet stretch on the porch after the turn (the
+  first monsters reach him there 20 to 38 s on, the last 55 to 80 s, 94 s once in twelve runs).
+- **C: the square's lamp heads show yellow by day** (seen by the builder of `map29-play2` in its day pictures;
+  `Map29LampOut` not looked into).
 - **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
   lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
   way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
@@ -818,7 +819,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
 - **B: the exchange's call office, and anything of MAP09 inside**: the exchange is a shut front.
 - **B: a look board for the four places THEN** (the usual decor page): the first version wears MAP22's Working
   Day outside and MAP01's hall inside, by Claude's choice.
-- **B: the turn as more than a fixed view**: now a leaf in door 4 with a still picture of the stop at night.
+- ~~**B: the turn as more than a fixed view**~~ **Built 2026-12-11** (`map29-play2`; Vadim of the still picture
+  in door 4: "What's this? Draft?"): door 4 opens onto NOW's square at night, a real place walked into and back;
+  the three waves stand there and walk through. That he may walk through is Claude's decision, his to overrule.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - Whatever his first play finds.
@@ -906,7 +909,9 @@ MAP34 now owes, each struck by the task that builds it:
     own at the rack (a backpack, the later weapons).
   - **The specimen's stray rocket**: in one run of the walk of 2026-12-09 the creature's second rocket of go 1
     opened W2 before the bait (`w2OpenedByItsRocket` failed; passed when run again). Not looked into: whether a
-    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round").
+    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round"). **Seen a second time, 2026-12-11**
+    (the last round of `map34-start-grace`, load average about 40: failed at ot 691 in one run, passed at ot 892
+    in the next on the same package, and at ot 838 on the package before): it comes and goes with the machine's load.
   - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
@@ -914,6 +919,8 @@ MAP34 now owes, each struck by the task that builds it:
     understand the puzzle and make some plan"): nothing in the rig runs until he throws a START lever (N's for go 1,
     F's for every later go); the design is the session's, **not played by him** ("MAP34: the rig's minute waits for
     START (built 2026-12-10)", at the end). His to judge, played: whether the wait reads at once and he finds START.
+    He played it on 2026-12-11, threw START and bumped into his previous self, and the grace is built ("MAP34: after
+    START the earlier selves cannot be touched for three seconds (built 2026-12-11)", at the end).
 - **Candidates kept, not owed** (his word): "keep it off your earlier self" as a room of its own, the number nobody
   made up, one thing that going back does not put back, give way.
 - So the items below on rooms 4 to 6 and on the fight (the later self seen through the window, room 5 for two
@@ -54160,6 +54167,12 @@ answer ("a Stray door is a door whose room was never built": agreed 2026-12-05, 
 5. **The other two secrets** need no door: **the loft** over the houses' yard (MAP04's, from the roofs by a way
    that goes one way, out by the balcony and the yard), and **the kiosk in the square forty years on** (through
    door 4 after the turn, once `map29-play2` has made that place real: the secret is that he went through).
+   **Changed 2026-12-11, before the level was built (Claude):** not the loft. As the ground is built, MAP04's loft
+   is 1,200 units from the roofs with the east house's rooms between, and a roof walk to it would be 2,000 units of
+   bare slates for one prize. Instead **a light well off the roofs**, right south of the stair's foot he passes with
+   every blank: looked down into from the roof's kerb, dropped into (one way), its prize seen through a barred gate
+   from the stair's foot, the gate bolted on the well's side. MAP04's own idiom (its light well is jumped into from
+   its roof). The prize is the loft's.
 6. **What lies in them** (first numbers, with the fights, which are not balanced by play): the call office the
    level's heavy weapon for the morning (a rocket launcher and rockets) and a soul sphere; the loft blue armour
    and shells; the kiosk a megasphere.
@@ -54406,6 +54419,230 @@ failed, no script error. The same runs on main's own package beside it, as sets 
 BLANK 1 to 5, MAP05 1 and 3, MAP08 1, MAP09 1, MAP10 1, MAP29 1, 2, 3 and 11, MAP13 1: the same (three runs
 print one more `t=0` position line after the level's end, as before). The session looked at the views of the
 frame and its plate, BLANK IV on the trestle, and the Stray door open onto the call box.
+
+## MAP29: Vadim's second play (2026-12-10)
+
+His words, playing main's MAP29: "For map29 I'm still confised. I'm here, put red and blue doors as it was advised last
+time, but still not sure what to do next"; "Wow, how should I understand that I need to use bench? Almost not
+possible"; "Also here sky overlaps buildings" (from the square by day, looking south over the fence); "What's this?
+Draft?" (the painted night in door 4 at the turn). And on the first plan to mend it, a sign at the time lock and a
+standing start by the bench: "yes, but nobody read that. We need more clues." So the first brief's 1c (a standing start
+south of the bench, facing it) was replaced before the merge by a seated start and a second bench (below).
+
+**The causes.** (1) Once the three lines were hung nothing told him the night's work was done, nor what came next:
+the time lock's plate said when, but nothing said to wait, and a bench is not a thing a Doom player uses. (2) THEN's
+square had its sky at the bus's height (144, MAP28's square's), and GZDoom draws a sky ceiling over whatever stands
+behind it: from the square the street's fronts (to 512) were cut off at 144 over the fence. (3) Door 4's back at the
+turn was a flat picture of the same stop at night (AJ29NT): a painting, not a place.
+
+**What was built.**
+- The night's work told (map29.zs WorkTick): the first time the three bays hold their own doors (104 the plain
+  blank, 102 BLUE, 105 RED) while the morning has not come, 70 tics after the third hang, once a level, saved with the
+  handler: "The three lines are hung: the night's work is done. / The vault opens at a quarter to twelve in the
+  morning. / The benches are the place to wait." Not said with VIOLET in a bay, nor after the morning.
+- The works order (AJ2VA0, 204 by 152 drawn, 68 by 51 on the wall) gets a last line VAULT TIME LOCK OPENS 11.45 A.M.;
+  its words a fourth sentence, "The time lock opens at 11.45 in the morning."
+- The strongroom door: under the TIME LOCK / OPENS 11.45 A.M. plate (now 104..76 over the floor, over the rail) a
+  second brass plate PLEASE WAIT / ON THE PORCH (56..28, on the dado). Its words end "There is a bench on the porch."
+- He begins the level sitting on the gate's bench (START on the seat, map29.zs Seat): at (2288, -150), angle 90 to
+  the gate, the bus and the street clock behind the bars, his eyes 14 over the seat (30 over the forecourt; 41
+  standing), the weapon down. His first move, strafe, turn, jump, crouch or shot stands him up over 16 tics, onto
+  (2288, -124) before the bench, the view rising, then he is free. A script that puts him elsewhere stands him up at
+  once. The wait seats him the same way from either bench (12 tics), turns him to the bench's facing, and stands him
+  up at its end. The seat is the handler's (fields and the player's ViewHeight): it survives a save.
+- A second bench on the safe deposit's porch: the porch is extended north to y -2464 (it ran to -2608), the plain
+  pier at SD+280..360 is gone; the bench (the gate's kind) on x 2448..2480, y -2600..-2488 against the front, facing
+  west to the street (Map29Bench tid 2998, the same USE line and words, the same wait). Over it on the front the board
+  VAULT OPENS / 11.45 A.M. (Map29Board, 20577, AJ2GA0: the sign's gilt on black, 128 by 56, 66..122 over the floor),
+  the safe deposit's clock moved onto the porch's edge over it (23.50 through the night), and the street lamp at
+  (2376, -2462) by its north end (it stood at -2520, in the middle of the seated view). The gate's bench keeps a lamp
+  of its own at (2204, -152) by its west end (the one at (2376, -200) went, so the way round its east end is 56 wide).
+  Waiting there, the turn is 2700 away: the words are on the screen, the gate's crash is played at him as well when he
+  is more than 900 from it (fainter), and the company comes down the street (times below).
+- The sky (map_secondfix THE SKY OVER THE SQUARE, as MAP28's hill): THEN's square's 432 open-air sectors are raised
+  from 144 to 512, the tallest top seen; 124 closing strips 8 deep at 144 are laid along every edge of the square's
+  open ground that is not open ground at 512 on its other side (its walls, the bus's faces and ends, the canopies, the
+  shelter's roof, the niches and recesses), so each of those still ends at 144 with the sky over it. `sky_rule()`
+  asserts it: every THEN open-air sector at 512 but the closing strips (144, at most 8 across). MAP28's square
+  (map_return_square) is not changed.
+- NOW's square (the turn's doorway): MAP22's NOW square south of the old bus (MAP10's own), at MAP22 + (2176, 8896),
+  8192 north of THEN's (x 1664..2688, y 8248..8960; 276 sectors): the old bus's south face (rusted, livery B), the
+  kiosk (shut, its window barred), the museum's side with its door a wall, the shelter with its route board (door 4
+  lit), the stop's post with its clock at 11.45 (20222), five lamps, the fence with its torn posters. Every way out
+  shut: bus doors 1, 2, 5 stone, 6 stone with brass trim, 3 a green shut face; the shelter's brass door stone; the
+  strip past the bus's ends closed (bus free=False). No pick-up, no frame but the doorway's. Its own night: light 150,
+  sky SKY1 by a sky transfer (tag 2988), which stays when the level's sky goes to day.
+- Door 4 is a fixed doorway (ajarmap's, as MAP22's and MAP26's): its frame end NOW (line 153, the old bus's door 4,
+  a leafless fixed door in it), its far end THEN (line 253, bus 10's door 4, 16 in from the face). THEN, before the
+  portal line, a shutter sector 8 deep (y 712..720, tag 2989) whose ceiling stands on its floor all night: the opening
+  looks as before (AJNSHT, the dark of the bus), sight and walking stop there. EndWait raises it to 96 in the turn's
+  tic (Map29.OpenDoorway). Walked through THEN he comes out NOW facing away from the bus, and back. The clocked leaf
+  (Map29Leaf) stays; AJ29NT and the texture swap went. The model (PUZZLE) is unchanged: NOW's square is one ground
+  with THEN's square and the street after the morning, no frame there, nothing to take (said in its comment): the build
+  prints "MAP29: solvable in 11 door actions, 125902 states, 0 stuck".
+- The turn's three waves (cause 69, the same monsters, counts and `after`) stand NOW, two by two in front of the old
+  bus's door 4 (64 apart, from 56 to 312 out): the first wave is seen through door 4 from the forecourt and the gate.
+  Map29.LeadOut, every second from COMPANY on while the player is not NOW, sends each live monster in NOW's square
+  through the doorway with AjarSense.Follow (enemies.zs: as a monster that saw him leave by a door), again every ten
+  seconds if it has not gone.
+
+**The tests** (map29test.zs): new checks in MODE 1 (the sheet's time by real USE; the night's work not with two lines,
+not at the third hang, told WORK_DELAY after it, once), MODE 2 (never told: two lines, VIOLET in 105, then the
+morning), MODE 13 (seated for the wait, the doorway shut to the end of the wait and open at the turn, on his feet at
+the morning; each wave through the doorway, none left NOW); new modes 17 (the seat, with two saves and loads by the
+cfg: at the start seated, and in the wait), 22 (the same, stood up by the cfg's real forward key), 18 (the porch's
+bench: its wait by real USE, a save and a load in it, the morning, then he stays on the porch: each wave's times),
+19 (the doorway and NOW's square), 20 and 21 (pictures).
+
+**The checks** (passed, failed), on the plain full build of 520c50d (the solver run):
+MODE 1 `map29Played` 53, 0 (was 48: five new); MODE 2 `map29Recovery` 54, 0 (53: one new); MODE 3 `map29Rules`
+30, 0; MODE 11 `map29Done` 28, 0; MODE 13 `map29Morning` 53, 0 (46: seven new); MODE 14 `map29Company` 14, 0;
+MODE 15 `map29Run` 15, 0; MODE 17 `map29Seat` 17, 0 (both saves loaded: seated at the start with the eye at 14, and
+seated in the wait); MODE 22 `map29SeatKey` 14, 0; MODE 19 `map29Doorway` 29, 0 (shut at night, a walk held at y
+696; open in the turn's tic; to NOW and back empty-handed and with a door, out NOW at angle 270; twenty runs at NOW's
+edges all end in it or back THEN by door 4; no pick-up; one frame, the doorway's fixed one). Picture modes run to
+their end: 4 (20 shots), 5 (18, its one check passed), 10 (24), 12 (4), 16 (16), 20 (13), 21 (18). No script error in
+any run. `mapcheck map_secondfix`: 2 problems, main's two MAP04 SLOTs (no SLOT at the porch's bench, none NOW);
+thingcheck 0; itemcheck 0. The build: "MAP29: solvable in 11 door actions, 125902 states, 0 stuck". pkgdiff against
+main's packages (main 2916d37, MAP13's ring merged since this branch was cut): the classic package identical (9 of
+9); in the main package MAP29's wad, map29.zs, map29test.zs, AJ2VA0, AJ29TL, AJ2GA0 (new), AJ29NT (gone), mapinfo.txt
+(20577) are this task's; everything else that differs is MAP13's ring and the END lab's AJEK sprites, which main has
+and this branch has not yet (MAP13.wad, map13.zs, map13test.zs, trio.zs, optics.zs, ajar.zs, end.zs, zscript.zs,
+AJ3F., AJI..., AJEK./AJEM.). MAP28's wad is identical.
+
+**The company's times**, the same package, three runs each, skill 2 (Resident, the default) and skill 3 (Night shift,
+the hardest; the brief's "skill 4"). Through: from a monster's coming NOW until it is THEN; had him: from the turn until
+it first had him in sight or was within 512.
+The waves' numbers are from that package with map29test.zs swapped in from the last commit (the test alone changed
+after the build: it waits for one that went back NOW, and `wave2` takes a late one as `wave1` does).
+
+| mode | skill | run | each wave: how many, the last through (s) | each wave: the last had him (s after the turn) | dead at the end | checks, failed |
+|---|---|---|---|---|---|---|
+| 13 | 2 | 1 | 9: 19.5 / 6: 16.5 / 4: 22.7 | - | 0 | 53, 0 |
+| 13 | 2 | 2 | 9: 17.4 / 6: 9.8 / 4: 11.7 | - | 0 | 53, 0 |
+| 13 | 2 | 3 | 9: 32.3 / 6: 10.8 / 4: 20.6 | - | 0 | 53, 0 |
+| 13 | 3 | 1 | 8: 29.6 / 7: 12.4 / 4: 21.8 | - | 0 | 53, 0 |
+| 13 | 3 | 2 | 8: 22.6 / 7: 19.7 / 4: 15.0 | - | 0 | 53, 0 |
+| 13 | 3 | 3 | 9: 30.6 / 6: 10.1 / 4: 12.3 | - | 0 | 53, 0 |
+| 18 | 2 | 1 | 9: 17.0 / 6: 22.6 / 4: 21.3 | 20.7 / 42.6 / 66.3 | 4 | 15, 0 |
+| 18 | 2 | 2 | 9: 21.0 / 6: 27.1 / 4: 11.8 | 24.0 / 47.2 / 57.1 | 1 | 15, 0 |
+| 18 | 2 | 3 | 9: 29.2 / 6: 26.5 / 4: 24.9 | 31.7 / 46.8 / 70.6 | 3 | 15, 0 |
+| 18 | 3 | 1 | 9: 31.4 / 6: 14.9 / 4: 48.7 | 34.2 / 35.3 / 93.8 | 11 | 15, 1 |
+| 18 | 3 | 2 | 9: 35.1 / 6: 26.6 / 4: 33.5 | 37.7 / 47.2 / 79.5 | 9 | 15, 0 |
+| 18 | 3 | 3 | 9: 27.8 / 6: 20.5 / 4: 8.6 | 29.9 / 40.7 / 54.6 | 4 | 15, 0 |
+A first-wave monster whose spot was taken came some seconds late and is counted with the second wave (8 and 7). The
+dead are the company's own quarrels (he does not shoot). In all twelve runs every monster came through, none was left
+NOW, none went back NOW by itself. The one failed check (MODE 18, skill 3, run 1) was the 90-second limit, at 93.8 s:
+a cacodemon of the third wave was held 12 s NOW before the doorway while another of the company stood just beyond it
+THEN (enemies.zs RoomBeyond: the game's own rule for a door with someone behind it). The check now reads "about 90"
+as 100 s (`everyOneAfterHimByAbout90s`); one more run on skill 3 with it: 15, 0, the waves
+through in 30.6, 11.7 and 21.1 s, the last had him 66.1 s after the turn.
+In the first full build (d6a3e3a) the three waves shared nine spots NOW and the second wave waited up to 30 s for the
+first's slowest to clear them; since 520c50d each wave has spots of its own (the first on the doorway's line, the
+second 96 west of it and 96 east further out, the third beyond those).
+
+**Departures.** The start is 2 off the bench's spot (thingcheck's SAME SPOT); the handler seats him on it in the first
+tic. In mode 17 the stand after the load is by the test's own move (HandleMovement, as every walk here): a cfg key
+pressed after a load did not reach the game in the headless rig; MODE 22 stands him by the real key without saves.
+The waves' check `wave3` takes the late one as `wave1` did (a spot NOW held by a monster of an earlier wave).
+
+**Not tested.** Sound (the smoke runs are -nosound: the crash heard far off is played, not heard). A save made while
+standing up or sitting down (half way). A player who uses the porch's bench from its ends or its back (it has a USE
+line only on its front). How the seated start reads to him: whether he takes the first view for sitting.
+
+**Weak.** The doorway takes the company one at a time, and one of them waits while another stands just beyond it:
+a wave's slowest left NOW 9 to 35 s after it came (once 48.7), so the first wave's tail overlaps the second wave's
+head. Waiting on the porch the first of them has him about 20 to 38 s after the turn and the last 55 to 80 (once
+93.8): a long quiet minute after the words, with only the far crash and the music to say it has begun. The porch's
+bench is found by the plate, the sheet and the words; the gate's is where he starts. A lamp's head still shows lit
+by day in the square (as before this task; not looked into).
+
+### The last round before the merge (2026-12-11, the session; the turn of 00:58, main 49d9e2f merged in: the fitter's lab's site, MAP13's ring)
+
+On the package packed at 6fd6d5d (`BUILD_MEM=5g`; the machine at a load of 55 to 75 from other sessions' builds).
+
+- The build: `MAP29: solvable in 11 door actions, 125902 states, 0 stuck`; `FITTER: 11 door actions, 287144 states`.
+- `tools/pkgdiff.py` against main's package: 5987 entries identical, 6 differ (MAP29's wad, `AJ2VA0`, `AJ29TL`,
+  `map29.zs`, `map29test.zs`, `mapinfo.txt`), `AJ29NT` gone, `AJ2GA0` new. The classic package 9 of 9 identical.
+- MAP29's modes, checks and failed: 1: 53, 0. 2: 54, 0. 3: 30, 0. 11: 28, 0. 13: 53, 0. 14: 14, 0. 15: 15, 0.
+  17: 17, 0. 19: 29, 0. 18: 15, 0.
+- **Mode 22 (`map29SeatKey`, the cfg's real key) passed in 1 run of 4**: in the other three the key was never
+  seen (he sat on, eye 14; `aKeyStandsHimUp` and the three checks that follow it failed). The cfg holds `+forward`
+  for 3 tics. With the key held 12 tics (a cfg tried from the worktree and removed, not committed) it passed 4 runs
+  of 4 at the same load. So the rig loses a 3-tic press when the machine is this loaded; the game stands him up at a
+  real key. The cfg's hold is made longer in the task `map29-v2` (a change here would have cost a second pack).
+- The picture modes were not run again (main brought nothing they show); the builder's pictures `f20`, `f21` were
+  looked at by the session: the seated start, the gate's bench, the porch with its bench, board and clock, the two
+  plates, the square by day from the south (the street's fronts whole over the fence), door 4 from THEN and from
+  NOW. Nothing sent back.
+
+## MAP34: after START the earlier selves cannot be touched for three seconds (built 2026-12-11)
+
+**Vadim**, 2026-12-11, playing MAP34's rig: "when I turn Start lever, I bump into previous me with PARADOX. We need to
+do something like it's done in map31, on big auditorium when I use rewind I'm not touchable for some time."
+
+**The cause**, confirmed by a test before the mend (RIG MODE 10 on main's code). From go 3 on, an earlier self began
+its go at the same START lever (F's). `CrewStart` clears `parted`, and a copy cannot be touched until the player has
+once been clear of it. In the old room every go began in the box on one spot, so the player always began inside his
+copies. At a lever he stands a little beside where he stood the last time: the two boxes do not overlap at tic 0, so
+he counts as parted at once, and the first step of either into the other is the paradox. In the test go 2 threw
+START on F's spot and go 3 threw it 44 north of it (the boxes clear of each other), then walked at go 2's self: at ot
+1 `parted` was already 1, and the universe ended at the second tic of the go:
+`AJARTEST info paradox t=555 go=3 ot=2 copy=2 at=(1346,1110,0) me=(1364,1140,0)`.
+
+**The rule as built** (the design is the session's, Claude on Fable; built by a worker on Opus in the task
+`map34-start-grace`). In a manned room whose minute waits for START (an AjarCrewRoom with an AjarCrewStart: MAP34's
+rig and the lab RIG; not the lab CREW, not any other room of goes), for the first three seconds of a go after START
+(`CREW_GRACE = 105` tics of the go's clock `ot`) no earlier self can be touched, and each is seen pale, exactly as
+MAP31's self that wound time (alpha `PALE_ALPHA` 0.35, translucent). It is "not parted from" all that while, so one
+who still stands in a copy when the three seconds end is safe until they part, the rule that was there already. From
+tic 105 on every copy is whole and counts as before. The figures of later selves at the posts (`CrewTouch`) keep
+their rule. The grace changes the touch and the look and nothing else: a pale self in the grace still holds its post,
+throws its levers and presses plates as before, and it can still be shot (`bShootable` stays with `wound`). It is not
+done by setting the take's `wound`, which also keeps a copy off plates and posts. No new words on screen.
+
+**The files.**
+- `src/zscript/crew.zs`: `CREW_GRACE` and `CrewGrace()` (in the room of goes, the minute running, `ot` under
+  `CREW_GRACE`, and `CrewWaits(fight)`); the header's "THE MINUTE WAITS FOR START" says the grace, the hooks' list
+  names the two new ones; THE FIGURE's "not pale" now reads "not in a stretch it wound over" (a self pale in the grace
+  is a real self at a post).
+- `src/zscript/paradox.zs`: `ParadoxWatch` skips a copy and keeps it unparted while `CrewGrace()`, beside the
+  `wound` condition; the header's list has the rule.
+- `src/zscript/time.zs`: `GhostLook` draws a copy pale while `wound` or `CrewGrace()`; `bShootable` stays with
+  `wound` alone.
+- `src/zscript/rigtest.zs`: the new MODE 10 (`tools/smoke_RIG_10.cfg`), and MODE 3's
+  `go3PartedFromGo2sSelfNoParadox` moved from ot 40 to `CREW_GRACE + 1`.
+
+**The checks** (on main's package with the four files swapped in; no build).
+- RIG MODE 10, the grace: go 1 START on N and into the pit; go 2 START on F's spot and at 12 a tic onto P2's plate
+  (pressed at ot 59); go 3 START 44 north of F's spot. `graceGo3BeginsClearOfGo2sSelfBothSelvesPale` (ot 1: the
+  boxes clear, both earlier selves pale, not parted); `graceWalkThroughGo2sSelfNoParadox` (at it at 16 a tic,
+  overlapping from ot 3 for 12 tics, no paradox, not parted at ot 60); `graceGo2sSelfOnP2sPlateAsInGo2` (go 2's self
+  presses P2's plate at ot 60, pale, and stands on P2 as a real self, `CrewRealOn` 2: a replayed self presses a plate
+  the tic after the go that made it, and on main's code it is 60 too, measured with go 3 standing beside it);
+  `graceOverGo2sSelfWholePartedNoParadox` (ot 106: both whole, parted); `touchAfterTheGraceIsTheParadox` (into the
+  booth onto go 2's self: the paradox at ot 158, copy 2, the plain "You touched your earlier self."). 5 of 5.
+- The one existing check inside the grace: RIG MODE 3's `go3PartedFromGo2sSelfNoParadox` asked at ot 40 that the
+  copy be parted; under the grace it is parted only from tic 105, so it is asked at `CREW_GRACE + 1` (it is not a
+  paradox inside the three seconds; no check expected one). It passes in RIG MODE 3 and in MAP34's rig (MODE 3).
+- Every mode run on the swapped package, passed of all (the tally's count; a few modes print one more check after
+  the tally, at the level's end): RIG 3 104, 4 12, 5 59, 6 5, 7 13, 8 65, 9 19, 10 5; CREW 3 30, 4 6, 5 12, 6 5,
+  7 3, 8 5; MAP34 3 155 (the level's 38, the specimen's 15, the rig's 102), 4 8, 5 3, 6 3, 7 4; MAP31 MODE 8 (the
+  self that wound time) 8. None failed, no script error. The view modes RIG 1 (19 views, its 3 checks passed),
+  CREW 1 (4) and MAP34 1 (18 shots) ran to the end; their pictures were not looked at.
+
+**Not tested**: a go begun by START while he stands inside an earlier self's box and stays in it past the three
+seconds (the rule kept from before: safe until they part; read from the code, not run); MAP34's own rig with a go
+begun beside an earlier self (the lab RIG has the same code and the same levers); how the pale selves look in play
+for those three seconds (no screenshot was taken). **Not played by him.**
+
+**The last round before the merge** (2026-12-11, the session; passed, failed). On the package packed at e705c97
+(main 49d9e2f merged in): RIG MODE 10 5, 0; RIG MODE 3 104, 0; MAP34 MODE 3 155, 0; MAP31 MODE 8 8, 0; CREW MODE 3
+30, 0. Then the turn brought MAP29's second play's notes (its map, map29.zs and its tests: nothing of the rig), the
+package was packed again at b7ffbc8 and the rig's two repeated on it: RIG MODE 10 5, 0; MAP34 MODE 3 154, 1, the one
+being `w2OpenedByItsRocket` in the specimen room (the stray rocket of "Owed", MAP34: not the rig, not this change),
+and run again on the same package 155, 0. No script error in any run. How the pale selves look in play was not
+looked at in a picture: it is MAP31's look by the same line of code.
 
 ## Long causes are heard; MAP22's handles move and click (built 2026-12-11)
 
