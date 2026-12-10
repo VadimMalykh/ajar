@@ -52259,6 +52259,28 @@ unknown name:
     PLATE 3            33 checks at 1, none at 0 (it prints no tally)
     SPEC 3             16, failed 0
 
+**The last round** (the session, 2026-12-10, in the task's turn; main at d5dfb84 merged in, which brought MAP33's
+wrecks, the Trio lab as rule B only and MAP21's lobby THEN: `third.zs`, `time.zs`, `trio.zs`, `map21.zs`, none of this
+task's files; 20452 is still one line in mapinfo and no number is there twice). `wt.sh pack` at e00710b, the full
+`./build.sh`: it built, so `switch_walls` passed with the START pictures in the build itself. On that package, with
+the classic package beside it as `tools/smoke.sh` loads it, each mode once, every run without a script error, a
+warning or an unknown name, exit 0:
+
+    RIG 1              3 checks, 19 views
+    RIG 3 4 5 6 7 8    103, 11, 59, 5, 13, 65, failed 0
+    RIG 9              19, failed 0; 8 views
+    MAP34 3            155, failed 0 (the level's 38, the specimen's 15, the rig's 102, the end's 0)
+    MAP34 4 5 6 7      7, 3, 3, 4, failed 0
+    CREW 3..8          29, 6, 11, 5, 3, 5, failed 0
+    PDOX 3, 8          27, 12, failed 0
+    PLATE 3            33 checks at 1, none at 0
+    SPEC 3             16, failed 0
+
+RIG 9's view 1 (the first entry, the minute waiting): the two lines "This minute holds four of you, no more. This is
+go 1 of 4." / "It does not run until you throw START." stand in the middle of the screen above the far board, clear
+of it; the gold "the minute waits for START" under the top. View 3 (a time door before START): "The minute has not
+begun: no go is spent." / "You are back where you came in.", GO 1 OF 4 still.
+
 ### Not tested
 
 - Played by hand by Vadim: not. Whether the wait reads at once, whether he finds START, whether the gold clock and
@@ -52267,13 +52289,11 @@ unknown name:
 - MAP34's own room by MODE 9 (only the lab; MAP34's walk is the lab's MODE 3 at its place, so it throws both START
   levers there).
 - The answers (P1 P3 P4)(P2)(P5) and (P1 P2)(P3 P4)(P5) by script (as before).
-- The full build (`./build.sh`): the session builds the last round. `switch_walls` with the START pictures was run on
-  this task's RIG and MAP34 wads by a copy of the function, not by the build.
 
 ### Reads wrong (RIG MODE 1 and 9's screenshots)
 
 - (Mended by the session: the first entry's four lines, centred, covered the top of N's board, its TEST RIG plate
-  and the CREW BOARD title, while they showed, view 1. Two lines now; not shot again before the last round.)
+  and the CREW BOARD title, while they showed, view 1. Two lines now, clear of the board: the last round's view.)
 - START has the post levers' form; it is told from them by its plate, its gold lamp and its round green knob, not by
   its shape. On N it is the board's north neighbour, STAIR's lever the south one: the two read as a pair.
 - F's START is 8 from time door 1's frame: a player coming out of the box may take the door for START's or the
