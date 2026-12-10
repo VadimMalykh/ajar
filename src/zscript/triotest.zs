@@ -1,12 +1,14 @@
 // The Trio lab's tests (map TRIO: tools/map_trio.py; the door trio.zs; PLAN.md, "The Trio lab").
-//   MAP=TRIO MODE=n tools/smoke.sh (TIMEOUT 400 or more on a busy machine). The level starts in rule B, the game's rule
-//   (the cvar ajar_trio_rule's default, 1); rule A by EXTRA="+set ajar_trio_rule 0" (the cvar is read at load: a cfg,
-//   run once the map is up, cannot set it). MODES 1, 3 and 4 are written for rule A and fail at once without it
-//   (needsRuleA); MODE 2 takes either and sets each rule it checks; MODE 5 walks the rule it starts in.
+//   MAP=TRIO MODE=n tools/smoke.sh (TIMEOUT 400 or more on a busy machine). The level has one rule, B, the game's rule
+//   (the cvar ajar_trio_rule's default, 1). Rule A is the tests' only: by EXTRA="+set ajar_trio_rule 0" (the cvar is
+//   read at load: a cfg, run once the map is up, cannot set it) or by SetRule (MODE 2); nothing in the level sets it
+//   (its lever went on 2026-12-10, the task trio-b-only). MODES 1, 3 and 4 are written for rule A and fail at once
+//   without it (needsRuleA); MODE 2 takes either and sets each rule it checks; MODE 5 walks the rule it starts in.
 //   1  views (screenshots, tools/smoke_TRIO_1.cfg: one at 50 + 70 n, the automap last); rule A
 //   2  the rule: both rules, every set of hung leaves in a fixed choice of frames (I 101, II 102, III 105): which
-//      frame's line opens onto which, which are shut; the words, take-down, the swaps, the lever by real presses, a
-//      leaf that starts hung, the refusals, the thief
+//      frame's line opens onto which, which are shut; the words, take-down, the swaps (by real presses), the rule's
+//      plate (one picture under both rules, no lever on the loft's face), a leaf that starts hung, the refusals, the
+//      thief
 //   3  one way: I in 101, II in 104, III in 105 (rule A): walked, shot (hitscan, rocket, plasma, an imp's ball, a
 //      zombieman's shot), sound, sight
 //   4  the company (rule A): the pen's five woken by shots through I (101) to II (104): the ring whole, then broken; a
@@ -14,7 +16,7 @@
 //   5  the walk: the solver's answer by the player's own moves to the level's end, under the rule the level starts
 //      in (by default B: 4 door actions); under rule A the trap first (II alone, up to the loft, III shut, off by the squeeze with empty hands)
 // Ids: frames 101, 102 (the hall's south wall), 103 (its west wall), 104 (the pen's south wall), 105 (the loft's north
-// wall), 190 the brass frame (the night room); 201 RED's far side. The lever's line 660, the sign's 661.
+// wall), 190 the brass frame (the night room); 201 RED's far side. The rule's plate's line 661 (660 was the lever's).
 
 class TrioDummy : Actor
 {
@@ -54,8 +56,9 @@ class TrioTest : EventHandler
 	const WALKKEY = 0x1900;
 	const HOME = 190;
 	const RED_FAR = 201;
-	const LEVER = 660;
+	const OLD_LEVER = 660;     // the lever's line id until 2026-12-10: no line has it now
 	const SIGN = 661;
+	const PLATE = "AJTRSB";    // the plate's one picture
 	int tic, cur, tt, checks, fails, mode;
 	AjarHandler h;
 	AjarDoor leaf[4], red;
@@ -152,9 +155,28 @@ class TrioTest : EventHandler
 		int s = l.frontsector.CenterFloor() < l.backsector.CenterFloor() ? 0 : 1;
 		return TexMan.GetName(l.sidedef[s].GetTexture(Side.bottom));
 	}
-	// a rule set by the test: the links, the lever and the sign as the lever would leave them
-	void SetRule(int rule) { h.trioRule = rule; AjarTrio.Relink(h); AjarTrio.ShowRule(h); }
+	// a rule set by the test (nothing in the level sets one): every leaf's link worked out again under it
+	void SetRule(int rule) { h.trioRule = rule; AjarTrio.Relink(h); }
+	// the loft's face has no lever: no line with the lever's old id, no line along the loft's edge with a special, the
+	// lever's class and its pictures and rule A's sign gone
+	bool, string NoLever()
+	{
+		int specials = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.v1.p.y == 512 && l.v2.p.y == 512 && min(l.v1.p.x, l.v2.p.x) >= 0 && max(l.v1.p.x, l.v2.p.x) <= 1024 && l.special) specials++;
+		}
+		string cn = "AjarTrioLever";
+		bool cls = (class<Actor>)(cn) != null;
+		bool tex = TexMan.CheckForTexture("AJTRLV0", TexMan.Type_Any).IsValid() || TexMan.CheckForTexture("AJTRLV1", TexMan.Type_Any).IsValid()
+			|| TexMan.CheckForTexture("AJTRSA", TexMan.Type_Any).IsValid();
+		string why = String.Format("line %d: %s; specials on the loft's edge %d; the lever's class %s; its pictures or AJTRSA %s", OLD_LEVER, L(OLD_LEVER) ? "there" : "none",
+			specials, cls ? "there" : "gone", tex ? "there" : "gone");
+		return !L(OLD_LEVER) && !specials && !cls && !tex, why;
+	}
 	string Leaves() { return DoorS(leaf[1]) .. " | " .. DoorS(leaf[2]) .. " | " .. DoorS(leaf[3]); }
+	string pressSaid;          // MODE 2: what was said before a press at the loft's face
 
 	// --- the player's controls ------------------------------------------------------------------------------------
 	int fwd, sideKey;
@@ -319,7 +341,7 @@ class TrioTest : EventHandler
 	}
 
 	// === MODE=1: views (set up at 10 + 70 n, posed at 20 + 70 n, checked at 45 + 70 n, a screenshot at 50 + 70 n) ====
-	const NVIEWS = 15;
+	const NVIEWS = 14;
 	void View(Actor mo, int n, double x, double y, double ang, string what, double pitch = 0)
 	{
 		if (tic == 20 + 70 * n) { Pose(mo, x, y, ang, pitch); Info(String.Format("view %d: %s; at (%.0f,%.0f) facing %.0f, rule %s", n, what, x, y, ang, Rule())); }
@@ -351,14 +373,18 @@ class TrioTest : EventHandler
 		View(mo, 8, 150, 170, 315, "I hung in 102 (onto II in 101), II in 101, aslant");
 		if (Set(9)) Arrange(101, 104, 105);
 		ViewAt(mo, 9, 101, 140, "the pen through I (101) with II in 104: the five from behind");
-		View(mo, 10, 560, 330, 100, "the rule's lever and its sign: rule A", -12);
-		if (Set(11)) AjarTrio.Flip(h);
-		View(mo, 11, 560, 330, 100, "the rule's lever and its sign: rule B", -12);
-		if (tic == 45 + 70 * 11) Check("v11RuleB", h.trioRule == AjarTrio.NEXT && LowerOf(LEVER) == "AJTRLV1" && LowerOf(SIGN) == "AJTRSB", LowerOf(LEVER) .. " " .. LowerOf(SIGN));
-		if (Set(12)) { AjarTrio.Flip(h); Arrange(0, 0, 105); }
-		View(mo, 12, 120, 640, 270, "the squeeze in the loft's rail, from the loft");
-		ViewAt(mo, 13, 104, 200, "frame 104 in the pen, II hanging nowhere, the pen's five");
-		View(mo, 14, 900, 400, 30, "the hall's doorway to the pen (the baffle beyond)");
+		View(mo, 10, 512, 330, 90, "the rule's plate on the loft's face (rule B, its one picture; no lever)", -12);
+		if (tic == 45 + 70 * 10)
+		{
+			bool none;
+			string why;
+			[none, why] = NoLever();
+			Check("v10Plate", LowerOf(SIGN) == PLATE && none, LowerOf(SIGN) .. "; " .. why);
+		}
+		if (Set(11)) Arrange(0, 0, 105);
+		View(mo, 11, 120, 640, 270, "the squeeze in the loft's rail, from the loft");
+		ViewAt(mo, 12, 104, 200, "frame 104 in the pen, II hanging nowhere, the pen's five");
+		View(mo, 13, 900, 400, 30, "the hall's doorway to the pen (the baffle beyond)");
 		if (tic == 20 + 70 * NVIEWS) mo.GiveInventory("Allmap", 1);
 		View(mo, NVIEWS, 512, 256, 90, "the automap (the cfg opens it)");
 		if (tic == 50 + 70 * NVIEWS) Done("views");
@@ -405,8 +431,11 @@ class TrioTest : EventHandler
 			Check("startLeaning", !leaf[1].frame && !leaf[2].frame && !leaf[1].bInvisible && Spr(leaf[1]) == "AJ3I" && Spr(leaf[2]) == "AJ3J" && leaf[1].glowR == AjarTrio.GLOW_R, Leaves());
 			Check("startLabels", leaf[1].Label() == "BLACK I" && leaf[2].Label() == "BLACK II" && leaf[3].Label() == "BLACK III" && leaf[2].BackTex() == "AJ3LF2", Leaves());
 			bool b = CVar.GetCVar("ajar_trio_rule").GetInt() != 0;
-			Check(b ? "startRuleB" : "startRuleA", h.trioRule == (b ? AjarTrio.NEXT : AjarTrio.RING) && LowerOf(LEVER) == (b ? "AJTRLV1" : "AJTRLV0")
-				&& LowerOf(SIGN) == (b ? "AJTRSB" : "AJTRSA"), LowerOf(LEVER) .. " " .. LowerOf(SIGN));
+			Check(b ? "startRuleB" : "startRuleA", h.trioRule == (b ? AjarTrio.NEXT : AjarTrio.RING), "rule " .. Rule());
+			bool none;
+			string why;
+			[none, why] = NoLever();
+			Check("signOnePicture", LowerOf(SIGN) == PLATE && none, LowerOf(SIGN) .. "; " .. why);
 			Array<int> ids;
 			h.StrayPool(ids);
 			string pool = "";
@@ -446,10 +475,13 @@ class TrioTest : EventHandler
 		if (At()) { Lean(red, 640, 684, 270); Carry(leaf[1]); UseAt(mo, 102); }
 		if (At()) Check("swapIForII", leaf[1].frame == F(102) && h.carried == leaf[2] && Walled(102, "AJ3LF1") && LinkedTo(105, 102)
 			&& h.said == "You swap the BLACK II door for BLACK I.\nLeaf I of the BLACK trio. It stays shut\nuntil leaf II hangs in a frame somewhere.", SaidNow() .. "; " .. Lines());
-		// the lever, by a real press (from the hall, at the loft's face): rule B, with I in 102 and III in 105 hung, II in the hand
-		if (At()) { Pose(mo, 448, 470, 90); PressUse(mo); }
-		if (At()) Check("leverToB", h.trioRule == AjarTrio.NEXT && h.said == AjarTrio.RULE_B && LowerOf(LEVER) == "AJTRLV1" && LowerOf(SIGN) == "AJTRSB"
-			&& LinkedTo(102, 105) && LinkedTo(105, 102), SaidNow() .. "; " .. LowerOf(LEVER) .. " " .. LowerOf(SIGN) .. "; " .. Lines());
+		// the loft's face is plain wall: a real press where the lever was (x 448) and on the plate (x 512) does nothing
+		if (At()) { pressSaid = h.said; Pose(mo, 448, 470, 90); PressUse(mo); }
+		if (At()) { Check("pressWhereTheLeverWas", h.trioRule == AjarTrio.RING && h.said == pressSaid && Walled(102, "AJ3LF1") && LinkedTo(105, 102), SaidNow() .. "; " .. Lines()); Pose(mo, 512, 470, 90); PressUse(mo); }
+		if (At()) Check("pressOnThePlate", h.trioRule == AjarTrio.RING && h.said == pressSaid && LowerOf(SIGN) == PLATE, SaidNow() .. "; " .. LowerOf(SIGN));
+		// rule B set by the test, with I in 102 and III in 105 hung, II in the hand: I opens; the plate the same
+		if (At()) SetRule(AjarTrio.NEXT);
+		if (At()) Check("ruleBSetByTest", h.trioRule == AjarTrio.NEXT && LowerOf(SIGN) == PLATE && LinkedTo(102, 105) && LinkedTo(105, 102), LowerOf(SIGN) .. "; " .. Lines());
 		if (At()) UseAt(mo, 101);
 		if (At()) Check("wordsHungIIOpenB", leaf[2].frame == F(101) && LinkedTo(101, 105) && LinkedTo(102, 101) && LinkedTo(105, 102)
 			&& h.said == "Leaf II of the BLACK trio. It opens onto the next\nleaf of the three that hangs. Now: leaf III.", SaidNow() .. "; " .. Lines());
@@ -465,17 +497,16 @@ class TrioTest : EventHandler
 		if (At()) Check("wordsHungIB", h.said == "Leaf I of the BLACK trio. It opens onto the next\nleaf of the three that hangs. Now: leaf III." && LinkedTo(101, 102) && LinkedTo(102, 101), SaidNow() .. "; " .. Lines());
 		if (At()) { Carry(leaf[3]); LeanHome(1); UseAt(mo, 102); }
 		if (At()) Check("wordsAloneB", h.said == "Leaf III of the BLACK trio. It stays shut\nuntil another leaf of the three hangs somewhere." && Walled(102, "AJ3LF3"), SaidNow() .. "; " .. Lines());
-		// the lever back to A, a real press: III alone in 102 stays shut
-		if (At()) { Pose(mo, 448, 470, 90); PressUse(mo); }
-		if (At()) Check("leverToA", h.trioRule == AjarTrio.RING && h.said == AjarTrio.RULE_A && LowerOf(LEVER) == "AJTRLV0" && LowerOf(SIGN) == "AJTRSA" && Walled(102, "AJ3LF3"),
-			SaidNow() .. "; " .. Lines());
-		// the rule flipped with all three hung and with two: the ring stays; two change
-		if (At()) { Arrange(101, 102, 105); AjarTrio.Flip(h); }
-		if (At()) Check("flipAllHungB", h.trioRule == AjarTrio.NEXT && LinkedTo(101, 102) && LinkedTo(102, 105) && LinkedTo(105, 101), Lines());
+		// rule A set by the test: III alone in 102 stays shut; the plate the same
+		if (At()) SetRule(AjarTrio.RING);
+		if (At()) Check("ruleASetByTest", h.trioRule == AjarTrio.RING && LowerOf(SIGN) == PLATE && Walled(102, "AJ3LF3"), LowerOf(SIGN) .. "; " .. Lines());
+		// the rule set by the test with all three hung and with two: the ring is the same under both; two differ
+		if (At()) { Arrange(101, 102, 105); Info("links, all three hung, rule A: " .. Lines()); SetRule(AjarTrio.NEXT); }
+		if (At()) { Check("setAllHungB", h.trioRule == AjarTrio.NEXT && LinkedTo(101, 102) && LinkedTo(102, 105) && LinkedTo(105, 101), Lines()); Info("links, all three hung, rule B: " .. Lines()); }
 		if (At()) LeanHome(2);
-		if (At()) Check("takeDownIIofThreeB", LinkedTo(101, 105) && LinkedTo(105, 101) && Walled(102, "AJFRAME"), Lines());
-		if (At()) AjarTrio.Flip(h);
-		if (At()) Check("flipTwoToA", h.trioRule == AjarTrio.RING && Walled(101, "AJ3LF1") && LinkedTo(105, 101), Lines());
+		if (At()) { Check("takeDownIIofThreeB", LinkedTo(101, 105) && LinkedTo(105, 101) && Walled(102, "AJFRAME"), Lines()); Info("links, II down, rule B: " .. Lines()); }
+		if (At()) SetRule(AjarTrio.RING);
+		if (At()) { Check("setTwoToA", h.trioRule == AjarTrio.RING && Walled(101, "AJ3LF1") && LinkedTo(105, 101), Lines()); Info("links, II down, rule A: " .. Lines()); }
 		// the refusals: a thief on the map, a lift on the map
 		if (At()) { Arrange(0, 0, 105); let t = Make("AjarThief", -600, 600, 0); if (t) { t.args[1] = 1; Freeze(t); } Carry(leaf[1]); UseAt(mo, 103); }
 		if (At()) Check("refusedWithAThief", h.carried == leaf[1] && !leaf[1].frame && Walled(103, "AJFRAME") && h.said == AjarTrio.WILL_NOT, SaidNow());

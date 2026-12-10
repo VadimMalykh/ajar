@@ -4,15 +4,14 @@ A lab for the return wall (PLAN.md, "New doors in maps 8 to 13", B: "MAP11 or MA
 wall lab"): both leaves of a Pair hung in two frames side by side in one wall. The engine joins the two frame lines,
 so the wall is a half-turn about the point midway between them: what goes in by one leaf comes out of the other,
 heading back into the same room. No new door, no change to the Pair's rule or to the solver. The lab measures what
-that does in a fight (src/zscript/uturntest.zs, MODE=1..5) and is a room to play it in. src/zscript/uturn.zs: rule N
-("a shot that has been through a door is nobody's", ajar_shot_nobodys, this map only) and the two levers.
+that does in a fight (src/zscript/uturntest.zs, MODE=1..5) and is a room to play it in. src/zscript/uturn.zs: the
+lever and the words. What a shot does through the pair is the game's rule N, in every map (ajar.zs, AjarShotWatch).
 
   the hall     x 0..640, y 256..1152, ceiling 160 (with the company's end, x 0..640, y 0..1152). The player starts at
                (320, 640) facing north; his arms in two rows south of him. The north wall is the return wall: three
                free frames, 111 (x 176..240) and 112 (x 256..320), 16 of wall (the pier) between them, and 113 (x
                432..496), 112 of wall between it and 112. Both ORANGE leaves lean on the west wall, TEAL's loose leaf
-               on the east wall. Lever "THE COMPANY" on the east wall (y 576..704), lever "A SHOT THROUGH A DOOR IS
-               NOBODY'S: ON / OFF" on the west wall (y 576..704).
+               on the east wall. Lever "THE COMPANY" on the east wall (y 576..704); the west wall plain.
   the booth    x 528..624, y 1040..1152 (inside 536..616), ceiling 128, at the north wall's east end: frame 114 (x
                544..608) in its north wall, TEAL's other leaf hung in it from the start; its south side a pane of
                glass (seen through; stops bodies, shots and missiles), its other sides wall. The target (tag 1, hit
@@ -78,8 +77,8 @@ for x in (288, 304, 336, 352):
 for x, y in ((24, 1128), (504, 1128), (24, 280), (616, 280)):
     m.thing(x, y, 2028)                                  # lamps
 
-# --- the two levers -------------------------------------------------------------------------------------------------
-for x, tid, kind, tex, again in ((640, 6001, 1, "AJUTL1", False), (0, 6002, 2, "AJUTL2", True)):
+# --- the lever ------------------------------------------------------------------------------------------------------
+for x, tid, kind, tex, again in ((640, 6001, 1, "AJUTL1", False),):
     a, b = ((x, 704), (x, 576)) if x else ((x, 576), (x, 704))
     m.cut(a, b)
     m.line(a, b, special=130, args=(tid,), playeruse=True, repeatspecial=again, mid=tex, exact=True)
