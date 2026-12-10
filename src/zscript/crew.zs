@@ -3,7 +3,8 @@
 // tools/smoke.sh). A room of goes (plate.zs) with a limit of goes and with posts: in each go a post is held by a
 // real self, the player or an earlier self, or else by a figure of the player's later self, who does the post's
 // act. Every rule here is switched on by an AjarCrewRoom only: a room of goes without one is as it was. Hooks: one
-// line each in plate.zs (BeginGoes, GoesTick twice, NextGo, Anew, EndGoes).
+// line each in plate.zs (BeginGoes, GoesTick three times, NextGo, Anew twice, EndGoes, GoesClock); pdox.zs
+// (AjarPdoxCause.Activate) and shut.zs (AjarShutter.Wants) one each, for the minute that waits (below).
 //
 // Map contract:
 //  * AjarCrewRoom thing (20440): args[0] a room of goes' fight number; args[1] its limit of goes (0: none);
@@ -17,6 +18,12 @@
 //    is the way the one who mans it faces.
 //  * AjarCrewWay thing (20442): a shutter (shut.zs, ajartime.shutter's args), the room's way on, open by the
 //    posts (below); it points (its angle) to the side that leads out of the room, as AjarCreditWay.
+//  * AjarCrewStart thing (20452): a START lever of a manned room (MAP34's rig: PLAN.md, "MAP34: the rig's minute
+//    waits for START"): args[0] the fight; its tid is its lever line's (Thing_Activate, special 130, repeatable).
+//    The line's middle picture is the lever up, and the picture of the same name with N after it is the lever
+//    thrown: this sets it (thrown while the minute runs, up while it waits and while the room is not on); not in
+//    ANIMDEFS, so the engine does not flip it. The thing stands on the lever's spot. A manned room with at least one
+//    is a room whose minute waits (below); one with none (the lab CREW) is as it was.
 //
 // The rules (PLAN.md's seven points):
 //  * THE LIMIT. The room holds no more goes than args[1]. Each go's line in the box says which go it is of how
@@ -43,6 +50,20 @@
 //    posts are "still held by somebody you have still to be" (held by figures), else how many were left.
 //  * THE PLATE THAT FORGETS forgets the goes as everywhere and puts the player back where the room was first
 //    come into (as in a room with a credit gate, pdox.zs), the box's door open again, go 1 of the limit.
+//  * THE MINUTE WAITS FOR START (a room with an AjarCrewStart only; Vadim, 2026-12-10: "give me time to understand
+//    the puzzle and make some plan"). When the room is first come into, at each new go and after the plate that
+//    forgets, nothing runs: the go's clock (ot) stays at 0, no earlier self and no figure is there, no post begins,
+//    and the room's only rules are the first lines of GoesTick (he is out of its zones: it is over) and the place of
+//    first entry. He may walk wherever he can reach, and nothing he does counts: a time door taken spends no go (in
+//    go 1 he is put back where the room was first come into, in a later go he is in the box, the same go), the
+//    room's levers (its causes', AjarPdoxCause) do not answer (the cause and its picture as they were), and a
+//    shutter held by a plate stays shut. A START lever of the room thrown while it waits ends the wait: the go
+//    begins at the next tic as its tic 0, from where he stands (its record starts there, and no copy is "parted
+//    from" yet, so two selves that begin on one spot are safe until they part), the earlier selves at their own
+//    first places, each of them at a START lever too. Thrown while the minute runs it changes nothing. While it
+//    waits the clock reads 0:00 in gold and "the minute waits for START" under it, and the boards' lamps show how
+//    the last go left each post (AjarPost.lastState: taken when a go ends, all dark at the first entry and after the
+//    plate that forgets); once it runs, this go's.
 
 class AjarCrewRoom : Actor
 {
@@ -83,6 +104,7 @@ class AjarPost : Actor
 	int pose;                   // the figure's arm raised until this tic
 	bool playerWas;             // the player stood on it at the last tic
 	int heldBy;                 // (the tests) at its first tic: 1 the player, 2 an earlier self (bits), 0 a figure
+	int lastState;              // how the last go left it (CREW_*; a room whose minute waits shows it while it waits)
 
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -107,6 +129,54 @@ class AjarCrewWay : AjarShutter
 	{
 		let th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
 		return th && th.CrewWayOpen(args[0]);
+	}
+}
+
+// A START lever of a manned room: the minute waits until it is thrown (the header).
+class AjarCrewStart : Actor
+{
+	Array<int> lineIdx;         // its lever's lines (special 130 on its tid)
+	string upPic;               // their picture up (the map's), and thrown: the same name with N after it
+	int shown;                  // the picture shown: 0 up, 1 thrown, -1 not yet set
+
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+
+	override void BeginPlay() { Super.BeginPlay(); shown = -1; }
+
+	override void Activate(Actor activator)
+	{
+		let th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+		if (th) th.CrewStart(self, activator);
+	}
+
+	override void Tick()
+	{
+		Super.Tick();
+		if (shown < 0 && !lineIdx.Size() && tid)
+		{
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (l.special != 130 || l.args[0] != tid || !l.sidedef[0]) continue;
+				lineIdx.Push(i);
+				if (upPic == "") upPic = TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+			}
+		}
+		let th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+		int s = th && th.CrewRuns(args[0]) ? 1 : 0;
+		if (s == shown || upPic == "") return;
+		shown = s;
+		TextureID pic = TexMan.CheckForTexture(s ? upPic .. "N" : upPic, TexMan.Type_Any);
+		if (!pic.IsValid()) return;
+		for (int i = 0; i < lineIdx.Size(); i++) level.lines[lineIdx[i]].sidedef[0].SetTexture(Side.mid, pic);
+	}
+
+	// (the tests) its lever is shown thrown
+	bool Thrown()
+	{
+		if (!lineIdx.Size()) return false;
+		return TexMan.GetName(level.lines[lineIdx[0]].sidedef[0].GetTexture(Side.mid)) ~== upPic .. "N";
 	}
 }
 
@@ -143,8 +213,12 @@ extend class AjarTimeHandler
 	int crewEntryState;             // 0 none, 1 came in in the air (kept the first tic they stand), 2 kept
 	Vector3 crewEntry;
 	double crewEntryA;
+	Array<AjarCrewStart> crewStartLevers;
+	bool crewWait;                  // the manned room that is on waits for START: nothing runs (the header)
+	int crewUnthrowTid, crewUnthrowAt;  // a cause's lever refused while the minute waits: its picture put back next tic
 	// (the tests)
 	int crewRefusals, crewWayRefusals, crewLeftSaid, crewFigures, crewActs, crewMimes, crewSeenTic, crewTouched;
+	int crewStarts, crewStartRefused, crewWaitDoors, crewLeversRefused;
 	string crewWayLine;
 
 	void CrewKnow()
@@ -155,6 +229,9 @@ extend class AjarTimeHandler
 		AjarCrewRoom r;
 		while (r = AjarCrewRoom(it.Next())) crewRooms.Push(r);
 		// the posts in the order of their times (a room's post 1 is its earliest), whatever the thinkers' order
+		let si = ThinkerIterator.Create("AjarCrewStart");
+		AjarCrewStart st;
+		while (st = AjarCrewStart(si.Next())) crewStartLevers.Push(st);
 		let pi = ThinkerIterator.Create("AjarPost");
 		AjarPost p;
 		while (p = AjarPost(pi.Next()))
@@ -170,6 +247,27 @@ extend class AjarTimeHandler
 		CrewKnow();
 		for (int i = 0; i < crewRooms.Size(); i++) if (crewRooms[i] && crewRooms[i].args[0] == k) return crewRooms[i];
 		return null;
+	}
+
+	// Does manned room k wait for START (it has a START lever)?
+	bool CrewWaits(int k)
+	{
+		CrewKnow();
+		if (!CrewRoom(k)) return false;
+		for (int i = 0; i < crewStartLevers.Size(); i++) if (crewStartLevers[i] && crewStartLevers[i].args[0] == k) return true;
+		return false;
+	}
+
+	// Is the minute of manned room k running (the room on, START thrown)?
+	bool CrewRuns(int k) { return goes && fight == k && phase == LIVE && !crewWait && CrewRoom(k) != null; }
+
+	// Is the place p in the manned room that is on, while its minute waits (shut.zs: its shutters stay shut)?
+	bool CrewWaitsAt(Vector2 p)
+	{
+		if (!crewWait || !goes) return false;
+		int k, b;
+		[k, b] = Where(p);
+		return k == fight;
 	}
 
 	bool CrewTesting() { return CVar.GetCVar("ajar_autotest").GetInt() != 0; }
@@ -205,16 +303,26 @@ extend class AjarTimeHandler
 	void CrewBegin()
 	{
 		crewFull = false;
+		crewWait = false;
 		crewEntryState = 0;
 		crewLimit = crewGo = 0;
 		let r = CrewRoom(fight);
 		if (!r) return;
 		CrewReset(fight);
+		CrewForget(fight);
 		crewLimit = r.args[1];
 		crewGo = 1;
+		crewWait = CrewWaits(fight);
 		CrewKeepEntry(players[consoleplayer].mo, true);
 		let h = Doors();
-		if (crewLimit && h) Say(h.said .. String.Format("\nThis minute holds %s of you, no more. This is go 1 of %d.", CrewNum(crewLimit), crewLimit));
+		if (crewLimit && h) Say(h.said .. String.Format("\nThis minute holds %s of you, no more. This is go 1 of %d.", CrewNum(crewLimit), crewLimit)
+			.. (crewWait ? "\nIt does not run until you throw START." : ""));
+	}
+
+	// How the last go left every post of room k: none (the first entry, the plate that forgets).
+	void CrewForget(int k)
+	{
+		for (int i = 0; i < crewPosts.Size(); i++) if (crewPosts[i] && crewPosts[i].args[0] == k) crewPosts[i].lastState = CREW_BEFORE;
 	}
 
 	// GoesTick: the player has gone into the box by a time door. True: the room is full, no new go.
@@ -239,13 +347,17 @@ extend class AjarTimeHandler
 	{
 		let r = CrewRoom(fight);
 		if (!r) return;
+		// how the go that ends left each post (shown on the boards while the next one waits)
+		for (int i = 0; i < crewPosts.Size(); i++) if (crewPosts[i] && crewPosts[i].args[0] == fight) crewPosts[i].lastState = crewPosts[i].state;
 		CrewReset(fight);
 		crewGo = takes.Size();
+		crewWait = CrewWaits(fight);
 		let h = Doors();
 		if (!crewLimit || !h) return;
 		string s = h.said, n = String.Format("Go %d", crewGo), of = String.Format("Go %d of %d", crewGo, crewLimit);
 		s.Replace(n .. ".", of .. ".");
 		s.Replace(n .. ":", of .. ":");
+		if (crewWait) s = s .. "\nThe minute waits for START.";
 		if (crewGo >= crewLimit) s = s .. "\nIt is the last this minute holds.";
 		Say(s);
 	}
@@ -257,22 +369,141 @@ extend class AjarTimeHandler
 		let r = CrewRoom(fight);
 		if (!r) return back;
 		CrewReset(fight);
+		CrewForget(fight);
 		crewGo = 1;
+		crewWait = CrewWaits(fight);
 		if (crewFull) { crewFull = false; GoesDoors(true); }
-		if (back || crewEntryState != 2 || !mo) return back;
+		if (back) return back;
+		if (!CrewPutBack(mo)) return false;
+		if (CrewTesting()) Console.Printf("AJARTEST info crew anew: back at (%d,%d) where room %d was first come into", mo.pos.x, mo.pos.y, fight);
+		return true;
+	}
+
+	// Anew, after its words: a room whose minute waits says so.
+	void CrewAnewSaid()
+	{
+		let h = Doors();
+		if (crewWait && h && CrewRoom(fight)) Say(h.said .. "\nThe minute waits for START.");
+	}
+
+	// The player put back where the room was first come into, if it is free (true).
+	bool CrewPutBack(PlayerPawn mo)
+	{
+		if (crewEntryState != 2 || !mo) return false;
 		Vector3 was = mo.pos;
 		mo.SetOrigin(crewEntry, false);
 		if (!mo.TestMobjLocation())
 		{
 			mo.SetOrigin(was, false);
-			if (CrewTesting()) Console.Printf("AJARTEST info crew anew: the place of first entry is not free");
+			if (CrewTesting()) Console.Printf("AJARTEST info crew: the place of first entry is not free");
 			return false;
 		}
 		mo.angle = crewEntryA;
 		mo.vel = (0, 0, 0);
 		mo.ClearInterpolation();
 		at = 0;
-		if (CrewTesting()) Console.Printf("AJARTEST info crew anew: back at (%d,%d) where room %d was first come into", mo.pos.x, mo.pos.y, fight);
+		return true;
+	}
+
+	// --- the minute that waits (the header) ---------------------------------------------------------------
+	// GoesTick: he has gone into the box by a time door while the minute waits: no go is spent (true). In go 1 he
+	// is put back where the room was first come into; in a later go he stays in the box, the same go.
+	bool CrewWaitDoor(PlayerPawn mo)
+	{
+		if (!crewWait || !CrewRoom(fight)) return false;
+		crewWaitDoors++;
+		int g = takes.Size();
+		if (g <= 1 && CrewPutBack(mo))
+		{
+			mo.A_SetBlend("white", 0.6, 25);
+			mo.A_StartSound("misc/teleport", CHAN_AUTO);
+			Say("The minute has not begun: no go is spent.\nYou are back where you came in.");
+		}
+		else
+		{
+			at = 1;
+			mo.A_SetBlend("white", 0.4, 20);
+			Say(String.Format("The minute has not begun: this is still go %d of %d.", g, crewLimit));
+		}
+		if (CrewTesting()) Console.Printf("AJARTEST info crew wait: a time door before START in go %d, no go spent (%s)", g, at ? "in the box" : "back where the room was first come into");
+		return true;
+	}
+
+	// GoesTick: while the minute waits nothing runs but the place of first entry (true: the tic ends here).
+	bool CrewWaitTick(PlayerPawn mo)
+	{
+		CrewUnthrowDue();
+		if (!crewWait) return false;
+		if (!CrewRoom(fight)) { crewWait = false; return false; }
+		CrewKeepEntry(mo, false);
+		return true;
+	}
+
+	// AjarCrewStart: a START lever thrown.
+	void CrewStart(AjarCrewStart s, Actor user)
+	{
+		if (!user || !user.player || !s) return;
+		if (!goes || fight != s.args[0] || phase != LIVE || paradox || !CrewRoom(fight))
+		{
+			user.A_StartSound("*usefail", CHAN_AUTO);
+			return;
+		}
+		if (!crewWait)
+		{
+			crewStartRefused++;
+			user.A_StartSound("*usefail", CHAN_AUTO);
+			Say("The minute is running.");
+			if (CrewTesting()) Console.Printf("AJARTEST info crew start: thrown at ot %d while the minute runs, nothing changes", ot);
+			return;
+		}
+		crewWait = false;
+		crewStarts++;
+		ot = 0;
+		parted.Clear();             // paradox.zs: every self begins inside the copies that begin on its spot
+		s.A_StartSound("switches/exitbutn", CHAN_AUTO);
+		user.A_StartSound("plats/pt1_strt", CHAN_AUTO);
+		Say("The minute runs.");
+		if (CrewTesting()) Console.Printf("AJARTEST info crew start: go %d begins at (%d,%d), START %d", takes.Size(), user.pos.x, user.pos.y, s.tid);
+	}
+
+	// AjarPdoxCause.Activate (pdox.zs): the player throws a lever of the room while its minute waits: refused (true),
+	// the cause as it was, its picture put back at the next tic (the engine flips it after the special).
+	bool CrewLeverStill(Actor c, Actor user)
+	{
+		if (!crewWait || !c || !user || !user.player || !CrewWaitsAt(c.pos.xy)) return false;
+		crewLeversRefused++;
+		crewUnthrowTid = c.tid;
+		crewUnthrowAt = level.maptime;
+		user.A_StartSound("*usefail", CHAN_AUTO);
+		Say("Nothing answers before the minute runs.");
+		if (CrewTesting()) Console.Printf("AJARTEST info crew wait: the lever of cause %d refused", c.tid);
+		return true;
+	}
+
+	void CrewUnthrowDue()
+	{
+		if (!crewUnthrowTid || level.maptime <= crewUnthrowAt) return;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special != 130 || l.args[0] != crewUnthrowTid || !l.sidedef[0]) continue;
+			string n = TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+			int len = n.Length();
+			if (len < 2 || n.Mid(len - 1, 1) != "N") continue;
+			TextureID up = TexMan.CheckForTexture(n.Left(len - 1), TexMan.Type_Any);
+			if (up.IsValid()) l.sidedef[0].SetTexture(Side.mid, up);
+		}
+		crewUnthrowTid = 0;
+	}
+
+	// GoesClock (plate.zs): while the minute waits, 0:00 in gold and what it waits for (true: nothing else drawn).
+	ui bool CrewWaitClock()
+	{
+		if (!crewWait || !goes) return false;
+		string o = "0:00";
+		Screen.DrawText(BigFont, Font.CR_GOLD, 320 - BigFont.StringWidth(o) / 2, 12, o, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+		string w = "the minute waits for START";
+		Screen.DrawText(SmallFont, Font.CR_GOLD, 320 - SmallFont.StringWidth(w) / 2, 14 + BigFont.GetHeight(), w, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 		return true;
 	}
 
@@ -283,6 +514,7 @@ extend class AjarTimeHandler
 		CrewReset(fight);
 		crewLimit = crewGo = 0;
 		crewFull = false;
+		crewWait = false;
 		crewEntryState = 0;
 	}
 
