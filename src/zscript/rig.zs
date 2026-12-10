@@ -1,7 +1,9 @@
 // The rig lab (PLAN.md, "The rig lab (built 2026-12-09)"; the map RIG, tools/map_rig.py; the model
-// tools/puzzle34.py; the tests rigtest.zs, MAP=RIG MODE=1, 3..7 tools/smoke.sh). A manned room (crew.zs) of six
-// posts, one of them THEN, and a limit of four goes. What is here is only what the player reads: the crew board
-// and the plate. The rules are crew.zs's, unchanged.
+// tools/puzzle34.py; the tests rigtest.zs, MAP=RIG MODE=1, 3..9 tools/smoke.sh). A manned room (crew.zs) of six
+// posts, one of them THEN, and a limit of four goes, whose minute waits for START (crew.zs, AjarCrewStart: a START
+// lever on N's west wall north of the board and one on F's east wall between W and time door 1; PLAN.md, "MAP34: the
+// rig's minute waits for START (built 2026-12-10)"). What is here is only what the player reads: the crew board and
+// the plates. The rules are crew.zs's.
 //
 // Map contract:
 //  * AjarCrewBoard thing (20450): a wall sprite (AJKB, tools/gfx_rig.py), its bottom at the thing's height, facing
@@ -12,12 +14,15 @@
 //    (and while the room is not on), white while a figure holds it, green while a real self holds it and once it
 //    was held to its end, red once it was left, grey once a figure held it to its end and is gone.
 //  * AjarRigPlate thing (20451): a brass plate (AJKP), a wall sprite, its bottom at the thing's height. args[0]
-//    0: TEST RIG. CREW OF FOUR (frame A); 1..6: the name plate of the post of that place in puzzle34.ORDER (E, P1,
+//    0: TEST RIG. CREW OF FOUR (frame A); 7: START, over a START lever (frame H; crew.zs AjarCrewStart), no lamp;
+//    1..6: the name plate of the post of that place in puzzle34.ORDER (E, P1,
 //    P5, P4, P2, P3: frames B..G), at its post, at the post's time; then args[1] and args[2] where its post's own
 //    lamp stands (the lamp's middle along the plate's right, as one facing it sees it, from the plate's middle; the
 //    lamp's foot over the plate's) and args[3] the manned room's fight number. The lamp (an AjarCrewLamp, LAMP_SCALE)
 //    shows what the post's row on the room's crew boards shows, set by the board in the same tic (AjarCrewBoard.Tick):
-//    the two cannot differ. The plate TEST RIG has none.
+//    the two cannot differ. The plates TEST RIG and START have none.
+//  While the room's minute waits for START (crew.zs), every lamp shows how the last go left its post
+//  (AjarPost.lastState; dark at the first entry and after the plate that forgets); once it runs, this go's states.
 
 class AjarCrewBoard : Actor
 {
@@ -64,14 +69,14 @@ class AjarCrewBoard : Actor
 		{
 			let it = ThinkerIterator.Create("AjarRigPlate");
 			AjarRigPlate pl;
-			while (pl = AjarRigPlate(it.Next())) if (pl.args[0] >= 1 && pl.args[3] == args[0]) plates.Push(pl);
+			while (pl = AjarRigPlate(it.Next())) if (pl.args[0] >= 1 && pl.args[0] <= ROWS && pl.args[3] == args[0]) plates.Push(pl);
 		}
 		int n = 0;
 		for (int i = 0; i < th.crewPosts.Size() && n < lamps.Size(); i++)
 		{
 			let p = th.crewPosts[i];
 			if (!p || p.args[0] != args[0]) continue;
-			int f = on ? Lamp(th, p.state) : AjarCrewLamp.DARK;
+			int f = on ? Lamp(th, th.crewWait ? p.lastState : p.state) : AjarCrewLamp.DARK;    // (crew.zs: the last go's while it waits)
 			if (lamps[n]) lamps[n].Show(f);
 			n++;
 			for (int j = 0; j < plates.Size(); j++) if (plates[j] && plates[j].args[0] == n && plates[j].lamp) plates[j].lamp.Show(f);
@@ -120,6 +125,7 @@ class AjarCrewLamp : Actor
 class AjarRigPlate : Actor
 {
 	const LAMP_SCALE = 1.875;   // its post's lamp: 1.5 times the board's (tools/gfx_rig.py: POST_LAMP_SCALE)
+	const START = 7;            // args[0] (and its frame, H): the plate START (tools/map_rig.py: START_PLATE)
 	AjarCrewLamp lamp;
 
 	Default { Radius 8; Height 16; +NOGRAVITY +WALLSPRITE +NOBLOCKMAP +DONTTHRUST +NOTELEPORT +NOINTERACTION }
@@ -129,13 +135,14 @@ class AjarRigPlate : Actor
 		AJKP A -1;
 		Stop;
 	Names:                      // only so that these are loaded
-		AJKP BCDEFG -1;
+		AJKP BCDEFGH -1;
 		Stop;
 	}
 
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
+		if (args[0] == START) { frame = START; return; }
 		if (args[0] < 1 || args[0] > 6) return;
 		frame = args[0];
 		Vector2 right = (cos(angle + 90), sin(angle + 90));     // the plate's right, as one facing it sees it

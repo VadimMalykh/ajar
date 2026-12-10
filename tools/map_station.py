@@ -1021,8 +1021,69 @@ POSTS = [(67, 5408, 2656, 90, CASINGS[0], 1), (67, 5728, 2656, 90, CASINGS[0], 2
          (65, *MID(BAYS[3]), 180, BAYS[3], 1), (66, *MID(BAYS[4]), 180, BAYS[4], 2), (65, *MID(BAYS[5]), 180, BAYS[5], 3),
          (71, 5300, 2300, 90, None, 1), (71, 6150, 3100, 270, None, 2), (71, 6560, 2300, 90, None, 3),
          (71, 5900, 2200, 90, None, 4)]
+# The wrecks and the scorched walls (PLAN.md, "MAP33: the wrecks and the scorched walls (built 2026-12-10)";
+# src/zscript/third.zs, Bursts and ThirdMarks): a post whose monster bursts when it dies (a mancubus, an
+# arachnotron, the mastermind) leaves with its body a scorch on its floor (third.zs sizes it to the floor), soot up
+# the hall's wall behind it as the gantry sees it, the burn spilled down its floor's edge toward the gantry, and a
+# work floodlight on a tripod beside it (LAMP_T, placed below at the end of the things) toppled where it stood.
+# The marks are there exactly when the body is: by go, as the bodies (third.zs). The gantry looks south across R,
+# nearly level (its floor at 0, the casings' tops at -32, 600 to 800 away): what it must see stands upright.
+BURSTS = (67, 68, 7, 16)                     # (third.zs's Bursts: Fatso, Arachnotron, SpiderMastermind, Cyberdemon)
+LAMP_T = 20520                               # AjarThirdLamp
+# The soot (the post's args[2] bit 3, south; args[3] its shift east): up R's south wall straight behind the post, its
+# foot at the wall's lowest solid part (third.zs: over the duct's window band, -16), dense over FAN_W (AJ3QD: 192
+# wide with its ragged sides, 256 high); shifted along the
+# wall by the least of 0, 16, .. FAN_SHIFT_MAX (west first) that keeps it off a bay's dark marble (all of a bay but
+# its 16 edges) and in R. For the mancubi and the mastermind (FAN_KINDS); the arachnotrons' sight line from the
+# gantry ends on their condensers' dark floors, and the casing's face behind them carries the mancubi's burns and
+# its plate: none.
+FAN_KINDS = (67, 7, 16)
+FAN_W, FAN_SHIFT_MAX, SOUTH = 160, 96, 3
+FAN_BAYS = [b for b in BAYS if b[1] == R_BOX[1]]
+# The burn down the edge (args[4] = 4 d + 1): north from the post over its own floor to its edge d away, where the
+# floor drops DRIP_DROP or more (a casing's top: its face toward the gantry); hung from that edge by third.zs.
+DRIP_DROP, NORTH = 48, 1
+# a floodlight's place, from its post: beside it, outside the monster's body, away from its line to the hall's middle
+LAMP_AT = {(5408, 2656): (-40, 36), (5728, 2656): (-40, 36), (6368, 2656): (40, 36), (6688, 2656): (40, 36),
+           MID(CONDENSERS[0]): (-48, 48), MID(CONDENSERS[1]): (48, 48), MID(SPIDER_PIT): (-110, 110)}
+LAMP_R, LAMP_CLEAR = 12, 16                  # the tripod's spread; clear of every wall and step by so much
+WRECK_R, WRECK_CLEAR = 28, 8                 # the toppled floodlight (AJ3QB, 56 long, turning to the eye) and its clearance
+
+
+def floor_at(x, y):
+    s = sec_at(x, y)
+    return None if s is None else m.sectors[s]["floor"]
+
+
+def fan_shift(x):
+    """The soot's shift along R's south wall for a post at x (see FAN_KINDS)."""
+    for sh in sorted(range(-FAN_SHIFT_MAX, FAN_SHIFT_MAX + 1, 16), key=lambda v: (abs(v), v)):
+        a, b = x + sh - FAN_W / 2, x + sh + FAN_W / 2
+        if R_BOX[0] <= a and b <= R_BOX[2] and all(b <= b1 + 16 or a >= b2 - 16 for b1, _, b2, _ in FAN_BAYS):
+            return sh
+    raise AssertionError(("no plain wall behind a post", x))
+
+
+def drip_at(x, y):
+    """4 d + NORTH for a post at x, y whose floor ends d to the north over a drop of DRIP_DROP or more; else 0."""
+    f = floor_at(x, y)
+    d = next(t for t in range(1, 1024) if floor_at(x, y + t + .5) != f) + 1     # (sec_at looks .5 on: the edge is d away)
+    beyond = floor_at(x, y + d + 2)
+    return 4 * d + NORTH if beyond is not None and f - beyond >= DRIP_DROP else 0
+
+
+MARKS = {}
 for kind, x, y, ang, place, sk in POSTS:
-    m.thing(x, y, ajarthird.POST_T, angle=ang, args=(H_R, kind), skill=sk)
+    if kind in FAN_KINDS:
+        MARKS[(x, y)] = (1 << SOUTH, fan_shift(x), drip_at(x, y))
+    elif kind in BURSTS:
+        MARKS[(x, y)] = (0, 0, drip_at(x, y))
+assert MARKS == {(5408, 2656): (8, -96, 4 * 96 + 1), (5728, 2656): (8, 0, 4 * 96 + 1), (6368, 2656): (8, 0, 4 * 96 + 1),
+                 (6688, 2656): (8, 96, 4 * 96 + 1), MID(SPIDER_PIT): (8, -96, 0),
+                 MID(CONDENSERS[0]): (0, 0, 0), MID(CONDENSERS[1]): (0, 0, 0)}, MARKS
+for kind, x, y, ang, place, sk in POSTS:
+    mk = MARKS.get((x, y), (0, 0, 0))
+    m.thing(x, y, ajarthird.POST_T, angle=ang, args=(H_R, kind) + mk if any(mk) else (H_R, kind), skill=sk)
 FLOOR_AT = {}
 
 
@@ -1072,6 +1133,32 @@ for kind, x, y, ang, place, sk in POSTS:
         assert 32 <= RF - f <= 48                                       # a pit 32 deep or more,
         assert RF - f < ajartime.HEIGHT[kind] * 3 / 4                   # shallow enough that its eyes are over the rim
 assert SPIDER_PIT[2] - SPIDER_PIT[0] >= 320 and SPIDER_PIT[3] - SPIDER_PIT[1] >= 320
+
+# The floodlights (LAMP_AT): each on its post's own floor and LAMP_CLEAR clear of every wall and step round its
+# spread; beside the post (outside the monster's body, within 40 of it) and not toward the hall's middle; its wreck
+# (toppled where it stood, WRECK_R round) on that floor WRECK_CLEAR inside its edges; none on another or on another
+# post's monster. Placed at the end of the things.
+R_MID = MID(R_BOX)
+LAMPS = []
+for kind, x, y, ang, place, sk in POSTS:
+    if kind not in BURSTS:
+        assert (x, y) not in LAMP_AT
+        continue
+    dx, dy = LAMP_AT[(x, y)]
+    lx, ly, d, f, r = x + dx, y + dy, math.hypot(dx, dy), FLOOR_AT[(x, y)], ajartime.RADIUS[kind]
+    assert r < d <= r + 40, ("a floodlight not beside its post", kind, x, y, d)
+    assert (x, y) == R_MID or dx * (R_MID[0] - x) + dy * (R_MID[1] - y) <= 0, ("a floodlight toward the middle", x, y)
+    ring = [(lx + (LAMP_R + LAMP_CLEAR) * math.cos(math.radians(a)), ly + (LAMP_R + LAMP_CLEAR) * math.sin(math.radians(a)))
+            for a in range(0, 360, 10)]
+    assert all(floor_at(px, py) == f for px, py in ring + [(lx, ly)]), ("a floodlight off its post's floor", x, y)
+    wreck = [(lx + (WRECK_R + WRECK_CLEAR) * math.cos(math.radians(a)), ly + (WRECK_R + WRECK_CLEAR) * math.sin(math.radians(a)))
+             for a in range(0, 360, 10)]
+    assert all(floor_at(px, py) == f for px, py in wreck), ("a floodlight's wreck off its post's floor", x, y)
+    for k2, x2, y2, *_ in POSTS:
+        assert (x2, y2) == (x, y) or math.hypot(lx - x2, ly - y2) >= ajartime.RADIUS[k2] + LAMP_R, ("a floodlight on a post", x, y)
+    assert all(math.hypot(lx - a, ly - b) >= 4 * WRECK_R for a, b, *_ in LAMPS), ("two floodlights together", x, y)
+    LAMPS.append((lx, ly, x, y, sk))
+assert len(LAMPS) == sum(1 for p in POSTS if p[0] in BURSTS) == 7
 
 # The sight from the gantry: R in pieces of (x1, y1, x2, y2, floor, ceil), the gantry over it
 def tiles(box, feats, floor, ceil):
@@ -2253,6 +2340,11 @@ MAPINFO = {}         # what the build changes in src/mapinfo.txt for this map (t
 if POWER:
     import power33
     power33.apply(sys.modules[__name__], POWER)
+
+# The floodlights beside R's bursting posts (LAMPS, checked with the posts): the last of the things, so that every
+# other thing keeps its place in the list. Each is there on the difficulties its post is.
+for lx, ly, x, y, sk in LAMPS:
+    m.thing(lx, ly, LAMP_T, args=(x, y), skill=sk)
 
 if __name__ == "__main__":
     if "--walk" in sys.argv:

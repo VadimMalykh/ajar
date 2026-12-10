@@ -890,6 +890,8 @@ def lever(wall, on, h=None, up=52):
 
 
 LEVERS = []         # the textures lever() pairs made: [off, on], for ANIMDEFS
+PICTURE_SWITCHES = []   # switch pictures that the game's code sets, not ANIMDEFS (gfx_rig: the START lever): the
+                        # build's check of switch walls (build.py switch_walls) takes them as it takes ANIMDEFS' own
 
 
 def levers(out, name, wall, h=None):
@@ -1527,4 +1529,6 @@ def make_all():
     gfx_uturn.make(out)
     import gfx_trio                                              # the Trio lab: the three leaves, the rule's lever and sign
     gfx_trio.make(out)
+    import gfx_wrecks33                                          # MAP33: what R's bursting posts leave (third.zs, ThirdMarks)
+    gfx_wrecks33.make(out)
     return out

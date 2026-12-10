@@ -161,7 +161,12 @@ class AjarShutter : Actor
 	// wholly as held: a shutter fully open, a screen fully shut
 	bool Worked() { return Screen() ? IsShut() : IsOpen(); }
 	// open wanted now (pdox.zs: the credit gate and the way on have their own)
-	virtual bool Wants() { return Held() != Screen(); }
+	virtual bool Wants()
+	{
+		if (!Screen() && CrewStill()) return false;     // crew.zs: a manned room's minute that waits keeps it shut
+		return Held() != Screen();
+	}
+	bool CrewStill() { let th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler")); return th && th.CrewWaitsAt(pos.xy); }
 
 	bool Pressed()
 	{

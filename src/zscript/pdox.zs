@@ -140,6 +140,7 @@ class AjarPdoxCause : AjarThenCause
 		if (activator && activator.player)
 		{
 			let tm = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+			if (tm && tm.CrewLeverStill(self, activator)) return;     // crew.zs: nothing answers while the minute waits
 			if (tm) tm.PdoxLeverLog(self, found, made);
 			activator.A_StartSound("switches/normbutn", CHAN_AUTO);
 		}

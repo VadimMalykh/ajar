@@ -41,7 +41,9 @@ Places (NOW's coordinates; x east, y north):
             The valve THEN (open at the start): NOW the pit stands full to -72.
   goods bay east of the corridor (1568..2160, 1088..1536, -40), frame 108 in
             its north wall; the gallery (2032..2160, 56) along its east wall,
-            RED on it. The belt THEN (standing at the start): NOW the hatch
+            RED in the cage at its north end (y 1440..1536: wire mesh, THEN
+            its gate shut and padlocked, NOW the leaf gone and the mesh torn).
+            The belt THEN (standing at the start): NOW the hatch
             stair down to the bay cellar (the super shotgun, GREEN) is open;
             running, a heap of crates climbs to the gallery.
   optics    north of the corridor (1152..1664, 2320..2832, -40), frame 106 in
@@ -50,6 +52,11 @@ Places (NOW's coordinates; x east, y north):
             the rocket launcher).
   lobby     MAP11's lobby and cloakroom, 2560 east (2560..3584, 0..640),
             sealed at both times; RED's far side at both times, frame 110.
+            THEN key 1 hangs on the porter's key board on the north wall
+            behind the desk's west end, the street doors have evening light in
+            their glass (and on the floor before them), and the board of honour
+            hangs whole on the south wall east of them; NOW where the boards
+            hung.
 Room doors NOW are Doom's (BIGDOOR2, USE); THEN the same doorways are the
 institute's doors, locked for the night. The checks: src/zscript/map21.zs.
 """
@@ -538,8 +545,18 @@ HEAP_STEPS = [(1840, -64, -16), (1904, -88, 8), (1968, -112, 32)]               
 FLAP, BELT_END, HATCH = 1520, 1840, (1840, 1088, 2032, 1216)        # the goods-in alcove THEN is FLAP..1568
 HATCH_FLOOR = LOW - 128
 BELT_SPEED = 2          # units a tic: a crate takes about 4 s from the flap to the hatch (MODE=4 measures it)
+# RED's cage (PLAN.md, "MAP21: the lobby and the gallery THEN as designed"): the gallery's north end, its own floor of
+# tread plate; wire mesh 96 high on the gallery's floor along its edge over the bay (x 2032) and across the gallery
+# (y 1440) either side of the gate's opening (2064..2128). The mesh stops players and monsters, not shots, and is seen
+# through. THEN clean, the gate shut and padlocked (nobody comes onto the gallery THEN); NOW rusted, sagging, torn in
+# a corner, the gate's leaf gone, its hinges left on the post: the player walks in and takes RED.
+CAGE = (2032, 1440, 2160, 1536)
+CAGE_GATE = ((2064, 1440), (2128, 1440))
+MESH = dict(midboth=True, blocking=True, dontpegbottom=True, floorpeg=True, exact=True)
+MESH_INSIDE = {}            # a mesh texture as seen from outside the cage: the same mirrored, for the side within it
 for c in t.copies:
     feats = [((2032, 1088, 2160, 1536), dict(floor=UP_, side=Part("B6"), ftex=Part("FA")))]
+    feats += [(CAGE, dict(floor=UP_, side=Part("B6"), ftex=Part("PT"), d_cage=True))]
     feats += [((1568, 1120, BELT_END, 1216), None)]                                 # the belt's band
     if c.now:
         feats += [((x, 1088, x + 64, 1216), dict(floor=f0, side="AJDSTOR", id=HEAP,
@@ -585,6 +602,33 @@ for c in t.copies:
         c.cut((1568, 1136), (1568, 1200))                                           # the flap, shut
         c.line((1568, 1136), (1568, 1200), mid=picture(c, "F", AR, (1568, 1136), (1568, 1200), (-1, 0)),
                dontpegbottom=True)
+    # the cage's mesh (the gate's leaf THEN only): each side of a line shows its texture from its own left end, so
+    # the side outside shows the piece as drawn (gfx_longrun.mesh: as seen looking east from the bay, north from the
+    # gallery's open part) and the side within the cage its mirror (cage_hook)
+    c.cut(*CAGE_GATE)
+    pieces = [((2032, 1536), (2032, 1440), "L"), ((2032, 1440), (2064, 1440), "W"), ((2128, 1440), (2160, 1440), "E")]
+    pieces += [(*CAGE_GATE, "G")] if c.then else []
+    for a, b, kind in pieces:
+        out_tex, in_tex = GL.mesh_name(kind, c.now), GL.mesh_name(kind, c.now, inside=True)
+        MESH_INSIDE[out_tex] = in_tex
+        c.line(a, b, mid=out_tex, **MESH)
+
+
+def cage_hook(ld, sides, a, b, si, other, given, before=m.line_hook):
+    """The cage's mesh seen from within the cage: the piece's mirror, so that a post, a hinge or the tear stands at
+    one place in the world from both sides."""
+    if before:
+        before(ld, sides, a, b, si, other, given)
+    inside = MESH_INSIDE.get(given.get("mid"))
+    if inside is None or other is None:
+        return
+    for key in ("sidefront", "sideback"):
+        sd = sides[ld[key]]
+        if m.sectors[sd["sector"]].get("d_cage"):
+            sd["texturemiddle"] = inside
+
+
+m.line_hook = cage_hook
 for x1, y1, x2, y2 in RACKS:                                                    # THEN the racks' long faces
     for y in (y1, y2):
         t.then.cut((x1, y), (x2, y))
@@ -675,17 +719,41 @@ t.now.thing(1760, 2540, 2046)
 # =================================================================================================
 LX = 2560
 LOBBY = look(LB, FL, KL)
+# THEN as designed (PLAN.md, "MAP21: the lobby and the gallery THEN as designed"; the outline's point 7): the street
+# doors with evening light in their glass and its patch on the floor before them; the board of honour whole, every
+# photograph up, on the south wall east of the doors (THEN the long wall is the mosaic); the porter's key board on the
+# north wall behind the desk's west end, key 1 hanging on it. NOW where the two boards hung (ghosts); the doors as
+# they are.
+STREET = ((LX + 448, 0), (LX + 576, 0))
+EVENING_PATCH = (LX + 456, 0, LX + 568, 160)       # the light that falls in through the doors' glass, THEN
+HONOUR = ((LX + 640, 0), (LX + 896, 0))
+KEY_BOARD = ((LX + 320, 640), (LX + 384, 640))
+# key 1's sprite (AJK1A0, 28 x 20, its foot at the thing's height) has its ring at the left, the ring's middle 7.5 left
+# of the sprite's and its top 17 over its foot. On the board it is drawn at half its size (KEY1_SCALE: whole, it is
+# half the board's width, beside keys drawn 5 wide), so the ring's middle is 3.75 left of the thing and its top 8.5
+# over its foot: the thing stands so that the ring hangs from hook 1 (3 rows deep), 17 off the wall (tools/mapcheck.py
+# wants its radius, 16, clear of the wall); taken by walking up to the wall
+KEY1_SCALE = 0.5
+KEY1_AT = (LX + 320 + GL.KB_HOOK1[0] + 1 + 4, 640 - 17)
+KEY1_Z = 256 - (GL.KB_HOOK1[1] + 3) - 8
 for c in t.copies:
     feats = [((LX + 384, 352, LX + 640, 416), box(40, "DT", "DS")),
              ((LX + 224, 160, LX + 288, 224), pillar("PI")), ((LX + 736, 160, LX + 800, 224), pillar("PI")),
              ((LX + 224, 416, LX + 288, 480), pillar("PI")), ((LX + 736, 416, LX + 800, 480), pillar("PI"))]
+    if c.then:
+        feats += [(EVENING_PATCH, dict(raw=dict(lightfloor=min(255, c.light + 40), lightfloorabsolute=True,
+                                                color_floor=0xFFD8B0)))]          # (the floor only: not the wall)
     fit(c, (LX, 0, LX + 1024, 640), feats, **LOBBY)
     fit(c, (LX - 336, 64, LX - 16, 256), [((LX - 336, 64, LX - 304, 256), box(48, "UT", "US"))],
         floor=0, ceil=160, wall=CK, ftex=FC, ctex=KC, light=c.light - 40)
     c.opening((LX, 128), (LX, 192), (-1, 0))
     c.line((LX, 128), (LX, 192), upper=LB, **OVER)
     c.line((LX - 16, 128), (LX - 16, 192), upper=CK, **OVER)
-    hang(c, (LX + 448, 0), (LX + 576, 0), "ST")                                    # the street doors
+    if c.then:                                                                      # the street doors: THEN in the
+        assert I1._shift(*STREET, (0, -1)) == 0                                     # evening light
+        hang_raw(c, *STREET, GL.EVENING_DOORS)
+    else:
+        hang(c, *STREET, "ST")
     hang(c, (LX + 64, 640), (LX + 320, 640), "MO")
     hang(c, (LX + 768, 640), (LX + 896, 640), "NB")
     hang(c, (LX + 640, 640), (LX + 768, 640), "FD")                                 # THE FIRST DOOR: NOW aged, THEN fresh
@@ -696,7 +764,15 @@ for c in t.copies:
 t.far((LX, 288), (LX, 352), (-1, 0), RED)                                      # RED's far side, NOW and THEN
 t.line((LX, 288), (LX, 352), upper=LB, **OVER)
 frame((LX + 1024, 288), (LX + 1024, 352), (1, 0), 110, LB)
-t.then.thing(LX + 512, 470, ajarmap.KEY_T["1"])                                 # key 1, on the porter's board behind the desk
+# the boards THEN (gfx_longrun: drawn for walls laid from a multiple of 64) and NOW where they hung
+assert I1._shift(*KEY_BOARD, (0, 1)) == 0 and I1._shift(*HONOUR, (0, -1)) == 0
+hang_raw(t.then, *KEY_BOARD, GL.KEY_BOARD)
+ghost(*KEY_BOARD, (0, 1), "LB", [GL.RECT["KB"]])
+hang_raw(t.then, *HONOUR, GL.HONOUR_BOARD)
+ghost(*HONOUR, (0, -1), "LB", [GL.RECT["HB"]])
+# key 1 THEN hangs on the porter's key board, under hook 1: held up (no gravity: a UDMF thing's gravity 0) and drawn
+# at half size (its scale), taken by walking up to the wall; the class is MAP11's, unchanged
+t.then.thing(*KEY1_AT, ajarmap.KEY_T["1"], height=float(KEY1_Z), gravity=0.0, scalex=KEY1_SCALE, scaley=KEY1_SCALE)
 t.then.thing(LX - 240, 160, 8)                                                  # a backpack in the cloakroom
 for x, y, k in ((LX + 300, 300, 18), (LX + 700, 120, 19), (LX + 820, 520, 20), (LX + 160, 560, 15), (LX + 600, 200, 10)):
     t.now.thing(x, y, k)                                                        # MAP11's fight, forty years on
@@ -716,7 +792,7 @@ AREAS = {   # name: the box things stand in (NOW's coordinates unless THEN), its
 }
 AVOID = [(512, 300), (512, 64), (512, 160), (512, 230), (1040, 384), (1168, 240), (1490, 480), (1296, 304), (1248, 1280), (1300, 1472),
          (1520, 1312), (1936, 1520), (1408, 2272), (1568, 2336), (1408, 2576), (LX + 1008, 320), (LX + 16, 320),
-         (2096, 1480), (1056, 2576), (1144, 1500), (LX + 512, 470),
+         (2096, 1480), (1056, 2576), (1144, 1500), KEY1_AT,
          (1000, 1136), (1200, 1360), (672, 1616), (1408, 2700), (720, 1560), (1632, 2352),
          (1376, 176), (1928, 952)]                                       # frame 104's mouth, GREEN
 TAKEN = []
@@ -854,7 +930,7 @@ ambush("optics", "optics", 10 + BLUE, DEMON, 3, angle=270, after=2)
 items("lobby", (LX + 128, 96, 2049, THEN), (LX + 896, 96, 2048, THEN), (LX + 128, 544, 2046, THEN),
       (LX + 896, 544, 2049, THEN), (LX + 448, 96, 2012, THEN))
 # ... and on Resident and up (PLAN.md, "MAP21: a cyberdemon in key 1's ambush", Vadim 2026-12-02), as its last wave
-# a cyberdemon at the street doors, facing the desk and the key: for it two cell packs and two medikits, one of
+# a cyberdemon at the street doors, facing the desk and the key board behind it: for it two cell packs and two medikits, one of
 # each in the cloakroom (by the backpack) and in the lobby's west and north; and a plasma rifle in the cloakroom, so
 # that the cells are of use to a player who passed the cellar ledge's by
 CYBER, CYBER_AT = 16, (LX + 512, 96)
