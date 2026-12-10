@@ -50806,10 +50806,10 @@ walked sector moves, and every proof and MAP20's measure are as they were. Headl
   today it runs). MAP28's own timetable (`AJ28DT4`, `gfx_return_depot.py`) is not changed: it still lists 1, 2, N4,
   5, 7 and 8, for whoever has that file next. Tested: MAP22 modes 1 to 12 and 40 and MAP28 modes 3 to 12 none
   failed; no picture name added, moved or renamed. To look at in play: the plate from the stop, and whether line 3
-  with no name reads as meant.
+  with no name reads as meant. **Played by Vadim, 2026-12-10: "map22 is ok"**, no note on the plate or line 3.
 - **MAP22: the stop's post NOW.** `AjarTownStand` args[0] 4, MAP10's post forty years on with its clock stopped at
   11:45, at (208, -232) NOW, the spot of THEN's post. Tested with MAP22's modes above; thingcheck 0 problems. To look
-  at in play: the post by the shelter NOW, as in MAP10.
+  at in play: the post by the shelter NOW, as in MAP10. **Played by Vadim, 2026-12-10: "map22 is ok"**, no note.
 
 ## MAP29 "Second Fix" as built: the first version (2026-12-10)
 
