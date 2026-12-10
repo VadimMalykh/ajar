@@ -4,28 +4,34 @@
 // and the player put on the low road THEN, as if he had come down it with the door.
 //   9  part 3 walked with USE: off the drop with the door, the winder twice, the door into 125, through, down NOW, the
 //      ruin, the lodger, into 106, through, down in 126, YELLOW taken, swapped into 126, through YELLOW into the yard,
-//      the door left on the stand, the wicket, the lane; then the last part, "The last bus" by the clock (second
-//      version, 2026-12-09, tools/map_return_square.py; the model tools/puzzle28.py LastPart): the lane fenced at both
-//      ends, the bus across its south side, the six blinds that never run refuse with their words, door 5 (LINE 5)
-//      shut at 23.45 and saying when it runs, the stop's clock says where it is set from, the brass door locked from
-//      the square; the way (L1): through VIOLET into the night room, the brass door locked from the stair too, the
-//      winder once (4.00), out through VIOLET's far side, through line 5 to the station, GREEN taken (fight 1 counted
-//      as it comes), back, GREEN swapped into door 4 (fight 2 counted), through GREEN into the line office with VIOLET,
-//      VIOLET into the brass frame, out (levelExited). Under the autotest every ambusher is destroyed as it comes
-//      (ajar.zs AmbushTick): the fights are counted, not fought.
+//      the door left on the stand, the wicket, the lane; then the last part, "The last bus" by the clock (third
+//      version, 2026-12-10, line 2 to the theatre: tools/map_return_square.py, tools/map_return_theatre.py; the model
+//      tools/puzzle28.py LastPart): the lane fenced at both ends, the bus across its south side, the five blinds that
+//      never run refuse with their words, doors 5 (LINE 5) and 2 (LINE 2) shut at 23.45 and saying when they run, the
+//      stop's clock says where it is set from, the brass door locked from the square; the way (L1, 18 moves): through
+//      VIOLET into the night room, the brass door locked from the stair too, the winder once (4.00), out through
+//      VIOLET's far side, VIOLET taken (fight 2, the square, counted), through line 5 to the station, VIOLET hung in
+//      frame 131, through it into the night room, the winder twice (4.30, 6.00), out through GREEN's far side into the
+//      property store, GREEN taken (fight 1, the theatre), the store's bolt drawn, through the foyer and LINE 2 back to
+//      door 2, line 5 to the station, the swap at frame 131 (fight 3, the station), through GREEN into the line office
+//      with VIOLET, VIOLET into the brass frame, out (levelExited). Under the autotest every ambusher is destroyed as it
+//      comes (ajar.zs AmbushTick): the fights are counted, not fought.
 //   10 the edges: the drop, the squeezes, the halt's lines by the clock, the shelter a secret, the stop switch, the
 //      shop's locked doors, nothing in the shop takes a door but F, YELLOW in 106 NOW and in 125 THEN, the gate's lever,
 //      the stand, the yard shut but for the wicket, the wicket held while anything lives in the shop or the yard THEN;
-//      then the last part's edges: line 5 holds at 23.45, the winder to 4.30, a monster kept by door 4's blind from both
-//      sides, VIOLET's far side refuses at 4.30 with the hour, door 4 neither passed nor taken from the bus at 4.30
-//      (posed by script), round to 23.10 and 23.30, the far side lets him through at 23.30 and 4.00, VIOLET taken
-//      first (fight 2), tried at every blind and every place of the station, GREEN not taken with VIOLET in hand, VIOLET
-//      back, GREEN taken (fight 1), tried at the station and every blind, the brass frame refuses GREEN, the swap, each
-//      fight once, through GREEN, VIOLET into the brass frame, out
+//      then the last part's edges: lines 5 and 2 hold at 23.45, GREEN's far side at 23.45 into the store, GREEN taken
+//      there (fight 1), the store's door bolted from the foyer (posed by script), opened from inside for good, LINE 2 from
+//      the theatre a dead end behind door 2's shut blind, GREEN hung back gives the way back to the office, the winder
+//      to 4.30, a monster kept by door 4's blind from both sides, VIOLET's far side refuses at 4.30 with the hour, door
+//      4 neither passed nor taken from the bus at 4.30 (posed by script), round by 6.00, 22.30, 23.10, 23.30, the far
+//      side lets him through at 23.30 and 4.00, VIOLET taken (fight 2), tried at every blind and door 2, nothing at the
+//      station takes it but frame 131 in the half hour, taken out of it (fight 3), hung again, through it, 4.30, 6.00,
+//      GREEN again, LINE 2 at 6.00, every blind and the station with GREEN, the brass frame refuses GREEN, VIOLET's far
+//      side to the station, the swap at frame 131, each fight once, through GREEN, VIOLET into the brass frame, out
 //   11 views (tools/smoke_MAP28_11.cfg shoots at 70 n)
 //   12 the last part's views (tools/smoke_MAP28_12.cfg): the square, the shelter, the stair, the line office, the night
-//      room, doors 4 and 5 at every hour of the clock, the station, the two fights' companies stood up (dormant); MAP22
-//      MODE 12 (map22.zs Views28) the same places in MAP22
+//      room, doors 2, 4 and 5 at every hour of the clock, the station and its frame 131, the theatre and the property
+//      store, the three fights' companies stood up (dormant); MAP22 MODE 12 (map22.zs Views28) the same places in MAP22
 // MAP28 MODE 3 (map28test.zs, the whole level) hands its walk on to MODE 9's at the low road's lower stretch: `whole`
 // is then set, the door is the one he carried down the low road (nothing is given by script), the checks are counted in
 // Map28Test, and at the lane three more: the clocked door on the stand, his hands empty, the bridge down at both times.
@@ -46,8 +52,10 @@
 // office x 2528..2704, y 1440..1504 (floor 64); the line office x 2704..2992, y 1440..1600 (the winder x 2800..2832 at y
 // 1600, the board x 2800..2928 at y 1436, GREEN's far side 223 at x 2992, y 1488..1552); the night room x 2480..2800, y
 // 1168..1424 (floor 64), VIOLET's far side (225) in its west wall and the brass frame in its east wall (frame 128), both
-// y 1264..1328; the station: MAP05's (x, y) at (5376 + x, 1728 + y), its mouth x 5728..5792 at y 1728, GREEN at (7076,
-// 2978).
+// y 1264..1328; the station: MAP05's (x, y) at (5376 + x, 1728 + y), its mouth x 5728..5792 at y 1728, frame 131 x
+// 5600..5664 at y 1728 (out south); the theatre: MAP03's (x, y) at (4224 + x, 832 + y), LINE 2's mouth x 3968..4032 at y
+// 1856, the property store x 4128..4576, y 2528..2912, its door x 4304..4400 at y 2512..2528, frame 132 with GREEN x
+// 4320..4384 at y 2912.
 
 class Map28DepotTest : EventHandler
 {
@@ -456,31 +464,48 @@ class Map28DepotTest : EventHandler
 	}
 
 	// === the last part, "The last bus" by the clock (MODE 9 and 3: the way; MODE 10: the edges) =========================
-	// (tools/map_return_square.py, second version, 2026-12-09; the model tools/puzzle28.py LastPart)
+	// (tools/map_return_square.py, third version, 2026-12-10: line 2 to the theatre; the model tools/puzzle28.py LastPart)
 	const NIGHT_LINE = "This line does not run at night.";
 	const LOCKED = "Locked for the night.";
 	const LINE5 = "Line 5. The first bus is at 4.00.";
+	const LINE2 = "Line 2. The first bus is at 6.00.";
+	const BOLTED = "Bolted on the other side.";
 	const STOP_WORDS = "The stop's clock is set from the line office,";
 	const HOME = 128;                  // the brass frame (map_return_square.BRASS_FRAME, THEN alone)
 	const DOOR4 = 127;
-	const D4X = 2240;                  // door 4's middle (LINE N4); door 5's (LINE 5)
+	const F131 = 131;                  // the station's frame, the property store's (THEN alone)
+	const F132 = 132;
+	const D4X = 2240;                  // door 4's middle (LINE N4); door 5's (LINE 5); door 2's (LINE 2)
 	const D5X = 2368;
+	const D2X = 1984;
 	const SX5 = 5376;                  // MAP05's station: its (0, 0) in NOW's coordinates (THEN y + T)
 	const SY5 = 1728;
+	const TX3 = 4224;                  // MAP03's theatre: its (0, 0) in NOW's coordinates (THEN y + T)
+	const TY3 = 832;
 	const LAMP4 = 2974;
 	const LAMP5 = 2975;
+	const LAMP2 = 2992;
+	const FIGHT3_ARG = 2995 * 16 + 1;  // the station's fight: ambush cause 63 on the long cause 2995 set to 1
 	AjarDoor green;
 	NightClock master, stopClk;
 	NightFixture winder;
-	int amb13, amb15;                  // ambushers at the start, by cause: 10 + GREEN, 10 + VIOLET
+	int amb13, amb15, amb3;            // ambushers at the start, by cause: 10 + GREEN (the theatre), 10 + VIOLET (the square),
+	                                   // the station's (63)
 	Vector2 S(double x, double y) { return (SX5 + x, SY5 + y + T); }
+	Vector2 Th(double x, double y) { return (TX3 + x, TY3 + y + T); }
 	bool InLane(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1536, 1920 + T, 2816, 2176 + T); }
 	bool InNightRoom(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2440, 1168 + T, 2800, 1424 + T); }     // (with the far side's recess)
 	bool InOffice(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2704, 1440 + T, 3060, 1600 + T); }
 	bool InStation(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 5100, 1690 + T, 7700, 3950 + T); }
+	bool InTheatre(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 3300, 1840 + T, 4600, 2930 + T); }
+	bool InStore(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 4128, 2528 + T, 4576, 2930 + T); }     // (with frame 132's recess)
+	bool InFoyer(Actor mo) { return InTheatre(mo) && mo.pos.y < 2512 + T; }
+	// behind door 2's blind: LINE 2's doorway's recess on the bus's side (y 1740..1804)
+	bool BehindBlindTwo(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, D2X - 40, 1736 + T, D2X + 40, 1830 + T); }
 	bool OnStrip(Actor mo, double x) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, x - 64, 1660 + T, x + 64, 1760 + T); }     // (or still in the door's mouth)
 	bool InDoor4() { return violet && violet.frame && violet.frame.args[0] == DOOR4; }
 	bool BrassOpen() { return CeilAt((2496, 1516 + T)) - FloorAt((2496, 1516 + T)) > 8; }
+	bool StoreOpen() { Vector2 p = Th(128, 1688); return CeilAt(p) - FloorAt(p) > 56; }
 	double Blind(double x) { return CeilAt((x, 1736 + T)) - FloorAt((x, 1736 + T)); }
 	bool BlindUp(double x) { return Blind(x) >= 90; }
 	bool BlindDown(double x) { return Blind(x) <= 2; }
@@ -492,7 +517,7 @@ class Map28DepotTest : EventHandler
 		while ((i = it.Next()) >= 0) res = res .. (res != "" ? "/" : "") .. TexMan.GetName(level.lines[i].sidedef[0].GetTexture(Side.mid));
 		return res;
 	}
-	// every piece of lamp 4's and lamp 5's lines on both boards (a lamp's pool may cut a line in two) shows `four`, `five`
+	// every piece of a lamp's lines on both boards (a lamp's pool may cut a line in two) shows `want`
 	bool LampIs(int id, string want)
 	{
 		Array<string> parts;
@@ -509,15 +534,23 @@ class Map28DepotTest : EventHandler
 		int n = 0;
 		let it = ThinkerIterator.Create("AjarAmbush");
 		AjarAmbush a;
-		while (a = AjarAmbush(it.Next())) if (a.args[0] == g) n++;
+		while (a = AjarAmbush(it.Next())) if (a.args[0] == g && (g != 63 || a.args[4] == FIGHT3_ARG)) n++;
 		return n;
+	}
+	// the station's fight is on cause 63 (h.ambushShown has no place for it): what has come is what no longer waits
+	int Came3() { return amb3 - Waiting(63); }
+	string Where3(AjarDoor d)
+	{
+		if (!d) return "none";
+		if (d.carried) return "carried";
+		return d.frame ? String.Format("in %d", d.frame.args[0]) : "leaning";
 	}
 	string VState()
 	{
-		return String.Format("%s: N4 %.0f, LINE 5 %.0f; door 4 holds %s, carried %s, GREEN %s; lamps %s %s; the brass door %s; fights %d of %d, %d of %d; said: %s",
-			AjarNight.HM(Hour()), Blind(D4X), Blind(D5X), h.FindFrame(DOOR4) && h.FindFrame(DOOR4).door ? h.FindFrame(DOOR4).door.Label() : "nothing",
-			Carried(), green ? (green.carried ? "carried" : green.frame ? String.Format("in %d", green.frame.args[0]) : "leaning") : "none",
-			Lamp(LAMP4), Lamp(LAMP5), BrassOpen() ? "OPEN" : "shut", Came(13), amb13, Came(15), amb15, h.said);
+		return String.Format("%s: N4 %.0f, LINE 5 %.0f, LINE 2 %.0f; door 4 holds %s, carried %s, VIOLET %s, GREEN %s; lamps %s %s %s; the brass door %s, the store's door %s; fights %d of %d, %d of %d, %d of %d (cause 2995 %d); said: %s",
+			AjarNight.HM(Hour()), Blind(D4X), Blind(D5X), Blind(D2X), h.FindFrame(DOOR4) && h.FindFrame(DOOR4).door ? h.FindFrame(DOOR4).door.Label() : "nothing",
+			Carried(), Where3(violet), Where3(green), Lamp(LAMP4), Lamp(LAMP5), Lamp(LAMP2), BrassOpen() ? "OPEN" : "shut", StoreOpen() ? "OPEN" : "shut",
+			Came(13), amb13, Came(15), amb15, Came3(), amb3, md.fight3, h.said);
 	}
 	void LastFind()
 	{
@@ -532,17 +565,19 @@ class Map28DepotTest : EventHandler
 		for (int i = 0; i < nh.fixtures.Size(); i++) if (nh.fixtures[i].tid == 2970) winder = nh.fixtures[i];
 		amb13 = Waiting(13);
 		amb15 = Waiting(15);
+		amb3 = Waiting(63);
 	}
 	// a blind of the bus that never runs at night: its USE from the lane (the north face) or the strip before the south face
 	void BlindUse(Actor mo, double x, bool north) { Pose(mo, x, (north ? 1900 : 1700) + T, north ? 270 : 90); UseAt(mo, north ? 270 : 90); }
 	double DoorX(int n) { return n <= 6 ? 1856 + 128 * (n - 1) : n == 7 ? 2368 : 1984; }
 	int blindN;
-	static const int BLIND_ORDER[] = { 8, 7, 6, 3, 2, 1 };
-	// the six blinds that never run, one every 6 tics (a pose apart): each must say NIGHT_LINE and leave the door d (none:
+	static const int BLIND_ORDER[] = { 8, 7, 6, 3, 1 };     // (door 2 runs since the third version: LINE 2)
+	const BLINDS = 5;
+	// the five blinds that never run, one every 6 tics (a pose apart): each must say NIGHT_LINE and leave the door d (none:
 	// empty hands) in hand
 	bool AllBlinds(Actor mo, AjarDoor d)
 	{
-		if (blindN >= 6 * 2) return true;
+		if (blindN >= BLINDS * 2) return true;
 		int n = BLIND_ORDER[blindN / 2];
 		if (blindN % 2 == 0) { if ((tic - stepAt) % 6 == 1) { BlindUse(mo, DoorX(n), n >= 7); blindN++; } }
 		else if ((tic - stepAt) % 6 == 4)
@@ -558,7 +593,7 @@ class Map28DepotTest : EventHandler
 	bool Blinds(Actor mo, AjarDoor d, string name)
 	{
 		if (!AllBlinds(mo, d)) return false;
-		Check(name, blindsTried == 6 && blindsSaid == 6, String.Format("%d of %d", blindsSaid, blindsTried));
+		Check(name, blindsTried == BLINDS && blindsSaid == BLINDS, String.Format("%d of %d", blindsSaid, blindsTried));
 		blindN = blindsSaid = blindsTried = 0;
 		return true;
 	}
@@ -617,28 +652,33 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, (2560, 1380 + T))) Next();
 		if (St() && W(mo, (2560, 1456 + T))) Next();
 	}
-	// the station: from line 5's mouth to GREEN on the far platform, and back (round the concourse's benches, through
-	// the turnstile)
-	void ToGreen(Actor mo)
+	// from the winder (or the office) out through GREEN's far side (223, the office's east wall): where GREEN hangs
+	void ToGreensFarSide(Actor mo)
 	{
-		if (St() && W(mo, S(448, 100))) Next();
-		if (St() && W(mo, S(448, 1150))) Next();
-		if (St() && W(mo, S(560, 1152))) Next();
-		if (St() && W(mo, S(1000, 1152))) Next();
-		if (St() && W(mo, S(1640, 1250), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && W(mo, (2900, 1520 + T))) Next();
 	}
-	void BackToLine5(Actor mo)
+	// at the station, from line 5's mouth (or the frame's) to the station's frame 131 (the vestibule's south wall, MAP05's
+	// x 224..288), facing it; then `use`
+	void To131(Actor mo)
 	{
-		if (St() && W(mo, S(1000, 1152))) Next();
-		if (St() && W(mo, S(560, 1152))) Next();
-		if (St() && W(mo, S(448, 1150))) Next();
-		if (St() && W(mo, S(448, 100))) Next();
-		if (St() && W(mo, S(384, 60), 6)) Next();
+		if (St() && W(mo, S(384, 90))) Next();
+		if (St() && W(mo, S(256, 90))) Next();
+		if (St() && W(mo, S(256, 40), 6)) { UseAt(mo, 270); Next(); }
+	}
+	// in the theatre: from the store's door (the foyer's side) to LINE 2's mouth (the foyer's south wall, MAP03's x
+	// -256..-192), round the playbill stands, and through it (onto door 2's strip, or behind its blind)
+	void ToLineTwo(Actor mo)
+	{
+		if (St() && W(mo, Th(128, 1640))) Next();
+		if (St() && W(mo, Th(128, 1350))) Next();
+		if (St() && W(mo, Th(-224, 1350))) Next();
+		if (St() && W(mo, Th(-224, 1100), 6)) Next();
 	}
 	bool Fight(int g, int n, string name)
 	{
-		if (Came(g) < n && !Waited(420)) return false;
-		Check(name, Came(g) == n && n > 0 && Waiting(g) == 0, VState());
+		int came = g == 63 ? Came3() : Came(g);
+		if (came < n && !Waited(420)) return false;
+		Check(name, came == n && n > 0 && Waiting(g) == 0 && (g != 63 || md.fight3), VState());
 		return true;
 	}
 
@@ -647,9 +687,11 @@ class Map28DepotTest : EventHandler
 		if (St())
 		{
 			LastFind();
-			Check("lastPartBuilt", InDoor4() && F(DOOR4) && L(225) && L(223) && F(HOME) && L(199) && L(299) && green && !green.frame
-				&& master && stopClk && stopClk.driver == master && winder && amb13 > 0 && amb15 > 0, VState());
-			Check("theStopAtAQuarterToMidnight", Hour() == 1425 && BlindUp(D4X) && BlindDown(D5X) && Lamps("AJR45", "AJR50"), VState());
+			Check("lastPartBuilt", InDoor4() && F(DOOR4) && L(225) && L(223) && F(HOME) && L(199) && L(299) && L(200) && L(300)
+				&& F(F131) && !F(F131).door && F(F132) && green && green.frame == F(F132)
+				&& master && stopClk && stopClk.driver == master && winder && amb13 > 0 && amb15 > 0 && amb3 > 0, VState());
+			Check("theStopAtAQuarterToMidnight", Hour() == 1425 && BlindUp(D4X) && BlindDown(D5X) && BlindDown(D2X) && Lamps("AJR45", "AJR50")
+				&& LampIs(LAMP2, "AJR20") && !StoreOpen(), VState());
 			Next();
 		}
 		// the lane: fenced at both ends
@@ -679,7 +721,7 @@ class Map28DepotTest : EventHandler
 			blindN = blindsSaid = blindsTried = 0;
 			Next();
 		}
-		// the six blinds that never run at night: their words (posed at each)
+		// the five blinds that never run at night: their words (posed at each)
 		if (St() && Blinds(mo, null, "everyNightBlindRefuses")) { Pose(mo, 2700, 2000 + T, 270); Next(); }
 		// round the bus's east end; door 5 at a quarter to midnight: its blind holds and says when the line runs
 		if (St() && W(mo, (2700, 1800 + T))) Next();
@@ -691,7 +733,16 @@ class Map28DepotTest : EventHandler
 			Check("lineFiveIsShutAtAQuarterToMidnight", OnStrip(mo, D5X) && BlindDown(D5X) && Said(LINE5), Where(mo) .. "; " .. VState());
 			Next();
 		}
+		// door 2 (LINE 2) too: its blind holds and says when the line runs
+		if (St() && W(mo, (D2X, 1700 + T), 6)) { Pose(mo, D2X, 1700 + T, 90); Next(); }
+		if (St() && Run(mo, 90, 30, WALKKEY)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(4))
+		{
+			Check("lineTwoIsShutAtAQuarterToMidnight", OnStrip(mo, D2X) && BlindDown(D2X) && Said(LINE2), Where(mo) .. "; " .. VState());
+			Next();
+		}
 		// the stop's clock: where it is set from; the brass door from the square: locked for the night
+		if (St() && W(mo, (2300, 1660 + T))) Next();
 		if (St() && W(mo, (2500, 1640 + T))) Next();
 		if (St() && W(mo, (2576, 1545 + T), 6)) { UseAt(mo, 270); Next(); }
 		if (St() && Waited(4))
@@ -723,11 +774,11 @@ class Map28DepotTest : EventHandler
 			Next();
 		}
 		if (St() && W(mo, (2496, 1460 + T))) Next();
-		// 2. the winder once: 4.00, LINE 5 opens, N4 still runs
+		// 2. the winder once: 4.00, LINE 5 opens, N4 still runs, LINE 2 not yet
 		ToWinder(mo);
 		if (St() && Wind(mo, 240, "LINE 5 opens", "woundTo400LineFiveOpens"))
 		{
-			Check("at400BothLinesRun", BlindUp(D4X) && BlindUp(D5X) && Lamps("AJR45", "AJR57") && InOffice(mo), VState());
+			Check("at400BothLinesRun", BlindUp(D4X) && BlindUp(D5X) && BlindDown(D2X) && Lamps("AJR45", "AJR57") && LampIs(LAMP2, "AJR20") && InOffice(mo), VState());
 			Next();
 		}
 		// 3. out through VIOLET's far side onto the bus
@@ -737,38 +788,90 @@ class Map28DepotTest : EventHandler
 			Check("outThroughVioletsFarSide", OnStrip(mo, D4X) && !h.carried && InDoor4(), Where(mo) .. "; " .. VState());
 			Next();
 		}
-		// 4. through door 5 to the station
-		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
-		if (St() && X(mo, (D5X, 1800 + T)))
-		{
-			Check("lineFiveToTheStation", InStation(mo) && !h.carried, Where(mo));
-			Next();
-		}
-		// GREEN on the far platform: fight 1
-		ToGreen(mo);
-		if (St() && Waited(4))
-		{
-			Check("greenTaken", h.carried == green && green.carried, VState());
-			Next();
-		}
-		if (St() && Fight(13, amb13, "fightOneCameWithGreen")) Next();
-		// back through line 5 with GREEN
-		BackToLine5(mo);
-		if (St() && X(mo, S(384, -60)))
-		{
-			Check("backThroughLineFiveWithGreen", OnStrip(mo, D5X) && h.carried == green, Where(mo) .. "; " .. VState());
-			Next();
-		}
-		// 5. the swap at door 4: GREEN hung, VIOLET in hand, lamp 4 green: fight 2
+		// 4. VIOLET taken down from door 4 (the square's fight comes)
 		if (St() && W(mo, (D4X, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
-		if (St() && Waited(10))
+		if (St() && Waited(12))
 		{
-			Check("greenSwappedIntoDoorFour", green.frame == F(DOOR4) && h.carried == violet && !violet.frame && Lamps("AJR43", "AJR57"), VState());
+			Check("violetTakenOffDoorFour", h.carried == violet && !violet.frame && Lamps("AJR47", "AJR57"), VState());
 			Next();
 		}
 		if (St() && Fight(15, amb15, "fightTwoCameWithViolet")) Next();
-		// 6. through GREEN into the office with VIOLET; up into the night room; VIOLET into the brass frame
-		if (St() && X(mo, (D4X, 1800 + T)))
+		// 5. through door 5 to the station with VIOLET
+		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
+		if (St() && X(mo, (D5X, 1800 + T)))
+		{
+			Check("violetToTheStationByLineFive", InStation(mo) && h.carried == violet, Where(mo) .. "; " .. VState());
+			Next();
+		}
+		// 6. VIOLET hung in the station's frame 131 (no fight yet)
+		To131(mo);
+		if (St() && Waited(10))
+		{
+			Check("violetHungInTheStationsFrame", violet.frame == F(F131) && !h.carried && Came3() == 0 && !md.fight3, VState());
+			Next();
+		}
+		// 7. through VIOLET in frame 131 into the night room
+		if (St() && X(mo, S(256, -60)))
+		{
+			Check("throughVioletAtTheStationIntoTheNightRoom", InNightRoom(mo) && mo.pos.x < 2560 && !h.carried, Where(mo) .. "; " .. VState());
+			Next();
+		}
+		// 8, 9. the winder twice: 4.30 (LINE N4 shuts), 6.00 (LINE 2 opens)
+		ToHall(mo);
+		ToWinder(mo);
+		if (St() && Wind(mo, 270, "LINE N4 shuts", "woundTo430LineN4Shuts")) Next();
+		if (St() && Wind(mo, 360, "LINE 2 opens", "woundTo600LineTwoOpens"))
+		{
+			Check("at600LineTwoRuns", BlindDown(D4X) && BlindUp(D5X) && BlindUp(D2X) && Lamps("AJR40", "AJR57") && LampIs(LAMP2, "AJR27"), VState());
+			Next();
+		}
+		// 10. out through GREEN's far side: into the property store, where GREEN hangs
+		ToGreensFarSide(mo);
+		if (St() && X(mo, (3100, 1520 + T)))
+		{
+			Check("throughGreensFarSideIntoTheStore", InStore(mo) && !h.carried && green.frame == F(F132), Where(mo) .. "; " .. VState());
+			Next();
+		}
+		// 11. GREEN taken down from frame 132: the theatre's fight
+		if (St() && W(mo, Th(128, 2020), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(10))
+		{
+			Check("greenTakenDownInTheStore", h.carried == green && !green.frame, VState());
+			Next();
+		}
+		if (St() && Fight(13, amb13, "fightOneCameInTheTheatre")) Next();
+		// 12. the store's bolt drawn from inside: its door opens for good
+		if (St() && W(mo, Th(128, 1730), 6)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(50))
+		{
+			Check("theStoreDoorOpensFromInside", StoreOpen() && h.carried == green, VState());
+			Next();
+		}
+		// 13, 14. into the foyer with GREEN, back through LINE 2 to door 2
+		ToLineTwo(mo);
+		if (St() && X(mo, Th(-224, 960)))
+		{
+			Check("backThroughLineTwoWithGreen", OnStrip(mo, D2X) && h.carried == green, Where(mo) .. "; " .. VState());
+			Next();
+		}
+		// 15. through door 5 to the station with GREEN
+		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
+		if (St() && X(mo, (D5X, 1800 + T)))
+		{
+			Check("greenToTheStationByLineFive", InStation(mo) && h.carried == green, Where(mo) .. "; " .. VState());
+			Next();
+		}
+		// 16. the swap at frame 131: GREEN hung, VIOLET in hand: the station's fight
+		To131(mo);
+		if (St() && Waited(10))
+		{
+			Check("greenSwappedIntoTheStationsFrame", green.frame == F(F131) && h.carried == violet && !violet.frame, VState());
+			Next();
+		}
+		if (St() && Fight(63, amb3, "fightThreeCameAtTheSwap")) Next();
+		// 17. through GREEN in frame 131 into the line office with VIOLET; up into the night room; VIOLET into the brass frame
+		if (St() && W(mo, S(256, 40), 6)) Next();
+		if (St() && X(mo, S(256, -60)))
 		{
 			Check("throughGreenIntoTheOffice", InOffice(mo) && h.carried == violet, Where(mo) .. "; " .. VState());
 			Next();
@@ -803,7 +906,7 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, (2700, 2000 + T))) Next();
 		if (St() && W(mo, (2700, 1800 + T))) Next();
 		if (St() && W(mo, (2700, 1700 + T))) Next();
-		// at 23.45 line 5's blind holds and speaks
+		// at 23.45 line 5's blind holds and speaks; line 2's too
 		if (St() && W(mo, (D5X, 1700 + T), 6)) { Pose(mo, D5X, 1700 + T, 90); Next(); }     // (stopped dead: no slide past the door)
 		if (St() && Run(mo, 90, 30, WALKKEY)) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(4))
@@ -811,15 +914,59 @@ class Map28DepotTest : EventHandler
 			Check("lineFiveHoldsAtAQuarterToMidnight", OnStrip(mo, D5X) && BlindDown(D5X) && Said(LINE5) && Hour() == 1425, Where(mo) .. "; " .. VState());
 			Next();
 		}
-		// into the night room through VIOLET, to the office; the winder twice: 4.00, 4.30 (N4 shuts)
+		if (St() && W(mo, (D2X, 1700 + T), 6)) { Pose(mo, D2X, 1700 + T, 90); Next(); }
+		if (St() && Run(mo, 90, 30, WALKKEY)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(4))
+		{
+			Check("lineTwoHoldsAtAQuarterToMidnight", OnStrip(mo, D2X) && BlindDown(D2X) && Said(LINE2) && Hour() == 1425, Where(mo) .. "; " .. VState());
+			Next();
+		}
+		// into the night room through VIOLET; to the office, out through GREEN's far side at 23.45: the property store
 		if (St() && W(mo, (D4X, 1700 + T), 6)) Next();
 		if (St() && X(mo, (D4X, 1800 + T))) { Check("edgesThroughViolet", InNightRoom(mo), Where(mo)); Next(); }
 		ToHall(mo);
+		if (St() && W(mo, (2660, 1472 + T))) Next();
+		if (St() && W(mo, (2760, 1500 + T))) Next();
+		ToGreensFarSide(mo);
+		if (St() && X(mo, (3100, 1520 + T)))
+		{
+			Check("greensFarSideLeadsIntoTheStoreAt2345", InStore(mo) && Hour() == 1425 && !h.carried && green.frame == F(F132), Where(mo) .. "; " .. VState());
+			Next();
+		}
+		// GREEN taken down at 23.45: the theatre's fight comes
+		if (St() && W(mo, Th(128, 2020), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(10)) { Check("greenTakenInTheStoreAt2345", h.carried == green && !green.frame, VState()); Next(); }
+		if (St() && Fight(13, amb13, "fightOneComesWhenGreenIsFirstTaken")) Next();
+		// (by script) the store's door from the foyer: bolted, and it says so
+		if (St()) { Vector2 p = Th(128, 1640); Pose(mo, p.x, p.y, 90); UseAt(mo, 90); Next(); }
+		if (St() && Waited(4)) { Check("theStoreDoorIsBoltedFromTheFoyer", Said(BOLTED) && !StoreOpen() && InFoyer(mo), Where(mo) .. "; " .. VState()); Next(); }
+		if (St() && Run(mo, 90, 30, WALKKEY)) { Check("theStoreDoorHoldsFromTheFoyer", !StoreOpen() && InFoyer(mo), Where(mo) .. "; " .. VState()); Next(); }
+		// (by script) back in the store: USE from inside draws the bolt, for good
+		if (St()) { Vector2 p = Th(128, 1730); Pose(mo, p.x, p.y, 270); UseAt(mo, 270); Next(); }
+		if (St() && Waited(50)) { Check("theStoreDoorOpensFromInside", StoreOpen() && InStore(mo), VState()); Next(); }
+		// the theatre a dead end while LINE 2 does not run: through its mouth he stands behind door 2's shut blind
+		ToLineTwo(mo);
+		if (St() && X(mo, Th(-224, 960)))
+		{
+			Check("lineTwoFromTheTheatreEndsAtTheShutBlind", BehindBlindTwo(mo) && BlindDown(D2X) && h.carried == green, Where(mo) .. "; " .. VState());
+			Next();
+		}
+		if (St() && Run(mo, 270, 30, WALKKEY)) { Check("theShutBlindHoldsHimBehindIt", BehindBlindTwo(mo), Where(mo)); Next(); }
+		if (St() && X(mo, (D2X, 1900 + T))) { Check("backIntoTheTheatreFromTheShutLine", InFoyer(mo) && h.carried == green, Where(mo)); Next(); }
+		// GREEN hung back in frame 132: the way back, through GREEN into the office
+		if (St() && W(mo, Th(-224, 1350))) Next();
+		if (St() && W(mo, Th(128, 1350))) Next();
+		if (St() && W(mo, Th(128, 1640))) Next();
+		if (St() && W(mo, Th(128, 1760))) { Check("theStoreDoorStaysOpen", StoreOpen(), VState()); Next(); }
+		if (St() && W(mo, Th(128, 2020), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(10)) { Check("greenHungBackInTheStoresFrame", green.frame == F(F132) && !h.carried, VState()); Next(); }
+		if (St() && X(mo, Th(128, 2140))) { Check("throughGreenFromTheStoreIntoTheOffice", InOffice(mo) && !h.carried, Where(mo) .. "; " .. VState()); Next(); }
+		// the winder twice: 4.00, 4.30 (N4 shuts)
 		ToWinder(mo);
 		if (St() && Wind(mo, 240, "LINE 5 opens", "edgesWoundTo400")) Next();
 		if (St() && Wind(mo, 270, "LINE N4 shuts", "woundTo430LineN4Shuts"))
 		{
-			Check("at430DoorFourIsShut", BlindDown(D4X) && BlindUp(D5X) && Lamps("AJR40", "AJR57"), VState());
+			Check("at430DoorFourIsShut", BlindDown(D4X) && BlindUp(D5X) && BlindDown(D2X) && Lamps("AJR40", "AJR57") && LampIs(LAMP2, "AJR20"), VState());
 			Next();
 		}
 		// a monster at door 4's blind while it is down: from the bus side, and from VIOLET's far side
@@ -854,13 +1001,24 @@ class Map28DepotTest : EventHandler
 			Pose(mo, 2520, 1296 + T, 90);
 			Next();
 		}
-		// round the clock: 23.10 (LINE 5 shuts), 23.30 (N4 opens); the far side lets him through; back in
+		// round the clock: 6.00 (LINE 2 opens), 22.30 (LINE 2 shuts), 23.10 (LINE 5 shuts), 23.30 (N4 opens); the far side
+		// lets him through; back in
 		ToHall(mo);
 		ToWinder(mo);
+		if (St() && Wind(mo, 360, "LINE 2 opens", "woundTo600"))
+		{
+			Check("at600LineTwoRuns", BlindDown(D4X) && BlindUp(D5X) && BlindUp(D2X) && Lamps("AJR40", "AJR57") && LampIs(LAMP2, "AJR27"), VState());
+			Next();
+		}
+		if (St() && Wind(mo, 1350, "LINE 2 shuts", "woundTo2230"))
+		{
+			Check("at2230LineTwoShuts", BlindDown(D4X) && BlindUp(D5X) && BlindDown(D2X) && LampIs(LAMP2, "AJR20"), VState());
+			Next();
+		}
 		if (St() && Wind(mo, 1390, "LINE 5 shuts", "woundTo2310")) Next();
 		if (St() && Wind(mo, 1410, "LINE N4 opens", "woundTo2330"))
 		{
-			Check("at2330DoorFourRunsAlone", BlindUp(D4X) && BlindDown(D5X) && Lamps("AJR45", "AJR50"), VState());
+			Check("at2330DoorFourRunsAlone", BlindUp(D4X) && BlindDown(D5X) && BlindDown(D2X) && Lamps("AJR45", "AJR50"), VState());
 			Next();
 		}
 		ToNightWest(mo);
@@ -872,37 +1030,50 @@ class Map28DepotTest : EventHandler
 		if (St() && Wind(mo, 240, "LINE 5 opens", "woundRoundTo400")) Next();
 		ToNightWest(mo);
 		if (St() && X(mo, (2400, 1296 + T))) { Check("violetsFarSideLetsHimThroughAt400", OnStrip(mo, D4X), Where(mo)); Next(); }
-		// VIOLET taken off door 4 (fight 2 comes now: VIOLET first taken), tried at every blind, carried to the station
+		// VIOLET taken off door 4 (fight 2 comes now: VIOLET first taken), tried at every blind, door 2's included
 		if (St() && W(mo, (D4X, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(12)) { Check("violetTakenOffTheBus", h.carried == violet && !violet.frame && Lamps("AJR47", "AJR57"), VState()); Next(); }
 		if (St() && Blinds(mo, violet, "noBlindTakesViolet")) Next();
 		if (St() && Fight(15, amb15, "fightTwoComesWhenVioletIsFirstTaken")) Next();
+		if (St()) { Pose(mo, D2X, 1700 + T, 90); Next(); }
+		if (St() && Run(mo, 90, 30, WALKKEY)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(4)) { Check("lineTwoHoldsVioletAt400", OnStrip(mo, D2X) && BlindDown(D2X) && Said(LINE2) && h.carried == violet, Where(mo) .. "; " .. VState()); Next(); }
+		// to the station; nothing there takes VIOLET but frame 131, which takes it in the half hour (no fight yet)
 		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
 		if (St() && X(mo, (D5X, 1800 + T))) { Check("violetToTheStation", InStation(mo) && h.carried == violet, Where(mo)); Next(); }
 		if (St() && StationUses(mo, violet, "nothingAtTheStationTakesViolet")) Next();
-		// GREEN cannot be taken with VIOLET in hand: no swap with a leaning door (ajar.zs TakeLeaning)
-		if (St()) { Vector2 p = S(1640, 1250); Pose(mo, p.x, p.y, 0); UseAt(mo, 0); Next(); }
-		if (St() && Waited(4))
+		if (St()) { Vector2 p = S(256, 40); Pose(mo, p.x, p.y, 270); UseAt(mo, 270); Next(); }
+		if (St() && Waited(10))
 		{
-			Check("greenIsNotTakenWithVioletInHand", Said("You can only carry one door.") && h.carried == violet && !green.carried && !green.frame, VState());
+			Check("theStationsFrameTakesVioletInTheHalfHour", violet.frame == F(F131) && !h.carried && Hour() == 240 && Came3() == 0 && !md.fight3, VState());
 			Next();
 		}
-		// VIOLET back to door 4; GREEN taken (fight 1), tried at the station's places and every blind
-		if (St()) { Vector2 p = S(384, 60); Pose(mo, p.x, p.y, 270); Next(); }
-		if (St() && X(mo, S(384, -60))) { Check("violetBackFromTheStation", OnStrip(mo, D5X) && h.carried == violet, Where(mo)); Next(); }
-		if (St() && W(mo, (D4X, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
-		if (St() && Waited(12)) { Check("violetHungBackInDoorFour", InDoor4() && !h.carried && Lamps("AJR45", "AJR57"), VState()); Next(); }
+		// taken out of it again: the station's fight comes (VIOLET first taken out of frame 131); hung again
+		if (St()) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(10)) { Check("violetTakenOutOfTheStationsFrame", h.carried == violet && !violet.frame, VState()); Next(); }
+		if (St() && Fight(63, amb3, "fightThreeComesWhenVioletIsFirstTakenOutOfFrame131")) Next();
+		if (St()) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(10)) { Check("violetHungAgainInTheStationsFrame", violet.frame == F(F131) && !h.carried, VState()); Next(); }
+		// through VIOLET there into the night room; the winder: 4.30, 6.00
+		if (St() && X(mo, S(256, -60))) { Check("edgesThroughVioletAtTheStation", InNightRoom(mo) && !h.carried, Where(mo)); Next(); }
+		ToHall(mo);
+		ToWinder(mo);
+		if (St() && Wind(mo, 270, "LINE N4 shuts", "edgesWoundTo430")) Next();
+		if (St() && Wind(mo, 360, "LINE 2 opens", "edgesWoundTo600")) Next();
+		// GREEN again (the theatre's fight does not come again), out through the open store, LINE 2 to door 2 at 6.00
+		ToGreensFarSide(mo);
+		if (St() && X(mo, (3100, 1520 + T))) { Check("greensFarSideLeadsIntoTheStoreAt600", InStore(mo), Where(mo)); Next(); }
+		if (St() && W(mo, Th(128, 2020), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(10)) { Check("greenTakenAgain", h.carried == green && !green.frame, VState()); Next(); }
+		ToLineTwo(mo);
+		if (St() && X(mo, Th(-224, 960))) { Check("lineTwoRunsAt600", OnStrip(mo, D2X) && h.carried == green, Where(mo) .. "; " .. VState()); Next(); }
+		if (St() && Blinds(mo, green, "noBlindTakesGreen")) Next();
 		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
-		if (St() && X(mo, (D5X, 1800 + T))) Next();
-		if (St()) { Vector2 p = S(1640, 1250); Pose(mo, p.x, p.y, 0); UseAt(mo, 0); Next(); }
-		if (St() && Waited(4)) { Check("greenTakenAtLast", h.carried == green, VState()); Next(); }
-		if (St() && Fight(13, amb13, "fightOneComesWhenGreenIsTaken")) Next();
+		if (St() && X(mo, (D5X, 1800 + T))) { Check("greenToTheStation", InStation(mo) && h.carried == green, Where(mo)); Next(); }
 		if (St() && StationUses(mo, green, "nothingAtTheStationTakesGreen")) Next();
-		if (St()) { Vector2 p = S(384, 60); Pose(mo, p.x, p.y, 270); Next(); }
-		if (St() && X(mo, S(384, -60))) Next();
-		if (St() && Blinds(mo, green, "noBlindTakesGreen")) { Pose(mo, D4X, 1700 + T, 90); Next(); }
-		// with GREEN through VIOLET into the night room: the brass frame refuses GREEN
-		if (St() && X(mo, (D4X, 1800 + T))) { Check("greenThroughViolet", InNightRoom(mo) && h.carried == green, Where(mo)); Next(); }
+		// with GREEN through VIOLET in frame 131 into the night room: the brass frame refuses GREEN
+		if (St()) { Vector2 p = S(256, 60); Pose(mo, p.x, p.y, 270); Next(); }
+		if (St() && X(mo, S(256, -60))) { Check("greenThroughVioletAtTheStation", InNightRoom(mo) && h.carried == green, Where(mo)); Next(); }
 		if (St() && W(mo, (2700, 1296 + T))) Next();
 		if (St() && W(mo, (2770, 1296 + T), 6)) { UseAt(mo, 0); Next(); }
 		if (St() && Waited(4))
@@ -910,17 +1081,18 @@ class Map28DepotTest : EventHandler
 			Check("theBrassFrameRefusesGreen", Said("The brass frame takes one door only") && h.carried == green && !F(HOME).door, VState());
 			Next();
 		}
-		// out with GREEN through VIOLET's far side, the swap; neither fight comes again; through GREEN with VIOLET, out
+		// out through VIOLET's far side: to the station, where VIOLET hangs (the far side's guard is door 4's alone)
 		if (St() && W(mo, (2520, 1296 + T), 6)) Next();
-		if (St() && X(mo, (2400, 1296 + T))) Next();
-		if (St() && W(mo, (D4X, 1700 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && X(mo, (2400, 1296 + T))) { Check("violetsFarSideLeadsToTheStation", InStation(mo) && h.carried == green, Where(mo)); Next(); }
+		// the swap at frame 131; no fight comes again; through GREEN with VIOLET, out
+		if (St() && W(mo, S(256, 40), 6)) { UseAt(mo, 270); Next(); }
 		if (St() && Waited(200))
 		{
-			Check("theSwapAtDoorFour", green.frame == F(DOOR4) && h.carried == violet && Lamps("AJR43", "AJR57"), VState());
-			Check("eachFightComesOnce", Came(13) == amb13 && Came(15) == amb15 && Waiting(13) == 0 && Waiting(15) == 0, VState());
+			Check("theSwapAtTheStationsFrame", green.frame == F(F131) && h.carried == violet, VState());
+			Check("eachFightComesOnce", Came(13) == amb13 && Came(15) == amb15 && Came3() == amb3 && Waiting(13) == 0 && Waiting(15) == 0 && Waiting(63) == 0, VState());
 			Next();
 		}
-		if (St() && X(mo, (D4X, 1800 + T))) { Check("edgesThroughGreenIntoTheOffice", InOffice(mo) && h.carried == violet, Where(mo)); Next(); }
+		if (St() && X(mo, S(256, -60))) { Check("edgesThroughGreenIntoTheOffice", InOffice(mo) && h.carried == violet, Where(mo)); Next(); }
 		LastUp(mo);
 	}
 
@@ -1420,6 +1592,10 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, door 5 close: its plate and its blind", (2368, 1676 + T), 90, -8);
 		if (Seg(69)) {}
+		if (At()) View(mo, "THEN 23.45, door 2 close: LINE 2's plate (ТЕАТР 6.00-22.30) and its blind", (D2X, 1676 + T), 90, -8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN 23.45, doors 2 to 5 from the square: LINE 2 down, N4 up with VIOLET, LINE 5 down", (2176, 1480 + T), 90, -3);
+		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the shelter: the timetable, the stop's clock, the brass door", (2560, 1640 + T), 270);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the timetable close: all eight lines, readable", (2656, 1606 + T), 270, -10);
@@ -1462,6 +1638,18 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN 4.30, VIOLET's far side from the night room", (2560, 1296 + T), 180);
 		if (Seg(69)) {}
+		if (At()) { Wound(mo); View(mo, "THEN 6.00, doors 2 to 5 from the square: LINE 2 up, N4 down, LINE 5 up", (2176, 1480 + T), 90, -3); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN 6.00, door 2 close: its blind up, LINE 2's doorway behind it", (D2X, 1676 + T), 90, -4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN 6.00, the office's route board: lamps 2 and 5 lit", (2864, 1540 + T), 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN 6.00, the stop's post", (2300, 1580 + T), 315, -6);
+		if (Seg(69)) {}
+		if (At()) { Wound(mo); View(mo, "THEN 22.30, doors 2 to 5 from the square: LINE 2 down again, LINE 5 up", (2176, 1480 + T), 90, -3); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN 22.30, the stop's post", (2300, 1580 + T), 315, -6);
+		if (Seg(69)) {}
 		if (At()) { Wound(mo); View(mo, "THEN 23.10, doors 4 and 5: both down", (2304, 1590 + T), 90, -4); }
 		if (Seg(69)) {}
 		if (At()) { Wound(mo); View(mo, "THEN 23.30, doors 4 and 5: N4 up, LINE 5 down", (2304, 1590 + T), 90, -4); }
@@ -1474,21 +1662,49 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the station: platform 1 and the tracks from the concourse", S(470, 700), 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the station: GREEN as first seen, from the turnstile", S(560, 1152), 0);
+		if (At()) View(mo, "THEN, the station: frame 131 and line 5's mouth, as he turns from the mouth", S(420, 150), 240, 4);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the station: GREEN close", S(1500, 1180), 25);
+		if (At()) View(mo, "THEN, the station: frame 131 close, its lamp", S(256, 100), 270, 4);
 		if (Seg(69)) {}
-		if (At()) { StandUp(13); View(mo, "fight 1: the far platform's company, from the turnstile", S(560, 1152), 0); }
+		if (At()) View(mo, "THEN, the theatre: the foyer from LINE 2's mouth", Th(-224, 1060), 90);
 		if (Seg(69)) {}
-		if (At()) View(mo, "fight 1: the tracks, from the far platform", S(1300, 1060), 180, 10);
+		if (At()) View(mo, "THEN, the theatre: LINE 2's mouth and the auditorium's doors from the foyer", Th(-100, 1360), 280);
 		if (Seg(69)) {}
-		if (At()) View(mo, "fight 1: the concourse's second waves, from the turnstile", S(500, 1152), 240);
+		if (At()) View(mo, "THEN, the theatre: the foyer west, the playbill stands, the cloakroom's door", Th(0, 1350), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the theatre: a playbill stand close", Th(-400, 1290), 270, 6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the theatre: the auditorium's doors, locked for the night", Th(128, 1150), 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the theatre: the store's door from the foyer, bolted", Th(128, 1450), 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the theatre: the cloakroom", Th(-860, 1228), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the property store from its door: GREEN in frame 132", Th(128, 1730), 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the property store: GREEN close", Th(128, 1960), 90, 4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the property store: the prop shelves and the hampers", Th(260, 1950), 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the property store: the costume rails", Th(60, 1800), 20);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the property store as he comes out of frame 132: the door, the flats", Th(128, 2060), 270);
+		if (Seg(69)) {}
+		if (At()) { StandUp(13); View(mo, "fight 1, the theatre: the foyer from the store's door", Th(128, 1660), 250); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "fight 1, the theatre: the foyer from LINE 2's mouth", Th(-224, 1060), 70);
+		if (Seg(69)) {}
+		if (At()) { StandUp(63); View(mo, "fight 3, the station: the concourse from frame 131", S(256, 60), 80); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "fight 3, the station: platform 1 and the tracks from the concourse", S(470, 700), 0);
 		if (Seg(69)) {}
 		if (At()) { StandUp(15); View(mo, "fight 2: the square's company, from door 4", (D4X + 50, 1660 + T), 245); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "fight 2: the square from the museum's side", (1700, 1500 + T), 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "fight 2: the lane's company, from its east end", (2700, 2048 + T), 180);
+		if (Seg(69)) {}
+		if (At()) { HangIn(mo, violet, F131); View(mo, "THEN, the station: VIOLET hung in frame 131 (by script)", S(330, 140), 240, 4); }
 		if (Seg(69)) {}
 		if (At()) { Info("views done"); Done(); }
 	}

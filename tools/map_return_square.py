@@ -1,52 +1,69 @@
-"""MAP28 "Return to Depot", the last part, "The last bus", second version: by the clock (PLAN.md, "MAP28: the last
-part, second version, "The last bus" by the clock (built 2026-12-09)"; the first version, "MAP28: the last part, "The
-last bus", as built"). tools/map_return_depot.py calls build() at the end of part 3, while every copy's points lie part
-3's DY (1024) north (map_return_depot.build). The model is tools/puzzle28.py's part "last" (LastPart).
+"""MAP28 "Return to Depot", the last part, "The last bus", third version: by the clock, line 2 to the theatre (PLAN.md,
+"MAP28: the exit's third version, line 2 to the theatre, as built (2026-12-10)"; the second version, "MAP28: the last
+part, second version, "The last bus" by the clock (built 2026-12-09)"; the first, "MAP28: the last part, "The last
+bus", as built"). tools/map_return_depot.py calls build() at the end of part 3, while every copy's points lie part 3's
+DY (1024) north (map_return_depot.build). The model is tools/puzzle28.py's part "last" (LastPart).
 
 THEN only, the night of the 13th: MAP22's lane, bus 10, the square, the shelter, the stair, the line office, the night
 room and the station, each at MAP22's own coordinates moved by (2176, 704) as the yard is (Z(); NOW's coordinates in
 the map: MAP22's + (2176, 1728); THEN's 4096 more), in what MAP22 writes there THEN (its look 1, Working Day: the
-AJJ1... names), in the dark under MAP07's stars, its lamps lit. Nothing of NOW, no secret.
+AJJ1... names), in the dark under MAP07's stars, its lamps lit; and MAP03's theatre (tools/map_return_theatre.py).
+Nothing of NOW, no secret.
 
 The bus at night, every door a line on the stop's clock (night.zs NightLine, lines of THEN alone: no NOW shutter). Doors
-1, 2, 3, 6 (the south face, onto the square), 7 and 8 (the north face, onto the lane) have their blinds down for good
+1, 3, 6 (the south face, onto the square), 7 and 8 (the north face, onto the lane) have their blinds down for good
 (a body in the door's opening, the night slats AJNSHT behind a lip 4 deep): "This line does not run at night."
 (map28depot.zs Map28DepotVoice 2). Door 4 is LINE N4, 23.30 - 4.30 (plate AJ28DN4): a lip 4 deep, a blind 8 deep
 (a long cause, SHUT_N4, `hold`) and frame 127 behind it (THEN alone), VIOLET hanging in it at the start: any door
 hangs there, and it is walked through, taken or hung only while the blind is up. Door 5 is LINE 5, ВОКЗАЛ, 4.00 -
 23.10 (plate AJ28DN5): a lip, a blind (SHUT_L5) and a fixed doorway (49) to MAP05's station, down at the start; USE at
-it says "Line 5. The first bus is at 4.00." (Map28DepotVoice 5). The stop's clock (NightClock, driven by the master
+it says "Line 5. The first bus is at 4.00." (Map28DepotVoice 5). Door 2 (the third version) is LINE 2, ТЕАТР, 6.00 -
+22.30 (plate AJ28DN2): a lip, a blind (SHUT_L2) and a fixed doorway (50) to the theatre, down at the start; USE at it
+says "Line 2. The first bus is at 6.00." (Map28DepotVoice 6). The stop's clock (NightClock, driven by the master
 clock, no fixture) hangs on the shelter's wall by the timetable (AJ28DT4, the hours of every line); USE under it:
 "The stop's clock is set from the line office, / behind the brass door." (Map28DepotVoice 4). The stop's post shows
-the same hour (map28depot.zs: AJJS frames E..I). The shelter's route board and the line office's light lamp 4 while
-N4 runs, in the colour of the door in door 4 (plain lit if none), and lamp 5 while LINE 5 runs (map28depot.zs).
+the same hour (map28depot.zs: AJJS frames E..K). The shelter's route board and the line office's light lamp 4 while
+N4 runs, in the colour of the door in door 4 (plain lit if none), lamp 5 while LINE 5 runs and lamp 2 while LINE 2
+runs (map28depot.zs).
 
 The shelter's brass door (AJ28DBD from the square, AJ28DBB from the stair) is locked for the night from both sides
 (then.zs AjarThenLocked, as the museum's door) and never opens. Behind it the stair (64 wide, two steps of 21 and 22)
 comes up to a landing under the night room's mouth and, east, a hall to the line office (64), all at the night room's
 floor (64). The line office: the master clock (NightClock, master) with its winder under it (NightFixture: it puts the
-hands on to the next hour at which a line changes, round the clock: 23.45, 4.00 LINE 5 opens, 4.30 LINE N4 shuts,
-23.10 LINE 5 shuts, 23.30 LINE N4 opens), the second route board, GREEN's far side (223, THEN alone, its green trim),
-and the night's supplies. The night room is the first version's, clean: VIOLET's far side (225) in its west end, the
-brass frame (128, VIOLET only) in its east end.
+hands on to the next hour at which a line changes, round the clock: 23.45, 4.00 LINE 5 opens, 4.30 LINE N4 shuts, 6.00
+LINE 2 opens, 22.30 LINE 2 shuts, 23.10 LINE 5 shuts, 23.30 LINE N4 opens), the second route board, GREEN's far side
+(223, THEN alone, its green trim: it leads where GREEN hangs, the property store from the start), and the night's
+supplies. The night room is the first version's, clean: VIOLET's far side (225) in its west end, the brass frame (128,
+VIOLET only) in its east end.
 
 The station: MAP05's, lifted THEN as MAP22 lifts it (ajarmap.excerpt, at MAP22's place: SX), by night: no monsters,
 no pick-ups (its megasphere is MAP22's), nothing nailed up, its lights low and its lamps lit, the night sky over its open
-parts (map_return_depot.sky). GREEN leans on its far platform where MAP22 leans YELLOW. Its recesses: frame 101's place
-is line 5's far end; frames 102 and 104 are plain wall (excerpt); the lost property office and the lamp room stay
-behind as their own shut faces; the waiting room's Doom door opens as in MAP05; the turnstile comes as a plain gap 48
-wide that only monsters are kept from (excerpt drops its squeeze id). Nothing there takes a door.
+parts (map_return_depot.sky). Its recesses: frame 101's place is line 5's far end; frames 102 and 104 are plain wall
+(excerpt); the lost property office and the lamp room stay behind as their own shut faces; the waiting room's Doom door
+opens as in MAP05; the turnstile comes as a plain gap 48 wide that only monsters are kept from (excerpt drops its
+squeeze id). The third version: frame 131 (THEN alone, plain, its recess lit) in the vestibule's south wall beside line
+5's mouth (MAP05's x 224..288; the waiting room fills the vestibule's east side), a standing lamp between them: the only
+place there that takes a door. GREEN is no longer there.
 
-The way out (puzzle28.py LastPart, L1, nine moves): through VIOLET on the bus into the night room, to the office; the
-winder once (4.00: LINE 5 opens, N4 still runs); back out through VIOLET's far side onto the bus; through line 5 to the
-station; GREEN on the far platform (fight 1: cause 10 + GREEN); back through line 5; at door 4 GREEN swapped in for
-VIOLET (fight 2: cause 10 + VIOLET); through GREEN into the office with VIOLET, up into the night room, VIOLET into the
-brass frame.
+The theatre (the third version; map_return_theatre.py): MAP03's foyer and cloakroom by night, LINE 2's far end in the
+foyer's south wall (MAP03's frame 101), the property store north of the foyer with frame 132 (THEN alone) and GREEN in
+it, its door bolted on the store's side ("Bolted on the other side." from the foyer).
 
-Ids: frames 127 (door 4) and 128 (the brass frame), far sides 225 (VIOLET) and 223 (GREEN), all THEN alone; doorway 49
-(line ids 199, 299). Thing ids and tags: BUS_VOICE 2964; SHUT_N4 2967 and SHUT_L5 2968 (causes and the blinds' tags);
-MASTER 2969, WINDER 2970, STOP_CLOCK 2971; CLOCK_VOICE 2972, L5_VOICE 2973; line ids LAMP4 2974 and LAMP5 2975 (both
-boards); STAND_TID 2977 (the stop's post). 2965 and 2966 (the first version's brass door) are retired.
+The way out (puzzle28.py LastPart, L1, 18 moves): through VIOLET on the bus into the night room, to the office; the
+winder once (4.00: LINE 5 opens, N4 still runs); out through VIOLET's far side onto the bus; VIOLET taken down (fight
+2, the square: cause 10 + VIOLET); through line 5 to the station; VIOLET hung in frame 131; through it into the night
+room; the winder twice (4.30 N4 shuts, 6.00 LINE 2 opens); out through GREEN's far side into the property store; GREEN
+taken down (fight 1, the theatre: cause 10 + GREEN); the store's bolt drawn from inside; through the foyer and back
+through LINE 2 to door 2 with GREEN; through line 5 to the station; at frame 131 GREEN swapped in for VIOLET (fight 3,
+the station: the long cause FIGHT3, set by map28depot.zs when VIOLET is first taken out of frame 131; ambush cause
+63); through GREEN into the office with VIOLET, up into the night room, VIOLET into the brass frame.
+
+Ids: frames 127 (door 4), 128 (the brass frame), 131 (the station) and 132 (the property store), far sides 225 (VIOLET)
+and 223 (GREEN), all THEN alone; doorways 49 (line ids 199, 299) and 50 (200, 300). Thing ids and tags: BUS_VOICE 2964;
+SHUT_N4 2967 and SHUT_L5 2968 (causes and the blinds' tags); MASTER 2969, WINDER 2970, STOP_CLOCK 2971; CLOCK_VOICE
+2972, L5_VOICE 2973; line ids LAMP4 2974 and LAMP5 2975 (both boards); STAND_TID 2977 (the stop's post); the third
+version's SHUT_L2 2990, L2_VOICE 2991, LAMP2 2992, STORE_TAG 2993, STORE_VOICE 2994, FIGHT3 2995. 2965 and 2966 (the
+first version's brass door) are retired.
 """
 import math
 

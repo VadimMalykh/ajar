@@ -102,9 +102,10 @@ map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built").
 THE LAST PART, "The last bus" (THEN only; tools/map_return_square.py: MAP22's coordinates + (2176, 1728)):
   the lane      x 1536..2816, y 1920..2176, floor 0, fenced at both ends; the DEPOT porch x 2592..2688, y 2112..2176
   the bus 10    x 1776..2576, y 1728..1872 (south face y 1728: doors 1..6, door n x 1824 + 128 (n - 1) .. + 64; north
-                face y 1872: door 7 x 2336..2400, door 8 x 1952..2016); blinds down for good on 1, 2, 3, 6, 7, 8; door 4
+                face y 1872: door 7 x 2336..2400, door 8 x 1952..2016); blinds down for good on 1, 3, 6, 7, 8; door 4
                 LINE N4 23.30-4.30 (its blind, tag 2967, then frame 127, THEN alone, VIOLET in it), door 5 LINE 5
-                4.00-23.10 (its blind, tag 2968, then doorway 49 to the station); its strips y 1680..1728 and
+                4.00-23.10 (its blind, tag 2968, then doorway 49 to the station), door 2 LINE 2 6.00-22.30 (the third
+                version, 2026-12-10: its blind, tag 2990, then doorway 50 to the theatre); its strips y 1680..1728 and
                 1872..1920, the ground past its ends x 1536..1776 and 2576..2816, y 1680..1920
   the square    x 1664..2400, y 1088..1680; the kiosk's front at y 1088 (x 1728..1920), the museum's door at x 1664
                 (y 1328..1392), the first-aid post at x 2400 (y 1408..1472), the stop's post at (2384, 1496) (tid 2977)
@@ -117,10 +118,17 @@ THE LAST PART, "The last bus" (THEN only; tools/map_return_square.py: MAP22's co
   the night room x 2480..2800, y 1168..1424, floor 64 (ajarmap.way_home): VIOLET's far side 225 in its west wall, the
                 brass frame 128 in its east wall, both y 1264..1328
   the station   MAP05's, x 5120..7616, y 1728..3920 (MAP05's (x, y) at (5376 + x, 1728 + y)): its mouth (line 5's far
-                end) x 5728..5792 at y 1728, GREEN on its far platform at (7076, 2978)
-DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00 and 4.00, PLATES[7] FITTERS, PLATES[8] LINE 5).
-Thing ids, tags and causes 2950..2964 and 2967..2977 (the last part's: map_return_square.py; 2965 and 2966 retired);
-frames 127 and 128, far sides 223 and 225 and doorway 49 the last part's.
+                end) x 5728..5792 at y 1728; frame 131 (THEN alone) beside it, x 5600..5664 at y 1728, out south, lit
+                (GREEN leaned on the far platform in the second version; since the third it hangs in the theatre)
+  the theatre   (the third version; tools/map_return_theatre.py) MAP03's foyer and cloakroom lifted THEN, by night:
+                MAP03's (x, y) at (4224 + x, 832 + y), x 3344..4576, y 1856..2512; LINE 2's far end (doorway 50) x
+                3968..4032 at y 1856, the auditorium's and the office's doors locked for the night, four playbill
+                stands; the property store x 4128..4576, y 2528..2912, its door x 4304..4400 at y 2512 bolted on the
+                store's side (tag 2993), frame 132 (THEN alone) x 4320..4384 at y 2912 with GREEN in it from the start
+DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00 and 4.00, 22.30; PLATES[7] FITTERS, PLATES[8]
+LINE 5, PLATES[9] LINE 2). Thing ids, tags and causes 2950..2964, 2967..2977 and 2990..2995 (the last part's:
+map_return_square.py; 2965 and 2966 retired); frames 127, 128, 131 and 132, far sides 223 and 225 and doorways 49 and 50
+the last part's.
 """
 import ajarmap
 import ajarthen
