@@ -934,9 +934,84 @@ def standing_shut():
     return fr
 
 
+PICTURE_DIRS = ("sprites", "textures", "flats", "patches", "graphics", "hires")
+
+# Pictures written twice with different bytes and let stand: {entry as Pictures keys it (folder/NAME): why}. The
+# second write is the one in the package. (The check's first run, 2026-12-11, found these and the end room lab's
+# lamps over MAP27's eve, AJEA..AJEC C..E: those renamed, gfx_end.py.)
+OVERRIDES = {
+    # meant: the clocked door (CLOCKED) and the time door (ajartime.TIME) share the number 10; the texture AJDR10 is
+    # the time door's (gfx_time.make; time.zs TIME_TEX, map_secret1), the clocked door is shown by its sprites
+    "textures/AJDR10": "the time door's face over the clocked door's (they share the number 10)",
+    # meant: MAP20's look paints the float mark again on its tank's own plates (gfx_highwater.make, with its look)
+    "textures/AJFLOATM": "MAP20's look's float mark over the water lab's plain one",
+    # NOT meant, not mended (reported 2026-12-11, for the session to decide): MAP07's observatory draws AJ7LV<n> as
+    # the library gallery's side (gfx_observatory: tex(name("LV")), map_hinges7 STACKS side=T("LV"), 2026-11-16 15:06)
+    # and then the cave's lever under the same name (levers(out, f"AJ7LV{n}"), 2026-11-16 22:56; map_hinges7's cave
+    # lever line, map_return_hill's in MAP28). The lever is what the package has had since: the gallery's sides in
+    # MAP07 show the lever's picture. Kept as it is here so that this task's package changes nothing in MAP07 or MAP28.
+    "textures/AJ7LV1": "NOT meant: MAP07's gallery side under the cave lever (reported, not mended)",
+    "textures/AJ7LV2": "NOT meant: MAP07's gallery side under the cave lever (reported, not mended)",
+    "textures/AJ7LV3": "NOT meant: MAP07's gallery side under the cave lever (reported, not mended)",
+}
+
+
+class Pictures(dict):
+    """make_all's `out`: a dict that refuses to let a second writer change a picture silently. A picture entry
+    (PICTURE_DIRS, keyed by its folder and its name as the engine reads it: no extension, upper case) written again
+    with other bytes is kept as a clash, naming both writers (the functions from the one make_all called down to
+    the one that wrote it); make_all stops the build on them (check()). The same bytes again are no clash (a lever
+    drawn twice). (2026-12-11: the end room lab's lettered lamps had been written as AJEA C..E, AJEB C..E,
+    AJEC C..E, nine of MAP27's eve pictures, gfx_eve27, since 2026-12-09, and MAP27's papered room showed lamps
+    lettered C and B; on 2026-12-10 the same with AJEM, the optics emitter's lamp.)"""
+
+    def __init__(self):
+        super().__init__()
+        self.writers = {}               # picture key: who wrote it last
+        self.entries = {}               # picture key: the entry it was written as
+        self.clashes = []               # (key, first writer, second writer)
+
+    @staticmethod
+    def key(name):
+        top, _, rest = name.partition("/")
+        if top.lower() not in PICTURE_DIRS or not rest:
+            return None
+        return top.lower() + "/" + os.path.splitext(os.path.basename(rest))[0].upper()
+
+    @staticmethod
+    def writer():
+        import sys
+        chain = []
+        f = sys._getframe(2)
+        while f is not None and f.f_code.co_name != "make_all":
+            if not f.f_code.co_name.startswith("<"):
+                chain.append(f"{f.f_globals.get('__name__', '?')}.{f.f_code.co_name}")
+            f = f.f_back
+        return " < ".join(chain) or "make_all"
+
+    def __setitem__(self, name, data):
+        key = self.key(name)
+        if key is not None:
+            who = self.writer()
+            old = self.entries.get(key)
+            if old is not None and old in self and self[old] != data and key not in OVERRIDES:
+                self.clashes.append((key, self.writers[key], who))
+            self.writers[key], self.entries[key] = who, name
+        super().__setitem__(name, data)
+
+    def check(self):
+        if self.clashes:
+            raise SystemExit("pictures written twice with other bytes (the second write replaces the first; rename "
+                             "the later one, or list it in gfx.OVERRIDES with why):\n  " + "\n  ".join(
+                                 f"{k}: first by {a}, again by {b}" for k, a, b in self.clashes))
+        stood = sorted(k for k in OVERRIDES if k in self.writers)
+        print(f"pictures: {len(self.writers)} drawn, none written twice with other bytes"
+              + (f" but those let stand in gfx.OVERRIDES: {', '.join(stood)}" if stood else ""))
+
+
 def make_all():
     """Returns {path inside pk3: png bytes}."""
-    out = {}
+    out = Pictures()
     import map_hinges10                       # it asks other levels' looks for door faces of its own: before they are drawn
 
     wall = Img(128, 128, (188, 184, 176))
@@ -1533,4 +1608,5 @@ def make_all():
     gfx_booth.make(out)
     import gfx_wrecks33                                          # MAP33: what R's bursting posts leave (third.zs, ThirdMarks)
     gfx_wrecks33.make(out)
+    out.check()                                                  # no picture changed by a second writer
     return out
