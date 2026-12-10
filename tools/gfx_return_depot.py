@@ -1513,13 +1513,14 @@ def make_theatre(out, big, hours, red):
 
     timber, dark = (128, 92, 58), (26, 22, 20)
     # the playbill stand: a display case with the bill in its frame (playbill()), drawn at twice the size as the kiosk's
-    # paper (make_last: patch AJ28DKPH), the texture AJ28LPB 64 by 104 as before
+    # paper (make_last: patch AJ28DKPH), the texture AJ28LPB 64 by 104 in the map as before (textures.txt gives the
+    # patch's own size in its pixels, 128 by 208, and the scale)
     im = playbill()
     out["patches/AJ28LPBH.png"] = im.png()
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + ("// MAP28's theatre (tools/gfx_return_depot.py playbill): the playbill stand, twice the size\n"
-                                 f'WallTexture "AJ28LPB", {im.w // 2}, {im.h // 2}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                                 f'WallTexture "AJ28LPB", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
                                  '\tPatch "AJ28LPBH", 0, 0\n}\n').encode()
 
     # the prop shelves: three boards on uprights, what a theatre keeps on them
