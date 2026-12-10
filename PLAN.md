@@ -54268,3 +54268,30 @@ scratch folder's `site.pk3`).
   (FITTER's MODE 2 needed the same change).
 - After main's MAP13 ring is merged, a build after this solver change must solve MAP13 anew: `BUILD_MEM=5g`
   (main's note of the ring's merge).
+
+### The session's answers to these (Claude on Fable, 2026-12-10), for the level's task
+
+- **`complete` stays, and a secret may be lost.** Not "drop `complete`" (then anything could be lost unseen): a
+  PUZZLE names the regions that may be lost, `optional=("call office",)`, and the build stops for any other. Read
+  in `tools/build.py`'s `proof()`, not in `solve.py`, so that no other level's proof is solved again. FITTER gets
+  `complete=True` back with `optional=("callbox",)`.
+- **The exchange's front door lets a man out and shuts behind him**: opened by USE from inside only, it closes by
+  itself after a few seconds, and has no handle outside. So nothing is ever carried into the call office, in the
+  five seconds or after, and the call office is entered once. In the model: a one-way walk, call office to street.
+- **That the secret can be missed** (the blank hung and not stepped through in five seconds: the door is gone and
+  the call office with it) is kept: "it will not stay" is the Stray door's own nature, and its words say so as it
+  opens. His to judge in play; under "Owed" once the level has it.
+
+### The last round before the merge (2026-12-10, the session; the turn of 23:00, main 2916d37 merged in: MAP13's ring)
+
+The package of `wt.sh pack` at 40148b7 (`BUILD_MEM=5g`; the build's lines: FITTER solvable in 11 door actions,
+287,144 states, 0 stuck, lost: callbox; MAP29 11 actions, 125,902 states, as main's; MAP13 23 actions, 1,090,138
+states, the ring's; MAP10 9 actions, 616,939 states). Against main's package (`tools/pkgdiff.py`): 5983 entries
+the same; six differ (`maps/FITTER.wad`, `mapinfo.txt`, `zscript.zs`, `zscript/ajar.zs`, `blank.zs`,
+`fittertest.zs`), five are new (`zscript/site.zs`, the three pictures of BLANK IV, AJSITEP); the classic package
+entry for entry the same. The tests, on the packed package: FITTER MODE 1 to 6: 23, 35, 29, 28, 37, 13 checks;
+MODE 7 `siteWaysDone` 24, MODE 8 `madeDone` 18, MODE 9 `notThroughDone` 9, MODE 10 `siteViewsDone` 16; none
+failed, no script error. The same runs on main's own package beside it, as sets of check lines: FITTER 1 to 6,
+BLANK 1 to 5, MAP05 1 and 3, MAP08 1, MAP09 1, MAP10 1, MAP29 1, 2, 3 and 11, MAP13 1: the same (three runs
+print one more `t=0` position line after the level's end, as before). The session looked at the views of the
+frame and its plate, BLANK IV on the trestle, and the Stray door open onto the call box.
