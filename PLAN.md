@@ -51099,3 +51099,13 @@ a hatch door or has a home; a trio not of three leaves I, II, III; no rule. The 
 - **His to say:** whether the hall's noise reaching the pen through a leaf is wanted. It is the engine's sound through
   a portal; this build does not block it.
 - Not played by hand; how near-black reads on the real machine is not seen.
+
+### The two labs' last round before the merge (2026-12-10, the turn of 02:33)
+
+Main brought MAP29's first version and the fitter's lab, whose BLANK III is door kind 17: **the Trio's kind moved to
+18** (AjarTrio.BLACK, ajarmap.BLACK). A full build with the merged solver: all 27 levels' proofs the same as main's
+(1032 lines), TRIO new ("solvable in 4 door actions, 3171 states, 0 stuck", rule B). On that code: TRIO MODE 1, 2
+(both rules), 3, 4, 5 (both rules) and UTURN MODE 1, 2, 3, 5 and MODE 4's four cases, no check failed;
+trio_solve_check.py 41 of 41; LAB 1 and 2, MAP11 1, MAP13 1, MAP09 1, HATCH 2, BLANK 2 the same lines as main's
+package; FITTER MODE 1 to 5, MAP29 MODE 1, BLANK 1 and 3 pass. The return wall lab still has its own rule N and
+lever as built: they are replaced by the task `rule-n` (see "Owed", the return wall).
