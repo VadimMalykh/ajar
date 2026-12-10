@@ -59,7 +59,8 @@ Places (NOW's coordinates; x east, y north):
            funnel the crush (720, -1296, 848, -1040). NOW the big one's bones in
            its middle; the ledge round the crush and in its east wall the brass
            door (keys 1 and 2) to a passage and the night room (way_home: BLUE's
-           far side, the brass frame 109, BLUE's alone). THEN the cyberdemon; the
+           far side, the brass frame 109: any door hangs there since
+           2026-12-10, only BLUE makes the way out). THEN the cyberdemon; the
            crush's roof a press (AjarCrushPress); the night room's place a sealed
            store with BLUE's far side THEN.
   big run's keeper's passage (560, -1456, 1072, -1312 THEN; -1360 NOW): sealed at
@@ -117,7 +118,7 @@ LOCKED = 2340                               # THEN: "Locked for the night." (the
 BRASS_LINE = 2390                           # its mouth on the crush's side (the tests)
 SCALES_T, GATE_T = 20193, 20194             # AjarKennelScales (kennel.zs), AjarStockGate (map23.zs)
 PRESS, PRESS_T = 25, 20209                  # THEN: the crush's press (its lever's tid), AjarCrushPress (map23.zs)
-HOME23 = puzzle23.HOME23                    # NOW: the night room's brass frame (BLUE's alone); BLUE's far sides 202, 222
+HOME23 = puzzle23.HOME23                    # NOW: the night room's brass frame (any door); BLUE's far sides 202, 222
 HATCH_FLOOR, HATCH_CEIL = 24, 56
 PRESS_FACE = "AJSHUT"                       # THEN: the press's face, where the crush's roof comes below its neighbours'
 LEDGE = 48
@@ -536,7 +537,8 @@ t.then.thing(784, 480, GATE_T, angle=270, args=(BIG_RUN, CYBER, BIG_ONE, CRUSH))
 t.then.thing(*BIG_AT, CYBER, angle=270, id=BIG_ONE, ambush=True, skill=1)    # deaf: it wakes by scent (the passage)
 # NOW: the brass door in the crush's east wall, on the ledge (keys 1 and 2, from either side), a passage east, and
 # the night room north of it: ajarmap.way_home with BLUE (PLAN.md, "MAP23: the way out built, BLUE, the press").
-# BLUE's far side in its west end, the brass frame HOME23 (BLUE's alone) in its east end; the way in by a neck in
+# BLUE's far side in its west end, the brass frame HOME23 (plain brass since 2026-12-10: any door hangs there, only BLUE
+# makes the way out; PLAN.md "The way out's brass frame takes any door") in its east end; the way in by a neck in
 # its south wall. THEN on the same spot the night room's place, sealed: BLUE's far side THEN (a colour door joins
 # places, never times), nothing else.
 NIGHT = (1008, -1056)                                                   # the night room's south-west corner
@@ -547,7 +549,7 @@ ajarmap.roomdoor(m, (912, BRASS_Y[0]), (912, BRASS_Y[1]), (1, 0), LEDGE, keys="1
 m.sectors[first]["id"] = BRASS_TAG
 for box in (NIGHT_PASS, NIGHT_NECK):
     m.sector(rect(*box), floor=LEDGE, ceil=LEDGE + 112, light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
-ajarmap.way_home(m, *NIGHT, BLUE, only=True, floor=LEDGE, frame=HOME23)
+ajarmap.way_home(m, *NIGHT, BLUE, floor=LEDGE, frame=HOME23)              # (any door hangs there: puzzle23.PUZZLE23)
 t.used(far_id(BLUE), "far side 2 (the night room)")
 t.used(HOME23, "the brass frame")
 NIGHT_BOX = (NIGHT[0], NIGHT[1], NIGHT[0] + 320, NIGHT[1] + 256)

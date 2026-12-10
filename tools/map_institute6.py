@@ -14,7 +14,8 @@ Places. The top: the reading room (the start; BLUE; stacks), and beside
 it the lobby, sealed: BLUE's far side under the WEIGHBRIDGE sign, a
 weighbridge in front of it, and a heavy shutter to the test hall (off its
 south-east corner, at floor level, the corridor to the night room's brass
-frame, which takes VIOLET only).
+frame, which takes any door; only VIOLET hung there makes the way out: since
+2026-12-10, PLAN.md "The way out's brass frame takes any door").
 Glass lets the reading room see into the lobby; the door between them opens
 from the lobby's side only. From the test hall a hatch
 drops to the labs (whoever comes in by VIOLET's far side gets out again).
@@ -197,7 +198,7 @@ m.sector(rect(1232, -1840, 1440, -1792), floor=Z3, ceil=Z3 + 160, light=150, col
 m.sector(rect(1376, -1792, 1440, -1776), floor=Z3, ceil=Z3 + 160, light=150, color=tint(STEEL),
          **dress(wall="EV", ftex="FE", ctex="KE"))
 over((1232, -1840), (1232, -1792), "EX")
-ajarmap.way_home(m, 1328, -1776, VIOLET, only=True, floor=Z3)
+ajarmap.way_home(m, 1328, -1776, VIOLET, floor=Z3)    # (plain brass: any door hangs there; VIOLET makes the way out)
 
 # --- the labs: the room that is its own neighbour -------------------------------------------
 TRENCH = (-1136, -1104)
@@ -456,7 +457,7 @@ PUZZLE = dict(
     keys={"L": "gallery", "b": "lobby"},
     auto=("b",),                            # the bolt is drawn from the lobby
     frames={LABS: "labS", CANTEEN: "canteen", FOOT: "base", DEN: "den", HOME: "night"},
-    only={HOME: VIOLET, DEN: BLUE},
+    only={DEN: BLUE},                         # (the brass frame HOME takes any door since 2026-12-10: tools/frame_survey.py)
     doors={
         GREEN: dict(home="labN", lean="labS"),
         RED: dict(home="gallery", lean="canteen"),

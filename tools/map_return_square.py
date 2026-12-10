@@ -35,7 +35,8 @@ hands on to the next hour at which a line changes, round the clock: 23.45, 4.00 
 LINE 2 opens, 22.30 LINE 2 shuts, 23.10 LINE 5 shuts, 23.30 LINE N4 opens), the second route board, GREEN's far side
 (223, THEN alone, its green trim: it leads where GREEN hangs, the property store from the start), and the night's
 supplies. The night room is the first version's, clean: VIOLET's far side (225) in its west end, the brass frame (128,
-VIOLET only) in its east end.
+plain brass since 2026-12-10: it takes any door, and only VIOLET hung there makes the way out; PLAN.md "The way out's
+brass frame takes any door") in its east end.
 
 The station: MAP05's, lifted THEN as MAP22 lifts it (ajarmap.excerpt, at MAP22's place: SX), by night: no monsters,
 no pick-ups (its megasphere is MAP22's), nothing nailed up, its lights low and its lamps lit, the night sky over its open
@@ -470,7 +471,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     # --- the night room, clean (ajarmap.way_home): VIOLET's far side in its west end, the brass frame in its east end
     t.used(VIOLET_FAR, "far side VIOLET (THEN alone)")
     t.used(BRASS_FRAME, "the brass frame (THEN alone)")
-    ajarmap.way_home(m, *th.P(Z((NX, NY))), VIOLET, far=VIOLET_FAR, only=True, floor=LINE, frame=BRASS_FRAME)
+    ajarmap.way_home(m, *th.P(Z((NX, NY))), VIOLET, far=VIOLET_FAR, floor=LINE, frame=BRASS_FRAME)    # (any door hangs there)
     th.line(Z((304, NY + 256)), Z((448, NY + 256)), upper="AJXW2", dontpegtop=True)
     for xx in (NX, NX + 320):                            # over the far side and the frame, the room's wall
         th.line(Z((xx, NY + 96)), Z((xx, NY + 160)), upper="AJXW2", dontpegtop=True)

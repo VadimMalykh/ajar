@@ -31,8 +31,9 @@ the first version only (its night room was a ready way out).
             only up its bones in the crush; the brass door on it (keys 1 and
             2) to the night room. Down is a drop
   nightN    the night room, behind the brass door (keys 1 and 2, from either
-            side): BLUE's far side in one end, the brass frame HOME23 (BLUE's
-            alone) in the other
+            side): BLUE's far side in one end, the brass frame HOME23 in the
+            other (any door hangs there since 2026-12-10, only BLUE makes the
+            way out: frame_takes_any below, and tools/frame_survey.py)
   bpassN    the big run's keeper's passage NOW, sealed: frame 105 (the
             clocked door's alone), RED's far side
   yardT     the yard by day, sealed: frame 121
@@ -88,7 +89,7 @@ from ajarmap import RED, BLUE, NAMES
 from ajarthen import THEN_ID
 
 CLOCK = 10                                      # the clocked door's key
-HOME23 = 109                                    # the night room's brass frame (map_sleepingdogs.py; BLUE's alone)
+HOME23 = 109                                    # the night room's brass frame (map_sleepingdogs.py; any door since 2026-12-10)
 NOW_FRAMES = {101: "yardN", 102: "kenN", 103: "stallN", 104: "anteN", 105: "bpassN"}
 THEN_REGION = {101: "yardT", 102: "kenT", 103: "stallT", 104: "isoT", 105: "bpassT"}
 APART = {"apart": True}
@@ -147,8 +148,9 @@ def way_out_built(p=FIRST):
     q["goal"] = "exit"                          # (no way leads there: the goal is the brass frame)
     q["home_frame"] = HOME23
     q["old"] = True
-    q["frames"][HOME23] = "nightN"
-    q["only"][HOME23] = BLUE
+    q["frames"][HOME23] = "nightN"              # (any door hangs there since 2026-12-10; until then `only` BLUE: the
+                                                # same 11 door actions, nothing stuck, nothing lost, the same parts
+                                                # needed: tools/frame_survey.py)
     q["walk"].remove(("cledgeN", "exit", "12"))
     q["walk"] += [
         ("kenN", "closetN", "X"),                                            # S1, for good
@@ -199,9 +201,10 @@ def frame_on_ledge(p=PUZZLE23):
 
 def frame_takes_any(p=PUZZLE23):
     """The brass frame taking any door (no `only`): BLUE is still the one
-    that makes the way out, but could another door hung there carry it in?"""
+    that makes the way out, but could another door hung there carry it in?
+    (As built since 2026-12-10: PUZZLE23 itself.)"""
     q = copy.deepcopy(p)
-    q["only"].pop(HOME23)
+    q["only"].pop(HOME23, None)
     return q
 
 

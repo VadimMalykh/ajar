@@ -457,7 +457,8 @@ class AjarSleepingDogs : EventHandler
 //     to be had with the door in hand); one killed there through the hatch holds the scales with the door hung;
 //     all three dead: the second shutter open for good; a Doom gate restocks; the big one killed outside the
 //     crush: another, its bones a step; penned alive in the crush: its bones gone when the door hangs, unless
-//     pressed; the press kills, goes up, waits for the player; the brass frame refuses RED and the clocked door;
+//     pressed; the press kills, goes up, waits for the player; the brass frame takes RED (any door since
+//     2026-12-10) and makes no way out, BLUE swapped in for it makes it, and it refuses the clocked door;
 //     RED hung THEN is an old RED NOW
 //   3 measurements (nothing has to pass): three demons dead in pen 1 and the Doom gate's next; knight into the
 //     stall, the big one into the crush (and its rockets at the hatch and behind the pier), a specimen left with
@@ -1511,10 +1512,16 @@ class SleepingDogsTest : EventHandler
 			Next();
 		}
 		if (S()) { First(); if (press.Up() && press.cycles == 2 || Age() > 500) { Check("pressComesOnceHeIsOut", press.cycles == 2, PressInfo()); Next(); } }
-		// the brass frame takes BLUE alone: RED and the clocked door refused there
+		// the brass frame takes any door (since 2026-12-10; BLUE alone until then): RED hangs there and makes no way out,
+		// BLUE swapped in for it makes it; both put back by script; the clocked door is still refused (109 has no other
+		// time)
 		if (S()) { InHand(red); Put(mo, 1296, -928, 0); }
 		if (S()) { h.said = ""; Use(mo, 0); }
-		if (S()) { Check("brassFrameRefusesRed", h.carried == red && !F(109).door && !h.wayOutBuilt, h.said); Next(); }
+		if (S()) { Check("brassFrameTakesRedNoWayOut", !h.carried && F(109).door == red && !h.wayOutBuilt, h.said); Next(); }
+		if (S()) { InHand(blue); h.said = ""; Use(mo, 0); }
+		if (S()) { Check("blueSwappedInForRedTheWayOut", F(109).door == blue && h.carried == red && h.wayOutBuilt, h.said); Next(); }
+		if (S()) { PutBack(red); PutBack(blue); Next(); }
+		if (S()) { Check("brassFrameEmptyAgain", !F(109).door && !h.carried && !h.wayOutBuilt, h.said); Next(); }
 		if (S()) { InHand(clocked); h.said = ""; Use(mo, 0); }
 		if (S()) { Check("brassFrameRefusesTheClockedDoor", h.carried == clocked && !F(109).door && !h.wayOutBuilt, h.said); Next(); }
 		// the old door rule is on: RED hung THEN in 122 (102 empty) is an old RED NOW in 102, rusted there
@@ -2395,7 +2402,7 @@ class SleepingDogsTest : EventHandler
 		V(mo, "THEN the press's notice by its lever", 1000, -1390 + OFF, 0, -8);
 		V(mo, "NOW the big run's passage: the dead levers, the press's notice", 880, -1420, 30);
 		V(mo, "NOW the brass door's passage, east to the night room's neck", 936, -1104, 0);
-		V(mo, "NOW the night room unbuilt: the brass frame, BLUE's inlay, at its east end", 1040, -928, 0);
+		V(mo, "NOW the night room unbuilt: the brass frame (plain brass, any door) at its east end", 1040, -928, 0);
 		V(mo, "NOW the night room unbuilt: BLUE's far side at its west end", 1296, -928, 180);
 		V(mo, "THEN the night room's place: a sealed store, BLUE's far side", 1296, -928 + OFF, 180);
 		// the press: the big one put into the crush, its gate shut, the press's lever pulled, seen through the glass
