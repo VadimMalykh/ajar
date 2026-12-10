@@ -176,7 +176,10 @@ that map, in a part added for it where that keeps the old proof whole.
   hurts its firer's own kind too**. Blame stays Doom's (Claude's decision, not read by him: "nobody's" would have
   stopped the BFG's spray, the shootable targets, a monster turning on him, and infighting through every door).
   The lab's own rule and its lever go (rule N merged 2026-12-10). **He played the lab** (Vadim, 2026-12-10:
-  "Return wall - works."). **Owed still:** the design to him, MAP11 or MAP12; then that map's new version.
+  "Return wall - works."). **The design is proposed** (2026-12-10, Claude's, told to him, not yet answered: "The
+  return wall in MAP11: the control booth", at the end): the test hall's desk a glass booth he is sealed into, the
+  institute's own pair hung side by side out of reach, his only line of fire. **Owed still:** his word on it; a trial
+  of the booth in the lab; then MAP11's new version.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
   between them, and the choice is put to him with the lab's result.
@@ -51534,3 +51537,48 @@ own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four strea
 
 After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
 itself; "Owed", the return wall, has what comes next.
+
+## The return wall in MAP11: the control booth (design, 2026-12-10; proposed to Vadim, not agreed)
+
+Owed, "New doors in maps 8 to 13", B: the return wall, "then a fight that needs it". Claude's (Fable's) design after
+the lab and after his play of it (Vadim, 2026-12-10: "Return wall - works."). Nothing of it is built or tried.
+
+**What the lab leaves to build on.** In an open room the wall is no weapon: what comes back flies parallel to what
+went in, 38 to 144 aside, through the place the player has just left (it hit him 0 to 22 times a minute, the company
+0 to 2). A firer is hit by its own shot only if it is wide and the shot went in within some 13 of the pier (reckoned
+from N2: the shot passes its firer at twice its distance from the point midway). So "the monsters shoot
+themselves" cannot carry a fight. What is exact and his own: **what he sees in one leaf is the room behind him, seen
+from the wall, and what he sees there he can shoot there** (sight and shot take the same way; N1, N2).
+
+**The idea: he is shut in, and the doors are his only line of fire.** MAP11's test hall already has "the machine" and
+"the desk it was run from". The desk becomes a control booth of armoured glass (the game's pane: sight passes, bodies,
+bullets and missiles do not) with one firing slit. The slit looks across a railed test track (no body crosses it,
+his or a monster's) at the test wall, where **the institute's experiment still hangs: two ORANGE leaves side by side,
+out of everybody's reach**. Through them he sees the hall behind his own booth. The fight: the lever that opens the
+way to the night room is on the desk; pulling it seals the booth ("HALL LIVE") and lets the hall's big company in.
+They crowd the glass and cannot touch him; he cannot touch them either, but through the slit: into one leaf, out of
+the other, back into the hall. He aims at what he sees in the doors.
+
+- **Needs it:** from the booth nothing else reaches them, and the company is sized so that the open hall is not a
+  fight to choose. An emergency release on the desk opens the booth at any time (nothing can be lost, nobody is
+  shut in for good).
+- **The sting:** an arch-vile last. Its fire needs only sight, and the glass passes sight; it also raises what he
+  killed. Through the doors he can hit it from where it does not see him (Ajar's monsters never aim through a hung
+  door).
+- **Not the player's doors:** the ORANGE pair is found hung and is never in his hands, so MAP11's puzzle and its
+  proof do not change (no frame, no leaf added to the model). The TEAL pair's work is as it was.
+- **Why MAP11 and not MAP12:** MAP12's one free leaf has its twin fixed in the dispatcher's booth; MAP11 has the
+  test hall, the machine and the desk, and its outline of 2026-11-18 already named "two frames side by side (the
+  U-turn)".
+
+**Not known, to be tried before MAP11 is touched** (in the lab UTURN, as a second room): whether the engine's sight
+and the arch-vile's fire do pass the pane for a monster (the pane is not `blockeverything`, so they should: read,
+not run); whether a blast on the glass hurts him behind it (his own rocket come back; Doom's blast asks only for
+sight); how much of a hall is seen and hit from one slit through the two leaves, and what stays hidden behind the
+booth; whether a company that cannot reach him mills about into view or stands still; how long 25 or so of them
+take; whether it is a fight or a turkey shoot.
+
+**Considered and set aside:** a lane where a wide monster shoots itself (the window is some 13 wide and turns on his
+dodging); a glass cell round one of the two frames with a monster in it (that is a Pair into a sealed room, MAP11's
+rope again, not the half-turn); a target behind a pane as a secret only (the lab's booth: true to the wall, and no
+fight); a leap out of the second leaf across a gap (the half-turn keeps his speed; a traversal, not a fight).
