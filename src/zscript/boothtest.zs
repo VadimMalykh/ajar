@@ -960,22 +960,25 @@ class BoothTest : EventHandler
 					for (int sg = -1; sg <= 1; sg += 2)
 						Through(mo, shotNames[s], shots[s] != "" ? (class<Actor>)(shots[s]) : null, ex, sg * p);
 		// his rocket bursting on his own north pane: from inside (x -32 at the face point -40), and come back onto it from
-		// outside (the first face point from x -32 whose returned ray, a rocket's radius clear, stops on the north pane)
+		// outside (the first eye place at y 752, x -20..20, and face point whose returned ray, a rocket's radius clear all
+		// the way out, stops on the north pane's outer face)
 		if (At())
 		{
-			paneBackX = 0;
-			for (int xf = -71; xf <= 71 && !paneBackX; xf++)
-			{
-				if (xf > -9 && xf < 9) continue;
-				Vector2 dd = (xf - (-32), FACE_Y - 752);
-				if (Cast((-32, 752), dd, 11) == 2 && castEnd.y > RAIL_Y - 1) paneBackX = xf;
-			}
-			Info(String.Format("a rocket from x -32 that comes back onto the north pane: at the face point %d (stops at (%.1f,%.1f))", paneBackX, castEnd.x, castEnd.y));
+			paneBackX = paneBackEye = 0;
+			bool found = false;
+			for (int ex = -20; ex <= 20 && !found; ex += 4)
+				for (int xf = -71; xf <= 71 && !found; xf++)
+				{
+					if (xf > -9 && xf < 9) continue;
+					Vector2 dd = (xf - ex, FACE_Y - 752);
+					if (Cast((ex, 752), dd, 11) == 2 && castEnd.y > RAIL_Y - 1 && abs(castEnd.x) > S2) { found = true; paneBackX = xf; paneBackEye = ex; }
+				}
+			Info(String.Format("a rocket that comes back onto the north pane from outside: from x %d at the face point %d (%s, stops at (%.1f,%.1f))", paneBackEye, paneBackX, found ? "found" : "none found", castEnd.x, castEnd.y));
 		}
 		Through(mo, "RocketOwnPaneInside", "Rocket", -32, -40, 0);
 		Through(mo, "RocketOwnPaneInside", "Rocket", -32, -40, 1);
-		Through(mo, "RocketOwnPaneOutside", "Rocket", -32, paneBackX, 0);
-		Through(mo, "RocketOwnPaneOutside", "Rocket", -32, paneBackX, 1);
+		Through(mo, "RocketOwnPaneOutside", "Rocket", paneBackEye, paneBackX, 0);
+		Through(mo, "RocketOwnPaneOutside", "Rocket", paneBackEye, paneBackX, 1);
 		// f.
 		Rail(mo, "Rocket", "Rocket", 900, 270);
 		Rail(mo, "Plasma", "PlasmaBall", 900, 270);
@@ -987,7 +990,9 @@ class BoothTest : EventHandler
 		RailBody(mo, "LostSoul");
 		if (At()) { ClearMade(); Done("passes"); }
 	}
-	int paneBackX;
+	int paneBackX, paneBackEye;
+	bool againDone;
+	int blockedTics;
 
 	// === MODE=3: the walk ================================================================================================
 	void Go(Actor mo, double x, double y, int n)
@@ -1025,7 +1030,27 @@ class BoothTest : EventHandler
 		if (Seg(40) && tt == 39) Check("release", DoorHeight(BoothRule.BOOTH_DOOR_TAG) > 100 && Said("The booth is open."), String.Format("the booth's door %.0f high; %s", DoorHeight(BoothRule.BOOTH_DOOR_TAG), SaidNow()));
 		Go(mo, 24, 708, 40);
 		Use(mo, 270);
-		if (Seg(40) && tt == 39) Check("hallLiveAgain", DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1 && DoorHeight(BoothRule.COMPANY_TAG) > 100, String.Format("the booth's door %.0f high", DoorHeight(BoothRule.BOOTH_DOOR_TAG)));
+		// the company is in the hall now: one standing in the doorway holds the door up until it steps out (the rule asks
+		// again every tic), so up to 5 s
+		if (Seg(175))
+		{
+			if (tt == 0) { againDone = false; blockedTics = 0; }
+			if (DoorHeight(BoothRule.BOOTH_DOOR_TAG) >= 1) blockedTics++;
+			if (!againDone && (DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1 || tt == 174))
+			{
+				againDone = true;
+				int inDoor = 0, inBooth = 0;
+				for (int i = 0; i < r.company.Size(); i++)
+				{
+					Actor a = r.company[i];
+					if (!a || a.health <= 0) continue;
+					if (Region(a) == "booth") inBooth++;
+					else if (abs(a.pos.x - (-52)) < 4 + a.radius && a.pos.y > 688 - a.radius && a.pos.y < 752 + a.radius) inDoor++;
+				}
+				Check("hallLiveAgain", DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1 && DoorHeight(BoothRule.COMPANY_TAG) > 100 && inBooth == 0,
+					String.Format("the booth's door %.0f high after %d tics (not shut for %d); in the doorway %d, in the booth %d", DoorHeight(BoothRule.BOOTH_DOOR_TAG), tt, blockedTics, inDoor, inBooth));
+			}
+		}
 		// killed by script down to 6 alive: the arch-vile's shutter stays shut; one more, 5: it opens
 		if (At()) { for (int i = 0; i < r.company.Size() && Alive() > 6; i++) if (r.company[i] && r.company[i].health > 0) Kill(r.company[i], mo); }
 		if (Seg(5) && tt == 4) Check("vileShutAt6", Alive() == 6 && !r.vileOpen && DoorHeight(BoothRule.VILE_TAG) < 1, String.Format("%d alive; the shutter %.0f high", Alive(), DoorHeight(BoothRule.VILE_TAG)));
@@ -1069,7 +1094,7 @@ class BoothTest : EventHandler
 	Array<Actor> lastBy;
 	Array<double> lastX, lastY;
 	double margin;
-	int lockUntil, ammoWas;
+	int lockUntil, ammoWas, lastFire;
 	double lockAng;
 	class<Actor> weaponCls;
 	void HimHurt(string cause, int d)
@@ -1213,9 +1238,12 @@ class BoothTest : EventHandler
 			mo.angle = bestAng;
 			mo.pitch = 0;
 			pp.player.cmd.buttons = BT_ATTACK;
-			if (pp.player.ReadyWeapon && (pp.player.WeaponState & WF_WEAPONREADY))
+			// ready, or (the plasma rifle) held down: its A_ReFire, 3 tics after a shot, fires again while the trigger is
+			// held (the button set here does not reach the weapon's own A_ReFire: measured, a shot every 23 tics)
+			if (pp.player.ReadyWeapon && ((pp.player.WeaponState & WF_WEAPONREADY) || (fWeapon == 4 && tic - lastFire == 3)))
 			{
 				pp.FireWeapon(null);
+				lastFire = tic;
 				lockAng = bestAng;
 				lockUntil = tic + (fWeapon == 1 ? 4 : fWeapon == 3 ? 9 : 1);
 			}
@@ -1285,8 +1313,8 @@ class BoothTest : EventHandler
 		int onHim = 0;
 		for (int i = 0; i < himCause.Size(); i++) { causes = causes .. String.Format("%s%s %d (%d)", causes != "" ? "; " : "", himCause[i], himCauseDmg[i], himCauseN[i]); onHim += himCauseDmg[i]; }
 		let g = Glass(mo);
-		Console.Printf("AJARTEST fight weapon=%d run=%d over=%d seconds=%.1f alive=%d pulls=%d hits=%d kills=%d killsByHim=%d onHim=%d glassStopped=%d (%d) selfDamage=%d selfEvents=%d vileOpenAt=%.1f vileDiedAfter=%.1f vileRaised=%d vileOnHim=%d (%d) waitTics=%d walkTics=%d",
-			fWeapon, fRun, fEnd != 0, secs, alive, fPulls, fHits, fKills, fKillsByHim, onHim, g ? g.stopped : 0, g ? g.stoppedDmg : 0, fSelf, fSelfEvents,
+		Console.Printf("AJARTEST fight weapon=%d run=%d over=%d seconds=%.1f alive=%d pulls=%d hits=%d kills=%d killsByHim=%d onHim=%d glassStopped=%d (%d) throughGlass=%d (%d) eachOther=%d (%d events) vileOpenAt=%.1f vileDiedAfter=%.1f vileRaised=%d vileOnHim=%d (%d) waitTics=%d walkTics=%d",
+			fWeapon, fRun, fEnd != 0, secs, alive, fPulls, fHits, fKills, fKillsByHim, onHim, g ? g.stopped : 0, g ? g.stoppedDmg : 0, g ? g.through : 0, g ? g.throughDmg : 0, fSelf, fSelfEvents,
 			vileOpenAt ? (vileOpenAt - fStart) / 35. : -1., vileDiedAt && vileOpenAt ? (vileDiedAt - vileOpenAt) / 35. : -1., vileRaised, vileOnHim, vileOnHimDmg, fWaitTics, fWalkTics);
 		Info("his damage by cause: " .. causes);
 		Done("fight");

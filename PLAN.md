@@ -51891,3 +51891,288 @@ is not found: not this task's, and owed a look. THIRD 3 to 9: 53, 37, 25, 52, 58
 the same names, `w1AsItWas`/`w1RealUnseen` asked three times less). THIRD's runs differ from run to run on
 main's own package too (the player's place at t 105, `won`), and its mode 4 stalled once at step 1 on main's
 package under load (2 checks of 37).
+
+## The control booth trial (built 2026-12-10)
+
+The trial the design above asks for ("Not known, to be tried before MAP11 is touched"), built as its own lab map
+BOOTH (not as a second room of UTURN: the brief's choice), by a worker on Opus in branch `uturn-booth`, for the
+session on Fable. `MAP=BOOTH ./run.sh`; `MAP=BOOTH MODE=1..5 tools/smoke.sh <dir>` (MODE 4 takes its case from `+set
+ajar_booth_case <10 x weapon + run>`, weapon 1 shotgun, 3 rocket launcher, 4 plasma rifle). Run headless only
+(docker, software GL): **not played by him**. No door rule, no rule of the Pair, no solver changed; UTURN and MAP11
+not touched. No PUZZLE: nothing here can be lost (RELEASE opens the booth at any time).
+
+**Files.** New: tools/map_booth.py (the level; its docstring has the plan with every number), tools/gfx_booth.py (the
+two lever plates AJBOLV "HALL LIVE" and AJBORL "RELEASE", 64 x 128, with their pressed pictures and switch lines),
+tools/booth_survey.py (the rays, by geometry, pure Python), src/zscript/booth.zs (BoothLever, the glass `BoothGlass`,
+the hall's rules `BoothRule`), src/zscript/boothtest.zs (MODE 1..5), tools/smoke_BOOTH_1..5.cfg. Changed, one line or
+block each beside UTURN's: tools/build.py (MAPS["BOOTH"]), tools/gfx.py (calls gfx_booth), src/mapinfo.txt (map
+BOOTH, EventHandlers BoothRule and BoothTest; DoomEdNum 20640 = BoothLever), src/cvarinfo.txt (`ajar_booth_blast`,
+default 1; `ajar_booth_case`), src/zscript.zs (booth.zs, boothtest.zs), src/zscript/ajar.zs (BOOTH keeps its monsters
+in the test modes as UTURN does, and has no dispatcher). Editor number 20640: free in main and in every open branch
+(20620 is still taken in older branches).
+
+**The level** as the brief, with these numbers: hall x -384..384, y 0..1024, ceiling 160, plain STONE2; the test wall
+y 1024 with frames 121 (x -72..-8) and 122 (x 8..72), both ORANGE leaves hung from the start (the half-turn about x
+0, y 1040); the track y 768..1024 behind a rail along y 768 (AJRAIL, blocking, x -384..-48 and 48..384); the booth x
+-48..48, y 672..768, ceiling 128, three faces of AJPANE (blocking, blockprojectiles, blockhitscan); the firing slit x
+-32..32 in the north face, a sector 8 deep (y 768..776), sill 28, head 68, its lines blocking; the booth's door in
+the west face, y 688..752, a steel door 8 thick (x -56..-48, tag 21), open at the start; the machine x -48..48, y
+320..672, solid; the two levers on the machine's face inside the booth (HALL LIVE x 2..46, RELEASE x -46..-2); the
+pens y -272..-16 behind a full-width steel shutter (tag 22) with the 24 of the brief, all skills, facing north; the
+arch-vile's closet x 400..528, y 96..224, its shutter in the east wall (tag 23); RED's cell x -656..-400, y 384..576,
+behind a steel door with no handle (x -384, y 448..512, tag 24); the night room by `ajarmap.way_home` at (-1100,
+192), its corridor x -1036..-384, y 96..192 into the hall's west wall. Start (-216, 160) facing north. The arms on
+the floor of the west aisle by the booth's door (x -168..-88, y 692..740): a shotgun and two boxes of shells, a super
+shotgun, a chaingun and four boxes of bullets, a rocket launcher and four boxes of rockets, a plasma rifle and two
+cell packs, green armour, four medikits. Lamps in the hall's four corners and at y 304 on both side walls, one in the
+cell.
+
+**The rules** (booth.zs). HALL LIVE: the booth's door shuts (asked again every tic until it is), the company's
+shutter opens for good, the company is woken, "HALL LIVE. The booth is sealed." RELEASE: the door opens, "The booth
+is open." Both levers work any number of times. The arch-vile's shutter opens and it wakes when 5 or fewer of the 24
+are alive (after HALL LIVE); the cell's door opens when all 25 are dead. **The glass stops a blast**
+(`ajar_booth_blast`, default 1): damage to him from a blast (DMG_EXPLOSION, or a burst thing standing still, not one
+still flying) is made 0 when a pane lies on the straight line from the blast's centre to him; the arch-vile's fire is
+left as the engine has it (see below).
+
+**The survey** (tools/booth_survey.py; `python3 booth_survey.py` in the tools image). Eye places: x -32..32 every 4
+at y 752, 736 and 704 (51). Entry points: every unit of both leaves' faces (x -71..-9 and 9..71, 126). Each ray from
+an eye to an entry point is followed through the slit's sector, the recess and the half-turn to its first stop: 6426
+rays; wall 3756, slit 886 (its sides and sill, going out), jamb 658 (a recess's side), pane 620 (the returned ray on
+a booth pane's outer face), out 340 (the booth's own north pane or the slit's side before it leaves), door 160,
+machine 6. Of the hall proper (y 0..768, cells of 16, 2132 of them) 1418 are crossed by some returned ray (66.5%).
+The map (north up, y 768 at the top row, y 0 at the bottom, x -384 at the left; o crossed, . not, # the machine, B
+the booth, D its door):
+
+```
+.............ooooooooBBBBBBoooooooo.............
+.............oooooooDBBBBBBoooooooo.............
+.............oooooooDBBBBBBoooooooo.............
+............ooooooooDBBBBBBooooooooo............
+............ooooooooDBBBBBBooooooooo............
+...........ooooooooooBBBBBBoooooooooo...........
+...........oooooooooo######oooooooooo...........
+...........oooooooooo######oooooooooo...........
+..........ooooooooooo######ooooooooooo..........
+..........ooooooooooo######ooooooooooo..........
+..........ooooooooooo######ooooooooooo..........
+.........ooooooooooo.######oooooooooooo.........
+.........ooooooooooo.######oooooooooooo.........
+.........ooooooooooo.######oooooooooooo.........
+........oooooooooooo.######ooooooooooooo........
+........oooooooooooo.######ooooooooooooo........
+........oooooooooooo.######ooooooooooooo........
+.......ooooooooooooo.######oooooooooooooo.......
+.......ooooooooooooo.######oooooooooooooo.......
+.......ooooooooooooo.######oooooooooooooo.......
+......oooooooooooooo.######ooooooooooooooo......
+......oooooooooooooo.######ooooooooooooooo......
+......oooooooooooooo.######ooooooooooooooo......
+.....ooooooooooooooo.######oooooooooooooooo.....
+.....ooooooooooooooo.######oooooooooooooooo.....
+.....ooooooooooooooo.######oooooooooooooooo.....
+....oooooooooooooooo.######ooooooooooooooooo....
+....oooooooooooooooo.######ooooooooooooooooo....
+....oooooooooooooooo.......ooooooooooooooooo....
+...ooooooooooooooooo........ooooooooooooooooo...
+...ooooooooooooooooo........ooooooooooooooooo...
+...ooooooooooooooooo........ooooooooooooooooo...
+..ooooooooooooooooo.........oooooooooooooooooo..
+..ooooooooooooooooo.........oooooooooooooooooo..
+..ooooooooooooooooo.........oooooooooooooooooo..
+.oooooooooooooooooo.........ooooooooooooooooooo.
+.oooooooooooooooooo.........ooooooooooooooooooo.
+.oooooooooooooooooo.........ooooooooooooooooooo.
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+ooooooooooooooooooo.........oooooooooooooooooooo
+```
+
+Where nothing returns: the machine's shadow south of it (x -80..64, y 0..320), a strip of 16 along its west face (x
+-64..-48, y 320..592: the booth's door's shadow), and the aisles' outer corners by the rail (x beyond ±176 at y 768,
+narrowing to nothing by y 176).
+
+Can a monster be hit, by its radius and place: from how many of the 51 eye places some returned ray passes within its
+radius (the other 3 eye places send nothing out of the slit); pressed means its edge against the face.
+
+| where | radius 20 | radius 30 | radius 48 |
+|---|---|---|---|
+| pressed to the east pane (x 68 / 78 / 96, y 672..748) | 48 | 48 | 48 |
+| pressed to the west pane and door (x -68 / -78 / -96) | 48 | 48 | 48 |
+| pressed to the machine's east face, y 320 → 640 | 23 → 48 | 44 → 48 | 48 |
+| pressed to the machine's west face, y 320 → 640 | 13 → 48 (47 from y 544) | 32 → 48 (48 from y 448) | 48 |
+| aisle middle (x ±216), y 20 → 640 | 45 → 3 | 45 → 7 | 45 → 20 |
+| aisle middle, y 704 and 748 (at the rail) | 0 | 0 | 7 and 5 |
+
+So no monster pressed to the booth's side panes is safe from him (the case the brief said to stop for did not arise);
+what is safe is the aisles' far ends at the rail for the small and middle ones, and the machine's shadow.
+
+**MODE 2, the questions, with numbers** (`passesDone=1 checks=107 failed=0`; him in buddha, the door shut, `autoaim
+0` in every cfg):
+
+- **a. Monsters see him through a pane.** An imp, a shotgun guy and a demon put 96 east of him (him at x 0, the east
+  pane between) woke by sight at tic 10 and attacked: the imp's 9 balls burst on the pane, the shotgun guy's puffs
+  all at the pane, the demon walked off south; he was hurt 0. **Pressed to the pane, their melee passes the glass**:
+  him at x 32 (16 from the east pane), in 10 s a demon bit him 14 times (304), an imp clawed 15 times (216), a hell
+  knight 14 times (700). Doom's melee needs only range (44 + his radius) and sight, and the pane passes sight. In the
+  counted fight this is most of what hurts him (below).
+- **b. The arch-vile through the glass.** It sees him and its attack lands: him at x 0 (48 from the pane), 20 s: 6
+  attacks, 120 direct and 381 by its fire's burst (blast rule off); 5 attacks, 100 and 316 (on). Him at x 32 (16 from
+  the pane): 5 attacks, 100 and 311 (off); 5, 100 and 312 (on); the fire stood beyond the pane 5 and 3 times. Each
+  throws him up: highest z 55, upward speed 10 (the booth's ceiling is 128). The blast rule does not touch it (its
+  fire is set on him, inside the booth, so no pane lies between: left as the engine has it).
+- **c. A blast both ways.** His rocket and a zombieman's, burst on the east pane's outside at 41 from him: 103 to him
+  with the rule off, 0 with it on (the glass stopped 1). His rocket burst inside the booth 37 from him: 107 with the
+  rule on and off. His rocket into his own north pane from inside (x -32 at the face point -40): it bursts at his
+  face as it leaves the gun (128 to him, the rule on or off); one that comes back onto the north pane from outside
+  (from x -20 into the face point -31; the survey stops it on the pane at x 42.6) burst on the track at (41.8,
+  788.4), its box against the slit's sector, and hurt him 82 with the rule on and off: the line from that burst to
+  him passes through the slit's opening, not a pane. A missile bursts up to its step (20 for a rocket) and its radius
+  short of what stops it, so a blast just outside the north face can reach him through the slit.
+- **d. The slit.** 3 kinds (shotgun guy, imp, mancubus) x 8 places in the hall facing the slit, 10 s each: no
+  missile, bullet or body came through it; he was hurt 0 in all 24 (the mancubi fired 6 to 20 missiles each at the
+  glass).
+- **e. His shots through the pair** (bullets, rockets, plasma; from x -32, 0, 32 at y 752, into face points ±12, ±40,
+  ±68): every bullet ended where the survey's ray stops (from x 0 at -40: through 1 portal, x 89.4 at y 720, 120.0 at
+  y 512, the hall's south wall at x 195.3). A rocket or plasma ball needs its radius clear: from x 0 at ±12 it bursts
+  on the slit's side, at ±68 on the recess's jamb; from x ±32 nearly all burst at his face going out (128 to him for
+  a rocket).
+- **f. The rail.** Rockets, plasma and bullets pass over it both ways. A cacodemon and a lost soul driven at it for
+  20 s: the cacodemon's far edge got to y 767.5, the lost soul's to 768.0 (the rail at 768): neither crossed.
+
+**MODE 1, the views** (`viewsDone=1 checks=16 failed=0`, god mode; screenshots in the task's scratch folder, not
+kept): from the slit at x -32, 0 and 32 with the hall empty and with six still monsters (an imp pressed to each side
+pane, a mancubus at each machine face 200 south of the booth, an imp in each aisle's middle); for each of the three
+the survey's geometry and the engine's traces through the pair name the same monsters (from x -32 the three west
+ones, from x 0 all six, from x 32 the three east ones); the booth from the west aisle with its door open and shut;
+the levers; the hall from the south; the pair from the track; then HALL LIVE pulled and the view from the slit at x 0
+10, 30 and 60 s on (25, 12 and 8 alive: the company kills itself fast while he only looks); the automap.
+
+**MODE 3, the walk** (real USE presses; `walkDone=1 checks=14 failed=0`): in by the door, all five weapons picked up
+on the way; HALL LIVE (the door 0 high, the shutter open, all 24 awake: 12 of them going for him, 12 led by AjarSense
+towards the pair); RELEASE (the door 124 high, "The booth is open."); HALL LIVE again (shut in 16 tics; in an earlier
+run 60 high still after 40 tics, see below); then the company killed by the script down to 6: the vile's shutter
+still shut; one more: it opens (124 high at tic 674); all dead: the cell's door opens; RELEASE again, out, into the
+cell, RED taken, through the corridor into the night room, the way out built, the level ends at tic 1736.
+
+**MODE 4: the fight, counted.** A bot in the booth (buddha), the lever pulled by a real USE, then: lock on the
+arch-vile if one is in reach, else the monster needing the least turn, from the eye place it stands at; a target is
+"in reach" when a returned ray from some eye place passes it with the weapon's margin (shotgun 0, rocket 12, plasma
+14: the missile's radius) and a LineTrace through the pair confirms it; else it walks to the nearest eye place from
+which something is in reach. Its ammunition is refilled every second (the fight is about reach, not supply). It fires
+as fast as the weapon lets it (the plasma rifle held down). The run ends when the cell opens (all 25 dead) or at 240
+s. "Hits" are his damage events on the company (a shotgun's pellets each); kills count the raised ones again;
+"hittable" is the share of the 5-second samples of living monsters that some eye place could reach at that moment;
+"each other" is the company's damage to itself. On the quick test package; the runs before the last mend of the blast
+test (a FatShot's direct hit read as a blast once, in shotgun run 2: 24 not taken).
+
+| weapon | run | seconds to all dead | his shots | hits | kills (his) | raised by the vile | vile out at, dead after (s) | on him (by the vile) | glass stopped a blast | each other | hittable |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| shotgun | 1 | 204.9 | 162 | 700 | 61 (43) | 36 | 40.0, 145.6 | 1813 (1001) | 0 | 6115 | 72% |
+| shotgun | 2 | 153.2 | 118 | 535 | 38 (15) | 13 | 72.6, 69.7 | 2682 (988) | 1 (24) | 3477 | 66% |
+| rocket launcher | 1 | 41.0 | 54 | 110 | 29 (29) | 4 | 16.5, 15.1 | 464 (164) | 23 (1356) | 19 | 35% |
+| rocket launcher | 2 | 39.4 | 53 | 120 | 31 (31) | 6 | 21.7, 17.6 | 200 (164) | 9 (543) | 0 | 32% |
+| plasma rifle | 1 | 46.0 | 406 | 365 | 35 (34) | 10 | 23.0, 22.9 | 145 (85) | 0 | 61 | 40% |
+| plasma rifle | 2 | 92.8 | 691 | 535 | 48 (45) | 23 | 37.0, 49.3 | 182 (164) | 0 | 523 | 35% |
+
+What hurt him, by cause: shotgun run 1, hell knights' claws 590, the arch-vile 240 and its fire 761, demons 124,
+revenants' punches 78, a cacodemon's bite 20; shotgun run 2, hell knights 1020, revenants 642, the vile 240 and 988
+in all; rocket run 1, revenants 72, the vile 164, **his own rockets 228 (2)**; plasma run 1, a revenant's punch 60,
+the vile 85. Every hit on him but the vile's and his own rockets is melee through a pane.
+
+Where the unhittable stood (monster-samples): shotgun, the rail's ends 19 and 26, the aisles 22 and 15, behind the
+machine 25 and 26; rocket and plasma (the wider margin), behind the machine 16 to 27, pressed to the machine's faces
+9 to 22, the rail 1 to 16, the aisles 1 to 17. Still between two samples (moved less than 16 in 5 s): 4 to 11% of the
+samples; led towards the pair by AjarSense: 44 to 66%, of them standing at the rail before the pair 0 to 31 samples a
+run.
+
+**MODE 5, alone** (`aloneDone=1 checks=1 failed=0`): HALL LIVE, then he stands at the slit's middle (x 0, y 744) for
+120 s, not firing. The company killed 17 of its own (4544 damage in 180 events, most of it in the first 40 s); 8 were
+alive at the end, so the arch-vile was never let out. He was hurt 0: at x 0 he is 48 from each side pane, and no
+monster pressed to a pane gets within melee reach of him (44 + his radius 16, from its middle). Of the living ones at
+each 5 s sample 62% were where some eye place could hit them; 88% had moved more than 16 since the last sample; 64%
+were led by AjarSense towards the pair, a fifth of those standing at the rail before it.
+
+**Findings, in short.**
+
+- **Sight passes the pane both ways**: monsters 96 from him woke by sight at tic 10 and attacked; their missiles and
+  bullets all stopped on the glass (0 damage).
+- **Melee passes the pane.** A monster pressed to a side pane reaches him when he stands within its melee reach (44 +
+  16 from its middle; it stands 48 + its radius from the booth's middle line): a demon bit him 14 times (304) in 10
+  s, an imp 15 (216), a hell knight 14 (700), him at x 32. At the slit's middle (x 0) nothing reached him in 120 s
+  (MODE 5). In the counted fight melee through the glass is most of his damage: hell knights 590 and 1020, revenants
+  78 and 642 in the shotgun runs. The design's "they crowd the glass and cannot touch him" holds, by that reckoning,
+  only in the booth's middle: 16 wide against imps and revenants, 24 against hell knights, 36 against demons.
+- **The arch-vile's attack lands through the glass** (it needs sight): 5 or 6 attacks in 20 s, 100 to 120 direct and
+  311 to 381 by its fire, whether he stands 48 or 16 from the pane and whether the blast rule is on or off; each
+  throws him up to z 55 (the booth's ceiling is 128). In the fights it hurt him 85 to 164 (rocket, plasma) and 988 to
+  1001 (shotgun, where it lived 70 to 146 s).
+- **A blast both ways**: a rocket burst on the outside of a side pane, 41 from him, hurts him 103 without the rule
+  and 0 with it; inside the booth it hurts him 107 either way. In the rocket fights the glass stopped 23 and 9 of his
+  own blasts (1356 and 543 damage not taken). It does not cover the slit: a rocket of his that comes back onto the
+  north face bursts up to 31 outside it, and the blast reaches him through the slit's opening (82 in MODE 2). In
+  rocket run 1 two of his rockets hurt him, 228 (where they burst was not recorded). A rocket fired from the slit's
+  ends (x ±32) bursts at his face (128).
+- **How much is hit**: 66.5% of the hall's floor is crossed by some returned ray; every monster pressed to the
+  booth's side panes can be hit (from 48 of the 51 eye places), and every one pressed to the machine's faces (from 13
+  to 48 eye places, fewer the further south). Unhittable: the machine's shadow south of it, a 16 strip along its west
+  face (the door's shadow), and the aisles' outer ends at the rail for radius 20 and 30 (radius 48 from 5 to 7 eye
+  places). In the fights 66 to 72% of the living were hittable at a moment with the shotgun, 32 to 40% with rockets
+  and plasma (their radius).
+- **They mill about**: 89 to 96% moved more than 16 between two samples 5 s apart; 44 to 66% were led towards the
+  pair by AjarSense, some of them standing at the rail before it. No crowd stands still where he cannot hit it.
+- **How long the 25 take** (the bot, ammunition refilled): rocket launcher 41 and 39 s, plasma rifle 46 and 93 s,
+  shotgun 205 and 153 s. With the shotgun the arch-vile lived 70 to 146 s and raised 13 to 36; with rockets it died
+  15 to 18 s after its shutter opened and raised 4 to 6. With rockets and plasma the company barely hurt itself (0 to
+  523); with the slow shotgun it did most of the work (3477 and 6115; his kills 43 of 61 and 15 of 38).
+- **Alone** he takes nothing at the slit's middle and the company halves itself in 40 s (MODE 1: 25, 12, 8 alive at
+  10, 30, 60 s; MODE 5: 8 left at 120 s).
+- **A missile can hit him through a pane** (seen once, a mancubus's FatShot for 24 in shotgun run 2): the engine
+  looks for bodies in a missile's step before lines, so a missile at a pane's face hits a body just behind it. The
+  test of a blast was mended for it (it is told now by the missile still moving); the hit is told, not stopped
+  (`AJARTEST info a missile hits him through the glass`).
+- **The booth's door**, once the company is in the hall, can be held up by a monster standing in the doorway (seen
+  once in MODE 3: HALL LIVE pulled a second time, after RELEASE, left the door 60 high after 40 tics; what held it
+  was not recorded, and the run after it shut in 16 tics); the rule asks again every tic, so it shuts when the
+  doorway clears. The check now waits up to 5 s and names what stands in the doorway or in the booth.
+
+**Departures from the brief.**
+
+- Built as its own map BOOTH (the brief's), not as a second room of UTURN (the design's).
+- The booth's door is 8 thick, outside the west pane (x -56..-48), not 16: with 16, the survey found monsters of
+  radius 20 pressed to the machine's west face at y 320..352 unhittable from every eye place (the door's shadow).
+- The slit is a sector 8 deep outside the north face (y 768..776, sill 28, head 68), its four lines blocking.
+- The lever plates are 44 wide on the machine's face with their 64-wide pictures scaled into them (udmf's midscale
+  works on two-sided lines only: a line hook sets the scale).
+- The arms lie spread over x -168..-88, y 692..740 (one row a weapon); lamps added.
+- The blast rule leaves the arch-vile's attack as the engine has it (its fire is set on him: no pane between), and a
+  blast is told by DMG_EXPLOSION or a burst thing standing still (first by distance alone; mended after the FatShot
+  above).
+- MODE 2 a and b on the east pane (the west face is mostly the door). Added to MODE 2: monsters pressed to the pane
+  (melee), his rockets onto his own north pane from inside and from outside.
+- Every cfg starts with `autoaim 0` (the tests aim by angle).
+- MODE 4's bot: its ammunition refilled every second; the plasma rifle held down by repeating its fire on the
+  A_ReFire tic (the button set by the script does not reach the weapon's own A_ReFire: one shot every 23 tics before
+  this); MODE 4's six runs ran before the last mends of the blast test and of MODE 3 (the fights' numbers do not
+  depend on either but the one FatShot's 24).
+- The test package is a quick build (AJAR_QUICK=1, in the scratch folder) with the map and the ZScript of later mends
+  swapped in; not a full build of the tree.
+
+**Not tested.** MAP11 itself (nothing there changed); skills other than the default (the company is on all skills); a
+player who jumps or crouches (the map forbids both); more than two runs a weapon; the super shotgun and the chaingun
+in the counted fight; the fight with the blast rule off; how it looks and feels in play: headless only, **not played
+by him**.
+
+**The checks** (passed, failed): on the quick test package of this branch, BOOTH MODE 1 `viewsDone=1 checks=16
+failed=0`; MODE 2 `passesDone=1 checks=107 failed=0`; MODE 3 `walkDone=1 checks=14 failed=0`; MODE 4 `fightDone=1
+checks=1 failed=0` in all six runs (the check is the lever; the table is the result); MODE 5 `aloneDone=1 checks=1
+failed=0`. Against main's package (main 5fe97db), as sets of AJARTEST lines: UTURN MODE 1 (24 lines), MODE 2 (42;
+`halfTurnDone=1 checks=54 failed=0`), MODE 5 (12; `walkDone=1 checks=10 failed=0`) and LAB MODE 1 (13): the same sets
+on both packages, none at 0, no script error.

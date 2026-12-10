@@ -5,8 +5,8 @@ A lab for the return wall in a fight made for it (PLAN.md, "The return wall in M
 from the start, out of everybody's reach: what goes in by one comes out of the other heading back into the hall,
 displaced by twice the entry point's distance from the point midway between the frames (the lab UTURN measured it).
 The player is shut in a booth of armoured glass; the only line of fire out of it is a firing slit that looks across a
-railed test track at the pair. The company is let into the hall; it crowds the glass and cannot touch him, and he can
-hit it only by shooting into one leaf so that the shot comes out of the other, back into the hall beside and behind his
+railed test track at the pair. The company is let into the hall; it crowds the glass and cannot get at him (but a monster pressed to a pane
+reaches him with its melee through it: measured in MODE 2), and he can hit it only by shooting into one leaf so that the shot comes out of the other, back into the hall beside and behind his
 booth. src/zscript/booth.zs: the levers, the shutters, the way out, and the glass that stops a blast
 (`ajar_booth_blast`); src/zscript/boothtest.zs: the tests (MODE=1..5); tools/booth_survey.py: the rays, by geometry.
 No door rule, no solver change. No PUZZLE (as UTURN): nothing here can be lost; the booth's RELEASE opens it at any

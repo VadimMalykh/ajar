@@ -40,7 +40,7 @@ class BoothLever : Actor
 // the glass, on him: what it stopped is counted (the tests read it)
 class BoothGlass : Inventory
 {
-	int stopped, stoppedDmg, lastAt;
+	int stopped, stoppedDmg, lastAt, through, throughDmg;
 	string lastBy;
 	Default
 	{
@@ -52,7 +52,11 @@ class BoothGlass : Inventory
 	static bool IsBlast(Actor victim, Actor inflictor, Actor source, int flags)
 	{
 		if (flags & DMG_EXPLOSION) return true;
-		return inflictor && inflictor != source && victim.Distance2D(inflictor) > victim.radius + inflictor.radius + 8;
+		// (the engine's blasts carry DMG_EXPLOSION; else a burst thing stands still where it burst, while a missile that
+		// hits him directly is still moving: one FatShot hit him from the far side of a pane at 30, which the distance
+		// alone took for a blast)
+		return inflictor && inflictor != source && inflictor.vel.Length() == 0
+			&& victim.Distance2D(inflictor) > victim.radius + inflictor.radius + 8;
 	}
 
 	// does the straight line from a to b cross a pane?
@@ -83,7 +87,19 @@ class BoothGlass : Inventory
 	{
 		if (!passive || !owner || damage <= 0) return;
 		if (!(level.mapname ~== "BOOTH") || !CVar.GetCVar("ajar_booth_blast").GetInt()) return;
-		if (!IsBlast(owner, inflictor, source, flags)) return;
+		if (!IsBlast(owner, inflictor, source, flags))
+		{
+			// told, not changed: a missile that hits him from the far side of the glass (the engine looks for bodies
+			// in a missile's way before lines, so one at the pane's face can reach a body just behind it)
+			if (inflictor && inflictor != source && inflictor.bMISSILE && PaneBetween(inflictor.pos.xy, owner.pos.xy))
+			{
+				through++;
+				throughDmg += damage;
+				if (CVar.GetCVar("ajar_autotest").GetInt())
+					Console.Printf("AJARTEST info a missile hits him through the glass t=%d: %d from %s of %s at %.0f", level.maptime, damage, inflictor.GetClassName(), source ? source.GetClassName() : 'nobody', owner.Distance2D(inflictor));
+			}
+			return;
+		}
 		if (inflictor is "ArchvileFire" || (source && source is "Archvile")) return;      // the vile's fire: the engine's
 		if (!PaneBetween(inflictor.pos.xy, owner.pos.xy)) return;
 		newdamage = 0;
