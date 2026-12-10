@@ -52378,3 +52378,15 @@ the pattern now in view and the boards at the drops, and judge it again on his n
 
 Not changed: the puzzle's graph, the model, the fights, the start, the bench and its words, the clocks.
 
+
+**The last round** (2026-12-10, on main 1277fdc, the package of `wt.sh pack` at efa9dde):
+- The build: `MAP29: solvable in 11 door actions, 125902 states, 0 stuck`, as before the task.
+- `mapcheck map_secondfix`: 1136 sectors, 141 things, 2 problems, both main's own (the two SLOTs of MAP04's excerpt at
+  (4712, -800, 4800, -768) and (4416, -360, 4448, -240)); `thingcheck` and `itemcheck`: 0 problems.
+- The tests, none failed: `map29Played=1 checks=48`, `map29Recovery=1 checks=53`, `map29Rules=1 checks=30`,
+  `map29Done=1 checks=28`, `map29Morning=1 checks=46`, `map29Company=1 checks=14`, `map29Run=1 checks=15`.
+- Pictures: a new mode 5 (`tools/smoke_MAP29_5.cfg`, 18 views at night at his five spots, `map29Pictures5=1`, with the
+  strongroom door's words checked by a real USE). Claude looked at all 18 before the merge.
+
+Not played by Vadim yet: all five mends. The words on the plate, at the strongroom door and on the boards, the blinds,
+and the pattern's new place are first versions for him to judge.
