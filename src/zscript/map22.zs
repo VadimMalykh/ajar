@@ -171,6 +171,10 @@ class AjarKeyBearer : Actor
 //   11 the kiosk's shutter: down at both times at the start; NOW a shot at the bell from before the window meets the
 //      shutter; the handle THEN (real USE) raises it at both times, NOW it is dead; NOW a shot rings the bell, the
 //      door opens, the player walks in (the secret, the soulsphere); the handle THEN lets it down at both times
+//   8, 9, 11 also (2026-12-11, then.zs: long causes heard, levers that move): no cause sound at the start; each USE on
+//      a handle THEN a click, the leaf's or shutter's open, or close and thud, at each time it moves, once; NOW's dead
+//      handle silent; the handle's picture thrown (NAME + U) while its cause is not in setting 0
+//   13 the gate's lever and the depot's post, each down and thrown (tools/smoke_MAP22_13.cfg; two shots a view)
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -440,6 +444,7 @@ class DayReturnTest : EventHandler
 		else if (mode == 10) Views10(mo);
 		else if (mode == 11) Kiosk(mo);
 		else if (mode == 12) Views28(mo);
+		else if (mode == 13) Handles13(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3 && mode != 12) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -1469,6 +1474,20 @@ class DayReturnTest : EventHandler
 		V10(mo, "NOW the kiosk's window close: the bell through the bars", -272, -596, 268, -4);
 		if (S()) { Console.MidPrint(smallfont, ""); if (tic >= 305 + 140 * view10) Next(); }
 		if (S()) { Info("views done"); Next(); }
+	}
+
+	// === MODE=13: the handles down and thrown, from about where Vadim's play note's pictures were taken (PLAN.md, "Long
+	// causes are heard; MAP22's handles move and click"): the gate's lever with the gate beside it, the depot's post with
+	// its shutter. As MODE=10 (tools/smoke_MAP22_13.cfg: a shot every 70 tics from tic 370; two a view, the later kept)
+	void Handles13(Actor mo)
+	{
+		if (S()) { NoAmbush(); mo.bInvisible = true; Next(); }
+		int P1 = AjarDayReturn.POST + 1;
+		V10(mo, "THEN the gate's lever down, the gate shut beside it", 268, OFF + 720, 270, 0, DGATE, 0);
+		V10(mo, "THEN the gate's lever thrown, the gate open beside it", 268, OFF + 720, 270, 0, DGATE, 1);
+		V10(mo, "THEN the depot's post: its handle down, left out (the shutter up)", 112, OFF + 850, 88, 0, P1, 0);
+		V10(mo, "THEN the depot's post: its handle thrown, put away (the shutter down)", 112, OFF + 850, 88, 0, P1, 1);
+		if (S()) { Console.MidPrint(smallfont, ""); if (tic >= 305 + 140 * view10) { Info("views done"); Next(); } }
 	}
 
 	// === MODE=11: the kiosk's shutter (PLAN.md, "MAP22: the kiosk's shutter, a long cause that opens a secret") ========

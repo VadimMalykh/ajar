@@ -54406,3 +54406,142 @@ failed, no script error. The same runs on main's own package beside it, as sets 
 BLANK 1 to 5, MAP05 1 and 3, MAP08 1, MAP09 1, MAP10 1, MAP29 1, 2, 3 and 11, MAP13 1: the same (three runs
 print one more `t=0` position line after the level's end, as before). The session looked at the views of the
 frame and its plate, BLANK IV on the trestle, and the Stray door open onto the call box.
+
+## Long causes are heard; MAP22's handles move and click (built 2026-12-11)
+
+Task `cause-sounds` (Claude on Opus, a worker of the Fable session), as the session decided it.
+
+**What was wrong** (Vadim, playing MAP22 "Day Return", two pictures: the depot's bus gate, its blue lever box GATE
+on the brick and the roller shutter beside it; a first-aid post, the red box with the white cross and its handle, the
+niche's roll shutter beside it): "this thing opens and closes without any sound" and "This also". A long cause's
+sectors are moved by then.zs's `MoveCause` (`MoveCeiling`, `MoveFloor` each tic), which plays nothing; and MAP22's four
+handles (AJ22HQ, AJ22HD the posts' on fence and brick, AJ22GL the gate's lever, AJ22KL the kiosk's) are single
+pictures, not switches: the handle never moved and USE made no click. The same had been mended for MAP25's fire doors
+alone ("MAP25: fire doors that show they can be shut", leak.zs FireSounds).
+
+**What was built:**
+1. *Every long cause is heard, in every map* (src/zscript/then.zs, the head of the file; `HearSetup`, `Hear`,
+   `Heard`, `AjarThenSound`). Doom II's own sounds, from the place of what moves: a ceiling that starts up
+   `doors/dr1_open`, one that starts down `doors/dr1_clos`, one landing shut on its floor `plats/pt1_stop`; a floor
+   that starts `plats/pt1_strt`, and `plats/pt1_stop` once it arrives. Only what `MoveCause` itself moves this tic
+   is heard (it notes each sector's move in `hearMove`), so nothing is heard of what is put in place at once: the
+   level's start (Snap), `user_snapnow` NOW, AFTER, the tests' Snap, a put-back. One voice per cause, per time (the
+   cause's sectors grouped by the copy they lie in) and per change: the start from the moving sector nearest the
+   console player (a closing before an opening before a floor), the landing once, the floors' stop once all of them
+   stand where the setting puts them (not with a landing in the same tic). A leaf that waits for someone under it
+   (`user_hold`) is heard when it actually starts, once. A fire door's leaf (`user_fire`, `user_firethen`) is left to
+   leak.zs. Counted on the handler (`CauseSounds(kind, time)`; `HeardOf(tid, kind, time, since)` under
+   `ajar_autotest`) and printed: `AJARTEST info cause sound <open|close|thud|start|stop|click> cause <tid> <time> at
+   t=<tic>`.
+2. *Left out of the rule* (the session's decision, Claude on Fable, 2026-12-11), by one field on the cause,
+   `ownSound` ("heard by its own script: the general rule keeps silent"), set by the script that owns the cause:
+   the clock lines' shutters (night.zs sets it for the causes its NightLines follow; its ShutterSound speaks for
+   them, as before, and no thud is added: the NIGHT lab's 12 causes, MAP28's 11); MAP21's belt heap (AjarRumble
+   sets it: its rumble and stop); MAP28's Map28Bolt (2905; its BeginPlay: its own Activate speaks, and its tagged
+   sectors are a 3D floor's control sectors away in the void); the leak's regions (leak.zs: a region taken is
+   history changing, not a machine: MAP25, the LEAK lab); a beam's burnt holes (then.zs's Setup, for every cause an
+   AjarThenEmitter names: the THEN lab's BEAM, MAP21's BEAM). Kept in the rule: the history walls (BEFORE's STRING,
+   MAP24's LINE), the other heaps (a lift's start and stop), HINGE's and MAP27's gate 950: a far copy is out of
+   earshot anyway, so what is heard is the copy the player stands in, where he has just worked the thing.
+3. *Levers that move and click* (then.zs, `Levers`, `WorldLinePreActivated`, `WorldLineActivated`; a general rule):
+   a line with Thing_Activate onto a cause whose mid picture NAME has a twin NAME + U shows NAME while the cause stands
+   in setting 0 and NAME + U in any other, kept so each tic however the cause was set (a lever, a test's SetCause); a
+   USE there that changes the cause plays `switches/normbutn` from whoever used it (counted as "click"). A lever with
+   no U twin is untouched (the ANIMDEFS switches flip and click by themselves). NOW's dead handles have no special and
+   do not change.
+4. *MAP22's handles thrown* (tools/gfx_dayreturn.py `handle_on(up=True)`, `THROWN`, `thrown()`): each THEN handle has
+   its twin with the arm turned over in the same slot, the knob at the slot's top: AJ22HQU, AJ22HDU, AJ22GLU,
+   AJ22KLU, and, since MAP22 in the game wears look 1, the look's own twins (tools/gfx_look22.py: AJJ1HQ0U, AJJ1HD0U,
+   AJJ1GL0U, AJJ1KL0U, drawn on the look's wall as the plain ones). Each pair is named in `gfx.PICTURE_SWITCHES`
+   (pictures the game's code sets, as the rig's START lever), so the build's check of switch walls takes them.
+   tools/map_dayreturn.py is untouched: the names it uses stay.
+
+**The survey: every long cause** (made by `Times.cause`, `lever`, `frame_cause`, `region`, `fire_door`, the clock
+lines, pdox, the rig, Map28Bolt, Map28Blast). "Before": a sound some script already played for the movement; "now":
+what is heard since this change (NOW/THEN etc.: at each copy whose sectors move).
+
+| Map | Cause | What it moves | Before | Now (by the rule; heard in a test where the Tests say so) |
+|---|---|---|---|---|
+| THEN | belt 11 | NOW: 5 heap floors | none | start, stop |
+| THEN | drip 12 | a basin only | none | none (no sectors) |
+| THEN | beam 13 (3 settings) | NOW: 2 burnt holes, ceilings, hold | none | none (left out: a beam's holes) |
+| MAP21 | valve 11 | a basin only | the water's loop | none |
+| MAP21 | belt 12 | NOW: 3 heap floors | AjarRumble: pt1_mid loop, pt1_stop | as before (left out) |
+| MAP21 | beam 13 (4 settings) | NOW: 3 holes, ceilings, hold | none | none (left out) |
+| MAP22 | bus gate 2210 | THEN and NOW: the gate leaf, ceiling, hold | none | open; close, thud; at each time; the lever clicks and is thrown |
+| MAP22 | posts 2211..2213 | THEN: the roll shutter, ceiling | none | close, thud; open; the handle clicks and is thrown |
+| MAP22 | kiosk 2214 | THEN and NOW: the shutter, ceiling | none | open; close, thud; at each time; the handle clicks and is thrown |
+| KENNEL | gates 21..23, side 24 | THEN: a gate shutter each, ceiling, hold | none | open; close, thud |
+| MAP23 | pens' and stalls' gates 21..24, 26, 27 | THEN: a gate shutter each, ceiling, hold | none (the press is no cause) | open; close, thud |
+| BEFORE | string 11 (set BEFORE) | NOW and THEN: 2 partitions each, ceilings, hold | none | close, thud / open at each time |
+| BEFORE | hoist 12 | NOW, THEN, BEFORE: a landing each, floor | none | start, stop at each time |
+| BEFORE | drip 13, valve 14, belt run 15 | basins, a belt | none | none |
+| BEFORE | closet 17 (frame cause) | NOW and THEN: the closet's mouth, ceiling, hold | none | open; close, thud |
+| BEFORE | heap 16 (frame cause) | NOW: 3 heap floors | none | start, stop |
+| MAP24 | mouth 11 (frame cause) | NOW: the plug, ceiling, hold | none | open; close, thud |
+| MAP24 | hoist 12 | NOW, THEN, BEFORE: a deck each, floor | none | start, stop |
+| MAP24 | valve 13, alcove 14, belt run 15 | a basin, an ambush, a belt | none | none |
+| MAP24 | heap 16 (frame cause) | NOW: 2 heaps in the cistern, 5 tiers in the sump, floors | none | start, stop |
+| MAP24 | line 17 (set BEFORE) | NOW and THEN: 2 partitions each, ceilings, hold | none | close, thud / open |
+| LEAK, MAP25, AFTER | fire doors | THEN: the leaf (user_firethen); AFTER covers snapped | leak.zs FireSounds | as before (not this rule's) |
+| LEAK | regions S1, S4 | NOW: an alcove (ceiling), a pit (floor) | none | none (left out: the leak) |
+| MAP25 | regions LODGE, E2, ST, DUCT, W3, NIGHT | NOW: 4 alcoves; W3's 16 stair steps into a pit; the brass cover | none | none (left out) |
+| PDOX | 31 (pdox) | NOW: bridge P (floor), gate G (ceiling, hold) | the lever's normbutn | start, stop; open; close, thud |
+| MAP34 | rooms 2 and 3: 31, 32 (pdox, user_snapnow) | THEN: a bridge's floor and a gate; 3 decks (NOW snapped) | the shimmer NOW | THEN: as PDOX's; NOW: the shimmer alone |
+| MAP34, RIG | the rig's stair, b1, b2, span | NOW: 8 stair floors, two bridges; THEN: the span | none | start, stop |
+| MAP34, SPEC | valves (AjarSpecValve) | no sectors | normbutn | none |
+| CREW | 31 (pdox; the crew too) | NOW: bridge B1, floor | none (the START lever's pt1_strt is not it) | start, stop |
+| FOUND | the gate (pdox, snapnow) | THEN: the gate, ceiling, hold | the shimmer NOW | THEN open; close, thud |
+| NIGHT | 6 lines x 2 shutters (2871..2882) | a shutter at THEN or NOW, ceiling, hold | night.zs ShutterSound | as before (left out) |
+| NIGHT | the bridge 2890 (NightFelled) | no sectors (NightDeck moves the deck) | NightDeck's own | as before |
+| MAP28 | depot's, hill's, square's shutters (11, NightLine) | a shutter or bus blind each | night.zs ShutterSound | as before (left out) |
+| MAP28 | the cave's bolt 2905 (Map28Bolt) | NOW and THEN: a 3D floor's control sector | its Activate: normbutn, dr1_open | as before (left out) |
+| MAP28 | the bridge 2910 (Map28Blast), FIGHT3 2995 | no sectors | the blast's | as before |
+| HINGE, MAP27 | the gate 950 (set on the eve) | the copy the lab calls AFTER (THEN to then.zs): the gate, ceiling, hold | none | open; close, thud |
+
+Levers: every cause lever but MAP22's four is an ANIMDEFS switch (`gfx.levers`: AJTHL1..3, AJ21Lnn, AJ24LV,
+AJKV<h>, AJ7LV<n>, AJLEVR) or set by code (the seized levers NOW, MAP25's release buttons, the blast's plunger).
+Found and not changed (the session's word): MAP24's string line (LINE 17: its USE lines carry special 130 and no
+picture, so they neither move nor click); pdox's levers (pdox.zs:145), the spec valve (spec.zs:332) and Map28Bolt
+(map28hill.zs:26) play `switches/normbutn` themselves on top of their switch's own click, two clicks a USE, as
+before this change.
+
+**Tests** (no hand play: nothing of this was played or heard by hand; `-nosound`, the sounds are the counted events).
+MAP22's MODE 8, 9 and 11 got checks (src/zscript/map22.zs): no cause sound at the start; the handle's picture (one
+with a U twin) down at the start, thrown after the USE, down again after; exact counts per kind and time since the
+USE: the gate's lever one click, one open THEN and one NOW and nothing else; NOW's dead lever silent; the leaf let
+down over the player THEN: NOW closes and thuds at once while THEN's, held, is not heard, and THEN closes and thuds
+once when he steps clear; a post: click, close, thud, and click, open, THEN only (NOW's stub does not move), the dead
+handle NOW silent; the kiosk: click and open at both times, click and close and thud at both times, the dead handle
+silent. MODE 13 (new, `tools/smoke_MAP22_13.cfg`): the gate's lever and the depot's post, each down and thrown, from
+about where his pictures were taken (looked at: the same box, the same handle turned up in its slot, the gate shut
+and open, the post's shutter up and down).
+
+Each mode run on main's package (49d9e2f's, read-only) and on this one, the check lines compared as sets (name and
+result): the same everywhere, but for the new checks; no script error or warning in any log.
+
+| Mode | Main: checks, failed | This: checks, failed | Cause sounds heard (this) |
+|---|---|---|---|
+| MAP22 1 (the way through) | 106, 0 | 106, 0 | none (no lever on the way) |
+| MAP22 2, 4, 5, 6, 3, 7, 10, 12, 40 | the same lines | the same lines | none (views and posed sets: Snap) |
+| MAP22 8 (the gate) | 21, 0 | 34, 0 | click, open THEN and NOW; close and thud NOW; close and thud THEN after the hold |
+| MAP22 9 (the posts) | 25, 0 | 34, 0 | each post: click, close, thud; click, open (THEN) |
+| MAP22 11 (the kiosk) | 17, 0 | 24, 0 | click, open at both times; click, close, thud at both times |
+| MAP25 8 (fire doors) | 28, 0 | 28, 0 | none: regions 22, 23, 30 taken and untaken, not heard; FireSounds' 27 lines as before |
+| MAP21 4 (the causes) | 22, 0 | 22, 0 | none: belt 12 and the valve set, not heard (AjarRumble's) |
+| MAP23 2 (the rules) | 50, 0 | 50, 0 | none (gates 21, 24 set and snapped by the test) |
+| MAP24 2 (the rules) | the same 391 lines | the same | mouth 11 NOW: open 4, close 4, thud 3 (one close reversed before it landed); hoist 12: start and stop at NOW, THEN, BEFORE |
+| MAP28 7 (the hill's edges) | 100, 0 | 100, 0 | none: shutter 2902 and the bolt 2905 set, not heard |
+| MAP28 10 (the depot's edges) | 126, 0 | 126, 0 | none: shutters 2953, 2956, 2957, blinds 2967, 2968, 2990 set, not heard |
+| MAP34 5 (room 3 alone) | 37, 0 | 37, 0 | cause 32 THEN: start, stop (NOW snapped, its shimmer) |
+| THEN 3 (the belt) | 17, 0 | 17, 0 | belt 11 NOW: start, stop, three times |
+| THEN 4 (the beam) | 15, 0 | 15, 0 | none: beam 13 set three times, not heard |
+| NIGHT 2 (stop and start) | 12, 0 | 12, 0 | none: shutters 2872..2876 set, not heard |
+| NIGHT 4 (the bridge) | 21, 0 | 21, 0 | none (2890 moves no sector) |
+
+Not run: KENNEL, BEFORE, PDOX, CREW, FOUND, RIG, LEAK, AFTER, HINGE, MAP27 (their "now" in the table is the rule's).
+Seen in MAP24 MODE 2: a frame cause set 1, 0, 1, 0 three tics apart (posed hangs) plays open, close, open, close;
+a door is not hung and taken that fast in play.
+
+Files: src/zscript/then.zs, night.zs, leak.zs, map21.zs, map28hill.zs, map22.zs; tools/gfx_dayreturn.py,
+tools/gfx_look22.py, tools/smoke_MAP22_13.cfg; PLAN.md.

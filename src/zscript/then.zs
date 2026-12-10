@@ -53,7 +53,10 @@
 // a twin NAME + U (MAP22's handles: tools/gfx_dayreturn.py THROWN) shows NAME while the cause stands in setting 0
 // and NAME + U in any other, kept so each tic however the cause was set (Levers), and a USE there that changes the
 // cause clicks (switches/normbutn) from whoever used it. A lever without a U twin is left as it is (the ANIMDEFS
-// switches click and flip by themselves).
+// switches click and flip by themselves). Left out (the session's decision, 2026-12-11): a cause with ownSound, set by
+// the script that speaks for it or whose sectors are no machine: night.zs's clock lines (its ShutterSound), MAP21's
+// belt heap (AjarRumble), MAP28's Map28Bolt (its Activate; its sectors are a 3D floor's control sectors), the leak's
+// regions (history changing), a beam's burnt holes (Setup, by its AjarThenEmitter).
 // THEN shows it: AjarThenEmitter (20183) a beam along args[1] (setting 1) or
 // args[2] (setting 2); AjarThenBelt (20184) runs its belt (sector tag args[1],
 // args[2] - 128 and args[3] - 128 units a tic along x and y) in setting 1.
@@ -229,6 +232,8 @@ class AjarThenCause : Actor
 	int timesSet;              // changes made to it (MAP21: its first change is said on the screen)
 	int reached;               // the settings a change has set it to, a bit each (AjarAmbush cause 63)
 	int user_snapnow;          // 1: NOW's sectors are at once in a new setting, with a shimmer (the header)
+	bool ownSound;             // heard by its own script: the general rule keeps silent (set by the script that owns it:
+	                           // night.zs's lines, map21.zs's AjarRumble, Map28Bolt, the leak's regions, a beam's emitter)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 
@@ -605,7 +610,12 @@ class AjarThenHandler : EventHandler
 		while (tg = AjarThenTarget(ti.Next())) { tg.cause = FindCause(tg.args[0]); targets.Push(tg); }
 		let ei = ThinkerIterator.Create("AjarThenEmitter");
 		AjarThenEmitter em;
-		while (em = AjarThenEmitter(ei.Next())) emitters.Push(em);
+		while (em = AjarThenEmitter(ei.Next()))
+		{
+			emitters.Push(em);
+			let bc = FindCause(em.args[0]);
+			if (bc) bc.ownSound = true;        // a beam's burnt holes are no doors: not heard (2026-12-11)
+		}
 		let bi = ThinkerIterator.Create("AjarThenBelt");
 		AjarThenBelt bt;
 		while (bt = AjarThenBelt(bi.Next())) belts.Push(bt);
@@ -1041,6 +1051,7 @@ class AjarThenHandler : EventHandler
 	// The sounds of cause c's sectors this tic (MoveCause), a voice per time.
 	void Hear(AjarThenCause c)
 	{
+		if (c.ownSound) return;
 		let mo = players[consoleplayer].mo;
 		for (int g = 0; g < grpCause.Size(); g++)
 		{

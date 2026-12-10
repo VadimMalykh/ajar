@@ -13,6 +13,8 @@ class Map28Bolt : AjarThenCause
 	const ALREADY = "The bolt is drawn already.";
 	int refused;               // (the tests) pulls after the first
 	override int Settings() { return 2; }
+	// its own Activate speaks for it, and its tagged sectors are a 3D floor's control sectors: then.zs keeps silent
+	override void BeginPlay() { Super.BeginPlay(); ownSound = true; }
 	override void Activate(Actor activator)
 	{
 		let th = AjarThenHandler.Get();
