@@ -1246,7 +1246,8 @@ class BoothTest : EventHandler
 	Array<double> lastX, lastY;
 	double margin;
 	int lockUntil, ammoWas, lastFire;
-	double lockAng;
+	double lockAng, lockPitch;
+	int aimedShots;              // MAP11: tics the bot aimed up or down
 	class<Actor> weaponCls;
 	void HimHurt(string cause, int d)
 	{
@@ -1365,7 +1366,7 @@ class BoothTest : EventHandler
 		pp.player.cmd.buttons = 0;
 		pp.player.cmd.forwardmove = 0;
 		pp.player.cmd.sidemove = 0;
-		if (tic < lockUntil) { mo.angle = lockAng; mo.pitch = 0; mo.vel.xy = (0, 0); return; }
+		if (tic < lockUntil) { mo.angle = lockAng; mo.pitch = lockPitch; mo.vel.xy = (0, 0); return; }
 		// MAP11 MODE 6, the booth open: what has come into it or stands at its door first, straight at it
 		if (fReleased)
 		{
@@ -1406,7 +1407,7 @@ class BoothTest : EventHandler
 		}
 		// what can be hit from here: the arch-vile first, else the least turn
 		Actor best = null;
-		double bestAng = 0, bestTurn = 1e9;
+		double bestAng = 0, bestTurn = 1e9, bestPitch = 0;
 		for (int i = 0; i < company.Size(); i++)
 		{
 			Actor a = company[i];
@@ -1418,9 +1419,18 @@ class BoothTest : EventHandler
 			{
 				// the straight stretches checked by the engine: a trace at that heading meets a monster through the pair
 				FLineTraceData d;
+				double pit = 0;
 				mo.LineTrace(ang, 4096, 0, 0, SHOOTZ, 0, 0, d);
+				if (eleven && (d.HitType != FLineTraceData.TRACE_HitActor || !d.HitActor || !d.HitActor.bIsMonster))
+				{
+					// MAP11: aimed up or down at its middle, as a player does (a cacodemon floats over the level shot)
+					Vector2 q = Lo(a.pos.xy), e = Lo(mo.pos.xy);
+					double len = ((-q.x, 2 * PORTAL_Y - q.y) - e).Length();
+					pit = -atan2(a.pos.z + a.height / 2 - (mo.pos.z + SHOOTZ), len);
+					mo.LineTrace(ang, 4096, pit, 0, SHOOTZ, 0, 0, d);
+				}
 				if (d.HitType != FLineTraceData.TRACE_HitActor || d.NumPortals < 1 || !d.HitActor || !d.HitActor.bIsMonster) continue;
-				best = a; bestAng = ang; bestTurn = turn;
+				best = a; bestAng = ang; bestTurn = turn; bestPitch = pit;
 			}
 		}
 		if (best)
@@ -1428,7 +1438,8 @@ class BoothTest : EventHandler
 			walking = false;
 			mo.vel.xy = (0, 0);
 			mo.angle = bestAng;
-			mo.pitch = 0;
+			mo.pitch = bestPitch;
+			if (bestPitch != 0) aimedShots++;
 			pp.player.cmd.buttons = BT_ATTACK;
 			// ready, or (the plasma rifle) held down: its A_ReFire, 3 tics after a shot, fires again while the trigger is
 			// held (the button set here does not reach the weapon's own A_ReFire: measured, a shot every 23 tics)
@@ -1437,6 +1448,7 @@ class BoothTest : EventHandler
 				pp.FireWeapon(null);
 				lastFire = tic;
 				lockAng = bestAng;
+				lockPitch = bestPitch;
 				lockUntil = tic + (fWeapon == 1 ? 4 : fWeapon == 3 ? 9 : 1);
 			}
 			return;
@@ -1672,8 +1684,8 @@ class BoothTest : EventHandler
 	}
 	void Fight11Report(Actor mo)
 	{
-		Console.Printf("AJARTEST fight11 weapon=%d run=%d mode=%d onTrack=%d trackMaxY=%.1f releasedAt=%.1f closeShots=%d gateOpen=%d held=%d entryStops=%d entry=%.0f health=%d",
-			fWeapon, fRun, mode, onTrack, trackMaxY, fReleased ? (releasedAt - fStart) / 35. : -1., closeShots, r.cellOpen, r.held, r.entryStops, DoorHeight(BoothRule.ENTRY_TAG), mo.health);
+		Console.Printf("AJARTEST fight11 weapon=%d run=%d mode=%d onTrack=%d trackMaxY=%.1f releasedAt=%.1f closeShots=%d aimedTics=%d gateOpen=%d held=%d entryStops=%d entry=%.0f health=%d",
+			fWeapon, fRun, mode, onTrack, trackMaxY, fReleased ? (releasedAt - fStart) / 35. : -1., closeShots, aimedShots, r.cellOpen, r.held, r.entryStops, DoorHeight(BoothRule.ENTRY_TAG), mo.health);
 		if (onTrack) Info("first on the track: " .. onTrackWho);
 		int nOut = 0;
 		for (int i = 0; i < company.Size(); i++) if (company[i] && company[i].health > 0 && Region(company[i]) != "hall" && Region(company[i]) != "booth" && Region(company[i]) != "pens" && Region(company[i]) != "closet") nOut++;
