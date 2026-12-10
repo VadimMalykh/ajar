@@ -70,9 +70,9 @@
 //  * A Trio (args[1] 18, BLACK; trio.zs; the Trio lab): three leaves I, II, III with no far side of their own. In the
 //    map args[3] is 10 x the trio's number + the leaf's index (made 0 at load, the two kept in trioNo, trioIdx). Hung,
 //    a leaf's args[0] is the line of the frame where the leaf it opens onto hangs, or 0 (shut, as a Pair's leaf hung
-//    alone): ONE WAY, its frame onto that frame and nothing back. Which leaf is the rule (trioRule): A, I onto II, II
-//    onto III, III onto I; B, each onto the next of I, II, III, I that hangs. Hang, Unhang and the rule's lever work
-//    all three out again at once (AjarTrio.Relink).
+//    alone): ONE WAY, its frame onto that frame and nothing back. Which leaf is the rule (trioRule): B, the game's,
+//    each onto the next of I, II, III, I that hangs; A, I onto II, II onto III, III onto I, for the tests only (the
+//    cvar ajar_trio_rule 0). Hang and Unhang work all three out again at once (AjarTrio.Relink).
 //  * USE works a door or a frame from its own side only: a real press that
 //    reaches it through an opening (any line portal) does nothing (reach.zs).
 
@@ -1571,6 +1571,17 @@ class AjarHandler : EventHandler
 		else if (ThinkerIterator.Create("AjarZone").Next()) Say("Three halls, three fights.\nA door with a clock on it leads out of a fight: to before it began.");
 	}
 
+	// the last thing hurt by a missile, for AjarShotWatch.OwnKind (not to hurt twice what the engine hurt)
+	Actor lastHurt, lastHurtBy;
+	int lastHurtAt;
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!e.Inflictor) return;
+		lastHurt = e.Thing;
+		lastHurtBy = e.Inflictor;
+		lastHurtAt = level.maptime;
+	}
+
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		// ordinary monsters learn about doors (see AjarSense)
@@ -1764,7 +1775,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP26") return;     // and MAP26 (map26.zs, Map26Test)
 		if (level.mapname ~== "HINGE") return;     // and the hinge lab (hingetest.zs)
 		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
-		if (level.mapname ~== "MAP29") return;     // and MAP29 (map29test.zs, Map29Test: its modes 1 to 4 and 10 to 16)
+		if (level.mapname ~== "MAP29") return;     // and MAP29 (map29test.zs, Map29Test: its modes 1 to 5 and 10 to 16)
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)
@@ -4302,28 +4313,94 @@ class AjarHandler : EventHandler
 	}
 }
 
-// Follows one projectile. A projectile never collides with whoever fired it;
-// once it has been through a door (seen as a jump far longer than its own
-// step) that no longer holds, and it hits its sender like anything else.
+// Rule N: "a shot that has been through a door spares nobody: it hits the one who fired it, and it hurts his own
+// kind" (PLAN.md, "Rule N: a shot through a door spares nobody"). Every missile in every map has one of these
+// (AjarHandler.WorldThingSpawned). Doom's blame stands: the missile keeps its firer (`target`).
+//  * Through a door. Two looks, either is enough. (1) A jump far longer than its own step (the test since the
+//    first maps). (2) The step it is about to make (from where it is, by its velocity) crosses a line that is a
+//    portal just then, and at the next look it is not where that step along its old heading would put it: it went
+//    through. (2) is what catches the short jumps, as between two frames side by side (the return wall: a jump of
+//    80, under the 78 to 85 that (1) asks of a missile of speed 20 to 25). Between two looks the missile makes one
+//    move, whether the watch ticks before or after it in a tic; a missile held by slow.zs or quarter.zs is held with
+//    its watch, and one that has not moved between two looks is not taken for crossed.
+//  * The firer: a missile never collides with whoever fired it. Once through a door it hits him here, by hand: his
+//    damage from it, and it bursts.
+//  * His own kind: Doom bursts a missile harmless on a monster of its firer's species. Once through a door that
+//    monster takes the damage, with the firer as its source (Doom's blame then decides whom it turns on). What
+//    stopped the missile is `BlockingMobj` the moment it stops being a missile; it is hurt here only if the engine did
+//    not hurt it with this missile in that tic (AjarHandler.WorldThingDamaged keeps the last such hit). A blast is
+//    Doom's own and spares nobody already. A monster's bullets are not things: not covered.
 class AjarShotWatch : Thinker
 {
 	Actor shot;
 	Vector3 last;
-	bool started, crossed;
+	Vector2 lastVel;
+	bool started, crossed, pending;
+
+	// the step from `p` by `v` goes through a line that is a portal now
+	static bool WillCross(Actor a, Vector2 p, Vector2 v)
+	{
+		double len = v.Length();
+		if (len < 0.01) return false;
+		let it = BlockLinesIterator.CreateFromPos((p, a.pos.z), a.height, len + a.radius + 8);
+		while (it.Next())
+		{
+			Line l = it.CurLine;
+			if (!l.getPortalDestination()) continue;
+			double at;
+			if (AjarSight.Crosses(l, p, p + v, 0, at)) return true;
+		}
+		return false;
+	}
+
+	// it is not where its last step along its old heading would put it
+	bool OffItsWay()
+	{
+		Vector2 d = shot.pos.xy - last.xy;
+		double moved = d.Length();
+		if (moved < 0.01) return false;                    // it has not moved: held, or stopped where it was
+		double sp = lastVel.Length();
+		if (sp < 0.01) return true;
+		Vector2 u = lastVel / sp;
+		double along = d dot u;
+		double aside = abs(d.x * u.y - d.y * u.x);
+		return aside > 2 || along < -1 || along > sp + 2;
+	}
 
 	override void Tick()
 	{
-		if (!shot || !shot.bMissile || !shot.target) { Destroy(); return; }
+		if (!shot) { Destroy(); return; }
 		let who = shot.target;
+		if (started && !crossed && pending && OffItsWay()) crossed = true;
+		if (!shot.bMissile)
+		{
+			if (crossed && who) OwnKind(who);
+			Destroy();
+			return;
+		}
+		if (!who) { Destroy(); return; }
 		if (started && !crossed && (shot.pos.xy - last.xy).Length() > shot.vel.xy.Length() * 1.5 + 48) crossed = true;
 		last = shot.pos;
+		lastVel = shot.vel.xy;
 		started = true;
+		if (!crossed) pending = WillCross(shot, shot.pos.xy, shot.vel.xy);
 		if (!crossed || who.health <= 0) return;
 		if (shot.Distance2D(who) >= shot.radius + who.radius) return;
 		if (shot.pos.z >= who.pos.z + who.height || shot.pos.z + shot.height <= who.pos.z) return;
 		who.DamageMobj(shot, who, shot.GetMissileDamage(7, 1), shot.DamageType);
 		shot.ExplodeMissile(null, who);
 		Destroy();
+	}
+
+	// it burst on one of its firer's kind: Doom spared that one, the rule does not
+	void OwnKind(Actor who)
+	{
+		Actor hit = shot.BlockingMobj;
+		if (!hit || hit == who || hit.player || who.player || !hit.bShootable || hit.health <= 0) return;
+		if (hit.GetSpecies() != who.GetSpecies()) return;
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (h && h.lastHurtBy == shot && h.lastHurt == hit && h.lastHurtAt == level.maptime) return;
+		hit.DamageMobj(shot, who, shot.GetMissileDamage(7, 1), shot.DamageType);
 	}
 }
 

@@ -261,6 +261,7 @@ def switch_walls(wads, drawn):
     pics = {n[9:-4].upper(): d for n, d in drawn.items() if n.startswith("textures/") and n.endswith(".png")}
     anim = drawn["animdefs.txt"]
     names = {n.upper() for pair in re.findall(r"switch\s+(\S+)\s+on\s+pic\s+(\S+)", anim.decode(), re.I) for n in pair}
+    names |= {n.upper() for n in gfx.PICTURE_SWITCHES}     # and those the game's code sets (gfx_rig: START)
     high = {n: struct.unpack(">I", pics[n][20:24])[0] for n in names if n in pics}
     bad = []
     for name, wad in wads.items():
