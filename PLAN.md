@@ -53718,3 +53718,18 @@ one before (the same but for those two). Against main's package (main 5fe97db), 
 1 (24 lines) and LAB MODE 1 (13), the same sets on both packages, none at 0, no script error (on the stepped hall's
 package and before on the glass's); before the glass's mend also UTURN MODE 2 (42; `halfTurnDone=1 checks=54
 failed=0`) and MODE 5 (12; `walkDone=1 checks=10 failed=0`), the same.
+
+**The last round before the merge** (2026-12-10, the session; main 9c44b2e merged in, with the faster build, MAP21's
+lobby, MAP26's barrels, MAP29's notes, MAP34's START lever and MAP28's leaf store; the package packed at 9a7a42d).
+On that package (passed, failed): BOOTH MODE 1 16, 0; MODE 2 116, 0; MODE 3 14, 0; MODE 5 1, 0; MODE 4, plasma
+run 1: over in 44.3 s, 35 kills (34 his), on him 166 (the arch-vile's, 4 attacks), the glass stopped 2 claws (42);
+UTURN MODE 1 23, 0; LAB MODE 1 the same 13 lines; no script error in any run. Read by the session before it: the
+worker's three reports, the views from the slit (the two leaves show the hall behind the booth, the monsters small
+in them at 270; each open leaf's panel hides part of its opening), the automap of the stepped hall, the glass
+rule's code. **For MAP11's new version, from the trial:** the hall no wider than the returned fan (stepped, or its
+corners filled) so that nothing stands in sight of him and out of reach; the booth's glass stops blast, claw and a
+missile's touch, and not the arch-vile; the machine (or a wall) directly behind the booth; the slit is open, and
+what comes back near the pier comes in by it (his own rocket, 82 to 114; once a mancubus's ball); RELEASE lets
+them in. **His to judge, played:** whether it is a fight or a turkey shoot (the bot: rockets 33 to 38 s, plasma 44
+to 60 s, the shotgun 138 to 206 s for the 25 and those raised), the size of the targets in the leaves, the
+arch-vile through the glass, a cacodemon the bot twice could not hit when it was the last one.
