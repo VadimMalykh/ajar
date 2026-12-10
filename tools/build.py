@@ -6,6 +6,63 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(__file__))
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.makedirs(os.path.join(root, "build"), exist_ok=True)
+
+
+def kept_model(name, files, call, interpreter, quick_skips):
+    """The lines of MAP26's or MAP27's model (`call`: module.function, which returns them; SystemExit when a line
+    fails), kept in build/puzzle<NN>.json (not in git) beside the SHA-1 of `files` (tools/, the files it is made
+    from) and printed from there while none of them changes. Made again, the model runs in a process of its own
+    under `interpreter`, before anything else of the build: what its search held goes with that process (2026-12-10:
+    PyPy gives no heap back, and MAP26's model alone takes it to 4.2 GB; under CPython 2.1 GB). A failing model
+    stops the build and keeps nothing."""
+    at = os.path.join(root, "build", f"puzzle{name[3:]}.json")
+    key = hashlib.sha1()
+    for name_ in files:
+        with open(os.path.join(root, "tools", name_), "rb") as f:
+            key.update(f.read())
+    key = key.hexdigest()
+    try:
+        with open(at) as f:
+            kept = json.load(f)
+    except (OSError, ValueError):
+        kept = {}
+    if kept.get("key") == key:
+        return kept["lines"] + [f"    ({name}'s model: kept lines, {' and '.join('tools/' + f for f in files)} unchanged "
+                                f"since {kept.get('when', '?')})"]
+    if quick_skips and os.environ.get("AJAR_QUICK"):
+        return [f"    {name}'s model: not run (AJAR_QUICK) and none kept for this tools/{files[0]}"]
+    import subprocess
+    import tempfile
+    import time
+    module = call.split(".")[0]
+    print(f"{name}'s model: running ({call}, {interpreter})", flush=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "lines.json")
+        code = (f"import json, sys; sys.path.insert(0, {os.path.join(root, 'tools')!r}); import {module}; "
+                f"json.dump({call}(), open({out!r}, 'w'))")
+        if subprocess.run([interpreter, "-c", code], env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1")).returncode:
+            sys.exit(f"{name}'s model stopped the build (above); nothing kept")
+        with open(out) as f:
+            lines = json.load(f)
+    with open(at, "w") as f:
+        json.dump(dict(key=key, lines=lines, when=time.strftime("%Y-%m-%d %H:%M")), f)
+    return lines
+
+
+# MAP26 is made by tools/classic.py (from the player's own doom2.wad, into ajar-classic.pk3 only); its model has no
+# id's numbers in it and is checked here, with the other levels' (tools/puzzle26.py: stops the build when a line fails).
+# Its fourth version takes about a quarter of an hour; with AJAR_QUICK it is not run (its kept lines are printed, as
+# the others'). It runs under CPython where there is one (/usr/bin/python3, in ajar-build as in ajar-tools): under
+# PyPy it needs 3 GB and more, under CPython 2.1 (2026-12-10).
+# MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py on tools/puzzle27v2.py,
+# Refueling Base's house) stops the build when a line fails (puzzle27.WANT); seven minutes under CPython, two under
+# PyPy (kept since 2026-12-10), and run even with AJAR_QUICK when none are kept for the two files.
+lines26 = kept_model("MAP26", ["puzzle26.py"], "puzzle26.check",
+                     "/usr/bin/python3" if os.path.exists("/usr/bin/python3") else sys.executable, True)
+lines27 = kept_model("MAP27", ["puzzle27.py", "puzzle27v2.py"], "puzzle27.build_lines", sys.executable, False)
+
 import gfx
 import map_hinges1
 import map_hinges2
@@ -127,9 +184,6 @@ MAPS["UTURN"] = map_uturn                       # numbering moves
 import map_trio                                  # the Trio lab (trio.zs, triotest.zs): last, so that no other map's
 MAPS["TRIO"] = map_trio                         # numbering moves
 
-root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.makedirs(os.path.join(root, "build"), exist_ok=True)
-
 
 def proof(name, puzzle):
     """What the solver has to say about a level, as lines to print; a level
@@ -179,56 +233,9 @@ for name, mod in MAPS.items():
 for name, mod in MAPS.items():                  # a level checked another way prints its own figures (MAP18: the stopwatch; MAP19: the measure)
     if hasattr(mod, "MEASURE"):
         print("\n".join(mod.MEASURE))
-# MAP26 is made by tools/classic.py (from the player's own doom2.wad, into ajar-classic.pk3 only); its model has no
-# id's numbers in it and is checked here, with the other levels' (tools/puzzle26.py: stops the build when a line fails).
-# Its fourth version takes about a quarter of an hour: its lines are kept (build/puzzle26.json, not in git) beside the
-# SHA-1 of tools/puzzle26.py and printed from there while the file is unchanged (and with AJAR_QUICK, as the others).
-import puzzle26
-kept26_at = os.path.join(root, "build", "puzzle26.json")
-with open(puzzle26.__file__, "rb") as f:
-    key26 = hashlib.sha1(f.read()).hexdigest()
-try:
-    with open(kept26_at) as f:
-        kept26 = json.load(f)
-except (OSError, ValueError):
-    kept26 = {}
-if kept26.get("key") == key26:
-    print("\n".join(kept26["lines"]))
-    print(f"    (MAP26's model: kept lines, tools/puzzle26.py unchanged since {kept26.get('when', '?')})")
-elif os.environ.get("AJAR_QUICK"):
-    print("    MAP26's model: not run (AJAR_QUICK) and none kept for this tools/puzzle26.py")
-else:
-    lines26 = puzzle26.check()                  # (SystemExit when a line fails: nothing kept)
-    print("\n".join(lines26))
-    import time
-    with open(kept26_at, "w") as f:
-        json.dump(dict(key=key26, lines=lines26, when=time.strftime("%Y-%m-%d %H:%M")), f)
-# MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py on tools/puzzle27v2.py,
-# Refueling Base's house) stops the build when a line fails (puzzle27.WANT). It takes seven minutes under CPython, two
-# under PyPy: its lines are kept (build/puzzle27.json, not in git) beside the SHA-1 of the two files and printed from
-# there while neither changes (2026-12-10). Unlike MAP26's, it is run even with AJAR_QUICK when none are kept for them.
-import puzzle27
-import puzzle27v2
-kept27_at = os.path.join(root, "build", "puzzle27.json")
-key27 = hashlib.sha1()
-for f27 in (puzzle27.__file__, puzzle27v2.__file__):
-    with open(f27, "rb") as f:
-        key27.update(f.read())
-key27 = key27.hexdigest()
-try:
-    with open(kept27_at) as f:
-        kept27 = json.load(f)
-except (OSError, ValueError):
-    kept27 = {}
-if kept27.get("key") == key27:
-    print("\n".join(kept27["lines"]))
-    print(f"    (MAP27's model: kept lines, tools/puzzle27.py and puzzle27v2.py unchanged since {kept27.get('when', '?')})")
-else:
-    lines27 = puzzle27.build_lines()            # (SystemExit when a line fails: nothing kept)
-    print("\n".join(lines27))
-    import time
-    with open(kept27_at, "w") as f:
-        json.dump(dict(key=key27, lines=lines27, when=time.strftime("%Y-%m-%d %H:%M")), f)
+# MAP26's and MAP27's models: run (or their kept lines read) at the top, before the maps are made (kept_model)
+print("\n".join(lines26))
+print("\n".join(lines27))
 
 # AJAR_OUT=build/mine.pk3 ./build.sh: another file, so that two sessions building at once do not write over each other
 out = os.path.join(root, os.environ.get("AJAR_OUT") or os.path.join("build", "ajar.pk3"))
