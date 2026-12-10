@@ -664,6 +664,16 @@ builds it:
   "MAP28: the last part, "The last bus", as built (2026-12-09)", at the end. **His to judge in play**: whether this
   ending is the one he wants (told to him as "The last bus", no word against it); whether the level's middle still
   reads as too small; the square's night on his GLES.
+- ~~**The last part's second version: "The last bus" by the clock**~~ (Vadim, 2026-12-09: "exit is way too simple.
+  Can we add some door action / puzzle and some more fighting there?"): built 2026-12-09 (task `map28-lastbus`, a
+  worker on Opus): the square's bus with two lines on the stop's clock (N4 23.30-4.30 with VIOLET, LINE 5 4.00-23.10
+  to MAP05's station THEN), the line office behind the brass door with the master clock and its winder, GREEN on the
+  station's far platform, GREEN's far side in the office, two fights. "MAP28: the last part, second version, "The last
+  bus" by the clock (built 2026-12-09)", at the end. **His to judge in play**: whether the puzzle is the size he wants
+  (nine moves, one wind of the clock); the two fights, staged and untuned (fight 1, 19 on skill 4, when GREEN is taken
+  at the station; fight 2, 14, when VIOLET is first taken off the bus); that the company comes in a flash on a night
+  that was peaceful until then; that the brass frame lets him out while some of them still live (no guard on the way
+  out, as in the first version).
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
@@ -41412,7 +41422,7 @@ secret or sight. Where only a lab has it, that is said.
 | 24 | Round room | "A round room (a dome) with frames all round its wall and a thing in the middle to fight round: which far side is behind you matters" (L2558-2559) | PARTLY | MAP18's rotunda: eight-sided, five frames, a pillar, "the arena" (L9384, L9483-9485); RED's ambush of 24 is fought there (L20835-20869) | A fight designed on which far side is behind (MAP18's fights were never tested with the frames, L10462) |
 | 25 | Things only a mirror shows | "Things only a mirror shows (the engine has a flag for it, to test in 4.12)" (L2565-2567) | USED | Flag tested and working (L3380-3384); MAP15: a target only the mirror shows opens the steel door north, needed (L4317-4318); 18 monsters only the panes show (L4320-4321, L4345-4346); PINK, the secret, a door only the glass shows (L4336-4339). MAP32 room 1's secret: a leaf only the glass shows (L9132-9134) | MAP27's variant (the eve's mirrors showing who stands there AFTER, L40883-40888) is new |
 | 26 | Model room | "the generator builds a room a second time at four times the size; a door into it makes you small" (L3306-3307) | UNUSED | Nothing. (MAP32's glass cases are half-size figures in a lit niche, a picture, not a room walked into: L6057-6077) | All of it |
-| 27 | Timetable | "Frames behind shutters that open by the clock: a link exists for part of the time, and a route is a set of connections to make" (L3341-3342) | PARTLY | MAP34 room 3 "the timetable": bridges stand and fall by an earlier self's lever throws, go 2 crosses each in its window, needed (L29418-29429, built L29475-29488); MAP33's gantry opens at 7:00 (L28498-28507); MAP32's "timetable" is only a forecast display of earlier selves (L6833-6848) | Frames behind clock-driven shutters; a route of door links made in time |
+| 27 | Timetable | "Frames behind shutters that open by the clock: a link exists for part of the time, and a route is a set of connections to make" (L3341-3342) | PARTLY | MAP34 room 3 "the timetable": bridges stand and fall by an earlier self's lever throws, go 2 crosses each in its window, needed (L29418-29429, built L29475-29488); MAP33's gantry opens at 7:00 (L28498-28507); MAP32's "timetable" is only a forecast display of earlier selves (L6833-6848); MAP28's last part, second version (2026-12-09, "The last bus" by the clock): a route of door links made in time, two lines of the bus (frames behind blinds on the stop's clock) that run together for half an hour (4.00-4.30), both needed (puzzle28.py part `last`) | Built in MAP28's last part (2026-12-09); before it: frames behind clock-driven shutters, a route of door links made in time |
 | 28 | Skip forward | "Step out N seconds later; the world ran without you (monsters fought each other, a timed door opened)" (L769-771) | PARTLY | "Winding on": MAP31/MAP32 plates send a watched fight half a minute on, optional (L5632-5652); MAP33's wind plate winds the clock on to the gantry's opening time (L28508-28517). Long-time form: every THEN-to-NOW step of 21-27 | A step forward in which live monsters fight without the player (winding replays records) |
 | 29 | Two places at once | "The past you holds the pressure plate while you walk through the gate" (L743-744) | USED | MAP32 rebuilt (sprung frames held by earlier selves, needed; L5805-5816, L6145-6158); MAP33; MAP34; by paper in MAP19 | - |
 | 30 | The future as a warning | "An untouched door shows an aftermath scene ... You read it, then fight to make it not happen" (L761-764) | PARTLY | Weaker forms: MAP23's first sight is the big one's bones NOW, alive THEN (L22655-22656); MAP24's rusted GREEN seen before it is ever taken (L23275-23276, L23917); MAP32's cases show each room solved, "later" (L6062-6071, L6150-6151) | An aftermath the player acts to prevent |
@@ -51246,3 +51256,150 @@ are one plate each on their own walls.
 letter table, whose ":" and "." are one dot wide now; it keeps the three-wide forms itself and asserts them. Its
 ten pictures are byte for byte those of main's package. Whoever takes letters from gfx_rig.py: `text` and
 `width` there, not the table.
+
+## MAP28: the last part, second version, "The last bus" by the clock (built 2026-12-09)
+
+Vadim, 2026-12-09, on the first version: "map28 looks much better now. ... Also exit is way too simple. Can we add some
+door action / puzzle and some more fighting there?" The session's design (task `map28-lastbus`, a worker on Opus):
+the square becomes the level's third clock; two lines of bus 10 run together for half an hour a night, and the way out
+is made of door links in time (ideas table, row 27, Timetable). Built in `tools/map_return_square.py` (called from
+`tools/map_return_depot.py` at the end of part 3), `src/zscript/map28depot.zs`, `night.zs` (lines of THEN alone),
+`tools/gfx_return_depot.py` (make_last), the model `tools/puzzle28.py` part `last` (class `LastPart`), the tests
+`src/zscript/map28depottest.zs` (MODE 9 and 3 the way, 10 the edges, 12 the views).
+
+### As built (NOW's coordinates of the map; THEN y + 4096; MAP22's coordinates + (2176, 1728))
+
+- **The bus's doors on the stop's clock** (night.zs NightLine, THEN alone: no NOW shutter, no plate sprite; the
+  bus's own plates). Door 4, LINE N4 23.30 - 4.30, plate AJ28DN4: x 2208..2272 on the south face (y 1728), a lip 4
+  deep, the blind 8 deep (y 1732..1740, a long cause 2967, `hold`), frame 127 behind it (THEN alone), VIOLET in it
+  at the start. Door 5, LINE 5 ВОКЗАЛ 4.00 - 23.10, plate AJ28DN5: x 2336..2400, the same lip and blind (cause 2968),
+  doorway 49 (line ids 199, 299) behind it to the station; USE at it while down: "Line 5. The first bus is at 4.00."
+  (Map28DepotVoice 5, thing 2973). Doors 1, 2, 3, 6, 7, 8: their blinds down for good, "This line does not run at
+  night." (2964).
+- **The clocks.** The master clock (NightClock 2969, master, 125 %) on the line office's north wall at x 2816, its
+  winder (NightFixture 2970) under it (wall piece x 2800..2832 at y 1600). The stop's clock (NightClock 2971, driven
+  by the master, no fixture) on the shelter's wall at x 2576 between the brass door and the timetable; USE under it:
+  "The stop's clock is set from the line office, / behind the brass door." (2972). The round: 23.45 -> 4.00 (LINE 5
+  opens) -> 4.30 (LINE N4 shuts) -> 23.10 (LINE 5 shuts) -> 23.30 (LINE N4 opens) -> 4.00. 4.00's face is new
+  (FACES frame R). The stop's post (tid 2977) shows the stop's clock's hour: map28depot.zs sets its frame, AJJS E
+  23.45, F 4.00, G 4.30, H 23.10, I 23.30 (gfx_return_depot.make_last; town.zs untouched).
+- **The route boards**: the shelter's (x 2688) and the office's (a niche 128 high in its south wall, x 2800..2928).
+  Lamp 4 (line id 2974) lit while N4 runs, in the colour of the door in door 4 (plain lit if none); lamp 5 (2975) lit
+  while LINE 5 runs; the others dark (map28depot.zs, through AjarHandler.Lamp).
+- **The timetable** AJ28DT4, drawn at twice the size (patch AJ28DT4H, scaled in textures.txt, as the kiosk's paper):
+  the stop's sign, then the eight lines as MAP22's timetable lists them (branch `owed-small`), each with its first and
+  last bus: 1 ГОСТИНИЦА 5.30-23.00, 2 ТЕАТР 6.00-22.30, 3 (the number alone) 6.30-22.00, N4 23.30-4.30 (red), 5 ВОКЗАЛ
+  4.00-23.10 (red), 6 ИНСТИТУТ 6.00-21.30, 7 ДЕПО 5.45-23.15, 8 ПЕРЕСАДКА 6.15-22.45.
+- **The brass door** (x 2464..2528, y 1512..1520, 8 thick): locked for the night from both sides (then.zs
+  AjarThenLocked, 2960), AJ28DBD from the square, AJ28DBB (its leaf on the passage wall) from the stair. The bolt
+  (`ajarmap.bolted`, tag 2966) and its voice (2965) are gone.
+- **The stair and the hall**: the stair 64 wide (x 2464..2528), a foot at 0 (y 1504..1512) under a ceiling of 128 so
+  that the door's back shows whole, steps of 21 and 22 (y 1488..1504), the landing (x 2464..2624, y 1424..1488) under
+  the night room's mouth (x 2480..2624 as before), the hall east to the office (x 2528..2704, y 1440..1504), all at 64
+  and 64 wide where walked.
+- **The line office**: x 2704..2992, y 1440..1600, floor 64, ceiling 192, light 184, in the stop's look (the
+  shelter's steel AJJ1SS0, its paving and soffit: the session's change after the worker's views, where the office in
+  the night room's stars read as a second night room; the stair, the landing and the hall keep the stars).
+  The master clock and winder on its north wall, the board in its south wall, GREEN's far side (223, THEN alone,
+  Times.far, its green trim) in its east wall (y 1488..1552). Supplies: 2 shell boxes, a rocket box, a cell pack, 2
+  medikits, green armour. No furniture.
+- **The night room**: the first version's, clean: VIOLET's far side 225 in its west wall, the brass frame 128 (VIOLET
+  only) in its east wall.
+- **The station**: MAP05's, lifted THEN as MAP22 lifts it (`ajarmap.excerpt(..., nailed=False)` at MAP22's SX):
+  x 5120..7616, y 1728..3920 (MAP05's (x, y) at (5376 + x, 1728 + y)), 121 sectors; its monsters, pick-ups and gore
+  left out, its sectors 80 darker (never under 96), its lamps standing, its open parts under the night sky
+  (map_return_depot.sky, MAP07's stars), the concourse's clock AJ5CK1N (new, going, as MAP22 THEN: it shows the real
+  night, twenty to twelve, whatever the line office's clock says). Line 5's far end in its vestibule (x 5728..5792 at
+  y 1728). GREEN leans on the far platform where MAP22 leans YELLOW, (7076, 2978). MAP22's megasphere at its place
+  (6436, 2828). Concourse supplies: a bullet box, a shell box, a medikit, 2 stimpacks.
+- **The fights** (`ajarmap.ambush`, in a flash, thinned by skill; staged, not tuned). Fight 1, cause 13 (GREEN
+  taken), 19 on skill 4: 4 sergeants and 2 chaingunners on the far platform, 4 imps and 2 demons on the tracks; after
+  3 s 2 hell knights and 2 imps in the concourse between the turnstile and line 5's mouth; after 8 s an arachnotron
+  on the tracks and 2 revenants in the concourse. Fight 2, cause 15 (VIOLET taken: the swap at door 4), 14 on skill 4:
+  after 1 s 4 imps in the lane, 2 demons and 2 hell knights in the square's south half; after 6 s 2 revenants (by the
+  kiosk, by the museum's porch), 2 cacodemons over the square, a mancubus at the lane's west end; after 10 s, skill 3
+  and up, an arch-vile in the lane. Spots by a Halton finder (map_return_square.Finder), clear of walls, each other,
+  the doors and the mouths.
+
+- **The way** (the model's L1, nine moves): through VIOLET on door 4 into the night room; the winder: 4.00, LINE 5
+  opens; out through VIOLET's far side onto door 4; through door 5 to the station; GREEN taken on the far platform
+  (fight 1); back through LINE 5 with GREEN; GREEN swapped into door 4 for VIOLET (fight 2); through GREEN into the
+  line office with VIOLET; VIOLET in the brass frame: the way out. The trap the model counts (L2: 0 lost states of
+  31): a wind past 4.30 shuts N4 while he is inside, and the winder round to 23.30 gives it back.
+- **Words**: the six dead blinds "This line does not run at night."; door 5 down "Line 5. The first bus is at 4.00.";
+  under the stop's clock "The stop's clock is set from the line office, behind the brass door."; the brass door "Locked
+  for the night." from both sides; at the door in door 4's far side while N4 is down, "Line N4 is shut. The stop's
+  clock stands at 4.30." (once in 140 tics); the winder "The master clock is put on to 4.00. LINE 5 opens." (night.zs).
+- **Door 4's leaf** swings out onto the square; while N4's blind is down it is not drawn (map28depot.zs: it would stand
+  open in front of the shut blind) and it comes back when the blind goes up.
+
+### The passages against the model (`tools/puzzle28.py`, `LastPart`)
+
+| passage | as built | in the model | same |
+|---|---|---|---|
+| the yard - the lane | the wicket, one way, empty hands (part 3's end, unchanged) | the start: the square, 23.45 | yes |
+| the lane's two ends | fenced | no link | yes |
+| door 4, the square - inside | the door hung in frame 127 behind N4's blind; through it while N4 runs, both ways (its far side: VIOLET's 225 in the night room, GREEN's 223 in the office) | square - inside while N4 runs and a door hangs there | yes |
+| door 4 with N4 down | the blind (8 deep, ceiling on its floor): nothing passes from the square; the far side refuses with words | no link | yes (MODE 10: an imp's TryMove stops at the blind; the player is held at the far side's leaf) |
+| door 5, the square - the station | doorway 49 behind LINE 5's blind; both ways while LINE 5 runs | square - station while LINE 5 runs | yes |
+| doors 1, 2, 3, 6, 7, 8 | blinds down for good | no link | yes |
+| the brass door, the square - the stair | locked for the night from both sides | no link | yes |
+| the night room - the landing - the hall - the line office | open, 64 wide where walked | one region, "inside" | yes |
+| the station inside | MAP05's: the vestibule, the concourse, the turnstile (a 48-wide gap, monsters held), the platforms | one region | yes |
+| the brass frame | VIOLET only (frame 128, as the first version) | VIOLET hung from inside: the end | yes |
+
+### Checks
+
+The model (`tools/puzzle28.py last`): L1 a way of nine moves (1 wind, 3 through, 2 by line 5, 1 take, 1 swap, 1
+hang); L2 0 lost states of 31; L3 no way with no winder (3 states), with N4 ending at 4.00 (8), without GREEN (13),
+with LINE 5 never running (11), with door 4 refusing GREEN (20); L4 the main graph's claim 2 untouched.
+
+The round of 2026-12-09 on main 0ff983d (one full build; the session's, after the worker's):
+
+| run | result |
+|---|---|
+| MAP28 MODE 3 (the whole level's walk) | 108 checks, 0 failed, levelExited |
+| MAP28 MODE 9 (part 3 and the last part's way) | 43 checks, 0 failed, levelExited |
+| MAP28 MODE 10 (the edges) | 76 checks, 0 failed |
+| MAP28 MODES 4, 5, 7 | 24, 14, 62 checks, 0 failed |
+| MAP28 MODES 6, 8, 11, 12 (views) | ran to the end: 21, 98, 40, 43 pictures |
+| NIGHT 1, 3, 4, 5 | 24, 20, 21, 15 checks, 0 failed |
+| NIGHT 2, three runs | 12 checks, 0 failed, each |
+| QUARTER 1 | 21 checks, 0 failed |
+| MAP22 MODE 1, MODE 12 | 106 checks, 0 failed, levelExited; the views ran to the end |
+| MAP05 MODE 1, MAP07 MODE 1 | levelExited |
+
+mapcheck: 10 WALL lines against main's 7, the three new ones the wall sprites of the stop's clock, the master clock
+and the winder (as the halt's clocks). thingcheck 0, itemcheck 0. Against main's package only `maps/MAP28.wad`
+differs among the maps.
+
+**NIGHT 2 on the worker's first package** failed 2 runs of 6 (an imp's chase walk: `impWalksTheOpenedLine`,
+`line4ShutHoldsTheOther`) against 9 of 9 on main's. The worker then made the clocks' NOW selves in the lab's old
+order again (a clock of THEN-alone lines has its own destroyed after); since then 6 runs of 6 pass. Whether the order
+was the cause is not shown; the check is one to watch.
+
+**The last round, 2026-12-10 in the task's turn, on main 58d04fd** (MAP29, the return wall lab, the Trio lab, MAP32's
+beams and MAP34's names merged in; one full build): every line of the table above again with the same counts, and
+MAP29 MODE 13 (46 checks, 0 failed) and MODE 11 (28 checks, 0 failed), whose square is built from this map's
+`map_return_square.py`. mapcheck 10 WALL lines, thingcheck 0, itemcheck 0, the model's eight PASS lines; only
+`maps/MAP28.wad` differs from main's package. The one exception: NIGHT 2 failed 1 run of 3 at
+`impWalksTheOpenedLine`. Run side by side then, six times each: main's own package (58d04fd, without this task)
+fails 1 of 6 and this task's 1 of 6, with the same picture each time: the imp "not in line" takes LINE N4's doorway
+first and the watched imp wanders off to about (730, 930). So it is the lab's check that is loose (two imps started
+toward one doorway, each run from other spots), not this task's change, and the 9 of 9 on main before was luck.
+Owed to the night lab: the check made firm (the second imp started later or kept out of the doorway's line).
+
+### Departures, and what is not tested
+
+- No swap with a leaning door exists in the game, so "VIOLET swapped for GREEN at the station" is tested as a refusal
+  ("You can only carry one door").
+- The fights are counted under the autotest (19 of 19, 14 of 14 on skill 4), not fought. Both are staged and untuned.
+- The station's concourse clock shows the real night, not the line office's hour.
+- The office has supplies and no furniture.
+- Not tested: save and load at 4.30; the views on GLES; a monster at door 5's blind; a USE at door 5 pressed off its
+  middle.
+
+### His to judge in play
+
+The puzzle's size (nine moves, one wind of the clock); the two fights; that the company comes in a flash on a night
+that was peaceful until then, with no reason given; that the brass frame lets him out while some of them live.

@@ -1,42 +1,83 @@
-"""MAP28 "Return to Depot", the last part, "The last bus" (PLAN.md, "MAP28: Vadim's answers of 2026-12-08; the last
-part: the square at night", and "MAP28: the last part, "The last bus", as built"). tools/map_return_depot.py calls
-build() at the end of part 3, while every copy's points lie part 3's DY (1024) north (map_return_depot.build).
+"""MAP28 "Return to Depot", the last part, "The last bus", second version: by the clock (PLAN.md, "MAP28: the last
+part, second version, "The last bus" by the clock (built 2026-12-09)"; the first version, "MAP28: the last part, "The
+last bus", as built"). tools/map_return_depot.py calls build() at the end of part 3, while every copy's points lie part
+3's DY (1024) north (map_return_depot.build). The model is tools/puzzle28.py's part "last" (LastPart).
 
-THEN only, the night of the 13th: MAP22's lane, bus 10, the square, the shelter, the stair and the night room, each at
-MAP22's own coordinates moved by (2176, 704) as the yard is (Z(); NOW's coordinates in the map: MAP22's + (2176, 1728)),
-in what MAP22 writes there THEN (its look 1, Working Day: the AJJ1... names, read from MAP22's built map), in the dark
-under MAP07's stars, its lamps lit. Two doors have faces of their own, MAP22's without the lock plates (MAP28 has no
-numbered keys): the brass door AJ28DBD, the museum's door AJ28DMD (gfx_return_depot.make_last). Nothing of NOW, no
-monster, no pick-up, no secret.
+THEN only, the night of the 13th: MAP22's lane, bus 10, the square, the shelter, the stair, the line office, the night
+room and the station, each at MAP22's own coordinates moved by (2176, 704) as the yard is (Z(); NOW's coordinates in
+the map: MAP22's + (2176, 1728); THEN's 4096 more), in what MAP22 writes there THEN (its look 1, Working Day: the
+AJJ1... names), in the dark under MAP07's stars, its lamps lit. Nothing of NOW, no secret.
 
-The bus at night: every door of it is a line, and at a quarter to midnight only the night line runs. Doors 1, 2, 3, 5,
-6 (the south face, onto the square), 7 and 8 (the north face, onto the lane) have their blinds down (a body in the
-door's opening, the night slats AJNSHT behind a lip 4 deep; their plates as MAP22's): USE says "This line does not run
-at night." (map28depot.zs Map28DepotVoice 2). Door 4 (the south face) is LINE N4, 23.30 - 4.30 (its plate AJ28DN4, the
-shelter's timetable AJ28DT4): its blind is up, it is a frame (127, THEN alone) and VIOLET hangs in it from the start.
-VIOLET's far side is the west end of the night room (225: far_id(VIOLET) + 20, THEN alone), the brass frame (128) its
-east end (ajarmap.way_home, VIOLET only, as MAP22's for BLUE): the room clean, nothing across it. The shelter's brass
-door (MAP22's place, its skin without the locks) is bolted on the stair's side (ajarmap.bolted, sector tag BRASS_TAG):
-from the square USE says "Bolted on the other side. / It opens from the stair." (Map28DepotVoice 3); from the stair it
-opens and stays open.
+The bus at night, every door a line on the stop's clock (night.zs NightLine, lines of THEN alone: no NOW shutter). Doors
+1, 2, 3, 6 (the south face, onto the square), 7 and 8 (the north face, onto the lane) have their blinds down for good
+(a body in the door's opening, the night slats AJNSHT behind a lip 4 deep): "This line does not run at night."
+(map28depot.zs Map28DepotVoice 2). Door 4 is LINE N4, 23.30 - 4.30 (plate AJ28DN4): a lip 4 deep, a blind 8 deep
+(a long cause, SHUT_N4, `hold`) and frame 127 behind it (THEN alone), VIOLET hanging in it at the start: any door
+hangs there, and it is walked through, taken or hung only while the blind is up. Door 5 is LINE 5, ВОКЗАЛ, 4.00 -
+23.10 (plate AJ28DN5): a lip, a blind (SHUT_L5) and a fixed doorway (49) to MAP05's station, down at the start; USE at
+it says "Line 5. The first bus is at 4.00." (Map28DepotVoice 5). The stop's clock (NightClock, driven by the master
+clock, no fixture) hangs on the shelter's wall by the timetable (AJ28DT4, the hours of every line); USE under it:
+"The stop's clock is set from the line office, / behind the brass door." (Map28DepotVoice 4). The stop's post shows
+the same hour (map28depot.zs: AJJS frames E..I). The shelter's route board and the line office's light lamp 4 while
+N4 runs, in the colour of the door in door 4 (plain lit if none), and lamp 5 while LINE 5 runs (map28depot.zs).
 
-The way out, four moves: through VIOLET on the bus into the night room with empty hands; down the stair, the bolt
-drawn; VIOLET taken off the bus; up the stair and into the brass frame (AjarHandler.ComeHome ends the level).
+The shelter's brass door (AJ28DBD from the square, AJ28DBB from the stair) is locked for the night from both sides
+(then.zs AjarThenLocked, as the museum's door) and never opens. Behind it the stair (64 wide, two steps of 21 and 22)
+comes up to a landing under the night room's mouth and, east, a hall to the line office (64), all at the night room's
+floor (64). The line office: the master clock (NightClock, master) with its winder under it (NightFixture: it puts the
+hands on to the next hour at which a line changes, round the clock: 23.45, 4.00 LINE 5 opens, 4.30 LINE N4 shuts,
+23.10 LINE 5 shuts, 23.30 LINE N4 opens), the second route board, GREEN's far side (223, THEN alone, its green trim),
+and the night's supplies. The night room is the first version's, clean: VIOLET's far side (225) in its west end, the
+brass frame (128, VIOLET only) in its east end.
 
-Ids: frames 127 (door 4) and 128 (the brass frame), both THEN alone; far side 225 (THEN alone); thing ids BUS_VOICE 2964 and BRASS_VOICE 2965, the brass door's
-sector tag BRASS_TAG 2966.
+The station: MAP05's, lifted THEN as MAP22 lifts it (ajarmap.excerpt, at MAP22's place: SX), by night: no monsters,
+no pick-ups (its megasphere is MAP22's), nothing nailed up, its lights low and its lamps lit, the night sky over its open
+parts (map_return_depot.sky). GREEN leans on its far platform where MAP22 leans YELLOW. Its recesses: frame 101's place
+is line 5's far end; frames 102 and 104 are plain wall (excerpt); the lost property office and the lamp room stay
+behind as their own shut faces; the waiting room's Doom door opens as in MAP05; the turnstile comes as a plain gap 48
+wide that only monsters are kept from (excerpt drops its squeeze id). Nothing there takes a door.
+
+The way out (puzzle28.py LastPart, L1, nine moves): through VIOLET on the bus into the night room, to the office; the
+winder once (4.00: LINE 5 opens, N4 still runs); back out through VIOLET's far side onto the bus; through line 5 to the
+station; GREEN on the far platform (fight 1: cause 10 + GREEN); back through line 5; at door 4 GREEN swapped in for
+VIOLET (fight 2: cause 10 + VIOLET); through GREEN into the office with VIOLET, up into the night room, VIOLET into the
+brass frame.
+
+Ids: frames 127 (door 4) and 128 (the brass frame), far sides 225 (VIOLET) and 223 (GREEN), all THEN alone; doorway 49
+(line ids 199, 299). Thing ids and tags: BUS_VOICE 2964; SHUT_N4 2967 and SHUT_L5 2968 (causes and the blinds' tags);
+MASTER 2969, WINDER 2970, STOP_CLOCK 2971; CLOCK_VOICE 2972, L5_VOICE 2973; line ids LAMP4 2974 and LAMP5 2975 (both
+boards); STAND_TID 2977 (the stop's post). 2965 and 2966 (the first version's brass door) are retired.
 """
+import math
+
 import ajarmap
-from ajarmap import VIOLET
+import budget
+import map_hinges5
+from ajarmap import GREEN, VIOLET
+from ajarthen import THEN, heights
+from udmf import MONSTERS
 
 MX, MY = 2176, 704                      # MAP22's coordinates -> part 3's frame (as the yard: map_return_depot.Y)
 LINE = 64                               # the night room's floor (MAP22's LINE)
 NX, NY = 304, -560                      # the night room's south-west corner (MAP22's)
+SX = 3200                               # MAP22's station (map_dayreturn.SX, map_hinges10's): MAP05's x 0 there
 DOOR4 = 127                             # door 4's frame (THEN alone)
 BRASS_FRAME = 128                       # the night room's brass frame (THEN alone; not ajarmap.HOME, 190, which a map with
                                         # two times keeps clear of: ajarthen.check_ids, as MAP21's night room, 106)
 VIOLET_FAR = ajarmap.far_id(VIOLET) + 20     # 225: VIOLET's far side THEN (Times.far's id THEN)
-BUS_VOICE, BRASS_VOICE, BRASS_TAG = 2964, 2965, 2966
+GREEN_FAR = ajarmap.far_id(GREEN) + 20       # 223: GREEN's far side THEN, in the line office
+DOORWAY5 = 49                           # line 5's doorway to the station (line ids 199, 299)
+BUS_VOICE = 2964
+SHUT_N4, SHUT_L5 = 2967, 2968           # the blinds' causes THEN (= their sectors' tags)
+MASTER, WINDER, STOP_CLOCK = 2969, 2970, 2971
+CLOCK_VOICE, L5_VOICE = 2972, 2973
+LAMP4, LAMP5 = 2974, 2975               # line ids of lamps 4 and 5 on both route boards (map28depot.zs lights them)
+STAND_TID = 2977                        # the stop's post (map28depot.zs sets its face to the stop's clock)
+CLOCK_T, FIXTURE_T, LINE_T = 20380, 20381, 20385     # night.zs
+START = 23 * 60 + 45                    # the master clock at the start
+N4_HOURS = (23 * 60 + 30, 4 * 60 + 30)  # LINE N4, 23.30 - 4.30
+L5_HOURS = (4 * 60, 23 * 60 + 10)       # LINE 5, 4.00 - 23.10
+PLATE_N4, PLATE_L5 = 1, 8               # night.zs PLATES: "LINE N4", "LINE 5" (the winder's words)
 BUS_H = ajarmap.BUS_H
 SKY = dict(ceil=BUS_H, ctex="F_SKY1")   # nothing taller than the bus (ajarmap.bus, free)
 
@@ -49,6 +90,7 @@ ASPHALT, SLABS, SOFFIT = "AJJ1AS", "AJJ1PV", "AJJ1SC"
 SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0", floor=16)
 FIRST_AID, HANDLE = "AJJ1FQ0", "AJJ1HQ0"
 BRASS_SKIN = "AJ28DBD"                  # the shelter's brass door, look 1's (LINE 6 over it), no lock plates: no keys here
+BRASS_BACK = "AJ28DBB"                  # the same door from the stair: its leaf, no plate
 MUSEUM_DOOR = "AJ28DMD"                 # the museum's door, AJQMD1's face with the plain leaf: no lock plate 1
 POSTERS = [((-192, -640), (-128, -640), "AJJ1P00"),     # the notice on the square's south fence
            ((-448, 448), (-384, 448), "AJJ1P01"),       # the playbill on the lane's north fence
@@ -56,8 +98,9 @@ POSTERS = [((-192, -640), (-128, -640), "AJJ1P00"),     # the notice on the squa
            ((640, 64), (640, 128), "AJJ1P03")]          # the museum's bill on the east fence
 # MAP28's own (tools/gfx_return_depot.py, make_last)
 PAPER = "AJ28DKP"                       # the kiosk's shut front, the 13th's paper in its glazed board
-TIMETABLE = "AJ28DT4"                   # the shelter's timetable: line 4 N4 23.30 - 4.30 (MAP22's has a dash)
+TIMETABLE = "AJ28DT4"                   # the shelter's timetable: every line with its hours
 PLATE4 = "AJ28DN4"                      # door 4's route plate: N4, 23.30 - 4.30 (MAP22's is blank)
+PLATE5 = "AJ28DN5"                      # door 5's: 5 ВОКЗАЛ, 4.00 - 23.10
 BLIND = "AJNSHT"                        # the night slats THEN (the halt's lines' shutters)
 LAMP = 2028
 DECOR = dict(tub=20220, bin=20221, stand=20222)     # MAP22's decor (town.zs), look 1; the stand's args[0] 5: 23.45
@@ -70,6 +113,31 @@ SPOTS = [("tub", 0, -384), ("tub", 0, 320), ("tub", -476, -456), ("tub", -476, -
          ("bin", -216, -384), ("bin", 208, -384), ("bin", -216, 320), ("bin", 216, 320)]   # MAP22's (look22.SPOTS)
 STOP_POST = (208, -232)                  # the stop's post and its clock (MAP22's stand)
 NIGHT = dict(light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+PASSAGE = dict(light=170, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+OFFICE = (528, -288, 816, -128)          # the line office (MAP22's coordinates), floor LINE
+OFFICE_CEIL = LINE + 128
+
+# the station (MAP05's coordinates, x from SX): what MAP22 keeps clear there, and where things go
+GREEN_AT = (1700, 1250)                  # where MAP22 leans YELLOW: the far platform's east end
+MEGA_AT = (1060, 1100)                   # MAP22's megasphere
+STATION_PICKUPS = (set(budget.AMMO) | set(budget.HEAL) | set(budget.ARM) | set(budget.WEAP)
+                   | {83, 2022, 2024, 2025, 2026, 2045, 5, 6, 13, 38, 39, 40})
+GORE = {10, 12, 15, 18, 19, 20, 21, 22, 23, 24, 79, 80, 81}
+NIGHT_DIM = 80                           # the station by night: this much darker than MAP05 (never under 96)
+STATION_AREAS = {   # MAP05's coordinates
+    "farplat": (530, 1030, 1595, 1180), "tracks": (520, 520, 2040, 810),
+    "conc": (40, 240, 470, 1000),        # the concourse between the turnstile and line 5's mouth
+    "supplies": (64, 160, 320, 400),     # the concourse near the mouth
+}
+SQUARE_AREAS = {    # MAP22's coordinates
+    "lane": (-620, 210, 400, 430), "south": (-440, -620, 190, -420), "kiosk": (-250, -630, -110, -500),
+    "porch": (-440, -500, -330, -250), "middle": (-300, -340, 120, -120), "laneW": (-630, 200, -470, 440),
+    "laneM": (-200, 220, 200, 430),
+}
+IMP, DEMON, SERGEANT, CHAINGUNNER, KNIGHT, REVENANT, CACO, MANCUBUS, ARACH, VILE = (
+    3001, 3002, 9, 65, 69, 66, 3005, 67, 68, 64)
+R = {CACO: 31, MANCUBUS: 48, ARACH: 64, KNIGHT: 24, DEMON: 30, REVENANT: 20}
+TALL = {CACO: 56, MANCUBUS: 64, ARACH: 64, KNIGHT: 64, REVENANT: 64}
 
 
 def Z(p):
@@ -78,6 +146,11 @@ def Z(p):
 
 def ZB(b):
     return (b[0] + MX, b[1] + MY, b[2] + MX, b[3] + MY)
+
+
+def S5(p):
+    """A point of MAP05's station, in part 3's frame (as Z)."""
+    return Z((SX + p[0], p[1]))
 
 
 def pools(spots, base, box):
@@ -103,21 +176,95 @@ def piece(th, a, b, **k):
     th.line(Z(a), Z(b), **dict(dict(exact=True), **k))
 
 
-def blind(th, a, b, into, light, voice):
-    """A door of the bus with its blind down: a lip 4 deep (the door's opening, 96 high, so that its plate stays over
-    it), then the blind, a body 8 deep from the ground to the lintel (ceiling on its floor) showing the slats."""
+def blind(th, a, b, into, light, voice, *, tag=0, up=False):
+    """A door of the bus behind its blind: a lip 4 deep (the door's opening, 96 high, so that its plate stays over it),
+    then the blind, a body 8 deep from the ground to the lintel (ceiling on its floor) showing the slats. With `tag`
+    the blind is a line's (a long cause of that tid moves it: up while the line runs, `up` at the start); `voice`
+    (a thing id) speaks at USE on the door's mouth, 0 none. Returns the line behind the blind (what the door leads to
+    is made there)."""
     off = lambda p, d: (p[0] + into[0] * d, p[1] + into[1] * d)
     a2, b2, a3, b3 = off(a, 4), off(b, 4), off(a, 12), off(b, 12)
     th.sector([a, b, b2, a2], floor=0, ceil=96, light=light, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
-    th.sector([a2, b2, b3, a3], floor=0, ceil=0, light=light, wall=BLIND, ftex="AJTRIMF", ctex="AJTRIMF")
+    k = dict(id=tag, raw=heights(ceils=(0, 96), hold=True)) if tag else {}
+    th.sector([a2, b2, b3, a3], floor=0, ceil=96 if up else 0, light=light, wall=BLIND, ftex="AJTRIMF",
+              ctex="AJTRIMF", **k)
     th.line(a2, b2, upper=BLIND, dontpegtop=True)
-    th.line(a, b, special=130, args=(BUS_VOICE,), playeruse=True, repeatspecial=True)
+    if tag:
+        th.line(a3, b3, upper=BLIND, dontpegtop=True)
+    if voice:
+        th.line(a, b, special=130, args=(voice,), playeruse=True, repeatspecial=True)
+    return a3, b3
+
+
+def halton(i, b):
+    f, r = 1, 0
+    while i:
+        f /= b
+        r += f * (i % b)
+        i //= b
+    return r
+
+
+class Finder:
+    """Free spots in the sectors made since `first` (as map_dayreturn.spot: a Halton sequence, the same every build):
+    the floor under a thing's middle, corners and sides one floor with room over it, clear of the things already
+    there, of each other and of `avoid` (absolute points: mouths, far sides, the doors)."""
+
+    def __init__(self, m, first, avoid):
+        self.m, self.first, self.avoid, self.taken, self.boxes = m, first, avoid, [], {}
+        for i in range(first, len(m.polys)):
+            xs, ys = [v[0] for v in m.polys[i]], [v[1] for v in m.polys[i]]
+            for cx in range(int(min(xs) // 256), int(max(xs) // 256) + 1):
+                for cy in range(int(min(ys) // 256), int(max(ys) // 256) + 1):
+                    self.boxes.setdefault((cx, cy), []).append(i)
+
+    def at(self, x, y):
+        for i in self.boxes.get((int(x // 256), int(y // 256)), ()):
+            poly, hit = self.m.polys[i], False
+            for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+                if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                    hit = not hit
+            if hit:
+                return self.m.sectors[i]
+        return None
+
+    def stands(self, x, y, r, tall):
+        mid = self.at(x, y)
+        if not mid or mid.get("special") or mid["ceil"] - mid["floor"] < tall + 8:
+            return False
+        for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1), (0, 1), (-1, 0), (1, 0)):
+            s = self.at(x + dx * (r + 2), y + dy * (r + 2))
+            if not s or s["floor"] != mid["floor"] or s["ceil"] - s["floor"] < tall + 8 or s.get("special"):
+                return False
+        return True
+
+    def spot(self, box, r=20, tall=56):
+        """box: absolute (x1, y1, x2, y2)."""
+        x1, y1, x2, y2 = box
+        for k in range(1, 4000):
+            x = round((x1 + r + halton(k, 2) * (x2 - x1 - 2 * r)) / 8) * 8
+            y = round((y1 + r + halton(k, 3) * (y2 - y1 - 2 * r)) / 8) * 8
+            if not (x1 + r <= x <= x2 - r and y1 + r <= y <= y2 - r):
+                continue
+            if any(max(abs(x - tx), abs(y - ty)) < r + tr + 8 for tx, ty, tr in self.taken):
+                continue
+            if any(math.hypot(x - ax, y - ay) < 64 + r for ax, ay in self.avoid):
+                continue
+            if any(math.hypot(x - t["x"], y - t["y"]) < r + 28 for t in self.m.things):
+                continue
+            if not self.stands(x, y, r, tall):
+                continue
+            self.taken.append((x, y, r))
+            return x, y
+        raise AssertionError(f"MAP28's last part: no room for a thing of radius {r} in {box}")
 
 
 def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     th = t.then
     lt = LANE_LIGHT
     MEASURE = []
+    first_sector = len(m.sectors)
+    ab = lambda b: (*th.P(Z(b[:2])), *th.P(Z(b[2:])))           # a box of MAP22's coordinates, absolute THEN
 
     # --- the square south of the bus: the kiosk's canopy, the museum's porch, two seats; its lamps' pools
     box = (-512, -640, 224, -48)
@@ -170,7 +317,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     piece(th, (224, -384), (224, -320), mid=HANDLE, exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
           repeatspecial=True)
 
-    # --- the shelter: its roof, the timetable, the route board, the brass door
+    # --- the shelter: its roof, the timetable, the stop's clock, the route board, the brass door
     box = (224, -208, 512, -48)
     roof = dict(ceil=128, ctex=SOFFIT, wall=SHELTER)
     ajarmap.fitted(th, ZB(box), [(ZB(r), ch) for r, ch in pools(LAMPS, lt + 10, box) + [
@@ -180,11 +327,16 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
                  ((448, -48), (512, -48))):
         th.line(Z(a), Z(b), upper=EDGE["shelter"], exact=True)
     piece(th, (448, -208), (512, -208), mid=TIMETABLE)
-    for i in range(8):                                   # the route board: the day lines' lamps dark, N4's VIOLET's
+    # the stop's clock on the shelter's wall between the brass door and the timetable, driven by the master clock in
+    # the line office (no winder here); USE at the wall under it says where it is set from
+    th.thing(*Z((400, -207)), CLOCK_T, id=STOP_CLOCK, angle=90, height=64, args=(START, MASTER, 100, 0, 0))
+    piece(th, (368, -208), (432, -208), special=130, args=(CLOCK_VOICE,), playeruse=True, repeatspecial=True)
+    th.thing(*Z((400, -192)), VOICE_T, id=CLOCK_VOICE, args=(4,))
+    for i in range(8):                                   # the route board: lamps 4 and 5 by their lines (map28depot.zs)
         n = i + 1
         p, q = Z((512, -56 - 16 * i)), Z((512, -72 - 16 * i))
         th.cut(p, q)
-        th.line(p, q, mid=f"AJR{n}0", exact=True, **(dict(id=600 + DOOR4) if n == 4 else {}))
+        th.line(p, q, mid=f"AJR{n}0", exact=True, **(dict(id=LAMP4 if n == 4 else LAMP5) if n in (4, 5) else {}))
 
     # --- the bus, free in the middle: the ground past its two ends, the lane behind it
     for box in ((-640, -48, -400, 192), (400, -48, 640, 192)):
@@ -207,26 +359,73 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     doors = {n + 1: mouth for n, mouth in enumerate(south)}
     doors[7], doors[8] = north
     for n, (a, b) in sorted(doors.items()):
-        if n != 4:
+        if n not in (4, 5):
             blind(th, a, b, (0, 1) if n <= 6 else (0, -1), lt + 10, BUS_VOICE)
     th.thing(*Z((0, -24)), VOICE_T, id=BUS_VOICE, args=(2,))     # (on the strip before the south face)
-    # door 4: LINE N4, its blind up, a frame of this time alone, VIOLET in it
-    t.frame(*doors[4], (0, 1), DOOR4, only=t.then.when)
+    # door 4: LINE N4, its blind up at the start, frame 127 (this time alone) behind it, VIOLET in it
+    a4, b4 = blind(th, *doors[4], (0, 1), lt + 10, 0, tag=SHUT_N4, up=True)
+    t.frame(a4, b4, (0, 1), DOOR4, only=t.then.when)
     th.line(*doors[4], upper=PLATE4, exact=True)
-    ajarmap.door(m, VIOLET, *th.P(Z((64, 8))), frame=DOOR4)
+    ajarmap.door(m, VIOLET, *th.P(Z((64, 20))), frame=DOOR4)
+    # door 5: LINE 5, its blind down at the start, line 5's doorway behind it to the station (made with the station)
+    a5, b5 = blind(th, *doors[5], (0, 1), lt + 10, L5_VOICE, tag=SHUT_L5)
+    th.line(*doors[5], upper=PLATE5, exact=True)
+    th.thing(*Z((192, -24)), VOICE_T, id=L5_VOICE, args=(5, SHUT_L5))
+    # the two lines on the stop's clock (night.zs NightLine, THEN alone: no NOW shutter, the plates the bus's own)
+    for x, cause, (first, last), plate, up in ((64, SHUT_N4, N4_HOURS, PLATE_N4, 1), (192, SHUT_L5, L5_HOURS, PLATE_L5, 0)):
+        th.thing(*Z((x, -2)), LINE_T, angle=270, height=102, args=(STOP_CLOCK, cause, 0, first, last), user_plate=plate)
+        t.cause(*Z((x - 16, -32)), cause, 2, tag=cause, start=up)
 
-    # --- the stair up from the brass door (MAP22's: four steps of 16) and its landing under the night room
-    PASSAGE = dict(light=170, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
-    ajarmap.stairs(th, Z((288, -224)), Z((448, -224)), (0, -1), 0, LINE, steps=4, depth=16, ceil=LINE + 96, **PASSAGE)
-    th.sector([Z(p) for p in ((288, -304), (288, -288), (448, -288), (448, -304))], floor=LINE, ceil=LINE + 96,
-              **PASSAGE)
-    # the brass door at the stair's foot, bolted on the stair's side (after the shelter and the stair: a line's front side
-    # is the sector laid first, and the bolt's line is used from the door's own side, the stair's)
-    ba, bb = Z((288, -208)), Z((352, -208))
-    ajarmap.bolted(m, th.P(ba), th.P(bb), (0, -1), 0, BRASS_TAG)
-    th.line(ba, bb, upper=BRASS_SKIN, dontpegtop=True, exact=True, special=130, args=(BRASS_VOICE,), playeruse=True,
-            repeatspecial=True)
-    th.thing(*Z((320, -200)), VOICE_T, id=BRASS_VOICE, args=(3, BRASS_TAG))
+    # --- the shelter's brass door, locked for the night from both sides (as the museum's), 8 thick; behind it the stair
+    # (64 wide: a foot at the ground, two steps of 21 and 22, under a ceiling of 128 so that the door's back shows
+    # whole), the landing under the night room's mouth (x 304..448 as before), and east of the stair the hall to the
+    # line office, all at LINE: from the stair's second step and the landing the hall is 64 wide
+    door_a, door_b = Z((288, -208)), Z((352, -208))
+    low = dict(PASSAGE, ceil=128)
+    th.sector([Z(p) for p in ((288, -224), (288, -216), (352, -216), (352, -224))], floor=0, **low)
+    th.sector([Z(p) for p in ((288, -232), (288, -224), (352, -224), (352, -232))], floor=21, **low)
+    th.sector([Z(p) for p in ((288, -240), (288, -232), (352, -232), (352, -240))], floor=42, **low)
+    # (the door after the stair's foot: the line between them has the foot as its front, so USE there is the stair's)
+    th.sector([Z(p) for p in ((288, -216), (288, -208), (352, -208), (352, -216))], floor=0, ceil=0, wall="AJTRIM",
+              ftex="AJTRIMF", ctex="AJTRIMF", light=150)
+    hall = dict(PASSAGE, floor=LINE, ceil=LINE + 96)
+    th.sector([Z(p) for p in ((288, -304), (288, -240), (448, -240), (448, -304))], **hall)
+    th.sector([Z(p) for p in ((352, -240), (352, -224), (448, -224), (448, -240))], **hall)
+    th.sector([Z(p) for p in ((448, -288), (448, -224), (528, -224), (528, -288))], **hall)
+    th.line(door_a, door_b, upper=BRASS_SKIN, dontpegtop=True, exact=True, special=130, args=(LOCKED_TID,),
+            playeruse=True, repeatspecial=True)
+    th.line(Z((288, -216)), Z((352, -216)), upper=BRASS_BACK, exact=True, special=130, args=(LOCKED_TID,),
+            playeruse=True, repeatspecial=True)
+    th.line(Z((288, -240)), Z((352, -240)), upper="AJXW2", dontpegtop=True)
+
+    # --- the line office (floor LINE, lit): the master clock and its winder on the north wall, the second route board
+    # in a niche of the south wall, GREEN's far side in the east wall; the night's supplies
+    ox1, oy1, ox2, oy2 = OFFICE
+    # (its look is the stop's, not the night room's: the shelter's steel, paving and soffit. It is a room of the line,
+    # and the stars stop at its door: the session's look at the views, 2026-12-09)
+    office = dict(light=184, wall=SHELTER, ftex=SLABS, ctex=SOFFIT)
+    th.sector([Z(p) for p in ((ox1, oy1), (ox1, oy2), (ox2, oy2), (ox2, oy1))], floor=LINE, ceil=OFFICE_CEIL, **office)
+    th.line(Z((ox1, -288)), Z((ox1, -224)), upper=SHELTER, dontpegtop=True)
+    mx = 640                                            # the clock and its winder
+    th.thing(*Z((mx, oy2 - 1)), CLOCK_T, id=MASTER, angle=270, height=72, args=(START, 0, 125, 1, 0))
+    wa_, wb_ = Z((mx + 16, oy2)), Z((mx - 16, oy2))
+    th.cut(wa_, wb_)
+    th.line(wa_, wb_, special=130, args=(WINDER,), playeruse=True, repeatspecial=True)
+    th.thing(*Z((mx, oy2 - 2)), FIXTURE_T, id=WINDER, angle=270, height=40, args=(MASTER, 0))     # (not on the clock's spot)
+    bx = 624                                            # the board: a niche 4 deep, 128 high, its eight lamps
+    th.sector([Z(p) for p in ((bx, oy1 - 4), (bx, oy1), (bx + 128, oy1), (bx + 128, oy1 - 4))], floor=LINE,
+              ceil=LINE + 128, **office)
+    for i in range(8):
+        n = i + 1
+        p, q = Z((bx + 128 - 16 * i, oy1 - 4)), Z((bx + 112 - 16 * i, oy1 - 4))
+        th.cut(p, q)
+        th.line(p, q, mid=f"AJR{n}0", exact=True, **(dict(id=LAMP4 if n == 4 else LAMP5) if n in (4, 5) else {}))
+    t.far(Z((ox2, -176)), Z((ox2, -240)), (1, 0), GREEN, floor=LINE, target=DOOR4, now=False, after=False,
+          side=False)
+    for x, y, kind in ((560, -152, 2049), (600, -152, 2049), (784, -152, 2046), (784, -264, 17),
+                       (560, -264, 2012), (600, -264, 2012), (712, -200, 2018)):
+        th.thing(*Z((x, y)), kind)
+
     # --- the night room, clean (ajarmap.way_home): VIOLET's far side in its west end, the brass frame in its east end
     t.used(VIOLET_FAR, "far side VIOLET (THEN alone)")
     t.used(BRASS_FRAME, "the brass frame (THEN alone)")
@@ -235,14 +434,80 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     for xx in (NX, NX + 320):                            # over the far side and the frame, the room's wall
         th.line(Z((xx, NY + 96)), Z((xx, NY + 160)), upper="AJXW2", dontpegtop=True)
 
-    # --- lamps, MAP22's decor, the stop's post with its clock at a quarter to twelve
+    # --- lamps, MAP22's decor, the stop's post (its clock the stop's clock's hour: map28depot.zs)
     for p in LAMPS:
         th.thing(*Z(p), LAMP)
     for kind, x, y in SPOTS:
         th.thing(*Z((x, y)), DECOR[kind], angle=0, args=(1,))
-    th.thing(*Z(STOP_POST), DECOR["stand"], angle=0, args=(STAND_AT_2345,))
+    th.thing(*Z(STOP_POST), DECOR["stand"], angle=0, id=STAND_TID, args=(STAND_AT_2345,))
+    square_last = len(m.sectors)
 
-    MEASURE.append("MAP28 the last part: MAP22's square THEN at night (MAP22 + (2176, 1728) in NOW's coordinates); "
-                   f"door 4 frame {DOOR4} with VIOLET, VIOLET's far side {VIOLET_FAR}, the brass frame {BRASS_FRAME}, "
-                   f"the brass door's tag {BRASS_TAG}")
+    # --- the station by night (MAP05's, as MAP22 lifts it THEN), line 5's far end in its vestibule, GREEN on its far
+    # platform
+    ft, fs, keys = len(m.things), len(m.sectors), set(m.lineprops)
+    sdx, sdy = th.P(S5((0, 0)))
+    station = ajarmap.excerpt(m, map_hinges5.m, (256, 64), sdx, sdy, nailed=False)
+    m.things[ft:] = [x for x in m.things[ft:] if x["type"] not in MONSTERS | STATION_PICKUPS | GORE]
+    for sec in m.sectors[fs:]:
+        sec["light"] = max(96, sec["light"] - NIGHT_DIM)
+    clock = f"AJ5CK{map_hinges5.LOOK}"
+    for key in set(m.lineprops) - keys:              # the concourse's clock: new, going (MAP22 THEN's)
+        if map_hinges5.LOOK and m.lineprops[key].get("mid") == clock:
+            m.lineprops[key]["mid"] = clock + "N"
+    mouth = station[0]
+    assert {mouth[0], mouth[1]} == {th.P(S5((352, 0))), th.P(S5((416, 0)))}, station
+    ajarmap.doorway(m, DOORWAY5, th.P(a5), th.P(b5), (0, 1), 0, *mouth)
+    m.things[-1]["y"] = th.P(Z((192, 24)))[1]       # its leafless door behind the blind (its box from the blind on), not before the mouth
+    t.used(150 + DOORWAY5, f"LINE 5's doorway {DOORWAY5}")
+    t.used(250 + DOORWAY5, f"LINE 5's doorway {DOORWAY5}, its far end")
+    for a, b in (((352, 0), (416, 0)), ((1088, 1280), (1152, 1280))):    # over the mouth and frame 104's place
+        th.line(S5(a), S5(b), upper=f"AJ5A{map_hinges5.LOOK}", dontpegtop=True)
+    ajarmap.door(m, GREEN, *th.P(S5(GREEN_AT)), angle=180)
+    th.thing(*S5(MEGA_AT), 83)
+
+    # --- the fights (ajarmap.ambush: in a flash, thinned by skill; staged, not tuned) and the station's supplies
+    avoid = [th.P(p) for p in (Z((64, -24)), Z((192, -24)), Z((-320, -24)), Z((-192, -24)), Z((-64, -24)),
+                               Z((320, -24)), Z((64, 168)), Z((-192, 168)), Z((464, 432)), Z((320, -200)),
+                               S5((384, 24)), S5(GREEN_AT), S5(MEGA_AT), S5((520, 1152)), S5((1952, 470)))]
+    fsq = Finder(m, first_sector, avoid)
+    fst = Finder(m, fs, avoid)
+
+    def sq(name, n, kind):
+        x1, y1, x2, y2 = SQUARE_AREAS[name]
+        return [fsq.spot(ab((x1, y1, x2, y2)), R.get(kind, 20), TALL.get(kind, 56)) for _ in range(n)]
+
+    def st(name, n, kind):
+        x1, y1, x2, y2 = STATION_AREAS[name]
+        return [fst.spot(ab((SX + x1, y1, SX + x2, y2)), R.get(kind, 20), TALL.get(kind, 56)) for _ in range(n)]
+
+    for kind in (2048, 2049, 2012, 2011, 2011):          # the concourse, by the mouth: before the platforms
+        m.thing(*st("supplies", 1, 0)[0], kind)
+    c1, c2 = 10 + GREEN, 10 + VIOLET
+    # fight 1, the station, GREEN taken
+    ajarmap.ambush(m, c1, SERGEANT, *st("farplat", 4, SERGEANT), angle=270)
+    ajarmap.ambush(m, c1, CHAINGUNNER, *st("farplat", 2, CHAINGUNNER), angle=270)
+    ajarmap.ambush(m, c1, IMP, *st("tracks", 4, IMP), angle=90)
+    ajarmap.ambush(m, c1, DEMON, *st("tracks", 2, DEMON), angle=90)
+    ajarmap.ambush(m, c1, KNIGHT, *st("conc", 2, KNIGHT), angle=90, after=3)
+    ajarmap.ambush(m, c1, IMP, *st("conc", 2, IMP), angle=90, after=3)
+    ajarmap.ambush(m, c1, ARACH, *st("tracks", 1, ARACH), angle=90, after=8)
+    ajarmap.ambush(m, c1, REVENANT, *st("conc", 2, REVENANT), angle=90, after=8)
+    # fight 2, the square, VIOLET taken (the swap at door 4)
+    ajarmap.ambush(m, c2, IMP, *sq("lane", 4, IMP), angle=270, after=1)
+    ajarmap.ambush(m, c2, DEMON, *sq("south", 2, DEMON), angle=90, after=1)
+    ajarmap.ambush(m, c2, KNIGHT, *sq("south", 2, KNIGHT), angle=90, after=1)
+    ajarmap.ambush(m, c2, REVENANT, *sq("kiosk", 1, REVENANT), angle=90, after=6)
+    ajarmap.ambush(m, c2, REVENANT, *sq("porch", 1, REVENANT), angle=0, after=6)
+    ajarmap.ambush(m, c2, CACO, *sq("middle", 2, CACO), angle=90, after=6)
+    ajarmap.ambush(m, c2, MANCUBUS, *sq("laneW", 1, MANCUBUS), angle=0, after=6)
+    ajarmap.ambush(m, c2, VILE, *sq("laneM", 1, VILE), angle=270, after=10, skill=3)
+
+    MEASURE.append("MAP28 the last part, by the clock: MAP22's square THEN at night (MAP22 + (2176, 1728) NOW); door 4 "
+                   f"(N4) frame {DOOR4} with VIOLET behind blind {SHUT_N4}; door 5 (LINE 5) doorway {DOORWAY5} behind "
+                   f"blind {SHUT_L5} to MAP05's station at MAP22's x {SX}; the master clock {MASTER} and winder {WINDER} "
+                   f"in the line office, GREEN's far side {GREEN_FAR}; VIOLET's far side {VIOLET_FAR}, the brass frame "
+                   f"{BRASS_FRAME}; {len(fst.taken) - 5 + len(fsq.taken)} ambushers placed (fight 1 {len(fst.taken) - 5}, "
+                   f"fight 2 {len(fsq.taken)})")
+    MEASURE.append(f"    the station: {len(m.sectors) - fs} sectors, its places {station}")
+    del square_last
     return MEASURE

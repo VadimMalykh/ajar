@@ -13,8 +13,9 @@ The low road's lower end (THEN only), the works halt (THEN and NOW: the night la
 three lines by the clock, night.zs, with this level's hours: AjarNight.FACES and PLATES[7]), the fitters' shop (THEN locked, frame F
 106 / 126 and YELLOW in it; NOW a ruin with company and a lodger in F), the den and the night shelter behind the
 halt's lines, YELLOW's far side (THEN the yard's south wall under the porch, NOW a choked recess), MAP22's yard at
-night with the stand (THEN only); then the last part, MAP22's lane and square at night with the bus and the night room
-(THEN only: tools/map_return_square.py).
+night with the stand (THEN only); then the last part, MAP22's lane and square at night with the bus, the line office,
+the night room and MAP05's station (THEN only: tools/map_return_square.py, its second version "The last bus" by the
+clock, 2026-12-09: thing ids and tags 2964, 2967..2977).
 """
 import ajarmap
 import map_return_square
@@ -609,9 +610,8 @@ def _build(m, t):
         th.thing(*p, 20223, args=(1,))
 
     # =========================================================================================================
-    # THE LAST PART, "The last bus" (THEN only): MAP22's lane and square at night, the bus, the shelter, the stair, the
-    # night room (tools/map_return_square.py; the lane's piece of the second version, its streets and its two exit lines
-    # are gone, 2026-12-09)
+    # THE LAST PART, "The last bus" by the clock (THEN only): MAP22's lane and square at night, the bus, the shelter, the
+    # stair, the line office, the night room, MAP05's station (tools/map_return_square.py; second version, 2026-12-09)
     # =========================================================================================================
     MEASURE += map_return_square.build(m, t, LANE_LIGHT=LIGHT["lane"], LOCKED_TID=LOCKED_TID, VOICE_T=VOICE_T)
 

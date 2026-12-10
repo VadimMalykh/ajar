@@ -45,7 +45,7 @@ import resource
 import sys
 import time
 from array import array
-from collections import deque
+from collections import Counter, deque
 
 # --- the places -------------------------------------------------------------------------------------------------------
 NAME = {
@@ -913,63 +913,120 @@ def report(base, title, necessary, far_take=True):
     del F, yard_y
 
 
-# --- the last part, "The last bus" (2026-12-09; tools/map_return_square.py) ------------------------------------------
+# --- the last part, "The last bus" by the clock (second version, 2026-12-09; tools/map_return_square.py) --------------
 # A small graph of its own, joined to the main one at the lane: the wicket is one way (a squeeze and a drop of 48) and
 # no door passes it, the bus gate is down, and no far side of this part lies before the wicket. So whatever state the
 # main graph reaches the lane in (the clocked door on the yard's stand in every one: claim 2), the last part starts
-# the same: in the lane with empty hands, VIOLET hanging in door 4 of the bus (frame 127, THEN alone), the shelter's
-# brass door bolted on the stair's side. Its doors: VIOLET alone (the bus's other doors have their blinds down: no frame;
-# the brass frame takes VIOLET alone). Regions: "lane" (the lane, the bus's ends, the square, the shelter: one walk) and
-# "night" (the night room, the stair, the landing: VIOLET's far side in the room's west end, the brass frame east).
-# Rules as the main graph's: one door carried; a door is put down only into a frame (no stand here); a hung door is
-# taken down only from its frame's own side (from the square for door 4; the far side in the night room takes nothing);
-# going through a hung door brings nothing along that is VIOLET itself. VIOLET in the brass frame ends the level.
-LAST_NAME = {"lane": "the lane and the square THEN (past the wicket)", "night": "the night room and its stair THEN"}
+# the same: in the lane with empty hands, at 23.45, VIOLET hanging in door 4 of the bus (frame 127, THEN alone), GREEN
+# leaning on the station's far platform, the shelter's brass door locked for the night from both sides.
+# (History: the first version, built and merged 2026-12-09, task `map28-square`, had VIOLET alone, the brass door bolted
+# on the stair's side and no clock: L1 6 moves, 5 not a walk; L2 0 lost states of 9; L3 without the bolt no way (3
+# states), without VIOLET no way (1 state); L4 PASS. Vadim, 2026-12-09: "exit is way too simple". Replaced here.)
+#
+# The square is the level's third clock. Two lines of bus 10 hang on the stop's clock (night.zs NightLine, THEN alone):
+# door 4, LINE N4, 23.30 - 4.30, a frame (127) behind a blind that is up while N4 runs: any door hangs in it, and it is
+# walked through, hung, taken or swapped only while the blind is up; and door 5, LINE 5 (the station), 4.00 - 23.10,
+# a fixed doorway behind a blind (no frame). The master clock and its winder are in the line office, inside the brass
+# door; the winder puts the hands on to the next hour at which a line changes, round the clock (night.zs NextChange):
+# from 23.45, 4.00 (LINE 5 opens), 4.30 (N4 shuts), 23.10 (LINE 5 shuts), 23.30 (N4 opens), 4.00 again.
+# Regions: "square" (the lane, the bus's ends, the square, the shelter: one walk); "inside" (the night room, the stair
+# and the line office: VIOLET's far side in the room's west end, GREEN's in the office, the brass frame in the room's
+# east end, the winder in the office: one walk; the brass door is locked from both sides, so the inside is left only
+# through the door hanging in door 4); "station" (MAP05's station THEN: the concourse, platform 1, the tracks and the far
+# platform, one walk: the turnstile, a squeeze in MAP05, comes along in the excerpt as a plain narrow gap with no squeeze
+# id (ajarmap.excerpt drops line ids): it passes a door; the far platform is left by a drop to the tracks too).
+# Rules (src/zscript/ajar.zs, read 2026-12-09): one door carried; a door is put down only into a frame (UseFrame): a
+# leaning door is taken with empty hands only (TakeLeaning: "You can only carry one door."), so there is no swap with a
+# leaning door and no door is ever left leaning; a hung door is taken down or swapped only from its frame's side (from
+# the square for door 4, and only while its blind is up; a far side takes nothing); going through a hung door with a
+# door in hand brings that door along. The brass frame (128) takes VIOLET alone (way_home(only=True)); VIOLET in it
+# ends the level. The station has no frame, the blinds of doors 1, 2, 3, 6, 7, 8 none either.
+LAST_NAME = {"square": "the square, the lane and the bus THEN", "inside": "the night room, the stair and the line office THEN",
+             "station": "the station THEN"}
+LAST_HOURS = {"N4": (mins("23.30"), mins("4.30")), "L5": (mins("4.00"), mins("23.10"))}
+LAST_START = mins("23.45")
+LAST_LABEL = {"N4": "LINE N4", "L5": "LINE 5"}
 
 
 class LastPart:
-    """The last part's states: (region, VIOLET's place: "bus" door 4, "hand", "home" the brass frame, None not in the
-    level; the bolt drawn). `no_bolt`: the brass door never opens (its bolt cannot be drawn); `no_violet`: no door on
-    the bus."""
+    """The last part's states: (region, the clock's hour, VIOLET's place, GREEN's place). A door's place: "door4" (hung
+    in door 4 of the bus), "hand", "home" (VIOLET in the brass frame: the end), "station" (GREEN leaning on the far
+    platform). Variants: `no_winder` (the hands never move), `n4_last` (N4's last bus another hour: 4.00 leaves the
+    two lines no time in common), `no_green` (no GREEN), `no_line5` (LINE 5 never runs), `door4_refuses_green`
+    (door 4 takes VIOLET alone)."""
 
-    def __init__(self, no_bolt=False, no_violet=False):
-        self.no_bolt = no_bolt
-        self.start = ("lane", None if no_violet else "bus", False)
+    def __init__(self, no_winder=False, n4_last=None, no_green=False, no_line5=False, door4_refuses_green=False):
+        self.no_winder, self.no_line5, self.refuse_green = no_winder, no_line5, door4_refuses_green
+        self.hours = dict(LAST_HOURS)
+        if n4_last is not None:
+            self.hours["N4"] = (self.hours["N4"][0], n4_last)
+        self.changes = sorted({v for f, l in self.hours.values() for v in (f, l)})
+        self.start = ("square", LAST_START, "door4", None if no_green else "station")
+
+    def runs(self, line, v):
+        if line == "L5" and self.no_line5:
+            return False
+        return in_service(v, *self.hours[line])
+
+    def wind(self, v):
+        """night.zs NextChange: the next hour after v at which a line changes, round the clock."""
+        return next((c for c in self.changes if c > v), self.changes[0])
 
     def moves(self, st):
-        r, v, bolt = st
+        r, v, vi, gr = st
+        doors = {"VIOLET": vi, "GREEN": gr}
+        hand = next((d for d, p in doors.items() if p == "hand"), None)
+        hung = next((d for d, p in doors.items() if p == "door4"), None)
+        n4, l5 = self.runs("N4", v), self.runs("L5", v)
         out = []
-        if r == "lane":
-            if v == "bus":
-                out.append((("through", "through VIOLET on the bus, empty-handed, into the night room's west end"), ("night", v, bolt)))
-                out.append((("take", "take VIOLET off the bus"), (r, "hand", bolt)))
-            if v == "hand":
-                out.append((("hang", "hang VIOLET back in door 4 of the bus"), (r, "bus", bolt)))
-            if bolt:
-                out.append((("walk", "through the shelter's brass door and up the stair"), ("night", v, bolt)))
+
+        def put(**k):
+            nd = dict(doors, **k)
+            return nd["VIOLET"], nd["GREEN"]
+
+        carry = f" with {hand} in hand" if hand else ", empty-handed"
+        if r == "square":
+            if n4 and hung:
+                out.append((("through", f"through {hung} on the bus's door 4{carry}, into the "
+                             + ("night room's west end" if hung == "VIOLET" else "line office")), ("inside", v, vi, gr)))
+                if not hand:
+                    out.append((("take", f"take {hung} off door 4 of the bus"), (r, v, *put(**{hung: "hand"}))))
+                elif not (hand == "GREEN" and self.refuse_green):
+                    out.append((("swap", f"swap {hand} into door 4 for {hung}"), (r, v, *put(**{hand: "door4", hung: "hand"}))))
+            if n4 and hand and not hung and not (hand == "GREEN" and self.refuse_green):
+                out.append((("hang", f"hang {hand} in door 4 of the bus"), (r, v, *put(**{hand: "door4"}))))
+            if l5:
+                out.append((("line5", f"through door 5, LINE 5, to the station{carry}"), ("station", v, vi, gr)))
+        elif r == "inside":
+            if n4 and hung:
+                out.append((("through", f"out through {hung}'s far side onto the bus's door 4{carry}"), ("square", v, vi, gr)))
+            if not self.no_winder:
+                nv = self.wind(v)
+                opened = [n for n in ("N4", "L5") if self.runs(n, nv) and not self.runs(n, v)]
+                shut = [n for n in ("N4", "L5") if not self.runs(n, nv) and self.runs(n, v)]
+                said_ = ", ".join([f"{LAST_LABEL[n]} opens" for n in opened] + [f"{LAST_LABEL[n]} shuts" for n in shut]) or "nothing changes"
+                out.append((("wind", f"the winder in the line office: the clock on to {hm(nv)} ({said_})"), (r, nv, vi, gr)))
+            if hand == "VIOLET":
+                out.append((("hang", "hang VIOLET in the brass frame: the way out"), (r, v, "home", gr)))
         else:
-            if v == "bus":
-                out.append((("through", "back through VIOLET's far side onto the bus's door 4"), ("lane", v, bolt)))
-            if not bolt and not self.no_bolt:
-                out.append((("bolt", "draw the brass door's bolt at the stair's foot"), (r, v, True)))
-            if bolt:
-                out.append((("walk", "down the stair and out through the brass door into the shelter"), ("lane", v, bolt)))
-            if v == "hand":
-                out.append((("hang", "hang VIOLET in the brass frame: the way out"), (r, "home", bolt)))
-            if v == "home":
-                out.append((("take", "take VIOLET down from the brass frame"), (r, "hand", bolt)))
+            if l5:
+                out.append((("line5", f"back through LINE 5 to the bus's door 5{carry}"), ("square", v, vi, gr)))
+            if gr == "station" and not hand:
+                out.append((("take", "take GREEN on the far platform"), (r, v, vi, "hand")))
         return out
 
     @staticmethod
     def goal(st):
-        return st[1] == "home"
+        return st[2] == "home"
 
     def search(self):
-        seen, prev, order = {self.start: None}, {}, deque([self.start])
+        seen, order = {self.start: None}, deque([self.start])
         succ = {}
         while order:
             st = order.popleft()
             succ[st] = []
+            if self.goal(st):
+                continue                                 # (the level ends there)
             for w, nx in self.moves(st):
                 succ[st].append(nx)
                 if nx not in seen:
@@ -983,9 +1040,8 @@ class LastPart:
                 if st not in good and any(nx in good for nx in succ[st]):
                     good.add(st)
                     grew = True
-        first = next((st for st in seen if self.goal(st)), None)
-        if first is not None:                            # (BFS order: the shortest)
-            first = min((st for st in seen if self.goal(st)), key=lambda st: self.depth(seen, st))
+        goals = [st for st in seen if self.goal(st)]
+        first = min(goals, key=lambda st: self.depth(seen, st)) if goals else None     # (BFS order: the shortest)
         return seen, good, first
 
     @staticmethod
@@ -1006,37 +1062,50 @@ class LastPart:
 
 
 def last_part_report():
-    """The last part's claims: L1 a way from the lane to the end, L2 nothing lost, L3 the bolt and VIOLET each
-    necessary, L4 nothing in it moves the clocked door (every ending keeps claim 2's state)."""
-    print("\n==== THE LAST PART, \"The last bus\" (from the lane: VIOLET in door 4, the brass door bolted on the stair's "
-          "side) ====")
+    """The last part's claims: L1 a way from the lane to the end, L2 nothing lost, L3 the winder, the half hour the two
+    lines share, GREEN, LINE 5 and door 4 taking GREEN each necessary, L4 nothing in it moves the clocked door (every
+    ending keeps claim 2's state)."""
+    print("\n==== THE LAST PART, \"The last bus\" by the clock (from the lane at 23.45: VIOLET in door 4, GREEN on the "
+          "station's far platform, the brass door locked) ====")
+    print("    (history: the first version, VIOLET alone and the bolt: L1 6 moves, L2 0 lost of 9, L3 PASS, L4 PASS)")
     lp = LastPart()
     seen, good, first = lp.search()
     if first is None:
-        verdict("L1. a way from the lane to the end (VIOLET in the brass frame)", False, "NO WAY")
+        verdict("L1. a way from the lane to the end (VIOLET in the brass frame)", False, f"NO WAY ({len(seen)} states)")
     else:
         w = LastPart.way(seen, first)
         verdict("L1. a way from the lane to the end (VIOLET in the brass frame)", True,
-                f"{len(w)} moves, {sum(1 for x in w if x[0] != 'walk')} of them not a walk")
+                f"{len(w)} moves ({', '.join(f'{n} {k}' for k, n in sorted(Counter(x[0] for x in w).items()))})")
         show([x[1] for x in w])
     lost = [st for st in seen if st not in good]
     verdict("L2. nobody shut in, nothing needed lost", not lost, f"{len(lost)} lost states of {len(seen)}")
     for st in lost[:6]:
-        print(f"      lost: at {LAST_NAME[st[0]]}, VIOLET {st[1]}, the bolt {'drawn' if st[2] else 'shut'}")
-    for label, kw in (("without the bolt (the brass door never opens)", dict(no_bolt=True)),
-                      ("without VIOLET (nothing in door 4)", dict(no_violet=True))):
+        print(f"      lost: at {LAST_NAME[st[0]]} at {hm(st[1])}, VIOLET {st[2]}, GREEN {st[3]}")
+    hours = sorted({st[1] for st in seen})
+    print(f"      the clock's hours met: {', '.join(hm(v) for v in hours)}; outside (the square, the station) only at "
+          + ", ".join(hm(v) for v in sorted({st[1] for st in seen if st[0] != 'inside'}))
+          + "; GREEN carried in "
+          + ", ".join(sorted({LAST_NAME[st[0]] for st in seen if st[3] == 'hand'})))
+    ok3 = True
+    for label, kw in (("with no winder (the hands stay at 23.45)", dict(no_winder=True)),
+                      ("with N4 ending at 4.00 (no half hour in common)", dict(n4_last=mins("4.00"))),
+                      ("without GREEN", dict(no_green=True)),
+                      ("with LINE 5 never running", dict(no_line5=True)),
+                      ("with door 4 refusing GREEN", dict(door4_refuses_green=True))):
         vs, vg, vf = LastPart(**kw).search()
+        ok3 &= vf is None
         verdict(f"L3. {label}", vf is None, f"no way; {len(vs)} states" if vf is None else
                 f"a way in {len(LastPart.way(vs, vf))} moves")
     # L4: the clocked door is not in this graph: the wicket is one way and no door passes it (the main graph's
-    # SQUEEZE yardT -> laneT, one way, empty hands), and this part has no frame the clocked door hangs in (door 4 is a
-    # frame of THEN alone; the brass frame takes VIOLET alone). So the state the main graph arrives in the lane with,
-    # the clocked door on the yard's stand (claim 2), is the state at every end of the level
+    # SQUEEZE yardT -> laneT, one way, empty hands), and this part has no frame the clocked door hangs in (door 4 and
+    # the brass frame are frames of THEN alone, which refuse it: then.zs ClockedRefuses; the station has none); no far
+    # side of this part lies before the wicket. So the state the main graph arrives in the lane with, the clocked door
+    # on the yard's stand (claim 2), is the state at every end of the level
     oneway = all(not both for a, b, both in SQUEEZE if b == GOAL)
     verdict("L4. nothing in the last part changes where the clocked door is at the end", oneway,
             "the wicket one way, empty hands (the main graph's SQUEEZE into the lane); no frame here takes it; so "
             "claim 2 of the main graph holds at every end" if oneway else "the lane can be left back into the yard")
-    return first is not None and not lost
+    return first is not None and not lost and ok3
 
 
 def variants(title, rows):
