@@ -4,7 +4,8 @@
 // real self, the player or an earlier self, or else by a figure of the player's later self, who does the post's
 // act. Every rule here is switched on by an AjarCrewRoom only: a room of goes without one is as it was. Hooks: one
 // line each in plate.zs (BeginGoes, GoesTick three times, NextGo, Anew twice, EndGoes, GoesClock); pdox.zs
-// (AjarPdoxCause.Activate) and shut.zs (AjarShutter.Wants) one each, for the minute that waits (below).
+// (AjarPdoxCause.Activate) and shut.zs (AjarShutter.Wants) one each, for the minute that waits (below); paradox.zs
+// (ParadoxWatch) and time.zs (GhostLook) one each, for its grace.
 //
 // Map contract:
 //  * AjarCrewRoom thing (20440): args[0] a room of goes' fight number; args[1] its limit of goes (0: none);
@@ -31,9 +32,9 @@
 //    the box (a time door), the box's door into the hall stays shut and it says "This minute holds no more of
 //    you."; that go goes on with the player in the box, and the plate that forgets is what is left. Nothing ends.
 //  * THE FIGURE. At a post's first tic, if no real self (the player alive in the hall, or an earlier self whose
-//    record still runs, not pale) stands on its spot, a figure of the player (AjarCrewFigure, an AjarGhost drawn
-//    with the translation AjarLater: the player's green turned to a pale steel blue) stands on the middle of the
-//    spot, facing the post's way, until the post's last tic, and then is gone. At the act's second it does the
+//    record still runs, not in a stretch it wound over) stands on its spot, a figure of the player (AjarCrewFigure,
+//    an AjarGhost drawn with the translation AjarLater: the player's green turned to a pale steel blue) stands on the
+//    middle of the spot, facing the post's way, until the post's last tic, and then is gone. At the act's second it does the
 //    act as an earlier self throws a lever: a long cause's lever if the cause is at the setting it had when the
 //    room was first come into (else it mimes, and nothing happens), anything else Activate()d; a click, its arm
 //    raised for ten tics. It presses a plate it stands on and is a body wherever an earlier self is found by its
@@ -60,7 +61,13 @@
 //    shutter held by a plate stays shut. A START lever of the room thrown while it waits ends the wait: the go
 //    begins at the next tic as its tic 0, from where he stands (its record starts there, and no copy is "parted
 //    from" yet, so two selves that begin on one spot are safe until they part), the earlier selves at their own
-//    first places, each of them at a START lever too. Thrown while the minute runs it changes nothing. While it
+//    first places, each of them at a START lever too. THE GRACE (Vadim, 2026-12-11: "when I turn Start lever, I
+//    bump into previous me with PARADOX"): he throws the lever a little beside where an earlier self threw it, so
+//    the two do not begin inside each other. For the first three seconds of the go (CREW_GRACE tics of ot) no earlier
+//    self can be touched, and each is seen pale, as MAP31's self that wound time (GhostLook, time.zs). It is "not
+//    parted from" all that while, so one who still stands in a copy when the three seconds end is safe until they
+//    part. That is all the grace changes: a pale self still holds its post, throws its levers and presses plates,
+//    and the figures of later selves keep their rule. Thrown while the minute runs it changes nothing. While it
 //    waits the clock reads 0:00 in gold and "the minute waits for START" under it, and the boards' lamps show how
 //    the last go left each post (AjarPost.lastState: taken when a go ends, all dark at the first entry and after the
 //    plate that forgets); once it runs, this go's.
@@ -202,6 +209,7 @@ extend class AjarTimeHandler
 	const CREW_PAID = 4;            // ... a real self held it to its last tic
 	const CREW_GONE = 5;            // ... a figure held it to its last tic, and is gone
 	const CREW_SIGHT = 40;          // a figure within so many degrees of the player's view is in sight
+	const CREW_GRACE = 105;         // after START, so many tics of the go's clock in which no earlier self can be touched
 
 	bool crewKnown;
 	Array<AjarCrewRoom> crewRooms;
@@ -260,6 +268,10 @@ extend class AjarTimeHandler
 
 	// Is the minute of manned room k running (the room on, START thrown)?
 	bool CrewRuns(int k) { return goes && fight == k && phase == LIVE && !crewWait && CrewRoom(k) != null; }
+
+	// Is it the grace after START (the header): the first CREW_GRACE tics of a go in a room whose minute waits for
+	// START? No earlier self can be touched then (ParadoxWatch, paradox.zs), and each is seen pale (GhostLook, time.zs).
+	bool CrewGrace() { return goes && !crewWait && ot < CREW_GRACE && CrewWaits(fight); }
 
 	// Is the place p in the manned room that is on, while its minute waits (shut.zs: its shutters stay shut)?
 	bool CrewWaitsAt(Vector2 p)
@@ -461,7 +473,7 @@ extend class AjarTimeHandler
 		crewWait = false;
 		crewStarts++;
 		ot = 0;
-		parted.Clear();             // paradox.zs: every self begins inside the copies that begin on its spot
+		parted.Clear();             // paradox.zs: every self begins inside the copies that begin on its spot (and CrewGrace)
 		s.A_StartSound("switches/exitbutn", CHAN_AUTO);
 		user.A_StartSound("plats/pt1_strt", CHAN_AUTO);
 		Say("The minute runs.");
