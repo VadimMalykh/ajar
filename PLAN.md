@@ -53854,3 +53854,193 @@ far": kept in "Owed" for him to ask), the fights' balance, MAP30.
   IV, a squeeze into it, one stray place with a one-way way back), the rule, the pool, tests and the solver check.
 - **Then the level** (a task from main once `map29-play2` is merged, since both change `tools/map_secondfix.py`):
   the site, the call office by `excerpt` from MAP09, the loft, the kiosk forty years on, the supplies.
+
+## The fitter's lab: the building site, a blank becomes a Stray door (built 2026-12-10)
+
+The lab first of MAP29's second version (task `map29-site`, a worker on Opus). Map FITTER gets the building site;
+MAP29's own map (`tools/map_secondfix.py`) is not touched.
+
+### The rule as built (`src/zscript/site.zs`)
+
+- **A site frame** (`ajarmap.site`, frame kind 19): a plain door frame in a low wall, with nothing behind it. The
+  ground goes on behind its line, and he can walk round the wall. While nothing hangs in it, its line is open
+  ground: no wall, no picture, nothing blocks. A brass plate beside it: `ROOM 14 / NOT BUILT`.
+- **An uncut blank hung there** is cut onto nothing and becomes the game's own Stray door: colour 7, its look, the
+  label STRAY, its back. It is hung by the game's own `Hang`, so it opens at once onto a place from the Stray
+  pool, stays open, shuts and is gone with whatever stands in its opening (the existing `StrayTick` and
+  `StrayShut`). It stays open 175 tics, the longest Stray time (5 seconds), every time: it is made once, so the
+  time is not drawn. One message:
+  "The BLANK IV door is cut where no room was built. / It belongs nowhere: it is a STRAY door now. / The STRAY door
+  opens onto somewhere. It will not stay." (the blank's own name is used). Any blank does this, not only BLANK IV.
+- **Any other door** (a cut blank, a painted one, VIOLET): "There is no room behind this frame." The door stays in
+  his hands. **Empty hands**: "A door frame, and no room behind it."
+- **The pool is in use** (its one place is taken by another Stray door): refused, as a Stray door is refused with
+  nowhere to open: "The BLANK II door has nowhere to open onto here." The blank stays uncut in his hands.
+- **A level's pool of its stray places alone**: an `AjarStrayPlacesOnly` thing in the map (`ajarmap.places_only`,
+  editor number 20562). With it, `StrayPool` takes the level's stray places (lines 270..289) and not the far side
+  of any door that hangs nowhere. Without it, nothing changes: no other map has the thing, so no other map's
+  pool moves.
+- Hooks in `ajar.zs`, one line each: `UseFrame` asks `AjarSite.Uses` first; `StrayPool` stops after the stray places
+  when `PlacesOnly`; `Link` with no target calls `AjarSite.Bare` (a site frame's line is cleared again, instead of
+  being made a blank wall).
+
+### Numbers taken, and why
+
+- Door kind **19**, BLANK IV (14, 15, 17 are blanks; 18 is the Trio's BLACK). Sprites `AJBV` (uncut), `AJBX`
+  (nailed), its picture in hand `AJBLK4` (the leaf chalked "IV"; `tools/gfx_blank.py`). The other leaves' drawings
+  are not changed (the "IV" strokes are in their own branch, so the random sequence of I..III is the same).
+- Frame kind **19**, the site frame: frame kinds follow the door kind they belong to (as the Trio's 18 and 18).
+- Editor number **20562**, `AjarStrayPlacesOnly` (free on main and on `map13-trio`).
+- Plate texture `AJSITEP` (`tools/gfx_fitter.py`, `site_plate`).
+- In FITTER: site frame line 160, stray place 270, the call box's bolted door tag 41, the trestle's 3D floor tag 42.
+
+### The lab (`tools/map_fitter.py`)
+
+- **The site** south of the fitting shop (x 64..640, y -560..-16), open to the sky, a hoarding round it. It is
+  entered by a squeeze in the shop's south wall (352..400): a door does not pass, either way.
+- **The wall** across the site at y -304..-320: a pier 224 wide with the site frame in it (mouth 344..408), the brass
+  plate on the pier's face east of the frame, the first courses 32 high either side, open ground at both ends. Behind it the
+  ground goes on (a stack of planks, a heap of bricks).
+- **BLANK IV** leans on a fitters' trestle (a board 96 by 24, 36 to 44 up, a solid 3D floor, on four legs) at
+  (528, -168).
+- **The call box** east of the shop (x 704..896, y 16..176, floor 32): the level's one stray place (line 270), a
+  counted secret, a soul sphere. Out by a bolted door (opens from inside only, stays open), a porch, and a drop of
+  32 into the shop. The drop lets nothing back in.
+- The old lab is as it was: the same model answer (below), the same six test modes.
+
+### The solver (`tools/solve.py`)
+
+- New in a PUZZLE: `sites={line: region}` (site frames), `pool=[...]` and `pool_only=True` (the pool is the stray
+  places alone). At a site an uncut blank in hand can be hung: the door is gone. When the pool has one place, it is
+  also a move to step through to that place (no draw). With two places or more, it is a draw (in `_luck`).
+- `_places` gives the pool in one place for both: with `pool_only` the pool alone, else the pool and the far sides,
+  in the old order. A map without `sites` gets the same draws as before.
+- FITTER's PUZZLE no longer has `complete=True`: the call box is lost for good once BLANK IV is hung and he does
+  not step through in its five seconds (see "For MAP29").
+- A change of `solve.py` changes every map's proof key: a full build solves every level again.
+
+### Checks (`tools/fitter_solve_check.py`): 37 checks, 0 failed
+
+- The first version's graph (the site taken out): 11 door actions, 125,902 states, as main's proof.
+- With the site: **the same answer, 11 door actions**, 287,144 states, **0 stuck**. Lost: the call box only, and
+  only in states where BLANK IV is gone (134,659 of 286,988 states not won cannot reach the call box; BLANK IV gone
+  in all of them). The call box is reached only by making the Stray door and walking through.
+- BLANK IV never leaves the site: it is carried in the site, leans in the site, or is gone. No other door is ever in
+  the site (0 states).
+- **Without the squeeze** (a door may pass): 11 door actions, 1,641,298 states, **100,209 stuck** (e.g. BLANK I
+  carried into the site and hung in the site frame, gone, and BLANK IV gone too: the lines want three blanks).
+- Small graphs: the site takes an uncut blank; with one place it is a move; it refuses a cut blank and RED; with
+  two places it is a draw; no other draw is added; without `pool_only` the far sides are in the pool again.
+
+### Tests (`src/zscript/fittertest.zs`, MODE 7 to 10, `tools/smoke_FITTER_7..10.cfg`)
+
+All by real movement and real USE presses where the old modes do so, on the full build of this branch (the
+scratch folder's `site.pk3`).
+
+- **MODE 7, the site as built, its ways, its words: 24 checks, 0 failed.** BLANK IV leans uncut on the trestle (kind
+  19, label BLANK IV, sprite AJBV, picture AJBLK4, the blanks' glow, four blanks in the level); the site frame has
+  kind 19 and is open ground; the call box's stray place is shut (AJDR7); one secret, not found; the bolted door shut;
+  the pool is `270` alone. The squeeze: in and out with empty hands; BLANK I from the shop stops at y 16; BLANK IV
+  from the site stops at y -16. The way out from the shop: walked at, he stays in the shop (the porch's 32 step);
+  USE at the bolted door from outside: it does not open, nothing said. At the site frame (real presses): empty hands
+  "A door frame, and no room behind it."; BLANK I cut at 150, VIOLET, RED (BLANK III cut at 151): "There is no room
+  behind this frame.", the door stays in hand, the frame stays open. The pool with BLANK I, RED, BLUE and VIOLET all
+  hanging nowhere: `270` alone; with the flag thing taken out: `270 150 151 202 205` (as any other level); the flag
+  put back: `270`. The pool in use (a Stray door the test hangs in frame 190 draws 270): BLANK II refused, "The BLANK
+  II door has nowhere to open onto here.", still uncut in hand; the pool free again after that door shuts.
+- **MODE 8, the made Stray door by his own moves: 18 checks, 0 failed.** From the start through the squeeze, BLANK
+  IV taken off the trestle by USE ("A BLANK door: nobody has painted it yet."), hung by USE at the frame: the three
+  lines word for word; a Stray door (kind 7, label STRAY, sprite AJD7, back AJDR7, no longer a blank); in frame 160,
+  linked to 270 both ways; 174 tics left one tic later. USE again: "The STRAY door is already on its way. / Nobody
+  takes it down now." Walked through: in the call box, secrets 1 of 1. The bolted door opened from inside by USE
+  (top 32 to 124); out over the porch and down into the shop 156 tics after the hang, the door still open. Gone 175
+  tics after the hang (made at 332, gone at 507), "The STRAY door is gone.", frame 160 open ground again, 270 shut.
+  Walked at the way out from the shop afterwards, empty and with BLANK I: he stays in the shop; the bolted door stays
+  open.
+- **MODE 9, not stepping through: 9 checks, 0 failed.** BLANK IV hung from 64 in front, he stands still: open at 160
+  tics (14 left), gone after 175 (made at 3, gone at 178), the frame empty and open, health 100 as before, not
+  moved, no secret. The empty frame walked through south (to y -369) and back. BLANK II hung by the test: the same
+  words with its own name, a Stray door onto 270 (any blank). The open Stray door walked at **from behind the wall**:
+  its line stops him at y -323.6 (the line at -320), no secret: the portal's back is no way into the call box.
+  **Standing in the opening when it shuts** (his centre 6 in front of the line): health -999,900, dead, the game's
+  own rule for every Stray door (StrayShut's telefrag); not changed.
+- **MODE 10, pictures: 16 checks, 0 failed** (each view placed, and the made door checked in the set-up).
+- **MODE 1 to 6** (the old lab): the same sets of checks on this package as on main's (below).
+
+### Pictures (MODE 10, looked at full size)
+
+`MAP=FITTER MODE=10`, 15 pictures, in the scratch folder `m10/v00..v14.png`, each looked at full size.
+
+- v00, v01: the site from the shop through the squeeze; close to it, the plate and the frame beyond, the sky, the
+  hoarding. v02: the frame from the front: the plate readable (ROOM 14 / NOT BUILT), the courses either side, the
+  ground and the hoarding behind seen through the frame. v03: the plate close. v04: the frame from behind: the
+  hoarding and the squeeze seen through it. v05, v06: BLANK IV on the trestle, its "IV" readable; the trestle from
+  its end, a body (board, four legs). v07: the wall's west course and the pier from the side.
+- v08: BLANK IV turned STRAY, open in the frame: the call box and its soul sphere seen through it, the words on the
+  screen. v09: from behind the wall at the same time: the frame shows the site's own ground (a portal is seen from
+  its front only).
+- v10, v11: the call box from its stray place, and its way out from inside (the bolted door). v12, v13: the way out
+  from the shop, shut, and opened (the call box beyond the porch, the stray place's shut picture on its far wall).
+  v14: the automap.
+- Mended after the first look: v03 was too close (the plate cut off), v05 stood outside the site, v11 too close to
+  the door; the cameras moved. mapcheck's two slots (the trestle 24 from the east wall, the bricks 40 from the south
+  wall) were mended by moving both.
+
+### The build and the checks against main
+
+- The plain full build (with proofs, into the scratch folder) **was stopped at 3 GB (exit 137)** while solving
+  MAP10: the solver change makes every level's proof run again in the build's own process. Again with
+  `BUILD_MEM=5g` (15.5 GB free): passed, 35 minutes. Afterwards MODE 2's test file changed (below); the scratch
+  package had that one ZScript file swapped in.
+- Proof lines: the same as main's for every map but FITTER (26 of 28) and MAP13 (main has the ring since this branch
+  began; this branch's MAP13 line is the old map's, 15 door actions, 55,403 states, as PLAN.md has it). FITTER: 11
+  door actions, 287,144 states (was 125,902), 0 stuck, the same steps; lost: the call box.
+- `tools/pkgdiff.py` against main's package (048c9b9): 5,946 entries identical. Differ by this task: `maps/FITTER.wad`,
+  `mapinfo.txt`, `zscript.zs`, `zscript/ajar.zs`, `blank.zs`, `fittertest.zs`; new `zscript/site.zs`, `AJBVA0`,
+  `AJBXA0`, `AJBLK4`, `AJSITEP`. The rest is main's since the branch began (MAP13's ring and its 26 pictures, END's
+  letters as AJEK and the lamp AJEMA0, `map13.zs`, `map13test.zs`, `optics.zs`, `trio.zs`, `end.zs`). The classic
+  package: identical.
+- The same sets of `AJARTEST name=0|1` lines on this package as on main's: FITTER 1 to 6 (24, 36, 30, 26, 38, 14
+  passed), MAP05 3 and 1 (8, 28), MAP08 1 (57), MAP09 1 (43), MAP10 1 (none: pictures), BLANK 1 to 5 (22, 55, 26,
+  13, 18), MAP29 1, 2, 3, 11 (50, 55, 31, 29). No timed monster walk differed, so none was run twice.
+- FITTER's MODE 2 failed `r3Names` at first: it wanted `h.blanks == 3`, the level's count of blanks, which is 4 with
+  BLANK IV. Changed to 4; then the same set as main's.
+- `tools/mapcheck.py map_fitter`: 158 sectors, 31 things, 1 secret sector, 0 problems (two SLOTs at first, mended).
+  `thingcheck.py`, `itemcheck.py`: 0 problems.
+- Merging main into this branch: the code merges cleanly; PLAN.md conflicts (both sides add at its end).
+
+### Departures from the design, and why
+
+- The call box is the lab's stand-in for MAP09's call office; the soul sphere stands for the call office's prize.
+- The way out is a bolted door (opens from inside, stays open) and a 32 drop off a porch, so that nothing comes in
+  by it, a door least of all. MAP29's exchange front door, opened by its latch, must also let no door back in
+  within the five seconds (see below).
+- The plate is on the pier beside the frame, not over it (readable at eye height).
+- FITTER's MODE 2 counts four blanks (was three).
+- FITTER's PUZZLE no longer has `complete=True` (the call box can be lost; see the solver).
+
+### Weak or untested
+
+- The open Stray door, walked at from behind the wall: its line stops him (his centre halts 3.6 short of it), as any portal
+  line from its back. It is not a way in, but it is a wall that is not drawn; tested once (MODE 9).
+- Standing in the opening when it shuts kills him (the game's Telefrag, health -999,900, as with every Stray door).
+  The game's own rule; not changed.
+- Monsters near the site: none in the lab; not tested.
+- Classic package: the lab is not in it (FITTER is not a classic map); not tested there.
+
+### For MAP29
+
+- `ajarmap.site(m, a, b, out, floor, line_id, wall=..., ground=...)` for the frame, `ajarmap.places_only(m, x, y)`
+  once in the map, BLANK IV as `m.thing(x, y, DOOR_T, angle=..., args=(0, ajarmap.BLANK4, 0, 0))` (not
+  `ajarmap.door`, which would give it a far side).
+- PUZZLE: `sites={line: "site region"}`, `pool=["call office"]`, `pool_only=True`, the blank in `doors` with
+  `blank=True, lean="site region"`, the squeeze both ways as a walk with "squeeze".
+- **MAP29 has `complete=True`**: with the site in its model the build stops, since the call office is lost once the
+  blank is hung and he does not step through. The session decides: drop `complete`, or give the call office another
+  way in (then it is not a secret by the Stray door alone).
+- The call office's way out must let no door back in within the five seconds the Stray door stays open; else a door
+  can be carried back through the Stray door into the site, and the site is no longer sealed.
+- MAP29's test `threeBlanksInTheRack` (map29test.zs) checks `h.blanks == 3`: with BLANK IV in the level it is 4
+  (FITTER's MODE 2 needed the same change).
+- After main's MAP13 ring is merged, a build after this solver change must solve MAP13 anew: `BUILD_MEM=5g`
+  (main's note of the ring's merge).
