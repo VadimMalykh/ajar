@@ -638,7 +638,7 @@ class Map28Test : EventHandler
 		if (St() && X(mo, (840, 3072 + OFF))) { Check("throughTheHoistToNowAtTheTop", TimeOf(mo) == AjarThen.T_NOW && abs(mo.pos.z + 128) < 2, Where(mo)); Next(); }
 		if (St() && W(mo, (920, 3072), 8)) Next();
 		if (St() && W(mo, (1000, 3060))) Next();
-		if (St() && W(mo, (1000, 3228))) { Check("downTheFallNow", TimeOf(mo) == AjarThen.T_NOW && abs(mo.pos.z + 256) < 2, Where(mo)); Next(); }
+		if (St() && W(mo, (1000, 3240))) { Check("downTheFallNow", TimeOf(mo) == AjarThen.T_NOW && abs(mo.pos.z + 256) < 2, Where(mo)); Next(); }
 		if (St() && W(mo, (960, 3290))) Next();
 		if (St() && W(mo, (912, 3220))) Next();
 		if (St() && W(mo, (912, 3128))) Next();
