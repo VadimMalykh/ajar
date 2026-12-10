@@ -327,9 +327,13 @@ touched yet.
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
-  run to y 1920, two secrets. Still owed: played by hand by Vadim (not yet); the new fights tuned by play (paid
-  1.6 to 1.8 times, never fought by a test: the tests clear NOW's company); a look board for the new rooms if he
-  wants one (their dressing, mended once after the first look, is seen in MODE=9's shots only).
+  run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
+  (paid 1.6 to 1.8 times, never fought by a test) or on the new rooms' dressing; the session reads it as nothing
+  owed of the bigger house: a tuning of the fights or a look board for the rooms only if he asks for one.
+- **To check later (Vadim, 2026-12-10): the bone room's revenants show a walking pose.** The four exhibits
+  stand dormant on their plinths beside the cases in the revenant's walking frame, since a still one needs a
+  new sprite. He played the bigger house the same day ("map23 is good") and did not name it. To do: look at them
+  in play or in MODE=9's shots; if they read as walking and not as mounted exhibits, draw a standing frame.
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -422,7 +426,10 @@ touched yet.
 The fourth version (built 2026-12-03: "MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)", at the
 end: the whole Circle of Death, The Citadel, the way out in its exit building behind id's three bars, the Pair). Struck
 with it: "an exit puzzle", "a Pair somewhere in MAP26", "more of Circle of Death", and MAP26 in "the way out's brass
-frame takes any door" (below: the other maps' frames stay owed there).
+frame takes any door" (below: the other maps' frames stay owed there). Struck 2026-12-10: C, "barrels put where a
+shot through a door reaches them": the geometry allows one cluster, three barrels among the pit's imps before the
+first doorway's end 151, on every skill; every other opening and the hub's gates were measured and take none (the
+table in "MAP26: barrels where a shot through a door reaches them (built 2026-12-10)", at the end).
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -464,9 +471,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
-- **C: barrels put where a shot through a door reaches them** (the outline check: the first version, as decided,
-  "Barrels are put where a shot through a door reaches them, not where a blast should"; no barrel is placed in
-  Ajar's own rooms). With "puzzle places of other Doom II maps" above, or alone.
 
 ### MAP27 "Vacant Possession"
 
@@ -739,13 +743,20 @@ builds it:
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
   ("maybe not").
+- **To check later (Vadim, 2026-12-10): the shelter's timetable against MAP22's.** MAP22's timetable now lists
+  the lines by number, 1 to 8 (3 the number only, 4 the dash, 6 ИНСТИТУТ; "Four small owed items", 2026-12-09).
+  MAP28's own (`AJ28DT4`, `tools/gfx_return_depot.py`) was not changed with it and still lists 1, 2, N4, 5, 7
+  and 8. It is the same stop at night: decide whether the two should read alike (and what line 2 to the theatre,
+  task `map28-lines`, makes of it), then redraw the one that is wrong.
 
 ### MAP29 "Second Fix"
 
 Built as a **first version** (2026-12-10; "MAP29 'Second Fix' as built: the first version", at the end): the High
 Street on the night of the 13th, the three lines cut and hung in the safe deposit, the wait on the bench, the turn
-and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Not played by
-anybody but the tests.** Owed, each struck by the task that builds it:
+and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Played by Vadim
+for the first time on 2026-12-10, as far as the lobby with two lines hung; the morning, the turn and VIOLET's run are
+not played by anybody but the tests** ("MAP29: Vadim's first play, five notes", at the end: what he noted is mended
+there). Owed, each struck by the task that builds it:
 - **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
   lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
   way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
@@ -785,6 +796,12 @@ anybody but the tests.** Owed, each struck by the task that builds it:
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
   2026-12-10, "MAP33: the wrecks and the scorched walls (built 2026-12-10)", at the end: the marks are tied to
   the bodies, so they are in go 1 from the start, in go 2 from each death, in go 3 by the record.
+- **To check later (Vadim, 2026-12-10: "add that to plan to check later"): test mode 6's `windByUse` fails.** In
+  the last round of `map33-wrecks` (2026-12-10) it was 0 twice running, and the same on main's own package: the
+  cfg's USE at t 1700 did not arrive and the script's fallback wound the clock at 1771 (`windInGoOne=1` passed).
+  It had passed that morning on main's e76a8b7 package; the round ran at a load average of 34 to 40. Not found:
+  the load, or something main brought. To do: run `tools/smoke_MAP33_6.cfg` on main's package on a quiet machine;
+  if it still fails, find what changed since e76a8b7. Details in "MAP33: the wrecks and the scorched walls".
 
 ### MAP34 "Borrowed Time"
 
@@ -1018,7 +1035,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN,
-   MAP26's barrels, MAP33's wrecks (built 2026-12-10: "MAP33: the wrecks and the scorched walls", at the end)) with each map's other C items, as one version.
+   MAP26's barrels (built 2026-12-10: "MAP26: barrels where a shot through a door reaches them", at the end), MAP33's
+   wrecks (built 2026-12-10: "MAP33: the wrecks and the scorched walls", at the end)) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
@@ -4383,6 +4401,61 @@ Several sessions were building in this checkout at once and wrote over each
 other's `build/ajar.pk3` (seen as "ZIP file corrupt", and as Doom's own
 MAP13). `AJAR_OUT=build/mine.pk3 ./build.sh` builds to another file and
 `PK3=build/mine.pk3 tools/smoke.sh` tests it.
+
+### The build under PyPy (2026-12-10, branch `build-speed`)
+
+`./build.sh` runs `tools/build.py` and `tools/classic.py` under PyPy, in the image `ajar-build:2`
+(`tools/Dockerfile.build`: `pypy:3.11-8.0.1-slim-trixie` with libsndfile1 for the door sounds and Debian's python3;
+build.sh builds the image when it is missing; a change of the Dockerfile takes the next number). Extra docker
+arguments come from `DOCKER_ARGS`, so nobody needs to call docker by hand:
+`DOCKER_ARGS="-v $S/pk:/pk" AJAR_OUT=/pk/x.pk3 AJAR_CLASSIC_OUT=/pk/x-classic.pk3 ./build.sh`. Each container gets
+3 GB and no swap beyond it by itself (`BUILD_MEM`, e.g. `BUILD_MEM=5g ./build.sh`): a build over it stops with exit
+137 instead of grinding in swap. A map's proof made again (`solve.solve`, when its PUZZLE changed) still runs inside
+the build's process, and its memory under PyPy is not measured.
+The CPython way still works and gives the same bytes: `docker run ... ajar-tools python3 tools/build.py` (and
+`tools/classic.py`). `tools/pkgdiff.py a.pk3 b.pk3` compares two packages entry by entry (exit 0 when identical; a
+PNG by its pixels, a map as geometry without numbering) and proved it: CPython's and PyPy's packages of the same
+tree, 5887 entries and the classic package's 9, all identical.
+
+- **Times and memory** (8 cores at a load of about 35, other sessions building): `build.py` 672 s under PyPy against
+  2449 s under CPython, `classic.py` 201 s against 411 s; peak 1.9 GB against 1.3 GB (classic 0.9 against 1.0).
+- **MAP26's and MAP27's models** run first, each in a process of its own, and only when their files changed: their
+  lines are kept in `build/puzzle26.json` and (new) `build/puzzle27.json`, beside the SHA-1 of `tools/puzzle26.py`
+  and of `tools/puzzle27.py` + `puzzle27v2.py`, and printed from there with a line saying since when. MAP27's is
+  run even with `AJAR_QUICK` when none are kept. PyPy gives no heap back, and MAP26's model alone takes it to 4.2 GB
+  (3 GB with a tighter collector), which killed the first trial build at 3 GB; under CPython it needs 2.1 GB, so it
+  runs under Debian's python3 in the image (977 s); MAP27's runs under PyPy (0.5 GB, 308 s against seven minutes).
+  A build that runs both peaked at 2.2 GB in 1820 s.
+- **What changed in the output** (against main's CPython package of 84c6866; nothing else differs):
+  - `ajarmap.excerpt`: what comes along as scenery hung on the order of a set, which is the interpreter's, not the
+    level's (a piece first come to as a "hole" was never looked past). Now a piece that goes on from any side goes
+    on. MAP10's and MAP22's copies of MAP03's theatre gain five pieces: the circle's back is whole (before, a wall
+    stub stood in its middle), with the projection booth behind it, its window and the bolted booth door as in
+    MAP03 itself, and the far end of the raised side box (its seats along the wall) with the top of the back stairs
+    beyond it, where a wall stood across it before. MAP29's copy of MAP04 gains the
+    64 x 96 corner of the balcony (a notch before). All of them out of reach as before: no gained piece shares a
+    line with the walked ground; seen from the ground only the circle's back changes (the booth's window shows over
+    its rail).
+  - `gfx_olddoor.bare` laid the bare wood in a set's order: now row by row. The aged doors and surrounds are
+    regrained (pixels by up to 11 levels): AJ0TR1..6 / AJ0TF1..6, AJTR1Q..6Q / AJTF1Q..6Q, AJDQ1..6, sprites
+    AJO1..6, AJQ1..6, AJFE, AJFG, AJFW, AJFX, patches AJFP3, 4, 7, 8.
+  - `gfx_title.whitespace` sums with `math.fsum` (CPython 3.12's `sum()` of floats is compensated, PyPy's is not;
+    PyPy drew fonts/ajarcell/0054.png 19 pixels off by one). CPython's output is kept.
+- **Checks**: every smoke script of the three maps whose wads changed (MAP10 1 to 3, MAP22 1 to 12 and 40, MAP29 1
+  to 4 and 10 to 16; `TIMEOUT=900` on both packages) gives the same check lines and values on the new package as on
+  main's (MAP22 MODE=1 106 checks, 0 failed, the level left; MAP29 MODE=1 48/0, 2 53/0, 3 30/0, 11 28/0, 13 46/0, 14
+  14/0, 15 15/0). Only info text differs: the automap's counts in MAP22 (MODE=1 4680 lines and 1602 sectors against
+  4638 and 1592; MODE=40 21 lines and 5 sectors more in each time: the gained pieces), and kill counts that differ
+  between two runs of main's package as well. Pictures of the gained pieces, before and after, were looked at: no
+  missing texture, nothing seen through a wall, the circle as MAP03 has it.
+- **The last round** (the task's turn, main a4cc577 merged in): `wt.sh pack` built both packages in 447 s (688 s the
+  round before, at a higher load). Against main's own package of a4cc577 (CPython's): 5915 entries, 5862 identical,
+  53 differ, the three maps and the 50 pictures above and nothing else; the classic package's 9 entries identical.
+  Smoke scripts on both packages (main a5cf932): MAP29 1, 2, 3, 5, 13, MAP22 2 and 40, MAP10 1, the same checks and
+  values, none failed. One info line differs in MAP22 MODE=40: the test's spot "the middle" (-1446, 5592) lies in the
+  void between the two times, and the height the engine gives there (288 before, 0 now) follows the node tree.
+- **Kept lines**: the second build printed MAP26's and MAP27's kept lines (672 s against 1820 s for the build that
+  ran both models); with `tools/puzzle27.py` touched, MAP27's model ran again (even with `AJAR_QUICK`).
 
 ### MAP13 made harder, MAP14 given a boss (2026-11-19, branch `map13-harder`)
 
@@ -50660,8 +50733,8 @@ a choice (W shut behind him once he is clear of it, or a drop behind W as every 
 
 ## MAP23: the house bigger (built 2026-12-09)
 
-Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. Not played
-by Vadim. The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
+Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. **Played
+by Vadim, 2026-12-10: "map23 is good".** The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
 
 ### The places as built (NOW's coordinates)
 
@@ -50823,10 +50896,10 @@ walked sector moves, and every proof and MAP20's measure are as they were. Headl
   today it runs). MAP28's own timetable (`AJ28DT4`, `gfx_return_depot.py`) is not changed: it still lists 1, 2, N4,
   5, 7 and 8, for whoever has that file next. Tested: MAP22 modes 1 to 12 and 40 and MAP28 modes 3 to 12 none
   failed; no picture name added, moved or renamed. To look at in play: the plate from the stop, and whether line 3
-  with no name reads as meant.
+  with no name reads as meant. **Played by Vadim, 2026-12-10: "map22 is ok"**, no note on the plate or line 3.
 - **MAP22: the stop's post NOW.** `AjarTownStand` args[0] 4, MAP10's post forty years on with its clock stopped at
   11:45, at (208, -232) NOW, the spot of THEN's post. Tested with MAP22's modes above; thingcheck 0 problems. To look
-  at in play: the post by the shelter NOW, as in MAP10.
+  at in play: the post by the shelter NOW, as in MAP10. **Played by Vadim, 2026-12-10: "map22 is ok"**, no note.
 
 ## MAP29 "Second Fix" as built: the first version (2026-12-10)
 
@@ -52332,6 +52405,241 @@ begun: no go is spent." / "You are back where you came in.", GO 1 OF 4 still.
 - The gold "0:00" and its line sit at the top, centred, where the tests' console text also prints: in the test
   screenshots they are partly covered (tests only; in play there is no console text).
 - View 16 (an old pose): the stair's side hides part of F's board.
+
+## MAP29: Vadim's first play, five notes (2026-12-10)
+
+Task `map29-play1` (Claude on Fable; a worker on Opus). **Vadim**, 2026-12-10, playing MAP29 from main: "map29 - I'm
+trying to play. How much it's already implemented? Please check my logs, this is how far I can go now, or I'm missing
+something?", with a doc of three notes and pictures, and two more notes during the session.
+
+**Where he stood** (the game's log to 07:59, his screenshots to 08:16; he started at 07:55): the first blank cut plain
+in the shop and hung, the second cut BLUE in the gallery and hung, the third taken and tried uncut in a bay ("A blank
+is cut at a pattern, not in a bay"), then the lobby in front of the strongroom door, then out to the street and the
+yard with empty hands. He read the lock's words and did not go to the bench. So in his first five minutes he
+found the way over the roofs and the lantern and carried out two of the three lines with nobody telling him the way
+in: evidence for the two "A" items under "MAP29" in "Owed" (the way in, the works order's two places), which stay
+his to judge since he said nothing of them. **What stopped him were two things the level did not show**: the RED
+pattern (note 5) and the wait (nothing said that the night is sat out on the bench by the gate, and the bench is
+behind the player at the start).
+
+**His notes, the cause of each, and what was done** (Claude's decisions, not read by him before the making):
+
+1. "It says 'opens at 11:45', but it's already 11:50 on clock? So why it's not open then?" The lobby's clock is a
+   12-hour dial at 23.50 and the plate said "TIME LOCK / OPENS 11.45": the night's time and the morning's are five
+   minutes apart on a dial. 23.50 is the story's time (MAP28 ends at 23.45 on the 13th) and stays.
+   - The plate reads "TIME LOCK / OPENS 11.45 A.M." (a wider plate).
+   - The strongroom door's words on USE: "The time lock is set for a quarter to twelve in the morning. / It is ten
+     to midnight. There is a bench by the gate." The last sentence is the level's one pointer to the wait: a first
+     wording, his to change.
+2. "What is this art? Planned that way or just draft?" The store's dark show window (MAP08's `AJ8YB3`): a dummy in a
+   dark dress on dark glass, drawn 64 wide for a front seen from across a street, and a lamp's glint that the
+   texture's mirroring made into two diagonal lines. Planned, not a placeholder, and it did not read. Now the store's
+   six show windows have their **blinds down** (the night; the 14th is a closed day): `AJ29W1`, and `AJ29W2` with the
+   blind a hand short of the sill and the display's floor in the slot. MAP08's own windows are not changed. A rule
+   for whoever draws on an aligned front again: the picture is mirrored left to right, so no diagonals and no
+   lettering.
+3. "Is this windows or what? Look strange any way." The exchange's window pieces stood at y -1072, -992 and -752. A
+   front's textures are laid by their place in the world, a bay every 64, so the round-headed window was cut and a
+   pier stood in its middle. Now at -1088, -1024 and -768, and `front()` in `tools/map_secondfix.py` refuses a
+   window piece of an aligned front that does not start on a multiple of 64. Found on the way: once on their bays
+   the windows were not drawn at all, since a window piece that a lamp pool's cut had split took the texture of the
+   run's first line; `front()` now draws the stretches between the windows and each window as its own piece.
+4. "Also this light way is going directly into the wall". MAP04's path from its gate, brought along with the yard:
+   MAP29 leaves MAP04's gate passage out, so the path led from the grass bed to a plain wall. The strip takes the
+   yard's own paving. (The other answer, MAP04's gate forty years new and shut in that wall, was not taken: one
+   more shut door to try in a level about ways in. His to ask for.)
+
+5. During the session: "The third blank is here now ... and looks like there's no way to get it from here", with
+   a picture of BLANK I, BLANK III and BLUE in the lobby's rack. The log's next block told the rest: after the two
+   lines he walked the third blank from the hall into the well and the lobby **uncut**; the RED bay refused it ("A
+   blank is cut at a pattern, not in a bay", four times); he then unhinged the plain door and BLUE and carried them
+   down as well, trying each in the RED bay ("This bay is fitted for the RED door"). He never read the RED pattern's
+   words: **he did not see it**. It stood on the hall's west wall, 768 from the well's gap and behind whoever walks
+   to it. And nothing said that a door which goes down does not come up. By the model this state is not stuck
+   (after the time lock VIOLET hangs in the RED bay and opens the lobby onto the night room, and each door is
+   carried out that way), but he could not know that, and it is three round trips under VIOLET's company: Claude
+   advised him to start the level again.
+   - **The RED pattern stands beside the BLUE bay**: the hall's south wall, x 256..320 of MAP01's coordinates, its
+     tag on its west side. Whoever hangs BLUE stands in front of it, and whoever drops from the gallery's gap lands
+     facing it. It is no longer where MAP01 has RED's far side (the west wall): given up for being seen. The rug's
+     west arm, which led to the old place, is gone; the pier on the front stays as it was built (hollow: filled
+     solid it made a new SLOT in `mapcheck`), plain from the street.
+   - **A fitters' board at each of the three drops** (the lantern's lip, the gallery's gap, the hall's gap): "DOORS /
+     DOWN ONLY" with an arrow down, a wall sprite (`Map29Notice`, 20576) with a second sprite as its plank back, so
+     that nothing reads mirrored from the far side. The lantern's hangs under its lintel; the two at the rails
+     stand on two posts before the rail (the first build had them in the air over the rail: seen in the pictures,
+     mended before the merge). A first wording.
+   - The graph is as it was: pattern 151 is in the hall, the model's result is the same.
+
+**Open, his to decide** (not built): whether the lobby should hold a mistaken door until the morning at all. It is
+what makes the third line necessary (if a door could be carried up the service stair, VIOLET would leave the lobby
+by it and RED would never be cut), so taking it away means a new graph, not a mend. Claude's advice: keep it with
+the pattern now in view and the boards at the drops, and judge it again on his next play.
+
+Not changed: the puzzle's graph, the model, the fights, the start, the bench and its words, the clocks.
+
+
+**The last round** (2026-12-10, on main 1277fdc, the package of `wt.sh pack` at efa9dde):
+- The build: `MAP29: solvable in 11 door actions, 125902 states, 0 stuck`, as before the task.
+- `mapcheck map_secondfix`: 1136 sectors, 141 things, 2 problems, both main's own (the two SLOTs of MAP04's excerpt at
+  (4712, -800, 4800, -768) and (4416, -360, 4448, -240)); `thingcheck` and `itemcheck`: 0 problems.
+- The tests, none failed: `map29Played=1 checks=48`, `map29Recovery=1 checks=53`, `map29Rules=1 checks=30`,
+  `map29Done=1 checks=28`, `map29Morning=1 checks=46`, `map29Company=1 checks=14`, `map29Run=1 checks=15`.
+- Pictures: a new mode 5 (`tools/smoke_MAP29_5.cfg`, 18 views at night at his five spots, `map29Pictures5=1`, with the
+  strongroom door's words checked by a real USE). Claude looked at all 18 before the merge.
+
+Not played by Vadim yet: all five mends. The words on the plate, at the strongroom door and on the boards, the blinds,
+and the pattern's new place are first versions for him to judge.
+
+## MAP26: barrels where a shot through a door reaches them (built 2026-12-10)
+
+"Owed", MAP26, C (the outline check: "Barrels are put where a shot through a door reaches them, not where a blast
+should"). Built by a worker (Opus) to the design as revised by the session (Fable) on 2026-12-10: one cluster, three
+barrels among the pit's imps before the first doorway's end 151, on every skill. The Crusher gets none.
+
+### The rule as built
+
+No blast goes through a door (a portal carries a shot, not a splash): a barrel serves only the room it stands in. So
+a cluster stands in front of an *opening* (one end of a door's portal: a colour door's far side, a frame, an end of a
+fixed doorway, a hub gate), where a level shot fired through the door at the other end comes out, among monsters it
+can hurt. `tools/map_anydoor.py`, `barrels()`, checks every rule on the level as built and refuses the build when a
+cluster breaks one (a monster or a wall moved later); the rule is general, the table `BARRELS` holds the one cluster:
+
+1. In the opening's room and its fire cone: 192 to 512 in front, no further to the side than 32 + a quarter of that.
+2. The first barrel (the one shot) is reached by a level shot of a player 200 in front of the other end's middle: on
+   the line from his image (200 behind this opening's middle) to the barrel, from where that line comes out of the
+   opening, no wall, no floor over 16 up, no ceiling under 64, no solid thing's box 4 clear (monsters on the cluster's
+   skills, barrels, solid decorations; an item, a frame, a door, a note or a teleport spot does not stop a shot), and
+   no other barrel of its own.
+3. Its floor at the opening's floor or up to 16 above (a level shot flies about 36 over the shooter's floor).
+4. The cluster stands on exactly the skills on which three or more weak monsters (150 hp or less: zombies, sergeants,
+   chaingunners, imps, demons, spectres) stand within 112 of one of its barrels; its barrels a chain, 40 to 72 apart.
+5. Out of the way: 8 clear of every thing's box, 64 from any other thing, 24 from a wall or a line with a special, in
+   no passage under 160 wide, on no sector with a tag something refers to (a tag nothing names does not count), no
+   damaging floor, no teleporter's pad; every way 64 wide past it still there (a flood of the cells a body 64 wide
+   stands in, before and after).
+6. Only in Doom's pieces (not in Ajar's own rooms, not Dead Simple, not K), 256 or more from the start.
+7. In The Crusher: none within 192 of the crusher's box or of RED's far side (201), the horde's ways kept 160 wide.
+
+What the build prints: `MAP26 barrels at 151: 3 at (3072, 1840), (3128, 1880), (3096, 1928) (the first is the one
+shot), on skills 1 to 5; weak monsters within 112, skill 1 / 3 / 4: 7 / 11 / 11`.
+
+### Every opening measured
+
+Each opening's cone on an 8 grid (1241 points), rules 1, 3, 5 and 6 first, then rule 2 and rule 4 on what was left
+(the scripts are the task's scratch, gone with it; the numbers are here). The measure of 2026-12-10, with rule 2 from
+the opening's middle; the final rule 2 (along the shot from the image, 4 clear of a box, no own barrel across it) was
+measured again for 151 only, where it moved the cluster (below).
+
+| Opening | Where | Points left (of 1241) | Weak monsters near | Barrels | Why |
+|---|---|---|---|---|---|
+| 151 | the first doorway's near end, the pit's south wall (SE, behind the hub's door) | 416; 14 with the shot clear | 7 on skill 1, 11 on 3 to 5 | **3, every skill** | built |
+| 251 | the first doorway's far end, the Circle's east court | 0 | 3 | none | 1085 behind walls, the rest walls, items, monsters' boxes |
+| 152 | the second doorway's near end, The Citadel's courtyard | 1013; 919 clear | 0 | none | no weak monster within 112 of its cone |
+| 252, 104 to 106 | the second doorway's far end and three frames, in Dead Simple (D) | not measured | | none | rule 6: not in Dead Simple (Ajar's block and the stair 667 raises) |
+| 109, 190, 202 | the night room: the rusted TEAL frame, the brass frame, BLUE's far side | not measured | | none | rule 6: Ajar's own room |
+| 204 | YELLOW's far side, in K | not measured | | none | rule 6: not in K |
+| 153 | the third doorway's near end, the Circle's exit room | 0 | 2 | none | behind walls (359), void, passages under 160 (204), walls, a tagged sector (107) |
+| 253 | the third doorway's far end, the alcove behind The Citadel's start | 0 | 14 | none | the alcove's floor is 8, the courtyard's 0: every point in front is 8 down (rule 3: 496), the rest behind walls |
+| 101 | the frame in Underhalls (A) | 0 | 4 | none | void south of the hall (1107), behind walls (134) |
+| 102 | a frame in The Crusher (C) | 291; 291 clear | 1 on skill 3, 3 on 4 and 5 | none | rule 4 allows a cluster on skills 4 and 5 only ((4936, 2500), (4912, 2436)): not seen on the skill the game is played on; dropped (Fable) |
+| 103 | the other frame in The Crusher | 205; 184 clear | 3 on skill 3 | none | the skill-3 cluster ((4776, 2108), (4816, 2108)) has its shot across a revenant on skills 4 and 5; rule 4 allows only one on 4 and 5 ((4968, 2316), (4968, 2244): 4 weak there, 1 on skill 3); dropped as 102 |
+| 201 | RED's far side, in The Crusher | 770 | 3 | none | every point within 192 of the crusher's box or of 201 itself (rule 7); the clusters the hall has stand on skills 4 and 5 only |
+| 107 | the frame on the pit's rim | 0 | 0 | none | behind walls and void once the untagged rule was right (sector 5's tag 10018 is named by nothing); no weak monster near anyway |
+| 108 | the frame in the Circle's room 36 | 0 | 2 | none | behind walls (1169), void (72) |
+| 203 | GREEN's far side, the bay of Underhalls' closet | 0 | 2 | none | the bay is 144 deep, void beyond (1010), behind walls (231) |
+| 205 | VIOLET's far side, the bay of Underhalls' blue armour room | 0 | 7 | none | the room is 80 wide with sergeants down its middle: void (529), behind walls (423), walls within 24 (169), monsters' boxes (120); a passage under 160 and the shot across the sergeants anyway |
+| 4001 to 4008 | the hub's gates (the room of eight doors, Tricks and Traps) | 570 to 780 each, all clear | 0 | none | a gate's portal line is on the Doom door's face on the hub side, its frame 8 in front in the hub: a shot through a hung door comes out into the hub, not the room behind the gate, and no weak monster stands in the hub at the load (the weak ones "near" 4006 to 4008's cones are behind the hub's walls, E's tenants and others) |
+
+So the geometry allows one cluster on the skill the game is played on: 151's. 102 and 103 allow clusters on skills 4
+and 5 only, in the place the horde is led; Fable: "The Crusher gets none".
+
+### The cluster
+
+(3072, 1840), (3128, 1880), (3096, 1928) in the pit (piece 1, sector 4), the first the one shot, 192 in front of 151
+and 32 to its side; on skills 1 to 5. Two places were tried before it and failed in the test, which is why rule 2 is
+what it is:
+- (3096, 1928) first: the test's shot (from 200 in front of 251) does not come out of 151's middle but where the line
+  from the image crosses it, and on that line stood an imp: the imp took the shot. Rule 2 now follows that line.
+- (3008, 1944), (3056, 1992), (3104, 2040): the shot passed 1 clear of an imp's box in the sums and hit the imp in
+  GZDoom (and a barrel of its own can stand across the shot to the first). Rule 2 now keeps the shot 4 clear of a box
+  and the cluster's own barrels off it.
+
+### Tests
+
+New: MAP26 MODE 12 (`src/zscript/map26.zs`, `tools/smoke_MAP26_12.cfg`). The monsters stand still and leave the
+player alone (one that sees him through a door fires, and a fireball that hits a barrel moves it); the player stands
+200 in front of 251 and fires one level shot (the pistol's, 100 damage, no random puff height) through the doorway at
+the first barrel. Per cluster: `cluster1BarrelSetOffThroughTheDoor` (the first barrel dies), `cluster1ChainWentOff`
+(every barrel does), `cluster1HurtItsNeighbours` (2 or more of the weak monsters within 112 lose health),
+`cluster1NobodyHurtAcrossTheDoor` (the player loses none). Views: 2, 3, 4 before (from where it is fired, from 151
+in the pit, from the pit's east side), one just after the shot (the explosion through the doorway), 7 and 8 after.
+
+New in every mode (the census at the load): `barrelsOnlyInTheClusters`: the level's barrels are id's one (Underhalls,
+(1616, 496)) and the clusters' that stand on this skill, each where it should be.
+
+On the full build of the worktree (both packages built into the task's scratch, 2026-12-10, `build.py` 53 minutes,
+`classic.py` 8):
+
+- MODE 12, skill 3: `map26Done=1 checks=5 failed=0`: the shot hit the first barrel 1 tic after it was fired, the other
+  two went 13 tics later, 11 of 11 weak neighbours hurt (60 hp each, after: -89 to 10), the player 100 (was 100).
+- MODE 12, skill 1 (`+skill 0`): `map26Done=1 checks=5 failed=0`: the same tics (1, 13, 13), 7 of 7 hurt, the player
+  untouched.
+- MODES 1 to 8, 10 and 11, against main's packages of d967cd5 (as sets of `AJARTEST name=0|1` lines): each run has
+  main's checks plus `barrelsOnlyInTheClusters=1`, 0 failed. `map26Done` checks/failed, main / new: MODE 1 88/0 and
+  89/0, 2 90/0 and 91/0, 3 15/0 and 16/0, 4 1/0 and 2/0, 5 5/0 and 6/0, 6 26/0 and 27/0, 7 14/0 and 15/0, 8 56/0 and
+  57/0, 10 0/0 and 1/0, 11 (`citadelWalkDone`) 14/0 and 15/0. The only other differences: MODE 1's run on the new
+  package reached two of MAP27's opening checks after the level's exit (`m1TenTaken`, `m2TenHungAfter`), which
+  main's did not before the cfg's quit (as in "Rule N", the walks); MODE 8 printed one `t=0` position line fewer.
+- Every other entry of both packages is main's byte for byte (zip CRCs): `ajar.pk3` differs from main's only in
+  `zscript/map26.zs`, `ajar-classic.pk3` only in `maps/MAP26.wad`. MAP26's TEXTMAP is main's with three things added
+  at its end (type 2035, skills 1 to 5).
+- The model: `MAP26 model: 935973 states reached ... 7527272 moves`, kept lines, `tools/puzzle26.py` unchanged.
+- The budget lines are unchanged (a barrel is no ammunition): skill 3 hp 52260, ammunition 112430 (x2.15), health
+  2519, armour 1420; skill 1 hp 25870, ammunition 104070 (x4.02); skill 4 hp 77650, ammunition 114870 (x1.48);
+  monsters 278 / 489 / 623.
+- The generator refuses what breaks the rule (tried in the container): a cluster in 205's room (in a sergeant's box,
+  rule 5), 151's cluster on skill 3 only (rule 4: it stands on 1 to 5),
+  253's alcove (rule 3, 8 down), 103's skill-3 cluster (rule 2, the revenant).
+- `classic.py mapcheck`, `thingcheck`, `itemcheck MAP26` in the container, on main's tools (d967cd5) and the
+  worktree's: the same lists, 96, 20 and 0 problems; the only line that differs is mapcheck's count of things, 1176
+  and 1179.
+
+### What differs from the brief, and why
+
+- One cluster, not "151 and three others": the brief's revised design dropped the minimum of four; then 102 and 103
+  were dropped (skills 4 and 5 only, in The Crusher). 205, which the brief named with 151, takes none (the table).
+- Rule 4 by skill (the revised design): a barrel stands on exactly the skills where 3 or more weak monsters stand
+  within 112, so 151's stands on all five (7 weak on skill 1).
+- Rule 2 counts only solid things: the first measure stopped shots at a plasma gun at 201, the teleport spot in the
+  hub's middle and the gates' notes. And rule 2 follows the real shot's line, 4 clear of a box (the cluster above).
+- A tag nothing refers to does not count (107's sector 5, tag 10018).
+- "24 from a wall" is measured from the barrel's centre.
+
+### Weak or not tested
+
+- Played by hand: not. Whether a player sees the barrels through 251's doorway (view 2: small, among imps, at the
+  bottom of the frame) and thinks of shooting them is his to judge; on skill 3 the imps come at him before he does.
+- The test's monsters stand still: in play the imps move, and the cluster may be set off by their fireballs or by the
+  player's first shot at an imp, before the door is ever used for it. A barrel pushed by a blast is not checked.
+- Only one shot, from one place (200 in front of 251, level). Shots from the side of 251's room are not tested.
+- The table's measure of the other openings is of the rules before the final rule 2; none of them was near a
+  cluster on skill 3 but 103, whose result is the same either way (the revenant).
+
+**The last round before the merge (2026-12-10, the session, on the package packed at d4ae7d9, which holds main
+a5cf932: MAP29's play notes, MAP34's START lever, MAP21's lobby, the Trio lab, MAP33's wrecks).** MAP26 on the packed
+package (passed, failed): mode 1 `map26Done=1 checks=89 failed=0` and `levelExited=1` in three runs; 2 92, 0; 3 17,
+0; 4 3, 0; 5 7, 0; 6 28, 0; 7 16, 0; 8 59, 0; 10 2, 0 (34 pictures); 11 16, 0; 12 on skill 3 6, 0 and on skill 1
+6, 0 (6 pictures each: the barrels among the imps through the doorway, the blast). All as the worker's on its own
+build. classic.py mapcheck, thingcheck and itemcheck MAP26: the worker's output line for line. The packed
+packages against main's: `zscript/map26.zs` alone differs in ajar.pk3 (5915 entries each), `maps/MAP26.wad` alone
+in ajar-classic.pk3.
+- **Mode 1's count after the level's end varies by run and is not MAP26's.** After `levelExited` the run goes on
+  into MAP27 and prints its start checks (`startAfterOnIdsStart`, `startLayout`, `startVioletInDoorway1`,
+  `startLeaning`, `musicAfter`, `m1TenTaken`, `m2TenHungAfter`) until the cfg quits: all seven came in the
+  worker's run, five on main's own package that morning, four in this round's first run and none in its second
+  and in a third with the cfg's wait raised from 7300 to 9500. None failed in any run. MAP27's own modes are
+  where those are checked; why a longer wait gave fewer is not looked into.
 
 ## MAP28: the goods cellar, as built (2026-12-10)
 
