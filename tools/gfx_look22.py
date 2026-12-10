@@ -227,14 +227,15 @@ def wall_image(look, spec, w=None, H=None, z0=None, shift=0):
     return out
 
 
-def on_image(look, slot):
-    """A slot of kind "on": gfx_dayreturn's drawing on the look's wall."""
+def on_image(look, slot, up=False):
+    """A slot of kind "on": gfx_dayreturn's drawing on the look's wall. `up`: a handle's twin, thrown
+    (gfx_dayreturn.THROWN)."""
     import gfx_dayreturn
     s = SLOTS[slot]
     wd, ht = s["size"]
     w = Wall(wd, ht, s["z0"], 0, 64)
     look.WALLS[s["base"]](w, **s.get("params", {}))
-    return getattr(gfx_dayreturn, s["on"])(w.im)
+    return (gfx_dayreturn.THROWN[s["on"]] if up else getattr(gfx_dayreturn, s["on"]))(w.im)
 
 
 def double(w):
@@ -283,6 +284,10 @@ def make(out, S):
             put("textures", nm, im.png())
         elif spec["kind"] == "on":
             put("textures", nm, on_image(lk, spec["slot"]).png())
+            import gfx_dayreturn
+            if SLOTS[spec["slot"]]["on"] in gfx_dayreturn.THROWN:      # a handle: its twin thrown, NAME + U (then.zs)
+                put("textures", nm + "U", on_image(lk, spec["slot"], up=True).png())
+                gfx_dayreturn.thrown(nm)
         else:                                               # a picture: twice the size, scaled back by textures.txt
             p = picture(lk, dict(spec, **spec["params"]), mod(spec["basespec"]["look"]))
             put("patches", nm + "H", p.im.png())

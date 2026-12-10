@@ -1095,6 +1095,30 @@ class DayReturnTest : EventHandler
 		for (int i = 0; i < all.Size(); i++) all[i].Destroy();
 	}
 	AjarThenCause Cause(int tid) { return th.FindCause(tid); }
+	// --- the causes heard, their handles moved (then.zs; PLAN.md, "Long causes are heard; MAP22's handles move and
+	// click", 2026-12-11): sounds counted by kind since a mark (the level's tic), the handle's picture THEN
+	const SND_OPEN = 0;        // (AjarThenHandler.CS_*)
+	const SND_CLOSE = 1;
+	const SND_THUD = 2;
+	const SND_CLICK = 5;
+	int mark;
+	void Mark() { mark = level.maptime; }
+	int Heard(int tid, int kind, int t) { return th.HeardOf(tid, kind, t, mark); }
+	string HeardSince() { return String.Format("since t=%d: %d sounds (open %d, close %d, thud %d, click %d)", mark, th.HeardOf(0, -1, -1, mark), th.HeardOf(0, SND_OPEN, -1, mark), th.HeardOf(0, SND_CLOSE, -1, mark), th.HeardOf(0, SND_THUD, -1, mark), th.HeardOf(0, SND_CLICK, -1, mark)); }
+	int LeverLine(int tid)     // the cause's lever THEN (Thing_Activate on its tid)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 130 && l.args[0] == tid && th.when.TimeOf(l.v1.p) == AjarThen.T_THEN) return i;
+		}
+		return -1;
+	}
+	string LeverPic(int tid) { return th.LeverShows(LeverLine(tid)); }
+	bool Thrown(int tid) { string p = LeverPic(tid); return p.Length() > 1 && p.Mid(p.Length() - 1) ~== "U"; }
+	// the handle THEN thrown or not, and the same picture less its U
+	bool HandleAt(int tid, bool up, string plain) { return up ? LeverPic(tid) ~== plain .. "U" : LeverPic(tid) ~== plain; }
+	string gatePic, postPic, kioskPic;     // the handles' pictures at the start
 	// a cause set at once (posed: the tests' views, and the leaf held over the player)
 	void SetNow(int tid, int n, bool snap = true)
 	{
@@ -1125,6 +1149,9 @@ class DayReturnTest : EventHandler
 		{
 			Check("gateShutThenAtStart", LeafShut(1), Leaves());
 			Check("gateShutNowAtStart", LeafShut(0), Leaves());
+			gatePic = LeverPic(DGATE);
+			Check("noCauseSoundAtStart", th.CauseSounds() == 0, String.Format("%d cause sounds", th.CauseSounds()));
+			Check("gateLeverDownAtStart", gatePic != "" && !Thrown(DGATE) && TexMan.CheckForTexture(gatePic .. "U", TexMan.Type_Any).IsValid(), gatePic);
 			Next();
 		}
 		RunIn(mo, 1, RUN_X, false, "gateDownKeepsOutThen");
@@ -1132,7 +1159,7 @@ class DayReturnTest : EventHandler
 		RunIn(mo, 1, WICKET_X, false, "wicketLetsNobodyInThen");
 		RunIn(mo, 0, WICKET_X, false, "wicketLetsNobodyInNow");
 		// the lever THEN, inside the depot (real USE): up at both times
-		if (S()) Put(mo, 288, OFF + 584, 270);
+		if (S()) { Put(mo, 288, OFF + 584, 270); Mark(); }
 		if (S()) Use(mo, 270);
 		if (S()) Wait(90);
 		if (S())
@@ -1140,31 +1167,52 @@ class DayReturnTest : EventHandler
 			Check("leverRaisesGateThen", LeafOpen(1), Leaves());
 			Check("gateStandsOpenNow", LeafOpen(0), Leaves());
 			Check("saidGateUp", Said("The gate was left up.\nForty years on, it still stands open."), h.said);
+			// heard: the lever's click, the leaf opening at each time, once; nothing else
+			Check("gateLeverClicks", Heard(DGATE, SND_CLICK, 1) == 1, HeardSince());
+			Check("gateOpensHeardThen", Heard(DGATE, SND_OPEN, 1) == 1, HeardSince());
+			Check("gateOpensHeardNow", Heard(DGATE, SND_OPEN, 0) == 1, HeardSince());
+			Check("gateOpensNothingElse", th.HeardOf(0, -1, -1, mark) == 3, HeardSince());
+			Check("gateLeverThrown", HandleAt(DGATE, true, gatePic), LeverPic(DGATE));
 			Next();
 		}
 		// NOW the same lever is dead
-		if (S()) Put(mo, 288, 584, 270);
+		if (S()) { Put(mo, 288, 584, 270); Mark(); }
 		if (S()) Use(mo, 270);
 		if (S()) Wait(90);
-		if (S()) { Check("leverDeadNow", LeafOpen(0) && LeafOpen(1) && Cause(DGATE).setting == 1, Leaves()); Next(); }
+		if (S())
+		{
+			Check("leverDeadNow", LeafOpen(0) && LeafOpen(1) && Cause(DGATE).setting == 1, Leaves());
+			Check("deadLeverSilentNow", th.HeardOf(0, -1, -1, mark) == 0, HeardSince());
+			Check("gateLeverStillThrown", HandleAt(DGATE, true, gatePic), LeverPic(DGATE));
+			Next();
+		}
 		RunIn(mo, 1, RUN_X, true, "gateUpLetsInThen");
 		RunIn(mo, 0, RUN_X, true, "gateUpLetsInNow");
 		RunIn(mo, 1, WICKET_X, false, "wicketStillShutThen");
 		RunIn(mo, 0, WICKET_X, false, "wicketStillShutNow");
 		// the player under the leaf THEN while it is let down (posed: the lever is in the depot): it waits
 		if (S()) Put(mo, LEAF_X, OFF + LEAF_Y, 90);
-		if (S()) { h.said = ""; SetNow(DGATE, 0, false); Next(); }
+		if (S()) { h.said = ""; Mark(); SetNow(DGATE, 0, false); Next(); }
 		if (S()) Wait(110);
 		if (S())
 		{
 			Check("leafHeldOverPlayer", CZ(LEAF_X, OFF + LEAF_Y) >= mo.pos.z + mo.height && mo.health > 0, Where(mo) .. "; " .. Leaves());
 			Check("leafDownNowMeanwhile", LeafShut(0), Leaves());
 			Check("saidGateDown", Said("The gate was let down.\nForty years on, it is still shut."), h.said);
+			// NOW's leaf heard closing and landing; THEN's, held, not yet; the lever down again (set by no USE: no click)
+			Check("heldLeafNotHeardYetThen", Heard(DGATE, -1, 1) == 0, HeardSince());
+			Check("leafClosesHeardNow", Heard(DGATE, SND_CLOSE, 0) == 1 && Heard(DGATE, SND_THUD, 0) == 1 && Heard(DGATE, -1, 0) == 2, HeardSince());
+			Check("gateLeverDownAgain", HandleAt(DGATE, false, gatePic), LeverPic(DGATE));
 			Next();
 		}
 		if (S()) Put(mo, LEAF_X, OFF + 660, 270);
 		if (S()) Wait(110);
-		if (S()) { Check("leafDownOnceClear", LeafShut(1) && LeafShut(0), Leaves()); Next(); }
+		if (S())
+		{
+			Check("leafDownOnceClear", LeafShut(1) && LeafShut(0), Leaves());
+			Check("heldLeafHeardOnceThen", Heard(DGATE, SND_CLOSE, 1) == 1 && Heard(DGATE, SND_THUD, 1) == 1 && Heard(DGATE, -1, 1) == 2, HeardSince());
+			Next();
+		}
 		RunIn(mo, 1, RUN_X, false, "gateDownAgainKeepsOutThen");
 		RunIn(mo, 0, RUN_X, false, "gateDownAgainKeepsOutNow");
 		if (S()) Done();
@@ -1232,11 +1280,25 @@ class DayReturnTest : EventHandler
 			Next();
 		}
 		// the stop's post put away: NOW and not THEN
+		if (S())
+		{
+			postPic = LeverPic(AjarDayReturn.POST);
+			Check("noCauseSoundAtStart", th.CauseSounds() == 0, String.Format("%d cause sounds", th.CauseSounds()));
+			Check("post0HandleDownAtStart", postPic != "" && !Thrown(AjarDayReturn.POST) && TexMan.CheckForTexture(postPic .. "U", TexMan.Type_Any).IsValid(), postPic);
+			Mark();
+			Next();
+		}
 		Work(mo, 0);
 		if (S())
 		{
 			Check("post0PutAway", ThereIn(0, 1) == 0 && ThereIn(0, 0) == 4 && ShutterDown(0), PostInfo(0));
 			Check("saidPutAway", Said("The first aid was put away.\nForty years on, it is still there."), h.said);
+			// heard THEN: the click, the shutter closing and landing, once each (NOW's stub does not move)
+			int P = AjarDayReturn.POST;
+			Check("post0Clicks", Heard(P, SND_CLICK, 1) == 1, HeardSince());
+			Check("post0ClosesHeardThen", Heard(P, SND_CLOSE, 1) == 1 && Heard(P, SND_THUD, 1) == 1, HeardSince());
+			Check("post0NothingElse", th.HeardOf(0, -1, -1, mark) == 3, HeardSince());
+			Check("post0HandleThrown", HandleAt(P, true, postPic), LeverPic(P));
 			Next();
 		}
 		// behind the shutter THEN nothing is to be had
@@ -1252,11 +1314,15 @@ class DayReturnTest : EventHandler
 			Next();
 		}
 		// opened again: THEN what is left, and not what was taken NOW
+		if (S()) { Mark(); Next(); }
 		Work(mo, 0);
 		if (S())
 		{
 			Check("post0LeftOutAgain", ThereIn(0, 1) == 3 && ThereIn(0, 0) == 0 && ShutterUp(0), PostInfo(0));
 			Check("saidLeftOut", Said("The first aid was left out.\nForty years on, nothing is left of it."), h.said);
+			int P = AjarDayReturn.POST;
+			Check("post0OpensHeardThen", Heard(P, SND_CLICK, 1) == 1 && Heard(P, SND_OPEN, 1) == 1 && th.HeardOf(0, -1, -1, mark) == 2, HeardSince());
+			Check("post0HandleDownAgain", HandleAt(P, false, postPic), LeverPic(P));
 			Next();
 		}
 		// taken THEN (the stimpack at the far end)
@@ -1294,10 +1360,15 @@ class DayReturnTest : EventHandler
 			if (S()) { Check(String.Format("post%dLeftOut", p), ThereIn(p, 1) == 4 && ThereIn(p, 0) == 0 && ShutterUp(p), PostInfo(p)); Next(); }
 		}
 		// NOW a handle is dead
-		if (S()) Put(mo, HANDLE[0], HANDLE[1], HANDLE[2]);
+		if (S()) { Put(mo, HANDLE[0], HANDLE[1], HANDLE[2]); Mark(); }
 		if (S()) Use(mo, HANDLE[2]);
 		if (S()) Wait(20);
-		if (S()) { Check("handleDeadNow", Cause(AjarDayReturn.POST).setting == 0, PostInfo(0)); Next(); }
+		if (S())
+		{
+			Check("handleDeadNow", Cause(AjarDayReturn.POST).setting == 0, PostInfo(0));
+			Check("deadHandleSilentNow", th.HeardOf(0, -1, -1, mark) == 0, HeardSince());
+			Next();
+		}
 		if (S()) Done();
 	}
 
@@ -1421,7 +1492,7 @@ class DayReturnTest : EventHandler
 	// the handle THEN (real USE), and the shutter's time
 	void KioskHandle(Actor mo, int t)
 	{
-		if (S()) { Put(mo, -224, -610 + t * OFF, 270); h.said = ""; }
+		if (S()) { Put(mo, -224, -610 + t * OFF, 270); h.said = ""; Mark(); }
 		if (S()) Use(mo, 270);
 		if (S()) Wait(90);
 	}
@@ -1435,6 +1506,9 @@ class DayReturnTest : EventHandler
 			Check("kioskShutterDownNowAtStart", ShutterRoom(0) <= 1, Kiosk11());
 			Check("kioskBoltedAtStart", KioskDoorShut(), Kiosk11());
 			secretsBefore = level.found_secrets;
+			kioskPic = LeverPic(KCAUSE);
+			Check("noCauseSoundAtStart", th.CauseSounds() == 0, String.Format("%d cause sounds", th.CauseSounds()));
+			Check("kioskHandleDownAtStart", kioskPic != "" && !Thrown(KCAUSE) && TexMan.CheckForTexture(kioskPic .. "U", TexMan.Type_Any).IsValid(), kioskPic);
 			Next();
 		}
 		// NOW, down: the shot meets the shutter
@@ -1447,11 +1521,18 @@ class DayReturnTest : EventHandler
 			Check("handleRaisesShutterThen", abs(ShutterRoom(1) - 64) < 1, Kiosk11());
 			Check("shutterStandsUpNow", abs(ShutterRoom(0) - 56) < 1, Kiosk11());
 			Check("saidKioskUp", Said("The kiosk's shutter was left up.\nForty years on, it is still up."), h.said);
+			Check("kioskOpensHeard", Heard(KCAUSE, SND_CLICK, 1) == 1 && Heard(KCAUSE, SND_OPEN, 1) == 1 && Heard(KCAUSE, SND_OPEN, 0) == 1 && th.HeardOf(0, -1, -1, mark) == 3, HeardSince());
+			Check("kioskHandleThrown", HandleAt(KCAUSE, true, kioskPic), LeverPic(KCAUSE));
 			Next();
 		}
 		// NOW the same handle is dead
 		KioskHandle(mo, 0);
-		if (S()) { Check("kioskHandleDeadNow", Cause(KCAUSE).setting == 1 && abs(ShutterRoom(0) - 56) < 1 && abs(ShutterRoom(1) - 64) < 1, Kiosk11()); Next(); }
+		if (S())
+		{
+			Check("kioskHandleDeadNow", Cause(KCAUSE).setting == 1 && abs(ShutterRoom(0) - 56) < 1 && abs(ShutterRoom(1) - 64) < 1, Kiosk11());
+			Check("kioskDeadHandleSilent", th.HeardOf(0, -1, -1, mark) == 0, HeardSince());
+			Next();
+		}
 		// NOW, up: the shot rings the bell, the door opens
 		ShootBell(mo);
 		if (S())
@@ -1480,6 +1561,8 @@ class DayReturnTest : EventHandler
 			Check("handleLowersShutterThen", ShutterRoom(1) <= 1, Kiosk11());
 			Check("shutterDownNowToo", ShutterRoom(0) <= 1, Kiosk11());
 			Check("saidKioskDown", Said("The kiosk was shut up.\nForty years on, it is still shut."), h.said);
+			Check("kioskClosesHeard", Heard(KCAUSE, SND_CLICK, 1) == 1 && Heard(KCAUSE, SND_CLOSE, 1) == 1 && Heard(KCAUSE, SND_THUD, 1) == 1 && Heard(KCAUSE, SND_CLOSE, 0) == 1 && Heard(KCAUSE, SND_THUD, 0) == 1 && th.HeardOf(0, -1, -1, mark) == 5, HeardSince());
+			Check("kioskHandleDownAgain", HandleAt(KCAUSE, false, kioskPic), LeverPic(KCAUSE));
 			Next();
 		}
 		if (S()) Done();
