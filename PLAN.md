@@ -174,6 +174,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   doors; hung in its frame 110, its hatch looks at the bolt. Its design ("MAP09: the hatch door's part (design,
   2026-12-09)") was told to him and not answered. His to judge, played: the store and the counter, the pane, the
   imps through the hatch, the words.
+  **Played by him** (Vadim, 2026-12-11, asked of the lab HATCH and of the fuse store in the map: "map09 played - all
+  good"). **MAP09 owes nothing.** He named the map and not the lab; the lab is taken as needing no play of its own.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
   the other heading back. No new door; a lab's point on the Pair (a rocket, a charging monster, the player's own
   shot, what he sees of himself), then a fight that needs it. Which of the two maps is the design's.
@@ -255,6 +257,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
+- Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
+  eventually, if any issues will report separately". Nothing to do for them until he does.
 
 ### MAP17 "Made to Order"
 
@@ -494,15 +498,19 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
-- **A: Vadim's second play notes of 2026-12-08 (a Google Doc, three notes with screenshots): mended, not seen by
-  him yet.** "MAP27: Vadim's second play notes of 2026-12-08", at the end: the mastermind's remains in the pocket
+- **Vadim, 2026-12-11: "map27 - ok"**, asked of the mends of both play notes of 2026-12-08 and of the secret way's
+  clues together. Taken as: the mends and the clues are seen and stand. He named none of the things below that are
+  marked "still owed", "his to say" or "offered": they stay as they are, his to ask for.
+- **A: Vadim's second play notes of 2026-12-08 (a Google Doc, three notes with screenshots): mended; seen by him
+  2026-12-11 ("map27 - ok").** "MAP27: Vadim's second play notes of 2026-12-08", at the end: the mastermind's remains in the pocket
   AFTER old, not fresh; id's block 25 in the canteen inert on the eve, a plain pier (the HOIST of the first notes
   is gone); the night room's door's old self in doorway 1 AFTER opens and shuts as a Doom door from both sides.
   **Still owed of it:** from the night room the door moves a step each tic (the script moves it: it may look less
   smooth than from the yard; his to say if it shows); the Flip's GREEN side seen from the store, while doorway 1
   is a live Doom door, is still a picture that goes at 56 open; offered to him, not built: old remains in the hall
   AFTER when the mastermind is killed on the eve (now nothing of it is left there).
-- **A: Vadim's play notes of 2026-12-08 (a Google Doc, nine notes with screenshots): mended, not seen by him yet.**
+- **A: Vadim's play notes of 2026-12-08 (a Google Doc, nine notes with screenshots): mended; seen by him 2026-12-11
+  ("map27 - ok").**
   "MAP27: Vadim's play notes of 2026-12-08", at the end: the pit pads' flat whole; id's three lifts inert on the eve;
   a line before the tenant is killed ("It has the hall to itself. / Ten years of this and it will have a wall
   down.", a first wording, his to change) and the clue lines held five seconds; the fire point, the boiler house's
@@ -1086,7 +1094,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
    the end), since MAP29's design waits on
    it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
-   built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; not played), the return wall (MAP11 or MAP12; its lab built
+   built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; played 2026-12-11: "all good"), the return wall (MAP11 or MAP12; its lab built
    2026-12-09: "The return wall lab", at the end; played 2026-12-10: "works"; the design proposed, not answered), the Trio (MAP13; its lab
    built 2026-12-09 with both rules: "The Trio lab", at the end; the rule chosen 2026-12-09: B, the next that hangs; the lab
    B alone and played 2026-12-10: "working now"; MAP13's part not designed). No place among 1 to 8 yet:
