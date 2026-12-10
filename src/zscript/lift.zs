@@ -78,7 +78,9 @@ extend class AjarHandler
 	}
 
 	// Frames and doors neither fall nor are lifted (no gravity, and a frame
-	// is in no blockmap): those in a car are kept on its floor.
+	// is in no blockmap): those in a car are kept on its floor. A door hung in
+	// a frame of a car stands at the frame's floor wherever its leaf is posed
+	// (in front of the mouth: MAP28's goods hoist, whose frame faces a sill).
 	void LiftTick()
 	{
 		if (!liftKnown)
@@ -107,7 +109,27 @@ extend class AjarHandler
 				double fz = a.CurSector.floorplane.ZatPoint(a.pos.xy);
 				if (a.pos.z != fz) a.SetZ(fz);
 			}
+			if (!pass) continue;
+			it = ThinkerIterator.Create("AjarDoor");
+			while (a = Actor(it.Next()))
+			{
+				let d = AjarDoor(a);
+				if (!d.frame || d.carried || liftSectors.Find(d.frame.CurSector.Index()) == liftSectors.Size()) continue;
+				if (liftSectors.Find(a.CurSector.Index()) < liftSectors.Size()) continue;       // (kept above)
+				double fz = d.frame.CurSector.floorplane.ZatPoint(d.frame.pos.xy);
+				if (a.pos.z != fz) a.SetZ(fz);
+			}
 		}
+	}
+
+	// A frame in a car, or the door hung in it, is reached only from the floor the
+	// car stands at: the engine's use trace knows no heights, and a press from a
+	// floor over or under the car came to it (MAP28's goods hoist: its frame faces
+	// a sill that is the landing over the car's home bay). reach.zs asks it.
+	bool LiftOtherFloor(Actor user, AjarFrame f)
+	{
+		if (liftKnown < 2 || !f || liftSectors.Find(f.CurSector.Index()) == liftSectors.Size()) return false;
+		return abs(user.pos.z - f.CurSector.floorplane.ZatPoint(f.pos.xy)) > 32;
 	}
 
 	// --- MAP=LIFT MODE=1 tools/smoke.sh: the doors --------------------------
