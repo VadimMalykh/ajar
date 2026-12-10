@@ -51378,6 +51378,17 @@ differs among the maps.
 order again (a clock of THEN-alone lines has its own destroyed after); since then 6 runs of 6 pass. Whether the order
 was the cause is not shown; the check is one to watch.
 
+**The last round, 2026-12-10 in the task's turn, on main 58d04fd** (MAP29, the return wall lab, the Trio lab, MAP32's
+beams and MAP34's names merged in; one full build): every line of the table above again with the same counts, and
+MAP29 MODE 13 (46 checks, 0 failed) and MODE 11 (28 checks, 0 failed), whose square is built from this map's
+`map_return_square.py`. mapcheck 10 WALL lines, thingcheck 0, itemcheck 0, the model's eight PASS lines; only
+`maps/MAP28.wad` differs from main's package. The one exception: NIGHT 2 failed 1 run of 3 at
+`impWalksTheOpenedLine`. Run side by side then, six times each: main's own package (58d04fd, without this task)
+fails 1 of 6 and this task's 1 of 6, with the same picture each time: the imp "not in line" takes LINE N4's doorway
+first and the watched imp wanders off to about (730, 930). So it is the lab's check that is loose (two imps started
+toward one doorway, each run from other spots), not this task's change, and the 9 of 9 on main before was luck.
+Owed to the night lab: the check made firm (the second imp started later or kept out of the doorway's line).
+
 ### Departures, and what is not tested
 
 - No swap with a leaning door exists in the game, so "VIOLET swapped for GREEN at the station" is tested as a refusal
