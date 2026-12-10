@@ -1382,7 +1382,8 @@ map RIG "Ajar: the rig lab"
 DoomEdNums
 {
 	20450 = AjarCrewBoard             // the rig lab (rig.zs): a manned room's crew board, its lamps reading the posts
-	20451 = AjarRigPlate              // ... the plate TEST RIG. CREW OF FOUR
+	20451 = AjarRigPlate              // ... the plate TEST RIG. CREW OF FOUR, a post's name plate, the plate START
+	20452 = AjarCrewStart             // ... a START lever of a manned room (crew.zs): its minute waits until it is thrown
 }
 
 // The end room lab (tools/map_end.py end_room(); src/zscript/end.zs, spec.zs's AjarBlast made general, slow.zs the zone;

@@ -11,11 +11,19 @@ height, one pixel a map unit (so that the letters, 10 high, are read from 256 aw
   AJKPB0..G0    a post's name plate, the same brass, one line: the post's shown name (puzzle34.NAMES), frame B for
                 the first post of puzzle34.ORDER and so on (AjarRigPlate args[0] 1..6); 22 high, as wide as the name.
                 Beside it (P2: over it) the post's own lamp, AJKL at POST_LAMP_SCALE: what its row on the board shows
+  AJKPH0        the plate START over each START lever (AjarRigPlate args[0] 7), as a name plate, no lamp
   AJKMARK       the flat of a post's floor mark (map_rig.MARK: where a post without a plate is stood on), plain steel
                 blue, the figures' colour, so that it reads at any cut of the 64 grid
   AJKV<h>       a lever on the hall's own wall (AJWALL), <h> high (map_rig: 320 in N, 224 in the galleries and on THEN's
                 balcony), and AJKV<h>N pulled: switches (gfx.levers). As high as its wall, so that the wall's picture is
                 not begun again over the switch (Vadim, 2026-12-09: "on the top there's another switch")
+  AJKS320       the START lever (crew.zs AjarCrewStart; PLAN.md, "MAP34: the rig's minute waits for START"), START_W
+                wide, on AJWALL from its column START_SHIFT (map_rig lays it from a wall coordinate that is 8 past the 64
+                grid, so that the wall runs on through it), as high as N's and F's walls; AJKS320N thrown. Not a
+                post's lever at sight: a wider brass rim, a gold lamp (green when thrown) and a green round knob on a
+                short arm instead of the red grip. Not in ANIMDEFS: crew.zs sets the picture (thrown while the minute
+                runs, up while it waits), so the engine's switch does not flip it back; gfx.PICTURE_SWITCHES names it
+                for the build's check of switch walls
 
 The letters: 5 dots high, 2 pixels a dot, a dot's column between; most 3 dots wide, N 4 and W 5 (Vadim, 2026-12-09:
 the board read "CREH BOARD"), the colon and the full stop 1.
@@ -24,7 +32,7 @@ import os
 import re
 
 import puzzle34
-from gfx import Img, levers, unpng
+from gfx import Img, PICTURE_SWITCHES, levers, unpng
 
 CLEAR = (0, 0, 0, 0)
 BOARD_W, BOARD_H = 184, 116
@@ -37,6 +45,9 @@ ROW0, ROW_H = 24, 15            # the first row's top, a row's height
 PLATE_W, PLATE_H = 108, 36      # the plate TEST RIG. CREW OF FOUR
 NAME_H, NAME_PAD = 22, 4        # a name plate's height; its rim and brass either side of the name
 LEVER_HEIGHTS = (320, 224)      # the rig's lever walls (map_rig: N's hall, the galleries)
+START_H, START_W, START_SHIFT = 320, 48, 8      # the START lever's picture: its height (N's and F's walls), its width
+                                                # (the line's length), the wall's column it begins at
+START_NAME = "START"            # its plate (AJKPH0)
 BRASS, BRASS_RIM, BRASS_INK = (196, 168, 92), (120, 96, 40), (40, 32, 20)
 # a glyph: its 5 rows, left to right, top to bottom; its width the length / 5
 FONT = {
@@ -117,8 +128,8 @@ def plate():
 
 
 def name_size(post):
-    """A post's name plate: (width, height) in map units (one pixel each)."""
-    w = width(puzzle34.NAMES[post]) + 2 * NAME_PAD
+    """A post's name plate (or the START plate, post "START"): (width, height) in map units (one pixel each)."""
+    w = width(puzzle34.NAMES.get(post, post)) + 2 * NAME_PAD
     return w + w % 2, NAME_H
 
 
@@ -126,8 +137,39 @@ def name_plate(post):
     w, h = name_size(post)
     im = Img(w, h, BRASS)
     im.frame(0, 0, w, h, BRASS_RIM, 2)
-    s = puzzle34.NAMES[post]
+    s = puzzle34.NAMES.get(post, post)
     text(im, s, (w - width(s)) // 2, 6, BRASS_INK)
+    return im
+
+
+def start_name(h=START_H):
+    return f"AJKS{h}"
+
+
+def start_lever(wall, on, h=START_H, w=START_W, shift=START_SHIFT, up=52):
+    """The START lever on a copy of `wall` from its column `shift`, `w` wide and `h` high: a brass rim wider than a
+    post's lever's, an iron plate, a lamp (gold: the minute waits; green: thrown) and an arm with a green knob, up,
+    or down once thrown (`on`)."""
+    im = Img(w, h)
+    im.px = [list(wall.px[(y % wall.h) * wall.w + (x + shift) % wall.w]) for y in range(h) for x in range(w)]
+    c, cy = w // 2, h - up
+    iron, rim, dark = (52, 54, 58), (176, 140, 66), (22, 22, 24)
+    im.rect(c - 19, cy - 27, c + 19, cy + 27, (30, 26, 20))                   # its shadow on the wall
+    im.rect(c - 18, cy - 28, c + 18, cy + 26, rim)
+    im.rect(c - 15, cy - 25, c + 15, cy + 23, iron)
+    im.rect(c - 18, cy - 28, c + 18, cy - 27, (229, 182, 86))
+    lamp = (60, 220, 90) if on else (236, 186, 40)
+    im.disc(c, cy - 18, 4, (20, 20, 20))
+    im.disc(c, cy - 18, 3, lamp)                                             # the lamp
+    im.disc(c - 1, cy - 19, 1, tuple(min(255, v + 70) for v in lamp))
+    im.rect(c - 2, cy - 10, c + 2, cy + 16, dark)                             # the slot
+    im.disc(c, cy + 3, 3, (120, 122, 128))                                    # the pivot
+    y1, y2 = (cy + 3, cy + 13) if on else (cy - 7, cy + 3)
+    im.rect(c - 1, y1, c + 1, y2, (190, 190, 196))                            # the arm
+    ky = cy + 14 if on else cy - 8
+    im.disc(c, ky, 6, (20, 90, 40))                                           # the knob: green, round
+    im.disc(c, ky, 5, (50, 180, 80))
+    im.disc(c - 2, ky - 2, 2, (170, 250, 190))
     return im
 
 
@@ -152,6 +194,16 @@ def make(out):
     wall = unpng(out["textures/AJWALL.png"])        # the hall's own wall (udmf.Map's default)
     for h in LEVER_HEIGHTS:
         levers(out, lever_name(h), wall, h)
+    starts(out, wall)
+
+
+def starts(out, wall):
+    """The START lever's two pictures (not in ANIMDEFS: crew.zs sets them), named for the build's check."""
+    out[f"textures/{start_name()}.png"] = start_lever(wall, False).png()
+    out[f"textures/{start_name()}N.png"] = start_lever(wall, True).png()
+    for n in (start_name(), start_name() + "N"):
+        if n not in PICTURE_SWITCHES:
+            PICTURE_SWITCHES.append(n)
 
 
 def sprites(out):
@@ -166,6 +218,8 @@ def sprites(out):
     for i, post in enumerate(puzzle34.ORDER):
         w, h = name_size(post)
         out[f"sprites/AJKP{'BCDEFG'[i]}0.png"] = name_plate(post).png(grab=(w // 2, h))
+    w, h = name_size(START_NAME)
+    out["sprites/AJKPH0.png"] = name_plate(START_NAME).png(grab=(w // 2, h))
     mk = Img(64, 64, (78, 112, 140))
     mk.noise(5, 34)
     out["flats/AJKMARK.png"] = mk.png()
