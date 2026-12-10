@@ -51535,6 +51535,236 @@ own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four strea
 After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
 itself; "Owed", the return wall, has what comes next.
 
+## MAP28: the goods cellar, as built (2026-12-10)
+
+Branch `map28-cellar`, built from the settled design (the low road's gate, the goods hoist, NOW's fallen landing). The
+hoist's car carries a frame: THEN the car (frame 129), NOW its rusted wreck (frame 109), one sector tag, so the two rise
+and sink as one. The way round the gate on the low road's north leg is through that frame, at the top one way and at
+home the other.
+
+### Where it is (NOW's coordinates; THEN y + 4096)
+
+- The gate THEN across the north leg at y 3208 (walkway x 1088..1152 and channel x 1056..1088): AJ28HGA, blocking,
+  "Locked for the night." (AjarThenLocked 2906) from both sides. NOW the leg is as before (there is no gate NOW; the
+  low road is THEN only).
+- The landing THEN x 944..1056, y 2960..3136 (and its strip x 784..944 to y 3016..3040), floor -128 (the road's),
+  ceiling -32, lit (a lamp at (1000, 3048)); the call button x 976..1008 on its north wall y 3136 (Map28Hoist,
+  tid 2927, DoomEdNum 20391; picture AJ28HCL), the notice beside it x 1008..1056 (AJ28HNS: GOODS HOIST, RETURNS TO THE
+  CELLAR, NO RIDING); the grille onto the shaft y 3016, x 792..880 (AJ28HGA, blocking); a box of shells and a medikit.
+  To reach it from the walkway he steps over the channel (8 down, 8 up).
+- The car: its mouth x 880, y 3040..3104, facing east (recess x 864..880, stub x 816..864), frame 129 / 109, plain,
+  twinned; its sectors tag 2926 at both times; home -256, up -128; plated (AJ28HCP / AJ28HCQ), barred sides onto the
+  shaft (AJ28HCB / AJ28HCR, mid textures, blocking); the shaft round it 24 wide, floor -272 (WELL). Over the mouth the
+  landing's shaft gate (the mouth line's upper, AJ28HLG / AJ28HLN), seen while the car is below.
+- The sill before the mouth x 880..944, y 3040..3104 (sectors 2928 NOW / 2929 THEN): open from -256 to -32 with a 3D
+  floor at -144..-128 in it (Sector_Set3dFloor from a control sector off the map at CTRL_SILL). On it he stands at the
+  landing's height; under it, at the cellar's. So the car's mouth opens onto the landing when the car is up and onto
+  the way under the sill when it is home.
+- The access under the sill x 880..944, y 3104..3152 (ceiling -144); the cellar x 608..944, y 3152..3344, floor -256,
+  ceiling -112, lit (THEN 164 / pools 192 / lamps 216, two lamps at (700, 3248) and (860, 3248); NOW 132 / 160 / 184,
+  one lamp at (776, 3248)); the shaft and the car lit at its foot (THEN 184, NOW 144); racks 16 deep and
+  72 high along the north and west walls (AJ28HRK THEN full, AJ28HRN NOW bent and bare), four crates 48 high (AJ28HKS /
+  AJ28HKN, lids AJ28HKF; NOW one has given way to 24).
+- THEN the ramp: its foot x 944..1040, y 3152..3184; five steps of 21..22 north (y 3184..3344, 96 wide); its head
+  y 3344..3456 at -128; its mouth into the road x 1040..1056, y 3360..3456, north of the gate.
+- THEN the landing's floor (and the sill's top) steel tread plate, AJ28HLF.
+- NOW: the landing fallen into the cellar (FALL, x 944..1056, y 3008..3248): its floor in slabs of unequal size at
+  angles to one another, the walked line (x about 968..1010) 21..23 a step (-130, -152, -174, -197, -218, -238, -256),
+  so it climbs back too; beside it pieces tipped up or sunk (-180, -236, -226; none within 16 of x 1000, none a pocket
+  for a body 32 wide); two teeth of the landing left at -130 at the stub's ragged end; tops AJ28HLR (the tread plate
+  rusted, dusty, cracked), broken sides AJ28HBE (the plate's torn edge, concrete, rebar ends); a fallen beam along the
+  east wall at the foot (BEAM). Daylight down a break in the roof over the top slabs (ceiling F_SKY1 at 64 over the
+  first two bands and the stub's tooth; light 192 at the top, 184, 176, 164, 152, 144 at the foot; the stub 176). Its
+  top beside the stub (x 880..944, y 3008..3040, -130); the cellar's east part x 944..1056, y 3248..3344; the ramp's
+  foot choked (two steps, rock above). NOW's company, thinned by skill as every Doom monster is: a hell knight, two
+  demons, two spectres, two imps by the fall's foot, two imps on the fall (nine on "Resident"); a box of four shells
+  and a stimpack.
+
+### New code
+
+- `tools/map_return_hill.py`: the constants (CAR_*, WELL, SILL, LANDING_BOX, GATE_Y, CELLAR, RAMP_*, FALL, CHOKED,
+  CELLAR_LIGHT, RACKS, CRATES, NOTICE), `lamp()`, `cellar(tmp, when, L)` (called from `piece()`), `stretch(splits=)`
+  (the north leg split at the gate), and in `build()` the car's frame, its cage and the shaft gate, the hoist's
+  thing; the company and supplies in `things()`. The docstring has it all; `tools/map_return.py`'s pointer names it.
+- `tools/gfx_return_hill.py` `hoist()`: the sixteen pictures (AJ28HCB, HCR, HCP, HCQ, HLG, HLN, HCL, HNS, HRK, HRN,
+  HKS, HKN, HBE; flats HKF, HLF, HLR); NOW's rust in patches (`rusted()`), the tread plate (`tread()`), the break
+  (`broken_edge()`).
+- `src/zscript/map28hill.zs` `Map28Hoist : AjarLiftButton`: a call sends the car up (FloorAndCeiling_RaiseByValue,
+  speed 8, 128 up); a call while it moves says "The hoist is on its way."; at the landing "The hoist is here. It goes
+  back down to the cellar by itself."; DWELL 280 tics after it came up it goes home by itself, but not while anybody
+  (player or monster, alive) stands in its mouth at either time (THEN's car and NOW's wreck would part).
+- `src/zscript/lift.zs`: LiftTick keeps a door hung in a frame of a car at the frame's floor (the leaf stands in front
+  of the mouth, in the sill, which is not a lift sector: it stayed up while the car went down); `LiftOtherFloor(user,
+  frame)`: a frame in a lift sector whose floor is more than 32 from the user's feet.
+- `src/zscript/reach.zs` HandsDoNotReach: a press at such a frame is refused, "Out of reach: the car is at another
+  floor." (from the sill's top the hands reached the car at home through the 3D floor, and from below the car at the
+  top).
+- `src/mapinfo.txt`: 20391 Map28Hoist.
+- `tools/puzzle28.py` (blocks marked THE GOODS CELLAR): regions roadT (the landing, short of the gate), cellarT (the
+  cellar, the ramp, the road past the gate), stubN (the sill's stub NOW, the wreck at the top), cellarN (the fall's
+  foot, the cellar NOW); frames CAR_T / CAR_N (plain, twins), the car's state (up or home: bit 40; the region's sixth
+  bit at 41, REGIONS may be 64), moves "call" (on the landing, the car home) and "home" (the car up: it goes by
+  itself); a frame in the car is at the landing when it is up, in the cellar when home (`fregion`, `frames_at`);
+  ravET-haltT replaced by ravET-roadT and cellarT-haltT, stubN-cellarN the fall, the squeeze haltT-cellarT one way
+  as before (the low road's up empty-handed). Variants no_car_frame, no_fall, car_stays, no_cellar. A bug of the
+  first packing (the region's sixth bit also left in bit 5) was found by its first run (no way in 3 states) and mended
+  before any claim was read. `cellar_report()`, part "cellar", in the default run.
+- Tests: `src/zscript/map28hilltest.zs` GoodsCellar (MODE 16 alone, and in MODE 7 after the hill's edges), 22 views in
+  MODE 8; `src/zscript/map28test.zs` MODE 3's hill walk goes round the gate by the hoist; cfgs: smoke_MAP28_16 (new,
+  4000), 7 (5200 -> 9000), 3 (19000 -> 20000), 8 (20 slots more).
+
+### The engine first (MODE 16, bare geometry, then dressed)
+
+A time door in a moving car works. The car THEN and the wreck NOW move as one on the shared tag; the frames ride
+(LiftTick), the leaf rides with them (after the lift.zs mend), he passes the leaf both ways at the top and at home and
+lands at the car's floor; an imp NOW comes through the leaf at home into THEN's cellar. Two engine findings, both
+mended: the hung leaf stood still in the sill while the car went (mended in LiftTick), and hands reached the frame
+through the sill's 3D floor (mended in reach.zs). One left as harmless: if he steps into THEN's mouth just as the car
+leaves, THEN's car is held (by him; the engine holds an elevator against a body) while NOW's wreck goes on; the two
+meet again at home (test steppingInAsItLeavesDoesNoHarm: he stands, unhurt). The hoist now waits for a clear mouth
+before it sets off, so this needs a step in the first tic of the descent.
+
+### The model against the passages
+
+| Passage in the map | In the model | How the map holds it (tested) |
+|---|---|---|
+| Road short of the gate -> landing | ravET-roadT walk | the walkway, the channel stepped over (MODE 3) |
+| Gate y 3208 | no roadT-cellarT edge | blocking both ways, words both sides (gateHolds*, gateLocked*) |
+| Landing -> cellar, car home | none | sill west and north walls, grille, shaft edge (sillWestCarHome, sillNorthIsAWall, windowGrilleHolds, shaftEdgeHoldsCarHome) |
+| Call | "call" in roadT, car home | hoistCalled, callRefusedWhileItMoves, carUpBothTimes |
+| Hang / take in the car at the landing | frames_at(roadT) when car up | clockedHungInTheCar; noHangingIntoTheCarBelow / noTakingFromTheCarAbove (reach.zs) |
+| Through 129 at the top to NOW's stub | link roadT <-> stubN via CAR_T/CAR_N, car up | throughTheCarAtTheTopIntoNow, backThroughTheWreckAtTheTop |
+| Empty frame | no link | emptyFrameStopsHim |
+| Car goes home by itself | "home" when car up | homeAfterTheDwellWithTheLeaf, waitsWhileHeStandsInItsMouth, goesOnceTheMouthIsClear, homeWithTheWreckTogether |
+| Stub NOW <-> cellar NOW (the fall) | stubN <-> cellarN walk, both ways | downTheFallWithTheDoor, downTheFallNow (MODE 3); its steps are 21..22, so it climbs back (not walked by a test) |
+| Through 109 at home to THEN's cellar | link cellarN <-> cellarT via CAR_N/CAR_T, car home | throughTheCarAtHomeIntoNowsCellar, backAtHomeIntoThenCellar, throughTheWreckIntoThenCellar |
+| Cellar THEN <-> road past the gate (the ramp) | one region, cellarT | upTheRampIntoTheRoad, upTheRamp (MODE 3) |
+| Road past the gate -> back lane (the drop) | cellarT -> haltT walk, one way | as before (MODE 9) |
+| NOW's ramp choked | no cellarN exit | the choked steps (not tested by a walk: rock above 96 over -213) |
+| The squeeze stair up from the back lane | haltT -> cellarT squeeze (empty hands), as before haltT -> ravET | unchanged (MODE 9) |
+
+The road short of the gate THEN and the road past it are two regions now (roadT, cellarT): before the cellar the
+model's ravET reached haltT directly (the low road's free way down). Nothing in the map joins them but the hoist.
+
+### The model's lines (`python3 tools/puzzle28.py last mended cellar`)
+
+- `[PASS] C1. a way to the end through the cellar: 52 moves in all; from the landing to the cellar 6 moves`: walk to
+  the landing, call, hang the clocked door in 129, walk to NOW's stub and down to the cellar NOW, the hoist goes home,
+  walk through to the cellar THEN, its ramp, the road past the gate; then the door taken down in the cellar.
+- `[PASS] C2. without the hoist's frame: no way; 486 states`; `without NOW's fall: no way; 564 states`; `without the
+  car going home: no way; 534 states`.
+- `[PASS] C3. nothing lost (the whole level): 0 lost states of 2631`, and the candidates: the door gone home in the car
+  while he is on the landing (3 states, 0 lost); he NOW on the stub with the wreck home (126, 0); the door taken down
+  NOW at the top (45, 0); the door in hand NOW in the cellar, the wreck at the top (3, 0); the door in the car at home,
+  he on the landing empty-handed (3, 0); he THEN in the cellar with the door in the car at the top (0 states).
+- `[PASS] C4. once in the cellar THEN, never again short of the gate (nor anywhere west of it): 2067 states from
+  there`; `nothing of the level's is left west of the gate (the clocked door, YELLOW): none`.
+- The main graph's claims as before: 1 (52 moves, was 44: the cellar's 8), 2, 3 (0 lost of 2631, was 3561), 4 (all
+  eight necessary things), 5a..5d, 7. 5e and 6 (far_take) FAIL as on main's own model (main's `mended`: 5e 288 states
+  in the fitters' bay THEN, far_take claim 2 40 of 80 and claim 3 140 lost): the depot's, not this task's.
+- The whole default run (all nine parts, 674 s, 1945 MB at most) against main's d967cd5 run the same way: of main's
+  132 verdict lines every one is the same on this branch (PASS or FAIL alike, in the same order: the history's and the
+  tries' FAILs are theirs as before); this branch adds the cellar's 14, all PASS.
+
+### The checks (full build of 796873c into the scratch folder, main's ajar-classic.pk3)
+
+On the package of 796873c (the full build, `build.py` plain, AJAR_OUT in the scratch folder) with MAP28.wad and
+map28test.zs of ecf835d swapped in (the furniture's and the company's places, the shaft 24 wide, the fall check;
+nothing else changed after the build), main's ajar-classic.pk3:
+
+- MAP28 MODE 16 (new, the hoist's own checks) `returnDone=1 checks=38 failed=0`
+- MODE 3 (the walk, round the gate by the hoist) `returnDone=1 checks=117 failed=0`, `levelExited=1`
+- MODE 4 `checks=24 failed=0`; MODE 5 `checks=14 failed=0`
+- MODE 7 (the hill's edges, then the hoist's checks) `checks=100 failed=0`
+- MODE 9 `checks=43 failed=0`, `levelExited=1`; MODE 10 `checks=76 failed=0`, `levelExited=1` (their start poses on
+  the upper stretch, past the gate, as they were)
+- MODE 8 117 views (98 the hill's as before, 19 the cellar's: 98..116), `checks=0 failed=0`; the contact sheet looked
+  at (below). After the mends: see "Mended after the first look".
+- On the package of 796873c itself (lift.zs and reach.zs as now): LIFT MODE 1 26 checks, MODE 2 32 checks, all =1
+  (intoCarMidRide, playerInTheWayHoldsCar, carGoesOnWhenClear, carGoesOnOverABody, demonUpThroughRed ...); MAP14 MODE 1
+  37 checks all =1, `levelExited=1`.
+- `tools/mapcheck.py map_return`: 10 problems, the same 10 as main's d967cd5 (WALL lines of things 20380, 20381, 20386,
+  the SLOT note); thingcheck 0 problems; itemcheck 0 problems.
+
+What MODE 8 showed: the landing lit, the shaft gate's trellis in the mouth, the notice and the CALL box readable, the
+gate from both sides with the channel under it; the car coming up behind the grille; the car at the landing, plated,
+barred onto the shaft, its empty frame; the clocked door hung in it; NOW the wreck rusted at the top, the leaf, THEN's
+landing through it; the fall with its imps; the cellar NOW with its company and the rusted racks; the wreck at home
+from under the sill; the choked ramp; THEN's cellar, full racks and the PORTERS crates; the ramp, its head, the road
+past the gate.
+
+### Compared with main's package
+
+Main's package of cda7e84 (built 11:11; this branch is on d967cd5, cda7e84 adds MAP33's wrecks): of the maps only
+maps/MAP28.wad differs, besides MAP33.wad (main's). Also: the thirteen new pictures, mapinfo.txt (the 20391 line; and
+MAP33's), zscript lift.zs, reach.zs, map28hill.zs, map28hilltest.zs, map28test.zs (and MAP33's map33.zs, third.zs,
+time.zs, its sprites AJ3Q*). lift.zs and reach.zs reach every map with a lift or a frame: hence the LIFT lab and MAP14.
+
+### What the player sees at each necessary step
+
+1. The gate: on the walkway north the steel gate fills the leg and the channel; USE: "Locked for the night." West of
+   it the landing opens off the road, lit, the hoist's mouth with its shaft gate, the notice and the CALL button.
+2. Call: the car comes up behind the shaft gate (seen through the grille on the landing's west strip too), 128 at a
+   lift's speed; "The hoist is here. It goes back down to the cellar by itself." if he presses again.
+3. Hang the clocked door in the car's frame: through the leaf, NOW's fallen slabs going down in daylight.
+4. Through: NOW, on the stub's ragged end over the fallen landing, its slabs down to the cellar, its company.
+5. Down the fall to the cellar NOW; the wreck sinks to the cellar by itself (the car THEN does: "RETURNS TO THE
+   CELLAR") with the leaf in it: at home the leaf faces the way under the sill.
+6. Through the leaf at home: THEN's cellar, lit, the racks full, the crates; the door taken down from the car there.
+7. The ramp up north past the gate into the road; the gate seen from the north.
+
+### Departures from the brief
+
+- The plates are one enamel notice beside the CALL button (GOODS HOIST, RETURNS TO THE CELLAR, NO RIDING), not
+  separate plates; a plate HOIST over the mouth was drawn and dropped (the mouth's upper exists only while the car is
+  below, so the plate would have come and gone).
+- The brief's light cracks NOW are one break in the roof over the top of the fall, daylight down it (the mends below).
+- NOW's supplies: a box of four shells and a stimpack (the brief: "a little").
+- lift.zs and reach.zs are shared code (every lift and every frame): the LIFT lab and MAP14 were run on them.
+- The model's region packing changed for every state (REGIONS up to 64: the sixth bit at 41); all of the model's
+  parts were run on it (below).
+- Monsters hold the car too: the hoist waits for a clear mouth whoever stands in it, alive, at either time.
+- cfgs lengthened: MODE 7 5200 -> 9000 (the hoist's checks run in it after the hill's edges), MODE 3 19000 -> 20000.
+
+### Mended after the first look (coordinator, 2026-12-10)
+
+Three weak points of the first build were steps the player has to read, so they were mended, not listed:
+
+1. The fall read as a stair (six even rock steps): now the landing's floor fallen into the cellar, slabs at angles with
+   the landing's own tread plate on top and raw broken sides, pieces tipped and sunk beside the way, a beam down,
+   the stub's ragged end (views 106, 117).
+2. Through the leaf at the top THEN he saw NOW's sill and darkness: now daylight comes down a break in NOW's roof
+   onto the top slabs (192, falling to 144 at the foot), and through the leaf he sees the slabs going down (view 119).
+3. THEN's cellar was dim (144, one lamp): now 164 with two lamps, and the car's sectors and the shaft lit (184), so
+   the car at home is seen from the cellar's side (view 118). NOW's cellar 132 (its company at the foot 136..144).
+
+Checked after the mends (quick package: 796873c's build with the new MAP28.wad, the three new pictures and the test
+files swapped in): MODE 16 `checks=38 failed=0`; MODE 3 `checks=117 failed=0`, `levelExited=1` (downTheFallNow at
+z -238); MODE 8 120 views (the cellar's 98..119; new: 117 the fall from its foot, 118 the car at home from the cellar's
+side, 119 through the leaf from THEN's landing with the car up), `checks=0 failed=0`; mapcheck 10 problems (main's 10),
+thingcheck 0, itemcheck 0. The fall's first layout left a fall imp over a 38 step and then a 32-wide pocket east of
+the walked line (mapcheck EDGE, SLOT): the third band now runs to the east wall.
+
+### What is weak
+
+- The cellar NOW is the same room as THEN with rusted racks and rotten crates.
+- The car at home through the landing's grille (view 101) is hard to read at the angle he has: the bars, a brown
+  band, the car's floor far below.
+- The ramp's steps are cramped under their ceilings (-112..-48).
+- If he steps into THEN's mouth in the very tic the car sets off, THEN's car stays (held by him) while NOW's wreck
+  goes on; they meet again at home (tested, harmless). A monster standing in the mouth keeps the car up until it
+  moves or dies.
+
+### Not tested
+
+- Played by hand: not. His to judge: whether the notice says enough that the car goes home by itself (the hint
+  for the hang at the top), whether the fall reads as the way down, the fight NOW.
+- The fight NOW: no test fights the company (MODE 3 kills NOW's company at the bay as before, MODE 16 removes the
+  cellar's); its thinning by skill is udmf's, not counted here.
+- Climbing back up the fall to the stub (the model has it both ways; no walk).
+- A monster holding the car by standing in its mouth (the code counts monsters; only the player was tested).
+- The hardware renderer: the shots are the software renderer of the smoke runs.
+
 ## MAP28: the leaf store, as built (2026-12-10)
 
 Task `map28-store` (built by a worker on Opus; the design the session's, as briefed). THEN the fitters' shop's east

@@ -181,3 +181,110 @@ class Map28Board : Actor
 		bInvisible = cause && cause.setting != 0;
 	}
 }
+
+// The goods cellar on the low road (tools/map_return_hill.py cellar(); PLAN.md, "MAP28: the goods cellar, as built"). The
+// porters' goods hoist: a car too small and too low to ride, holding one frame (129 THEN; its twin 109 NOW in the car's
+// wreck). THEN's car and NOW's wreck are one sector tag (args[0]), so lift.zs's rule moves them as one: whatever stands
+// at the landing or at home THEN, the wreck stands there NOW at the same moment (as the bridge's fall in this level),
+// and LiftTick keeps the frames and a hung door on their floors. Map28Hoist is the call button on the landing THEN (an
+// AjarLiftButton, so that lift.zs finds the car's sectors): a press brings the car up to the landing (args[1]) unless it
+// is on its way or there already; at the landing it stands args[3] tics and goes home (args[2]) by itself; args[4] the
+// speed (FloorAndCeiling_RaiseByValue / LowerByValue: lift.zs's LiftSend at a speed of its own). It does not set off home
+// while anybody stands in its mouth at either time (THEN's car and NOW's wreck would part: the engine holds a car only
+// where something stands in it); whatever steps into the mouth as it leaves holds that copy there (the engine's doing,
+// as lift.zs says) until the mouth is clear, and the two meet again at home. lift.zs keeps the frames and the door hung
+// in them on the car's floor, and refuses a press at the frame from a floor the car is not at (reach.zs).
+class Map28Hoist : AjarLiftButton
+{
+	const ON_ITS_WAY = "The hoist is on its way.";
+	const HERE = "The hoist is here.\nIt goes back down to the cellar by itself.";
+	int upSince;               // the tic (+ 1) the car came to stand at the landing; 0 while it is anywhere else
+	Array<int> cars;           // the car's sectors (both times)
+	Array<AjarFrame> frames;   // the frames in them
+	int calls, refused, sentHome;      // (the tests)
+
+	AjarHandler H() { return AjarHandler(EventHandler.Find("AjarHandler")); }
+	double At() { let h = H(); return h ? h.LiftAt(args[0]) : 0; }
+	bool Moving() { let h = H(); return h && h.LiftMoving(args[0]); }
+	bool Up() { return !Moving() && abs(At() - args[1]) < 0.5; }
+	bool Home() { return !Moving() && abs(At() - args[2]) < 0.5; }
+
+	bool Send(double z)
+	{
+		let h = H();
+		if (!h || Moving()) return false;
+		double d = z - At();
+		if (abs(d) < 0.5) return false;
+		level.ExecuteSpecial(d > 0 ? 96 : 95, null, null, false, args[0], args[4] > 0 ? args[4] : AjarHandler.LIFT_SPEED, int(abs(d) + 0.5));
+		A_StartSound("plats/pt1_strt", CHAN_AUTO);
+		return true;
+	}
+
+	override void Activate(Actor activator)
+	{
+		let h = H();
+		if (!h) return;
+		if (Up())
+		{
+			refused++;
+			h.Say(HERE);
+			return;
+		}
+		if (!Home())                // on its way (or held in its shaft by something in its mouth)
+		{
+			refused++;
+			h.Say(ON_ITS_WAY);
+			if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
+			return;
+		}
+		calls++;
+		Send(args[1]);
+		if (activator) activator.A_StartSound("switches/normbutn", CHAN_AUTO);
+	}
+
+	// is a's body in one of the car's sectors, at the car's height?
+	bool InTheMouth(Actor a)
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			Vector2 c = a.pos.xy + ((i & 1) ? a.radius : -a.radius, (i & 2) ? a.radius : -a.radius);
+			Sector s = level.PointInSector(c);
+			if (cars.Find(s.Index()) < cars.Size() && a.pos.z < s.ceilingplane.ZatPoint(c) && a.pos.z + a.height > s.floorplane.ZatPoint(c)) return true;
+		}
+		return false;
+	}
+
+	bool MouthClear()
+	{
+		for (int k = 0; k < frames.Size(); k++)
+		{
+			let it = BlockThingsIterator.Create(frames[k], 96);
+			while (it.Next())
+			{
+				let a = it.thing;
+				if (a && a.health > 0 && (a.player || a.bIsMonster) && InTheMouth(a)) return false;
+			}
+		}
+		return true;
+	}
+
+	override void Tick()
+	{
+		Super.Tick();
+		if (!cars.Size())
+		{
+			let it = level.CreateSectorTagIterator(args[0]);
+			int i;
+			while ((i = it.Next()) >= 0) cars.Push(i);
+			let fi = ThinkerIterator.Create("AjarFrame");
+			AjarFrame f;
+			while (f = AjarFrame(fi.Next())) if (cars.Find(f.CurSector.Index()) < cars.Size()) frames.Push(f);
+		}
+		if (Up())
+		{
+			if (!upSince) upSince = level.maptime + 1;
+			else if (level.maptime + 1 - upSince >= args[3] && MouthClear() && Send(args[2])) { sentHome++; upSince = 0; }
+		}
+		else upSince = 0;
+	}
+}
