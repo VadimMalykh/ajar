@@ -25,6 +25,16 @@ rail (y 768) stops no shot.
                before it stops; from how many eye places. The west side the same (the door's sector in the way).
   his shots    (for MODE 2e, boothtest.zs) from x -32, 0, 32 at y 752 at the face points x = -12, -40, -68 (121) and
                12, 40, 68 (122): where the ray crosses y 720 and y 512 or where it stops
+
+`--map11`: the same for MAP11's hall (tools/map_institute1.py: the trial's hall moved by (400, 1680); here in the
+trial's coordinates, x = MAP11's x - 400, y = MAP11's y - 1680), with what MAP11 puts round it, each a gap in the
+hall's walls when open and its own floor: the company's pens west of the south part (the shutter its whole west wall,
+x -240..-224, the pens x -560..-240, y 0..448), the arch-vile's closet east of it (shutter x 224..240, closet x
+240..368, y 160..288), the gate to the night room in the north part's west wall (y 480..544; its passage x -400..-192:
+its far end and the neck into the night room counted as a wall), the door with locks 1 and 2 in the south wall (x
+80..144: open, its recess y -16..0, the corridor beyond counted as a wall). Two states: the fight's (the pens and the
+closet open, the door held shut, the gate shut) and all open. Parking cells and coverage of each part, by the same
+rules.
 """
 import math
 import os
@@ -53,13 +63,69 @@ STOPS = []
 SIGHT_STOPS = []
 
 
+EXTRAS = []                 # (name, (x1, y1, x2, y2)): floor round the hall proper (MAP11), counted on its own
+
+
 def setup(nw, sw, step):
     """The hall's shape: (176, 224, 448) as built; (384, 384, 448) the first shape, for the record."""
-    global NW, SW, STEP, HX1, HX2, WALLS, STOPS, SIGHT_STOPS
+    global NW, SW, STEP, HX1, HX2, WALLS, STOPS, SIGHT_STOPS, EXTRAS
     NW, SW, STEP = nw, sw, step
     HX1, HX2 = -SW, SW
     WALLS = [((-SW, 0), (-SW, STEP)), ((-SW, STEP), (-NW, STEP)), ((-NW, STEP), (-NW, FACE)),
              ((SW, 0), (SW, STEP)), ((SW, STEP), (NW, STEP)), ((NW, STEP), (NW, FACE)), ((-SW, 0), (SW, 0))]
+    EXTRAS = []
+    STOPS = BOOTH_STOPS + [(a, b, "wall") for a, b in WALLS]
+    SIGHT_STOPS = [(a, b) for a, b, w in BOOTH_STOPS if w in ("machine", "door")] + WALLS
+
+
+# MAP11 round the hall, in the trial's coordinates (map_institute1.py: OX, OY = 400, 1680)
+M11_DOOR = (80, 144)                         # the door with locks 1 and 2, x; its recess y -16..0
+M11_PENS = (-560, 0, -240, 448)              # the pens ...
+M11_SHUTTER = (0, 192)                       # ... and their shutter (x -240..-224) in the south part's west wall, y
+M11_CLOSET = (224, 96, 288, 224)             # the arch-vile's closet and its shutter's sector (x 224..240)
+M11_GATE = (480, 544)                        # the gate's mouth in the north part's west wall, y
+M11_PASSAGE = (-400, 480, -176, 544)         # its passage and the gate's sector (x -192..-176)
+
+
+def setup11(door=False, pens=True, closet=True, gate=False):
+    """MAP11's hall: the trial's shape (176, 224, 448) with what is open round it."""
+    global NW, SW, STEP, HX1, HX2, WALLS, STOPS, SIGHT_STOPS, EXTRAS
+    NW, SW, STEP = B.NW, B.SW, B.STEP_Y
+    HX1, HX2 = -SW, SW
+    WALLS = [((-SW, STEP), (-NW, STEP)), ((SW, STEP), (NW, STEP)), ((NW, STEP), (NW, FACE))]
+    EXTRAS = []
+    d1, d2 = M11_DOOR
+    if door:
+        WALLS += [((-SW, 0), (d1, 0)), ((d2, 0), (SW, 0)), ((d1, -16), (d1, 0)), ((d2, -16), (d2, 0)),
+                  ((d1, -16), (d2, -16))]
+        EXTRAS.append(("the door's recess", (d1, -16, d2, 0)))
+    else:
+        WALLS += [((-SW, 0), (SW, 0))]
+    px1, py1, px2, py2 = M11_PENS
+    a, b = M11_SHUTTER
+    if pens:
+        WALLS += [((-SW, 0), (-SW, a)), ((-SW, b), (-SW, STEP)), ((-SW, a), (px2, a)), ((-SW, b), (px2, b)),
+                  ((px2, py1), (px2, a)), ((px2, b), (px2, py2)),
+                  ((px1, py1), (px1, py2)), ((px1, py1), (px2, py1)), ((px1, py2), (px2, py2))]
+        EXTRAS.append(("the pens", M11_PENS))
+        EXTRAS.append(("the pens' shutter", (px2, a, -SW, b)))
+    else:
+        WALLS += [((-SW, 0), (-SW, STEP))]
+    cx1, cy1, cx2, cy2 = M11_CLOSET
+    if closet:
+        WALLS += [((SW, 0), (SW, cy1)), ((SW, cy2), (SW, STEP)), ((cx1, cy1), (cx2, cy1)), ((cx1, cy2), (cx2, cy2)),
+                  ((cx2, cy1), (cx2, cy2))]
+        EXTRAS.append(("the closet", M11_CLOSET))
+    else:
+        WALLS += [((SW, 0), (SW, STEP))]
+    g1, g2 = M11_GATE
+    qx1, qy1, qx2, qy2 = M11_PASSAGE
+    if gate:
+        WALLS += [((-NW, STEP), (-NW, g1)), ((-NW, g2), (-NW, FACE)), ((qx1, qy1), (qx2, qy1)), ((qx1, qy2), (qx2, qy2)),
+                  ((qx1, qy1), (qx1, qy2))]
+        EXTRAS.append(("the gate's passage", M11_PASSAGE))
+    else:
+        WALLS += [((-NW, STEP), (-NW, FACE))]
     STOPS = BOOTH_STOPS + [(a, b, "wall") for a, b in WALLS]
     SIGHT_STOPS = [(a, b) for a, b, w in BOOTH_STOPS if w in ("machine", "door")] + WALLS
 
@@ -174,6 +240,25 @@ def survey():
     cols, rows = (HX2 - HX1) // CELL, TRACK // CELL
     hall = {(i, j) for i in range(cols) for j in range(rows)
             if in_hall(HX1 + i * CELL + CELL / 2, HY1 + j * CELL + CELL / 2)}
+    extra_seen = {name: set() for name, _ in EXTRAS}
+    for eye, s, e, what in back:
+        if not EXTRAS:
+            break
+        L = math.hypot(e[0] - s[0], e[1] - s[1])
+        n = int(L / 2) + 1
+        for i in range(n + 1):
+            x, y = s[0] + (e[0] - s[0]) * i / n, s[1] + (e[1] - s[1]) * i / n
+            for name, (x1, y1, x2, y2) in EXTRAS:
+                if x1 < x < x2 and y1 < y < y2:
+                    extra_seen[name].add((int((x - x1) // CELL), int((y - y1) // CELL)))
+    global EXTRA_REPORT
+    EXTRA_REPORT = []
+    for name, (x1, y1, x2, y2) in EXTRAS:
+        cells = {(i, j) for i in range(int((x2 - x1) // CELL)) for j in range(int((y2 - y1) // CELL))}
+        sn = extra_seen[name] & cells
+        pk = sorted((x1 + i * CELL + CELL / 2, y1 + j * CELL + CELL / 2) for (i, j) in cells - sn
+                    if sees_booth((x1 + i * CELL + CELL / 2, y1 + j * CELL + CELL / 2)))
+        EXTRA_REPORT.append((name, len(cells), len(sn), pk))
     seen &= hall
     parking = {(i, j) for (i, j) in hall - seen if sees_booth((HX1 + i * CELL + CELL / 2, HY1 + j * CELL + CELL / 2))}
     lines = []
@@ -263,7 +348,33 @@ def his_shots():
     return out
 
 
+EXTRA_REPORT = []
+
+
+def main11():
+    for title, state in (("the fight: the pens and the closet open, the door with locks 1 and 2 held shut, the gate shut",
+                          dict(door=False, pens=True, closet=True, gate=False)),
+                         ("all open: the door's recess, the pens, the closet, the gate's passage",
+                          dict(door=True, pens=True, closet=True, gate=True)),
+                         ("all shut (before HALL LIVE)", dict(door=False, pens=False, closet=False, gate=False))):
+        setup11(**state)
+        all_rays, fates, back, hall, seen, parking, lines = survey()
+        print(f"MAP11 survey ({title}), in the trial's coordinates (MAP11's x - 400, y - 1680):")
+        print("  where they stop: " + ", ".join(f"{k} {v}" for k, v in sorted(fates.items(), key=lambda kv: -kv[1])))
+        print(f"  the hall proper: {len(hall)} cells of {CELL}; seen {len(seen)} ({100 * len(seen) / len(hall):.1f}%); "
+              f"parking cells {len(parking)}"
+              + (": " + ", ".join(f"({HX1 + i * CELL + CELL // 2},{j * CELL + CELL // 2})" for i, j in sorted(parking))
+                 if parking else ""))
+        for name, n, sn, pk in EXTRA_REPORT:
+            print(f"  {name}: {n} cells; seen {sn} ({100 * sn / n:.1f}%); parking {len(pk)}"
+                  + (": " + ", ".join(f"({x:.0f},{y:.0f})" for x, y in pk) if pk else ""))
+        for row in lines:
+            print("    " + row)
+
+
 def main():
+    if "--map11" in sys.argv:
+        return main11()
     if "--first-shape" in sys.argv:
         setup(384, 384, STEP)
         print("(the first shape: the hall 768 wide all through)")

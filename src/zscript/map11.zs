@@ -2,12 +2,18 @@
 // MAP=MAP11 tools/smoke.sh, by the Pair: RED and GREEN hung in the lobby, a
 // leaf in the corridor, its twin up by RED and down into the archive, VIOLET
 // out through the two of them, key 2 by GREEN, and into the night room.
+// Since 2026-12-10 the walk stops in the experiment hall (t 300) and hands
+// over to the control booth's test (boothtest.zs, WalkFight): into the booth,
+// HALL LIVE, the fight, RELEASE, out by the gate into the night room; it goes
+// on from there (t 301) when that hands back.
 extend class AjarHandler
 {
+	int b11Phase;               // MAP11 MODE 1: 1 the walk waits for the booth's test, 2 handed back
 	bool InBox(Actor mo, double x1, double y1, double x2, double y2) { return mo.pos.x > x1 && mo.pos.x < x2 && mo.pos.y > y1 && mo.pos.y < y2; }
 
 	void ByAppointmentScript(Actor mo, int t)
 	{
+		if (b11Phase == 1) { testTic = t; return; }      // (the booth's test has him)
 		AjarDoor a = LabLeaf(8, 0), b = LabLeaf(8, 1);
 		bool violet = carried && carried.args[1] == 5;
 		// the archive's frames are barred to RED
@@ -41,8 +47,13 @@ extend class AjarHandler
 		if (t == 240) { Pose(mo, 512, 1630, 0, 90); FindLine(301).Activate(mo, 0, SPAC_Use); }
 		if (t == 280) Check("locks1And2Open", RoomOpen(301));
 		Forward(mo, t, 280, 14);
-		if (t == 300) Check("inExperimentHall", InBox(mo, -128, 1680, 624, 2320));
-		if (t == 305) { Pose(mo, 370, 2528, 0, 0); FindFrame(190).Activate(mo); Check("wayOutBuilt", wayOutBuilt && !carried); }
+		if (t == 300)
+		{
+			Check("inExperimentHall", InBox(mo, 176, 1680, 624, 2448));
+			if (EventHandler.Find("BoothTest")) b11Phase = 1;
+		}
+		if (t == 301) Check("handedBackInTheNightRoom", b11Phase == 2 && InBox(mo, -200, 2240, 120, 2496));
+		if (t == 305) { Pose(mo, 82, 2368, 0, 0); FindFrame(190).Activate(mo); Check("wayOutBuilt", wayOutBuilt && !carried); }
 		Forward(mo, t, 312, 12);
 	}
 
@@ -82,12 +93,12 @@ extend class AjarHandler
 			330, 1480, 32, 180, 0,         // the pump room from its hatch: tanks, GREEN's far side
 			256, 1540, 32, 90, 0,          // the pump room: gauges
 			-200, 1340, 32, 330, 0,        // the pump room from its far corner
-			512, 1730, 0, 125, 0,          // the experiment hall from its door
-			248, 1790, 0, 90, 0,           // the machine
-			80, 1792, 0, 180, 0,           // the desk it was run from
-			248, 2130, 0, 90, 0,           // the way to the night room, the platforms
-			500, 2100, 0, 215, 0,          // the hall from its far side: the door
-			248, 2360, 0, 90, 0,           // the way to the night room
+			512, 1704, 0, 110, 0,          // the experiment hall from its door: the machine, the aisles
+			288, 2150, 0, 70, 0,           // the control booth from the west aisle, its door, the board
+			550, 2240, 0, 135, 0,          // the booth from the east aisle: CONTROL BOOTH
+			400, 2432, 0, 90, 0,           // from the slit: the test wall, ORANGE hung in its pair
+			260, 2192, 0, 180, 0,          // the gate to the night room, NIGHT ROOM over it
+			-150, 2368, 0, 0, 0,           // the night room: the brass frame
 			704, 380, 0, 90, -15           // the lobby's north wall: the painting THE FIRST DOOR (looks 2 and 3)
 		};
 		for (int k = 0; k < v.Size(); k++) tourViews.Push(v[k]);

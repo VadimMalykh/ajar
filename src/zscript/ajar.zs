@@ -1477,7 +1477,7 @@ class AjarHandler : EventHandler
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
 			while (a = Actor(mi.Next()))
-				if (a.bIsMonster) a.Destroy();
+				if (a.bIsMonster && !BoothRule.Kept(a)) a.Destroy();     // (MAP11's company and arch-vile stay: boothtest.zs)
 		}
 
 		// Every portal line is authored with a valid dummy target so the
@@ -1784,6 +1784,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
+		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)

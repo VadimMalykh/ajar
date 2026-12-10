@@ -14,6 +14,25 @@
 //   5  the company alone: HALL LIVE, he does nothing for 120 s
 // Ids: frames 121 (x -72..-8) and 122 (x 8..72) in the test wall (face y 1024, portal lines y 1040), 190 the brass
 // frame; the booth's door tag 21, the company's shutter 22, the arch-vile's 23, the cell's door 24.
+//
+// MAP11 (tools/map_institute1.py; PLAN.md, "MAP11: the control booth (built 2026-12-10)") has the trial's hall moved
+// by (400, 1680): `org`. Everything here that names a place in the hall names it in the trial's coordinates (Pose,
+// Make, WalkTo, Go, the survey's geometry, the bot), and it is moved by `org` into the level; PoseW, WalkToW and GoW
+// take MAP11's own. Its modes (MAP=MAP11 MODE=n tools/smoke.sh, tools/smoke_MAP11_n.cfg):
+//   1  the walk (map11.zs, ByAppointmentScript) hands over in the hall: into the booth on foot, HALL LIVE by a real
+//      USE, the fight by the bot (the rocket launcher, its ammunition refilled as the trial's) until the hall is
+//      clear, RELEASE, out by the gate into the night room; then the walk hangs VIOLET in the brass frame
+//   2  the tour (map11.zs: not here)
+//   3  views (one at 50 + 70 n for n 0..8, then HALL LIVE and the slit at 10 and 30 s, the pens' shutter open, the
+//      gate open, the night room, the automap)
+//   4  the fight counted from the booth (ajar_booth_case as the trial's); 6 the same with RELEASE pulled at 10 s
+//   5  the company alone: HALL LIVE, he does nothing for 120 s (how they come out of the pens, and move)
+//   7  against the model: VIOLET hung in the archive, through it into the night room, the gate shut, back through
+//      it; no body onto the track (him with the booth open, flying and walking monsters)
+//   8  words and the door with locks 1 and 2: the gate's faces, the levers, a monster at that door with and without
+//      the hold, the hold stopping a raise of it, "The hall is clear."
+//   9  "Just visiting" (EXTRA="+skill 0"): the company's count, no arch-vile, the gate opens
+//  10  a save and a load in the fight (tools/smoke_MAP11_10.cfg, as HINGE's MODE 12)
 
 class BoothTestDone : Inventory
 {
@@ -24,6 +43,17 @@ class BoothTestDone : Inventory
 }
 
 // a missile as the test saw it, tic by tic
+// a point to trace from (MAP11: where his eye would be on a place of the bot's plan)
+class BoothProbe : Actor
+{
+	Default
+	{
+		Radius 1;
+		Height 1;
+		+NOBLOCKMAP +NOGRAVITY +NOINTERACTION +INVISIBLE
+	}
+}
+
 class BoothShot play
 {
 	Actor mo, firer;
@@ -59,13 +89,22 @@ class BoothTest : EventHandler
 	const HOME = 190;
 	const SHOOTZ = 36;           // his shot's height over his feet (half his height and the player's AttackZOffset, 8)
 	int tic, cur, tt, checks, fails, mode;
+	Vector2 org;                 // where the trial's (0, 0) is: MAP11 (400, 1680)
+	bool eleven;
 	AjarHandler h;
 	BoothRule r;
 	AjarDoor red;
 	Array<Actor> made, company;
 	string summary;
 
-	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "BOOTH"; }
+	bool Testing()
+	{
+		int m = CVar.GetCVar("ajar_autotest").GetInt();
+		if (!m) return false;
+		if (level.mapname ~== "BOOTH") return true;
+		return level.mapname ~== "MAP11" && m != 2;      // (MAP11's MODE 2 is its tour: map11.zs)
+	}
+	Vector2 Lo(Vector2 p) { return p - org; }
 	Array<int> cutStart, cutLen;
 	int segStart;
 	bool Seg(int n)
@@ -85,7 +124,12 @@ class BoothTest : EventHandler
 		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
 	}
 	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
-	void Done(string what) { Console.Printf("AJARTEST %sDone=1 checks=%d failed=%d", what, checks, fails); summary = what; }
+	void Done(string what)
+	{
+		Console.Printf("AJARTEST %sDone=1 checks=%d failed=%d", what, checks, fails);
+		summary = what;
+		if (eleven) CVar.FindCVar("ajar_done").SetInt(1);      // (MAP11's cfgs wait for it)
+	}
 
 	// --- places ---------------------------------------------------------------------------------------------------
 	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
@@ -95,11 +139,22 @@ class BoothTest : EventHandler
 	Vector2 Inward(int id) { Line l = L(id); Vector2 d = l.v2.p - l.v1.p; return (d.y, -d.x).Unit(); }
 	Vector2 Off(int id, double k) { return Mouth(id) + Inward(id) * k; }
 	double InAngle(int id) { Vector2 n = Inward(id); return VectorAngle(n.x, n.y); }
-	string RegionAt(Vector2 p)
+	string RegionAt(Vector2 w)
 	{
+		Vector2 p = w - org;
 		if (p.x >= BX1 && p.x <= BX2 && p.y >= BY1 && p.y <= BY2) return "booth";
 		if (p.x >= -NW && p.x <= NW && p.y > RAIL_Y && p.y <= 1100) return "track";
 		if (p.y >= 0 && p.y <= RAIL_Y && abs(p.x) <= HalfW(p.y)) return "hall";
+		if (eleven)
+		{
+			if (BoothRule.InPens(w) || (w.x >= 160 && w.x <= 176 && w.y >= 1680 && w.y <= 1872)) return "pens";
+			if (BoothRule.InCloset(w) || (w.x >= 624 && w.x <= 640 && w.y >= 1776 && w.y <= 1904)) return "closet";
+			if (w.x >= -264 && w.x <= 184 && w.y >= 2240 && w.y <= 2496) return "night";
+			if (w.x >= 0 && w.x <= 224 && w.y >= 2160 && w.y < 2240) return "passage";
+			if (w.x >= 656 && w.x <= 1360 && w.y >= 1312 && w.y <= 1760) return "archive";
+			if (w.x >= 384 && w.x <= 640 && w.y >= 640 && w.y < 1680) return "corridor";
+			return "?";
+		}
 		if (p.x >= -SW && p.x <= SW && p.y < 0) return "pens";
 		if (p.x > SW && p.x <= SW + 144 && p.y >= 96 && p.y <= 224) return "closet";
 		if (p.x >= -SW - 272 && p.x < -SW && p.y >= 224 && p.y <= 416) return "cell";
@@ -116,7 +171,8 @@ class BoothTest : EventHandler
 		if (a.player) return "the player";
 		return a.GetClassName();
 	}
-	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
+	void Pose(Actor mo, double x, double y, double ang, double pitch = 0) { PoseW(mo, x + org.x, y + org.y, ang, pitch); }
+	void PoseW(Actor mo, double x, double y, double ang, double pitch = 0)
 	{
 		mo.SetOrigin((x, y, FloorAt((x, y))), false);
 		mo.angle = ang;
@@ -141,7 +197,8 @@ class BoothTest : EventHandler
 	Vector2 walkGoal;
 	bool walking;
 	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; sideKey = s; }
-	void WalkTo(double x, double y) { walkGoal = (x, y); walking = true; }
+	void WalkTo(double x, double y) { walkGoal = (x, y) + org; walking = true; }
+	void WalkToW(double x, double y) { walkGoal = (x, y); walking = true; }
 	void Drive(Actor mo)
 	{
 		let pp = PlayerPawn(mo);
@@ -168,6 +225,8 @@ class BoothTest : EventHandler
 
 	Actor Make(class<Actor> cls, double x, double y, double ang = 0, double z = -1)
 	{
+		x += org.x;
+		y += org.y;
 		Actor a = Actor.Spawn(cls, (x, y, z >= 0 ? z : FloorAt((x, y))));
 		if (!a) return null;
 		a.angle = ang;
@@ -286,7 +345,7 @@ class BoothTest : EventHandler
 			if (!s.hit) { s.hit = e.Thing; s.hitDmg = e.Damage; }
 			s.hits++;
 		}
-		if ((mode == 4 || mode == 5) && fStart) FightHurt(e);
+		if ((mode == 4 || mode == 5 || (eleven && (mode == 1 || mode == 6))) && fStart) FightHurt(e);
 	}
 	void ClearHurt() { hurtThing.Clear(); hurtSrc.Clear(); hurtInf.Clear(); hurtDmg.Clear(); hurtTic.Clear(); hurtInfX.Clear(); hurtInfY.Clear(); }
 	int HurtCount(Actor a, out int dmg, out string by)
@@ -433,7 +492,14 @@ class BoothTest : EventHandler
 	}
 	int Bin(Actor a)
 	{
-		Vector2 p = a.pos.xy;
+		Vector2 p = Lo(a.pos.xy);
+		if (eleven)
+		{
+			string rg = Region(a);
+			if (rg == "pens") return 6;
+			if (rg == "closet") return 7;
+			if (rg != "hall" && rg != "booth") return 8;
+		}
 		double ax = abs(p.x), near = BX2 + a.radius + 24;
 		if (p.y < 0) return 6;
 		if (abs(p.x) > HalfW(p.y)) return 7;
@@ -458,6 +524,8 @@ class BoothTest : EventHandler
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			r = BoothRule.Get();
 			mode = CVar.GetCVar("ajar_autotest").GetInt();
+			eleven = level.mapname ~== "MAP11";
+			if (eleven) org = (400, 1680);
 			Obstacles();
 			Eyes();
 			let di = ThinkerIterator.Create("AjarDoor");
@@ -470,8 +538,19 @@ class BoothTest : EventHandler
 			}
 			for (int i = 0; i < r.company.Size(); i++) company.Push(r.company[i]);
 			if (r.vile) company.Push(r.vile);
-			mo.player.cheats |= (mode == 1 || mode == 3) ? CF_GODMODE : CF_BUDDHA;
-			if (mode == 1) mo.player.cheats |= CF_NOTARGET;
+			if (eleven)
+			{
+				// (MODE 1: the walk's own until it hands over; 3 views: god, unseen; 4, 5, 6 the fights: buddha)
+				if (mode == 3) mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+				else if (mode == 4 || mode == 5 || mode == 6) mo.player.cheats |= CF_BUDDHA;
+				else if (mode >= 7) mo.player.cheats |= CF_GODMODE;
+				if (mode >= 3) ClearOthers();
+			}
+			else
+			{
+				mo.player.cheats |= (mode == 1 || mode == 3) ? CF_GODMODE : CF_BUDDHA;
+				if (mode == 1) mo.player.cheats |= CF_NOTARGET;
+			}
 			Info("start " .. Where(mo) .. String.Format("; ORANGE leaves %d, hung %d (121 onto 122: %d); RED %d; %d in the pens, the arch-vile %d; the booth's door %.0f high",
 				pairs, hungPairs, LinkedTo(121, 122) && LinkedTo(122, 121), red != null, r.company.Size(), r.vile != null, DoorHeight(BoothRule.BOOTH_DOOR_TAG)));
 			if (mode == 2)
@@ -483,6 +562,19 @@ class BoothTest : EventHandler
 		}
 		Watch();
 		cur = 2;
+		if (eleven)
+		{
+			if (mode == 1) WalkFight(mo);
+			else if (mode == 3) Views11(mo);
+			else if (mode == 4 || mode == 6) TheFight(mo);
+			else if (mode == 5) Alone(mo);
+			else if (mode == 7) AgainstModel(mo);
+			else if (mode == 8) Words(mo);
+			else if (mode == 9) Visiting(mo);
+			else if (mode == 10) SaveLoad(mo);
+			if (mode != 4 && mode != 6 && !fighting) Drive(mo);
+			return;
+		}
 		if (mode == 1) Views(mo);
 		else if (mode == 2) Passes(mo);
 		else if (mode == 3) TheWalk(mo);
@@ -492,11 +584,25 @@ class BoothTest : EventHandler
 	}
 	bool LinkedTo(int id, int to) { Line l = L(id); Line d = l ? l.getPortalDestination() : null; return d && d.GetID(0) == to && !(l.flags & Line.ML_BLOCKING); }
 
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!e.IsSaveGame) return;
+		// a save loaded (MAP11 MODE 10): the handlers again, should their pointers not have come back with it
+		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!r) r = BoothRule.Get();
+	}
+
 	override void WorldUnloaded(WorldEvent e)
 	{
 		let mo = players[consoleplayer].mo;
-		if (!Testing() || !tic || (mo && mo.FindInventory("BoothTestDone"))) return;
-		if (mode == 3)
+		if (e.IsSaveGame || !Testing() || !tic || (mo && mo.FindInventory("BoothTestDone"))) return;
+		if (eleven && mode == 1)
+		{
+			Check("levelEnds", h.wayOutBuilt && handBack, String.Format("at tic %d, next %s", tic, e.NextMap));
+			Done("walk");
+			CVar.FindCVar("ajar_done").SetInt(1);
+		}
+		else if (mode == 3 && !eleven)
 		{
 			Check("levelEnds", h.wayOutBuilt, String.Format("at tic %d, next %s", tic, e.NextMap));
 			Done("walk");
@@ -511,7 +617,7 @@ class BoothTest : EventHandler
 	void View(Actor mo, int n, double x, double y, double ang, string what)
 	{
 		if (tic == 20 + 70 * n) { Pose(mo, x, y, ang); Info(String.Format("view %d: %s; at (%.0f,%.0f) facing %.0f", n, what, x, y, ang)); }
-		if (tic == 45 + 70 * n) Check(String.Format("view%d", n), (mo.pos.xy - (x, y)).Length() < 1, Where(mo) .. "; " .. SaidNow());
+		if (tic == 45 + 70 * n) Check(String.Format("view%d", n), (Lo(mo.pos.xy) - (x, y)).Length() < 1, Where(mo) .. "; " .. SaidNow());
 	}
 	bool Set(int n) { return tic == 10 + 70 * n; }
 	Array<Actor> still;
@@ -520,7 +626,7 @@ class BoothTest : EventHandler
 	void Sees(Actor mo, int n)
 	{
 		if (tic != 30 + 70 * n) return;
-		Vector2 eye = mo.pos.xy;
+		Vector2 eye = Lo(mo.pos.xy);
 		string geo = "", eng = "";
 		int ng = 0, ne = 0;
 		Array<Actor> hitBy;
@@ -534,7 +640,7 @@ class BoothTest : EventHandler
 		}
 		for (int i = 0; i < still.Size(); i++)
 		{
-			bool g = SurveySees(eye, still[i].pos.xy, still[i].radius);
+			bool g = SurveySees(eye, Lo(still[i].pos.xy), still[i].radius);
 			bool en = hitBy.Find(still[i]) < hitBy.Size();
 			if (g) { ng++; geo = geo .. " " .. stillName[i]; }
 			if (en) { ne++; eng = eng .. " " .. stillName[i]; }
@@ -589,7 +695,7 @@ class BoothTest : EventHandler
 			Check("liveLeverPulled", r.companyOpen && Said("HALL LIVE"), SaidNow());
 		}
 		if (tic == lv + 1) Pose(mo, 0, 752, 90);
-		if (tic > lv + 1 && tic < lv + 2200) { mo.SetOrigin((0, 752, mo.pos.z), false); mo.angle = 90; mo.pitch = 0; mo.vel.xy = (0, 0); }
+		if (tic > lv + 1 && tic < lv + 2200) { mo.SetOrigin((org.x, 752 + org.y, mo.pos.z), false); mo.angle = 90; mo.pitch = 0; mo.vel.xy = (0, 0); }
 		for (int k = 0; k < 3; k++)
 		{
 			static const int secs[] = { 10, 30, 60 };
@@ -1028,6 +1134,11 @@ class BoothTest : EventHandler
 	void Go(Actor mo, double x, double y, int n)
 	{
 		if (At()) WalkTo(x, y);
+		if (Seg(n) && tt == n - 1 && (Lo(mo.pos.xy) - (x, y)).Length() > 24) Check(String.Format("reached%.0f_%.0f", x, y), false, Where(mo));
+	}
+	void GoW(Actor mo, double x, double y, int n)
+	{
+		if (At()) WalkToW(x, y);
 		if (Seg(n) && tt == n - 1 && (mo.pos.xy - (x, y)).Length() > 24) Check(String.Format("reached%.0f_%.0f", x, y), false, Where(mo));
 	}
 	void Front(Actor mo, int id, double k, int n) { Vector2 p = Off(id, k); Go(mo, p.x, p.y, n); }
@@ -1182,7 +1293,7 @@ class BoothTest : EventHandler
 	bool HittableAnywhere(Actor a)
 	{
 		double ang;
-		for (int j = 0; j < eyeX.Size(); j++) if (Reach((eyeX[j], eyeY[j]), a.pos.xy, margin, ang)) return true;
+		for (int j = 0; j < eyeX.Size(); j++) if (Reach((eyeX[j], eyeY[j]), Lo(a.pos.xy), margin, ang)) return true;
 		return false;
 	}
 	// every 5 s: alive, hittable, where the others stand
@@ -1208,7 +1319,8 @@ class BoothTest : EventHandler
 			sampX[i] = a.pos.x;
 			sampY[i] = a.pos.y;
 			let s = AjarSense(a.FindInventory("AjarSense"));
-			if (s && s.via) { led++; if (abs(a.pos.x) < 160 && a.pos.y > RAIL_Y - 96) ledRail++; }
+			Vector2 lq = Lo(a.pos.xy);
+			if (s && s.via) { led++; if (abs(lq.x) < 160 && lq.y > RAIL_Y - 96) ledRail++; }
 		}
 		string un = "", all = "";
 		for (int b = 0; b < 9; b++)
@@ -1254,6 +1366,44 @@ class BoothTest : EventHandler
 		pp.player.cmd.forwardmove = 0;
 		pp.player.cmd.sidemove = 0;
 		if (tic < lockUntil) { mo.angle = lockAng; mo.pitch = 0; mo.vel.xy = (0, 0); return; }
+		// MAP11 MODE 6, the booth open: what has come into it or stands at its door first, straight at it
+		if (fReleased)
+		{
+			Actor nb = null;
+			double nd = 1e9;
+			for (int i = 0; i < company.Size(); i++)
+			{
+				Actor a = company[i];
+				if (!a || a.health <= 0) continue;
+				Vector2 q = Lo(a.pos.xy);
+				if (Region(a) != "booth" && !(q.x > -130 && q.x < -40 && q.y > 640 && q.y < 790)) continue;
+				double d = mo.Distance2D(a);
+				if (d < nd) { nd = d; nb = a; }
+			}
+			if (nb)
+			{
+				double ang = mo.AngleTo(nb);
+				FLineTraceData d;
+				mo.LineTrace(ang, 1024, 0, 0, SHOOTZ, 0, 0, d);
+				if (d.HitType == FLineTraceData.TRACE_HitActor && d.HitActor && d.HitActor.bIsMonster)
+				{
+					walking = false;
+					mo.vel.xy = (0, 0);
+					mo.angle = ang;
+					mo.pitch = 0;
+					pp.player.cmd.buttons = BT_ATTACK;
+					if (pp.player.ReadyWeapon && ((pp.player.WeaponState & WF_WEAPONREADY) || (fWeapon == 4 && tic - lastFire == 3)))
+					{
+						pp.FireWeapon(null);
+						lastFire = tic;
+						lockAng = ang;
+						lockUntil = tic + (fWeapon == 1 ? 4 : fWeapon == 3 ? 9 : 1);
+						closeShots++;
+					}
+					return;
+				}
+			}
+		}
 		// what can be hit from here: the arch-vile first, else the least turn
 		Actor best = null;
 		double bestAng = 0, bestTurn = 1e9;
@@ -1262,7 +1412,7 @@ class BoothTest : EventHandler
 			Actor a = company[i];
 			if (!a || a.health <= 0 || Region(a) == "pens" || Region(a) == "closet") continue;
 			double ang;
-			if (!Reach(mo.pos.xy, a.pos.xy, margin, ang)) continue;
+			if (!Reach(Lo(mo.pos.xy), Lo(a.pos.xy), margin, ang)) continue;
 			double turn = abs(Actor.DeltaAngle(mo.angle, ang)) - (a is "Archvile" ? 1000 : 0);
 			if (turn < bestTurn)
 			{
@@ -1298,14 +1448,14 @@ class BoothTest : EventHandler
 		int bj = -1;
 		for (int j = 0; j < eyeX.Size(); j++)
 		{
-			double dd = (mo.pos.xy - (eyeX[j], eyeY[j])).Length();
+			double dd = (Lo(mo.pos.xy) - (eyeX[j], eyeY[j])).Length();
 			if (dd >= bd || dd < 4) continue;
 			for (int i = 0; i < company.Size(); i++)
 			{
 				Actor a = company[i];
 				double ang;
 				if (!a || a.health <= 0) continue;
-				if (Reach((eyeX[j], eyeY[j]), a.pos.xy, margin, ang)) { bd = dd; bj = j; break; }
+				if (Reach((eyeX[j], eyeY[j]), Lo(a.pos.xy), margin, ang)) { bd = dd; bj = j; break; }
 			}
 		}
 		if (bj >= 0) { WalkTo(eyeX[bj], eyeY[bj]); fWalkTics++; Drive(mo); }
@@ -1337,10 +1487,12 @@ class BoothTest : EventHandler
 		{
 			if (!fEnd)
 			{
+				if (eleven && mode == 6 && !fReleased && tic - fStart >= 350) Release(mo);
 				Bot(mo);
 				if (r.vileOpen && !vileOpenAt) vileOpenAt = tic;
 				if (r.cellOpen) fEnd = tic;
 				if (tic - lastSample >= 175) { lastSample = tic; Sample(mo, true); }
+				if (eleven) { TrackWatch(); StallWatch(mo); }
 			}
 			if (fEnd || tt == 8399) { cutStart.Push(segStart); cutLen.Push(tt + 1); FightReport(mo); }
 		}
@@ -1359,6 +1511,7 @@ class BoothTest : EventHandler
 			fWeapon, fRun, fEnd != 0, secs, alive, fPulls, fHits, fKills, fKillsByHim, onHim, g ? g.stopped : 0, g ? g.stoppedDmg : 0, g ? g.blasts : 0, g ? g.blastsDmg : 0, g ? g.claws : 0, g ? g.clawsDmg : 0, g ? g.touches : 0, g ? g.touchesDmg : 0, fSelf, fSelfEvents,
 			vileOpenAt ? (vileOpenAt - fStart) / 35. : -1., vileDiedAt && vileOpenAt ? (vileDiedAt - vileOpenAt) / 35. : -1., vileRaised, vileOnHim, vileOnHimDmg, fWaitTics, fWalkTics);
 		Info("his damage by cause: " .. causes);
+		if (eleven) Fight11Report(mo);
 		LeftAlive(mo);
 		Done("fight");
 	}
@@ -1376,6 +1529,7 @@ class BoothTest : EventHandler
 				a.GetClassName(), a.pos.x, a.pos.y, BinName(Bin(a)), a.health, a.target ? a.target.GetClassName() : 'none', a.CheckSight(mo),
 				stillSince[i] ? (tic - stillSince[i]) / 35 : 0, a.InStateSequence(a.CurState, a.SpawnState), HittableAnywhere(a),
 				z, a.height, SHOOTZ, z > SHOOTZ ? "passes under" : z + a.height < SHOOTZ ? "passes over" : "meets"));
+			if (eleven) Info(PitchReach(mo, a));
 		}
 	}
 	void Alone(Actor mo)
@@ -1396,6 +1550,514 @@ class BoothTest : EventHandler
 				Info("his damage by cause: " .. causes);
 				LeftAlive(mo);
 				Done("alone");
+			}
+		}
+	}
+
+	// ================================================================================================================
+	// MAP11 (eleven, org (400, 1680)): the control booth in the experiment hall
+	// ================================================================================================================
+	bool fighting, fReleased, handBack, flipChanged, flipCompared;
+	int handTic, releasedAt, closeShots, onTrack, onTrackFirst, lastStallInfo, loadedAt;
+	double trackMaxY;
+	string onTrackWho;
+
+	// the level's other monsters and its ambushers away: the tests are the hall's
+	void ClearOthers()
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		int n = 0, amb = 0;
+		while (a = Actor(it.Next()))
+		{
+			if (a is "AjarAmbush") { a.Destroy(); amb++; continue; }
+			if (!a.bIsMonster || company.Find(a) < company.Size()) continue;
+			a.ClearCounters();
+			a.Destroy();
+			n++;
+		}
+		Info(String.Format("MAP11: the level's other %d monsters and %d ambushers cleared; the company %d, the arch-vile %d", n, amb, r.company.Size(), r.vile != null));
+	}
+	void KillAll(Actor mo)
+	{
+		for (int i = 0; i < company.Size(); i++) Kill(company[i], mo);
+	}
+	int Kinds(out string list)
+	{
+		Array<string> names;
+		Array<int> counts;
+		for (int i = 0; i < r.company.Size(); i++)
+		{
+			if (!r.company[i]) continue;
+			string c = r.company[i].GetClassName();
+			int k = names.Find(c);
+			if (k == names.Size()) { names.Push(c); counts.Push(0); }
+			counts[k]++;
+		}
+		list = "";
+		for (int k = 0; k < names.Size(); k++) list = list .. String.Format("%s%s %d", k ? ", " : "", names[k], counts[k]);
+		return r.company.Size();
+	}
+	Line LineById(int id) { let li = level.CreateLineIdIterator(id); int i = li.Next(); if (i < 0) return null; return level.lines[i]; }
+	bool MonstersUse(int id) { Line l = LineById(id); return l && (l.activation & SPAC_MUse); }
+
+	// --- the fight's watch: nobody on the track; a stall (the bot not firing for 10 s) told once a 10 s -----------
+	void TrackWatch()
+	{
+		for (int i = 0; i < company.Size(); i++)
+		{
+			Actor a = company[i];
+			if (!a || a.health <= 0) continue;
+			Vector2 q = Lo(a.pos.xy);
+			if (q.y + a.radius > trackMaxY && Region(a) == "hall") trackMaxY = q.y + a.radius;
+			if (Region(a) == "track")
+			{
+				if (!onTrack) { onTrackFirst = tic; onTrackWho = Where(a) .. " " .. a.GetClassName(); }
+				onTrack++;
+			}
+		}
+	}
+	void StallWatch(Actor mo)
+	{
+		if (tic - lastFire < 350 || tic - lastStallInfo < 350 || LiveCount() == 0 || tic - fStart < 350) return;
+		lastStallInfo = tic;
+		Info(String.Format("stall: the bot has not fired for %.1f s, %d alive:", (tic - lastFire) / 35., LiveCount()));
+		for (int i = 0; i < company.Size(); i++)
+		{
+			Actor a = company[i];
+			if (!a || a.health <= 0) continue;
+			Info(String.Format("  %s at (%.1f,%.1f) z %.0f over its floor, in %s (%s), health %d, its target %s, it sees him %d, he sees it %d, hittable by the plan %d; %s",
+				a.GetClassName(), a.pos.x, a.pos.y, a.pos.z - a.floorz, Region(a), BinName(Bin(a)), a.health, a.target ? a.target.GetClassName() : 'none',
+				a.CheckSight(mo), mo.CheckSight(a), HittableAnywhere(a), PitchReach(mo, a)));
+		}
+	}
+	// could a shot through the pair reach it, level or aimed up or down? From every eye place: the plan's heading, then
+	// a trace at pitch 0 and at the pitch to its middle over the path through the pair (the portals keep the height)
+	string PitchReach(Actor mo, Actor a)
+	{
+		int plan = 0, level0 = 0, pitched = 0;
+		double bestPitch = 0;
+		Vector2 q = Lo(a.pos.xy);
+		for (int j = 0; j < eyeX.Size(); j++)
+		{
+			double ang;
+			Vector2 eye = (eyeX[j], eyeY[j]);
+			if (!Reach(eye, q, margin, ang)) continue;
+			plan++;
+			Vector2 img = (-q.x, 2 * PORTAL_Y - q.y);
+			double len = (img - eye).Length();
+			double eyeZ = mo.floorz + SHOOTZ;
+			double dz = (a.pos.z + a.height / 2) - eyeZ;
+			double pitch = -atan2(dz, len);
+			let probe = Actor.Spawn("BoothProbe", (eye.x + org.x, eye.y + org.y, mo.floorz));
+			if (!probe) continue;
+			FLineTraceData d;
+			probe.LineTrace(ang, 4096, 0, 0, SHOOTZ, 0, 0, d);
+			if (d.HitType == FLineTraceData.TRACE_HitActor && d.HitActor == a) level0++;
+			probe.LineTrace(ang, 4096, pitch, 0, SHOOTZ, 0, 0, d);
+			if (d.HitType == FLineTraceData.TRACE_HitActor && d.HitActor == a) { pitched++; bestPitch = pitch; }
+			probe.Destroy();
+		}
+		return String.Format("through the pair: %d eye places by the plan, a level trace meets it from %d, one aimed at its middle from %d (pitch %.1f)", plan, level0, pitched, bestPitch);
+	}
+	void Release(Actor mo)
+	{
+		fReleased = true;
+		releasedAt = tic;
+		Pose(mo, -24, 708, 270);
+		PressUse(mo);
+		walking = false;
+		lockUntil = 0;
+		Info(String.Format("RELEASE pulled at %.1f s: %s; %d alive", (tic - fStart) / 35., SaidNow(), LiveCount()));
+	}
+	void Fight11Report(Actor mo)
+	{
+		Console.Printf("AJARTEST fight11 weapon=%d run=%d mode=%d onTrack=%d trackMaxY=%.1f releasedAt=%.1f closeShots=%d gateOpen=%d held=%d entryStops=%d entry=%.0f health=%d",
+			fWeapon, fRun, mode, onTrack, trackMaxY, fReleased ? (releasedAt - fStart) / 35. : -1., closeShots, r.cellOpen, r.held, r.entryStops, DoorHeight(BoothRule.ENTRY_TAG), mo.health);
+		if (onTrack) Info("first on the track: " .. onTrackWho);
+		int nOut = 0;
+		for (int i = 0; i < company.Size(); i++) if (company[i] && company[i].health > 0 && Region(company[i]) != "hall" && Region(company[i]) != "booth" && Region(company[i]) != "pens" && Region(company[i]) != "closet") nOut++;
+		Info(String.Format("alive outside the hall, the booth, the pens and the closet: %d", nOut));
+	}
+
+	// === MAP11 MODE 1: the walk's fight (the walk, map11.zs, hands over in the hall and waits) =========================
+	void WalkFight(Actor mo)
+	{
+		if (!handTic)
+		{
+			if (!h || h.b11Phase != 1) return;
+			handTic = tic;
+			Info("the walk hands over: " .. Where(mo) .. String.Format("; he has: shotgun %d, chaingun %d, rocket launcher %d (rockets %d), plasma rifle %d (cells %d), super shotgun %d",
+				mo.CountInv("Shotgun"), mo.CountInv("Chaingun"), mo.CountInv("RocketLauncher"), mo.CountInv("RocketAmmo"), mo.CountInv("PlasmaRifle"), mo.CountInv("Cell"), mo.CountInv("SuperShotgun")));
+		}
+		cur = handTic;
+		if (At()) Check("handedOverInTheHall", Region(mo) == "hall", Where(mo));
+		Go(mo, -112, 200, 140);
+		Go(mo, -112, 600, 160);
+		Go(mo, -96, 720, 60);
+		Go(mo, -20, 720, 60);
+		if (At()) Check("inTheBooth", Region(mo) == "booth" && DoorHeight(BoothRule.BOOTH_DOOR_TAG) > 100, Where(mo) .. String.Format("; the door %.0f high; picked up by the door: rockets %d, cells %d, armour %d",
+			DoorHeight(BoothRule.BOOTH_DOOR_TAG), mo.CountInv("RocketAmmo"), mo.CountInv("Cell"), mo.player.mo.CountInv("BasicArmor")));
+		Go(mo, 24, 708, 40);
+		Use(mo, 270);
+		if (Seg(50) && tt == 49)
+			Check("hallLive", r.companyOpen && r.sealed && r.held && DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1 && DoorHeight(BoothRule.COMPANY_TAG) > 100 && DoorHeight(BoothRule.ENTRY_TAG) < 1
+				&& !MonstersUse(BoothRule.ENTRY_LINE) && Said("HALL LIVE. The booth is sealed.") && Awake(mo) == r.company.Size(),
+				String.Format("the booth's door %.0f high, the shutter %.0f, the door with locks 1 and 2 %.0f (monsters may use it %d); %d of %d awake; %s", DoorHeight(BoothRule.BOOTH_DOOR_TAG),
+				DoorHeight(BoothRule.COMPANY_TAG), DoorHeight(BoothRule.ENTRY_TAG), MonstersUse(BoothRule.ENTRY_LINE), Awake(mo), r.company.Size(), SaidNow()));
+		if (At())
+		{
+			// the trial's bot, with the rocket launcher (its ammunition refilled every second, as the trial's)
+			if (!mo.CountInv("RocketLauncher")) mo.GiveInventory("RocketLauncher", 1);
+			mo.GiveInventory("RocketAmmo", 50);
+			mo.A_SelectWeapon("RocketLauncher");
+			fWeapon = 3;
+			margin = 12;
+			for (int i = 0; i < company.Size(); i++) { lastBy.Push(null); sampX.Push(company[i] ? company[i].pos.x : 0); sampY.Push(company[i] ? company[i].pos.y : 0); stillSince.Push(0); }
+			mo.player.cheats |= CF_BUDDHA;
+			fStart = tic;
+			lastSample = tic;
+			fighting = true;
+		}
+		if (Seg(40)) Refill(mo);       // (the rocket launcher comes up)
+		if (Seg(8400))
+		{
+			if (!fEnd)
+			{
+				Bot(mo);
+				if (r.vileOpen && !vileOpenAt) vileOpenAt = tic;
+				if (r.cellOpen) fEnd = tic;
+				if (tic - lastSample >= 175) { lastSample = tic; Sample(mo, true); }
+				TrackWatch();
+				StallWatch(mo);
+			}
+			if (fEnd || tt == 8399)
+			{
+				cutStart.Push(segStart);
+				cutLen.Push(tt + 1);
+				fighting = false;
+				walking = false;
+				Keys();
+				mo.player.cheats &= ~CF_BUDDHA;
+				int alive = LiveCount();
+				string causes = "";
+				int onHim = 0;
+				for (int i = 0; i < himCause.Size(); i++) { causes = causes .. String.Format("%s%s %d (%d)", causes != "" ? "; " : "", himCause[i], himCauseDmg[i], himCauseN[i]); onHim += himCauseDmg[i]; }
+				Console.Printf("AJARTEST walkfight seconds=%.1f alive=%d pulls=%d hits=%d kills=%d killsByHim=%d onHim=%d vileRaised=%d onTrack=%d", (tic - fStart) / 35., alive, fPulls, fHits, fKills, fKillsByHim, onHim, vileRaised, onTrack);
+				Info("his damage by cause: " .. causes);
+				LeftAlive(mo);
+				Check("hallClear", r.cellOpen && alive == 0 && Said("The hall is clear. The night room is open.") && !r.held && MonstersUse(BoothRule.ENTRY_LINE),
+					String.Format("%d alive; %s; the door with locks 1 and 2 held %d", alive, SaidNow(), r.held));
+				if (!r.cellOpen) { KillAll(mo); Kill(r.vile, mo); Info("(the rest killed by the script, to go on)"); }
+			}
+		}
+		Go(mo, -24, 708, 40);
+		Use(mo, 270);
+		if (Seg(40) && tt == 39) Check("releaseAndGateOpen", DoorHeight(BoothRule.BOOTH_DOOR_TAG) > 100 && DoorHeight(BoothRule.CELL_TAG) > 100, String.Format("the booth's door %.0f high, the gate %.0f", DoorHeight(BoothRule.BOOTH_DOOR_TAG), DoorHeight(BoothRule.CELL_TAG)));
+		Go(mo, -20, 720, 40);
+		Go(mo, -96, 720, 40);
+		Go(mo, -112, 600, 60);
+		Go(mo, -130, 512, 60);
+		GoW(mo, 150, 2192, 80);
+		GoW(mo, 32, 2192, 70);
+		GoW(mo, 32, 2300, 60);
+		if (At()) Check("throughTheGateIntoTheNightRoom", Region(mo) == "night", Where(mo));
+		GoW(mo, 60, 2368, 50);
+		if (At()) { handBack = true; h.b11Phase = 2; Info("handed back to the walk: " .. Where(mo)); }
+	}
+
+	// === MAP11 MODE 3: views ===========================================================================================
+	const LV11 = 640;            // 10 + 70 x 9: HALL LIVE
+	void Views11(Actor mo)
+	{
+		View(mo, 0, 112, 24, 110, "the hall as he enters it, from the door with locks 1 and 2: the machine, the aisles, the step");
+		View(mo, 1, -150, 470, 70, "the booth from the west aisle: its door open, the board on the machine's face, the supplies");
+		View(mo, 2, -120, 608, 0, "the board by the booth's door: TEST SEQUENCE");
+		View(mo, 3, 0, 744, 270, "in the booth: the levers RELEASE (west) and HALL LIVE (east)");
+		View(mo, 4, 0, 752, 90, "from the slit at rest: the pair, the hall behind him in the leaves");
+		View(mo, 5, 150, 560, 135, "the booth from the east aisle: CONTROL BOOTH over its glass");
+		View(mo, 6, -40, 150, 190, "the pens' shutter, shut");
+		if (tic == 45 + 70 * 6) Check("shutterShutForView", DoorHeight(BoothRule.COMPANY_TAG) < 1, String.Format("%.0f high", DoorHeight(BoothRule.COMPANY_TAG)));
+		View(mo, 7, -90, 512, 180, "the gate to the night room, shut, NIGHT ROOM over it");
+		if (tic == 45 + 70 * 7) Check("gateShutForView", DoorHeight(BoothRule.CELL_TAG) < 1, String.Format("%.0f high", DoorHeight(BoothRule.CELL_TAG)));
+		View(mo, 8, 0, 880, 90, "the pair from the track: ORANGE in 121 and 122, TEST WALL over them");
+		if (tic == LV11)
+		{
+			mo.player.cheats &= ~(CF_GODMODE | CF_NOTARGET);
+			mo.player.cheats |= CF_BUDDHA;
+			Pose(mo, 24, 708, 270);
+			PressUse(mo);
+			Check("liveLeverPulled", r.companyOpen && Said("HALL LIVE"), SaidNow());
+		}
+		if (tic == LV11 + 1) Pose(mo, 0, 752, 90);
+		if (tic > LV11 + 1 && tic < LV11 + 1080) { mo.SetOrigin((org.x, 752 + org.y, mo.pos.z), false); mo.angle = 90; mo.pitch = 0; mo.vel.xy = (0, 0); }
+		for (int k = 0; k < 2; k++)
+		{
+			int sec = k ? 30 : 10;
+			if (tic == LV11 + 35 * sec - 5)
+			{
+				int alive = 0, hall = 0, pens = 0;
+				for (int i = 0; i < company.Size(); i++) if (company[i] && company[i].health > 0) { alive++; if (Region(company[i]) == "hall") hall++; if (Region(company[i]) == "pens") pens++; }
+				Info(String.Format("live view %d s after HALL LIVE: from the slit at x 0; %d alive, %d in the hall, %d still in the pens; his health %d", sec, alive, hall, pens, mo.health));
+			}
+		}
+		if (tic == LV11 + 1085)
+		{
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			Pose(mo, -40, 150, 190);
+			Info("view: the pens' shutter open, 31 s after HALL LIVE; at (-40,150) facing 190 (MAP11 (360,1830))");
+		}
+		if (tic == LV11 + 1100) Check("shutterOpenForView", DoorHeight(BoothRule.COMPANY_TAG) > 100, String.Format("%.0f high", DoorHeight(BoothRule.COMPANY_TAG)));
+		if (tic == LV11 + 1120) { KillAll(mo); Kill(r.vile, mo); }
+		if (tic == LV11 + 1190) { Pose(mo, -90, 512, 180); Info("view: the gate open (the hall clear)"); }
+		if (tic == LV11 + 1205) Check("gateOpenForView", r.cellOpen && DoorHeight(BoothRule.CELL_TAG) > 100 && Said("The hall is clear. The night room is open."), String.Format("%.0f high; %s", DoorHeight(BoothRule.CELL_TAG), SaidNow()));
+		if (tic == LV11 + 1260) { PoseW(mo, -150, 2368, 0); Info("view: the night room from its west end: the brass frame at its east end, the neck to the passage on the right"); }
+		if (tic == LV11 + 1275) Check("nightRoomForView", Region(mo) == "night", Where(mo));
+		if (tic == LV11 + 1300) { mo.GiveInventory("Allmap", 1); Pose(mo, 0, 200, 90); Info("view: the automap"); }
+		if (tic == LV11 + 1380) { Done("views"); CVar.FindCVar("ajar_done").SetInt(1); }
+	}
+
+	// === MAP11 MODE 7: against the model ===============================================================================
+	AjarDoor violet;
+	void RailBody11(Actor mo, string cls, Vector2 at, Vector2 him, string name)
+	{
+		if (At())
+		{
+			ClearMade();
+			Pose(mo, him.x, him.y, 270);
+			mo.player.cheats &= ~CF_NOTARGET;
+			mon = Make(cls, at.x, at.y, 90);
+			mon.target = mo;
+			mon.SetState(mon.SeeState);
+			maxY = -1e9;
+		}
+		if (Seg(700))
+		{
+			Pose(mo, him.x, him.y, 270);
+			if (mon) maxY = max(maxY, mon.pos.y - org.y + mon.radius);
+			if (tt == 699)
+			{
+				Check("noBodyOnTheTrack" .. name, maxY <= RAIL_Y + 1, String.Format("%s from (%.0f,%.0f), him at (%.0f,%.0f) on the track: its far edge got to y %.1f (the rail and the slit's south line at %d); now %s, it sees him %d",
+					cls, at.x, at.y, him.x, him.y, maxY, RAIL_Y, Where(mon), mon && mon.CheckSight(mo)));
+				mo.player.cheats |= CF_NOTARGET;
+			}
+		}
+	}
+	void HimAt(Actor mo, string name, double x, double y)
+	{
+		if (At()) Pose(mo, x, y, 90);
+		if (Seg(105))
+		{
+			Keys(WALKKEY);
+			mo.angle = 90;
+			if (tt == 0) maxY = -1e9;
+			maxY = max(maxY, mo.pos.y - org.y);
+			if (tt == 104)
+			{
+				Keys();
+				Check("railStopsHim" .. name, maxY <= RAIL_Y - mo.radius + 1, String.Format("from (%.0f,%.0f) north for 3 s: his middle got to y %.1f (the rail at %d, his radius %.0f); %s", x, y, maxY, RAIL_Y, mo.radius, Where(mo)));
+			}
+		}
+	}
+	void AgainstModel(Actor mo)
+	{
+		if (At())
+		{
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next())) if (d.args[1] == 5) violet = d;
+			mo.player.cheats |= CF_NOTARGET;
+			PoseW(mo, 1320, 1532, 0);
+			h.Take(mo, 5);
+		}
+		if (Seg(10) && tt == 9) h.FindFrame(106).Activate(mo);
+		if (Seg(20) && tt == 19) Check("violetHungInTheArchive", violet && violet.frame == F(106) && !h.carried, Where(mo) .. "; " .. SaidNow());
+		Ahead(mo, 0, 60);
+		if (At()) Check("throughVioletIntoTheNightRoom", Region(mo) == "night", Where(mo));
+		GoW(mo, 32, 2368, 140);
+		GoW(mo, 32, 2260, 60);
+		GoW(mo, 32, 2192, 40);
+		GoW(mo, 170, 2192, 80);
+		Ahead(mo, 0, 40);
+		if (At()) Check("theGateStopsHim", mo.pos.x < 208 - 15 && DoorHeight(BoothRule.CELL_TAG) < 1, Where(mo) .. String.Format("; the gate %.0f high", DoorHeight(BoothRule.CELL_TAG)));
+		if (At()) h.said = "";
+		Use(mo, 0);
+		if (Seg(5) && tt == 4) Check("gateNoHandleFromThePassage", Said("No handle. It opens when the test hall is clear."), SaidNow());
+		GoW(mo, 32, 2192, 80);
+		GoW(mo, 32, 2300, 60);
+		GoW(mo, -150, 2368, 110);
+		Ahead(mo, 180, 60);
+		if (At()) Check("backThroughVioletInTheArchive", Region(mo) == "archive" && violet.frame == F(106), Where(mo));
+		// b. no body onto the track: him (the booth open), then monsters driven at the rail and the slit by him on the track
+		if (At()) r.Lever(2, mo);
+		HimAt(mo, "WestAisle", -120, 700);
+		HimAt(mo, "WestEnd", -158, 700);
+		HimAt(mo, "WestBoothCorner", -66, 700);
+		HimAt(mo, "EastAisle", 120, 700);
+		HimAt(mo, "EastEnd", 158, 700);
+		HimAt(mo, "EastBoothCorner", 66, 700);
+		HimAt(mo, "Slit", 0, 720);
+		HimAt(mo, "SlitWest", -16, 720);
+		HimAt(mo, "SlitEast", 16, 720);
+		RailBody11(mo, "Cacodemon", (-120, 600), (-120, 900), "Cacodemon");
+		RailBody11(mo, "LostSoul", (-120, 600), (-120, 900), "LostSoul");
+		RailBody11(mo, "Demon", (-120, 600), (-120, 900), "Demon");
+		RailBody11(mo, "DoomImp", (120, 600), (120, 900), "Imp");
+		RailBody11(mo, "DoomImp", (0, 700), (0, 900), "ImpInTheBooth");
+		RailBody11(mo, "LostSoul", (0, 700), (0, 900), "LostSoulInTheBooth");
+		RailBody11(mo, "Demon", (-110, 720), (0, 900), "DemonAtTheBoothsDoor");
+		if (At()) { ClearMade(); Done("model"); CVar.FindCVar("ajar_done").SetInt(1); }
+	}
+
+	// === MAP11 MODE 8: words, and the door with locks 1 and 2 ===============================================================
+	int entryMax, demonOut, openedAt, shutAgainAt;
+	void DoorCase(Actor mo, string name, bool hold, bool wantOpen)
+	{
+		if (At())
+		{
+			ClearMade();
+			r.sealed = hold;
+			PoseW(mo, 512, 1590, 90);
+			mo.player.cheats &= ~CF_NOTARGET;
+			mon = Make("Demon", 112, 64, 270);
+			mon.target = mo;
+			mon.SetState(mon.SeeState);
+			entryMax = 0;
+			demonOut = 0;
+			openedAt = shutAgainAt = 0;
+		}
+		if (Seg(800))
+		{
+			PoseW(mo, 512, 1590, 90);
+			double ht = DoorHeight(BoothRule.ENTRY_TAG);
+			entryMax = max(entryMax, int(ht));
+			if (ht > 50 && !openedAt) openedAt = tt;
+			if (openedAt && !demonOut && mon && mon.pos.y < 1664) demonOut = tt;
+			if (demonOut && mon) { mon.ClearCounters(); mon.Destroy(); }    // (out: gone, so that the door may shut again)
+			if (openedAt && ht < 1 && !shutAgainAt) shutAgainAt = tt;
+			if (tt == 799)
+			{
+				string info = String.Format("him in the corridor behind it, a demon in the hall after him: held %d (monsters may use its face %d); the door's highest %d, open at tic %d, the demon through at %d, shut again by itself at %d (%.1f s after it opened)",
+					r.held, MonstersUse(BoothRule.ENTRY_LINE), entryMax, openedAt, demonOut, shutAgainAt, shutAgainAt ? (shutAgainAt - openedAt) / 35. : -1.);
+				Check(name, wantOpen ? (openedAt > 0 && demonOut > 0) : (entryMax < 1 && !demonOut), info);
+				ClearMade();
+				mo.player.cheats |= CF_NOTARGET;
+			}
+		}
+	}
+	void Words(Actor mo)
+	{
+		if (At()) { mo.player.cheats |= CF_NOTARGET; Pose(mo, -150, 512, 180); h.said = ""; }
+		Use(mo, 180);
+		if (Seg(5) && tt == 4) Check("gateNoHandleFromTheHall", Said("No handle. It opens when the test hall is clear.") && DoorHeight(BoothRule.CELL_TAG) < 1, SaidNow());
+		if (At()) { PoseW(mo, 180, 2192, 0); h.said = ""; }
+		Use(mo, 0);
+		if (Seg(5) && tt == 4) Check("gateNoHandleFromThePassage", Said("No handle. It opens when the test hall is clear."), SaidNow());
+		// the door with locks 1 and 2: not held, a monster opens it from the hall and it shuts by itself; held, it does not
+		DoorCase(mo, "monsterOpensTheDoorNotHeld", false, true);
+		if (Seg(200)) { }
+		DoorCase(mo, "heldDoorKeepsTheMonsterIn", true, false);
+		// a raise of it still going (his own, on his way in) is stopped by the hold and the door shut
+		if (At())
+		{
+			r.sealed = false;
+			mo.GiveInventory("AjarKey1", 1);
+			mo.GiveInventory("AjarKey2", 1);
+		}
+		if (Seg(10)) { }
+		if (At()) { PoseW(mo, 512, 1630, 90); L(301).Activate(mo, 0, SPAC_Use); }
+		if (Seg(12) && tt == 11) { Info(String.Format("he opened it: %.0f high, moving %d", DoorHeight(BoothRule.ENTRY_TAG), Tagged(BoothRule.ENTRY_TAG).ceilingdata != null)); r.sealed = true; stopped0 = r.entryStops; }
+		if (Seg(70) && tt == 69) Check("holdStopsARaise", DoorHeight(BoothRule.ENTRY_TAG) < 1 && r.entryStops > stopped0 && r.held, String.Format("the door %.0f high, raises stopped %d", DoorHeight(BoothRule.ENTRY_TAG), r.entryStops - stopped0));
+		if (At()) { r.sealed = false; }
+		if (Seg(10) && tt == 9) Check("releasedDoorFreeAgain", !r.held && MonstersUse(BoothRule.ENTRY_LINE), String.Format("held %d, monsters may use it %d", r.held, MonstersUse(BoothRule.ENTRY_LINE)));
+		// the levers, by real presses
+		if (At()) { Pose(mo, 24, 708, 270); h.said = ""; }
+		Use(mo, 270);
+		if (Seg(50) && tt == 49) Check("leverHallLive", Said("HALL LIVE. The booth is sealed.") && r.sealed && r.held && DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1 && !MonstersUse(BoothRule.ENTRY_LINE), SaidNow());
+		if (At()) Pose(mo, -24, 708, 270);
+		Use(mo, 270);
+		if (Seg(40) && tt == 39) Check("leverRelease", Said("The booth is open.") && !r.sealed && !r.held && DoorHeight(BoothRule.BOOTH_DOOR_TAG) > 100 && MonstersUse(BoothRule.ENTRY_LINE), SaidNow());
+		if (At()) Pose(mo, 24, 708, 270);
+		Use(mo, 270);
+		if (Seg(50) && tt == 49) Check("leverHallLiveAgain", r.held && DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1, SaidNow());
+		// the hall clear
+		if (At()) { KillAll(mo); Kill(r.vile, mo); }
+		if (Seg(60) && tt == 59) Check("hallClearWords", Said("The hall is clear. The night room is open.") && r.cellOpen && DoorHeight(BoothRule.CELL_TAG) > 100 && !r.held && MonstersUse(BoothRule.ENTRY_LINE),
+			String.Format("the gate %.0f high, held %d; %s", DoorHeight(BoothRule.CELL_TAG), r.held, SaidNow()));
+		if (At()) { Pose(mo, -24, 708, 270); PressUse(mo); }
+		if (Seg(40)) { }
+		if (At()) { Pose(mo, -150, 512, 180); h.said = ""; }
+		Use(mo, 180);
+		if (Seg(5) && tt == 4) Check("openGateSaysNothing", h.said == "", SaidNow());
+		if (At()) { Done("words"); CVar.FindCVar("ajar_done").SetInt(1); }
+	}
+
+	// === MAP11 MODE 9: "Just visiting" ===================================================================================
+	void Visiting(Actor mo)
+	{
+		if (At())
+		{
+			string list;
+			int n = Kinds(list);
+			Info(String.Format("skill %d: the company %d (%s); the arch-vile %d", CVar.GetCVar("skill").GetInt(), n, list, r.vile != null));
+			Check("visitingCompany", n >= 11 && n <= 15 && !r.vile, String.Format("%d, the arch-vile %d", n, r.vile != null));
+			Pose(mo, 24, 708, 270);
+			PressUse(mo);
+		}
+		if (Seg(60) && tt == 59) Check("visitingHallLive", r.companyOpen && r.held && Said("HALL LIVE"), SaidNow());
+		if (Seg(175)) { }
+		if (At()) KillAll(mo);
+		if (Seg(70) && tt == 69) Check("visitingGateOpens", r.cellOpen && DoorHeight(BoothRule.CELL_TAG) > 100 && Said("The hall is clear. The night room is open.") && !r.vileOpen && DoorHeight(BoothRule.VILE_TAG) < 1,
+			String.Format("the gate %.0f high, the closet's shutter %.0f; %s", DoorHeight(BoothRule.CELL_TAG), DoorHeight(BoothRule.VILE_TAG), SaidNow()));
+		if (At()) { Done("visiting"); CVar.FindCVar("ajar_done").SetInt(1); }
+	}
+
+	// === MAP11 MODE 10: a save and a load in the fight (tools/smoke_MAP11_10.cfg: as HINGE's MODE 12) =====================
+	string HallState()
+	{
+		Line l = LineById(BoothRule.ENTRY_LINE);
+		return String.Format("live %d sealed %d held %d vileOpen %d gate %d alive %d of %d vile %d booth door %.0f entry %.0f monstersUse %d",
+			r.companyOpen, r.sealed, r.held, r.vileOpen, r.cellOpen, r.alive, r.company.Size(), r.vile && r.vile.health > 0, DoorHeight(BoothRule.BOOTH_DOOR_TAG), DoorHeight(BoothRule.ENTRY_TAG), MonstersUse(BoothRule.ENTRY_LINE));
+	}
+	void SaveLoad(Actor mo)
+	{
+		if (Seg(40)) { }
+		if (At()) { mo.player.cheats |= CF_NOTARGET; Pose(mo, 24, 708, 270); PressUse(mo); }
+		if (Seg(175)) Pose(mo, 0, 744, 90);
+		if (At()) { int k = 0; for (int i = 0; i < company.Size() && k < 10; i++) if (company[i] && company[i].health > 0) { Kill(company[i], mo); k++; } }
+		if (Seg(35) && tt == 34)
+		{
+			CVar.FindCVar("ajar_flipstate").SetString(HallState());
+			Info("before the save: " .. HallState());
+			CVar.FindCVar("ajar_flipsave").SetInt(1);
+		}
+		if (Seg(5000))
+		{
+			Pose(mo, 0, 744, 90);
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 1 && !flipChanged)
+			{
+				flipChanged = true;
+				r.Lever(2, mo);                            // RELEASE after the save: not in it
+				Info("saved; since: " .. HallState());
+				CVar.FindCVar("ajar_flipload").SetInt(1);
+			}
+			if (ph == 2 && !flipCompared)
+			{
+				flipCompared = true;
+				string want = CVar.FindCVar("ajar_flipstate").GetString();
+				Info("loaded: " .. HallState() .. " (saved: " .. want .. ")");
+				Check("loadKeepsTheHall", HallState() == want && r.sealed && r.held && r.company.Size() == 24, HallState());
+				KillAll(mo);
+				Kill(r.vile, mo);
+				loadedAt = tic;
+			}
+			if (loadedAt && tic == loadedAt + 70)
+			{
+				Check("afterTheLoadTheGateOpens", r.cellOpen && DoorHeight(BoothRule.CELL_TAG) > 100 && Said("The hall is clear. The night room is open.") && !r.held && MonstersUse(BoothRule.ENTRY_LINE),
+					String.Format("the gate %.0f high; %s", DoorHeight(BoothRule.CELL_TAG), SaidNow()));
+				Done("saveload");
+				CVar.FindCVar("ajar_done").SetInt(1);
 			}
 		}
 	}
