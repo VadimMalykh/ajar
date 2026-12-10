@@ -31,6 +31,16 @@
 //    walkways carry it), args[3] a second tag that also counts (0 none).
 //  * AjarThirdPost thing (20162): a monster of hall args[0]'s fight, Doom
 //    editor number args[1], facing the thing's angle: THE FUTURE SEEN.
+//    A post that bursts (Bursts) may carry where its death's soot goes:
+//    args[2] the directions of the walls its soot climbs, bit 0 east, 1
+//    north, 2 west, 3 south (0: none): the first wall face that way, found
+//    by a trace (high, over the floors: SOOT_TRACE_Z under the ceiling),
+//    its foot at the face's lowest solid part there or the post's floor;
+//    args[3] its shift along that face, to the left of the direction;
+//    args[4] 4 d + k: the burn spilled down the edge of the post's own floor
+//    d away in direction k (a drop), hanging from that edge (0: none).
+//  * AjarThirdLamp thing (20520): a work floodlight on a tripod beside the
+//    bursting post at x args[0], y args[1] (its fall marks the post's death).
 //  * AjarThirdFallen thing (20169): an ordinary monster of part args[0],
 //    Doom editor number args[1] (AjarHandler.AmbushClass), facing the thing's
 //    angle, that an earlier go can see before its own go comes there: it is
@@ -129,6 +139,14 @@
 //    its gate) is won when no monster lives in it.
 //    A watch whose earlier self comes into its sectors while the hall is not
 //    won ends the universe.
+//    A post whose monster BURSTS when it dies (a mancubus, an arachnotron, a
+//    spider mastermind, a cyberdemon: Bursts) leaves marks with its body: a
+//    scorch on its floor (three times its radius across, as much as its floor
+//    holds), soot on each wall face its thing names, and its floodlight (if it
+//    has one) fallen and burnt. They are there exactly when the body lies
+//    there (ThirdMarks): before the hall's go from the start; in it from the
+//    tic the monster is dead; in a later go from that tic of the clock (when
+//    the record shows it die). Nothing records, holds or counts them.
 //    A FALLEN thing (AjarThirdFallen) is the future seen without a hall: in
 //    every go before its part's, a body lies there (as at a post); at the
 //    start of its part's go the body goes and the monster stands there alive,
@@ -288,6 +306,86 @@ class AjarThirdWin : AjarThirdMark {}
 class AjarThirdLock : AjarThirdMark {}
 class AjarThirdFallen : AjarThirdMark {}
 
+// What a BURSTING post's death leaves (AjarTimeHandler.Bursts, ThirdMarks; PLAN.md, "MAP33: the wrecks and the
+// scorched walls"): a scorch on the floor under the body, soot up the wall behind it, the burn spilled down its
+// floor's edge, and a work floodlight beside it on a tripod (a map thing, AjarThirdLamp) toppled and burnt. Scenery only: not solid, not shot, no tid, counted
+// for nothing; the recorders skip them by this class (time.zs, as AjarFigure), and a window hall neither records
+// nor holds them (ThirdCounts: the level's own Ajar things).
+class AjarThirdBurn : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 16;
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOINTERACTION
+		+DONTSPLASH
+		+NOTAUTOAIMED
+		+NOTELEPORT
+	}
+}
+
+// The scorch: soot black, a broken edge, laid flat on the post's floor (scaled to its size by the handler).
+class AjarThirdScorch : AjarThirdBurn
+{
+	Default { +FLATSPRITE +INVISIBLE RenderStyle "Translucent"; Alpha 1.0; }
+	States { Spawn: AJ3Q C -1; Stop; }
+}
+
+// Soot up a wall: 192 wide (dense over 160) and 256 high, black at its foot, 1 off the wall's face.
+class AjarThirdSoot : AjarThirdBurn
+{
+	Default { Height 256; +WALLSPRITE +INVISIBLE RenderStyle "Translucent"; Alpha 1.0; }
+	States { Spawn: AJ3Q D -1; Stop; }
+}
+
+// The burn spilled over the edge of the post's floor: 144 wide, hanging 64 down the face below the edge, 1 off it.
+class AjarThirdDrip : AjarThirdBurn
+{
+	Default { Height 64; +WALLSPRITE +INVISIBLE RenderStyle "Translucent"; Alpha 1.0; }
+	States { Spawn: AJ3Q E -1; Stop; }
+}
+
+// A work floodlight on a tripod beside a bursting post (thing 20520, tools/map_station.py): args[0], args[1] the
+// x, y of its post. Whole and lit while no body lies at the post; when one does, its wreck where it stood: the
+// same floodlight toppled on its side, two legs in the air, the lens burst, burnt, dark (an upright sprite, so that
+// it reads from the gantry as well as from close).
+class AjarThirdLamp : AjarThirdBurn
+{
+	Vector3 home;               // where it stands (taken the first time it is asked: ThirdMarks may come before PostBeginPlay)
+	bool homed, wrecked;
+
+	Default { Radius 6; Height 56; }
+	States
+	{
+	Spawn:
+		AJ3Q A -1 Bright;
+		Stop;
+	Wreck:
+		AJ3Q B -1;
+		Stop;
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (!homed) { home = pos; homed = true; }
+	}
+
+	// whole (false) or its wreck (true), where it stood
+	void Wreck(bool w)
+	{
+		if (!homed) { home = pos; homed = true; }
+		if (w == wrecked) return;
+		wrecked = w;
+		if (pos != home) SetOrigin(home, false);
+		A_SetSize(-1, w ? 30 : 56);
+		if (w) SetStateLabel("Wreck");
+		else SetStateLabel("Spawn");
+	}
+}
+
 // A plate on a wall: USE winds the clock on (AjarTimeHandler.ThirdWind).
 class AjarThirdWind : AjarWind
 {
@@ -371,6 +469,18 @@ extend class AjarTimeHandler
 	// the future seen
 	Array<AjarThirdPost> posts;
 	Array<Actor> postIs;        // what stands for it now: a body (AjarFigure), the monster, or none
+	// what a bursting post's death leaves (ThirdMarks), by post: does it burst, its scorch (none if it does not),
+	// and the tic of its part's go at which its monster died (-1: not, or not yet); the soots and the floodlights
+	// with the index of their post (-1: a floodlight whose post is not in the level: whole for good)
+	Array<bool> postBursts;
+	Array<AjarThirdScorch> postScorch;
+	Array<int> postDied;
+	Array<AjarThirdSoot> soots;
+	Array<int> sootPost;
+	Array<AjarThirdDrip> drips;
+	Array<int> dripPost;
+	Array<AjarThirdLamp> lamps;
+	Array<int> lampPost;
 	Array<AjarThirdWatch> watches;
 	Array<int> watchTic;        // the tic of this go at which the watched self comes into it (-1: never)
 	Array<AjarThirdWin> winners;
@@ -428,6 +538,7 @@ extend class AjarTimeHandler
 		let ri = ThinkerIterator.Create("AjarThirdPost");
 		AjarThirdPost ps;
 		while (ps = AjarThirdPost(ri.Next())) { posts.Push(ps); postIs.Push(null); }
+		ThirdBurnLoaded();
 		let fi = ThinkerIterator.Create("AjarThirdFallen");
 		AjarThirdFallen fl;
 		while (fl = AjarThirdFallen(fi.Next())) { fallenAt.Push(fl); fallenIs.Push(null); }
@@ -506,6 +617,7 @@ extend class AjarTimeHandler
 			hallMs = MSTimeF() - t0;
 			ThirdHold();
 			ThirdFuture(mo);
+			ThirdMarks();
 		}
 		if (!paradox)
 		{
@@ -530,6 +642,7 @@ extend class AjarTimeHandler
 		slotCls.Clear();
 		ThirdHallsBegin();
 		ThirdPosts();
+		ThirdMarks();
 		ThirdFallenBegin();
 		ThirdShutters(true);
 		ThirdExitShut();
@@ -558,6 +671,7 @@ extend class AjarTimeHandler
 		ot = 0;
 		ThirdHallsBegin();
 		ThirdPosts();
+		ThirdMarks();
 		ThirdFallenBegin();
 		ThirdShutters(true);
 		ThirdExitShut();
@@ -691,6 +805,7 @@ extend class AjarTimeHandler
 				hTrack[i] = new("AjarTrack");
 				hTrack[i].box = 100 + i;
 				wonTic[i] = -1;
+				for (int p = 0; p < posts.Size(); p++) if (HallIx(posts[p].args[0]) == i) postDied[p] = -1;
 				for (int k = 0; k < locks.Size(); k++) if (HallIx(locks[k].args[0]) == i) { lockTic[k] = -1; lockOpen[k] = -1; }
 			}
 			else if (part < tgo && hTrack[i]) ThirdFreezeHall(i);
@@ -854,6 +969,132 @@ extend class AjarTimeHandler
 			st = st.NextState;
 		}
 		return false;
+	}
+
+	// Does a monster of this class burst when it dies (its fuel tanks, its plasma cells: a mancubus, an arachnotron,
+	// a spider mastermind, a cyberdemon, or a class made from one)? Its post's death leaves marks (ThirdMarks).
+	static bool Bursts(class<Actor> cls)
+	{
+		if (!cls) return false;
+		let d = GetDefaultByType(cls);
+		return d is "Fatso" || d is "Arachnotron" || d is "SpiderMastermind" || d is "Cyberdemon";
+	}
+
+	const SCORCH_PX = 64;       // the scorch picture's radius (AJ3QC: 128 across, its broken edge within it)
+	const SCORCH_EDGE = 8;      // a scorch keeps so far inside its floor's edge
+	const SOOT_TRACE_Z = 128;   // the trace to a soot's wall runs so far under the ceiling at the post (over every floor)
+	const SOOT_REACH = 2048;    // and finds its face within so far
+
+	// The level is loaded: for each post that bursts and leaves a body, its scorch, three times the monster's radius
+	// across or as much of it as its own floor holds (ScorchRadius); its soot, up the first wall face in each
+	// direction its thing names (args[2]: bit 0 east, 1 north, 2 west, 3 south; shifted along the face by args[3]),
+	// found by a trace high over the floors, its foot at the face's lowest solid part there; the burn down its
+	// floor's edge (args[4]: 4 d + k); and the floodlights (AjarThirdLamp) matched to their posts by args[0],
+	// args[1]. All hidden or whole until ThirdMarks says otherwise.
+	void ThirdBurnLoaded()
+	{
+		for (int i = 0; i < posts.Size(); i++)
+		{
+			AjarThirdPost p = posts[i];
+			class<Actor> cls = AjarHandler.AmbushClass(p.args[1]);
+			bool b = Bursts(cls) && LeavesBody(cls);
+			postBursts.Push(b); postDied.Push(-1); postScorch.Push(null);
+			if (!b) continue;
+			double fz = level.PointInSector(p.pos.xy).floorplane.ZAtPoint(p.pos.xy);
+			double r = ScorchRadius(p.pos.xy, fz, 1.5 * GetDefaultByType(cls).radius);
+			let s = AjarThirdScorch(Actor.Spawn("AjarThirdScorch", (p.pos.xy, fz + 1)));
+			if (!s) continue;
+			s.angle = (int(p.pos.x) * 7 + int(p.pos.y) * 13) % 360;      // (turned by its place: the same in every run)
+			s.scale = (r / SCORCH_PX, r / SCORCH_PX);
+			postScorch[i] = s;
+			for (int k = 0; k < 4; k++)
+			{
+				if (!(p.args[2] & (1 << k))) continue;
+				Vector2 dir = (cos(90 * k), sin(90 * k)), left = (-dir.y, dir.x);
+				Vector2 from = p.pos.xy + left * p.args[3];
+				double tz = level.PointInSector(from).ceilingplane.ZAtPoint(from) - SOOT_TRACE_Z;
+				let t = AjarThirdSoot(Actor.Spawn("AjarThirdSoot", (from, tz)));
+				if (!t) continue;
+				FLineTraceData d;
+				t.LineTrace(90 * k, SOOT_REACH, 0, TRF_THRUACTORS, 0, 0, 0, d);
+				if (d.HitType != TRACE_HitWall || !d.HitLine) { t.Destroy(); continue; }
+				Vector2 at = d.HitLocation.xy - dir;
+				// its foot: the lowest solid part of the face there (an upper part: the far side's ceiling), not under
+				// the post's floor
+				double foot = level.PointInSector(at).floorplane.ZAtPoint(at);
+				Line hl = d.HitLine;
+				if (hl.frontsector && hl.backsector)
+				{
+					// (a two-sided line, hit over its opening: the face from the opening's top up)
+					Vector2 h = d.HitLocation.xy;
+					double top = min(hl.frontsector.ceilingplane.ZAtPoint(h), hl.backsector.ceilingplane.ZAtPoint(h));
+					if (top < d.HitLocation.z) foot = max(foot, top);
+				}
+				t.SetOrigin((at, max(foot, fz)), false);
+				t.angle = 90 * k + 180;
+				soots.Push(t); sootPost.Push(i);
+			}
+			if (p.args[4] > 0)
+			{
+				int k = p.args[4] % 4;
+				Vector2 dir = (cos(90 * k), sin(90 * k));
+				let e = AjarThirdDrip(Actor.Spawn("AjarThirdDrip", (p.pos.xy + dir * (p.args[4] / 4 + 1), fz - 64)));
+				if (e) { e.angle = 90 * k; drips.Push(e); dripPost.Push(i); }
+			}
+		}
+		let li = ThinkerIterator.Create("AjarThirdLamp");
+		AjarThirdLamp l;
+		while (l = AjarThirdLamp(li.Next()))
+		{
+			int at = -1;
+			for (int i = 0; i < posts.Size(); i++) if (posts[i].pos.x == l.args[0] && posts[i].pos.y == l.args[1]) at = i;
+			lamps.Push(l); lampPost.Push(at);
+		}
+	}
+
+	// The radius of a scorch at p on a floor at fz: r, or less (by 8) until the floor round it, out to r + SCORCH_EDGE,
+	// is all at fz (it must not hang over a casing's edge, a pit's rim or a step).
+	static double ScorchRadius(Vector2 p, double fz, double r)
+	{
+		for (; r > 24; r -= 8)
+		{
+			bool ok = true;
+			for (int a = 0; a < 360 && ok; a += 10)
+				for (int k = 0; k < 3 && ok; k++)
+				{
+					double dd = k == 0 ? r + SCORCH_EDGE : k == 1 ? r * 0.66 : r * 0.33;
+					Vector2 q = p + (cos(a), sin(a)) * dd;
+					if (level.PointInSector(q).floorplane.ZAtPoint(q) != fz) ok = false;
+				}
+			if (ok) return r;
+		}
+		return r;
+	}
+
+	// Each tic, at each go's start and after winding on: the marks of each bursting post are there exactly when its
+	// body lies there. In a go before its hall's part: from the start, with the body (AjarFigure). In the part's go:
+	// from the tic its monster is dead (postDied, kept). In a later go: from that tic of the clock on, when the
+	// hall's record shows it die (the record is written at the same tic: ThirdHalls).
+	void ThirdMarks()
+	{
+		for (int i = 0; i < posts.Size(); i++)
+		{
+			if (!postBursts[i]) continue;
+			int hi = HallIx(posts[i].args[0]);
+			int part = hi >= 0 ? halls[hi].args[1] : 0;
+			Actor m = postIs[i];
+			if (tgo == part && postDied[i] < 0 && m && m.bIsMonster && m.health <= 0) postDied[i] = ot;
+			bool lies = tgo < part ? m is "AjarFigure" : postDied[i] >= 0 && (tgo == part || ot >= postDied[i]);
+			ShowMarks(i, lies);
+		}
+	}
+
+	void ShowMarks(int i, bool on)
+	{
+		if (postScorch[i]) postScorch[i].bInvisible = !on;
+		for (int k = 0; k < soots.Size(); k++) if (sootPost[k] == i && soots[k]) soots[k].bInvisible = !on;
+		for (int k = 0; k < drips.Size(); k++) if (dripPost[k] == i && drips[k]) drips[k].bInvisible = !on;
+		for (int k = 0; k < lamps.Size(); k++) if (lampPost[k] == i && lamps[k]) lamps[k].Wreck(on);
 	}
 
 	// A go begins: what stands at each post.
@@ -1280,6 +1521,7 @@ extend class AjarTimeHandler
 			else exitDoor.ShutNow();
 		}
 		ThirdSelves();
+		ThirdMarks();
 	}
 
 	// --- the HUD: the clock and the timetable ------------------------------------------
