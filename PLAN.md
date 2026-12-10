@@ -193,11 +193,11 @@ that map, in a part added for it where that keeps the old proof whole.
   shots and sight (a monster on the out side does not see him); monsters walk the whole ring round to reach him
   and have no way when it is broken. **Not as designed: sound passes** (a shot in the hall wakes the pen through
   the leaf), the engine's doing, left as it is. **The rule is chosen: B** (Vadim, 2026-12-09, told both: "B"): each
-  leaf opens onto the next that hangs. The lab starts in B from then on; its lever still shows A. **He played the
+  leaf opens onto the next that hangs. The lab started in B from then on, its lever still showing A. **He played the
   lab** (Vadim, 2026-12-10: "Trio - looks like it's always goes this way I -> II -> III, regardless of the rule
   switch. Why we had this, we already discussed and agreed that it should be rule B right?"). He is right: the lever
   was left in after his choice, by Claude, "to compare"; and with all three leaves hung the two rules give the same
-  links, so it showed him nothing. **The lever goes** (task `trio-b-only`, 2026-12-10: the lab rule B only, the sign
+  links, so it showed him nothing. **The lever is gone** (task `trio-b-only`, merged 2026-12-10: the lab rule B only, the sign
   a plate with the one rule, rule A only the tests' cvar). **Owed still:** his word on the sound, the BLACK leaves
   and the words (not said in his play's note); then the design of MAP13's part to him; then MAP13's new version.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
@@ -51000,13 +51000,41 @@ the company, 0 to 22 on him.
 
 ## The Trio lab (built 2026-12-09)
 
+**Mended by the task `trio-b-only` (2026-12-10).** Vadim, after playing the lab on 2026-12-10: "Trio - looks like
+it's always goes this way I -> II -> III, regardless of the rule switch. Why we had this, we already discussed and
+agreed that it should be rule B right?" **What went:** the rule's lever on the loft's face (its line and picture, the
+thing AjarTrioLever and its class, the flip and its words, the pictures AJTRLV0/AJTRLV1 and rule A's sign AJTRSA);
+editor number **20620 is free again**. That stretch of the face is plain wall. **What stays:** a plate centred on the
+loft's face (x 320..704, line 661, picture AJTRSB, 384 by 128, never switched) that states the one rule: "THE TRIO:
+EACH LEAF OPENS ONTO THE NEXT THAT HANGS"; rule A only as the tests' switch (AjarTrio.RING, `AjarHandler.trioRule`,
+the cvar `ajar_trio_rule` 0 by `EXTRA="+set ajar_trio_rule 0"`, or triotest.zs SetRule): nothing a player can reach
+sets it. The solver and the PUZZLE are unchanged (`trio_rule="next"`, 4 door actions). **The finding, by a run** (TRIO
+MODE 2 on main's unchanged package, 84c6866, under both rules, and again on the mended one): with all three leaves
+hung (I 101, II 102, III 105) rule A and rule B give the same links, 101 onto 102, 102 onto 105, 105 onto 101 (I
+onto II, II onto III, III onto I), so the lever changed nothing he could see while all three hung. With one down they
+differ: II down, rule B 101 onto 105 and 105 onto 101, rule A 101 shut (AJ3LF1) and 105 onto 101; III down, rule B 101
+onto 102 and 102 onto 101, rule A 101 onto 102 and 102 shut; I down, rule B 102 onto 105 and 105 onto 102, rule A 102
+onto 105 and 105 shut. **The lever itself worked when pressed:** the old checks `leverToB` and `leverToA` (real USE
+presses at the face) passed in that run under both starting rules, 46 of 46 each. **Checks after the mend** (a
+package built with AJAR_QUICK, headless): MODE 1 (rule A) 19 checks, MODE 2 49 under each rule, MODE 3 (A) 20, MODE 4
+(A) 4, MODE 5 9 under B and 17 under A, none failed, no script error; trio_solve_check.py 41 of 41. MODE 1 lost a
+check (20 to 19: the lever's view and its check went, one view of the plate with its check came); MODE 2 gained three
+(46 to 49: the lever's two presses became a rule set by the test; the plate's one picture with no lever left, and two
+presses at the face that do nothing, are new).
+
+**The last round before the merge** (2026-12-10, the turn of 11:11; main cda7e84 merged in, rule N and MAP33's
+wrecks with it; the package made by `wt.sh pack` at 2998f48, the build's proof "TRIO: solvable in 4 door actions"):
+TRIO MODE 1 (rule A) 19 checks, MODE 2 49 under each rule, MODE 3 (A) 20, MODE 4 (A) 4, MODE 5 9 under B and 17
+under A, none failed, no script error. The same sets as main's own package of 11:11: UTURN MODE 1 (23), 2 (54) and
+5 (10), LAB 1, TEST 9, MAP13's and MAP11's walks, FITTER 1, MAP33 1.
+
 Designed by the session (Claude on Fable), built by a worker on Opus in branch `trio-lab`. Map TRIO ("Ajar: the Trio
-lab"), `MAP=TRIO ./run.sh`, `MAP=TRIO MODE=1..5 tools/smoke.sh <dir>` (rule A: `EXTRA="+set ajar_trio_rule 0"`).
-Files: tools/map_trio.py (the level), tools/gfx_trio.py (the three leaves, their sprites, the rule's lever and sign),
-src/zscript/trio.zs (AjarTrio, the rule; AjarTrioLever; AjarTrioProbe, a monster's Way), src/zscript/triotest.zs
+lab"), `MAP=TRIO ./run.sh`, `MAP=TRIO MODE=1..5 tools/smoke.sh <dir>` (rule A, the tests': `EXTRA="+set ajar_trio_rule 0"`).
+Files: tools/map_trio.py (the level), tools/gfx_trio.py (the three leaves, their sprites, the rule's plate),
+src/zscript/trio.zs (AjarTrio, the rule; AjarTrioProbe, a monster's Way), src/zscript/triotest.zs
 (TrioTest, MODE 1..5), tools/smoke_TRIO_1..5.cfg, tools/trio_solve_check.py; changed: tools/solve.py (the Trio's
 rule, directed links), tools/ajarmap.py (BLACK 18, `trio()`, `trio_leaves()`, `trio_names()`), tools/build.py
-(MAPS["TRIO"]), tools/gfx.py (calls gfx_trio), src/mapinfo.txt (TRIO; editor number 20620 AjarTrioLever),
+(MAPS["TRIO"]), tools/gfx.py (calls gfx_trio), src/mapinfo.txt (TRIO; editor number 20620 AjarTrioLever until 2026-12-10),
 src/cvarinfo.txt (`ajar_trio_rule`), src/zscript.zs, src/zscript/ajar.zs (one line each: AjarDoor.BackTex, Label,
 Show, Shut; AjarHandler.StrayPool, Hang, Unhang, SayHung, UseFrame, TakeLeaning, WorldLoaded, WorldTick; the test
 dispatcher and the autotest's clearing of monsters stand down for TRIO; the status bar's door in hand),
@@ -51014,8 +51042,8 @@ src/zscript/enemies.zs (AjarSight.DoorImage looks through a leaf one way; the th
 Run headless only (docker, software GL): **not played by hand**, the look on the real machine (GLES) not checked.
 
 **The rule is chosen: B, each leaf onto the next that hangs (Vadim, 2026-12-09: "B").** The cvar `ajar_trio_rule`
-defaults to 1 (rule B); the lab starts in B, its PUZZLE is "next" (4 door actions), and its lever flips to A, kept as
-the other rule to compare. The tests written for rule A (MODES 1, 3, 4, and MODE 5's walk with the trap) are run with
+defaults to 1 (rule B); the lab is in B, its PUZZLE is "next" (4 door actions); rule A is the tests' only (its
+lever, which flipped to A, went on 2026-12-10, above). The tests written for rule A (MODES 1, 3, 4, and MODE 5's walk with the trap) are run with
 `EXTRA="+set ajar_trio_rule 0"`; MODE 2 takes either; MODE 5 by default walks rule B's answer. The runs below were
 made before the choice, when the lab started in A.
 
@@ -51034,10 +51062,9 @@ link.
   the start; RED leans at (640, 684). Its edge is a low rail (a blocking line with a railing drawn on it) with one
   gap, x 96..144, the squeeze (empty hands only, no monster). **Departure:** the brief's raised parapet would have
   hidden 105 from the hall; the rail is a drawn line on the loft's edge instead.
-- **The rule's lever** (x 416..480) and **its sign** (x 480..992) on the loft's face, hall side: "RULE A: I ONTO II,
-  II ONTO III, III ONTO I" and "RULE B: EACH LEAF ONTO THE NEXT THAT HANGS", the rule that holds lit, the other dim.
-  The lever is a line that activates the AjarTrioLever thing (tid 660); its pictures (AJTRLV0 up, AJTRLV1 down) are
-  not in ANIMDEFS and are set from ZScript, so they do not spring back.
+- **The rule's plate** (x 320..704, centred) on the loft's face, hall side: "THE TRIO:" in brass over "EACH LEAF
+  OPENS ONTO THE NEXT THAT HANGS", one picture (AJTRSB), never switched. Until 2026-12-10 a lever (x 416..480, an
+  AjarTrioLever thing, tid 660) and a two-rule sign (x 480..992, the rule that held lit) were here: gone, above.
 - **The pen**: its room x 1136..1472, y 0..512, ceiling 160. **Departure:** the brief's pen began at x 1088; the strip
   x 1088..1136 holds a vestibule (x 1088..1120, y 288..496) and a link round a baffle (x 1120..1136, y 352..512), so
   that nothing in the room sees the doorway. The doorway (x 1024..1088, y 432..496, ceiling 128) has a line across it
@@ -51056,13 +51083,13 @@ link.
   numeral clear.
 - **T2.** Hung, a leaf's args[0] is the line of the frame where its target hangs, or 0: shut, its own face on its
   frame's line, the line walled (as a Pair's leaf hung alone). Rule A: I onto II, II onto III, III onto I. Rule B:
-  onto the next of I, II, III, I that hangs. Every hang, take-down, swap and flip of the rule works all three out
-  again (Relink).
+  onto the next of I, II, III, I that hangs (rule A for the tests only). Every hang, take-down and swap (and a rule
+  set by a test) works all three out again (Relink).
 - **Words.** Picked up, rule A: "Leaf I of the BLACK trio. It opens onto leaf II, wherever that hangs." Hung and
   open: the same. Hung and shut: "... It stays shut until leaf II hangs in a frame somewhere." Rule B: "... It opens
   onto the next leaf of the three that hangs.", hung adds " Now: leaf III." (the leaf it opens onto); shut: "... It
   stays shut until another leaf of the three hangs somewhere." A swap: "You swap the RED door for BLACK II." and the
-  hung line. The lever says the rule's line ("RULE B: each leaf onto the next that hangs.").
+  hung line. (The lever's own line, "RULE B: each leaf onto the next that hangs.", went with it.)
 - **Frames.** Any plain frame. The brass frame takes a leaf as it takes a Pair's leaf and builds no way out (tested).
 - **Refused** in the game, "The BLACK trio does not hang on this map.": a map with times, with a lift button, with a
   live thief (each tested but times). The thief takes no leaf, leaning or hung (tested; the control, RED, was taken
@@ -51090,7 +51117,7 @@ link.
 A door `dict(trio=(number, index), lean=... or frame=...)`, the PUZZLE key `trio_rule` "ring" or "next", links one
 way. Refused (ValueError): times, an old door, a lift, a thief, a nailer; a leaf that is clocked, a Pair's, a blank,
 a hatch door or has a home; a trio not of three leaves I, II, III; no rule. The lab:
-- rule A ("ring", by the lever): solvable in 6 door actions, 2643 states, 0 stuck, nothing lost: I in 101, II
+- rule A ("ring", the tests' only since 2026-12-10; before, by the lever): solvable in 6 door actions, 2643 states, 0 stuck, nothing lost: I in 101, II
   in 102, through II up to the loft, RED, through III down to the hall (out of 101), RED in the brass frame.
 - rule B ("next", the level's PUZZLE and its start): 4 door actions, 3171 states, 0 stuck, nothing lost: I in 101, through I up to the loft (onto III),
   RED, down by III.
@@ -51099,10 +51126,13 @@ a hatch door or has a home; a trio not of three leaves I, II, III; no rule. The 
 
 ### The checks (all headless, on a package built with AJAR_QUICK and the ZScript swapped in)
 
-- **MODE 1** views: 20 checks, 0 failed; 16 screenshots (rule A and B on the sign, the pen's five through I).
+- **MODE 1** views: 20 checks, 0 failed; 16 screenshots (rule A and B on the sign, the pen's five through I). (Since
+  2026-12-10, the lever gone: 19 checks, 15 screenshots, one view of the plate.)
 - **MODE 2** the rule: 46 checks, 0 failed. Every set of hung leaves (I in 101, II in 102, III in 105) under both
   rules, the words by real USE presses, take-down, swaps both ways, the lever by real presses both ways, a flip with
-  three and with two hung, the refusals, brass, the thief, the Stray pool.
+  three and with two hung, the refusals, brass, the thief, the Stray pool. (Since 2026-12-10: 49 checks; the two
+  lever checks became a rule set by the test, and the plate's one picture, no lever, and presses at the face that
+  do nothing were added.)
 - **MODE 3** one way (I in 101, II in 104, III in 105, rule A): 20 checks, 0 failed. Walked 101 out of 104, 104 out of
   105 (not 101), 105 out of 101; out of a shut leaf's frame and on. The player's hitscan, rocket and plasma: 101 into
   the pen, 104 onto the loft, never back to the hall; an imp's ball and a zombieman's shot from the pen into 104 come

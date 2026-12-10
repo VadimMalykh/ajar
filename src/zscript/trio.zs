@@ -7,14 +7,15 @@
 // leaf's flags are, so that a leaf that starts hung is not taken for a fixed doorway.
 //   T1  A leaf has no far side of its own. Hung, args[0] is the line of the frame where the leaf it opens onto hangs,
 //       or 0: then it is a shut door, its own face on its frame's line (as a Pair's leaf hung alone, Shut()).
-//   T2  Which leaf, by the rule (AjarHandler.trioRule, from the cvar ajar_trio_rule at load; AjarTrioLever flips it):
-//       RING (0, rule A): I onto II, II onto III, III onto I, always; NEXT (1, rule B): each leaf onto the next of
-//       I, II, III, I that hangs somewhere (two hung: a Pair; three: a ring, one way).
-//       Rule B is the game's rule (Vadim, 2026-12-09: "B"): the cvar's default is 1, and a level starts in it. Rule A
-//       is kept for the lab's lever, as the other rule to compare, and for the tests that set the cvar to 0.
+//   T2  Which leaf, by the rule (AjarHandler.trioRule, from the cvar ajar_trio_rule at load): NEXT (1, rule B): each
+//       leaf onto the next of I, II, III, I that hangs somewhere (two hung: a Pair; three: a ring, one way).
+//       Rule B is the game's rule and the only one in play (Vadim, 2026-12-09: "B"; 2026-12-10, the lab's lever
+//       taken out by the task trio-b-only): the cvar's default is 1, and nothing a player can reach changes it.
+//       RING (0, rule A): I onto II, II onto III, III onto I, always; kept for the tests only, which set the cvar to
+//       0 on GZDoom's command line (triotest.zs: MODES 1, 3, 4) or trioRule itself (triotest.zs SetRule, MODE 2).
 //   T3  ONE WAY: Link(its frame, the target's frame) and nothing back. What the target's frame opens onto is the
-//       target's own business. Every hang, take-down and swap of a leaf (Hang, Unhang), and every flip of the rule,
-//       works all of them out again at once (Relink).
+//       target's own business. Every hang, take-down and swap of a leaf (Hang, Unhang) works all of them out again
+//       at once (Relink; a test that sets the rule calls it too).
 //   T4  Hangs in any plain frame as a Pair's leaf does; not in a far side (no frame there). Brass and `only` frames:
 //       as a Pair's leaf (UseFrame's own rules: no new case). It never makes a way out: no far side, no home.
 //   T5  Refused (WILL_NOT): a map with times (then.zs), with a lift (an AjarLiftButton), with a thief. The thief takes
@@ -52,37 +53,6 @@ class AjarTrioLook : Actor
 	}
 }
 
-// The rule's lever (ajarmap: map_trio.py; DoomEdNum 20620): its line (args[0]) calls Thing_Activate on it. args[1]
-// the sign's line. Pulled: the rule flips, every leaf is linked again, a line says which rule holds.
-class AjarTrioLever : Actor
-{
-	Default
-	{
-		+NOBLOCKMAP +NOGRAVITY +INVISIBLE
-	}
-	States
-	{
-	Spawn:
-		TNT1 A -1;
-		Stop;
-	}
-
-	override void PostBeginPlay()
-	{
-		Super.PostBeginPlay();
-		let h = AjarHandler(EventHandler.Find("AjarHandler"));
-		if (h) AjarTrio.ShowRule(h);
-	}
-
-	override void Activate(Actor activator)
-	{
-		let h = AjarHandler(EventHandler.Find("AjarHandler"));
-		if (!h) return;
-		AjarTrio.Flip(h);
-		if (activator) activator.A_StartSound("switches/normbutn", CHAN_AUTO);
-	}
-}
-
 // A point that looks for a way on (AjarTrio.Way): where a monster would stand, 48 in front of a frame it came out of.
 class AjarTrioProbe : Actor
 {
@@ -103,14 +73,12 @@ class AjarTrioProbe : Actor
 class AjarTrio play
 {
 	const BLACK = 18;     // (17 is BLANK III, blank.zs)
-	const RING = 0;
-	const NEXT = 1;
+	const RING = 0;            // rule A: the tests' only (T2)
+	const NEXT = 1;            // rule B: the game's
 	const GLOW = 0xC8C8D8;
 	const GLOW_R = 48;
 	const HOPS = 3;            // the most links a monster's Way takes
 	const WILL_NOT = "The BLACK trio does not hang on this map.";
-	const RULE_A = "RULE A: I onto II, II onto III, III onto I.";
-	const RULE_B = "RULE B: each leaf onto the next that hangs.";
 
 	clearscope static bool IsTrio(AjarDoor d) { return d && d.args[1] == BLACK; }
 	clearscope static string Numeral(int i) { return i == 1 ? "I" : i == 2 ? "II" : i == 3 ? "III" : "?"; }
@@ -207,33 +175,6 @@ class AjarTrio play
 		Relink(h);
 		h.ChainUpdate();
 		return d;
-	}
-
-	// The lever: the other rule.
-	static void Flip(AjarHandler h)
-	{
-		h.trioRule = h.trioRule == RING ? NEXT : RING;
-		Relink(h);
-		ShowRule(h);
-		h.Say(h.trioRule == RING ? RULE_A : RULE_B);
-	}
-	// The lever's and the sign's pictures (the hall's side of the loft's face) as the rule is.
-	static void ShowRule(AjarHandler h)
-	{
-		let it = ThinkerIterator.Create("AjarTrioLever");
-		Actor lv;
-		while (lv = Actor(it.Next()))
-		{
-			SetLower(h.FindLine(lv.args[0]), h.trioRule == RING ? "AJTRLV0" : "AJTRLV1");
-			SetLower(h.FindLine(lv.args[1]), h.trioRule == RING ? "AJTRSA" : "AJTRSB");
-		}
-	}
-	static void SetLower(Line l, string tex)
-	{
-		if (!l || !l.backsector) return;
-		// the side whose sector's floor is the lower: the hall's
-		int s = l.frontsector.CenterFloor() < l.backsector.CenterFloor() ? 0 : 1;
-		l.sidedef[s].SetTexture(Side.bottom, TexMan.CheckForTexture(tex, TexMan.Type_Any));
 	}
 
 	// AjarHandler.WorldTick, on a map with a Trio: one who comes out of a shut leaf's frame (another leaf opens onto it)
