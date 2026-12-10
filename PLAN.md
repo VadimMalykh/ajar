@@ -51,11 +51,20 @@ that map, in a part added for it where that keeps the old proof whole.
 
 **The return wall and the Trio: where they stand** (2026-12-10, the session after Vadim's "Let's continue by our
 owed plan with it's Trio and Return wall parts"). Both labs are built, in main and played by him.
-- *The Trio (MAP13)*: the design ("The Trio in MAP13: the ring bench", at the end) is **agreed** (Vadim,
-  2026-12-10: "yes build as designed, I'll check", and "Let me build ring myself, otherwise what's the point?": all
-  three leaves loose). **MAP13's new version is built** ("MAP13: the Trio's ring", at the end; headless only):
-  23 door actions, the beam home in 5.8 s. **Owed:** his play of it; his word on the sound through a leaf, the
-  BLACK leaves' look and the plates' words, which he has not spoken of.
+- *The Trio (MAP13)*: built as agreed (all three leaves loose; "MAP13: the Trio's ring", at the end), merged
+  2026-12-10 and **played by him** (Vadim, 2026-12-10: "I've tried map13 and it looks great"). Not spoken of
+  by him: the sound through a leaf, the BLACK leaves' look, the plates' words (taken as they are until he says).
+- ***Owed: the Trio met earlier, in a simpler puzzle*** (Vadim, 2026-12-10, after playing MAP13: "The only consert
+  is we use Trio for the first time there, and it's already in a quite of involving puzzle (and it's a first map
+  working with beams also). Could we introduce Trio itself in some earlier map, in simpler kind of puzzle, so the
+  player a little bit familiar with them and have basic understanding how they're working? Just add this to owed
+  plans, don't do it right now."). Nothing designed, no map chosen. What a design has to settle (Claude's notes,
+  not agreed): which map (the Trio is the Pair with a third leaf, and the Pair is learnt in MAP11, so MAP11 or
+  MAP12; MAP12 has the lift, and solve.py refuses a Trio beside a lift, times, a thief or a nailer, so MAP12 would
+  need the solver taught or the Trio's part kept out of the lift's model); what the first meeting teaches and
+  nothing more (two leaves hung are a Pair, the third makes a ring one way: walked, with no beam); that MAP13's
+  bench then stands as the second use and its plate and chart may say less. A design to him first, as for the
+  others.
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH; "The control booth trial", at the end) is built,
   merged and **played by him** (Vadim, 2026-12-10: "yes, checked and it's wokring"; he said nothing against the
   fight, the targets' size or the arch-vile, and was not asked again). **MAP11's new version is being built**
@@ -222,8 +231,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   bench", at the end; Vadim: "yes build as designed", and for the leaves: "Let me build ring myself, otherwise
   what's the point?"): three loose BLACK leaves, two hung face to face on a bench and the third facing RED's frame
   close a ring, and the emitter's beam goes round it and comes back to the lamp, where a second sensor opens the
-  strongroom VIOLET leans in. **Built** ("MAP13: the Trio's ring", at the end; not played by him). **Owed
-  still:** his play; and the sound, the BLACK leaves and the words, which he has not spoken of.
+  strongroom VIOLET leans in. **Built and played by him** ("MAP13: the Trio's ring", at the end; Vadim,
+  2026-12-10: "it looks great"). **Owed still:** the Trio met in an earlier map in a simpler puzzle (his ask of
+  the same day; above, "the Trio met earlier").
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
