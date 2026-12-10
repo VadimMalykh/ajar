@@ -61,6 +61,7 @@ DoomEdNums
 	20173 = AjarThirdCommon           // ... a common place the parts go through on their own levels (common.zs; the lab YARD)
 	20174 = AjarThirdComer            // ... a monster of a part's group there
 	20175 = AjarThirdWay              // ... a part's way on from its level, a shutter its group's death opens
+	20520 = AjarThirdLamp             // ... a work floodlight beside a post that bursts: whole, or its wreck with the body (MAP33)
 	20180 = AjarThen                  // the then and now lab (then.zs): the shift from NOW to THEN
 	20181 = AjarThenCause             // ... a fixture THEN whose setting puts NOW in a state (a long cause)
 	20182 = AjarThenTarget            // ... something to shoot that sets it

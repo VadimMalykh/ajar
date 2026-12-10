@@ -1517,4 +1517,6 @@ def make_all():
     gfx_rig.make(out)
     import gfx_end                                               # the end room lab: the latches' lettered lamps, the wall letters
     gfx_end.make(out)
+    import gfx_wrecks33                                          # MAP33: what R's bursting posts leave (third.zs, ThirdMarks)
+    gfx_wrecks33.make(out)
     return out
