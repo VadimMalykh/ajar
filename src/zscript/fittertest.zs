@@ -26,7 +26,7 @@
 // Ids: patterns 150 (the shop, plain), 151 (the hall, RED), 152 (the gallery, BLUE); bays 104 (the gallery, plain),
 // 102 (the hall, BLUE), 105 (the ledge, RED); stands 301..303 (the ledge); 190 the brass frame (the night room),
 // VIOLET's far side 205; the test's BLUE door's far side 202 (the vault's east wall). The site frame 160, BLANK IV at
-// (568, -168), the call box's stray place 270, its bolted door (sector tag 41) at x 688..704, y 64..128.
+// (528, -168), the call box's stray place 270, its bolted door (sector tag 41) at x 688..704, y 64..128.
 
 class FitterTestDone : Inventory
 {
@@ -769,7 +769,7 @@ class FitterTest : EventHandler
 		if (d == b1) Lean(d, 96, 40);
 		else if (d == b2) Lean(d, 224, 40);
 		else if (d == b3) Lean(d, 544, 40);
-		else if (d == b4) Lean(d, 568, -168);
+		else if (d == b4) Lean(d, 528, -168);
 		else if (d == violet) Lean(d, 1800, 800);
 		else if (d == blue) Lean(d, 2032, 704);
 	}
@@ -804,7 +804,7 @@ class FitterTest : EventHandler
 		if (At())
 		{
 			Check("s0BlankIVLeaning", b4 && !b4.frame && !b4.carried && AjarBlank.Uncut(b4) && b4.args[1] == 19 && AjarBlank.BLANK4 == 19
-				&& (b4.pos.xy - (568, -168)).Length() < 1, DoorS(b4));
+				&& (b4.pos.xy - (528, -168)).Length() < 1, DoorS(b4));
 			Check("s0BlankIVNameAndLook", b4.Label() == "BLANK IV" && AjarBlank.Name(b4) == "BLANK IV" && Spr(b4) == "AJBV" && b4.BackTex() == "AJBLK4"
 				&& b4.glowR == AjarBlank.GLOW_R && h.blanks == 4 && TexMan.CheckForTexture("AJBLK4", TexMan.Type_Any).IsValid() && SpriteNum('AJBX') > 0,
 				DoorS(b4) .. String.Format(", blanks %d", h.blanks));
@@ -871,7 +871,7 @@ class FitterTest : EventHandler
 		Go(mo, 376, 60, 60);
 		Go(mo, 376, -60, 60);
 		if (At()) Check("m1IntoTheSite", Region(mo) == "site" && !h.carried, Where(mo));
-		Go(mo, 568, -110, 80);
+		Go(mo, 528, -110, 80);
 		Use(mo, 270);
 		if (At()) Check("m1TookBlankIV", h.carried == b4 && h.said == AjarBlank.FIRST && AjarBlank.Uncut(b4), SaidNow() .. "; " .. Where(mo));
 		Go(mo, 470, -150, 40);
@@ -963,8 +963,8 @@ class FitterTest : EventHandler
 		View(mo, 2, 376, -150, 270, "the frame from the front: the plate, the courses, the ground behind seen through it");
 		View(mo, 3, 440, -200, 270, "the plate ROOM 14 / NOT BUILT, close", -4);
 		View(mo, 4, 376, -480, 90, "the frame from behind: the hoarding seen through it");
-		View(mo, 5, 624, -60, 238, "BLANK IV on the trestle", 8);
-		View(mo, 6, 630, -250, 130, "the trestle from its end: legs, the board", 8);
+		View(mo, 5, 590, -60, 236, "BLANK IV on the trestle", 8);
+		View(mo, 6, 604, -250, 135, "the trestle from its end: legs, the board", 8);
 		View(mo, 7, 110, -240, 340, "the wall's west course and the pier, from the side");
 		if (Set(8)) { Carry(b4); madeDoor = b4; PoseAt(mo, SITE_FRAME, 40); h.UseFrame(F(SITE_FRAME), mo); Check("viewMade", IsMadeStray(b4) && LinkedTo(SITE_FRAME, CALL), SaidNow()); }
 		View(mo, 8, 376, -190, 270, "BLANK IV turned STRAY, open in the frame: the call box seen through it");

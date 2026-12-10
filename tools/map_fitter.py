@@ -149,9 +149,9 @@ COURSES = ((152, 264), (488, 552))  # the first courses of the wall, 32 high; he
 SKY = 144
 HOARDING = "AJJ1QF0"             # MAP22's fence (the square's), the hoarding's face inside
 GROUND = dict(floor=0, ceil=SKY, ctex="F_SKY1", ftex="AJPIT", wall=HOARDING, light=184)
-TRESTLE = (520, -200, 616, -176)  # the fitters' trestle: a board 96 by 24, 36 to 44 up (a 3D floor), on four legs
+TRESTLE = (480, -200, 576, -176)  # the fitters' trestle: a board 96 by 24, 36 to 44 up (a 3D floor), on four legs
 TRESTLE_TAG = 42
-LEGS = [(x, y, x + 8, y + 8) for x in (524, 604) for y in (-196, -188)]
+LEGS = [(x, y, x + 8, y + 8) for x in (484, 564) for y in (-196, -188)]
 COURSE = dict(GROUND, floor=32, ftex="FLAT1", wall=WALL, side=WALL)
 ajarmap.squeeze(m, (352, 0), (400, 0), (0, -1), 0)
 m.line((352, -16), (400, -16), upper=HOARDING)                           # the hoarding over the gap, seen from the site
@@ -171,11 +171,11 @@ for x1, x2 in JAMBS:                                                    # the pi
 #     behind the wall: the ground goes on; a stack of planks, a heap of bricks
 ajarmap.fitted(m, (SITE[0], SITE[1], SITE[2], BACK - ajarmap.STUB),
                [((176, -480, 304, -432), dict(floor=16, ftex="AJBOARD", side="AJWOOD")),
-                ((464, -520, 544, -472), dict(floor=32, ftex="AJ4XF", side="AJ4XR"))], **GROUND)
+                ((464, -480, 544, -424), dict(floor=32, ftex="AJ4XF", side="AJ4XR"))], **GROUND)
 m.sector(rect(SITE[0], BACK - ajarmap.STUB, MOUTH[0], BACK), **GROUND)
 m.sector(rect(MOUTH[1], BACK - ajarmap.STUB, SITE[2], BACK), **GROUND)
 m.thing(232, -256, 2028)                                                # the site lamp, by the frame
-m.thing(568, -168, ajarmap.DOOR_T, angle=90, args=(0, BLANK4, 0, 0))   # BLANK IV, leaning on the trestle
+m.thing(528, -168, ajarmap.DOOR_T, angle=90, args=(0, BLANK4, 0, 0))   # BLANK IV, leaning on the trestle
 #     the trestle's board: a solid 3D floor; its control sector off the map
 m.sector(rect(-1408, -800, -1344, -736), floor=36, ceil=44, light=184, wall="AJWOOD", ftex="AJBOARD", ctex="AJBOARD")
 m.line((-1408, -800), (-1408, -736), special=160, args=(TRESTLE_TAG, 1, 1, 255), dontdraw=True)
