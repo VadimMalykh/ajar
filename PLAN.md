@@ -392,7 +392,10 @@ that map, in a part added for it where that keeps the old proof whole.
 The fourth version (built 2026-12-03: "MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)", at the
 end: the whole Circle of Death, The Citadel, the way out in its exit building behind id's three bars, the Pair). Struck
 with it: "an exit puzzle", "a Pair somewhere in MAP26", "more of Circle of Death", and MAP26 in "the way out's brass
-frame takes any door" (below: the other maps' frames stay owed there).
+frame takes any door" (below: the other maps' frames stay owed there). Struck 2026-12-10: C, "barrels put where a
+shot through a door reaches them": the geometry allows one cluster, three barrels among the pit's imps before the
+first doorway's end 151, on every skill; every other opening and the hub's gates were measured and take none (the
+table in "MAP26: barrels where a shot through a door reaches them (built 2026-12-10)", at the end).
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -434,9 +437,6 @@ frame takes any door" (below: the other maps' frames stay owed there).
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
-- **C: barrels put where a shot through a door reaches them** (the outline check: the first version, as decided,
-  "Barrels are put where a shot through a door reaches them, not where a blast should"; no barrel is placed in
-  Ajar's own rooms). With "puzzle places of other Doom II maps" above, or alone.
 
 ### MAP27 "Vacant Possession"
 
@@ -964,7 +964,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN,
-   MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
+   MAP26's barrels (built 2026-12-10: "MAP26: barrels where a shot through a door reaches them", at the end), MAP33's
+   wrecks) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
@@ -51534,3 +51535,138 @@ own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four strea
 
 After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
 itself; "Owed", the return wall, has what comes next.
+
+## MAP26: barrels where a shot through a door reaches them (built 2026-12-10)
+
+"Owed", MAP26, C (the outline check: "Barrels are put where a shot through a door reaches them, not where a blast
+should"). Built by a worker (Opus) to the design as revised by the session (Fable) on 2026-12-10: one cluster, three
+barrels among the pit's imps before the first doorway's end 151, on every skill. The Crusher gets none.
+
+### The rule as built
+
+No blast goes through a door (a portal carries a shot, not a splash): a barrel serves only the room it stands in. So
+a cluster stands in front of an *opening* (one end of a door's portal: a colour door's far side, a frame, an end of a
+fixed doorway, a hub gate), where a level shot fired through the door at the other end comes out, among monsters it
+can hurt. `tools/map_anydoor.py`, `barrels()`, checks every rule on the level as built and refuses the build when a
+cluster breaks one (a monster or a wall moved later); the rule is general, the table `BARRELS` holds the one cluster:
+
+1. In the opening's room and its fire cone: 192 to 512 in front, no further to the side than 32 + a quarter of that.
+2. The first barrel (the one shot) is reached by a level shot of a player 200 in front of the other end's middle: on
+   the line from his image (200 behind this opening's middle) to the barrel, from where that line comes out of the
+   opening, no wall, no floor over 16 up, no ceiling under 64, no solid thing's box 4 clear (monsters on the cluster's
+   skills, barrels, solid decorations; an item, a frame, a door, a note or a teleport spot does not stop a shot), and
+   no other barrel of its own.
+3. Its floor at the opening's floor or up to 16 above (a level shot flies about 36 over the shooter's floor).
+4. The cluster stands on exactly the skills on which three or more weak monsters (150 hp or less: zombies, sergeants,
+   chaingunners, imps, demons, spectres) stand within 112 of one of its barrels; its barrels a chain, 40 to 72 apart.
+5. Out of the way: 8 clear of every thing's box, 64 from any other thing, 24 from a wall or a line with a special, in
+   no passage under 160 wide, on no sector with a tag something refers to (a tag nothing names does not count), no
+   damaging floor, no teleporter's pad; every way 64 wide past it still there (a flood of the cells a body 64 wide
+   stands in, before and after).
+6. Only in Doom's pieces (not in Ajar's own rooms, not Dead Simple, not K), 256 or more from the start.
+7. In The Crusher: none within 192 of the crusher's box or of RED's far side (201), the horde's ways kept 160 wide.
+
+What the build prints: `MAP26 barrels at 151: 3 at (3072, 1840), (3128, 1880), (3096, 1928) (the first is the one
+shot), on skills 1 to 5; weak monsters within 112, skill 1 / 3 / 4: 7 / 11 / 11`.
+
+### Every opening measured
+
+Each opening's cone on an 8 grid (1241 points), rules 1, 3, 5 and 6 first, then rule 2 and rule 4 on what was left
+(the scripts are the task's scratch, gone with it; the numbers are here). The measure of 2026-12-10, with rule 2 from
+the opening's middle; the final rule 2 (along the shot from the image, 4 clear of a box, no own barrel across it) was
+measured again for 151 only, where it moved the cluster (below).
+
+| Opening | Where | Points left (of 1241) | Weak monsters near | Barrels | Why |
+|---|---|---|---|---|---|
+| 151 | the first doorway's near end, the pit's south wall (SE, behind the hub's door) | 416; 14 with the shot clear | 7 on skill 1, 11 on 3 to 5 | **3, every skill** | built |
+| 251 | the first doorway's far end, the Circle's east court | 0 | 3 | none | 1085 behind walls, the rest walls, items, monsters' boxes |
+| 152 | the second doorway's near end, The Citadel's courtyard | 1013; 919 clear | 0 | none | no weak monster within 112 of its cone |
+| 252, 104 to 106 | the second doorway's far end and three frames, in Dead Simple (D) | not measured | | none | rule 6: not in Dead Simple (Ajar's block and the stair 667 raises) |
+| 109, 190, 202 | the night room: the rusted TEAL frame, the brass frame, BLUE's far side | not measured | | none | rule 6: Ajar's own room |
+| 204 | YELLOW's far side, in K | not measured | | none | rule 6: not in K |
+| 153 | the third doorway's near end, the Circle's exit room | 0 | 2 | none | behind walls (359), void, passages under 160 (204), walls, a tagged sector (107) |
+| 253 | the third doorway's far end, the alcove behind The Citadel's start | 0 | 14 | none | the alcove's floor is 8, the courtyard's 0: every point in front is 8 down (rule 3: 496), the rest behind walls |
+| 101 | the frame in Underhalls (A) | 0 | 4 | none | void south of the hall (1107), behind walls (134) |
+| 102 | a frame in The Crusher (C) | 291; 291 clear | 1 on skill 3, 3 on 4 and 5 | none | rule 4 allows a cluster on skills 4 and 5 only ((4936, 2500), (4912, 2436)): not seen on the skill the game is played on; dropped (Fable) |
+| 103 | the other frame in The Crusher | 205; 184 clear | 3 on skill 3 | none | the skill-3 cluster ((4776, 2108), (4816, 2108)) has its shot across a revenant on skills 4 and 5; rule 4 allows only one on 4 and 5 ((4968, 2316), (4968, 2244): 4 weak there, 1 on skill 3); dropped as 102 |
+| 201 | RED's far side, in The Crusher | 770 | 3 | none | every point within 192 of the crusher's box or of 201 itself (rule 7); the clusters the hall has stand on skills 4 and 5 only |
+| 107 | the frame on the pit's rim | 0 | 0 | none | behind walls and void once the untagged rule was right (sector 5's tag 10018 is named by nothing); no weak monster near anyway |
+| 108 | the frame in the Circle's room 36 | 0 | 2 | none | behind walls (1169), void (72) |
+| 203 | GREEN's far side, the bay of Underhalls' closet | 0 | 2 | none | the bay is 144 deep, void beyond (1010), behind walls (231) |
+| 205 | VIOLET's far side, the bay of Underhalls' blue armour room | 0 | 7 | none | the room is 80 wide with sergeants down its middle: void (529), behind walls (423), walls within 24 (169), monsters' boxes (120); a passage under 160 and the shot across the sergeants anyway |
+| 4001 to 4008 | the hub's gates (the room of eight doors, Tricks and Traps) | 570 to 780 each, all clear | 0 | none | a gate's portal line is on the Doom door's face on the hub side, its frame 8 in front in the hub: a shot through a hung door comes out into the hub, not the room behind the gate, and no weak monster stands in the hub at the load (the weak ones "near" 4006 to 4008's cones are behind the hub's walls, E's tenants and others) |
+
+So the geometry allows one cluster on the skill the game is played on: 151's. 102 and 103 allow clusters on skills 4
+and 5 only, in the place the horde is led; Fable: "The Crusher gets none".
+
+### The cluster
+
+(3072, 1840), (3128, 1880), (3096, 1928) in the pit (piece 1, sector 4), the first the one shot, 192 in front of 151
+and 32 to its side; on skills 1 to 5. Two places were tried before it and failed in the test, which is why rule 2 is
+what it is:
+- (3096, 1928) first: the test's shot (from 200 in front of 251) does not come out of 151's middle but where the line
+  from the image crosses it, and on that line stood an imp: the imp took the shot. Rule 2 now follows that line.
+- (3008, 1944), (3056, 1992), (3104, 2040): the shot passed 1 clear of an imp's box in the sums and hit the imp in
+  GZDoom (and a barrel of its own can stand across the shot to the first). Rule 2 now keeps the shot 4 clear of a box
+  and the cluster's own barrels off it.
+
+### Tests
+
+New: MAP26 MODE 12 (`src/zscript/map26.zs`, `tools/smoke_MAP26_12.cfg`). The monsters stand still and leave the
+player alone (one that sees him through a door fires, and a fireball that hits a barrel moves it); the player stands
+200 in front of 251 and fires one level shot (the pistol's, 100 damage, no random puff height) through the doorway at
+the first barrel. Per cluster: `cluster1BarrelSetOffThroughTheDoor` (the first barrel dies), `cluster1ChainWentOff`
+(every barrel does), `cluster1HurtItsNeighbours` (2 or more of the weak monsters within 112 lose health),
+`cluster1NobodyHurtAcrossTheDoor` (the player loses none). Views: 2, 3, 4 before (from where it is fired, from 151
+in the pit, from the pit's east side), one just after the shot (the explosion through the doorway), 7 and 8 after.
+
+New in every mode (the census at the load): `barrelsOnlyInTheClusters`: the level's barrels are id's one (Underhalls,
+(1616, 496)) and the clusters' that stand on this skill, each where it should be.
+
+On the full build of the worktree (both packages built into the task's scratch, 2026-12-10, `build.py` 53 minutes,
+`classic.py` 8):
+
+- MODE 12, skill 3: `map26Done=1 checks=5 failed=0`: the shot hit the first barrel 1 tic after it was fired, the other
+  two went 13 tics later, 11 of 11 weak neighbours hurt (60 hp each, after: -89 to 10), the player 100 (was 100).
+- MODE 12, skill 1 (`+skill 0`): `map26Done=1 checks=5 failed=0`: the same tics (1, 13, 13), 7 of 7 hurt, the player
+  untouched.
+- MODES 1 to 8, 10 and 11, against main's packages of d967cd5 (as sets of `AJARTEST name=0|1` lines): each run has
+  main's checks plus `barrelsOnlyInTheClusters=1`, 0 failed. `map26Done` checks/failed, main / new: MODE 1 88/0 and
+  89/0, 2 90/0 and 91/0, 3 15/0 and 16/0, 4 1/0 and 2/0, 5 5/0 and 6/0, 6 26/0 and 27/0, 7 14/0 and 15/0, 8 56/0 and
+  57/0, 10 0/0 and 1/0, 11 (`citadelWalkDone`) 14/0 and 15/0. The only other differences: MODE 1's run on the new
+  package reached two of MAP27's opening checks after the level's exit (`m1TenTaken`, `m2TenHungAfter`), which
+  main's did not before the cfg's quit (as in "Rule N", the walks); MODE 8 printed one `t=0` position line fewer.
+- Every other entry of both packages is main's byte for byte (zip CRCs): `ajar.pk3` differs from main's only in
+  `zscript/map26.zs`, `ajar-classic.pk3` only in `maps/MAP26.wad`. MAP26's TEXTMAP is main's with three things added
+  at its end (type 2035, skills 1 to 5).
+- The model: `MAP26 model: 935973 states reached ... 7527272 moves`, kept lines, `tools/puzzle26.py` unchanged.
+- The budget lines are unchanged (a barrel is no ammunition): skill 3 hp 52260, ammunition 112430 (x2.15), health
+  2519, armour 1420; skill 1 hp 25870, ammunition 104070 (x4.02); skill 4 hp 77650, ammunition 114870 (x1.48);
+  monsters 278 / 489 / 623.
+- The generator refuses what breaks the rule (tried in the container): a cluster in 205's room (in a sergeant's box,
+  rule 5), 151's cluster on skill 3 only (rule 4: it stands on 1 to 5),
+  253's alcove (rule 3, 8 down), 103's skill-3 cluster (rule 2, the revenant).
+- `classic.py mapcheck`, `thingcheck`, `itemcheck MAP26` in the container, on main's tools (d967cd5) and the
+  worktree's: the same lists, 96, 20 and 0 problems; the only line that differs is mapcheck's count of things, 1176
+  and 1179.
+
+### What differs from the brief, and why
+
+- One cluster, not "151 and three others": the brief's revised design dropped the minimum of four; then 102 and 103
+  were dropped (skills 4 and 5 only, in The Crusher). 205, which the brief named with 151, takes none (the table).
+- Rule 4 by skill (the revised design): a barrel stands on exactly the skills where 3 or more weak monsters stand
+  within 112, so 151's stands on all five (7 weak on skill 1).
+- Rule 2 counts only solid things: the first measure stopped shots at a plasma gun at 201, the teleport spot in the
+  hub's middle and the gates' notes. And rule 2 follows the real shot's line, 4 clear of a box (the cluster above).
+- A tag nothing refers to does not count (107's sector 5, tag 10018).
+- "24 from a wall" is measured from the barrel's centre.
+
+### Weak or not tested
+
+- Played by hand: not. Whether a player sees the barrels through 251's doorway (view 2: small, among imps, at the
+  bottom of the frame) and thinks of shooting them is his to judge; on skill 3 the imps come at him before he does.
+- The test's monsters stand still: in play the imps move, and the cluster may be set off by their fireballs or by the
+  player's first shot at an imp, before the door is ever used for it. A barrel pushed by a blast is not checked.
+- Only one shot, from one place (200 in front of 251, level). Shots from the side of 251's room are not tested.
+- The table's measure of the other openings is of the rules before the final rule 2; none of them was near a
+  cluster on skill 3 but 103, whose result is the same either way (the revenant).
