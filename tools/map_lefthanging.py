@@ -427,7 +427,9 @@ _rec = [i for i, p in enumerate(m.polys) if _mouth[0] in p and _mouth[1] in p an
         and all(q[1] >= _mouth[0][1] for q in p)]                   # (the recess, not the grate before it)
 assert len(_rec) == 1, _rec
 m.sectors[_rec[0]]["raw"] = dict(m.sectors[_rec[0]]["raw"], moreids=str(BELT_T))
-t.lever(*BELT_LEVER, BELT_RUN)
+# (its pictures are the wet bay's own wall, CO, as high as its bottom's 280 and laid as the wall beside: gfx_lefthanging)
+assert 160 - WET_LOW == 280 and BELT_LEVER[0][1] % 64 == 32 and BELT_LEVER[0][0] == WET[0]
+t.lever(*BELT_LEVER, BELT_RUN, tex={NOW: G.BELT_TEX[0], THEN: G.BELT_TEX[1]})
 t.cause(1700, 640, BELT_RUN, 2)
 t.belt_run(1700, 660, BELT_RUN, BELT_T, (0, ajarmap.BELT_SPEED))
 for _y in CRATES:

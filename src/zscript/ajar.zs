@@ -3011,7 +3011,8 @@ class AjarHandler : EventHandler
 			-200, -200, 0, 180, -12,       // from the hall: the balcony, YELLOW's far side
 			40, -400, 0, 335, 0,           // the call boxes
 			330, -810, 0, 115, -10,        // the front and its windows
-			1136, 600, -128, 90, 0         // the battery room: the cells, the frame
+			1136, 600, -128, 90, 0,        // the battery room: the cells, the frame
+			592, 440, 0, 270, -10          // the trunk room: the kiosk's lever on its own wall, floor to ceiling (2026-12-09)
 		};
 		for (int k = 0; k < v.Size(); k++) tourViews.Push(v[k]);
 	}

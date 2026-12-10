@@ -1,47 +1,71 @@
 """The rig lab's pictures (map RIG, tools/map_rig.py; src/zscript/rig.zs). Wall sprites, their bottom at the thing's
 height, one pixel a map unit (so that the letters, 10 high, are read from 256 away).
 
-  AJKBA0        the crew board, 160 x 116: CREW BOARD, and a row for each post (puzzle34.ORDER): its name and its time;
-                the lamps are things of their own over it (rig.zs, AjarCrewLamp), at the right end of each row (LAMP_X,
-                lamp_y)
+  AJKBA0        the crew board, BOARD_W x BOARD_H: CREW BOARD, and a row for each post (puzzle34.ORDER): the name it
+                is shown by (puzzle34.NAMES), its time in one column; the lamps are things of their own over it
+                (rig.zs, AjarCrewLamp), at the right end of each row (LAMP_X, lamp_y)
   AJKLA0..E0    a lamp, 12 across: A dark (before its time), B white (a figure holds it), C green (a self of yours
                 holds it, or held it to its end), D red (left before its time was out), E grey (a figure held it, and
                 its time is over)
   AJKPA0        the plate TEST RIG. CREW OF FOUR, 108 x 36, brass
+  AJKPB0..G0    a post's name plate, the same brass, one line: the post's shown name (puzzle34.NAMES), frame B for
+                the first post of puzzle34.ORDER and so on (AjarRigPlate args[0] 1..6); 22 high, as wide as the name.
+                Beside it (P2: over it) the post's own lamp, AJKL at POST_LAMP_SCALE: what its row on the board shows
   AJKMARK       the flat of a post's floor mark (map_rig.MARK: where a post without a plate is stood on), plain steel
                 blue, the figures' colour, so that it reads at any cut of the 64 grid
+  AJKV<h>       a lever on the hall's own wall (AJWALL), <h> high (map_rig: 320 in N, 224 in the galleries and on THEN's
+                balcony), and AJKV<h>N pulled: switches (gfx.levers). As high as its wall, so that the wall's picture is
+                not begun again over the switch (Vadim, 2026-12-09: "on the top there's another switch")
+
+The letters: 5 dots high, 2 pixels a dot, a dot's column between; most 3 dots wide, N 4 and W 5 (Vadim, 2026-12-09:
+the board read "CREH BOARD"), the colon and the full stop 1.
 """
+import os
+import re
+
 import puzzle34
-from gfx import Img, shade
+from gfx import Img, levers, unpng
 
 CLEAR = (0, 0, 0, 0)
-BOARD_W, BOARD_H = 160, 116
-LAMP_X, LAMP_D = 140, 12        # a lamp's middle across the board, its size
+BOARD_W, BOARD_H = 184, 116
+SCALE = 1.25                    # rig.zs: AjarCrewBoard's Scale (the board is BOARD_W x SCALE across on the wall)
+POST_LAMP_SCALE = SCALE * 1.5     # rig.zs: AjarRigPlate.LAMP_SCALE, a post's own lamp on its name plate: 1.5 times the board's
+NAME_X = 9                      # a row's name, from the board's left
+TIME_X = 95                     # its time
+LAMP_X, LAMP_D = 170, 12        # a lamp's middle across the board, its size
 ROW0, ROW_H = 24, 15            # the first row's top, a row's height
+PLATE_W, PLATE_H = 108, 36      # the plate TEST RIG. CREW OF FOUR
+NAME_H, NAME_PAD = 22, 4        # a name plate's height; its rim and brass either side of the name
+LEVER_HEIGHTS = (320, 224)      # the rig's lever walls (map_rig: N's hall, the galleries)
+BRASS, BRASS_RIM, BRASS_INK = (196, 168, 92), (120, 96, 40), (40, 32, 20)
+# a glyph: its 5 rows, left to right, top to bottom; its width the length / 5
 FONT = {
     "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111",
     "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001010010010",
-    "8": "111101111101111", "9": "111101111001111", ":": "000010000010000", "-": "000000111000000",
-    ".": "000000000000010", " ": "000000000000000",
+    "8": "111101111101111", "9": "111101111001111", ":": "01010", "-": "000000111000000",
+    ".": "00001", " ": "000000000000000",
     "A": "010101111101101", "B": "110101110101110", "C": "011100100100011", "D": "110101101101110",
-    "E": "111100110100111", "F": "111100110100100", "G": "011100101101011", "I": "111010010010111",
-    "O": "010101101101010", "P": "110101110100100", "R": "110101110101101", "S": "011100010001110",
-    "T": "111010010010010", "U": "101101101101111", "W": "101101101111101",
+    "E": "111100110100111", "F": "111100110100100", "G": "011100101101011", "H": "101101111101101",
+    "I": "111010010010111", "N": "10011101101110011001", "O": "010101101101010", "P": "110101110100100",
+    "R": "110101110101101", "S": "011100010001110", "T": "111010010010010", "U": "101101101101111",
+    "W": "1000110001101011010101010",
 }
 
 
 def text(im, s, x, y, c, sc=2):
-    """3x5 capitals and figures, `sc` pixels a dot, a dot's column between."""
-    for n, ch in enumerate(s):
+    """The letters of FONT, `sc` pixels a dot, a dot's column between."""
+    for ch in s:
         g = FONT[ch]
+        w = len(g) // 5
         for j in range(5):
-            for i in range(3):
-                if g[j * 3 + i] == "1":
-                    im.rect(x + (n * 4 + i) * sc, y + j * sc, x + (n * 4 + i + 1) * sc, y + (j + 1) * sc, c)
+            for i in range(w):
+                if g[j * w + i] == "1":
+                    im.rect(x + i * sc, y + j * sc, x + (i + 1) * sc, y + (j + 1) * sc, c)
+        x += (w + 1) * sc
 
 
 def width(s, sc=2):
-    return (len(s) * 4 - 1) * sc
+    return (sum(len(FONT[ch]) // 5 + 1 for ch in s) - 1) * sc
 
 
 def lamp_y(i):
@@ -49,18 +73,27 @@ def lamp_y(i):
     return ROW0 + ROW_H * i + 5
 
 
+def times(name):
+    _, a, b, _, _ = puzzle34.POSTS[name]
+    return f"{a // 60}:{a % 60:02d}-{b // 60}:{b % 60:02d}"
+
+
 def board():
     assert list(puzzle34.ORDER) == sorted(puzzle34.ORDER, key=lambda n: puzzle34.POSTS[n][1:3])   # crew.zs's order
+    # the columns: the names, then the times, then the lamps' sockets (radius LAMP_D / 2 + 1), 6 or more apart
+    assert max(NAME_X + width(puzzle34.NAMES[n]) for n in puzzle34.ORDER) + 6 <= TIME_X, "a name runs into the times"
+    assert max(TIME_X + width(times(n)) for n in puzzle34.ORDER) + 6 <= LAMP_X - LAMP_D // 2 - 1, "a time runs into a lamp"
+    assert LAMP_X + LAMP_D // 2 + 1 + 6 <= BOARD_W and BOARD_W % 2 == 0
+    assert lamp_y(len(puzzle34.ORDER) - 1) + LAMP_D // 2 + 1 + 3 <= BOARD_H
     im = Img(BOARD_W, BOARD_H, (38, 52, 48))
     im.frame(0, 0, BOARD_W, BOARD_H, (150, 128, 70), 3)
     ink, dim = (236, 230, 206), (160, 170, 150)
     text(im, "CREW BOARD", (BOARD_W - width("CREW BOARD")) // 2, 7, ink)
     im.rect(8, 20, BOARD_W - 8, 21, dim)
     for i, name in enumerate(puzzle34.ORDER):
-        _, a, b, _, _ = puzzle34.POSTS[name]
         y = ROW0 + ROW_H * i
-        text(im, name, 9, y, ink)
-        text(im, f"{a // 60}:{a % 60:02d}-{b // 60}:{b % 60:02d}", 36, y, ink)
+        text(im, puzzle34.NAMES[name], NAME_X, y, ink)
+        text(im, times(name), TIME_X, y, ink)
         im.disc(LAMP_X, lamp_y(i), LAMP_D // 2 + 1, (20, 22, 20))          # the lamp's socket
     return im
 
@@ -75,29 +108,73 @@ def lamp(lit):
 
 
 def plate():
-    im = Img(108, 36, (196, 168, 92))
-    im.frame(0, 0, 108, 36, (120, 96, 40), 2)
-    ink = (40, 32, 20)
+    im = Img(PLATE_W, PLATE_H, BRASS)
+    im.frame(0, 0, PLATE_W, PLATE_H, BRASS_RIM, 2)
     for s, y in (("TEST RIG.", 6), ("CREW OF FOUR", 20)):
-        text(im, s, (108 - width(s)) // 2, y, ink)
+        assert width(s) <= PLATE_W - 8, s
+        text(im, s, (PLATE_W - width(s)) // 2, y, BRASS_INK)
     return im
 
 
+def name_size(post):
+    """A post's name plate: (width, height) in map units (one pixel each)."""
+    w = width(puzzle34.NAMES[post]) + 2 * NAME_PAD
+    return w + w % 2, NAME_H
+
+
+def name_plate(post):
+    w, h = name_size(post)
+    im = Img(w, h, BRASS)
+    im.frame(0, 0, w, h, BRASS_RIM, 2)
+    s = puzzle34.NAMES[post]
+    text(im, s, (w - width(s)) // 2, 6, BRASS_INK)
+    return im
+
+
+def lever_name(h):
+    assert h in LEVER_HEIGHTS, f"no rig lever {h} high"
+    return f"AJKV{h}"
+
+
+def zs_constants():
+    """rig.zs's AjarCrewBoard constants and Scale, which must be this file's."""
+    with open(os.path.join(os.path.dirname(__file__), "..", "src", "zscript", "rig.zs")) as f:
+        zs = f.read()
+    body = zs[zs.index("class AjarCrewBoard"):zs.index("class AjarCrewLamp")]
+    got = {k: int(v) for k, v in re.findall(r"const (\w+) = (\d+);", body)}
+    got["Scale"] = float(re.search(r"Scale ([\d.]+);", body).group(1))
+    got["LAMP_SCALE"] = float(re.search(r"const LAMP_SCALE = ([\d.]+);", zs[zs.index("class AjarRigPlate"):]).group(1))
+    return got
+
+
 def make(out):
+    sprites(out)
+    wall = unpng(out["textures/AJWALL.png"])        # the hall's own wall (udmf.Map's default)
+    for h in LEVER_HEIGHTS:
+        levers(out, lever_name(h), wall, h)
+
+
+def sprites(out):
+    want = dict(W=BOARD_W, H=BOARD_H, LAMP_X=LAMP_X, LAMP_D=LAMP_D, ROW0=ROW0, ROW_H=ROW_H,
+                ROWS=len(puzzle34.ORDER), Scale=SCALE, LAMP_SCALE=POST_LAMP_SCALE)
+    assert zs_constants() == want, f"rig.zs's AjarCrewBoard is not the picture's: {zs_constants()} != {want}"
     out["sprites/AJKBA0.png"] = board().png(grab=(BOARD_W // 2, BOARD_H))
     for fr, lit in (("A", (46, 46, 44)), ("B", (252, 250, 240)), ("C", (60, 226, 90)), ("D", (232, 52, 40)),
                     ("E", (120, 122, 118))):
         out[f"sprites/AJKL{fr}0.png"] = lamp(lit).png(grab=(LAMP_D // 2, LAMP_D))
-    out["sprites/AJKPA0.png"] = plate().png(grab=(54, 36))
+    out["sprites/AJKPA0.png"] = plate().png(grab=(PLATE_W // 2, PLATE_H))
+    for i, post in enumerate(puzzle34.ORDER):
+        w, h = name_size(post)
+        out[f"sprites/AJKP{'BCDEFG'[i]}0.png"] = name_plate(post).png(grab=(w // 2, h))
     mk = Img(64, 64, (78, 112, 140))
     mk.noise(5, 34)
     out["flats/AJKMARK.png"] = mk.png()
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":                          # the sprites alone, into the folder named: python3 tools/gfx_rig.py <dir>
     import sys
     d = {}
-    make(d)
+    sprites(d)
     for k, v in d.items():
         with open(f"{sys.argv[1]}/{k.split('/')[-1]}", "wb") as f:
             f.write(v)

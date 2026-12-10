@@ -26,8 +26,13 @@ def make(out):
     walls = {n: unpng(out[f"textures/AJILA{n}.png"]) for n in (2, 3)}
     levers(out, "AJTHL2", walls[2], 256)
     levers(out, "AJTHL3", walls[3], 256)
-    dead = lever(walls[3], False, 256)
-    cy = 256 - 52
+    out["textures/AJTHD3.png"] = dead_lever(walls[3], 256).png()
+
+
+def dead_lever(wall, h):
+    """Where a lever was, on `wall` tiled down to `h` rows (as gfx.lever): its plate rusted, lamp and lever gone."""
+    dead = lever(wall, False, h)
+    cy = h - 52
     rust, dark = (112, 70, 40), (34, 26, 20)
     rnd = random.Random(77)
     for y in range(cy - 26, cy + 24):                            # the plate, rusted over, lamp and lever gone
@@ -36,7 +41,7 @@ def make(out):
     for y in (cy - 20, cy + 18):
         dead.disc(32, y, 2, dark)                                # where the bolts were
     dead.rect(30, cy - 8, 34, cy + 10, shade(rust, 0.6))         # a scar where the slot was
-    out["textures/AJTHD3.png"] = dead.png()
+    return dead
 
 
 def clock_trim():
