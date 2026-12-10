@@ -252,7 +252,7 @@ class FitterTest : EventHandler
 		else if (mode == 5) Recovery(mo);
 		else if (mode == 6) Ways(mo);
 		else if (mode == 7) SiteWays(mo);
-		else if (mode == 8) Made(mo);
+		else if (mode == 8) MadeWalk(mo);
 		else if (mode == 9) NotThrough(mo);
 		else if (mode == 10) SiteViews(mo);
 		Watch();
@@ -746,7 +746,7 @@ class FitterTest : EventHandler
 	// === the building site (MODE 7 and up) =============================================================================
 	const SITE_FRAME = 160;
 	const CALL = 270;
-	AjarDoor made;                 // the door last made a Stray door at the site frame (watched: Watch)
+	AjarDoor madeDoor;                 // the door last made a Stray door at the site frame (watched: Watch)
 	int madeAt, goneAt;            // the tics it was made and gone
 	bool SiteOpen()
 	{
@@ -764,7 +764,7 @@ class FitterTest : EventHandler
 	double BoltTop() { Vector2 p = (696, 96); return level.PointInSector(p).ceilingplane.ZAtPoint(p); }
 	bool BoltOpen() { return BoltTop() >= 32 + 56; }
 	string Secrets() { return String.Format("secrets %d of %d", level.found_secrets, level.total_secrets); }
-	void Home(AjarDoor d)
+	void PutBack(AjarDoor d)
 	{
 		if (d == b1) Lean(d, 96, 40);
 		else if (d == b2) Lean(d, 224, 40);
@@ -778,7 +778,7 @@ class FitterTest : EventHandler
 	{
 		if (At())
 		{
-			if (h.carried && h.carried != d) Home(h.carried);
+			if (h.carried && h.carried != d) PutBack(h.carried);
 			if (d) Carry(d);
 			Pose(mo, x, y, ang);
 			Keys(WALKKEY);
@@ -793,8 +793,8 @@ class FitterTest : EventHandler
 	}
 	void Watch()
 	{
-		if (made && made.IsStray() && !madeAt) madeAt = tic;
-		if (madeAt && !goneAt && !made) goneAt = tic;
+		if (madeDoor && madeDoor.IsStray() && !madeAt) madeAt = tic;
+		if (madeAt && !goneAt && !madeDoor) goneAt = tic;
 	}
 	bool IsMadeStray(AjarDoor d) { return d && d.IsStray() && d.args[1] == AjarDoor.STRAY && d.Label() == "STRAY" && Spr(d) == "AJD7" && d.BackTex() == "AJDR7" && !d.bInvisible; }
 
@@ -820,7 +820,7 @@ class FitterTest : EventHandler
 		RunS(mo, "s1SqueezeOutEmptyHands", 376, -80, 90, null, "shop");
 		RunS(mo, "s1SqueezeRefusesBlankIFromOutside", 376, 60, 270, b1, "shop");
 		RunS(mo, "s1SqueezeRefusesBlankIVFromInside", 376, -80, 90, b4, "site");
-		if (At()) { Home(b4); Info("after the squeeze with a door: " .. SaidNow()); }
+		if (At()) { PutBack(b4); Info("after the squeeze with a door: " .. SaidNow()); }
 		// the call box's way out, from outside, before it is opened: walked at, and USE at the bolted door
 		RunS(mo, "s2WayOutNotWalkedInFromShop", 600, 96, 0, null, "shop", 40);
 		if (At()) { Pose(mo, 620, 96, 0); h.said = ""; PressUse(mo); }
@@ -831,14 +831,14 @@ class FitterTest : EventHandler
 		if (At()) { CutAt(mo, b1, 150); h.said = ""; UseAt(mo, SITE_FRAME); }
 		if (At()) Check("s3CutBlankRefused", h.said == "There is no room behind this frame." && h.carried == b1 && b1.args[0] == 150 && !b1.frame && !F(SITE_FRAME).door && SiteOpen(),
 			SaidNow() .. "; " .. DoorS(b1));
-		if (At()) { Home(b1); Carry(violet); h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) { PutBack(b1); Carry(violet); h.said = ""; UseAt(mo, SITE_FRAME); }
 		if (At()) Check("s3VioletRefused", h.said == AjarSite.NO_ROOM && h.carried == violet && !violet.frame && !F(SITE_FRAME).door, SaidNow() .. "; " .. DoorS(violet));
-		if (At()) { Home(violet); CutAt(mo, b3, 151); h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) { PutBack(violet); CutAt(mo, b3, 151); h.said = ""; UseAt(mo, SITE_FRAME); }
 		if (At()) Check("s3RedRefused", h.said == AjarSite.NO_ROOM && h.carried == b3 && b3.Label() == "RED" && !F(SITE_FRAME).door && SiteOpen(), SaidNow() .. "; " .. DoorS(b3));
 		// the pool: RED, BLUE, the plain blank and VIOLET hang nowhere; the call box alone. Without the flag, their far sides
 		if (At())
 		{
-			Home(b3);
+			PutBack(b3);
 			Check("s4PoolIsTheCallBoxAlone", PoolS() == "pool: 270" && !b1.frame && !b3.frame && !blue.frame && !violet.frame, PoolS() .. "; " .. DoorS(b1) .. "; " .. DoorS(b3));
 			let it = ThinkerIterator.Create("AjarStrayPlacesOnly");
 			Actor f;
@@ -860,12 +860,12 @@ class FitterTest : EventHandler
 		if (At()) { Carry(b2); h.said = ""; UseAt(mo, SITE_FRAME); }
 		if (At()) Check("s5BlankRefusedNowhereToOpen", h.said == "The BLANK II door has nowhere to open onto here." && h.carried == b2 && AjarBlank.Uncut(b2)
 			&& b2.args[1] == AjarBlank.BLANK2 && !F(SITE_FRAME).door && SiteOpen(), SaidNow() .. "; " .. DoorS(b2));
-		if (At()) { h.StrayShut(stray); Home(b2); Check("s5PoolFreeAgain", h.StrayRoom() && Walled(CALL, "AJDR7") && PoolS() == "pool: 270", PoolS()); }
+		if (At()) { h.StrayShut(stray); PutBack(b2); Check("s5PoolFreeAgain", h.StrayRoom() && Walled(CALL, "AJDR7") && PoolS() == "pool: 270", PoolS()); }
 		if (At()) Done("siteWays");
 	}
 
 	// === MODE=8: the made Stray door, by the player's own moves =========================================================
-	void Made(Actor mo)
+	void MadeWalk(Actor mo)
 	{
 		if (At()) Check("m0Start", Region(mo) == "shop" && level.found_secrets == 0, Where(mo) .. "; " .. Secrets());
 		Go(mo, 376, 60, 60);
@@ -876,7 +876,7 @@ class FitterTest : EventHandler
 		if (At()) Check("m1TookBlankIV", h.carried == b4 && h.said == AjarBlank.FIRST && AjarBlank.Uncut(b4), SaidNow() .. "; " .. Where(mo));
 		Go(mo, 470, -150, 40);
 		Front(mo, SITE_FRAME, 40, 80);
-		if (At()) { made = b4; Check("m1AtTheFrame", Region(mo) == "site" && h.carried == b4, Where(mo)); }
+		if (At()) { madeDoor = b4; Check("m1AtTheFrame", Region(mo) == "site" && h.carried == b4, Where(mo)); }
 		UseF(mo, SITE_FRAME);
 		if (At())
 		{
@@ -916,7 +916,7 @@ class FitterTest : EventHandler
 	int health0;
 	void NotThrough(Actor mo)
 	{
-		if (At()) { Carry(b4); PoseAt(mo, SITE_FRAME, 64); health0 = mo.health; made = b4; }
+		if (At()) { Carry(b4); PoseAt(mo, SITE_FRAME, 64); health0 = mo.health; madeDoor = b4; }
 		UseF(mo, SITE_FRAME);
 		if (At()) Check("n1Made", IsMadeStray(b4) && LinkedTo(SITE_FRAME, CALL), SaidNow());
 		if (Seg(160) && tt == 159) Check("n1StillOpenAt160", b4 && b4.frame && LinkedTo(SITE_FRAME, CALL), String.Format("%d tics left", b4 ? b4.strayTics : -1));
@@ -934,8 +934,16 @@ class FitterTest : EventHandler
 		Ahead(mo, 90, 20);
 		if (At()) Check("n3AndBack", Region(mo) == "site" && mo.pos.y > -300, Where(mo));
 		// any blank: BLANK II brought by the test
-		if (At()) { madeAt = goneAt = 0; Carry(b2); made = b2; h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) { madeAt = goneAt = 0; Carry(b2); madeDoor = b2; h.said = ""; UseAt(mo, SITE_FRAME); }
 		if (At()) Check("n4AnyBlank", IsMadeStray(b2) && b2.args[0] == CALL && h.said.IndexOf("The BLANK II door is cut where no room was built.") == 0, SaidNow() .. "; " .. DoorS(b2));
+		// the open STRAY door walked at from behind the wall: the line's back is no way into the call box
+		if (At()) Pose(mo, 376, -380, 90);
+		Ahead(mo, 90, 14);
+		if (At())
+		{
+			Info(String.Format("walked at the open STRAY door from behind: %s; %s", Where(mo), Secrets()));
+			Check("n4FromBehindNotIntoTheCallBox", Region(mo) == "site" && level.found_secrets == 0 && b2 && b2.frame, Where(mo));
+		}
 		// standing in the opening when it shuts: his centre 6 in front of the frame's line, his body across it
 		if (At()) { Pose(mo, 376, -314, 270); health0 = mo.health; }
 		if (Seg(190) && tt == 189)
@@ -953,16 +961,16 @@ class FitterTest : EventHandler
 		View(mo, 0, 376, 200, 270, "the site from the shop through the hoarding's gap");
 		View(mo, 1, 376, 30, 270, "the gap, close: the frame beyond it");
 		View(mo, 2, 376, -150, 270, "the frame from the front: the plate, the courses, the ground behind seen through it");
-		View(mo, 3, 456, -262, 270, "the plate ROOM 14 / NOT BUILT, close", -10);
+		View(mo, 3, 440, -200, 270, "the plate ROOM 14 / NOT BUILT, close", -4);
 		View(mo, 4, 376, -480, 90, "the frame from behind: the hoarding seen through it");
-		View(mo, 5, 600, -96, 248, "BLANK IV on the trestle", 10);
+		View(mo, 5, 624, -60, 238, "BLANK IV on the trestle", 8);
 		View(mo, 6, 630, -250, 130, "the trestle from its end: legs, the board", 8);
 		View(mo, 7, 110, -240, 340, "the wall's west course and the pier, from the side");
-		if (Set(8)) { Carry(b4); made = b4; PoseAt(mo, SITE_FRAME, 40); h.UseFrame(F(SITE_FRAME), mo); Check("viewMade", IsMadeStray(b4) && LinkedTo(SITE_FRAME, CALL), SaidNow()); }
+		if (Set(8)) { Carry(b4); madeDoor = b4; PoseAt(mo, SITE_FRAME, 40); h.UseFrame(F(SITE_FRAME), mo); Check("viewMade", IsMadeStray(b4) && LinkedTo(SITE_FRAME, CALL), SaidNow()); }
 		View(mo, 8, 376, -190, 270, "BLANK IV turned STRAY, open in the frame: the call box seen through it");
 		View(mo, 9, 376, -470, 90, "the STRAY door from behind the wall");
 		View(mo, 10, 880, 96, 180, "the call box from its stray place: the soul sphere, the bolted door");
-		View(mo, 11, 744, 96, 180, "the way out from inside: the bolted door");
+		View(mo, 11, 870, 96, 180, "the way out from inside: the bolted door");
 		View(mo, 12, 560, 96, 0, "the way out from outside: the porch's step, the bolted door shut");
 		if (Set(13)) level.ExecuteSpecial(11 /* Door_Open */, null, null, false, 41, 64);
 		View(mo, 13, 560, 96, 0, "the way out from outside, opened: the call box beyond the porch");
