@@ -41,6 +41,10 @@ rot. On MAP07's rock (AJ7XR) where a picture stands on a wall:
   AJ28HRK, AJ28HRN           a rack's side (64 by 72): steel uprights, three shelves of the porters' goods; NOW bent,
                              empty, rusted
   AJ28HKS, AJ28HKN, AJ28HKF  a crate's side THEN / NOW (64 by 64: planks, battens, the stencil PORTERS), its lid (a flat)
+  AJ28HLF, AJ28HLR           (flats) the landing's floor: steel tread plate in the porters' paint, THEN; NOW the same
+                             fallen, dust, rust and cracks (the slabs' tops)
+  AJ28HBE                    the raw break on the fallen slabs' sides (64 by 64): the plate's edge torn along the top,
+                             broken concrete under it, rebar ends bent out
 """
 import math
 import random
@@ -797,7 +801,66 @@ def crate_top():
     return im
 
 
+def tread(now=False):
+    """The landing's floor: steel tread plate (raised diamonds in rows, offset), plate seams every 32; NOW dusty,
+    rusted in patches, cracked across."""
+    r = random.Random(2880 + now)
+    base = shade(STEEL, 0.9)
+    im = Img(64, 64, base)
+    im.noise(5, 2881)
+    for row, y in enumerate(range(4, 64, 8)):
+        for x in range(4 + (row % 2) * 8, 64, 16):
+            for k in range(-3, 4):
+                im.set(x + k, y + k // 2, shade(STEEL, 1.25))
+                im.set(x + k, y + k // 2 + 1, shade(STEEL, 0.6))
+    for v in (0, 32):
+        im.rect(v, 0, v + 1, 64, shade(STEEL, 0.5))
+        im.rect(0, v, 64, v + 1, shade(STEEL, 0.5))
+    if now:
+        rusted(im, 2882, 0.4)
+        for _ in range(500):                                         # dust
+            x, y = r.randrange(64), r.randrange(64)
+            im.set(x, y, shade((110, 100, 84), r.uniform(0.8, 1.15)))
+        x, y = 0, r.randrange(20, 44)                                # a crack across
+        while x < 64:
+            im.set(x, y, (24, 22, 20))
+            im.set(x, y + 1, (40, 36, 32))
+            x += 1
+            y = max(1, min(62, y + r.choice((-1, 0, 0, 1))))
+    return im
+
+
+def broken_edge():
+    """The raw break on a fallen slab's side: along the top the plate's torn edge, under it grey concrete with its
+    stones, cracks, and the rebar's rusted ends bent out of it."""
+    r = random.Random(2883)
+    im = Img(64, 64, (112, 110, 104))
+    for _ in range(900):
+        x, y = r.randrange(64), r.randrange(64)
+        im.set(x, y, shade((112, 110, 104), r.uniform(0.7, 1.2)))
+    for _ in range(60):                                              # the stones in it
+        im.disc(r.randrange(64), r.randrange(6, 64), r.choice((1, 1, 2)), shade((128, 120, 108), r.uniform(0.7, 1.1)))
+    for x in range(64):                                              # the plate's torn edge
+        h = 3 + r.choice((0, 0, 1, 2))
+        im.rect(x, 0, x + 1, h, shade(RUST, r.uniform(0.6, 1.0)))
+    for x0 in (9, 30, 51):                                           # rebar ends
+        y = 12 + r.randrange(10)
+        for k in range(10):
+            im.set(x0 + k // 3, y + k, shade(RUST, 0.8))
+            im.set(x0 + k // 3 + 1, y + k, shade(RUST, 0.5))
+    for _ in range(3):                                               # cracks
+        x, y = r.randrange(64), 6
+        while y < 64:
+            im.set(x, y, (40, 38, 36))
+            y += 1
+            x = max(0, min(63, x + r.choice((-1, 0, 1))))
+    return im
+
+
 def hoist(out):
+    out["flats/AJ28HLF.png"] = tread().png()
+    out["flats/AJ28HLR.png"] = tread(True).png()
+    out["textures/AJ28HBE.png"] = broken_edge().png()
     out["textures/AJ28HCB.png"] = cage_bars().png()
     out["textures/AJ28HCR.png"] = cage_bars(True).png()
     out["textures/AJ28HCP.png"] = cage_plate().png()

@@ -985,7 +985,7 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) { PoseZ(mo, 912, 3072, CAR_TOP, 180); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the wreck at the top from its stub, the leaf in 109")); }
 		if (Seg(69)) {}
-		if (At()) { PoseZ(mo, 912, 3030, CAR_TOP - 21, 45, 12); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the fallen landing, down the rubble to the cellar")); }
+		if (At()) { PoseZ(mo, 912, 3030, CAR_TOP - 2, 45, 12); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the fallen landing from the stub's end, down the slabs to the cellar, the daylight")); }
 		if (Seg(69)) {}
 		if (At()) { hoist.Send(CAR_HOME); View(mo, "cellar NOW: the cellar and its company from the fall's foot", (1000, 3228), 200, 0); }
 		if (Seg(69)) {}
@@ -1006,6 +1006,23 @@ class Map28HillTest : EventHandler
 		if (At()) View(mo, "cellar THEN: the ramp's head, the road past the gate", (992, 3420 + OFF), 20, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "cellar THEN: the gate from the north, locked for the night", (1112, 3300 + OFF), 270, 0);
+		if (Seg(69)) {}
+		if (At())
+		{
+			let it = ThinkerIterator.Create("Actor");          // (the company at the foot out of the way: seen in views 107, 108)
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster && InBox(a, 944, 3170, 1056, 3344)) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+			PoseZ(mo, 1000, 3300, -256, 270, -24);
+			Info(String.Format("view %d: %s", viewN++, "cellar NOW: the fall from its foot, up the slabs to the break in the roof"));
+		}
+		if (Seg(69)) {}
+		if (At()) { Unhang(); h.carried = null; PoseZ(mo, 936, 3150 + OFF, CAR_HOME, 230); Info(String.Format("view %d: %s", viewN++, "cellar THEN: the car at home from the cellar's side (under the sill), lit")); }
+		if (Seg(69)) {}
+		if (At()) { HangIn(clocked, 129); hoist.Send(CAR_TOP); Pose(mo, 1000, 2990 + OFF, 180); }      // (no view: the car comes up)
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN (the car up): through the leaf in 129 from the landing, NOW's fall and the cellar below", (950, 3072 + OFF), 180, 8);
 		if (Seg(69)) {}
 		if (At()) Done();
 	}
