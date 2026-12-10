@@ -53,7 +53,9 @@ class BoothTest : EventHandler
 	const DX1 = -56;
 	const DY1 = 688;
 	const DY2 = 752;
-	const HX = 384;
+	const NW = 176;              // the hall proper's half widths: the north part (y STEP_Y..768; the track the same)
+	const SW = 224;              // ... the south part (y 0..STEP_Y)
+	const STEP_Y = 448;
 	const HOME = 190;
 	const SHOOTZ = 36;           // his shot's height over his feet (half his height and the player's AttackZOffset, 8)
 	int tic, cur, tt, checks, fails, mode;
@@ -96,15 +98,16 @@ class BoothTest : EventHandler
 	string RegionAt(Vector2 p)
 	{
 		if (p.x >= BX1 && p.x <= BX2 && p.y >= BY1 && p.y <= BY2) return "booth";
-		if (p.x >= -HX && p.x <= HX && p.y > RAIL_Y && p.y <= 1100) return "track";
-		if (p.x >= -HX && p.x <= HX && p.y >= 0 && p.y <= RAIL_Y) return "hall";
-		if (p.x >= -HX && p.x <= HX && p.y < 0) return "pens";
-		if (p.x > HX && p.x <= 528 && p.y >= 96 && p.y <= 224) return "closet";
-		if (p.x >= -656 && p.x < -HX && p.y >= 384 && p.y <= 576) return "cell";
+		if (p.x >= -NW && p.x <= NW && p.y > RAIL_Y && p.y <= 1100) return "track";
+		if (p.y >= 0 && p.y <= RAIL_Y && abs(p.x) <= HalfW(p.y)) return "hall";
+		if (p.x >= -SW && p.x <= SW && p.y < 0) return "pens";
+		if (p.x > SW && p.x <= SW + 144 && p.y >= 96 && p.y <= 224) return "closet";
+		if (p.x >= -SW - 272 && p.x < -SW && p.y >= 224 && p.y <= 416) return "cell";
 		if (p.x >= -1100 && p.x <= -700 && p.y >= 192 && p.y <= 448) return "night";
-		if (p.x >= -1036 && p.x < -HX && p.y >= 96 && p.y < 192) return "corridor";
+		if (p.x >= -1036 && p.x < -SW && p.y >= 96 && p.y < 192) return "corridor";
 		return "?";
 	}
+	static double HalfW(double y) { return y < STEP_Y ? SW : NW; }
 	string Region(Actor a) { return a ? RegionAt(a.pos.xy) : "gone"; }
 	string Where(Actor a) { return a ? String.Format("%s (%.1f,%.1f,%.1f) facing %.1f", Region(a), a.pos.x, a.pos.y, a.pos.z, a.angle) : "gone"; }
 	string Who(Actor a)
@@ -318,16 +321,18 @@ class BoothTest : EventHandler
 		Ob(BX1, BY1, BX1, BY2, 2); Ob(BX2, BY1, BX2, BY2, 2);
 		Ob(BX1, MY1, BX1, BY1, 4); Ob(BX2, MY1, BX2, BY1, 4); Ob(BX1, MY1, BX2, MY1, 4);
 		Ob(DX1, DY1, DX1, DY2, 5); Ob(DX1, DY1, BX1, DY1, 5); Ob(DX1, DY2, BX1, DY2, 5);
-		Ob(-HX, 0, -HX, FACE_Y, 6); Ob(HX, 0, HX, FACE_Y, 6); Ob(-HX, 0, HX, 0, 6);
+		Ob(-SW, 0, -SW, STEP_Y, 6); Ob(-SW, STEP_Y, -NW, STEP_Y, 6); Ob(-NW, STEP_Y, -NW, FACE_Y, 6);
+		Ob(SW, 0, SW, STEP_Y, 6); Ob(SW, STEP_Y, NW, STEP_Y, 6); Ob(NW, STEP_Y, NW, FACE_Y, 6); Ob(-SW, 0, SW, 0, 6);
 	}
 	static double XAt(Vector2 p, Vector2 d, double y) { return p.x + d.x * (y - p.y) / d.y; }
-	static double RayHit(Vector2 o, Vector2 d, Vector2 p, Vector2 q)
+	static double RayHit(Vector2 o, Vector2 d, Vector2 p, Vector2 q, bool ends = false)
 	{
 		Vector2 e = q - p;
 		double den = d.x * e.y - d.y * e.x;
 		if (abs(den) < 1e-12) return -1;
 		double t = ((p.x - o.x) * e.y - (p.y - o.y) * e.x) / den;
 		double u = ((p.x - o.x) * d.y - (p.y - o.y) * d.x) / den;
+		if (ends) return t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9 ? t : -1;      // (the hall's corners stop it)
 		return t > 1e-9 && u > 1e-6 && u < 1 - 1e-6 ? t : -1;      // (a ray through an end point grazes it)
 	}
 	static double PtSeg(Vector2 c, Vector2 s, Vector2 e)
@@ -378,7 +383,7 @@ class BoothTest : EventHandler
 		int kind = 6;
 		for (int i = 0; i < obKind.Size(); i++)
 		{
-			double t = RayHit(castStart, back, (obX1[i], obY1[i]), (obX2[i], obY2[i]));
+			double t = RayHit(castStart, back, (obX1[i], obY1[i]), (obX2[i], obY2[i]), obKind[i] == 6);
 			if (t > 0 && t < best) { best = t; kind = obKind[i]; }
 		}
 		castEnd = castStart + back * best;
@@ -431,7 +436,7 @@ class BoothTest : EventHandler
 		Vector2 p = a.pos.xy;
 		double ax = abs(p.x), near = BX2 + a.radius + 24;
 		if (p.y < 0) return 6;
-		if (p.x > HX) return 7;
+		if (abs(p.x) > HalfW(p.y)) return 7;
 		if (p.y > RAIL_Y) return 8;
 		if (ax <= near && p.y >= BY1 - 16) return 0;            // pressed to the booth's side panes
 		if (p.y >= RAIL_Y - a.radius - 24) return 1;              // along the rail
@@ -554,21 +559,21 @@ class BoothTest : EventHandler
 			// pressed to the pane; at the machine's face 200 south of the booth; in the aisle's middle; east and west
 			Place("DoomImp", "impEastPane", BX2 + 20, 720);
 			Place("Fatso", "mancubusEastMachine", BX2 + 48, BY1 - 200);
-			Place("DoomImp", "impEastAisle", (BX2 + HX) / 2, 400);
+			Place("DoomImp", "impEastAisle", 150, 640);       // (where neither hides the other from the traces)
 			Place("DoomImp", "impWestPane", BX1 - 20, 720);
 			Place("Fatso", "mancubusWestMachine", BX1 - 48, BY1 - 200);
-			Place("DoomImp", "impWestAisle", (BX1 - HX) / 2, 400);
+			Place("DoomImp", "impWestAisle", -150, 640);
 		}
-		View(mo, 3, -32, 752, 90, "still monsters: an imp pressed to each side pane (x +-68, y 720), a mancubus at each machine face 200 south of the booth (x +-96, y 472), an imp in each aisle's middle (x +-216, y 400); from the slit at x -32");
+		View(mo, 3, -32, 752, 90, "still monsters: an imp pressed to each side pane (x +-68, y 720), a mancubus at each machine face 200 south of the booth (x +-96, y 472), an imp in each aisle north of it (x +-150, y 640); from the slit at x -32");
 		Sees(mo, 3);
 		View(mo, 4, 0, 752, 90, "... from the slit at x 0");
 		Sees(mo, 4);
 		View(mo, 5, 32, 752, 90, "... from the slit at x 32");
 		Sees(mo, 5);
 		if (Set(6)) { ClearMade(); still.Clear(); stillName.Clear(); }
-		View(mo, 6, -260, 720, 0, "the booth from the west aisle, its door open (the arms on the floor between)");
+		View(mo, 6, -160, 520, 60, "the booth from the west aisle, its door open (the arms on the floor between)");
 		if (Set(7)) r.doorWant = -1;
-		View(mo, 7, -260, 720, 0, "... its door shut");
+		View(mo, 7, -160, 520, 60, "... its door shut");
 		if (tic == 45 + 70 * 7) Check("doorShutForView", DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1, String.Format("%.0f high", DoorHeight(BoothRule.BOOTH_DOOR_TAG)));
 		View(mo, 8, 0, 744, 270, "in the booth, the machine's face: the levers RELEASE (west) and HALL LIVE (east)");
 		View(mo, 9, 0, 40, 90, "the hall from the south: the machine, the booth on it, the rail, the pair beyond");
@@ -679,7 +684,7 @@ class BoothTest : EventHandler
 			Pose(mo, hx, 720, 0);
 			Heal(mo);
 			mo.player.cheats &= ~CF_NOTARGET;
-			mon = Make("Archvile", 200, 720, 180);
+			mon = Make("Archvile", 140, 720, 180);
 			mon.target = mo;
 			mon.SetState(mon.SeeState);
 			maxZ = 0; maxVz = 0;
@@ -732,7 +737,7 @@ class BoothTest : EventHandler
 			double bx = inside ? BX2 - 11 : BX2 + 11;
 			double hx = bx - 40;
 			Pose(mo, hx, 720, 0);
-			zombie = his ? null : Make("ZombieMan", 300, 100, 90);
+			zombie = his ? null : Make("ZombieMan", 200, 100, 90);
 			if (zombie) Freeze(zombie);
 			Actor m = Actor.Spawn("Rocket", (inside ? hx + 30 : 140, 720, mo.pos.z + 32));
 			m.target = his ? mo : zombie;
@@ -882,7 +887,7 @@ class BoothTest : EventHandler
 		{
 			ClearMade();
 			ClearHurt();
-			Pose(mo, -200, fromY, ang);
+			Pose(mo, -120, fromY, ang);
 			Heal(mo);
 			cShot = null;
 			if (cls) cShot = Track(mo.SpawnPlayerMissile(cls, ang, noautoaim: true));
@@ -891,7 +896,7 @@ class BoothTest : EventHandler
 		}
 		if (Seg(cls ? 60 : 2))
 		{
-			Pose(mo, -200, fromY, ang);
+			Pose(mo, -120, fromY, ang);
 			if (cShot && cShot.mo) maxY = ang > 180 ? min(maxY, cShot.mo.pos.y) : max(maxY, cShot.mo.pos.y);
 			if (tt == (cls ? 59 : 1))
 			{
@@ -899,7 +904,7 @@ class BoothTest : EventHandler
 				if (cls && cShot && !cShot.ended) far = maxY;
 				bool past = ang > 180 ? far < RAIL_Y - 48 : far > RAIL_Y + 48;
 				Check(String.Format("rail%s%s", what, ang > 180 ? "Southward" : "Northward"), past,
-					String.Format("from (-200,%.0f) heading %.0f: %s at y %.1f", fromY, ang, cls ? (cShot && cShot.ended ? "burst" : "reached") : "the bullet ends", far));
+					String.Format("from (-120,%.0f) heading %.0f: %s at y %.1f", fromY, ang, cls ? (cShot && cShot.ended ? "burst" : "reached") : "the bullet ends", far));
 			}
 		}
 	}
@@ -910,17 +915,17 @@ class BoothTest : EventHandler
 		{
 			ClearMade();
 			ClearHurt();
-			Pose(mo, -200, 900, 270);
+			Pose(mo, -120, 900, 270);
 			Heal(mo);
 			mo.player.cheats &= ~CF_NOTARGET;
-			mon = Make(cls, -200, 600, 90);
+			mon = Make(cls, -120, 600, 90);
 			mon.target = mo;
 			mon.SetState(mon.SeeState);
 			maxY = 0;
 		}
 		if (Seg(700))
 		{
-			Pose(mo, -200, 900, 270);
+			Pose(mo, -120, 900, 270);
 			if (mon) maxY = max(maxY, mon.pos.y + mon.radius);
 			if (tt == 699)
 			{
@@ -943,8 +948,9 @@ class BoothTest : EventHandler
 			Outside(mo, "demonPressed", "Demon", 32, 46, 350, 1, gl);
 			Outside(mo, "impPressed", "DoomImp", 32, 36, 350, 1, gl);
 			Outside(mo, "knightPressed", "HellKnight", 32, 40, 350, 1, gl);
-			// a mancubus 96 off the pane (its middle 96 beyond the pane's face), firing at him pressed to it, 15 s
-			Outside(mo, "mancubusOffThePane", "Fatso", 32, 16 + 96, 525, 2, gl);
+			// a mancubus off the pane, firing at him pressed to it, 15 s: its middle 80 beyond the pane's face, 96 from
+			// him (the most the north part's width, x 176, lets it stand)
+			Outside(mo, "mancubusOffThePane", "Fatso", 32, 96, 525, 2, gl);
 		}
 		// b.
 		Vile(mo, 0, 0);
@@ -963,13 +969,14 @@ class BoothTest : EventHandler
 		static const double rads[] = { 20, 20, 48 };
 		for (int i = 0; i < 3; i++)
 		{
-			double rr = rads[i], y = RAIL_Y - rr - 2, cx = BX2 + rr + 2;
-			InThrough(mo, kinds[i], (-300, y), 0);
-			InThrough(mo, kinds[i], (-160, y), 1);
+			// the rail's outer ends, the middles of the rail's runs, the booth's corners
+			double rr = rads[i], y = RAIL_Y - rr - 2, cx = BX2 + rr + 2, ex = NW - rr - 2, mx = (cx + ex) / 2;
+			InThrough(mo, kinds[i], (-ex, y), 0);
+			InThrough(mo, kinds[i], (-mx, y), 1);
 			InThrough(mo, kinds[i], (-cx, y), 2);
 			InThrough(mo, kinds[i], (cx, y), 3);
-			InThrough(mo, kinds[i], (160, y), 4);
-			InThrough(mo, kinds[i], (300, y), 5);
+			InThrough(mo, kinds[i], (mx, y), 4);
+			InThrough(mo, kinds[i], (ex, y), 5);
 			InThrough(mo, kinds[i], (-cx, BY1 - rr - 2), 6);
 			InThrough(mo, kinds[i], (cx, BY1 - rr - 2), 7);
 		}
@@ -1014,6 +1021,7 @@ class BoothTest : EventHandler
 	}
 	int paneBackX, paneBackEye;
 	bool againDone;
+	int aliveAt5;
 	int blockedTics;
 
 	// === MODE=3: the walk ================================================================================================
@@ -1036,8 +1044,9 @@ class BoothTest : EventHandler
 	int Lured() { int n = 0; for (int i = 0; i < r.company.Size(); i++) if (r.company[i] && r.company[i].target is "AjarLure") n++; return n; }
 	void TheWalk(Actor mo)
 	{
-		if (At()) Check("start", Region(mo) == "hall" && (mo.pos.xy - (-216, 160)).Length() < 1 && abs(Actor.DeltaAngle(mo.angle, 90)) < 1, Where(mo));
-		Go(mo, -160, 640, 150);
+		if (At()) Check("start", Region(mo) == "hall" && (mo.pos.xy - (-200, 160)).Length() < 1 && abs(Actor.DeltaAngle(mo.angle, 90)) < 1, Where(mo));
+		Go(mo, -130, 400, 100);
+		Go(mo, -130, 640, 80);
 		Go(mo, -96, 720, 60);
 		Go(mo, -20, 720, 60);
 		if (At()) Check("inTheBooth", Region(mo) == "booth" && DoorHeight(BoothRule.BOOTH_DOOR_TAG) > 100, Where(mo) .. String.Format("; the door %.0f high; picked up: shotgun %d, chaingun %d, rocket launcher %d, plasma rifle %d, super shotgun %d",
@@ -1082,8 +1091,9 @@ class BoothTest : EventHandler
 		// killed by script down to 6 alive: the arch-vile's shutter stays shut; one more, 5: it opens
 		if (At()) { for (int i = 0; i < r.company.Size() && Alive() > 6; i++) if (r.company[i] && r.company[i].health > 0) Kill(r.company[i], mo); }
 		if (Seg(5) && tt == 4) Check("vileShutAt6", Alive() == 6 && !r.vileOpen && DoorHeight(BoothRule.VILE_TAG) < 1, String.Format("%d alive; the shutter %.0f high", Alive(), DoorHeight(BoothRule.VILE_TAG)));
-		if (At()) { for (int i = 0; i < r.company.Size(); i++) if (r.company[i] && r.company[i].health > 0) { Kill(r.company[i], mo); break; } }
-		if (Seg(45) && tt == 44) Check("vileShutterAt5", r.vileOpen && DoorHeight(BoothRule.VILE_TAG) > 50 && Alive() <= 5, String.Format("%d alive; the shutter %.0f high at tic %d; the vile %s", Alive(), DoorHeight(BoothRule.VILE_TAG), r.vileAt, Where(r.vile)));
+		if (At()) { for (int i = 0; i < r.company.Size(); i++) if (r.company[i] && r.company[i].health > 0) { Kill(r.company[i], mo); break; } aliveAt5 = Alive(); }
+		// (by the check the vile may have raised one already: the count is the one the shutter opened on)
+		if (Seg(45) && tt == 44) Check("vileShutterAt5", r.vileOpen && DoorHeight(BoothRule.VILE_TAG) > 50 && aliveAt5 <= 5, String.Format("%d alive at the kill, %d now; the shutter %.0f high at tic %d; the vile %s", aliveAt5, Alive(), DoorHeight(BoothRule.VILE_TAG), r.vileAt, Where(r.vile)));
 		if (Seg(60))
 		{
 			// the rest and the vile, and whatever it raised
@@ -1096,14 +1106,16 @@ class BoothTest : EventHandler
 		if (Seg(30) && tt == 29) Check("releaseAfter", DoorHeight(BoothRule.BOOTH_DOOR_TAG) > 100, String.Format("%.0f", DoorHeight(BoothRule.BOOTH_DOOR_TAG)));
 		Go(mo, -20, 720, 40);
 		Go(mo, -96, 720, 40);
-		Go(mo, -300, 480, 100);
-		Go(mo, -470, 480, 60);
+		Go(mo, -112, 600, 60);
+		Go(mo, -112, 320, 100);
+		Go(mo, -200, 320, 60);
+		Go(mo, -360, 320, 60);
 		if (At()) Check("intoTheCell", Region(mo) == "cell", Where(mo));
-		Go(mo, -580, 480, 40);
+		Go(mo, -420, 320, 40);
 		Use(mo, 180);
 		if (At()) Check("tookRed", h.carried == red, SaidNow() .. "; " .. Where(mo));
-		Go(mo, -320, 480, 100);
-		Go(mo, -320, 144, 120);
+		Go(mo, -200, 320, 100);
+		Go(mo, -200, 144, 120);
 		Go(mo, -900, 144, 220);
 		Go(mo, -900, 320, 80);
 		Front(mo, HOME, 40, 60);
@@ -1357,9 +1369,13 @@ class BoothTest : EventHandler
 		{
 			Actor a = company[i];
 			if (!a || a.health <= 0) continue;
-			Info(String.Format("left alive: %s at (%.1f,%.1f) in %s, health %d, its target %s, it sees him %d, standing still %d s, in its spawn state %d, hittable %d",
+			// (his shots fly level, at SHOOTZ over his feet, the hall's floor as high as the booth's: one that floats
+			// above that or below it is passed by whatever the map lets through)
+			double z = a.pos.z - a.floorz;
+			Info(String.Format("left alive: %s at (%.1f,%.1f) in %s, health %d, its target %s, it sees him %d, standing still %d s, in its spawn state %d, hittable %d; its feet %.0f over the floor, its height %.0f: his level shot at %d %s it",
 				a.GetClassName(), a.pos.x, a.pos.y, BinName(Bin(a)), a.health, a.target ? a.target.GetClassName() : 'none', a.CheckSight(mo),
-				stillSince[i] ? (tic - stillSince[i]) / 35 : 0, a.InStateSequence(a.CurState, a.SpawnState), HittableAnywhere(a)));
+				stillSince[i] ? (tic - stillSince[i]) / 35 : 0, a.InStateSequence(a.CurState, a.SpawnState), HittableAnywhere(a),
+				z, a.height, SHOOTZ, z > SHOOTZ ? "passes under" : z + a.height < SHOOTZ ? "passes over" : "meets"));
 		}
 	}
 	void Alone(Actor mo)

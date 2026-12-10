@@ -14,10 +14,14 @@ rail (y 768) stops no shot.
 
   eye places   x every 4 from -32 to 32, y 752, 736 and 704 (51)
   entry points every 1 unit across both openings at the wall's face (x -71..-9 and 9..71)
-  the hall     cells of 16 x 16 in the hall proper (y 0..768 round the machine, the booth and its door); a cell is
-               seen if some ray passes through it
+  the hall     cells of 16 x 16 in the hall proper (stepped: y 448..768 x -176..176, y 0..448 x -224..224; round the
+               machine, the booth and its door); a cell is seen if some ray passes through it; a parking cell is one
+               not seen from whose middle some eye place is in straight sight (the panes pass sight; the machine, the
+               shut door and the walls stop it): where a monster could stand and shoot at him out of the pair's reach.
+               `--first-shape`: the same for the first shape (x -384..384 all through), for the record
   monsters     radius 20, 30, 48: touching the booth's east pane every 16 of its length, touching the machine's east
-               face every 32, in the middle of the east aisle every 64; hit if some ray passes within its radius
+               face every 32, in the middle of the east aisle every 64, in the outer corners (the rail's end, the
+               step); hit if some ray passes within its radius
                before it stops; from how many eye places. The west side the same (the door's sector in the way).
   his shots    (for MODE 2e, boothtest.zs) from x -32, 0, 32 at y 752 at the face points x = -12, -40, -68 (121) and
                12, 40, 68 (122): where the ray crosses y 720 and y 512 or where it stops
@@ -29,7 +33,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import map_booth as B
 
-HX1, HY1, HX2, _ = B.HALL
 FACE, PORTAL, TRACK = B.WALL_Y, B.PORTAL_Y, B.TRACK_Y
 STUB_END = PORTAL + (PORTAL - FACE)          # (the continuation in the first recess's stub = the way out of the other)
 S1, S2 = B.SLIT
@@ -41,17 +44,36 @@ EYES = [(x, y) for y in (752, 736, 704) for x in range(-32, 33, 4)]
 ENTRIES = [x for x in range(-71, -8)] + [x for x in range(9, 72)]
 CELL = 16
 
+# the hall's shape: half widths of the north part (STEP..768, and the track) and of the south part (0..STEP); setup()
+NW, SW, STEP = B.NW, B.SW, B.STEP_Y
+HX1, HY1, HX2 = -SW, 0, SW
+WALLS = []
+STOPS = []
+# what stops sight from a cell of the hall to an eye in the booth (the panes and the rail do not; the door is shut)
+SIGHT_STOPS = []
+
+
+def setup(nw, sw, step):
+    """The hall's shape: (176, 224, 448) as built; (384, 384, 448) the first shape, for the record."""
+    global NW, SW, STEP, HX1, HX2, WALLS, STOPS, SIGHT_STOPS
+    NW, SW, STEP = nw, sw, step
+    HX1, HX2 = -SW, SW
+    WALLS = [((-SW, 0), (-SW, STEP)), ((-SW, STEP), (-NW, STEP)), ((-NW, STEP), (-NW, FACE)),
+             ((SW, 0), (SW, STEP)), ((SW, STEP), (NW, STEP)), ((NW, STEP), (NW, FACE)), ((-SW, 0), (SW, 0))]
+    STOPS = BOOTH_STOPS + [(a, b, "wall") for a, b in WALLS]
+    SIGHT_STOPS = [(a, b) for a, b, w in BOOTH_STOPS if w in ("machine", "door")] + WALLS
+
+
 # what stops a returned shot: (a, b, what)
-STOPS = [
+BOOTH_STOPS = [
     ((BX1, TRACK), (S1, TRACK), "pane"), ((S2, TRACK), (BX2, TRACK), "pane"),         # the booth's north panes
     ((S1, SLIT_N), (S2, SLIT_N), "slit"),                                              # the slit's mouth: into the booth
     ((S1, TRACK), (S1, SLIT_N), "pane"), ((S2, TRACK), (S2, SLIT_N), "pane"),          # (its sides)
     ((BX1, BY1), (BX1, BY2), "pane"), ((BX2, BY1), (BX2, BY2), "pane"),                # the side panes
     ((BX1, MY1), (BX1, MY2), "machine"), ((BX2, MY1), (BX2, MY2), "machine"), ((BX1, MY1), (BX2, MY1), "machine"),
     ((DX1, DY1), (DX1, DY2), "door"), ((DX1, DY1), (DX2, DY1), "door"), ((DX1, DY2), (DX2, DY2), "door"),
-    ((HX1, HY1), (HX1, TRACK), "wall"), ((HX2, HY1), (HX2, TRACK), "wall"), ((HX1, HY1), (HX2, HY1), "wall"),
-    ((HX1, TRACK), (HX1, FACE), "wall"), ((HX2, TRACK), (HX2, FACE), "wall"),
 ]
+setup(NW, SW, STEP)
 
 
 def x_at(p, d, y):
@@ -84,26 +106,32 @@ def cast(eye, xf, margin=0.0):
     start = (-xp + back[0] * (FACE - PORTAL) / back[1], FACE)
     best, what = 1e9, "none"
     for p, q, w in STOPS:
-        t = hit(start, back, p, q)
+        t = hit(start, back, p, q, ends=(w == "wall"))       # (the hall's corners: a wall's end stops a ray too)
         if t is not None and t < best:
             best, what = t, w
     end = (start[0] + back[0] * best, start[1] + back[1] * best)
     return what, start, back, end
 
 
-def hit(o, d, p, q):
-    """The parameter t > 0 where o + t d meets the segment p-q, or None."""
+def hit(o, d, p, q, ends=False):
+    """The parameter t > 0 where o + t d meets the segment p-q, or None; through an end point only with `ends`."""
     ex, ey = q[0] - p[0], q[1] - p[1]
     den = d[0] * ey - d[1] * ex
     if abs(den) < 1e-12:
         return None
     t = ((p[0] - o[0]) * ey - (p[1] - o[1]) * ex) / den
     u = ((p[0] - o[0]) * d[1] - (p[1] - o[1]) * d[0]) / den
+    if ends:
+        return t if t > 1e-9 and -1e-9 <= u <= 1 + 1e-9 else None
     return t if t > 1e-9 and 1e-6 < u < 1 - 1e-6 else None      # (a ray through an end point grazes it)
 
 
+def half_width(y):
+    return SW if y < STEP else NW
+
+
 def in_hall(x, y):
-    if not (HX1 <= x <= HX2 and HY1 <= y <= TRACK):
+    if not (HY1 <= y <= TRACK and abs(x) <= half_width(y)):
         return False
     if BX1 <= x <= BX2 and MY1 <= y <= BY2:
         return False
@@ -147,21 +175,40 @@ def survey():
     hall = {(i, j) for i in range(cols) for j in range(rows)
             if in_hall(HX1 + i * CELL + CELL / 2, HY1 + j * CELL + CELL / 2)}
     seen &= hall
+    parking = {(i, j) for (i, j) in hall - seen if sees_booth((HX1 + i * CELL + CELL / 2, HY1 + j * CELL + CELL / 2))}
     lines = []
     for j in reversed(range(rows)):
         row = ""
         for i in range(cols):
             cx, cy = HX1 + i * CELL + CELL / 2, HY1 + j * CELL + CELL / 2
             if (i, j) in hall:
-                row += "o" if (i, j) in seen else "."
+                row += "o" if (i, j) in seen else ("P" if (i, j) in parking else ".")
             elif BX1 <= cx <= BX2 and BY1 <= cy <= BY2:
                 row += "B"
             elif DX1 <= cx <= DX2 and DY1 <= cy <= DY2:
                 row += "D"
-            else:
+            elif BX1 <= cx <= BX2 and MY1 <= cy <= MY2:
                 row += "#"
+            else:
+                row += " "
         lines.append(row)
-    return all_rays, fates, back, hall, seen, lines
+    return all_rays, fates, back, hall, seen, parking, lines
+
+
+def sees_booth(c):
+    """Is some eye place in straight sight from c (the panes pass sight; the machine, the shut door and the walls
+    stop it)?"""
+    for eye in EYES:
+        d = (eye[0] - c[0], eye[1] - c[1])
+        if all(hit_seg(c, d, p, q) is None for p, q in SIGHT_STOPS):
+            return True
+    return False
+
+
+def hit_seg(o, d, p, q):
+    """As hit(), within the segment o .. o + d; a solid's corner stops sight too."""
+    t = hit(o, d, p, q, ends=True)
+    return t if t is not None and t < 1 else None
 
 
 def can_hit(back, c, r):
@@ -183,7 +230,12 @@ def places(side):
         for y in range(MY1, MY2 + 1, 32):
             out.append(("machine", (sg * (BX2 + r), y), r))
         for y in range(0, TRACK + 1, 64):
-            out.append(("aisle", (sg * (BX2 + HX2) / 2, max(r, min(y, TRACK - r))), r))
+            yy = max(r, min(y, TRACK - r))
+            out.append(("aisle", (sg * (BX2 + half_width(yy)) / 2, yy), r))
+        # the outer corners: at the rail's end, at the step (north of it and south of it)
+        out.append(("railend", (sg * (NW - r), TRACK - r), r))
+        out.append(("step N", (sg * (NW - r), STEP + r), r))
+        out.append(("step S", (sg * (SW - r), STEP - r), r))
     seen, uniq = set(), []
     for o in out:
         if (o[1], o[2]) not in seen:
@@ -212,14 +264,18 @@ def his_shots():
 
 
 def main():
-    all_rays, fates, back, hall, seen, lines = survey()
+    if "--first-shape" in sys.argv:
+        setup(384, 384, STEP)
+        print("(the first shape: the hall 768 wide all through)")
+    all_rays, fates, back, hall, seen, parking, lines = survey()
     print(f"BOOTH survey: {len(EYES)} eye places x {len(ENTRIES)} entry points = {len(all_rays)} rays")
     print("  where they stop: " + ", ".join(f"{k} {v}" for k, v in sorted(fates.items(), key=lambda kv: -kv[1])))
     print(f"  (out: on the booth's own north pane or the slit's side, going out; jamb: on a recess's side; pane, slit,"
           f" machine, door, wall: the returned ray's first stop)")
     print(f"  the hall proper: {len(hall)} cells of {CELL}; seen {len(seen)} ({100 * len(seen) / len(hall):.1f}%)")
-    print("  map (north up, y 768 at the top, y 0 at the bottom, x -384 at the left; o seen, . not seen, # the machine,"
-          " B the booth, D its door):")
+    print(f"  parking cells (not crossed by a returned ray, the booth's inside in straight sight from the middle): {len(parking)}")
+    print(f"  map (north up, y 768 at the top, y 0 at the bottom, x {HX1} at the left; o seen, . not seen, P parking, # the"
+          " machine, B the booth, D its door, blank outside the hall):")
     for row in lines:
         print("    " + row)
     for side in ("east", "west"):
