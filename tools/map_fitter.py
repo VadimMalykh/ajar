@@ -28,6 +28,16 @@ src/zscript/fitter.zs, the tests src/zscript/fittertest.zs (MODE=1..n), the mode
   the bench    a booth off the shop's south wall, x -224..-32, y -128..0, marked CLOCK (region "bench"): its switch.
   the night    ajarmap.way_home for VIOLET (no grille, no only), x -1024..-704, y 256..512 (region "night"); a hall
   room         (x -960..-320, y 160..256) joins its south wall to the shop's west wall, walked with a door.
+  the site     the building site (MAP29's; src/zscript/site.zs), x 64..640, y -560..-16 under the sky (region "site"):
+               entered from the shop by a squeeze in its south wall (x 352..400), the hoarding: no door goes in or out.
+               Across it the first courses of a wall (32 high) and in it a pier with site frame 160 (mouth x 344..408 at
+               y -304, facing the squeeze; ajarmap.site): a frame with no room behind it, its line open while nothing
+               hangs, the ground behind seen through it; its plate ROOM 14 / NOT BUILT on the east jamb. He walks round
+               the wall at either end. BLANK IV leans on a fitters' trestle (a board on four legs, a 3D floor) in front.
+  the call box x 704..896, y 16..176, floor 32 (region "callbox"): the level's one stray place (270) in its east wall,
+               a soul sphere, a secret sector. Its way out: a bolted door in its west wall that opens with USE from
+               inside and stays open (ajarmap.bolted), a porch and a drop of 32 into the shop: nothing comes in by it.
+               The level's Stray pool is its stray places alone (ajarmap.places_only).
 No monsters and no other doors (the tests make their own, and take a BLUE door from a closet nobody reaches, its far
 side in the vault's east wall).
 """
@@ -36,6 +46,7 @@ from ajarmap import RED, BLUE, VIOLET, PLAIN_DOOR
 from udmf import Map, rect
 
 BLANK1, BLANK2, BLANK3 = ajarmap.BLANKS
+BLANK4 = ajarmap.BLANK4
 SHOP = (-320, 0, 640, 496)
 ROOF = (-320, 1024, 0, 1232)
 GALLERY = (0, 1024, 768, 1216)
@@ -128,25 +139,84 @@ m.thing(1700, 720, 2028)
 ajarmap.way_home(m, *NIGHT, VIOLET)
 m.sector(rect(-960, 160, -320, 256), ceil=128, wall=WALL, light=176)
 
+# --- the building site: the squeeze, the wall and its frame with no room behind it, BLANK IV on its trestle ---------
+SITE = (64, -560, 640, -16)
+SITE_FRAME = 160
+FRONT, BACK = -304, -320         # the wall's two faces
+MOUTH = (344, 408)               # the frame's mouth on the front face
+JAMBS = ((264, 344), (408, 488))  # the pier either side of it (solid: no sector)
+COURSES = ((152, 264), (488, 552))  # the first courses of the wall, 32 high; he walks round their ends
+SKY = 144
+HOARDING = "AJJ1QF0"             # MAP22's fence (the square's), the hoarding's face inside
+GROUND = dict(floor=0, ceil=SKY, ctex="F_SKY1", ftex="AJPIT", wall=HOARDING, light=184)
+TRESTLE = (480, -200, 576, -176)  # the fitters' trestle: a board 96 by 24, 36 to 44 up (a 3D floor), on four legs
+TRESTLE_TAG = 42
+LEGS = [(x, y, x + 8, y + 8) for x in (484, 564) for y in (-196, -188)]
+COURSE = dict(GROUND, floor=32, ftex="FLAT1", wall=WALL, side=WALL)
+ajarmap.squeeze(m, (352, 0), (400, 0), (0, -1), 0)
+m.line((352, -16), (400, -16), upper=HOARDING)                           # the hoarding over the gap, seen from the site
+#     the front: the ground between the hoarding and the wall; the trestle and its legs
+ajarmap.fitted(m, (SITE[0], FRONT, SITE[2], SITE[3]),
+               [(TRESTLE, dict(id=TRESTLE_TAG))] + [(leg, dict(id=TRESTLE_TAG, floor=36, side="AJWOOD", ftex="AJBOARD"))
+                                                     for leg in LEGS], **GROUND)
+#     the wall: its courses, the gaps at either end, the frame (its recess and the strip of ground behind it)
+for x1, x2 in COURSES:
+    m.sector(rect(x1, BACK, x2, FRONT), **COURSE)
+m.sector(rect(SITE[0], BACK, COURSES[0][0], FRONT), **GROUND)
+m.sector(rect(COURSES[1][1], BACK, SITE[2], FRONT), **GROUND)
+ajarmap.site(m, (MOUTH[0], FRONT), (MOUTH[1], FRONT), (0, -1), 0, SITE_FRAME, wall=WALL, ground=GROUND)
+for x1, x2 in JAMBS:                                                    # the pier's faces, front and back: stone
+    for y in (FRONT, BACK):
+        m.line((x1, y), (x2, y), mid=WALL)
+#     behind the wall: the ground goes on; a stack of planks, a heap of bricks
+ajarmap.fitted(m, (SITE[0], SITE[1], SITE[2], BACK - ajarmap.STUB),
+               [((176, -480, 304, -432), dict(floor=16, ftex="AJBOARD", side="AJWOOD")),
+                ((464, -480, 544, -424), dict(floor=32, ftex="AJ4XF", side="AJ4XR"))], **GROUND)
+m.sector(rect(SITE[0], BACK - ajarmap.STUB, MOUTH[0], BACK), **GROUND)
+m.sector(rect(MOUTH[1], BACK - ajarmap.STUB, SITE[2], BACK), **GROUND)
+m.thing(232, -256, 2028)                                                # the site lamp, by the frame
+m.thing(528, -168, ajarmap.DOOR_T, angle=90, args=(0, BLANK4, 0, 0))   # BLANK IV, leaning on the trestle
+#     the trestle's board: a solid 3D floor; its control sector off the map
+m.sector(rect(-1408, -800, -1344, -736), floor=36, ceil=44, light=184, wall="AJWOOD", ftex="AJBOARD", ctex="AJBOARD")
+m.line((-1408, -800), (-1408, -736), special=160, args=(TRESTLE_TAG, 1, 1, 255), dontdraw=True)
+for p, q in (((-1408, -736), (-1344, -736)), ((-1344, -736), (-1344, -800)), ((-1344, -800), (-1408, -800))):
+    m.line(p, q, dontdraw=True)
+
+# --- the call box: the level's one stray place, a secret; out by a bolted door, a porch and a drop ----------------
+CALLBOX = (704, 16, 896, 176)
+CALL_UP = 32
+BOLT_TAG = 41
+m.sector(rect(*CALLBOX), floor=CALL_UP, ceil=160, light=176, wall=WALL, ftex="FLAT1", special=1024)
+ajarmap.bolted(m, (688, 64), (688, 128), (1, 0), CALL_UP, BOLT_TAG)
+m.sector(rect(640, 64, 688, 128), floor=CALL_UP, ceil=128, light=176, wall=WALL, ftex="FLAT1")   # the porch: a drop of 32
+ajarmap.stray_place(m, 0, (896, 64), (896, 128), (1, 0), CALL_UP, target=ajarmap.HOME)
+m.thing(760, 96, 2013)                                                  # a soul sphere
+ajarmap.places_only(m, 800, 150)
+
 PUZZLE = dict(
-    start="shop", goal="exit", complete=True, home_frame=ajarmap.HOME,
-    names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III"},
+    # (not `complete`: the call box is lost for good once BLANK IV is hung and he does not step through in its five
+    # seconds; tools/fitter_solve_check.py holds that this is all that can be lost, and how)
+    start="shop", goal="exit", home_frame=ajarmap.HOME,
+    names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III", BLANK4: "BLANK IV"},
     walk=[("shop", "bench"), ("bench", "shop"), ("shop", "night"), ("night", "shop"),
           ("shop", "gallery"),                                  # the drop from the roof
           ("gallery", "shop", "", "squeeze"),                   # the way back for empty hands
           ("gallery", "hall"), ("hall", "lobby"),               # the two drops
           ("hall", "shop", "", "squeeze"), ("shop", "hall", "", "squeeze"),     # the wicket
           ("lobby", "hall", "", "squeeze"),                     # the service stair
-          ("lobby", "vault", "t"), ("vault", "lobby", "t")],
+          ("lobby", "vault", "t"), ("vault", "lobby", "t"),
+          ("shop", "site", "", "squeeze"), ("site", "shop", "", "squeeze"),     # the hoarding's gap
+          ("callbox", "shop")],                                 # the bolted door, the porch, the drop
     keys={"t": "bench"},
     frames={150: "shop", 151: "hall", 152: "gallery", 104: "gallery", 102: "hall", 105: "lobby",
             ajarmap.HOME: "night"},
     patterns={150: None, 151: RED, 152: BLUE},
     only={104: (PLAIN_DOOR, VIOLET), 102: (BLUE, VIOLET), 105: (RED, VIOLET)},
     stands={301: "lobby", 302: "lobby", 303: "lobby"},
+    sites={SITE_FRAME: "site"}, pool=["callbox"], pool_only=True,
     doors={VIOLET: dict(home="night", lean="vault"),
            BLANK1: dict(blank=True, lean="shop"), BLANK2: dict(blank=True, lean="shop"),
-           BLANK3: dict(blank=True, lean="shop")},
+           BLANK3: dict(blank=True, lean="shop"), BLANK4: dict(blank=True, lean="site")},
 )
 
 if __name__ == "__main__":

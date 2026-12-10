@@ -231,6 +231,23 @@ The fitter's rules (the fitter's lab, tools/map_fitter.py; MAP29), with blanks:
                 modelled with a thief, a nailer, a lift, times (twins, befores
                 and the like, `old`) or the clocked door: solve() refuses those
 
+The building site (the fitter's lab, tools/map_fitter.py; MAP29), with blanks and `pool`:
+  sites         optional {site frame id: region}: frames with no room behind
+                them (ajarmap.site), NOT listed in `frames`. In its region,
+                an uncut blank carried is hung there: one action, and it is a
+                Stray door from then on, open at once onto a place of the pool
+                for a few seconds and then gone for good (its place in the
+                state ("gone",)), the hands empty. The player may go through
+                it to that place at once: with one place to open onto (see
+                pool_only) that is a move of his ("... through it to P", one
+                action in all); with more, a draw (see below), which no win
+                may depend on. Nothing else hangs in a site frame, and no
+                other draw is made in the level: its Stray doors are those
+                made at its sites
+  pool_only     optional True (ajarmap.places_only): the pool is the
+                level's stray places alone, `pool`; not the far side of a
+                door that hangs nowhere
+
 The hatch door (the hatch door lab, tools/map_hatch.py; PLAN.md, "The hatch
 door lab"), a door dict(hatch=True, home=region, lean=region or frame=id): a
 colour door in every respect but one. It is picked up, carried, hung,
@@ -548,6 +565,15 @@ def _moves(p, state, nailed=False):
         elif carried is not None:
             yield 1, f"swap {nm(on)} for {nm(carried)} on stand {k}", out(
                 carry=on, **{f"d{on}": ("carried",), f"d{carried}": ("stand", k)})
+    for f, region in sorted(p.get("sites", {}).items()):
+        if region == here and carried in cutat and cutat[carried] is None:     # a site frame: a STRAY door made
+            w = dict(where)
+            w[carried] = ("gone",)
+            yield 1, f"hang {nm(carried)} in site {f}: a STRAY door, gone", out(carry=None, **{f"d{carried}": ("gone",)})
+            places = _places(p, w, cutat, colours)
+            if len(places) == 1:                     # one place to open onto: no draw
+                yield 1, f"hang {nm(carried)} in site {f}: a STRAY door, through it to {places[0]}", out(
+                    region=places[0], carry=None, **{f"d{carried}": ("gone",)})
     twins = _twins(p)
     clock = carried is not None and p["doors"][carried].get("clock")
     span = _span(p, carried) if clock else 0
@@ -694,12 +720,20 @@ def _luck(p, state):
     for dash in _dashes(p):
         if here == dash["at"]:
             yield (dash["to"],) + state[1:]
-    if carried is not None or not p.get("pool"):
-        return
     colours = sorted(p["doors"])
     where = dict(zip(colours, locs))
-    hung = _hung(p, where)
     cutat = dict(zip(_blanks(p), cut))
+    if p.get("sites"):                               # the level's Stray doors are those made at its sites
+        if carried in cutat and cutat[carried] is None and here in p["sites"].values():
+            w = dict(where)
+            w[carried] = ("gone",)
+            places = _places(p, w, cutat, colours)
+            for place in places if len(places) > 1 else ():     # (one place: the player's move, _moves)
+                yield (place, None, tuple(w[k] for k in colours), keys, thief, nails, car, lur, cs, cut)
+        return
+    if carried is not None or not p.get("pool"):
+        return
+    hung = _hung(p, where)
     for f, region in p["frames"].items():
         if region != here or f in cutat.values() or region in p.get("no_stray", ()) or f in p.get("patterns", {}):
             continue                                 # (a blank's far side takes no Stray door either, nor a pattern)
@@ -710,14 +744,21 @@ def _luck(p, state):
             w = dict(where)
             if c is not None:
                 w[c] = ("carried",)
-            # the pool: the level's stray places, and the far side of every
-            # door that hangs nowhere
-            # (but not the room of a longer chain's third door: ajarmap.way_longer)
-            shut = p.get("home_chain", {}).get("secret", {}).get("door")
-            far = {p["doors"][k]["home"] for k in colours if w[k][0] != "frame" and k != shut and "home" in p["doors"][k]}
-            far |= {p["frames"][g] for k, g in cutat.items() if g is not None and w[k][0] != "frame"}     # a cut blank's
-            for place in sorted(set(p["pool"]) | far):
+            for place in _places(p, w, cutat, colours):
                 yield (place, c, tuple(w[k] for k in colours), keys, thief, nails, car, lur, cs, cut)
+
+
+def _places(p, w, cutat, colours):
+    """Where a Stray door may open, the doors being at `w`: the level's stray
+    places, and the far side of every door that hangs nowhere (but not the
+    room of a longer chain's third door: ajarmap.way_longer); with pool_only
+    the stray places alone. In order."""
+    if p.get("pool_only"):
+        return sorted(set(p["pool"]))
+    shut = p.get("home_chain", {}).get("secret", {}).get("door")
+    far = {p["doors"][k]["home"] for k in colours if w[k][0] != "frame" and k != shut and "home" in p["doors"][k]}
+    far |= {p["frames"][g] for k, g in cutat.items() if g is not None and w[k][0] != "frame"}     # a cut blank's
+    return sorted(set(p["pool"]) | far)
 
 
 def _thief(p, state):
@@ -833,6 +874,11 @@ def solve(p):
         chain = p.get("home_chain", {})
         if set(pats) & (set(p.get("only", {})) | set(p.get("stays", {})) | {p.get("home_frame")} | set(chain.get("frames", ()))):
             raise ValueError("a pattern is no frame: not in `only` or `stays`, not a way out's")
+    if p.get("sites"):
+        if not blanks or not p.get("pool"):
+            raise ValueError("a site frame is for blank doors, and opens onto the level's pool: the level has none")
+        if set(p["sites"]) & set(p["frames"]):
+            raise ValueError("a site frame is no frame: not listed in `frames`")
     start = (p["start"], None, tuple(
         ("frame", _now(p, d["frame"], d.get("span", 0)) if d.get("clock") else d["frame"]) if "frame" in d
         else ("thief",) if d.get("thief") else ("lean", d["lean"])
@@ -852,7 +898,7 @@ def solve(p):
         s, what = prev[s]
         steps.append(what)
     steps.reverse()
-    if p.get("thief") or p.get("nailer") or p.get("pool") or p.get("dash"):
+    if p.get("thief") or p.get("nailer") or p.get("pool") or p.get("dash") or p.get("sites"):
         dist, prev, back = _search(p, start[:5] + (1 if p.get("nailer") else 0,) + start[6:], True)
         wins = [s for s in dist if _won(p, s)]
     alive, todo = set(wins), list(wins)
@@ -894,7 +940,7 @@ def lost(p):
     back, dist = solve.back, solve.dist
     live = [s for s in dist if not _won(p, s)]
     regions = {p["start"]} | {r for link in p["walk"] for r in link[:2]} | set(p["frames"].values())
-    regions |= set(p.get("pool", ())) | set(p.get("stands", {}).values())
+    regions |= set(p.get("pool", ())) | set(p.get("stands", {}).values()) | set(p.get("sites", {}).values())
     for cz in p.get("causes", {}).values():
         regions |= set(cz.get("at", ())) | set(cz.get("via", {}).values())
     for d in p["doors"].values():
