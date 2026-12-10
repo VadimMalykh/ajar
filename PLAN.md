@@ -51534,3 +51534,206 @@ own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four strea
 
 After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
 itself; "Owed", the return wall, has what comes next.
+
+## MAP28: the leaf store, as built (2026-12-10)
+
+Task `map28-store` (built by a worker on Opus; the design the session's, as briefed). THEN the fitters' shop's east
+end is the LEAF STORE, behind a partition with a roller shutter, down, whose chain is on the store's side. PINK leans
+in the shop; YELLOW leans in the store, where it leaned before; one frame J in the store takes PINK alone. So YELLOW
+is reached by PINK, and taken only while the clocked door hangs in F: the moment of the last leak, a second company
+NOW about F, which finds the leaf. The model (`tools/puzzle28.py store`) first, then the map.
+
+### The fitters' bay is the clocked door's alone (the session's decision on the model's finding)
+
+With the store and the FITTERS bay (105 NOW / 125 THEN) a plain frame as first built, the model's claim 2 failed: 60
+of 84 end states leave the clocked door in F (`puzzle28.py store`, S7, variant `fitbay_plain`). The way round, in
+the depot (21 moves): PINK into the bay NOW; the clocked door down from F NOW and swapped into the bay for PINK; THEN
+PINK swapped into the bay for the clocked door: the bay opens onto PINK's far side, the store; the chain; the clocked
+door into F; YELLOW taken; YELLOW swapped into the bay for PINK; through YELLOW to the yard; PINK on the stand. The
+session's decision: the FITTERS bay becomes the clocked door's alone at both times, as the PORTERS bay is (the two
+shuttered bays of this level's stops of one kind). Built so (`map_return_depot.py`: `c.frame(..., only=CLOCK_ONLY,
+trim=CLOCK_TRIM)` at both times, as `map_return_hill.py`'s porters' bay; a colour door there hears the porters' bay's
+words, "This frame takes only the clocked door."). F (106 / 126) stays the shop's one plain frame. The FITTERS plate,
+the bay's shutter, the clock and its hours are untouched.
+
+So **"YELLOW can also be hung in the fitters' bay THEN" is no longer so** (MAP28, stage 3, as built: the bay took any
+door; the model's claim 5e failed on main for that reason, 288 states with YELLOW in the bay THEN). With the bay the
+clocked door's alone, main's old claim 5e passes: "YELLOW never hung THEN but in F: 0 states".
+
+### As built (NOW's coordinates of the map; THEN y + 4096; the module's numbers + (0, 1024), `map_return_depot.DY`)
+
+- **The partition**, x 2032..2040, from the shop's south wall to its north wall (THEN). In it: the **barred window**
+  y 2896..3056 (sill 40, head 120 over the floor; bars AJ28DBA as a mid texture, both faces, blocking), through which
+  J, PINK's far side, the racks and YELLOW are seen from the shop; the **roller shutter** y 3088..3184 (96 wide; a
+  sector tag 2980, its ceiling on its floor, down; AJ28DSH on the shop's face: a lime-washed head with the enamel
+  plate LEAF STORE over slats; AJ28DSI on the store's: the roller's housing over slats); the **chain** y 3184..3216 on
+  the store's face (AJ28DCH, USE line, thing 2981).
+- **The shutter's words**: USE on its shop face (thing 2982, Map28DepotVoice args 7) while it is down: "Its chain is
+  on the other side." (and the usefail sound). Up, it says nothing.
+- **The chain**: USE (with or without a door in hand; Map28DepotVoice args 6) raises the shutter by 112
+  (Ceiling_RaiseByValue, speed 16) for good and says "The shutter rolls up."; once only (a second pull does nothing).
+- **The store** x 2040..2176, y 2880..3216 (THEN), floor -224, ceiling as the shop's, two ceiling lights: **YELLOW**
+  leaning at (2152, 3136) as before; the **leaf racks** (bodies 112 high, AJ28DLK sides, AJ28DLT tops) along the east
+  wall x 2136..2176, y 2992..3096 and the north wall x 2088..2176, y 3184..3216 (the fitters' rack of before is the
+  store's); **J** (frame 130, THEN alone, `only=5`: PINK's alone; brass inlaid PINK, AJXA6 / AJXF6) in the east wall
+  y 2912..2976, looking west; **PINK's far side THEN (226)** in the south wall x 2056..2120.
+- **PINK** leans in the shop at (1760, 3192), against the north wall west of the shop's door, under the west lights,
+  in view from F.
+- **The shop** keeps its benches, stove, tyres, boards (the south bench now ends at the partition; the calendar moved
+  to x 1968..2000 on the north wall; a third bench lamp at (2008, 2904)).
+- **NOW**: the partition a line of rubble x 2024..2048, y 2944..3216, 16 high (stepped over); the racks down (wrecks
+  32 high, AJ28DLU); the store's south-west corner choked by the fallen roof to the rafters (closed sectors, floor
+  at the ceiling) round a **pocket** x 2048..2128, y 2880..2928 (rubble floor, dimmer), into which **PINK's far side
+  NOW (206)** opens, and nowhere else.
+- **The second company** (the last leak): 8 ambushers NOW about F, cause 10 + YELLOW (YELLOW's first taking):
+  imps at (1720, 2904), (1800, 2914), (1976, 2960), (1980, 3124); demons at (1730, 2970), (2000, 3184); a hell knight
+  at (1880, 3120); a revenant at (2096, 3164); thinned by skill (`ajarmap.ambush`, placed after the last part's
+  fights so theirs are thinned as before). They find the leaf (the clocked door in F) and come through it THEN; the
+  wicket's rule (map28depot.zs: held while anything lives in the shop or the yard THEN) then has work to do.
+- The NOW chaingunner moved from (2072, 2960) to (2072, 2976) (off the choked corner).
+- Ids: frame 130; far sides 206 / 226; tag 2980, things 2981 (the chain's voice), 2982 (the shutter's); no new
+  DoomEdNum (the voices are Map28DepotVoice 20403, args[0] 6 and 7).
+
+### The new code
+
+- `tools/map_return_depot.py`: the store, the partition, the shutter and chain, J, PINK and its far sides, the NOW
+  ruin's east end and the pocket, the ambush; the FITTERS bay `only=CLOCK_ONLY` at both times. Docstrings there and in
+  `tools/map_return.py` (stage 3's shop and the halt's lines).
+- `tools/gfx_return_depot.py` `make_store`: AJ28DLK, AJ28DLT (texture and flat), AJ28DLU, AJ28DBA, AJ28DSH, AJ28DSI,
+  AJ28DCH.
+- `src/zscript/map28depot.zs` Map28DepotVoice: CHAIN 6 and SHUTTER 7 (the chain once; the shutter's words).
+- `tools/puzzle28.py`: regions `storeT` (the store) and `pinkN` (the pocket); PINK (`P`); J (`J_T`, PINK's alone); the
+  chain (a state bit); the link shop - store once the chain is pulled; the bay the clocked door's alone in the design
+  (`fitbay_plain` the record); variants `no_P`, `no_chain`, `no_J`, `J_any`, `J_shop`; part `store` (S1..S7). The
+  history designs (`given`, and A, B, C without E) run as before: no store, YELLOW leaning in the shop, the bay plain.
+- `src/zscript/map28depottest.zs`: MODE 9's walk through the store (StoreWalk), MODE 10's edges (StoreEdges, and the
+  bay's), MODE 11's thirteen new views; `tools/smoke_MAP28_10.cfg` 11000 tics, `_11.cfg` 52 pictures.
+
+### The passages against the model
+
+| passage | as built | in the model | same |
+|---|---|---|---|
+| the shop - the store, the shutter | down; from the shop nothing passes, USE says where the chain is | no link until the chain | yes (MODE 10: theShutterRefusesFromTheShop, theShutterHoldsFromTheShop, theShutterHoldsFromTheStore) |
+| the chain | on the store's face only; USE with or without a door; once; the shutter up for good | the move `chain` in storeT, once | yes (theChainRollsItUp, theChainOnce, theShutterStaysUp) |
+| the shop - the store, the shutter up | 96 wide, both ways, with a door | shopT - storeT, walk, carry | yes (throughTheShutterWithTheClockedDoor, throughTheShutterWithADoor) |
+| the window | bars, blocking | no link | yes (by build: a blocking mid line; not run against) |
+| the partition NOW | rubble 16 high, stepped over | the ruin is one region NOW | yes |
+| F (106 / 126) with PINK in it THEN | 126 -> PINK's far side 226: the store | F THEN - storeT with PINK in F | yes (pinkIn126OpensTheStore, throughPinkIntoTheStore) |
+| F with PINK in it NOW | 106 -> 206: the pocket, choked; back out through 106 | F NOW - pinkN, a dead end | yes (pinkIn106OpensThePocket, inThePinkPocketNow, thePocketIsShut, outOfThePocket) |
+| J (130, THEN alone) | PINK only; the clocked door refused ("no other time"), YELLOW refused ("takes the PINK door") | J_T: kind pink | yes (jRefusesTheClockedDoor, jRefusesYellow) |
+| J with PINK in it | 130 -> 226: the store itself (a frame like any other, no way out) | J_T - storeT | yes (pinkInJOpensTheStore, throughPinkInJIntoTheStoreItHangsIn) |
+| PINK's far side, a door hung there from the far side | refused (the game's rule) | no far take | yes (as the other far sides) |
+| YELLOW with a door in hand | "You can only carry one door." | take with empty hands | yes (yellowNotTakenWithTheClockedDoorInHand) |
+| the FITTERS bay (105 / 125) | the clocked door's alone, both times | FIT_T, FIT_N kind clock | yes (theBayTakesTheClockedDoor, theBayRefusesYellowAndPink) |
+
+### The model (`python3 tools/puzzle28.py`, the whole report, 980 s, peak 1943 MB)
+
+- S1, the way from the first step into the shop THEN to the lane: 14 moves, 8 not a walk (take PINK; swap PINK into F
+  for C; through PINK into the store; the chain; back; C into F for PINK; PINK into J; take YELLOW; YELLOW into F for
+  C; through YELLOW to the yard; C on the stand; the lane).
+- S2: YELLOW is first taken only while C hangs in F: 24 states where it can be taken, 0 with C elsewhere.
+- S3: PINK hung NOW (105, 106) loses nothing (1170 states, 0 lost, 0 of 12 ends leave it NOW); the same for YELLOW.
+  PINK at every end: in J (12).
+- S5 (J takes any colour door, `J_any`): claim 2 FAILS, 24 of 48 (YELLOW into J for PINK, PINK on the stand): why J
+  is PINK's alone.
+- S6 (J in the shop, `J_shop`): claim 2 passes, but the way is 9 moves and never needs the store: why J is in the
+  store.
+- S7 (the bay plain, `fitbay_plain`): claim 2 FAILS, 60 of 84 (above): why the bay is the clocked door's alone.
+- The mended design with the store: claim 1 a way of 53 moves (27 not a walk); claim 2 PASS 12 of 12; claim 3 PASS
+  0 lost of 6534; claim 4 PASS for each necessary thing, PINK (2127 states), the chain (3000), J (3897) among them;
+  5a-5d PASS; **5e PASS (0 states; FAILED on main: the bay)**; 7 PASS. B as a plug: the same. Variant `far_take`
+  (claim 6) fails as on main (history). The history parts print as on main.
+
+### Changed checks, and why
+
+| check | was | now | why |
+|---|---|---|---|
+| MODE 10 `yellowIn125OpensTheYard`, `outOf125IntoTheBackLane`, `backIntoTheYardNothingLost` | YELLOW in the bay THEN opened the yard; through it to the back lane and back | gone; `theBayRefusesYellowAndPink` (YELLOW and PINK refused with "This frame takes only the clocked door."), `theBayTakesTheClockedDoor` | the model's S7: with the store a plain bay is a second way into the store and leaves C in F |
+| MODE 10 `yellowTakenInTheShop` | YELLOW from the shop | `yellowTakenInTheStore` after StoreEdges | YELLOW is in the store, behind the shutter |
+| MODE 9 `yellowTaken` | from the shop | from the store, after PINK in J | the design |
+| MODE 11 three views' captions | "YELLOW" in the shop | the partition, the store behind it, PINK | the design |
+| SHOP_USES (MODE 10, every USE with a door in hand) | 24 places | 28 (J, PINK's far side, YELLOW's place, the window) | nothing but F takes the clocked door or YELLOW there either |
+| `AliveIn` (map28depottest.zs; `intoTheShopThen`, `nothingLivesAtTheDepotThen`) | its time was a parameter `t`, which hid the shift `T` (ZScript's names have no case): THEN's box was NOW's moved by 1, and nothing THEN was ever counted | `tm`: THEN is counted | found when MODE 10's count of the company THEN stayed 0 with three of them standing in the shop; both checks still pass |
+
+`yellowIn106OpensTheChokedRecess` stays.
+
+### Checks
+
+On the last package (a quick build, `AJAR_QUICK=1`, of 2b260ce into the scratch folder; main's kept proofs), each
+run once:
+
+| run | result |
+|---|---|
+| MAP28 MODE 9 (part 3 with the store's way, then the last part) | 53 checks, 0 failed, levelExited; the second company 8 of 8 (cause 14, counted as it comes) |
+| MAP28 MODE 10 (the edges) | 102 checks, 0 failed (main's of 2026-12-09: 76) |
+| MAP28 MODE 3 (the whole level's walk) | 118 checks, 0 failed, levelExited (main's: 108) |
+| MAP28 MODES 4, 5 | 24, 14 checks, 0 failed |
+| MAP28 MODE 11 (views) | ran to the end: 52 pictures (13 new: views 40..51, three captions of old ones changed); looked at, a contact sheet; the store lit 112 with two pools, the pocket NOW 136 |
+| the model, `tools/puzzle28.py` (the whole report) | above; 980 s, peak 1943 MB |
+| `tools/mapcheck.py map_return` | 10 problems, the same ten lines as main's (no new kind) |
+| `tools/thingcheck.py map_return` | 0 (a demon of the company stood on an imp's place at first: moved) |
+| `tools/itemcheck.py map_return` | 0 |
+
+Against main's `build/ajar.pk3` (built 13:53 from d5dfb84; this task's base is d967cd5): mine has `maps/MAP28.wad`,
+`zscript/map28depot.zs`, `zscript/map28depottest.zs` changed and eight new pictures (`textures/AJ28DBA`, `AJ28DCH`,
+`AJ28DLK`, `AJ28DLT`, `AJ28DLU`, `AJ28DSH`, `AJ28DSI`, `flats/AJ28DLT`). Every other entry that differs is one of
+the three merges to main since d967cd5 (map33-wrecks, trio-b-only, map21-then-lobby: MAP21, MAP33, TRIO, their
+zscript, `ajar.zs`, `cvarinfo.txt`, `mapinfo.txt`, their pictures); none of them touches a file of MAP28's.
+
+The new checks by name: MODE 9 `theStoreShut`, `pinkTaken`, `pinkSwappedInto126`, `throughPinkIntoTheStore`,
+`theChainPulled`, `theShutterUp`, `throughTheShutterWithTheClockedDoor`, `clockedDoorBackInto126ForPink`,
+`pinkHungInJ`, `yellowTaken` (from the store), `theSecondCompanyComesNow`; MODE 10 `theBayTakesTheClockedDoor`,
+`theShutterRefusesFromTheShop`, `theShutterHoldsFromTheShop`, `pinkTakenInTheShop`, `pinkIn126OpensTheStore`,
+`throughPinkIntoTheStoreWithTheClockedDoor`, `yellowNotTakenWithTheClockedDoorInHand`, `jRefusesTheClockedDoor`,
+`theShutterHoldsFromTheStore`, `theChainRollsItUp`, `theChainOnce`, `theShutterStaysUp`, `throughTheShutterWithADoor`,
+`theShutterUpSaysNothing`, `clockedBackInto126ForPink`, `pinkInJOpensTheStore`, `throughPinkInJIntoTheStoreItHangsIn`,
+`yellowTakenFirst`, `jRefusesYellow`, `theSecondCompanyComesAtYellowsFirstTaking` (8 of 8 on the test's skill),
+`theCompanyComesThroughTheLeaf`, `theWicketHeldWhileTheyLive`, `theWicketLetGoOnceTheyAreDead`, `yellowTakenInTheStore`,
+`theBayRefusesYellowAndPink`, `pinkIn106OpensThePocket`, `inThePinkPocketNow`, `thePocketIsShut`, `outOfThePocket`,
+`theSecondCompanyOnce`.
+
+The company through the leaf (MODE 10): kept (`h.keepAmbushers`), they make for F NOW once they see him through it.
+Stood straight in front of F THEN they crowd the mouth NOW and do not come (Doom's chase does not turn straight round:
+aftertest.zs says the same); so the test stands him there 70 tics and then off the mouth's line, as
+`monsterFollowedNowToAfter` does. In the runs one to three came through, often while he was still on his way to F with
+YELLOW; then they are killed by script and the wicket lets go.
+
+### Departures
+
+- The NOW chaingunner moved 16 north (the choked corner).
+- The calendar moved from the store's north wall to x 1968..2000 (west of the partition).
+- J's refusal of YELLOW says "This frame takes the PINK door and no other." only while PINK is hung THEN; otherwise
+  "one door" (the game's AjarFrame words, args[4] 5).
+- MODE 10's company through the leaf: he is stood in front of F THEN and then off its line (above); the fight is not
+  fought, the company is killed by script.
+- J's numbers: frame 130 THEN alone (no NOW twin, `twin=False, only=5`), as the brief allowed; `check_ids` agrees.
+
+### What is weak
+
+- The second company comes in a flash, as the last part's fights do, with no reason given.
+- They can come THEN only while the clocked door hangs in F: from YELLOW's taking until YELLOW goes into F for it (then
+  106 NOW is empty and leads nowhere). A player who goes straight back to F and swaps may leave them all NOW, where
+  they never trouble him again and the wicket's rule never sees them; in the test runs one to three got through in
+  that time, often while he was still walking to F. Whether that is fight enough is his to judge in play.
+- J's mouth line and the far side's are split by the store's light pools (the udmf split at vertices): one picture
+  each (exact) but not checked from every angle.
+- The window's bars are a mid texture: a monster cannot pass, a shot can (as every barred window in the game).
+
+### Untested
+
+- The company fought in play (on skill 4, eight; under the autotest they are counted, then killed by script).
+- Save and load with the shutter half up.
+- The views on GLES.
+
+### For each necessary step, what the player sees
+
+| step | what he sees |
+|---|---|
+| take PINK | PINK leans in the shop, lit, in view from F as he comes in; the only door there |
+| PINK into F for the clocked door | through the window: J inlaid pink in the store, and PINK's far side in its south wall; the shutter says its chain is on the other side |
+| through PINK into the store | he comes out of PINK's far side in the store |
+| the chain | on the store's face of the partition beside the shutter, at hand where he stands |
+| C back into F for PINK | in the store with C in hand: J refuses it ("This frame has no other time."), YELLOW cannot be taken with a door in hand; through the shutter, now up, PINK in F; J's inlay is PINK's colour |
+| PINK into J | J's brass inlaid pink, the same as PINK's own trim |
+| take YELLOW | YELLOW leans in the store, in view through the window from the first step into the shop; he sees nothing of the company as he takes it (it comes NOW, in the ruin), and meets it coming through the clocked door in F as he goes back with YELLOW |
+| YELLOW into F for C | as before (MAP28 stage 3) |
