@@ -1289,6 +1289,7 @@ DoomEdNums
 	20388 = Map28Blast                // MAP28 stage 2: the bridge's cause, the blasting box's plunger THEN (map28hill.zs)
 	20389 = Map28Plunger              // ... the plunger on the box (pushed down by Map28Blast)
 	20390 = Map28Board                // ... NOW: the notice's board, fallen from one post (a wall sprite)
+	20391 = Map28Hoist                // ... the goods cellar: the hoist's call button THEN (an AjarLiftButton)
 	// STAGE 3: the depot (map28depot.zs)
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
 }

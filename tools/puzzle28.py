@@ -4,7 +4,8 @@ tools/puzzle_night.py: a breadth-first search over every state the player can br
 
     python3 tools/puzzle28.py               the whole report: claims 1 to 8 on the mended design, on the mended
                                             design with B as a plug, the tries; then the design as given
-    python3 tools/puzzle28.py mended plug mended-tries abc abc-tries given given-tries   only those parts
+    python3 tools/puzzle28.py store mended plug mended-tries abc abc-tries given given-tries   only those parts
+                                            (`store`: the leaf store's claims S1..S6, on the mended design)
     python3 tools/puzzle28.py way mended    the shortest way, as sentences (`way` alone: the design as given)
     python3 tools/puzzle28.py way <variant>...   the same for a variant (e.g. `way mended no_restT`)
 
@@ -60,10 +61,22 @@ NAME = {
     "caveN": "the cave NOW", "haltN": "the works halt NOW", "denN": "the den NOW", "shopN": "the shop's ruin NOW",
     "recessN": "YELLOW's choked recess NOW", "shelterN": "the night shelter NOW (the try with a frame there)",
     "rigS": "the rig's room on the 15th", "rigT": "the rig's room on the 13th",     # (E: the mended design's)
+    # --- the leaf store (2026-12-10, task map28-store): the shop's east end THEN behind a partition and its roller
+    # shutter (its chain on the store's side); PINK's choked piece of the ruin's east end NOW (its far side 206)
+    "storeT": "the leaf store THEN (the shop's east end, behind the shutter)",
+    "pinkN": "PINK's choked piece of the ruin NOW (its far side 206)",
+    # === THE GOODS CELLAR (2026-12-10, task map28-cellar; PLAN.md, "MAP28: the goods cellar, as built") ===
+    "roadT": "the low road THEN short of the gate, the hoist's landing",
+    "cellarT": "the goods cellar THEN, its ramp, the low road past the gate",
+    "stubN": "the landing's stub NOW (the sill over the cellar, the wreck's frame at the top)",
+    "cellarN": "the goods cellar NOW (the fall's foot, the wreck's frame at home)",
+    # === (the goods cellar's regions end) ===
 }
 REGIONS = list(NAME)
+CAR_HOME = {"CAR_T": "cellarT", "CAR_N": "cellarN"}     # THE GOODS CELLAR: the hoist's frames with the car at home
 NORTH = {"hallA", "hallS", "wingS", "rigS", "hallT", "wingT", "rigT", "transitT", "transitN", "knollN", "deckN"}
-DEPOT = {"haltT", "stop4T", "shelterT", "shopT", "yardT", "laneT", "haltN", "denN", "shopN", "recessN", "shelterN"}
+DEPOT = {"haltT", "stop4T", "shelterT", "shopT", "yardT", "laneT", "haltN", "denN", "shopN", "recessN", "shelterN",
+         "storeT", "pinkN"}
 GOAL = "laneT"             # (the main graph's goal: past the wicket; the level ends in the last part, LastPart below)
 
 # Links that are always there: (a, b, both ways)
@@ -86,6 +99,8 @@ SQUEEZE = [("hallS", "wingS", True), ("hallT", "wingT", True), ("yardT", "laneT"
 # machine's far end: takes nothing, its leaf not taken down there), clock (the clocked door only), bare (the rig on the
 # 13th: takes nothing, its leaf comes down), colour (colour doors only, no twin), plain (any door).
 FRAMES = {
+    "CAR_T": ("roadT", "plain", "CAR_N", None), "CAR_N": ("stubN", "plain", "CAR_T", None),     # THE GOODS CELLAR: its
+    #   regions with the car up; at home cellarT, cellarN (Level.fregion)
     "MACH": ("hallS", "machine", "MACHA", None), "MACHA": ("hallA", "farend", "MACH", None),
     "RIGS": ("wingS", "clock", "RIGT", None), "RIGT": ("wingT", "bare", "RIGS", None),
     "f1S": ("hallS", "colour", None, None), "f2S": ("hallS", "colour", None, None), "f3S": ("hallS", "colour", None, None),
@@ -95,6 +110,9 @@ FRAMES = {
     "FIT_T": ("haltT", "plain", "FIT_N", "FITTERS"), "FIT_N": ("haltN", "plain", "FIT_T", "FITTERS"),
     "F_T": ("shopT", "plain", "F_N", None), "F_N": ("shopN", "plain", "F_T", None),
 }
+# (the leaf store, 2026-12-10) J: a frame THEN alone in the store, PINK's alone (ajarmap.recess only=5, home PINK's far
+# side THEN, 226): kind "pink". Variants: J_any (it takes any colour door), J_shop (it stands in the shop instead)
+FRAMES["J_T"] = ("storeT", "pink", None, None)
 SHELTER_FRAMES = {"SH_T": ("shelterT", "plain", "SH_N", "N4"), "SH_N": ("shelterN", "plain", "SH_T", "N4")}
 SAME = (("f1S", "f2S", "f3S"), ("f1T", "f2T", "f3T"))      # frames the model does not tell apart
 FNAME = {"MACH": "the machine's frame", "MACHA": "the machine's far end", "RIGS": "the rig", "RIGT": "the bare rig",
@@ -102,18 +120,23 @@ FNAME = {"MACH": "the machine's frame", "MACHA": "the machine's far end", "RIGS"
          "f1T": "a hall frame on the 13th", "f2T": "a hall frame on the 13th", "f3T": "a hall frame on the 13th",
          "PORT_T": "the porters' bay THEN", "PORT_N": "the porters' bay NOW", "F104T": "frame 104 THEN (124)",
          "F104N": "frame 104 NOW", "FIT_T": "the fitters' bay THEN", "FIT_N": "the fitters' bay NOW",
-         "F_T": "F THEN", "F_N": "F NOW", "SH_T": "the night shelter's frame THEN", "SH_N": "the shelter's frame NOW"}
+         "F_T": "F THEN", "F_N": "F NOW", "J_T": "J, the store's frame (PINK's alone)",
+         "SH_T": "the night shelter's frame THEN", "SH_N": "the shelter's frame NOW",
+         "CAR_T": "the hoist's frame THEN (129, in its car)", "CAR_N": "the hoist's frame NOW (109, in the car's wreck)"}
 STANDS = {"restS": "wingS", "restT": "wingT", "stand": "yardT", "restT2": "wingT"}     # restT2: the option two_rests
 SNAME = {"restS": "the door rest on the 15th", "restT": "the door rest on the 13th", "stand": "the yard's stand",
          "restT2": "the second door rest on the 13th"}
 
 # Doors. Far sides: (colour, time) -> region.
-DOORS = ("C", "R15", "B15", "R13", "Y")
-DNAME = {"C": "the clocked door", "R15": "RED of the 15th", "B15": "BLUE", "R13": "RED of the 13th", "Y": "YELLOW"}
-COLOUR = {"C": None, "R15": "R", "B15": "B", "R13": "R", "Y": "Y"}
-LEANS = {"R15": "hallS", "B15": "hallS", "Y": "shopT"}          # where a door leans at the start (taken from there only)
-START = {"C": "f:MACH", "R15": "l", "B15": "l", "R13": "f:f3T", "Y": "l"}
-FAR = {("R", "S"): "wingS", ("R", "T"): "wingT", ("B", "S"): "hallS", ("Y", "T"): "yardT", ("Y", "N"): "recessN"}
+DOORS = ("C", "R15", "B15", "R13", "Y", "P")
+DNAME = {"C": "the clocked door", "R15": "RED of the 15th", "B15": "BLUE", "R13": "RED of the 13th", "Y": "YELLOW",
+         "P": "PINK"}
+COLOUR = {"C": None, "R15": "R", "B15": "B", "R13": "R", "Y": "Y", "P": "P"}
+# (the leaf store, 2026-12-10: YELLOW leans in the store now, behind the shutter; PINK leans in the shop, in view of F)
+LEANS = {"R15": "hallS", "B15": "hallS", "Y": "storeT", "P": "shopT"}   # where a door leans at the start (taken there only)
+START = {"C": "f:MACH", "R15": "l", "B15": "l", "R13": "f:f3T", "Y": "l", "P": "l"}
+FAR = {("R", "S"): "wingS", ("R", "T"): "wingT", ("B", "S"): "hallS", ("Y", "T"): "yardT", ("Y", "N"): "recessN",
+       ("P", "T"): "storeT", ("P", "N"): "pinkN"}       # (PINK: the store THEN, 226; NOW a choked piece of the ruin, 206)
 INSTITUTE = {"R15": {"hallA", "hallS", "wingS", "rigS"}, "B15": {"hallA", "hallS", "wingS", "rigS"},
              "R13": {"hallT", "wingT", "rigT"}}
 
@@ -163,10 +186,18 @@ def wound(clock, i):
 PLACES = [None, "h", "l"] + ["f:" + f for f in list(FRAMES) + list(SHELTER_FRAMES)] + ["s:" + s for s in STANDS]
 PI = {p: i for i, p in enumerate(PLACES)}
 RI = {r: i for i, r in enumerate(REGIONS)}
-assert len(PLACES) <= 32 and len(REGIONS) <= 32
-# bits: region 5, five doors 5 each, transit clock 2 + going 1, halt clock 3 + going 1, felled 1, cave 1, the goods
-# door's bolt 1 (the mended design)
-_SHIFT = {"region": 0, "C": 5, "R15": 10, "B15": 15, "R13": 20, "Y": 25}
+assert len(PLACES) <= 32 and len(REGIONS) <= 64
+# The packed state's bits (laid out afresh 2026-12-10 when the goods cellar and the leaf store were joined; each
+# field once, none over another):
+#   0..5    the region (6 bits: up to 64 regions; the goods cellar's four took them past 32)
+#   6..10   C, the clocked door's place      11..15  R15      16..20  B15      21..25  R13      26..30  Y (YELLOW)
+#   31..35  P (PINK, the leaf store's)
+#   36..37  the transit clock's hour (2)     38  it goes      39..41  the halt's clock's hour (3)     42  it goes
+#   43  the bridge felled   44  the cave's door open   45  the goods door's bolt (the mended design)
+#   46  the hoist's car up (the goods cellar)   47  the shutter's chain pulled (the leaf store)
+#   (Level.links caches by the state without its region, t >> 6, and whether his hands are empty at bit 62)
+_SHIFT = {"region": 0, "C": 6, "R15": 11, "B15": 16, "R13": 21, "Y": 26, "P": 31}
+B_TC, B_TGO, B_HC, B_HGO, B_FELLED, B_CAVE, B_BOLT, B_CAR, B_CHAIN = 36, 38, 39, 42, 43, 44, 45, 46, 47
 
 
 def pack(s):
@@ -178,29 +209,38 @@ def pack(s):
     n = RI[s["region"]]
     for d in DOORS:
         n |= PI[s[d]] << _SHIFT[d]
-    return (n | s["tc"] << 30 | int(s["tgo"]) << 32 | s["hc"] << 33 | int(s["hgo"]) << 36 | int(s["felled"]) << 37
-            | int(s["cave"]) << 38 | int(s["bolt"]) << 39)
+    return (n | s["tc"] << B_TC | int(s["tgo"]) << B_TGO | s["hc"] << B_HC | int(s["hgo"]) << B_HGO
+            | int(s["felled"]) << B_FELLED
+            | int(s["cave"]) << B_CAVE | int(s["bolt"]) << B_BOLT | int(s.get("car", False)) << B_CAR
+            | int(s.get("chain", False)) << B_CHAIN)
+
+
+def rindex(t):
+    """The region's index in a packed state (its six bits at 0)."""
+    return t & 63
 
 
 def unpack(t):
-    s = {"region": REGIONS[t & 31], "hand": None}
+    s = {"region": REGIONS[rindex(t)], "hand": None}
     for d in DOORS:
         p = PLACES[(t >> _SHIFT[d]) & 31]
         s[d] = p
         if p == "h":
             s["hand"] = d
-    s["tc"] = (t >> 30) & 3
-    s["tgo"] = bool((t >> 32) & 1)
-    s["hc"] = (t >> 33) & 7
-    s["hgo"] = bool((t >> 36) & 1)
-    s["felled"] = bool((t >> 37) & 1)
-    s["cave"] = bool((t >> 38) & 1)
-    s["bolt"] = bool((t >> 39) & 1)
+    s["tc"] = (t >> B_TC) & 3
+    s["tgo"] = bool((t >> B_TGO) & 1)
+    s["hc"] = (t >> B_HC) & 7
+    s["hgo"] = bool((t >> B_HGO) & 1)
+    s["felled"] = bool((t >> B_FELLED) & 1)
+    s["cave"] = bool((t >> B_CAVE) & 1)
+    s["bolt"] = bool((t >> B_BOLT) & 1)
+    s["car"] = bool((t >> B_CAR) & 1)
+    s["chain"] = bool((t >> B_CHAIN) & 1)
     return s
 
 
 def region_of(t):
-    return REGIONS[t & 31]
+    return REGIONS[rindex(t)]
 
 
 class Level:
@@ -208,25 +248,44 @@ class Level:
     no_winder (the works halt's), no_Y, no_stand, cave_lever (the cave's door shut until its lever is pulled),
     shelter_frame (a plain frame in the night shelter), lowroad_down (the low road one way, down only), far_take (a hung
     colour door taken down, or swapped, from its far side too: not the code's rule). Options that would close what
-    fails (not the design): R13_nailed (RED of the 13th a fixed doorway, not to be taken), fitbay_clock (the
-    fitters' bay takes the clocked door only)."""
+    fails (not the design): R13_nailed (RED of the 13th a fixed doorway, not to be taken).
+    The leaf store (2026-12-10): no_P (no PINK), no_chain (the shutter's chain never pulled), no_J (no frame J in the
+    store), J_any (J takes any colour door, not PINK alone), J_shop (J in the shop, not the store); fitbay_plain (the
+    fitters' bay a plain frame, as first built: with the store claim 2 fails; see store_report)."""
 
     def __init__(self, **v):
         self.v = v
         self.frames = dict(FRAMES)
         if v.get("shelter_frame"):
             self.frames.update(SHELTER_FRAMES)
-        if v.get("fitbay_clock"):         # an option: the fitters' bay takes the clocked door only, as the porters'
+        # (the leaf store, 2026-12-10) the store, PINK, J and the clocked door's bay belong to the design (the mended
+        # design with E); the history designs (`given`, and A, B, C without E) are kept as they were run: no store,
+        # YELLOW leaning in the shop, the bay plain (fitbay_clock their option, as before)
+        self.mended = v.get("mended")
+        self.store = bool(self.mended and not v.get("no_interlock"))
+        self.leans = dict(LEANS) if self.store else {"R15": "hallS", "B15": "hallS", "Y": "shopT"}
+        # (the leaf store, 2026-12-10: the session's decision) the fitters' bay takes the clocked door only, at both
+        # times, as the porters' bay does (it was an option, fitbay_clock, until then; the bay was plain as built).
+        # With the store and a plain bay, PINK carried NOW through the clocked door in F reaches the bay THEN and opens
+        # a second way into the store, and YELLOW in the bay opens the yard: PINK goes on the stand, the clocked door
+        # stays in F (claim 2 failed, 60 of 84 ends). `fitbay_plain` keeps the bay as first built, for that record
+        if (self.store and not v.get("fitbay_plain")) or v.get("fitbay_clock"):
             for f in ("FIT_T", "FIT_N"):
                 r, _, tw, sh = self.frames[f]
                 self.frames[f] = (r, "clock", tw, sh)
+        # --- the leaf store (2026-12-10) ---
+        if v.get("no_J") or not self.store:
+            del self.frames["J_T"]
+        elif v.get("J_any") or v.get("J_shop"):
+            r, kind, tw, sh = self.frames["J_T"]
+            self.frames["J_T"] = ("shopT" if v.get("J_shop") else r, "plain" if v.get("J_any") else kind, tw, sh)
+        # --- (the leaf store's end) ---
         self.stands = {k: r for k, r in STANDS.items() if not v.get("no_" + k)}
         if not v.get("two_rests"):
             del self.stands["restT2"]
         self.walks = list(WALKS)
         self.squeeze = list(SQUEEZE)
         self.far_sides = dict(FAR)
-        self.mended = v.get("mended")
         if v.get("lowroad_down") or self.mended:
             self.walks.remove(("ravET", "haltT", True))
             self.walks.append(("ravET", "haltT", False))
@@ -241,21 +300,55 @@ class Level:
                 self.squeeze.append(("haltT", "ravET", False))
             else:
                 self.walks.append(("haltT", "ravET", False))
+        # === THE GOODS CELLAR (2026-12-10, task map28-cellar; PLAN.md, "MAP28: the goods cellar, as built") ===
+        # The low road's north leg THEN has a gate across it, locked for the night; the hoist's landing short of it
+        # (roadT, one walk with the ravine's east half), the goods cellar beyond it with its ramp up into the road past the
+        # gate (cellarT), the drop into the back lane from there and the squeeze stair back up (empty hands). NOW a sealed
+        # pocket: the landing's stub over the cellar (stubN) and the cellar (cellarN), joined by the fall (both ways: its
+        # steps are 24 at most). The hoist's car holds a plain frame (CAR_T, its twin CAR_N in the wreck NOW): with the car
+        # up both open at the landing's height (roadT, stubN), at home at the cellar's (cellarT, cellarN); a call from the
+        # landing brings it up, and it goes home by itself (a move that can always happen while it is up). Variants:
+        # no_cellar (the low road as before), no_car_frame, no_fall, car_stays (it never goes home).
+        # (joined with the leaf store, 2026-12-10: as the store, the cellar is the design's, the mended design with E;
+        # the history designs A, B, C without E run as they were, with neither)
+        self.cellar = self.mended and not v.get("no_interlock") and not v.get("no_cellar")
+        if self.cellar:
+            self.walks.remove(("ravET", "haltT", False))
+            for lst in (self.walks, self.squeeze):
+                if ("haltT", "ravET", False) in lst:
+                    lst.remove(("haltT", "ravET", False))
+            self.walks += [("ravET", "roadT", True), ("cellarT", "haltT", False)]
+            if not v.get("no_fall"):
+                self.walks.append(("stubN", "cellarN", True))
+            (self.walks if v.get("lowroad_free_up") else self.squeeze).append(("haltT", "cellarT", False))
+        if not self.cellar or v.get("no_car_frame"):
+            del self.frames["CAR_T"], self.frames["CAR_N"]
+        # === (the goods cellar's block ends) ===
         # E: the rig's room, a region of its own on each day, its one door held shut while a door hangs in the rig
         self.interlock = self.mended and not v.get("no_interlock")
         if self.interlock:
             for f, room in (("RIGS", "rigS"), ("RIGT", "rigT")):
                 _, kind, tw, sh = self.frames[f]
                 self.frames[f] = (room, kind, tw, sh)
-        self.at = {}                      # region -> frames used from there
+        self.at = {}                      # region -> frames used from there (the hoist's two by the car: frames_at)
         for f, (r, *_) in self.frames.items():
-            self.at.setdefault(r, []).append(f)
+            if f not in CAR_HOME:
+                self.at.setdefault(r, []).append(f)
         self.cache = {}
+
+    # THE GOODS CELLAR: the hoist's frames are where the car is
+    def fregion(self, f, s):
+        return CAR_HOME[f] if f in CAR_HOME and not s["car"] else self.frames[f][0]
+
+    def frames_at(self, r, s):
+        return self.at.get(r, []) + [f for f in CAR_HOME if f in self.frames and self.fregion(f, s) == r]
 
     def start(self):
         s = dict(region="hallA", hand=None, tc=0, tgo=True, hc=0, hgo=True, felled=False,
-                 cave=not self.v.get("cave_lever"), bolt=False, **START)
-        for d, k in (("R15", "no_R15"), ("Y", "no_Y"), ("B15", "no_B15")):
+                 cave=not self.v.get("cave_lever"), bolt=False, chain=False, car=False, **START)
+        if not self.store:
+            s["P"] = None                 # (the history designs: no PINK)
+        for d, k in (("R15", "no_R15"), ("Y", "no_Y"), ("B15", "no_B15"), ("P", "no_P")):
             if self.v.get(k):
                 s[d] = None
         if self.mended:
@@ -294,7 +387,7 @@ class Level:
         return self.far_sides.get((COLOUR[d], self.frames[f][0][-1]))
 
     def links(self, s, t):
-        key = (t >> 5) | ((s["hand"] is None) << 40)
+        key = (t >> 6) | ((s["hand"] is None) << 62)
         if len(self.cache) > 300000:
             self.cache.clear()
         g = self.cache.get(key)
@@ -318,6 +411,8 @@ class Level:
             add([("wingS", "rigS", True), ("wingT", "rigT", True)])     # the room's door, open while the rig is empty
         if s["bolt"] and not self.v.get("no_goods"):
             add([("hallT", "wingT", True)])          # the goods door, its bolt drawn: wide enough for a carried door
+        if s["chain"]:
+            add([("shopT", "storeT", True)])     # (the leaf store) the shutter up for good: wide, a door passes it
         if self.up(s, "LINE4", "T"):
             add([("haltT", "stop4T", True)])
         if self.up(s, "LINE4", "N"):
@@ -329,11 +424,11 @@ class Level:
         for f, (d, real) in self.fills(s).items():
             if not real or not self.reached(s, f):
                 continue
-            here = self.frames[f][0]
+            here = self.fregion(f, s)
             if d == "C":
                 tw = self.frames[f][2]
                 if self.reached(s, tw):
-                    add([(here, self.frames[tw][0], True)])
+                    add([(here, self.fregion(tw, s), True)])
             else:
                 there = self.far(d, f)
                 if there:
@@ -351,6 +446,8 @@ class Level:
             return have is None or have[0] == gone
         if d == "R13" and self.v.get("R13_nailed"):
             return False
+        if kind == "pink":
+            return d == "P"               # (the leaf store) J: PINK's alone (ajar.zs UseFrame, args[4] 5)
         if (self.mended and not self.v.get("plug") and COLOUR[d] in ("R", "B")
                 and self.frames[f][0][-1] != "S"):
             return False                  # B: RED and BLUE of the 15th refused by a frame at any other time
@@ -372,11 +469,11 @@ class Level:
 
         for b in sorted(self.links(s, t).get(r, ())):
             to(("walk", b), region=b)
-        for d, place in LEANS.items():
+        for d, place in self.leans.items():
             if s[d] == "l" and place == r and hand is None:
                 to(("take", d), **{d: "h"})
         fills = self.fills(s)
-        for f in self.at.get(r, ()):
+        for f in self.frames_at(r, s):
             if not self.reached(s, f):
                 continue
             kind = self.frames[f][1]
@@ -425,6 +522,13 @@ class Level:
             to(("bolt",), bolt=True)      # the goods door's bolt, drawn from the hall, for good
         if r == "hillT" and not s["felled"] and not self.v.get("no_lever"):
             to(("fell",), felled=True)
+        if r == "storeT" and not s["chain"] and not self.v.get("no_chain"):
+            to(("chain",), chain=True)    # (the leaf store) the shutter's chain, on the store's side: up for good
+        if self.cellar:                   # THE GOODS CELLAR: the call on the landing; home by itself, whenever it is up
+            if r == "roadT" and not s["car"]:
+                to(("call",), car=True)
+            if s["car"] and not self.v.get("car_stays"):
+                to(("home",), car=False)
         return out
 
 
@@ -459,6 +563,12 @@ def said(what):
         return "pull the bridge's lever: both decks go"
     if k == "bolt":
         return "draw the goods door's bolt"
+    if k == "chain":
+        return "pull the shutter's chain: the shutter goes up for good"
+    if k == "call":
+        return "call the hoist up to the landing"
+    if k == "home":
+        return "the hoist goes back down to the cellar by itself"
     return str(what)
 
 
@@ -487,7 +597,7 @@ class Search:
             t = states[i]
             if len(states) > cap:
                 break                     # too large: self.complete is False
-            if t & 31 == RI[goal] and self.first_goal is None:
+            if rindex(t) == RI[goal] and self.first_goal is None:
                 self.first_goal = i
                 if stop_at_goal:
                     break
@@ -506,7 +616,7 @@ class Search:
         self.states, self.parent, self.succ, self.offs = states, parent, succ, offs
         self.n = len(states)
         self.complete = i == self.n
-        self.goals = [k for k in range(self.n) if states[k] & 31 == RI[goal]]
+        self.goals = [k for k in range(self.n) if rindex(states[k]) == RI[goal]]
         self.good = None
         if backward and self.complete:
             self.backward()
@@ -599,7 +709,10 @@ def describe(t, level=None):
         where.append(f"{d} {w}")
     return (f"at {NAME[s['region']]}; " + ", ".join(where) + f"; the transit clock {hm(ROW['transit'][s['tc']])} "
             f"{'going' if s['tgo'] else 'stopped'}, the halt's {hm(ROW['halt'][s['hc']])} "
-            f"{'going' if s['hgo'] else 'stopped'}; the bridge {'felled' if s['felled'] else 'standing'}")
+            f"{'going' if s['hgo'] else 'stopped'}; the bridge {'felled' if s['felled'] else 'standing'}"
+            # (the hoist only where it can matter: up, or he at the cellar; the history designs never are)
+            + (f"; the hoist {'up' if s['car'] else 'at home'}"
+               if s["car"] or s["region"] in ("roadT", "cellarT", "stubN", "cellarN") else ""))
 
 
 def verdict(claim, ok, text):
@@ -633,10 +746,10 @@ def place_region(level, s, d):
     if p == "h":
         return s["region"]
     if p[0] == "f":
-        return level.frames[p[2:]][0]
+        return level.fregion(p[2:], s)
     if p[0] == "s":
         return level.stands[p[2:]]
-    return LEANS[d]
+    return level.leans[d]
 
 
 def phase(s):
@@ -679,7 +792,7 @@ def report_lost(S, examples=True, limit=12):
     if examples:
         shown = set()
         for k, (n, i, w) in rows:
-            head = w[0] + ("" if w[0] in ("fell", "cave", "bolt") else " " + str(w[1]))
+            head = w[0] + ("" if w[0] in ("fell", "cave", "bolt", "chain", "call", "home") else " " + str(w[1]))
             if head in shown or len(shown) >= 4:
                 continue
             shown.add(head)
@@ -723,6 +836,9 @@ NECESSARY_GIVEN = (("without RED of the 15th", "no_R15"), ("without the door res
                    ("without the winder at the works halt", "no_winder"), ("without YELLOW", "no_Y"),
                    ("without the yard's stand", "no_stand"))
 NECESSARY_MENDED = NECESSARY_GIVEN[:2] + (("without the goods door (its bolt)", "no_goods"),) + NECESSARY_GIVEN[2:]
+# (the leaf store, 2026-12-10)
+NECESSARY_STORE = (("without PINK", "no_P"), ("without the shutter's chain", "no_chain"), ("without J", "no_J"))
+
 FAR_TAKE_CAP = 4_000_000
 
 
@@ -913,106 +1029,131 @@ def report(base, title, necessary, far_take=True):
     del F, yard_y
 
 
-# --- the last part, "The last bus" by the clock (second version, 2026-12-09; tools/map_return_square.py) --------------
+# >>> MAP28's last part (task map28-lines): from here to last_part_report's end ------------------------------------------
+# --- the last part, "The last bus" by the clock, third version: line 2 to the theatre (2026-12-10; tools/
+# map_return_square.py, tools/map_return_theatre.py) ------------------------------------------------------------------
 # A small graph of its own, joined to the main one at the lane: the wicket is one way (a squeeze and a drop of 48) and
 # no door passes it, the bus gate is down, and no far side of this part lies before the wicket. So whatever state the
 # main graph reaches the lane in (the clocked door on the yard's stand in every one: claim 2), the last part starts
 # the same: in the lane with empty hands, at 23.45, VIOLET hanging in door 4 of the bus (frame 127, THEN alone), GREEN
-# leaning on the station's far platform, the shelter's brass door locked for the night from both sides.
-# (History: the first version, built and merged 2026-12-09, task `map28-square`, had VIOLET alone, the brass door bolted
-# on the stair's side and no clock: L1 6 moves, 5 not a walk; L2 0 lost states of 9; L3 without the bolt no way (3
-# states), without VIOLET no way (1 state); L4 PASS. Vadim, 2026-12-09: "exit is way too simple". Replaced here.)
+# hanging in the theatre's property store (frame 132, THEN alone), the store's door bolted on the store's side, the
+# shelter's brass door locked for the night from both sides.
+# (History: the first version, built and merged 2026-12-09, task `map28-square`: VIOLET alone, the brass door bolted
+# on the stair's side, no clock: L1 6 moves, L2 0 lost of 9. The second version, task `map28-lastbus`, merged
+# 2026-12-10: doors 4 and 5 on the stop's clock, GREEN leaning at the station: L1 9 moves (1 wind), L2 0 lost of 31, L3
+# no way without the winder, the half hour N4 and LINE 5 share, GREEN, LINE 5, door 4 taking GREEN. Vadim, 2026-12-10:
+# "exit is still too simple. Could we make it bigger and add puzzles?" Replaced here.)
 #
-# The square is the level's third clock. Two lines of bus 10 hang on the stop's clock (night.zs NightLine, THEN alone):
-# door 4, LINE N4, 23.30 - 4.30, a frame (127) behind a blind that is up while N4 runs: any door hangs in it, and it is
-# walked through, hung, taken or swapped only while the blind is up; and door 5, LINE 5 (the station), 4.00 - 23.10,
-# a fixed doorway behind a blind (no frame). The master clock and its winder are in the line office, inside the brass
-# door; the winder puts the hands on to the next hour at which a line changes, round the clock (night.zs NextChange):
-# from 23.45, 4.00 (LINE 5 opens), 4.30 (N4 shuts), 23.10 (LINE 5 shuts), 23.30 (N4 opens), 4.00 again.
+# The square is the level's third clock. Three lines of bus 10 hang on the stop's clock (night.zs NightLine, THEN
+# alone): door 4, LINE N4, 23.30 - 4.30, a frame (127) behind a blind that is up while N4 runs: any door hangs in it,
+# and it is walked through, hung, taken or swapped only while the blind is up; door 5, LINE 5 (the station), 4.00 -
+# 23.10, and door 2, LINE 2 (the theatre), 6.00 - 22.30, each a fixed doorway behind a blind (no frame). The master
+# clock and its winder are in the line office, inside the brass door; the winder puts the hands on to the next hour at
+# which a line changes, round the clock (night.zs NextChange): from 23.45, 4.00 (LINE 5 opens), 4.30 (N4 shuts), 6.00
+# (LINE 2 opens), 22.30 (LINE 2 shuts), 23.10 (LINE 5 shuts), 23.30 (N4 opens), 4.00 again.
 # Regions: "square" (the lane, the bus's ends, the square, the shelter: one walk); "inside" (the night room, the stair
-# and the line office: VIOLET's far side in the room's west end, GREEN's in the office, the brass frame in the room's
-# east end, the winder in the office: one walk; the brass door is locked from both sides, so the inside is left only
-# through the door hanging in door 4); "station" (MAP05's station THEN: the concourse, platform 1, the tracks and the far
-# platform, one walk: the turnstile, a squeeze in MAP05, comes along in the excerpt as a plain narrow gap with no squeeze
-# id (ajarmap.excerpt drops line ids): it passes a door; the far platform is left by a drop to the tracks too).
-# Rules (src/zscript/ajar.zs, read 2026-12-09): one door carried; a door is put down only into a frame (UseFrame): a
-# leaning door is taken with empty hands only (TakeLeaning: "You can only carry one door."), so there is no swap with a
-# leaning door and no door is ever left leaning; a hung door is taken down or swapped only from its frame's side (from
-# the square for door 4, and only while its blind is up; a far side takes nothing); going through a hung door with a
-# door in hand brings that door along. The brass frame (128) takes VIOLET alone (way_home(only=True)); VIOLET in it
-# ends the level. The station has no frame, the blinds of doors 1, 2, 3, 6, 7, 8 none either.
+# and the line office: VIOLET's far side (225) in the room's west end, GREEN's (223) in the office, the brass frame in
+# the room's east end, the winder in the office: one walk; the brass door is locked from both sides, so the inside is
+# left only through a far side, onto the frame its door hangs in); "station" (MAP05's station THEN: one walk, frame 131
+# in its vestibule beside line 5's mouth); "store" (the theatre's property store: frame 132, its door to the foyer
+# bolted on the store's side: USE from inside opens it for good); "theatre" (the foyer and the cloakroom: line 2's far
+# end; no frame).
+# Rules (src/zscript/ajar.zs): one door carried; a door is put down only into a frame (UseFrame); a hung door is taken
+# down or swapped only from its frame's side (from the square for door 4, and only while its blind is up; a far side
+# takes nothing); going through a hung door with a door in hand brings that door along. The brass frame (128) takes
+# VIOLET alone (way_home(only=True)); VIOLET in it ends the level. Frames 131 and 132 are plain, THEN alone: any door.
 LAST_NAME = {"square": "the square, the lane and the bus THEN", "inside": "the night room, the stair and the line office THEN",
-             "station": "the station THEN"}
-LAST_HOURS = {"N4": (mins("23.30"), mins("4.30")), "L5": (mins("4.00"), mins("23.10"))}
+             "station": "the station THEN", "store": "the theatre's property store THEN", "theatre": "the theatre's foyer THEN"}
+LAST_HOURS = {"N4": (mins("23.30"), mins("4.30")), "L5": (mins("4.00"), mins("23.10")), "L2": (mins("6.00"), mins("22.30"))}
 LAST_START = mins("23.45")
-LAST_LABEL = {"N4": "LINE N4", "L5": "LINE 5"}
+LAST_LABEL = {"N4": "LINE N4", "L5": "LINE 5", "L2": "LINE 2"}
+LAST_FRAMES = {"door4": "square", "f131": "station", "f132": "store"}     # where each frame is walked into from
+LAST_FRAME_NAME = {"door4": "door 4 of the bus", "f131": "the station's frame (131)", "f132": "the store's frame (132)"}
 
 
 class LastPart:
-    """The last part's states: (region, the clock's hour, VIOLET's place, GREEN's place). A door's place: "door4" (hung
-    in door 4 of the bus), "hand", "home" (VIOLET in the brass frame: the end), "station" (GREEN leaning on the far
-    platform). Variants: `no_winder` (the hands never move), `n4_last` (N4's last bus another hour: 4.00 leaves the
-    two lines no time in common), `no_green` (no GREEN), `no_line5` (LINE 5 never runs), `door4_refuses_green`
-    (door 4 takes VIOLET alone)."""
+    """The last part's states: (region, the clock's hour, VIOLET's place, GREEN's place, the store's door open). A
+    door's place: "door4", "f131", "f132" (hung there), "hand", "home" (VIOLET in the brass frame: the end).
+    Variants: `no_winder` (the hands never move), `no_f131` (no frame at the station), `no_line2` / `no_line5` (that
+    line never runs), `no_store_door` (the store's door never opens), `no_green` (no GREEN)."""
 
-    def __init__(self, no_winder=False, n4_last=None, no_green=False, no_line5=False, door4_refuses_green=False):
-        self.no_winder, self.no_line5, self.refuse_green = no_winder, no_line5, door4_refuses_green
+    def __init__(self, no_winder=False, no_f131=False, no_line2=False, no_line5=False, no_store_door=False,
+                 no_green=False):
+        self.no_winder, self.no_f131, self.no_store_door = no_winder, no_f131, no_store_door
+        self.never = {n for n, off in (("L2", no_line2), ("L5", no_line5)) if off}
         self.hours = dict(LAST_HOURS)
-        if n4_last is not None:
-            self.hours["N4"] = (self.hours["N4"][0], n4_last)
         self.changes = sorted({v for f, l in self.hours.values() for v in (f, l)})
-        self.start = ("square", LAST_START, "door4", None if no_green else "station")
+        self.start = ("square", LAST_START, "door4", None if no_green else "f132", False)
 
     def runs(self, line, v):
-        if line == "L5" and self.no_line5:
-            return False
-        return in_service(v, *self.hours[line])
+        return line not in self.never and in_service(v, *self.hours[line])
 
     def wind(self, v):
         """night.zs NextChange: the next hour after v at which a line changes, round the clock."""
         return next((c for c in self.changes if c > v), self.changes[0])
 
+    def passable(self, frame, v):
+        """A door hung in `frame` can be walked through (either way), taken, hung or swapped at this hour."""
+        return frame != "door4" or self.runs("N4", v)
+
     def moves(self, st):
-        r, v, vi, gr = st
+        r, v, vi, gr, op = st
         doors = {"VIOLET": vi, "GREEN": gr}
         hand = next((d for d, p in doors.items() if p == "hand"), None)
-        hung = next((d for d, p in doors.items() if p == "door4"), None)
-        n4, l5 = self.runs("N4", v), self.runs("L5", v)
+        carry = f" with {hand} in hand" if hand else ", empty-handed"
         out = []
 
         def put(**k):
             nd = dict(doors, **k)
             return nd["VIOLET"], nd["GREEN"]
 
-        carry = f" with {hand} in hand" if hand else ", empty-handed"
-        if r == "square":
-            if n4 and hung:
-                out.append((("through", f"through {hung} on the bus's door 4{carry}, into the "
-                             + ("night room's west end" if hung == "VIOLET" else "line office")), ("inside", v, vi, gr)))
+        # the frames walked into from this region: through, take, swap, hang
+        for f, at in LAST_FRAMES.items():
+            if at != r or not self.passable(f, v) or (f == "f131" and self.no_f131):
+                continue
+            hung = next((d for d, p in doors.items() if p == f), None)
+            if hung:
+                to = "the night room's west end" if hung == "VIOLET" else "the line office"
+                out.append((("through", f"through {hung} in {LAST_FRAME_NAME[f]}{carry}, into {to}"),
+                            ("inside", v, vi, gr, op)))
                 if not hand:
-                    out.append((("take", f"take {hung} off door 4 of the bus"), (r, v, *put(**{hung: "hand"}))))
-                elif not (hand == "GREEN" and self.refuse_green):
-                    out.append((("swap", f"swap {hand} into door 4 for {hung}"), (r, v, *put(**{hand: "door4", hung: "hand"}))))
-            if n4 and hand and not hung and not (hand == "GREEN" and self.refuse_green):
-                out.append((("hang", f"hang {hand} in door 4 of the bus"), (r, v, *put(**{hand: "door4"}))))
-            if l5:
-                out.append((("line5", f"through door 5, LINE 5, to the station{carry}"), ("station", v, vi, gr)))
+                    out.append((("take", f"take {hung} down from {LAST_FRAME_NAME[f]}"), (r, v, *put(**{hung: "hand"}), op)))
+                else:
+                    out.append((("swap", f"swap {hand} into {LAST_FRAME_NAME[f]} for {hung}"),
+                                (r, v, *put(**{hand: f, hung: "hand"}), op)))
+            elif hand:
+                out.append((("hang", f"hang {hand} in {LAST_FRAME_NAME[f]}"), (r, v, *put(**{hand: f}), op)))
+        if r == "square":
+            if self.runs("L5", v):
+                out.append((("line5", f"through door 5, LINE 5, to the station{carry}"), ("station", v, vi, gr, op)))
+            if self.runs("L2", v):
+                out.append((("line2", f"through door 2, LINE 2, to the theatre{carry}"), ("theatre", v, vi, gr, op)))
         elif r == "inside":
-            if n4 and hung:
-                out.append((("through", f"out through {hung}'s far side onto the bus's door 4{carry}"), ("square", v, vi, gr)))
+            for d, p in doors.items():          # out through a far side onto the frame its door hangs in
+                if p in LAST_FRAMES and self.passable(p, v) and not (p == "f131" and self.no_f131):
+                    out.append((("through", f"out through {d}'s far side onto {LAST_FRAME_NAME[p]}{carry}"),
+                                (LAST_FRAMES[p], v, vi, gr, op)))
             if not self.no_winder:
                 nv = self.wind(v)
-                opened = [n for n in ("N4", "L5") if self.runs(n, nv) and not self.runs(n, v)]
-                shut = [n for n in ("N4", "L5") if not self.runs(n, nv) and self.runs(n, v)]
+                opened = [n for n in LAST_HOURS if self.runs(n, nv) and not self.runs(n, v)]
+                shut = [n for n in LAST_HOURS if not self.runs(n, nv) and self.runs(n, v)]
                 said_ = ", ".join([f"{LAST_LABEL[n]} opens" for n in opened] + [f"{LAST_LABEL[n]} shuts" for n in shut]) or "nothing changes"
-                out.append((("wind", f"the winder in the line office: the clock on to {hm(nv)} ({said_})"), (r, nv, vi, gr)))
+                out.append((("wind", f"the winder in the line office: the clock on to {hm(nv)} ({said_})"), (r, nv, vi, gr, op)))
             if hand == "VIOLET":
-                out.append((("hang", "hang VIOLET in the brass frame: the way out"), (r, v, "home", gr)))
+                out.append((("hang", "hang VIOLET in the brass frame: the way out"), (r, v, "home", gr, op)))
+        elif r == "station":
+            if self.runs("L5", v):
+                out.append((("line5", f"back through LINE 5 to the bus's door 5{carry}"), ("square", v, vi, gr, op)))
+        elif r == "store":
+            if not op and not self.no_store_door:
+                out.append((("bolt", "draw the store's bolt from inside: its door open for good"), (r, v, vi, gr, True)))
+            if op:
+                out.append((("walk", f"out of the store into the foyer{carry}"), ("theatre", v, vi, gr, op)))
         else:
-            if l5:
-                out.append((("line5", f"back through LINE 5 to the bus's door 5{carry}"), ("square", v, vi, gr)))
-            if gr == "station" and not hand:
-                out.append((("take", "take GREEN on the far platform"), (r, v, vi, "hand")))
+            if op:
+                out.append((("walk", f"from the foyer into the store{carry}"), ("store", v, vi, gr, op)))
+            if self.runs("L2", v):
+                out.append((("line2", f"back through LINE 2 to the bus's door 2{carry}"), ("square", v, vi, gr, op)))
         return out
 
     @staticmethod
@@ -1042,6 +1183,7 @@ class LastPart:
                     grew = True
         goals = [st for st in seen if self.goal(st)]
         first = min(goals, key=lambda st: self.depth(seen, st)) if goals else None     # (BFS order: the shortest)
+        self.succ = succ
         return seen, good, first
 
     @staticmethod
@@ -1061,13 +1203,19 @@ class LastPart:
         return w[::-1]
 
 
+def last_state(st):
+    r, v, vi, gr, op = st
+    return (f"at {LAST_NAME[r]} at {hm(v)}, VIOLET {vi}, GREEN {gr}, the store's door {'open' if op else 'bolted'}")
+
+
 def last_part_report():
-    """The last part's claims: L1 a way from the lane to the end, L2 nothing lost, L3 the winder, the half hour the two
-    lines share, GREEN, LINE 5 and door 4 taking GREEN each necessary, L4 nothing in it moves the clocked door (every
-    ending keeps claim 2's state)."""
-    print("\n==== THE LAST PART, \"The last bus\" by the clock (from the lane at 23.45: VIOLET in door 4, GREEN on the "
-          "station's far platform, the brass door locked) ====")
-    print("    (history: the first version, VIOLET alone and the bolt: L1 6 moves, L2 0 lost of 9, L3 PASS, L4 PASS)")
+    """The last part's claims: L1 a way from the lane to the end, L2 nothing lost (and the traps looked at by name),
+    L3 the winder, the station's frame, LINE 2, LINE 5, the store's door and GREEN each necessary, L4 nothing in it
+    moves the clocked door (every ending keeps claim 2's state)."""
+    print("\n==== THE LAST PART, \"The last bus\" by the clock, third version: line 2 to the theatre (from the lane at "
+          "23.45: VIOLET in door 4, GREEN in the property store's frame 132, its door bolted inside, the brass door "
+          "locked) ====")
+    print("    (history: the first version L1 6 moves, L2 0 lost of 9; the second L1 9 moves, L2 0 lost of 31)")
     lp = LastPart()
     seen, good, first = lp.search()
     if first is None:
@@ -1077,35 +1225,218 @@ def last_part_report():
         verdict("L1. a way from the lane to the end (VIOLET in the brass frame)", True,
                 f"{len(w)} moves ({', '.join(f'{n} {k}' for k, n in sorted(Counter(x[0] for x in w).items()))})")
         show([x[1] for x in w])
+    ends = {st for st in seen if LastPart.goal(st)}
+    print(f"      {len(ends)} endings, VIOLET in the brass frame in each; GREEN at the end: "
+          + ", ".join(sorted({str(st[3]) for st in ends})))
     lost = [st for st in seen if st not in good]
     verdict("L2. nobody shut in, nothing needed lost", not lost, f"{len(lost)} lost states of {len(seen)}")
     for st in lost[:6]:
-        print(f"      lost: at {LAST_NAME[st[0]]} at {hm(st[1])}, VIOLET {st[2]}, GREEN {st[3]}")
+        print(f"      lost: {last_state(st)}")
+    traps = (
+        ("GREEN taken down in the store while LINE 2 does not run",
+         lambda st: st[0] in ("store", "theatre") and st[3] == "hand" and not lp.runs("L2", st[1])),
+        ("the hour past 4.30 (N4 shut) with VIOLET still in door 4",
+         lambda st: st[2] == "door4" and not lp.runs("N4", st[1])),
+        ("at the station while LINE 5 does not run (a wind past 23.10)",
+         lambda st: st[0] == "station" and not lp.runs("L5", st[1])),
+        ("a door carried into the theatre (the foyer or the store, by line 2 or by the store's frame)",
+         lambda st: st[0] in ("theatre", "store") and "hand" in (st[2], st[3]) and st != lp.start),
+        ("in the theatre while LINE 2 does not run, the store's frame empty",
+         lambda st: st[0] == "theatre" and not lp.runs("L2", st[1]) and "f132" not in (st[2], st[3])),
+    )
+    for label, test in traps:
+        some = [st for st in seen if test(st)]
+        bad = [st for st in some if st not in good]
+        print(f"      trap looked at: {label}: {len(some)} states, {len(bad)} lost"
+              + (f" (e.g. {last_state(some[0])})" if some else ""))
     hours = sorted({st[1] for st in seen})
-    print(f"      the clock's hours met: {', '.join(hm(v) for v in hours)}; outside (the square, the station) only at "
+    print(f"      the clock's hours met: {', '.join(hm(v) for v in hours)}; outside (not inside) at "
           + ", ".join(hm(v) for v in sorted({st[1] for st in seen if st[0] != 'inside'}))
-          + "; GREEN carried in "
-          + ", ".join(sorted({LAST_NAME[st[0]] for st in seen if st[3] == 'hand'})))
+          + "; GREEN carried in " + ", ".join(sorted({LAST_NAME[st[0]] for st in seen if st[3] == 'hand'})))
     ok3 = True
     for label, kw in (("with no winder (the hands stay at 23.45)", dict(no_winder=True)),
-                      ("with N4 ending at 4.00 (no half hour in common)", dict(n4_last=mins("4.00"))),
-                      ("without GREEN", dict(no_green=True)),
+                      ("without the station's frame (131)", dict(no_f131=True)),
+                      ("with LINE 2 never running", dict(no_line2=True)),
                       ("with LINE 5 never running", dict(no_line5=True)),
-                      ("with door 4 refusing GREEN", dict(door4_refuses_green=True))):
+                      ("with the store's door never opening", dict(no_store_door=True)),
+                      ("without GREEN", dict(no_green=True))):
         vs, vg, vf = LastPart(**kw).search()
         ok3 &= vf is None
         verdict(f"L3. {label}", vf is None, f"no way; {len(vs)} states" if vf is None else
                 f"a way in {len(LastPart.way(vs, vf))} moves")
     # L4: the clocked door is not in this graph: the wicket is one way and no door passes it (the main graph's
-    # SQUEEZE yardT -> laneT, one way, empty hands), and this part has no frame the clocked door hangs in (door 4 and
-    # the brass frame are frames of THEN alone, which refuse it: then.zs ClockedRefuses; the station has none); no far
-    # side of this part lies before the wicket. So the state the main graph arrives in the lane with, the clocked door
-    # on the yard's stand (claim 2), is the state at every end of the level
+    # SQUEEZE yardT -> laneT, one way, empty hands), and this part has no frame the clocked door hangs in (door 4, 131,
+    # 132 and the brass frame are frames of THEN alone, which refuse it: then.zs ClockedRefuses); no far side of this
+    # part lies before the wicket. So the state the main graph arrives in the lane with, the clocked door on the yard's
+    # stand (claim 2), is the state at every end of the level
     oneway = all(not both for a, b, both in SQUEEZE if b == GOAL)
     verdict("L4. nothing in the last part changes where the clocked door is at the end", oneway,
             "the wicket one way, empty hands (the main graph's SQUEEZE into the lane); no frame here takes it; so "
             "claim 2 of the main graph holds at every end" if oneway else "the lane can be left back into the yard")
     return first is not None and not lost and ok3
+# <<< MAP28's last part (task map28-lines) -----------------------------------------------------------------------------
+
+
+# --- the leaf store (2026-12-10, task map28-store; PLAN.md, "MAP28: the leaf store, as built (2026-12-10)") -----------
+# Vadim: "time door -> yellow door -> left time door is too short and simple, could something be there too?" The shop's
+# east end THEN is a store behind a partition and a roller shutter whose chain is on the store's side; YELLOW leans in
+# the store, PINK in the shop; PINK's far side is in the store (226; NOW 206, a choked piece of the ruin); the store's
+# frame J takes PINK alone (THEN alone: no twin, so the clocked door is refused too). The claims S1..S6 on the level `base`.
+def depot_part(S, i):
+    """The moves of the shortest way to state i from the first step into the fitters' shop THEN."""
+    w = S.way(i)
+    k = next((n for n, x in enumerate(w) if x == ("walk", "shopT")), len(w))
+    return w[k + 1:]
+
+
+def store_report(base):
+    print("\n==== THE LEAF STORE (the shop's east end THEN: the shutter, its chain, PINK, J) ====")
+    lv = Level(**base)
+    S = Search(lv)
+    if S.first_goal is None:
+        verdict("S1. a way through the store", False, "NO WAY")
+        return
+    part = depot_part(S, S.first_goal)
+    verdict("S1. the way from the first step into the shop THEN to the lane", True,
+            f"{len(part)} moves, {sum(1 for x in part if x[0] != 'walk')} of them not a walk")
+    show(part)
+    # S2: the leak's moment: YELLOW first taken only with the clocked door in F (its two leaves 126 and 106)
+    takes = bad_takes = 0
+    hung_now = {"P": [0, 0, None], "Y": [0, 0, None]}       # [states, lost, the first]
+    for k in range(S.n):
+        t = S.states[k]
+        s = unpack(t)
+        for d in hung_now:
+            p = s[d]
+            if p and p[0] == "f" and lv.frames[p[2:]][0][-1] == "N":
+                z = hung_now[d]
+                z[0] += 1
+                z[1] += not S.good[k]
+                if z[2] is None:
+                    z[2] = k
+        if s["region"] == "storeT" and s["Y"] == "l" and s["hand"] is None:
+            takes += 1
+            bad_takes += s["C"] not in ("f:F_T", "f:F_N")
+    verdict("S2. YELLOW is first taken only while the clocked door hangs in F (the leak's moment: the ambush NOW)",
+            takes and not bad_takes, f"{takes} states where it can be taken, {bad_takes} of them with the clocked door "
+            f"elsewhere")
+    # S3: PINK and YELLOW hung NOW (carried through the clocked door in F): nothing lost, no way round
+    for d, (n, lost, first) in hung_now.items():
+        ends = [g for g in S.goals if (lambda p: p and p[0] == "f" and lv.frames[p[2:]][0][-1] == "N")(unpack(S.states[g])[d])]
+        verdict(f"S3. {DNAME[d]} hung NOW (105, 106): nothing lost", not lost,
+                f"{n} states, {lost} lost; {len(ends)} of {len(S.goals)} end states leave it hung NOW")
+        if first is not None:
+            print(f"        the nearest ({S.depth(first)} moves): {describe(S.states[first])}")
+    # S4: where PINK is at the ends
+    where = Counter(unpack(S.states[g])["P"] for g in S.goals)
+    print("      PINK at the end states: " + ", ".join(f"{FNAME.get(p[2:], p) if p and p[0] == 'f' else p}: {n}"
+                                                   for p, n in sorted(where.items(), key=str)))
+    del S
+    # S5, S6: the variants the session asked for; S7: the fitters' bay plain, as first built (why it is the clocked
+    # door's alone since 2026-12-10)
+    for label, kw, what in (("S5. J takes any colour door (J_any)", "J_any", "ends"),
+                            ("S6. J in the shop, not the store (J_shop)", "J_shop", "way"),
+                            ("S7. the fitters' bay plain, as first built (fitbay_plain; the record: why the bay is the "
+                             "clocked door's alone)", "fitbay_plain", "ends")):
+        V = Search(Level(**dict(base, **{kw: True})))
+        bad, text = claim_ends(V, "")
+        lost = V.lost()
+        part = depot_part(V, V.first_goal) if V.first_goal is not None else []
+        print(f"   {label}: {V.n} states; claim 2 {'PASS' if not bad else 'FAIL'} ({text}); "
+              f"{len(lost)} lost; the way from the first step into the shop: {len(part)} moves")
+        if bad:
+            c = Counter(unpack(V.states[g])["C"] for g in bad)
+            print("        the clocked door at those ends: " + ", ".join(f"{FNAME.get(p[2:], p)}: {n}" for p, n in c.items()))
+            w = depot_part(V, bad[0])
+            print(f"        the nearest, its depot part ({len(w)} moves):")
+            show(w, "        ")
+        if what == "way":
+            show(part, "        ")
+        del V
+
+
+# === THE GOODS CELLAR (2026-12-10, task map28-cellar; PLAN.md, "MAP28: the goods cellar, as built") ==================
+CELLAR_REGIONS = ("roadT", "cellarT", "stubN", "cellarN")
+CELLAR_NECESSARY = (("without the hoist's frame", "no_car_frame"), ("without NOW's fall (the stub cut off from the cellar)",
+                    "no_fall"), ("without the car going home (it stays up once called)", "car_stays"))
+
+
+def cellar_report(base):
+    """The goods cellar's claims on the level as built (the mended design): C1 a way, and its part from the landing to
+    the cellar; C2 each necessary thing (no way without it); C3 nothing lost, the candidates named; C4 the road short of
+    the gate is not returned to THEN once he is in the cellar, and nothing of the level is left there."""
+    print("\n==== THE GOODS CELLAR (the hoist, its frame 129 THEN / 109 NOW, the gate, NOW's fall) ====")
+    lv = Level(**base)
+    S = Search(lv)
+    states, good = S.states, S.good
+    print(f"   {S.n} states, {len(S.succ)} moves, {S.secs:.0f} s, {mb()} MB so far")
+    if S.first_goal is None:
+        verdict("C1. a way to the end through the cellar", False, "NO WAY")
+        return
+    w = S.way(S.first_goal)
+    i0 = next(i for i, x in enumerate(w) if x == ("walk", "roadT"))
+    i1 = next(i for i, x in enumerate(w) if x == ("walk", "cellarT"))
+    verdict("C1. a way to the end through the cellar", "call" in [x[0] for x in w[i0:i1]],
+            f"{len(w)} moves in all; from the landing to the cellar {i1 - i0} moves (walks folded):")
+    show_short(w[i0:i1 + 1])
+    for label, kw in CELLAR_NECESSARY:
+        V = Search(Level(**dict(base, **{kw: True})), backward=False, stop_at_goal=True)
+        if V.first_goal is None:
+            verdict(f"C2. {label}", True, f"no way; {V.n} states")
+        else:
+            wv = V.way(V.first_goal)
+            verdict(f"C2. {label}", False, f"a way in {len(wv)} moves (walks folded):")
+            show_short(wv, "        ")
+        del V
+    lost = S.lost()
+    here = [k for k in lost if region_of(states[k]) in CELLAR_REGIONS]
+    verdict("C3. nothing lost (the whole level)", not lost, f"{len(lost)} lost states of {S.n}; {len(here)} of them in the "
+            f"cellar's regions")
+    cands = (("the door gone home in the car while he is on the landing",
+              lambda u: u["region"] == "roadT" and not u["car"] and u["C"] == "f:CAR_T"),
+             ("he NOW on the stub, the wreck gone home (with or without the door)",
+              lambda u: u["region"] == "stubN" and not u["car"]),
+             ("the door taken down NOW at the top (in his hands on the stub)",
+              lambda u: u["region"] == "stubN" and u["hand"] == "C"),
+             ("the door in his hands NOW in the cellar, the wreck at the top",
+              lambda u: u["region"] == "cellarN" and u["hand"] == "C" and u["car"]),
+             ("the door in the car at home, he on the landing with empty hands",
+              lambda u: u["region"] == "roadT" and u["hand"] is None and u["C"] == "f:CAR_T" and not u["car"]),
+             ("he THEN in the cellar, the door in the car at the top",
+              lambda u: u["region"] == "cellarT" and u["C"] == "f:CAR_T" and u["car"]))
+    for label, test in cands:
+        ks = [k for k in range(S.n) if test(unpack(states[k]))]
+        bad = sum(1 for k in ks if not good[k])
+        verdict(f"C3. {label}", not bad, f"{len(ks)} states, {bad} lost")
+    # C4: every state reached from one in the cellar THEN; where he can be, where the doors are
+    seen = bytearray(S.n)
+    q = deque(k for k in range(S.n) if region_of(states[k]) == "cellarT")
+    for k in q:
+        seen[k] = 1
+    while q:
+        k = q.popleft()
+        for e in range(S.offs[k], S.offs[k + 1]):
+            j = S.succ[e]
+            if not seen[j]:
+                seen[j] = 1
+                q.append(j)
+    after = Counter(region_of(states[k]) for k in range(S.n) if seen[k])
+    allowed = set(CELLAR_REGIONS[1:]) | DEPOT
+    back = {r: n for r, n in after.items() if r not in allowed}
+    verdict("C4. once in the cellar THEN, never again short of the gate (nor anywhere west of it)", not back,
+            f"{sum(after.values())} states from there, in: " + ", ".join(f"{r} {n}" for r, n in sorted(after.items())))
+    left = Counter()
+    for k in range(S.n):
+        if seen[k]:
+            u = unpack(states[k])
+            for d in DOORS:
+                if u[d] and place_region(lv, u, d) not in allowed and d in ("C", "Y", "P"):
+                    left[d] += 1
+    verdict("C4. nothing of the level's is left west of the gate (the clocked door, YELLOW, PINK)", not left,
+            ", ".join(f"{d} {n} states" for d, n in left.items()) or "none in any state from the cellar on")
+    del S, states, good, seen
+    lv.cache.clear()
+# === (the goods cellar's report ends) ===
 
 
 def variants(title, rows):
@@ -1132,7 +1463,7 @@ def main(args):
         show(w, "  ")
         show(tail, "  ", first=len(w) + 1)
         return 0
-    parts = args or ["last", "mended", "plug", "mended-tries", "abc", "abc-tries", "given", "given-tries"]
+    parts = args or ["last", "store", "mended", "cellar", "plug", "mended-tries", "abc", "abc-tries", "given", "given-tries"]
     t0 = time.time()
     print("PUZZLE 28 \"Return to Depot\": the transit clock " + " -> ".join(hm(v) for v in ROW["transit"])
           + " (round); the halt's " + " -> ".join(hm(v) for v in ROW["halt"]) + "; NOW, going, 11.45")
@@ -1140,13 +1471,18 @@ def main(args):
     abc = dict(mended=True, no_interlock=True)
     if "last" in parts:
         last_part_report()
+    if "store" in parts:
+        store_report(m)
     if "mended" in parts:
         report(m, "THE MENDED DESIGN (A: the goods door, no colour door on the 13th; B: RED and BLUE refused off the "
-               "15th; C: the low road down free, up empty-handed; E: the rig's room shut while the rig holds a door)",
-               NECESSARY_MENDED)
+               "15th; C: the low road down free, up empty-handed; E: the rig's room shut while the rig holds a door; "
+               "the leaf store and the clocked door's FITTERS bay, the goods cellar, 2026-12-10)",
+               NECESSARY_MENDED + NECESSARY_STORE)
+    if "cellar" in parts:                 # THE GOODS CELLAR
+        cellar_report(m)
     if "plug" in parts:
         report(dict(m, plug=True), "THE MENDED DESIGN, B as a plug (RED and BLUE hang anywhere, opening onto nothing)",
-               NECESSARY_MENDED, far_take=False)
+               NECESSARY_MENDED + NECESSARY_STORE, far_take=False)
     if "mended-tries" in parts:
         variants("the mended design: tries and options", (
             ("a plain frame in the night shelter", dict(m, shelter_frame=True)),

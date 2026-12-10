@@ -47,6 +47,15 @@ extend class AjarHandler
 	bool HandsDoNotReach(Actor user, AjarDoor d, AjarFrame f)
 	{
 		if (reachOff || !RealPress(user)) return false;
+		if (LiftOtherFloor(user, d ? d.frame : f))          // a frame in a lift car at another floor (lift.zs)
+		{
+			if (!reachSaid || level.time + 1 - reachSaid >= 105)
+			{
+				reachSaid = level.time + 1;
+				Say("Out of reach:\nthe car is at another floor.");
+			}
+			return true;
+		}
 		bool hung = d ? d.frame != null : f.door != null;
 		if (REACH_ALL == 0 && !hung) return false;
 		if (d ? ReachesDoor(user, d) : ReachesFrame(user, f)) return false;

@@ -12,6 +12,10 @@
 // both route boards (line ids 2974, 2975: lit while the line runs, lamp 4 in the colour of the door in door 4, frame
 // 127), the stop's post's clock at the stop's clock's hour (AJJS E..I), and at the far side of the door in door 4 while
 // N4's blind is down, why the walk stops there.
+// The third version (task map28-lines, 2026-12-10: line 2 to the theatre, tools/map_return_theatre.py): lamp 2 of both
+// boards (2992) lit while LINE 2 runs, the post's faces J 6.00 and K 22.30, the words of door 2 (6) and of the property
+// store's door from the foyer (7), and the station's fight: the long cause 2995 set the first time VIOLET is taken out of
+// the station's frame (131), on which that fight comes (ajarmap.ambush cause 63).
 
 // The wicket's words (USE at the line across its passage, Thing_Activate 2961): refused while it is held.
 class Map28DepotVoice : Actor
@@ -19,9 +23,13 @@ class Map28DepotVoice : Actor
 	// args[0] 1 the wicket's guard (said while it holds); the last part (tools/map_return_square.py, 2026-12-09): 2 a door
 	// of the bus with its blind down for good, 4 the stop's clock, 5 door 5, LINE 5, while its blind is down (args[1] the
 	// blind's tag). (3, the first version's bolted brass door, is gone: the door is locked for the night, then.zs.)
+	// The third version: 6 door 2, LINE 2, while its blind is down; 7 the property store's door from the foyer while it is
+	// bolted (args[1] its leaf's tag).
 	const NIGHT_LINE = "This line does not run at night.";
 	const STOP_CLOCK = "The stop's clock is set from the line office,\nbehind the brass door.";
 	const LINE5 = "Line 5. The first bus is at 4.00.";
+	const LINE2 = "Line 2. The first bus is at 6.00.";
+	const BOLTED = "Bolted on the other side.";
 	int said;                  // (the tests)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -35,17 +43,59 @@ class Map28DepotVoice : Actor
 		return s.ceilingplane.ZAtPoint(s.centerspot) > s.floorplane.ZAtPoint(s.centerspot) + 8;
 	}
 
+	// --- the leaf store (2026-12-10, task map28-store; tools/map_return_depot.py STORE; PLAN.md, "MAP28: the leaf store,
+	// as built (2026-12-10)") ---
+	// The roller shutter in the shop's partition (sector tag 2980) and its chain on the store's side: args[0] 8 the
+	// shutter from the shop (thing 2982), while it is down, says where its chain is; 9 the chain (thing 2981) rolls it up
+	// for good (args[1] the shutter's tag). (6 and 7 are the third version's, task map28-lines.)
+	const SHUTTER = 8;
+	const CHAIN = 9;
+	const CHAIN_ON_THE_OTHER_SIDE = "Its chain is on the other side.";
+	const ROLLS_UP = "The shutter rolls up.";
+	const SHUTTER_OPEN = 112;  // (tools/map_return_depot.py SHUTTER_OPEN: its head over the floor once up)
+	int pulls;                 // (the tests) the chain's pulls that moved the shutter
+	static Map28DepotVoice TheChain()
+	{
+		let it = ThinkerIterator.Create("Map28DepotVoice");
+		Map28DepotVoice v;
+		while (v = Map28DepotVoice(it.Next())) if (v.args[0] == CHAIN) return v;
+		return null;
+	}
+	// --- (the leaf store's end) ---
+
 	override void Activate(Actor activator)
 	{
-		if (args[0] == 2 || args[0] == 4 || args[0] == 5)
+		if (args[0] == 2 || args[0] == 4 || args[0] == 5 || args[0] == 6 || args[0] == 7)
 		{
 			let h = AjarHandler(EventHandler.Find("AjarHandler"));
-			if (!h || (args[0] == 5 && Open())) return;
+			if (!h || (args[0] >= 5 && Open())) return;
 			said++;
-			h.Say(args[0] == 2 ? NIGHT_LINE : args[0] == 4 ? STOP_CLOCK : LINE5);
+			h.Say(args[0] == 2 ? NIGHT_LINE : args[0] == 4 ? STOP_CLOCK : args[0] == 5 ? LINE5 : args[0] == 6 ? LINE2 : BOLTED);
 			if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
 			return;
 		}
+		// --- the leaf store (2026-12-10): the chain, once, for good; the shutter from the shop, while it is down ---
+		if (args[0] == CHAIN || args[0] == SHUTTER)
+		{
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (!h) return;
+			if (args[0] == CHAIN)
+			{
+				if (pulls || Open()) return;
+				pulls++;
+				said++;
+				level.ExecuteSpecial(41 /* Ceiling_RaiseByValue */, activator, null, false, args[1], 16, SHUTTER_OPEN);
+				h.Say(ROLLS_UP);
+				return;
+			}
+			let ch = TheChain();
+			if (Open() || (ch && ch.pulls)) return;
+			said++;
+			h.Say(CHAIN_ON_THE_OTHER_SIDE);
+			if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
+			return;
+		}
+		// --- (the leaf store's end) ---
 		let md = Map28Depot.Get();
 		if (!md || !md.held) return;
 		said++;
@@ -74,10 +124,20 @@ class Map28Depot : EventHandler
 	const LAMP5 = 2975;
 	const STAND_TID = 2977;
 	const DOOR4 = 127;
+	const SHUT_L2 = 2990;                    // (the third version)
+	const LAMP2 = 2992;
+	const FIGHT3 = 2995;
+	const STATION_FRAME = 131;
+	const VIOLET = 5;
 	const FAR_NEAR = 40;                     // he stands at a far side's leaf: this near its portal line's middle
 	const FAR_SAY = 140;
-	static const int POST_HOURS[] = { 1425, 240, 270, 1390, 1410 };     // the post's faces E, F, G, H, I (AJJS)
-	NightLine n4, l5;
+	static const int POST_HOURS[] = { 1425, 240, 270, 1390, 1410, 360, 1350 };     // the post's faces E, F, G, H, I, J, K (AJJS)
+	NightLine n4, l5, l2;
+	AjarFrame frame131;
+	AjarDoor in131;                          // the door that hung in frame 131 last tic
+	bool fightThreeSet;                             // (the tests) the station's fight's cause set
+	int line2SaidAt, line2Says;              // (line2Says: the tests) the words at LINE 2's far end in the theatre
+	const LINE2_FAR = 300;                   // LINE 2's doorway (50): its far end's line in the theatre's foyer
 	NightClock stopClock;
 	AjarFrame frame4;
 	AjarDoor hidLeaf;                        // the door in door 4 while its leaf is hidden behind N4's blind
@@ -160,11 +220,12 @@ class Map28Depot : EventHandler
 		{
 			if (nh.lines[i].args[1] == SHUT_N4) n4 = nh.lines[i];
 			if (nh.lines[i].args[1] == SHUT_L5) l5 = nh.lines[i];
+			if (nh.lines[i].args[1] == SHUT_L2) l2 = nh.lines[i];
 		}
 		for (int i = 0; i < nh.clocks.Size(); i++) if (nh.clocks[i].tid == STOP_CLOCK_TID) stopClock = nh.clocks[i];
 		let fi = ThinkerIterator.Create("AjarFrame");
 		AjarFrame f;
-		while (f = AjarFrame(fi.Next())) if (f.args[0] == DOOR4) frame4 = f;
+		while (f = AjarFrame(fi.Next())) { if (f.args[0] == DOOR4) frame4 = f; if (f.args[0] == STATION_FRAME) frame131 = f; }
 		post = level.CreateActorIterator(STAND_TID).Next();
 	}
 
@@ -175,7 +236,32 @@ class Map28Depot : EventHandler
 		let nh = AjarNight.Get();
 		if (!nh || !nh.ready || !h) return;
 		if (!lastReady) LastSetup(nh);
-		bool n4up = n4 && n4.openThen == 1, l5up = l5 && l5.openThen == 1;
+		bool n4up = n4 && n4.openThen == 1, l5up = l5 && l5.openThen == 1, l2up = l2 && l2.openThen == 1;
+		// the station's fight: VIOLET first taken out of frame 131 (taken down, or swapped out for another door)
+		AjarDoor now131 = frame131 ? frame131.door : null;
+		if (!fightThreeSet && in131 && in131 != now131 && in131.args[1] == VIOLET && in131.carried)
+		{
+			let c = AjarThenHandler.Get() ? AjarThenHandler.Get().FindCause(FIGHT3) : null;
+			if (c) { AjarThenHandler.Get().SetCause(c, 1, null); fightThreeSet = true; }
+		}
+		in131 = now131;
+		// at LINE 2's far end in the theatre while its blind is down: the walk stops at the mouth (the doorway's fixed door
+		// is held, as a far side's leaf), and he is told why, as at VIOLET's far side
+		if (l2 && !l2up && (!line2SaidAt || level.maptime - line2SaidAt >= FAR_SAY))
+		{
+			let pm = players[consoleplayer].mo;
+			let it2 = level.CreateLineIdIterator(LINE2_FAR);
+			int k;
+			while (pm && pm.health > 0 && (k = it2.Next()) >= 0)
+			{
+				Line ln = level.lines[k];
+				if ((pm.pos.xy - (ln.v1.p + ln.v2.p) / 2).Length() > FAR_NEAR) continue;
+				h.Say(String.Format("Line 2 is shut.\nThe stop's clock stands at %s.", AjarNight.HM(StopHour(nh))));
+				line2SaidAt = level.maptime ? level.maptime : 1;
+				line2Says++;
+				break;
+			}
+		}
 		// the leaf of the door in door 4 swings out onto the square: while N4's blind is down it is not drawn (it would
 		// stand open in front of the shut blind), and it comes back when the blind goes up
 		AjarDoor hung = frame4 ? frame4.door : null;
@@ -189,6 +275,7 @@ class Map28Depot : EventHandler
 		{
 			h.Lamp(LAMP4, n4up ? (frame4 && frame4.door && frame4.door.args[1] ? frame4.door.Colour() : 7) : 0);
 			h.Lamp(LAMP5, l5up ? 7 : 0);
+			h.Lamp(LAMP2, l2up ? 7 : 0);
 			if (post)
 			{
 				int v = StopHour(nh), fr = 4;

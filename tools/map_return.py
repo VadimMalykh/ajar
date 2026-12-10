@@ -3,7 +3,7 @@
 machine hall at three times, the calibration wing, the rig, the way to the transit house. STAGE 2: part 2, the hill
 (tools/map_return_hill.py, called below as HILL.build(m, t); its docstring has every coordinate of it): MAP07's
 transit house (the Institute's stop, PORTERS' bay), the knoll, the bridge, the hillside, the ravine and the cave, at
-NOW and THEN; its low road runs on at x 1056 into STAGE 3: part 3, the depot (tools/map_return_depot.py, called at
+NOW and THEN, and on the low road the goods cellar (its hoist round the gate, 2026-12-10); its low road runs on at x 1056 into STAGE 3: part 3, the depot (tools/map_return_depot.py, called at
 the end). The three parts were joined on 2026-12-07 (PLAN.md, "MAP28: the three parts joined"): one level from AFTER's
 alcove to the lane's exit lines; since 2026-12-09 to the night room behind MAP22's square at night (the last part, "The
 last bus": tools/map_return_square.py), its brass frame with VIOLET in it; its second version (2026-12-09), "The last
@@ -83,14 +83,23 @@ map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built").
                 only, no monster)
   the back lane  (both times) x 1440..2240, y 3232..3616, floor -224, sky 256 up (THEN MAP07's stars: a sky transfer on
                 x 1840, tag 2962). The works halt in its east wall (x 2240): LINE 4 y 3248..3312 (fixed doorway 45 NOW,
-                46 THEN, to the stop), FITTERS y 3344..3408 (frame 105 NOW, 125 THEN), the clock (2950, at y 3472; its
-                winder y 3440..3472, 2952; its stop switch y 3472..3504, 2951), LINE N4 y 3536..3600 (doorway 47 NOW,
+                46 THEN, to the stop), FITTERS y 3344..3408 (frame 105 NOW, 125 THEN, the clocked door's only), the
+                clock (2950, at y 3472; its winder y 3440..3472, 2952; its stop switch y 3472..3504, 2951), LINE N4 y
+                3536..3600 (doorway 47 NOW,
                 48 THEN, to the shelter); each line a mouth 8 deep and a shutter 8 deep (causes and tags 2953 / 2954
                 FITTERS, 2955 / 2956 LINE 4, 2957 / 2958 LINE N4, THEN / NOW)
   the shop      x 1600..2176, y 2880..3216, floor -224: THEN the fitters' shop locked for the night (its door x 1856..1952,
                 y 3216..3232, and every locked thing of the depot: AjarThenLocked 2960), F in its south wall x 1856..1920
-                (126 THEN, 106 NOW), YELLOW leaning at (2152, 3136); NOW a ruin, the north half under the sky, open to the
-                back lane x 1728..2048, the lodger at (1888, 2976) (frame 106 alone)
+                (126 THEN, 106 NOW), PINK leaning at (1760, 3192); NOW a ruin, the north half under the sky, open to the
+                back lane x 1728..2048, the lodger at (1888, 2976) (frame 106 alone). The leaf store (2026-12-10): THEN
+                the shop's east end x 2040..2176 behind a partition x 2032..2040 (its barred window y 2896..3056, its
+                roller shutter y 3088..3184, sector tag 2980, down; its chain on the store's face y 3184..3216, 2981;
+                the shutter's words from the shop 2982), YELLOW leaning at (2152, 3136), J (frame 130, THEN alone, PINK's
+                alone) in the east wall y 2912..2976, PINK's far side (226) in the south wall x 2056..2120; NOW the
+                partition a line of rubble, PINK's far side 206 into a pocket x 2048..2128, y 2880..2928 choked by the
+                fallen roof; the second company (8 ambushers, cause 10 + YELLOW) about F NOW. The store's ids: tag and
+                things 2980..2982, frame 130, far sides 206 / 226 (voices Map28DepotVoice args[0] 8 the shutter, 9 the
+                chain); the FITTERS bay (105 / 125) takes the clocked door only since 2026-12-10
   the stop      x 2560..2880, y 3264..3520 (LINE 4's far end, its west wall y 3360..3424): THEN shut, its way on (x 2880)
                 locked; NOW the den
   the shelter   x 2560..2816, y 2912..3136 (LINE N4's far end, its west wall y 2992..3056): THEN a secret
@@ -102,9 +111,10 @@ map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built").
 THE LAST PART, "The last bus" (THEN only; tools/map_return_square.py: MAP22's coordinates + (2176, 1728)):
   the lane      x 1536..2816, y 1920..2176, floor 0, fenced at both ends; the DEPOT porch x 2592..2688, y 2112..2176
   the bus 10    x 1776..2576, y 1728..1872 (south face y 1728: doors 1..6, door n x 1824 + 128 (n - 1) .. + 64; north
-                face y 1872: door 7 x 2336..2400, door 8 x 1952..2016); blinds down for good on 1, 2, 3, 6, 7, 8; door 4
+                face y 1872: door 7 x 2336..2400, door 8 x 1952..2016); blinds down for good on 1, 3, 6, 7, 8; door 4
                 LINE N4 23.30-4.30 (its blind, tag 2967, then frame 127, THEN alone, VIOLET in it), door 5 LINE 5
-                4.00-23.10 (its blind, tag 2968, then doorway 49 to the station); its strips y 1680..1728 and
+                4.00-23.10 (its blind, tag 2968, then doorway 49 to the station), door 2 LINE 2 6.00-22.30 (the third
+                version, 2026-12-10: its blind, tag 2990, then doorway 50 to the theatre); its strips y 1680..1728 and
                 1872..1920, the ground past its ends x 1536..1776 and 2576..2816, y 1680..1920
   the square    x 1664..2400, y 1088..1680; the kiosk's front at y 1088 (x 1728..1920), the museum's door at x 1664
                 (y 1328..1392), the first-aid post at x 2400 (y 1408..1472), the stop's post at (2384, 1496) (tid 2977)
@@ -117,10 +127,17 @@ THE LAST PART, "The last bus" (THEN only; tools/map_return_square.py: MAP22's co
   the night room x 2480..2800, y 1168..1424, floor 64 (ajarmap.way_home): VIOLET's far side 225 in its west wall, the
                 brass frame 128 in its east wall, both y 1264..1328
   the station   MAP05's, x 5120..7616, y 1728..3920 (MAP05's (x, y) at (5376 + x, 1728 + y)): its mouth (line 5's far
-                end) x 5728..5792 at y 1728, GREEN on its far platform at (7076, 2978)
-DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00 and 4.00, PLATES[7] FITTERS, PLATES[8] LINE 5).
-Thing ids, tags and causes 2950..2964 and 2967..2977 (the last part's: map_return_square.py; 2965 and 2966 retired);
-frames 127 and 128, far sides 223 and 225 and doorway 49 the last part's.
+                end) x 5728..5792 at y 1728; frame 131 (THEN alone) beside it, x 5600..5664 at y 1728, out south, lit
+                (GREEN leaned on the far platform in the second version; since the third it hangs in the theatre)
+  the theatre   (the third version; tools/map_return_theatre.py) MAP03's foyer and cloakroom lifted THEN, by night:
+                MAP03's (x, y) at (4224 + x, 832 + y), x 3344..4576, y 1856..2512; LINE 2's far end (doorway 50) x
+                3968..4032 at y 1856, the auditorium's and the office's doors locked for the night, four playbill
+                stands; the property store x 4128..4576, y 2528..2912, its door x 4304..4400 at y 2512 bolted on the
+                store's side (tag 2993), frame 132 (THEN alone) x 4320..4384 at y 2912 with GREEN in it from the start
+DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00 and 4.00, 22.30; PLATES[7] FITTERS, PLATES[8]
+LINE 5, PLATES[9] LINE 2). Thing ids, tags and causes 2950..2964, 2967..2977 and 2990..2995 (the last part's:
+map_return_square.py; 2965 and 2966 retired); frames 127, 128, 131 and 132, far sides 223 and 225 and doorways 49 and 50
+the last part's.
 """
 import ajarmap
 import ajarthen
@@ -143,7 +160,7 @@ for _c in t.copies:
     _c.light = t.light[_c.when]
 
 # (stage 1's sealed closet NOW round the AjarThen thing is gone: the thing stands on stage 2's knoll)
-import map_return_hill as HILL          # STAGE 2: the hill (tools/map_return_hill.py); also the 13th's lamps (lit_room)
+import map_return_hill as HILL          # STAGE 2: the hill and the goods cellar (tools/map_return_hill.py); the 13th's lamps
 
 O = (-128, 3584)                        # the hall's south-west corner NOW (MAP25's local (0, 0))
 SIZE = (1024, 768)
