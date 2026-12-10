@@ -57,11 +57,11 @@ touched yet.
   three leaves loose). **MAP13's new version is being built** (task `map13-trio`, a worker on Opus). **Next:** its
   pictures and numbers read by the session, the merge, his play; with it the sound through a leaf, the BLACK
   leaves' look and the plate's words, which he has not spoken of.
-- *The return wall (MAP11)*: his "continue ... Return wall parts" was taken as the yes to the booth's trial
-  (Claude's reading, said to him; not contradicted). **The trial is built** as its own lab map BOOTH (task
-  `uturn-booth`; "The control booth trial", at the end): the geometry works, the glass had to be made to stop a
-  claw, the hall was stepped so that nothing parks in sight and out of reach. **Next:** his play of it
-  (`MAP=BOOTH ./run.sh`), then MAP11's new version shaped by what the trial found.
+- *The return wall (MAP11)*: the booth's trial (lab map BOOTH; "The control booth trial", at the end) is built,
+  merged and **played by him** (Vadim, 2026-12-10: "yes, checked and it's wokring"; he said nothing against the
+  fight, the targets' size or the arch-vile, and was not asked again). **MAP11's new version is being built**
+  (task `map11-booth`, a worker on Opus; the plan: "The return wall in MAP11: the control booth", at the end, its
+  last part). **Next:** its pictures and numbers read by the session, the merge, his play.
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
@@ -196,7 +196,8 @@ touched yet.
   be built as a second room of the lab for him to try: not answered by 2026-12-10's end of session; then (Vadim,
   2026-12-10: "Let's continue by our owed plan with it's Trio and Return wall parts") taken as yes, and **the trial
   is being built as the lab map BOOTH** (task `uturn-booth`; "The control booth trial", at the end, once it is
-  merged). **Owed still:** the trial's findings read, his play of it; then MAP11's new version.
+  merged). The trial is merged and **he played it** (Vadim, 2026-12-10: "yes, checked and it's wokring").
+  **MAP11's new version is being built** (task `map11-booth`). **Owed still:** its merge and his play.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
   (below).
@@ -51826,7 +51827,7 @@ clocked door only, at both times, as the PORTERS bay does.** So "YELLOW can also
 (the depot's first and second versions) is no longer true; YELLOW in 106 NOW still opens the choked recess. The
 plain bay is kept in the model as a named variant (`fitbay_plain`, S7) that prints the failing path.
 
-## The return wall in MAP11: the control booth (design, 2026-12-10; proposed to Vadim, not agreed)
+## The return wall in MAP11: the control booth (design, 2026-12-10; tried in the lab BOOTH and played by him the same day)
 
 Owed, "New doors in maps 8 to 13", B: the return wall, "then a fight that needs it". Claude's (Fable's) design after
 the lab and after his play of it (Vadim, 2026-12-10: "Return wall - works."). Nothing of it is built or tried.
@@ -51870,6 +51871,31 @@ take; whether it is a fight or a turkey shoot.
 dodging); a glass cell round one of the two frames with a monster in it (that is a Pair into a sealed room, MAP11's
 rope again, not the half-turn); a target behind a pane as a secret only (the lab's booth: true to the wall, and no
 fight); a leap out of the second leaf across a gap (the half-turn keeps his speed; a traversal, not a fight).
+
+**MAP11's new version, as planned** (2026-12-10, the session, after his play of the trial: "yes, checked and it's
+wokring"; task `map11-booth`; what is built gets its own section, "MAP11: the control booth"). The trial's hall is
+taken over as it stands, not designed again:
+
+- **The shape**: BOOTH's hall proper, track, booth, slit, rail, machine and pair with every measure kept, moved by
+  (+400, +1680): the test wall at y 2704, the booth x 352..448, y 2352..2448, the machine behind it down to y 2000,
+  the hall stepped (north part x 224..576, south part x 176..624 from y 1680). The door with locks 1 and 2 stays
+  where it is (x 480..544 in the south wall) and opens into the south part. The pens west of the south part
+  behind a shutter along its whole depth; the arch-vile's closet east; the old hall's platforms, its desk picture
+  and its 15 monsters go (they are the company now).
+- **The night room moves** north-west of the hall, behind **a steel gate with no handle that opens when the whole
+  company is dead**. So the fight stands between VIOLET and the way out. The door puzzle's model does not change
+  (a fight is never counted; the ORANGE pair is never in his hands): the proof's line is to stay 122,867 states, 0
+  stuck, 10 door actions.
+- **Against the model, to be shown by tests**: VIOLET hung in the archive before the fight leads into the night
+  room with the gate shut, and he walks back through VIOLET (not stuck); nobody gets onto the track. The company
+  is kept in the hall while the booth is sealed (the way in held shut from HALL LIVE until RELEASE or the hall
+  is clear).
+- **Told by the level**: a board by the levers, "TEST SEQUENCE / 1 HALL LIVE / 2 HALL CLEAR: NIGHT ROOM OPENS";
+  the gate's plate "NIGHT ROOM" and its words on USE.
+- **By skill**: "Resident" and above the trial's 24 and the arch-vile; "Just visiting" about 13 and none.
+- **To find before the dressing**: parking cells in MAP11's hall with its door recess, the pens on the west and
+  the gate's mouth; that the company comes round into view from the west; why the trial's bot twice stopped
+  firing at a last cacodemon.
 
 ## MAP33: the wrecks and the scorched walls (built 2026-12-10)
 
