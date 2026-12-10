@@ -2530,6 +2530,313 @@ def machine_face(face, dead):
             "O": lambda: face_O(dead)}[face]()
 
 
+# === the lobby and the gallery THEN as designed (PLAN.md, "MAP21: the lobby and the gallery THEN as designed") ======
+# RED's cage on the goods bay's gallery: wire mesh in steel angle, 96 high, standing on the gallery's floor; THEN clean
+# and its gate shut and padlocked, NOW rusted, sagging, torn in a corner, the gate's leaf gone (its hinges left).
+# Each piece is drawn as seen from outside the cage (from the bay or the gallery's open part), column 0 at the left
+# end; the side inside the cage shows it mirrored (map_longrun's cage_hook), so that a post, a hinge or the tear is at
+# one place in the world from both sides. Pieces: L the long side over the bay (96: the bay's north wall at its left,
+# the corner post at its right), W the cross piece west of the gate (32: the corner post, the gate's catch post), E
+# the cross piece east of it (32: the hinge post, the bay's east wall), G the gate's leaf (64, THEN only).
+MESH = {"L": 96, "W": 32, "E": 32, "G": 64}
+MESH_H = 96
+CLEAR = (0, 0, 0, 0)
+
+
+def mesh_name(kind, now, inside=False):
+    return f"AJUW{kind}{3 if now else 2}{'I' if inside else ''}"
+
+
+def _mesh_px(im, x, y, c):
+    if 0 <= x < im.w and 0 <= y < im.h:
+        im.px[y * im.w + x] = list(c[:3]) + [255]
+
+
+def _post(im, x, now, rnd, wide=4):
+    """A post of steel angle, `wide` across, from the top to the foot, its face at x..x+wide."""
+    paint = (64, 78, 72) if not now else (92, 62, 40)
+    for y in range(im.h):
+        for k in range(wide):
+            c = shade(paint, (1.35, 1.1, 0.95, 0.62)[min(k, 3)] if wide == 4 else (1.25, 0.8)[min(k, 1)])
+            if now and rnd.random() < 0.18:
+                c = mix(c, rnd.choice((RUST, (70, 40, 24), (150, 96, 56))), 0.6)
+            _mesh_px(im, x + k, y, c)
+
+
+def _rail(im, y, now, rnd, x1=0, x2=None):
+    paint = (64, 78, 72) if not now else (92, 62, 40)
+    for x in range(x1, im.w if x2 is None else x2):
+        for k, f in enumerate((1.3, 1.0, 0.6)):
+            c = shade(paint, f)
+            if now and rnd.random() < 0.18:
+                c = mix(c, rnd.choice((RUST, (70, 40, 24), (150, 96, 56))), 0.6)
+            _mesh_px(im, x, y + k, c)
+
+
+def _chain(im, x1, x2, y1, y2, now, rnd, sag=0.0, tear=None, step=8):
+    """Chain-link mesh between x1..x2 and y1..y2: two sets of diagonal wires `step` apart. `sag`: NOW the mesh hangs
+    off its top rail, lower in the middle by this much; `tear`: (x, y, r) a hole where the wires are cut, their ends
+    curled."""
+    wire = (178, 186, 190) if not now else (156, 104, 66)
+    for y in range(y1, y2):
+        for x in range(x1, x2):
+            drop = round(sag * math.sin(math.pi * (x - x1) / max(1, x2 - x1))) if sag else 0
+            yy = y - drop
+            if yy < y1 + 1 and sag:
+                continue                                         # off the top rail: a gap under it
+            u, v = (x + yy) % step, (x - yy) % step
+            on = u == 0 or v == 0
+            if not on:
+                continue
+            if tear:
+                tx, ty, tr = tear
+                d = math.hypot(x - tx, y - ty)
+                if d < tr:
+                    continue
+                if d < tr + 2 and rnd.random() < 0.5:            # the cut ends, curled back
+                    _mesh_px(im, x + rnd.choice((-1, 1)), y + rnd.choice((-1, 0, 1)), shade(wire, 0.7))
+                    continue
+            c = shade(wire, 1.15 if u == 0 else 0.9)
+            if now:
+                c = mix(c, rnd.choice((RUST, (96, 56, 30), (150, 120, 96), (88, 92, 92))), rnd.random() * 0.6)
+            _mesh_px(im, x, y, c)
+
+
+def _hinge(im, x, y, now, toward):
+    """A hinge on a post's face at x: its knuckle and a strap `toward` (+1 right, -1 left) 0 long (NOW: left on the
+    post, its leaf gone)."""
+    c = (52, 60, 58) if not now else (150, 98, 58)
+    for k in range(9):
+        for j in range(4):
+            _mesh_px(im, x + j, y + k, shade(c, 1.3 if j == 0 else 0.8))
+    _mesh_px(im, x + 1, y - 1, shade(c, 1.4))                    # the pin's head
+    if toward:
+        for k in range(1, 9):
+            for j in range(2, 5):
+                _mesh_px(im, x + 1 + toward * k, y + j, shade(c, 1.1 if j == 2 else 0.75))
+
+
+def mesh(kind, now, inside=False):
+    """A piece of the cage (MESH), THEN or NOW; `inside`: mirrored, for the side within the cage."""
+    w = MESH[kind]
+    im = Img(w, MESH_H, CLEAR)
+    rnd = random.Random(7700 + ord(kind) * 3 + now)
+    top, foot = 0, MESH_H - 3
+    sag = 8.0 if now else 0.0
+    tear = None
+    if now and kind == "L":
+        tear = (w - 15, 18, 15)                                  # torn in the corner by the corner post, at the top
+    if now and kind == "W":                                      # (seen from the bay's floor below)
+        tear = (5, 16, 10)                                       # (the same corner, round it)
+    if kind == "G":
+        _chain(im, 4, w - 4, 4, MESH_H - 4, now, rnd)
+        _post(im, 0, now, rnd, 3)                                # the leaf's own frame, lighter angle
+        _post(im, w - 3, now, rnd, 3)
+        _rail(im, 1, now, rnd)
+        _rail(im, MESH_H - 4, now, rnd)
+        for x in range(3, w - 3):                                # a brace across it, foot of the hinge side to the top
+            y = round(MESH_H - 6 - (MESH_H - 10) * (x - 3) / (w - 6))
+            for k in range(2):
+                _mesh_px(im, x, y + k, shade((64, 78, 72), 1.0 if k == 0 else 0.6))
+        for y in (12, MESH_H - 20):                              # the hinges' straps on the right (the hinge post's side)
+            for x in range(w - 12, w):
+                for k in range(3):
+                    _mesh_px(im, x, y + k, shade((52, 60, 58), 1.2 if k == 0 else 0.7))
+        hy = 46                                                  # the hasp on the left, a padlock through it
+        for x in range(0, 9):
+            for k in range(4):
+                _mesh_px(im, x, hy + k, shade((60, 66, 66), 1.3 if k == 0 else 0.8))
+        for a in range(0, 360, 12):                              # the shackle
+            x = round(4 + 3 * math.cos(math.radians(a)))
+            y = round(hy + 4 + 3 * math.sin(math.radians(a)))
+            if y <= hy + 5:
+                _mesh_px(im, x, y, (190, 192, 186))
+        for y in range(hy + 6, hy + 14):                         # the lock's brass body
+            for x in range(1, 9):
+                _mesh_px(im, x, y, shade((206, 168, 72), 1.25 if x < 3 else 0.95 if x < 7 else 0.7))
+        _mesh_px(im, 4, hy + 9, (40, 30, 10))
+        _mesh_px(im, 4, hy + 10, (40, 30, 10))
+    else:
+        _chain(im, 0, w, top + 3, foot, now, rnd, sag, tear)
+        _rail(im, top, now, rnd)
+        _rail(im, foot, now, rnd)
+        posts = {"L": (0, 46, w - 4), "W": (0, w - 4), "E": (0, w - 4)}[kind]
+        for x in posts:
+            _post(im, x, now, rnd)
+        if kind == "W":                                          # the catch post: the hasp's staple
+            for y in range(46, 50):
+                for x in range(w - 7, w - 4):
+                    _mesh_px(im, x, y, shade((60, 66, 66), 1.2 if y == 46 else 0.8) if not now else shade(RUST, 1.1))
+        if kind == "E":                                          # the hinge post: two hinges (NOW: the leaf gone)
+            for y in (12, MESH_H - 20):
+                _hinge(im, 1, y, now, 0)
+    if inside:
+        out = Img(w, MESH_H, CLEAR)
+        for y in range(MESH_H):
+            for x in range(w):
+                out.px[y * w + x] = list(im.px[y * w + w - 1 - x])
+        im = out
+    return im
+
+
+# The porter's key board THEN on the lobby's north wall west of the shutter (64 wide on the lobby's wall LB, look 2):
+# dark wood, KEYS on a brass plate, two rows of brass hooks with numbered tags, keys on most; hook 1 is empty in the
+# picture, since key 1 itself (the thing) hangs there. NOW its ghost (RECT["KB"]).
+KB_HOOK1 = (15, 198)        # hook 1's place in the picture (column, row): map_longrun hangs key 1's thing under it
+
+
+def key_board(shift=0):
+    im = on_wall(2, "LB", 64, shift)
+    rnd = random.Random(7800)
+    x1, y1, x2, y2 = RECT["KB"]
+    body = (78, 48, 28)
+    fill(im, x1, y1, x2, y2, body, 0.035, 7801)
+    for y in range(y1 + 2, y2 - 2, 3):                           # the grain
+        for x in range(x1 + 2, x2 - 2):
+            if rnd.random() < 0.35:
+                blend(im, x, y, shade(body, 0.8), 0.5)
+    im.frame(x1, y1, x2, y2, shade(body, 0.55), 2)
+    im.rect(x1, y1, x2, y1 + 1, shade(body, 1.3))
+    for y in range(y2, y2 + 3):                                  # its shadow on the wall
+        for x in range(x1 + 1, x2 + 1):
+            blend(im, x, y, (40, 36, 30), 0.35 * (1 - (y - y2) / 3))
+    legend(im, "KEYS", (x1 + x2) // 2, y1 + 3, BRASS, BAK)
+    hx0, hy0 = KB_HOOK1
+    for r, labels in enumerate(("1234", "5678")):
+        for col, ch in enumerate(labels):
+            hx, hy = hx0 + col * 12, hy0 + r * 17
+            im.rect(hx - 2, hy - 7, hx + 3, hy - 1, (232, 224, 196))        # the hook's number
+            for j, row in enumerate(_DIG3[ch]):
+                for i, on in enumerate(row):
+                    if on == "1":
+                        im.set(hx - 1 + i, hy - 7 + 1 + j, (50, 34, 14))
+            im.rect(hx, hy, hx + 2, hy + 3, BRASS)                         # the hook
+            im.set(hx + 1, hy + 3, shade(BRASS, 0.7))
+            if ch in "16":                                               # 1: the thing hangs there; 6: out
+                continue
+            kc = shade(BRASS, rnd.uniform(0.85, 1.05))
+            for a in range(0, 360, 30):                                  # the ring
+                im.set(round(hx + 1 + 2 * math.cos(math.radians(a))), round(hy + 5 + 2 * math.sin(math.radians(a))), kc)
+            im.rect(hx + 1, hy + 7, hx + 2, hy + 13, kc)                   # the shank, its bit
+            im.rect(hx + 2, hy + 10, hx + 4, hy + 11, kc)
+            im.rect(hx + 2, hy + 12, hx + 3, hy + 13, kc)
+    im.noise(2, 7810)
+    return im
+
+
+_DIG3 = {"1": ("010", "110", "010", "010", "111"), "2": ("110", "001", "010", "100", "111"),
+         "3": ("110", "001", "010", "001", "110"), "4": ("101", "101", "111", "001", "001"),
+         "5": ("111", "100", "110", "001", "110"), "6": ("011", "100", "110", "101", "010"),
+         "7": ("111", "001", "010", "010", "010"), "8": ("010", "101", "010", "101", "010")}
+
+
+# The street doors THEN with evening light in their glass (MAP11's look 2 doors, gfx_institute.street_doors, the
+# glass repainted): a low sun outside, amber at the foot of each pane going to dusty rose and a pale sky at its top,
+# the doors' frames dark against it, a soft bloom on the panes' edges.
+def evening_doors(shift=0):
+    im = GI.street_doors(2, shift)
+    top = 256 - 140
+    panes = [(x0 + 7, top + 8, x0 + 44, top + 96) for x0 in (12, 65)]
+    sky, rose, amber, sun = (214, 222, 230), (226, 168, 158), (255, 178, 88), (255, 236, 190)
+
+    def light(x, y, x1, y1, x2, y2):
+        t = (y - y1) / (y2 - y1)
+        c = mix(sky, rose, t / 0.55) if t < 0.55 else mix(rose, amber, (t - 0.55) / 0.45)
+        d = math.hypot(x - 50, (y - (y2 - 10)) * 1.4)                   # the sun, low, between the leaves
+        return mix(c, sun, max(0.0, 1 - d / 34) ** 2)
+
+    inside = set()
+    for x1, y1, x2, y2 in panes:
+        for y in range(y1, y2):
+            for x in range(x1, x2):
+                im.set(x, y, light(x, y, x1, y1, x2, y2))
+                inside.add((x, y))
+    for x1, y1, x2, y2 in panes:                                 # the frames darker against the light, the bloom over them
+        for y in range(y1 - 8, y2 + 8):
+            for x in range(x1 - 8, x2 + 8):
+                if (x, y) in inside or not (0 <= x < 128):
+                    continue
+                d = max(x1 - x, x - (x2 - 1), y1 - y, y - (y2 - 1), 0)
+                if d <= 7:
+                    p = im.px[y * im.w + x][:3]
+                    q = shade(p, 0.62 + 0.05 * d)
+                    near = light(min(max(x, x1), x2 - 1), min(max(y, y1), y2 - 1), x1, y1, x2, y2)
+                    im.set(x, y, mix(q, near, 0.42 * (1 - d / 4) ** 2 if d < 4 else 0))
+    for x1, y1, x2, y2 in panes:                                 # the leaves' own edges on the glass: a bloom in
+        for y in range(y1, y2):
+            for k in range(3):
+                for x in (x1 + k, x2 - 1 - k):
+                    blend(im, x, y, sun, 0.25 * (1 - k / 3))
+    im.noise(1, 7820)
+    return im
+
+
+# The board of honour THEN, whole, on a wall of its own (the lobby's south wall east of the street doors, 256 wide on
+# LB, look 2): the board MAP11's look 3 has on the long wall (gfx_institute.long_wall) as it was, fresh, every one of
+# its eight photographs up, each a black-and-white portrait of its own; no drips. NOW its ghost (RECT["HB"]).
+def honour_board(shift=0):
+    im = on_wall(2, "LB", 256, shift)
+    rnd = random.Random(7830)
+    x1, y1, x2, y2 = RECT["HB"]
+    im.rect(x1, y1, x2, y2, (142, 40, 36))
+    for y in range(y1 + 3, y2 - 3):                              # a little cloth in the red
+        for x in range(x1 + 3, x2 - 3):
+            if (x + y) % 3 == 0:
+                blend(im, x, y, (110, 30, 28), 0.25)
+    im.frame(x1, y1, x2, y2, (150, 112, 70), 3)
+    im.rect(x1, y1, x2, y1 + 1, (186, 146, 96))
+    for y in range(y2, y2 + 4):                                  # its shadow on the wall
+        for x in range(x1 + 2, x2 + 2):
+            blend(im, x, y, (40, 36, 30), 0.35 * (1 - (y - y2) / 4))
+    text(im, "OUR BEST WORKERS", x1 + 12, y1 + 8, (236, 206, 116), 2)
+    for k in range(8):
+        x0 = x1 + 14 + k * 25
+        py1, py2 = y1 + 30, y1 + 56
+        bg = rnd.randrange(150, 196)
+        im.rect(x0 - 1, py1 - 1, x0 + 20, py2 + 1, (236, 234, 226))           # the print's white border
+        im.rect(x0, py1, x0 + 19, py2, (bg, bg, bg - 4))
+        for y in range(py1, py2):                                # a studio's light: paler behind the head
+            for x in range(x0, x0 + 19):
+                blend(im, x, y, (250, 250, 246), max(0, 0.35 - math.hypot(x - x0 - 9.5, y - py1 - 9) / 30))
+        face_c = rnd.randrange(196, 232)
+        cx, cy = x0 + 9.5 + rnd.uniform(-1, 1), py1 + 10 + rnd.uniform(-1, 1)
+        r = rnd.uniform(3.8, 4.8)
+        jacket = rnd.randrange(34, 92)
+        im.rect(x0 + 2, py1 + 17, x0 + 17, py2, (jacket, jacket, jacket))      # shoulders
+        im.rect(x0 + 1, py1 + 19, x0 + 18, py2, (jacket, jacket, jacket))
+        im.rect(round(cx) - 2, py1 + 16, round(cx) + 2, py1 + 19, (face_c, face_c, face_c))   # neck
+        if rnd.random() < 0.7:                                   # a white collar, a tie
+            im.rect(round(cx) - 3, py1 + 17, round(cx) + 3, py1 + 20, (240, 240, 236))
+            im.rect(round(cx) - 1, py1 + 18, round(cx) + 1, py2 - 2, (jacket // 2, jacket // 2, jacket // 2))
+        im.disc(cx, cy, r, (face_c, face_c, face_c - 4))
+        hair = rnd.randrange(20, 110)
+        style = rnd.randrange(4)
+        for y in range(int(cy - r - 1), int(cy + 1)):
+            for x in range(int(cx - r - 1), int(cx + r + 2)):
+                d = math.hypot(x - cx, (y - cy) * 1.1)
+                if d <= r + 0.8 and (y < cy - r * (0.35 if style else 0.1) or (style == 2 and abs(x - cx) > r - 1.5)):
+                    im.set(x, y, (hair, hair, hair))
+        if style == 3:                                           # a woman's hair, to the shoulders
+            for y in range(int(cy), int(cy + r + 4)):
+                for x in (round(cx - r - 1), round(cx - r), round(cx + r), round(cx + r + 1)):
+                    im.set(x, y, (hair, hair, hair))
+        for ex in (-1.8, 1.8):                                   # eyes, a mouth
+            im.set(round(cx + ex), round(cy), (60, 60, 60))
+        im.set(round(cx), round(cy + 2.4), (120, 120, 118))
+        if rnd.random() < 0.3:                                   # glasses
+            for ex in (-1.8, 1.8):
+                im.frame(round(cx + ex) - 1, round(cy) - 1, round(cx + ex) + 2, round(cy) + 2, (40, 40, 40), 1)
+        im.rect(x0, y1 + 60, x0 + 19, y1 + 64, (226, 216, 180))                # the name strip, its lines
+        for kk in range(2):
+            im.rect(x0 + 1, y1 + 68 + kk * 5, x0 + 4 + rnd.randrange(8, 15), y1 + 69 + kk * 5, (226, 216, 180))
+    im.noise(2, 7835)
+    return im
+
+
+RECT.update({"KB": (4, 178, 60, 230), "HB": (20, 34, 236, 126)})
+KEY_BOARD, EVENING_DOORS, HONOUR_BOARD = "AJUKB2", "AJUDE2", "AJUHB2"
+
+
 SPRITES = (("AJUA", trolley), ("AJUB", tall), ("AJUC", small))
 
 
@@ -2588,6 +2895,13 @@ def make(out):
         put("textures", nm, picture(kind, look, part, shift))
     for (part, w, shift, rects, stubs), nm in GHOSTS.items():
         put("textures", nm, ghost(part, w, rects, shift, int(nm[4:]), stubs=stubs))
+    for kind in MESH:                                            # RED's cage, THEN and NOW (the gate's leaf THEN only)
+        for now in ((False,) if kind == "G" else (False, True)):
+            for inside in (False, True):
+                put("textures", mesh_name(kind, now, inside), mesh(kind, now, inside))
+    put("textures", KEY_BOARD, key_board())                      # the lobby THEN (its NOW: ghosts, above)
+    put("textures", EVENING_DOORS, evening_doors())
+    put("textures", HONOUR_BOARD, honour_board())
 
 
 # the textures a map lays by world position (they are 64 wide and seamless): map_longrun adds them to m.align

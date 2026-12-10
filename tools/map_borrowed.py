@@ -304,7 +304,8 @@ built("passage 4-5", _f)
 
 # === room 5: the rig (the rig lab's room), come into from the west ==========================================
 RIG_IDS = dict(cause=dict(stair=51, b1=52, b2=53, span=54), tag=dict(stair=51, b1=52, b2=53, span=54), s=55, x=56,
-               way=57, frame_n=104, frame_s=105, door_n=3, door_s=4, post=dict(E=61, P1=62, P5=63, P4=64, P2=65, P3=66))
+               way=57, frame_n=104, frame_s=105, door_n=3, door_s=4, post=dict(E=61, P1=62, P5=63, P4=64, P2=65, P3=66),
+               start=dict(N=67, F=68))
 assert Z4 == Z5 + 64
 _f = len(m.polys)
 RIG = map_rig.rig_room(m, t, 5, at=(RX, RY), z=Z5, ids=RIG_IDS, fist=False, name="MAP34: the rig")

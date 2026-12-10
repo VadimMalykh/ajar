@@ -61,6 +61,7 @@ DoomEdNums
 	20173 = AjarThirdCommon           // ... a common place the parts go through on their own levels (common.zs; the lab YARD)
 	20174 = AjarThirdComer            // ... a monster of a part's group there
 	20175 = AjarThirdWay              // ... a part's way on from its level, a shutter its group's death opens
+	20520 = AjarThirdLamp             // ... a work floodlight beside a post that bursts: whole, or its wreck with the body (MAP33)
 	20180 = AjarThen                  // the then and now lab (then.zs): the shift from NOW to THEN
 	20181 = AjarThenCause             // ... a fixture THEN whose setting puts NOW in a state (a long cause)
 	20182 = AjarThenTarget            // ... something to shoot that sets it
@@ -1278,6 +1279,7 @@ DoomEdNums
 	20573 = Map29Leaf                 // the clocked door's leaf in door 4, shown at the turn
 	20574 = Map29Stop                 // stage 2: the stop's post in the square, its clock going with the level's
 	20575 = Map29Sheet                // stage 2: the fitters' works order over the fitters' bench (a wall sprite)
+	20576 = Map29Notice               // the fitters' notice DOORS / DOWN ONLY at each drop (a wall sprite; args[0] 1 its back)
 }
 
 DoomEdNums
@@ -1381,7 +1383,8 @@ map RIG "Ajar: the rig lab"
 DoomEdNums
 {
 	20450 = AjarCrewBoard             // the rig lab (rig.zs): a manned room's crew board, its lamps reading the posts
-	20451 = AjarRigPlate              // ... the plate TEST RIG. CREW OF FOUR
+	20451 = AjarRigPlate              // ... the plate TEST RIG. CREW OF FOUR, a post's name plate, the plate START
+	20452 = AjarCrewStart             // ... a START lever of a manned room (crew.zs): its minute waits until it is thrown
 }
 
 // The end room lab (tools/map_end.py end_room(); src/zscript/end.zs, spec.zs's AjarBlast made general, slow.zs the zone;
@@ -1428,9 +1431,9 @@ map UTURN "Ajar: the return wall lab"
 }
 
 // The Trio lab (tools/map_trio.py; src/zscript/trio.zs the door, triotest.zs the tests; PLAN.md, "The Trio lab (built
-// 2026-12-09)"): three leaves of BLACK, I, II and III, each opening one way onto the frame of another; rule A (the
-// ring) and rule B (the next that hangs), flipped by a lever on the loft's face. It starts in B, the game's rule (the
-// tests' rule A: +set ajar_trio_rule 0).
+// 2026-12-09)"): three leaves of BLACK, I, II and III, each opening one way onto the frame of another, by rule B (the
+// next that hangs), the game's one rule, stated on a plate on the loft's face. Rule A (the ring) is the tests' only:
+// +set ajar_trio_rule 0. (Its lever, editor number 20620, went on 2026-12-10: the number is free.)
 // MAP=TRIO ./run.sh; MAP=TRIO MODE=1..5 tools/smoke.sh.
 map TRIO "Ajar: the Trio lab"
 {
@@ -1446,5 +1449,4 @@ map TRIO "Ajar: the Trio lab"
 DoomEdNums
 {
 	20600 = UturnLever                // the return wall lab (uturn.zs): a lever's work (args[0] 1 the company's shutter)
-	20620 = AjarTrioLever             // the Trio lab (trio.zs): the rule's lever, flips rule A and rule B
 }

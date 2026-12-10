@@ -3,7 +3,7 @@
 MAP34's manned room as it is to be built (PLAN.md, "The rig: six posts, a crew of four" and "The rig, as to be built
 (map RIG ...)"; the lab's report "The rig lab (built 2026-12-09)"): one room of goes in two times, six posts, a limit of
 four goes, the fist only. The rules are src/zscript/crew.zs (the manned room lab's) and src/zscript/rig.zs (the crew
-board, the plate), the tests src/zscript/rigtest.zs (MAP=RIG MODE=1, 3..7 tools/smoke.sh), the model tools/puzzle34.py.
+board, the plate), the tests src/zscript/rigtest.zs (MAP=RIG MODE=1, 3..9 tools/smoke.sh), the model tools/puzzle34.py.
 The room is made by rig_room(), which MAP34's generator is to call (moved, with ids of its own), as PDOX's rooms are.
 
 The hall (compass as on the automap; sizes in the room's own coordinates, its south-west corner at `at`; floors over
@@ -12,7 +12,12 @@ The hall (compass as on the automap; sizes in the room's own coordinates, its so
     at N's floor (x -32..0, y 960..1088, open to N; the room's zone begins 16 past the drop, so that once the room is
     on he cannot step back onto the ledge; the caller's way in ends at x -32) and onto N (the landing about (32,
     1024)); post E just north of the landing, its lever a on the west wall; the first crew board
-    on the west wall beyond it, the plate TEST RIG. CREW OF FOUR over the board.
+    on the west wall beyond it, the plate TEST RIG. CREW OF FOUR over the board; north of the board N's START lever
+    (y 1416..1464, its plate START over it).
+  START (PLAN.md, "MAP34: the rig's minute waits for START"): nothing in the rig runs until he throws a START lever
+    (crew.zs AjarCrewStart, one thing each, its tid the lever line's Thing_Activate). N's for the first go (he comes
+    into the room on N), F's for every later go (he comes out of the box into F); its spot 40 off the wall before it.
+    The model's selves begin there (puzzle34: NS, FS). Each is a picture as high as its wall (gfx_rig AJKS320).
   Every post shows its name (puzzle34.NAMES: STAIR, BRIDGE 2, BRIDGE 1, SPAN, SHUTTER, BOOTH DOOR) on the boards and on
     a brass plate at the post: over each lever, on the booth's south wall (P2), on the gallery's east wall (P3). Each
     lever is a picture as high as its wall on the hall's own wall (gfx_rig: AJKV320, AJKV224).
@@ -21,8 +26,9 @@ The hall (compass as on the automap; sizes in the room's own coordinates, its so
     1136..1264) and the booth standing in it.
   M (x 0..704, y 128..576) and Q (x 784..1280), floor 0, the wall between them 80 thick: the shutter s (y 448..512)
     and a window (y 224..432) in it.
-  F, the far side (x 864..1408, y 896..1472): time door 1 (the box's) and the second board and plate on its east wall,
-    the way on W (an AjarCrewWay) in the same wall north of them (y 960..1024); the stair (x 960..1280, y
+  F, the far side (x 864..1408, y 896..1472): time door 1 (the box's) and the second board with the plate TEST RIG
+    over it on its east wall, the way on W (an AjarCrewWay) in the same wall north of them (y 960..1024), F's START
+    lever between W and time door 1 (y 1096..1144, its plate START over it); the stair (x 960..1280, y
     1344..1472, eight steps rising east from its foot at the west, flat until lever a) up to the north gallery.
   The booth (x 880..1104, y 656..880, floor -32) in trench 2, south of F: in from F by a step down 32 (one way), out
     by the shutter x (x 1024..1088) and a step of 16 each side of it; post P2 on the plate that holds s; windows west
@@ -66,7 +72,10 @@ BOOTH, FAR, BOX, OUT = 0xE8DCD0, 0xE0E4D8, 0xFFE8C0, 0xE0F0D8
 # the ids of the lab (MAP34 gives its own): causes' tids a b c d, their sector tags, the shutters', the way on's, the
 # clocked doorways' frames (+ THEN_ID THEN) and their doors' numbers, the posts' tids (the boards read them)
 IDS = dict(cause=dict(stair=31, b1=32, b2=33, span=34), tag=dict(stair=11, b1=12, b2=13, span=14), s=21, x=22, way=23,
-           frame_n=101, frame_s=102, door_n=0, door_s=1, post=dict(E=41, P1=42, P5=43, P4=44, P2=45, P3=46))
+           frame_n=101, frame_s=102, door_n=0, door_s=1, post=dict(E=41, P1=42, P5=43, P4=44, P2=45, P3=46),
+           start=dict(N=47, F=48))
+START_T = 20452                 # crew.zs: AjarCrewStart, a START lever of a manned room (its tid: the lever line's)
+START_PLATE = 7                 # AjarRigPlate args[0]: the plate START (gfx_rig AJKPH0)
 
 # the specification's walks (puzzle34.WALKS); where the built map could not keep one within a quarter-second, the
 # number it keeps instead (PLAN.md, "The rig lab (built 2026-12-09)", the walks)
@@ -80,9 +89,10 @@ SPEC_WALKS.update(P5_P3=6.5, P3_F=1.5, F_W=1)
 def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=True, name="the rig"):
     """The rig as room of goes `k` with its south-west corner at `at`, its floors over `z`; THEN is t's copy. Builds
     the hall at both times, its box (east of it), time doors, zones, posts, causes, shutters, the way on W (its far
-    side, east of x 1424, is the caller's), the boards and the neck of the way in (x -32..0: the caller's way in ends
-    at its west edge, 64 over N). Returns {"landing", "way" (W's mouth on the far side), "walks" (measured, seconds at
-    a walk), "regions", "zones", "neck"}. Asserts its walks, sights and the model."""
+    side, east of x 1424, is the caller's), the boards, the START levers and the neck of the way in (x -32..0: the
+    caller's way in ends at its west edge, 64 over N). Returns {"landing", "way" (W's mouth on the far side), "walks"
+    (measured, seconds at a walk), "regions", "zones", "neck", "starts" (each START's spot)}. Asserts its walks,
+    sights and the model."""
     X, Y = at
     OFF = t.off[1]
     FL, PT, GL, CE = z, z - 96, z + 96, z + 320
@@ -209,6 +219,24 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
         assert (s["floor"], s["ceil"] - s["floor"]) == (lever_floor[post], h), \
             f"{name}: {post}'s lever is not as high as its wall ({s['ceil'] - s['floor']} high, the picture {h})"
         assert s["wall"] == "AJWALL", f"{name}: {post}'s lever stands on {s['wall']}, its picture on AJWALL"
+    # --- the START levers (crew.zs AjarCrewStart; PLAN.md, "MAP34: the rig's minute waits for START"): N's on the west
+    # wall north of the board, F's on the east wall between W and time door 1; each a picture START_W wide and as
+    # high as its wall (gfx_rig AJKS320), laid from the wall's column START_SHIFT: the wall piece before it on its line
+    # ends there (N: 1152..1416, 264 = 128 * 2 + 8; F: 1152..1144). The thing stands on its spot, 40 off the wall,
+    # facing the lever; its tid is the line's Thing_Activate
+    starts = {"N": ((0, 1416), (0, 1464), (40, 1440), 180), "F": ((1408, 1144), (1408, 1096), (1368, 1120), 0)}
+    for side, (a, b, spot, ang) in starts.items():
+        assert abs(a[1] - b[1]) == gfx_rig.START_W and a[0] == b[0]
+        m.cut(P(*a), P(*b))
+        m.line(P(*a), P(*b), special=130, args=(ids["start"][side],), playeruse=True, repeatspecial=True,
+               mid=gfx_rig.start_name(), exact=True, dontpegbottom=True)
+        m.thing(X + spot[0], Y + spot[1], START_T, angle=ang, id=ids["start"][side], args=(k,))
+        si = g0.at((X + a[0] + (b[1] - a[1]) / 8, Y + (a[1] + b[1]) / 2))
+        s = m.sectors[si]
+        assert (s["floor"], s["ceil"] - s["floor"]) == (FL, gfx_rig.START_H), \
+            f"{name}: {side}'s START lever is not as high as its wall ({s['ceil'] - s['floor']} high, the picture {gfx_rig.START_H})"
+        assert s["wall"] == "AJWALL", f"{name}: {side}'s START lever stands on {s['wall']}, its picture on AJWALL"
+        assert abs(spot[0] - a[0]) == 40 and min(a[1], b[1]) < spot[1] < max(a[1], b[1]), f"{name}: {side}'s START spot"
     # --- the posts: E, P1, P5 NOW; P4 THEN; P2 and P3 on their plates ----------------------------------------------
     spots = {"E": (marks["E"], 180), "P1": (marks["P1"], 0), "P5": (marks["P5"], 270), "P4": ((marks["P4"][0], marks["P4"][1] + OFF), 0),
              "P2": (P(912, 704), 180), "P3": (P(1344, 856), 90)}
@@ -294,28 +322,36 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
             lo, hi = lo + OFF, hi + OFF
         return (f"lever {puzzle34.NAMES[post]} and its plate", (min(lo, plate_span[post][0]), max(hi, plate_span[post][1])))
 
+    # the START levers' plates (AjarRigPlate args[0] START_PLATE, frame H, no lamp): centred over the lever, 88 up as
+    # the posts' plates over theirs
+    sw, _ = gfx_rig.name_size(gfx_rig.START_NAME)
+    start_item = {}
+    for side, (a, b, spot, ang) in starts.items():
+        c = (a[1] + b[1]) / 2
+        m.thing(X + a[0] + (1 if side == "N" else -1), Y + c, RIG_PLATE_T, angle=0 if side == "N" else 180,
+                height=88.0, args=(START_PLATE, 0, 0, k))
+        assert 88 >= LEVER_TOP + 8 and FL + 88 + gfx_rig.NAME_H < CE
+        lo, hi = min(a[1], b[1]), max(a[1], b[1])
+        start_item[side] = ("lever START and its plate", (min(lo, c - sw / 2), max(hi, c + sw / 2)))
     # N's west wall (x 0): solid from the neck's mouth (y 1088) to the north gallery's railing (1472): lever E's piece
-    # (1088..1152) with its plate, the board in the rest, the plate TEST RIG beside it if both fit, else over it
+    # (1088..1152) with its plate, then the board (moved south to the first free place, 2026-12-10, so that START fits
+    # north of it), the plate TEST RIG over the board (the board 230 across: it does not fit beside), START at the
+    # north end
     n_run, e_item = (1088, 1472), with_plate("E")
-    free = (e_item[1][1] + GAP, n_run[1])
-    if BW + GAP + PW <= free[1] - free[0]:
-        nb = free[0] + BW / 2
-        npl = (nb + BW / 2 + GAP + PW / 2, PLATE_Z)
-    else:                                               # (the board 230 across: it does not)
-        nb = (free[0] + free[1]) / 2
-        npl = (nb, BOARD_Z + BH + 12)
-        assert FL + npl[1] + PH < CE, f"{name}: the plate TEST RIG over N's board meets the ceiling"
-    apart("N's west wall", n_run, [e_item, ("the board", span(nb, BW))]
-          + ([("the plate TEST RIG", span(npl[0], PW))] if npl[1] == PLATE_Z else []))
+    nb = e_item[1][1] + GAP + BW / 2
+    npl = (nb, BOARD_Z + BH + 12)
+    assert FL + npl[1] + PH < CE, f"{name}: the plate TEST RIG over N's board meets the ceiling"
+    apart("N's west wall", n_run, [e_item, ("the board", span(nb, BW)), start_item["N"]])
     m.thing(X + 1, Y + nb, BOARD_T, angle=0, height=float(BOARD_Z), args=(k,))
     m.thing(X + 1, Y + npl[0], RIG_PLATE_T, angle=0, height=float(npl[1]))
-    # F's east wall (x 1408, y 896..1472): W (960..1024), the plate TEST RIG, time door 1 (1152..1216), the board
-    fpl = 1088
+    # F's east wall (x 1408, y 896..1472): W (960..1024), START (where the plate TEST RIG hung until 2026-12-10), time
+    # door 1 (1152..1216), the board with the plate TEST RIG over it, as on N
     fb = (1216 + GAP + 1472) / 2
-    apart("F's east wall", (896, 1472), [("W", (960, 1024)), ("the plate TEST RIG", span(fpl, PW)),
+    fpl = (fb, BOARD_Z + BH + 12)
+    apart("F's east wall", (896, 1472), [("W", (960, 1024)), start_item["F"],
                                          ("time door 1", (1152, 1216)), ("the board", span(fb, BW))])
     m.thing(X + 1407, Y + fb, BOARD_T, angle=180, height=float(BOARD_Z), args=(k,))
-    m.thing(X + 1407, Y + fpl, RIG_PLATE_T, angle=180, height=float(PLATE_Z))
+    m.thing(X + 1407, Y + fpl[0], RIG_PLATE_T, angle=180, height=float(fpl[1]))
     # the other posts' walls: P1's, the north gallery's east wall; P5's, the south gallery's south wall east of cdS
     # (time door 9 at 384..448); P4's, the pillar's face THEN; P2's, the booth's south wall between its south-west
     # corner and its south window; P3's, the south gallery's east wall (time door 10 at 384..448)
@@ -381,15 +417,16 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
 
     # --- the walks, measured on the built map (every cause thrown, the shutters open) --------------------------------
     g = Geo(m, first, shutters)
-    door1, boxdoor = P(1408, 1184), P(1760, 1184)
     FH = P(1136, 1184)                          # F: where its walks are reckoned from (before time door 1's mouth)
     MP, QP = P(441, 525), P(993, 519)           # M and Q: on the way from b1 to s, and from s to b2
     E, P1, P5, P2, P3 = (spots[n][0] for n in ("E", "P1", "P5", "P2", "P3"))
     P4 = spots["P4"][0]
     cdN, cdS = (P(64, 1616), T(64, 1616)), (T(64, -16), P(64, -16))     # each doorway's portal NOW and THEN
     TM = T(64, 800)
+    NS, FS = (P(*starts[sd][2]) for sd in ("N", "F"))
     paths = {
-        "BOX_F": [("jump", 32), door1, P(1376, 1184), FH],              # out of the box's door: two recesses
+        "NS_N": [NS, E],                                                # the first self: N's START to E (at 0:03)
+        "FS_F": [FS, FH],                                               # every later self: F's START to F's point
         "F_P1": [FH, P(944, 1400), P(1248, 1400), P(1248, 1504), P1],   # to the stair's foot, up it, east to P1
         "P1_cdN": [P1, P(1248, 1536), P(64, 1540), cdN[0]],
         "cdN_Tm": [cdN[1], T(64, 1560), TM],
@@ -410,6 +447,26 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
     for w, sec in walks.items():
         want = SPEC_WALKS[w]
         assert abs(sec - want) <= 0.25, f"{name}: walk {w} measures {sec:.2f}s, the table says {want}s"
+    # START: E begins at 0:03, so N's START is at most 1.5 s from E's spot at a walk; and with every way shut (every
+    # cause at its first setting, the shutters shut) neither START is reached on foot from the other's side (each go's
+    # START is the one on its own side: he cannot walk to the other before the minute runs)
+    assert walks["NS_N"] <= 1.5, f"{name}: N's START is {walks['NS_N']:.2f}s from E's spot"
+    nxt = {r: set() for r in R}
+    for a_, b_, *both in always:
+        nxt[a_].add(b_)
+        if both and both[0]:
+            nxt[b_].add(a_)
+
+    def region(p):
+        return next(r for r, (x1, y1, x2, y2) in R.items() if x1 <= p[0] <= x2 and y1 <= p[1] <= y2)
+
+    for src_, dst_ in ((NS, FS), (FS, NS)):
+        seen, todo = {region(src_)}, [region(src_)]
+        while todo:
+            for q in nxt[todo.pop()] - seen:
+                seen.add(q)
+                todo.append(q)
+        assert region(dst_) not in seen, f"{name}: with every way shut one START is reached on foot from the other's"
     # the selves out of the box: the way from time door 1 to the stair is open, and the stair wide enough for a later
     # self to step round an earlier one standing on it (four radii)
     assert 1472 - 1344 >= 8 * RADIUS, "the stair is too narrow to step round a self on it"
@@ -456,7 +513,7 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
             assert g.sees((p[0], p[1], pf + eye), mid), f"{name}: {post}'s plate is not seen from {p}"
 
     return {"landing": P(32, 1024), "way": P(1424, 992), "walks": walks, "regions": regions, "zones": zones,
-            "spots": spots, "then": zone_then, "neck": NECK}
+            "spots": spots, "then": zone_then, "neck": NECK, "starts": {"N": NS, "F": FS}}
 
 
 def ajarthird_railing(m, a, b):

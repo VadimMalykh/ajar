@@ -43,8 +43,17 @@
 //      cut blank); an uncut blank not cut in a bay; the stands take an uncut blank, a cut one and VIOLET; each bay takes
 //      VIOLET and its own door and refuses the others with its words; the works order's words. AJARTEST map29Rules=1.
 //    4 pictures of the night's work (tools/smoke_MAP29_4.cfg: one at 70 n): the shop's rack, sheet and pattern; the
-//      gallery's pattern and bay; the hall's from the gallery's gap and the wicket; the lobby's bay and rack; each line
-//      hung from both sides; the first-aid post; the piers; the stop's clock at night and after the morning.
+//      gallery's pattern and bay; the hall's from the gallery's gap, and its pattern beside BLUE's bay; the lobby's bay
+//      and rack; each line hung from both sides; the first-aid post; the piers; the stop's clock at night and after the
+//      morning.
+// After the first play (2026-12-10, his notes on the time lock, the store's windows, the exchange's, the yard's path,
+// the hall's pattern out of sight and the drops that say nothing):
+//    5 pictures at night (tools/smoke_MAP29_5.cfg: one at 70 n): the lobby as he stood in it (the plate, the strongroom
+//      door, the clock); the plate close; the lobby again with the strongroom door's words on the screen (real USE,
+//      checked); the store's front straight on (north run, south run) and at a slant of 40 degrees; the exchange's
+//      front straight on and wider with the porch; the yard looking south, east and north; the hall as one lands from
+//      the gallery's gap, before BLUE's bay, and looking west; the three drops' notices as one comes to each, and the
+//      hall's gap from the lobby (the notice's back). AJARTEST map29Pictures5=1.
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -52,12 +61,14 @@ class Map29Test : EventHandler
 	const SDX = 2496;
 	const SDY = -2880;
 	const RUNKEY = 0x3200;
+	// the strongroom door's words while the time lock holds it (map29.zs Map29.LOCK_WORDS), as the player reads them
+	const LOCK_SAYS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench by the gate.";
 	int tic, checks, fails;
 	bool finished;
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 16) || (k >= 1 && k <= 4)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 16) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -247,6 +258,7 @@ class Map29Test : EventHandler
 		else if (mode == 2) Recovery2(mo);
 		else if (mode == 3) Rules3(mo);
 		else if (mode == 4) Pictures4(mo);
+		else if (mode == 5) Pictures5(mo);
 		else if (mode == 13) Morning13(mo);
 		else if (mode == 14) Company14(mo);
 		else if (mode == 15) Run15(mo);
@@ -407,7 +419,7 @@ class Map29Test : EventHandler
 		// the strongroom door's words while the time lock holds it (real USE)
 		if (S()) { PoseS(mo, 1262, 320, 0); Next(); }
 		if (S() && Waited(3)) { h.said = ""; PressUse(mo, 0); Next(); }
-		if (S()) { Check("timeLockSays", h.said == "The time lock is set for a quarter to twelve.", h.said); Next(); }
+		if (S()) { Check("timeLockSays", h.said == LOCK_SAYS, h.said); Next(); }
 		// the control: a key held moves him before the wait
 		if (S()) { Pose(mo, 2200, -60, 270); Next(); }
 		if (S() && Waited(2)) { pushFrom = mo.pos.xy; Next(); }
@@ -1239,27 +1251,71 @@ class Map29Test : EventHandler
 		static const double X[] = {
 			930, 1010, 1000,                                    // 0..2 the shop: the rack, three blanks; the sheet close; the pattern
 			568 + SDX, 384 + SDX, 250 + SDX,                    // 3..5 the gallery: from the lantern's lip; the pattern; the bay
-			384 + SDX, 60 + SDX,                                // 6, 7 the hall: from the gallery's gap; from the wicket
+			384 + SDX, 300 + SDX,                               // 6, 7 the hall: from the gallery's gap; its pattern beside BLUE's bay
 			1152 + SDX, 1152 + SDX,                             // 8, 9 the lobby: its bay; the rack, a door on a stand
 			200 + SDX, 1016,                                    // 10, 11 BLANK I in 104: from the gallery; its far side in the shop
 			384 + SDX, 384 + SDX,                               // 12, 13 BLUE in 102: from the hall; its far side in the gallery
-			1152 + SDX, 140 + SDX,                              // 14, 15 RED in 105: from the lobby; its far side in the hall
+			1152 + SDX, 288 + SDX,                              // 14, 15 RED in 105: from the lobby; its far side in the hall (151)
 			2176, 2330,                                         // 16, 17 the first-aid post; the safe deposit's north pier
 			2316, 2316 };                                       // 18, 19 the stop's clock at night (posed in the square); after the wait
 		static const double Y[] = {
 			-930, -696, -520,
 			840 + SDY, 690 + SDY, 736 + SDY,
-			720 + SDY, 232 + SDY,
+			720 + SDY, 220 + SDY,
 			90 + SDY, 470 + SDY,
 			736 + SDY, -520,
 			200 + SDY, 760 + SDY,
-			150 + SDY, 320 + SDY,
+			150 + SDY, 130 + SDY,
 			-112, -2330,
 			418, 418 };
-		static const double A[] = { 0, 0, 95, 200, 90, 180, 235, 330, 270, 90, 180, 90, 270, 90, 270, 180, 180, 50, 40, 40 };
-		static const double P[] = { 4, -6, 4, 18, 0, 0, 24, 0, 0, 4, 0, 0, 0, 0, 0, 0, -6, -10, -10, -10 };
+		static const double A[] = { 0, 0, 95, 200, 90, 180, 235, 270, 270, 90, 180, 90, 270, 90, 270, 270, 180, 50, 40, 40 };
+		static const double P[] = { 4, -6, 4, 18, 0, 0, 24, 6, 0, 4, 0, 0, 0, 0, 0, 0, -6, -10, -10, -10 };
 		if (at && n < 20) { Pose(mo, X[n], Y[n], A[n], P[n]); Info(String.Format("view %d at (%.0f, %.0f) facing %.0f; hand %s", n + 1, X[n], Y[n], A[n], Hand())); }
 		if (n < 20) { mo.vel = (0, 0, 0); mo.pitch = P[n]; }
 		if (tic == 70 * 20 + 2) Done("map29Pictures4");
+	}
+
+	// --- 5: pictures after the first play (tools/smoke_MAP29_5.cfg: a shot at 70 n), at night -------------------------
+	const SHOTS5 = 18;
+	void Pictures5(Actor mo)
+	{
+		int n = (tic - 1) / 70;
+		int t = (tic - 1) % 70;
+		if (tic == 1) mo.player.cheats |= CF_NOTARGET;
+		static const double X[] = {
+			1060 + SDX, 1226 + SDX, 1060 + SDX,                 // 0..2 the lobby as he stood; the plate close; the door's words
+			2240, 2240, 2150,                                   // 3..5 the store: north run, south run straight on; at 40 degrees
+			2190, 2110,                                         // 6, 7 the exchange: straight on; wider, both runs and the porch
+			3700, 4200, 4352,                                   // 8..10 the yard: south (his picture), east, north
+			384 + SDX, 384 + SDX, 700 + SDX,                    // 11..13 the hall: landed from the gallery's gap, looking south;
+			                                                    //   before BLUE's bay; looking west along the cross
+			568 + SDX, 568 + SDX, 600 + SDX,                    // 14..16 the notices: the lantern's lip from its stair; the
+			                                                    //   gallery's gap from the lip's landing; the hall's gap
+			1150 + SDX };                                       // 17 the hall's gap from the lobby across the well: the back
+		static const double Y[] = {
+			390 + SDY, 448 + SDY, 390 + SDY,
+			-1120, -352, -930,
+			-930, -840,
+			-1050, -1104, -420,
+			560 + SDY, 110 + SDY, 320 + SDY,
+			1010 + SDY, 790 + SDY, 460 + SDY,
+			440 + SDY };
+		static const double A[] = { 0, 0, 0, 180, 180, 230, 0, 0, 270, 0, 90, 270, 255, 180, 270, 235, 345, 180 };
+		static const double P[] = { -18, 6, -18, -6, -6, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 6, 4, 0 };
+		if (n >= SHOTS5) { if (tic == 70 * SHOTS5 + 2) Done("map29Pictures5"); return; }
+		if (t == 0)
+		{
+			if (n == 2) PoseS(mo, 1262, 320, 0);                          // at the strongroom door first
+			else Pose(mo, X[n], Y[n], A[n], P[n]);
+			Info(String.Format("view %d at (%.0f, %.0f) facing %.0f", n + 1, X[n], Y[n], A[n]));
+		}
+		if (n == 2 && t == 4) { h.said = ""; PressUse(mo, 0); }
+		if (n == 2 && t == 6)
+		{
+			Check("timeLockSays", h.said == LOCK_SAYS, h.said);
+			Pose(mo, X[n], Y[n], A[n], P[n]);                            // then back, the words still on the screen
+		}
+		mo.vel = (0, 0, 0);
+		if (n != 2 || t >= 6) mo.pitch = P[n];
 	}
 }
