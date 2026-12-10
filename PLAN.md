@@ -55,8 +55,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   2026-12-10: "yes build as designed, I'll check", and "Let me build ring myself, otherwise what's the point?": all
   three leaves loose). **MAP13's new version is built** ("MAP13: the Trio's ring", at the end; headless only):
   23 door actions, the beam home in 5.8 s. **Owed:** his play of it; his word on the sound through a leaf, the
-  BLACK leaves' look and the plates' words, which he has not spoken of. Found beside it: the TRIO lab's MODE 3
-  fails one check on main's package too (`penShotNotBackThrough101`), not looked into.
+  BLACK leaves' look and the plates' words, which he has not spoken of.
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH; "The control booth trial", at the end) is built,
   merged and **played by him** (Vadim, 2026-12-10: "yes, checked and it's wokring"; he said nothing against the
   fight, the targets' size or the arch-vile, and was not asked again). **MAP11's new version is being built**
@@ -53994,5 +53993,12 @@ from the firing desk is a shaft 112 deep and shows only a patch of the bench's f
 crosses; and **a build that has to solve MAP13 anew together with every other level (a change of solve.py, a
 build folder without proofs.json) was killed at the build's 3 GB**: with MAP13's proof kept (as every new
 worktree gets it from main) it passes; after a solver change, `BUILD_MEM=5g ./build.sh` (the model alone ran under
-2 GB). **Found beside it, not this task's:** the TRIO lab's MODE 3 has one failing check on main's package too,
-`penShotNotBackThrough101=0` (not looked into; Owed).
+2 GB). The TRIO lab's MODE 3 is written for rule A: run without
+`EXTRA="+set ajar_trio_rule 0"` it fails 5 of 21 and says so (the worker's "fails on main's package too" was such
+a run); with it, 20 checks, 0 failed, on this package.
+
+**The last round before the merge** (2026-12-10, the session; main f70de7a merged in, the package packed at
+572afa7; passed, failed): MAP13 MODE 1 with monsters to levelExited, 53 lines at 1, 0 at 0, and the same with
+`-nomonsters`; MODE 3 29, 0; TRIO MODE 2 49, 0; TRIO MODE 3 (rule A) 20, 0; OPT MODE 1 6 lines at 1, 0 at 0; MAP15
+MODE 1 to levelExited, 35 at 1, 0 at 0; END MODE 2 to levelExited, 52 at 1; BOOTH MODE 3 14, 0. No script error in
+any run.
