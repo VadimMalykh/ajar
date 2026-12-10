@@ -614,9 +614,9 @@ class BoothTest : EventHandler
 
 	// === MODE=1: views (set up at 10 + 70 n, posed at 20 + 70 n, checked at 45 + 70 n, a screenshot at 50 + 70 n) ====
 	const NVIEWS = 11;
-	void View(Actor mo, int n, double x, double y, double ang, string what)
+	void View(Actor mo, int n, double x, double y, double ang, string what, double pitch = 0)
 	{
-		if (tic == 20 + 70 * n) { Pose(mo, x, y, ang); Info(String.Format("view %d: %s; at (%.0f,%.0f) facing %.0f", n, what, x, y, ang)); }
+		if (tic == 20 + 70 * n) { Pose(mo, x, y, ang, pitch); Info(String.Format("view %d: %s; at (%.0f,%.0f) facing %.0f", n, what, x, y, ang)); }
 		if (tic == 45 + 70 * n) Check(String.Format("view%d", n), (Lo(mo.pos.xy) - (x, y)).Length() < 1, Where(mo) .. "; " .. SaidNow());
 	}
 	bool Set(int n) { return tic == 10 + 70 * n; }
@@ -1790,7 +1790,7 @@ class BoothTest : EventHandler
 		View(mo, 5, 150, 560, 135, "the booth from the east aisle: CONTROL BOOTH over its glass");
 		View(mo, 6, -40, 150, 190, "the pens' shutter, shut");
 		if (tic == 45 + 70 * 6) Check("shutterShutForView", DoorHeight(BoothRule.COMPANY_TAG) < 1, String.Format("%.0f high", DoorHeight(BoothRule.COMPANY_TAG)));
-		View(mo, 7, -90, 512, 180, "the gate to the night room, shut, NIGHT ROOM over it");
+		View(mo, 7, -60, 512, 180, "the gate to the night room, shut, NIGHT ROOM over it (116 from it, looking up 20)", -20);
 		if (tic == 45 + 70 * 7) Check("gateShutForView", DoorHeight(BoothRule.CELL_TAG) < 1, String.Format("%.0f high", DoorHeight(BoothRule.CELL_TAG)));
 		View(mo, 8, 0, 880, 90, "the pair from the track: ORANGE in 121 and 122, TEST WALL over them");
 		if (tic == LV11)
@@ -1821,7 +1821,7 @@ class BoothTest : EventHandler
 		}
 		if (tic == LV11 + 1100) Check("shutterOpenForView", DoorHeight(BoothRule.COMPANY_TAG) > 100, String.Format("%.0f high", DoorHeight(BoothRule.COMPANY_TAG)));
 		if (tic == LV11 + 1120) { KillAll(mo); Kill(r.vile, mo); }
-		if (tic == LV11 + 1190) { Pose(mo, -90, 512, 180); Info("view: the gate open (the hall clear)"); }
+		if (tic == LV11 + 1190) { Pose(mo, -60, 512, 180, -20); Info("view: the gate open (the hall clear), 116 from it, looking up 20"); }
 		if (tic == LV11 + 1205) Check("gateOpenForView", r.cellOpen && DoorHeight(BoothRule.CELL_TAG) > 100 && Said("The hall is clear. The night room is open."), String.Format("%.0f high; %s", DoorHeight(BoothRule.CELL_TAG), SaidNow()));
 		if (tic == LV11 + 1260) { PoseW(mo, -150, 2368, 0); Info("view: the night room from its west end: the brass frame at its east end, the neck to the passage on the right"); }
 		if (tic == LV11 + 1275) Check("nightRoomForView", Region(mo) == "night", Where(mo));
