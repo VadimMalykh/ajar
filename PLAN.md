@@ -49,6 +49,21 @@ for 28 to 30 and for the built maps: a brainstorm", at the end ("Taken and place
 by itself, the solver taught it), then a design to him, then a new version of its map; the door is needed once in
 that map, in a part added for it where that keeps the old proof whole.
 
+**The return wall and the Trio: where they stand** (2026-12-10, the session after Vadim's "Let's continue by our
+owed plan with it's Trio and Return wall parts"). Both labs are built, in main and played by him; neither map is
+touched yet.
+- *The Trio (MAP13)*: **the design is written and put to him**: "The Trio in MAP13: the ring bench", at the end
+  (the beam sent round the three leaves comes home to the lamp; leaves II and III bolted face to face on a bench,
+  leaf I his; key 3 and a third lock on the way out). Modelled, not built. **Next: his word on it** (the design,
+  and with it the sound through a leaf, the BLACK leaves' look and the plate's words); then a worker builds
+  MAP13's new version.
+- *The return wall (MAP11)*: the question "Shall I build the booth for you to try?" had been put to him twice and
+  not answered; his "continue ... Return wall parts" is taken as the yes (Claude's reading, said to him). **The
+  booth's trial is being built** (task `uturn-booth`, a worker on Opus) as its own lab map BOOTH and not as a room
+  of UTURN (the game has two Pair colours and UTURN uses both): the design's "not known" list is what it has to
+  find out. **Next:** its findings and pictures read by the session, his play of it (`MAP=BOOTH ./run.sh`), then
+  MAP11's new version.
+
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
   the rest): MAP29's design waits on it. **Its lab is built** (2026-12-06, Vadim: "Yes, let's go with Blank door's
@@ -178,11 +193,14 @@ that map, in a part added for it where that keeps the old proof whole.
   The lab's own rule and its lever go (rule N merged 2026-12-10). **He played the lab** (Vadim, 2026-12-10:
   "Return wall - works."). **The design is proposed** (2026-12-10, Claude's, told to him, not yet answered: "The
   return wall in MAP11: the control booth", at the end): the test hall's desk a glass booth he is sealed into, the
-  institute's own pair hung side by side out of reach, his only line of fire. **Owed still:** his word on it; a trial
-  of the booth in the lab; then MAP11's new version.
-- **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
-  opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
-  between them, and the choice is put to him with the lab's result.
+  institute's own pair hung side by side out of reach, his only line of fire. Asked twice whether the booth should
+  be built as a second room of the lab for him to try: not answered by 2026-12-10's end of session; then (Vadim,
+  2026-12-10: "Let's continue by our owed plan with it's Trio and Return wall parts") taken as yes, and **the trial
+  is being built as the lab map BOOTH** (task `uturn-booth`; "The control booth trial", at the end, once it is
+  merged). **Owed still:** the trial's findings read, his play of it; then MAP11's new version.
+- **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
+  opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
+  (below).
   **Its lab is built** (2026-12-09, the same word; map TRIO, by a worker on Opus: "The Trio lab (built 2026-12-09)",
   at the end; `MAP=TRIO ./run.sh`; headless only, **not played by him**): three BLACK leaves chalked I, II, III, each
   opening ONE WAY onto the frame of another; a leaf whose target hangs nowhere is a shut door that can still be come
@@ -198,8 +216,14 @@ that map, in a part added for it where that keeps the old proof whole.
   switch. Why we had this, we already discussed and agreed that it should be rule B right?"). He is right: the lever
   was left in after his choice, by Claude, "to compare"; and with all three leaves hung the two rules give the same
   links, so it showed him nothing. **The lever is gone** (task `trio-b-only`, merged 2026-12-10: the lab rule B only, the sign
-  a plate with the one rule, rule A only the tests' cvar). **Owed still:** his word on the sound, the BLACK leaves
-  and the words (not said in his play's note); then the design of MAP13's part to him; then MAP13's new version.
+  a plate with the one rule, rule A only the tests' cvar). **He played the mended lab** (Vadim, 2026-12-10: "Yes,
+  Trio is working now. Where it's planned to be used?"). Told: here, MAP13, in a part added for it and needed once
+  (agreed 2026-12-06; the reasons and the later uses thought of, MAP17, MAP18 and the fights from 21 on, in "Taken
+  and placed", at the end); nothing of that part was designed then. **The design is proposed** (2026-12-10, Claude's,
+  told to him, not yet answered: "The Trio in MAP13: the ring bench", at the end): two BLACK leaves bolted face to
+  face on a bench, the third his; hung facing RED's frame it closes a ring, and the emitter's beam goes round it and
+  comes back to the lamp, where a second sensor opens key 3's locker. **Owed still:** his word on it, and
+  with it the sound, the BLACK leaves and the words, which he has not spoken of; then MAP13's new version.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
@@ -984,8 +1008,9 @@ One item at a time, each a task of its own, struck above when it is merged.
    the end), since MAP29's design waits on
    it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
    built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; not played), the return wall (MAP11 or MAP12; its lab built
-   2026-12-09: "The return wall lab", at the end; not played), the Trio (MAP13; its lab built 2026-12-09 with both rules: "The Trio
-   lab", at the end; not played; the rule chosen 2026-12-09: B, the next that hangs). No place among 1 to 8 yet:
+   2026-12-09: "The return wall lab", at the end; played 2026-12-10: "works"; the design proposed, not answered), the Trio (MAP13; its lab
+   built 2026-12-09 with both rules: "The Trio lab", at the end; the rule chosen 2026-12-09: B, the next that hangs; the lab
+   B alone and played 2026-12-10: "working now"; MAP13's part not designed). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
    wait at 0:05 (built 2026-12-08); room 5 for two later selves (his choice of the way first); the later
@@ -51873,6 +51898,95 @@ is not found: not this task's, and owed a look. THIRD 3 to 9: 53, 37, 25, 52, 58
 the same names, `w1AsItWas`/`w1RealUnseen` asked three times less). THIRD's runs differ from run to run on
 main's own package too (the player's place at t 105, `won`), and its mode 4 stalled once at step 1 on main's
 package under load (2 checks of 37).
+
+## The Trio in MAP13: the ring bench (design, 2026-12-10; proposed to Vadim, not agreed)
+
+Owed, "New doors in maps 8 to 13", B: MAP13 "Sight Unseen": the design of the part added for the Trio. Claude's
+(Fable's), after his play of the mended lab (Vadim, 2026-12-10: "Yes, Trio is working now. Where it's planned to be
+used?") and his "Let's continue by our owed plan with it's Trio and Return wall parts". Modelled (below); nothing of
+it is built.
+
+**What only a Trio can do under rule B** (reckoned first, since the lab's own level did not need it: one leaf and
+III were a Pair there). Two leaves hung are a Pair, so whatever goes through one leaf, a Pair does as well. The
+Trio differs only where something goes through two leaves in a row: in by one, out by the next, across a room, in
+by the third, and out by the first again. For a walker that is "the leaf behind does not lead back, it leads on".
+For the beam it is more: **the second step brings it out of the frame it first went into, flying back the way it
+came**. A beam sent round the three comes home. A Pair's beam stops in the second room, and no plain door of the
+level turns it (a beam comes out of a plain door's frame only if it flew into that door's far side).
+
+**The idea: the beam goes round the ring and comes back to the lamp.**
+
+- **The ring bench**, a new room off the optics hall's west wall (between the darkroom and the range; the place is
+  free): two frames face each other across it, about 384 apart, with the institute's own BLACK leaves **II and III
+  bolted in them** (nobody takes them down). As found they are a Pair face to face: in either leaf the room goes on
+  for ever, and walking into one he comes out of the other still walking. **Leaf I leans beside them.** A third
+  frame on the bench faces a wall and takes any door (why: below). The Trio's plate hangs here.
+- **RETURN**, a second sensor in the range, on the wall behind the emitter's lamp.
+- **The shot.** RED in 101 or 102, as for the level's other two shots, and leaf I in the frame that faces it. The
+  beam: lamp, RED's far side, out of RED's frame, across the hall, in at I, out at II, across the bench, in at III,
+  out at I, back across the hall, in at RED's frame, out of RED's far side, back down the range onto RETURN. About
+  5200 of flight, six seconds: he stands at the button and sees his own beam come back to him.
+- **What it opens**: a locker on the bench with key 3 (behind bars, seen from the first visit). The way out's door
+  takes locks 1, 2 and 3.
+
+**Each step seen** (what tells him, at the place):
+- that there is a third leaf and what it does: II and III hung and chalked, I leaning, the plate ("THE TRIO: EACH
+  LEAF OPENS ONTO THE NEXT THAT HANGS");
+- that the beam is to come back: RETURN's plate at the lamp, and a chart of the ring on the bench beside the locker
+  (as the hall's chart of how the beam goes);
+- that it will: the level's own lesson, "what stands straight ahead in the door is what the beam hits". With I hung
+  facing RED he looks into I and sees the bench, III's leaf straight ahead, in it the hall and RED's frame, and in
+  that the range down to the lamp. With I hung anywhere else, the wall that frame faces;
+- which way a leaf leads: a window from the firing desk into the bench room, if the room fits against the range's
+  west end (the worker's to place): from the button he sees the beam come out of II, cross the bench and go in at
+  III, and seconds later come up the range.
+
+**The model** (MAP13's own PUZZLE with the part added; tools/solve.py, 2026-12-10, a throwaway script in the
+session's scratch; the build's proof replaces it):
+- MAP13 as it is: 15 door actions, 55,403 states, 0 stuck.
+- With the part (II and III fixed by `stays`, leaf I leaning on the bench, the third bench frame taking any door,
+  sight "e" = RED in 101 or 102 and BLACK I in the other, lock "123"): **17 door actions, 1,588,621 states, 0 stuck,
+  nothing lost** (ten minutes with the machine's load at 35 to 40). The two new actions: BLACK I picked up, and
+  swapped into the frame facing RED.
+- **The third bench frame is needed, and for any door.** Without it there is no solution (seven doors and six
+  places: VIOLET cannot be carried out last). Taking leaves only, there is a solution in 18 and **33,024 stuck
+  states**: once the six old doors are all in play, with five of them for four frames, his hands are never empty
+  again, leaf I is never picked up, and the brass frame is behind lock 3.
+- With the old lock (1 and 2 only) the level is still 15: the part costs the old way nothing.
+
+**Why II and III are bolted** (the cost, said plainly). Free, the three leaves multiply the proof by some hundreds
+(three more doors over six or seven frames; not run), and frames would have to be kept from the leaves to hold it
+down. Bolted, it is 1.6 million states. What is lost: he does not build the ring's far half himself. What is kept:
+the insight (the third leaf, hung facing the lamp's door, closes the ring), and the Trio met as the plan said of
+rule B, "the Pair's third leaf, found". **The dearer form**, his to choose: all three loose, two frames face to
+face and one facing a wall on the bench; he has to see that two leaves must face each other and the third the
+lamp's door. More of a puzzle; the proof to be made to fit first (a leaf hangs only on the bench and in 101 and
+102, said by the frames' trim), with its own model run before any build.
+
+**Fights** (proposed, the worker's numbers to be checked against the level's 106): leaf I taken, an ambush in the
+bench room and the hall behind him; key 3 taken, a last one in the hall and before the way out. The Trio's fight
+(seeing and shooting what cannot see him; a company walking the ring round to him) is not here: it wants loose
+leaves and belongs to a later map (the plan names MAP17, MAP18 and the fights from 21 on).
+
+**With it, his to say** (not spoken of yet): sound passes a leaf (the engine's; left as it is); the BLACK leaves'
+look (near-black, a pale numeral); the plate's words.
+
+**Not known, for the build to find** (to be checked first in the lab TRIO or a test of MAP13, before the level's
+dressing): the beam through five door crossings and two flights of 1600, and that the returning beam passes the
+lamp (not solid) onto RETURN; rule N's watch on a beam that has been through doors (its firer is the lamp); a
+monster or he himself in the line stops it, as now; how two leaves face to face draw (as the way out's endless
+room does) and what it costs in frames per second; whether he sees himself in the ring (from the hall into I, III's
+leaf shows the hall from I's frame); a leaf bolted to its frame (the Pair has `rusted`; the Trio has none yet); the
+solver's `stays` with a Trio (worked in the model).
+
+**Considered and set aside:**
+- Two sealed chambers with II and III hung in them, a ring to walk (in by I, on by II, home by III, key 3 on the
+  way): modelled first. No solution without a further frame, and with one, 51,456 stuck states; and the ring is
+  only a corridor there, nothing is aimed.
+- The beam turned back by a reflector in the second room and sent on by the third leaf to a sensor that takes only
+  a changed beam: needs two devices (a reflector, which is MAP15's mirror, and a filter), since without the filter
+  two leaves put the beam on that sensor directly.
+- A fight only: against "needed once".
 
 ## MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)
 
