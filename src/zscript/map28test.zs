@@ -521,6 +521,8 @@ class Map28Test : EventHandler
 	double DeckFloor(double dy) { return FloorAt((160, 2496 + dy)); }
 	NightClock StopClock() { for (int i = 0; i < nh.clocks.Size(); i++) if (nh.clocks[i].tid == 2900) return nh.clocks[i]; return null; }
 	bool InHouse(Actor a, double dy) { return InBox(a, HOUSE_X1, 2960 + dy, HOUSE_X2, 3280 + dy); }
+	Map28Hoist hoist28;
+	Map28Hoist TheHoist() { if (!hoist28) hoist28 = Map28Hoist(ThinkerIterator.Create("Map28Hoist").Next()); return hoist28; }
 	void Hill(Actor mo)
 	{
 		if (St() && W(mo, (-256, 3312 + OFF), 6)) Next();
@@ -619,8 +621,38 @@ class Map28Test : EventHandler
 				Where(mo) .. String.Format("; the trace ahead hit %d at x %.0f", d.HitType, d.HitLocation.x));
 			Next();
 		}
-		// round the bend: up the north leg (x 1056..1152) to the upper stretch (y 3472..3568)
+		// round the bend: up the north leg (x 1056..1152) to the gate (y 3208), and round it by the goods cellar (2026-12-10,
+		// PLAN.md "MAP28: the goods cellar, as built"): the hoist called up to the landing, the door hung in its frame (129),
+		// through it to NOW at the top, down the fallen landing, through the wreck's frame (109) at home back to THEN in the
+		// cellar, the door taken down there, up the ramp into the road past the gate
 		if (St() && W(mo, (1120, 2480 + OFF))) Next();
+		if (St() && W(mo, (1120, 3150 + OFF))) Next();
+		if (St()) { mo.angle = 90; Keys(WALKKEY); if (Waited(35)) { Keys(); Check("theGateStopsHim", mo.pos.y < 3208 + OFF && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); } }
+		if (St() && W(mo, (1000, 3100 + OFF))) Next();
+		if (St() && W(mo, (992, 3112 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 90); Next(); }
+		if (St() && TheHoist() && TheHoist().Up()) { Check("hoistCalledUp", TheHoist().calls == 1 && TimeOf(mo) == AjarThen.T_THEN, Where(mo)); Next(); }
+		if (St() && W(mo, (920, 3072 + OFF), 5)) Next();
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(1)) { Check("clockedHungInTheHoist", clocked.frame == F(129) && shadow.frame == F(109) && !h.carried, Doors()); Next(); }
+		if (St() && X(mo, (840, 3072 + OFF))) { Check("throughTheHoistToNowAtTheTop", TimeOf(mo) == AjarThen.T_NOW && abs(mo.pos.z + 128) < 2, Where(mo)); Next(); }
+		if (St() && W(mo, (920, 3072), 8)) Next();
+		if (St() && W(mo, (1000, 3060))) Next();
+		if (St() && W(mo, (1000, 3228))) { Check("downTheFallNow", TimeOf(mo) == AjarThen.T_NOW && abs(mo.pos.z + 256) < 2, Where(mo)); Next(); }
+		if (St() && W(mo, (960, 3290))) Next();
+		if (St() && W(mo, (912, 3220))) Next();
+		if (St() && W(mo, (912, 3128))) Next();
+		if (St() && W(mo, (912, 3072), 6)) Next();
+		if (St() && TheHoist().Home()) { Check("theWreckHomeWithTheDoor", clocked.frame == F(129) && shadow.frame == F(109) && TheHoist().sentHome == 1, Doors()); Next(); }
+		if (St() && X(mo, (840, 3072))) { Check("throughTheWreckIntoTheCellarThen", TimeOf(mo) == AjarThen.T_THEN && abs(mo.pos.z + 256) < 2, Where(mo)); Next(); }
+		if (St() && W(mo, (912, 3072 + OFF), 6)) Next();
+		if (St()) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(1)) { Check("clockedDownInTheCellar", h.carried == clocked && !clocked.frame, Doors()); Next(); }
+		if (St() && W(mo, (912, 3128 + OFF))) Next();
+		if (St() && W(mo, (912, 3170 + OFF))) Next();
+		if (St() && W(mo, (992, 3170 + OFF))) Next();
+		if (St() && W(mo, (992, 3400 + OFF))) { Check("upTheRamp", abs(mo.pos.z + 128) < 2, Where(mo)); Next(); }
+		if (St() && W(mo, (1120, 3410 + OFF))) Next();
 		if (St() && W(mo, (1120, 3504 + OFF))) Next();
 		if (St() && W(mo, (1300, 3520 + OFF), 6))
 		{

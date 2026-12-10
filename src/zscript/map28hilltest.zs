@@ -611,6 +611,14 @@ class Map28HillTest : EventHandler
 				&& Near(F(109).pos.z, CAR_HOME), Car());
 			if (clocked.frame) Unhang();
 			h.carried = clocked;
+			// NOW's company in the cellar and on the fall out of the way (the checks are of the hoist, not a fight; MODE 8
+			// shows them, MODE 3 kills them as the walk does the hill's)
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster && InBox(a, 600, 2950, 1160, 3460)) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+			Info(String.Format("the goods cellar: NOW's company there taken out by script (%d)", gone.Size()));
 		}
 		// THEN no way from the landing down to the cellar, the car at home: off the sill west (the car's mouth shut), north
 		// (the way under the sill: its roof is the sill's underside), from the window strip (the grille), beside the sill
@@ -957,6 +965,47 @@ class Map28HillTest : EventHandler
 		if (At()) View(mo, "notes 12-09 the box close THEN", (100, 2210 + OFF), 270, 28);
 		if (Seg(69)) {}
 		if (At()) View(mo, "notes 12-09 the box close NOW", (100, 2210), 270, 28);
+		// the goods cellar (2026-12-10): the landing, the hoist, the gate, the fall, the cellar, the ramp
+		if (Seg(69)) {}
+		if (At()) { Unhang(); h.carried = null; View(mo, "cellar THEN: the landing from the road, the gate beyond, the hoist's mouth (the car below: the shaft gate)", (1120, 2990 + OFF), 135, 0); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the call button and the notice (GOODS HOIST, RETURNS TO THE CELLAR, NO RIDING)", (992, 3060 + OFF), 90, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the gate across the road from the south, the channel under it", (1112, 3120 + OFF), 90, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: through the grille down the shaft, the car at home", (832, 2984 + OFF), 90, 40);
+		if (Seg(69)) {}
+		if (At()) { hoist.Send(CAR_TOP); Pose(mo, 1000, 2990 + OFF, 180); }      // (no view: the car comes up)
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the car coming up, seen through the grille", (832, 2984 + OFF), 90, 20);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the car up at the landing, its empty frame (129), barred sides", (976, 3072 + OFF), 180, 0);
+		if (Seg(69)) {}
+		if (At()) { HangIn(clocked, 129); View(mo, "cellar THEN: the clocked door hung in the car: NOW's stub through it", (960, 3072 + OFF), 180, 0); }
+		if (Seg(69)) {}
+		if (At()) { PoseZ(mo, 912, 3072, CAR_TOP, 180); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the wreck at the top from its stub, the leaf in 109")); }
+		if (Seg(69)) {}
+		if (At()) { PoseZ(mo, 912, 3030, CAR_TOP - 21, 45, 12); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the fallen landing, down the rubble to the cellar")); }
+		if (Seg(69)) {}
+		if (At()) { hoist.Send(CAR_HOME); View(mo, "cellar NOW: the cellar and its company from the fall's foot", (1000, 3228), 200, 0); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar NOW: the racks and crates forty years on, the lamp", (930, 3300), 190, 0);
+		if (Seg(69)) {}
+		if (At()) { PoseZ(mo, 924, 3072, CAR_HOME, 180); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the wreck at home from under the sill, the door's shadow in 109")); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar NOW: the ramp choked", (992, 3300), 90, 0);
+		if (Seg(69)) {}
+		if (At()) { PoseZ(mo, 924, 3072 + OFF, CAR_HOME, 180); Info(String.Format("view %d: %s", viewN++, "cellar THEN: the car at home from under the sill, the leaf in 129")); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the cellar from the access: racks, crates, the lamp", (912, 3170 + OFF), 200, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the cellar from the west, to the access and the ramp's foot", (760, 3250 + OFF), 10, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the ramp from its foot", (992, 3164 + OFF), 90, -12);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the ramp's head, the road past the gate", (992, 3420 + OFF), 20, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the gate from the north, locked for the night", (1112, 3300 + OFF), 270, 0);
 		if (Seg(69)) {}
 		if (At()) Done();
 	}

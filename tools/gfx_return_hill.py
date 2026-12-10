@@ -28,6 +28,19 @@
                              blue and gilt). One drawing of 192 columns, column m at y 2592 - m, cut in three
   AJWSA0, AJWSB0             MAP22's fitters' stand under the tag THEN (town.zs Map22Stand: wall sprites): the night
                              lab's stand (gfx_night.stand_front, stand_side), the rail from the front, a trestle's side
+THE GOODS CELLAR (2026-12-10, map_return_hill.cellar; hoist()): THEN painted steel and new wood, NOW forty years of rust and
+rot. On MAP07's rock (AJ7XR) where a picture stands on a wall:
+  AJ28HCB, AJ28HCR           the hoist's car: its barred sides (a mid texture, 64 by 96, see-through), THEN / NOW
+  AJ28HCP, AJ28HCQ           ... its plated sides (opaque, 64 by 96: the stub behind the frame), THEN / NOW
+  AJ28HLG, AJ28HLN           over the car's mouth (the mouth line's upper, hung from the landing's ceiling): the
+                             landing's shaft gate, a trellis (what shows while the car is below), THEN / NOW
+  AJ28HCL                    THEN: the call button in the landing's north wall (32 by 96 on the rock): a steel box, the
+                             black button, CALL
+  AJ28HNS                    THEN: the enamel notice beside it (48 by 96 on the rock): GOODS HOIST, RETURNS TO THE
+                             CELLAR, NO RIDING
+  AJ28HRK, AJ28HRN           a rack's side (64 by 72): steel uprights, three shelves of the porters' goods; NOW bent,
+                             empty, rusted
+  AJ28HKS, AJ28HKN, AJ28HKF  a crate's side THEN / NOW (64 by 64: planks, battens, the stencil PORTERS), its lid (a flat)
 """
 import math
 import random
@@ -612,6 +625,194 @@ def portal(out):
     return pieces
 
 
+# --- the goods cellar (map_return_hill.cellar) ------------------------------------------------------------------------
+STEEL = (96, 108, 100)          # the porters' green-grey paint
+RUST = (122, 74, 44)
+
+
+def rusted(im, seed, amount=0.35):
+    """NOW: the paint gone to rust in patches (about `amount` of the picture), the paint left dulled; transparent pixels
+    stay so, and the dark between the paint."""
+    r = random.Random(seed)
+    w, h = im.w, im.h
+    spots = [(r.uniform(0, w), r.uniform(0, h), r.uniform(3, 9)) for _ in range(int(amount * w * h / 60))]
+    for y in range(h):
+        for x in range(w):
+            p = im.px[y * w + x]
+            if not p[3] or sum(p[:3]) < 120:                         # the dark between (the shaft, a rack's back)
+                continue
+            near = min(((x - sx) ** 2 + (y - sy) ** 2) / (sr * sr) for sx, sy, sr in spots) if spots else 9
+            if near < 1 + r.uniform(-0.3, 0.3):
+                im.set(x, y, shade(RUST, r.uniform(0.75, 1.1) * (0.8 + 0.2 * near)))
+            else:
+                im.set(x, y, shade(p[:3], 0.8))
+    return im
+
+
+def cage_bars(now=False):
+    """The car's barred side: a frame, rails at top, middle and foot, upright bars every 8; see-through between."""
+    w, h = 64, 96
+    im = Img(w, h, (0, 0, 0, 0))
+    paint, dark, hi = STEEL, shade(STEEL, 0.55), shade(STEEL, 1.3)
+    for x in range(3, w, 8):
+        im.rect(x, 0, x + 2, h, paint)
+        im.rect(x + 1, 0, x + 2, h, dark)
+    for y in (0, 46, h - 6):
+        im.rect(0, y, w, y + 6, paint)
+        im.rect(0, y, w, y + 1, hi)
+        im.rect(0, y + 5, w, y + 6, dark)
+    for x in (0, w - 3):
+        im.rect(x, 0, x + 3, h, dark)
+    return rusted(im, 2871, 0.45) if now else im
+
+
+def cage_plate(now=False):
+    """The car's plated side: riveted steel panels in the porters' paint, a stencilled number."""
+    w, h = 64, 96
+    im = Img(w, h, STEEL)
+    im.noise(4, 2872)
+    dark, hi = shade(STEEL, 0.55), shade(STEEL, 1.3)
+    for x in (0, 31, 63):
+        im.rect(x, 0, x + 1, h, dark)
+    for y in (0, 47, 95):
+        im.rect(0, y, w, y + 1, dark)
+    for x in range(4, w, 9):
+        for y in (3, 44, 50, 92):
+            im.set(x, y, hi)
+            im.set(x + 1, y + 1, dark)
+    text(im, "7", 44, 60, (230, 226, 200), 2)
+    return rusted(im, 2873, 0.5) if now else im
+
+
+def rock_wall(out, w, h):
+    """MAP07's rock (AJ7XR) as a wall `w` by `h` laid from its top (as the line's own texture would be)."""
+    rock = unpng(out["textures/AJ7XR.png"])
+    im = Img(w, h)
+    for y in range(h):
+        for x in range(w):
+            im.px[y * w + x] = list(rock.px[(y % rock.h) * rock.w + x % rock.w])
+    return im
+
+
+def landing_gate(out, now=False):
+    """The landing's shaft gate over the car's mouth (the mouth line's upper, hung from the landing's ceiling): the steel
+    lintel, and under it a trellis before the dark shaft, which is what shows as the car goes down and while it is
+    below."""
+    w, h = 64, 160
+    im = Img(w, h, (14, 14, 16))
+    im.rect(0, 0, w, 6, shade(STEEL, 0.6))                          # the lintel
+    im.rect(0, 0, w, 1, shade(STEEL, 1.2))
+    for k in range(-8, 12):                                          # the trellis
+        for y in range(6, h):
+            for x0 in (k * 12 + (y - 6) // 2, k * 12 - (y - 6) // 2 + 70):
+                if 0 <= x0 < w:
+                    im.set(x0, y, STEEL)
+    for x in (0, 31, 62):
+        im.rect(x, 6, x + 2, h, shade(STEEL, 0.8))
+    return rusted(im, 2874, 0.3) if now else im
+
+
+def call_button(out):
+    """THEN: the hoist's call button in the landing's wall (32 by 96 on the rock, the road's 96 from its floor to its
+    ceiling): a steel box at hand height (rows 28..64: 68 to 32 over the floor), CALL, the black button."""
+    im = rock_wall(out, 32, 96)
+    im.rect(4, 28, 28, 64, shade(STEEL, 0.6))
+    im.rect(5, 29, 27, 63, STEEL)
+    text(im, "CALL", 4, 32, (236, 232, 216), 1)
+    im.disc(16, 50, 6, (24, 22, 22))
+    im.disc(15, 49, 2, (90, 86, 80))
+    return im
+
+
+def hoist_notice(out):
+    """THEN: the enamel notice beside the button (48 by 96 on the rock): GOODS HOIST (on the blue band), RETURNS TO THE
+    CELLAR, NO RIDING (red)."""
+    im = rock_wall(out, 48, 96)
+    blue, white, red = (40, 60, 120), (236, 232, 216), (180, 36, 30)
+    im.rect(1, 14, 47, 74, shade(white, 0.7))
+    im.rect(2, 15, 46, 73, white)
+    im.rect(2, 15, 46, 30, blue)
+    rows = (("GOODS", 16, white), ("HOIST", 23, white), ("RETURNS", 33, blue), ("TO THE", 40, blue),
+            ("CELLAR", 47, blue), ("NO", 58, red), ("RIDING", 65, red))
+    for t_, y, c in rows:
+        text(im, t_, 24 - (len(t_) * 6 - 1) // 2, y, c, 1)
+    return im
+
+
+def rack(now=False):
+    """A rack's side (64 by 72): steel uprights, three shelves of the porters' goods (parcels, sacks, tins); NOW bent,
+    the shelves bare but for rot, rusted."""
+    r = random.Random(2875 + now)
+    w, h = 64, 72
+    im = Img(w, h, (20, 18, 16))
+    frame = STEEL if not now else shade(RUST, 0.8)
+    for y in (0, 23, 46, 69):
+        im.rect(0, y, w, y + 3, frame)
+    for x in (0, 31, 61):
+        im.rect(x, 0, x + 3, h, frame)
+    goods = [(150, 120, 80), (120, 100, 70), (90, 110, 120), (160, 150, 120), (110, 70, 50)]
+    for y0 in (3, 26, 49):
+        x = 4
+        while x < w - 6:
+            gw = r.randint(6, 13)
+            gh = r.randint(10, 19)
+            if not now:
+                c = r.choice(goods)
+                im.rect(x, y0 + 20 - gh, min(x + gw, w - 3), y0 + 20, c)
+                im.rect(x, y0 + 20 - gh, min(x + gw, w - 3), y0 + 21 - gh, shade(c, 1.25))
+                im.rect(min(x + gw, w - 3) - 1, y0 + 20 - gh, min(x + gw, w - 3), y0 + 20, shade(c, 0.6))
+            elif r.random() < 0.25:
+                im.rect(x, y0 + 16, min(x + gw, w - 3), y0 + 20, shade((80, 66, 50), r.uniform(0.6, 1)))
+            x += gw + r.randint(1, 3)
+    return rusted(im, 2876, 0.25) if now else im
+
+
+def crate_side(now=False):
+    """A crate's side (64 by 64): planks, battens round the edge and across, the stencil PORTERS."""
+    r = random.Random(2877 + now)
+    wood = (150, 112, 70) if not now else (92, 80, 62)
+    im = Img(64, 64, wood)
+    for y in range(0, 64, 16):
+        im.rect(0, y, 64, y + 1, shade(wood, 0.6))
+    for _ in range(300):
+        x, y = r.randrange(64), r.randrange(64)
+        im.set(x, y, shade(wood, r.uniform(0.8, 1.15)))
+    bat = shade(wood, 0.8)
+    for a, b, c, d in ((0, 0, 64, 6), (0, 58, 64, 64), (0, 0, 6, 64), (58, 0, 64, 64)):
+        im.rect(a, b, c, d, bat)
+    for k in range(6, 58):
+        im.rect(k, k - 2, k + 1, k + 2, bat)
+    text(im, "PORTERS", 11, 28, (40, 34, 28) if not now else (60, 54, 44), 1)
+    if now:
+        for _ in range(160):
+            im.set(r.randrange(64), r.randrange(64), shade((60, 70, 50), r.uniform(0.6, 1.1)))
+    return im
+
+
+def crate_top():
+    im = Img(64, 64, (140, 104, 64))
+    im.noise(10, 2879)
+    for x in range(0, 64, 16):
+        im.rect(x, 0, x + 1, 64, (96, 70, 40))
+    return im
+
+
+def hoist(out):
+    out["textures/AJ28HCB.png"] = cage_bars().png()
+    out["textures/AJ28HCR.png"] = cage_bars(True).png()
+    out["textures/AJ28HCP.png"] = cage_plate().png()
+    out["textures/AJ28HCQ.png"] = cage_plate(True).png()
+    out["textures/AJ28HLG.png"] = landing_gate(out).png()
+    out["textures/AJ28HLN.png"] = landing_gate(out, True).png()
+    out["textures/AJ28HCL.png"] = call_button(out).png()
+    out["textures/AJ28HNS.png"] = hoist_notice(out).png()
+    out["textures/AJ28HRK.png"] = rack().png()
+    out["textures/AJ28HRN.png"] = rack(True).png()
+    out["textures/AJ28HKS.png"] = crate_side().png()
+    out["textures/AJ28HKN.png"] = crate_side(True).png()
+    out["flats/AJ28HKF.png"] = crate_top().png()
+
+
 def make(out):
     assert map_night.HOURS == [20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430], \
         "night.zs AjarNight.FACES: the night lab's fourteen hours, then FACES_MORE"
@@ -650,3 +851,4 @@ def make(out):
         out[f"textures/{name}.png"] = im.png()
     out["sprites/AJWSA0.png"] = GN.stand_front().png(grab=(64, 72))      # MAP22's stand (town.zs Map22Stand)
     out["sprites/AJWSB0.png"] = GN.stand_side().png(grab=(12, 72))
+    hoist(out)                                                            # the goods cellar

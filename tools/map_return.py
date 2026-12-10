@@ -3,7 +3,7 @@
 machine hall at three times, the calibration wing, the rig, the way to the transit house. STAGE 2: part 2, the hill
 (tools/map_return_hill.py, called below as HILL.build(m, t); its docstring has every coordinate of it): MAP07's
 transit house (the Institute's stop, PORTERS' bay), the knoll, the bridge, the hillside, the ravine and the cave, at
-NOW and THEN; its low road runs on at x 1056 into STAGE 3: part 3, the depot (tools/map_return_depot.py, called at
+NOW and THEN, and on the low road the goods cellar (its hoist round the gate, 2026-12-10); its low road runs on at x 1056 into STAGE 3: part 3, the depot (tools/map_return_depot.py, called at
 the end). The three parts were joined on 2026-12-07 (PLAN.md, "MAP28: the three parts joined"): one level from AFTER's
 alcove to the lane's exit lines; since 2026-12-09 to the night room behind MAP22's square at night (the last part, "The
 last bus": tools/map_return_square.py), its brass frame with VIOLET in it; its second version (2026-12-09), "The last
@@ -143,7 +143,7 @@ for _c in t.copies:
     _c.light = t.light[_c.when]
 
 # (stage 1's sealed closet NOW round the AjarThen thing is gone: the thing stands on stage 2's knoll)
-import map_return_hill as HILL          # STAGE 2: the hill (tools/map_return_hill.py); also the 13th's lamps (lit_room)
+import map_return_hill as HILL          # STAGE 2: the hill and the goods cellar (tools/map_return_hill.py); the 13th's lamps
 
 O = (-128, 3584)                        # the hall's south-west corner NOW (MAP25's local (0, 0))
 SIZE = (1024, 768)
