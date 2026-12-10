@@ -1335,7 +1335,10 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
 
     # scenery: seen from the ground and out of reach. A rectangle of it that
     # reaches into a `without` box comes along with that box cut out of it.
-    scenery, part, todo = set(), set(), list(keep)
+    # A piece that goes on from any piece next to it goes on, whatever piece the search came to it from first:
+    # until 2026-12-10 a piece first come to as a hole stayed one, so what came along hung on the order of a
+    # set, which is the interpreter's (CPython's hashes, PyPy's insertion), not the level's.
+    scenery, holes, part, todo = set(), set(), set(), list(keep)
     while todo:
         i = todo.pop()
         for j in see[i]:
@@ -1347,8 +1350,9 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
                 scenery.add(j)
                 todo.append(j)
             elif i not in keep and area(polys[j]) < small:     # a hole in it (a trap in a stage): no further
-                scenery.add(j)
-    while True:                                    # ... and nowhere a step or a drop away from it
+                holes.add(j)
+    scenery |= holes
+    while True:                                  # ... and nowhere a step or a drop away from it
         low = {j for j in scenery if any(g in ground and S[j]["floor"] <= S[g]["floor"] + 24 for g in near[j])}
         if not low:
             break
