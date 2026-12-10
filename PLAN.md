@@ -193,11 +193,11 @@ that map, in a part added for it where that keeps the old proof whole.
   shots and sight (a monster on the out side does not see him); monsters walk the whole ring round to reach him
   and have no way when it is broken. **Not as designed: sound passes** (a shot in the hall wakes the pen through
   the leaf), the engine's doing, left as it is. **The rule is chosen: B** (Vadim, 2026-12-09, told both: "B"): each
-  leaf opens onto the next that hangs. The lab starts in B from then on; its lever still shows A. **He played the
+  leaf opens onto the next that hangs. The lab started in B from then on, its lever still showing A. **He played the
   lab** (Vadim, 2026-12-10: "Trio - looks like it's always goes this way I -> II -> III, regardless of the rule
   switch. Why we had this, we already discussed and agreed that it should be rule B right?"). He is right: the lever
   was left in after his choice, by Claude, "to compare"; and with all three leaves hung the two rules give the same
-  links, so it showed him nothing. **The lever goes** (task `trio-b-only`, 2026-12-10: the lab rule B only, the sign
+  links, so it showed him nothing. **The lever is gone** (task `trio-b-only`, merged 2026-12-10: the lab rule B only, the sign
   a plate with the one rule, rule A only the tests' cvar). **Owed still:** his word on the sound, the BLACK leaves
   and the words (not said in his play's note); then the design of MAP13's part to him; then MAP13's new version.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
@@ -51021,6 +51021,12 @@ package built with AJAR_QUICK, headless): MODE 1 (rule A) 19 checks, MODE 2 49 u
 check (20 to 19: the lever's view and its check went, one view of the plate with its check came); MODE 2 gained three
 (46 to 49: the lever's two presses became a rule set by the test; the plate's one picture with no lever left, and two
 presses at the face that do nothing, are new).
+
+**The last round before the merge** (2026-12-10, the turn of 11:11; main cda7e84 merged in, rule N and MAP33's
+wrecks with it; the package made by `wt.sh pack` at 2998f48, the build's proof "TRIO: solvable in 4 door actions"):
+TRIO MODE 1 (rule A) 19 checks, MODE 2 49 under each rule, MODE 3 (A) 20, MODE 4 (A) 4, MODE 5 9 under B and 17
+under A, none failed, no script error. The same sets as main's own package of 11:11: UTURN MODE 1 (23), 2 (54) and
+5 (10), LAB 1, TEST 9, MAP13's and MAP11's walks, FITTER 1, MAP33 1.
 
 Designed by the session (Claude on Fable), built by a worker on Opus in branch `trio-lab`. Map TRIO ("Ajar: the Trio
 lab"), `MAP=TRIO ./run.sh`, `MAP=TRIO MODE=1..5 tools/smoke.sh <dir>` (rule A, the tests': `EXTRA="+set ajar_trio_rule 0"`).
