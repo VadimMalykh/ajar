@@ -794,6 +794,10 @@ MAP34 now owes, each struck by the task that builds it:
   - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
+  - **The rig's minute waits for START**, built 2026-12-10 after his play note of that day ("give me time to
+    understand the puzzle and make some plan"): nothing in the rig runs until he throws a START lever (N's for go 1,
+    F's for every later go); the design is the session's, **not played by him** ("MAP34: the rig's minute waits for
+    START (built 2026-12-10)", at the end). His to judge, played: whether the wait reads at once and he finds START.
 - **Candidates kept, not owed** (his word): "keep it off your earlier self" as a room of its own, the number nobody
   made up, one thing that going back does not put back, give way.
 - So the items below on rooms 4 to 6 and on the fight (the later self seen through the window, room 5 for two
@@ -51534,3 +51538,185 @@ own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four strea
 
 After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
 itself; "Owed", the return wall, has what comes next.
+
+## MAP34: the rig's minute waits for START (built 2026-12-10)
+
+**Vadim**, 2026-12-10, playing MAP34's rig from main (a screenshot from the near side N at 0:23 of GO 1 OF 4, the
+crew board's STAIR and BRIDGE 2 lamps white): "map34 - still don't quite get it. There's not enough time to uderstand
+that and make some plan. When it starts, time already ticks. So I need to stay on that first post already. If I
+didn't and go reading that scema instead - there's future me there, and I cannot do it already. At this moment I'm not
+sure where to go next and time keeps ticking." "So maybe we can not start time right away, give me time to understand
+the puzzle and make some plan?" And then: "Or it's planned that way, so first me just watch what's happening and
+making plan, and second and following me executing it?"
+
+**What was wrong** (the session's finding, Claude on Fable). The go's clock started the tic the room was come into
+(plate.zs `BeginGoes`), at every new go the tic the box was entered (`NextGo`), and at once after the plate that
+forgets (`Anew`). STAIR (post E) is 0:03 to 0:07 and only the first self can hold it (from the box N is reached at 37 s
+at the earliest), so a first go spent reading the board was lost, and the watch run that the design meant as the
+lesson cost go 1 unless he knew to forget it. Nothing in the room said so.
+
+**The design is the session's (Claude on Fable); built by a worker on Opus in the task `map34-rig-start`. Not played
+by Vadim.** One rule for the player: nothing in the rig runs until he throws START; in every go the minute waits at
+0:00. The posts, their times, the walks, the limit of four and the answers are not changed. The lab CREW (no START
+lever) is as it was; so are every other room of goes.
+
+### The rules as built (src/zscript/crew.zs; its header is the contract)
+
+- **A. AjarCrewStart** (editor number 20452; 20453 not taken): a START lever of a manned room, args[0] the fight, its
+  tid its lever line's (special 130 Thing_Activate, repeatable). A manned room with at least one waits; every new rule
+  is switched on by it only (`CrewWaits`). The lever's picture is set by the thing itself (AJKS320 up, AJKS320N
+  thrown; not in ANIMDEFS, so the engine's switch does not flip it back after a second): thrown while the minute runs,
+  up while it waits and while the room is not on.
+- **B. The wait.** `AjarTimeHandler.crewWait`, set in `CrewBegin`, `CrewNextGo` and `CrewAnew`, cleared by START,
+  cleared in `CrewEnd`. GoesTick (plate.zs) runs its first lines (buddha, killed, `Where`, the room over when he is out
+  of its zones), then the time-door line, then `if (CrewWaitTick(mo)) return;`: while it waits only the place of first
+  entry is kept (`CrewKeepEntry`); `ot` stays 0, nothing is recorded, no earlier self, no figure, no post.
+  - A time door taken while it waits spends no go (`CrewWaitDoor`, before `CrewRefuse` on the same line): in go 1 he
+    is put back where the room was first come into (`CrewPutBack`, the code `CrewAnew` used, now shared), "The minute
+    has not begun: no go is spent.\nYou are back where you came in."; in a later go he stays in the box, the same go,
+    "The minute has not begun: this is still go N of 4.".
+  - The room's levers do not answer: AjarPdoxCause.Activate (pdox.zs, one line) asks `CrewLeverStill`: refused, the
+    cause as it was, "Nothing answers before the minute runs." and the player's *usefail grunt; the engine flips the
+    switch picture after the special, so its up picture is put back at the next tic (`CrewUnthrowDue`; the engine's
+    button still clicks back a second later, over a picture that is up already).
+  - Shutters held by plates stay shut while it waits: one hook in AjarShutter.Wants (shut.zs; not screens, not the
+    credit gates or the way on, which have their own). The plate itself still goes down under him.
+  - At START the room is as `NextGo` left it: nothing could change it while it waited.
+- **C. START thrown** while it waits (`CrewStart`): the wait ends, `parted` is cleared, `ot` 0; the next GoesTick is
+  the go's tic 0, its record starting where he stands; the earlier selves appear at their own first places (each at a
+  START lever: go 1's on N, every later one's on F). The lever's "switches/exitbutn" and Doom's platform start
+  ("plats/pt1_strt") at the player; the picture thrown; "The minute runs.". Thrown while the minute runs: nothing
+  changes, *usefail, "The minute is running.". Two selves that begin on one spot are safe until they part, in the
+  hall: RIG MODE 3 go 3 begins inside go 2's self on F's START (`go3BeginsInsideGo2sSelfOnFsStart`) and parts from
+  it (`go3PartedFromGo2sSelfNoParadox`).
+- **D. The levers** (tools/map_rig.py, tools/gfx_rig.py). AJKS320: 48 wide, as high as N's and F's walls (320), on
+  AJWALL from its column 8 (the wall piece before it on its line ends there), a wider brass rim than a post's lever, a
+  gold lamp (green when thrown) and a round green knob on a short arm instead of the red grip. Over each a brass plate
+  START in the name plates' style (AjarRigPlate args[0] 7, frame H, AJKPH0; no lamp), 88 up.
+  - N: the west wall, y 1416..1464 (48: a 64 piece does not fit the run with the board and STAIR's lever and plate),
+    its spot (40, 1440). The board moved south to the first free place after STAIR's lamp, y 1175..1405 (it was
+    1209..1439), the plate TEST RIG still over it. STAIR's lever and plate did not move.
+  - F: the east wall, y 1096..1144, 8 from time door 1, where the plate TEST RIG hung; its spot (1368, 1120). The
+    plate TEST RIG now hangs over F's board, as on N.
+  - The generator asserts: nothing on N's and F's walls overlaps (`apart`, 8); each START line's wall is 320 high on
+    AJWALL; N's START spot to E's spot 1.14 s at a walk (at most 1.5; E begins at 0:03); with every way shut neither
+    START's region is reached on foot from the other's (the `always` links). The build's check of switch walls takes
+    AJKS320 and AJKS320N too (gfx.PICTURE_SWITCHES, tools/build.py `switch_walls`).
+  - MAP34's rig: the same, tids 67 (N) and 68 (F) (tools/map_borrowed.py RIG_IDS); the lab's 47 and 48.
+- **E. The clock** (plate.zs GoesClock, one line, `CrewWaitClock`): while it waits "0:00" in gold and under it in the
+  small font "the minute waits for START"; no "ot / len", no go bar. Running: as before.
+- **F. The boards while it waits**: each row's lamp (and so each post's own lamp) shows `AjarPost.lastState`, the
+  post's state taken in `CrewNextGo` before `CrewReset`; all dark at the first entry and after the plate that forgets
+  (`CrewForget`). Once it runs, this go's. (The field is `lastState`: `last` clashes with AjarPost.Last().)
+- **G. Words**: the first entry's lines, then "It does not run until you throw START."; a new go's "Go N of 4. ..."
+  lines, then "The minute waits for START." (before "It is the last this minute holds."); the plate that forgets'
+  line, then "The minute waits for START." (`CrewAnewSaid`, a line after Anew's Say). Each looked at in RIG MODE 9's
+  screenshots: all fit the message area (four lines at the first entry, centred over the view; at N it covers the
+  board's top rows while it shows).
+- **H.** The headers of crew.zs and rig.zs, map_rig.py's docstring, puzzle34.py's docstring.
+
+### The model (tools/puzzle34.py)
+
+A self begins at N's START (NS, the first) or at F's START (FS, every later one) at 0:00. `BOX_F` is now `FS_F`, F's
+START spot to F's reference point (spec 1 s, measured 0.86); new `NS_N`, N's START spot to E's spot (spec 1 s,
+measured 1.14). On the lab's measured walks (and the same on MAP34's room, `RIG_MODEL`):
+
+    the rig as built, at a walk: least number of selves 4
+      the first self (from N's START) can hold at most: [('E',)]
+      a later self (from F's START) can hold at most: [('P1', 'P2'), ('P1', 'P3', 'P4'), ('P3', 'P5')]
+      answer: first self ('E',); from F's START (('P1', 'P2'), ('P3', 'P4'), ('P5',))
+      answer: first self ('E',); from F's START (('P1', 'P2'), ('P3', 'P5'), ('P4',))
+      answer: first self ('E',); from F's START (('P1', 'P3', 'P4'), ('P2',), ('P5',))
+      answer: first self ('E',); from F's START (('P1', 'P4'), ('P2',), ('P3', 'P5'))
+      the first self holds E alone in every answer; no answer has one self on P1 and P5
+    the rig as built, at a run: least number of selves 4 (9 answers; the first self can hold [('E', 'P3')], a later self [('P1', 'P2'), ('P1', 'P3', 'P4'), ('P1', 'P3', 'P5')])
+      every place reaches a time door on foot, with every bridge down and shutter shut and with all up
+      from F's START N is reached at 37.3s at the earliest (E's time is over at 7s); at a run 34.8s
+
+The same four answers at a walk and nine at a run as before.
+
+### The tests
+
+Every scripted go throws START first from its lever's spot (rigtest.zs `ToStart`: go 1 on N, every later go out of
+the box into F and on F's), and its tics are the go's, as before; the checks of a go's first tics moved into the wait
+(`W(n)`: the n-th tic the minute has waited in this go). Changed: `begun` (now in the wait, with the new line, ot 0, no
+self), `boardsDarkAtTheStart` (in the wait; and `boardsDarkOnceItRuns` at 0:00.2), `visitGo2InTheBox`, `go2Of4`,
+`go3Of4`, `go4Of4TheLast`, `go4Of4` (no earlier self while it waits; the words; the boards show the last go's lamps:
+STAIR grey after the visit, green after go 1), `forgottenBackOnN` (waiting, dark; where he first stood may now be in
+the neck at N's floor, x > -16), MODE 8's `plateBackOnTheRoomsFloor` (waiting) and `plateEsFigureAgainAt3` (START
+first). New in MODE 3: `visitStartedOnN`, `go2StartsInFGo1sSelfAtNsStart`, `go3BeginsInsideGo2sSelfOnFsStart`,
+`go3PartedFromGo2sSelfNoParadox`; in Plates (MODE 1 and 3) `startLeversWithTheirPlatesUp`. The old
+`twoSelvesOutOfTheBoxInTheSameSecond` stays and passes trivially (both selves now begin in F at 0:00).
+
+**RIG MODE 9** (new, `tools/smoke_RIG_9.cfg`, rigtest.zs `MinuteWaits`), 19 checks: the first entry, ten seconds on
+N: ot 0, nothing recorded, no self or figure, every lamp dark, both START up (`firstEntryTenSecondsNothingRuns`);
+lever STAIR used by its line: refused, its picture up, the stair down 70 tics later (`stairLeverRefusedWhileItWaits`,
+`stairStaysDown`); time door 2 (trench 1) before START: back where he first stood, still go 1, one take, the box's door
+open (`pitDoorBeforeStartSpendsNoGo`); START on N: "The minute runs.", both pictures thrown, the record 35 tics long at
+0:01 from N's START (`startOnNTheMinuteRuns`, `theClockRunsFromStart`); E held at 0:03 by him, no figure, paid
+(`go1HoldsEAt3NoFigure`, `go1PaysE`); START again at 0:08.2: "The minute is running.", ot runs on
+(`startAgainRefusedTheClockUnchanged`); time door 2: go 2 in the box, waiting, nobody, the boards "210000" (go 1's:
+STAIR green, BRIDGE 2's figure white when he left) (`go2WaitsInTheBox`), ten seconds there and a second in F with
+nothing running (`go2TenSecondsInTheBoxNothingRuns`, `go2InFNothingRuns`); on P2's plate: pressed, s shut
+(`shutterStaysShutWhileItWaits`); the booth's time door 6 and time door 1: still go 2 of 4, in the box
+(`boothDoorBeforeStartStillGo2`, `timeDoor1AndOutStillGo2`); START on F: go 1's self at N's START at 0:00, holds E
+again, the lamps the running go's "200000" (`go1sSelfAppearsAtNsStart`, `go1sSelfHoldsEAgain`,
+`theLampsAreTheRunningGos`); the plate that forgets: back where he first stood, go 1, waiting at 0:00, all dark, both
+START up, the words (`anewBackOnNWaitingDark`). Eight screenshots of the words.
+
+**RIG MODE 1** has two more views: 1 N's west wall square on while the minute waits (the board, STAIR, START, the gold
+clock), 19 F's east wall (W, START thrown, time door 1, the board with TEST RIG over it). The other views are timed by
+the go's clock from START (thrown at tic 95; the cfg's shots 93 tics later than before).
+
+### Checked
+
+On a quick package (main's build/ajar.pk3 of 08:03 with this branch's zscript/*.zs, sprites, textures, RIG.wad and
+MAP34.wad swapped in, the DoomEdNums line 20452 added to its mapinfo); every run without a script error, a warning or an
+unknown name:
+
+    python3 tools/puzzle34.py (spec walks)  least 4, the same four answers, nine at a run
+    tools/map_rig.py                         every assert (the walks above; NS_N 1.14, FS_F 0.86)
+    mapcheck RIG                             97 sectors, 49 things, 0 problems
+    mapcheck MAP34                           286 sectors, 125 things, 0 problems (the usual SLOT note); RIG_MODEL's asserts
+    tids                                     none twice; START 47/48 (lab), 67/68 (MAP34), one line each
+    switch_walls (a copy, RIG and MAP34)     70 pictures, none lower than its wall
+    RIG 1      twice   3 checks each (namePlatesAtTheirPostsWithLamps, startLeversWithTheirPlatesUp,
+                       boardLampsOnTheirRows), 19 views
+    RIG 3      twice   103, failed 0
+    RIG 4      twice   11, failed 0
+    RIG 5      twice   59, failed 0
+    RIG 6      twice   5, failed 0
+    RIG 7      twice   13, failed 0
+    RIG 8      twice   65, failed 0
+    RIG 9      twice   19, failed 0 (new)
+    MAP34 3    twice   155, failed 0 (the level's 38, the specimen's 15, the rig's 102 (was 96), the end's 0)
+    MAP34 4 5 6 7      7, 3, 3, 4, failed 0
+    CREW 3..8          29, 6, 11, 5, 3, 5, failed 0
+    PDOX 3, 8          27, 12, failed 0
+    PLATE 3            33 checks at 1, none at 0 (it prints no tally)
+    SPEC 3             16, failed 0
+
+### Not tested
+
+- Played by hand by Vadim: not. Whether the wait reads at once, whether he finds START, whether the gold clock and
+  its line are enough.
+- A running player; a player killed while it waits (nothing in the rig hurts him; `GoesKilled` would spend a go).
+- MAP34's own room by MODE 9 (only the lab; MAP34's walk is the lab's MODE 3 at its place, so it throws both START
+  levers there).
+- The answers (P1 P3 P4)(P2)(P5) and (P1 P2)(P3 P4)(P5) by script (as before).
+- The full build (`./build.sh`): the session builds the last round. `switch_walls` with the START pictures was run on
+  this task's RIG and MAP34 wads by a copy of the function, not by the build.
+
+### Reads wrong (RIG MODE 1 and 9's screenshots)
+
+- The first entry's four lines, centred, cover the top of N's board (its TEST RIG plate and the CREW BOARD title) while
+  they show, from where he stands back to read it (view 1).
+- START has the post levers' form; it is told from them by its plate, its gold lamp and its round green knob, not by
+  its shape. On N it is the board's north neighbour, STAIR's lever the south one: the two read as a pair.
+- F's START is 8 from time door 1's frame: a player coming out of the box may take the door for START's or the
+  reverse at a glance (view 19).
+- A refused cause lever: its picture is up again at the next tic, but the engine's button still clicks back about a
+  second later, over a picture that is already up.
+- The gold "0:00" and its line sit at the top, centred, where the tests' console text also prints: in the test
+  screenshots they are partly covered (tests only; in play there is no console text).
+- View 16 (an old pose): the stair's side hides part of F's board.
