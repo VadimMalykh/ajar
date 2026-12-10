@@ -4323,7 +4323,10 @@ MAP13). `AJAR_OUT=build/mine.pk3 ./build.sh` builds to another file and
 (`tools/Dockerfile.build`: `pypy:3.11-8.0.1-slim-trixie` with libsndfile1 for the door sounds and Debian's python3;
 build.sh builds the image when it is missing; a change of the Dockerfile takes the next number). Extra docker
 arguments come from `DOCKER_ARGS`, so nobody needs to call docker by hand:
-`DOCKER_ARGS="--memory 3g --memory-swap 3g -v $S/pk:/pk" AJAR_OUT=/pk/x.pk3 AJAR_CLASSIC_OUT=/pk/x-classic.pk3 ./build.sh`.
+`DOCKER_ARGS="-v $S/pk:/pk" AJAR_OUT=/pk/x.pk3 AJAR_CLASSIC_OUT=/pk/x-classic.pk3 ./build.sh`. Each container gets
+3 GB and no swap beyond it by itself (`BUILD_MEM`, e.g. `BUILD_MEM=5g ./build.sh`): a build over it stops with exit
+137 instead of grinding in swap. A map's proof made again (`solve.solve`, when its PUZZLE changed) still runs inside
+the build's process, and its memory under PyPy is not measured.
 The CPython way still works and gives the same bytes: `docker run ... ajar-tools python3 tools/build.py` (and
 `tools/classic.py`). `tools/pkgdiff.py a.pk3 b.pk3` compares two packages entry by entry (exit 0 when identical; a
 PNG by its pixels, a map as geometry without numbering) and proved it: CPython's and PyPy's packages of the same
