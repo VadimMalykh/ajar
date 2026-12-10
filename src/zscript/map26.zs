@@ -283,6 +283,9 @@ class Map26 : EventHandler
 //     through the second door, a door north and over id's steps to the bank, the south gate's door, the castle's door
 //     into the courtyard; at the second doorway (152) and through it into the arena. Each tic his move is checked: no
 //     step longer than 40, no jump but the doorway's.
+//  12 the barrels (2026-12-10: PLAN.md, "MAP26: barrels where a shot through a door reaches them"): each cluster shot
+//     through its door from 200 in front of the other end (the chain, its neighbours hurt, nobody hurt across the
+//     door), and views of it (tools/smoke_MAP26_12.cfg). In every mode, at the load: barrelsOnlyInTheClusters.
 class Map26Test : EightTest
 {
 	const AX = 624; const AY = -400;          // Underhalls' offset
@@ -437,8 +440,9 @@ class Map26Test : EightTest
 				Vector2 p = Off(ids[k], 32);
 				Info(String.Format("line %d: %.0f wide, %.0f high, 32 in front: piece %d (%.0f,%.0f)", ids[k], l.delta.Length(), Opening(l.backsector), level.PointInSector(p).GetUDMFInt('user_piece'), p.x, p.y));
 			}
+			BarrelCensus();
 			if (mode == 1 || mode == 4 || mode == 5) Census(true);
-			else if (mode != 9 && mode != 8 && mode != 10) ClearMonsters();
+			else if (mode != 9 && mode != 8 && mode != 10 && mode != 12) ClearMonsters();
 		}
 		int pc = PieceOf(mo);
 		if (pc != lastPiece) { lastPiece = pc; pieceChangedAt = tic; }
@@ -454,8 +458,9 @@ class Map26Test : EightTest
 		else if (mode == 9) Views26(mo);
 		else if (mode == 10) Tour26(mo);
 		else if (mode == 11) CitadelWalk(mo);
+		else if (mode == 12) Barrels26(mo);
 		Drive(mo);
-		if (mode != 1 && mode != 9 && mode != 10 && mode != 11 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		if (mode != 1 && mode != 9 && mode != 10 && mode != 11 && mode != 12 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=1: the way through ================================================================================
@@ -1902,6 +1907,160 @@ class Map26Test : EightTest
 		Look26(mo, 15, NX + 190, NY + 50, 75, 0, "the night room's east half: the rusted TEAL leaf in frame 109, the brass frame to its right");
 		Look26(mo, 16, NX + 224, NY - 150, 90, 0, "The Citadel's forecourt: id's three bars, the night room's east half through them");
 		if (tic == 20 + 70 * 17 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+	}
+
+	// === MODE=12 and the load check: the barrels (map_anydoor.py, BARRELS) ======================================
+	// A cluster stands in front of an opening, where a level shot fired through the door at the other end comes out;
+	// id's own barrel in Underhalls stays. Per cluster: the opening, the line the player shoots from (the other end of
+	// its door: a doorway's), the lowest skill it stands on (the editor's 1 to 5), how many barrels, and their x, y
+	// (the first is the one shot).
+	static const int BARREL_OPENING[] = { 151 };
+	static const int BARREL_FROM[] = { 251 };
+	static const int BARREL_LEAST[] = { 1 };
+	static const int BARREL_N[] = { 3 };
+	static const double BARREL_XY[] = { 3072, 1840, 3128, 1880, 3096, 1928 };
+	const ID_BARREL_X = 1616; const ID_BARREL_Y = 496;     // id's own, in Underhalls
+	int SkillNow() { return G_SkillPropertyInt(SKILLP_ACSReturn) + 1; }      // as the editor's skill1..skill5 (Resident: 3)
+	int BarrelFirst(int c) { int k = 0; for (int i = 0; i < c; i++) k += BARREL_N[i]; return k; }
+	Actor BarrelAt(double x, double y)
+	{
+		let it = ThinkerIterator.Create("ExplosiveBarrel");
+		Actor a;
+		while (a = Actor(it.Next())) if ((a.SpawnPoint.xy - (x, y)).Length() < 1) return a;
+		return null;
+	}
+	// at the load, in every mode: the level's barrels are id's one and those of the clusters that stand on this skill
+	void BarrelCensus()
+	{
+		int n = 0, want = 1, found = 0;
+		let it = ThinkerIterator.Create("ExplosiveBarrel");
+		while (it.Next()) n++;
+		string at = "";
+		for (int c = 0; c < BARREL_OPENING.Size(); c++)
+		{
+			if (SkillNow() < BARREL_LEAST[c]) continue;
+			for (int k = BarrelFirst(c); k < BarrelFirst(c) + BARREL_N[c]; k++)
+			{
+				want++;
+				if (BarrelAt(BARREL_XY[2 * k], BARREL_XY[2 * k + 1])) found++;
+				else at = at .. String.Format(" (%.0f,%.0f) missing", BARREL_XY[2 * k], BARREL_XY[2 * k + 1]);
+			}
+		}
+		bool ids = BarrelAt(ID_BARREL_X, ID_BARREL_Y) != null;
+		Check("barrelsOnlyInTheClusters", n == want && found == want - 1 && ids,
+			String.Format("%d barrels in the level, %d wanted on skill %d (id's one %d, the clusters' %d of %d)%s", n, want, SkillNow(), ids, found, want - 1, at));
+	}
+	Array<Actor> bNear;               // the cluster's weak neighbours (within 112 of a barrel) as they stood, their health
+	Array<int> bNearHealth;
+	Array<Actor> bBarrel;
+	Array<int> bDiedAt;
+	int bShotAt, bHealth0;
+	// weak: 150 hp or less (map_anydoor.py, WEAK)
+	static bool Weak(Actor a) { return a is "ZombieMan" || a is "ShotgunGuy" || a is "ChaingunGuy" || a is "WolfensteinSS" || a is "DoomImp" || a is "Demon"; }
+	void BarrelShot(Actor mo, int c)
+	{
+		string name = "cluster" .. (c + 1);
+		int far = BARREL_OPENING[c], near = BARREL_FROM[c];
+		if (At())
+		{
+			bNear.Clear(); bNearHealth.Clear(); bBarrel.Clear(); bDiedAt.Clear();
+			for (int k = BarrelFirst(c); k < BarrelFirst(c) + BARREL_N[c]; k++) { bBarrel.Push(BarrelAt(BARREL_XY[2 * k], BARREL_XY[2 * k + 1])); bDiedAt.Push(0); }
+			PoseAt(mo, near, 200);
+			Vector2 mouth = Mouth(near);
+			Array<Actor> inLine;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next()))
+			{
+				if (!a.bIsMonster || a.health <= 0) continue;
+				bool by = false;
+				for (int i = 0; i < bBarrel.Size(); i++) if (bBarrel[i] && (a.pos.xy - bBarrel[i].pos.xy).Length() <= 112) by = true;
+				if (by && Weak(a)) { bNear.Push(a); bNearHealth.Push(a.health); }
+				a.speed = 0;         // what the shot wakes walks nowhere: the run the same every time
+				// the shooter's own side: nothing between him and the door (a monster there would take the shot)
+				Vector2 d = mouth - mo.pos.xy, q = a.pos.xy - mo.pos.xy;
+				double t = clamp((q dot d) / (d dot d), 0, 1);
+				if (PieceOf(a) == PieceOf(mo) && (q - d * t).Length() < a.radius + 24) inLine.Push(a);
+			}
+			for (int i = 0; i < inLine.Size(); i++) { Info(String.Format("%s: out of the shooter's line: %s %s", name, inLine[i].GetClassName(), Where(inLine[i]))); Remove(inLine[i]); }
+			mo.player.cheats &= ~CF_GODMODE;      // (god mode keeps damage from being counted)
+			mo.player.cheats |= CF_NOTARGET;
+			bHealth0 = mo.health;
+			string nb = "";
+			for (int i = 0; i < bNear.Size(); i++) nb = nb .. String.Format(" %s(%.0f,%.0f) %d", bNear[i].GetClassName(), bNear[i].pos.x, bNear[i].pos.y, bNearHealth[i]);
+			Info(String.Format("%s: %d barrels before %d (skill %d); the player 200 in front of %d: %s; weak neighbours %d:%s", name, bBarrel.Size(), far, SkillNow(), near, Where(mo), bNear.Size(), nb));
+		}
+		// one level shot (as a player aims through a door: autoaim does not see through it) at the first barrel's image
+		if (At())
+		{
+			Actor b = bBarrel[0];
+			Vector2 bp = b ? b.pos.xy : (BARREL_XY[2 * BarrelFirst(c)], BARREL_XY[2 * BarrelFirst(c) + 1]);
+			double a = AimThrough(mo, near, far, bp);
+			mo.angle = a;
+			mo.pitch = 0;
+			Actor puff = mo.LineAttack(a, 8192, 0, 100, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+			bShotAt = tic;
+			Info(String.Format("%s: a level shot at %.1f from z %.1f; its puff %s; the first barrel %s", name, a, mo.pos.z, puff ? Where(puff) : "none", b ? Where(b) : "gone"));
+		}
+		if (Seg(70))
+		{
+			for (int i = 0; i < bBarrel.Size(); i++) if (!bDiedAt[i] && (!bBarrel[i] || bBarrel[i].health <= 0)) bDiedAt[i] = tic;
+			// what the blast hurt turns on its source, the player: kept off him (across the door or not)
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.target == mo) a.target = null;
+			if (tt == 69)
+			{
+				string died = "";
+				bool all = true;
+				for (int i = 0; i < bBarrel.Size(); i++) { died = died .. String.Format(" %d", bDiedAt[i] ? bDiedAt[i] - bShotAt : -1); if (!bDiedAt[i]) all = false; }
+				Check(name .. "BarrelSetOffThroughTheDoor", bDiedAt[0] > 0, String.Format("each barrel went at (tics after the shot)%s", died));
+				Check(name .. "ChainWentOff", all, String.Format("each barrel went at (tics after the shot)%s", died));
+				int hurtN = 0;
+				string hs = "";
+				for (int i = 0; i < bNear.Size(); i++)
+				{
+					int now = bNear[i] ? bNear[i].health : 0;
+					if (now < bNearHealth[i]) hurtN++;
+					hs = hs .. String.Format(" %d->%d", bNearHealth[i], now);
+				}
+				Check(name .. "HurtItsNeighbours", hurtN >= 2, String.Format("%d of %d weak neighbours hurt:%s", hurtN, bNear.Size(), hs));
+				Check(name .. "NobodyHurtAcrossTheDoor", DamageTo(mo) == 0 && mo.health == bHealth0, String.Format("the player %d (was %d): %s", mo.health, bHealth0, Hits(mo)));
+				mo.player.cheats |= CF_GODMODE;
+			}
+		}
+	}
+	// k in front of line id (in its room), facing p
+	void ViewFrom(Actor mo, int n, int id, double k, Vector2 p, string what)
+	{
+		if (tic != 20 + 70 * n) return;
+		Vector2 o = Off(id, k);
+		Pose(mo, o.x, o.y, VectorAngle(p.x - o.x, p.y - o.y));
+		Info(String.Format("view %d: %s; %s", n + 1, what, Where(mo)));
+	}
+	// views before (tools/smoke_MAP26_12.cfg: screenshots at about 120, 190, 260; none in the first 90 tics, which a
+	// slow load eats), each cluster's shot from tic 300 (a screenshot about 30 tics after the first shot, from where it
+	// was fired), views after (about 470, 540)
+	void Barrels26(Actor mo)
+	{
+		Vector2 c1 = (BARREL_XY[2], BARREL_XY[3]);
+		// the monsters stay where they stand and leave the player alone all along (one who sees him through a door
+		// would fire at him, and a fireball that hits a barrel pushes it): the run the same every time
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster) { if (tic == 2) a.speed = 0; if (a.target == mo) a.target = null; }
+		ViewAt(mo, 1, WAYOUT, 200, 0, 0, "O: 200 in front of the first doorway's far end (251): through it the pit, the barrels among the imps");
+		ViewFrom(mo, 2, WAYIN, 40, c1, "SE: in the pit, just through the doorway (151): the cluster ahead among the imps");
+		if (tic == 20 + 70 * 3) { Pose(mo, 3300, 1984, 180); Info(String.Format("view 4: SE: the cluster from the pit's east side, looking west (standing, clear of walls and imps); %s", Where(mo))); }
+		if (Seg(298)) {}
+		for (int c = 0; c < BARREL_OPENING.Size(); c++)
+		{
+			if (SkillNow() < BARREL_LEAST[c]) { if (At()) Info(String.Format("cluster%d: not on skill %d", c + 1, SkillNow())); continue; }
+			BarrelShot(mo, c);
+		}
+		ViewAt(mo, 6, WAYOUT, 200, 0, 0, "O: after the shot, from where it was fired: through the doorway the pit, the barrels gone");
+		ViewFrom(mo, 7, WAYIN, 40, c1, "SE: after the shot, in the pit at the doorway: where the cluster stood, the imps it hurt");
+		if (tic == 20 + 70 * 8) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=11: The Citadel on foot, the alcove to the courtyard, with no key ===================================
