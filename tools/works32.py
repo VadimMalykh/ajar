@@ -22,13 +22,19 @@ few walls into pieces so that a piece can wear its own picture, and puts
 things that are carriers of light or mark the rooms (src/zscript/works.zs,
 which also answers the game: the press, a room done, the plate line).
 
+The roof beams over room 3's hall and room 4's range are the level's own
+sectors (map_secret2 BEAMS3, BEAMS4, marked d_beam): to the look each is
+the room round it, its walls hung from the room's ceiling and in line with
+the room's, so that no lamp, glow or sign moves for them. Only the ceiling
+differs: the steel plate, not the sky, and its long faces are a girder.
+
   dress(g)  dresses the module g (map_secret2) and returns its SIGNS, the
             signs gfx_works.make draws. Prints how many lamps each room got.
 """
 import math
 import sys
 
-from gfx_works import CODE, HEIGHTS, STRIP
+from gfx_works import CODE, GIRDER, HEIGHTS, STRIP
 
 ROOM_T = 20081          # AjarWorksRoom: a rectangle of a room (args: room, half width, half height); marks the look
 SPOT_T = 20080          # AjarWorksSpot: a light (args: kind, room, radius, strength in hundredths)
@@ -108,11 +114,20 @@ def dress(g):
     lobby3 = [si for si in INFO if box(si) == (4744, 64, 5000, 320)]
     lobby4 = [si for si in INFO if box(si) == (6872, 32, 7200, 320)]
 
+    def beam(si):
+        """A roof beam (map_secret2 BEAMS3, BEAMS4): the ceiling of the room it hangs in, else 0."""
+        return S[si].get("d_beam") or 0
+
+    def top(si):
+        """The ceiling a sector's walls are hung from: a roof beam's is the room's over it (its walls are the
+        room's, drawn in line with the room's); every other sector's its own."""
+        return beam(si) or S[si]["ceil"]
+
     def height(si):
         s = S[si]
         if INFO[si]["room"] == 3 and s["id"] == g.WING3TAG and s["ceil"] == g.WC and 0 < s["floor"] < g.WF:
             return g.WC - g.HY                          # the stairs: the landing's wall
-        return s["ceil"] - s["floor"]
+        return top(si) - s["floor"]
 
     for si, info in INFO.items():
         s, k, role = S[si], info["room"], info["role"]
@@ -132,9 +147,10 @@ def dress(g):
             s["raw"] = dict(s["raw"], xpanningfloor=float((-g.HX) % 2048), ypanningfloor=float(g.WY % 512))
         else:
             s["ftex"] = "AJZFT"
-        sky = ((k == 2 and s["floor"] == g.PITF and role == "room")
-               or (k == 3 and role in ("room", "slab") and s["ceil"] == g.HY + 320 and y < g.PY)
-               or (k == 4 and role in ("room", "slab") and g.RX <= x <= g.RX + g.RW and 0 <= y <= g.RY + g.RL))
+        sky = not beam(si) and ((k == 2 and s["floor"] == g.PITF and role == "room")
+                                or (k == 3 and role in ("room", "slab") and s["ceil"] == g.HY + 320 and y < g.PY)
+                                or (k == 4 and role in ("room", "slab") and g.RX <= x <= g.RX + g.RW
+                                    and 0 <= y <= g.RY + g.RL))         # (a roof beam: the ceiling's steel plate)
         if role != "chamber":
             s["ctex"] = "F_SKY1" if sky else "AJZKP"
         s["color"] = None
@@ -243,7 +259,7 @@ def dress(g):
         done, pt = 0, start
         while done < want:
             w = wall_of(pt, (pt[0] + d[0], pt[1] + d[1]))
-            if not w or S[w[0]]["floor"] != S[si]["floor"] or S[w[0]]["ceil"] != S[si]["ceil"] \
+            if not w or S[w[0]]["floor"] != S[si]["floor"] or top(w[0]) != top(si) \
                     or INFO[w[0]]["role"] not in ("room", "chamber", "box"):
                 break
             s_i, a, b = w
@@ -395,7 +411,7 @@ def dress(g):
             continue
         s = S[si]
         h = height(si)
-        if h != s["ceil"] - s["floor"] or h <= 96:
+        if h != top(si) - s["floor"] or h <= 96:       # (a roof beam's end is part of the room's wall)
             continue
         p = m.polys[si]
         for a, b in zip(p, p[1:] + p[:1]):
@@ -442,7 +458,7 @@ def dress(g):
                     on_it = [pt for pt in run if pt[1] > x and pt[0] < x + 128]
                     whole = (on_it and on_it[0][0] <= x and on_it[-1][1] >= x + 128
                              and all(p1[1] == p2[0] for p1, p2 in zip(on_it, on_it[1:]))
-                             and len({(S[pt[2]]["floor"], S[pt[2]]["ceil"], INFO[pt[2]]["role"]) for pt in on_it}) == 1)
+                             and len({(S[pt[2]]["floor"], top(pt[2]), INFO[pt[2]]["role"]) for pt in on_it}) == 1)
                     if not whole:
                         WHY.append((run[0][2], at(ax, where, x), at(ax, where, x + 128), centre_pt,
                                     f"not whole on the run {at(ax, where, w0)}..{at(ax, where, w1)}"))
@@ -547,6 +563,8 @@ def dress(g):
             key = frozenset((a, b))
             if key in OFFS:
                 front.update(OFFS[key])
+            if beam(si) and not ld.get("dontpegbottom"):   # a roof beam's end: the room's wall, in line with it
+                front["offsety_mid"] = front.get("offsety_mid", 0.0) + beam(si) - S[si]["ceil"]
             return
         back = sides[ld["sideback"]]
         for sd, s_i, o_i, p, q in ((front, si, other, a, b), (back, other, si, b, a)):
@@ -554,7 +572,8 @@ def dress(g):
                 continue
             s, o = S[s_i], S[o_i]
             if given["upper"] is None and s["ceil"] > o["ceil"] and replace_upper(o_i):
-                sd["texturetop"] = s["wall"]
+                # a roof beam's long face, seen from the room round it: the girder (gfx_works.GIRDER)
+                sd["texturetop"] = GIRDER[beam(o_i) - o["ceil"]] if beam(o_i) and not beam(s_i) else s["wall"]
                 align(sd, "top", p, q)
                 ld["dontpegtop"] = True
             if given["lower"] is None and s["floor"] < o["floor"] and replace_lower(o_i):
@@ -563,6 +582,16 @@ def dress(g):
                 ld["dontpegbottom"] = True
             if sd.get("texturetop") in DOOR_TEX and s["ceil"] > o["ceil"]:
                 door_off(sd, "top", p, q)
+        # a roof beam's end over an opening (the lintel over the press's mouth, a glass): what is hung from the
+        # ceiling is hung from the room's, so that the wall runs on in line with the room's either side of it
+        for sd, s_i, o_i in ((front, si, other), (back, other, si)):
+            d = beam(s_i) and beam(s_i) - S[s_i]["ceil"]
+            if not d:
+                continue
+            if ld.get("dontpegtop") and S[s_i]["ceil"] > S[o_i]["ceil"] and sd.get("texturetop"):
+                sd["offsety_top"] = sd.get("offsety_top", 0.0) + d
+            if ld.get("dontpegbottom") and S[s_i]["floor"] < S[o_i]["floor"] and sd.get("texturebottom"):
+                sd["offsety_bottom"] = sd.get("offsety_bottom", 0.0) + d
 
     m.line_hook = hook
     return SIGNS

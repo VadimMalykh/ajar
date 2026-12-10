@@ -93,6 +93,50 @@ class AjarHopper : Actor
 
 	bool Delivering() { return pulled && !storesDoneAt; }
 
+	// What a delivered monster drops when the press kills it (PLAN.md, "Four small owed items", 2026-12-09): the
+	// sergeant's shotgun. Doom tosses a drop aside, and in about 1 run of 4 it came down over a curb of the press
+	// hall's belt and stayed there. So once one of the stores dies under the press or in its hatch, what it drops in
+	// the next WATCH tics is set down on the belt's middle (the press's y) at the x where it died, at rest: it rides
+	// to the bay with the rest. Only the stores' monsters, only under the press: every other drop is Doom's.
+	const WATCH = 70;
+	Array<Actor> dead;             // the stores' monsters that died, while their drop is watched for
+	Array<int> deadAt;
+	Array<double> deadX;           // where each died, if under the press (else -1: its drop is left as Doom leaves it)
+	Array<Actor> setDown;          // what was set down on the belt (once each)
+
+	void MindTheDrops()
+	{
+		AjarBeltPress press = AjarBeltPress.Find();
+		if (!press) return;
+		for (int k = 0; k < delivered.Size(); k++)
+		{
+			Actor a = delivered[k];
+			if (!a || !a.bIsMonster || a.health > 0 || dead.Find(a) < dead.Size()) continue;
+			dead.Push(a); deadAt.Push(level.maptime);
+			bool under = abs(a.pos.x - press.pos.x) < 96 && abs(a.pos.y - press.pos.y) < 48;
+			deadX.Push(under ? a.pos.x : -1);
+		}
+		for (int k = 0; k < dead.Size(); k++)
+		{
+			Actor a = dead[k];
+			if (!a || deadX[k] < 0 || level.maptime - deadAt[k] > WATCH) continue;
+			let it = BlockThingsIterator.CreateFromPos(a.pos.x, a.pos.y, a.pos.z, 128, 96, false);
+			while (it.Next())
+			{
+				let g = Inventory(it.thing);
+				// (the stores' own supplies count as dropped too, being spawned in play: not theirs to move)
+				if (!g || !g.bDropped || g.Owner || setDown.Find(g) < setDown.Size() || delivered.Find(g) < delivered.Size()) continue;
+				Vector2 at = (deadX[k], press.pos.y);
+				Sector s = level.PointInSector(at);
+				g.SetOrigin((at, s.floorplane.ZatPoint(at)), false);
+				g.vel = (0, 0, 0);
+				setDown.Push(g);
+				if (Testing()) Console.Printf("AJARTEST info the press killed a %s: its %s set down on the belt's middle at (%.1f,%.1f,%.1f) t=%d",
+					a.GetClassName(), g.GetClassName(), g.pos.x, g.pos.y, g.pos.z, level.maptime);
+			}
+		}
+	}
+
 	void Deliver()
 	{
 		if (dropped >= STORES.Size())
@@ -124,6 +168,7 @@ class AjarHopper : Actor
 	{
 		if (crate && crate.bDestroyed) crate = null;
 		if (Delivering()) Deliver();
+		if (pulled) MindTheDrops();
 		if (!crate)
 		{
 			if (paused || Delivering()) return;

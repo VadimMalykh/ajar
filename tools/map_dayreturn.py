@@ -1200,6 +1200,13 @@ if (os.environ.get("AJAR_TOWN") or TOWN_DEFAULT).strip() != "0":
     TOWN = look22.setting(TOWN_DEFAULT)
     look22.apply(sys.modules[__name__], TOWN)
 
+# The stop's post NOW (PLAN.md, "Four small owed items", 2026-12-09): MAP10's, forty years on, its clock stopped at a
+# quarter to twelve (AjarTownStand args[0] 4, MAP10's frame D), at MAP10's spot (208, -232): the spot where THEN has
+# its post with the clock going (look22.SPOTS, there shifted by OFF). After every other thing, as MAP10's: a picture,
+# not solid, no tid, nothing stops at it. Only with MAP10's look, whose picture it is.
+if ten.LOOK:
+    m.thing(*ten.STAND_AT, ten.STAND_T, angle=0, args=(4,))
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["budget"]:

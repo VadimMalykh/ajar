@@ -2,8 +2,8 @@
 // shop: tools/map_hinges8.py, PLAN.md, "MAP08: the blank door in the fitting shop").
 // The tests: blanktest.zs (MAP=BLANK MODE=n tools/smoke.sh).
 //
-// A blank door is an AjarDoor with args[1] BLANK1 (14, "BLANK I") or BLANK2 (15, "BLANK II"): an unpainted door, the
-// numeral chalked on its leaf. It has no far side (args[0] 0) until it is cut:
+// A blank door is an AjarDoor with args[1] BLANK1 (14, "BLANK I"), BLANK2 (15, "BLANK II") or BLANK3 (17, "BLANK III",
+// the fitter's lab and MAP29: fitter.zs): an unpainted door, the numeral chalked on its leaf. It has no far side (args[0] 0) until it is cut:
 //   B1  It leans and is picked up as any door; picked up uncut it says FIRST.
 //   B2  USE at an EMPTY plain frame F with an uncut blank in the hand cuts it there: args[0] = F's line id, for good,
 //       and the door stays in the hand (it does not hang in F). F is spent: a far side from now on, its line shut and
@@ -26,6 +26,7 @@
 // AJBLK2, a weak neutral white glow. The hooks in ajar.zs: AjarDoor.BackTex, Label, Show; AjarHandler.UseFrame (Uses),
 // TakeLeaning (FIRST), the status bar's carried door (Back); enemies.zs: the thief (Uncut, Sprite).
 // Not built for (PLAN.md, "The blank door lab", B7): maps with two or three times, a blank in a lift car, the nailer.
+// The fitter's rules (fitter.zs) cut a blank at a pattern too (CutAt), and refuse an uncut one at a bay (Uses).
 
 // The mark of a frame that paints a blank cut there (B5): args[0] the frame's line id, args[1] the colour.
 class AjarBlankPaint : Actor
@@ -47,6 +48,7 @@ class AjarBlankPaint : Actor
 class AjarSpentFrame : Actor
 {
 	AjarDoor owner;            // the door whose far side it is
+	bool pattern;              // it was a fitter's pattern (fitter.zs), not a frame
 	int bornAt;                // the tic it was made: the USE that made it does not reach it as well
 	int says;                  // (the tests) how many times it has said so
 
@@ -81,6 +83,8 @@ class AjarBlankLook : Actor
 		AJBJ A -1;
 		AJBL A -1;
 		AJBM A -1;
+		AJBQ A -1;
+		AJBZ A -1;
 		Stop;
 	}
 }
@@ -89,27 +93,28 @@ class AjarBlank play
 {
 	const BLANK1 = 14;         // AjarDoor args[1]: BLANK I
 	const BLANK2 = 15;         // ... BLANK II
+	const BLANK3 = 17;         // ... BLANK III (the fitter's lab, MAP29; 16 is the hatch door)
 	const GLOW = 0xD8D8D0;     // a weak neutral white
 	const GLOW_R = 48;
 	const FIRST = "A BLANK door: nobody has painted it yet.\nThe first frame it hangs in is where it opens onto, for good.";
 	const TAKES_EMPTY = "A BLANK door takes an empty frame for its first.";
 	const WILL_NOT = "A BLANK door will not take this frame.";
 
-	clearscope static bool IsBlank(AjarDoor d) { return d && (d.args[1] == BLANK1 || d.args[1] == BLANK2); }
+	clearscope static bool IsBlank(AjarDoor d) { return d && (d.args[1] == BLANK1 || d.args[1] == BLANK2 || d.args[1] == BLANK3); }
 	clearscope static bool Uncut(AjarDoor d) { return IsBlank(d) && !d.args[0]; }
-	clearscope static int Num(AjarDoor d) { return d && d.args[1] == BLANK2 ? 2 : 1; }
-	// "BLANK I", "BLANK II"; in a level with one blank door alone, "BLANK" (MAP08)
+	clearscope static int Num(AjarDoor d) { return d && d.args[1] == BLANK3 ? 3 : d && d.args[1] == BLANK2 ? 2 : 1; }
+	// "BLANK I", "BLANK II", "BLANK III"; in a level with one blank door alone, "BLANK" (MAP08)
 	clearscope static string Name(AjarDoor d)
 	{
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (h && h.blanks == 1) return "BLANK";
-		return Num(d) == 2 ? "BLANK II" : "BLANK I";
+		return Num(d) == 3 ? "BLANK III" : Num(d) == 2 ? "BLANK II" : "BLANK I";
 	}
 	clearscope static string Back(AjarDoor d) { return String.Format("AJBLK%d", Num(d)); }
 	static int Sprite(AjarDoor d)
 	{
-		static const name spr[] = { 'AJBI', 'AJBJ', 'AJBL', 'AJBM' };
-		return Actor.GetSpriteIndex(spr[Num(d) - 1 + (d.nailer ? 2 : 0)]);
+		static const name spr[] = { 'AJBI', 'AJBJ', 'AJBQ', 'AJBL', 'AJBM', 'AJBZ' };
+		return Actor.GetSpriteIndex(spr[Num(d) - 1 + (d.nailer ? 3 : 0)]);
 	}
 	static string SpentWords(AjarDoor d)
 	{
@@ -147,7 +152,8 @@ class AjarBlank play
 	{
 		AjarDoor d = h.carried;
 		if (!Uncut(d)) return false;
-		if (f.door) h.Say(TAKES_EMPTY);
+		if (AjarFitter.IsBay(f)) h.Say(AjarFitter.NOT_IN_A_BAY);     // a bay: no blank is cut there (fitter.zs)
+		else if (f.door) h.Say(TAKES_EMPTY);
 		else if (!Plain(h, f)) h.Say(WILL_NOT);
 		else Cut(h, d, f, user);
 		return true;
@@ -156,24 +162,32 @@ class AjarBlank play
 	// B2: f becomes d's far side for good, and d stays in the hand.
 	static void Cut(AjarHandler h, AjarDoor d, AjarFrame f, Actor user)
 	{
-		int id = f.args[0];
+		CutAt(h, d, f, f.args[0], PaintOf(f.args[0]), user, false);
+	}
+
+	// ... and at a frame or a fitter's pattern (fitter.zs): `mark` (the frame, the pattern) gives way to a spent frame
+	// with its tid; `colour` the paint the blank takes (0: none)
+	static void CutAt(AjarHandler h, AjarDoor d, Actor mark, int id, int colour, Actor user, bool pattern)
+	{
 		string was = d.Label();
-		int colour = PaintOf(id);
 		d.args[0] = id;
 		if (colour) d.args[1] = colour;                 // B5: from now on the door of that colour
 		h.Link(id, 0, d.BackTex());                      // a far side that nothing is open onto: shut, the door's back
-		let s = AjarSpentFrame(Actor.Spawn("AjarSpentFrame", f.pos));
+		let s = AjarSpentFrame(Actor.Spawn("AjarSpentFrame", mark.pos));
 		if (s)
 		{
 			s.owner = d;
 			s.bornAt = level.maptime;
-			s.angle = f.angle;
+			s.angle = mark.angle;
 			s.args[0] = id;
-			s.ChangeTid(f.tid);
+			s.pattern = pattern;
+			s.ChangeTid(mark.tid);
 		}
-		f.Destroy();
+		mark.Destroy();
 		h.PlaySet(user);
-		if (colour) h.Say(String.Format("The %s door takes this frame, and its colour:\nit is the %s door now, and opens onto here for good.", was, d.Label()));
+		if (pattern && colour) h.Say(String.Format("The %s door is cut at this pattern, and takes its colour:\nit is the %s door now, and opens onto here for good.", was, d.Label()));
+		else if (pattern) h.Say(String.Format("The %s door is cut at this pattern, for good.\nHung in any frame, it opens onto here.", was));
+		else if (colour) h.Say(String.Format("The %s door takes this frame, and its colour:\nit is the %s door now, and opens onto here for good.", was, d.Label()));
 		else h.Say(String.Format("The %s door takes this frame for its far side, for good.\nHung in any other frame, it opens onto here.", was));
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info blank cut: %s at %d, now %s (args %d %d)", was, id, d.Label(), d.args[0], d.args[1]);
 	}
