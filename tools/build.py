@@ -203,11 +203,32 @@ else:
     import time
     with open(kept26_at, "w") as f:
         json.dump(dict(key=key26, lines=lines26, when=time.strftime("%Y-%m-%d %H:%M")), f)
-# MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py, Refueling Base's house;
-# its check alone takes about ten seconds, the design report's layouts the rest of the two minutes) is run every
-# time, also with AJAR_QUICK; the build stops when a line fails (puzzle27.WANT).
+# MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py on tools/puzzle27v2.py,
+# Refueling Base's house) stops the build when a line fails (puzzle27.WANT). It takes seven minutes under CPython, two
+# under PyPy: its lines are kept (build/puzzle27.json, not in git) beside the SHA-1 of the two files and printed from
+# there while neither changes (2026-12-10). Unlike MAP26's, it is run even with AJAR_QUICK when none are kept for them.
 import puzzle27
-print("\n".join(puzzle27.build_lines()))
+import puzzle27v2
+kept27_at = os.path.join(root, "build", "puzzle27.json")
+key27 = hashlib.sha1()
+for f27 in (puzzle27.__file__, puzzle27v2.__file__):
+    with open(f27, "rb") as f:
+        key27.update(f.read())
+key27 = key27.hexdigest()
+try:
+    with open(kept27_at) as f:
+        kept27 = json.load(f)
+except (OSError, ValueError):
+    kept27 = {}
+if kept27.get("key") == key27:
+    print("\n".join(kept27["lines"]))
+    print(f"    (MAP27's model: kept lines, tools/puzzle27.py and puzzle27v2.py unchanged since {kept27.get('when', '?')})")
+else:
+    lines27 = puzzle27.build_lines()            # (SystemExit when a line fails: nothing kept)
+    print("\n".join(lines27))
+    import time
+    with open(kept27_at, "w") as f:
+        json.dump(dict(key=key27, lines=lines27, when=time.strftime("%Y-%m-%d %H:%M")), f)
 
 # AJAR_OUT=build/mine.pk3 ./build.sh: another file, so that two sessions building at once do not write over each other
 out = os.path.join(root, os.environ.get("AJAR_OUT") or os.path.join("build", "ajar.pk3"))

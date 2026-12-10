@@ -1,0 +1,8 @@
+# The build's image (build.sh: tools/build.py and tools/classic.py): PyPy, three times as fast as CPython on these
+# pure-Python tools and giving the same package byte for byte (tools/pkgdiff.py; PLAN.md, "The build under PyPy").
+# libsndfile1: tools/sfx.py writes the door sounds through it (ctypes). Pinned; a change here gets a new image name in
+# build.sh (ajar-build:N), so that an image built from an older version of this file is never taken for this one.
+FROM pypy:3.11-8.0.1-slim-trixie
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /work
