@@ -176,7 +176,10 @@ that map, in a part added for it where that keeps the old proof whole.
   hurts its firer's own kind too**. Blame stays Doom's (Claude's decision, not read by him: "nobody's" would have
   stopped the BFG's spray, the shootable targets, a monster turning on him, and infighting through every door).
   The lab's own rule and its lever go (rule N merged 2026-12-10). **He played the lab** (Vadim, 2026-12-10:
-  "Return wall - works."). **Owed still:** the design to him, MAP11 or MAP12; then that map's new version.
+  "Return wall - works."). **The design is proposed** (2026-12-10, Claude's, told to him, not yet answered: "The
+  return wall in MAP11: the control booth", at the end): the test hall's desk a glass booth he is sealed into, the
+  institute's own pair hung side by side out of reach, his only line of fire. **Owed still:** his word on it; a trial
+  of the booth in the lab; then MAP11's new version.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
   between them, and the choice is put to him with the lab's result.
@@ -686,6 +689,12 @@ builds it:
   at the station; fight 2, 14, when VIOLET is first taken off the bus); that the company comes in a flash on a night
   that was peaceful until then; that the brass frame lets him out while some of them still live (no guard on the way
   out, as in the first version).
+- **The third version** (Vadim, 2026-12-10: "still too short way from the start area to depot", "time door -> yellow
+  door -> left time door is too short and simple", "exit is still too simple. Could we make it bigger and add
+  puzzles?"): three additions, **being built** (tasks `map28-cellar`, `map28-store`, `map28-lines`): the goods cellar
+  on the low road (the time door rides the porters' hoist; a fight NOW), the leaf store in the fitters' shop (PINK,
+  a shutter with its chain inside: 14 moves for 3), line 2 to the theatre at the exit (18 moves for 9, a third stop).
+  The design: "MAP28: the third version: the goods cellar, the leaf store, line 2", at the end.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
@@ -51536,6 +51545,138 @@ own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four strea
 
 After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
 itself; "Owed", the return wall, has what comes next.
+
+## MAP28: the third version: the goods cellar, the leaf store, line 2 (2026-12-10, Claude on Fable; the design; nothing built)
+
+**Vadim**, 2026-12-10, playing main's MAP28 (the second version with "The last bus" by the clock): "map28 - still too
+short way from the start area to depot. Can we add something there. Also time door -> yellow door -> left time door is
+too short and simple, could something be there too?" and, a little later: "Also exit is still too simple. Could we make
+it bigger and add puzzles?"
+
+Three additions, one per place he named. Each was run as a small search before this was written (throwaway models in
+the session's scratch; the level's own model, `tools/puzzle28.py`, is extended by the builders and is the proof).
+What the level's first model taught holds for all three: **the clocked door may rest only in his hands, in a frame
+that has a twin at the other time, or on the yard's stand**, and every new frame is chosen so that the yard is still
+entered only with the clocked door in his hands.
+
+### 1. The middle: the goods cellar on the low road (the time door in a frame that travels)
+
+The brainstorm's 7, placed in this level on 2026-12-06 and left out of the first outline ("frames cannot move sideways;
+the lift's car is the only moving frame"). The game has the frame in a lift car since MAP14 (`lift.zs`).
+
+- **Where**: on the low road's north leg (x 1056..1152, y 2448..3568), about its middle; the cellar in the free rock
+  beside it (x 432..1040 or x 1168..1424, y 2608..3440, the builder's lay-out). At both times.
+- **THEN**: a gate across the low road, "Locked for the night." West of it the porters' **goods hoist**: a cage too
+  small to stand in, with one frame in it (plain: a twin NOW), a call button on the landing. The car's home is the
+  **cellar** under the road (road -128, cellar about -256); called up, it stands at the landing for some seconds and
+  goes home by itself ("GOODS HOIST. RETURNS TO THE CELLAR."). THEN nobody walks from the landing to the cellar: there
+  is no stair, and the hoist is not ridden. The cellar's goods ramp comes up into the low road **east** of the gate.
+- **NOW**: a sealed pocket of the hill (the tunnel is fallen at both ends, as MAP07's rock and the depot's plain wall
+  say): the landing's floor has gone down into the cellar, and the fall is a slope a man walks down, a door in his
+  hands or not. The hoist's wreck stands where the car stood THEN at that moment: the bridge's rule ("NOW's deck goes
+  down with THEN's"). Company NOW in the cellar. The ramp NOW is choked.
+- **The way**: he calls the car, hangs the clocked door in it, and steps through before it leaves (or lets it go once
+  and sees his door ride down to where he cannot follow, and calls it back). NOW the wreck sinks away behind him with
+  the open leaf in it; he goes down the fall through the cellar's company and finds the leaf at the bottom: through
+  it he is THEN in the cellar, east of the gate. The door down, up the ramp, on to the depot.
+- **Why nothing is lost**: the car always goes home, and NOW every place of the pocket leads down to the cellar.
+  West of the gate is not come back to THEN (nothing of the level is left there: the model's claim, to be run again).
+  The drop and the squeeze stair at the depot's end stay as they are: no door comes back up to the car's frame, so
+  the back lane still has one frame (mend C).
+
+### 2. The fitters' shop: the leaf store (3 moves become 14)
+
+As built: the clocked door in F from NOW, YELLOW swapped in for it, the yard, the stand. New, THEN:
+
+- The shop's east end is **the leaf store**, behind a partition with a wide **roller shutter** whose chain is on the
+  store's side (from the shop: "Its chain is on the other side."). YELLOW leans in the store, where it leans now.
+- **PINK**, the store's own door (PINK's far side has been a store since MAP03), leans in the shop; its far side is in
+  the store. In the store **one frame that takes PINK alone** (THEN alone, no twin: it refuses the clocked door by the
+  rule, and YELLOW by its plate).
+- F is still the shop's one frame for any door.
+- **The way** (the search: 14 moves, one ending, the clocked door on the stand, no lost state; without the store's
+  frame, without the shutter's chain, without PINK: no way; with the store's frame in the shop instead: 9 moves and
+  nothing to think about): PINK swapped into F for the clocked door; through PINK into the store, the clocked door in
+  his hands, so YELLOW cannot be taken; the chain; back; the clocked door into F for PINK (the leak open from here
+  on, while he works); PINK into the store's own frame; YELLOW out; YELLOW into F for the clocked door; the yard; the
+  stand; the wicket.
+- **The last leak**: when YELLOW is taken, a second company comes to the ruin NOW and finds the leaf (the clocked
+  door hangs in F at that moment by necessity). The wicket's rule is as it is.
+- PINK can be carried NOW through F, so its far side NOW exists: a choked end of the ruin, as YELLOW's.
+
+### 3. The exit: line 2 to the theatre (9 moves become 18)
+
+As built: VIOLET on door 4 (N4, 23.30-4.30), line 5 to the station (4.00-23.10), GREEN leaning on the far platform,
+GREEN swapped into door 4, VIOLET into the brass frame. New:
+
+- **Line 2, ТЕАТР, 6.00-22.30**, as the timetable has listed it since the second version: the bus's door 2 on the
+  stop's clock, a fixed doorway to **the theatre by night** (a third stop; MAP03's, lifted as the station is, if its
+  look THEN can be had; else a small place in the town's look: the builder's finding).
+- **GREEN is not at the station.** It hangs from the start in a frame in a closed room at the theatre (the property
+  store); its far side is in the line office, as now. From the office he walks through that far side into the closed
+  room at any hour. Taking GREEN down there cuts the way back; the room's door opens from inside, into the theatre,
+  and the theatre is left only by line 2 while it runs.
+- **A frame at the station**, by line 5's mouth (THEN alone).
+- The clock's round: 23.45, 4.00 (line 5 opens), 4.30 (N4 shuts), 6.00 (line 2 opens), 22.30 (line 2 shuts), 23.10
+  (line 5 shuts), 23.30 (N4 opens).
+- **The way** (the search: 18 moves, no lost state of 459; without the station's frame, line 2, line 5, the room's
+  door or GREEN: no way): in by VIOLET; the clock to 4.00; out; **VIOLET off the bus and into the station's frame in
+  the half hour when both lines run**, so that the station is a way inside by day; in; the clock to 4.30 and 6.00; by
+  GREEN's far side to the theatre; the room's door; GREEN down; line 2 to the square, line 5 to the station; GREEN
+  swapped in for VIOLET; through GREEN into the office; VIOLET into the brass frame.
+- Three fights, staged: the square's when VIOLET first leaves door 4 (as built), the theatre's when GREEN is taken,
+  the station's at the swap.
+- `tools/map_return_square.py` also builds MAP29's square: MAP29's wad stays byte for byte, or its checks are run.
+
+### Building
+
+Three tasks, a builder on Opus each, joined into one merge: `map28-cellar`, `map28-store`, `map28-lines`. Each extends
+`tools/puzzle28.py` first and stops if its claims do not hold. "As built" sections follow.
+
+## The return wall in MAP11: the control booth (design, 2026-12-10; proposed to Vadim, not agreed)
+
+Owed, "New doors in maps 8 to 13", B: the return wall, "then a fight that needs it". Claude's (Fable's) design after
+the lab and after his play of it (Vadim, 2026-12-10: "Return wall - works."). Nothing of it is built or tried.
+
+**What the lab leaves to build on.** In an open room the wall is no weapon: what comes back flies parallel to what
+went in, 38 to 144 aside, through the place the player has just left (it hit him 0 to 22 times a minute, the company
+0 to 2). A firer is hit by its own shot only if it is wide and the shot went in within some 13 of the pier (reckoned
+from N2: the shot passes its firer at twice its distance from the point midway). So "the monsters shoot
+themselves" cannot carry a fight. What is exact and his own: **what he sees in one leaf is the room behind him, seen
+from the wall, and what he sees there he can shoot there** (sight and shot take the same way; N1, N2).
+
+**The idea: he is shut in, and the doors are his only line of fire.** MAP11's test hall already has "the machine" and
+"the desk it was run from". The desk becomes a control booth of armoured glass (the game's pane: sight passes, bodies,
+bullets and missiles do not) with one firing slit. The slit looks across a railed test track (no body crosses it,
+his or a monster's) at the test wall, where **the institute's experiment still hangs: two ORANGE leaves side by side,
+out of everybody's reach**. Through them he sees the hall behind his own booth. The fight: the lever that opens the
+way to the night room is on the desk; pulling it seals the booth ("HALL LIVE") and lets the hall's big company in.
+They crowd the glass and cannot touch him; he cannot touch them either, but through the slit: into one leaf, out of
+the other, back into the hall. He aims at what he sees in the doors.
+
+- **Needs it:** from the booth nothing else reaches them, and the company is sized so that the open hall is not a
+  fight to choose. An emergency release on the desk opens the booth at any time (nothing can be lost, nobody is
+  shut in for good).
+- **The sting:** an arch-vile last. Its fire needs only sight, and the glass passes sight; it also raises what he
+  killed. Through the doors he can hit it from where it does not see him (Ajar's monsters never aim through a hung
+  door).
+- **Not the player's doors:** the ORANGE pair is found hung and is never in his hands, so MAP11's puzzle and its
+  proof do not change (no frame, no leaf added to the model). The TEAL pair's work is as it was.
+- **Why MAP11 and not MAP12:** MAP12's one free leaf has its twin fixed in the dispatcher's booth; MAP11 has the
+  test hall, the machine and the desk, and its outline of 2026-11-18 already named "two frames side by side (the
+  U-turn)".
+
+**Not known, to be tried before MAP11 is touched** (in the lab UTURN, as a second room): whether the engine's sight
+and the arch-vile's fire do pass the pane for a monster (the pane is not `blockeverything`, so they should: read,
+not run); whether a blast on the glass hurts him behind it (his own rocket come back; Doom's blast asks only for
+sight); how much of a hall is seen and hit from one slit through the two leaves, and what stays hidden behind the
+booth; whether a company that cannot reach him mills about into view or stands still; how long 25 or so of them
+take; whether it is a fight or a turkey shoot.
+
+**Considered and set aside:** a lane where a wide monster shoots itself (the window is some 13 wide and turns on his
+dodging); a glass cell round one of the two frames with a monster in it (that is a Pair into a sealed room, MAP11's
+rope again, not the half-turn); a target behind a pane as a secret only (the lab's booth: true to the wall, and no
+fight); a leap out of the second leaf across a gap (the half-turn keeps his speed; a traversal, not a fight).
 
 ## MAP33: the wrecks and the scorched walls (built 2026-12-10)
 
