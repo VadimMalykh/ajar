@@ -129,13 +129,15 @@ class Map28DepotTest : EventHandler
 			AjarNight.HM(clock.minute), clock.going ? "" : " stopped", AjarNight.HM(nh.HourNow(clock)), Shutter(LINE4, T), Shutter(FITTERS, T), Shutter(LINEN4, T),
 			Shutter(LINE4, 0), Shutter(FITTERS, 0), Shutter(LINEN4, 0));
 	}
-	int AliveIn(int t, double x1, double y1, double x2, double y2)
+	// (the leaf store, 2026-12-10: its time `tm`, not `t`: ZScript's names have no case, and `t` hid the shift T, so
+	// that THEN's box was NOW's shifted by 1 and nothing THEN was ever counted)
+	int AliveIn(int tm, double x1, double y1, double x2, double y2)
 	{
 		int n = 0;
-		double dy = t == AjarThen.T_THEN ? T : 0;
+		double dy = tm == AjarThen.T_THEN ? T : 0;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t && InBox(a, x1, y1 + dy, x2, y2 + dy)) n++;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == tm && InBox(a, x1, y1 + dy, x2, y2 + dy)) n++;
 		return n;
 	}
 
@@ -515,7 +517,8 @@ class Map28DepotTest : EventHandler
 			Check("pinkSwappedInto126", pink.frame == F(126) && h.carried == clocked && Dest(126) == 226, Store());
 			Next();
 		}
-		if (St() && X(mo, (1888, 2724 + T)))
+		if (St() && X(mo, (1888, 2724 + T))) Next();
+		if (St() && W(mo, (2088, 2920 + T)))      // (out of the far side's mouth, into the store)
 		{
 			Check("throughPinkIntoTheStore", InStore(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
 			Next();
@@ -572,15 +575,15 @@ class Map28DepotTest : EventHandler
 
 	// MODE 10: the store's edges, from C back in 126 with empty hands in the shop to YELLOW in hand (the ambush fought: its
 	// company kept, h.keepAmbushers, and let come through the leaf, then killed by script)
-	int amb14, aliveThen, said0;
+	int amb14, aliveThen, said0, phase, phaseAt;
 	// the living monsters at the depot (the box of nothingLivesAtTheDepotThen) at a time, killed as by a shot; how many
-	int KillIn(int t)
+	int KillIn(int tm)
 	{
 		Array<Actor> them;
-		double dy = t == AjarThen.T_THEN ? T : 0;
+		double dy = tm == AjarThen.T_THEN ? T : 0;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t && InBox(a, 1440, 1874 + dy, 3300, 3624 + dy)) them.Push(a);
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == tm && InBox(a, 1440, 1874 + dy, 3300, 3624 + dy)) them.Push(a);
 		for (int i = 0; i < them.Size(); i++) them[i].DamageMobj(null, null, 100000, 'None', DMG_FORCED);
 		return them.Size();
 	}
@@ -615,7 +618,8 @@ class Map28DepotTest : EventHandler
 			Check("pinkIn126OpensTheStore", pink.frame == F(126) && h.carried == clocked && Dest(126) == 226 && !Dest(106), Store());
 			Next();
 		}
-		if (St() && X(mo, (1888, 2724 + T)))
+		if (St() && X(mo, (1888, 2724 + T))) Next();
+		if (St() && W(mo, (2088, 2920 + T)))
 		{
 			Check("throughPinkIntoTheStoreWithTheClockedDoor", InStore(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
 			Next();
@@ -686,9 +690,10 @@ class Map28DepotTest : EventHandler
 			Check("pinkInJOpensTheStore", pink.frame == F(PINK_J) && !h.carried && Dest(PINK_J) == 226, Store());
 			Next();
 		}
-		if (St() && X(mo, (2260, 2944 + T)))
+		if (St() && X(mo, (2260, 2944 + T))) Next();
+		if (St() && W(mo, (2088, 2920 + T)))
 		{
-			Check("throughPinkInJIntoTheStoreItHangsIn", InStore(mo) && mo.pos.y < 2960 + T, Where(mo));
+			Check("throughPinkInJIntoTheStoreItHangsIn", InStore(mo), Where(mo));
 			Next();
 		}
 		if (St()) { h.keepAmbushers = true; Next(); }
@@ -714,17 +719,32 @@ class Map28DepotTest : EventHandler
 		}
 		if (St() && W(mo, (2064, 3136 + T))) Next();
 		if (St() && W(mo, (1990, 3136 + T))) Next();
-		if (St() && W(mo, (1990, 3040 + T)))
-		{
-			mo.angle = 270;
-			Next();
-		}
+		if (St() && W(mo, (1990, 2984 + T))) Next();
+		// back to F with YELLOW: in front of it, where they see him through the leaf from the ruin NOW; a while there, then
+		// off the mouth's line and out of sight through it (as aftertest.zs's monsterFollowedNowToAfter: Doom's chase
+		// never turns straight round); they come through after him (on the way, as often as not)
 		if (St())
 		{
 			aliveThen = AliveIn(AjarThen.T_THEN, 1600, 2880, 2176, 3216);
-			mo.angle = 250 + 40 * ((tic / 35) % 2);
-			if (aliveThen >= 1 || Waited(1050))
+			if (phase == 0 && W(mo, (1888, 2950 + T), 6)) { mo.angle = 270; phase = 1; phaseAt = tic; }
+			if (phase == 1 && tic - phaseAt >= 70) phase = 2;
+			if (phase == 2 && W(mo, (1740, 2960 + T), 6)) phase = 3;
+			if (phase == 3) { Keys(); mo.angle = 0; }
+			if ((tic - stepAt) % 140 == 1)
 			{
+				string at = "";
+				let it = ThinkerIterator.Create("Actor");
+				Actor a;
+				while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == AjarThen.T_NOW && InBox(a, 1440, 1874, 3300, 3624))
+				{
+					let se = AjarSense(a.FindInventory("AjarSense"));
+					at = at .. String.Format("%s (%.0f, %.0f)%s; ", a.GetClassName(), a.pos.x, a.pos.y, se && se.via ? " making for a door" : "");
+				}
+				Info(String.Format("waiting for the company (phase %d): THEN %d, NOW about F %d: %s", phase, aliveThen, AliveIn(AjarThen.T_NOW, 1600, 2880, 2176, 3216), at));
+			}
+			if (aliveThen >= 1 || Waited(780))
+			{
+				Keys();
 				Check("theCompanyComesThroughTheLeaf", aliveThen >= 1, String.Format("%d alive in the shop THEN after %d tics; NOW about F %d", aliveThen, tic - stepAt,
 					AliveIn(AjarThen.T_NOW, 1600, 2880, 2176, 3216)));
 				Next();
@@ -734,7 +754,17 @@ class Map28DepotTest : EventHandler
 		{
 			Check("theWicketHeldWhileTheyLive", md.held && md.alive >= 1, String.Format("held %d, alive %d", md.held, md.alive));
 			Info(String.Format("script kill: the second company, %d NOW and %d THEN", KillIn(AjarThen.T_NOW), KillIn(AjarThen.T_THEN)));
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && (Map28Depot.InBox(a.pos.xy, 1600, 2880, 2176, 3216) || Map28Depot.InBox(a.pos.xy, 1664, 2272, 2688, 2720)))
+				Info(String.Format("still alive: %s at (%.0f, %.0f, %.0f), time %d, health %d", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z, TimeOf(a), a.health));
 			h.keepAmbushers = false;
+			Next();
+		}
+		if (St() && Waited(10))
+		{
+			int n = KillIn(AjarThen.T_NOW) + KillIn(AjarThen.T_THEN);       // (one caught in the leaf as they were killed)
+			if (n) Info(String.Format("script kill: %d more", n));
 			Next();
 		}
 		if (St() && Waited(10))
@@ -1486,7 +1516,8 @@ class Map28DepotTest : EventHandler
 			Pose(mo, 1888, 2954, 270);
 			Next();
 		}
-		if (St() && X(mo, (1888, 2724)))
+		if (St() && X(mo, (1888, 2724))) Next();
+		if (St() && W(mo, (2088, 2904)))
 		{
 			Check("inThePinkPocketNow", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 2048, 2880, 2128, 2928), Where(mo));
 			Next();

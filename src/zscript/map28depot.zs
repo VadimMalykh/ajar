@@ -48,7 +48,7 @@ class Map28DepotVoice : Actor
 	}
 
 	// --- the leaf store (2026-12-10) ---
-	static Map28DepotVoice Chain()
+	static Map28DepotVoice TheChain()
 	{
 		let it = ThinkerIterator.Create("Map28DepotVoice");
 		Map28DepotVoice v;
@@ -73,7 +73,7 @@ class Map28DepotVoice : Actor
 				h.Say(ROLLS_UP);
 				return;
 			}
-			let ch = Chain();
+			let ch = TheChain();
 			if (Open() || (ch && ch.pulls)) return;
 			said++;
 			h.Say(CHAIN_ON_THE_OTHER_SIDE);
