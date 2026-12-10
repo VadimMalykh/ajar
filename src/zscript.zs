@@ -102,6 +102,8 @@ version "4.10"
 #include "zscript/jigsawtest.zs"
 #include "zscript/blank.zs"
 #include "zscript/blanktest.zs"
+#include "zscript/fitter.zs"
+#include "zscript/fittertest.zs"
 #include "zscript/map08.zs"
 #include "zscript/map08test.zs"
 #include "zscript/map09.zs"
@@ -116,6 +118,8 @@ version "4.10"
 #include "zscript/map28hilltest.zs"
 #include "zscript/map28depot.zs"          // STAGE 3
 #include "zscript/map28depottest.zs"
+#include "zscript/map29.zs"              // MAP29 stage 1: the morning
+#include "zscript/map29test.zs"
 #include "zscript/spec.zs"
 #include "zscript/spectest.zs"
 #include "zscript/slow.zs"
@@ -128,3 +132,7 @@ version "4.10"
 #include "zscript/rigtest.zs"
 #include "zscript/end.zs"                 // the end room lab (map END): the door of three latches (spec.zs's blast plate made general)
 #include "zscript/endtest.zs"
+#include "zscript/uturn.zs"               // the return wall lab (map UTURN): rule N (a shot through a door is nobody's), the levers, its words
+#include "zscript/uturntest.zs"
+#include "zscript/trio.zs"                // the Trio lab (map TRIO): three leaves, each onto another, one way
+#include "zscript/triotest.zs"

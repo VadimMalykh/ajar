@@ -856,7 +856,33 @@ S((NOTCH_W[2], NOTCH_W[1], NOTCH_E[0], QUAY[3]), 0, DOCK)                      #
 S((NOTCH_E[2], NOTCH_E[1], DOCK_GATE[0], QUAY[3]), 0, DOCK)                    # ... and east of them, to the gateway
 for _n in (NOTCH_W, NOTCH_E):                                                  # the stair notches, Q's water in them
     stairs((_n[0], _n[1]), (_n[2], _n[1]), (0, 1), 0, Q_FLOOR, 2, NOTCH_DEPTH, DOCK, tag=TQ)
-S(CUT, Q_FLOOR, DOCK, tag=TQ)                                                  # the cut
+# The fender posts (PLAN.md, "Four small owed items", 2026-12-09; the second version's "two iron fender posts or a
+# chain there are the look's"): at each of the float's stops two iron posts stand in the water on its stop line, one
+# against each of the cut's side walls, FENDER square and FENDER_GAP short of the float's end at rest, so that it is
+# seen to come to rest against them. The look's only: the stop is the script's (AjarLighter's lo and hi), the float
+# never comes onto them (it moves by SetOrigin between its stops), and their tops (FENDER_TOP, over the deck at the
+# brim and out of every step from the quay, the cut's floor and the water) are no way to anywhere. Between a post and
+# the end wall FENDER_WAY is left: the way from a frame's mouth to its notch, and the notch's own mouth beside the
+# south post. The cut round them is cut into pieces, its plan area counted whole as before (the posts are piles in
+# the water: the model of Q does not change).
+FENDER, FENDER_GAP, FENDER_TOP = 12, 2, 40
+FENDER_X = (LIGHTER_LO - LIGHTER_R - FENDER_GAP - FENDER, LIGHTER_HI + LIGHTER_R + FENDER_GAP)   # their west edges
+FENDER_Y = (CUT[1], CUT[3] - FENDER)                                                            # their south edges
+FENDER_WAY = min(FENDER_X[0] - CUT[0], CUT[2] - FENDER_X[1] - FENDER)
+assert FENDER_WAY >= 48 and FENDER_TOP > Q_BRIM + LIGHTER_H - DRAFT and FENDER_TOP > 24, FENDER_WAY   # (24: a player's step up)
+_xs = [CUT[0], FENDER_X[0], FENDER_X[0] + FENDER, FENDER_X[1], FENDER_X[1] + FENDER, CUT[2]]
+for _i, (_x1, _x2) in enumerate(zip(_xs, _xs[1:])):
+    _ys = [CUT[1], CUT[3]] if _i % 2 == 0 else [FENDER_Y[0] + FENDER, FENDER_Y[1]]
+    S((_x1, _ys[0], _x2, _ys[1]), Q_FLOOR, DOCK, tag=TQ, area=False)           # the cut, round the posts
+BASINS[TQ]["area"] += (CUT[2] - CUT[0]) * (CUT[3] - CUT[1])
+_fender = dict(DOCK, light=DOCK["light"] - 24)
+if LOOK:
+    _fender.update(side="AJVFN", ftex="AJVKR")         # black iron, a dark iron plate on top (the wall over it the dock's)
+else:
+    _fender.update(side="METAL", ftex="FLAT23")
+for _x in FENDER_X:
+    for _y in FENDER_Y:
+        S((_x, _y, _x + FENDER, _y + FENDER), FENDER_TOP, _fender)             # a fender post
 opening(DOCK_GATE, 0, sky("LY", 210, 128), height=128)                         # the gateway, a head at 128
 _alc = dict(look("LY", 168, ALCOVE_CEIL, PAPER))
 if LOOK:
@@ -954,6 +980,7 @@ wall_tex("AJVBU", KL["ceil"], KL["ceil"], "stone", stain=None)
 wall_tex("AJVWL", WH["ceil"] - L_FLOOR, WH["ceil"], "stone", stain=L_BRIM)
 wall_tex("AJVWU", WH["ceil"] - L_FLOOR, WH["ceil"], "stone", stain=U_BRIM)           # (the crest's side, down the spillway)
 wall_tex("AJVWT", WH["ceil"] - L_FLOOR, WH["ceil"], "timber", top=CREST + 32)
+wall_tex("AJVFN", 80, FENDER_TOP, "fender", face=FENDER, water=Q_BRIM)               # the coal dock's fender posts
 
 
 def pieces(a, b, spec):
