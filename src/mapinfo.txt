@@ -1451,3 +1451,23 @@ DoomEdNums
 {
 	20600 = UturnLever                // the return wall lab (uturn.zs): a lever's work (args[0] 1 the company's shutter)
 }
+
+// The control booth trial (tools/map_booth.py; src/zscript/booth.zs the levers, the shutters, the glass that stops a
+// blast; boothtest.zs the tests; tools/booth_survey.py the rays; PLAN.md, "The control booth trial (built
+// 2026-12-10)"): the player in a booth of armoured glass, the pair side by side in the test wall his only line of fire.
+// MAP=BOOTH ./run.sh; MAP=BOOTH MODE=1..5 tools/smoke.sh (MODE 4: EXTRA="+set ajar_booth_case <10 x weapon + run>").
+map BOOTH "Ajar: the control booth trial"
+{
+	next = "BOOTH"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "BoothRule", "BoothTest"
+}
+
+DoomEdNums
+{
+	20640 = BoothLever                // the control booth trial (booth.zs): a lever's work (args[0] 1 HALL LIVE, 2 RELEASE)
+}

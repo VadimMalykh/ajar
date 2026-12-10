@@ -1471,7 +1471,8 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27") && !(level.mapname ~== "QUARTER")
 			&& !(level.mapname ~== "HATCH")      // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)
 			&& !(level.mapname ~== "UTURN")      // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
-			&& !(level.mapname ~== "TRIO"))      // (the Trio lab's pen: triotest.zs)
+			&& !(level.mapname ~== "TRIO")       // (the Trio lab's pen: triotest.zs)
+			&& !(level.mapname ~== "BOOTH"))     // (the control booth trial's company: boothtest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1782,6 +1783,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "FITTER") return;    // and the fitter's lab (fittertest.zs)
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
+		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
