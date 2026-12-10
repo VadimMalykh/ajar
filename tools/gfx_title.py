@@ -282,8 +282,10 @@ def profile(ss, hw):
 
 def whitespace(edges, outer, depth, sign):
     """The mean white a side of a glyph holds inside its own extent (`outer`: its outermost ink on that side),
-    over the cap zone, each row's counted at most `depth` units (an empty row: `depth`)."""
-    return sum(depth if e is None else min(depth, sign * (e - outer)) for e in edges) / len(edges)
+    over the cap zone, each row's counted at most `depth` units (an empty row: `depth`). math.fsum, not sum: sum()
+    of floats is compensated in CPython 3.12 and plain in PyPy, and a glyph's place moved by the last bit is a pixel
+    of another grey (fonts/ajarcell/0054.png, 2026-12-10)."""
+    return math.fsum(depth if e is None else min(depth, sign * (e - outer)) for e in edges) / len(edges)
 
 
 class Pen:

@@ -76,8 +76,8 @@ def bare(im, off, seed):
     rnd = random.Random(seed)
     grain = [rnd.uniform(0.82, 1.08) for _ in range(im.w)]
     wood = (104, 92, 78)
-    for x, y in off:
-        c = shade(wood, grain[x] * rnd.uniform(0.94, 1.04))
+    for x, y in sorted(off, key=lambda p: (p[1], p[0])):   # row by row, as peel() finds them: a set's own order is
+        c = shade(wood, grain[x] * rnd.uniform(0.94, 1.04))   # the interpreter's (CPython's and PyPy's differ)
         if (x, y - 1) not in off or (x - 1, y) not in off:
             c = shade(wood, 0.55)
         im.set(x, y, c)
