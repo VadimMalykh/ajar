@@ -653,9 +653,11 @@ builds it:
 ### MAP33 "Third Person"
 
 - **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
-- **C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
+- ~~**C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
   the outline has "bodies, wrecks, scorched walls"; built: the bodies at the posts). To solve first: the look
-  and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.
+  and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
+  2026-12-10, "MAP33: the wrecks and the scorched walls (built 2026-12-10)", at the end: the marks are tied to
+  the bodies, so they are in go 1 from the start, in go 2 from each death, in go 3 by the record.
 
 ### MAP34 "Borrowed Time"
 
@@ -882,7 +884,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN,
-   MAP26's barrels, MAP33's wrecks) with each map's other C items, as one version.
+   MAP26's barrels, MAP33's wrecks (built 2026-12-10: "MAP33: the wrecks and the scorched walls", at the end)) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
    lab, a design to him and a new version of its map: the blank door (MAP08) first (its lab built 2026-12-06: "The
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
@@ -50683,3 +50685,124 @@ walked sector moves, and every proof and MAP20's measure are as they were. Headl
 - **MAP22: the stop's post NOW.** `AjarTownStand` args[0] 4, MAP10's post forty years on with its clock stopped at
   11:45, at (208, -232) NOW, the spot of THEN's post. Tested with MAP22's modes above; thingcheck 0 problems. To look
   at in play: the post by the shelter NOW, as in MAP10.
+
+## MAP33: the wrecks and the scorched walls (built 2026-12-10)
+
+The Owed C item of MAP33 ("wrecks and scorched walls on the turbine hall's floor as go 1 sees it"), as decided
+by the session: the marks are tied to the bodies. Built by a worker on Opus in `map33-wrecks`. Headless only,
+**not played by him**.
+
+**The rule.** A post whose monster bursts when it dies leaves marks with its body: a mark is there exactly when
+its post's body lies there. The bursting classes are third.zs's `Bursts(cls)`, beside `LeavesBody`: Fatso,
+Arachnotron, SpiderMastermind, Cyberdemon. So the marks follow the bodies by go, as the bodies do:
+
+- go 1: from the start (R is seen won, its bodies lie);
+- go 2: none at the start; each post's marks from the tic its monster is dead (health 0 or less, noted by the
+  handler as the post's death tic, `postDied`);
+- go 3: by the record: none until go 2's death tic of the post, then its marks (the kept death tic; the record's
+  puppet shows its death picture at the same tics, checked);
+- a save and its load, the stand's save (MODE 4), a go begun anew: the death tics are kept with the handler,
+  reset for a hall whose part's go begins (`ThirdHallsBegin`), and the marks shown again from them on load
+  (`ThirdMarks` after `ThirdWindTo` and at every go's start).
+
+**The posts.** 7 of R's 16 posts burst (no cyberdemon in R):
+
+| post | monster | skill | scorch radius | soot | floodlight (whole: where it stands) |
+|---|---|---|---|---|---|
+| (5408, 2656) casing 1 | mancubus | 1+ | 72 | none | (5368, 2692) |
+| (5728, 2656) casing 1 | mancubus | 2+ | 72 | none | (5688, 2692) |
+| (6368, 2656) casing 2 | mancubus | 1+ | 72 | none | (6408, 2692) |
+| (6688, 2656) casing 2 | mancubus | 3+ | 72 | none | (6728, 2692) |
+| (5472, 2976) condenser 1 | arachnotron | 1+ | 80 | none | (5424, 3024) |
+| (6624, 2976) condenser 2 | arachnotron | 2+ | 80 | none | (6672, 3024) |
+| (6048, 2656) the pit | mastermind | 3+ | 144 | 2: casing 1's east end, casing 2's west end | (5938, 2766) |
+
+On skill 3 and up: 7 scorches, 2 soots, 7 floodlights (the run's "AJARTEST info marks" line).
+
+**The marks** (all non-solid, `AjarThirdBurn`'s children in third.zs; sprite AJ3Q, `tools/gfx_wrecks33.py`):
+
+- **Scorch** (`AjarThirdScorch`, AJ3Q C, 128 square, translucent): a FLATSPRITE on the post's floor (+1),
+  turned by the post's place. Its radius is 1.5 times the monster's (about 3 times the radius across), stepped
+  down by 8 until it lies wholly on the post's floor (`ScorchRadius`: points every 10 degrees at three rings):
+  the mancubi 72 (their casings 192 deep), the arachnotrons 80 of 96 (the condensers 192 square), the
+  mastermind 144 of 192 (the pit 320 square).
+- **Soot** (`AjarThirdSoot`, AJ3Q D, 96 wide and 128 high, translucent): a WALLSPRITE on each wall face the
+  generator names in the post's args[2] (bit 0 east, 1 north, 2 west, 3 south): a face within 160 of the post,
+  not ahead of it, over the post's floor, as high as the soot along its whole width (no step, railing, window
+  or door; `soot_faces` in map_station.py). Third.zs finds the exact face by a LineTrace from the scorch and
+  sets the soot on it, its foot at the post's floor. Only the mastermind's pit has such faces (the casings' ends
+  over the pit, 136 high); the casings' tops have no wall, the condensers' are 32 deep.
+- **Floodlight** (`AjarThirdLamp`, map thing 20520 in mapinfo, args = its post's x, y): a work floodlight on a
+  tripod (AJ3Q A, 56 high, Bright) beside its post, while the monster lives; its wreck (AJ3Q B, a FLATSPRITE 64
+  long: the tripod's foot, the burst housing, the lens ring, glass) where it stood, laid along the line from the
+  post, when the body lies. map_station.py places them by `LAMP_AT` and asserts each: beside the post (outside
+  the monster's radius, within 40 of it), not on its line to the hall's middle, the tripod's footprint and the
+  wreck's box on the post's floor, clear of the other posts and lamps; 7 of them.
+- The recorders skip all three as they skip AjarFigure (time.zs: RecordFx, Snap and Counts): R's track has 16
+  records at go 2's first tic before and after.
+
+**Choices made** (the session may judge):
+
+- The wreck lies where the lamp stood (no shift away from the post): shifted away from the post, condenser 1's
+  wreck left its floor (the generator's assertion), and one place for all was the simpler rule.
+- The condenser lamps stand 68 from their posts (the arachnotron's radius is 64, the brief's "beside" being
+  about 56) and the mastermind's 156 (its radius 128).
+- The soot's wall is chosen by the generator (by the floors) and found exactly by the engine (LineTrace), so the
+  map's texts carry no coordinates of soot.
+- The scorch's size is the engine's, not checked by the generator (the floors are the same data).
+- A body lies up to 33 from its post (the monsters walk their island): the marks are at the post, as go 1 saw
+  them; the scorch's radius covers the body.
+
+**Checks** (map33.zs; `MarkTick33` every tic in every mode but 5: each bursting post's marks as its body, by go,
+with the counts "tics looked at by go" in the info lines):
+
+- go 1: `marksAtTheStart` (ot 2), `marksFromTheGantry`, `everyMarkSeenFromTheGantry` (CheckSight from some place on the gantry
+  to each scorch and each wreck, as the bodies' check: 7 and 7);
+- go 2: `noMarksAtGoTwosStart`, `marksWithEachDeath` (7 deaths, 7 with all their marks the tic after),
+  `allMarksWhenRWon`, `marksAsTheBodiesInGoTwo`;
+- go 3: `noMarksAtGoThreesStart`, `marksByTheRecord` (the record's puppet of each post, by its slot, 2 tics
+  before and after the death: 14 of 14 as the marks), `marksAsTheBodies`, `marksAtTheEnginesTics`;
+- MODE 2 `noMarksAfterLoad` and `marksAsTheBodies` after it; MODE 4 `marksAtTheStandSave`,
+  `marksAfterTheStandSave`; MODE 6 `marksAsTheBodies` wound on.
+
+Runs (passed, failed; before is main c9ecd49's package, after this task's):
+
+| run | before | after |
+|---|---|---|
+| MAP33 MODE 1 | 342, 0 | 355, 0 |
+| MAP33 MODE 2 | 54, 0 | 59, 0 |
+| MAP33 MODE 3 | 360, 0 | 371, 0 |
+| MAP33 MODE 4 | 177, 0 | 182, 0 |
+| MAP33 MODE 5 (the tour, -nomonsters, no checks) | 0, 0 | 0, 0 |
+| MAP33 MODE 6 | 69, 0 | 73, 0 |
+| MAP33 MODE 7 (new: the views) | none | 334, 0 |
+| THIRD MODE 3 to 9 | 53, 37, 25, 52, 58, 4, 20; 0 failed | the same |
+
+mapcheck MAP33 0 problems before and after (things 766 to 773: the 7 floodlights); thingcheck 0 problems before
+and after. Records: the same format (40 bytes a record, 4 a tic); R's first tic 16 records before and after;
+their numbers over a go move between runs with the fights (hall 1 in go 1: 6299, 6228, 6008, 6009 records in four
+runs), not with the marks. Every other map's wad byte for byte as main's; of the zscript only third.zs, time.zs
+and map33.zs differ; mapinfo.txt gains 20520; the sprites gain AJ3Q at the end, textures and flats unchanged.
+
+**MODE 7** (`smoke_MAP33_7.cfg`): MODE 1 with 13 views, held 70 tics each. Go 2's views come when the fight lets
+them, so the cfg shoots every 60 tics over go 2's and go 3's views and the shot inside a view's hold is its
+picture (the log's "view N ... t T": a shot from T + 3 to T + 67). The views: go 1 from the gantry (2), go 2 R's
+floor and casing 1's north side at the start (2), a mancubus dead from casing 1's north side and from along its
+casing (2), an arachnotron dead in its condenser (1), R from across the hall in the fight (1), R won from the
+floor, from the gantry and in the mastermind's pit (3), the duct in go 3 before the first burst and after the
+last (2).
+
+**What is weak** (seen in the views, not mended: the design and the hall's look are as given):
+
+- **From the gantry the casings' marks hardly read.** The gantry's floor is at 0, the casings' tops at -32,
+  600 to 800 away: the scorches and the wrecks there are seen at about 6 degrees, a thin dark smear under each
+  body. The condensers' marks, seen from higher, read better. The marks are there and in line of sight (the
+  check), but go 1 from the gantry is the place the Owed item named.
+- **The soot does not read.** The casings' ends over the pit carry the pit's wall texture (`AJP1SW00`), about
+  16 of 255 dark in the views: soot on it only darkens a few spots. The only faces the rule finds are these two.
+- **The wrecks are small and dark.** Flat, 64 long, they read as a dark blot beside the body, best from close and
+  above (view 6). The whole floodlights read well, lit, from R's floor (views 3, 4, 12).
+- Soot and the mastermind's floodlight are on skill 3 and up only (its post's skill).
+
+To look at in play: R from the gantry in go 1; the floodlights going out with each burst in go 2's fight; the
+duct's view in go 3 as R's fight replays.
