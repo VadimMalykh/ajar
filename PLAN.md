@@ -738,6 +738,25 @@ builds it:
   **Weak, as the workers and the session saw it**: NOW's cellar is THEN's room with rust; the car at home is hard to
   read through the landing's grille; a body in the hoist's mouth holds the car; the station's fight is in the dark;
   LINE 2's mouth in the foyer is a plain white doorway; door 2's plate is above the close view.
+- **The dressing: what is still left** (Vadim, 2026-12-10, after playing the third version: "map28 looks much
+  better now. Is this fully decorated, or something left to do? If something, just put it into owed plan"). Not
+  fully. This list gathers the weak points the builders wrote down with each version (the items above and the "as
+  built" sections at the end); it is **not from a new look at the whole map**, and nobody has walked it for bare
+  places since the third version was joined. None of these is a step he has to read. Each is struck by the task
+  that mends it; none is begun:
+  - **The hall (part 1)**, never touched since the first version: the hall on the 13th (light 96) and the covered
+    way (80) are dark; the end switch is hard to see down the covered way.
+  - **The hill**: the ravine's far wall THEN near black away from the lamps; the wreck THEN is the plain deck lying
+    down, not a wreck; the east steps NOW are stacked rock blocks, not natural rock.
+  - **The depot**: the back lane THEN dark between its lamps' pools, with stepped bands of light on the walls;
+    MAP22's stand and MAP28's own door rest are flat cards with thin legs that he walks through (to be bodies).
+  - **The goods cellar**: NOW it is THEN's room with rusted racks and rotten crates, no look of its own; the car at
+    home is hard to read through the landing's grille; the ramp's steps are cramped under their ceilings.
+  - **The exit**: the line office has supplies and no furniture; the station is dark where its fight is; LINE 2's
+    mouth in the theatre's foyer is the doorway's plain white frame; the plates of bus doors 2 and 5 are above the
+    close view; the shelter's timetable against MAP22's (the last item below).
+  - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
+    builders' one proposal; his to say whether any place wants another.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
@@ -756,7 +775,18 @@ Street on the night of the 13th, the three lines cut and hung in the safe deposi
 and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Played by Vadim
 for the first time on 2026-12-10, as far as the lobby with two lines hung; the morning, the turn and VIOLET's run are
 not played by anybody but the tests** ("MAP29: Vadim's first play, five notes", at the end: what he noted is mended
-there). Owed, each struck by the task that builds it:
+there). **His second play, 2026-12-10 in the evening** (the game's log and his picture from the hall): all three
+lines cut and hung (the second blank RED, the third BLUE: the RED pattern beside the BLUE bay was found), and there
+he stopped: the first item below. Owed, each struck by the task that builds it:
+- **A: the wait is told by nothing he meets** (not built, nothing agreed). Vadim, 2026-12-10, standing in the hall
+  with the night's work done: "For map29 I'm still confised. I'm here, put red and blue doors as it was advised last
+  time, but still not sure what to do next". The level's one pointer to the bench is the strongroom door's words on
+  USE ("There is a bench by the gate"), and the bench stands behind him at the start: the same place his first play
+  stopped, after the mend of that day. The session told him (the bench by the gate, USE twice). Claude's advice for
+  the mend: the level says it when the third line is hung (words with the last of the three bays filled: the lines
+  are in, the vault opens at a quarter to twelve in the morning, nothing more to do tonight but wait), the works
+  order ends with the hour, and the bench is seen at the start (the start faces the gate and the bench, or a lamp
+  stands over it). His to choose; then built with whatever else this play finds.
 - **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
   lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
   way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
