@@ -69,10 +69,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   checked and it's wokring"), and **MAP11's new version is built** ("MAP11: the control booth", at the end;
   headless only): the trial's hall in the experiment hall, the night room behind a gate that opens when the
   company is dead; the door puzzle unchanged (10 door actions). **Owed:** his play of it, and his judgement of:
-  the fight's size (the bot: rockets 63 to 75 s, plasma 76 to 90 s, the shotgun 167 to 170 s and 756 to 934 from
-  the arch-vile through the glass); the pens emptying over a minute; a place by the booth's door (the machine's
-  west face) where a chaingunner once stood 175 s in his sight and out of the pair's reach (RELEASE and a step
-  out end it; if it happens to him, the place is to be filled).
+  the fight's size (the bot: rockets 60 to 82 s, plasma 63 to 90 s, the shotgun 167 to 202 s and 423 to 934 from
+  the arch-vile through the glass); the pens emptying over a minute. (The place by the booth's door, where a
+  chaingunner twice stood three minutes in his sight and was never fired at, was the test bot's plan and not the
+  level: every place in his sight is met through the pair by each kind of shot; mended in the bot, 2026-12-11.)
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
@@ -54825,3 +54825,14 @@ stalled on a place (one 10 s pause in rockets 1, both left still in the pens). M
 changed: neither the map nor the views' code; looked at the board and the slit's view); MODE 7 21, 0; MODE 8 11, 0;
 MODE 9 3, 0; MODE 10 2, 0; MODE 11 25, 0. BOOTH MODE 1 16, 0; MODE 2 116, 0; MODE 3 14, 0; MODE 4 (41) 1, 0 (40.7
 s); MODE 5 1, 0; MODE 6 1, 0; UTURN MODE 1 23, 0.
+
+**The last round before the merge** (2026-12-11, the session; `wt.sh pack` at 7834ab2, main's code as of 8932a73
+with the mend). The session read the mend's changes (boothtest.zs: test code only, behind `Testing()`; the survey;
+no map, no rule) and its numbers. MAP11 MODE 1 three times: 7 checks, 0 failed each, to `levelExited`, the hall
+cleared by the bot at 79.8, 68.6 and 65.6 s (the last to die a chaingunner at the trial's (72.6, 472.3), an imp at
+(-105.3, 353.3), a hell knight at (-72.6, 460.5): the machine's faces, shot there); MODE 11 25, 0; MODE 4 plasma
+65.9 s (31 kills, 0 on him), rockets 68.5 s (27, 0 on him, the glass stopped 6 of his own blasts, 296), the shotgun
+202.5 s (53 kills, 34 his, 423 on him, all the arch-vile's); MODE 6 as the cfg has it, the shotgun with RELEASE at
+10 s and the door left open: 210.9 s, 2956 on him (the test's player cannot die): the losing fight it is meant to
+be; MODE 7 21, 0; MODE 8 11, 0; MODE 9 3, 0; MODE 10 2, 0; MODE 3 15, 0; BOOTH MODE 3 14, 0; MODE 4 (41) 35.8 s;
+MODE 6 1, 0; UTURN MODE 1 23, 0; FITTER MODE 7 24, 0; BLANK MODE 1 21, 0. No script errors in any.
