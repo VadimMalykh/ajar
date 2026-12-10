@@ -327,9 +327,9 @@ touched yet.
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
-  run to y 1920, two secrets. Still owed: played by hand by Vadim (not yet); the new fights tuned by play (paid
-  1.6 to 1.8 times, never fought by a test: the tests clear NOW's company); a look board for the new rooms if he
-  wants one (their dressing, mended once after the first look, is seen in MODE=9's shots only).
+  run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
+  (paid 1.6 to 1.8 times, never fought by a test) or on the new rooms' dressing; the session reads it as nothing
+  owed of the bigger house: a tuning of the fights or a look board for the rooms only if he asks for one.
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -50643,8 +50643,8 @@ a choice (W shut behind him once he is clear of it, or a drop behind W as every 
 
 ## MAP23: the house bigger (built 2026-12-09)
 
-Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. Not played
-by Vadim. The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
+Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. **Played
+by Vadim, 2026-12-10: "map23 is good".** The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
 
 ### The places as built (NOW's coordinates)
 
