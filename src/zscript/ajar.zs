@@ -579,6 +579,7 @@ class AjarHandler : EventHandler
 	// both in hand (34: keys 3 and 4). 66, MAP20's: a door first hangs in the frame args[4] or in the other brass
 	// frame of its night room (ajarmap.way_pair): a leaf of a Pair, not any door (PairLeafIn). 67 and 68 MAP25's
 	// (below). 69, MAP29's turn: the morning has come and the clocked door hangs in door 4 (map29.zs, CompanyDue).
+	// 70, MAP13: a leaf of the Trio first taken, any of the three (ajarmap.TRIO_TAKEN; a leaf's colour is past 10 + 11).
 	// args[3], if set: it holds back until the player is
 	// within that distance of it and in sight of it. args[1]
 	// is the monster's Doom editor number. It comes in a flash where the thing stands, a moment
@@ -674,6 +675,10 @@ class AjarHandler : EventHandler
 				else if (g == 69)                               // MAP29: the turn, its company out of door 4 (map29.zs)
 				{
 					if (!Map29.CompanyDue()) continue;
+				}
+				else if (g == 70)                               // MAP13: a leaf of the Trio first taken, any of the three (trio.zs)
+				{
+					if (!(carried && AjarTrio.IsTrio(carried))) continue;
 				}
 				else if (g == 50)                               // MAP18: the first lap a pulse has made (clock.zs)
 				{
@@ -1800,6 +1805,8 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP12" && mode == 1) GoingUpScript(mo, t);
 		else if (level.mapname ~== "MAP12" && mode == 2) StoreHoleScript(mo, t);
 		else if (level.mapname ~== "MAP13" && mode == 1) SightUnseenScript(mo, t);
+		else if (level.mapname ~== "MAP13" && mode == 2) SightUnseenViews2(mo, t);       // the views, the ring's among them (map13test.zs)
+		else if (level.mapname ~== "MAP13" && mode == 3) SightUnseenRing(mo, t);         // the ring's cases (map13test.zs)
 		else if (level.mapname ~== "MAP14" && mode == 1) OnTheLevelScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 1) OnReflectionScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 3) OnReflectionSecret(mo, t);

@@ -6,6 +6,8 @@
 //    args[1] = 0 if any shot of the player's sets it off, 1 if only the
 //    emitter's beam does (a sensor). The engine carries a bullet through a
 //    hung door, so the player may stand anywhere a door shows it.
+//    args[4] = 1: a sensor the beam reaches by coming home round the Trio's
+//    ring (MAP13's RETURN, behind the emitter's own lamp): its own words.
 //  * AjarEmitter thing (ajarmap.emitter): a fixed lamp that fires an
 //    AjarBeam along its angle when activated (its button's line calls
 //    Thing_Activate). A beam is a missile, and a missile keeps its line
@@ -185,7 +187,8 @@ class AjarTarget : Actor
 		else SetStateLabel("Lit");
 		A_StartSound("switches/normbutn", CHAN_AUTO, 0, 1, ATTN_NONE);
 		level.ExecuteSpecial(11 /* Door_Open */, null, null, false, args[0], 32);
-		if (h && args[1]) h.Say("The beam is on the sensor.\nSteel doors open.");
+		if (h && args[1] && args[4]) h.Say("The beam has come home.\nThe strongroom opens.");      // (MAP13's RETURN: ajarmap.target(back=))
+		else if (h && args[1]) h.Say("The beam is on the sensor.\nSteel doors open.");
 		else if (h) h.Say("Hit. A steel door opens.");
 	}
 }
