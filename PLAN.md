@@ -64,7 +64,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   need the solver taught or the Trio's part kept out of the lift's model); what the first meeting teaches and
   nothing more (two leaves hung are a Pair, the third makes a ring one way: walked, with no beam); that MAP13's
   bench then stands as the second use and its plate and chart may say less. A design to him first, as for the
-  others.
+  others. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP12, a fitters' test bay sealed for doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions).
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH; "The control booth trial", at the end) is built,
   merged and **played by him** (Vadim, 2026-12-10: "yes, checked and it's wokring"; he said nothing against the
   fight, the targets' size or the arch-vile, and was not asked again). **MAP11's new version is being built**
@@ -156,6 +156,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     they needed: the proof with the blank and without each old door, not only without the blank.
   - The lab's two blanks are chalked I and II and MAP08's is plain BLANK with the I still on its leaf: a map with
     one blank keeps MAP08's; a map with two has the lab's names.
+  - **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP10 and MAP18 as above, MAP17 the third candidate.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -243,7 +244,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   before the wide doors it would be an ordinary 64 door with the same rule, which is a second form to build and to
   teach the solver; maps 8, 9, 11 or 12 and 13 are already given a new door each, so one of the others. As with the
   four above: a design to him first, then a new version of that map, the door needed once, in a part added for it.
-  MAP27 then meets it as a thing known, and needs no line of text for it.
+  MAP27 then meets it as a thing known, and needs no line of text for it. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP14, on the fitters' bench, perhaps in MAP27's store.
 
 ### All maps from 17 on
 
@@ -54012,6 +54013,108 @@ a run); with it, 20 checks, 0 failed, on this package.
 `-nomonsters`; MODE 3 29, 0; TRIO MODE 2 49, 0; TRIO MODE 3 (rule A) 20, 0; OPT MODE 1 6 lines at 1, 0 at 0; MAP15
 MODE 1 to levelExited, 35 at 1, 0 at 0; END MODE 2 to levelExited, 52 at 1; BOOTH MODE 3 14, 0. No script error in
 any run.
+
+## The Trio, the Flip and the blank door: where each is met or used before the last maps (a proposal, 2026-12-10)
+
+Claude's (Fable's) proposal, on Vadim's "Yes go with 1 and 2" of 2026-12-10 (2: "one placement proposal for the three
+doors met earlier or used later, since they compete for the same maps: a design for you to read, nothing built").
+**Nothing here is agreed and nothing is built.** It answers three items of "Owed": "the Trio met earlier, in a simpler
+puzzle", "the Flip door in one of maps 5 to 20" and "the blank door used, in a couple of later maps".
+
+**The maps as they stand, by what each has that is new** (from the generators' opening notes): MAP08 the blank door,
+MAP09 the hatch door, MAP10 nothing of its own (the repainter went), MAP11 the Pair and the return wall, MAP12 the
+lift, MAP13 beams and the Trio's ring, MAP14 the lift again (the chain that faces only at one floor; the thinnest
+level of the Institute: 8 door actions, 1427 states), MAP15 mirrors, MAP16 the porter and the weighbridge, MAP17 the
+belts, MAP18 the stopwatch, MAP19 the double, MAP20 water. So the free places are MAP10 and MAP14, and a side room
+in any map (as MAP08's fitting shop and MAP09's fuse store are).
+
+**The proposal in one line:** the Trio is first met in MAP12, the Flip in MAP14, and the blank door is used in MAP10
+and MAP18.
+
+### 1. The Trio met simply: MAP12, the fitters' test bay
+
+*Why MAP12 and not MAP11.* The first meeting has to say "two leaves hung are a Pair, the third makes a ring one
+way", and that reads only to a player who has already worked with a Pair. MAP11 teaches the Pair and now has the
+return wall as well; MAP12 is the map between the Pair's lesson and MAP13's ring. Its own new thing is the lift, so
+the Trio comes as a side room, sealed for doors, and the lift's puzzle and its proof stay as they are.
+
+*The room* (a bay off the workshops on the first floor, entered by a squeeze: empty hands in, empty hands out):
+- the bay itself, with a black frame in which **leaf I hangs, mounted** (bolted: it does not come down);
+- a sample room behind glass with no way in on foot, with a black frame in which **leaf II hangs, mounted**, a
+  plain frame beside it, and **leaf III leaning**, not yet fitted;
+- a pit off the bay (a drop in, a hole out that no door fits), with a black frame and **a colour door on a door
+  stand** (YELLOW: MAP12 has none), whose far side is a strongroom with key 3.
+
+*What the player does* (4 door actions by `tools/solve.py`):
+1. Through leaf I into the sample room and back through leaf II: the two mounted leaves are a Pair, as he knows it.
+2. He takes leaf III there, carries it back through II, drops into the pit and hangs it. Now there is a ring.
+3. He takes YELLOW off the stand and goes through III: it brings him to the bay (III onto I). Through I: the sample
+   room, as before. He hangs YELLOW in the plain frame, goes through, takes key 3 and comes back.
+4. He leaves the sample room through II, and **it no longer leads back to the bay: it leads to the pit** (II onto
+   III), and from there III leads to the bay. He has walked the ring round, one way, with no beam and no text needed.
+
+*The model* (a throwaway PUZZLE run through the game's solver, 2026-12-10; rule "next"): with I and II mounted, 4
+door actions, 61 states, nothing stuck, nothing lost; without leaf III no solution. Two things the model found:
+- **the pit needs the door stand**: without it, whoever lifts YELLOW before a leaf hangs in the pit stands there with
+  full hands for good (the hole takes no door, the black frame takes no colour door);
+- **leaf I has to be mounted**: if it comes down, it is carried into the pit itself, I and II are a Pair between the
+  pit and the sample room, and leaf III is never needed (the same 4 actions without it). Leaf II may be loose or
+  mounted (both pass); mounted is simpler to read: "two fitted, the third to fit".
+
+*What it costs.* The game and the solver both refuse a Trio on a map with a lift (`trio.zs`, T5; `solve.py`). In
+this bay a leaf hangs in black frames only and never comes near the car, so: the game's refusal is narrowed for a map
+whose leaves are held by black frames (to be tried in the TRIO lab first), and the bay is proved by a small PUZZLE of
+its own beside MAP12's (nothing but empty hands passes the squeeze, so the two do not mix). A mounted leaf is MAP03's
+rusted door's rule (`stays`) on a BLACK leaf: to be checked in the game. Key 3 is a third lock on the night room's
+door, beside 1 and 2 (Claude's pick).
+
+*MAP13's bench then stands as the second use*: all three leaves loose, the ring built by him, a beam sent round it.
+Its plate and chart can stay as they are.
+
+*His to choose:* MAP12 or another map; leaves I and II mounted (Claude's pick), or all three loose (then, by the
+model, a Pair does the job and the third leaf is not needed; to need it the bay wants frames that take one numbered
+leaf each and a second pit, about twice the size, and it is no longer a simple first meeting).
+
+### 2. The Flip door: MAP14, on the fitters' bench
+
+*Why MAP14.* The Flip is the Institute's door (MAP27's house on the eve is the Institute, and its Flip is the store's
+and the hall's), so it belongs in one of the Institute's levels, 11 to 16, not in the town. MAP11, 12 and 13 have a
+new door each; MAP14 has nothing new (its lift is MAP12's) and is the thinnest level of the six. MAP16, which lost
+its Pair on 2026-12-01, is the other place.
+
+*The room* (a side room sealed for doors by a squeeze, as above): the Flip leaning by one frame, and behind glass
+two small rooms with no way in on foot, its two far sides. Hung, it opens onto the first: a lever there opens a cage
+in the second, seen through the glass. Taken down and hung again, it opens onto the second: the key. That is the
+whole rule ("each time it is hung it opens onto the other") in three door actions: hang, take down, hang. A second
+round (the second room's key opens a locker in the first: five actions) if three is too little. Nothing can be
+stuck there: one door, one frame, and whoever stands in a far side came through the hung door. Not run through the
+solver, which has no Flip (MAP27's is in its own model).
+
+*It can pay a second owed item.* Vadim, 2026-12-06: MAP27's store (the fitters' shop: numbered bays, a workbench in
+each) "definitely should be in one of an earlier maps". If the Flip's room in MAP14 is that shop, the player meets
+MAP27's Flip in a room he knows, on a bench he knows. Whether id's store, or a part of it, fits MAP14's plan is the
+first thing the design has to check.
+
+*What it costs.* The lab's Flip is a wide hinge door (128, MAP27's kind); MAP14 needs the same rule on an ordinary
+64 door: a second form to build and to try in the flip lab. The room is proved by a small model of its own.
+
+*His to choose:* MAP14 (Claude's pick) or MAP16; with the fitters' shop or as a plain side room; three actions or five.
+
+### 3. The blank door used: MAP10 and MAP18
+
+As in the notes under "the blank door used" in "Owed", which stand: **MAP10 "All Change"** first (the town's last
+level, two maps after the lesson, with nothing of its own: a blank is "a line of your own" to a place no line runs
+to, marked in passing on a way that goes one way), then **MAP18 "Time and Motion"** (a shortcut cut to measure
+against the stopwatch; no cut can lose there, since every frame is reached on foot). With the Trio in MAP12 and the
+Flip in MAP14, MAP10 stays free for it. MAP10 is proved by the solver, which takes a blank beside its Stray doors
+and its chain; MAP18 by its own measure, so its part is the bigger of the two. MAP17 (a link of his own making for
+the crate on the belts) is the third candidate, if he wants three or another in place of MAP18. Each still wants its
+design to him first: in which frame the cut is the player's choice and what in the level's own puzzle then needs it.
+
+### The order Claude would build them in
+
+The Trio in MAP12 first (his freshest ask, the smallest, and modelled), then the Flip in MAP14 (its 64 form first),
+then the blank door in MAP10 and in MAP18. Each as the others were: the design to him, then a new version of the map.
 
 ## MAP29 "Second Fix": the second version as designed (2026-12-10, Claude on Fable; told to Vadim in short, not read by him; the lab being built)
 
