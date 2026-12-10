@@ -51608,11 +51608,13 @@ lever) is as it was; so are every other room of goes.
 - **F. The boards while it waits**: each row's lamp (and so each post's own lamp) shows `AjarPost.lastState`, the
   post's state taken in `CrewNextGo` before `CrewReset`; all dark at the first entry and after the plate that forgets
   (`CrewForget`). Once it runs, this go's. (The field is `lastState`: `last` clashes with AjarPost.Last().)
-- **G. Words**: the first entry's lines, then "It does not run until you throw START."; a new go's "Go N of 4. ..."
+- **G. Words**: the first entry says two lines only, "This minute holds four of you, no more. This is go 1 of 4." and
+  "It does not run until you throw START." (the session's change after the worker's views: with the room of goes'
+  two lines before them the four covered the top of N's board; by the rig he has met the door with a clock three
+  times; CREW's first entry is as it was); a new go's "Go N of 4. ..."
   lines, then "The minute waits for START." (before "It is the last this minute holds."); the plate that forgets'
   line, then "The minute waits for START." (`CrewAnewSaid`, a line after Anew's Say). Each looked at in RIG MODE 9's
-  screenshots: all fit the message area (four lines at the first entry, centred over the view; at N it covers the
-  board's top rows while it shows).
+  screenshots: all fit the message area (the first entry's were four lines then, two since).
 - **H.** The headers of crew.zs and rig.zs, map_rig.py's docstring, puzzle34.py's docstring.
 
 ### The model (tools/puzzle34.py)
@@ -51709,8 +51711,8 @@ unknown name:
 
 ### Reads wrong (RIG MODE 1 and 9's screenshots)
 
-- The first entry's four lines, centred, cover the top of N's board (its TEST RIG plate and the CREW BOARD title) while
-  they show, from where he stands back to read it (view 1).
+- (Mended by the session: the first entry's four lines, centred, covered the top of N's board, its TEST RIG plate
+  and the CREW BOARD title, while they showed, view 1. Two lines now; not shot again before the last round.)
 - START has the post levers' form; it is told from them by its plate, its gold lamp and its round green knob, not by
   its shape. On N it is the board's north neighbour, STAIR's lever the south one: the two read as a pair.
 - F's START is 8 from time door 1's frame: a player coming out of the box may take the door for START's or the

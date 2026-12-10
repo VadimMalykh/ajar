@@ -315,8 +315,10 @@ extend class AjarTimeHandler
 		crewWait = CrewWaits(fight);
 		CrewKeepEntry(players[consoleplayer].mo, true);
 		let h = Doors();
-		if (crewLimit && h) Say(h.said .. String.Format("\nThis minute holds %s of you, no more. This is go 1 of %d.", CrewNum(crewLimit), crewLimit)
-			.. (crewWait ? "\nIt does not run until you throw START." : ""));
+		// (a room whose minute waits says its own two lines alone: with the room of goes' two before them the four
+		// covered the top of the crew board he has come to read, and by then he has met the door with a clock)
+		string limit = String.Format("This minute holds %s of you, no more. This is go 1 of %d.", CrewNum(crewLimit), crewLimit);
+		if (crewLimit && h) Say(crewWait ? limit .. "\nIt does not run until you throw START." : h.said .. "\n" .. limit);
 	}
 
 	// How the last go left every post of room k: none (the first entry, the plate that forgets).
