@@ -69,7 +69,7 @@ NOW's coordinates (THEN y + 4096):
   the goods cellar (2026-12-10; PLAN.md, "MAP28: the goods cellar, as built"; cellar(), lamp()), west of the north leg:
                 THEN the hoist's landing x 944..1056, y 2960..3136 (and its strip x 784..944 to y 3016..3040) at -128
                 with its lamp, the call button (x 976..1008 on y 3136: Map28Hoist 2927, DoomEdNum 20391; AJ28HCL) and
-                the notice beside it (AJ28HNS), the grille onto the shaft (y 3016, x 784..880), shells and a medikit.
+                the notice beside it (AJ28HNS), the grille onto the shaft (y 3016, x 792..880), shells and a medikit.
                 The hoist's car: frame 129 THEN / 109 NOW (plain, twinned) in its mouth at x 880, y 3040..3104, facing
                 east (recess x 864..880, stub x 816..864), the car's sectors tagged 2926 at both times (THEN the car,
                 NOW its wreck: one tag, so they rise and sink as one), home at -256, up at -128 (Map28Hoist: up on a
@@ -235,13 +235,13 @@ DWELL = 8 * 35                          # tics the car stands at the landing bef
 HOIST_SPEED = 8                         # FloorAndCeiling_*ByValue speed: one unit a tic, 128 in under four seconds
 CAR_MOUTH = ((880, 3104), (880, 3040))  # the frame's mouth, facing east onto the sill (out (-1, 0): the recess x 864..880,
 CAR_BOX = (816, 3040, 880, 3104)        # its stub x 816..864); the car: the recess and the stub, barred sides
-WELL = [(784, 3016, 880, 3040), (784, 3104, 880, 3128), (784, 3040, 816, 3104)]    # the shaft round the car: south,
+WELL = [(792, 3016, 880, 3040), (792, 3104, 880, 3128), (792, 3040, 816, 3104)]    # the shaft round the car: south,
 #                                         north, back (24 wide: nobody stands in it), its pit WELL_F
 WELL_F = CAR_HOME - 16                  # its pit
 SILL = (880, 3040, 944, 3104)           # in front of the mouth: the landing's sill THEN (a 3D floor at -144..-128) over
 SILL_UNDER = CAR_TOP - 16               # the car's home bay (the cellar's floor under it)
 LANDING_BOX = [(944, 2960, 1056, 3136), (880, 2960, 944, 3040), (784, 2960, 880, 3016)]    # THEN: main, by the sill,
-#                                         the window strip (its grille onto the shaft along y 3016, x 784..880)
+#                                         the window strip (its grille onto the shaft along y 3016, x 792..880)
 HOIST_BUTTON = ((976, 3136), (1008, 3136))         # THEN: the call button in the landing's north wall
 GATE_Y = 3208                           # THEN: the gate across the north leg (x 1056..1152), "Locked for the night."
 ACCESS = (880, 3104, 944, 3152)         # the way under the sill from the cellar (its ceiling the sill's underside)
@@ -262,8 +262,8 @@ CELLAR_LIGHT = {THEN: dict(base=144, pool=192, lamp=216), NOW: dict(base=120, po
 # the fall (x 944..) is kept clear, and the middle (the lamp's pool) for the fight
 RACKS = [(624, 3328, 688, 3344), (704, 3328, 768, 3344), (784, 3328, 848, 3344), (608, 3176, 624, 3240),
          (608, 3256, 624, 3320)]
-CRATES = [((648, 3176, 696, 3224), 48), ((704, 3184, 736, 3216), 48), ((800, 3168, 840, 3200), 48),
-          ((656, 3264, 696, 3304), 48)]
+CRATES = [((632, 3168, 680, 3216), 48), ((704, 3152, 736, 3184), 48), ((800, 3168, 840, 3200), 48),
+          ((632, 3272, 672, 3312), 48)]
 NOTICE = ((1008, 3136), (1056, 3136))      # THEN: the hoist's notice beside its button (gfx_return_hill.hoist_notice)
 CTRL_SILL = (CTRL_AT[0], CTRL_AT[1] + 96 * 3)          # the sill's control sector at each time (slabs()' row, the 4th)
 
@@ -698,7 +698,7 @@ def cellar(tmp, when, L):
         tmp.line(*HOIST_BUTTON, special=130, args=(HOIST_TID,), playeruse=True, repeatspecial=True, mid="AJ28HCL",
                  exact=True)
         tmp.line(*NOTICE, mid="AJ28HNS", exact=True)
-        tmp.line((784, 3016), (880, 3016), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True)  # the grille
+        tmp.line((792, 3016), (880, 3016), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True)  # the grille
         for x1, x2 in ((1056, 1088), (1088, 1152)):                     # the gate across the road, the channel too
             tmp.cut((x1, GATE_Y), (x2, GATE_Y))
             tmp.line((x1, GATE_Y), (x2, GATE_Y), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True,
@@ -785,7 +785,7 @@ def build(m, t):
     for a, b in (((x1, y1), (x2, y1)), ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2))):
         t.line(a, b, blocking=True, midboth=True, then=dict(mid="AJ28HCB"), now=dict(mid="AJ28HCR"))
     t.line(*CAR_MOUTH, dontpegtop=True, then=dict(upper="AJ28HLG"), now=dict(upper="AJ28HLN"))
-    t.then.thing(992, 3120, HOIST_T, id=HOIST_TID, args=(CAR_TAG, CAR_TOP, CAR_HOME, DWELL, HOIST_SPEED))
+    t.then.thing(992, 3112, HOIST_T, id=HOIST_TID, args=(CAR_TAG, CAR_TOP, CAR_HOME, DWELL, HOIST_SPEED))
     th, now = t.then, t.now
     # the stop THEN: the clock, its winder and switch, PORTERS' line (night.zs; map_night.py's mouth() and clock())
     th.thing(*CLOCK_AT, CLOCK_T, id=CLOCK_TID, angle=180, height=96, args=(START, 0, 100, 0, 0))
@@ -855,12 +855,12 @@ def things(t):
         now.thing(x, 2496, 3005, angle=90, height=128)                  # cacodemons over the ravine
     # the goods cellar NOW: a hell knight, demons, spectres, imps in the cellar; two imps on the fall (nothing that flies:
     # the pocket is sealed and low); thinned by skill as above
-    now.thing(724, 3250, 69, angle=0)                                   # a hell knight
-    for x, y in ((790, 3240), (860, 3230)):
+    now.thing(740, 3250, 69, angle=0)                                   # a hell knight
+    for x, y in ((800, 3260), (880, 3260)):
         now.thing(x, y, 3002, angle=90)                                 # demons
-    for x, y in ((850, 3300), (980, 3300)):
+    for x, y in ((890, 3190), (1010, 3280)):
         now.thing(x, y, 58, angle=0)                                    # spectres
-    for x, y in ((1030, 3290), (900, 3180)):
+    for x, y in ((955, 3320), (1000, 3230)):
         now.thing(x, y, 3001, angle=90)                                 # imps by the fall's foot
     for x, y in ((1000, 3060), (1030, 3140)):
         now.thing(x, y, 3001, angle=270)                                # imps on the fall
@@ -868,7 +868,7 @@ def things(t):
     th.thing(1036, 2976, 2049)
     th.thing(1036, 3008, 2012)
     now.thing(900, 3320, 2008)
-    now.thing(624, 3160, 2011)
+    now.thing(760, 3175, 2011)
     # health and ammunition where MAP07 has them (fewer), and THEN's store
     for x, y, kind in ((-440, 2900, 2012), (-440, 2860, 2049), (380, 2900, 2046), (-200, 3250, 2012),
                        (700, 2360, 2011), (-960, 2560, 2049), (760, 2560, 2012)):
