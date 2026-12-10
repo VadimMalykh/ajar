@@ -314,7 +314,8 @@ touched yet.
   long wall is the mosaic, so the board is never seen whole: it wants a wall of its own THEN, and it is the
   place for "one photograph back on the board", "Seen early, explained later", 9, if that is ever taken).
   **Built 2026-12-10**: "MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)", at the end (the
-  board of honour has its own wall THEN, the south wall east of the street doors). Not seen by Vadim yet.
+  board of honour has its own wall THEN, the south wall east of the street doors). **Seen by Vadim in play,
+  2026-12-10:** all four (the cage, the key board with key 1, the evening doors, the board of honour); no note.
 
 ### MAP22 "Day Return"
 
@@ -754,8 +755,8 @@ anybody but the tests.** Owed, each struck by the task that builds it:
 
 - **B: music of its own for each of the three fights: built 2026-12-09** ("MAP31: music by the fight", at the
   end). Hall 1 `AJM_ENE1` (Paradox Engine, the March), hall 2 `AJM_GARF` (fast, on his sketch garmonic), hall 3
-  `AJM_ENE2` (Paradox Engine, the band at full power). Not heard by anybody: the tests run without sound. **His to
-  judge by ear.** A piece is changed in one line: `src/zscript/time.zs`, class `AjarFightMusic`, `HALL1`, `HALL2`,
+  `AJM_ENE2` (Paradox Engine, the band at full power). **Heard by Vadim, 2026-12-10: "map31 - music is ok".**
+  A piece is changed in one line: `src/zscript/time.zs`, class `AjarFightMusic`, `HALL1`, `HALL2`,
   `HALL3`.
 
 ### MAP32 "Double Shift"
@@ -50475,7 +50476,7 @@ Task `map31-music` (Claude on Opus, a worker of the Fable session). Vadim, 2026-
 The level's own piece stays One Door Short (`AJM_SEVN`, mapinfo), and the reel's stays The Ride (`AJM_ENE3`,
 `REEL_MUSIC`). So the level rises to its end: the three fights, then the reel. The three names are three constants
 at the top of class `AjarFightMusic` (`src/zscript/time.zs`, `HALL1`, `HALL2`, `HALL3`): a piece is changed in one
-line. Nobody has heard them in the level: the tests run without sound. They are his to judge by ear.
+line. The tests run without sound; **Vadim heard them in the level, 2026-12-10: "map31 - music is ok".**
 
 **When.**
 - The level's piece plays from the load, through each hall's empty start and its count (3, 2, 1).
@@ -51996,7 +51997,7 @@ solver's `stays` with a Trio (worked in the model).
 
 The C item of "Owed", MAP21.
 Built by Claude on Opus (task `map21-then-lobby`), a worker of the Fable session; no puzzle, fight, cause or count
-changed. Not seen by Vadim yet: nobody has played it.
+changed. **Seen by Vadim in play, 2026-12-10** (the day it was merged): he saw all four pieces; no note.
 
 **RED's cage on the gallery** (goods bay, map_longrun section 5). The gallery's north end, x 2032..2160, y
 1440..1536, is the cage at both times: its own floor of tread plate (Part `PT`: AJIPT2 THEN, AJIPT3 NOW; the same
