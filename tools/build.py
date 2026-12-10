@@ -183,6 +183,8 @@ import map_uturn                                 # the return wall lab (uturn.zs
 MAPS["UTURN"] = map_uturn                       # numbering moves
 import map_trio                                  # the Trio lab (trio.zs, triotest.zs): last, so that no other map's
 MAPS["TRIO"] = map_trio                         # numbering moves
+import map_booth                                 # the control booth trial (booth.zs, boothtest.zs): last, so that no
+MAPS["BOOTH"] = map_booth                       # other map's numbering moves
 
 
 def proof(name, puzzle):

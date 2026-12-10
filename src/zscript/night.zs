@@ -198,12 +198,12 @@ class NightStand : Actor
 class AjarNight : EventHandler
 {
 	const NOON = 705;          // 11.45: NOW every clock that goes THEN stands there
-	static const string PLATES[] = { "LINE 4", "LINE N4", "THE DOOR", "LINE 7", "LINE 9", "LINE N2", "PORTERS", "FITTERS", "LINE 5" };     // (6: MAP28's stop; 7: MAP28's works halt; 8: MAP28's last part, the station's line)
+	static const string PLATES[] = { "LINE 4", "LINE N4", "THE DOOR", "LINE 7", "LINE 9", "LINE N2", "PORTERS", "FITTERS", "LINE 5", "LINE 2" };     // (6: MAP28's stop; 7: MAP28's works halt; 8: MAP28's last part, the station's line; 9: its third version, the theatre's)
 	// Every hour a clock face is drawn for, in the order of the sprite frames A, B, ...: the night lab's fourteen
 	// (tools/map_night.py HOURS, sorted), then MAP28's (tools/gfx_return_hill.py FACES_MORE: 23.45, 22.00; then
-	// tools/gfx_return_depot.py FACES_MORE: 18.00, 4.00). A map's hour not in it falls back on the map's own sorted list
-	// (as the lab had it).
-	static const int FACES[] = { 20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430, 1425, 1320, 1080, 240 };
+	// tools/gfx_return_depot.py FACES_MORE: 18.00, 4.00; then its FACES_LAST: 22.30, MAP28's line 2). A map's hour not in
+	// it falls back on the map's own sorted list (as the lab had it).
+	static const int FACES[] = { 20, 40, 270, 290, 300, 330, 360, 400, 705, 1170, 1200, 1390, 1410, 1430, 1425, 1320, 1080, 240, 1350 };
 
 	AjarThen when;
 	AjarThenHandler th;

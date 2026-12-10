@@ -32,8 +32,9 @@ class Map28HillTest : EventHandler
 	Map28Blast blast;
 	Map28Bolt bolt;
 	int viewN;
+	Map28Hoist hoist;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 7 || k == 8) && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 7 || k == 8 || k == 16) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -154,6 +155,8 @@ class Map28HillTest : EventHandler
 				if (nh.fixtures[i].tid == 2903) winder = nh.fixtures[i];
 				if (nh.fixtures[i].tid == 2904) stopper = nh.fixtures[i];
 			}
+			let hi = ThinkerIterator.Create("Map28Hoist");
+			hoist = Map28Hoist(hi.Next());
 			felled = NightFelled(th.FindCause(2910));
 			bolt = Map28Bolt(th.FindCause(2905));
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
@@ -163,8 +166,11 @@ class Map28HillTest : EventHandler
 		}
 		cur = 2;
 		if (finished) { Keys(); return; }
+		StepTick(mo);
+		HoistWatch();
 		if (mode == 7) Edges(mo);
 		else if (mode == 8) Views(mo);
+		else if (mode == 16) { GoodsCellar(mo); if (At()) Done(); }
 		Drive(mo);
 	}
 
@@ -534,7 +540,205 @@ class Map28HillTest : EventHandler
 			Check("oldCorpseNowOnTheGround", c && Near(c.pos.x, -200, 2) && Near(c.pos.y, 2150, 2) && Near(c.pos.z, FloorAt(c.pos.xy)) && Near(c.pos.z, 0),
 				c ? String.Format("(%.1f,%.1f,%.1f)", c.pos.x, c.pos.y, c.pos.z) : "none");
 		}
+		GoodsCellar(mo);
 		if (At()) Done();
+	}
+
+	// === the goods cellar on the low road (tools/map_return_hill.py cellar(); map28hill.zs Map28Hoist): MODE 7's last part;
+	// MODE 16 alone. The car THEN (frame 129) and its wreck NOW (109) are one tag: they rise and sink as one. NOW's coordinates
+	// (THEN y + 4096): the landing x 944..1056, y 2960..3136 (and x 784..944 south of the shaft), the sill x 880..944, y
+	// 3040..3104 (a 3D floor at -144..-128 over the car's home bay), the car's mouth x 880, its recess x 864..880; the cellar
+	// floor -256; the gate across the road at y 3208 (x 1056..1152); NOW the fall x 944..1056, y 3008..3248 (north, down)
+	const CAR_TOP = -128;
+	const CAR_HOME = -256;
+	const DWELL = 280;
+	const GATE_Y = 3208;
+	double CarAt(double dy) { return FloorAt((872, 3072 + dy)); }
+	bool CarAtBoth(double z) { return Near(CarAt(OFF), z) && Near(CarAt(0), z); }
+	void PoseZ(Actor mo, double x, double y, double z, double ang, double pitch = 0)
+	{
+		mo.SetOrigin((x, y, z), false);
+		mo.angle = ang;
+		mo.pitch = pitch;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		Keys();
+	}
+	// a walk through a hung door: forward until the walk jumps (he has come out of the other frame), then still
+	Vector2 crossFrom;
+	bool crossing, crossed;
+	void StepThrough(Actor mo) { crossFrom = mo.pos.xy; crossing = true; crossed = false; Keys(WALKKEY); }
+	void StepTick(Actor mo)
+	{
+		if (!crossing) return;
+		if ((mo.pos.xy - crossFrom).Length() > 40) { crossing = false; crossed = true; Keys(); mo.vel = (0, 0, 0); return; }
+		crossFrom = mo.pos.xy;
+	}
+	// a walk toward p (each tic of a segment): still within 10 of it
+	void Go(Actor mo, Vector2 p)
+	{
+		Vector2 d = p - mo.pos.xy;
+		if (d.Length() < 10) { Keys(); mo.vel.xy = (0, 0); return; }
+		mo.angle = VectorAngle(d.x, d.y);
+		mo.pitch = 0;
+		Keys(d.Length() < 40 ? 0x0a00 : WALKKEY);
+	}
+	// the hoist's moves, watched every tic: when it last came to stand at the landing and when it last left it
+	int carUpAt, carLeftAt, hoistState;
+	void HoistWatch()
+	{
+		if (!hoist) return;
+		int st = hoist.Up() ? 1 : hoist.Home() ? 2 : 0;
+		if (st == 1 && hoistState != 1) carUpAt = tic;
+		if (st != 1 && hoistState == 1) carLeftAt = tic;
+		hoistState = st;
+	}
+	string FrameName(AjarFrame f) { return !f ? "-" : f == F(129) ? "129" : f == F(109) ? "109" : "another"; }
+	string Car()
+	{
+		return String.Format("car THEN %.0f NOW %.0f, moving %d; frames 129 at %.0f, 109 at %.0f; C in %s at %.0f, its shadow in %s at %.0f; carried %s",
+			CarAt(OFF), CarAt(0), hoist && hoist.Moving(), F(129) ? F(129).pos.z : -999, F(109) ? F(109).pos.z : -999, FrameName(clocked.frame),
+			clocked.pos.z, FrameName(shadow.frame), shadow.pos.z, h.carried ? h.carried.Label() : "-");
+	}
+	bool OnSill(Actor a, double dy) { return InBox(a, 880 - 17, 3040 + dy, 944, 3104 + dy) && Near(a.pos.z, CAR_TOP); }
+	Actor cellarImp;
+	void GoodsCellar(Actor mo)
+	{
+		if (At())
+		{
+			Info("the goods cellar: " .. Car());
+			Check("hoistAtHomeAtTheStart", hoist && hoist.Home() && CarAtBoth(CAR_HOME) && F(129) && F(109) && Near(F(129).pos.z, CAR_HOME)
+				&& Near(F(109).pos.z, CAR_HOME), Car());
+			if (clocked.frame) Unhang();
+			h.carried = clocked;
+			// NOW's company in the cellar and on the fall out of the way (the checks are of the hoist, not a fight; MODE 8
+			// shows them, MODE 3 kills them as the walk does the hill's)
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster && InBox(a, 600, 2950, 1160, 3460)) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+			Info(String.Format("the goods cellar: NOW's company there taken out by script (%d)", gone.Size()));
+		}
+		// THEN no way from the landing down to the cellar, the car at home: off the sill west (the car's mouth shut), north
+		// (the way under the sill: its roof is the sill's underside), from the window strip (the grille), beside the sill
+		// (the shaft's edge)
+		if (At()) { PoseZ(mo, 920, 3072 + OFF, CAR_TOP, 180); Keys(RUNKEY); }
+		if (Seg(30) && tt == 29) { Keys(); Check("sillWestCarHome", InThen(mo) && OnSill(mo, OFF) && mo.pos.x > 880 + 14, Where(mo)); }
+		if (At()) { PoseZ(mo, 912, 3072 + OFF, CAR_TOP, 90); Keys(RUNKEY); }
+		if (Seg(30) && tt == 29) { Keys(); Check("sillNorthIsAWall", InThen(mo) && OnSill(mo, OFF) && mo.pos.y < 3104 - 14 + OFF, Where(mo)); }
+		if (At()) { PoseZ(mo, 832, 2980 + OFF, CAR_TOP, 90); Keys(RUNKEY); }
+		if (Seg(30) && tt == 29) { Keys(); Check("windowGrilleHolds", InThen(mo) && Near(mo.pos.z, CAR_TOP) && mo.pos.y < 3016 - 14 + OFF, Where(mo)); }
+		if (At()) { PoseZ(mo, 912, 3028 + OFF, CAR_TOP, 180); Keys(RUNKEY); }
+		if (Seg(30) && tt == 29) { Keys(); Check("shaftEdgeHoldsCarHome", InThen(mo) && Near(mo.pos.z, CAR_TOP) && mo.pos.x > 880 + 14, Where(mo)); }
+		// hands do not reach down to the car at home from the sill: neither hang the door in hand nor take one down
+		if (At()) { PoseZ(mo, 900, 3072 + OFF, CAR_TOP, 180); h.said = ""; PressUse(mo); }
+		if (At()) Check("noHangingIntoTheCarBelow", h.carried == clocked && !clocked.frame, Car() .. "; said: " .. h.said);
+		if (At()) { HangIn(clocked, 129); PoseZ(mo, 900, 3072 + OFF, CAR_TOP, 180); h.said = ""; PressUse(mo); }
+		if (At()) { Check("noTakingFromTheCarBelow", !h.carried && clocked.frame == F(129), Car() .. "; said: " .. h.said); Unhang(); }
+		// the call: up to the landing, refused while it moves, "here" while it stands there
+		if (At()) { UseAt(mo, 992, 3110 + OFF, 90); Check("hoistCalled", hoist.calls == 1 && hoist.Moving(), Car()); }
+		if (Seg(10) && tt == 9) { UseAt(mo, 992, 3110 + OFF, 90); Check("callRefusedWhileItMoves", hoist.refused == 1 && h.said == Map28Hoist.ON_ITS_WAY && hoist.Moving(), h.said); }
+		if (Seg(140) && tt == 139) Check("carUpBothTimes", hoist.Up() && CarAtBoth(CAR_TOP) && Near(F(129).pos.z, CAR_TOP) && Near(F(109).pos.z, CAR_TOP), Car());
+		if (At()) { UseAt(mo, 992, 3110 + OFF, 90); Check("callAtTheLandingSaysHere", hoist.refused == 2 && h.said == Map28Hoist.HERE && hoist.Up(), h.said); }
+		// the car up, its frame empty: a wall to walk into; beside it the shaft's edge
+		if (At()) { PoseZ(mo, 920, 3072 + OFF, CAR_TOP, 180); Keys(RUNKEY); }
+		if (Seg(25) && tt == 24) { Keys(); Check("emptyFrameStopsHim", InThen(mo) && Near(mo.pos.z, CAR_TOP) && mo.pos.x > 864 + 14, Where(mo)); }
+		if (At()) { PoseZ(mo, 912, 3028 + OFF, CAR_TOP, 180); Keys(RUNKEY); }
+		if (Seg(25) && tt == 24) { Keys(); Check("shaftEdgeHoldsCarUp", InThen(mo) && Near(mo.pos.z, CAR_TOP) && mo.pos.x > 880 + 14, Where(mo)); }
+		// the clocked door hung in the car from the landing (a real press), through to NOW's sill and back
+		if (At()) { PoseZ(mo, 904, 3072 + OFF, CAR_TOP, 180); h.said = ""; PressUse(mo); }
+		if (At()) Check("clockedHungInTheCar", clocked.frame == F(129) && shadow.frame == F(109) && !h.carried && Near(clocked.pos.z, CAR_TOP), Car() .. "; said: " .. h.said);
+		if (At()) { PoseZ(mo, 920, 3072 + OFF, CAR_TOP, 180); StepThrough(mo); }
+		if (Seg(40) && tt == 39) { Check("throughTheCarAtTheTopIntoNow", crossed && !InThen(mo) && Near(mo.pos.z, CAR_TOP) && InBox(mo, 864, 3040, 944, 3104), Where(mo)); crossing = false; Keys(); }
+		if (At()) { PoseZ(mo, 920, 3072, CAR_TOP, 180); StepThrough(mo); }
+		if (Seg(40) && tt == 39) { Check("backThroughTheWreckAtTheTop", crossed && InThen(mo) && Near(mo.pos.z, CAR_TOP) && InBox(mo, 864, 3040 + OFF, 944, 3104 + OFF), Where(mo)); crossing = false; Keys(); }
+		// the dwell: the car goes home by itself, the leaf in it, at both times
+		if (At()) PoseZ(mo, 1000, 3060 + OFF, CAR_TOP, 180);
+		if (Seg(400) && tt == 399)
+			Check("homeAfterTheDwellWithTheLeaf", hoist.Home() && CarAtBoth(CAR_HOME) && carLeftAt > carUpAt && abs(carLeftAt - carUpAt - DWELL) <= 3
+				&& clocked.frame == F(129) && shadow.frame == F(109) && Near(clocked.pos.z, CAR_HOME) && Near(shadow.pos.z, CAR_HOME) && hoist.sentHome == 1,
+				Car() .. String.Format("; stood %d tics", carLeftAt - carUpAt));
+		// at home: through it from THEN's cellar (under the sill) into NOW's, and back
+		if (At()) { PoseZ(mo, 920, 3072 + OFF, CAR_HOME, 180); StepThrough(mo); }
+		if (Seg(40) && tt == 39) { Check("throughTheCarAtHomeIntoNowsCellar", crossed && !InThen(mo) && Near(mo.pos.z, CAR_HOME) && InBox(mo, 864, 3040, 944, 3104), Where(mo)); crossing = false; Keys(); }
+		if (At()) { PoseZ(mo, 920, 3072, CAR_HOME, 180); StepThrough(mo); }
+		if (Seg(40) && tt == 39) { Check("backAtHomeIntoThenCellar", crossed && InThen(mo) && Near(mo.pos.z, CAR_HOME) && InBox(mo, 864, 3040 + OFF, 944, 3104 + OFF), Where(mo)); crossing = false; Keys(); }
+		// from the cellar, hands do not reach up to the car at the landing
+		if (At()) { PoseZ(mo, 1000, 3250 + OFF, CAR_HOME, 0); hoist.Send(CAR_TOP); }
+		if (Seg(140) && tt == 139) { PoseZ(mo, 900, 3072 + OFF, CAR_HOME, 180); h.said = ""; PressUse(mo); }
+		if (At()) Check("noTakingFromTheCarAbove", hoist.Up() && !h.carried && clocked.frame == F(129), Car() .. "; said: " .. h.said);
+		// stepping into the car's mouth as it leaves: no harm, he is somewhere he can stand
+		if (At()) { PoseZ(mo, 900, 3072 + OFF, CAR_TOP, 180); hoist.Send(CAR_HOME); Keys(WALKKEY); }
+		if (Seg(60) && tt == 59)
+		{
+			Keys();
+			Check("steppingInAsItLeavesDoesNoHarm", mo.health > 0 && mo.TestMobjLocation() && (Near(mo.pos.z, CAR_TOP, 2) || mo.pos.z <= CAR_TOP),
+				Where(mo) .. "; " .. Car());
+			PoseZ(mo, 1000, 3250 + OFF, CAR_HOME, 0);
+		}
+		if (Seg(160) && tt == 159) Check("homeAgainAfterTheStep", hoist.Home() && CarAtBoth(CAR_HOME), Car());
+		// it does not set off home while anybody stands in its mouth (at either time), and goes once he steps back
+		if (At()) { Unhang(); hoist.Send(CAR_TOP); }
+		if (Seg(140) && tt == 139) PoseZ(mo, 886, 3072, CAR_TOP, 180);
+		if (Seg(DWELL + 60) && tt == DWELL + 59) { Check("waitsWhileHeStandsInItsMouth", hoist.Up() && CarAtBoth(CAR_TOP), Where(mo) .. "; " .. Car()); PoseZ(mo, 930, 3072, CAR_TOP, 180); }
+		if (Seg(20) && tt == 19) Check("goesOnceTheMouthIsClear", hoist.Moving() && hoist.sentHome == 2, Car());
+		if (Seg(140) && tt == 139) Check("homeWithTheWreckTogether", hoist.Home() && CarAtBoth(CAR_HOME), Car());
+		// NOW on the sill's stub when the wreck sinks: he stays there; the wreck at the top, C taken down NOW, down the fall
+		// with it, hung in the wreck at home, through it into THEN's cellar, C taken down there
+		if (At()) { HangIn(clocked, 129); hoist.Send(CAR_TOP); }
+		if (Seg(140) && tt == 139) { PoseZ(mo, 920, 3072, CAR_TOP, 0); hoist.Send(CAR_HOME); }
+		if (Seg(150) && tt == 149) Check("onTheStubWhenTheWreckSinks", !InThen(mo) && OnSill(mo, 0) && hoist.Home(), Where(mo) .. "; " .. Car());
+		if (At()) hoist.Send(CAR_TOP);
+		if (Seg(140) && tt == 139) { PoseZ(mo, 904, 3072, CAR_TOP, 180); h.said = ""; PressUse(mo); }
+		if (At()) Check("clockedDownFromTheWreckNow", h.carried == clocked && !clocked.frame && !shadow.frame, Car() .. "; said: " .. h.said);
+		if (At()) hoist.Send(CAR_HOME);
+		if (Seg(30)) Go(mo, (912, 3024));
+		if (Seg(40)) Go(mo, (1000, 3028));
+		if (Seg(90)) Go(mo, (1000, 3236));
+		if (Seg(30)) Go(mo, (1000, 3290));
+		if (Seg(50)) Go(mo, (912, 3200));
+		if (Seg(40)) Go(mo, (912, 3128));
+		if (Seg(40)) Go(mo, (912, 3072));
+		if (At()) Check("downTheFallWithTheDoor", !InThen(mo) && Near(mo.pos.z, CAR_HOME) && InBox(mo, 880, 3040, 944, 3104) && h.carried == clocked && hoist.Home(),
+			Where(mo) .. "; " .. Car());
+		if (At()) { mo.angle = 180; h.said = ""; PressUse(mo); }
+		if (At()) Check("hungInTheWreckAtHome", clocked.frame == F(109) && shadow.frame == F(129) && !h.carried, Car() .. "; said: " .. h.said);
+		if (At()) { PoseZ(mo, 920, 3072, CAR_HOME, 180); StepThrough(mo); }
+		if (Seg(40) && tt == 39) { Check("throughTheWreckIntoThenCellar", crossed && InThen(mo) && Near(mo.pos.z, CAR_HOME), Where(mo)); crossing = false; Keys(); }
+		if (At()) { PoseZ(mo, 904, 3072 + OFF, CAR_HOME, 180); h.said = ""; PressUse(mo); }
+		if (At()) Check("clockedDownInTheCellarThen", h.carried == clocked && !clocked.frame && !shadow.frame, Car() .. "; said: " .. h.said);
+		// the gate across the road: it holds from both sides, the channel too, and says so
+		if (At()) { Pose(mo, 1120, 3150 + OFF, 90); Keys(RUNKEY); }
+		if (Seg(35) && tt == 34) { Keys(); Check("gateHoldsFromTheSouth", InThen(mo) && mo.pos.y < GATE_Y - 14 + OFF, Where(mo)); }
+		if (At()) { Pose(mo, 1070, 3150 + OFF, 90); Keys(RUNKEY); }
+		if (Seg(35) && tt == 34) { Keys(); Check("gateHoldsOverTheChannel", InThen(mo) && mo.pos.y < GATE_Y - 14 + OFF, Where(mo)); }
+		if (At()) { Pose(mo, 1120, 3290 + OFF, 270); Keys(RUNKEY); }
+		if (Seg(35) && tt == 34) { Keys(); Check("gateHoldsFromTheNorth", InThen(mo) && mo.pos.y > GATE_Y + 14 + OFF, Where(mo)); }
+		if (At()) UseAt(mo, 1120, GATE_Y - 30 + OFF, 90);
+		if (At()) Check("gateLockedFromTheSouth", h.said == "Locked for the night.", h.said);
+		if (At()) UseAt(mo, 1120, GATE_Y + 30 + OFF, 270);
+		if (At()) Check("gateLockedFromTheNorth", h.said == "Locked for the night.", h.said);
+		// the ramp: from the cellar up into the road north of the gate with the door
+		if (At()) PoseZ(mo, 992, 3170 + OFF, CAR_HOME, 90);
+		if (Seg(70)) Go(mo, (992, 3400 + OFF));
+		if (Seg(40)) Go(mo, (1120, 3400 + OFF));
+		if (At()) Check("upTheRampIntoTheRoad", InThen(mo) && Near(mo.pos.z, CAR_TOP) && InBox(mo, 1088, GATE_Y + OFF, 1152, 3568 + OFF) && h.carried == clocked, Where(mo));
+		// an imp NOW comes through the leaf at home into THEN's cellar
+		if (At())
+		{
+			HangIn(clocked, 129);
+			mo.player.cheats &= ~CF_NOTARGET;
+			PoseZ(mo, 940, 3180 + OFF, CAR_HOME, 270);
+			cellarImp = Put("DoomImp", 900, 3072, 0);
+			if (cellarImp) { cellarImp.target = mo; cellarImp.SetState(cellarImp.SeeState); }
+		}
+		if (Seg(350) && tt == 349)
+		{
+			Check("impNowComesThroughTheLeaf", cellarImp && InThen(cellarImp), Where(cellarImp) .. "; " .. Car());
+			mo.player.cheats |= CF_NOTARGET;
+			if (cellarImp) { cellarImp.ClearCounters(); cellarImp.Destroy(); }
+		}
 	}
 
 	// === MODE=8: views (tools/smoke_MAP28_8.cfg shoots at 70 n where a view is named; a slot of its own between) ======
@@ -761,6 +965,64 @@ class Map28HillTest : EventHandler
 		if (At()) View(mo, "notes 12-09 the box close THEN", (100, 2210 + OFF), 270, 28);
 		if (Seg(69)) {}
 		if (At()) View(mo, "notes 12-09 the box close NOW", (100, 2210), 270, 28);
+		// the goods cellar (2026-12-10): the landing, the hoist, the gate, the fall, the cellar, the ramp
+		if (Seg(69)) {}
+		if (At()) { Unhang(); h.carried = null; View(mo, "cellar THEN: the landing from the road, the gate beyond, the hoist's mouth (the car below: the shaft gate)", (1120, 2990 + OFF), 135, 0); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the call button and the notice (GOODS HOIST, RETURNS TO THE CELLAR, NO RIDING)", (992, 3060 + OFF), 90, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the gate across the road from the south, the channel under it", (1112, 3120 + OFF), 90, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: through the grille down the shaft, the car at home", (832, 2984 + OFF), 90, 40);
+		if (Seg(69)) {}
+		if (At()) { hoist.Send(CAR_TOP); Pose(mo, 1000, 2990 + OFF, 180); }      // (no view: the car comes up)
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the car coming up, seen through the grille", (832, 2984 + OFF), 90, 20);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the car up at the landing, its empty frame (129), barred sides", (976, 3072 + OFF), 180, 0);
+		if (Seg(69)) {}
+		if (At()) { HangIn(clocked, 129); View(mo, "cellar THEN: the clocked door hung in the car: NOW's stub through it", (960, 3072 + OFF), 180, 0); }
+		if (Seg(69)) {}
+		if (At()) { PoseZ(mo, 912, 3072, CAR_TOP, 180); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the wreck at the top from its stub, the leaf in 109")); }
+		if (Seg(69)) {}
+		if (At()) { PoseZ(mo, 912, 3030, CAR_TOP - 2, 45, 12); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the fallen landing from the stub's end, down the slabs to the cellar, the daylight")); }
+		if (Seg(69)) {}
+		if (At()) { hoist.Send(CAR_HOME); View(mo, "cellar NOW: the cellar and its company from the fall's foot", (1000, 3228), 200, 0); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar NOW: the racks and crates forty years on, the lamp", (930, 3300), 190, 0);
+		if (Seg(69)) {}
+		if (At()) { PoseZ(mo, 924, 3072, CAR_HOME, 180); Info(String.Format("view %d: %s", viewN++, "cellar NOW: the wreck at home from under the sill, the door's shadow in 109")); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar NOW: the ramp choked", (992, 3300), 90, 0);
+		if (Seg(69)) {}
+		if (At()) { PoseZ(mo, 924, 3072 + OFF, CAR_HOME, 180); Info(String.Format("view %d: %s", viewN++, "cellar THEN: the car at home from under the sill, the leaf in 129")); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the cellar from the access: racks, crates, the lamp", (912, 3170 + OFF), 200, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the cellar from the west, to the access and the ramp's foot", (760, 3250 + OFF), 10, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the ramp from its foot", (992, 3164 + OFF), 90, -12);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the ramp's head, the road past the gate", (992, 3420 + OFF), 20, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN: the gate from the north, locked for the night", (1112, 3300 + OFF), 270, 0);
+		if (Seg(69)) {}
+		if (At())
+		{
+			let it = ThinkerIterator.Create("Actor");          // (the company at the foot out of the way: seen in views 107, 108)
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster && InBox(a, 944, 3170, 1056, 3344)) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+			PoseZ(mo, 1000, 3300, -256, 270, -24);
+			Info(String.Format("view %d: %s", viewN++, "cellar NOW: the fall from its foot, up the slabs to the break in the roof"));
+		}
+		if (Seg(69)) {}
+		if (At()) { Unhang(); h.carried = null; PoseZ(mo, 936, 3150 + OFF, CAR_HOME, 230); Info(String.Format("view %d: %s", viewN++, "cellar THEN: the car at home from the cellar's side (under the sill), lit")); }
+		if (Seg(69)) {}
+		if (At()) { HangIn(clocked, 129); hoist.Send(CAR_TOP); Pose(mo, 1000, 2990 + OFF, 180); }      // (no view: the car comes up)
+		if (Seg(69)) {}
+		if (At()) View(mo, "cellar THEN (the car up): through the leaf in 129 from the landing, NOW's fall and the cellar below", (950, 3072 + OFF), 180, 8);
 		if (Seg(69)) {}
 		if (At()) Done();
 	}

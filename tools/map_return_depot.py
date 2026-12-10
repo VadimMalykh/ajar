@@ -10,19 +10,25 @@ points DY north while it lays the part, so that one offset moves all of it, the 
 it. The map's own NOW coordinates are these plus (0, DY); the tests (map28depottest.zs) and map28depot.zs use the map's.
 
 The low road's lower end (THEN only), the works halt (THEN and NOW: the night lab's clock, winder, stop switch and
-three lines by the clock, night.zs, with this level's hours: AjarNight.FACES and PLATES[7]), the fitters' shop (THEN locked, frame F
-106 / 126 and YELLOW in it; NOW a ruin with company and a lodger in F), the den and the night shelter behind the
-halt's lines, YELLOW's far side (THEN the yard's south wall under the porch, NOW a choked recess), MAP22's yard at
+three lines by the clock, night.zs, with this level's hours: AjarNight.FACES and PLATES[7]; the FITTERS bay 105 / 125
+the clocked door's alone since 2026-12-10, as the porters' bay), the fitters' shop (THEN locked, frame F 106 / 126 and
+PINK in it, and behind a partition with a roller shutter and a barred window the leaf store: YELLOW in for fitting,
+the shutter's chain, J 130 (THEN alone, PINK's alone), PINK's far side 226; NOW a ruin with company and a lodger in
+F, the partition rubble, PINK's far side 206 in a corner choked by the fallen roof; a second company NOW at YELLOW's
+first taking: the leaf store, 2026-12-10, PLAN.md "MAP28: the leaf store, as built (2026-12-10)"), the den and the
+night shelter behind the halt's lines, YELLOW's far side (THEN the yard's south wall under the porch, NOW a choked recess), MAP22's yard at
 night with the stand (THEN only); then the last part, MAP22's lane and square at night with the bus, the line office,
 the night room and MAP05's station (THEN only: tools/map_return_square.py, its second version "The last bus" by the
 clock, 2026-12-09: thing ids and tags 2964, 2967..2977).
 """
 import ajarmap
 import map_return_square
-from ajarmap import YELLOW
-from ajarthen import NOW, THEN, heights
+from ajarmap import PINK, YELLOW
+from ajarthen import CLOCK_ONLY, CLOCK_TRIM, NOW, THEN, heights
 
 # === the numbers of stage 3 (thing ids, sector tags, cause ids 2950..2999; DoomEdNums 20400..20409) ===============
+# (the leaf store, 2026-12-10: 2980 the shutter's sector tag, 2981 its chain's voice, 2982 the shutter's voice; frame 130;
+# far sides 206 / 226. No new DoomEdNum: the voices are Map28DepotVoice 20403, args[0] 8 the shutter, 9 the chain)
 CLOCK_TID = 2950                        # the halt's clock (night.zs NightClock)
 SWITCH_TID, WINDER_TID = 2951, 2952     # its stop switch and its winder (night.zs NightFixture)
 SHUT = {"FITTERS": (2953, 2954), "LINE 4": (2955, 2956), "LINE N4": (2957, 2958)}     # shutters' causes THEN, NOW (= tags)
@@ -35,6 +41,10 @@ VOICE_T = 20403                         # map28depot.zs (20400..20402 are free: 
 CLOCK_T, FIXTURE_T, STAND_T, LINE_T, LOCKED_T = 20380, 20381, 20384, 20385, 20186     # night.zs, then.zs
 DOORWAY = {"LINE 4": (45, 46), "LINE N4": (47, 48)}      # fixed doorways (ajarmap.doorway): NOW's n, THEN's n
 BAY, F = 105, 106                       # the FITTERS bay's frame (125 THEN) and the shop's frame F (126 THEN)
+# (the leaf store, 2026-12-10: since then the FITTERS bay takes the clocked door only, at both times, as the porters'
+# bay does; F stays plain. tools/puzzle28.py, store_report S7: with the store and a plain bay, PINK carried NOW through
+# the clocked door in F reached the bay THEN, opened a second way into the store, and YELLOW in the bay opened the
+# yard: PINK went on the stand and the clocked door stayed in F)
 
 # === the hours (night.zs: minutes after midnight) =================================================================
 NOON = 11 * 60 + 45                     # NOW a clock that goes THEN stands at 11.45
@@ -88,7 +98,32 @@ SHOP_DOOR = (1856, 1952)                # THEN its door in its north wall (y 219
 BREACH = (1728, 2048)                   # NOW the ruin is open at the back: the wall gone there
 SHOP_C = BL + 160
 F_MOUTH = ((1920, 1856), (1856, 1856))  # frame F in the shop's south wall, looking north
-YELLOW_AT = (2152, 2112)                # THEN YELLOW leans against the shop's east wall (in for fitting)
+YELLOW_AT = (2152, 2112)                # THEN YELLOW leans against the store's east wall (in for fitting)
+# --- the leaf store (2026-12-10, task map28-store; PLAN.md, "MAP28: the leaf store, as built (2026-12-10)") ---------
+# THEN the shop's east end is the fitters' leaf store behind a partition (x 2032..2040): a roller shutter in it (its
+# chain on the store's side, map28depot.zs), a barred window beside it; YELLOW leans in the store, PINK in the shop;
+# PINK's far side (226) in the store's south wall, the store's frame J (130, THEN alone, PINK's alone) in its east wall.
+# NOW the partition is a line of rubble a man steps over, and PINK's far side (206) opens into a corner of the ruin
+# choked by the fallen roof.
+STORE = (2040, 1856, 2176, 2192)        # THEN: the leaf store
+SHOP_W = (1600, 1856, 2032, 2192)       # THEN: the shop's part west of the partition
+PARTITION = (2032, 2040)                # its x
+SHUTTER_Y = (2064, 2160)                # the roller shutter in the partition (96 wide), its y
+WINDOW_Y = (1872, 2032)                 # the barred window beside it (a sill of 40, a head of 120)
+STORE_PLATE_Y = (2032, 2064)            # the store's plate on the shop's face, between the window and the shutter
+CHAIN_Y = (2160, 2192)                  # the shutter's chain on the store's face of the partition
+SHUTTER_TAG, CHAIN_TID, SHUTTER_TID = 2980, 2981, 2982     # the shutter's sector; the chain's voice; the shutter's
+SHUTTER_OPEN = 112                      # the shutter's head once up, over the floor
+STORE_VOICE = {"shutter": 8, "chain": 9}                   # map28depot.zs Map28DepotVoice args[0] (6, 7: map28-lines)
+J = 130                                 # the store's frame (THEN alone), PINK's alone (ajar.zs args[4] 5)
+J_MOUTH = ((2176, 1952), (2176, 1888))  # in the store's east wall, looking west
+PINK_FAR = ((2056, 1856), (2120, 1856)) # PINK's far side in the store's south wall, out south (226 THEN, 206 NOW)
+PINK_AT = (1760, 2168)                  # THEN PINK leans against the shop's north wall, west of its door
+POCKET = (2048, 1856, 2128, 1904)       # NOW: the choked corner PINK's far side opens into
+AMBUSH_KINDS = ((3001, (1720, 1880)), (3001, (1800, 1890)), (3001, (1976, 1936)), (3001, (1980, 2100)),
+                (3002, (1730, 1946)), (3002, (2000, 2160)), (69, (1880, 2096)), (66, (2096, 2140)))
+# (NOW, the ruin about F: the second company, when YELLOW is first taken, ajarmap.ambush cause 10 + YELLOW)
+# --- (the leaf store's end) ---
 STOP = (2560, 2240, 2880, 2496)         # LINE 4's far end: THEN a small stop shut for the night, NOW the den
 STOP_MOUTH = ((2560, 2336), (2560, 2400))
 STOP_WAY = ((2880, 2400), (2880, 2336))  # ... its way on (east wall): THEN locked, NOW Doom's stone
@@ -403,7 +438,10 @@ def _build(m, t):
         for n in DOORWAY[lab]:
             t.used(150 + n, f"{lab}'s doorway {n}")
             t.used(250 + n, f"{lab}'s doorway {n}, its far end")
-    t.frame(fit_mouth[0], fit_mouth[1], (1, 0), BAY, floor=BL, only=(NOW, THEN))       # 105 NOW, 125 THEN
+    # 105 NOW, 125 THEN; (the leaf store, 2026-12-10) the clocked door's alone at both times, as the porters' bay
+    # (map_return_hill.bay): then.zs refuses any other door there ("This frame takes only the clocked door.")
+    for c in (nw, th):
+        c.frame(fit_mouth[0], fit_mouth[1], (1, 0), BAY, BL, only=CLOCK_ONLY, trim=CLOCK_TRIM)
     # the lines' things over their mouths (THEN; night.zs draws the plates THEN and their NOW selves) and causes
     for lab, first, last, plate, y in LINES:
         ct, cn = SHUT[lab]
@@ -428,15 +466,15 @@ def _build(m, t):
     MEASURE.append(f"    the faces: {' '.join(hm(v) for v in HOURS)}")
 
     # =========================================================================================================
-    # THE FITTERS' SHOP: THEN locked for the night, frame F, YELLOW in for fitting; NOW a ruin open at the back
+    # THE FITTERS' SHOP: THEN locked for the night, frame F, PINK leaning in it, and behind a partition at its east end
+    # the leaf store, YELLOW in for fitting (the leaf store, 2026-12-10); NOW a ruin open at the back
     # =========================================================================================================
     sx1, sy1_, sx2, sy2_ = SHOP
     WEST_BENCH = (sx1, 1920, sx1 + 64, 2128)
     MID_BENCH = (1760, 1984, 1952, 2048)
-    SOUTH_BENCH = (1984, sy1_, sx2 - 48, sy1_ + 48)
-    RACKS = (sx2 - 48, sy1_, sx2, 2048)
+    SOUTH_BENCH = (1984, sy1_, PARTITION[0], sy1_ + 48)     # (the leaf store: it ran on to x 2128, under the racks)
     WOOD = dict(ftex="AJWOOD", side="AJWOOD")
-    lamps_shop = [(1648, 2016), (1856, 2016), (2048, 1880)]
+    lamps_shop = [(1648, 2016), (1856, 2016), (2008, 1880)]  # (the third was at x 2048, now the store's)
     # (the second version) the benches as fitters' workbenches: fronts with drawers and a shelf, a vice, a toolbox,
     # parts and a gearbox in work on them; a stove free-standing north of the middle bench with its flue up through
     # the roof; two lorry tyres lying in the south-west corner; on the walls the tool board (west, over the bench),
@@ -444,32 +482,64 @@ def _build(m, t):
     # F); ceiling lights over F, over the way to YELLOW and over YELLOW. NOW the same where they stood: the benches
     # broken, the middle one's east end under fallen roof, the stove rusted with a roof beam fallen across it (the two
     # are the cover between the breach and F), the tyres perished, beams down under the open sky, weeds
+    # (the leaf store, 2026-12-10: the shop's ceiling lights over F, over PINK and before the shutter; the store's over
+    # YELLOW and between J and PINK's far side; the racks of parts are the store's racks of leaves now)
     STOVE = (1800, 2104, 1840, 2144)
     FLUE = (1816, 2120, 1824, 2128)
     TYRES = ajarmap.octagon(1608, 1864, 1656, 1912, 16)
     GEARBOX = (1888, 2000, 1936, 2032)
-    FITTINGS = [(1888, 1904), (2040, 1992), (2112, 2112)]                 # the ceiling lights THEN
+    FITTINGS = [(1888, 1904), (1760, 2136), (1984, 2112)]                 # the shop's ceiling lights THEN
+    FITTINGS_STORE = [(2112, 2112), (2096, 1920)]                         # the store's
+    RACK_E, RACK_N = (2136, 1968, 2176, 2072), (2088, 2160, 2176, 2192)    # the leaf racks: the east wall, the north
     # THEN
     lt = LIGHT["shop"][THEN]
     bench = dict(ftex="AJWOOD", side="AJ28DWB", floor=BL + 40)
-    ajarmap.shaped(th, SHOP, clip(pools(lamps_shop, lt, ((96, 12), (64, 28))), SHOP)
-                   + clip(pools(FITTINGS, lt, ((96, 20), (64, 40), (32, 64))), SHOP) + [
+    ajarmap.shaped(th, SHOP_W, clip(pools(lamps_shop, lt, ((96, 12), (64, 28))), SHOP_W)
+                   + clip(pools(FITTINGS, lt, ((96, 20), (64, 40), (32, 64))), SHOP_W) + [
         ((x - 8, y - 8, x + 8, y + 8), dict(ctex="AJLITE")) for x, y in FITTINGS] + [
         (WEST_BENCH, bench), (MID_BENCH, bench), (SOUTH_BENCH, bench),
-        (RACKS, dict(ftex="AJWOOD", side=RACK, floor=BL + 112)),
         (GEARBOX, dict(floor=BL + 64, side="AJ28DGB", ftex="AJTRIMF")),
         # on the benches, as small bodies: vices at their front edges, toolboxes, a tray of parts
     ] + [(r, dict(floor=BL + 40 + h, side=sd, ftex=tp)) for r, h, sd, tp in (
         ((1640, 1952, 1656, 1968), 14, "AJ28DVC", "AJTRIMF"), ((1616, 2032, 1648, 2048), 12, "AJ28DTX", "AJ28DTF"),
-        ((1768, 2024, 1784, 2040), 14, "AJ28DVC", "AJTRIMF"), ((1800, 1992, 1840, 2008), 6, "AJ28DPT", "AJ28DHF"),
-        ((2000, 1880, 2016, 1896), 14, "AJ28DVC", "AJTRIMF"), ((2080, 1864, 2112, 1880), 12, "AJ28DTX", "AJ28DTF"))] + [
+        ((1768, 2024, 1784, 2040), 14, "AJ28DVC", "AJTRIMF"), ((1800, 1992, 1840, 2008), 6, "AJ28DPT", "AJ28DHF"))] + [
         (STOVE, dict(floor=BL + 48, side="AJ28DST", ftex="AJ28DSF")),
         (FLUE, dict(floor=SHOP_C, side="AJ28DFP", ftex="AJ28DSF")),
         (TYRES, dict(floor=BL + 32, side="AJ28DTY", ftex="AJ28DTT")),
     ], floor=BL, ceil=SHOP_C, wall=BRICK, ftex=FLOOR, ctex="AJBOARD", light=lt)
-    # NOW: the north half under the sky, the roof fallen in; heaps of it; the benches broken; the racks down
+    # --- the leaf store THEN (2026-12-10): its racks of leaves along the east and north walls (bodies 112 high: the
+    # leaves stand on edge in them), its two ceiling lights, J in the east wall, PINK's far side in the south wall
+    leaves = dict(floor=BL + 112, side="AJ28DLK", ftex="AJ28DLT")
+    ajarmap.shaped(th, STORE, clip(pools(FITTINGS_STORE, lt, ((80, 20), (48, 44))), STORE) + [
+        ((x - 8, y - 8, x + 8, y + 8), dict(ctex="AJLITE")) for x, y in FITTINGS_STORE] + [
+        (RACK_E, leaves), (RACK_N, leaves),
+    ], floor=BL, ceil=SHOP_C, wall=BRICK, ftex=FLOOR, ctex="AJBOARD", light=lt)
+    # the partition (x 2032..2040, solid but for these): the barred window, a sill of 40 and a head of 120; the roller
+    # shutter, down, its slats in the shop's face under the store's plate (AJ28DSH: the plate stays when the shutter
+    # rolls up, map28depot.zs) and in the store's (AJ28DSI); the shutter's line from the shop says where its chain is
+    px1, px2 = PARTITION
+    wy1, wy2 = WINDOW_Y
+    th.room((px1, wy1, px2, wy2), floor=BL + 40, ceil=BL + 120, wall=BRICK, ftex="AJTRIMF", ctex="AJTRIMF", light=lt)
+    for xx in PARTITION:
+        th.line((xx, wy1), (xx, wy2), mid="AJ28DBA", midboth=True, blocking=True, wrapmidtex=True)
+    uy1, uy2 = SHUTTER_Y
+    th.room((px1, uy1, px2, uy2), floor=BL, ceil=BL, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=lt,
+            id=SHUTTER_TAG)
+    th.line((px1, uy1), (px1, uy2), upper="AJ28DSH", exact=True, special=130, args=(SHUTTER_TID,), playeruse=True,
+            repeatspecial=True)
+    th.line((px2, uy1), (px2, uy2), upper="AJ28DSI", exact=True)
+    th.thing(px1 - 32, (uy1 + uy2) / 2, VOICE_T, id=SHUTTER_TID, args=(STORE_VOICE["shutter"], SHUTTER_TAG))
+    cy1_, cy2_ = CHAIN_Y                                          # the chain, on the store's face beside the shutter
+    th.line((px2, cy1_), (px2, cy2_), mid="AJ28DCH", dontpegbottom=True, special=130, args=(CHAIN_TID,),
+            playeruse=True, repeatspecial=True)
+    th.thing(px2 + 32, (cy1_ + cy2_) / 2 - 8, VOICE_T, id=CHAIN_TID, args=(STORE_VOICE["chain"], SHUTTER_TAG))
+    # NOW: the north half under the sky, the roof fallen in; heaps of it; the benches broken; the racks down; (the leaf
+    # store, 2026-12-10) the partition a line of rubble a man steps over, and in the store's south-west corner the
+    # fallen roof to the rafters round a pocket: PINK's far side NOW (206) opens into it and nowhere else
     lt = LIGHT["shop"][NOW]
     wreck = dict(ftex="AJWOOD", side="AJ28DWR")
+    choked = dict(floor=SHOP_C, ceil=SHOP_C, ftex=RUBBLE, ctex=RUBBLE, side=RUBBLE)
+    kx1_, ky1_, kx2_, ky2_ = POCKET
     ajarmap.shaped(nw, SHOP, [
         ((sx1, 2032, sx2, sy2_), dict(ceil=BL + SKY_H, ctex="F_SKY1", light=lt + 24)),
         ((1664, 2064, 1760, 2192), dict(ftex=WEEDS)), ((1952, 2080, 2064, 2192), dict(ftex=WEEDS)),
@@ -480,7 +550,12 @@ def _build(m, t):
         ((1896, 1992, 1944, 2040), dict(floor=BL + 64, ftex=RUBBLE, side=RUBBLE)),
         ((sx1, 2128, sx1 + 112, sy2_), dict(floor=BL + 16, ftex=ROCK_FLAT, side=BRICK)),          # the fallen roof
         ((sx2 - 112, 2112, sx2, sy2_), dict(floor=BL + 24, ftex=ROCK_FLAT, side=BRICK)),
-        (RACKS, dict(ftex=ROCK_FLAT, side=RACK, floor=BL + 24)),
+        (RACK_E, dict(ftex=RUBBLE, side="AJ28DLU", floor=BL + 32)),                              # the racks down
+        (RACK_N, dict(ftex=RUBBLE, side="AJ28DLU", floor=BL + 32)),
+        ((PARTITION[0] - 8, 1920, PARTITION[1] + 8, sy2_), dict(floor=BL + 16, ftex=RUBBLE, side=RUBBLE)),
+        ((PARTITION[0], sy1_, kx1_, 1920), choked), ((kx1_, ky2_, sx2, 1920), choked),            # round the pocket
+        ((kx2_, sy1_, sx2, ky2_), choked),
+        (POCKET, dict(floor=BL + 8, ftex=RUBBLE, side=RUBBLE, light=lt - 16)),
         (STOVE, dict(floor=BL + 48, side="AJ28DSR", ftex="AJ28DSG")),
         (slab((1776, 2104), (1848, 2176), 16), dict(floor=BL + 60, side="AJ28DBM", ftex="AJWOOD")),   # a beam on it
         (slab((1688, 2048), (1744, 2104), 16), dict(floor=BL + 12, side="AJ28DBM", ftex="AJWOOD")),   # beams down
@@ -491,7 +566,8 @@ def _build(m, t):
     # 160 high THEN, NOW 256 where its roof is gone)
     for a, b, then_tex, now_tex in (((sx1, 2112), (sx1, 1984), "AJ28DTB", "AJ28DTO"),       # the tool board, west
                                     ((1696, sy1_), (1824, sy1_), "AJ28DJB", "AJ28DJN"),     # the job board, south
-                                    ((2096, sy2_), (2064, sy2_), "AJ28DCL", "AJ28DCS")):    # the calendar, north
+                                    ((2000, sy2_), (1968, sy2_), "AJ28DCL", "AJ28DCS")):    # the calendar, north
+        # (the calendar was at x 2064..2096 until the leaf store: in the store now; moved to the door's east side)
         for c, tx in ((th, then_tex), (nw, now_tex)):
             c.cut(a, b)
             c.line(a, b, mid=tx, dontpegbottom=True)
@@ -509,11 +585,18 @@ def _build(m, t):
     # frame F: 106 NOW (the lodger's), 126 THEN
     t.frame(F_MOUTH[0], F_MOUTH[1], (0, -1), F, floor=BL, only=(NOW, THEN))
     ajarmap.door(m, YELLOW, *th.P(YELLOW_AT), angle=180)
+    # --- the leaf store (2026-12-10): PINK leaning in the shop; its far side (226 THEN in the store, 206 NOW in the
+    # pocket); J, THEN alone, PINK's alone (ajar.zs AjarFrame args[4] 5: "a frame like any other, no way out"; home
+    # PINK's far side THEN), its brass inlaid with PINK's colour as the night room's brass frame is with VIOLET's
+    ajarmap.door(m, PINK, *th.P(PINK_AT), angle=270)
+    t.far(PINK_FAR[0], PINK_FAR[1], (0, -1), PINK, floor=BL, after=False, side=False)        # 206 NOW, 226 THEN
+    for c in (th, nw):
+        c.line(PINK_FAR[0], PINK_FAR[1], upper=BRICK, dontpegtop=True)
+    th.frame(J_MOUTH[0], J_MOUTH[1], (1, 0), J, BL, twin=False, trim=(f"AJXA{PINK}", f"AJXF{PINK}"),
+             home=th.far_line(PINK), only=5)
     for x, y in ((1632, 2096), (1856, 2016)):
         th.thing(x, y, TECHLAMP)                                                 # on the benches
-    th.thing(2048, 1880, TECHLAMP)
-
-    # =========================================================================================================
+    th.thing(2008, 1880, TECHLAMP)
     # YELLOW's far side: THEN in the yard's south wall under the porch (MAP22's), NOW a recess choked with the fallen
     # wall, a few steps deep, closed
     # =========================================================================================================
@@ -637,7 +720,8 @@ def _build(m, t):
         nw.thing(x, y, kind, angle=ang)
     # the ruin's company, and the lodger in F (enemies.zs: asleep till he is within 320; frame 106 alone)
     for x, y, kind, ang in ((1712, 1968, 3001, 90), (2056, 2016, 3001, 90), (1944, 2128, 3002, 90),
-                            (2072, 1936, 65, 135), (1760, 2160, 66, 270)):
+                            (2072, 1952, 65, 135), (1760, 2160, 66, 270)):     # (the chaingunner 16 north of the
+                                                                                # pocket's heap since 2026-12-10)
         nw.thing(x, y, kind, angle=ang)
     nw.thing(1888, 1952, 20005, angle=90, args=(320, F))
     # the den's look NOW: what the company left
@@ -645,6 +729,15 @@ def _build(m, t):
         nw.thing(x, y, kind)
     # the depot THEN: one "Locked for the night." for all its locked doors
     t.locked(1904, 2240, LOCKED_TID)
+    # --- the leaf store (2026-12-10): the last leak. When YELLOW is first taken (the clocked door hangs in F then: the
+    # model's S2), a second company comes to the ruin NOW about F, in a flash, and finds the leaf (ajarmap.ambush,
+    # cause 10 + YELLOW; thinned by skill: all eight on Night shift). Placed after the last part's fights, so that
+    # theirs are thinned as before. The wicket's rule (map28depot.zs) then has work to do
+    for kind, p in AMBUSH_KINDS:
+        ajarmap.ambush(m, 10 + YELLOW, kind, nw.P(p), angle=270)
+    MEASURE.append(f"MAP28 stage 3, the leaf store: the shutter (tag {SHUTTER_TAG}, chain {CHAIN_TID}), J {J} (THEN alone, "
+                   f"PINK's), PINK's far side {th.far_line(PINK)} THEN / {nw.far_line(PINK)} NOW; "
+                   f"{len(AMBUSH_KINDS)} ambushers NOW at YELLOW's first taking")
 
     # =========================================================================================================
     # THEN's sky: MAP07's stars (the transfer line above); every sky sector of stage 3 THEN takes the tag

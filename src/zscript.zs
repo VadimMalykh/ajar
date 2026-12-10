@@ -137,3 +137,5 @@ version "4.10"
 #include "zscript/uturntest.zs"
 #include "zscript/trio.zs"                // the Trio lab (map TRIO): three leaves, each onto another, one way
 #include "zscript/triotest.zs"
+#include "zscript/booth.zs"               // the control booth trial (map BOOTH): the levers, the shutters, the glass that stops a blast
+#include "zscript/boothtest.zs"
