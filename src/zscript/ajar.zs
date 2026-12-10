@@ -63,8 +63,10 @@
 //    never times.
 //  * Lines 700 + a frame's id and 801..806 are the lamps of a route board
 //    (ajarmap.route_board; BoardTick).
-//  * A blank door (args[1] 14 or 15, blank.zs; the blank door lab): no far side (args[0] 0) until first put to an
-//    empty plain frame, which is its far side from then on, for good.
+//  * A blank door (args[1] 14, 15 or 17, blank.zs; the blank door lab): no far side (args[0] 0) until first put to an
+//    empty plain frame, which is its far side from then on, for good; or to a fitter's pattern (fitter.zs).
+//  * AjarFrame args[4] 12: a bay (fitter.zs; ajarmap.bay): no door but the colour door of args[1] (a blank painted
+//    that colour at a pattern included; 0: a blank cut at a plain pattern) and the level's way-out door.
 //  * USE works a door or a frame from its own side only: a real press that
 //    reaches it through an opening (any line portal) does nothing (reach.zs).
 
@@ -568,7 +570,8 @@ class AjarHandler : EventHandler
 	// setting args[4] % 16 (then.zs). 64, MAP22's turn: the two times first joined (then.zs, JoinedDue); one
 	// with args[4] 1..4 carries that room key (map22.zs, AjarKeyBearer). 65, the two room keys args[4] names
 	// both in hand (34: keys 3 and 4). 66, MAP20's: a door first hangs in the frame args[4] or in the other brass
-	// frame of its night room (ajarmap.way_pair): a leaf of a Pair, not any door (PairLeafIn).
+	// frame of its night room (ajarmap.way_pair): a leaf of a Pair, not any door (PairLeafIn). 67 and 68 MAP25's
+	// (below). 69, MAP29's turn: the morning has come and the clocked door hangs in door 4 (map29.zs, CompanyDue).
 	// args[3], if set: it holds back until the player is
 	// within that distance of it and in sight of it. args[1]
 	// is the monster's Doom editor number. It comes in a flash where the thing stands, a moment
@@ -613,6 +616,7 @@ class AjarHandler : EventHandler
 	}
 
 	int ambushHid[50], ambushShown[50];      // by cause: ambushers that came unseen (UnseenJoin), and seen
+	bool keepAmbushers;                      // (a test that wants to see them: they stay and fight, as in play)
 
 	void AmbushTick(PlayerPawn mo)
 	{
@@ -660,6 +664,10 @@ class AjarHandler : EventHandler
 				{
 					if (!AjarLedger.Arrived()) continue;
 				}
+				else if (g == 69)                               // MAP29: the turn, its company out of door 4 (map29.zs)
+				{
+					if (!Map29.CompanyDue()) continue;
+				}
 				else if (g == 50)                               // MAP18: the first lap a pulse has made (clock.zs)
 				{
 					if (!delayFirstLap) continue;
@@ -705,7 +713,7 @@ class AjarHandler : EventHandler
 				// the tests kill it themselves, to see the key given
 				Console.Printf("AJARTEST ambusher=%s cause=%d unseen=%d bears=%d", m.GetClassName(), g, hid, a.args[4]);
 			}
-			else if (CVar.GetCVar("ajar_autotest").GetInt())
+			else if (CVar.GetCVar("ajar_autotest").GetInt() && !keepAmbushers)
 			{
 				// a scripted walkthrough: it came, which is all the test wants
 				// to know, and it must not stand in the walker's way
@@ -1283,6 +1291,7 @@ class AjarHandler : EventHandler
 	void UseFrame(AjarFrame f, Actor user)
 	{
 		if (AjarBlank.Uses(self, f, user)) return;     // an uncut blank door in the hand: cut at f, or refused (blank.zs)
+		if (AjarFitter.Refuses(self, f)) return;       // a bay: a door it is not fitted for (fitter.zs)
 		if (f.door && (f.door.IsOld() || f.door.rusted))
 		{
 			// an old door (then.zs), a rusted leaf (MAP26): nobody takes it down or swaps it out; an old self AFTER, shut,
@@ -1391,6 +1400,7 @@ class AjarHandler : EventHandler
 	void TakeLeaning(AjarDoor d, Actor user)
 	{
 		if (AjarNight.FromStand(self, d, user)) return;     // a door on a stand: taken, or swapped for the one carried (night.zs)
+		if (AjarFitter.FromStand(self, d, user)) return;    // ... on a fitters' stand (fitter.zs)
 		if (carried)
 		{
 			Say("You can only carry one door.");
@@ -1460,6 +1470,7 @@ class AjarHandler : EventHandler
 		let fi = ThinkerIterator.Create("AjarFrame");
 		AjarFrame f;
 		while (f = AjarFrame(fi.Next())) Link(f.args[0], 0, FRAME_TEX);
+		AjarFitter.Loaded(self);       // a fitter's pattern: its outline (fitter.zs)
 		for (int id = STRAY_ID; id < STRAY_ID + STRAY_PLACES; id++) Link(id, 0, "AJDR7");
 
 		let di = ThinkerIterator.Create("AjarDoor");
@@ -1736,9 +1747,11 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP26") return;     // and MAP26 (map26.zs, Map26Test)
 		if (level.mapname ~== "HINGE") return;     // and the hinge lab (hingetest.zs)
 		if (level.mapname ~== "MAP27") return;     // and MAP27 (map27test.zs, Map27Test)
+		if (level.mapname ~== "MAP29") return;     // and MAP29 (map29test.zs, Map29Test: its modes 1 to 4 and 10 to 16)
 		if (level.mapname ~== "JIGSAW") return;    // and the jigsaw wall lab (jigsawtest.zs)
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)
+		if (level.mapname ~== "FITTER") return;    // and the fitter's lab (fittertest.zs)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)

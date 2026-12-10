@@ -576,7 +576,7 @@ The whole level is built as a **first version** (2026-12-07): part 1 the hall (s
 part 3 the depot (stage 3), joined by the low road into one level from AFTER's alcove to the night room behind
 MAP22's square at night (the last part, 2026-12-09; until then it ended at exit lines across the lane); the
 model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP34's `next` lead to it (MAP27's
-`secretnext` is still MAP34); its own `next` is MAP28 until MAP29 is built. Owed, each struck by the task that
+`secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP29 until MAP30 is built). Owed, each struck by the task that
 builds it:
 
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
@@ -647,6 +647,29 @@ builds it:
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
   ("maybe not").
+
+### MAP29 "Second Fix"
+
+Built as a **first version** (2026-12-10; "MAP29 'Second Fix' as built: the first version", at the end): the High
+Street on the night of the 13th, the three lines cut and hung in the safe deposit, the wait on the bench, the turn
+and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Not played by
+anybody but the tests.** Owed, each struck by the task that builds it:
+- **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
+  lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
+  way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
+  fitters' hoist seen at the lantern from the street.
+- **A: the works order gives each line by its two places** ("GALLERY TO SHOP  PLAIN"): that the blank is cut at
+  the second and hung at the first is left to the plates' colours. His first play to judge.
+- **A: no secrets** (0 secret sectors).
+- **B: the Stray door's rule and the building site's frame**: a blank cut where no room was built, its lab, a
+  fourth blank. The site is a hoarding in this version.
+- **B: the exchange's call office, and anything of MAP09 inside**: the exchange is a shut front.
+- **B: a look board for the four places THEN** (the usual decor page): the first version wears MAP22's Working
+  Day outside and MAP01's hall inside, by Claude's choice.
+- **B: the turn as more than a fixed view**: now a leaf in door 4 with a still picture of the stop at night.
+- **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
+  fifteen more on the way back) are Claude's first numbers.
+- Whatever his first play finds.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -850,6 +873,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   **Answered and begun** (2026-12-09, Vadim: "Go as you proposed, do the first version"): the second reading's
   picks stand, and MAP29 "Second Fix" is being built ("MAP29 'Second Fix': Vadim's go, and the first version as
   designed", at the end): a lab for the fitter's rules, the ground, then the night and the morning.
+  **Built as a first version 2026-12-10** ("MAP29 'Second Fix' as built: the first version", at the end; what it
+  owes is under "MAP29", above): the blank door is answered there by the fitter's patterns and bays. The Stray
+  door's rule is not in it.
 
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
@@ -912,8 +938,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    (9, above), built side by side by two workers, and MAP29's outline ("MAP29: the outline", at the end), written
    meanwhile: his to read and to answer before its survey, its lab and its model. The survey is made and the questions
    are now the ten of "MAP29: the survey, and the concept read a second time", at the end. Answered the same day
-   ("Go as you proposed, do the first version"): MAP29's first version is being built before 11, by Claude's
-   reading of his "Go"; 11 stays owed as it stands.
+   ("Go as you proposed, do the first version"): MAP29's first version was built before 11 (merged 2026-12-10), by
+   Claude's reading of his "Go"; 11 stays owed as it stands.
 
 ## Pitch
 
@@ -41388,7 +41414,7 @@ secret or sight. Where only a lab has it, that is said.
 | 52 | MAP20's left-handed bath as a room of play | the bath behind one pane (L13013-13020) | USED | The cell under the deep end, a secret (L32562-32583; built L32809) | - |
 | 53 | Conveyors that deliver monsters or barrels through a door | "a belt that ends at a frame delivers ... monsters to the player" (L3999-4001; L4461-4463) | USED | MAP17 "the line delivers" (L50-56; L37685); MAP24's belt crates THEN heaped NOW (L23235-23237, L23946) | - |
 | 54 | Ajar's own company in a level with two times | named (L17634, L21764-21765) | PARTLY | MAP24's lodger, NOW only, gone while an old door hangs in its frame (L30011-30015, L30071-30073) | Thief, lodger or others acting at both times; still owed in MAP21 (L122) and MAP22 (L132) |
-| 55 | The Stray door's rule, or the blank door (kept for 29) | "a Stray door is a door whose room was never built", for the town THEN (L463-466; L38015-38018) | UNUSED | MAP29 not built. (The Stray door itself is built: MAP05, L819, L1245.) The blank door has its lab since 2026-12-06 (map BLANK, "The blank door lab"), and is in no level yet: MAP08 is to have it first. | The rule and the blank door |
+| 55 | The Stray door's rule, or the blank door (kept for 29) | "a Stray door is a door whose room was never built", for the town THEN (L463-466; L38015-38018) | PARTLY | The blank door is MAP29's puzzle since its first version (2026-12-10: three blanks cut at the fitter's patterns, "MAP29 'Second Fix' as built"); the Stray door's rule is not built (owed under MAP29). (The Stray door itself is built: MAP05, L819, L1245.) The blank door has its lab since 2026-12-06 (map BLANK, "The blank door lab"), and is in no level yet: MAP08 is to have it first. | The rule and the blank door |
 | 56 | Doom's own doors off their hinges (kept for 27) | "Doom's own doors taken off their hinges is kept for 27 or later" (L30202-30203; concept L37950-37953) | PARTLY | MAP27 has the mechanic (the house's doors re-hung on the eve, old AFTER) but its doors on the eve are the Institute's ordinary doors, so it reads as MAP24's law (L40702-40706) | Unhinging a door that looks like Doom's |
 | 57 | Glass that shows one way (MAP23) | "glass that shows one way (the one-sided doorway in a fight)" (L12000-12001; L17154) | USED | MAP23 (L22742-22745, L36081-36085) | see row 40 |
 | 58 | The bus again (MAP22) | "the teleporter bus ... completely new bus" (L18949-18954) | USED | MAP22 (L20656-20660) | - |
@@ -50693,6 +50719,60 @@ walked sector moves, and every proof and MAP20's measure are as they were. Headl
 - **MAP22: the stop's post NOW.** `AjarTownStand` args[0] 4, MAP10's post forty years on with its clock stopped at
   11:45, at (208, -232) NOW, the spot of THEN's post. Tested with MAP22's modes above; thingcheck 0 problems. To look
   at in play: the post by the shelter NOW, as in MAP10.
+
+## MAP29 "Second Fix" as built: the first version (2026-12-10)
+
+Task `map29-first` with the lab's task `map29-fitter` joined into it (Claude on Fable; three workers on Opus: the
+fitter's lab, the ground and the night's work, the morning). Vadim, 2026-12-09: "Go as you proposed, do the first
+version". The design is "MAP29 'Second Fix': Vadim's go, and the first version as designed", above; this section
+says what stands in the game and where it differs.
+
+**The lab, map FITTER** (`tools/map_fitter.py`, `src/zscript/fitter.zs`, `fittertest.zs`, `gfx_fitter.py`):
+- **A pattern** (`ajarmap.pattern`, thing 20560 `AjarPattern`): a chalked outline with a paper tag. A blank is cut
+  there (the tag's colour, or plain); nothing hangs there. In the solver: `patterns={frame: colour or None}`.
+- **A bay** (`ajarmap.bay`, frame args[4] 12): a frame with a brass colour plate. It takes the door of its plate (a
+  blank cut plain for a plain plate) and the level's way-out door, nothing else. In the solver: `only`, with the
+  token `"plain"`.
+- **A fitters' stand** (`ajarmap.stand`, `rack`; thing 20561 `AjarFitterStand`): MAP28's door rest with the same
+  sentences, as an actor of its own, because MAP28's works only in a map with times. In the solver: `stands`.
+- **BLANK III** (door kind 17; `ajarmap.BLANKS`).
+- Six test modes; `tools/fitter_solve_check.py` (22 checks) holds the reasons for the graph: no solution without
+  any one pattern or with two blanks; 270 states stuck with two stands; 36,438 stuck if the bays refuse VIOLET;
+  5 actions if the bays take any door.
+
+**The level** (`tools/map_secondfix.py` with its `PUZZLE`, `gfx_secondfix.py`, `src/zscript/map29.zs`,
+`map29test.zs`; editor numbers 20570 to 20575):
+- **The ground.** MAP22's square behind a shut gate (the bus through the bars), the forecourt with the bench and
+  the first-aid post, a street of about 2700 with the store's dock and fitting shop (MAP08's), the exchange's shut
+  front, the site's hoarding, the yard and the roofs (MAP04's), and the safe deposit: MAP01's hall, gallery, pit
+  (the well, with a steel stair and the gangway on end), ledge (the lobby) and vault behind a strongroom door.
+- **The night's work.** BLANK I, II and III in the fitting shop's rack; patterns 150 (shop, plain), 152 (gallery,
+  BLUE), 151 (hall, RED); bays 104 (gallery, plain), 102 (hall, BLUE), 105 (lobby, RED); three stands (301 to 303)
+  between the lobby rack's posts; the works order over the fitters' bench (USE reads it). The model: solvable in
+  11 door actions, 125,902 states, none stuck, nothing lost.
+- **The morning.** USE at the bench twice: ten seconds in which the sky, the light, the lamps, bus 10's blinds and
+  the level's four clocks go from 23.50 to 11.45; the strongroom door opens; a leaf stands open in the bus's door 4
+  with the stop at night behind it and MAP22's words; two seconds on the gate falls and three waves come out of
+  the bus (about 2, 20 and 45 seconds). Taking VIOLET brings MAP01's five at MAP01's places and more in the shop,
+  the dock, the roofs, the yard and the street.
+- **Supplies.** The dock's crate (shotgun, chaingun, shells, bullets), the first-aid post, MAP01's medikit and
+  shells in the vault, green armour in the lobby, shells on the roofs.
+- **Tests.** Mode 1 plays the level by real movement and USE; 2 a recovery (a blank stood in the rack uncut, out
+  with empty hands, the level still finished); 3 the rules in the level's places; 11 the walks, drops and
+  squeezes; 13 the morning; 14 VIOLET's company; 15 the run; 4, 10, 12 and 16 pictures.
+
+**Not as designed:**
+- Two stone piers on the safe deposit's front hold the stubs of the hall's pattern and the gallery's bay: the
+  hall's west wall is 16 thick.
+- The shelter's inside is not seen from the gate or the bench (the square's east wall); a street clock on a post
+  at the gate is the clock the player watches.
+- The street's fronts are 352 apart.
+- The gate is shut all night and comes down at the turn (Claude's change to the concept: the square is walked
+  only after the turn).
+
+**Claude's choices, his to judge in play:** patterns and plated bays, with the plan of the lines given by the works
+order (the puzzle is the carrying, not the finding); VIOLET taken by every bay; the rack of stands in the lobby;
+the gate; the name; building this before the blank door in two earlier maps.
 
 ## MAP28: the last part, second version, "The last bus" by the clock (built 2026-12-09)
 
