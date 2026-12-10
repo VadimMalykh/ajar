@@ -51973,3 +51973,11 @@ at the top) and hard to make out from the bay's floor (MODE 42's view 4): the ru
 NOW's look more than the tear does. Key 1 is taken by touching it at the wall, as any item; that it is seen at
 half size from across the lobby was looked at in two views only. A shot through the mesh was not tested in play
 (the line's flags let it pass).
+
+**The last round before the merge (2026-12-10, the session, on the package packed at 43f3b86, which holds main
+f863340: rule N, MAP33's wrecks, the Trio lab without its lever).** MAP21 mode 1: 97 checks, 0 failed; mode 2: 14, 0;
+mode 4: 22, 0; mode 9: 50, 0; mode 40: 10, 0; mode 42's views taken and looked at (the cage's gate way, key 1 on the
+board). Against main's package entry by entry: `ajar.pk3` differs only in `maps/MAP21.wad` and `zscript/map21.zs`,
+with the 19 new pictures (AJUDE2, AJUG12, AJUG13, AJUHB2, AJUKB2, the cage's sixteen AJUW*); `ajar-classic.pk3` is the
+same. mapcheck, thingcheck and itemcheck were not run again in this round: `tools/map_longrun.py` and what it reads
+did not change with main (the worker's run stands: 0, 0, and main's own 2). Nobody has played it.
