@@ -1,17 +1,19 @@
-// The return wall lab's tests (map UTURN: tools/map_uturn.py; the rule and the levers uturn.zs; PLAN.md, "The return
-// wall lab (built 2026-12-09)").
+// The return wall lab's tests (map UTURN: tools/map_uturn.py; the lever and the words uturn.zs; rule N, a shot through
+// a door spares nobody, is the game's: ajar.zs AjarShotWatch; PLAN.md, "The return wall lab (built 2026-12-09)" and
+// "Rule N: a shot through a door spares nobody").
 //   MAP=UTURN MODE=n tools/smoke.sh (TIMEOUT 400 or more)
 //   1  views (screenshots, tools/smoke_UTURN_1.cfg: one at 50 + 70 n, the automap last), then the self-sight survey:
 //      from every 32 of the hall, every level ray through either leaf of the pair, where it comes back past the eye
 //   2  the half-turn measured: the player walked into 111; the player's rocket, plasma, BFG ball and bullet into 111 at
 //      its middle, its inner edge and 30 degrees, the pair in 111/112 (close) and 111/113 (wide): where each comes out,
-//      its heading, the displacement against 2 |M - e| cos(angle from the normal); his own rocket and its blast, rule
-//      N off and on
+//      its heading, the displacement against 2 |M - e| cos(angle from the normal); his own rocket, plasma and BFG ball
+//      in their way back (fired, and made by hand at speeds 10, 20 and 25), each with the jump it made at the pair; the
+//      monsters' missiles in their way back; the same missiles flown at him with no door between; bullets
 //   3  theirs: imp, mancubus, arachnotron, revenant, cyberdemon, zombieman, a lost soul charging, from 600 in line with
-//      111's inner half, rule N off and on, alone, with one of its kind and one of another on the way back; the
+//      111's inner half: the firer stepped into its own way back, one of its kind on the way back, one of another; the
 //      revenant's tracer homing; a demon after the player through 111; a demon with him in plain sight
-//   4  the fight counted (ajar_uturn_case = 10 case + run: case 0 no leaf, 1 the pair in 111/112 rule N off, 2 on,
-//      3 the pair in 111/113 on; the run shifts the start of his steps by 9 tics): 60 seconds from the lever
+//   4  the fight counted (ajar_uturn_case = 10 case + run: case 0 no leaf, 1 the pair in 111/112; the run shifts the
+//      start of his steps by 9 tics): 60 seconds from the lever
 //   5  the walk: TEAL's loose leaf into 111, the target shot through it, the steel door, RED, the brass frame, the end
 // Ids: frames 111, 112, 113 (the return wall), 114 (the booth; TEAL hung there from the start), 190 the brass frame;
 // RED's far side 201; the cell's steel door tag 1 (x -16..0, y 832..896), the company's shutter tag 2.
@@ -57,6 +59,7 @@ class UturnShot play
 	Vector3 from, last, outPos, endPos, aimAt;
 	double heading, lastAng, outAng;
 	int born, crossAt;
+	double jump, speed;         // the step it made through the pair, and its speed then (AjarShotWatch's old test: 1.5 speed + 48)
 	Actor hit;                  // the first thing it hurt
 	int hitDmg, hits;
 }
@@ -231,7 +234,6 @@ class UturnTest : EventHandler
 		a.vel = (0, 0, 0);
 	}
 	void ClearCompany() { for (int i = 0; i < company.Size(); i++) if (company[i]) { company[i].ClearCounters(); company[i].Destroy(); } company.Clear(); }
-	void Rule(int on) { CVar.FindCVar("ajar_shot_nobodys").SetInt(on); }
 
 	// --- what happens: missiles, damage, deaths -------------------------------------------------------------------
 	Array<UturnShot> recs;
@@ -274,6 +276,8 @@ class UturnTest : EventHandler
 			{
 				s.crossed = true;
 				s.crossAt = level.maptime;
+				s.jump = (s.mo.pos.xy - s.last.xy).Length();
+				s.speed = s.mo.vel.xy.Length();
 				s.outPos = s.mo.pos;
 				s.outAng = ang;
 			}
@@ -349,7 +353,6 @@ class UturnTest : EventHandler
 			while (a = Actor(mi.Next())) if (a.bIsMonster && a.health > 0) company.Push(a);
 			mo.player.cheats |= mode == 2 || mode == 4 ? CF_BUDDHA : CF_GODMODE;
 			if (mode == 1 || mode == 3) mo.player.cheats |= CF_NOTARGET;
-			Rule(0);
 			Info("start " .. Where(mo) .. String.Format("; TEAL in %d, loose at (%.0f,%.0f); ORANGE %d, %d; RED %d; %d in the company",
 				tealHung && tealHung.frame ? tealHung.frame.args[0] : 0, tealLoose ? tealLoose.pos.x : 0, tealLoose ? tealLoose.pos.y : 0,
 				leaf[0] != null, leaf[1] != null, red != null, company.Size()));
@@ -376,7 +379,6 @@ class UturnTest : EventHandler
 		}
 		else if (summary == "") Check("levelEndedEarly", false, String.Format("at tic %d", tic));
 		CVar.FindCVar("ajar_autotest").SetInt(0);
-		CVar.FindCVar("ajar_shot_nobodys").SetInt(0);
 		if (mo) mo.GiveInventory("UturnTestDone", 1);
 	}
 
@@ -466,7 +468,7 @@ class UturnTest : EventHandler
 		View(mo, 10, 208, FACE_Y - 200, 90, "TEAL in 111 and 114: 111 from 200, the booth seen from inside, the target's face", 111, 114);
 		View(mo, 11, 480, 640, 0, "the lever THE COMPANY (east wall)");
 		if (Set(12)) { Lean(tealLoose, 612, 800, 180); r.Lever(1, mo); }
-		View(mo, 12, 160, 640, 180, "the lever A SHOT THROUGH A DOOR IS NOBODY'S (west wall)");
+		View(mo, 12, 160, 640, 180, "the west wall, plain (the lab's lever for its own rule N is gone)");
 		View(mo, 13, 320, 1000, 270, "the hall from the north, the company's shutter open (all held still)");
 		View(mo, 14, 320, 640, 270, "the company from the start");
 		if (Set(15)) Orange(111, 112);
@@ -538,12 +540,11 @@ class UturnTest : EventHandler
 	double Disp(Vector2 p0, Vector2 p1, double ang1) { Vector2 d = Actor.AngleToVector(ang1, 1); Vector2 w = p0 - p1; return abs(w.x * d.y - w.y * d.x); }
 	// where the line from p heading ang meets the portal lines' y, and its angle from the wall's normal
 	double CrossX(Vector2 p, double ang) { Vector2 d = Actor.AngleToVector(ang, 1); return p.x + d.x * (PORTAL_Y - p.y) / d.y; }
-	void Shoot(Actor mo, string name, class<Actor> cls, Vector2 p, double ang, int rule, int step = 0, double dummyX = 0, double dummyY = 0, int n = 80)
+	void Shoot(Actor mo, string name, class<Actor> cls, Vector2 p, double ang, int step = 0, double dummyX = 0, double dummyY = 0, int n = 80)
 	{
 		if (At())
 		{
 			ClearMade();
-			Rule(rule);
 			Pose(mo, p.x, p.y, ang);
 			mo.health = mo.player.health = 100;
 			ClearHurt();
@@ -564,7 +565,7 @@ class UturnTest : EventHandler
 					m = Actor.Spawn(cls, (mo.pos.xy + Actor.AngleToVector(ang, 24), mo.pos.z + 32));
 					m.target = mo;
 					m.angle = ang;
-					m.Vel3DFromAngle(name.IndexOf("At20") >= 0 ? 20 : name.IndexOf("At25") >= 0 ? 25 : m.Speed, ang, 0);
+					m.Vel3DFromAngle(name.IndexOf("At10") >= 0 ? 10 : name.IndexOf("At20") >= 0 ? 20 : name.IndexOf("At25") >= 0 ? 25 : m.Speed, ang, 0);
 				}
 				shot = Track(m);
 				if (step == 2) Pose(mo, 2 * MX() - p.x, p.y, 90);        // waiting on its way back before it is fired
@@ -586,10 +587,10 @@ class UturnTest : EventHandler
 				Pose(mo, shot.outPos.x + d.x * k, FACE_Y - 200, 90);
 				mo.health = mo.player.health = 100;
 			}
-			if (tt == (cls ? n : 3) - 1) ShotResult(mo, name, cls, p, ang, rule);
+			if (tt == (cls ? n : 3) - 1) ShotResult(mo, name, cls, p, ang);
 		}
 	}
-	void ShotResult(Actor mo, string name, class<Actor> cls, Vector2 p, double ang, int rule)
+	void ShotResult(Actor mo, string name, class<Actor> cls, Vector2 p, double ang)
 	{
 		double e = CrossX(p, ang), phi = abs(ang - 90), m = MX();
 		double want = 2 * abs(m - e) * cos(phi);
@@ -605,8 +606,8 @@ class UturnTest : EventHandler
 			double outAng = VectorAngle(dir.x, dir.y);
 			double disp = back ? Disp(p, trace.HitLocation.xy, outAng) : -1;
 			Check(name, back && abs(disp - want) < 0.5 && abs(Actor.DeltaAngle(outAng, ang + 180)) < 0.1 && !n,
-				String.Format("%s, rule N %d: the bullet into %d at x %.1f (%.0f from the normal), %d portal(s), ends at (%.1f,%.1f) %s, heading %.2f; displacement %.2f, 2|M-e|cos = %.2f; %s",
-				SetName(), rule, setA, e, phi, trace.NumPortals, trace.HitLocation.x, trace.HitLocation.y,
+				String.Format("%s: the bullet into %d at x %.1f (%.0f from the normal), %d portal(s), ends at (%.1f,%.1f) %s, heading %.2f; displacement %.2f, 2|M-e|cos = %.2f; %s",
+				SetName(), setA, e, phi, trace.NumPortals, trace.HitLocation.x, trace.HitLocation.y,
 				trace.HitLocation.y < FACE_Y ? "(back in the room)" : "(in a recess: it never comes back into the room)", outAng, disp, want, hurt));
 			return;
 		}
@@ -615,14 +616,19 @@ class UturnTest : EventHandler
 		string hit = shot.hit ? String.Format("; it hit %s for %d (%d hits)", Who(shot.hit, mo), shot.hitDmg, shot.hits) : "";
 		if (!shot.crossed)
 		{
-			Info(String.Format("%s %s, rule N %d: fired at x %.1f into %d, did not come back: %s%s; %s", name, SetName(), rule, e, setA, ends, hit, hurt));
+			Info(String.Format("%s %s: fired at x %.1f into %d, did not come back: %s%s; %s", name, SetName(), e, setA, ends, hit, hurt));
+			if (name.IndexOf("SteppedInto") >= 0 || name.IndexOf("Waiting") >= 0) Check(name, false, "it did not come back");
 			return;
 		}
 		double disp = Disp(shot.from.xy, shot.outPos.xy, shot.outAng);
-		Info(String.Format("%s %s, rule N %d: in at (%.1f,%.1f) heading %.2f, e %.1f (%.0f from the normal); out at (%.1f,%.1f) heading %.2f, tic %d after it was fired; displacement %.2f, 2|M-e|cos = %.2f (M.x %.0f); %s%s; %s",
-			name, SetName(), rule, shot.from.x, shot.from.y, shot.heading, e, phi, shot.outPos.x, shot.outPos.y, shot.outAng,
-			shot.crossAt - shot.born, disp, want, m, ends, hit, hurt));
-		Check(name, abs(disp - want) < 1 && abs(Actor.DeltaAngle(shot.outAng, shot.heading + 180)) < 0.1);
+		Info(String.Format("%s %s: in at (%.1f,%.1f) heading %.2f, e %.1f (%.0f from the normal); out at (%.1f,%.1f) heading %.2f, tic %d after it was fired; displacement %.2f, 2|M-e|cos = %.2f (M.x %.0f); its jump at the pair %.1f, speed %.1f (the old test asked over %.1f); %s%s; %s",
+			name, SetName(), shot.from.x, shot.from.y, shot.heading, e, phi, shot.outPos.x, shot.outPos.y, shot.outAng,
+			shot.crossAt - shot.born, disp, want, m, shot.jump, shot.speed, shot.speed * 1.5 + 48, ends, hit, hurt));
+		bool hitHim = shot.hit == mo;
+		if (name.IndexOf("SteppedInto") >= 0 || name.IndexOf("Waiting") >= 0)
+			Check(name, hitHim, String.Format("rule N: its own shot, back through the pair, hits him: %s", hitHim ? String.Format("hit for %d", shot.hitDmg) : "not hit"));
+		else if (name.IndexOf("Still") >= 0) Check(name, !hitHim, "standing where he fired, its way back passes him");
+		else Check(name, abs(disp - want) < 1 && abs(Actor.DeltaAngle(shot.outAng, shot.heading + 180)) < 0.1);
 	}
 	void HalfTurn(Actor mo)
 	{
@@ -638,40 +644,34 @@ class UturnTest : EventHandler
 			{
 				string c = kinds[i];
 				class<Actor> cl = (class<Actor>)(c);
-				Shoot(mo, c .. "Middle", cl, (208, FACE_Y - 200), 90, 0);
-				Shoot(mo, c .. "InnerEdge", cl, (239, FACE_Y - 200), 90, 0);
-				Shoot(mo, c .. "InnerEdgeLessRadius", cl, (240 - radii[i] - 1, FACE_Y - 200), 90, 0);
-				Shoot(mo, c .. "At30", cl, (208 - t30, FACE_Y - 200), 60, 0);
+				Shoot(mo, c .. "Middle", cl, (208, FACE_Y - 200), 90);
+				Shoot(mo, c .. "InnerEdge", cl, (239, FACE_Y - 200), 90);
+				Shoot(mo, c .. "InnerEdgeLessRadius", cl, (240 - radii[i] - 1, FACE_Y - 200), 90);
+				Shoot(mo, c .. "At30", cl, (208 - t30, FACE_Y - 200), 60);
 			}
-			Shoot(mo, "BulletMiddle", null, (208, FACE_Y - 200), 90, 0);
-			Shoot(mo, "BulletInnerEdge", null, (239.5, FACE_Y - 200), 90, 0);
-			Shoot(mo, "BulletAt30", null, (208 - t30, FACE_Y - 200), 60, 0);
-			Shoot(mo, "BulletAt30InnerEdge", null, (239.5 - t30, FACE_Y - 200), 60, 0);
+			Shoot(mo, "BulletMiddle", null, (208, FACE_Y - 200), 90);
+			Shoot(mo, "BulletInnerEdge", null, (239.5, FACE_Y - 200), 90);
+			Shoot(mo, "BulletAt30", null, (208 - t30, FACE_Y - 200), 60);
+			Shoot(mo, "BulletAt30InnerEdge", null, (239.5 - t30, FACE_Y - 200), 60);
 		}
-		// his own rocket, rule N off and on (the close setting)
+		// his own missiles in their way back (the close setting): fired from his gun, and made by hand at three speeds
 		if (At()) { Orange(111, 112); setA = 111; setB = 112; }
-		for (int rule = 0; rule < 2; rule++)
+		Shoot(mo, "OwnRocketStill", "Rocket", (228, FACE_Y - 200), 90);
+		Shoot(mo, "OwnRocketSteppedInto", "Rocket", (208, FACE_Y - 200), 90, 1);
+		Shoot(mo, "OwnPlasmaSteppedInto", "PlasmaBall", (208, FACE_Y - 200), 90, 1);
+		Shoot(mo, "OwnBfgSteppedInto", "BFGBall", (208, FACE_Y - 200), 90, 1);
+		Shoot(mo, "OwnRocketBlastBeside", "Rocket", (208, FACE_Y - 200), 90, 0, 288, FACE_Y - 252);
+		static const string own[] = { "Rocket", "PlasmaBall", "BFGBall" };
+		for (int i = 0; i < 3; i++)
 		{
-			string rn = rule ? "On" : "Off";
-			Shoot(mo, "OwnRocketStill" .. rn, "Rocket", (228, FACE_Y - 200), 90, rule);
-			Shoot(mo, "OwnRocketSteppedInto" .. rn, "Rocket", (208, FACE_Y - 200), 90, rule, 1);
-			Shoot(mo, "OwnRocketBlastBeside" .. rn, "Rocket", (208, FACE_Y - 200), 90, rule, 0, 288, FACE_Y - 252);
-			Shoot(mo, "OwnPlasmaSteppedInto" .. rn, "PlasmaBall", (208, FACE_Y - 200), 90, rule, 1);
+			class<Actor> oc = (class<Actor>)(own[i]);
+			Shoot(mo, "Spawned" .. own[i] .. "At10Waiting", oc, (208, FACE_Y - 200), 90, 2, 0, 0, 120);
+			Shoot(mo, "Spawned" .. own[i] .. "At20Waiting", oc, (208, FACE_Y - 200), 90, 2);
+			Shoot(mo, "Spawned" .. own[i] .. "At25Waiting", oc, (208, FACE_Y - 200), 90, 2);
 		}
-		for (int rule = 0; rule < 2; rule++)
-		{
-			string rn = rule ? "On" : "Off";
-			Shoot(mo, "OwnBfgSteppedInto" .. rn, "BFGBall", (208, FACE_Y - 200), 90, rule, 1);
-			Shoot(mo, "SpawnedRocketSteppedInto" .. rn, "Rocket", (208, FACE_Y - 200), 90, rule, 1);
-			Shoot(mo, "SpawnedPlasmaSteppedInto" .. rn, "PlasmaBall", (208, FACE_Y - 200), 90, rule, 1);
-		}
-		Shoot(mo, "SpawnedRocketWaitingOff", "Rocket", (208, FACE_Y - 200), 90, 0, 2);
-		Shoot(mo, "SpawnedPlasmaWaitingOff", "PlasmaBall", (208, FACE_Y - 200), 90, 0, 2);
-		Shoot(mo, "SpawnedPlasmaAt20WaitingOff", "PlasmaBall", (208, FACE_Y - 200), 90, 0, 2);
-		Shoot(mo, "SpawnedRocketAt25WaitingOff", "Rocket", (208, FACE_Y - 200), 90, 0, 2);
-		Shoot(mo, "SpawnedFatShotWaitingOff", "FatShot", (208, FACE_Y - 200), 90, 0, 2);
-		Shoot(mo, "SpawnedImpBallWaitingOff", "DoomImpBall", (208, FACE_Y - 200), 90, 0, 2, 0, 0, 120);
-		Shoot(mo, "SpawnedArachnotronPlasmaWaitingOff", "ArachnotronPlasma", (208, FACE_Y - 200), 90, 0, 2);
+		Shoot(mo, "SpawnedFatShotWaiting", "FatShot", (208, FACE_Y - 200), 90, 2);
+		Shoot(mo, "SpawnedImpBallWaiting", "DoomImpBall", (208, FACE_Y - 200), 90, 2, 0, 0, 120);
+		Shoot(mo, "SpawnedArachnotronPlasmaWaiting", "ArachnotronPlasma", (208, FACE_Y - 200), 90, 2);
 		// the engine's own rule with no door in it: a missile whose firer he is, flown at him from 200 away
 		for (int late = 0; late < 2; late++)
 		{
@@ -681,7 +681,7 @@ class UturnTest : EventHandler
 			Exempt(mo, "DoomImpBall", late);
 		}
 		// bullets: does one that comes back ever hit the shooter? 17 places across 111's inner half, 7 headings
-		if (At()) { Rule(0); ClearHurt(); bulletBest = 1e9; bulletN = 0; mo.health = mo.player.health = 100; }
+		if (At()) { ClearHurt(); bulletBest = 1e9; bulletN = 0; mo.health = mo.player.health = 100; }
 		if (Seg(17))
 		{
 			for (int j = -3; j <= 3; j++)
@@ -709,7 +709,7 @@ class UturnTest : EventHandler
 				Check("bulletsNeverHitTheShooter", n == 0, String.Format("%d bullets came back; the nearest passed %.2f from the shooter's middle (fired from (%.1f,%.1f) heading %.0f); the shooter hurt %d times", bulletN, bulletBest, bulletAt.x, bulletAt.y, bulletAng, n));
 			}
 		}
-		if (At()) { ClearMade(); Rule(0); Done("halfTurn"); }
+		if (At()) { ClearMade(); Done("halfTurn"); }
 	}
 	// late: he steps into its way 5 tics after it is fired (from the side); else he stands there from the first
 	void Exempt(Actor mo, string cls, int late)
@@ -717,7 +717,6 @@ class UturnTest : EventHandler
 		if (At())
 		{
 			ClearMade();
-			Rule(0);
 			Pose(mo, late ? 300 : 400, 700, 90);
 			mo.health = mo.player.health = 100;
 			ClearHurt();
@@ -736,7 +735,7 @@ class UturnTest : EventHandler
 			Info(String.Format("no door: %s flown at its firer from 200, he %s: %s; %s", cls, late ? "stepped into its way 5 tics after" : "standing there",
 				shot && shot.ended ? String.Format("burst at (%.1f,%.1f)", shot.endPos.x, shot.endPos.y) : "still flying",
 				n ? String.Format("the player hurt %d times, %d", n, dmg) : "the player not hurt"));
-			Console.Printf("AJARTEST noDoor %s late=%d hitItsFirer=%d", cls, late, n > 0);
+			Check(String.Format("noDoor%s%s", cls, late ? "Late" : ""), n == 0, "no door between: Doom's rule, a missile never hits its firer");
 		}
 	}
 	double bulletBest, bulletAng;
@@ -759,33 +758,31 @@ class UturnTest : EventHandler
 		static const string shots[] = { "DoomImpBall", "FatShot", "ArachnotronPlasma", "RevenantTracer", "Rocket", "" };
 		static const string other[] = { "ZombieMan", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "DoomImp" };
 		for (int i = 0; i < 6; i++)
-			for (int rule = 0; rule < 2; rule++)
-				for (int k = 0; k < 3; k++)
-					Theirs1(mo, who[i], shots[i], k == 0 ? "" : k == 1 ? who[i] : other[i], rule, 0);
-		// a lost soul charging (no firer: it is its own shot)
-		for (int rule = 0; rule < 2; rule++)
 			for (int k = 0; k < 3; k++)
-				Theirs1(mo, "LostSoul", "", k == 0 ? "" : k == 1 ? "LostSoul" : "DoomImp", rule, 1);
+				Theirs1(mo, who[i], shots[i], k == 0 ? "" : k == 1 ? who[i] : other[i], 0);
+		// a lost soul charging (no firer: it is its own shot)
+		for (int k = 0; k < 3; k++)
+			Theirs1(mo, "LostSoul", "", k == 0 ? "" : k == 1 ? "LostSoul" : "DoomImp", 1);
 		// the revenant's tracer homing on the player, who stands just west of 111's mouth
-		for (int rule = 0; rule < 2; rule++) Theirs1(mo, "Revenant", "RevenantTracer", "", rule, 2);
+		Theirs1(mo, "Revenant", "RevenantTracer", "", 2);
 		// a demon after the player as he walks into 111 (three times: a walk is timed)
 		for (int run = 0; run < 3; run++) DemonFollows(mo, run);
 		// a demon and an imp with him in plain sight in front of 112, the pair hung: do they choose the pair?
 		PlainSight(mo, "Demon");
 		PlainSight(mo, "DoomImp");
-		if (At()) { ClearMade(); Rule(0); Done("theirs"); }
+		if (At()) { ClearMade(); Done("theirs"); }
 	}
-	// how: 0 its missile (cls) or its bullet (cls null) straight at 111; 1 a lost soul's charge; 2 the tracer homing
-	void Theirs1(Actor mo, string byName, string clsName, string secondName, int rule, int how)
+	// how: 0 its missile (cls) or its bullet (cls null) straight at 111; 1 a lost soul's charge; 2 the tracer homing.
+	// Alone (how 0): the firer is stepped into its own way back once it has fired (x 2 M - FIRE_X).
+	void Theirs1(Actor mo, string byName, string clsName, string secondName, int how)
 	{
 		class<Actor> by = (class<Actor>)(byName);
 		class<Actor> cls = clsName != "" ? (class<Actor>)(clsName) : null;
 		class<Actor> second = secondName != "" ? (class<Actor>)(secondName) : null;
-		string name = String.Format("%s%s%s", byName, how == 2 ? "Homing" : "", secondName != "" ? (secondName == byName ? "WithOwnKind" : "WithOther") : "Alone") .. (rule ? "RuleOn" : "RuleOff");
+		string name = String.Format("%s%s%s", byName, how == 2 ? "Homing" : "", secondName != "" ? (secondName == byName ? "WithOwnKind" : "WithOther") : (how == 0 ? "InItsWay" : "Alone"));
 		if (At())
 		{
 			ClearMade();
-			Rule(rule);
 			ClearHurt();
 			shot = null;
 			victimHitAt = 0;
@@ -827,6 +824,8 @@ class UturnTest : EventHandler
 				m.tracer = how == 2 ? mo : null;
 				shot = Track(m);
 			}
+			// alone: the firer steps into its own way back
+			if (how == 0 && !second) firer.SetOrigin((2 * MX() - FIRE_X, FIRE_Y, firer.pos.z), false);
 		}
 		if (Seg(170))
 		{
@@ -843,10 +842,10 @@ class UturnTest : EventHandler
 			}
 			if (victimHitAt && tt == victimHitAt + 2) victimSoon = Who(victim ? victim.target : null, firer);
 			if (victimHitAt && tt == victimHitAt + 35) victimLater = Who(victim ? victim.target : null, firer);
-			if (tt == 169) TheirResult(mo, name, by, cls, second, rule, how);
+			if (tt == 169) TheirResult(mo, name, by, cls, second, how);
 		}
 	}
-	void TheirResult(Actor mo, string name, class<Actor> by, class<Actor> cls, class<Actor> second, int rule, int how)
+	void TheirResult(Actor mo, string name, class<Actor> by, class<Actor> cls, class<Actor> second, int how)
 	{
 		int fn, fd, vn, vd, pn, pd;
 		string fb, vb, pb;
@@ -870,16 +869,14 @@ class UturnTest : EventHandler
 			pn ? String.Format("hurt %d times (%s)", pn, pb) : "not hurt"));
 		Console.Printf("AJARTEST their %s back=%d firerHurt=%d victimHurt=%d victimOn=%s", name,
 			how == 1 ? soulCrossed : !cls ? trace.NumPortals > 0 : shot && shot.crossed, fn > 0, vn > 0, victimLater);
-		// a monster's missile sent straight back: Doom's rules with rule N off, nobody's with it on
+		// a monster's missile sent straight back: rule N, it spares nobody, and the blame is Doom's (its firer)
 		if (cls && how == 0)
 		{
 			Check(name .. "Back", shot && shot.crossed, back);
-			bool alone = name.IndexOf("Alone") >= 0, own = name.IndexOf("WithOwnKind") >= 0;
-			if (alone && !rule) Check(name .. "FirerSpared", fn == 0, "Doom's rule: a missile never hits its firer");
-			if (own && !rule) Check(name .. "OwnKindSpared", vn == 0, "Doom's rule: its own kind takes no harm of it");
-			if (own && rule) Check(name .. "OwnKindHurt", vn > 0, "nobody's: its own kind is hurt");
-			if (!alone && !own && !rule) Check(name .. "VictimTurns", victimLater == "its firer", "infighting: " .. victimLater);
-			if (!alone && rule) Check(name .. "VictimBlamesNobody", vn > 0 && victimLater == "none", "nobody's: " .. victimLater);
+			bool alone = !second, own = second == by;
+			if (alone) Check(name .. "FirerHit", shot && shot.hit == firer, "rule N: it hits its firer, in its way back");
+			if (own) Check(name .. "OwnKindHurt", vn > 0, "rule N: its own kind is hurt; then on " .. victimLater);
+			if (!alone && !own) Check(name .. "VictimTurns", vn > 0 && victimLater == "its firer", "infighting: " .. victimLater);
 		}
 	}
 	// the player 160 in front of 111, a demon 128 behind him chasing him; he walks into 111 and stands where he comes out
@@ -892,7 +889,6 @@ class UturnTest : EventHandler
 		if (At())
 		{
 			ClearMade();
-			Rule(0);
 			mo.player.cheats &= ~CF_NOTARGET;
 			Pose(mo, 208, FACE_Y - 160, 90);
 			demon = Make("Demon", 208 + 8 * run, FACE_Y - 288, 90);
@@ -960,7 +956,7 @@ class UturnTest : EventHandler
 	int lured;
 
 	// === MODE=4: the fight counted =====================================================================================
-	int fCase, fRun, fStart, fDamage, fByMonster, fByPlayer, fByNobody, fShots, fCrossed, fReturnHits, fNotAtHim, fMonCross, fOnHim, fReturnOnHim;
+	int fCase, fRun, fStart, fDamage, fByMonster, fByPlayer, fByNobody, fShots, fCrossed, fReturnHits, fNotAtHim, fMonCross, fOnHim, fReturnOnHim, fReturnFirer, fReturnOwn;
 	Array<Actor> turned, luredBy;
 	Array<double> monX, monY;
 	int stepSide;
@@ -980,7 +976,12 @@ class UturnTest : EventHandler
 		if (src && src.player) fByPlayer += e.Damage;
 		else if (src && src.bIsMonster) fByMonster += e.Damage;
 		else fByNobody += e.Damage;
-		if (s && s.crossed) fReturnHits++;
+		if (s && s.crossed)
+		{
+			fReturnHits++;
+			if (s.firer && e.Thing == s.firer) fReturnFirer++;
+			else if (s.firer && e.Thing.GetSpecies() == s.firer.GetSpecies()) fReturnOwn++;
+		}
 	}
 	void TheFight(Actor mo)
 	{
@@ -989,11 +990,8 @@ class UturnTest : EventHandler
 			int v = CVar.GetCVar("ajar_uturn_case").GetInt();
 			fCase = v / 10;
 			fRun = v % 10;
-			if (fCase == 1 || fCase == 2) Orange(111, 112);
-			else if (fCase == 3) Orange(111, 113);
-			Rule(fCase >= 2);
-			Info(String.Format("fight: case %d run %d: %s, rule N %d", fCase, fRun,
-				fCase == 0 ? "no leaf hung" : fCase == 3 ? "ORANGE in 111 and 113" : "ORANGE in 111 and 112", fCase >= 2));
+			if (fCase == 1) Orange(111, 112);
+			Info(String.Format("fight: case %d run %d: %s", fCase, fRun, fCase == 0 ? "no leaf hung" : "ORANGE in 111 and 112"));
 			for (int i = 0; i < company.Size(); i++) { monX.Push(company[i].pos.x); monY.Push(company[i].pos.y); }
 		}
 		if (At()) { Pose(mo, 590, 640, 0); PressUse(mo); }
@@ -1037,9 +1035,9 @@ class UturnTest : EventHandler
 			for (int i = 0; i < company.Size(); i++) if (company[i] && company[i].health > 0) alive++;
 			string list = "";
 			for (int i = 0; i < turned.Size(); i++) if (turned[i]) list = list .. String.Format(" %s", turned[i].GetClassName());
-			Console.Printf("AJARTEST fight case=%d run=%d rule=%d damage=%d kills=%d turnedOnAnother=%d byMonsters=%d byNobody=%d byPlayer=%d shots=%d crossed=%d returnedHits=%d returnedOnHim=%d onHim=%d notAtHim=%d monsterCrossings=%d lured=%d alive=%d",
-				fCase, fRun, fCase >= 2, fDamage, kills, turned.Size(), fByMonster, fByNobody, fByPlayer, fShots, fCrossed, fReturnHits, fReturnOnHim, fOnHim, fNotAtHim, fMonCross, luredBy.Size(), alive);
-			Info("turned on another:" .. list .. String.Format("; unblamed by rule N: %d", r.unblamed));
+			Console.Printf("AJARTEST fight case=%d run=%d damage=%d kills=%d turnedOnAnother=%d byMonsters=%d byNobody=%d byPlayer=%d shots=%d crossed=%d returnedHits=%d returnedOnFirer=%d returnedOnOwnKind=%d returnedOnHim=%d onHim=%d notAtHim=%d monsterCrossings=%d lured=%d alive=%d",
+				fCase, fRun, fDamage, kills, turned.Size(), fByMonster, fByNobody, fByPlayer, fShots, fCrossed, fReturnHits, fReturnFirer, fReturnOwn, fReturnOnHim, fOnHim, fNotAtHim, fMonCross, luredBy.Size(), alive);
+			Info("turned on another:" .. list);
 			Done("fight");
 		}
 	}

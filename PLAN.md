@@ -164,11 +164,19 @@ that map, in a part added for it where that keeps the old proof whole.
   that comes out of the wall: its way out depends on it). *Claude's (Fable's) reading, not read by him:* the fight
   that "needs it" is not a room of company; it is a shot round a corner, and with rule N a lane where one wide
   monster is made to shoot itself. **Rule N is agreed** (Vadim, 2026-12-09, told what it is and that it would be
-  a rule of the game for every door: "N - ok"; and: "We already have N for doom guy, right, becasue I can shoot
-  myself through the door". Half so: the lab's N3, his rocket and every missile of speed 20 or less already hits
-  him through a pair, his plasma and BFG ball do not, a monster's own shot never hits the monster; rule N makes it
-  one rule for all). It is made the game's rule in its own task, after the lab is in (`rule-n`). **Owed still:** his
-  play of the lab; then the design to him, MAP11 or MAP12; then that map's new version.
+  a rule of the game for every door: "N - ok"; then: "We already have N for doom guy, right, becasue I can shoot
+  myself through the door" and "Not only rocket, I can shot myself by gun or pistol, we tested it"). **He is right,
+  and the lab and Claude's account of it were wrong:** the game has had it since the first levels (ajar.zs,
+  "shooting yourself through a door": his bullets are traced again, and every missile, his or a monster's, has an
+  AjarShotWatch and hits whoever fired it once it has been through a door). The lab did not know it, built a second
+  rule beside it ("nobody's": the firer cleared, nobody blamed) and called the watch's work an unexplained thing of
+  the engine. So what "N - ok" adds to the game is small, and is built in its own task (`rule-n`, "Rule N: a shot
+  through a door spares nobody", at the end): the watch made sure at every speed and for doors close together
+  (it missed his plasma and BFG ball through the side-by-side pair), and **a shot that has been through a door
+  hurts its firer's own kind too**. Blame stays Doom's (Claude's decision, not read by him: "nobody's" would have
+  stopped the BFG's spray, the shootable targets, a monster turning on him, and infighting through every door).
+  The lab's own rule and its lever go (rule N merged 2026-12-10). **He played the lab** (Vadim, 2026-12-10:
+  "Return wall - works."). **Owed still:** the design to him, MAP11 or MAP12; then that map's new version.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
   between them, and the choice is put to him with the lab's result.
@@ -182,9 +190,13 @@ that map, in a part added for it where that keeps the old proof whole.
   shots and sight (a monster on the out side does not see him); monsters walk the whole ring round to reach him
   and have no way when it is broken. **Not as designed: sound passes** (a shot in the hall wakes the pen through
   the leaf), the engine's doing, left as it is. **The rule is chosen: B** (Vadim, 2026-12-09, told both: "B"): each
-  leaf opens onto the next that hangs. The lab starts in B from then on; its lever still shows A. **Owed still:**
-  his play; his word on the sound, the BLACK leaves and the words; then the design of MAP13's part to him; then
-  MAP13's new version.
+  leaf opens onto the next that hangs. The lab starts in B from then on; its lever still shows A. **He played the
+  lab** (Vadim, 2026-12-10: "Trio - looks like it's always goes this way I -> II -> III, regardless of the rule
+  switch. Why we had this, we already discussed and agreed that it should be rule B right?"). He is right: the lever
+  was left in after his choice, by Claude, "to compare"; and with all three leaves hung the two rules give the same
+  links, so it showed him nothing. **The lever goes** (task `trio-b-only`, 2026-12-10: the lab rule B only, the sign
+  a plate with the one rule, rule A only the tests' cvar). **Owed still:** his word on the sound, the BLACK leaves
+  and the words (not said in his play's note); then the design of MAP13's part to him; then MAP13's new version.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
@@ -50812,13 +50824,18 @@ the gate; the name; building this before the blank door in two earlier maps.
 
 ## The return wall lab (built 2026-12-09)
 
+**Mended by the task `rule-n` (2026-12-09): the lab's own rule N ("a shot through a door is nobody's", a cvar and a
+lever, this map only) is gone; the game's rule N holds here as in every map ("Rule N: a shot through a door spares
+nobody", the section after the Trio lab's). Below, the rule N part, N3, N5, the levers and MODE 4's table are as
+mended; the rest is as the lab was built.**
+
 Owed, "New doors in maps 8 to 13", B: the return wall (MAP11 or MAP12): the lab first. Designed by the session (Claude
 on Fable), made by a worker on Opus in branch `uturn-lab`. Map UTURN ("Ajar: the return wall lab"), `MAP=UTURN
 ./run.sh`, `MAP=UTURN MODE=1..5 tools/smoke.sh <dir>` (MODE 4 takes its case from `+set ajar_uturn_case <10 x case +
-run>`). Files: tools/map_uturn.py (the level), tools/gfx_uturn.py (the two levers' plates), src/zscript/uturn.zs
-(UturnRule: rule N and the words; UturnLever), src/zscript/uturntest.zs (UturnTest, MODE 1..5),
+run>`). Files: tools/map_uturn.py (the level), tools/gfx_uturn.py (the lever's plate), src/zscript/uturn.zs
+(UturnRule: the lever and the words; UturnLever), src/zscript/uturntest.zs (UturnTest, MODE 1..5),
 tools/smoke_UTURN_1..5.cfg; changed: tools/build.py (MAPS["UTURN"]), tools/gfx.py (calls gfx_uturn), src/mapinfo.txt
-(UTURN; DoomEdNum 20600 = UturnLever), src/cvarinfo.txt (`ajar_shot_nobodys`, `ajar_uturn_case`), src/zscript.zs (two
+(UTURN; DoomEdNum 20600 = UturnLever), src/cvarinfo.txt (`ajar_uturn_case`), src/zscript.zs (two
 includes), src/zscript/ajar.zs (two lines: the autotest's clearing of monsters and the test dispatcher stand down for
 UTURN). No door, no rule of the Pair, no solver changed. Run headless only (docker, software GL): **not played by
 hand**, the look on the real machine (GLES) not checked.
@@ -50836,8 +50853,8 @@ company in front of a wall.
   the return wall: frames 111 (x 176..240) and 112 (x 256..320) with a pier of 16 between them, and 113 (x 432..496).
   Both ORANGE leaves lean on the west wall (28, 760 and 28, 840), TEAL's loose leaf on the east wall (612, 800). The
   arms south of the start: a shotgun and two boxes of shells, a rocket launcher and five rockets, a plasma rifle and
-  a cell, green armour, four medikits. Lever "THE COMPANY" on the east wall, lever "A SHOT THROUGH A DOOR IS NOBODY'S:
-  ON / OFF" on the west wall (y 576..704 both; UturnLever things, DoomEdNum 20600, fired by Thing_Activate).
+  a cell, green armour, four medikits. Lever "THE COMPANY" on the east wall (y 576..704; a UturnLever thing,
+  DoomEdNum 20600, fired by Thing_Activate). The west wall is plain (the lab's lever for its own rule N is gone).
 - **The booth** x 528..624, y 1040..1152 (inside x 536..616), ceiling 128, at the north wall's east end: frame 114
   (x 544..608), TEAL's other leaf hung in it from the start. Its south side is a pane (AJPANE: sight passes; bodies,
   bullets and missiles do not). The target (tag 1, hit only, no blast) stands 12 inside the pane straight opposite
@@ -50856,14 +50873,11 @@ company in front of a wall.
 - **The words**, the first time both leaves of a pair hang in two of 111..114: "Side by side: what goes in by one
   leaf / comes out of the other, heading back."
 
-### Rule N (uturn.zs; `ajar_shot_nobodys`, this map only, off by default)
+### Rule N
 
-"A shot that has been through a door is nobody's." A missile that crosses a hung door's portal line has its firer
-(`target`) cleared as it crosses: from then on it hits whoever it meets, its firer and his kind too, and the damage
-is nobody's. There is no hook for a portal crossing, so each tic, before the thinkers move, every live missile's next
-move is tested against the lines that are portals just then; a second look after the move catches a heading turned
-by more than 30 degrees or a jump past its speed. A monster hurt by a nobody's missile or its blast is turned back to
-nobody (target cleared, threshold 0). Bullets are not touched (a bullet is not a thing).
+The game's, in every map, always on (ajar.zs, AjarShotWatch; "Rule N: a shot through a door spares nobody"): a shot
+that has been through a door hits the one who fired it and hurts his own kind; the blame stays Doom's (the firer).
+The lab had its own form of it, "nobody's" (the firer cleared, a cvar and a lever, this map only); that is gone.
 
 ### The findings (MODE 1 to 4)
 
@@ -50881,66 +50895,63 @@ nobody (target cleared, threshold 0). Bullets are not touched (a bullet is not a
   40 or 44; 69.28. Wide: 256; 216 or 220; 221.70). A missile fired at the inner edge itself (x 239) does not go in: it
   bursts on the jamb. A bullet at the inner edge at 30 degrees comes out in 112's recess and stops on its side wall:
   it never comes back into the room.
-- **N3. His own rocket.** Standing still where he fired, his rocket never comes back on him (at the inner edge less
-  its radius a straight return passes 40 from his middle). Stepped into its way back, rule N off: **it hits him**
-  (direct hit and blast together 148 to 288). That is not Doom's rule failing in general: flown at him with no door
-  between, his rocket, plasma and BFG ball and an imp's ball never hit him (the "no door" cases, standing there or
-  stepping in late). Through the pair, a missile of speed 20 or less hits its firer (rocket, a plasma ball slowed to
-  20, the mancubus's shot, the imp's ball); one of speed 25 does not (plasma ball, BFG ball, arachnotron plasma, a
-  rocket sped to 25). The engine's reason was not found. Rule N on: all of them hit him (plasma 10 to 30, the BFG ball
-  600). The blast hurts him either way when it bursts beside him (Doom's own rule: a blast spares its firer nothing).
+- **N3. His own missiles** (mended). Standing still where he fired, his rocket never comes back on him (at the inner
+  edge less its radius a straight return passes 40 from his middle). Stepped into its way back, or waiting there,
+  every missile of his hits him: rocket (140 to 160 direct, the blast besides), plasma ball (10 to 35), BFG ball (100
+  to 800), each made by hand at speeds 10, 20 and 25, and the mancubus's, imp's and arachnotron's missiles with him
+  as their firer. With no door between, none of them ever hits him. **The reason the lab found only the slow ones
+  hitting him (rule N off) was the game's own AjarShotWatch**, which took a missile for "through a door" only on a jump
+  longer than 1.5 times its speed + 48: through the side-by-side pair the jump is about 80 (measured: 80.1 to 80.4 at
+  speed 20, over the 78 asked; 80.5 to 82.0 at speed 25, under the 85.5 asked; 40.8 at the inner edge less the
+  radius). The watch now sees the crossing at every speed. The blast hurts him either way when it bursts beside him
+  (Doom's own rule).
 - **N4. Bullets never hit the shooter:** of 107 that came back from a sweep in front of the pair, the nearest passed
   16.00 from his middle; he was hurt 0 times.
-- **N5. Theirs** (MODE 3; a monster at 600 in line with 111's inner half, its missile fired from it with it as the
-  firer, the player out of sight). Every missile came back. Rule N off: it never hit its firer, burst harmless on one
-  of its own kind standing in its way back, and hurt one of another kind, which then turned on the firer (imp,
-  mancubus, arachnotron, revenant, cyberdemon alike). Rule N on: the mancubus (48), the arachnotron (5) and the
-  cyberdemon (60) were hit by their own; the imp and the revenant are narrow enough for theirs to pass beside them;
-  one of its own kind was hurt, one of another kind too, and neither turned on anybody. The zombieman's bullet came
-  back; one standing in its way was hurt and the two then shot each other, rule or none (rule N does not touch
-  bullets). A charging lost soul does not come back (it stops in the recess). A revenant's homing missile turned in
-  front of the wall and burst on it.
+- **N5. Theirs** (mended; MODE 3: a monster at 600 in line with 111's inner half, its missile fired from it with it as
+  the firer, the player out of sight). Every missile came back. Stepped into its own way back, each firer was hit by
+  its own (imp 6, mancubus 40, arachnotron 20, revenant 40, cyberdemon 120). One of its own kind standing in the way
+  back was hurt once (imp 6, mancubus 40, arachnotron 30, revenant 40, cyberdemon 120) and then turned on the firer.
+  One of another kind was hurt and turned on the firer. The zombieman's bullet came back; stepped into its way back it
+  is not hurt (a monster's own bullet is not covered by rule N); one of its kind or another standing in the way was
+  hurt, and the two then shot each other. A charging lost soul does not come back (it stops in the recess). A
+  revenant's homing missile turned in front of the wall and burst on it.
 - **N6. Their walking.** A demon 128 behind him as he walks into 111 does not follow: he comes out in the same room
   in its plain sight, and it turns to him (3 runs, 0 crossings). A demon and an imp with him in plain sight in the
   hall never walk into the pair (0 crossings, led by AjarSense 0 tics of 350). Ajar's monsters never aim through a
   hung door (AjarSight), and in this room every monster that could see him through the pair sees him directly:
   firing at his image did not arise and was not tested apart. In the counted fight a monster was led towards the pair
   by AjarSense in 4 runs of 9 with leaves hung; none was seen to cross.
-- **N7. A target and a nobody's missile** (read in the code, not run): AjarTarget goes off for a hit whose source is
-  the player; under rule N a missile through a pair has no source, so it would not set a target off. A bullet does.
-  The lab's way works either way (MODE 5 uses the pistol). In a level with rule N, a target behind a pair is for
-  bullets, or AjarTarget is to be taught otherwise.
+- **N7. A target** (mended): the missile keeps its firer through a door, so a target is set off by his missile through
+  a pair as by his bullet (the lab's "nobody's" would not have; that form is gone). MODE 5 uses the pistol.
 
-### MODE 4: the fight, counted (as it came out)
+### MODE 4: the fight, counted (mended: the game's rule, two cases)
 
 The lever pulled by a real USE; the player in buddha (hurt, never killed: the brief's god mode would hide his hits) as
 bait, not firing, walking 64 left and right of the pier (x 184..312) at 200 from the wall for 60 seconds. Damage and
 kills are the company's (11 monsters); "came back" counts the company's missiles that crossed the pair; "returned hit"
-counts hits by such a shot; "on him" is the damage he took.
+counts hits by such a shot (on the company; of them on its firer and on its firer's kind); "on him" is the damage he
+took. On the package of the task `rule-n`.
 
-| case | run | damage | kills | turned on another | shots | came back | returned hit company | returned hit him | on him |
+| case | run | damage | kills | turned on another | shots | came back | returned hit company (firer, own kind) | returned hit him | on him |
 |---|---|---|---|---|---|---|---|---|---|
-| no leaf hung | 0 | 747 | 7 | 7 | 283 | 0 | 0 | 0 | 1601 |
-| no leaf hung | 1 | 695 | 7 | 7 | 239 | 0 | 0 | 0 | 1028 |
-| no leaf hung | 2 | 807 | 8 | 9 | 246 | 0 | 0 | 0 | 2298 |
-| 111/112, rule N off | 0 | 892 | 8 | 9 | 276 | 42 | 0 | 7 | 2082 |
-| 111/112, rule N off | 1 | 981 | 9 | 10 | 255 | 43 | 0 | 22 | 1540 |
-| 111/112, rule N off | 2 | 956 | 9 | 10 | 257 | 28 | 0 | 3 | 1929 |
-| 111/112, rule N on | 0 | 818 | 8 | 9 | 285 | 56 | 2 (45 damage, nobody's) | 7 | 1310 |
-| 111/112, rule N on | 1 | 708 | 6 | 8 | 273 | 59 | 0 | 8 | 1163 |
-| 111/112, rule N on | 2 | 887 | 9 | 7 | 287 | 65 | 0 | 12 | 1368 |
-| 111/113, rule N on | 0 | 802 | 7 | 8 | 277 | 14 | 0 | 0 | 1098 |
-| 111/113, rule N on | 1 | 891 | 9 | 11 | 201 | 9 | 0 | 0 | 909 |
-| 111/113, rule N on | 2 | 826 | 8 | 7 | 308 | 22 | 0 | 0 | 2261 |
+| no leaf hung | 0 | 1599 | 10 | 10 | 245 | 0 | 0 | 0 | 817 |
+| no leaf hung | 1 | 831 | 7 | 8 | 303 | 0 | 0 | 0 | 1224 |
+| no leaf hung | 2 | 893 | 8 | 9 | 298 | 0 | 0 | 0 | 1909 |
+| 111/112 | 0 | 1954 | 10 | 9 | 200 | 20 | 0 | 6 | 690 |
+| 111/112 | 1 | 771 | 8 | 7 | 290 | 48 | 0 | 8 | 1243 |
+| 111/112 | 2 | 693 | 6 | 8 | 277 | 56 | 1 (0, 0) | 12 | 1435 |
 
-What it says: the company tears itself apart with no leaf hung (the dais shoots into the backs of the demons and
-souls on the apron). Averages of damage: no leaf 750; 111/112 rule N off 943; rule N on 804; 111/113 rule N on 840.
-None of the difference with rule N off came from shots that came back (0 hits): it is the fight's own chance. The
-shots that come back come back into the lane he walks: they hit him, not the company. Wide, fewer go in and none hit
-anyone.
+What it says, as before the mend: the company tears itself apart with no leaf hung (the dais shoots into the backs of
+the demons and souls on the apron; a run that goes that way early, as no-leaf run 0 and pair run 0, ends with one
+alive). The shots that come back come back into the lane he walks: they hit him (6 to 12), not the company (0 or 1).
+The table before the mend (rule N off and the lab's "nobody's", twelve runs) said the same: 0 to 2 returned hits on
+the company, 0 to 22 on him.
 
 ### The checks
 
+- **After the mend** (the package of `rule-n`, 2026-12-10): MODE 1 `viewsDone=1 checks=23 failed=0`; MODE 2
+  `halfTurnDone=1 checks=54 failed=0`; MODE 3 `theirsDone=1 checks=30 failed=0`; MODE 4 `fightDone=1 checks=1
+  failed=0` in all six runs; MODE 5 `walkDone=1 checks=10 failed=0`. Below, the lab's own checks as built.
 - On the quick test package (main's package with these files swapped in): MODE 1 `viewsDone=1 checks=23 failed=0`;
   MODE 2 `halfTurnDone=1 checks=50 failed=0`; MODE 4 `fightDone=1 checks=1 failed=0` in all twelve runs (the check is
   the lever; the table is the result); MODE 5 `walkDone=1 checks=10 failed=0`.
@@ -50962,8 +50973,8 @@ anyone.
 - The booth's inside is x 536..616 (its side walls solid), ceiling 128.
 - Shells: the shotgun and two boxes of 4 (the brief: "8 shells"); five single rockets beside the launcher; the plasma
   rifle and one cell.
-- The levers are things (UturnLever, DoomEdNum 20600) fired from their wall lines; THE COMPANY works once, rule N's
-  lever every time and says which it now is.
+- The lever is a thing (UturnLever, DoomEdNum 20600) fired from its wall line; THE COMPANY works once. (Rule N's
+  lever, which worked every time, went with the mend.)
 - MODE 4 has the player in buddha, not god mode, so that the hits on him are counted.
 - MODE 2 has more cases than asked (missiles made by hand at speeds 20 and 25, the mancubus's, imp's and
   arachnotron's missiles with him waiting on their way back, and the "no door" controls), to find why his rocket
@@ -50972,10 +50983,9 @@ anyone.
 ### Not tested, and what is his to judge
 
 - Not tested: saved games, the look on the real machine, a monster firing at his image through the pair (N6), the
-  BFG's spray under rule N (the ball has no firer after it crosses: its tracers likely do nothing), N7 in play.
+  BFG's spray through the pair.
 - His to judge, played: whether the return wall is worth a fight at all (MODE 4 says not as a company in front of
-  it); rule N (it makes his own missiles dangerous to him, which the slow ones already are with it off: N3); the
-  levers' words; the look.
+  it); his own missiles through it (N3: every one of them hurts him in its way back); the lever's words; the look.
 
 ## The Trio lab (built 2026-12-09)
 
@@ -51403,3 +51413,124 @@ Owed to the night lab: the check made firm (the second imp started later or kept
 
 The puzzle's size (nine moves, one wind of the clock); the two fights; that the company comes in a flash on a night
 that was peaceful until then, with no reason given; that the brass frame lets him out while some of them live.
+
+## Rule N: a shot through a door spares nobody (built 2026-12-09)
+
+Vadim, 2026-12-09, told what the return wall lab's rule N was: "N - ok", and then "We already have N for doom guy,
+right, becasue I can shoot myself through the door" and "Not only rocket, I can shot myself by gun or pistol, we
+tested it". He was right: the game had most of it, and the lab (its brief and its build) had missed that. Decided by
+the session (Claude on Fable), made by a worker on Opus in branch `rule-n` (main and the two labs, UTURN and TRIO).
+**The rule, always on, in every map, no cvar, no lever: "A shot that has been through a door spares nobody: it hits
+the one who fired it, and it hurts his own kind."** Blame stays Doom's: the missile keeps its firer (`target`), so a
+monster hit by it turns on whoever fired it, the BFG's spray and the shootable targets (AjarTarget wants the player
+as the source) work as before.
+
+### What the game had
+
+- **The firer's missile** (ajar.zs, `AjarShotWatch`, since the first maps): every missile in every map gets a watch
+  (`AjarHandler.WorldThingSpawned`); once the missile "has been through a door", seen as a jump between two of its
+  tics longer than 1.5 times its speed + 48, it hits whoever fired it, by hand (`DamageMobj`, `ExplodeMissile`).
+- **The player's bullets** (`SelfShot`, `SelfShots`): each shot of a bullet weapon is traced again, and pellets that
+  come back through a door and through him hurt him. TEST MODE 9 tests them.
+- slow.zs and quarter.zs hold a missile's watch with the missile (they park and put back both).
+
+### What was missing, and why the return wall showed it
+
+- **A short jump was not seen.** Between two frames side by side the jump through the pair is about 80 (a missile
+  going in 40 from the half-turn's middle M comes out 40 on the other side). The old test asks over 78 at speed 20
+  and over 85.5 at speed 25. Measured in UTURN MODE 2 (the jump between the missile's two tics at the pair, on this
+  package): rocket (speed 20) **80.1 to 80.4**, over 78: seen, it hit him; plasma ball and BFG ball (25) **80.5 to
+  82.0**, under 85.5: not seen, they passed through him; a rocket sped to 25 jumped 80.5 (not seen) and a plasma ball
+  slowed to 20 jumped 80.1 (seen). A rocket fired at the inner edge less its radius jumps 40.8: not seen at any speed.
+  That was the lab's N3 ("the engine's reason was not found"): it was this watch, not the engine.
+- **Its own kind.** Doom bursts a missile harmless on a monster of its firer's species. Through a door it still did.
+
+### What is new (ajar.zs: AjarShotWatch; AjarHandler.WorldThingDamaged)
+
+- **Through a door, sure, at every speed.** The jump test stays; a second look is added: at each of its looks the
+  watch asks whether the step the missile is about to make (from where it is, by its velocity) crosses a line that
+  is a portal just then (`BlockLinesIterator` round it, `Line.getPortalDestination()`, `AjarSight.Crosses`: every
+  hung door's lines of the level, no list of ids). If so, at the next look the missile is taken to have gone through
+  when it is not where that step along its old heading would have put it (more than 2 aside, behind, or more than 2
+  past). Between two looks the missile makes one move whether the watch ticks before or after it; a missile held by
+  slow.zs or quarter.zs is held with its watch, and one that did not move between two looks is never taken for
+  crossed.
+- **The firer**: as before (his damage from the shot, by hand, and it bursts), now reached at every speed.
+- **His own kind**: when a missile that has been through a door stops being a missile, what stopped it is the
+  missile's `BlockingMobj`. If that is a live, shootable monster of the firer's species (not the firer, not a
+  player), it takes `GetMissileDamage(7, 1)` of the shot's damage type with the firer as the source, once. The engine
+  gives that actor in exactly that case (UTURN MODE 3: each was hurt once, never twice). If the engine itself hurt
+  that actor with this missile in that tic (AjarHandler.WorldThingDamaged keeps the last hit and its inflictor), it is
+  not hurt again. Doom's blame then decides: in the runs the one hurt turned on its firer.
+- A blast is Doom's own and spares nobody already: untouched.
+- **Not covered: a monster's own bullet coming back at it** (a bullet is not a thing; only the player's are traced
+  again). UTURN MODE 3: a zombieman stepped into its bullet's way back is not hurt.
+
+### The lab's own rule N is gone
+
+uturn.zs's per-tic scan, its "nobody's" (the firer cleared), the un-blaming, its list of portal ids and the lever's
+second kind; `ajar_shot_nobodys` (src/cvarinfo.txt); the west wall's lever, its plate and its words
+(tools/map_uturn.py, tools/gfx_uturn.py). UturnTest is rewritten for the one rule (no on and off).
+
+### The checks
+
+All on the package of `rule-n` (built 2026-12-10, no AJAR_QUICK: the kept proofs), against main's package of 0ff983d
+(its build of 2026-12-09 21:30) as sets of `AJARTEST name=number` lines, each run once, one container at a time.
+
+- **The return wall lab** (UTURN; its tests rewritten for the one rule): MODE 1 `viewsDone=1 checks=23 failed=0`;
+  MODE 2 `halfTurnDone=1 checks=54 failed=0` (his rocket, plasma and BFG ball stepped into or waiting in their way
+  back, the hand-made ones at 10, 20 and 25, the mancubus's, imp's and arachnotron's missiles: all hit him; with no
+  door between, 8 of 8 never; the jumps as above); MODE 3 `theirsDone=1 checks=30 failed=0` (every missile back,
+  every firer in its way hit by its own, its own kind hurt once and turned on the firer, another kind hurt and turned
+  on the firer); MODE 4 `fightDone=1 checks=1 failed=0` six runs (the table in the lab's section); MODE 5
+  `walkDone=1 checks=10 failed=0`.
+- **The game's own tests of shots through doors**: TEST MODE 3 (the things through: actor, hitscan, projectile), 8
+  (shots through: the pistol, slant, reverse), 9 (shooting yourself through a door): the same as main's. LAB MODE 1:
+  the same (13 lines).
+- **The watches held**: SLOW MODE 2 `slowDone=1 checks=14 failed=0`, 3 (7/0, the one that names the watch), 4 (3/0),
+  8 (3/0, RED hung in the rocket's path); QUARTER MODE 2 `quarterDone=1 checks=7 failed=0`, 4 (7/0), 5 (12/0): all
+  the same as main's.
+- **The Trio** (not in main: against the labs' package before this task, `uturn-lab`'s of 2026-12-09 22:10): TRIO
+  MODE 1 `viewsDone=1 checks=20 failed=0`, MODE 3 `oneWayDone=1 checks=20 failed=0`: the same, 21 lines each. A shot
+  through a Trio leaf goes one way, onto the next leaf's far side, as before (hitscan, rocket, plasma, an imp's ball,
+  a zombieman's shot from 101 to 104 and from 104 to 105, never back through 101); the rule applies to it as to any
+  hung door, and nothing in TRIO 3 comes back at its firer.
+- **Every level's walk**, the same as main's: MAP01 to MAP09 and MAP11 to MAP27 MODE 1, MAP10 MODE 3 (its MODE 1 is
+  not a walk), MAP28, MAP31, MAP32 and MAP34 MODE 3, MAP33 MODE 1. Each reached the level's exit, as on main, but
+  MAP34 MODE 3 (the walk stops at the drop into the end, by design). The result lines where the walk has one: MAP08
+  `closingTimeDone=1 checks=53 failed=0`, MAP19 `paperDone 90/0`, MAP20 `highWaterDone 114/0`, MAP21 `longRunDone
+  92/0`, MAP22 `dayReturnDone 106/0`, MAP23 `sleepingDogsDone 63/0`, MAP24 `leftHangingDone 75/0`, MAP25 `openDoorDone
+  131/0`, MAP28 `returnDone 97/0`. MAP19, MAP20 and MAP26 showed differences, all after the level's exit: the next
+  map's opening checks, which one run reached a few tics before its cfg's quit and the other did not (MAP20, MAP21,
+  MAP27 respectively). Up to each level's exit every set is the same. MAP29, MAP30 and MAP35 have no walk.
+- No difference anywhere is caused by the rule: none of the walks has a monster's missile through a hung door at its
+  own kind or its firer.
+
+### Not covered, and what is his to judge
+
+- A monster's own bullet coming back at it (above). A blast is Doom's.
+- The BFG's spray through a door: the ball keeps its firer, so its tracers are his as ever; not run.
+- Played by hand: not. His to judge, played: his own plasma and BFG ball now hurt him through a door at every speed
+  (before, only the slower missiles did, and only when the jump was long enough); a company behind a hung door now
+  hurts its own kind with what comes back.
+
+### Rule N's last round before the merge (2026-12-10, the turn of 07:31)
+
+Main brought the two labs as merged (the Trio's rule B by default, its door kind 18), MAP29, the fitter's lab, MAP23
+bigger, MAP32's beams, MAP34's names and MAP28's last part (second version). Two conflicts, PLAN.md (main's sections
+first) and src/cvarinfo.txt (rule N's line for `ajar_uturn_case`, main's `ajar_trio_rule = 1`; `ajar_shot_nobodys`
+stays gone). A full build with main's kept proofs (no solver change in this task). On that package, against main's
+own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four streams at once, each run once:
+
+- UTURN MODE 1 `viewsDone 23/0`, 2 `halfTurnDone 54/0`, 3 `theirsDone 30/0`, 5 `walkDone 10/0`, MODE 4 four runs
+  (no leaf: 0 came back; the pair: 39 and 38 came back, 0 and 1 hit the company, 5 and 2 hit him), 0 script errors.
+- The same as main's: TEST 3, 8, 9; LAB 1; SLOW 2, 3, 4, 8; QUARTER 2, 4, 5; TRIO 1, 3, 4 (with `ajar_trio_rule 0`),
+  2, 5; FITTER 1.
+- Every level's walk the same as main's up to its exit: MAP01 to MAP09, MAP11 to MAP27 and MAP29 MODE 1, MAP10,
+  MAP28, MAP31, MAP32, MAP34 MODE 3, MAP33 MODE 1 (main's sets of before the turn kept for the levels main had not
+  changed since). Seven sets differ (MAP19, 20, 21, 25, 26, 28, 32), each only by lines printed after the level's
+  own result line or `levelExited`: the next level's opening checks, reached or not before the cfg's quit (the
+  streams ran four at once).
+
+After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
+itself; "Owed", the return wall, has what comes next.
