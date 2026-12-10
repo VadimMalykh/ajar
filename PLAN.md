@@ -741,8 +741,10 @@ builds it:
 
 Built as a **first version** (2026-12-10; "MAP29 'Second Fix' as built: the first version", at the end): the High
 Street on the night of the 13th, the three lines cut and hung in the safe deposit, the wait on the bench, the turn
-and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Not played by
-anybody but the tests.** Owed, each struck by the task that builds it:
+and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Played by Vadim
+for the first time on 2026-12-10, as far as the lobby with two lines hung; the morning, the turn and VIOLET's run are
+not played by anybody but the tests** ("MAP29: Vadim's first play, five notes", at the end: what he noted is mended
+there). Owed, each struck by the task that builds it:
 - **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
   lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
   way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
@@ -52319,3 +52321,88 @@ begun: no go is spent." / "You are back where you came in.", GO 1 OF 4 still.
 - The gold "0:00" and its line sit at the top, centred, where the tests' console text also prints: in the test
   screenshots they are partly covered (tests only; in play there is no console text).
 - View 16 (an old pose): the stair's side hides part of F's board.
+
+## MAP29: Vadim's first play, five notes (2026-12-10)
+
+Task `map29-play1` (Claude on Fable; a worker on Opus). **Vadim**, 2026-12-10, playing MAP29 from main: "map29 - I'm
+trying to play. How much it's already implemented? Please check my logs, this is how far I can go now, or I'm missing
+something?", with a doc of three notes and pictures, and two more notes during the session.
+
+**Where he stood** (the game's log to 07:59, his screenshots to 08:16; he started at 07:55): the first blank cut plain
+in the shop and hung, the second cut BLUE in the gallery and hung, the third taken and tried uncut in a bay ("A blank
+is cut at a pattern, not in a bay"), then the lobby in front of the strongroom door, then out to the street and the
+yard with empty hands. He read the lock's words and did not go to the bench. So in his first five minutes he
+found the way over the roofs and the lantern and carried out two of the three lines with nobody telling him the way
+in: evidence for the two "A" items under "MAP29" in "Owed" (the way in, the works order's two places), which stay
+his to judge since he said nothing of them. **What stopped him were two things the level did not show**: the RED
+pattern (note 5) and the wait (nothing said that the night is sat out on the bench by the gate, and the bench is
+behind the player at the start).
+
+**His notes, the cause of each, and what was done** (Claude's decisions, not read by him before the making):
+
+1. "It says 'opens at 11:45', but it's already 11:50 on clock? So why it's not open then?" The lobby's clock is a
+   12-hour dial at 23.50 and the plate said "TIME LOCK / OPENS 11.45": the night's time and the morning's are five
+   minutes apart on a dial. 23.50 is the story's time (MAP28 ends at 23.45 on the 13th) and stays.
+   - The plate reads "TIME LOCK / OPENS 11.45 A.M." (a wider plate).
+   - The strongroom door's words on USE: "The time lock is set for a quarter to twelve in the morning. / It is ten
+     to midnight. There is a bench by the gate." The last sentence is the level's one pointer to the wait: a first
+     wording, his to change.
+2. "What is this art? Planned that way or just draft?" The store's dark show window (MAP08's `AJ8YB3`): a dummy in a
+   dark dress on dark glass, drawn 64 wide for a front seen from across a street, and a lamp's glint that the
+   texture's mirroring made into two diagonal lines. Planned, not a placeholder, and it did not read. Now the store's
+   six show windows have their **blinds down** (the night; the 14th is a closed day): `AJ29W1`, and `AJ29W2` with the
+   blind a hand short of the sill and the display's floor in the slot. MAP08's own windows are not changed. A rule
+   for whoever draws on an aligned front again: the picture is mirrored left to right, so no diagonals and no
+   lettering.
+3. "Is this windows or what? Look strange any way." The exchange's window pieces stood at y -1072, -992 and -752. A
+   front's textures are laid by their place in the world, a bay every 64, so the round-headed window was cut and a
+   pier stood in its middle. Now at -1088, -1024 and -768, and `front()` in `tools/map_secondfix.py` refuses a
+   window piece of an aligned front that does not start on a multiple of 64. Found on the way: once on their bays
+   the windows were not drawn at all, since a window piece that a lamp pool's cut had split took the texture of the
+   run's first line; `front()` now draws the stretches between the windows and each window as its own piece.
+4. "Also this light way is going directly into the wall". MAP04's path from its gate, brought along with the yard:
+   MAP29 leaves MAP04's gate passage out, so the path led from the grass bed to a plain wall. The strip takes the
+   yard's own paving. (The other answer, MAP04's gate forty years new and shut in that wall, was not taken: one
+   more shut door to try in a level about ways in. His to ask for.)
+
+5. During the session: "The third blank is here now ... and looks like there's no way to get it from here", with
+   a picture of BLANK I, BLANK III and BLUE in the lobby's rack. The log's next block told the rest: after the two
+   lines he walked the third blank from the hall into the well and the lobby **uncut**; the RED bay refused it ("A
+   blank is cut at a pattern, not in a bay", four times); he then unhinged the plain door and BLUE and carried them
+   down as well, trying each in the RED bay ("This bay is fitted for the RED door"). He never read the RED pattern's
+   words: **he did not see it**. It stood on the hall's west wall, 768 from the well's gap and behind whoever walks
+   to it. And nothing said that a door which goes down does not come up. By the model this state is not stuck
+   (after the time lock VIOLET hangs in the RED bay and opens the lobby onto the night room, and each door is
+   carried out that way), but he could not know that, and it is three round trips under VIOLET's company: Claude
+   advised him to start the level again.
+   - **The RED pattern stands beside the BLUE bay**: the hall's south wall, x 256..320 of MAP01's coordinates, its
+     tag on its west side. Whoever hangs BLUE stands in front of it, and whoever drops from the gallery's gap lands
+     facing it. It is no longer where MAP01 has RED's far side (the west wall): given up for being seen. The rug's
+     west arm, which led to the old place, is gone; the pier on the front stays as it was built (hollow: filled
+     solid it made a new SLOT in `mapcheck`), plain from the street.
+   - **A fitters' board at each of the three drops** (the lantern's lip, the gallery's gap, the hall's gap): "DOORS /
+     DOWN ONLY" with an arrow down, a wall sprite (`Map29Notice`, 20576) with a second sprite as its plank back, so
+     that nothing reads mirrored from the far side. The lantern's hangs under its lintel; the two at the rails
+     stand on two posts before the rail (the first build had them in the air over the rail: seen in the pictures,
+     mended before the merge). A first wording.
+   - The graph is as it was: pattern 151 is in the hall, the model's result is the same.
+
+**Open, his to decide** (not built): whether the lobby should hold a mistaken door until the morning at all. It is
+what makes the third line necessary (if a door could be carried up the service stair, VIOLET would leave the lobby
+by it and RED would never be cut), so taking it away means a new graph, not a mend. Claude's advice: keep it with
+the pattern now in view and the boards at the drops, and judge it again on his next play.
+
+Not changed: the puzzle's graph, the model, the fights, the start, the bench and its words, the clocks.
+
+
+**The last round** (2026-12-10, on main 1277fdc, the package of `wt.sh pack` at efa9dde):
+- The build: `MAP29: solvable in 11 door actions, 125902 states, 0 stuck`, as before the task.
+- `mapcheck map_secondfix`: 1136 sectors, 141 things, 2 problems, both main's own (the two SLOTs of MAP04's excerpt at
+  (4712, -800, 4800, -768) and (4416, -360, 4448, -240)); `thingcheck` and `itemcheck`: 0 problems.
+- The tests, none failed: `map29Played=1 checks=48`, `map29Recovery=1 checks=53`, `map29Rules=1 checks=30`,
+  `map29Done=1 checks=28`, `map29Morning=1 checks=46`, `map29Company=1 checks=14`, `map29Run=1 checks=15`.
+- Pictures: a new mode 5 (`tools/smoke_MAP29_5.cfg`, 18 views at night at his five spots, `map29Pictures5=1`, with the
+  strongroom door's words checked by a real USE). Claude looked at all 18 before the merge.
+
+Not played by Vadim yet: all five mends. The words on the plate, at the strongroom door and on the boards, the blinds,
+and the pattern's new place are first versions for him to judge.
