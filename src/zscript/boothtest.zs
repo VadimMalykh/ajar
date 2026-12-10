@@ -5,7 +5,7 @@
 //      30 and 60 seconds after HALL LIVE, the automap last); views 3..5 say which still monsters the survey's
 //      geometry and the engine's traces find from that eye place
 //   2  what passes the pane and the slit: a. sight, shots and a bite through the side pane; b. the arch-vile; c. a
-//      blast on either side of the pane, ajar_booth_blast 0 and 1; d. nothing fires in through the slit; e. his
+//      blast on either side of the pane, ajar_booth_glass 0 and 1; claws and a mancubus's missiles at the pane, both; d. nothing fires in through the slit; e. his
 //      shots through the slit against the survey's line; f. the rail
 //   3  the walk, by real USE presses: in by the door, HALL LIVE, RELEASE, HALL LIVE, the arch-vile's shutter at 5
 //      alive, the cell's door at all 25 dead (killed by script), RED into the brass frame, the level's end
@@ -302,7 +302,7 @@ class BoothTest : EventHandler
 		return n;
 	}
 	BoothGlass Glass(Actor mo) { return BoothGlass(mo.FindInventory("BoothGlass")); }
-	void SetBlast(int v) { CVar.FindCVar("ajar_booth_blast").SetInt(v); }
+	void SetGlass(int v) { CVar.FindCVar("ajar_booth_glass").SetInt(v); }
 
 	// --- the geometry (as tools/booth_survey.py) ----------------------------------------------------------------
 	// what stops a shot that has come back: segments (x1, y1, x2, y2) and their kind (2 pane, 3 the slit's mouth: into
@@ -604,15 +604,21 @@ class BoothTest : EventHandler
 	int woke, dmgEvents;
 	double maxZ, maxVz, maxY;
 	int StoppedNow(Actor mo) { let g = Glass(mo); return g ? g.stopped : 0; }
-	int stopped0;
+	int stopped0, stoppedDmg0, claws0, touches0;
 	string FireNote;
-	// a. a monster outside the east pane, `dist` from him, facing him, asleep: does it wake by sight; his damage in n tics
-	void Outside(Actor mo, string name, string cls, double hx, double dist, int n, bool bite)
+	// a. a monster outside the east pane, `dist` from him, facing him, asleep: does it wake by sight; his damage in n tics.
+	// kind 0: far off (it wakes; no harm); 1 pressed to the pane, its claw; 2 a mancubus off the pane, its missiles' touch:
+	// under the glass (ajar_booth_glass 1) no harm; under the engine's way (0) a claw hurts him, a touch is told
+	void Outside(Actor mo, string name, string cls, double hx, double dist, int n, int kind, int glass = 1)
 	{
 		if (At())
 		{
 			ClearMade();
 			ClearHurt();
+			SetGlass(glass);
+			stopped0 = StoppedNow(mo);
+			let g0 = Glass(mo);
+			if (g0) { stoppedDmg0 = g0.stoppedDmg; claws0 = g0.claws; touches0 = g0.touches; }
 			Pose(mo, hx, 720, 0);
 			Heal(mo);
 			mo.player.cheats &= ~CF_NOTARGET;
@@ -640,20 +646,28 @@ class BoothTest : EventHandler
 				let pi = ThinkerIterator.Create("BulletPuff");
 				Actor pf;
 				while (pf = Actor(pi.Next())) { puffs++; if (pf.pos.x > BX2 - 2 && pf.pos.x < BX2 + 8) puffsAtPane++; }
-				string info = String.Format("%s at %.0f from him (him at x %.0f, it at x %.0f): %s; its missiles %d, burst at the pane %d; puffs %d, at the pane %d; it ends %s; he was hurt %d times, %d (%s)",
-					cls, dist, hx, hx + dist, woke ? String.Format("woke by sight at tic %d", woke) : "did not wake", fired, atPane, puffs, puffsAtPane, Where(mon), k, dmg, by);
+				let g = Glass(mo);
+				string info = String.Format("ajar_booth_glass %d: %s at %.0f from him (him at x %.0f, it at x %.0f): %s; its missiles %d, burst at the pane %d; puffs %d, at the pane %d; it ends %s; he was hurt %d times, %d (%s); the glass stopped %d (%d), of them claws %d, touches %d",
+					glass, cls, dist, hx, hx + dist, woke ? String.Format("woke by sight at tic %d", woke) : "did not wake", fired, atPane, puffs, puffsAtPane, Where(mon), k, dmg, by,
+					StoppedNow(mo) - stopped0, g ? g.stoppedDmg - stoppedDmg0 : 0, g ? g.claws - claws0 : 0, g ? g.touches - touches0 : 0);
 				Info(name .. ": " .. info);
-				if (!bite)
+				if (kind == 0)
 				{
 					Check(name .. "Woke", woke > 0, info);
 					Check(name .. "NoHarmThroughThePane", k == 0, info);
 				}
-				else Console.Printf("AJARTEST pressed %s hurt=%d dmg=%d", name, k, dmg);
+				else
+				{
+					Console.Printf("AJARTEST pressed %s glass=%d hurt=%d dmg=%d stopped=%d", name, glass, k, dmg, StoppedNow(mo) - stopped0);
+					if (glass) Check(name .. "Glass1NoHarm", k == 0 && woke > 0 && (kind == 2 || StoppedNow(mo) - stopped0 > 0), info);
+					else if (kind == 1) Check(name .. "Glass0Hurts", k > 0, info);
+				}
 				mo.player.cheats |= CF_NOTARGET;
+				SetGlass(1);
 			}
 		}
 	}
-	// b. the arch-vile outside the east pane in his sight, under the switch `blast`
+	// b. the arch-vile outside the east pane in his sight, under the switch `glass` (ajar_booth_glass)
 	int vileHits, vileFireHits, vileDmg, vileFireDmg, firesBeyond;
 	void Vile(Actor mo, double hx, int blast)
 	{
@@ -661,7 +675,7 @@ class BoothTest : EventHandler
 		{
 			ClearMade();
 			ClearHurt();
-			SetBlast(blast);
+			SetGlass(blast);
 			Pose(mo, hx, 720, 0);
 			Heal(mo);
 			mo.player.cheats &= ~CF_NOTARGET;
@@ -692,13 +706,13 @@ class BoothTest : EventHandler
 					}
 					else if (hurtSrc[i] is "Archvile") { vileHits++; vileDmg += hurtDmg[i]; }
 				}
-				string info = String.Format("him at x %.0f (%.0f from the pane), ajar_booth_blast %d: the vile's direct hits %d (%d), its fire's blasts %d (%d; the fire beyond the pane %d times); stopped by the glass %d; his highest z %.1f, upward speed %.1f; the vile ends %s",
+				string info = String.Format("him at x %.0f (%.0f from the pane), ajar_booth_glass %d: the vile's direct hits %d (%d), its fire's blasts %d (%d; the fire beyond the pane %d times); stopped by the glass %d; his highest z %.1f, upward speed %.1f; the vile ends %s",
 					hx, BX2 - hx, blast, vileHits, vileDmg, vileFireHits, vileFireDmg, firesBeyond, StoppedNow(mo) - stopped0, maxZ, maxVz, Where(mon));
 				Info("arch-vile: " .. info);
-				Console.Printf("AJARTEST vile x=%.0f blast=%d hits=%d dmg=%d fireHits=%d fireDmg=%d fireBeyond=%d maxZ=%.1f maxVz=%.1f", hx, blast, vileHits, vileDmg, vileFireHits, vileFireDmg, firesBeyond, maxZ, maxVz);
-				Check(String.Format("vileHurtsThroughGlassAt%.0fBlast%d", BX2 - hx, blast), vileHits > 0, info);
+				Console.Printf("AJARTEST vile x=%.0f glass=%d hits=%d dmg=%d fireHits=%d fireDmg=%d fireBeyond=%d maxZ=%.1f maxVz=%.1f", hx, blast, vileHits, vileDmg, vileFireHits, vileFireDmg, firesBeyond, maxZ, maxVz);
+				Check(String.Format("vileHurtsThroughGlassAt%.0fGlass%d", BX2 - hx, blast), vileHits > 0, info);
 				mo.player.cheats |= CF_NOTARGET;
-				SetBlast(1);
+				SetGlass(1);
 			}
 		}
 	}
@@ -711,7 +725,7 @@ class BoothTest : EventHandler
 		{
 			ClearMade();
 			ClearHurt();
-			SetBlast(blast);
+			SetGlass(blast);
 			Heal(mo);
 			stopped0 = StoppedNow(mo);
 			// the burst: a rocket (radius 11) stops 11 short of the pane, at x 59 outside or 37 inside
@@ -734,11 +748,11 @@ class BoothTest : EventHandler
 				string by;
 				int k = HurtCount(mo, dmg, by);
 				double hx0 = (inside ? BX2 - 11 : BX2 + 11) - 40;
-				string info = String.Format("ajar_booth_blast %d: %s rocket %s, burst at (%.1f,%.1f), %.1f from where he stood (%.1f,720; at the end at (%.1f,%.1f)); he was hurt %d times, %d (%s); the glass stopped %d",
+				string info = String.Format("ajar_booth_glass %d: %s rocket %s, burst at (%.1f,%.1f), %.1f from where he stood (%.1f,720; at the end at (%.1f,%.1f)); he was hurt %d times, %d (%s); the glass stopped %d",
 					blast, his ? "his" : "a zombieman's", inside ? "inside the booth" : "outside the pane", cShot.endPos.x, cShot.endPos.y, abs(cShot.endPos.x - hx0), hx0, mo.pos.x, mo.pos.y,
 					k, dmg, by, StoppedNow(mo) - stopped0);
 				Check(name, cShot.ended && (expectHurt ? dmg > 0 : dmg == 0), info);
-				SetBlast(1);
+				SetGlass(1);
 			}
 		}
 	}
@@ -783,7 +797,7 @@ class BoothTest : EventHandler
 		{
 			ClearMade();
 			ClearHurt();
-			SetBlast(blast);
+			SetGlass(blast);
 			Pose(mo, ex, 752, ang);
 			Heal(mo);
 			stopped0 = StoppedNow(mo);
@@ -816,7 +830,7 @@ class BoothTest : EventHandler
 				int k = HurtCount(mo, dmg, by);
 				string pred = String.Format("the survey: %s (with its radius %.0f: %s), x at y 720 %s, at y 512 %s, stops at (%.1f,%.1f)", FateName(fate0), rad, FateName(fateM),
 					p720 < 1e8 ? String.Format("%.1f", p720) : "-", p512 < 1e8 ? String.Format("%.1f", p512) : "-", end0.x, end0.y);
-				string name = String.Format("shot%s%sFrom%dAt%d", what, blast ? "" : "Blast0", int(ex), int(xf));
+				string name = String.Format("shot%s%sFrom%dAt%d", what, blast ? "" : "Glass0", int(ex), int(xf));
 				bool ok;
 				string seen;
 				if (!cls)
@@ -855,7 +869,9 @@ class BoothTest : EventHandler
 				}
 				string hurt = String.Format("he was hurt %d times, %d (%s); the glass stopped %d", k, dmg, by, StoppedNow(mo) - stopped0);
 				Check(name, ok, pred .. "; " .. seen .. "; " .. hurt);
-				SetBlast(1);
+				// come back onto the north face, it bursts just outside the slit: no pane between, the glass or not
+				if (what == "RocketOwnPaneOutside") Check(name .. "HurtsHim", dmg > 0, hurt);
+				SetGlass(1);
 			}
 		}
 	}
@@ -918,24 +934,30 @@ class BoothTest : EventHandler
 		if (At()) Pose(mo, 0, 720, 0);
 		if (Seg(40) && tt == 39) Check("doorShut", DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1, String.Format("the booth's door %.0f high", DoorHeight(BoothRule.BOOTH_DOOR_TAG)));
 		// a. (the east pane: the west face is mostly the door)
-		Outside(mo, "imp", "DoomImp", 0, 96, 525, false);
-		Outside(mo, "shotgunGuy", "ShotgunGuy", 0, 96, 525, false);
-		Outside(mo, "demon", "Demon", 0, 96, 525, false);
-		Outside(mo, "demonPressed", "Demon", 32, 46, 350, true);
-		Outside(mo, "impPressed", "DoomImp", 32, 36, 350, true);
-		Outside(mo, "knightPressed", "HellKnight", 32, 40, 350, true);
+		Outside(mo, "imp", "DoomImp", 0, 96, 525, 0);
+		Outside(mo, "shotgunGuy", "ShotgunGuy", 0, 96, 525, 0);
+		Outside(mo, "demon", "Demon", 0, 96, 525, 0);
+		// pressed to the pane, him pressed to its inside (x 32: the worst place), 10 s, the engine's way and the glass
+		for (int gl = 0; gl <= 1; gl++)
+		{
+			Outside(mo, "demonPressed", "Demon", 32, 46, 350, 1, gl);
+			Outside(mo, "impPressed", "DoomImp", 32, 36, 350, 1, gl);
+			Outside(mo, "knightPressed", "HellKnight", 32, 40, 350, 1, gl);
+			// a mancubus 96 off the pane (its middle 96 beyond the pane's face), firing at him pressed to it, 15 s
+			Outside(mo, "mancubusOffThePane", "Fatso", 32, 16 + 96, 525, 2, gl);
+		}
 		// b.
 		Vile(mo, 0, 0);
 		Vile(mo, 0, 1);
 		Vile(mo, 32, 0);
 		Vile(mo, 32, 1);
 		// c.
-		Burst(mo, "hisRocketOutsideBlast0", false, true, 0, true);
-		Burst(mo, "hisRocketOutsideBlast1", false, true, 1, false);
-		Burst(mo, "theirRocketOutsideBlast0", false, false, 0, true);
-		Burst(mo, "theirRocketOutsideBlast1", false, false, 1, false);
-		Burst(mo, "hisRocketInsideBlast1", true, true, 1, true);
-		Burst(mo, "hisRocketInsideBlast0", true, true, 0, true);
+		Burst(mo, "hisRocketOutsideGlass0", false, true, 0, true);
+		Burst(mo, "hisRocketOutsideGlass1", false, true, 1, false);
+		Burst(mo, "theirRocketOutsideGlass0", false, false, 0, true);
+		Burst(mo, "theirRocketOutsideGlass1", false, false, 1, false);
+		Burst(mo, "hisRocketInsideGlass1", true, true, 1, true);
+		Burst(mo, "hisRocketInsideGlass0", true, true, 0, true);
 		// d. 8 places: along the rail's south side and round the booth's corners
 		static const string kinds[] = { "ShotgunGuy", "DoomImp", "Fatso" };
 		static const double rads[] = { 20, 20, 48 };
@@ -1040,15 +1062,21 @@ class BoothTest : EventHandler
 			{
 				againDone = true;
 				int inDoor = 0, inBooth = 0;
+				string who = "";
 				for (int i = 0; i < r.company.Size(); i++)
 				{
 					Actor a = r.company[i];
 					if (!a || a.health <= 0) continue;
-					if (Region(a) == "booth") inBooth++;
-					else if (abs(a.pos.x - (-52)) < 4 + a.radius && a.pos.y > 688 - a.radius && a.pos.y < 752 + a.radius) inDoor++;
+					bool under = abs(a.pos.x - (-52)) < 4 + a.radius && a.pos.y > 688 - a.radius && a.pos.y < 752 + a.radius;
+					bool inside = Region(a) == "booth";
+					if (inside) inBooth++;
+					else if (under) inDoor++;
+					if (inside || under)
+						who = who .. String.Format("%s%s at (%.1f,%.1f) radius %.0f, %s%s", who != "" ? "; " : "", a.GetClassName(), a.pos.x, a.pos.y, a.radius,
+							inside ? "its middle in the booth" : "its middle outside", under ? ", its body under the door" : "");
 				}
 				Check("hallLiveAgain", DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1 && DoorHeight(BoothRule.COMPANY_TAG) > 100 && inBooth == 0,
-					String.Format("the booth's door %.0f high after %d tics (not shut for %d); in the doorway %d, in the booth %d", DoorHeight(BoothRule.BOOTH_DOOR_TAG), tt, blockedTics, inDoor, inBooth));
+					String.Format("the booth's door %.0f high after %d tics (not shut for %d); in the doorway %d, in the booth %d%s", DoorHeight(BoothRule.BOOTH_DOOR_TAG), tt, blockedTics, inDoor, inBooth, who != "" ? ": " .. who : ""));
 			}
 		}
 		// killed by script down to 6 alive: the arch-vile's shutter stays shut; one more, 5: it opens
@@ -1148,6 +1176,7 @@ class BoothTest : EventHandler
 	// every 5 s: alive, hittable, where the others stand
 	int lastSample;
 	Array<double> sampX, sampY;
+	Array<int> stillSince;
 	void Sample(Actor mo, bool fight)
 	{
 		int alive = 0, hit = 0, still2 = 0, moved = 0, led = 0, ledRail = 0;
@@ -1162,7 +1191,8 @@ class BoothTest : EventHandler
 			allBins[bn]++;
 			if (HittableAnywhere(a)) hit++;
 			else bins[bn]++;
-			if ((a.pos.xy - (sampX[i], sampY[i])).Length() < 16) still2++; else moved++;
+			if ((a.pos.xy - (sampX[i], sampY[i])).Length() < 16) { still2++; if (!stillSince[i]) stillSince[i] = tic - 175; }
+			else { moved++; stillSince[i] = 0; }
 			sampX[i] = a.pos.x;
 			sampY[i] = a.pos.y;
 			let s = AjarSense(a.FindInventory("AjarSense"));
@@ -1179,7 +1209,7 @@ class BoothTest : EventHandler
 	}
 	void StartFight(Actor mo)
 	{
-		for (int i = 0; i < company.Size(); i++) { lastBy.Push(null); sampX.Push(company[i].pos.x); sampY.Push(company[i].pos.y); }
+		for (int i = 0; i < company.Size(); i++) { lastBy.Push(null); sampX.Push(company[i].pos.x); sampY.Push(company[i].pos.y); stillSince.Push(0); }
 		mo.player.cheats &= ~CF_NOTARGET;
 		Pose(mo, 24, 708, 270);
 		PressUse(mo);
@@ -1313,11 +1343,24 @@ class BoothTest : EventHandler
 		int onHim = 0;
 		for (int i = 0; i < himCause.Size(); i++) { causes = causes .. String.Format("%s%s %d (%d)", causes != "" ? "; " : "", himCause[i], himCauseDmg[i], himCauseN[i]); onHim += himCauseDmg[i]; }
 		let g = Glass(mo);
-		Console.Printf("AJARTEST fight weapon=%d run=%d over=%d seconds=%.1f alive=%d pulls=%d hits=%d kills=%d killsByHim=%d onHim=%d glassStopped=%d (%d) throughGlass=%d (%d) eachOther=%d (%d events) vileOpenAt=%.1f vileDiedAfter=%.1f vileRaised=%d vileOnHim=%d (%d) waitTics=%d walkTics=%d",
-			fWeapon, fRun, fEnd != 0, secs, alive, fPulls, fHits, fKills, fKillsByHim, onHim, g ? g.stopped : 0, g ? g.stoppedDmg : 0, g ? g.through : 0, g ? g.throughDmg : 0, fSelf, fSelfEvents,
+		Console.Printf("AJARTEST fight weapon=%d run=%d over=%d seconds=%.1f alive=%d pulls=%d hits=%d kills=%d killsByHim=%d onHim=%d glassStopped=%d (%d) blasts=%d (%d) claws=%d (%d) touches=%d (%d) eachOther=%d (%d events) vileOpenAt=%.1f vileDiedAfter=%.1f vileRaised=%d vileOnHim=%d (%d) waitTics=%d walkTics=%d",
+			fWeapon, fRun, fEnd != 0, secs, alive, fPulls, fHits, fKills, fKillsByHim, onHim, g ? g.stopped : 0, g ? g.stoppedDmg : 0, g ? g.blasts : 0, g ? g.blastsDmg : 0, g ? g.claws : 0, g ? g.clawsDmg : 0, g ? g.touches : 0, g ? g.touchesDmg : 0, fSelf, fSelfEvents,
 			vileOpenAt ? (vileOpenAt - fStart) / 35. : -1., vileDiedAt && vileOpenAt ? (vileDiedAt - vileOpenAt) / 35. : -1., vileRaised, vileOnHim, vileOnHimDmg, fWaitTics, fWalkTics);
 		Info("his damage by cause: " .. causes);
+		LeftAlive(mo);
 		Done("fight");
+	}
+	// who is left at the end, where, what it is after, and since when it has stood still
+	void LeftAlive(Actor mo)
+	{
+		for (int i = 0; i < company.Size(); i++)
+		{
+			Actor a = company[i];
+			if (!a || a.health <= 0) continue;
+			Info(String.Format("left alive: %s at (%.1f,%.1f) in %s, health %d, its target %s, it sees him %d, standing still %d s, in its spawn state %d, hittable %d",
+				a.GetClassName(), a.pos.x, a.pos.y, BinName(Bin(a)), a.health, a.target ? a.target.GetClassName() : 'none', a.CheckSight(mo),
+				stillSince[i] ? (tic - stillSince[i]) / 35 : 0, a.InStateSequence(a.CurState, a.SpawnState), HittableAnywhere(a)));
+		}
 	}
 	void Alone(Actor mo)
 	{
@@ -1333,8 +1376,9 @@ class BoothTest : EventHandler
 				int onHim = 0;
 				for (int i = 0; i < himCause.Size(); i++) { causes = causes .. String.Format("%s%s %d (%d)", causes != "" ? "; " : "", himCause[i], himCauseDmg[i], himCauseN[i]); onHim += himCauseDmg[i]; }
 				let g = Glass(mo);
-				Console.Printf("AJARTEST alone alive=%d kills=%d selfDamage=%d selfEvents=%d onHim=%d glassStopped=%d", LiveCount(), fKills, fSelf, fSelfEvents, onHim, g ? g.stopped : 0);
+				Console.Printf("AJARTEST alone alive=%d kills=%d eachOther=%d (%d events) onHim=%d glassStopped=%d (%d) blasts=%d claws=%d touches=%d", LiveCount(), fKills, fSelf, fSelfEvents, onHim, g ? g.stopped : 0, g ? g.stoppedDmg : 0, g ? g.blasts : 0, g ? g.claws : 0, g ? g.touches : 0);
 				Info("his damage by cause: " .. causes);
+				LeftAlive(mo);
 				Done("alone");
 			}
 		}
