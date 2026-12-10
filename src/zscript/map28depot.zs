@@ -93,7 +93,9 @@ class Map28Depot : EventHandler
 	NightLine n4, l5, l2;
 	AjarFrame frame131;
 	AjarDoor in131;                          // the door that hung in frame 131 last tic
-	bool fight3;                             // (the tests) the station's fight's cause set
+	bool fightThreeSet;                             // (the tests) the station's fight's cause set
+	int line2SaidAt, line2Says;              // (line2Says: the tests) the words at LINE 2's far end in the theatre
+	const LINE2_FAR = 300;                   // LINE 2's doorway (50): its far end's line in the theatre's foyer
 	NightClock stopClock;
 	AjarFrame frame4;
 	AjarDoor hidLeaf;                        // the door in door 4 while its leaf is hidden behind N4's blind
@@ -195,12 +197,29 @@ class Map28Depot : EventHandler
 		bool n4up = n4 && n4.openThen == 1, l5up = l5 && l5.openThen == 1, l2up = l2 && l2.openThen == 1;
 		// the station's fight: VIOLET first taken out of frame 131 (taken down, or swapped out for another door)
 		AjarDoor now131 = frame131 ? frame131.door : null;
-		if (!fight3 && in131 && in131 != now131 && in131.args[1] == VIOLET && in131.carried)
+		if (!fightThreeSet && in131 && in131 != now131 && in131.args[1] == VIOLET && in131.carried)
 		{
 			let c = AjarThenHandler.Get() ? AjarThenHandler.Get().FindCause(FIGHT3) : null;
-			if (c) { AjarThenHandler.Get().SetCause(c, 1, null); fight3 = true; }
+			if (c) { AjarThenHandler.Get().SetCause(c, 1, null); fightThreeSet = true; }
 		}
 		in131 = now131;
+		// at LINE 2's far end in the theatre while its blind is down: the walk stops at the mouth (the doorway's fixed door
+		// is held, as a far side's leaf), and he is told why, as at VIOLET's far side
+		if (l2 && !l2up && (!line2SaidAt || level.maptime - line2SaidAt >= FAR_SAY))
+		{
+			let pm = players[consoleplayer].mo;
+			let it2 = level.CreateLineIdIterator(LINE2_FAR);
+			int k;
+			while (pm && pm.health > 0 && (k = it2.Next()) >= 0)
+			{
+				Line ln = level.lines[k];
+				if ((pm.pos.xy - (ln.v1.p + ln.v2.p) / 2).Length() > FAR_NEAR) continue;
+				h.Say(String.Format("Line 2 is shut.\nThe stop's clock stands at %s.", AjarNight.HM(StopHour(nh))));
+				line2SaidAt = level.maptime ? level.maptime : 1;
+				line2Says++;
+				break;
+			}
+		}
 		// the leaf of the door in door 4 swings out onto the square: while N4's blind is down it is not drawn (it would
 		// stand open in front of the shut blind), and it comes back when the blind goes up
 		AjarDoor hung = frame4 ? frame4.door : null;
