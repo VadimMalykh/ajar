@@ -1527,6 +1527,8 @@ def make_all():
     gfx_uturn.make(out)
     import gfx_trio                                              # the Trio lab: the three leaves, the rule's lever and sign
     gfx_trio.make(out)
+    import gfx_booth                                             # the control booth trial: its two levers (and their switches)
+    gfx_booth.make(out)
     import gfx_wrecks33                                          # MAP33: what R's bursting posts leave (third.zs, ThirdMarks)
     gfx_wrecks33.make(out)
     return out

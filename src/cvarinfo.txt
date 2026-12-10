@@ -21,3 +21,5 @@ server noarchive string ajar_flipstate = ""; // the Flip's state as saved
 server noarchive int ajar_chasm_music = 1;    // MAP27 (map27.zs): 1 The Chasm plays MAP24's music at both times, at the step; 0 as before
 server noarchive int ajar_uturn_case = 0;     // the return wall lab's MODE=4 (map UTURN, uturntest.zs): the case and run (10 x case + run; case 0 no leaf, 1 the pair in 111/112)
 server noarchive int ajar_trio_rule = 1;    // the Trio (trio.zs): the rule a level starts in, 1 rule B (the next that hangs), the game's one rule (Vadim, 2026-12-09: "B"); 0 rule A (the ring), for the tests only (triotest.zs, EXTRA="+set ajar_trio_rule 0"): nothing in play sets it
+server noarchive int ajar_booth_blast = 1;   // the control booth trial (map BOOTH, booth.zs BoothGlass): 1 a pane between a blast and the player stops it (the default); 0 the engine's way, for the tests
+server noarchive int ajar_booth_case = 0;    // the control booth trial's MODE=4 (boothtest.zs): 10 x weapon (1 shotgun, 3 rocket launcher, 4 plasma rifle) + run
