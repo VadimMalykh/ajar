@@ -221,22 +221,33 @@ class Level:
     no_winder (the works halt's), no_Y, no_stand, cave_lever (the cave's door shut until its lever is pulled),
     shelter_frame (a plain frame in the night shelter), lowroad_down (the low road one way, down only), far_take (a hung
     colour door taken down, or swapped, from its far side too: not the code's rule). Options that would close what
-    fails (not the design): R13_nailed (RED of the 13th a fixed doorway, not to be taken), fitbay_clock (the
-    fitters' bay takes the clocked door only).
+    fails (not the design): R13_nailed (RED of the 13th a fixed doorway, not to be taken).
     The leaf store (2026-12-10): no_P (no PINK), no_chain (the shutter's chain never pulled), no_J (no frame J in the
-    store), J_any (J takes any colour door, not PINK alone), J_shop (J in the shop, not the store)."""
+    store), J_any (J takes any colour door, not PINK alone), J_shop (J in the shop, not the store); fitbay_plain (the
+    fitters' bay a plain frame, as first built: with the store claim 2 fails; see store_report)."""
 
     def __init__(self, **v):
         self.v = v
         self.frames = dict(FRAMES)
         if v.get("shelter_frame"):
             self.frames.update(SHELTER_FRAMES)
-        if v.get("fitbay_clock"):         # an option: the fitters' bay takes the clocked door only, as the porters'
+        # (the leaf store, 2026-12-10) the store, PINK, J and the clocked door's bay belong to the design (the mended
+        # design with E); the history designs (`given`, and A, B, C without E) are kept as they were run: no store,
+        # YELLOW leaning in the shop, the bay plain (fitbay_clock their option, as before)
+        self.mended = v.get("mended")
+        self.store = bool(self.mended and not v.get("no_interlock"))
+        self.leans = dict(LEANS) if self.store else {"R15": "hallS", "B15": "hallS", "Y": "shopT"}
+        # (the leaf store, 2026-12-10: the session's decision) the fitters' bay takes the clocked door only, at both
+        # times, as the porters' bay does (it was an option, fitbay_clock, until then; the bay was plain as built).
+        # With the store and a plain bay, PINK carried NOW through the clocked door in F reaches the bay THEN and opens
+        # a second way into the store, and YELLOW in the bay opens the yard: PINK goes on the stand, the clocked door
+        # stays in F (claim 2 failed, 60 of 84 ends). `fitbay_plain` keeps the bay as first built, for that record
+        if (self.store and not v.get("fitbay_plain")) or v.get("fitbay_clock"):
             for f in ("FIT_T", "FIT_N"):
                 r, _, tw, sh = self.frames[f]
                 self.frames[f] = (r, "clock", tw, sh)
         # --- the leaf store (2026-12-10) ---
-        if v.get("no_J"):
+        if v.get("no_J") or not self.store:
             del self.frames["J_T"]
         elif v.get("J_any") or v.get("J_shop"):
             r, kind, tw, sh = self.frames["J_T"]
@@ -248,7 +259,6 @@ class Level:
         self.walks = list(WALKS)
         self.squeeze = list(SQUEEZE)
         self.far_sides = dict(FAR)
-        self.mended = v.get("mended")
         if v.get("lowroad_down") or self.mended:
             self.walks.remove(("ravET", "haltT", True))
             self.walks.append(("ravET", "haltT", False))
@@ -277,6 +287,8 @@ class Level:
     def start(self):
         s = dict(region="hallA", hand=None, tc=0, tgo=True, hc=0, hgo=True, felled=False,
                  cave=not self.v.get("cave_lever"), bolt=False, chain=False, **START)
+        if not self.store:
+            s["P"] = None                 # (the history designs: no PINK)
         for d, k in (("R15", "no_R15"), ("Y", "no_Y"), ("B15", "no_B15"), ("P", "no_P")):
             if self.v.get(k):
                 s[d] = None
@@ -398,7 +410,7 @@ class Level:
 
         for b in sorted(self.links(s, t).get(r, ())):
             to(("walk", b), region=b)
-        for d, place in LEANS.items():
+        for d, place in self.leans.items():
             if s[d] == "l" and place == r and hand is None:
                 to(("take", d), **{d: "h"})
         fills = self.fills(s)
@@ -666,7 +678,7 @@ def place_region(level, s, d):
         return level.frames[p[2:]][0]
     if p[0] == "s":
         return level.stands[p[2:]]
-    return LEANS[d]
+    return level.leans[d]
 
 
 def phase(s):
@@ -755,8 +767,7 @@ NECESSARY_GIVEN = (("without RED of the 15th", "no_R15"), ("without the door res
 NECESSARY_MENDED = NECESSARY_GIVEN[:2] + (("without the goods door (its bolt)", "no_goods"),) + NECESSARY_GIVEN[2:]
 # (the leaf store, 2026-12-10)
 NECESSARY_STORE = (("without PINK", "no_P"), ("without the shutter's chain", "no_chain"), ("without J", "no_J"))
-NECESSARY_GIVEN += NECESSARY_STORE
-NECESSARY_MENDED += NECESSARY_STORE
+
 FAR_TAKE_CAP = 4_000_000
 
 
@@ -1197,9 +1208,12 @@ def store_report(base):
     print("      PINK at the end states: " + ", ".join(f"{FNAME.get(p[2:], p) if p and p[0] == 'f' else p}: {n}"
                                                    for p, n in sorted(where.items(), key=str)))
     del S
-    # S5, S6: the variants the session asked for
+    # S5, S6: the variants the session asked for; S7: the fitters' bay plain, as first built (why it is the clocked
+    # door's alone since 2026-12-10)
     for label, kw, what in (("S5. J takes any colour door (J_any)", "J_any", "ends"),
-                            ("S6. J in the shop, not the store (J_shop)", "J_shop", "way")):
+                            ("S6. J in the shop, not the store (J_shop)", "J_shop", "way"),
+                            ("S7. the fitters' bay plain, as first built (fitbay_plain; the record: why the bay is the "
+                             "clocked door's alone)", "fitbay_plain", "ends")):
         V = Search(Level(**dict(base, **{kw: True})))
         bad, text = claim_ends(V, "")
         lost = V.lost()
@@ -1253,11 +1267,12 @@ def main(args):
         store_report(m)
     if "mended" in parts:
         report(m, "THE MENDED DESIGN (A: the goods door, no colour door on the 13th; B: RED and BLUE refused off the "
-               "15th; C: the low road down free, up empty-handed; E: the rig's room shut while the rig holds a door)",
-               NECESSARY_MENDED)
+               "15th; C: the low road down free, up empty-handed; E: the rig's room shut while the rig holds a door; "
+               "the leaf store and the clocked door's FITTERS bay, 2026-12-10)",
+               NECESSARY_MENDED + NECESSARY_STORE)
     if "plug" in parts:
         report(dict(m, plug=True), "THE MENDED DESIGN, B as a plug (RED and BLUE hang anywhere, opening onto nothing)",
-               NECESSARY_MENDED, far_take=False)
+               NECESSARY_MENDED + NECESSARY_STORE, far_take=False)
     if "mended-tries" in parts:
         variants("the mended design: tries and options", (
             ("a plain frame in the night shelter", dict(m, shelter_frame=True)),

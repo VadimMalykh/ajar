@@ -3,7 +3,9 @@
 // has 3..6, stage 2's 7 and 8). 9 and 10 start with the clocked door taken from the machine (141, the 15th) by script
 // and the player put on the low road THEN, as if he had come down it with the door.
 //   9  part 3 walked with USE: off the drop with the door, the winder twice, the door into 125, through, down NOW, the
-//      ruin, the lodger, into 106, through, down in 126, YELLOW taken, swapped into 126, through YELLOW into the yard,
+//      ruin, the lodger, into 106, through, down in 126; the leaf store (2026-12-10): PINK taken, swapped into 126 for
+//      the clocked door, through PINK into the store, the chain, out under the shutter, the clocked door back into 126
+//      for PINK, PINK into J, YELLOW taken (the second company comes NOW), swapped into 126, through YELLOW into the yard,
 //      the door left on the stand, the wicket, the lane; then the last part, "The last bus" by the clock (second
 //      version, 2026-12-09, tools/map_return_square.py; the model tools/puzzle28.py LastPart): the lane fenced at both
 //      ends, the bus across its south side, the six blinds that never run refuse with their words, door 5 (LINE 5)
@@ -14,7 +16,11 @@
 //      VIOLET into the brass frame, out (levelExited). Under the autotest every ambusher is destroyed as it comes
 //      (ajar.zs AmbushTick): the fights are counted, not fought.
 //   10 the edges: the drop, the squeezes, the halt's lines by the clock, the shelter a secret, the stop switch, the
-//      shop's locked doors, nothing in the shop takes a door but F, YELLOW in 106 NOW and in 125 THEN, the gate's lever,
+//      shop's locked doors, nothing in the shop takes a door but F; the leaf store's (StoreEdges): the shutter refuses
+//      from the shop with its words, PINK in 126 opens the store, YELLOW not taken with the clocked door in hand, J
+//      refuses the clocked door and YELLOW, the chain once, the shutter stays up, PINK in J opens onto the store, the
+//      second company once at YELLOW's first taking and through the leaf, the wicket held while it lives; the FITTERS
+//      bay takes the clocked door and refuses YELLOW and PINK; YELLOW in 106 NOW, PINK in 106 NOW (the pocket); the gate's lever,
 //      the stand, the yard shut but for the wicket, the wicket held while anything lives in the shop or the yard THEN;
 //      then the last part's edges: line 5 holds at 23.45, the winder to 4.30, a monster kept by door 4's blind from both
 //      sides, VIOLET's far side refuses at 4.30 with the hour, door 4 neither passed nor taken from the bus at 4.30
@@ -275,6 +281,7 @@ class Map28DepotTest : EventHandler
 				else if (d.IsClocked()) clocked = d;
 				else if (d.args[1] == 4 && TimeOf(d) == AjarThen.T_THEN) yellow = d;
 				else if (d.args[1] == 5 && TimeOf(d) == AjarThen.T_THEN) violet = d;
+				else if (d.args[1] == 6 && TimeOf(d) == AjarThen.T_THEN) pink = d;     // (the leaf store)
 			}
 			for (int i = 0; i < nh.stands.Size(); i++) if (nh.stands[i].tid == 2959) stand = nh.stands[i];
 			for (int i = 0; i < nh.clocks.Size(); i++) if (nh.clocks[i].tid == 2950) clock = nh.clocks[i];
@@ -283,6 +290,7 @@ class Map28DepotTest : EventHandler
 			mo.player.cheats |= CF_GODMODE;
 			mo.player.health = mo.health = 1000;
 			secrets0 = level.found_secrets;
+			StoreFind();
 			stepAt = 1;
 		}
 		cur = 2;
@@ -398,20 +406,15 @@ class Map28DepotTest : EventHandler
 			Check("theLodgerDealtWith", !lodger || lodger.health <= 0 || AjarLodger(lodger).inside, Where(lodger));
 			Next();
 		}
-		// --- through to the shop THEN; YELLOW; the swap in 126
+		// --- through to the shop THEN; (the leaf store, 2026-12-10) PINK, the store, the chain, J, YELLOW; the swap in 126
 		if (St() && X(mo, (1888, 2724)))
 		{
 			Check("intoTheShopThen", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1600, 2814 + T, 2176, 3216 + T) && AliveIn(AjarThen.T_THEN, 1600, 2880, 2176, 3216) == 0, Where(mo));
 			Next();
 		}
-		if (St() && W(mo, (2000, 2964 + T))) Next();
-		if (St() && W(mo, (2090, 3136 + T), 6)) { UseAt(mo, 0); Next(); }
-		if (St() && Waited(5))
-		{
-			Check("yellowTaken", h.carried == yellow, Doors());
-			Next();
-		}
-		if (St() && W(mo, (2000, 2964 + T))) Next();
+		StoreWalk(mo);
+		if (St() && W(mo, (1990, 3136 + T))) Next();
+		if (St() && W(mo, (1990, 2984 + T))) Next();
 		if (St() && W(mo, (1888, 2936 + T), 4)) { UseAt(mo, 270); Next(); }
 		if (St() && Waited(5))
 		{
@@ -453,6 +456,293 @@ class Map28DepotTest : EventHandler
 			Next();
 		}
 		LastWalk(mo);
+	}
+
+	// === the leaf store (2026-12-10, task map28-store; tools/map_return_depot.py STORE; the model's S1) ===============
+	// NOW's coordinates (THEN y + 4096): the partition x 2032..2040, its window y 2896..3056, the shutter y 3088..3184
+	// (sector tag 2980), the chain on the store's face y 3184..3216; the store x 2040..2176, y 2880..3216; J (130, THEN
+	// alone, PINK's) in its east wall y 2912..2976; PINK's far side (226 THEN, 206 NOW) in its south wall x 2056..2120;
+	// YELLOW at (2152, 3136); PINK leaning at (1760, 3192); NOW the pocket x 2048..2128, y 2880..2928.
+	const SHUTTER_TAG = 2980;
+	const PINK_J = 130;
+	AjarDoor pink;
+	Map28DepotVoice chainV, shutterV;
+	bool InStore(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2040, 2880 + T, 2176, 3216 + T); }
+	bool InShopW(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1600, 2880 + T, 2032, 3216 + T); }
+	double ShutterHead() { return CeilAt((2036, 3136 + T)) - BL; }
+	bool ShutterUp() { return ShutterHead() >= 110; }
+	bool ShutterDown() { return ShutterHead() <= 1; }
+	string Store()
+	{
+		return String.Format("PINK %s, YELLOW %s, clocked %s; 126->%d 106->%d 130->%d; the shutter's head %.0f, chain pulls %d; carried %s; said: %s",
+			pink ? (pink.carried ? "carried" : pink.frame ? String.Format("in %d", pink.frame.args[0]) : "leaning") : "none",
+			yellow.carried ? "carried" : yellow.frame ? String.Format("in %d", yellow.frame.args[0]) : "leaning",
+			clocked.frame ? String.Format("in %d", clocked.frame.args[0]) : h.carried == clocked ? "carried" : "elsewhere",
+			Dest(126), Dest(106), Dest(PINK_J), ShutterHead(), chainV ? chainV.pulls : -1, Carried(), h.said);
+	}
+	void StoreFind()
+	{
+		let it = ThinkerIterator.Create("Map28DepotVoice");
+		Map28DepotVoice v;
+		while (v = Map28DepotVoice(it.Next()))
+		{
+			if (v.args[0] == Map28DepotVoice.CHAIN) chainV = v;
+			if (v.args[0] == Map28DepotVoice.SHUTTER) shutterV = v;
+		}
+	}
+	// MODE 9 and 3: the way through the store (the model's S1), from the step into the shop THEN to YELLOW in hand
+	void StoreWalk(Actor mo)
+	{
+		if (St())
+		{
+			Check("theStoreShut", pink && !pink.frame && !pink.carried && ShutterDown() && chainV && shutterV && chainV.pulls == 0 && F(PINK_J) && L(206) && L(226)
+				&& !yellow.carried && !yellow.frame, Store());
+			Next();
+		}
+		if (St() && W(mo, (1740, 2960 + T))) Next();          // (west of the middle bench)
+		if (St() && W(mo, (1740, 3100 + T))) Next();
+		if (St() && W(mo, (1760, 3136 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("pinkTaken", h.carried == pink, Store());
+			Next();
+		}
+		if (St() && W(mo, (1740, 3100 + T))) Next();
+		if (St() && W(mo, (1740, 2960 + T))) Next();
+		if (St() && W(mo, (1888, 2936 + T), 4)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("pinkSwappedInto126", pink.frame == F(126) && h.carried == clocked && Dest(126) == 226, Store());
+			Next();
+		}
+		if (St() && X(mo, (1888, 2724 + T)))
+		{
+			Check("throughPinkIntoTheStore", InStore(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
+			Next();
+		}
+		if (St() && W(mo, (2064, 3100 + T))) Next();
+		if (St() && W(mo, (2064, 3192 + T), 4)) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("theChainPulled", chainV.pulls == 1 && Said(Map28DepotVoice.ROLLS_UP) && h.carried == clocked, Store());
+			Next();
+		}
+		if (St() && Waited(75))
+		{
+			Check("theShutterUp", ShutterUp(), Store());
+			Next();
+		}
+		if (St() && W(mo, (2064, 3136 + T))) Next();
+		if (St() && W(mo, (1990, 3136 + T)))
+		{
+			Check("throughTheShutterWithTheClockedDoor", InShopW(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
+			Next();
+		}
+		if (St() && W(mo, (1990, 2984 + T))) Next();
+		if (St() && W(mo, (1888, 2936 + T), 4)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("clockedDoorBackInto126ForPink", clocked.frame == F(126) && h.carried == pink && Dest(126) == 106, Store());
+			Next();
+		}
+		if (St() && W(mo, (1990, 2984 + T))) Next();
+		if (St() && W(mo, (1990, 3136 + T))) Next();
+		if (St() && W(mo, (2088, 3136 + T))) Next();
+		if (St() && W(mo, (2096, 2960 + T))) Next();
+		if (St() && W(mo, (2128, 2944 + T), 4)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("pinkHungInJ", pink.frame == F(PINK_J) && !h.carried && Dest(PINK_J) == 226, Store());
+			Next();
+		}
+		if (St() && W(mo, (2096, 3020 + T))) Next();
+		if (St() && W(mo, (2096, 3136 + T), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("yellowTaken", h.carried == yellow && clocked.frame == F(126), Store());
+			Next();
+		}
+		if (St() && (Came(14) >= 1 || Waited(200)))
+		{
+			Check("theSecondCompanyComesNow", Came(14) >= 1, String.Format("%d came (cause 14), %d waiting", Came(14), Waiting(14)));
+			Next();
+		}
+		if (St() && W(mo, (2064, 3136 + T))) Next();
+	}
+
+	// MODE 10: the store's edges, from C back in 126 with empty hands in the shop to YELLOW in hand (the ambush fought: its
+	// company kept, h.keepAmbushers, and let come through the leaf, then killed by script)
+	int amb14, aliveThen, said0;
+	// the living monsters at the depot (the box of nothingLivesAtTheDepotThen) at a time, killed as by a shot; how many
+	int KillIn(int t)
+	{
+		Array<Actor> them;
+		double dy = t == AjarThen.T_THEN ? T : 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == t && InBox(a, 1440, 1874 + dy, 3300, 3624 + dy)) them.Push(a);
+		for (int i = 0; i < them.Size(); i++) them[i].DamageMobj(null, null, 100000, 'None', DMG_FORCED);
+		return them.Size();
+	}
+	void StoreEdges(Actor mo)
+	{
+		if (St() && W(mo, (1990, 2984 + T))) Next();
+		if (St() && W(mo, (2000, 3136 + T), 6)) { amb14 = Waiting(14); said0 = shutterV.said; UseAt(mo, 0); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("theShutterRefusesFromTheShop", Said(Map28DepotVoice.CHAIN_ON_THE_OTHER_SIDE) && ShutterDown() && shutterV.said == said0 + 1 && chainV.pulls == 0, Store());
+			Next();
+		}
+		if (St() && Run(mo, 0, 40, WALKKEY))
+		{
+			Check("theShutterHoldsFromTheShop", InShopW(mo) && ShutterDown(), Where(mo));
+			Next();
+		}
+		if (St() && W(mo, (1990, 2984 + T))) Next();
+		if (St() && W(mo, (1740, 2960 + T))) Next();
+		if (St() && W(mo, (1740, 3100 + T))) Next();
+		if (St() && W(mo, (1760, 3136 + T), 6)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("pinkTakenInTheShop", h.carried == pink && !pink.frame, Store());
+			Next();
+		}
+		if (St() && W(mo, (1740, 3100 + T))) Next();
+		if (St() && W(mo, (1740, 2960 + T))) Next();
+		if (St() && W(mo, (1888, 2936 + T), 4)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("pinkIn126OpensTheStore", pink.frame == F(126) && h.carried == clocked && Dest(126) == 226 && !Dest(106), Store());
+			Next();
+		}
+		if (St() && X(mo, (1888, 2724 + T)))
+		{
+			Check("throughPinkIntoTheStoreWithTheClockedDoor", InStore(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
+			Next();
+		}
+		if (St() && W(mo, (2096, 3020 + T))) Next();
+		if (St() && W(mo, (2096, 3136 + T), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("yellowNotTakenWithTheClockedDoorInHand", h.carried == clocked && !yellow.carried && !yellow.frame && Said("You can only carry one door.") && Came(14) == 0, Store());
+			Next();
+		}
+		if (St() && W(mo, (2096, 2960 + T))) Next();
+		if (St() && W(mo, (2128, 2944 + T), 4)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("jRefusesTheClockedDoor", h.carried == clocked && !F(PINK_J).door && Said("This frame has no other time."), Store());
+			Next();
+		}
+		if (St()) { Pose(mo, 2064, 3136 + T, 180); Next(); }
+		if (St() && Run(mo, 180, 40, WALKKEY))
+		{
+			Check("theShutterHoldsFromTheStore", InStore(mo) && ShutterDown(), Where(mo));
+			Next();
+		}
+		if (St() && W(mo, (2064, 3192 + T), 4)) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("theChainRollsItUp", chainV.pulls == 1 && Said(Map28DepotVoice.ROLLS_UP) && h.carried == clocked, Store());
+			Next();
+		}
+		if (St() && Waited(10)) { UseAt(mo, 180); Next(); }
+		if (St() && Waited(75))
+		{
+			Check("theChainOnce", chainV.pulls == 1 && chainV.said == 1 && ShutterUp(), Store());
+			Next();
+		}
+		if (St() && Waited(140))
+		{
+			Check("theShutterStaysUp", ShutterUp(), Store());
+			Next();
+		}
+		if (St() && W(mo, (2064, 3136 + T))) Next();
+		if (St() && W(mo, (1990, 3136 + T)))
+		{
+			Check("throughTheShutterWithADoor", InShopW(mo) && h.carried == clocked, Where(mo));
+			UseAt(mo, 0);                         // (the shutter from the shop, up: nothing said)
+			Next();
+		}
+		if (St() && Waited(3))
+		{
+			Check("theShutterUpSaysNothing", shutterV.said == said0 + 1 && !Said(Map28DepotVoice.CHAIN_ON_THE_OTHER_SIDE), Store());
+			Next();
+		}
+		if (St() && W(mo, (1990, 2984 + T))) Next();
+		if (St() && W(mo, (1888, 2936 + T), 4)) { UseAt(mo, 270); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("clockedBackInto126ForPink", clocked.frame == F(126) && h.carried == pink && Dest(126) == 106, Store());
+			Next();
+		}
+		if (St() && W(mo, (1990, 2984 + T))) Next();
+		if (St() && W(mo, (1990, 3136 + T))) Next();
+		if (St() && W(mo, (2088, 3136 + T))) Next();
+		if (St() && W(mo, (2096, 2960 + T))) Next();
+		if (St() && W(mo, (2128, 2944 + T), 4)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("pinkInJOpensTheStore", pink.frame == F(PINK_J) && !h.carried && Dest(PINK_J) == 226, Store());
+			Next();
+		}
+		if (St() && X(mo, (2260, 2944 + T)))
+		{
+			Check("throughPinkInJIntoTheStoreItHangsIn", InStore(mo) && mo.pos.y < 2960 + T, Where(mo));
+			Next();
+		}
+		if (St()) { h.keepAmbushers = true; Next(); }
+		if (St() && W(mo, (2096, 3020 + T))) Next();
+		if (St() && W(mo, (2096, 3136 + T), 6)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("yellowTakenFirst", h.carried == yellow && clocked.frame == F(126), Store());
+			Next();
+		}
+		if (St() && W(mo, (2096, 2960 + T))) Next();
+		if (St() && W(mo, (2128, 2944 + T), 4)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(3))
+		{
+			Check("jRefusesYellow", h.carried == yellow && pink.frame == F(PINK_J) && Said("This frame takes"), Store());
+			Next();
+		}
+		if (St() && (Came(14) >= amb14 || Waited(400)))
+		{
+			Check("theSecondCompanyComesAtYellowsFirstTaking", amb14 > 0 && Came(14) == amb14 && Waiting(14) == 0,
+				String.Format("%d of %d came (cause 14, skill %d), %d waiting", Came(14), amb14, G_SkillPropertyInt(SKILLP_ACSReturn), Waiting(14)));
+			Next();
+		}
+		if (St() && W(mo, (2064, 3136 + T))) Next();
+		if (St() && W(mo, (1990, 3136 + T))) Next();
+		if (St() && W(mo, (1990, 3040 + T)))
+		{
+			mo.angle = 270;
+			Next();
+		}
+		if (St())
+		{
+			aliveThen = AliveIn(AjarThen.T_THEN, 1600, 2880, 2176, 3216);
+			mo.angle = 250 + 40 * ((tic / 35) % 2);
+			if (aliveThen >= 1 || Waited(1050))
+			{
+				Check("theCompanyComesThroughTheLeaf", aliveThen >= 1, String.Format("%d alive in the shop THEN after %d tics; NOW about F %d", aliveThen, tic - stepAt,
+					AliveIn(AjarThen.T_NOW, 1600, 2880, 2176, 3216)));
+				Next();
+			}
+		}
+		if (St() && Waited(10))
+		{
+			Check("theWicketHeldWhileTheyLive", md.held && md.alive >= 1, String.Format("held %d, alive %d", md.held, md.alive));
+			Info(String.Format("script kill: the second company, %d NOW and %d THEN", KillIn(AjarThen.T_NOW), KillIn(AjarThen.T_THEN)));
+			h.keepAmbushers = false;
+			Next();
+		}
+		if (St() && Waited(10))
+		{
+			Check("theWicketLetGoOnceTheyAreDead", !md.held && md.alive == 0, String.Format("held %d, alive %d", md.held, md.alive));
+			Pose(mo, 1990, 3040 + T, 270);
+			Next();
+		}
 	}
 
 	// === the last part, "The last bus" by the clock (MODE 9 and 3: the way; MODE 10: the edges) =========================
@@ -946,7 +1236,9 @@ class Map28DepotTest : EventHandler
 		1640, 2914, 270,  1720, 2914, 270,  1800, 2914, 270,  1960, 2914, 270,  2050, 2964, 270,  2140, 2904, 270,
 		1640, 3174, 90,   1720, 3174, 90,   1800, 3174, 90,   1904, 3184, 90,   2000, 3174, 90,   2090, 3174, 90,
 		1700, 2924, 180,  1700, 3024, 180,  1700, 3164, 180,  2100, 2924, 0,    2100, 3024, 0,    2140, 3184, 0,
-		1720, 3040, 0,    1990, 3040, 180,  1856, 3104, 270,  1856, 2984, 90,   2040, 2964, 270,  1950, 3154, 45
+		1720, 3040, 0,    1990, 3040, 180,  1856, 3104, 270,  1856, 2984, 90,   2040, 2964, 270,  1950, 3154, 45,
+		// (the leaf store, 2026-12-10) J, PINK's far side, YELLOW's place, the window (not the chain: StoreEdges pulls it)
+		2128, 2944, 0,    2088, 2904, 270,  2096, 3136, 0,    2000, 2960, 0
 	};
 	int ri, usei, usesFailed, runFails;
 	string usesSaid, runSaid;
@@ -1033,6 +1325,12 @@ class Map28DepotTest : EventHandler
 		// --- through 125 to NOW, down, the ruin (NOW's company cleared by script), into 106, through to the shop
 		if (St() && W(mo, (2216, 3376 + T), 6)) Next();
 		if (St() && W(mo, (2234, 3376 + T), 4)) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(3))
+		{
+			// (the leaf store, 2026-12-10: the bay is the clocked door's alone since; YELLOW and PINK are refused there below)
+			Check("theBayTakesTheClockedDoor", clocked.frame == F(125) && Dest(125) == 105 && !h.carried, Doors());
+			Next();
+		}
 		if (St() && X(mo, (2400, 3376 + T)))
 		{
 			Clear(AjarThen.T_NOW);
@@ -1072,11 +1370,10 @@ class Map28DepotTest : EventHandler
 			UseAt(mo, 270);                       // the clocked door back into 126
 			Next();
 		}
-		if (St() && W(mo, (2000, 2964 + T))) Next();
-		if (St() && W(mo, (2090, 3136 + T), 6)) { UseAt(mo, 0); Next(); }
-		if (St() && Waited(3))
+		StoreEdges(mo);
+		if (St())
 		{
-			Check("yellowTakenInTheShop", h.carried == yellow && clocked.frame == F(126), Doors());
+			Check("yellowTakenInTheStore", h.carried == yellow && clocked.frame == F(126), Doors());
 			usei = 0; usesFailed = 0; usesSaid = "";
 			Next();
 		}
@@ -1142,29 +1439,29 @@ class Map28DepotTest : EventHandler
 			UseAt(mo, 90);                        // the clocked door on it again, YELLOW in hand
 			Next();
 		}
-		// --- YELLOW in 125 THEN (by script, from the yard): it opens the yard; through it to the back lane and back
+		// --- (the leaf store, 2026-12-10) the FITTERS bay refuses YELLOW and PINK THEN (by script, from the yard): it is the
+		// clocked door's alone since, as the porters' bay (the model, tools/puzzle28.py S7: with the store and a plain bay,
+		// PINK through the bay into the store and YELLOW into the bay for PINK left the clocked door in F). Until then
+		// here: yellowIn125OpensTheYard, outOf125IntoTheBackLane, backIntoTheYardNothingLost
 		if (St() && Waited(3))
 		{
+			h.said = "";
 			HangIn(mo, yellow, 125);
-			Check("yellowIn125OpensTheYard", yellow.frame == F(125) && Dest(125) == 224 && !h.carried && stand.door == clocked, Doors());
-			Next();
-		}
-		if (St() && W(mo, (2272, 2474 + T))) Next();
-		if (St() && W(mo, (2176, 2324 + T), 6)) Next();
-		if (St() && X(mo, (2176, 2124 + T)))
-		{
-			Check("outOf125IntoTheBackLane", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2150, 3324 + T, 2330, 3424 + T), Where(mo));
-			Next();
-		}
-		if (St() && X(mo, (2400, 3376 + T)))
-		{
-			Check("backIntoTheYardNothingLost", InBox(mo, 2120, 2204 + T, 2232, 2364 + T) && yellow.frame == F(125) && stand.door == clocked, Where(mo) .. "; " .. Doors());
+			bool y = h.carried == yellow && !yellow.frame && !F(125).door && Said("This frame takes only the clocked door.");
+			string ys = h.said;
+			h.said = "";
+			AjarDoor p = TakeDown(mo, PINK_J);
+			h.UseFrame(F(125), mo);
+			bool pk = p == pink && h.carried == pink && !pink.frame && !F(125).door && Said("This frame takes only the clocked door.");
+			h.UseFrame(F(PINK_J), mo);                 // PINK back into J
+			h.carried = yellow;
+			Check("theBayRefusesYellowAndPink", y && pk && pink.frame == F(PINK_J) && stand.door == clocked && !Dest(125),
+				String.Format("YELLOW: %s; PINK: %s; %s", ys, h.said, Store()));
 			Next();
 		}
 		// --- YELLOW in 106 NOW (by script): the choked recess only, and out of it again
 		if (St())
 		{
-			TakeDown(mo, 125);
 			HangIn(mo, yellow, 106);
 			h.carried = null;
 			Check("yellowIn106OpensTheChokedRecess", yellow.frame == F(106) && Dest(106) == 204 && !Dest(126), Doors());
@@ -1181,6 +1478,30 @@ class Map28DepotTest : EventHandler
 			Check("outOfTheChokedRecess", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 1800, 2814, 1980, 3024), Where(mo));
 			TakeDown(mo, 106);
 			h.carried = null;
+			// (the leaf store, 2026-12-10) PINK in 106 NOW (by script, from J): its far side NOW, the choked pocket, only
+			TakeDown(mo, PINK_J);
+			h.UseFrame(F(106), mo);
+			h.carried = null;
+			Check("pinkIn106OpensThePocket", pink.frame == F(106) && Dest(106) == 206 && !Dest(126) && !Dest(PINK_J), Store());
+			Pose(mo, 1888, 2954, 270);
+			Next();
+		}
+		if (St() && X(mo, (1888, 2724)))
+		{
+			Check("inThePinkPocketNow", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 2048, 2880, 2128, 2928), Where(mo));
+			Next();
+		}
+		if (St() && Run(mo, 90, 40, WALKKEY))
+		{
+			Check("thePocketIsShut", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 2048, 2880, 2128, 2928), Where(mo));
+			Next();
+		}
+		if (St() && X(mo, (2088, 2700)))
+		{
+			Check("outOfThePocket", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 1800, 2814, 1980, 3024), Where(mo));
+			TakeDown(mo, 106);
+			h.UseFrame(F(PINK_J), mo);                 // PINK back into J (script)
+			h.carried = null;
 			Pose(mo, 2272, 2474 + T, 90);
 			ri = 0; runFails = 0; runSaid = "";
 			Next();
@@ -1190,6 +1511,7 @@ class Map28DepotTest : EventHandler
 		// --- the wicket held while anything lives in the shop or the yard THEN
 		if (St())
 		{
+			Check("theSecondCompanyOnce", Came(14) == amb14 && Waiting(14) == 0, String.Format("%d came of %d", Came(14), amb14));
 			imp = Actor.Spawn("DoomImp", (1700, 3024 + T, FloorAt((1700, 3024 + T))));
 			Next();
 		}
@@ -1299,11 +1621,11 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the back lane toward the ruin's breach", (2150, 3474), 215);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the shop locked for the night, from F: the benches, the racks, YELLOW", (1888, 2924 + T), 70);
+		if (At()) View(mo, "THEN, the shop locked for the night, from F: the benches, the partition's window, the store behind it", (1888, 2924 + T), 70);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the shop: F in its south wall", (1900, 3174 + T), 270);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the shop: YELLOW against the east wall, the rack", (1960, 3114 + T), 0);
+		if (At()) View(mo, "THEN, the shop: the partition, the shutter down (LEAF STORE), the window", (1960, 3114 + T), 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the ruin from the breach: open to the sky, F", (1888, 3209), 270);
 		if (Seg(69)) {}
@@ -1353,7 +1675,7 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the hoist rusted, the trough dry", (1640, 3464), 163, 10);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the shop from F: the workbenches, the stove, the calendar, YELLOW", (1888, 2904 + T), 80);
+		if (At()) View(mo, "THEN, the shop from F: the workbenches, the stove, the calendar, PINK", (1888, 2904 + T), 80);
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the ruin from F's spot: the benches broken, the stove under a beam", (1888, 2904), 80);
 		if (Seg(69)) {}
@@ -1373,7 +1695,42 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the lane toward its east fence", (2560, 2048 + T), 0);
 		if (Seg(69)) {}
-		if (At()) { Info("views done"); Done(); }
+		// (the leaf store, 2026-12-10)
+		if (At()) View(mo, "THEN, the shop from F, west: PINK against the north wall under its light", (1888, 2904 + T), 125);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, through the window: J in the store's east wall, PINK's far side, the rack", (1984, 2960 + T), 10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the partition from the shop: the window, the plate, the shutter down", (1930, 3000 + T), 20);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the store from PINK's far side: J, the racks of leaves, YELLOW", (2088, 2896 + T), 70);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the store: YELLOW under its light, the racks", (2056, 3060 + T), 25);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the store: J close, its brass inlaid PINK", (2096, 2944 + T), 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, the store: the shutter's inside and its chain", (2120, 3150 + T), 175);
+		if (Seg(69)) {}
+		if (At())
+		{
+			level.ExecuteSpecial(41 /* Ceiling_RaiseByValue */, null, null, false, SHUTTER_TAG, 64, 112);
+			HangIn(mo, pink, PINK_J);
+			h.carried = null;
+			View(mo, "THEN, the shutter up (script), from the shop: the plate stays, the store open", (1960, 3136 + T), 0);
+		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "THEN, PINK hung in J (script), from the store", (2070, 2930 + T), 10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the ruin's east end: the partition's rubble, the corner choked to the rafters", (1960, 3060), 320);
+		if (Seg(69)) {}
+		if (At()) View(mo, "NOW, the ruin's east end from the breach side", (2100, 3180), 270);
+		if (Seg(69)) {}
+		if (At())
+		{
+			mo.bNoClip = true;
+			View(mo, "NOW, the pocket behind PINK's far side (206): rubble on three sides", (2088, 2888), 90);
+		}
+		if (Seg(69)) {}
+		if (At()) { mo.bNoClip = false; Info("views done"); Done(); }
 	}
 
 	// === MODE=12: the last part's views (tools/smoke_MAP28_12.cfg shoots at 70 n). The hours by the winder (nh.Work), the

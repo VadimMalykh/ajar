@@ -12,6 +12,10 @@
 // both route boards (line ids 2974, 2975: lit while the line runs, lamp 4 in the colour of the door in door 4, frame
 // 127), the stop's post's clock at the stop's clock's hour (AJJS E..I), and at the far side of the door in door 4 while
 // N4's blind is down, why the walk stops there.
+// The leaf store (2026-12-10, task map28-store; tools/map_return_depot.py STORE; PLAN.md, "MAP28: the leaf store, as
+// built (2026-12-10)"): the roller shutter in the shop's partition (sector tag 2980) and its chain on the store's side
+// (Map28DepotVoice 2981, args[0] 6): USE at the chain rolls it up for good; USE at the shutter from the shop (2982,
+// args[0] 7) says where its chain is while it is down.
 
 // The wicket's words (USE at the line across its passage, Thing_Activate 2961): refused while it is held.
 class Map28DepotVoice : Actor
@@ -22,6 +26,14 @@ class Map28DepotVoice : Actor
 	const NIGHT_LINE = "This line does not run at night.";
 	const STOP_CLOCK = "The stop's clock is set from the line office,\nbehind the brass door.";
 	const LINE5 = "Line 5. The first bus is at 4.00.";
+	// --- the leaf store (2026-12-10) ---
+	const CHAIN = 6;
+	const SHUTTER = 7;
+	const CHAIN_ON_THE_OTHER_SIDE = "Its chain is on the other side.";
+	const ROLLS_UP = "The shutter rolls up.";
+	const SHUTTER_OPEN = 112;  // (tools/map_return_depot.py SHUTTER_OPEN: its head over the floor once up)
+	int pulls;                 // (the tests) the chain's pulls that moved the shutter
+	// --- (the leaf store's end) ---
 	int said;                  // (the tests)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -35,8 +47,40 @@ class Map28DepotVoice : Actor
 		return s.ceilingplane.ZAtPoint(s.centerspot) > s.floorplane.ZAtPoint(s.centerspot) + 8;
 	}
 
+	// --- the leaf store (2026-12-10) ---
+	static Map28DepotVoice Chain()
+	{
+		let it = ThinkerIterator.Create("Map28DepotVoice");
+		Map28DepotVoice v;
+		while (v = Map28DepotVoice(it.Next())) if (v.args[0] == CHAIN) return v;
+		return null;
+	}
+	// --- (the leaf store's end) ---
+
 	override void Activate(Actor activator)
 	{
+		// --- the leaf store (2026-12-10): the chain, once, for good; the shutter from the shop, while it is down ---
+		if (args[0] == CHAIN || args[0] == SHUTTER)
+		{
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (!h) return;
+			if (args[0] == CHAIN)
+			{
+				if (pulls || Open()) return;
+				pulls++;
+				said++;
+				level.ExecuteSpecial(41 /* Ceiling_RaiseByValue */, activator, null, false, args[1], 16, SHUTTER_OPEN);
+				h.Say(ROLLS_UP);
+				return;
+			}
+			let ch = Chain();
+			if (Open() || (ch && ch.pulls)) return;
+			said++;
+			h.Say(CHAIN_ON_THE_OTHER_SIDE);
+			if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
+			return;
+		}
+		// --- (the leaf store's end) ---
 		if (args[0] == 2 || args[0] == 4 || args[0] == 5)
 		{
 			let h = AjarHandler(EventHandler.Find("AjarHandler"));

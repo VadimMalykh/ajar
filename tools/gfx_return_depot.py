@@ -9,6 +9,14 @@ depot are: nothing new in kind.
   AJ28DSV  64 by 96   the night shelter's shelves THEN: three boards on uprights, the night crew's supplies on them
   AJ28DSW  64 by 96   the same NOW: bare, a tin or two, dust, a board down
   AJ28DRK  64 by 112  the fitters' rack: steel uprights, hinges, handles, a leaf's fittings in boxes
+The leaf store (make_store, 2026-12-10; PLAN.md, "MAP28: the leaf store, as built (2026-12-10)"):
+  AJ28DLK  64 by 112  the leaf rack's side: uprights and leaves stood on edge in it
+  AJ28DLT  64 by 64   its top, texture and flat: the leaves' edges between the uprights
+  AJ28DLU  64 by 32   the rack fallen NOW: bent uprights, a leaf's corner, rust
+  AJ28DBA  64 by 80   the partition's window bars (transparent between them; mid texture)
+  AJ28DSH  96 by 160  the roller shutter from the shop: a lime-washed head with the enamel plate LEAF STORE, slats
+  AJ28DSI  96 by 160  the same from the store: the roller's housing, slats
+  AJ28DCH  32 by 160  the shutter's hand chain on the store's face of the partition
 The last part, "The last bus" by the clock (make_last; tools/map_return_square.py):
   AJ28DN4  64 by 48   door 4's route plate on the 10: N4, 23.30-4.30 (MAP22's door 4 is blank)
   AJ28DN5  64 by 48   door 5's: 5 ВОКЗАЛ, 4.00-23.10
@@ -918,7 +926,158 @@ def make(out):
     out["textures/AJ28DSV.png"] = shelves(False).png()
     out["textures/AJ28DSW.png"] = shelves(True).png()
     out["textures/AJ28DRK.png"] = rack().png()
+    make_store(out)
     make_last(out)
+
+
+# --- the leaf store (2026-12-10, task map28-store; tools/map_return_depot.py, STORE): the fitters' leaf store THEN behind
+# its partition, NOW its racks down. In the second version's manner: bodies with depth, MAP22's brick, plain paint.
+#   AJ28DLK  64 by 112  a leaf rack's side THEN: steel uprights, door leaves on edge in it (raw, primed, one red), tags
+#   AJ28DLT  64 by 64   its top (texture and flat): the rails and the leaves' top edges
+#   AJ28DLU  64 by 32   the rack NOW: its base rusted, the leaves' rotted stumps (texture)
+#   AJ28DBA  64 by 80   the partition's window: steel bars and a crossbar, see-through
+#   AJ28DSH  96 by 160  the shutter from the shop: the store's plate (LEAF STORE) on the brick over the opening, the
+#                       slats under it (upper, pegged to the ceiling: rolled up, the plate alone stays)
+#   AJ28DSI  96 by 160  the same from the store: the roller's housing over the slats
+#   AJ28DCH  32 by 160  the shutter's hand chain on the store's brick: its wheel at the top, the loop, the cleat
+LEAF_PAINT = ((150, 118, 80), (168, 134, 92), (128, 130, 126), (146, 148, 142), (126, 64, 48))   # raw, primer, oxide
+
+
+def leaf_rack(now=False):
+    im = Img(64, 112, (28, 26, 24))
+    rnd = random.Random(2861)
+    x = 5
+    while x < 58:
+        w = rnd.randint(4, 6)
+        c = rnd.choice(LEAF_PAINT)
+        top = rnd.randint(6, 14)
+        im.rect(x, top, x + w, 106, c)                                       # a leaf on edge
+        im.rect(x, top, x + 1, 106, shade(c, 1.2))                           # its lit edge
+        im.rect(x + w - 1, top, x + w, 106, shade(c, 0.6))
+        if rnd.random() < 0.5:
+            ty = rnd.randint(30, 60)
+            im.rect(x + 1, ty, x + w - 1, ty + 6, (222, 214, 186))             # a fitter's tag
+            im.set(x + 2, ty + 2, (60, 60, 60))
+        if rnd.random() < 0.6:
+            hy = rnd.randint(20, 90)
+            im.rect(x + 1, hy, x + w - 1, hy + 3, (60, 58, 54))                # a hinge's leaf
+        x += w + 2
+    for xx in (0, 60):
+        im.rect(xx, 0, xx + 4, 112, STEEL)                                   # the uprights
+    for y in (0, 60, 106):
+        im.rect(0, y, 64, y + 4, shade(STEEL, 1.08))                         # the rails
+    im.noise(5, 2862)
+    return im
+
+
+def leaf_rack_top():
+    im = Img(64, 64, (30, 28, 26))
+    rnd = random.Random(2863)
+    y = 4
+    while y < 60:
+        h = rnd.randint(4, 6)
+        c = rnd.choice(LEAF_PAINT)
+        im.rect(6, y, 58, y + h, shade(c, 1.05))                             # the leaves' top edges
+        y += h + 2
+    for x in (0, 60):
+        im.rect(x, 0, x + 4, 64, STEEL)
+    im.noise(4, 2864)
+    return im
+
+
+def leaf_rack_now():
+    im = Img(64, 32, (34, 30, 26))
+    rnd = random.Random(2865)
+    for x in range(2, 62, 7):
+        h = rnd.randint(4, 20)
+        im.rect(x, 32 - h, x + 5, 28, shade(rnd.choice(LEAF_PAINT), 0.45))   # rotted stumps
+    im.rect(0, 26, 64, 32, mix(STEEL, RUST, 0.7))                            # the base, rusted
+    for x in (0, 60):
+        im.rect(x, 8, x + 4, 32, mix(STEEL, RUST, 0.8))
+    im.noise(7, 2866)
+    return im
+
+
+def bars():
+    im = Img(64, 80, (0, 0, 0, 0))
+    steel = (70, 74, 80)
+    for x in range(6, 64, 16):
+        im.rect(x, 0, x + 3, 80, steel)
+        im.rect(x, 0, x + 1, 80, shade(steel, 1.4))
+    for y in (2, 38, 74):
+        im.rect(0, y, 64, y + 4, shade(steel, 1.1))
+    return im
+
+
+def slats(w, h, top):
+    """The shutter's slats, steel, from row `top` down to h."""
+    im = Img(w, h)
+    steel = (112, 116, 120)
+    im.rect(0, top, w, h, steel)
+    for y in range(top, h, 8):
+        im.rect(0, y, w, y + 1, shade(steel, 0.5))
+        im.rect(0, y + 1, w, y + 2, (176, 182, 192))
+    im.rect(0, h - 8, w, h, shade(steel, 0.6))                               # the bottom bar
+    return im
+
+
+def shutter_shop():
+    im = slats(96, 160, 48)
+    br = lime_brick(96, 48)
+    for y in range(48):
+        for x in range(96):
+            im.px[y * 96 + x] = list(br.px[y * 96 + x])
+    blue, white = (28, 52, 120), (240, 240, 232)                             # the store's plate, enamel
+    im.rect(14, 8, 82, 40, shade(blue, 0.6))
+    im.rect(15, 9, 81, 39, blue)
+    text(im, "LEAF", 48 - 23, 12, white)
+    text(im, "STORE", 48 - 29, 26, white)
+    im.noise(3, 2867)
+    return im
+
+
+def shutter_store():
+    im = slats(96, 160, 48)
+    housing = (84, 88, 92)
+    im.rect(0, 0, 96, 48, housing)                                           # the roller's housing
+    for y in (0, 46):
+        im.rect(0, y, 96, y + 2, shade(housing, 0.6))
+    for x in (2, 90):
+        im.rect(x, 6, x + 4, 42, shade(housing, 1.25))                       # its end plates
+    im.noise(3, 2868)
+    return im
+
+
+def hand_chain():
+    im = lime_brick(32, 160)
+    steel = (150, 152, 150)
+    im.disc(16, 12, 9, (60, 62, 66))                                         # the chain wheel, up by the shutter
+    im.disc(16, 12, 3, (120, 120, 118))
+    for x in (8, 24):                                                        # the loop: two runs of links
+        for y in range(18, 116, 4):
+            if (y // 4) % 2:
+                im.rect(x - 1, y, x + 2, y + 4, steel)
+            else:
+                im.rect(x - 2, y, x + 3, y + 1, steel)
+                im.rect(x - 2, y + 3, x + 3, y + 4, steel)
+                im.set(x - 2, y + 1, steel); im.set(x - 2, y + 2, steel)
+                im.set(x + 2, y + 1, steel); im.set(x + 2, y + 2, steel)
+    for y in range(116, 124, 2):
+        im.rect(8, y, 25, y + 1, steel)                                      # the loop's foot
+    im.rect(4, 96, 28, 102, (54, 56, 60))                                    # the cleat
+    im.rect(6, 92, 10, 106, (54, 56, 60))
+    im.rect(22, 92, 26, 106, (54, 56, 60))
+    return im
+
+
+def make_store(out):
+    out["textures/AJ28DLK.png"] = leaf_rack().png()
+    out["textures/AJ28DLT.png"] = out["flats/AJ28DLT.png"] = leaf_rack_top().png()
+    out["textures/AJ28DLU.png"] = leaf_rack_now().png()
+    out["textures/AJ28DBA.png"] = bars().png()
+    out["textures/AJ28DSH.png"] = shutter_shop().png()
+    out["textures/AJ28DSI.png"] = shutter_store().png()
+    out["textures/AJ28DCH.png"] = hand_chain().png()
 
 
 # --- the last part, "The last bus" (tools/map_return_square.py): MAP22's look 1 at night, the 13th -------------------
