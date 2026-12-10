@@ -797,15 +797,16 @@ not played by anybody but the tests** ("MAP29: Vadim's first play, five notes", 
 there). **His second play, 2026-12-10 in the evening** (the game's log and his picture from the hall): all three
 lines cut and hung (the second blank RED, the third BLUE: the RED pattern beside the BLUE bay was found), and there
 he stopped: the first item below. Owed, each struck by the task that builds it:
-- **A: the wait is told by nothing he meets** (not built, nothing agreed). Vadim, 2026-12-10, standing in the hall
-  with the night's work done: "For map29 I'm still confised. I'm here, put red and blue doors as it was advised last
-  time, but still not sure what to do next". The level's one pointer to the bench is the strongroom door's words on
-  USE ("There is a bench by the gate"), and the bench stands behind him at the start: the same place his first play
-  stopped, after the mend of that day. The session told him (the bench by the gate, USE twice). Claude's advice for
-  the mend: the level says it when the third line is hung (words with the last of the three bays filled: the lines
-  are in, the vault opens at a quarter to twelve in the morning, nothing more to do tonight but wait), the works
-  order ends with the hour, and the bench is seen at the start (the start faces the gate and the bench, or a lamp
-  stands over it). His to choose; then built with whatever else this play finds.
+- ~~**A: the wait is told by nothing he meets**~~ **Built 2026-12-11** (task `map29-play2`; "MAP29: Vadim's second
+  play", at the end). Vadim, 2026-12-10: "Wow, how should I understand that I need to use bench? Almost not
+  possible", and of words on the screen: "yes, but nobody read that. We need more clues." So it is told by things:
+  he begins seated on the gate's bench and the wait seats him the same way; the works order ends with the hour; a
+  second bench on the safe deposit's porch under a board `VAULT OPENS 11.45 A.M.` and a clock; a second plate at
+  the strongroom door `PLEASE WAIT / ON THE PORCH`; and the words when the third line is hung. **Not played by
+  him.** His to judge: whether the first view reads as sitting; the quiet stretch on the porch after the turn (the
+  first monsters reach him there 20 to 38 s on, the last 55 to 80 s, 94 s once in twelve runs).
+- **C: the square's lamp heads show yellow by day** (seen by the builder of `map29-play2` in its day pictures;
+  `Map29LampOut` not looked into).
 - **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
   lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
   way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
@@ -818,7 +819,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
 - **B: the exchange's call office, and anything of MAP09 inside**: the exchange is a shut front.
 - **B: a look board for the four places THEN** (the usual decor page): the first version wears MAP22's Working
   Day outside and MAP01's hall inside, by Claude's choice.
-- **B: the turn as more than a fixed view**: now a leaf in door 4 with a still picture of the stop at night.
+- ~~**B: the turn as more than a fixed view**~~ **Built 2026-12-11** (`map29-play2`; Vadim of the still picture
+  in door 4: "What's this? Draft?"): door 4 opens onto NOW's square at night, a real place walked into and back;
+  the three waves stand there and walk through. That he may walk through is Claude's decision, his to overrule.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - Whatever his first play finds.
@@ -54160,6 +54163,12 @@ answer ("a Stray door is a door whose room was never built": agreed 2026-12-05, 
 5. **The other two secrets** need no door: **the loft** over the houses' yard (MAP04's, from the roofs by a way
    that goes one way, out by the balcony and the yard), and **the kiosk in the square forty years on** (through
    door 4 after the turn, once `map29-play2` has made that place real: the secret is that he went through).
+   **Changed 2026-12-11, before the level was built (Claude):** not the loft. As the ground is built, MAP04's loft
+   is 1,200 units from the roofs with the east house's rooms between, and a roof walk to it would be 2,000 units of
+   bare slates for one prize. Instead **a light well off the roofs**, right south of the stair's foot he passes with
+   every blank: looked down into from the roof's kerb, dropped into (one way), its prize seen through a barred gate
+   from the stair's foot, the gate bolted on the well's side. MAP04's own idiom (its light well is jumped into from
+   its roof). The prize is the loft's.
 6. **What lies in them** (first numbers, with the fights, which are not balanced by play): the call office the
    level's heavy weapon for the morning (a rocket launcher and rockets) and a soul sphere; the loft blue armour
    and shells; the kiosk a megasphere.
