@@ -52,7 +52,9 @@ The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S W
   sprites/AJ2VA0    the fitters' works order, typed, pinned over the fitters' bench in the fitting shop: a wall sprite
                     (map29.zs Map29Sheet) drawn at three times its size and scaled to 64 by 43
   sprites AJ2OA0, AJ2OB0  the fitters' notice at each drop, DOORS / DOWN ONLY on a cream board, and its plain back
-                    (map29.zs Map29Notice: 128 by 64 drawn, 80 by 40 on the wall; notice)
+                    (map29.zs Map29Notice: 128 by 64 drawn, 80 by 40 on the wall; notice): as it hangs under the
+                    lantern's lintel
+  sprites AJ2OC0, AJ2OD0  the same board and back on two posts 40 high, as it stands before a rail (on_posts)
   sprites AJ2J, AJ2N  the stop's post in the square with its clock (gfx_look22_1.s_stand, look 1's, as MAP28's AJJSE0)
                     at each minute of STEPS: AJ2J A..Z the first 26, AJ2N A.. the rest (map29.zs Map29Stop)
 """
@@ -317,19 +319,47 @@ def shop_window(slot):
     return gy.mirror(im, y0, y1)
 
 
+NOTICE_POSTS = 64                       # a notice's posts, drawn: 40 on the floor at its scale of 0.625 (its foot over the rail)
 CREAM = (226, 214, 180)                 # the fitters' workshop paint
 STENCIL = (150, 34, 28)
 
 
-def notice(back=False):
+POST = (100, 70, 42)                    # the notice's posts: the battens of its back, down to the floor
+POSTS_AT = (14, 106)                    # (their left edges, 8 wide: the same from the front and from behind)
+
+
+def on_posts(board, posts, behind):
+    """A notice's board (128 by 64) on two posts `posts` long under it, down to the floor: a board that stands, not one
+    that hangs in the air over a rail. `behind`: the posts' whole length is seen (the battens run down as the posts);
+    from the front they show under the board only."""
+    W, H = board.w, board.h
+    im = Img(W, H + posts, (0, 0, 0, 0))
+    for y in range(H):
+        for x in range(W):
+            im.px[y * W + x] = list(board.px[y * W + x])
+    for x in POSTS_AT:
+        y0 = 2 if behind else H
+        im.rect(x, y0, x + 8, H + posts, POST)
+        im.rect(x, y0, x + 1, H + posts, shade(POST, 0.78))           # its shaded edge
+        im.rect(x + 7, y0, x + 8, H + posts, shade(POST, 1.15))
+        im.rect(x, H + posts - 3, x + 8, H + posts, shade(POST, 0.6))  # its foot on the floor
+        if not behind:
+            im.rect(x, H, x + 8, H + 2, shade(POST, 0.55))             # the board's shadow on it
+    return im
+
+
+def notice(back=False, posts=0):
     """The fitters' notice at a drop (map29.zs Map29Notice), 128 by 64 drawn and 80 by 40 on the wall: a cream painted
     board, DOORS / DOWN ONLY stencilled in dark red (the 5 by 5 face at twice its size: letters 6 high on the wall), an
-    arrow pointing down under the words, two screws. `back`: its back, bare planks on two battens, nothing written."""
+    arrow pointing down under the words, two screws. `back`: its back, bare planks on two battens, nothing written.
+    `posts`: on two posts that long (on_posts), as it stands before a rail; without, as it hangs under a lintel."""
     W, H = 128, 64
+    if posts:
+        return on_posts(notice(back), posts, back)
     if back:
         im = wood(W, H, 2995)
-        for x in (14, W - 22):
-            im.rect(x, 0, x + 8, H, (100, 70, 42))
+        for x in POSTS_AT:
+            im.rect(x, 0, x + 8, H, POST)
             im.rect(x, 0, x + 1, H, (78, 54, 32))
         im.frame(0, 0, W, H, (70, 48, 30), 2)
         return im
@@ -355,6 +385,8 @@ def notice(back=False):
 def make(out):
     out["sprites/AJ2OA0.png"] = notice().png(grab=(64, 64))            # the fitters' notice at a drop, and its back
     out["sprites/AJ2OB0.png"] = notice(back=True).png(grab=(64, 64))
+    out["sprites/AJ2OC0.png"] = notice(posts=NOTICE_POSTS).png(grab=(64, 64 + NOTICE_POSTS))     # the same on its posts
+    out["sprites/AJ2OD0.png"] = notice(back=True, posts=NOTICE_POSTS).png(grab=(64, 64 + NOTICE_POSTS))
     out["textures/AJ29SF.png"] = front().png()
     out["textures/AJ29PR.png"] = front(windows=False).png()            # the piers (stage 2), the same stone, no window
     out["textures/AJ29S1.png"] = sign(["SAFE DEPOSIT"], 128, BLACK, GILT, 2911).png()

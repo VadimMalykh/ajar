@@ -28,7 +28,8 @@
 //     its face going with the level's clocks: 23.50 through the night, 11.45 from the morning (sprites AJ2J, AJ2N).
 //   * Map29Notice (20576): the fitters' notice DOORS / DOWN ONLY at each of the three drops (the lantern's lip, the
 //     gallery's gap, the hall's gap): a wall sprite (AJ2OA0, 80 by 40), and with args[0] 1 its plain back (AJ2OB0),
-//     hung 2 behind it facing the other way, so that from the far side nothing reads mirrored.
+//     hung 2 behind it facing the other way, so that from the far side nothing reads mirrored. args[0] 2 and 3: the
+//     same board and back on two posts 40 high (AJ2OC0, AJ2OD0), standing on the floor before a rail.
 
 class Map29Clock : Actor
 {
@@ -97,7 +98,8 @@ class Map29Sheet : Actor
 	States { Spawn: AJ2V A -1; Stop; }
 }
 
-// the fitters' notice at a drop (gfx_secondfix.notice: 128 by 64 drawn, 80 by 40 on its rail); args[0] 1: its back
+// the fitters' notice at a drop (gfx_secondfix.notice: 128 by 64 drawn, 80 by 40); args[0] 1: its back; 2, 3: the
+// board and its back on two posts (before a rail: its foot on the floor)
 class Map29Notice : Actor
 {
 	Default { Radius 4; Height 8; Scale 0.625; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
@@ -109,11 +111,19 @@ class Map29Notice : Actor
 	Back:
 		AJ2O B -1;
 		Stop;
+	Posts:
+		AJ2O C -1;
+		Stop;
+	PostsBack:
+		AJ2O D -1;
+		Stop;
 	}
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
 		if (args[0] == 1) SetStateLabel("Back");
+		else if (args[0] == 2) SetStateLabel("Posts");
+		else if (args[0] == 3) SetStateLabel("PostsBack");
 	}
 }
 

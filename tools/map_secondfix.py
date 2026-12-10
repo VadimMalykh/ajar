@@ -910,14 +910,16 @@ RACK_LOOK = dict(light=190, wall="AJWOOD", ftex="AJWOOD", ctex="AJWOOD")    # a 
 # The fitters' notice, DOORS / DOWN ONLY (map29.zs Map29Notice, a wall sprite 80 by 40). Every way for a door in the safe
 # deposit goes down and none comes up (Vadim, 2026-12-10, carried the last blank down uncut and fetched the others after
 # it). args[0] 0 the board, 1 its plain back: a second sprite 2 behind it facing the other way, so that from the far
-# side nothing reads mirrored. Both stand on the near side of the lip, in the sector one comes from: a sprite standing
-# over the well (floor -192) was drawn black. In MAP01's coordinates: (x, y, angle it faces, height over the floor).
+# side nothing reads mirrored; 2 and 3 the same on two posts 40 high, standing on the floor before a rail (a board over
+# a rail with nothing under it hung in the air). Both stand on the near side of the lip, in the sector one comes from:
+# a sprite standing over the well (floor -192) was drawn black.
+# In MAP01's coordinates: (x, y, angle it faces, height of its foot over the floor, on posts).
 NOTICE_T = 20576
 NOTICES = [
-    (568, 852, 90, 56),     # the lantern's lip: hung from its lintel (the lip's ceiling 96 over the lantern's floor), its
-                            # foot at 56: one passes under it
-    (496, 644, 90, 40),     # the gallery's gap: on the rail east of it, over its top rail, facing the gallery
-    (764, 440, 180, 40),    # the hall's gap: on the rail north of it, over its top rail, facing the hall
+    (568, 852, 90, 56, False),  # the lantern's lip: hung from its lintel (the lip's ceiling 96 over the lantern's
+                                # floor), its foot at 56: one passes under it
+    (496, 644, 90, 0, True),    # the gallery's gap: before the rail east of it, on its posts, facing the gallery
+    (764, 440, 180, 0, True),   # the hall's gap: before the rail north of it, on its posts, facing the hall
 ]
 
 
@@ -942,10 +944,10 @@ def night_work():
         ajarmap.stand(m, st["a"], st["b"], (0, 1), 0, st["tid"], ceil=72, **RACK_LOOK)
         m.line(st["a"], st["b"], mid="AJ29RK", upper=HALL_WALL, dontpegtop=True)
     # the fitters' notices at the three drops: the board facing whoever comes to the lip, its plain back behind it
-    for x, y, ang, h in NOTICES:
+    for x, y, ang, h, posts in NOTICES:
         dx, dy = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[ang]
-        m.thing(*P(x, y), NOTICE_T, angle=ang, height=h, args=(0,))
-        m.thing(*P(x - 2 * dx, y - 2 * dy), NOTICE_T, angle=(ang + 180) % 360, height=h, args=(1,))
+        m.thing(*P(x, y), NOTICE_T, angle=ang, height=h, args=(2 if posts else 0,))
+        m.thing(*P(x - 2 * dx, y - 2 * dy), NOTICE_T, angle=(ang + 180) % 360, height=h, args=(3 if posts else 1,))
     # the works order over the fitters' bench, and its words on USE (at the bench's front or at the wall)
     m.thing(SHEET["x"], SHEET["y"], SHEET_T, angle=SHEET["angle"], height=SHEET["height"])
     x1, y1, x2, y2 = FITTERS_BENCH
