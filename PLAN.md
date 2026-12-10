@@ -52,17 +52,16 @@ that map, in a part added for it where that keeps the old proof whole.
 **The return wall and the Trio: where they stand** (2026-12-10, the session after Vadim's "Let's continue by our
 owed plan with it's Trio and Return wall parts"). Both labs are built, in main and played by him; neither map is
 touched yet.
-- *The Trio (MAP13)*: **the design is written and put to him**: "The Trio in MAP13: the ring bench", at the end
-  (the beam sent round the three leaves comes home to the lamp; leaves II and III bolted face to face on a bench,
-  leaf I his; key 3 and a third lock on the way out). Modelled, not built. **Next: his word on it** (the design,
-  and with it the sound through a leaf, the BLACK leaves' look and the plate's words); then a worker builds
-  MAP13's new version.
-- *The return wall (MAP11)*: the question "Shall I build the booth for you to try?" had been put to him twice and
-  not answered; his "continue ... Return wall parts" is taken as the yes (Claude's reading, said to him). **The
-  booth's trial is being built** (task `uturn-booth`, a worker on Opus) as its own lab map BOOTH and not as a room
-  of UTURN (the game has two Pair colours and UTURN uses both): the design's "not known" list is what it has to
-  find out. **Next:** its findings and pictures read by the session, his play of it (`MAP=BOOTH ./run.sh`), then
-  MAP11's new version.
+- *The Trio (MAP13)*: the design ("The Trio in MAP13: the ring bench", at the end) is **agreed** (Vadim,
+  2026-12-10: "yes build as designed, I'll check", and "Let me build ring myself, otherwise what's the point?": all
+  three leaves loose). **MAP13's new version is being built** (task `map13-trio`, a worker on Opus). **Next:** its
+  pictures and numbers read by the session, the merge, his play; with it the sound through a leaf, the BLACK
+  leaves' look and the plate's words, which he has not spoken of.
+- *The return wall (MAP11)*: his "continue ... Return wall parts" was taken as the yes to the booth's trial
+  (Claude's reading, said to him; not contradicted). **The trial is built** as its own lab map BOOTH (task
+  `uturn-booth`; "The control booth trial", at the end): the geometry works, the glass had to be made to stop a
+  claw, the hall was stepped so that nothing parks in sight and out of reach. **Next:** his play of it
+  (`MAP=BOOTH ./run.sh`), then MAP11's new version shaped by what the trial found.
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
@@ -219,11 +218,12 @@ touched yet.
   a plate with the one rule, rule A only the tests' cvar). **He played the mended lab** (Vadim, 2026-12-10: "Yes,
   Trio is working now. Where it's planned to be used?"). Told: here, MAP13, in a part added for it and needed once
   (agreed 2026-12-06; the reasons and the later uses thought of, MAP17, MAP18 and the fights from 21 on, in "Taken
-  and placed", at the end); nothing of that part was designed then. **The design is proposed** (2026-12-10, Claude's,
-  told to him, not yet answered: "The Trio in MAP13: the ring bench", at the end): two BLACK leaves bolted face to
-  face on a bench, the third his; hung facing RED's frame it closes a ring, and the emitter's beam goes round it and
-  comes back to the lamp, where a second sensor opens key 3's locker. **Owed still:** his word on it, and
-  with it the sound, the BLACK leaves and the words, which he has not spoken of; then MAP13's new version.
+  and placed", at the end); nothing of that part was designed then. **The design is agreed** (2026-12-10: "The Trio in MAP13: the ring
+  bench", at the end; Vadim: "yes build as designed", and for the leaves: "Let me build ring myself, otherwise
+  what's the point?"): three loose BLACK leaves, two hung face to face on a bench and the third facing RED's frame
+  close a ring, and the emitter's beam goes round it and comes back to the lamp, where a second sensor opens the
+  strongroom VIOLET leans in. **Being built** (task `map13-trio`). **Owed still:** the merge and his play; and
+  the sound, the BLACK leaves and the words, which he has not spoken of.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
@@ -52005,7 +52005,32 @@ the same names, `w1AsItWas`/`w1RealUnseen` asked three times less). THIRD's runs
 main's own package too (the player's place at t 105, `won`), and its mode 4 stalled once at step 1 on main's
 package under load (2 checks of 37).
 
-## The Trio in MAP13: the ring bench (design, 2026-12-10; proposed to Vadim, not agreed)
+## The Trio in MAP13: the ring bench (design, 2026-12-10; agreed the same day with all three leaves loose)
+
+**Agreed, and changed by him** (2026-12-10). Vadim, to the design as put to him below: "yes build as designed, I'll
+check"; then, to the choice between leaves II and III bolted and all three loose: "Let me build ring myself,
+otherwise what's the point?". So **all three leaves are loose**, and the form below this paragraph (II and III
+bolted, key 3, lock 3 on the way out) is the first form, kept for the record. What is being built (task
+`map13-trio`, a worker on Opus; its own section, "MAP13: the Trio's ring", comes with its merge):
+
+- The beam comes home as below; the three leaves lean on the bench and he hangs them all.
+- **Black frames.** Frames 106 and 107 face each other across the bench; **frame 109** is new in the hall's south
+  wall, straight opposite frame 103 (which "faced a wall" until now). 109 takes leaf I only, 106 and 107 take
+  leaves II and III only, either way round; no other door hangs in a black frame, and in this level a BLACK leaf
+  hangs nowhere else. The shot: RED in 103, I in 109, II and III on the bench.
+- **RETURN opens a strongroom in the lens store where VIOLET leans** (seen through bars; its plate says "OPENS ON
+  RETURN"). No key 3 and no third lock: the way out keeps locks 1 and 2. Why: with lock 3 on the way out, once the
+  six old doors are all in play his hands are never empty again and no leaf can be picked up (the first form's
+  model found it); VIOLET behind RETURN puts the ring before the sixth door.
+- **The models** (the same throwaway way, PyPy, 2026-12-10): any leaf in any of four black frames with key 3: over
+  4 GB, not finished. Any leaf in any of three black frames: 23 door actions, 2,679,566 states, 0 stuck, nothing
+  lost, but killed under the build's 3 GB. **Numbered frames (as built): 23 door actions, 1,090,138 states, 0
+  stuck, nothing lost, under 2 GB, 109 s.** Leaf III bolted and two loose with a wrong frame to choose: 21
+  actions, 1,186,529 states (not taken: he asked for all three). **What the numbering costs:** which leaf goes
+  where is told by the frames' plates; what is left to find is the ring itself and that RED belongs in 103. A
+  leaner solver would let any leaf hang in any black frame: not owed, a thing to remember if the solver is ever
+  made to hold more.
+
 
 Owed, "New doors in maps 8 to 13", B: MAP13 "Sight Unseen": the design of the part added for the Trio. Claude's
 (Fable's), after his play of the mended lab (Vadim, 2026-12-10: "Yes, Trio is working now. Where it's planned to be
