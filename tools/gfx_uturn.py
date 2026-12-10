@@ -11,7 +11,11 @@ from gfx_rig import FONT
 FONT = dict(FONT, **{
     "H": "101101111101101", "M": "101111111101101", "N": "110101101101101", "Y": "101101010010010",
     "'": "010010000000000", "/": "001001010100100", "L": "100100100100111", "K": "101110100110101",
+    # the rig's own letters went proportional on 2026-12-09 (its ":" , "." and W are no longer three dots wide):
+    # the three-wide forms these panels were drawn with, kept here
+    ":": "000010000010000", ".": "000000000000010", "W": "101101101111101",
 })
+assert all(len(g) == 15 for g in FONT.values()), "three dots by five each: text() and width() count on it"
 STEEL, RIM, BRASS, INK = (86, 92, 100), (52, 56, 62), (196, 168, 92), (40, 32, 20)
 
 
