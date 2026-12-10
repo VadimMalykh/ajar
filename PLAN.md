@@ -4436,6 +4436,12 @@ tree, 5887 entries and the classic package's 9, all identical.
   4638 and 1592; MODE=40 21 lines and 5 sectors more in each time: the gained pieces), and kill counts that differ
   between two runs of main's package as well. Pictures of the gained pieces, before and after, were looked at: no
   missing texture, nothing seen through a wall, the circle as MAP03 has it.
+- **The last round** (the task's turn, main a4cc577 merged in): `wt.sh pack` built both packages in 447 s (688 s the
+  round before, at a higher load). Against main's own package of a4cc577 (CPython's): 5915 entries, 5862 identical,
+  53 differ, the three maps and the 50 pictures above and nothing else; the classic package's 9 entries identical.
+  Smoke scripts on both packages (main a5cf932): MAP29 1, 2, 3, 5, 13, MAP22 2 and 40, MAP10 1, the same checks and
+  values, none failed. One info line differs in MAP22 MODE=40: the test's spot "the middle" (-1446, 5592) lies in the
+  void between the two times, and the height the engine gives there (288 before, 0 now) follows the node tree.
 - **Kept lines**: the second build printed MAP26's and MAP27's kept lines (672 s against 1820 s for the build that
   ran both models); with `tools/puzzle27.py` touched, MAP27's model ran again (even with `AJAR_QUICK`).
 
