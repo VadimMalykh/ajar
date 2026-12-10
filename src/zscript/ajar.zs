@@ -67,6 +67,12 @@
 //    empty plain frame, which is its far side from then on, for good; or to a fitter's pattern (fitter.zs).
 //  * AjarFrame args[4] 12: a bay (fitter.zs; ajarmap.bay): no door but the colour door of args[1] (a blank painted
 //    that colour at a pattern included; 0: a blank cut at a plain pattern) and the level's way-out door.
+//  * A Trio (args[1] 18, BLACK; trio.zs; the Trio lab): three leaves I, II, III with no far side of their own. In the
+//    map args[3] is 10 x the trio's number + the leaf's index (made 0 at load, the two kept in trioNo, trioIdx). Hung,
+//    a leaf's args[0] is the line of the frame where the leaf it opens onto hangs, or 0 (shut, as a Pair's leaf hung
+//    alone): ONE WAY, its frame onto that frame and nothing back. Which leaf is the rule (trioRule): A, I onto II, II
+//    onto III, III onto I; B, each onto the next of I, II, III, I that hangs. Hang, Unhang and the rule's lever work
+//    all three out again at once (AjarTrio.Relink).
 //  * USE works a door or a frame from its own side only: a real press that
 //    reaches it through an opening (any line portal) does nothing (reach.zs).
 
@@ -246,11 +252,11 @@ class AjarDoor : Actor
 		return null;
 	}
 	// A Pair leaf that hangs while its twin does not: a shut door, flat in its frame.
-	bool Shut() { return IsPair() && frame && !args[0]; }
+	bool Shut() { return (IsPair() || AjarTrio.IsTrio(self)) && frame && !args[0]; }     // (a Trio's leaf too: trio.zs)
 	// Nobody can take it out of its frame: nailed, a fixed doorway, a Stray door once open, or an old door (rusted).
 	bool Stuck() { return nailer || (IsStray() && frame) || IsOld() || rusted; }
-	string BackTex() { return AjarHinge.IsHinge(self) ? AjarHinge.Back(self) : AjarBlank.IsBlank(self) ? AjarBlank.Back(self) : AjarHatch.IsHatch(self) ? AjarHatch.BACK : String.Format("AJDR%d", Colour()); }     // (a hinge door: hinge.zs; a blank door: blank.zs; the hatch door: hatch.zs)
-	string Label() { return AjarHinge.IsHinge(self) ? AjarHinge.Name(self) : AjarBlank.IsBlank(self) ? AjarBlank.Name(self) : AjarHatch.IsHatch(self) ? "HATCH" : names[Colour()]; }
+	string BackTex() { return AjarHinge.IsHinge(self) ? AjarHinge.Back(self) : AjarBlank.IsBlank(self) ? AjarBlank.Back(self) : AjarHatch.IsHatch(self) ? AjarHatch.BACK : AjarTrio.IsTrio(self) ? AjarTrio.Back(self) : String.Format("AJDR%d", Colour()); }     // (a hinge door: hinge.zs; a blank door: blank.zs; the hatch door: hatch.zs; a Trio's leaf: trio.zs)
+	string Label() { return AjarHinge.IsHinge(self) ? AjarHinge.Name(self) : AjarBlank.IsBlank(self) ? AjarBlank.Name(self) : AjarHatch.IsHatch(self) ? "HATCH" : AjarTrio.IsTrio(self) ? AjarTrio.Name(self) : names[Colour()]; }
 
 	void Show()
 	{
@@ -259,6 +265,7 @@ class AjarDoor : Actor
 		if (AjarHinge.IsHinge(self)) { AjarHinge.ShowDoor(self); return; }     // a hinge door, or its old self (hinge.zs)
 		if (AjarBlank.IsBlank(self)) { AjarBlank.ShowDoor(self); return; }     // a blank door (blank.zs)
 		if (AjarHatch.IsHatch(self)) { AjarHatch.ShowDoor(self); return; }     // the hatch door: hung, hidden (hatch.zs)
+		if (AjarTrio.IsTrio(self)) { AjarTrio.ShowDoor(self); return; }       // a Trio's leaf (trio.zs)
 		// a fixed doorway has no leaf; a shut one is drawn on its line. (An old self that made the way out, MAP24's old
 		// BLUE in the brass frame, stays to be seen: ComeHome)
 		if ((nailer == self && !IsOld()) || Shut() || oldShut) { Hide(); return; }
@@ -397,7 +404,7 @@ class AjarHandler : EventHandler
 		AjarDoor d;
 		while (d = AjarDoor(di.Next()))
 		{
-			if (d.IsStray() || d.IsPair() || d.IsOld() || !FindLine(d.args[0]) || ids.Find(d.args[0]) < ids.Size()) continue;
+			if (d.IsStray() || d.IsPair() || d.IsOld() || AjarTrio.IsTrio(d) || !FindLine(d.args[0]) || ids.Find(d.args[0]) < ids.Size()) continue;     // (a Trio's leaf has no far side: trio.zs)
 			// not the room of a longer chain's third door (Vadim, 2026-11-18): a
 			// door comes there only through that door, hung somewhere, so one
 			// hung in its frame can always be fetched again, and the frame
@@ -1068,6 +1075,7 @@ class AjarHandler : EventHandler
 
 	void Hang(AjarDoor d, AjarFrame f)
 	{
+		if (AjarTrio.Hang(self, d, f)) return;     // a Trio's leaf: all three linked again, one way (trio.zs)
 		AjarHinge.FlipHang(d);     // the Flip door turns to its other side (the flip lab, hinge.zs); every other door: nothing
 		if (d.IsClocked() && !d.IsShadow()) ClockedHang(d, f);     // its other leaf into the same frame at the other time (then.zs)
 		if (d.IsStray()) { d.args[0] = DrawStray(); d.strayTics = StrayTics(); }
@@ -1119,6 +1127,7 @@ class AjarHandler : EventHandler
 	AjarDoor Unhang(AjarFrame f)
 	{
 		AjarDoor d = f.door;
+		if (AjarTrio.IsTrio(d)) return AjarTrio.Unhang(self, f);     // a Trio's leaf: the other two linked again (trio.zs)
 		AjarHatch.Lower(self, d);     // the hatch door: both recesses as they were (hatch.zs)
 		UnHome(d, f);       // a door come home: the way out it made is shut again (2026-12-02)
 		Unspring(f, d);
@@ -1254,6 +1263,7 @@ class AjarHandler : EventHandler
 	void SayHung(AjarDoor d, AjarDoor old)
 	{
 		if (AjarHinge.SaysFlip(self, d, old)) return;     // the Flip door's own line (the flip lab, hinge.zs)
+		if (AjarTrio.SaysHung(self, d, old)) return;      // a Trio's leaf: where it opens, or that it is shut (trio.zs)
 		if (d.IsClocked())
 			Say((old ? "You swap the " .. (old.IsClocked() ? old.ClockName() : old.Label()) .. " door for the " .. d.ClockName() .. " one.\n" : "") ..
 				"The " .. d.ClockName() .. " door opens onto this very frame,\n" .. (d.SpanFrom() ? "ten" : "forty") .. " years before (or after).");
@@ -1326,6 +1336,7 @@ class AjarHandler : EventHandler
 		if (OldRefuses(f)) return;            // a colour door, where a later time has a door in this frame (then.zs)
 		if (AjarHinge.Refuses(self, f, user)) return;     // the hinge lab: a door of another width (hinge.zs)
 		if (AjarHatch.Refuses(self, f, user)) return;     // the hatch door: a frame it will not take, or someone in the way (hatch.zs)
+		if (AjarTrio.Refuses(self, f, user)) return;      // a Trio's leaf on a map with times, a lift or a thief (trio.zs)
 		Actor line = ChainRoom();
 		if (carried && f.args[4] == 2 && line && carried.args[0] == line.args[3])
 		{
@@ -1417,6 +1428,7 @@ class AjarHandler : EventHandler
 		else if (d.IsPair()) Say("A leaf of the " .. d.Label() .. " pair: it opens onto its twin,\nwherever that hangs.");
 		else if (AjarBlank.Uncut(d)) Say(AjarBlank.FIRST);     // (blank.zs)
 		else if (AjarHatch.IsHatch(d)) Say(AjarHatch.FIRST);     // (hatch.zs)
+		else if (AjarTrio.IsTrio(d)) Say(AjarTrio.First(self, d));     // (trio.zs)
 		else if (AjarHinge.IsFlip(d)) Say(String.Format("The FLIP door. Hung, it opens onto %s or %s:\neach time it is hung again, onto the other.", AjarHinge.FlipName(1), AjarHinge.FlipName(2)));     // (the flip lab; MAP27)
 		else Say("You pick up the " .. d.Label() .. " door.");
 	}
@@ -1457,7 +1469,9 @@ class AjarHandler : EventHandler
 		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
 			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27") && !(level.mapname ~== "QUARTER")
-			&& !(level.mapname ~== "HATCH"))     // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)
+			&& !(level.mapname ~== "HATCH")      // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)
+			&& !(level.mapname ~== "UTURN")      // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
+			&& !(level.mapname ~== "TRIO"))      // (the Trio lab's pen: triotest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1473,6 +1487,8 @@ class AjarHandler : EventHandler
 		AjarFitter.Loaded(self);       // a fitter's pattern: its outline (fitter.zs)
 		for (int id = STRAY_ID; id < STRAY_ID + STRAY_PLACES; id++) Link(id, 0, "AJDR7");
 
+		trioAny = AjarTrio.LoadAll();     // a Trio's leaves: their trio and index out of args[3] (trio.zs)
+		trioRule = CVar.GetCVar("ajar_trio_rule").GetInt() ? AjarTrio.NEXT : AjarTrio.RING;     // (rule B, the game's rule; rule A only where a test sets the cvar to 0)
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
 		while (d = AjarDoor(di.Next()))
@@ -1710,6 +1726,7 @@ class AjarHandler : EventHandler
 		BoardTick();
 		if (mo && mo.health > 0) AmbushTick(mo);
 		if (mo) Squeeze(mo);
+		if (trioAny) AjarTrio.Unstick(self);     // out of a shut Trio leaf's frame: clear of its line (trio.zs)
 		if (mo && mo.health > 0) Followers(mo);
 		LiftTick();
 		OpticsTick(mo);
@@ -1752,6 +1769,8 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "BLANK") return;     // and the blank door lab (blanktest.zs)
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)
 		if (level.mapname ~== "FITTER") return;    // and the fitter's lab (fittertest.zs)
+		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
+		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
@@ -4533,7 +4552,7 @@ class AjarStatusBar : BaseStatusBar
 		}
 		if (!h.carried) return;
 		// (the clocked door by its sprite: AJDR10 is the time door's, gfx_time.py, which shares its number)
-		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? "AJDYA0" : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : AjarBlank.IsBlank(h.carried) ? AjarBlank.Back(h.carried) : AjarHatch.IsHatch(h.carried) ? AjarHatch.HAND : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
+		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? "AJDYA0" : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : AjarBlank.IsBlank(h.carried) ? AjarBlank.Back(h.carried) : AjarHatch.IsHatch(h.carried) ? AjarHatch.HAND : AjarTrio.IsTrio(h.carried) ? AjarTrio.Back(h.carried) : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
 			DI_SCREEN_RIGHT_BOTTOM | DI_ITEM_RIGHT_BOTTOM, 1.0, (-1, -1), (1.5, 1.5));
 	}
 }

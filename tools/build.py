@@ -122,6 +122,10 @@ import map_secondfix                             # MAP29 "Second Fix" (stage 0: 
 MAPS["MAP29"] = map_secondfix                   # numbering moves
 import map_fitter                                # the fitter's lab (blank.zs, fitter.zs, fittertest.zs): last, so that no
 MAPS["FITTER"] = map_fitter                     # other map's numbering moves
+import map_uturn                                 # the return wall lab (uturn.zs, uturntest.zs): last, so that no other map's
+MAPS["UTURN"] = map_uturn                       # numbering moves
+import map_trio                                  # the Trio lab (trio.zs, triotest.zs): last, so that no other map's
+MAPS["TRIO"] = map_trio                         # numbering moves
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)

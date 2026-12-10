@@ -1521,4 +1521,8 @@ def make_all():
     gfx_secondfix.make(out)
     import gfx_fitter                                            # the fitter's lab: patterns, their tags, bays' plates
     gfx_fitter.make(out)
+    import gfx_uturn                                             # the return wall lab: its two levers (and their switches)
+    gfx_uturn.make(out)
+    import gfx_trio                                              # the Trio lab: the three leaves, the rule's lever and sign
+    gfx_trio.make(out)
     return out
