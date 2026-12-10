@@ -57,7 +57,7 @@
 //  7  as 1, with the views of the wrecks and the scorched walls only (PLAN.md, "MAP33: the wrecks and the
 //     scorched walls (built 2026-12-10)"; ViewW33, held as mode 3's): R from the gantry in go 1 (two), R's
 //     floor at go 2's start (two), a mancubus and an arachnotron dead (close, from the floor and over the
-//     casing) and the hall from across it, R won (the floor, the gantry, the pit's soot), the duct in go 3 before
+//     casing) and the hall from across it, R won (the floor, the gantry, the mastermind's pit), the duct in go 3 before
 //     and after;
 //     go 2's views come when the fight lets them, so their tics move between runs by up to about 60:
 //     smoke_MAP33_7.cfg shoots every 60 tics over go 2's and go 3's views (a view is held 70), at t + 35 for the
@@ -107,6 +107,8 @@ extend class AjarTimeHandler
 	const M33_WAY1 = 3383;
 	const M33_GANTRY3 = 400;    // ... and so much more in mode 3
 	const M33_GANTRY7 = 600;    // ... and in mode 7 (six views of 70 tics in go 2 before R is won)
+	const M33_RSOUTH = 2048;    // R's south wall (map_station.py's R_BOX): the soot of a bursting post's death climbs it
+	const FAN_SHIFT = 96;       // ... within so far of straight behind its post (map_station.py's FAN_SHIFT_MAX)
 	const M33_HOLD1 = 1800;
 	const M33_HOLD2 = 1700;
 	const M33_QUIET = 300;
@@ -1266,17 +1268,17 @@ extend class AjarTimeHandler
 				Check("gantryOverBodies", SecTagged(mo.pos.xy, M33_GANTRY_TAG) && mo.pos.z == 0 && !HallLives(r) && Bodies33() == WantBodies33()
 					&& Open3(M33_GSHUT));
 				View33(mo, "R from the gantry (go 1): the bodies at the posts", 5600, 3330, 300, 22);
-				int bad = 0, s, t, w, l;
+				int bad = 0, s, t, e, w, l;
 				for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && MarksAt33(i) != 1) bad++;
-				[s, t, w, l] = MarkCounts33();
-				Check("marksFromTheGantry", !bad && Burst33() == 7 && s == 7 && t == 2 && w == 7 && !l);
-				ViewW33(mo, "R from the gantry over casing 1 and condenser 1 (go 1): the scorches, the floodlights fallen", 5560, 3330, 270, 22);
+				[s, t, e, w, l] = MarkCounts33();
+				Check("marksFromTheGantry", !bad && Burst33() == 7 && s == 7 && t == 5 && e == 4 && w == 7 && !l);
+				ViewW33(mo, "R from the gantry over casing 1 and condenser 1 (go 1): the soot up the wall, the burns down the casing, the floodlights fallen", 5560, 3330, 270, 6);
 			}
 			if (o >= m3Mark + 8)
 			{
 				if (m3Wrecks && m3Hold <= 0 && Once33(22))
 				{
-					ViewW33(mo, "R from the gantry over the pit, casing 2 and condenser 2 (go 1): the scorches, the soot on the casings' ends, the floodlights fallen", 6350, 3330, 270, 22);
+					ViewW33(mo, "R from the gantry over the pit, casing 2 and condenser 2 (go 1): the soot up the wall, the burns down the casing, the floodlights fallen", 6350, 3330, 270, 6);
 					return;
 				}
 				if (m3Shots && m3Hold <= 0 && Once33(21))
@@ -1292,10 +1294,14 @@ extend class AjarTimeHandler
 						if (postIs[i] is "AjarFigure") { want++; if (i < m3PostSeen.Size() && m3PostSeen[i]) seen++; }
 					Console.Printf("AJARTEST info bodies seen from the gantry: %d of %d", seen, want);
 					Check("everyBodySeenFromTheGantry", want > 0 && seen == want);
-					int ss = 0, ls = 0;
-					for (int i = 0; i < m3MkSeenS.Size(); i++) { if (m3MkSeenS[i]) ss++; if (m3MkSeenL[i]) ls++; }
-					Console.Printf("AJARTEST info marks seen from the gantry: %d scorches of %d, %d fallen floodlights of %d", ss, Burst33(), ls, lamps.Size());
-					Check("everyMarkSeenFromTheGantry", ss == Burst33() && ls == lamps.Size() && ss > 0);
+					int ss = 0, ts = 0, es = 0, ls = 0, us = 0;
+					for (int i = 0; i < m3MkSeenS.Size(); i++) { if (m3MkSeenS[i]) ss++; if (m3MkSeenU[i]) us++; }
+					for (int k = 0; k < m3MkSeenT.Size(); k++) if (m3MkSeenT[k]) ts++;
+					for (int k = 0; k < m3MkSeenE.Size(); k++) if (m3MkSeenE[k]) es++;
+					for (int k = 0; k < m3MkSeenL.Size(); k++) if (m3MkSeenL[k]) ls++;
+					Console.Printf("AJARTEST info marks seen from the gantry: %d scorches of %d, %d soots of %d, %d burns down an edge of %d, %d fallen floodlights of %d; %d posts of %d with an upright mark in sight",
+						ss, Burst33(), ts, soots.Size(), es, drips.Size(), ls, lamps.Size(), us, Burst33());
+					Check("everyMarkSeenFromTheGantry", ss == Burst33() && ts == soots.Size() && es == drips.Size() && ls == lamps.Size() && us == Burst33() && ss > 0);
 					m3Step = 12; m3Mark = o;
 				}
 			}
@@ -1508,8 +1514,8 @@ extend class AjarTimeHandler
 		{
 			if (wonTic[r] < 0 || o < wonTic[r] + 20) return;
 			if (m3Wrecks && Once33(26)) { ViewW33(mo, "R won (go 2), from the floor at its west end: no floodlight standing", 5150, 2820, 0, -2); return; }
-			if (m3Wrecks && Once33(27)) { ViewW33(mo, "R won (go 2), seen from the gantry (a camera): every post's marks", 6048, 3330, 270, 24); return; }
-			if (m3Wrecks && Once33(15)) { ViewW33(mo, "R won (go 2), the mastermind's pit from its east end (a camera on the pit's floor): the soot on casing 1's end, the scorch, the wreck", 6180, 2600, 180, -4); return; }
+			if (m3Wrecks && Once33(27)) { ViewW33(mo, "R won (go 2), seen from the gantry (a camera): every post's marks", 6048, 3330, 270, 6); return; }
+			if (m3Wrecks && Once33(15)) { ViewW33(mo, "R won (go 2), the mastermind's pit from its north rail (a camera 64 over the floor): the scorch, the wreck, the soot up the wall behind", 6048, 2900, 270, 4, 64); return; }
 			if (Walk33(mo, 13)) { m3Step = 10; m3Mark = o; }
 		}
 		if (m3Step == 10) Last33Two(mo);
@@ -2026,8 +2032,8 @@ extend class AjarTimeHandler
 
 	// --- the wrecks and the scorched walls (third.zs: Bursts, ThirdMarks; PLAN.md, "MAP33: the wrecks and the
 	// scorched walls (built 2026-12-10)") -------------------------------------------------------------------------
-	// Every tic of every go (all modes but the tour): each bursting post's marks (its scorch, its soots, its
-	// floodlight's wreck) are all there or all not, and there exactly when its body is, by what the test sees
+	// Every tic of every go (all modes but the tour): each bursting post's marks (its scorch, its soot up the wall,
+	// its burn down its floor's edge, its floodlight's wreck) are all there or all not, and there exactly when its body is, by what the test sees
 	// itself: go 1 the post's body (an AjarFigure); go 2 its monster dead (the tic noted, m3MkDied); go 3 the clock at
 	// or past that tic. In go 3 the record's puppet at the post is checked too: alive 2 tics before the noted death,
 	// in its death 2 tics after (m3MkRec, m3MkRecOk).
@@ -2036,7 +2042,8 @@ extend class AjarTimeHandler
 	int m3MkSaid, m3MkDeaths, m3MkAtDeath, m3MkRec, m3MkRecOk;
 	Array<int> m3MkDied;
 	Array<int> m3MkSlot;                    // the record's slot of each bursting post's monster (go 2; its puppet in go 3)
-	Array<bool> m3MkSeenS, m3MkSeenL;       // go 1 on the gantry: each bursting post's scorch, its floodlight, in sight
+	Array<bool> m3MkSeenS, m3MkSeenU;       // go 1 on the gantry: each bursting post's scorch, an upright mark of it, in sight
+	Array<bool> m3MkSeenT, m3MkSeenE, m3MkSeenL;    // and each soot, each burn down an edge, each fallen floodlight
 	bool m3Wrecks;                          // mode 7: the views of the marks
 	int m3MkFirst, m3MkLast;
 
@@ -2047,36 +2054,41 @@ extend class AjarTimeHandler
 		return n;
 	}
 
-	// a bursting post's marks: 1 all there (scorch and soots seen, floodlights lying wrecked and dark), 0 none of them
-	// (hidden, the floodlights standing whole and lit), -1 some and not others
+	// a bursting post's marks: 1 all there (scorch, soots and burns seen, floodlights toppled and dark), 0 none of
+	// them (hidden, the floodlights standing whole and lit), -1 some and not others
 	int MarksAt33(int i)
 	{
 		int on = 0, off = 0;
 		if (postScorch[i]) { if (postScorch[i].bInvisible) off++; else on++; }
 		for (int k = 0; k < soots.Size(); k++) if (sootPost[k] == i && soots[k]) { if (soots[k].bInvisible) off++; else on++; }
+		for (int k = 0; k < drips.Size(); k++) if (dripPost[k] == i && drips[k]) { if (drips[k].bInvisible) off++; else on++; }
 		for (int k = 0; k < lamps.Size(); k++)
 		{
 			let l = lamps[k];
 			if (lampPost[k] != i || !l) continue;
 			bool bright = l.CurState && l.CurState.bFullbright;
-			if (l.wrecked && l.bFlatSprite && !bright && !l.bInvisible) on++;
-			else if (!l.wrecked && !l.bFlatSprite && bright && !l.bInvisible && l.pos == l.home) off++;
+			if (l.bFlatSprite || l.bInvisible || l.pos != l.home) return -1;
+			if (l.wrecked && !bright && l.CurState == l.FindState("Wreck")) on++;
+			else if (!l.wrecked && bright && l.CurState == l.SpawnState) off++;
 			else return -1;
 		}
 		return on && off ? -1 : on ? 1 : 0;
 	}
 
-	// the marks seen now: scorches, soots, floodlights fallen, floodlights whole
-	int, int, int, int MarkCounts33()
+	// the marks seen now: scorches, soots, burns down an edge, floodlights fallen, floodlights whole
+	int, int, int, int, int MarkCounts33()
 	{
-		int s = 0, t = 0, w = 0, l = 0;
+		int s = 0, t = 0, e = 0, w = 0, l = 0;
 		for (int i = 0; i < postScorch.Size(); i++) if (postScorch[i] && !postScorch[i].bInvisible) s++;
 		for (int k = 0; k < soots.Size(); k++) if (soots[k] && !soots[k].bInvisible) t++;
+		for (int k = 0; k < drips.Size(); k++) if (drips[k] && !drips[k].bInvisible) e++;
 		for (int k = 0; k < lamps.Size(); k++) if (lamps[k]) { if (lamps[k].wrecked) w++; else l++; }
-		return s, t, w, l;
+		return s, t, e, w, l;
 	}
 
-	// every mark of the level stands by a bursting post (its scorch, a soot within SOOT_REACH, a floodlight beside it)
+	// every mark of the level is a bursting post's, where it belongs: its scorch at the post; its soot on R's south wall
+	// (the first wall south), within FAN_SHIFT of straight behind the post, its foot over the post's floor; its burn
+	// against the edge of the post's floor; its floodlight beside it (within 160)
 	bool MarksOnlyAtBursting33()
 	{
 		let it = ThinkerIterator.Create("AjarThirdBurn");
@@ -2085,17 +2097,21 @@ extend class AjarTimeHandler
 		while (a = AjarThirdBurn(it.Next()))
 		{
 			n++;
-			int best = -1;
-			double bd = 1e9;
-			Vector2 at = a is "AjarThirdLamp" ? AjarThirdLamp(a).home.xy : a.pos.xy;
-			for (int i = 0; i < posts.Size(); i++)
-			{
-				double d = (posts[i].pos.xy - at).Length();
-				if (d < bd) { bd = d; best = i; }
-			}
-			if (best < 0 || !postBursts[best] || bd > SOOT_REACH + 8) return false;
+			int i = -1;
+			if (a is "AjarThirdScorch") i = postScorch.Find(AjarThirdScorch(a));
+			else if (a is "AjarThirdSoot") { int k = soots.Find(AjarThirdSoot(a)); if (k < soots.Size()) i = sootPost[k]; }
+			else if (a is "AjarThirdDrip") { int k = drips.Find(AjarThirdDrip(a)); if (k < drips.Size()) i = dripPost[k]; }
+			else if (a is "AjarThirdLamp") { int k = lamps.Find(AjarThirdLamp(a)); if (k < lamps.Size()) i = lampPost[k]; }
+			if (i < 0 || i >= posts.Size() || !postBursts[i]) return false;
+			Vector2 p = posts[i].pos.xy;
+			double fz = level.PointInSector(p).floorplane.ZAtPoint(p);
+			if (a is "AjarThirdScorch" && (a.pos.xy != p || a.pos.z != fz + 1)) return false;
+			if (a is "AjarThirdSoot" && (abs(a.pos.x - p.x) > FAN_SHIFT || a.pos.y != M33_RSOUTH + 1 || a.pos.z < fz)) return false;
+			if (a is "AjarThirdDrip" && (a.pos.x != p.x || level.PointInSector(a.pos.xy - (0, 2)).floorplane.ZAtPoint(a.pos.xy - (0, 2)) != fz
+				|| a.pos.z + a.height != fz)) return false;
+			if (a is "AjarThirdLamp" && (AjarThirdLamp(a).home.xy - p).Length() > 160) return false;
 		}
-		return n == Burst33() + soots.Size() + lamps.Size();
+		return n == Burst33() + soots.Size() + drips.Size() + lamps.Size();
 	}
 
 	// (the record's puppet of post i's monster, by its slot, shows a picture of its class's death)
@@ -2171,30 +2187,30 @@ extend class AjarTimeHandler
 
 	void MarkReport33(string when)
 	{
-		int s, t, w, l;
-		[s, t, w, l] = MarkCounts33();
+		int s, t, e, w, l;
+		[s, t, e, w, l] = MarkCounts33();
 		string died = "";
 		for (int i = 0; i < m3MkDied.Size(); i++) if (postBursts[i]) died = died .. String.Format(" %d:%d", posts[i].args[1], m3MkDied[i]);
-		Console.Printf("AJARTEST info marks %s (go %d, ot %d): seen %d scorches, %d soots, %d floodlights fallen, %d whole; tics looked at by go %d, %d, %d, wrong %d, %d, %d; deaths in go 2 (kind:tic)%s",
-			when, tgo, ot, s, t, w, l, m3MkLook[0], m3MkLook[1], m3MkLook[2], m3MkBad[0], m3MkBad[1], m3MkBad[2], died);
+		Console.Printf("AJARTEST info marks %s (go %d, ot %d): seen %d scorches, %d soots, %d burns down an edge, %d floodlights fallen, %d whole; tics looked at by go %d, %d, %d, wrong %d, %d, %d; deaths in go 2 (kind:tic)%s",
+			when, tgo, ot, s, t, e, w, l, m3MkLook[0], m3MkLook[1], m3MkLook[2], m3MkBad[0], m3MkBad[1], m3MkBad[2], died);
 	}
 
 	// no mark anywhere, every floodlight standing whole and lit
 	bool MarksNone33()
 	{
-		int s, t, w, l;
-		[s, t, w, l] = MarkCounts33();
+		int s, t, e, w, l;
+		[s, t, e, w, l] = MarkCounts33();
 		for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && MarksAt33(i) != 0) return false;
-		return Burst33() == 7 && !s && !t && !w && l == 7;
+		return Burst33() == 7 && !s && !t && !e && !w && l == 7;
 	}
 
 	// every bursting post's marks there, no floodlight standing
 	bool MarksAll33()
 	{
-		int s, t, w, l;
-		[s, t, w, l] = MarkCounts33();
+		int s, t, e, w, l;
+		[s, t, e, w, l] = MarkCounts33();
 		for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && MarksAt33(i) != 1) return false;
-		return Burst33() == 7 && s == 7 && t == 2 && w == 7 && !l;
+		return Burst33() == 7 && s == 7 && t == 5 && e == 4 && w == 7 && !l;
 	}
 
 	// the tics of go 2 at which the test saw each bursting post's monster dead are the engine's (third.zs's postDied)
@@ -2216,15 +2232,24 @@ extend class AjarTimeHandler
 	// go 1, the start: a body at every post that leaves one, and at each that bursts its marks
 	void MarksGoOne33()
 	{
-		int s, t, w, l;
-		[s, t, w, l] = MarkCounts33();
+		int s, t, e, w, l;
+		[s, t, e, w, l] = MarkCounts33();
 		int bad = 0;
 		for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && MarksAt33(i) != 1) bad++;
-		Console.Printf("AJARTEST info marks: %d posts of %d burst (%d scorches, %d soots, %d floodlights); scorch radii%s", Burst33(), posts.Size(),
-			s, soots.Size(), lamps.Size(), ScorchRadii33());
+		Console.Printf("AJARTEST info marks: %d posts of %d burst (%d scorches, %d soots, %d burns down an edge, %d floodlights); scorch radii%s; soots%s",
+			Burst33(), posts.Size(), s, soots.Size(), drips.Size(), lamps.Size(), ScorchRadii33(), Soots33());
 		MarkReport33("at the start");
-		Check("marksAtTheStart", Burst33() == 7 && !bad && s == 7 && soots.Size() == 2 && t == 2 && lamps.Size() == 7 && w == 7 && !l && MarksOnlyAtBursting33()
+		Check("marksAtTheStart", Burst33() == 7 && !bad && s == 7 && soots.Size() == 5 && t == 5 && drips.Size() == 4 && e == 4 && lamps.Size() == 7 && w == 7 && !l
+			&& MarksOnlyAtBursting33()
 			&& ScorchesOnTheirFloors33());
+	}
+
+	// each soot: its post's kind, where it stands (x, its foot's z)
+	string Soots33()
+	{
+		string r = "";
+		for (int k = 0; k < soots.Size(); k++) if (soots[k]) r = r .. String.Format(" %d:%d,%d", posts[sootPost[k]].args[1], soots[k].pos.x, soots[k].pos.z);
+		return r;
 	}
 
 	string ScorchRadii33()
@@ -2257,13 +2282,16 @@ extend class AjarTimeHandler
 	// go 1 on the gantry: what of each bursting post's marks is in sight
 	void MarksSeen33(PlayerPawn mo)
 	{
-		while (m3MkSeenS.Size() < posts.Size()) { m3MkSeenS.Push(false); m3MkSeenL.Push(false); }
-		for (int i = 0; i < posts.Size(); i++)
-		{
-			if (!postBursts[i]) continue;
-			if (postScorch[i] && mo.CheckSight(postScorch[i], SF_IGNOREVISIBILITY)) m3MkSeenS[i] = true;
-			for (int k = 0; k < lamps.Size(); k++) if (lampPost[k] == i && lamps[k] && mo.CheckSight(lamps[k], SF_IGNOREVISIBILITY)) m3MkSeenL[i] = true;
-		}
+		while (m3MkSeenS.Size() < posts.Size()) { m3MkSeenS.Push(false); m3MkSeenU.Push(false); }
+		while (m3MkSeenT.Size() < soots.Size()) m3MkSeenT.Push(false);
+		while (m3MkSeenE.Size() < drips.Size()) m3MkSeenE.Push(false);
+		while (m3MkSeenL.Size() < lamps.Size()) m3MkSeenL.Push(false);
+		for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && postScorch[i] && mo.CheckSight(postScorch[i], SF_IGNOREVISIBILITY)) m3MkSeenS[i] = true;
+		// (the upright ones: the soot, the burn, the toppled floodlight)
+		for (int k = 0; k < soots.Size(); k++) if (soots[k] && mo.CheckSight(soots[k], SF_IGNOREVISIBILITY)) { m3MkSeenT[k] = true; m3MkSeenU[sootPost[k]] = true; }
+		for (int k = 0; k < drips.Size(); k++) if (drips[k] && mo.CheckSight(drips[k], SF_IGNOREVISIBILITY)) { m3MkSeenE[k] = true; m3MkSeenU[dripPost[k]] = true; }
+		for (int k = 0; k < lamps.Size(); k++)
+			if (lamps[k] && lampPost[k] >= 0 && lamps[k].wrecked && mo.CheckSight(lamps[k], SF_IGNOREVISIBILITY)) { m3MkSeenL[k] = true; m3MkSeenU[lampPost[k]] = true; }
 	}
 
 	// a view of the marks (mode 7; held as View33's), `z` over the floor there
