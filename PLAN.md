@@ -50866,3 +50866,103 @@ a hatch door or has a home; a trio not of three leaves I, II, III; no rule. The 
 - **His to say:** whether the hall's noise reaching the pen through a leaf is wanted. It is the engine's sound through
   a portal; this build does not block it.
 - Not played by hand; how near-black reads on the real machine is not seen.
+
+## Rule N: a shot through a door spares nobody (built 2026-12-09)
+
+Vadim, 2026-12-09, told what the return wall lab's rule N was: "N - ok", and then "We already have N for doom guy,
+right, becasue I can shoot myself through the door" and "Not only rocket, I can shot myself by gun or pistol, we
+tested it". He was right: the game had most of it, and the lab (its brief and its build) had missed that. Decided by
+the session (Claude on Fable), made by a worker on Opus in branch `rule-n` (main and the two labs, UTURN and TRIO).
+**The rule, always on, in every map, no cvar, no lever: "A shot that has been through a door spares nobody: it hits
+the one who fired it, and it hurts his own kind."** Blame stays Doom's: the missile keeps its firer (`target`), so a
+monster hit by it turns on whoever fired it, the BFG's spray and the shootable targets (AjarTarget wants the player
+as the source) work as before.
+
+### What the game had
+
+- **The firer's missile** (ajar.zs, `AjarShotWatch`, since the first maps): every missile in every map gets a watch
+  (`AjarHandler.WorldThingSpawned`); once the missile "has been through a door", seen as a jump between two of its
+  tics longer than 1.5 times its speed + 48, it hits whoever fired it, by hand (`DamageMobj`, `ExplodeMissile`).
+- **The player's bullets** (`SelfShot`, `SelfShots`): each shot of a bullet weapon is traced again, and pellets that
+  come back through a door and through him hurt him. TEST MODE 9 tests them.
+- slow.zs and quarter.zs hold a missile's watch with the missile (they park and put back both).
+
+### What was missing, and why the return wall showed it
+
+- **A short jump was not seen.** Between two frames side by side the jump through the pair is about 80 (a missile
+  going in 40 from the half-turn's middle M comes out 40 on the other side). The old test asks over 78 at speed 20
+  and over 85.5 at speed 25. Measured in UTURN MODE 2 (the jump between the missile's two tics at the pair, on this
+  package): rocket (speed 20) **80.1 to 80.4**, over 78: seen, it hit him; plasma ball and BFG ball (25) **80.5 to
+  82.0**, under 85.5: not seen, they passed through him; a rocket sped to 25 jumped 80.5 (not seen) and a plasma ball
+  slowed to 20 jumped 80.1 (seen). A rocket fired at the inner edge less its radius jumps 40.8: not seen at any speed.
+  That was the lab's N3 ("the engine's reason was not found"): it was this watch, not the engine.
+- **Its own kind.** Doom bursts a missile harmless on a monster of its firer's species. Through a door it still did.
+
+### What is new (ajar.zs: AjarShotWatch; AjarHandler.WorldThingDamaged)
+
+- **Through a door, sure, at every speed.** The jump test stays; a second look is added: at each of its looks the
+  watch asks whether the step the missile is about to make (from where it is, by its velocity) crosses a line that
+  is a portal just then (`BlockLinesIterator` round it, `Line.getPortalDestination()`, `AjarSight.Crosses`: every
+  hung door's lines of the level, no list of ids). If so, at the next look the missile is taken to have gone through
+  when it is not where that step along its old heading would have put it (more than 2 aside, behind, or more than 2
+  past). Between two looks the missile makes one move whether the watch ticks before or after it; a missile held by
+  slow.zs or quarter.zs is held with its watch, and one that did not move between two looks is never taken for
+  crossed.
+- **The firer**: as before (his damage from the shot, by hand, and it bursts), now reached at every speed.
+- **His own kind**: when a missile that has been through a door stops being a missile, what stopped it is the
+  missile's `BlockingMobj`. If that is a live, shootable monster of the firer's species (not the firer, not a
+  player), it takes `GetMissileDamage(7, 1)` of the shot's damage type with the firer as the source, once. The engine
+  gives that actor in exactly that case (UTURN MODE 3: each was hurt once, never twice). If the engine itself hurt
+  that actor with this missile in that tic (AjarHandler.WorldThingDamaged keeps the last hit and its inflictor), it is
+  not hurt again. Doom's blame then decides: in the runs the one hurt turned on its firer.
+- A blast is Doom's own and spares nobody already: untouched.
+- **Not covered: a monster's own bullet coming back at it** (a bullet is not a thing; only the player's are traced
+  again). UTURN MODE 3: a zombieman stepped into its bullet's way back is not hurt.
+
+### The lab's own rule N is gone
+
+uturn.zs's per-tic scan, its "nobody's" (the firer cleared), the un-blaming, its list of portal ids and the lever's
+second kind; `ajar_shot_nobodys` (src/cvarinfo.txt); the west wall's lever, its plate and its words
+(tools/map_uturn.py, tools/gfx_uturn.py). UturnTest is rewritten for the one rule (no on and off).
+
+### The checks
+
+All on the package of `rule-n` (built 2026-12-10, no AJAR_QUICK: the kept proofs), against main's package of 0ff983d
+(its build of 2026-12-09 21:30) as sets of `AJARTEST name=number` lines, each run once, one container at a time.
+
+- **The return wall lab** (UTURN; its tests rewritten for the one rule): MODE 1 `viewsDone=1 checks=23 failed=0`;
+  MODE 2 `halfTurnDone=1 checks=54 failed=0` (his rocket, plasma and BFG ball stepped into or waiting in their way
+  back, the hand-made ones at 10, 20 and 25, the mancubus's, imp's and arachnotron's missiles: all hit him; with no
+  door between, 8 of 8 never; the jumps as above); MODE 3 `theirsDone=1 checks=30 failed=0` (every missile back,
+  every firer in its way hit by its own, its own kind hurt once and turned on the firer, another kind hurt and turned
+  on the firer); MODE 4 `fightDone=1 checks=1 failed=0` six runs (the table in the lab's section); MODE 5
+  `walkDone=1 checks=10 failed=0`.
+- **The game's own tests of shots through doors**: TEST MODE 3 (the things through: actor, hitscan, projectile), 8
+  (shots through: the pistol, slant, reverse), 9 (shooting yourself through a door): the same as main's. LAB MODE 1:
+  the same (13 lines).
+- **The watches held**: SLOW MODE 2 `slowDone=1 checks=14 failed=0`, 3 (7/0, the one that names the watch), 4 (3/0),
+  8 (3/0, RED hung in the rocket's path); QUARTER MODE 2 `quarterDone=1 checks=7 failed=0`, 4 (7/0), 5 (12/0): all
+  the same as main's.
+- **The Trio** (not in main: against the labs' package before this task, `uturn-lab`'s of 2026-12-09 22:10): TRIO
+  MODE 1 `viewsDone=1 checks=20 failed=0`, MODE 3 `oneWayDone=1 checks=20 failed=0`: the same, 21 lines each. A shot
+  through a Trio leaf goes one way, onto the next leaf's far side, as before (hitscan, rocket, plasma, an imp's ball,
+  a zombieman's shot from 101 to 104 and from 104 to 105, never back through 101); the rule applies to it as to any
+  hung door, and nothing in TRIO 3 comes back at its firer.
+- **Every level's walk**, the same as main's: MAP01 to MAP09 and MAP11 to MAP27 MODE 1, MAP10 MODE 3 (its MODE 1 is
+  not a walk), MAP28, MAP31, MAP32 and MAP34 MODE 3, MAP33 MODE 1. Each reached the level's exit, as on main, but
+  MAP34 MODE 3 (the walk stops at the drop into the end, by design). The result lines where the walk has one: MAP08
+  `closingTimeDone=1 checks=53 failed=0`, MAP19 `paperDone 90/0`, MAP20 `highWaterDone 114/0`, MAP21 `longRunDone
+  92/0`, MAP22 `dayReturnDone 106/0`, MAP23 `sleepingDogsDone 63/0`, MAP24 `leftHangingDone 75/0`, MAP25 `openDoorDone
+  131/0`, MAP28 `returnDone 97/0`. MAP19, MAP20 and MAP26 showed differences, all after the level's exit: the next
+  map's opening checks, which one run reached a few tics before its cfg's quit and the other did not (MAP20, MAP21,
+  MAP27 respectively). Up to each level's exit every set is the same. MAP29, MAP30 and MAP35 have no walk.
+- No difference anywhere is caused by the rule: none of the walks has a monster's missile through a hung door at its
+  own kind or its firer.
+
+### Not covered, and what is his to judge
+
+- A monster's own bullet coming back at it (above). A blast is Doom's.
+- The BFG's spray through a door: the ball keeps its firer, so its tracers are his as ever; not run.
+- Played by hand: not. His to judge, played: his own plasma and BFG ball now hurt him through a door at every speed
+  (before, only the slower missiles did, and only when the jump was long enough); a company behind a hung door now
+  hurts its own kind with what comes back.
