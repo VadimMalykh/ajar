@@ -70,9 +70,9 @@
 //  * A Trio (args[1] 18, BLACK; trio.zs; the Trio lab): three leaves I, II, III with no far side of their own. In the
 //    map args[3] is 10 x the trio's number + the leaf's index (made 0 at load, the two kept in trioNo, trioIdx). Hung,
 //    a leaf's args[0] is the line of the frame where the leaf it opens onto hangs, or 0 (shut, as a Pair's leaf hung
-//    alone): ONE WAY, its frame onto that frame and nothing back. Which leaf is the rule (trioRule): A, I onto II, II
-//    onto III, III onto I; B, each onto the next of I, II, III, I that hangs. Hang, Unhang and the rule's lever work
-//    all three out again at once (AjarTrio.Relink).
+//    alone): ONE WAY, its frame onto that frame and nothing back. Which leaf is the rule (trioRule): B, the game's,
+//    each onto the next of I, II, III, I that hangs; A, I onto II, II onto III, III onto I, for the tests only (the
+//    cvar ajar_trio_rule 0). Hang and Unhang work all three out again at once (AjarTrio.Relink).
 //  * USE works a door or a frame from its own side only: a real press that
 //    reaches it through an opening (any line portal) does nothing (reach.zs).
 
