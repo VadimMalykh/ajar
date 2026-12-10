@@ -121,7 +121,7 @@ PINK_FAR = ((2056, 1856), (2120, 1856)) # PINK's far side in the store's south w
 PINK_AT = (1760, 2168)                  # THEN PINK leans against the shop's north wall, west of its door
 POCKET = (2048, 1856, 2128, 1904)       # NOW: the choked corner PINK's far side opens into
 AMBUSH_KINDS = ((3001, (1720, 1880)), (3001, (1800, 1890)), (3001, (1976, 1936)), (3001, (1980, 2100)),
-                (3002, (1760, 1932)), (3002, (2000, 2160)), (69, (1880, 2096)), (66, (2096, 2140)))
+                (3002, (1730, 1946)), (3002, (2000, 2160)), (69, (1880, 2096)), (66, (2096, 2140)))
 # (NOW, the ruin about F: the second company, when YELLOW is first taken, ajarmap.ambush cause 10 + YELLOW)
 # --- (the leaf store's end) ---
 STOP = (2560, 2240, 2880, 2496)         # LINE 4's far end: THEN a small stop shut for the night, NOW the den
