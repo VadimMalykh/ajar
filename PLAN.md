@@ -64,7 +64,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   need the solver taught or the Trio's part kept out of the lift's model); what the first meeting teaches and
   nothing more (two leaves hung are a Pair, the third makes a ring one way: walked, with no beam); that MAP13's
   bench then stands as the second use and its plate and chart may say less. A design to him first, as for the
-  others.
+  others. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP12, a fitters' test bay sealed for doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions).
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH; "The control booth trial", at the end) is built,
   merged and **played by him** (Vadim, 2026-12-10: "yes, checked and it's wokring"; he said nothing against the
   fight, the targets' size or the arch-vile, and was not asked again). **MAP11's new version is being built**
@@ -156,6 +156,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     they needed: the proof with the blank and without each old door, not only without the blank.
   - The lab's two blanks are chalked I and II and MAP08's is plain BLANK with the I still on its leaf: a map with
     one blank keeps MAP08's; a map with two has the lab's names.
+  - **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP10 and MAP18 as above, MAP17 the third candidate.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -243,7 +244,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   before the wide doors it would be an ordinary 64 door with the same rule, which is a second form to build and to
   teach the solver; maps 8, 9, 11 or 12 and 13 are already given a new door each, so one of the others. As with the
   four above: a design to him first, then a new version of that map, the door needed once, in a part added for it.
-  MAP27 then meets it as a thing known, and needs no line of text for it.
+  MAP27 then meets it as a thing known, and needs no line of text for it. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP14, on the fitters' bench, perhaps in MAP27's store.
 
 ### All maps from 17 on
 
