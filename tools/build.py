@@ -222,6 +222,48 @@ drawn = gfx.make_all()
 for name in [n for n in drawn if n.endswith("+")]:
     data = drawn.pop(name)
     more[name[:-1]] = more.get(name[:-1], b"") + (data if isinstance(data, bytes) else data.encode())
+
+
+def switch_walls(wads, drawn):
+    """A switch's picture (both states of every switch ANIMDEFS names) on a one-sided line whose wall, ceiling less
+    floor as built, is higher than the picture: the picture begins again over the switch (Vadim, 2026-12-09, of
+    MAP34's lever E: "on the top there's another switch (near the ceiling)"). Stops the build, naming each."""
+    import re
+    import struct
+    pics = {n[9:-4].upper(): d for n, d in drawn.items() if n.startswith("textures/") and n.endswith(".png")}
+    anim = drawn["animdefs.txt"]
+    names = {n.upper() for pair in re.findall(r"switch\s+(\S+)\s+on\s+pic\s+(\S+)", anim.decode(), re.I) for n in pair}
+    high = {n: struct.unpack(">I", pics[n][20:24])[0] for n in names if n in pics}
+    bad = []
+    for name, wad in wads.items():
+        count, at = struct.unpack("<ii", wad[4:12])
+        lumps = {struct.unpack("<ii8s", wad[at + 16 * i:at + 16 * i + 16])[2].rstrip(b"\0"):
+                 struct.unpack("<ii8s", wad[at + 16 * i:at + 16 * i + 16])[:2] for i in range(count)}
+        pos, size = lumps[b"TEXTMAP"]
+        rec = {"vertex": [], "linedef": [], "sidedef": [], "sector": []}
+        for kind, body in re.findall(r"(\w+)\{([^}]*)\}", wad[pos:pos + size].decode()):
+            if kind in rec:
+                rec[kind].append(dict(f.split("=", 1) for f in body.split(";") if f))
+        verts, lines, sides, sectors = rec.values()
+        for ld in lines:
+            sd = sides[int(ld["sidefront"])]
+            tex = sd.get("texturemiddle", "").strip('"').upper()
+            if "sideback" in ld or tex not in high:
+                continue
+            sec = sectors[int(sd["sector"])]
+            wall = float(sec["heightceiling"]) - float(sec["heightfloor"])
+            pic = high[tex] / float(sd.get("scaley_mid", 1))
+            if wall > pic:
+                a, b = (verts[int(ld[k])] for k in ("v1", "v2"))
+                bad.append(f"{name}: the switch {tex}, {pic:g} high, on a wall {wall:g} high: the line "
+                           f"({float(a['x']):g}, {float(a['y']):g})-({float(b['x']):g}, {float(b['y']):g})")
+    if bad:
+        sys.exit("a switch's picture lower than its wall (it begins again over the switch):\n  " + "\n  ".join(bad))
+    print(f"switches: {len(names)} pictures, none lower than its wall in {len(wads)} maps")
+
+
+wads = {name: mod.m.wad(name) for name, mod in MAPS.items()}
+switch_walls(wads, drawn)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     src = os.path.join(root, "src")
     # a map may ask for lines of its mapinfo.txt block to be changed (MAPINFO: {old line: new line}; MAP33's
@@ -263,6 +305,6 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     tunes["ajmusic.txt"] += own.pop("ajmusic.txt")
     for name, data in {**tunes, **own}.items():
         z.writestr(name, data, zipfile.ZIP_STORED if name.startswith("music/AJT") else zipfile.ZIP_DEFLATED)
-    for name, mod in MAPS.items():
-        z.writestr(f"maps/{name}.wad", mod.m.wad(name))
+    for name, wad in wads.items():
+        z.writestr(f"maps/{name}.wad", wad)
 print("built", out)

@@ -6,7 +6,8 @@ transit house (the Institute's stop, PORTERS' bay), the knoll, the bridge, the h
 NOW and THEN; its low road runs on at x 1056 into STAGE 3: part 3, the depot (tools/map_return_depot.py, called at
 the end). The three parts were joined on 2026-12-07 (PLAN.md, "MAP28: the three parts joined"): one level from AFTER's
 alcove to the lane's exit lines; since 2026-12-09 to the night room behind MAP22's square at night (the last part, "The
-last bus": tools/map_return_square.py), its brass frame with VIOLET in it.
+last bus": tools/map_return_square.py), its brass frame with VIOLET in it; its second version (2026-12-09), "The last
+bus" by the clock: the bus's doors 4 and 5 on the stop's clock, the line office, MAP05's station by night, two fights.
 
 The times (tools/ajarthen.py, Times(after=True, side=True); src/zscript/then.zs):
   AFTER   y - 4096   the hall as MAP25 left it: Doom's walls, roofless, the dead machine, the clocked door's leaf in 161;
@@ -101,18 +102,25 @@ map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built").
 THE LAST PART, "The last bus" (THEN only; tools/map_return_square.py: MAP22's coordinates + (2176, 1728)):
   the lane      x 1536..2816, y 1920..2176, floor 0, fenced at both ends; the DEPOT porch x 2592..2688, y 2112..2176
   the bus 10    x 1776..2576, y 1728..1872 (south face y 1728: doors 1..6, door n x 1824 + 128 (n - 1) .. + 64; north
-                face y 1872: door 7 x 2336..2400, door 8 x 1952..2016); blinds down but door 4's: frame 127 (THEN
-                alone), VIOLET in it; its strips y 1680..1728 and 1872..1920, the ground past its ends x 1536..1776 and
-                2576..2816, y 1680..1920
+                face y 1872: door 7 x 2336..2400, door 8 x 1952..2016); blinds down for good on 1, 2, 3, 6, 7, 8; door 4
+                LINE N4 23.30-4.30 (its blind, tag 2967, then frame 127, THEN alone, VIOLET in it), door 5 LINE 5
+                4.00-23.10 (its blind, tag 2968, then doorway 49 to the station); its strips y 1680..1728 and
+                1872..1920, the ground past its ends x 1536..1776 and 2576..2816, y 1680..1920
   the square    x 1664..2400, y 1088..1680; the kiosk's front at y 1088 (x 1728..1920), the museum's door at x 1664
-                (y 1328..1392), the first-aid post at x 2400 (y 1408..1472), the stop's post at (2384, 1496)
-  the shelter   x 2400..2688, y 1520..1680; the timetable x 2624..2688 and the brass door x 2464..2528 at y 1520 (bolted on
-                the stair's side, tag 2966), the route board on x 2688
-  the stair     x 2464..2624, y 1440..1504 (up to 64), its landing y 1424..1440
+                (y 1328..1392), the first-aid post at x 2400 (y 1408..1472), the stop's post at (2384, 1496) (tid 2977)
+  the shelter   x 2400..2688, y 1520..1680; the timetable x 2624..2688, the stop's clock (2971) at x 2576 and the brass
+                door x 2464..2528 at y 1520 (locked for the night from both sides), the route board on x 2688
+  the stair     x 2464..2528, y 1488..1512 (a foot, steps of 21 and 42), its landing x 2464..2624, y 1424..1488, the hall
+                to the office x 2528..2704, y 1440..1504 (floor 64)
+  the office    x 2704..2992, y 1440..1600, floor 64: the master clock (2969) and its winder (2970) at x 2816 on its north
+                wall, the route board x 2800..2928 in its south wall, GREEN's far side 223 in its east wall (y 1488..1552)
   the night room x 2480..2800, y 1168..1424, floor 64 (ajarmap.way_home): VIOLET's far side 225 in its west wall, the
                 brass frame 128 in its east wall, both y 1264..1328
-DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00, PLATES[7] FITTERS). Thing ids, tags and causes
-2950..2966 (2964, 2965 the last part's voices, 2966 the brass door's tag); frames 127 and 128 and far side 225 the last part's.
+  the station   MAP05's, x 5120..7616, y 1728..3920 (MAP05's (x, y) at (5376 + x, 1728 + y)): its mouth (line 5's far
+                end) x 5728..5792 at y 1728, GREEN on its far platform at (7076, 2978)
+DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00 and 4.00, PLATES[7] FITTERS, PLATES[8] LINE 5).
+Thing ids, tags and causes 2950..2964 and 2967..2977 (the last part's: map_return_square.py; 2965 and 2966 retired);
+frames 127 and 128, far sides 223 and 225 and doorway 49 the last part's.
 """
 import ajarmap
 import ajarthen

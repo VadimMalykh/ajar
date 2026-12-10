@@ -2,8 +2,7 @@
 
   textures/AJUTL1, AJUTL1N   the lever THE COMPANY (east wall): a steel panel 128 by 160 (the hall's height), a brass
                              plate with the words at eye height, the lever (gfx.lever's) at hand height; N pulled
-  textures/AJUTL2, AJUTL2N   the lever A SHOT THROUGH A DOOR IS NOBODY'S: ON / OFF (west wall), the same
-Both pairs are switches (animdefs.txt, appended): the lever moves and clacks when it is used.
+The pair is a switch (animdefs.txt, appended): the lever moves and clacks when it is used.
 """
 from gfx import Img, shade
 from gfx_rig import FONT
@@ -11,7 +10,11 @@ from gfx_rig import FONT
 FONT = dict(FONT, **{
     "H": "101101111101101", "M": "101111111101101", "N": "110101101101101", "Y": "101101010010010",
     "'": "010010000000000", "/": "001001010100100", "L": "100100100100111", "K": "101110100110101",
+    # the rig's own letters went proportional on 2026-12-09 (its ":" , "." and W are no longer three dots wide):
+    # the three-wide forms these panels were drawn with, kept here
+    ":": "000010000010000", ".": "000000000000010", "W": "101101101111101",
 })
+assert all(len(g) == 15 for g in FONT.values()), "three dots by five each: text() and width() count on it"
 STEEL, RIM, BRASS, INK = (86, 92, 100), (52, 56, 62), (196, 168, 92), (40, 32, 20)
 
 
@@ -59,7 +62,7 @@ def panel(words, on):
     return im
 
 
-LEVERS = {"AJUTL1": ("THE", "COMPANY"), "AJUTL2": ("A SHOT", "THROUGH A DOOR", "IS NOBODY'S:", "ON / OFF")}
+LEVERS = {"AJUTL1": ("THE", "COMPANY")}
 
 
 def make(out):

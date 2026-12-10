@@ -429,8 +429,9 @@ if LOOK:
         m.line(a, b, upper="AJ9XH")                                          # the shaft's own sides
 ajarmap.brass_pair(m, (336, 400), (336, 464), (848, 400), (848, 464), 0, BLUE, VIOLET)
 squeeze((424, 224), (472, 224), (0, 1), 0, "HP", "TR", thick=80)              # the hatch, from the switchroom
-m.cut((560, 304), (624, 304))                                                # between the trunk positions: the kiosk's lever
-m.line((560, 304), (624, 304), special=11, args=(KIOSK, 32), playeruse=True, mid="AJLEVR", exact=True, id=307)
+m.cut((560, 304), (624, 304))                                                # between the trunk positions: the kiosk's lever,
+m.line((560, 304), (624, 304), special=11, args=(KIOSK, 32), playeruse=True,  # on the room's own wall, as high as it (160:
+       mid=T("LT") if LOOK else "AJLEVB", exact=True, id=307)                # gfx_exchange; plain, the brick's AJLEVB)
 m.sector(rect(848, 496, 864, 560), ceil=96, light=150, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")   # the chute
 over((848, 496), (848, 560), "TR")
 over((864, 496), (864, 560), BATTERY["wall"])
