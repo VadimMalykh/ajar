@@ -51226,3 +51226,23 @@ be found, and that plain numbers are the other way. No puzzle, time or walk chan
 **Not built: the specimen's tank** (note 4). It is the creature in its tank forty years ago, the picture for the
 valve's words, and it does not read as one: no glass that shows, nothing joining the valve to it. Already in the
 third version's owed list ("the look of the three new rooms"); offered to him as a task of its own, not answered.
+
+**Checked** (the last round, 2026-12-10, on the full build with main at d0be2c9 merged in: MAP29, the return wall
+and Trio labs, MAP32's beams). The build: "switches: 64 pictures, none lower than its wall in 74 maps". Headless
+runs, none with a failed check or a script error:
+
+  | Map | Mode: checks |
+  | --- | --- |
+  | RIG | 1: 2 and 17 views; 3: 97; 4: 11; 5: 56; 6: 5; 7: 13; 8: 62 |
+  | MAP34 | 3 twice: 149 each (the level's 38, the specimen's 15, the rig's 96; 147 before, the two new are the plates' and the rows' lamps); 4: 7 |
+  | MAP09 | 1: 43; 2: 49 views; 3: 19; 4: 42 |
+  | MAP24 | 1: 75; 2: 144; 3: 80 views; 40: 14; 5: 83 views; 6: 96; 7: 38 views |
+
+Looked at on the full build: the lever STAIR is one switch on N's wall with its plate and lamp, both boards read the
+six names, STAIR's lamp goes white with its row; MAP09's kiosk lever and MAP24's belt lever THEN and dead plate NOW
+are one plate each on their own walls.
+
+**Main's merge broke one file, mended here:** tools/gfx_uturn.py (the return wall lab's panels) read the rig's
+letter table, whose ":" and "." are one dot wide now; it keeps the three-wide forms itself and asserts them. Its
+ten pictures are byte for byte those of main's package. Whoever takes letters from gfx_rig.py: `text` and
+`width` there, not the table.
