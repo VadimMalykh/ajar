@@ -1230,12 +1230,256 @@ def make_last(out):
 FACES_LAST = [22 * 60 + 30]             # night.zs AjarNight.FACES after FACES_MORE: 22.30, LINE 2's last (frame S)
 
 
+def playbill():
+    """The playbill stand's face (AJ28LPB), drawn at twice the size: a patch 128 by 208 (2 pixels a unit), shown 64 by
+    104 through textures.txt. Redrawn 2026-12-11 (Vadim of the first, image5: "is this real graphics or just draft?":
+    smileys in rings, grey bars for print, two legs painted on a black field on what is a solid block, 64 by 16 and 104
+    high, map_return_theatre.STANDS). Now the block is drawn as what it is, a theatre's free-standing display case, from
+    the floor up: a skirting; a panelled timber base (one sunk panel, its moulding and raised field lit from the upper
+    left, as the foyer's panels); a sill; the bill in a moulded frame with a gilt inner edge; a top rail with a small
+    cornice. The bill: the red head band with ТЕАТР, the two theatre masks in gilt (comedy before tragedy, tilted apart,
+    a ribbon tied between them), the red 13 (the day), three lines of print (ОПЕРА / НАЧАЛО В 19.00 / КАССА С 12.00),
+    a printed border; the paper a little yellowed, in the frame's shade along its top and left."""
+    from gfx_bus import cyr, CYR
+    timber, gilt, red, ink = (128, 92, 58), (204, 168, 84), (150, 32, 36), (44, 36, 32)
+    W, H = 128, 208
+    im = Img(W, H, timber)
+
+    def grain(x0, y0, x1, y1, base, across, seed):
+        """Timber with its grain: streaks along the member, a little lighter and darker."""
+        r = random.Random(seed)
+        im.rect(x0, y0, x1, y1, base)
+        n = (y1 - y0) if across else (x1 - x0)
+        length = (x1 - x0) if across else (y1 - y0)
+        for k in range(n):
+            if r.random() < 0.45:
+                f = r.choice((0.86, 0.9, 1.08))
+                a = r.randrange(max(1, length))
+                b = min(length, a + r.randint(length // 4 + 1, length))
+                for t in range(a, b):
+                    x, y = (x0 + t, y0 + k) if across else (x0 + k, y0 + t)
+                    im.set(x, y, shade(base, f))
+
+    def profile(x0, y0, x1, y1, bands):
+        """A moulding round a rectangle: `bands` from the outer edge in, each (lit, shaded): the top and left members
+        take the first colour, the bottom and right the second, mitred at the corners; None leaves what is there."""
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                d = min(x - x0, x1 - 1 - x, y - y0, y1 - 1 - y)
+                if d >= len(bands):
+                    continue
+                lit = min(x - x0, y - y0) <= min(x1 - 1 - x, y1 - 1 - y)
+                c = bands[d][0 if lit else 1]
+                if c is not None:
+                    im.set(x, y, c)
+
+    def tone(f, g):
+        return (shade(timber, f), shade(timber, g))
+
+    # --- the case, from the floor up
+    grain(0, 0, W, H, timber, False, 1)
+    # the skirting (rows 196..207): darker, a bead at its top
+    grain(0, 196, W, H, shade(timber, 0.62), True, 2)
+    im.rect(0, 196, W, 197, shade(timber, 0.95))
+    im.rect(0, 197, W, 198, shade(timber, 0.45))
+    im.rect(0, 207, W, 208, shade(timber, 0.35))
+    # the base (154..196): stiles and rails, one sunk panel in a moulding, its field raised
+    grain(0, 154, W, 196, timber, True, 3)
+    grain(12, 160, 116, 191, shade(timber, 0.96), True, 4)
+    profile(12, 160, 116, 191, [(shade(timber, 0.5), shade(timber, 0.5)),         # the moulding's sunk edge
+                                tone(0.72, 1.22), tone(0.8, 1.12), tone(0.62, 1.3),   # its slopes: shade top left
+                                (None, None),
+                                tone(1.24, 0.74), tone(1.16, 0.8), tone(1.08, 0.86)])   # the field's bevel, lit top left
+    # the sill (148..154): its lit nose, its face, the shadow under it
+    grain(0, 148, W, 154, shade(timber, 1.04), True, 5)
+    im.rect(0, 148, W, 150, shade(timber, 1.32))
+    im.rect(0, 152, W, 154, shade(timber, 0.5))
+    # the top rail and its cornice (0..10)
+    grain(0, 0, W, 10, timber, True, 6)
+    im.rect(0, 0, W, 2, shade(timber, 0.82))                     # the cornice's fascia
+    im.rect(0, 2, W, 4, shade(timber, 1.3))                      # its bead, lit
+    im.rect(0, 4, W, 6, shade(timber, 0.55))                     # the cove under it, in shade
+    im.rect(0, 9, W, 10, shade(timber, 0.7))
+    # the bill's frame (10..148): stiles and rails with grain, then the moulding and its gilt inner edge
+    grain(0, 10, 12, 148, timber, False, 7)
+    grain(W - 12, 10, W, 148, timber, False, 8)
+    grain(0, 10, W, 20, timber, True, 9)
+    grain(0, 138, W, 148, timber, True, 10)
+    profile(2, 10, W - 2, 148, [(shade(timber, 0.55), shade(timber, 0.45)), tone(1.3, 0.78), tone(1.18, 0.84),
+                                (None, None), (None, None), (None, None), tone(0.95, 0.82),
+                                tone(0.7, 0.62), (shade(gilt, 1.22), shade(gilt, 0.72)),
+                                (shade(gilt, 1.05), shade(gilt, 0.62)), ((40, 30, 22), (40, 30, 22))])
+    for x in (0, 1):                                             # the case's arrises: lit left, shaded right
+        im.rect(x, 0, x + 1, H, shade(timber, 1.2 - 0.1 * x))
+        im.rect(W - 1 - x, 0, W - x, H, shade(timber, 0.6 + 0.1 * x))
+
+    # --- the bill (13..115 across, 21..137 down), a little yellowed, the frame's shade along its top and left
+    x0, y0, x1, y1 = 13, 21, W - 13, 137
+    paper = (230, 220, 186)
+    im.rect(x0, y0, x1, y1, paper)
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            d = min(x - x0, y - y0)
+            if d < 4:
+                im.set(x, y, shade(paper, 0.8 if d < 2 else 0.9))
+    im.frame(x0 + 5, y0 + 5, x1 - 4, y1 - 4, shade(red, 0.9), 1)        # the printed border, a double rule
+    im.frame(x0 + 7, y0 + 7, x1 - 6, y1 - 6, shade(red, 0.9), 1)
+    bx0, bx1 = x0 + 9, x1 - 8                                    # the head band: ТЕАТР
+    im.rect(bx0, y0 + 9, bx1, y0 + 25, red)
+    im.rect(bx0, y0 + 24, bx1, y0 + 25, shade(red, 0.7))
+    word = "ТЕАТР"
+    cyr(im, word, (bx0 + bx1) // 2 - (len(word) * 12 - 2) // 2, y0 + 12, (240, 228, 196), 2)
+
+    # --- the masks: comedy before tragedy, tilted apart, a ribbon tied between their brows
+    rib = (168, 30, 40)
+
+    def strip(pts, w, c, dark):
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            n = max(1, int(math.hypot(bx - ax, by - ay) * 2))
+            for k in range(n + 1):
+                im.disc(ax + (bx - ax) * k / n, ay + (by - ay) * k / n, w, c)
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):             # its fold: a darker line along its lower edge
+            n = max(1, int(math.hypot(bx - ax, by - ay) * 2))
+            for k in range(n + 1):
+                im.set(int(ax + (bx - ax) * k / n + w * 0.6), int(ay + (by - ay) * k / n + w * 0.6), dark)
+
+    my = y0 + 47                                                 # the masks' middle row
+    for s in (-1, 1):                                            # the ribbon's two ends, trailing down behind them
+        strip([(64, my - 15), (64 + s * 12, my - 18), (64 + s * 24, my - 14), (64 + s * 32, my - 2),
+               (64 + s * 34, my + 12), (64 + s * 38, my + 20)], 2.0, rib, shade(rib, 0.6))
+
+    def mask(cx, cy, tilt, happy):
+        a, b = 13.5, 17.0                                        # half width, half height
+        ca, sa = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+        rim = shade(gilt, 0.42)
+
+        def local(x, y):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            return (dx * ca + dy * sa) / a, (-dx * sa + dy * ca) / b
+
+        def inside(u, v):
+            narrow = 1 - 0.42 * max(0.0, v) ** 1.3               # an oval narrowing to the chin
+            return (u / narrow) ** 2 + v * v <= 1
+
+        def eye(u, v):
+            for ex in (-0.42, 0.42):
+                du, dv = u - ex, v + 0.2
+                if happy:                                        # arched up: a crescent, its points down
+                    if (du / 0.24) ** 2 + (dv / 0.17) ** 2 <= 1 and (du / 0.19) ** 2 + ((dv - 0.1) / 0.13) ** 2 > 1:
+                        return True
+                else:                                            # slanting down to the outside
+                    k = 0.55 if ex > 0 else -0.55
+                    if (du / 0.22) ** 2 + ((dv - k * du) / 0.09) ** 2 <= 1:
+                        return True
+            return False
+
+        def mouth(u, v):
+            if happy:                                            # open, laughing, its corners up
+                q = 1 - (u / 0.52) ** 2
+                return q > 0 and 0.28 + 0.1 * q <= v <= 0.28 + 0.42 * q
+            q = 1 - (u / 0.46) ** 2                              # open, its corners down
+            return q > 0 and 0.78 - 0.4 * q <= v <= 0.78 - 0.2 * q
+
+        def brow(u, v):
+            for ex in (-0.42, 0.42):
+                du = u - ex
+                if abs(du) > 0.3:
+                    continue
+                if happy:
+                    ln = -0.5 - 0.1 * (1 - (du / 0.3) ** 2)      # arched
+                else:
+                    ln = -0.46 - 0.16 * (du if ex < 0 else -du) / 0.3     # its inner end raised
+                if abs(v - ln) < 0.055:
+                    return True
+            return False
+
+        box = int(max(a, b)) + 2
+        cells = {}
+        for y in range(int(cy) - box, int(cy) + box + 1):
+            for x in range(int(cx) - box, int(cx) + box + 1):
+                cells[(x, y)] = inside(*local(x, y))
+        for (x, y), ins in cells.items():
+            if not ins:
+                continue
+            u, v = local(x, y)
+            if not all(cells.get((x + i, y + j), False) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                c = rim                                          # its edge
+            elif eye(u, v) or mouth(u, v):
+                c = (34, 22, 18)                                 # cut through: the dark behind
+            elif eye(u, v - 0.06) or mouth(u, v - 0.06):
+                c = shade(gilt, 0.55)                            # the cut's lower lip, in its own shade
+            elif brow(u, v):
+                c = shade(gilt, 0.58)
+            else:
+                lx = u * ca - v * sa * (b / a)                   # where it faces, the page's way: lit from the left
+                r = (u * u + v * v) ** 0.5
+                if lx < -0.5 and v < -0.2:
+                    f = 1.34
+                elif lx < -0.2:
+                    f = 1.16
+                elif lx > 0.5 or (r > 0.86 and lx > 0):
+                    f = 0.7
+                elif lx > 0.15:
+                    f = 0.86
+                else:
+                    f = 1.0
+                if 0.05 < v < 0.25 and abs(u) > 0.45:            # the cheeks' round
+                    f *= 1.08 if u < 0 else 0.92
+                c = shade(gilt, f)
+            im.set(x, y, c)
+
+    mask(75, my + 1, 14, False)                                  # tragedy, behind, to the right, tilted right
+    mask(53, my, -14, True)                                      # comedy, in front, to the left, tilted left
+    im.disc(64, my - 15, 3.2, rib)                               # the knot and the bow's two loops
+    for s in (-1, 1):
+        for k in range(6):
+            im.disc(64 + s * (3 + k), my - 16 - (k < 3) * 2 + (k > 3), 2.8 - k * 0.15, rib)
+        im.set(64 + s * 6, my - 18, shade(rib, 0.6))                  # the loop's hollow
+    im.set(63, my - 16, shade(rib, 1.4))
+    im.set(64, my - 13, shade(rib, 0.6))
+
+    # --- the 13th, large: the day everything in MAP28 points at
+    digit(im, "1", 46, y0 + 66, red, 4)
+    digit(im, "3", 66, y0 + 66, red, 4)
+
+    # --- the print: three lines, cyr's capitals and gfx_night's figures
+    def width(s):
+        return sum(6 if ch in CYR else 4 for ch in s) - 1
+
+    def line(s, y, c):
+        x = 64 - width(s) // 2
+        for ch in s:
+            if ch in CYR:
+                cyr(im, ch, x, y, c, 1)
+                x += 6
+            else:
+                GN.text(im, ch, x, y, c)
+                x += 4
+
+    line("ОПЕРА", y0 + 89, ink)
+    im.rect(64 - 18, y0 + 95, 64 + 18, y0 + 96, shade(red, 0.9))        # a rule under the play's name
+    line("НАЧАЛО В 19.00", y0 + 97, ink)
+    line("КАССА С 12.00", y0 + 104, ink)
+
+    # a little noise: less over the paper than over the timber
+    r2 = random.Random(2990)
+    for y in range(H):
+        for x in range(W):
+            p = im.px[y * W + x]
+            n = 3 if x0 <= x < x1 and y0 <= y < y1 else 4
+            d = r2.randint(-n, n)
+            for i in range(3):
+                p[i] = max(0, min(255, p[i] + d))
+    return im
+
+
 def make_theatre(out, big, hours, red):
     """The third version's pictures (tools/map_return_square.py, tools/map_return_theatre.py):
       AJ28DN2  64 by 48   door 2's route plate on the 10: 2 ТЕАТР, 6.00-22.30 (as door 5's)
       sprites AJNG / AJNS / AJNO S  the stop's and the master clock at 22.30 (FACES_LAST: night.zs FACES[18])
       sprites AJJSJ0, AJJSK0  the stop's post at 6.00 and 22.30 (map28depot.zs POST_HOURS)
-      AJ28LPB  64 by 104  a playbill stand in the theatre's foyer: the playbill in a timber frame on two legs
+      AJ28LPB  64 by 104  a playbill stand in the theatre's foyer: a display case, the bill in its frame (playbill();
+                          patch AJ28LPBH at twice the size, textures.txt)
       AJ28LPS  64 by 112  the property store's prop shelves: masks, crowns, goblets, a skull, candlesticks, a globe
       AJ28LCR  64 by 80   a costume rail: the steel rail, the costumes hanging on it
       AJ28LFL  64 by 128  a painted flat's face: a column and a drape on a dark painted wall (AJ28LFB its back: raw
@@ -1243,7 +1487,6 @@ def make_theatre(out, big, hours, red):
       AJ28LHM  64 by 40   a wicker hamper's side, two straps; AJ28LHT its lid (texture and flat)"""
     import gfx_dayreturn as GD
     import gfx_look22
-    from gfx_bus import cyr
     look1 = gfx_look22.module(1)
     top = Img(64, 48, GD.FRESH)
     top.rect(0, 0, 64, 9, GD.STRIPE)
@@ -1269,30 +1512,15 @@ def make_theatre(out, big, hours, red):
         out[f"textures/{name}.png"] = im.png()
 
     timber, dark = (128, 92, 58), (26, 22, 20)
-    # the playbill stand: a timber frame on two legs, the playbill pinned in it
-    im = Img(64, 104, dark)
-    im.rect(0, 0, 64, 84, shade(timber, 0.9))
-    im.rect(4, 4, 60, 80, (234, 226, 200))                       # the paper
-    im.rect(4, 4, 60, 20, (150, 32, 36))                         # its red head: ТЕАТР
-    cyr(im, "ТЕАТР", 17, 9, (240, 230, 200), 1)
-    for cx, mouth in ((22, 1), (42, -1)):                        # the masks, comedy and tragedy
-        im.disc(cx, 36, 9, (226, 190, 80))
-        im.disc(cx, 36, 7, (248, 240, 220))
-        im.rect(cx - 4, 33, cx - 2, 35, dark)
-        im.rect(cx + 2, 33, cx + 4, 35, dark)
-        for k in range(-3, 4):
-            im.set(cx + k, 40 + (abs(k) // 2) * -mouth + (2 if mouth < 0 else 0), dark)
-    digit(im, "1", 24, 50, (150, 32, 36), 2)                     # the 13th
-    digit(im, "3", 32, 50, (150, 32, 36), 2)
-    for y, w in ((64, 44), (69, 36), (74, 40)):                  # the small print
-        im.rect(32 - w // 2, y, 32 + w // 2, y + 2, (120, 112, 100))
-    for x in (4, 60):                                            # the frame's edge, lit and shaded
-        im.rect(x - 4, 0, x, 84, shade(timber, 1.1 if x == 4 else 0.7))
-    for x0 in (6, 50):                                           # the legs
-        im.rect(x0, 84, x0 + 8, 104, shade(timber, 0.8))
-        im.rect(x0, 84, x0 + 2, 104, shade(timber, 1.05))
-    im.noise(3, 2991)
-    tex("AJ28LPB", im)
+    # the playbill stand: a display case with the bill in its frame (playbill()), drawn at twice the size as the kiosk's
+    # paper (make_last: patch AJ28DKPH), the texture AJ28LPB 64 by 104 as before
+    im = playbill()
+    out["patches/AJ28LPBH.png"] = im.png()
+    old = out.get("textures.txt", b"")
+    old = old if isinstance(old, bytes) else old.encode()
+    out["textures.txt"] = old + ("// MAP28's theatre (tools/gfx_return_depot.py playbill): the playbill stand, twice the size\n"
+                                 f'WallTexture "AJ28LPB", {im.w // 2}, {im.h // 2}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                                 '\tPatch "AJ28LPBH", 0, 0\n}\n').encode()
 
     # the prop shelves: three boards on uprights, what a theatre keeps on them
     rnd = random.Random(2992)
