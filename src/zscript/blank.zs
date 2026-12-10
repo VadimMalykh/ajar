@@ -2,8 +2,8 @@
 // shop: tools/map_hinges8.py, PLAN.md, "MAP08: the blank door in the fitting shop").
 // The tests: blanktest.zs (MAP=BLANK MODE=n tools/smoke.sh).
 //
-// A blank door is an AjarDoor with args[1] BLANK1 (14, "BLANK I"), BLANK2 (15, "BLANK II") or BLANK3 (17, "BLANK III",
-// the fitter's lab and MAP29: fitter.zs): an unpainted door, the numeral chalked on its leaf. It has no far side (args[0] 0) until it is cut:
+// A blank door is an AjarDoor with args[1] BLANK1 (14, "BLANK I"), BLANK2 (15, "BLANK II"), BLANK3 (17, "BLANK III",
+// the fitter's lab and MAP29: fitter.zs) or BLANK4 (19, "BLANK IV", the fitter's lab's building site: site.zs): an unpainted door, the numeral chalked on its leaf. It has no far side (args[0] 0) until it is cut:
 //   B1  It leans and is picked up as any door; picked up uncut it says FIRST.
 //   B2  USE at an EMPTY plain frame F with an uncut blank in the hand cuts it there: args[0] = F's line id, for good,
 //       and the door stays in the hand (it does not hang in F). F is spent: a far side from now on, its line shut and
@@ -85,6 +85,8 @@ class AjarBlankLook : Actor
 		AJBM A -1;
 		AJBQ A -1;
 		AJBZ A -1;
+		AJBV A -1;
+		AJBX A -1;
 		Stop;
 	}
 }
@@ -94,27 +96,29 @@ class AjarBlank play
 	const BLANK1 = 14;         // AjarDoor args[1]: BLANK I
 	const BLANK2 = 15;         // ... BLANK II
 	const BLANK3 = 17;         // ... BLANK III (the fitter's lab, MAP29; 16 is the hatch door)
+	const BLANK4 = 19;         // ... BLANK IV (the fitter's lab's building site: site.zs; 18 is the Trio's BLACK)
 	const GLOW = 0xD8D8D0;     // a weak neutral white
 	const GLOW_R = 48;
 	const FIRST = "A BLANK door: nobody has painted it yet.\nThe first frame it hangs in is where it opens onto, for good.";
 	const TAKES_EMPTY = "A BLANK door takes an empty frame for its first.";
 	const WILL_NOT = "A BLANK door will not take this frame.";
 
-	clearscope static bool IsBlank(AjarDoor d) { return d && (d.args[1] == BLANK1 || d.args[1] == BLANK2 || d.args[1] == BLANK3); }
+	clearscope static bool IsBlank(AjarDoor d) { return d && (d.args[1] == BLANK1 || d.args[1] == BLANK2 || d.args[1] == BLANK3 || d.args[1] == BLANK4); }
 	clearscope static bool Uncut(AjarDoor d) { return IsBlank(d) && !d.args[0]; }
-	clearscope static int Num(AjarDoor d) { return d && d.args[1] == BLANK3 ? 3 : d && d.args[1] == BLANK2 ? 2 : 1; }
-	// "BLANK I", "BLANK II", "BLANK III"; in a level with one blank door alone, "BLANK" (MAP08)
+	clearscope static int Num(AjarDoor d) { return d && d.args[1] == BLANK4 ? 4 : d && d.args[1] == BLANK3 ? 3 : d && d.args[1] == BLANK2 ? 2 : 1; }
+	// "BLANK I", "BLANK II", "BLANK III", "BLANK IV"; in a level with one blank door alone, "BLANK" (MAP08)
 	clearscope static string Name(AjarDoor d)
 	{
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (h && h.blanks == 1) return "BLANK";
-		return Num(d) == 3 ? "BLANK III" : Num(d) == 2 ? "BLANK II" : "BLANK I";
+		return Num(d) == 4 ? "BLANK IV" : Num(d) == 3 ? "BLANK III" : Num(d) == 2 ? "BLANK II" : "BLANK I";
 	}
 	clearscope static string Back(AjarDoor d) { return String.Format("AJBLK%d", Num(d)); }
 	static int Sprite(AjarDoor d)
 	{
-		static const name spr[] = { 'AJBI', 'AJBJ', 'AJBQ', 'AJBL', 'AJBM', 'AJBZ' };
-		return Actor.GetSpriteIndex(spr[Num(d) - 1 + (d.nailer ? 3 : 0)]);
+		static const name spr[] = { 'AJBI', 'AJBJ', 'AJBQ', 'AJBV' };
+		static const name nailedSpr[] = { 'AJBL', 'AJBM', 'AJBZ', 'AJBX' };
+		return Actor.GetSpriteIndex(d.nailer ? nailedSpr[Num(d) - 1] : spr[Num(d) - 1]);
 	}
 	static string SpentWords(AjarDoor d)
 	{

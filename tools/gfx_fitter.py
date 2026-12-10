@@ -13,6 +13,9 @@
                        fitted for a plain door). Brass and a door on it: a frame's plate, not a pattern's tag.
   textures/AJBNCH      the booth's sign over its opening, 192 by 32: CLOCK, cream on dark green (the bench, where
                        MAP29's player waits for the morning; in the lab the switch of the vault's steel door).
+  textures/AJSITEP     the site frame's plate (ajarmap.site, the building site; src/zscript/site.zs): a strip of plain
+                       wall 64 wide and 160 high, laid from the floor, a small brass plate screwed to it at 64 to 100 up,
+                       ROOM 14 / NOT BUILT engraved on it (MAP29's frame with no room behind it).
 """
 import random
 
@@ -141,6 +144,24 @@ def sign():
     return im
 
 
+def site_plate():
+    """ROOM 14 / NOT BUILT: a brass plate on a strip of the lab's stone, 64 by 160, the plate 64 to 100 over the floor."""
+    from gfx import text
+    im = Img(64, 160, STONE)
+    im.noise(9, 371)
+    top, bot = 160 - 100, 160 - 64
+    im.rect(4, top + 1, 62, bot + 1, shade(BRASS, 0.45))            # its shadow on the wall
+    im.rect(3, top, 61, bot, BRASS)
+    im.frame(3, top, 61, bot, shade(BRASS, 0.72), 1)
+    im.rect(4, top + 1, 60, top + 2, shade(BRASS, 1.12))             # the light along its top edge
+    for x, y in ((6, top + 3), (57, top + 3), (6, bot - 4), (57, bot - 4)):
+        im.disc(x, y, 1, shade(BRASS, 0.55))
+    ink = shade(BRASS, 0.32)                                        # engraved, filled dark
+    text(im, "ROOM 14", 11, top + 7, ink, 1)
+    text(im, "NOT BUILT", 5, top + 21, ink, 1)
+    return im
+
+
 def make(out):
     for c in range(7):
         out[f"textures/AJPN{c}.png"] = pattern(c).png()
@@ -149,3 +170,4 @@ def make(out):
     edge = slate(64, 64, 320)
     out["textures/AJPNE.png"] = out["flats/AJPNE.png"] = edge.png()
     out["textures/AJBNCH.png"] = sign().png()
+    out["textures/AJSITEP.png"] = site_plate().png()
