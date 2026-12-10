@@ -49,6 +49,21 @@ for 28 to 30 and for the built maps: a brainstorm", at the end ("Taken and place
 by itself, the solver taught it), then a design to him, then a new version of its map; the door is needed once in
 that map, in a part added for it where that keeps the old proof whole.
 
+**The return wall and the Trio: where they stand, and what the next session starts with** (2026-12-10; Vadim, the
+Trio's lab played again: "Let's update our owed plans and continue in a new session"). Both labs are built, in main
+and played by him; neither map is touched yet.
+- *The Trio (MAP13)*: the lab works for him, rule B alone. **Next: the design of MAP13's part, put to him** (nothing
+  of it exists: what the added part is, where it joins "Sight Unseen", what the three leaves are needed for once,
+  how the level's beam shows which way a leaf leads). With it, the three things he has not spoken of: sound passes
+  a leaf, the BLACK leaves' look, the plate's words. Then a worker builds MAP13's new version.
+- *The return wall (MAP11)*: the lab works for him. The design, "the control booth", is written and was put to him
+  twice with the question "Shall I build the booth as a second room in the return wall lab for you to try?"; **he
+  has not answered it** (his two messages since spoke of the Trio only). **Next: his word on the booth** (ask it
+  again, alone); on yes, the booth as a second room of the lab UTURN (the design's "not known" list is what that
+  room has to find out), his play of it, then MAP11's new version.
+Which of the two goes first is his to say; Claude's (Fable's) order is the Trio's design first, since it needs only
+thinking and his reading, and the booth's trial beside it once he has said yes.
+
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
   the rest): MAP29's design waits on it. **Its lab is built** (2026-12-06, Vadim: "Yes, let's go with Blank door's
@@ -178,11 +193,12 @@ that map, in a part added for it where that keeps the old proof whole.
   The lab's own rule and its lever go (rule N merged 2026-12-10). **He played the lab** (Vadim, 2026-12-10:
   "Return wall - works."). **The design is proposed** (2026-12-10, Claude's, told to him, not yet answered: "The
   return wall in MAP11: the control booth", at the end): the test hall's desk a glass booth he is sealed into, the
-  institute's own pair hung side by side out of reach, his only line of fire. **Owed still:** his word on it; a trial
-  of the booth in the lab; then MAP11's new version.
-- **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
-  opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
-  between them, and the choice is put to him with the lab's result.
+  institute's own pair hung side by side out of reach, his only line of fire. Asked twice whether the booth should
+  be built as a second room of the lab for him to try: not answered by 2026-12-10's end of session. **Owed still:**
+  his word on it; a trial of the booth in the lab; then MAP11's new version.
+- **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
+  opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
+  (below).
   **Its lab is built** (2026-12-09, the same word; map TRIO, by a worker on Opus: "The Trio lab (built 2026-12-09)",
   at the end; `MAP=TRIO ./run.sh`; headless only, **not played by him**): three BLACK leaves chalked I, II, III, each
   opening ONE WAY onto the frame of another; a leaf whose target hangs nowhere is a shut door that can still be come
@@ -198,8 +214,11 @@ that map, in a part added for it where that keeps the old proof whole.
   switch. Why we had this, we already discussed and agreed that it should be rule B right?"). He is right: the lever
   was left in after his choice, by Claude, "to compare"; and with all three leaves hung the two rules give the same
   links, so it showed him nothing. **The lever is gone** (task `trio-b-only`, merged 2026-12-10: the lab rule B only, the sign
-  a plate with the one rule, rule A only the tests' cvar). **Owed still:** his word on the sound, the BLACK leaves
-  and the words (not said in his play's note); then the design of MAP13's part to him; then MAP13's new version.
+  a plate with the one rule, rule A only the tests' cvar). **He played the mended lab** (Vadim, 2026-12-10: "Yes,
+  Trio is working now. Where it's planned to be used?"). Told: here, MAP13, in a part added for it and needed once
+  (agreed 2026-12-06; the reasons and the later uses thought of, MAP17, MAP18 and the fights from 21 on, in "Taken
+  and placed", at the end); nothing of that part is designed. **Owed still:** the design of MAP13's part to him, and
+  with it the sound, the BLACK leaves and the words, which he has not spoken of; then MAP13's new version.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
@@ -982,8 +1001,9 @@ One item at a time, each a task of its own, struck above when it is merged.
    the end), since MAP29's design waits on
    it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
    built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; not played), the return wall (MAP11 or MAP12; its lab built
-   2026-12-09: "The return wall lab", at the end; not played), the Trio (MAP13; its lab built 2026-12-09 with both rules: "The Trio
-   lab", at the end; not played; the rule chosen 2026-12-09: B, the next that hangs). No place among 1 to 8 yet:
+   2026-12-09: "The return wall lab", at the end; played 2026-12-10: "works"; the design proposed, not answered), the Trio (MAP13; its lab
+   built 2026-12-09 with both rules: "The Trio lab", at the end; the rule chosen 2026-12-09: B, the next that hangs; the lab
+   B alone and played 2026-12-10: "working now"; MAP13's part not designed). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
 10. Added 2026-12-06 from Vadim's play notes of MAP34 (under MAP34 above; no place in the order yet): the gates'
    wait at 0:05 (built 2026-12-08); room 5 for two later selves (his choice of the way first); the later
