@@ -196,7 +196,8 @@ def _build(m, t, th, GREEN, STORE_FRAME, STORE_TAG, STORE_VOICE, LOCKED_TID, VOI
                back=leaf)
     # the auditorium's doors (the way into the stalls) and the office's door: shut faces, locked for the night
     face = map_hinges3.FDOOR                     # (MAP03's foyer door, its plain leaf: the office's face too)
-    th.cut(AUDITORIUM[0][1])
+    for p in {AUDITORIUM[0][0], AUDITORIUM[0][1], AUDITORIUM[1][1], *OFFICE_FACE}:
+        th.cut(p)
     for p, q in AUDITORIUM:
         th.line(p, q, mid=face, dontpegbottom=True, exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
                 repeatspecial=True)
