@@ -51,6 +51,21 @@ def trio_leaves(number, *where):
     assert len(where) == 3
     return {trio_key(number, i): dict(trio=(number, i), **({"lean": w} if isinstance(w, str) else {"frame": w}))
             for i, w in enumerate(where, 1)}
+
+
+BLACK_FRAME = 18    # a frame's args[4] (recess only=): a black frame (black_frame; AjarTrio, trio.zs)
+BLACK_TRIM = ("AJ3FT", "AJ3FF")         # its dark trim (gfx_trio.py)
+
+
+def black_frame(m, m1, m2, out, floor, line_id, takes, *, color=None):
+    """A black frame (MAP13's ring, 2026-12-10): a frame with a dark trim of its own that takes only the leaves
+    `takes` of the level's Trio (indices: 1 I, 2 II, 3 III) and no other door. On a map with a black frame a leaf
+    hangs in no other frame (AjarTrio.Refuses, trio.zs). The frame's args[1] holds the leaves as bits (bit i: leaf i),
+    args[4] BLACK_FRAME. In a PUZZLE graph: `only={line_id: (the leaves' keys)}`, and every plain frame `only` the
+    doors that are not leaves. Its numeral plate is the map's own picture (MAP13: gfx_institute2)."""
+    assert takes and set(takes) <= {1, 2, 3}
+    recess(m, m1, m2, out, floor, line_id, far_id(RED), color=color, trim=BLACK_TRIM,
+           home=sum(1 << i for i in set(takes)), only=BLACK_FRAME)
 DEPTH = 16          # recess depth
 DOOR_H = 96
 # Space behind each portal line (engine requirement). A thing crosses when its
@@ -161,7 +176,7 @@ def steel(m, a, b, out, floor, tag, *, thick=16):
         m.line(p, q, mid="AJTRIM", dontpegbottom=True)
 
 
-def target(m, x, y, tag, *, beam=False, z=32, unseen=False, noblast=False):
+def target(m, x, y, tag, *, beam=False, z=32, unseen=False, noblast=False, back=False):
     """Something to shoot, `z` above the floor at x, y (stand it 12 clear of
     its wall): set off, it opens every steel() door with `tag`. A plain one
     is set off by any shot of the player's, also through a hung door (the
@@ -169,8 +184,11 @@ def target(m, x, y, tag, *, beam=False, z=32, unseen=False, noblast=False):
     emitter()'s beam sets it off. In a PUZZLE graph: `sights`. `unseen`:
     until it is set off it is drawn only in mirrors. `noblast` (MAP09's bolt,
     behind a glass pane: a blast goes by sight, and sight passes the pane):
-    a blast does not set it off, only a direct hit (args[3])."""
-    m.thing(x, y, TARGET_T, height=z, args=(tag, int(beam), int(unseen), int(noblast)))
+    a blast does not set it off, only a direct hit (args[3]). `back` (with
+    `beam`; MAP13's RETURN, behind the emitter's own lamp): the beam has come
+    home round the Trio's ring, and it says so (args[4])."""
+    assert beam or not back
+    m.thing(x, y, TARGET_T, height=z, args=(tag, int(beam), int(unseen), int(noblast), int(back)))
 
 
 UNSEEN_T = 20093    # AjarUnseen
@@ -563,6 +581,7 @@ def way_round(m, x, y, colour, *, frame=HOME, n=WAY_OUT, floor=0):
 
 
 AMBUSH_T = 20030    # AjarAmbush: a monster that is not there yet
+TRIO_TAKEN = 70     # an ambush's cause: a leaf of the Trio first taken (AjarHandler.AmbushTick)
 
 
 def ambush(m, cause, kind, *spots, angle=0, after=0, near=0, skill=None, arg=0):
@@ -571,7 +590,9 @@ def ambush(m, cause, kind, *spots, angle=0, after=0, near=0, skill=None, arg=0):
     or 10 plus the colour of a door, taken for the first time; or 20 plus the
     tag of a target() or sensor, once that is set off (MAP15, 2026-11-20); or
     40 plus the tag a checker opens, once its order is filled (MAP17, map17.zs;
-    49 there: its way out's ring first closed, AjarRing).
+    49 there: its way out's ring first closed, AjarRing); TRIO_TAKEN (70), a
+    leaf of the Trio first taken, any of the three (MAP13; a leaf's colour,
+    BLACK, is past 10 plus any colour's).
     `near`: they hold back further until the player is within that distance
     of the spot and in sight of it: an ambush in a room the player comes back
     to, not one that walks out to meet him. Doom's oldest
@@ -1531,3 +1552,52 @@ def rack(m, a, b, out, floor, tids, *, ceil, **look):
         p = (round(a[0] + u[0] * s), round(a[1] + u[1] * s))
         q = (round(p[0] + u[0] * STAND_W), round(p[1] + u[1] * STAND_W))
         stand(m, p, q, out, floor, tid, ceil=ceil, **look)
+
+
+# --- the building site (MAP29; the fitter's lab, tools/map_fitter.py, src/zscript/site.zs) ----------------------------
+BLANK4 = 19                 # a blank door's args[1]: BLANK IV (blank.zs AjarBlank.BLANK4), the site's own blank
+SITE = 19                   # a frame's args[4]: a site frame (site()): no room behind it (site.zs AjarSite.SITE)
+SITE_PLATE = "AJSITEP"      # its plate: ROOM 14 / NOT BUILT in brass on a strip of STONE2 64 wide (gfx_fitter)
+PLACES_ONLY_T = 20562       # AjarStrayPlacesOnly (site.zs): the level's Stray pool is its stray places alone
+
+
+def site(m, a, b, out, floor, line_id, *, target=HOME, wall=None, plate=1, plate_tex=SITE_PLATE, ground=None):
+    """A site frame (MAP29's building site): a plain door frame set in a wall with no room behind it. a-b is its
+    64-wide mouth on the wall's front face, `out` points through the wall to the ground behind. The recess is DEPTH
+    deep in the frame's trim (as recess()), its line a portal like any frame's; but behind it is no stub and no room:
+    the ground goes on (`ground`: the sector properties of a strip of it, STUB deep behind the line, made here so that
+    the portal's front faces the recess; the map lays the rest of the ground round it). While nothing hangs in it the
+    line is open: no wall, no picture, and nothing blocks (site.zs AjarSite.Bare): the ground behind is seen through
+    the frame, and walked to. The jambs either side and the wall round it are the map's (void, or bodies).
+    The rule (site.zs): an uncut blank hung there is cut onto nothing and is a Stray door from then on, open at once
+    onto a place drawn from the level's pool; any other door is refused. The frame's args[4] is SITE.
+    `wall`: the texture over the opening, both faces (the lintel). Beside it a plate 64 wide, 16 past b (`plate` 1)
+    or before a (-1), `plate_tex` (a strip 64 by 160 laid from the floor, the plate on it at 64 to 100 up).
+    In a PUZZLE graph: `sites={line_id: region}` (not in `frames`), with `pool` and, for a level that sets
+    places_only(), `pool_only=True`."""
+    b1 = (a[0] + out[0] * DEPTH, a[1] + out[1] * DEPTH)
+    b2 = (b[0] + out[0] * DEPTH, b[1] + out[1] * DEPTH)
+    rec = m.sector([a, b, b2, b1], floor=floor, ceil=floor + DOOR_H, light=176, wall="AJTRIM", ftex="AJTRIMF",
+                   ctex="AJTRIMF")
+    g = dict(ground or {}, floor=floor)
+    m.sector([b1, b2, (b2[0] + out[0] * STUB, b2[1] + out[1] * STUB), (b1[0] + out[0] * STUB, b1[1] + out[1] * STUB)], **g)
+    up = {"upper": wall} if wall else {}
+    m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid="AJFRAME", **up)
+    m.line(a, b, special=130, args=(line_id,), playeruse=True, repeatspecial=True, back=rec, **up)
+    m.thing((b1[0] + b2[0]) / 2 - out[0] * 8, (b1[1] + b2[1]) / 2 - out[1] * 8,
+            FRAME_T, id=line_id, height=0, args=(line_id, 0, 0, 0, SITE))
+    L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    o, k = (b, 1) if plate > 0 else (a, -1)
+    p = (round(o[0] + u[0] * 16 * k), round(o[1] + u[1] * 16 * k))
+    q = (round(o[0] + u[0] * 80 * k), round(o[1] + u[1] * 80 * k))
+    p, q = (p, q) if plate > 0 else (q, p)
+    m.cut(p, q)
+    m.line(p, q, mid=plate_tex, dontpegbottom=True)
+
+
+def places_only(m, x, y):
+    """The level's Stray pool is its stray places alone (stray_place): not the far side of a door that hangs nowhere
+    (site.zs, AjarHandler.StrayPool). An AjarStrayPlacesOnly thing anywhere in the map. In a PUZZLE graph:
+    `pool_only=True`."""
+    m.thing(x, y, PLACES_ONLY_T)

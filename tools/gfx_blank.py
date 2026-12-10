@@ -2,11 +2,12 @@
 
 The leaf is drawn as gfx.door draws a colour door (64 by 96, the same frame, panels and knob, the same grab), but in
 bare pale planed wood with streaks of grey primer and no colour, and with its numeral chalked where a colour door has
-its glyph: I for BLANK I, II for BLANK II, III for BLANK III (the fitter's lab, MAP29).
+its glyph: I for BLANK I, II for BLANK II, III for BLANK III (the fitter's lab, MAP29), IV for BLANK IV (the fitter's
+lab's building site, src/zscript/site.zs).
 
-  sprites/AJBIA0, AJBJA0, AJBQA0   BLANK I, II and III: the leaf, leaning and hung (as AJD<c>A0)
-  sprites/AJBLA0, AJBMA0, AJBZA0   the same nailed to its frame: two planks across it (as AJN<c>A0)
-  textures/AJBLK1..3       the same leaf as a texture: the shut back on its far side's line, and the picture in the hand
+  sprites/AJBIA0, AJBJA0, AJBQA0, AJBVA0   BLANK I, II, III and IV: the leaf, leaning and hung (as AJD<c>A0)
+  sprites/AJBLA0, AJBMA0, AJBZA0, AJBXA0   the same nailed to its frame: two planks across it (as AJN<c>A0)
+  textures/AJBLK1..4       the same leaf as a texture: the shut back on its far side's line, and the picture in the hand
                            (as AJDR<c>)
   textures/AJBLKP<c>       the paint plate beside a frame that paints (AjarBlankPaint): a small plate painted in that
                            colour, with a brush, on a strip of the plain wall 32 wide and 160 high (the gallery's height),
@@ -23,7 +24,7 @@ STONE = (148, 146, 140)         # STONE2's grey, near enough, for the plate's wa
 
 
 def leaf(n):
-    """BLANK n's leaf (n 1, 2 or 3)."""
+    """BLANK n's leaf (n 1, 2, 3 or 4)."""
     rnd = random.Random(140 + n)
     im = Img(64, 96, WOOD)
     for x in range(64):                                   # grain: long faint lines, a little wavy
@@ -49,8 +50,16 @@ def leaf(n):
                     im.set(x, y, tuple((p[k] + PRIMER[k] * 2) // 3 for k in range(3)))
     im.noise(5, 150 + n)
     im.disc(53, 49, 3, (150, 140, 120))                   # a bare knob: no brass yet
-    # the numeral, chalked: n strokes 3 wide, 20 high, with a bar over and under (I, II), a little broken
-    xs = {1: [31], 2: [26, 35], 3: [22, 31, 40]}[n]
+    # the numeral, chalked: n strokes 3 wide, 20 high, with a bar over and under (I, II), a little broken; IV: one
+    # stroke with its bars and a V beside it, two strokes from its top corners to a point at the foot
+    xs = {1: [31], 2: [26, 35], 3: [22, 31, 40], 4: [20]}[n]
+    if n == 4:
+        for y in range(17, 37):
+            k = (y - 17) * 7 // 19
+            for x in (28 + k, 45 - k):
+                for w in range(3):
+                    if rnd.random() < 0.82:
+                        im.set(x + w - 1, y, CHALK)
     for x in xs:
         for y in range(17, 37):
             for w in range(3):
@@ -98,7 +107,7 @@ def plate(c):
 
 
 def make(out):
-    for n, sp, nl in ((1, "AJBI", "AJBL"), (2, "AJBJ", "AJBM"), (3, "AJBQ", "AJBZ")):
+    for n, sp, nl in ((1, "AJBI", "AJBL"), (2, "AJBJ", "AJBM"), (3, "AJBQ", "AJBZ"), (4, "AJBV", "AJBX")):
         d = leaf(n)
         out[f"textures/AJBLK{n}.png"] = d.png()
         out[f"sprites/{sp}A0.png"] = d.png(grab=(32, 96))

@@ -28,11 +28,24 @@ by RED, key 2 from GREEN's cell, and in by locks 1 and 2.
 Not needed, and worth doing: GREEN and BLUE in the two frames that face each
 other, before the cells are opened. What lives in them fights it out.
 
+The Trio's ring (2026-12-10, with Vadim: "yes build as designed", "Let me
+build ring myself, otherwise what's the point?"). West of the hall the ring
+bench: the BLACK trio's three leaves lean there, and two black frames face
+each other across it, 106 and 107; a third black frame, 109, is in the
+hall's south wall, facing 103. A black frame takes leaves only (109 leaf I,
+106 and 107 leaves II and III), and a leaf hangs in no other frame
+(AjarTrio.BlackRefuses, trio.zs). RED in 103, I in 109, II and III face to
+face on the bench: the emitter's beam goes in at RED's far side, out of
+103, across the hall in at I, out of II, across the bench in at III, out of
+I (109) back across the hall, in at 103, out of RED's far side and back
+down the range past its own lamp onto RETURN, on the wall behind it. RETURN
+opens the strongroom in the lens store, where VIOLET leans now.
+
 Secret: none yet.
 """
 import ajarmap
 import map_institute1 as I1
-from ajarmap import RED, BLUE, GREEN, VIOLET, TEAL, far_id
+from ajarmap import RED, BLUE, GREEN, VIOLET, TEAL, far_id, trio_key
 from map_institute1 import T, dress, tint, over, named, hang, things, frame, LOOK, FACES
 from map_institute1 import ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE, CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS
 from udmf import Map, rect
@@ -49,6 +62,12 @@ H = 256
 PALE, RUST, COLD, STEEL, DIM, PAPER = 0xDCE8DC, 0xE8C8B0, 0xA8C0D8, 0xC8D0E0, 0xB0B8C8, 0xF0E4C8
 PIT = -128
 EMIT = 721                                  # the emitter's thing id
+RING = (-544, 416, -96, 704)                # the ring bench
+RING_Y = 496                                # the line between its two black frames, 106 and 107 (the beam's, at 40)
+HALL_X = 384                                # the line between 103 and 109 across the hall
+STRONG = (576, 1760, 880, 1888)             # the strongroom, north of the lens store
+VIOLA = 0xDCD8EC                            # the ring bench's own tint, a little violet
+BENCH_LINES = []                            # the two new lines of the beam, for the checks at the end: (box, what)
 
 
 def solid(part, height=H):                  # to the ceiling: a stack, a tank
@@ -81,6 +100,12 @@ ajarmap.fitted(m, (0, 0, 768, 640), [
 frame((0, 288), (0, 352), (-1, 0), 101, RUST)
 frame((768, 288), (768, 352), (1, 0), 102, RUST)
 frame((352, 640), (416, 640), (0, 1), 103, RUST)
+# 109, a black frame for leaf I, straight opposite 103, which until 2026-12-10 faced a wall: nothing on the line
+# between them (asserted with the things at the end)
+ajarmap.black_frame(m, (352, 0), (416, 0), (0, -1), 0, 109, (1,), color=tint(RUST))
+if LOOK:
+    m.line((352, 0), (416, 0), upper=T("XA"), dontpegtop=True)                                # its numeral plate: I
+BENCH_LINES.append(((HALL_X - 32, 0, HALL_X + 32, 640), "103 to 109"))
 hang((192, 0), (320, 0), "BB")
 hang((544, 640), (672, 640), "CB")
 hang((448, 0), (576, 0), "RD")                                               # how the beam goes
@@ -97,6 +122,37 @@ ajarmap.recess(m, (-704, 96), (-704, 160), (-1, 0), 0, 104, far_id(RED), color=t
 ajarmap.target(m, -146, 128, 2, beam=True, z=30)
 hang((-448, 256), (-320, 256), "SL")                                         # the safelight, prints on a line
 
+# --- the ring bench, west of the hall: the Trio's three leaves, two black frames face to face ---------------------
+# Nothing stands on the line between 106 and 107 (RING_Y, the beam's): no furniture over its 64, nothing 40 or more
+# high (asserted below), no monster (asserted with the things at the end).
+RING_FURNITURE = [
+    ((-544, 416, -416, 456), I1.box(48, "OT", "OS")),                      # an optical bench along the south wall, in its corner
+    ((-176, 640, -112, 704), I1.box(48)),                                  # a bench of the lab, by the way in (clear of its mouth)
+]
+for (x1, y1, x2, y2), part in RING_FURNITURE:
+    assert y2 <= RING_Y - 32 or y1 >= RING_Y + 32, "furniture on the line between 106 and 107"
+ajarmap.fitted(m, RING, RING_FURNITURE, floor=0, ceil=H, light=176, color=VIOLA, **dress(wall="LA", ftex="FA", ctex="KA"))
+ajarmap.black_frame(m, (-544, RING_Y - 32), (-544, RING_Y + 32), (-1, 0), 0, 106, (2, 3), color=VIOLA)
+ajarmap.black_frame(m, (-96, RING_Y - 32), (-96, RING_Y + 32), (1, 0), 0, 107, (2, 3), color=VIOLA)
+if LOOK:
+    m.line((-544, RING_Y - 32), (-544, RING_Y + 32), upper=T("XB"), dontpegtop=True)         # their numeral plates: II, III
+    m.line((-96, RING_Y - 32), (-96, RING_Y + 32), upper=T("XC"), dontpegtop=True)
+BENCH_LINES.append(((RING[0], RING_Y - 32, RING[2], RING_Y + 32), "106 to 107"))
+# the way from the hall's west wall (its things moved off the mouth: the shells and an imp at (40..60, 600))
+m.sector(rect(-96, 560, 0, 624), ceil=96, light=160, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", color=VIOLA)
+over((0, 560), (0, 624), "LA")
+over((-96, 560), (-96, 624), "LA")
+if LOOK:
+    m.line((0, 560), (0, 624), upper=T("TN"), exact=True)                   # its name over it, hall side: TRIO
+hang((-384, 704), (-192, 704), "TP")                                         # the Trio's plate, over the leaves
+hang((-544, 576), (-544, 704), "TC")                                         # a chart of the ring
+# a window from the range's west end, by the firing desk, down onto the bench: a pane at each end, a sill at 32
+m.sector(rect(-448, 704, -384, 816), floor=32, ceil=104, light=176, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+for y, part in ((816, "EX"), (704, "LA")):
+    over((-448, y), (-384, y), part)
+    m.line((-448, y), (-384, y), mid="AJPANE", midboth=True, blocking=True, blockprojectiles=True, blockhitscan=True,
+           exact=True, midscale=(2.0, 128 / 72))
+
 # --- the range, north, behind the steel door the target opens -----------------------
 ajarmap.fitted(m, (-448, 816, 1216, 1072), [
     ((-96, 832, 32, 896), I1.box(48, "OT", "OS")), ((160, 992, 288, 1056), I1.box(64)),
@@ -111,7 +167,9 @@ ajarmap.recess(m, (1216, 912), (1216, 976), (1, 0), 0, far_id(RED), 101, far_col
 ajarmap.watch(m, (992, 816, 1216, 1072), RED)
 ajarmap.emitter(m, -400, 944, 0, EMIT, (-448, 1008), (-448, 1040), tex="AJLBF", foot=True)
 frame((-320, 816), (-256, 816), (0, -1), 105, STEEL)                         # somewhere to put a door down: five doors, and hands for one
-hang((-448, 832), (-448, 960), "CP")                                         # the desk it is fired from
+hang((-448, 832), (-448, 960), "CR")                                         # the desk it is fired from, RETURN on it
+# RETURN: behind the lamp, on the beam's line (y 944, 40 up), where the beam comes home round the ring
+ajarmap.target(m, -430, 944, 5, beam=True, z=30, back=True)
 hang((-256, 816), (-192, 816), "WS")
 hang((320, 1072), (384, 1072), "WS")
 hang((192, 816), (256, 816), "R1")                                           # the range's marks
@@ -154,6 +212,19 @@ named((608, 1408), (672, 1408), (0, 1), "CK", "LENS STORE")
 ajarmap.target(m, 878, 1248, 3, beam=True, z=30)
 hang((384, 1552), (384, 1680), "CI")
 hang((896, 1552), (896, 1680), "LS")                                         # racks of lenses
+# the strongroom, north of the store: a steel door RETURN opens, and a barred opening (shots and sight, no walking)
+# down the store's middle aisle, from its way in, onto VIOLET
+m.sector(rect(*STRONG), ceil=128, light=150, color=tint(STEEL), **dress(wall="EV", ftex="FE", ctex="KE"))
+ajarmap.steel(m, (800, 1744), (864, 1744), (0, 1), 0, 5)
+m.line((800, 1744), (864, 1744), id=316)
+over((800, 1744), (864, 1744), "AR")
+over((800, 1760), (864, 1760), "EV")
+if LOOK:
+    m.line((800, 1744), (864, 1744), upper=T("VD"), exact=True)             # STRONGROOM; on the door, OPENS ON RETURN
+m.sector(rect(608, 1744, 672, 1760), ceil=96, light=150, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+over((608, 1744), (672, 1744), "AR")
+over((608, 1760), (672, 1760), "EV")
+m.line((608, 1744), (672, 1744), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)
 
 # --- the door with locks 1 and 2, and beyond it the night room ----------------------
 EV = dict(ceil=160, light=150, color=tint(STEEL), **dress(wall="EV", ftex="FE", ctex="KE"))
@@ -173,22 +244,23 @@ ajarmap.door(m, GREEN, 40, 440, angle=0)
 ajarmap.pair(m, TEAL, (40, 520, 0), (728, 520, 180))
 ajarmap.door(m, RED, -300, 850, angle=270)
 ajarmap.door(m, BLUE, -200, 1040, angle=90)
-ajarmap.door(m, VIOLET, 850, 1700, angle=180)
+ajarmap.door(m, VIOLET, 640, 1864, angle=270)                                 # in the strongroom, seen through its bars
+ajarmap.trio(m, (-352, 684, 270), (-288, 684, 270), (-224, 684, 270))           # the BLACK trio, I, II, III, under its plate
 ajarmap.key(m, 1, 1170, 850)
 ajarmap.key(m, 2, -340, 1130)
 
 # --- things: the optics hall ---------------------------------------------------------
-m.thing(384, 48, 1, angle=90)
+m.thing(528, 112, 1, angle=90)                                               # (off the line between 103 and 109)
 m.thing(384, 120, 2001)                                                     # shotgun
 things(2008, (330, 120), (438, 120))
 m.thing(608, 152, 2002)                                                     # chaingun, by the tall bench
 things(2048, (700, 40))
 things(2011, (40, 40), (90, 40))
 things(2012, (700, 600))
-things(2049, (40, 600))
-things(ZOMBIE, (300, 250), (470, 250), (384, 400), angle=270)
+things(2049, (40, 380))                                                     # (off the way to the ring bench)
+things(ZOMBIE, (300, 250), (470, 250), (424, 400), angle=270)
 things(SERGEANT, (270, 410), (500, 410), (680, 420), angle=270)              # by the benches, not on them: they could not get down
-things(IMP, (120, 300), (650, 300), (250, 580), (520, 580), (384, 560), angle=270)
+things(IMP, (120, 300), (650, 300), (250, 580), (520, 580), (440, 592), angle=270)
 things(DEMON, (200, 380), (560, 380), angle=270)
 
 # --- the darkroom: dark, and the super shotgun ------------------------------------------
@@ -247,7 +319,7 @@ m.thing(820, 1700, KNIGHT, angle=180)
 ajarmap.ambush(m, 10 + GREEN, IMP, (300, 60), (470, 60), angle=90)
 ajarmap.ambush(m, 10 + GREEN, SERGEANT, (120, 200), (700, 200), angle=0, after=3)
 # a leaf, taken: the hall, and the darkroom's way
-ajarmap.ambush(m, 10 + TEAL, DEMON, (384, 320), (340, 540), (430, 540), angle=90)
+ajarmap.ambush(m, 10 + TEAL, DEMON, (296, 320), (340, 540), (430, 540), angle=90)
 ajarmap.ambush(m, 10 + TEAL, REVENANT, (60, 100), (700, 240), angle=0, after=4)
 # RED, taken: the range, behind you
 ajarmap.ambush(m, 10 + RED, IMP, (-400, 880), (-400, 1000), (-250, 944), angle=0)
@@ -264,7 +336,7 @@ ajarmap.ambush(m, 10 + VIOLET, SPECTRE, (640, 1300), (520, 1150), angle=90, afte
 m.thing(944, 128, BARON, angle=180)                                         # before the night room
 
 # --- more of them, and what it takes: a little over MAP12 ---------------------------------------
-things(IMP, (60, 600), (700, 120), angle=270)                               # the hall
+things(IMP, (200, 612), (700, 120), angle=270)                              # the hall
 things(SERGEANT, (-300, 1000), (480, 860), angle=180)                       # the range
 things(IMP, (-380, 944), (40, 1000), angle=180)
 things(DEMON, (500, 1480), (780, 1480), angle=270)                          # the store
@@ -276,11 +348,46 @@ things(2012, (384, 300), (60, 250), (-400, 220), (-150, 1000), (540, 840), (1190
 m.thing(-330, 1112, 2013)                                                   # a soul sphere, in GREEN's cell
 things(8, (1120, 1000))                                                     # a backpack beyond the pit: seen from the range, got by RED
 
+# --- the ring bench (2026-12-10): a few from the start; the first leaf taken, the bench and the hall behind him -------
+things(IMP, (-480, 600), (-140, 440), angle=0)
+things(DEMON, (-300, 580), angle=0)
+things(SERGEANT, (-420, 650), angle=0)
+ajarmap.ambush(m, ajarmap.TRIO_TAKEN, IMP, (-500, 660), (-150, 560), angle=0)
+ajarmap.ambush(m, ajarmap.TRIO_TAKEN, SPECTRE, (-440, 560), angle=0)
+ajarmap.ambush(m, ajarmap.TRIO_TAKEN, SERGEANT, (100, 600), (240, 610), angle=180, after=3)
+ajarmap.ambush(m, ajarmap.TRIO_TAKEN, CHAINGUNNER, (120, 160), angle=180, after=3)
+ajarmap.ambush(m, ajarmap.TRIO_TAKEN, IMP, (660, 580), angle=180, after=3)
+things(2008, (-200, 600))
+things(2007, (60, 620))
+things(2012, (-140, 600))                                                    # by the lab bench
+# the strongroom: VIOLET, and a little for the way back
+things(2046, (840, 1860))
+things(2012, (720, 1860))
+
+# nothing that blocks a beam stands on its two new lines: no monster's start, no ambush spot (furniture: above)
+RADIUS = {ZOMBIE: 20, SERGEANT: 20, IMP: 20, DEMON: 30, SPECTRE: 30, CHAINGUNNER: 20, KNIGHT: 24, BARON: 24,
+          REVENANT: 20, SOUL: 16, CACO: 31, MANCUBUS: 48}
+for t in m.things:
+    kind = t["args"][1] if t["type"] == ajarmap.AMBUSH_T else t["type"]
+    if kind not in RADIUS:
+        continue
+    for (x1, y1, x2, y2), what in BENCH_LINES:
+        r = RADIUS[kind] + 8
+        across = x2 - x1 < y2 - y1                 # the line runs north and south
+        mid = (x1 + x2) / 2 if across else (y1 + y2) / 2
+        if x1 - r < t["x"] < x2 + r and y1 - r < t["y"] < y2 + r:
+            assert abs((t["x"] if across else t["y"]) - mid) >= r, f"a monster ({kind}) at {t['x']}, {t['y']} on the line {what}"
+
 LEAF_A, LEAF_B = ajarmap.LEAVES[TEAL]
+I, II, III = LV = tuple(trio_key(1, i) for i in (1, 2, 3))
 FACING = ((101, 102), (102, 101))
+NOT_LEAVES = (RED, GREEN, BLUE, VIOLET, LEAF_A, LEAF_B)                     # what a plain frame takes: every door but the Trio's
 PUZZLE = dict(
-    start="hall", goal="exit", names=ajarmap.NAMES, complete=True, home_frame=ajarmap.HOME,
+    start="hall", goal="exit", names={**ajarmap.NAMES, **ajarmap.trio_names(1)}, complete=True, home_frame=ajarmap.HOME,
+    trio_rule="next",
     walk=[("hall", "dark"), ("dark", "hall"),
+          ("hall", "ring"), ("ring", "hall"),                               # the way to the ring bench
+          ("store", "strong", "e"), ("strong", "store", "e"),               # the strongroom's steel door, which RETURN opens
           ("hall", "range", "a"), ("range", "hall", "a"),                   # the steel door the target opens
           ("far", "range"),                                                 # the pit, and its steps
           ("range", "cellA", "b"), ("cellA", "range", "b"),                 # the steel doors the sensor opens
@@ -288,14 +395,18 @@ PUZZLE = dict(
           ("cellB", "store", "c"), ("store", "cellB", "c"),                 # the steel door the cell's own sensor opens
           ("hall", "night", "12d"), ("night", "hall", "d")],                # locks 1 and 2, and the steel door VIOLET's target opens
     keys={"1": "far", "2": "cellA"},
-    frames={101: "hall", 102: "hall", 103: "hall", 104: "dark", 105: "range", ajarmap.HOME: "night"},
-    only={ajarmap.HOME: VIOLET, 104: (LEAF_A, LEAF_B)},
+    frames={101: "hall", 102: "hall", 103: "hall", 104: "dark", 105: "range", ajarmap.HOME: "night",
+            106: "ring", 107: "ring", 109: "hall"},
+    only={ajarmap.HOME: VIOLET, 104: (LEAF_A, LEAF_B),
+          109: (I,), 106: (II, III), 107: (II, III),                        # the black frames
+          **{f: NOT_LEAVES for f in (101, 102, 103, 105)}},
     doors={
         RED: dict(home="far", lean="range"),
         GREEN: dict(home="cellA", lean="hall", barred=True),
         BLUE: dict(home="cellB", lean="range", barred=True),
-        VIOLET: dict(home="night", lean="store"),
+        VIOLET: dict(home="night", lean="strong"),
         **ajarmap.leaves(TEAL, "hall", "hall"),
+        **ajarmap.trio_leaves(1, "ring", "ring", "ring"),
     },
     sights={
         "a": dict(through=GREEN, say="shoot the target through GREEN"),
@@ -304,6 +415,8 @@ PUZZLE = dict(
         "c": dict(at="range", say="fire the emitter: the beam is on the sensor in BLUE's cell",
                   lines=[{RED: (r,), BLUE: (f,)} for r, f in FACING]),
         "d": dict(through=VIOLET, say="shoot the target in the night room through VIOLET"),
+        "e": dict(at="range", say="fire the emitter: the beam goes round the ring and comes home onto RETURN",
+                  lines=[{RED: (103,), I: (109,), II: (106, 107), III: (106, 107)}]),
     },
 )
 I1.m = _theirs

@@ -65,6 +65,8 @@
 //    (ajarmap.route_board; BoardTick).
 //  * A blank door (args[1] 14, 15 or 17, blank.zs; the blank door lab): no far side (args[0] 0) until first put to an
 //    empty plain frame, which is its far side from then on, for good; or to a fitter's pattern (fitter.zs).
+//  * AjarFrame args[4] 19: a site frame (site.zs; ajarmap.site): no room behind it; an uncut blank hung there is a
+//    Stray door from then on, nothing else hangs there.
 //  * AjarFrame args[4] 12: a bay (fitter.zs; ajarmap.bay): no door but the colour door of args[1] (a blank painted
 //    that colour at a pattern included; 0: a blank cut at a plain pattern) and the level's way-out door.
 //  * A Trio (args[1] 18, BLACK; trio.zs; the Trio lab): three leaves I, II, III with no far side of their own. In the
@@ -355,6 +357,7 @@ class AjarHandler : EventHandler
 		else tex = TexMan.CheckForTexture(AjarDecorAfter25.Blank(fromLine, AjarHinge.RowBlank(fromLine, blankTex)), TexMan.Type_Any);     // (MAP25's AFTER: after25look.zs; MAP27's row on the eve: hinge.zs)
 		l.sidedef[0].SetTexture(Side.mid, tex);
 		if (!toLine) CratesClear(l);      // a crate in the doorway is not left in the wall (belt.zs)
+		if (!toLine) AjarSite.Bare(self, fromLine, l);     // a site frame, empty: open ground, no wall (site.zs)
 	}
 
 	Line FindLine(int id)
@@ -400,6 +403,7 @@ class AjarHandler : EventHandler
 		Actor line = ChainRoom();
 		for (int id = STRAY_ID; id < STRAY_ID + STRAY_PLACES; id++) if (FindLine(id)) ids.Push(id);
 		int places = ids.Size();
+		if (AjarSite.PlacesOnly()) return;     // a level whose pool is its stray places alone (site.zs)
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
 		while (d = AjarDoor(di.Next()))
@@ -579,6 +583,7 @@ class AjarHandler : EventHandler
 	// both in hand (34: keys 3 and 4). 66, MAP20's: a door first hangs in the frame args[4] or in the other brass
 	// frame of its night room (ajarmap.way_pair): a leaf of a Pair, not any door (PairLeafIn). 67 and 68 MAP25's
 	// (below). 69, MAP29's turn: the morning has come and the clocked door hangs in door 4 (map29.zs, CompanyDue).
+	// 70, MAP13: a leaf of the Trio first taken, any of the three (ajarmap.TRIO_TAKEN; a leaf's colour is past 10 + 11).
 	// args[3], if set: it holds back until the player is
 	// within that distance of it and in sight of it. args[1]
 	// is the monster's Doom editor number. It comes in a flash where the thing stands, a moment
@@ -674,6 +679,10 @@ class AjarHandler : EventHandler
 				else if (g == 69)                               // MAP29: the turn, its company out of door 4 (map29.zs)
 				{
 					if (!Map29.CompanyDue()) continue;
+				}
+				else if (g == 70)                               // MAP13: a leaf of the Trio first taken, any of the three (trio.zs)
+				{
+					if (!(carried && AjarTrio.IsTrio(carried))) continue;
 				}
 				else if (g == 50)                               // MAP18: the first lap a pulse has made (clock.zs)
 				{
@@ -1300,6 +1309,7 @@ class AjarHandler : EventHandler
 
 	void UseFrame(AjarFrame f, Actor user)
 	{
+		if (AjarSite.Uses(self, f, user)) return;      // a site frame: a blank is a Stray door there, nothing else hangs (site.zs)
 		if (AjarBlank.Uses(self, f, user)) return;     // an uncut blank door in the hand: cut at f, or refused (blank.zs)
 		if (AjarFitter.Refuses(self, f)) return;       // a bay: a door it is not fitted for (fitter.zs)
 		if (f.door && (f.door.IsOld() || f.door.rusted))
@@ -1802,6 +1812,8 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP12" && mode == 1) GoingUpScript(mo, t);
 		else if (level.mapname ~== "MAP12" && mode == 2) StoreHoleScript(mo, t);
 		else if (level.mapname ~== "MAP13" && mode == 1) SightUnseenScript(mo, t);
+		else if (level.mapname ~== "MAP13" && mode == 2) SightUnseenViews2(mo, t);       // the views, the ring's among them (map13test.zs)
+		else if (level.mapname ~== "MAP13" && mode == 3) SightUnseenRing(mo, t);         // the ring's cases (map13test.zs)
 		else if (level.mapname ~== "MAP14" && mode == 1) OnTheLevelScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 1) OnReflectionScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 3) OnReflectionSecret(mo, t);

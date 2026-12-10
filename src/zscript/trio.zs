@@ -24,6 +24,8 @@
 //       target's); AjarSense.Look, when no door shows the player, takes a Way by up to three links, one way each
 //       (only a monster that has been awake: a Way is no sight, and wakes nothing), and on a map with a Trio a player seen straight but on another floor (more than 24 apart) is not walked at
 //       straight while such a way exists (as MAP16's dogged barons).
+//   T7  Black frames (MAP13's ring; ajarmap.black_frame): a frame with args[4] BLACK_FRAME takes only the leaves whose
+//       bits its args[1] has, nothing else; on a map with one a leaf hangs in no other frame (BlackRefuses, from Refuses).
 // The hooks in ajar.zs (one line each): AjarDoor.BackTex, Label, Show, Shut; AjarHandler.StrayPool, Hang, Unhang,
 // SayHung, UseFrame (Refuses), TakeLeaning (First), WorldLoaded (LoadAll, the rule), WorldTick (Unstick), the test dispatcher and the
 // autotest's clearing of monsters (stand down for TRIO), the status bar (Back); enemies.zs: DoorImage, the thief,
@@ -257,11 +259,52 @@ class AjarTrio play
 		while (t = Actor(it.Next())) if (t.health > 0) return true;
 		return false;
 	}
-	// AjarHandler.UseFrame: a leaf in the hand, and f would take it (hung, or swapped in). True: refused here.
+	// AjarHandler.UseFrame: a door in the hand, and f would take it (hung, or swapped in). True: refused here.
 	static bool Refuses(AjarHandler h, AjarFrame f, Actor user)
 	{
-		if (!WillNot(h, h.carried)) return false;
-		h.Say(WILL_NOT);
+		if (WillNot(h, h.carried))
+		{
+			h.Say(WILL_NOT);
+			return true;
+		}
+		return BlackRefuses(h, f);
+	}
+
+	// --- black frames (T7; MAP13's ring, ajarmap.black_frame) ------------------------------------------------------
+	// A black frame (AjarFrame args[4] BLACK_FRAME) takes only the leaves whose bits its args[1] has (bit i: leaf i),
+	// and no other door. On a map that has a black frame, a leaf hangs in no other frame (the lab TRIO has none: there
+	// a leaf hangs in any plain frame, T4). Refused in the door's own voice, as a Pair's booth and a brass frame are.
+	const BLACK_FRAME = 18;
+	clearscope static bool IsBlackFrame(AjarFrame f) { return f && f.args[4] == BLACK_FRAME; }
+	static bool AnyBlackFrame()
+	{
+		let it = ThinkerIterator.Create("AjarFrame");
+		AjarFrame f;
+		while (f = AjarFrame(it.Next())) if (IsBlackFrame(f)) return true;
+		return false;
+	}
+	clearscope static bool BlackTakes(AjarFrame f, AjarDoor d) { return IsBlackFrame(f) && IsTrio(d) && (f.args[1] & (1 << d.trioIdx)) != 0; }
+	// "BLACK I", "BLACK II or III", "BLACK I, II or III"
+	clearscope static string BlackTakesWords(AjarFrame f)
+	{
+		Array<string> n;
+		for (int i = 1; i <= 3; i++) if (f.args[1] & (1 << i)) n.Push(Numeral(i));
+		string s = "BLACK ";
+		for (int k = 0; k < n.Size(); k++) s = s .. (k == 0 ? "" : k == n.Size() - 1 ? " or " : ", ") .. n[k];
+		return s;
+	}
+	static bool BlackRefuses(AjarHandler h, AjarFrame f)
+	{
+		AjarDoor d = h.carried;
+		if (!d) return false;
+		if (IsBlackFrame(f))
+		{
+			if (BlackTakes(f, d)) return false;
+			h.Say("This frame takes " .. BlackTakesWords(f) .. " only.");
+			return true;
+		}
+		if (!IsTrio(d) || !AnyBlackFrame()) return false;
+		h.Say("A BLACK leaf hangs only in a black frame here.");
 		return true;
 	}
 

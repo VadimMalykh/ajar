@@ -1184,7 +1184,8 @@ DoomEdNums
 
 // The fitter's lab (tools/map_fitter.py; src/zscript/fitter.zs the rules, fittertest.zs the tests; MAP29's skeleton):
 // the fitter's patterns, where a blank is cut and nothing hangs; bays, frames fitted for one door; BLANK III; the
-// fitters' rack of door stands. MAP=FITTER ./run.sh; MAP=FITTER MODE=n tools/smoke.sh.
+// fitters' rack of door stands; the building site, where a blank hung in a frame with no room behind it is a Stray door
+// (site.zs), BLANK IV. MAP=FITTER ./run.sh; MAP=FITTER MODE=n tools/smoke.sh.
 map FITTER "Ajar: the fitter's lab"
 {
 	next = "FITTER"
@@ -1200,6 +1201,7 @@ DoomEdNums
 {
 	20560 = AjarPattern               // the fitter's lab (fitter.zs): a fitter's pattern (ajarmap.pattern)
 	20561 = AjarFitterStand           // ... a door stand of the fitters' rack (ajarmap.stand)
+	20562 = AjarStrayPlacesOnly       // ... the building site (site.zs): the level's Stray pool is its stray places alone (ajarmap.places_only)
 }
 
 // The night lab (tools/map_night.py; src/zscript/night.zs the rules, nighttest.zs the tests; PLAN.md, "The night lab"):

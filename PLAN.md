@@ -50,18 +50,26 @@ by itself, the solver taught it), then a design to him, then a new version of it
 that map, in a part added for it where that keeps the old proof whole.
 
 **The return wall and the Trio: where they stand** (2026-12-10, the session after Vadim's "Let's continue by our
-owed plan with it's Trio and Return wall parts"). Both labs are built, in main and played by him; neither map is
-touched yet.
-- *The Trio (MAP13)*: the design ("The Trio in MAP13: the ring bench", at the end) is **agreed** (Vadim,
-  2026-12-10: "yes build as designed, I'll check", and "Let me build ring myself, otherwise what's the point?": all
-  three leaves loose). **MAP13's new version is being built** (task `map13-trio`, a worker on Opus). **Next:** its
-  pictures and numbers read by the session, the merge, his play; with it the sound through a leaf, the BLACK
-  leaves' look and the plate's words, which he has not spoken of.
-- *The return wall (MAP11)*: his "continue ... Return wall parts" was taken as the yes to the booth's trial
-  (Claude's reading, said to him; not contradicted). **The trial is built** as its own lab map BOOTH (task
-  `uturn-booth`; "The control booth trial", at the end): the geometry works, the glass had to be made to stop a
-  claw, the hall was stepped so that nothing parks in sight and out of reach. **Next:** his play of it
-  (`MAP=BOOTH ./run.sh`), then MAP11's new version shaped by what the trial found.
+owed plan with it's Trio and Return wall parts"). Both labs are built, in main and played by him.
+- *The Trio (MAP13)*: built as agreed (all three leaves loose; "MAP13: the Trio's ring", at the end), merged
+  2026-12-10 and **played by him** (Vadim, 2026-12-10: "I've tried map13 and it looks great"). Not spoken of
+  by him: the sound through a leaf, the BLACK leaves' look, the plates' words (taken as they are until he says).
+- ***Owed: the Trio met earlier, in a simpler puzzle*** (Vadim, 2026-12-10, after playing MAP13: "The only consert
+  is we use Trio for the first time there, and it's already in a quite of involving puzzle (and it's a first map
+  working with beams also). Could we introduce Trio itself in some earlier map, in simpler kind of puzzle, so the
+  player a little bit familiar with them and have basic understanding how they're working? Just add this to owed
+  plans, don't do it right now."). Nothing designed, no map chosen. What a design has to settle (Claude's notes,
+  not agreed): which map (the Trio is the Pair with a third leaf, and the Pair is learnt in MAP11, so MAP11 or
+  MAP12; MAP12 has the lift, and solve.py refuses a Trio beside a lift, times, a thief or a nailer, so MAP12 would
+  need the solver taught or the Trio's part kept out of the lift's model); what the first meeting teaches and
+  nothing more (two leaves hung are a Pair, the third makes a ring one way: walked, with no beam); that MAP13's
+  bench then stands as the second use and its plate and chart may say less. A design to him first, as for the
+  others. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP12, a fitters' test bay sealed for doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions).
+- *The return wall (MAP11)*: the booth's trial (lab map BOOTH; "The control booth trial", at the end) is built,
+  merged and **played by him** (Vadim, 2026-12-10: "yes, checked and it's wokring"; he said nothing against the
+  fight, the targets' size or the arch-vile, and was not asked again). **MAP11's new version is being built**
+  (task `map11-booth`, a worker on Opus; the plan: "The return wall in MAP11: the control booth", at the end, its
+  last part). **Next:** its pictures and numbers read by the session, the merge, his play.
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
@@ -148,6 +156,7 @@ touched yet.
     they needed: the proof with the blank and without each old door, not only without the blank.
   - The lab's two blanks are chalked I and II and MAP08's is plain BLANK with the I still on its leaf: a map with
     one blank keeps MAP08's; a map with two has the lab's names.
+  - **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP10 and MAP18 as above, MAP17 the third candidate.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -162,6 +171,8 @@ touched yet.
   doors; hung in its frame 110, its hatch looks at the bolt. Its design ("MAP09: the hatch door's part (design,
   2026-12-09)") was told to him and not answered. His to judge, played: the store and the counter, the pane, the
   imps through the hatch, the words.
+  **Played by him** (Vadim, 2026-12-11, asked of the lab HATCH and of the fuse store in the map: "map09 played - all
+  good"). **MAP09 owes nothing.** He named the map and not the lab; the lab is taken as needing no play of its own.
 - **B: MAP11 or MAP12: the return wall.** A Pair in two frames side by side: what goes in by one leaf comes out of
   the other heading back. No new door; a lab's point on the Pair (a rocket, a charging monster, the player's own
   shot, what he sees of himself), then a fight that needs it. Which of the two maps is the design's.
@@ -196,7 +207,8 @@ touched yet.
   be built as a second room of the lab for him to try: not answered by 2026-12-10's end of session; then (Vadim,
   2026-12-10: "Let's continue by our owed plan with it's Trio and Return wall parts") taken as yes, and **the trial
   is being built as the lab map BOOTH** (task `uturn-booth`; "The control booth trial", at the end, once it is
-  merged). **Owed still:** the trial's findings read, his play of it; then MAP11's new version.
+  merged). The trial is merged and **he played it** (Vadim, 2026-12-10: "yes, checked and it's wokring").
+  **MAP11's new version is being built** (task `map11-booth`). **Owed still:** its merge and his play.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
   (below).
@@ -222,8 +234,9 @@ touched yet.
   bench", at the end; Vadim: "yes build as designed", and for the leaves: "Let me build ring myself, otherwise
   what's the point?"): three loose BLACK leaves, two hung face to face on a bench and the third facing RED's frame
   close a ring, and the emitter's beam goes round it and comes back to the lamp, where a second sensor opens the
-  strongroom VIOLET leans in. **Being built** (task `map13-trio`). **Owed still:** the merge and his play; and
-  the sound, the BLACK leaves and the words, which he has not spoken of.
+  strongroom VIOLET leans in. **Built and played by him** ("MAP13: the Trio's ring", at the end; Vadim,
+  2026-12-10: "it looks great"). **Owed still:** the Trio met in an earlier map in a simpler puzzle (his ask of
+  the same day; above, "the Trio met earlier").
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
@@ -233,7 +246,7 @@ touched yet.
   before the wide doors it would be an ordinary 64 door with the same rule, which is a second form to build and to
   teach the solver; maps 8, 9, 11 or 12 and 13 are already given a new door each, so one of the others. As with the
   four above: a design to him first, then a new version of that map, the door needed once, in a part added for it.
-  MAP27 then meets it as a thing known, and needs no line of text for it.
+  MAP27 then meets it as a thing known, and needs no line of text for it. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP14, on the fitters' bench, perhaps in MAP27's store.
 
 ### All maps from 17 on
 
@@ -241,6 +254,8 @@ touched yet.
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
+- Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
+  eventually, if any issues will report separately". Nothing to do for them until he does.
 
 ### MAP17 "Made to Order"
 
@@ -480,15 +495,19 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
-- **A: Vadim's second play notes of 2026-12-08 (a Google Doc, three notes with screenshots): mended, not seen by
-  him yet.** "MAP27: Vadim's second play notes of 2026-12-08", at the end: the mastermind's remains in the pocket
+- **Vadim, 2026-12-11: "map27 - ok"**, asked of the mends of both play notes of 2026-12-08 and of the secret way's
+  clues together. Taken as: the mends and the clues are seen and stand. He named none of the things below that are
+  marked "still owed", "his to say" or "offered": they stay as they are, his to ask for.
+- **A: Vadim's second play notes of 2026-12-08 (a Google Doc, three notes with screenshots): mended; seen by him
+  2026-12-11 ("map27 - ok").** "MAP27: Vadim's second play notes of 2026-12-08", at the end: the mastermind's remains in the pocket
   AFTER old, not fresh; id's block 25 in the canteen inert on the eve, a plain pier (the HOIST of the first notes
   is gone); the night room's door's old self in doorway 1 AFTER opens and shuts as a Doom door from both sides.
   **Still owed of it:** from the night room the door moves a step each tic (the script moves it: it may look less
   smooth than from the yard; his to say if it shows); the Flip's GREEN side seen from the store, while doorway 1
   is a live Doom door, is still a picture that goes at 56 open; offered to him, not built: old remains in the hall
   AFTER when the mastermind is killed on the eve (now nothing of it is left there).
-- **A: Vadim's play notes of 2026-12-08 (a Google Doc, nine notes with screenshots): mended, not seen by him yet.**
+- **A: Vadim's play notes of 2026-12-08 (a Google Doc, nine notes with screenshots): mended; seen by him 2026-12-11
+  ("map27 - ok").**
   "MAP27: Vadim's play notes of 2026-12-08", at the end: the pit pads' flat whole; id's three lifts inert on the eve;
   a line before the tenant is killed ("It has the hall to itself. / Ten years of this and it will have a wall
   down.", a first wording, his to change) and the clue lines held five seconds; the fire point, the boiler house's
@@ -1072,7 +1091,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    blank door lab", at the end; MAP08's new version built 2026-12-07: "MAP08: the blank door in the fitting shop", at
    the end), since MAP29's design waits on
    it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
-   built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; not played), the return wall (MAP11 or MAP12; its lab built
+   built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; played 2026-12-11: "all good"), the return wall (MAP11 or MAP12; its lab built
    2026-12-09: "The return wall lab", at the end; played 2026-12-10: "works"; the design proposed, not answered), the Trio (MAP13; its lab
    built 2026-12-09 with both rules: "The Trio lab", at the end; the rule chosen 2026-12-09: B, the next that hangs; the lab
    B alone and played 2026-12-10: "working now"; MAP13's part not designed). No place among 1 to 8 yet:
@@ -51826,7 +51845,7 @@ clocked door only, at both times, as the PORTERS bay does.** So "YELLOW can also
 (the depot's first and second versions) is no longer true; YELLOW in 106 NOW still opens the choked recess. The
 plain bay is kept in the model as a named variant (`fitbay_plain`, S7) that prints the failing path.
 
-## The return wall in MAP11: the control booth (design, 2026-12-10; proposed to Vadim, not agreed)
+## The return wall in MAP11: the control booth (design, 2026-12-10; tried in the lab BOOTH and played by him the same day)
 
 Owed, "New doors in maps 8 to 13", B: the return wall, "then a fight that needs it". Claude's (Fable's) design after
 the lab and after his play of it (Vadim, 2026-12-10: "Return wall - works."). Nothing of it is built or tried.
@@ -51870,6 +51889,31 @@ take; whether it is a fight or a turkey shoot.
 dodging); a glass cell round one of the two frames with a monster in it (that is a Pair into a sealed room, MAP11's
 rope again, not the half-turn); a target behind a pane as a secret only (the lab's booth: true to the wall, and no
 fight); a leap out of the second leaf across a gap (the half-turn keeps his speed; a traversal, not a fight).
+
+**MAP11's new version, as planned** (2026-12-10, the session, after his play of the trial: "yes, checked and it's
+wokring"; task `map11-booth`; what is built gets its own section, "MAP11: the control booth"). The trial's hall is
+taken over as it stands, not designed again:
+
+- **The shape**: BOOTH's hall proper, track, booth, slit, rail, machine and pair with every measure kept, moved by
+  (+400, +1680): the test wall at y 2704, the booth x 352..448, y 2352..2448, the machine behind it down to y 2000,
+  the hall stepped (north part x 224..576, south part x 176..624 from y 1680). The door with locks 1 and 2 stays
+  where it is (x 480..544 in the south wall) and opens into the south part. The pens west of the south part
+  behind a shutter along its whole depth; the arch-vile's closet east; the old hall's platforms, its desk picture
+  and its 15 monsters go (they are the company now).
+- **The night room moves** north-west of the hall, behind **a steel gate with no handle that opens when the whole
+  company is dead**. So the fight stands between VIOLET and the way out. The door puzzle's model does not change
+  (a fight is never counted; the ORANGE pair is never in his hands): the proof's line is to stay 122,867 states, 0
+  stuck, 10 door actions.
+- **Against the model, to be shown by tests**: VIOLET hung in the archive before the fight leads into the night
+  room with the gate shut, and he walks back through VIOLET (not stuck); nobody gets onto the track. The company
+  is kept in the hall while the booth is sealed (the way in held shut from HALL LIVE until RELEASE or the hall
+  is clear).
+- **Told by the level**: a board by the levers, "TEST SEQUENCE / 1 HALL LIVE / 2 HALL CLEAR: NIGHT ROOM OPENS";
+  the gate's plate "NIGHT ROOM" and its words on USE.
+- **By skill**: "Resident" and above the trial's 24 and the arch-vile; "Just visiting" about 13 and none.
+- **To find before the dressing**: parking cells in MAP11's hall with its door recess, the pens on the west and
+  the gate's mouth; that the company comes round into view from the west; why the trial's bot twice stopped
+  firing at a last cacodemon.
 
 ## MAP33: the wrecks and the scorched walls (built 2026-12-10)
 
@@ -53788,6 +53832,580 @@ what comes back near the pier comes in by it (his own rocket, 82 to 114; once a 
 them in. **His to judge, played:** whether it is a fight or a turkey shoot (the bot: rockets 33 to 38 s, plasma 44
 to 60 s, the shotgun 138 to 206 s for the 25 and those raised), the size of the targets in the leaves, the
 arch-vile through the glass, a cacodemon the bot twice could not hit when it was the last one.
+
+## MAP13: the Trio's ring (built 2026-12-10)
+
+Branch `map13-trio`, built by a worker (Opus) from the design agreed with Vadim ("The Trio in MAP13: the ring
+bench", above; the agreed form in "Owed"). **Headless only, not played by him.**
+
+### What and where
+
+- **The ring bench** (`RING`, x -544..-96, y 416..704), west of the optics hall, joined to it by a passage in the
+  hall's west wall (y 560..624). MAP11's lab look, with a tint of its own (`VIOLA`, a little violet). Its two black
+  frames face each other across it on the line y 496: **106** in the west wall, **107** in the east wall, 448
+  apart. On the line nothing stands (asserted): an optical bench in the south-west corner (x -544..-416, y
+  416..456) and a lab bench in the north-east corner (x -176..-112, y 640..704), both 48 high and off the line.
+  The three BLACK leaves **I, II, III** lean against the north wall (x -352, -288, -224), under the Trio's plate
+  ("THE TRIO: EACH LEAF OPENS ONTO THE NEXT THAT HANGS", drawn black for the look); the ring's chart ("RING") on
+  the west wall. Over the passage's mouth on the hall side a small plate "TRIO".
+- **Frame 109** in the hall's south wall (x 352..416), facing north, opposite 103 across the hall. The player's
+  start moved off that line to (528, 112).
+- **Black frames** (`ajarmap.black_frame`, a frame's args[4] 18 and args[1] the leaves it takes as bits; trio.zs
+  T7): dark trim (`AJ3FT`, `AJ3FF`, gfx_trio.py) and a numeral plate over each ("I" over 109, "II·III" over 106 and
+  107). 109 takes leaf I only; 106 and 107 take II and III only; no other door hangs in a black frame, and on a map
+  with a black frame a BLACK leaf hangs in no other frame. The TRIO lab has none and is unchanged. The words, in the
+  door's voice: **"This frame takes BLACK I only."**, **"This frame takes BLACK II or III only."**, **"A BLACK leaf
+  hangs only in a black frame here."**
+- **The ring**: RED in 103, I in 109, II and III in 106/107 (either way round). The emitter's beam: lamp, RED's
+  far side, out of 103, across the hall into I (109), out of 106 (or 107), across the bench, into the other, out of
+  109, across the hall into 103, out of RED's far side, back west down the range over the lamp onto **RETURN**.
+- **RETURN**: a second beam sensor (`ajarmap.target(..., beam=True, back=True)`, args[4] 1) on the range's west wall
+  behind the lamp (-430, 944), z 30; the desk's picture there redrawn with a plate "RETURN" and an arrow down to it
+  (`CR`). Set off it says **"The beam has come home. / The strongroom opens."** and opens tag 5.
+- **The strongroom** (x 576..880, y 1760..1888), north of the lens store: steel door (x 800..864, tag 5, line 316)
+  with "STRONGROOM" over it and "OPENS ON / RETURN" on it (`VD`); a barred opening (x 608..672, the night room's
+  grille) through which VIOLET is seen leaning inside (640, 1864). No key 3; the way out keeps locks 1 and 2.
+- **The window**: a pane from the range's west end (south wall, x -448..-384) into the bench room, sill 32, top
+  104: the beam is seen crossing the bench from beside the firing desk. Frame 105 and the desk are not moved.
+- **Fights**: 4 monsters on the bench at the start (2 imps, a demon, a sergeant); the first BLACK leaf taken
+  (a new ambush cause, `ajarmap.TRIO_TAKEN` 70: any leaf of the Trio, AjarHandler.AmbushTick) brings 2 imps and a
+  spectre on the bench and, 3 seconds later, 2 sergeants, a chaingunner and an imp in the hall behind. Ammunition
+  and health beside them (shells, a clip, two medikits; a rocket box and a medikit in the strongroom). Moved off
+  the line 103-109: a shell box (40,600 to 40,380), a zombie (384,400 to 424,400), an imp (384,560 to 440,592),
+  one of TEAL's ambush spots (384,320 to 296,320), an imp out of the passage's mouth (60,600 to 200,612). No
+  monster start and no ambush spot within its radius + 8 of the lines 103-109 and 106-107 (asserted).
+
+Files: `tools/map_institute3.py`, `tools/ajarmap.py` (black_frame, target's `back`, TRIO_TAKEN),
+`tools/gfx_institute2.py` (TP, TC, TN, CR, VD, XA, XB, XC per look), `tools/gfx_trio.py` (AJ3FT, AJ3FF),
+`src/zscript/trio.zs` (T7, BlackRefuses), `src/zscript/optics.zs` (RETURN's words), `src/zscript/ajar.zs` (cause 70,
+two dispatcher lines), `src/zscript/map13.zs` (the walk), `src/zscript/map13test.zs` (new: MODE 2 and 3),
+`tools/smoke_MAP13_1.cfg`, `_2.cfg`, `_3.cfg` (new).
+
+### How to run
+
+`MAP=MAP13 ./run.sh`. Tests (`EXTRA=-nomonsters`): `MAP=MAP13 MODE=1 tools/smoke.sh <dir>` the walk;
+`MODE=2` 27 views; `MODE=3` the ring's cases (TIMEOUT 400 or more).
+
+### The proof
+
+PUZZLE: regions `ring` and `strong`; hall-ring both ways, store-strong both ways on sight "e"; VIOLET leans in
+`strong`; `trio_leaves(1, "ring", "ring", "ring")`, `trio_rule="next"`; frames 106/107 in `ring`, 109 in `hall`;
+`only`: 109 I, 106/107 II and III, 101 102 103 105 every door but the leaves; sight "e" at `range` through
+{RED 103, I 109, II 106|107, III 106|107}. The build's proof line: **"MAP13: solvable in 23 door actions, 1090138 states, 0 stuck", "can be lost for
+good: nothing"** (the model alone, `solve` and `lost` on the PUZZLE: the same, 43 s and 67 s under PyPy).
+Its answer, 23 door actions: GREEN in 101, the target; a TEAL leaf in 104; RED to 103, key 1; II in 106, III in
+107, I in 109; the emitter (RETURN); BLUE in 101, GREEN in 103, RED in 102, the emitter (BLUE's cell); the other
+TEAL leaf in 101, the emitter (darkroom); BLUE in 105; the store, the strongroom, VIOLET; key 2; VIOLET in 101,
+the night room's target; VIOLET into 190.
+
+### Found out first (MODE 3's log, headless)
+
+- **The beam comes home.** Fired at tic 0 (the button; the beam starts at once): crossing 1 at 65 tics, in at
+  103's far side (1220, 944, z 40), out of 103 at (384, 643) heading south; crossing 2 at 92, in at 109 (384, -7),
+  out of 106 at (-544, 496) heading east; crossing 3 at 111, in at 107 (-94, 496), out of 109 at (384, -5)
+  heading north; crossing 4 at 138, in at 103 (384, 645), out of RED's far side at (1218, 944) heading west; past
+  the lamp at 202 (beam at (-382, 944, 40), lamp at (-400, 944, 0), height 16, radius 20); RETURN set off at
+  **204 tics** after the button (5.8 s), beam ended at (-407, 944, 40). II and III the other way round: the same
+  tics, the bench crossed westward. About 5100 units of flight.
+- **Rule N's watch** (AjarShotWatch): it marks the beam as through a door (`crossed` 1) and its firer is the lamp,
+  but the lamp's 16 of height is below the beam's 40: the watch does nothing, the beam passes over the lamp and
+  hits RETURN. The darkroom's and BLUE's cell's sensors stay unset.
+- **Anything in the line stops it**: an imp in the hall at (384, 320) takes it (health 60 to 40; beam ended at
+  (384, 368)); the player at (384, 240) takes it (ended at (384, 268)). Not home either time.
+- **II and III face to face alone** are a Pair: 106 onto 107, 107 onto 106. Walked west into 106 he comes out of
+  107 still walking west ((-180, 496) facing 180); east into 107, out of 106 ((-460, 496) facing 0). Looking into
+  one he sees the room from the other frame, and himself from behind, walking (views 12 to 15).
+- **From the hall into I with the ring whole** (views 16, 17): through 109 he looks out of 106 across the bench
+  into III in 107, and through it out of 109 into the hall again: he sees the hall's north side, RED's red frame,
+  and **himself**, small, from behind, standing at 109. One loop of the ring in one picture.
+
+### Checks (on a package of the branch's base with MAP13's wad, pictures and zscript swapped in, then on the full
+build below)
+
+- MODE 1 walk: **50 checks to `levelExited`, 0 failed** (on main's package the walk had 35 to `levelExited`):
+  the old walk, then RED taken from 101 into 103, GREEN back into 101, onto the bench by walking, II into 106, III
+  into 107, I carried back by walking, into 109 (the links checked), RETURN dark, the emitter, RETURN lit with its
+  words, the strongroom open, the lens store and the strongroom walked into, VIOLET taken; then the old way out
+  (`violetHung` now swaps out RED, not GREEN). Three runs: `-nomonsters`, and twice with monsters (the walk takes
+  them out; the ambushes logged: cause 70 seven times in each run, the same 50 checks passed in each).
+- MODE 3: **29 checks, 0 failed**: as found; by real USE: I refused at 101 and 104 ("hangs only in a black
+  frame"), at 106 ("II or III only"), hangs in 109; II refused at 109 ("BLACK I only") and 103, hangs in 107; RED
+  refused at 109 and 106; GREEN refused at 106 and as a swap at 107, hangs in 103; III swapped for II at 107; II
+  into 106. The Pair II/III and both walks. Not home: RED in 103 and 109 empty (ended at (384, -7), 109's wall);
+  RED in 101 with I in 109 (out of 101 east into the wall at (772, 320)); RED in 103, I in 109, only II on the
+  bench (I and II a Pair: out of 106 into 107's empty wall); the imp; the player. Home: the ring both ways round,
+  RETURN at 204 tics, its words, the strongroom open 60 tics later; the other sensors untouched. The first leaf
+  taken brought the bench's ambush (cause 70 logged).
+- MODE 2: 27 views, all taken (list below). On the full build: MODE 1 50 to `levelExited`, MODE 3 29 of 29, MODE 2
+  27 pictures; OPT MODE 1 6 of 6; END MODE 2 and 3 the same lines as main's package (99 and 4).
+- `mapcheck.py map_institute3`: 6 problems, **the same 6 as on main** (SLOTs in the darkroom's south corners and
+  at the cells' edges, not touched); none new. `thingcheck.py`: 0. `itemcheck.py`: 0.
+- Other maps, `AJARTEST name=result` against main's package (`-nomonsters`): TRIO MODE 2 the same 50 lines; TRIO 3
+  the same results (two lines differ only in where a moving imp stood; `penShotNotBackThrough101=0` on both); TRIO
+  5 the same 11; OPT 1 the same 6; MAP15 1 and MAP11 1 the same checks (their ambusher lines in another order).
+  `tools/trio_solve_check.py`: `trioSolve checks=41 failed=0`.
+- `pkgdiff.py`, the full build (with proofs, `./build.sh` plain into the scratch folder) against a build of the
+  branch's base (03d1613): 5904 entries identical; differ only `maps/MAP13.wad`, `sprites/AJEMA0.png` (the lamp
+  again, not END's A), `zscript.zs`, `zscript/ajar.zs`, `end.zs`, `map13.zs`, `optics.zs`, `trio.zs`; gone END's
+  AJEMB0..D0, new as AJEKA0..D0; new the 26 pictures (TP, TC, TN, CR, VD, XA, XB, XC in three looks; AJ3FT, AJ3FF)
+  and `zscript/map13test.zs`; the classic package identical. Against main's package (20e934d) the
+  same plus what main has gained since (BOOTH, MAP28's depot and hill, lift, night, reach). **The first full build
+  stopped at 3 GB (exit 137)** after MAP13's new proof (1.09 M states, solved in the build's own process) had been
+  kept in `build/proofs.json`; the second, with that proof kept, passed at 3 GB. A build that must solve MAP13
+  afresh may need `BUILD_MEM=5g`.
+
+### Fights (budget.py, skill 3 / skill 1)
+
+Before: 106 monsters, 21260 health, ammunition 49830 (2.34 times), health 645, armour 300. After: **117 monsters,
+22020 health, ammunition 51650 (2.35 times)**, health 695, armour 300 (sh 364, bu 465, ro 48, ce 760). Skill 1: 57
+to 62 monsters, 4.08 to 4.13 times. New: imps 5, demon 1, sergeants 3, spectre 1, chaingunner 1.
+
+### Views (MODE 2)
+
+0-6 the old seven; 7 the bench as found (its leaves, plate, chart, 106); 8 the Trio's plate over I, II, III; 9 the
+ring's chart; 10 109 in the hall, its trim and "I"; 11 106, its trim and "II·III"; 12 II and III face to face, into
+106; 13 into 107; 14, 15 walking into 106 (he sees himself ahead), out of 107; 16, 17 the ring whole from the hall
+into I; 18 RETURN and its plate behind the lamp, dark; 19 the strongroom from the store, shut, VIOLET through the
+bars; 20 the strongroom's steel door, shut, "STRONGROOM", "OPENS ON / RETURN"; 21 the beam crossing the bench, seen through the window; 22 the beam on the
+bench from inside; 23 from the button, the beam coming home; 24 RETURN lit, its words; 25 the steel door open; 26 in the
+strongroom, VIOLET leaning.
+
+### What differs from the brief, and why
+
+- **The desk's picture there is redrawn** (`CR` in place of `CP`): RETURN stands on the desk wall's piece, so the
+  desk picture got the "RETURN" plate and arrow; nothing moved.
+- **The strongroom's words split**: "STRONGROOM" over the door, "OPENS ON / RETURN" on the door itself (the plate
+  is too small for all three words at the look's size).
+- **The tint** VIOLA is applied in every look (looks are otherwise untinted): the bench room is told from the lab
+  next to it by it.
+- **The passage sign** "TRIO" is a picture of its own, not `named()`: a new name in I1.SIGNS would renumber the
+  textures of later Institute maps.
+- **The beam is fired by `Press`** in the tests (the button), so its tics count from the press; the walk fires the
+  emitter the same way.
+- **A defect outside the brief, mended**: on the full build MAP13's lamp was a big yellow "A" (view 23 on the first
+  full build): since the END lab (cec547c, 2026-12-09) its painted letters took the sprite name AJEM, the emitter
+  lamp's, and the later picture won, so every map with an emitter (MAP13, MAP15's institute, the OPT, CLOCK,
+  CLOCKDEPT and MIRROR labs, and then.zs's and clock.zs's lamps) drew the lamp as an A. The END lab's letters are
+  now AJEK (`tools/gfx_end.py`, `src/zscript/end.zs`; the same pictures); END's modes 2 and 3 give the same lines
+  as on main's package. The lamp is drawn again where it stands.
+- **One shell box (20) left out** to bring the ammunition back to 2.35 times; the lab bench was moved to the
+  north-east corner (at first it half closed the passage's mouth: the walk stuck on it).
+
+### Not tested
+
+- Played by hand: not. Whether the player reads the Trio's plate, the chart and the black frames as the way to
+  RETURN, and whether 5.8 seconds of beam flight feels long, is his to judge.
+- The ring's fights with monsters moving: the walk takes them out; the beam stopped by a moving monster in the
+  hall is tested only with a still imp.
+- Saved games across the ring (the leaves' links are worked out again on load, as in the lab).
+- The view into I from other spots than the hall's middle.
+
+MAP13 still owes: nothing of the ring as briefed (items 1 to 7 built); his play of it, and his word on the sound
+through a leaf, the BLACK leaves' look and the plates' words (Owed, at the top).
+
+**Read by the session before the merge** (2026-12-10): the worker's report, the changes to trio.zs, ajar.zs,
+optics.zs and ajarmap.py, and of the 27 pictures the bench as found, frame 109 with its plate, the two leaves
+face to face (he sees himself from behind), the ring whole seen from the hall into leaf I (the bench, leaf III,
+the hall and RED's frame again), the beam on the bench and through the window, RETURN behind the lamp, the
+strongroom from the stacks shut with VIOLET behind its bars. Nothing wrong seen. Two things to know: the window
+from the firing desk is a shaft 112 deep and shows only a patch of the bench's far wall and the beam's spark as it
+crosses; and **a build that has to solve MAP13 anew together with every other level (a change of solve.py, a
+build folder without proofs.json) was killed at the build's 3 GB**: with MAP13's proof kept (as every new
+worktree gets it from main) it passes; after a solver change, `BUILD_MEM=5g ./build.sh` (the model alone ran under
+2 GB). The TRIO lab's MODE 3 is written for rule A: run without
+`EXTRA="+set ajar_trio_rule 0"` it fails 5 of 21 and says so (the worker's "fails on main's package too" was such
+a run); with it, 20 checks, 0 failed, on this package.
+
+**The last round before the merge** (2026-12-10, the session; main f70de7a merged in, the package packed at
+572afa7; passed, failed): MAP13 MODE 1 with monsters to levelExited, 53 lines at 1, 0 at 0, and the same with
+`-nomonsters`; MODE 3 29, 0; TRIO MODE 2 49, 0; TRIO MODE 3 (rule A) 20, 0; OPT MODE 1 6 lines at 1, 0 at 0; MAP15
+MODE 1 to levelExited, 35 at 1, 0 at 0; END MODE 2 to levelExited, 52 at 1; BOOTH MODE 3 14, 0. No script error in
+any run.
+
+## The Trio, the Flip and the blank door: where each is met or used before the last maps (a proposal, 2026-12-10)
+
+Claude's (Fable's) proposal, on Vadim's "Yes go with 1 and 2" of 2026-12-10 (2: "one placement proposal for the three
+doors met earlier or used later, since they compete for the same maps: a design for you to read, nothing built").
+**Nothing here is agreed and nothing is built.** It answers three items of "Owed": "the Trio met earlier, in a simpler
+puzzle", "the Flip door in one of maps 5 to 20" and "the blank door used, in a couple of later maps".
+
+**The maps as they stand, by what each has that is new** (from the generators' opening notes): MAP08 the blank door,
+MAP09 the hatch door, MAP10 nothing of its own (the repainter went), MAP11 the Pair and the return wall, MAP12 the
+lift, MAP13 beams and the Trio's ring, MAP14 the lift again (the chain that faces only at one floor; the thinnest
+level of the Institute: 8 door actions, 1427 states), MAP15 mirrors, MAP16 the porter and the weighbridge, MAP17 the
+belts, MAP18 the stopwatch, MAP19 the double, MAP20 water. So the free places are MAP10 and MAP14, and a side room
+in any map (as MAP08's fitting shop and MAP09's fuse store are).
+
+**The proposal in one line:** the Trio is first met in MAP12, the Flip in MAP14, and the blank door is used in MAP10
+and MAP18.
+
+### 1. The Trio met simply: MAP12, the fitters' test bay
+
+*Why MAP12 and not MAP11.* The first meeting has to say "two leaves hung are a Pair, the third makes a ring one
+way", and that reads only to a player who has already worked with a Pair. MAP11 teaches the Pair and now has the
+return wall as well; MAP12 is the map between the Pair's lesson and MAP13's ring. Its own new thing is the lift, so
+the Trio comes as a side room, sealed for doors, and the lift's puzzle and its proof stay as they are.
+
+*The room* (a bay off the workshops on the first floor, entered by a squeeze: empty hands in, empty hands out):
+- the bay itself, with a black frame in which **leaf I hangs, mounted** (bolted: it does not come down);
+- a sample room behind glass with no way in on foot, with a black frame in which **leaf II hangs, mounted**, a
+  plain frame beside it, and **leaf III leaning**, not yet fitted;
+- a pit off the bay (a drop in, a hole out that no door fits), with a black frame and **a colour door on a door
+  stand** (YELLOW: MAP12 has none), whose far side is a strongroom with key 3.
+
+*What the player does* (4 door actions by `tools/solve.py`):
+1. Through leaf I into the sample room and back through leaf II: the two mounted leaves are a Pair, as he knows it.
+2. He takes leaf III there, carries it back through II, drops into the pit and hangs it. Now there is a ring.
+3. He takes YELLOW off the stand and goes through III: it brings him to the bay (III onto I). Through I: the sample
+   room, as before. He hangs YELLOW in the plain frame, goes through, takes key 3 and comes back.
+4. He leaves the sample room through II, and **it no longer leads back to the bay: it leads to the pit** (II onto
+   III), and from there III leads to the bay. He has walked the ring round, one way, with no beam and no text needed.
+
+*The model* (a throwaway PUZZLE run through the game's solver, 2026-12-10; rule "next"): with I and II mounted, 4
+door actions, 61 states, nothing stuck, nothing lost; without leaf III no solution. Two things the model found:
+- **the pit needs the door stand**: without it, whoever lifts YELLOW before a leaf hangs in the pit stands there with
+  full hands for good (the hole takes no door, the black frame takes no colour door);
+- **leaf I has to be mounted**: if it comes down, it is carried into the pit itself, I and II are a Pair between the
+  pit and the sample room, and leaf III is never needed (the same 4 actions without it). Leaf II may be loose or
+  mounted (both pass); mounted is simpler to read: "two fitted, the third to fit".
+
+*What it costs.* The game and the solver both refuse a Trio on a map with a lift (`trio.zs`, T5; `solve.py`). In
+this bay a leaf hangs in black frames only and never comes near the car, so: the game's refusal is narrowed for a map
+whose leaves are held by black frames (to be tried in the TRIO lab first), and the bay is proved by a small PUZZLE of
+its own beside MAP12's (nothing but empty hands passes the squeeze, so the two do not mix). A mounted leaf is MAP03's
+rusted door's rule (`stays`) on a BLACK leaf: to be checked in the game. Key 3 is a third lock on the night room's
+door, beside 1 and 2 (Claude's pick).
+
+*MAP13's bench then stands as the second use*: all three leaves loose, the ring built by him, a beam sent round it.
+Its plate and chart can stay as they are.
+
+*His to choose:* MAP12 or another map; leaves I and II mounted (Claude's pick), or all three loose (then, by the
+model, a Pair does the job and the third leaf is not needed; to need it the bay wants frames that take one numbered
+leaf each and a second pit, about twice the size, and it is no longer a simple first meeting).
+
+### 2. The Flip door: MAP14, on the fitters' bench
+
+*Why MAP14.* The Flip is the Institute's door (MAP27's house on the eve is the Institute, and its Flip is the store's
+and the hall's), so it belongs in one of the Institute's levels, 11 to 16, not in the town. MAP11, 12 and 13 have a
+new door each; MAP14 has nothing new (its lift is MAP12's) and is the thinnest level of the six. MAP16, which lost
+its Pair on 2026-12-01, is the other place.
+
+*The room* (a side room sealed for doors by a squeeze, as above): the Flip leaning by one frame, and behind glass
+two small rooms with no way in on foot, its two far sides. Hung, it opens onto the first: a lever there opens a cage
+in the second, seen through the glass. Taken down and hung again, it opens onto the second: the key. That is the
+whole rule ("each time it is hung it opens onto the other") in three door actions: hang, take down, hang. A second
+round (the second room's key opens a locker in the first: five actions) if three is too little. Nothing can be
+stuck there: one door, one frame, and whoever stands in a far side came through the hung door. Not run through the
+solver, which has no Flip (MAP27's is in its own model).
+
+*It can pay a second owed item.* Vadim, 2026-12-06: MAP27's store (the fitters' shop: numbered bays, a workbench in
+each) "definitely should be in one of an earlier maps". If the Flip's room in MAP14 is that shop, the player meets
+MAP27's Flip in a room he knows, on a bench he knows. Whether id's store, or a part of it, fits MAP14's plan is the
+first thing the design has to check.
+
+*What it costs.* The lab's Flip is a wide hinge door (128, MAP27's kind); MAP14 needs the same rule on an ordinary
+64 door: a second form to build and to try in the flip lab. The room is proved by a small model of its own.
+
+*His to choose:* MAP14 (Claude's pick) or MAP16; with the fitters' shop or as a plain side room; three actions or five.
+
+### 3. The blank door used: MAP10 and MAP18
+
+As in the notes under "the blank door used" in "Owed", which stand: **MAP10 "All Change"** first (the town's last
+level, two maps after the lesson, with nothing of its own: a blank is "a line of your own" to a place no line runs
+to, marked in passing on a way that goes one way), then **MAP18 "Time and Motion"** (a shortcut cut to measure
+against the stopwatch; no cut can lose there, since every frame is reached on foot). With the Trio in MAP12 and the
+Flip in MAP14, MAP10 stays free for it. MAP10 is proved by the solver, which takes a blank beside its Stray doors
+and its chain; MAP18 by its own measure, so its part is the bigger of the two. MAP17 (a link of his own making for
+the crate on the belts) is the third candidate, if he wants three or another in place of MAP18. Each still wants its
+design to him first: in which frame the cut is the player's choice and what in the level's own puzzle then needs it.
+
+### The order Claude would build them in
+
+The Trio in MAP12 first (his freshest ask, the smallest, and modelled), then the Flip in MAP14 (its 64 form first),
+then the blank door in MAP10 and in MAP18. Each as the others were: the design to him, then a new version of the map.
+
+## MAP29 "Second Fix": the second version as designed (2026-12-10, Claude on Fable; told to Vadim in short, not read by him; the lab being built)
+
+**Vadim**, 2026-12-10, in his second play, past the bench for the first time (the morning, the square by day): "Ok
+fix issues and continue on map29, what we have is looking good so far". The issues are the task `map29-play2`
+("MAP29: Vadim's second play", its own section). This section is "continue": what the first version left out
+("Owed", MAP29), designed as one second version. Everything in it is Claude's.
+
+### What it is
+
+One new place and one old rule met from the other side: **the building site, where a blank becomes a Stray door.**
+With it the level gets its three secrets, the exchange gets its inside, and MAP05's lost property office gets its
+answer ("a Stray door is a door whose room was never built": agreed 2026-12-05, and pick 7 of his go on MAP29).
+
+1. **The building site** (the hoarding on the street's west side, x 2032..2048, y -2304..-1792; the site behind it x
+   1792..2032): entered by a gap between two boards of the hoarding, **a squeeze**: he goes in, no door goes in or
+   out. Inside, the first courses of a wall with **one door frame set in it and nothing behind it** (he can walk
+   round it: planks, a trench, the sky), a plate beside it in the Institute's small brass: `ROOM 14 / NOT BUILT`;
+   on a fitters' trestle beside it, **BLANK IV**. Lit by a site lamp, seen through the hoarding's gap from the
+   street.
+2. **The rule.** A blank hung in a plain frame is cut there (MAP08's rule; MAP29's patterns and bays are the
+   fitters' way of the same). This frame is plain, and there is no room: **the blank is cut onto nothing, and is a
+   Stray door from then on.** It does what MAP05's do (the game's own Stray door, nothing new): it opens onto
+   somewhere at once, for a few seconds, and is gone, with whatever stands in its opening. The words: "The BLANK IV
+   door is cut where no room was built. / It belongs nowhere: it is a STRAY door now." and then the Stray door's
+   own.
+3. **Where it opens.** The level's Stray pool is its one stray place and nothing else (not the far sides of the
+   lines, not VIOLET's in the night room: a draw that lands him there loses the secret to luck). That place is
+   **the telephone exchange's call office** (MAP09's, THEN, in peace, the night lamps on): a counted secret.
+   He leaves it by the exchange's front door, which opens from inside by its latch and stays open.
+   A made Stray stays open the longest of the game's times (5 seconds), not a drawn one: it is made once.
+4. **Why the puzzle does not move.** The site is sealed for doors (the squeeze), and its one blank can only be hung
+   in its one frame. The three lines, their three blanks, the three stands and the model's proof are as they are; the
+   site is an island of one door and one frame, and the call office lets a man out and nothing in.
+5. **The other two secrets** need no door: **the loft** over the houses' yard (MAP04's, from the roofs by a way
+   that goes one way, out by the balcony and the yard), and **the kiosk in the square forty years on** (through
+   door 4 after the turn, once `map29-play2` has made that place real: the secret is that he went through).
+6. **What lies in them** (first numbers, with the fights, which are not balanced by play): the call office the
+   level's heavy weapon for the morning (a rocket launcher and rockets) and a soul sphere; the loft blue armour
+   and shells; the kiosk a megasphere.
+
+### What it settles in "Owed"
+
+"No secrets" (three); "the Stray door's rule and the building site's frame, its lab, a fourth blank" (as above; the
+outline's "opens somewhere, once, and somewhere else the next time" is not built: the game's own Stray door is
+used as it is, the survey's finding 8); "the exchange's call office, and anything of MAP09 inside" (the call
+office; the rest of the exchange stays a front). Not in it: the look board (his word of the day is "looking good so
+far": kept in "Owed" for him to ask), the fights' balance, MAP30.
+
+### Checked against the game before it was written
+
+- The Stray door is built (ajar.zs: `IsStray`, `StrayPool`, `DrawStray`, `StrayTick`, `StrayShut`; colour 7) and
+  has a hook that keeps a place out of the pool (`SealedPlace`, MAP08's fitting shop). The blank lab's B6: the pool
+  takes a cut blank's frame while the blank hangs nowhere, an uncut one never.
+- A squeeze is the game's (line id 500 in MAP29).
+- Door kinds in use: 14, 15, 17 the blanks, 18 the Trio's BLACK; frame kinds 12 a bay, 18 a black frame (the task
+  `map13-trio`, in flight). BLANK IV is kind 19.
+- **Not run as a model**: the claim of point 4. The lab's solver check is to show it (the first version's graph
+  with the site added: the same answer, nothing stuck, and the site's blank never west of the hoarding).
+
+### How it is built
+
+- **The lab first** (task `map29-site`, a worker on Opus): map FITTER gets the site (the frame with no room, BLANK
+  IV, a squeeze into it, one stray place with a one-way way back), the rule, the pool, tests and the solver check.
+- **Then the level** (a task from main once `map29-play2` is merged, since both change `tools/map_secondfix.py`):
+  the site, the call office by `excerpt` from MAP09, the loft, the kiosk forty years on, the supplies.
+
+## The fitter's lab: the building site, a blank becomes a Stray door (built 2026-12-10)
+
+The lab first of MAP29's second version (task `map29-site`, a worker on Opus). Map FITTER gets the building site;
+MAP29's own map (`tools/map_secondfix.py`) is not touched.
+
+### The rule as built (`src/zscript/site.zs`)
+
+- **A site frame** (`ajarmap.site`, frame kind 19): a plain door frame in a low wall, with nothing behind it. The
+  ground goes on behind its line, and he can walk round the wall. While nothing hangs in it, its line is open
+  ground: no wall, no picture, nothing blocks. A brass plate beside it: `ROOM 14 / NOT BUILT`.
+- **An uncut blank hung there** is cut onto nothing and becomes the game's own Stray door: colour 7, its look, the
+  label STRAY, its back. It is hung by the game's own `Hang`, so it opens at once onto a place from the Stray
+  pool, stays open, shuts and is gone with whatever stands in its opening (the existing `StrayTick` and
+  `StrayShut`). It stays open 175 tics, the longest Stray time (5 seconds), every time: it is made once, so the
+  time is not drawn. One message:
+  "The BLANK IV door is cut where no room was built. / It belongs nowhere: it is a STRAY door now. / The STRAY door
+  opens onto somewhere. It will not stay." (the blank's own name is used). Any blank does this, not only BLANK IV.
+- **Any other door** (a cut blank, a painted one, VIOLET): "There is no room behind this frame." The door stays in
+  his hands. **Empty hands**: "A door frame, and no room behind it."
+- **The pool is in use** (its one place is taken by another Stray door): refused, as a Stray door is refused with
+  nowhere to open: "The BLANK II door has nowhere to open onto here." The blank stays uncut in his hands.
+- **A level's pool of its stray places alone**: an `AjarStrayPlacesOnly` thing in the map (`ajarmap.places_only`,
+  editor number 20562). With it, `StrayPool` takes the level's stray places (lines 270..289) and not the far side
+  of any door that hangs nowhere. Without it, nothing changes: no other map has the thing, so no other map's
+  pool moves.
+- Hooks in `ajar.zs`, one line each: `UseFrame` asks `AjarSite.Uses` first; `StrayPool` stops after the stray places
+  when `PlacesOnly`; `Link` with no target calls `AjarSite.Bare` (a site frame's line is cleared again, instead of
+  being made a blank wall).
+
+### Numbers taken, and why
+
+- Door kind **19**, BLANK IV (14, 15, 17 are blanks; 18 is the Trio's BLACK). Sprites `AJBV` (uncut), `AJBX`
+  (nailed), its picture in hand `AJBLK4` (the leaf chalked "IV"; `tools/gfx_blank.py`). The other leaves' drawings
+  are not changed (the "IV" strokes are in their own branch, so the random sequence of I..III is the same).
+- Frame kind **19**, the site frame: frame kinds follow the door kind they belong to (as the Trio's 18 and 18).
+- Editor number **20562**, `AjarStrayPlacesOnly` (free on main and on `map13-trio`).
+- Plate texture `AJSITEP` (`tools/gfx_fitter.py`, `site_plate`).
+- In FITTER: site frame line 160, stray place 270, the call box's bolted door tag 41, the trestle's 3D floor tag 42.
+
+### The lab (`tools/map_fitter.py`)
+
+- **The site** south of the fitting shop (x 64..640, y -560..-16), open to the sky, a hoarding round it. It is
+  entered by a squeeze in the shop's south wall (352..400): a door does not pass, either way.
+- **The wall** across the site at y -304..-320: a pier 224 wide with the site frame in it (mouth 344..408), the brass
+  plate on the pier's face east of the frame, the first courses 32 high either side, open ground at both ends. Behind it the
+  ground goes on (a stack of planks, a heap of bricks).
+- **BLANK IV** leans on a fitters' trestle (a board 96 by 24, 36 to 44 up, a solid 3D floor, on four legs) at
+  (528, -168).
+- **The call box** east of the shop (x 704..896, y 16..176, floor 32): the level's one stray place (line 270), a
+  counted secret, a soul sphere. Out by a bolted door (opens from inside only, stays open), a porch, and a drop of
+  32 into the shop. The drop lets nothing back in.
+- The old lab is as it was: the same model answer (below), the same six test modes.
+
+### The solver (`tools/solve.py`)
+
+- New in a PUZZLE: `sites={line: region}` (site frames), `pool=[...]` and `pool_only=True` (the pool is the stray
+  places alone). At a site an uncut blank in hand can be hung: the door is gone. When the pool has one place, it is
+  also a move to step through to that place (no draw). With two places or more, it is a draw (in `_luck`).
+- `_places` gives the pool in one place for both: with `pool_only` the pool alone, else the pool and the far sides,
+  in the old order. A map without `sites` gets the same draws as before.
+- FITTER's PUZZLE no longer has `complete=True`: the call box is lost for good once BLANK IV is hung and he does
+  not step through in its five seconds (see "For MAP29").
+- A change of `solve.py` changes every map's proof key: a full build solves every level again.
+
+### Checks (`tools/fitter_solve_check.py`): 37 checks, 0 failed
+
+- The first version's graph (the site taken out): 11 door actions, 125,902 states, as main's proof.
+- With the site: **the same answer, 11 door actions**, 287,144 states, **0 stuck**. Lost: the call box only, and
+  only in states where BLANK IV is gone (134,659 of 286,988 states not won cannot reach the call box; BLANK IV gone
+  in all of them). The call box is reached only by making the Stray door and walking through.
+- BLANK IV never leaves the site: it is carried in the site, leans in the site, or is gone. No other door is ever in
+  the site (0 states).
+- **Without the squeeze** (a door may pass): 11 door actions, 1,641,298 states, **100,209 stuck** (e.g. BLANK I
+  carried into the site and hung in the site frame, gone, and BLANK IV gone too: the lines want three blanks).
+- Small graphs: the site takes an uncut blank; with one place it is a move; it refuses a cut blank and RED; with
+  two places it is a draw; no other draw is added; without `pool_only` the far sides are in the pool again.
+
+### Tests (`src/zscript/fittertest.zs`, MODE 7 to 10, `tools/smoke_FITTER_7..10.cfg`)
+
+All by real movement and real USE presses where the old modes do so, on the full build of this branch (the
+scratch folder's `site.pk3`).
+
+- **MODE 7, the site as built, its ways, its words: 24 checks, 0 failed.** BLANK IV leans uncut on the trestle (kind
+  19, label BLANK IV, sprite AJBV, picture AJBLK4, the blanks' glow, four blanks in the level); the site frame has
+  kind 19 and is open ground; the call box's stray place is shut (AJDR7); one secret, not found; the bolted door shut;
+  the pool is `270` alone. The squeeze: in and out with empty hands; BLANK I from the shop stops at y 16; BLANK IV
+  from the site stops at y -16. The way out from the shop: walked at, he stays in the shop (the porch's 32 step);
+  USE at the bolted door from outside: it does not open, nothing said. At the site frame (real presses): empty hands
+  "A door frame, and no room behind it."; BLANK I cut at 150, VIOLET, RED (BLANK III cut at 151): "There is no room
+  behind this frame.", the door stays in hand, the frame stays open. The pool with BLANK I, RED, BLUE and VIOLET all
+  hanging nowhere: `270` alone; with the flag thing taken out: `270 150 151 202 205` (as any other level); the flag
+  put back: `270`. The pool in use (a Stray door the test hangs in frame 190 draws 270): BLANK II refused, "The BLANK
+  II door has nowhere to open onto here.", still uncut in hand; the pool free again after that door shuts.
+- **MODE 8, the made Stray door by his own moves: 18 checks, 0 failed.** From the start through the squeeze, BLANK
+  IV taken off the trestle by USE ("A BLANK door: nobody has painted it yet."), hung by USE at the frame: the three
+  lines word for word; a Stray door (kind 7, label STRAY, sprite AJD7, back AJDR7, no longer a blank); in frame 160,
+  linked to 270 both ways; 174 tics left one tic later. USE again: "The STRAY door is already on its way. / Nobody
+  takes it down now." Walked through: in the call box, secrets 1 of 1. The bolted door opened from inside by USE
+  (top 32 to 124); out over the porch and down into the shop 156 tics after the hang, the door still open. Gone 175
+  tics after the hang (made at 332, gone at 507), "The STRAY door is gone.", frame 160 open ground again, 270 shut.
+  Walked at the way out from the shop afterwards, empty and with BLANK I: he stays in the shop; the bolted door stays
+  open.
+- **MODE 9, not stepping through: 9 checks, 0 failed.** BLANK IV hung from 64 in front, he stands still: open at 160
+  tics (14 left), gone after 175 (made at 3, gone at 178), the frame empty and open, health 100 as before, not
+  moved, no secret. The empty frame walked through south (to y -369) and back. BLANK II hung by the test: the same
+  words with its own name, a Stray door onto 270 (any blank). The open Stray door walked at **from behind the wall**:
+  its line stops him at y -323.6 (the line at -320), no secret: the portal's back is no way into the call box.
+  **Standing in the opening when it shuts** (his centre 6 in front of the line): health -999,900, dead, the game's
+  own rule for every Stray door (StrayShut's telefrag); not changed.
+- **MODE 10, pictures: 16 checks, 0 failed** (each view placed, and the made door checked in the set-up).
+- **MODE 1 to 6** (the old lab): the same sets of checks on this package as on main's (below).
+
+### Pictures (MODE 10, looked at full size)
+
+`MAP=FITTER MODE=10`, 15 pictures, in the scratch folder `m10/v00..v14.png`, each looked at full size.
+
+- v00, v01: the site from the shop through the squeeze; close to it, the plate and the frame beyond, the sky, the
+  hoarding. v02: the frame from the front: the plate readable (ROOM 14 / NOT BUILT), the courses either side, the
+  ground and the hoarding behind seen through the frame. v03: the plate close. v04: the frame from behind: the
+  hoarding and the squeeze seen through it. v05, v06: BLANK IV on the trestle, its "IV" readable; the trestle from
+  its end, a body (board, four legs). v07: the wall's west course and the pier from the side.
+- v08: BLANK IV turned STRAY, open in the frame: the call box and its soul sphere seen through it, the words on the
+  screen. v09: from behind the wall at the same time: the frame shows the site's own ground (a portal is seen from
+  its front only).
+- v10, v11: the call box from its stray place, and its way out from inside (the bolted door). v12, v13: the way out
+  from the shop, shut, and opened (the call box beyond the porch, the stray place's shut picture on its far wall).
+  v14: the automap.
+- Mended after the first look: v03 was too close (the plate cut off), v05 stood outside the site, v11 too close to
+  the door; the cameras moved. mapcheck's two slots (the trestle 24 from the east wall, the bricks 40 from the south
+  wall) were mended by moving both.
+
+### The build and the checks against main
+
+- The plain full build (with proofs, into the scratch folder) **was stopped at 3 GB (exit 137)** while solving
+  MAP10: the solver change makes every level's proof run again in the build's own process. Again with
+  `BUILD_MEM=5g` (15.5 GB free): passed, 35 minutes. Afterwards MODE 2's test file changed (below); the scratch
+  package had that one ZScript file swapped in.
+- Proof lines: the same as main's for every map but FITTER (26 of 28) and MAP13 (main has the ring since this branch
+  began; this branch's MAP13 line is the old map's, 15 door actions, 55,403 states, as PLAN.md has it). FITTER: 11
+  door actions, 287,144 states (was 125,902), 0 stuck, the same steps; lost: the call box.
+- `tools/pkgdiff.py` against main's package (048c9b9): 5,946 entries identical. Differ by this task: `maps/FITTER.wad`,
+  `mapinfo.txt`, `zscript.zs`, `zscript/ajar.zs`, `blank.zs`, `fittertest.zs`; new `zscript/site.zs`, `AJBVA0`,
+  `AJBXA0`, `AJBLK4`, `AJSITEP`. The rest is main's since the branch began (MAP13's ring and its 26 pictures, END's
+  letters as AJEK and the lamp AJEMA0, `map13.zs`, `map13test.zs`, `optics.zs`, `trio.zs`, `end.zs`). The classic
+  package: identical.
+- The same sets of `AJARTEST name=0|1` lines on this package as on main's: FITTER 1 to 6 (24, 36, 30, 26, 38, 14
+  passed), MAP05 3 and 1 (8, 28), MAP08 1 (57), MAP09 1 (43), MAP10 1 (none: pictures), BLANK 1 to 5 (22, 55, 26,
+  13, 18), MAP29 1, 2, 3, 11 (50, 55, 31, 29). No timed monster walk differed, so none was run twice.
+- FITTER's MODE 2 failed `r3Names` at first: it wanted `h.blanks == 3`, the level's count of blanks, which is 4 with
+  BLANK IV. Changed to 4; then the same set as main's.
+- `tools/mapcheck.py map_fitter`: 158 sectors, 31 things, 1 secret sector, 0 problems (two SLOTs at first, mended).
+  `thingcheck.py`, `itemcheck.py`: 0 problems.
+- Merging main into this branch: the code merges cleanly; PLAN.md conflicts (both sides add at its end).
+
+### Departures from the design, and why
+
+- The call box is the lab's stand-in for MAP09's call office; the soul sphere stands for the call office's prize.
+- The way out is a bolted door (opens from inside, stays open) and a 32 drop off a porch, so that nothing comes in
+  by it, a door least of all. MAP29's exchange front door, opened by its latch, must also let no door back in
+  within the five seconds (see below).
+- The plate is on the pier beside the frame, not over it (readable at eye height).
+- FITTER's MODE 2 counts four blanks (was three).
+- FITTER's PUZZLE no longer has `complete=True` (the call box can be lost; see the solver).
+
+### Weak or untested
+
+- The open Stray door, walked at from behind the wall: its line stops him (his centre halts 3.6 short of it), as any portal
+  line from its back. It is not a way in, but it is a wall that is not drawn; tested once (MODE 9).
+- Standing in the opening when it shuts kills him (the game's Telefrag, health -999,900, as with every Stray door).
+  The game's own rule; not changed.
+- Monsters near the site: none in the lab; not tested.
+- Classic package: the lab is not in it (FITTER is not a classic map); not tested there.
+
+### For MAP29
+
+- `ajarmap.site(m, a, b, out, floor, line_id, wall=..., ground=...)` for the frame, `ajarmap.places_only(m, x, y)`
+  once in the map, BLANK IV as `m.thing(x, y, DOOR_T, angle=..., args=(0, ajarmap.BLANK4, 0, 0))` (not
+  `ajarmap.door`, which would give it a far side).
+- PUZZLE: `sites={line: "site region"}`, `pool=["call office"]`, `pool_only=True`, the blank in `doors` with
+  `blank=True, lean="site region"`, the squeeze both ways as a walk with "squeeze".
+- **MAP29 has `complete=True`**: with the site in its model the build stops, since the call office is lost once the
+  blank is hung and he does not step through. The session decides: drop `complete`, or give the call office another
+  way in (then it is not a secret by the Stray door alone).
+- The call office's way out must let no door back in within the five seconds the Stray door stays open; else a door
+  can be carried back through the Stray door into the site, and the site is no longer sealed.
+- MAP29's test `threeBlanksInTheRack` (map29test.zs) checks `h.blanks == 3`: with BLANK IV in the level it is 4
+  (FITTER's MODE 2 needed the same change).
+- After main's MAP13 ring is merged, a build after this solver change must solve MAP13 anew: `BUILD_MEM=5g`
+  (main's note of the ring's merge).
+
+### The session's answers to these (Claude on Fable, 2026-12-10), for the level's task
+
+- **`complete` stays, and a secret may be lost.** Not "drop `complete`" (then anything could be lost unseen): a
+  PUZZLE names the regions that may be lost, `optional=("call office",)`, and the build stops for any other. Read
+  in `tools/build.py`'s `proof()`, not in `solve.py`, so that no other level's proof is solved again. FITTER gets
+  `complete=True` back with `optional=("callbox",)`.
+- **The exchange's front door lets a man out and shuts behind him**: opened by USE from inside only, it closes by
+  itself after a few seconds, and has no handle outside. So nothing is ever carried into the call office, in the
+  five seconds or after, and the call office is entered once. In the model: a one-way walk, call office to street.
+- **That the secret can be missed** (the blank hung and not stepped through in five seconds: the door is gone and
+  the call office with it) is kept: "it will not stay" is the Stray door's own nature, and its words say so as it
+  opens. His to judge in play; under "Owed" once the level has it.
+
+### The last round before the merge (2026-12-10, the session; the turn of 23:00, main 2916d37 merged in: MAP13's ring)
+
+The package of `wt.sh pack` at 40148b7 (`BUILD_MEM=5g`; the build's lines: FITTER solvable in 11 door actions,
+287,144 states, 0 stuck, lost: callbox; MAP29 11 actions, 125,902 states, as main's; MAP13 23 actions, 1,090,138
+states, the ring's; MAP10 9 actions, 616,939 states). Against main's package (`tools/pkgdiff.py`): 5983 entries
+the same; six differ (`maps/FITTER.wad`, `mapinfo.txt`, `zscript.zs`, `zscript/ajar.zs`, `blank.zs`,
+`fittertest.zs`), five are new (`zscript/site.zs`, the three pictures of BLANK IV, AJSITEP); the classic package
+entry for entry the same. The tests, on the packed package: FITTER MODE 1 to 6: 23, 35, 29, 28, 37, 13 checks;
+MODE 7 `siteWaysDone` 24, MODE 8 `madeDone` 18, MODE 9 `notThroughDone` 9, MODE 10 `siteViewsDone` 16; none
+failed, no script error. The same runs on main's own package beside it, as sets of check lines: FITTER 1 to 6,
+BLANK 1 to 5, MAP05 1 and 3, MAP08 1, MAP09 1, MAP10 1, MAP29 1, 2, 3 and 11, MAP13 1: the same (three runs
+print one more `t=0` position line after the level's end, as before). The session looked at the views of the
+frame and its plate, BLANK IV on the trestle, and the Stray door open onto the call box.
 
 ## MAP29: Vadim's second play (2026-12-10)
 
