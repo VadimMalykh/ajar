@@ -51685,3 +51685,18 @@ gantry and from the mastermind's pit's north rail (3); the duct in go 3 before t
 
 To look at in play: R from the gantry in go 1; the floodlights going out and the plumes coming with each burst in
 go 2's fight; the duct's view in go 3 as R's fight replays.
+
+**The last round before the merge** (2026-12-10, the session; main d967cd5 merged in, with Rule N, MAP28's last
+bus, MAP34's rig names and MAP32's beams; the package packed at 9a3224f). Against main's package of the same
+code: only `maps/MAP33.wad`, `mapinfo.txt`, `zscript/map33.zs`, `third.zs`, `time.zs` differ and the five sprites
+AJ3QA0..E0 are new; the classic package is the same entry for entry. thingcheck 0 problems; map_station.py and
+the tools it reads are unchanged since the worker's mapcheck (0 problems, 773 things). Smoke (passed, failed):
+MAP33 mode 1 355, 0; 2 59, 0; 3 371, 0 (373 before: `workshopAsItWas` and `workshopRealUnseen` asked once less,
+no name missing); 4 182, 0; 7 336, 0; **6 72, 1: `windByUse=0`**, twice running, and **the same on main's own
+package** (68, 1): the cfg's USE at t 1700 did not arrive and the script's fallback wound the clock at 1771
+(`windInGoOne=1` passed). On main's e76a8b7 package it passed at 07:36; this round ran with the machine's load
+average at 34 to 40 (nine Ajar builds and checks at once), so whether it is the load or something main brought
+is not found: not this task's, and owed a look. THIRD 3 to 9: 53, 37, 25, 52, 58, 4, 14, all 0 failed (9 had 20:
+the same names, `w1AsItWas`/`w1RealUnseen` asked three times less). THIRD's runs differ from run to run on
+main's own package too (the player's place at t 105, `won`), and its mode 4 stalled once at step 1 on main's
+package under load (2 checks of 37).
