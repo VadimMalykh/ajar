@@ -319,7 +319,7 @@ class FitterTest : EventHandler
 			Check("r3ThreeBlanksLeaning", b1 && b2 && b3 && !b1.frame && !b2.frame && !b3.frame && !b1.carried && !b3.carried && !b3.bInvisible,
 				DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
 			Check("r3Kind17", b3 && b3.args[1] == 17 && AjarBlank.BLANK3 == 17 && AjarBlank.IsBlank(b3) && AjarBlank.Uncut(b3), DoorS(b3));
-			Check("r3Names", b1.Label() == "BLANK I" && b2.Label() == "BLANK II" && b3.Label() == "BLANK III" && AjarBlank.Name(b3) == "BLANK III" && h.blanks == 3,
+			Check("r3Names", b1.Label() == "BLANK I" && b2.Label() == "BLANK II" && b3.Label() == "BLANK III" && AjarBlank.Name(b3) == "BLANK III" && h.blanks == 4,     // (four since the building site's BLANK IV)
 				b1.Label() .. ", " .. b2.Label() .. ", " .. b3.Label() .. String.Format(", blanks %d", h.blanks));
 			Check("r3Look", Spr(b1) == "AJBI" && Spr(b2) == "AJBJ" && Spr(b3) == "AJBQ" && b3.glowR == AjarBlank.GLOW_R && b3.BackTex() == "AJBLK3",
 				DoorS(b3));
