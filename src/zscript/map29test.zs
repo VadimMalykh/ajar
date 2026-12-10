@@ -54,6 +54,20 @@
 //      front straight on and wider with the porch; the yard looking south, east and north; the hall as one lands from
 //      the gallery's gap, before BLUE's bay, and looking west; the three drops' notices as one comes to each, and the
 //      hall's gap from the lobby (the notice's back). AJARTEST map29Pictures5=1.
+// After the second play (2026-12-10: the bench not found, the sky over the fronts, the painted night in door 4):
+//   17 the seat: he begins on the gate's bench (on its seat, angle 90, eyes at SIT_VH over it); a save and a load at once
+//      (the cfg); the forward key held three tics (the cfg) stands him up over STAND_TICS, before the bench; a real walk
+//      away; back, the wait by real USE at its front: he sits on it turned to the gate; a save and a load in the wait;
+//      the morning stands him up. AJARTEST map29Seat=1 checks=n failed=k.
+//   18 the porch's bench: its wait by real USE (it asks, it seats him facing the street), a save and a load in it, the
+//      morning (he stands on the porch); he stays there, a target (god): each wave of the turn's company tracked, when
+//      all of it is THEN (through the doorway) and when each first has him in sight or within 512. Run on skill 2 and
+//      3 (EXTRA="+skill 3"). AJARTEST map29Porch=1 checks=n failed=k.
+//   19 the turn's doorway: shut at night (its shutter, a real walk against it), open in the turn's tic; through it to
+//      NOW and back by real movement, empty-handed and with a door; NOW's square closed (runs to its edges in sixteen
+//      directions from its middle, along the bus both ways and on past its ends); no pick-up, no frame but the
+//      doorway's. AJARTEST map29Doorway=1 checks=n failed=k.
+//   20, 21 pictures (tools/smoke_MAP29_20.cfg, _21.cfg; the shots' tics at Pictures20, Pictures21).
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -62,13 +76,15 @@ class Map29Test : EventHandler
 	const SDY = -2880;
 	const RUNKEY = 0x3200;
 	// the strongroom door's words while the time lock holds it (map29.zs Map29.LOCK_WORDS), as the player reads them
-	const LOCK_SAYS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench by the gate.";
+	const LOCK_SAYS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench on the porch.";
+	const BENCH_ASKS = "Sit, and wait for the morning?\nUSE again to wait.";
+	const SHEET_TIME = "The time lock opens at 11.45 in the morning.";
 	int tic, checks, fails;
 	bool finished;
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 16) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 22) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -91,7 +107,7 @@ class Map29Test : EventHandler
 	void VS(double x, double y, double a, double p = 0) { V(x + SDX, y + SDY, a, p); }
 	void Views()
 	{
-		V(2360, -320, 270);                 // 1  the start, looking south down the High Street
+		V(2288, -150, 90);                  // 1  the start: sitting on the gate's bench, facing the gate
 		V(2288, -40, 90);                   // 2  the gate and the square beyond it: bus 10, door 4, the shelter's clock
 		V(2288, -156, 90);                  // 3  from the bench, as one sits on it
 		V(2410, -320, 0);                   // 4  the night room's hall from the street
@@ -238,6 +254,8 @@ class Map29Test : EventHandler
 		if (!mo) return;
 		tic++;
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (tic > 1 && !here) SaveLoaded();
+		here = true;
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -263,6 +281,27 @@ class Map29Test : EventHandler
 		else if (mode == 14) Company14(mo);
 		else if (mode == 15) Run15(mo);
 		else if (mode == 16) Pictures16(mo);
+		else if (mode == 17 || mode == 22) Seat17(mo, mode == 22);
+		else if (mode == 18) Porch18(mo);
+		else if (mode == 19) Doorway19(mo);
+		else if (mode == 20) Pictures20(mo);
+		else if (mode == 21) Pictures21(mo);
+	}
+	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
+	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
+	int loaded;
+	bool loadSeated, loadWaiting;
+	double loadEye;
+	transient bool here;
+	void SaveLoaded()
+	{
+		loaded++;
+		let m = M();
+		let mo = players[consoleplayer].mo;
+		loadSeated = m && m.seat && mo && (mo.pos.xy - m.seat.pos.xy).Length() < 1;
+		loadWaiting = m && m.Waiting();
+		loadEye = mo ? mo.player.viewheight : -1;
+		Info(String.Format("a save loaded at t=%d (test tic %d): seated %d, waiting %d, eye %.1f", level.maptime, tic, loadSeated, loadWaiting, loadEye));
 	}
 
 	// =================================================================================================================
@@ -341,11 +380,13 @@ class Map29Test : EventHandler
 		while (a = Actor(it.Next())) if (a.bIsMonster) n++;
 		return n;
 	}
+	// (THEN: NOW's square has its own lamps, lit for good)
 	int Count(class<Actor> cls)
 	{
 		int n = 0;
 		let it = ThinkerIterator.Create(cls);
-		while (it.Next()) n++;
+		Actor a;
+		while (a = Actor(it.Next())) if (a.pos.y < Map29.NOW_Y) n++;
 		return n;
 	}
 	int ClocksAt(int minute)
@@ -394,6 +435,7 @@ class Map29Test : EventHandler
 	void Morning13(Actor mo)
 	{
 		let m = M();
+		if (m && m.turnAt >= 0) Track(mo);
 		if (S())
 		{
 			mo.bDontThrust = true;
@@ -439,7 +481,9 @@ class Map29Test : EventHandler
 		if (S())
 		{
 			int t = level.maptime - waitAt;
+			if (t == 20) pushFrom = mo.pos.xy;
 			if (t >= 20 && t < 60) Push(mo);
+			if (t == 45) Check("seatedForTheWait", SeatedOn(mo, m.gateBench), Eye(mo));
 			if (t == 60) Check("frozenDuringTheWait", (mo.pos.xy - pushFrom).Length() < 1 && abs(Actor.DeltaAngle(mo.angle, 90)) < 1, Where(mo));
 			if (t == 100) l1 = LightAt((STREET_X, STREET_Y));
 			if (t == 200) Check("blindsGoingUp", m.blindsUp == 3 && m.blinds.Size() == 5, String.Format("%d of %d", m.blindsUp, m.blinds.Size()));
@@ -456,7 +500,7 @@ class Map29Test : EventHandler
 				Check("lightRises", nightLight < l1 && l1 < l2 && l2 < l3 && l3 < Map29.DAY, String.Format("%d %d %d %d", nightLight, l1, l2, l3));
 				Check("lampsGoingOut", m.lampsOut > 0 && m.lampsOut < lampsAtNight, String.Format("%d of %d", m.lampsOut, lampsAtNight));
 			}
-			if (t == 349) Check("stillWaitingAt349", !m.morning && Monsters() == 0 && (mo.player.cheats & CF_TOTALLYFROZEN));
+			if (t == 349) Check("stillWaitingAt349", !m.morning && Monsters() == 0 && (mo.player.cheats & CF_TOTALLYFROZEN) && !m.DoorwayOpen());
 			if (m.morning) Next();
 		}
 		if (S())
@@ -469,11 +513,13 @@ class Map29Test : EventHandler
 			Check("blindsUp", m.blinds.Size() == 5 && m.blindsUp == 5, String.Format("%d of %d", m.blindsUp, m.blinds.Size()));
 			Check("theTurnSaid", h.said == Map29.TURN_WORDS, h.said);
 			Check("leafInDoor4", m.leaf && !m.leaf.bInvisible);
+			Check("doorwayOpenAtTheTurn", m.DoorwayOpen());
 			Check("freeAgain", !(mo.player.cheats & CF_TOTALLYFROZEN));
 			Check("peaceMusic", m.piece == Map29.PEACE && (musplaying.name == "" || musplaying.name ~== Map29.PEACE), m.piece .. ", playing " .. musplaying.name);
 			Check("gateStillShut", GateBlocks());
 			Next();
 		}
+		if (S() && TurnAge() >= 20) { Check("standsAtTheMorning", OnHisFeetBy(mo, m.gateBench), Eye(mo)); Next(); }
 		if (S() && TurnAge() >= 60) { Check("nobodyBeforeTwoSeconds", Monsters() == 0 && GateBlocks(), String.Format("%d", Monsters())); Next(); }
 		if (S() && TurnAge() >= 72)
 		{
@@ -504,9 +550,13 @@ class Map29Test : EventHandler
 		if (S() && TurnAge() >= 1565) { Check("wave3Waits", Waiting(TURN, 43) == expect[2]); Next(); }
 		if (S() && TurnAge() >= 1680)
 		{
-			Check("wave3", Waiting(TURN, 43) == 0 && Monsters() == expect[0] + expect[1] + expect[2], String.Format("%d monsters", Monsters()));
-			Done("map29Morning");
+			// (as the first wave: one whose spot NOW another stands on comes once it is clear; all of them: wave3ThroughTheDoorway)
+			int before = expect[0] + expect[1];
+			Check("wave3", Waiting(TURN, 43) + Monsters() - before == expect[2] && Monsters() >= before + expect[2] - 2,
+				String.Format("%d waiting, %d monsters", Waiting(TURN, 43), Monsters()));
+			Next();
 		}
+		if (S() && (AllThen() || TurnAge() >= LAST_WAVE + 35 * 60)) { WavesThrough(false); Done("map29Morning"); }
 	}
 
 	// --- 14: VIOLET's company -----------------------------------------------------------------------------------------
@@ -619,6 +669,9 @@ class Map29Test : EventHandler
 				DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
 			Next();
 		}
+		if (S() && Go(mo, (2288, -116))) Next();                         // up off the bench where he starts, round it
+		if (S() && Go(mo, (2372, -116))) Next();
+		if (S() && Go(mo, (2372, -200))) Next();
 		if (S() && Go(mo, (2300, -200))) Next();
 		if (S() && Go(mo, (2288, -190))) Next();                         // up to the bench's back, from the street
 		if (S() && Waited(3)) { PressUse(mo, 90); Next(); }
@@ -676,11 +729,352 @@ class Map29Test : EventHandler
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // MAP29's next is MAP29: no test runs there twice
 	}
 
+	// =================================================================================================================
+	// After the second play (2026-12-10): the seat, the porch's bench, the turn's doorway and NOW's square
+	// =================================================================================================================
+	const STAND_VH = 41;       // (the player's own ViewHeight, DoomPlayer's)
+	const LAST_WAVE = 1560;    // the third wave is due about this long after the turn (COMPANY + 43 seconds)
+	const NOW_X1 = 1664;       // map_secondfix.NOW_BOX: NOW's square, MAP22 + (2176, 8896)
+	const NOW_Y1 = 8248;
+	const NOW_X2 = 2688;
+	const NOW_Y2 = 8960;
+	bool SeatedOn(Actor mo, Map29Bench b)
+	{
+		let m = M();
+		return b && m.seat == b && m.moveAt < 0 && (mo.pos.xy - b.pos.xy).Length() < 1
+			&& abs(mo.player.viewheight - Map29.SIT_VH) < 0.5 && abs(Actor.DeltaAngle(mo.angle, b.angle)) < 1;
+	}
+	Vector2 StandAt(Map29Bench b) { return b.pos.xy + Actor.AngleToVector(b.angle, Map29.STAND_OFF); }
+	bool OnHisFeetBy(Actor mo, Map29Bench b)
+	{
+		let m = M();
+		return b && !m.seat && (mo.pos.xy - StandAt(b)).Length() < 2 && abs(mo.player.viewheight - STAND_VH) < 0.5
+			&& abs(PlayerPawn(mo).ViewHeight - STAND_VH) < 0.5 && !(mo.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN));
+	}
+	string Eye(Actor mo)
+	{
+		let m = M();
+		return String.Format("eye %.1f over z %.0f (ViewHeight %.1f), angle %.0f, at (%.0f, %.0f); %s", mo.player.viewheight, mo.pos.z,
+			PlayerPawn(mo).ViewHeight, mo.angle, mo.pos.x, mo.pos.y, !m.seat ? "on his feet" : m.seat == m.gateBench ? "on the gate's bench" : "on the porch's bench");
+	}
+	string Skill() { return String.Format("skill %d", CVar.GetCVar("skill").GetInt()); }
+
+	// --- the turn's company tracked (modes 13, 18): when each came, when it was THEN, when it first had him ----------
+	Array<Actor> tm;
+	Array<int> tCame, tThen, tMet, tWave;
+	void Track(Actor mo)
+	{
+		let m = M();
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster) continue;
+			int k = tm.Find(a);
+			if (k == tm.Size())
+			{
+				int t = level.maptime - m.turnAt - Map29.COMPANY;
+				tm.Push(a); tCame.Push(level.maptime); tThen.Push(-1); tMet.Push(-1);
+				tWave.Push(t < 35 * 9 ? 0 : t < 35 * 31 ? 1 : 2);
+				Info(String.Format("the company: %s came at (%.0f, %.0f) at t=%d (%d after the turn), wave %d", a.GetClassName(), a.pos.x, a.pos.y,
+					level.maptime, level.maptime - m.turnAt, tWave[k] + 1));
+			}
+			if (a.health <= 0) continue;
+			if (tThen[k] < 0 && a.pos.y < Map29.NOW_Y) tThen[k] = level.maptime;
+			if (tMet[k] < 0 && a.pos.y < Map29.NOW_Y && (a.Distance3D(mo) < 512 || a.CheckSight(mo))) tMet[k] = level.maptime;
+		}
+	}
+	bool AllThen() { for (int k = 0; k < tm.Size(); k++) if (tm[k] && tm[k].health > 0 && tThen[k] < 0) return false; return tm.Size() >= 19; }
+	bool AllMet() { for (int k = 0; k < tm.Size(); k++) if (tm[k] && tm[k].health > 0 && tMet[k] < 0) return false; return tm.Size() >= 19; }
+	int LeftNow() { int n = 0; for (int k = 0; k < tm.Size(); k++) if (tm[k] && tm[k].health > 0 && tm[k].pos.y > Map29.NOW_Y) n++; return n; }
+	void WavesThrough(bool met)
+	{
+		let m = M();
+		int worstMet = 0;
+		for (int w = 0; w < 3; w++)
+		{
+			int n = 0, through = 0, dead = 0, metN = 0, worst = 0, worstM = 0;
+			string each = "";
+			for (int k = 0; k < tm.Size(); k++)
+			{
+				if (tWave[k] != w) continue;
+				n++;
+				if (!tm[k] || tm[k].health <= 0) dead++;
+				if (tThen[k] >= 0) { through++; worst = max(worst, tThen[k] - tCame[k]); }
+				if (tMet[k] >= 0) { metN++; worstM = max(worstM, tMet[k] - m.turnAt); }
+				each = each .. String.Format("%s%.1f", each != "" ? " " : "", tThen[k] >= 0 ? (tThen[k] - tCame[k]) / 35.0 : -1.0);
+			}
+			Info(String.Format("%s, wave %d: %d came, %d through to THEN (the last %.1f s after it came; each: %s), %d dead, %d had him by %.1f s after the turn",
+				Skill(), w + 1, n, through, worst / 35.0, each, dead, metN, worstM / 35.0));
+			Check(String.Format("wave%dThroughTheDoorway", w + 1), n > 0 && through + dead >= n && through > 0, String.Format("%d of %d, the last %.1f s after it came", through, n, worst / 35.0));
+			if (met)
+			{
+				int alive = 0;
+				for (int k = 0; k < tm.Size(); k++) if (tWave[k] == w && tm[k] && tm[k].health > 0 && tMet[k] < 0) alive++;
+				Check(String.Format("wave%dCameToHim", w + 1), alive == 0 && metN > 0, String.Format("%d of %d had him in sight or within 512, the last %.1f s after the turn; %d alive never did", metN, n, worstM / 35.0, alive));
+				worstMet = max(worstMet, worstM);
+			}
+		}
+		Check("noTurnMonsterLeftNow", LeftNow() == 0, String.Format("%d", LeftNow()));
+		if (met) Check("everyOneAfterHimBy90s", AllMet() && worstMet <= 35 * 90, String.Format("the last %.1f s after the turn", worstMet / 35.0));
+	}
+
+	// --- 17: the seat ------------------------------------------------------------------------------------------------
+	// He begins on the gate's bench; the cfg saves and loads at once (25, 29); holds the forward key three tics at about
+	// 90 (he stands up); a real walk away; back to the bench's front, its wait by real USE (he sits, turned to the gate);
+	// the cfg saves and loads again in the wait (about 360); the morning stands him up.
+	int riseAt;
+	double eyeMid;
+	void Seat17(Actor mo, bool key)
+	{
+		let m = M();
+		if (S())
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			Check("startSeated", m && SeatedOn(mo, m.gateBench) && abs(mo.pos.z - 16) < 1 && abs(mo.angle - 90) < 0.5, Eye(mo));
+			Check("startEyeSeated", abs(mo.player.viewheight - Map29.SIT_VH) < 0.5 && abs(PlayerPawn(mo).ViewHeight - Map29.SIT_VH) < 0.5
+				&& mo.pos.z + mo.player.viewheight < 32, Eye(mo));
+			Next();
+		}
+		if (S() && Waited(20)) { Check("stillSeatedUntouched", SeatedOn(mo, m.gateBench) && m.stands == 0, Eye(mo)); Next(); }
+		if (!key)
+		{
+			if (S() && (loaded >= 1 || Waited(150)))
+			{
+				Check("startSaveLoaded", loaded == 1 && loadSeated && abs(loadEye - Map29.SIT_VH) < 0.5, String.Format("%d loads, seated %d, eye %.1f", loaded, loadSeated, loadEye));
+				Next();
+			}
+			if (S() && Waited(10)) { Check("seatedAfterTheLoad", SeatedOn(mo, m.gateBench) && m.stands == 0, Eye(mo)); Next(); }
+			// (mode 17: the test's own move, HandleMovement as in every walk here; mode 22: the cfg's forward key, a real key)
+			if (S()) { let pp = PlayerPawn(mo); pp.player.cmd.forwardmove = RUNKEY; pp.HandleMovement(); pp.player.cmd.forwardmove = 0; Next(); }
+		}
+		if (S() && ((m.moveAt >= 0 && m.rising) || !m.seat || Waited(key ? 300 : 10)))
+		{
+			riseAt = level.maptime;
+			Check(key ? "aKeyStandsHimUp" : "aMoveStandsHimUp", m.rising, Eye(mo));
+			Next();
+		}
+		if (S())
+		{
+			if (Age() == Map29.STAND_TICS / 2) eyeMid = mo.pos.z + mo.player.viewheight;
+			if (!m.seat || Waited(60))
+			{
+				int took = level.maptime - riseAt;
+				Check("onHisFeet", !m.seat && m.stands == 1 && abs(mo.player.viewheight - STAND_VH) < 0.5 && !(mo.player.cheats & CF_FROZEN), Eye(mo));
+				Check("risesOverHalfASecond", took >= Map29.STAND_TICS - 1 && took <= Map29.STAND_TICS + 2 && eyeMid > 32 && eyeMid < 40,
+					String.Format("%d tics, the eye at %.1f half way (30 seated, 41 standing)", took, eyeMid));
+				Check("standsBeforeTheBench", (mo.pos.xy - StandAt(m.gateBench)).Length() < 2, Eye(mo));
+				Next();
+			}
+		}
+		// a real walk away, round the bench's east end and down the street
+		if (S() && Go(mo, (2372, -116))) Next();
+		if (S() && Go(mo, (2372, -250))) { Check("walksAwayFromTheBench", mo.pos.y < -240 && Region(mo) == "street", RW(mo)); Next(); }
+		// back to its front; its wait by real USE
+		if (S() && Go(mo, (2372, -112))) Next();
+		if (S() && Go(mo, (2288, -108))) Next();
+		if (S() && Waited(3)) { h.said = ""; PressUse(mo, 270); Next(); }
+		if (S()) { Check("gateBenchAsks", h.said == BENCH_ASKS && !m.Waiting(), SaidNow()); Next(); }
+		if (S() && Waited(10)) { PressUse(mo, 270); Next(); }
+		if (S()) { Check("gateWaitBegins", m.Waiting(), Eye(mo)); Info(String.Format("the wait from t=%d", m.waitFrom)); Next(); }
+		if (S() && Waited(45)) { Check("seatedOnTheGateBenchForTheWait", SeatedOn(mo, m.gateBench) && abs(mo.pos.z - 16) < 1, Eye(mo)); Next(); }
+		if (S() && (key || loaded >= 2 || m.morning))
+		{
+			if (!key) Check("waitSaveLoaded", loaded == 2 && loadSeated && loadWaiting && abs(loadEye - Map29.SIT_VH) < 0.5,
+				String.Format("%d loads, seated %d, waiting %d, eye %.1f", loaded, loadSeated, loadWaiting, loadEye));
+			Next();
+		}
+		if (S() && Waited(5)) { Check("stillWaitingSeatedAfterTheLoad", m.morning || (m.Waiting() && SeatedOn(mo, m.gateBench)), Eye(mo)); Next(); }
+		if (S() && m.morning) { Check("theMorningAfterTheLoad", Map29.MorningHasCome() && h.said == Map29.TURN_WORDS, SaidNow()); Next(); }
+		if (S() && Waited(20)) { Check("standsAtTheMorning", OnHisFeetBy(mo, m.gateBench), Eye(mo)); Done(key ? "map29SeatKey" : "map29Seat"); }
+	}
+
+	// --- 18: the porch's bench, and the company come to him there ----------------------------------------------------
+	// The wait at the safe deposit's porch by real USE; the cfg saves and loads in the wait (about 200); at the morning
+	// he stands, and stays on the porch (god, a target): each wave measured, through the doorway THEN, and when it first
+	// has him in sight or within 512. Run it on skill 2 and 3 (EXTRA="+skill 3").
+	void Porch18(Actor mo)
+	{
+		let m = M();
+		if (m && m.turnAt >= 0) Track(mo);
+		if (S()) { h.keepAmbushers = true; Info(Skill()); Pose(mo, 2400, -2544, 0); Next(); }
+		if (S() && Waited(5)) { h.said = ""; PressUse(mo, 0); Next(); }
+		if (S()) { Check("porchBenchAsks", h.said == BENCH_ASKS && !m.Waiting(), SaidNow()); Next(); }
+		if (S() && Waited(10)) { PressUse(mo, 0); Next(); }
+		if (S()) { Check("porchWaitBegins", m.Waiting(), Eye(mo)); Info(String.Format("the wait from t=%d", m.waitFrom)); Next(); }
+		if (S() && Waited(45)) { Check("seatedOnThePorchBench", SeatedOn(mo, m.porchBench) && abs(mo.pos.z - 24) < 1, Eye(mo)); Next(); }
+		if (S() && (loaded >= 1 || m.morning))
+		{
+			Check("porchWaitSaveLoaded", loaded == 1 && loadSeated && loadWaiting && abs(loadEye - Map29.SIT_VH) < 0.5,
+				String.Format("%d loads, seated %d, waiting %d, eye %.1f", loaded, loadSeated, loadWaiting, loadEye));
+			Next();
+		}
+		if (S() && m.morning) { Check("porchMorning", h.said == Map29.TURN_WORDS && m.DoorwayOpen(), SaidNow()); Next(); }
+		if (S() && Waited(20)) { Check("standsOnThePorch", OnHisFeetBy(mo, m.porchBench), Eye(mo)); Next(); }
+		if (S() && TurnAge() >= Map29.GATE_FALLS + 2) { Check("gateDownFarOff", m.gateDown && (mo.pos.xy - (2288, 64)).Length() > Map29.FAR_CRASH, Where(mo)); Next(); }
+		if (S() && ((AllThen() && AllMet() && TurnAge() > LAST_WAVE + 35) || TurnAge() >= 35 * 150))
+		{
+			Info(String.Format("all came: %d, the last had him %.1f s after the turn", tm.Size(), TurnAge() / 35.0));
+			WavesThrough(true);
+			Done("map29Porch");
+		}
+	}
+
+	// --- 19: the turn's doorway, and NOW's square ---------------------------------------------------------------------
+	bool InNow(Actor mo) { return mo.pos.x >= NOW_X1 && mo.pos.x <= NOW_X2 && mo.pos.y >= NOW_Y1 && mo.pos.y <= NOW_Y2; }
+	// run (real movement) at angle ang for n tics
+	bool Run(Actor mo, double ang, int n)
+	{
+		if (Age() == 0) mo.angle = ang;
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.forwardmove = RUNKEY;
+		pp.HandleMovement();
+		if (Age() < n) return false;
+		mo.vel.xy = (0, 0);
+		return true;
+	}
+	void ThroughDoor4(Actor mo, string name, bool carry)
+	{
+		if (S()) { Hold(carry); Pose(mo, 2240, 600, 90); Next(); }
+		if (S() && Ahead(mo, 90, 70))
+		{
+			Check("toNow" .. name, Region(mo) == "now" && mo.pos.y < 8880 && abs(Actor.DeltaAngle(mo.angle, 270)) < 1 && h.carried == (carry ? door : null), RW(mo));
+			Next();
+		}
+		if (S() && Ahead(mo, 90, 90))
+		{
+			Check("backThen" .. name, Region(mo) == "square" && mo.pos.y < 700 && abs(mo.pos.x - 2240) < 24 && abs(Actor.DeltaAngle(mo.angle, 270)) < 1
+				&& h.carried == (carry ? door : null), RW(mo));
+			Next();
+		}
+	}
+	void Edge(Actor mo, string name, double x, double y, double ang, int n, double ang2 = -1)
+	{
+		if (S()) { if (x > 0) Pose(mo, x, y, ang); Next(); }
+		if (S() && Run(mo, ang, n)) Next();
+		// (in NOW's square, or back THEN through door 4, its one way out: a run at it goes through)
+		if (S() && (ang2 < 0 || Run(mo, ang2, 60)))
+		{
+			Check("nowClosed_" .. name, (InNow(mo) || (Region(mo) == "square" && mo.pos.y < 704)) && abs(mo.pos.z - FloorAt(mo.pos.xy)) < 1, RW(mo));
+			Next();
+		}
+	}
+	void Doorway19(Actor mo)
+	{
+		let m = M();
+		if (S())
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			Check("doorwayShutAtNight", !m.DoorwayOpen() && Gap((2240, 716)) < 1 && LinkedTo(Map29.THEN_DOOR, Map29.NOW_DOOR) && LinkedTo(Map29.NOW_DOOR, Map29.THEN_DOOR),
+				LineWords(Map29.THEN_DOOR) .. "; " .. LineWords(Map29.NOW_DOOR) .. String.Format("; the shutter %.0f", Gap((2240, 716))));
+			Pose(mo, 2240, 640, 90);
+			Next();
+		}
+		if (S() && Ahead(mo, 90, 60)) { Check("doorwayHoldsAWalkAtNight", Region(mo) == "square" && mo.pos.y < 712, RW(mo)); Next(); }
+		if (S())
+		{
+			m.MorningNow(PlayerPawn(mo));
+			Check("doorwayOpensInTheTurnsTic", m.DoorwayOpen() && m.turnAt == level.maptime && Gap((2240, 716)) >= 96, String.Format("the shutter %.0f", Gap((2240, 716))));
+			Next();
+		}
+		ThroughDoor4(mo, "Empty", false);
+		ThroughDoor4(mo, "WithADoor", true);
+		if (S()) { Hold(false); Next(); }
+		// NOW's square closed: from its middle in sixteen directions, along the bus's face both ways and on past its ends
+		for (int k = 0; k < 16; k++) Edge(mo, String.Format("from the middle at %d", k * 45 / 2), 2040, 8560, k * 22.5, 140);
+		Edge(mo, "along the bus east, then north", 2240, 8872, 0, 140, 90);
+		Edge(mo, "along the bus west, then north", 2240, 8872, 180, 160, 90);
+		Edge(mo, "the shelter's side, east", 2380, 8600, 0, 120);
+		Edge(mo, "the fence, south", 2300, 8400, 270, 120);
+		if (S())
+		{
+			int pick = 0, frames = 0, fixed = 0;
+			let it = ThinkerIterator.Create("Inventory");
+			Inventory i;
+			while (i = Inventory(it.Next())) if (!i.owner && i.pos.y > Map29.NOW_Y) pick++;
+			let fi = ThinkerIterator.Create("AjarFrame");
+			AjarFrame f;
+			while (f = AjarFrame(fi.Next())) if (f.pos.y > Map29.NOW_Y) { frames++; if (f.door && f.door.args[3] == 1) fixed++; }
+			Check("noPickUpNow", pick == 0, String.Format("%d", pick));
+			Check("noFrameNowButTheDoorway", frames == 1 && fixed == 1, String.Format("%d frames, %d fixed", frames, fixed));
+			Done("map29Doorway");
+		}
+	}
+
+	// --- 20, 21: pictures (tools/smoke_MAP29_20.cfg, _21.cfg: the shots' tics are in the comments) -------------------
+	// 20, at night: 1 at 40 the start as he sees it (seated); 2 at 80 the bench close; 3 at 120 the works order close;
+	// 4 at 160 the forecourt looking north; 5 at 200 the street looking north; 6 at 240 the porch from the street; 7 at
+	// 280 the porch from the wicket's mouth; 8 at 320 the lobby; 9 at 360 the plates close; the porch's bench by real
+	// USE at 370, 376: 10 at 420 seated on it, 11 at 560 in the wait, 12 at 730 at the turn, 13 at 770 on his feet.
+	void Pictures20(Actor mo)
+	{
+		let m = M();
+		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; }
+		if (tic == 45) Pose(mo, 2288, -64, 270, 22);
+		if (tic == 85) Pose(mo, 990, -696, 0, -10);
+		if (tic == 125) Pose(mo, 2288, -230, 90, -4);
+		if (tic == 165) Pose(mo, 2224, -900, 90, -4);
+		if (tic == 205) Pose(mo, 2150, -2544, 0, -6);
+		if (tic == 245) Pose(mo, 2440, -2664, 90, -4);
+		if (tic == 285) PoseS(mo, 1060, 320, 0, -8);
+		if (tic == 325) PoseS(mo, 1200, 400, 30, 4);
+		if (tic == 365) Pose(mo, 2400, -2544, 0);
+		if (tic == 370) PressUse(mo, 0);
+		if (tic == 376) { PressUse(mo, 0); Info(String.Format("the wait from t=%d", m.waitFrom)); }
+		if (m && (m.Waiting() || m.seat)) return;
+		if (tic > 365 && tic < 780) return;
+		mo.vel = (0, 0, 0);
+		if (tic == 800) Done("map29Pictures20");
+	}
+	// 21, the turn at the gate and the day: the wait from the gate's bench (USE at 10, 16: the turn at 366); 1 at 369
+	// from the forecourt through the gate at the turn; 2 at 438 two seconds on; 3 at 476 at the gate, the first wave
+	// NOW through door 4; by day: 4..7 at 520, 560, 600, 640 the square looking south over the fence (4: north-west
+	// of the kiosk, PRESS, looking south-east at the gate's gap; 7: by the shelter, looking south-west); 8 at 680 the
+	// forecourt looking north, 9 at 720 the street; 10 at 760 the square 200 before door 4; 11..13 at 800, 840, 880 close
+	// to it from the left, straight, from the right; 14 at 920 NOW, looking back through it; 15..18 at 960..1080 NOW's
+	// square from its middle, north, east, south, west.
+	void Pictures21(Actor mo)
+	{
+		let m = M();
+		if (tic == 1) { mo.bDontThrust = true; h.keepAmbushers = true; mo.player.cheats |= CF_NOTARGET; }
+		if (tic == 10) PressUse(mo, 90);
+		if (tic == 16) { PressUse(mo, 90); Info(String.Format("the wait from t=%d", m.waitFrom)); }
+		if (tic == 330) Pose(mo, 2288, -40, 90, -4);
+		if (tic == 441) Pose(mo, 2272, 40, 95, -2);
+		if (tic == 478)
+		{
+			h.keepAmbushers = false;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+		}
+		if (tic == 485) Pose(mo, 1760, 330, 300, -2);
+		if (tic == 525) Pose(mo, 2000, 420, 270, -2);
+		if (tic == 565) Pose(mo, 2288, 330, 270, -2);
+		if (tic == 605) Pose(mo, 2380, 520, 235, -2);
+		if (tic == 645) Pose(mo, 2370, -240, 100, -6);
+		if (tic == 685) Pose(mo, 2224, -900, 90, -6);
+		if (tic == 725) Pose(mo, 2200, 500, 80, -2);
+		if (tic == 765) Pose(mo, 2150, 600, 45);
+		if (tic == 805) Pose(mo, 2240, 630, 90);
+		if (tic == 845) Pose(mo, 2300, 640, 130);
+		if (tic == 885) Pose(mo, 2240, 8780, 90, -4);
+		if (tic == 925) Pose(mo, 2040, 8560, 90);
+		if (tic == 965) Pose(mo, 2040, 8560, 0);
+		if (tic == 1005) Pose(mo, 2040, 8560, 270);
+		if (tic == 1045) Pose(mo, 2040, 8560, 180);
+		if (m && (m.Waiting() || m.seat)) return;
+		mo.vel = (0, 0, 0);
+		if (tic == 1100) Done("map29Pictures21");
+	}
+
 	// --- 16: pictures --------------------------------------------------------------------------------------------------
 	void Pictures16(Actor mo)
 	{
 		let m = M();
-		if (tic == 1) { mo.bDontThrust = true; h.keepAmbushers = true; mo.player.cheats |= CF_NOTARGET; Pose(mo, 2288, -156, 90); }
+		if (tic == 1) { mo.bDontThrust = true; h.keepAmbushers = true; mo.player.cheats |= CF_NOTARGET; Pose(mo, 2288, -150, 90); }
 		if (tic == 72) PressUse(mo, 90);                                  // (1 at 70: from the bench at night)
 		if (tic == 78) { PressUse(mo, 90); Info(String.Format("the wait from t=%d", m.waitFrom)); }
 		// 2..6 at 120, 190, 265, 330, 400: the wait; the turn at 428. Each pose 35 tics or more before its shot: a frame
@@ -781,6 +1175,8 @@ class Map29Test : EventHandler
 		if (x > 768 && x <= 1296 && y >= -112 && y <= 640) return "lobby";      // the well and its stairs, the lobby
 		if (x > 1296 && x <= 1632 && y >= 160 && y <= 480) return "vault";
 		if (p.x >= 2048 && p.x <= 2480 && p.y >= -2944 && p.y <= 64) return "street";
+		if (p.y > Map29.NOW_Y) return "now";
+		if (p.x >= 1536 && p.x <= 2816 && p.y > 64 && p.y <= 1152) return "square";
 		return "elsewhere";
 	}
 	string RW(Actor mo) { return Region(mo) .. " " .. Where(mo) .. "; hand " .. Hand(); }
@@ -921,7 +1317,11 @@ class Map29Test : EventHandler
 	// (round MAP08's crate in the middle of the dock, x 1600..1728, y -688..-560, 48 high)
 	void StreetToShop(Actor mo)
 	{
-		if (S() && (mo.pos.y < -450 || Go(mo, (2300, -400)))) Next();      // (from the start or the bench: round the stop)
+		// (from the bench, where he starts or stood up after the wait: off its front, round its east end, south)
+		if (S() && (mo.pos.y < -450 || Go(mo, (2288, -116)))) Next();
+		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -116)))) Next();
+		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -250)))) Next();
+		if (S() && (mo.pos.y < -450 || Go(mo, (2300, -400)))) Next();
 		WM(mo, 2200, -600); WM(mo, 2040, -624); WM(mo, 1760, -544); WM(mo, 1580, -544); WM(mo, 1150, -576); WM(mo, 1000, -576);
 		if (S()) { Check("inTheShop" .. ++legs, Region(mo) == "shop", RW(mo)); Next(); }
 	}
@@ -990,7 +1390,7 @@ class Map29Test : EventHandler
 			Next();
 		}
 	}
-	int legs;
+	int legs, hang3At;
 
 	// --- 1: the level played ---------------------------------------------------------------------------------------------
 	void Play1(Actor mo)
@@ -1002,7 +1402,7 @@ class Map29Test : EventHandler
 			h.keepAmbushers = true;
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
-			Check("start", (mo.pos.xy - (2360, -320)).Length() < 1 && !h.carried, RW(mo));
+			Check("start", (mo.pos.xy - (2288, -150)).Length() < 1 && !h.carried && M().seat == M().gateBench, RW(mo));
 			Check("threeBlanksInTheRack", b1 && b2 && b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && AjarBlank.Uncut(b3) && h.blanks == 3
 				&& Region(b1) == "shop" && Region(b2) == "shop" && Region(b3) == "shop", DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
 			Check("threePatternsThreeBays", Pat(150) && Pat(151) && Pat(152) && F(104) && F(102) && F(105) && Stand(301) && Stand(302) && Stand(303)
@@ -1013,7 +1413,12 @@ class Map29Test : EventHandler
 		// the works order, on the way to the blanks
 		StreetToShop(mo);
 		WM(mo, 1010, -696); UseNow(mo, 0); Pause(2);
-		if (S()) { Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow()); Next(); }
+		if (S())
+		{
+			Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow());
+			Check("theWorksOrderTellsTheTime", h.said.IndexOf(SHEET_TIME) >= 0, SaidNow());
+			Next();
+		}
 		// BLANK I, cut at 150 (plain), by the roofs into the gallery, hung in 104: GALLERY TO SHOP
 		TakeAt(mo, "tookBlankI", b1, 1040, -1024, 0);
 		Cut(mo, "cutIAt150Plain", 150, b1, "BLANK I");
@@ -1027,6 +1432,7 @@ class Map29Test : EventHandler
 		Cut(mo, "cutIIAt152Blue", 152, b2, "BLUE");
 		GalleryToHall(mo, "blue");
 		Hang(mo, "hungBlueIn102", 102, b2, 152);
+		if (S()) { Check("workNotToldWithTwoLines", !M().workTold && M().workSays == 0); Next(); }
 		Through(mo, "through102ToTheGallery", 102, "gallery");
 		Through(mo, "through104ToTheShopAgain", 104, "shop");
 		// BLANK III through both, cut at 151 (RED), down the hall's gap into the well, up to the lobby, hung in 105: LOBBY TO HALL
@@ -1036,6 +1442,15 @@ class Map29Test : EventHandler
 		Cut(mo, "cutIIIAt151Red", 151, b3, "RED");
 		HallToLobby(mo, "red");
 		Hang(mo, "hungRedIn105", 105, b3, 151);
+		// the night's work told, once, WORK_DELAY after the third line is hung
+		if (S()) { hang3At = level.maptime; Check("workNotToldAtTheHang", !M().workTold); Next(); }
+		if (S() && (M().workTold || Waited(200)))
+		{
+			int d = M().workToldAt - hang3At;
+			Check("theNightsWorkTold", M().workTold && h.said == Map29.WORK_WORDS && d >= Map29.WORK_DELAY - 8 && d <= Map29.WORK_DELAY + 8,
+				String.Format("%d tics after the hang; %s", d, SaidNow()));
+			Next();
+		}
 		// out by the lines to the bench; the wait
 		Through(mo, "through105ToTheHall", 105, "hall");
 		Through(mo, "through102ToTheGallery2", 102, "gallery");
@@ -1056,6 +1471,7 @@ class Map29Test : EventHandler
 		ShopToStreet(mo);
 		if (S())
 		{
+			Check("theNightsWorkToldOnce", M().workSays == 1, String.Format("%d", M().workSays));
 			Check("theTurnsCompanyCame", killsSquare >= 9, String.Format("%d of 19 so far (a wave at 2, 20 and 45 seconds), killed by the test", killsSquare));
 			Info(String.Format("monsters placed in the map, killed at the start: %d", residents));
 			Check("violetsCompanyCame", kills >= 1, String.Format("%d of VIOLET's 18 so far, killed by the test", kills));
@@ -1133,6 +1549,7 @@ class Map29Test : EventHandler
 		Through(mo, "violetThrough102", 102, "gallery");
 		Through(mo, "violetThrough104", 104, "shop");
 		ShopToStreet(mo);
+		if (S()) { Check("workNeverToldInTheRecovery", !M().workTold && M().workSays == 0, "two lines hung, VIOLET in 105, then the morning"); Next(); }
 		WayOut(mo, "recovery");
 	}
 
