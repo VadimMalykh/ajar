@@ -1017,8 +1017,13 @@ CLOCKS = [(2368, CLOCK_POST[1] - 1, 270, CLOCK_POST_H, 0, 125),        # the str
 # the turn's company: three waves out of door 4 (after: seconds, AjarAmbush args[2]). They stand NOW, in NOW's square
 # before the old bus's door 4, two by two along the doorway's line (64 apart), so that the first wave is seen through
 # door 4 from the forecourt and the gate; map29.zs Map29.LeadOut walks them through the doorway (AjarSense.Follow).
-# (Until 2026-12-10 they stood THEN in front of door 4.)
-WAVE_SPOTS = [N((64 + dx, -56 - 64 * k)) for k in range(5) for dx in (-32, 32)][:9]
+# (Until 2026-12-10 they stood THEN in front of door 4.) Each wave has spots of its own, so that a wave does not wait
+# for an earlier one's slowest to clear its spot (it did, by up to 30 seconds, while they shared them): the first two by
+# two on the doorway's line; the second 96 west of it and 96 east further out (clear of the lamp at (192, -80) and the
+# stop's post); the third west and south of those. 64 apart at the least.
+WAVE_SPOTS = [[N((64 + dx, -56 - 64 * k)) for k in range(5) for dx in (-32, 32)][:9],
+              [N(p) for p in ((-32, -56), (-32, -120), (-32, -184), (160, -184), (160, -248), (160, -312))],
+              [N(p) for p in ((-32, -248), (-32, -312), (96, -376), (160, -376))]]
 WAVES = [(0, [(3001, 4), (9, 3), (3004, 2)]),          # imps, shotgun zombies, zombiemen: 2 s after the turn
          (18, [(3002, 3), (3001, 2), (69, 1)]),        # demons, imps, a hell knight: 20 s
          (43, [(3005, 2), (65, 2)])]                   # cacodemons, chaingunners: 45 s
@@ -1080,11 +1085,10 @@ def morning():
             m.sectors[i]["ftex"] = CRATE_TOP
     m.line((x1, y2), (x2, y2), lower=CRATE_FACE)
     # the company
-    k = 0
-    for after, kinds in WAVES:
+    for w, (after, kinds) in enumerate(WAVES):
         k = 0
         for kind, n in kinds:
-            ajarmap.ambush(m, TURN, kind, *WAVE_SPOTS[k:k + n], angle=270, after=after)
+            ajarmap.ambush(m, TURN, kind, *WAVE_SPOTS[w][k:k + n], angle=270, after=after)
             k += n
     for kind, p, ang, near in CAST + BACK:
         ajarmap.ambush(m, 10 + VIOLET, kind, p, angle=ang, near=near)
