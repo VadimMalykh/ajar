@@ -1,8 +1,10 @@
 """MAP34's rig, the model (PLAN.md, "The rig: six posts, a crew of four" and "The rig, as to be built (map RIG ...)";
 the room is tools/map_rig.py, rig_room(); the rules src/zscript/crew.zs and rig.zs).
 
-Places and walks. A self is a walk from N (the first self, who comes into the room there at 0:00) or from the box
-at 0:00 (every later self); it stands on posts for their whole time (on the spot at the post's first tic, there to
+Places and walks. A self is a walk from N's START lever (NS: the first self, who comes into the room on N and throws
+START there, at 0:00) or from F's START lever (FS: every later self, who comes out of the box into F and throws START
+there, at 0:00; PLAN.md, "MAP34: the rig's minute waits for START"): nothing in the rig runs until START is thrown,
+so a self's 0:00 is at a START lever, not where it came into the room or out of the box. It stands on posts for their whole time (on the spot at the post's first tic, there to
 its last) and ends at a time door or at the way on W. A way is open in its window: a bridge or the stair from the
 tic its lever is thrown plus the rise, a shutter while its plate's post is held; a walk is begun once the way is
 open and must be over before it shuts. Times are seconds of the go's clock, walks seconds at a walk (8 a tic, 280 a
@@ -35,8 +37,9 @@ NAMES = {"E": "STAIR", "P1": "BRIDGE 2", "P5": "BRIDGE 1", "P4": "SPAN", "P2": "
 assert set(NAMES) == set(POSTS) and len(set(NAMES.values())) == len(NAMES)
 LIMIT = 4
 
-# the specification's walks, seconds at a walk
-WALKS = {"BOX_F": 1, "F_P1": 3, "P1_cdN": 5, "cdN_Tm": 3, "Tm_cdS": 3, "Tm_P4": 1, "cdS_P5": 1, "P5_P3": 5,
+# the specification's walks, seconds at a walk. NS_N: from N's START lever to E's spot (N's walks are reckoned from
+# E); FS_F: from F's START lever to F's reference point before time door 1 (until 2026-12-10 BOX_F, out of the box)
+WALKS = {"NS_N": 1, "FS_F": 1, "F_P1": 3, "P1_cdN": 5, "cdN_Tm": 3, "Tm_cdS": 3, "Tm_P4": 1, "cdS_P5": 1, "P5_P3": 5,
          "P3_F": 1, "F_P2": 2, "P2_F": 2, "F_W": 3, "N_M": 3, "M_Q": 2, "Q_F": 3, "drop": 0.5}
 
 # the ways: from, to, walk, window (None: always open), both ways
@@ -44,7 +47,8 @@ WAYS = [
     ("N", "M", "N_M", "b1", True),          # over b1
     ("M", "Q", "M_Q", "s", True),           # through s
     ("Q", "F", "Q_F", "b2", True),          # over b2
-    ("BOX", "F", "BOX_F", None, False),     # out of the box by its door (time door 1, in F)
+    ("NS", "N", "NS_N", None, False),       # the first self: from N's START lever to E's spot
+    ("FS", "F", "FS_F", None, False),       # every later self: from F's START lever to F's reference point
     ("F", "P1", "F_P1", "stair", True),     # up the stair to its head, P1
     ("P1", "cdN", "P1_cdN", None, True),    # the north gallery
     ("cdN", "Tm", "cdN_Tm", None, True),    # through the clocked doorway cdN, THEN down the cross-walk to its middle
@@ -122,8 +126,9 @@ def holdings(start, walks, posts=POSTS):
 
 def answers(walks, posts=POSTS, most=LIMIT):
     """The least number of selves that hold every post, and every way to do it with that number: (the first self's
-    posts, the other selves' posts each), each post held by one self."""
-    first, box = holdings("N", walks, posts), holdings("BOX", walks, posts)
+    posts, the other selves' posts each), each post held by one self. The first self begins at N's START, every
+    later one at F's."""
+    first, box = holdings("NS", walks, posts), holdings("FS", walks, posts)
     allp = frozenset(posts)
     boxes = sorted((s for s in box if s), key=sorted)
     for k in range(0, most + 3):
@@ -147,10 +152,10 @@ def check(walks, posts=POSTS, say=print, name="the rig"):
     win = windows(posts)
     n, sols, first, box = answers(walks, posts)
     lines.append(f"{name}, at a walk: least number of selves {n}")
-    lines.append(f"  the first self (from N) can hold at most: {largest(first)}")
-    lines.append(f"  a self from the box can hold at most: {largest(box)}")
+    lines.append(f"  the first self (from N's START) can hold at most: {largest(first)}")
+    lines.append(f"  a later self (from F's START) can hold at most: {largest(box)}")
     for s in sols:
-        lines.append(f"  answer: first self {s[0]}; from the box {s[1]}")
+        lines.append(f"  answer: first self {s[0]}; from F's START {s[1]}")
     assert n == LIMIT, f"{name}: the least number of selves is {n}, not {LIMIT}"
     assert all(s[0] == ("E",) for s in sols), f"{name}: the first self holds more than E in an answer"
     assert not any({"P1", "P5"} <= set(c) for s in sols for c in (s[0],) + s[1]), f"{name}: one self on P1 and P5"
@@ -158,7 +163,7 @@ def check(walks, posts=POSTS, say=print, name="the rig"):
     run = {k: v / 2 for k, v in walks.items()}
     nr, solr, firstr, boxr = answers(run, posts)
     lines.append(f"{name}, at a run: least number of selves {nr} ({len(solr)} answers; the first self can hold "
-                 f"{largest(firstr)}, a self from the box {largest(boxr)})")
+                 f"{largest(firstr)}, a later self {largest(boxr)})")
     assert nr == LIMIT, f"{name}: at a run the least number of selves is {nr}"
     for closed in (True, False):
         for p in PLACES:
@@ -167,11 +172,11 @@ def check(walks, posts=POSTS, say=print, name="the rig"):
             e = earliest(p, 0, walks, win, closed=closed)
             assert DOORS & set(e), f"{name}: no time door on foot from {p} ({'every way shut' if closed else 'open'})"
     lines.append("  every place reaches a time door on foot, with every bridge down and shutter shut and with all up")
-    eb = earliest("BOX", 0, walks, win)
+    eb = earliest("FS", 0, walks, win)
     e_to = posts["E"][2]
-    assert eb.get("N", INF) > e_to, f"{name}: from the box N is reached at {eb.get('N'):.1f}s, before E's time is over"
-    lines.append(f"  from the box N is reached at {eb.get('N', INF):.1f}s at the earliest (E's time is over at {e_to}s); "
-                 f"at a run {earliest('BOX', 0, run, win).get('N', INF):.1f}s")
+    assert eb.get("N", INF) > e_to, f"{name}: from F's START N is reached at {eb.get('N'):.1f}s, before E's time is over"
+    lines.append(f"  from F's START N is reached at {eb.get('N', INF):.1f}s at the earliest (E's time is over at {e_to}s); "
+                 f"at a run {earliest('FS', 0, run, win).get('N', INF):.1f}s")
     for line in lines:
         say(line)
     return lines

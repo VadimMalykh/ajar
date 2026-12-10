@@ -296,8 +296,9 @@ extend class AjarTimeHandler
 		int k, b;
 		[k, b] = Where(mo.pos.xy);
 		if (k != fight || b < 0) { mo.bBuddha = false; EndGoes(); return; }       // out by a way that is not a time door
-		if (at == 0 && b > 0 && !CrewRefuse(mo)) NextGo(mo);      // (crew.zs: a manned room's last go stays in the box)
-		else if (at > 0 && b == 0) at = 0;
+		if (at == 0 && b > 0 && !CrewWaitDoor(mo) && !CrewRefuse(mo)) NextGo(mo);   // (crew.zs: a minute that waits spends
+		else if (at > 0 && b == 0) at = 0;      // no go; a manned room's last go stays in the box)
+		if (CrewWaitTick(mo)) return;           // crew.zs: a manned room's minute that waits for START: nothing runs
 		GoWatch(ot);
 		RecordTake(mo);
 		PlayGhosts(mo);
@@ -457,6 +458,7 @@ extend class AjarTimeHandler
 		if (back) Say("Every go is forgotten. Nobody else is here, nobody is owed,\nand you are back where you first came in.");
 		else Say(goesWon ? "Every go since the win is forgotten. Nobody else is here,\nand the doors are as when the fight was won."
 			: "Every go is forgotten. Nobody else is here,\nand the doors are as when you first came in.");
+		CrewAnewSaid();             // crew.zs: a manned room whose minute waits says so
 	}
 
 	int GhostsHere()
@@ -469,6 +471,7 @@ extend class AjarTimeHandler
 	// The clock at the top: this go's tic over the longest earlier go's length.
 	ui bool GoesClock()
 	{
+		if (CrewWaitClock()) return true;       // crew.zs: the minute waits for START
 		if (takes.Size() < 2)
 		{
 			if (!pdxClock) return false;
