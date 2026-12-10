@@ -909,7 +909,9 @@ MAP34 now owes, each struck by the task that builds it:
     own at the rack (a backpack, the later weapons).
   - **The specimen's stray rocket**: in one run of the walk of 2026-12-09 the creature's second rocket of go 1
     opened W2 before the bait (`w2OpenedByItsRocket` failed; passed when run again). Not looked into: whether a
-    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round").
+    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round"). **Seen a second time, 2026-12-11**
+    (the last round of `map34-start-grace`, load average about 40: failed at ot 691 in one run, passed at ot 892
+    in the next on the same package, and at ot 838 on the package before): it comes and goes with the machine's load.
   - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
@@ -54633,3 +54635,11 @@ done by setting the take's `wound`, which also keeps a copy off plates and posts
 seconds (the rule kept from before: safe until they part; read from the code, not run); MAP34's own rig with a go
 begun beside an earlier self (the lab RIG has the same code and the same levers); how the pale selves look in play
 for those three seconds (no screenshot was taken). **Not played by him.**
+
+**The last round before the merge** (2026-12-11, the session; passed, failed). On the package packed at e705c97
+(main 49d9e2f merged in): RIG MODE 10 5, 0; RIG MODE 3 104, 0; MAP34 MODE 3 155, 0; MAP31 MODE 8 8, 0; CREW MODE 3
+30, 0. Then the turn brought MAP29's second play's notes (its map, map29.zs and its tests: nothing of the rig), the
+package was packed again at b7ffbc8 and the rig's two repeated on it: RIG MODE 10 5, 0; MAP34 MODE 3 154, 1, the one
+being `w2OpenedByItsRocket` in the specimen room (the stray rocket of "Owed", MAP34: not the rig, not this change),
+and run again on the same package 155, 0. No script error in any run. How the pale selves look in play was not
+looked at in a picture: it is MAP31's look by the same line of code.
