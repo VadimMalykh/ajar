@@ -54552,3 +54552,22 @@ head. Waiting on the porch the first of them has him about 20 to 38 s after the 
 93.8): a long quiet minute after the words, with only the far crash and the music to say it has begun. The porch's
 bench is found by the plate, the sheet and the words; the gate's is where he starts. A lamp's head still shows lit
 by day in the square (as before this task; not looked into).
+
+### The last round before the merge (2026-12-11, the session; the turn of 00:58, main 49d9e2f merged in: the fitter's lab's site, MAP13's ring)
+
+On the package packed at 6fd6d5d (`BUILD_MEM=5g`; the machine at a load of 55 to 75 from other sessions' builds).
+
+- The build: `MAP29: solvable in 11 door actions, 125902 states, 0 stuck`; `FITTER: 11 door actions, 287144 states`.
+- `tools/pkgdiff.py` against main's package: 5987 entries identical, 6 differ (MAP29's wad, `AJ2VA0`, `AJ29TL`,
+  `map29.zs`, `map29test.zs`, `mapinfo.txt`), `AJ29NT` gone, `AJ2GA0` new. The classic package 9 of 9 identical.
+- MAP29's modes, checks and failed: 1: 53, 0. 2: 54, 0. 3: 30, 0. 11: 28, 0. 13: 53, 0. 14: 14, 0. 15: 15, 0.
+  17: 17, 0. 19: 29, 0. 18: 15, 0.
+- **Mode 22 (`map29SeatKey`, the cfg's real key) passed in 1 run of 4**: in the other three the key was never
+  seen (he sat on, eye 14; `aKeyStandsHimUp` and the three checks that follow it failed). The cfg holds `+forward`
+  for 3 tics. With the key held 12 tics (a cfg tried from the worktree and removed, not committed) it passed 4 runs
+  of 4 at the same load. So the rig loses a 3-tic press when the machine is this loaded; the game stands him up at a
+  real key. The cfg's hold is made longer in the task `map29-v2` (a change here would have cost a second pack).
+- The picture modes were not run again (main brought nothing they show); the builder's pictures `f20`, `f21` were
+  looked at by the session: the seated start, the gate's bench, the porch with its bench, board and clock, the two
+  plates, the square by day from the south (the street's fronts whole over the fence), door 4 from THEN and from
+  NOW. Nothing sent back.
