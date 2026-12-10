@@ -314,7 +314,8 @@ touched yet.
   long wall is the mosaic, so the board is never seen whole: it wants a wall of its own THEN, and it is the
   place for "one photograph back on the board", "Seen early, explained later", 9, if that is ever taken).
   **Built 2026-12-10**: "MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)", at the end (the
-  board of honour has its own wall THEN, the south wall east of the street doors). Not seen by Vadim yet.
+  board of honour has its own wall THEN, the south wall east of the street doors). **Seen by Vadim in play,
+  2026-12-10:** all four (the cage, the key board with key 1, the evening doors, the board of honour); no note.
 
 ### MAP22 "Day Return"
 
@@ -326,9 +327,13 @@ touched yet.
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
-  run to y 1920, two secrets. Still owed: played by hand by Vadim (not yet); the new fights tuned by play (paid
-  1.6 to 1.8 times, never fought by a test: the tests clear NOW's company); a look board for the new rooms if he
-  wants one (their dressing, mended once after the first look, is seen in MODE=9's shots only).
+  run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
+  (paid 1.6 to 1.8 times, never fought by a test) or on the new rooms' dressing; the session reads it as nothing
+  owed of the bigger house: a tuning of the fights or a look board for the rooms only if he asks for one.
+- **To check later (Vadim, 2026-12-10): the bone room's revenants show a walking pose.** The four exhibits
+  stand dormant on their plinths beside the cases in the revenant's walking frame, since a still one needs a
+  new sprite. He played the bigger house the same day ("map23 is good") and did not name it. To do: look at them
+  in play or in MODE=9's shots; if they read as walking and not as mounted exhibits, draw a standing frame.
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -726,6 +731,11 @@ builds it:
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
   ("maybe not").
+- **To check later (Vadim, 2026-12-10): the shelter's timetable against MAP22's.** MAP22's timetable now lists
+  the lines by number, 1 to 8 (3 the number only, 4 the dash, 6 ИНСТИТУТ; "Four small owed items", 2026-12-09).
+  MAP28's own (`AJ28DT4`, `tools/gfx_return_depot.py`) was not changed with it and still lists 1, 2, N4, 5, 7
+  and 8. It is the same stop at night: decide whether the two should read alike (and what line 2 to the theatre,
+  task `map28-lines`, makes of it), then redraw the one that is wrong.
 
 ### MAP29 "Second Fix"
 
@@ -756,8 +766,8 @@ there). Owed, each struck by the task that builds it:
 
 - **B: music of its own for each of the three fights: built 2026-12-09** ("MAP31: music by the fight", at the
   end). Hall 1 `AJM_ENE1` (Paradox Engine, the March), hall 2 `AJM_GARF` (fast, on his sketch garmonic), hall 3
-  `AJM_ENE2` (Paradox Engine, the band at full power). Not heard by anybody: the tests run without sound. **His to
-  judge by ear.** A piece is changed in one line: `src/zscript/time.zs`, class `AjarFightMusic`, `HALL1`, `HALL2`,
+  `AJM_ENE2` (Paradox Engine, the band at full power). **Heard by Vadim, 2026-12-10: "map31 - music is ok".**
+  A piece is changed in one line: `src/zscript/time.zs`, class `AjarFightMusic`, `HALL1`, `HALL2`,
   `HALL3`.
 
 ### MAP32 "Double Shift"
@@ -774,6 +784,12 @@ there). Owed, each struck by the task that builds it:
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
   2026-12-10, "MAP33: the wrecks and the scorched walls (built 2026-12-10)", at the end: the marks are tied to
   the bodies, so they are in go 1 from the start, in go 2 from each death, in go 3 by the record.
+- **To check later (Vadim, 2026-12-10: "add that to plan to check later"): test mode 6's `windByUse` fails.** In
+  the last round of `map33-wrecks` (2026-12-10) it was 0 twice running, and the same on main's own package: the
+  cfg's USE at t 1700 did not arrive and the script's fallback wound the clock at 1771 (`windInGoOne=1` passed).
+  It had passed that morning on main's e76a8b7 package; the round ran at a load average of 34 to 40. Not found:
+  the load, or something main brought. To do: run `tools/smoke_MAP33_6.cfg` on main's package on a quiet machine;
+  if it still fails, find what changed since e76a8b7. Details in "MAP33: the wrecks and the scorched walls".
 
 ### MAP34 "Borrowed Time"
 
@@ -50477,7 +50493,7 @@ Task `map31-music` (Claude on Opus, a worker of the Fable session). Vadim, 2026-
 The level's own piece stays One Door Short (`AJM_SEVN`, mapinfo), and the reel's stays The Ride (`AJM_ENE3`,
 `REEL_MUSIC`). So the level rises to its end: the three fights, then the reel. The three names are three constants
 at the top of class `AjarFightMusic` (`src/zscript/time.zs`, `HALL1`, `HALL2`, `HALL3`): a piece is changed in one
-line. Nobody has heard them in the level: the tests run without sound. They are his to judge by ear.
+line. The tests run without sound; **Vadim heard them in the level, 2026-12-10: "map31 - music is ok".**
 
 **When.**
 - The level's piece plays from the load, through each hall's empty start and its count (3, 2, 1).
@@ -50644,8 +50660,8 @@ a choice (W shut behind him once he is clear of it, or a drop behind W as every 
 
 ## MAP23: the house bigger (built 2026-12-09)
 
-Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. Not played
-by Vadim. The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
+Built by a worker on Opus to "MAP23: the house bigger, the same puzzle: as designed (2026-12-05)" above. **Played
+by Vadim, 2026-12-10: "map23 is good".** The puzzle is untouched: `tools/puzzle23.py` prints the same 62 lines as before (the same md5).
 
 ### The places as built (NOW's coordinates)
 
@@ -50807,10 +50823,10 @@ walked sector moves, and every proof and MAP20's measure are as they were. Headl
   today it runs). MAP28's own timetable (`AJ28DT4`, `gfx_return_depot.py`) is not changed: it still lists 1, 2, N4,
   5, 7 and 8, for whoever has that file next. Tested: MAP22 modes 1 to 12 and 40 and MAP28 modes 3 to 12 none
   failed; no picture name added, moved or renamed. To look at in play: the plate from the stop, and whether line 3
-  with no name reads as meant.
+  with no name reads as meant. **Played by Vadim, 2026-12-10: "map22 is ok"**, no note on the plate or line 3.
 - **MAP22: the stop's post NOW.** `AjarTownStand` args[0] 4, MAP10's post forty years on with its clock stopped at
   11:45, at (208, -232) NOW, the spot of THEN's post. Tested with MAP22's modes above; thingcheck 0 problems. To look
-  at in play: the post by the shelter NOW, as in MAP10.
+  at in play: the post by the shelter NOW, as in MAP10. **Played by Vadim, 2026-12-10: "map22 is ok"**, no note.
 
 ## MAP29 "Second Fix" as built: the first version (2026-12-10)
 
@@ -51998,7 +52014,7 @@ solver's `stays` with a Trio (worked in the model).
 
 The C item of "Owed", MAP21.
 Built by Claude on Opus (task `map21-then-lobby`), a worker of the Fable session; no puzzle, fight, cause or count
-changed. Not seen by Vadim yet: nobody has played it.
+changed. **Seen by Vadim in play, 2026-12-10** (the day it was merged): he saw all four pieces; no note.
 
 **RED's cage on the gallery** (goods bay, map_longrun section 5). The gallery's north end, x 2032..2160, y
 1440..1536, is the cage at both times: its own floor of tread plate (Part `PT`: AJIPT2 THEN, AJIPT3 NOW; the same
