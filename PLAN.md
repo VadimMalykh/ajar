@@ -50,18 +50,26 @@ by itself, the solver taught it), then a design to him, then a new version of it
 that map, in a part added for it where that keeps the old proof whole.
 
 **The return wall and the Trio: where they stand** (2026-12-10, the session after Vadim's "Let's continue by our
-owed plan with it's Trio and Return wall parts"). Both labs are built, in main and played by him; neither map is
-touched yet.
-- *The Trio (MAP13)*: the design ("The Trio in MAP13: the ring bench", at the end) is **agreed** (Vadim,
-  2026-12-10: "yes build as designed, I'll check", and "Let me build ring myself, otherwise what's the point?": all
-  three leaves loose). **MAP13's new version is being built** (task `map13-trio`, a worker on Opus). **Next:** its
-  pictures and numbers read by the session, the merge, his play; with it the sound through a leaf, the BLACK
-  leaves' look and the plate's words, which he has not spoken of.
-- *The return wall (MAP11)*: his "continue ... Return wall parts" was taken as the yes to the booth's trial
-  (Claude's reading, said to him; not contradicted). **The trial is built** as its own lab map BOOTH (task
-  `uturn-booth`; "The control booth trial", at the end): the geometry works, the glass had to be made to stop a
-  claw, the hall was stepped so that nothing parks in sight and out of reach. **Next:** his play of it
-  (`MAP=BOOTH ./run.sh`), then MAP11's new version shaped by what the trial found.
+owed plan with it's Trio and Return wall parts"). Both labs are built, in main and played by him.
+- *The Trio (MAP13)*: built as agreed (all three leaves loose; "MAP13: the Trio's ring", at the end), merged
+  2026-12-10 and **played by him** (Vadim, 2026-12-10: "I've tried map13 and it looks great"). Not spoken of
+  by him: the sound through a leaf, the BLACK leaves' look, the plates' words (taken as they are until he says).
+- ***Owed: the Trio met earlier, in a simpler puzzle*** (Vadim, 2026-12-10, after playing MAP13: "The only consert
+  is we use Trio for the first time there, and it's already in a quite of involving puzzle (and it's a first map
+  working with beams also). Could we introduce Trio itself in some earlier map, in simpler kind of puzzle, so the
+  player a little bit familiar with them and have basic understanding how they're working? Just add this to owed
+  plans, don't do it right now."). Nothing designed, no map chosen. What a design has to settle (Claude's notes,
+  not agreed): which map (the Trio is the Pair with a third leaf, and the Pair is learnt in MAP11, so MAP11 or
+  MAP12; MAP12 has the lift, and solve.py refuses a Trio beside a lift, times, a thief or a nailer, so MAP12 would
+  need the solver taught or the Trio's part kept out of the lift's model); what the first meeting teaches and
+  nothing more (two leaves hung are a Pair, the third makes a ring one way: walked, with no beam); that MAP13's
+  bench then stands as the second use and its plate and chart may say less. A design to him first, as for the
+  others.
+- *The return wall (MAP11)*: the booth's trial (lab map BOOTH; "The control booth trial", at the end) is built,
+  merged and **played by him** (Vadim, 2026-12-10: "yes, checked and it's wokring"; he said nothing against the
+  fight, the targets' size or the arch-vile, and was not asked again). **MAP11's new version is being built**
+  (task `map11-booth`, a worker on Opus; the plan: "The return wall in MAP11: the control booth", at the end, its
+  last part). **Next:** its pictures and numbers read by the session, the merge, his play.
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
@@ -196,7 +204,8 @@ touched yet.
   be built as a second room of the lab for him to try: not answered by 2026-12-10's end of session; then (Vadim,
   2026-12-10: "Let's continue by our owed plan with it's Trio and Return wall parts") taken as yes, and **the trial
   is being built as the lab map BOOTH** (task `uturn-booth`; "The control booth trial", at the end, once it is
-  merged). **Owed still:** the trial's findings read, his play of it; then MAP11's new version.
+  merged). The trial is merged and **he played it** (Vadim, 2026-12-10: "yes, checked and it's wokring").
+  **MAP11's new version is being built** (task `map11-booth`). **Owed still:** its merge and his play.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
   (below).
@@ -222,8 +231,9 @@ touched yet.
   bench", at the end; Vadim: "yes build as designed", and for the leaves: "Let me build ring myself, otherwise
   what's the point?"): three loose BLACK leaves, two hung face to face on a bench and the third facing RED's frame
   close a ring, and the emitter's beam goes round it and comes back to the lamp, where a second sensor opens the
-  strongroom VIOLET leans in. **Being built** (task `map13-trio`). **Owed still:** the merge and his play; and
-  the sound, the BLACK leaves and the words, which he has not spoken of.
+  strongroom VIOLET leans in. **Built and played by him** ("MAP13: the Trio's ring", at the end; Vadim,
+  2026-12-10: "it looks great"). **Owed still:** the Trio met in an earlier map in a simpler puzzle (his ask of
+  the same day; above, "the Trio met earlier").
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
@@ -51826,7 +51836,7 @@ clocked door only, at both times, as the PORTERS bay does.** So "YELLOW can also
 (the depot's first and second versions) is no longer true; YELLOW in 106 NOW still opens the choked recess. The
 plain bay is kept in the model as a named variant (`fitbay_plain`, S7) that prints the failing path.
 
-## The return wall in MAP11: the control booth (design, 2026-12-10; proposed to Vadim, not agreed)
+## The return wall in MAP11: the control booth (design, 2026-12-10; tried in the lab BOOTH and played by him the same day)
 
 Owed, "New doors in maps 8 to 13", B: the return wall, "then a fight that needs it". Claude's (Fable's) design after
 the lab and after his play of it (Vadim, 2026-12-10: "Return wall - works."). Nothing of it is built or tried.
@@ -51870,6 +51880,31 @@ take; whether it is a fight or a turkey shoot.
 dodging); a glass cell round one of the two frames with a monster in it (that is a Pair into a sealed room, MAP11's
 rope again, not the half-turn); a target behind a pane as a secret only (the lab's booth: true to the wall, and no
 fight); a leap out of the second leaf across a gap (the half-turn keeps his speed; a traversal, not a fight).
+
+**MAP11's new version, as planned** (2026-12-10, the session, after his play of the trial: "yes, checked and it's
+wokring"; task `map11-booth`; what is built gets its own section, "MAP11: the control booth"). The trial's hall is
+taken over as it stands, not designed again:
+
+- **The shape**: BOOTH's hall proper, track, booth, slit, rail, machine and pair with every measure kept, moved by
+  (+400, +1680): the test wall at y 2704, the booth x 352..448, y 2352..2448, the machine behind it down to y 2000,
+  the hall stepped (north part x 224..576, south part x 176..624 from y 1680). The door with locks 1 and 2 stays
+  where it is (x 480..544 in the south wall) and opens into the south part. The pens west of the south part
+  behind a shutter along its whole depth; the arch-vile's closet east; the old hall's platforms, its desk picture
+  and its 15 monsters go (they are the company now).
+- **The night room moves** north-west of the hall, behind **a steel gate with no handle that opens when the whole
+  company is dead**. So the fight stands between VIOLET and the way out. The door puzzle's model does not change
+  (a fight is never counted; the ORANGE pair is never in his hands): the proof's line is to stay 122,867 states, 0
+  stuck, 10 door actions.
+- **Against the model, to be shown by tests**: VIOLET hung in the archive before the fight leads into the night
+  room with the gate shut, and he walks back through VIOLET (not stuck); nobody gets onto the track. The company
+  is kept in the hall while the booth is sealed (the way in held shut from HALL LIVE until RELEASE or the hall
+  is clear).
+- **Told by the level**: a board by the levers, "TEST SEQUENCE / 1 HALL LIVE / 2 HALL CLEAR: NIGHT ROOM OPENS";
+  the gate's plate "NIGHT ROOM" and its words on USE.
+- **By skill**: "Resident" and above the trial's 24 and the arch-vile; "Just visiting" about 13 and none.
+- **To find before the dressing**: parking cells in MAP11's hall with its door recess, the pens on the west and
+  the gate's mouth; that the company comes round into view from the west; why the trial's bot twice stopped
+  firing at a last cacodemon.
 
 ## MAP33: the wrecks and the scorched walls (built 2026-12-10)
 
@@ -53788,6 +53823,195 @@ what comes back near the pier comes in by it (his own rocket, 82 to 114; once a 
 them in. **His to judge, played:** whether it is a fight or a turkey shoot (the bot: rockets 33 to 38 s, plasma 44
 to 60 s, the shotgun 138 to 206 s for the 25 and those raised), the size of the targets in the leaves, the
 arch-vile through the glass, a cacodemon the bot twice could not hit when it was the last one.
+
+## MAP13: the Trio's ring (built 2026-12-10)
+
+Branch `map13-trio`, built by a worker (Opus) from the design agreed with Vadim ("The Trio in MAP13: the ring
+bench", above; the agreed form in "Owed"). **Headless only, not played by him.**
+
+### What and where
+
+- **The ring bench** (`RING`, x -544..-96, y 416..704), west of the optics hall, joined to it by a passage in the
+  hall's west wall (y 560..624). MAP11's lab look, with a tint of its own (`VIOLA`, a little violet). Its two black
+  frames face each other across it on the line y 496: **106** in the west wall, **107** in the east wall, 448
+  apart. On the line nothing stands (asserted): an optical bench in the south-west corner (x -544..-416, y
+  416..456) and a lab bench in the north-east corner (x -176..-112, y 640..704), both 48 high and off the line.
+  The three BLACK leaves **I, II, III** lean against the north wall (x -352, -288, -224), under the Trio's plate
+  ("THE TRIO: EACH LEAF OPENS ONTO THE NEXT THAT HANGS", drawn black for the look); the ring's chart ("RING") on
+  the west wall. Over the passage's mouth on the hall side a small plate "TRIO".
+- **Frame 109** in the hall's south wall (x 352..416), facing north, opposite 103 across the hall. The player's
+  start moved off that line to (528, 112).
+- **Black frames** (`ajarmap.black_frame`, a frame's args[4] 18 and args[1] the leaves it takes as bits; trio.zs
+  T7): dark trim (`AJ3FT`, `AJ3FF`, gfx_trio.py) and a numeral plate over each ("I" over 109, "II·III" over 106 and
+  107). 109 takes leaf I only; 106 and 107 take II and III only; no other door hangs in a black frame, and on a map
+  with a black frame a BLACK leaf hangs in no other frame. The TRIO lab has none and is unchanged. The words, in the
+  door's voice: **"This frame takes BLACK I only."**, **"This frame takes BLACK II or III only."**, **"A BLACK leaf
+  hangs only in a black frame here."**
+- **The ring**: RED in 103, I in 109, II and III in 106/107 (either way round). The emitter's beam: lamp, RED's
+  far side, out of 103, across the hall into I (109), out of 106 (or 107), across the bench, into the other, out of
+  109, across the hall into 103, out of RED's far side, back west down the range over the lamp onto **RETURN**.
+- **RETURN**: a second beam sensor (`ajarmap.target(..., beam=True, back=True)`, args[4] 1) on the range's west wall
+  behind the lamp (-430, 944), z 30; the desk's picture there redrawn with a plate "RETURN" and an arrow down to it
+  (`CR`). Set off it says **"The beam has come home. / The strongroom opens."** and opens tag 5.
+- **The strongroom** (x 576..880, y 1760..1888), north of the lens store: steel door (x 800..864, tag 5, line 316)
+  with "STRONGROOM" over it and "OPENS ON / RETURN" on it (`VD`); a barred opening (x 608..672, the night room's
+  grille) through which VIOLET is seen leaning inside (640, 1864). No key 3; the way out keeps locks 1 and 2.
+- **The window**: a pane from the range's west end (south wall, x -448..-384) into the bench room, sill 32, top
+  104: the beam is seen crossing the bench from beside the firing desk. Frame 105 and the desk are not moved.
+- **Fights**: 4 monsters on the bench at the start (2 imps, a demon, a sergeant); the first BLACK leaf taken
+  (a new ambush cause, `ajarmap.TRIO_TAKEN` 70: any leaf of the Trio, AjarHandler.AmbushTick) brings 2 imps and a
+  spectre on the bench and, 3 seconds later, 2 sergeants, a chaingunner and an imp in the hall behind. Ammunition
+  and health beside them (shells, a clip, two medikits; a rocket box and a medikit in the strongroom). Moved off
+  the line 103-109: a shell box (40,600 to 40,380), a zombie (384,400 to 424,400), an imp (384,560 to 440,592),
+  one of TEAL's ambush spots (384,320 to 296,320), an imp out of the passage's mouth (60,600 to 200,612). No
+  monster start and no ambush spot within its radius + 8 of the lines 103-109 and 106-107 (asserted).
+
+Files: `tools/map_institute3.py`, `tools/ajarmap.py` (black_frame, target's `back`, TRIO_TAKEN),
+`tools/gfx_institute2.py` (TP, TC, TN, CR, VD, XA, XB, XC per look), `tools/gfx_trio.py` (AJ3FT, AJ3FF),
+`src/zscript/trio.zs` (T7, BlackRefuses), `src/zscript/optics.zs` (RETURN's words), `src/zscript/ajar.zs` (cause 70,
+two dispatcher lines), `src/zscript/map13.zs` (the walk), `src/zscript/map13test.zs` (new: MODE 2 and 3),
+`tools/smoke_MAP13_1.cfg`, `_2.cfg`, `_3.cfg` (new).
+
+### How to run
+
+`MAP=MAP13 ./run.sh`. Tests (`EXTRA=-nomonsters`): `MAP=MAP13 MODE=1 tools/smoke.sh <dir>` the walk;
+`MODE=2` 27 views; `MODE=3` the ring's cases (TIMEOUT 400 or more).
+
+### The proof
+
+PUZZLE: regions `ring` and `strong`; hall-ring both ways, store-strong both ways on sight "e"; VIOLET leans in
+`strong`; `trio_leaves(1, "ring", "ring", "ring")`, `trio_rule="next"`; frames 106/107 in `ring`, 109 in `hall`;
+`only`: 109 I, 106/107 II and III, 101 102 103 105 every door but the leaves; sight "e" at `range` through
+{RED 103, I 109, II 106|107, III 106|107}. The build's proof line: **"MAP13: solvable in 23 door actions, 1090138 states, 0 stuck", "can be lost for
+good: nothing"** (the model alone, `solve` and `lost` on the PUZZLE: the same, 43 s and 67 s under PyPy).
+Its answer, 23 door actions: GREEN in 101, the target; a TEAL leaf in 104; RED to 103, key 1; II in 106, III in
+107, I in 109; the emitter (RETURN); BLUE in 101, GREEN in 103, RED in 102, the emitter (BLUE's cell); the other
+TEAL leaf in 101, the emitter (darkroom); BLUE in 105; the store, the strongroom, VIOLET; key 2; VIOLET in 101,
+the night room's target; VIOLET into 190.
+
+### Found out first (MODE 3's log, headless)
+
+- **The beam comes home.** Fired at tic 0 (the button; the beam starts at once): crossing 1 at 65 tics, in at
+  103's far side (1220, 944, z 40), out of 103 at (384, 643) heading south; crossing 2 at 92, in at 109 (384, -7),
+  out of 106 at (-544, 496) heading east; crossing 3 at 111, in at 107 (-94, 496), out of 109 at (384, -5)
+  heading north; crossing 4 at 138, in at 103 (384, 645), out of RED's far side at (1218, 944) heading west; past
+  the lamp at 202 (beam at (-382, 944, 40), lamp at (-400, 944, 0), height 16, radius 20); RETURN set off at
+  **204 tics** after the button (5.8 s), beam ended at (-407, 944, 40). II and III the other way round: the same
+  tics, the bench crossed westward. About 5100 units of flight.
+- **Rule N's watch** (AjarShotWatch): it marks the beam as through a door (`crossed` 1) and its firer is the lamp,
+  but the lamp's 16 of height is below the beam's 40: the watch does nothing, the beam passes over the lamp and
+  hits RETURN. The darkroom's and BLUE's cell's sensors stay unset.
+- **Anything in the line stops it**: an imp in the hall at (384, 320) takes it (health 60 to 40; beam ended at
+  (384, 368)); the player at (384, 240) takes it (ended at (384, 268)). Not home either time.
+- **II and III face to face alone** are a Pair: 106 onto 107, 107 onto 106. Walked west into 106 he comes out of
+  107 still walking west ((-180, 496) facing 180); east into 107, out of 106 ((-460, 496) facing 0). Looking into
+  one he sees the room from the other frame, and himself from behind, walking (views 12 to 15).
+- **From the hall into I with the ring whole** (views 16, 17): through 109 he looks out of 106 across the bench
+  into III in 107, and through it out of 109 into the hall again: he sees the hall's north side, RED's red frame,
+  and **himself**, small, from behind, standing at 109. One loop of the ring in one picture.
+
+### Checks (on a package of the branch's base with MAP13's wad, pictures and zscript swapped in, then on the full
+build below)
+
+- MODE 1 walk: **50 checks to `levelExited`, 0 failed** (on main's package the walk had 35 to `levelExited`):
+  the old walk, then RED taken from 101 into 103, GREEN back into 101, onto the bench by walking, II into 106, III
+  into 107, I carried back by walking, into 109 (the links checked), RETURN dark, the emitter, RETURN lit with its
+  words, the strongroom open, the lens store and the strongroom walked into, VIOLET taken; then the old way out
+  (`violetHung` now swaps out RED, not GREEN). Three runs: `-nomonsters`, and twice with monsters (the walk takes
+  them out; the ambushes logged: cause 70 seven times in each run, the same 50 checks passed in each).
+- MODE 3: **29 checks, 0 failed**: as found; by real USE: I refused at 101 and 104 ("hangs only in a black
+  frame"), at 106 ("II or III only"), hangs in 109; II refused at 109 ("BLACK I only") and 103, hangs in 107; RED
+  refused at 109 and 106; GREEN refused at 106 and as a swap at 107, hangs in 103; III swapped for II at 107; II
+  into 106. The Pair II/III and both walks. Not home: RED in 103 and 109 empty (ended at (384, -7), 109's wall);
+  RED in 101 with I in 109 (out of 101 east into the wall at (772, 320)); RED in 103, I in 109, only II on the
+  bench (I and II a Pair: out of 106 into 107's empty wall); the imp; the player. Home: the ring both ways round,
+  RETURN at 204 tics, its words, the strongroom open 60 tics later; the other sensors untouched. The first leaf
+  taken brought the bench's ambush (cause 70 logged).
+- MODE 2: 27 views, all taken (list below). On the full build: MODE 1 50 to `levelExited`, MODE 3 29 of 29, MODE 2
+  27 pictures; OPT MODE 1 6 of 6; END MODE 2 and 3 the same lines as main's package (99 and 4).
+- `mapcheck.py map_institute3`: 6 problems, **the same 6 as on main** (SLOTs in the darkroom's south corners and
+  at the cells' edges, not touched); none new. `thingcheck.py`: 0. `itemcheck.py`: 0.
+- Other maps, `AJARTEST name=result` against main's package (`-nomonsters`): TRIO MODE 2 the same 50 lines; TRIO 3
+  the same results (two lines differ only in where a moving imp stood; `penShotNotBackThrough101=0` on both); TRIO
+  5 the same 11; OPT 1 the same 6; MAP15 1 and MAP11 1 the same checks (their ambusher lines in another order).
+  `tools/trio_solve_check.py`: `trioSolve checks=41 failed=0`.
+- `pkgdiff.py`, the full build (with proofs, `./build.sh` plain into the scratch folder) against a build of the
+  branch's base (03d1613): 5904 entries identical; differ only `maps/MAP13.wad`, `sprites/AJEMA0.png` (the lamp
+  again, not END's A), `zscript.zs`, `zscript/ajar.zs`, `end.zs`, `map13.zs`, `optics.zs`, `trio.zs`; gone END's
+  AJEMB0..D0, new as AJEKA0..D0; new the 26 pictures (TP, TC, TN, CR, VD, XA, XB, XC in three looks; AJ3FT, AJ3FF)
+  and `zscript/map13test.zs`; the classic package identical. Against main's package (20e934d) the
+  same plus what main has gained since (BOOTH, MAP28's depot and hill, lift, night, reach). **The first full build
+  stopped at 3 GB (exit 137)** after MAP13's new proof (1.09 M states, solved in the build's own process) had been
+  kept in `build/proofs.json`; the second, with that proof kept, passed at 3 GB. A build that must solve MAP13
+  afresh may need `BUILD_MEM=5g`.
+
+### Fights (budget.py, skill 3 / skill 1)
+
+Before: 106 monsters, 21260 health, ammunition 49830 (2.34 times), health 645, armour 300. After: **117 monsters,
+22020 health, ammunition 51650 (2.35 times)**, health 695, armour 300 (sh 364, bu 465, ro 48, ce 760). Skill 1: 57
+to 62 monsters, 4.08 to 4.13 times. New: imps 5, demon 1, sergeants 3, spectre 1, chaingunner 1.
+
+### Views (MODE 2)
+
+0-6 the old seven; 7 the bench as found (its leaves, plate, chart, 106); 8 the Trio's plate over I, II, III; 9 the
+ring's chart; 10 109 in the hall, its trim and "I"; 11 106, its trim and "II·III"; 12 II and III face to face, into
+106; 13 into 107; 14, 15 walking into 106 (he sees himself ahead), out of 107; 16, 17 the ring whole from the hall
+into I; 18 RETURN and its plate behind the lamp, dark; 19 the strongroom from the store, shut, VIOLET through the
+bars; 20 the strongroom's steel door, shut, "STRONGROOM", "OPENS ON / RETURN"; 21 the beam crossing the bench, seen through the window; 22 the beam on the
+bench from inside; 23 from the button, the beam coming home; 24 RETURN lit, its words; 25 the steel door open; 26 in the
+strongroom, VIOLET leaning.
+
+### What differs from the brief, and why
+
+- **The desk's picture there is redrawn** (`CR` in place of `CP`): RETURN stands on the desk wall's piece, so the
+  desk picture got the "RETURN" plate and arrow; nothing moved.
+- **The strongroom's words split**: "STRONGROOM" over the door, "OPENS ON / RETURN" on the door itself (the plate
+  is too small for all three words at the look's size).
+- **The tint** VIOLA is applied in every look (looks are otherwise untinted): the bench room is told from the lab
+  next to it by it.
+- **The passage sign** "TRIO" is a picture of its own, not `named()`: a new name in I1.SIGNS would renumber the
+  textures of later Institute maps.
+- **The beam is fired by `Press`** in the tests (the button), so its tics count from the press; the walk fires the
+  emitter the same way.
+- **A defect outside the brief, mended**: on the full build MAP13's lamp was a big yellow "A" (view 23 on the first
+  full build): since the END lab (cec547c, 2026-12-09) its painted letters took the sprite name AJEM, the emitter
+  lamp's, and the later picture won, so every map with an emitter (MAP13, MAP15's institute, the OPT, CLOCK,
+  CLOCKDEPT and MIRROR labs, and then.zs's and clock.zs's lamps) drew the lamp as an A. The END lab's letters are
+  now AJEK (`tools/gfx_end.py`, `src/zscript/end.zs`; the same pictures); END's modes 2 and 3 give the same lines
+  as on main's package. The lamp is drawn again where it stands.
+- **One shell box (20) left out** to bring the ammunition back to 2.35 times; the lab bench was moved to the
+  north-east corner (at first it half closed the passage's mouth: the walk stuck on it).
+
+### Not tested
+
+- Played by hand: not. Whether the player reads the Trio's plate, the chart and the black frames as the way to
+  RETURN, and whether 5.8 seconds of beam flight feels long, is his to judge.
+- The ring's fights with monsters moving: the walk takes them out; the beam stopped by a moving monster in the
+  hall is tested only with a still imp.
+- Saved games across the ring (the leaves' links are worked out again on load, as in the lab).
+- The view into I from other spots than the hall's middle.
+
+MAP13 still owes: nothing of the ring as briefed (items 1 to 7 built); his play of it, and his word on the sound
+through a leaf, the BLACK leaves' look and the plates' words (Owed, at the top).
+
+**Read by the session before the merge** (2026-12-10): the worker's report, the changes to trio.zs, ajar.zs,
+optics.zs and ajarmap.py, and of the 27 pictures the bench as found, frame 109 with its plate, the two leaves
+face to face (he sees himself from behind), the ring whole seen from the hall into leaf I (the bench, leaf III,
+the hall and RED's frame again), the beam on the bench and through the window, RETURN behind the lamp, the
+strongroom from the stacks shut with VIOLET behind its bars. Nothing wrong seen. Two things to know: the window
+from the firing desk is a shaft 112 deep and shows only a patch of the bench's far wall and the beam's spark as it
+crosses; and **a build that has to solve MAP13 anew together with every other level (a change of solve.py, a
+build folder without proofs.json) was killed at the build's 3 GB**: with MAP13's proof kept (as every new
+worktree gets it from main) it passes; after a solver change, `BUILD_MEM=5g ./build.sh` (the model alone ran under
+2 GB). The TRIO lab's MODE 3 is written for rule A: run without
+`EXTRA="+set ajar_trio_rule 0"` it fails 5 of 21 and says so (the worker's "fails on main's package too" was such
+a run); with it, 20 checks, 0 failed, on this package.
+
+**The last round before the merge** (2026-12-10, the session; main f70de7a merged in, the package packed at
+572afa7; passed, failed): MAP13 MODE 1 with monsters to levelExited, 53 lines at 1, 0 at 0, and the same with
+`-nomonsters`; MODE 3 29, 0; TRIO MODE 2 49, 0; TRIO MODE 3 (rule A) 20, 0; OPT MODE 1 6 lines at 1, 0 at 0; MAP15
+MODE 1 to levelExited, 35 at 1, 0 at 0; END MODE 2 to levelExited, 52 at 1; BOOTH MODE 3 14, 0. No script error in
+any run.
 
 ## MAP29 "Second Fix": the second version as designed (2026-12-10, Claude on Fable; told to Vadim in short, not read by him; the lab being built)
 

@@ -13,6 +13,14 @@ Pictures (one to a wall piece, on the wall named):
          SL 128 PU  the darkroom's safelight, and prints pegged on a line
          R1 R2 R3 64 EX  the range's marks: 100, 200, 400
          LS 128 AR  racks of lenses
+         The Trio's ring (2026-12-10):
+         TP 192 LA  the Trio's plate, over its three leaves: THE TRIO: EACH LEAF OPENS ONTO THE NEXT THAT HANGS
+         TC 128 LA  a chart of the ring: the lamp, RED's door and frame, the three leaves round, back to the lamp
+         XA XB XC 64 LA  the numeral plates over the black frames: 109 (I), 106 and 107 (II, III), each over its own
+                    stretch of wall
+         TN 64 LA   the name over the way to the ring bench, hall side: TRIO
+         CR 128 EX  the firing desk (CP) with RETURN's plate, over the sensor behind the lamp
+         VD 64 AR   the strongroom's steel door from the lens store: STRONGROOM over it, OPENS ON RETURN on it
   MAP14  HT 128 EX  the kitchen's hatch, shut, and today's menu
          PN 128 AR  pans on a rail, a shelf of jars
          PF 128 LA  the throat between a door and its far side
@@ -27,7 +35,7 @@ import math
 import random
 
 import gfx_institute as G
-from gfx import Img, digit, shade, text
+from gfx import DIGITS, Img, digit, shade, text
 from gfx_institute import DARK, KHAKI, METAL, PLATE, RED, RUST, WOOD, dial, drips, name, on_wall, plate, scuffs
 
 LOOKS = G.LOOKS
@@ -491,6 +499,181 @@ def emitter_lamp():
     return im
 
 
+# === the Trio's ring (MAP13, 2026-12-10) ==============================================
+TRIO_BLACK, TRIO_PALE = (34, 33, 38), (236, 230, 212)           # the leaves' paint and numerals (gfx_trio)
+
+
+def words(im, s, x, y, c, sc=1):
+    """gfx.text, with a colon and a full stop of its own."""
+    glyphs = dict(DIGITS, **{":": ("00000", "00100", "00000", "00100", "00000"),
+                             ".": ("00000", "00000", "00000", "00000", "00100")})
+    for k, ch in enumerate(s):
+        for j, row in enumerate(glyphs[ch]):
+            for i, on in enumerate(row):
+                if on == "1":
+                    im.rect(x + (k * 6 + i) * sc, y + j * sc, x + (k * 6 + i + 1) * sc, y + (j + 1) * sc, c)
+
+
+def wide(s, sc=1):
+    return len(s) * 6 * sc - sc
+
+
+def strokes(im, n, x, y, h, c):
+    """A numeral as the leaves are chalked: n strokes, a bar over and under them; x the left end. Returns its width."""
+    w = 6 * n - 2
+    for k in range(n):
+        im.rect(x + 6 * k, y + 2, x + 6 * k + 4, y + h - 2, c)
+    im.rect(x - 2, y, x + w + 2, y + 2, c)
+    im.rect(x - 2, y + h - 2, x + w + 2, y + h, c)
+    return w
+
+
+def numeral_plate(n, part, shift, takes):
+    """64 wide, the wall over a black frame (its head 96 up): a black plate with the leaves it takes, chalked as they
+    are (I; or II and III)."""
+    im = on_wall(n, part, 64, shift)
+    y = im.h - 96 - 22
+    nums = [k for k in (1, 2, 3) if k in takes]
+    w = sum(6 * k - 2 for k in nums) + 10 * (len(nums) - 1)
+    x0 = 32 - w // 2
+    rim = METAL[n] if n != 3 else (150, 140, 110)
+    im.rect(x0 - 6, y, x0 + w + 6, y + 18, TRIO_BLACK)
+    im.frame(x0 - 6, y, x0 + w + 6, y + 18, rim, 1)
+    x = x0
+    for k, num in enumerate(nums):
+        if k:
+            im.disc(x + 3.5, y + 9, 1.2, TRIO_PALE)                                   # "or"
+            x += 10
+        x += strokes(im, num, x, y + 4, 10, TRIO_PALE)
+    im.noise(2, 2600 + n + 10 * sum(takes))
+    return im
+
+
+def trio_plate(n):
+    """192 wide, over the three leaves: the Trio's rule on a black plate in a rim of the look's metal (as the lab's
+    AJTRSB says it, sized to this wall: four lines of the rule under the title)."""
+    im = on_wall(n, "LA", 192)
+    lines = ("EACH LEAF", "OPENS ONTO", "THE NEXT", "THAT HANGS")
+    rim = METAL[n] if n != 3 else (176, 140, 66)
+    pw = max(wide(t, 2) for t in lines + ("THE TRIO:",)) + 28
+    x0, y0, ph = (192 - pw) // 2, 64, 104
+    im.rect(x0 + 3, y0 + 3, x0 + pw + 3, y0 + ph + 3, shade(tuple(im.px[(y0 + 3) * 192 + 2][:3]), 0.55))     # its shadow
+    im.rect(x0, y0, x0 + pw, y0 + ph, TRIO_BLACK)
+    im.frame(x0, y0, x0 + pw, y0 + ph, rim, 2)
+    for x, y in ((x0 + 5, y0 + 5), (x0 + pw - 6, y0 + 5), (x0 + 5, y0 + ph - 6), (x0 + pw - 6, y0 + ph - 6)):
+        im.disc(x, y, 1.5, shade(rim, 0.7))                                           # screws
+    words(im, "THE TRIO:", 96 - wide("THE TRIO:", 2) // 2, y0 + 10, rim, 2)
+    for k, t in enumerate(lines):
+        words(im, t, 96 - wide(t, 2) // 2, y0 + 32 + 17 * k, TRIO_PALE, 2)
+    if n == 3:
+        drips(im, random.Random(2611), 2, (150, 130, 90), y0 + ph + 4, 40)
+    im.noise(2, 2610 + n)
+    return im
+
+
+def ring_chart(n):
+    """128 wide, on the bench's west wall: how the beam goes round the ring and home. The lamp and RETURN, RED's door
+    at the far end of the range, RED's frame over the hall, leaf I facing it, and II and III face to face beside;
+    the beam's way drawn round them, back to the lamp."""
+    im = on_wall(n, "LA", 128)
+    y0 = 92
+    sheet(im, 6, y0, 122, y0 + 112, n)
+    ink = PLATE[n][1] if n != 1 else (40, 40, 44)
+    words(im, "RING", 64 - wide("RING", 2) // 2, y0 + 5, ink, 2)
+    blk = (40, 40, 46)
+    beam = RED
+
+    def door(x, y, c, label, k=0):                       # a door from above: a bar across its frame's mouth
+        im.rect(x - 7, y - 2, x + 7, y + 2, c)
+        if k:
+            strokes(im, k, x - (6 * k - 2) // 2, y + 5, 7, blk)
+        if label:
+            words(im, label, x - wide(label) // 2, y + 5, ink)
+
+    def dots(x1, y1, x2, y2, c=beam):                    # the beam: dashes along a straight way
+        n_ = max(abs(x2 - x1), abs(y2 - y1))
+        for t in range(0, n_ + 1, 3):
+            x = x1 + (x2 - x1) * t // max(n_, 1)
+            y = y1 + (y2 - y1) * t // max(n_, 1)
+            im.rect(x, y, x + 2, y + 2, c)
+
+    # the range, top: RETURN, the lamp, and RED's door at the far end
+    im.rect(14, y0 + 24, 20, y0 + 34, ink)                                         # RETURN, on the wall
+    im.rect(26, y0 + 24, 36, y0 + 34, blk)                                         # the lamp
+    words(im, "RETURN", 12, y0 + 37, ink)
+    door(108, y0 + 29, (170, 40, 36), "")
+    dots(38, y0 + 27, 100, y0 + 27)                                                # out, above
+    dots(100, y0 + 31, 22, y0 + 31)                                                # and home, below
+    # RED's frame over the hall, leaf I facing it; II and III face to face on the bench
+    door(108, y0 + 52, (170, 40, 36), "")
+    for k in range(3):                                                             # RED's door and its frame: one opening
+        im.rect(110, y0 + 36 + 4 * k, 111, y0 + 38 + 4 * k, (170, 40, 36))
+    dots(106, y0 + 55, 106, y0 + 84)
+    dots(110, y0 + 84, 110, y0 + 55)
+    door(108, y0 + 88, blk, "", 1)
+    for x in (30, 84):
+        im.rect(x - 2, y0 + 78, x + 2, y0 + 98, blk)                                # II and III, their frames face to face
+    strokes(im, 2, 18, y0 + 100, 7, blk)
+    strokes(im, 3, 76, y0 + 100, 7, blk)
+    dots(34, y0 + 88, 80, y0 + 88)                                                  # across the bench
+    for k in range(4):                                                              # I opens onto II; III onto I
+        im.rect(96 - 15 * k, y0 + 92 + k, 99 - 15 * k, y0 + 93 + k, (40, 90, 160))
+    im.rect(88, y0 + 86, 102, y0 + 87, (40, 90, 160))
+    if n == 3:
+        drips(im, random.Random(2621), 2, (150, 130, 90), y0 + 16, 50)
+    im.noise(2, 2620 + n)
+    return im
+
+
+def trio_sign(n):
+    """64 wide, over the way from the hall to the ring bench (hall side, its head 96 up): TRIO."""
+    return G.sign(n, "LA", "TRIO", 48, 64, 96)
+
+
+def control_return(n):
+    """The firing desk (gfx_institute.control) with RETURN's plate over the sensor, which stands before it at its
+    112th column (the range's west wall, y 944, 30 to 50 up)."""
+    im = G.control(n)
+    ground, ink = PLATE[n]
+    s = "RETURN"
+    x0 = 104 - wide(s) // 2
+    im.rect(x0 - 3, 176, x0 + wide(s) + 3, 187, ground)
+    im.frame(x0 - 3, 176, x0 + wide(s) + 3, 187, shade(ink, 0.8) if n != 3 else (90, 84, 70), 1)
+    words(im, s, x0, 179, ink)
+    for y in range(188, 204, 3):                                                    # an arrow down to the sensor
+        im.rect(111, y, 113, y + 2, ink)
+    im.disc(112, 216, 12, (20, 20, 22))                                             # the sensor's ring on the panel
+    im.disc(112, 216, 10, shade(tuple(im.px[216 * 128 + 100][:3]), 0.8))
+    return im
+
+
+def strongroom_door(n):
+    """64 wide on the lens store's wall (AR), the strongroom's steel door (the wall over it is laid from the room's
+    ceiling, so the door, 124 high, is the opening once it is open): STRONGROOM over it, OPENS ON RETURN on it."""
+    im = on_wall(n, "AR", 64, 32)
+    h = im.h
+    c = STEEL[n]
+    top = h - 124
+    im.rect(0, top, 64, h, shade(c, 0.55))
+    im.rect(3, top + 3, 61, h, c)
+    for y in range(top + 10, h, 26):                                                # bands of rivets
+        im.rect(3, y, 61, y + 2, shade(c, 0.75))
+        for x in range(8, 60, 8):
+            im.disc(x, y + 1, 1, shade(c, 1.4))
+    ground, ink = PLATE[n]
+    for k, t in enumerate(("OPENS ON", "RETURN")):                                 # stencilled on the door
+        im.rect(32 - wide(t) // 2 - 2, h - 78 + 9 * k, 32 + wide(t) // 2 + 3, h - 69 + 9 * k, ground)
+        words(im, t, 32 - wide(t) // 2, h - 76 + 9 * k, ink)
+    s = "STRONGROOM"                                                                # over the door, in the wall
+    im.rect(1, top - 15, 63, top - 3, ground)
+    im.frame(1, top - 15, 63, top - 3, shade(ink, 0.8) if n != 3 else (90, 84, 70), 1)
+    words(im, s, 32 - wide(s) // 2, top - 12, ink)
+    if n == 3:
+        drips(im, random.Random(2631), 2, RUST, top + 8, 60)
+    im.noise(2, 2630 + n)
+    return im
+
+
 def make(out):
     def put(kind, nm, im):
         key = f"{kind}/{nm}.png"
@@ -507,6 +690,13 @@ def make(out):
             put("textures", name(tag, n), fn(n))
         for tag, s in (("R1", "100"), ("R2", "200"), ("R3", "400")):
             put("textures", name(tag, n), range_mark(n, s))
+        for tag, fn in (("TP", trio_plate), ("TC", ring_chart), ("TN", trio_sign), ("CR", control_return),
+                        ("VD", strongroom_door)):
+            put("textures", name(tag, n), fn(n))
+        # over the black frames: 109 in the hall's south wall (seen looking south), 106 and 107 in the bench's west and
+        # east walls (map_institute1._shift)
+        for tag, shift, takes in (("XA", 32, (1,)), ("XB", 16, (2, 3)), ("XC", 48, (2, 3))):
+            put("textures", name(tag, n), numeral_plate(n, "LA", shift, takes))
     out["sprites/AJEMA0.png"] = emitter_lamp().png(grab=(15, 58))
 
 
