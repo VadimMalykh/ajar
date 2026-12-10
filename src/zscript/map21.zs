@@ -415,6 +415,8 @@ class AjarEmitterWreck : Actor
 //   3 views (tools/smoke_MAP21_3.cfg shoots every 70 tics)
 //   5 the wall over every frame and far side, THEN and NOW (tools/smoke_MAP21_5.cfg shoots every 35 tics)
 //  41 the pipe in the pit, real: views from an eye held still (tools/smoke_MAP21_41.cfg shoots every 70 tics)
+//  42 the lobby and the gallery THEN as designed: RED's cage, the key board, the street doors' evening light, the
+//     board of honour, at both times (views as 41; tools/smoke_MAP21_42.cfg)
 //   9 doors beside walls and levers (leaf.zs): the clocked door's leaf in the machine keeps off its wings, at both
 //     times alike; real USE presses at each cause's lever with a door hung beside it (RED, the clocked door hung
 //     THEN, the clocked door hung NOW and its shadow THEN) from in front of the lever, of its end nearer the frame
@@ -561,6 +563,46 @@ class LongRunTest : EventHandler
 	}
 	AjarPressureDoor PDoor() { return AjarPressureDoor(ThinkerIterator.Create("AjarPressureDoor").Next()); }
 
+	// --- the lobby and the gallery THEN as designed (PLAN.md, "MAP21: the lobby and the gallery THEN as designed") -----
+	// key 1 THEN hangs on the porter's key board (tools/map_longrun.py, KEY1_AT, KEY1_Z): under hook 1, 17 off the
+	// lobby's north wall, held up (the thing's gravity 0)
+	const KEY1_X = LX + 340; const KEY1_Y = 623; const KEY1_Z = 47;
+	Inventory Key1Thing() { return Inventory(ThinkerIterator.Create("AjarKey1").Next()); }
+	bool Key1Hangs()
+	{
+		let k = Key1Thing();
+		return k && !k.owner && (k.pos.xy - (KEY1_X, OFF + KEY1_Y)).Length() < 0.5 && abs(k.pos.z - KEY1_Z) < 0.5 && k.bNoGravity;
+	}
+	string Key1Info()
+	{
+		let k = Key1Thing();
+		return k ? String.Format("key 1 at (%.1f,%.1f,%.1f), nogravity %d, the level %d tics on", k.pos.x, k.pos.y, k.pos.z, k.bNoGravity, level.maptime) : "no key 1";
+	}
+	// RED's cage on the gallery: its box, and the line between two points (either way round)
+	bool InCage(Actor mo) { return mo.pos.x > 2032 && mo.pos.x < 2160 && mo.pos.y > 1440 && mo.pos.y < 1536 && !InThen(mo); }
+	Line LineBetween(Vector2 a, Vector2 b)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (((l.v1.p - a).Length() < 0.5 && (l.v2.p - b).Length() < 0.5) || ((l.v1.p - b).Length() < 0.5 && (l.v2.p - a).Length() < 0.5)) return l;
+		}
+		return null;
+	}
+	// a mesh line (or the gate's): blocks players and monsters, two-sided, not shots
+	bool Blocks(Line l) { return l && (l.flags & Line.ML_BLOCKING) && (l.flags & Line.ML_TWOSIDED) && !(l.flags & Line.ML_BLOCKHITSCAN) && !(l.flags & Line.ML_BLOCKPROJECTILE); }
+	bool Free(Line l) { return l && (l.flags & Line.ML_TWOSIDED) && !(l.flags & (Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING | Line.ML_BLOCK_PLAYERS)); }
+	bool CageMesh(double dy)
+	{
+		return Blocks(LineBetween((2032, dy + 1440), (2064, dy + 1440))) && Blocks(LineBetween((2128, dy + 1440), (2160, dy + 1440)))
+			&& Blocks(LineBetween((2032, dy + 1440), (2032, dy + 1488))) && Blocks(LineBetween((2032, dy + 1488), (2032, dy + 1536)));
+	}
+	string CageInfo(double dy)
+	{
+		Line g = LineBetween((2064, dy + 1440), (2128, dy + 1440));
+		return String.Format("gate line %s flags %x; mesh %d", g ? "found" : "missing", g ? g.flags : 0, CageMesh(dy));
+	}
+
 	// --- the player's controls, as thentest.zs ---------------------------------------------------
 	int fwd;
 	Vector2 walkGoal;
@@ -692,6 +734,7 @@ class LongRunTest : EventHandler
 		else if (mode == 5) FrameViews(mo);
 		else if (mode == 9) Doors(mo);
 		else if (mode == 41) PipeViews(mo);
+		else if (mode == 42) LobbyViews(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -854,11 +897,27 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 2000, 1150);
 		if (S()) Go(mo, 2096, 1150);
 		if (S()) { Check("galleryOnFoot", abs(mo.pos.z - 56) < 1, Where(mo)); Next(); }
-		if (S()) Go(mo, 2096, 1440);
+		// RED's cage (PLAN.md, "MAP21: the lobby and the gallery THEN as designed"): NOW its gate's leaf is gone, THEN
+		// it is shut; its mesh stops the player at both times. In through the gate, RED taken inside
+		if (S())
+		{
+			Line g = LineBetween((2064, 1440), (2128, 1440)), gt = LineBetween((2064, OFF + 1440), (2128, OFF + 1440));
+			Check("cageGateFreeNow", Free(g) && CageMesh(0), CageInfo(0));
+			Check("cageShutThen", Blocks(gt) && CageMesh(OFF), CageInfo(OFF));
+			Next();
+		}
+		if (S()) Go(mo, 2096, 1400);
+		if (S()) Go(mo, 2096, 1452);
 		if (S()) Use(mo, 90);
-		if (S()) { Check("tookRed", h.carried == red, h.said); Next(); }
-		// down off the gallery to 108; through the clocked door with RED; the belt stopped by its lever THEN
-		if (S()) Go(mo, 1990, 1450);
+		if (S()) { Check("tookRed", h.carried == red, h.said); Check("redTakenFromItsCage", h.carried == red && InCage(mo), Where(mo)); Next(); }
+		// the mesh on the gallery's edge stops the player inside the cage: west, at the bay, he stays on the gallery
+		if (S()) Go(mo, 2096, 1496);
+		if (S()) Push(mo, 180, 35);
+		if (S()) { Check("cageMeshHoldsOverTheBay", InCage(mo) && abs(mo.pos.z - 56) < 1 && abs(mo.pos.x - (2032 + 16)) < 2, Where(mo)); Next(); }
+		// down off the gallery (south of the cage) to 108; through the clocked door with RED; the belt stopped THEN
+		if (S()) Go(mo, 2096, 1496);
+		if (S()) Go(mo, 2096, 1400);
+		if (S()) Go(mo, 1990, 1400);
 		if (S()) Go(mo, 1936, 1500);
 		if (S()) Through(mo, 90);
 		if (S()) { Check("redIntoBayThen", InThen(mo) && h.carried == red, Where(mo)); Next(); }
@@ -875,11 +934,13 @@ class LongRunTest : EventHandler
 		if (S()) { Check("oldRedNowIn108", OldSelf(108, red, 40, 201), OldDoors()); Next(); }
 		if (S()) Through(mo, 90);
 		if (S()) { Check("intoLobbyThen", InThen(mo) && mo.pos.x > LX && mo.pos.x < LX + 1024, Where(mo)); Next(); }
+		// key 1 hangs on the porter's key board behind the desk's west end, held at the hook's height (not fallen)
+		if (S()) { Check("key1HangsOnTheBoard", Key1Hangs() && level.maptime > 70, Key1Info()); Next(); }
 		if (S()) Go(mo, LX + 330, OFF + 320);
 		if (S()) Go(mo, LX + 330, OFF + 470);
 		// key 1's ambush on Resident holds one cyberdemon, its last wave, 6 s on, at the street doors THEN
 		if (S()) { Check("key1AmbushOneCyberdemonAtTheStreetDoors", CyberAmbush(), CyberAmbushInfo()); Next(); }
-		if (S()) Go(mo, LX + 512, OFF + 470);
+		if (S()) Go(mo, KEY1_X, OFF + 600);                                         // up to the wall, under the board
 		if (S()) { Check("key1", h.Has(mo, 1), Where(mo)); watchCyber = true; keyTic = tic; Next(); }
 		if (S()) Wait(250);
 		if (S()) { Check("key1Ambush", Ambushers(1) == 0, String.Format("%d still to come", Ambushers(1))); Next(); }
@@ -1629,6 +1690,64 @@ class LongRunTest : EventHandler
 				mo.player.camera = cam;
 				Info(String.Format("pipe view %d (%s): eye (%.0f,%.0f,%.0f) angle %.1f pitch %.1f; valve %d", v, dy ? "THEN" : "NOW",
 					eye.x, eye.y, eye.z, cam.angle, cam.pitch, Cause(VALVE).setting));
+				Next();
+			}
+			if (S()) Wait(139);
+		}
+		if (S()) Done();
+	}
+
+	// === MODE=42: the lobby and the gallery THEN as designed (PLAN.md, "MAP21: the lobby and the gallery THEN as
+	// designed"): views from an eye held still, as MODE=41 (tools/smoke_MAP21_42.cfg shoots every 70 tics). RED's cage
+	// on the gallery at both times; the lobby THEN from RED's far side, the key board with key 1 and after it is taken,
+	// the street doors' evening light, the board of honour; the same places NOW.
+	static const double LV[] = {
+		// the eye x, y (NOW's), z; where it looks: x, y, z; THEN (1) or NOW (0)
+		1800, 1300, 1,     2096, 1488, 100,  0,   //  0 NOW the cage from the bay's floor: torn, the gate's leaf gone, RED
+		2096, 1200, 97,    2096, 1500, 100,  0,   //  1 NOW the cage from the gallery: the open gate, RED inside
+		1800, 1300, 1,     2096, 1488, 100,  1,   //  2 THEN the cage from the bay's floor: clean, the gate shut, padlocked
+		2096, 1200, 97,    2096, 1500, 100,  1,   //  3 THEN the cage from the gallery (nobody comes here THEN): the gate
+		1880, 1330, 1,     2040, 1450, 70,   0,   //  4 NOW the torn corner from the bay's floor
+		2070, 1526, 97,    2034, 1442, 140,  0,   //  5 NOW within the cage along its west mesh: the tear from inside
+		2154, 1504, 97,    2126, 1440, 100,  0,   //  6 NOW within the cage: the hinge post from inside
+		2600, 320, 41,     3584, 320, 60,    1,   //  7 THEN the lobby from RED's far side, looking east
+		2900, 470, 41,     2900, 640, 50,    1,   //  8 THEN the key board behind the desk's west end, key 1 on it
+		2900, 584, 46,     2900, 640, 50,    1,   //  9 THEN the key board close: key 1 on hook 1
+		3072, 330, 41,     3072, 0, 60,      1,   // 10 THEN the street doors, the evening light on the floor before them
+		3328, 140, 80,     3328, 0, 170,     1,   // 11 THEN the board of honour, every photograph up
+		3072, 560, 41,     3300, 0, 80,      1,   // 12 THEN from behind the desk: the doors, their light and the board
+		2900, 470, 41,     2900, 640, 50,    0,   // 13 NOW where the key board hung
+		3072, 330, 41,     3072, 0, 60,      0,   // 14 NOW the street doors (as they are)
+		3328, 140, 80,     3328, 0, 170,     0,   // 15 NOW where the board of honour hung
+		2600, 320, 41,     3584, 320, 60,    0,   // 16 NOW the lobby from RED's far side
+		2900, 584, 46,     2900, 640, 50,    1    // 17 THEN the key board close, key 1 taken (by touch): hook 1 empty
+	};
+	void LobbyViews(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		for (int v = 0; v * 7 < LV.Size(); v++)
+		{
+			if (S())
+			{
+				if (v * 7 + 7 == LV.Size())             // the last: key 1 taken (touched by the player, there)
+				{
+					let k = Key1Thing();
+					mo.SetOrigin((KEY1_X, OFF + 600, 0), false);
+					if (k) k.Touch(mo);
+					Info(String.Format("key 1 taken: %d", h.Has(mo, 1)));
+				}
+				double dy = LV[v * 7 + 6] ? OFF : 0;
+				Vector3 eye = (LV[v * 7], LV[v * 7 + 1] + dy, LV[v * 7 + 2]);
+				Vector3 at = (LV[v * 7 + 3], LV[v * 7 + 4] + dy, LV[v * 7 + 5]);
+				if (!cam) cam = AjarTourCam21(Actor.Spawn("AjarTourCam21", eye));
+				cam.SetOrigin(eye, false);
+				Vector3 d = at - eye;
+				cam.angle = VectorAngle(d.x, d.y);
+				cam.pitch = -atan2(d.z, d.xy.Length());
+				cam.ClearInterpolation();
+				mo.player.camera = cam;
+				Info(String.Format("lobby view %d (%s): eye (%.0f,%.0f,%.0f) angle %.1f pitch %.1f", v, dy ? "THEN" : "NOW",
+					eye.x, eye.y, eye.z, cam.angle, cam.pitch));
 				Next();
 			}
 			if (S()) Wait(139);

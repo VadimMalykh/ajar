@@ -308,11 +308,13 @@ touched yet.
 
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
   The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
-- **C: the lobby and the gallery THEN as designed** (the outline check): RED's cage on the gallery (RED leans on a
+- ~~**C: the lobby and the gallery THEN as designed**~~ (the outline check): RED's cage on the gallery (RED leans on a
   plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
   street doors THEN with evening light in their glass; the board of honour with every photograph up (THEN the
   long wall is the mosaic, so the board is never seen whole: it wants a wall of its own THEN, and it is the
   place for "one photograph back on the board", "Seen early, explained later", 9, if that is ever taken).
+  **Built 2026-12-10**: "MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)", at the end (the
+  board of honour has its own wall THEN, the south wall east of the street doors). Not seen by Vadim yet.
 
 ### MAP22 "Day Return"
 
@@ -51985,3 +51987,111 @@ solver's `stays` with a Trio (worked in the model).
   a changed beam: needs two devices (a reflector, which is MAP15's mirror, and a filter), since without the filter
   two leaves put the beam on that sensor directly.
 - A fight only: against "needed once".
+
+## MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)
+
+The C item of "Owed", MAP21.
+Built by Claude on Opus (task `map21-then-lobby`), a worker of the Fable session; no puzzle, fight, cause or count
+changed. Not seen by Vadim yet: nobody has played it.
+
+**RED's cage on the gallery** (goods bay, map_longrun section 5). The gallery's north end, x 2032..2160, y
+1440..1536, is the cage at both times: its own floor of tread plate (Part `PT`: AJIPT2 THEN, AJIPT3 NOW; the same
+floor 56 and ceiling), wire mesh 96 high on the gallery's floor (z 56..152) along its edge over the bay (x 2032) and
+across the gallery (y 1440) either side of the gate's opening (x 2064..2128, 64 wide). The mesh lines are `blocking`
+(players and monsters, not shots), two-sided, seen through; posts of steel angle drawn in the pictures' edges. THEN
+the mesh is clean and the gate's leaf is shut across the opening, a hasp and a brass padlock on it (blocking); NOW
+the mesh is rusted, sags off its top rail, is torn in the corner by the corner post (at the top, so it is seen from
+the bay's floor), the leaf gone and its two hinges left on the post: the opening is free. RED leans at (2096, 1480)
+as before, one object, NOW's side.
+- Pictures (gfx_longrun, `mesh()`, `MESH`): AJUWL (the long side, 96), AJUWW (the cross piece west of the gate,
+  32: the corner post and the gate's catch post with the hasp's staple), AJUWE (east of it, 32: the hinge post and
+  the bay's wall), AJUWG (the gate's leaf, 64, THEN only); 2 THEN, 3 NOW. Each is drawn as seen from outside the
+  cage; within the cage each side shows the same piece mirrored (the names ending in I), set by `cage_hook` in
+  map_longrun (a line_hook after the pipe's), so a post, a hinge or the tear is at one place from both sides.
+- The gallery's monsters (`put("bay", "gallery", ...)`) stand where they stood: the nearest, a sergeant at (2064,
+  1384) from Short stay up, is 56 from the cage's lines; the area's box was not changed.
+
+**Key 1 on the porter's key board** (the lobby THEN, section 7). On the north wall's free piece x LX+320..LX+384
+(behind the desk's west end, between the mosaic and the shutter): AJUKB2, a dark wooden board 56 by 52 (x 4..60 of
+the 64, its middle 52 over the floor), KEYS on a brass plate, two rows of four brass hooks numbered 1 to 8 on white
+tags, keys on six; hook 1 is empty in the picture (key 1 itself hangs there) and hook 6 (a key out). NOW its ghost
+there (AJUG12). Key 1 (the thing, `KEY1_AT`, `KEY1_Z`) is at (LX+340, 623), height 47, UDMF gravity 0 (no
+gravity: GZDoom makes a thing whose gravity is 0 NOGRAVITY) and scale 0.5: the class (AjarKey1, every map's) is
+unchanged. Its ring hangs from hook 1; it is taken by walking up to the wall under the board. Half size, since whole
+(28 by 20) it was half the board's width beside keys drawn 5 wide.
+- Moved from the brief: x LX+340, not LX+352 (the ring, at the sprite's left, under hook 1); y 623, not 624
+  (tools/mapcheck.py wants the thing's radius, 16, clear of the wall); z 47 (the brief: about 40 to 48).
+- Its old place (LX+512, 470) in AVOID went with it (the ambush's spots are the same: every thing of the map
+  but key 1 is as on main, by place, kind and skill).
+
+**The street doors THEN with evening light** (south wall, LX+448..576): AJUDE2, gfx_institute's look-2 doors
+(`street_doors(2)`, called, not changed) with their two panes repainted: a pale sky at the top, dusty rose, warm amber
+at the foot, a low sun glowing in the west leaf's pane, the doors' aluminium darker against the light round the
+panes and a bloom on the panes' edges. Hung with hang_raw in the THEN copy; NOW keeps the shared AJIST3. On the
+floor before them, THEN only, a patch x LX+456..568, y 0..160 whose floor alone is lit 255 (the lobby 216: +39,
+UDMF lightfloor, absolute) and tinted FFD8B0 (color_floor): only the floor, so that no brighter strip runs up the
+wall over the doors (the first try lit the whole sector and showed one).
+
+**The board of honour, whole, on a wall of its own THEN** (south wall east of the doors, LX+640..896, facing
+north): AJUHB2, the board of gfx_institute's look-3 long wall at its size and height (x 20..236, rows 34..126 of
+the 256), fresh: red cloth in a wooden frame, OUR BEST WORKERS in gold, all eight photographs up, each a black and
+white portrait of its own (head, hair, collar and tie or none, glasses on some), the name strips; no drips. NOW
+its ghost there (AJUG13); NOW the long wall keeps the shared look-3 board (two photographs down) as before.
+
+**Numbering.** The new pictures have names of their own (AJUW*, AJUKB2, AJUDE2, AJUHB2, none used before); the two
+ghosts are AJUG12 and AJUG13, after the twelve MAP21 had (gfx_longrun's GHOSTS are MAP21's alone). No sign or door
+face was added (map_institute1's SIGNS and FACES, which MAP22 numbers after: 11 and 7 as before).
+
+**Tests** (src/zscript/map21.zs), on a package of main's (84c6866) with this task's MAP21 put in (its wad, its
+pictures, map21.zs; the same steps run on main's own tree gave main's bytes), against main's package; every run
+ended, no script error:
+
+| MAP21 MODE | main | this task |
+|---|---|---|
+| 1, the way through | 92 checks, 0 failed | 97, 0 failed |
+| 2 | 14, 0 | 14, 0 |
+| 4 | 22, 0 | 22, 0 |
+| 9 | 50, 0 | 50, 0 |
+| 40 | 10, 0 | 10, 0 |
+| 3, 5, 7, 8, 41 (views) | 132, 78, 72, 18, 14 pictures | the same |
+| 42 (new: the cage and the lobby) | | 18 views, 36 pictures |
+
+- New in MODE 1: `cageGateFreeNow` (the gate's line NOW two-sided and blocking nothing, the four mesh lines
+  blocking, not shots), `cageShutThen` (the gate's line THEN blocking, the mesh too), `redTakenFromItsCage`
+  (RED taken with the player inside the cage's box: (2096, 1445)), `cageMeshHoldsOverTheBay` (pushed west from
+  the cage's middle the player stops at x 2048 on the gallery's floor), `key1HangsOnTheBoard` (key 1 at (LX+340,
+  OFF+623), z 47, NOGRAVITY, the level 3465 tics on). `key1` is now taken at the board (walking to (LX+340,
+  OFF+600)); `key1AmbushOneCyberdemonAtTheStreetDoors`, `key1Ambush`, `key1CyberdemonCameInAtTheStreetDoors` as
+  before (the cyberdemon came 246 tics after the key's check). The walk goes into the cage through the gate and
+  out of it the same way, then west off the gallery at y 1400,
+  south of the cage (main's walk stepped off at y 1450, now behind the mesh).
+- MODE 42 (`LobbyViews`, smoke_MAP21_42.cfg): an eye held still, as MODE 41: the cage NOW and THEN from the bay's
+  floor and from the gallery, the torn corner, the mesh and the hinge post from within the cage; the lobby THEN
+  from RED's far side, the key board with key 1 and (the last view) after it is taken, the street doors with their
+  light, the board of honour, from behind the desk; the same places NOW. Looked at by Claude: the mesh stands on
+  the gallery's floor, the padlock and hinges where drawn, the inside mirrored right; key 1's ring on hook 1; the
+  ghosts where the boards hang THEN; no picture cut by its wall.
+- tools/mapcheck.py, thingcheck.py, itemcheck.py on map_longrun: 0, 0 and 2 problems, the same lists as main's (the
+  2 are main's: 20182 at (588, 9568) and 2046 at (2120, 1120)). Sectors 1160 then 1172 (the cage's and the
+  evening patch's, at both times where they are cut); things 261, all as on main but key 1.
+- The full build of the worktree (build.py and classic.py, into scratch): ajar.pk3 5887 entries then 5906; only
+  `maps/MAP21.wad` and `zscript/map21.zs` differ, the 19 new pictures are the only new names (the old names in
+  their order), every other entry byte for byte main's (zip CRC); MAP21's wad, map21.zs and the new pictures the
+  same bytes as the test package's, so the runs above stand for it. classic.pk3 the same as main's. The build's
+  model and proof lines as another task's build of the same day (MAP21: solvable in 16 door actions, 2,377,061
+  states, 0 stuck); only a timing differs.
+
+**Weak or not tested.** Nobody has played it. The cage, the key board and the lobby were looked at only in still
+views (MODE 42), not in motion, and not on the software renderer. The NOW tear is small (a corner of the long side
+at the top) and hard to make out from the bay's floor (MODE 42's view 4): the rust, the sag and the open gate carry
+NOW's look more than the tear does. Key 1 is taken by touching it at the wall, as any item; that it is seen at
+half size from across the lobby was looked at in two views only. A shot through the mesh was not tested in play
+(the line's flags let it pass).
+
+**The last round before the merge (2026-12-10, the session, on the package packed at 43f3b86, which holds main
+f863340: rule N, MAP33's wrecks, the Trio lab without its lever).** MAP21 mode 1: 97 checks, 0 failed; mode 2: 14, 0;
+mode 4: 22, 0; mode 9: 50, 0; mode 40: 10, 0; mode 42's views taken and looked at (the cage's gate way, key 1 on the
+board). Against main's package entry by entry: `ajar.pk3` differs only in `maps/MAP21.wad` and `zscript/map21.zs`,
+with the 19 new pictures (AJUDE2, AJUG12, AJUG13, AJUHB2, AJUKB2, the cage's sixteen AJUW*); `ajar-classic.pk3` is the
+same. mapcheck, thingcheck and itemcheck were not run again in this round: `tools/map_longrun.py` and what it reads
+did not change with main (the worker's run stands: 0, 0, and main's own 2). Nobody has played it.
