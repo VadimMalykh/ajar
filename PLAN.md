@@ -51798,9 +51798,9 @@ clocked door's alone, main's old claim 5e passes: "YELLOW never hung THEN but in
   sector tag 2980, its ceiling on its floor, down; AJ28DSH on the shop's face: a lime-washed head with the enamel
   plate LEAF STORE over slats; AJ28DSI on the store's: the roller's housing over slats); the **chain** y 3184..3216 on
   the store's face (AJ28DCH, USE line, thing 2981).
-- **The shutter's words**: USE on its shop face (thing 2982, Map28DepotVoice args 7) while it is down: "Its chain is
+- **The shutter's words**: USE on its shop face (thing 2982, Map28DepotVoice args 8) while it is down: "Its chain is
   on the other side." (and the usefail sound). Up, it says nothing.
-- **The chain**: USE (with or without a door in hand; Map28DepotVoice args 6) raises the shutter by 112
+- **The chain**: USE (with or without a door in hand; Map28DepotVoice args 9) raises the shutter by 112
   (Ceiling_RaiseByValue, speed 16) for good and says "The shutter rolls up."; once only (a second pull does nothing).
 - **The store** x 2040..2176, y 2880..3216 (THEN), floor -224, ceiling as the shop's, two ceiling lights: **YELLOW**
   leaning at (2152, 3136) as before; the **leaf racks** (bodies 112 high, AJ28DLK sides, AJ28DLT tops) along the east
@@ -51822,7 +51822,7 @@ clocked door's alone, main's old claim 5e passes: "YELLOW never hung THEN but in
   wicket's rule (map28depot.zs: held while anything lives in the shop or the yard THEN) then has work to do.
 - The NOW chaingunner moved from (2072, 2960) to (2072, 2976) (off the choked corner).
 - Ids: frame 130; far sides 206 / 226; tag 2980, things 2981 (the chain's voice), 2982 (the shutter's); no new
-  DoomEdNum (the voices are Map28DepotVoice 20403, args[0] 6 and 7).
+  DoomEdNum (the voices are Map28DepotVoice 20403, args[0] 8 the shutter and 9 the chain).
 
 ### The new code
 
@@ -51831,7 +51831,8 @@ clocked door's alone, main's old claim 5e passes: "YELLOW never hung THEN but in
   `tools/map_return.py` (stage 3's shop and the halt's lines).
 - `tools/gfx_return_depot.py` `make_store`: AJ28DLK, AJ28DLT (texture and flat), AJ28DLU, AJ28DBA, AJ28DSH, AJ28DSI,
   AJ28DCH.
-- `src/zscript/map28depot.zs` Map28DepotVoice: CHAIN 6 and SHUTTER 7 (the chain once; the shutter's words).
+- `src/zscript/map28depot.zs` Map28DepotVoice: SHUTTER 8 and CHAIN 9 (the shutter's words; the chain once), one block
+  between Open() and Activate, and one in Activate after the last part's 2/4/5 (6 and 7 are map28-lines').
 - `tools/puzzle28.py`: regions `storeT` (the store) and `pinkN` (the pocket); PINK (`P`); J (`J_T`, PINK's alone); the
   chain (a state bit); the link shop - store once the chain is pulled; the bay the clocked door's alone in the design
   (`fitbay_plain` the record); variants `no_P`, `no_chain`, `no_J`, `J_any`, `J_shop`; part `store` (S1..S7). The

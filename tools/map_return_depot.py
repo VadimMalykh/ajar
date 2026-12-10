@@ -28,7 +28,7 @@ from ajarthen import CLOCK_ONLY, CLOCK_TRIM, NOW, THEN, heights
 
 # === the numbers of stage 3 (thing ids, sector tags, cause ids 2950..2999; DoomEdNums 20400..20409) ===============
 # (the leaf store, 2026-12-10: 2980 the shutter's sector tag, 2981 its chain's voice, 2982 the shutter's voice; frame 130;
-# far sides 206 / 226. No new DoomEdNum: the voices are Map28DepotVoice 20403, args[0] 6 and 7)
+# far sides 206 / 226. No new DoomEdNum: the voices are Map28DepotVoice 20403, args[0] 8 the shutter, 9 the chain)
 CLOCK_TID = 2950                        # the halt's clock (night.zs NightClock)
 SWITCH_TID, WINDER_TID = 2951, 2952     # its stop switch and its winder (night.zs NightFixture)
 SHUT = {"FITTERS": (2953, 2954), "LINE 4": (2955, 2956), "LINE N4": (2957, 2958)}     # shutters' causes THEN, NOW (= tags)
@@ -114,7 +114,7 @@ STORE_PLATE_Y = (2032, 2064)            # the store's plate on the shop's face, 
 CHAIN_Y = (2160, 2192)                  # the shutter's chain on the store's face of the partition
 SHUTTER_TAG, CHAIN_TID, SHUTTER_TID = 2980, 2981, 2982     # the shutter's sector; the chain's voice; the shutter's
 SHUTTER_OPEN = 112                      # the shutter's head once up, over the floor
-STORE_VOICE = {"chain": 6, "shutter": 7}                   # map28depot.zs Map28DepotVoice args[0]
+STORE_VOICE = {"shutter": 8, "chain": 9}                   # map28depot.zs Map28DepotVoice args[0] (6, 7: map28-lines)
 J = 130                                 # the store's frame (THEN alone), PINK's alone (ajar.zs args[4] 5)
 J_MOUTH = ((2176, 1952), (2176, 1888))  # in the store's east wall, looking west
 PINK_FAR = ((2056, 1856), (2120, 1856)) # PINK's far side in the store's south wall, out south (226 THEN, 206 NOW)

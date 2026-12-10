@@ -97,7 +97,9 @@ map28depottest.zs, MODES 9..11; PLAN.md, "MAP28, stage 3: the depot, as built").
                 the shutter's words from the shop 2982), YELLOW leaning at (2152, 3136), J (frame 130, THEN alone, PINK's
                 alone) in the east wall y 2912..2976, PINK's far side (226) in the south wall x 2056..2120; NOW the
                 partition a line of rubble, PINK's far side 206 into a pocket x 2048..2128, y 2880..2928 choked by the
-                fallen roof; the second company (8 ambushers, cause 10 + YELLOW) about F NOW
+                fallen roof; the second company (8 ambushers, cause 10 + YELLOW) about F NOW. The store's ids: tag and
+                things 2980..2982, frame 130, far sides 206 / 226 (voices Map28DepotVoice args[0] 8 the shutter, 9 the
+                chain); the FITTERS bay (105 / 125) takes the clocked door only since 2026-12-10
   the stop      x 2560..2880, y 3264..3520 (LINE 4's far end, its west wall y 3360..3424): THEN shut, its way on (x 2880)
                 locked; NOW the den
   the shelter   x 2560..2816, y 2912..3136 (LINE N4's far end, its west wall y 2992..3056): THEN a secret
@@ -126,9 +128,8 @@ THE LAST PART, "The last bus" (THEN only; tools/map_return_square.py: MAP22's co
   the station   MAP05's, x 5120..7616, y 1728..3920 (MAP05's (x, y) at (5376 + x, 1728 + y)): its mouth (line 5's far
                 end) x 5728..5792 at y 1728, GREEN on its far platform at (7076, 2978)
 DoomEdNum 20403 (map28depot.zs); the halt is night.zs's (FACES with 18.00 and 4.00, PLATES[7] FITTERS, PLATES[8] LINE 5).
-Thing ids, tags and causes 2950..2964 and 2967..2977 (the last part's: map_return_square.py; 2965 and 2966 retired),
-2980..2982 (the leaf store's); frames 127 and 128, far sides 223 and 225 and doorway 49 the last part's; frame 130 and
-far sides 206 / 226 the leaf store's. The FITTERS bay (105 / 125) takes the clocked door only since 2026-12-10.
+Thing ids, tags and causes 2950..2964 and 2967..2977 (the last part's: map_return_square.py; 2965 and 2966 retired);
+frames 127 and 128, far sides 223 and 225 and doorway 49 the last part's.
 """
 import ajarmap
 import ajarthen
