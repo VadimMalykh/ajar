@@ -4353,7 +4353,15 @@ tree, 5887 entries and the classic package's 9, all identical.
     AJO1..6, AJQ1..6, AJFE, AJFG, AJFW, AJFX, patches AJFP3, 4, 7, 8.
   - `gfx_title.whitespace` sums with `math.fsum` (CPython 3.12's `sum()` of floats is compensated, PyPy's is not;
     PyPy drew fonts/ajarcell/0054.png 19 pixels off by one). CPython's output is kept.
-- **Checks**: SMOKE_RESULTS
+- **Checks**: every smoke script of the three maps whose wads changed (MAP10 1 to 3, MAP22 1 to 12 and 40, MAP29 1
+  to 4 and 10 to 16; `TIMEOUT=900` on both packages) gives the same check lines and values on the new package as on
+  main's (MAP22 MODE=1 106 checks, 0 failed, the level left; MAP29 MODE=1 48/0, 2 53/0, 3 30/0, 11 28/0, 13 46/0, 14
+  14/0, 15 15/0). Only info text differs: the automap's counts in MAP22 (MODE=1 4680 lines and 1602 sectors against
+  4638 and 1592; MODE=40 21 lines and 5 sectors more in each time: the gained pieces), and kill counts that differ
+  between two runs of main's package as well. Pictures of the gained pieces, before and after, were looked at: no
+  missing texture, nothing seen through a wall, the circle as MAP03 has it.
+- **Kept lines**: the second build printed MAP26's and MAP27's kept lines (672 s against 1820 s for the build that
+  ran both models); with `tools/puzzle27.py` touched, MAP27's model ran again (even with `AJAR_QUICK`).
 
 ### MAP13 made harder, MAP14 given a boss (2026-11-19, branch `map13-harder`)
 
