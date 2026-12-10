@@ -53,6 +53,7 @@ import math
 import ajarmap
 import budget
 import map_hinges5
+import map_return_theatre as THEATRE
 from ajarmap import GREEN, VIOLET
 from ajarthen import THEN, heights
 from udmf import MONSTERS
@@ -73,6 +74,19 @@ MASTER, WINDER, STOP_CLOCK = 2969, 2970, 2971
 CLOCK_VOICE, L5_VOICE = 2972, 2973
 LAMP4, LAMP5 = 2974, 2975               # line ids of lamps 4 and 5 on both route boards (map28depot.zs lights them)
 STAND_TID = 2977                        # the stop's post (map28depot.zs sets its face to the stop's clock)
+# >>> the third version (task map28-lines, 2026-12-10): line 2 to the theatre, the property store, frame 131 at the station
+DOORWAY2 = 50                           # LINE 2's doorway to the theatre (line ids 200, 300)
+SHUT_L2, L2_VOICE, LAMP2 = 2990, 2991, 2992      # line 2's blind (cause and tag), its words, lamp 2 on both boards
+STORE_TAG, STORE_VOICE = 2993, 2994     # the property store's door (ajarmap.bolted), its words from the foyer
+FIGHT3 = 2995                           # a long cause THEN (no sectors): set by map28depot.zs when VIOLET is first taken
+                                        # out of the station's frame; the station's fight comes on it (ambush cause 63)
+STATION_FRAME, STORE_FRAME = 131, 132   # frames of THEN alone (plain): the station's vestibule, the property store
+L2_HOURS = (6 * 60, 22 * 60 + 30)       # LINE 2, 6.00 - 22.30
+PLATE_L2 = 9                            # night.zs PLATES[9], "LINE 2"
+PLATE2 = "AJ28DN2"                      # door 2's route plate: 2 ТЕАТР, 6.00 - 22.30
+STATION_FRAME_AT = ((224, 0), (288, 0))  # MAP05's coordinates: the vestibule's south wall beside line 5's mouth (out south)
+STATION_LAMP_AT = (320, 20)             # a standing lamp between the frame and line 5's mouth
+# <<< the third version
 CLOCK_T, FIXTURE_T, LINE_T = 20380, 20381, 20385     # night.zs
 START = 23 * 60 + 45                    # the master clock at the start
 N4_HOURS = (23 * 60 + 30, 4 * 60 + 30)  # LINE N4, 23.30 - 4.30
@@ -118,7 +132,8 @@ OFFICE = (528, -288, 816, -128)          # the line office (MAP22's coordinates)
 OFFICE_CEIL = LINE + 128
 
 # the station (MAP05's coordinates, x from SX): what MAP22 keeps clear there, and where things go
-GREEN_AT = (1700, 1250)                  # where MAP22 leans YELLOW: the far platform's east end
+GREEN_AT = (1700, 1250)                  # where MAP22 leans YELLOW: the far platform's east end (GREEN leaned there in the
+                                         # second version; since the third it hangs in the property store)
 MEGA_AT = (1060, 1100)                   # MAP22's megasphere
 STATION_PICKUPS = (set(budget.AMMO) | set(budget.HEAL) | set(budget.ARM) | set(budget.WEAP)
                    | {83, 2022, 2024, 2025, 2026, 2045, 5, 6, 13, 38, 39, 40})
@@ -126,6 +141,7 @@ GORE = {10, 12, 15, 18, 19, 20, 21, 22, 23, 24, 79, 80, 81}
 NIGHT_DIM = 80                           # the station by night: this much darker than MAP05 (never under 96)
 STATION_AREAS = {   # MAP05's coordinates
     "farplat": (530, 1030, 1595, 1180), "tracks": (520, 520, 2040, 810),
+    "plat1": (560, 330, 1900, 500),      # platform 1 (the third version's fight: none within 128 of frame 131 or the mouth)
     "conc": (40, 240, 470, 1000),        # the concourse between the turnstile and line 5's mouth
     "supplies": (64, 160, 320, 400),     # the concourse near the mouth
 }
@@ -336,7 +352,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
         n = i + 1
         p, q = Z((512, -56 - 16 * i)), Z((512, -72 - 16 * i))
         th.cut(p, q)
-        th.line(p, q, mid=f"AJR{n}0", exact=True, **(dict(id=LAMP4 if n == 4 else LAMP5) if n in (4, 5) else {}))
+        th.line(p, q, mid=f"AJR{n}0", exact=True, **({2: dict(id=LAMP2), 4: dict(id=LAMP4), 5: dict(id=LAMP5)}.get(n, {})))
 
     # --- the bus, free in the middle: the ground past its two ends, the lane behind it
     for box in ((-640, -48, -400, 192), (400, -48, 640, 192)):
@@ -359,7 +375,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     doors = {n + 1: mouth for n, mouth in enumerate(south)}
     doors[7], doors[8] = north
     for n, (a, b) in sorted(doors.items()):
-        if n not in (4, 5):
+        if n not in (2, 4, 5):
             blind(th, a, b, (0, 1) if n <= 6 else (0, -1), lt + 10, BUS_VOICE)
     th.thing(*Z((0, -24)), VOICE_T, id=BUS_VOICE, args=(2,))     # (on the strip before the south face)
     # door 4: LINE N4, its blind up at the start, frame 127 (this time alone) behind it, VIOLET in it
@@ -371,8 +387,14 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     a5, b5 = blind(th, *doors[5], (0, 1), lt + 10, L5_VOICE, tag=SHUT_L5)
     th.line(*doors[5], upper=PLATE5, exact=True)
     th.thing(*Z((192, -24)), VOICE_T, id=L5_VOICE, args=(5, SHUT_L5))
-    # the two lines on the stop's clock (night.zs NightLine, THEN alone: no NOW shutter, the plates the bus's own)
-    for x, cause, (first, last), plate, up in ((64, SHUT_N4, N4_HOURS, PLATE_N4, 1), (192, SHUT_L5, L5_HOURS, PLATE_L5, 0)):
+    # >>> the third version: door 2, LINE 2, its blind down at the start, line 2's doorway behind it to the theatre
+    a2, b2 = blind(th, *doors[2], (0, 1), lt + 10, L2_VOICE, tag=SHUT_L2)
+    th.line(*doors[2], upper=PLATE2, exact=True)
+    th.thing(*Z((-192, -24)), VOICE_T, id=L2_VOICE, args=(6, SHUT_L2))
+    # <<< the third version
+    # the lines on the stop's clock (night.zs NightLine, THEN alone: no NOW shutter, the plates the bus's own)
+    for x, cause, (first, last), plate, up in ((64, SHUT_N4, N4_HOURS, PLATE_N4, 1), (192, SHUT_L5, L5_HOURS, PLATE_L5, 0),
+                                               (-192, SHUT_L2, L2_HOURS, PLATE_L2, 0)):
         th.thing(*Z((x, -2)), LINE_T, angle=270, height=102, args=(STOP_CLOCK, cause, 0, first, last), user_plate=plate)
         t.cause(*Z((x - 16, -32)), cause, 2, tag=cause, start=up)
 
@@ -419,7 +441,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
         n = i + 1
         p, q = Z((bx + 128 - 16 * i, oy1 - 4)), Z((bx + 112 - 16 * i, oy1 - 4))
         th.cut(p, q)
-        th.line(p, q, mid=f"AJR{n}0", exact=True, **(dict(id=LAMP4 if n == 4 else LAMP5) if n in (4, 5) else {}))
+        th.line(p, q, mid=f"AJR{n}0", exact=True, **({2: dict(id=LAMP2), 4: dict(id=LAMP4), 5: dict(id=LAMP5)}.get(n, {})))
     t.far(Z((ox2, -176)), Z((ox2, -240)), (1, 0), GREEN, floor=LINE, target=DOOR4, now=False, after=False,
           side=False)
     for x, y, kind in ((560, -152, 2049), (600, -152, 2049), (784, -152, 2046), (784, -264, 17),
@@ -462,15 +484,33 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     t.used(250 + DOORWAY5, f"LINE 5's doorway {DOORWAY5}, its far end")
     for a, b in (((352, 0), (416, 0)), ((1088, 1280), (1152, 1280))):    # over the mouth and frame 104's place
         th.line(S5(a), S5(b), upper=f"AJ5A{map_hinges5.LOOK}", dontpegtop=True)
-    ajarmap.door(m, GREEN, *th.P(S5(GREEN_AT)), angle=180)
     th.thing(*S5(MEGA_AT), 83)
+    # >>> the third version: frame 131 in the vestibule's south wall beside line 5's mouth, lit; a standing lamp between
+    fa, fb = STATION_FRAME_AT
+    t.frame(S5(fa), S5(fb), (0, -1), STATION_FRAME, only=t.then.when)
+    th.line(S5(fa), S5(fb), upper=f"AJ5A{map_hinges5.LOOK}", dontpegtop=True)
+    m.sectors[-2]["light"] = 208                     # (the recess, lit in the dark vestibule; its stub stays dark)
+    th.thing(*S5(STATION_LAMP_AT), LAMP)
+    t.cause(*S5((300, 200)), FIGHT3, 2)
+    # --- the theatre by night (tools/map_return_theatre.py: MAP03's foyer and cloakroom, the property store), LINE 2's
+    # far end in the foyer's south wall
+    th_first, mouth2, T3, store_first = THEATRE.build(m, t, th, GREEN=GREEN, STORE_FRAME=STORE_FRAME,
+                                                      STORE_TAG=STORE_TAG, STORE_VOICE=STORE_VOICE,
+                                                      LOCKED_TID=LOCKED_TID, VOICE_T=VOICE_T)
+    ajarmap.doorway(m, DOORWAY2, th.P(a2), th.P(b2), (0, 1), 0, *mouth2)
+    m.things[-1]["y"] = th.P(Z((-192, 24)))[1]      # its leafless door behind the blind, as line 5's
+    t.used(150 + DOORWAY2, f"LINE 2's doorway {DOORWAY2}")
+    t.used(250 + DOORWAY2, f"LINE 2's doorway {DOORWAY2}, its far end")
+    # <<< the third version
 
     # --- the fights (ajarmap.ambush: in a flash, thinned by skill; staged, not tuned) and the station's supplies
     avoid = [th.P(p) for p in (Z((64, -24)), Z((192, -24)), Z((-320, -24)), Z((-192, -24)), Z((-64, -24)),
                                Z((320, -24)), Z((64, 168)), Z((-192, 168)), Z((464, 432)), Z((320, -200)),
-                               S5((384, 24)), S5(GREEN_AT), S5(MEGA_AT), S5((520, 1152)), S5((1952, 470)))]
+                               S5((384, 24)), S5((256, 24)), S5(MEGA_AT), S5((520, 1152)), S5((1952, 470)))]
+    avoid += [T3(p) for p in THEATRE.AVOID]
     fsq = Finder(m, first_sector, avoid)
     fst = Finder(m, fs, avoid)
+    fth = Finder(m, th_first, avoid)
 
     def sq(name, n, kind):
         x1, y1, x2, y2 = SQUARE_AREAS[name]
@@ -480,18 +520,34 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
         x1, y1, x2, y2 = STATION_AREAS[name]
         return [fst.spot(ab((SX + x1, y1, SX + x2, y2)), R.get(kind, 20), TALL.get(kind, 56)) for _ in range(n)]
 
+    def ta(name, n, kind):                             # the theatre (MAP03's coordinates)
+        x1, y1, x2, y2 = THEATRE.THEATRE_AREAS[name]
+        return [fth.spot((*T3((x1, y1)), *T3((x2, y2))), R.get(kind, 20), TALL.get(kind, 56)) for _ in range(n)]
+
     for kind in (2048, 2049, 2012, 2011, 2011):          # the concourse, by the mouth: before the platforms
         m.thing(*st("supplies", 1, 0)[0], kind)
     c1, c2 = 10 + GREEN, 10 + VIOLET
-    # fight 1, the station, GREEN taken
-    ajarmap.ambush(m, c1, SERGEANT, *st("farplat", 4, SERGEANT), angle=270)
-    ajarmap.ambush(m, c1, CHAINGUNNER, *st("farplat", 2, CHAINGUNNER), angle=270)
-    ajarmap.ambush(m, c1, IMP, *st("tracks", 4, IMP), angle=90)
-    ajarmap.ambush(m, c1, DEMON, *st("tracks", 2, DEMON), angle=90)
-    ajarmap.ambush(m, c1, KNIGHT, *st("conc", 2, KNIGHT), angle=90, after=3)
-    ajarmap.ambush(m, c1, IMP, *st("conc", 2, IMP), angle=90, after=3)
-    ajarmap.ambush(m, c1, ARACH, *st("tracks", 1, ARACH), angle=90, after=8)
-    ajarmap.ambush(m, c1, REVENANT, *st("conc", 2, REVENANT), angle=90, after=8)
+    # >>> the third version: fight 1 (the second version's station company) in the theatre, GREEN first taken down in the
+    # property store: the foyer and before the store's door, in waves
+    big = ta("arach", 1, ARACH)                       # (the arachnotron's room first: the foyer has its stands)
+    ajarmap.ambush(m, c1, SERGEANT, *ta("north", 4, SERGEANT), angle=90)
+    ajarmap.ambush(m, c1, CHAINGUNNER, *ta("west", 2, CHAINGUNNER), angle=45)
+    ajarmap.ambush(m, c1, IMP, *ta("east", 4, IMP), angle=90)
+    ajarmap.ambush(m, c1, DEMON, *ta("north", 2, DEMON), angle=90)
+    ajarmap.ambush(m, c1, KNIGHT, *ta("middle", 2, KNIGHT), angle=45, after=3)
+    ajarmap.ambush(m, c1, IMP, *ta("cloak", 2, IMP), angle=0, after=3)
+    ajarmap.ambush(m, c1, ARACH, *big, angle=270, after=8)
+    ajarmap.ambush(m, c1, REVENANT, *ta("middle", 2, REVENANT), angle=90, after=8)
+    # fight 3, the station, VIOLET first taken out of frame 131 (the swap): the concourse and the platforms, none within
+    # 128 of the frame or line 5's mouth (ambush cause 63: the long cause FIGHT3 set to 1, map28depot.zs)
+    c3 = dict(arg=FIGHT3 * 16 + 1)
+    ajarmap.ambush(m, 63, IMP, *st("conc", 3, IMP), angle=270, **c3)
+    ajarmap.ambush(m, 63, SERGEANT, *st("plat1", 2, SERGEANT), angle=180, **c3)
+    ajarmap.ambush(m, 63, CHAINGUNNER, *st("farplat", 2, CHAINGUNNER), angle=270, **c3)
+    ajarmap.ambush(m, 63, DEMON, *st("tracks", 2, DEMON), angle=180, **c3)
+    ajarmap.ambush(m, 63, KNIGHT, *st("conc", 2, KNIGHT), angle=270, after=4, **c3)
+    ajarmap.ambush(m, 63, REVENANT, *st("plat1", 1, REVENANT), angle=180, after=8, **c3)
+    # <<< the third version
     # fight 2, the square, VIOLET taken (the swap at door 4)
     ajarmap.ambush(m, c2, IMP, *sq("lane", 4, IMP), angle=270, after=1)
     ajarmap.ambush(m, c2, DEMON, *sq("south", 2, DEMON), angle=90, after=1)
@@ -502,12 +558,15 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     ajarmap.ambush(m, c2, MANCUBUS, *sq("laneW", 1, MANCUBUS), angle=0, after=6)
     ajarmap.ambush(m, c2, VILE, *sq("laneM", 1, VILE), angle=270, after=10, skill=3)
 
-    MEASURE.append("MAP28 the last part, by the clock: MAP22's square THEN at night (MAP22 + (2176, 1728) NOW); door 4 "
-                   f"(N4) frame {DOOR4} with VIOLET behind blind {SHUT_N4}; door 5 (LINE 5) doorway {DOORWAY5} behind "
-                   f"blind {SHUT_L5} to MAP05's station at MAP22's x {SX}; the master clock {MASTER} and winder {WINDER} "
-                   f"in the line office, GREEN's far side {GREEN_FAR}; VIOLET's far side {VIOLET_FAR}, the brass frame "
-                   f"{BRASS_FRAME}; {len(fst.taken) - 5 + len(fsq.taken)} ambushers placed (fight 1 {len(fst.taken) - 5}, "
-                   f"fight 2 {len(fsq.taken)})")
-    MEASURE.append(f"    the station: {len(m.sectors) - fs} sectors, its places {station}")
+    MEASURE.append("MAP28 the last part, by the clock (third version): MAP22's square THEN at night (MAP22 + (2176, 1728) "
+                   f"NOW); door 4 (N4) frame {DOOR4} with VIOLET behind blind {SHUT_N4}; door 5 (LINE 5) doorway "
+                   f"{DOORWAY5} behind blind {SHUT_L5} to MAP05's station at MAP22's x {SX}, frame {STATION_FRAME} in its "
+                   f"vestibule; door 2 (LINE 2) doorway {DOORWAY2} behind blind {SHUT_L2} to MAP03's theatre (MAP03 + "
+                   f"({THEATRE.TX}, {THEATRE.TY + 1024}) NOW), the property store's frame {STORE_FRAME} with GREEN, its door "
+                   f"bolted (tag {STORE_TAG}); the master clock {MASTER} and winder {WINDER} in the line office, GREEN's far "
+                   f"side {GREEN_FAR}; VIOLET's far side {VIOLET_FAR}, the brass frame {BRASS_FRAME}; ambushers placed: "
+                   f"the theatre {len(fth.taken)}, the square {len(fsq.taken)}, the station {len(fst.taken) - 5}")
+    MEASURE.append(f"    the station: {th_first - fs} sectors (with frame 131), its places {station}; the theatre and the "
+                   f"store {len(m.sectors) - th_first} sectors (the store from {store_first - th_first})")
     del square_last
     return MEASURE
