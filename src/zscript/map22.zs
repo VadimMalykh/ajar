@@ -1101,10 +1101,10 @@ class DayReturnTest : EventHandler
 	const SND_CLOSE = 1;
 	const SND_THUD = 2;
 	const SND_CLICK = 5;
-	int mark;
-	void Mark() { mark = level.maptime; }
-	int Heard(int tid, int kind, int t) { return th.HeardOf(tid, kind, t, mark); }
-	string HeardSince() { return String.Format("since t=%d: %d sounds (open %d, close %d, thud %d, click %d)", mark, th.HeardOf(0, -1, -1, mark), th.HeardOf(0, SND_OPEN, -1, mark), th.HeardOf(0, SND_CLOSE, -1, mark), th.HeardOf(0, SND_THUD, -1, mark), th.HeardOf(0, SND_CLICK, -1, mark)); }
+	int heardFrom;
+	void Mark() { heardFrom = level.maptime; }
+	int Heard(int tid, int kind, int t) { return th.HeardOf(tid, kind, t, heardFrom); }
+	string HeardSince() { return String.Format("since t=%d: %d sounds (open %d, close %d, thud %d, click %d)", heardFrom, th.HeardOf(0, -1, -1, heardFrom), th.HeardOf(0, SND_OPEN, -1, heardFrom), th.HeardOf(0, SND_CLOSE, -1, heardFrom), th.HeardOf(0, SND_THUD, -1, heardFrom), th.HeardOf(0, SND_CLICK, -1, heardFrom)); }
 	int LeverLine(int tid)     // the cause's lever THEN (Thing_Activate on its tid)
 	{
 		for (int i = 0; i < level.lines.Size(); i++)
@@ -1171,7 +1171,7 @@ class DayReturnTest : EventHandler
 			Check("gateLeverClicks", Heard(DGATE, SND_CLICK, 1) == 1, HeardSince());
 			Check("gateOpensHeardThen", Heard(DGATE, SND_OPEN, 1) == 1, HeardSince());
 			Check("gateOpensHeardNow", Heard(DGATE, SND_OPEN, 0) == 1, HeardSince());
-			Check("gateOpensNothingElse", th.HeardOf(0, -1, -1, mark) == 3, HeardSince());
+			Check("gateOpensNothingElse", th.HeardOf(0, -1, -1, heardFrom) == 3, HeardSince());
 			Check("gateLeverThrown", HandleAt(DGATE, true, gatePic), LeverPic(DGATE));
 			Next();
 		}
@@ -1182,7 +1182,7 @@ class DayReturnTest : EventHandler
 		if (S())
 		{
 			Check("leverDeadNow", LeafOpen(0) && LeafOpen(1) && Cause(DGATE).setting == 1, Leaves());
-			Check("deadLeverSilentNow", th.HeardOf(0, -1, -1, mark) == 0, HeardSince());
+			Check("deadLeverSilentNow", th.HeardOf(0, -1, -1, heardFrom) == 0, HeardSince());
 			Check("gateLeverStillThrown", HandleAt(DGATE, true, gatePic), LeverPic(DGATE));
 			Next();
 		}
@@ -1297,7 +1297,7 @@ class DayReturnTest : EventHandler
 			int P = AjarDayReturn.POST;
 			Check("post0Clicks", Heard(P, SND_CLICK, 1) == 1, HeardSince());
 			Check("post0ClosesHeardThen", Heard(P, SND_CLOSE, 1) == 1 && Heard(P, SND_THUD, 1) == 1, HeardSince());
-			Check("post0NothingElse", th.HeardOf(0, -1, -1, mark) == 3, HeardSince());
+			Check("post0NothingElse", th.HeardOf(0, -1, -1, heardFrom) == 3, HeardSince());
 			Check("post0HandleThrown", HandleAt(P, true, postPic), LeverPic(P));
 			Next();
 		}
@@ -1321,7 +1321,7 @@ class DayReturnTest : EventHandler
 			Check("post0LeftOutAgain", ThereIn(0, 1) == 3 && ThereIn(0, 0) == 0 && ShutterUp(0), PostInfo(0));
 			Check("saidLeftOut", Said("The first aid was left out.\nForty years on, nothing is left of it."), h.said);
 			int P = AjarDayReturn.POST;
-			Check("post0OpensHeardThen", Heard(P, SND_CLICK, 1) == 1 && Heard(P, SND_OPEN, 1) == 1 && th.HeardOf(0, -1, -1, mark) == 2, HeardSince());
+			Check("post0OpensHeardThen", Heard(P, SND_CLICK, 1) == 1 && Heard(P, SND_OPEN, 1) == 1 && th.HeardOf(0, -1, -1, heardFrom) == 2, HeardSince());
 			Check("post0HandleDownAgain", HandleAt(P, false, postPic), LeverPic(P));
 			Next();
 		}
@@ -1366,7 +1366,7 @@ class DayReturnTest : EventHandler
 		if (S())
 		{
 			Check("handleDeadNow", Cause(AjarDayReturn.POST).setting == 0, PostInfo(0));
-			Check("deadHandleSilentNow", th.HeardOf(0, -1, -1, mark) == 0, HeardSince());
+			Check("deadHandleSilentNow", th.HeardOf(0, -1, -1, heardFrom) == 0, HeardSince());
 			Next();
 		}
 		if (S()) Done();
@@ -1521,7 +1521,7 @@ class DayReturnTest : EventHandler
 			Check("handleRaisesShutterThen", abs(ShutterRoom(1) - 64) < 1, Kiosk11());
 			Check("shutterStandsUpNow", abs(ShutterRoom(0) - 56) < 1, Kiosk11());
 			Check("saidKioskUp", Said("The kiosk's shutter was left up.\nForty years on, it is still up."), h.said);
-			Check("kioskOpensHeard", Heard(KCAUSE, SND_CLICK, 1) == 1 && Heard(KCAUSE, SND_OPEN, 1) == 1 && Heard(KCAUSE, SND_OPEN, 0) == 1 && th.HeardOf(0, -1, -1, mark) == 3, HeardSince());
+			Check("kioskOpensHeard", Heard(KCAUSE, SND_CLICK, 1) == 1 && Heard(KCAUSE, SND_OPEN, 1) == 1 && Heard(KCAUSE, SND_OPEN, 0) == 1 && th.HeardOf(0, -1, -1, heardFrom) == 3, HeardSince());
 			Check("kioskHandleThrown", HandleAt(KCAUSE, true, kioskPic), LeverPic(KCAUSE));
 			Next();
 		}
@@ -1530,7 +1530,7 @@ class DayReturnTest : EventHandler
 		if (S())
 		{
 			Check("kioskHandleDeadNow", Cause(KCAUSE).setting == 1 && abs(ShutterRoom(0) - 56) < 1 && abs(ShutterRoom(1) - 64) < 1, Kiosk11());
-			Check("kioskDeadHandleSilent", th.HeardOf(0, -1, -1, mark) == 0, HeardSince());
+			Check("kioskDeadHandleSilent", th.HeardOf(0, -1, -1, heardFrom) == 0, HeardSince());
 			Next();
 		}
 		// NOW, up: the shot rings the bell, the door opens
@@ -1561,7 +1561,7 @@ class DayReturnTest : EventHandler
 			Check("handleLowersShutterThen", ShutterRoom(1) <= 1, Kiosk11());
 			Check("shutterDownNowToo", ShutterRoom(0) <= 1, Kiosk11());
 			Check("saidKioskDown", Said("The kiosk was shut up.\nForty years on, it is still shut."), h.said);
-			Check("kioskClosesHeard", Heard(KCAUSE, SND_CLICK, 1) == 1 && Heard(KCAUSE, SND_CLOSE, 1) == 1 && Heard(KCAUSE, SND_THUD, 1) == 1 && Heard(KCAUSE, SND_CLOSE, 0) == 1 && Heard(KCAUSE, SND_THUD, 0) == 1 && th.HeardOf(0, -1, -1, mark) == 5, HeardSince());
+			Check("kioskClosesHeard", Heard(KCAUSE, SND_CLICK, 1) == 1 && Heard(KCAUSE, SND_CLOSE, 1) == 1 && Heard(KCAUSE, SND_THUD, 1) == 1 && Heard(KCAUSE, SND_CLOSE, 0) == 1 && Heard(KCAUSE, SND_THUD, 0) == 1 && th.HeardOf(0, -1, -1, heardFrom) == 5, HeardSince());
 			Check("kioskHandleDownAgain", HandleAt(KCAUSE, false, kioskPic), LeverPic(KCAUSE));
 			Next();
 		}
