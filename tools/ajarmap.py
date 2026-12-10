@@ -51,6 +51,21 @@ def trio_leaves(number, *where):
     assert len(where) == 3
     return {trio_key(number, i): dict(trio=(number, i), **({"lean": w} if isinstance(w, str) else {"frame": w}))
             for i, w in enumerate(where, 1)}
+
+
+BLACK_FRAME = 18    # a frame's args[4] (recess only=): a black frame (black_frame; AjarTrio, trio.zs)
+BLACK_TRIM = ("AJ3FT", "AJ3FF")         # its dark trim (gfx_trio.py)
+
+
+def black_frame(m, m1, m2, out, floor, line_id, takes, *, color=None):
+    """A black frame (MAP13's ring, 2026-12-10): a frame with a dark trim of its own that takes only the leaves
+    `takes` of the level's Trio (indices: 1 I, 2 II, 3 III) and no other door. On a map with a black frame a leaf
+    hangs in no other frame (AjarTrio.Refuses, trio.zs). The frame's args[1] holds the leaves as bits (bit i: leaf i),
+    args[4] BLACK_FRAME. In a PUZZLE graph: `only={line_id: (the leaves' keys)}`, and every plain frame `only` the
+    doors that are not leaves. Its numeral plate is the map's own picture (MAP13: gfx_institute2)."""
+    assert takes and set(takes) <= {1, 2, 3}
+    recess(m, m1, m2, out, floor, line_id, far_id(RED), color=color, trim=BLACK_TRIM,
+           home=sum(1 << i for i in set(takes)), only=BLACK_FRAME)
 DEPTH = 16          # recess depth
 DOOR_H = 96
 # Space behind each portal line (engine requirement). A thing crosses when its
@@ -161,7 +176,7 @@ def steel(m, a, b, out, floor, tag, *, thick=16):
         m.line(p, q, mid="AJTRIM", dontpegbottom=True)
 
 
-def target(m, x, y, tag, *, beam=False, z=32, unseen=False, noblast=False):
+def target(m, x, y, tag, *, beam=False, z=32, unseen=False, noblast=False, back=False):
     """Something to shoot, `z` above the floor at x, y (stand it 12 clear of
     its wall): set off, it opens every steel() door with `tag`. A plain one
     is set off by any shot of the player's, also through a hung door (the
@@ -169,8 +184,11 @@ def target(m, x, y, tag, *, beam=False, z=32, unseen=False, noblast=False):
     emitter()'s beam sets it off. In a PUZZLE graph: `sights`. `unseen`:
     until it is set off it is drawn only in mirrors. `noblast` (MAP09's bolt,
     behind a glass pane: a blast goes by sight, and sight passes the pane):
-    a blast does not set it off, only a direct hit (args[3])."""
-    m.thing(x, y, TARGET_T, height=z, args=(tag, int(beam), int(unseen), int(noblast)))
+    a blast does not set it off, only a direct hit (args[3]). `back` (with
+    `beam`; MAP13's RETURN, behind the emitter's own lamp): the beam has come
+    home round the Trio's ring, and it says so (args[4])."""
+    assert beam or not back
+    m.thing(x, y, TARGET_T, height=z, args=(tag, int(beam), int(unseen), int(noblast), int(back)))
 
 
 UNSEEN_T = 20093    # AjarUnseen
@@ -563,6 +581,7 @@ def way_round(m, x, y, colour, *, frame=HOME, n=WAY_OUT, floor=0):
 
 
 AMBUSH_T = 20030    # AjarAmbush: a monster that is not there yet
+TRIO_TAKEN = 70     # an ambush's cause: a leaf of the Trio first taken (AjarHandler.AmbushTick)
 
 
 def ambush(m, cause, kind, *spots, angle=0, after=0, near=0, skill=None, arg=0):
@@ -571,7 +590,9 @@ def ambush(m, cause, kind, *spots, angle=0, after=0, near=0, skill=None, arg=0):
     or 10 plus the colour of a door, taken for the first time; or 20 plus the
     tag of a target() or sensor, once that is set off (MAP15, 2026-11-20); or
     40 plus the tag a checker opens, once its order is filled (MAP17, map17.zs;
-    49 there: its way out's ring first closed, AjarRing).
+    49 there: its way out's ring first closed, AjarRing); TRIO_TAKEN (70), a
+    leaf of the Trio first taken, any of the three (MAP13; a leaf's colour,
+    BLACK, is past 10 plus any colour's).
     `near`: they hold back further until the player is within that distance
     of the spot and in sight of it: an ambush in a room the player comes back
     to, not one that walks out to meet him. Doom's oldest

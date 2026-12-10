@@ -30,6 +30,7 @@ version "4.10"
 #include "zscript/map11.zs"
 #include "zscript/map12.zs"
 #include "zscript/map13.zs"
+#include "zscript/map13test.zs"            // MAP13's views and the Trio's ring (MODE 2, 3)
 #include "zscript/map14.zs"
 #include "zscript/lift.zs"
 #include "zscript/belt.zs"

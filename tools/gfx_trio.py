@@ -11,6 +11,8 @@ I, II or III.
                                    it; never switched. (Rule A, the ring, is the tests' only, by the cvar
                                    ajar_trio_rule 0: nothing in the level shows or sets it. The lever that flipped the
                                    two, AJTRLV0/1, and rule A's sign AJTRSA went on 2026-12-10, the task trio-b-only.)
+  textures/AJ3FT, flats/AJ3FF      a black frame's trim (ajarmap.black_frame, MAP13's ring): the recess's sides and its
+                                   head and sill, in the leaves' near-black paint with a pale bead at the mouth
 """
 from gfx import Img, shade, DIGITS
 
@@ -74,9 +76,31 @@ def sign():
     return im
 
 
+def trim():
+    """A black frame's sides (64 by 96): the leaves' paint on steel, a pale bead down its edge, rubbed in places."""
+    im = Img(64, 96, shade(BLACK, 1.15))
+    im.noise(5, 178)
+    for x in (0, 31, 32, 63):                             # the beads: a pale line at the mouth whichever way it is laid
+        im.rect(x, 0, x + 1, 96, shade(PALE, 0.72))
+    for y in range(0, 96, 24):                            # the seams of the steel
+        im.rect(0, y, 64, y + 1, shade(BLACK, 0.7))
+    return im
+
+
+def trim_flat():
+    im = Img(64, 64, shade(BLACK, 1.1))
+    im.noise(5, 179)
+    for k in (0, 63):
+        im.rect(0, k, 64, k + 1, shade(PALE, 0.6))
+        im.rect(k, 0, k + 1, 64, shade(PALE, 0.6))
+    return im
+
+
 def make(out):
     for n in (1, 2, 3):
         d = leaf(n)
         out[f"textures/AJ3LF{n}.png"] = d.png()
         out[f"sprites/AJ3{'IJK'[n - 1]}A0.png"] = d.png(grab=(32, 96))
     out["textures/AJTRSB.png"] = sign().png()
+    out["textures/AJ3FT.png"] = trim().png()
+    out["flats/AJ3FF.png"] = trim_flat().png()
