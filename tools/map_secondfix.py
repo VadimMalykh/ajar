@@ -37,7 +37,7 @@ own coordinates (x east, y north):
                The safe deposit's front x 2480, y -2944..-2048 (the pavement wider there, x 2400..2480), its porch x
                2400..2480, y -2832..-2608 under the sign.
   west side    the department store (MAP08, DX8/DY8 = (1600, -2304) from MAP08's coordinates): its front x 2048, y
-               -1264..-256 (AJ8Y3, dark show windows AJ8YB3), the dock doorway x 1984..2048, y -688..-560 (128) into
+               -1264..-256 (AJ8Y3, show windows with their blinds down AJ29W1, W2), the dock doorway x 1984..2048, y -688..-560 (128) into
                the dock x 1088..1984, y -784..-464 (MAP08's, under the sky), and from the dock a doorway x 1072..1088,
                y -624..-528 into the fitting shop x 560..1072, y -1168..-400 (MAP08's, its benches). RACK: three
                places on its east wall x 1048..1072, y -1080..-768 (a plinth 8 high, four posts 96), PATTERN_SHOP
@@ -52,10 +52,16 @@ own coordinates (x east, y north):
                the roof (y -1472).
   the safe deposit  MAP01's building, new, at SD = (2496, -2880) from MAP01's coordinates (MAP01's (0, 0) is the
                hall's south-west corner). In MAP01's coordinates:
-               the hall x 0..768, y 0..640 (ceiling 336, HALL_LOOK). PATTERN_HALL west wall y 288..352 (plain),
-               BAY_HALL south wall x 352..416 (plain), the niches with candelabra either side. The great doors in
-               the west wall y 64..192, shut for good; the wicket (a squeeze) y 208..256 to the porch. The rail at x
-               768 with a gap y 256..384 (HALL_GAP): a drop of 192 into the well, one way.
+               the hall x 0..768, y 0..640 (ceiling 336, HALL_LOOK). BAY_HALL south wall x 352..416 and beside it
+               PATTERN_HALL x 256..320 (its tag x 208..240), the niches with candelabra either side; the runner
+               from the bay north to a cross from x 352 to the well's gap (no arm west: the west wall is plain).
+               The great doors in the west wall y 64..192, shut for good; the wicket (a squeeze) y 208..256 to the
+               porch. The rail at x 768 with a gap y 256..384 (HALL_GAP): a drop of 192 into the well, one way.
+               (Until 2026-12-10 the pattern was on the west wall, y 288..352, behind whoever walks east to the gap:
+               Vadim carried the last blank down uncut. Now it is beside the bay where BLUE is hung, and faces
+               whoever drops from the gallery's gap.)
+               NOTICES: a fitters' board DOORS / DOWN ONLY at each of the three drops (the lantern's lip, the
+               gallery's gap, the hall's gap), facing whoever comes to the lip (map29.zs Map29Notice).
                the well x 768..1024, y 0..640, floor -192; its stair (WELL_STAIR) x 960..1024 up 192 from y 160 to
                the landing y 416..512 (floor 0), through a gap in the lobby's rail at x 1024; the rest railed.
                the lobby x 1024..1280, y 0..640: BAY_LEDGE south wall x 1120..1184, the strongroom door (sector tag
@@ -124,7 +130,8 @@ KERB = "AJ28DKB"                        # a stone kerb (MAP28's)
 SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0")
 GATE_BARS = "AJ8XG"                     # MAP08's iron gate, shut for the night
 HOUSES_W, HOUSES_E = "AJ8XS", "AJ9XS"   # the town's fronts (MAP08's and MAP09's houses across the way), 640 from 512 down
-STORE, STORE_WIN = "AJ8Y3", "AJ8YB3"    # MAP08's front (look 3), a dark show window
+STORE = "AJ8Y3"                         # MAP08's front (look 3)
+BLIND, BLIND_SLOT = "AJ29W1", "AJ29W2"  # its show windows shut for the night: the blind down; stopped short (gfx_secondfix)
 EXCH, EXCH_WIN, EXCH_PORCH = "AJ9Y1", "AJ9YB1", "AJ9YP1"    # MAP09's front (look 1)
 YARD_FRONT = f"AJ4Y{H4.LOOK}W"          # MAP04's houses' front (look 1), 512
 PASSAGE4 = H4.PASSAGE                   # MAP04's gate passage
@@ -134,6 +141,7 @@ GREAT_OUT, GREAT_IN = "AJ29GO", "AJ29GI"
 CLOCK_FACE, GANGWAY = "AJ29CK", "AJ29GW"
 SOFFIT = SQ.SOFFIT
 m.align |= gfx_store.aligned(H8.LOOK) | gfx_store.ALWAYS | gfx_exchange.aligned("1") | {FACADE, "AJ29PR"}
+m.align |= {BLIND, BLIND_SLOT}
 
 PICKUPS = set(budget.AMMO) | set(budget.HEAL) | set(budget.ARM) | set(budget.WEAP) | {83, 2022, 2024, 2025, 2026, 2045,
                                                                                        5, 6, 13, 38, 39, 40}
@@ -373,9 +381,12 @@ SD_FRONT = 2480                         # the safe deposit's stone front (its ha
 SD_N = SD[1] + 832                      # the north end of its frontage (the gallery's north wall)
 PORCH = (2400, SD[1] + 48, SD_FRONT, SD[1] + 272)
 CLOCK_POST = (2360, 40, 2376, 56)       # the street clock's post by the gate's east end (stage 1: THE MORNING)
-# Two piers on the safe deposit's front, 40 deep: behind the hall's pattern (SD y 288..352) and the gallery's bay (704..768)
-# the wall is only 16 thick, and a portal's stub needs 32 or more (ajarmap.pattern, bay: stub=). A pier is a body to
-# the sky (PIER_STONE, the front without its windows), hollow where the stub is: (y1, y2) its north and south ends.
+# Two piers on the safe deposit's front, 40 deep: behind the gallery's bay (SD y 704..768) the wall is only 16 thick, and
+# a portal's stub needs 32 or more (ajarmap.pattern, bay: stub=). A pier is a body to the sky (PIER_STONE, the front
+# without its windows), hollow where the stub is: (y1, y2) its north and south ends. The first stood behind the hall's
+# pattern on the west wall (SD y 288..352) until the pattern went to the south wall (2026-12-10): a plain pier now,
+# kept so that the front's look does not change; its hollow holds nothing (outside the level, as the wall behind it;
+# a body filled to the sky there would be a top 40 wide that mapcheck takes for a slot).
 PIERS = [(SD[1] + 280, SD[1] + 360), (SD[1] + 696, SD[1] + 776)]
 PIER_X = 2440                           # its street face; the stub behind it from 2448 to the hall's wall at SD[0]
 PIER_STONE = "AJ29PR"
@@ -429,10 +440,25 @@ street()
 
 
 def front(x, y1, y2, tex, windows=(), win=None):
-    """A run of a front (x fixed) in `tex`, with `win` on the 64-long pieces starting at `windows`."""
-    cut_line((x, y1), (x, y2), mid=tex)
-    for y in windows:
-        cut_line((x, y), (x, y + 64), mid=win)
+    """A run of a front (x fixed) in `tex`, with `win` on the 64-long pieces starting at `windows` (each a y, or
+    (y, texture): a window that names its own picture). A window piece of an aligned front starts on a multiple of 64,
+    where the front's bay is: a piece laid 16 or 32 off it shows half a window, a pier in its middle.
+    The run is drawn as the stretches between its windows, not under them: a window piece that something else cuts
+    (a lamp's pool in the pavement) would otherwise take the run's texture in its parts (Map.textmap: an edge that is
+    no line of its own takes the first line it lies on), as the exchange's did."""
+    cur = y1
+    for w in sorted(((w if isinstance(w, tuple) else (w, win)) for w in windows), key=lambda w: w[0]):
+        y, t = w
+        if (t in m.align or tex in m.align) and y % 64:
+            raise ValueError(f"front at x {x}: the window piece {t} at y {y}: a window piece of an aligned front must "
+                             "start on a multiple of 64: the bay's arch is cut otherwise")
+        assert cur <= y and y + 64 <= y2, (x, y1, y2, y)
+        if cur < y:
+            cut_line((x, cur), (x, y), mid=tex)
+        cut_line((x, y), (x, y + 64), mid=t)
+        cur = y + 64
+    if cur < y2:
+        cut_line((x, cur), (x, y2), mid=tex)
 
 
 def over(a, b, tex, both=False):
@@ -487,9 +513,10 @@ def store():
     over((a1, b1), (a1, b2), "AJ8SH3", both=True)
     # the fitters' bench: 32 high (as MAP08's benches), against the east wall
     carve(fs, FITTERS_BENCH, [(FITTERS_BENCH, dict(floor=32, ftex="AJ8WD3", side="AJ8WD3"))])
-    # the front: dark show windows either side of the trade entrance
-    front(WF, -1264, y1, STORE, windows=(-1216, -1088, -960, -832), win=STORE_WIN)
-    front(WF, y2, FORE_S, STORE, windows=(-448, -320), win=STORE_WIN)
+    # the front: show windows either side of the trade entrance, shut for the night (the 14th is a closed day): the
+    # blinds down, one here and there stopped short of the sill
+    front(WF, -1264, y1, STORE, windows=((-1216, BLIND), (-1088, BLIND_SLOT), (-960, BLIND), (-832, BLIND)))
+    front(WF, y2, FORE_S, STORE, windows=((-448, BLIND_SLOT), (-320, BLIND)))
 
 
 store()
@@ -548,8 +575,8 @@ def exchange():
     m.line(a, b, upper=EXCH_PORCH, dontpegtop=True)
     m.cut((EF, -880), (EF, -816))
     m.line((EF, -880), (EF, -816), mid=SIGN_EX)                           # its sign, hung under the porch's edge
-    front(EF, -1104, y1, EXCH, windows=(-1072, -992), win=EXCH_WIN)
-    front(EF, y2, -656, EXCH, windows=(-752,), win=EXCH_WIN)
+    front(EF, -1104, y1, EXCH, windows=(-1088, -1024), win=EXCH_WIN)     # (on the front's bays: front())
+    front(EF, y2, -656, EXCH, windows=(-768,), win=EXCH_WIN)
 
 
 exchange()
@@ -566,6 +593,11 @@ def yard():
                                                 and (x1, y1, x2, y2) != washdoor))
     ajarmap.excerpt(m, src, (768, 600), DX4, DY4, nailed=False)
     peaceful(ft, fs, light=(LT, 170))
+    # MAP04's path from its gate (H4.PATH under the sky) led from the gate passage, which is not here: the yard's own
+    # setts instead, so that no pale strip runs into the south front. (Its porches, covered, keep their flags.)
+    for s in m.sectors[fs:]:
+        if s["ftex"] == H4.PATH and s["ctex"] == "F_SKY1":
+            s["ftex"] = H4.YARD["ftex"]
     # the archway from the street, into the wash house's porch (the wash house is not here)
     x1, y1, x2, y2 = ARCH
     m.sector(rect(x1, y1, ARCH_COVER, y2), ceil=160, light=LT - 20, **PASSAGE4)
@@ -623,7 +655,7 @@ front(EF, NR_HALL[3], FENCE_Y, HOUSES_E)
 # =================================================================================================================
 LOOK1 = H1.HALL_LOOK
 TALL = H1.TALL
-PATTERN_HALL = (sdp(0, 352), sdp(0, 288))
+PATTERN_HALL = (sdp(256, 0), sdp(320, 0))   # the south wall, 32 west of BLUE's bay (its RED tag at x 208..240)
 BAY_HALL = (sdp(352, 0), sdp(416, 0))
 BAY_LEDGE = (sdp(1120, 0), sdp(1184, 0))
 BAY_GALLERY = (sdp(0, 704), sdp(0, 768))
@@ -665,7 +697,8 @@ def safe_deposit():
     xs = lambda v: [X + i for i in v]
     ys = lambda v: [Y + i for i in v]
     # --- the hall (ceiling 336 as MAP01's: TALL - 16), its niches, the great doors and the wicket
-    ajarmap.room(m, xs([0, 352, 416, 768]), ys([0, 288, 352, 640]), lambda i, j: j == 1 or (i == 1 and j == 0),
+    # the runner: from BLUE's bay north to the cross, the cross east to the well's gap (no arm west to a bare wall)
+    ajarmap.room(m, xs([0, 352, 416, 768]), ys([0, 288, 352, 640]), lambda i, j: (j == 1 and i >= 1) or (i == 1 and j == 0),
                  ceil=TALL - 16, light=200, **LOOK1)
     for x in (128, 576):
         m.sector(R(x, -32, x + 64, 0), floor=32, ceil=112, light=255, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
@@ -862,7 +895,8 @@ morning()
 # THE NIGHT'S WORK (stage 2): the door puzzle, the fitter's lab's (tools/map_fitter.py, src/zscript/fitter.zs) in this
 # level's own places. Three blanks lean in the fitting shop's rack; a blank is cut at a pattern (where nothing hangs) and
 # hung in a bay (which takes only its plate's door, and VIOLET); the fitters' rack in the lobby has three door stands.
-#   patterns  150 the fitting shop's north wall (plain), 152 the gallery's north wall (BLUE), 151 the hall's west wall (RED)
+#   patterns  150 the fitting shop's north wall (plain), 152 the gallery's north wall (BLUE), 151 the hall's south wall (RED)
+#             beside BLUE's bay
 #   bays      104 the gallery's west wall (plain), 102 the hall's south wall (BLUE), 105 the lobby's south wall (RED)
 #   stands    301, 302, 303 the fitters' rack on the lobby's north wall, between its four posts
 # The three lines: GALLERY TO SHOP (BLANK cut at 150, hung in 104), HALL TO GALLERY (cut at 152, hung in 102), LOBBY TO
@@ -873,6 +907,18 @@ BLANK1, BLANK2, BLANK3 = ajarmap.BLANKS
 SHEET_T, SHEET_TID = 20575, 2997        # map29.zs Map29Sheet; the sheet's voice (Map29Voice, tid SHEET_TID, args[0] 1)
 HALL_WALL, GALLERY_WALL = LOOK1["wall"], f"AJHS{H1.HALL}"
 RACK_LOOK = dict(light=190, wall="AJWOOD", ftex="AJWOOD", ctex="AJWOOD")    # a stand's notch: the rack's boarded back
+# The fitters' notice, DOORS / DOWN ONLY (map29.zs Map29Notice, a wall sprite 80 by 40). Every way for a door in the safe
+# deposit goes down and none comes up (Vadim, 2026-12-10, carried the last blank down uncut and fetched the others after
+# it). args[0] 0 the board, 1 its plain back: a second sprite 2 behind it facing the other way, so that from the far
+# side nothing reads mirrored. Both stand on the near side of the lip, in the sector one comes from: a sprite standing
+# over the well (floor -192) was drawn black. In MAP01's coordinates: (x, y, angle it faces, height over the floor).
+NOTICE_T = 20576
+NOTICES = [
+    (568, 852, 90, 56),     # the lantern's lip: hung from its lintel (the lip's ceiling 96 over the lantern's floor), its
+                            # foot at 56: one passes under it
+    (496, 644, 90, 40),     # the gallery's gap: on the rail east of it, over its top rail, facing the gallery
+    (764, 440, 180, 40),    # the hall's gap: on the rail north of it, over its top rail, facing the hall
+]
 
 
 def night_work():
@@ -882,7 +928,7 @@ def night_work():
     for (a, b), out, floor, tid, colour, wall, side, tex, stub in (
             (PATTERN_SHOP, (0, 1), 0, 150, None, SHOP_WALL, -1, "AJ29P0S", ajarmap.STUB),     # (tag over the bench's end)
             (PATTERN_GALLERY, (0, 1), 160, 152, BLUE, GALLERY_WALL, 1, "AJ29P2G", ajarmap.STUB),
-            (PATTERN_HALL, (-1, 0), 0, 151, RED, HALL_WALL, -1, "AJ29P1H", 40)):                 # (a pier behind it)
+            (PATTERN_HALL, (0, -1), 0, 151, RED, HALL_WALL, -1, "AJ29P1H", ajarmap.STUB)):    # (beside BLUE's bay)
         ajarmap.pattern(m, a, b, out, floor, tid, colour, wall=wall, plate=side, plate_tex=tex, stub=stub)
         m.line(a, b, dontpegtop=True)
     # the bays: frames, their brass plates beside them
@@ -895,6 +941,11 @@ def night_work():
     for st in LOBBY_RACK:
         ajarmap.stand(m, st["a"], st["b"], (0, 1), 0, st["tid"], ceil=72, **RACK_LOOK)
         m.line(st["a"], st["b"], mid="AJ29RK", upper=HALL_WALL, dontpegtop=True)
+    # the fitters' notices at the three drops: the board facing whoever comes to the lip, its plain back behind it
+    for x, y, ang, h in NOTICES:
+        dx, dy = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[ang]
+        m.thing(*P(x, y), NOTICE_T, angle=ang, height=h, args=(0,))
+        m.thing(*P(x - 2 * dx, y - 2 * dy), NOTICE_T, angle=(ang + 180) % 360, height=h, args=(1,))
     # the works order over the fitters' bench, and its words on USE (at the bench's front or at the wall)
     m.thing(SHEET["x"], SHEET["y"], SHEET_T, angle=SHEET["angle"], height=SHEET["height"])
     x1, y1, x2, y2 = FITTERS_BENCH

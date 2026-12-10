@@ -1278,6 +1278,7 @@ DoomEdNums
 	20573 = Map29Leaf                 // the clocked door's leaf in door 4, shown at the turn
 	20574 = Map29Stop                 // stage 2: the stop's post in the square, its clock going with the level's
 	20575 = Map29Sheet                // stage 2: the fitters' works order over the fitters' bench (a wall sprite)
+	20576 = Map29Notice               // the fitters' notice DOORS / DOWN ONLY at each drop (a wall sprite; args[0] 1 its back)
 }
 
 DoomEdNums

@@ -26,6 +26,9 @@
 //     AJ2VA0, a third of its size); its words on USE come from a Map29Voice with args[0] 1 (tid 2997).
 //   * Map29Stop (20574): the stop's post in the square with its clock (look 1's, as MAP28's AjarTownStand args[0] 5),
 //     its face going with the level's clocks: 23.50 through the night, 11.45 from the morning (sprites AJ2J, AJ2N).
+//   * Map29Notice (20576): the fitters' notice DOORS / DOWN ONLY at each of the three drops (the lantern's lip, the
+//     gallery's gap, the hall's gap): a wall sprite (AJ2OA0, 80 by 40), and with args[0] 1 its plain back (AJ2OB0),
+//     hung 2 behind it facing the other way, so that from the far side nothing reads mirrored.
 
 class Map29Clock : Actor
 {
@@ -92,6 +95,26 @@ class Map29Sheet : Actor
 {
 	Default { Radius 4; Height 8; Scale 0.3333; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
 	States { Spawn: AJ2V A -1; Stop; }
+}
+
+// the fitters' notice at a drop (gfx_secondfix.notice: 128 by 64 drawn, 80 by 40 on its rail); args[0] 1: its back
+class Map29Notice : Actor
+{
+	Default { Radius 4; Height 8; Scale 0.625; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ2O A -1;
+		Stop;
+	Back:
+		AJ2O B -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (args[0] == 1) SetStateLabel("Back");
+	}
 }
 
 // the stop's post in the square, its clock as the level's: frame k shows Map29.MinuteOf(k) (gfx_secondfix.stop_faces)
@@ -170,6 +193,8 @@ class Map29 : EventHandler
 	const NIGHT_STOP_LIGHT = 200;
 	const TURN_WORDS = "The line runs to the same stop, forty years on.\nSomething is coming the other way.";     // MAP22's
 	const SHEET_WORDS = "The fitters' sheet: three lines for the safe deposit.\nGallery to shop, plain. Hall to gallery, blue.\nLobby to hall, red.";
+	// the strongroom door while the time lock holds it: the morning's time against the clocks' (23.50), and the bench
+	const LOCK_WORDS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench by the gate.";
 
 	bool morning;              // the morning has come (MorningHasCome)
 	int waitFrom;              // the tic the wait began; -1 not yet
@@ -254,7 +279,7 @@ class Map29 : EventHandler
 
 	void UseLock(Actor who)
 	{
-		if (!morning) Say("The time lock is set for a quarter to twelve.");
+		if (!morning) Say(LOCK_WORDS);
 	}
 
 	// --- the wait --------------------------------------------------------------------------------------------------

@@ -22,7 +22,13 @@ The morning (stage 1: src/zscript/map29.zs):
   sprites AJ2C, AJ2D  the same faces without the glow, a brass rim: the lobby's clock, laid over the painted dial of AJ29CK
   sprites AJ2EA0    a bar of the gate, fallen (a flat sprite on the ground)
   textures/AJ29TL   the plate beside the strongroom door, 128 by 336 (MAP01's hall wall, as AJ29CK): a brass plate at eye
-                    height (52..24 over the floor, on the dado), TIME LOCK / OPENS 11.45
+                    height (52..24 over the floor, on the dado), TIME LOCK / OPENS 11.45 A.M. (the morning's time:
+                    the clocks stand at 23.50, ten to midnight)
+  textures/AJ29W1   the department store's show window (MAP08's front, look 3, as AJ8YB3: its upper windows as there)
+                    with its holland blind down for the night: buff linen, a wooden lath and a ring pull at its foot
+  textures/AJ29W2   the same, its blind stopped short of the sill: the display's floor and the feet of what stands on
+                    it in the dark slot under the lath. Both laid by their place in the world (m.align): 64 wide and
+                    the same mirrored, so nothing slants and nothing is lettered (shop_window)
   textures/AJ29NT   door 4's back wall once the clocked door hangs there, 64 by 96: the same stop at night forty years on
                     (a dark sky, the stop's post and its clock, a lamp, dim)
   textures/AJ29BO   a door of bus 10 with its blind up, 64 by 96 (an upper, from the lintel down): the dark bus inside
@@ -45,6 +51,8 @@ The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S W
                     brackets and a kick rail at the foot (a mid texture; ajarmap.stand's rail, as AJNSTR is the lab's)
   sprites/AJ2VA0    the fitters' works order, typed, pinned over the fitters' bench in the fitting shop: a wall sprite
                     (map29.zs Map29Sheet) drawn at three times its size and scaled to 64 by 43
+  sprites AJ2OA0, AJ2OB0  the fitters' notice at each drop, DOORS / DOWN ONLY on a cream board, and its plain back
+                    (map29.zs Map29Notice: 128 by 64 drawn, 80 by 40 on the wall; notice)
   sprites AJ2J, AJ2N  the stop's post in the square with its clock (gfx_look22_1.s_stand, look 1's, as MAP28's AJJSE0)
                     at each minute of STEPS: AJ2J A..Z the first 26, AJ2N A.. the rest (map29.zs Map29Stop)
 """
@@ -62,6 +70,8 @@ DIGITS.setdefault(",", ("000", "000", "000", "010", "100"))
 # The minutes a clock of the morning shows, in order (src/zscript/map29.zs Map29.MinuteOf): 23.50, the night's, then
 # from 0.00 to 11.45 every quarter of an hour, the wait on the bench
 STEPS = [23 * 60 + 50] + [15 * k for k in range(48)]
+
+TIME_LOCK_PLATE = ("TIME LOCK", "OPENS 11.45 A.M.")
 
 STONE = (176, 168, 152)
 GRANITE = (104, 102, 104)
@@ -234,7 +244,117 @@ def first_aid():
     return im
 
 
+LINEN = (214, 198, 160)                 # a holland blind in daylight colours (the sector's light makes the night)
+LATH = (128, 90, 54)
+RING = (164, 136, 72)
+
+
+def shop_window(slot):
+    """The store's show window shut for the night (AJ29W1, AJ29W2): MAP08's front bay of look 3 as AJ8YB3 has it, the
+    show window (rows 388..494, x 2..62: gfx_store.display) repainted with its holland blind down behind the glass:
+    the roller under the frame's head, the linen, the hem lath with a ring pull, and under it a thin dark gap over the
+    sill, or (`slot`) a slot 14 high where the display's floor shows with the feet of what stands there, dim.
+    Painted on the left half and mirrored (gfx_yard.mirror), as every aligned wall: so nothing slants, nothing lettered."""
+    import gfx_store
+    import gfx_yard as gy
+    im = gfx_store.front("3", 2)                                       # (a copy: AJ8YB3 as gfx_store makes it)
+    frame = (190, 194, 200)                                            # look 3's steel frame (gfx_store.display)
+    x0, y0, y1 = 2, 388, 494
+    im.rect(x0, y0, 64 - x0, y1, frame)
+    im.rect(x0, y0, 64 - x0, y0 + 1, shade(frame, 1.15))               # the frame's head catches the lamps
+    im.rect(x0, y1 - 1, 64 - x0, y1, shade(frame, 0.55))               # the sill's front edge in shadow
+    gx0, gy0, gx1, gy1 = x0 + 2, y0 + 2, 62 - x0, y1 - 2               # the glass: x 4..59, rows 390..491
+    sill = gy1 - 2                                                     # the inner sill, rows 490..491
+    im.rect(gx0, gy0, gx1, gy1, (30, 28, 30))                          # behind the glass, dark
+    im.rect(gx0, sill, gx1, gy1, shade(frame, 0.8))
+    im.rect(gx0, sill, gx1, sill + 1, shade(frame, 0.95))
+    im.rect(gx0, gy0, gx1, gy0 + 5, shade(LINEN, 0.55))                # the roller in its box under the head
+    im.rect(gx0, gy0 + 1, gx1, gy0 + 2, shade(LINEN, 0.75))
+    im.rect(gx0, gy0 + 4, gx1, gy0 + 5, shade(LINEN, 0.4))
+    lath = sill - (14 if slot else 3) - 5                              # the lath 5 high; under it the slot or the gap
+    bx0, bx1 = gx0 + 2, gx1 - 2                                        # the linen a little narrower than the glass
+    rnd = random.Random(2991 + slot)
+    for y in range(gy0 + 5, lath):
+        f = (y - gy0 - 5) / max(1, lath - gy0 - 6)
+        base = shade(LINEN, 1.02 - 0.08 * f)                           # a touch darker towards its foot
+        if y % 2:
+            base = shade(base, 0.985)                                  # the weave: a faint line every other row
+        for x in range(bx0, 33):
+            im.set(x, y, shade(base, rnd.uniform(0.975, 1.025)))
+    for yf in (gy0 + 30, gy0 + 56) + (() if slot else (gy0 + 78,)):   # two or three soft folds
+        im.rect(bx0, yf, bx1, yf + 1, shade(LINEN, 0.94))
+        im.rect(bx0, yf + 1, bx1, yf + 2, shade(LINEN, 1.04))
+    for x in (bx0, bx1 - 1):                                           # its edges, turned and stitched
+        im.rect(x, gy0 + 5, x + 1, lath, shade(LINEN, 0.86))
+    im.rect(bx0 - 1, lath, bx1 + 1, lath + 5, LATH)                    # the hem lath
+    im.rect(bx0 - 1, lath, bx1 + 1, lath + 1, shade(LATH, 1.3))
+    im.rect(bx0 - 1, lath + 4, bx1 + 1, lath + 5, shade(LATH, 0.6))
+    under = lath + 5
+    if slot:                                                           # the slot: the display's floor, dim
+        for y in range(under, sill):
+            f = (y - under) / max(1, sill - under - 1)
+            im.rect(gx0, y, gx1, y + 1, tuple(int(a + (b - a) * f) for a, b in zip((20, 18, 20), (58, 54, 50))))
+        im.rect(gx0, sill - 5, gx1, sill - 4, (40, 37, 36))           # where the floor meets the back
+        stand = (50, 42, 34)
+        im.rect(31, under + 2, 34, sill - 2, stand)                    # the dummy's stand and its foot
+        im.rect(26, sill - 2, 39, sill, stand)
+        im.rect(26, sill - 2, 39, sill - 1, shade(stand, 1.35))
+        dress = (70, 58, 44)                                           # the hem of its skirt just under the lath
+        im.rect(24, under, 41, under + 2, dress)
+        im.rect(25, under + 2, 40, under + 3, shade(dress, 0.7))
+        im.rect(15, under, 17, sill - 2, stand)                        # a hat stand's foot (and its mirror at 47)
+        im.rect(12, sill - 2, 20, sill, stand)
+        im.rect(12, sill - 2, 20, sill - 1, shade(stand, 1.35))
+    else:                                                              # the thin dark gap over the sill
+        im.rect(gx0, under, gx1, sill, (24, 22, 24))
+    im.rect(31, under, 34, under + 1, shade(RING, 0.8))                # the ring pull at the lath's middle
+    im.rect(30, under + 1, 35, under + 3, RING)
+    im.rect(31, under + 1, 34, under + 2, (30, 26, 22))
+    for y in range(gy0 + 5, gy0 + 11):                                 # the glass: a soft lighter band under the frame
+        for x in range(gx0, 33):
+            p = im.px[y * 64 + x]
+            p[:3] = shade(p[:3], 1.08 - 0.012 * (y - gy0 - 5))
+    return gy.mirror(im, y0, y1)
+
+
+CREAM = (226, 214, 180)                 # the fitters' workshop paint
+STENCIL = (150, 34, 28)
+
+
+def notice(back=False):
+    """The fitters' notice at a drop (map29.zs Map29Notice), 128 by 64 drawn and 80 by 40 on the wall: a cream painted
+    board, DOORS / DOWN ONLY stencilled in dark red (the 5 by 5 face at twice its size: letters 6 high on the wall), an
+    arrow pointing down under the words, two screws. `back`: its back, bare planks on two battens, nothing written."""
+    W, H = 128, 64
+    if back:
+        im = wood(W, H, 2995)
+        for x in (14, W - 22):
+            im.rect(x, 0, x + 8, H, (100, 70, 42))
+            im.rect(x, 0, x + 1, H, (78, 54, 32))
+        im.frame(0, 0, W, H, (70, 48, 30), 2)
+        return im
+    im = Img(W, H, CREAM)
+    im.noise(5, 2996)
+    rnd = random.Random(2997)
+    for _ in range(18):                                                # the paint worn here and there
+        x, y = rnd.randrange(4, W - 8), rnd.randrange(4, H - 4)
+        im.rect(x, y, x + rnd.randint(2, 6), y + 1, shade(CREAM, 0.9))
+    im.frame(0, 0, W, H, (96, 70, 44), 3)                              # the board's edge, the wood showing
+    im.frame(3, 3, W - 3, H - 3, shade(CREAM, 0.82), 1)
+    for x, y in ((7, 7), (W - 8, 7), (7, H - 8), (W - 8, H - 8)):     # screws
+        im.disc(x, y, 1, (90, 86, 80))
+    for k, line in enumerate(("DOORS", "DOWN ONLY")):
+        text(im, line, (W - (len(line) * 6 - 1) * 2) // 2, 8 + 15 * k, STENCIL, 2)
+    cx = W // 2                                                        # the arrow, down
+    im.rect(cx - 3, 39, cx + 3, 48, STENCIL)
+    for i in range(10):
+        im.rect(cx - 10 + i, 48 + i, cx + 10 - i, 49 + i, STENCIL)
+    return im
+
+
 def make(out):
+    out["sprites/AJ2OA0.png"] = notice().png(grab=(64, 64))            # the fitters' notice at a drop, and its back
+    out["sprites/AJ2OB0.png"] = notice(back=True).png(grab=(64, 64))
     out["textures/AJ29SF.png"] = front().png()
     out["textures/AJ29PR.png"] = front(windows=False).png()            # the piers (stage 2), the same stone, no window
     out["textures/AJ29S1.png"] = sign(["SAFE DEPOSIT"], 128, BLACK, GILT, 2911).png()
@@ -302,22 +422,24 @@ def make(out):
         out[f"sprites/{a}{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
         out[f"sprites/{b}{L}0.png"] = indoor_face(v).png(grab=(20, 40))
 
-    im = hall(336)                                                     # TIME LOCK / OPENS 11.45, at eye height
-    plate = (182, 150, 78)
+    im = hall(336)                                                     # TIME LOCK / OPENS 11.45 A.M., at eye height
+    plate = (182, 150, 78)                                             # (108 wide: the longer line keeps its margin)
     y0 = 284                                                           # 52..24 over the floor, on the dado
-    im.rect(23, y0 - 1, 105, y0 + 29, (60, 46, 30))
-    im.rect(24, y0, 104, y0 + 28, plate)
-    im.rect(24, y0, 104, y0 + 1, shade(plate, 1.25))
-    im.rect(24, y0 + 27, 104, y0 + 28, shade(plate, 0.6))
-    for x, y in ((27, y0 + 3), (100, y0 + 3), (27, y0 + 24), (100, y0 + 24)):
+    im.rect(9, y0 - 1, 119, y0 + 29, (60, 46, 30))
+    im.rect(10, y0, 118, y0 + 28, plate)
+    im.rect(10, y0, 118, y0 + 1, shade(plate, 1.25))
+    im.rect(10, y0 + 27, 118, y0 + 28, shade(plate, 0.6))
+    for x, y in ((13, y0 + 3), (114, y0 + 3), (13, y0 + 24), (114, y0 + 24)):
         im.disc(x, y, 1, shade(plate, 0.55))
-    text(im, "TIME LOCK", 64 - (9 * 6 - 1) // 2, y0 + 5, (40, 30, 20), 1)
-    text(im, "OPENS 11.45", 64 - (11 * 6 - 1) // 2, y0 + 17, (40, 30, 20), 1)
+    for k, line in enumerate(TIME_LOCK_PLATE):
+        text(im, line, 64 - (len(line) * 6 - 1) // 2, y0 + 5 + 12 * k, (40, 30, 20), 1)
     out["textures/AJ29TL.png"] = im.png()
 
     out["textures/AJ29NT.png"] = night_stop().png()
     out["textures/AJ29BO.png"] = blind_up().png()
     out["textures/AJ29FA.png"] = first_aid().png()
+    out["textures/AJ29W1.png"] = shop_window(False).png()              # the store's show windows, blinds down
+    out["textures/AJ29W2.png"] = shop_window(True).png()
 
     im = wood(64, 48, 2971)                                            # the consignment's crate
     im.rect(0, 0, 64, 3, (84, 58, 34))
