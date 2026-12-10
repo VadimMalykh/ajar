@@ -46,7 +46,7 @@ position.
 """
 import random
 
-from gfx import Img, shade, BRASS, bell, text
+from gfx import Img, shade, BRASS, bell, text, levers
 import gfx_theatre as th
 import gfx_yard as gy
 import gfx_museum as mu
@@ -1076,6 +1076,10 @@ def make(out, rd, faces={}):
         walls["HQ"] = tex(name("HQ"), gy.crop(walls["H"], 160, 288))
         walls["MG"] = tex(name("MG"), mu.wall(c["manager"], 128, seed=k + 3))
         walls["TR"] = tex(name("TR"), mu.wall(c["trunk"], 160, seed=k + 5))
+        # the kiosk's lever between the trunk positions (map_hinges9: the line (624, 304)-(560, 304), 16 into the
+        # wall's 64 where it starts), on the trunk room's own wall and as high as it (until 2026-12-09 the plain
+        # AJLEVR, 128 high, began again under the ceiling)
+        levers(out, name("LT"), shifted(walls["TR"], 16), 160)
         high = Img(64, 288)                                          # the trunk room's wall under the hole from the loft
         rows(high, same["XH"], 0)
         rows(high, walls["TR"], 128)

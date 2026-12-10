@@ -295,7 +295,22 @@ WINDOW3 = (HX + 704, HX + 832)      # in the upper room's north wall, open, its 
 LEVER3 = (HX + 856, HY - 18)        # on that wall just east of the window
 PEN3 = (HX + 464, HY - 432, HX + 880, HY - 176)      # the guards, behind bars along the upper room's south side
 SLABS3 = [(HX + x, HY + y, HX + x + 192, HY + y + 64) for x, y in ((160, 160), (1184, 160), (480, 320), (864, 320))]
-ajarmap.fitted(m, (HX, HY, HX + HW, PY), [(s, dict(floor=320)) for s in SLABS3], ceil=320, light=200, color=HALL)
+# the roof beams (PLAN.md, "MAP32: the roof beams"): four steel beams across the short span, north-south from wall
+# to wall, each 32 wide and BEAM3 deep under the sky; a sector like the hall round it with only a lower ceiling
+# (d_beam: the ceiling the room's walls are hung from, for the look, works32.py). Listed before the slabs, which
+# win where a beam crosses one (a slab is solid to the sky). Symmetric about the hall's middle; the outer two meet
+# a slab's edge. None over the wing's shutter or its window in the south wall (the east one stands over box 3's
+# glass, whose wall over it is plain); the north ends die into the lintel over the press's mouth.
+BEAM3 = 48
+BEAMS3 = [(HX + x, HY, HX + x + 32, PY) for x in (320, 608, 896, 1184)]
+assert all(b[0] - HX == HX + HW - c[2] for b, c in zip(BEAMS3, BEAMS3[::-1]))
+assert BEAMS3[0][2] == SLABS3[0][2] and BEAMS3[3][0] == SLABS3[1][0]
+for b in BEAMS3:
+    for lo, hi in (SHUTTER3, WINDOW3):
+        assert b[2] <= lo or hi <= b[0], ("a beam over the wing", b)
+    assert MOUTH3[0] < b[0] and b[2] < MOUTH3[1]
+ajarmap.fitted(m, (HX, HY, HX + HW, PY), [(b, dict(ceil=320 - BEAM3, d_beam=320)) for b in BEAMS3]
+               + [(s, dict(floor=320, ceil=320, d_beam=0)) for s in SLABS3], ceil=320, light=200, color=HALL)
 # the chamber, in three sectors of the press's tag (and the slabs in two of them, of no tag: they stay up);
 # the mouth, one more of the press's tag, borders all three (udmf splits the shared edges)
 for x1, x2 in ((HX, HX + 512), (HX + 512, HX + 1024), (HX + 1024, HX + HW)):
@@ -596,6 +611,9 @@ assert not c3.bad, c3.bad
 # every monster of the fight goes through the mouth: wider than the widest by 32, and under its ceiling
 assert MOUTH3[1] - MOUTH3[0] > 2 * max(ajartime.RADIUS[k] for k in c3.kinds) + 32
 assert all(ajartime.HEIGHT[k] < 192 for k in c3.kinds)
+# and none reaches a roof beam (a cacodemon flies, but it keeps to its target's height: the player's on the floor
+# or in the wing, under 150)
+assert all(ajartime.HEIGHT[k] < 320 - BEAM3 for k in c3.kinds)
 for x, y, _ in c3.placed[1]:
     assert y < PY - 24, "wave 1 starts out of the press"
 # over half of what it would take (it was a third until Vadim asked for more): the lobby's, the landing's
@@ -663,7 +681,17 @@ SHUT4 = 3540            # the shutter's sector tag (map32.zs: SHUT32)
 WEST4TAG, EAST4TAG = 3541, 3542     # the wings' sectors (and their doorways'): what trips their sentries
 FIRE4 = (7456, 120)     # the firing spot (map32.zs)
 PILLARS4 = [(7296, 200), (7552, 200)]
-ajarmap.fitted(m, (RX, RY, RX + RW, RY + RL), [((x, y, x + 64, y + 64), dict(floor=F4 + 256)) for x, y in PILLARS4],
+# the roof beams, as room 3's: east-west across the short span from wall to wall, each 32 wide and BEAM4 deep. Four
+# at an even pitch, where their ends split no wall piece with a picture or a thing of its own: the side walls are
+# busy (the time doors and their lamps' glow, the steel door, the wings' doorways, windows and wall lamps), so the
+# pitch is 352, not about 280, and the south one stands over the lobby's mouth (west) and the case (east), whose
+# wall over them is plain. Clear of the pillars.
+BEAM4 = 32
+BEAMS4 = [(RX, y - 16, RX + RW, y + 16) for y in (160, 512, 864, 1216)]
+assert len({b2[1] - b1[1] for b1, b2 in zip(BEAMS4, BEAMS4[1:])}) == 1
+assert all(b[3] <= y or y + 64 <= b[1] for b in BEAMS4 for x, y in PILLARS4)
+ajarmap.fitted(m, (RX, RY, RX + RW, RY + RL), [(b, dict(ceil=F4 + 256 - BEAM4, d_beam=F4 + 256)) for b in BEAMS4]
+               + [((x, y, x + 64, y + 64), dict(floor=F4 + 256)) for x, y in PILLARS4],
                floor=F4, ceil=F4 + 256, light=200, color=HALL)
 for x, y in PILLARS4:
     assert not (x - 16 < FIRE4[0] < x + 80), "a pillar in the line of fire"
@@ -746,6 +774,10 @@ for west in (True, False):
 WMID4 = [((w[0] + w[2]) / 2, (w[1] + w[3]) / 2) for w in (WINDOW4W, mrect(WINDOW4W, False))]
 assert WMID4[0][1] == WMID4[1][1] and not any(cuts(WMID4[0], WMID4[1], (x, y, x + 64, y + 64)) for x, y in PILLARS4)
 assert B2Y + 32 < WIN4[0] and WIN4[1] < WW4[3] and DOOR4[1] < B1Y - 64
+# no roof beam's end on the wings' doorways or windows (both sides alike)
+for b in BEAMS4:
+    for lo, hi in (DOOR4, WIN4):
+        assert b[3] <= lo or hi <= b[1], ("a beam's end on a doorway or a window", b)
 # one body cannot pull both levers in time: from one lever to the other (round the baffles, a player's
 # middle 16 off every corner, through both doorways) is more than the fastest run in 70 tics
 HALF4 = [(LEVER4[0], LEVER4[1] - 22), (BAFFLES4W[1][0] - 16, B2Y + 48), (BAFFLES4W[1][0] - 16, B2Y - 16),
@@ -781,6 +813,7 @@ for west in (True, False):
     for wave, kind, at, ang, idle in GUARDS4:
         c4.cue(wave, 0, kind, mpt(at, west), angle=ang if west else (180 - ang) % 360, idle=idle)
 assert not c4.bad, c4.bad
+assert all(ajartime.HEIGHT[k] < 256 - BEAM4 for k in c4.kinds) and 3005 not in c4.kinds   # (a roof beam)
 # the posts are out of sight of the doorway: every line from its opening to a wave 1 guard crosses a baffle
 for wave, kind, at, ang, idle in GUARDS4:
     if wave == 1:
@@ -827,6 +860,10 @@ case((RX + RW, 96), (RX + RW, 288), (1, 0), F4, [(7776, 98, "lever", 0, 90), (77
 # the steel door the win opens, east, and the corridor on to room 5 (no fight's)
 steel(K4, (RX + RW, 420), (RX + RW, 484), (1, 0), F4)
 CORRIDOR4 = m.sector(rect(7728, 388, 8048, 516), floor=F4, ceil=F4 + 128, light=180, color=HALL)
+# no roof beam's end on a time door (nor the 32 of its lamp's glow each side, works32.py) or the steel door
+for b in BEAMS4:
+    for lo, hi in ((400 - 32, 464 + 32), (560 - 32, 624 + 32), (420, 484)):
+        assert b[3] <= lo or hi <= b[1], ("a beam's end on a door", b)
 REGIONS[4] = ajartime.on_foot("room 4", {"range": (RX, RY, RX + RW, RY + RL + 16), "lobby": (6872, 32, 7200, 320),
                                          "west": WINGS4[0], "east": WINGS4[1], "box1": (7200, -208, 7376, -16),
                                          "box2": (7536, -208, 7712, -16), "box3": (6992, 500, 7184, 680)},

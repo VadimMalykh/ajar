@@ -12,7 +12,8 @@ laid from the ceiling at 256 as the first): FRAMES OFF TEST ARE TO BE KEPT HUNG.
 (taller: rows 40 to 166, 216 to 90 over the floor). And the builders' string BEFORE (a flat: a strip 4 wide shows
 it on the ground of yard A while that line is the one strung; map24.zs swaps it)."""
 import gfx_institute as GI
-from gfx import BRASS, digit, text
+from gfx import BRASS, digit, levers, text
+from gfx_then import dead_lever
 
 # The two histories (PLAN.md, "MAP24: the first door is found NOW and left BEFORE", 2026-12-04): the notices above are
 # the second history's (the door found); the first's are the bare wall over frame 121 and the clock department's card
@@ -34,6 +35,7 @@ SHIFT2 = 48                                         # where 880..944, 576 starts
 LINES2 = [("FRAMES", "r"), ("OFF TEST", "r"), ("ARE TO BE", "r"), ("KEPT", "r"), ("HUNG.", "r"), ("-", "r"),
           ("AN EMPTY", "b"), ("FRAME", "b"), ("DOES NOT", "b"), ("STAY", "b"), ("EMPTY.", "b")]
 STRING = "AJLHSTR"                                  # BEFORE: the builders' string on the ground (a flat)
+BELT_TEX = ("AJ24DV", "AJ24LV")                   # the belt's lever: NOW (dead), THEN (a switch, and AJ24LVN)
 
 
 def words(im, s, x, y, c):
@@ -128,3 +130,8 @@ def make(out):
     out[f"textures/{GATE_SHUT}.png"] = gate(True).png()
     out[f"textures/{GATE_OPEN}.png"] = gate(False).png()
     out[f"textures/{GATE_POST}.png"] = post().png()
+    # the belt's lever on the pump bay's west wall (map_lefthanging.BELT_LEVER: x 1664, y 608..672, the wet bay's
+    # bottom, 280 high, starting 32 into its wall's 64), live THEN and where it was NOW, on the bay's own wall (CO, THEN
+    # look 2, NOW look 3) and as high as it (until 2026-12-09 MAP11's lab wall, LA, 256 high: begun again at the top)
+    levers(out, BELT_TEX[1], GI.on_wall(2, "CO", 64, 32), 280)
+    out[f"textures/{BELT_TEX[0]}.png"] = dead_lever(GI.on_wall(3, "CO", 64, 32), 280).png()

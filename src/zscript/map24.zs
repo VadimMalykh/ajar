@@ -2183,6 +2183,11 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View2(mo, "the hall NOW toward bay C, old GREEN in 102: no lodger anywhere", 1100, 200, 160);
 		if (Seg(69)) {}
+		// 5. the belt's lever with its whole wall (2026-12-09: a picture as high as the wet bay's 280, on its own wall)
+		if (At()) View2(mo, "the pump bay THEN: the belt's lever on the west wall, floor to ceiling", 1900, OFF + 745, 193, -14);
+		if (Seg(69)) {}
+		if (At()) View2(mo, "the wet bay NOW: where the belt's lever was (its dead plate), floor to ceiling", 1900, 700, 180, -14);
+		if (Seg(69)) {}
 		if (At()) { ScriptUnhang(green); PutBack(green); Done(); }
 	}
 
