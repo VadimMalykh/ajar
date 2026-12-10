@@ -1729,9 +1729,9 @@ class Map28DepotTest : EventHandler
 		// (the leaf store, 2026-12-10)
 		if (At()) View(mo, "THEN, the shop from F, west: PINK against the north wall under its light", (1888, 2904 + T), 125);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, through the window: J in the store's east wall, PINK's far side, the rack", (1984, 2960 + T), 10);
+		if (At()) View(mo, "THEN, through the window: J in the store's east wall, PINK's far side, the rack", (1960, 2976 + T), 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the partition from the shop: the window, the plate, the shutter down", (1930, 3000 + T), 20);
+		if (At()) View(mo, "THEN, the partition from the shop: the window, the plate, the shutter down", (1880, 3110 + T), 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the store from PINK's far side: J, the racks of leaves, YELLOW", (2088, 2896 + T), 70);
 		if (Seg(69)) {}
@@ -1758,7 +1758,7 @@ class Map28DepotTest : EventHandler
 		if (At())
 		{
 			mo.bNoClip = true;
-			View(mo, "NOW, the pocket behind PINK's far side (206): rubble on three sides", (2088, 2888), 90);
+			View(mo, "NOW, the pocket behind PINK's far side (206): rubble on three sides, PINK's leaf in the far side's mouth", (2088, 2916), 270);
 		}
 		if (Seg(69)) {}
 		if (At()) { mo.bNoClip = false; Info("views done"); Done(); }
