@@ -1029,106 +1029,131 @@ def report(base, title, necessary, far_take=True):
     del F, yard_y
 
 
-# --- the last part, "The last bus" by the clock (second version, 2026-12-09; tools/map_return_square.py) --------------
+# >>> MAP28's last part (task map28-lines): from here to last_part_report's end ------------------------------------------
+# --- the last part, "The last bus" by the clock, third version: line 2 to the theatre (2026-12-10; tools/
+# map_return_square.py, tools/map_return_theatre.py) ------------------------------------------------------------------
 # A small graph of its own, joined to the main one at the lane: the wicket is one way (a squeeze and a drop of 48) and
 # no door passes it, the bus gate is down, and no far side of this part lies before the wicket. So whatever state the
 # main graph reaches the lane in (the clocked door on the yard's stand in every one: claim 2), the last part starts
 # the same: in the lane with empty hands, at 23.45, VIOLET hanging in door 4 of the bus (frame 127, THEN alone), GREEN
-# leaning on the station's far platform, the shelter's brass door locked for the night from both sides.
-# (History: the first version, built and merged 2026-12-09, task `map28-square`, had VIOLET alone, the brass door bolted
-# on the stair's side and no clock: L1 6 moves, 5 not a walk; L2 0 lost states of 9; L3 without the bolt no way (3
-# states), without VIOLET no way (1 state); L4 PASS. Vadim, 2026-12-09: "exit is way too simple". Replaced here.)
+# hanging in the theatre's property store (frame 132, THEN alone), the store's door bolted on the store's side, the
+# shelter's brass door locked for the night from both sides.
+# (History: the first version, built and merged 2026-12-09, task `map28-square`: VIOLET alone, the brass door bolted
+# on the stair's side, no clock: L1 6 moves, L2 0 lost of 9. The second version, task `map28-lastbus`, merged
+# 2026-12-10: doors 4 and 5 on the stop's clock, GREEN leaning at the station: L1 9 moves (1 wind), L2 0 lost of 31, L3
+# no way without the winder, the half hour N4 and LINE 5 share, GREEN, LINE 5, door 4 taking GREEN. Vadim, 2026-12-10:
+# "exit is still too simple. Could we make it bigger and add puzzles?" Replaced here.)
 #
-# The square is the level's third clock. Two lines of bus 10 hang on the stop's clock (night.zs NightLine, THEN alone):
-# door 4, LINE N4, 23.30 - 4.30, a frame (127) behind a blind that is up while N4 runs: any door hangs in it, and it is
-# walked through, hung, taken or swapped only while the blind is up; and door 5, LINE 5 (the station), 4.00 - 23.10,
-# a fixed doorway behind a blind (no frame). The master clock and its winder are in the line office, inside the brass
-# door; the winder puts the hands on to the next hour at which a line changes, round the clock (night.zs NextChange):
-# from 23.45, 4.00 (LINE 5 opens), 4.30 (N4 shuts), 23.10 (LINE 5 shuts), 23.30 (N4 opens), 4.00 again.
+# The square is the level's third clock. Three lines of bus 10 hang on the stop's clock (night.zs NightLine, THEN
+# alone): door 4, LINE N4, 23.30 - 4.30, a frame (127) behind a blind that is up while N4 runs: any door hangs in it,
+# and it is walked through, hung, taken or swapped only while the blind is up; door 5, LINE 5 (the station), 4.00 -
+# 23.10, and door 2, LINE 2 (the theatre), 6.00 - 22.30, each a fixed doorway behind a blind (no frame). The master
+# clock and its winder are in the line office, inside the brass door; the winder puts the hands on to the next hour at
+# which a line changes, round the clock (night.zs NextChange): from 23.45, 4.00 (LINE 5 opens), 4.30 (N4 shuts), 6.00
+# (LINE 2 opens), 22.30 (LINE 2 shuts), 23.10 (LINE 5 shuts), 23.30 (N4 opens), 4.00 again.
 # Regions: "square" (the lane, the bus's ends, the square, the shelter: one walk); "inside" (the night room, the stair
-# and the line office: VIOLET's far side in the room's west end, GREEN's in the office, the brass frame in the room's
-# east end, the winder in the office: one walk; the brass door is locked from both sides, so the inside is left only
-# through the door hanging in door 4); "station" (MAP05's station THEN: the concourse, platform 1, the tracks and the far
-# platform, one walk: the turnstile, a squeeze in MAP05, comes along in the excerpt as a plain narrow gap with no squeeze
-# id (ajarmap.excerpt drops line ids): it passes a door; the far platform is left by a drop to the tracks too).
-# Rules (src/zscript/ajar.zs, read 2026-12-09): one door carried; a door is put down only into a frame (UseFrame): a
-# leaning door is taken with empty hands only (TakeLeaning: "You can only carry one door."), so there is no swap with a
-# leaning door and no door is ever left leaning; a hung door is taken down or swapped only from its frame's side (from
-# the square for door 4, and only while its blind is up; a far side takes nothing); going through a hung door with a
-# door in hand brings that door along. The brass frame (128) takes VIOLET alone (way_home(only=True)); VIOLET in it
-# ends the level. The station has no frame, the blinds of doors 1, 2, 3, 6, 7, 8 none either.
+# and the line office: VIOLET's far side (225) in the room's west end, GREEN's (223) in the office, the brass frame in
+# the room's east end, the winder in the office: one walk; the brass door is locked from both sides, so the inside is
+# left only through a far side, onto the frame its door hangs in); "station" (MAP05's station THEN: one walk, frame 131
+# in its vestibule beside line 5's mouth); "store" (the theatre's property store: frame 132, its door to the foyer
+# bolted on the store's side: USE from inside opens it for good); "theatre" (the foyer and the cloakroom: line 2's far
+# end; no frame).
+# Rules (src/zscript/ajar.zs): one door carried; a door is put down only into a frame (UseFrame); a hung door is taken
+# down or swapped only from its frame's side (from the square for door 4, and only while its blind is up; a far side
+# takes nothing); going through a hung door with a door in hand brings that door along. The brass frame (128) takes
+# VIOLET alone (way_home(only=True)); VIOLET in it ends the level. Frames 131 and 132 are plain, THEN alone: any door.
 LAST_NAME = {"square": "the square, the lane and the bus THEN", "inside": "the night room, the stair and the line office THEN",
-             "station": "the station THEN"}
-LAST_HOURS = {"N4": (mins("23.30"), mins("4.30")), "L5": (mins("4.00"), mins("23.10"))}
+             "station": "the station THEN", "store": "the theatre's property store THEN", "theatre": "the theatre's foyer THEN"}
+LAST_HOURS = {"N4": (mins("23.30"), mins("4.30")), "L5": (mins("4.00"), mins("23.10")), "L2": (mins("6.00"), mins("22.30"))}
 LAST_START = mins("23.45")
-LAST_LABEL = {"N4": "LINE N4", "L5": "LINE 5"}
+LAST_LABEL = {"N4": "LINE N4", "L5": "LINE 5", "L2": "LINE 2"}
+LAST_FRAMES = {"door4": "square", "f131": "station", "f132": "store"}     # where each frame is walked into from
+LAST_FRAME_NAME = {"door4": "door 4 of the bus", "f131": "the station's frame (131)", "f132": "the store's frame (132)"}
 
 
 class LastPart:
-    """The last part's states: (region, the clock's hour, VIOLET's place, GREEN's place). A door's place: "door4" (hung
-    in door 4 of the bus), "hand", "home" (VIOLET in the brass frame: the end), "station" (GREEN leaning on the far
-    platform). Variants: `no_winder` (the hands never move), `n4_last` (N4's last bus another hour: 4.00 leaves the
-    two lines no time in common), `no_green` (no GREEN), `no_line5` (LINE 5 never runs), `door4_refuses_green`
-    (door 4 takes VIOLET alone)."""
+    """The last part's states: (region, the clock's hour, VIOLET's place, GREEN's place, the store's door open). A
+    door's place: "door4", "f131", "f132" (hung there), "hand", "home" (VIOLET in the brass frame: the end).
+    Variants: `no_winder` (the hands never move), `no_f131` (no frame at the station), `no_line2` / `no_line5` (that
+    line never runs), `no_store_door` (the store's door never opens), `no_green` (no GREEN)."""
 
-    def __init__(self, no_winder=False, n4_last=None, no_green=False, no_line5=False, door4_refuses_green=False):
-        self.no_winder, self.no_line5, self.refuse_green = no_winder, no_line5, door4_refuses_green
+    def __init__(self, no_winder=False, no_f131=False, no_line2=False, no_line5=False, no_store_door=False,
+                 no_green=False):
+        self.no_winder, self.no_f131, self.no_store_door = no_winder, no_f131, no_store_door
+        self.never = {n for n, off in (("L2", no_line2), ("L5", no_line5)) if off}
         self.hours = dict(LAST_HOURS)
-        if n4_last is not None:
-            self.hours["N4"] = (self.hours["N4"][0], n4_last)
         self.changes = sorted({v for f, l in self.hours.values() for v in (f, l)})
-        self.start = ("square", LAST_START, "door4", None if no_green else "station")
+        self.start = ("square", LAST_START, "door4", None if no_green else "f132", False)
 
     def runs(self, line, v):
-        if line == "L5" and self.no_line5:
-            return False
-        return in_service(v, *self.hours[line])
+        return line not in self.never and in_service(v, *self.hours[line])
 
     def wind(self, v):
         """night.zs NextChange: the next hour after v at which a line changes, round the clock."""
         return next((c for c in self.changes if c > v), self.changes[0])
 
+    def passable(self, frame, v):
+        """A door hung in `frame` can be walked through (either way), taken, hung or swapped at this hour."""
+        return frame != "door4" or self.runs("N4", v)
+
     def moves(self, st):
-        r, v, vi, gr = st
+        r, v, vi, gr, op = st
         doors = {"VIOLET": vi, "GREEN": gr}
         hand = next((d for d, p in doors.items() if p == "hand"), None)
-        hung = next((d for d, p in doors.items() if p == "door4"), None)
-        n4, l5 = self.runs("N4", v), self.runs("L5", v)
+        carry = f" with {hand} in hand" if hand else ", empty-handed"
         out = []
 
         def put(**k):
             nd = dict(doors, **k)
             return nd["VIOLET"], nd["GREEN"]
 
-        carry = f" with {hand} in hand" if hand else ", empty-handed"
-        if r == "square":
-            if n4 and hung:
-                out.append((("through", f"through {hung} on the bus's door 4{carry}, into the "
-                             + ("night room's west end" if hung == "VIOLET" else "line office")), ("inside", v, vi, gr)))
+        # the frames walked into from this region: through, take, swap, hang
+        for f, at in LAST_FRAMES.items():
+            if at != r or not self.passable(f, v) or (f == "f131" and self.no_f131):
+                continue
+            hung = next((d for d, p in doors.items() if p == f), None)
+            if hung:
+                to = "the night room's west end" if hung == "VIOLET" else "the line office"
+                out.append((("through", f"through {hung} in {LAST_FRAME_NAME[f]}{carry}, into {to}"),
+                            ("inside", v, vi, gr, op)))
                 if not hand:
-                    out.append((("take", f"take {hung} off door 4 of the bus"), (r, v, *put(**{hung: "hand"}))))
-                elif not (hand == "GREEN" and self.refuse_green):
-                    out.append((("swap", f"swap {hand} into door 4 for {hung}"), (r, v, *put(**{hand: "door4", hung: "hand"}))))
-            if n4 and hand and not hung and not (hand == "GREEN" and self.refuse_green):
-                out.append((("hang", f"hang {hand} in door 4 of the bus"), (r, v, *put(**{hand: "door4"}))))
-            if l5:
-                out.append((("line5", f"through door 5, LINE 5, to the station{carry}"), ("station", v, vi, gr)))
+                    out.append((("take", f"take {hung} down from {LAST_FRAME_NAME[f]}"), (r, v, *put(**{hung: "hand"}), op)))
+                else:
+                    out.append((("swap", f"swap {hand} into {LAST_FRAME_NAME[f]} for {hung}"),
+                                (r, v, *put(**{hand: f, hung: "hand"}), op)))
+            elif hand:
+                out.append((("hang", f"hang {hand} in {LAST_FRAME_NAME[f]}"), (r, v, *put(**{hand: f}), op)))
+        if r == "square":
+            if self.runs("L5", v):
+                out.append((("line5", f"through door 5, LINE 5, to the station{carry}"), ("station", v, vi, gr, op)))
+            if self.runs("L2", v):
+                out.append((("line2", f"through door 2, LINE 2, to the theatre{carry}"), ("theatre", v, vi, gr, op)))
         elif r == "inside":
-            if n4 and hung:
-                out.append((("through", f"out through {hung}'s far side onto the bus's door 4{carry}"), ("square", v, vi, gr)))
+            for d, p in doors.items():          # out through a far side onto the frame its door hangs in
+                if p in LAST_FRAMES and self.passable(p, v) and not (p == "f131" and self.no_f131):
+                    out.append((("through", f"out through {d}'s far side onto {LAST_FRAME_NAME[p]}{carry}"),
+                                (LAST_FRAMES[p], v, vi, gr, op)))
             if not self.no_winder:
                 nv = self.wind(v)
-                opened = [n for n in ("N4", "L5") if self.runs(n, nv) and not self.runs(n, v)]
-                shut = [n for n in ("N4", "L5") if not self.runs(n, nv) and self.runs(n, v)]
+                opened = [n for n in LAST_HOURS if self.runs(n, nv) and not self.runs(n, v)]
+                shut = [n for n in LAST_HOURS if not self.runs(n, nv) and self.runs(n, v)]
                 said_ = ", ".join([f"{LAST_LABEL[n]} opens" for n in opened] + [f"{LAST_LABEL[n]} shuts" for n in shut]) or "nothing changes"
-                out.append((("wind", f"the winder in the line office: the clock on to {hm(nv)} ({said_})"), (r, nv, vi, gr)))
+                out.append((("wind", f"the winder in the line office: the clock on to {hm(nv)} ({said_})"), (r, nv, vi, gr, op)))
             if hand == "VIOLET":
-                out.append((("hang", "hang VIOLET in the brass frame: the way out"), (r, v, "home", gr)))
+                out.append((("hang", "hang VIOLET in the brass frame: the way out"), (r, v, "home", gr, op)))
+        elif r == "station":
+            if self.runs("L5", v):
+                out.append((("line5", f"back through LINE 5 to the bus's door 5{carry}"), ("square", v, vi, gr, op)))
+        elif r == "store":
+            if not op and not self.no_store_door:
+                out.append((("bolt", "draw the store's bolt from inside: its door open for good"), (r, v, vi, gr, True)))
+            if op:
+                out.append((("walk", f"out of the store into the foyer{carry}"), ("theatre", v, vi, gr, op)))
         else:
-            if l5:
-                out.append((("line5", f"back through LINE 5 to the bus's door 5{carry}"), ("square", v, vi, gr)))
-            if gr == "station" and not hand:
-                out.append((("take", "take GREEN on the far platform"), (r, v, vi, "hand")))
+            if op:
+                out.append((("walk", f"from the foyer into the store{carry}"), ("store", v, vi, gr, op)))
+            if self.runs("L2", v):
+                out.append((("line2", f"back through LINE 2 to the bus's door 2{carry}"), ("square", v, vi, gr, op)))
         return out
 
     @staticmethod
@@ -1158,6 +1183,7 @@ class LastPart:
                     grew = True
         goals = [st for st in seen if self.goal(st)]
         first = min(goals, key=lambda st: self.depth(seen, st)) if goals else None     # (BFS order: the shortest)
+        self.succ = succ
         return seen, good, first
 
     @staticmethod
@@ -1177,13 +1203,19 @@ class LastPart:
         return w[::-1]
 
 
+def last_state(st):
+    r, v, vi, gr, op = st
+    return (f"at {LAST_NAME[r]} at {hm(v)}, VIOLET {vi}, GREEN {gr}, the store's door {'open' if op else 'bolted'}")
+
+
 def last_part_report():
-    """The last part's claims: L1 a way from the lane to the end, L2 nothing lost, L3 the winder, the half hour the two
-    lines share, GREEN, LINE 5 and door 4 taking GREEN each necessary, L4 nothing in it moves the clocked door (every
-    ending keeps claim 2's state)."""
-    print("\n==== THE LAST PART, \"The last bus\" by the clock (from the lane at 23.45: VIOLET in door 4, GREEN on the "
-          "station's far platform, the brass door locked) ====")
-    print("    (history: the first version, VIOLET alone and the bolt: L1 6 moves, L2 0 lost of 9, L3 PASS, L4 PASS)")
+    """The last part's claims: L1 a way from the lane to the end, L2 nothing lost (and the traps looked at by name),
+    L3 the winder, the station's frame, LINE 2, LINE 5, the store's door and GREEN each necessary, L4 nothing in it
+    moves the clocked door (every ending keeps claim 2's state)."""
+    print("\n==== THE LAST PART, \"The last bus\" by the clock, third version: line 2 to the theatre (from the lane at "
+          "23.45: VIOLET in door 4, GREEN in the property store's frame 132, its door bolted inside, the brass door "
+          "locked) ====")
+    print("    (history: the first version L1 6 moves, L2 0 lost of 9; the second L1 9 moves, L2 0 lost of 31)")
     lp = LastPart()
     seen, good, first = lp.search()
     if first is None:
@@ -1193,35 +1225,56 @@ def last_part_report():
         verdict("L1. a way from the lane to the end (VIOLET in the brass frame)", True,
                 f"{len(w)} moves ({', '.join(f'{n} {k}' for k, n in sorted(Counter(x[0] for x in w).items()))})")
         show([x[1] for x in w])
+    ends = {st for st in seen if LastPart.goal(st)}
+    print(f"      {len(ends)} endings, VIOLET in the brass frame in each; GREEN at the end: "
+          + ", ".join(sorted({str(st[3]) for st in ends})))
     lost = [st for st in seen if st not in good]
     verdict("L2. nobody shut in, nothing needed lost", not lost, f"{len(lost)} lost states of {len(seen)}")
     for st in lost[:6]:
-        print(f"      lost: at {LAST_NAME[st[0]]} at {hm(st[1])}, VIOLET {st[2]}, GREEN {st[3]}")
+        print(f"      lost: {last_state(st)}")
+    traps = (
+        ("GREEN taken down in the store while LINE 2 does not run",
+         lambda st: st[0] in ("store", "theatre") and st[3] == "hand" and not lp.runs("L2", st[1])),
+        ("the hour past 4.30 (N4 shut) with VIOLET still in door 4",
+         lambda st: st[2] == "door4" and not lp.runs("N4", st[1])),
+        ("at the station while LINE 5 does not run (a wind past 23.10)",
+         lambda st: st[0] == "station" and not lp.runs("L5", st[1])),
+        ("a door carried into the theatre (the foyer or the store, by line 2 or by the store's frame)",
+         lambda st: st[0] in ("theatre", "store") and "hand" in (st[2], st[3]) and st != lp.start),
+        ("in the theatre while LINE 2 does not run, the store's frame empty",
+         lambda st: st[0] == "theatre" and not lp.runs("L2", st[1]) and "f132" not in (st[2], st[3])),
+    )
+    for label, test in traps:
+        some = [st for st in seen if test(st)]
+        bad = [st for st in some if st not in good]
+        print(f"      trap looked at: {label}: {len(some)} states, {len(bad)} lost"
+              + (f" (e.g. {last_state(some[0])})" if some else ""))
     hours = sorted({st[1] for st in seen})
-    print(f"      the clock's hours met: {', '.join(hm(v) for v in hours)}; outside (the square, the station) only at "
+    print(f"      the clock's hours met: {', '.join(hm(v) for v in hours)}; outside (not inside) at "
           + ", ".join(hm(v) for v in sorted({st[1] for st in seen if st[0] != 'inside'}))
-          + "; GREEN carried in "
-          + ", ".join(sorted({LAST_NAME[st[0]] for st in seen if st[3] == 'hand'})))
+          + "; GREEN carried in " + ", ".join(sorted({LAST_NAME[st[0]] for st in seen if st[3] == 'hand'})))
     ok3 = True
     for label, kw in (("with no winder (the hands stay at 23.45)", dict(no_winder=True)),
-                      ("with N4 ending at 4.00 (no half hour in common)", dict(n4_last=mins("4.00"))),
-                      ("without GREEN", dict(no_green=True)),
+                      ("without the station's frame (131)", dict(no_f131=True)),
+                      ("with LINE 2 never running", dict(no_line2=True)),
                       ("with LINE 5 never running", dict(no_line5=True)),
-                      ("with door 4 refusing GREEN", dict(door4_refuses_green=True))):
+                      ("with the store's door never opening", dict(no_store_door=True)),
+                      ("without GREEN", dict(no_green=True))):
         vs, vg, vf = LastPart(**kw).search()
         ok3 &= vf is None
         verdict(f"L3. {label}", vf is None, f"no way; {len(vs)} states" if vf is None else
                 f"a way in {len(LastPart.way(vs, vf))} moves")
     # L4: the clocked door is not in this graph: the wicket is one way and no door passes it (the main graph's
-    # SQUEEZE yardT -> laneT, one way, empty hands), and this part has no frame the clocked door hangs in (door 4 and
-    # the brass frame are frames of THEN alone, which refuse it: then.zs ClockedRefuses; the station has none); no far
-    # side of this part lies before the wicket. So the state the main graph arrives in the lane with, the clocked door
-    # on the yard's stand (claim 2), is the state at every end of the level
+    # SQUEEZE yardT -> laneT, one way, empty hands), and this part has no frame the clocked door hangs in (door 4, 131,
+    # 132 and the brass frame are frames of THEN alone, which refuse it: then.zs ClockedRefuses); no far side of this
+    # part lies before the wicket. So the state the main graph arrives in the lane with, the clocked door on the yard's
+    # stand (claim 2), is the state at every end of the level
     oneway = all(not both for a, b, both in SQUEEZE if b == GOAL)
     verdict("L4. nothing in the last part changes where the clocked door is at the end", oneway,
             "the wicket one way, empty hands (the main graph's SQUEEZE into the lane); no frame here takes it; so "
             "claim 2 of the main graph holds at every end" if oneway else "the lane can be left back into the yard")
     return first is not None and not lost and ok3
+# <<< MAP28's last part (task map28-lines) -----------------------------------------------------------------------------
 
 
 # --- the leaf store (2026-12-10, task map28-store; PLAN.md, "MAP28: the leaf store, as built (2026-12-10)") -----------

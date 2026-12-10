@@ -76,6 +76,9 @@ class Map28Test : EventHandler
 	string Carried() { return h.carried ? h.carried.Label() : "nothing"; }
 	// the goods door (x 1168..1184, y 4224..4320) at time dy: open?
 	bool GoodsOpen(double dy) { Sector s = level.PointInSector((1176, 4272 + dy)); return s.ceilingplane.ZAtPoint((1176, 4272 + dy)) - s.floorplane.ZAtPoint((1176, 4272 + dy)) > 56; }
+	// frames 131 and 132 are the last part's since its third version (2026-12-10: the station's and the property store's,
+	// THEN alone, east of x 3300), not the 13th's copies of the dummy frames 111 and 112
+	bool LastOnly(int id) { AjarFrame f = F(id); return !f || f.pos.x > 3300; }
 	int NoColourThen()
 	{
 		int n = 0;
@@ -83,10 +86,11 @@ class Map28Test : EventHandler
 		AjarDoor d;
 		// (the depot's ground THEN is left out: YELLOW and the halt's two fixed doors are stage 3's, not the 13th's hall; and
 		// VIOLET in the last part's square, door 4 of the bus, 2026-12-09: there and nowhere else; the second version, the
-		// same day: the fixed doorway behind door 5 of the bus, and GREEN in MAP05's station)
+		// same day: the fixed doorway behind door 5 of the bus, and GREEN in MAP05's station; the third version, 2026-12-10:
+		// GREEN in the theatre's property store, x 3300..4600, y 1840..2930)
 		while (d = AjarDoor(di.Next())) if (!d.IsClocked() && !d.IsShadow() && TimeOf(d) == AjarThen.T_THEN && !Map28Depot.InBox(d.pos.xy, 1056, 1920, 3264, 3632)
 			&& !((d.args[1] == 5 || d.nailer == d) && Map28Depot.InBox(d.pos.xy, 1536, 860, 2816, 1930))
-			&& !Map28Depot.InBox(d.pos.xy, 5120, 1728, 7616, 3920)) n++;
+			&& !Map28Depot.InBox(d.pos.xy, 5120, 1728, 7616, 3920) && !Map28Depot.InBox(d.pos.xy, 3300, 1840, 4600, 2930)) n++;
 		return n;
 	}
 	string Doors()
@@ -309,7 +313,7 @@ class Map28Test : EventHandler
 		{
 			Check("startsAfter", TimeOf(mo) == AjarThen.T_AFTER && (mo.pos.xy - (-160, -128)).Length() < 2 && abs(mo.angle) < 1, Where(mo));
 			Check("hungAtStart", clocked.frame == F(141) && shadow.frame == F(161) && Dest(141) == 161 && Dest(161) == 141, Doors());
-			Check("theThirteenthHasNoColourDoor", NoColourThen() == 0 && !F(131) && !F(132) && !F(133) && !L(221) && !L(222) && !L(261) && !L(262) && L(241) && L(242)
+			Check("theThirteenthHasNoColourDoor", NoColourThen() == 0 && LastOnly(131) && LastOnly(132) && !F(133) && !L(221) && !L(222) && !L(261) && !L(262) && L(241) && L(242)
 				&& red15 && blue && !red15.frame && !blue.frame && !Dest(241) && !Dest(242), String.Format("colour doors on the 13th %d; frames 131..133 %d %d %d; far sides 221 %d 222 %d", NoColourThen(), F(131) != null, F(132) != null, F(133) != null, L(221) != null, L(222) != null));
 			Check("goodsDoorsShut", !GoodsOpen(OFF) && !GoodsOpen(SY), String.Format("13th open %d, 15th open %d", GoodsOpen(OFF), GoodsOpen(SY)));
 			Check("roomDoorOpenWhileRigEmpty", Map28Rig.Open(OFF) && Map28Rig.Open(SY), String.Format("head the 13th %.1f, the 15th %.1f", Map28Rig.HeadAt(OFF), Map28Rig.HeadAt(SY)));
