@@ -201,10 +201,10 @@ class AjarEndMark : Actor
 	States
 	{
 	Spawn:
-		AJEM A -1;
+		AJEK A -1;           // (AJEK: AJEM is the optics emitter's lamp)
 		Stop;
 	Marks:                      // only so that these are loaded
-		AJEM ABCD -1;
+		AJEK ABCD -1;
 		Stop;
 	}
 	override void PostBeginPlay()

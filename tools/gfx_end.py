@@ -4,8 +4,10 @@ sprites, their bottom at the thing's height.
   AJEA<f>, AJEB<f>, AJEC<f>   a latch's lamp, 26 across: a plain round lamp in a dark rim with the latch's letter on
                               it (A, B, C); the frame its state, as AjarLamp's: C green (blown), D red (holds), E amber
                               (its last seconds). No hands: in this game a clock face means a time door.
-  AJEMA0, AJEMB0, AJEMC0      a latch's letter painted large on a wall, 50 x 60, in brush strokes (worn yellow paint)
-  AJEMD0                      an arrow painted the same way, 50 x 30, pointing to the right
+  AJEKA0, AJEKB0, AJEKC0      a latch's letter painted large on a wall, 50 x 60, in brush strokes (worn yellow paint)
+  AJEKD0                      an arrow painted the same way, 50 x 30, pointing to the right
+                              (AJEK, not AJEM: AJEMA0 is the optics emitter's lamp, gfx_institute2; until 2026-12-10
+                              these took its name and every emitter lamp was drawn as a yellow A)
 """
 import math
 import random
@@ -88,5 +90,5 @@ def make(out):
     for letter in "ABC":
         for f, lit in LIT.items():
             out[f"sprites/AJE{letter}{f}0.png"] = lamp(letter, lit).png(grab=(13, 26))
-        out[f"sprites/AJEM{letter}0.png"] = mark(letter, ord(letter)).png(grab=(25, 60))
-    out["sprites/AJEMD0.png"] = arrow(7).png(grab=(25, 30))
+        out[f"sprites/AJEK{letter}0.png"] = mark(letter, ord(letter)).png(grab=(25, 60))
+    out["sprites/AJEKD0.png"] = arrow(7).png(grab=(25, 30))
