@@ -175,8 +175,8 @@ that map, in a part added for it where that keeps the old proof whole.
   (it missed his plasma and BFG ball through the side-by-side pair), and **a shot that has been through a door
   hurts its firer's own kind too**. Blame stays Doom's (Claude's decision, not read by him: "nobody's" would have
   stopped the BFG's spray, the shootable targets, a monster turning on him, and infighting through every door).
-  The lab's own rule and its lever go. **Owed still:** his
-  play of the lab; then the design to him, MAP11 or MAP12; then that map's new version.
+  The lab's own rule and its lever go (rule N merged 2026-12-10). **He played the lab** (Vadim, 2026-12-10:
+  "Return wall - works."). **Owed still:** the design to him, MAP11 or MAP12; then that map's new version.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tries both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he has not chosen
   between them, and the choice is put to him with the lab's result.
@@ -190,9 +190,13 @@ that map, in a part added for it where that keeps the old proof whole.
   shots and sight (a monster on the out side does not see him); monsters walk the whole ring round to reach him
   and have no way when it is broken. **Not as designed: sound passes** (a shot in the hall wakes the pen through
   the leaf), the engine's doing, left as it is. **The rule is chosen: B** (Vadim, 2026-12-09, told both: "B"): each
-  leaf opens onto the next that hangs. The lab starts in B from then on; its lever still shows A. **Owed still:**
-  his play; his word on the sound, the BLACK leaves and the words; then the design of MAP13's part to him; then
-  MAP13's new version.
+  leaf opens onto the next that hangs. The lab starts in B from then on; its lever still shows A. **He played the
+  lab** (Vadim, 2026-12-10: "Trio - looks like it's always goes this way I -> II -> III, regardless of the rule
+  switch. Why we had this, we already discussed and agreed that it should be rule B right?"). He is right: the lever
+  was left in after his choice, by Claude, "to compare"; and with all three leaves hung the two rules give the same
+  links, so it showed him nothing. **The lever goes** (task `trio-b-only`, 2026-12-10: the lab rule B only, the sign
+  a plate with the one rule, rule A only the tests' cvar). **Owed still:** his word on the sound, the BLACK leaves
+  and the words (not said in his play's note); then the design of MAP13's part to him; then MAP13's new version.
   The solver and the game refuse a Trio beside times, a lift, a thief or a nailer.
 - **B: the Flip door in one of maps 5 to 20** (Vadim, 2026-12-06, when MAP27's second version took it: "about Flip
   door, we should also add this to one of earlier maps (05-20) so user knows what is it. Add this to owed plans").
@@ -51509,3 +51513,24 @@ All on the package of `rule-n` (built 2026-12-10, no AJAR_QUICK: the kept proofs
 - Played by hand: not. His to judge, played: his own plasma and BFG ball now hurt him through a door at every speed
   (before, only the slower missiles did, and only when the jump was long enough); a company behind a hung door now
   hurts its own kind with what comes back.
+
+### Rule N's last round before the merge (2026-12-10, the turn of 07:31)
+
+Main brought the two labs as merged (the Trio's rule B by default, its door kind 18), MAP29, the fitter's lab, MAP23
+bigger, MAP32's beams, MAP34's names and MAP28's last part (second version). Two conflicts, PLAN.md (main's sections
+first) and src/cvarinfo.txt (rule N's line for `ajar_uturn_case`, main's `ajar_trio_rule = 1`; `ajar_shot_nobodys`
+stays gone). A full build with main's kept proofs (no solver change in this task). On that package, against main's
+own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four streams at once, each run once:
+
+- UTURN MODE 1 `viewsDone 23/0`, 2 `halfTurnDone 54/0`, 3 `theirsDone 30/0`, 5 `walkDone 10/0`, MODE 4 four runs
+  (no leaf: 0 came back; the pair: 39 and 38 came back, 0 and 1 hit the company, 5 and 2 hit him), 0 script errors.
+- The same as main's: TEST 3, 8, 9; LAB 1; SLOW 2, 3, 4, 8; QUARTER 2, 4, 5; TRIO 1, 3, 4 (with `ajar_trio_rule 0`),
+  2, 5; FITTER 1.
+- Every level's walk the same as main's up to its exit: MAP01 to MAP09, MAP11 to MAP27 and MAP29 MODE 1, MAP10,
+  MAP28, MAP31, MAP32, MAP34 MODE 3, MAP33 MODE 1 (main's sets of before the turn kept for the levels main had not
+  changed since). Seven sets differ (MAP19, 20, 21, 25, 26, 28, 32), each only by lines printed after the level's
+  own result line or `levelExited`: the next level's opening checks, reached or not before the cfg's quit (the
+  streams ran four at once).
+
+After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
+itself; "Owed", the return wall, has what comes next.
