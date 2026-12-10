@@ -4390,6 +4390,61 @@ other's `build/ajar.pk3` (seen as "ZIP file corrupt", and as Doom's own
 MAP13). `AJAR_OUT=build/mine.pk3 ./build.sh` builds to another file and
 `PK3=build/mine.pk3 tools/smoke.sh` tests it.
 
+### The build under PyPy (2026-12-10, branch `build-speed`)
+
+`./build.sh` runs `tools/build.py` and `tools/classic.py` under PyPy, in the image `ajar-build:2`
+(`tools/Dockerfile.build`: `pypy:3.11-8.0.1-slim-trixie` with libsndfile1 for the door sounds and Debian's python3;
+build.sh builds the image when it is missing; a change of the Dockerfile takes the next number). Extra docker
+arguments come from `DOCKER_ARGS`, so nobody needs to call docker by hand:
+`DOCKER_ARGS="-v $S/pk:/pk" AJAR_OUT=/pk/x.pk3 AJAR_CLASSIC_OUT=/pk/x-classic.pk3 ./build.sh`. Each container gets
+3 GB and no swap beyond it by itself (`BUILD_MEM`, e.g. `BUILD_MEM=5g ./build.sh`): a build over it stops with exit
+137 instead of grinding in swap. A map's proof made again (`solve.solve`, when its PUZZLE changed) still runs inside
+the build's process, and its memory under PyPy is not measured.
+The CPython way still works and gives the same bytes: `docker run ... ajar-tools python3 tools/build.py` (and
+`tools/classic.py`). `tools/pkgdiff.py a.pk3 b.pk3` compares two packages entry by entry (exit 0 when identical; a
+PNG by its pixels, a map as geometry without numbering) and proved it: CPython's and PyPy's packages of the same
+tree, 5887 entries and the classic package's 9, all identical.
+
+- **Times and memory** (8 cores at a load of about 35, other sessions building): `build.py` 672 s under PyPy against
+  2449 s under CPython, `classic.py` 201 s against 411 s; peak 1.9 GB against 1.3 GB (classic 0.9 against 1.0).
+- **MAP26's and MAP27's models** run first, each in a process of its own, and only when their files changed: their
+  lines are kept in `build/puzzle26.json` and (new) `build/puzzle27.json`, beside the SHA-1 of `tools/puzzle26.py`
+  and of `tools/puzzle27.py` + `puzzle27v2.py`, and printed from there with a line saying since when. MAP27's is
+  run even with `AJAR_QUICK` when none are kept. PyPy gives no heap back, and MAP26's model alone takes it to 4.2 GB
+  (3 GB with a tighter collector), which killed the first trial build at 3 GB; under CPython it needs 2.1 GB, so it
+  runs under Debian's python3 in the image (977 s); MAP27's runs under PyPy (0.5 GB, 308 s against seven minutes).
+  A build that runs both peaked at 2.2 GB in 1820 s.
+- **What changed in the output** (against main's CPython package of 84c6866; nothing else differs):
+  - `ajarmap.excerpt`: what comes along as scenery hung on the order of a set, which is the interpreter's, not the
+    level's (a piece first come to as a "hole" was never looked past). Now a piece that goes on from any side goes
+    on. MAP10's and MAP22's copies of MAP03's theatre gain five pieces: the circle's back is whole (before, a wall
+    stub stood in its middle), with the projection booth behind it, its window and the bolted booth door as in
+    MAP03 itself, and the far end of the raised side box (its seats along the wall) with the top of the back stairs
+    beyond it, where a wall stood across it before. MAP29's copy of MAP04 gains the
+    64 x 96 corner of the balcony (a notch before). All of them out of reach as before: no gained piece shares a
+    line with the walked ground; seen from the ground only the circle's back changes (the booth's window shows over
+    its rail).
+  - `gfx_olddoor.bare` laid the bare wood in a set's order: now row by row. The aged doors and surrounds are
+    regrained (pixels by up to 11 levels): AJ0TR1..6 / AJ0TF1..6, AJTR1Q..6Q / AJTF1Q..6Q, AJDQ1..6, sprites
+    AJO1..6, AJQ1..6, AJFE, AJFG, AJFW, AJFX, patches AJFP3, 4, 7, 8.
+  - `gfx_title.whitespace` sums with `math.fsum` (CPython 3.12's `sum()` of floats is compensated, PyPy's is not;
+    PyPy drew fonts/ajarcell/0054.png 19 pixels off by one). CPython's output is kept.
+- **Checks**: every smoke script of the three maps whose wads changed (MAP10 1 to 3, MAP22 1 to 12 and 40, MAP29 1
+  to 4 and 10 to 16; `TIMEOUT=900` on both packages) gives the same check lines and values on the new package as on
+  main's (MAP22 MODE=1 106 checks, 0 failed, the level left; MAP29 MODE=1 48/0, 2 53/0, 3 30/0, 11 28/0, 13 46/0, 14
+  14/0, 15 15/0). Only info text differs: the automap's counts in MAP22 (MODE=1 4680 lines and 1602 sectors against
+  4638 and 1592; MODE=40 21 lines and 5 sectors more in each time: the gained pieces), and kill counts that differ
+  between two runs of main's package as well. Pictures of the gained pieces, before and after, were looked at: no
+  missing texture, nothing seen through a wall, the circle as MAP03 has it.
+- **The last round** (the task's turn, main a4cc577 merged in): `wt.sh pack` built both packages in 447 s (688 s the
+  round before, at a higher load). Against main's own package of a4cc577 (CPython's): 5915 entries, 5862 identical,
+  53 differ, the three maps and the 50 pictures above and nothing else; the classic package's 9 entries identical.
+  Smoke scripts on both packages (main a5cf932): MAP29 1, 2, 3, 5, 13, MAP22 2 and 40, MAP10 1, the same checks and
+  values, none failed. One info line differs in MAP22 MODE=40: the test's spot "the middle" (-1446, 5592) lies in the
+  void between the two times, and the height the engine gives there (288 before, 0 now) follows the node tree.
+- **Kept lines**: the second build printed MAP26's and MAP27's kept lines (672 s against 1820 s for the build that
+  ran both models); with `tools/puzzle27.py` touched, MAP27's model ran again (even with `AJAR_QUICK`).
+
 ### MAP13 made harder, MAP14 given a boss (2026-11-19, branch `map13-harder`)
 
 Vadim, having played both: in MAP13 "the main puzzle is the beam; the exit
