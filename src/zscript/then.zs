@@ -924,7 +924,7 @@ class AjarThenHandler : EventHandler
 
 	void MoveCause(AjarThenCause c)
 	{
-		bool closing = false, moving = false;
+		bool closing = false, moving = false, heard = false;     // heard: a sector of it moved this tic
 		for (int i = 0; i < secIdx.Size(); i++)
 		{
 			if (secCause[i] != c) continue;
@@ -938,7 +938,7 @@ class AjarThenHandler : EventHandler
 					moving = true;
 					s.MoveFloor(secFSpeed[i], s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
 					double got = FloorZ(s);
-					if (abs(got - now) > 0.001) hearMove[i] |= abs(want - got) <= 0.01 ? HM_FLOOR | HM_ARRIVED : HM_FLOOR;
+					if (abs(got - now) > 0.001) { heard = true; hearMove[i] |= abs(want - got) <= 0.01 ? HM_FLOOR | HM_ARRIVED : HM_FLOOR; }
 				}
 				Flat(i, c);
 			}
@@ -951,7 +951,7 @@ class AjarThenHandler : EventHandler
 					if (s.GetUDMFInt('user_hold') && Occupied(i)) continue;
 					s.MoveCeiling(secCSpeed[i], s.ceilingplane.PointToDist(s.centerspot, want), -1, -1, false);
 					double got = CeilZ(s);
-					if (got < now - 0.001) hearMove[i] |= got <= FloorZ(s) + 0.01 ? HM_DOWN | HM_LANDED : HM_DOWN;
+					if (got < now - 0.001) { heard = true; hearMove[i] |= got <= FloorZ(s) + 0.01 ? HM_DOWN | HM_LANDED : HM_DOWN; }
 				}
 			}
 		}
@@ -965,9 +965,9 @@ class AjarThenHandler : EventHandler
 			moving = true;
 			if (closing && s.GetUDMFInt('user_hold')) continue;
 			s.MoveCeiling(secCSpeed[i], s.ceilingplane.PointToDist(s.centerspot, want), -1, 1, false);
-			if (CeilZ(s) > now + 0.001) hearMove[i] |= HM_UP;
+			if (CeilZ(s) > now + 0.001) { heard = true; hearMove[i] |= HM_UP; }
 		}
-		Hear(c);
+		if (heard) Hear(c);        // (only then: Hear looks at every sector for each of the cause's times)
 		if (c.args[2] && wh)
 		{
 			let b = wh.BasinOfTag(c.args[2]);
