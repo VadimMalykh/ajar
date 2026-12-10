@@ -720,12 +720,24 @@ builds it:
   at the station; fight 2, 14, when VIOLET is first taken off the bus); that the company comes in a flash on a night
   that was peaceful until then; that the brass frame lets him out while some of them still live (no guard on the way
   out, as in the first version).
-- **The third version** (Vadim, 2026-12-10: "still too short way from the start area to depot", "time door -> yellow
+- ~~**The third version**~~ (Vadim, 2026-12-10: "still too short way from the start area to depot", "time door -> yellow
   door -> left time door is too short and simple", "exit is still too simple. Could we make it bigger and add
-  puzzles?"): three additions, **being built** (tasks `map28-cellar`, `map28-store`, `map28-lines`): the goods cellar
-  on the low road (the time door rides the porters' hoist; a fight NOW), the leaf store in the fitters' shop (PINK,
-  a shutter with its chain inside: 14 moves for 3), line 2 to the theatre at the exit (18 moves for 9, a third stop).
-  The design: "MAP28: the third version: the goods cellar, the leaf store, line 2", at the end.
+  puzzles?"): three additions, built and merged 2026-12-10 (tasks `map28-cellar`, `map28-store`, `map28-lines`, a
+  worker on Opus each, joined into `map28-store`): the goods cellar on the low road (the time door rides the porters'
+  hoist; a fight NOW), the leaf store in the fitters' shop (PINK, a shutter with its chain inside: 14 moves for about
+  4; **the FITTERS bay now takes the clocked door only**), line 2 to the theatre at the exit (18 moves for 9, a third
+  stop, three fights). The whole level's way in the model: 61 moves (44 before). The design: "MAP28: the third
+  version: the goods cellar, the leaf store, line 2"; as built: "MAP28: the goods cellar, as built", "MAP28: the leaf
+  store, as built", "MAP28: the exit's third version, line 2 to the theatre, as built"; the join: "MAP28: the third
+  version, joined", all at the end. **Not played by anybody but the tests. His to judge in play**: whether the
+  three are now the size he wants; whether the hoist's seconds are enough and its notice tells the trick ("RETURNS TO
+  THE CELLAR", "NO RIDING"); whether the store's company is a fight at all (it comes through only while the clocked
+  door hangs in the shop's frame, between YELLOW's taking and its swap: who swaps at once leaves most of it NOW);
+  whether the half hour (VIOLET to the station between 4.00 and 4.30) is found, or the long way round the clock is
+  taken instead (both lead out); three fights at the exit, the company in a flash each time.
+  **Weak, as the workers and the session saw it**: NOW's cellar is THEN's room with rust; the car at home is hard to
+  read through the landing's grille; a body in the hoist's mouth holds the car; the station's fight is in the dark;
+  LINE 2's mouth in the foyer is a plain white doorway; door 2's plate is above the close view.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
@@ -41995,6 +42007,11 @@ a frame), a colour door that keeps a time ("Colour doors join places, never time
    time"; the turn is that rule on the bus. As a puzzle of the depot's level: where a bus (a cart, a hoist) is left
    THEN is where its wreck stands NOW, so the player parks the frame THEN to choose where the time door comes out
    NOW. Not read: how much of this MAP22 already lets the player choose.
+   **Built in its simplest form in MAP28's third version (2026-12-10, "MAP28: the goods cellar, as built"):** the
+   porters' goods hoist carries a frame between the low road's landing and the cellar, THEN's car and NOW's wreck as
+   one; the clocked door hung in it at the top comes out at the bottom, and he walks down NOW to meet it. The car has
+   two stops and goes home by itself: **he does not choose where it parks**, which is the part of this idea still
+   unused.
 8. **What is left behind the bridge** (MAP28: the bridge comes down behind him THEN). One door carried at a time
    over a bridge that falls: what he has not carried over stays on the near bank for forty years, and by the law of
    MAP24 it hangs there old NOW. So the crossing is a choice of what NOW will have on each bank, made once. If
@@ -51681,7 +51698,7 @@ own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four strea
 After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
 itself; "Owed", the return wall, has what comes next.
 
-## MAP28: the third version: the goods cellar, the leaf store, line 2 (2026-12-10, Claude on Fable; the design; nothing built)
+## MAP28: the third version: the goods cellar, the leaf store, line 2 (2026-12-10, Claude on Fable; the design; built the same day, see "as built" below)
 
 **Vadim**, 2026-12-10, playing main's MAP28 (the second version with "The last bus" by the clock): "map28 - still too
 short way from the start area to depot. Can we add something there. Also time door -> yellow door -> left time door is
@@ -51767,6 +51784,17 @@ GREEN swapped into door 4, VIOLET into the brass frame. New:
 
 Three tasks, a builder on Opus each, joined into one merge: `map28-cellar`, `map28-store`, `map28-lines`. Each extends
 `tools/puzzle28.py` first and stops if its claims do not hold. "As built" sections follow.
+
+**The design's flaw, found by the store's builder at the model and mended by the session before anything was built
+(2026-12-10).** The leaf store as written above broke the level's claim 2 (the clocked door on the yard's stand in
+every ending): 60 of 84 end states failed, and there was a way without PINK's frame J. The cause was the FITTERS bay
+(105 NOW, 125 THEN), a plain frame that took any door: PINK hung in 125 was a second way into the store, YELLOW
+swapped into 125 opened the yard, PINK went onto the stand and the clocked door stayed in F. The session's own
+throwaway search of the shop had no bay in it and no NOW side, so it did not see this ("built passages against the
+model": the small model must hold every frame of the place it changes). **The mend: the FITTERS bay takes the
+clocked door only, at both times, as the PORTERS bay does.** So "YELLOW can also be hung in the fitters' bay THEN"
+(the depot's first and second versions) is no longer true; YELLOW in 106 NOW still opens the choked recess. The
+plain bay is kept in the model as a named variant (`fitbay_plain`, S7) that prints the failing path.
 
 ## The return wall in MAP11: the control booth (design, 2026-12-10; proposed to Vadim, not agreed)
 
@@ -52612,3 +52640,690 @@ in ajar-classic.pk3.
   worker's run, five on main's own package that morning, four in this round's first run and none in its second
   and in a third with the cfg's wait raised from 7300 to 9500. None failed in any run. MAP27's own modes are
   where those are checked; why a longer wait gave fewer is not looked into.
+
+## MAP28: the goods cellar, as built (2026-12-10)
+
+Branch `map28-cellar`, built from the settled design (the low road's gate, the goods hoist, NOW's fallen landing). The
+hoist's car carries a frame: THEN the car (frame 129), NOW its rusted wreck (frame 109), one sector tag, so the two rise
+and sink as one. The way round the gate on the low road's north leg is through that frame, at the top one way and at
+home the other.
+
+### Where it is (NOW's coordinates; THEN y + 4096)
+
+- The gate THEN across the north leg at y 3208 (walkway x 1088..1152 and channel x 1056..1088): AJ28HGA, blocking,
+  "Locked for the night." (AjarThenLocked 2906) from both sides. NOW the leg is as before (there is no gate NOW; the
+  low road is THEN only).
+- The landing THEN x 944..1056, y 2960..3136 (and its strip x 784..944 to y 3016..3040), floor -128 (the road's),
+  ceiling -32, lit (a lamp at (1000, 3048)); the call button x 976..1008 on its north wall y 3136 (Map28Hoist,
+  tid 2927, DoomEdNum 20391; picture AJ28HCL), the notice beside it x 1008..1056 (AJ28HNS: GOODS HOIST, RETURNS TO THE
+  CELLAR, NO RIDING); the grille onto the shaft y 3016, x 792..880 (AJ28HGA, blocking); a box of shells and a medikit.
+  To reach it from the walkway he steps over the channel (8 down, 8 up).
+- The car: its mouth x 880, y 3040..3104, facing east (recess x 864..880, stub x 816..864), frame 129 / 109, plain,
+  twinned; its sectors tag 2926 at both times; home -256, up -128; plated (AJ28HCP / AJ28HCQ), barred sides onto the
+  shaft (AJ28HCB / AJ28HCR, mid textures, blocking); the shaft round it 24 wide, floor -272 (WELL). Over the mouth the
+  landing's shaft gate (the mouth line's upper, AJ28HLG / AJ28HLN), seen while the car is below.
+- The sill before the mouth x 880..944, y 3040..3104 (sectors 2928 NOW / 2929 THEN): open from -256 to -32 with a 3D
+  floor at -144..-128 in it (Sector_Set3dFloor from a control sector off the map at CTRL_SILL). On it he stands at the
+  landing's height; under it, at the cellar's. So the car's mouth opens onto the landing when the car is up and onto
+  the way under the sill when it is home.
+- The access under the sill x 880..944, y 3104..3152 (ceiling -144); the cellar x 608..944, y 3152..3344, floor -256,
+  ceiling -112, lit (THEN 164 / pools 192 / lamps 216, two lamps at (700, 3248) and (860, 3248); NOW 132 / 160 / 184,
+  one lamp at (776, 3248)); the shaft and the car lit at its foot (THEN 184, NOW 144); racks 16 deep and
+  72 high along the north and west walls (AJ28HRK THEN full, AJ28HRN NOW bent and bare), four crates 48 high (AJ28HKS /
+  AJ28HKN, lids AJ28HKF; NOW one has given way to 24).
+- THEN the ramp: its foot x 944..1040, y 3152..3184; five steps of 21..22 north (y 3184..3344, 96 wide); its head
+  y 3344..3456 at -128; its mouth into the road x 1040..1056, y 3360..3456, north of the gate.
+- THEN the landing's floor (and the sill's top) steel tread plate, AJ28HLF.
+- NOW: the landing fallen into the cellar (FALL, x 944..1056, y 3008..3248): its floor in slabs of unequal size at
+  angles to one another, the walked line (x about 968..1010) 21..23 a step (-130, -152, -174, -197, -218, -238, -256),
+  so it climbs back too; beside it pieces tipped up or sunk (-180, -236, -226; none within 16 of x 1000, none a pocket
+  for a body 32 wide); two teeth of the landing left at -130 at the stub's ragged end; tops AJ28HLR (the tread plate
+  rusted, dusty, cracked), broken sides AJ28HBE (the plate's torn edge, concrete, rebar ends); a fallen beam along the
+  east wall at the foot (BEAM). Daylight down a break in the roof over the top slabs (ceiling F_SKY1 at 64 over the
+  first two bands and the stub's tooth; light 192 at the top, 184, 176, 164, 152, 144 at the foot; the stub 176). Its
+  top beside the stub (x 880..944, y 3008..3040, -130); the cellar's east part x 944..1056, y 3248..3344; the ramp's
+  foot choked (two steps, rock above). NOW's company, thinned by skill as every Doom monster is: a hell knight, two
+  demons, two spectres, two imps by the fall's foot, two imps on the fall (nine on "Resident"); a box of four shells
+  and a stimpack.
+
+### New code
+
+- `tools/map_return_hill.py`: the constants (CAR_*, WELL, SILL, LANDING_BOX, GATE_Y, CELLAR, RAMP_*, FALL, CHOKED,
+  CELLAR_LIGHT, RACKS, CRATES, NOTICE), `lamp()`, `cellar(tmp, when, L)` (called from `piece()`), `stretch(splits=)`
+  (the north leg split at the gate), and in `build()` the car's frame, its cage and the shaft gate, the hoist's
+  thing; the company and supplies in `things()`. The docstring has it all; `tools/map_return.py`'s pointer names it.
+- `tools/gfx_return_hill.py` `hoist()`: the sixteen pictures (AJ28HCB, HCR, HCP, HCQ, HLG, HLN, HCL, HNS, HRK, HRN,
+  HKS, HKN, HBE; flats HKF, HLF, HLR); NOW's rust in patches (`rusted()`), the tread plate (`tread()`), the break
+  (`broken_edge()`).
+- `src/zscript/map28hill.zs` `Map28Hoist : AjarLiftButton`: a call sends the car up (FloorAndCeiling_RaiseByValue,
+  speed 8, 128 up); a call while it moves says "The hoist is on its way."; at the landing "The hoist is here. It goes
+  back down to the cellar by itself."; DWELL 280 tics after it came up it goes home by itself, but not while anybody
+  (player or monster, alive) stands in its mouth at either time (THEN's car and NOW's wreck would part).
+- `src/zscript/lift.zs`: LiftTick keeps a door hung in a frame of a car at the frame's floor (the leaf stands in front
+  of the mouth, in the sill, which is not a lift sector: it stayed up while the car went down); `LiftOtherFloor(user,
+  frame)`: a frame in a lift sector whose floor is more than 32 from the user's feet.
+- `src/zscript/reach.zs` HandsDoNotReach: a press at such a frame is refused, "Out of reach: the car is at another
+  floor." (from the sill's top the hands reached the car at home through the 3D floor, and from below the car at the
+  top).
+- `src/mapinfo.txt`: 20391 Map28Hoist.
+- `tools/puzzle28.py` (blocks marked THE GOODS CELLAR): regions roadT (the landing, short of the gate), cellarT (the
+  cellar, the ramp, the road past the gate), stubN (the sill's stub NOW, the wreck at the top), cellarN (the fall's
+  foot, the cellar NOW); frames CAR_T / CAR_N (plain, twins), the car's state (up or home: bit 40; the region's sixth
+  bit at 41, REGIONS may be 64), moves "call" (on the landing, the car home) and "home" (the car up: it goes by
+  itself); a frame in the car is at the landing when it is up, in the cellar when home (`fregion`, `frames_at`);
+  ravET-haltT replaced by ravET-roadT and cellarT-haltT, stubN-cellarN the fall, the squeeze haltT-cellarT one way
+  as before (the low road's up empty-handed). Variants no_car_frame, no_fall, car_stays, no_cellar. A bug of the
+  first packing (the region's sixth bit also left in bit 5) was found by its first run (no way in 3 states) and mended
+  before any claim was read. `cellar_report()`, part "cellar", in the default run.
+- Tests: `src/zscript/map28hilltest.zs` GoodsCellar (MODE 16 alone, and in MODE 7 after the hill's edges), 22 views in
+  MODE 8; `src/zscript/map28test.zs` MODE 3's hill walk goes round the gate by the hoist; cfgs: smoke_MAP28_16 (new,
+  4000), 7 (5200 -> 9000), 3 (19000 -> 20000), 8 (20 slots more).
+
+### The engine first (MODE 16, bare geometry, then dressed)
+
+A time door in a moving car works. The car THEN and the wreck NOW move as one on the shared tag; the frames ride
+(LiftTick), the leaf rides with them (after the lift.zs mend), he passes the leaf both ways at the top and at home and
+lands at the car's floor; an imp NOW comes through the leaf at home into THEN's cellar. Two engine findings, both
+mended: the hung leaf stood still in the sill while the car went (mended in LiftTick), and hands reached the frame
+through the sill's 3D floor (mended in reach.zs). One left as harmless: if he steps into THEN's mouth just as the car
+leaves, THEN's car is held (by him; the engine holds an elevator against a body) while NOW's wreck goes on; the two
+meet again at home (test steppingInAsItLeavesDoesNoHarm: he stands, unhurt). The hoist now waits for a clear mouth
+before it sets off, so this needs a step in the first tic of the descent.
+
+### The model against the passages
+
+| Passage in the map | In the model | How the map holds it (tested) |
+|---|---|---|
+| Road short of the gate -> landing | ravET-roadT walk | the walkway, the channel stepped over (MODE 3) |
+| Gate y 3208 | no roadT-cellarT edge | blocking both ways, words both sides (gateHolds*, gateLocked*) |
+| Landing -> cellar, car home | none | sill west and north walls, grille, shaft edge (sillWestCarHome, sillNorthIsAWall, windowGrilleHolds, shaftEdgeHoldsCarHome) |
+| Call | "call" in roadT, car home | hoistCalled, callRefusedWhileItMoves, carUpBothTimes |
+| Hang / take in the car at the landing | frames_at(roadT) when car up | clockedHungInTheCar; noHangingIntoTheCarBelow / noTakingFromTheCarAbove (reach.zs) |
+| Through 129 at the top to NOW's stub | link roadT <-> stubN via CAR_T/CAR_N, car up | throughTheCarAtTheTopIntoNow, backThroughTheWreckAtTheTop |
+| Empty frame | no link | emptyFrameStopsHim |
+| Car goes home by itself | "home" when car up | homeAfterTheDwellWithTheLeaf, waitsWhileHeStandsInItsMouth, goesOnceTheMouthIsClear, homeWithTheWreckTogether |
+| Stub NOW <-> cellar NOW (the fall) | stubN <-> cellarN walk, both ways | downTheFallWithTheDoor, downTheFallNow (MODE 3); its steps are 21..22, so it climbs back (not walked by a test) |
+| Through 109 at home to THEN's cellar | link cellarN <-> cellarT via CAR_N/CAR_T, car home | throughTheCarAtHomeIntoNowsCellar, backAtHomeIntoThenCellar, throughTheWreckIntoThenCellar |
+| Cellar THEN <-> road past the gate (the ramp) | one region, cellarT | upTheRampIntoTheRoad, upTheRamp (MODE 3) |
+| Road past the gate -> back lane (the drop) | cellarT -> haltT walk, one way | as before (MODE 9) |
+| NOW's ramp choked | no cellarN exit | the choked steps (not tested by a walk: rock above 96 over -213) |
+| The squeeze stair up from the back lane | haltT -> cellarT squeeze (empty hands), as before haltT -> ravET | unchanged (MODE 9) |
+
+The road short of the gate THEN and the road past it are two regions now (roadT, cellarT): before the cellar the
+model's ravET reached haltT directly (the low road's free way down). Nothing in the map joins them but the hoist.
+
+### The model's lines (`python3 tools/puzzle28.py last mended cellar`)
+
+- `[PASS] C1. a way to the end through the cellar: 52 moves in all; from the landing to the cellar 6 moves`: walk to
+  the landing, call, hang the clocked door in 129, walk to NOW's stub and down to the cellar NOW, the hoist goes home,
+  walk through to the cellar THEN, its ramp, the road past the gate; then the door taken down in the cellar.
+- `[PASS] C2. without the hoist's frame: no way; 486 states`; `without NOW's fall: no way; 564 states`; `without the
+  car going home: no way; 534 states`.
+- `[PASS] C3. nothing lost (the whole level): 0 lost states of 2631`, and the candidates: the door gone home in the car
+  while he is on the landing (3 states, 0 lost); he NOW on the stub with the wreck home (126, 0); the door taken down
+  NOW at the top (45, 0); the door in hand NOW in the cellar, the wreck at the top (3, 0); the door in the car at home,
+  he on the landing empty-handed (3, 0); he THEN in the cellar with the door in the car at the top (0 states).
+- `[PASS] C4. once in the cellar THEN, never again short of the gate (nor anywhere west of it): 2067 states from
+  there`; `nothing of the level's is left west of the gate (the clocked door, YELLOW): none`.
+- The main graph's claims as before: 1 (52 moves, was 44: the cellar's 8), 2, 3 (0 lost of 2631, was 3561), 4 (all
+  eight necessary things), 5a..5d, 7. 5e and 6 (far_take) FAIL as on main's own model (main's `mended`: 5e 288 states
+  in the fitters' bay THEN, far_take claim 2 40 of 80 and claim 3 140 lost): the depot's, not this task's.
+- The whole default run (all nine parts, 674 s, 1945 MB at most) against main's d967cd5 run the same way: of main's
+  132 verdict lines every one is the same on this branch (PASS or FAIL alike, in the same order: the history's and the
+  tries' FAILs are theirs as before); this branch adds the cellar's 14, all PASS.
+
+### The checks (full build of 796873c into the scratch folder, main's ajar-classic.pk3)
+
+On the package of 796873c (the full build, `build.py` plain, AJAR_OUT in the scratch folder) with MAP28.wad and
+map28test.zs of ecf835d swapped in (the furniture's and the company's places, the shaft 24 wide, the fall check;
+nothing else changed after the build), main's ajar-classic.pk3:
+
+- MAP28 MODE 16 (new, the hoist's own checks) `returnDone=1 checks=38 failed=0`
+- MODE 3 (the walk, round the gate by the hoist) `returnDone=1 checks=117 failed=0`, `levelExited=1`
+- MODE 4 `checks=24 failed=0`; MODE 5 `checks=14 failed=0`
+- MODE 7 (the hill's edges, then the hoist's checks) `checks=100 failed=0`
+- MODE 9 `checks=43 failed=0`, `levelExited=1`; MODE 10 `checks=76 failed=0`, `levelExited=1` (their start poses on
+  the upper stretch, past the gate, as they were)
+- MODE 8 117 views (98 the hill's as before, 19 the cellar's: 98..116), `checks=0 failed=0`; the contact sheet looked
+  at (below). After the mends: see "Mended after the first look".
+- On the package of 796873c itself (lift.zs and reach.zs as now): LIFT MODE 1 26 checks, MODE 2 32 checks, all =1
+  (intoCarMidRide, playerInTheWayHoldsCar, carGoesOnWhenClear, carGoesOnOverABody, demonUpThroughRed ...); MAP14 MODE 1
+  37 checks all =1, `levelExited=1`.
+- `tools/mapcheck.py map_return`: 10 problems, the same 10 as main's d967cd5 (WALL lines of things 20380, 20381, 20386,
+  the SLOT note); thingcheck 0 problems; itemcheck 0 problems.
+
+What MODE 8 showed: the landing lit, the shaft gate's trellis in the mouth, the notice and the CALL box readable, the
+gate from both sides with the channel under it; the car coming up behind the grille; the car at the landing, plated,
+barred onto the shaft, its empty frame; the clocked door hung in it; NOW the wreck rusted at the top, the leaf, THEN's
+landing through it; the fall with its imps; the cellar NOW with its company and the rusted racks; the wreck at home
+from under the sill; the choked ramp; THEN's cellar, full racks and the PORTERS crates; the ramp, its head, the road
+past the gate.
+
+### Compared with main's package
+
+Main's package of cda7e84 (built 11:11; this branch is on d967cd5, cda7e84 adds MAP33's wrecks): of the maps only
+maps/MAP28.wad differs, besides MAP33.wad (main's). Also: the thirteen new pictures, mapinfo.txt (the 20391 line; and
+MAP33's), zscript lift.zs, reach.zs, map28hill.zs, map28hilltest.zs, map28test.zs (and MAP33's map33.zs, third.zs,
+time.zs, its sprites AJ3Q*). lift.zs and reach.zs reach every map with a lift or a frame: hence the LIFT lab and MAP14.
+
+### What the player sees at each necessary step
+
+1. The gate: on the walkway north the steel gate fills the leg and the channel; USE: "Locked for the night." West of
+   it the landing opens off the road, lit, the hoist's mouth with its shaft gate, the notice and the CALL button.
+2. Call: the car comes up behind the shaft gate (seen through the grille on the landing's west strip too), 128 at a
+   lift's speed; "The hoist is here. It goes back down to the cellar by itself." if he presses again.
+3. Hang the clocked door in the car's frame: through the leaf, NOW's fallen slabs going down in daylight.
+4. Through: NOW, on the stub's ragged end over the fallen landing, its slabs down to the cellar, its company.
+5. Down the fall to the cellar NOW; the wreck sinks to the cellar by itself (the car THEN does: "RETURNS TO THE
+   CELLAR") with the leaf in it: at home the leaf faces the way under the sill.
+6. Through the leaf at home: THEN's cellar, lit, the racks full, the crates; the door taken down from the car there.
+7. The ramp up north past the gate into the road; the gate seen from the north.
+
+### Departures from the brief
+
+- The plates are one enamel notice beside the CALL button (GOODS HOIST, RETURNS TO THE CELLAR, NO RIDING), not
+  separate plates; a plate HOIST over the mouth was drawn and dropped (the mouth's upper exists only while the car is
+  below, so the plate would have come and gone).
+- The brief's light cracks NOW are one break in the roof over the top of the fall, daylight down it (the mends below).
+- NOW's supplies: a box of four shells and a stimpack (the brief: "a little").
+- lift.zs and reach.zs are shared code (every lift and every frame): the LIFT lab and MAP14 were run on them.
+- The model's region packing changed for every state (REGIONS up to 64: the sixth bit at 41); all of the model's
+  parts were run on it (below).
+- Monsters hold the car too: the hoist waits for a clear mouth whoever stands in it, alive, at either time.
+- cfgs lengthened: MODE 7 5200 -> 9000 (the hoist's checks run in it after the hill's edges), MODE 3 19000 -> 20000.
+
+### Mended after the first look (coordinator, 2026-12-10)
+
+Three weak points of the first build were steps the player has to read, so they were mended, not listed:
+
+1. The fall read as a stair (six even rock steps): now the landing's floor fallen into the cellar, slabs at angles with
+   the landing's own tread plate on top and raw broken sides, pieces tipped and sunk beside the way, a beam down,
+   the stub's ragged end (views 106, 117).
+2. Through the leaf at the top THEN he saw NOW's sill and darkness: now daylight comes down a break in NOW's roof
+   onto the top slabs (192, falling to 144 at the foot), and through the leaf he sees the slabs going down (view 119).
+3. THEN's cellar was dim (144, one lamp): now 164 with two lamps, and the car's sectors and the shaft lit (184), so
+   the car at home is seen from the cellar's side (view 118). NOW's cellar 132 (its company at the foot 136..144).
+
+Checked after the mends (quick package: 796873c's build with the new MAP28.wad, the three new pictures and the test
+files swapped in): MODE 16 `checks=38 failed=0`; MODE 3 `checks=117 failed=0`, `levelExited=1` (downTheFallNow at
+z -238); MODE 8 120 views (the cellar's 98..119; new: 117 the fall from its foot, 118 the car at home from the cellar's
+side, 119 through the leaf from THEN's landing with the car up), `checks=0 failed=0`; mapcheck 10 problems (main's 10),
+thingcheck 0, itemcheck 0. The fall's first layout left a fall imp over a 38 step and then a 32-wide pocket east of
+the walked line (mapcheck EDGE, SLOT): the third band now runs to the east wall.
+
+### What is weak
+
+- The cellar NOW is the same room as THEN with rusted racks and rotten crates.
+- The car at home through the landing's grille (view 101) is hard to read at the angle he has: the bars, a brown
+  band, the car's floor far below.
+- The ramp's steps are cramped under their ceilings (-112..-48).
+- If he steps into THEN's mouth in the very tic the car sets off, THEN's car stays (held by him) while NOW's wreck
+  goes on; they meet again at home (tested, harmless). A monster standing in the mouth keeps the car up until it
+  moves or dies.
+
+### Not tested
+
+- Played by hand: not. His to judge: whether the notice says enough that the car goes home by itself (the hint
+  for the hang at the top), whether the fall reads as the way down, the fight NOW.
+- The fight NOW: no test fights the company (MODE 3 kills NOW's company at the bay as before, MODE 16 removes the
+  cellar's); its thinning by skill is udmf's, not counted here.
+- Climbing back up the fall to the stub (the model has it both ways; no walk).
+- A monster holding the car by standing in its mouth (the code counts monsters; only the player was tested).
+- The hardware renderer: the shots are the software renderer of the smoke runs.
+
+## MAP28: the leaf store, as built (2026-12-10)
+
+Task `map28-store` (built by a worker on Opus; the design the session's, as briefed). THEN the fitters' shop's east
+end is the LEAF STORE, behind a partition with a roller shutter, down, whose chain is on the store's side. PINK leans
+in the shop; YELLOW leans in the store, where it leaned before; one frame J in the store takes PINK alone. So YELLOW
+is reached by PINK, and taken only while the clocked door hangs in F: the moment of the last leak, a second company
+NOW about F, which finds the leaf. The model (`tools/puzzle28.py store`) first, then the map.
+
+### The fitters' bay is the clocked door's alone (the session's decision on the model's finding)
+
+With the store and the FITTERS bay (105 NOW / 125 THEN) a plain frame as first built, the model's claim 2 failed: 60
+of 84 end states leave the clocked door in F (`puzzle28.py store`, S7, variant `fitbay_plain`). The way round, in
+the depot (21 moves): PINK into the bay NOW; the clocked door down from F NOW and swapped into the bay for PINK; THEN
+PINK swapped into the bay for the clocked door: the bay opens onto PINK's far side, the store; the chain; the clocked
+door into F; YELLOW taken; YELLOW swapped into the bay for PINK; through YELLOW to the yard; PINK on the stand. The
+session's decision: the FITTERS bay becomes the clocked door's alone at both times, as the PORTERS bay is (the two
+shuttered bays of this level's stops of one kind). Built so (`map_return_depot.py`: `c.frame(..., only=CLOCK_ONLY,
+trim=CLOCK_TRIM)` at both times, as `map_return_hill.py`'s porters' bay; a colour door there hears the porters' bay's
+words, "This frame takes only the clocked door."). F (106 / 126) stays the shop's one plain frame. The FITTERS plate,
+the bay's shutter, the clock and its hours are untouched.
+
+So **"YELLOW can also be hung in the fitters' bay THEN" is no longer so** (MAP28, stage 3, as built: the bay took any
+door; the model's claim 5e failed on main for that reason, 288 states with YELLOW in the bay THEN). With the bay the
+clocked door's alone, main's old claim 5e passes: "YELLOW never hung THEN but in F: 0 states".
+
+### As built (NOW's coordinates of the map; THEN y + 4096; the module's numbers + (0, 1024), `map_return_depot.DY`)
+
+- **The partition**, x 2032..2040, from the shop's south wall to its north wall (THEN). In it: the **barred window**
+  y 2896..3056 (sill 40, head 120 over the floor; bars AJ28DBA as a mid texture, both faces, blocking), through which
+  J, PINK's far side, the racks and YELLOW are seen from the shop; the **roller shutter** y 3088..3184 (96 wide; a
+  sector tag 2980, its ceiling on its floor, down; AJ28DSH on the shop's face: a lime-washed head with the enamel
+  plate LEAF STORE over slats; AJ28DSI on the store's: the roller's housing over slats); the **chain** y 3184..3216 on
+  the store's face (AJ28DCH, USE line, thing 2981).
+- **The shutter's words**: USE on its shop face (thing 2982, Map28DepotVoice args 8) while it is down: "Its chain is
+  on the other side." (and the usefail sound). Up, it says nothing.
+- **The chain**: USE (with or without a door in hand; Map28DepotVoice args 9) raises the shutter by 112
+  (Ceiling_RaiseByValue, speed 16) for good and says "The shutter rolls up."; once only (a second pull does nothing).
+- **The store** x 2040..2176, y 2880..3216 (THEN), floor -224, ceiling as the shop's, two ceiling lights: **YELLOW**
+  leaning at (2152, 3136) as before; the **leaf racks** (bodies 112 high, AJ28DLK sides, AJ28DLT tops) along the east
+  wall x 2136..2176, y 2992..3096 and the north wall x 2088..2176, y 3184..3216 (the fitters' rack of before is the
+  store's); **J** (frame 130, THEN alone, `only=5`: PINK's alone; brass inlaid PINK, AJXA6 / AJXF6) in the east wall
+  y 2912..2976, looking west; **PINK's far side THEN (226)** in the south wall x 2056..2120.
+- **PINK** leans in the shop at (1760, 3192), against the north wall west of the shop's door, under the west lights,
+  in view from F.
+- **The shop** keeps its benches, stove, tyres, boards (the south bench now ends at the partition; the calendar moved
+  to x 1968..2000 on the north wall; a third bench lamp at (2008, 2904)).
+- **NOW**: the partition a line of rubble x 2024..2048, y 2944..3216, 16 high (stepped over); the racks down (wrecks
+  32 high, AJ28DLU); the store's south-west corner choked by the fallen roof to the rafters (closed sectors, floor
+  at the ceiling) round a **pocket** x 2048..2128, y 2880..2928 (rubble floor, dimmer), into which **PINK's far side
+  NOW (206)** opens, and nowhere else.
+- **The second company** (the last leak): 8 ambushers NOW about F, cause 10 + YELLOW (YELLOW's first taking):
+  imps at (1720, 2904), (1800, 2914), (1976, 2960), (1980, 3124); demons at (1730, 2970), (2000, 3184); a hell knight
+  at (1880, 3120); a revenant at (2096, 3164); thinned by skill (`ajarmap.ambush`, placed after the last part's
+  fights so theirs are thinned as before). They find the leaf (the clocked door in F) and come through it THEN; the
+  wicket's rule (map28depot.zs: held while anything lives in the shop or the yard THEN) then has work to do.
+- The NOW chaingunner moved from (2072, 2960) to (2072, 2976) (off the choked corner).
+- Ids: frame 130; far sides 206 / 226; tag 2980, things 2981 (the chain's voice), 2982 (the shutter's); no new
+  DoomEdNum (the voices are Map28DepotVoice 20403, args[0] 8 the shutter and 9 the chain).
+
+### The new code
+
+- `tools/map_return_depot.py`: the store, the partition, the shutter and chain, J, PINK and its far sides, the NOW
+  ruin's east end and the pocket, the ambush; the FITTERS bay `only=CLOCK_ONLY` at both times. Docstrings there and in
+  `tools/map_return.py` (stage 3's shop and the halt's lines).
+- `tools/gfx_return_depot.py` `make_store`: AJ28DLK, AJ28DLT (texture and flat), AJ28DLU, AJ28DBA, AJ28DSH, AJ28DSI,
+  AJ28DCH.
+- `src/zscript/map28depot.zs` Map28DepotVoice: SHUTTER 8 and CHAIN 9 (the shutter's words; the chain once), one block
+  between Open() and Activate, and one in Activate after the last part's 2/4/5 (6 and 7 are map28-lines').
+- `tools/puzzle28.py`: regions `storeT` (the store) and `pinkN` (the pocket); PINK (`P`); J (`J_T`, PINK's alone); the
+  chain (a state bit); the link shop - store once the chain is pulled; the bay the clocked door's alone in the design
+  (`fitbay_plain` the record); variants `no_P`, `no_chain`, `no_J`, `J_any`, `J_shop`; part `store` (S1..S7). The
+  history designs (`given`, and A, B, C without E) run as before: no store, YELLOW leaning in the shop, the bay plain.
+- `src/zscript/map28depottest.zs`: MODE 9's walk through the store (StoreWalk), MODE 10's edges (StoreEdges, and the
+  bay's), MODE 11's thirteen new views; `tools/smoke_MAP28_10.cfg` 11000 tics, `_11.cfg` 52 pictures.
+
+### The passages against the model
+
+| passage | as built | in the model | same |
+|---|---|---|---|
+| the shop - the store, the shutter | down; from the shop nothing passes, USE says where the chain is | no link until the chain | yes (MODE 10: theShutterRefusesFromTheShop, theShutterHoldsFromTheShop, theShutterHoldsFromTheStore) |
+| the chain | on the store's face only; USE with or without a door; once; the shutter up for good | the move `chain` in storeT, once | yes (theChainRollsItUp, theChainOnce, theShutterStaysUp) |
+| the shop - the store, the shutter up | 96 wide, both ways, with a door | shopT - storeT, walk, carry | yes (throughTheShutterWithTheClockedDoor, throughTheShutterWithADoor) |
+| the window | bars, blocking | no link | yes (by build: a blocking mid line; not run against) |
+| the partition NOW | rubble 16 high, stepped over | the ruin is one region NOW | yes |
+| F (106 / 126) with PINK in it THEN | 126 -> PINK's far side 226: the store | F THEN - storeT with PINK in F | yes (pinkIn126OpensTheStore, throughPinkIntoTheStore) |
+| F with PINK in it NOW | 106 -> 206: the pocket, choked; back out through 106 | F NOW - pinkN, a dead end | yes (pinkIn106OpensThePocket, inThePinkPocketNow, thePocketIsShut, outOfThePocket) |
+| J (130, THEN alone) | PINK only; the clocked door refused ("no other time"), YELLOW refused ("takes the PINK door") | J_T: kind pink | yes (jRefusesTheClockedDoor, jRefusesYellow) |
+| J with PINK in it | 130 -> 226: the store itself (a frame like any other, no way out) | J_T - storeT | yes (pinkInJOpensTheStore, throughPinkInJIntoTheStoreItHangsIn) |
+| PINK's far side, a door hung there from the far side | refused (the game's rule) | no far take | yes (as the other far sides) |
+| YELLOW with a door in hand | "You can only carry one door." | take with empty hands | yes (yellowNotTakenWithTheClockedDoorInHand) |
+| the FITTERS bay (105 / 125) | the clocked door's alone, both times | FIT_T, FIT_N kind clock | yes (theBayTakesTheClockedDoor, theBayRefusesYellowAndPink) |
+
+### The model (`python3 tools/puzzle28.py`, the whole report, 980 s, peak 1943 MB)
+
+- S1, the way from the first step into the shop THEN to the lane: 14 moves, 8 not a walk (take PINK; swap PINK into F
+  for C; through PINK into the store; the chain; back; C into F for PINK; PINK into J; take YELLOW; YELLOW into F for
+  C; through YELLOW to the yard; C on the stand; the lane).
+- S2: YELLOW is first taken only while C hangs in F: 24 states where it can be taken, 0 with C elsewhere.
+- S3: PINK hung NOW (105, 106) loses nothing (1170 states, 0 lost, 0 of 12 ends leave it NOW); the same for YELLOW.
+  PINK at every end: in J (12).
+- S5 (J takes any colour door, `J_any`): claim 2 FAILS, 24 of 48 (YELLOW into J for PINK, PINK on the stand): why J
+  is PINK's alone.
+- S6 (J in the shop, `J_shop`): claim 2 passes, but the way is 9 moves and never needs the store: why J is in the
+  store.
+- S7 (the bay plain, `fitbay_plain`): claim 2 FAILS, 60 of 84 (above): why the bay is the clocked door's alone.
+- The mended design with the store: claim 1 a way of 53 moves (27 not a walk); claim 2 PASS 12 of 12; claim 3 PASS
+  0 lost of 6534; claim 4 PASS for each necessary thing, PINK (2127 states), the chain (3000), J (3897) among them;
+  5a-5d PASS; **5e PASS (0 states; FAILED on main: the bay)**; 7 PASS. B as a plug: the same. Variant `far_take`
+  (claim 6) fails as on main (history). The history parts print as on main.
+
+### Changed checks, and why
+
+| check | was | now | why |
+|---|---|---|---|
+| MODE 10 `yellowIn125OpensTheYard`, `outOf125IntoTheBackLane`, `backIntoTheYardNothingLost` | YELLOW in the bay THEN opened the yard; through it to the back lane and back | gone; `theBayRefusesYellowAndPink` (YELLOW and PINK refused with "This frame takes only the clocked door."), `theBayTakesTheClockedDoor` | the model's S7: with the store a plain bay is a second way into the store and leaves C in F |
+| MODE 10 `yellowTakenInTheShop` | YELLOW from the shop | `yellowTakenInTheStore` after StoreEdges | YELLOW is in the store, behind the shutter |
+| MODE 9 `yellowTaken` | from the shop | from the store, after PINK in J | the design |
+| MODE 11 three views' captions | "YELLOW" in the shop | the partition, the store behind it, PINK | the design |
+| SHOP_USES (MODE 10, every USE with a door in hand) | 24 places | 28 (J, PINK's far side, YELLOW's place, the window) | nothing but F takes the clocked door or YELLOW there either |
+| `AliveIn` (map28depottest.zs; `intoTheShopThen`, `nothingLivesAtTheDepotThen`) | its time was a parameter `t`, which hid the shift `T` (ZScript's names have no case): THEN's box was NOW's moved by 1, and nothing THEN was ever counted | `tm`: THEN is counted | found when MODE 10's count of the company THEN stayed 0 with three of them standing in the shop; both checks still pass |
+
+`yellowIn106OpensTheChokedRecess` stays.
+
+### Checks
+
+On the last package (a quick build, `AJAR_QUICK=1`, of 2b260ce into the scratch folder; main's kept proofs), each
+run once:
+
+| run | result |
+|---|---|
+| MAP28 MODE 9 (part 3 with the store's way, then the last part) | 53 checks, 0 failed, levelExited; the second company 8 of 8 (cause 14, counted as it comes) |
+| MAP28 MODE 10 (the edges) | 102 checks, 0 failed (main's of 2026-12-09: 76) |
+| MAP28 MODE 3 (the whole level's walk) | 118 checks, 0 failed, levelExited (main's: 108) |
+| MAP28 MODES 4, 5 | 24, 14 checks, 0 failed |
+| MAP28 MODE 11 (views) | ran to the end: 52 pictures (13 new: views 40..51, three captions of old ones changed); looked at, a contact sheet; the store lit 112 with two pools, the pocket NOW 136 |
+| the model, `tools/puzzle28.py` (the whole report) | above; 980 s, peak 1943 MB |
+| `tools/mapcheck.py map_return` | 10 problems, the same ten lines as main's (no new kind) |
+| `tools/thingcheck.py map_return` | 0 (a demon of the company stood on an imp's place at first: moved) |
+| `tools/itemcheck.py map_return` | 0 |
+
+Against main's `build/ajar.pk3` (built 13:53 from d5dfb84; this task's base is d967cd5): mine has `maps/MAP28.wad`,
+`zscript/map28depot.zs`, `zscript/map28depottest.zs` changed and eight new pictures (`textures/AJ28DBA`, `AJ28DCH`,
+`AJ28DLK`, `AJ28DLT`, `AJ28DLU`, `AJ28DSH`, `AJ28DSI`, `flats/AJ28DLT`). Every other entry that differs is one of
+the three merges to main since d967cd5 (map33-wrecks, trio-b-only, map21-then-lobby: MAP21, MAP33, TRIO, their
+zscript, `ajar.zs`, `cvarinfo.txt`, `mapinfo.txt`, their pictures); none of them touches a file of MAP28's.
+
+The new checks by name: MODE 9 `theStoreShut`, `pinkTaken`, `pinkSwappedInto126`, `throughPinkIntoTheStore`,
+`theChainPulled`, `theShutterUp`, `throughTheShutterWithTheClockedDoor`, `clockedDoorBackInto126ForPink`,
+`pinkHungInJ`, `yellowTaken` (from the store), `theSecondCompanyComesNow`; MODE 10 `theBayTakesTheClockedDoor`,
+`theShutterRefusesFromTheShop`, `theShutterHoldsFromTheShop`, `pinkTakenInTheShop`, `pinkIn126OpensTheStore`,
+`throughPinkIntoTheStoreWithTheClockedDoor`, `yellowNotTakenWithTheClockedDoorInHand`, `jRefusesTheClockedDoor`,
+`theShutterHoldsFromTheStore`, `theChainRollsItUp`, `theChainOnce`, `theShutterStaysUp`, `throughTheShutterWithADoor`,
+`theShutterUpSaysNothing`, `clockedBackInto126ForPink`, `pinkInJOpensTheStore`, `throughPinkInJIntoTheStoreItHangsIn`,
+`yellowTakenFirst`, `jRefusesYellow`, `theSecondCompanyComesAtYellowsFirstTaking` (8 of 8 on the test's skill),
+`theCompanyComesThroughTheLeaf`, `theWicketHeldWhileTheyLive`, `theWicketLetGoOnceTheyAreDead`, `yellowTakenInTheStore`,
+`theBayRefusesYellowAndPink`, `pinkIn106OpensThePocket`, `inThePinkPocketNow`, `thePocketIsShut`, `outOfThePocket`,
+`theSecondCompanyOnce`.
+
+The company through the leaf (MODE 10): kept (`h.keepAmbushers`), they make for F NOW once they see him through it.
+Stood straight in front of F THEN they crowd the mouth NOW and do not come (Doom's chase does not turn straight round:
+aftertest.zs says the same); so the test stands him there 70 tics and then off the mouth's line, as
+`monsterFollowedNowToAfter` does. In the runs one to three came through, often while he was still on his way to F with
+YELLOW; then they are killed by script and the wicket lets go.
+
+### Departures
+
+- The NOW chaingunner moved 16 north (the choked corner).
+- The calendar moved from the store's north wall to x 1968..2000 (west of the partition).
+- J's refusal of YELLOW says "This frame takes the PINK door and no other." only while PINK is hung THEN; otherwise
+  "one door" (the game's AjarFrame words, args[4] 5).
+- MODE 10's company through the leaf: he is stood in front of F THEN and then off its line (above); the fight is not
+  fought, the company is killed by script.
+- J's numbers: frame 130 THEN alone (no NOW twin, `twin=False, only=5`), as the brief allowed; `check_ids` agrees.
+
+### What is weak
+
+- The second company comes in a flash, as the last part's fights do, with no reason given.
+- They can come THEN only while the clocked door hangs in F: from YELLOW's taking until YELLOW goes into F for it (then
+  106 NOW is empty and leads nowhere). A player who goes straight back to F and swaps may leave them all NOW, where
+  they never trouble him again and the wicket's rule never sees them; in the test runs one to three got through in
+  that time, often while he was still walking to F. Whether that is fight enough is his to judge in play.
+- J's mouth line and the far side's are split by the store's light pools (the udmf split at vertices): one picture
+  each (exact) but not checked from every angle.
+- The window's bars are a mid texture: a monster cannot pass, a shot can (as every barred window in the game).
+
+### Untested
+
+- The company fought in play (on skill 4, eight; under the autotest they are counted, then killed by script).
+- Save and load with the shutter half up.
+- The views on GLES.
+
+### For each necessary step, what the player sees
+
+| step | what he sees |
+|---|---|
+| take PINK | PINK leans in the shop, lit, in view from F as he comes in; the only door there |
+| PINK into F for the clocked door | through the window: J inlaid pink in the store, and PINK's far side in its south wall; the shutter says its chain is on the other side |
+| through PINK into the store | he comes out of PINK's far side in the store |
+| the chain | on the store's face of the partition beside the shutter, at hand where he stands |
+| C back into F for PINK | in the store with C in hand: J refuses it ("This frame has no other time."), YELLOW cannot be taken with a door in hand; through the shutter, now up, PINK in F; J's inlay is PINK's colour |
+| PINK into J | J's brass inlaid pink, the same as PINK's own trim |
+| take YELLOW | YELLOW leans in the store, in view through the window from the first step into the shop; he sees nothing of the company as he takes it (it comes NOW, in the ruin), and meets it coming through the clocked door in F as he goes back with YELLOW |
+| YELLOW into F for C | as before (MAP28 stage 3) |
+
+## MAP28: the exit's third version, line 2 to the theatre, as built (2026-12-10)
+
+The last part (THEN only, the night of the 13th) as the second version, with a third line on the stop's clock: LINE 2
+to MAP03's theatre, where GREEN now hangs in a property store bolted from inside, and a frame at the station to carry
+VIOLET to in the half hour 4.00-4.30. Built on branch `map28-lines` (the model first, then the map, the ZScript, the
+pictures, the tests). The model is `tools/puzzle28.py`'s `LastPart` (part `last`), rewritten in one marked block.
+
+### What was built (NOW's coordinates; THEN y + 4096)
+
+- **Door 2, LINE 2, ТЕАТР, 6.00-22.30** (`tools/map_return_square.py`): the bus's door 2 (south face, x 1952..2016) gets
+  the blind of a line (cause and tag `SHUT_L2` 2990, down at the start), its plate `AJ28DN2` ("2 ТЕАТР 6.00-22.30", as
+  door 5's), a NightLine on the stop's clock (args 2971, 2990, 0, 360, 1350; plate 9 "LINE 2" in night.zs `PLATES`),
+  and behind the blind fixed doorway 50 (line ids 200, 300) to the theatre. USE at door 2 while its blind is down:
+  "Line 2. The first bus is at 6.00." (`Map28DepotVoice` 6, thing `L2_VOICE` 2991). Lamp 2 (line id 2992) of both route
+  boards is lit while LINE 2 runs (map28depot.zs). The stop's post has faces J (6.00) and K (22.30); the clocks a face S
+  for 22.30 (night.zs `FACES` appended: 1350, the night lab's counts unchanged). The winder's round is now 23.45, 4.00
+  (LINE 5 opens), 4.30 (N4 shuts), 6.00 (LINE 2 opens), 22.30 (LINE 2 shuts), 23.10 (LINE 5 shuts), 23.30 (N4 opens);
+  its words "The master clock is put on to 6.00. LINE 2 opens." are night.zs's own (`Changed` with the plate's name).
+- **The theatre by night** (`tools/map_return_theatre.py`, new): MAP03's foyer (its sectors 0..35) and cloakroom
+  (39..41) at MAP03 + (4224, 832): x 3344..4576, y 1856..2512. LINE 2's far end is MAP03's foyer frame 101 (x
+  3968..4032 at y 1856, out south). The way into the stalls shows the auditorium's two doors, the office its door, all
+  "Locked for the night." (then.zs `AjarThenLocked`, tid 2960); the bar's opening is wall. Four playbill stands
+  (bodies 64 by 16, 104 high, `AJ28LPB` on both faces, timber ends) stand in the foyer at MAP03's (-432..-368 and
+  -48..16, y 1200..1216 and 1496..1512) for the fight. 80 darker than MAP03 (never under 96), its lamps standing.
+- **The property store** (new; MAP03's x -96..352, y 1696..2080: x 4128..4576, y 2528..2912, 160 high, the back of the
+  house's `AJ3XW`, lit 176): its door 96 wide (x 4304..4400 at y 2512..2528) at the head of the foyer's runner,
+  `ajarmap.bolted` on the store's side (tag `STORE_TAG` 2993): from the foyer USE says "Bolted on the other side."
+  (`Map28DepotVoice` 7, thing 2994); USE from inside opens it for good. Frame 132 (THEN alone, plain) in its north wall
+  (x 4320..4384 at y 2912) with GREEN hanging in it from the start: GREEN's far side 223 in the line office therefore
+  leads into the store at any hour. Props as bodies with depth: prop shelves on the west wall (`AJ28LPS`, 112 high),
+  two costume rails on the east wall (`AJ28LCR`, 80), two painted flats leaning by the door (`AJ28LFL`, 128), three
+  wicker hampers (`AJ28LHM`/`AJ28LHT`, one a stack of two); a work lamp; a shell box, a rocket box, a medikit, two
+  stimpacks.
+- **Frame 131 at the station** (THEN alone, plain): in the vestibule's south wall beside line 5's mouth (MAP05's x
+  224..288 at y 0: x 5600..5664 at y 1728, out south), its recess lit 208, a standing lamp between it and the mouth.
+- **GREEN is no longer at the station.**
+- **The fights** (ambush + the Halton finder, thinned by skill): (1) the theatre, GREEN first taken down (cause 13):
+  the second version's station company (on skill 4: 4 sergeants, 2 chaingunners, 4 imps, 2 demons; after 3 s 2 knights,
+  2 imps; after 8 s an arachnotron, 2 revenants: 19) in the foyer and before the store's door; (2) the square as built,
+  VIOLET first taken (cause 15, 14 on skill 4); (3) new, the station, VIOLET first taken out of frame 131 (by hand or
+  in the swap): map28depot.zs sets the long cause `FIGHT3` 2995 to 1, the company is ambush cause 63 on it (3 imps, 2
+  sergeants, 2 chaingunners, 2 demons; after 4 s 2 knights; after 8 s a revenant: 12 on skill 4) on the concourse and
+  the platforms, none within 128 of the frame or line 5's mouth.
+
+### How the theatre was had, and why so
+
+MAP03's theatre is lifted as MAP25 lifts it (`map_opendoor_theatre.py`): a copy of MAP03's map holding only the rooms
+that come, then `ajarmap.excerpt(..., nailed=False)`, in MAP03's look 1, THEN alone. The copy keeps the foyer frame's
+portal line alive so that `excerpt` returns its place, and that place is LINE 2's far end: the doorway is then just
+`ajarmap.doorway(50, ...)` as line 5's to the station. Only the foyer and the cloakroom come: the stalls, the bar and the
+office would be three more rooms to light, fill and fight in with no part in the puzzle, and the excerpt leaves them
+behind as shut faces, which fits a theatre at night. The store is new because MAP03's own store is off the stalls; a
+store off the foyer, bolted from inside, is what the puzzle needs (one way in, by GREEN's far side, until its bolt is
+drawn). The place, x 3300..4600 between the depot and the station, was the free ground the brief named (only GREEN's
+far side's stub at x 3008..3056 is near).
+
+### New code
+
+- `tools/map_return_theatre.py` (new): the theatre's source copy (`replaced`: the stands cut into the foyer's cells;
+  `source`), `build()` (the excerpt with `th` moved, darkened, the cloakroom door, the locked faces, the stands' ends, the
+  store, its props and bolted door, frame 132, GREEN), `THEATRE_AREAS`, `AVOID`.
+- `tools/map_return_square.py`: the third version's constants (one marked block), door 2's line, lamp 2 on both boards,
+  frame 131 and its lamp, the cause `FIGHT3`, the theatre's call and doorway 50, the fights restaged; MAP29's helpers
+  untouched.
+- `tools/gfx_return_depot.py`: `make_theatre` (a marked block): `AJ28DN2`, clock face S (22.30, `FACES_LAST`), the
+  post's `AJJSJ0` and `AJJSK0`, `AJ28LPB`, `AJ28LPS`, `AJ28LCR`, `AJ28LFL`, `AJ28LHM`, `AJ28LHT`.
+- `src/zscript/night.zs`: `PLATES[9]` "LINE 2", `FACES` + 1350.
+- `src/zscript/map28depot.zs`: lamp 2, the post's faces J and K, the words of door 2 (6) and the store's door (7), the
+  cause 2995 set when VIOLET is first taken out of frame 131.
+- `src/zscript/map28depottest.zs`: the last part's tests rewritten (MODE 9/3, 10, 12); `src/zscript/map28test.zs`:
+  MODE 3's count of colour doors THEN leaves the theatre out (GREEN is there).
+- `tools/puzzle28.py`: `LastPart` (regions square, inside, station, store, theatre; places door 4, f131, f132; the three
+  lines; variants for L3).
+
+### The passages against the model (`tools/puzzle28.py`, `LastPart`)
+
+| passage | as built | in the model | same |
+|---|---|---|---|
+| the yard - the lane | the wicket, one way, empty hands (part 3's end, unchanged) | the start: the square, 23.45 | yes |
+| the lane's two ends | fenced | no link | yes |
+| door 4, the square - inside | the door hung in frame 127 behind N4's blind; through it while N4 runs, both ways | square - inside while N4 runs and a door hangs there | yes |
+| door 4 with N4 down | the blind: nothing passes from the square; the far side refuses with words | no link | yes (MODE 10) |
+| door 5, the square - the station | doorway 49 behind LINE 5's blind; both ways while LINE 5 runs | square - station while LINE 5 runs | yes |
+| door 2, the square - the theatre's foyer | doorway 50 behind LINE 2's blind; both ways while LINE 2 runs | square - theatre while LINE 2 runs | yes |
+| door 2 with LINE 2 down | from the square the blind holds and speaks; from the theatre he stands in the doorway's recess behind the blind and walks back | no link | yes (MODE 10: `lineTwoFromTheTheatreEndsAtTheShutBlind`) |
+| doors 1, 3, 6, 7, 8 | blinds down for good | no link | yes |
+| the brass door | locked for the night from both sides | no link | yes |
+| the night room - the landing - the hall - the line office | open | one region, "inside" | yes |
+| frame 131, the station | any door hangs there (THEN alone, plain); through it to that door's far side, and from the far side back | f131 | yes |
+| frame 132, the store | any door; GREEN at the start | f132 | yes |
+| GREEN's far side 223 (the office) | leads where GREEN hangs (the store, the station's frame, door 4) | through a hung door's far side | yes |
+| the store's door | bolted on the store's side: USE from inside opens it for good; from the foyer it says so and holds | store - theatre once opened from the store | yes |
+| the foyer - the cloakroom | an ordinary door | inside the theatre region | yes |
+| the brass frame | VIOLET only (frame 128) | VIOLET hung from inside: the end | yes |
+
+### Checks
+
+The model (`tools/puzzle28.py last`): **L1** a way of 18 moves (1 bolt, 2 hang, 1 line 2, 2 line 5, 1 swap, 2 take, 5
+through, 1 walk, 3 wind), 18 endings, VIOLET in the brass frame in each, GREEN at the end in door 4, frame 131 or frame
+132; **L2** 0 lost states of 406 (traps looked at: GREEN taken in the store while LINE 2 does not run, 43 states; the
+hour past 4.30 with VIOLET in door 4, 58; the station while LINE 5 does not run, 24; a door carried into the theatre,
+88; the theatre while LINE 2 does not run with the store's frame empty, 21: none lost); **L3** no way with no winder
+(12 states), without frame 131 (76), with LINE 2 never running (156), with LINE 5 never running (70), with the store's
+door never opening (67), without GREEN (41); **L4** the main graph's claim 2 untouched. (The design's own search had
+459 states and 21 endings: the same way, counted otherwise.)
+
+The round of 2026-12-10 on the branch (from main d967cd5; one full build, `AJAR_QUICK`, the ZScript of the last mends
+swapped into that package):
+
+| run | result |
+|---|---|
+| MAP28 MODE 3 (the whole level's walk) | 119 checks, 0 failed, levelExited (about 9700 tics) |
+| MAP28 MODE 9 (part 3 and the last part's way) | 54 checks, 0 failed, levelExited (about 4600 tics) |
+| MAP28 MODE 10 (the edges) | 100 checks, 0 failed, levelExited (about 7900 tics; its wait raised to 10000) |
+| MAP28 MODES 4, 5 | 24, 14 checks, 0 failed |
+| MAP28 MODE 12 (the last part's views) | ran to the end: 65 pictures, the three companies stood up (19, 12, 14) |
+| NIGHT 1, 3, 4, 5 | 24, 20, 21, 15 checks, 0 failed |
+| NIGHT 2 | this package 7 of 9 runs pass (one `impWalksTheOpenedLine`, one `line4ShutHoldsTheOther`); main's own package (cda7e84) 5 of 6 (`impWalksTheOpenedLine`): the lab's loose checks, as before |
+| MAP29 MODE 11, MODE 13 | 28 and 46 checks, 0 failed |
+| MAP03 MODE 1, MAP05 MODE 1 | levelExited |
+
+`maps/MAP29.wad` is byte for byte main's; of the maps only `maps/MAP28.wad` differs from main's package for this task's
+code (`maps/MAP33.wad` differs too, from main's map33-wrecks, merged after the branch). mapcheck: the same 10 WALL lines
+as main's (the clocks' wall sprites), 3433 sectors against 3288; thingcheck 0, itemcheck 0.
+
+The tests' new lines: MODE 9 `lineTwoIsShutAtAQuarterToMidnight`, `at400BothLinesRun` (LINE 2 still down, lamp 2
+out), `violetTakenOffDoorFour`, `fightTwoCameWithViolet`, `violetToTheStationByLineFive`, `violetHungInTheStationsFrame`
+(no fight yet), `throughVioletAtTheStationIntoTheNightRoom`, `woundTo430LineN4Shuts`, `woundTo600LineTwoOpens`,
+`at600LineTwoRuns` (lamp 2 lit), `throughGreensFarSideIntoTheStore`, `greenTakenDownInTheStore`,
+`fightOneCameInTheTheatre` (19 of 19), `theStoreDoorOpensFromInside`, `backThroughLineTwoWithGreen`,
+`greenToTheStationByLineFive`, `greenSwappedIntoTheStationsFrame`, `fightThreeCameAtTheSwap` (12 of 12, cause 2995
+set), `throughGreenIntoTheOffice`, `violetHungInTheBrassFrame`. MODE 10 adds `lineTwoHoldsAtAQuarterToMidnight`,
+`greensFarSideLeadsIntoTheStoreAt2345`, `greenTakenInTheStoreAt2345`, `fightOneComesWhenGreenIsFirstTaken`,
+`theStoreDoorIsBoltedFromTheFoyer` and `theStoreDoorHoldsFromTheFoyer` (posed by script), `theStoreDoorOpensFromInside`,
+`lineTwoIsShutFromTheTheatre` (held at the mouth, the words), `outOfLineTwosMouthAgain`, `theStoreDoorStaysOpen`,
+`greenHungBackInTheStoresFrame`, `throughGreenFromTheStoreIntoTheOffice`, `woundTo600`, `at600LineTwoRuns`,
+`woundTo2230`, `at2230LineTwoShuts`, `lineTwoHoldsVioletAt400`, `theStationsFrameTakesVioletInTheHalfHour`,
+`violetTakenOutOfTheStationsFrame`, `fightThreeComesWhenVioletIsFirstTakenOutOfFrame131`,
+`violetHungAgainInTheStationsFrame`, `edgesThroughVioletAtTheStation`, `greensFarSideLeadsIntoTheStoreAt600`,
+`greenTakenAgain`, `lineTwoRunsAt600`, `greenThroughVioletAtTheStation`, `violetsFarSideLeadsToTheStation`,
+`theSwapAtTheStationsFrame`, `eachFightComesOnce` (19, 14, 12). The blinds that never run are five now (door 2 left
+the list). MODE 3's `theThirteenthHasNoColourDoor` lets frames 131 and 132 be the last part's (east of x 3300): the
+ids had been the 13th's unused THEN copies of the dummy frames 111 and 112.
+
+### What the player sees at each necessary step
+
+1. **Through VIOLET into the night room**: as before (VIOLET in the lit door 4, N4 up, lamp 4 violet).
+2. **The winder to 4.00**: the stop's clock's words send him behind the brass door; the winder is under the master
+   clock; the timetable lists LINE 5 from 4.00.
+3. **Out through VIOLET's far side**: the night room's west end shows VIOLET's far side.
+4. **VIOLET taken down from door 4**: the only door he can take; why he would: see 6.
+5. **Line 5 to the station with VIOLET**: line 5's blind went up at 4.00 (lamp 5 lit, the words at 23.45 named 4.00).
+6. **VIOLET hung in frame 131**: the frame is lit, beside line 5's mouth, the only empty frame in the station; it is
+   behind him as he comes out of the mouth heading north (a departure: the brief had it in view as he arrives; the
+   vestibule's east side is the waiting room, the only wall free for a recess is the south wall the mouth is in). The
+   standing lamp beside it and its lit recess are what turn him. **Why in the half hour**: at 4.30 N4 shuts and door 4
+   with it (the timetable: N4 23.30-4.30; the far side says "Line N4 is shut" once it is): VIOLET must leave door 4
+   while N4 still runs, and the station is the only place it can go that the night room can be reached from again
+   (VIOLET's far side is in the night room: whatever frame VIOLET hangs in is a way home). The timetable on the
+   shelter shows both hours side by side, 4.00 and 4.30.
+7. **Through VIOLET at the station into the night room**: VIOLET hangs there, its far side is the night room.
+8, 9. **The winder to 4.30 and 6.00**: LINE 2 on the timetable runs from 6.00; door 2's words said "The first bus is
+   at 6.00." He winds on for line 2 (lamp 2 lights on both boards at 6.00).
+10. **Out through GREEN's far side into the store**: GREEN's far side has been in the line office all along with its
+   green trim; it leads where GREEN hangs, and GREEN hangs in the store: that is the game's rule for every far side
+   (a door's far side opens onto the frame it hangs in), not a new one. He sees the store, GREEN behind him in frame 132.
+11. **GREEN taken down**: the only door there; the fight comes.
+12. **The bolt drawn**: the store's door shows the bolt's side (`AJBOLT`), the only way out but GREEN's frame.
+13, 14. **The foyer, line 2 back to door 2 with GREEN**: the foyer's south wall shows LINE 2's mouth (MAP03's foyer
+   frame, the way he never came); at 6.00 it runs.
+15, 16. **Line 5 to the station, the swap at frame 131**: VIOLET hangs there; the brass frame takes VIOLET only (its
+   words in the first version), so VIOLET must come home by a door whose far side is inside: GREEN's (in the office).
+17. **Through GREEN with VIOLET into the office**: GREEN's far side.
+18. **VIOLET into the brass frame**.
+
+### Departures, weak points, what is not tested
+
+- **Frame 131 is behind him as he comes out of line 5's mouth** (heading north), not in view: the vestibule's north
+  side is open to the concourse and its east side is the waiting room (the excerpt's), so the mouth's own south wall
+  is the one wall a recess fits in. Its recess is lit (208) and a standing lamp stands between it and the mouth; seen
+  from the concourse (the way he walks back) it is beside the mouth.
+- **LINE 2's far end says why it holds** (not in the design): while LINE 2 is shut, the theatre's mouth stops him at
+  the doorway (its fixed door is held, as a far side's leaf), and a silent dead end read as a bug; map28depot.zs now
+  says "Line 2 is shut. The stop's clock stands at 23.45." there, as VIOLET's far side does for N4 (once in 140 tics).
+  Line 5's end at the station still holds without words (the second version's; untouched, as asked).
+- In MODE 10 the theatre's dead end is therefore tested as held at the mouth with the words, not as standing behind
+  door 2's blind (he never gets there).
+- Frames 131 and 132 were free in the build but were the 13th's (unused) THEN copies of frames 111 and 112 by the
+  numbering: MODE 3's check of the 13th was narrowed for them.
+- The store's bolted door has no `unbolt()` line: the store is reached by frame 132 alone, and the bolt is drawn by
+  USE (the design).
+- The theatre's arachnotron is placed first (its own area), so that the stands leave it room.
+
+Weak points seen in the views (MODE 12), and the three mended the same day after the coordinator's look: **mended**
+the painted flats (they stood flush in the door's wall and from frame 132 read as windows onto a garden by day: they
+now stand free on feet, `FLATS` in map_return_theatre.py, at x 176..304, y 1760..1776 and x -48..80, y 1784..1800 of
+MAP03's, a column and a drape painted on their faces, `AJ28LFL`, raw canvas, frame and brace on their backs,
+`AJ28LFB`; the wall beside the door plain); **mended** the timetable (LINE 2's hours were printed black like the lines
+that never run: MAP28 has its own, `AJ28DT2`, LINE 2 in red as N4 and LINE 5; `AJ28DT4` stays as it was, MAP29's
+square shows it); **mended** the store's dim door (a lit patch of floor before it, `DOOR_PATCH` x 64..192, y
+1616..1680 of MAP03's, light 160 against the foyer's 96 to 140, a standing lamp west of it, `DOOR_LAMPS`, MAP03's own candelabra east: from
+LINE 2's mouth the lit steel door and its lamps are the brightest thing on the foyer's north side, partly behind a
+playbill stand). Standing: the station's fight is hard to see in the dark station (as the second version's was);
+door 2's close view shows only its blind (its plate above the view, as door 5's); LINE 2's mouth in the foyer is the
+doorway's plain white frame, told only by what shows through it (the bus's blind, or the square).
+
+Not tested: the fights fought (counted under the autotest: 19, 14, 12 on skill 4) and their balance on other skills;
+save and load in the half hour; a monster at door 2's blind or in LINE 2's doorway; the cloakroom's door; the views on
+GLES.
+
+### His to judge in play
+
+The size of the puzzle now (18 moves, three winds); whether the half hour (VIOLET to the station between 4.00 and
+4.30) is found without being told more than the timetable and the far side's words; whether GREEN's far side leading
+into a store he has never seen reads as the game's rule; three fights.
+
+## MAP28: the third version, joined (2026-12-10, the session, Claude on Fable)
+
+The three tasks were joined into `map28-store` (the cellar first, then line 2) and main merged in. What the join
+itself changed, beyond keeping both sides:
+
+- `tools/puzzle28.py`: one bit layout for the main graph's state (region 6 bits; the clocked door, R15, B15, R13,
+  YELLOW, PINK 5 bits each; the two clocks; felled, cave, bolt, car up, chain pulled at bits 43..47; the links' cache
+  key `t >> 6` with empty hands at bit 62), written in one comment above `_SHIFT`. The cellar, like the store, is
+  part of the mended design with E only: `given` and A, B, C without E run with neither, as before. C4 counts PINK
+  too. The default run is `last, store, mended, cellar, plug, ...`.
+- `Map28DepotVoice`: 6 door 2's words and 7 the property store's bolted door (line 2's); the leaf store's moved to
+  8 (the shutter from the shop) and 9 (its chain), exact tests, no ranges.
+- `tools/smoke_MAP28_10.cfg` waits 13000 (both sides had lengthened MODE 10).
+
+**The joined model** (the store's builder, a full run, 467 s, peak 1940 MB): every verdict of both sides the same.
+Claim 1: a way of **61 moves**, 31 not a walk (main 44; +9 the store, +8 the cellar). The mended design 4848 states
+(the cellar's one-way cut them from 6534). Claim 2 PASS 12 of 12 endings; claim 3 0 lost of 4848; claim 4 no way
+without PINK (1521 states), the chain (2178) or J (2859); 5a..5e and 7 PASS (5e, which failed on main, passes: YELLOW
+is never hung THEN but in F); S1 14 moves; S5 (`J_any`) and S7 (`fitbay_plain`) FAIL as they are meant to; C1..C4
+PASS (no way without the car's frame, NOW's fall or the car going home; once in THEN's cellar never back short of
+the gate, and neither the clocked door nor YELLOW nor PINK is left west of it); the last part L1 18 moves, 0 lost of
+406. `far_take` FAILs as on main.
+
+**The last round** (the package of `wt.sh pack` at aafc19d, main 03d1613 merged in: MAP29's notes, MAP26's barrels,
+the build under PyPy; the session's runs): MAP28 MODE 3 138 checks, 0 failed, levelExited (one walk: the hall, the
+hill, the hoist, the leaf store, the exit's 18 moves); MODE 9 64, levelExited; MODE 10 126, levelExited; MODE 7 100;
+MODE 16 38; MODES 4 and 5 24 and 14; MODES 8, 11, 12 to the end (120, 52, 65 pictures); NIGHT 1..5 24, 12, 20, 21, 15
+(NIGHT 2's loose checks did not fail); QUARTER 1 21; MAP22 MODE 1 106, levelExited; MAP29 MODES 11 and 13 28 and 46;
+MAP26 MODE 1 89, levelExited; MAP03, MAP05, MAP07, MAP14 MODE 1 levelExited; LIFT 1 and 2 no check at 0. Of the 75
+maps only `MAP28.wad` differs from main's package (MAP29's byte for byte). mapcheck the same 10 WALL lines as
+main's (4265 sectors, 399 things, 75 monsters on the map in all), thingcheck 0, itemcheck 0. One thing the join
+broke and the pre-check found: two test helpers named `InStore` (the leaf store's is `InLeafStore` now).
+
+**Not tested by anything**: the three additions played by hand; any of the fights fought (under the tests every
+ambusher is counted and removed); save and load with the hoist moving, the shutter half up or in the half hour; a
+monster holding the hoist or standing in a line's doorway; the views on his GLES.

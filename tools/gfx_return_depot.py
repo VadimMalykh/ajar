@@ -9,6 +9,14 @@ depot are: nothing new in kind.
   AJ28DSV  64 by 96   the night shelter's shelves THEN: three boards on uprights, the night crew's supplies on them
   AJ28DSW  64 by 96   the same NOW: bare, a tin or two, dust, a board down
   AJ28DRK  64 by 112  the fitters' rack: steel uprights, hinges, handles, a leaf's fittings in boxes
+The leaf store (make_store, 2026-12-10; PLAN.md, "MAP28: the leaf store, as built (2026-12-10)"):
+  AJ28DLK  64 by 112  the leaf rack's side: uprights and leaves stood on edge in it
+  AJ28DLT  64 by 64   its top, texture and flat: the leaves' edges between the uprights
+  AJ28DLU  64 by 32   the rack fallen NOW: bent uprights, a leaf's corner, rust
+  AJ28DBA  64 by 80   the partition's window bars (transparent between them; mid texture)
+  AJ28DSH  96 by 160  the roller shutter from the shop: a lime-washed head with the enamel plate LEAF STORE, slats
+  AJ28DSI  96 by 160  the same from the store: the roller's housing, slats
+  AJ28DCH  32 by 160  the shutter's hand chain on the store's face of the partition
 The last part, "The last bus" by the clock (make_last; tools/map_return_square.py):
   AJ28DN4  64 by 48   door 4's route plate on the 10: N4, 23.30-4.30 (MAP22's door 4 is blank)
   AJ28DN5  64 by 48   door 5's: 5 ВОКЗАЛ, 4.00-23.10
@@ -918,7 +926,158 @@ def make(out):
     out["textures/AJ28DSV.png"] = shelves(False).png()
     out["textures/AJ28DSW.png"] = shelves(True).png()
     out["textures/AJ28DRK.png"] = rack().png()
+    make_store(out)
     make_last(out)
+
+
+# --- the leaf store (2026-12-10, task map28-store; tools/map_return_depot.py, STORE): the fitters' leaf store THEN behind
+# its partition, NOW its racks down. In the second version's manner: bodies with depth, MAP22's brick, plain paint.
+#   AJ28DLK  64 by 112  a leaf rack's side THEN: steel uprights, door leaves on edge in it (raw, primed, one red), tags
+#   AJ28DLT  64 by 64   its top (texture and flat): the rails and the leaves' top edges
+#   AJ28DLU  64 by 32   the rack NOW: its base rusted, the leaves' rotted stumps (texture)
+#   AJ28DBA  64 by 80   the partition's window: steel bars and a crossbar, see-through
+#   AJ28DSH  96 by 160  the shutter from the shop: the store's plate (LEAF STORE) on the brick over the opening, the
+#                       slats under it (upper, pegged to the ceiling: rolled up, the plate alone stays)
+#   AJ28DSI  96 by 160  the same from the store: the roller's housing over the slats
+#   AJ28DCH  32 by 160  the shutter's hand chain on the store's brick: its wheel at the top, the loop, the cleat
+LEAF_PAINT = ((150, 118, 80), (168, 134, 92), (128, 130, 126), (146, 148, 142), (126, 64, 48))   # raw, primer, oxide
+
+
+def leaf_rack(now=False):
+    im = Img(64, 112, (28, 26, 24))
+    rnd = random.Random(2861)
+    x = 5
+    while x < 58:
+        w = rnd.randint(4, 6)
+        c = rnd.choice(LEAF_PAINT)
+        top = rnd.randint(6, 14)
+        im.rect(x, top, x + w, 106, c)                                       # a leaf on edge
+        im.rect(x, top, x + 1, 106, shade(c, 1.2))                           # its lit edge
+        im.rect(x + w - 1, top, x + w, 106, shade(c, 0.6))
+        if rnd.random() < 0.5:
+            ty = rnd.randint(30, 60)
+            im.rect(x + 1, ty, x + w - 1, ty + 6, (222, 214, 186))             # a fitter's tag
+            im.set(x + 2, ty + 2, (60, 60, 60))
+        if rnd.random() < 0.6:
+            hy = rnd.randint(20, 90)
+            im.rect(x + 1, hy, x + w - 1, hy + 3, (60, 58, 54))                # a hinge's leaf
+        x += w + 2
+    for xx in (0, 60):
+        im.rect(xx, 0, xx + 4, 112, STEEL)                                   # the uprights
+    for y in (0, 60, 106):
+        im.rect(0, y, 64, y + 4, shade(STEEL, 1.08))                         # the rails
+    im.noise(5, 2862)
+    return im
+
+
+def leaf_rack_top():
+    im = Img(64, 64, (30, 28, 26))
+    rnd = random.Random(2863)
+    y = 4
+    while y < 60:
+        h = rnd.randint(4, 6)
+        c = rnd.choice(LEAF_PAINT)
+        im.rect(6, y, 58, y + h, shade(c, 1.05))                             # the leaves' top edges
+        y += h + 2
+    for x in (0, 60):
+        im.rect(x, 0, x + 4, 64, STEEL)
+    im.noise(4, 2864)
+    return im
+
+
+def leaf_rack_now():
+    im = Img(64, 32, (34, 30, 26))
+    rnd = random.Random(2865)
+    for x in range(2, 62, 7):
+        h = rnd.randint(4, 20)
+        im.rect(x, 32 - h, x + 5, 28, shade(rnd.choice(LEAF_PAINT), 0.45))   # rotted stumps
+    im.rect(0, 26, 64, 32, mix(STEEL, RUST, 0.7))                            # the base, rusted
+    for x in (0, 60):
+        im.rect(x, 8, x + 4, 32, mix(STEEL, RUST, 0.8))
+    im.noise(7, 2866)
+    return im
+
+
+def bars():
+    im = Img(64, 80, (0, 0, 0, 0))
+    steel = (70, 74, 80)
+    for x in range(6, 64, 16):
+        im.rect(x, 0, x + 3, 80, steel)
+        im.rect(x, 0, x + 1, 80, shade(steel, 1.4))
+    for y in (2, 38, 74):
+        im.rect(0, y, 64, y + 4, shade(steel, 1.1))
+    return im
+
+
+def slats(w, h, top):
+    """The shutter's slats, steel, from row `top` down to h."""
+    im = Img(w, h)
+    steel = (112, 116, 120)
+    im.rect(0, top, w, h, steel)
+    for y in range(top, h, 8):
+        im.rect(0, y, w, y + 1, shade(steel, 0.5))
+        im.rect(0, y + 1, w, y + 2, (176, 182, 192))
+    im.rect(0, h - 8, w, h, shade(steel, 0.6))                               # the bottom bar
+    return im
+
+
+def shutter_shop():
+    im = slats(96, 160, 48)
+    br = lime_brick(96, 48)
+    for y in range(48):
+        for x in range(96):
+            im.px[y * 96 + x] = list(br.px[y * 96 + x])
+    blue, white = (28, 52, 120), (240, 240, 232)                             # the store's plate, enamel
+    im.rect(14, 8, 82, 40, shade(blue, 0.6))
+    im.rect(15, 9, 81, 39, blue)
+    text(im, "LEAF", 48 - 23, 12, white)
+    text(im, "STORE", 48 - 29, 26, white)
+    im.noise(3, 2867)
+    return im
+
+
+def shutter_store():
+    im = slats(96, 160, 48)
+    housing = (84, 88, 92)
+    im.rect(0, 0, 96, 48, housing)                                           # the roller's housing
+    for y in (0, 46):
+        im.rect(0, y, 96, y + 2, shade(housing, 0.6))
+    for x in (2, 90):
+        im.rect(x, 6, x + 4, 42, shade(housing, 1.25))                       # its end plates
+    im.noise(3, 2868)
+    return im
+
+
+def hand_chain():
+    im = lime_brick(32, 160)
+    steel = (150, 152, 150)
+    im.disc(16, 12, 9, (60, 62, 66))                                         # the chain wheel, up by the shutter
+    im.disc(16, 12, 3, (120, 120, 118))
+    for x in (8, 24):                                                        # the loop: two runs of links
+        for y in range(18, 116, 4):
+            if (y // 4) % 2:
+                im.rect(x - 1, y, x + 2, y + 4, steel)
+            else:
+                im.rect(x - 2, y, x + 3, y + 1, steel)
+                im.rect(x - 2, y + 3, x + 3, y + 4, steel)
+                im.set(x - 2, y + 1, steel); im.set(x - 2, y + 2, steel)
+                im.set(x + 2, y + 1, steel); im.set(x + 2, y + 2, steel)
+    for y in range(116, 124, 2):
+        im.rect(8, y, 25, y + 1, steel)                                      # the loop's foot
+    im.rect(4, 96, 28, 102, (54, 56, 60))                                    # the cleat
+    im.rect(6, 92, 10, 106, (54, 56, 60))
+    im.rect(22, 92, 26, 106, (54, 56, 60))
+    return im
+
+
+def make_store(out):
+    out["textures/AJ28DLK.png"] = leaf_rack().png()
+    out["textures/AJ28DLT.png"] = out["flats/AJ28DLT.png"] = leaf_rack_top().png()
+    out["textures/AJ28DLU.png"] = leaf_rack_now().png()
+    out["textures/AJ28DBA.png"] = bars().png()
+    out["textures/AJ28DSH.png"] = shutter_shop().png()
+    out["textures/AJ28DSI.png"] = shutter_store().png()
+    out["textures/AJ28DCH.png"] = hand_chain().png()
 
 
 # --- the last part, "The last bus" (tools/map_return_square.py): MAP22's look 1 at night, the 13th -------------------
@@ -974,38 +1133,47 @@ def make_last(out):
     # AJ28DT4H, scaled in textures.txt): the stop's sign, then the eight lines as MAP22's timetable lists them (branch
     # owed-small, gfx_dayreturn.timetable_on: 3 the number alone, 6 ИНСТИТУТ), each with its first and last bus; line 4
     # is N4 here, and N4's and 5's hours are in red (the night line, and 5 with the first bus of the morning)
-    w = Wall(64, 128, 128, 0, 64)
-    look1.WALLS["SS"](w)
-    tt = gfx_look22.double(w)
-    im = tt.im
-    im.rect(12, 4, 116, 40, (236, 232, 214))           # the stop's sign
-    im.frame(12, 4, 116, 40, (40, 60, 100), 3)
-    im.disc(64, 22, 14, (40, 60, 100))
-    im.disc(64, 22, 11, (236, 232, 214))
-    text(im, "A", 60, 17, (40, 60, 100), 2)
-    im.rect(2, 44, 126, 252, (244, 242, 236))          # the timetable, pinned
-    im.frame(2, 44, 126, 252, (120, 118, 110), 2)
-    day = (60, 60, 70)
-    for k, (n, words, first, last) in enumerate((("1", "ГОСТИНИЦА", "5.30", "23.00"), ("2", "ТЕАТР", "6.00", "22.30"),
-                                                 ("3", "", "6.30", "22.00"), ("N4", None, "23.30", "4.30"),
-                                                 ("5", "ВОКЗАЛ", "4.00", "23.10"), ("6", "ИНСТИТУТ", "6.00", "21.30"),
-                                                 ("7", "ДЕПО", "5.45", "23.15"), ("8", "ПЕРЕСАДКА", "6.15", "22.45"))):
-        y = 48 + k * 25                                 # a row: the number and the place 10 high, the hours 10 high
-        night = n in ("N4", "5")
-        if words is None:                               # line 4: the night line, N4
-            big(im, "N4", 4, y, GD.INK)
-        else:
-            digit(im, n, 4, y, GD.INK, 2)
-            if words:
-                GD.cyr(im, words, 14, y, day, 2)
-        c = red if night else day
-        big(im, first, 14, y + 13, c)
-        x = 14 + len(first) * 8
-        im.rect(x, y + 17, x + 6, y + 19, c)
-        big(im, last, x + 8, y + 13, c)
-    for x, y in ((5, 47), (121, 47), (5, 247), (121, 247)):
-        im.rect(x, y, x + 2, y + 2, (150, 40, 40))
+    def timetable(night_lines):
+        w = Wall(64, 128, 128, 0, 64)
+        look1.WALLS["SS"](w)
+        tt = gfx_look22.double(w)
+        im = tt.im
+        im.rect(12, 4, 116, 40, (236, 232, 214))           # the stop's sign
+        im.frame(12, 4, 116, 40, (40, 60, 100), 3)
+        im.disc(64, 22, 14, (40, 60, 100))
+        im.disc(64, 22, 11, (236, 232, 214))
+        text(im, "A", 60, 17, (40, 60, 100), 2)
+        im.rect(2, 44, 126, 252, (244, 242, 236))          # the timetable, pinned
+        im.frame(2, 44, 126, 252, (120, 118, 110), 2)
+        day = (60, 60, 70)
+        for k, (n, words, first, last) in enumerate((("1", "ГОСТИНИЦА", "5.30", "23.00"), ("2", "ТЕАТР", "6.00", "22.30"),
+                                                     ("3", "", "6.30", "22.00"), ("N4", None, "23.30", "4.30"),
+                                                     ("5", "ВОКЗАЛ", "4.00", "23.10"), ("6", "ИНСТИТУТ", "6.00", "21.30"),
+                                                     ("7", "ДЕПО", "5.45", "23.15"), ("8", "ПЕРЕСАДКА", "6.15", "22.45"))):
+            y = 48 + k * 25                                 # a row: the number and the place 10 high, the hours 10 high
+            night = n in night_lines
+            if words is None:                               # line 4: the night line, N4
+                big(im, "N4", 4, y, GD.INK)
+            else:
+                digit(im, n, 4, y, GD.INK, 2)
+                if words:
+                    GD.cyr(im, words, 14, y, day, 2)
+            c = red if night else day
+            big(im, first, 14, y + 13, c)
+            x = 14 + len(first) * 8
+            im.rect(x, y + 17, x + 6, y + 19, c)
+            big(im, last, x + 8, y + 13, c)
+        for x, y in ((5, 47), (121, 47), (5, 247), (121, 247)):
+            im.rect(x, y, x + 2, y + 2, (150, 40, 40))
+        return tt, im
+
+    tt, im = timetable(("N4", "5"))
     out["patches/AJ28DT4H.png"] = im.png()
+    # >>> the last part's third version (task map28-lines): MAP28's own timetable, LINE 2's hours in red too (it runs on
+    # the stop's clock); AJ28DT4 stays as it was (MAP29's square shows it)
+    tt2, im2 = timetable(("N4", "5", "2"))
+    out["patches/AJ28DT2H.png"] = im2.png()
+    # <<< the third version
 
     b = Wall(64, 128, 128, 0, 64)                       # the kiosk's front (look 1's KS, shown 0..128) and the paper
     look1.WALLS["KS"](b)
@@ -1019,7 +1187,10 @@ def make_last(out):
                                  '\tPatch "AJ28DKPH", 0, 0\n}\n'
                                  "// the shelter's timetable, twice the size\n"
                                  f'WallTexture "AJ28DT4", {tt.w}, {tt.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
-                                 '\tPatch "AJ28DT4H", 0, 0\n}\n').encode()
+                                 '\tPatch "AJ28DT4H", 0, 0\n}\n'
+                                 "// the third version's: MAP28's own, LINE 2 in red (map_return_square.TIMETABLE2)\n"
+                                 f'WallTexture "AJ28DT2", {tt2.w}, {tt2.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                                 '\tPatch "AJ28DT2H", 0, 0\n}\n').encode()
 
     im, grab = look1.s_stand(hm=gfx_clock.STOPPED)
     out["sprites/AJJSE0.png"] = im.png(grab=grab)
@@ -1052,6 +1223,220 @@ def make_last(out):
     for y in range(96):
         face.px[(32 + y) * 64:(33 + y) * 64] = [list(q) for q in leaf.px[(leaf.h - 96 + y) * 64:(leaf.h - 95 + y) * 64]]
     out["textures/AJ28DMD.png"] = face.png()
+    make_theatre(out, big, hours, red)
+
+
+# >>> the last part's third version (task map28-lines, 2026-12-10): line 2 to the theatre --------------------------------
+FACES_LAST = [22 * 60 + 30]             # night.zs AjarNight.FACES after FACES_MORE: 22.30, LINE 2's last (frame S)
+
+
+def make_theatre(out, big, hours, red):
+    """The third version's pictures (tools/map_return_square.py, tools/map_return_theatre.py):
+      AJ28DN2  64 by 48   door 2's route plate on the 10: 2 ТЕАТР, 6.00-22.30 (as door 5's)
+      sprites AJNG / AJNS / AJNO S  the stop's and the master clock at 22.30 (FACES_LAST: night.zs FACES[18])
+      sprites AJJSJ0, AJJSK0  the stop's post at 6.00 and 22.30 (map28depot.zs POST_HOURS)
+      AJ28LPB  64 by 104  a playbill stand in the theatre's foyer: the playbill in a timber frame on two legs
+      AJ28LPS  64 by 112  the property store's prop shelves: masks, crowns, goblets, a skull, candlesticks, a globe
+      AJ28LCR  64 by 80   a costume rail: the steel rail, the costumes hanging on it
+      AJ28LFL  64 by 128  a painted flat's face: a column and a drape on a dark painted wall (AJ28LFB its back: raw
+                          canvas, the timber frame and brace)
+      AJ28LHM  64 by 40   a wicker hamper's side, two straps; AJ28LHT its lid (texture and flat)"""
+    import gfx_dayreturn as GD
+    import gfx_look22
+    from gfx_bus import cyr
+    look1 = gfx_look22.module(1)
+    top = Img(64, 48, GD.FRESH)
+    top.rect(0, 0, 64, 9, GD.STRIPE)
+    top.rect(0, 9, 64, 11, shade(GD.STRIPE, 0.6))
+    top.noise(3, 2200 + 40 + 2)
+    GD.new_plate(top, 3, 15, 61, 45)
+    big(top, "2", 9, 18, GD.INK)
+    GD.cyr(top, "ТЕАТР", 20, 21, GD.INK, 1)
+    hours(top, 12, 35, red, "6.00", "22.30")
+    out["textures/AJ28DN2.png"] = top.png()
+
+    first = len(map_night.HOURS) + len(FACES_HILL) + len(FACES_MORE)
+    for f, v in enumerate(FACES_LAST, first):
+        L = chr(65 + f)
+        out[f"sprites/AJNG{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
+        out[f"sprites/AJNS{L}0.png"] = GN.clock(v, "stopped").png(grab=(20, 40))
+        out[f"sprites/AJNO{L}0.png"] = GN.clock(v, "now").png(grab=(20, 40))
+    for L, (h, mi) in zip("JK", ((6, 0), (22, 30))):
+        im, grab = look1.s_stand(hm=(h % 12, mi))
+        out[f"sprites/AJJS{L}0.png"] = im.png(grab=grab)
+
+    def tex(name, im):
+        out[f"textures/{name}.png"] = im.png()
+
+    timber, dark = (128, 92, 58), (26, 22, 20)
+    # the playbill stand: a timber frame on two legs, the playbill pinned in it
+    im = Img(64, 104, dark)
+    im.rect(0, 0, 64, 84, shade(timber, 0.9))
+    im.rect(4, 4, 60, 80, (234, 226, 200))                       # the paper
+    im.rect(4, 4, 60, 20, (150, 32, 36))                         # its red head: ТЕАТР
+    cyr(im, "ТЕАТР", 17, 9, (240, 230, 200), 1)
+    for cx, mouth in ((22, 1), (42, -1)):                        # the masks, comedy and tragedy
+        im.disc(cx, 36, 9, (226, 190, 80))
+        im.disc(cx, 36, 7, (248, 240, 220))
+        im.rect(cx - 4, 33, cx - 2, 35, dark)
+        im.rect(cx + 2, 33, cx + 4, 35, dark)
+        for k in range(-3, 4):
+            im.set(cx + k, 40 + (abs(k) // 2) * -mouth + (2 if mouth < 0 else 0), dark)
+    digit(im, "1", 24, 50, (150, 32, 36), 2)                     # the 13th
+    digit(im, "3", 32, 50, (150, 32, 36), 2)
+    for y, w in ((64, 44), (69, 36), (74, 40)):                  # the small print
+        im.rect(32 - w // 2, y, 32 + w // 2, y + 2, (120, 112, 100))
+    for x in (4, 60):                                            # the frame's edge, lit and shaded
+        im.rect(x - 4, 0, x, 84, shade(timber, 1.1 if x == 4 else 0.7))
+    for x0 in (6, 50):                                           # the legs
+        im.rect(x0, 84, x0 + 8, 104, shade(timber, 0.8))
+        im.rect(x0, 84, x0 + 2, 104, shade(timber, 1.05))
+    im.noise(3, 2991)
+    tex("AJ28LPB", im)
+
+    # the prop shelves: three boards on uprights, what a theatre keeps on them
+    rnd = random.Random(2992)
+    im = Img(64, 112, (34, 30, 28))
+    for x in (0, 60):
+        im.rect(x, 0, x + 4, 112, shade(timber, 0.85))
+    gold, white, silver = (214, 176, 72), (232, 226, 210), (180, 184, 190)
+    for y in (34, 72, 108):
+        im.rect(4, y, 60, y + 4, shade(timber, 1.0))
+        x = 6
+        while x < 54:
+            kind = rnd.choice(("mask", "crown", "goblet", "skull", "candle", "globe", "box"))
+            if kind == "mask":
+                im.disc(x + 6, y - 9, 6, white)
+                im.rect(x + 3, y - 11, x + 5, y - 9, dark)
+                im.rect(x + 7, y - 11, x + 9, y - 9, dark)
+                w = 12
+            elif kind == "crown":
+                im.rect(x, y - 8, x + 12, y, gold)
+                for k in range(3):
+                    im.rect(x + k * 5, y - 13, x + k * 5 + 2, y - 8, gold)
+                im.set(x + 6, y - 5, (180, 30, 40))
+                w = 12
+            elif kind == "goblet":
+                im.rect(x + 1, y - 14, x + 9, y - 9, gold)
+                im.rect(x + 4, y - 9, x + 6, y - 2, gold)
+                im.rect(x + 2, y - 2, x + 8, y, gold)
+                w = 10
+            elif kind == "skull":
+                im.disc(x + 5, y - 7, 5, white)
+                im.rect(x + 2, y - 8, x + 4, y - 6, dark)
+                im.rect(x + 6, y - 8, x + 8, y - 6, dark)
+                w = 10
+            elif kind == "candle":
+                im.rect(x + 2, y - 4, x + 8, y, silver)
+                im.rect(x + 4, y - 18, x + 6, y - 4, silver)
+                im.rect(x + 4, y - 24, x + 6, y - 18, white)
+                w = 10
+            elif kind == "globe":
+                im.disc(x + 7, y - 10, 7, (70, 110, 150))
+                im.rect(x + 3, y - 12, x + 9, y - 10, (90, 140, 80))
+                im.rect(x + 6, y - 3, x + 8, y, gold)
+                w = 14
+            else:
+                c = rnd.choice(((150, 40, 36), (60, 96, 140), (176, 160, 120)))
+                im.rect(x, y - 12, x + 12, y, c)
+                im.rect(x, y - 12, x + 12, y - 10, shade(c, 1.3))
+                w = 12
+            x += w + rnd.randint(1, 3)
+    im.noise(4, 2993)
+    tex("AJ28LPS", im)
+
+    # the costume rail: the rail on its uprights, the costumes on hangers
+    rnd = random.Random(2994)
+    im = Img(64, 80, (22, 20, 22))
+    steel = (150, 154, 160)
+    im.rect(0, 4, 64, 7, steel)
+    im.rect(0, 4, 64, 5, shade(steel, 1.3))
+    x = 1
+    colours = ((150, 30, 40), (40, 60, 120), (200, 170, 60), (60, 110, 70), (120, 60, 140), (220, 214, 200),
+               (30, 30, 34), (170, 90, 40))
+    while x < 62:
+        w = rnd.randint(7, 12)
+        c = rnd.choice(colours)
+        long = rnd.random() < 0.5
+        bottom = 76 if long else rnd.randint(48, 60)
+        im.rect(x + w // 2, 7, x + w // 2 + 1, 10, steel)        # the hanger's hook
+        im.rect(x + 1, 10, min(62, x + w - 1), 14, shade(c, 1.15))  # the shoulders
+        im.rect(x, 14, min(63, x + w), bottom, c)
+        for k in range(x + 2, min(63, x + w), 3):                # its folds
+            im.rect(k, 18, k + 1, bottom, shade(c, 0.72))
+        if rnd.random() < 0.4:                                   # gold braid, buttons
+            im.rect(x, 22, min(63, x + w), 24, (214, 176, 72))
+        x += w - rnd.randint(0, 2)
+    im.noise(4, 2995)
+    tex("AJ28LCR", im)
+
+    # the painted flat's face (mended 2026-12-10: the garden under a summer sky read as a window onto day): a fluted
+    # column and a crimson drape caught up with a gold cord, on a dark painted wall, brush-marked, the timber frame showing
+    # at its edges; nothing in it could be glass
+    im = Img(64, 128, (58, 40, 44))
+    for y in range(0, 128, 3):                                   # the painted wall: uneven brushing
+        im.rect(0, y, 64, y + 2, shade((58, 40, 44), 0.9 + 0.2 * rnd.random()))
+    stone = (206, 194, 168)
+    im.rect(6, 12, 26, 20, stone)                                # the capital
+    im.rect(4, 8, 28, 12, shade(stone, 1.1))
+    im.rect(8, 20, 24, 112, stone)                               # the shaft, fluted
+    for x0 in range(9, 24, 4):
+        im.rect(x0, 22, x0 + 1, 110, shade(stone, 0.75))
+    im.rect(8, 20, 10, 112, shade(stone, 1.15))
+    im.rect(4, 112, 28, 120, shade(stone, 0.9))                  # the base
+    crimson = (150, 24, 36)
+    for x0 in range(30, 62, 4):                                  # the drape, in folds, caught up at its middle
+        c = shade(crimson, 1.15 if (x0 // 4) % 2 else 0.8)
+        im.rect(x0, 4, x0 + 4, 60, c)
+        im.rect(x0 + (x0 - 30) // 4, 60, x0 + 4 + (x0 - 30) // 4, 122, c)
+    im.rect(30, 56, 62, 60, (214, 176, 72))                      # the gold cord
+    im.disc(44, 66, 3, (214, 176, 72))
+    im.rect(43, 66, 45, 76, (214, 176, 72))
+    im.rect(28, 0, 64, 4, (200, 160, 60))                        # the pelmet's fringe
+    for x in (0, 61):                                            # the frame's timber at the edges
+        im.rect(x, 0, x + 3, 128, shade(timber, 1.0))
+    im.rect(0, 0, 64, 2, shade(timber, 1.0))
+    im.rect(0, 125, 64, 128, shade(timber, 0.8))
+    im.noise(5, 2996)
+    tex("AJ28LFL", im)
+    # its back: raw canvas on the timber frame, a toggle rail across and a diagonal brace, the scene's number stencilled
+    im = Img(64, 128, (196, 184, 156))
+    im.noise(8, 2999)
+    for x in (0, 58):
+        im.rect(x, 0, x + 6, 128, shade(timber, 1.0))
+        im.rect(x, 0, x + 1, 128, shade(timber, 1.2))
+    for y in (0, 60, 122):                                       # the top, the toggle rail, the bottom
+        im.rect(0, y, 64, y + 6, shade(timber, 0.95))
+        im.rect(0, y, 64, y + 1, shade(timber, 1.2))
+    for k in range(52):                                          # the brace, corner to rail
+        im.rect(6 + k, 120 - k, 10 + k, 124 - k, shade(timber, 0.85))
+    text(im, "II", 30, 20, (70, 60, 50), 2)
+    im.rect(20, 86, 24, 90, (40, 40, 44))                        # a cleat, the lash line's
+    tex("AJ28LFB", im)
+
+    # the hamper: wicker, two leather straps, a brass label
+    def wicker(w, h, seed):
+        im = Img(w, h, (150, 118, 70))
+        for y in range(0, h, 4):
+            for x in range(0, w, 4):
+                c = (176, 140, 86) if (x // 4 + y // 4) % 2 else (124, 96, 56)
+                im.rect(x, y, x + 4, y + 2, c)
+                im.rect(x, y + 2, x + 4, y + 4, shade(c, 0.85))
+        im.noise(5, seed)
+        return im
+    im = wicker(64, 40, 2997)
+    for x in (12, 46):
+        im.rect(x, 0, x + 6, 40, (92, 52, 30))
+        im.rect(x + 1, 18, x + 5, 22, (200, 170, 80))
+    im.rect(26, 14, 38, 24, (200, 170, 80))
+    im.frame(26, 14, 38, 24, (120, 96, 40), 1)
+    im.rect(0, 0, 64, 2, (100, 72, 40))
+    tex("AJ28LHM", im)
+    im = wicker(64, 64, 2998)
+    for x in (12, 46):
+        im.rect(x, 0, x + 6, 64, (92, 52, 30))
+    out["textures/AJ28LHT.png"] = out["flats/AJ28LHT.png"] = im.png()
+# <<< the last part's third version
 
 
 if __name__ == "__main__":
