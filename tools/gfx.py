@@ -896,6 +896,8 @@ def levers(out, name, wall, h=None):
     """Both states of a lever on `wall` as textures `name` and `name`N."""
     out[f"textures/{name}.png"] = lever(wall, False, h).png()
     out[f"textures/{name}N.png"] = lever(wall, True, h).png()
+    if "animdefs.txt" in out and name not in LEVERS:    # drawn after make_all wrote ANIMDEFS: its switch line too
+        out["animdefs.txt"] += f"switch {name} on pic {name}N tics 0\n".encode()
     LEVERS.append(name)
 
 
@@ -1517,6 +1519,10 @@ def make_all():
     gfx_rig.make(out)
     import gfx_end                                               # the end room lab: the latches' lettered lamps, the wall letters
     gfx_end.make(out)
+    import gfx_secondfix                                         # MAP29: the safe deposit's front, doors, clock; two signs
+    gfx_secondfix.make(out)
+    import gfx_fitter                                            # the fitter's lab: patterns, their tags, bays' plates
+    gfx_fitter.make(out)
     import gfx_uturn                                             # the return wall lab: its two levers (and their switches)
     gfx_uturn.make(out)
     import gfx_trio                                              # the Trio lab: the three leaves, the rule's lever and sign

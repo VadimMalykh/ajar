@@ -7,14 +7,21 @@
 // And the wicket (Map28Depot, the level's handler, and Map28DepotVoice 20403): while anything alive stands in the shop
 // or the yard THEN (nothing lives at the depot at night: what does came from another time) the line across the wicket's
 // passage (line id 2963) is shut to the player, and the wicket says so.
+// The last part, "The last bus" by the clock (tools/map_return_square.py; second version, 2026-12-09): the lines of bus
+// 10 on the stop's clock are night.zs's (NightLine, THEN alone); here are only what they show and say: lamps 4 and 5 of
+// both route boards (line ids 2974, 2975: lit while the line runs, lamp 4 in the colour of the door in door 4, frame
+// 127), the stop's post's clock at the stop's clock's hour (AJJS E..I), and at the far side of the door in door 4 while
+// N4's blind is down, why the walk stops there.
 
 // The wicket's words (USE at the line across its passage, Thing_Activate 2961): refused while it is held.
 class Map28DepotVoice : Actor
 {
 	// args[0] 1 the wicket's guard (said while it holds); the last part (tools/map_return_square.py, 2026-12-09): 2 a door
-	// of the bus with its blind down, 3 the shelter's brass door from the square while it is bolted (args[1] its tag)
+	// of the bus with its blind down for good, 4 the stop's clock, 5 door 5, LINE 5, while its blind is down (args[1] the
+	// blind's tag). (3, the first version's bolted brass door, is gone: the door is locked for the night, then.zs.)
 	const NIGHT_LINE = "This line does not run at night.";
-	const BOLTED = "Bolted on the other side.\nIt opens from the stair.";
+	const STOP_CLOCK = "The stop's clock is set from the line office,\nbehind the brass door.";
+	const LINE5 = "Line 5. The first bus is at 4.00.";
 	int said;                  // (the tests)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -30,12 +37,12 @@ class Map28DepotVoice : Actor
 
 	override void Activate(Actor activator)
 	{
-		if (args[0] == 2 || args[0] == 3)
+		if (args[0] == 2 || args[0] == 4 || args[0] == 5)
 		{
 			let h = AjarHandler(EventHandler.Find("AjarHandler"));
-			if (!h || (args[0] == 3 && Open())) return;
+			if (!h || (args[0] == 5 && Open())) return;
 			said++;
-			h.Say(args[0] == 2 ? NIGHT_LINE : BOLTED);
+			h.Say(args[0] == 2 ? NIGHT_LINE : args[0] == 4 ? STOP_CLOCK : LINE5);
 			if (activator) activator.A_StartSound("*usefail", CHAN_AUTO);
 			return;
 		}
@@ -58,6 +65,26 @@ class Map28Depot : EventHandler
 	static const double WICKET[] = { 2608, 2240, 2672, 2272 };
 	// the squeezes of stage 3 (THEN): x1, y1, x2, y2 of each, the wicket's, the stair's bottom and top
 	static const double SQUEEZES[] = { 2616, 2256, 2664, 2272,   1424, 3408, 1440, 3456,   1184, 3456, 1232, 3472 };
+
+	// the last part
+	const SHUT_N4 = 2967;
+	const SHUT_L5 = 2968;
+	const STOP_CLOCK_TID = 2971;
+	const LAMP4 = 2974;
+	const LAMP5 = 2975;
+	const STAND_TID = 2977;
+	const DOOR4 = 127;
+	const FAR_NEAR = 40;                     // he stands at a far side's leaf: this near its portal line's middle
+	const FAR_SAY = 140;
+	static const int POST_HOURS[] = { 1425, 240, 270, 1390, 1410 };     // the post's faces E, F, G, H, I (AJJS)
+	NightLine n4, l5;
+	NightClock stopClock;
+	AjarFrame frame4;
+	AjarDoor hidLeaf;                        // the door in door 4 while its leaf is hidden behind N4's blind
+	Actor post;
+	bool lastReady;
+	int farSaidAt, farSays;               // (farSays: the tests)
+	string farSaid;
 
 	AjarHandler h;
 	bool ready, held;
@@ -126,6 +153,69 @@ class Map28Depot : EventHandler
 		}
 	}
 
+	void LastSetup(AjarNight nh)
+	{
+		lastReady = true;
+		for (int i = 0; i < nh.lines.Size(); i++)
+		{
+			if (nh.lines[i].args[1] == SHUT_N4) n4 = nh.lines[i];
+			if (nh.lines[i].args[1] == SHUT_L5) l5 = nh.lines[i];
+		}
+		for (int i = 0; i < nh.clocks.Size(); i++) if (nh.clocks[i].tid == STOP_CLOCK_TID) stopClock = nh.clocks[i];
+		let fi = ThinkerIterator.Create("AjarFrame");
+		AjarFrame f;
+		while (f = AjarFrame(fi.Next())) if (f.args[0] == DOOR4) frame4 = f;
+		post = level.CreateActorIterator(STAND_TID).Next();
+	}
+
+	int StopHour(AjarNight nh) { return stopClock ? nh.HourThen(stopClock) : 1425; }
+
+	void LastTick()
+	{
+		let nh = AjarNight.Get();
+		if (!nh || !nh.ready || !h) return;
+		if (!lastReady) LastSetup(nh);
+		bool n4up = n4 && n4.openThen == 1, l5up = l5 && l5.openThen == 1;
+		// the leaf of the door in door 4 swings out onto the square: while N4's blind is down it is not drawn (it would
+		// stand open in front of the shut blind), and it comes back when the blind goes up
+		AjarDoor hung = frame4 ? frame4.door : null;
+		if (hung && !n4up && !hung.bInvisible) { hung.Hide(); hidLeaf = hung; }
+		else if (hidLeaf && (n4up || hidLeaf != hung))
+		{
+			if (hidLeaf == hung && hidLeaf.frame == frame4) hidLeaf.Show();
+			hidLeaf = null;
+		}
+		if (level.maptime % 8 == 4)
+		{
+			h.Lamp(LAMP4, n4up ? (frame4 && frame4.door && frame4.door.args[1] ? frame4.door.Colour() : 7) : 0);
+			h.Lamp(LAMP5, l5up ? 7 : 0);
+			if (post)
+			{
+				int v = StopHour(nh), fr = 4;
+				for (int i = 0; i < POST_HOURS.Size(); i++) if (POST_HOURS[i] == v) fr = 4 + i;
+				post.frame = fr;
+			}
+		}
+		// at the far side of the door in door 4 while N4's blind is down: the walk stops at the leaf (the blind fills
+		// the frame's mouth on the bus), and he is told why, not more than once in FAR_SAY tics
+		if (n4up || !n4 || !frame4 || !frame4.door || (farSaidAt && level.maptime - farSaidAt < FAR_SAY)) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo || mo.health <= 0) return;
+		let it = level.CreateLineIdIterator(frame4.door.args[0]);
+		int n;
+		while ((n = it.Next()) >= 0)
+		{
+			Line ln = level.lines[n];         // (the far side's portal line: its id is on it alone, ajarthen.check_ids)
+			Vector2 mid = (ln.v1.p + ln.v2.p) / 2;
+			if ((mo.pos.xy - mid).Length() > FAR_NEAR) continue;
+			farSaid = String.Format("Line N4 is shut.\nThe stop's clock stands at %s.", AjarNight.HM(StopHour(nh)));
+			h.Say(farSaid);
+			farSaidAt = level.maptime ? level.maptime : 1;
+			farSays++;
+			return;
+		}
+	}
+
 	override void WorldTick()
 	{
 		if (!ready)
@@ -145,5 +235,6 @@ class Map28Depot : EventHandler
 			Hold(alive > 0);
 		}
 		Words();
+		LastTick();
 	}
 }

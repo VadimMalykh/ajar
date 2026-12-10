@@ -6,23 +6,30 @@
 // Map contract:
 //  * AjarCrewBoard thing (20450): a wall sprite (AJKB, tools/gfx_rig.py), its bottom at the thing's height, facing
 //    its angle; args[0] a manned room's fight number. A row for each of the room's posts in the order of their
-//    times (the picture's rows are puzzle34.ORDER, which is that order): its name, its time, and a lamp
+//    times (the picture's rows are puzzle34.ORDER, which is that order): the name it is shown by
+//    (puzzle34.NAMES: STAIR, BRIDGE 2, BRIDGE 1, SPAN, SHUTTER, BOOTH DOOR), its time, and a lamp
 //    (AjarCrewLamp, spawned over the row's socket) that reads the post's state in this go: dark before its time
 //    (and while the room is not on), white while a figure holds it, green while a real self holds it and once it
 //    was held to its end, red once it was left, grey once a figure held it to its end and is gone.
-//  * AjarRigPlate thing (20451): the plate TEST RIG. CREW OF FOUR (AJKP), a wall sprite, its bottom at the
-//    thing's height.
+//  * AjarRigPlate thing (20451): a brass plate (AJKP), a wall sprite, its bottom at the thing's height. args[0]
+//    0: TEST RIG. CREW OF FOUR (frame A); 1..6: the name plate of the post of that place in puzzle34.ORDER (E, P1,
+//    P5, P4, P2, P3: frames B..G), at its post, at the post's time; then args[1] and args[2] where its post's own
+//    lamp stands (the lamp's middle along the plate's right, as one facing it sees it, from the plate's middle; the
+//    lamp's foot over the plate's) and args[3] the manned room's fight number. The lamp (an AjarCrewLamp, LAMP_SCALE)
+//    shows what the post's row on the room's crew boards shows, set by the board in the same tic (AjarCrewBoard.Tick):
+//    the two cannot differ. The plate TEST RIG has none.
 
 class AjarCrewBoard : Actor
 {
-	const W = 160;              // the picture (tools/gfx_rig.py: BOARD_W, BOARD_H, LAMP_X, LAMP_D, ROW0, ROW_H)
-	const H = 116;
-	const LAMP_X = 140;
+	const W = 184;              // the picture (tools/gfx_rig.py: BOARD_W, BOARD_H, LAMP_X, LAMP_D, ROW0, ROW_H, SCALE;
+	const H = 116;              // gfx_rig.make asserts that these are its own)
+	const LAMP_X = 170;
 	const LAMP_D = 12;
 	const ROW0 = 24;
 	const ROW_H = 15;
 	const ROWS = 6;
 	Array<AjarCrewLamp> lamps;
+	Array<AjarRigPlate> plates;     // the posts' name plates of this room (their lamps show the rows')
 
 	Default { Radius 8; Height 16; Scale 1.25; +NOGRAVITY +WALLSPRITE +NOBLOCKMAP +DONTTHRUST +NOTELEPORT +NOINTERACTION }
 	States { Spawn: AJKB A -1; Stop; }
@@ -53,13 +60,21 @@ class AjarCrewBoard : Actor
 		if (!th) return;
 		th.CrewKnow();
 		bool on = th.goes && th.fight == args[0] && !th.paradox;
+		if (!plates.Size())
+		{
+			let it = ThinkerIterator.Create("AjarRigPlate");
+			AjarRigPlate pl;
+			while (pl = AjarRigPlate(it.Next())) if (pl.args[0] >= 1 && pl.args[3] == args[0]) plates.Push(pl);
+		}
 		int n = 0;
 		for (int i = 0; i < th.crewPosts.Size() && n < lamps.Size(); i++)
 		{
 			let p = th.crewPosts[i];
 			if (!p || p.args[0] != args[0]) continue;
-			if (lamps[n]) lamps[n].Show(on ? Lamp(th, p.state) : AjarCrewLamp.DARK);
+			int f = on ? Lamp(th, p.state) : AjarCrewLamp.DARK;
+			if (lamps[n]) lamps[n].Show(f);
 			n++;
+			for (int j = 0; j < plates.Size(); j++) if (plates[j] && plates[j].args[0] == n && plates[j].lamp) plates[j].lamp.Show(f);
 		}
 	}
 
@@ -104,6 +119,31 @@ class AjarCrewLamp : Actor
 
 class AjarRigPlate : Actor
 {
+	const LAMP_SCALE = 1.875;   // its post's lamp: 1.5 times the board's (tools/gfx_rig.py: POST_LAMP_SCALE)
+	AjarCrewLamp lamp;
+
 	Default { Radius 8; Height 16; +NOGRAVITY +WALLSPRITE +NOBLOCKMAP +DONTTHRUST +NOTELEPORT +NOINTERACTION }
-	States { Spawn: AJKP A -1; Stop; }
+	States
+	{
+	Spawn:
+		AJKP A -1;
+		Stop;
+	Names:                      // only so that these are loaded
+		AJKP BCDEFG -1;
+		Stop;
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (args[0] < 1 || args[0] > 6) return;
+		frame = args[0];
+		Vector2 right = (cos(angle + 90), sin(angle + 90));     // the plate's right, as one facing it sees it
+		Vector2 fwd = (cos(angle), sin(angle));
+		lamp = AjarCrewLamp(Spawn("AjarCrewLamp", (pos.xy + right * args[1] + fwd * 0.75, pos.z + args[2])));
+		if (lamp) { lamp.angle = angle; lamp.scale = (LAMP_SCALE, LAMP_SCALE); }
+	}
+
+	// (the tests) its lamp's frame, -1 if none
+	int LampFrame() { return lamp ? lamp.frame : -1; }
 }

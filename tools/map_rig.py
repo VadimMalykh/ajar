@@ -12,7 +12,10 @@ The hall (compass as on the automap; sizes in the room's own coordinates, its so
     at N's floor (x -32..0, y 960..1088, open to N; the room's zone begins 16 past the drop, so that once the room is
     on he cannot step back onto the ledge; the caller's way in ends at x -32) and onto N (the landing about (32,
     1024)); post E just north of the landing, its lever a on the west wall; the first crew board
-    and the plate TEST RIG. CREW OF FOUR on the west wall beyond it.
+    on the west wall beyond it, the plate TEST RIG. CREW OF FOUR over the board.
+  Every post shows its name (puzzle34.NAMES: STAIR, BRIDGE 2, BRIDGE 1, SPAN, SHUTTER, BOOTH DOOR) on the boards and on
+    a brass plate at the post: over each lever, on the booth's south wall (P2), on the gallery's east wall (P3). Each
+    lever is a picture as high as its wall on the hall's own wall (gfx_rig: AJKV320, AJKV224).
   The pit (floor -96): trench 1 (y 576..896, x 0..544) with bridge b1 (x 192..320; down -80, up 0); the gap between N
     and F (x 544..864, y 576..1472: 320 wide, no bridge); trench 2 (x 864..1280, y 576..896) with bridge b2 (x
     1136..1264) and the booth standing in it.
@@ -41,8 +44,9 @@ The posts and the walks are puzzle34's (the specification's), the walks asserted
 """
 import ajarthen
 import ajartime
+import gfx_rig
 import puzzle34
-from ajarthen import Times, CLOCK_ONLY, CLOCK_TRIM, LIVE, NOW, THEN
+from ajarthen import Times, CLOCK_ONLY, CLOCK_TRIM, NOW, THEN
 from map_pdox import pdox_shutter, PDOX_CAUSE_T, PDOX_ROOM_T
 from udmf import Map, rect
 
@@ -185,14 +189,26 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
     for i, what in enumerate(("stair", "b1", "b2")):                              # NOW, live NOW
         m.thing(X + 400 + 32 * i, Y + 960, PDOX_CAUSE_T, id=tid[what], args=(2, tag[what], 0, 0, 0))
     t.then.thing(X + 700, Y + 1000, PDOX_CAUSE_T, id=tid["span"], args=(2, tag["span"], 0, 0, 0))   # d, THEN
-    levers = {"E": (P(0, 1088), P(0, 1152), "stair", NOW), "P1": (P(1408, 1568), P(1408, 1504), "b2", NOW),
-              "P5": (P(352, 0), P(288, 0), "b1", NOW), "P4": (P(416, 832), P(416, 768), "span", THEN)}
-    for post, (a, b, what, when) in levers.items():
-        if when == THEN:
-            a, b = (a[0], a[1] + OFF), (b[0], b[1] + OFF)
+    # each lever a picture as high as its wall, on the hall's own wall (gfx_rig: AJKV<h>), so that the wall runs on
+    # unbroken behind the switch and the picture is not begun again over it (Vadim, 2026-12-09: "on the top there's
+    # another switch (near the ceiling)": E's was MAP11's lab wall, 256 high, on N's 320)
+    # (the room's own coordinates, NOW's: P4's is THEN's less OFF)
+    levers = {"E": ((0, 1088), (0, 1152), "stair", NOW, CE - FL), "P1": ((1408, 1568), (1408, 1504), "b2", NOW, CE - GL),
+              "P5": ((352, 0), (288, 0), "b1", NOW, CE - GL), "P4": ((416, 832), (416, 768), "span", THEN, CE - GL)}
+    for post, (a, b, what, when, h) in levers.items():
+        a, b = (T(*a), T(*b)) if when == THEN else (P(*a), P(*b))
         m.cut(a, b)
-        m.line(a, b, special=130, args=(tid[what],), playeruse=True, repeatspecial=True, mid=LIVE[when], exact=True,
-               dontpegbottom=True)
+        m.line(a, b, special=130, args=(tid[what],), playeruse=True, repeatspecial=True, mid=gfx_rig.lever_name(h),
+               exact=True, dontpegbottom=True)
+    lever_floor = {"E": FL, "P1": GL, "P5": GL, "P4": GL}
+    g0 = Geo(m, first, {})
+    for post, (a, b, what, when, h) in levers.items():
+        si = g0.at((X + (a[0] + b[0]) / 2 + (b[1] - a[1]) / 8, Y + (a[1] + b[1]) / 2 - (b[0] - a[0]) / 8
+                    + (OFF if when == THEN else 0)))
+        s = m.sectors[si]
+        assert (s["floor"], s["ceil"] - s["floor"]) == (lever_floor[post], h), \
+            f"{name}: {post}'s lever is not as high as its wall ({s['ceil'] - s['floor']} high, the picture {h})"
+        assert s["wall"] == "AJWALL", f"{name}: {post}'s lever stands on {s['wall']}, its picture on AJWALL"
     # --- the posts: E, P1, P5 NOW; P4 THEN; P2 and P3 on their plates ----------------------------------------------
     spots = {"E": (marks["E"], 180), "P1": (marks["P1"], 0), "P5": (marks["P5"], 270), "P4": ((marks["P4"][0], marks["P4"][1] + OFF), 0),
              "P2": (P(912, 704), 180), "P3": (P(1344, 856), 90)}
@@ -217,10 +233,98 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
     # --- the way on W, worked from the far side (x 1424 on is the caller's) ----------------------------------------
     shutters[pdox_shutter(m, P(1424, 960), P(1424, 1024), (-1, 0), FL, ids["way"], CREW_WAY_T)] = 96
     # --- the boards and the plates: on N's west wall beside E, on F's east wall by time door 1 --------------------
-    m.thing(X + 1, Y + 1250, BOARD_T, angle=0, height=8.0, args=(k,))         # (rig.zs: 200 across, 145 high)
-    m.thing(X + 1, Y + 1410, RIG_PLATE_T, angle=0, height=48.0)
-    m.thing(X + 1407, Y + 1328, BOARD_T, angle=180, height=8.0, args=(k,))
-    m.thing(X + 1407, Y + 1088, RIG_PLATE_T, angle=180, height=48.0)
+    # (rig.zs: the board 230 across, 145 high; gfx_rig's BOARD_W, BOARD_H at its SCALE). Along each wall nothing
+    # overlaps (8 or more between) and all stays on the wall
+    BW, BH = gfx_rig.BOARD_W * gfx_rig.SCALE, gfx_rig.BOARD_H * gfx_rig.SCALE
+    PW, PH = gfx_rig.PLATE_W, gfx_rig.PLATE_H
+    BOARD_Z, PLATE_Z, GAP = 8, 48, 8
+
+    def span(c, w):
+        return (c - w / 2, c + w / 2)
+
+    def apart(what, run, items):
+        """`items` (what, (from, to)) along one wall: each on the wall's solid run, and GAP or more apart."""
+        for n_, (lo, hi) in items:
+            assert run[0] <= lo and hi <= run[1], f"{name}: on {what}, {n_} ({lo:.0f}..{hi:.0f}) leaves the wall {run}"
+        s = sorted(items, key=lambda it: it[1][0])
+        for (n1, (_, hi)), (n2, (lo, _)) in zip(s, s[1:]):
+            assert lo - hi >= GAP, f"{name}: on {what}, {n1} and {n2} are {lo - hi:.0f} apart"
+
+    # the posts' name plates (gfx_rig: AJKPB0..G0, AjarRigPlate args[0] 1..6 by puzzle34.ORDER), each at its post's
+    # time: over each lever, centred on its piece, the bottom 88 over the post's floor (the lever's iron plate ends 78
+    # up; a figure at the lever, 56 high, does not hide it); P2's and P3's on the wall one coming to the plate faces,
+    # the bottom 64 over that floor. (where along the wall, the wall's run, its floor, the height over it)
+    LEVER_TOP, FIGURE_H = 52 + 26, 56                   # gfx.lever: the switch's plate to 26 over its middle, 52 up
+    # Each name plate carries the post's own lamp (Vadim, 2026-12-09: "Can we also mark posts?"; rig.zs: the board's
+    # AjarCrewLamp, 1.5 times its size, showing what the post's row on the board shows): just right of the plate as one
+    # facing it sees it, its middle at the plate's; P2's over the plate (its wall, between the booth's corner and its
+    # south window, is 64 long and the plate 62). AjarRigPlate args: the post (1..6), the lamp's middle along the
+    # plate's right from the plate's, the lamp's foot over the plate's, the fight
+    LAMP, LAMP_GAP = gfx_rig.LAMP_D * gfx_rig.POST_LAMP_SCALE, 2
+    plates = {"E": ((1, 1120), 0, FL, 88), "P1": ((1407, 1536), 180, GL, 88), "P5": ((320, 1), 90, GL, 88),
+              "P4": ((415, 800 + OFF), 180, GL, 88), "P2": ((912, 657), 90, z - 32, 64), "P3": ((1407, 840), 180, GL, 64)}
+    plate_span = {}
+    for i, post in enumerate(puzzle34.ORDER):
+        (px, py), ang, fl, up = plates[post]
+        w, h = gfx_rig.name_size(post)
+        c = py if ang in (0, 180) else px
+        right = {0: 1, 180: -1, 90: -1, 270: 1}[ang]          # the plate's right along the wall's coordinate
+        if post == "P2":
+            along, lamp_up = 0, h + LAMP_GAP
+            plate_span[post] = span(c, max(w, LAMP))
+        else:
+            along, lamp_up = round(w / 2 + LAMP_GAP + LAMP / 2), round((h - LAMP) / 2)
+            lamp_c = c + right * along
+            plate_span[post] = (min(c - w / 2, lamp_c - LAMP / 2), max(c + w / 2, lamp_c + LAMP / 2))
+        assert fl + up + lamp_up + LAMP < CE, f"{name}: {post}'s lamp meets the ceiling"
+        if post in levers:
+            a, b = levers[post][:2]
+            piece = (min(a[1], b[1]), max(a[1], b[1])) if a[0] == b[0] else (min(a[0], b[0]), max(a[0], b[0]))
+            assert abs(c - sum(piece) / 2 - (OFF if post == "P4" else 0)) < 1, \
+                f"{name}: {post}'s name plate is not centred over its lever"
+            assert up >= LEVER_TOP + 8 and up >= FIGURE_H, f"{name}: {post}'s name plate is hidden"
+        else:
+            assert 56 <= up <= 72, f"{name}: {post}'s name plate is not at eye height"
+        m.thing(X + px, Y + py, RIG_PLATE_T, angle=ang, height=float(up), args=(i + 1, along, lamp_up, k))
+
+    def with_plate(post):
+        a, b = levers[post][:2]
+        lo, hi = (min(a[1], b[1]), max(a[1], b[1])) if a[0] == b[0] else (min(a[0], b[0]), max(a[0], b[0]))
+        if post == "P4":
+            lo, hi = lo + OFF, hi + OFF
+        return (f"lever {puzzle34.NAMES[post]} and its plate", (min(lo, plate_span[post][0]), max(hi, plate_span[post][1])))
+
+    # N's west wall (x 0): solid from the neck's mouth (y 1088) to the north gallery's railing (1472): lever E's piece
+    # (1088..1152) with its plate, the board in the rest, the plate TEST RIG beside it if both fit, else over it
+    n_run, e_item = (1088, 1472), with_plate("E")
+    free = (e_item[1][1] + GAP, n_run[1])
+    if BW + GAP + PW <= free[1] - free[0]:
+        nb = free[0] + BW / 2
+        npl = (nb + BW / 2 + GAP + PW / 2, PLATE_Z)
+    else:                                               # (the board 230 across: it does not)
+        nb = (free[0] + free[1]) / 2
+        npl = (nb, BOARD_Z + BH + 12)
+        assert FL + npl[1] + PH < CE, f"{name}: the plate TEST RIG over N's board meets the ceiling"
+    apart("N's west wall", n_run, [e_item, ("the board", span(nb, BW))]
+          + ([("the plate TEST RIG", span(npl[0], PW))] if npl[1] == PLATE_Z else []))
+    m.thing(X + 1, Y + nb, BOARD_T, angle=0, height=float(BOARD_Z), args=(k,))
+    m.thing(X + 1, Y + npl[0], RIG_PLATE_T, angle=0, height=float(npl[1]))
+    # F's east wall (x 1408, y 896..1472): W (960..1024), the plate TEST RIG, time door 1 (1152..1216), the board
+    fpl = 1088
+    fb = (1216 + GAP + 1472) / 2
+    apart("F's east wall", (896, 1472), [("W", (960, 1024)), ("the plate TEST RIG", span(fpl, PW)),
+                                         ("time door 1", (1152, 1216)), ("the board", span(fb, BW))])
+    m.thing(X + 1407, Y + fb, BOARD_T, angle=180, height=float(BOARD_Z), args=(k,))
+    m.thing(X + 1407, Y + fpl, RIG_PLATE_T, angle=180, height=float(PLATE_Z))
+    # the other posts' walls: P1's, the north gallery's east wall; P5's, the south gallery's south wall east of cdS
+    # (time door 9 at 384..448); P4's, the pillar's face THEN; P2's, the booth's south wall between its south-west
+    # corner and its south window; P3's, the south gallery's east wall (time door 10 at 384..448)
+    apart("the north gallery's east wall", (1472, 1600), [with_plate("P1")])
+    apart("the south gallery's south wall", (96, 544), [with_plate("P5"), ("time door 9", (384, 448))])
+    apart("the pillar THEN", (736 + OFF, 864 + OFF), [with_plate("P4")])
+    apart("the booth's south wall", (880, 944), [("the plate SHUTTER", plate_span["P2"])])
+    apart("the south gallery's east wall", (0, 896), [("the plate BOOTH DOOR", plate_span["P3"]),
+                                                       ("time door 10", (384, 448))])
 
     # --- time doors, the box, the zones ----------------------------------------------------------------------------
     doors = [(P(1408, 1152), P(1408, 1216), (1, 0), FL, FAR), (P(0, 704), P(0, 768), (-1, 0), PT, PIT),
@@ -339,6 +443,17 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
         nudge = 24 if what == "cdN" else -24
         assert g.sees(v, (cross[0], cross[1] - nudge, cross[2])), f"{name}: the way to {what} is not clear"
         assert g.sees((back[0], back[1] - nudge, back[2]), q), f"{name}: THEN, P4 is not seen from {what}"
+    # P2's and P3's name plates: within 160 of the post's spot, and seen from it and from the way to it (the plate's
+    # middle, a unit off its wall)
+    for post, way in (("P2", [P(928, 920), P(928, 860)]), ("P3", [P(1344, 64), P(1344, 480), P(1344, 760)])):
+        (px, py), ang, fl, up = plates[post]
+        face = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[ang]
+        mid = (X + px + face[0], Y + py + face[1], fl + up + gfx_rig.NAME_H / 2)
+        spot = spots[post][0]
+        assert ((mid[0] - spot[0]) ** 2 + (mid[1] - spot[1]) ** 2) ** 0.5 <= 160, f"{name}: {post}'s plate is far from it"
+        for p in [spot] + way:
+            pf = g.floor(g.at(p))
+            assert g.sees((p[0], p[1], pf + eye), mid), f"{name}: {post}'s plate is not seen from {p}"
 
     return {"landing": P(32, 1024), "way": P(1424, 992), "walks": walks, "regions": regions, "zones": zones,
             "spots": spots, "then": zone_then, "neck": NECK}

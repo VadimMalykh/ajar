@@ -1,15 +1,18 @@
 // The Trio lab's tests (map TRIO: tools/map_trio.py; the door trio.zs; PLAN.md, "The Trio lab").
-//   MAP=TRIO MODE=n tools/smoke.sh (TIMEOUT 400 or more on a busy machine); EXTRA="+set ajar_trio_rule 1": rule B
-//   1  views (screenshots, tools/smoke_TRIO_1.cfg: one at 50 + 70 n, the automap last)
+//   MAP=TRIO MODE=n tools/smoke.sh (TIMEOUT 400 or more on a busy machine). The level starts in rule B, the game's rule
+//   (the cvar ajar_trio_rule's default, 1); rule A by EXTRA="+set ajar_trio_rule 0" (the cvar is read at load: a cfg,
+//   run once the map is up, cannot set it). MODES 1, 3 and 4 are written for rule A and fail at once without it
+//   (needsRuleA); MODE 2 takes either and sets each rule it checks; MODE 5 walks the rule it starts in.
+//   1  views (screenshots, tools/smoke_TRIO_1.cfg: one at 50 + 70 n, the automap last); rule A
 //   2  the rule: both rules, every set of hung leaves in a fixed choice of frames (I 101, II 102, III 105): which
 //      frame's line opens onto which, which are shut; the words, take-down, the swaps, the lever by real presses, a
 //      leaf that starts hung, the refusals, the thief
 //   3  one way: I in 101, II in 104, III in 105 (rule A): walked, shot (hitscan, rocket, plasma, an imp's ball, a
 //      zombieman's shot), sound, sight
-//   4  the company: the pen's five woken by shots through I (101) to II (104): the ring whole, then broken; a demon
-//      that follows the player through a leaf, and whether it comes back
+//   4  the company (rule A): the pen's five woken by shots through I (101) to II (104): the ring whole, then broken; a
+//      demon that follows the player through a leaf, and whether it comes back
 //   5  the walk: the solver's answer by the player's own moves to the level's end, under the rule the level starts
-//      in; under rule A the trap first (II alone, up to the loft, III shut, off by the squeeze with empty hands)
+//      in (by default B: 4 door actions); under rule A the trap first (II alone, up to the loft, III shut, off by the squeeze with empty hands)
 // Ids: frames 101, 102 (the hall's south wall), 103 (its west wall), 104 (the pen's south wall), 105 (the loft's north
 // wall), 190 the brass frame (the night room); 201 RED's far side. The lever's line 660, the sign's 661.
 
@@ -149,6 +152,8 @@ class TrioTest : EventHandler
 		int s = l.frontsector.CenterFloor() < l.backsector.CenterFloor() ? 0 : 1;
 		return TexMan.GetName(l.sidedef[s].GetTexture(Side.bottom));
 	}
+	// a rule set by the test: the links, the lever and the sign as the lever would leave them
+	void SetRule(int rule) { h.trioRule = rule; AjarTrio.Relink(h); AjarTrio.ShowRule(h); }
 	string Leaves() { return DoorS(leaf[1]) .. " | " .. DoorS(leaf[2]) .. " | " .. DoorS(leaf[3]); }
 
 	// --- the player's controls ------------------------------------------------------------------------------------
@@ -280,6 +285,8 @@ class TrioTest : EventHandler
 			if (mode != 3 && mode != 4) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("start %s; rule %s; %d monsters; %s; %s", Where(mo), Rule(), penOwn.Size(), Leaves(), DoorS(red)));
 			if (mode == 2 || mode == 3 || mode == 5) ClearOwn();
+			if ((mode == 1 || mode == 3 || mode == 4) && h.trioRule != AjarTrio.RING)
+				Check("needsRuleA", false, "this mode is written for rule A: run it with EXTRA=\"+set ajar_trio_rule 0\"");
 		}
 		cur = 2;
 		if (mode == 1) Views(mo);
@@ -397,7 +404,9 @@ class TrioTest : EventHandler
 				&& leaf[3].trioNo == 1 && !leaf[3].nailer, DoorS(leaf[3]) .. "; " .. Line_(105));
 			Check("startLeaning", !leaf[1].frame && !leaf[2].frame && !leaf[1].bInvisible && Spr(leaf[1]) == "AJ3I" && Spr(leaf[2]) == "AJ3J" && leaf[1].glowR == AjarTrio.GLOW_R, Leaves());
 			Check("startLabels", leaf[1].Label() == "BLACK I" && leaf[2].Label() == "BLACK II" && leaf[3].Label() == "BLACK III" && leaf[2].BackTex() == "AJ3LF2", Leaves());
-			Check("startRuleA", h.trioRule == AjarTrio.RING && LowerOf(LEVER) == "AJTRLV0" && LowerOf(SIGN) == "AJTRSA", LowerOf(LEVER) .. " " .. LowerOf(SIGN));
+			bool b = CVar.GetCVar("ajar_trio_rule").GetInt() != 0;
+			Check(b ? "startRuleB" : "startRuleA", h.trioRule == (b ? AjarTrio.NEXT : AjarTrio.RING) && LowerOf(LEVER) == (b ? "AJTRLV1" : "AJTRLV0")
+				&& LowerOf(SIGN) == (b ? "AJTRSB" : "AJTRSA"), LowerOf(LEVER) .. " " .. LowerOf(SIGN));
 			Array<int> ids;
 			h.StrayPool(ids);
 			string pool = "";
@@ -407,7 +416,7 @@ class TrioTest : EventHandler
 		// every set, both rules, by script (Hang / Unhang)
 		for (int rule = 0; rule < 2; rule++)
 		{
-			if (At()) { h.trioRule = rule; AjarTrio.Relink(h); }
+			if (At()) SetRule(rule);
 			for (int set = 0; set < 8; set++)
 			{
 				if (At()) Arrange(set & 1 ? 101 : 0, set & 2 ? 102 : 0, set & 4 ? 105 : 0);
@@ -416,7 +425,7 @@ class TrioTest : EventHandler
 		}
 		// the words, the take-down and the swaps by real USE presses, rule A (III hangs in 105 all along: with I and II
 		// hung too, the ring is whole)
-		if (At()) { h.trioRule = AjarTrio.RING; Arrange(0, 0, 105); }
+		if (At()) { SetRule(AjarTrio.RING); Arrange(0, 0, 105); }
 		if (At()) { Pose(mo, 256, 100, 270); PressUse(mo); }
 		if (At()) Check("wordsTakeIA", h.carried == leaf[1] && h.said == "Leaf I of the BLACK trio. It opens onto leaf II,\nwherever that hangs.", SaidNow());
 		if (At()) UseAt(mo, 101);

@@ -1,7 +1,7 @@
 """The Trio lab's pictures (tools/map_trio.py, src/zscript/trio.zs): the Trio's three leaves, the rule's lever and sign.
 
 The leaf is drawn as gfx.door draws a colour door (64 by 96, the same frame, panels and knob, the same grab), in
-near-black paint (BLACK, colour 17) with a big pale numeral in its upper panel where a colour door has its glyph:
+near-black paint (BLACK, colour 18) with a big pale numeral in its upper panel where a colour door has its glyph:
 I, II or III.
 
   sprites/AJ3IA0, AJ3JA0, AJ3KA0   leaves I, II and III, leaning and hung (as AJD<c>A0)

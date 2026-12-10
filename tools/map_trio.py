@@ -3,7 +3,8 @@
 A lab for the Trio (PLAN.md, "New doors in maps 8 to 13", B: MAP13; "The Trio lab"): three leaves of BLACK, chalked I,
 II and III, with no far side of their own. Hung, a leaf opens ONE WAY onto the frame where another leaf of the trio
 hangs; which one is the rule, and the lab has both, switched by a lever on the loft's face (and by the cvar
-ajar_trio_rule in the tests; the level starts in rule A):
+ajar_trio_rule in the tests). The level starts in rule B, the game's rule (Vadim, 2026-12-09: "B"), and is solved in 4
+door actions under it; rule A is kept on the lever as the other rule to compare (6 door actions under it):
   rule A, the ring: I onto II, II onto III, III onto I, always; a leaf whose next one hangs nowhere is shut;
   rule B, the next that hangs: each leaf onto the next of I, II, III, I that hangs somewhere.
 The rule is src/zscript/trio.zs; the tests src/zscript/triotest.zs (MODE=1..5).
@@ -63,10 +64,10 @@ for a, b in zip(cuts, cuts[1:]):
     if (a, b) == GAP:
         m.line((a, 512), (b, 512), id=ajarmap.SQUEEZE, blockmonsters=True)
     elif (a, b) == LEVER_X:
-        m.line((a, 512), (b, 512), lower="AJTRLV0", special=130, args=(LEVER_TID,), playeruse=True, repeatspecial=True,
+        m.line((a, 512), (b, 512), lower="AJTRLV1", special=130, args=(LEVER_TID,), playeruse=True, repeatspecial=True,
                id=LEVER, **RAIL)
     elif (a, b) == SIGN_X:
-        m.line((a, 512), (b, 512), lower="AJTRSA", id=SIGN, **RAIL)
+        m.line((a, 512), (b, 512), lower="AJTRSB", id=SIGN, **RAIL)
     else:
         m.line((a, 512), (b, 512), floorpeg=True, **RAIL)
 m.thing(448, 480, LEVER_T, id=LEVER_TID, args=(LEVER, SIGN))
@@ -100,7 +101,7 @@ ajarmap.way_home(m, *NIGHT, RED)
 m.sector(rect(-704, 352, 0, 448), ceil=128, light=176, wall=WALL)
 
 PUZZLE = dict(
-    start="hall", goal="exit", complete=True, home_frame=ajarmap.HOME, trio_rule="ring",
+    start="hall", goal="exit", complete=True, home_frame=ajarmap.HOME, trio_rule="next",
     names={**ajarmap.NAMES, **ajarmap.trio_names(1)},
     walk=[("hall", "pen"), ("pen", "hall"),                 # the doorway and the vestibule
           ("loft", "hall", "", "squeeze"),                  # the gap in the rail: empty hands, and a drop
