@@ -51728,11 +51728,18 @@ ids had been the 13th's unused THEN copies of the dummy frames 111 and 112.
   USE (the design).
 - The theatre's arachnotron is placed first (its own area), so that the stands leave it room.
 
-Weak points seen in the views (MODE 12): the painted flats by the store's door read as windows onto a garden from
-frame 132's side; the store's door is dim seen from the dark foyer; the station's fight is hard to see in the dark
-station (as the second version's was); the timetable prints LINE 2's hours in black like the day lines, where N4's and
-LINE 5's are red; door 2's close view shows only its blind (its plate above the view, as door 5's); LINE 2's mouth in
-the foyer is the doorway's plain white frame, told only by what shows through it (the bus's blind, or the square).
+Weak points seen in the views (MODE 12), and the three mended the same day after the coordinator's look: **mended**
+the painted flats (they stood flush in the door's wall and from frame 132 read as windows onto a garden by day: they
+now stand free on feet, `FLATS` in map_return_theatre.py, at x 176..304, y 1760..1776 and x -48..80, y 1784..1800 of
+MAP03's, a column and a drape painted on their faces, `AJ28LFL`, raw canvas, frame and brace on their backs,
+`AJ28LFB`; the wall beside the door plain); **mended** the timetable (LINE 2's hours were printed black like the lines
+that never run: MAP28 has its own, `AJ28DT2`, LINE 2 in red as N4 and LINE 5; `AJ28DT4` stays as it was, MAP29's
+square shows it); **mended** the store's dim door (a lit patch of floor before it, `DOOR_PATCH` x 64..192, y
+1616..1680 of MAP03's, light 160 against the foyer's 96 to 140, a standing lamp west of it, `DOOR_LAMPS`, MAP03's own candelabra east: from
+LINE 2's mouth the lit steel door and its lamps are the brightest thing on the foyer's north side, partly behind a
+playbill stand). Standing: the station's fight is hard to see in the dark station (as the second version's was);
+door 2's close view shows only its blind (its plate above the view, as door 5's); LINE 2's mouth in the foyer is the
+doorway's plain white frame, told only by what shows through it (the bus's blind, or the square).
 
 Not tested: the fights fought (counted under the autotest: 19, 14, 12 on skill 4) and their balance on other skills;
 save and load in the half hour; a monster at door 2's blind or in LINE 2's doorway; the cloakroom's door; the views on

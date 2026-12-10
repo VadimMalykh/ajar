@@ -25,8 +25,8 @@ for good. Frame 132 (THEN alone, plain) in its north wall opposite the door, GRE
 far side (223) in the line office leads here at any hour while it hangs. Props as bodies: prop shelves on the west wall,
 costume rails on the east wall, two painted flats standing free on feet (FLATS; 2026-12-10: off the door's wall),
 three hampers (one a stack of two) (gfx_return_depot.make_theatre); a work lamp; supplies for the fight (a shell box, a
-rocket box, a medikit, two stimpacks). Before its door on the foyer's side a lit patch of floor (160) and two standing
-lamps (DOOR_PATCH, DOOR_LAMPS): the brightest thing on the foyer's north side.
+rocket box, a medikit, two stimpacks). Before its door on the foyer's side a lit patch of floor (160), a standing lamp
+west of it and MAP03's candelabra east of it (DOOR_PATCH, DOOR_LAMPS): the brightest thing on the foyer's north side.
 
 The fight (map_return_square.build, cause 10 + GREEN: GREEN first taken down) is placed in THEATRE_AREAS by the
 square's Halton finder: in the foyer and before the store's door, in waves.
@@ -77,10 +77,11 @@ FLATS = [((176, 1760, 304, 1776), ((184, 1776, 192, 1800), (288, 1776, 296, 1800
          ((-48, 1784, 80, 1800), ((-40, 1800, -32, 1824), (64, 1800, 72, 1824)))]
 FLAT_TOP, FOOT_TOP = 128, 20
 # the store's door seen from the foyer: a lit patch of floor before it (light 160 against the foyer's 96 by night) and a
-# standing lamp either side of it (2026-12-10, mended: the door was too dim to be found)
+# standing lamp west of it, MAP03's own candelabra east of it at (216, 1656) (2026-12-10, mended: the door was too dim to
+# be found)
 DOOR_PATCH = (64, 1616, 192, 1680)
 DOOR_PATCH_LIGHT = 160
-DOOR_LAMPS = [(40, 1656), (216, 1656)]
+DOOR_LAMPS = [(40, 1656)]
 STANDING_LAMP = 2028
 TECHLAMP = 86
 STORE_THINGS = [((-40, 1744), TECHLAMP), ((232, 2000), 2049), ((264, 2040), 2046), ((200, 2048), 2012),

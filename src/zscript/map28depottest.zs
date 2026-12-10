@@ -1684,7 +1684,7 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the property store: the prop shelves and the hampers", Thr(260, 1950), 180);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the property store: the costume rails", Thr(60, 1800), 20);
+		if (At()) View(mo, "THEN, the property store: the costume rails, a flat's face", Thr(110, 1830), 15);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the property store as he comes out of frame 132: the door, the flats", Thr(128, 2060), 270);
 		if (Seg(69)) {}
