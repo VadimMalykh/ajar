@@ -477,7 +477,7 @@ class Map28DepotTest : EventHandler
 	const PINK_J = 130;
 	AjarDoor pink;
 	Map28DepotVoice chainV, shutterV;
-	bool InStore(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2040, 2880 + T, 2176, 3216 + T); }
+	bool InLeafStore(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2040, 2880 + T, 2176, 3216 + T); }
 	bool InShopW(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1600, 2880 + T, 2032, 3216 + T); }
 	double ShutterHead() { return CeilAt((2036, 3136 + T)) - BL; }
 	bool ShutterUp() { return ShutterHead() >= 110; }
@@ -528,7 +528,7 @@ class Map28DepotTest : EventHandler
 		if (St() && X(mo, (1888, 2724 + T))) Next();
 		if (St() && W(mo, (2088, 2920 + T)))      // (out of the far side's mouth, into the store)
 		{
-			Check("throughPinkIntoTheStore", InStore(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
+			Check("throughPinkIntoTheStore", InLeafStore(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
 			Next();
 		}
 		if (St() && W(mo, (2064, 3100 + T))) Next();
@@ -629,7 +629,7 @@ class Map28DepotTest : EventHandler
 		if (St() && X(mo, (1888, 2724 + T))) Next();
 		if (St() && W(mo, (2088, 2920 + T)))
 		{
-			Check("throughPinkIntoTheStoreWithTheClockedDoor", InStore(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
+			Check("throughPinkIntoTheStoreWithTheClockedDoor", InLeafStore(mo) && h.carried == clocked, Where(mo) .. "; " .. Store());
 			Next();
 		}
 		if (St() && W(mo, (2096, 3020 + T))) Next();
@@ -649,7 +649,7 @@ class Map28DepotTest : EventHandler
 		if (St()) { Pose(mo, 2064, 3136 + T, 180); Next(); }
 		if (St() && Run(mo, 180, 40, WALKKEY))
 		{
-			Check("theShutterHoldsFromTheStore", InStore(mo) && ShutterDown(), Where(mo));
+			Check("theShutterHoldsFromTheStore", InLeafStore(mo) && ShutterDown(), Where(mo));
 			Next();
 		}
 		if (St() && W(mo, (2064, 3192 + T), 4)) { UseAt(mo, 180); Next(); }
@@ -701,7 +701,7 @@ class Map28DepotTest : EventHandler
 		if (St() && X(mo, (2260, 2944 + T))) Next();
 		if (St() && W(mo, (2088, 2920 + T)))
 		{
-			Check("throughPinkInJIntoTheStoreItHangsIn", InStore(mo), Where(mo));
+			Check("throughPinkInJIntoTheStoreItHangsIn", InLeafStore(mo), Where(mo));
 			Next();
 		}
 		if (St()) { h.keepAmbushers = true; Next(); }
