@@ -974,38 +974,47 @@ def make_last(out):
     # AJ28DT4H, scaled in textures.txt): the stop's sign, then the eight lines as MAP22's timetable lists them (branch
     # owed-small, gfx_dayreturn.timetable_on: 3 the number alone, 6 ИНСТИТУТ), each with its first and last bus; line 4
     # is N4 here, and N4's and 5's hours are in red (the night line, and 5 with the first bus of the morning)
-    w = Wall(64, 128, 128, 0, 64)
-    look1.WALLS["SS"](w)
-    tt = gfx_look22.double(w)
-    im = tt.im
-    im.rect(12, 4, 116, 40, (236, 232, 214))           # the stop's sign
-    im.frame(12, 4, 116, 40, (40, 60, 100), 3)
-    im.disc(64, 22, 14, (40, 60, 100))
-    im.disc(64, 22, 11, (236, 232, 214))
-    text(im, "A", 60, 17, (40, 60, 100), 2)
-    im.rect(2, 44, 126, 252, (244, 242, 236))          # the timetable, pinned
-    im.frame(2, 44, 126, 252, (120, 118, 110), 2)
-    day = (60, 60, 70)
-    for k, (n, words, first, last) in enumerate((("1", "ГОСТИНИЦА", "5.30", "23.00"), ("2", "ТЕАТР", "6.00", "22.30"),
-                                                 ("3", "", "6.30", "22.00"), ("N4", None, "23.30", "4.30"),
-                                                 ("5", "ВОКЗАЛ", "4.00", "23.10"), ("6", "ИНСТИТУТ", "6.00", "21.30"),
-                                                 ("7", "ДЕПО", "5.45", "23.15"), ("8", "ПЕРЕСАДКА", "6.15", "22.45"))):
-        y = 48 + k * 25                                 # a row: the number and the place 10 high, the hours 10 high
-        night = n in ("N4", "5")
-        if words is None:                               # line 4: the night line, N4
-            big(im, "N4", 4, y, GD.INK)
-        else:
-            digit(im, n, 4, y, GD.INK, 2)
-            if words:
-                GD.cyr(im, words, 14, y, day, 2)
-        c = red if night else day
-        big(im, first, 14, y + 13, c)
-        x = 14 + len(first) * 8
-        im.rect(x, y + 17, x + 6, y + 19, c)
-        big(im, last, x + 8, y + 13, c)
-    for x, y in ((5, 47), (121, 47), (5, 247), (121, 247)):
-        im.rect(x, y, x + 2, y + 2, (150, 40, 40))
+    def timetable(night_lines):
+        w = Wall(64, 128, 128, 0, 64)
+        look1.WALLS["SS"](w)
+        tt = gfx_look22.double(w)
+        im = tt.im
+        im.rect(12, 4, 116, 40, (236, 232, 214))           # the stop's sign
+        im.frame(12, 4, 116, 40, (40, 60, 100), 3)
+        im.disc(64, 22, 14, (40, 60, 100))
+        im.disc(64, 22, 11, (236, 232, 214))
+        text(im, "A", 60, 17, (40, 60, 100), 2)
+        im.rect(2, 44, 126, 252, (244, 242, 236))          # the timetable, pinned
+        im.frame(2, 44, 126, 252, (120, 118, 110), 2)
+        day = (60, 60, 70)
+        for k, (n, words, first, last) in enumerate((("1", "ГОСТИНИЦА", "5.30", "23.00"), ("2", "ТЕАТР", "6.00", "22.30"),
+                                                     ("3", "", "6.30", "22.00"), ("N4", None, "23.30", "4.30"),
+                                                     ("5", "ВОКЗАЛ", "4.00", "23.10"), ("6", "ИНСТИТУТ", "6.00", "21.30"),
+                                                     ("7", "ДЕПО", "5.45", "23.15"), ("8", "ПЕРЕСАДКА", "6.15", "22.45"))):
+            y = 48 + k * 25                                 # a row: the number and the place 10 high, the hours 10 high
+            night = n in night_lines
+            if words is None:                               # line 4: the night line, N4
+                big(im, "N4", 4, y, GD.INK)
+            else:
+                digit(im, n, 4, y, GD.INK, 2)
+                if words:
+                    GD.cyr(im, words, 14, y, day, 2)
+            c = red if night else day
+            big(im, first, 14, y + 13, c)
+            x = 14 + len(first) * 8
+            im.rect(x, y + 17, x + 6, y + 19, c)
+            big(im, last, x + 8, y + 13, c)
+        for x, y in ((5, 47), (121, 47), (5, 247), (121, 247)):
+            im.rect(x, y, x + 2, y + 2, (150, 40, 40))
+        return tt, im
+
+    tt, im = timetable(("N4", "5"))
     out["patches/AJ28DT4H.png"] = im.png()
+    # >>> the last part's third version (task map28-lines): MAP28's own timetable, LINE 2's hours in red too (it runs on
+    # the stop's clock); AJ28DT4 stays as it was (MAP29's square shows it)
+    tt2, im2 = timetable(("N4", "5", "2"))
+    out["patches/AJ28DT2H.png"] = im2.png()
+    # <<< the third version
 
     b = Wall(64, 128, 128, 0, 64)                       # the kiosk's front (look 1's KS, shown 0..128) and the paper
     look1.WALLS["KS"](b)
@@ -1019,7 +1028,10 @@ def make_last(out):
                                  '\tPatch "AJ28DKPH", 0, 0\n}\n'
                                  "// the shelter's timetable, twice the size\n"
                                  f'WallTexture "AJ28DT4", {tt.w}, {tt.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
-                                 '\tPatch "AJ28DT4H", 0, 0\n}\n').encode()
+                                 '\tPatch "AJ28DT4H", 0, 0\n}\n'
+                                 "// the third version's: MAP28's own, LINE 2 in red (map_return_square.TIMETABLE2)\n"
+                                 f'WallTexture "AJ28DT2", {tt2.w}, {tt2.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                                 '\tPatch "AJ28DT2H", 0, 0\n}\n').encode()
 
     im, grab = look1.s_stand(hm=gfx_clock.STOPPED)
     out["sprites/AJJSE0.png"] = im.png(grab=grab)
@@ -1067,7 +1079,8 @@ def make_theatre(out, big, hours, red):
       AJ28LPB  64 by 104  a playbill stand in the theatre's foyer: the playbill in a timber frame on two legs
       AJ28LPS  64 by 112  the property store's prop shelves: masks, crowns, goblets, a skull, candlesticks, a globe
       AJ28LCR  64 by 80   a costume rail: the steel rail, the costumes hanging on it
-      AJ28LFL  64 by 128  a painted flat: a garden balustrade under a summer sky on canvas, its battens at the edges
+      AJ28LFL  64 by 128  a painted flat's face: a column and a drape on a dark painted wall (AJ28LFB its back: raw
+                          canvas, the timber frame and brace)
       AJ28LHM  64 by 40   a wicker hamper's side, two straps; AJ28LHT its lid (texture and flat)"""
     import gfx_dayreturn as GD
     import gfx_look22
@@ -1198,29 +1211,49 @@ def make_theatre(out, big, hours, red):
     im.noise(4, 2995)
     tex("AJ28LCR", im)
 
-    # the painted flat: canvas on battens, a garden balustrade under a summer sky
-    im = Img(64, 128, (120, 160, 200))
-    for y in range(64):
-        im.rect(0, y, 64, y + 1, (int(110 + y * 0.9), int(150 + y * 0.6), int(200 + y * 0.3)))
-    im.rect(0, 64, 64, 128, (78, 112, 64))                       # the hedge behind
-    for k in range(18):
-        cx, cy = rnd.randint(0, 63), rnd.randint(58, 80)
-        im.disc(cx, cy, rnd.randint(5, 9), shade((78, 112, 64), rnd.uniform(0.8, 1.2)))
-    stone = (214, 206, 186)
-    im.rect(0, 84, 64, 90, stone)                                # the balustrade's rail
-    im.rect(0, 116, 64, 122, shade(stone, 0.85))
-    for x0 in range(4, 64, 12):                                  # its balusters
-        im.rect(x0 + 1, 90, x0 + 7, 94, stone)
-        im.rect(x0 + 2, 94, x0 + 6, 110, stone)
-        im.rect(x0 + 1, 110, x0 + 7, 116, stone)
-        im.rect(x0 + 2, 94, x0 + 3, 110, shade(stone, 1.1))
-    for x in (0, 61):                                            # the battens
+    # the painted flat's face (mended 2026-12-10: the garden under a summer sky read as a window onto day): a fluted
+    # column and a crimson drape caught up with a gold cord, on a dark painted wall, brush-marked, the timber frame showing
+    # at its edges; nothing in it could be glass
+    im = Img(64, 128, (58, 40, 44))
+    for y in range(0, 128, 3):                                   # the painted wall: uneven brushing
+        im.rect(0, y, 64, y + 2, shade((58, 40, 44), 0.9 + 0.2 * rnd.random()))
+    stone = (206, 194, 168)
+    im.rect(6, 12, 26, 20, stone)                                # the capital
+    im.rect(4, 8, 28, 12, shade(stone, 1.1))
+    im.rect(8, 20, 24, 112, stone)                               # the shaft, fluted
+    for x0 in range(9, 24, 4):
+        im.rect(x0, 22, x0 + 1, 110, shade(stone, 0.75))
+    im.rect(8, 20, 10, 112, shade(stone, 1.15))
+    im.rect(4, 112, 28, 120, shade(stone, 0.9))                  # the base
+    crimson = (150, 24, 36)
+    for x0 in range(30, 62, 4):                                  # the drape, in folds, caught up at its middle
+        c = shade(crimson, 1.15 if (x0 // 4) % 2 else 0.8)
+        im.rect(x0, 4, x0 + 4, 60, c)
+        im.rect(x0 + (x0 - 30) // 4, 60, x0 + 4 + (x0 - 30) // 4, 122, c)
+    im.rect(30, 56, 62, 60, (214, 176, 72))                      # the gold cord
+    im.disc(44, 66, 3, (214, 176, 72))
+    im.rect(43, 66, 45, 76, (214, 176, 72))
+    im.rect(28, 0, 64, 4, (200, 160, 60))                        # the pelmet's fringe
+    for x in (0, 61):                                            # the frame's timber at the edges
         im.rect(x, 0, x + 3, 128, shade(timber, 1.0))
-    im.rect(0, 0, 64, 3, shade(timber, 1.0))
+    im.rect(0, 0, 64, 2, shade(timber, 1.0))
     im.rect(0, 125, 64, 128, shade(timber, 0.8))
-    text(im, "II", 50, 4, (60, 50, 40), 1)                       # the scene it is for, stencilled
     im.noise(5, 2996)
     tex("AJ28LFL", im)
+    # its back: raw canvas on the timber frame, a toggle rail across and a diagonal brace, the scene's number stencilled
+    im = Img(64, 128, (196, 184, 156))
+    im.noise(8, 2999)
+    for x in (0, 58):
+        im.rect(x, 0, x + 6, 128, shade(timber, 1.0))
+        im.rect(x, 0, x + 1, 128, shade(timber, 1.2))
+    for y in (0, 60, 122):                                       # the top, the toggle rail, the bottom
+        im.rect(0, y, 64, y + 6, shade(timber, 0.95))
+        im.rect(0, y, 64, y + 1, shade(timber, 1.2))
+    for k in range(52):                                          # the brace, corner to rail
+        im.rect(6 + k, 120 - k, 10 + k, 124 - k, shade(timber, 0.85))
+    text(im, "II", 30, 20, (70, 60, 50), 2)
+    im.rect(20, 86, 24, 90, (40, 40, 44))                        # a cleat, the lash line's
+    tex("AJ28LFB", im)
 
     # the hamper: wicker, two leather straps, a brass label
     def wicker(w, h, seed):

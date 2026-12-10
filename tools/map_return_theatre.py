@@ -23,9 +23,10 @@ north of the foyer, x -96..352, y 1696..2080 (MAP03's coordinates). Its door (ST
 foyer USE says "Bolted on the other side." (map28depot.zs Map28DepotVoice 7, thing STORE_VOICE); USE from inside opens it
 for good. Frame 132 (THEN alone, plain) in its north wall opposite the door, GREEN hanging in it from the start: GREEN's
 far side (223) in the line office leads here at any hour while it hangs. Props as bodies: prop shelves on the west wall,
-costume rails on the east wall, two painted flats leaning either side of the door, three hampers (one a stack of two)
-(gfx_return_depot.make_theatre); a work lamp; supplies for the fight (a shell box, a rocket box, a medikit, two
-stimpacks).
+costume rails on the east wall, two painted flats standing free on feet (FLATS; 2026-12-10: off the door's wall),
+three hampers (one a stack of two) (gfx_return_depot.make_theatre); a work lamp; supplies for the fight (a shell box, a
+rocket box, a medikit, two stimpacks). Before its door on the foyer's side a lit patch of floor (160) and two standing
+lamps (DOOR_PATCH, DOOR_LAMPS): the brightest thing on the foyer's north side.
 
 The fight (map_return_square.build, cause 10 + GREEN: GREEN first taken down) is placed in THEATRE_AREAS by the
 square's Halton finder: in the foyer and before the store's door, in waves.
@@ -63,13 +64,24 @@ PROPS = [   # (box, floor, side, top)
     ((-96, 1792, -64, 2080), 112, "AJ28LPS", "AJWOOD"),          # the prop shelves, the west wall
     ((312, 1792, 352, 1920), 80, "AJ28LCR", "AJTRIMF"),          # the costume rails, the east wall
     ((312, 1984, 352, 2080), 80, "AJ28LCR", "AJTRIMF"),
-    ((-96, 1696, 32, 1712), 128, "AJ28LFL", "AJWOOD"),           # two painted flats, leaning by the door
-    ((224, 1696, 352, 1712), 128, "AJ28LFL", "AJWOOD"),
     ((0, 1856, 64, 1904), 40, "AJ28LHM", "AJ28LHT"),             # hampers
     ((0, 1968, 64, 2016), 80, "AJ28LHM", "AJ28LHT"),             # (two, one on the other)
     ((184, 1856, 248, 1904), 40, "AJ28LHM", "AJ28LHT"),
 ]
-WOOD_ENDS = ("AJ28LPS", "AJ28LCR", "AJ28LFL")        # their short sides are timber
+WOOD_ENDS = ("AJ28LPS", "AJ28LCR")                   # their short sides are timber
+# two painted flats standing free in the store (2026-12-10, mended: no longer flush in the door's wall, where from frame
+# 132 they read as windows onto a garden by day): bodies 128 by 16, 128 high, their painted face south (AJ28LFL: a
+# column and a drape on a dark painted wall), their back north (AJ28LFB: raw canvas, the timber frame, the braces),
+# timber ends, each on two feet behind it (stage braces' weights, 8 by 24, 20 high). (box, the feet's boxes)
+FLATS = [((176, 1760, 304, 1776), ((184, 1776, 192, 1800), (288, 1776, 296, 1800))),
+         ((-48, 1784, 80, 1800), ((-40, 1800, -32, 1824), (64, 1800, 72, 1824)))]
+FLAT_TOP, FOOT_TOP = 128, 20
+# the store's door seen from the foyer: a lit patch of floor before it (light 160 against the foyer's 96 by night) and a
+# standing lamp either side of it (2026-12-10, mended: the door was too dim to be found)
+DOOR_PATCH = (64, 1616, 192, 1680)
+DOOR_PATCH_LIGHT = 160
+DOOR_LAMPS = [(40, 1656), (216, 1656)]
+STANDING_LAMP = 2028
 TECHLAMP = 86
 STORE_THINGS = [((-40, 1744), TECHLAMP), ((232, 2000), 2049), ((264, 2040), 2046), ((200, 2048), 2012),
                 ((-32, 1930), 2011), ((-32, 1964), 2011)]
@@ -105,6 +117,17 @@ def replaced():
             if hole:
                 nxt.append((rect(*hole), dict(S, floor=STAND_TOP, side=PLAYBILL, ftex="AJTRIMF")))
         out[cell] = nxt
+    # the lit patch before the store's door: each foyer cell it touches cut round its part (its light set after the
+    # excerpt's dimming, by the mark)
+    for cell in FOYER:
+        poly = src.polys[cell]
+        b = (min(p[0] for p in poly), min(p[1] for p in poly), max(p[0] for p in poly), max(p[1] for p in poly))
+        if b[2] <= DOOR_PATCH[0] or b[0] >= DOOR_PATCH[2] or b[3] <= DOOR_PATCH[1] or b[1] >= DOOR_PATCH[3]:
+            continue
+        assert cell not in out and sorted(poly) == sorted(rect(*b)), cell
+        rest, hole = _split(b, DOOR_PATCH)
+        out[cell] = [(rect(*r), dict(src.sectors[cell])) for r in rest] + \
+                    [(rect(*hole), dict(src.sectors[cell], user_doorpatch=1))]
     return out
 
 
@@ -183,6 +206,8 @@ def _build(m, t, th, GREEN, STORE_FRAME, STORE_TAG, STORE_VOICE, LOCKED_TID, VOI
     th.thing(*BACKPACK_AT, BACKPACK_T)
     for sec in m.sectors[first:]:
         sec["light"] = max(96, sec["light"] - NIGHT_DIM)
+        if sec.pop("user_doorpatch", None):
+            sec["light"] = DOOR_PATCH_LIGHT
     excerpt_end = len(m.sectors)
     # the cloakroom's door, an ordinary door (as map_opendoor_theatre._cut_rooms): its own lines, USE from both sides
     xs = [P(p)[0] for p in CLOAK_DOOR]
@@ -208,9 +233,14 @@ def _build(m, t, th, GREEN, STORE_FRAME, STORE_TAG, STORE_VOICE, LOCKED_TID, VOI
             th.line((x, y1), (x, y2), lower="AJWOOD")
     # --- the property store, its bolted door, frame 132 with GREEN in it
     store_first = len(m.sectors)
-    ajarmap.fitted(th, STORE, [(box, dict(floor=top, side=side, ftex=flat, light=STORE_LIGHT))
-                               for box, top, side, flat in PROPS],
-                   floor=0, ceil=STORE_CEIL, light=STORE_LIGHT, **STORE_LOOK)
+    bodies = [(box, dict(floor=top, side=side, ftex=flat, light=STORE_LIGHT)) for box, top, side, flat in PROPS]
+    for box, feet in FLATS:
+        bodies.append((box, dict(floor=FLAT_TOP, side="AJWOOD", ftex="AJTRIMF", light=STORE_LIGHT)))
+        bodies += [(f, dict(floor=FOOT_TOP, side="AJWOOD", ftex="AJTRIMF", light=STORE_LIGHT)) for f in feet]
+    ajarmap.fitted(th, STORE, bodies, floor=0, ceil=STORE_CEIL, light=STORE_LIGHT, **STORE_LOOK)
+    for (x1, y1, x2, y2), feet in FLATS:                 # the flats' faces: painted south, raw canvas north
+        th.line((x1, y1), (x2, y1), lower="AJ28LFL")
+        th.line((x1, y2), (x2, y2), lower="AJ28LFB")
     for (x1, y1, x2, y2), top, side, flat in PROPS:
         if side not in WOOD_ENDS:
             continue
@@ -230,5 +260,7 @@ def _build(m, t, th, GREEN, STORE_FRAME, STORE_TAG, STORE_VOICE, LOCKED_TID, VOI
     ajarmap.door(m, GREEN, *P(GREEN_AT), frame=STORE_FRAME)
     for (x, y), kind in STORE_THINGS:
         th.thing(x, y, kind)
+    for x, y in DOOR_LAMPS:
+        th.thing(x, y, STANDING_LAMP)
     dx, dy = th.dx, th.dy
     return first, places[0], (lambda p: (p[0] + dx, p[1] + dy)), store_first

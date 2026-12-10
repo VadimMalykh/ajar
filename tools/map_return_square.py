@@ -20,8 +20,9 @@ hangs there, and it is walked through, taken or hung only while the blind is up.
 it says "Line 5. The first bus is at 4.00." (Map28DepotVoice 5). Door 2 (the third version) is LINE 2, ТЕАТР, 6.00 -
 22.30 (plate AJ28DN2): a lip, a blind (SHUT_L2) and a fixed doorway (50) to the theatre, down at the start; USE at it
 says "Line 2. The first bus is at 6.00." (Map28DepotVoice 6). The stop's clock (NightClock, driven by the master
-clock, no fixture) hangs on the shelter's wall by the timetable (AJ28DT4, the hours of every line); USE under it:
-"The stop's clock is set from the line office, / behind the brass door." (Map28DepotVoice 4). The stop's post shows
+clock, no fixture) hangs on the shelter's wall by the timetable (AJ28DT2, the hours of every line, those of the
+lines on the stop's clock in red); USE under it: "The stop's clock is set from the line office, / behind the brass
+door." (Map28DepotVoice 4). The stop's post shows
 the same hour (map28depot.zs: AJJS frames E..K). The shelter's route board and the line office's light lamp 4 while
 N4 runs, in the colour of the door in door 4 (plain lit if none), lamp 5 while LINE 5 runs and lamp 2 while LINE 2
 runs (map28depot.zs).
@@ -101,6 +102,7 @@ STATION_FRAME, STORE_FRAME = 131, 132   # frames of THEN alone (plain): the stat
 L2_HOURS = (6 * 60, 22 * 60 + 30)       # LINE 2, 6.00 - 22.30
 PLATE_L2 = 9                            # night.zs PLATES[9], "LINE 2"
 PLATE2 = "AJ28DN2"                      # door 2's route plate: 2 ТЕАТР, 6.00 - 22.30
+TIMETABLE2 = "AJ28DT2"                  # MAP28's timetable: LINE 2's hours in red as N4's and 5's (TIMETABLE stays MAP29's)
 STATION_FRAME_AT = ((224, 0), (288, 0))  # MAP05's coordinates: the vestibule's south wall beside line 5's mouth (out south)
 STATION_LAMP_AT = (320, 20)             # a standing lamp between the frame and line 5's mouth
 # <<< the third version
@@ -359,7 +361,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     for a, b in (((256, -144), (448, -144)), ((256, -208), (256, -144)), ((448, -144), (448, -48)),
                  ((448, -48), (512, -48))):
         th.line(Z(a), Z(b), upper=EDGE["shelter"], exact=True)
-    piece(th, (448, -208), (512, -208), mid=TIMETABLE)
+    piece(th, (448, -208), (512, -208), mid=TIMETABLE2)      # (the third version: LINE 2 in red)
     # the stop's clock on the shelter's wall between the brass door and the timetable, driven by the master clock in
     # the line office (no winder here); USE at the wall under it says where it is set from
     th.thing(*Z((400, -207)), CLOCK_T, id=STOP_CLOCK, angle=90, height=64, args=(START, MASTER, 100, 0, 0))
