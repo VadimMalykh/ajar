@@ -385,14 +385,14 @@ extend class AjarHandler
 		case 16: SuRing(103, 109, 106, 107); SuPose(mo, 384, 330, 270); break;   // the ring whole, from the hall into leaf I
 		case 17: SuPose(mo, 384, 120, 270); break;                     // ... closer
 		case 18: SuPose(mo, -300, 900, 180); break;                    // RETURN and its plate behind the lamp
-		case 19: SuPose(mo, 640, 1480, 90); break;                     // the strongroom from the store, shut: VIOLET through the bars
+		case 19: SuPose(mo, 736, 1480, 90); break;                     // the strongroom from the store, shut: VIOLET through the bars, the steel door
 		case 20: SuPose(mo, 384, 60, 90); break;                       // the hall seen out of 109, the ring whole (from inside it, facing north)
 		case 21: SuPose(mo, -416, 860, 270); break;                // the beam crossing the bench, through the window
 		case 22: SuPose(mo, -130, 590, 210); break;                 // ... and from inside the bench
 		case 23: SuPose(mo, -420, 1024, 0); break;                     // from the button: the beam coming home up the range
 		case 24: SuPose(mo, -300, 900, 180); break;                    // RETURN lit
-		case 25: SuPose(mo, 640, 1480, 90); break;                     // the strongroom open
-		case 26: SuPose(mo, 832, 1690, 90); break;                     // into the strongroom by its door: VIOLET
+		case 25: SuPose(mo, 736, 1480, 90); break;                     // the strongroom open
+		case 26: SuPose(mo, 832, 1700, 135); break;                    // into the strongroom by its door: VIOLET
 		}
 	}
 }

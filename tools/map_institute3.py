@@ -126,7 +126,7 @@ hang((-448, 256), (-320, 256), "SL")                                         # t
 # Nothing stands on the line between 106 and 107 (RING_Y, the beam's): no furniture over its 64, nothing 40 or more
 # high (asserted below), no monster (asserted with the things at the end).
 RING_FURNITURE = [
-    ((-512, 416, -384, 456), I1.box(48, "OT", "OS")),                      # an optical bench along the south wall
+    ((-544, 416, -416, 456), I1.box(48, "OT", "OS")),                      # an optical bench along the south wall, in its corner
     ((-176, 640, -112, 704), I1.box(48)),                                  # a bench of the lab, by the way in (clear of its mouth)
 ]
 for (x1, y1, x2, y2), part in RING_FURNITURE:
@@ -169,7 +169,7 @@ ajarmap.emitter(m, -400, 944, 0, EMIT, (-448, 1008), (-448, 1040), tex="AJLBF", 
 frame((-320, 816), (-256, 816), (0, -1), 105, STEEL)                         # somewhere to put a door down: five doors, and hands for one
 hang((-448, 832), (-448, 960), "CR")                                         # the desk it is fired from, RETURN on it
 # RETURN: behind the lamp, on the beam's line (y 944, 40 up), where the beam comes home round the ring
-ajarmap.target(m, -436, 944, 5, beam=True, z=30, back=True)
+ajarmap.target(m, -430, 944, 5, beam=True, z=30, back=True)
 hang((-256, 816), (-192, 816), "WS")
 hang((320, 1072), (384, 1072), "WS")
 hang((192, 816), (256, 816), "R1")                                           # the range's marks
@@ -250,7 +250,7 @@ ajarmap.key(m, 1, 1170, 850)
 ajarmap.key(m, 2, -340, 1130)
 
 # --- things: the optics hall ---------------------------------------------------------
-m.thing(480, 64, 1, angle=90)                                                # (off the line between 103 and 109)
+m.thing(528, 112, 1, angle=90)                                               # (off the line between 103 and 109)
 m.thing(384, 120, 2001)                                                     # shotgun
 things(2008, (330, 120), (438, 120))
 m.thing(608, 152, 2002)                                                     # chaingun, by the tall bench
@@ -357,10 +357,9 @@ ajarmap.ambush(m, ajarmap.TRIO_TAKEN, SPECTRE, (-440, 560), angle=0)
 ajarmap.ambush(m, ajarmap.TRIO_TAKEN, SERGEANT, (100, 600), (240, 610), angle=180, after=3)
 ajarmap.ambush(m, ajarmap.TRIO_TAKEN, CHAINGUNNER, (120, 160), angle=180, after=3)
 ajarmap.ambush(m, ajarmap.TRIO_TAKEN, IMP, (660, 580), angle=180, after=3)
-things(2049, (-340, 440))                                                    # by the optical bench
 things(2008, (-200, 600))
 things(2007, (60, 620))
-things(2012, (-120, 680))
+things(2012, (-140, 600))                                                    # by the lab bench
 # the strongroom: VIOLET, and a little for the way back
 things(2046, (840, 1860))
 things(2012, (720, 1860))
