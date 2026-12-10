@@ -207,6 +207,9 @@ def proof(name, puzzle):
         sys.exit(f"{name}: the player can get stuck, e.g. {stuck[0]}")
     gone = solve.lost(puzzle)
     out.append(f"    can be lost for good: {', '.join(w for w, _ in gone) or 'nothing'}")
+    # `optional`: what a `complete` level may lose all the same (a secret behind a Stray door that stays open five
+    # seconds: MAP29's call office, the fitter's lab's call box); printed above, not a failure
+    gone = [(w, at) for w, at in gone if w not in puzzle.get("optional", ())]
     if gone and puzzle.get("complete"):
         print("\n".join(out))
         sys.exit(f"{name}: {gone[0][0]} can be lost, e.g. from {gone[0][1]}")

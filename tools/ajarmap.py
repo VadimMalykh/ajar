@@ -792,7 +792,7 @@ def route_board(m, a, lamps, *, step=(0, 16)):
 STRAY_ID = 270      # line ids 270..289: the places Stray doors may open onto
 
 
-def stray_place(m, k, m1, m2, out, floor, *, color=None, target=101):
+def stray_place(m, k, m1, m2, out, floor, *, color=None, target=101, stub=None):
     """Place number k (0..19) of the level's pool for Stray doors: a recess
     like a far side, with mouth m1-m2, showing a shut Stray door until one
     opens onto it. Which place a Stray door opens onto is drawn from the
@@ -802,8 +802,10 @@ def stray_place(m, k, m1, m2, out, floor, *, color=None, target=101):
     coloured door leads (a secret, a nasty spot).
     Rules (PLAN.md, "Stray door"): every place needs a way out on foot, and
     a secret one also an ordinary way in. In a PUZZLE graph: `pool`.
-    `target` is any frame's line id in the level (see recess)."""
-    recess(m, m1, m2, out, floor, STRAY_ID + k, target, far_colour=STRAY, color=color)
+    `target` is any frame's line id in the level (see recess). `stub`: the
+    stub behind it that deep, not STUB (as recess; MAP29's call office, whose
+    recess ends 20 short of the yard's balcony: its stub is 18)."""
+    recess(m, m1, m2, out, floor, STRAY_ID + k, target, far_colour=STRAY, color=color, stub=stub)
 
 
 def stray(m, x, y, *, angle=0):
