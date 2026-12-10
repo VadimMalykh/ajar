@@ -53314,4 +53314,16 @@ PASS (no way without the car's frame, NOW's fall or the car going home; once in 
 the gate, and neither the clocked door nor YELLOW nor PINK is left west of it); the last part L1 18 moves, 0 lost of
 406. `far_take` FAILs as on main.
 
-The last round's checks on the packed package are in the merge's commit message.
+**The last round** (the package of `wt.sh pack` at aafc19d, main 03d1613 merged in: MAP29's notes, MAP26's barrels,
+the build under PyPy; the session's runs): MAP28 MODE 3 138 checks, 0 failed, levelExited (one walk: the hall, the
+hill, the hoist, the leaf store, the exit's 18 moves); MODE 9 64, levelExited; MODE 10 126, levelExited; MODE 7 100;
+MODE 16 38; MODES 4 and 5 24 and 14; MODES 8, 11, 12 to the end (120, 52, 65 pictures); NIGHT 1..5 24, 12, 20, 21, 15
+(NIGHT 2's loose checks did not fail); QUARTER 1 21; MAP22 MODE 1 106, levelExited; MAP29 MODES 11 and 13 28 and 46;
+MAP26 MODE 1 89, levelExited; MAP03, MAP05, MAP07, MAP14 MODE 1 levelExited; LIFT 1 and 2 no check at 0. Of the 75
+maps only `MAP28.wad` differs from main's package (MAP29's byte for byte). mapcheck the same 10 WALL lines as
+main's (4265 sectors, 399 things, 75 monsters on the map in all), thingcheck 0, itemcheck 0. One thing the join
+broke and the pre-check found: two test helpers named `InStore` (the leaf store's is `InLeafStore` now).
+
+**Not tested by anything**: the three additions played by hand; any of the fights fought (under the tests every
+ambusher is counted and removed); save and load with the hoist moving, the shutter half up or in the half hour; a
+monster holding the hoist or standing in a line's doorway; the views on his GLES.
