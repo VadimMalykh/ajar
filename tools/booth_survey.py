@@ -35,6 +35,18 @@ its far end and the neck into the night room counted as a wall), the door with l
 80..144: open, its recess y -16..0, the corridor beyond counted as a wall). Two states: the fight's (the pens and the
 closet open, the door held shut, the gate shut) and all open. Parking cells and coverage of each part, by the same
 rules.
+
+The parking cells above are those no thin ray crosses. Two more questions (2026-12-11, MAP11's place by the booth's
+door; PLAN.md, "The place by the booth's door, mended"):
+  the bot's plan  (printed with the survey, BOOTH's and MAP11's fight state) the places in his sight where a body of
+               radius 20 fits, and those the bot of the counted fights never fires at from any of its 36 eye places:
+               the trial's plan (aimed at the middle, round margins: boothtest.zs Reach) and MAP11's (by boxes, off the
+               middle and, a missile, off the body's box too: BoxReach, ReachBody), shotgun, rocket and plasma margins
+  --engine LOG the engine's own rays (boothtest.zs: BOOTH MODE 6, MAP11 MODE 11; with --map11 for MAP11's log): every
+               ray of the 36 eye places by hitscan, rocket and plasma ball, where each stopped and on what; at the
+               places asked about (x -72 and 72, y 560, 600, 640, 660) which of the survey's rays meet a body of radius
+               20 there in the engine and what stops the rest; and the places in his sight that no ray of each kind
+               meets (a missile meets a body when their boxes overlap). `--maps` draws them.
 """
 import math
 import os
@@ -370,9 +382,272 @@ def main11():
                   + (": " + ", ".join(f"({x:.0f},{y:.0f})" for x, y in pk) if pk else ""))
         for row in lines:
             print("    " + row)
+        if state["pens"] and not state["door"]:
+            plan_report()
+
+
+# --- the bot's plan (boothtest.zs: Reach, BoxReach, ReachBody) -----------------------------------------------------------
+# The bot of the counted fights stands at 36 eye places (x every 8 from -32 to 32, y 704, 720, 736, 752) and fires only
+# along a line it has worked out: the trial's (BOOTH; MAP11's until 2026-12-11) aims at the middle of a body and wants
+# the missile's radius + 1 (rocket 12, plasma 14, shotgun 0) clear of every edge by round distance; MAP11's since
+# 2026-12-11 keeps a missile's square clear of every line (each line widened into a rectangle) and aims at the middle,
+# else at points of the body's box off the middle (half its radius less 2, then all of it, eight ways), else (a
+# missile) at points off the box where the missile's box still overlaps it (half and all of r + m - 2 across). A place in his
+# sight that the plan reaches from no eye place is a place where a monster stands and the bot never fires at it.
+PLAN_EYES = [(x, y) for y in (704, 720, 736, 752) for x in range(-32, 33, 8)]
+PLAN_MARGINS = {"shotgun": 0, "rocket": 12, "plasma": 14}
+PAIR_SEGS = [((-B.NW, FACE), (-72, FACE)), ((-8, FACE), (8, FACE)), ((72, FACE), (B.NW, FACE))] + \
+    [((x, FACE), (x, STUB_END)) for x in (-72, -8, 8, 72)]
+
+
+def plan_stops():
+    """The bot's obstacles (boothtest.zs Obstacles(): the trial's hall in both maps): (a, b, kind)."""
+    walls = [((-B.SW, 0), (-B.SW, B.STEP_Y)), ((-B.SW, B.STEP_Y), (-B.NW, B.STEP_Y)), ((-B.NW, B.STEP_Y), (-B.NW, FACE)),
+             ((B.SW, 0), (B.SW, B.STEP_Y)), ((B.SW, B.STEP_Y), (B.NW, B.STEP_Y)), ((B.NW, B.STEP_Y), (B.NW, FACE)),
+             ((-B.SW, 0), (B.SW, 0))]
+    return BOOTH_STOPS + [(a, b, "wall") for a, b in walls]
+
+
+def _segseg(a, b, p, q):
+    d = (b[0] - a[0], b[1] - a[1])
+    t = hit(a, d, p, q)
+    if t is not None and t <= 1:
+        return 0.0
+    return min(seg_dist(a, p, q), seg_dist(b, p, q), seg_dist(p, a, b), seg_dist(q, a, b))
+
+
+def reach_round(eye, q, m, stops):
+    """The trial's Reach: aimed at the image of q, m clear of every edge (round)."""
+    d = (-q[0] - eye[0], 2 * PORTAL - q[1] - eye[1])
+    if d[1] <= 0:
+        return False
+    for y in (TRACK, SLIT_N):
+        if not (S1 + m <= x_at(eye, d, y) <= S2 - m):
+            return False
+    xf = x_at(eye, d, FACE)
+    n = 121 if -72 + m < xf < -8 - m else 122 if 8 + m < xf < 72 - m else 0
+    if not n:
+        return False
+    a, b = B.FRAMES[n]
+    for y in (PORTAL, STUB_END):
+        if not (a + m < x_at(eye, d, y) < b - m):
+            return False
+    xp = x_at(eye, d, PORTAL)
+    s = (-xp + (-d[0]) * (FACE - PORTAL) / (-d[1]), FACE)
+    return all(_segseg(s, q, p1, p2) >= max(m, 0.01) for p1, p2, w in stops)
+
+
+def reach_box(eye, q, m, stops):
+    """MAP11's BoxReach: the missile's square (half side m) clear of every line, out to the portal line and back."""
+    d = (-q[0] - eye[0], 2 * PORTAL - q[1] - eye[1])
+    if d[1] <= 0:
+        return False
+    m = max(m, 0.5)
+    t = (PORTAL - eye[1]) / d[1]
+    pp = (eye[0] + d[0] * t, PORTAL)
+    for a, b, out in ((eye, pp, True), ((-pp[0], PORTAL), q, False)):
+        for p1, p2, w in stops + [(u, v, "pair") for u, v in PAIR_SEGS]:
+            if out and w == "slit":
+                continue
+            x1, x2 = sorted((p1[0], p2[0]))
+            y1, y2 = sorted((p1[1], p2[1]))
+            if seg_rect(a, b, x1 - m, y1 - m, x2 + m, y2 + m):
+                return False
+    return True
+
+
+def seg_rect(a, b, x1, y1, x2, y2):
+    t0, t1 = 0.0, 1.0
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    for p, q in ((-dx, a[0] - x1), (dx, x2 - a[0]), (-dy, a[1] - y1), (dy, y2 - a[1])):
+        if abs(p) < 1e-12:
+            if q <= 0:
+                return False
+            continue
+        t = q / p
+        if p < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 >= t1:
+            return False
+    return True
+
+
+def plan_eyes(q, m, box, r=20, first=False):
+    """The eye places from which the plan fires at a body of radius r at q: the trial's (box False) or MAP11's.
+    `first`: stop at the first one found."""
+    stops = plan_stops()
+    pts = [q] if not box else [q] + [(q[0] + i * (r - 2) * k / 2, q[1] + j * (r - 2) * k / 2) for k in (1, 2)
+                                     for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
+    if box and m > 0:           # (a missile: points off the body's box, where the two boxes still overlap)
+        o = r + m - 2
+        pts += [(q[0] + i * o / 2, q[1] + j * o / 2) for i in range(-2, 3) for j in range(-2, 3) if abs(i) == 2 or abs(j) == 2]
+    out = []
+    for e in PLAN_EYES:
+        if any((reach_box if box else reach_round)(e, p, m, stops) for p in pts):
+            out.append(e)
+            if first:
+                break
+    return out
+
+
+def plan_report(names=("the trial's plan (at the middle, round margins)", "MAP11's plan (by boxes, off the middle too)")):
+    """Places in his sight where a body of radius 20 fits, and from how many eye places each plan fires at it; the
+    places it never fires at (parking by the plan)."""
+    cols, rows = (HX2 - HX1) // CELL, TRACK // CELL
+    places = [(HX1 + i * CELL + CELL / 2, HY1 + j * CELL + CELL / 2) for j in range(rows) for i in range(cols)]
+    places = [q for q in places if in_hall(*q) and body_fits(q) and sees_booth(q)]
+    print(f"  the bot's plan: {len(places)} places in his sight where a body of radius 20 fits (cell middles)")
+    for box, name in ((False, names[0]), (True, names[1])):
+        for wn, m in PLAN_MARGINS.items():
+            unmet = [q for q in places if not plan_eyes(q, m, box, first=True)]
+            print(f"    {name}, {wn} (margin {m}): fires at none of them from any eye place: {len(unmet)}"
+                  + (": " + " ".join(f"({x:.0f},{y:.0f})" for x, y in unmet) if unmet else ""))
+    for q in ((-72, 560), (-72, 600), (-72, 640), (-72, 660), (72, 560), (72, 600), (72, 640), (72, 660)):
+        print(f"    ({q[0]},{q[1]}): eye places, the trial's plan / MAP11's: "
+              + ", ".join(f"{wn} {len(plan_eyes(q, m, False))} / {len(plan_eyes(q, m, True))}" for wn, m in PLAN_MARGINS.items()))
+
+
+# --- the engine's rays (boothtest.zs: BOOTH MODE 6, MAP11 MODE 11) ------------------------------------------------------
+KIND_NAME = {0: "hitscan", 1: "rocket", 2: "plasma"}
+KIND_RADIUS = {0: 0, 1: 11, 2: 13}           # a rocket's and a plasma ball's radius: a missile meets a body when their
+                                             # boxes overlap; a trace when it crosses the body's box
+
+
+def read_engine(path):
+    """The log's ray lines: (kind, eye, face x, back, end, what, sample)."""
+    out = []
+    for line in open(path, errors="replace"):
+        if not line.startswith("AJARTEST ray "):
+            continue
+        f = line.split()
+        k, ex, ey, xf, back = int(f[2]), float(f[3]), float(f[4]), int(f[5]), int(f[6])
+        end = (float(f[7]), float(f[8]))
+        what = f[10]
+        sample = None if float(f[11]) > 9000 else (float(f[11]), float(f[12]))
+        out.append((k, (ex, ey), xf, back, end, what, sample))
+    return out
+
+
+def back_line(eye, xf):
+    """The returned leg by the half-turn: its first point at the face and its heading."""
+    d = (xf - eye[0], FACE - eye[1])
+    xp = x_at(eye, d, PORTAL)
+    back = (-d[0], -d[1])
+    return (-xp + back[0] * (FACE - PORTAL) / back[1], FACE), back
+
+
+def seg_box(s, e, q, h):
+    """Does the segment s-e pass through the square of half side h round q (Liang-Barsky)?"""
+    t0, t1 = 0.0, 1.0
+    dx, dy = e[0] - s[0], e[1] - s[1]
+    for p, qq in ((-dx, s[0] - (q[0] - h)), (dx, (q[0] + h) - s[0]), (-dy, s[1] - (q[1] - h)), (dy, (q[1] + h) - s[1])):
+        if abs(p) < 1e-12:
+            if qq < 0:
+                return False
+            continue
+        t = qq / p
+        if p < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
+
+
+def body_fits(q, r=20):
+    """A body of radius r can stand with its middle at q (its box clear of the walls, the machine, the booth, the door)."""
+    return all(in_hall(q[0] + a * r, q[1] + b * r) for a in (-1, 0, 1) for b in (-1, 0, 1))
+
+
+def engine_report(path):
+    rays = read_engine(path)
+    legs = {0: [], 1: [], 2: []}
+    worst = 0.0
+    for k, eye, xf, back, end, what, sample in rays:
+        if not back:
+            continue
+        s, d = back_line(eye, xf)
+        if sample:
+            n = math.hypot(*d)
+            worst = max(worst, abs((sample[0] - s[0]) * d[1] - (sample[1] - s[1]) * d[0]) / n)
+        legs[k].append((eye, xf, s, end, what))
+    print(f"engine rays: {len(rays)} ({', '.join(f'{KIND_NAME[k]} {sum(1 for r in rays if r[0] == k)}' for k in legs)}); "
+          f"came back: {', '.join(f'{KIND_NAME[k]} {len(v)}' for k, v in legs.items())}; the engine's returned legs off "
+          f"the half-turn's line by at most {worst:.2f}")
+    for k in legs:
+        stops = {}
+        for r in rays:
+            if r[0] == k:
+                key = ("back: " if r[3] else "out: ") + r[5]
+                stops[key] = stops.get(key, 0) + 1
+        print(f"  {KIND_NAME[k]}: where they stop: " + ", ".join(f"{w} {n}" for w, n in sorted(stops.items(), key=lambda kv: -kv[1])[:12]))
+    eyes = sorted({r[1] for r in rays})
+    print("  the places asked about (a body of radius 20): survey rays from these eye places within 20 of its middle; "
+          "the engine's, by kind: met / stopped before it (on what); eye places from which some engine ray meets it")
+    for qx in (-72, 72):
+        for qy in (560, 600, 640, 660):
+            q = (qx, qy)
+            sv = {}
+            for eye in eyes:
+                for xf in ENTRIES:
+                    what, st, d, e = cast(eye, xf)
+                    if st is not None and seg_dist(q, st, e) <= 20:
+                        sv[(eye, xf)] = what
+            print(f"    ({qx},{qy}) sees him {sees_booth(q)}; the survey: {len(sv)} rays from {len({e for e, _ in sv})} eye places")
+            for k in legs:
+                h = 20 + KIND_RADIUS[k]
+                by = {(eye, xf): (st, end, what) for eye, xf, st, end, what in legs[k]}
+                met, stopped = 0, {}
+                for key in sv:
+                    if key in by and seg_box(by[key][0], by[key][1], q, h):
+                        met += 1
+                    else:
+                        w = by[key][2] if key in by else "out: " + next(r[5] for r in rays if r[0] == k and r[1] == key[0] and r[2] == key[1])
+                        stopped[w] = stopped.get(w, 0) + 1
+                meyes = {eye for eye, xf, st, end, what in legs[k] if seg_box(st, end, q, h)}
+                print(f"      {KIND_NAME[k]:7s}: met {met}, stopped {sum(stopped.values())}"
+                      + (" (" + ", ".join(f"{w} {n}" for w, n in sorted(stopped.items(), key=lambda kv: -kv[1])) + ")" if stopped else "")
+                      + f"; met from {len(meyes)} eye places in all")
+    # every place in the hall proper where a body of radius 20 fits: met by some engine ray of the kind?
+    cols, rows = (HX2 - HX1) // CELL, TRACK // CELL
+    for k in legs:
+        h = 20 + KIND_RADIUS[k]
+        park, fit, lines = [], 0, []
+        for j in reversed(range(rows)):
+            row = ""
+            for i in range(cols):
+                q = (HX1 + i * CELL + CELL / 2, HY1 + j * CELL + CELL / 2)
+                if not in_hall(*q):
+                    row += " "
+                    continue
+                if not body_fits(q):
+                    row += ","
+                    continue
+                fit += 1
+                met = any(seg_box(st, end, q, h) for eye, xf, st, end, what in legs[k])
+                if met:
+                    row += "o"
+                elif sees_booth(q):
+                    row += "P"
+                    park.append(q)
+                else:
+                    row += "."
+            lines.append(row)
+        print(f"  {KIND_NAME[k]}: places where a body of radius 20 fits {fit}; in his sight and met by no {KIND_NAME[k]}: "
+              f"{len(park)}" + (": " + " ".join(f"({x:.0f},{y:.0f})" for x, y in park) if park else ""))
+        if "--maps" in sys.argv:
+            for row in lines:
+                print("    " + row)
 
 
 def main():
+    if "--engine" in sys.argv:
+        if "--map11" in sys.argv:
+            setup11()
+        return engine_report(sys.argv[sys.argv.index("--engine") + 1])
     if "--map11" in sys.argv:
         return main11()
     if "--first-shape" in sys.argv:
@@ -389,6 +664,7 @@ def main():
           " machine, B the booth, D its door, blank outside the hall):")
     for row in lines:
         print("    " + row)
+    plan_report()
     for side in ("east", "west"):
         print(f"  monsters on the {side} side: can some returned ray hit it, from how many of the {len(EYES)} eye places")
         for name, c, r in places(side):

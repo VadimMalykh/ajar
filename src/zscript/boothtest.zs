@@ -12,6 +12,8 @@
 //   4  the fight counted, with a shooter (ajar_booth_case = 10 x weapon + run: 1 shotgun, 3 rocket launcher, 4
 //      plasma rifle; the run delays the bot's start by 9 tics a run): until all 25 are dead or 240 s
 //   5  the company alone: HALL LIVE, he does nothing for 120 s
+//   6  the bot's plan in the engine: every ray from its 36 eye places, a hitscan trace, a rocket and a plasma ball each,
+//      where it stops (tools/smoke_BOOTH_6.cfg; tools/booth_survey.py --engine reads the log); MAP11's MODE 11 the same
 // Ids: frames 121 (x -72..-8) and 122 (x 8..72) in the test wall (face y 1024, portal lines y 1040), 190 the brass
 // frame; the booth's door tag 21, the company's shutter 22, the arch-vile's 23, the cell's door 24.
 //
@@ -33,6 +35,7 @@
 //      the hold, the hold stopping a raise of it, "The hall is clear."
 //   9  "Just visiting" (EXTRA="+skill 0"): the company's count, no arch-vile, the gate opens
 //  10  a save and a load in the fight (tools/smoke_MAP11_10.cfg, as HINGE's MODE 12)
+//  11  the bot's plan in the engine, as BOOTH's MODE 6
 
 class BoothTestDone : Inventory
 {
@@ -63,6 +66,35 @@ class BoothShot play
 	int born, crossAt;
 	Actor hit;
 	int hitDmg, hits;
+}
+
+// a ray of the bot's plan as the engine took it (BOOTH MODE 6, MAP11 MODE 11)
+class BoothRay play
+{
+	Actor mo;
+	int kind, xf;
+	Vector2 eye, d0, b;
+	bool back, ended, sampled;
+	Vector3 e;
+	string what;
+}
+
+// a still body of radius 20 (a chaingunner's size) that takes no harm: what the plan's shots meet (MODE 6 / 11)
+class BoothDummy : Actor
+{
+	Default
+	{
+		Radius 20;
+		Height 56;
+		Health 1000000;
+		+SOLID +SHOOTABLE +NOBLOOD +DONTTHRUST
+	}
+	States
+	{
+	Spawn:
+		POSS A -1;
+		Stop;
+	}
 }
 
 class BoothTest : EventHandler
@@ -272,7 +304,7 @@ class BoothTest : EventHandler
 	int shotsByHim;
 	override void WorldThingSpawned(WorldEvent e)
 	{
-		if (!Testing() || !e.Thing || !e.Thing.bMissile) return;
+		if (!Testing() || !e.Thing || !e.Thing.bMissile || nookOn) return;
 		Track(e.Thing);
 		if (e.Thing.target && e.Thing.target.player) shotsByHim++;
 	}
@@ -466,6 +498,89 @@ class BoothTest : EventHandler
 			if (SegSeg(s, q, (obX1[i], obY1[i]), (obX2[i], obY2[i])) < max(m, 0.01)) return false;
 		return true;
 	}
+	// MAP11's plan, by boxes: a missile is a square of half side its radius, and it is stopped where that square meets
+	// a line, so each line that stops it is kept clear by a rectangle (the line widened by m every way; the lines are
+	// all square to the axes), on the way out (from the eye to the portal line) and back (from the other leaf's portal
+	// line to the point aimed at). Round margins (Reach) let a square's corner meet a line's end: in the engine some
+	// of those shots burst on the pier or the door (MODE 11). Beside Obstacles(): the test wall's face either side of
+	// the frames and the pier, and the frames' jambs to the stub's end. m 0 (the shotgun): a hair's breadth (0.5).
+	static bool ClipT(double p, double q, out double t0, out double t1)
+	{
+		if (abs(p) < 1e-12) return q > 0;
+		double t = q / p;
+		if (p < 0) t0 = max(t0, t); else t1 = min(t1, t);
+		return t0 < t1;
+	}
+	static bool SegRect(Vector2 a, Vector2 b, double x1, double y1, double x2, double y2)
+	{
+		double t0 = 0, t1 = 1;
+		Vector2 d = b - a;
+		return ClipT(-d.x, a.x - x1, t0, t1) && ClipT(d.x, x2 - a.x, t0, t1) && ClipT(-d.y, a.y - y1, t0, t1) && ClipT(d.y, y2 - a.y, t0, t1);
+	}
+	bool BoxClear(Vector2 a, Vector2 b, double m, bool goingOut)
+	{
+		static const double PAIRX1[] = { -NW, -8, 72, -72, -8, 8, 72 };
+		static const double PAIRY1[] = { FACE_Y, FACE_Y, FACE_Y, FACE_Y, FACE_Y, FACE_Y, FACE_Y };
+		static const double PAIRX2[] = { -72, 8, NW, -72, -8, 8, 72 };
+		static const double PAIRY2[] = { FACE_Y, FACE_Y, FACE_Y, STUB_Y, STUB_Y, STUB_Y, STUB_Y };
+		int n = obKind.Size();
+		for (int i = 0; i < n + 7; i++)
+		{
+			double x1, y1, x2, y2;
+			if (i < n)
+			{
+				if (goingOut && obKind[i] == 3) continue;      // (the slit's mouth: the way out passes it)
+				x1 = obX1[i]; y1 = obY1[i]; x2 = obX2[i]; y2 = obY2[i];
+			}
+			else { x1 = PAIRX1[i - n]; y1 = PAIRY1[i - n]; x2 = PAIRX2[i - n]; y2 = PAIRY2[i - n]; }
+			if (SegRect(a, b, min(x1, x2) - m, min(y1, y2) - m, max(x1, x2) + m, max(y1, y2) + m)) return false;
+		}
+		return true;
+	}
+	bool BoxReach(Vector2 eye, Vector2 q, double m, out double ang)
+	{
+		Vector2 img = (-q.x, 2 * PORTAL_Y - q.y);
+		Vector2 d = img - eye;
+		ang = VectorAngle(d.x, d.y);
+		if (d.y <= 0) return false;
+		m = max(m, 0.5);
+		Vector2 pp = eye + d * ((PORTAL_Y - eye.y) / d.y);
+		return BoxClear(eye, pp, m, true) && BoxClear((-pp.x, PORTAL_Y), q, m, false);
+	}
+	// MAP11: aimed at the body's middle, else at a point of its box off the middle (half its radius less 2, then all of
+	// it, eight ways), else (a missile) at a point off its box by up to the missile's radius less 1 (half and all of
+	// its radius + m - 2 across, sixteen points): a missile meets a body when their boxes overlap, so a body by a corner,
+	// to whose middle no line passes with the missile's width to spare, is met by a line off its middle; each by boxes
+	// (BoxReach). PLAN.md, MAP11: "The place by the booth's door, mended"; the engine's rays, MODE 11. The point aimed
+	// at and whether it is in the body's box: reachAt, reachInBox. The trial's bot (BOOTH) aims at the middle only, by
+	// round margins (Reach), as it did.
+	Vector2 reachAt;
+	bool reachInBox;
+	bool ReachBody(Vector2 eye, Vector2 q, double rad, double m, out double ang)
+	{
+		reachAt = q;
+		reachInBox = true;
+		if (!eleven) return Reach(eye, q, m, ang);
+		if (BoxReach(eye, q, m, ang)) return true;
+		for (int k = 1; k <= 2; k++)
+			for (int i = -1; i <= 1; i++)
+				for (int j = -1; j <= 1; j++)
+				{
+					reachAt = q + (i, j) * (rad - 2) * k / 2;
+					if ((i || j) && BoxReach(eye, reachAt, m, ang)) return true;
+				}
+		if (m <= 0) return false;
+		reachInBox = false;
+		double o = rad + m - 2;
+		for (int i = -2; i <= 2; i++)
+			for (int j = -2; j <= 2; j++)
+			{
+				if (abs(i) < 2 && abs(j) < 2) continue;
+				reachAt = q + (i, j) * o / 2;
+				if (BoxReach(eye, reachAt, m, ang)) return true;
+			}
+		return false;
+	}
 	// the survey's question: does some ray from `eye`, through any point of either opening at the face, come back
 	// within r of q before it stops?
 	bool SurveySees(Vector2 eye, Vector2 q, double r)
@@ -572,6 +687,7 @@ class BoothTest : EventHandler
 			else if (mode == 8) Words(mo);
 			else if (mode == 9) Visiting(mo);
 			else if (mode == 10) SaveLoad(mo);
+			else if (mode == 11) Nook(mo);
 			if (mode != 4 && mode != 6 && !fighting) Drive(mo);
 			return;
 		}
@@ -580,6 +696,7 @@ class BoothTest : EventHandler
 		else if (mode == 3) TheWalk(mo);
 		else if (mode == 4) TheFight(mo);
 		else if (mode == 5) Alone(mo);
+		else if (mode == 6) Nook(mo);
 		if (mode != 4) Drive(mo);
 	}
 	bool LinkedTo(int id, int to) { Line l = L(id); Line d = l ? l.getPortalDestination() : null; return d && d.GetID(0) == to && !(l.flags & Line.ML_BLOCKING); }
@@ -1248,6 +1365,7 @@ class BoothTest : EventHandler
 	int lockUntil, ammoWas, lastFire;
 	double lockAng, lockPitch;
 	int aimedShots;              // MAP11: tics the bot aimed up or down
+	int offShots[3];             // MAP11: shots fired at a body's middle, at a point off it in its box, off its box
 	class<Actor> weaponCls;
 	void HimHurt(string cause, int d)
 	{
@@ -1284,6 +1402,12 @@ class BoothTest : EventHandler
 		fKills++;
 		if (lastBy[k] && lastBy[k].player) fKillsByHim++;
 		if (e.Thing is "Archvile" && !vileDiedAt) vileDiedAt = tic;
+		if (eleven && !LiveCount())
+		{
+			Vector2 p = Lo(e.Thing.pos.xy);
+			Info(String.Format("the last of the company died at %.1f s: %s at (%.1f,%.1f) (the trial's (%.1f,%.1f)), in %s (%s), by %s",
+				(tic - fStart) / 35., e.Thing.GetClassName(), e.Thing.pos.x, e.Thing.pos.y, p.x, p.y, Region(e.Thing), BinName(Bin(e.Thing)), Who(lastBy[k])));
+		}
 	}
 	override void WorldThingRevived(WorldEvent e)
 	{
@@ -1294,7 +1418,7 @@ class BoothTest : EventHandler
 	bool HittableAnywhere(Actor a)
 	{
 		double ang;
-		for (int j = 0; j < eyeX.Size(); j++) if (Reach((eyeX[j], eyeY[j]), Lo(a.pos.xy), margin, ang)) return true;
+		for (int j = 0; j < eyeX.Size(); j++) if (ReachBody((eyeX[j], eyeY[j]), Lo(a.pos.xy), a.radius, margin, ang)) return true;
 		return false;
 	}
 	// every 5 s: alive, hittable, where the others stand
@@ -1408,18 +1532,32 @@ class BoothTest : EventHandler
 		// what can be hit from here: the arch-vile first, else the least turn
 		Actor best = null;
 		double bestAng = 0, bestTurn = 1e9, bestPitch = 0;
+		int bestOff = 0;
 		for (int i = 0; i < company.Size(); i++)
 		{
 			Actor a = company[i];
 			if (!a || a.health <= 0 || Region(a) == "pens" || Region(a) == "closet") continue;
 			double ang;
-			if (!Reach(Lo(mo.pos.xy), Lo(a.pos.xy), margin, ang)) continue;
+			if (!ReachBody(Lo(mo.pos.xy), Lo(a.pos.xy), a.radius, margin, ang)) continue;
 			double turn = abs(Actor.DeltaAngle(mo.angle, ang)) - (a is "Archvile" ? 1000 : 0);
 			if (turn < bestTurn)
 			{
 				// the straight stretches checked by the engine: a trace at that heading meets a monster through the pair
 				FLineTraceData d;
 				double pit = 0;
+				if (!reachInBox)
+				{
+					// (MAP11, a missile aimed off the body's box: no trace meets it there; the trace through the actors
+					// must come back through the pair and pass the point aimed at, and the body stand across the missile's
+					// height, 32..40 over the floor)
+					Vector2 e = Lo(mo.pos.xy);
+					double len = ((-reachAt.x, 2 * PORTAL_Y - reachAt.y) - e).Length();
+					double z0 = a.pos.z - a.floorz;
+					mo.LineTrace(ang, 4096, 0, TRF_THRUACTORS, SHOOTZ, 0, 0, d);
+					if (d.NumPortals < 1 || d.Distance < len - 2 || z0 >= 40 || z0 + a.height <= 32) continue;
+					best = a; bestAng = ang; bestTurn = turn; bestPitch = 0; bestOff = 2;
+					continue;
+				}
 				mo.LineTrace(ang, 4096, 0, 0, SHOOTZ, 0, 0, d);
 				if (eleven && (d.HitType != FLineTraceData.TRACE_HitActor || !d.HitActor || !d.HitActor.bIsMonster))
 				{
@@ -1430,7 +1568,7 @@ class BoothTest : EventHandler
 					mo.LineTrace(ang, 4096, pit, 0, SHOOTZ, 0, 0, d);
 				}
 				if (d.HitType != FLineTraceData.TRACE_HitActor || d.NumPortals < 1 || !d.HitActor || !d.HitActor.bIsMonster) continue;
-				best = a; bestAng = ang; bestTurn = turn; bestPitch = pit;
+				best = a; bestAng = ang; bestTurn = turn; bestPitch = pit; bestOff = (reachAt - Lo(a.pos.xy)).Length() < 0.01 ? 0 : 1;
 			}
 		}
 		if (best)
@@ -1447,6 +1585,7 @@ class BoothTest : EventHandler
 			{
 				pp.FireWeapon(null);
 				lastFire = tic;
+				offShots[bestOff]++;
 				lockAng = bestAng;
 				lockPitch = bestPitch;
 				lockUntil = tic + (fWeapon == 1 ? 4 : fWeapon == 3 ? 9 : 1);
@@ -1467,7 +1606,7 @@ class BoothTest : EventHandler
 				Actor a = company[i];
 				double ang;
 				if (!a || a.health <= 0) continue;
-				if (Reach((eyeX[j], eyeY[j]), Lo(a.pos.xy), margin, ang)) { bd = dd; bj = j; break; }
+				if (ReachBody((eyeX[j], eyeY[j]), Lo(a.pos.xy), a.radius, margin, ang)) { bd = dd; bj = j; break; }
 			}
 		}
 		if (bj >= 0) { WalkTo(eyeX[bj], eyeY[bj]); fWalkTics++; Drive(mo); }
@@ -1647,14 +1786,15 @@ class BoothTest : EventHandler
 	// a trace at pitch 0 and at the pitch to its middle over the path through the pair (the portals keep the height)
 	string PitchReach(Actor mo, Actor a)
 	{
-		int plan = 0, level0 = 0, pitched = 0;
+		int plan = 0, middle = 0, level0 = 0, pitched = 0;
 		double bestPitch = 0;
 		Vector2 q = Lo(a.pos.xy);
 		for (int j = 0; j < eyeX.Size(); j++)
 		{
 			double ang;
 			Vector2 eye = (eyeX[j], eyeY[j]);
-			if (!Reach(eye, q, margin, ang)) continue;
+			if (Reach(eye, q, margin, ang)) middle++;
+			if (!ReachBody(eye, q, a.radius, margin, ang)) continue;
 			plan++;
 			Vector2 img = (-q.x, 2 * PORTAL_Y - q.y);
 			double len = (img - eye).Length();
@@ -1670,7 +1810,7 @@ class BoothTest : EventHandler
 			if (d.HitType == FLineTraceData.TRACE_HitActor && d.HitActor == a) { pitched++; bestPitch = pitch; }
 			probe.Destroy();
 		}
-		return String.Format("through the pair: %d eye places by the plan, a level trace meets it from %d, one aimed at its middle from %d (pitch %.1f)", plan, level0, pitched, bestPitch);
+		return String.Format("through the pair: %d eye places by the plan (%d at its middle), a level trace meets it from %d, one aimed at its middle's height from %d (pitch %.1f)", plan, middle, level0, pitched, bestPitch);
 	}
 	void Release(Actor mo)
 	{
@@ -1684,8 +1824,8 @@ class BoothTest : EventHandler
 	}
 	void Fight11Report(Actor mo)
 	{
-		Console.Printf("AJARTEST fight11 weapon=%d run=%d mode=%d onTrack=%d trackMaxY=%.1f releasedAt=%.1f closeShots=%d aimedTics=%d gateOpen=%d held=%d entryStops=%d entry=%.0f health=%d",
-			fWeapon, fRun, mode, onTrack, trackMaxY, fReleased ? (releasedAt - fStart) / 35. : -1., closeShots, aimedShots, r.cellOpen, r.held, r.entryStops, DoorHeight(BoothRule.ENTRY_TAG), mo.health);
+		Console.Printf("AJARTEST fight11 weapon=%d run=%d mode=%d onTrack=%d trackMaxY=%.1f releasedAt=%.1f closeShots=%d aimedTics=%d aimedAt(middle,offMiddle,offBox)=%d,%d,%d gateOpen=%d held=%d entryStops=%d entry=%.0f health=%d",
+			fWeapon, fRun, mode, onTrack, trackMaxY, fReleased ? (releasedAt - fStart) / 35. : -1., closeShots, aimedShots, offShots[0], offShots[1], offShots[2], r.cellOpen, r.held, r.entryStops, DoorHeight(BoothRule.ENTRY_TAG), mo.health);
 		if (onTrack) Info("first on the track: " .. onTrackWho);
 		int nOut = 0;
 		for (int i = 0; i < company.Size(); i++) if (company[i] && company[i].health > 0 && Region(company[i]) != "hall" && Region(company[i]) != "booth" && Region(company[i]) != "pens" && Region(company[i]) != "closet") nOut++;
@@ -2072,5 +2212,226 @@ class BoothTest : EventHandler
 				CVar.FindCVar("ajar_done").SetInt(1);
 			}
 		}
+	}
+
+	// === BOOTH MODE 6, MAP11 MODE 11: the bot's plan, every ray of it, in the engine ======================================
+	// (PLAN.md, MAP11: "The place by the booth's door, mended".) The hall emptied, the booth's door shut, him (god) at
+	// each of the bot's 36 eye places in turn, aimed at every face point of both leaves (x -71..-9 and 9..71 at the face
+	// y 1024, level): a hitscan trace (through actors: where it stops with nobody in the way), then a rocket and a
+	// plasma ball as his own (SpawnPlayerMissile), one eye row (9 eye places, 1134 shots) at a time, him out of the way
+	// in the night room while they fly. One line a ray, in the trial's coordinates:
+	//   AJARTEST ray <kind> <eye x> <eye y> <face x> <back> <end x> <end y> <end z> <what> <sample x> <sample y>
+	// kind 0 hitscan, 1 rocket, 2 plasma; back 1 when it came out of the other leaf; the end where it stopped, on what
+	// (a line by its ends, an actor by its class, the floor, the ceiling); the sample a place on its returned leg as
+	// the engine moved it (for the half-turn's check). tools/booth_survey.py --engine LOG: where a body is met, and
+	// where it stands unmet in his sight.
+	bool nookOn;
+	Array<BoothRay> nookRays;
+	Actor nookDummy;
+	int nookMid;
+	string LineName(Line l)
+	{
+		Vector2 a = Lo(l.v1.p), b = Lo(l.v2.p);
+		return String.Format("line(%.0f,%.0f;%.0f,%.0f)", a.x, a.y, b.x, b.y);
+	}
+	void NookPrint(BoothRay ray)
+	{
+		Console.Printf("AJARTEST ray %d %.0f %.0f %d %d %.1f %.1f %.1f %s %.1f %.1f", ray.kind, ray.eye.x, ray.eye.y, ray.xf, ray.back,
+			ray.e.x, ray.e.y, ray.e.z, ray.what, ray.sampled ? ray.b.x : 9999.0, ray.sampled ? ray.b.y : 9999.0);
+	}
+	void NookAway(Actor mo)
+	{
+		if (eleven) PoseW(mo, -40, 2368, 0);
+		else Pose(mo, -940, 320, 0);
+	}
+	void NookWatch()
+	{
+		for (int i = 0; i < nookRays.Size(); i++)
+		{
+			let ray = nookRays[i];
+			if (ray.ended) continue;
+			let a = ray.mo;
+			if (!a) { ray.ended = true; ray.what = "gone"; continue; }
+			Vector2 p = Lo(a.pos.xy);
+			if (!a.bMissile)
+			{
+				ray.ended = true;
+				ray.e = (p.x, p.y, a.pos.z - a.floorz);
+				if (a.BlockingMobj) ray.what = String.Format("%s", a.BlockingMobj.GetClassName());
+				else if (a.BlockingLine) ray.what = LineName(a.BlockingLine);
+				else if (a.pos.z <= a.floorz + 1) ray.what = "floor";
+				else if (a.pos.z + a.height >= a.ceilingz - 1) ray.what = "ceiling";
+				else ray.what = "?";
+				// (crossed and stopped within one tic: its end is off the line it went out on)
+				Vector2 n = (-ray.d0.y, ray.d0.x);
+				if (!ray.back && abs((p - ray.eye) dot n) > 2) ray.back = true;
+				continue;
+			}
+			if (!ray.back && a.vel.y < 0) { ray.back = ray.sampled = true; ray.b = p; }
+		}
+	}
+	void Nook(Actor mo)
+	{
+		if (At())
+		{
+			nookOn = true;
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			for (int i = 0; i < company.Size(); i++) if (company[i]) { company[i].ClearCounters(); company[i].Destroy(); }
+			company.Clear();
+			r.doorWant = -1;
+			Pose(mo, 0, 720, 90);
+		}
+		if (Seg(60) && tt == 59) Check("nookDoorShut", DoorHeight(BoothRule.BOOTH_DOOR_TAG) < 1, String.Format("the booth's door %.0f high", DoorHeight(BoothRule.BOOTH_DOOR_TAG)));
+		if (At())
+		{
+			int n = 0, back = 0;
+			for (int j = 0; j < eyeX.Size(); j++)
+			{
+				Pose(mo, eyeX[j], eyeY[j], 90);
+				for (int xf = -71; xf <= 71; xf++)
+				{
+					if (xf > -9 && xf < 9) continue;
+					let ray = new("BoothRay");
+					ray.kind = 0; ray.xf = xf; ray.eye = (eyeX[j], eyeY[j]);
+					ray.d0 = ((xf, FACE_Y) - ray.eye).Unit();
+					double ang = VectorAngle(ray.d0.x, ray.d0.y);
+					FLineTraceData d;
+					mo.LineTrace(ang, 8192, 0, TRF_THRUACTORS, SHOOTZ, 0, 0, d);
+					ray.back = d.NumPortals >= 1;
+					Vector2 p = Lo(d.HitLocation.xy);
+					ray.e = (p.x, p.y, d.HitLocation.z - FloorAt(d.HitLocation.xy));
+					if (d.HitType == FLineTraceData.TRACE_HitWall && d.HitLine) ray.what = LineName(d.HitLine);
+					else if (d.HitType == FLineTraceData.TRACE_HitFloor) ray.what = "floor";
+					else if (d.HitType == FLineTraceData.TRACE_HitCeiling) ray.what = "ceiling";
+					else if (d.HitType == FLineTraceData.TRACE_HitActor && d.HitActor) ray.what = String.Format("%s", d.HitActor.GetClassName());
+					else ray.what = "none";
+					if (ray.back && d.HitDir.y < 0) { ray.sampled = true; ray.b = p - d.HitDir.xy * 16; }
+					NookPrint(ray);
+					n++;
+					if (ray.back) back++;
+				}
+			}
+			Info(String.Format("nook: hitscan %d rays, %d came back", n, back));
+			NookAway(mo);
+		}
+		for (int k = 1; k <= 2; k++)
+			for (int row = 0; row < 4; row++)
+			{
+				class<Actor> cls = "Rocket";
+				if (k == 2) cls = "PlasmaBall";
+				string cn = k == 1 ? "rocket" : "plasma ball";
+				if (At())
+				{
+					nookRays.Clear();
+					for (int j = row * 9; j < row * 9 + 9; j++)
+					{
+						Pose(mo, eyeX[j], eyeY[j], 90);
+						for (int xf = -71; xf <= 71; xf++)
+						{
+							if (xf > -9 && xf < 9) continue;
+							let ray = new("BoothRay");
+							ray.kind = k; ray.xf = xf; ray.eye = (eyeX[j], eyeY[j]);
+							ray.d0 = ((xf, FACE_Y) - ray.eye).Unit();
+							ray.mo = mo.SpawnPlayerMissile(cls, VectorAngle(ray.d0.x, ray.d0.y), noautoaim: true);
+							if (!ray.mo) { ray.ended = true; ray.what = "atHisFace"; ray.e = (ray.eye.x, ray.eye.y, SHOOTZ); }
+							nookRays.Push(ray);
+						}
+					}
+					NookAway(mo);
+					NookWatch();
+				}
+				if (Seg(100))
+				{
+					NookWatch();
+					if (tt == 99)
+					{
+						int n = 0, back = 0, open = 0;
+						for (int i = 0; i < nookRays.Size(); i++)
+						{
+							let ray = nookRays[i];
+							if (!ray.ended) { open++; ray.what = "flying"; if (ray.mo) { Vector2 fp = Lo(ray.mo.pos.xy); ray.e = (fp.x, fp.y, ray.mo.pos.z - ray.mo.floorz); } }
+							NookPrint(ray);
+							n++;
+							if (ray.back) back++;
+						}
+						Info(String.Format("nook: %s, eye row y %.0f: %d shots, %d came back, %d still flying", cn, eyeY[row * 9], n, back, open));
+						for (int i = 0; i < nookRays.Size(); i++) if (nookRays[i].mo) nookRays[i].mo.Destroy();
+						nookRays.Clear();
+					}
+				}
+			}
+		// the bot's plan at a still body of radius 20 at each of the places asked about: from how many eye places it aims
+		// (at the middle only; with the points off the middle, MAP11), and how many of those shots meet the body
+		static const double npx[] = { -72, -72, -72, -72, 72, 72, 72, 72 };
+		static const double npy[] = { 560, 600, 640, 660, 560, 600, 640, 660 };
+		for (int k = 0; k <= 2; k++)
+			for (int pl = 0; pl < 8; pl++)
+			{
+				double m = k == 0 ? 0 : k == 1 ? 12 : 14;
+				Vector2 q = (npx[pl], npy[pl]);
+				class<Actor> cls = "Rocket";
+				if (k == 2) cls = "PlasmaBall";
+				if (At())
+				{
+					nookDummy = Make("BoothDummy", q.x, q.y, 0);
+					nookRays.Clear();
+					nookMid = 0;
+					for (int j = 0; j < eyeX.Size(); j++)
+					{
+						double ang;
+						Vector2 eye = (eyeX[j], eyeY[j]);
+						if (Reach(eye, q, m, ang)) nookMid++;
+						if (!ReachBody(eye, q, 20, m, ang)) continue;
+						Pose(mo, eye.x, eye.y, ang);
+						let ray = new("BoothRay");
+						ray.kind = k; ray.eye = eye; ray.d0 = Actor.AngleToVector(ang);
+						if (k == 0)
+						{
+							FLineTraceData d;
+							mo.LineTrace(ang, 4096, 0, 0, SHOOTZ, 0, 0, d);
+							ray.ended = true;
+							if (d.HitType == FLineTraceData.TRACE_HitActor && d.HitActor) ray.what = String.Format("%s", d.HitActor.GetClassName());
+							else if (d.HitLine) ray.what = LineName(d.HitLine);
+							else ray.what = "none";
+						}
+						else
+						{
+							ray.mo = mo.SpawnPlayerMissile(cls, ang, noautoaim: true);
+							if (!ray.mo) { ray.ended = true; ray.what = "atHisFace"; }
+						}
+						nookRays.Push(ray);
+					}
+					NookAway(mo);
+					NookWatch();
+				}
+				if (Seg(k == 0 ? 1 : 80))
+				{
+					NookWatch();
+					if (tt == (k == 0 ? 0 : 79))
+					{
+						int met = 0, leaked = 0;
+						string other = "";
+						for (int i = 0; i < nookRays.Size(); i++)
+						{
+							if (nookRays[i].what == "BoothDummy") met++;
+							else
+							{
+								if (k == 0 && nookRays[i].what == "none") leaked++;      // (a trace that leaks through the pair: below)
+								other = other .. String.Format(" %s (from %.0f,%.0f at %.2f)", nookRays[i].what, nookRays[i].eye.x, nookRays[i].eye.y, VectorAngle(nookRays[i].d0.x, nookRays[i].d0.y));
+							}
+							if (nookRays[i].mo) nookRays[i].mo.Destroy();
+						}
+						Info(String.Format("nook plan: %s at (%.0f,%.0f), margin %.0f: the plan aims from %d eye places (%d at its middle); met %d%s",
+							k == 0 ? "hitscan" : k == 1 ? "rocket" : "plasma", q.x, q.y, m, nookRays.Size(), nookMid, met, other != "" ? "; the rest on" .. other : ""));
+						// (the engine's trace leaks through the pair now and then and meets nothing at all: 11 of the 4536 above on
+						// MAP11; the bot's own trace, which must meet a monster before it fires, passes such a heading by)
+						if (eleven) Check(String.Format("nookPlanMeets_%s_%s%.0f_%.0f", k == 0 ? "hitscan" : k == 1 ? "rocket" : "plasma", q.x < 0 ? "w" : "e", abs(q.x), q.y),
+							nookRays.Size() > 0 && met + leaked == nookRays.Size() && leaked <= 1, String.Format("%d of %d (a trace leaked %d)", met, nookRays.Size(), leaked));
+						if (nookDummy) nookDummy.Destroy();
+						nookRays.Clear();
+					}
+				}
+			}
+		if (At()) { Done("nook"); CVar.FindCVar("ajar_done").SetInt(1); }
 	}
 }
