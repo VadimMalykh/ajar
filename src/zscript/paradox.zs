@@ -29,6 +29,13 @@
 //    plate, so that the next self can use the plate too. It is "not parted
 //    from" all that while, so one who stands in it at the tic it wound to is
 //    safe until they part;
+//  * in a manned room whose minute waits for START (crew.zs, CrewGrace), no
+//    copy counts through the first three seconds after START (CREW_GRACE
+//    tics): he throws the lever a little beside where an earlier self threw
+//    it, so the two do not begin inside each other. The copy is pale as one
+//    that wound time and "not parted from" all that while, so one who still
+//    stands in it when the three seconds end is safe until they part. The
+//    figures of later selves (crew.zs, CrewTouch) keep the rule above;
 //  * the player is dead at once, really (through god mode, buddha, armour and
 //    powers: the damage is forced), and nothing of the room or the fight runs
 //    any more (no rescue into a box, no going on as a copy, no beginning
@@ -255,9 +262,10 @@ extend class AjarTimeHandler
 			while (parted.Size() <= i) parted.Push(false);
 			AjarGhost g = ghosts[i];
 			if (!g || ot >= takes[i].x.Size()) continue;
-			// it wound time and is not there yet (pale: GhostLook, time.zs); and
-			// whoever stands in it when it is, is safe until they part
-			if (ot < takes[i].wound) { parted[i] = false; continue; }
+			// it wound time and is not there yet (pale: GhostLook, time.zs), or it
+			// is the grace after START (crew.zs); and whoever stands in it when
+			// it is there, is safe until they part
+			if (ot < takes[i].wound || CrewGrace()) { parted[i] = false; continue; }
 			if (!Touching(mo, g)) { parted[i] = true; continue; }
 			if (!parted[i] || !inHall) continue;
 			int gk, gb;

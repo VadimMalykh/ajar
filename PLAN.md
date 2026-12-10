@@ -909,7 +909,9 @@ MAP34 now owes, each struck by the task that builds it:
     own at the rack (a backpack, the later weapons).
   - **The specimen's stray rocket**: in one run of the walk of 2026-12-09 the creature's second rocket of go 1
     opened W2 before the bait (`w2OpenedByItsRocket` failed; passed when run again). Not looked into: whether a
-    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round").
+    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round"). **Seen a second time, 2026-12-11**
+    (the last round of `map34-start-grace`, load average about 40: failed at ot 691 in one run, passed at ot 892
+    in the next on the same package, and at ot 838 on the package before): it comes and goes with the machine's load.
   - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
@@ -917,6 +919,8 @@ MAP34 now owes, each struck by the task that builds it:
     understand the puzzle and make some plan"): nothing in the rig runs until he throws a START lever (N's for go 1,
     F's for every later go); the design is the session's, **not played by him** ("MAP34: the rig's minute waits for
     START (built 2026-12-10)", at the end). His to judge, played: whether the wait reads at once and he finds START.
+    He played it on 2026-12-11, threw START and bumped into his previous self, and the grace is built ("MAP34: after
+    START the earlier selves cannot be touched for three seconds (built 2026-12-11)", at the end).
 - **Candidates kept, not owed** (his word): "keep it off your earlier self" as a room of its own, the number nobody
   made up, one thing that going back does not put back, give way.
 - So the items below on rooms 4 to 6 and on the fight (the later self seen through the window, room 5 for two
@@ -54571,3 +54575,71 @@ On the package packed at 6fd6d5d (`BUILD_MEM=5g`; the machine at a load of 55 to
   looked at by the session: the seated start, the gate's bench, the porch with its bench, board and clock, the two
   plates, the square by day from the south (the street's fronts whole over the fence), door 4 from THEN and from
   NOW. Nothing sent back.
+
+## MAP34: after START the earlier selves cannot be touched for three seconds (built 2026-12-11)
+
+**Vadim**, 2026-12-11, playing MAP34's rig: "when I turn Start lever, I bump into previous me with PARADOX. We need to
+do something like it's done in map31, on big auditorium when I use rewind I'm not touchable for some time."
+
+**The cause**, confirmed by a test before the mend (RIG MODE 10 on main's code). From go 3 on, an earlier self began
+its go at the same START lever (F's). `CrewStart` clears `parted`, and a copy cannot be touched until the player has
+once been clear of it. In the old room every go began in the box on one spot, so the player always began inside his
+copies. At a lever he stands a little beside where he stood the last time: the two boxes do not overlap at tic 0, so
+he counts as parted at once, and the first step of either into the other is the paradox. In the test go 2 threw
+START on F's spot and go 3 threw it 44 north of it (the boxes clear of each other), then walked at go 2's self: at ot
+1 `parted` was already 1, and the universe ended at the second tic of the go:
+`AJARTEST info paradox t=555 go=3 ot=2 copy=2 at=(1346,1110,0) me=(1364,1140,0)`.
+
+**The rule as built** (the design is the session's, Claude on Fable; built by a worker on Opus in the task
+`map34-start-grace`). In a manned room whose minute waits for START (an AjarCrewRoom with an AjarCrewStart: MAP34's
+rig and the lab RIG; not the lab CREW, not any other room of goes), for the first three seconds of a go after START
+(`CREW_GRACE = 105` tics of the go's clock `ot`) no earlier self can be touched, and each is seen pale, exactly as
+MAP31's self that wound time (alpha `PALE_ALPHA` 0.35, translucent). It is "not parted from" all that while, so one
+who still stands in a copy when the three seconds end is safe until they part, the rule that was there already. From
+tic 105 on every copy is whole and counts as before. The figures of later selves at the posts (`CrewTouch`) keep
+their rule. The grace changes the touch and the look and nothing else: a pale self in the grace still holds its post,
+throws its levers and presses plates as before, and it can still be shot (`bShootable` stays with `wound`). It is not
+done by setting the take's `wound`, which also keeps a copy off plates and posts. No new words on screen.
+
+**The files.**
+- `src/zscript/crew.zs`: `CREW_GRACE` and `CrewGrace()` (in the room of goes, the minute running, `ot` under
+  `CREW_GRACE`, and `CrewWaits(fight)`); the header's "THE MINUTE WAITS FOR START" says the grace, the hooks' list
+  names the two new ones; THE FIGURE's "not pale" now reads "not in a stretch it wound over" (a self pale in the grace
+  is a real self at a post).
+- `src/zscript/paradox.zs`: `ParadoxWatch` skips a copy and keeps it unparted while `CrewGrace()`, beside the
+  `wound` condition; the header's list has the rule.
+- `src/zscript/time.zs`: `GhostLook` draws a copy pale while `wound` or `CrewGrace()`; `bShootable` stays with
+  `wound` alone.
+- `src/zscript/rigtest.zs`: the new MODE 10 (`tools/smoke_RIG_10.cfg`), and MODE 3's
+  `go3PartedFromGo2sSelfNoParadox` moved from ot 40 to `CREW_GRACE + 1`.
+
+**The checks** (on main's package with the four files swapped in; no build).
+- RIG MODE 10, the grace: go 1 START on N and into the pit; go 2 START on F's spot and at 12 a tic onto P2's plate
+  (pressed at ot 59); go 3 START 44 north of F's spot. `graceGo3BeginsClearOfGo2sSelfBothSelvesPale` (ot 1: the
+  boxes clear, both earlier selves pale, not parted); `graceWalkThroughGo2sSelfNoParadox` (at it at 16 a tic,
+  overlapping from ot 3 for 12 tics, no paradox, not parted at ot 60); `graceGo2sSelfOnP2sPlateAsInGo2` (go 2's self
+  presses P2's plate at ot 60, pale, and stands on P2 as a real self, `CrewRealOn` 2: a replayed self presses a plate
+  the tic after the go that made it, and on main's code it is 60 too, measured with go 3 standing beside it);
+  `graceOverGo2sSelfWholePartedNoParadox` (ot 106: both whole, parted); `touchAfterTheGraceIsTheParadox` (into the
+  booth onto go 2's self: the paradox at ot 158, copy 2, the plain "You touched your earlier self."). 5 of 5.
+- The one existing check inside the grace: RIG MODE 3's `go3PartedFromGo2sSelfNoParadox` asked at ot 40 that the
+  copy be parted; under the grace it is parted only from tic 105, so it is asked at `CREW_GRACE + 1` (it is not a
+  paradox inside the three seconds; no check expected one). It passes in RIG MODE 3 and in MAP34's rig (MODE 3).
+- Every mode run on the swapped package, passed of all (the tally's count; a few modes print one more check after
+  the tally, at the level's end): RIG 3 104, 4 12, 5 59, 6 5, 7 13, 8 65, 9 19, 10 5; CREW 3 30, 4 6, 5 12, 6 5,
+  7 3, 8 5; MAP34 3 155 (the level's 38, the specimen's 15, the rig's 102), 4 8, 5 3, 6 3, 7 4; MAP31 MODE 8 (the
+  self that wound time) 8. None failed, no script error. The view modes RIG 1 (19 views, its 3 checks passed),
+  CREW 1 (4) and MAP34 1 (18 shots) ran to the end; their pictures were not looked at.
+
+**Not tested**: a go begun by START while he stands inside an earlier self's box and stays in it past the three
+seconds (the rule kept from before: safe until they part; read from the code, not run); MAP34's own rig with a go
+begun beside an earlier self (the lab RIG has the same code and the same levers); how the pale selves look in play
+for those three seconds (no screenshot was taken). **Not played by him.**
+
+**The last round before the merge** (2026-12-11, the session; passed, failed). On the package packed at e705c97
+(main 49d9e2f merged in): RIG MODE 10 5, 0; RIG MODE 3 104, 0; MAP34 MODE 3 155, 0; MAP31 MODE 8 8, 0; CREW MODE 3
+30, 0. Then the turn brought MAP29's second play's notes (its map, map29.zs and its tests: nothing of the rig), the
+package was packed again at b7ffbc8 and the rig's two repeated on it: RIG MODE 10 5, 0; MAP34 MODE 3 154, 1, the one
+being `w2OpenedByItsRocket` in the specimen room (the stray rocket of "Owed", MAP34: not the rig, not this change),
+and run again on the same package 155, 0. No script error in any run. How the pale selves look in play was not
+looked at in a picture: it is MAP31's look by the same line of code.
