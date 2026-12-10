@@ -52542,3 +52542,18 @@ On the full build of the worktree (both packages built into the task's scratch, 
 - Only one shot, from one place (200 in front of 251, level). Shots from the side of 251's room are not tested.
 - The table's measure of the other openings is of the rules before the final rule 2; none of them was near a
   cluster on skill 3 but 103, whose result is the same either way (the revenant).
+
+**The last round before the merge (2026-12-10, the session, on the package packed at d4ae7d9, which holds main
+a5cf932: MAP29's play notes, MAP34's START lever, MAP21's lobby, the Trio lab, MAP33's wrecks).** MAP26 on the packed
+package (passed, failed): mode 1 `map26Done=1 checks=89 failed=0` and `levelExited=1` in three runs; 2 92, 0; 3 17,
+0; 4 3, 0; 5 7, 0; 6 28, 0; 7 16, 0; 8 59, 0; 10 2, 0 (34 pictures); 11 16, 0; 12 on skill 3 6, 0 and on skill 1
+6, 0 (6 pictures each: the barrels among the imps through the doorway, the blast). All as the worker's on its own
+build. classic.py mapcheck, thingcheck and itemcheck MAP26: the worker's output line for line. The packed
+packages against main's: `zscript/map26.zs` alone differs in ajar.pk3 (5915 entries each), `maps/MAP26.wad` alone
+in ajar-classic.pk3.
+- **Mode 1's count after the level's end varies by run and is not MAP26's.** After `levelExited` the run goes on
+  into MAP27 and prints its start checks (`startAfterOnIdsStart`, `startLayout`, `startVioletInDoorway1`,
+  `startLeaning`, `musicAfter`, `m1TenTaken`, `m2TenHungAfter`) until the cfg quits: all seven came in the
+  worker's run, five on main's own package that morning, four in this round's first run and none in its second
+  and in a third with the cfg's wait raised from 7300 to 9500. None failed in any run. MAP27's own modes are
+  where those are checked; why a longer wait gave fewer is not looked into.
