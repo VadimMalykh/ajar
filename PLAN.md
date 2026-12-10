@@ -51534,3 +51534,212 @@ own of 84c6866 (built 08:03) as sets of `AJARTEST name=number` lines, four strea
 
 After Vadim's play of the labs on 2026-12-10 ("Return wall - works."): nothing more owed to the return wall lab
 itself; "Owed", the return wall, has what comes next.
+
+## MAP28: the exit's third version, line 2 to the theatre, as built (2026-12-10)
+
+The last part (THEN only, the night of the 13th) as the second version, with a third line on the stop's clock: LINE 2
+to MAP03's theatre, where GREEN now hangs in a property store bolted from inside, and a frame at the station to carry
+VIOLET to in the half hour 4.00-4.30. Built on branch `map28-lines` (the model first, then the map, the ZScript, the
+pictures, the tests). The model is `tools/puzzle28.py`'s `LastPart` (part `last`), rewritten in one marked block.
+
+### What was built (NOW's coordinates; THEN y + 4096)
+
+- **Door 2, LINE 2, ТЕАТР, 6.00-22.30** (`tools/map_return_square.py`): the bus's door 2 (south face, x 1952..2016) gets
+  the blind of a line (cause and tag `SHUT_L2` 2990, down at the start), its plate `AJ28DN2` ("2 ТЕАТР 6.00-22.30", as
+  door 5's), a NightLine on the stop's clock (args 2971, 2990, 0, 360, 1350; plate 9 "LINE 2" in night.zs `PLATES`),
+  and behind the blind fixed doorway 50 (line ids 200, 300) to the theatre. USE at door 2 while its blind is down:
+  "Line 2. The first bus is at 6.00." (`Map28DepotVoice` 6, thing `L2_VOICE` 2991). Lamp 2 (line id 2992) of both route
+  boards is lit while LINE 2 runs (map28depot.zs). The stop's post has faces J (6.00) and K (22.30); the clocks a face S
+  for 22.30 (night.zs `FACES` appended: 1350, the night lab's counts unchanged). The winder's round is now 23.45, 4.00
+  (LINE 5 opens), 4.30 (N4 shuts), 6.00 (LINE 2 opens), 22.30 (LINE 2 shuts), 23.10 (LINE 5 shuts), 23.30 (N4 opens);
+  its words "The master clock is put on to 6.00. LINE 2 opens." are night.zs's own (`Changed` with the plate's name).
+- **The theatre by night** (`tools/map_return_theatre.py`, new): MAP03's foyer (its sectors 0..35) and cloakroom
+  (39..41) at MAP03 + (4224, 832): x 3344..4576, y 1856..2512. LINE 2's far end is MAP03's foyer frame 101 (x
+  3968..4032 at y 1856, out south). The way into the stalls shows the auditorium's two doors, the office its door, all
+  "Locked for the night." (then.zs `AjarThenLocked`, tid 2960); the bar's opening is wall. Four playbill stands
+  (bodies 64 by 16, 104 high, `AJ28LPB` on both faces, timber ends) stand in the foyer at MAP03's (-432..-368 and
+  -48..16, y 1200..1216 and 1496..1512) for the fight. 80 darker than MAP03 (never under 96), its lamps standing.
+- **The property store** (new; MAP03's x -96..352, y 1696..2080: x 4128..4576, y 2528..2912, 160 high, the back of the
+  house's `AJ3XW`, lit 176): its door 96 wide (x 4304..4400 at y 2512..2528) at the head of the foyer's runner,
+  `ajarmap.bolted` on the store's side (tag `STORE_TAG` 2993): from the foyer USE says "Bolted on the other side."
+  (`Map28DepotVoice` 7, thing 2994); USE from inside opens it for good. Frame 132 (THEN alone, plain) in its north wall
+  (x 4320..4384 at y 2912) with GREEN hanging in it from the start: GREEN's far side 223 in the line office therefore
+  leads into the store at any hour. Props as bodies with depth: prop shelves on the west wall (`AJ28LPS`, 112 high),
+  two costume rails on the east wall (`AJ28LCR`, 80), two painted flats leaning by the door (`AJ28LFL`, 128), three
+  wicker hampers (`AJ28LHM`/`AJ28LHT`, one a stack of two); a work lamp; a shell box, a rocket box, a medikit, two
+  stimpacks.
+- **Frame 131 at the station** (THEN alone, plain): in the vestibule's south wall beside line 5's mouth (MAP05's x
+  224..288 at y 0: x 5600..5664 at y 1728, out south), its recess lit 208, a standing lamp between it and the mouth.
+- **GREEN is no longer at the station.**
+- **The fights** (ambush + the Halton finder, thinned by skill): (1) the theatre, GREEN first taken down (cause 13):
+  the second version's station company (on skill 4: 4 sergeants, 2 chaingunners, 4 imps, 2 demons; after 3 s 2 knights,
+  2 imps; after 8 s an arachnotron, 2 revenants: 19) in the foyer and before the store's door; (2) the square as built,
+  VIOLET first taken (cause 15, 14 on skill 4); (3) new, the station, VIOLET first taken out of frame 131 (by hand or
+  in the swap): map28depot.zs sets the long cause `FIGHT3` 2995 to 1, the company is ambush cause 63 on it (3 imps, 2
+  sergeants, 2 chaingunners, 2 demons; after 4 s 2 knights; after 8 s a revenant: 12 on skill 4) on the concourse and
+  the platforms, none within 128 of the frame or line 5's mouth.
+
+### How the theatre was had, and why so
+
+MAP03's theatre is lifted as MAP25 lifts it (`map_opendoor_theatre.py`): a copy of MAP03's map holding only the rooms
+that come, then `ajarmap.excerpt(..., nailed=False)`, in MAP03's look 1, THEN alone. The copy keeps the foyer frame's
+portal line alive so that `excerpt` returns its place, and that place is LINE 2's far end: the doorway is then just
+`ajarmap.doorway(50, ...)` as line 5's to the station. Only the foyer and the cloakroom come: the stalls, the bar and the
+office would be three more rooms to light, fill and fight in with no part in the puzzle, and the excerpt leaves them
+behind as shut faces, which fits a theatre at night. The store is new because MAP03's own store is off the stalls; a
+store off the foyer, bolted from inside, is what the puzzle needs (one way in, by GREEN's far side, until its bolt is
+drawn). The place, x 3300..4600 between the depot and the station, was the free ground the brief named (only GREEN's
+far side's stub at x 3008..3056 is near).
+
+### New code
+
+- `tools/map_return_theatre.py` (new): the theatre's source copy (`replaced`: the stands cut into the foyer's cells;
+  `source`), `build()` (the excerpt with `th` moved, darkened, the cloakroom door, the locked faces, the stands' ends, the
+  store, its props and bolted door, frame 132, GREEN), `THEATRE_AREAS`, `AVOID`.
+- `tools/map_return_square.py`: the third version's constants (one marked block), door 2's line, lamp 2 on both boards,
+  frame 131 and its lamp, the cause `FIGHT3`, the theatre's call and doorway 50, the fights restaged; MAP29's helpers
+  untouched.
+- `tools/gfx_return_depot.py`: `make_theatre` (a marked block): `AJ28DN2`, clock face S (22.30, `FACES_LAST`), the
+  post's `AJJSJ0` and `AJJSK0`, `AJ28LPB`, `AJ28LPS`, `AJ28LCR`, `AJ28LFL`, `AJ28LHM`, `AJ28LHT`.
+- `src/zscript/night.zs`: `PLATES[9]` "LINE 2", `FACES` + 1350.
+- `src/zscript/map28depot.zs`: lamp 2, the post's faces J and K, the words of door 2 (6) and the store's door (7), the
+  cause 2995 set when VIOLET is first taken out of frame 131.
+- `src/zscript/map28depottest.zs`: the last part's tests rewritten (MODE 9/3, 10, 12); `src/zscript/map28test.zs`:
+  MODE 3's count of colour doors THEN leaves the theatre out (GREEN is there).
+- `tools/puzzle28.py`: `LastPart` (regions square, inside, station, store, theatre; places door 4, f131, f132; the three
+  lines; variants for L3).
+
+### The passages against the model (`tools/puzzle28.py`, `LastPart`)
+
+| passage | as built | in the model | same |
+|---|---|---|---|
+| the yard - the lane | the wicket, one way, empty hands (part 3's end, unchanged) | the start: the square, 23.45 | yes |
+| the lane's two ends | fenced | no link | yes |
+| door 4, the square - inside | the door hung in frame 127 behind N4's blind; through it while N4 runs, both ways | square - inside while N4 runs and a door hangs there | yes |
+| door 4 with N4 down | the blind: nothing passes from the square; the far side refuses with words | no link | yes (MODE 10) |
+| door 5, the square - the station | doorway 49 behind LINE 5's blind; both ways while LINE 5 runs | square - station while LINE 5 runs | yes |
+| door 2, the square - the theatre's foyer | doorway 50 behind LINE 2's blind; both ways while LINE 2 runs | square - theatre while LINE 2 runs | yes |
+| door 2 with LINE 2 down | from the square the blind holds and speaks; from the theatre he stands in the doorway's recess behind the blind and walks back | no link | yes (MODE 10: `lineTwoFromTheTheatreEndsAtTheShutBlind`) |
+| doors 1, 3, 6, 7, 8 | blinds down for good | no link | yes |
+| the brass door | locked for the night from both sides | no link | yes |
+| the night room - the landing - the hall - the line office | open | one region, "inside" | yes |
+| frame 131, the station | any door hangs there (THEN alone, plain); through it to that door's far side, and from the far side back | f131 | yes |
+| frame 132, the store | any door; GREEN at the start | f132 | yes |
+| GREEN's far side 223 (the office) | leads where GREEN hangs (the store, the station's frame, door 4) | through a hung door's far side | yes |
+| the store's door | bolted on the store's side: USE from inside opens it for good; from the foyer it says so and holds | store - theatre once opened from the store | yes |
+| the foyer - the cloakroom | an ordinary door | inside the theatre region | yes |
+| the brass frame | VIOLET only (frame 128) | VIOLET hung from inside: the end | yes |
+
+### Checks
+
+The model (`tools/puzzle28.py last`): **L1** a way of 18 moves (1 bolt, 2 hang, 1 line 2, 2 line 5, 1 swap, 2 take, 5
+through, 1 walk, 3 wind), 18 endings, VIOLET in the brass frame in each, GREEN at the end in door 4, frame 131 or frame
+132; **L2** 0 lost states of 406 (traps looked at: GREEN taken in the store while LINE 2 does not run, 43 states; the
+hour past 4.30 with VIOLET in door 4, 58; the station while LINE 5 does not run, 24; a door carried into the theatre,
+88; the theatre while LINE 2 does not run with the store's frame empty, 21: none lost); **L3** no way with no winder
+(12 states), without frame 131 (76), with LINE 2 never running (156), with LINE 5 never running (70), with the store's
+door never opening (67), without GREEN (41); **L4** the main graph's claim 2 untouched. (The design's own search had
+459 states and 21 endings: the same way, counted otherwise.)
+
+The round of 2026-12-10 on the branch (from main d967cd5; one full build, `AJAR_QUICK`, the ZScript of the last mends
+swapped into that package):
+
+| run | result |
+|---|---|
+| MAP28 MODE 3 (the whole level's walk) | 119 checks, 0 failed, levelExited (about 9700 tics) |
+| MAP28 MODE 9 (part 3 and the last part's way) | 54 checks, 0 failed, levelExited (about 4600 tics) |
+| MAP28 MODE 10 (the edges) | 100 checks, 0 failed, levelExited (about 7900 tics; its wait raised to 10000) |
+| MAP28 MODES 4, 5 | 24, 14 checks, 0 failed |
+| MAP28 MODE 12 (the last part's views) | ran to the end: 65 pictures, the three companies stood up (19, 12, 14) |
+| NIGHT 1, 3, 4, 5 | 24, 20, 21, 15 checks, 0 failed |
+| NIGHT 2 | this package 7 of 9 runs pass (one `impWalksTheOpenedLine`, one `line4ShutHoldsTheOther`); main's own package (cda7e84) 5 of 6 (`impWalksTheOpenedLine`): the lab's loose checks, as before |
+| MAP29 MODE 11, MODE 13 | 28 and 46 checks, 0 failed |
+| MAP03 MODE 1, MAP05 MODE 1 | levelExited |
+
+`maps/MAP29.wad` is byte for byte main's; of the maps only `maps/MAP28.wad` differs from main's package for this task's
+code (`maps/MAP33.wad` differs too, from main's map33-wrecks, merged after the branch). mapcheck: the same 10 WALL lines
+as main's (the clocks' wall sprites), 3433 sectors against 3288; thingcheck 0, itemcheck 0.
+
+The tests' new lines: MODE 9 `lineTwoIsShutAtAQuarterToMidnight`, `at400BothLinesRun` (LINE 2 still down, lamp 2
+out), `violetTakenOffDoorFour`, `fightTwoCameWithViolet`, `violetToTheStationByLineFive`, `violetHungInTheStationsFrame`
+(no fight yet), `throughVioletAtTheStationIntoTheNightRoom`, `woundTo430LineN4Shuts`, `woundTo600LineTwoOpens`,
+`at600LineTwoRuns` (lamp 2 lit), `throughGreensFarSideIntoTheStore`, `greenTakenDownInTheStore`,
+`fightOneCameInTheTheatre` (19 of 19), `theStoreDoorOpensFromInside`, `backThroughLineTwoWithGreen`,
+`greenToTheStationByLineFive`, `greenSwappedIntoTheStationsFrame`, `fightThreeCameAtTheSwap` (12 of 12, cause 2995
+set), `throughGreenIntoTheOffice`, `violetHungInTheBrassFrame`. MODE 10 adds `lineTwoHoldsAtAQuarterToMidnight`,
+`greensFarSideLeadsIntoTheStoreAt2345`, `greenTakenInTheStoreAt2345`, `fightOneComesWhenGreenIsFirstTaken`,
+`theStoreDoorIsBoltedFromTheFoyer` and `theStoreDoorHoldsFromTheFoyer` (posed by script), `theStoreDoorOpensFromInside`,
+`lineTwoIsShutFromTheTheatre` (held at the mouth, the words), `outOfLineTwosMouthAgain`, `theStoreDoorStaysOpen`,
+`greenHungBackInTheStoresFrame`, `throughGreenFromTheStoreIntoTheOffice`, `woundTo600`, `at600LineTwoRuns`,
+`woundTo2230`, `at2230LineTwoShuts`, `lineTwoHoldsVioletAt400`, `theStationsFrameTakesVioletInTheHalfHour`,
+`violetTakenOutOfTheStationsFrame`, `fightThreeComesWhenVioletIsFirstTakenOutOfFrame131`,
+`violetHungAgainInTheStationsFrame`, `edgesThroughVioletAtTheStation`, `greensFarSideLeadsIntoTheStoreAt600`,
+`greenTakenAgain`, `lineTwoRunsAt600`, `greenThroughVioletAtTheStation`, `violetsFarSideLeadsToTheStation`,
+`theSwapAtTheStationsFrame`, `eachFightComesOnce` (19, 14, 12). The blinds that never run are five now (door 2 left
+the list). MODE 3's `theThirteenthHasNoColourDoor` lets frames 131 and 132 be the last part's (east of x 3300): the
+ids had been the 13th's unused THEN copies of the dummy frames 111 and 112.
+
+### What the player sees at each necessary step
+
+1. **Through VIOLET into the night room**: as before (VIOLET in the lit door 4, N4 up, lamp 4 violet).
+2. **The winder to 4.00**: the stop's clock's words send him behind the brass door; the winder is under the master
+   clock; the timetable lists LINE 5 from 4.00.
+3. **Out through VIOLET's far side**: the night room's west end shows VIOLET's far side.
+4. **VIOLET taken down from door 4**: the only door he can take; why he would: see 6.
+5. **Line 5 to the station with VIOLET**: line 5's blind went up at 4.00 (lamp 5 lit, the words at 23.45 named 4.00).
+6. **VIOLET hung in frame 131**: the frame is lit, beside line 5's mouth, the only empty frame in the station; it is
+   behind him as he comes out of the mouth heading north (a departure: the brief had it in view as he arrives; the
+   vestibule's east side is the waiting room, the only wall free for a recess is the south wall the mouth is in). The
+   standing lamp beside it and its lit recess are what turn him. **Why in the half hour**: at 4.30 N4 shuts and door 4
+   with it (the timetable: N4 23.30-4.30; the far side says "Line N4 is shut" once it is): VIOLET must leave door 4
+   while N4 still runs, and the station is the only place it can go that the night room can be reached from again
+   (VIOLET's far side is in the night room: whatever frame VIOLET hangs in is a way home). The timetable on the
+   shelter shows both hours side by side, 4.00 and 4.30.
+7. **Through VIOLET at the station into the night room**: VIOLET hangs there, its far side is the night room.
+8, 9. **The winder to 4.30 and 6.00**: LINE 2 on the timetable runs from 6.00; door 2's words said "The first bus is
+   at 6.00." He winds on for line 2 (lamp 2 lights on both boards at 6.00).
+10. **Out through GREEN's far side into the store**: GREEN's far side has been in the line office all along with its
+   green trim; it leads where GREEN hangs, and GREEN hangs in the store: that is the game's rule for every far side
+   (a door's far side opens onto the frame it hangs in), not a new one. He sees the store, GREEN behind him in frame 132.
+11. **GREEN taken down**: the only door there; the fight comes.
+12. **The bolt drawn**: the store's door shows the bolt's side (`AJBOLT`), the only way out but GREEN's frame.
+13, 14. **The foyer, line 2 back to door 2 with GREEN**: the foyer's south wall shows LINE 2's mouth (MAP03's foyer
+   frame, the way he never came); at 6.00 it runs.
+15, 16. **Line 5 to the station, the swap at frame 131**: VIOLET hangs there; the brass frame takes VIOLET only (its
+   words in the first version), so VIOLET must come home by a door whose far side is inside: GREEN's (in the office).
+17. **Through GREEN with VIOLET into the office**: GREEN's far side.
+18. **VIOLET into the brass frame**.
+
+### Departures, weak points, what is not tested
+
+- **Frame 131 is behind him as he comes out of line 5's mouth** (heading north), not in view: the vestibule's north
+  side is open to the concourse and its east side is the waiting room (the excerpt's), so the mouth's own south wall
+  is the one wall a recess fits in. Its recess is lit (208) and a standing lamp stands between it and the mouth; seen
+  from the concourse (the way he walks back) it is beside the mouth.
+- **LINE 2's far end says why it holds** (not in the design): while LINE 2 is shut, the theatre's mouth stops him at
+  the doorway (its fixed door is held, as a far side's leaf), and a silent dead end read as a bug; map28depot.zs now
+  says "Line 2 is shut. The stop's clock stands at 23.45." there, as VIOLET's far side does for N4 (once in 140 tics).
+  Line 5's end at the station still holds without words (the second version's; untouched, as asked).
+- In MODE 10 the theatre's dead end is therefore tested as held at the mouth with the words, not as standing behind
+  door 2's blind (he never gets there).
+- Frames 131 and 132 were free in the build but were the 13th's (unused) THEN copies of frames 111 and 112 by the
+  numbering: MODE 3's check of the 13th was narrowed for them.
+- The store's bolted door has no `unbolt()` line: the store is reached by frame 132 alone, and the bolt is drawn by
+  USE (the design).
+- The theatre's arachnotron is placed first (its own area), so that the stands leave it room.
+
+Weak points seen in the views (MODE 12): the painted flats by the store's door read as windows onto a garden from
+frame 132's side; the store's door is dim seen from the dark foyer; the station's fight is hard to see in the dark
+station (as the second version's was); the timetable prints LINE 2's hours in black like the day lines, where N4's and
+LINE 5's are red; door 2's close view shows only its blind (its plate above the view, as door 5's); LINE 2's mouth in
+the foyer is the doorway's plain white frame, told only by what shows through it (the bus's blind, or the square).
+
+Not tested: the fights fought (counted under the autotest: 19, 14, 12 on skill 4) and their balance on other skills;
+save and load in the half hour; a monster at door 2's blind or in LINE 2's doorway; the cloakroom's door; the views on
+GLES.
+
+### His to judge in play
+
+The size of the puzzle now (18 moves, three winds); whether the half hour (VIOLET to the station between 4.00 and
+4.30) is found without being told more than the timetable and the far side's words; whether GREEN's far side leading
+into a store he has never seen reads as the game's rule; three fights.
