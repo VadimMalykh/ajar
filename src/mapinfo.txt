@@ -1283,6 +1283,7 @@ DoomEdNums
 	20574 = Map29Stop                 // stage 2: the stop's post in the square, its clock going with the level's
 	20575 = Map29Sheet                // stage 2: the fitters' works order over the fitters' bench (a wall sprite)
 	20576 = Map29Notice               // the fitters' notice DOORS / DOWN ONLY at each drop (a wall sprite; args[0] 1 its back)
+	20577 = Map29Board                // the board over the porch's bench: VAULT OPENS 11.45 A.M. (a wall sprite)
 }
 
 DoomEdNums
