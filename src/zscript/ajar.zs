@@ -1835,6 +1835,7 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP14" && mode == 1) OnTheLevelScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 1) OnReflectionScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 3) OnReflectionSecret(mo, t);
+		else if (level.mapname ~== "MAP15" && mode == 4) OnReflectionPane(mo, t);           // the night room's pane (map15.zs)
 		else if (level.mapname ~== "MAP16" && mode == 1) WatchYourStepScript(mo, t);
 		else if (level.mapname ~== "MAP16" && mode == 3) WatchYourStepCompany(mo, t);
 		else if (level.mapname ~== "TEST") TestLevelScript(mo, t, mode);
