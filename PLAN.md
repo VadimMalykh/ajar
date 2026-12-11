@@ -888,9 +888,10 @@ builds it:
     lamps where fight 3 is; LINE 2's mouth a mahogany doorway with an enamel 2; every bus door's plate at eye height
     on the panel beside it; the timetable as MAP22's sheet. **Left**: the coat is a box with a coat painted on it;
     the papers' words are too small to read; through LINE 2's doorway the bus side's white recess shows; **the same
-    bus in MAP22 and MAP29 still has its plates over the doors, and MAP29's square still shows the old sheet
-    (`AJ28DT4`, N4 in row 4)**: both left as they were (their wads are byte for byte main's), to follow MAP28's once
-    MAP29's tasks of 2026-12-11 are merged.
+    bus in MAP22 still has its plates over the doors**: left as it was (its wad byte for byte main's), to follow
+    MAP28's. ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
+    2026-12-11** (task `map29-play4`): each door's plate beside it at the eye (`AJ28BP1..8`), the heads plain
+    (`AJ28BTP`), the shelter's sheet MAP28's (`AJ28DT2`).
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
     builders' one proposal; his to say whether any place wants another. Nobody has walked the map for bare places.
   - **Found on the way, not mended**: `ajarmap.excerpt` leaves MAP05's sector numbers in the `back=` of the
@@ -975,6 +976,20 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
     narrower. **Claude's design, not seen by him: his to overrule** (it changes the square's look THEN; MAP28's and
     MAP22's squares and NOW's square here keep their low walls). Weak: at night the lamps' pools make steps of light
     on the houses' fronts, as on the street's.
+- **His fourth play, 2026-12-11** (three notes with pictures). "MAP29: Vadim's fourth play", at the end.
+  - ~~**A: "Map29 - why this side is different now? Can we make it same as in all other maps?"**~~ **Built
+    2026-12-11** (task `map29-play4`): NOW's square behind the old bus is MAP22's NOW again: the pockets 240 wide and
+    the lane behind the bus with its benches, posters, lamps and the low brick piece; its ways out shut for good (the
+    bus gate's leaf down, Doom's stone in the wicket). THEN's square unchanged. **Not played by him**; his to judge.
+  - ~~**B: "Also what are those pictures on the doors"**~~ **Built 2026-12-11** (`map29-play4`): by day each door
+    of bus 10 behind its raised blind is the bus's shut folding door (`AJ29BO`: two red leaves with panes, grab
+    handles, a rubber seal, kick plates), no longer a dark panel with two brown squares. **Not seen by him in play**;
+    his to judge.
+  - ~~**C: "Obviously ambush on take violet door should be much bigger"**~~ **Built 2026-12-11** (`map29-play4`):
+    thirty more in three beats (at the taking; as he comes out; about twelve seconds later), supplies paid for them.
+    **Not played by him**; his to judge whether it is big enough, or too much.
+  - ~~**D (asked with them): MAP28's plates and sheet on MAP29's square**~~ **Built 2026-12-11** (`map29-play4`),
+    see MAP28's Owed above. MAP22's bus still owes it.
 - Whatever his first play finds.
 
 ### MAP30 (no name yet; Claude's candidate "As You Were")
@@ -58358,3 +58373,69 @@ task's `zscript/map25.zs` swapped in, `ajar-classic.pk3` built whole from the wo
   views, no failures. The same counts as the section above. Every load line of MAP25: secrets 4, monsters 425, items 8.
 
 **Not tested.** Play by hand. The imp that went is of skills 4 and 5 only; the tests run at skill 2.
+
+## MAP29: Vadim's fourth play (2026-12-11)
+
+Three notes with pictures, all on MAP29 (task `map29-play4`, worker Opus; the session's brief).
+
+**His words.** A: "Map29 - why this side is different now? Can we make it same as in all other maps?" (NOW's
+square, behind the old bus: the fence close behind it). B: "Also what are those pictures on the doors" (bus 10 by
+day: each door a dark panel with two brown squares). C: "Obviously ambush on take violet door should be much bigger".
+
+**The causes.** A: `map29-play3` made NOW's old bus free-standing, with a strip 48 wide behind it and narrow pockets
+past its ends; MAP22's NOW has a lane there. B: `AJ29BO`, the door with its blind up, was drawn as the dark inside of
+the bus with two seat backs. C: VIOLET's company was MAP01's five, one at a time, as he came in sight of each.
+
+**Built.**
+- A (`map_secondfix.now_square`, `NOW_POCKETS`, `NOW_LANE`, `NOW_LANE_PORCH`, `NOW_DGATE`, `NOW_WICKET`): the pockets
+  240 wide (x -640..-400 and 400..640, y -48..192) and the lane behind the bus (y 192..448, x -640..640) as MAP22's
+  NOW: two benches, MAP22's poster pieces, the lamps at both ends of the lane's north wall, the low brick piece
+  (416, 384, 512, 448) with its fascia; NOW's light, MAP10's textures, the lamps' pools, NOW's sky tag. No fence
+  along y 192. The ways out of the lane shut for good: the depot's bus gate in the north wall its leaf down (`AJ22GSN`,
+  as MAP22's NOW at its start), the wicket under the porch Doom's stone recess with brick over it (MAP22's NOW look
+  for ways gone). THEN's square is unchanged.
+- B (`gfx_secondfix.blind_up`): `AJ29BO` redrawn as bus 10's shut folding door: the blind rolled up under the
+  lintel, a dark steel frame, two leaves in the bus's red meeting at a black rubber seal, a tall pane in each (the
+  side windows' sky, glint and gasket), a grab handle beside the seal, a pressed panel, a steel kick plate, the rubber
+  sweep. Lit on top and left, shaded on bottom and right. Door 4 and the night's slats unchanged.
+- C (`map_secondfix.TAKEN`, `OUT`, `LATER`, laid after MAP01's five and the way back's 13, so nothing laid before is
+  thinned otherwise): 30 more on the same cause. Beat 1 at the taking: 2 hell knights by the fitters' rack and 4 imps
+  in the lobby, 4 demons and 2 spectres in the well. Beat 2 as he comes out (near: its way to the strongroom door and
+  48 more, and in sight): 3 chaingunners and 2 revenants on the gallery behind its rail, a mancubus, 4 shotgun guys
+  and 4 imps on the hall's floor. Beat 3 twelve seconds after beat 2 (the same near, then `after` 12): 3 cacodemons in
+  the hall's north under the gallery, an arch-vile at the hall's west end by the great doors (not on the easiest
+  skill). Supplies (`SUPPLIES`, no new weapon): the vault 2 boxes of shells, a box of bullets, a medikit; the lobby a
+  box of shells, a box of bullets, a stimpack; the hall 2 boxes of shells, a box of bullets, 2 medikits, a box of
+  rockets.
+- D (`map_secondfix.square`): MAP28's dressing of the same bus: each door's plate beside it at the eye
+  (`AJ28BP1..8`), the heads plain (`AJ28BTP`), the shelter's sheet MAP28's (`AJ28DT2`).
+
+**Tests.** Mode 19 walks the lane (`Lane`: in, both ends, the north wall at both ends, back to door 4 and THEN)
+and runs at the lane's walls from its middle in eight directions and at the gate and the stone: 56 checks (was 39).
+Mode 29 eight pictures more (his spot first), mode 30 six by day (his spot at doors 1 to 3, door 2 straight and
+close, doors 3 and 4 with their plates, the sheet), mode 27 eight after the taking (the company kept; he is no
+target, so they fight each other). Modes 14 and 15 watch every beat's ambusher by tic (`WatchBeats`): beat 1 came
+19..47 tics after the taking; beat 2 armed at the vault's door and the landing (mode 14: 62 and 142 tics), came
+20..45 tics later; beat 3 armed with beat 2 and came 12 s and 20..45 tics after it; all 48 seen to come (mode 14);
+mode 15 waits in the street for beat 3, since the run is out of the safe deposit in under twelve seconds.
+
+**Numbers** (full build of d455b96 into scratch): `MAP29: solvable in 11 door actions, 287144 states, 0 stuck`;
+the sky 429, 70, 78/77 as before; mapcheck 1789 sectors, 2 problems (main's MAP04 SLOTs); thingcheck 0;
+itemcheck 0. pkgdiff against main: 6142 identical, 3 differ (`maps/MAP29.wad`, `textures/AJ29BO.png`,
+`zscript/map29test.zs`); classic 14 of 14 identical. Modes, failed 0, no script error: 1 55, 2 54, 3 31, 11 28,
+13 54, 14 19 and 19, 15 19 and 19, 17 17, 18 15 (skill 2), 19 56, 22 14, 23 24, 24 12, 25 10, 28 13; pictures 27
+(23), 29 (20), 30 (33), 31 (4). Mode 18 on skill 3: 15 and 15 on the earlier package, then one run of the final with
+`everyOneAfterHimByAbout90s` failed: two cacodemons of wave 3 waited 42.6 and 55.0 s at door 4's mouth NOW (y 8764
+to 8860, held, target the lure); none of the company went past y 8911, the lane starts at 9088. So not the lane, and
+the allowed mend (a monster-blocking line at y 192) would not change it; not made. Other wave times through door 4
+(last of a wave): 45.9/11.6/27.1, 46.9/22.5/20.5, 45.6/6.8/10.5 (mode 13), 30.2/14.4/15.0, 29.3/15.7/55.0, 45.9/23.2/14.0
+(mode 13). Budget (skill 3): 67 monsters, hp 9730, ammo x2.32 (main 37, 3920, x3.10); the safe deposit 35 monsters,
+hp 6120, x1.76 (main 5, 310).
+
+**Departures.** Beat 1 comes where he cannot see it from VIOLET's place (they come at once, as the brief has it;
+they know where he is). The gallery's five stand behind its rail at y 664 (the brief's place, further back, sees
+nothing of the lobby, and at its edge they stood across the rail's blocking line and never came; thingcheck does not
+see this). The caco at (720, 560) moved to (720, 590), away from a shotgun guy.
+
+**Weak.** Picture 21 of mode 27 has the gangway's post on its left. Thirty at once in the lobby and the well is a lot
+for the first seconds; his to judge. MAP22's bus still has its plates over the doors.
