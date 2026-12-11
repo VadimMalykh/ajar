@@ -523,7 +523,7 @@ class FlipTest : EventHandler
 	// the imp sees him through A's pane: it stays in A, and the pane stops its fireballs. Then the Flip onto A (hung a
 	// third time in 101) and the player before 101, out of the pane's sight: it comes through the Flip into the hall.
 	Actor imp;
-	int balls, ballsPast, ballsAll, impHurt;
+	int balls, ballsPast, ballsAll, impHurt, ballsBoth;
 	int impFirstHall;
 	bool impInHall;
 	Array<Actor> seenBalls;
@@ -553,7 +553,7 @@ class FlipTest : EventHandler
 			mo.GiveInventory("Shotgun", 1);
 			mo.GiveInventory("Shell", 20);
 			mo.player.PendingWeapon = Weapon(mo.FindInventory("Shotgun"));
-			Pose(mo, 160, 300, 270);                // in the hall, in A's sight through its pane, his back to it
+			Pose(mo, 160, 420, 270);                // in the hall before A's window, in its sight through the pane, his back to it
 		}
 		Wait(60);
 		if (At()) Check("impNotWokenByStanding", imp && !imp.target, imp ? Where(imp) : "none");
@@ -564,15 +564,18 @@ class FlipTest : EventHandler
 		if (At()) Check("impWokenByShot", imp && imp.target == mo, imp ? Where(imp) .. String.Format(" target %s", imp.target ? imp.target.GetClassName() : 'none') : "none");
 		// the Flip down: the player turns to face the pane; ten seconds
 		if (At()) { mo.angle = 90; countBalls = true; balls = ballsPast = 0; impHurt = 0; }
-		Wait(350);
+		Wait(525);
 		if (At()) Check("impStaysFlipDown", imp && imp.health > 0 && Region(imp) == "a", Where(imp));
-		if (At()) Check("paneStopsFireballsFlipDown", balls > 0 && ballsPast == 0 && impHurt == 0, String.Format("%d fireballs, %d past the pane, hurt %d times", balls, ballsPast, impHurt));
+		if (At()) { ballsBoth = balls; Check("paneStopsFireballsFlipDown", ballsPast == 0 && impHurt == 0, String.Format("%d fireballs, %d past the pane, hurt %d times", balls, ballsPast, impHurt)); }
 		// the Flip onto B: hung twice in 101 (by the game's UseFrame)
 		if (At()) { HangIn(flip, 101, mo); HangIn(flip, 101, mo); h.carried = null; Info("the Flip onto B: " .. Lines()); }
 		if (At()) { Check("flipOntoBForImp", LinkedTo(101, PNK) && Walled(YEL, "AJFS5"), Lines()); balls = ballsPast = 0; impHurt = 0; }
-		Wait(350);
+		Wait(525);
 		if (At()) Check("impStaysFlipOntoB", imp && imp.health > 0 && Region(imp) == "a", Where(imp));
-		if (At()) Check("paneStopsFireballsFlipOntoB", balls > 0 && ballsPast == 0 && impHurt == 0, String.Format("%d fireballs, %d past the pane, hurt %d times", balls, ballsPast, impHurt));
+		if (At()) Check("paneStopsFireballsFlipOntoB", ballsPast == 0 && impHurt == 0, String.Format("%d fireballs, %d past the pane, hurt %d times", balls, ballsPast, impHurt));
+		// (the imp fires through the glass by chance, now and then: the two stretches together, so that the pane's checks
+		// are known to have been put to the test; one stretch alone saw none once in three runs)
+		if (At()) Check("impFiredAtThePane", ballsBoth + balls > 0, String.Format("%d fireballs in the two stretches", ballsBoth + balls));
 		// the Flip onto A: hung a third time in 101; the player before 101, out of the pane's sight
 		if (At()) { countBalls = false; HangIn(flip, 101, mo); h.carried = null; Pose(mo, 448, 400, 270); Info("the Flip onto A: " .. Lines()); }
 		if (At()) Check("flipOntoAForImp", LinkedTo(101, YEL) && LinkedTo(YEL, 101) && imp && !imp.CheckSight(mo), Lines() .. String.Format("; imp sees him straight: %d", imp ? imp.CheckSight(mo) : 0));
