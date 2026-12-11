@@ -121,6 +121,8 @@ version "4.10"
 #include "zscript/map28dresstest.zs"
 #include "zscript/map28depot.zs"          // STAGE 3
 #include "zscript/map28depottest.zs"
+#include "zscript/map28dress.zs"           // the dressing (the office's desk lamp)
+#include "zscript/map28dressbtest.zs"       // the dressing's views (MODE 28)
 #include "zscript/map29.zs"              // MAP29 stage 1: the morning
 #include "zscript/map29test.zs"
 #include "zscript/spec.zs"

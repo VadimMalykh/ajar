@@ -97,6 +97,16 @@ NOW's coordinates (THEN y + 4096):
                 fallen beam by the east wall (BEAM), the cellar's east part x 944..1056, y 3248..3344, the ramp's foot
                 choked (CHOKED; above it rock); its company (a hell knight, demons, spectres, imps; two imps on the
                 fall) and a little supply.
+                The dressing (task map28-dress-b, 2026-12-11; pictures in tools/gfx_return_dressb.py): THEN a lamp in
+                the shaft over the car (SHAFT_LAMP, the well 200, the car 212: CAR_LIGHT), the car's top rail with a
+                hazard edge (AJ28BCU / AJ28BCV NOW), the landing's grille with wide openings (GRILLE); the ramp's steps
+                with 96 clear over each tread (RAMP_CEILS). NOW the cellar is forty years abandoned (cellar_now): no
+                lamp lit (THEN's fittings dead, AJ28BLD), daylight down a fallen vault bay at its west end (HOLE: sky,
+                hanging roots AJ28BRO, the break's face AJ28BEH) onto a heap of brick and earth under it (HEAP, six
+                levels to 48 high, weeds on its top), its light in rings (DAY_RINGS) over a grey dimness never under 104
+                (NOW_BASE, NOW_EAST); standing water at the floor's height in the north-east (WATER); the walls damp
+                with a tide line (DAMP); the third rack toppled onto its side (TOPPLED, 16 high) and the crates sunk to
+                heaps (NOW_CRATES) where THEN's stand.
 Thing ids, tags, causes (2900..2949): 2900 the clock, 2901 / 2902 PORTERS' shutter THEN / NOW, (2903 the winder's,
 gone), 2904 the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum 20387), 2906 AjarThenLocked (every
 "Locked for the night." of part 2), 2907 the cave's lever NOW (Map28Voice 4: "rusted solid"), 2908 the barrier's words
@@ -261,6 +271,8 @@ CELLAR = (608, 3152, 944, 3344)         # the goods cellar (both times), floor C
 CELLAR_FOOT = (944, 3152, 1040, 3184)   # THEN: before the ramp
 RAMP_X = (944, 1040)
 RAMP_STEPS = [((944, 3184 + 32 * k, 1040, 3216 + 32 * k), f) for k, f in enumerate((-235, -213, -192, -171, -149))]
+RAMP_CEILS = (-96, -80, -64, -48, -32)  # the steps' ceilings (the dressing, 2026-12-11: a soffit rising 16 a step, so that
+#                                         117..139 is clear over each tread; was -112, -104, -88, -64, -48: 101..123)
 RAMP_HEAD = (944, 3344, 1040, 3456)     # THEN at the road's height; its mouth into the road x 1040..1056, y 3360..3456
 RAMP_MOUTH = (1040, 3360, 1056, 3456)
 # NOW: the landing's floor fallen into the cellar (2026-12-10, mended: not a stair). Its slabs lie between slanted
@@ -294,9 +306,17 @@ NOW_CELLAR_EAST = (944, 3248, 1056, 3344)
 NOW_CELLAR_EAST_LIGHT = 136
 CHOKED = [((944, 3344, 1040, 3368), -235), ((944, 3368, 1040, 3392), -213)]  # NOW: the ramp's foot, choked above
 CELLAR_LIGHT = {THEN: dict(base=164, pool=192, lamp=216), NOW: dict(base=132, pool=160, lamp=184)}
-CELLAR_LAMPS = {THEN: [(700, 3248), (860, 3248)], NOW: [(776, 3248)]}   # NOW one fitting is left
-WELL_LIGHT = {THEN: 184, NOW: 144}       # the shaft round the car, lit at its foot (the car at home seen through the
-#                                         grille); the car's own sectors the same (build())
+CELLAR_LAMPS = {THEN: [(700, 3248), (860, 3248)], NOW: []}  # NOW none lit (the dressing): THEN's fittings, dead
+WELL_LIGHT = {THEN: 200, NOW: 144}       # the shaft round the car, lit at its foot (the car at home seen through the
+#                                         grille); the car's own sectors CAR_LIGHT (build())
+# the dressing (2026-12-11): THEN a lamp in the shaft's ceiling over the car's back (SHAFT_LAMP, AJLITE), the car lit
+# under it (its roof's rim in hazard stripes: AJ28BCU THEN, AJ28BCV NOW, the upper over its roof on its three shaft
+# sides, riding with it), the landing's window onto the shaft a grille of four bars 25 apart (GRILLE: AJ28BGW, the gates'
+# AJ28HGA before), so that the car at home reads from the landing
+CAR_LIGHT = {THEN: 212, NOW: 144}
+SHAFT_LAMP = (792, 3056, 816, 3088)
+SHAFT_LAMP_LIGHT = 232
+GRILLE = "AJ28BGW"
 LANDING_FLOOR = {THEN: "AJ28HLF", NOW: "AJ28HLR"}    # the landing's floor (steel plate), the slabs' tops NOW
 # the cellar's furniture, bodies on the floor (both times, NOW rotten): racks 16 deep and 72 high along the north and
 # west walls, crates 48 high (one fallen in NOW, 24); the way from the access (x 880..944) to the ramp's foot and to
@@ -305,6 +325,26 @@ RACKS = [(624, 3328, 688, 3344), (704, 3328, 768, 3344), (784, 3328, 848, 3344),
          (608, 3256, 624, 3320)]
 CRATES = [((632, 3168, 680, 3216), 48), ((704, 3152, 736, 3184), 48), ((800, 3168, 840, 3200), 48),
           ((632, 3272, 672, 3312), 48)]
+# NOW, forty years on (the dressing, task map28-dress-b, 2026-12-11; PLAN.md "MAP28: the dressing of the goods cellar
+# and the exit"; cellar_now()): no lamp lit, the two fittings THEN's, dead (AJ28BLD); one bay of the vault fallen in at
+# the west end, open to the day (HOLE: F_SKY1 at FALL_SKY; its sides AJ28BEH, roots hanging from its edge AJ28BRO), the
+# heap of brick and earth under it (HEAP, its steps 12..14, weeds where the day falls), the daylight's pool round it
+# (DAY_RINGS: 188 under the hole, 12 less each ring, to the cellar's grey NOW_BASE); standing water at the floor's
+# height in the north-east part (WATER, AJ28BWA), the east rack of the north wall toppled into it (TOPPLED, lying on its
+# back from its place, 16 high), the crates sunk to heaps where they stood (NOW_CRATES), the walls damp to a tide line
+# 22 over the floor (DAMP)
+DAMP = "AJ28BDW"
+NOW_BASE, NOW_EAST = 116, 126           # the cellar's grey; toward the fall's foot (x 880..944), NOW_CELLAR_EAST 136
+HOLE = (628, 3226, 680, 3264)
+HEAP = [((624, 3216, 704, 3272), -248), ((626, 3220, 698, 3270), -240), ((628, 3232, 693, 3268), -232),
+        ((632, 3236, 686, 3266), -224), ((636, 3240, 680, 3262), -216), ((643, 3244, 671, 3258), -208)]
+#                                         (its high part north of 3232: a 48 wide body passes between it and the crates
+#                                          at its south-east, x 680..736, y 3152..3216: mapcheck)
+DAY_RINGS = [(200, 8), (188, 18), (176, 30), (164, 44), (152, 60), (140, 78), (128, 98)]   # (light, reach past the hole)
+HOLE_LIGHT = 212
+WATER = [(752, 3284, 880, 3328), (776, 3270, 864, 3292), (848, 3296, 904, 3344), (736, 3304, 784, 3328)]
+TOPPLED = ((784, 3256, 848, 3328), 2)    # the rack RACKS[2] (784..848 on the north wall), lying where it fell
+NOW_CRATES = (36, 32, 24, 36)           # the crates' heights NOW (THEN 48): sunk to heaps of board
 NOTICE = ((1008, 3136), (1056, 3136))      # THEN: the hoist's notice beside its button (gfx_return_hill.hoist_notice)
 CTRL_SILL = (CTRL_AT[0], CTRL_AT[1] + 96 * 3)          # the sill's control sector at each time (slabs()' row, the 4th)
 
@@ -880,7 +920,7 @@ def cellar(tmp, when, L):
         tmp.line(*HOIST_BUTTON, special=130, args=(HOIST_TID,), playeruse=True, repeatspecial=True, mid="AJ28HCL",
                  exact=True)
         tmp.line(*NOTICE, mid="AJ28HNS", exact=True)
-        tmp.line((792, 3016), (880, 3016), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True)  # the grille
+        tmp.line((792, 3016), (880, 3016), mid=GRILLE, midboth=True, blocking=True, dontpegbottom=True)  # the grille
         for x1, x2 in ((1056, 1088), (1088, 1152)):                     # the gate across the road, the channel too
             tmp.cut((x1, GATE_Y), (x2, GATE_Y))
             tmp.line((x1, GATE_Y), (x2, GATE_Y), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True,
@@ -903,33 +943,70 @@ def cellar(tmp, when, L):
         tmp.line(p, q, dontdraw=True)
     # the shaft round the car
     for box in WELL:
+        if then and box == WELL[2]:                                     # THEN its lamp over the car (the dressing)
+            bx1, by1, bx2, by2 = box
+            lit = SHAFT_LAMP
+            for b in ((bx1, by1, bx2, lit[1]), (bx1, lit[3], bx2, by2)):
+                tmp.sector(rect(*b), floor=WELL_F, ceil=top, light=WELL_LIGHT[when], **rock)
+            tmp.sector(rect(*lit), floor=WELL_F, ceil=top, light=SHAFT_LAMP_LIGHT, **dict(rock, ctex="AJLITE"))
+            continue
         tmp.sector(rect(*box), floor=WELL_F, ceil=top, light=WELL_LIGHT[when], **rock)
     # under the sill, the way into the cellar
     tmp.sector(rect(*ACCESS), floor=CAR_HOME, ceil=SILL_UNDER, light=li["base"], **rock)
     tmp.line((880, 3104), (880, 3128), blocking=True)
     # the cellar, its racks and crates (bodies: their sides the lower textures, their tops flats)
-    rack = dict(side="AJ28HRK" if then else "AJ28HRN", ftex="AJTRIMF", floor=CAR_HOME + 72)
-    furniture = [(box, rack) for box in RACKS]
-    for k, (box, hgt) in enumerate(CRATES):
-        hgt = 24 if not then and k == 2 else hgt                        # NOW one has given way
-        furniture.append((box, dict(side="AJ28HKS" if then else "AJ28HKN", ftex="AJ28HKF", floor=CAR_HOME + hgt)))
-    lamps = [f for at in CELLAR_LAMPS[when] for f in lamp(CELLAR, at, li)]
-    ajarmap.fitted(tmp, CELLAR, lamps + furniture, floor=CAR_HOME, ceil=CAR_HOME + 144,
-                   light=li["base"], **rock)
+    if then:
+        rack = dict(side="AJ28HRK", ftex="AJTRIMF", floor=CAR_HOME + 72)
+        furniture = [(box, rack) for box in RACKS]
+        for box, hgt in CRATES:
+            furniture.append((box, dict(side="AJ28HKS", ftex="AJ28HKF", floor=CAR_HOME + hgt)))
+        lamps = [f for at in CELLAR_LAMPS[when] for f in lamp(CELLAR, at, li)]
+        ajarmap.fitted(tmp, CELLAR, lamps + furniture, floor=CAR_HOME, ceil=CAR_HOME + 144,
+                       light=li["base"], **rock)
+    else:
+        cellar_now(tmp, rock)
     if then:
         tmp.sector(rect(*CELLAR_FOOT), floor=CAR_HOME, ceil=CAR_HOME + 144, light=li["base"], **rock)
-        for (box, f), c in zip(RAMP_STEPS, (-112, -104, -88, -64, -48)):
+        for (box, f), c in zip(RAMP_STEPS, RAMP_CEILS):
             tmp.sector(rect(*box), floor=f, ceil=c, light=li["base"], **rock)
         tmp.sector(rect(*RAMP_HEAD), floor=CAR_TOP, ceil=top, light=li["base"], **rock)
         tmp.sector(rect(*RAMP_MOUTH), floor=CAR_TOP, ceil=top, light=li["base"], **rock)
     else:
         x1, y1, x2, y2 = NOW_CELLAR_EAST
         tmp.sector([(x1, y1), (x2, y1), BEAM[1], BEAM[0], BEAM[3], BEAM[2], (x2, y2), (x1, y2)], floor=CAR_HOME,
-                   ceil=CAR_HOME + 144, light=NOW_CELLAR_EAST_LIGHT, **rock)
+                   ceil=CAR_HOME + 144, light=NOW_CELLAR_EAST_LIGHT, **dict(rock, wall=DAMP))
         tmp.sector(BEAM, floor=CAR_HOME + 24, ceil=CAR_HOME + 144, light=NOW_CELLAR_EAST_LIGHT,
                    **dict(rock, ftex="AJTRIMF", side="AJ28HCQ"))
         for box, f in CHOKED:
             tmp.sector(rect(*box), floor=f, ceil=f + 96, light=li["base"], **rock)
+
+
+def cellar_now(tmp, rock):
+    """The goods cellar NOW (the dressing, 2026-12-11): see HOLE, HEAP, DAY_RINGS, WATER, TOPPLED, NOW_CRATES, DAMP.
+    Every body where THEN's stands (the racks, the crates, the fittings); the heap and the toppled rack clear of the
+    walks (the fall's foot x 912..1000, the access x 880..944) and of the company's places."""
+    x1, y1, x2, y2 = CELLAR
+    hx1, hy1, hx2, hy2 = HOLE
+    feats = [((max(x1, hx1 - d), max(y1, hy1 - d), min(x2, hx2 + d), min(y2, hy2 + d)), dict(light=li))
+             for li, d in reversed(DAY_RINGS)]
+    feats.append(((880, y1, x2, y2), dict(light=NOW_EAST)))
+    feats += [(box, dict(ftex="AJ28BWA")) for box in WATER]
+    for k, box in enumerate(RACKS):
+        if k != TOPPLED[1]:
+            feats.append((box, dict(side="AJ28HRN", ftex="AJTRIMF", floor=CAR_HOME + 72)))
+    feats.append((TOPPLED[0], dict(side="AJ28BRL", ftex="AJ28BRT", floor=CAR_HOME + 16)))
+    for (box, _), hgt in zip(CRATES, NOW_CRATES):
+        feats.append((box, dict(side="AJ28BKH", ftex="AJ28BKT", floor=CAR_HOME + hgt)))
+    for k, (box, f) in enumerate(HEAP):
+        feats.append((box, dict(side="AJ28BHS", ftex="AJ28BHW" if k >= 3 else "AJ28BHT", floor=f)))
+    feats.append((HOLE, dict(ceil=FALL_SKY, ctex="F_SKY1", light=HOLE_LIGHT)))
+    for x, y in CELLAR_LAMPS[THEN]:                                     # THEN's fittings, dead
+        feats.append(((x - 16, y - 16, x + 16, y + 16), dict(ctex="AJ28BLD")))
+    ajarmap.fitted(tmp, CELLAR, feats, floor=CAR_HOME, ceil=CAR_HOME + 144, light=NOW_BASE, **dict(rock, wall=DAMP))
+    for a, b in (((hx1, hy1), (hx2, hy1)), ((hx2, hy1), (hx2, hy2)), ((hx2, hy2), (hx1, hy2)), ((hx1, hy2), (hx1, hy1))):
+        tmp.line(a, b, upper="AJ28BEH")
+    for a, b in (((hx1, hy1), (hx2, hy1)), ((hx2, hy2), (hx1, hy2))):     # the roots from the long edges
+        tmp.line(a, b, mid="AJ28BRO", midboth=True)
 
 
 def bay(c):
@@ -972,11 +1049,12 @@ def build(m, t):
     # its cage: barred sides onto the shaft (see-through, blocking), and the landing's shaft gate over its mouth
     (x1, y1, x2, y2) = CAR_BOX
     for a, b in (((x1, y1), (x2, y1)), ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2))):
-        t.line(a, b, blocking=True, midboth=True, then=dict(mid="AJ28HCB"), now=dict(mid="AJ28HCR"))
+        t.line(a, b, blocking=True, midboth=True, then=dict(mid="AJ28HCB", upper="AJ28BCU"),
+               now=dict(mid="AJ28HCR", upper="AJ28BCV"))
     t.line(*CAR_MOUTH, dontpegtop=True, then=dict(upper="AJ28HLG"), now=dict(upper="AJ28HLN"))
     for sec, poly in zip(m.sectors, m.polys):         # the car lit as its shaft (its stub was ajarmap's dark 96)
         if sec["id"] == CAR_TAG:
-            sec["light"] = WELL_LIGHT[THEN if min(q[1] for q in poly) > 3104 + 2048 else NOW]
+            sec["light"] = CAR_LIGHT[THEN if min(q[1] for q in poly) > 3104 + 2048 else NOW]
     t.then.thing(992, 3112, HOIST_T, id=HOIST_TID, args=(CAR_TAG, CAR_TOP, CAR_HOME, DWELL, HOIST_SPEED))
     th, now = t.then, t.now
     # the stop THEN: the clock, its winder and switch, PORTERS' line (night.zs; map_night.py's mouth() and clock())
