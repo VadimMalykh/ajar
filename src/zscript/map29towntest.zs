@@ -463,7 +463,7 @@ class Map29TownTest : EventHandler
 			Check("auditoriumSeesItself", target.CheckSight(seat) && seat.CheckSight(target), "");
 			Next();
 		}
-		if (S()) { Done("map29Town46"); Next(); }
+		if (S()) { Done("map29Town46"); Pose(mo, 1420, -3344, 0); mo.A_SetPitch(-12); Next(); }     // (the cfg's picture: the ports from the seats)
 	}
 
 	// =================================================================================================================
@@ -570,23 +570,23 @@ class Map29TownTest : EventHandler
 		// stage 2
 		V(3184, -3664, 180, 4);        // 27 the cold store from its stray place: the ground, the soul sphere on its ice
 		V(3120, -3620, 235, 6);        // 28 ... from its door: the ice, the crates, the rail and its hooks, the lamp
-		V(3020, -3700, 20, -8);        // 29 ... its door from inside, the frost, the drain
+		V(3010, -3700, 45, -4);        // 29 ... its door from inside, the frost, the drain
 		V(1560, -3344, 180, -9);       // 30 the screen from the back row (the film: NOW's square)
 		V(1360, -3344, 180, -18);      // 31 ... from the front row
 		V(2240, 8296, 90, 5);          // 32 what the camera sees: NOW's square, door 4, the first wave
 		V(1420, -3280, 0, -12);        // 33 a port from the auditorium (the glare)
 		V(2010, -3350, 205);           // 34 the bill of TOMORROW on the stair, from the street door
 		V(1850, -3240, 90, -4);        // 35 the notice board
-		V(1952, -3280, 90, -4);        // 36 the pay box's sign
-		V(1716, -3290, 255, 12);       // 37 the projector from the box's north side: the spool cases
-		V(1700, -3420, 135, 6);        // 38 ... from the south: its far side, the lamp house, the lens to the port
+		V(1952, -3300, 90, -14);       // 36 the pay box's sign
+		V(1770, -3262, 228, 10);       // 37 the projector from the box's north side: the spool cases
+		V(1770, -3430, 131, 8);        // 38 ... from the south: its far side, the lamp house, the lens to the port
 		V(2090, -3300, 200, -40);      // 39 under the canopy, looking up: its lamps
 		V(2224, -3640, 270, -22);      // 40 the viaduct's face: the piers, the plate over the arch
 		V(1496, -2620, 270);           // 41 the lane: bins by a back door, crates, a yard gate
 		V(1496, -2050, 270);           // 42 ... the whitewashed yard walls
-		V(1496, -1640, 90);            // 43 ... the handcart, the bracket lamp far off
-		V(2880, -3300, 300, 6);        // 44 the market: the scales stall, a bare stall
-		V(2700, -3300, 250, 8);        // 45 ... bare stalls, the empty crates under them
+		V(1496, -1620, 270);           // 43 ... the handcart, the bracket lamp far off
+		V(3072, -3296, 270, 12);       // 44 the market: the scales stall, a bare stall
+		V(2780, -3290, 270, 16);       // 45 ... bare stalls, the empty crates under them
 	}
 	void Pictures(Actor mo, bool day)
 	{

@@ -100,6 +100,8 @@ PORT_IDS = (2972, 2973, 2974)
 GLARE_ID = 2975
 GLARE = (680, -3420, 704, -3388)         # the chamber (x 704: its line, facing west into it), a stub east of it
 GLARE_LIGHT = 255
+GLARE_Z = (48, 288)                      # (as the auditorium's last tier: the portal is aligned by the floors of the two
+                                         # rooms it joins, so the glare stands where the port is seen)
 # the screen (stage 2): what a camera on NOW's square sees (map29town.zs Map29Town, the texture AJ29FM: ANIMDEFS),
 # drawn grey (the sector before it desaturated)
 FILM_TEX = "AJ29FM"
@@ -381,11 +383,12 @@ def build(M):
         m.line((BOX[0], p1), (BOX[0], p2), upper=CIN["B"], lower=CIN["B"], dontpegtop=True, dontpegbottom=True)
     # the glare: a chamber off the map, lit, its walls the beam's glare; what a port shows from the auditorium
     gx1, gy1, gx2, gy2 = GLARE
-    m.sector(rect(*GLARE), floor=PORT_Z[0], ceil=PORT_Z[1], light=GLARE_LIGHT, wall="AJ29GZ", ftex="AJ29GY", ctex="AJ29GY")
+    m.sector(rect(*GLARE), floor=GLARE_Z[0], ceil=GLARE_Z[1], light=GLARE_LIGHT, wall="AJ29GZ", ftex="AJ29GY", ctex="AJ29GY")
     stub = len(m.sectors)
-    m.sector(rect(gx2, gy1, gx2 + 16, gy2), floor=PORT_Z[0], ceil=PORT_Z[1], light=96, wall="AJTRIM", ftex="AJTRIMF",
+    m.sector(rect(gx2, gy1, gx2 + 16, gy2), floor=GLARE_Z[0], ceil=GLARE_Z[1], light=96, wall="AJTRIM", ftex="AJTRIMF",
              ctex="AJTRIMF")
-    m.line((gx2, gy1), (gx2, gy2), id=GLARE_ID, back=stub)
+    m.line((gx2, gy1), (gx2, gy2), id=GLARE_ID, back=stub, special=156, args=(PORT_IDS[1], 0, 1, 1))   # (a gate: its
+    # portal names the middle port back, as the one-sided doorway lab's gates do)
     d1, d2 = BOX_DOOR[1], BOX_DOOR[3]
     m.sector(rect(*BOX_DOOR), floor=BOX_FLOOR, ceil=STAIR_CEIL, light=LIGHT["box"], wall="AJTRIM", ftex=CIN["BF"],
              ctex="AJTRIMF")
@@ -408,12 +411,11 @@ def build(M):
               (ENTRY_STEP, dict(floor=28, side=CIN["SP"]))]
     ajarmap.shaped(m, FOYER, feats, floor=FOYER_FLOOR, ceil=FOYER_CEIL, light=LIGHT["foyer"], wall=CIN["F"],
                    ftex=CIN["FF"], ctex=CIN["FC"])
-    m.line((PAY_BOX[0], PAY_BOX[1]), (PAY_BOX[2], PAY_BOX[1]), lower=CIN["BO"], exact=True)    # the pay box's glazed
+    m.line((PAY_BOX[0], PAY_BOX[1]), (PAY_BOX[2], PAY_BOX[1]), lower=CIN["BO"], exact="lower")    # the pay box's glazed
     # front, one picture (stage 2: it was laid by the world and read BO|BOX OFFI)
     rail = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True, floorpeg=True)
-    M.cut_line((sx2, sy1), (sx2, sy2), **rail)
-    m.cut((sx2, sy1 + 64))
-    m.line((sx2, sy1), (sx2, sy1 + 64), lower=BILL, exact=True, **rail)        # the bill on the landing's face (stage 2)
+    M.cut_line((sx2, sy1), (sx2, sy1 + 64), lower=BILL, exact="lower", **rail)   # the bill on the landing's face (stage 2;
+    M.cut_line((sx2, sy1 + 64), (sx2, sy2), **rail)                            # two lines: the foyer cuts it)
     M.cut_line((sx1, sy1), (sx2, sy1), **rail)
     # the foyer's walls: two bills and the notice board
     fx1, fy1, fx2, fy2 = FOYER

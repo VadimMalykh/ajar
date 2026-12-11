@@ -979,14 +979,15 @@ def film_bill():
 
 
 def stair_bill(side):
-    """The stair's landing seen from the street door, 64 by 96 (the foyer's floor 48 to the landing's 144): the
-    panelled side (AJYCS1) with the bill of TOMORROW pinned on it."""
-    im = Img(64, 96)
-    for y in range(96):
+    """The stair's landing seen from the street door: the panelled side (AJYCS1) with the bill of TOMORROW pinned on
+    it. 64 by 160: the line is lower-unpegged for its rail, so the picture hangs from the foyer's ceiling (208) and only
+    its last 96 rows (the foyer's floor 48 to the landing's 144) are seen; the bill is in those."""
+    im = Img(64, 160)
+    for y in range(160):
         for x in range(64):
-            im.px[y * 64 + x] = list(side.px[(y % side.h) * side.w + x % side.w])
-    paste(im, film_bill(), 8, 10)
-    for x, y in ((9, 11), (54, 11)):
+            im.px[y * 64 + x] = list(side.px[((y - 64) % side.h) * side.w + x % side.w])
+    paste(im, film_bill(), 8, 74)
+    for x, y in ((9, 75), (54, 75)):
         im.set(x, y, (200, 30, 30))
     return im
 
