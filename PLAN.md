@@ -55697,8 +55697,8 @@ the views in `src/zscript/map28dresstest.zs` (MODE 17 on MAP28 and MAP22, views 
   exited; MODE 11 1 / 0; MODE 12 1 / 0; MODE 16 39 / 0. MAP22 MODE 1 115 / 0, exited (main 115, exited); MODE 3
   1 / 0. No script errors. (A first build failed MAP22 MODE 1's walkTo_200_13248: the rest's leg stopped the walk to
   (200, 960) at x 176; the rail was put 5 behind the line, 6d77a62.)
-- mapcheck MAP28: the same 10 problems as main's (8 WALL of the night lab's things, 2 lines of SLOT notes; the brief's
-  "12" was an older count); MAP22: the same 26 as main's. thingcheck and itemcheck: 0 for both maps.
+- mapcheck MAP28: the same 10 problems as main's, line for line (10 WALL: the night lab's clocks, plates and voices
+  against their walls; the brief's "12" was an older count); MAP22: the same 26 as main's. thingcheck and itemcheck: 0 for both maps.
 - pkgdiff against main's package: MAP28.wad, MAP22.wad, mapinfo.txt (the views' handler; Map22Stand's number gone),
   zscript.zs (the include), town.zs (Map22Stand gone), night.zs (user_rest), the new zscript/map28dresstest.zs, 14 new
   pictures (AJ28A...), AJWS A0/B0 gone. MAP29.wad, MAP07.wad and everything else identical; the classic package's
