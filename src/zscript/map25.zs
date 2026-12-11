@@ -46,6 +46,12 @@
 //     hall's doorway walled; the night room NOW, DN open and shut THEN; not moved by the machine running; AFTER the red
 //     skull's Doom door from the passage shut, then open, and from Entryway's side; smoke_MAP25_14.cfg)
 //  15..19 the second half AFTER (half25.zs); 20 AFTER's music, the wind and the machine's hum (half25.zs SoundAfter)
+//  21 more of Entryway NOW and AFTER (build/ajar-classic.pk3; PLAN.md, "MAP25: more of Entryway NOW and AFTER (built
+//     2026-12-11)"): at each time, the throat walked both ways along its east wall (the closet's west wall behind it),
+//     USE there does nothing; from the green corridor down id's corridor into the rock hall, the exit door opened, id's
+//     exit switch used (the level goes on), the east alcove's door, the closet's lift ridden up, its door, the closet,
+//     its switch (the terrace's alcove opens), down off the lift, the terrace and back, up to the green corridor
+//  22 its views (smoke_MAP25_22.cfg shoots every 70 tics)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its other leaf AFTER in 210; MODE=1
 // makes the trip (5b, after step 5: AjarTheatreTrip.Trip), fetches the machine's first key from the stores' closet NOW
 // (5c), then the experiment (step E, Experiment: both keys into the desk at one USE), then through the machine AFTER,
@@ -206,6 +212,8 @@ class OpenDoorTest : EventHandler
 		else if (mode == 19) AfterViewsAlone(mo);
 		else if (mode == 20) SoundAfter(mo);                             // AFTER's music, the wind, the hum (half25.zs)
 		else if (mode == 30) BoardViews(mo);                             // MAP25's AFTER look board (after25look.zs)
+		else if (mode == 21) EntrywayMore(mo);                           // more of Entryway NOW and AFTER (below)
+		else if (mode == 22) EntrywayViews(mo);                          // ... its views (smoke_MAP25_22.cfg shoots)
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
@@ -548,6 +556,136 @@ class OpenDoorTest : EventHandler
 		if (End(150)) { Check("dnShutThenByUse", Setting(88) == 0 && LeafUse(88) && !LeafOpen(88)); Pose(mo, 352, 1964, 90); PressUse(mo); }
 		if (End(50)) WalkTo(352, 2080);
 		if (End(60)) Check("dnDoomDoorNow", RegionAt(mo) == NIGHT && !InThen(mo), Where(mo));
+	}
+
+	// === MODE=21: more of Entryway NOW and AFTER (PLAN.md, "MAP25: more of Entryway NOW and AFTER (built 2026-12-11)")
+	// id's MAP01 at (0, 0) NOW and (-6144, 0) AFTER: the green corridor (52), id's corridor down to the rock hall (1, 18),
+	// the exit corridor, door and room (32, 34, 37, 36; the exit switch, line 162, has no special), the east alcove (28)
+	// behind its door (29), the closet's lift (21, by its face on the hall's west wall), its door (22), the closet (8;
+	// its switch, line 3, on its west wall at x -64, back to back with the throat's east wall, opens 31), the terrace's
+	// alcove (31, 30, 26) and the terrace (24) under the sky. Secrets: 8 and 28 NOW, not AFTER.
+	const EM_AX = -6144;
+	Array<double> emQx, emQy;
+	int emSecrets;
+	void EmQ(double x, double y) { emQx.Push(x); emQy.Push(y); }
+	void EmPose(Actor mo, double x, double y, double ang) { emQx.Clear(); emQy.Clear(); Pose(mo, x, y, ang); }
+	void EmGo() { emQx.Clear(); emQy.Clear(); walking = false; Keys(); }       // (a new route: what is left of the last one goes)
+	void EmPump()
+	{
+		if (walking || !emQx.Size()) return;
+		WalkTo(emQx[0], emQy[0]);
+		emQx.Delete(0);
+		emQy.Delete(0);
+	}
+	bool EmIn(Actor mo, double dx, double x1, double y1, double x2, double y2, double z)
+	{
+		return mo.pos.x > x1 + dx && mo.pos.x < x2 + dx && mo.pos.y > y1 && mo.pos.y < y2 && abs(mo.pos.z - z) < 0.5;
+	}
+	string EmWhere(Actor mo) { return Where(mo) .. String.Format(" piece %d secrets %d/%d", AjarClassic.PieceAt(mo.pos.xy), level.found_secrets, level.total_secrets); }
+	Line EmLineAt(double x, double y)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (((l.v1.p + l.v2.p) / 2 - (x, y)).Length() < 1) return l;
+		}
+		return null;
+	}
+	void EntrywayMore(Actor mo)
+	{
+		EmPump();
+		if (At())
+		{
+			bool classic = AjarClassic.PieceAt((-96, 800)) == 1 && AjarClassic.PieceAt((-96 + EM_AX, 800)) == 2;
+			Check("emClassicLoaded", classic, "(MODE=21 needs build/ajar-classic.pk3)");
+			Info(String.Format("MAP25 secrets %d, monsters %d, items %d; skill %d", level.total_secrets, level.total_monsters, level.total_items, CVar.GetCVar("skill").GetInt()));
+			Line sw = EmLineAt(992, 1216), swa = EmLineAt(992 + EM_AX, 1216);
+			Check("emExitSwitchHasNoSpecial", sw && swa && !sw.special && !swa.special, String.Format("NOW %d AFTER %d", sw ? sw.special : -1, swa ? swa.special : -1));
+		}
+		EmWalk(mo, 0, "em");
+		EmWalk(mo, EM_AX, "emA");
+		if (At()) Done();
+	}
+	void EmWalk(Actor mo, double dx, string n)
+	{
+		int piece = dx ? 2 : 1;
+		bool now = !dx;
+		// the throat both ways along its east wall (x -64: the closet's west wall behind it); USE there does nothing
+		if (At()) { EmPose(mo, -80 + dx, 590, 90); WalkTo(-80 + dx, 760); }
+		if (End(80)) { Check(n .. "ThroatIntoTheLedge", mo.pos.y > 740 && AjarClassic.PieceAt(mo.pos.xy) == piece && abs(mo.pos.z - 56) < 0.5, EmWhere(mo)); WalkTo(-80 + dx, 590); }
+		if (End(80)) { Check(n .. "LedgeBackIntoTheThroat", mo.pos.y < 600 && AjarClassic.PieceAt(mo.pos.xy) == 0 && abs(mo.pos.z - 56) < 0.5, EmWhere(mo)); Pose(mo, -80 + dx, 664, 0); PressUse(mo); }
+		if (End(60)) Check(n .. "ThroatWallUseDoesNothing", CZ(956 + dx, 436) <= 40.5 && FZ(0 + dx, 664) == 152, String.Format("31's ceiling %.1f", CZ(956 + dx, 436)));
+		// the green corridor, id's corridor (1) down to the rock hall (18)
+		if (At()) { EmPose(mo, 384 + dx, 1600, 270); EmQ(384 + dx, 1100); }
+		if (End(170)) { Check(n .. "CorridorDownFromTheGreen", EmIn(mo, dx, 320, 960, 448, 1536, 56) && AjarClassic.PieceAt(mo.pos.xy) == piece, EmWhere(mo)); EmGo(); EmQ(400 + dx, 900); }
+		if (End(90)) Check(n .. "IntoTheRockHall", EmIn(mo, dx, 184, 448, 1152, 960, 40), EmWhere(mo));
+		// the exit: the corridor (32, 34), id's door (37), the room (36), id's switch: the level goes on
+		if (At()) { EmGo(); EmQ(1000 + dx, 900); EmQ(992 + dx, 1000); EmQ(992 + dx, 1030); }
+		if (End(240)) { Check(n .. "ExitCorridor", EmIn(mo, dx, 960, 1000, 1024, 1048, 40), EmWhere(mo)); Keys(); mo.angle = 90; PressUse(mo); }
+		if (End(70)) { Check(n .. "ExitDoorOpens", CZ(992 + dx, 1052) > 96, String.Format("door %.1f", CZ(992 + dx, 1052))); EmGo(); EmQ(992 + dx, 1150); EmQ(992 + dx, 1180); }
+		if (End(70)) { Check(n .. "InTheExitRoom", EmIn(mo, dx, 896, 1056, 1088, 1216, 40), EmWhere(mo)); Keys(); mo.angle = 90; PressUse(mo); }
+		if (End(70)) Check(n .. "ExitSwitchTheLevelGoesOn", level.mapname ~== "MAP25" && EmIn(mo, dx, 896, 1056, 1088, 1216, 40) && mo.health > 0, EmWhere(mo));
+		// back out: the door from the room's side (it shut meanwhile, or is shutting)
+		if (End(120)) { EmPose(mo, 992 + dx, 1090, 270); PressUse(mo); }
+		if (End(70)) { EmGo(); EmQ(992 + dx, 1000); EmQ(1000 + dx, 900); EmQ(1120 + dx, 608); }
+		if (End(260)) { Check(n .. "OutOfTheExitRoom", EmIn(mo, dx, 1088, 576, 1152, 640, 40), EmWhere(mo)); emSecrets = level.found_secrets; Keys(); mo.angle = 0; PressUse(mo); }
+		// the east alcove (28) behind its door (29)
+		if (End(50)) { EmGo(); EmQ(1230 + dx, 608); }
+		if (End(60)) { Check(n .. "IntoTheEastAlcove", EmIn(mo, dx, 1160, 576, 1280, 640, 40), EmWhere(mo)); Check(n .. (now ? "EastAlcoveSecretCounted" : "EastAlcoveNoSecret"), level.found_secrets == emSecrets + (now ? 1 : 0), EmWhere(mo)); EmGo(); EmQ(1100 + dx, 608); }
+		if (End(70)) Check(n .. "OutOfTheEastAlcove", EmIn(mo, dx, 1000, 576, 1152, 640, 40), EmWhere(mo));
+		// the closet's lift (21): USE at its face on the hall's west wall, on, ridden up; its door (22), the closet (8)
+		if (At()) { EmPose(mo, 212 + dx, 664, 180); PressUse(mo); }
+		if (End(40)) { Check(n .. "LiftDown", FZ(124 + dx, 664) == 40, String.Format("lift %.1f", FZ(124 + dx, 664))); WalkTo(110 + dx, 664); }
+		if (End(40)) { Check(n .. "OnTheLift", EmIn(mo, dx, 64, 632, 184, 696, 40), EmWhere(mo)); Keys(); }
+		if (End(140)) { Check(n .. "LiftRodeUp", EmIn(mo, dx, 64, 632, 184, 696, 152) && FZ(124 + dx, 664) == 152, EmWhere(mo)); emSecrets = level.found_secrets; mo.angle = 180; PressUse(mo); }
+		if (End(60)) { Check(n .. "ClosetDoorOpens", CZ(60 + dx, 664) > 208, String.Format("door %.1f", CZ(60 + dx, 664))); WalkTo(0 + dx, 664); }
+		if (End(50)) { Check(n .. "IntoTheCloset", EmIn(mo, dx, -64, 632, 56, 696, 152), EmWhere(mo)); Check(n .. (now ? "ClosetSecretCounted" : "ClosetNoSecret"), level.found_secrets == emSecrets + (now ? 1 : 0), EmWhere(mo)); Pose(mo, -40 + dx, 664, 180); PressUse(mo); }
+		if (End(70)) { Check(n .. "ClosetSwitchOpensTheTerracesAlcove", CZ(956 + dx, 436) > 110, String.Format("31's ceiling %.1f", CZ(956 + dx, 436))); WalkTo(250 + dx, 664); }
+		if (End(90)) Check(n .. "DownOffTheLift", EmIn(mo, dx, 184, 448, 1152, 960, 40), EmWhere(mo));
+		// the terrace (24) by the alcove (31, 30, 26), and back
+		if (At()) { EmGo(); EmQ(450 + dx, 900); EmQ(1000 + dx, 900); EmQ(1040 + dx, 600); EmQ(1000 + dx, 500); EmQ(960 + dx, 465); EmQ(956 + dx, 436); EmQ(952 + dx, 400); EmQ(952 + dx, 360); EmQ(952 + dx, 285); }
+		if (End(400)) { Check(n .. "OnTheTerrace", EmIn(mo, dx, 704, 256, 1168, 496, -8), EmWhere(mo)); Check(n .. "TerraceUnderTheSky", SectorAt(mo.pos.x, mo.pos.y).GetTexture(Sector.ceiling) == skyflatnum, EmWhere(mo)); EmGo(); EmQ(952 + dx, 360); EmQ(952 + dx, 400); EmQ(956 + dx, 436); EmQ(960 + dx, 470); }
+		if (End(160)) Check(n .. "BackFromTheTerrace", EmIn(mo, dx, 928, 448, 1088, 568, 40), EmWhere(mo));
+		// back to the green corridor on foot
+		if (At()) { EmGo(); EmQ(1000 + dx, 520); EmQ(1040 + dx, 600); EmQ(1000 + dx, 900); EmQ(400 + dx, 905); EmQ(384 + dx, 1000); EmQ(384 + dx, 1600); }
+		if (End(560)) Check(n .. "BackToTheGreenCorridor", EmIn(mo, dx, -128, 1536, 512, 1664, 56) && AjarClassic.PieceAt(mo.pos.xy) == piece, EmWhere(mo));
+	}
+
+	// === MODE=22: more of Entryway, its views (smoke_MAP25_22.cfg: a shot every 70 tics from tic 55) ============
+	// x, y (NOW's), angle, pitch, AFTER (1: + EM_AX); the eye 41 over the floor
+	static const double EMV[] = {
+		200, 700, 0, 0, 0,           //  0 the rock hall from its west end
+		800, 600, 270, 8, 0,         //  1 the window and the terrace's end wall from the platform
+		1060, 330, 150, -4, 0,       //  2 the terrace from its east end: the window, the wall to the yard
+		740, 440, 340, -4, 0,        //  3 the terrace from its west end
+		992, 980, 90, 0, 0,          //  4 the exit door from its corridor
+		930, 1080, 60, 0, 0,         //  5 the exit room
+		1170, 608, 0, 0, 0,          //  6 the east alcove
+		40, 664, 180, 0, 0,          //  7 the closet: its west wall, the switch
+		30, 690, 200, 0, 0,          //  8 the closet's west wall from another angle
+		-120, 590, 45, 0, 0,         //  9 the throat's east wall, from its south end
+		-120, 700, 315, 0, 0,        // 10 the throat's east wall, from its north end
+		384, 1640, 270, 0, 0,        // 11 the corridor's mouth from the green corridor
+		384, 1000, 270, 0, 0,        // 12 id's corridor down to the hall
+		200, 700, 0, 0, 1,           // 13 AFTER: the rock hall from its west end
+		800, 600, 270, 8, 1,         // 14 AFTER: the window and the terrace's end wall from the platform
+		1060, 330, 150, -4, 1        // 15 AFTER: the terrace from its east end
+	};
+	void EntrywayViews(Actor mo)
+	{
+		if (tic == 2) mo.A_SetRenderStyle(1.0, STYLE_None);
+		if (tic == 18) Console.MidPrint(smallfont, "");
+		if (tic < 20 || (tic - 20) % 70) return;
+		int i = (tic - 20) / 70;
+		if (i * 5 >= EMV.Size()) { if (i * 5 == EMV.Size()) { Console.Printf("AJARTEST emViewsOver=1"); Done(); } return; }
+		double x = EMV[i * 5] + (EMV[i * 5 + 4] ? EM_AX : 0), y = EMV[i * 5 + 1];
+		if (!tourCam) tourCam = AjarTourCam25(Actor.Spawn("AjarTourCam25", (x, y, 0)));
+		tourCam.SetOrigin((x, y, FloorAt((x, y)) + 41), false);
+		tourCam.angle = EMV[i * 5 + 2];
+		tourCam.pitch = EMV[i * 5 + 3];
+		tourCam.ClearInterpolation();
+		mo.player.camera = tourCam;
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d (%d,%d) %d piece %d", i, int(x), int(y), int(EMV[i * 5 + 2]), AjarClassic.PieceAt((x, y)));
 	}
 
 	// === MODE=6: Doom's music wherever Doom is (AjarClassic.WorldTick) ==========================================
