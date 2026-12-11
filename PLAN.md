@@ -460,11 +460,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   of Entryway, the check (2026-12-11)", at the end, its page https://claude.ai/artifact/VnvTaHmeAtPsErdqME1nf5 ; what
   was built: "MAP25: more of Entryway NOW and AFTER (built 2026-12-11)", at the end. Only in the classic package.
   Way B (all of it, Entryway moved) is not asked for and not owed. **Still owed here:**
-  - **For play (Vadim): not played by hand.** To look at: id's exit switch in the exit room does nothing (the level
-    goes on; no sign says so); the corner in front of the terrace's alcove door, which only a body 32 wide passes
-    (id's, the test walks it); the monsters of the added rooms at skills 3 to 5 (per time 12 at skill 3 where 6 stood,
-    16 at skills 4 and 5 where 7 stood; the tests run at skill 2); MAP25's secrets are 4 where they were 2 (id's
-    closet behind the start and id's east alcove, counted NOW only).
+  - **For play (Vadim): played by him on 2026-12-11.** On id's exit room (its EXIT sign and its switch, which did
+    nothing): "Map25 - we probably don't need this "exit"". The exit corridor, its door and the exit room were taken
+    out the same day; the rock hall's wall is closed where the corridor began ("MAP25: id's exit room taken out (built
+    2026-12-11)", at the end). Still to look at: the hall's north wall there (one wall with its neighbours?); the corner
+    in front of the terrace's alcove door, which only a body 32 wide passes (id's, the test walks it); the monsters of
+    the added rooms at skills 3 to 5 (per time 12 at skill 3 where 6 stood, 15 at skills 4 and 5 where 7 stood; the
+    tests run at skill 2); MAP25's secrets are 4 where they were 2 (id's closet behind the start and id's east alcove,
+    counted NOW only).
   - **A part of Entryway as a room of the past Institute: looked for, none matches smoothly, not built** (Claude's
     judgement, his to overrule). The only kept part that stands on THEN's ground is the start room, on the anteroom.
     The anteroom THEN is not a plain box: `tools/look25.py` hangs the experiment's notice (TODAY), the calendar (the
@@ -57454,3 +57457,41 @@ sealed way from the room's side (no map has a second way in after the room is ov
   - MAP34 3, `rigWayShutBehindHim`: at (3087, 4864), the way down, `behind` and `sealed`.
 - **Not tested**: a game saved and loaded while the way comes down or once it is sealed; a real player's turn at a
   run (the test sets his velocity); play by hand.
+
+## MAP25: id's exit room taken out (built 2026-12-11)
+
+Vadim played MAP25 on 2026-12-11 and wrote, with a picture of id's exit room (its EXIT sign, its exit switch): "Map25 -
+we probably don't need this "exit"". In MAP25 that switch does nothing (the level goes on), so the room was a dead end
+that said EXIT. Built by a worker on Opus from the session's brief (task `map25-noexit`). Only in the classic package.
+
+**What went.** `tools/classic.py`, `ENTRY25_KEEP` (NOW and AFTER alike, `entryway25()`): Entryway's sectors 32 (the exit
+corridor, 64 wide, from the rock hall's north wall at y 960 to y 1024), 34 (its last 24, under the sign), 35 (the EXIT
+sign's sector, EXITSIGN on its four faces), 37 (id's door, DR, no tag) and 36 (the exit room, the switch SW1BRNGN, line
+162). Each was checked against the wad: none has a tag, none is something else. With them went id's things in them, as
+trim() takes things by the sector they stand in: the three medikits (42, 43, 44), the clip (45) and an imp (51, skills
+4 and 5 only). The sign is a sector, not a thing. Nothing of it is put elsewhere. 31 of Entryway's 59 sectors are kept.
+
+**How the wall is closed.** The corridor's mouth was line 132, (960, 960)-(1024, 960), the hall (18) in front, the
+corridor behind, ASHWALL3 over it. trim() makes it a one-sided wall of the hall. `entryway25()` then lays it as the hall's
+walls on either side of it, lines 128 ((448, 960)-(960, 960)) and 136 ((1024, 960)-(1152, 896)): ASHWALL3, its x offset
+run on from 128's (0 + 512, so 0), no y offset, no pegging, as theirs (the build asserts that both wear the same texture,
+the same y offset and no pegging). Line 132 had no special and no tag; no kept line's special or tag points into the
+dropped sectors (they have no tags; the door's and the switch's lines went with them). The corridor had the hall's light
+(128) and floor (40): no step, no door track, no light on the hall's floor came from it. The line is collinear with
+128: the hall's north wall reads as one wall from x 448 to 1024.
+
+**Numbers** (`classic.py mapcheck MAP25`): sectors 3059 before, 3049 now; things 1472, 1462; monster things 437, 435.
+Entryway's monsters per copy, by skill: 1 and 2: 5 (as before); 3: 12 (as before); 4 and 5: 15 (16 before: the imp
+51). In the engine at skill 2: secrets 4, monsters 425, items 8, as before (the imp is not there at skill 2, and the
+medikits and the clip are not counted items). mapcheck 10 problems, thingcheck 4, itemcheck 0: as before, at the
+places the section above lists (none was in the exit rooms).
+
+**Tests.** MODE=21 (`src/zscript/map25.zs`, `EntrywayMore`, `EmWalk`): the exit corridor, its door, the room and the
+switch are out of the walk. In their place, at each time: at the start, the exit room's lines are not in the level and
+no thing stands where it was (`em...ExitRoomGone`); line 132 is one-sided, with no special and no id, of the hall, its
+texture that of 128 and 136, its offset 128's run on, its pegging theirs, the hall's light the same on both sides of
+it (`em...MouthIsTheHallsWall`); in the walk, a body walked north at x 992 is held at the wall, its middle 16 short of
+y 960 (`em...MouthWallHoldsTheWalk`); USE there: he stays, the hall's floor and ceiling stay, the level goes on
+(`em...MouthWallUseDoesNothingTheLevelGoesOn`). Then on to the east alcove's door as before, its last steps along the
+door's axis. MODE=22: the views of the exit door and the exit room are out; in their place, at each time, the closed
+wall square on from the hall's middle (992, 704) and from 96 away (992, 864): 18 views (14 NOW, 4 AFTER).
