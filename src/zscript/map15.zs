@@ -197,7 +197,8 @@ extend class AjarHandler
 		if (t > 124 && t < 160 && orRocket) orRocketX = max(orRocketX, orRocket.pos.x);
 		if (t == 160)
 		{
-			OrCheck("aRocketDoesNotPassThePane", orZombie && orZombie.health == orZombie0 && orRocketX < 785, String.Format("the zombie %s, health %d of %d; the rocket got as far east as %.1f", OrAt(orZombie), orZombie ? orZombie.health : 0, orZombie0, orRocketX));
+			OrCheck("aRocketDoesNotPassThePane", orZombie && orZombie.health == orZombie0 && orRocketX < 785, String.Format("the zombie %s, health %d of %d; %s", OrAt(orZombie), orZombie ? orZombie.health : 0, orZombie0,
+				orRocketX < -9999 ? "the rocket burst at once, at the pane (SpawnPlayerMissile gave none back: it hit the glass on its first move)" : String.Format("the rocket got as far east as %.1f", orRocketX)));
 			if (orZombie) { orZombie.ClearCounters(); orZombie.Destroy(); }
 		}
 		// back through VIOLET, turned round
@@ -228,13 +229,22 @@ extend class AjarHandler
 		{
 			OrCheck("aDemonPushedThroughVioletNeverInTheNightRoom", orRoom == 0, String.Format("%d tics in the recess, %d in the room; now %s", orIn, orRoom, OrAt(orDemon)));
 			Console.Printf("AJARTEST info (b) the demon pushed into VIOLET came out in the recess: %s (%d tics there); at the end %s", orIn > 0 ? "yes" : "no", orIn, OrInHall(orDemon) ? "back in the hall" : OrInRecess(orDemon) ? "still in the recess" : "elsewhere: " .. OrAt(orDemon));
+		}
+		// (c) the demon still in the recess, the player walks at VIOLET in 103: what he meets
+		if (t == 902) { Pose(mo, 384, 540, 0, 90); orMelee = 0; }
+		Forward(mo, t, 902, 40);
+		if (t > 902 && t <= 990) OrDemonTick(mo, t, "(c) he walks into VIOLET, the demon in the recess");
+		if (t == 990)
+		{
+			OrCheck("aDemonInTheRecessNeverInTheNightRoom", orRoom == 0 && !OrInRoom(mo), String.Format("the demon %s; the player %s", OrAt(orDemon), OrAt(mo)));
+			Console.Printf("AJARTEST info (c) the player walking into VIOLET with the demon in the recess: he is %s; the demon %s, %d tics in its melee", OrInRecess(mo) ? "in the recess" : OrInHall(mo) ? "still in the hall" : "elsewhere", OrAt(orDemon), orMelee);
 			if (orDemon) { orDemon.ClearCounters(); orDemon.Destroy(); }
 		}
 		// the views (40 tics each from 1040; the shot 20 tics in)
 		if (t == 1000) { Pose(mo, 384, 590, 0, 90); f103.Activate(mo); }
 		if (t == 1002) Check("violetTakenDownFrom103", carried == violet && !f103.door);
-		if (t == 1040) Console.Printf("AJARTEST view 0: the night room from its door: the pane in the west mouth, VIOLET's far side behind it, the plain brass frame east");
-		if (t >= 1040 && t < 1080) { Pose(mo, 944, 140, 0, 270); mo.pitch = 5; }
+		if (t == 1040) Console.Printf("AJARTEST view 0: the night room from its door, looking west: the pane in the west mouth, VIOLET's far side behind it");
+		if (t >= 1040 && t < 1080) { Pose(mo, 944, 56, 0, 215); mo.pitch = 0; }
 		if (t == 1080) Console.Printf("AJARTEST view 1: close in front of the pane, looking west: VIOLET's far side behind it, shut");
 		if (t >= 1080 && t < 1120) { Pose(mo, 830, -64, 0, 180); mo.pitch = 0; }
 		if (t == 1120) Console.Printf("AJARTEST view 2: from the west end, the plain brass frame, empty");
@@ -250,8 +260,8 @@ extend class AjarHandler
 		if (t == 1238) { brass.Activate(mo); Check("viewVioletSwappedInTheWayOut", brass.door == violet && carried == blue && wayOutBuilt); }
 		if (t == 1240) Console.Printf("AJARTEST view 5: VIOLET swapped in: the way out made, looking east into it");
 		if (t >= 1240 && t < 1280) Pose(mo, 860, -64, 0, 0);
-		if (t == 1280) Console.Printf("AJARTEST view 6: the way out made, from the door");
-		if (t >= 1280 && t < 1320) { Pose(mo, 944, 140, 0, 270); mo.pitch = 5; }
+		if (t == 1280) Console.Printf("AJARTEST view 6: the way out made, from the door, looking east: VIOLET in the plain brass frame");
+		if (t >= 1280 && t < 1320) { Pose(mo, 944, 56, 0, 323); mo.pitch = 0; }
 		if (t == 1320) Console.Printf("AJARTEST view 7: the way out made, close in front of the pane, looking west");
 		if (t >= 1320 && t < 1360) { Pose(mo, 830, -64, 0, 180); mo.pitch = 0; }
 		if (t == 1360) Console.Printf("AJARTEST onReflectionPaneDone=1 checks=%d failed=%d", checkCount, checkFails);
