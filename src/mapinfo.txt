@@ -1260,6 +1260,7 @@ map MAP28 "Return to Depot"
 	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test", "Map28HillTest"
 	EventHandlers = "AjarThenHandler", "AjarStillness", "AjarNight", "Map28Scene", "Map28Rig", "Map28Test"
 	EventHandlers = "Map28Depot", "Map28DepotTest"        // STAGE 3: the depot (map28depot.zs, map28depottest.zs)
+	EventHandlers = "Map28DressTest"                       // the dressing's views, MODE 28 (map28dresstest.zs)
 }
 
 map MAP29 "Second Fix"
