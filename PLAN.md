@@ -54406,3 +54406,121 @@ failed, no script error. The same runs on main's own package beside it, as sets 
 BLANK 1 to 5, MAP05 1 and 3, MAP08 1, MAP09 1, MAP10 1, MAP29 1, 2, 3 and 11, MAP13 1: the same (three runs
 print one more `t=0` position line after the level's end, as before). The session looked at the views of the
 frame and its plate, BLANK IV on the trestle, and the Stray door open onto the call box.
+
+
+## Play notes of 2026-12-11: MAP27's lost pictures, MAP26's blue gate, MAP28's playbill (built 2026-12-11)
+
+Three notes from Vadim's play of 2026-12-11 (his Google Doc, images 4, 1 and 5), built by a worker on Opus in the task
+notes1211-pictures. Nothing of it was played by hand: what is said below was seen in screenshots of headless runs and
+counted by the test modes.
+
+### MAP27: "B, C what's this?"
+
+His picture: the eve's porter's lodge (G1, the papered start room with the desk), two green round lamps lettered C and B
+on its walls. **The cause: a sprite name clash.** The eve's things are frames of the sprites AJEA, AJEB, AJEC, AJED
+(tools/gfx_eve27.py SPRS, 26 frames each in ART's order). The end room lab (merged 2026-12-09) wrote its lettered latch
+lamps as AJEA, AJEB, AJEC frames C, D, E (green, red, amber) and so drew over nine of the eve's pictures since: ART 2
+`warning` (AJEAC0, MAP11's DO NOT OPEN ANYTHING in G1's corridor, x -704, y 1444), 3 `menu` (AJEAD0, over the canteen's
+counter, G2), 4 `rota` (AJEAE0, the canteen's west wall, G2), 28 `keyboard` (AJEBC0, the key board behind the porter's
+desk: his B), 29 `noticeboard` (AJEBD0, the corridor south 123 over its bench, G1), 30 `firepoint` (AJEBE0, the fire
+point's board, G1), 54 `plate_lodge` (AJECC0, PORTER on the lodge's west wall over the desk's end: his C), 55
+`plate_cloaks` (AJECD0, CLOAKS on pod 113 in the round hall, G4), 56 `plate_canteen` (AJECE0, CANTEEN over the canteen's
+alcove, G2). So six places of the eve showed a lamp where a sign or a board belonged, green, red or amber by the frame.
+
+**Built:** the end room lab's lamps are sprites AJOA, AJOB, AJOC now (tools/gfx_end.py, src/zscript/spec.zs
+AjarBlastLamp; no sprite, picture or name in src/ or tools/ had those four letters). **And a check in the build:**
+gfx.make_all's `out` is a `gfx.Pictures`, a dict that keeps, for every picture entry (sprites/, textures/, flats/,
+patches/, graphics/, hires/, keyed by folder and name as the engine reads it: no extension, upper case), who wrote it
+(the chain of functions from make_all down to the writer); a second write with other bytes is a clash, and make_all
+stops the build naming the entry and both writers. The same bytes again are no clash (a lever drawn twice). A second
+write meant to stand goes into `gfx.OVERRIDES` with why. The build prints `pictures: N drawn, none written twice with
+other bytes but those let stand in gfx.OVERRIDES: ...`. (The classic package adds no pictures: classic.py writes maps,
+mapinfo and zscript only.)
+
+**What the check found on main as it was (HEAD 49d9e2f, run before the mend): 14 clashes.** The nine lamps above
+(mended). AJDR10: gfx.py draws the clocked door's leaf under its colour number 10 and gfx_time.make the time door's face
+under the same name (ajartime.TIME is 10 too); meant, as ajar.zs already says ("AJDR10 is the time door's"): let stand.
+AJFLOATM: the water lab's plain float mark, drawn again by MAP20's look on its tank's own plates (gfx_highwater.make);
+meant: let stand. **AJ7LV1, AJ7LV2, AJ7LV3: not meant, not mended, for the session.** MAP07's observatory
+(gfx_observatory.make, 2026-11-16 15:06) draws AJ7LV<look> as the library gallery's side (map_hinges7 STACKS:
+`side=T("LV")`, the edges of the raised gallery over the library); the same evening (22:56, "Levers that look and sound
+like levers") `levers(out, f"AJ7LV{n}", ...)` drew the transit house's cave lever under the same name, and the lever is
+used by MAP07's cave lever line (map_hinges7) and MAP28's (map_return_hill). Since then MAP07's gallery sides (look 3,
+as built) show the lever's picture. The later one is the lever, used in two maps; renaming either changes what MAP07
+shows, so it is listed in OVERRIDES as NOT meant and left for the session (rename the gallery's side, e.g. AJ7LG<n>, in
+gfx_observatory and map_hinges7 STACKS: two lines, MAP07 only). Sprites sharing a four-letter name between two modules
+with different frames (AJJS, AJNG, AJNO, AJNP, AJNQ, AJNS: MAP28's added hours) were looked at too: no frame of one
+sprite is drawn by two modules.
+
+**Checks:** the task's packages against main's (built at 00:00 on 2026-12-11 from 8932a73's code), as sets of the tests'
+`AJARTEST name=value` lines. MAP27, END and MAP26 ran on the build of 8ea3f4e, MAP28 on the build of 6e45b94, which
+differs from the first in textures.txt alone (tools/pkgdiff.py). MAP27 MODE 9 (the views; 224 lines) and MODE 13 (the
+eve's furniture as bodies; 158 lines): the same, no check in either (views only). The lodge from his spot is MODE 9's
+view 76 (the eve, G1: the porter's lodge, its desk and key board; his picture exactly): before, the C lamp high on the
+west wall and the B lamp over the desk; after, the PORTER plate and the key board behind the desk. Views 77 and 78 (the
+corridor south's notice board; the canteen with its shift rota) and MODE 13's 0, 8, 9 show the notice board, CLOAKS, DO
+NOT OPEN ANYTHING, the rota and the key board where lamps were. The end room lab, map END: MODE 1 1 check, MODE 2 27,
+MODE 3 3, MODE 5 2, none failed, the line sets the same as on main's package; MODE 4 (ten runs by script) 2 checks on
+both (`solvedInEightOfTen`: D opened in 10 of 10 runs, first latch to third 4.2..4.7 s on main's, 4.1..4.5 s on the
+task's; `underTwentySeconds`), none failed; the run stopped by hand once it printed `endDone` (its cfg waits 140000
+tics). MODE 1's view 6 (D and its three lamps, A and C green, B red): the same picture on both packages.
+
+### MAP26: "Blue-key door is not indicating blue (yellow and red - ok)"
+
+His picture: the hub, the room of eight doors. **How id marks the hub's key doors:** not the door faces (BIGDOOR3 on all
+eight) nor the tracks (W's DOORSTOP, the others' DOORTRAK), but the two jambs of the alcove on the hub's side: W's lines
+48 and 57 DOORRED2, NW's 102 and 110 DOORYEL2 (16 long each, one column of skulls), where the plain alcoves have
+BROWNGRN. SE is a plain door in id's map; MAP26 gave it the blue lock (the leash, second version) and nothing to show
+it. **Built:** SE's jambs (lines 79 and 87, BROWNGRN) wear DOORBLU2 (tools/map_anydoor.py hub(), `SE_JAMBS`). SE's
+alcove is turned 45 degrees and its jambs run square to the door, 16 * sqrt(2) long: DOORBLU2 is drawn 16 * sqrt(2) wide
+there (`scalex_mid` 0.707107) so that each jamb shows one column of skulls as W's and NW's do, not one and a cut half.
+Textures only: no geometry, lock or special changed; the model (tools/puzzle26.py) did not run again. **The backs:** W's
+sill behind its door (sector 39) has STONE2 on its sides and NW's alcove behind (83) SUPPORT3: id marks neither back,
+and SE's (the corridor 23, SUPPORT3) is left as id's too. **id's switch in the pit's passage** (line 355, which now
+opens SE with the blue key) wears SW1BLUE: a blue-tiled computer panel with a skull plate on it, so it does look blue,
+but says nothing of a key; left as it is.
+
+**Checks:** MAP26 MODE 1 (the way through) 89 checks, MODE 2 (the gates) 91, none failed, on both packages; MODE 2's
+lines the same; MODE 1's the same but one: after the level's end the run goes on into MAP27, whose first test lines run
+until the run's time is up, and main's run printed one line of MAP27 (`m2TenHungAfter`) more before it stopped (no line
+of MAP26 differs). The level's map against main's (tools/pkgdiff.py): two sidedefs and their two lines differ (BROWNGRN
+to DOORBLU2 with `scalex_mid`), nothing else; the classic package's other entries the same. Views (a scratch event
+handler posing the player, -nomonsters): from the hub's middle (2016, 2592) toward SE, W and NW, and SE close from
+(2093, 2511): after, SE's jambs show blue skulls as W's show red and NW's yellow.
+
+### MAP28: "is this real graphics or just draft?"
+
+His picture: a playbill stand in the theatre's foyer, seen close. It was the finished picture of 2026-12-10, drawn at 64
+by 104: smileys in gold rings, grey bars for print, two legs painted on a black field on what is in fact a solid block
+64 by 16 and 104 high (tools/map_return_theatre.py STANDS). The session's brief, amended once the drawing as a whole was
+seen to be the point: the block drawn as what a solid block can honestly be. **Built** (tools/gfx_return_depot.py
+`playbill()`, called from make_theatre): AJ28LPB is now a WallTexture in textures.txt, 64 by 104 as before, `XScale
+2.0`, `YScale 2.0`, over the patch AJ28LPBH (128 by 208), as make_last does the kiosk's paper; the map is not touched.
+From the floor up: a dark skirting with a bead; a panelled base (one sunk panel, its moulding in shade at the top and
+left and lit at the bottom and right, the raised field's bevel lit from the upper left); a sill (its lit nose, the
+shadow under it); the bill in a moulded frame (a lit bead, a face, a shadow line, a gilt inner edge lit and shaded); a
+top rail with a small cornice; timber in the stand's old tone with grain along each member and mitred corners, the
+case's arrises lit left and shaded right. The bill: yellowed paper in the frame's shade along its top and left, a
+printed double border in red; the red head band with ТЕАТР (gfx_bus.cyr, 2 to a dot); the two theatre masks in gilt,
+comedy in front on the left tilted left, tragedy behind on the right tilted right, each an oval narrowing to the chin
+with a dark rim, lit on its left and shaded on its right, a brow line (comedy's arched, tragedy's raised at the inner
+ends), eye holes cut dark (comedy's crescents arched up, tragedy's slanting down to the outside), comedy's open laughing
+mouth turned up and tragedy's open mouth turned down, a red ribbon tied in a bow between their brows, its two ends
+trailing down behind them; the red 13, as large as before; three lines of print, ОПЕРА (a red rule under it), НАЧАЛО В
+19.00, КАССА С 12.00, in cyr's capitals and gfx_night's figures (gfx_bus.CYR gets Ч, in the manner of its neighbours).
+The patch at 1x and 4x and the views: in the task's scratch folder (gone with the task).
+
+**Checks:** MAP28 MODE 9 (the way, through the foyer) 64 checks, MODE 10 (the edges, LINE 2 from the theatre) 126, MODE
+3 (the whole level, handing on to MODE 9's walk) 138, none failed, on both packages; MODE 12 (the last part's views) the
+same lines. MODE 10's and MODE 12's line sets the same; MODE 9's the same but for one position line (`t=0`) after the
+level's end, where main's run went on a tic longer; MODE 3's the same checks in the same order, but its last walk (the
+line office to the brass frame) reached the frame 35 tics sooner (positions differ by a few units already from t=1785,
+in the level's first part, long before the theatre: MODE 3's walk is not the same to the unit from one run to the next;
+nothing of the theatre changed but its picture and textures.txt's block). Views: MODE 12's "the foyer west, the playbill
+stands, the cloakroom's door" and "a playbill stand close", and four posed (his spot: 38 before the stand of MAP03's
+(-432..-368, 1200..1216) from the north; 90 back, looking down 10, the whole stand; close, looking down 24, the base;
+and from across the foyer). From across the foyer it reads as the same stand (red head, two gilt masks, the red 13);
+close it reads as a printed bill in a case. **A mistake mended before the merge:** the first build gave the WallTexture
+the texture's size in the map (64 by 104) where textures.txt wants the patch's own pixels (128 by 208, scaled 2, as
+AJ28DKP's): it showed the patch's top left quarter four times; seen in MODE 12's views, mended at 6e45b94, built and run
+again.
