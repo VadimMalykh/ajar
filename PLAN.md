@@ -377,10 +377,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
   (paid 1.6 to 1.8 times, never fought by a test) or on the new rooms' dressing; the session reads it as nothing
   owed of the bigger house: a tuning of the fights or a look board for the rooms only if he asks for one.
-- **To check later (Vadim, 2026-12-10): the bone room's revenants show a walking pose.** The four exhibits
-  stand dormant on their plinths beside the cases in the revenant's walking frame, since a still one needs a
-  new sprite. He played the bigger house the same day ("map23 is good") and did not name it. To do: look at them
-  in play or in MODE=9's shots; if they read as walking and not as mounted exhibits, draw a standing frame.
+- ~~**To check later (Vadim, 2026-12-10): the bone room's revenants show a walking pose.**~~ **Mended 2026-12-11**
+  (task `map23-exhibits-stand`, `src/zscript/map23.zs` only): looked at in MODE=9's shots, the four did read as
+  walking (a dormant revenant shows its first walking frame, a stride). While they are dormant they now show the
+  revenant's own frame B, which stands upright with its arms down and its feet together (chosen from a sheet of its
+  front frames A to L; no new sprite was needed); a dormant actor does not tick, so the frame holds, and waking
+  sets the See state as before. MODE=10 on that script: 26 checks, 0 failed (dormant at the start and before the
+  prize, woken with it, all four off their plinths). Seen in MODE=9's shots only; for play: whether they read as
+  mounted.
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)

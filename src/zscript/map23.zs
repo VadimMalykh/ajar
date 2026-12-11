@@ -371,8 +371,20 @@ class AjarSleepingDogs : EventHandler
 		while (a = it.Next()) { let inv = Inventory(a); if (!inv || (!inv.owner && inv.bSpecial)) return true; }
 		return false;
 	}
+	// Until then they are mounted: a dormant revenant shows its first walking frame, a stride (Vadim, 2026-12-10: "the
+	// bone room's revenants show a walking pose"). EXHIBIT_FRAME is the frame of the revenant's own that stands upright
+	// with its arms down and its feet together (SKEL B; chosen from a sheet of its front frames A to L, 2026-12-11).
+	// A dormant actor does not tick, so the frame holds; waking sets its See state as before.
+	const EXHIBIT_FRAME = 1;       // SKEL B
+	void PoseExhibits()
+	{
+		let it = level.CreateActorIterator(BONE_REVS);
+		Actor a;
+		while (a = it.Next()) if (a.health > 0 && a.bDormant) a.frame = EXHIBIT_FRAME;
+	}
 	void Exhibits(Actor mo)
 	{
+		if (!exhibitsWoke && level.maptime % 35 == 1) PoseExhibits();
 		if (exhibitsWoke || !mo || level.maptime % 5 || PrizeThere()) return;
 		exhibitsWoke = true;
 		exhibitsWokeAt = level.maptime;
