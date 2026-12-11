@@ -659,7 +659,7 @@ class Map29Test : EventHandler
 	static const double B1X[] = { 1104, 1232, 1064, 1240, 1240, 1080, 816, 912, 816, 904, 816, 900 };
 	static const double B1Y[] = { 536, 536, 120, 120, 470, 330, 64, 64, 560, 576, 470, 300 };
 	static const double B2X[] = { 120, 230, 560, 680, 340, 140, 260, 440, 680, 380, 200, 470, 660, 300 };
-	static const double B2Y[] = { 656, 656, 656, 656, 656, 460, 560, 520, 520, 400, 300, 190, 290, 160 };
+	static const double B2Y[] = { 664, 664, 664, 664, 664, 460, 560, 520, 520, 400, 300, 190, 290, 160 };
 	static const double B3X[] = { 520, 620, 720, 100 };
 	static const double B3Y[] = { 596, 596, 590, 128 };
 	const LATER_AFTER = 12;
