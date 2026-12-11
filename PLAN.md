@@ -990,11 +990,12 @@ first. **Agreed the same day** (Vadim: "1 - ok / 2 - yes / 3 - yes / 4 - no need
 AFTER, NOW, THEN, BEFORE and back by the bus's own line at the stop; a rusted door comes down only at its own time,
 the years on it say which, and each line cut gives a stretch of the street AFTER back; GREEN is the line he cannot
 reach in the past, and opening the hall lets Doom back over all he freed; nothing more of the game has to be in for
-now; built in stages, AFTER and NOW first. **Built**: the end's lab (map LOOP, `MAP=LOOP ./run.sh`; "The end's lab, as built", at the end; not played by
-him; what it shows the level still needs is listed there). **Read
+now; built in stages, AFTER and NOW first. **Built**: the end's lab (map LOOP, `MAP=LOOP ./run.sh`; "The end's lab, as built", at the end; played by him
+2026-12-11: "in general it works", with three notes, being built as task `loop-view`: "The end's lab: Vadim's play",
+at the end; what the lab shows the level still needs is listed in "as built"). **Read
 and modelled** ("MAP30: what the tools take at four times, and the untying's graph", at the end): three lines hung
 NOW, THEN and BEFORE, each brought home at its own time by way of the next older line, no door rides the bus; six
-door actions, nothing stuck. Not read by him. **Being built**: the four-times lab (map ROUND, task `round-lab`). Not begun: the flood's lab, the level.
+door actions, nothing stuck. Not read by him. **Being built**: the four-times lab (map ROUND, task `round-lab`). **Being built**: the flood's lab (map FLOOD, task `flood-lab`). Not begun: the level.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -58078,6 +58079,32 @@ before.
 - In the opening, the monsters' blows can throw him through the time door before he walks to it; harmless here.
 - Not tested: sounds, pictures of the rescue and of hall A, other difficulties, saving in the middle of the scene,
   the classic package, walking back out of the capsule before it opens.
+
+## The end's lab: Vadim's play (2026-12-11), and what is built for it (task `loop-view`; Claude on Fable)
+
+> Vadim, 2026-12-11, after playing LOOP: "I checked lab, in general it works. Coupld moments: This view, can we make
+> it kind of from distance and more from top? So we don't see what happening when doom guy goes through the door.
+> Now it's visible that he just disappears. [his picture: the capsule's glass, the watched cell level and straight
+> ahead, RED hung, the hall through the doorway] Also can we make this final way out much longer? [his picture: the
+> night room, the mouth onto the cell at its far end] Also when I put red door and step into the room, could you
+> make me go several steps before the game ends?"
+
+How each is read, and Claude's choices in it (his to judge when it is built):
+
+1. **The capsule looks down into the cell.** A level view through a doorway sees as far into the hall as the hall
+   is long, so the figure's going is always in sight; a view from above is cut off by the doorway's own lintel.
+   The watched copy of the cell loses its ceiling (walls 128 high with their tops, darkness round and above it: the
+   cell with its lid off); the capsule stands about 256 higher and its glass about 96 behind the cell's south wall,
+   glass from floor to ceiling. From the glass the hall's floor is hidden from about 200 to 300 past the frame: the
+   figure walks in under the lintel, head first out of sight, and is removed only when no eye place in the capsule
+   can see it, proved by the test. A vertical pane shows a steep view only to eyes turned down, so the script
+   turns him to the glass and tilts his view down as he arrives, over half a second, and then leaves him free.
+   Not picked: a screen in the capsule showing a camera's picture (no glass); the whole view cut to a camera as
+   MAP31's reel (no capsule); the figure turning aside in the hall with the view left level (not what he asked).
+2. **The night room 1600 long** instead of 320, the same room otherwise, candelabra along it.
+3. **THE END 192 into the hall**, not on the line; he cannot be killed on those steps.
+
+MAP30 itself takes all three from the lab.
 
 ## The way out's brass frame with a pane: MAP24 (built 2026-12-11)
 
