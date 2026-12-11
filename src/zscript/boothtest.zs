@@ -134,7 +134,7 @@ class BoothTest : EventHandler
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
 		if (!m) return false;
 		if (level.mapname ~== "BOOTH") return true;
-		return level.mapname ~== "MAP11" && m != 2;      // (MAP11's MODE 2 is its tour: map11.zs)
+		return level.mapname ~== "MAP11" && m != 2 && m != 12;      // (MAP11's MODE 2 is its tour: map11.zs; 12 its wing's: map11wing.zs)
 	}
 	Vector2 Lo(Vector2 p) { return p - org; }
 	Array<int> cutStart, cutLen;

@@ -1231,6 +1231,15 @@ frame, door, key or monster moves, and the proofs stay as they are.
   wall, a stair of ours down and round to id's mouth, the cistern with its depth marks, a medikit and a box of
   shells in the nook behind the pool; **not played by him**). **Left:** the store in MAP14 with the Flip (its two
   shut doors are 68 high, id's opening, and squat: to be looked at when the store is built).
+  **The four built wings read as stuck on** (Vadim, 2026-12-11, after seeing them: "completely empty - no monsters,
+  items", "all out of normal player route (no doors, keys, secrets)", "looks as artifically added"; "make them more
+  like organic and natural parts of the maps"). So "nobody lives there" and "a plain find" of the placement are
+  withdrawn. **Built the same day** ("The wings alive: a door of the level leans deep in each", at the end): in
+  each of the four maps a door of the level's own leans deep in the wing (MAP11 RED, MAP13 GREEN, MAP17 BLUE,
+  MAP20 GREEN), residents, an ambush on that door, supplies, the doorway open to monsters; MAP20's nook a counted
+  secret with a megasphere, its stair rebuilt so that monsters walk it. **Not played by him**; his to overrule:
+  which door moves in each map, the megasphere, MAP11's lobby without RED. The store in MAP14 is on the route by its Flip anyway; it
+  takes residents and supplies by the same rules when it is built.
 - **B: a part of MAP25's Entryway in an earlier map, as MAP27's parts are** (Vadim, 2026-12-11, when way A of
   "more of Entryway" was chosen and a part of it as a room of the past Institute was looked for: "Also if we do this
   way, we can later do like for map27 - show that parts in some earlier maps too"). **Nothing to build now:** no part
@@ -58484,3 +58493,120 @@ His three notes ("The end's lab: Vadim's play", above), and two things mended fr
 Tests: the walk 53 checks, killed in the old cell 47, the others as before; MAP01's and the title map's bytes the
 same. Still as listed in "The end's lab, as built": where the figure goes in the level, the capsule's door's
 look, RED leaving his hands, the flood coming by itself, sound through the mouth, and what was not tested.
+
+
+## The wings alive: a door of the level leans deep in each (built 2026-12-11, Claude on Fable with workers on Opus; not played by Vadim)
+
+Vadim, 2026-12-11, on the wings of MAP27's eve in MAP11, MAP13, MAP17 and MAP20 (classic package): "All good but in
+all maps where added that areas looks strange: they're completely empty - no monsters, items, etc; they're all out
+of normal player route through the map (no doors, keys, secrets, etc). Could we fix them? Now they looks as
+artifically added to the maps. Can we make them more like organic and natural parts of the maps where they're
+added?" Not asked back before building: the design below is the session's, told to him with the result.
+
+**What made them read as stuck on** was the placement's own choice ("Nobody lives there", "a plain find", the
+doorway shut to monsters, "no entry in a proof"): it kept every proof and every tuned fight untouched, and so left
+four rooms in which nothing of the level happens.
+
+**The principle: one of the level's own doors, which leaned in the room the wing hangs off, leans deep inside the
+wing instead.** The player needs that door, so the route goes through the wing and back, carrying it. The level's
+monsters live there; taking the door springs an ambush there, as taking a door does elsewhere in these levels;
+supplies lie along the way; the doorway lets monsters through.
+
+- **Why a door and not a key or a frame.** The wing is joined to its room by an open doorway: it is the same region
+  of the PUZZLE as that room. A door that leans elsewhere in the same region changes nothing in the graph: PUZZLE
+  stays, `proof_kept` stays, the plain package's map stays byte for byte, and no solver runs again. A new key would
+  be a new lock in the proof; a frame in the wing would be a new place for every sight line. (MAP12's bay, the same
+  week, takes the key's way: key 3.)
+- **It also serves what the parts are for.** A room is remembered for what happened in it: the museum where RED
+  stood and the imps came is known again on MAP27's eve far sooner than an empty room walked once.
+
+| map | the door | where it leaned | where it leans now | the fight |
+|---|---|---|---|---|
+| MAP11 | RED | the lobby (330, 610) | the room of the four columns, as the museum's exhibit | the waiting hall (the start): 3 zombiemen, a sergeant, a shotgun by the start; the museum's way: 3 imps, 2 sergeants, 2 demons; RED taken: 3 imps, then 2 demons at the arch |
+| MAP13 | GREEN | the optics hall (40, 440) | the west booth of the trials hall, the door under trial | 4 imps, 3 sergeants, 2 zombiemen, 2 demons, a chaingunner; GREEN taken (beside the hall's own ambush): 3 demons by the booths, then 2 imps and a revenant by the mouth |
+| MAP17 | BLUE | the dispatch wing (1800, 650) | the canteen, by block 25 | the gallery: 2 imps, a chaingunner, a cacodemon at its far end; the canteen: 2 sergeants, 3 imps, 2 demons, a knight; BLUE taken (beside the wing's own): a knight and 2 imps in the gallery, then 2 spectres behind him |
+| MAP20 | GREEN | the pump house (2208, 384) | the cistern, by the far pier on the walk | 3 imps, 2 spectres in the pool, a chaingunner; GREEN taken: 2 cacodemons over the pool, then 2 demons on the stair |
+
+Counts are skill 3's; thinned below it as the level's are. Residents are deaf (but MAP11's waiting hall, the start),
+so the next room's shots do not empty the wing before he comes.
+
+- **MAP11**: a trail of armour bonuses from behind the start through id's arch and along the cross hall (Doom's
+  "this way too", no words), a sign MUSEUM over the arch if the wall takes it. RED is no longer in the lobby with
+  the Pair: the lobby teaches the Pair alone.
+- **MAP13**: GREEN is the level's first move, so the level now begins with a walk into the trials hall.
+- **MAP20: the cistern's nook is a counted secret with a megasphere on its dais**, id's megasphere's own place: the
+  secret found here is the one MAP27 shows AFTER, where id's lies. (The placement's "plain find, not a counted
+  secret" is withdrawn for this one; the other three wings get no secret.) The pool stays still water with no rule.
+- **Kept**: the eve's rooms as they are (nothing of MAP27 or the lab PARTS changes), the finds at id's hiding
+  places, the signs, the shut mouths.
+- **His to overrule**: which door moves in each map; the megasphere (a soul sphere, or no secret); MAP11's lobby
+  without RED.
+
+### As built (2026-12-11, workers on Opus; the session's look at the views)
+
+All of it is in `tools/map_parts.py`, in the classic levels only (`level11`, `level13`, `level17`, `level20`); the
+generators of the plain maps are not touched. The shared helpers stand under "the wings alive": `lean_moved` (the
+door, asserted to be the one leaning door of its colour at its old place, moved; its face clear), `residents`,
+`wing_ambush` (by `ajarmap.ambush`, cause 10 + the colour, after the level's own ambushes), `supplies`, `alive`
+(all of them, and the asserts below). The places are data: `LIVE11`, `LIVE13`, and the two of MAP17 and MAP20.
+
+Asserted at every build: each spot stands clear in the wing (walls, steps, solid things, head room, each other);
+no resident within 300 of the wing's mouth; the plain level's own things are thinned on every skill as in the plain
+level (the wing's things are added after them); the doorway's line is not shut to monsters; the level's
+ammunition against its monsters and its health against them (tools/budget.py, skill 3) are not below the plain
+level's; `same_as_plain`, `proof_kept`, `wing_apart` as before.
+
+- **MAP11.** RED from (330, 610) to (4384, 400) facing west, beside the north-east column of id's room 70, off the
+  line from the way in to the brass plate FOUR COLUMNS. FOUND ON THE SITE. The waiting hall (not deaf): three
+  zombiemen and a sergeant behind the palm squares and in the bays, none within 300 of the start or within 64 of
+  the line from the start to doorway 3. The museum's way (deaf): three imps and two sergeants about the cross
+  hall's cases and arms, two demons in the lobes of the room of the columns. RED taken (cause 11; MAP11 had no
+  ambush): three imps in the cross hall, then (after 3) two demons at the arch. Supplies: a shotgun and two packs of
+  shells 100 west of the start, eight armour bonuses from (2470, 480) through the arch to (3920, 390), a box of
+  bullets and two stimpacks in the cross hall. MUSEUM (`AJIQ311M`, a new picture) over arch 166 on the octagon's
+  side. Budget x2.368 to x2.451. Test: MODE 12 (`map11wing.zs`).
+- **MAP13.** GREEN from (40, 440) to (2176, 750) facing south, in booth A (id's 88), 60 in front of the eve's
+  instrument on its tripod, whose red top shows over the door. Twelve residents (deaf) on the big floor: four imps,
+  three sergeants, two zombiemen, two demons in the north strip beside the booths, a chaingunner at the east end.
+  GREEN taken (cause 13; the optics hall's own ambush stays): three demons in the north strip, then (after 3) two
+  imps and a revenant in the west annex, between him and the way back. Supplies by the annex's end. Budget x2.346
+  to x2.369. Test: MODE 4 (`map13test.zs`, SightUnseenTrials).
+- **MAP17.** BLUE from (1800, 650) to (1360, 2888) facing south, at block 25's south foot, 56 off its face: seen
+  from the canteen's opening. The gallery (deaf): two imps and a chaingunner half way, a cacodemon at its far end.
+  The canteen (deaf): two sergeants, three imps, two demons, a hell knight. BLUE taken (cause 12; the dispatch
+  wing's own revenant and cacodemon stay): a hell knight and two imps in the gallery's south half, then (after 2)
+  two spectres in the canteen behind him. Supplies: two boxes of rockets, two of shells, three stimpacks, a
+  medikit (more than designed: the budget asked for them). Residents 6, 8, 12 on skills 1, 2, 3; ambushers 3, 4, 5.
+  Budget x2.290 to x2.292. MAP17's modes 1 and 2 find BLUE where it leans at run time (`PoseByDoor`), so they run
+  in both packages. Test: MODE 12 (`map17wing.zs`): BLUE taken by USE, all seven ambushers on it come, BLUE
+  carried back on foot and hung in 103, a demon of the dispatch wing comes through the doorway.
+- **MAP20.** GREEN from (2208, 384) to (1818, 1598) facing the mouth, on the walk at the pool's edge before the
+  middle pier (not "by the far pier on the walk" of the table: all three piers stand in the pool), seen across the
+  walk from the foot of the stair. Residents (deaf): three imps along the pool's edge, two spectres in the pool
+  clear of the way across it, a chaingunner at the walk's north tip. GREEN taken (cause 13; the pump house's own
+  four imps and two hell knights stay): two cacodemons over the pool, then (after 3) two demons on the stair's
+  landing. The nook: a megasphere on the dais (sector 122), a counted secret (the level's 3 become 4 in the
+  classic package). The find (medikit, shells) moved from the dais to the walk by the stair's foot, with a second
+  box of shells, two stimpacks and a box of rockets (the budget asked for the rockets). Residents 4, 6, 6 on skills
+  1, 2, 3; ambushers 2, 3, 4. Budget x1.999 to x2.002 (the megasphere not counted). Test: MODE 13 (`map20.zs`).
+  **The stair was rebuilt for it**: its two steps of 16, each 32 deep, and its last step 48 deep at the east end let
+  no walking monster through (a box wider than a step stood over floors 32 and 40 apart; Doom refuses more than
+  24), so the pump house's ambush could not follow him down and the landing's demons stuck. Now one step of 24,
+  64 deep (104, 80, 56, 40, the walk 16), and the last step takes a notch of the landing (x 1600..1728, y
+  960..992; the landing an L, its pipes where they were). `STAIR20_RULE`, asserted at every build: no box 60 wide
+  on the stair stands over floors more than 24 apart. MODE 13 checks that an imp and a demon from the pump house
+  and the landing's demons come down onto the walk (a landing demon killed on the way by the residents does not
+  fail it).
+
+The two tasks wrote their helpers separately: MAP11's and MAP13's under "the wings alive" (`alive`, `residents`,
+...), MAP17's and MAP20's beside them with names ending `_w`. They do the same things; one set would do.
+
+**The last round** (2026-12-12, the two tasks joined, main merged, the packed package): every mode of MAP11 (1 to
+12), MAP13 (1 to 4), MAP17 (1 to 12) and MAP20 (1 to 6, 8 to 13, 20) and PARTS 1 and 2 with the classic package,
+MODE 1 of each of the four maps with the plain package alone: 46 runs, no check failed. `pkgdiff` against main's
+packages: plain, seven test scripts differ and `textures/AJIQ311M.png` is new, every map identical; classic, the
+four maps' wads differ and nothing else.
+
+**Not tested**: a real fight (the scripted walks are in god mode), skills 1 and 2 at run time (their counts are the
+build's), MAP11's MODE 41. MAP20's MODE 7 aborts in `PaneViews` as it does on main (not this task's). **Not played
+by Vadim.**

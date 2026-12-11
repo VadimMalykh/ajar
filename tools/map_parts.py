@@ -756,6 +756,237 @@ def wing_apart(m, old, pieces, door):
             f"pieces; {NOTES[-1]}; the wing meets the map at the doorway {door[0]}-{door[1]} alone")
 
 
+# --- the wings alive (2026-12-11): MAP11 and MAP13 ----------------------------------------------------------------------
+# Vadim's play note (2026-12-11): the wings "look strange: completely empty, no monsters, items; all out of the normal
+# player route ... Make them organic and natural parts of the maps." The session's design, one principle for both: one
+# of the level's own doors, which leaned in the room the wing hangs off, leans deep inside the wing instead; the level's
+# monsters live in the wing (residents, deaf but for MAP11's waiting hall, the level's start); taking that door springs
+# an ambush there (cause 10 + its colour, added after the level's own ambushes); supplies lie along the way, so that
+# tools/budget.py's ratios (Resident) are not below the plain level's; the doorway is open to monsters. The wing is
+# joined to its room by an open doorway: one region of the PUZZLE ("hall" in both maps), so the door's `lean` and the
+# PUZZLE do not change. No frame, key, line special or secret in a wing. All of it in the classic level only (level11,
+# level13): the plain maps stay byte for byte. Residents, ambushers and supplies go into the level's own map, after
+# everything of the plain level's: udmf.Map._skills thins them on skills 1 and 2 as it thins the level's own (by kind
+# in the order placed; ambushers by their order among the level's), and the level's own thinning does not change
+# (asserted). The places: LIVE11 (level11) and LIVE13 (level13), in the built map's coordinates.
+ZOMBIE, SERGEANT, IMP, DEMON, CHAINGUNNER, REVENANT = 3004, 9, 3001, 3002, 65, 66
+STIMPACK, ARMOUR_BONUS, SHOTGUN, BULLETS_BOX = 2011, 2015, 2001, 2048       # (MEDIKIT, SHELLS, BOX_OF_SHELLS above)
+RADIUS = {3004: 20, 9: 20, 3001: 20, 65: 20, 3002: 30, 58: 30, 69: 24, 3005: 31, 66: 20}
+KIND = {3004: "zombieman", 9: "sergeant", 3001: "imp", 65: "chaingunner", 3002: "demon", 58: "spectre", 69: "knight",
+        3005: "cacodemon", 66: "revenant"}
+TALL = 64                                 # what a monster needs over its floor (Doom's here are 56 high, a knight 64)
+SOLID_DOOM = {30: 16, 31: 16, 32: 16, 33: 16, 35: 16, 36: 16, 37: 16, 2028: 16}     # Doom's solid decorations here
+LEAN_CLEAR = 32                           # a leaning door's middle from any solid thing's edge
+
+
+def _seg_dist(p, a, b):
+    ax, ay = b[0] - a[0], b[1] - a[1]
+    n = ax * ax + ay * ay
+    t = 0 if not n else max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / n))
+    return math.dist(p, (a[0] + t * ax, a[1] + t * ay))
+
+
+def solids(piece):
+    """The piece's solid things: (x, y, radius). The eve's (AjarEve27Solid, 20302: its radius args[2], else 16) and
+    Doom's solid decorations (room 70's four green columns)."""
+    out = []
+    for t in piece.things:
+        if t is None:
+            continue
+        if t["type"] == 20302:
+            out.append((t["x"], t["y"], t.get("arg2") or 16))
+        elif t["type"] in SOLID_DOOM:
+            out.append((t["x"], t["y"], SOLID_DOOM[t["type"]]))
+    return out
+
+
+def clear_spot(piece, x, y, r, what, solid, tall=TALL):
+    """(x, y) stands in the piece with its radius r free: no wall, step, blocking or monster-blocking line and no
+    solid thing within r, and `tall` over the floor. Returns the sector (the piece's own numbering, id's)."""
+    s = piece.sector_at((x, y))
+    assert s is not None, (what, "not in the wing", (x, y))
+    S = piece.sectors[s]
+    f = S["heightfloor"]
+    assert S["heightceiling"] - f >= tall, (what, "no room over its floor", (x, y), s)
+    for i, l in enumerate(piece.lines):
+        if l is None:
+            continue
+        a, b = piece.verts[l["v1"]], piece.verts[l["v2"]]
+        if _seg_dist((x, y), a, b) >= r:
+            continue
+        sides = [piece.side_sector(i, k) for k in (0, 1)]
+        ok = None not in sides and not l.get("blocking") and not l.get("blockmonsters") and all(
+            piece.sectors[o]["heightfloor"] == f and piece.sectors[o]["heightceiling"] - f >= tall for o in sides)
+        assert ok, (what, "a wall or a step within its radius", (x, y), r, i, a, b)
+    for sx, sy, sr in solid:
+        assert math.dist((x, y), (sx, sy)) >= r + sr, (what, "in a solid thing", (x, y), (sx, sy, sr))
+    return s
+
+
+def lean_moved(m, piece, colour, old, new, sector, solid):
+    """The level's door `colour` leans at `new` (x, y, angle) in the wing instead of `old`: exactly one such door
+    thing, leaning (no frame), at `old` in the plain level; at `new` it stands in `sector` (id's), LEAN_CLEAR or more
+    from every solid thing's edge, its 64 wide face clear of the walls. Returns the free way on either side of its face
+    (to the first wall, step or solid thing, up to 256)."""
+    ours = [t for t in m.things if t["type"] == ajarmap.DOOR_T and t["args"][1] == colour]
+    at = [t for t in ours if (t["x"], t["y"], t["angle"]) == old and not t["args"][2]]
+    assert len(ours) == 1 and len(at) == 1, ("the door that is to lean in the wing", colour, old, ours)
+    x, y, ang = new
+    s = clear_spot(piece, x, y, 20, f"door {colour}", [], tall=ajarmap.DOOR_H)
+    assert s == sector, (f"door {colour} in sector", sector, s)
+    for sx, sy, sr in solid:
+        assert math.dist((x, y), (sx, sy)) - sr >= LEAN_CLEAR, (f"door {colour} near a solid thing", (sx, sy))
+    # its face: 64 across the way it faces
+    ux, uy = -math.sin(math.radians(ang)), math.cos(math.radians(ang))
+    free = []
+    for side in (1, -1):
+        w = 0
+        while w < 256:
+            px, py = x + side * ux * (32 + w + 4), y + side * uy * (32 + w + 4)
+            q = piece.sector_at((px, py))
+            if q is None or piece.sectors[q]["heightfloor"] != piece.sectors[s]["heightfloor"] or any(
+                    math.dist((px, py), (sx, sy)) < sr for sx, sy, sr in solid) or any(
+                    _seg_dist((px, py), piece.verts[l["v1"]], piece.verts[l["v2"]]) < 1 and (
+                        "sideback" not in l or l.get("blocking")) for l in piece.lines if l is not None):
+                break
+            w += 4
+        free.append(w)
+    assert all(piece.sector_at((x + side * ux * 31, y + side * uy * 31)) == s for side in (1, -1)), \
+        (f"door {colour}'s face in a wall", free)
+    at[0].update(x=x, y=y, angle=ang)
+    return free
+
+
+def residents(m, piece, rows, solid, placed, what):
+    """The wing's residents: rows of (kind, angle, deaf, [(x, y), ...]), each into the level's own map after all of its
+    things (thinned by udmf.Map._skills as its own), deaf with UDMF's `ambush`; each clear (clear_spot) and clear of
+    every monster placed before it in the wing (`placed`, which it joins: (x, y, r)). Returns [(sector, kind)]."""
+    out = []
+    for kind, angle, deaf, spots in rows:
+        r = RADIUS[kind]
+        for x, y in spots:
+            s = clear_spot(piece, x, y, r, f"{what}: a {KIND[kind]}", solid)
+            for px, py, pr in placed:
+                assert math.dist((x, y), (px, py)) >= r + pr, (what, "two monsters in each other", (x, y), (px, py))
+            placed.append((x, y, r))
+            m.thing(x, y, kind, angle=angle, **({"ambush": True} if deaf else {}))
+            out.append((s, kind))
+    return out
+
+
+def wing_ambush(m, piece, colour, waves, solid, placed, what):
+    """The wing's ambush on the door `colour` first taken: waves of (kind, angle, after, [(x, y), ...]) by
+    ajarmap.ambush, after the level's own ambushes (their order, and so their thinning, unchanged). Each spot clear
+    (clear_spot) and clear of the others and of the residents (`placed`)."""
+    spots = []
+    for kind, angle, after, at in waves:
+        r = RADIUS[kind]
+        for x, y in at:
+            clear_spot(piece, x, y, r, f"{what}: an ambusher ({KIND[kind]})", solid)
+            for px, py, pr in placed + spots:
+                assert math.dist((x, y), (px, py)) >= r + pr, (what, "an ambush spot in a monster", (x, y), (px, py))
+            spots.append((x, y, r))
+        ajarmap.ambush(m, 10 + colour, kind, *at, angle=angle, after=after)
+
+
+def supplies(m, piece, rows, solid, what):
+    """Pickups into the level's own map: rows of (Doom's thing, (x, y)), each in the piece, clear of walls and solid
+    things by 16."""
+    for kind, (x, y) in rows:
+        clear_spot(piece, x, y, 16, f"{what}: a pickup {kind}", solid, tall=16)
+        m.thing(x, y, kind)
+
+
+def reckon(m, pieces):
+    """tools/budget.py's reckoning of the joined level on Resident (3): the own map's things with udmf.Map._skills, and
+    the pieces' things by their skill flags."""
+    import budget
+    things, skills = list(m.things), list(m._skills())
+    for p in pieces:
+        for t in p.things:
+            if t is not None:
+                things.append(t)
+                skills.append(next((n for n in range(1, 6) if t.get(f"skill{n}")), 9))
+    return budget.reckon(things, skills, 3)
+
+
+def budget_kept(plain, joined, what):
+    """The classic level's ammunition against its monsters, and its health against them, not below the plain level's
+    (budget.py, Resident). Returns a note."""
+    pa, ja = plain["dmg"] / plain["hp"], joined["dmg"] / joined["hp"]
+    ph, jh = plain["heal"] / plain["hp"], joined["heal"] / joined["hp"]
+    assert ja >= pa and jh >= ph, (what, "the budget", plain, joined)
+    return (f"{what}'s budget (Resident): the plain level ammunition {plain['dmg']} against {plain['hp']} hp (x{pa:.3f}), "
+            f"heal {plain['heal']} ({ph:.4f} a hp); with the wing alive {joined['dmg']} against {joined['hp']} "
+            f"(x{ja:.3f}), heal {joined['heal']} ({jh:.4f})")
+
+
+def skills_note(m, first, what):
+    """The monsters and ambushers of the level's own map from index `first` on, by kind on skills 1, 2 and 3 up
+    (udmf.Map._skills)."""
+    sk = m._skills()[first:]
+    out = []
+    for level in (1, 2, 3):
+        cnt = {}
+        for t, s in zip(m.things[first:], sk):
+            if s > level:
+                continue
+            kind = t["args"][1] if t["type"] == ajarmap.AMBUSH_T else t["type"]
+            if kind in KIND:
+                key = ("ambusher " if t["type"] == ajarmap.AMBUSH_T else "") + KIND[kind]
+                cnt[key] = cnt.get(key, 0) + 1
+        out.append(f"skill {level}{' and up' if level == 3 else ''}: "
+                   + ", ".join(f"{v} {k}" for k, v in sorted(cnt.items())))
+    return f"{what}: " + "; ".join(out)
+
+
+def thinning_kept(m, plain_m, what):
+    """The plain level's things are thinned on every skill as they are in the plain level."""
+    n = len(plain_m.things)
+    assert [t["type"] for t in m.things[:n]] == [t["type"] for t in plain_m.things], (what, "the level's own things")
+    assert m._skills()[:n] == plain_m._skills(), (what, "the level's own thinning changed")
+    assert getattr(plain_m, "ambushers", -1) <= getattr(m, "ambushers", -1), what
+
+
+def alive(m, plain_m, piece, door, live, mouth, corridor, what):
+    """A wing alive (`live`: LIVE11 or LIVE13): its door moved into it, the residents, the ambush, the supplies; the
+    doorway open to monsters; the level's own thinning and the budget kept. `corridor`: the boxes of the corridor of
+    ours (its things are the wing's). Returns notes."""
+    plain = reckon(plain_m, [])
+    first = len(m.things)
+    solid = solids(piece)
+    colour, old, new, sector = live["door"]
+    free = lean_moved(m, piece, colour, old, new, sector, solid)
+    placed = []
+    lodged = residents(m, piece, live["residents"], solid, placed, what)
+    near = [(x, y) for x, y, _ in placed if math.dist((x, y), mouth) < 300]
+    assert not near, (what, "a resident within 300 of the wing's mouth", near)
+    wing_ambush(m, piece, colour, live["ambush"], solid, placed, what)
+    supplies(m, piece, live["supplies"], solid, what)
+    thinning_kept(m, plain_m, what)
+    for k, v in m.lineprops.items():
+        if set(k) == set(door):
+            assert not v.get("blockmonsters") and not v.get("blocking"), (what, "the doorway shut to monsters", v)
+
+    def in_wing(t):
+        return any(x1 <= t["x"] <= x2 and y1 <= t["y"] <= y2 for x1, y1, x2, y2 in corridor) or \
+            piece.sector_at((t["x"], t["y"])) is not None
+    import classic as C
+    lodgers = [i for i, t in enumerate(m.things) if (t["type"] in C.MONSTER_TYPES or t["type"] == ajarmap.AMBUSH_T)
+               and in_wing(t)]
+    n_amb = sum(len(w[3]) for w in live["ambush"])
+    assert lodgers == list(range(first, first + len(placed) + n_amb)), (what, "in the wing: its residents and its "
+                                                                       "ambush alone", lodgers)
+    S = piece.sectors[sector]
+    return [f"{what}'s wing alive: door {colour} moved from {old} to {new} (sector {sector}, light {S['lightlevel']}; "
+            f"free way beside its face {free[0]} and {free[1]}, up to 256); {len(lodged)} residents (deaf: "
+            f"{sum(1 for row in live['residents'] if row[2] for _ in row[3])}; by sector "
+            f"{sorted({s for s, _ in lodged})}), the ambush on {colour} first taken "
+            f"{n_amb} (cause {10 + colour}), {len(live['supplies'])} supplies; the doorway open to monsters",
+            skills_note(m, first, f"{what}'s wing, its residents and ambushers"),
+            budget_kept(plain, reckon(m, [piece]), what)]
+
+
 # --- MAP13 "Sight Unseen" with the trials hall ---------------------------------------------------------------------------
 # The doorway: a plain opening (MAP11's, ajarmap.opening: 16 deep, 96 high) in the optics hall's east wall (x 768), y
 # 384..480, 96 wide, with TRIALS HALL over it, its line shut to monsters. Frame 102's recess and stub are at y 288..352
@@ -826,6 +1057,47 @@ def dress13(things, x1, y1, x2, y2):
     return corridor_things(things, "MAP13", y1, NOTICE13, FIRE13, ((x2, y2), (x2, y1), END13))
 
 
+# The wing alive (2026-12-11: "the wings alive", above). GREEN, which leaned in the optics hall at (40, 440) facing east,
+# leans in booth A (id's 88, the west booth, nearer the way in) as the door under trial: facing south into the hall, 60
+# in front of the eve's instrument on its tripod (x 2176, y 810, radius 10). GREEN's `lean` stays "hall" (the wing is
+# the hall's region). The residents (deaf) on the big floor (x 1792..2944, y -480..704), none within 300 of the mouth
+# (MOUTH13: the trials hall's end of the corridor); two demons in the north strip beside the booths' block (x 2048..2688);
+# the chaingunner at the east end. The ambush on GREEN first taken (the level's own in the optics hall, two imps and two
+# sergeants, stays): three demons in the north strip either side of the booths, then two imps and a revenant in the
+# west annex (x 1344..1792, y 0..192) by the mouth, between him and the way back. Supplies by the annex's end of the hall
+# for the way back; the closet's find stays.
+MOUTH13 = (1504, 192)
+LIVE13 = dict(
+    door=(ajarmap.GREEN, (40, 440, 0), (2176, 750, 270), 88),
+    residents=[
+        (IMP, 90, True, [(2260, -390)]),                   # by the south wall, between the instruments on tripods
+        (SERGEANT, 90, True, [(2660, -390)]),
+        (SERGEANT, 0, True, [(1900, -300)]),
+        (IMP, 0, True, [(1880, 560)]),                      # by the LOAD blackboard (the west wall)
+        (ZOMBIE, 0, True, [(1900, 380)]),
+        (IMP, 180, True, [(2368, 250), (2700, 0)]),         # mid-floor
+        (SERGEANT, 180, True, [(2200, 100)]),
+        (ZOMBIE, 180, True, [(2560, 350)]),
+        (DEMON, 270, True, [(1960, 800), (2780, 800)]),     # the north strip, beside the booths' block
+        (CHAINGUNNER, 180, True, [(2860, 380)]),            # the east end
+    ],
+    ambush=[
+        (DEMON, 270, 0, [(1960, 1000), (2368, 1040), (2780, 1000)]),
+        (IMP, 0, 3, [(1560, 60), (1660, 150)]),
+        (REVENANT, 0, 3, [(1700, 50)]),
+    ],
+    supplies=[(STIMPACK, (1860, 30)), (STIMPACK, (1860, 160)), (BULLETS_BOX, (1940, 96)), (BOX_OF_SHELLS, (2000, 30)),
+              (MEDIKIT, (2000, 160))],
+)
+
+
+def alive13(m, I3, piece, door):
+    """MAP13's wing alive (LIVE13)."""
+    x1, y1, x2, y2 = CORRIDOR13["east"]
+    t1, t2 = CORRIDOR13["turn"]
+    return alive(m, I3.m, piece, door, LIVE13, MOUTH13, [(x1, y1, x2, y2), (t1, MOUTH13[1], t2, y2)], "MAP13")
+
+
 def level13(wadf, xl):
     """MAP13 for the classic package: the plain level (tools/map_institute3.py, imported afresh: plain_level) and the
     wing. tools/classic.py levels(): MAP13."""
@@ -846,7 +1118,7 @@ def level13(wadf, xl):
     ajarmap.opening(m, a, b, out, 0)
     c, d = (a[0] + out[0] * OPEN, a[1] + out[1] * OPEN), (b[0] + out[0] * OPEN, b[1] + out[1] * OPEN)
     m.line(a, b, upper=T(w["wall"]), lower=T(w["wall"]), dontpegtop=True, dontpegbottom=True)
-    m.line(a, b, upper=sign_of(w["part"], a, b, out, w["wall"]), exact=True, blockmonsters=True)
+    m.line(a, b, upper=sign_of(w["part"], a, b, out, w["wall"]), exact=True)      # (open to monsters: the wing alive)
     # the corridor is lower than the look's 256 high walls: each wall of it hung from its ceiling as far down the picture
     # as puts the picture's foot (the skirting, the dado) on the floor, as MAP27's eve lays them (look27; _lay)
     lay = {"offsety": (WALL_H - CORRIDOR13["ceil"]) % WALL_H}        # (an integer: UDMF's offsety is one)
@@ -890,8 +1162,9 @@ def level13(wadf, xl):
                  f"wall; {len(piece.things) - things} things of the eve's (the notice board and bench at x {NOTICE13}, "
                  f"the fire point at x {FIRE13}, {END13} on the end wall at y {(y1 + y2) // 2}); the free way past the "
                  f"bench {min((y2 - y1) - r for _, r in reach):.0f}")
+    notes += alive13(m, I3, piece, (a, b))
     notes.append(wing_apart(m, old, [piece], (a, b)))
-    notes += [f"MAP13's wing: the doorway {a}-{b} ({hi - lo} wide, TRIALS HALL over it, shut to monsters); the corridor "
+    notes += [f"MAP13's wing: the doorway {a}-{b} ({hi - lo} wide, TRIALS HALL over it, open to monsters); the corridor "
               f"x {x1}..{x2}, y {y1}..{y2}, then south at x {t1}..{t2} to the mouth at y {p[1]}; the trials hall at + "
               f"({dx}, {dy}); the find in closet 93 (id's blue card's place): {'; '.join(found)}"]
     piece.notes += notes
@@ -925,12 +1198,84 @@ OLD_START11 = (512, 80, 90)             # the plain level's start, in the lobby
 FINDS11 = ((MEDIKIT, 1664, -1024), (BOX_OF_SHELLS, 1712, -1024))    # MAP10's: in closet 71, id's berserk's place
 for _x in SHUT11:
     assert (LOOK, "CO", _x % 64, "", "") in FACES, "MAP11's corridor's shut doors are MAP13's face (AJIU300)"
+# The wing alive (2026-12-11: "the wings alive", above). RED, which leaned in the lobby at (330, 610) facing south,
+# leans in the room of the four green columns (id's room 70) as an exhibit of the museum: in its east part, before the
+# north-east column (4448, 416), facing west toward the way in, so that it is seen from the cross hall through the
+# room's open side; off the line from the way in to the brass plate between the east columns (FOUR COLUMNS. FOUND ON
+# THE SITE.), which it would hide. RED's `lean` stays "hall" (the wing is the lobby's region). The residents: in the
+# waiting hall (the start: not deaf) three zombiemen and a sergeant, behind the lit squares with their palms (seen from
+# the start) and in the south bay (x 1920..2112, y 128..256) and the north; none within 300 of the start or on its line
+# to doorway 3 (y 480); in the museum's way (deaf) three imps and two sergeants behind the cross hall's cases and in its
+# arms, two demons in the room of the columns (its south lobe and its north-west lobe). The ambush on RED first taken
+# (MAP11 had none): three imps in the cross hall between him and the arch, then two demons on the octagon's side of the
+# arch (door 166). Supplies: a shotgun and two packs of four shells 100 west of the start, on his way (the plain
+# level's shotgun by the old start stays); a trail of eight armour bonuses from behind the start through the arch and
+# east along the cross hall: Doom's way of saying "this way too"; in the cross hall a box of bullets and two stimpacks.
+# The closet's find stays. Over the arch on the octagon's side MUSEUM (MUSEUM11), the Institute's sign as over every
+# way (gfx_institute.sign), on the octagon's wall CA as it lies there (32 into its 64 at the line's start, its foot on
+# the floor), the plate over the arch's head (104 over the octagon's floor; the wall over it 40 high): AJIQ311M, named
+# from MAP11 (no picture of SIGNS renumbered).
+START_LINE11 = ((1472, 480), (2400, 480))     # from doorway 3 to the start: no resident of the hall within 64 of it
+LIVE11 = dict(
+    door=(ajarmap.RED, (330, 610, 270), (4384, 400, 180), 70),
+    residents=[
+        (ZOMBIE, 0, False, [(1800, 900)]),                  # behind the west lit square (its palm at 1984, 808)
+        (SERGEANT, 0, False, [(2100, 620)]),                # behind the east one (its palm at 2240, 608)
+        (ZOMBIE, 90, False, [(2016, 192)]),                 # the south bay
+        (ZOMBIE, 270, False, [(2016, 1250)]),               # the north, under the shut north doors
+        (IMP, 180, True, [(3310, 620), (3640, 96), (3380, 890)]),     # behind case 1, case 2, the north arm's corner
+        (SERGEANT, 90, True, [(3330, -240)]),               # the south arm's end
+        (SERGEANT, 180, True, [(3790, 500)]),               # the east arm's north corner
+        (DEMON, 90, True, [(4180, 130)]),                   # the room of the columns: its south lobe
+        (DEMON, 270, True, [(4100, 650)]),                  # ... its north-west lobe, behind the column (4192, 672)
+    ],
+    ambush=[
+        (IMP, 0, 0, [(2950, 420), (3150, 420), (3420, 330)]),
+        (DEMON, 0, 3, [(2490, 400), (2490, 560)]),
+    ],
+    supplies=[(SHOTGUN, (2300, 480)), (SHELLS, (2300, 436)), (SHELLS, (2300, 524))]
+             + [(ARMOUR_BONUS, p) for p in ((2470, 480), (2700, 480), (2880, 440), (3060, 400), (3260, 380),
+                                            (3480, 380), (3700, 390), (3920, 390))]
+             + [(BULLETS_BOX, (2700, 360)), (STIMPACK, (3000, 520)), (STIMPACK, (3600, 480))],
+)
+MUSEUM11 = dict(words="MUSEUM", wall="CA", shift=32, w=128, head=104, at=((2560, 544), (2560, 416)), room=158,
+                name=f"AJIQ{LOOK}11M")
+SIGNS.setdefault((LOOK, MUSEUM11["wall"], MUSEUM11["words"], MUSEUM11["shift"], MUSEUM11["w"], MUSEUM11["head"]),
+                 MUSEUM11["name"])
+assert len(set(SIGNS.values())) == len(SIGNS) and len(MUSEUM11["name"]) <= 8, SIGNS
+assert len(MUSEUM11["words"]) * 6 + 5 <= MUSEUM11["w"]
+
+
+def museum11(piece):
+    """MUSEUM over door 166's arch, on the octagon's side: the arch's line (MUSEUM11["at"], its front the octagon's)
+    shows the sign over the arch instead of the wall; asserts that the wall there is what MUSEUM11 says. Returns a
+    note."""
+    s = MUSEUM11
+    hits = [i for i, l in enumerate(piece.lines) if l is not None
+            and (piece.verts[l["v1"]], piece.verts[l["v2"]]) == s["at"]]
+    assert len(hits) == 1, ("the arch's line", hits)
+    i = hits[0]
+    l = piece.lines[i]
+    assert "sideback" in l and piece.side_sector(i, 0) == s["room"], ("the arch's line faces the octagon", l)
+    sd = piece.sides[l["sidefront"]]
+    users = [j for j, k in enumerate(piece.lines) if k is not None and l["sidefront"] in (k["sidefront"], k.get("sideback"))]
+    assert users == [i], ("the arch's side is the line's own", users)
+    front, back = piece.sectors[s["room"]], piece.sectors[piece.side_sector(i, 1)]
+    head = back["heightceiling"] - front["heightfloor"]
+    assert (sd.get("texturetop"), int(sd.get("offsetx_top", 0)), head, round(math.dist(*s["at"]))) == \
+        (T(s["wall"]), s["shift"], s["head"], s["w"]), ("MUSEUM11 is not the arch", sd, head)
+    assert (front["heightceiling"] - front["heightfloor"] + int(sd.get("offsety_top", 0))) % 256 == 0, \
+        ("the octagon's wall laid with its foot on the floor", sd)
+    assert front["heightceiling"] - back["heightceiling"] >= 5 + 6 + 15, "the plate has room over the arch"
+    sd["texturetop"] = s["name"]
+    sd["offsetx_top"] = 0                     # (the picture begins `shift` into the wall's 64)
+    return (f"MAP11: MUSEUM ({s['name']}) over door 166's arch, the octagon's side (line {i}): the plate {s['head'] + 4}.."
+            f"{s['head'] + 15} over the floor, the wall over the arch {s['head']}..{front['heightceiling']}")
 
 
 def level11(wadf, xl):
     """MAP11 for the classic package: the plain level (tools/map_institute1.py, imported afresh: plain_level) and the
     wing, the level's start moved into the waiting hall. tools/classic.py levels(): MAP11."""
-    import classic as C
     w = WINGS["MAP11"]
     I1 = plain_level(("map_institute1",))
     assert I1.LOOK == LOOK, ("the wing is drawn in the Institute's look 3; MAP11 is built in", I1.LOOK)
@@ -950,7 +1295,7 @@ def level11(wadf, xl):
     ajarmap.opening(m, a, b, out, 0)
     c, d = (a[0] + out[0] * OPEN, a[1] + out[1] * OPEN), (b[0] + out[0] * OPEN, b[1] + out[1] * OPEN)
     m.line(a, b, upper=T(w["wall"]), lower=T(w["wall"]), dontpegtop=True, dontpegbottom=True)
-    m.line(a, b, upper=sign_of(w["part"], a, b, out, w["wall"]), exact=True, blockmonsters=True)
+    m.line(a, b, upper=sign_of(w["part"], a, b, out, w["wall"]), exact=True)      # (open to monsters: the wing alive)
     lay = {"offsety": (WALL_H - CORRIDOR11["ceil"]) % WALL_H}           # (the walls' foot on the floor: level13's way)
     m.line(c, d, upper=T("CO"), lower=T("CO"), dontpegtop=True, dontpegbottom=True, sideuser=lay)
     # the corridor, straight east to the hall's west doorway
@@ -999,24 +1344,254 @@ def level11(wadf, xl):
     for t in piece.things[things:]:
         assert x1 < t["x"] <= x2 and y1 <= t["y"] <= y2, ("a thing of the corridor's outside it", t)
     n_things, way = len(piece.things) - things, min((y2 - y1) - r for _, r in reach)
-    # nobody lives there: no monster or ambush of MAP11's in the corridor or the part (the part's own: part() asserts)
-    def in_wing(t):
-        return (x1 <= t["x"] <= x2 and y1 <= t["y"] <= y2) or piece.sector_at((t["x"], t["y"])) is not None
-    lodgers = [t for t in m.things if (t["type"] in C.MONSTER_TYPES or t["type"] == ajarmap.AMBUSH_T) and in_wing(t)]
-    assert not lodgers, ("monsters in the wing", lodgers)
+    # the wing alive (LIVE11): RED in the room of the columns, the residents, the ambush on RED, the supplies; no
+    # monster or ambush of the plain level's in the corridor or the part (alive() asserts); MUSEUM over the arch
+    hall = [(x, y) for kind, _, deaf, spots in LIVE11["residents"] if not deaf for x, y in spots]
+    for x, y in hall:
+        assert piece.sector_at((x, y)) == 158 and math.dist((x, y), (sx + dx, sy + dy)) >= 300 and \
+            _seg_dist((x, y), *START_LINE11) >= 64, ("a resident of the waiting hall too near the start or its way", x, y)
+    notes += alive(m, I1.m, piece, (a, b), LIVE11, (a[0], (lo + hi) / 2), [CORRIDOR11["box"]], "MAP11")
+    notes.append(museum11(piece))
     notes.append(wing_apart(m, old, [piece], (a, b)))
     notes += shut
-    notes += [f"MAP11's wing: the doorway {a}-{b} ({hi - lo} wide, WAITING HALL over it, shut to monsters; {lo - 352} "
+    notes += [f"MAP11's wing: the doorway {a}-{b} ({hi - lo} wide, WAITING HALL over it, open to monsters; {lo - 352} "
               f"of wall to frame 102, {640 - hi} to the corner); the corridor x {x1}..{x2}, y {y1}..{y2}, "
               f"{CORRIDOR11['ceil']} high, light {CORRIDOR11['light']}, shut doors (AJIU) at x "
               f"{', '.join(f'{s}..{s + 64}' for s in SHUT11)} of its north wall, {n_things} things of the eve's (the "
               f"notice board and its bench at x {NOTICE11}, the fire point at x {FIRE11}) on its south wall, {way:.0f} "
               f"of way past them; the waiting hall and the "
               f"museum's way at + ({dx}, {dy}); the start moved from {OLD_START11} to ({sx + dx}, {sy + dy}) facing "
-              f"west; the find in closet 71 (id's berserk's place): {'; '.join(found)}; no monster in the wing"]
+              f"west; the find in closet 71 (id's berserk's place): {'; '.join(found)}"]
     piece.notes += notes
     return [piece], m
 
+
+# --- the wings alive (2026-12-11): MAP17 and MAP20
+# Vadim's play note (2026-12-11): the wings "look strange: completely empty, no monsters, items; all out of the normal
+# player route (no doors, keys, secrets) ... Make them organic and natural parts of the maps." One rule for both (the
+# session's design): one of the level's own doors, which leaned in the room the wing hangs off, leans deep inside the
+# wing instead (door_moved_w: its one thing record moved); the level's monsters live in the wing, deaf (UDMF ambush) and
+# thinned on the easier skills as the level's placed monsters are (thinned_w: udmf.Map._skills over the level's things
+# with them placed after); taking the door springs an ambush there, added after the level's own ambushes (ajarmap.ambush
+# counting on from the level's: their thinning by order is as it was); supplies along the way, so that tools/budget.py's
+# figures for the classic level are not below the plain level's (budget_w); the doorway open to monsters. The wing is
+# joined to its room by an open doorway, so it is that room's place in the proof: MAP17's PUZZLE (BLUE's lean "wing")
+# and MAP20's measure do not change, nor do the plain package's maps (same_as_plain).
+ZOMBIE_W, SERGEANT_W, IMP_W, DEMON_W, SPECTRE_W = 3004, 9, 3001, 3002, 58
+CHAINGUNNER_W, KNIGHT_W, CACO_W, REVENANT_W = 65, 69, 3005, 66
+RADIUS_W = {IMP_W: 20, ZOMBIE_W: 20, SERGEANT_W: 20, CHAINGUNNER_W: 20, DEMON_W: 30, SPECTRE_W: 30, KNIGHT_W: 24,
+            CACO_W: 31, REVENANT_W: 20}
+NAME_W = {IMP_W: "imp", ZOMBIE_W: "zombieman", SERGEANT_W: "sergeant", CHAINGUNNER_W: "chaingunner", DEMON_W: "demon",
+          SPECTRE_W: "spectre", KNIGHT_W: "hell knight", CACO_W: "cacodemon", REVENANT_W: "revenant"}
+STIMPACK_W, ROCKETS_W, MEGASPHERE_W = 2011, 2046, 83     # (MEDIKIT and BOX_OF_SHELLS: above)
+SOLID_W = 20302                       # AjarEve27Solid (eve27.zs): the eve's furniture in the way, its radius args[2]
+FAR_W = 300                           # no resident within this of the wing's doorway or the part's mouth
+
+
+def door_moved_w(things, colour, old, new, angle):
+    """The level's one door thing of `colour` leaning at `old` (not hung: no frame) now leans at `new` facing `angle`.
+    `things`: a udmf.Map's things (args a tuple) or UDMF thing records (arg1, arg2). Asserted that exactly one such
+    thing was there. Returns its index."""
+    hits = []
+    for i, t in enumerate(things):
+        if t is None or t["type"] != ajarmap.DOOR_T:
+            continue
+        col, frame = (t["args"][1], t["args"][2]) if "args" in t else (t.get("arg1", 0), t.get("arg2", 0))
+        if col == colour and not frame and (t["x"], t["y"]) == tuple(old):
+            hits.append(i)
+    assert len(hits) == 1, ("the door that leant in the room", colour, old, hits)
+    t = things[hits[0]]
+    kind = type(t["x"])
+    t.update(x=kind(new[0]), y=kind(new[1]), angle=angle)
+    return hits[0]
+
+
+def thinned_w(things, added):
+    """The lowest skill each of `added` (thing dicts) is there on, thinned as the level's placed monsters are: Map._skills
+    over the level's `things` with these placed after them (each kind counted on from the level's own)."""
+    tmp = Map()
+    tmp.things = list(things) + [dict(t) for t in added]
+    return tmp._skills()[len(things):]
+
+
+def walls_w(piece):
+    """What a monster standing in the part must keep clear of: its one-sided lines, its blocking ones and those between
+    floors of different heights (a ledge, a step, the block's foot)."""
+    out = []
+    for ld in piece.lines:
+        if ld is None:
+            continue
+        a, b = piece.verts[ld["v1"]], piece.verts[ld["v2"]]
+        if "sideback" not in ld or ld.get("blocking") or ld.get("blockmonsters"):
+            out.append((a, b))
+            continue
+        f = piece.sectors[piece.sides[ld["sidefront"]]["sector"]]
+        g = piece.sectors[piece.sides[ld["sideback"]]["sector"]]
+        if f["heightfloor"] != g["heightfloor"]:
+            out.append((a, b))
+    return out
+
+
+def _meets_w(a, b, box):
+    """The segment a-b meets the box (x1, y1, x2, y2)."""
+    x1, y1, x2, y2 = box
+    t0, t1 = 0.0, 1.0
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    for p, q in ((-dx, a[0] - x1), (dx, x2 - a[0]), (-dy, a[1] - y1), (dy, y2 - a[1])):
+        if p == 0:
+            if q < 0:
+                return False
+            continue
+        t = q / p
+        if p < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
+
+
+def solids_w(piece):
+    """The part's furniture in the way (AjarEve27Solid): (x, y, radius)."""
+    return [(t["x"], t["y"], t.get("arg2") or 16) for t in piece.things if t is not None and t["type"] == SOLID_W]
+
+
+def stand_w(what, x, y, r, inside, walls, taken, margin=4):
+    """A thing of radius r at (x, y) stands free: `inside` (a test of the point) holds, no wall of `walls` meets its box
+    (grown by 1), nothing of `taken` ((x, y, radius): furniture, the door, the others placed) within r + its radius +
+    margin of it (by box, as Doom's things touch). It is then taken."""
+    assert inside((x, y)), (what, "not where it is meant to stand", x, y)
+    box = (x - r - 1, y - r - 1, x + r + 1, y + r + 1)
+    hit = [w for w in walls if _meets_w(w[0], w[1], box)]
+    assert not hit, (what, "meets a wall", x, y, r, hit)
+    near = [o for o in taken if max(abs(x - o[0]), abs(y - o[1])) < r + o[2] + margin]
+    assert not near, (what, "stands in another's place", x, y, r, near)
+    taken.append((x, y, r))
+
+
+def budget_w(things, skills):
+    """tools/budget.py's figures on "Resident" (skill 3): monsters' health, ammunition's damage, health picked up."""
+    import budget
+    r = budget.reckon(things, skills, 3)
+    return dict(hp=r["hp"], dmg=r["dmg"], heal=r["heal"], ratio=r["dmg"] / max(r["hp"], 1), cure=r["heal"] / max(r["hp"], 1))
+
+
+def by_skill_w(rows):
+    """rows: (kind, lowest skill). How many of each kind stand on skills 1, 2 and 3 (and up), as text."""
+    out = []
+    for level in (1, 2, 3):
+        n = {}
+        for kind, s in rows:
+            if s <= level:
+                n[NAME_W.get(kind, kind)] = n.get(NAME_W.get(kind, kind), 0) + 1
+        out.append(f"skill {level}{' and up' if level == 3 else ''}: {sum(n.values())} ("
+                   + ", ".join(f"{v} {k}" for k, v in sorted(n.items())) + ")")
+    return "; ".join(out)
+
+
+
+def in_poly_w(p, poly):
+    """The point p is inside the polygon (even-odd)."""
+    x, y = p
+    inside = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+def stair_w(m, floors, piece, mouth, mline, walk, opening):
+    """MAP20's stair takes walking monsters (STAIR20_RULE): a box `size` wide (a demon's, 60) centred on a grid over the
+    opening, the stair's sectors (floors: sector -> floor) and the walk within `beyond` of the mouth, crossing no wall,
+    stands over floors at most `most` apart (Doom's step and drop: a thing's box over floors further apart does not
+    move there). What a box stands over: the floor at its centre and both sides of every line it meets (as Doom's
+    P_CheckPosition). The mouth (id's 117) joins the last step to the walk (the seam: one-sided in each half until
+    tools/classic.py joins them). Returns a note."""
+    size, most, grid, beyond = STAIR20_RULE
+    h = size / 2
+    polys = m._split()
+    fl = {k: m.sectors[k]["floor"] for k in range(len(polys))}
+    region = [polys[k] for k in floors]
+    seam = {tuple(mouth[0]), tuple(mouth[1])}
+    xs = [v[0] for p in region for v in p] + [mouth[0][0], mouth[1][0]]
+    ys = [v[1] for p in region for v in p] + [mouth[0][1], mouth[1][1]]
+    big = (min(xs) - size - beyond, min(ys) - size - beyond, max(xs) + size + beyond, max(ys) + size + beyond)
+    edges = {(e, f): k for k, poly in enumerate(polys) for e, f in zip(poly, poly[1:] + poly[:1])}
+    last = STEPS20[-1][1]
+    wf = walk["heightfloor"]
+    segs = []
+    for k, poly in enumerate(polys):
+        for e, f in zip(poly, poly[1:] + poly[:1]):
+            if not _meets_w(e, f, big):
+                continue
+            other = edges.get((f, e))
+            props = m.lineprops.get(frozenset((e, f)), {})
+            if props.get("blocking") or props.get("blockmonsters"):
+                segs.append((e, f, None))
+            elif other is not None:
+                segs.append((e, f, {fl[k], fl[other]}))
+            elif {e, f} == seam:
+                segs.append((e, f, {fl[k], wf}))
+            else:
+                segs.append((e, f, None))
+    for i, ld in enumerate(piece.lines):
+        if ld is None:
+            continue
+        a, b = piece.verts[ld["v1"]], piece.verts[ld["v2"]]
+        if not _meets_w(a, b, big):
+            continue
+        f = piece.sectors[piece.sides[ld["sidefront"]]["sector"]]["heightfloor"]
+        if i == mline:
+            segs.append((a, b, {f, last}))
+        elif "sideback" in ld and not ld.get("blocking") and not ld.get("blockmonsters"):
+            segs.append((a, b, {f, piece.sectors[piece.sides[ld["sideback"]]["sector"]]["heightfloor"]}))
+        else:
+            segs.append((a, b, None))
+    walk_k = piece.side_sector(mline, 0)
+    (ax, ay), (bx, by) = mouth
+
+    def to_mouth(p):
+        dx, dy = bx - ax, by - ay
+        t = max(0, min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy)))
+        return math.dist(p, (ax + t * dx, ay + t * dy))
+
+    def floor_at(p):
+        for k in floors:
+            if in_poly_w(p, polys[k]):
+                return fl[k]
+        if piece.sector_at(p) == walk_k and to_mouth(p) <= beyond:
+            return wf
+        return None
+
+    boxes, met, worst = 0, set(), 0
+    for x in range(int(big[0]) // grid * grid, int(big[2]) + 1, grid):
+        for y in range(int(big[1]) // grid * grid, int(big[3]) + 1, grid):
+            f0 = floor_at((x, y))
+            if f0 is None:
+                continue
+            box = (x - h, y - h, x + h, y + h)
+            under = {f0}
+            wall = False
+            for a, b, fs in segs:
+                if _meets_w(a, b, box):
+                    if fs is None:
+                        wall = True
+                        break
+                    under |= fs
+            if wall:
+                continue
+            boxes += 1
+            worst = max(worst, max(under) - min(under))
+            assert max(under) - min(under) <= most, ("a box of the stair over floors too far apart", (x, y), size, sorted(under))
+            if len(under) > 1:
+                met.add(tuple(sorted(under)))
+    chain = [m.sectors[opening]["floor"]] + [f for _, f in STEPS20] + [wf]
+    pairs = {tuple(sorted(r)) for r in zip(chain, chain[1:])}
+    assert pairs <= met, ("the stair's rule sampled no box across a riser", sorted(pairs - met), sorted(met))
+    return (f"MAP20's stair takes walking monsters: {boxes} boxes {size} wide on a grid of {grid} (the opening, the "
+            f"stair, the walk to {beyond} beyond the mouth; those crossing a wall left out) stand over floors at most "
+            f"{worst} apart (Doom's limit {most}); floors met under one box: {sorted(met)}")
 
 # --- MAP17 "Made to Order" with the gallery and the canteen --------------------------------------------------------------
 # PLAN.md, "MAP17: the gallery and the canteen, as built (2026-12-11)". MAP17's plain level is finished by look17.apply
@@ -1042,6 +1617,41 @@ NEAR17 = 24                               # what stands within 96 of the wall st
 # both before steel door B lets him into the wing). MAP10's coordinates, in the canteen 24
 FINDS17 = ((MEDIKIT, -160, 1864), (BOX_OF_SHELLS, -160, 1912))
 BLOCK25 = (-96, 1792, 96, 1984)           # MAP10's: id's tall pier (sector 25), its top 240 over the canteen's floor
+# The wing alive (2026-12-11; "the wings alive" above), in the built map's coordinates. BLUE leans at block 25's south
+# foot, 56 off its face and parallel to it, its face to the canteen's south part: he sees it as he comes up from the
+# opening (mouth 46). In the plain level it leans in the dispatch wing at (1800, 650), angle 0. The PUZZLE does not
+# know where a door leans but by region: BLUE's lean is "wing", and the gallery and the canteen are the wing's.
+BLUE17_OLD = (1800, 650)
+BLUE17 = (1360, 2888, 270)
+CANTEEN17_IN = (1568, 2272)               # inside the canteen's opening: what its residents face
+# residents (deaf): (kind, x, y, angle; None: facing CANTEEN17_IN). The gallery's about half way along by the east wall
+# and its north end, facing its mouth; the canteen's among the tables, by the block and up its east side
+RESIDENTS17 = (
+    (IMP_W, 1990, 1780, 270), (IMP_W, 1990, 1860, 270), (CHAINGUNNER_W, 1900, 1900, 270),      # the gallery, half way
+    (CACO_W, 1888, 2470, 270),                                                                  # ... its north end
+    (SERGEANT_W, 1180, 2712, None), (SERGEANT_W, 1240, 3240, None),                             # the canteen: the tables
+    (IMP_W, 1370, 3240, None), (IMP_W, 1130, 2840, None), (IMP_W, 1520, 3300, None),
+    (DEMON_W, 1530, 2780, None), (DEMON_W, 1380, 2560, None),
+    (KNIGHT_W, 1490, 3040, None),                                                               # ... by the block
+)
+# the ambush on BLUE first taken (cause 10 + BLUE), after the level's own (a revenant, then a cacodemon, in the dispatch
+# wing): (kind, after, spots, angle; None: facing BLUE's place). A hell knight and two imps in the gallery's south half,
+# between him and the way back, facing north; then two spectres in the canteen behind him
+AMBUSH17 = (
+    (KNIGHT_W, 0, ((1888, 1320),), 90),
+    (IMP_W, 0, ((1790, 1480), (1986, 1480)), 90),
+    (SPECTRE_W, 2, ((1130, 3090), (1520, 3180)), None),
+)
+# supplies along the way (the find at the block's west foot stays): a box of rockets and boxes of shells in the
+# canteen, stimpacks in the gallery a third and two thirds along, what budget_w asks for besides
+SUPPLIES17 = (
+    (ROCKETS_W, 1520, 2160), (BOX_OF_SHELLS, 1120, 3160),
+    (STIMPACK_W, 1888, 1536), (STIMPACK_W, 1888, 2048),
+    # what budget_w asks for besides (ammunition x2.290 and health 0.0282 a hp, the plain level's): a box of shells by
+    # the canteen's opening in the gallery, a box of rockets up the canteen's east side, a medikit inside its opening, a
+    # stimpack further in
+    (BOX_OF_SHELLS, 1800, 2440), (ROCKETS_W, 1560, 2600), (MEDIKIT, 1620, 2330), (STIMPACK_W, 1400, 2420),
+)
 
 
 def _u(start, end):
@@ -1058,12 +1668,15 @@ class _Joined:
     a and b (each piece laid as udmf lays a wall cut there); its middle becomes the doorway's line, two-sided: its front
     the plain room's side with `upper` over the opening and the wall `wall` under it (dontpegtop, dontpegbottom, as
     ajarmap.opening's line with a name over it), its back the wing's side of its own one-sided line a-b, which goes, and
-    `flags` on it (blockmonsters). The plain level's records come first, then the new pieces of the wall, then the
-    wing's. polys: the plain level's sectors, then the wing's (wing_apart reads them)."""
+    `flags` on it (blockmonsters, if it is to be shut to them). The plain level's records come first, then the new pieces
+    of the wall, then the wing's. `things`: a function given the plain level's thing records, which may change them in
+    place (the door moved into the wing: door_moved_w). polys: the plain level's sectors, then the wing's (wing_apart
+    reads them)."""
 
-    def __init__(self, plain, wing, door, upper, wall, align, **flags):
+    def __init__(self, plain, wing, door, upper, wall, align, things=None, **flags):
         self.plain, self.wing, self.door, self.upper, self.wall, self.align, self.flags = \
             plain, wing, door, upper, wall, align, flags
+        self.things = things
         self.polys = plain.polys + wing.polys
         self.split = None                      # the plain wall's line and its ends, for the notes
         self._cache = None
@@ -1075,6 +1688,8 @@ class _Joined:
 
     def _join(self):
         pv, pl, ps, psec, pth = self.plain.parts()
+        if self.things:
+            self.things(pth)
         wv, wl, ws, wsec, wth = self.wing.parts()
         a, b = self.door
         assert a[0] == b[0] or a[1] == b[1], ("the doorway lies along an axis", a, b)
@@ -1211,10 +1826,6 @@ def level17(wadf, xl):
     # the wall it is cut into, as look17 left it: the wing's CO, laid by where it is; the sign drawn on that wall
     wall = T(w["wall"])
     sign = sign_of(w["part"], a, b, out, w["wall"])
-    own = _Joined(plain, W, (a, b), sign, wall, plain.align, blockmonsters=True)
-    own.parts()
-    A, B, _, _ = own.split
-    assert (A, B) == ((x1, y2), (x2, y2)), ("the wing's north wall is one line, west to east, as built", A, B)
     # the part, north of everything of MAP17's
     marks = len(NOTES)
     piece = part(wadf, xl, w["part"], dx, dy, number=w["number"])
@@ -1232,18 +1843,78 @@ def level17(wadf, xl):
         assert not close, ("the find clear of the canteen's things", close)
         piece.add_thing(kind, x, y)
         found.append(f"Doom's {kind} at ({x + dx}, {y + dy})")
-    # nobody lives there: no monster or ambush of MAP17's in the lead or the part (the part's own: part() asserts)
+    # none of the plain level's monsters or ambushes in the lead or the part (the part's own: part() asserts): what lives
+    # there is the wing's own, below
     def in_wing(t):
         return (lo <= t["x"] <= hi and y2 <= t["y"] <= p[1]) or piece.sector_at((t["x"], t["y"])) is not None
     lodgers = [t for t in plain.things if (t["type"] in C.MONSTER_TYPES or t["type"] == ajarmap.AMBUSH_T) and in_wing(t)]
-    assert not lodgers, ("monsters in the wing", lodgers)
+    assert not lodgers, ("the plain level's monsters in the wing", lodgers)
+    # --- the wing alive ("the wings alive" above): BLUE, the residents, the ambush on BLUE, the supplies
+    gallery, canteen = {40, 41, 103, 104, 105}, {24}
+    walls = walls_w(piece)
+    taken = solids_w(piece)
+    mouths = (((lo + hi) / 2, y2), ((p[0] + q[0]) / 2, p[1]))          # the doorway's middle, the gallery's mouth's
+    bx, by, bang = BLUE17
+    stand_w("BLUE", bx, by, 20, lambda v: piece.sector_at(v) in canteen, walls, taken, margin=32)
+    face = BLOCK25[1] + dy - by
+    assert bang == 270 and BLOCK25[0] + dx < bx < BLOCK25[2] + dx and 32 + 20 <= face <= 64, \
+        ("BLUE at block 25's south foot, parallel to it, its face to the south", BLUE17, face)
+    rows, placed = [], []
+    for kind, x, y, ang in RESIDENTS17:
+        r = RADIUS_W[kind]
+        where = gallery if y < 2560 and x >= 1728 else canteen
+        stand_w(NAME_W[kind], x, y, r, lambda v, where=where: piece.sector_at(v) in where, walls, taken)
+        assert all(math.dist((x, y), m0) > FAR_W for m0 in mouths), ("a resident by the wing's mouth", kind, x, y)
+        if ang is None:
+            ang = round(math.degrees(math.atan2(CANTEEN17_IN[1] - y, CANTEEN17_IN[0] - x))) % 360
+        placed.append(dict(x=x, y=y, type=kind, angle=ang, ambush=True))
+    for t, s in zip(placed, thinned_w(plain.things, placed)):
+        W.thing(t["x"], t["y"], t["type"], angle=t["angle"], ambush=True, skill=s)
+        rows.append((t["type"], s))
+    # the ambush, counted on from the level's own (ajarmap.ambush: W.ambushers), so theirs is thinned as it was
+    W.ambushers = plain.ambushers
+    first = plain.ambushers + 1
+    for kind, after, spots, ang in AMBUSH17:
+        for x, y in spots:
+            stand_w(f"{NAME_W[kind]} (ambush)", x, y, RADIUS_W[kind], lambda v: piece.sector_at(v) in gallery | canteen,
+                    walls, taken)
+        if ang is None:
+            ang = round(math.degrees(math.atan2(by - spots[0][1], bx - spots[0][0]))) % 360
+        ajarmap.ambush(W, 10 + ajarmap.BLUE, kind, *spots, angle=ang, after=after)
+    came = [(t["args"][1], t["skill"]) for t in W.things if t["type"] == ajarmap.AMBUSH_T]
+    for kind, x, y in SUPPLIES17:
+        assert piece.sector_at((x, y)) in gallery | canteen, ("a supply out of the wing", kind, x, y)
+        W.thing(x, y, kind)
+    # BLUE's one thing record moved (the plain level's records are otherwise as look17 left them); the doorway open to
+    # monsters
+    moved = []
+    own = _Joined(plain, W, (a, b), sign, wall, plain.align,
+                  things=lambda th: moved.append(door_moved_w(th, ajarmap.BLUE, BLUE17_OLD, (bx, by), bang)))
+    own.parts()
+    A, B, _, _ = own.split
+    assert (A, B) == ((x1, y2), (x2, y2)), ("the wing's north wall is one line, west to east, as built", A, B)
+    before, after = plain.parts()[4], own.parts()[4]
+    assert len(moved) == 1 and len(after) == len(before) + len(W.things) and \
+        [k for k in range(len(before)) if before[k] != after[k]] == moved, "the plain level's things changed but BLUE"
+    # the budget: not below the plain level's (ammunition's damage, health picked up, each against monsters' health)
+    finds = [dict(x=x + dx, y=y + dy, type=kind) for kind, x, y in FINDS17]
+    was = budget_w(plain.things, plain._skills())
+    now = budget_w(plain.things + W.things + finds, plain._skills() + W._skills() + [1] * len(finds))
+    assert now["ratio"] >= was["ratio"] and now["cure"] >= was["cure"], ("the budget", was, now)
     notes.append(wing_apart(own, old, [piece], (a, b)))
     notes += shut
     notes += [f"MAP17's wing: the doorway {a}-{b} ({hi - lo} wide, 96 high, AJTRIM, {sign} (GALLERY) over it on the wing's "
-              f"{wall}, shut to monsters; {lo - x1} of wall to the west corner, {x2 - hi} to the east); the wing's north "
+              f"{wall}, open to monsters; {lo - x1} of wall to the west corner, {x2 - hi} to the east); the wing's north "
               f"wall (line {A}-{B}) split at its jambs; the lead x {lo}..{hi}, y {c[1]}..{p[1]}, {LEAD17['ceil']} high, "
               f"light {LEAD17['light']}; the gallery and the canteen at + ({dx}, {dy}); the find at block 25's west "
-              f"foot (id's 4 shells' place): {'; '.join(found)}; no monster in the wing"]
+              f"foot (id's 4 shells' place): {'; '.join(found)}",
+              f"MAP17's wing alive: BLUE moved from {BLUE17_OLD} (angle 0, the dispatch wing) to ({bx}, {by}) angle {bang} "
+              f"(block 25's south foot); residents (deaf) {by_skill_w(rows)}; the ambush on BLUE (cause "
+              f"{10 + ajarmap.BLUE}, ambushers {first}.. after the level's {first} own) {by_skill_w(came)}; supplies "
+              + ", ".join(f"{k} at ({x}, {y})" for k, x, y in SUPPLIES17)
+              + f"; budget (skill 3) plain hp {was['hp']}, ammunition {was['dmg']} (x{was['ratio']:.3f}), heal {was['heal']} "
+              f"({was['cure']:.4f} a hp); classic hp {now['hp']}, ammunition {now['dmg']} (x{now['ratio']:.3f}), heal "
+              f"{now['heal']} ({now['cure']:.4f} a hp)"]
     piece.notes += notes
     return [piece], own
 
@@ -1257,24 +1928,61 @@ def level17(wadf, xl):
 # The place: the coal dock's music box (map_highwater._SECOND_BOX: x 2368.., y 1408..1760) stands north-east, and the
 # cistern reaches 600 east of its mouth, so the mouth's east end can be at x 1728 at most (its pool's east edge then
 # x 2328, 40 short of the box); the doorway, 32 from the pump house's west wall (x 1792..1920), is east of that: the
-# stair goes north two steps, turns west on a landing and goes north again down its last step to the mouth.
+# stair goes north one step, turns west on a landing and goes north again down its last step to the mouth.
 DOOR20 = ((1792, 768), (1920, 768))      # the doorway's mouth in the pump house's north wall (map_highwater.PH: y 768)
 AT20 = (3136, -128)                      # the cistern: MAP10's (x, y) at (x + 3136, y - 128): x 1216..2328, y 1024..2048
 OPEN20 = 32                              # the doorway's depth (the level's own openings)
 CEIL20, LIGHT20 = 232, 192               # the stair's ceiling (the look's PU walls are 192: whole at the last step);
                                          # its light between the pump house's 180 and the cistern's walk's 208
-# the stair behind the doorway, in the order walked: (polygon, floor), each 16 under the one before, the last at id's
-# 117's 40 (CISTERN_STEPS) with the mouth as its north edge and its west wall splayed out to the mouth's west end
+# the stair behind the doorway, in the order walked: (polygon, floor), the last at id's 117's 40 (CISTERN_STEPS) with
+# the mouth as its north edge and its west wall splayed out to the mouth's west end. Walking monsters take it
+# (2026-12-11; until then two steps of 16, each 32 deep, under the doorway, and a last step 48 deep at its east end: a
+# monster wider than 32 stood over three floors 32 apart, and Doom refuses a drop or a climb of more than 24 under a
+# thing's box, so none came through): one step of 24, 64 deep, so that nothing 60 wide stands on the opening (104)
+# and the landing at once; the last step takes a notch of the landing (x 1600..1728, y 960..992), so that it is 80
+# deep at the least and nothing 60 wide stands on the landing and the walk at once. The landing is an L: its south
+# part (y 864..960) whole, its east part (x 1728..1920, y 960..992) under the pipes (PIPE20). STAIR20_RULE: asserted.
 STEPS20 = (
-    (rect(1792, 800, 1920, 832), 88),
-    (rect(1792, 832, 1920, 864), 72),
-    (rect(1600, 864, 1920, 992), 56),                                    # the landing: the turn west
-    ([(1600, 992), (1576, 1080), (1728, 1040), (1728, 992)], 40),        # the last step: north to the mouth
+    (rect(1792, 800, 1920, 864), 80),
+    ([(1600, 864), (1600, 960), (1728, 960), (1728, 992), (1920, 992), (1920, 864)], 56),     # the landing: the turn west
+    ([(1600, 960), (1576, 1080), (1728, 1040), (1728, 960)], 40),        # the last step: north to the mouth
 )
+LANDING20 = 1                            # (STEPS20's landing)
+STAIR20_RULE = (60, 24, 4, 64)           # no box this wide stands over floors more than this apart (Doom's step and
+                                         # drop); sampled on a grid of this, the walk to this beyond the mouth
 SUPPLY20_NAME = "AJVSUPLY"               # the plate (gfx_highwater.make draws it with MAP20's pictures)
 SUPPLY20 = dict(kind="sign", w=128, base="AJVPH", shift=1792 % 64, words=("INSTITUTE", "SUPPLY"), head=200)
-FINDS20 = ((MEDIKIT, -1840, 1248), (BOX_OF_SHELLS, -1808, 1248))      # MAP10's: on 122, where id's megasphere lies
-FIND20_SECTOR = 122
+FINDS20 = ((MEDIKIT, -1496, 1278), (BOX_OF_SHELLS, -1456, 1278))      # MAP10's: on the walk 119 by the foot of the stair
+FIND20_SECTOR = 119                      # (until the wing was alive they lay on 122, id's megasphere's place)
+# The wing alive (2026-12-11; "the wings alive" above), the built map's coordinates. GREEN leans on the walk at the
+# pool's edge before the pool's north pier (the three piers all stand in the pool, none on the walk: the one by the
+# walk's north tip is the furthest from the mouth), 40 off the edge, facing the mouth: seen across the walk from the
+# foot of the stair. In the plain level it leans in the pump house at (2208, 384), angle 180. The measure's places are
+# the frames', never where a door leans, and the cistern has no frame: its pool stays still water with no rule.
+GREEN20_OLD = (2208, 384)
+GREEN20 = (1818, 1598, 253)              # (253: toward the mouth's middle)
+MOUTH20 = (1652, 1060)                   # the middle of the cistern's mouth (id's 117), what the residents face
+# residents (deaf): (kind, x, y): three imps on the walk along the pool's edge, two spectres standing in the pool, a
+# chaingunner at the walk's far end (its north tip); each facing the mouth
+RESIDENTS20 = (
+    (IMP_W, 1580, 1424), (IMP_W, 1700, 1504), (IMP_W, 2000, 1560),
+    (SPECTRE_W, 1500, 1700), (SPECTRE_W, 2232, 1520),          # (clear of the way across the pool to door 140)
+    (CHAINGUNNER_W, 1952, 1688),
+)
+# the ambush on GREEN first taken (cause 10 + GREEN), after the level's own (four imps and two hell knights in the pump
+# house): (kind, after, spots): two cacodemons over the pool, then two demons on the stair's landing, the way back,
+# facing the last step he comes up by
+AMBUSH20 = (
+    (CACO_W, 0, ((1460, 1620), (1850, 1740))),
+    (DEMON_W, 3, ((1720, 920), (1860, 936))),
+)
+LANDING20_UP = (1664, 1000)              # the last step, what the landing's demons face
+# supplies on the walk by the foot of the stair (the find moved there, FINDS20, and these), what budget_w asks for
+SUPPLIES20 = ((BOX_OF_SHELLS, 1720, 1150), (STIMPACK_W, 1600, 1200), (STIMPACK_W, 1760, 1150),
+              (ROCKETS_W, 1680, 1200))           # (the box of rockets: budget_w's, ammunition x1.999 the plain level's)
+# the nook a counted secret: id's megasphere's place on 122 (MAP27's AFTER has id's megasphere there), the secret on 122
+MEGA20 = (MEGASPHERE_W, -1824, 1248)     # MAP10's
+SECRET20_SECTOR = 122
 # the eve's pump-room pipes (eve27.pipe_run, as the cistern's walk has them) along the landing's north and east walls:
 # the supply main, from the wall over the stair's head to the wall by the last step; the feed's underside RUN_Z["walk"]
 # over the landing's floor, as on the walk; the water against the walls' order (from the works toward the cistern)
@@ -1338,6 +2046,7 @@ def level20(wadf, xl):
     notes.append(f"MAP20: no PUZZLE; its measure ran again on the plain map as it was made ({len(H.MEASURE)} lines, no "
                  "problem: a problem stops the build) and its records come back whole from its TEXTMAP")
     old = len(m.polys)
+    things0, skills0, records0 = copy.deepcopy(m.things), m._skills(), _Records(plain).records[4]     # (the plain level's)
     # --- the doorway: one of the level's own, in the pump house's plain north wall
     (a, b) = DOOR20
     x1, x2 = a[0], b[0]
@@ -1357,7 +2066,7 @@ def level20(wadf, xl):
     base = H.WALLS[SUPPLY20["base"]]
     assert H.PUMP["wall"] == SUPPLY20["base"] and base["z0"] - base["H"] <= head and base["z0"] >= H.PH_Z + 288, base
     H.PICS[SUPPLY20_NAME] = dict(SUPPLY20, H=base["H"], z0=base["z0"])     # (the look's hook lays it as the level's)
-    m.line(a, b, upper=SUPPLY20_NAME, exact=True, blockmonsters=True)
+    m.line(a, b, upper=SUPPLY20_NAME, exact=True)                    # (open to monsters: the wing alive)
     # --- the stair, in the Institute's pump-room look from its first step down
     dx, dy = AT20
     mA, mB = mouth("CISTERN", dx, dy)
@@ -1367,7 +2076,7 @@ def level20(wadf, xl):
         floors[m.sector(poly, floor=floor, ceil=CEIL20, light=LIGHT20, **look)] = floor
     steps = list(floors)[1:]
     chain = [H.PH_Z] + [f for _, f in STEPS20]
-    assert all(u - v == 16 for u, v in zip(chain, chain[1:])) and chain[-1] == CISTERN_STEPS[-1], ("the steps", chain)
+    assert [u - v for u, v in zip(chain, chain[1:])] == [24, 24, 16] and chain[-1] == CISTERN_STEPS[-1], ("the steps", chain)
     last = STEPS20[-1][0]
     assert any((last[i], last[(i + 1) % len(last)]) == (mA, mB) for i in range(len(last))), ("the last step's mouth", mA, mB)
     assert STEPS20[0][0][0] == (x1, py2 + OPEN20) and STEPS20[0][0][3] == (x2, py2 + OPEN20), "the first step behind the doorway"
@@ -1411,14 +2120,24 @@ def level20(wadf, xl):
     found = []
     for kind, x, y in FINDS20:
         s = piece.sector_at((x + dx, y + dy))
-        assert s == FIND20_SECTOR, ("the find on 122", x, y, s)
+        assert s == FIND20_SECTOR, ("the find on the walk", x, y, s)
         piece.add_thing(kind, x, y)
         found.append(f"Doom's {kind} at ({x + dx}, {y + dy})")
-    # --- the landing's pipes
-    land = STEPS20[2][0]
-    lx1, ly1, lx2, ly2 = land[0][0], land[0][1], land[2][0], land[2][1]
+    # the nook a counted secret: id's megasphere's place on 122, the secret on 122 (the dais's top, 48)
+    kind, x, y = MEGA20
+    top = piece.sectors[SECRET20_SECTOR]
+    assert piece.sector_at((x + dx, y + dy)) == SECRET20_SECTOR and top["heightfloor"] == 48 and not top.get("special"), \
+        ("the megasphere on the dais's top, no special there yet", top)
+    piece.add_thing(kind, x, y)
+    piece.set_sector(SECRET20_SECTOR, special=1024)
+    found.append(f"a megasphere at ({x + dx}, {y + dy}) on {SECRET20_SECTOR}, a counted secret")
+    # --- the landing's pipes, on its east part (the L's: x 1728..1920, y 960..992 and its south part's east end)
+    land = STEPS20[LANDING20][0]
+    lx1, ly1, lx2, ly2 = min(v[0] for v in land), min(v[1] for v in land), max(v[0] for v in land), max(v[1] for v in land)
     placed = dress20(piece.things)
-    assert placed and all(lx1 < x < lx2 and ly1 < y < ly2 for x, y in placed), ("the pipes on the landing", placed)
+    assert placed and all(in_poly_w((x, y), land) for x, y in placed), ("the pipes on the landing", placed)
+    # --- walking monsters take the stair (STAIR20_RULE)
+    notes.append(stair_w(m, floors, piece, (mA, mB), mline, walk, door_sector))
     # --- what the level computes does not know the wing: no sector of it in a music box (the second half's, the dock's,
     # beyond the sluice), no tag, no line special or id, no monster or ambush spot
     def bbox(pts):
@@ -1442,15 +2161,73 @@ def level20(wadf, xl):
         if all(own[0] <= v[0] <= own[2] and own[1] <= v[1] <= own[3] for v in key):
             assert not any(k in props for k in ("special", "id", "args")), ("a line special in the wing", key, props)
     wbox = bbox([v for _, bb in wing for v in (bb[:2], bb[2:])])
-    inside = [t for t in m.things if wbox[0] <= t["x"] <= wbox[2] and wbox[1] <= t["y"] <= wbox[3] and t["y"] > py2]
-    assert not inside, ("a thing of the level's in the wing", inside)
-    assert not any(t["type"] in C.MONSTER_TYPES for t in piece.things if t is not None), "a monster in the wing"
+    inside = [t for t in things0 if wbox[0] <= t["x"] <= wbox[2] and wbox[1] <= t["y"] <= wbox[3] and t["y"] > py2]
+    assert not inside, ("a thing of the plain level's in the wing", inside)
+    assert not any(t["type"] in C.MONSTER_TYPES for t in piece.things if t is not None), "a monster of the part's in the wing"
+    # --- the wing alive ("the wings alive" above): GREEN, the residents, the ambush on GREEN, the supplies; the level's
+    # own things, placed after all of its own (the plain level's things, their order and so their thinning as they were)
+    walk_s, pool_s = {119}, {127}
+    walls = walls_w(piece)
+    taken = solids_w(piece)
+    mouths = (((x1 + x2) / 2, py2), MOUTH20)
+    gx, gy, gang = GREEN20
+    stand_w("GREEN", gx, gy, 20, lambda v: piece.sector_at(v) in walk_s, walls, taken, margin=32)
+    assert gang == round(math.degrees(math.atan2(MOUTH20[1] - gy, MOUTH20[0] - gx))) % 360, ("GREEN faces the mouth", gang)
+    moved = door_moved_w(m.things, ajarmap.GREEN, GREEN20_OLD, (gx, gy), gang)
+    placed20 = []
+    for kind, x, y in RESIDENTS20:
+        where = pool_s if kind == SPECTRE_W else walk_s
+        stand_w(NAME_W[kind], x, y, RADIUS_W[kind], lambda v, where=where: piece.sector_at(v) in where, walls, taken)
+        assert all(math.dist((x, y), m0) > FAR_W for m0 in mouths), ("a resident by the wing's mouth", kind, x, y)
+        ang = round(math.degrees(math.atan2(MOUTH20[1] - y, MOUTH20[0] - x))) % 360
+        m.thing(x, y, kind, angle=ang, ambush=True)                  # (thinned by the level's own Map._skills)
+        placed20.append(len(m.things) - 1)
+    skills = m._skills()
+    rows = [(m.things[i]["type"], skills[i]) for i in placed20]
+    assert rows == list(zip([k for k, _, _ in RESIDENTS20], thinned_w(things0, [m.things[i] for i in placed20]))), \
+        ("the residents thinned otherwise than the level's placed monsters", rows)
+    first = m.ambushers + 1
+    lwalls = list(zip(land, land[1:] + land[:1]))
+    for kind, after, spots in AMBUSH20:
+        for x, y in spots:
+            if kind == DEMON_W:
+                stand_w("a demon (ambush)", x, y, RADIUS_W[kind], lambda v: in_poly_w(v, land), lwalls,
+                        [(px, py, 8) for px, py in placed] + [(o[0], o[1], o[2]) for o in taken if o[1] < 1024])
+            else:
+                stand_w(f"{NAME_W[kind]} (ambush)", x, y, RADIUS_W[kind], lambda v: piece.sector_at(v) in pool_s, walls, taken)
+        ax, ay = LANDING20_UP if kind == DEMON_W else MOUTH20
+        ang = round(math.degrees(math.atan2(ay - spots[0][1], ax - spots[0][0]))) % 360
+        ajarmap.ambush(m, 10 + ajarmap.GREEN, kind, *spots, angle=ang, after=after)
+    came = [(t["args"][1], t["skill"]) for t in m.things[len(things0):] if t["type"] == ajarmap.AMBUSH_T]
+    for kind, x, y in SUPPLIES20:
+        assert piece.sector_at((x, y)) in walk_s, ("a supply off the walk", kind, x, y)
+        m.thing(x, y, kind)
+    # the plain level's things: as they were but GREEN, their thinning as it was; the chunk's after them as they were
+    assert m._skills()[:len(things0)] == skills0, "the plain level's things thinned otherwise"
+    assert [k for k in range(len(things0)) if m.things[k] != things0[k]] == [moved], "the plain level's things changed but GREEN"
+    records = _Records(m.textmap("MAP20"))
+    after = records.records[4]
+    k = len(records0) - len(things0)
+    assert [i for i in range(len(things0)) if after[i] != records0[i]] == [moved] and after[len(after) - k:] == records0[len(things0):], \
+        "the plain level's thing records changed but GREEN's"
+    # the budget: not below the plain level's
+    finds = [dict(x=x + dx, y=y + dy, type=kind) for kind, x, y in FINDS20 + (MEGA20,)]
+    was = budget_w(things0, skills0)
+    now = budget_w(m.things + finds, m._skills() + [1] * len(finds))
+    assert now["ratio"] >= was["ratio"] and now["cure"] >= was["cure"], ("the budget", was, now)
     notes.append(wing_apart(m, old, [piece], DOOR20))
     notes.append(f"MAP20's wing: the doorway {a}-{b} (128 wide, {OPEN20} deep, the level's own; INSTITUTE SUPPLY over it "
-                 f"({SUPPLY20_NAME}), shut to monsters); the stair: {' '.join(map(str, chain))} (risers {len(risers)}), "
-                 f"two steps north, the landing x {lx1}..{lx2}, y {ly1}..{ly2} (its pipes: {len(placed)} parts), the last "
+                 f"({SUPPLY20_NAME}), open to monsters); the stair: {' '.join(map(str, chain))} (risers {len(risers)}), "
+                 f"one step north, the landing an L in x {lx1}..{lx2}, y {ly1}..{ly2} (its pipes: {len(placed)} parts), the last "
                  f"step to the mouth {mA}-{mB}; its ceiling {CEIL20}, light {LIGHT20}; the cistern at + ({dx}, {dy}), "
-                 f"its box {wbox}; no sector of the wing in a music box {boxes}; the find on 122 (id's megasphere's "
-                 f"place): {'; '.join(found)}")
+                 f"its box {wbox}; no sector of the wing in a music box {boxes}; the find on the walk and the nook's "
+                 f"secret: {'; '.join(found)}")
+    notes.append(f"MAP20's wing alive: GREEN moved from {GREEN20_OLD} (angle 180, the pump house) to ({gx}, {gy}) angle {gang} "
+                 f"(the walk at the pool's edge); residents (deaf) {by_skill_w(rows)}; the ambush on GREEN (cause "
+                 f"{10 + ajarmap.GREEN}, ambushers {first}.. after the level's {first} own) {by_skill_w(came)}; supplies "
+                 + ", ".join(f"{k} at ({x}, {y})" for k, x, y in SUPPLIES20)
+                 + f"; budget (skill 3) plain hp {was['hp']}, ammunition {was['dmg']} (x{was['ratio']:.3f}), heal {was['heal']} "
+                 f"({was['cure']:.4f} a hp); classic hp {now['hp']}, ammunition {now['dmg']} (x{now['ratio']:.3f}), heal "
+                 f"{now['heal']} ({now['cure']:.4f} a hp)")
     piece.notes += notes
-    return [piece], _Records(m.textmap("MAP20"))
+    return [piece], records

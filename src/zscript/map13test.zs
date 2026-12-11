@@ -65,7 +65,7 @@ extend class AjarHandler
 		if (AjarTrio.IsTrio(d)) p = (-352 + 64 * (d.trioIdx - 1), 684, 0);
 		else if (d.args[1] == 1) { p = (-300, 850, 0); ang = 270; }
 		else if (d.args[1] == 2) { p = (-200, 1040, 0); ang = 90; }
-		else if (d.args[1] == 3) { p = (40, 440, 0); ang = 0; }
+		else if (d.args[1] == 3) { p = (d.SpawnPoint.x, d.SpawnPoint.y, level.PointInSector(d.SpawnPoint.xy).floorplane.ZatPoint(d.SpawnPoint.xy)); ang = d.SpawnAngle; }     // where it leans as loaded: the optics hall (40, 440), or in the classic package booth A in the trials hall (map_parts.LIVE13)
 		else if (d.args[1] == 5) { p = (640, 1864, 0); ang = 270; }
 		d.SetOrigin(p, false);
 		d.angle = ang;
@@ -399,25 +399,33 @@ extend class AjarHandler
 	}
 
 	// === MODE 4: the trials hall (the classic package's MAP13 only: tools/map_parts.py level13; PLAN.md, "MAP13: the
-	// trials hall, as built"). MAP=MAP13 MODE=4 with build/ajar-classic.pk3 loaded (tools/smoke.sh does when it is there).
-	// First the views (tools/smoke_MAP13_4.cfg: a screenshot at 70 k + 35, k = 1 .. TR_VIEWS), then on foot from the
-	// level's start by real movement (the player's own forward key, at a run): through the doorway in the optics hall's
-	// east wall, along the corridor, south through the trials hall's mouth, into booth A, booth B, up the steps into the
-	// closet between them (the find: a medikit and a box of shells, picked up), and back out into the optics hall. Every
-	// monster is taken out at the start, after the check that none stands in the wing.
+	// trials hall, as built"), alive since 2026-12-11 (map_parts.LIVE13, "the wings alive"): GREEN leans in booth A, the
+	// level's monsters live on the trials hall's floor and in its north strip, taking GREEN springs an ambush there,
+	// supplies lie by the annex for the way back, the doorway is open to monsters. MAP=MAP13 MODE=4 with
+	// build/ajar-classic.pk3 loaded (tools/smoke.sh does when it is there); tools/smoke_MAP13_4.cfg: a screenshot at
+	// 70 k + 35; TIMEOUT 900.
+	// As loaded: GREEN where it leans in booth A, the residents by kind (deaf), none stuck, the ambush's spots on GREEN,
+	// the supplies and the find, the doorway's lines open to monsters and a demon walked across them both ways, no music
+	// of the wing's own, the TEAL leaf where it leans. The level's monsters are kept at load in this mode (ajar.zs
+	// WorldLoaded) for these counts and the views, and taken out before the walk. Then the views (TR_VIEWS), then on foot
+	// by the player's own forward key at a run from the level's start: through the doorway, along the corridor, south
+	// through the mouth, across the hall to booth A; GREEN taken by a real USE press; the ambush comes (counted, the
+	// optics hall's own on GREEN with it; views of it; then taken out); GREEN carried back the whole way into the optics
+	// hall and hung in frame 102 by a real USE press.
 	// The wing (MAP10's (x, y) at (x + 960, y + 384)): the doorway x 768..784, y 384..480; the corridor x 784..1568, y
-	// 360..520 (its shut doors x 1024..1088 and 1280..1344 in the north wall, the notice board and bench at x 1136 and
-	// the fire point at x 1248 on the south wall, SAFETY FIRST on the east end), its turn south x 1440..1568 to the
-	// mouth at y 192; the trials hall's own corridor x 1344..1792, y 0..192, the hall east of it; booth A x 2112..2240,
-	// booth B x 2496..2624, both y 712..832; closet 93 x 2368..2432, y 712..760.
-	const TR_VIEWS = 19;
+	// 360..520, its turn south x 1440..1568 to the mouth at y 192; the trials hall's own corridor (the west annex) x
+	// 1344..1792, y 0..192, the hall east of it (x 1792..2944, y -480..704), its north strip y 704..1120; booth A x
+	// 2112..2240, booth B x 2496..2624, both y 712..832; closet 93 x 2368..2432, y 712..760.
+	const TR_VIEWS = 16;
 	const TR_SLOT = 70;          // a view's tics: posed at TR_SLOT k, its screenshot at TR_SLOT k + 35 (the cfg)
 	const TR_RUN = 0x3200;
+	const TR_CAUSE = 13;         // the ambush on GREEN first taken: 10 + GREEN (the optics hall's and the wing's)
 	Array<double> trPathX, trPathY;
-	int trPathI, trCur, trT, trHealthWas, trShellsWas;
+	int trPathI, trCur, trT, trAmbWas;
 	bool trWalking;
 	Vector2 trGoal;
 	Actor trMedikit, trShells;
+	AjarDoor trGreen, trCarry;
 
 	bool TrSeg(int t, int n) { bool now = t >= trCur && t < trCur + n; if (now) trT = t - trCur; trCur += n; return now; }
 	int TrPiece(Vector2 p) { return level.PointInSector(p).GetUDMFInt('user_piece'); }
@@ -450,7 +458,8 @@ extend class AjarHandler
 		return a ? String.Format("(%.0f,%.0f,%.0f) facing %.0f, sector %d, piece %d", a.pos.x, a.pos.y, a.pos.z, a.angle, a.CurSector.Index(), TrPiece(a.pos.xy)) : "gone";
 	}
 	// a walk on from where he stands along `pts`, `n` tics; at its end he is to be within 24 of the last point, in the
-	// box x1 y1 x2 y2 and piece `piece` (0 MAP13's own, the corridor included; 1 the trials hall)
+	// box x1 y1 x2 y2 and piece `piece` (0 MAP13's own, the corridor included; 1 the trials hall), and, while he
+	// carries a door (trCarry), still carrying it
 	void TrWalk(Actor mo, int t, string what, string pts, int n, double x1, double y1, double x2, double y2, int piece)
 	{
 		if (!TrSeg(t, n)) return;
@@ -458,8 +467,9 @@ extend class AjarHandler
 		if (trT == n - 1)
 		{
 			Vector2 last = (trPathX[trPathX.Size() - 1], trPathY[trPathY.Size() - 1]);
-			bool ok = (mo.pos.xy - last).Length() < 24 && InBox(mo, x1, y1, x2, y2) && TrPiece(mo.pos.xy) == piece;
-			SuCheck(what, ok, TrWhere(mo));
+			bool ok = (mo.pos.xy - last).Length() < 24 && InBox(mo, x1, y1, x2, y2) && TrPiece(mo.pos.xy) == piece
+				&& (!trCarry || (carried == trCarry && trCarry.carried));
+			SuCheck(what, ok, TrWhere(mo) .. (trCarry ? String.Format("; carrying %s; said: %s", carried ? carried.Label() : "nothing", said) : ""));
 			trPathX.Clear(); trPathY.Clear(); trPathI = 0; trWalking = false; mo.vel.xy = (0, 0);
 		}
 	}
@@ -471,45 +481,90 @@ extend class AjarHandler
 		return null;
 	}
 	bool TrInWing(Vector2 p) { return p.x > 768 && (p.x >= 1296 || p.y > 192 && p.y < 520); }
+	// a demon across the doorway's line from (x0, 432) to (x1, 432) by TryMove, as a monster moves: where it ends
+	double TrDemonAcross(double x0, double x1)
+	{
+		Actor d = Actor.Spawn("Demon", (x0, 432, 0));
+		if (!d) return x0;
+		double step = x1 > x0 ? 8 : -8;
+		for (int i = 0; i < 40 && (x1 - d.pos.x) * step > 0; i++) if (!d.TryMove((d.pos.x + step, 432), true)) break;
+		double at = d.pos.x;
+		d.ClearCounters();
+		d.Destroy();
+		return at;
+	}
 
 	void SightUnseenTrials(Actor mo, int t)
 	{
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 		if (t == 1)
 		{
-			// as the level is loaded: nobody in the wing (a monster, or an ambush's spot), the doorway shut to monsters, no
-			// music of the wing's own, the find, the leaf where it leans
+			SuInfo(String.Format("skill %d (0-based; the counts below are Resident's, skill 2)", CVar.GetCVar("skill").GetInt()));
+			// GREEN in booth A, facing south into the hall
+			trGreen = SuDoor(3);
+			SuCheck("trialsGreenLeansInBoothA", trGreen && !trGreen.frame && !trGreen.carried && (trGreen.pos.xy - (2176, 750)).Length() < 1
+				&& abs(Actor.DeltaAngle(trGreen.angle, 270)) < 1 && TrPiece(trGreen.pos.xy) == 1 && trGreen.CurSector == level.PointInSector((2176, 790)),
+				SuWhere(trGreen));
+			// the residents, by kind; deaf; none stuck; nobody else in the wing
+			static const Name cls[] = { 'ZombieMan', 'ShotgunGuy', 'DoomImp', 'Demon', 'ChaingunGuy', 'Revenant' };
+			static const int want[] = { 2, 3, 4, 2, 1, 0 };
+			Array<int> cnt;
+			for (int k = 0; k < 6; k++) cnt.Push(0);
+			int n = 0, deaf = 0, stuck = 0;
 			string who = "";
-			int n = 0;
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
-			while (a = Actor(it.Next())) if ((a.bIsMonster || a is "AjarAmbush") && TrInWing(a.pos.xy)) { n++; who = who .. String.Format("%s at (%.0f,%.0f) ", a.GetClassName(), a.pos.x, a.pos.y); }
-			SuCheck("trialsNobodyInTheWing", n == 0, who);
+			while (a = Actor(it.Next()))
+			{
+				if (!a.bIsMonster || !TrInWing(a.pos.xy)) continue;
+				n++;
+				if (a.bAmbush) deaf++;
+				if (!a.TestMobjLocation()) { stuck++; who = who .. String.Format("stuck: %s at (%.0f,%.0f) ", a.GetClassName(), a.pos.x, a.pos.y); }
+				for (int k = 0; k < 6; k++) if (a.GetClassName() == cls[k]) cnt[k]++;
+			}
+			bool kinds = true;
+			for (int k = 0; k < 6; k++) { who = who .. String.Format("%s %d ", cls[k], cnt[k]); if (cnt[k] != want[k]) kinds = false; }
+			SuCheck("trialsResidents", n == 12 && deaf == 12 && stuck == 0 && kinds, String.Format("%d, deaf %d, stuck %d: %s", n, deaf, stuck, who));
+			// the ambush's spots on GREEN: six in the wing (three demons, two imps, a revenant), the optics hall's four
+			int inWing = 0, elsewhere = 0;
+			string spots = "";
+			let ai = ThinkerIterator.Create("AjarAmbush");
+			while (a = Actor(ai.Next()))
+			{
+				if (a.args[0] != TR_CAUSE) continue;
+				if (TrInWing(a.pos.xy)) { inWing++; spots = spots .. String.Format("%d at (%.0f,%.0f) ", a.args[1], a.pos.x, a.pos.y); }
+				else elsewhere++;
+			}
+			SuCheck("trialsAmbushOnGreenReady", inWing == 6 && elsewhere == 4, String.Format("%d spots in the wing, %d in the optics hall: %s", inWing, elsewhere, spots));
+			// the supplies and the find
+			trMedikit = TrItem("Medikit", 2384, 736);
+			trShells = TrItem("ShellBox", 2416, 736);
+			bool by = TrItem("Stimpack", 1860, 30) && TrItem("Stimpack", 1860, 160) && TrItem("ClipBox", 1940, 96) && TrItem("ShellBox", 2000, 30) && TrItem("Medikit", 2000, 160);
+			SuCheck("trialsSuppliesStand", by && trMedikit && trShells && TrPiece((2400, 736)) == 1 && level.PointInSector((2400, 736)).CenterFloor() == 48,
+				String.Format("by the annex %d; the find: medikit %s, shells %s", by, SuWhere(trMedikit), SuWhere(trShells)));
+			// the doorway open to monsters, both ways
 			int lines = 0, shut = 0;
 			for (int i = 0; i < level.lines.Size(); i++)
 			{
 				Line l = level.lines[i];
 				if (l.v1.p.x != 768 || l.v2.p.x != 768 || min(l.v1.p.y, l.v2.p.y) < 384 || max(l.v1.p.y, l.v2.p.y) > 480 || !l.backsector) continue;
 				lines++;
-				if (l.flags & Line.ML_BLOCKMONSTERS) shut++;
+				if (l.flags & (Line.ML_BLOCKMONSTERS | Line.ML_BLOCKING)) shut++;
 			}
-			SuCheck("trialsDoorwayShutToMonsters", lines > 0 && shut == lines, String.Format("%d lines of the doorway, %d shut to monsters", lines, shut));
+			double west = TrDemonAcross(840, 744), east = TrDemonAcross(744, 840);
+			SuCheck("trialsDoorwayOpenToMonsters", lines > 0 && shut == 0 && west < 760 && east > 800,
+				String.Format("%d lines of the doorway, %d shut to monsters; a demon from the corridor west to x %.0f, from the hall east to x %.0f", lines, shut, west, east));
 			static const double mus[] = { 776, 432, 1000, 432, 1504, 300, 1504, 96, 2400, 0, 2176, 770, 2560, 770, 2400, 736, 2400, 900 };
 			string music = "";
 			for (int k = 0; k < mus.Size(); k += 2) music = music .. level.PointInSector((mus[k], mus[k + 1])).GetUDMFString('user_music');
 			SuCheck("trialsNoMusicOfItsOwn", music == "", "level music " .. level.Music .. "; the wing's: '" .. music .. "'");
-			trMedikit = TrItem("Medikit", 2384, 736);
-			trShells = TrItem("ShellBox", 2416, 736);
-			SuCheck("trialsFindStands", trMedikit && trShells && TrPiece((2400, 736)) == 1 && level.PointInSector((2400, 736)).CenterFloor() == 48,
-				String.Format("medikit %s, shells %s", SuWhere(trMedikit), SuWhere(trShells)));
 			let lt = ThinkerIterator.Create("AjarDoor");
 			AjarDoor d;
 			bool leaf = false;
 			while (d = AjarDoor(lt.Next())) if (d.IsPair() && (d.pos.xy - (728, 520)).Length() < 1 && !d.frame) leaf = true;
 			SuCheck("trialsLeafWhereItLeans", leaf);
-			SuNoMonsters();
 		}
-		// --- the views ------------------------------------------------------------------------------------------------
+		// --- the views (the residents stand; nothing sees him) ----------------------------------------------------------
 		int k = t / TR_SLOT, at = t % TR_SLOT;
 		if (k >= 1 && k <= TR_VIEWS)
 		{
@@ -518,53 +573,88 @@ extend class AjarHandler
 			switch (k)
 			{
 			case 1: SuPose(mo, 470, 250, 31); break;                       // the doorway and TRIALS HALL from the start's side
-			case 2: SuPose(mo, 600, 300, 48); break;                       // ... from by frame 102, the TEAL leaf beside it
-			case 3: SuPose(mo, 540, 410, 5, -6); break;                    // ... straight on: the sign
-			case 4: SuPose(mo, 400, 600, 335.5); break;                    // ... from the hall's north, past the leaf
-			case 5: SuPose(mo, 776, 440, 0); break;                        // the corridor from the doorway, SAFETY FIRST at its end
-			case 6: SuPose(mo, 1504, 450, 270); break;                     // its turn: south to the mouth
-			case 7: SuPose(mo, 1504, 240, 270); break;                     // the trials hall from its mouth
-			case 8: SuPose(mo, 1400, 96, 0); break;                        // ... from its own corridor: east into the hall
-			case 9: SuPose(mo, 2360, -176, 270); break;                    // MAP27's 90: its instruments along the south wall
-			case 10: SuPose(mo, 2368, -16, 90); break;                     // MAP27's 91: booths A and B from the hall's south
-			case 11: SuPose(mo, 2176, 634, 90, -12); break;                // MAP27's 92: booth A, close
-			case 12: SuPose(mo, 2560, 634, 90, -12); break;                // MAP27's 93: booth B, close
+			case 2: SuPose(mo, 776, 440, 0); break;                        // the corridor from the doorway
+			case 3: SuPose(mo, 1400, 96, 0); break;                        // through the mouth into the annex: the hall east
+			case 4: SuPose(mo, 1850, 96, 63); break;                       // GREEN as first seen, out of the annex: booth A
+			case 5: SuPose(mo, 2176, 600, 90); break;                      // GREEN in booth A, close, the instrument behind it
+			case 6: SuPose(mo, 1800, 96, 0); break;                        // the residents: the floor from the annex's end
+			case 7: SuPose(mo, 2460, 100, 245); break;                     // ... by the south wall, between the instruments
+			case 8: SuPose(mo, 2150, 470, 180); break;                     // ... by the LOAD blackboard
+			case 9: SuPose(mo, 1960, 560, 90); break;                      // ... the north strip, west of the booths
+			case 10: SuPose(mo, 2780, 560, 90); break;                     // ... the north strip, east of the booths
+			case 11: SuPose(mo, 2500, 380, 0); break;                      // ... the chaingunner at the east end
+			case 12: SuPose(mo, 1700, 96, 0, 12); break;                   // the supplies by the annex's end, for the way back
 			case 13: SuPose(mo, 2400, 818, 270, 15); break;                // closet 93 from the steps: the find
-			case 14: SuPose(mo, 2644, 252, 0); break;                      // the east wall: the gate's row and the burst wall, plain
+			case 14: SuPose(mo, 2368, -16, 90); break;                     // MAP27's 91: booths A and B from the hall's south
 			case 15: SuPose(mo, 1400, 440, 180); break;                    // back along the corridor into the optics hall
-			case 16: SuPose(mo, 900, 440, 180); break;                     // ... from near the doorway, its head and jambs
-			case 17: SuPose(mo, 1056, 376, 90); break;                     // the first shut door, straight on
-			case 18: SuPose(mo, 1230, 400, 55); break;                     // the second, from the west along the wall
-			case 19: SuPose(mo, 1136, 496, 270, 8); break;                 // the notice board with its bench, the fire point beyond
+			case 16: SuPose(mo, 1056, 376, 90); break;                     // the corridor's first shut door
 			}
 			return;
 		}
-		// --- on foot -------------------------------------------------------------------------------------------------
+		// --- on foot, from the start, to GREEN and back with it -------------------------------------------------------
 		trCur = TR_SLOT * (TR_VIEWS + 1);
-		if (TrSeg(t, 1)) { SuPose(mo, 528, 112, 90); mo.A_SetHealth(100); SuInfo("the walk from the start: " .. TrWhere(mo)); }
-		TrWalk(mo, t, "trialsThroughTheDoorway", "700,150;700,432;800,432", 140, 784, 360, 1568, 520, 0);
-		TrWalk(mo, t, "trialsCorridorToTheMouth", "1504,432;1504,160", 150, 1344, 0, 1792, 192, 1);
-		TrWalk(mo, t, "trialsIntoBoothA", "1504,96;1880,96;2176,600;2176,770", 200, 2112, 712, 2240, 832, 1);
-		TrWalk(mo, t, "trialsIntoBoothB", "2176,600;2560,600;2560,770", 160, 2496, 712, 2624, 832, 1);
-		if (TrSeg(t, 1)) { mo.A_SetHealth(20); trHealthWas = mo.health; trShellsWas = mo.CountInv("Shell"); }
-		TrWalk(mo, t, "trialsUpIntoTheCloset", "2560,600;2816,600;2816,952;2334,952;2334,880;2334,848;2334,802;2400,802;2400,736", 300,
-			2368, 712, 2432, 760, 1);
-		if (TrSeg(t, 1))
-		{
-			bool gone = (!trMedikit || trMedikit.bNoSector || trMedikit.bInvisible) && (!trShells || trShells.bNoSector || trShells.bInvisible);
-			SuCheck("trialsFindPickedUp", gone && mo.health >= trHealthWas + 25 && mo.CountInv("Shell") >= trShellsWas + 20 && mo.pos.z == 48,
-				String.Format("health %d (was %d), shells %d (was %d), z %.0f", mo.health, trHealthWas, mo.CountInv("Shell"), trShellsWas, mo.pos.z));
-		}
-		TrWalk(mo, t, "trialsBackIntoTheOpticsHall", "2400,802;2334,802;2334,952;1944,952;1880,96;1504,96;1504,432;760,432;700,432", 420,
-			0, 0, 768, 640, 0);
 		if (TrSeg(t, 1))
 		{
 			int n = 0;
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
-			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) n++;
-			SuCheck("trialsNobodyCameIn", n == 0, String.Format("%d monsters alive", n));
+			while (a = Actor(it.Next())) if (a.bIsMonster) { a.ClearCounters(); a.Destroy(); n++; }
+			SuInfo(String.Format("%d monsters taken out before the walk", n));
+			SuPose(mo, 528, 112, 90);
+			mo.A_SetHealth(100);
+			SuInfo("the walk from the start: " .. TrWhere(mo));
+		}
+		TrWalk(mo, t, "trialsThroughTheDoorway", "700,150;700,432;800,432", 140, 784, 360, 1568, 520, 0);
+		TrWalk(mo, t, "trialsCorridorToTheMouth", "1504,432;1504,160", 150, 1344, 0, 1792, 192, 1);
+		TrWalk(mo, t, "trialsToBoothA", "1504,96;1880,96;2176,560;2176,680", 200, 2100, 600, 2250, 712, 1);
+		TrSeg(t, (TR_SLOT - trCur % TR_SLOT) % TR_SLOT);                  // (to a view's slot: the ambush's views below)
+		if (TrSeg(t, 1))
+		{
+			trAmbWas = ambushShown[TR_CAUSE] + ambushHid[TR_CAUSE];
+			keepAmbushers = true;
+			SuPose(mo, 2176, 680, 90);
+			SuPressUse(mo);
+			SuInfo(String.Format("trials view %d (slot): GREEN taken by USE at %s", t / TR_SLOT, TrWhere(mo)));
+		}
+		if (TrSeg(t, 1)) { SuCheck("trialsGreenTakenByUse", carried == trGreen && trGreen.carried, "said: " .. said); trCarry = trGreen; }
+		if (TrSeg(t, 3 * TR_SLOT - 1))
+		{
+			if (trT == TR_SLOT - 2) { SuPose(mo, 2560, 960, 180); SuInfo(String.Format("trials view %d (slot): the first wave, the north strip west", t / TR_SLOT + 1)); }
+			if (trT == 2 * TR_SLOT - 2) { SuPose(mo, 1950, 96, 180); SuInfo(String.Format("trials view %d (slot): the second wave, west into the annex", t / TR_SLOT + 1)); }
+			if (trT == 3 * TR_SLOT - 2)
+			{
+				int came = ambushShown[TR_CAUSE] + ambushHid[TR_CAUSE] - trAmbWas, inWing = 0, demons = 0, imps = 0, revs = 0, hall = 0;
+				let ai = ThinkerIterator.Create("AjarAmbush");
+				Actor a;
+				while (a = Actor(ai.Next())) if (a.args[0] == TR_CAUSE) inWing++;
+				let it = ThinkerIterator.Create("Actor");
+				while (a = Actor(it.Next()))
+				{
+					if (!a.bIsMonster || a.health <= 0) continue;
+					if (!TrInWing(a.pos.xy)) { hall++; continue; }
+					if (a is "Demon") demons++; else if (a is "DoomImp") imps++; else if (a is "Revenant") revs++;
+				}
+				SuCheck("trialsAmbushCame", came == 10 && inWing == 0 && demons == 3 && imps + revs >= 3,
+					String.Format("%d came (of cause %d: the wing's six, the optics hall's four), %d spots left; alive in the wing %d demons, %d imps, %d revenants; elsewhere %d",
+					came, TR_CAUSE, inWing, demons, imps, revs, hall));
+				keepAmbushers = false;
+				int n = 0;
+				it = ThinkerIterator.Create("Actor");
+				while (a = Actor(it.Next())) if (a.bIsMonster) { a.ClearCounters(); a.Destroy(); n++; }
+				SuInfo(String.Format("%d monsters taken out after the ambush", n));
+				SuPose(mo, 2176, 680, 270);
+			}
+		}
+		TrWalk(mo, t, "trialsGreenAcrossTheHall", "2176,560;1880,96;1504,96", 200, 1344, 0, 1792, 192, 1);
+		TrWalk(mo, t, "trialsGreenUpTheCorridor", "1504,160;1504,432;800,432", 160, 784, 360, 1568, 520, 0);
+		TrWalk(mo, t, "trialsGreenIntoTheOpticsHall", "700,432;704,320", 60, 0, 0, 768, 640, 0);
+		if (TrSeg(t, 1)) { trCarry = null; SuUseAt(mo, 102); }
+		if (TrSeg(t, 1))
+		{
+			AjarFrame f = FindFrame(102);
+			SuCheck("trialsGreenHungIn102", !carried && f && f.door == trGreen, String.Format("%s; said: %s", TrWhere(mo), said));
 			Console.Printf("AJARTEST trialsDone=1 checks=%d failed=%d", checkCount, checkFails);
+			CVar.FindCVar("ajar_done").SetInt(1);
 		}
 		TrDrive(mo);
 	}

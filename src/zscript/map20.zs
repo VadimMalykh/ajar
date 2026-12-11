@@ -390,7 +390,8 @@ class HighWaterTest : EventHandler
 			lastPc = -1;
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			if (mode == 13) CisternAtLoad();                                       // (before the monsters go)
-			if (mode != 5) ClearOut(mode == 10, mode == 11 || mode == 4);
+			if (mode == 13) CiClearOutside();                                      // (the wing's residents stay)
+			else if (mode != 5) ClearOut(mode == 10, mode == 11 || mode == 4);
 			if (mode == 10) FindLodgers();
 			if (mode == 11) FindTenants();
 			companyAtStart = CompanyLeft();
@@ -450,7 +451,7 @@ class HighWaterTest : EventHandler
 			bool bySecret11 = exiting11 && InSecretNightOrFrame(lastPos.xy) && h && h.secretOutBuilt && !h.wayOutBuilt;
 			Check("exitBySecretWayOutAfterTheCell", bySecret11 && e.NextMap ~== level.NextSecretMap,
 				String.Format("last seen at %s; next map %s (secretnext %s)", PStr(lastPos), e.NextMap, level.NextSecretMap));
-			Check("secretsTwoOfThree", level.found_secrets == 2 && level.total_secrets == 3, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			Check("secretsTwoOfThree", level.found_secrets == 2 && level.total_secrets == Secrets(), String.Format("%d of %d", level.found_secrets, level.total_secrets));
 			finished = false;
 			Summary();
 			return;
@@ -472,7 +473,7 @@ class HighWaterTest : EventHandler
 		Check("exitBySecretWayOut", bySecret && e.NextMap ~== level.NextSecretMap,
 			String.Format("last seen at %s; next map %s (secretnext %s, next %s)", PStr(lastPos), e.NextMap, level.NextSecretMap, level.NextMap));
 		Check("copyKeptAtTheBathsLevelEveryTic", maxDev < 1e-9, String.Format("the most it was off: %.9f", maxDev));
-		Check("secretFound", level.found_secrets == 1 && level.total_secrets == 3, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+		Check("secretFound", level.found_secrets == 1 && level.total_secrets == Secrets(), String.Format("%d of %d", level.found_secrets, level.total_secrets));
 		finished = false;
 		Summary();
 	}
@@ -1837,7 +1838,7 @@ class HighWaterTest : EventHandler
 			Check("copyOffTheMap", mk && mk.args[2] && !mk.revealed && hidden > 50, String.Format("%d lines of the copy not drawn", hidden));
 			Check("copyFollowsTheBath", cb && cb.follow == sb && cb.w == sb.w && cb.floorZ == sb.floorZ,
 				cb ? String.Format("copy %.2f (floor %.1f), bath %.2f (floor %.1f)", cb.w, cb.floorZ, sb.w, sb.floorZ) : "no copy basin");
-			Check("threeSecrets", level.total_secrets == 3, String.Format("%d (the copy's passage, the dock's alcove, the cell under the deep end)", level.total_secrets));
+			Check("threeSecrets", level.total_secrets == Secrets(), String.Format("%d (the copy's passage, the dock's alcove, the cell under the deep end)", level.total_secrets));
 			// the secret way out is built by the player: no line ends the level at load; the secret night room's mouths
 			// are the frames' USE lines, and its lines are not on the automap (not seen)
 			int exits = 0, smouths = 0, mapped = 0;
@@ -2033,7 +2034,7 @@ class HighWaterTest : EventHandler
 		{
 			if (!Toward(mo, (SN_RUNNER, SN_Y + 64)) && opT < 280) return;
 			Keys();
-			Check("secretFoundOnTheWay", level.found_secrets == 1 && level.total_secrets == 3, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			Check("secretFoundOnTheWay", level.found_secrets == 1 && level.total_secrets == Secrets(), String.Format("%d of %d", level.found_secrets, level.total_secrets));
 			let rm = Marker(true);
 			Check("secretNightRoomOnTheMapOnceEntered", rm && rm.revealed && SecretRoomOnTheMap() > 0, String.Format("%d of its lines drawn", SecretRoomOnTheMap()));
 			Check("inTheSecretNightRoomWithTheLeaf", InSecretNight(mo.pos.xy) && h.carried == tealA,
@@ -2313,7 +2314,7 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			let pd = PD(PD_CELL);
-			Check("threeSecrets", level.total_secrets == 3, String.Format("%d", level.total_secrets));
+			Check("threeSecrets", level.total_secrets == Secrets(), String.Format("%d", level.total_secrets));
 			Sector cs = level.PointInSector(((CELL_X1 + CELL_X2) / 2, (CELL_Y1 + CELL_Y2) / 2));
 			Check("cellIsTheThirdSecret", cs && (cs.flags & Sector.SECF_SECRET) && abs(cs.floorplane.ZatPoint(cs.centerspot) - SB_PIT) < 0.01
 				&& InCellDoor((CELL_DOOR_X, CELL_DOOR_Y)),
@@ -2413,7 +2414,7 @@ class HighWaterTest : EventHandler
 		if (Op() && Stand(mo, 40)) Next();
 		if (Op() && ToSecretNight(mo))
 		{
-			Check("secretOneOfThree", level.found_secrets == 1 && level.total_secrets == 3 && InSecretNight(mo.pos.xy) && h.carried == tealB,
+			Check("secretOneOfThree", level.found_secrets == 1 && level.total_secrets == Secrets() && InSecretNight(mo.pos.xy) && h.carried == tealB,
 				String.Format("%d of %d; %s carrying %s", level.found_secrets, level.total_secrets, PStr(mo.pos), Carrying()));
 			Next();
 		}
@@ -2517,7 +2518,7 @@ class HighWaterTest : EventHandler
 			let it = ThinkerIterator.Create("Megasphere");
 			Inventory a;
 			while (a = Inventory(it.Next())) if (InCell(a.pos.xy) && !a.Owner) megas++;
-			Check("inTheCellSecretTwoOfThree", InCell(mo.pos.xy) && level.found_secrets == 2 && level.total_secrets == 3, String.Format("%s; %d of %d", PStr(mo.pos), level.found_secrets, level.total_secrets));
+			Check("inTheCellSecretTwoOfThree", InCell(mo.pos.xy) && level.found_secrets == 2 && level.total_secrets == Secrets(), String.Format("%s; %d of %d", PStr(mo.pos), level.found_secrets, level.total_secrets));
 			Check("cellOnTheMapOnceEntered", cm && cm.revealed);
 			Check("megasphereTaken", megas == 0 && mo.health >= 200 && mo.CountInv("BasicArmor") >= 200, String.Format("health %d, armour %d, megaspheres left %d", mo.health, mo.CountInv("BasicArmor"), megas));
 			Next();
@@ -2693,7 +2694,7 @@ class HighWaterTest : EventHandler
 		{
 			if (!Toward(mo, (-808, -2144), WALKKEY, 0, 8) && opT < 280) return;
 			Keys();
-			Check("raceSecretWithoutTheNightRoom", InCell(mo.pos.xy) && level.found_secrets == 1 && level.total_secrets == 3,
+			Check("raceSecretWithoutTheNightRoom", InCell(mo.pos.xy) && level.found_secrets == 1 && level.total_secrets == Secrets(),
 				String.Format("%s; %d of %d (the copy's passage not walked)", PStr(mo.pos), level.found_secrets, level.total_secrets));
 			Next();
 		}
@@ -3037,7 +3038,7 @@ class HighWaterTest : EventHandler
 			Check("noBuoyInQ", !BuoyOf(TQ) && wh.buoys.Size() == 6, String.Format("%d buoys", wh.buoys.Size()));
 			let al = SectorOf(ALCOVE_TAG);
 			double alz = al ? al.floorplane.ZatPoint(al.centerspot) : -1;
-			Check("alcoveSecret", al && (al.flags & Sector.SECF_SECRET) != 0 && abs(alz - ALCOVE_Z) < 0.01 && level.total_secrets == 3,
+			Check("alcoveSecret", al && (al.flags & Sector.SECF_SECRET) != 0 && abs(alz - ALCOVE_Z) < 0.01 && level.total_secrets == Secrets(),
 				String.Format("floor %.1f, secret %d, %d secrets in the level", alz, al ? (al.flags & Sector.SECF_SECRET) != 0 : -1, level.total_secrets));
 			let s1 = Spot(FRONT + 151), s2 = Spot(FRONT + 152);
 			Check("dockFrames", F(151) && F(152) && s1 && s2 && abs(FloorAt(s1.pos.xy) + 32) < 0.01 && abs(FloorAt(s2.pos.xy) + 32) < 0.01
@@ -3146,7 +3147,7 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			if (opT < 12) return;
-			Check("inTheAlcove", abs(mo.pos.z - ALCOVE_Z) < 0.5 && mo.pos.y > 1632 && level.found_secrets == 1 && level.total_secrets == 3,
+			Check("inTheAlcove", abs(mo.pos.z - ALCOVE_Z) < 0.5 && mo.pos.y > 1632 && level.found_secrets == 1 && level.total_secrets == Secrets(),
 				String.Format("%s; secrets %d of %d", Who(mo), level.found_secrets, level.total_secrets));
 			Next();
 		}
@@ -3593,26 +3594,46 @@ class HighWaterTest : EventHandler
 	}
 
 	// === MODE 13: the cistern (the classic package's MAP20 only: tools/map_parts.py level20; PLAN.md, "MAP20: the cistern,
-	// as built"). MAP=MAP20 MODE=13 with build/ajar-classic.pk3 loaded (tools/smoke.sh does when it is there), monsters
-	// on: at load, before they are taken out (CisternAtLoad), nobody in the wing (a monster or an ambush's spot), the
-	// doorway's lines shut to monsters, the find on 122. Then, once the music by place is set up, every place of the wing
-	// is in none of its boxes, as the pump house is. The views (tools/smoke_MAP20_13.cfg: a screenshot at 78 + 80 n, as
-	// MODE=4's), then on foot from the pump house by the player's own forward key at a run: through the doorway, down the
-	// stair, through the mouth, along the walk, across the pool, through door 140 into the channel, along it to the nook,
-	// up 121 and 122 to the find (picked up), and back the whole way up into the pump house; the music the same at the end
-	// of every leg (the slow piece, no change, the place the first half's).
-	// The wing (MAP10's (x, y) at (x + 3136, y - 128)): the doorway x 1792..1920, y 768..800; the steps 88 and 72 north to
-	// y 864; the landing (56) x 1600..1920, y 864..992; the last step (40) x 1600..1728 north to the mouth (1576, 1080)-
-	// (1728, 1040); the walk 119, the pool 127, door 140 x 1600..1664, y 1880..1896, the channel 139, the nook 120 x
+	// as built"), alive since 2026-12-11 (map_parts, "the wings alive"): GREEN leans on the walk at the pool's edge, the
+	// level's monsters live there (deaf), GREEN first taken springs an ambush there, supplies lie by the foot of the stair,
+	// the nook is a counted secret (id's megasphere on 122), the doorway is open to monsters. MAP=MAP20 MODE=13 with
+	// build/ajar-classic.pk3 loaded (tools/smoke.sh does when it is there; tools/smoke_MAP20_13.cfg quits once it is
+	// through; a screenshot at each of the script's shots, by the level's time, each named in the log: "AJARTEST info
+	// t=.. shot n at maptime ..: ..."). At load (CisternAtLoad): GREEN at its place on the walk and nowhere else, the residents by kind
+	// for the skill, deaf, free to move, none on the stair or by the doorway or the mouth; the ambush's spots on GREEN in
+	// the wing; the supplies, the megasphere on 122, the secret on 122 and four in the level; the doorway's lines open to
+	// monsters. Everything of the level's outside the wing then taken out (the ambushes' spots stay). Once the music by
+	// place is set up, every place of the wing in none of its boxes, as the pump house. The views (the doorway from the
+	// pump house, the stair, GREEN as first seen from the foot of the stair, the residents, the megasphere on the dais,
+	// the supplies, back). Then on foot from the pump house by the player's own forward key at a run: through the
+	// doorway, down the stair, through the mouth, the supplies picked up, across the pool through door 140 into the
+	// channel, along it to the nook, up 121 and 122 to the megasphere (picked up, the secret credited), back across the
+	// pool to the walk, round to GREEN; GREEN taken by a real press of USE; the ambush comes (kept, as in play, for its
+	// views: the cacodemons over the pool, the demons on the landing) and all of it counted; every monster taken out;
+	// GREEN carried back on foot up the stair into the pump house; hung in 111 in the cooling hall (posed there) by a
+	// real press. The music the same at the end of every leg (the slow piece, no change, the place the first half's).
+	// The ambush's two demons on the landing come down onto the walk. Last, an imp and then a demon set on him in the pump
+	// house by the doorway come on foot down the stair onto the walk (CiSetOn).
+	// The wing (MAP10's (x, y) at (x + 3136, y - 128)): the doorway x 1792..1920, y 768..800; the step 80 north to y 864;
+	// the landing (56) an L, x 1600..1920, y 864..960 and x 1728..1920, y 960..992; the last step (40) x 1600..1728 from
+	// y 960 north to the mouth (1576, 1080)-(1728, 1040); the walk 119, the pool 127, door 140 x 1600..1664, y 1880..1896, the channel 139, the nook 120 x
 	// 1216..1408, y 1024..1216 with 121 and 122 (x 1280..1344, y 1088..1152, floor 48) in it.
-	const CI_VIEWS = 12;
+	const CI_GREEN_X = 1818;     // map_parts.GREEN20
+	const CI_GREEN_Y = 1598;
+	const CI_GREEN_A = 253;
 	Array<double> ciX, ciY;
-	int ciI, ciCur, ciT, ciHealthWas, ciShellsWas;
+	int ciI, ciCur, ciT, ciHealthWas, ciShellsWas, ciRocketsWas, ciShots, ciAmbushAt, ciTakenAt;
 	bool ciWalking, ciPlaces;
 	Vector2 ciGoal;
-	Actor ciMedikit, ciShells;
+	Actor ciMega, ciDemon;
+	AjarDoor ciGreen;
+	int ciLure, ciLureAt, ciLandingAt;
+	string ciLureLog;
+	Array<Actor> ciWalked;
 	HighWaterMusic ciHm;
 
+	// the secrets the level counts: three, and the nook's in the classic package's (the cistern's 122 there)
+	int Secrets() { return CiPiece((1312, 1120)) == 1 ? 4 : 3; }
 	bool CiInWing(Vector2 p) { return p.y > 768 && p.y < 2060 && p.x > 1200 && p.x < 2340; }
 	int CiPiece(Vector2 p) { return level.PointInSector(p).GetUDMFInt('user_piece'); }
 	string CiWhere(Actor a)
@@ -3626,28 +3647,109 @@ class HighWaterTest : EventHandler
 		while (a = Actor(it.Next())) if ((a.pos.xy - (x, y)).Length() < 1) return a;
 		return null;
 	}
+	bool CiGone(Actor a) { return !a || a.bNoSector || a.bInvisible; }
+	int CiCame() { return h.ambushShown[13] + h.ambushHid[13]; }
+	void CiShot(string what)
+	{
+		ciShots++;
+		Info(String.Format("shot %d at maptime %d: %s", ciShots, level.maptime, what));
+	}
+	void CiPress(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.buttons = BT_USE;
+		pp.CheckUse();
+		pp.player.cmd.buttons = 0;
+	}
 	void CisternAtLoad()
 	{
+		int sk = G_SkillPropertyInt(SKILLP_ACSReturn);
+		// GREEN: at its place on the walk, leaning, and no other GREEN
+		ciGreen = Green();
+		int greens = 0;
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next())) if (d.args[1] == 3) greens++;
+		Check("cisternGreenLeansOnTheWalk", greens == 1 && ciGreen && !ciGreen.frame && (ciGreen.pos.xy - (CI_GREEN_X, CI_GREEN_Y)).Length() < 0.5
+			&& abs(ciGreen.angle - CI_GREEN_A) < 0.5 && CiPiece(ciGreen.pos.xy) == 1 && ciGreen.CurSector.CenterFloor() == 16,
+			String.Format("%d GREEN; %s", greens, CiWhere(ciGreen)));
+		// the residents: by kind, deaf, free, none on the stair or by the doorway or the mouth
+		static const string kinds[] = { "DoomImp", "Spectre", "ChaingunGuy" };
+		static const int want0[] = { 2, 1, 1 };          // skill 1 (map_parts: thinned by the level's own Map._skills)
+		static const int want1[] = { 3, 2, 1 };          // skill 2
+		static const int want2[] = { 3, 2, 1 };          // skill 3 and up
+		Array<int> got;
+		for (int i = 0; i < 3; i++) got.Push(0);
+		int n = 0, deaf = 0, free = 0, near = 0, other = 0, amb = 0, stair = 0;
 		string who = "";
-		int n = 0;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(it.Next()))
-			if ((a.bIsMonster || a is "AjarAmbush") && CiInWing(a.pos.xy)) { n++; who = who .. String.Format("%s at (%.0f,%.0f) ", a.GetClassName(), a.pos.x, a.pos.y); }
-		Check("cisternNobodyInTheWing", n == 0, who);
+		{
+			if (a is "AjarAmbush" && a.args[0] == 13 && CiInWing(a.pos.xy)) amb++;
+			if (!a.bIsMonster || !CiInWing(a.pos.xy)) continue;
+			n++;
+			int k = -1;
+			string cn = String.Format("%s", a.GetClassName());
+			for (int i = 0; i < 3; i++) if (cn ~== kinds[i]) k = i;
+			if (k < 0) other++; else got[k]++;
+			if (a.bAmbush) deaf++;
+			if (a.TestMobjLocation()) free++;
+			if (CiPiece(a.pos.xy) != 1) stair++;
+			if ((a.pos.xy - (1856, 768)).Length() <= 300 || (a.pos.xy - (1652, 1060)).Length() <= 300) near++;
+			who = who .. String.Format("%s (%.0f,%.0f,%.0f) ", cn, a.pos.x, a.pos.y, a.pos.z);
+		}
+		bool kindsOk = other == 0;
+		string counts = "";
+		for (int i = 0; i < 3; i++)
+		{
+			int w = sk <= 0 ? want0[i] : sk == 1 ? want1[i] : want2[i];
+			if (got[i] != w) kindsOk = false;
+			counts = counts .. String.Format("%s %d (want %d) ", kinds[i], got[i], w);
+		}
+		Check("cisternResidentsByKind", kindsOk && n > 0, String.Format("skill %d: %d residents: %s; %s", sk + 1, n, counts, who));
+		Check("cisternResidentsDeafAndFree", deaf == n && free == n && near == 0 && stair == 0,
+			String.Format("%d deaf, %d free to move, %d on the stair, %d within 300 of the doorway or the mouth", deaf, free, stair, near));
+		int wantAmb = sk <= 0 ? 2 : sk == 1 ? 3 : 4;
+		Check("cisternAmbushOnGreen", amb == wantAmb, String.Format("%d spots of cause 13 in the wing (want %d)", amb, wantAmb));
+		// the doorway open to monsters
 		int lines = 0, shut = 0;
 		for (int i = 0; i < level.lines.Size(); i++)
 		{
 			Line l = level.lines[i];
 			if (l.v1.p.y != 768 || l.v2.p.y != 768 || min(l.v1.p.x, l.v2.p.x) < 1792 || max(l.v1.p.x, l.v2.p.x) > 1920 || !l.backsector) continue;
 			lines++;
-			if (l.flags & Line.ML_BLOCKMONSTERS) shut++;
+			if (l.flags & (Line.ML_BLOCKMONSTERS | Line.ML_BLOCKING)) shut++;
 		}
-		Check("cisternDoorwayShutToMonsters", lines > 0 && shut == lines, String.Format("%d lines of the doorway, %d shut to monsters", lines, shut));
-		ciMedikit = CiItem("Medikit", 1296, 1120);
-		ciShells = CiItem("ShellBox", 1328, 1120);
-		Check("cisternFindStands", ciMedikit && ciShells && CiPiece((1312, 1120)) == 1 && level.PointInSector((1312, 1120)).CenterFloor() == 48,
-			String.Format("medikit %s, shells %s", CiWhere(ciMedikit), CiWhere(ciShells)));
+		Check("cisternDoorwayOpenToMonsters", lines > 0 && shut == 0, String.Format("%d lines of the doorway, %d shut to monsters", lines, shut));
+		// the supplies by the foot of the stair (map_parts: FINDS20, SUPPLIES20), the megasphere and the secret on 122
+		static const string sc[] = { "Medikit", "ShellBox", "ShellBox", "Stimpack", "Stimpack", "RocketBox" };
+		static const double sx[] = { 1640, 1680, 1720, 1600, 1760, 1680 };
+		static const double sy[] = { 1150, 1150, 1150, 1200, 1150, 1200 };
+		string miss = "";
+		for (int i = 0; i < 6; i++) if (!CiItem(sc[i], sx[i], sy[i]) || CiPiece((sx[i], sy[i])) != 1) miss = miss .. String.Format("%s (%.0f,%.0f) ", sc[i], sx[i], sy[i]);
+		Check("cisternSuppliesLie", miss == "", "missing: " .. miss);
+		ciMega = CiItem("Megasphere", 1312, 1120);
+		Sector s122 = level.PointInSector((1312, 1120));
+		Check("cisternMegasphereOnTheDaisASecret", ciMega && CiPiece((1312, 1120)) == 1 && s122.CenterFloor() == 48 && (s122.flags & Sector.SECF_SECRET)
+			&& level.total_secrets == 4 && Secrets() == 4,
+			String.Format("megasphere %s; 122's floor %.0f, secret %d; secrets in the level %d", CiWhere(ciMega), s122.CenterFloor(),
+			(s122.flags & Sector.SECF_SECRET) != 0, level.total_secrets));
+		Info(String.Format("the level's counts as loaded: monsters %d, items %d, secrets %d", level.total_monsters, level.total_items, level.total_secrets));
+	}
+	// everything of the level's outside the wing out (the ambushes' spots stay)
+	void CiClearOutside()
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && !CiInWing(a.pos.xy)) { a.ClearCounters(); a.Destroy(); }
+		it = ThinkerIterator.Create("AjarAmbush");
+		while (a = Actor(it.Next()))
+		{
+			if (a.args[0] != 13) continue;
+			ciAmbushAt++;
+			if (a.pos.x > 1600 && a.pos.x < 1920 && a.pos.y > 864 && a.pos.y < 992) ciLandingAt++;      // (the landing's demons)
+		}
 	}
 	// the music by place: p in none of its boxes (the first half's, as the pump house), the slow piece playing, no change
 	bool CiMusicFirst(Vector2 p) { return ciHm && ciHm.ready && ciHm.PlaceOf(p) == 0; }
@@ -3658,6 +3760,62 @@ class HighWaterTest : EventHandler
 			ciHm ? ciHm.playing : "-", ciHm ? ciHm.slow : "-", ciHm ? ciHm.changes : -1));
 	}
 	bool CiSeg(int t, int n) { bool now = t >= ciCur && t < ciCur + n; if (now) ciT = t - ciCur; ciCur += n; return now; }
+	// a view: posed on the segment's first tic, the screenshot 35 tics later (named in the log)
+	void CiView(Actor mo, int t, string what, double x, double y, double ang, double pitch = 0)
+	{
+		if (!CiSeg(t, 70)) return;
+		if (ciT == 0) { PoseF(mo, x, y, ang); mo.pitch = pitch; mo.ClearInterpolation(); }
+		if (ciT == 35) CiShot(what .. ": " .. CiWhere(mo));
+	}
+	double CiToward(double x, double y, double tx, double ty) { return VectorAngle(tx - x, ty - y); }
+	// a monster of class c set on him from the pump house by the doorway, `n` tics: it is to come on foot down the stair
+	// and onto the cistern's walk. He lures it as a player would: he stands on the landing north of the doorway until
+	// it is on the landing, then at the landing's west end until it has turned west, then on the walk by the foot of the
+	// stair (god mode; it may fight him all the way)
+	void CiSetOn(Actor mo, int t, class<Actor> c, int n)
+	{
+		string cn = c.GetClassName();
+		if (CiSeg(t, 1))
+		{
+			mo.player.cheats &= ~CF_NOTARGET;
+			ciDemon = Actor.Spawn(c, (1856, 600, 104));
+			ciDemon.angle = 90;
+			ciDemon.target = mo;
+			ciDemon.SetState(ciDemon.SeeState);
+			ciLure = 0;
+			ciLureAt = -1;
+			ciLureLog = "";
+		}
+		if (!CiSeg(t, n)) return;
+		mo.player.cheats &= ~CF_NOTARGET;
+		if (ciDemon && ciDemon.health > 0)
+		{
+			if (ciLure == 0 && ciDemon.pos.y > 870) { ciLure = 1; ciLureLog = ciLureLog .. String.Format(" on the landing at t+%d;", ciT); }
+			if (ciLure == 1 && ciDemon.pos.x < 1730) { ciLure = 2; ciLureLog = ciLureLog .. String.Format(" turned west at t+%d;", ciT); }
+			if (ciLureAt < 0 && CiPiece(ciDemon.pos.xy) == 1 && ciDemon.pos.z < 16.5) { ciLureAt = ciT; ciLureLog = ciLureLog .. String.Format(" on the walk at t+%d", ciT); }
+			if (ciDemon.target != mo) ciDemon.target = mo;
+		}
+		if (ciLure == 0) PoseF(mo, 1856, 940, 270);
+		else if (ciLure == 1) PoseF(mo, 1630, 912, 0);
+		else PoseF(mo, 1652, 1180, 270);
+		if (ciT % 35 == 0) Info(String.Format("the %s: %s", cn, CiWhere(ciDemon)));
+		if (ciT == n - 1)
+		{
+			Check(c == "DoomImp" ? "cisternAnImpComesDownTheStair" : "cisternADemonComesDownTheStair", ciDemon && ciDemon.health > 0 && ciLureAt >= 0,
+				String.Format("set by the doorway in the pump house:%s; now %s", ciLureLog, CiWhere(ciDemon)));
+			if (ciDemon) ciDemon.Destroy();
+			mo.player.cheats |= CF_NOTARGET;
+		}
+	}
+	// the ambush's demons on the landing (all the demons there are: none lives in the cistern) that have stood on the walk
+	void CiLandingDemons()
+	{
+		let it = ThinkerIterator.Create("Demon");
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (a.GetClassName() == 'Demon' && a.health > 0 && CiPiece(a.pos.xy) == 1 && abs(a.pos.z - 16) < 0.5 && ciWalked.Find(a) == ciWalked.Size())
+				ciWalked.Push(a);      // (a spectre is a demon too: those live in the pool)
+	}
 	void CiPath(string pts)
 	{
 		ciX.Clear(); ciY.Clear(); ciI = 0; ciWalking = false;
@@ -3685,8 +3843,8 @@ class HighWaterTest : EventHandler
 	}
 	// a walk on from where he stands along `pts`, `n` tics; at its end he is to be within 24 of the last point, in the box
 	// x1 y1 x2 y2, on the floor z, in piece `piece` (0 MAP20's own, the doorway and the stair included; 1 the cistern); the
-	// music then as at the start
-	void CiWalk(Actor mo, int t, string what, string pts, int n, double x1, double y1, double x2, double y2, double z, int piece)
+	// music then as at the start; `door`: GREEN carried all the way
+	void CiWalk(Actor mo, int t, string what, string pts, int n, double x1, double y1, double x2, double y2, double z, int piece, bool door = false)
 	{
 		if (!CiSeg(t, n)) return;
 		if (ciT == 0) CiPath(pts);
@@ -3694,8 +3852,8 @@ class HighWaterTest : EventHandler
 		{
 			Vector2 last = (ciX[ciX.Size() - 1], ciY[ciY.Size() - 1]);
 			bool ok = (mo.pos.xy - last).Length() < 24 && mo.pos.x > x1 && mo.pos.x < x2 && mo.pos.y > y1 && mo.pos.y < y2
-				&& abs(mo.pos.z - z) < 0.5 && CiPiece(mo.pos.xy) == piece;
-			Check(what, ok, CiWhere(mo));
+				&& abs(mo.pos.z - z) < 0.5 && CiPiece(mo.pos.xy) == piece && (!door || (h.carried == ciGreen && ciGreen.carried));
+			Check(what, ok, CiWhere(mo) .. (door ? ", carrying " .. Carrying() : ""));
 			CiMusic(what .. "_music", mo);
 			ciX.Clear(); ciY.Clear(); ciI = 0; ciWalking = false; mo.vel.xy = (0, 0);
 		}
@@ -3717,32 +3875,26 @@ class HighWaterTest : EventHandler
 			Check("cisternInNoMusicBox", bad == "" && CiMusicFirst((1856, 400)), String.Format("level music %s; out of the first half: %s", level.Music, bad));
 		}
 		int t = tic - 3;
-		// --- the views -----------------------------------------------------------------------------------------------
-		int i = t / 80, st = t % 80;
-		if (i < CI_VIEWS)
-		{
-			if (st == 0) Console.Printf("AJARTEST view=%d t=%d", i, tic);
-			if (st == 79) Info(String.Format("cistern view %d: %s", i, CiWhere(mo)));
-			switch (i)
-			{
-			case 0: Look(mo, st + 60, 1856, 120, 90, -4); break;      // the doorway with INSTITUTE SUPPLY from across the pump house
-			                                                          // (from the first tic: the cfg's first shot comes early)
-			case 1: Look(mo, st, 1856, 660, 90, -14); break;          // ... close: the plate over the head, the stair beyond
-			case 2: Look(mo, st, 1988, 640, 128, -6); break;          // ... from the side: the jamb, the plate, the steps' walls
-			case 3: Look(mo, st, 1856, 786, 90, 20); break;           // down the steps from the doorway: the landing, its pipes
-			case 4: Look(mo, st, 1896, 928, 180, 6); break;           // the landing from its east: the turn west, the last step
-			case 5: Look(mo, st, 1664, 1016, 90, 4); break;           // the cistern from the mouth (the last step)
-			case 6: Look(mo, st, 1816, 1392, 330); break;             // MAP27's 80, moved with the part: the walk, the pump set
-			case 7: Look(mo, st, 1896, 1462, 130); break;             // MAP27's 81: the pool's piers, their depth marks
-			case 8: Look(mo, st, 1312, 1288, 270, 12); break;         // the nook: the find on 122
-			case 9: Look(mo, st, 1652, 1150, 270, 4); break;          // the mouth from the walk: the stair beyond
-			case 10: Look(mo, st, 1664, 1030, 270, -4); break;        // back from the last step: the landing's wall
-			case 11: Look(mo, st, 1856, 976, 270, -12); break;        // back up the steps to the pump house
-			}
-			return;
-		}
+		ciCur = 0;
+		// --- the views, the residents in their places --------------------------------------------------------------------
+		CiView(mo, t, "the doorway with INSTITUTE SUPPLY from across the pump house", 1856, 120, 90, -4);
+		CiView(mo, t, "... close: the plate over the head, the stair beyond", 1856, 660, 90, -14);
+		CiView(mo, t, "down the steps from the doorway: the landing, its pipes", 1856, 786, 90, 20);
+		CiView(mo, t, "the landing from its east: the turn west, the last step", 1896, 928, 180, 6);
+		CiView(mo, t, "GREEN as first seen, from the foot of the stair: across the walk", 1652, 1098, CiToward(1652, 1098, CI_GREEN_X, CI_GREEN_Y));
+		CiView(mo, t, "GREEN close, its face to the mouth", 1760, 1420, CiToward(1760, 1420, CI_GREEN_X, CI_GREEN_Y), 4);
+		CiView(mo, t, "the imps on the walk by the pool's edge", 1540, 1250, CiToward(1540, 1250, 1800, 1520));
+		CiView(mo, t, "the spectres in the pool", 1736, 1300, CiToward(1736, 1300, 1870, 1610));
+		CiView(mo, t, "the chaingunner at the walk's far end", 1860, 1300, CiToward(1860, 1300, 1952, 1688));
+		CiView(mo, t, "MAP27's 80, moved with the part: the walk, the pump set", 1816, 1392, 330);
+		CiView(mo, t, "MAP27's 81: the pool's piers, their depth marks", 1896, 1462, 130);
+		CiView(mo, t, "the nook: the megasphere on the dais", 1312, 1288, 270, 12);
+		CiView(mo, t, "the supplies by the foot of the stair", 1680, 1330, 270, 16);
+		CiView(mo, t, "the mouth from the walk: the stair beyond", 1652, 1150, 270, 4);
+		CiView(mo, t, "back up the steps to the pump house", 1856, 976, 270, -12);
+		CiView(mo, t, "the landing's L: the notch's corner from its west end", 1616, 890, 30, 8);
+		CiView(mo, t, "the notch's riser from the last step", 1660, 1050, 270, 10);
 		// --- on foot -------------------------------------------------------------------------------------------------
-		ciCur = 80 * CI_VIEWS;
 		if (CiSeg(t, 1))
 		{
 			PoseF(mo, 1856, 560, 90);
@@ -3753,27 +3905,90 @@ class HighWaterTest : EventHandler
 		CiWalk(mo, t, "cisternThroughTheDoorway", "1856,700;1856,784", 60, 1792, 768, 1920, 800, 104, 0);
 		CiWalk(mo, t, "cisternDownTheStair", "1856,928;1664,928;1664,1016", 120, 1600, 992, 1728, 1040, 40, 0);
 		CiWalk(mo, t, "cisternThroughTheMouth", "1652,1098", 60, 1400, 1024, 2240, 1744, 16, 1);
+		if (CiSeg(t, 1)) { mo.A_SetHealth(20); ciHealthWas = mo.health; ciShellsWas = mo.CountInv("Shell"); ciRocketsWas = mo.CountInv("RocketAmmo"); }
+		CiWalk(mo, t, "cisternToTheSupplies", "1640,1150;1680,1150;1720,1150;1760,1150;1680,1200;1600,1200", 150, 1400, 1024, 2240, 1744, 16, 1);
+		if (CiSeg(t, 1))
+		{
+			Check("cisternSuppliesPickedUp", mo.health >= ciHealthWas + 45 && mo.CountInv("Shell") >= ciShellsWas + 40 && mo.CountInv("RocketAmmo") >= ciRocketsWas + 5,
+				String.Format("health %d (was %d), shells %d (was %d), rockets %d (was %d)", mo.health, ciHealthWas, mo.CountInv("Shell"), ciShellsWas,
+				mo.CountInv("RocketAmmo"), ciRocketsWas));
+		}
 		CiWalk(mo, t, "cisternAcrossThePoolIntoTheChannel", "1736,1288;1648,1500;1648,1800;1632,1888;1632,2018", 240, 1600, 1896, 1664, 2048, -8, 1);
 		CiWalk(mo, t, "cisternAlongTheChannelToTheNook", "1378,2018;1378,1758;1312,1758;1312,1238;1312,1190", 240, 1216, 1024, 1408, 1216, 0, 1);
-		if (CiSeg(t, 1)) { mo.A_SetHealth(20); ciHealthWas = mo.health; ciShellsWas = mo.CountInv("Shell"); }
-		CiWalk(mo, t, "cisternUpToTheFind", "1312,1150;1312,1120", 60, 1280, 1088, 1344, 1152, 48, 1);
+		if (CiSeg(t, 1)) { mo.A_SetHealth(100); ciHealthWas = mo.health; }
+		CiWalk(mo, t, "cisternUpToTheMegasphere", "1312,1150;1312,1120", 60, 1280, 1088, 1344, 1152, 48, 1);
 		if (CiSeg(t, 1))
 		{
-			bool gone = (!ciMedikit || ciMedikit.bNoSector || ciMedikit.bInvisible) && (!ciShells || ciShells.bNoSector || ciShells.bInvisible);
-			Check("cisternFindPickedUp", gone && mo.health >= ciHealthWas + 25 && mo.CountInv("Shell") >= ciShellsWas + 20 && mo.pos.z == 48,
-				String.Format("health %d (was %d), shells %d (was %d), z %.0f", mo.health, ciHealthWas, mo.CountInv("Shell"), ciShellsWas, mo.pos.z));
+			Check("cisternMegasphereAndTheSecret", CiGone(ciMega) && mo.health >= 200 && mo.pos.z == 48 && level.found_secrets == 1 && level.total_secrets == 4,
+				String.Format("health %d (was %d), z %.0f; secrets %d of %d", mo.health, ciHealthWas, mo.pos.z, level.found_secrets, level.total_secrets));
 		}
-		CiWalk(mo, t, "cisternBackToTheMouth", "1312,1238;1312,1758;1378,1758;1378,2018;1632,2018;1632,1888;1648,1800;1648,1500;1736,1288;1652,1098", 480,
+		CiWalk(mo, t, "cisternBackToTheWalk", "1312,1238;1312,1758;1378,1758;1378,2018;1632,2018;1632,1888;1648,1800;1648,1500;1736,1420", 420,
 			1400, 1024, 2240, 1744, 16, 1);
-		CiWalk(mo, t, "cisternBackUpIntoThePumpHouse", "1664,1016;1664,928;1856,928;1856,784;1856,600", 180, 1760, 0, 2272, 768, 104, 0);
+		CiWalk(mo, t, "cisternRoundToGreen", "1806,1560", 40, 1400, 1024, 2240, 1744, 16, 1);
+		// GREEN taken by a real press, facing it; the ambush kept, as in play
 		if (CiSeg(t, 1))
 		{
+			mo.angle = CiToward(mo.pos.x, mo.pos.y, ciGreen.pos.x, ciGreen.pos.y);
+			h.keepAmbushers = true;
+			int before = CiCame();
+			CiPress(mo);
+			ciTakenAt = t;
+			Check("cisternGreenTakenByUse", h.carried == ciGreen && ciGreen.carried && before == 0,
+				String.Format("%s, carrying %s; ambushers come before %d", CiWhere(mo), Carrying(), before));
+		}
+		if (CiSeg(t, 35)) mo.vel.xy = (0, 0);
+		if (t > ciTakenAt && ciTakenAt > 0) CiLandingDemons();
+		CiView(mo, t, "the ambush on GREEN: the cacodemons over the pool", 1900, 1480, 165);
+		CiView(mo, t, "... ", 1900, 1480, 165);
+		CiView(mo, t, "... the demons on the landing, from the mouth", 1652, 1150, 270, -4);
+		CiView(mo, t, "... ", 1652, 1150, 270, -4);
+		if (CiSeg(t, 490)) PoseF(mo, 1760, 1420, 250);           // (the ambush comes on down to him, out onto the walk; time
+		                                                         // for the jostle with the residents on the stair)
+		if (CiSeg(t, 1))
+		{
+			// (a demon may die on the way, of the residents' or the cacodemons' shots: every one alive has come down)
+			string up = "";
+			int alive = 0;
+			let di = ThinkerIterator.Create("Demon");
+			Actor d;
+			while (d = Actor(di.Next()))
+				if (d.GetClassName() == 'Demon' && d.health > 0 && ciWalked.Find(d) == ciWalked.Size()) { alive++; up = up .. "; not yet: " .. CiWhere(d); }
+			Check("cisternLandingDemonsComeDownToTheWalk", alive == 0 && ciWalked.Size() > 0 && ciLandingAt > 0,
+				String.Format("%d of the landing's %d demons stood on the walk within %d tics of GREEN's taking, %d died on the way%s",
+				ciWalked.Size(), ciLandingAt, t - ciTakenAt, ciLandingAt - ciWalked.Size() - alive, up));
+			Check("cisternAmbushOnGreenCame", CiCame() == ciAmbushAt && AmbushLeft(13) == 0 && ciAmbushAt > 4,
+				String.Format("%d of %d came (shown %d, unseen %d) within %d tics", CiCame(), ciAmbushAt, h.ambushShown[13], h.ambushHid[13], t - ciTakenAt));
 			int n = 0;
+			string who = "";
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
-			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) n++;
-			Check("cisternNobodyCameIn", n == 0, String.Format("%d monsters alive", n));
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) { n++; who = who .. String.Format("%s %s; ", a.GetClassName(), CiWhere(a)); }
+			Info(String.Format("%d monsters alive after the ambush: %s", n, who));
+			ClearOut();
+			h.keepAmbushers = false;
+		}
+		// --- GREEN carried back on foot up the stair into the pump house, hung in 111 ----------------------------------------
+		if (CiSeg(t, 1)) PoseF(mo, 1806, 1560, 253);
+		CiWalk(mo, t, "cisternGreenCarriedToTheMouth", "1736,1420;1652,1098", 100, 1400, 1024, 2240, 1744, 16, 1, true);
+		CiWalk(mo, t, "cisternGreenCarriedUpIntoThePumpHouse", "1664,1016;1664,928;1856,928;1856,784;1856,600", 180, 1760, 0, 2272, 768, 104, 0, true);
+		if (CiSeg(t, 1))
+		{
+			PoseAt(mo, FRONT + 111);
+			CiPress(mo);
+			AjarFrame f = h.FindFrame(111);
+			Check("cisternGreenHungIn111", f && f.door == ciGreen && ciGreen.frame == f && !h.carried,
+				String.Format("%s; 111 holds %s; said \"%s\"", CiWhere(mo), f && f.door ? f.door.Label() : "nothing", h.said));
+		}
+		if (CiSeg(t, 35)) { if (ciT == 20) CiShot("GREEN hung in 111: " .. CiWhere(mo)); }
+		// --- an imp and a demon set on him in the pump house by the doorway come down the stair onto the walk (the stair
+		// as mended 2026-12-11: one step of 24, the last step 80 deep at the least; tools/map_parts.py STEPS20, STAIR20_RULE)
+		CiSetOn(mo, t, "DoomImp", 700);
+		CiSetOn(mo, t, "Demon", 700);
+		if (CiSeg(t, 1))
+		{
+			mo.player.cheats |= CF_NOTARGET;
 			Check("cisternMusicPlaced", ciPlaces, "the places were read");
+			CVar.FindCVar("ajar_done").SetInt(1);
 			Next();
 			return;
 		}
