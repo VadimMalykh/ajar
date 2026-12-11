@@ -518,7 +518,8 @@ class Map29Test : EventHandler
 			nightLight = LightAt((STREET_X, STREET_Y));
 			Check("nightLight", nightLight < Map29.DAY, String.Format("%d", nightLight));
 			lampsAtNight = Count("Column");
-			Check("lampsLit", lampsAtNight > 0 && lampsAtNight + LitBulkheads() == m.lamps.Size() && LitBulkheads() == 1 && Count("Map29LampOut") == 0, String.Format("%d lamps and %d bulkhead of %d", lampsAtNight, LitBulkheads(), m.lamps.Size()));
+			// (the bulkheads: the light well's and, since the third version's stage 2, the back lane's on its bracket)
+			Check("lampsLit", lampsAtNight > 0 && lampsAtNight + LitBulkheads() == m.lamps.Size() && LitBulkheads() == 2 && Count("Map29LampOut") == 0, String.Format("%d lamps and %d bulkheads of %d", lampsAtNight, LitBulkheads(), m.lamps.Size()));
 			Check("strongroomShut", Gap(SP(1304, 320)) < 1, String.Format("%.0f", Gap(SP(1304, 320))));
 			Check("gateBlocksAtNight", GateBlocks() && !GateBare());
 			Check("noMorningYet", !Map29.MorningHasCome());
@@ -1976,7 +1977,7 @@ class Map29Test : EventHandler
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
 			Check("start", (mo.pos.xy - (2288, -150)).Length() < 1 && !h.carried && M().seat == M().gateBench, RW(mo));
-			Check("threeBlanksInTheRack", b1 && b2 && b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && AjarBlank.Uncut(b3) && h.blanks == 4
+			Check("threeBlanksInTheRack", b1 && b2 && b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && AjarBlank.Uncut(b3) && h.blanks == 5
 				&& Region(b1) == "shop" && Region(b2) == "shop" && Region(b3) == "shop", DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
 			Check("threePatternsThreeBays", Pat(150) && Pat(151) && Pat(152) && F(104) && F(102) && F(105) && Stand(301) && Stand(302) && Stand(303)
 				&& Walled(150, "AJPN0") && Walled(151, "AJPN1") && Walled(152, "AJPN2"), LineWords(150) .. "; " .. LineWords(151) .. "; " .. LineWords(152));
