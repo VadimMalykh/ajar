@@ -130,7 +130,7 @@ if LOOK:
     STONE, PAVE, ROCKF = "AJ6XP", T("FT"), "AJ7XR"
     HALL = dict(wall=T("H"), ftex=T("F"), ctex=T("CH"))
     LIB = dict(wall=T("L"), ftex=T("FL"), ctex=T("CL"))
-    STACKS = dict(wall=T("LS"), ftex=T("FA"), side=T("LV"), ctex=T("CL"))
+    STACKS = dict(wall=T("LS"), ftex=T("FA"), side=T("LG"), ctex=T("CL"))
     DOME = dict(wall=T("D"), ftex=T("FD"), ctex=T("CD"))
     GAL = dict(floor=UP, ftex=T("FA"), side=T("DV"))
     PIER = dict(floor=256, ftex="AJSTEEL", side=T("DP"))

@@ -283,7 +283,8 @@ class AjarBlastWatch : Thinker
 
 // A lamp for a blast plate (args[0] its tag), on a wall or over the door it holds: red while the plate holds, green
 // while it is blown, amber in its last WARN tics (AjarBlast.user_time). args[1] 1, 2, 3: a plain round lamp with the
-// letter A, B, C on it (AJEA, AJEB, AJEC: tools/gfx_end.py; the end room's latches); 0: AjarLamp's own.
+// letter A, B, C on it (AJOA, AJOB, AJOC: tools/gfx_end.py; the end room's latches); 0: AjarLamp's own.
+// (Not AJEA..AJEC, MAP27's eve's sprites, eve27.zs: until 2026-12-11 the lamps were drawn over nine of its pictures.)
 class AjarBlastLamp : AjarLamp
 {
 	AjarBlast plate;
@@ -291,15 +292,15 @@ class AjarBlastLamp : AjarLamp
 	States
 	{
 	Letters:                    // only so that these are loaded: C green, D red, E amber
-		AJEA CDE -1;
-		AJEB CDE -1;
-		AJEC CDE -1;
+		AJOA CDE -1;
+		AJOB CDE -1;
+		AJOC CDE -1;
 		Stop;
 	}
 	override void Tick()
 	{
 		Super.Tick();
-		static const string letters[] = {"AJEA", "AJEB", "AJEC"};
+		static const string letters[] = {"AJOA", "AJOB", "AJOC"};
 		if (args[1] >= 1 && args[1] <= 3) sprite = GetSpriteIndex(letters[args[1] - 1]);
 	}
 	override int Shows()
