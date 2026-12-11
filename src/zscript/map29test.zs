@@ -80,6 +80,12 @@
 //      door 4); then the well and the call office: three found of three; no monster of the company in the kiosk.
 //      AJARTEST map29Kiosk=1.
 //   26 pictures (tools/smoke_MAP29_26.cfg: one every 40 tics; the list at Pictures26).
+// The way in told by things, the works order, small mends (2026-12-11):
+//   27 pictures (tools/smoke_MAP29_27.cfg: one every 40 tics; the list at Pictures27): the three boards of the fitters'
+//      trail, the plank walk both ways, the works order from 48 away, the hoarding's scaffold board at a slant, the
+//      light well from its kerb; by day the square's lamps and a street lamp close. Mode 13 checks now that no lamp
+//      THEN is lit after the morning (noLampLitByDay); modes 1 and 3 that the works order's words tell where each door
+//      is cut and hung and the way in.
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -91,12 +97,19 @@ class Map29Test : EventHandler
 	const LOCK_SAYS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench on the porch.";
 	const BENCH_ASKS = "Sit, and wait for the morning?\nUSE again to wait.";
 	const SHEET_TIME = "The time lock opens at 11.45 in the morning.";
+	// the works order's words (2026-12-11): each door where it is cut and where hung, as the PUZZLE has them (patterns
+	// 150 the shop's, 152 the gallery's BLUE, 151 the hall's RED; bays 104 the gallery's, 102 the hall's, 105 the
+	// lobby's), and the way in
+	const SHEET_PLAIN = "Plain: cut in the shop, hung in the gallery.";
+	const SHEET_BLUE = "Blue: cut in the gallery, hung in the hall.";
+	const SHEET_RED = "Red: cut in the hall, hung in the lobby.";
+	const SHEET_WAY_IN = "Doors go in by the roof lantern.";
 	int tic, checks, fails;
 	bool finished;
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 26) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 27) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -302,6 +315,7 @@ class Map29Test : EventHandler
 		else if (mode == 24) Well24(mo);
 		else if (mode == 25) Kiosk25(mo);
 		else if (mode == 26) Pictures26(mo);
+		else if (mode == 27) Pictures27(mo);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
@@ -405,6 +419,31 @@ class Map29Test : EventHandler
 		while (a = Actor(it.Next())) if (a.pos.y < Map29.NOW_Y) n++;
 		return n;
 	}
+	// the lamps THEN still lit (2026-12-11, after the morning none): Doom's Column; a lamp put out that still shows
+	// its lit glass (Map29LampOut without AjarLampUnlit, or bright); the light well's bulkhead lit, its pool shown
+	int LitBulkheads()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Map29Bulkhead");
+		Map29Bulkhead b;
+		while (b = Map29Bulkhead(it.Next())) if (b.lit || b.InStateSequence(b.CurState, b.SpawnState)) n++;
+		return n;
+	}
+	int LitLampsThen()
+	{
+		int n = Count("Column") + LitBulkheads();
+		int unlit = Translation.GetID('AjarLampUnlit');
+		let it = ThinkerIterator.Create("Map29LampOut");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.pos.y < Map29.NOW_Y && (a.Translation != unlit || a.bBright)) n++;
+		it = ThinkerIterator.Create("Map29Pool");
+		while (a = Actor(it.Next())) if (!a.bInvisible) n++;
+		return n;
+	}
+	string LitLampsInfo()
+	{
+		return String.Format("%d lit: %d columns, %d bulkheads; %d put out", LitLampsThen(), Count("Column"), LitBulkheads(), Count("Map29LampOut"));
+	}
 	int ClocksAt(int minute)
 	{
 		let m = M();
@@ -466,7 +505,7 @@ class Map29Test : EventHandler
 			nightLight = LightAt((STREET_X, STREET_Y));
 			Check("nightLight", nightLight < Map29.DAY, String.Format("%d", nightLight));
 			lampsAtNight = Count("Column");
-			Check("lampsLit", lampsAtNight > 0 && lampsAtNight == m.lamps.Size() && Count("Map29LampOut") == 0, String.Format("%d lamps", lampsAtNight));
+			Check("lampsLit", lampsAtNight > 0 && lampsAtNight + LitBulkheads() == m.lamps.Size() && LitBulkheads() == 1 && Count("Map29LampOut") == 0, String.Format("%d lamps and %d bulkhead of %d", lampsAtNight, LitBulkheads(), m.lamps.Size()));
 			Check("strongroomShut", Gap(SP(1304, 320)) < 1, String.Format("%.0f", Gap(SP(1304, 320))));
 			Check("gateBlocksAtNight", GateBlocks() && !GateBare());
 			Check("noMorningYet", !Map29.MorningHasCome());
@@ -514,7 +553,7 @@ class Map29Test : EventHandler
 			{
 				l3 = LightAt((STREET_X, STREET_Y));
 				Check("lightRises", nightLight < l1 && l1 < l2 && l2 < l3 && l3 < Map29.DAY, String.Format("%d %d %d %d", nightLight, l1, l2, l3));
-				Check("lampsGoingOut", m.lampsOut > 0 && m.lampsOut < lampsAtNight, String.Format("%d of %d", m.lampsOut, lampsAtNight));
+				Check("lampsGoingOut", m.lampsOut > 0 && m.lampsOut < m.lamps.Size(), String.Format("%d of %d", m.lampsOut, m.lamps.Size()));
 			}
 			if (t == 349) Check("stillWaitingAt349", !m.morning && Monsters() == 0 && (mo.player.cheats & CF_TOTALLYFROZEN) && !m.DoorwayOpen());
 			if (m.morning) Next();
@@ -526,6 +565,7 @@ class Map29Test : EventHandler
 			Check("dayLightOutdoors", OutdoorNotAt(Map29.DAY) == 0 && m.outdoor.Size() > 100, String.Format("%d of %d not at %d", OutdoorNotAt(Map29.DAY), m.outdoor.Size(), Map29.DAY));
 			Check("daySky", SkyName() ~== "AJ22SKY", SkyName());
 			Check("lampsOut", Count("Column") == 0 && Count("Map29LampOut") == lampsAtNight);
+			Check("noLampLitByDay", LitLampsThen() == 0 && Count("Map29LampOut") > 0, LitLampsInfo());
 			Check("blindsUp", m.blinds.Size() == 5 && m.blindsUp == 5, String.Format("%d of %d", m.blindsUp, m.blinds.Size()));
 			Check("theTurnSaid", h.said == Map29.TURN_WORDS, h.said);
 			Check("leafInDoor4", m.leaf && !m.leaf.bInvisible);
@@ -1373,6 +1413,44 @@ class Map29Test : EventHandler
 		if (tic == 840) Done("map29Pictures26");
 	}
 
+	// --- 27: pictures of the way in told by things and the small mends (tools/smoke_MAP29_27.cfg: one every 40 tics,
+	// each posed 35 before). At night: 1 the porch's board as he reads it, before the great doors; 2 the porch from up
+	// the street (the board, the wicket, the bench and VAULT OPENS); 3 the archway's board from across the street; 4 the
+	// same close; 5 the yard's board by the stair's door, from the yard; 6 the same from the way across the yard; 7 the
+	// plank walk from the stair's top (the lamp at the lantern's end); 8 the walk from the lantern's end back to the stair;
+	// 9 the works order from 48 away; 10 the hoarding's scaffold board from the street at a slant of 40 degrees; 11 the
+	// light well from the kerb; 12 in the well, the bulkhead and the pool. The morning by script at 482; by day: 13 the
+	// square from the gate; 14 the square from inside, looking west; 15 looking north-east; 16 a street lamp close.
+	static const double X27[] = { 2410, 2330, 2180, 2330, 3352, 3150, 2848, 3040, 1023, 2167, 3488, 3448, 2288, 2240, 2000, 2134 };
+	static const double Y27[] = { -2752, -2640, -1290, -1336, -1250, -1240, -1480, -1736, -696, -2083, -1624, -1590, -40, 120, 300, -848 };
+	static const double A27[] = { 0, 322, 348, 0, 270, 334, 300, 127, 0, 220, 90, 80, 90, 160, 30, 207 };
+	static const double P27[] = { -4, 0, -2, -6, 0, 0, 8, 4, -18, -6, 56, -24, -4, -4, -4, 8 };
+	const SHOTS27 = 16;
+	const MORNING27 = 482;
+	void Pictures27(Actor mo)
+	{
+		let m = M();
+		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; }
+		int k = (tic - 5) / 40;
+		if (tic >= 5 && (tic - 5) % 40 == 0 && k < SHOTS27)
+		{
+			Pose(mo, X27[k], Y27[k], A27[k], P27[k]);
+			Info(String.Format("view %d at (%.0f, %.0f) facing %.0f", k + 1, X27[k], Y27[k], A27[k]));
+		}
+		if (tic == MORNING27) m.MorningNow(PlayerPawn(mo));
+		if (tic > MORNING27)                                              // nobody in the day's pictures
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+		}
+		mo.vel = (0, 0, 0);
+		if (k >= 0 && k < SHOTS27) mo.pitch = P27[k];
+		if (tic == 40 * SHOTS27 + 40) Done("map29Pictures27");
+	}
+
 	// --- 16: pictures --------------------------------------------------------------------------------------------------
 	void Pictures16(Actor mo)
 	{
@@ -1642,7 +1720,8 @@ class Map29Test : EventHandler
 	{
 		WM(mo, 2200, -1232); WM(mo, 2380, -1232); WM(mo, 2900, -1232); WM(mo, 3456, -1300); WM(mo, 3456, -1408);
 		WM(mo, 2848, -1408); WM(mo, 2848, -1540);
-		if (S()) { Check(name .. "OnTheRoofs", abs(mo.pos.z - 320) < 1, RW(mo)); Next(); }
+		if (S()) { Check(name .. "OnTheRoofs", mo.pos.z > 319 && mo.pos.z < 323, RW(mo)); Next(); }   // (the roof, 320, or
+		                                                                   // the fitters' plank walk on it, 2 up: map_secondfix.WALK)
 		WM(mo, 3064, -1700); WM(mo, 3064, -1940); WM(mo, 3064, -2120);
 		Pause(15);
 		if (S()) { Check(name .. "DroppedIntoTheGallery", Region(mo) == "gallery" && abs(mo.pos.z - 160) < 1, RW(mo)); Next(); }
@@ -1724,6 +1803,8 @@ class Map29Test : EventHandler
 		{
 			Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow());
 			Check("theWorksOrderTellsTheTime", h.said.IndexOf(SHEET_TIME) >= 0, SaidNow());
+			Check("theWorksOrderTellsCutAndHung", h.said.IndexOf(SHEET_PLAIN) >= 0 && h.said.IndexOf(SHEET_BLUE) >= 0 && h.said.IndexOf(SHEET_RED) >= 0, SaidNow());
+			Check("theWorksOrderTellsTheWayIn", h.said.IndexOf(SHEET_WAY_IN) >= 0, SaidNow());
 			Next();
 		}
 		// BLANK I, cut at 150 (plain), by the roofs into the gallery, hung in 104: GALLERY TO SHOP
@@ -1955,7 +2036,12 @@ class Map29Test : EventHandler
 		// the works order's words, by a real USE at the bench's front
 		if (S()) { h.carried = null; Pose(mo, 1010, -696, 0); Next(); }
 		UseNow(mo, 0); Pause(2);
-		if (S()) { Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow()); Next(); }
+		if (S())
+		{
+			Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow());
+			Check("theWorksOrderTellsCutAndHung", h.said.IndexOf(SHEET_PLAIN) >= 0 && h.said.IndexOf(SHEET_BLUE) >= 0 && h.said.IndexOf(SHEET_RED) >= 0 && h.said.IndexOf(SHEET_WAY_IN) >= 0, SaidNow());
+			Next();
+		}
 		if (S()) Done("map29Rules");
 	}
 

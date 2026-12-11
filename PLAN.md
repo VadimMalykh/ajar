@@ -844,14 +844,17 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   the strongroom door `PLEASE WAIT / ON THE PORCH`; and the words when the third line is hung. **Not played by
   him.** His to judge: whether the first view reads as sitting; the quiet stretch on the porch after the turn (the
   first monsters reach him there 20 to 38 s on, the last 55 to 80 s, 94 s once in twelve runs).
-- **C: the square's lamp heads show yellow by day** (seen by the builder of `map29-play2` in its day pictures;
-  `Map29LampOut` not looked into).
-- **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
-  lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
-  way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
-  fitters' hoist seen at the lantern from the street.
-- **A: the works order gives each line by its two places** ("GALLERY TO SHOP  PLAIN"): that the blank is cut at
-  the second and hung at the first is left to the plates' colours. His first play to judge.
+- ~~**A: the way in for a door is told by nothing**~~, ~~**A: the works order gives each line by its two
+  places**~~, ~~**C: the square's lamp heads show yellow by day**~~ **Built 2026-12-11** (task `map29-ways`, a
+  worker on Opus, on Vadim's "Let's go with map29 and map28 questions"; "MAP29: the way in told by things; the
+  works order; small mends", at the end): three fitters' boards DOORS / BY THE ROOF with an arrow (the safe
+  deposit's porch, the archway to the yard, the yard's stair), a plank walk over the roof from the stair's top to a
+  work lamp at the lantern; the works order a table DOOR, CUT AT PATTERN, HANG IN BAY with the line DOORS GO IN BY
+  THE ROOF LANTERN. DOWN ONLY; the put-out lamps grey by day (they kept Doom's yellow head). The design is the
+  session's, not read by him before the making. **Not played by him.** His to judge: whether the boards are too
+  much of a hand held out (he found the roofs by himself in his first play); the boards' and the sheet's words.
+  Not done, because it cannot be: the lantern seen from the street (the fronts stand to 512 and the parapet hides
+  the roof), so the trail's last step is told on the roof alone.
 - ~~**A: no secrets**~~ **Built 2026-12-11** (task `map29-v2`; "MAP29: the second version in the level", at the
   end): three counted secrets: the exchange's call office (through the Stray door made at the building site), a light
   well off the roofs (dropped into from the roof, its prize seen through a barred window at the stair's foot; in
@@ -862,8 +865,10 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   through has lost the secret, and with it the level's only rocket launcher (the main way never needs it). The
   model says so ("can be lost for good: call office", allowed by the PUZZLE's `optional`). If it is too harsh: the
   made Stray stays open longer, or the launcher lies elsewhere.
-- **C: the light well reads only from the stair's foot**: from the roof's kerb its prizes 336 below are specks
-  (the builder's picture 12). **C: the scaffold board on the hoarding is painted on the panel**, not a body.
+- ~~**C: the light well reads only from the stair's foot**~~, ~~**C: the scaffold board on the hoarding is painted
+  on the panel**~~ **Built 2026-12-11** (`map29-ways`, the same section): a bulkhead lamp over the well's gate and a
+  lit patch round the armour (out by day with the street's lamps); the board a body standing against the panel.
+  From the kerb the armour is still small, in a lit place now: taken as enough for a secret, his to say.
 - ~~**B: the Stray door's rule and the building site's frame**~~ **Built 2026-12-11** (the lab: "The fitter's lab:
   the building site", map FITTER; the level: `map29-v2`): the site behind the hoarding entered by a squeeze, a frame
   with no room (`ROOM 14 / NOT BUILT`), BLANK IV on a trestle; hung there it is a Stray door. The outline's "opens
@@ -55928,3 +55933,137 @@ play. The tool (the eve's house cut down to a part) comes with the first.
 - MAP11 beginning in the waiting hall (Claude's pick), or in the lobby as now with the hall as a side room.
 - The cistern in MAP20 in the Institute's look (Claude's pick), or in MAP16's boiler room.
 - The finds in id's hiding places: yes (Claude's pick), counted as secrets, or nothing.
+
+
+## MAP29: the way in told by things; the works order; small mends (built 2026-12-11)
+
+Task `map29-ways` (a worker on Opus). The design is the session's, as briefed on 2026-12-11 after Vadim's word on
+words on the screen ("nobody read that. We need more clues"): five changes. The model and the PUZZLE do not change.
+
+### What is built, where
+
+- **The fitters' trail** (map_secondfix.py `TRAIL`, `trail()`; gfx_secondfix.py `trail_board`; map29.zs Map29Notice
+  args 4 and 5). Three boards DOORS / BY THE ROOF, each with a red arrow, on two posts 40 high, with a plain plank back
+  2 behind. They are Map29Notice's kind: a wall sprite, drawn at 2.5 times and scaled 0.4.
+  - The safe deposit's porch: on the pavement before the great doors, facing the street. The arrow points north, up
+    the street.
+  - The archway to the houses' yard: on the pavement just south of its mouth. The arrow points into the archway.
+  - The yard: against its south front, west of the stair's door. The arrow points to the door.
+  - DOWN ONLY at the lantern's lip stays as it was.
+- **The plank walk** (`WALK`, `WALK_H` 2, `WORK_LAMP`; gfx `duckboards`: flats AJ29WN, AJ29WE). Duckboards 48 wide and
+  2 high run from the stair's top south (x 2824..2872), east along y -1688..-1640, then south to the lantern's stair
+  (x 3016..3064). The fitters' work lamp (the site's kind, LAMP_TID) stands at (3112, -1720) with its pool of light.
+  From the stair's top, the lantern's end is the lit place on the roof.
+  - **Neither the lamp nor the lantern shows from the street.** The fronts stand to the sky at 512, and the parapet
+    at 344 hides the roof from the pavement. So nothing was done there.
+- **The works order as a job table** (gfx `order_sheet`, AJ2VA0 288 by 156, on the fitters' bench as before).
+  - It reads THE INSTITUTE / WORKS ORDER, SAFE DEPOSIT, HIGH STREET / THREE LINES, BEFORE THE 14TH, then a table
+    DOOR | CUT AT PATTERN | HANG IN BAY with three rows: PLAIN | FITTING SHOP | GALLERY; BLUE | GALLERY | HALL; RED |
+    HALL | LOBBY.
+  - Under the table: DOORS GO IN BY THE ROOF LANTERN. DOWN ONLY. and VAULT TIME LOCK OPENS 11.45 A.M.
+  - A swatch daubed by each door: a chip of bare wood for PLAIN, blue, red.
+  - Signed FOREMAN W. BARTLETT, with the Institute's stamp (a door ajar in a ring).
+  - On USE: `Map29.SHEET_WORDS`, in six lines.
+- **The square's lamp heads by day.** The cause: a lamp put out in the morning became Map29LampOut, which is Doom's
+  COLU sprite, and COLU's head is painted yellow and white. Now Map29LampOut takes the translation `AjarLampUnlit`
+  (src/trnslate.txt: the yellows and the white to grey), so its head is a dead grey glass.
+- **The hoarding's scaffold board** (`SITE_PLANK`, x 2048..2052, y -2186..-2172, 126 high). It is a sector body now:
+  14 wide and 4 thick, stood on the pavement against the north panel 6 from the gap's edge: its face AJ29SB (deal,
+  the grain along it, a hoop iron round each end, its foot muddy), its edges AJ29SE, its top AJBOARD. The squeeze
+  through SITE_GAP (y -2240..-2192) stays 48, and the notice (y -2080..-2016) is clear. The plank painted on AJ29HB is gone; HB is the broken panel alone.
+- **The light well.**
+  - A bulkhead lamp (Map29Bulkhead, 20578) on the north wall over the gate, 140 up. It has a front (AJ29C0 lit, D0
+    out), a top (E0) and ends (F0), all sprites, and counts among the level's lamps.
+  - A pool of light (Map29Pool, 20579: AJ29G0, a flat sprite drawn additively) on the floor by the armour.
+  - The well's light is LT + 32 (it was LT - 16), its floor + 24.
+  - **By day the bulkhead goes out** with the street lamps (`Map29.LampOut`: Out state, the pool hidden). Under the
+    sky the well takes the day's light anyway.
+
+### Departures
+
+- **SHEET_WORDS is six lines, not the brief's four.** The brief's second line ran 88 characters, too wide for the
+  screen, so the three cut/hung pairs are a line each.
+- **The boards are cream with red stencilling**, as the notice Map29Notice is (the brief said chalk-white stencil).
+  Cream boards read better at night on brick, and they match the site's notice.
+- **The scaffold board stands upright against the panel**, not leaning askew as the painted one did: a box sector is
+  the plainest body, and from a 40-degree slant it reads as a board stood there (picture 10).
+- **Mode 27 is new**: a picture mode, 16 poses, the morning by script at 482.
+
+### Checks (the plain full build of bd51cec)
+
+- **Proofs as on main**: MAP29 solvable in 11 door actions, 287144 states, 0 stuck, can be lost for good: call
+  office; FITTER the same, can be lost for good: callbox.
+- **MAP29 smoke**, checks passed and failed (main's count in brackets): MODE 1 55, 0 (53: two new checks, the works
+  order tells cut and hung, and the way in); 2 54, 0 (54); 3 31, 0 (30: the works order tells cut and hung and the way
+  in); 11 28, 0; 13 54, 0 (53: noLampLitByDay); 14 14, 0; 15 15, 0; 17 17, 0; 18 15, 0; 19 29, 0; 22 14, 0; 23 24, 0;
+  24 12, 0; 25 10, 0. One run each, no script errors. MODE 2 needs more than 170 s of wall time: run with a longer
+  timeout.
+  - Two checks were changed:
+    - lampsLit counts the bulkhead among the lamps.
+    - The walks' "on the roofs" check takes 320 to 322, the roof or the plank walk on it.
+- **mapcheck**: 1641 sectors, 3 secret sectors, 2 problems: MAP04's two SLOTs, as before. **thingcheck** 0,
+  **itemcheck** 0.
+- **pkgdiff against main's package**: 6047 and 6058 entries; 9 differ, 11 new, none gone.
+  - Differ: maps/MAP29.wad, mapinfo.txt, trnslate.txt, map29.zs, map29test.zs, AJ2VA0 (the sheet) and AJ29HB (the
+    panel without the painted plank). Also AJ2OC0 and AJ2OD0: the notice on its posts, whose posts now have grain
+    (`on_posts` is shared with the trail boards).
+  - New: AJ29A0..G0, AJ29WN, AJ29WE, AJ29SB, AJ29SE.
+  - MAP28, MAP22 and FITTER are byte for byte the same.
+- **Pictures** (MODE 27, `tools/smoke_MAP29_27.cfg`, 16 poses), all looked at. The three boards at night and from
+  their approach; the walk from the stair's top and from the lantern's end; the works order from 48 away (and its
+  patch at 4x); the hoarding's board at a 40-degree slant; the well from the kerb and from inside; the square by day
+  from three places and a street lamp close. Main's package with the same poses for the board, the well and the day.
+
+### Not tested; weak
+
+- Nothing was played by hand.
+- The trail boards are wall sprites with posts painted on, as Map29Notice is: from the side they are thin.
+- From the kerb, the armour 336 below is still small. It now lies in a pool of light under a lit lamp, where before
+  it was a speck in the dark.
+- The lantern is not seen from the street (above), so the trail's last step is told only on the roof: by the walk and
+  the work lamp.
+
+### The last round before the merge (2026-12-11, the session; the turn of 09:53, main f67be07 merged in: notes only)
+
+- `wt.sh pack` at 6f8db38 (`BUILD_MEM=5g`). `tools/pkgdiff.py`: the packed package is entry for entry the worker's
+  tested one (6058 of 6058 identical; the classic package 9 of 9), so the worker's checks above are checks of this
+  package and were not run again.
+- Against main's package: 6038 entries identical, 9 differ (`maps/MAP29.wad`, `mapinfo.txt`, `trnslate.txt`,
+  `map29.zs`, `map29test.zs`, `AJ2VA0`, `AJ29HB`, and the DOWN ONLY notice's posts `AJ2OC0`, `AJ2OD0`: grain, at most
+  10 levels), 11 new (`AJ29WE`, `AJ29WN`, `AJ29A0` to `AJ29G0`, `AJ29SB`, `AJ29SE`).
+- The worker's pictures (mode 27) looked at by the session: the three boards from where each is read (each arrow
+  points the way), the plank walk from both ends with the lamp's pool at the lantern, the works order from 48 away
+  (every row read), the board at the hoarding from a slant, the well from the kerb and from inside, the square by
+  day before and after (the lamp heads). Nothing sent back.
+- Seen in the day views and not this task's: the street's fronts cut off by the sky over THEN's square (Vadim's note
+  of 2026-12-11; the task `map29-sky` of another session).
+
+## MAP11: the board of honour is MAP21's, forty years on (built 2026-12-11)
+
+Task `map11-board` (Claude on Fable; a worker on Opus). **Vadim**, 2026-12-11, play notes (a Google Doc, four notes
+with four pictures; the other three are MAP29's: "MAP29: Vadim's third play"), with a picture of MAP11's lobby:
+"Map11 - this done better in map21. Yes it was THEN rather then NOW, but it doesn't look as same thing older, it's
+rather looks like the draft vs real thing".
+
+**The cause.** The same board, OUR BEST WORKERS, was drawn twice by two pieces of code: MAP21's THEN
+(`gfx_longrun.honour_board`, AJUHB2: eight studio portraits, each a person) and MAP11's NOW (`gfx_institute.long_wall`,
+look 3, AJIMO3: grey boxes with a disc for a head). The second was the older drawing and was never brought up to the
+first.
+
+**What was built.** One drawing, `gfx_institute.honour_board(im, rect, aged=False)`: the cloth, the frame, the title,
+the eight portraits (one random stream, seed 7830, the same order at both times: portrait k is the same person) and
+the name strips; MAP21's picture calls it plain, MAP11's with `aged=True`, whose ageing has a stream of its own (1840).
+Aged: the cloth faded unevenly, darker and redder as new where the two prints were taken down (slots 2 and 5, as
+before: `HONOUR_GONE`), each with its two rusty pin holes; slot 2's name strip in place, slot 5's hanging from one pin;
+the six prints yellowed, one water-stained, one foxed, one slipped askew on one pin, one with a corner curled; the
+frame duller and chipped, dust on its ledge, the title duller. The rectangle and the slots are where they were
+(`HONOUR_RECT`: MAP21's ghost NOW is the same rectangle).
+
+**Where it shows**: AJIMO3 hangs on the lobby's north wall in MAP11 and in MAP21 NOW (where the south wall has the
+board's ghost). No wad changed.
+
+**Checked**: AJUHB2 is pixel for pixel what it was (the render's hash before and after; pkgdiff against main's
+package: 6047 entries, 1 different, textures/AJIMO3.png; the classic package identical); the full build passes; a
+picture from the engine at his spot (`tools/smoke_MAP11_41.cfg`, run by hand with `ajar_autotest 0`), looked at by
+Claude with the two boards side by side at 4x. **Not seen by Vadim.** Weak: the stain, the foxing and the chips are
+too small to see at play distance.
