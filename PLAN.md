@@ -55635,3 +55635,93 @@ MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
 - **Owed from this, beside the maps left**: MAP12 MODE 2 (the store's hole, `intoTheStoreByTheHole`) fails one of
   its two checks on main's package too, a different one each run: an unsteady test or an unsteady squeeze, not
   looked into.
+
+## MAP28: the dressing of parts 1 to 3 (built 2026-12-11)
+
+Task map28-dress-a: the six items as decided, nothing of the puzzle changed (no frame, door, stand rule or model
+moved; tools/puzzle28.py not run). Helpers in `tools/dress28.py`, pictures in `tools/gfx_return_dress.py` (AJ28A...),
+the views in `src/zscript/map28dresstest.zs` (MODE 17 on MAP28 and MAP22, views only, `tools/smoke_MAP28_17.cfg`,
+`smoke_MAP22_17.cfg`).
+
+### What was built, where
+
+1. **The hall and the way out on the 13th** (`tools/map_return.py`). The hall THEN 96 -> 120, laid joined
+   (ajarmap.shaped; every line given in it cut at its ends after) under six ceiling fittings (`FITTINGS13`, local
+   (176, 144), (848, 144), (512, 144), (208, 576), (816, 576), (512, 608); AJLITE 8 up, a trim rim), each with its pool
+   in steps of 12 (132, 144, 156, 168 under it), clear of the machine, the pictures and the banks' fronts; the
+   standing lamp by the west doorway's pool redrawn in steps of 12 (`hall_glows()`). The 15th: the same six fittings
+   unlit (AJ28ALU), its light as it was; AFTER none. The way out (`lit_way()`): corridor and leg 96 -> 112, the
+   covered way 80 -> 112, fittings with pools in steps of 12 (two in the corridor, two in its leg, two in the
+   covered way), and `END_LAMP` over the transit house's north door (-256, 3304): the covered way brightens toward it
+   in seven steps of 12 across its whole width, the door the brightest thing (196). (There is no switch at the
+   covered way's end any more: stage 1's was replaced by that door; the lamp is over the door.)
+2. **The ravine's walls THEN** (`tools/map_return_hill.py` `banks_glow()`, `BANK_GLOW`): a strip along each bank
+   172 at the face, 160 to 40, 148 to 64, 136 to 88 over the ravine's 124 (the brief's 136..144 at the wall left the
+   far wall still black in the pictures), the brightest of it and a lamp's pool kept (dress28.glow/lit); a lamp more
+   by the path under the far bank, (-320, 2568), at the longest dark stretch.
+3. **The wreck** (`deck_pieces()`, `wreck_beside()`; `src/zscript/night.zs`: a deck sector's `user_rest`, an int,
+   moves its rest by that much, default 0). Both times, same pieces: three lengths (y 2400..2436 at -110, 2456..2536
+   at -120, 2556..2592 at -125), two gaps to the floor (-128, the rock flat), two snapped joists across each gap
+   (-123), the breaks' faces splintered plank ends (the lengths' `side`, seen only once down: AJ28ASP THEN, AJ28ASQ
+   NOW). THEN scorched where charges sat (AJ28ASC at (104..140, 2456..2480) and (184..216, 2404..2424)); NOW the
+   forty-year flat (AJ28HWK) and two boards rotted through to the rock. Beside it, flat in the ravine's floor until
+   the deck lands and then risen (Land moves them up): two parapets lying (west 56..80 x 2528..2588, east 236..260 x
+   2404..2468, 8 high, their boarding up), three snapped posts standing (AJ28APT / AJ28APN: (84..92, 2572..2580) to
+   -76, (228..236, 2524..2532) to -72, (228..236, 2580..2588) to -84) and one lying aslant (252..304, 2534..2586).
+   (160, 2496) and both parapets at y 2496 come to rest at -120 as before; nh.falls stays 2.
+4. **The east steps NOW** (`east_steps_now()`, `STEPS_BOX` 512..800 x 2400..2520): the same eight rises of 16, each
+   riser a ragged line (points every 24 at most, off by up to 6), each north edge ragged and never south of the old
+   one; treads trodden earth (AJ28AEP), risers worn rock (AJ28ARK, no courses); four boulders against the far wall
+   (`BOULDERS`, 18..44 high, the same rock), weeds round their feet (AJ28AWR, on MAP07's rock flat).
+5. **The back lane THEN** (`tools/map_return_depot.py`): 120 -> 132, five lamps (`LAMPS_BACK`, the fifth at
+   (2144, 2568) in the north-east corner, part frame), pools in six rings of 10 (`BACK_RINGS`, to +60), the halt's
+   lantern in seven (`LANTERN_RINGS`, to +70).
+6. **The door rests as bodies** (`dress28.rest`, `rest_features`, `rest_controls`): two trestles of four legs (6 by
+   6, solid to 60: AJ28ALG sides, AJ28ARF ends), a rail on the front legs and a head over each trestle (a solid 3D
+   floor 52..60, AJ28ART faces with the felt pad) and a stretcher under each head (22..28, AJ28ARS), behind the USE
+   line, which stays where it was (its card AJNSTR and the notch's AJNSTS sides are gone). MAP28: the 13th's and the
+   15th's wing rest (tags 2892/2893 and 2894/2895, controls at (7808, 0) and (7808, 256)), the yard's THEN (2897/2898,
+   (7808, 512)); the rail 2 behind the line. MAP22 (`tools/map_dayreturn.py` `STAND22`): the same body under the tag,
+   x 192..320 (as wide as the tag: no edge of it cuts the plate), the rail 5 behind the line y 972 (MODE 1's walk
+   stands at (200, 960)), 18 deep, 2 of floor behind it; tags 2296/2297, controls east of everything. town.zs
+   Map22Stand, its DoomEdNum 20404, its sprites AJWS A/B and mapcheck's 20404 are gone. MAP28 has no door rest NOW
+   (the yard's is THEN only, the wing's the 13th and the 15th), so no weathered rest was built.
+
+### Checks (the last full plain build, commit f349688; package in the task's scratch, pk/final.pk3)
+
+- Build complete. MAP22's proof as before: solvable in 10 door actions, 1,212,387 states, 0 stuck. MAP28's model
+  not touched (puzzle28 not run).
+- Smoke runs on the package, passed / failed (main's package in the same runs alongside): MAP28 MODE 3 140 / 0, level
+  exited (at TIMEOUT 1000; at 600 it ran out in the last part, 137 / 0, as main's own run did at 600); MODE 4 25 / 0;
+  MODE 5 15 / 0; MODE 6 1 / 0; MODE 7 101 / 0 (main 101); MODE 8 1 / 0; MODE 9 66 / 0, exited; MODE 10 129 / 0,
+  exited; MODE 11 1 / 0; MODE 12 1 / 0; MODE 16 39 / 0. MAP22 MODE 1 115 / 0, exited (main 115, exited); MODE 3
+  1 / 0. No script errors. (A first build failed MAP22 MODE 1's walkTo_200_13248: the rest's leg stopped the walk to
+  (200, 960) at x 176; the rail was put 5 behind the line, 6d77a62.)
+- mapcheck MAP28: the same 10 problems as main's (8 WALL of the night lab's things, 2 lines of SLOT notes; the brief's
+  "12" was an older count); MAP22: the same 26 as main's. thingcheck and itemcheck: 0 for both maps.
+- pkgdiff against main's package: MAP28.wad, MAP22.wad, mapinfo.txt (the views' handler; Map22Stand's number gone),
+  zscript.zs (the include), town.zs (Map22Stand gone), night.zs (user_rest), the new zscript/map28dresstest.zs, 14 new
+  pictures (AJ28A...), AJWS A0/B0 gone. MAP29.wad, MAP07.wad and everything else identical; the classic package's
+  entries identical.
+- Pictures (MODE 17, before on main's package with the views script added, after on this one; the task's scratch,
+  views/b28_NN, a28_NN, b22_NN, a22_NN, side by side in views/cmp_*): each looked at.
+
+### Departures from the brief
+
+- The ravine's strips are brighter than asked (172 at the wall, not 136..144): at 144 the far wall was still black.
+- night.zs changed (a deck sector's `user_rest`): the wreck's lengths at heights of their own and the pieces rising
+  beside it need it; with no user_rest every deck falls as before. Not in the brief's list of files that may differ.
+- The covered way's "end switch" is the transit house's north door (stage 1's switch is gone); the lamp is over it.
+- The way out's corridor leg has two fittings (was one), the covered way two and the end lamp (was three).
+- MAP22's rest is 128 wide (the tag's width, MAP28's wing rest's), not 112, and its rail 5 behind the line, not 2.
+- No weathered rest NOW: MAP28 has no door rest NOW.
+
+### Not tested, weak
+
+- Nothing played by hand; the views are the software renderer's, his is darker.
+- The wreck's height differences are small (10, 0, -5 over the gaps' -128); from the hillside the breaks read by
+  their gaps and splintered faces more than by height. The scorch is a dark patch on the planks, small from afar.
+- The rest's trestles are plain boxes of timber (legs 6 wide, a rail and heads), no A-frame: from the front they read
+  as a frame with a rail. MAP22's is only 18 deep (the wall behind, the walk before), its trestles thin.
+- The 13th's wing corridor (where its rest stands) is as dark as before (96): not in the brief.
+- MAP28 has about 470 more sectors (the pools in steps, the wreck, the steps): no slowdown seen in the runs.
