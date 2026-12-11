@@ -231,6 +231,7 @@ class AjarLeakHandler : EventHandler
 			int n = r.Number();
 			if (n < 1 || n > MAXREG) continue;
 			region[n] = r;
+			r.ownSound = true;         // a region taken is history changing, not a machine: then.zs does not sound it
 			if (r.IsSource()) sources |= 1 << n;
 		}
 		let li = ThinkerIterator.Create("AjarLeakLimbo");

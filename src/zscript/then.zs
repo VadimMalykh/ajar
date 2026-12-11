@@ -37,6 +37,26 @@
 // A put-back (a new go, pdox.zs) is quiet. AjarThenSeized (20264): the same lever NOW, seized with rust:
 // its lines (Thing_Activate on the thing's tid) show user_seized0 or user_seized1 by the cause's setting
 // (the position the past left it in), and USE says "Seized with rust. It has not moved in years."
+// Long causes are heard (PLAN.md, "Long causes are heard; MAP22's handles move and click", 2026-12-11; Vadim of
+// MAP22's bus gate and first-aid posts: "this thing opens and closes without any sound"). Every cause's sectors, as
+// MoveCause moves them, are heard from their place with Doom II's own sounds: a ceiling that starts up
+// doors/dr1_open, one that starts down doors/dr1_clos, one landing shut on its floor plats/pt1_stop; a floor that
+// starts plats/pt1_strt, and plats/pt1_stop when it arrives. One voice per cause, per time (its sectors are grouped
+// by the time they lie at: THEN, NOW, ...), per change: the start from the sector of the group nearest the console
+// player that moves (a closing over an opening over a floor), the landing once, the floors' stop once they all stand
+// where the setting puts them (not twice with a landing in the same tic). Only what MoveCause itself moves: nothing at
+// the level's start (Snap), nothing for what is put in place at once (user_snapnow NOW, AFTER, the tests' Snap, a
+// put-back), nothing for a fire door's leaf (user_fire, user_firethen: leak.zs FireSounds hears those). A leaf held
+// by someone under it (user_hold) is heard when it actually starts, once. Counted for the tests (CauseSounds,
+// Heard), printed under ajar_autotest ("AJARTEST info cause sound <kind> cause <tid> <time> at t=<tic>").
+// A lever that moves (the same rule, every map): a line with Thing_Activate onto a cause whose mid picture NAME has
+// a twin NAME + U (MAP22's handles: tools/gfx_dayreturn.py THROWN) shows NAME while the cause stands in setting 0
+// and NAME + U in any other, kept so each tic however the cause was set (Levers), and a USE there that changes the
+// cause clicks (switches/normbutn) from whoever used it. A lever without a U twin is left as it is (the ANIMDEFS
+// switches click and flip by themselves). Left out (the session's decision, 2026-12-11): a cause with ownSound, set by
+// the script that speaks for it or whose sectors are no machine: night.zs's clock lines (its ShutterSound), MAP21's
+// belt heap (AjarRumble), MAP28's Map28Bolt (its Activate; its sectors are a 3D floor's control sectors), the leak's
+// regions (history changing), a beam's burnt holes (Setup, by its AjarThenEmitter).
 // THEN shows it: AjarThenEmitter (20183) a beam along args[1] (setting 1) or
 // args[2] (setting 2); AjarThenBelt (20184) runs its belt (sector tag args[1],
 // args[2] - 128 and args[3] - 128 units a tic along x and y) in setting 1.
@@ -212,6 +232,8 @@ class AjarThenCause : Actor
 	int timesSet;              // changes made to it (MAP21: its first change is said on the screen)
 	int reached;               // the settings a change has set it to, a bit each (AjarAmbush cause 63)
 	int user_snapnow;          // 1: NOW's sectors are at once in a new setting, with a shimmer (the header)
+	bool ownSound;             // heard by its own script: the general rule keeps silent (set by the script that owns it:
+	                           // night.zs's lines, map21.zs's AjarRumble, Map28Bolt, the leak's regions, a beam's emitter)
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 
@@ -221,6 +243,14 @@ class AjarThenCause : Actor
 		let th = AjarThenHandler.Get();
 		if (th) th.SetCause(self, (setting + 1) % Settings(), activator);
 	}
+}
+
+// Where a long cause is heard from (AjarThenHandler.Heard): one for each cause and time, moved to the sector that
+// sounds.
+class AjarThenSound : Actor
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +INVISIBLE +DONTSPLASH +NOTONAUTOMAP Radius 1; Height 2; }
+	States { Spawn: TNT1 A -1; Stop; }
 }
 
 // A long cause that follows a frame (thing 20208; the old door lab, PLAN.md "The old door lab", 7 and 8): its
@@ -580,11 +610,17 @@ class AjarThenHandler : EventHandler
 		while (tg = AjarThenTarget(ti.Next())) { tg.cause = FindCause(tg.args[0]); targets.Push(tg); }
 		let ei = ThinkerIterator.Create("AjarThenEmitter");
 		AjarThenEmitter em;
-		while (em = AjarThenEmitter(ei.Next())) emitters.Push(em);
+		while (em = AjarThenEmitter(ei.Next()))
+		{
+			emitters.Push(em);
+			let bc = FindCause(em.args[0]);
+			if (bc) bc.ownSound = true;        // a beam's burnt holes are no doors: not heard (2026-12-11)
+		}
 		let bi = ThinkerIterator.Create("AjarThenBelt");
 		AjarThenBelt bt;
 		while (bt = AjarThenBelt(bi.Next())) belts.Push(bt);
 		for (int i = 0; i < causes.Size(); i++) { Snap(causes[i]); ShowThen(causes[i]); }
+		HearSetup();
 		mapShown = -1;
 		if (when) MapTimes();
 		if (when && when.HasAfter()) AjarSkyWind.Make(when);       // (after.zs: none where no sector AFTER has a sky ceiling)
@@ -888,15 +924,22 @@ class AjarThenHandler : EventHandler
 
 	void MoveCause(AjarThenCause c)
 	{
-		bool closing = false, moving = false;
+		bool closing = false, moving = false, heard = false;     // heard: a sector of it moved this tic
 		for (int i = 0; i < secIdx.Size(); i++)
 		{
 			if (secCause[i] != c) continue;
 			Sector s = level.sectors[secIdx[i]];
+			hearMove[i] = 0;
 			if (s.GetUDMFInt('user_floors'))
 			{
 				double want = UserF(s, c.setting), now = FloorZ(s);
-				if (abs(want - now) > 0.01) { moving = true; s.MoveFloor(secFSpeed[i], s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false); }
+				if (abs(want - now) > 0.01)
+				{
+					moving = true;
+					s.MoveFloor(secFSpeed[i], s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
+					double got = FloorZ(s);
+					if (abs(got - now) > 0.001) { heard = true; hearMove[i] |= abs(want - got) <= 0.01 ? HM_FLOOR | HM_ARRIVED : HM_FLOOR; }
+				}
 				Flat(i, c);
 			}
 			if (s.GetUDMFInt('user_ceils'))
@@ -907,6 +950,8 @@ class AjarThenHandler : EventHandler
 					closing = moving = true;       // until it is shut, the cause's openings wait
 					if (s.GetUDMFInt('user_hold') && Occupied(i)) continue;
 					s.MoveCeiling(secCSpeed[i], s.ceilingplane.PointToDist(s.centerspot, want), -1, -1, false);
+					double got = CeilZ(s);
+					if (got < now - 0.001) { heard = true; hearMove[i] |= got <= FloorZ(s) + 0.01 ? HM_DOWN | HM_LANDED : HM_DOWN; }
 				}
 			}
 		}
@@ -920,7 +965,9 @@ class AjarThenHandler : EventHandler
 			moving = true;
 			if (closing && s.GetUDMFInt('user_hold')) continue;
 			s.MoveCeiling(secCSpeed[i], s.ceilingplane.PointToDist(s.centerspot, want), -1, 1, false);
+			if (CeilZ(s) > now + 0.001) { heard = true; hearMove[i] |= HM_UP; }
 		}
+		if (heard) Hear(c);        // (only then: Hear looks at every sector for each of the cause's times)
 		if (c.args[2] && wh)
 		{
 			let b = wh.BasinOfTag(c.args[2]);
@@ -941,6 +988,188 @@ class AjarThenHandler : EventHandler
 		{
 			let tg = targets[i];
 			if (tg && tg.cause == c) tg.Light(tg.args[1] ? c.setting == tg.args[1] - 1 : c.setting != 0);
+		}
+	}
+
+	// --- long causes heard; levers that move and click (2026-12-11: the head of this file) -------------------------
+	const HM_UP = 1;           // what MoveCause did to a sector this tic (hearMove): its ceiling went up,
+	const HM_DOWN = 2;         // ... down,
+	const HM_LANDED = 4;       // ... down onto its floor,
+	const HM_FLOOR = 8;        // its floor moved,
+	const HM_ARRIVED = 16;     // ... and stands where the setting puts it
+	enum ESound { CS_OPEN, CS_CLOSE, CS_THUD, CS_START, CS_STOP, CS_CLICK, CS_KINDS }
+	static const string CS_NAME[] = { "open", "close", "thud", "start", "stop", "click" };
+	static const string CS_SOUND[] = { "doors/dr1_open", "doors/dr1_clos", "plats/pt1_stop", "plats/pt1_strt", "plats/pt1_stop", "switches/normbutn" };
+	static const string TIME_NAME[] = { "NOW", "THEN", "BEFORE", "AFTER", "SIDE" };
+	Array<int> hearMove;       // per secIdx: HM_ bits, this tic
+	Array<int> secGrp;         // per secIdx: its group (a cause at a time), -1: not heard here (a fire door's leaf)
+	Array<AjarThenCause> grpCause;
+	Array<int> grpTime, grpChange, grpDone;     // grpDone: 1 the start heard, 2 the landing, 4 the floors' stop (this change)
+	Array<int> grpFloors;      // its floors moved in this change
+	Array<Actor> grpEmit;
+	Array<int> sndCount;       // (the tests) CS_KINDS x 5 times: sounds made
+	Array<int> logTid, logKind, logTime, logTic;    // (the tests, ajar_autotest only) every sound
+	Array<int> lvLine;         // lines of levers that move (a twin NAME + U): the line's index
+	Array<AjarThenCause> lvCause;
+	Array<string> lvName;      // NAME
+	Array<int> lvPre;          // the cause's timesSet when USE began (WorldLinePreActivated)
+
+	void HearSetup()
+	{
+		hearMove.Clear(); secGrp.Clear();
+		for (int i = 0; i < secIdx.Size(); i++)
+		{
+			hearMove.Push(0);
+			Sector s = level.sectors[secIdx[i]];
+			if (s.GetUDMFInt('user_fire') || s.GetUDMFInt('user_firethen')) { secGrp.Push(-1); continue; }
+			int t = when ? when.TimeOf(s.centerspot) : AjarThen.T_NOW;
+			int g = -1;
+			for (int k = 0; k < grpCause.Size(); k++) if (grpCause[k] == secCause[i] && grpTime[k] == t) { g = k; break; }
+			if (g < 0)
+			{
+				g = grpCause.Size();
+				grpCause.Push(secCause[i]); grpTime.Push(t); grpChange.Push(secCause[i].timesSet); grpDone.Push(0);
+				grpFloors.Push(0); grpEmit.Push(null);
+			}
+			secGrp.Push(g);
+		}
+		sndCount.Clear();
+		for (int k = 0; k < CS_KINDS * 5; k++) sndCount.Push(0);
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special != 130 || !l.sidedef[0]) continue;
+			let c = FindCause(l.args[0]);
+			if (!c) continue;
+			string nm = TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+			if (nm == "" || nm == "-" || !TexMan.CheckForTexture(nm .. "U", TexMan.Type_Any).IsValid()) continue;
+			lvLine.Push(i); lvCause.Push(c); lvName.Push(nm); lvPre.Push(-1);
+		}
+		Levers();
+	}
+
+	// The sounds of cause c's sectors this tic (MoveCause), a voice per time.
+	void Hear(AjarThenCause c)
+	{
+		if (c.ownSound) return;
+		let mo = players[consoleplayer].mo;
+		for (int g = 0; g < grpCause.Size(); g++)
+		{
+			if (grpCause[g] != c) continue;
+			if (grpChange[g] != c.timesSet) { grpChange[g] = c.timesSet; grpDone[g] = 0; grpFloors[g] = 0; }
+			int down = -1, up = -1, fl = -1, land = -1, arr = -1;
+			double dDown = 1e30, dUp = 1e30, dFl = 1e30, dLand = 1e30, dArr = 1e30;
+			bool floorsThere = true;
+			for (int i = 0; i < secIdx.Size(); i++)
+			{
+				if (secGrp[i] != g) continue;
+				Sector s = level.sectors[secIdx[i]];
+				int hm = hearMove[i];
+				if (s.GetUDMFInt('user_floors') && abs(UserF(s, c.setting) - FloorZ(s)) > 0.01) floorsThere = false;
+				if (!hm) continue;
+				double d = mo ? (mo.pos.xy - s.centerspot).Length() : 0;
+				if ((hm & HM_DOWN) && d < dDown) { down = i; dDown = d; }
+				if ((hm & HM_UP) && d < dUp) { up = i; dUp = d; }
+				if ((hm & HM_FLOOR) && d < dFl) { fl = i; dFl = d; }
+				if ((hm & HM_LANDED) && d < dLand) { land = i; dLand = d; }
+				if ((hm & HM_ARRIVED) && d < dArr) { arr = i; dArr = d; }
+			}
+			if (!(grpDone[g] & 1) && (down >= 0 || up >= 0 || fl >= 0))
+			{
+				grpDone[g] |= 1;
+				if (down >= 0) Heard(g, down, CS_CLOSE);
+				else if (up >= 0) Heard(g, up, CS_OPEN);
+				else Heard(g, fl, CS_START);
+			}
+			if (fl >= 0) grpFloors[g] = 1;
+			bool thud = false;
+			if (land >= 0 && !(grpDone[g] & 2)) { grpDone[g] |= 2; Heard(g, land, CS_THUD); thud = true; }
+			if (arr >= 0 && floorsThere && grpFloors[g] && !(grpDone[g] & 4))
+			{
+				grpDone[g] |= 4;
+				if (!thud) Heard(g, arr, CS_STOP);
+			}
+		}
+	}
+
+	// One sound of group g, from sector i's place.
+	void Heard(int g, int i, int kind)
+	{
+		Sector s = level.sectors[secIdx[i]];
+		Vector3 at = (s.centerspot, FloorZ(s) + 32);
+		if (!grpEmit[g]) grpEmit[g] = Actor.Spawn("AjarThenSound", at);
+		else grpEmit[g].SetOrigin(at, false);
+		if (grpEmit[g]) grpEmit[g].A_StartSound(CS_SOUND[kind], kind == CS_OPEN || kind == CS_CLOSE || kind == CS_START ? CHAN_BODY : CHAN_AUTO, CHANF_DEFAULT, 1.0, ATTN_NORM);
+		Count(grpCause[g], kind, grpTime[g]);
+	}
+
+	void Count(AjarThenCause c, int kind, int t)
+	{
+		t = clamp(t, 0, 4);
+		sndCount[kind * 5 + t]++;
+		if (!CVar.GetCVar("ajar_autotest").GetInt()) return;
+		logTid.Push(c.tid); logKind.Push(kind); logTime.Push(t); logTic.Push(level.maptime);
+		Console.Printf("AJARTEST info cause sound %s cause %d %s at t=%d", CS_NAME[kind], c.tid, TIME_NAME[t], level.maptime);
+	}
+
+	// (the tests) sounds of a kind (-1: any) at time t (-1: any) made so far
+	int CauseSounds(int kind = -1, int t = -1)
+	{
+		int n = 0;
+		for (int k = 0; k < CS_KINDS; k++)
+			for (int u = 0; u < 5; u++)
+				if ((kind < 0 || k == kind) && (t < 0 || u == t)) n += sndCount[k * 5 + u];
+		return n;
+	}
+
+	// (the tests, ajar_autotest) sounds of cause tid (0: any), of a kind (-1: any), at time t (-1: any), since tic `since`
+	int HeardOf(int tid, int kind = -1, int t = -1, int since = 0)
+	{
+		int n = 0;
+		for (int k = 0; k < logTid.Size(); k++)
+			if ((!tid || logTid[k] == tid) && (kind < 0 || logKind[k] == kind) && (t < 0 || logTime[k] == t) && logTic[k] >= since) n++;
+		return n;
+	}
+
+	// Each lever that moves shows NAME in its cause's setting 0, NAME + U in any other.
+	void Levers()
+	{
+		for (int k = 0; k < lvLine.Size(); k++)
+		{
+			let c = lvCause[k];
+			if (!c) continue;
+			Side sd = level.lines[lvLine[k]].sidedef[0];
+			string want = c.setting ? lvName[k] .. "U" : lvName[k];
+			if (!(TexMan.GetName(sd.GetTexture(Side.mid)) ~== want)) sd.SetTexture(Side.mid, TexMan.CheckForTexture(want, TexMan.Type_Any));
+		}
+	}
+
+	// (the tests) the picture lever line `li` shows now
+	string LeverShows(int li) { return li >= 0 && li < level.lines.Size() && level.lines[li].sidedef[0] ? TexMan.GetName(level.lines[li].sidedef[0].GetTexture(Side.mid)) : ""; }
+
+	override void WorldLinePreActivated(WorldEvent e)
+	{
+		if (!ready || !e.ActivatedLine) return;
+		int li = e.ActivatedLine.Index();
+		for (int k = 0; k < lvLine.Size(); k++) if (lvLine[k] == li && lvCause[k]) lvPre[k] = lvCause[k].timesSet;
+	}
+
+	// A USE that changed a lever's cause: a click from whoever used it.
+	override void WorldLineActivated(WorldEvent e)
+	{
+		if (!ready || !e.ActivatedLine) return;
+		int li = e.ActivatedLine.Index();
+		for (int k = 0; k < lvLine.Size(); k++)
+		{
+			if (lvLine[k] != li || !lvCause[k]) continue;
+			bool changed = lvPre[k] >= 0 && lvCause[k].timesSet != lvPre[k];
+			lvPre[k] = -1;
+			if (!changed) continue;
+			Actor by = e.Thing;
+			if (!by) by = lvCause[k];
+			by.A_StartSound(CS_SOUND[CS_CLICK], CHAN_AUTO, CHANF_DEFAULT, 1.0, ATTN_NORM);
+			Count(lvCause[k], CS_CLICK, when ? when.TimeOf((e.ActivatedLine.v1.p + e.ActivatedLine.v2.p) / 2) : AjarThen.T_NOW);
+			Levers();
 		}
 	}
 
@@ -1191,8 +1420,10 @@ class AjarThenHandler : EventHandler
 	{
 		if (!ready) Setup();
 		if (!when) return;
+		if (hearMove.Size() != secIdx.Size()) HearSetup();     // (a game saved before 2026-12-11)
 		FollowFrames();
 		for (int i = 0; i < causes.Size(); i++) MoveCause(causes[i]);
+		Levers();
 		ShowHidden();
 		Company();
 		atStart = false;

@@ -107,7 +107,7 @@ LOOKS = {
 }
 
 ROOMS = {"WK": "wk", "WI": "wi", "WC": "wc", "EL": "el", "EO": "eo", "T": "tr"}
-ALIGNED = ("Y", "YA", "YB", "YU", "YS", "YD", "G", "H", "A", "S", "L", "LS", "LV", "D", "DV", "DS", "EP", "ES") + tuple(ROOMS)
+ALIGNED = ("Y", "YA", "YB", "YU", "YS", "YD", "G", "H", "A", "S", "L", "LS", "LV", "LG", "D", "DV", "DS", "EP", "ES") + tuple(ROOMS)
 PICTURES = dict({t: 2 for t in ROOMS}, H=2)
 SAME = ("AJ7XN", "AJ7XL", "AJ7XA", "AJ7XH", "AJ6XC", "AJ6XB", "AJ6XG", "AJ6XS")
 
@@ -1032,7 +1032,8 @@ def make(out, rd, faces={}):
         lv.rect(0, 0, 64, 8, c["wood"])
         lv.rect(0, 0, 64, 1, shade(c["wood"], 1.3))
         lv.rect(0, 8, 64, 10, (20, 20, 20))
-        tex(name("LV"), lv)
+        tex(name("LG"), lv)        # the gallery's side (it was "LV" until 2026-12-11: the name the cave's lever
+                                   # below takes, so the gallery's sides in MAP07 showed the lever)
         tex(name("LB"), gy.crop(walls["L"], 160, 288))
         walls["D"] = tex(name("D"), dome_in(n))
         tex(name("DS"), gy.crop(walls["D"], 0, 64))
