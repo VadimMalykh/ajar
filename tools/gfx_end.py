@@ -1,9 +1,12 @@
 """The end room lab's pictures (map END, tools/map_end.py; src/zscript/spec.zs AjarBlastLamp, end.zs AjarEndMark). Wall
 sprites, their bottom at the thing's height.
 
-  AJEA<f>, AJEB<f>, AJEC<f>   a latch's lamp, 26 across: a plain round lamp in a dark rim with the latch's letter on
+  AJOA<f>, AJOB<f>, AJOC<f>   a latch's lamp, 26 across: a plain round lamp in a dark rim with the latch's letter on
                               it (A, B, C); the frame its state, as AjarLamp's: C green (blown), D red (holds), E amber
                               (its last seconds). No hands: in this game a clock face means a time door.
+                              (AJOA..AJOC, not AJEA..AJEC: those are MAP27's eve, gfx_eve27 SPRS; until 2026-12-11
+                              these took nine of its pictures, and the eve's papered room showed lamps lettered C and B.
+                              The build now stops on a picture written twice with other bytes: gfx.Pictures)
   AJEKA0, AJEKB0, AJEKC0      a latch's letter painted large on a wall, 50 x 60, in brush strokes (worn yellow paint)
   AJEKD0                      an arrow painted the same way, 50 x 30, pointing to the right
                               (AJEK, not AJEM: AJEMA0 is the optics emitter's lamp, gfx_institute2; until 2026-12-10
@@ -89,6 +92,6 @@ def arrow(seed):
 def make(out):
     for letter in "ABC":
         for f, lit in LIT.items():
-            out[f"sprites/AJE{letter}{f}0.png"] = lamp(letter, lit).png(grab=(13, 26))
+            out[f"sprites/AJO{letter}{f}0.png"] = lamp(letter, lit).png(grab=(13, 26))
         out[f"sprites/AJEK{letter}0.png"] = mark(letter, ord(letter)).png(grab=(25, 60))
     out["sprites/AJEKD0.png"] = arrow(7).png(grab=(25, 30))

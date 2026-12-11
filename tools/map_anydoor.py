@@ -116,6 +116,7 @@ SEAMS_H = {"N": (123, (1920, 2880), (2112, 2880)), "S": (67, (2080, 2344), (1952
 PIT_WAY = (351, 192)               # the doorway's near end: the pit's south wall, x 3104..2976 (y 1664)
 PIT_FRAME = (84, 128)              # frame 107: the corridor's west wall (x 2176), y 1856..1984
 PIT_SWITCH = 355                   # id's switch in the passage 26 (SR Door_Open tag 4: the SE door, for good)
+SE_JAMBS = (79, 87)                # the SE alcove's jambs on the hub's side: DOORBLU2, as W's DOORRED2 and NW's DOORYEL2
 K_YELLOW = (409, 32)               # YELLOW's far side: K's east step's wall (x 1792), y 2080..1952, facing the cyberdemon
 K_CYBER = 100                      # id's cyberdemon (1344, 2016), facing east
 K_NICHE = (1248, 2016)             # the niche behind it: the blue card, where id has the yellow skull (thing 123)
@@ -161,6 +162,14 @@ def hub(wadf, xl):
     for line in (60, 111):
         p.set_line(line, "Door_LockedRaise", 0, 16, 150, p.lines[line]["arg3"], repeat=True)
     p.set_line(97, "Door_LockedRaise", 0, 16, 150, LOCK_BLUE, repeat=True)
+    # ... and is marked blue as id marks W and NW (2026-12-11, Vadim, playing: "Blue-key door is not indicating blue
+    # (yellow and red - ok)"): id's key marking in this hub is the alcove's two jambs on the hub's side, DOORRED2 (W:
+    # lines 48, 57) and DOORYEL2 (NW: 102, 110), 16 long, one column of skulls each; door faces (BIGDOOR3) and tracks
+    # are plain. SE's jambs (79, 87; BROWNGRN as the plain alcoves') get DOORBLU2. They run square to the diagonal
+    # door, 16 * sqrt(2) long: the 16-wide texture drawn that wide (scalex_mid), one column of skulls as on W and NW.
+    # The backs are left as id's: W's sill (STONE2) and NW's alcove behind (SUPPORT3) carry no marking, nor does SE's.
+    for i in SE_JAMBS:
+        p.set_side(i, texturemiddle="DOORBLU2", scalex_mid=round(16 / math.hypot(16, 16), 6))
     # each opens from behind too, with its key (W's and NW's other faces had nothing: id's are D1 doors worked from the
     # hub); id's switch in the pit's passage that opened SE for good does it as the key door does
     back = {43: (39, LOCK_RED), 84: (83, LOCK_YELLOW), 34: (23, LOCK_BLUE)}

@@ -294,6 +294,8 @@ class AjarNight : EventHandler
 			for (int k = 0; k < clocks.Size(); k++) if (clocks[k].tid == l.args[0]) l.clock = clocks[k];
 			l.causeThen = th.FindCause(l.args[1]);
 			l.causeNow = th.FindCause(l.args[2]);
+			if (l.causeThen) l.causeThen.ownSound = true;      // heard by ShutterSound, not by then.zs's general rule
+			if (l.causeNow) l.causeNow.ownSound = true;
 			l.openThen = l.openNow = -1;
 			l.frame = l.user_plate;
 			if (l.args[2]) l.nowSelf = NowSelf(l, 'AJNQ', l.user_plate);
