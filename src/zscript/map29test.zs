@@ -80,6 +80,10 @@
 //      door 4); then the well and the call office: three found of three; no monster of the company in the kiosk.
 //      AJARTEST map29Kiosk=1.
 //   26 pictures (tools/smoke_MAP29_26.cfg: one every 40 tics; the list at Pictures26).
+// The houses over the square (2026-12-11, his note "still not fixed - sky overlaps the buildings"):
+//   30, 31 pictures from where he can stand in the square, the pockets, behind the bus, the forecourt and the street:
+//      30 by day (24 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
+//      AJARTEST map29Pictures30=1, map29Pictures31=1.
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -96,7 +100,7 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 26) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 26) || (k >= 1 && k <= 5) || k == 30 || k == 31) && level.mapname ~== "MAP29"; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -302,6 +306,7 @@ class Map29Test : EventHandler
 		else if (mode == 24) Well24(mo);
 		else if (mode == 25) Kiosk25(mo);
 		else if (mode == 26) Pictures26(mo);
+		else if (mode == 30 || mode == 31) PicturesHouses(mo, mode == 30);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
@@ -1371,6 +1376,70 @@ class Map29Test : EventHandler
 		if (tic == 765) Pose(mo, 1940, -2280, 85, 2);
 		mo.vel = (0, 0, 0);
 		if (tic == 840) Done("map29Pictures26");
+	}
+
+	// --- 30, 31: the houses over the square (map_secondfix THE SKY OVER THE SQUARE; Vadim's note of 2026-12-11, "still
+	// not fixed - sky overlaps the buildings"): views from where he can stand, posed at 40 n + 5 and shot at 40 n + 40
+	// (tools/smoke_MAP29_30.cfg, _31.cfg: the first shot at 80). 30 by day (the morning by script at tic 2, the company
+	// gone at tic 3), all of them; 31 at night, those marked N (night: true).
+	Array<double> hx, hy, ha, hp;
+	Array<bool> hn;
+	void HV(double x, double y, double a, double p, bool night = false) { hx.Push(x); hy.Push(y); ha.Push(a); hp.Push(p); hn.Push(night); }
+	void HouseViews()
+	{
+		HV(1950, 330, 315, -8, true);       //  1 his view (sky.png): from the square south-east over the fence's window
+		HV(2030, 360, 270, -8);             //  2 from the square's middle: south (the kiosk's storey, the window)
+		HV(2030, 360, 315, -8, true);       //  3 south-east (the window, the east house's corner)
+		HV(2030, 360, 0, -8);               //  4 east (the east house over the first-aid post, the shelter)
+		HV(2030, 360, 180, -8);             //  5 west (the museum's storeys, its porch)
+		HV(2030, 360, 225, -8);             //  6 south-west (the museum and the south houses' corner)
+		HV(1700, 600, 270, -6);             //  7 from the north-west, south along the museum's wall over its porch
+		HV(2300, 416, 180, -8);             //  8 before the first-aid post, west
+		HV(2300, 416, 225, -8);             //  9 the same, south-west
+		HV(2530, 640, 270, -30);            // 10 the shelter's open bay, south, looking up (the arcade)
+		HV(2530, 640, 225, -20);            // 11 the same, south-west
+		HV(2528, 700, 270, -14);            // 12 the shelter's fascia and the house over it, from 140
+		HV(1824, 330, 270, -10, true);      // 13 the kiosk from 200 with the storey over it
+		HV(1824, 150, 270, -35);            // 14 the kiosk close, looking up
+		HV(1624, 780, 0, -6);               // 15 from the west pocket's outer wall, east across the bus's front end
+		HV(1624, 780, 270, -28);            // 16 the same, south, looking up at the house over the pocket's wall
+		HV(2728, 780, 180, -6);             // 17 from the east pocket's outer wall, west across the bus's back
+		HV(2728, 780, 225, -16);            // 18 the same, south-west
+		HV(2176, 880, 270, -45);            // 19 from the strip behind the bus, south over the bus
+		HV(1800, 876, 20, -6);              // 20 the same, east-north-east along the lane's fence
+		HV(2224, -100, 90, -6, true);       // 21 from the forecourt north through the fence and the gate
+		HV(2224, -1000, 90, -4);            // 22 from the street north to the square
+		HV(2123, 194, 240, -25);            // 23 the window's west corner (2048, 64) from 150 inside the square
+		HV(2325, 194, 300, -25);            // 24 the window's east corner (2400, 64) from 150
+	}
+	Array<int> hk;
+	void PicturesHouses(Actor mo, bool day)
+	{
+		if (tic == 1)
+		{
+			mo.bDontThrust = true;
+			mo.player.cheats |= CF_NOTARGET;
+			HouseViews();
+			for (int i = 0; i < hx.Size(); i++) if (day || hn[i]) hk.Push(i);
+		}
+		if (day && tic == 2) M().MorningNow(PlayerPawn(mo));
+		if (day && tic == 3)
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+		}
+		int n = (tic - 45) / 40;
+		if (tic >= 45 && (tic - 45) % 40 == 0 && n < hk.Size())
+		{
+			int k = hk[n];
+			Pose(mo, hx[k], hy[k], ha[k], hp[k]);
+			Info(String.Format("view %d at (%.0f, %.0f) angle %.0f, shot at tic %d", k + 1, hx[k], hy[k], ha[k], tic + 35));
+		}
+		mo.vel = (0, 0, 0);
+		if (tic == 45 + 40 * hk.Size()) Done(day ? "map29Pictures30" : "map29Pictures31");
 	}
 
 	// --- 16: pictures --------------------------------------------------------------------------------------------------

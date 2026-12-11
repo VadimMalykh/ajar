@@ -71,6 +71,14 @@ The second version (2026-12-11: the building site's way in, the light well, NOW'
   flats/AJ29DG      the drain at the downpipe's foot: an iron gully grating over dark water
   textures/AJ29KS   NOW's kiosk's roller shutter, rusted and half fallen out of its box, 64 by 40 (masked: hung from the
                     doorway's lintel, down to 36 at the west end and 20 at the east; under it the doorway, open)
+
+The houses over the square (2026-12-11, Vadim's note "still not fixed - sky overlaps the buildings"; map_secondfix THE
+SKY OVER THE SQUARE): uppers laid from the sky's edge at 512 down to the square's walls at 144, by their place in the
+world (m.align: 64 wide, the same mirrored).
+  textures/AJ29QW   the south side's houses: MAP08's (AJ8XS), 64 by 368, its two storeys; brick where AJ8XS has the
+                    shops' fascia (houses_upper)
+  textures/AJ29QM   the museum's upper storeys on the west side, 64 by 368: its terracotta brick, a buff cornice, two
+                    windows one over the other (museum_upper)
 """
 import random
 
@@ -659,7 +667,68 @@ def pier_plate():
     return im
 
 
+def houses_upper():
+    """The houses over the square's south side (map_secondfix THE SKY OVER THE SQUARE, HOUSES): MAP08's houses (AJ8XS)
+    from the sky's edge at 512 down to the square's walls at 144, 64 by 368: its two storeys of rooms, and in its last
+    16 rows, where AJ8XS has the shops' fascia, brick as the rows over it (the bond's 16 rows), so that no shop hangs
+    over the square's wall."""
+    import gfx_store
+    st = gfx_store.street(False)
+    im = Img(64, 368)
+    im.px = [list(p) for p in st.px[:352 * 64]] + [list(p) for p in st.px[336 * 64:352 * 64]]
+    return im
+
+
+def museum_upper():
+    """The museum's upper storeys over the square's west side (map_secondfix HOUSES), 64 by 368 laid from the sky's
+    edge at 512 down to the museum's wall at 144 (its cornice there): MAP22's terracotta brick (gfx_square.museum's,
+    clean, as look 1's AJJ1MS0), a buff cornice with dentils at the top, two tall windows one over the other in each 64
+    (stone surrounds and sills, white sashes, a blind half down, the sky in the glass: AJJ1MW0's window without its
+    glint), a buff string course between the storeys and a buff band at the foot. The same mirrored (m.align)."""
+    import gfx_square
+    from gfx_bus import mix
+    stone = gfx_square.BUFF
+    im = gfx_square.bricks(64, 368, gfx_square.TERRA, 2981)
+    im.rect(0, 0, 64, 6, shade(stone, 1.08))                           # the cornice: its lip, its face, the dentils
+    im.rect(0, 6, 64, 16, stone)
+    im.rect(0, 15, 64, 16, shade(stone, 0.75))
+    for x in range(2, 64, 8):
+        im.rect(x, 16, x + 4, 22, shade(stone, 0.8))
+    im.rect(0, 22, 64, 25, shade(gfx_square.TERRA, 0.55))              # its shadow on the brick
+    im.rect(0, 178, 64, 186, shade(stone, 0.95))                       # the string course between the storeys
+    im.rect(0, 178, 64, 179, shade(stone, 1.1))
+    im.rect(0, 185, 64, 186, shade(stone, 0.7))
+    im.rect(0, 186, 64, 188, shade(gfx_square.TERRA, 0.6))
+    im.rect(0, 356, 64, 368, shade(stone, 0.9))                        # the foot band, over the museum's cornice
+    im.rect(0, 356, 64, 357, shade(stone, 1.1))
+    im.rect(0, 366, 64, 368, shade(stone, 0.65))
+    blind = (230, 220, 188)
+    white = (238, 234, 222)
+    for top, bottom in ((58, 158), (214, 324)):                        # the upper window, the lower (taller)
+        im.rect(14, top - 4, 50, bottom + 4, shade(stone, 0.95))       # the stone surround and its head
+        im.rect(12, top - 8, 52, top - 4, shade(stone, 1.05))
+        im.rect(12, top - 5, 52, top - 4, shade(stone, 0.75))
+        h = bottom - top
+        for y in range(top, bottom):                                   # the glass: the sky in it, darker down
+            f = (y - top) / h
+            for x in range(18, 46):
+                im.set(x, y, mix((168, 196, 222), (70, 92, 112), min(1, f * 1.3)))
+        for y in range(top, top + h * 2 // 5):                         # the blind, half down
+            for x in range(18, 46):
+                im.set(x, y, shade(blind, 0.9 if (y - top) % 4 == 3 else 1.0))
+        im.rect(18, top + h * 2 // 5 - 1, 46, top + h * 2 // 5 + 1, shade(blind, 0.7))
+        im.rect(31, top, 33, bottom, white)                            # the sashes: white paint
+        im.rect(18, top + h // 2 - 1, 46, top + h // 2 + 1, white)
+        im.frame(18, top, 46, bottom, white, 1)
+        im.rect(12, bottom + 4, 52, bottom + 8, shade(stone, 1.05))    # the sill
+        im.rect(12, bottom + 7, 52, bottom + 8, shade(stone, 0.75))
+        im.rect(14, bottom + 8, 50, bottom + 10, shade(gfx_square.TERRA, 0.6))
+    return im
+
+
 def make_second(out):
+    out["textures/AJ29QW.png"] = houses_upper().png()                 # the houses over the square (2026-12-11)
+    out["textures/AJ29QM.png"] = museum_upper().png()
     out["textures/AJ29PT.png"] = pier(128).png()
     out["textures/AJ29PL.png"] = pier_plate().png()
     out["textures/AJ29HA.png"] = hoarding(True, 2925).png()
