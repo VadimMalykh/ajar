@@ -938,21 +938,14 @@ PICTURE_DIRS = ("sprites", "textures", "flats", "patches", "graphics", "hires")
 
 # Pictures written twice with different bytes and let stand: {entry as Pictures keys it (folder/NAME): why}. The
 # second write is the one in the package. (The check's first run, 2026-12-11, found these and the end room lab's
-# lamps over MAP27's eve, AJEA..AJEC C..E: those renamed, gfx_end.py.)
+# lamps over MAP27's eve, AJEA..AJEC C..E: those renamed, gfx_end.py; and MAP07's gallery side under the cave's
+# lever, AJ7LV<n>: the side renamed AJ7LG<n>, gfx_observatory.py.)
 OVERRIDES = {
     # meant: the clocked door (CLOCKED) and the time door (ajartime.TIME) share the number 10; the texture AJDR10 is
     # the time door's (gfx_time.make; time.zs TIME_TEX, map_secret1), the clocked door is shown by its sprites
     "textures/AJDR10": "the time door's face over the clocked door's (they share the number 10)",
     # meant: MAP20's look paints the float mark again on its tank's own plates (gfx_highwater.make, with its look)
     "textures/AJFLOATM": "MAP20's look's float mark over the water lab's plain one",
-    # NOT meant, not mended (reported 2026-12-11, for the session to decide): MAP07's observatory draws AJ7LV<n> as
-    # the library gallery's side (gfx_observatory: tex(name("LV")), map_hinges7 STACKS side=T("LV"), 2026-11-16 15:06)
-    # and then the cave's lever under the same name (levers(out, f"AJ7LV{n}"), 2026-11-16 22:56; map_hinges7's cave
-    # lever line, map_return_hill's in MAP28). The lever is what the package has had since: the gallery's sides in
-    # MAP07 show the lever's picture. Kept as it is here so that this task's package changes nothing in MAP07 or MAP28.
-    "textures/AJ7LV1": "NOT meant: MAP07's gallery side under the cave lever (reported, not mended)",
-    "textures/AJ7LV2": "NOT meant: MAP07's gallery side under the cave lever (reported, not mended)",
-    "textures/AJ7LV3": "NOT meant: MAP07's gallery side under the cave lever (reported, not mended)",
 }
 
 

@@ -54441,14 +54441,17 @@ mapinfo and zscript only.)
 (mended). AJDR10: gfx.py draws the clocked door's leaf under its colour number 10 and gfx_time.make the time door's face
 under the same name (ajartime.TIME is 10 too); meant, as ajar.zs already says ("AJDR10 is the time door's"): let stand.
 AJFLOATM: the water lab's plain float mark, drawn again by MAP20's look on its tank's own plates (gfx_highwater.make);
-meant: let stand. **AJ7LV1, AJ7LV2, AJ7LV3: not meant, not mended, for the session.** MAP07's observatory
+meant: let stand. **AJ7LV1, AJ7LV2, AJ7LV3: not meant; mended by the session (below).** MAP07's observatory
 (gfx_observatory.make, 2026-11-16 15:06) draws AJ7LV<look> as the library gallery's side (map_hinges7 STACKS:
 `side=T("LV")`, the edges of the raised gallery over the library); the same evening (22:56, "Levers that look and sound
 like levers") `levers(out, f"AJ7LV{n}", ...)` drew the transit house's cave lever under the same name, and the lever is
 used by MAP07's cave lever line (map_hinges7) and MAP28's (map_return_hill). Since then MAP07's gallery sides (look 3,
 as built) show the lever's picture. The later one is the lever, used in two maps; renaming either changes what MAP07
-shows, so it is listed in OVERRIDES as NOT meant and left for the session (rename the gallery's side, e.g. AJ7LG<n>, in
-gfx_observatory and map_hinges7 STACKS: two lines, MAP07 only). Sprites sharing a four-letter name between two modules
+shows, so the worker listed it in OVERRIDES as NOT meant and left it for the session. The session (Claude on Fable)
+mended it in the same task: the gallery's side is AJ7LG<look> (gfx_observatory `tex(name("LG"), lv)`, map_hinges7 STACKS
+`side=T("LG")`, "LG" beside "LV" in ALIGNED so that the lever's line is laid as before), the lever keeps AJ7LV<look> in
+both maps, and the three entries are out of OVERRIDES. MAP07's gallery edge over the library now shows the lower
+bookshelves under a wooden rail, as it was drawn on 2026-11-16 and never seen in the game. Sprites sharing a four-letter name between two modules
 with different frames (AJJS, AJNG, AJNO, AJNP, AJNQ, AJNS: MAP28's added hours) were looked at too: no frame of one
 sprite is drawn by two modules.
 
