@@ -68,6 +68,18 @@
 //      directions from its middle, along the bus both ways and on past its ends); no pick-up, no frame but the
 //      doorway's. AJARTEST map29Doorway=1 checks=n failed=k.
 //   20, 21 pictures (tools/smoke_MAP29_20.cfg, _21.cfg; the shots' tics at Pictures20, Pictures21).
+// The second version (2026-12-11: the building site and the call office, the light well, NOW's kiosk: three secrets):
+//   23 the site and the call office by real movement and USE: the hoarding's squeeze (a door refused both ways, empty
+//      hands in and out), BLANK IV taken, hung in the site frame (the words; a Stray door open onto the call office,
+//      the pool it alone), through it (the secret, the prizes taken), the Stray door gone at 175 tics, the front door
+//      by USE from inside, out on the porch, shut by itself, nothing from the street. AJARTEST map29Site=1.
+//   24 the light well: the armour seen through the bars from the stair's foot, the gate refuses from there; over the
+//      kerb from the roof, the drop unharmed (no god), the secret, the prizes; the gate from inside, open for good, out
+//      to the stair's foot. AJARTEST map29Well=1.
+//   25 NOW's kiosk after the turn (through door 4, in by the shutter's gap, the megasphere, the secret, back THEN by
+//      door 4); then the well and the call office: three found of three; no monster of the company in the kiosk.
+//      AJARTEST map29Kiosk=1.
+//   26 pictures (tools/smoke_MAP29_26.cfg: one every 40 tics; the list at Pictures26).
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -84,7 +96,7 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 22) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 26) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -286,6 +298,10 @@ class Map29Test : EventHandler
 		else if (mode == 19) Doorway19(mo);
 		else if (mode == 20) Pictures20(mo);
 		else if (mode == 21) Pictures21(mo);
+		else if (mode == 23) Site23(mo);
+		else if (mode == 24) Well24(mo);
+		else if (mode == 25) Kiosk25(mo);
+		else if (mode == 26) Pictures26(mo);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
@@ -942,7 +958,9 @@ class Map29Test : EventHandler
 	}
 
 	// --- 19: the turn's doorway, and NOW's square ---------------------------------------------------------------------
-	bool InNow(Actor mo) { return mo.pos.x >= NOW_X1 && mo.pos.x <= NOW_X2 && mo.pos.y >= NOW_Y1 && mo.pos.y <= NOW_Y2; }
+	bool InNow(Actor mo) { return (mo.pos.x >= NOW_X1 && mo.pos.x <= NOW_X2 && mo.pos.y >= NOW_Y1 && mo.pos.y <= NOW_Y2) || InKiosk(mo.pos.xy); }
+	// NOW's kiosk, open since the second version (map_secondfix.KIOSK_IN and its doorway: MAP22 + (2176, 8896))
+	bool InKiosk(Vector2 p) { return p.x >= 1712 && p.x <= 1936 && p.y >= 8048 && p.y <= 8256; }
 	// run (real movement) at angle ang for n tics
 	bool Run(Actor mo, double ang, int n)
 	{
@@ -1012,7 +1030,7 @@ class Map29Test : EventHandler
 			int pick = 0, frames = 0, fixed = 0;
 			let it = ThinkerIterator.Create("Inventory");
 			Inventory i;
-			while (i = Inventory(it.Next())) if (!i.owner && i.pos.y > Map29.NOW_Y) pick++;
+			while (i = Inventory(it.Next())) if (!i.owner && i.pos.y > Map29.NOW_Y && !InKiosk(i.pos.xy)) pick++;     // (the kiosk's megasphere: mode 25)
 			let fi = ThinkerIterator.Create("AjarFrame");
 			AjarFrame f;
 			while (f = AjarFrame(fi.Next())) if (f.pos.y > Map29.NOW_Y) { frames++; if (f.door && f.door.args[3] == 1) fixed++; }
@@ -1091,6 +1109,270 @@ class Map29Test : EventHandler
 		if (tic == 1100) Done("map29Pictures21");
 	}
 
+	// =================================================================================================================
+	// The second version (2026-12-11): the building site and the call office, the light well, NOW's kiosk: the level's
+	// three counted secrets (map_secondfix: site(), call_office(), light_well(), now_square())
+	// =================================================================================================================
+	const SITE_FRAME = 160;            // map_secondfix.SITE_FRAME
+	const CALL = 270;                  // the call office's stray place (ajarmap.STRAY_ID)
+	const CALL_DOOR = 2983;            // map_secondfix.CALL_DOOR_TAG: the call office's front door
+	const WELL_GATE = 2984;            // map_secondfix.WELL_GATE_TAG
+	const STRAY_WORDS = "The BLANK IV door is cut where no room was built.\nIt belongs nowhere: it is a STRAY door now.\nThe STRAY door opens onto somewhere. It will not stay.";
+	AjarDoor madeDoor;
+	int madeAt, goneAt, health0;
+	void Watch()
+	{
+		if (madeDoor && madeDoor.IsStray() && !madeAt) madeAt = tic;
+		if (madeAt && !goneAt && !madeDoor) goneAt = tic;
+	}
+	bool SiteOpen()
+	{
+		Line l = L(SITE_FRAME);
+		return l && !(l.flags & (Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING)) && !l.getPortalDestination() && !l.sidedef[0].GetTexture(Side.mid).IsValid();
+	}
+	string PoolS()
+	{
+		Array<int> ids;
+		h.StrayPool(ids);
+		string s = "pool:";
+		for (int i = 0; i < ids.Size(); i++) s.AppendFormat(" %d", ids[i]);
+		return s;
+	}
+	string Secrets() { return String.Format("secrets %d of %d", level.found_secrets, level.total_secrets); }
+	double CeilAt(Vector2 p) { return level.PointInSector(p).ceilingplane.ZAtPoint(p); }
+	double CallDoor() { return CeilAt((2438, -848)) - 8; }        // the front door's gap (shut: 0)
+	double WellGate() { return CeilAt((3472, -1464)); }           // the well's gate's gap (shut: 0)
+	int Things(string cls, double x1, double y1, double x2, double y2)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create(cls);
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (!(a is "Inventory" && Inventory(a).owner) && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
+		return n;
+	}
+	Actor First(string cls)
+	{
+		let it = ThinkerIterator.Create(cls);
+		return Actor(it.Next());
+	}
+	int Ammo(Actor mo, string cls) { let i = mo.FindInventory(cls); return i ? i.amount : 0; }
+	int ArmourOf(Actor mo) { let a = BasicArmor(mo.FindInventory("BasicArmor")); return a ? a.amount : 0; }
+	int MonstersIn(double x1, double y1, double x2, double y2)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
+		return n;
+	}
+
+	// --- 23: the building site and the call office, by real movement and real USE ----------------------------------
+	// From the street through the hoarding's squeeze (empty hands; a door in the hand refused, both ways); BLANK IV taken
+	// from the trestle; hung in the site frame: the words, a Stray door open onto the call office (the pool: it alone);
+	// through it: the secret counted, the prizes there and taken; the Stray door gone at 175 tics, the frame open ground
+	// again; the front door by USE from inside, out onto the porch, shut by itself; from the street USE and a walk at it
+	// open nothing. AJARTEST map29Site=1 checks=n failed=k.
+	void Site23(Actor mo)
+	{
+		Watch();
+		if (S())
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			FindDoors();
+			Check("siteThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			Check("siteBlankIVOnTheTrestle", b4 && !b4.frame && !b4.carried && AjarBlank.Uncut(b4) && b4.args[1] == 19 && b4.Label() == "BLANK IV"
+				&& (b4.pos.xy - (1984, -2144)).Length() < 1 && Region(b4) == "site", DoorS(b4));
+			Check("siteFrame", F(SITE_FRAME) && AjarSite.IsSite(F(SITE_FRAME)) && F(SITE_FRAME).args[4] == 19 && !F(SITE_FRAME).door && SiteOpen(), LineWords(SITE_FRAME));
+			Check("siteCallOfficeShut", Walled(CALL, "AJDR7"), LineWords(CALL));
+			Check("sitePoolTheCallOfficeAlone", AjarSite.PlacesOnly() && PoolS() == "pool: 270", PoolS());
+			Check("siteCallOfficePrizes", Things("RocketLauncher", 2444, -1088, 2588, -672) == 1 && Things("Soulsphere", 2444, -1088, 2588, -672) == 1
+				&& Things("RocketBox", 2444, -1088, 2588, -672) == 2, "");
+			Check("siteFrontDoorShut", CallDoor() < 1, String.Format("gap %.0f", CallDoor()));
+			Pose(mo, 2120, -2216, 180);
+			Next();
+		}
+		// the squeeze: a door in the hand refused from the street; in and out with empty hands
+		if (S()) { Hold(true); Next(); }
+		if (S() && Ahead(mo, 180, 50)) { Check("siteSqueezeRefusesADoor", Region(mo) == "street" && mo.pos.x > 2048, RW(mo)); Hold(false); Next(); }
+		WM(mo, 2000, -2216);
+		if (S() && Waited(10)) { Check("siteSqueezeInEmptyHands", Region(mo) == "site" && abs(mo.pos.z) < 1, RW(mo)); Next(); }
+		WM(mo, 2110, -2216);
+		if (S()) { Check("siteSqueezeOutEmptyHands", Region(mo) == "street", RW(mo)); Next(); }
+		WM(mo, 2000, -2216); WM(mo, 2012, -2094);
+		// BLANK IV, from the trestle (USE from north of it)
+		TakeAt(mo, "siteTookBlankIV", b4, 1984, -2144, 270);
+		if (S()) { Info("taking BLANK IV: " .. SaidNow()); Pose(mo, 2010, -2216, 0); Next(); }
+		if (S() && Ahead(mo, 0, 50)) { Check("siteSqueezeRefusesBlankIV", Region(mo) == "site" && h.carried == b4, RW(mo)); Next(); }
+		// hung in the site frame (a real USE): a Stray door, open onto the call office
+		if (S()) { madeDoor = b4; Next(); }
+		WM(mo, 2010, -2080);                                            // (round the trestle's north end)
+		UseAt(mo, SITE_FRAME);
+		if (S())
+		{
+			Check("siteStrayWords", h.said == STRAY_WORDS, SaidNow());
+			Check("siteStrayDoorMade", b4 && b4.IsStray() && b4.Label() == "STRAY" && b4.frame == F(SITE_FRAME) && !h.carried, DoorS(b4));
+			Check("siteStrayOpensOntoTheCallOffice", LinkedTo(SITE_FRAME, CALL) && LinkedTo(CALL, SITE_FRAME), LineWords(SITE_FRAME) .. "; " .. LineWords(CALL));
+			Next();
+		}
+		// through it: the call office, the secret; on along the room past the prizes
+		if (S() && Ahead(mo, 180, 24)) { Check("siteThroughIntoTheCallOffice", Region(mo) == "call office" && level.found_secrets == 1, RW(mo) .. "; " .. Secrets()); Next(); }
+		WM(mo, 2540, -856); WM(mo, 2500, -856);
+		if (S())
+		{
+			Check("siteCallOfficePrizesTaken", mo.FindInventory("RocketLauncher") && mo.health > 100, String.Format("health %d, rockets %d", mo.health, Ammo(mo, "RocketAmmo")));
+			Next();
+		}
+		// the Stray door gone at 175 tics: the frame open ground, the call office's place shut
+		if (S() && goneAt && Waited(5))
+		{
+			Check("siteStrayGoneAt175", goneAt - madeAt >= 174 && goneAt - madeAt <= 177, String.Format("made at %d, gone at %d", madeAt, goneAt));
+			Check("siteFrameOpenAgain", !F(SITE_FRAME).door && SiteOpen() && Walled(CALL, "AJDR7"), LineWords(SITE_FRAME) .. "; " .. LineWords(CALL));
+			Next();
+		}
+		// the front door: USE from inside opens it; out onto the porch; it shuts by itself
+		WM(mo, 2470, -848);
+		UseNow(mo, 180);
+		if (S() && Waited(55)) { Check("siteFrontDoorOpensFromInside", CallDoor() >= 90, String.Format("gap %.0f", CallDoor())); Next(); }
+		WM(mo, 2404, -848);                                             // (out of the doorway: the porch is 32 deep)
+		if (S()) { Check("siteOutOnThePorch", Region(mo) == "street" && mo.pos.x < 2420, RW(mo)); Next(); }
+		if (S() && (CallDoor() < 1 || Waited(400))) { Check("siteFrontDoorShutsByItself", CallDoor() < 1, String.Format("gap %.0f after %d tics", CallDoor(), Age())); Next(); }
+		// from the street: USE does nothing, a walk at it goes nowhere
+		if (S()) { Pose(mo, 2414, -848, 0); h.said = ""; PressUse(mo, 0); Next(); }
+		if (S() && Waited(40)) { Check("siteFrontDoorNotFromTheStreet", CallDoor() < 1, String.Format("gap %.0f; %s", CallDoor(), SaidNow())); Next(); }
+		if (S() && Ahead(mo, 0, 40)) { Check("siteFrontDoorNoWayIn", Region(mo) == "street" && level.found_secrets == 1, RW(mo)); Next(); }
+		if (S()) Done("map29Site");
+	}
+
+	// --- 24: the light well -------------------------------------------------------------------------------------------
+	// From the stair's foot: the blue armour seen through the bars; the gate refuses USE and a walk; from the roof over
+	// the kerb, the drop (no god: no harm), the secret counted, the prizes taken; the gate by USE from inside opens
+	// and stays open; out to the stair's foot. AJARTEST map29Well=1 checks=n failed=k.
+	void Well24(Actor mo)
+	{
+		if (S())
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			Check("wellThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			Check("wellPrizes", Things("BlueArmor", 3408, -1616, 3568, -1472) == 1 && Things("ShellBox", 3408, -1616, 3568, -1472) == 2, "");
+			Check("wellGateShut", WellGate() < 1, String.Format("gap %.0f", WellGate()));
+			Pose(mo, 3424, -1400, 270);
+			Next();
+		}
+		if (S() && Waited(2))
+		{
+			let ar = First("BlueArmor");
+			Check("wellArmourSeenThroughTheBars", ar && mo.CheckSight(ar, SF_IGNOREVISIBILITY), ar ? String.Format("the armour at (%.0f, %.0f)", ar.pos.x, ar.pos.y) : "no armour");
+			Pose(mo, 3472, -1410, 270);
+			Next();
+		}
+		if (S() && Waited(3)) { h.said = ""; PressUse(mo, 270); Next(); }
+		if (S() && Waited(40)) { Check("wellGateRefusesFromOutside", WellGate() < 1, String.Format("gap %.0f; %s", WellGate(), SaidNow())); Next(); }
+		if (S() && Ahead(mo, 270, 40)) { Check("wellGateNoWayFromTheFoot", mo.pos.y > -1460 && abs(mo.pos.z) < 1, RW(mo)); Next(); }
+		// the roof, over the kerb: the drop
+		if (S()) { Pose(mo, 3488, -1680, 90); mo.player.cheats &= ~CF_GODMODE; health0 = mo.health; Next(); }
+		if (S() && Ahead(mo, 90, 20)) Next();                          // (stopped over the well: he drops straight)
+		if (S() && Waited(40))
+		{
+			Check("wellDropLandsAlive", Region(mo) == "well" && abs(mo.pos.z) < 1 && mo.health == health0, RW(mo) .. String.Format("; health %d (was %d)", mo.health, health0));
+			Check("wellSecretCounted", level.found_secrets == 1, Secrets());
+			mo.player.cheats |= CF_GODMODE;
+			Next();
+		}
+		WM(mo, 3512, -1512); WM(mo, 3480, -1512); WM(mo, 3420, -1512);
+		if (S()) { Check("wellPrizesTaken", ArmourOf(mo) >= 200 && Ammo(mo, "Shell") >= 40, String.Format("armour %d, shells %d", ArmourOf(mo), Ammo(mo, "Shell"))); Next(); }
+		// the gate from inside
+		WM(mo, 3472, -1500);
+		UseNow(mo, 90);
+		if (S() && Waited(40)) { Check("wellGateOpensFromInside", WellGate() >= 100, String.Format("gap %.0f", WellGate())); Next(); }
+		WM(mo, 3472, -1400);
+		if (S()) { Check("wellOutToTheStairsFoot", mo.pos.y > -1456 && abs(mo.pos.z) < 1, RW(mo)); Next(); }
+		if (S() && Waited(200)) { Check("wellGateStaysOpen", WellGate() >= 100, String.Format("gap %.0f", WellGate())); Done("map29Well"); }
+	}
+
+	// --- 25: NOW's kiosk, and the three secrets in one run ------------------------------------------------------------
+	// The turn by script; through door 4 to NOW; across the square into the kiosk by its shutter's gap: the secret,
+	// the megasphere; back THEN by door 4. Then the light well (from the roof) and the call office (BLANK IV hung by
+	// script, stepped through): three found of three; no monster of the turn's company in the kiosk at the end.
+	// AJARTEST map29Kiosk=1 checks=n failed=k.
+	void Kiosk25(Actor mo)
+	{
+		let m = M();
+		Watch();
+		if (S())
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			FindDoors();
+			Check("kioskThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			let mega = First("Megasphere");
+			Check("kioskMegasphereInside", mega && InKiosk(mega.pos.xy) && Things("Megasphere", 1712, 8048, 1936, 8256) == 1, mega ? Where(mega) : "none");
+			m.MorningNow(PlayerPawn(mo));
+			Pose(mo, 2240, 600, 90);
+			Next();
+		}
+		if (S() && Ahead(mo, 90, 70)) { Check("kioskToNow", Region(mo) == "now", RW(mo)); Next(); }
+		WM(mo, 1900, 8420); WM(mo, 1760, 8300); WM(mo, 1760, 8200);
+		if (S()) { Check("kioskInThroughTheShutter", InKiosk(mo.pos.xy) && level.found_secrets == 1, RW(mo) .. "; " .. Secrets()); Next(); }
+		WM(mo, 1824, 8128);
+		if (S()) { Check("kioskMegasphereTaken", Things("Megasphere", 1712, 8048, 1936, 8256) == 0 && mo.health >= 200 && ArmourOf(mo) >= 200, String.Format("health %d, armour %d", mo.health, ArmourOf(mo))); Next(); }
+		WM(mo, 1760, 8300); WM(mo, 2240, 8780);
+		if (S() && Ahead(mo, 90, 90)) { Check("kioskBackThen", Region(mo) == "square" && level.found_secrets == 1, RW(mo)); Next(); }
+		// the light well, from the roof
+		if (S()) { Pose(mo, 3488, -1680, 90); Next(); }
+		if (S() && Ahead(mo, 90, 20)) Next();
+		if (S() && Waited(40)) { Check("kioskRunWell", level.found_secrets == 2, Secrets()); Next(); }
+		// the call office: BLANK IV into the site frame by script, stepped through
+		if (S()) { Carry(b4); madeDoor = b4; Vector2 p = Off(SITE_FRAME, 40); Pose(mo, p.x, p.y, InAngle(SITE_FRAME) + 180); h.UseFrame(F(SITE_FRAME), mo); Next(); }
+		if (S() && Ahead(mo, 180, 24)) { Check("kioskRunCallOffice", Region(mo) == "call office", RW(mo)); Next(); }
+		if (S() && Waited(5)) { Check("allThreeSecretsFound", level.found_secrets == 3 && level.total_secrets == 3, Secrets()); Next(); }
+		// the turn's company: none in the kiosk
+		if (S() && (m.turnAt >= 0 && level.maptime - m.turnAt > LAST_WAVE + 35 * 20))
+		{
+			Check("kioskNoMonsterInIt", MonstersIn(1712, 8048, 1936, 8256) == 0, String.Format("%d", MonstersIn(1712, 8048, 1936, 8256)));
+			Done("map29Kiosk");
+		}
+	}
+
+	// --- 26: pictures of the second version (tools/smoke_MAP29_26.cfg: one every 40 tics, each posed 35 before) ------
+	// 1 the hoarding's gap from the street at night; 2 the same at a slant; 3 the site: the frame and its plate; 4 the
+	// trestle with BLANK IV, the lamp; 5 the Stray door open onto the call office (BLANK IV hung by script at 162);
+	// 6 the call office from the Stray door's side; 7 from the front door's side (the Stray door open: the site); 8 the
+	// counter and the prizes; 9 the east wall, the Stray place shut again; 10 the bench under the clock; 11 the porch
+	// from the street, the front door open (by script at 395, as USE from inside does); 12 the light well from the kerb,
+	// looking down; 13 from the stair's foot through the bars; 14 inside it, looking north at the gate and the window;
+	// 15 its south end (the downpipe, the drain, the dustbin); 16 NOW's kiosk from the square; 17 its shutter close;
+	// 18 inside it; the morning by script at 722: 19 the gap by day; 20 the site by day.
+	void Pictures26(Actor mo)
+	{
+		let m = M();
+		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; FindDoors(); }
+		if (tic == 5) Pose(mo, 2150, -2216, 180, -4);
+		if (tic == 45) Pose(mo, 2110, -2120, 235, -4);
+		if (tic == 85) Pose(mo, 2010, -2010, 195, -2);
+		if (tic == 125) Pose(mo, 1940, -2280, 85, 2);
+		if (tic == 162) { Carry(b4); Vector2 p = Off(SITE_FRAME, 40); Pose(mo, p.x, p.y, 180); h.UseFrame(F(SITE_FRAME), mo); }
+		if (tic == 165) Pose(mo, 1990, -2048, 180, 2);
+		if (tic == 205) Pose(mo, 2598, -848, 180, 2);
+		if (tic == 245) Pose(mo, 2460, -848, 0, 2);
+		if (tic == 285) Pose(mo, 2560, -812, 235, 12);
+		if (tic == 325) Pose(mo, 2470, -848, 0, 2);
+		if (tic == 365) Pose(mo, 2465, -860, 280, 2);
+		if (tic == 395) level.ExecuteSpecial(12, mo, null, false, CALL_DOOR, 16, 105, 0, 0);
+		if (tic == 405) Pose(mo, 2330, -848, 0, -2);
+		if (tic == 445) Pose(mo, 3488, -1624, 90, 56);
+		if (tic == 485) Pose(mo, 3424, -1380, 270, 6);
+		if (tic == 525) Pose(mo, 3480, -1596, 90, -6);
+		if (tic == 565) Pose(mo, 3488, -1480, 270, 14);
+		if (tic == 605) Pose(mo, 1800, 8440, 265, -2);
+		if (tic == 645) Pose(mo, 1760, 8296, 270, -14);
+		if (tic == 685) Pose(mo, 1760, 8236, 300, 4);
+		if (tic == 722) m.MorningNow(PlayerPawn(mo));
+		if (tic == 725) Pose(mo, 2150, -2216, 180, -4);
+		if (tic == 765) Pose(mo, 1940, -2280, 85, 2);
+		mo.vel = (0, 0, 0);
+		if (tic == 840) Done("map29Pictures26");
+	}
+
 	// --- 16: pictures --------------------------------------------------------------------------------------------------
 	void Pictures16(Actor mo)
 	{
@@ -1129,7 +1411,7 @@ class Map29Test : EventHandler
 	// =================================================================================================================
 	const WALKKEY = 0x1900;
 	const SHEET_TID = 2997;
-	AjarDoor b1, b2, b3;
+	AjarDoor b1, b2, b3, b4;
 	int kills, killsSquare;            // the company (modes 1, 2), killed by the test as it comes: see Safe
 	Vector2 shopFront;
 
@@ -1142,6 +1424,7 @@ class Map29Test : EventHandler
 			if (d.args[1] == AjarBlank.BLANK1) b1 = d;
 			else if (d.args[1] == AjarBlank.BLANK2) b2 = d;
 			else if (d.args[1] == AjarBlank.BLANK3) b3 = d;
+			else if (d.args[1] == AjarBlank.BLANK4) b4 = d;
 			else if (d.args[1] == 5) violet = d;
 		}
 	}
@@ -1195,6 +1478,9 @@ class Map29Test : EventHandler
 		if (x >= 0 && x <= 768 && y >= 0 && y <= 640 && z > -50 && z < 100) return "hall";
 		if (x > 768 && x <= 1296 && y >= -112 && y <= 640) return "lobby";      // the well and its stairs, the lobby
 		if (x > 1296 && x <= 1632 && y >= 160 && y <= 480) return "vault";
+		if (p.x >= 1792 && p.x <= 2032 && p.y >= -2304 && p.y <= -1792) return "site";
+		if (p.x >= 2436 && p.x <= 2604 && p.y >= -1088 && p.y <= -672) return "call office";
+		if (p.x >= 3408 && p.x <= 3568 && p.y >= -1616 && p.y <= -1472) return "well";
 		if (p.x >= 2048 && p.x <= 2480 && p.y >= -2944 && p.y <= 64) return "street";
 		if (p.y > Map29.NOW_Y) return "now";
 		if (p.x >= 1536 && p.x <= 2816 && p.y > 64 && p.y <= 1152) return "square";
@@ -1424,7 +1710,7 @@ class Map29Test : EventHandler
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
 			Check("start", (mo.pos.xy - (2288, -150)).Length() < 1 && !h.carried && M().seat == M().gateBench, RW(mo));
-			Check("threeBlanksInTheRack", b1 && b2 && b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && AjarBlank.Uncut(b3) && h.blanks == 3
+			Check("threeBlanksInTheRack", b1 && b2 && b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && AjarBlank.Uncut(b3) && h.blanks == 4
 				&& Region(b1) == "shop" && Region(b2) == "shop" && Region(b3) == "shop", DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
 			Check("threePatternsThreeBays", Pat(150) && Pat(151) && Pat(152) && F(104) && F(102) && F(105) && Stand(301) && Stand(302) && Stand(303)
 				&& Walled(150, "AJPN0") && Walled(151, "AJPN1") && Walled(152, "AJPN2"), LineWords(150) .. "; " .. LineWords(151) .. "; " .. LineWords(152));

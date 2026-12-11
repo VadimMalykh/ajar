@@ -31,10 +31,19 @@ own coordinates (x east, y north):
                opening x 2624..2752, y -272..-256 in its south wall; VIOLET's far side (205) in its west end (its
                recess to x 2416), the brass frame (190) in its east end (to x 2864, clear of the yard at 2880).
                The telephone exchange's shut front x 2400, y -1104..-656 (MAP09's front, AJ9Y1), its porch x
-               2400..2432, y -912..-784 with the shut door x 2432..2448, y -880..-816 and its sign.
+               2400..2432, y -912..-784 with the shut door (x 2436..2440 in its reveals x 2432..2444), y -880..-816
+               and its sign. Behind it (the second version) THE CALL OFFICE x 2444..2588, y -1088..-672 (CALL_BOX,
+               MAP09's look: two call boxes on its north wall, the counter x 2492..2588, y -928..-896, the bench under
+               the office clock on its south wall), its stray place (270) in the east wall y -880..-816 (to x 2622,
+               clear of the yard's balcony at 2624); its floor before that the first secret (CALL_SECRET); the front
+               door opens from inside only (CALL_DOOR_TAG) and shuts by itself.
                The archway to the houses' yard: covered x 2400..2528, then an alley under the sky x 2528..2848, y
                -1280..-1184, into MAP04's wash house porch.
                The houses' roof x 2416..3584, y -1744..-1472 (ROOF, 320), its parapet over the street x 2400..2416.
+               In it (the second version) THE LIGHT WELL x 3408..3568, y -1616..-1472 (WELL), floor 0, under the sky,
+               its kerb 16 wide at 336 round three sides (x 3392..3584, y -1632..-1472): the second secret. In its
+               north wall, to the stair's foot, a bolted door x 3440..3504 (WELL_GATE_TAG) and a barred window x
+               3408..3432. The skylight x 3264..3456, y -1744..-1680 (until then y -1712..-1648).
                The safe deposit's front x 2480, y -2944..-2048 (the pavement wider there, x 2400..2480), its porch x
                2400..2480, y -2832..-2464 under the sign (to -2608 until 2026-12-10); north of the wicket on it THE
                PORCH'S BENCH (PORCH_BENCH) x 2448..2480, y -2600..-2488, facing west to the street, the board VAULT
@@ -48,7 +57,11 @@ own coordinates (x east, y north):
                plain wall, its key cage, grille and the squeeze to the showroom are not here; its crate by the
                dock's south wall is carried to the wall (no slot behind it).
                The building site behind a hoarding x 2032..2048, y -2304..-1792 (144 high, the notice on it): the
-               site x 1792..2032, nothing there to reach.
+               site x 1792..2032 (SITE). The second version: entered by a squeeze (500) through the hoarding at y
+               -2240..-2192 (SITE_GAP); in it a wall's first courses x 1880..1896, y -2240..-1856 with a stone pier
+               y -2160..-1936 and in the pier the site frame (SITE_FRAME 160, its mouth y -2080..-2016 facing east,
+               its plate on the north jamb), the fitters' trestle x 1952..1976, y -2192..-2096 with BLANK IV
+               (BLANK4_AT), the site lamp, planks and bricks behind the wall.
   the yard     MAP04's yard, its balcony, roof, loft and light well (scenery), DX4/DY4 = (2880, -1344): yard x
                2880..4416, y -1344..-192. The stair to the roofs: from the yard's south front x 3408..3504 (y -1344)
                into a stairwell x 2800..3504, y -1456..-1360, 16 steps of 20 west up to 320, out at x 2800..2896 onto
@@ -94,12 +107,16 @@ Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squ
 doorway: NOW's frame end, THEN's far end), GATE_ID 2994, the patterns 150, 151, 152 and the bays 104, 102, 105 (stage 2);
 sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992, NOW_SKY_TAG 2988 (NOW's square: its own night), DOOR4_SHUT_TAG 2989
 (door 4's shutter THEN); thing ids LAMP_TID 2991, BENCH_TID 2995, PORCH_BENCH_TID 2998, VOICE_TID 2996, SHEET_TID 2997,
-the stands 301, 302, 303 (stage 2). PUZZLE: stage 2.
+the stands 301, 302, 303 (stage 2). PUZZLE: stage 2. The second version (2026-12-11): line ids SITE_FRAME 160 (its
+AjarFrame thing the same), 270 (the call office's stray place: ajarmap.STRAY_ID); sector tags TRESTLE_TAG 2982 (the
+trestle's 3D floor), CALL_DOOR_TAG 2983 (the call office's front door), WELL_GATE_TAG 2984 (the light well's bolted
+door). Secrets (special 1024, one sector each): the call office's CALL_SECRET, the light well's floor, NOW's kiosk.
 
 NOW's square (Vadim's second play, 2026-12-10: "What's this? Draft?", of the painted night through door 4): MAP22's NOW
 square, the piece south of the old bus (its south face, the kiosk, the shelter with the stop's post and clock, a lamp, the
 fence), at MAP22 + (NDX, NDY), 8192 north of THEN's square: every way out of it shut (the other bus doors stone or a shut
-face, the museum's, the kiosk's and the shelter's doors walls), no frame in it, no pick-up, its own night (NOW_SKY_TAG,
+face, the museum's and the shelter's doors walls), no frame in it, no pick-up but the kiosk's (the second version: the
+kiosk open, its shutter half fallen, a megasphere in it, the third secret), its own night (NOW_SKY_TAG,
 SKY1 by a sky transfer: it stays night when the level's sky goes to day). Door 4 of bus 10 THEN and the old bus's door 4
 NOW are one fixed doorway (ajarmap's, as MAP22's and MAP26's), shut by a shutter THEN until the turn.
 
@@ -449,6 +466,11 @@ class _Now:
         return getattr(m, k)
 
 
+KIOSK_IN = (-464, -848, -240, -656)     # NOW's kiosk inside (MAP22's coordinates, as its kiosk)
+KIOSK_GAP = (-448, -384)                # its doorway in the front at y -640 (16 deep), where MAP22's bolted door is
+KIOSK_MEGA = (-352, -768)               # the megasphere
+
+
 def now_low(wall=None, ctex=None):
     return dict(dict(ceil=128, ctex=ctex or "AJBOARD"), **(dict(wall=wall) if wall else {}))
 
@@ -492,6 +514,16 @@ def now_square():
     S.line(wa, wb, mid="AJWIN", midboth=True, blocking=True, upper="AJQK", lower="AJQK", dontpegtop=True,
            dontpegbottom=True)
     S.line(wc, wd, mid="AJ22FSN")
+    # the kiosk open (the second version, 2026-12-11: the level's third counted secret): its door gone, the roller
+    # shutter over the doorway rusted and half fallen (AJ29KS: a masked picture hanging from the lintel, its lowest
+    # edge 60 over the ground; nothing blocks), the gap 64 wide; inside MAP22's kiosk NOW (its steel walls), one
+    # sector, the secret; the megasphere about where MAP22 has its soul sphere. THEN's kiosk is shut.
+    S.sector(rect(*KIOSK_IN), floor=0, ceil=112, light=150, wall="AJSAFE", special=1024)
+    k1, k2 = KIOSK_GAP
+    S.sector(rect(k1, -656, k2, -640), floor=0, ceil=96, light=150, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    S.line((k1, -640), (k2, -640), mid="AJ29KS", upper="AJQK", dontpegtop=True)
+    S.line((k1, -656), (k2, -656), upper="AJSAFE", dontpegtop=True)
+    S.thing(*KIOSK_MEGA, 83)
     # the shelter: its roof, the route board, its brass door Doom's stone
     shelter = now_low(wall="AJQS", ctex="AJQSC")
     box = (224, -208, 512, -48)
@@ -717,21 +749,103 @@ def store():
 store()
 
 SITE = (1792, -2304, 2032, -1792)
+# The building site (the second version, 2026-12-11; the fitter's lab's site, tools/map_fitter.py, src/zscript/site.zs):
+# entered from the street by a squeeze through the hoarding (SITE_GAP: a panel gone, its neighbours broken, a plank
+# leaning beside it: gfx_secondfix AJ29HA, AJ29HB), empty hands only. Across the site, north to south, the first courses
+# of a brick wall (32 high) with a stone pier in it and in the pier SITE_FRAME (ajarmap.site, frame kind 19): a door frame
+# facing east to the gap, with no room behind it, its plate ROOM 14 / NOT BUILT on the north jamb. He walks round the
+# wall at both ends. BLANK IV leans on a fitters' trestle (a board on four legs, a 3D floor, TRESTLE_TAG) east of the
+# wall; the site lamp by the pier's north end (LAMP_TID: out by day). The pier stands 144 high under the sky by closing
+# strips (CLOSE deep, at SKY_LOW: the sky rule's, as the square's) along its faces and ends, so that it does not go up
+# to the street's sky at 512 (a wall to the sky) and nothing over 144 is drawn behind it.
+SITE_FRAME = 160                        # line id: the site frame (ajarmap.site; the lab's number)
+SITE_GAP = (-2240, -2192)               # the squeeze in the hoarding (y; line id 500, ajarmap.squeeze), its mouth at x WF
+SITE_FRONT, SITE_BACK = 1896, 1880      # the wall's east and west faces
+SITE_MOUTH = (-2080, -2016)             # the frame's mouth on the east face (y)
+SITE_PIER = (-2160, -1936)              # the stone pier the frame is set in: a jamb of 80 either side of the mouth
+SITE_COURSES = ((-2240, -2160), (-1936, -1856))     # the first courses either side, 32 high; 64 of ground round each end
+TRESTLE = (1952, -2192, 1976, -2096)    # the fitters' trestle: a board 24 by 96, 36 to 44 up (a 3D floor), four legs
+TRESTLE_TAG = 2982
+TRESTLE_CONTROL = (1000, -3300, 1064, -3236)        # its control sector, off the map
+TRESTLE_LEGS = [(x, y, x + 8, y + 8) for x in (1956, 1964) for y in (-2188, -2108)]
+BLANK4_AT = dict(x=1984, y=-2144, angle=0)          # BLANK IV, leaning on the trestle's east side, facing the gap
+SITE_LAMP = (1928, -1912)               # the site lamp, by the pier's north end
+SITE_STONE, SITE_BRICK = "AJ29PT", "AJ4XR"          # the pier (ashlar in the lab's stone), the courses
+SITE_PLATE = "AJ29PL"                   # the plate ROOM 14 / NOT BUILT (the lab's AJSITEP's) on the pier's stone
+CLOSE = 8                               # a closing strip's depth (the sky rule: THE SKY OVER THE SQUARE, RING)
 
 
 def site():
     x1, y1, x2, y2 = SITE
-    ajarmap.shaped(m, SITE, [((1856, -2240, 1952, -2176), dict(floor=48, ftex="AJBOARD", side="AJWOOD")),     # stacked planks
-                             ((1872, -1920, 1952, -1856), dict(floor=32, ftex="AJ4XF", side="AJ4XR"))],      # a heap of bricks
-                   floor=0, light=LT + 40, ftex="AJPIT", wall=HOUSES_W, **OPEN)   # (lit: seen from afar it is a wall, not a hole)
-    # the hoarding: a body 16 deep and 144 high along the front, the fence's panels and the notice on it
-    m.sector(rect(x2, y1, WF, y2), floor=144, light=LT, ftex="AJTRIMF", wall=FENCE, side=FENCE, **OPEN)
-    cut_line((WF, y1), (WF, y2), lower=FENCE)
+    ground = dict(floor=0, light=LT + 40, ftex="AJPIT", wall=HOUSES_W, **OPEN)   # (lit: seen from afar it is a wall, not a hole)
+    low = dict(ceil=SKY_LOW_SITE, d_closing=1)
+    p1, p2 = SITE_PIER
+    m1, m2 = SITE_MOUTH
+    course = dict(floor=32, ftex="AJ4XF", side=SITE_BRICK)
+    first = len(m.sectors)
+    ajarmap.shaped(m, SITE, [
+        ((x1, -2232, x1 + 32, -2136), dict(floor=40, ftex="AJBOARD", side="AJWOOD")),     # stacked planks, behind the wall
+        ((x1, -1952, x1 + 32, -1904), dict(floor=32, ftex="AJ4XF", side="AJ4XR")),         # a heap of bricks
+        ((TRESTLE[0], TRESTLE[1], TRESTLE[2], TRESTLE[3]), dict(id=TRESTLE_TAG)),
+        *[(leg, dict(id=TRESTLE_TAG, floor=36, side="AJWOOD", ftex="AJBOARD")) for leg in TRESTLE_LEGS],
+        *[((SITE_BACK, a, SITE_FRONT, b), course) for a, b in SITE_COURSES],
+        # the closing strips: before the pier's two faces, and on the courses at its two ends
+        ((SITE_FRONT, p1, SITE_FRONT + CLOSE, p2), low),
+        ((SITE_BACK - CLOSE, p1, SITE_BACK, p2), low),
+        ((SITE_BACK, p1 - CLOSE, SITE_FRONT, p1), dict(course, **low)),
+        ((SITE_BACK, p2, SITE_FRONT, p2 + CLOSE), dict(course, **low)),
+        # the pier (solid) and the frame's recess and the ground behind its line (ajarmap.site makes those)
+        ((SITE_BACK, p1, SITE_FRONT, p2), dict(d_hole=1)),
+        ((SITE_BACK - ajarmap.STUB, m1, SITE_BACK, m2), dict(d_hole=1)),
+    ], **ground)
+    for i in range(len(m.sectors) - 1, first - 1, -1):
+        if m.sectors[i].get("d_hole"):
+            del m.sectors[i], m.polys[i]
+    rec = len(m.sectors)
+    ajarmap.site(m, (SITE_FRONT, m1), (SITE_FRONT, m2), (-1, 0), 0, SITE_FRAME, wall=SITE_STONE,
+                 plate_tex=SITE_PLATE, ground=dict(ground))
+    # the ground behind the frame's line (ajarmap.site's, STUB deep): its first CLOSE a closing strip, as the pier's back
+    stub = rec + 1
+    assert m.polys[stub] and min(v[0] for v in m.polys[stub]) == SITE_BACK - ajarmap.STUB
+    m.polys[stub] = _cw(rect(SITE_BACK - ajarmap.STUB, m1, SITE_BACK - CLOSE, m2))
+    m.sector(rect(SITE_BACK - CLOSE, m1, SITE_BACK, m2), **dict(ground, **low))
+    for a, b in ((p1, m1), (m2, p2)):                                  # the pier's faces: stone, to the strips' 144
+        for x in (SITE_FRONT, SITE_BACK):                               # (laid from the ground, as the plate)
+            m.line((x, a), (x, b), mid=SITE_STONE, dontpegbottom=True)
+    for y in (p1, p2):
+        m.line((SITE_BACK, y), (SITE_FRONT, y), mid=SITE_STONE, dontpegbottom=True)    # its ends, over the courses
+    m.thing(*SITE_LAMP, LAMP, id=LAMP_TID)
+    m.thing(BLANK4_AT["x"], BLANK4_AT["y"], ajarmap.DOOR_T, angle=BLANK4_AT["angle"], args=(0, ajarmap.BLANK4, 0, 0))
+    ajarmap.places_only(m, x1 + 32, y1 + 32)                           # the level's Stray pool: the call office alone
+    # the trestle's board: a solid 3D floor 36..44 over the trestle's sectors; its control sector off the map
+    c = TRESTLE_CONTROL
+    m.sector(rect(*c), floor=36, ceil=44, light=LT + 40, wall="AJWOOD", ftex="AJBOARD", ctex="AJBOARD")
+    m.line((c[0], c[1]), (c[0], c[3]), special=160, args=(TRESTLE_TAG, 1, 1, 255), dontdraw=True)
+    for p, q in (((c[0], c[3]), (c[2], c[3])), ((c[2], c[3]), (c[2], c[1])), ((c[2], c[1]), (c[0], c[1]))):
+        m.line(p, q, dontdraw=True)
+    # the hoarding: a body 16 deep and 144 high along the front, the fence's panels and the notice on it; the squeeze
+    # through it (a panel gone: its neighbours broken, AJ29HA south of it and AJ29HB north, a plank leaning on that)
+    g1, g2 = SITE_GAP
+    m.sector(rect(x2, y1, WF, g1), floor=144, light=LT, ftex="AJTRIMF", wall=FENCE, side=FENCE, **OPEN)
+    m.sector(rect(x2, g2, WF, y2), floor=144, light=LT, ftex="AJTRIMF", wall=FENCE, side=FENCE, **OPEN)
+    gap = len(m.sectors)
+    ajarmap.squeeze(m, (WF, g1), (WF, g2), (-1, 0), PAVE)
+    m.sectors[gap].update(ceil=SKY_TOP, ctex="F_SKY1", light=LT - 30, wall=FENCE, side=FENCE)    # a slot open to the sky
+    # (the pieces first: an edge cut by the pavement's lamp pools takes the first line it lies on, Map.textmap)
+    cut_line((WF, g1 - 64), (WF, g1), lower="AJ29HA", blocking=True, exact="lower")
+    cut_line((WF, g2), (WF, g2 + 64), lower="AJ29HB", blocking=True, exact="lower")
     cut_line((WF, -2080), (WF, -2016), lower=NOTICE)
+    cut_line((WF, y1), (WF, y2), lower=FENCE)
     cut_line((x2, y1), (x2, y2), lower=FENCE)
-    m.line((WF, y1), (WF, y2), blocking=True)
+    m.line((WF, y1), (WF, y2), blocking=True)          # (but the squeeze's own piece, ajarmap.squeeze's: not blocking)
 
 
+def _cw(poly):
+    from udmf import _clockwise
+    return _clockwise([tuple(v) for v in poly])
+
+
+SKY_LOW_SITE = SQ.SKY["ceil"]           # = SKY_LOW (below), the closing strips' sky
 site()
 front(WF, -1792, -1264, HOUSES_W)
 front(WF, STREET_S, -2304, HOUSES_W)
@@ -757,6 +871,25 @@ night_room()
 
 EXCH_PORCH_BOX = (EF, -912, 2432, -784)
 EXCH_DOOR = ((2432, -880), (2432, -816))
+# The call office (the second version, 2026-12-11): a real room behind the exchange's shut front door, in MAP09's look
+# (its call office's walls, floor and ceiling; call boxes with their doors, a counter, a bench, the office clock at a
+# quarter to twelve), shut for the night, nobody in it. 144 deep (x), 416 long (y). Its one way in is a Stray door:
+# STRAY place 0 (ajarmap.stray_place, line STRAY_ID) in its east wall, facing the front door; the ground before that is
+# the level's first counted secret (CALL_SECRET, special 1024: the only sector of it, crossed by every way from the
+# place). The prizes stand before the counter, in line with the place: the first thing seen through the open Stray
+# door. The way out is the front door (CALL_DOOR_TAG): USE from inside opens it (Door_Raise, playeruse only: no
+# monster opens it), it shuts by itself after CALL_DOOR_WAIT tics; from the street it is the shut door it always was,
+# with nothing to use. Its stub (behind the place's line) is CALL_STUB deep, not STUB: the yard's balcony (MAP04's)
+# begins at x 2624, and the stub must stop short of it (sharing an edge would join the two).
+CALL_BOX = (2444, -1088, 2588, -672)    # the room (x 2436..2444: the front door and its reveals in the front's wall)
+CALL_LOOK = dict(wall="AJ9L1", ftex="AJ9F1", ctex="AJ9CL1")       # map_hinges9's CALL, look 1
+CALL_FLOOR, CALL_CEIL = PAVE, PAVE + 192
+CALL_SECRET = (2524, -880, 2588, -816)  # the ground before the Stray place
+CALL_DOOR_TAG = 2983
+CALL_DOOR_WAIT = 105                    # 3 seconds, then it shuts
+CALL_STUB = 18                          # (> a player's radius, 16: he can step back through the Stray door)
+CALL_PRIZES = [(2003, 2556, -864), (2013, 2516, -856), (2046, 2524, -912), (2046, 2556, -912)]
+# a rocket launcher and a soul sphere on the floor before the counter; two boxes of rockets on it
 
 
 def exchange():
@@ -764,14 +897,47 @@ def exchange():
     m.sector(rect(*EXCH_PORCH_BOX), floor=PAVE, ceil=128, light=LT - 10, wall=EXCH_PORCH, ftex=SLABS, ctex=SOFFIT)
     over((EF, y1), (EF, y2), EXCH)
     (a, b) = EXCH_DOOR
-    m.sector(rect(2432, a[1], 2448, b[1]), floor=PAVE, ceil=PAVE + 96, light=LT - 30, wall="AJTRIM",
-             ftex="AJTRIMF", ctex="AJTRIMF")
-    m.line((2448, a[1]), (2448, b[1]), mid="AJHDOR", dontpegbottom=True)    # the shut door
+    trim = dict(floor=PAVE, ceil=PAVE + 96, light=LT - 30, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    m.sector(rect(2432, a[1], 2436, b[1]), **trim)                         # the door's reveal on the porch
+    door = len(m.sectors)
+    m.sector(rect(2436, a[1], 2440, b[1]), floor=PAVE, ceil=PAVE, light=LT - 30, wall="AJHDOR", ftex="AJTRIMF",
+             ctex="AJTRIMF", id=CALL_DOOR_TAG)                             # the shut door (a leaf 4 thick)
+    m.sector(rect(2440, a[1], CALL_BOX[0], b[1]), **dict(trim, light=150))  # ... and its reveal inside
     m.line(a, b, upper=EXCH_PORCH, dontpegtop=True)
+    m.line((2440, a[1]), (2440, b[1]), special=12, args=(CALL_DOOR_TAG, 16, CALL_DOOR_WAIT), playeruse=True,
+           back=door)                                                       # USE from inside only
+    for y in (a[1], b[1]):
+        m.line((2436, y), (2440, y), mid="AJTRIM", dontpegbottom=True)     # the door's track
+    m.line((CALL_BOX[0], a[1]), (CALL_BOX[0], b[1]), upper=CALL_LOOK["wall"], dontpegtop=True)
     m.cut((EF, -880), (EF, -816))
     m.line((EF, -880), (EF, -816), mid=SIGN_EX)                           # its sign, hung under the porch's edge
     front(EF, -1104, y1, EXCH, windows=(-1088, -1024), win=EXCH_WIN)     # (on the front's bays: front())
     front(EF, y2, -656, EXCH, windows=(-768,), win=EXCH_WIN)
+    call_office()
+
+
+def call_office():
+    cx1, cy1, cx2, cy2 = CALL_BOX
+    booth = dict(ftex="AJ9WD1", side="AJ9BS1", floor=CALL_FLOOR + 128)
+    case = dict(ftex="AJ9VT1", side="AJ9V1", floor=CALL_FLOOR + 40)
+    seat = dict(ftex="AJ9BN1", side="AJ9BN1", floor=CALL_FLOOR + 16)
+    ajarmap.shaped(m, CALL_BOX, [
+        ((2460, -736, 2524, -672), booth), ((2524, -736, 2588, -672), booth),       # two call boxes
+        ((2492, -928, 2588, -896), case),                                          # the counter
+        ((2444, -1088, 2540, -1060), seat),                                        # the bench, under the clock
+        ((2444, -960, 2588, -736), dict(light=164)),                               # the night lamps' pool
+        (CALL_SECRET, dict(light=172, special=1024)),
+    ], floor=CALL_FLOOR, ceil=CALL_CEIL, light=144, **CALL_LOOK)
+    for x in (2460, 2524):
+        cut_line((x, -736), (x + 64, -736), lower="AJ9B1")                       # the call boxes' doors
+    clock = ((2464, cy1), (2528, cy1))      # the office clock, as MAP09's: painted for a piece at 32 along the wall
+    m.cut(*clock)
+    m.line(*clock, mid="AJ9OC1", exact=True)
+    ajarmap.stray_place(m, 0, (cx2, CALL_SECRET[1]), (cx2, CALL_SECRET[3]), (1, 0), CALL_FLOOR, target=ajarmap.HOME,
+                        stub=CALL_STUB)
+    m.line((cx2, CALL_SECRET[1]), (cx2, CALL_SECRET[3]), upper=CALL_LOOK["wall"], dontpegtop=True)
+    for t, x, y in CALL_PRIZES:
+        m.thing(x, y, t, angle=0)
 
 
 exchange()
@@ -829,15 +995,75 @@ def roofs():
     m.sector(rect(t1, lo - 16, t2, lo), floor=ROOF, ceil=ROOF + 112, **well)
     # the roof: a flat roof between the houses, chimney stacks and a skylight, the parapet over the street
     x1, y1, x2, y2 = ROOF_BOX
+    first = len(m.sectors)
     slates = dict(ftex=f"AJ4M{H4.LOOK}", wall=f"AJ4G{H4.LOOK}", side=f"AJ4L{H4.LOOK}")
     ajarmap.shaped(m, ROOF_BOX, [
         ((EF, y1, EF + 16, y2), dict(floor=ROOF + 24, ftex="AJTRIMF", side=YARD_FRONT)),        # the parapet
         ((2640, -1640, 2704, -1576), dict(floor=ROOF + 128, ftex="AJTRIMF", side="AJBRICK")),   # chimney stacks
         ((3328, -1600, 3392, -1536), dict(floor=ROOF + 128, ftex="AJTRIMF", side="AJBRICK")),
-        ((3264, -1712, 3456, -1648), dict(floor=ROOF + 16, ftex="AJ8FL3", side="AJTRIM")),     # a skylight
+        ((3264, -1744, 3456, -1680), dict(floor=ROOF + 16, ftex="AJ8FL3", side="AJTRIM")),     # a skylight
+        *[(k, KERB) for k in WELL_KERBS],                                                       # the light well's kerb
+        (WELL, dict(d_hole=1)),
     ], floor=ROOF, light=LT + 6, **slates, **OPEN)
     m.line((EF + 16, y1), (EF + 16, y2), blocking=True)                  # nobody steps onto the parapet
     cut_line((EF, y1), (EF, y2), lower=YARD_FRONT, dontpegbottom=True)
+    for i in range(len(m.sectors) - 1, first - 1, -1):
+        if m.sectors[i].get("d_hole"):
+            del m.sectors[i], m.polys[i]
+    light_well()
+
+
+# The light well (the second version, 2026-12-11: the level's second counted secret; it replaces the loft of the
+# first plan, to which there is no way): a well lined with brick in the roof south of the stair's foot, open to the
+# sky, its floor the yard's (0), 320 under the roof. A kerb 16 wide and 16 high round its three open sides (no rail):
+# he steps over it and drops, one way (no falling damage in this level). Its floor is one sector, the secret
+# (special 1024): the bodies in it (a dustbin in the south-west corner, the downpipe from the roof's gutter in the
+# south-east and the drain at its foot) stand at its walls, so that the floor round them stays one piece. The way
+# out: in the wall between it and the stair's foot (y -1472..-1456) a steel door bolted on the well's side
+# (ajarmap.bolted, WELL_GATE_TAG: from the stair's foot nothing opens it; USE from the well opens it for good) in a
+# reveal of 4 either side (so that it opens to 124, not to the foot's ceiling), and beside it a barred window
+# (sill 16, top 96, the yard's kennel bars AJ4XB) through which the blue armour is seen from the stair's foot.
+# (The game has no gate whose bars are seen through that is also bolted: a barred window beside a plain bolted door.)
+WELL = (3408, -1616, 3568, -1472)
+WELL_KERBS = [(3392, -1632, 3408, -1472), (3392, -1632, 3584, -1616), (3568, -1632, 3584, -1472)]
+KERB = dict(floor=ROOF + 16, ftex="AJTRIMF", side="AJ4G1")
+WELL_LOOK = dict(floor=0, light=LT - 16, wall="AJ4G1", ftex=H4.YARD["ftex"], **OPEN)
+WELL_GATE_TAG = 2984
+WELL_GATE = (3440, 3504)                # the bolted door's x
+WELL_WINDOW = (3408, 3432)              # the barred window's x (sill 16, top 96; a pier of 8 to the door's reveal)
+WELL_BIN = [(3408, -1616), (3440, -1616), (3440, -1592), (3432, -1584), (3408, -1584)]     # a dustbin, in the corner
+WELL_PIPE = (3556, -1616, 3568, -1604)  # the downpipe, from the gutter down the corner
+WELL_DRAIN = (3540, -1616, 3556, -1600) # the drain at its foot (a grating)
+WELL_PRIZES = [(2019, 3420, -1512), (2049, 3480, -1512), (2049, 3512, -1512)]      # blue armour, two boxes of shells
+# (in the well's north half: seen from the south kerb over its edge; the armour in line with the window)
+
+
+def light_well():
+    x1, y1, x2, y2 = WELL
+    bx = WELL_BIN
+    # the floor: the well less its three bodies (all at its walls): one sector, the secret
+    m.sector([(x1, y2), (x2, y2), (x2, WELL_PIPE[3]), (WELL_PIPE[0], WELL_PIPE[3]), (WELL_PIPE[0], WELL_DRAIN[3]),
+              (WELL_DRAIN[0], WELL_DRAIN[3]), (WELL_DRAIN[0], y1), bx[1], bx[2], bx[3], bx[4]],
+             **dict(WELL_LOOK, special=1024))
+    m.sector(bx, **dict(WELL_LOOK, floor=58, ftex="AJ28DBL", side="AJ28DBN"))
+    m.sector(rect(*WELL_PIPE), **dict(WELL_LOOK, floor=ROOF + 16, ftex="AJTRIMF", side="AJ29DP"))
+    m.sector(rect(*WELL_DRAIN), **dict(WELL_LOOK, ftex="AJ29DG"))
+    for t, x, y in WELL_PRIZES:
+        m.thing(x, y, t)
+    # the wall to the stair's foot: the bolted door in its reveals, the barred window
+    g1, g2 = WELL_GATE
+    lo = STAIR_Y[0]                                                       # -1456: the stair's foot's south wall
+    rv = dict(floor=0, ceil=128, light=150, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    m.sector(rect(g1, lo - 4, g2, lo), **rv)
+    m.sector(rect(g1, y2, g2, y2 + 4), **rv)
+    ajarmap.bolted(m, (g1, lo - 4), (g2, lo - 4), (0, -1), 0, WELL_GATE_TAG, thick=8)
+    m.line((g1, y2), (g2, y2), upper="AJ4G1", dontpegtop=True)
+    m.line((g1, lo), (g2, lo), upper=PASSAGE4["wall"], dontpegtop=True)
+    w1, w2 = WELL_WINDOW
+    m.sector(rect(w1, y2, w2, lo), floor=16, ceil=96, light=150, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    m.line((w1, lo), (w2, lo), mid="AJ4XB", midboth=True, wrapmidtex=True, blocking=True, upper=PASSAGE4["wall"],
+           lower=PASSAGE4["wall"], dontpegtop=True)
+    m.line((w1, y2), (w2, y2), upper="AJ4G1", lower="AJ4G1", dontpegtop=True)
 
 
 roofs()
@@ -1024,6 +1250,11 @@ CLOCKS = [(2368, CLOCK_POST[1] - 1, 270, CLOCK_POST_H, 0, 125),        # the str
 WAVE_SPOTS = [[N((64 + dx, -56 - 64 * k)) for k in range(5) for dx in (-32, 32)][:9],
               [N(p) for p in ((-32, -56), (-32, -120), (-32, -184), (160, -184), (160, -248), (160, -312))],
               [N(p) for p in ((-32, -248), (-32, -312), (96, -376), (160, -376))]]
+# (NOW's kiosk, open since the second version: no wave's spot in it, none within 128 of its megasphere)
+for _spot in sum(WAVE_SPOTS, []):
+    _k = N(KIOSK_IN[:2]), N(KIOSK_IN[2:])
+    assert not (_k[0][0] <= _spot[0] <= _k[1][0] and _k[0][1] <= _spot[1] <= _k[1][1]), _spot
+    assert ((_spot[0] - N(KIOSK_MEGA)[0]) ** 2 + (_spot[1] - N(KIOSK_MEGA)[1]) ** 2) ** 0.5 > 128, _spot
 WAVES = [(0, [(3001, 4), (9, 3), (3004, 2)]),          # imps, shotgun zombies, zombiemen: 2 s after the turn
          (18, [(3002, 3), (3001, 2), (69, 1)]),        # demons, imps, a hell knight: 20 s
          (43, [(3005, 2), (65, 2)])]                   # cacodemons, chaingunners: 45 s
@@ -1176,7 +1407,7 @@ night_work()
 # so the model needs no place for it.
 PUZZLE = dict(
     start="street", goal="exit", complete=True, home_frame=ajarmap.HOME,
-    names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III"},
+    names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III", ajarmap.BLANK4: "BLANK IV"},
     walk=[("street", "night"), ("night", "street"),
           ("street", "gallery"),                                # the lantern's lip: a drop of 96
           ("gallery", "street", "", "squeeze"),                 # the lantern's narrow stair
@@ -1185,7 +1416,9 @@ PUZZLE = dict(
           ("hall", "street", "", "squeeze"), ("street", "hall", "", "squeeze"),     # the night wicket
           ("lobby", "hall", "", "squeeze"),                     # the service stair
           ("street", "bench"), ("bench", "street"),
-          ("lobby", "vault", "t"), ("vault", "lobby", "t")],
+          ("lobby", "vault", "t"), ("vault", "lobby", "t"),
+          ("street", "site", "", "squeeze"), ("site", "street", "", "squeeze"),     # the hoarding's gap
+          ("call office", "street")],                           # its front door: opens from inside only
     keys={"t": "bench"},
     frames={150: "street", 151: "hall", 152: "gallery", 104: "gallery", 102: "hall", 105: "lobby",
             ajarmap.HOME: "night"},
@@ -1194,7 +1427,12 @@ PUZZLE = dict(
     stands={t: "lobby" for t in STANDS},
     doors={VIOLET: dict(home="night", lean="vault"),
            BLANK1: dict(blank=True, lean="street"), BLANK2: dict(blank=True, lean="street"),
-           BLANK3: dict(blank=True, lean="street")},
+           BLANK3: dict(blank=True, lean="street"), ajarmap.BLANK4: dict(blank=True, lean="site")},
+    # the building site (the second version): its frame takes BLANK IV, which is cut onto nothing and opens at once
+    # onto the level's one stray place, the call office (a secret); the call office is lost for good if he does not
+    # step through in the Stray door's five seconds: `optional` (tools/build.py proof: printed, not a failure)
+    sites={SITE_FRAME: "site"}, pool=["call office"], pool_only=True,
+    optional=("call office",),
 )
 
 
@@ -1231,7 +1469,8 @@ def is_rect(poly):
 
 def raise_square_sky():
     from udmf import _clockwise
-    low = [i for i, s in enumerate(m.sectors) if s["ctex"] == "F_SKY1" and s["ceil"] == SKY_LOW and not is_now(i)]
+    low = [i for i, s in enumerate(m.sectors) if s["ctex"] == "F_SKY1" and s["ceil"] == SKY_LOW and not is_now(i)
+           and not s.get("d_closing")]      # (closing strips laid already: the building site's, the light well's)
     for i in low:
         x1, y1, x2, y2 = bbox(m.polys[i])
         assert 1536 <= x1 and x2 <= 2816 and FENCE_Y <= y1 and y2 <= 1152, f"a low sky outside THEN's square: {bbox(m.polys[i])}"

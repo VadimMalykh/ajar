@@ -816,10 +816,25 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   fitters' hoist seen at the lantern from the street.
 - **A: the works order gives each line by its two places** ("GALLERY TO SHOP  PLAIN"): that the blank is cut at
   the second and hung at the first is left to the plates' colours. His first play to judge.
-- **A: no secrets** (0 secret sectors).
-- **B: the Stray door's rule and the building site's frame**: a blank cut where no room was built, its lab, a
-  fourth blank. The site is a hoarding in this version.
-- **B: the exchange's call office, and anything of MAP09 inside**: the exchange is a shut front.
+- ~~**A: no secrets**~~ **Built 2026-12-11** (task `map29-v2`; "MAP29: the second version in the level", at the
+  end): three counted secrets: the exchange's call office (through the Stray door made at the building site), a light
+  well off the roofs (dropped into from the roof, its prize seen through a barred window at the stair's foot; in
+  place of the design's loft), the kiosk in the square forty years on (through door 4 after the turn). **Not played
+  by him.**
+- **B: the call office can be missed for good in five seconds** (Claude's decision, his to judge): BLANK IV hung in
+  the site's frame becomes a Stray door that opens onto the call office for 5 seconds and is gone; who does not step
+  through has lost the secret, and with it the level's only rocket launcher (the main way never needs it). The
+  model says so ("can be lost for good: call office", allowed by the PUZZLE's `optional`). If it is too harsh: the
+  made Stray stays open longer, or the launcher lies elsewhere.
+- **C: the light well reads only from the stair's foot**: from the roof's kerb its prizes 336 below are specks
+  (the builder's picture 12). **C: the scaffold board on the hoarding is painted on the panel**, not a body.
+- ~~**B: the Stray door's rule and the building site's frame**~~ **Built 2026-12-11** (the lab: "The fitter's lab:
+  the building site", map FITTER; the level: `map29-v2`): the site behind the hoarding entered by a squeeze, a frame
+  with no room (`ROOM 14 / NOT BUILT`), BLANK IV on a trestle; hung there it is a Stray door. The outline's "opens
+  somewhere, once, and somewhere else the next time" is not built: the game's own Stray door, made once.
+- ~~**B: the exchange's call office, and anything of MAP09 inside**~~ **Built 2026-12-11** (`map29-v2`): the call
+  office in MAP09's look behind the front (144 deep, 416 long: MAP04's balcony stands behind it), the level's one
+  stray place; left by the front door, which opens from inside only. The rest of the exchange stays a front.
 - **B: a look board for the four places THEN** (the usual decor page): the first version wears MAP22's Working
   Day outside and MAP01's hall inside, by Claude's choice.
 - ~~**B: the turn as more than a fixed view**~~ **Built 2026-12-11** (`map29-play2`; Vadim of the still picture
@@ -55190,3 +55205,146 @@ lines each run equals its worker's run, but for lines printed by the next map's 
 MODE 1, MAP28 MODE 3) and one position line (MAP28 MODE 9). MAP07's library was looked at before and after from
 (-500, 600) facing the gallery: before, six lever boxes in a row along the gallery's face; after, bookshelves over
 cupboards. Nothing was played or heard by hand: the sounds are counted events, the engine ran without sound.
+
+## MAP29: the second version in the level (built 2026-12-11)
+
+Task `map29-v2` (a worker on Opus), on `map29-play2`'s branch. The design is the session's ("MAP29 "Second Fix": the
+second version as designed", above, as briefed on 2026-12-11): one new place with one old rule, and three counted
+secrets. Until now the level had none.
+
+### What is built, where (tools/map_secondfix.py)
+
+- **The building site** (`site()`, SITE x 1792..2032, y -2304..-1792): the way in is a squeeze (`ajarmap.squeeze`) through
+  the hoarding (its street face, y -2240..-2192: SITE_GAP), a panel gone: the slot open to the sky, darker than the
+  street; the panels either side drawn broken (AJ29HA, AJ29HB: the edge knocked off in chunks, the iron bent out, a
+  scaffold board leaning askew on the north one), the notice where it was. Empty hands only, both ways. Inside, across
+  the site, the first courses of a brick wall (x 1880..1896, 32 high, AJ4XR) with a stone pier (y -2160..-1936, ashlar
+  in the lab's stone, AJ29PT) and in it the site frame (`ajarmap.site`, line 160, kind 19, its mouth y -2080..-2016
+  facing the gap), its plate ROOM 14 / NOT BUILT on the north jamb (AJ29PL: the lab's plate on the pier's stone). He
+  walks round both ends (64 of ground at each). The pier stands 144 under the sky by closing strips (8 deep at 144,
+  the sky rule's: `sky_rule()` holds them, `raise_square_sky` leaves strips already laid alone, `d_closing`).
+  BLANK IV leans on the east side of a fitters' trestle (x 1952..1976, y -2192..-2096, a 3D floor 36..44 on four legs,
+  TRESTLE_TAG 2982, as the lab's); the site lamp (LAMP_TID: out by day) by the pier's north end; the stacked planks
+  and the heap of bricks behind the wall. `ajarmap.places_only` once (the site's south-west corner).
+- **The call office** (`call_office()`, CALL_BOX x 2444..2588, y -1088..-672: 144 deep, 416 long, floor 8, ceiling
+  200): MAP09's call office in look 1 (AJ9L1 walls, AJ9F1 floor, AJ9CL1 ceiling), two call boxes on its north wall
+  with their doors (AJ9B1), the counter x 2492..2588, y -928..-896 (AJ9V1), the bench (AJ9BN1) on the south wall under
+  the office clock at a quarter to twelve (AJ9OC1, on a piece at 32 along the wall as MAP09 paints it), light 144 with
+  a pool of 164 round the middle. Nobody in it. Its stray place (`ajarmap.stray_place` 0, line 270, target HOME) in the
+  east wall y -880..-816 facing the front door; the ground before it (CALL_SECRET x 2524..2588) the counted secret,
+  crossed by every way from the place. The prizes, in line with the place (seen first through the open Stray door):
+  a soul sphere and a rocket launcher on the floor before the counter, two boxes of rockets on it.
+  The front door: the exchange's shut door, now a leaf 4 thick (x 2436..2440) in reveals of 4 either side (x
+  2432..2436 on the porch, 2440..2444 inside, ceilings 104), tag CALL_DOOR_TAG 2983: Door_Raise (speed 16, 105 tics)
+  on its inner face only, USE by the player only (no monster opens it), shuts by itself; from the street it is the
+  shut door it was, nothing to use.
+- **The light well** (`light_well()`, WELL x 3408..3568, y -1616..-1472, floor 0, under the sky): in the roof south of
+  the stair's foot, lined with brick (AJ4G1), a kerb 16 wide at 336 round its three open sides (no rail), a drop of
+  336 one way (no falling damage in this level). Its floor is one sector, the secret: the dustbin (south-west corner,
+  58 high, AJ28DBN/AJ28DBL), the downpipe (south-east corner, 12 by 12 up to the kerb, AJ29DP) and the drain at its
+  foot (AJ29DG) stand at its walls, so the floor round them is one polygon. In its north wall (y -1472..-1456) a
+  bolted door x 3440..3504 (`ajarmap.bolted`, WELL_GATE_TAG 2984, 8 thick in reveals of 4 at 128: it opens to 124)
+  and beside it a barred window x 3408..3432 (sill 16, top 96, AJ4XB, blocking). Prizes: blue armour (in line with
+  the window) and two boxes of shells, in the well's north half (seen from the south kerb over its edge).
+  The skylight is moved 32 south (y -1744..-1680) so that it stands 48 from the kerb, not 16.
+- **NOW's kiosk** (in `now_square()`, KIOSK_IN = MAP22's x -464..-240, y -848..-656): open. Its doorway where MAP22's
+  bolted door is (x -448..-384, y -656..-640, ceiling 96), no door in it; the roller shutter over it rusted and half
+  fallen (AJ29KS, a masked middle texture hung from the lintel, down to 36 at the west end and 10 at the east, the
+  guide bare; nothing blocks; its lowest edge 60 over the ground). Inside MAP22's kiosk NOW (AJSAFE walls, ceiling
+  112), one sector, the secret, a megasphere at (-352, -768). THEN's kiosk is as it was. The generator asserts that no
+  wave's spot is in the kiosk or within 128 of the megasphere.
+
+### The model
+
+PUZZLE gets the regions "site" and "call office": street and site by the squeeze both ways, `sites={160: "site"}`,
+`pool=["call office"]`, `pool_only=True`, BLANK IV (`blank=True, lean="site"`), and the walk call office -> street (the
+front door). `complete=True` stays, with `optional=("call office",)`: tools/build.py `proof()` now leaves a PUZZLE's
+`optional` regions out of the `complete` check (still printed as "can be lost for good"). The solver (solve.py) is not
+touched. The fitter's lab (tools/map_fitter.py) is `complete` again with `optional=("callbox",)`.
+Solved: MAP29 11 door actions, the same steps as before, 287144 states (was 125902), 0 stuck, can be lost for good:
+call office (and nothing else); FITTER 11, 287144 states, 0 stuck, callbox.
+
+### Checks (package `full.pk3`: `./build.sh` of commit dfd5266, main merged in, plain, into the task's scratch; 13 minutes)
+
+- Build: exit 0. MAP29: 11 door actions, 287144 states, 0 stuck, can be lost for good: call office. FITTER: 11, 287144,
+  0 stuck, callbox. fitter_solve_check: 37 checks, 0 failed.
+- pkgdiff against map29-play2's package: 5994 and 6001 entries, 5992 identical; differ: maps/MAP29.wad (62 sectors
+  more and 2 fewer), zscript/map29test.zs; new: AJ29PT, AJ29PL, AJ29HA, AJ29HB, AJ29DP, AJ29KS (textures), AJ29DG
+  (flat). FITTER, BLANK, MAP28, MAP22, MAP09, MAP04 byte for byte the same (the FITTER wad too: `complete` and
+  `optional` are the model's, not the map's).
+- mapcheck: 1622 sectors (1562), 163 things (151), 0 monsters, 3 secret sectors (0), 2 problems: MAP04's two SLOTs, as
+  before. thingcheck 0 problems, itemcheck 0 problems.
+- budget (skill 3): 37 monsters, 3920 hp; ammo 12140 of damage (x3.10): shells 132, bullets 170, rockets 12; health
+  220, armour 300; RL SG CG. Skill 1: 19 monsters, 2220 hp, ammo x5.08. (The megasphere is not counted by budget.)
+- Smoke on `full.pk3` (each mode once unless said): all passed at the first run, none repeated
+  (load 40 to 60). MAP29: 1 Played 53, 2 Recovery 54, 3 Rules 30, 11 Done 28, 13 Morning 53, 14 Company 14, 15 Run 15,
+  17 Seat 17, 19 Doorway 29, 18 Porch 15, 22 SeatKey 14 three runs (14, 14, 14, the cfg's new hold); the new modes
+  23 Site 24 (the squeeze both ways, BLANK IV refused by it, hung in 160, the Stray door onto the call office, the
+  secret, the prizes, the door gone at 175 tics, the front door from inside only and shut by itself), 24 Well 12 (the
+  armour seen through the bars, the gate shut from the foot, the drop lands alive, the secret, the prizes, the gate
+  from inside), 25 Kiosk 10 (in through the shutter, the megasphere, all three secrets in one run, no monster in the
+  kiosk after the last wave), all 0 failed. FITTER 1..10: 23, 35, 29, 28, 37, 13, 24, 18, 9, 16; BLANK 1..5: 21, 54,
+  25, 11, 16; all 0 failed. Mode 26 (pictures, 20 shots) was run on the worker's test package of the same code (MAP29
+  and FITTER wads made from the committed generators, put into map29-play2's package), not again on `full.pk3`.
+
+### Departures
+
+- **The light well's gate**: the game has no see-through bolted gate. Built as a plain bolted door (`ajarmap.bolted`,
+  bolted on the well side: USE from inside opens it, from the stair's foot it is shut) and beside it a barred window
+  (x 3408..3432, AJ4XB) through which the blue armour is seen from the foot (test `wellArmourSeenThroughTheBars`).
+- **The pier**: the site frame's pier is ashlar in the lab's stone (AJ29PT) and the plate a texture of that stone with
+  the lab's plate on it (AJ29PL, `ajarmap.site(plate_tex=)`): on STONE2 the plate's strip of plain stone showed as a
+  patch.
+- **The front door** of the call office shuts by itself (Door_Raise, 105 tics), USE from inside only: the brief's
+  words. Its leaf is 4 thick between reveals of 4 (x 2432..2444), and the stray place's stub is 18 (`stray_place` and
+  `recess` take `stub`), since the office's east wall stands 20 from the yard's balcony.
+- **The skylight** on the roof moved 32 south so that the well's kerb does not touch it.
+- **The well's prizes** lie in its north half, by the gate (the armour in line with the window), not spread over it:
+  seen through the bars from the foot.
+- **The kiosk's shutter** is a masked mid texture over an open doorway (no door, nothing blocks): 60 over the ground at
+  its lowest.
+- **tools/build.py**: `optional` in a PUZZLE (what a `complete` level may lose all the same). MAP29 and FITTER use it.
+- **tools/smoke_MAP29_22.cfg**: `+forward` held 12 tics, not 3 (the session's word: the rig lost a 3-tic press under
+  load).
+
+### Not tested
+
+- A monster at the call office's front door (no monster comes near it in any mode; the line is `playeruse` only).
+- The kiosk and the well by a monster wave: only that no wave spot is in the kiosk or within 128 of the megasphere
+  (generator assert) and that no monster is in the kiosk after the last wave (mode 25).
+- Skills other than 3 in play; the classic package (built, `full-classic.pk3`, not run).
+- Vadim's eye: the pictures are the worker's and the session's.
+
+### Weak
+
+- From the well's kerb (picture 12) the prizes 336 below are specks: the well is found from the stair's foot through the
+  bars, or by looking over the kerb, not from afar.
+- The scaffold board on the north hoarding panel is painted on the panel (AJ29HB), not a body.
+- The call office holds the level's only rocket launcher (with 2 boxes) behind a secret that can be lost for good
+  (the Stray door stays open five seconds); the main route never needs it.
+
+Pictures (mode 26, 20 shots, `tools/smoke_MAP29_26.cfg`): the gap at night and at a slant, the frame and its plate,
+the trestle with BLANK IV, the Stray door open onto the call office, the office three ways, its east wall shut, the
+bench and clock, the porch with the front door open, the well from the kerb, through the bars, inside both ways, NOW's
+kiosk from the square, its shutter, inside; by day the gap and the site.
+
+### The last round before the merge (2026-12-11, the session; the turn of 04:09, main 7535c27 merged in: the long causes' sounds, the play notes' pictures, MAP34's grace, MAP11's booth)
+
+On the package packed at 235d75b (`BUILD_MEM=5g`), the second pack: the first (9d86b01) was made while the task
+waited in line, and the turn then brought `cause-sounds` and `notes1211-pictures`.
+
+- The build: `MAP29: solvable in 11 door actions, 287144 states, 0 stuck`, can be lost for good: call office.
+  `FITTER: 11 door actions, 287144 states, 0 stuck`, can be lost for good: callbox.
+- `tools/pkgdiff.py` against main's package (7535c27): 6038 entries identical, 2 differ (`maps/MAP29.wad`: 62
+  sectors more and 2 fewer; `zscript/map29test.zs`), 7 new (`AJ29DG`, `AJ29DP`, `AJ29HA`, `AJ29HB`, `AJ29KS`,
+  `AJ29PL`, `AJ29PT`). The classic package 9 of 9 identical.
+- Smoke, each once, all 0 failed: MAP29 1: 53, 2: 54, 3: 30, 11: 28, 13: 53, 14: 14, 15: 15, 17: 17, 19: 29, 22: 14
+  (the cfg's longer hold), 18: 15, 23 (the site and the call office): 24, 24 (the light well): 12, 25 (the kiosk, all
+  three secrets in one run): 10. FITTER 1: 23, 7: 24, 8: 18, 9: 9, 10: 16. BLANK 1: 21.
+- The builder's pictures (mode 26, on its test package of the same generators) looked at by the session: the gap
+  in the hoarding from the street, the frame and its plate, the Stray door open onto the call office with the
+  prizes in line, the office from the front door's side, the well from its kerb and through the bars, NOW's kiosk.
+  Nothing sent back. Not run again on the packed package.
+- Checked against the model by reading, not by a run: the call office's front door stands open 105 tics after USE
+  from inside, and in that time he could walk back in; nothing is within reach to carry in, and the model's one-way
+  walk stands. The well's door opens from inside always: nobody is shut in.

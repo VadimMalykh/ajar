@@ -194,9 +194,9 @@ m.thing(760, 96, 2013)                                                  # a soul
 ajarmap.places_only(m, 800, 150)
 
 PUZZLE = dict(
-    # (not `complete`: the call box is lost for good once BLANK IV is hung and he does not step through in its five
-    # seconds; tools/fitter_solve_check.py holds that this is all that can be lost, and how)
-    start="shop", goal="exit", home_frame=ajarmap.HOME,
+    # the call box is lost for good once BLANK IV is hung and he does not step through in its five seconds: `optional`
+    # (tools/build.py proof; tools/fitter_solve_check.py holds that this is all that can be lost, and how)
+    start="shop", goal="exit", complete=True, optional=("callbox",), home_frame=ajarmap.HOME,
     names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III", BLANK4: "BLANK IV"},
     walk=[("shop", "bench"), ("bench", "shop"), ("shop", "night"), ("night", "shop"),
           ("shop", "gallery"),                                  # the drop from the roof
