@@ -57495,3 +57495,26 @@ y 960 (`em...MouthWallHoldsTheWalk`); USE there: he stays, the hall's floor and 
 (`em...MouthWallUseDoesNothingTheLevelGoesOn`). Then on to the east alcove's door as before, its last steps along the
 door's axis. MODE=22: the views of the exit door and the exit room are out; in their place, at each time, the closed
 wall square on from the hall's middle (992, 704) and from 96 away (992, 864): 18 views (14 NOW, 4 AFTER).
+
+**What the checks print** (the worker's, 2026-12-11; main 9ad65a2's packages as the base: `ajar.pk3` with this
+task's `zscript/map25.zs` swapped in, `ajar-classic.pk3` built whole from the worktree):
+- pkgdiff of the classic package against main's: 14 and 14 entries, 13 identical, 1 differs: `maps/MAP25.wad` (10
+  sectors, 10 things, 32 vertices fewer; 2 lines new, line 132 as a wall NOW and AFTER). PIECE, CLASSIC, CLASSIC4,
+  MAP26, MAP27 and the rest byte for byte main's. The plain package: 6145 and 6145 entries, 1 differs,
+  `zscript/map25.zs`.
+- `tools/puzzle25.py`: its printout the same as main's, byte for byte.
+- `classic.py mapcheck MAP25` 10, `thingcheck MAP25` 4, `itemcheck MAP25` 0: as before.
+- MODE=21: 51 checks, 0 failed, twice (52 before: the exit's 11 checks out, the wall's 10 in).
+  - The wall, NOW and AFTER: ASHWALL3 on 132 and on 128, offsets 0 and 0, the hall's light 128 on both sides; the
+    body held at (992, 944) and (-5152, 944), USE there: he stays, floor 40, ceiling 232.
+  - The first run failed the east alcove's door at both times: walked from the wall straight at the door's front,
+    he slid on past it down the hall's slanting wall (line 144) and USE met the wall. The walk to the door now ends
+    along the door's axis; the old walk came from the exit room and did not slide so.
+- MODE=22: the 18 views shot. Looked at (brightened, as the hall is dark): the wall reads as one wall with 128 from
+  x 448 to 1024 at both times, the rock's grain running on, no seam where the mouth was; the corner to 136 is id's.
+- Every other MAP25 mode on these packages: no failed check, no script error, no warning. Checks passed, as
+  `openDoorDone` prints them: 1: 131, 2: 23, 3: 23, 4: 17, 6: 22, 7: 5, 8: 28, 9: 91, 10: 91, 13: 13, 14: 9, 15:
+  45, 16: 12, 17: 4, 18: 19, 19: 13, 20: 41, 40: `mapTimesDone` 16; 5: the tour's 275 views (`tour over`); 0, 11, 12, 30:
+  views, no failures. The same counts as the section above. Every load line of MAP25: secrets 4, monsters 425, items 8.
+
+**Not tested.** Play by hand. The imp that went is of skills 4 and 5 only; the tests run at skill 2.
