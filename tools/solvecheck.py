@@ -1,5 +1,5 @@
-"""Runs the solver on every level that has a PUZZLE and prints one line per
-level: states, actions and steps of the shortest solution, stuck states and
+"""Runs the solver on every level that has a PUZZLE (and on each of its PUZZLES) and prints one line per
+puzzle: states, actions and steps of the shortest solution, stuck states and
 what lost() says. For checking that a change to solve.py leaves every old
 level's verdict as it was: run it before and after, and diff the two.
 
@@ -28,9 +28,13 @@ def check(name):
             mod = __import__(name)
     except BaseException as e:                   # a map that does not build: not the solver's business
         return f"{name}: IMPORT FAILED ({type(e).__name__}: {e})"
-    p = getattr(mod, "PUZZLE", None)
-    if p is None:
-        return None
+    lines = [one(name, mod.PUZZLE)] if hasattr(mod, "PUZZLE") else []
+    # and a level's other puzzles, each proved by itself (PUZZLES: tools/build.py, MAP12's test bay)
+    lines += [one(f"{name} {part}", p) for part, p in getattr(mod, "PUZZLES", {}).items()]
+    return "\n".join(lines) or None
+
+
+def one(name, p):
     t = time.time()
     actions, steps, seen, stuck = solve.solve(p)
     line = f"{name}: {seen} states, {actions} actions, steps {hashlib.sha1(repr(steps).encode()).hexdigest()[:12]}, {len(stuck)} stuck"
