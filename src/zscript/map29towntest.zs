@@ -9,6 +9,11 @@
 //       the arcade, back to the shop; put back on the rack by script (the game has no way to put a door down)
 //   42  pictures at night (cfg tools/smoke_MAP29_42.cfg), the lights' checks
 //   43  the same by day (the morning by script, as mode 30), the lights' checks
+// Stage 2:
+//   44  BLANK V and the two stray places: BLANK IV hung in the site frame (by script) opens onto one place, BLANK V
+//       after it onto the other; through into the cold store by real movement: the fourth secret, the soul sphere on
+//       its block of ice; its steel door by a real USE from inside, open for good; out into the hall and back in
+//   45  the draw the other way round (the pool's order forced): BLANK IV onto the cold store, BLANK V onto the call office
 
 class Map29TownTest : EventHandler
 {
@@ -20,7 +25,7 @@ class Map29TownTest : EventHandler
 	Vector3 b1At;
 	double b1Angle;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return k >= 40 && k <= 43 && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return k >= 40 && k <= 49 && level.mapname ~== "MAP29"; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -128,6 +133,7 @@ class Map29TownTest : EventHandler
 		cur = 0;
 		if (mode == 40) Walk40(mo);
 		else if (mode == 41) Carry41(mo);
+		else if (mode == 44 || mode == 45) Places44(mo, mode == 45);
 	}
 
 	// =================================================================================================================
@@ -301,6 +307,114 @@ class Map29TownTest : EventHandler
 		d.SetOrigin((x, y, FloorAt((x, y))), false);
 		d.angle = ang;
 		d.Show();
+	}
+
+	// =================================================================================================================
+	// 44, 45: BLANK V and the two stray places (stage 2)
+	// =================================================================================================================
+	const SITE_FRAME = 160;                // map_secondfix.SITE_FRAME
+	const CALL = 270;                      // the call office's stray place
+	const COLD = 271;                      // the cold store's (map_secondfix_town.cold_store)
+	AjarDoor b4, b5;
+	int first, goneAt;
+	Line L(int id) { return h.FindLine(id); }
+	bool Linked(int id, int to) { Line l = L(id); Line d = l ? l.getPortalDestination() : null; return d && d.GetID(0) == to && !(l.flags & Line.ML_BLOCKING); }
+	bool Walled(int id) { Line l = L(id); return l && (l.flags & Line.ML_BLOCKING) && !l.getPortalDestination() && TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) ~== "AJDR7"; }
+	string LineS(int id) { Line l = L(id); Line d = l ? l.getPortalDestination() : null; return String.Format("%d: portal to %d, mid %s", id, d ? d.GetID(0) : 0, l ? TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) : "none"); }
+	string PoolS() { Array<int> ids; h.StrayPool(ids); string s = "pool:"; for (int i = 0; i < ids.Size(); i++) s.AppendFormat(" %d", ids[i]); return s; }
+	string Secrets() { return String.Format("secrets %d of %d", level.found_secrets, level.total_secrets); }
+	int Count(string cls, double x1, double y1, double x2, double y2)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create(cls);
+		Actor a;
+		while (a = Actor(it.Next())) if (!(a is "Inventory" && Inventory(a).owner) && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
+		return n;
+	}
+	double ColdDoor() { return CeilAt((3120, -3592)) - FloorAt((3120, -3592)); }
+	void HangAtSite(Actor mo, AjarDoor d)
+	{
+		h.carried = d;
+		d.carried = true;
+		d.Hide();
+		Pose(mo, 1936, -2048, 180);
+		h.UseFrame(h.FindFrame(SITE_FRAME), mo);
+	}
+	bool Ahead(Actor mo, double ang, int n)
+	{
+		if (Age() == 0) mo.angle = ang;
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.forwardmove = RUNKEY / 4;
+		pp.HandleMovement();
+		if (Age() < n) return false;
+		mo.vel.xy = (0, 0);
+		return true;
+	}
+	void Places44(Actor mo, bool forced)
+	{
+		if (S())
+		{
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next())) { if (d.args[1] == AjarBlank.BLANK4) b4 = d; if (d.args[1] == AjarBlank.BLANK5) b5 = d; }
+			Check("blankVOnTheTrestle", b5 && AjarBlank.Uncut(b5) && b5.Label() == "BLANK V" && AjarBlank.Num(b5) == 5 && b5.BackTex() == "AJBLK5"
+				&& TexMan.CheckForTexture("AJBLK5", TexMan.Type_Any).IsValid() && b5.sprite == Actor.GetSpriteIndex('AJBW') && h.blanks == 5
+				&& (b5.pos.xy - (1964, -2086)).Length() < 1 && b4 && (b4.pos.xy - (1984, -2144)).Length() < 1,
+				b5 ? String.Format("%s at (%.0f, %.0f), %d blanks", b5.Label(), b5.pos.x, b5.pos.y, h.blanks) : "none");
+			Check("fourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());
+			Check("poolTwoPlaces", AjarSite.PlacesOnly() && PoolS() == "pool: 270 271", PoolS());
+			Check("coldStoreShut", Walled(COLD) && ColdDoor() < 1, LineS(COLD) .. String.Format("; door %.0f", ColdDoor()));
+			Check("coldStorePrize", Count("Soulsphere", 2976, -3728, 3200, -3600) == 1, "");
+			if (forced) { h.strayLeft.Clear(); h.strayLeft.Push(COLD); h.strayLeft.Push(CALL); Info("the pool's order forced: 271, 270"); }
+			Next();
+		}
+		// BLANK IV hung in the site frame: a Stray door onto one place
+		if (S())
+		{
+			HangAtSite(mo, b4);
+			first = b4 ? b4.args[0] : 0;
+			int want = forced ? COLD : CALL;
+			Check(forced ? "blankIVOntoTheColdStore" : "blankIVOntoTheCallOffice", b4 && b4.IsStray() && first == want && Linked(SITE_FRAME, want) && Linked(want, SITE_FRAME),
+				LineS(SITE_FRAME) .. "; " .. LineS(want));
+			Next();
+		}
+		// let it go: gone at 175 tics, the frame open ground again
+		if (S() && (!b4 || Age() > 300))
+		{
+			Check("blankIVGone", !b4 && Age() >= 170, String.Format("after %d tics", Age()));
+			Next();
+		}
+		// BLANK V after it: the other place
+		if (S())
+		{
+			HangAtSite(mo, b5);
+			int want = forced ? CALL : COLD;
+			Check(forced ? "blankVOntoTheCallOfficeTheOther" : "blankVOntoTheColdStoreTheOther", b5 && b5.IsStray() && b5.args[0] == want && want != first && Linked(SITE_FRAME, want),
+				LineS(SITE_FRAME) .. "; " .. LineS(want));
+			if (forced) { Done("map29Town45"); return; }
+			Next();
+		}
+		// through it into the cold store: the secret
+		if (S() && Ahead(mo, 180, 30))
+		{
+			Check("throughIntoTheColdStore", Inside(mo, 2976, -3728, 3200, -3600) && level.found_secrets == 1, Where(mo) .. "; " .. Secrets());
+			Next();
+		}
+		WM(mo, 3100, -3664); WM(mo, 3058, -3664);
+		if (S()) { Check("soulSphereTaken", mo.health > 100 && Count("Soulsphere", 2976, -3728, 3200, -3600) == 0, String.Format("health %d; %s", mo.health, Where(mo))); Next(); }
+		// its door by a real USE from inside: open, and it stays open
+		WM(mo, 3110, -3664); WM(mo, 3120, -3628);
+		if (S()) { Check("coldDoorShutBeforeUse", ColdDoor() < 1, String.Format("gap %.0f", ColdDoor())); Next(); }
+		UseNow(mo, 90);
+		Pause(60);
+		if (S()) { Check("coldDoorOpensFromInside", ColdDoor() >= 100, String.Format("gap %.0f", ColdDoor())); Next(); }
+		WM(mo, 3120, -3540);
+		if (S()) { Check("outIntoTheHall", Inside(mo, 2416, -3584, 3216, -3104) && abs(mo.pos.z - 8) < 2, Where(mo)); Next(); }
+		Pause(250);
+		if (S()) { Check("coldDoorStaysOpen", ColdDoor() >= 100 && !b5 && Walled(COLD), String.Format("gap %.0f; ", ColdDoor()) .. LineS(COLD)); Next(); }
+		WM(mo, 3120, -3640);
+		if (S()) { Check("backInFromTheHall", Inside(mo, 2976, -3728, 3200, -3600), Where(mo)); Next(); }
+		if (S()) { Done("map29Town44"); Next(); }
 	}
 
 	// =================================================================================================================

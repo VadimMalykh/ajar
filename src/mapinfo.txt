@@ -1307,6 +1307,7 @@ DoomEdNums
 {
 	20580 = Map29TownClock            // the market's clock on its east wall, at the street clocks' minute (args[1] size %)
 	20581 = Map29Signal               // the signal lamp on the viaduct: red by night, out by day
+	20582 = Map29CageLamp             // the cold store's caged lamp (stage 2)
 }
 
 DoomEdNums

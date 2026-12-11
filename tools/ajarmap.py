@@ -1558,6 +1558,7 @@ def rack(m, a, b, out, floor, tids, *, ceil, **look):
 
 # --- the building site (MAP29; the fitter's lab, tools/map_fitter.py, src/zscript/site.zs) ----------------------------
 BLANK4 = 19                 # a blank door's args[1]: BLANK IV (blank.zs AjarBlank.BLANK4), the site's own blank
+BLANK5 = 21                 # ... BLANK V (AjarBlank.BLANK5): MAP29's second blank at the site (20 is the Flip's)
 SITE = 19                   # a frame's args[4]: a site frame (site()): no room behind it (site.zs AjarSite.SITE)
 SITE_PLATE = "AJSITEP"      # its plate: ROOM 14 / NOT BUILT in brass on a strip of STONE2 64 wide (gfx_fitter)
 PLACES_ONLY_T = 20562       # AjarStrayPlacesOnly (site.zs): the level's Stray pool is its stray places alone

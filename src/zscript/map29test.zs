@@ -1245,12 +1245,12 @@ class Map29Test : EventHandler
 		{
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
-			Check("siteThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			Check("siteFourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());
 			Check("siteBlankIVOnTheTrestle", b4 && !b4.frame && !b4.carried && AjarBlank.Uncut(b4) && b4.args[1] == 19 && b4.Label() == "BLANK IV"
 				&& (b4.pos.xy - (1984, -2144)).Length() < 1 && Region(b4) == "site", DoorS(b4));
 			Check("siteFrame", F(SITE_FRAME) && AjarSite.IsSite(F(SITE_FRAME)) && F(SITE_FRAME).args[4] == 19 && !F(SITE_FRAME).door && SiteOpen(), LineWords(SITE_FRAME));
 			Check("siteCallOfficeShut", Walled(CALL, "AJDR7"), LineWords(CALL));
-			Check("sitePoolTheCallOfficeAlone", AjarSite.PlacesOnly() && PoolS() == "pool: 270", PoolS());
+			Check("sitePoolItsTwoPlaces", AjarSite.PlacesOnly() && PoolS() == "pool: 270 271", PoolS());     // (the third version: the call office, the cold store)
 			Check("siteCallOfficePrizes", Things("RocketLauncher", 2444, -1088, 2588, -672) == 1 && Things("Soulsphere", 2444, -1088, 2588, -672) == 1
 				&& Things("RocketBox", 2444, -1088, 2588, -672) == 2, "");
 			Check("siteFrontDoorShut", CallDoor() < 1, String.Format("gap %.0f", CallDoor()));
@@ -1318,7 +1318,7 @@ class Map29Test : EventHandler
 		if (S())
 		{
 			mo.player.cheats |= CF_NOTARGET;
-			Check("wellThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			Check("wellFourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());
 			Check("wellPrizes", Things("BlueArmor", 3408, -1616, 3568, -1472) == 1 && Things("ShellBox", 3408, -1616, 3568, -1472) == 2, "");
 			Check("wellGateShut", WellGate() < 1, String.Format("gap %.0f", WellGate()));
 			Pose(mo, 3424, -1400, 270);
@@ -1368,7 +1368,7 @@ class Map29Test : EventHandler
 		{
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
-			Check("kioskThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			Check("kioskFourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());
 			let mega = First("Megasphere");
 			Check("kioskMegasphereInside", mega && InKiosk(mega.pos.xy) && Things("Megasphere", 1712, 8048, 1936, 8256) == 1, mega ? Where(mega) : "none");
 			m.MorningNow(PlayerPawn(mo));
@@ -1389,7 +1389,7 @@ class Map29Test : EventHandler
 		// the call office: BLANK IV into the site frame by script, stepped through
 		if (S()) { Carry(b4); madeDoor = b4; Vector2 p = Off(SITE_FRAME, 40); Pose(mo, p.x, p.y, InAngle(SITE_FRAME) + 180); h.UseFrame(F(SITE_FRAME), mo); Next(); }
 		if (S() && Ahead(mo, 180, 24)) { Check("kioskRunCallOffice", Region(mo) == "call office", RW(mo)); Next(); }
-		if (S() && Waited(5)) { Check("allThreeSecretsFound", level.found_secrets == 3 && level.total_secrets == 3, Secrets()); Next(); }
+		if (S() && Waited(5)) { Check("threeOfFourSecretsFound", level.found_secrets == 3 && level.total_secrets == 4, Secrets()); Next(); }     // (the fourth, the cold store's: map29towntest.zs)
 		// the turn's company: none in the kiosk
 		if (S() && (m.turnAt >= 0 && level.maptime - m.turnAt > LAST_WAVE + 35 * 20))
 		{

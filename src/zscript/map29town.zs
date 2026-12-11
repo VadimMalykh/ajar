@@ -3,6 +3,7 @@
 //     gfx_secondfix.indoor_face) drawn larger (args[1]: per cent). It is no Map29Clock (Map29 counts those: three),
 //     so Map29Town keeps it at the street clocks' minute.
 //   * Map29Signal (20581): the signal lamp on the viaduct's deck, lit red by night (AJ2QA0), out by day (AJ2QB0).
+//   * Map29CageLamp (20582, stage 2): the cold store's caged lamp, lit by night and by day.
 //   * Map29Town: the market's hall and the arcade, under glass, come up with the day as the street does (Map29's
 //     wait: from their night's light to their day's), the clock's minute, the signal put out with the street's lamps.
 //     The picture house keeps its own lamps by night and by day.
@@ -46,6 +47,33 @@ class Map29Signal : Actor
 		Stop;
 	}
 	void PutOut() { if (unlit) return; unlit = true; SetStateLabel("Out"); }
+}
+
+// the cold store's caged lamp (stage 2), on its south wall: the light well's bulkhead fitting (map29.zs Map29Bulkhead's
+// pictures, AJ29C0 lit, its top AJ29E0 and ends AJ29F0), but no Map29Bulkhead: Map29 puts every one of those out with
+// the street's lamps, and this one is indoors, lit by night and by day
+class Map29CageLamp : Actor
+{
+	Default { Radius 4; Height 8; Scale 0.3333; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ29 C -1 Bright;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		Vector2 fwd = Actor.AngleToVector(angle, 1), right = Actor.AngleToVector(angle - 90, 1);
+		Vector2 mid = pos.xy - fwd * (Map29Bulkhead.DEPTH / 2.0);
+		let top = Map29BulkheadPart(Spawn("Map29BulkheadPart", (mid, pos.z + Map29Bulkhead.TALL)));
+		if (top) { top.angle = angle; top.bFlatSprite = true; top.bWallSprite = false; top.SetStateLabel("Top"); }
+		for (int s = -1; s <= 1; s += 2)
+		{
+			let e = Spawn("Map29BulkheadPart", (mid + right * (s * Map29Bulkhead.HALF), pos.z));
+			if (e) e.angle = angle - 90 * s;
+		}
+	}
 }
 
 class Map29Town : EventHandler

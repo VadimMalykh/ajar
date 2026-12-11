@@ -106,9 +106,23 @@ STALLS = [(2624, -3648, 2728, -3584), (2728, -3648, 2832, -3584),           # so
           (2624, -3488, 2728, -3360), (2728, -3488, 2832, -3360), (2928, -3488, 3024, -3360), (3024, -3488, 3120, -3360),
           (2624, -3264, 2728, -3200), (2728, -3264, 2832, -3200), (2928, -3264, 3024, -3200), (3024, -3264, 3120, -3200)]
 COLUMNS = [(x, y) for y in (-3616, -3232) for x in (2512, 2728, 2928)]
-COLD_BOX = (3024, -3744, 3216, -3584)
-COLD = (3040, -3728, 3200, -3600)
+COLD_BOX = (2960, -3744, 3216, -3584)  # (stage 2: 64 wider to the west, for the place, its ground and the prize)
+COLD = (2976, -3728, 3200, -3600)
 COLD_DOOR = (3088, -3600, 3152, -3584)
+# stage 2: the second stray place (ajarmap.stray_place 1, line 271) in its east wall, facing west to the door's side;
+# the ground before it the level's fourth counted secret; the prize on a block of ice in line with it
+COLD_PLACE = (-3696, -3632)            # the place's mouth on the east wall x 3200 (y)
+COLD_SECRET = (3136, -3696, 3200, -3632)
+COLD_PRIZE_BLOCK = (3040, -3680, 3072, -3648)   # a block of ice, 20 high, the soul sphere on it
+COLD_PRIZE = 2013
+COLD_ICE = [((2976, -3728, 3040, -3696), 64), ((3008, -3696, 3040, -3680), 32)]     # stacked ice by the corner
+COLD_CRATES = [((2976, -3664, 3008, -3632), 32), ((3008, -3664, 3040, -3648), 32)]
+COLD_DRAIN = (3072, -3712, 3136, -3648)  # a 64 square of the floor: the drain in its middle
+COLD_RAIL = (2976, -3624, 3200, -3616)   # the rail with hooks under the ceiling: a 3D floor 18..24 down (RAIL_TAG)
+COLD_CEIL = 128
+RAIL_TAG = 2966
+CAGE_LAMP_T = 20582                    # map29town.zs Map29CageLamp: the cold store's caged lamp
+CAGE_LAMP = dict(x=3088, y=-3722, angle=90, height=100)
 AID_NICHE = (2528, 2592)                # its mouth on the hall's north wall (x), sill 48, top 128
 CLOCK_AT = dict(x=3215, y=-3424, angle=180, height=168, size=300)
 
@@ -138,7 +152,7 @@ CIN = {p: f"AJY{p}{LOOK}" for p in ("G", "F", "B", "W", "SP", "SS", "SB", "SF", 
                                     "BC", "RG", "R0", "BO", "PA", "PD", "TT", "CS")}
 
 # the light: night (and by day for the two glazed places: map29town.zs raises MARKET_TAG and ARCADE_TAG with the day)
-LIGHT = dict(aud=120, foyer=168, box=184, passage=144, market=120, arcade=120, cold=96, vault=72, lane_gate=124)
+LIGHT = dict(aud=120, foyer=168, box=184, passage=144, market=120, arcade=120, cold=120, vault=72, lane_gate=124)
 DAY = dict(market=208, arcade=200)
 
 ALIGNED = {BACKS, BACKS_PLAIN, ARC_WIN, ARC_DOOR, ARC_PIER, PH_FRONT, MKT_WALL, COLD_OUT, VIA_FACE, VIA_VAULT}
@@ -433,14 +447,13 @@ def build(M):
     cx1, cy1, cx2, cy2 = COLD_BOX
     wall((cx1, cy1), (cx1, cy2), COLD_OUT)
     wall((cx1, cy2), (hx2, cy2), COLD_OUT)
-    # the cold store: inside, its door (shut on its floor: a steel face on the hall, nothing to use)
-    m.sector(rect(*COLD), floor=HALL_FLOOR, ceil=HALL_FLOOR + 128, light=LIGHT["cold"], wall=COLD_IN, ftex="AJTRIMF",
-             ctex="AJTRIMF")
+    cold_store(M, m, body, control)
     c1, c2 = COLD_DOOR[0], COLD_DOOR[2]
     m.sector(rect(*COLD_DOOR), floor=HALL_FLOOR, ceil=HALL_FLOOR, light=LIGHT["cold"], wall=COLD_DOOR_TEX, ftex="AJTRIMF",
              ctex="AJTRIMF", id=COLD_DOOR_TAG)
     m.line((c1, cy2), (c2, cy2), upper=COLD_DOOR_TEX, dontpegtop=True)
-    m.line((c1, COLD[3]), (c2, COLD[3]), upper=COLD_DOOR_IN)
+    # USE from inside opens it, once, and it stays open (Door_Open); from the hall it is the shut face it was
+    m.line((c1, COLD[3]), (c2, COLD[3]), upper=COLD_DOOR_IN, special=11, args=(COLD_DOOR_TAG, 16), playeruse=True)
     for x in (c1, c2):
         m.line((x, COLD[3]), (x, cy2), mid="AJTRIM")
     # the first-aid post's niche on the north wall: a reveal 4, the shutter down 8 (MAP22's), a box 20 deep behind
@@ -460,6 +473,33 @@ def build(M):
     return [f"MAP29 the third version, stage 1 (the ground): {len(m.sectors) - first} sectors more (the street's south "
             f"half to the viaduct, the picture house, the market, the arcade, the back lane), "
             f"{len(SOUTH_LAMPS) + len(LANE_LAMPS)} lamps more"]
+
+
+def cold_store(M, m, body, control):
+    """The cold store inside (stage 2): white tiles to the ceiling, the rail with its hooks under it, ice and crates as
+    bodies, the drain, one caged lamp; the second stray place in its east wall, its ground the fourth secret, the prize
+    on a block of ice in line with it (the first thing seen through the open Stray door, as the call office's)."""
+    import ajarmap
+    x1, y1, x2, y2 = COLD
+    floor, ceil = HALL_FLOOR, HALL_FLOOR + COLD_CEIL
+    feats = [(COLD_DRAIN, dict(ftex="AJ29K2"))]
+    feats += [body(b, floor + h, "AJ29KI", ftex="AJ29KJ") for b, h in COLD_ICE]
+    feats += [body(b, floor + h, "AJ29KC", ftex="AJBOARD") for b, h in COLD_CRATES]
+    feats.append(body(COLD_PRIZE_BLOCK, floor + 20, "AJ29KI", ftex="AJ29KJ", light=LIGHT["cold"] + 24))
+    feats.append((COLD_SECRET, dict(special=1024, light=LIGHT["cold"] + 16)))
+    r1, r2, r3, r4 = COLD_RAIL
+    rm = (r2 + r4) // 2
+    feats += [((r1, r2, r3, rm), dict(id=RAIL_TAG)), ((r1, rm, r3, r4), dict(id=RAIL_TAG))]
+    ajarmap.shaped(m, COLD, feats, floor=floor, ceil=ceil, light=LIGHT["cold"], wall=COLD_IN, ftex="AJ29K1",
+                   ctex="AJTRIMF")
+    m.line((r1, rm), (r3, rm), mid="AJ29KH", whole=((r1, rm), (r3, rm)))          # the hooks, hung from the ceiling
+    control(4, RAIL_TAG, ceil - 24, ceil - 18, "AJTRIMF", "AJTRIMF", "AJTRIM")
+    p1, p2 = COLD_PLACE
+    ajarmap.stray_place(m, 1, (x2, p1), (x2, p2), (1, 0), floor, target=ajarmap.HOME)
+    m.line((x2, p1), (x2, p2), upper=COLD_IN, dontpegtop=True)
+    bx1, by1, bx2, by2 = COLD_PRIZE_BLOCK
+    m.thing((bx1 + bx2) // 2, (by1 + by2) // 2, COLD_PRIZE, angle=0)
+    m.thing(CAGE_LAMP["x"], CAGE_LAMP["y"], CAGE_LAMP_T, angle=CAGE_LAMP["angle"], height=CAGE_LAMP["height"])
 
 
 def inside(b, box):

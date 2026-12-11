@@ -43,7 +43,11 @@ The covered market
                     stripes: the sides 64 by 40 (the sheet hanging, its ropes), the tops
   textures/AJ29CB   the cold store's outside in the hall, 64 by 256: the hall's wall over a box of white insulated panels
   textures/AJ29CD   the same with its door: a steel door, its big lever, COLD STORE stencilled
-  textures/AJ29CI, AJ29CE   inside it, 64 by 128: frosted panels, and its door from inside
+  textures/AJ29CI, AJ29CE   inside it, 64 by 128: white tiles to the ceiling, rimed; its door from inside, frost
+                    thick on it (stage 2)
+  flats/AJ29K1, AJ29K2   its floor: wet quarry tiles; the same with the drain in the middle (stage 2)
+  textures/AJ29KI, flats/AJ29KJ   blocks of ice 32 square: their sides (four to the picture) and their top
+  textures/AJ29KC   crates 32 square (four to the picture); AJ29KH the rail's hangers and hooks, 64 by 48, masked
 The viaduct (blue engineering brick, the street's width)
   textures/AJ29VD   its face, 64 by 384 (laid from the parapet's top at 384): coping, the parapet, a stone string
                     course, brick down to the street with a pier's batter
@@ -680,6 +684,147 @@ def cold_outside(wall, door):
     return im
 
 
+# --- the cold store (stage 2: the second stray place) ---------------------------------------------------------------
+ICE = (196, 222, 232)
+
+
+def frost(im, seed, n, x1=0, y1=0, x2=None, y2=None, heavy=False):
+    """Rime: pale specks, thicker toward the edges of the box x1..x2, y1..y2 (heavy: a crust)."""
+    x2 = im.w if x2 is None else x2
+    y2 = im.h if y2 is None else y2
+    rnd = random.Random(seed)
+    for _ in range(n):
+        x, y = rnd.randrange(x1, x2), rnd.randrange(y1, y2)
+        edge = min(x - x1, x2 - 1 - x, y - y1, y2 - 1 - y)
+        if rnd.random() < (0.9 if edge < 4 else 0.55 if edge < 10 else 0.25 if heavy else 0.1):
+            im.set(x, y, (236, 244, 250) if rnd.random() < 0.7 else (250, 252, 255))
+
+
+def cold_tiles():
+    """Its walls inside, 64 by 128: white glazed tiles 16 square to the ceiling, grey joints, rime along the joints
+    and thick at the foot."""
+    im = Img(64, 128, TILE)
+    rnd = random.Random(2990)
+    for y in range(0, 128, 16):
+        for x in range(0, 64, 16):
+            im.rect(x + 1, y + 1, x + 16, y + 16, shade(TILE, rnd.choice((0.97, 1.0, 1.02))))
+            im.rect(x + 2, y + 2, x + 6, y + 3, (246, 248, 246))                 # the glaze's highlight
+        im.rect(0, y, 64, y + 1, (150, 154, 152))
+    for x in range(0, 64, 16):
+        im.rect(x, 0, x + 1, 128, (150, 154, 152))
+    im.rect(0, 120, 64, 128, (168, 172, 170))                                     # a grey cove tile at the floor
+    frost(im, 2991, 900)
+    frost(im, 2992, 500, 0, 104, 64, 128, heavy=True)
+    im.noise(3, 2993)
+    return im
+
+
+def cold_door_inside():
+    """The steel door from inside, 64 by 128 (its face 4..60 by 22..128): rimed thick at its edges and its foot, the
+    gasket white with frost, the inside release (a red mushroom knob)."""
+    im = cold_tiles()
+    steel = (150, 156, 160)
+    im.rect(2, 20, 62, 128, shade(steel, 0.6))
+    im.rect(4, 22, 60, 128, steel)
+    for y in range(26, 128, 12):
+        im.rect(4, y, 60, y + 1, shade(steel, 0.9))
+    im.rect(40, 70, 56, 76, (60, 62, 64))
+    im.disc(48, 73, 5, (190, 40, 30))
+    im.disc(47, 72, 2, (230, 90, 80))
+    frost(im, 2994, 1600, 2, 20, 62, 128, heavy=True)
+    frost(im, 2995, 600, 2, 100, 62, 128, heavy=True)
+    im.rect(4, 22, 60, 24, (232, 240, 246))                                       # the gasket's rime along its head
+    return im
+
+
+def cold_floor(drain):
+    """Its floor, 64 by 64: grey quarry tiles 16 square, wet; with `drain`, a round iron grate in the middle and the
+    floor falling to it (darker toward it)."""
+    import math
+    base = (150, 150, 146)
+    im = Img(64, 64, base)
+    rnd = random.Random(2996 + drain)
+    for y in range(0, 64, 16):
+        for x in range(0, 64, 16):
+            im.rect(x + 1, y + 1, x + 16, y + 16, shade(base, rnd.choice((0.92, 0.97, 1.0, 1.04))))
+    for k in range(0, 64, 16):
+        im.rect(0, k, 64, k + 1, (96, 96, 94))
+        im.rect(k, 0, k + 1, 64, (96, 96, 94))
+    if drain:
+        for y in range(64):
+            for x in range(64):
+                r = math.hypot(x - 31.5, y - 31.5)
+                if r < 30:
+                    p = im.px[y * 64 + x]
+                    im.px[y * 64 + x] = list(shade(p[:3], 0.72 + 0.28 * r / 30)) + [p[3]]
+        im.disc(32, 32, 10, (52, 54, 54))
+        im.disc(32, 32, 8, (30, 30, 30))
+        for x in range(24, 41, 3):
+            im.rect(x, 24, x + 1, 41, (78, 80, 80))
+    im.noise(4, 2998 + drain)
+    return im
+
+
+def ice(top):
+    """Blocks of ice 32 square (a side 64 by 64: four blocks, its seams; `top`: the flat, cloudy in the middle)."""
+    import math
+    im = Img(64, 64, ICE)
+    rnd = random.Random(3000 + top)
+    for by in (0, 32):
+        for bx in (0, 32):
+            for y in range(32):
+                for x in range(32):
+                    r = math.hypot(x - 15.5, y - 15.5) / 16
+                    c = shade(ICE, 1.08 - 0.16 * max(0, 1 - r))                 # cloudy, white at the core
+                    if r < 0.5:
+                        c = tuple(min(255, v + 18) for v in c)
+                    im.set(bx + x, by + y, c)
+            for _ in range(5):                                                    # cracks
+                x, y = rnd.randrange(4, 28), rnd.randrange(4, 28)
+                for i in range(rnd.randrange(4, 10)):
+                    im.set(bx + x + i, by + y + i // 2, (232, 244, 250))
+            im.rect(bx, by, bx + 32, by + 1, (150, 178, 192))
+            im.rect(bx, by, bx + 1, by + 32, (150, 178, 192))
+            im.rect(bx + 1, by + 1, bx + 32, by + 2, (240, 248, 252))
+    im.noise(3, 3002 + top)
+    return im
+
+
+def crate():
+    """Slatted crates 32 square (64 by 64: four of them): pale deal boards, a frame, a stencilled mark."""
+    deal = (176, 140, 92)
+    im = Img(64, 64, deal)
+    rnd = random.Random(3004)
+    for by in (0, 32):
+        for bx in (0, 32):
+            for y in range(by + 3, by + 29, 6):
+                im.rect(bx + 3, y, bx + 29, y + 5, shade(deal, rnd.choice((0.9, 0.96, 1.02))))
+                im.rect(bx + 3, y + 5, bx + 29, y + 6, (70, 52, 34))
+            im.frame(bx, by, bx + 32, by + 32, shade(deal, 0.7), 3)
+            im.rect(bx + 9, by + 12, bx + 23, by + 14, (40, 40, 44))              # a stencilled bar
+    im.noise(5, 3005)
+    return im
+
+
+def hooks():
+    """The rail's hangers and hooks, 64 by 48, masked (a middle texture laid from the ceiling): a rod from the ceiling
+    to the rail every 64 (the rail itself is a 3D floor at 18..24 down), and under the rail two S-hooks on their
+    trolleys."""
+    steel = (126, 132, 136)
+    im = Img(64, 48, (0, 0, 0, 0))
+    im.rect(31, 0, 33, 18, shade(steel, 0.8))
+    im.rect(28, 0, 36, 2, shade(steel, 0.7))                                     # its plate on the ceiling
+    for x in (14, 48):
+        im.rect(x - 3, 24, x + 4, 28, shade(steel, 0.7))                         # the trolley under the rail
+        im.rect(x, 28, x + 1, 34, steel)
+        for y in range(34, 46):                                                  # the hook: down, round, up
+            im.set(x + (0 if y < 40 else 1 if y < 43 else 3), y, steel)
+        im.rect(x + 1, 44, x + 4, 46, steel)
+        im.rect(x + 4, 39, x + 5, 45, steel)
+        im.set(x + 5, 38, shade(steel, 1.2))
+    return im
+
+
 # --- the viaduct ---------------------------------------------------------------------------------------------------
 def viaduct_courses(im, w):
     """Coping (rows 0..8), the parapet (8..32), a stone string course (32..42): the same on the face and the slab."""
@@ -824,12 +969,14 @@ def make(out):
         out[f"textures/{side}.png"] = tarp(c, 2965 + 2 * k, False).png()
     out["textures/AJ29CB.png"] = cold_outside(wall, False).png()
     out["textures/AJ29CD.png"] = cold_outside(wall, True).png()
-    out["textures/AJ29CI.png"] = panels(64, 128, 2997, frost=True).png()
-    inner = panels(64, 128, 2998, frost=True)
-    inner.rect(4, 22, 60, 128, (160, 166, 170))
-    inner.rect(40, 70, 56, 76, (60, 62, 64))                                  # its inside release, a mushroom knob
-    inner.disc(48, 73, 5, (190, 40, 30))
-    out["textures/AJ29CE.png"] = inner.png()
+    out["textures/AJ29CI.png"] = cold_tiles().png()
+    out["textures/AJ29CE.png"] = cold_door_inside().png()
+    out["flats/AJ29K1.png"] = cold_floor(False).png()
+    out["flats/AJ29K2.png"] = cold_floor(True).png()
+    out["textures/AJ29KI.png"] = ice(False).png()
+    out["flats/AJ29KJ.png"] = ice(True).png()
+    out["textures/AJ29KC.png"] = crate().png()
+    out["textures/AJ29KH.png"] = hooks().png()
     out["textures/AJ29VD.png"] = viaduct_face().png()
     out["textures/AJ29VA.png"] = viaduct_slab().png()
     out["textures/AJ29VB.png"] = vault_wall().png()
