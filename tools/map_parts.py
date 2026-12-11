@@ -192,6 +192,11 @@ WINGS = {
     # the same (AJIQ317, AJIQ320).
     "MAP11": dict(part="WAITING", at=(2688, 1600), door=((1024, 416), (1024, 544)), out=(1, 0), wall="LB", number=1,
                   sign=f"AJIQ{LOOK}11"),
+    # MAP17 "Made to Order": the gallery and the canteen, north of the dispatch wing (PLAN.md, "MAP17: the gallery and
+    # the canteen, as built"). Its sign's key (the wall CO, 32 into its 64, 128 wide) is the lab's GALLERY sign's, so
+    # SIGNS gives it the lab's picture (the same picture) and AJIQ317 is not drawn
+    "MAP17": dict(part="GALLERY", at=(1344, 1152), door=((1824, 960), (1952, 960)), out=(0, 1), wall="CO", number=1,
+                  sign=f"AJIQ{LOOK}17"),
 }
 for _w in WINGS.values():
     _a, _b = _w["door"]
@@ -1011,3 +1016,233 @@ def level11(wadf, xl):
               f"west; the find in closet 71 (id's berserk's place): {'; '.join(found)}; no monster in the wing"]
     piece.notes += notes
     return [piece], m
+
+
+# --- MAP17 "Made to Order" with the gallery and the canteen --------------------------------------------------------------
+# PLAN.md, "MAP17: the gallery and the canteen, as built (2026-12-11)". MAP17's plain level is finished by look17.apply
+# (MAP17's own look over Post Box), which wraps its parts() and refuses anything added to the map after it: so the wing
+# is a udmf Map of its own (the opening and the lead), and _Joined puts the two together as records, the plain level's
+# exactly as look17 left them but for the one wall the doorway is cut into.
+# The doorway: a plain opening as MAP17's own (ajarmap.opening: 16 deep, 96 high, AJTRIM jambs and AJTRIMF flats, as the
+# passage from the press hall into the wing; look 4 keeps them as built) in the dispatch wing's north wall (y 960, x
+# 1728..2176: one line of the corridor's picture CO, nothing hung on it), x 1824..1952, 128 wide, GALLERY over it on the
+# wing's side (the names over ways' picture on the wall's own CO, as PRESS over the passage), its line shut to monsters.
+# Nothing stands by it: the TEAL leaf at (1800, 870) is 24 west of its west jamb and 90 off the wall, the medikit at
+# (1760, 920) 64 west, the revenant at (2000, 900) 48 east. The lead: the mouth's 128 straight north, y 976..1024, 48
+# long (a neck: nothing in it), the Institute's corridor (CO laid with its foot on the floor, FC, KC), ceiling 160,
+# light 212 between the wing's 185 and the gallery's 240. It is the mouth's width, not 160: the gallery's south wall
+# runs on either side of its mouth (x 1728..1824, 1952..2048) on the line the lead would end on. The part at + (1344,
+# 1152): the gallery x 1728..2048, y 1024..2560 (its mouth, id's line 199, x 1824..1952 at y 1024), the canteen x
+# 1024..1728, y 2112..3392, all north of everything of MAP17's (y 960 at most).
+WING17 = (1728, -448, 2176, 960)          # the dispatch wing (map_dispatch: its floor's box)
+LEAD17 = dict(ceil=160, light=212)
+NEAR17 = 24                               # what stands within 96 of the wall stands at least this far off the jambs
+# the find: at block 25's west foot, where id has 4 shells (thing 101) and the lab a box of shells; plain pickups, not a
+# secret: a medikit and a box of shells (the shotgun and the super shotgun are the hall's and the press hall's: he has
+# both before steel door B lets him into the wing). MAP10's coordinates, in the canteen 24
+FINDS17 = ((MEDIKIT, -160, 1864), (BOX_OF_SHELLS, -160, 1912))
+BLOCK25 = (-96, 1792, 96, 1984)           # MAP10's: id's tall pier (sector 25), its top 240 over the canteen's floor
+
+
+def _u(start, end):
+    """Where an aligned wall texture stands at `start` of the axis-parallel side start-end (udmf.Map.parts: side())."""
+    if start[1] == end[1]:
+        return start[0] if end[0] > start[0] else -start[0]
+    return start[1] if end[1] > start[1] else -start[1]
+
+
+class _Joined:
+    """An early map's own map for the classic package when its plain level is finished and may not be added to (MAP17:
+    look17.apply has wrapped its parts()): the plain level's records as they are (plain.parts()) and the wing's own
+    sectors, a udmf Map of their own, joined at the doorway a-b. The plain level's one-sided wall through a-b is split at
+    a and b (each piece laid as udmf lays a wall cut there); its middle becomes the doorway's line, two-sided: its front
+    the plain room's side with `upper` over the opening and the wall `wall` under it (dontpegtop, dontpegbottom, as
+    ajarmap.opening's line with a name over it), its back the wing's side of its own one-sided line a-b, which goes, and
+    `flags` on it (blockmonsters). The plain level's records come first, then the new pieces of the wall, then the
+    wing's. polys: the plain level's sectors, then the wing's (wing_apart reads them)."""
+
+    def __init__(self, plain, wing, door, upper, wall, align, **flags):
+        self.plain, self.wing, self.door, self.upper, self.wall, self.align, self.flags = \
+            plain, wing, door, upper, wall, align, flags
+        self.polys = plain.polys + wing.polys
+        self.split = None                      # the plain wall's line and its ends, for the notes
+        self._cache = None
+
+    def parts(self):
+        if self._cache is None:
+            self._cache = self._join()
+        return copy.deepcopy(self._cache)
+
+    def _join(self):
+        pv, pl, ps, psec, pth = self.plain.parts()
+        wv, wl, ws, wsec, wth = self.wing.parts()
+        a, b = self.door
+        assert a[0] == b[0] or a[1] == b[1], ("the doorway lies along an axis", a, b)
+
+        def on(v, p, q):
+            return (q[0] - p[0]) * (v[1] - p[1]) == (q[1] - p[1]) * (v[0] - p[0]) and \
+                min(p[0], q[0]) <= v[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= v[1] <= max(p[1], q[1])
+        hits = [i for i, ld in enumerate(pl) if "sideback" not in ld and on(a, pv[ld["v1"]], pv[ld["v2"]])
+                and on(b, pv[ld["v1"]], pv[ld["v2"]])]
+        assert len(hits) == 1, ("the doorway is cut into one wall of the plain level", a, b, hits)
+        i = hits[0]
+        L = pl[i]
+        A, B = pv[L["v1"]], pv[L["v2"]]
+        near, far = sorted((a, b), key=lambda v: math.dist(A, v))
+        sd = ps[L["sidefront"]]
+        assert sd.get("texturemiddle") == self.wall and self.wall in self.align and self.upper not in self.align, \
+            ("the wall the doorway is cut into", sd, self.wall)
+        assert sd.get("offsetx_mid", 0.0) == float(_u(A, B) % 64) and not any(
+            k.startswith("offsetx") and k != "offsetx_mid" for k in sd), ("the wall laid as udmf lays it", sd)
+        assert not any(k in L for k in ("special", "id", "twosided")), ("a plain wall", L)
+        self.split = (A, B, near, far)
+        verts = list(pv)
+
+        def vert(v):
+            if v not in verts:
+                verts.append(v)
+            return verts.index(v)
+
+        def laid(side, start, end, keys):
+            out = {k: v for k, v in side.items() if not k.startswith("offsetx")}
+            for k in keys:
+                if _u(start, end) % 64:
+                    out[k] = float(_u(start, end) % 64)
+            return out
+        lines, sides = [dict(ld) for ld in pl], [dict(s) for s in ps]
+        # the wall before the doorway (from A), the doorway's line, the wall after it (to B)
+        pieces = []
+        if A != near:
+            lines[i] = dict(L, v2=vert(near))
+            sides[L["sidefront"]] = laid(sd, A, near, ("offsetx_mid",))
+        else:
+            lines[i] = None
+        if far != B:
+            sides.append(laid(sd, far, B, ("offsetx_mid",)))
+            pieces.append(dict(L, v1=vert(far), v2=L["v2"], sidefront=len(sides) - 1))
+        # the wing's own line a-b (one-sided, its front the opening's), whose side becomes the doorway's back
+        mine = [j for j, ld in enumerate(wl) if "sideback" not in ld and {wv[ld["v1"]], wv[ld["v2"]]} == {a, b}]
+        assert len(mine) == 1, ("the wing has one wall at the doorway", mine)
+        wside = ws[wl[mine[0]]["sidefront"]]
+        front = {k: v for k, v in sd.items() if k != "texturemiddle"}
+        front.update(texturetop=self.upper, texturebottom=self.wall)
+        front = laid(front, near, far, ("offsetx_bottom",))
+        back = {k: v for k, v in wside.items() if k != "texturemiddle" and not k.startswith("offsetx")}
+        back.update(texturetop=self.upper, texturebottom=self.wall)
+        back = laid(back, far, near, ("offsetx_bottom",))
+        sides.append(front)
+        door = dict(v1=vert(near), v2=vert(far), sidefront=len(sides) - 1)
+        sides.append(dict(back, sector=None))           # (the wing's sector, set below)
+        door.update(sideback=len(sides) - 1, twosided=True, dontpegtop=True, dontpegbottom=True, **self.flags)
+        back_at, back_sector = len(sides) - 1, wside["sector"]
+        lines += pieces + [door]
+        # the wing's records after the plain level's: its vertices at a and b are the plain level's
+        nv, ns, nsec = len(verts), len(sides), len(psec)
+        wmap = {}
+        for k, v in enumerate(wv):
+            wmap[k] = vert(v) if v in (a, b) else None
+        for k, v in enumerate(wv):
+            if wmap[k] is None:
+                verts.append(v)
+                wmap[k] = len(verts) - 1
+        for j, ld in enumerate(wl):
+            if j == mine[0]:
+                continue
+            ld = dict(ld, v1=wmap[ld["v1"]], v2=wmap[ld["v2"]])
+            for k in ("sidefront", "sideback"):
+                if k in ld:
+                    ld[k] += ns
+            lines.append(ld)
+        sides += [dict(s, sector=s["sector"] + nsec) for s in ws]
+        sides[back_at]["sector"] = back_sector + nsec
+        lines = [ld for ld in lines if ld is not None]
+        used = {ld[k] for ld in lines for k in ("sidefront", "sideback") if k in ld}
+        # the wing's side of its own line a-b is used by no line now: take it out, renumbering what follows
+        gone = ns + wl[mine[0]]["sidefront"]
+        assert gone not in used, "the wing's own side at the doorway is still used"
+        sides = sides[:gone] + sides[gone + 1:]
+        for ld in lines:
+            for k in ("sidefront", "sideback"):
+                if k in ld and ld[k] > gone:
+                    ld[k] -= 1
+        assert {ld[k] for ld in lines for k in ("sidefront", "sideback") if k in ld} == set(range(len(sides))), \
+            "every side used by a line, once"
+        return verts, lines, sides, psec + wsec, pth + wth
+
+
+def level17(wadf, xl):
+    """MAP17 for the classic package: the plain level (tools/map_dispatch.py, imported afresh with the Institute's maps
+    before it in tools/build.py's order: plain_level), finished by its look, and the wing joined to it (_Joined).
+    tools/classic.py levels(): MAP17."""
+    import classic as C
+    w = WINGS["MAP17"]
+    D = plain_level(("map_institute1", "map_institute2", "map_institute3", "map_institute4", "map_institute5",
+                     "map_institute6", "map_dispatch"))
+    assert D.LOOK == LOOK, ("the wing is drawn in the Institute's look 3; MAP17 is built in", D.LOOK)
+    notes = [same_as_plain("MAP17", D.m), proof_kept("MAP17", D.PUZZLE)]
+    plain = D.m                                    # (look17.apply's: nothing may be added to it)
+    old = len(plain.polys)
+    x1, y1, x2, y2 = WING17
+    # the doorway: in the dispatch wing's north wall, clear of its corners; nothing hung there, nothing stands by it
+    (a, b), out = w["door"], w["out"]
+    lo, hi = sorted((a[0], b[0]))
+    assert a[1] == b[1] == y2 and out == (0, 1) and a == (lo, y2), "the doorway is in the wing's north wall, a its west end"
+    assert hi - lo == 128 and lo - x1 >= 64 and x2 - hi >= 64, ("the doorway's clearances", lo, hi)
+    hung = [k for k, v in plain.lineprops.items() if v.get("mid") and all(p[1] == y2 for p in k)
+            and max(p[0] for p in k) > lo - 32 and min(p[0] for p in k) < hi + 32]
+    near = [t for t in plain.things if t["y"] >= y2 - 96 and lo - NEAR17 < t["x"] < hi + NEAR17]
+    assert not hung and not near, ("something hangs or stands by the doorway", hung, near)
+    # the wing's own map: the opening (MAP17's own way: ajarmap.opening, as I1.opening without its look's `over`,
+    # which the joined line carries) and the lead
+    W = Map()
+    W.align |= gfx_institute.ALIGNED
+    ajarmap.opening(W, a, b, out, 0)
+    c, d = (a[0], a[1] + OPEN), (b[0], b[1] + OPEN)
+    lay = {"offsety": (WALL_H - LEAD17["ceil"]) % WALL_H}           # (the walls' foot on the floor: level13's way)
+    W.line(c, d, upper=T("CO"), lower=T("CO"), dontpegtop=True, dontpegbottom=True, sideuser=lay)
+    dx, dy = w["at"]
+    p, q = mouth(w["part"], dx, dy)                                    # (1824, 1024) to (1952, 1024): the lab's seam
+    assert {p, q} == {(lo, p[1]), (hi, p[1])} and p[1] > c[1], ("the lead straight north to the mouth", p, q)
+    poly = rect(lo, c[1], hi, p[1])
+    W.sector(poly, floor=0, ceil=LEAD17["ceil"], light=LEAD17["light"], wall=T("CO"), ftex=T("FC"), ctex=T("KC"))
+    for e, f in zip(poly, poly[1:] + poly[:1]):
+        if {e, f} != {c, d}:                            # (the opening's face has its own; the mouth's laid too)
+            W.line(e, f, sideuser=lay)
+    # the wall it is cut into, as look17 left it: the wing's CO, laid by where it is; the sign drawn on that wall
+    wall = T(w["wall"])
+    sign = sign_of(w["part"], a, b, out, w["wall"])
+    own = _Joined(plain, W, (a, b), sign, wall, plain.align, blockmonsters=True)
+    own.parts()
+    A, B, _, _ = own.split
+    assert (A, B) == ((x1, y2), (x2, y2)), ("the wing's north wall is one line, west to east, as built", A, B)
+    # the part, north of everything of MAP17's
+    marks = len(NOTES)
+    piece = part(wadf, xl, w["part"], dx, dy, number=w["number"])
+    shut = NOTES[marks:]
+    top = max(v[1] for poly in plain.polys for v in poly)
+    assert top == y2 and min(v[1] for v in piece.verts if v is not None) == p[1] > y2 + OPEN, ("the part north of MAP17", top)
+    assert not any(s.get("special", 0) & 1024 or s.get("secret") for s in piece.sectors if s is not None), \
+        "a secret in the wing (MAP17 counts three)"
+    # the find, at block 25's west foot
+    found = []
+    for kind, x, y in FINDS17:
+        s = piece.sector_at((x + dx, y + dy))
+        assert s == 24 and x + 20 <= BLOCK25[0] - 32, ("the find in the canteen at block 25's foot", x, y, s)
+        close = [t for t in piece.things if t is not None and math.dist((t["x"], t["y"]), (x + dx, y + dy)) < 40]
+        assert not close, ("the find clear of the canteen's things", close)
+        piece.add_thing(kind, x, y)
+        found.append(f"Doom's {kind} at ({x + dx}, {y + dy})")
+    # nobody lives there: no monster or ambush of MAP17's in the lead or the part (the part's own: part() asserts)
+    def in_wing(t):
+        return (lo <= t["x"] <= hi and y2 <= t["y"] <= p[1]) or piece.sector_at((t["x"], t["y"])) is not None
+    lodgers = [t for t in plain.things if (t["type"] in C.MONSTER_TYPES or t["type"] == ajarmap.AMBUSH_T) and in_wing(t)]
+    assert not lodgers, ("monsters in the wing", lodgers)
+    notes.append(wing_apart(own, old, [piece], (a, b)))
+    notes += shut
+    notes += [f"MAP17's wing: the doorway {a}-{b} ({hi - lo} wide, 96 high, AJTRIM, {sign} (GALLERY) over it on the wing's "
+              f"{wall}, shut to monsters; {lo - x1} of wall to the west corner, {x2 - hi} to the east); the wing's north "
+              f"wall (line {A}-{B}) split at its jambs; the lead x {lo}..{hi}, y {c[1]}..{p[1]}, {LEAD17['ceil']} high, "
+              f"light {LEAD17['light']}; the gallery and the canteen at + ({dx}, {dy}); the find at block 25's west "
+              f"foot (id's 4 shells' place): {'; '.join(found)}; no monster in the wing"]
+    piece.notes += notes
+    return [piece], own

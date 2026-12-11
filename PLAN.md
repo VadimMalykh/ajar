@@ -56652,3 +56652,109 @@ hall**. The plain package's MAP11 is as it was, byte for byte. **Not played by V
 - Monsters at the doorway in a real fight (the line's flag is read; no monster was made to try it).
 - A door carried through the wing and out again (no frame is in the wing).
 - The automap, sound, savegames in the wing.
+
+## MAP17: the gallery and the canteen, as built (2026-12-11)
+
+Task `map17-gallery` (a worker on Opus), point 4 of "Which part where" in "MAP27's parts in the maps 11 to 20: the
+placement". **In the classic package only**, MAP17 has a wing north of its dispatch wing: the gallery of MAP27's eve
+(walked north along its scale) and, off its west side near the far end, the canteen with block 25. The plain package's
+MAP17 is as it was, byte for byte. **Not played by Vadim.**
+
+### What was built
+
+- **How MAP17 is built twice** (`tools/map_parts.py`: `WINGS["MAP17"]`, `level17`, `_Joined`, `_u`; tools/classic.py
+  levels(): MAP17, after MAP11's lines). `plain_level` imports map_institute1 to 6 and map_dispatch afresh, in
+  build.py's order (MAP17's names over ways and door faces are numbered after MAP11's to 16's). `same_as_plain` and
+  `proof_kept` as for MAP11 and MAP13; `part`, `mouth`, `sign_of`, `wing_apart` used unchanged.
+  - **What is new beside the helpers: `_Joined`.** MAP17's generator ends with `look17.apply`, which wraps the map's
+    parts() and refuses anything added to the map after it (MAP11's and MAP13's way, a deepcopy of the map with the
+    doorway cut into it, would either trip that assert or silently write the plain map). So the wing is a udmf Map of
+    its own (the opening and the lead), and `_Joined.parts()` puts the records together: the plain level's exactly as
+    look17 left them, but for the one wall the doorway is cut into, which is split at the two jambs (each piece laid
+    as udmf lays a wall cut there; asserted that the wall was laid by that rule); its middle becomes the doorway's
+    line (two-sided, the sign over the opening on the wing's side, dontpegtop, dontpegbottom, blockmonsters), its back
+    the opening's side; then the wing's records. It has `polys` too, so `wing_apart` reads it as it reads a map.
+  - map_dispatch.py, look17 and how the plain package is built and proved are not touched.
+- **The doorway**: x 1824..1952 in the dispatch wing's north wall (y 960; the wall is one line, x 1728..2176, CO as
+  built: look 4 keeps Post Box), **128 wide**, 96 high, 16 deep: `ajarmap.opening`, MAP17's own way (its jambs AJTRIM,
+  its flats AJTRIMF, light 170, as the passage from the press hall into the wing). 96 of wall to the west corner, 224 to
+  the east. Its line is shut to monsters. Nothing hangs on that wall (asserted: no picture within 32); nothing stands
+  within 96 of the wall closer than 24 to a jamb (asserted): the TEAL leaf at (1800, 870) is 24 west of the west jamb
+  and 90 off the wall, the medikit at (1760, 920) 64 west, the revenant at (2000, 900) 48 east.
+- **The sign GALLERY** over it on the wing's side: the names over ways' picture (gfx_institute.sign) on the wing's own
+  wall CO, as PRESS over the passage. Its key in `SIGNS` (look 3, CO, GALLERY, 32 into its 64, 128 wide, 96 high) is
+  the parts lab's own GALLERY sign's, so SIGNS gives it the lab's picture, **AJIQ302**, the same picture, and AJIQ317
+  is not drawn (the `sign` name in WINGS would be taken if the key were new).
+- **The lead**: x 1824..1952, y 976..1024, **48 long, the mouth's 128 wide**, straight north to the gallery's mouth (id's
+  line 199). The Institute's corridor: CO walls laid with the picture's foot on the floor (offsety 96), FC, KC, ceiling
+  160, light 212 (between the wing's 185 and the gallery's 240). A neck: no corridor things, no shut door.
+  - It is not 160 wide: the gallery's south wall runs on either side of its mouth (x 1728..1824 and 1952..2048) on the
+    line where the lead ends, so a wider lead would put walls of ours along the part's walls (wing_apart refuses it).
+- **The part**: `map_parts.part(wadf, xl, "GALLERY", 1344, 1152, 1)`, as the lab dresses it: the gallery x 1728..2048, y
+  1024..2560, the canteen x 1024..1728, y 2112..3392 (the part's bounds x 1024..2080, y 1024..3392), all north of y
+  1024; MAP17's northmost vertex is y 960. The scale, the eve's things and the three shut mouths (187 and 818 roller
+  shutters, 213 double doors) come with it. No user_music (the tool takes it off), no sector special but block 25's
+  top's lighting (66, the eve's): no secret.
+- **The change of look is at the doorway**: the frame (AJTRIM) and the sign are the dispatch's; behind them the lead in
+  the Institute's corridor look, then the gallery's green walls and grey floor at the mouth.
+- **Nobody lives there**: no monster or ambush spot of MAP17's in the lead or the part (asserted); the doorway stops
+  monsters (tested with a demon, below).
+- **MAP17's rules do not read the wing** (read in map17.zs and belt.zs): the belts, the hopper's line and the checkers
+  go by sector tags (901, 902) and the checkers' own sectors; the wing's sectors have no tag. AjarRing's room is a box
+  round the night room (x 2336..2720, y 128..384). The tests' rooms (InWing and the rest) are boxes south of y 960. The
+  music is the level's (AJM_PORT): MAP17 has no music by place. Secrets: still 3.
+- **The proof is not touched**: PUZZLE is the kept proof's; the wing has no frame and is part of the region "wing".
+- **The find**, at block 25's west foot (id's 4 shells' place, thing 101; the lab's spot), plain pickups, not a
+  secret: **a medikit** at (1184, 3016) and **a box of shells** (20) at (1184, 3064). Shells because id keeps shells
+  there and because the shotgun (the hall, by the start) and the super shotgun (the press hall) are both his before
+  steel door B lets him into the wing. tools/budget.py on MAP17 (Resident): ammunition worth 23520 against 10270 hp of
+  monsters (x2.29), heal 290; the box adds 1400 (x2.43), the medikit 25.
+- **MODE 12** (new; `src/zscript/map17wing.zs`, `tools/smoke_MAP17_12.cfg`, the classic package; its line in ajar.zs
+  before MAP17's own modes): as loaded, nobody in the wing (82 monsters and ambushers in the level, none there), the
+  doorway's line shut to monsters, the find standing, no music or secret of the wing's own; 15 views; then on foot by
+  the forward key at a run from inside the dispatch wing: through the doorway into the lead, up the gallery to the
+  canteen's opening, into the canteen, to block 25's foot (health 20 to 45, shells up 20), back into the dispatch wing;
+  last, a demon spawned at (1888, 820) and set on him while he stands in the gallery's south end: in 210 tics it comes to
+  30 of the doorway's middle and never north of y 930 (its radius 30: it stops at the line).
+
+### Checks (the full build of the code as committed into scratch: 839 s, the classic package 204 s, load about 23)
+
+- **The build**: every assert passed. The plain MAP17 made again is the plain package's byte for byte (122588, sha1
+  9166bd19e834); PUZZLE the kept proof's; MAP17 solvable in 16 door actions, 134055 states, 0 stuck; `wing_apart`: the
+  wing meets MAP17 at the doorway (1824, 960)-(1952, 960) alone. MAP11's and MAP13's plain levels still byte for byte.
+- **pkgdiff against main's packages** (main at 0c6b0bb, with map13-trials; this branch also holds map11-waiting):
+  - The plain package: 6068 against 6081 entries, 6066 identical, 2 differ (zscript.zs, zscript/ajar.zs: a line each
+    from MAP11's task and from mine), 13 new: mine zscript/map17wing.zs; MAP11's task's AJIQ311, the ten AJPM pictures,
+    map11wing.zs. maps/MAP17.wad identical to main's.
+  - The classic package: 11 against 13 entries: new maps/MAP17.wad (mine) and maps/MAP11.wad (MAP11's task's);
+    maps/PARTS.wad differs in the ten closed mouths' sides (MAP11's task's); MAP13.wad and the rest identical.
+  - Against map11-waiting's own classic package (its last build): MAP11.wad, MAP13.wad and PARTS.wad identical; MAP25.wad
+    differs (main's MAP25 merge came after that build); MAP17.wad new.
+- **Smoke** (each once; checks passed, failed):
+  - With the classic package: MODE 12 12, 0 (`galleryDone`); MODE 1 the whole solution 66, 0 with `levelExited` (64 of
+    them MAP17's, as with the plain package; the other two are MAP18's first checks, printed after the exit); MODE 2 33,
+    0; 3 42, 0; 4 8, 0; 5 2, 0 (its views); 6 3, 0 (`mtoLookDone`, 25 views); 7 30, 0; 8 13, 0; 9 12, 0; 10 9, 0; 11 7, 0
+    (`mtoSeenDone`, 10 views). No script error in any.
+  - With the plain package alone: MODE 1 64, 0, `levelExited`.
+- **Views** (MODE 12, 15, looked at by the worker; in the task's scratch views/, named by what they show): the doorway
+  from across the wing, close, and aslant by the TEAL leaves; the lead from the doorway; the gallery from its south end
+  with the scale; MAP27's 20 (the gallery south to its mouth), 78 (the canteen from the mouth's leg), 79 (block 25);
+  the canteen from its opening (mouth 46); the find; the three closed mouths; back from the gallery to the wing; from
+  the lead into the wing.
+
+### What reads well, what reads badly
+
+- **Well.** GALLERY reads across the wing on the wing's own wall, in the same plate as the wing's other names. The
+  opening is MAP17's own (the dark trim of every way out of its rooms); through it the short Institute neck and then the
+  gallery's green walls, its scale and its far doors in line. From the gallery the doorway shows the dispatch wing, its
+  doors and the bay beyond. The find shows at the pier's foot from the canteen's middle.
+- **Badly.** The lead is so short that, from the wing, it reads as a deep reveal of the doorway rather than a corridor.
+  From the wing's south the TEAL leaves stand to the left of the doorway and the medikit by the west corner. In the
+  canteen's west-mouth view (the lab's eye point) the find is under the eye.
+
+### Not tested
+
+- Play by hand.
+- Monsters in a real fight at the doorway (one demon was set on him; no fight with the level's company in it).
+- A door carried through the wing and out again (no frame is in the wing).
+- The automap, sound, savegames in the wing.
