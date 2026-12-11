@@ -598,6 +598,9 @@ extend class AjarHandler
 	AjarDoor Leaf(int n) { return LabLeaf(8, n); }
 
 	void TakeDoor(Actor mo, AjarDoor d) { if (!carried) d.Used(mo); }
+	// posed by a leaning door where it leans now, 20 behind its face (BLUE: in the dispatch wing at (1800, 650) in the
+	// plain package, in the canteen in the classic package's wing: map17wing.zs), facing as the walks have it
+	void PoseByDoor(Actor mo, AjarDoor d) { Pose(mo, d.pos.x - 20 * cos(d.angle), d.pos.y - 20 * sin(d.angle), d.pos.z, d.angle + 180); }
 
 	// Every monster and ambush gone (the modes other than the walk-through).
 	void MtoClearOut()
@@ -677,7 +680,7 @@ extend class AjarHandler
 			if (MtoWalk(mo, t, 1560, 432, 0, 30)) { Check("throughDoorB", InWing(mo)); MtoNext(t); }
 			break;
 		case 8:     // pick up BLUE, back to the press hall, through GREEN to the kiln
-			if (MtoIn(t) == 1) { Pose(mo, 1780, 650, 0, 180); TakeDoor(mo, blue); Check("tookBlue", carried == blue); MtoNext(t); }
+			if (MtoIn(t) == 1) { PoseByDoor(mo, blue); TakeDoor(mo, blue); Check("tookBlue", carried == blue); MtoNext(t); }
 			break;
 		case 9:
 			if (MtoWalk(mo, t, 1760, 432, 180, 30)) { Check("backToThePressHall", InPressHall(mo)); MtoNext(t); }
@@ -954,7 +957,7 @@ extend class AjarHandler
 			MtoWait(t, "order2FilledDoorBOpen", kiln.filled && TagOpen(2), 1700);
 			break;
 		case 4:     // BLUE from the wing, to the hall: swap RED for BLUE in 101
-			if (MtoWalk(mo, t, 1560, 432, 0, 40)) { Pose(mo, 1780, 650, 0, 180); TakeDoor(mo, blue); MtoNext(t); }
+			if (MtoWalk(mo, t, 1560, 432, 0, 40)) { PoseByDoor(mo, blue); TakeDoor(mo, blue); MtoNext(t); }
 			break;
 		case 5:
 			if (MtoWalk(mo, t, 1760, 432, 180, 30)) MtoNext(t);
