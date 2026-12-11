@@ -6,9 +6,9 @@
 // side 203 / 223 / 243 (the sump, the store, the cellar). Causes: 11 the test room's mouth (follows 141), 12 the
 // hoist (BEFORE), 13 the valve (THEN). Basins NOW: 2410 the cistern, 2411 the sump, 2412..2415 the outfalls
 // before 101, 105, 102, 104, 2417 the outfall before BLUE's far side 202 in the night room.
-// The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): the night room NOW (way_home
-// with the grille) has BLUE's far side 202 and BLUE in its west half, the brass frame 106 (BLUE's alone) in its east
-// half; 126 THEN in the sealed store (BLUE's far side 222 there), 146 BEFORE a brass pier in yard A (BLUE's far side
+// The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): the night room NOW (way_home,
+// one clean room since 2026-12-05) has BLUE's far side 202 in its west end, behind a pane of glass since 2026-12-11,
+// and the brass frame 106 (plain, any door, since 2026-12-11; BLUE's alone until then) in its east end; 126 THEN in the sealed store (BLUE's far side 222 there), 146 BEFORE a brass pier in yard A (BLUE's far side
 // 242 the trial pit). BLUE hung in 146: old BLUE in 126 and 106, the room open onto itself (ajar.zs, ComeHome).
 //
 // Two histories (PLAN.md, "MAP24: the first door is found NOW and left BEFORE", 2026-12-04): the cause 11 follows
@@ -540,13 +540,15 @@ class AjarLeftHanging : EventHandler
 //     the plot's gate (keys 1 and 2, both sides); the swaps at 122 and 123; the old door's refusals; the sump filling through old GREEN in 103 and
 //     draining through old GREEN in the lobby's outfall room; key 2 not reachable dry; the hoist and the levers;
 //     the megasphere by the ten-year door in 144; the way out built: the hatch from the vestibule (2026-12-05: it
-//     stops BLUE both ways, lets empty hands through both ways), the brass frames that take BLUE only, BLUE in 146
+//     stops BLUE both ways, lets empty hands through both ways), the pane over BLUE's far side (2026-12-11: walked and
+//     run at through BLUE in 105, nobody passes; the frame seen; a shot stopped), 106 taking any door (GREEN: no way
+//     out, BLUE swapped in: the way out; the clocked door, its leaf in 126), 126 and 146 taking BLUE only, BLUE in 146
 //     (old BLUE in 126 and 106, the mouths an exit) and taken down again (the room shut), old BLUE in 103 (the
 //     cistern runs out into the night room's grate); a door found in any pier (2026-12-05): GREEN in 144, 143, 142
 //     and BLUE in 146 each turn the dressing of doors studied and that pier's own, never room A's, and the painting
 //     of that pier; found only once he has been away (2026-12-05): a door hung and taken without leaving BEFORE says
 //     nothing; pier D's and pier A's own BEFORE not at once, there after a tic at another time, gone at once when taken
-//   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n; 80 views: the first history's 12 first, then the second's; pier
+//   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n; 84 views (four more 2026-12-11: the pane, GREEN in 106): the first history's 12 first, then the second's; pier
 //     D right after hanging and after having been away, the painting with GREEN in 144, 2026-12-05)
 //   5 the tour of the look board (tools/look24.py; tools/board24_shots.sh, whose header numbers the shots)
 class LeftHangingTest : EventHandler
@@ -750,6 +752,14 @@ class LeftHangingTest : EventHandler
 	// (the vestibule an L: the column 432..496 before the door, east of it 496..576 down to y 928 (912 east of 512))
 	bool InVest(Actor a) { return InBox(a, 0, 432, 912, 576, 976) && !InBox(a, 0, 432, 912, 496, 944); }
 	bool InNight(Actor a) { return InBox(a, 0, 368, 992, 688, 1248); }
+	// BLUE's far side's recess NOW behind the pane (2026-12-11): x 352..368, the pane at 368
+	bool InRecess(Actor a) { return InBox(a, 0, 300, 1072, 368, 1168); }
+	double paneMax, panePuffX;
+	Actor paneZombie;
+	int paneZombie0;
+	string panePuff;
+	void TrackPane(Actor mo) { if (TimeOf(mo) == 0 && mo.pos.x > 200 && mo.pos.x < 700 && abs(mo.pos.y - 1120) < 128) paneMax = max(paneMax, mo.pos.x); }
+	string PaneSaid() { return String.Format("; the furthest east behind the pane 368 %+.1f", paneMax - 368); }
 	int OldCount()
 	{
 		int n = 0;
@@ -1482,11 +1492,60 @@ class LeftHangingTest : EventHandler
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("nothingAcrossTheNightRoom", InNight(mo) && mo.pos.x > 600, Where(mo)); }
 		if (At()) { Pose(mo, 640, 1220, 180); WalkTo(420, 1220); }
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("nothingAcrossTheNightRoomNorth", InNight(mo) && mo.pos.x < 450, Where(mo)); }
-		// the home spot's frames take BLUE only: 106 NOW, 126 THEN, 146 BEFORE refuse GREEN (and 106 the clocked door)
+		// the pane (2026-12-11, PLAN.md "The way out's brass frame with a pane: MAP15 and MAP24"): BLUE's far side 202 is
+		// behind a pane of glass in the room's west mouth (x 368, y 1088..1152; the far side's portal 16 behind it). BLUE
+		// hung NOW in 105 (the lobby's west wall): through it into the recess behind the pane; walked at straight and
+		// aslant, and run at through BLUE from the lobby, nobody passes into the room; the brass frame is seen through it;
+		// a bullet does not pass; back through BLUE turned round
+		if (At()) { PutBack(green); PutBack(blue); ScriptHang(blue, 105); h.carried = null; paneMax = -99999; }
+		if (At()) Check("blueIn105", blue.frame == F(105) && !h.carried, DoorsSaid());
+		if (At()) Through(mo, 100, 256, 180);
+		if (Seg(60)) { TrackPane(mo); if (tt == 59) { Keys(); Check("throughBlueIntoTheRecessBehindThePane", InRecess(mo) && paneMax < 368, Where(mo) .. PaneSaid()); } }
+		if (At()) { Pose(mo, mo.pos.x, mo.pos.y, 30); Keys(WALKKEY); }
+		if (Seg(40)) { TrackPane(mo); if (tt == 39) { Keys(); Check("thePaneStopsAWalkAslant", InRecess(mo) && paneMax < 368, Where(mo) .. PaneSaid()); } }
+		if (At()) { Pose(mo, 200, 256, 180); Keys(RUNKEY); }
+		if (Seg(60)) { TrackPane(mo); if (tt == 59) { Keys(); Check("thePaneStopsARun", InRecess(mo) && paneMax < 368, Where(mo) .. PaneSaid()); } }
+		if (At())
+		{
+			bool fr = F(106) && mo.CheckSight(F(106), SF_IGNOREVISIBILITY);
+			Check("theBrassFrameIsSeenThroughThePane", fr, Where(mo) .. String.Format("; the frame 106 at (%.0f,%.0f)", F(106).pos.x, F(106).pos.y));
+			paneZombie = Actor.Spawn("ZombieMan", (568, mo.pos.y, 0));
+			paneZombie.angle = 180;
+			kept.Push(paneZombie);
+			paneZombie0 = paneZombie.health;
+			mo.angle = 0; mo.pitch = 0;
+			Actor puff = mo.LineAttack(0, 1024, 0, 50, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+			panePuff = puff ? Where(puff) : "none (it hit nothing, or the zombie)";
+			panePuffX = puff ? puff.pos.x : 99999;
+		}
+		if (Seg(3) && tt == 2)
+		{
+			Check("aShotDoesNotPassThePane", paneZombie && paneZombie.health == paneZombie0 && panePuffX < 369, String.Format("the zombie at %s, health %d of %d; the bullet's puff at %s",
+				paneZombie ? Where(paneZombie) : "gone", paneZombie ? paneZombie.health : 0, paneZombie0, panePuff));
+			if (paneZombie) { kept.Delete(kept.Find(paneZombie)); paneZombie.ClearCounters(); paneZombie.Destroy(); }
+		}
+		if (At()) { Pose(mo, mo.pos.x, mo.pos.y, 180); Keys(WALKKEY); }
+		if (Seg(40) && tt == 39) { Keys(); Check("backThroughBlueIntoTheLobby", InBox(mo, 0, 0, 0, 640, 512) && !InNight(mo), Where(mo)); }
+		if (At()) { ScriptUnhang(blue); PutBack(blue); }
+		// 106 NOW takes any door since 2026-12-11 (plain brass, BLUE's alone and inlaid BLUE until then): GREEN hung there
+		// makes no way out, BLUE swapped in for it makes it (both mouths an exit, the pane walked into as well), both put
+		// back by script. The clocked door hangs there too, and its leaf THEN fills 126 (which takes BLUE alone from its
+		// own side). In play nobody brings a door into the night room NOW (the hatch takes empty hands, BLUE's far side
+		// is behind the pane): the frame's rule, posed. 126 THEN and 146 BEFORE still take BLUE only
 		if (At()) { InHand(green); Use(mo, 646, 1120, 0); }
-		if (At()) Check("refuses106Green", h.carried == green && !F(106).door && Said("The brass frame takes one door only"), h.said);
+		if (At()) Check("takes106GreenNoWayOut", !h.carried && F(106).door == green && !h.wayOutBuilt && MouthsShut(), DoorsSaid() .. "; " .. Mouths());
+		if (Seg(5)) {}
+		if (At()) { InHand(blue); Use(mo, 646, 1120, 0); }
+		if (At()) Check("blueSwappedInFor106GreenTheWayOut", h.carried == green && F(106).door == blue && h.wayOutBuilt && MouthsExit(), DoorsSaid() .. "; " .. Mouths());
+		if (Seg(5)) {}
+		if (At()) { PutBack(green); PutBack(blue); }
+		if (At()) Check("106EmptyAgain", !F(106).door && !h.carried && !h.wayOutBuilt && MouthsShut(), DoorsSaid() .. "; " .. Mouths());
 		if (At()) { InHand(clocked); Use(mo, 646, 1120, 0); }
-		if (At()) Check("refuses106Clocked", h.carried == clocked && !F(106).door && !F(126).door, h.said);
+		if (At()) Check("takes106ClockedItsLeafIn126", !h.carried && F(106).door == clocked && shadow.frame == F(126) && !h.wayOutBuilt, DoorsSaid());
+		if (Seg(5)) {}
+		if (At()) Use(mo, 646, 1120, 0);
+		if (At()) Check("clockedTakenDownFrom106", h.carried == clocked && !F(106).door && !F(126).door, DoorsSaid());
+		if (Seg(5)) {}
 		if (At()) { InHand(green); Use(mo, 646, OFF + 1120, 0); }
 		if (At()) Check("refuses126Green", h.carried == green && !F(126).door && Said("This frame takes"), h.said);
 		if (At()) Use(mo, 646, 2 * OFF + 1120, 0);
@@ -2333,12 +2392,20 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the night room NOW from the hatch: one clean room, nothing across it", 464, 1010, 90, 5);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the night room NOW from its west end: the brass frame 106 (inlaid BLUE), empty, nothing between", 400, 1120, 0);
+		if (At()) View(mo, "the night room NOW from its west end: the brass frame 106 (plain brass, any door), empty, nothing between", 400, 1120, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the night room NOW from its east end: BLUE's far side 202 (shut), the grate before it", 660, 1120, 180, 5);
+		if (At()) View(mo, "the night room NOW from its east end: BLUE's far side 202 (shut) behind the pane, the grate before it", 660, 1120, 180, 5);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the night room NOW: the brass frame 106 close, empty", 580, 1100, 10);
+		if (At()) View(mo, "the night room NOW: the brass frame 106 close, empty, plain brass", 580, 1100, 10);
 		if (Seg(69)) {}
+		// (2026-12-11) the pane over BLUE's far side, and 106 taking any door
+		if (At()) View(mo, "the night room NOW: close in front of the pane, looking west: BLUE's far side 202 (shut) behind it", 410, 1120, 180);
+		if (Seg(69)) {}
+		if (At()) { ScriptHang(blue, 105); h.carried = null; View(mo, "the recess behind the pane NOW (BLUE in 105): the room seen through the glass, the brass frame 106 at its far end", 358, 1120, 0); }
+		if (Seg(69)) {}
+		if (At()) { ScriptUnhang(blue); PutBack(blue); ScriptHang(green, 106); h.carried = null; View(mo, "the night room NOW: GREEN hung in the brass frame 106 (GREEN's far side through it): no way out", 420, 1120, 0); }
+		if (Seg(69)) {}
+		if (At()) { ScriptUnhang(green); PutBack(green); }
 		if (At()) View(mo, "the store THEN (the night room's place, sealed): BLUE's far side 222 west, shelves", 640, OFF + 1120, 180);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the store THEN: frame 126 east (inlaid BLUE), empty", 420, OFF + 1120, 0);
@@ -2355,7 +2422,9 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the night room NOW built, from its west end: old BLUE in 106, fifty years, open onto the room", 400, 1120, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the night room NOW built, from its east end: BLUE's far side 202 open onto the brass frame", 660, 1120, 180);
+		if (At()) View(mo, "the night room NOW built, from its east end: BLUE's far side 202 open onto the brass frame, behind the pane", 660, 1120, 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the night room NOW built, close in front of the pane, looking west", 410, 1120, 180);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the night room NOW built, from the hatch", 464, 1010, 60, 5);
 		if (Seg(69)) {}

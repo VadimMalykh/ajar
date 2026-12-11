@@ -10,6 +10,10 @@
 // sensor D, which opens the steel door north of the periscope room. BLUE in
 // 102, PINK down and carried through BLUE and that door, hung in the brass
 // frame: the secret way out, the plain one untouched; out by it to MAP32.
+// (2026-12-11) The night room's brass frame takes any door (plain brass), and
+// VIOLET's far side is behind a pane of glass in the room's west mouth: MODE 1
+// hangs BLUE in the brass frame (no way out) and swaps VIOLET in for it (the
+// way out). MAP=MAP15 MODE=4 tools/smoke.sh: the pane (OnReflectionPane below).
 extend class AjarHandler
 {
 	AjarTarget TargetTagged(int tag)
@@ -95,8 +99,162 @@ extend class AjarHandler
 		if (u == 786) Check("locks1And2Open", RoomOpen(301));
 		Forward(mo, u, 786, 16);
 		if (u == 804) Check("pastTheLocks", mo.pos.x > 784 && violet);
-		if (u == 807) { Pose(mo, 1066, -64, 0, 0); FindFrame(190).Activate(mo); Check("wayOutBuilt", wayOutBuilt && !carried && !secretOutBuilt); }
-		Forward(mo, u, 814, 12);
+		// the brass frame takes any door (2026-12-11): BLUE (swapped by script, from afar, for VIOLET in 102) hangs there
+		// and is no way out; VIOLET (taken back the same way) swapped in for it is. Five tics between two uses
+		if (u == 807) { Pose(mo, 1066, -64, 0, 0); FindFrame(102).Activate(mo); }
+		if (u == 808) Check("blueFetchedForTheBrassFrame", carried && carried.args[1] == 2 && FindFrame(102).door && FindFrame(102).door.args[1] == 5);
+		if (u == 812) FindFrame(190).Activate(mo);
+		if (u == 813) Check("brassFrameTakesBlueNoWayOut", !carried && FindFrame(190).door && FindFrame(190).door.args[1] == 2 && !wayOutBuilt && !secretOutBuilt);
+		if (u == 817) FindFrame(102).Activate(mo);
+		if (u == 818) Check("violetFetchedBack", violet && !FindFrame(102).door);
+		if (u == 822) FindFrame(190).Activate(mo);
+		if (u == 823) Check("wayOutBuilt", wayOutBuilt && !secretOutBuilt && carried && carried.args[1] == 2 && FindFrame(190).door && FindFrame(190).door.args[1] == 5);
+		Forward(mo, u, 826, 12);
+	}
+
+	// MAP=MAP15 MODE=4 tools/smoke.sh (2026-12-11; PLAN.md, "The way out's brass frame with a pane: MAP15 and MAP24"):
+	// the pane of glass in the night room's west mouth (x 784, y -96..-32; VIOLET's far side's portal 16 behind it).
+	// VIOLET hung in 103: through it into the recess behind the pane; walked at straight and aslant, and run at from
+	// the hall through VIOLET, nobody passes; the brass frame is seen through it; a bullet and a rocket do not pass;
+	// back through VIOLET. A demon and VIOLET: whether a monster after the player comes through VIOLET into the recess
+	// behind him, what it does there, whether he gets out past it, and a demon pushed into VIOLET alone; whether it is
+	// ever in the room. Then the views (tools/smoke_MAP15_4.cfg: a shot 20 tics into each 40 from 1040).
+	// Every monster of the level is taken away at every tic (the demon and the zombie are the test's own).
+	double orPaneMax, orPuffX, orRocketX;
+	Actor orDemon, orZombie, orRocket;
+	int orZombie0, orIn, orRoom, orMelee, orBack;
+	string orPuff;
+	bool OrKeep(Actor a) { return a == orDemon || a == orZombie; }
+	void OrClear()
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (a.bIsMonster && a.health > 0 && !OrKeep(a)) { a.ClearCounters(); a.Destroy(); }
+	}
+	bool OrInRecess(Actor a) { return a && a.pos.x > 700 && a.pos.x < 784 && abs(a.pos.y + 64) < 64; }
+	bool OrInRoom(Actor a) { return a && InBox(a, 784, -192, 1104, 64); }
+	bool OrInHall(Actor a) { return a && InBox(a, 0, 0, 768, 640); }
+	void OrCheck(string what, bool ok, string info) { Check(what, ok); Console.Printf("AJARTEST info %s: %s", what, info); }
+	string OrAt(Actor a) { return a ? String.Format("%s at (%.1f,%.1f,%.1f)", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z) : "none"; }
+	void OrTrack(Actor mo) { if (mo.pos.x > 600 && mo.pos.x < 900 && abs(mo.pos.y + 64) < 128) orPaneMax = max(orPaneMax, mo.pos.x); }
+	string OrPaneSaid() { return String.Format("the furthest east behind the pane 784 %+.1f", orPaneMax - 784); }
+	void OrDemonTick(Actor mo, int t, string phase)
+	{
+		if (!orDemon) return;
+		if (OrInRecess(orDemon)) orIn++;
+		if (OrInRoom(orDemon)) orRoom++;
+		if (orDemon.InStateSequence(orDemon.CurState, orDemon.ResolveState("Melee"))) orMelee++;
+		if (t % 30 == 0)
+			Console.Printf("AJARTEST info %s t=%d: the demon %s, health %d, target %s, %.0f from the player (%s); in the recess %d tics, in the room %d, in its melee %d",
+				phase, t, OrAt(orDemon), orDemon.health, orDemon.target == mo ? "the player" : "other", orDemon.Distance2D(mo), OrAt(mo), orIn, orRoom, orMelee);
+	}
+	void OrPushDemon(Actor mo)
+	{
+		if (!orDemon) { orDemon = Actor.Spawn("Demon", (384, 600, 0)); }
+		orDemon.SetOrigin((384, 600, 0), false);
+		orDemon.angle = 90;
+		orDemon.target = mo;
+		orDemon.vel = (0, 12, 0);
+		orIn = orRoom = orMelee = 0;
+	}
+
+	void OnReflectionPane(Actor mo, int t)
+	{
+		mo.player.cheats |= CF_GODMODE;
+		OrClear();
+		AjarDoor violet = DoorOf(5), blue = DoorOf(2);
+		AjarFrame brass = FindFrame(190), f103 = FindFrame(103);
+		if (t == 2) { Check("brassFrameEmpty", brass && !brass.door && !wayOutBuilt); Take(mo, 5); }
+		if (t == 4) { Pose(mo, 384, 590, 0, 90); f103.Activate(mo); Check("violetHungIn103", !carried && f103.door == violet); }
+		// through VIOLET: the recess behind the pane, and a walk straight on at the pane stops there
+		if (t == 6) { Pose(mo, 384, 540, 0, 90); orPaneMax = -99999; }
+		Forward(mo, t, 6, 40);
+		if (t > 6 && t < 160) OrTrack(mo);
+		if (t == 50) OrCheck("throughVioletIntoTheRecessBehindThePane", OrInRecess(mo) && orPaneMax < 784, OrAt(mo) .. "; " .. OrPaneSaid());
+		if (t == 52) mo.angle = 30;
+		Forward(mo, t, 52, 30);
+		if (t == 84) OrCheck("thePaneStopsAWalkAslant", OrInRecess(mo) && orPaneMax < 784, OrAt(mo) .. "; " .. OrPaneSaid());
+		// a run from the hall, through VIOLET, at the pane
+		if (t == 86) Pose(mo, 384, 400, 0, 90);
+		if (t > 86 && t <= 116) mo.vel.xy = (cos(mo.angle), sin(mo.angle)) * 16;
+		if (t == 118) OrCheck("thePaneStopsARun", OrInRecess(mo) && orPaneMax < 784, OrAt(mo) .. "; " .. OrPaneSaid());
+		// what is seen through it, and what a shot does: a zombie 200 into the room, a bullet and a rocket at it
+		if (t == 120)
+		{
+			bool fr = brass && mo.CheckSight(brass, SF_IGNOREVISIBILITY);
+			OrCheck("theBrassFrameIsSeenThroughThePane", fr, OrAt(mo) .. String.Format("; the brass frame at (%.0f,%.0f)", brass.pos.x, brass.pos.y));
+			orZombie = Actor.Spawn("ZombieMan", (984, mo.pos.y, 0));
+			orZombie.angle = 180;
+			orZombie0 = orZombie.health;
+			mo.angle = 0; mo.pitch = 0;
+			Actor puff = mo.LineAttack(0, 1024, 0, 50, 'Hitscan', "BulletPuff", LAF_NORANDOMPUFFZ);
+			orPuff = puff ? OrAt(puff) : "none (it hit nothing, or the zombie)";
+			orPuffX = puff ? puff.pos.x : 99999;
+		}
+		if (t == 122) OrCheck("aShotDoesNotPassThePane", orZombie && orZombie.health == orZombie0 && orPuffX < 785, String.Format("the zombie %s, health %d of %d; the bullet's puff %s", OrAt(orZombie), orZombie ? orZombie.health : 0, orZombie0, orPuff));
+		if (t == 124) { orRocket = mo.SpawnPlayerMissile("Rocket", 0); orRocketX = -99999; }
+		if (t > 124 && t < 160 && orRocket) orRocketX = max(orRocketX, orRocket.pos.x);
+		if (t == 160)
+		{
+			OrCheck("aRocketDoesNotPassThePane", orZombie && orZombie.health == orZombie0 && orRocketX < 785, String.Format("the zombie %s, health %d of %d; the rocket got as far east as %.1f", OrAt(orZombie), orZombie ? orZombie.health : 0, orZombie0, orRocketX));
+			if (orZombie) { orZombie.ClearCounters(); orZombie.Destroy(); }
+		}
+		// back through VIOLET, turned round
+		if (t == 162) mo.angle = 180;
+		Forward(mo, t, 162, 30);
+		if (t == 196) OrCheck("backThroughVioletIntoTheHall", OrInHall(mo) && !OrInRecess(mo), OrAt(mo));
+		// a demon and VIOLET in 103. (a) The demon in the hall after the player, who walks through VIOLET into the recess
+		// (AjarSense: a monster after the player makes for the door he went through); then the player walks back out
+		if (t == 200) { Pose(mo, 384, 400, 0, 90); orDemon = Actor.Spawn("Demon", (230, 260, 0)); orDemon.angle = 60; orDemon.target = mo; orDemon.SetState(orDemon.SeeState); orIn = orRoom = orMelee = 0; }
+		Forward(mo, t, 210, 40);
+		if (t > 200 && t <= 510) OrDemonTick(mo, t, "(a) after him, he in the recess");
+		if (t == 252) OrCheck("throughVioletWithADemonAfterHim", OrInRecess(mo), OrAt(mo));
+		if (t == 510)
+		{
+			OrCheck("aDemonAfterHimNeverInTheNightRoom", orRoom == 0 && !OrInRoom(mo), String.Format("%d tics in the recess, %d in the room; the player %s", orIn, orRoom, OrAt(mo)));
+			Console.Printf("AJARTEST info (a) the demon after him came through VIOLET into the recess: %s (%d tics there, %d in its melee); now %s", orIn > 0 ? "yes" : "no", orIn, orMelee, OrAt(orDemon));
+		}
+		if (t == 512) mo.angle = 180;
+		Forward(mo, t, 512, 30);
+		if (t > 512 && t <= 690) OrDemonTick(mo, t, "(a) he walks back out");
+		if (t == 546) OrCheck("backOutThroughVioletPastTheDemon", OrInHall(mo), OrAt(mo) .. "; the demon " .. OrAt(orDemon));
+		if (t == 690) OrCheck("aDemonAfterHimStillNeverInTheNightRoom", orRoom == 0, String.Format("in the room %d tics; the demon now %s", orRoom, OrAt(orDemon)));
+		// (b) the player in the hall, the demon pushed into VIOLET in 103 alone (as if it had come through on its own way)
+		if (t == 700) { Pose(mo, 384, 200, 0, 90); OrPushDemon(mo); }
+		if (t > 700 && t <= 716 && orDemon && !OrInRecess(orDemon)) orDemon.vel.xy = (0, 12);
+		if (t > 700 && t <= 900) OrDemonTick(mo, t, "(b) pushed in, the player in the hall");
+		if (t == 901)
+		{
+			OrCheck("aDemonPushedThroughVioletNeverInTheNightRoom", orRoom == 0, String.Format("%d tics in the recess, %d in the room; now %s", orIn, orRoom, OrAt(orDemon)));
+			Console.Printf("AJARTEST info (b) the demon pushed into VIOLET came out in the recess: %s (%d tics there); at the end %s", orIn > 0 ? "yes" : "no", orIn, OrInHall(orDemon) ? "back in the hall" : OrInRecess(orDemon) ? "still in the recess" : "elsewhere: " .. OrAt(orDemon));
+			if (orDemon) { orDemon.ClearCounters(); orDemon.Destroy(); }
+		}
+		// the views (40 tics each from 1040; the shot 20 tics in)
+		if (t == 1000) { Pose(mo, 384, 590, 0, 90); f103.Activate(mo); }
+		if (t == 1002) Check("violetTakenDownFrom103", carried == violet && !f103.door);
+		if (t == 1040) Console.Printf("AJARTEST view 0: the night room from its door: the pane in the west mouth, VIOLET's far side behind it, the plain brass frame east");
+		if (t >= 1040 && t < 1080) { Pose(mo, 944, 140, 0, 270); mo.pitch = 5; }
+		if (t == 1080) Console.Printf("AJARTEST view 1: close in front of the pane, looking west: VIOLET's far side behind it, shut");
+		if (t >= 1080 && t < 1120) { Pose(mo, 830, -64, 0, 180); mo.pitch = 0; }
+		if (t == 1120) Console.Printf("AJARTEST view 2: from the west end, the plain brass frame, empty");
+		if (t >= 1120 && t < 1160) Pose(mo, 830, -64, 0, 0);
+		if (t == 1156) { Pose(mo, 384, 590, 0, 90); f103.Activate(mo); }
+		if (t == 1160) Console.Printf("AJARTEST view 3: from the recess behind the pane (VIOLET in 103): the room through the glass");
+		if (t >= 1160 && t < 1200) Pose(mo, 778, -64, 0, 0);
+		if (t == 1196) Take(mo, 2);
+		if (t == 1198) { brass.Activate(mo); Check("viewBlueInTheBrassFrame", brass.door == blue && !carried && !wayOutBuilt); }
+		if (t == 1200) Console.Printf("AJARTEST view 4: BLUE hung in the brass frame: no way out");
+		if (t >= 1200 && t < 1240) Pose(mo, 860, -64, 0, 0);
+		if (t == 1234) { Pose(mo, 384, 590, 0, 90); f103.Activate(mo); }
+		if (t == 1238) { brass.Activate(mo); Check("viewVioletSwappedInTheWayOut", brass.door == violet && carried == blue && wayOutBuilt); }
+		if (t == 1240) Console.Printf("AJARTEST view 5: VIOLET swapped in: the way out made, looking east into it");
+		if (t >= 1240 && t < 1280) Pose(mo, 860, -64, 0, 0);
+		if (t == 1280) Console.Printf("AJARTEST view 6: the way out made, from the door");
+		if (t >= 1280 && t < 1320) { Pose(mo, 944, 140, 0, 270); mo.pitch = 5; }
+		if (t == 1320) Console.Printf("AJARTEST view 7: the way out made, close in front of the pane, looking west");
+		if (t >= 1320 && t < 1360) { Pose(mo, 830, -64, 0, 180); mo.pitch = 0; }
+		if (t == 1360) Console.Printf("AJARTEST onReflectionPaneDone=1 checks=%d failed=%d", checkCount, checkFails);
 	}
 
 	// MAP=MAP15 MODE=3 tools/smoke.sh: the secret way out (see the top).
