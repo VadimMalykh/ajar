@@ -1518,6 +1518,7 @@ class SleepingDogsTest : EventHandler
 		if (S()) { InHand(red); Put(mo, 1296, -928, 0); }
 		if (S()) { h.said = ""; Use(mo, 0); }
 		if (S()) { Check("brassFrameTakesRedNoWayOut", !h.carried && F(109).door == red && !h.wayOutBuilt, h.said); Next(); }
+		if (S()) Wait(5);                       // (use let go first: a press held on is no new press)
 		if (S()) { InHand(blue); h.said = ""; Use(mo, 0); }
 		if (S()) { Check("blueSwappedInForRedTheWayOut", F(109).door == blue && h.carried == red && h.wayOutBuilt, h.said); Next(); }
 		if (S()) { PutBack(red); PutBack(blue); Next(); }
