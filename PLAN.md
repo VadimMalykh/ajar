@@ -58601,6 +58601,12 @@ level's; `same_as_plain`, `proof_kept`, `wing_apart` as before.
 The two tasks wrote their helpers separately: MAP11's and MAP13's under "the wings alive" (`alive`, `residents`,
 ...), MAP17's and MAP20's beside them with names ending `_w`. They do the same things; one set would do.
 
+**The last round** (2026-12-12, the two tasks joined, main merged, the packed package): every mode of MAP11 (1 to
+12), MAP13 (1 to 4), MAP17 (1 to 12) and MAP20 (1 to 6, 8 to 13, 20) and PARTS 1 and 2 with the classic package,
+MODE 1 of each of the four maps with the plain package alone: 46 runs, no check failed. `pkgdiff` against main's
+packages: plain, seven test scripts differ and `textures/AJIQ311M.png` is new, every map identical; classic, the
+four maps' wads differ and nothing else.
+
 **Not tested**: a real fight (the scripted walks are in god mode), skills 1 and 2 at run time (their counts are the
 build's), MAP11's MODE 41. MAP20's MODE 7 aborts in `PaneViews` as it does on main (not this task's). **Not played
 by Vadim.**
