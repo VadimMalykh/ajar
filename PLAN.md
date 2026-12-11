@@ -56274,3 +56274,89 @@ ajar.zs (PARTS is left out of the generic tour, as NIGHT, QUARTER and SLOW are).
 instruments, the palms under the lit squares, the four columns with the brass plate between them, the piers'
 depth marks with the red line, the gallery's scale, the fitters' benches and bay 4's boards. No hole, sky or black
 face. **Not checked:** play by hand, the automap, sound.
+
+## MAP34: the rig's way on shuts behind him (built 2026-12-11)
+
+Vadim's mend for "The rig once it is over" (Owed, MAP34): the wall shuts behind him. It is the rule of every manned
+room (crew.zs), so the labs CREW and RIG have it too.
+
+**The rule as built** (crew.zs, AjarCrewWay; the header's THE WAY ON). Until the room is over, nothing changed: the
+way on is open in a go once every post is paid in it, and shut with "Not yet: ..." otherwise. The room is over when
+he is out of its zones by the way on (its fight in `won`, as before). From then on:
+- It stays open while he is in its mouth.
+- At the first tic his body is wholly out of its opening and 8 or more past its far face, on the side it points to
+  (AjarCrewWay.BEYOND; measured along its angle, from its far face to the near edge of his body), it is latched
+  `behind`: it wants shut, and comes down in its own 12 tics.
+- While it is latched and not yet down, if his body is back in its opening or on the room's side, the latch is let
+  go and it opens again. It latches again when he is clear again.
+- Down (fully shut) with him on its far side, it is `sealed`: shut for good. Nothing opens it, not the `won` rule,
+  not a later visit. Both flags are fields of the actor, so they are saved with the game.
+- Shut behind him it says nothing (CrewWayTell returns at a way that is `behind` or `sealed`).
+- CrewWayOpen(tag) gives the same answer: for a room that is over, open until it is `behind` or `sealed`.
+
+**Running back under: he can.** In the RIG lab's run (MODE 3, the velocity set straight back at a run, 16 a tic, the
+tic the latch was seen), he was in its opening two tics after it began to come down (it was 0.83 open), the latch
+was let go and it opened again, and he was back in the room. Two things the brief did not expect:
+- A room that is over never begins again (time.zs: Begin is called only for a fight not in `won`). So back inside,
+  the room is still over, no time door opens, and the way on stands open by the `won` rule. If he steps off F into
+  the pit then, he has no way out: the old dead end, now only in this narrow case (turning back within about 12
+  tics of leaving). Out again and clear, the way on shuts behind him as usual.
+- Without the release rule he could not get back under at all: a shutter that comes down puts whoever is in its
+  way out on its far side (shut.zs, AjarShutter.Clear, at every tic of its move). It is the release that lets him
+  back in. The release stays, as decided; whether to keep it is the session's call.
+
+**What each map has behind its way on, and on the room's side** (generators and tests read):
+- CREW (tools/map_crew.py): behind W a short room and the exit line (y 1424). On the room's side only the room's own
+  machinery (the lever L1, the posts, the cause); no pickup, switch, secret or exit. The tests (MODE 3, 5) walk on
+  north to the exit.
+- RIG (tools/map_rig.py): behind W a passage 128 long and the exit line (x 1552). On the room's side only its own
+  machinery (levers, START levers, posts, boards, plates); no pickup, secret or exit. The tests (MODE 3, 4) walk on
+  east to the exit.
+- MAP34 (tools/map_borrowed.py): behind W the passage to the end's start room, the end's hall, and behind D the way
+  out with the rack and the exit. In the rig's area (both times) there are only Ajar's things (types 20001 to 20452),
+  no Doom pickup; the level has no weapon or ammunition at all (asserted). Everything before the rig is behind the
+  one-way drop of 64 into its neck already. MODE 3 walks on into the end's hall.
+Nothing needs the way back.
+
+**The checks** (the plain package of the task's last commit; main's counts from main's package, ed97587):
+
+| mode | passed | failed | main |
+|---|---|---|---|
+| RIG 3 | 110 | 0 | 103 |
+| RIG 4 | 11 | 0 | 11 |
+| RIG 5 | 59 | 0 | 59 |
+| RIG 6 | 5 | 0 | 5 |
+| RIG 7 | 13 | 0 | 13 |
+| RIG 8 | 65 | 0 | 65 |
+| RIG 9 | 19 | 0 | 19 |
+| RIG 10 | 5 | 0 | 5 |
+| MAP34 3 | 156 | 0 | 155 |
+| MAP34 4 | 7 | 0 | 7 |
+| MAP34 5 | 3 | 0 | 3 |
+| MAP34 6 | 3 | 0 | 3 |
+| MAP34 7 | 4 | 0 | 4 |
+| CREW 3 | 29 | 0 | 29 |
+| CREW 4 | 6 | 0 | 6 |
+| CREW 5 | 11 | 0 | 11 |
+| CREW 6 | 5 | 0 | 5 |
+| CREW 7 | 3 | 0 | 3 |
+| CREW 8 | 5 | 0 | 5 |
+| SPEC 3 | 16 | 0 | 16 |
+
+Every mode ran once on each package; no script error or warning in any log. Only RIG 3 (+7) and MAP34 3 (+1)
+differ from main, by the new checks; PLAN.md's older counts (RIG 3 95, 5 56, 8 62, MAP34 3 147) were from before
+later tasks added checks. MAP34 MODE 3's flaky `w2OpenedByItsRocket` passed. The package against main's
+(tools/pkgdiff.py): zscript/crew.zs, crewtest.zs, map34.zs, rigtest.zs differ, and zscript/map25.zs, which is main's
+own newer MAP25 work (ed97587, not in this branch); no map's wad differs. The classic package differs only in
+MAP25's wad, for the same reason. New checks: RIG MODE 3, after the room is over (rigtest.zs, ShutBehind; the
+lab's own run only, MAP34 goes on with its own walk): `wayOpenInItsMouth`, `shutsBehindOnceClear`,
+`runBackUnderItOpensAgain` (or `runBackStoppedOutside`, whichever happens), `downWithinTwelveAndAFew` (down 11 tics
+after he was clear, the limit 16), `shutForGood`, `stillShutFiveSecondsOn`, `walkedBackUpToItShutNothingSaid` (nothing
+said, no refusal counted, no paradox). MAP34 MODE 3: `rigWayShutBehindHim`, after `rigLeftByW` (sealed, shut, he on
+its far side, at the end of the walk's second leg). No existing check had to be loosened: CREW's
+`roomOverByTheWayOn` still asserts the way open, at the first tic out of the room, when he is in its mouth (a comment
+says so); RIG's and MAP34's checks of the room over did not assert it open.
+
+**Not tested:** a real player's turn at a run (the test sets his velocity; with momentum the turn takes some tics,
+but 12 are enough for one who means it); the way on shut behind him after a save and a load; coming back to a
+sealed way from the room's side (no map has a second way in after the room is over); play by hand.
