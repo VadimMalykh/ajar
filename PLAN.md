@@ -698,7 +698,7 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
-  Proposed 2026-12-11, not answered: the store in MAP14 as the Flip's room (it fits south of the canteen), the hall
+  Agreed 2026-12-11: the store in MAP14 as the Flip's room (it fits south of the canteen), the hall
   in MAP13 ("MAP27's parts in the maps 11 to 20: the placement", at the end).
 - ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
   2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
@@ -1068,12 +1068,14 @@ frame, door, key or monster moves, and the proofs stay as they are.
   memorable things. The places by sector, his words and Claude's first notes: "MAP27's parts in the maps 11 to 20:
   which parts, and something to remember them by", at the end. Each part is a task of its own (a design first, to
   him), and its memorable thing is built in MAP27 in the same task.
-  **The placement is proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's go with" this item; told to him in
-  short, **not answered, nothing built**: "MAP27's parts in the maps 11 to 20: the placement", at the end): MAP11
+  **The placement is agreed** (Vadim, 2026-12-11: "Yes, let's go as you recommend", to the four choices with
+  Claude's pick first in each) as proposed that day (Claude on Fable, on Vadim's "Let's go with" this item: "MAP27's parts in the maps 11 to 20: the placement", at the end): MAP11
   the waiting hall and the museum's way (the level begins in the waiting hall), MAP13 the trials hall, MAP14 the
   store (with the Flip), MAP17 the gallery and the canteen, MAP20 the cistern; each only in the classic package
   (a part of id's map needs Doom's wad at build time, as MAP25's Entryway does); a lab first, map PARTS, with every
   part by itself. The memorable things are the eve's M2 to M7, which are built.
+  **The lab is built** (2026-12-11: "The parts lab (built 2026-12-11)", at the end; `MAP=PARTS ./run.sh`; checked by
+  script and in views, **not played by him**). No early map has a part yet.
 - **B: the early places AFTER, in Doom's look; MAP30's end is AFTER** (Vadim, 2026-12-06: "maybe we could have some
   parts of our early locations (maps 01 - 10) wearing doom look? So it's happening AFTER where Doom occupied the
   whole world, including our city?", and for MAP30's end: MAP01's place AFTER, in Doom's look "full, or partly, so I
@@ -1158,8 +1160,9 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
-   design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed, not answered ("MAP27's
-   parts in the maps 11 to 20: the placement", at the end); a lab of the parts first.
+   design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed and agreed the same day ("MAP27's
+   parts in the maps 11 to 20: the placement", at the end); a lab of the parts first (built 2026-12-11: "The
+   parts lab", at the end).
    Added 2026-12-06 (Vadim's idea; with MAP30): the early places AFTER in Doom's look.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
@@ -55812,7 +55815,16 @@ Institute's look beside id's) takes MAP01 as one more candidate: a board for him
 **Advised** (Claude): B, and first the try-out of Entryway in the Institute's look, a small task that changes no
 level and shows whether THEN reads as the Institute. **Open with Vadim**: A, B or neither; the reading of THEN;
 with B, the way out behind id's exit door or on the green corridor.
-## MAP27's parts in the maps 11 to 20: the placement (a proposal, 2026-12-11, Claude on Fable; told to Vadim in short, not answered; nothing built)
+## MAP27's parts in the maps 11 to 20: the placement (a proposal, 2026-12-11, Claude on Fable; agreed by Vadim the same day)
+
+**Agreed** (Vadim, 2026-12-11, asked what the four choices were and told them with Claude's pick first in each:
+"Yes, let's go as you recommend"). So: the pairing as below (MAP11 the waiting hall and the museum's way, MAP13 the
+trials hall, MAP14 the store as the Flip's room, MAP17 the gallery and the canteen, MAP20 the cistern); MAP11 begins
+in the waiting hall; the cistern goes to MAP20 in the Institute's pump-room look with a plate INSTITUTE SUPPLY; a
+plain find, not a counted secret, lies where id hides something in the room. He was told these four in a few lines
+each, not the whole of this section: what else it says (no monsters in a wing, id's other mouths shut, nothing of
+MAP27 changed, the order) is Claude's and stands until he says otherwise. He had not walked the lab when he
+answered. What follows is the proposal as it was written.
 
 On Vadim's "Let's go with" this item of "Owed" (2026-12-11). It answers what "MAP27's parts in the maps 11 to 20:
 which parts, and something to remember them by" left open: which part in which map, by which way in, and what the
@@ -56141,3 +56153,55 @@ SLOTs), thingcheck 0, itemcheck 0. Every mode on the packed package, checks pass
 ### The sky over the square
 
 Task `map29-sky`: "MAP29: houses round the square" (when built).
+
+## The parts lab (built 2026-12-11)
+
+Map PARTS, in the classic package only: `MAP=PARTS ./run.sh`. The first step of "MAP27's parts in the maps 11 to
+20: the placement" (above), built by a worker on Opus before Vadim had answered the placement, since it does not
+depend on which map takes which part. **Not played by him.**
+
+**What it is.** One plain corridor of the Institute (x -128..2992, y 32..160), the start at its west end, and five
+doorways off it, a sign over each: CISTERN, TRIALS HALL, GALLERY (the gallery, and the canteen off its far end),
+FITTERS (the store), and at the corridor's east end WAITING HALL (the waiting hall, and through id's door 166 the
+museum's way to the room of the four columns). Each wing is MAP27's eve, cut down to the part, entered by the mouth
+the placement names. No monsters, no doors, no frames, no way out. A find lies at id's own hiding place in four of
+them (a medikit or a box of shells: stand-ins): the cistern's nook 122 (id's megasphere's place), the closet 93
+between the booths (id's blue card's), the closet 71 off the room of the columns (id's berserk, rockets and cell),
+the foot of the canteen's block 25 (id has four shells there, and a chaingun and stimpacks on the block's top).
+
+**The tool** (`tools/map_parts.py`): `part(wadf, xl, name, dx, dy, number)` gives one part ("WAITING", "TRIALS",
+"STORE", "GALLERY", "CISTERN") as a classic Piece moved by (dx, dy), multiples of 64. It builds MAP27's eve once by
+`map_vacant.house(wadf, xl, True)` itself (MAP27's module state saved and put back), copies it and trims it to the
+part: the walls, light, furniture and the things M2 to M7 are the eve's by construction. An early map's generator
+draws an edge between the two points of `mouth(name, dx, dy)` and calls `p.seam(...)` on the part's mouth line.
+Asserted for every part in the build: the kept sectors are the list; no line special, line id, argument, thing id
+or sector id of MAP27's is left; every kept sector that can be walked is reached on foot from the mouth; the five
+parts and the corridor meet nowhere but at the five seams.
+
+**Taken off, as MAP27's own:** doorway 3's two portal faces and its frame things (the waiting hall's mouth is a
+plain opening); the gate's row and the burst wall in the trials hall's east wall, each one plain wall again (the
+row's shallow recess in the wall is id's and stays); the ids of id's inert lifts, doors and switches.
+
+**Not as the placement said: id's other mouths are plain walls**, the room's own, not shut doors: the Institute's
+shut-door pictures are 64 wide and these openings are 112 to 256. So the gallery's north end (MAP27's doorway 1),
+its west mouth to the round hall and the canteen's west mouth, the waiting hall's four other mouths and the
+store's two east doors show nothing. For the first early map: a shut door or a shutter drawn to each opening's
+width, if he wants the mouths to show.
+
+**The moves and seams** (id's line; the lab's points): the cistern + (1600, -896), line 117, three steps of ours
+up to its 40; the trials hall + (-384, -768), line 200, by a passage 976 long; the gallery and canteen + (512,
+384), line 199 (its south end); the store + (1024, -704), line 212 (doorway 1); the waiting hall and the museum's
+way + (4288, 1216), line 698 (doorway 3).
+
+**The checks** (the package packed at ff8ec30, main merged in): MODE 1, on foot from the start into every wing and
+to every find, 14 checks; MODE 2, 47 views (MAP27's own MODE 9 eye points of each room moved with it, the five
+doorways, the signs, the finds, the ten closed mouths, the trials hall's east wall), 48 checks. The classic
+package against main's: `maps/PARTS.wad` added, nothing else changed (MAP27 file for file). The plain package:
+the five sign textures AJIQ300 to 304, `zscript/partstest.zs`, and the lab's lines in mapinfo.txt, zscript.zs and
+ajar.zs (PARTS is left out of the generic tour, as NIGHT, QUARTER and SLOW are).
+
+**Seen in the views** (the session's look): each room reads as on the eve: the booths' A and B with their
+instruments, the palms under the lit squares, the four columns with the brass plate between them, the piers'
+depth marks with the red line, the gallery's scale, the fitters' benches and bay 4's boards. No hole, sky or black
+face. **Not checked:** play by hand, the automap, sound.
+
