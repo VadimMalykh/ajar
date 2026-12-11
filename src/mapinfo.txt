@@ -318,6 +318,7 @@ map MAP11 "By Appointment"
 	nojump
 	nocrouch
 	music = "AJM_DSTB"
+	EventHandlers = "BoothRule", "BoothTest"      // the control booth in the experiment hall (booth.zs; its tests boothtest.zs)
 }
 
 // Act 2, level 2 (tools/map_institute2.py).
