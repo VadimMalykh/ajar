@@ -21,8 +21,9 @@
 //   7 RED taken down under pressure: led; he stands in the cell beside the frame (out of the opening), not killable, not
 //     shooting; at `take` seconds (default 30) USE at the frame: who was in the cell then, what was set clear, nothing
 //     left in a wall, and 25 seconds more: no monster in after him, no shot from the hall
-//   8 pictures (tools/smoke_FLOOD_8.cfg): the vault through GREEN with spawns coming; the doorway from the cell's far
-//     corner; the hall through RED from the cell's door
+//   8 pictures (tools/smoke_FLOOD_8.cfg; god mode): A the vault from its west wall, the spawns held still for it
+//     (AjarFlood.still) for 17 s, then let go after him; C the hall through RED from the cell's door (standing there he
+//     keeps them in the hall: the queue); B the doorway from the cell's far corner, what comes in
 //   9 the crossing: as 5 from 600 east of RED's far side (x 600, y 320), firing for `cross` seconds (default 30), then a
 //     run west to RED and through: in the cell alive or not, the time, his health
 // Ids: AjarFlood's constants (flood.zs).
@@ -129,7 +130,7 @@ class FloodTest : EventHandler
 	// --- the tic's time -------------------------------------------------------------------------------------------
 	FloodClock clock;
 	double ticStart, winSum, winMax, allMax, allSum;
-	int winN, allN;
+	int winN, allN, over28;
 	void TicEnd()
 	{
 		if (!ticStart) return;
@@ -142,6 +143,7 @@ class FloodTest : EventHandler
 		allSum += ms;
 		allN++;
 		allMax = max(allMax, ms);
+		if (ms > 28) over28++;
 	}
 
 	// --- what is counted ------------------------------------------------------------------------------------------
@@ -469,6 +471,8 @@ class FloodTest : EventHandler
 		case 9: stand = (600, 320); faceTo = Mouth(AjarFlood.GREEN_FRAME); break;
 		}
 		if (mode == 7) len = take + 25;
+		corner = AjarFlood.Setting(CVar.FindCVar("ajar_flood").GetString(), "corner", 0);
+		if (mode == 7 && corner) { stand = (32, -1468); faceTo = Mouth(AjarFlood.RED_FRAME); }      // he waits in the far corner and steps to the frame at the take
 		if (mode == 8) len = 60;
 	}
 
@@ -511,10 +515,10 @@ class FloodTest : EventHandler
 		double flowMins = first ? (level.maptime - first) / 35. / 60. : 0;
 		int firstHall = 0;
 		for (int i = 0; i < fl.hallAt.Size(); i++) if (fl.hallAt[i] && (!firstHall || fl.hallAt[i] < firstHall)) firstHall = fl.hallAt[i];
-		string r = String.Format("result mode=%d %s len=%d s: spawned %d, into the hall %d (%.1f a minute; the first at %.1f s), into the cell %d (%.1f a minute over the run; %.1f a minute from the first, at %.1f s); alive %d (vault %d, hall %d, cell %d); his health %d, damage %d (%.1f a minute; melee %d, missile %d, hitscan %d, other %d; from the vault %d, the hall %d, the cell %d); kills %d (his %d); infighting now %d; actors %d; tic ms mean %.2f worst %.2f",
+		string r = String.Format("result mode=%d %s len=%d s: spawned %d, into the hall %d (%.1f a minute; the first at %.1f s), into the cell %d (%.1f a minute over the run; %.1f a minute from the first, at %.1f s); alive %d (vault %d, hall %d, cell %d); his health %d, damage %d (%.1f a minute; melee %d, missile %d, hitscan %d, other %d; from the vault %d, the hall %d, the cell %d); kills %d (his %d); infighting now %d; actors %d; tic ms mean %.2f worst %.2f (over 28 ms: %d of %d tics)",
 			mode, fl.Settings(), len, fl.spawned, hallN, hallN / mins, firstHall ? (firstHall - leverAt) / 35. : -1., cellN, cellN / mins, flowMins > 0 ? cellN / flowMins : 0., first ? (first - leverAt) / 35. : -1.,
 			fl.Alive(), InRegion(AjarFlood.VAULT), InRegion(AjarFlood.HALL), InRegion(AjarFlood.CELL), mo.health, dmg, dmg / mins, dmgMelee, dmgMissile, dmgHitscan, dmgOther,
-			dmgFrom[1], dmgFrom[2], dmgFrom[3], kills, hisKills, Infighting(), Actors(), allN ? allSum / allN : 0., allMax);
+			dmgFrom[1], dmgFrom[2], dmgFrom[3], kills, hisKills, Infighting(), Actors(), allN ? allSum / allN : 0., allMax, over28, allN);
 		if (mode == 3 || mode == 4) r.AppendFormat("; queue at RED max %d mean %.1f, held max %d, gave up %d, still max %d; hall missiles into the cell %d", qMax, qN ? double(qSum) / qN : 0., heldMax, gaveUp, stillMax, hallMissilesInCell);
 		if (arms) r.AppendFormat("; alive at the end, %s; shots %d (through a door %d), hits %d (through %d), his damage %d", AmmoS(), shots, shotsThrough, hisHits, hisThroughHits, hisDamage);
 		Info(r);
@@ -522,7 +526,7 @@ class FloodTest : EventHandler
 
 	void Finish()
 	{
-		Check("ranItsLength", deadAt || level.maptime - leverAt >= len * 35, String.Format("%d tics", level.maptime - leverAt));
+		Check("ranItsLength", deadAt || arrivedAt || level.maptime - leverAt >= len * 35, String.Format("%d tics", level.maptime - leverAt));
 		Done(String.Format("flood%d", mode));
 		players[consoleplayer].mo.GiveInventory("FloodTestDone", 1);
 	}
@@ -539,6 +543,7 @@ class FloodTest : EventHandler
 	{
 		if (ft == take * 35)
 		{
+			if (corner) stand = BesideFrame(mo);
 			PoseFacing(mo, stand, Mouth(AjarFlood.RED_FRAME));
 			inCellAtTake = InRegion(AjarFlood.CELL);
 			int over = 0;
@@ -590,11 +595,26 @@ class FloodTest : EventHandler
 			Check("noShotFromTheHall", dmgFromHallAfterTake == 0, String.Format("damage after the take %d, from the hall %d", dmgAfterTake, dmgFromHallAfterTake));
 			int stuck = 0;
 			for (int i = 0; i < fl.mons.Size(); i++) if (fl.mons[i] && fl.mons[i].health > 0 && InWall(fl.mons[i])) stuck++;
-			Info(String.Format("result mode=7 %s take at %d s: in the cell then %d, set clear %d; in the cell 25 s later %d; came in after 0+%d; damage after the take %d (from the hall %d); in a wall now %d; his health %d",
-				fl.Settings(), take, inCellAtTake, clearedAtTake, InRegion(AjarFlood.CELL), cellAfter, dmgAfterTake, dmgFromHallAfterTake, stuck, mo.health));
+			Info(String.Format("result mode=7%s %s take at %d s: in the cell then %d, set clear %d; in the cell 25 s later %d; came in after 0+%d; damage after the take %d (from the hall %d); in a wall now %d; his health %d",
+				corner ? " (from the far corner)" : "", fl.Settings(), take, inCellAtTake, clearedAtTake, InRegion(AjarFlood.CELL), cellAfter, dmgAfterTake, dmgFromHallAfterTake, stuck, mo.health));
 		}
 	}
-	int lastCellTake;
+	int lastCellTake, corner;
+	// beside the frame, out of the opening, within reach of it: the first of these places that is free
+	Vector2 BesideFrame(PlayerPawn mo)
+	{
+		static const double X[] = { 80, 76, 84, 72, 80, 72, 180, 176, 184 };
+		static const double Y[] = { -1262, -1268, -1256, -1262, -1276, -1276, -1262, -1268, -1256 };
+		Vector3 was = mo.pos;
+		for (int i = 0; i < X.Size(); i++)
+		{
+			mo.SetOrigin((X[i], Y[i], FloorAt((X[i], Y[i]))), false);
+			bool ok = mo.TestMobjLocation();
+			mo.SetOrigin(was, false);
+			if (ok) return (X[i], Y[i]);
+		}
+		return (80, -1262);
+	}
 
 	// === MODE=8: pictures (the cfg takes them at the level tics below; god mode, so no pain blend) ================
 	void Pictures(PlayerPawn mo, int ft)
