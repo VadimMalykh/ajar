@@ -883,6 +883,15 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   the three waves stand there and walk through. That he may walk through is Claude's decision, his to overrule.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
+- **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
+  the turn into the square, through door 4 and into the call office. "MAP29: Vadim's third play", at the end.
+  - ~~**A: shut in the call office**~~ **Built 2026-12-11** (task `map29-play3`): the front door's line was spent
+    after one use; it opens from inside every time now. **Not played by him.**
+  - ~~**A: the old bus NOW a flat face with folded ends**~~ **Built 2026-12-11** (`map29-play3`): free-standing, as
+    every other bus. **Not seen by him.** His to judge: the company now may walk round behind the old bus before it
+    comes through door 4 (one of nineteen stood there 24 s in one run of three; all came through in the tests' times).
+  - **A: "still not fixed - sky overlaps the buildings"**: being built (task `map29-sky`: houses over the square's
+    south, east and west sides THEN; Claude's design, not seen by him).
 - Whatever his first play finds.
 
 ### MAP31 "This Is Where We Came In"
@@ -56079,6 +56088,71 @@ package: 6047 entries, 1 different, textures/AJIMO3.png; the classic package ide
 picture from the engine at his spot (`tools/smoke_MAP11_41.cfg`, run by hand with `ajar_autotest 0`), looked at by
 Claude with the two boards side by side at 4x. **Not seen by Vadim.** Weak: the stain, the foxing and the chips are
 too small to see at play distance.
+
+## MAP29: Vadim's third play (2026-12-11)
+
+**Vadim**, 2026-12-11, a Google Doc of four notes with four pictures (read whole, every picture seen; the first note
+is MAP11's board: "MAP11: the board of honour is MAP21's, forty years on"). The three on MAP29, in his words:
+"Map29 - this is really really bad. Bus shouldn't be this way!"; "Map29 - still not fixed - sky overlaps the
+buildings"; "Map29 - I got to Phone Exchange, go out and go back, and now I cannot open this door anymore and looks
+like there's no way out". So he has played past the turn: his pictures are from THEN's square by day with the
+company dead in it, from NOW's square beyond door 4, and from inside the call office (the Stray door made at the
+building site was found and used).
+
+### Shut in the call office (task `map29-play3`, a worker on Opus)
+
+**The cause.** The front door's line (`exchange()`, Door_Raise by the player's USE from inside) had no
+`repeatspecial`: it worked once. He opened it, stepped out, stepped back in while it stood open (105 tics), it shut
+behind him and the line was spent: no way out, the Stray door long gone. The builder's note had said he could walk
+back in ("checked by reading and not by a run"), and the one test opened it once.
+
+**Built.** `repeatspecial=True`. Nothing else of the door changes: from the street it is the shut door with nothing to
+use, it shuts by itself, no monster opens it. (Not taken: the door unlocked for good once opened from inside. It would
+let a door be carried into the call office from the street, which the model does not know.)
+
+**Tested**: MODE 28 (`map29CallDoor`, 13 checks, `tools/smoke_MAP29_28.cfg`), his way by real movement and real USE:
+in by the Stray door, USE from inside opens, out onto the porch, back in while it stands open, it shuts with him
+inside, **USE from inside opens it again** (`callSecondUseFromInsideOpensAgain`), out, it shuts, USE and a walk from
+the street open nothing; and the line itself read (`callDoorLineRepeatableByThePlayerOnly`).
+
+### The old bus NOW (task `map29-play3`)
+
+**The cause.** His picture is NOW's square (beyond door 4), the old bus's west end by door 1. NOW's square was built
+with `ajarmap.bus(..., free=False)`: one flat face along the square's north edge, the strip before it closed at each
+end by a wall 48 long in the bus's own livery, a window and a wheel on a wall coming forward out of the bus's corner.
+Every other bus in the game (MAP10, MAP22, MAP28, THEN's square here) is free-standing; this was the only place
+`free=False` was still used.
+
+**Built.** NOW's bus free-standing as MAP22 has it NOW: the south face `free=True`, a north face (doors 7 and 8,
+Doom's stone in their frames), `bus_ends` (its front and its back), ground past its two ends (`NOW_POCKETS`, x
+-576..-400 and 400..576, y -48..192 in MAP22's coordinates: 176 wide, as THEN's pockets are to be), and the 48-deep
+strip behind it: he walks all the way round. No lane: NOW's fence along y 192 and round the pockets. Every way out
+still shut, no frame, no pick-up. `NOW_BOX` is x 1600..2752, y 8248..9088.
+
+**Tested** (the last round's numbers are below): MODE 19 (`map29Doorway`) with ten more runs, into both pockets and
+behind the bus, all ending NOW or back THEN by door 4; MODE 13 twice and MODE 18 for the company; MODE 29, twelve
+pictures, looked at by the worker and by Claude (his spot, the bus from the square, each end from its pocket, two
+corners at 45 degrees, the strip behind, doors 7 and 8).
+
+**His to judge.** The company's way: with ground round the bus a monster may go round it before it comes through
+door 4. In the worker's runs all nineteen came through within the tests' times; one imp spent 24 s behind the bus
+(44 s from its coming to its being THEN; the others 11 to 30 s). The pockets have no lamp of their own (light 150
+against the stop's 170): dim, not black.
+
+**The last round** (2026-12-11, in the task's turn, on main 401d092 with `map29-ways` and `map11-board` in it; the
+package of `wt.sh pack` at 9cd5896). pkgdiff against main's package: 2 of 6058 entries differ, maps/MAP29.wad (1661
+sectors against 1641) and zscript/map29test.zs; the classic package identical. The worker's full build of its own
+commit printed `MAP29: solvable in 11 door actions, 287144 states, 0 stuck`, `mapcheck` 2 problems (main's two MAP04
+SLOTs), thingcheck 0, itemcheck 0. Every mode on the packed package, checks passed, none failed, no script error:
+28 `map29CallDoor` 13; 23 `map29Site` 24; 19 `map29Doorway` 39 (was 29: ten runs more); 13 `map29Morning` 54 and 54
+(two runs; `noLampLitByDay` of `map29-ways` with it); 18 `map29Porch` 15 (the waves' last through door 4: wave 2
+20.5 s, wave 3 17.8 s after they came; the last had him 63.8 s after the turn); 1 `map29Played` 55; 2
+`map29Recovery` 54; 3 `map29Rules` 31; 11 `map29Done` 28; 14 `map29Company` 14; 15 `map29Run` 15; 17 `map29Seat` 17;
+22 `map29SeatKey` 14; 24 `map29Well` 12; 25 `map29Kiosk` 10; picture modes 27 and 29 to their end.
+
+### The sky over the square
+
+Task `map29-sky`: "MAP29: houses round the square" (when built).
 
 ## The parts lab (built 2026-12-11)
 

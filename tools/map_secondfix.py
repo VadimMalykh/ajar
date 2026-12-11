@@ -119,12 +119,13 @@ trestle's 3D floor), CALL_DOOR_TAG 2983 (the call office's front door), WELL_GAT
 door). Secrets (special 1024, one sector each): the call office's CALL_SECRET, the light well's floor, NOW's kiosk.
 
 NOW's square (Vadim's second play, 2026-12-10: "What's this? Draft?", of the painted night through door 4): MAP22's NOW
-square, the piece south of the old bus (its south face, the kiosk, the shelter with the stop's post and clock, a lamp, the
-fence), at MAP22 + (NDX, NDY), 8192 north of THEN's square: every way out of it shut (the other bus doors stone or a shut
-face, the museum's and the shelter's doors walls), no frame in it, no pick-up but the kiosk's (the second version: the
-kiosk open, its shutter half fallen, a megasphere in it, the third secret), its own night (NOW_SKY_TAG,
-SKY1 by a sky transfer: it stays night when the level's sky goes to day). Door 4 of bus 10 THEN and the old bus's door 4
-NOW are one fixed doorway (ajarmap's, as MAP22's and MAP26's), shut by a shutter THEN until the turn.
+square with the old bus standing free in it (its two faces, its ends, the ground past them and the strip behind it; the
+kiosk, the shelter with the stop's post and clock, a lamp, the fence), at MAP22 + (NDX, NDY), 8192 north of THEN's
+square: every way out of it shut (the other bus doors stone or a shut face, the museum's and the shelter's doors
+walls), no frame in it, no pick-up but the kiosk's (the second version: the kiosk open, its shutter half fallen, a
+megasphere in it, the third secret), its own night (NOW_SKY_TAG, SKY1 by a sky transfer: it stays night when the
+level's sky goes to day). Door 4 of bus 10 THEN and the old bus's door 4 NOW are one fixed doorway (ajarmap's, as
+MAP22's and MAP26's), shut by a shutter THEN until the turn.
 
 Stage 1, the morning (THE MORNING below; src/zscript/map29.zs): VIOLET leans in the vault behind the time lock; three
 clocks stand at 23.50; USE at the bench twice and the night goes in ten seconds (the light up to MAP22's day, its sky,
@@ -434,11 +435,12 @@ square()
 # =================================================================================================================
 # NOW'S SQUARE (the turn's doorway): the same stop forty years on, at night, as MAP22 has it NOW (MAP10's own:
 # tools/map_dayreturn.py's square NOW, tools/map_hinges10.py), a piece far off the map: MAP22's coordinates +
-# (NDX, NDY), 8192 north of THEN's square. Only the square: the old bus's south face (no pockets past its ends, no
-# lane: the strip before the bus is closed at its ends by the bus's ends), the kiosk (its door a plain wall, its
-# window's shutter down), the museum's side (its door shut), the fence with its posters, the shelter (its brass door
-# Doom's stone, the route board), the stop's post with its clock stopped at a quarter to twelve (MAP10's), the lamps.
-# The old bus's doors: 1, 2, 5, 7 Doom's stone, 6 the brass frame's stone, 3 GREEN's shut face (no portal), 4 the
+# (NDX, NDY), 8192 north of THEN's square. Only the square: the old bus free-standing (its two faces, its front and
+# back, the pockets past its ends and the strip behind it; no lane: NOW's fence round them), the kiosk (its door a
+# plain wall, its window's shutter down), the museum's side (its door shut), the fence with its posters, the shelter
+# (its brass door Doom's stone, the route board), the stop's post with its clock stopped at a quarter to twelve
+# (MAP10's), the lamps.
+# The old bus's doors: 1, 2, 5, 7, 8 Doom's stone, 6 the brass frame's stone, 3 GREEN's shut face (no portal), 4 the
 # turn's doorway (its frame end: a leafless door fixed in it, so nothing hangs there). No frame, no pick-up. Its own
 # night: the light MAP10's, no OUTDOOR_TAG (the morning does not reach it), its lamps without LAMP_TID (they stay
 # lit), its sky SKY1 (MAP10's and MAP22's NOW) by a sky transfer on NOW_SKY_TAG, which the level's ChangeSky at the
@@ -479,6 +481,7 @@ class _Now:
         return getattr(m, k)
 
 
+NOW_POCKETS = ((-576, -48, -400, 192), (400, -48, 576, 192))  # the ground past the old bus's ends (176, as THEN's)
 KIOSK_IN = (-464, -848, -240, -656)     # NOW's kiosk inside (MAP22's coordinates, as its kiosk)
 KIOSK_GAP = (-448, -384)                # its doorway in the front at y -640 (16 deep), where MAP22's bolted door is
 KIOSK_MEGA = (-352, -768)               # the megasphere
@@ -551,8 +554,18 @@ def now_square():
     for i in range(8):                                  # the route board: line 4 lit (it runs: the turn's doorway)
         p, q = (512, -56 - 16 * i), (512, -72 - 16 * i)
         piece(p, q, f"AJR{i + 1}{7 if i + 1 == 4 else 0}", exact=True)
-    # the old bus: its south face only, the strip before it closed at its two ends
-    south = ajarmap.bus(S, -400, 0, face=1, floor=0, first=1, free=False, livery="B", light=L + 20, **NOW_STOP)
+    # the old bus, free-standing (Vadim's third play, 2026-12-11, of its one face closed at its ends by walls in its
+    # livery: "Bus shouldn't be this way!"): its two faces back to back, its front and its back (bus_ends), the ground
+    # past its two ends (NOW_POCKETS, NOW's paving) and the strip behind it, walked all round. No lane: north of y 192
+    # NOW's fence (the strip's own wall the fence's, not the bus's livery)
+    for box in NOW_POCKETS:
+        ajarmap.fitted(S, box, pools(NOW_LAMPS, L, box), floor=0, light=L, **NOW_PAVE, **NOW_SQ)
+    south = ajarmap.bus(S, -400, 0, face=1, floor=0, first=1, free=True, livery="B", light=L + 20, **NOW_STOP)
+    north = ajarmap.bus(S, -400, 144, face=-1, floor=0, first=7, slots=(4, 1), free=True, livery="B", light=L + 20,
+                        wall=NOW_SQ["wall"], **NOW_STOP)
+    ajarmap.bus_ends(S, -400, 0, livery="B")
+    for mouth in north:                                 # 7 and 8: Doom's stone (their plates as MAP22's NOW)
+        stone(*mouth, (0, -1))
     for k in (0, 1, 4):
         stone(*south[k], (0, 1))
     stone(*south[5], (0, 1), trim=BRASS)
@@ -579,7 +592,7 @@ def now_square():
 
 NOW_SECTORS = now_square()
 NOW_DOOR4 = N(((64 - 32), 0)), N((64 + 32, 0))      # its mouth, x 32..96 in MAP22's coordinates
-NOW_BOX = (N((-512, -648))[0], N((-512, -648))[1], N((512, 64))[0], N((512, 64))[1])   # (the tests: NOW's square)
+NOW_BOX = (N((-576, -648))[0], N((-576, -648))[1], N((576, 192))[0], N((576, 192))[1])   # (the tests: NOW's square)
 
 # =================================================================================================================
 # THE STREET: the forecourt before the gate, the carriageway and the pavements, the fronts
@@ -900,10 +913,12 @@ EXCH_DOOR = ((2432, -880), (2432, -816))
 # STRAY place 0 (ajarmap.stray_place, line STRAY_ID) in its east wall, facing the front door; the ground before that is
 # the level's first counted secret (CALL_SECRET, special 1024: the only sector of it, crossed by every way from the
 # place). The prizes stand before the counter, in line with the place: the first thing seen through the open Stray
-# door. The way out is the front door (CALL_DOOR_TAG): USE from inside opens it (Door_Raise, playeruse only: no
-# monster opens it), it shuts by itself after CALL_DOOR_WAIT tics; from the street it is the shut door it always was,
-# with nothing to use. Its stub (behind the place's line) is CALL_STUB deep, not STUB: the yard's balcony (MAP04's)
-# begins at x 2624, and the stub must stop short of it (sharing an edge would join the two).
+# door. The way out is the front door (CALL_DOOR_TAG): USE from inside opens it, every time (Door_Raise, repeatable,
+# playeruse only: no monster opens it), it shuts by itself after CALL_DOOR_WAIT tics; from the street it is the shut
+# door it always was, with nothing to use. (Until 2026-12-11 the line worked once: Vadim opened it, stepped out and
+# back in while it stood open, it shut, and he was shut in.) Its stub (behind the place's line) is CALL_STUB deep,
+# not STUB: the yard's balcony (MAP04's) begins at x 2624, and the stub must stop short of it (sharing an edge would
+# join the two).
 CALL_BOX = (2444, -1088, 2588, -672)    # the room (x 2436..2444: the front door and its reveals in the front's wall)
 CALL_LOOK = dict(wall="AJ9L1", ftex="AJ9F1", ctex="AJ9CL1")       # map_hinges9's CALL, look 1
 CALL_FLOOR, CALL_CEIL = PAVE, PAVE + 192
@@ -928,7 +943,7 @@ def exchange():
     m.sector(rect(2440, a[1], CALL_BOX[0], b[1]), **dict(trim, light=150))  # ... and its reveal inside
     m.line(a, b, upper=EXCH_PORCH, dontpegtop=True)
     m.line((2440, a[1]), (2440, b[1]), special=12, args=(CALL_DOOR_TAG, 16, CALL_DOOR_WAIT), playeruse=True,
-           back=door)                                                       # USE from inside only
+           repeatspecial=True, back=door)                                   # USE from inside only, every time
     for y in (a[1], b[1]):
         m.line((2436, y), (2440, y), mid="AJTRIM", dontpegbottom=True)     # the door's track
     m.line((CALL_BOX[0], a[1]), (CALL_BOX[0], b[1]), upper=CALL_LOOK["wall"], dontpegtop=True)
