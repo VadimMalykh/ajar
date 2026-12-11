@@ -55649,9 +55649,13 @@ Task map28-dress-b (a worker on Opus): eight items of dressing, nothing of the p
 1. **The goods cellar NOW** (`cellar_now`): forty years abandoned.
    - The vault's west bay is fallen in (HOLE, x 628..680, y 3226..3264): sky over it at FALL_SKY, its broken edge
      AJ28BEH, roots and turf hanging from its long edges (AJ28BRO).
-   - Under it a heap of brick and earth (HEAP): six levels of 8 to 48 high, weeds on the top three (AJ28BHW), earth
-     and broken brick on the sides (AJ28BHS). Its high part lies north of y 3232, so a 48 wide body passes between
-     it and the crates at its south-east.
+   - Under it a fall of brick and earth (HEAP, mended after the first look, which read it as a small stepped pyramid):
+     five levels, each a ragged outline of two or three slanting pieces, lying off one another and rising 5, 11, 5,
+     11, 5 to 37; steep on the west, spilt east and south-east, two blocks on that slope; a crown of three pieces side
+     by side at 41, 44 and 48; five lumps 4 to 9 high at its foot, some a little way off, none under the hell knight at
+     (740, 3250). No edge runs along the walls. The rises show the vault's masonry in lumps (AJ28BHB) and earth
+     (AJ28BHS) by turns, weeds on the upper levels (AJ28BHW). The pieces are cut exactly over the daylight's rings
+     (heap_pieces), so the rings are as they were.
    - Daylight in rings round the hole (DAY_RINGS 200 to 128, steps of 12; the hole 212), over a grey dimness of 116
      (the east band 126). No lamp is lit: THEN's two fittings hang dead (AJ28BLD).
    - Standing water at the floor's height in the north-east (WATER, flat AJ28BWA). The walls are damp with a tide line
@@ -55776,7 +55780,8 @@ The last full build was plain, with everything committed (`./build.sh`, PyPy, at
 
 ### What reads weak
 
-- The heap is a stepped mound of six flat levels; close to, it reads as steps more than as a fall of earth.
+- The heap is still made of flat levels, as anything in Doom is: from the fall's foot it reads as a rough pile, close
+  to as rubble in terraces; its top is narrow and from the east it rises like a cone.
 - The hole's sky is MAP28's one sky, so the daylight is told by the light on the floor, not by the sky's colour.
 - The coat is a navy box with a coat painted on its faces.
 - The roster's and the diagram's words are too small to read at a glance; the papers read as papers.
