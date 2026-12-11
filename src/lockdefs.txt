@@ -59,3 +59,13 @@ Lock 47
 	RemoteMessage "Two locks: 3 and 4. You need both keys."
 	Mapcolor 206 180 96
 }
+
+Lock 48
+{
+	AjarKey1
+	AjarKey2
+	AjarKey3
+	Message "Three locks: 1, 2 and 3. You need all three keys."
+	RemoteMessage "Three locks: 1, 2 and 3. You need all three keys."
+	Mapcolor 206 180 96
+}
