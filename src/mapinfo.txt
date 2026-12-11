@@ -325,6 +325,7 @@ map MAP11 "By Appointment"
 map MAP12 "Going Up"
 {
 	next = "MAP13"
+	EventHandlers = "TrioBayTest"
 	nointermission
 	nojump
 	nocrouch
