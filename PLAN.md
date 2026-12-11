@@ -58295,3 +58295,102 @@ the far side and its target. `frame_survey.py` and `solve.py` are unchanged.
 - The commit that adds this section.
 
 The scratch packages and shots were in the task's scratch folder and go with it.
+
+## MAP22: the town THEN behind the square's gate (built 2026-12-11)
+
+Vadim, 2026-12-11: "Also as we have city THEN, logical to have it in map22, right? Just gate can be closed, so we
+won't make map22 essentially bigger." Three ways were put to him: 1, the gate and the street only, the square's walls
+staying low and no houses round MAP22's square; 2, houses round the square as MAP29 has them (its sky raised to 512);
+3, the street walked into. His choice: "For map22 - 1 is ok". Built by a worker on Opus in task `map22-gate`
+(`tools/map_dayreturn.py`, "THE GATE AND THE HIGH STREET"; `tools/gfx_dayreturn.py`, `gateway`).
+
+### What is built, and where (MAP22's coordinates, NOW; THEN at + (0, 12288))
+
+MAP29's square is this square at + (2176, 704): its fence at y 64 is the square's south side here (y -640), its gate
+x 2224..2352 is x 48..176 here, and its street runs south from it.
+
+- **The gateway, at both times.** Two stone piers in the square's south side, x 32..48 and 176..192 (16 wide, outside
+  the gate's 128); a passage 16 deep, x 48..176, y -656..-640, floor 0, its soffit at 128 (`AJTRIMF`, as its floor),
+  8 darker than the square (24 read as a black hole NOW from across the square); over it the lintel, 128..144, to the
+  wall's top. The piers' faces and returns and the lintel in new stone pictures: **AJ22GP** THEN (ashlar in MAP29's
+  safe-deposit stone, four courses of 32 from the ground, joints broken by half, the lintel's course on top in one
+  length, its arris lit, a shadow under it) and **AJ22GPN** NOW (the same weathered as NOW's square: rain streaks, the
+  foot dark and mossed, worn arrises, a crack through two courses). Both 64 x 144, looked at at 4x.
+- **THEN the gate**, at the passage's far end (y -656): MAP29's iron bars `AJ8XG` (MAP29's `GATE_BARS`), a blocking
+  middle texture on both sides, scaled 1.15 high so that its top rail sits just under the soffit and the spikes go up
+  into the lintel. Shut for good: no special, no tag, no words (MAP29's gate has none either); USE does nothing.
+- **THEN behind it**, seen and never entered, by day (light 224, sky at 512; every sector of it takes the day sky by
+  the level's own rule, `SKY_TAG` 2200, as every THEN sky sector does): the forecourt x -128..224, y -960..-656
+  (slabs `AJJ1PV`), MAP29's gate's bench facing the gate (seat 64..160, -872..-848 at 16; back at 44; ends at 28; MAP29's
+  `SEAT`), the gate's lamp (28, -856), the street clock on its post by the gate's east end (160, -688); the High
+  Street to y -1856 (pavements at 8 with the kerb `AJ28DKB`, the carriageway x -48..144 in asphalt `AJJ1AS`); the
+  fronts to 512 in MAP29's order: west the first-aid post's front on the forecourt (`AJ29FA`, y -848..-784) in MAP08's
+  houses (`AJ8XS`), then the department store (`AJ8Y3`) with its blinds down (`AJ29W1`, `AJ29W2`) on MAP29's bays
+  (its dock doorway plain front); east MAP09's houses (`AJ9XS`, the night room's hall plain front), then the telephone
+  exchange (`AJ9Y1`, windows `AJ9YB1`), its porch (224..256, -1616..-1488, soffit at 128), its door shut in a reveal
+  (`AJHDOR`) and its sign (`AJ29S2`); the street lamps (-104, -904), (-104, -1124), (-104, -1584), (200, -1344),
+  (200, -1824). The far end: a cross street x -320..416, y -2048..-1856 (asphalt, pavements at 8), its far side
+  across the whole of it MAP08's houses (`AJ8XS`, their ground-floor shops shut), the corners' sides store and
+  exchange, its ends MAP08's and MAP09's houses. No frame, door, pick-up, monster or sound source.
+- **NOW** the same gateway walled up: the piers and the lintel in AJ22GPN, the opening closed at the passage's far end
+  by NOW's fence panel (`AJQF`, pegged to the ground, running on under the lintel); nothing behind it; no words.
+- **The fence's poster piece** `AJQFB` moved from x 64..128 to x -64..0 of the south side, at both times.
+- Nothing else of the square changes: its sky stays at 144 and its walls low. The street's 512 is seen only through
+  the gateway: a ray from the square through it meets the soffit or the lintel before it could meet the square's
+  sky, and over the fence the square's lower sky hides what is behind. No house is cut by the sky from any of the
+  places looked from (below).
+
+### THEN the new bus's route plates and the shelter's timetable, as MAP28's
+
+MAP28's dressing (`tools/map_return_square.py`, "the dressing"), laid THEN only (`route_plates()` in
+`map_dayreturn.py`): each door's plate `AJ28BP<n>` beside the door at the eye, on the piece to the door's right as one
+faces it (the south face's piece east of the door, door 6's the bus's end; the north face's west of it), and over the
+door the plain top `AJ28BTP`. The shelter's timetable is MAP28's sheet `AJ28DT2` (was `AJ22TT`). NOW's old bus is not
+touched.
+
+The words, checked: the plates say what MAP22's own plates say (1 ГОСТИНИЦА, 2 ТЕАТР, 3 and 6 the number alone, 5
+ВОКЗАЛ, 7 ДЕПО, 8 ПЕРЕСАДКА), with each line's first and last bus. **Not door 4**: MAP28's plate there is N4, 23.30 -
+4.30, the night line's; MAP22's door 4 is an ordinary frame whose plate "stays blank THEN" ("No frame on the bus is
+the time door's alone": nothing runs on line 4). So door 4 keeps MAP22's blank plate over the door and has nothing
+beside it. The timetable has line 4 as a dash, as MAP22's, and N4 under a rule as a night line; its N4, 5 and 2 hours
+are red (in MAP28: the lines that run on the stop's clock that night). Laid as asked; the red reads as no more than
+a timetable's marking by day.
+
+### What is not as designed
+
+- **The street clock** is MAP22's own post with its clock (`AjarTownStand`, 20222, args 1: look 1's, going at 11.40 as
+  every clock of MAP22's THEN), not MAP29's `Map29Clock`: that one stands outside MAP29's script but shows 23.50, MAP29's
+  night, and is set to the morning only by MAP29's handler.
+- **The street lamps are lit** (Doom's 2028, as the square's own THEN by day): MAP29's unlit lamp (`Map29LampOut`) has no
+  editor number, and giving it one is a change outside this task.
+- **`AJJ1TT0`**, look 1's picture of MAP22's old timetable, is no longer in the package: the look draws only the
+  pictures the map uses, and THEN's shelter now has `AJ28DT2`. `AJ22TT` itself stays (MAP27's depot uses it).
+- The bus's other doors have no plate over them, door 4 has MAP22's blank one over it: as asked, it is the one door
+  with a white plate over it THEN.
+
+### Checks
+
+- `tools/puzzle22.py`: its printout byte for byte as main's (67 lines); the build's proof lines for MAP22 the same
+  (`MAP22: solvable in 10 door actions, 1212387 states, 0 stuck`, kept proof unchanged).
+- `tools/pkgdiff.py` against main's package: 6159 entries identical; differ only `maps/MAP22.wad` (20 sectors, 7
+  things, the gateway's and the street's lines and sides, the plates; 1207971 against 1227179 bytes) and
+  `zscript/map22.zs`; new `textures/AJ22GP.png`, `textures/AJ22GPN.png`; gone `textures/AJJ1TT0.png` (above). The
+  classic package: 14 of 14 entries identical.
+- `tools/mapcheck.py map_dayreturn`: 26 problems, the same 26 as on main (1653 sectors against 1633, 540 things against
+  533); `thingcheck` and `itemcheck`: 0 problems, as on main.
+- New `MODE=14` (`tools/smoke_MAP22_14.cfg`, 86 shots, each view held 210 tics: view n is the (3n + 2)th shot): 28 views,
+  each named in the log, THEN and the same 14 places NOW: Vadim's view (from before door 4 toward the gate, as his
+  picture of MAP29's square by day), the square's middle, close under the gate looking up, the gate close straight on,
+  a slant from before the first-aid post by the shelter, the west by the museum's door, door 4 of the bus, both pockets
+  past the bus's ends, both lane ends, the bus's south and north faces, the shelter's timetable. Then by real movement:
+  the gate holds a walk at it straight on and at a slant into either end, THEN and NOW, and THEN with RED in the hand
+  (taken from 121 and hung back); USE at it does nothing, empty-handed and with RED (nothing said, the passage
+  unchanged, RED still carried). Then the turn (the clocked door into 124) with the player posed THEN in the forecourt
+  behind the gate, seen, the companies kept: every tic for 45 s no monster came south of the gate's line (the furthest
+  an imp at y -636.0, its middle in the passage against the bars); 15 came within 128 of the gate, 6 at once at the
+  most. `dayReturnDone=1 checks=19 failed=0`.
+- Every MAP22 mode run once on this package and on main's: 1 `checks=106 failed=0` (both), 2 `checks=14 failed=0`
+  (both), 8 `34/0`, 9 `34/0`, 11 `24/0`, 12 `1/0`, 40 `mapTimesDone=1 checks=10 failed=0`; 3, 4, 5, 6, 7 (40 views), 10,
+  13, 17: no failed check, the same check lines as main's. The ambushers in MODE 1: 97 and 97. No script error. MODE
+  40's automap: 4846 lines and 1653 sectors against 4756 and 1633 (the street's, seen through the bars), none across
+  times.
