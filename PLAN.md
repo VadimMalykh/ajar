@@ -1020,8 +1020,8 @@ AFTER, NOW, THEN, BEFORE and back by the bus's own line at the stop; a rusted do
 the years on it say which, and each line cut gives a stretch of the street AFTER back; GREEN is the line he cannot
 reach in the past, and opening the hall lets Doom back over all he freed; nothing more of the game has to be in for
 now; built in stages, AFTER and NOW first. **Built**: the end's lab (map LOOP, `MAP=LOOP ./run.sh`; "The end's lab, as built", at the end; played by him
-2026-12-11: "in general it works", with three notes, being built as task `loop-view`: "The end's lab: Vadim's play",
-at the end; what the lab shows the level still needs is listed in "as built"). **Read
+2026-12-11: "in general it works", with three notes, built 2026-12-12 ("The end's lab after Vadim's play, as
+built", at the end; not played by him since); what the lab shows the level still needs is listed in "as built"). **Read
 and modelled** ("MAP30: what the tools take at four times, and the untying's graph", at the end): three lines hung
 NOW, THEN and BEFORE, each brought home at its own time by way of the next older line, no door rides the bus; six
 door actions, nothing stuck. Not read by him. **Being built**: the four-times lab (map ROUND, task `round-lab`). **Being built**: the flood's lab (map FLOOD, task `flood-lab`). Not begun: the level.
@@ -58451,3 +58451,36 @@ see this). The caco at (720, 560) moved to (720, 590), away from a shotgun guy.
 
 **Weak.** Picture 21 of mode 27 has the gangway's post on its left. Thirty at once in the lobby and the well is a lot
 for the first seconds; his to judge. MAP22's bus still has its plates over the doors.
+
+## The end's lab after Vadim's play, as built (map LOOP, task `loop-view`, 2026-12-12; Claude on Fable with a worker on Opus; not played by him since)
+
+His three notes ("The end's lab: Vadim's play", above), and two things mended from the task's own pictures.
+
+- **The capsule's view, as MAP31's boxes.** The capsule's floor is 64 above the watched cell's (MAP31's `BOXF`),
+  its glass (160 wide, sill 8) 224 behind the cell's south side; his view is level and nothing is done to it. The
+  watched copy of the cell has no south wall: a dark room (Doom II's `BLAKWAL1` and `CEIL4_1`, light 0, floor 64
+  below) joins it there and runs to the glass, so the cell is a lit room in the dark, about the middle third of
+  the screen: both side walls, the start spot, RED's leaning place, the frame. `map_hinges1.cell()` did not change.
+  The capsule's door at 64 joins the old cell's frame and the night room at 0 as it is: `ajarmap.recess` already
+  aligns its portal lines by their floors (MAP01's gallery does the same), so nothing else was raised.
+- **The figure's going is not seen.** Through frame 112 and 176 into MAP01's hall, then it turns south (toward
+  frame 102, where MAP01's runner leads) and walks out of the doorway's view; it is removed 32 of walk after the
+  last eye place loses it. Proved at the tic it is removed: from 182 eye places across the capsule's floor to 12
+  points of its box, no line of 2,184 reaches it by the engine's trace, and by geometry every line misses an
+  opening by 20.6 at least; at the turn, 1,848 of the same lines see it, so the proof can see.
+- **The night room is 1600 long** (320 before), the same room otherwise, seven pairs of candelabra along it.
+- **THE END comes 192 into the hall**, about 26 tics after he crosses RED's line. On those steps he cannot be
+  killed (`bBuddha` while RED hangs in 101 and he stands in the hall; cleared back in the cell). MAP01's company
+  wakes on those steps; he ended at health 100, 100, 100 and 94 in four runs.
+- **His weapon is put away while he watches** (mended from the pictures: at this distance the cell's lower middle
+  was exactly behind his gun, the figure on the start spot half hidden). Coming into the capsule his weapon lowers
+  and none is up; when the capsule's door opens the same weapon comes up. Kept in a handler field, so a savegame
+  keeps it; a save in the middle of the scene was not tried.
+- **RED is carried at the figure's side** (mended from the pictures: the door on its back hid it; "a door with
+  feet"). A flat upright panel (the leaning door's picture, as a wall sprite, 0.68) 14 to its left along its way:
+  walking to the frame the figure is seen whole in front of it, at the frame the door is edge on beside it. This
+  settles the first point of "what the lab shows the level still needs". The thieves' pack is not touched.
+
+Tests: the walk 53 checks, killed in the old cell 47, the others as before; MAP01's and the title map's bytes the
+same. Still as listed in "The end's lab, as built": where the figure goes in the level, the capsule's door's
+look, RED leaving his hands, the flood coming by itself, sound through the mouth, and what was not tested.
