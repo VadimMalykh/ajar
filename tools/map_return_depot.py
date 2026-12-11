@@ -20,8 +20,13 @@ night shelter behind the halt's lines, YELLOW's far side (THEN the yard's south 
 night with the stand (THEN only); then the last part, MAP22's lane and square at night with the bus, the line office,
 the night room and MAP05's station (THEN only: tools/map_return_square.py, its second version "The last bus" by the
 clock, 2026-12-09: thing ids and tags 2964, 2967..2977).
+
+The dressing of 2026-12-11 (tools/dress28.py): the back lane THEN at 132 under five lamps and the halt's lantern, their
+pools in steps of 10 (BACK_RINGS, LANTERN_RINGS); the yard's stand a body, two trestles and a rail in its notch
+(dress28.rest; its 3D floors tagged REST_TAGS 2897, 2898, their control sectors at REST_CONTROLS).
 """
 import ajarmap
+import dress28
 import map_return_square
 from ajarmap import PINK, YELLOW
 from ajarthen import CLOCK_ONLY, CLOCK_TRIM, NOW, THEN, heights
@@ -156,6 +161,8 @@ GUARD_Y = 1216                          # the guard across the wicket's passage,
 POST = (Y((128, 992)), Y((192, 992)))   # the first-aid post's niche (shut) in the north wall
 POST_HANDLE = (Y((64, 992)), Y((128, 992)))
 STAND = (2376, 2488, 1696)              # the stand's rail: x from, x to (8 in from the post and the fitters' bench), y
+REST_TAGS = (2897, 2898)                 # the rest's 3D floors (dress28.rest): the rail's, the stretchers'
+REST_CONTROLS = (7808, 512)             # ... their control sectors, in the map's own coordinates, east of everything
 STAND_AT = (2432, 1690)                 # where a door on it leans, facing south: MAP22's (256, 966) on the rail
 NOTCH = 24
 LANE_PORCH = YB((416, 384, 512, 448))   # the DEPOT porch over the wicket's foot
@@ -172,8 +179,9 @@ ROCK, ROCK_FLAT = "TANROCK2", "RROCK09"
 RUBBLE = "AJ28DRU"                      # the yard's sand-lime brick fallen (tools/gfx_return_depot.py)
 NIGHT_SKY = "AJ7SKY"
 SLATS = {NOW: "AJNSHN", THEN: "AJNSHT"}
-LIGHT = {"low": 80, "back": {THEN: 120, NOW: 184}, "shop": {THEN: 112, NOW: 152}, "stop": {THEN: 136, NOW: 120},
+LIGHT = {"low": 80, "back": {THEN: 132, NOW: 184}, "shop": {THEN: 112, NOW: 152}, "stop": {THEN: 136, NOW: 120},
          "shelter": {THEN: 152, NOW: 136}, "yard": 144, "lane": 144, "choked": 128}
+# (the dressing, 2026-12-11: the back lane THEN 120 -> 132, its pools in steps of 10 (BACK_RINGS), a fifth lamp)
 # (the second version: the back lane THEN 96 -> 120 with four lamps and the halt's lantern; the shop THEN 120 -> 112
 # between its lamps, the way from F to YELLOW lit; the stop THEN 112 -> 136 with its ceiling light; the shelter NOW 104
 # -> 136 with a hole in its roof)
@@ -231,9 +239,13 @@ def slab(a, b, w):
 # (wrecked, rotted, overgrown, by day), and NOW it is the player's cover where he fights. Things with volume are
 # bodies: raised sectors, their sides and tops drawn for them (tools/gfx_return_depot.py, AJ28D...). Nothing here
 # moves a way, a line, a frame or a thing the puzzle uses; every body keeps off the tests' walks (map28depottest.zs).
-LAMPS_BACK = [(1488, 2256), (1464, 2568), (1776, 2240), (1912, 2568)]   # by the squeeze stair, by the drop, by the
-                                                                        # shop's door, at the bench's end (the north wall)
-BACK_POOLS = ((176, 10),) + MAP10_POOLS         # (a faint ring round MAP10's pools: the dark between them less sheer)
+LAMPS_BACK = [(1488, 2256), (1464, 2568), (1776, 2240), (1912, 2568),  # by the squeeze stair, by the drop, by the
+              (2144, 2568)]                                             # shop's door, at the bench's end (the north wall);
+                                                                        # the lane's NE corner (the dressing, 2026-12-11)
+# the lamps' pools THEN (the dressing, 2026-12-11; dress28.glow: where two meet, the brighter): six rings, each 10
+# brighter than the one round it, so that no band shows on a wall; the halt's lantern the same, smaller
+BACK_RINGS = [(176, 10), (144, 20), (112, 30), (80, 40), (56, 50), (32, 60)]
+LANTERN_RINGS = [(128, 10), (104, 20), (80, 30), (60, 40), (40, 50), (24, 60), (12, 70)]
 LANTERN = ((HALT_X, 2416), (HALT_X, 2384))      # the halt's lantern, on the wall between FITTERS and the winder
 LANTERN_TEX = {"THEN": "AJ28DLW", "NOW": "AJ28DLX"}
 GRATE = {"THEN": "AJ28DGR", "NOW": "AJ28DGS"}
@@ -250,7 +262,9 @@ def back_lane(c, lt):
     now = c.now
     F = []
     if c.then:
-        F += pools(LAMPS_BACK, lt, BACK_POOLS) + pools([(HALT_X - 16, 2400)], lt, ((112, 20), (72, 45), (40, 70)))
+        for p in LAMPS_BACK:
+            F += dress28.glow(p, [(d, lt + up) for d, up in BACK_RINGS], BACK)
+        F += dress28.glow((HALT_X - 16, 2400), [(d, lt + up) for d, up in LANTERN_RINGS], BACK)
     else:
         for r in ((1440, 2208, 2240, 2224), (1440, 2576, 2240, 2592), (1440, 2208, 1456, 2592), (2224, 2208, 2240, 2592)):
             F.append((r, dict(ftex=WEEDS_THICK)))                               # along the walls' feet
@@ -369,8 +383,10 @@ def _build(m, t):
         lt = LIGHT["back"][c.when]
         base = dict(floor=BL, ceil=BL + SKY_H, ctex="F_SKY1", wall=BRICK, ftex=PAVE, light=lt)
         feats = back_lane(c, lt)
+        first = len(m.sectors)
         for box in ((bx1, by1, BACK_SPLIT, by2), (BACK_SPLIT, by1, bx2, by2)):
             ajarmap.shaped(c, box, within(feats, box), **base)
+        dress28.lit(m, first)
         k = "THEN" if c.then else "NOW"
         c.line((1480, 2512), (1480, 2552), lower=GRATE[k])                       # the trough's grate, its east side
         c.cut(LANTERN[0], LANTERN[1])
@@ -640,11 +656,12 @@ def _build(m, t):
     nw.line(FAR[0], FAR[1], upper=BRICK, dontpegtop=True)
     # the stand (night.zs NightStand) in a notch of the north wall, so that the pocket stays 64 deep
     x1, x2, sy = STAND
-    th.room((x1, sy, x2, sy + NOTCH), floor=D, ceil=D + 96, wall=YARD_BRICK, ftex=YARD_FLOOR, ctex="AJLITE", light=lt + 80)   # lit from above
-    th.line((x1, sy), (x2, sy), mid="AJNSTR", blocking=True, dontpegbottom=True, midboth=True,
-            midscale=(128 / (x2 - x1), 1), special=130, args=(STAND_TID,), playeruse=True, repeatspecial=True)
-    for xx in (x1, x2):
-        th.line((xx, sy), (xx, sy + NOTCH), mid="AJNSTS", dontpegbottom=True)
+    # (the dressing, 2026-12-11: the rest a body, two trestles and a rail, dress28.rest, as the wing's; the USE line
+    # where it was, its card gone)
+    dress28.rest(th, (x1, sy), (x2, sy), NOTCH, D, REST_TAGS, ceil=D + 96, wall=YARD_BRICK, ftex=YARD_FLOOR,
+                 ctex="AJLITE", light=lt + 80)   # lit from above
+    dress28.rest_controls(m, REST_CONTROLS, REST_TAGS, lt + 80, D)
+    th.line((x1, sy), (x2, sy), blocking=True, special=130, args=(STAND_TID,), playeruse=True, repeatspecial=True)
     th.thing(*STAND_AT, STAND_T, id=STAND_TID, angle=270)
     # the first-aid post, shut for the night (MAP22's niche, its roll shutter down; the handle says it is locked)
     a, b = POST

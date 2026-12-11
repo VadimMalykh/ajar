@@ -22,15 +22,21 @@ NOW's coordinates (THEN y + 4096):
                 hillside), the cave's porch and door (x -816..-752, y 2592; its leaf a 3D floor of both times whose
                 control sector is tagged 2905, raised by Map28Bolt 2905 THEN: the cave's lever, MAP07's, on the
                 transit house's west wall x -448, y 3088..3152; NOW rusted solid), the pool (x 288..416, y 2464..2528).
-                NOW only: rock steps out of the east half (x 544..800, from y 2400 to 2464..2504, unevenly, up eastward
-                to the hillside). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east
+                NOW only: steps out of the east half (x 544..800, from y 2400 to 2464..2504, up eastward to the
+                hillside), since 2026-12-11 a worn path up the rock: ragged edges, earth treads, boulders and weeds
+                beside it (east_steps_now(), STEPS_BOX, BOULDERS). THEN a strip along each bank lit in soft steps
+                (banks_glow(): 172 at the wall down to 136, over the ravine's 124) and a lamp by the path under the far bank
+                (-320, 2568). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east
                 side along the north part into the low road, and the low road's portal round its mouth in the east end
                 wall (x 800: dressed stone jambs and lintel, the plate DEPOT). THEN both banks are railed (blocking
                 lines, MAP07's rail) along their whole length but the west steps and the deck: the south bank x
                 -736..-96 and 32..96 and 224..800, the north bank x -480..104 and 216..416 (the parapets' ends too).
   the deck      x 96..224 (parapets 8 wide, 40 high), y 2400..2592, floor 0, at both times (NOW old planks, THEN new):
                 NightDeck, tags 2911 NOW / 2912 THEN, felled by NightFelled 2910 down to 8 over the ravine's floor
-                (NOW its wreck's flat AJ28HWK). While it stands its sides are a trestle (its parapets' side).
+                (NOW its wreck's flat AJ28HWK). Since 2026-12-11 it lands as a wreck (deck_pieces(), wreck_beside():
+                three lengths at -110, -120, -125, two gaps to the floor with snapped joists, splintered breaks; THEN
+                scorched where charges sat, NOW two boards rotted through; parapets lying and posts snapped beside it,
+                risen from the floor as it lands: night.zs user_rest). While it stands its sides are a trestle (its parapets' side).
                 THEN a steel gate across its knoll end (y 2592, x 104..216, a blocking mid texture AJ28HGA, "Locked for
                 the night."), a striped barrier with the notice FOOTBRIDGE CONDEMNED across its south end (y 2400,
                 AJ28HBA, blocking, line id 2914, Map28Voice 2908; the blast takes it), the charges on the trestle;
@@ -91,6 +97,16 @@ NOW's coordinates (THEN y + 4096):
                 fallen beam by the east wall (BEAM), the cellar's east part x 944..1056, y 3248..3344, the ramp's foot
                 choked (CHOKED; above it rock); its company (a hell knight, demons, spectres, imps; two imps on the
                 fall) and a little supply.
+                The dressing (task map28-dress-b, 2026-12-11; pictures in tools/gfx_return_dressb.py): THEN a lamp in
+                the shaft over the car (SHAFT_LAMP, the well 200, the car 212: CAR_LIGHT), the car's top rail with a
+                hazard edge (AJ28BCU / AJ28BCV NOW), the landing's grille with wide openings (GRILLE); the ramp's steps
+                with 96 clear over each tread (RAMP_CEILS). NOW the cellar is forty years abandoned (cellar_now): no
+                lamp lit (THEN's fittings dead, AJ28BLD), daylight down a fallen vault bay at its west end (HOLE: sky,
+                hanging roots AJ28BRO, the break's face AJ28BEH) onto a fall of brick and earth under it (HEAP, ragged
+                levels off one another to 48 high, weeds on top, lumps at its foot), its light in rings (DAY_RINGS)
+                over a grey dimness never under 104 (NOW_BASE, NOW_EAST); standing water at the floor's height in the
+                north-east (WATER); the walls damp with a tide line (DAMP); the third rack toppled onto its side
+                (TOPPLED, 16 high) and the crates sunk to heaps (NOW_CRATES) where THEN's stand.
 Thing ids, tags, causes (2900..2949): 2900 the clock, 2901 / 2902 PORTERS' shutter THEN / NOW, (2903 the winder's,
 gone), 2904 the switch, 2905 the cave's bolt (Map28Bolt, map28hill.zs, DoomEdNum 20387), 2906 AjarThenLocked (every
 "Locked for the night." of part 2), 2907 the cave's lever NOW (Map28Voice 4: "rusted solid"), 2908 the barrier's words
@@ -103,7 +119,10 @@ hoist's car (both times), 2927 its call button (Map28Hoist), 2928 / 2929 the sil
 THEN's sky (Static_Init 190). Frames 103 / 123, 104 / 124 and 109 / 129 (the hoist's).
 Lamps (the 13th's, stage 1's places): lit_room() lays a room with ceiling fittings (AJLITE) and their pools of light.
 """
+from fractions import Fraction
+
 import ajarmap
+import dress28
 import map_hinges7 as H7
 from ajarthen import NOW, THEN, heights, CLOCK_ONLY, CLOCK_TRIM
 from udmf import Map, rect
@@ -254,6 +273,8 @@ CELLAR = (608, 3152, 944, 3344)         # the goods cellar (both times), floor C
 CELLAR_FOOT = (944, 3152, 1040, 3184)   # THEN: before the ramp
 RAMP_X = (944, 1040)
 RAMP_STEPS = [((944, 3184 + 32 * k, 1040, 3216 + 32 * k), f) for k, f in enumerate((-235, -213, -192, -171, -149))]
+RAMP_CEILS = (-96, -80, -64, -48, -32)  # the steps' ceilings (the dressing, 2026-12-11: a soffit rising 16 a step, so that
+#                                         117..139 is clear over each tread; was -112, -104, -88, -64, -48: 101..123)
 RAMP_HEAD = (944, 3344, 1040, 3456)     # THEN at the road's height; its mouth into the road x 1040..1056, y 3360..3456
 RAMP_MOUTH = (1040, 3360, 1056, 3456)
 # NOW: the landing's floor fallen into the cellar (2026-12-10, mended: not a stair). Its slabs lie between slanted
@@ -287,9 +308,17 @@ NOW_CELLAR_EAST = (944, 3248, 1056, 3344)
 NOW_CELLAR_EAST_LIGHT = 136
 CHOKED = [((944, 3344, 1040, 3368), -235), ((944, 3368, 1040, 3392), -213)]  # NOW: the ramp's foot, choked above
 CELLAR_LIGHT = {THEN: dict(base=164, pool=192, lamp=216), NOW: dict(base=132, pool=160, lamp=184)}
-CELLAR_LAMPS = {THEN: [(700, 3248), (860, 3248)], NOW: [(776, 3248)]}   # NOW one fitting is left
-WELL_LIGHT = {THEN: 184, NOW: 144}       # the shaft round the car, lit at its foot (the car at home seen through the
-#                                         grille); the car's own sectors the same (build())
+CELLAR_LAMPS = {THEN: [(700, 3248), (860, 3248)], NOW: []}  # NOW none lit (the dressing): THEN's fittings, dead
+WELL_LIGHT = {THEN: 200, NOW: 144}       # the shaft round the car, lit at its foot (the car at home seen through the
+#                                         grille); the car's own sectors CAR_LIGHT (build())
+# the dressing (2026-12-11): THEN a lamp in the shaft's ceiling over the car's back (SHAFT_LAMP, AJLITE), the car lit
+# under it (its roof's rim in hazard stripes: AJ28BCU THEN, AJ28BCV NOW, the upper over its roof on its three shaft
+# sides, riding with it), the landing's window onto the shaft a grille of four bars 25 apart (GRILLE: AJ28BGW, the gates'
+# AJ28HGA before), so that the car at home reads from the landing
+CAR_LIGHT = {THEN: 212, NOW: 144}
+SHAFT_LAMP = (792, 3056, 816, 3088)
+SHAFT_LAMP_LIGHT = 232
+GRILLE = "AJ28BGW"
 LANDING_FLOOR = {THEN: "AJ28HLF", NOW: "AJ28HLR"}    # the landing's floor (steel plate), the slabs' tops NOW
 # the cellar's furniture, bodies on the floor (both times, NOW rotten): racks 16 deep and 72 high along the north and
 # west walls, crates 48 high (one fallen in NOW, 24); the way from the access (x 880..944) to the ramp's foot and to
@@ -298,6 +327,57 @@ RACKS = [(624, 3328, 688, 3344), (704, 3328, 768, 3344), (784, 3328, 848, 3344),
          (608, 3256, 624, 3320)]
 CRATES = [((632, 3168, 680, 3216), 48), ((704, 3152, 736, 3184), 48), ((800, 3168, 840, 3200), 48),
           ((632, 3272, 672, 3312), 48)]
+# NOW, forty years on (the dressing, task map28-dress-b, 2026-12-11; PLAN.md "MAP28: the dressing of the goods cellar
+# and the exit"; cellar_now()): no lamp lit, the two fittings THEN's, dead (AJ28BLD); one bay of the vault fallen in at
+# the west end, open to the day (HOLE: F_SKY1 at FALL_SKY; its sides AJ28BEH, roots hanging from its edge AJ28BRO), the
+# heap of brick and earth under it (HEAP, ragged levels, weeds where the day falls), the daylight's pool round it
+# (DAY_RINGS: 188 under the hole, 12 less each ring, to the cellar's grey NOW_BASE); standing water at the floor's
+# height in the north-east part (WATER, AJ28BWA), the east rack of the north wall toppled into it (TOPPLED, lying on its
+# back from its place, 16 high), the crates sunk to heaps where they stood (NOW_CRATES), the walls damp to a tide line
+# 22 over the floor (DAMP)
+DAMP = "AJ28BDW"
+NOW_BASE, NOW_EAST = 116, 126           # the cellar's grey; toward the fall's foot (x 880..944), NOW_CELLAR_EAST 136
+HOLE = (628, 3226, 680, 3264)
+# The heap under the hole (the mend of 2026-12-11, "it looks built, not fallen"): a fall of brick and earth, not a
+# stepped pyramid. Its pieces in the order they are laid (heap_pieces(): a later one lies on an earlier one), each a
+# convex outline with no edge along the walls; several pieces of one floor make a level's ragged outline. The levels lie
+# off one another and rise unequally (5, 11, 5, 11, 5): steep on the west under the hole's wall, its fall spilt east
+# and south-east, where the vault's east edge gave way first, two blocks lying on that slope (J1, J2). On top a crown of
+# three pieces side by side at three heights (C1..C3), none on top of another (stacked, small ones read as a post); at
+# its foot five lumps (K1..K5), some a little way off, none under the hell knight's 24 at (740, 3250). The face of
+# each piece (B the brick AJ28BHB, E the earth AJ28BHS) changes along each level's rise, so that no level reads as a
+# course; weeds on top where the day falls.
+# (name, floor, face, weeds, outline)
+HEAP = [
+    ("L1a", -251, "E", 0, [(625, 3238), (631, 3224), (650, 3220), (666, 3226), (659, 3262), (640, 3267), (630, 3257)]),
+    ("L1b", -251, "B", 0, [(656, 3222), (698, 3212), (717, 3218), (711, 3237), (688, 3245), (662, 3239)]),
+    ("L1c", -251, "E", 0, [(660, 3265), (666, 3240), (692, 3234), (711, 3245), (708, 3262), (685, 3270)]),
+    ("L2a", -240, "B", 0, [(629, 3250), (640, 3233), (661, 3229), (667, 3235), (658, 3261), (644, 3267), (636, 3263)]),
+    ("L2b", -240, "E", 0, [(662, 3234), (682, 3227), (695, 3242), (692, 3257), (667, 3262)]),
+    ("J1", -241, "B", 0, [(690, 3222), (704, 3216), (709, 3226), (695, 3232)]),
+    ("J2", -245, "E", 0, [(691, 3259), (701, 3254), (705, 3263), (693, 3266)]),
+    ("L3a", -235, "E", 0, [(638, 3235), (652, 3228), (674, 3233), (690, 3246), (678, 3255), (650, 3250)]),
+    ("L3b", -235, "B", 0, [(637, 3249), (648, 3243), (662, 3252), (656, 3264), (640, 3261)]),
+    ("L4a", -224, "B", 1, [(634, 3252), (646, 3237), (661, 3241), (666, 3255), (650, 3264)]),
+    ("L4b", -224, "E", 1, [(658, 3240), (673, 3232), (685, 3239), (675, 3253), (666, 3249)]),
+    ("L5a", -219, "E", 1, [(637, 3251), (659, 3236), (665, 3248), (657, 3257)]),
+    ("L5b", -219, "B", 1, [(663, 3242), (675, 3234), (683, 3247), (669, 3253)]),
+    ("C1", -215, "B", 1, [(641, 3248), (647, 3242), (655, 3249), (650, 3257)]),
+    ("C2", -208, "E", 1, [(655, 3245), (667, 3242), (672, 3246), (663, 3254)]),
+    ("C3", -212, "E", 1, [(665, 3249), (671, 3236), (678, 3245), (674, 3252)]),
+    ("K1", -249, "B", 0, [(717, 3211), (725, 3208), (731, 3213), (727, 3221), (721, 3219)]),
+    ("K2", -250, "E", 0, [(696, 3206), (703, 3200), (711, 3203), (709, 3208), (702, 3212)]),
+    ("K3", -247, "E", 0, [(709, 3278), (715, 3274), (722, 3279), (720, 3286), (711, 3283)]),
+    ("K4", -252, "B", 0, [(685, 3276), (692, 3272), (696, 3275), (695, 3279), (688, 3281)]),
+    ("K5", -251, "E", 0, [(748, 3201), (750, 3196), (756, 3200), (755, 3204), (751, 3206)]),
+]
+HEAP_PAD = (624, 3196, 760, 3288)       # the part of the cellar's floor the heap's pieces are cut into
+HEAP_FACE = dict(B="AJ28BHB", E="AJ28BHS")
+DAY_RINGS = [(200, 8), (188, 18), (176, 30), (164, 44), (152, 60), (140, 78), (128, 98)]   # (light, reach past the hole)
+HOLE_LIGHT = 212
+WATER = [(752, 3284, 880, 3328), (776, 3270, 864, 3292), (848, 3296, 904, 3344), (736, 3304, 784, 3328)]
+TOPPLED = ((784, 3256, 848, 3328), 2)    # the rack RACKS[2] (784..848 on the north wall), lying where it fell
+NOW_CRATES = (36, 32, 24, 36)           # the crates' heights NOW (THEN 48): sunk to heaps of board
 NOTICE = ((1008, 3136), (1056, 3136))      # THEN: the hoist's notice beside its button (gfx_return_hill.hoist_notice)
 CTRL_SILL = (CTRL_AT[0], CTRL_AT[1] + 96 * 3)          # the sill's control sector at each time (slabs()' row, the 4th)
 
@@ -308,7 +388,8 @@ LAMP, TECHLAMP, CANDLE = 2028, 86, 34
 LAMPS_THEN = [(60, 2250), (-600, 2060), (200, 2060), (640, 2060),          # the hillside
               (-340, 2912), (-170, 2912), (110, 2912), (274, 2912),       # the knoll (MAP07's)
               (-680, 2496), (300, 2420), (760, 2420),                     # the ravine: the west steps' foot, the pool,
-              (48, 2424), (560, 2424)]                                    # the portal; the wreck's west end, the stream
+              (48, 2424), (560, 2424),                                    # the portal; the wreck's west end, the stream
+              (-320, 2568)]                                               # by the path under the far bank (2026-12-11)
 HOUSE_LAMPS = [(-424, 2984), (-96, 2984)]                                 # MAP07's first; the second moved from the bay
 
 DECK_FLAT = {NOW: "FLAT5_1", THEN: "FLAT5_2"}       # (the night lab's)
@@ -360,6 +441,138 @@ def T(tag, pic=""):
     return H7.T(tag, pic)
 
 
+# The wreck (the dressing, 2026-12-11; Vadim: "a plain slab"): the deck falls in three lengths that come to rest at
+# heights of their own (night.zs NightDeck: a sector's user_rest moves its rest, -120, by that much), two gaps between
+# them down to the ravine's floor (its rock shows, user_wreck), joists snapped across each gap; the breaks' faces the
+# splintered ends of the planks (the lengths' `side`, seen only once they are down: THEN pale new timber AJ28ASP, NOW
+# grey AJ28ASQ). THEN the planks where a charge sat scorched (AJ28ASC); NOW the same pieces grey (AJ28HWK) and two
+# boards rotted through to the rock. Beside it, flat in the ravine's floor until the deck lands and then risen
+# (user_rest over the floor's -128): two parapets lying off to the sides (their boarding up), three trestle posts
+# snapped and standing (AJ28APT THEN, AJ28APN NOW), one lying aslant. All clear of the tests' walks (map28hilltest.zs
+# MODE 7: the company's places, the banks' runs at x 76 and 300, the run across at y 2496; map28test.zs MODE 3's walk
+# along y 2490..2496); (160, 2496) and the parapets at y 2496 come to rest at -120 as before.
+WRECK_LENGTHS = [(2400, 2436, 10), (2456, 2536, 0), (2556, 2592, -5)]   # (y from, y to, user_rest): -110, -120, -125
+WRECK_GAPS = [(2436, 2456), (2536, 2556)]                               # down to the floor (-128)
+WRECK_JOISTS = [(124, 132), (188, 196)]                                 # snapped across each gap: -123
+WRECK_SCORCH = [(104, 2456, 140, 2480), (184, 2404, 216, 2424)]         # THEN where the charges at (100, 2464) and
+                                                                        # (220, 2408) sat
+WRECK_ROTTED = [(120, 2500, 128, 2528), (192, 2562, 200, 2588)]         # NOW: two boards rotted through
+SPLINTER = {THEN: "AJ28ASP", NOW: "AJ28ASQ"}
+POST_SIDE = {THEN: "AJ28APT", NOW: "AJ28APN"}
+POST_TOP = {THEN: "AJ28ARF", NOW: WRECK_FLAT}
+# beside it: (shape, user_rest, what): a parapet lying (8 high), a post standing (snapped), a post lying aslant
+WRECK_WEST = [((56, 2528, 80, 2588), 0, "rail"), ((84, 2572, 92, 2580), 44, "post")]
+WRECK_EAST = [((236, 2404, 260, 2468), 0, "rail"), ((228, 2524, 236, 2532), 48, "post"), ((228, 2580, 236, 2588), 36, "post"),
+              ([(252, 2540), (258, 2534), (304, 2580), (298, 2586)], 4, "post")]   # (its sides at 45 degrees)
+WRECK_OFF = -8                                                          # the gaps and the rotted boards: on the floor
+
+
+def _rest(rest, wreck=None):
+    r = dict(user_rest=rest) if rest else {}
+    return dict(r, user_wreck=wreck) if wreck else r
+
+
+def deck_pieces(when):
+    """The deck's features for ajarmap.shaped in DECK_BOX: standing as before (the deck at 0, the parapets at 40, their
+    outer faces the trestle); its pieces' rests and their looks once down."""
+    then = when == THEN
+    down = None if then else WRECK_FLAT
+    feats = []
+
+    def span(y1, y2, **k):
+        rest, wreck = k.pop("rest", 0), k.pop("wreck", None)
+        feats.append(((104, y1, 216, y2), dict(raw=_rest(rest, wreck), side=k.get("side", SPLINTER[when]))))
+        for x1, x2 in ((96, 104), (216, 224)):
+            feats.append(((x1, y1, x2, y2), dict(floor=40, side=TRESTLE[when], raw=_rest(rest, wreck))))
+
+    for y1, y2, rest in WRECK_LENGTHS:
+        span(y1, y2, rest=rest, wreck=down)
+    for y1, y2 in WRECK_GAPS:
+        span(y1, y2, rest=WRECK_OFF, wreck=H7.ROCKF)
+        for x1, x2 in WRECK_JOISTS:
+            feats.append(((x1, y1, x2, y2), dict(raw=_rest(-3, down or DECK_FLAT[when]), side=SPLINTER[when])))
+    for r in (WRECK_SCORCH if then else WRECK_ROTTED):
+        rest = [v for a, b, v in WRECK_LENGTHS if a <= r[1] and r[3] <= b][0]
+        feats.append((r, dict(raw=_rest(rest, "AJ28ASC") if then else _rest(WRECK_OFF, H7.ROCKF),
+                              side=SPLINTER[when])))
+    return feats
+
+
+def wreck_beside(when, west):
+    """The wreck's pieces beside the deck, features for the ravine's fit: flat in its floor until the deck lands."""
+    tag, flat = DECK[when], DECK_FLAT[when] if when == THEN else WRECK_FLAT
+    out = []
+    for shape, rest, what in (WRECK_WEST if west else WRECK_EAST):
+        top, side = (flat, TRESTLE[when]) if what == "rail" else (POST_TOP[when], POST_SIDE[when])
+        out.append((shape, dict(id=tag, side=side, raw=_rest(rest, top))))   # (rest over -120)
+    return out
+
+
+# NOW the east steps a worn path up the rock (the dressing, 2026-12-11; Vadim: "stacked blocks"): the same eight rises of
+# 16 eastward as EAST_STEPS, each step's edges ragged (points every 24 at most, x or y off by up to 6), the treads earth
+# worn into the grass (AJ28AEP), worn rock (AJ28ARK, no courses) on the risers; north of them the ravine's floor and
+# boulders lying at the path's side (bodies: BOULDERS, the same rock all over), weeds round their feet (AJ28AWR). Laid by hand in STEPS_BOX
+# (east_steps_now()): the ravine's floor there is a hole in its fit. The way up as wide as before or wider (64 at
+# least: each tread from the bank's wall at y 2400 to its north edge, never south of EAST_STEPS's)
+STEPS_BOX = (512, 2400, 800, 2520)
+STEP_YS = (2400, 2424, 2448, 2464, 2472, 2480, 2488, 2496, 2504, 2512, 2520)     # the risers' points (along y)
+_JAG = (0, 4, -3, 5, -5, 2, -2, 6, -4, 3, -6, 1)
+STEP_PATH, STEP_WEEDS, BOULDER_TOP, STEP_ROCK = "AJ28AEP", "AJ28AWR", "AJ28ARK", "AJ28ARK"
+# the boulders against the far wall (y 2592), 48 clear of the steps' north edges (2512 at most) and of each other or
+# less than 32 apart, so that no pocket is left that a body 32 wide gets into and one 48 wide does not (mapcheck's SLOT); their
+# corners cut at 45 degrees, so that the ravine's grid meets them at whole units
+BOULDERS = [(ajarmap.octagon(520, 2564, 560, 2592, 10), 18), (ajarmap.octagon(584, 2560, 632, 2592, 12), 28),
+            (ajarmap.octagon(680, 2560, 744, 2592, 14), 44), (ajarmap.octagon(752, 2566, 800, 2592, 9), 24)]
+
+
+def weeds(poly):
+    """The weeds round a boulder's foot: its box 12 wider each way (to the far wall, kept north of STEPS_BOX and in
+    the ravine; square, so that no slant of it crosses a boulder's off the whole units)."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    return (max(min(xs) - 12, 224), max(min(ys) - 12, STEPS_BOX[3]), min(max(xs) + 12, 800), 2592)
+
+
+def east_steps_now(tmp, rav):
+    """NOW's east steps in STEPS_BOX: the risers B0..B8 (B8 the east wall, straight), each a ragged line north along
+    STEP_YS; step k between B(k) and B(k+1), south of its ragged north edge, from its y2 (EAST_STEPS's) on B(k) to a
+    point on B(k+1) no further south, by two points between (nominally 12 and 22 into the column: B's points stray 6
+    at most); north of it the ravine's floor. West of B0 the floor to the box's edge."""
+    x0, y0, x1, y1 = STEPS_BOX
+    jag = iter(_JAG * 20)
+    B = [[(544 + 32 * k + (0 if k == 8 else next(jag)), y) for y in STEP_YS] for k in range(9)]
+    floor = dict(rav)
+    tmp.sector([(x0, y0)] + B[0] + [(x0, y1)], **floor)
+    for k, (r, f) in enumerate(EAST_STEPS):
+        y2 = r[3]
+        jw = STEP_YS.index(y2)                                   # its north edge: from y2 on B(k)
+        je = jw + (k % 3 != 2)                                   # ... to y2 or the next point on B(k + 1)
+        ya, yb = B[k][jw][1], B[k + 1][je][1]
+        x = 544 + 32 * k
+        mid = [(x + 12, max(y2, round(ya + (yb - ya) * 0.4) + (5 if k % 2 else -3))),
+               (x + 22, max(y2, round(ya + (yb - ya) * 0.7) + (-4 if k % 2 else 6)))]
+        north = [B[k][jw]] + mid + [B[k + 1][je]]
+        tmp.sector(B[k][:jw + 1] + mid + B[k + 1][je::-1], **dict(rav, floor=f, ftex=STEP_PATH, side=STEP_ROCK))
+        tmp.sector(north + B[k + 1][je + 1:] + B[k][jw + 1:][::-1], **floor)
+
+
+# THEN the ravine's two walls (the dressing, 2026-12-11; Vadim: the far wall near black from the south bank): a strip of
+# the floor along each bank lit in soft steps (dress28.glow: the brightest of it and a lamp's pool), so that the banks'
+# faces (the lines' lowers, lit by the ravine's side) read from the other bank; and a lamp by the path at the longest
+# dark stretch (LAMPS_THEN's last, the ravine's west half by the far bank)
+BANK_GLOW = [(16, 172), (40, 160), (64, 148), (88, 136)]   # (out from the bank's face, light): the ravine's base is
+                                                            # 124 (at 144 by the walls they were still black in a view)
+
+
+def banks_glow(when):
+    if when != THEN:
+        return []
+    x1, y1, x2, y2 = RAVINE
+    feats = []
+    for d, light in reversed(BANK_GLOW):
+        feats += dress28.glow(None, [((x1, y2 - d, x2, y2), light), ((x1, y1, x2, y1 + d), light)])
+    return feats
+
+
 def piece(when):
     """The hill at one time, at NOW's coordinates, in a map of its own."""
     then = when == THEN
@@ -400,24 +613,31 @@ def piece(when):
         steps = [(r, dict(floor=f, ftex=H7.PAVE, side=H7.STONE)) for r, f in WEST_STEPS]
         # (no SHELF, MAP07's sky down to 48 along the bank's foot: the bank's top is open ground under the sky at 512,
         # far_bank(); the porch's roof is a 3D floor, PORCH_SLAB, as the cave's and the door's leaf: slabs())
-        H7.fit((-992, 2400, 96, 2592), steps + [(CAVE_PORCH, dict(id=PORCH_SLAB[when]))], above="AJ7XR",
-               **rav)
+        first = len(tmp.sectors)
+        H7.fit((-992, 2400, 96, 2592), steps + [(CAVE_PORCH, dict(id=PORCH_SLAB[when]))] + banks_glow(when)
+               + wreck_beside(when, west=True), above="AJ7XR", **rav)
         east = [(POOL, dict(ftex="AJWATER"))]
         if then:
             east += [(STREAM, dict(floor=STREAM_F, ftex="AJWATER", id=STREAM_TAG))]
-        else:
-            east += [(r, dict(floor=f, ftex=H7.ROCKF, side="AJ7XR")) for r, f in EAST_STEPS]
-        H7.fit((224, 2400, 800, 2592), east, above="AJ7XR", **rav)
+        else:                                                          # NOW: the worn path up (east_steps_now())
+            east += [(weeds(poly), dict(ftex=STEP_WEEDS)) for poly, _ in BOULDERS]
+            east += [(poly, dict(floor=PIT + h, ftex=BOULDER_TOP, side=STEP_ROCK)) for poly, h in BOULDERS]
+            east.append((STEPS_BOX, dict(d_hole=1)))
+        H7.fit((224, 2400, 800, 2592), east + banks_glow(when) + wreck_beside(when, west=False), above="AJ7XR",
+               **rav)
+        dress28.lit(tmp, first)
+        if not then:
+            for i in range(len(tmp.sectors) - 1, first - 1, -1):
+                if tmp.sectors[i].get("d_hole"):
+                    del tmp.sectors[i], tmp.polys[i]
+            east_steps_now(tmp, rav)
         for (y1, y2), tex in PORTAL.items() if then else ():       # the portal's jambs (and MAP07's rock over them)
             tmp.line((800, y1), (800, y2), mid=tex, exact=True)
         # the deck (the night lab's, turned): planks, parapets; NightDeck moves them
+        # (the dressing, 2026-12-11: in pieces that come to rest at heights of their own, deck_pieces())
         tag = DECK[when]
-        d = dict(ctex="F_SKY1", ceil=512, id=tag, raw=dict(user_wreck=WRECK_FLAT) if not then else {},
-                 light=L["ravine"] + (32 if then else 16))
-        tmp.sector(rect(104, 2400, 216, 2592), floor=0, ftex=DECK_FLAT[when], wall=RAIL_WALL[when], **d)
-        for x1, x2 in ((96, 104), (216, 224)):
-            tmp.sector(rect(x1, 2400, x2, 2592), floor=40, ftex=DECK_FLAT[when], wall=RAIL_WALL[when],
-                       side=TRESTLE[when], **d)
+        d = dict(ctex="F_SKY1", ceil=512, id=tag, light=L["ravine"] + (32 if then else 16))
+        ajarmap.shaped(tmp, DECK_BOX, deck_pieces(when), floor=0, ftex=DECK_FLAT[when], wall=RAIL_WALL[when], **d)
         # the cave: its door (a bolt of both times, Map28Bolt), the two rooms; THEN the porters' store. Over all of
         # them the bank's top is open ground under the sky (far_bank()): the door's sector and the cave's are open to
         # the sky at 512 and roofed by 3D floors (slabs()): the leaf (LEAF, its control sector moved by the bolt), the
@@ -733,7 +953,7 @@ def cellar(tmp, when, L):
         tmp.line(*HOIST_BUTTON, special=130, args=(HOIST_TID,), playeruse=True, repeatspecial=True, mid="AJ28HCL",
                  exact=True)
         tmp.line(*NOTICE, mid="AJ28HNS", exact=True)
-        tmp.line((792, 3016), (880, 3016), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True)  # the grille
+        tmp.line((792, 3016), (880, 3016), mid=GRILLE, midboth=True, blocking=True, dontpegbottom=True)  # the grille
         for x1, x2 in ((1056, 1088), (1088, 1152)):                     # the gate across the road, the channel too
             tmp.cut((x1, GATE_Y), (x2, GATE_Y))
             tmp.line((x1, GATE_Y), (x2, GATE_Y), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True,
@@ -756,33 +976,215 @@ def cellar(tmp, when, L):
         tmp.line(p, q, dontdraw=True)
     # the shaft round the car
     for box in WELL:
+        if then and box == WELL[2]:                                     # THEN its lamp over the car (the dressing)
+            bx1, by1, bx2, by2 = box
+            lit = SHAFT_LAMP
+            for b in ((bx1, by1, bx2, lit[1]), (bx1, lit[3], bx2, by2)):
+                tmp.sector(rect(*b), floor=WELL_F, ceil=top, light=WELL_LIGHT[when], **rock)
+            tmp.sector(rect(*lit), floor=WELL_F, ceil=top, light=SHAFT_LAMP_LIGHT, **dict(rock, ctex="AJLITE"))
+            continue
         tmp.sector(rect(*box), floor=WELL_F, ceil=top, light=WELL_LIGHT[when], **rock)
     # under the sill, the way into the cellar
     tmp.sector(rect(*ACCESS), floor=CAR_HOME, ceil=SILL_UNDER, light=li["base"], **rock)
     tmp.line((880, 3104), (880, 3128), blocking=True)
     # the cellar, its racks and crates (bodies: their sides the lower textures, their tops flats)
-    rack = dict(side="AJ28HRK" if then else "AJ28HRN", ftex="AJTRIMF", floor=CAR_HOME + 72)
-    furniture = [(box, rack) for box in RACKS]
-    for k, (box, hgt) in enumerate(CRATES):
-        hgt = 24 if not then and k == 2 else hgt                        # NOW one has given way
-        furniture.append((box, dict(side="AJ28HKS" if then else "AJ28HKN", ftex="AJ28HKF", floor=CAR_HOME + hgt)))
-    lamps = [f for at in CELLAR_LAMPS[when] for f in lamp(CELLAR, at, li)]
-    ajarmap.fitted(tmp, CELLAR, lamps + furniture, floor=CAR_HOME, ceil=CAR_HOME + 144,
-                   light=li["base"], **rock)
+    if then:
+        rack = dict(side="AJ28HRK", ftex="AJTRIMF", floor=CAR_HOME + 72)
+        furniture = [(box, rack) for box in RACKS]
+        for box, hgt in CRATES:
+            furniture.append((box, dict(side="AJ28HKS", ftex="AJ28HKF", floor=CAR_HOME + hgt)))
+        lamps = [f for at in CELLAR_LAMPS[when] for f in lamp(CELLAR, at, li)]
+        ajarmap.fitted(tmp, CELLAR, lamps + furniture, floor=CAR_HOME, ceil=CAR_HOME + 144,
+                       light=li["base"], **rock)
+    else:
+        cellar_now(tmp, rock)
     if then:
         tmp.sector(rect(*CELLAR_FOOT), floor=CAR_HOME, ceil=CAR_HOME + 144, light=li["base"], **rock)
-        for (box, f), c in zip(RAMP_STEPS, (-112, -104, -88, -64, -48)):
+        for (box, f), c in zip(RAMP_STEPS, RAMP_CEILS):
             tmp.sector(rect(*box), floor=f, ceil=c, light=li["base"], **rock)
         tmp.sector(rect(*RAMP_HEAD), floor=CAR_TOP, ceil=top, light=li["base"], **rock)
         tmp.sector(rect(*RAMP_MOUTH), floor=CAR_TOP, ceil=top, light=li["base"], **rock)
     else:
         x1, y1, x2, y2 = NOW_CELLAR_EAST
         tmp.sector([(x1, y1), (x2, y1), BEAM[1], BEAM[0], BEAM[3], BEAM[2], (x2, y2), (x1, y2)], floor=CAR_HOME,
-                   ceil=CAR_HOME + 144, light=NOW_CELLAR_EAST_LIGHT, **rock)
+                   ceil=CAR_HOME + 144, light=NOW_CELLAR_EAST_LIGHT, **dict(rock, wall=DAMP))
         tmp.sector(BEAM, floor=CAR_HOME + 24, ceil=CAR_HOME + 144, light=NOW_CELLAR_EAST_LIGHT,
                    **dict(rock, ftex="AJTRIMF", side="AJ28HCQ"))
         for box, f in CHOKED:
             tmp.sector(rect(*box), floor=f, ceil=f + 96, light=li["base"], **rock)
+
+
+class PadCells:
+    """Stands in for the map in ajarmap.fitted(): the cells inside `pad` are kept (cells: [(poly, props)]) to be cut
+    into the heap's pieces, the rest go to the map."""
+    def __init__(self, m, pad):
+        self.m, self.pad, self.cells = m, pad, []
+
+    def sector(self, poly, **props):
+        x1, y1, x2, y2 = self.pad
+        if all(x1 <= x <= x2 and y1 <= y <= y2 for x, y in poly):
+            self.cells.append((poly, props))
+        else:
+            self.m.sector(poly, **props)
+
+
+def _area2(poly):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1]))
+
+
+def _halves(poly, a, b):
+    """The convex polygon `poly` cut by the line a-b: (its part left of a->b, its part right of it), exact."""
+    def s(p):
+        return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    left, right = [], []
+    for p, q in zip(poly, poly[1:] + poly[:1]):
+        sp, sq = s(p), s(q)
+        if sp >= 0:
+            left.append(p)
+        if sp <= 0:
+            right.append(p)
+        if sp * sq < 0:
+            t = Fraction(sp) / (sp - sq)
+            x = (p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]))
+            left.append(x)
+            right.append(x)
+    return left, right
+
+
+def _merged(pieces):
+    """Two pieces with the same props that share a whole edge made one, while the two together stay convex (the cuts
+    leave many slivers of plain floor within one cell)."""
+    pieces = [(p if _area2(p) > 0 else p[::-1], props) for p, props in pieces]     # all counter-clockwise
+    while True:
+        owner = {}
+        for k, (poly, _) in enumerate(pieces):
+            for a, b in zip(poly, poly[1:] + poly[:1]):
+                owner[(a, b)] = k
+        used, merged = set(), 0
+        for k in range(len(pieces)):
+            if k in used:
+                continue
+            poly, props = pieces[k]
+            for i, (a, b) in enumerate(zip(poly, poly[1:] + poly[:1])):
+                j = owner.get((b, a))
+                if j is None or j == k or j in used or pieces[j][1] != props:
+                    continue
+                other = pieces[j][0]
+                o, n = other.index(b), len(other)                       # other runs b -> a: its rest goes in a -> b
+                union = poly[:i + 1] + [other[(o + 2 + t) % n] for t in range(n - 2)] + poly[i + 1:]
+                if all(_turn(p, q, r) for p, q, r in zip(union, union[1:] + union[:1], union[2:] + union[:2])):
+                    pieces[k] = (union, props)
+                    pieces[j] = None
+                    used |= {j, k}
+                    merged += 1
+                    break
+        pieces = [p for p in pieces if p is not None]
+        if not merged:
+            return [(_straight(p), props) for p, props in pieces]
+
+
+def _turn(p, q, r):
+    """p -> q -> r turns left or runs straight on (not back)."""
+    cross = (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0])
+    return cross > 0 or cross == 0 and (q[0] - p[0]) * (r[0] - q[0]) + (q[1] - p[1]) * (r[1] - q[1]) > 0
+
+
+def _straight(poly):
+    """`poly` without the corners where it runs straight on (the merges leave them; any a neighbour needs is put back
+    by heap_pieces)."""
+    out = [q for p, q, r in zip(poly[-1:] + poly[:-1], poly, poly[1:] + poly[:1])
+           if (q[0] - p[0]) * (r[1] - q[1]) != (q[1] - p[1]) * (r[0] - q[0])]
+    return out
+
+
+def heap_pieces(cells):
+    """The cells of the heap's pad (rectangles with their props: the daylight's rings, the hole, the dead fittings)
+    cut along HEAP's outlines, each piece laid over what is under it: [(outline, props)]. Exact (fractions), so that
+    two pieces meet at the same points; every point where one piece's corner lies on another's edge is put into that
+    edge too, so that the builder (udmf) needs to find none on a slanting edge."""
+    pieces = [([(Fraction(x), Fraction(y)) for x, y in poly], props) for poly, props in cells]
+    for name, floor, face, weeds, outline in HEAP:
+        shape = [(Fraction(x), Fraction(y)) for x, y in outline]
+        if _area2(shape) < 0:
+            shape.reverse()                                             # counter-clockwise: inside left of each edge
+        edges = list(zip(shape, shape[1:] + shape[:1]))
+        lay = dict(floor=floor, side=HEAP_FACE[face], ftex="AJ28BHW" if weeds else "AJ28BHT")
+        out = []
+        for poly, props in pieces:
+            inside, rest = poly, []
+            for a, b in edges:
+                inside, outside = _halves(inside, a, b)
+                if _area2(outside) != 0:
+                    rest.append(outside)
+                if _area2(inside) == 0:
+                    break
+            if _area2(inside) == 0:
+                out.append((poly, props))                               # not under this piece: as it was
+            else:
+                out += [(r, props) for r in rest] + [(inside, dict(props, **lay))]
+        pieces = out
+    clean = []
+    for poly, props in pieces:
+        pts = []
+        for p in poly:
+            if not pts or p != pts[-1]:
+                pts.append(p)
+        if pts[0] == pts[-1]:
+            pts.pop()
+        clean.append((pts, props))
+    clean = _merged(clean)
+    cells = {}                                                        # the corners by squares of 16
+    for p in {p for poly, _ in clean for p in poly}:
+        cells.setdefault((int(p[0] // 16), int(p[1] // 16)), []).append(p)
+    done = []
+    for poly, props in clean:
+        full = []
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            full.append(a)
+            on = []
+            near = [v for i in range(int(min(a[0], b[0]) // 16), int(max(a[0], b[0]) // 16) + 1)
+                    for j in range(int(min(a[1], b[1]) // 16), int(max(a[1], b[1]) // 16) + 1)
+                    for v in cells.get((i, j), ())]
+            for v in near:
+                if v in (a, b) or not (min(a[0], b[0]) <= v[0] <= max(a[0], b[0])
+                                       and min(a[1], b[1]) <= v[1] <= max(a[1], b[1])):
+                    continue
+                if (b[0] - a[0]) * (v[1] - a[1]) == (b[1] - a[1]) * (v[0] - a[0]):
+                    on.append(v)
+            on.sort(key=lambda v: abs(v[0] - a[0]) + abs(v[1] - a[1]))
+            full += on
+        done.append(([tuple(int(c) if c.denominator == 1 else float(c) for c in p) for p in full], props))
+    return done
+
+
+def cellar_now(tmp, rock):
+    """The goods cellar NOW (the dressing, 2026-12-11): see HOLE, HEAP, DAY_RINGS, WATER, TOPPLED, NOW_CRATES, DAMP.
+    Every body where THEN's stands (the racks, the crates, the fittings); the heap and the toppled rack clear of the
+    walks (the fall's foot x 912..1000, the access x 880..944) and of the company's places."""
+    x1, y1, x2, y2 = CELLAR
+    hx1, hy1, hx2, hy2 = HOLE
+    feats = [((max(x1, hx1 - d), max(y1, hy1 - d), min(x2, hx2 + d), min(y2, hy2 + d)), dict(light=li))
+             for li, d in reversed(DAY_RINGS)]
+    feats.append(((880, y1, x2, y2), dict(light=NOW_EAST)))
+    feats += [(box, dict(ftex="AJ28BWA")) for box in WATER]
+    for k, box in enumerate(RACKS):
+        if k != TOPPLED[1]:
+            feats.append((box, dict(side="AJ28HRN", ftex="AJTRIMF", floor=CAR_HOME + 72)))
+    feats.append((TOPPLED[0], dict(side="AJ28BRL", ftex="AJ28BRT", floor=CAR_HOME + 16)))
+    for (box, _), hgt in zip(CRATES, NOW_CRATES):
+        feats.append((box, dict(side="AJ28BKH", ftex="AJ28BKT", floor=CAR_HOME + hgt)))
+    feats.append((HEAP_PAD, {}))
+    feats.append((HOLE, dict(ceil=FALL_SKY, ctex="F_SKY1", light=HOLE_LIGHT)))
+    for x, y in CELLAR_LAMPS[THEN]:                                     # THEN's fittings, dead
+        feats.append(((x - 16, y - 16, x + 16, y + 16), dict(ctex="AJ28BLD")))
+    pad = PadCells(tmp, HEAP_PAD)
+    ajarmap.fitted(pad, CELLAR, feats, floor=CAR_HOME, ceil=CAR_HOME + 144, light=NOW_BASE, **dict(rock, wall=DAMP))
+    for poly, props in heap_pieces(pad.cells):
+        tmp.sector(poly, **props)
+    for a, b in (((hx1, hy1), (hx2, hy1)), ((hx2, hy1), (hx2, hy2)), ((hx2, hy2), (hx1, hy2)), ((hx1, hy2), (hx1, hy1))):
+        tmp.line(a, b, upper="AJ28BEH")
+    for a, b in (((hx1, hy1), (hx2, hy1)), ((hx2, hy2), (hx1, hy2))):     # the roots from the long edges
+        tmp.line(a, b, mid="AJ28BRO", midboth=True)
 
 
 def bay(c):
@@ -825,11 +1227,12 @@ def build(m, t):
     # its cage: barred sides onto the shaft (see-through, blocking), and the landing's shaft gate over its mouth
     (x1, y1, x2, y2) = CAR_BOX
     for a, b in (((x1, y1), (x2, y1)), ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2))):
-        t.line(a, b, blocking=True, midboth=True, then=dict(mid="AJ28HCB"), now=dict(mid="AJ28HCR"))
+        t.line(a, b, blocking=True, midboth=True, then=dict(mid="AJ28HCB", upper="AJ28BCU"),
+               now=dict(mid="AJ28HCR", upper="AJ28BCV"))
     t.line(*CAR_MOUTH, dontpegtop=True, then=dict(upper="AJ28HLG"), now=dict(upper="AJ28HLN"))
     for sec, poly in zip(m.sectors, m.polys):         # the car lit as its shaft (its stub was ajarmap's dark 96)
         if sec["id"] == CAR_TAG:
-            sec["light"] = WELL_LIGHT[THEN if min(q[1] for q in poly) > 3104 + 2048 else NOW]
+            sec["light"] = CAR_LIGHT[THEN if min(q[1] for q in poly) > 3104 + 2048 else NOW]
     t.then.thing(992, 3112, HOIST_T, id=HOIST_TID, args=(CAR_TAG, CAR_TOP, CAR_HOME, DWELL, HOIST_SPEED))
     th, now = t.then, t.now
     # the stop THEN: the clock, its winder and switch, PORTERS' line (night.zs; map_night.py's mouth() and clock())

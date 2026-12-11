@@ -1,0 +1,104 @@
+"""MAP28's dressing of parts 1 to 3 (PLAN.md, "MAP28: the dressing of parts 1 to 3 (built 2026-12-11)"): the helpers
+the generators share (tools/map_return.py, map_return_hill.py, map_return_depot.py, and MAP22's corner in
+tools/map_dayreturn.py). The pictures are tools/gfx_return_dress.py's (AJ28A...).
+
+Light by lamps, in steps (glow()): a lamp's pool is a set of rings, each a feature for ajarmap.shaped carrying a note of
+its own (d_g<n>), and once the room is laid every piece takes the brightest of the rings over it (lit()), so that two
+pools that overlap never cut each other. The steps are small (at most 12), so that no band shows on a wall.
+
+The door rest as a body (rest_features(), rest_controls()): MAP28's door rests (night.zs NightStand: the 13th's and the
+15th's in the wing's corridor, the yard's THEN) and MAP22's corner under the fitters' tag were a rail and trestles drawn
+on one flat card (AJNSTR, the night lab's) or three wall sprites (town.zs Map22Stand, gone). Now: two trestles of four
+legs each (sectors, solid to the rail's top), a rail on the front legs and a head and a stretcher between each trestle's
+legs (3D floors, Sector_Set3dFloor, solid: their control sectors off the map), drawn timber (AJ28ALG legs, AJ28ART the
+rail's face, AJ28ARF its top and the legs' ends). It stands behind the rail's line a-b (the stand's USE line in MAP28,
+unchanged), in the `depth` behind it; the strip of 2 next to the line is open, so that nothing of it is in that line's
+two sectors. A door leans against the rail where it leaned against the card, its place and facing unchanged.
+"""
+
+# --- light in steps ---------------------------------------------------------------------------------------------------
+_glows = [0]
+
+
+def glow(spot, rings, box=None):
+    """Features: the rings of one lamp at `spot`, each (half-size, light), the light absolute; clipped to `box`. A
+    ring is a square (half-size an int) or a rectangle given as (x1, y1, x2, y2) about nothing (absolute)."""
+    _glows[0] += 1
+    key = f"d_g{_glows[0]}"
+    out = []
+    for r, light in rings:
+        if isinstance(r, tuple):
+            x1, y1, x2, y2 = r
+        else:
+            x1, y1, x2, y2 = spot[0] - r, spot[1] - r, spot[0] + r, spot[1] + r
+        if box:
+            x1, y1, x2, y2 = max(x1, box[0]), max(y1, box[1]), min(x2, box[2]), min(y2, box[3])
+        if x1 < x2 and y1 < y2:
+            out.append(((x1, y1, x2, y2), {key: light}))
+    return out
+
+
+def lit(m, first, floor_light=None):
+    """Every sector made since `first`: its light the brightest of its notes d_g<n> (and its own); `floor_light`, if
+    given, is the least light any of them keeps."""
+    for s in m.sectors[first:]:
+        vals = [v for k, v in s.items() if k.startswith("d_g") and isinstance(v, int)]
+        if vals:
+            s["light"] = max([s["light"]] + vals)
+        if floor_light is not None:
+            s["light"] = max(s["light"], floor_light)
+
+
+def rings(base, steps, size, step=12):
+    """`steps` rings about a lamp, the outermost `size` half-wide, each 12 brighter and 16 narrower inward (as given)."""
+    return [(size - 16 * k, base + step * (k + 1)) for k in range(steps)]
+
+
+# --- the door rest ----------------------------------------------------------------------------------------------------
+REST_RAIL = (52, 60)            # the rail and the trestles' heads: over the floor (under it 52: nobody walks under)
+REST_STRETCHER = (22, 28)       # the stretchers between each trestle's legs
+REST_LEG = 60                   # the legs, solid from the floor to the rail's top
+LEG_SIDE, RAIL_FACE, STRETCHER_FACE, WOOD_END = "AJ28ALG", "AJ28ART", "AJ28ARS", "AJ28ARF"
+
+
+def rest_features(a, b, depth, floor, tags, front=2):
+    """The rest's body behind the rail line a-b (along x, the body to its north, +y), `depth` deep (to the wall behind):
+    features for ajarmap.fitted / shaped in the same coordinates. `tags` (rail, stretcher): the sector tags of its 3D
+    floors (rest_controls). The front legs under the rail's ends, the back legs against the wall; between the trestles
+    behind the rail the floor as it was (shut in by the rail and the heads). `front`: the open strip before the rail
+    (2: the door leaning on the rail is where it leaned on the card; MAP22's 5, where a test stands close)."""
+    (x1, y0), (x2, yb) = a, b
+    assert y0 == yb and x2 - x1 >= 64 and depth >= front + 13, (a, b, depth)
+    rail, stretch = tags
+    D = depth
+    leg = dict(floor=floor + REST_LEG, side=LEG_SIDE, ftex=WOOD_END, id=0, raw={})
+    f, r = front, min(6, D - front - 8)                                        # the rail's front, its depth
+    feats = [((x1, y0 + f, x2, y0 + f + r), dict(id=rail))]                    # the rail, on the front legs
+    for u1, u2 in ((x1 + 1, x1 + 7), (x2 - 7, x2 - 1)):                         # each trestle: its head and stretcher
+        feats.append(((u1, y0 + f + r, u2, y0 + D - 6), dict(id=rail, raw=dict(moreids=str(stretch)))))
+        for v1, v2 in ((f, f + r), (D - 6, D)):                                 # ... its four legs
+            feats.append(((u1, y0 + v1, u2, y0 + v2), leg))
+    return feats
+
+
+def rest(c, a, b, depth, floor, tags, back=0, front=2, **room):
+    """The rest laid in its notch (x a..b, y from the rail line `depth` deep, and `back` more behind the back legs: a
+    strip of floor that keeps the wall behind in one piece, a picture on it whole) of copy c: the notch's room `room`
+    (ajarmap.shaped, the notch its box) with the body's features."""
+    import ajarmap
+    box = (a[0], a[1], b[0], a[1] + depth + back)
+    ajarmap.shaped(c, box, rest_features(a, b, depth, floor, tags, front), floor=floor, **room)
+
+
+def rest_controls(m, at, tags, light, floor):
+    """The rest's two 3D floors (a rest on `floor`): a control sector each, 64 square, at `at` and 96 north of it (in
+    the map's own coordinates), off the map (Sector_Set3dFloor(tag, solid, no light under, opaque) on its west line,
+    every line dontdraw). The rail's and the heads' faces AJ28ART (the control sector's walls), the stretchers'
+    AJ28ARS, top and bottom AJ28ARF."""
+    for k, (tag, (lo, hi), face) in enumerate(zip(tags, (REST_RAIL, REST_STRETCHER), (RAIL_FACE, STRETCHER_FACE))):
+        x, y = at[0], at[1] + 96 * k
+        m.sector([(x, y), (x + 64, y), (x + 64, y + 64), (x, y + 64)], floor=floor + lo, ceil=floor + hi, light=light,
+                 wall=face, ftex=WOOD_END, ctex=WOOD_END)
+        m.line((x, y), (x, y + 64), special=160, args=(tag, 1, 1, 255), dontdraw=True)
+        for p, q in (((x, y + 64), (x + 64, y + 64)), ((x + 64, y + 64), (x + 64, y)), ((x + 64, y), (x, y))):
+            m.line(p, q, dontdraw=True)

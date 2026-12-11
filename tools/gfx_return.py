@@ -115,6 +115,10 @@ def make(out):
     # --- end of stage 2 ---
     import gfx_return_depot                     # STAGE 3: the depot's clock faces, the FITTERS plate, shelves, the rack
     gfx_return_depot.make(out)
+    import gfx_return_dress                     # the dressing of parts 1 to 3 (2026-12-11): AJ28A...
+    gfx_return_dress.make(out)
+    import gfx_return_dressb                    # the dressing of the goods cellar and the exit (task map28-dress-b)
+    gfx_return_dressb.make(out)
 
 
 if __name__ == "__main__":
