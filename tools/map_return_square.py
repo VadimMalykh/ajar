@@ -289,6 +289,11 @@ def station_lamps(m, th, first, end):
                 if z[0] <= a and b <= z[2] and z[1] <= c and d <= z[3]:
                     light = max(light, li)
         return light
+    def on_edge(poly, p):
+        return any(min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
+                   and (b[0] - a[0]) * (p[1] - a[1]) == (b[1] - a[1]) * (p[0] - a[0])
+                   for a, b in zip(poly, poly[1:] + poly[:1]))
+    specials = [tuple(k) for k, v in m.lineprops.items() if len(k) == 2 and v.get("special")]
     split = {}                                             # {a sector cut: (its outline, where its new cells begin)}
     for i in range(first, end):
         poly, sec = m.polys[i], m.sectors[i]
@@ -296,8 +301,13 @@ def station_lamps(m, th, first, end):
         if not square or sec["id"] or sec["special"] or i in backs or sec["ceil"] <= sec["floor"] or sec.get("lift"):
             continue
         xs, ys = sorted({p[0] for p in poly}), sorted({p[1] for p in poly})
-        cx = sorted(set(xs) | {v for b in edges for v in (b[0], b[2]) if xs[0] < v < xs[-1]})
-        cy = sorted(set(ys) | {v for b in edges for v in (b[1], b[3]) if ys[0] < v < ys[-1]})
+        own = [(p, q) for p, q in specials if on_edge(poly, p) and on_edge(poly, q)]    # (no cut across a line
+        bar_x = [(min(p[0], q[0]), max(p[0], q[0])) for p, q in own if p[1] == q[1]]      # with a special: frame
+        bar_y = [(min(p[1], q[1]), max(p[1], q[1])) for p, q in own if p[0] == q[0]]      # 131's mouth, a door)
+        cx = sorted(set(xs) | {v for b in edges for v in (b[0], b[2]) if xs[0] < v < xs[-1]
+                               and not any(lo < v < hi for lo, hi in bar_x)})
+        cy = sorted(set(ys) | {v for b in edges for v in (b[1], b[3]) if ys[0] < v < ys[-1]
+                               and not any(lo < v < hi for lo, hi in bar_y)})
         if not any(z[0] < xs[-1] and xs[0] < z[2] and z[1] < ys[-1] and ys[0] < z[3] for z, _ in lit):
             continue                                       # (nothing lit reaches it)
         rows = []                                          # (the sector cut into the grid's cells, each row's runs of
@@ -336,10 +346,6 @@ def station_lamps(m, th, first, end):
     # last) meets it: frame 131's mouth (special 130) and the waiting room's door (12) did so. Each such line is given
     # back= its other sector, so that it faces the station's floor as before. (The excerpt's lines may carry a back=
     # that is MAP05's number of the door, not this map's: the waiting room's door, back=99; it is put right too.)
-    def on_edge(poly, p):
-        return any(min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
-                   and (b[0] - a[0]) * (p[1] - a[1]) == (b[1] - a[1]) * (p[0] - a[0])
-                   for a, b in zip(poly, poly[1:] + poly[:1]))
     cells = {j for i, (_, c0) in split.items() for j in range(c0, len(m.sectors))} | set(split)
     for key, val in m.lineprops.items():
         if len(key) != 2:
@@ -348,7 +354,7 @@ def station_lamps(m, th, first, end):
         for i, (outline, _) in split.items():
             if not (on_edge(outline, p) and on_edge(outline, q)):
                 continue
-            others = [j for j in range(first, end) if j not in cells and on_edge(m.polys[j], p)
+            others = [j for j in range(len(m.sectors)) if j not in cells and on_edge(m.polys[j], p)
                       and on_edge(m.polys[j], q)]
             assert len(others) <= 1, (key, others)
             if others and others[0] > i and val.get("back") not in [others[0]]:
