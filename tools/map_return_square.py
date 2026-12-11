@@ -236,9 +236,10 @@ OFFICE_STRIPS = ((528, -288, 656, -128), (656, -288, 776, -128), (776, -288, 816
 DESK_PEDESTAL, DESK_KNEE, DESK_END = (680, -156, 706, -128), (706, -156, 758, -128), (758, -156, 762, -128)
 DESK_TOP = 31
 LEDGER = (716, -148, 748, -130)
-LAMP_AT = (693, -144)                   # (16 off the wall: mapcheck's reach)
+LAMP_AT = (693, -146)                   # (18 off the wall: mapcheck's reach is 16)
 DESK_POOL = [((672, -200, 776, -128), 196), ((680, -172, 764, -128), 208)]
-CHAIR = (718, -174, 742, -150)          # its back to the south (the clerk faces the desk), its front under the desk
+CHAIR = (718, -184, 742, -158)          # its back to the south (the clerk faces the desk), its back's posts south of
+#                                         -176: a 48 wide body stands in the knee hole before it (mapcheck)
 CABINET = (658, -150, 680, -128)
 RADIATOR = (528, -212, 540, -180)
 KEYS = (528, -212, 532, -180)
@@ -259,9 +260,9 @@ DESK_LAMP_T = 20660
 STATION_LIT = [((0, 0, 512, 1040), 122), ((512, 256, 1984, 512), 128), ((512, 512, 1984, 1024), 128),
                ((528, 1024, 1728, 1280), 128)]          # (MAP05's box, its light: the concourse's 110 + 12, the rest's 120 + 8)
 STATION_POOL = [(128, 160), (140, 120), (152, 80), (164, 40)]           # (light, reach round the lamp)
-STATION_POOL_LAMPS = [STATION_LAMP_AT, (24, 152), (488, 152), (600, 290), (1000, 290), (1400, 290), (1900, 290), (560, 1250),
+STATION_POOL_LAMPS = [STATION_LAMP_AT, (24, 152), (488, 152), (600, 290), (1056, 290), (1400, 290), (1900, 290), (560, 1250),
                       (1000, 1250), (1400, 1250)]
-STATION_NEW_LAMPS = [(1000, 290), (1400, 290), (1000, 1250), (1400, 1250)]     # on the platforms' backs, by the walls
+STATION_NEW_LAMPS = [(1056, 290), (1400, 290), (1000, 1250), (1400, 1250)]     # on the platforms' backs, by the walls
 
 
 def station_lamps(m, th, first, end):
@@ -400,9 +401,11 @@ def office_furniture(m, th, office):
     feats[1] += [(AB(DESK_KNEE), ids(DESK_TAG)), (AB(LEDGER), ids(LEDGER_TAG))]
     feats[1] += [(AB(CHAIR), ids(SEAT_TAG)),
                  (AB((cx1 + 3, cy1, cx2 - 3, cy1 + 3)), ids(SEAT_TAG, BACK_TAG)),                 # between the posts
-                 (AB((cx1, DESK_KNEE[1], cx2, cy2)), ids(DESK_TAG, SEAT_TAG))]       # (the seat's front under the desk)
+                 ] + ([(AB((cx1, DESK_KNEE[1], cx2, cy2)), ids(DESK_TAG, SEAT_TAG))]   # (the seat's front under the desk)
+                      if cy2 > DESK_KNEE[1] else [])
     feats[1] += [(AB(b), dict(floor=L + h, side="AJ28BCW", ftex="AJ28BST",
-                              **(ids(DESK_TAG, SEAT_TAG) if h == 16 else {}))) for b, h in legs]
+                              **((ids(DESK_TAG, SEAT_TAG) if b[3] > DESK_KNEE[1] else ids(SEAT_TAG)) if h == 16
+                                 else {}))) for b, h in legs]
     feats[0] += [(AB(RADIATOR), dict(floor=L + 36, side="AJ28BRA", ftex="AJ28BRB")),
                  (AB(KEYS), dict(floor=L + 36, side="AJ28BRA", ftex="AJ28BRB", **ids(KEYS_TAG))),
                  (AB(COAT), ids(COAT_TAG))]
