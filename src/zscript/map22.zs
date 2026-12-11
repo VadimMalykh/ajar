@@ -427,7 +427,7 @@ class DayReturnTest : EventHandler
 			oldAtFirstTic = OldDoors();
 			Check("nobodyThenInPeace", MonstersThen() == 0, String.Format("%d alive then", MonstersThen()));
 			Info(String.Format("pick-ups lying then at the start: %d", ItemsThen()));
-			if (mode != 2)
+			if (mode != 2 && mode != 14)                      // (14: the turn's companies come to the gate)
 			{
 				let mi = ThinkerIterator.Create("Actor");
 				Actor a;
@@ -1457,7 +1457,7 @@ class DayReturnTest : EventHandler
 		V14(mo, then, "from the square's middle toward the gate", 0, -330, 289);
 		V14(mo, then, "close to the gate, looking up through it", 112, -600, 270, -30);
 		V14(mo, then, "the gate close, straight on", 112, -540, 270, -6);
-		V14(mo, then, "at a slant from before the shelter", 420, -260, 231);
+		V14(mo, then, "at a slant from the shelter's west end", 232, -180, 254);
 		V14(mo, then, "from the west, by the museum's door", -470, -470, 343);
 		V14(mo, then, "from door 4 of the bus", 64, -24, 274);
 		V14(mo, then, "from the east pocket past the bus's end", 520, 60, 240);
@@ -1465,8 +1465,8 @@ class DayReturnTest : EventHandler
 		V14(mo, then, "from the lane's east end", 600, 320, 243);
 		V14(mo, then, "from the lane's west end", -600, 320, 306);
 		V14(mo, then, "the bus's south face, its route plates", 0, -150, 90);
-		V14(mo, then, "the bus's north face, its route plates", 0, 600, 270);
-		V14(mo, then, "the shelter's timetable", 480, -300, 90);
+		V14(mo, then, "the bus's north face, its route plates", 0, 330, 270);
+		V14(mo, then, "the shelter's timetable", 480, -90, 270);
 	}
 	// a walk at the gate from 80 before it, facing `ang`, at x: held at the gate's line
 	void HoldAt(Actor mo, bool then, double x, double ang, string what)
@@ -1520,7 +1520,7 @@ class DayReturnTest : EventHandler
 		// the turn: the clocked door from the fitters' corner into 124
 		if (S()) Put(mo, 200, OFF + 960, 0);
 		if (S()) Use(mo, 0);
-		if (S()) { Check("tookClockedForTheTurn", h.carried == clocked, h.said); Next(); }
+		if (S()) { Check("tookClockedForTheTurn", h.carried == clocked, h.said); h.keepAmbushers = true; Next(); }   // they stay and come, as in play
 		if (S()) Put(mo, 64, OFF - 120, 90);
 		if (S()) Go(mo, 64, OFF - 28);
 		if (S()) Use(mo, 90);
