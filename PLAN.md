@@ -172,6 +172,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     each is met or used before the last maps", at the end): MAP10 first, then MAP18; MAP17 stays a third candidate,
     not owed. Each still wants its design to him first (in which frame the cut is the player's choice, and what in
     the level's own puzzle then needs it). Nothing designed, nothing built.
+  - **Looked at 2026-12-11, and the two maps are put back to him** ("The blank door used: MAP10 and MAP18 looked
+    at, and where it fits better", at the end): in MAP10 every colour door already does what a blank would (the
+    solver: still solved without one when the exits are made door-tight, and 34,964 stuck states), in MAP18 RED's
+    far side in the lift's car makes every place near. Claude's pick instead: MAP17 (the crate arrives where he
+    cut the blank), then MAP20 (a pipe of his own laying). **Waits for his choice**; nothing designed further.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -54370,6 +54375,76 @@ through on the eve); that nothing of MAP27 changes; the corridor's length walked
    door's own), or the key alone in the second closet and a find in the first.
 3. Key 3 on the safe room's door (Claude's pick), or on the cashier's.
 4. YELLOW and PINK.
+
+## The blank door used: MAP10 and MAP18 looked at, and where it fits better (2026-12-11, Claude on Fable; for Vadim to choose, nothing built)
+
+The third of the three doors of "The Trio, the Flip and the blank door" (above): the blank door "as part of a
+puzzle" in a couple of later maps, agreed as MAP10 and then MAP18, each with its design to him first. This is what
+the design work found. **Claude's, nothing agreed; it asks him to change the two maps.**
+
+### What a blank can and cannot do (from the rule as built)
+
+1. **Every cut is made standing at the frame with the blank in hand.** So a blank's line joins two places he has
+   walked to with it, never a place he could not reach.
+2. **A place sealed for doors (a squeeze) sends no door out**, and a blank found inside one never leaves it.
+3. **"For good" and "nothing can be lost" together** mean that no cut may lose: so wherever a blank is, either
+   every cut he can make still solves the level, or the frames that would lose refuse it.
+4. So a blank is *needed* only where something has to pass between two places of his choosing and no colour
+   door's far side is at either. For what he carries himself (a door, a key) a colour door nearly always does as
+   well: its far side is somewhere, and he walks on from there.
+
+### MAP10 "All Change": not needed as the level stands, and bending it costs more than it gives
+
+- The level's own puzzle is the two holes (the museum's cellar, the dome): a door comes out of one only through
+  another door hung in its frame. **Every colour door is such a ticket**, because the theatre and the depot both
+  let a carried door out onto the square. The kept proof's way out uses RED and YELLOW and never GREEN: there is
+  a spare ticket already.
+- Tried in the solver (2026-12-11, a throwaway variant): the depot's gate and the stage door made too small for a
+  door, so that only a line that ends at the stop (GREEN, or a blank cut at the bus's frame 2 or 7) brings a door
+  out of a hole. Result: **still solved without a blank** (12 door actions, by PINK and the night room's own
+  drop) and **34,964 stuck states** (whoever carries a door into the depot or the theatre). Not a way.
+- What a blank does do in MAP10, by the rule and not as a puzzle: cut at one of the bus's two empty frames and
+  hung in the other, it shuts both to the lodgers with one door. A nicety of the fight, not "part of a puzzle".
+- An added part of its own (a timed shutter beaten by a line cut before a drop) would be MAP08's fitting shop
+  again with a drop in it.
+
+### MAP18 "Time and Motion": every place is near already
+
+- The measure (from the generator, 2026-12-11): lever to the night room's shutter 9078 on foot (544 tics); the
+  longest clock, both Pairs in lanes 1 and 2, 625 tics. **RED alone makes the run in 142 tics** (hung in 119 by
+  the levers; its far side is the lift's car), GREEN in 209, ORANGE as a link in 192. The farthest place of the
+  whole building is 10,254 from the lever (the regulator store), 614 tics: inside the longest clock on foot.
+- So no run to anywhere needs a link of his own while RED hangs by the levers. A blank would be needed only at a
+  new shutter with a clock of its own band that takes both Pairs (lanes 2 and 3 joined: 317 tics) and a place
+  far from the lift and from GREEN's far side as well: a third shutter of the kind the level has two of (the
+  quick shutter's answer is already "a Pair as the link from 119"), and to be on the way out it would have to
+  hold BLUE, which changes the level's main line.
+
+### Where it fits: where something other than the player goes through the door
+
+A blank is an address of his own writing. That is worth most where the level already sends something through
+doors by itself:
+
+- **MAP17 "Made to Order"** (the candidate the plan kept third): a crate rides the belts and goes through
+  whatever door hangs at a belt's end, to that door's far side. With a blank the crate arrives where he cut it.
+  An order that no colour door can route (the same station twice, or a station's belt joined from a place of his
+  choosing) needs it, and the cut is a real choice among the belt ends. The dispatch's own word for it: an
+  address label. To design: which order, the frame it spends (a belt's end that is a far side for good), the
+  Pair's order still needing the Pair.
+- **MAP20 "High Water"**: water stands level through a hung door. A blank is a pipe of his own laying between
+  two basins. The Pair already is one, and the way out takes both its leaves, so a blank is the pipe that is
+  left when the Pair is hung in the night room. To design: which basin, and the measure's four facts with one
+  more door.
+- MAP18 as an extra only (a third shutter with a prize, not on the way out), if he wants it there all the same.
+
+### His to choose
+
+1. **MAP17 first** (Claude's pick), then MAP20; or
+2. MAP10 and MAP18 as agreed, each by an added part (MAP10: a timed shutter and a drop; MAP18: a third shutter
+   with a prize); or
+3. one of each.
+
+Each then gets its design to him with a model run, as before.
 
 ## MAP29 "Second Fix": the second version as designed (2026-12-10, Claude on Fable; told to Vadim in short, not read by him; the lab being built)
 
