@@ -1507,7 +1507,7 @@ MOUTH20 = (1652, 1060)                   # the middle of the cistern's mouth (id
 # chaingunner at the walk's far end (its north tip); each facing the mouth
 RESIDENTS20 = (
     (IMP_W, 1580, 1424), (IMP_W, 1700, 1504), (IMP_W, 2000, 1560),
-    (SPECTRE_W, 1660, 1760), (SPECTRE_W, 2232, 1520),
+    (SPECTRE_W, 1500, 1700), (SPECTRE_W, 2232, 1520),          # (clear of the way across the pool to door 140)
     (CHAINGUNNER_W, 1952, 1688),
 )
 # the ambush on GREEN first taken (cause 10 + GREEN), after the level's own (four imps and two hell knights in the pump
