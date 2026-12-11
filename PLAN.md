@@ -54908,3 +54908,9 @@ cleared by the bot at 79.8, 68.6 and 65.6 s (the last to die a chaingunner at th
 10 s and the door left open: 210.9 s, 2956 on him (the test's player cannot die): the losing fight it is meant to
 be; MODE 7 21, 0; MODE 8 11, 0; MODE 9 3, 0; MODE 10 2, 0; MODE 3 15, 0; BOOTH MODE 3 14, 0; MODE 4 (41) 35.8 s;
 MODE 6 1, 0; UTURN MODE 1 23, 0; FITTER MODE 7 24, 0; BLANK MODE 1 21, 0. No script errors in any.
+
+**The turn's round** (2026-12-11, `wt.sh pack` at d86f7e4: main's MAP29 second play and MAP34's grace after START
+merged in, no code of this task changed; the build's lines MAP11 10 door actions, 122867 states, 0 stuck; MAP13 23,
+1090138; MAP29 11, 125902). MAP11 MODE 1 7, 0 to `levelExited` (the hall clear at 48.5 s); MODE 7 21, 0; MODE 4
+plasma 69.4 s, 41 kills, 0 on him; BOOTH MODE 3 14, 0; RIG MODE 10 5 lines at 1, none at 0; MAP29 MODE 1 53, 0 to
+`levelExited`. No script errors.
