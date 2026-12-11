@@ -890,8 +890,11 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   - ~~**A: the old bus NOW a flat face with folded ends**~~ **Built 2026-12-11** (`map29-play3`): free-standing, as
     every other bus. **Not seen by him.** His to judge: the company now may walk round behind the old bus before it
     comes through door 4 (one of nineteen stood there 24 s in one run of three; all came through in the tests' times).
-  - **A: "still not fixed - sky overlaps the buildings"**: being built (task `map29-sky`: houses over the square's
-    south, east and west sides THEN; Claude's design, not seen by him).
+  - ~~**A: "still not fixed - sky overlaps the buildings"**~~ **Built 2026-12-11** (task `map29-sky`): houses of the
+    street's height over the square's south, east and west sides THEN, the lane behind bus 10 fenced off, the pockets
+    narrower. **Claude's design, not seen by him: his to overrule** (it changes the square's look THEN; MAP28's and
+    MAP22's squares and NOW's square here keep their low walls). Weak: at night the lamps' pools make steps of light
+    on the houses' fronts, as on the street's.
 - Whatever his first play finds.
 
 ### MAP31 "This Is Where We Came In"
@@ -56155,9 +56158,72 @@ SLOTs), thingcheck 0, itemcheck 0. Every mode on the packed package, checks pass
 `map29Recovery` 54; 3 `map29Rules` 31; 11 `map29Done` 28; 14 `map29Company` 14; 15 `map29Run` 15; 17 `map29Seat` 17;
 22 `map29SeatKey` 14; 24 `map29Well` 12; 25 `map29Kiosk` 10; picture modes 27 and 29 to their end.
 
-### The sky over the square
+### The sky over the square: houses round three sides (task `map29-sky`, a worker on Opus; Claude's design)
 
-Task `map29-sky`: "MAP29: houses round the square" (when built).
+**What he saw** (his picture: THEN's square by day, from about (1950, 330) looking south-east): over the fence between
+x 2048 and 2400 the forecourt's east front, 512 high, as a slab with a vertical edge of sky on each side.
+
+**The cause.** The first mend ("MAP29: Vadim's second play") raised the square's open ground to a sky at 512 and laid
+closing strips (8 deep, sky at 144) along every wall of it, so that the walls still end at 144. A lower sky is drawn
+over whatever stands behind it: so the fence's stretch that has the forecourt behind it became a window onto the
+street's fronts, and the strips to both sides of it put sky where the street's corner houses would stand. **A front
+that is seen must have its building**: every tall wall that can be seen needs the face that turns its corner, or it
+reads as a card. No arrangement of low walls with sky behind them gives that: whatever is tall behind a sky strip is
+cut by it.
+
+**The design** (as MAP28's hill was mended, where the cut building became one long front across the whole edge):
+- **Houses over the square's south, east and west sides.** There every closing strip becomes a house's foot: still
+  144 high, under a soffit, and each of its edges on open ground carries a 512-high front up from 144, as `over()`
+  does for the porches of the street (`houses()`, `HOUSES`, `front_over`). Everything behind a strip is as it was: the
+  wall pieces, the posters, the kiosk's window, the first-aid post, the canopies at 128 with their fascias. So the
+  kiosk stands under a projecting upper storey (PRESS at the storey's foot), the shelter under the house as an arcade
+  (BUS STOP likewise), the museum's porch is a projecting entrance bay. South: the street's west front's look
+  (AJ29QW, new: MAP08's houses without the shops' fascia); east: the east front's own (AJ9XS); west: the museum's
+  upper storeys (AJ29QM, new: its terracotta brick, a cornice, two windows one over the other). The 8-wide returns at
+  the window's two ends (x 2048 and x 2400) carry the front too: the forecourt's flank, the return and the house read
+  as one corner. No 3D floor anywhere; `ajarmap.py` and `map_return_square.py` are not touched.
+- **Where a house may end**: only where the face that would turn its corner looks away from every place he can stand
+  (the south side's ends at the square's corner and at the window; the east side's at the east pocket's outer wall;
+  the museum's at the west pocket's outer wall).
+- **What stays a sky strip**: the bus's faces and ends, the pockets' outer walls, the lane. A sky strip also hides a
+  tall wall far behind it, so two changes keep any house from being seen across the bus: **the lane behind the bus
+  is fenced off** along y 896 (`LANE_FENCE`: the street's fence panels, two-sided, blocking: seen, not entered; the
+  48-deep strip behind the bus stays), and **the pockets are narrower**, x 1600..1776 and 2576..2752 (they were 240
+  wide: from further out than about 175 from the bus's end the east houses' top stood over it; a viewer d from the
+  end sees over it at a slope of 103/d, a wall 512 high at d + 624 at 471/(d + 624)).
+- **The museum's north end** (seen by Claude in the first pictures: its face over the west pocket's south wall was 64
+  long, a thin tower): the west pocket has an outer part, x 1536..1600, y 656..752 (`POCKET_OUT`), so that the face
+  is 128 long; from there a look east runs south of the bus or toward the north side, where nothing is tall. The
+  museum's own wall on the ground floor to its north end and along that wall (fence panels until then).
+- `sky_rule()` asserts the state: every open-air sector of THEN at 512 but sky strips (144, at most 8 across), which
+  lie only in `SKY_STRIPS` (the bus, the pockets' outer walls, the lane); every house's foot at 144 under the soffit
+  with the day and night tag, each of its edges on open ground with its front; the lane's fence there.
+
+**Pictures**: MODE 30 (27 views by day: his spot, the square's middle five ways, along the museum over its porch, from
+the first-aid post, the shelter's bay, the kiosk, both pockets across the bus's ends, the strip behind the bus, the
+forecourt and the street looking north, the window's two corners, the west pocket's corner, the museum's end) and
+MODE 31 (four at night). Looked at by the worker and by Claude.
+
+**His to judge**: the look itself (houses round the square where MAP28 and MAP22 show low walls and sky; NOW's square
+beyond door 4 keeps the low walls); the lane he can no longer walk into; the 8 of soffit under each front. **Weak**: at
+night the lamps' pools make vertical steps of light on the fronts (as on the street's); the south house's return at
+x 2048 is 8 of plain brick beside the forecourt flank's shop fascia.
+
+**The last round** (2026-12-11, in the task's turn). Two packages of `wt.sh pack`: at 62db9e3 (main a2017dc with
+`map29-play3` in it) and, when the turn brought `parts-lab`, at 7639f71. pkgdiff between the two: maps/MAP29.wad and
+zscript/map29test.zs identical; what differs is the lab's own (mapinfo.txt, zscript.zs, zscript/ajar.zs,
+zscript/partstest.zs, three textures; classic: maps/PARTS.wad). pkgdiff of the first against main's package then:
+maps/MAP29.wad (1692 sectors against 1661), zscript/map29test.zs, new textures/AJ29QM.png and AJ29QW.png; every
+other entry identical (MAP28's and MAP22's maps with them), the classic package identical. Both builds printed
+`MAP29: solvable in 11 door actions, 287144 states, 0 stuck`; the sky: 429 open-air sectors at 512, 70 sky strips, 78
+houses' feet with 77 fronts. `mapcheck` 1692 sectors, 2 problems (main's two SLOTs), thingcheck 0, itemcheck 0.
+Every mode on the first package, checks passed, none failed, no script error: 30 (27 pictures) and 31 (4); 28
+`map29CallDoor` 13; 23 `map29Site` 24; 19 `map29Doorway` 39; 13 `map29Morning` 54 and 54; 18 `map29Porch` 15 and 15
+(the waves' last through door 4: 23.1, 20.0, 21.5 s and 50.5, 18.5, 23.3 s after they came; the last had him 67.5 and
+68.3 s after the turn: as before the houses); 1 `map29Played` 55; 2 `map29Recovery` 54; 3 `map29Rules` 31; 11
+`map29Done` 28; 14 `map29Company` 14; 15 `map29Run` 15; 17 `map29Seat` 17; 22 `map29SeatKey` 14; 24 `map29Well` 12;
+25 `map29Kiosk` 10; picture modes 27 and 29 to their end. Repeated on the second package: 28 (13), 30 (27 pictures),
+13 (54), 1 (55), 18 (15), and the lab's own PARTS 1 `partsWalkDone` 14 and 2 `partsViewsDone` 48, none failed.
 
 ## The parts lab (built 2026-12-11)
 
@@ -56209,7 +56275,6 @@ ajar.zs (PARTS is left out of the generic tour, as NIGHT, QUARTER and SLOW are).
 instruments, the palms under the lit squares, the four columns with the brass plate between them, the piers'
 depth marks with the red line, the gallery's scale, the fitters' benches and bay 4's boards. No hole, sky or black
 face. **Not checked:** play by hand, the automap, sound.
-
 
 ## MAP13: the trials hall, as built (2026-12-11)
 
