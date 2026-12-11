@@ -1552,3 +1552,52 @@ def rack(m, a, b, out, floor, tids, *, ceil, **look):
         p = (round(a[0] + u[0] * s), round(a[1] + u[1] * s))
         q = (round(p[0] + u[0] * STAND_W), round(p[1] + u[1] * STAND_W))
         stand(m, p, q, out, floor, tid, ceil=ceil, **look)
+
+
+# --- the building site (MAP29; the fitter's lab, tools/map_fitter.py, src/zscript/site.zs) ----------------------------
+BLANK4 = 19                 # a blank door's args[1]: BLANK IV (blank.zs AjarBlank.BLANK4), the site's own blank
+SITE = 19                   # a frame's args[4]: a site frame (site()): no room behind it (site.zs AjarSite.SITE)
+SITE_PLATE = "AJSITEP"      # its plate: ROOM 14 / NOT BUILT in brass on a strip of STONE2 64 wide (gfx_fitter)
+PLACES_ONLY_T = 20562       # AjarStrayPlacesOnly (site.zs): the level's Stray pool is its stray places alone
+
+
+def site(m, a, b, out, floor, line_id, *, target=HOME, wall=None, plate=1, plate_tex=SITE_PLATE, ground=None):
+    """A site frame (MAP29's building site): a plain door frame set in a wall with no room behind it. a-b is its
+    64-wide mouth on the wall's front face, `out` points through the wall to the ground behind. The recess is DEPTH
+    deep in the frame's trim (as recess()), its line a portal like any frame's; but behind it is no stub and no room:
+    the ground goes on (`ground`: the sector properties of a strip of it, STUB deep behind the line, made here so that
+    the portal's front faces the recess; the map lays the rest of the ground round it). While nothing hangs in it the
+    line is open: no wall, no picture, and nothing blocks (site.zs AjarSite.Bare): the ground behind is seen through
+    the frame, and walked to. The jambs either side and the wall round it are the map's (void, or bodies).
+    The rule (site.zs): an uncut blank hung there is cut onto nothing and is a Stray door from then on, open at once
+    onto a place drawn from the level's pool; any other door is refused. The frame's args[4] is SITE.
+    `wall`: the texture over the opening, both faces (the lintel). Beside it a plate 64 wide, 16 past b (`plate` 1)
+    or before a (-1), `plate_tex` (a strip 64 by 160 laid from the floor, the plate on it at 64 to 100 up).
+    In a PUZZLE graph: `sites={line_id: region}` (not in `frames`), with `pool` and, for a level that sets
+    places_only(), `pool_only=True`."""
+    b1 = (a[0] + out[0] * DEPTH, a[1] + out[1] * DEPTH)
+    b2 = (b[0] + out[0] * DEPTH, b[1] + out[1] * DEPTH)
+    rec = m.sector([a, b, b2, b1], floor=floor, ceil=floor + DOOR_H, light=176, wall="AJTRIM", ftex="AJTRIMF",
+                   ctex="AJTRIMF")
+    g = dict(ground or {}, floor=floor)
+    m.sector([b1, b2, (b2[0] + out[0] * STUB, b2[1] + out[1] * STUB), (b1[0] + out[0] * STUB, b1[1] + out[1] * STUB)], **g)
+    up = {"upper": wall} if wall else {}
+    m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid="AJFRAME", **up)
+    m.line(a, b, special=130, args=(line_id,), playeruse=True, repeatspecial=True, back=rec, **up)
+    m.thing((b1[0] + b2[0]) / 2 - out[0] * 8, (b1[1] + b2[1]) / 2 - out[1] * 8,
+            FRAME_T, id=line_id, height=0, args=(line_id, 0, 0, 0, SITE))
+    L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    o, k = (b, 1) if plate > 0 else (a, -1)
+    p = (round(o[0] + u[0] * 16 * k), round(o[1] + u[1] * 16 * k))
+    q = (round(o[0] + u[0] * 80 * k), round(o[1] + u[1] * 80 * k))
+    p, q = (p, q) if plate > 0 else (q, p)
+    m.cut(p, q)
+    m.line(p, q, mid=plate_tex, dontpegbottom=True)
+
+
+def places_only(m, x, y):
+    """The level's Stray pool is its stray places alone (stray_place): not the far side of a door that hangs nowhere
+    (site.zs, AjarHandler.StrayPool). An AjarStrayPlacesOnly thing anywhere in the map. In a PUZZLE graph:
+    `pool_only=True`."""
+    m.thing(x, y, PLACES_ONLY_T)

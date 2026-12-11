@@ -65,6 +65,8 @@
 //    (ajarmap.route_board; BoardTick).
 //  * A blank door (args[1] 14, 15 or 17, blank.zs; the blank door lab): no far side (args[0] 0) until first put to an
 //    empty plain frame, which is its far side from then on, for good; or to a fitter's pattern (fitter.zs).
+//  * AjarFrame args[4] 19: a site frame (site.zs; ajarmap.site): no room behind it; an uncut blank hung there is a
+//    Stray door from then on, nothing else hangs there.
 //  * AjarFrame args[4] 12: a bay (fitter.zs; ajarmap.bay): no door but the colour door of args[1] (a blank painted
 //    that colour at a pattern included; 0: a blank cut at a plain pattern) and the level's way-out door.
 //  * A Trio (args[1] 18, BLACK; trio.zs; the Trio lab): three leaves I, II, III with no far side of their own. In the
@@ -355,6 +357,7 @@ class AjarHandler : EventHandler
 		else tex = TexMan.CheckForTexture(AjarDecorAfter25.Blank(fromLine, AjarHinge.RowBlank(fromLine, blankTex)), TexMan.Type_Any);     // (MAP25's AFTER: after25look.zs; MAP27's row on the eve: hinge.zs)
 		l.sidedef[0].SetTexture(Side.mid, tex);
 		if (!toLine) CratesClear(l);      // a crate in the doorway is not left in the wall (belt.zs)
+		if (!toLine) AjarSite.Bare(self, fromLine, l);     // a site frame, empty: open ground, no wall (site.zs)
 	}
 
 	Line FindLine(int id)
@@ -400,6 +403,7 @@ class AjarHandler : EventHandler
 		Actor line = ChainRoom();
 		for (int id = STRAY_ID; id < STRAY_ID + STRAY_PLACES; id++) if (FindLine(id)) ids.Push(id);
 		int places = ids.Size();
+		if (AjarSite.PlacesOnly()) return;     // a level whose pool is its stray places alone (site.zs)
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
 		while (d = AjarDoor(di.Next()))
@@ -1305,6 +1309,7 @@ class AjarHandler : EventHandler
 
 	void UseFrame(AjarFrame f, Actor user)
 	{
+		if (AjarSite.Uses(self, f, user)) return;      // a site frame: a blank is a Stray door there, nothing else hangs (site.zs)
 		if (AjarBlank.Uses(self, f, user)) return;     // an uncut blank door in the hand: cut at f, or refused (blank.zs)
 		if (AjarFitter.Refuses(self, f)) return;       // a bay: a door it is not fitted for (fitter.zs)
 		if (f.door && (f.door.IsOld() || f.door.rusted))
@@ -1482,7 +1487,7 @@ class AjarHandler : EventHandler
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
 			while (a = Actor(mi.Next()))
-				if (a.bIsMonster) a.Destroy();
+				if (a.bIsMonster && !BoothRule.Kept(a)) a.Destroy();     // (MAP11's company and arch-vile stay: boothtest.zs)
 		}
 
 		// Every portal line is authored with a valid dummy target so the
@@ -1789,6 +1794,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
+		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)

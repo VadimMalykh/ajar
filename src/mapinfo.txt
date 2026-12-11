@@ -318,6 +318,7 @@ map MAP11 "By Appointment"
 	nojump
 	nocrouch
 	music = "AJM_DSTB"
+	EventHandlers = "BoothRule", "BoothTest"      // the control booth in the experiment hall (booth.zs; its tests boothtest.zs)
 }
 
 // Act 2, level 2 (tools/map_institute2.py).
@@ -1184,7 +1185,8 @@ DoomEdNums
 
 // The fitter's lab (tools/map_fitter.py; src/zscript/fitter.zs the rules, fittertest.zs the tests; MAP29's skeleton):
 // the fitter's patterns, where a blank is cut and nothing hangs; bays, frames fitted for one door; BLANK III; the
-// fitters' rack of door stands. MAP=FITTER ./run.sh; MAP=FITTER MODE=n tools/smoke.sh.
+// fitters' rack of door stands; the building site, where a blank hung in a frame with no room behind it is a Stray door
+// (site.zs), BLANK IV. MAP=FITTER ./run.sh; MAP=FITTER MODE=n tools/smoke.sh.
 map FITTER "Ajar: the fitter's lab"
 {
 	next = "FITTER"
@@ -1200,6 +1202,7 @@ DoomEdNums
 {
 	20560 = AjarPattern               // the fitter's lab (fitter.zs): a fitter's pattern (ajarmap.pattern)
 	20561 = AjarFitterStand           // ... a door stand of the fitters' rack (ajarmap.stand)
+	20562 = AjarStrayPlacesOnly       // ... the building site (site.zs): the level's Stray pool is its stray places alone (ajarmap.places_only)
 }
 
 // The night lab (tools/map_night.py; src/zscript/night.zs the rules, nighttest.zs the tests; PLAN.md, "The night lab"):
@@ -1280,6 +1283,7 @@ DoomEdNums
 	20574 = Map29Stop                 // stage 2: the stop's post in the square, its clock going with the level's
 	20575 = Map29Sheet                // stage 2: the fitters' works order over the fitters' bench (a wall sprite)
 	20576 = Map29Notice               // the fitters' notice DOORS / DOWN ONLY at each drop (a wall sprite; args[0] 1 its back)
+	20577 = Map29Board                // the board over the porch's bench: VAULT OPENS 11.45 A.M. (a wall sprite)
 }
 
 DoomEdNums

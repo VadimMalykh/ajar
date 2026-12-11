@@ -326,6 +326,8 @@ def fitters_tag_on(im):
 #                     (34 wide: GATE's is 30), the slot KL
 #   AJ22FS            a post's roll shutter (galvanised slats, its bottom rail), 64 x 128, laid from its edge
 #   AJ22GS            the bus gate's shutter (painted slats, its bottom rail), 64 x 256, laid from its edge
+# THEN thrown: AJ22HQU, AJ22HDU, AJ22GLU, AJ22KLU, each handle's twin with the handle turned up in its slot, shown
+# while its cause is not in setting 0 (then.zs, AjarThenHandler.Handles: a lever picture NAME with a twin NAME + U)
 # NOW: AJ22FQN, AJ22FDN (the box rusted, the plate faded), AJ22HQN, AJ22HDN, AJ22GLN, AJ22KLN (the box rusted, the
 # handle gone, two bolt holes), AJ22FSN (what is left of the shutter: a rusted stub under its box), AJ22GSN (the gate's
 # shutter rusted through)
@@ -385,10 +387,13 @@ def plate_on(im, z0, top, now=False, seed=2250):
     return im
 
 
-def handle_on(im, z0, ground, now=False, gate=False, seed=2260, word="GATE"):
+def handle_on(im, z0, ground, now=False, gate=False, seed=2260, word="GATE", up=False):
     """A post's handle (`gate`: the bus gate's lever, its plate `word`: GATE, or KIOSK for the kiosk's shutter) on
     `im`, a wall whose row 0 is at z0: a box at hand height over `ground`, the handle down in its slot. NOW the box
-    rusted, the handle gone, two bolt holes where it was."""
+    rusted, the handle gone, two bolt holes where it was. `up` (THEN): the same handle thrown, its arm turned over in
+    the same slot so that the knob stands at the slot's top (the cause's other setting: then.zs shows the twin NAME + U
+    of a lever picture while its cause is not in setting 0; PLAN.md, "Long causes are heard; MAP22's handles move and
+    click")."""
     cy = z0 - (ground + 72)
     x1, x2, y1, y2 = 20, 44, cy - 22, cy + 22
     body = GATE_BLUE if gate else POST_RED
@@ -408,11 +413,16 @@ def handle_on(im, z0, ground, now=False, gate=False, seed=2260, word="GATE"):
         im.rect(30, y1 + 5, 34, y1 + 15, CROSS)
         im.rect(27, y1 + 8, 37, y1 + 12, CROSS)
     im.rect(31, cy - 2, 33, y2 - 3, (24, 22, 22))                            # the slot
-    if not now:
+    if not now and not up:
         for k in range(16):                                                  # the handle, down: its arm, its knob
             im.set(32 + k // 3, cy + k, (34, 34, 38))
             im.set(33 + k // 3, cy + k, (70, 70, 76))
         im.disc(38, cy + 17, 3.2, (20, 20, 20) if gate else (230, 230, 226))
+    elif not now:
+        for k in range(16):                                                  # thrown: the arm from the slot's foot up
+            im.set(32 + k // 3, cy + 16 - k, (34, 34, 38))
+            im.set(33 + k // 3, cy + 16 - k, (70, 70, 76))
+        im.disc(38, cy - 1, 3.2, (20, 20, 20) if gate else (230, 230, 226))
     else:
         rusted(im, x1 - 1, y1 - 1, x2 + 1, y2 + 1, seed, 0.7)
         if gate:
@@ -471,6 +481,35 @@ def kiosk_lever_fence_on(im):
     return handle_on(im, 144, 0, gate=True, seed=2300, word="KIOSK")
 
 
+# the same handles thrown (THEN, the cause's setting 1): NAME + U, shown by then.zs (AjarThenHandler.Handles)
+def handle_fence_up_on(im):
+    return handle_on(im, 144, 0, up=True)
+
+
+def handle_brick_up_on(im):
+    return handle_on(im, 512, DEPOT_D, up=True)
+
+
+def gate_lever_up_on(im):
+    return handle_on(im, 512, DEPOT_D, gate=True, up=True)
+
+
+def kiosk_lever_fence_up_on(im):
+    return handle_on(im, 144, 0, gate=True, seed=2300, word="KIOSK", up=True)
+
+
+THROWN = {"handle_fence_on": handle_fence_up_on, "handle_brick_on": handle_brick_up_on,
+          "gate_lever_on": gate_lever_up_on, "kiosk_lever_fence_on": kiosk_lever_fence_up_on}
+
+
+def thrown(name):
+    """A handle's picture NAME and its twin NAME + U, set by the game's code (then.zs), not ANIMDEFS: named for the
+    build's check of switch walls (gfx.PICTURE_SWITCHES)."""
+    for n in (name, name + "U"):
+        if n not in gfx.PICTURE_SWITCHES:
+            gfx.PICTURE_SWITCHES.append(n)
+
+
 def long_causes(out):
     fence, brick = unpng(out["textures/AJQF.png"]), unpng(out["textures/AJQB.png"])
     F = lambda: tiled(fence, 64, 144)                                       # row 0 at the wall's top
@@ -487,6 +526,10 @@ def long_causes(out):
     out["textures/AJ22GLN.png"] = handle_on(B(), 512, DEPOT_D, now=True, gate=True).png()
     out["textures/AJ22KL.png"] = kiosk_lever_fence_on(F()).png()
     out["textures/AJ22KLN.png"] = handle_on(F(), 144, 0, now=True, gate=True, seed=2300, word="KIOSK").png()
+    for name, wall, fn in (("AJ22HQ", F, handle_fence_up_on), ("AJ22HD", B, handle_brick_up_on),
+                           ("AJ22GL", B, gate_lever_up_on), ("AJ22KL", F, kiosk_lever_fence_up_on)):
+        out[f"textures/{name}U.png"] = fn(wall()).png()
+        thrown(name)
     out["textures/AJ22FS.png"] = slats(64, 128, (178, 182, 184)).png()
     out["textures/AJ22FSN.png"] = slats(64, 128, (150, 140, 128), now=True).png()
     out["textures/AJ22GS.png"] = slats(64, 256, (146, 162, 178), seed=2280, rail=8).png()

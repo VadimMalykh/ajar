@@ -317,6 +317,7 @@ class AjarRumble : Actor
 			if (!th || !th.ready) return;
 			cause = th.FindCause(args[0]);
 			if (!cause) return;
+			cause.ownSound = true;     // the rumble speaks for the heap: then.zs's general rule keeps silent
 		}
 		bool moving = !cause.arrived;
 		if (moving == on) return;

@@ -11,9 +11,22 @@
 //      stair with empty hands, and the level finished all the same (the solver's way from there)
 //   6  the ways by real movement: the three drops tried from below, the three squeezes with a door in hand (and two
 //      with empty hands, the control)
+// The building site (site.zs; PLAN.md, "The fitter's lab: the building site, a blank becomes a Stray door"):
+//   7  BLANK IV and the site frame as built; the hoarding's squeeze both ways by real movement, with empty hands and
+//      with a door; the call box's way out tried from outside before it is opened; the words at the site frame
+//      (empty hands, a cut blank, VIOLET, RED); the pool: the call box alone with four far sides hanging nowhere,
+//      and what it would be without the level's flag; the pool in use: a blank refused, still uncut
+//   8  the made Stray door by the player's own moves: through the squeeze, BLANK IV off the trestle, hung in the site
+//      frame (the words, a Stray door's kind, label and look, open onto the call box, 175 tics), through it, the
+//      secret, the bolted door opened from inside, out by the porch's drop; the door gone at 175, the frame open
+//      ground again; nothing comes back in by the way out
+//   9  not stepping through: the door gone after 175 tics, him unharmed in front of it, the empty frame walked through
+//      both ways; any blank does it (BLANK II); standing in the opening when it shuts (the game's own rule)
+//   10 pictures (tools/smoke_FITTER_10.cfg: one at 50 + 70 n, the automap last)
 // Ids: patterns 150 (the shop, plain), 151 (the hall, RED), 152 (the gallery, BLUE); bays 104 (the gallery, plain),
 // 102 (the hall, BLUE), 105 (the ledge, RED); stands 301..303 (the ledge); 190 the brass frame (the night room),
-// VIOLET's far side 205; the test's BLUE door's far side 202 (the vault's east wall).
+// VIOLET's far side 205; the test's BLUE door's far side 202 (the vault's east wall). The site frame 160, BLANK IV at
+// (528, -168), the call box's stray place 270, its bolted door (sector tag 41) at x 688..704, y 64..128.
 
 class FitterTestDone : Inventory
 {
@@ -29,7 +42,7 @@ class FitterTest : EventHandler
 	const HOME = 190;
 	int tic, cur, tt, checks, fails, mode;
 	AjarHandler h;
-	AjarDoor b1, b2, b3, violet, blue;
+	AjarDoor b1, b2, b3, b4, violet, blue;
 	string summary;
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "FITTER"; }
@@ -79,6 +92,10 @@ class FitterTest : EventHandler
 		if (!a) return "gone";
 		Vector2 p = a.pos.xy;
 		double z = a.pos.z;
+		if (p.x > 640 && p.x <= 704 && p.y >= 64 && p.y <= 128) return "porch";      // (the building site's: MODE 7 and up)
+		if (p.x > 704 && p.x <= 960 && p.y >= 16 && p.y <= 176) return "callbox";
+		if (p.x >= 64 && p.x <= 640 && p.y >= -560 && p.y < -16) return "site";
+		if (p.x >= 352 && p.x <= 400 && p.y >= -16 && p.y < 0) return "squeeze";
 		if (p.x >= -1104 && p.x <= -624 && p.y >= 256 && p.y <= 512) return "night";
 		if (p.x >= -960 && p.x < -320 && p.y >= 160 && p.y < 256) return "nighthall";
 		if (p.x >= -224 && p.x <= -32 && p.y >= -128 && p.y < 0) return "bench";
@@ -115,7 +132,7 @@ class FitterTest : EventHandler
 	}
 	string Spr(Actor a)
 	{
-		static const string n[] = { "AJBI", "AJBJ", "AJBQ", "AJBL", "AJBM", "AJBZ", "AJD1", "AJD2", "AJD5" };
+		static const string n[] = { "AJBI", "AJBJ", "AJBQ", "AJBL", "AJBM", "AJBZ", "AJD1", "AJD2", "AJD5", "AJBV", "AJBX", "AJD7" };
 		for (int i = 0; i < n.Size(); i++) if (a.sprite == Actor.GetSpriteIndex(n[i])) return n[i];
 		return "other";
 	}
@@ -220,11 +237,12 @@ class FitterTest : EventHandler
 				if (d.args[1] == AjarBlank.BLANK1) b1 = d;
 				else if (d.args[1] == AjarBlank.BLANK2) b2 = d;
 				else if (d.args[1] == AjarBlank.BLANK3) b3 = d;
+				else if (d.args[1] == AjarBlank.BLANK4) b4 = d;
 				else if (d.args[1] == 5) violet = d;
 				else if (d.args[1] == 2) blue = d;
 			}
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
-			Info("start " .. Where(mo) .. "; " .. DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3) .. "; " .. DoorS(violet) .. "; " .. DoorS(blue));
+			Info("start " .. Where(mo) .. "; " .. DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3) .. "; " .. DoorS(b4) .. "; " .. DoorS(violet) .. "; " .. DoorS(blue));
 		}
 		cur = 2;
 		if (mode == 1) Views(mo);
@@ -233,6 +251,11 @@ class FitterTest : EventHandler
 		else if (mode == 4) TheWalk(mo);
 		else if (mode == 5) Recovery(mo);
 		else if (mode == 6) Ways(mo);
+		else if (mode == 7) SiteWays(mo);
+		else if (mode == 8) MadeWalk(mo);
+		else if (mode == 9) NotThrough(mo);
+		else if (mode == 10) SiteViews(mo);
+		Watch();
 		Drive(mo);
 	}
 
@@ -296,7 +319,7 @@ class FitterTest : EventHandler
 			Check("r3ThreeBlanksLeaning", b1 && b2 && b3 && !b1.frame && !b2.frame && !b3.frame && !b1.carried && !b3.carried && !b3.bInvisible,
 				DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
 			Check("r3Kind17", b3 && b3.args[1] == 17 && AjarBlank.BLANK3 == 17 && AjarBlank.IsBlank(b3) && AjarBlank.Uncut(b3), DoorS(b3));
-			Check("r3Names", b1.Label() == "BLANK I" && b2.Label() == "BLANK II" && b3.Label() == "BLANK III" && AjarBlank.Name(b3) == "BLANK III" && h.blanks == 3,
+			Check("r3Names", b1.Label() == "BLANK I" && b2.Label() == "BLANK II" && b3.Label() == "BLANK III" && AjarBlank.Name(b3) == "BLANK III" && h.blanks == 4,     // (four since the building site's BLANK IV)
 				b1.Label() .. ", " .. b2.Label() .. ", " .. b3.Label() .. String.Format(", blanks %d", h.blanks));
 			Check("r3Look", Spr(b1) == "AJBI" && Spr(b2) == "AJBJ" && Spr(b3) == "AJBQ" && b3.glowR == AjarBlank.GLOW_R && b3.BackTex() == "AJBLK3",
 				DoorS(b3));
@@ -718,5 +741,241 @@ class FitterTest : EventHandler
 		Run(mo, "dropGalleryIntoHallWithDoor", 384, 1100, 270, violet, "hall", 40);
 		Run(mo, "dropHallIntoWellWithDoor", 700, 768, 0, violet, "lobby", 40);
 		if (At()) Done("ways");
+	}
+
+	// === the building site (MODE 7 and up) =============================================================================
+	const SITE_FRAME = 160;
+	const CALL = 270;
+	AjarDoor madeDoor;                 // the door last made a Stray door at the site frame (watched: Watch)
+	int madeAt, goneAt;            // the tics it was made and gone
+	bool SiteOpen()
+	{
+		Line l = L(SITE_FRAME);
+		return l && !(l.flags & (Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING)) && !l.getPortalDestination() && !l.sidedef[0].GetTexture(Side.mid).IsValid();
+	}
+	string PoolS()
+	{
+		Array<int> ids;
+		h.StrayPool(ids);
+		string s = "pool:";
+		for (int i = 0; i < ids.Size(); i++) s.AppendFormat(" %d%s", ids[i], h.StrayUsed(ids[i]) ? "(used)" : "");
+		return s;
+	}
+	double BoltTop() { Vector2 p = (696, 96); return level.PointInSector(p).ceilingplane.ZAtPoint(p); }
+	bool BoltOpen() { return BoltTop() >= 32 + 56; }
+	string Secrets() { return String.Format("secrets %d of %d", level.found_secrets, level.total_secrets); }
+	void PutBack(AjarDoor d)
+	{
+		if (d == b1) Lean(d, 96, 40);
+		else if (d == b2) Lean(d, 224, 40);
+		else if (d == b3) Lean(d, 544, 40);
+		else if (d == b4) Lean(d, 528, -168);
+		else if (d == violet) Lean(d, 1800, 800);
+		else if (d == blue) Lean(d, 2032, 704);
+	}
+	// as Run (MODE 6), the door in the hand before put back where it leant
+	void RunS(Actor mo, string name, double x, double y, double ang, AjarDoor d, string stay, int n = 50)
+	{
+		if (At())
+		{
+			if (h.carried && h.carried != d) PutBack(h.carried);
+			if (d) Carry(d);
+			Pose(mo, x, y, ang);
+			Keys(WALKKEY);
+			start = mo.pos;
+		}
+		if (Seg(n) && tt == n - 1)
+		{
+			Keys();
+			mo.vel = (0, 0, 0);
+			Check(name, Region(mo) == stay, String.Format("%s; from (%.0f,%.0f,%.0f); hand %s", Where(mo), start.x, start.y, start.z, Hand()));
+		}
+	}
+	void Watch()
+	{
+		if (madeDoor && madeDoor.IsStray() && !madeAt) madeAt = tic;
+		if (madeAt && !goneAt && !madeDoor) goneAt = tic;
+	}
+	bool IsMadeStray(AjarDoor d) { return d && d.IsStray() && d.args[1] == AjarDoor.STRAY && d.Label() == "STRAY" && Spr(d) == "AJD7" && d.BackTex() == "AJDR7" && !d.bInvisible; }
+
+	// === MODE=7: the site as built, its ways and its words =============================================================
+	void SiteWays(Actor mo)
+	{
+		if (At())
+		{
+			Check("s0BlankIVLeaning", b4 && !b4.frame && !b4.carried && AjarBlank.Uncut(b4) && b4.args[1] == 19 && AjarBlank.BLANK4 == 19
+				&& (b4.pos.xy - (528, -168)).Length() < 1, DoorS(b4));
+			Check("s0BlankIVNameAndLook", b4.Label() == "BLANK IV" && AjarBlank.Name(b4) == "BLANK IV" && Spr(b4) == "AJBV" && b4.BackTex() == "AJBLK4"
+				&& b4.glowR == AjarBlank.GLOW_R && h.blanks == 4 && TexMan.CheckForTexture("AJBLK4", TexMan.Type_Any).IsValid() && SpriteNum('AJBX') > 0,
+				DoorS(b4) .. String.Format(", blanks %d", h.blanks));
+			Check("s0SiteFrame", F(SITE_FRAME) && AjarSite.IsSite(F(SITE_FRAME)) && F(SITE_FRAME).args[4] == 19 && !F(SITE_FRAME).door, "");
+			Check("s0FrameIsOpenGround", SiteOpen(), Line_(SITE_FRAME));
+			Check("s0CallBoxShut", Walled(CALL, "AJDR7"), Line_(CALL));
+			Check("s0OneSecret", level.total_secrets == 1 && level.found_secrets == 0, Secrets());
+			Check("s0BoltShut", !BoltOpen(), String.Format("the bolted door's top %.0f", BoltTop()));
+			Check("s0PoolFlag", AjarSite.PlacesOnly() && PoolS() == "pool: 270", PoolS());
+		}
+		// the hoarding's squeeze both ways, empty and with a door
+		RunS(mo, "s1SqueezeInEmptyHands", 376, 60, 270, null, "site");
+		RunS(mo, "s1SqueezeOutEmptyHands", 376, -80, 90, null, "shop");
+		RunS(mo, "s1SqueezeRefusesBlankIFromOutside", 376, 60, 270, b1, "shop");
+		RunS(mo, "s1SqueezeRefusesBlankIVFromInside", 376, -80, 90, b4, "site");
+		if (At()) { PutBack(b4); Info("after the squeeze with a door: " .. SaidNow()); }
+		// the call box's way out, from outside, before it is opened: walked at, and USE at the bolted door
+		RunS(mo, "s2WayOutNotWalkedInFromShop", 600, 96, 0, null, "shop", 40);
+		if (At()) { Pose(mo, 620, 96, 0); h.said = ""; PressUse(mo); }
+		if (Seg(30) && tt == 29) Check("s2BoltNotOpenedFromOutside", !BoltOpen() && Region(mo) == "shop", String.Format("top %.0f; %s; %s", BoltTop(), Where(mo), SaidNow()));
+		// the words at the site frame, by real presses: empty hands, a cut blank (plain), VIOLET, RED (a painted blank)
+		if (At()) { h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) Check("s3EmptyHands", h.said == AjarSite.EMPTY && h.said == "A door frame, and no room behind it." && !h.carried, SaidNow() .. "; " .. Where(mo));
+		if (At()) { CutAt(mo, b1, 150); h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) Check("s3CutBlankRefused", h.said == "There is no room behind this frame." && h.carried == b1 && b1.args[0] == 150 && !b1.frame && !F(SITE_FRAME).door && SiteOpen(),
+			SaidNow() .. "; " .. DoorS(b1));
+		if (At()) { PutBack(b1); Carry(violet); h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) Check("s3VioletRefused", h.said == AjarSite.NO_ROOM && h.carried == violet && !violet.frame && !F(SITE_FRAME).door, SaidNow() .. "; " .. DoorS(violet));
+		if (At()) { PutBack(violet); CutAt(mo, b3, 151); h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) Check("s3RedRefused", h.said == AjarSite.NO_ROOM && h.carried == b3 && b3.Label() == "RED" && !F(SITE_FRAME).door && SiteOpen(), SaidNow() .. "; " .. DoorS(b3));
+		// the pool: RED, BLUE, the plain blank and VIOLET hang nowhere; the call box alone. Without the flag, their far sides
+		if (At())
+		{
+			PutBack(b3);
+			Check("s4PoolIsTheCallBoxAlone", PoolS() == "pool: 270" && !b1.frame && !b3.frame && !blue.frame && !violet.frame, PoolS() .. "; " .. DoorS(b1) .. "; " .. DoorS(b3));
+			let it = ThinkerIterator.Create("AjarStrayPlacesOnly");
+			Actor f;
+			while (f = Actor(it.Next())) f.Destroy();
+		}
+		if (At()) Check("s4WithoutTheFlag", PoolS() == "pool: 270 150 151 202 205" && !AjarSite.PlacesOnly(), PoolS());
+		if (At()) { Actor.Spawn("AjarStrayPlacesOnly", (800, 150, 32)); Check("s4FlagAgain", PoolS() == "pool: 270", PoolS()); }
+		// the pool in use (a Stray door the test hangs in the brass frame draws 270): a blank refused, and stays uncut
+		if (At())
+		{
+			let st = AjarDoor(Actor.Spawn("AjarDoor", (384, 200, 0)));
+			st.args[1] = AjarDoor.STRAY;
+			st.carried = true;
+			st.Hide();
+			stray = st;
+			h.Hang(st, F(HOME));
+			Check("s5PoolInUse", st.frame == F(HOME) && st.args[0] == CALL && !h.StrayRoom(), PoolS() .. "; " .. DoorS(st));
+		}
+		if (At()) { Carry(b2); h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) Check("s5BlankRefusedNowhereToOpen", h.said == "The BLANK II door has nowhere to open onto here." && h.carried == b2 && AjarBlank.Uncut(b2)
+			&& b2.args[1] == AjarBlank.BLANK2 && !F(SITE_FRAME).door && SiteOpen(), SaidNow() .. "; " .. DoorS(b2));
+		if (At()) { h.StrayShut(stray); PutBack(b2); Check("s5PoolFreeAgain", h.StrayRoom() && Walled(CALL, "AJDR7") && PoolS() == "pool: 270", PoolS()); }
+		if (At()) Done("siteWays");
+	}
+
+	// === MODE=8: the made Stray door, by the player's own moves =========================================================
+	void MadeWalk(Actor mo)
+	{
+		if (At()) Check("m0Start", Region(mo) == "shop" && level.found_secrets == 0, Where(mo) .. "; " .. Secrets());
+		Go(mo, 376, 60, 60);
+		Go(mo, 376, -60, 60);
+		if (At()) Check("m1IntoTheSite", Region(mo) == "site" && !h.carried, Where(mo));
+		Go(mo, 528, -110, 80);
+		Use(mo, 270);
+		if (At()) Check("m1TookBlankIV", h.carried == b4 && h.said == AjarBlank.FIRST && AjarBlank.Uncut(b4), SaidNow() .. "; " .. Where(mo));
+		Go(mo, 470, -150, 40);
+		Front(mo, SITE_FRAME, 40, 80);
+		if (At()) { madeDoor = b4; Check("m1AtTheFrame", Region(mo) == "site" && h.carried == b4, Where(mo)); }
+		UseF(mo, SITE_FRAME);
+		if (At())
+		{
+			Check("m2Words", h.said == "The BLANK IV door is cut where no room was built.\nIt belongs nowhere: it is a STRAY door now.\nThe STRAY door opens onto somewhere. It will not stay.", SaidNow());
+			Check("m2IsAStrayDoor", IsMadeStray(b4) && !AjarBlank.IsBlank(b4) && b4.Colour() == 7 && b4.Stuck(), DoorS(b4));
+			Check("m2HangsOpenOntoTheCallBox", b4.frame == F(SITE_FRAME) && F(SITE_FRAME).door == b4 && b4.args[0] == CALL && LinkedTo(SITE_FRAME, CALL) && LinkedTo(CALL, SITE_FRAME)
+				&& !h.carried, Line_(SITE_FRAME) .. "; " .. Line_(CALL));
+			Check("m2LongestTime", b4.strayTics >= AjarHandler.STRAY_TICS - 2 && b4.strayTics <= AjarHandler.STRAY_TICS, String.Format("%d tics", b4.strayTics));
+		}
+		if (At()) { h.said = ""; PressUse(mo); }
+		if (At()) Check("m2NobodyTakesItDown", h.said == "The STRAY door is already on its way.\nNobody takes it down now." && b4 && b4.frame, SaidNow());
+		// through it: into the call box, the secret counted
+		Ahead(mo, 270, 30);
+		if (At()) Check("m3ThroughIntoTheCallBox", Region(mo) == "callbox" && level.found_secrets == 1, Where(mo) .. "; " .. Secrets());
+		// out: the bolted door from inside, the porch, the drop into the shop
+		Go(mo, 740, 96, 30);
+		Use(mo, 180);
+		if (Seg(26) && tt == 25) Check("m4BoltOpenedFromInside", BoltOpen(), String.Format("top %.0f; %s", BoltTop(), Where(mo)));
+		Go(mo, 664, 96, 30);
+		Go(mo, 600, 96, 30);
+		if (At()) Check("m4OutIntoTheShop", Region(mo) == "shop" && mo.pos.z < 1, Where(mo) .. String.Format("; the STRAY door %s at t=%d (made at %d)", b4 ? "still open" : "gone", tic, madeAt));
+		// the door shuts at 175 tics and is gone; the frame open ground again; the call box shut
+		if (Seg(60) && tt == 59)
+		{
+			Check("m5GoneAt175", goneAt && goneAt - madeAt >= 174 && goneAt - madeAt <= 177, String.Format("made at %d, gone at %d: %d tics", madeAt, goneAt, goneAt - madeAt));
+			Check("m5FrameEmptyAndOpen", !F(SITE_FRAME).door && SiteOpen() && Walled(CALL, "AJDR7"), Line_(SITE_FRAME) .. "; " .. Line_(CALL));
+			Check("m5Said", h.said == "The STRAY door is gone.", SaidNow());
+		}
+		// nothing comes back in by the way out, with empty hands or with a door; the bolted door stays open
+		RunS(mo, "m6NotBackInEmptyHands", 600, 96, 0, null, "shop", 40);
+		RunS(mo, "m6NotBackInWithADoor", 600, 96, 0, b1, "shop", 40);
+		if (At()) Check("m6BoltStaysOpen", BoltOpen() && level.found_secrets == 1, String.Format("top %.0f; %s", BoltTop(), Secrets()));
+		if (At()) Done("made");
+	}
+
+	// === MODE=9: not stepping through; any blank; standing in the opening ===============================================
+	int health0;
+	void NotThrough(Actor mo)
+	{
+		if (At()) { Carry(b4); PoseAt(mo, SITE_FRAME, 64); health0 = mo.health; madeDoor = b4; }
+		UseF(mo, SITE_FRAME);
+		if (At()) Check("n1Made", IsMadeStray(b4) && LinkedTo(SITE_FRAME, CALL), SaidNow());
+		if (Seg(160) && tt == 159) Check("n1StillOpenAt160", b4 && b4.frame && LinkedTo(SITE_FRAME, CALL), String.Format("%d tics left", b4 ? b4.strayTics : -1));
+		if (Seg(30) && tt == 29)
+		{
+			Check("n2GoneAfter175", !b4 && goneAt && goneAt - madeAt >= 174 && goneAt - madeAt <= 177 && !F(SITE_FRAME).door && SiteOpen(),
+				String.Format("made at %d, gone at %d", madeAt, goneAt));
+			Check("n2UnharmedOutside", mo.health == health0 && Region(mo) == "site" && (mo.pos.xy - Off(SITE_FRAME, 64)).Length() < 1 && level.found_secrets == 0,
+				String.Format("health %d (was %d); %s; %s", mo.health, health0, Where(mo), Secrets()));
+		}
+		// the empty frame is open ground: walked through from the front to behind the wall and back
+		if (At()) PoseAt(mo, SITE_FRAME, 48);
+		Ahead(mo, 270, 20);
+		if (At()) Check("n3WalkedThroughTheEmptyFrame", Region(mo) == "site" && mo.pos.y < -330 && abs(mo.pos.x - 376) < 20, Where(mo));
+		Ahead(mo, 90, 20);
+		if (At()) Check("n3AndBack", Region(mo) == "site" && mo.pos.y > -300, Where(mo));
+		// any blank: BLANK II brought by the test
+		if (At()) { madeAt = goneAt = 0; Carry(b2); madeDoor = b2; h.said = ""; UseAt(mo, SITE_FRAME); }
+		if (At()) Check("n4AnyBlank", IsMadeStray(b2) && b2.args[0] == CALL && h.said.IndexOf("The BLANK II door is cut where no room was built.") == 0, SaidNow() .. "; " .. DoorS(b2));
+		// the open STRAY door walked at from behind the wall: the line's back is no way into the call box
+		if (At()) Pose(mo, 376, -380, 90);
+		Ahead(mo, 90, 14);
+		if (At())
+		{
+			Info(String.Format("walked at the open STRAY door from behind: %s; %s", Where(mo), Secrets()));
+			Check("n4FromBehindNotIntoTheCallBox", Region(mo) == "site" && level.found_secrets == 0 && b2 && b2.frame, Where(mo));
+		}
+		// standing in the opening when it shuts: his centre 6 in front of the frame's line, his body across it
+		if (At()) { Pose(mo, 376, -314, 270); health0 = mo.health; }
+		if (Seg(190) && tt == 189)
+		{
+			Info(String.Format("standing in the opening when it shut (made at %d, gone at %d): health %d (was %d), %s", madeAt, goneAt, mo.health, health0, Where(mo)));
+			Check("n5StandingInTheOpeningIsCut", mo.health <= 0, String.Format("health %d", mo.health));
+		}
+		if (At()) Done("notThrough");
+	}
+
+	// === MODE=10: pictures (as MODE 1: set up at 10 + 70 n, posed at 20 + 70 n, a screenshot at 50 + 70 n) =============
+	const NSITE = 14;
+	void SiteViews(Actor mo)
+	{
+		View(mo, 0, 376, 200, 270, "the site from the shop through the hoarding's gap");
+		View(mo, 1, 376, 30, 270, "the gap, close: the frame beyond it");
+		View(mo, 2, 376, -150, 270, "the frame from the front: the plate, the courses, the ground behind seen through it");
+		View(mo, 3, 440, -200, 270, "the plate ROOM 14 / NOT BUILT, close", -4);
+		View(mo, 4, 376, -480, 90, "the frame from behind: the hoarding seen through it");
+		View(mo, 5, 590, -60, 236, "BLANK IV on the trestle", 8);
+		View(mo, 6, 604, -250, 135, "the trestle from its end: legs, the board", 8);
+		View(mo, 7, 110, -240, 340, "the wall's west course and the pier, from the side");
+		if (Set(8)) { Carry(b4); madeDoor = b4; PoseAt(mo, SITE_FRAME, 40); h.UseFrame(F(SITE_FRAME), mo); Check("viewMade", IsMadeStray(b4) && LinkedTo(SITE_FRAME, CALL), SaidNow()); }
+		View(mo, 8, 376, -190, 270, "BLANK IV turned STRAY, open in the frame: the call box seen through it");
+		View(mo, 9, 376, -470, 90, "the STRAY door from behind the wall");
+		View(mo, 10, 880, 96, 180, "the call box from its stray place: the soul sphere, the bolted door");
+		View(mo, 11, 870, 96, 180, "the way out from inside: the bolted door");
+		View(mo, 12, 560, 96, 0, "the way out from outside: the porch's step, the bolted door shut");
+		if (Set(13)) level.ExecuteSpecial(11 /* Door_Open */, null, null, false, 41, 64);
+		View(mo, 13, 560, 96, 0, "the way out from outside, opened: the call box beyond the porch");
+		if (tic == 20 + 70 * NSITE) mo.GiveInventory("Allmap", 1);
+		View(mo, NSITE, 376, -300, 90, "the automap (the cfg opens it)");
+		if (tic == 50 + 70 * NSITE) Done("siteViews");
 	}
 }

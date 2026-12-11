@@ -21,16 +21,16 @@ The morning (stage 1: src/zscript/map29.zs):
                     glow on the wall), one frame for each minute of STEPS: AJ2A A..Z the first 26, AJ2B A.. the rest
   sprites AJ2C, AJ2D  the same faces without the glow, a brass rim: the lobby's clock, laid over the painted dial of AJ29CK
   sprites AJ2EA0    a bar of the gate, fallen (a flat sprite on the ground)
-  textures/AJ29TL   the plate beside the strongroom door, 128 by 336 (MAP01's hall wall, as AJ29CK): a brass plate at eye
-                    height (52..24 over the floor, on the dado), TIME LOCK / OPENS 11.45 A.M. (the morning's time:
-                    the clocks stand at 23.50, ten to midnight)
+  textures/AJ29TL   the plates beside the strongroom door, 128 by 336 (MAP01's hall wall, as AJ29CK): two brass plates,
+                    TIME LOCK / OPENS 11.45 A.M. (the morning's time: the clocks stand at 23.50, ten to midnight) at 104..76
+                    over the floor, and under it PLEASE WAIT / ON THE PORCH at 56..28 (2026-12-10)
+  sprites AJ2GA0    the board over the porch's bench, VAULT OPENS / 11.45 A.M. in the sign's gilt on black (as AJ29S1),
+                    a wall sprite (map29.zs Map29Board) drawn 256 by 112 and scaled to 128 by 56
   textures/AJ29W1   the department store's show window (MAP08's front, look 3, as AJ8YB3: its upper windows as there)
                     with its holland blind down for the night: buff linen, a wooden lath and a ring pull at its foot
   textures/AJ29W2   the same, its blind stopped short of the sill: the display's floor and the feet of what stands on
                     it in the dark slot under the lath. Both laid by their place in the world (m.align): 64 wide and
                     the same mirrored, so nothing slants and nothing is lettered (shop_window)
-  textures/AJ29NT   door 4's back wall once the clocked door hangs there, 64 by 96: the same stop at night forty years on
-                    (a dark sky, the stop's post and its clock, a lamp, dim)
   textures/AJ29BO   a door of bus 10 with its blind up, 64 by 96 (an upper, from the lintel down): the dark bus inside
   textures/AJ29FA   the first-aid post on the forecourt's west wall, 64 by 640 (MAP08's houses, AJ8XS, laid from the sky's
                     edge at 512): a brick pier instead of the shop's shutter, the FIRST AID plate on the shutter's box over
@@ -74,6 +74,8 @@ DIGITS.setdefault(",", ("000", "000", "000", "010", "100"))
 STEPS = [23 * 60 + 50] + [15 * k for k in range(48)]
 
 TIME_LOCK_PLATE = ("TIME LOCK", "OPENS 11.45 A.M.")
+PORCH_PLATE = ("PLEASE WAIT", "ON THE PORCH")          # the second plate under it (Vadim's second play, 2026-12-10)
+PORCH_BOARD = ("VAULT OPENS", "11.45 A.M.")            # the board over the porch's bench (sprite AJ2GA0)
 
 STONE = (176, 168, 152)
 GRANITE = (104, 102, 104)
@@ -178,33 +180,25 @@ def indoor_face(v):
     return im
 
 
-def night_stop():
-    """Door 4's back wall when the clocked door hangs there: the same stop at night forty years on, seen through it."""
-    im = Img(64, 96, (10, 12, 24))
-    for y in range(72):                                                # the sky, darker overhead
-        f = y / 72
-        im.rect(0, y, 64, y + 1, (int(8 + 14 * f), int(10 + 16 * f), int(22 + 26 * f)))
-    rnd = random.Random(2951)
-    for _ in range(14):                                                # stars
-        im.set(rnd.randrange(64), rnd.randrange(44), (150, 150, 170))
-    im.rect(0, 58, 64, 72, (20, 20, 26))                               # the houses across the square, unlit
-    for x in (6, 22, 44):
-        im.rect(x, 62, x + 5, 66, (54, 46, 30))                        # one window still lit
-    im.rect(0, 72, 64, 96, (34, 34, 38))                               # the ground, wet and dim
-    for y in range(72, 96, 3):
-        im.rect(0, y, 64, y + 1, (30, 30, 34))
-    im.rect(14, 22, 16, 92, (52, 54, 58))                              # the lamp's standard
-    im.rect(10, 20, 20, 23, (60, 62, 66))
-    im.disc(15, 18, 7, (58, 54, 42))                                   # its glow
-    im.disc(15, 18, 3, (250, 220, 150))
-    im.rect(4, 86, 27, 92, (46, 44, 40))                               # its pool on the ground
-    im.rect(44, 34, 46, 94, (40, 42, 46))                              # the stop's post and its clock, stopped
-    im.disc(45, 32, 6, (40, 42, 46))
-    im.disc(45, 32, 5, (150, 146, 124))
-    im.rect(45, 28, 46, 32, (30, 28, 26))
-    im.rect(45, 32, 48, 33, (30, 28, 26))
-    im.rect(40, 40, 50, 48, (70, 60, 40))                              # its route plate
-    im.noise(3, 2952)
+BOARD_W, BOARD_H = 256, 112             # the porch's board, drawn at twice its size (map29.zs Map29Board: Scale 0.5)
+
+
+def porch_board():
+    """VAULT OPENS / 11.45 A.M.: the safe deposit's board over its porch's bench, in its sign's gilt on black (AJ29S1),
+    a gilt rule round it, large enough to read from across the street (letters 7.5 high on the wall)."""
+    W, H = BOARD_W, BOARD_H
+    im = Img(W, H, (0, 0, 0, 0))
+    im.rect(0, 0, W, H, (70, 58, 34))                                  # its moulding
+    im.rect(4, 4, W - 4, H - 4, BLACK)
+    im.rect(9, 9, W - 9, 11, GILT)                                     # the gilt rule
+    im.rect(9, H - 11, W - 9, H - 9, GILT)
+    im.rect(9, 9, 11, H - 9, GILT)
+    im.rect(W - 11, 9, W - 9, H - 9, GILT)
+    for k, line in enumerate(PORCH_BOARD):
+        n = len(line) * 18 - 3
+        text(im, line, (W - n) // 2, 22 + 40 * k, GILT, 3)
+    im.rect(0, 0, W, 1, shade((70, 58, 34), 1.5))
+    im.noise(4, 2914)
     return im
 
 
@@ -454,20 +448,19 @@ def make(out):
         out[f"sprites/{a}{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
         out[f"sprites/{b}{L}0.png"] = indoor_face(v).png(grab=(20, 40))
 
-    im = hall(336)                                                     # TIME LOCK / OPENS 11.45 A.M., at eye height
-    plate = (182, 150, 78)                                             # (108 wide: the longer line keeps its margin)
-    y0 = 284                                                           # 52..24 over the floor, on the dado
-    im.rect(9, y0 - 1, 119, y0 + 29, (60, 46, 30))
-    im.rect(10, y0, 118, y0 + 28, plate)
-    im.rect(10, y0, 118, y0 + 1, shade(plate, 1.25))
-    im.rect(10, y0 + 27, 118, y0 + 28, shade(plate, 0.6))
-    for x, y in ((13, y0 + 3), (114, y0 + 3), (13, y0 + 24), (114, y0 + 24)):
-        im.disc(x, y, 1, shade(plate, 0.55))
-    for k, line in enumerate(TIME_LOCK_PLATE):
-        text(im, line, 64 - (len(line) * 6 - 1) // 2, y0 + 5 + 12 * k, (40, 30, 20), 1)
+    im = hall(336)                                                     # two brass plates, one over the other: TIME LOCK /
+    plate = (182, 150, 78)                                             # OPENS 11.45 A.M. at 104..76 over the floor (over the
+    for y0, lines in ((232, TIME_LOCK_PLATE), (280, PORCH_PLATE)):     # rail), PLEASE WAIT / ON THE PORCH at 56..28 (108 wide: the
+        im.rect(9, y0 - 1, 119, y0 + 29, (60, 46, 30))                 # longer line keeps its margin)
+        im.rect(10, y0, 118, y0 + 28, plate)
+        im.rect(10, y0, 118, y0 + 1, shade(plate, 1.25))
+        im.rect(10, y0 + 27, 118, y0 + 28, shade(plate, 0.6))
+        for x, y in ((13, y0 + 3), (114, y0 + 3), (13, y0 + 24), (114, y0 + 24)):
+            im.disc(x, y, 1, shade(plate, 0.55))
+        for k, line in enumerate(lines):
+            text(im, line, 64 - (len(line) * 6 - 1) // 2, y0 + 5 + 12 * k, (40, 30, 20), 1)
     out["textures/AJ29TL.png"] = im.png()
-
-    out["textures/AJ29NT.png"] = night_stop().png()
+    out["sprites/AJ2GA0.png"] = porch_board().png(grab=(BOARD_W // 2, BOARD_H))
     out["textures/AJ29BO.png"] = blind_up().png()
     out["textures/AJ29FA.png"] = first_aid().png()
     out["textures/AJ29W1.png"] = shop_window(False).png()              # the store's show windows, blinds down
@@ -558,8 +551,9 @@ def rack_front():
 
 ORDER = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "THREE LINES, BEFORE THE 14TH",
          ("GALLERY TO SHOP", "PLAIN"), ("HALL TO GALLERY", "BLUE"), ("LOBBY TO HALL", "RED"),
-         "A BLANK IS CUT AT ITS PATTERN", "AND HUNG IN ITS BAY"]
-SHEET_SCALE = 1 / 3                     # (map29.zs Map29Sheet): 192 by 130 drawn, 64 by 43 on the wall
+         "A BLANK IS CUT AT ITS PATTERN", "AND HUNG IN ITS BAY", "VAULT TIME LOCK OPENS 11.45 A.M."]
+SHEET_SCALE = 1 / 3                     # (map29.zs Map29Sheet): 204 by 152 drawn, 68 by 51 on the wall
+SHEET_W, SHEET_H = 204, 152             # (192 by 130 until 2026-12-10: the time lock's line, 191 wide, did not fit)
 
 
 def typed(im, s, x, y, seed, scale=1):
@@ -575,7 +569,7 @@ def typed(im, s, x, y, seed, scale=1):
 
 def order_sheet():
     """The fitters' works order: a typed sheet, two drawing pins, the Institute's round stamp in violet."""
-    W, H = 192, 130
+    W, H = SHEET_W, SHEET_H
     im = Img(W, H, (0, 0, 0, 0))
     im.rect(0, 0, W - 3, H - 3, SHEET)
     im.noise(3, 2981)
@@ -607,8 +601,8 @@ def order_sheet():
                 im.set(x, y + 4, shade(TYPE, 1.6))
         else:
             centred(line, y, 10 + k)
-        y += 9 if k not in (1, 4) else 13
-    sx, sy = W - 30, H - 22                                            # the stamp, struck askew
+        y += 9 if k not in (1, 4, 6) else 13
+    sx, sy = W - 30, H - 19                                            # the stamp, struck askew (under the last line)
     violet = (86, 66, 150)
     import math
     for yy in range(sy - 15, sy + 16):
@@ -634,5 +628,5 @@ def stop_faces(out):
 def make_night(out):
     plates(out)
     out["textures/AJ29RK.png"] = rack_front().png()
-    out["sprites/AJ2VA0.png"] = order_sheet().png(grab=(96, 130))
+    out["sprites/AJ2VA0.png"] = order_sheet().png(grab=(SHEET_W // 2, SHEET_H))
     stop_faces(out)
