@@ -23,6 +23,9 @@ the player at its west end facing east; five doorways with a plate over each (th
 16 deep opening (MAP11's) and a neck of ours to the part's mouth: the cistern, the trials hall (south), the gallery,
 the store north, the waiting hall at the corridor's east end. A find in four of the parts at id's hiding places
 (FINDS). No monsters, no doors to carry, no frames, no keys, no way out.
+
+The early maps (WINGS, level13): MAP13 in the classic package is the plain MAP13 with a doorway in the optics hall's
+east wall, a corridor of ours and the trials hall (tools/classic.py levels(): MAP13; src/zscript/map13test.zs MODE 4).
 """
 import copy
 import math
@@ -135,9 +138,28 @@ for _n, _a, _b, _o in doorways():
     SIGNS.setdefault((LOOK, "CO", WORDS[_n], _shift(_a, _b, _o), _w, ajarmap.DOOR_H), f"AJIQ{LOOK}{len(SIGNS):02d}")
 
 
-def sign_of(name, a, b, out):
+def sign_of(name, a, b, out, wall="CO"):
     w = abs(a[0] - b[0]) + abs(a[1] - b[1])
-    return SIGNS[(LOOK, "CO", WORDS[name], _shift(a, b, out), w, ajarmap.DOOR_H)]
+    return SIGNS[(LOOK, wall, WORDS[name], _shift(a, b, out), w, ajarmap.DOOR_H)]
+
+
+# === the parts in the early maps (the classic package only; PLAN.md, "MAP27's parts in the maps 11 to 20: the placement")
+# A map that takes a part is built twice: tools/build.py makes the plain level as ever (ajar.pk3: no doorway, no wing),
+# and tools/classic.py makes it again from the same generator, imported afresh (plain_level), with a doorway in one of
+# its walls, a corridor of ours and the part (ajar-classic.pk3, loaded after ajar.pk3, overrides it). WINGS: per map,
+# the part, its offset, the doorway (its mouth a-b in the map's wall, `out` into the corridor), the wall it is in (the
+# look's part: the sign over it is drawn on that wall) and the piece's number. The signs are this file's SIGNS (AJIQ...),
+# after the lab's, so that no other picture is renumbered.
+WINGS = {
+    # MAP13 "Sight Unseen": the trials hall, east of the optics hall (PLAN.md, "MAP13: the trials hall, as built")
+    "MAP13": dict(part="TRIALS", at=(960, 384), door=((768, 384), (768, 480)), out=(1, 0), wall="LA", number=1),
+}
+for _w in WINGS.values():
+    _a, _b = _w["door"]
+    _n = abs(_a[0] - _b[0]) + abs(_a[1] - _b[1])
+    assert len(WORDS[_w["part"]]) * 6 + 5 <= _n, (_w, _n)
+    SIGNS.setdefault((LOOK, _w["wall"], WORDS[_w["part"]], _shift(_a, _b, _w["out"]), _n, ajarmap.DOOR_H),
+                     f"AJIQ{LOOK}{len(SIGNS):02d}")
 
 
 # === the eve, made once ============================================================================================
@@ -528,3 +550,263 @@ def level(wadf, xl):
                      + ("; ".join(f"line {i} {a}-{b} of sector {s}, {tex}" for i, a, b, s, tex in p.closed) or "none"))
     pieces[-1].notes += NOTES               # (classic.build prints each piece's notes)
     return pieces, m
+
+
+# === an early map with its part (the classic package only; WINGS above) ==============================================
+def plain_level(names):
+    """The early map's generator (the last module of `names`), imported afresh together with the modules before it,
+    in tools/build.py's order: what they number among themselves is then numbered as in the plain package (MAP11's
+    SIGNS and FACES: MAP12's and MAP13's pictures over ways take the numbers after MAP11's). Whatever this process had
+    imported of them before (MAP25 brings in MAP11 and MAP21, and MAP21 adds to SIGNS) is put back afterwards."""
+    import importlib
+    import sys
+    saved = {n: sys.modules.pop(n) for n in names if n in sys.modules}
+    try:
+        mods = [importlib.import_module(n) for n in names]
+    finally:
+        for n in names:
+            sys.modules.pop(n, None)
+        sys.modules.update(saved)
+    return mods[-1]
+
+
+def _root():
+    import os
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def same_as_plain(name, m):
+    """The level `name` in the plain package made just before (./build.sh: tools/build.py writes AJAR_OUT or
+    build/ajar.pk3, then tools/classic.py runs) is m's TEXTMAP byte for byte: the level the wing is added to is the
+    plain one. Stops the build when they differ; a note, also when there is no plain package to compare with."""
+    import hashlib
+    import os
+    import struct
+    import zipfile
+    path = os.path.join(_root(), os.environ.get("AJAR_OUT") or os.path.join("build", "ajar.pk3"))
+    mine = m.textmap(name).encode()
+    sha = hashlib.sha1(mine).hexdigest()[:12]
+    if not os.path.exists(path):
+        return f"{name}: the plain level ({len(mine)} bytes, sha1 {sha}) not compared: no plain package at {path}"
+    with zipfile.ZipFile(path) as z:
+        data = z.read(f"maps/{name}.wad")
+    count, at = struct.unpack("<ii", data[4:12])
+    lumps = {}
+    for i in range(count):
+        pos, size, n = struct.unpack("<ii8s", data[at + 16 * i:at + 16 * i + 16])
+        lumps[n.rstrip(b"\0").decode()] = data[pos:pos + size]
+    if lumps.get("TEXTMAP") != mine:
+        raise SystemExit(f"{name}: the plain level made again for the classic package is not {path}'s maps/{name}.wad "
+                         f"(sha1 {sha} here): the plain package is stale (./build.sh makes both), or the generator "
+                         "numbers its pictures differently when imported here (plain_level)")
+    return f"{name}: the plain level is {os.path.basename(path)}'s maps/{name}.wad byte for byte ({len(mine)} bytes, sha1 {sha})"
+
+
+def proof_kept(name, puzzle):
+    """The level's PUZZLE is the one its kept proof is keyed on (tools/build.py: build/proofs.json, the SHA-1 of
+    tools/solve.py and repr(PUZZLE)). A note; stops the build when it is not."""
+    import hashlib
+    import json
+    import os
+    path = os.path.join(_root(), "build", "proofs.json")
+    try:
+        with open(path) as f:
+            kept = json.load(f).get(name)
+    except (OSError, ValueError):
+        kept = None
+    if not kept:
+        return f"{name}: PUZZLE not compared with a kept proof (none in {path})"
+    with open(os.path.join(_root(), "tools", "solve.py"), "rb") as f:
+        key = hashlib.sha1(f.read() + repr(puzzle).encode()).hexdigest()
+    if key != kept["key"]:
+        raise SystemExit(f"{name}: its PUZZLE is not the one its kept proof is keyed on (build/proofs.json)")
+    return f"{name}: PUZZLE is the kept proof's ({key[:12]})"
+
+
+def _inside(p, poly):
+    """p strictly inside the polygon (on its edge: not)."""
+    n = len(poly)
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        if abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) < 1e-9 and \
+                min(a[0], b[0]) - 1e-9 <= p[0] <= max(a[0], b[0]) + 1e-9 and min(a[1], b[1]) - 1e-9 <= p[1] <= max(a[1], b[1]) + 1e-9:
+            return False
+    hit = False
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+            hit = not hit
+    return hit
+
+
+def wing_apart(m, old, pieces, door):
+    """The wing (the own sectors from index `old` on, and the pieces) overlaps no sector of the early map (its first
+    `old`): no point of a new sector's 8 grid inside one of the map's (the new ones are drawn on the 16 grid), no vertex
+    of a piece inside a sector of the own map, no line of a piece across one of the own map's (apart()); and the wing
+    meets the map at the doorway's line alone, so that every line of sight from the wing into the map passes the room
+    the doorway is in. Returns a note."""
+    polys = m.polys
+    for k in range(old, len(polys)):
+        xs = [v[0] for v in polys[k]]
+        ys = [v[1] for v in polys[k]]
+        for x in range(int(min(xs)) + 4, int(max(xs)), 8):
+            for y in range(int(min(ys)) + 4, int(max(ys)), 8):
+                if not _inside((x, y), polys[k]):
+                    continue
+                for j in range(old):
+                    if _inside((x, y), polys[j]):
+                        raise ValueError(f"the wing's sector {k} overlaps the map's sector {j} at ({x}, {y})")
+    for p in pieces:
+        for v in {v for v in p.verts if v is not None}:
+            for j, poly in enumerate(polys):
+                if _inside(v, poly):
+                    raise ValueError(f"{p.part}'s vertex {v} is inside the own map's sector {j}")
+    apart(pieces, m)
+    verts, lines, sides, _, _ = m.parts()
+    joins = []
+    for ld in lines:
+        if "sideback" not in ld:
+            continue
+        s1, s2 = sides[ld["sidefront"]]["sector"], sides[ld["sideback"]]["sector"]
+        if (s1 < old) != (s2 < old):
+            joins.append(frozenset((verts[ld["v1"]], verts[ld["v2"]])))
+    (ax, ay), (bx, by) = door
+    on = all(abs((bx - ax) * (v[1] - ay) - (by - ay) * (v[0] - ax)) < 1e-9
+             and min(ax, bx) <= v[0] <= max(ax, bx) and min(ay, by) <= v[1] <= max(ay, by) for s in joins for v in s)
+    length = sum(math.dist(*tuple(s)) for s in joins)
+    assert joins and on and abs(length - math.dist(*door)) < 1e-6, ("the wing meets the map elsewhere than at its doorway", joins)
+    return (f"the wing apart from the map: no sector of the map under the wing's {len(polys) - old} sectors or its "
+            f"pieces; {NOTES[-1]}; the wing meets the map at the doorway {door[0]}-{door[1]} alone")
+
+
+# --- MAP13 "Sight Unseen" with the trials hall ---------------------------------------------------------------------------
+# The doorway: a plain opening (MAP11's, ajarmap.opening: 16 deep, 96 high) in the optics hall's east wall (x 768), y
+# 384..480, 96 wide, with TRIALS HALL over it, its line shut to monsters. Frame 102's recess and stub are at y 288..352
+# (the stub x 784..832): 32 of wall between them and the doorway. The TEAL leaf leans 40 off the wall at (728, 520), its
+# face 64 wide (y 488..552): 8 clear of the doorway. The corridor (MAP11's look: CO, FC, KC; 160 high) runs east from
+# the opening to x 1568, y 384..480, and turns south at its end, x 1440..1568, down to the trials hall's mouth (id's line
+# 200) at y 192. The part at + (960, 384): x 1344..3008, y -480..1120, east of everything of MAP13's (x 1280 at most).
+LEAN13 = (728, 520)                      # the TEAL leaf's place (map_institute3: ajarmap.pair), which does not move
+FRAME102 = (288, 352)                    # frame 102's mouth in the same wall (its stub behind it: x 784..832)
+# the corridor: its east run 160 wide behind the doorway's 16 (y 360: 8 clear of frame 102's stub, whose top is y
+# 352), its south leg the mouth's 128 down to the trials hall
+CORRIDOR13 = dict(east=(784, 360, 1568, 520), turn=(1440, 1568), ceil=160, light=176)
+WALL_H = 256                             # the look's wall pictures (CO): a lower wall shows their foot (lay13)
+FINDS13 = ((MEDIKIT, 1424, 352), (BOX_OF_SHELLS, 1456, 352))     # MAP10's: in closet 93, where id's blue card lies
+# what the corridor has (Vadim's coordinator, 2026-12-11: "make it a corridor of the Institute"): two shut doors of
+# the Institute in its north wall, a third and two thirds along the run (their west ends, on the 64s: the face is
+# gfx_institute.face, the corridor's wall CO with the look's plain leaf at its foot, 64 wide; no special, no sector);
+# between them on the south wall the eve's corridor things as eve27.g1 has them (its corridor south 123): the notice
+# board with the bench under it (x: their middle), further on the fire point; on the end wall the run walks toward
+# (x 1568) MAP18's SAFETY FIRST as the eve hangs it (eve27.sign), on the run's axis
+SHUT13 = (1024, 1280)
+NOTICE13, FIRE13, END13 = 1136, 1248, "safety"
+FACES = {}                  # (look, wall, shift, keys, words) -> texture: gfx.py draws them (gfx_institute.face)
+for _x in SHUT13:
+    FACES.setdefault((LOOK, "CO", _x % 64, "", ""), f"AJIU{LOOK}{len(FACES):02d}")
+
+
+class _Walls:
+    """eve27.Dress's piece for walls of an early map's own (Dress places on a piece's lines, in MAP10's coordinates
+    less the piece's offset): no offset; each wall() a line a-b, its front side (into the room) on its right. The
+    things go into `things` (a piece's: written with it)."""
+
+    def __init__(self, things):
+        self.dx = self.dy = 0
+        self.verts, self.lines, self.things = [], [], things
+
+    def wall(self, a, b):
+        self.verts += [a, b]
+        self.lines.append(dict(v1=len(self.verts) - 2, v2=len(self.verts) - 1))
+        return len(self.lines) - 1
+
+
+def dress13(things, x1, y1, x2, y2):
+    """The corridor's things (eve27's actors and pictures, placed here: not eve27.dress, which is MAP27's). Returns
+    what is in the way: (what, its reach out of the wall)."""
+    import eve27 as E
+    d = E.Dress(_Walls(things))
+    d.row = "MAP13"
+    kept = len(E.BODIES)
+    south = d.p.wall((NOTICE13 + 64, y1), (NOTICE13 - 64, y1))       # (westward: its front is north, into the run)
+    d.wall("noticeboard", south, None, z=40, scale=70)               # as eve27.g1 (line 79)
+    E.furn(d, "bench", south, None)
+    fire = d.p.wall((FIRE13 + 64, y1), (FIRE13 - 64, y1))
+    E.firepoint(d, fire, 64)                                         # (its board's middle at FIRE13)
+    end = d.p.wall((x2, y2), (x2, y1))                               # (southward: its front is west, down the run)
+    E.sign(d, END13, end, None)
+    del E.BODIES[kept:]                                              # (MAP27's list: the notes of its own bodies)
+    return [(f"{t['key'] or 'a block'} at ({t['x']:.0f}, {t['y']:.0f})", t["y"] + t["r"] - y1)
+            for t in d.placed if t["kind"] == "solid"]
+
+
+def level13(wadf, xl):
+    """MAP13 for the classic package: the plain level (tools/map_institute3.py, imported afresh: plain_level) and the
+    wing. tools/classic.py levels(): MAP13."""
+    w = WINGS["MAP13"]
+    I3 = plain_level(("map_institute1", "map_institute2", "map_institute3"))
+    assert I3.LOOK == LOOK, ("the wing is drawn in the Institute's look 3; MAP13 is built in", I3.LOOK)
+    notes = [same_as_plain("MAP13", I3.m), proof_kept("MAP13", I3.PUZZLE)]
+    m = copy.deepcopy(I3.m)
+    old = len(m.polys)
+    m.align |= gfx_institute.ALIGNED
+    # the doorway, clear of frame 102 and of the leaf
+    (a, b), out = w["door"], w["out"]
+    lo, hi = sorted((a[1], b[1]))
+    assert a[0] == b[0] == 768 and out == (1, 0), "the doorway is in the optics hall's east wall"
+    assert hi - lo >= 64 and lo - FRAME102[1] >= 32 and hi <= LEAN13[1] - 32 - 8 and hi <= 640, (lo, hi)
+    leaf = [t for t in m.things if t["type"] == ajarmap.DOOR_T and t["args"][1] == ajarmap.TEAL]
+    assert sorted((t["x"], t["y"]) for t in leaf) == [(40, 520), LEAN13], ("the TEAL leaves", leaf)
+    ajarmap.opening(m, a, b, out, 0)
+    c, d = (a[0] + out[0] * OPEN, a[1] + out[1] * OPEN), (b[0] + out[0] * OPEN, b[1] + out[1] * OPEN)
+    m.line(a, b, upper=T(w["wall"]), lower=T(w["wall"]), dontpegtop=True, dontpegbottom=True)
+    m.line(a, b, upper=sign_of(w["part"], a, b, out, w["wall"]), exact=True, blockmonsters=True)
+    # the corridor is lower than the look's 256 high walls: each wall of it hung from its ceiling as far down the picture
+    # as puts the picture's foot (the skirting, the dado) on the floor, as MAP27's eve lays them (look27; _lay)
+    lay = {"offsety": (WALL_H - CORRIDOR13["ceil"]) % WALL_H}        # (an integer: UDMF's offsety is one)
+    m.line(c, d, upper=T("CO"), lower=T("CO"), dontpegtop=True, dontpegbottom=True, sideuser=lay)
+    # the corridor, round to the part's mouth
+    dx, dy = w["at"]
+    x1, y1, x2, y2 = CORRIDOR13["east"]
+    t1, t2 = CORRIDOR13["turn"]
+    p, q = mouth(w["part"], dx, dy)
+    assert x1 == c[0] and y1 < lo and hi < y2 and t2 == x2 and {p, q} == {(t1, p[1]), (t2, p[1])} and p[1] < y1, (p, q)
+    assert y1 > FRAME102[1], ("the corridor clear of frame 102's stub (its top y 352)", y1)
+    assert x2 - x1 > 0 and all(208 <= y <= 800 for y in (y1, y2)), "the corridor's east run in the free ground east of the hall"
+    poly = [(x1, y1), (x1, y2), (x2, y2), (x2, p[1]), (t1, p[1]), (t1, y1)]
+    m.sector(poly, floor=0, ceil=CORRIDOR13["ceil"], light=CORRIDOR13["light"], wall=T("CO"), ftex=T("FC"), ctex=T("KC"))
+    for e, f in zip(poly, poly[1:] + poly[:1]):
+        if {e, f} != {p, q}:                                # (not the mouth: the seam; the opening's face has its own)
+            m.line(e, f, sideuser=lay)
+    # the two shut doors in the north wall: the face (gfx_institute.face: the wall over the leaf) on a piece of it
+    for sx in SHUT13:
+        assert x1 + 64 <= sx and sx + 64 <= t1 - 32 and sx % 64 == 0, ("a shut door on the run's north wall", sx)
+        m.cut((sx, y2), (sx + 64, y2))
+        m.line((sx, y2), (sx + 64, y2), mid=FACES[(LOOK, "CO", sx % 64, "", "")], sideuser=lay)
+    # the part, east of everything of MAP13's
+    piece = part(wadf, xl, w["part"], dx, dy, number=w["number"])
+    east = max(v[0] for poly in m.polys[:old] for v in poly)
+    assert min(v[0] for v in piece.verts if v is not None) > east + 16, ("the part east of MAP13", east)
+    found = []
+    for kind, x, y in FINDS13:
+        s = piece.sector_at((x + dx, y + dy))
+        assert s == 93, ("the find in closet 93", x, y, s)
+        piece.add_thing(kind, x, y)
+        found.append(f"Doom's {kind} at ({x + dx}, {y + dy})")
+    # the corridor's things (written with the piece: its things, in the map's coordinates)
+    things = len(piece.things)
+    reach = dress13(piece.things, x1, y1, x2, y2)
+    for what, r in reach:
+        assert (y2 - y1) - r >= 64, ("64 of free way past", what, r)
+    for t in piece.things[things:]:
+        assert x1 < t["x"] <= x2 and y1 <= t["y"] <= y2, ("a thing of the corridor's outside it", t)
+    notes.append(f"MAP13's corridor: shut doors (AJIU) at x {', '.join(f'{s}..{s + 64}' for s in SHUT13)} of its north "
+                 f"wall; {len(piece.things) - things} things of the eve's (the notice board and bench at x {NOTICE13}, "
+                 f"the fire point at x {FIRE13}, {END13} on the end wall at y {(y1 + y2) // 2}); the free way past the "
+                 f"bench {min((y2 - y1) - r for _, r in reach):.0f}")
+    notes.append(wing_apart(m, old, [piece], (a, b)))
+    notes += [f"MAP13's wing: the doorway {a}-{b} ({hi - lo} wide, TRIALS HALL over it, shut to monsters); the corridor "
+              f"x {x1}..{x2}, y {y1}..{y2}, then south at x {t1}..{t2} to the mouth at y {p[1]}; the trials hall at + "
+              f"({dx}, {dy}); the find in closet 93 (id's blue card's place): {'; '.join(found)}"]
+    piece.notes += notes
+    return [piece], m
