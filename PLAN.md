@@ -1082,8 +1082,14 @@ frame, door, key or monster moves, and the proofs stay as they are.
   **Built, part by part** (each struck from "left" here by its task): the trials hall in MAP13 (2026-12-11: "MAP13:
   the trials hall, as built", at the end; a doorway TRIALS HALL in the optics hall's east wall beside the TEAL
   leaf, a corridor of the Institute, the hall, a medikit and a box of shells in the closet between the booths;
-  **not played by him**). **Left:** the waiting hall and the museum's way in MAP11, the gallery and the canteen in
-  MAP17, the cistern in MAP20, the store in MAP14 with the Flip.
+  **not played by him**); the waiting hall and the museum's way in MAP11 (2026-12-11: "MAP11: the waiting hall
+  and the museum's way, as built", at the end; in the classic package the level begins in the waiting hall, facing
+  the corridor to the lobby; a doorway WAITING HALL in the lobby's east wall; a medikit and a box of shells in the
+  closet off the room of the four columns; **not played by him**: in particular the level played through from the
+  new start, with the shotgun and the TEAL leaf a walk away by the old one). id's other mouths are shut double
+  doors or a steel shutter in every part since that task (the lab too). **Left:** the gallery and the canteen in
+  MAP17, the cistern in MAP20, the store in MAP14 with the Flip (its two shut doors are 68 high, id's opening,
+  and squat: to be looked at when the store is built).
 - **B: the early places AFTER, in Doom's look; MAP30's end is AFTER** (Vadim, 2026-12-06: "maybe we could have some
   parts of our early locations (maps 01 - 10) wearing doom look? So it's happening AFTER where Doom occupied the
   whole world, including our city?", and for MAP30's end: MAP01's place AFTER, in Doom's look "full, or partly, so I
