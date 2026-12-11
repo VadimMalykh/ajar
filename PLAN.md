@@ -842,14 +842,17 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   the strongroom door `PLEASE WAIT / ON THE PORCH`; and the words when the third line is hung. **Not played by
   him.** His to judge: whether the first view reads as sitting; the quiet stretch on the porch after the turn (the
   first monsters reach him there 20 to 38 s on, the last 55 to 80 s, 94 s once in twelve runs).
-- **C: the square's lamp heads show yellow by day** (seen by the builder of `map29-play2` in its day pictures;
-  `Map29LampOut` not looked into).
-- **A: the way in for a door is told by nothing.** A cut blank reaches the gallery only over the roofs and down the
-  lantern's lip (the wicket is a squeeze, the great doors are shut). The works order names the three lines, not the
-  way in. His first play to judge; plan: a line on the works order ("DOORS GO IN BY THE ROOF LANTERN") or a
-  fitters' hoist seen at the lantern from the street.
-- **A: the works order gives each line by its two places** ("GALLERY TO SHOP  PLAIN"): that the blank is cut at
-  the second and hung at the first is left to the plates' colours. His first play to judge.
+- ~~**A: the way in for a door is told by nothing**~~, ~~**A: the works order gives each line by its two
+  places**~~, ~~**C: the square's lamp heads show yellow by day**~~ **Built 2026-12-11** (task `map29-ways`, a
+  worker on Opus, on Vadim's "Let's go with map29 and map28 questions"; "MAP29: the way in told by things; the
+  works order; small mends", at the end): three fitters' boards DOORS / BY THE ROOF with an arrow (the safe
+  deposit's porch, the archway to the yard, the yard's stair), a plank walk over the roof from the stair's top to a
+  work lamp at the lantern; the works order a table DOOR, CUT AT PATTERN, HANG IN BAY with the line DOORS GO IN BY
+  THE ROOF LANTERN. DOWN ONLY; the put-out lamps grey by day (they kept Doom's yellow head). The design is the
+  session's, not read by him before the making. **Not played by him.** His to judge: whether the boards are too
+  much of a hand held out (he found the roofs by himself in his first play); the boards' and the sheet's words.
+  Not done, because it cannot be: the lantern seen from the street (the fronts stand to 512 and the parapet hides
+  the roof), so the trail's last step is told on the roof alone.
 - ~~**A: no secrets**~~ **Built 2026-12-11** (task `map29-v2`; "MAP29: the second version in the level", at the
   end): three counted secrets: the exchange's call office (through the Stray door made at the building site), a light
   well off the roofs (dropped into from the roof, its prize seen through a barred window at the stair's foot; in
@@ -860,8 +863,10 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   through has lost the secret, and with it the level's only rocket launcher (the main way never needs it). The
   model says so ("can be lost for good: call office", allowed by the PUZZLE's `optional`). If it is too harsh: the
   made Stray stays open longer, or the launcher lies elsewhere.
-- **C: the light well reads only from the stair's foot**: from the roof's kerb its prizes 336 below are specks
-  (the builder's picture 12). **C: the scaffold board on the hoarding is painted on the panel**, not a body.
+- ~~**C: the light well reads only from the stair's foot**~~, ~~**C: the scaffold board on the hoarding is painted
+  on the panel**~~ **Built 2026-12-11** (`map29-ways`, the same section): a bulkhead lamp over the well's gate and a
+  lit patch round the armour (out by day with the street's lamps); the board a body standing against the panel.
+  From the kerb the armour is still small, in a lit place now: taken as enough for a secret, his to say.
 - ~~**B: the Stray door's rule and the building site's frame**~~ **Built 2026-12-11** (the lab: "The fitter's lab:
   the building site", map FITTER; the level: `map29-v2`): the site behind the hoarding entered by a squeeze, a frame
   with no room (`ROOM 14 / NOT BUILT`), BLANK IV on a trestle; hung there it is a Stray door. The outline's "opens
@@ -55877,3 +55882,18 @@ words on the screen ("nobody read that. We need more clues"): five changes. The 
   it was a speck in the dark.
 - The lantern is not seen from the street (above), so the trail's last step is told only on the roof: by the walk and
   the work lamp.
+
+### The last round before the merge (2026-12-11, the session; the turn of 09:53, main f67be07 merged in: notes only)
+
+- `wt.sh pack` at 6f8db38 (`BUILD_MEM=5g`). `tools/pkgdiff.py`: the packed package is entry for entry the worker's
+  tested one (6058 of 6058 identical; the classic package 9 of 9), so the worker's checks above are checks of this
+  package and were not run again.
+- Against main's package: 6038 entries identical, 9 differ (`maps/MAP29.wad`, `mapinfo.txt`, `trnslate.txt`,
+  `map29.zs`, `map29test.zs`, `AJ2VA0`, `AJ29HB`, and the DOWN ONLY notice's posts `AJ2OC0`, `AJ2OD0`: grain, at most
+  10 levels), 11 new (`AJ29WE`, `AJ29WN`, `AJ29A0` to `AJ29G0`, `AJ29SB`, `AJ29SE`).
+- The worker's pictures (mode 27) looked at by the session: the three boards from where each is read (each arrow
+  points the way), the plank walk from both ends with the lamp's pool at the lantern, the works order from 48 away
+  (every row read), the board at the hoarding from a slant, the well from the kerb and from inside, the square by
+  day before and after (the lamp heads). Nothing sent back.
+- Seen in the day views and not this task's: the street's fronts cut off by the sky over THEN's square (Vadim's note
+  of 2026-12-11; the task `map29-sky` of another session).
