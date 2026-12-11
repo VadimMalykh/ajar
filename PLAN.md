@@ -74,9 +74,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH) was played by him (Vadim, 2026-12-10: "yes,
   checked and it's wokring"), and **MAP11's new version is built** ("MAP11: the control booth", at the end;
   headless only): the trial's hall in the experiment hall, the night room behind a gate that opens when the
-  company is dead; the door puzzle unchanged (10 door actions). **Owed:** his play of it, and his judgement of:
-  the fight's size (the bot: rockets 60 to 82 s, plasma 63 to 90 s, the shotgun 167 to 202 s and 423 to 934 from
-  the arch-vile through the glass); the pens emptying over a minute. (The place by the booth's door, where a
+  company is dead; the door puzzle unchanged (10 door actions). **Played by him** (Vadim, 2026-12-11: "map11,
+  played - ok"). **MAP11 owes nothing of the return wall.** He named none of what was his to judge (the fight's
+  size, which the bot took in 60 to 82 s with rockets, 63 to 90 s with plasma, 167 to 202 s with the shotgun and
+  423 to 934 from the arch-vile through the glass; the pens emptying over a minute): taken as they are, his to
+  ask for. (The place by the booth's door, where a
   chaingunner twice stood three minutes in his sight and was never fired at, was the test bot's plan and not the
   level: every place in his sight is met through the pair by each kind of shot; mended in the bot, 2026-12-11.)
 
@@ -221,7 +223,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   2026-12-10: "Let's continue by our owed plan with it's Trio and Return wall parts") taken as yes, and **the trial
   is being built as the lab map BOOTH** (task `uturn-booth`; "The control booth trial", at the end, once it is
   merged). The trial is merged and **he played it** (Vadim, 2026-12-10: "yes, checked and it's wokring").
-  **MAP11's new version is built** ("MAP11: the control booth", at the end). **Owed still:** his play.
+  **MAP11's new version is built** ("MAP11: the control booth", at the end) and **played by him** (Vadim,
+  2026-12-11: "map11, played - ok"). **Nothing owed of the return wall.**
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
   (below).
