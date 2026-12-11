@@ -443,21 +443,19 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
   shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
   2026-12-03). Whether the dead frame goes NOW is open. Not built.
-- **To check: more of Doom's MAP01 in the level, or all of it, and the same place part of the Institute THEN**
-  (Vadim, 2026-12-05: "Also add to owed plan to check if we can include bigger part of Doom's map01 (or even entire
-  map) making it also part of institure in THEN"). **Nothing checked, nothing designed, nothing built.** What is
-  there today: `tools/classic.py entryway_open` sews in a trimmed piece of Entryway, 11 of its sectors (`PIECE_KEEP`:
-  the start hall, the ledge, the green corridor), joined to Ajar's rooms at its line 1 (the throat) and its line 302
-  (the neck); AFTER the same piece a second time. The check is to answer, before any design:
-  - how much more of MAP01 fits where it would stand NOW, against the level's own rooms around it (the whole map's
-    footprint laid on MAP25's plan), and the same AFTER;
-  - what stands on that ground THEN today, and what the Institute's rooms THEN on Entryway's footprint would be
-    (the session's reading of "part of the Institute THEN", not confirmed by Vadim: THEN the player walks the
-    Institute's rooms where Doom's map stands NOW);
-  - what it does to the puzzle and its model (`tools/puzzle25.py`: Entryway is one place, the source's; more of it
-    brings id's own doors, secrets, monsters and exit, and id's exit must not end the level);
-  - the cost: sectors, things and monsters over the budget lines, the build and the tests.
-  MAP26 holds a whole Doom map already (Circle of Death, since 2026-12-03), so sewing a whole map in is known to work.
+- **More of Doom's MAP01 in the level, or all of it, and the same place part of the Institute THEN: checked
+  2026-12-11, his to choose** (Vadim, 2026-12-05: "Also add to owed plan to check if we can include bigger part of
+  Doom's map01 (or even entire map) making it also part of institure in THEN"). The check: "MAP25: more of Entryway,
+  the check (2026-12-11)", at the end of this file; its page with the plans:
+  https://claude.ai/artifact/VnvTaHmeAtPsErdqME1nf5 . **Nothing designed, nothing built.** In short: where it stands
+  today the whole map does not fit (its yard, 52% of its floor, lies on the stores, their closet, G and H; its north
+  room on the passage and the night room; its bonus room on the machine hall). Way A: the indoor rooms that do fit
+  (the rock hall, the window and terrace, the exit, the closet behind the start: 38 of 59 sectors, 37% of the floor),
+  nothing moved, the yard walled off at the terrace. Way B: all of it, Entryway and what hangs on it moved about
+  (512, 1216), a new corridor from D9 to the ledge, the passage, the night room and the machine hall re-laid at the
+  three times; THEN the same piece a third time in the Institute's look, as MAP27's eve. Advised: B, and before it a
+  try-out of Entryway in the Institute's look (`tools/looktry.py`). Open with him: A, B or neither; whether THEN is
+  read rightly; with B, the way out behind id's exit door or kept on the green corridor.
 
 ### MAP26 "Any Door Will Do"
 
@@ -700,6 +698,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
+  Proposed 2026-12-11, not answered: the store in MAP14 as the Flip's room (it fits south of the canteen), the hall
+  in MAP13 ("MAP27's parts in the maps 11 to 20: the placement", at the end).
 - ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
   2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
   cabinets and the rest), the three signs and eleven other wall pictures smaller and lower, the store's bench tops
@@ -1054,6 +1054,12 @@ frame, door, key or monster moves, and the proofs stay as they are.
   memorable things. The places by sector, his words and Claude's first notes: "MAP27's parts in the maps 11 to 20:
   which parts, and something to remember them by", at the end. Each part is a task of its own (a design first, to
   him), and its memorable thing is built in MAP27 in the same task.
+  **The placement is proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's go with" this item; told to him in
+  short, **not answered, nothing built**: "MAP27's parts in the maps 11 to 20: the placement", at the end): MAP11
+  the waiting hall and the museum's way (the level begins in the waiting hall), MAP13 the trials hall, MAP14 the
+  store (with the Flip), MAP17 the gallery and the canteen, MAP20 the cistern; each only in the classic package
+  (a part of id's map needs Doom's wad at build time, as MAP25's Entryway does); a lab first, map PARTS, with every
+  part by itself. The memorable things are the eve's M2 to M7, which are built.
 - **B: the early places AFTER, in Doom's look; MAP30's end is AFTER** (Vadim, 2026-12-06: "maybe we could have some
   parts of our early locations (maps 01 - 10) wearing doom look? So it's happening AFTER where Doom occupied the
   whole world, including our city?", and for MAP30's end: MAP01's place AFTER, in Doom's look "full, or partly, so I
@@ -1138,7 +1144,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
-   design first.
+   design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed, not answered ("MAP27's
+   parts in the maps 11 to 20: the placement", at the end); a lab of the parts first.
    Added 2026-12-06 (Vadim's idea; with MAP30): the early places AFTER in Doom's look.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
@@ -55698,6 +55705,229 @@ The session's reading, which he may put right:
 - **Owed from this, beside the maps left**: MAP12 MODE 2 (the store's hole, `intoTheStoreByTheHole`) fails one of
   its two checks on main's package too, a different one each run: an unsteady test or an unsteady squeeze, not
   looked into.
+
+## MAP25: more of Entryway, the check (2026-12-11; nothing designed, nothing built)
+
+The check owed since 2026-12-05 ("Owed", MAP25; Vadim: "check if we can include bigger part of Doom's map01 (or even
+entire map) making it also part of institure in THEN"). By Claude on Fable; the page shown to Vadim, with the three
+plans: https://claude.ai/artifact/VnvTaHmeAtPsErdqME1nf5 . His choice is open.
+
+**How it was measured.** Two scripts in the task's scratch folder (gone with it; forty lines each): the whole of
+MAP01 as a `classic.Piece` (number 0, exits kept) rasterised by `Piece.sector_at` on a grid of 16, and each cell
+looked up in the polygons of `map_opendoor.build(classic=True).m` at Entryway's place NOW (0, 0), AFTER (-6144) and
+THEN (+6144); the same with Entryway moved, against the own sectors south of D9 (box bottom under y 320) with 16 of
+wall; and id's sectors as a graph on foot (24 up at most, 56 of room, id's doors open, the lift and the four pillars
+at either height).
+
+**Entryway whole**: 59 sectors, 370 lines, 69 things, (-1304, -960) to (2072, 2688), 5.76 million square units of
+floor. Today's piece (`PIECE_KEEP`, 11 sectors) is 17% of that floor. MAP25's own map: 2987 sectors, 1404 things;
+north of y 2432 and around Entryway's east side the level has nothing at any time.
+
+| part of id's map | id's sectors | floor | where it stands today, NOW (AFTER the same) |
+|---|---|---|---|
+| start hall, stairs, ledge, low passage, window, west yard, green corridor | 0, 2 to 7, 9, 10, 11, 52 | 17% | in the level |
+| the rock hall, its two pillars, the window platform, the east alcoves (secret 28) | 18, 19, 20, 33, 40, 23, 25, 27, 28, 29, 38, 39 | 8% | free |
+| the terrace under the window, its secret alcove | 24, 26, 30, 31 | 1% | free |
+| the corridor from the green one down to the hall | 1 | 1% | free NOW and AFTER; THEN the anteroom (-192, 704)-(448, 1664) is on it and on the hall's west corner |
+| exit corridor, door and room (the exit switch is line 162, (960, 1216)-(1024, 1216)) | 32, 34, 35, 36, 37 | 1% | free |
+| the secret closet behind the start, its door and lift | 8, 22, 21 | 0.3% | free; the closet's west wall (line 3, x -64, a switch) is where the throat's east wall stands |
+| the west yard's rim | 12, 13 | 9% | free but for 16 cells on H's north-west office (-496, 128)-(-336, 256) |
+| the water yard and its rim | 14, 15, 17, 16 | 52% | on the stores (300, -832)-(1004, -132), their closet, G, G's office, H from y -976 to -448, H's east office |
+| the door north, the room of four pillars, its secret | 53, 54, 55, 43 to 51, 41, 42 | 11% | on the passage, the yellow door, DN, the night room and its recesses |
+| the bonus room east of the green corridor, its secret | 56, 57, 58 | 1% | on the machine hall's west end (640, 1408)-(1024, 1728) |
+
+Of the part not kept today, 22% of the cells lie on a sector of the level's own, at each of the three times.
+
+**What does not move the answer.** The yard joins the rest of id's map only along the terrace's edge (lines 231 to
+233, sector 17 against 24), and `Piece.trim` keeps or drops whole sectors: a yard cut short is not to be had from the
+tool, only no yard, with a wall at the terrace. Sectors: 48 more a copy, 144 with a copy THEN, on 2987. The build:
+the piece's conversion takes seconds.
+
+**Way A, the indoor rooms, nothing moved.** `PIECE_KEEP` grows by the rows marked free: 38 of 59 sectors, 37% of
+the floor. The yard is a wall at the terrace's edge, so the hall's window looks at a wall; the north room and the
+bonus room stay out. To settle in it: the closet's wall against the throat (the throat 56 wide, or the two walls
+back to back), the rim's corner at H's office. One task. It does not carry the idea THEN: without the yard the plan
+is not Entryway's.
+
+**Way B, all of it, Entryway moved.** Moved by (512, 1216) no cell of Entryway is on or within 16 of the Institute
+south of D9; so by (512, 1280), (576, 1216), and north alone from (0, 1280) up ((0, 1216) leaves 6 cells on H's
+north end). Then:
+- the way in: from D9 (x -160..-32, y 320) to the ledge behind id's start (line 1, at (384..448, 1920) with (512,
+  1216)): about 2000 of corridor, past the yard's south-west corner (its rim's west end is then at x -8, H's east
+  wall at -32) and east under the low passage. The strip between the two yards is free. With no move east the
+  corridor has to go west round that corner and back. The first sight stays id's start, seen from behind it;
+- what hangs on Entryway north of D9 is re-laid at the three times: 208 own sectors NOW in (-160, 320)-(1936,
+  2272), their twins THEN and AFTER: the vestibule, the throat, the neck and its red skull's door, the stub, the
+  yellow door, DN, the night room, the machine hall, its corridor and post, THEN's anteroom (which goes: Entryway's
+  own rooms stand there THEN);
+- where the neck hangs: on id's exit room's north wall in place of the exit switch (64 wide, as line 302 is), so
+  that the way out lies behind id's exit door, which is what "Doom II's own order" (settled 2026-12-05, "Owed", B)
+  says in words today; the machine hall then north-east of it, clear of the yard's north tip (1712, 1536 of id's).
+  Or kept on the green corridor's line 302, and then the north room stays out, since the passage stands on it;
+- the tests: 29 modes of MAP25, and about 50 places north of y 1200 written as numbers in its ZScript tests (a
+  rough count by grep); the model's
+  walk lengths; the stand-in room of `ajar.pk3` alone. `E_DX, E_DY` are PIECE's too: MAP25 gets offsets of its own.
+A version of its own: three or four tasks, the move the largest.
+
+**THEN, as part of the Institute.** Today THEN has the anteroom on Entryway's spot (Ajar's own room, 640 by 960),
+the passage, the night room and the machine hall beside it, and south of it the same north block as NOW. Claude's
+reading of his words, not confirmed: THEN this wing has Entryway's plan in the Institute's look, and NOW the leak
+has made it Entryway; MAP27's idea of the same day ("map itself still recognizable (by geometry) but it wears our
+institute look", "it always was part of institute") at the place the leak comes from. Made as MAP27's eve: the piece
+a third time (number 3, +6144), dressed room by room by `tools/look27.py`'s way from a table of places by hand (59
+sectors; MAP27's had 186), id's monsters and pickups out, id's secrets not counted, the yard a court of the
+Institute under the city's sky. Nothing of Ajar's own copies id's plan: the piece is read from the player's
+doom2.wad as the other two are. `tools/looktry.py` (the try-out that showed Refueling Base and The Focus in the
+Institute's look beside id's) takes MAP01 as one more candidate: a board for him before any level is touched.
+
+**The puzzle and its model.**
+- Entryway stays one place (SRC). On id's map, but for the ledge behind the start (7, with 9 and 10: a drop of 48
+  in id's map, MAP25's lift since 2026-11-29), every sector reached on foot reaches every other and back, the yard
+  and the closet too; there is no key in it. The yard's bank (15, 56 over the low grass) is not reached on foot in
+  this reckoning.
+- puzzle25's places and regions stay; an edge moves only with the neck (SRC to SRC_ST by the red skull's door).
+- id's exit: line 162 is taken off by `Piece` already (`exits="off"`).
+- id's secrets: five sectors (8, 17, 28, 41, 57). To count once, NOW; cleared in the copies AFTER and THEN.
+- Monsters single player, in today's piece and in the rest: skill 1 2 and 7, skill 3 5 and 14, skill 4 6 and 21
+  (zombiemen and imps), on 287 NOW and THEN.
+- id's pickups in the rest: the shotgun (thing 37, the yard), the rocket launcher (52, secret 57), the green armour
+  (17, secret 41), three medikits (the exit room), eight health bonuses (the bonus room), shells, stimpacks. Which
+  stay is the design's, by `tools/budget.py`.
+- With B and the neck at id's exit each walk from D9 to the neck is about 3000 longer.
+
+**Advised** (Claude): B, and first the try-out of Entryway in the Institute's look, a small task that changes no
+level and shows whether THEN reads as the Institute. **Open with Vadim**: A, B or neither; the reading of THEN;
+with B, the way out behind id's exit door or on the green corridor.
+## MAP27's parts in the maps 11 to 20: the placement (a proposal, 2026-12-11, Claude on Fable; told to Vadim in short, not answered; nothing built)
+
+On Vadim's "Let's go with" this item of "Owed" (2026-12-11). It answers what "MAP27's parts in the maps 11 to 20:
+which parts, and something to remember them by" left open: which part in which map, by which way in, and what the
+player does there. Made from three readings of the code that day (the seven parts in id's MAP10 and how a piece of an
+id map is sewn in; the plans of MAP11 to 15; of MAP16 to 20: every box below was measured in the wad or in the built
+maps). **A proposal: nothing is agreed and nothing is built.**
+
+**The proposal in one line:** five maps take the seven parts, about every second level from the Institute's front
+door to the last level before part III: MAP11 the waiting hall and the museum's way, MAP13 the trials hall, MAP14
+the store (with the Flip, as agreed), MAP17 the gallery and the canteen, MAP20 the cistern.
+
+### What the code allows
+
+- **A part of id's map comes into a level only from Doom II's wad, at build time** (`tools/classic.py`: `Piece`,
+  `trim`, `seam`), as Entryway comes into MAP25. Maps 11 to 20 are built without the wad today. So each map that
+  takes a part is built twice, as MAP25 is: in the plain package as it is now, file for file (no wing, no doorway),
+  and in the classic package with the wing. Vadim's game always has the classic package (`run.sh` loads it when the
+  wad is there). The plain package's proofs and tests do not change.
+- **A piece is moved, never turned** (`Piece(dx, dy)`: no rotation, and no change of height either). So a part keeps
+  MAP10's compass, its mouths face where id's face, and it is met by a wall of the map that faces the other way, or
+  by a corridor of ours that bends round. A change of height (`dz`) is small to add and is needed only for a map's
+  upper floors: the five places below are all on a ground floor.
+- **A seam is one wall of the piece against one edge of ours** between the same two points; heights need not match.
+- **The look and the things come from the eve's own code**: `look27.apply` and `eve27.dress` need the whole of
+  MAP10 (their asserts), but a piece keeps id's numbers until it is written, so the eve's house is dressed whole,
+  exactly as MAP27 does it, and then cut down to the part (`trim(sectors=...)`). The part in the early map and the
+  room on MAP27's eve are then the same code and cannot drift apart. What is MAP27's alone is taken off the cut
+  part: the hinge doorways' portals, the ten-year frame, the gate's row and the burst wall, the leaning doors.
+  This is one tool, built once, with the first part.
+- **No entry in a proof** for a wing with no frame in it, joined to one region (MAP11 to 17: `solve.py` goes by the
+  PUZZLE's graph alone). MAP18 and MAP19 are proved by their own measure; MAP19's double follows the player into
+  any room, so a walked wing there is a change to its measure: MAP19 takes none. MAP20: a dry wing off a dry room
+  needs no entry.
+
+### The parts (MAP10's own coordinates; sectors are id's)
+
+| part, as the eve names it | box x; y | the mouth used, and which way it is walked | its thing on the eve (built 2026-12-06) |
+|---|---|---|---|
+| 1 the canteen (24, 25, 46) | -320..384; 960..2240, 240 high | 46, east side, from the gallery (walked west) | none since the hoist went: the height and the piers |
+| 2 the gallery (40, 41, 103 to 105) | 384..704; -128..1408 | its south end (id's doorway 2), walked north | M3, the scale along the east wall |
+| 3 the cistern (119, 127, 139, 140, 120 to 122) | -1920..-808; 1152..2176 | the one mouth, on its south side (walked north) | M2, the depth marks on the pool's piers |
+| 4 the waiting hall (158, 157, 163, 160 to 166) | -1280..-64; -1472..-256, 144 high | west, id's doorway 3 (MAP27's YELLOW doorway) | M7, the palms under the lit squares |
+| 5 the museum's way (58, 60, 61, 70 to 72) | -64..1792; -1920..-640 | west, door 166 from the waiting hall (walked east) | M6, FOUR COLUMNS. / FOUND ON THE SITE. by id's four green pillars; the glass case |
+| 6 the store (0, its bays, 31, the closets) | 320..1920; 960..2304, 240 high | doorway 1 (south-west, walked north) or the east doors | the fitters' shop: a bench in each numbered bay; M4, bay 4 SEALED BY ORDER |
+| 7 the trials hall (62, 73, 84, 86 to 94) | 384..2048; -864..736, 256 high | the corridor at its north-west (walked south, then east) | M5, booths A and B |
+
+In id's map 1 and 2 touch (the mouth 46), 4 and 5 touch (door 166): each pair is sewn as one piece, so the way
+from one room into the other is the way MAP27 has. 2 and 6, and 2 and 7, touch through MAP27's hinge doorways 1 and
+2: not sewn together. 3 touches none.
+
+### Which part where, and why there
+
+1. **MAP11 "By Appointment": the waiting hall and the museum's way, east of the lobby; the level begins in the
+   waiting hall.** The first level of the Institute is where a visitor waits to be called: he stands under the palms
+   in the octagon, and the one doorway on (west, id's doorway 3) brings him into the lobby through its east wall
+   (x 1024, y 352..640, free; east of it the ground is free without limit from x 1424). Behind him, through id's
+   door 166, the museum's way: the cross hall, the glass case, and at its end the small room with id's four green
+   pillars and the brass plate. Nothing asks him to go there; a find at its end does (below). Starting there makes
+   the hall the first room of the Institute he ever stands in: it cannot be missed. In MAP27 it is the hall whose
+   west doorway takes the YELLOW door, so the doorway he first walked through into the Institute is the one that
+   opens on The Chasm. In the plain package the level begins in the lobby as now.
+2. **MAP13 "Sight Unseen": the trials hall, east of the optics hall.** The part he named twice. The optics hall is
+   the level's hub (about twelve passes in its proof); a doorway in its east wall (x 768, y 352..640) and a
+   corridor of ours about 530 east, then south into the hall's own corridor: all of the hall then stands east of
+   x 1296, where the ground is free. Its instruments on tripods, the LOAD blackboard and CAUTION TESTS IN PROGRESS
+   are an optics wing's trials. To check in its design: MAP13 has test cells A and B already (whether the booths' A
+   and B read as a second pair of the same, or confuse); the TEAL leaf leans at (728, 520) by that wall; no line of
+   sight from the wing to a target (the corridor bends, so none). In MAP27 this is the hall the tenant comes into,
+   with the gate's row in the wall he knew as a plain one: the part with the most to recognise.
+3. **MAP14 "On the Level": the store, as the Flip's room** (agreed 2026-12-11 as a possibility; this is its
+   check). It fits: the ground south of the canteen (y < -896) is free without limit, and a squeeze in the
+   canteen's south wall with a short corridor round to doorway 1, or to the store's east doors, reaches it. The
+   store is 1600 by 1344, the largest part: three times the canteen it hangs off. The Flip's frame and its two far
+   sides are that task's design ("The Trio, the Flip and the blank door", 2); this proposal only says the room
+   can be id's store whole. It pays MAP27's item "the store appears in one of the earlier maps".
+4. **MAP17 "Made to Order": the gallery and the canteen, north of the dispatch wing.** A doorway in the wing's
+   north wall (y 960, x 1728..2176: 448 of plain wall, the longest in these maps; free without limit beyond) is
+   the gallery's south end. He walks the gallery north along its scale, 1536 long, and the canteen opens off its
+   west side near the far end, as in MAP27: the dispatch's own canteen, with a find in it. The gallery by itself would be a long way to nothing; with the
+   canteen at its end it is the way to somewhere, which is what it is in MAP27.
+5. **MAP20 "High Water": the cistern, north of the pump house.** Its one mouth is on its south side and the pump
+   house's north wall (y 768, x 1760..2272) is plain, dry and free beyond: steps of ours down from 104 to the
+   cistern's 40. The level's own gauges are painted marks every 32, and the piers' depth marks are the same idea.
+   **The one clash:** MAP20 wears its own look (Municipal), and the cistern comes in the Institute's pump-room
+   look, as on the eve. Proposed: let it show, with a plate at the doorway (INSTITUTE SUPPLY): the works stand
+   "behind and under the institute", and this is the Institute's own tank in them. The pool is still water with no
+   frame near it: the level's water rule is not asked of it. The other home, if the clash is not wanted: MAP16's
+   boiler room (the Institute's own pump-room look, the same floor), by a corridor round to the mouth.
+
+Left without a part: MAP12 (it gets the Trio's bay), MAP15, MAP16, MAP18 (it gets the blank door; its gallery idea,
+a walk timed along the scale, is kept as a thought and not proposed: a new rule for one room), MAP19 (its measure).
+
+### What the player does there
+
+- **A reason to go in.** The waiting hall is the level's start. The trials hall, the canteen and the cistern each
+  hold a find: supplies, placed **where id hides something in that room**, standing open as the eve has it (the
+  cistern's nook behind the pool, where id's megasphere lies; the closet between the booths, where id's blue card
+  lies; the closet off the room of the four pillars; the top or the foot of the canteen's pier). So AFTER, in
+  MAP27, id's own thing lies exactly where the Institute kept one. Things only: no geometry, no counted secret
+  (unless he wants them counted).
+- **Nobody lives there.** No monster of the level's company is placed in a wing, and its doorway is shut to them
+  (the squeeze's line already is): the fights stay where they were tuned.
+- **id's other mouths** (where MAP27 has more of the house) show as shut doors of the Institute.
+- **The memorable things are the eve's**, M2 to M7, which he took on the board of 2026-12-06: they come with the
+  part by themselves, the same in both levels. The canteen has none since the hoist went; none is proposed.
+- **Nothing of MAP27 changes** in any of the five tasks, but for a thing he asks for in an early map: it is then
+  put on the eve in the same task.
+
+### What it costs
+
+Each is a new version of an early map in the classic package: the cut part, its seam and a corridor of ours, the
+finds, a walk of the wing in that map's test script, the plain package compared file for file with main's, and his
+play. The tool (the eve's house cut down to a part) comes with the first.
+
+### The order Claude would build them in
+
+1. **A lab first: map PARTS**, the seven parts as five wings off one plain corridor of the Institute, each entered
+   by the mouth proposed here. It is the tool's proof, and it lets him walk every part by itself before any early
+   map changes: the place to say "not this one" or "from the other side". Independent of which map takes which.
+2. The trials hall in MAP13 (named twice). 3. The waiting hall and the museum's way in MAP11. 4. The gallery and
+   the canteen in MAP17. 5. The cistern in MAP20. The store in MAP14 goes with the Flip's task, in its own place
+   in "The order", 13.
+
+### His to choose
+
+- The pairing: these five maps, or another home for any part.
+- MAP11 beginning in the waiting hall (Claude's pick), or in the lobby as now with the hall as a side room.
+- The cistern in MAP20 in the Institute's look (Claude's pick), or in MAP16's boiler room.
+- The finds in id's hiding places: yes (Claude's pick), counted as secrets, or nothing.
 
 ## MAP11: the board of honour is MAP21's, forty years on (built 2026-12-11)
 
