@@ -1297,6 +1297,8 @@ DoomEdNums
 	20391 = Map28Hoist                // ... the goods cellar: the hoist's call button THEN (an AjarLiftButton)
 	// STAGE 3: the depot (map28depot.zs)
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
+	// the dressing (map28dress.zs)
+	20660 = Map28DeskLamp             // MAP28: the line office's desk lamp THEN (on the desk's pedestal)
 }
 
 // The specimen lab (tools/map_spec.py, src/zscript/spec.zs; PLAN.md, "The specimen lab (map SPEC): what it has to show"

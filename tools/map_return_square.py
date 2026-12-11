@@ -66,6 +66,15 @@ SHUT_N4 2967 and SHUT_L5 2968 (causes and the blinds' tags); MASTER 2969, WINDER
 2972, L5_VOICE 2973; line ids LAMP4 2974 and LAMP5 2975 (both boards); STAND_TID 2977 (the stop's post); the third
 version's SHUT_L2 2990, L2_VOICE 2991, LAMP2 2992, STORE_TAG 2993, STORE_VOICE 2994, FIGHT3 2995. 2965 and 2966 (the
 first version's brass door) are retired.
+
+The dressing (task map28-dress-b, 2026-12-11; PLAN.md "MAP28: the dressing of the goods cellar and the exit"; pictures
+in tools/gfx_return_dressb.py): each line's plate on the bus's jamb beside its door at eye height (41..63), the door's
+own head plain (AJ28BP1..8, DOOR_TOP); the shelter's timetable MAP22's sheet by night (AJ28DT2: the same eight rows,
+N4 a row of its own under them); the line office furnished as the night clerk's (office_furniture: desk, ledger, desk
+lamp 20660 with its pool, chair, filing cabinet, radiator, key board, coat; the town's lines and the night's duty
+roster on the walls; 3D slabs tagged 28601..28606, their control sectors at SLAB_AT off the map); the station lit where
+fight 3 is (station_lamps: four more standing lamps, pools round them); LINE 2's mouth in the foyer dressed as one of
+its doorways (map_return_theatre.py JAMBS, dress_mouth2).
 """
 import math
 
@@ -75,7 +84,7 @@ import map_hinges5
 import map_return_theatre as THEATRE
 from ajarmap import GREEN, VIOLET
 from ajarthen import THEN, heights
-from udmf import MONSTERS
+from udmf import MONSTERS, rect
 
 MX, MY = 2176, 704                      # MAP22's coordinates -> part 3's frame (as the yard: map_return_depot.Y)
 LINE = 64                               # the night room's floor (MAP22's LINE)
@@ -102,7 +111,8 @@ FIGHT3 = 2995                           # a long cause THEN (no sectors): set by
 STATION_FRAME, STORE_FRAME = 131, 132   # frames of THEN alone (plain): the station's vestibule, the property store
 L2_HOURS = (6 * 60, 22 * 60 + 30)       # LINE 2, 6.00 - 22.30
 PLATE_L2 = 9                            # night.zs PLATES[9], "LINE 2"
-PLATE2 = "AJ28DN2"                      # door 2's route plate: 2 ТЕАТР, 6.00 - 22.30
+PLATE2 = "AJ28DN2"                      # door 2's route plate: 2 ТЕАТР, 6.00 - 22.30 (over the door till the dressing:
+                                        # now beside it, AJ28BP2)
 TIMETABLE2 = "AJ28DT2"                  # MAP28's timetable: LINE 2's hours in red as N4's and 5's (TIMETABLE stays MAP29's)
 STATION_FRAME_AT = ((224, 0), (288, 0))  # MAP05's coordinates: the vestibule's south wall beside line 5's mouth (out south)
 STATION_LAMP_AT = (320, 20)             # a standing lamp between the frame and line 5's mouth
@@ -133,8 +143,11 @@ POSTERS = [((-192, -640), (-128, -640), "AJJ1P00"),     # the notice on the squa
 # MAP28's own (tools/gfx_return_depot.py, make_last)
 PAPER = "AJ28DKP"                       # the kiosk's shut front, the 13th's paper in its glazed board
 TIMETABLE = "AJ28DT4"                   # the shelter's timetable: every line with its hours
-PLATE4 = "AJ28DN4"                      # door 4's route plate: N4, 23.30 - 4.30 (MAP22's is blank)
+PLATE4 = "AJ28DN4"                      # door 4's route plate: N4, 23.30 - 4.30 (MAP22's is blank); MAP29's over the
+                                        # door (MAP28's beside it since the dressing: AJ28BP4)
 PLATE5 = "AJ28DN5"                      # door 5's: 5 ВОКЗАЛ, 4.00 - 23.10
+DOOR_TOP = "AJ28BTP"                    # the dressing: over a door of the 10 no plate (the plates beside the doors,
+                                        # AJ28BP1..8)
 BLIND = "AJNSHT"                        # the night slats THEN (the halt's lines' shutters)
 LAMP = 2028
 DECOR = dict(tub=20220, bin=20221, stand=20222)     # MAP22's decor (town.zs), look 1; the stand's args[0] 5: 23.45
@@ -204,6 +217,210 @@ def porch(th, box, tex, sides):
     ends = dict(S=((x1, y1), (x2, y1)), E=((x2, y1), (x2, y2)), N=((x2, y2), (x1, y2)), W=((x1, y2), (x1, y1)))
     for side in sides:
         th.line(*map(Z, ends[side]), upper=tex, exact=True)
+
+
+# --- the line office furnished (the dressing, task map28-dress-b, 2026-12-11; PLAN.md "MAP28: the dressing of the goods
+# cellar and the exit"): a bus line night clerk's office, the furniture bodies (MAP22's coordinates; heights over LINE).
+# The desk on the north wall east of the master clock: its pedestal of three drawers (DESK_PEDESTAL, 31 high), its
+# end panel (DESK_END), the knee hole between them open under the desktop (a 3D slab 27..31 over DESK_KNEE, tag
+# DESK_TAG), the open ledger on it (LEDGER, its own slab 27..32, tag LEDGER_TAG), the desk lamp on the pedestal
+# (Map28DeskLamp, DoomEdNum 20660) and its pool of light (DESK_POOL); the chair at the knee hole (CHAIR: four legs, the
+# seat a slab 16..19, the back's posts 40 high and its slab 28..40; tags SEAT_TAG, BACK_TAG); the filing cabinet beside
+# the desk (CABINET, 52 high); on the west wall the radiator (RADIATOR, 36 high), the key board over it (KEYS: a slab
+# 4 deep 56..92) and a coat on its hook north of them (COAT: a slab 8 by 16, 28..64); papers on the walls: the town's
+# lines (ROUTES, south wall) and the night's duty roster (ROSTER, over the desk). The office is laid in three strips
+# (OFFICE_STRIPS) so that no cut of the furniture's grid runs into GREEN's far side (the east wall, y -240..-176) or the
+# winder (the north wall, x 624..656); the clock, the winder, GREEN's far side, the way in and every supply keep their
+# places with 64 clear before them (the walks of MODE 9..12: (584, -228), (640, -158), (724, -208))
+OFFICE_STRIPS = ((528, -288, 656, -128), (656, -288, 776, -128), (776, -288, 816, -128))
+DESK_PEDESTAL, DESK_KNEE, DESK_END = (680, -156, 706, -128), (706, -156, 758, -128), (758, -156, 762, -128)
+DESK_TOP = 31
+LEDGER = (716, -148, 748, -130)
+LAMP_AT = (693, -144)                   # (16 off the wall: mapcheck's reach)
+DESK_POOL = [((672, -200, 776, -128), 196), ((680, -172, 764, -128), 208)]
+CHAIR = (718, -174, 742, -150)          # its back to the south (the clerk faces the desk), its front under the desk
+CABINET = (658, -150, 680, -128)
+RADIATOR = (528, -212, 540, -180)
+KEYS = (528, -212, 532, -180)
+COAT = (528, -174, 536, -158)
+ROUTES = ((608, -288), (544, -288))     # the south wall's piece (from east to west, as it is seen)
+ROSTER = ((696, -128), (760, -128))
+DESK_TAG, LEDGER_TAG, SEAT_TAG, BACK_TAG, KEYS_TAG, COAT_TAG = 28601, 28602, 28603, 28604, 28605, 28606
+SLAB_AT = (-1664, 1600)                 # the slabs' control sectors (64 square, 96 apart northward), off the map's west
+DESK_LAMP_T = 20660
+
+
+# --- the station by night, lit where fight 3 is (the dressing, 2026-12-11): MAP05's station dimmed by NIGHT_DIM (never
+# under 96) is lit again where the company comes and he fights (STATION_LIT: the concourse's south part, platform 1,
+# the tracks, the far platform's west part) a step up from the night's, and round the station's standing lamps (MAP05's and four
+# more on the platforms' backs: STATION_NEW_LAMPS) in pools of STATION_POOL; the far corners stay at the night's
+# (the concourse's north end, the platforms' east ends, the vestibule's corners). The station's sectors are cut along
+# the pools' and the places' edges (only rectangles without a tag; the fights were placed before)
+STATION_LIT = [((0, 0, 512, 1040), 122), ((512, 256, 1984, 512), 128), ((512, 512, 1984, 1024), 128),
+               ((528, 1024, 1728, 1280), 128)]          # (MAP05's box, its light: the concourse's 110 + 12, the rest's 120 + 8)
+STATION_POOL = [(128, 160), (140, 120), (152, 80), (164, 40)]           # (light, reach round the lamp)
+STATION_POOL_LAMPS = [STATION_LAMP_AT, (24, 152), (488, 152), (600, 290), (1000, 290), (1400, 290), (1900, 290), (560, 1250),
+                      (1000, 1250), (1400, 1250)]
+STATION_NEW_LAMPS = [(1000, 290), (1400, 290), (1000, 1250), (1400, 1250)]     # on the platforms' backs, by the walls
+
+
+def station_lamps(m, th, first, end):
+    import udmf
+
+    def A(b):
+        (x1, y1), (x2, y2) = th.P(S5((b[0], b[1]))), th.P(S5((b[2], b[3])))
+        return (x1, y1, x2, y2)
+    lit = [(A(b), li) for b, li in STATION_LIT]
+    rings = [(A((x - d, y - d, x + d, y + d)), li) for li, d in STATION_POOL for x, y in STATION_POOL_LAMPS]
+    backs = {v.get("back") for v in m.lineprops.values() if v.get("back") is not None}
+    edges = [b for b, _ in lit] + [b for b, _ in rings]
+    def inside(poly, x, y):
+        hit = False
+        for k in range(len(poly)):
+            (x1, y1), (x2, y2) = poly[k - 1], poly[k]
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                hit = not hit
+        return hit
+
+    def light_of(a, c, b, d, light):              # (a pool only where the station is lit: not into its rooms)
+        if any(z[0] <= a and b <= z[2] and z[1] <= c and d <= z[3] for z, _ in lit):
+            for z, li in lit + rings:
+                if z[0] <= a and b <= z[2] and z[1] <= c and d <= z[3]:
+                    light = max(light, li)
+        return light
+    for i in range(first, end):
+        poly, sec = m.polys[i], m.sectors[i]
+        square = all(p[0] == q[0] or p[1] == q[1] for p, q in zip(poly, poly[1:] + poly[:1]))
+        if not square or sec["id"] or sec["special"] or i in backs or sec["ceil"] <= sec["floor"] or sec.get("lift"):
+            continue
+        xs, ys = sorted({p[0] for p in poly}), sorted({p[1] for p in poly})
+        cx = sorted(set(xs) | {v for b in edges for v in (b[0], b[2]) if xs[0] < v < xs[-1]})
+        cy = sorted(set(ys) | {v for b in edges for v in (b[1], b[3]) if ys[0] < v < ys[-1]})
+        if not any(z[0] < xs[-1] and xs[0] < z[2] and z[1] < ys[-1] and ys[0] < z[3] for z, _ in lit):
+            continue                                       # (nothing lit reaches it)
+        rows = []                                          # (the sector cut into the grid's cells, each row's runs of
+        for c, d in zip(cy, cy[1:]):                       # one light joined: rectangles)
+            run = None
+            for a, b in zip(cx, cx[1:]):
+                if not inside(poly, (a + b) / 2, (c + d) / 2):
+                    if run:
+                        rows.append(run)
+                    run = None
+                    continue
+                li = light_of(a, c, b, d, sec["light"])
+                if run and run[4] == li:
+                    run = (run[0], c, b, d, li)
+                else:
+                    if run:
+                        rows.append(run)
+                    run = (a, c, b, d, li)
+            if run:
+                rows.append(run)
+        if len({r[4] for r in rows}) == 1:
+            sec["light"] = rows[0][4]
+            continue
+        assert sum((r[2] - r[0]) * (r[3] - r[1]) for r in rows) == abs(sum(
+            a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1]))) // 2, i
+        for k, (a, c, b, d, li) in enumerate(rows):
+            if k == 0:
+                m.polys[i] = udmf._clockwise(list(rect(a, c, b, d)))
+                sec["light"] = li
+            else:
+                m.polys.append(udmf._clockwise(list(rect(a, c, b, d))))
+                m.sectors.append(dict(sec, light=li))
+    # a USE door's lines (special 12 or 13, no tag) face away from the door's shut sector: which of two sectors a line
+    # faces is the one declared first, and a sector cut above may now come after the door's (the excerpt's lines carry
+    # back= the door's number in MAP05, not here: the waiting room's door, back=99)
+    def on_edge(poly, p):
+        return any(min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
+                   and (b[0] - a[0]) * (p[1] - a[1]) == (b[1] - a[1]) * (p[0] - a[0])
+                   for a, b in zip(poly, poly[1:] + poly[:1]))
+    shut = [j for j in range(first, end) if m.sectors[j]["floor"] == m.sectors[j]["ceil"]]
+    for key, val in m.lineprops.items():
+        if val.get("special") in (12, 13) and not (val.get("args") or (0,))[0]:
+            p, q = tuple(key)
+            doors = [j for j in shut if on_edge(m.polys[j], p) and on_edge(m.polys[j], q)]
+            if len(doors) == 1 and val.get("back") != doors[0]:
+                val["back"] = doors[0]
+    for p in STATION_NEW_LAMPS:
+        th.thing(*S5(p), LAMP)
+
+
+def dress_mouth2(m, T3, th_first, d2_first):
+    """The dressing: LINE 2's mouth in the foyer, its doorway's recess (ajarmap.doorway's, from d2_first) given the
+    foyer's doorways' mahogany: reveals AJ28BRV, soffit AJ28BWD, its floor the foyer's own marble (the sector under
+    MAP03's (-224, 1100), from th_first)."""
+    def inside(i, p):
+        x, y = p
+        poly, n = m.polys[i], len(m.polys[i])
+        hit = False
+        for k in range(n):
+            (x1, y1), (x2, y2) = poly[k], poly[(k + 1) % n]
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                hit = not hit
+        return hit
+    recess = [i for i in range(d2_first, len(m.sectors)) if inside(i, T3((-224, 1018)))]
+    hall = [i for i in range(th_first, d2_first) if inside(i, T3((-224, 1100)))]
+    assert len(recess) == 1 and len(hall) == 1, (recess, hall)
+    m.sectors[recess[0]].update(wall="AJ28BRV", ctex="AJ28BWD", ftex=m.sectors[hall[0]]["ftex"])
+
+
+def slab3d(m, k, tag, bottom, top, side, top_flat, under_flat, light):
+    """A solid 3D floor (Sector_Set3dFloor, 160) bottom..top in the sectors tagged `tag`, its control sector the k-th at
+    SLAB_AT: its sides `side`, its top `top_flat`, its underside `under_flat`; `light` under it."""
+    x, y = SLAB_AT[0], SLAB_AT[1] + 96 * k
+    m.sector(rect(x, y, x + 64, y + 64), floor=bottom, ceil=top, light=light, wall=side, ftex=under_flat, ctex=top_flat)
+    m.line((x, y), (x, y + 64), special=160, args=(tag, 1, 0, 255), dontdraw=True)
+    for p, q in (((x, y + 64), (x + 64, y + 64)), ((x + 64, y + 64), (x + 64, y)), ((x + 64, y), (x, y))):
+        m.line(p, q, dontdraw=True)
+
+
+def office_furniture(m, th, office):
+    import gfx_return_dressb as GB
+    L = LINE
+
+    def AB(b):
+        (x1, y1), (x2, y2) = th.P(Z((b[0], b[1]))), th.P(Z((b[2], b[3])))
+        return (x1, y1, x2, y2)
+
+    def ids(*tags):
+        return dict(id=tags[0], raw=dict(moreids=" ".join(str(t) for t in tags[1:]))) if len(tags) > 1 else dict(id=tags[0])
+
+    # (the pictures' places in the world, as gfx_return_dressb drew them)
+    lx, ly = th.P(Z((LEDGER[0], LEDGER[3])))
+    assert (lx % 64, (-ly) % 64) == GB.LEDGER_UV, (lx % 64, (-ly) % 64)
+    wood = dict(side="AJ28BDS", ftex="AJ28BDT")
+    cx1, cy1, cx2, cy2 = CHAIR
+    legs = [((cx1, cy1, cx1 + 3, cy1 + 3), 40), ((cx2 - 3, cy1, cx2, cy1 + 3), 40),       # the back's posts
+            ((cx1, cy2 - 3, cx1 + 3, cy2), 16), ((cx2 - 3, cy2 - 3, cx2, cy2), 16)]       # the front legs
+    feats = {0: [], 1: [], 2: []}
+    feats[1] += [(AB(b), dict(light=li)) for b, li in DESK_POOL]
+    feats[1] += [(AB(CABINET), dict(floor=L + 52, side="AJ28BFS", ftex="AJ28BFT"))]
+    feats[1] += [(AB(DESK_PEDESTAL), dict(floor=L + DESK_TOP, **wood)), (AB(DESK_END), dict(floor=L + DESK_TOP, **wood))]
+    feats[1] += [(AB(DESK_KNEE), ids(DESK_TAG)), (AB(LEDGER), ids(LEDGER_TAG))]
+    feats[1] += [(AB(CHAIR), ids(SEAT_TAG)),
+                 (AB((cx1 + 3, cy1, cx2 - 3, cy1 + 3)), ids(SEAT_TAG, BACK_TAG)),                 # between the posts
+                 (AB((cx1, DESK_KNEE[1], cx2, cy2)), ids(DESK_TAG, SEAT_TAG))]       # (the seat's front under the desk)
+    feats[1] += [(AB(b), dict(floor=L + h, side="AJ28BCW", ftex="AJ28BST",
+                              **(ids(DESK_TAG, SEAT_TAG) if h == 16 else {}))) for b, h in legs]
+    feats[0] += [(AB(RADIATOR), dict(floor=L + 36, side="AJ28BRA", ftex="AJ28BRB")),
+                 (AB(KEYS), dict(floor=L + 36, side="AJ28BRA", ftex="AJ28BRB", **ids(KEYS_TAG))),
+                 (AB(COAT), ids(COAT_TAG))]
+    for k, box in enumerate(OFFICE_STRIPS):
+        ajarmap.fitted(m, AB(box), feats[k], floor=L, ceil=OFFICE_CEIL, **office)
+    for k, (tag, bottom, top, side, top_flat, under) in enumerate((
+            (DESK_TAG, 27, DESK_TOP, "AJ28BDS", "AJ28BDT", "AJ28BCW"), (LEDGER_TAG, 27, DESK_TOP + 1, "AJ28BLE", "AJ28BLG", "AJ28BCW"),
+            (SEAT_TAG, 16, 19, "AJ28BCW", "AJ28BST", "AJ28BCW"), (BACK_TAG, 28, 40, "AJ28BCK", "AJ28BCW", "AJ28BCW"),
+            (KEYS_TAG, 56, 92, "AJ28BKY", "AJ28BCW", "AJ28BCW"), (COAT_TAG, 28, 64, "AJ28BCT", "AJ28BCT", "AJ28BCT"))):
+        slab3d(m, k, tag, L + bottom, L + top, side, top_flat, under, 160)
+    # the bodies' faces: the desk's drawers to the room, the cabinet's drawers, the radiator's front
+    for (a, b), tex in ((((680, -156), (706, -156)), "AJ28BDF"), (((658, -150), (680, -150)), "AJ28BFC")):
+        th.line(Z(a), Z(b), lower=tex)
+    # papers on the walls (flat: paper may be)
+    for (a, b), tex in ((ROUTES, "AJ28BNR"), (ROSTER, "AJ28BND")):
+        th.cut(Z(a), Z(b))
+        th.line(Z(a), Z(b), mid=tex, exact=True)
+    th.thing(*Z(LAMP_AT), DESK_LAMP_T)
 
 
 def piece(th, a, b, **k):
@@ -401,17 +618,25 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     # door 4: LINE N4, its blind up at the start, frame 127 (this time alone) behind it, VIOLET in it
     a4, b4 = blind(th, *doors[4], (0, 1), lt + 10, 0, tag=SHUT_N4, up=True)
     t.frame(a4, b4, (0, 1), DOOR4, only=t.then.when)
-    th.line(*doors[4], upper=PLATE4, exact=True)
     ajarmap.door(m, VIOLET, *th.P(Z((64, 20))), frame=DOOR4)
     # door 5: LINE 5, its blind down at the start, line 5's doorway behind it to the station (made with the station)
     a5, b5 = blind(th, *doors[5], (0, 1), lt + 10, L5_VOICE, tag=SHUT_L5)
-    th.line(*doors[5], upper=PLATE5, exact=True)
     th.thing(*Z((192, -24)), VOICE_T, id=L5_VOICE, args=(5, SHUT_L5))
     # >>> the third version: door 2, LINE 2, its blind down at the start, line 2's doorway behind it to the theatre
     a2, b2 = blind(th, *doors[2], (0, 1), lt + 10, L2_VOICE, tag=SHUT_L2)
-    th.line(*doors[2], upper=PLATE2, exact=True)
     th.thing(*Z((-192, -24)), VOICE_T, id=L2_VOICE, args=(6, SHUT_L2))
     # <<< the third version
+    # >>> the dressing (task map28-dress-b): each door's route plate on the bus's side beside it, at the eye (41..63
+    # over the ground: gfx_return_dressb.PLATES), on the piece to the door's right as one faces it (the south face's
+    # piece east of the door, door 6's the bus's end; the north face's west of it); over the doors no plate
+    for n, (a, b) in sorted(doors.items()):
+        th.line(a, b, upper=DOOR_TOP)
+        if n <= 6:
+            p, q = b, (b[0] + (48 if n == 6 else 64), b[1])
+        else:
+            p, q = (a[0] - 64, a[1]), a
+        th.line(p, q, mid=f"AJ28BP{n}")
+    # <<< the dressing
     # the lines on the stop's clock (night.zs NightLine, THEN alone: no NOW shutter, the plates the bus's own)
     for x, cause, (first, last), plate, up in ((64, SHUT_N4, N4_HOURS, PLATE_N4, 1), (192, SHUT_L5, L5_HOURS, PLATE_L5, 0),
                                                (-192, SHUT_L2, L2_HOURS, PLATE_L2, 0)):
@@ -446,7 +671,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     # (its look is the stop's, not the night room's: the shelter's steel, paving and soffit. It is a room of the line,
     # and the stars stop at its door: the session's look at the views, 2026-12-09)
     office = dict(light=184, wall=SHELTER, ftex=SLABS, ctex=SOFFIT)
-    th.sector([Z(p) for p in ((ox1, oy1), (ox1, oy2), (ox2, oy2), (ox2, oy1))], floor=LINE, ceil=OFFICE_CEIL, **office)
+    office_furniture(m, th, office)                    # (the dressing: the office laid in three strips, furnished)
     th.line(Z((ox1, -288)), Z((ox1, -224)), upper=SHELTER, dontpegtop=True)
     mx = 640                                            # the clock and its winder
     th.thing(*Z((mx, oy2 - 1)), CLOCK_T, id=MASTER, angle=270, height=72, args=(START, 0, 125, 1, 0))
@@ -492,6 +717,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     m.things[ft:] = [x for x in m.things[ft:] if x["type"] not in MONSTERS | STATION_PICKUPS | GORE]
     for sec in m.sectors[fs:]:
         sec["light"] = max(96, sec["light"] - NIGHT_DIM)
+    station_end = len(m.sectors)
     clock = f"AJ5CK{map_hinges5.LOOK}"
     for key in set(m.lineprops) - keys:              # the concourse's clock: new, going (MAP22 THEN's)
         if map_hinges5.LOOK and m.lineprops[key].get("mid") == clock:
@@ -517,7 +743,9 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     th_first, mouth2, T3, store_first = THEATRE.build(m, t, th, GREEN=GREEN, STORE_FRAME=STORE_FRAME,
                                                       STORE_TAG=STORE_TAG, STORE_VOICE=STORE_VOICE,
                                                       LOCKED_TID=LOCKED_TID, VOICE_T=VOICE_T)
+    d2_first = len(m.sectors)
     ajarmap.doorway(m, DOORWAY2, th.P(a2), th.P(b2), (0, 1), 0, *mouth2)
+    dress_mouth2(m, T3, th_first, d2_first)
     m.things[-1]["y"] = th.P(Z((-192, 24)))[1]      # its leafless door behind the blind, as line 5's
     t.used(150 + DOORWAY2, f"LINE 2's doorway {DOORWAY2}")
     t.used(250 + DOORWAY2, f"LINE 2's doorway {DOORWAY2}, its far end")
@@ -577,6 +805,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     ajarmap.ambush(m, c2, CACO, *sq("middle", 2, CACO), angle=90, after=6)
     ajarmap.ambush(m, c2, MANCUBUS, *sq("laneW", 1, MANCUBUS), angle=0, after=6)
     ajarmap.ambush(m, c2, VILE, *sq("laneM", 1, VILE), angle=270, after=10, skill=3)
+
+    station_lamps(m, th, fs, station_end)          # (the dressing: after the fights are placed, on the sectors they saw)
 
     MEASURE.append("MAP28 the last part, by the clock (third version): MAP22's square THEN at night (MAP22 + (2176, 1728) "
                    f"NOW); door 4 (N4) frame {DOOR4} with VIOLET behind blind {SHUT_N4}; door 5 (LINE 5) doorway "
