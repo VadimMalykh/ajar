@@ -945,6 +945,14 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
     on the houses' fronts, as on the street's.
 - Whatever his first play finds.
 
+### MAP30 (no name yet; Claude's candidate "As You Were")
+
+Not built, not designed. **A concept is proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
+map30 concept and ideas": "MAP30: the survey, and the concept as a proposal", at the end): the survey (the old-door
+law is against "taking doors down" and against RED coming off the cell's frame; what the end's machinery has and
+lacks), the town AFTER untied door by door, the flood out of the vault's wall of small doors, the end as he told it,
+and ten questions for him. Nothing agreed, nothing built. MAP29's `next` is MAP29 until MAP30 exists.
+
 ### MAP31 "This Is Where We Came In"
 
 - **B: music of its own for each of the three fights: built 2026-12-09** ("MAP31: music by the fight", at the
@@ -57454,3 +57462,195 @@ sealed way from the room's side (no map has a second way in after the room is ov
   - MAP34 3, `rigWayShutBehindHim`: at (3087, 4864), the way down, `behind` and `sealed`.
 - **Not tested**: a game saved and loaded while the way comes down or once it is sealed; a real player's turn at a
   run (the test sets his velocity); play by hand.
+
+## MAP30: the survey, and the concept as a proposal (2026-12-11, Claude on Fable; nothing agreed, nothing built)
+
+**Vadim**, 2026-12-11: "Let's start working on map30 concept and ideas". Everything below but his quoted words is
+Claude's (Fable). The survey was made by two readers on Opus from the generators, the scripts, `build/proofs.json`
+and this file. In "Owed": MAP30.
+
+### What stood before this section
+
+- **The end is his**, told four times and not changed here ("The end of MAP30: back in MAP01's cell" and its two
+  additions; "Vadim's answers: the capsule, the Doom guy watched, the night room, the step"): MAP01's hall AFTER in
+  Doom's look, the flood, through RED into the cell; RED off the cell's frame, or killed in the cell; the time capsule
+  (the secret maps' time room), the cell seen through its window with a Doom guy who takes RED, hangs it and goes
+  out; the night room, the cell at its far end; RED hung by his own hands, MAP01's hall exactly; the step: game over.
+- **MAP30 is AFTER**; the early places in Doom's look are met there and not before; what he tries is taking doors
+  down ("Yes we can try that", 2026-12-06: "not more decided than that"). MAP28 supplied the door, MAP29 the lines.
+- A secret way out (2026-11-19: "secret ways out in 15, 20 and 30"), where it leads not decided. The Finale
+  (`AJM_ENE4`) proposed as its music. "The last level is the first frame, and the choice of what hangs in it"
+  (the concept of 21 to 30).
+
+### The survey: what the concept has to stand on
+
+1. **The old-door law is against "taking doors down", and against the end.** MAP24's law: a colour door left
+   hanging at an earlier time is an old door at every later time and "cannot be taken down or swapped out there
+   ('Rusted to its frame.')". MAP25's form of it for AFTER (`OldHangAfter`): a door hung NOW is, AFTER, shut as
+   well: a blocking wall, "Rusted shut. Forty years in its frame." So by the game's own rule the doors he hung in
+   maps 1 to 10 are neither ways Doom has AFTER (MAP25's form) nor doors that come off (both forms), and RED in the
+   cell's frame, hung in MAP01's first minute, is the plainest case of all. Nobody had noted it; the nearest is
+   "the story's line 5 no longer holds as written ... part I's doors come off ... to be reworded with Vadim"
+   (2026-11-28). What is on the other side: the law is a switch per map (`Times(old=True)`) and is off in MAP26 (no
+   times; colour doors carried freely AFTER) and in MAP28; no state is carried from level to level; and forty years
+   of other hands lie between MAP01 and AFTER, as forty lie between MAP29's lines THEN (a plain door in 104, BLUE
+   in 102, RED in the lobby's bay) and MAP01's start NOW, which already do not match.
+2. **MAP01 as left** (the printed proof, 9 actions): RED in 101 (the cell), VIOLET in 102 (the hall: the way out),
+   BLUE in 103 (the pit), YELLOW in 104 (the gallery), GREEN carried out. The last swap can as well be made at 101,
+   by a player who walks back into the cell: then RED is carried out and VIOLET hangs in the first frame. The vault
+   is cut off: its only way in is GREEN's far side, it has no frame, and its walls are small locked doors (AJSAFE).
+   Maps 2 to 10 have their end states in `build/proofs.json` too; no two players leave them alike.
+3. **The years.** AFTER is forty years after NOW and eighty after THEN. MAP01's hall AFTER is forty years older
+   than MAP01, not eighty (the proposals of 2026-12-06 said eighty); it is eighty after MAP29's morning.
+4. **The ground.** The town has never been shown AFTER. MAP29's ground (MAP22's square behind the gate, the High
+   Street, the store's dock and fitting shop, the exchange's front and call office, MAP04's yard and roofs, the site,
+   the safe deposit) is one module on a global map, as MAP22's town is: nothing of either can be called, only
+   redrawn, as MAP28's square was. The safe deposit is MAP01's building redrawn with differences (great doors and a
+   wicket in the hall's west wall where MAP01 has RED's far side; the vault east of the lobby behind a time lock;
+   a lantern over the gallery) and **has no cell**. Of MAP01 only `cell(m)` is a builder (the title uses it); the
+   hall is module code. `excerpt` has never been used on MAP01 and leaves frames and far sides behind.
+5. **How he comes from MAP29's end to AFTER is decided nowhere.** MAP29 ends on the 14th in the High Street's night
+   room, VIOLET in its brass frame, hands empty. The machine's door is the only way AFTER the game has, and it comes
+   down only THEN.
+6. **The end's machinery.**
+   - *The capsule*: MAP31's box is 240 by 224 with a pane 160 wide that nothing passes. `Rescue` (health held at 1
+     by `bBuddha`, the blow that would kill moves him, a shape left where he fell) lives in the fights' handler and
+     needs a fight's state; "in one room, with no goes" does not exist and is about fifteen lines.
+   - *The Doom guy*: a figure in the marine's sprites can be walked by script with no recording (`AjarGhost`); a
+     script can take, hang and lean a real door (`Hang`, `Unhang`, `DropDoor`, with their sounds). Nothing shows a
+     figure holding a door but the thief's pack (a door at 0.72 on its back). In the cell RED leans 80 from the
+     frame on the same wall: there is next to no carrying to show.
+   - *The window and the way into the cell*: every pane the game has is glass from both sides. One thing in the
+     engine is drawn differently from its two faces, the one-sided doorway, and "a portal's target need not be a
+     portal itself": a mouth in the night room whose target is a plain brick line of the cell would be a way in
+     that is brick from inside. Never tried. The window needs no trick if the cell he watches is a copy.
+   - *The night room*: `way_home`'s room, 320 by 256; each end is a portal line that can be pointed at any line.
+   - *Taking down*: only from the frame's side (hands do not reach through an opening); nothing is done to whoever
+     stands in the opening, who is then stuck in a solid line (the boxes and sprung frames step him clear; a Stray
+     door telefrags).
+7. **Fights.** There is no endless spawner: ambushes are one monster per thing, in waves by seconds. Monsters come
+   through a hung door only led (they see him through it, or follow where he crossed), one at a time: "of twelve,
+   three were near the mouth after 18 seconds". Only those that fit pass (radius to 31, height to 96). So a flood
+   through a door 64 wide is a thing to measure before it is promised.
+8. **The game has no end**: no credits, no end screen; MAP31's reel (a camera, puppets, THE END, `ExitLevel`) is the
+   nearest. The title is MAP01's cell with RED leaning, built for the end to come back to. Twin Guitars
+   (`AJM_ENE2`), decided for the credits on 2026-11-28, has been MAP31's third fight since 2026-12-09.
+
+### The level in one line
+
+**The town forty years on, taken: he goes back along it to where the first door was hung, shutting Doom's ways
+one door at a time, and the last door that can be shut can only be shut from inside.** Name (Claude's candidates):
+"As You Were"; "Many Happy Returns"; "Last One Out".
+
+### The law, first (question 1)
+
+His end needs RED open and coming off AFTER, and "taking doors down" needs the same of the town's doors. The built
+law gives neither. Three ways:
+- **A, Claude's pick: MAP30 is a level of one time, as MAP26, and its doors are doors.** The law is not switched on
+  and nothing is said. The doors AFTER hang where forty years of Doom's use have put them, not where a proof left
+  them, drawn worn and clawed, not rusted; they come off. His end stands as told. The cost: a player who remembers
+  MAP25 may ask why RED is not rusted, and the level has no answer but that it is in use.
+- **B: the law holds in MAP24's form** (open, rusted to their frames). Then nothing comes down: the body cannot be
+  the untying, RED refuses his hands, and the capsule is reached only by being killed in the cell. Darker, exact,
+  and not what he told.
+- **C: the law holds for every door but RED**, because the cell is a box of the time room's kind and has no time
+  (he calls it "box" himself). It keeps his end and loses the untying, and "why?" is answered by an assertion.
+
+### The three parts (as A has them)
+
+1. **The stop.** The square AFTER under Doom II's town sky: bus 10 where it stood, MAP29's gate where it fell, the
+   shelter, the kiosk. Over the stop the route board, a lamp for each line that runs: all lit. A door on the bus
+   is the first he takes down, with its home in sight: one lamp out. That is the level's rule, met by itself before
+   anything is asked of it: **every hung door is a line they run; a door hung in its own room runs nowhere.**
+2. **The High Street, untied.** The street of MAP29, one level and eighty years on: the store, the exchange, the
+   houses' yard, the site with its frame and no room, the safe deposit at the far end; each a short piece in Doom's
+   stone, known by its sign. The hotel, the theatre and the station are not walked: they are what is seen through a
+   line, and what comes out of it. Five to seven doors hang as Doom's lines. A door is never put down, so each one
+   taken has to end where it does no harm, and there are three such ends: **home** (a frame in its own far side's
+   room; it is how every level since MAP05 has ended, done here for a whole town), **the bottle** (hung where what
+   comes out has no way on: a pit, a pen) and **a stand** (few). A place reached only by its own door cannot have
+   that door brought home: those are the ones to bottle. The order matters, since the door he takes down may be the
+   way he came. What a line lets through arrives where it hangs, so the fights are his own arranging. This is the
+   pitch's "Denial" and idea 13 ("Taking down"); by the table of "The ideas of the plan" the bottle is MAP23's and
+   the route board's lamps are MAP10's, and a level whose goal is the state of every door has no row.
+3. **The safe deposit.** MAP01's building as MAP01 has it, forty years on: Doom's stone thinning towards the west
+   wall, where RED's far side stands open on a brick room that nothing has touched. The source is here (below). The
+   flood, the cell, and his end.
+
+### The flood (question 4)
+
+A flood needs a source that could make it, seen. **The vault.** MAP01's vault is a room of walls of small locked
+doors, and its only way in is GREEN. AFTER every small door stands open, and what comes out of them does not stop:
+a wall of doors is the Icon of Sin of a game about doors, in the map whose number is the Icon's own. GREEN hangs in
+the hall's frame and is the vault's line into the hall, so the flood comes through a hung door, and the answer the
+game has taught is to take it down. He can: the hall falls quiet for as long as he holds GREEN, and there is
+nowhere to hang it that is not the flood again, and with GREEN in his hands he cannot take RED. Denial works as a
+move and not as an end. The cell cannot be held either: what fits a door comes through RED, and its shots before
+it. Other sources, not picked: id's own Icon (its face and `BossEye` are Doom's things, so allowed), which ends by
+rockets and not by doors; waves with no source shown.
+
+### The end, as he told it, with what the survey adds (question 6)
+
+1. In the cell he takes RED off the frame, or is killed there (health held at 1 in that room alone). The time door
+   opens in the same frame; the capsule.
+2. The capsule's pane shows a cell: a second copy, so the pane is glass. A figure in the marine's sprites stands on
+   MAP01's start spot, takes RED, hangs it (the real door, by script, with its sounds; on his back for the one
+   second between, as the thief carries), and walks out through it.
+3. The capsule's door, the night room, and at its far end the brass frame's mouth with the cell in it: the true
+   cell, RED leaning, the frame empty. The mouth is the trick to try: brick from inside. If the engine refuses, the
+   mouth shuts behind him as a Stray door does.
+4. RED, the frame, MAP01's hall: a copy from MAP01's own code with MAP01's things on MAP01's spots, proved by two
+   screenshots from one spot. The step: the picture stops, the title's cell (RED leaning, nobody there), the
+   credits. Twin Guitars has to be given back by MAP31 or the credits get another piece.
+5. In MAP01, of the changes thought of on 2026-11-27, one: the level opens in the dark on the sound of a door
+   being leant against brick ("the same first second"). The rest waits for his word.
+
+### The secret way out (question 7; an idea, not modelled)
+
+**The ordinary way out is the secret one.** MAP01's own way-out door VIOLET leans in the vault, behind the source.
+Whoever gets it out and home to a brass frame leaves MAP30 as every level has been left, and the loop is not
+closed: a second ending, and no fifth secret level. MAP01 itself allows the other half of it (survey, 2): what
+hangs in the first frame is a choice. It needs a model, a counted secret at the hidden step and its clues, and it
+must not be easier than the cell.
+
+### The look (not for now, by his word of 2026-12-06)
+
+As proposed then and not answered: the surfaces are Doom's, the plan of each place and one or two signs are the
+place's (the store's atrium clock, the exchange's call boxes, the yard's kennel, the bus); each place its own
+family of id's textures; the look thins towards the cell, which is not taken at all. A board of MAP01's hall in
+three takes would be its first step. No map of id's in the first version: the town's own places are the point, and
+the plain package has to stand by itself.
+
+### What it costs, and the order Claude would take
+
+1. **The end's lab** (a map of its own): the cell twice, the capsule, the night room, the mouth onto brick, the
+   rescue in one room, the figure with RED, MAP01's hall from MAP01's code made callable, the last view compared.
+   It does not wait for any answer but question 6.
+2. **The flood's lab**: a source, two doors 64 wide in a row, what gets through and how fast, whether a brick room
+   256 square can be held with the arms the level gives.
+3. **The model of the untying** (`tools/solve.py`: a goal over the state of every door, "no source joined to the
+   street"; home, the bottle, stands), before any graph is written here: MAP29's first graph was wrong for want of
+   one.
+4. The ground AFTER redrawn (MAP29's and MAP01's code as the source), the look, the level in stages as MAP28 and
+   MAP29 were built.
+
+### Open, for Vadim
+
+1. The law: A (one time, the doors come off, RED too, nothing said; Claude's pick), B (the law holds, nothing comes
+   down, the capsule only by death) or C (all rusted but RED)?
+2. The body: the town untied door by door, with the route board's lamps (Claude's pick), or a walk with fights and
+   the only puzzle in the hall?
+3. The ground: the square and MAP29's High Street AFTER, the bus's places seen through their lines only (Claude's
+   pick), or the whole town walked?
+4. The flood's source: the vault's wall of small doors with GREEN as its line (Claude's pick), id's Icon, or none
+   shown?
+5. How he comes AFTER: he steps out of the shelter's brass door, LINE 6, the Institute's line (Claude's pick: the
+   machine is the only door to AFTER there is, and the town's notices have said "THE INSTITUTE: TOMORROW" since
+   MAP22); with no account, as every level begins; or the machine hall first, as MAP28?
+6. The end's details as listed: the watched cell a copy, the mouth that is brick from inside, the door on the
+   figure's back, the title's cell and the credits after the step, MAP01's first second?
+7. The secret way out: the ordinary way out as a second ending (Claude's pick), a fifth secret level, or none?
+8. A map of id's in MAP30: none in the first version?
+9. The name.
+10. The order: the end's lab and the flood's lab at once, the model after his answers, the look's board when he
+    says?
