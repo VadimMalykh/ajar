@@ -1142,6 +1142,109 @@ def by_skill_w(rows):
     return "; ".join(out)
 
 
+
+def in_poly_w(p, poly):
+    """The point p is inside the polygon (even-odd)."""
+    x, y = p
+    inside = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+def stair_w(m, floors, piece, mouth, mline, walk, opening):
+    """MAP20's stair takes walking monsters (STAIR20_RULE): a box `size` wide (a demon's, 60) centred on a grid over the
+    opening, the stair's sectors (floors: sector -> floor) and the walk within `beyond` of the mouth, crossing no wall,
+    stands over floors at most `most` apart (Doom's step and drop: a thing's box over floors further apart does not
+    move there). What a box stands over: the floor at its centre and both sides of every line it meets (as Doom's
+    P_CheckPosition). The mouth (id's 117) joins the last step to the walk (the seam: one-sided in each half until
+    tools/classic.py joins them). Returns a note."""
+    size, most, grid, beyond = STAIR20_RULE
+    h = size / 2
+    polys = m._split()
+    fl = {k: m.sectors[k]["floor"] for k in range(len(polys))}
+    region = [polys[k] for k in floors]
+    seam = {tuple(mouth[0]), tuple(mouth[1])}
+    xs = [v[0] for p in region for v in p] + [mouth[0][0], mouth[1][0]]
+    ys = [v[1] for p in region for v in p] + [mouth[0][1], mouth[1][1]]
+    big = (min(xs) - size - beyond, min(ys) - size - beyond, max(xs) + size + beyond, max(ys) + size + beyond)
+    edges = {(e, f): k for k, poly in enumerate(polys) for e, f in zip(poly, poly[1:] + poly[:1])}
+    last = STEPS20[-1][1]
+    wf = walk["heightfloor"]
+    segs = []
+    for k, poly in enumerate(polys):
+        for e, f in zip(poly, poly[1:] + poly[:1]):
+            if not _meets_w(e, f, big):
+                continue
+            other = edges.get((f, e))
+            props = m.lineprops.get(frozenset((e, f)), {})
+            if props.get("blocking") or props.get("blockmonsters"):
+                segs.append((e, f, None))
+            elif other is not None:
+                segs.append((e, f, {fl[k], fl[other]}))
+            elif {e, f} == seam:
+                segs.append((e, f, {fl[k], wf}))
+            else:
+                segs.append((e, f, None))
+    for i, ld in enumerate(piece.lines):
+        if ld is None:
+            continue
+        a, b = piece.verts[ld["v1"]], piece.verts[ld["v2"]]
+        if not _meets_w(a, b, big):
+            continue
+        f = piece.sectors[piece.sides[ld["sidefront"]]["sector"]]["heightfloor"]
+        if i == mline:
+            segs.append((a, b, {f, last}))
+        elif "sideback" in ld and not ld.get("blocking") and not ld.get("blockmonsters"):
+            segs.append((a, b, {f, piece.sectors[piece.sides[ld["sideback"]]["sector"]]["heightfloor"]}))
+        else:
+            segs.append((a, b, None))
+    walk_k = piece.side_sector(mline, 0)
+    (ax, ay), (bx, by) = mouth
+
+    def to_mouth(p):
+        dx, dy = bx - ax, by - ay
+        t = max(0, min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy)))
+        return math.dist(p, (ax + t * dx, ay + t * dy))
+
+    def floor_at(p):
+        for k in floors:
+            if in_poly_w(p, polys[k]):
+                return fl[k]
+        if piece.sector_at(p) == walk_k and to_mouth(p) <= beyond:
+            return wf
+        return None
+
+    boxes, met, worst = 0, set(), 0
+    for x in range(int(big[0]) // grid * grid, int(big[2]) + 1, grid):
+        for y in range(int(big[1]) // grid * grid, int(big[3]) + 1, grid):
+            f0 = floor_at((x, y))
+            if f0 is None:
+                continue
+            box = (x - h, y - h, x + h, y + h)
+            under = {f0}
+            wall = False
+            for a, b, fs in segs:
+                if _meets_w(a, b, box):
+                    if fs is None:
+                        wall = True
+                        break
+                    under |= fs
+            if wall:
+                continue
+            boxes += 1
+            worst = max(worst, max(under) - min(under))
+            assert max(under) - min(under) <= most, ("a box of the stair over floors too far apart", (x, y), size, sorted(under))
+            if len(under) > 1:
+                met.add(tuple(sorted(under)))
+    chain = [m.sectors[opening]["floor"]] + [f for _, f in STEPS20] + [wf]
+    pairs = {tuple(sorted(r)) for r in zip(chain, chain[1:])}
+    assert pairs <= met, ("the stair's rule sampled no box across a riser", sorted(pairs - met), sorted(met))
+    return (f"MAP20's stair takes walking monsters: {boxes} boxes {size} wide on a grid of {grid} (the opening, the "
+            f"stair, the walk to {beyond} beyond the mouth; those crossing a wall left out) stand over floors at most "
+            f"{worst} apart (Doom's limit {most}); floors met under one box: {sorted(met)}")
+
 # --- MAP17 "Made to Order" with the gallery and the canteen --------------------------------------------------------------
 # PLAN.md, "MAP17: the gallery and the canteen, as built (2026-12-11)". MAP17's plain level is finished by look17.apply
 # (MAP17's own look over Post Box), which wraps its parts() and refuses anything added to the map after it: so the wing
@@ -1477,20 +1580,28 @@ def level17(wadf, xl):
 # The place: the coal dock's music box (map_highwater._SECOND_BOX: x 2368.., y 1408..1760) stands north-east, and the
 # cistern reaches 600 east of its mouth, so the mouth's east end can be at x 1728 at most (its pool's east edge then
 # x 2328, 40 short of the box); the doorway, 32 from the pump house's west wall (x 1792..1920), is east of that: the
-# stair goes north two steps, turns west on a landing and goes north again down its last step to the mouth.
+# stair goes north one step, turns west on a landing and goes north again down its last step to the mouth.
 DOOR20 = ((1792, 768), (1920, 768))      # the doorway's mouth in the pump house's north wall (map_highwater.PH: y 768)
 AT20 = (3136, -128)                      # the cistern: MAP10's (x, y) at (x + 3136, y - 128): x 1216..2328, y 1024..2048
 OPEN20 = 32                              # the doorway's depth (the level's own openings)
 CEIL20, LIGHT20 = 232, 192               # the stair's ceiling (the look's PU walls are 192: whole at the last step);
                                          # its light between the pump house's 180 and the cistern's walk's 208
-# the stair behind the doorway, in the order walked: (polygon, floor), each 16 under the one before, the last at id's
-# 117's 40 (CISTERN_STEPS) with the mouth as its north edge and its west wall splayed out to the mouth's west end
+# the stair behind the doorway, in the order walked: (polygon, floor), the last at id's 117's 40 (CISTERN_STEPS) with
+# the mouth as its north edge and its west wall splayed out to the mouth's west end. Walking monsters take it
+# (2026-12-11; until then two steps of 16, each 32 deep, under the doorway, and a last step 48 deep at its east end: a
+# monster wider than 32 stood over three floors 32 apart, and Doom refuses a drop or a climb of more than 24 under a
+# thing's box, so none came through): one step of 24, 64 deep, so that nothing 60 wide stands on the opening (104)
+# and the landing at once; the last step takes a notch of the landing (x 1600..1728, y 960..992), so that it is 80
+# deep at the least and nothing 60 wide stands on the landing and the walk at once. The landing is an L: its south
+# part (y 864..960) whole, its east part (x 1728..1920, y 960..992) under the pipes (PIPE20). STAIR20_RULE: asserted.
 STEPS20 = (
-    (rect(1792, 800, 1920, 832), 88),
-    (rect(1792, 832, 1920, 864), 72),
-    (rect(1600, 864, 1920, 992), 56),                                    # the landing: the turn west
-    ([(1600, 992), (1576, 1080), (1728, 1040), (1728, 992)], 40),        # the last step: north to the mouth
+    (rect(1792, 800, 1920, 864), 80),
+    ([(1600, 864), (1600, 960), (1728, 960), (1728, 992), (1920, 992), (1920, 864)], 56),     # the landing: the turn west
+    ([(1600, 960), (1576, 1080), (1728, 1040), (1728, 960)], 40),        # the last step: north to the mouth
 )
+LANDING20 = 1                            # (STEPS20's landing)
+STAIR20_RULE = (60, 24, 4, 64)           # no box this wide stands over floors more than this apart (Doom's step and
+                                         # drop); sampled on a grid of this, the walk to this beyond the mouth
 SUPPLY20_NAME = "AJVSUPLY"               # the plate (gfx_highwater.make draws it with MAP20's pictures)
 SUPPLY20 = dict(kind="sign", w=128, base="AJVPH", shift=1792 % 64, words=("INSTITUTE", "SUPPLY"), head=200)
 FINDS20 = ((MEDIKIT, -1496, 1278), (BOX_OF_SHELLS, -1456, 1278))      # MAP10's: on the walk 119 by the foot of the stair
@@ -1517,7 +1628,7 @@ AMBUSH20 = (
     (CACO_W, 0, ((1460, 1620), (1850, 1740))),
     (DEMON_W, 3, ((1720, 920), (1860, 936))),
 )
-LANDING20_UP = (1664, 1016)              # the last step, what the landing's demons face
+LANDING20_UP = (1664, 1000)              # the last step, what the landing's demons face
 # supplies on the walk by the foot of the stair (the find moved there, FINDS20, and these), what budget_w asks for
 SUPPLIES20 = ((BOX_OF_SHELLS, 1720, 1150), (STIMPACK_W, 1600, 1200), (STIMPACK_W, 1760, 1150),
               (ROCKETS_W, 1680, 1200))           # (the box of rockets: budget_w's, ammunition x1.999 the plain level's)
@@ -1617,7 +1728,7 @@ def level20(wadf, xl):
         floors[m.sector(poly, floor=floor, ceil=CEIL20, light=LIGHT20, **look)] = floor
     steps = list(floors)[1:]
     chain = [H.PH_Z] + [f for _, f in STEPS20]
-    assert all(u - v == 16 for u, v in zip(chain, chain[1:])) and chain[-1] == CISTERN_STEPS[-1], ("the steps", chain)
+    assert [u - v for u, v in zip(chain, chain[1:])] == [24, 24, 16] and chain[-1] == CISTERN_STEPS[-1], ("the steps", chain)
     last = STEPS20[-1][0]
     assert any((last[i], last[(i + 1) % len(last)]) == (mA, mB) for i in range(len(last))), ("the last step's mouth", mA, mB)
     assert STEPS20[0][0][0] == (x1, py2 + OPEN20) and STEPS20[0][0][3] == (x2, py2 + OPEN20), "the first step behind the doorway"
@@ -1672,11 +1783,13 @@ def level20(wadf, xl):
     piece.add_thing(kind, x, y)
     piece.set_sector(SECRET20_SECTOR, special=1024)
     found.append(f"a megasphere at ({x + dx}, {y + dy}) on {SECRET20_SECTOR}, a counted secret")
-    # --- the landing's pipes
-    land = STEPS20[2][0]
-    lx1, ly1, lx2, ly2 = land[0][0], land[0][1], land[2][0], land[2][1]
+    # --- the landing's pipes, on its east part (the L's: x 1728..1920, y 960..992 and its south part's east end)
+    land = STEPS20[LANDING20][0]
+    lx1, ly1, lx2, ly2 = min(v[0] for v in land), min(v[1] for v in land), max(v[0] for v in land), max(v[1] for v in land)
     placed = dress20(piece.things)
-    assert placed and all(lx1 < x < lx2 and ly1 < y < ly2 for x, y in placed), ("the pipes on the landing", placed)
+    assert placed and all(in_poly_w((x, y), land) for x, y in placed), ("the pipes on the landing", placed)
+    # --- walking monsters take the stair (STAIR20_RULE)
+    notes.append(stair_w(m, floors, piece, (mA, mB), mline, walk, door_sector))
     # --- what the level computes does not know the wing: no sector of it in a music box (the second half's, the dock's,
     # beyond the sluice), no tag, no line special or id, no monster or ambush spot
     def bbox(pts):
@@ -1726,12 +1839,11 @@ def level20(wadf, xl):
     assert rows == list(zip([k for k, _, _ in RESIDENTS20], thinned_w(things0, [m.things[i] for i in placed20]))), \
         ("the residents thinned otherwise than the level's placed monsters", rows)
     first = m.ambushers + 1
-    land = STEPS20[2][0]
     lwalls = list(zip(land, land[1:] + land[:1]))
     for kind, after, spots in AMBUSH20:
         for x, y in spots:
             if kind == DEMON_W:
-                stand_w("a demon (ambush)", x, y, RADIUS_W[kind], lambda v: lx1 < v[0] < lx2 and ly1 < v[1] < ly2, lwalls,
+                stand_w("a demon (ambush)", x, y, RADIUS_W[kind], lambda v: in_poly_w(v, land), lwalls,
                         [(px, py, 8) for px, py in placed] + [(o[0], o[1], o[2]) for o in taken if o[1] < 1024])
             else:
                 stand_w(f"{NAME_W[kind]} (ambush)", x, y, RADIUS_W[kind], lambda v: piece.sector_at(v) in pool_s, walls, taken)
@@ -1758,7 +1870,7 @@ def level20(wadf, xl):
     notes.append(wing_apart(m, old, [piece], DOOR20))
     notes.append(f"MAP20's wing: the doorway {a}-{b} (128 wide, {OPEN20} deep, the level's own; INSTITUTE SUPPLY over it "
                  f"({SUPPLY20_NAME}), open to monsters); the stair: {' '.join(map(str, chain))} (risers {len(risers)}), "
-                 f"two steps north, the landing x {lx1}..{lx2}, y {ly1}..{ly2} (its pipes: {len(placed)} parts), the last "
+                 f"one step north, the landing an L in x {lx1}..{lx2}, y {ly1}..{ly2} (its pipes: {len(placed)} parts), the last "
                  f"step to the mouth {mA}-{mB}; its ceiling {CEIL20}, light {LIGHT20}; the cistern at + ({dx}, {dy}), "
                  f"its box {wbox}; no sector of the wing in a music box {boxes}; the find on the walk and the nook's "
                  f"secret: {'; '.join(found)}")

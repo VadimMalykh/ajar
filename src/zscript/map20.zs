@@ -3612,12 +3612,11 @@ class HighWaterTest : EventHandler
 	// views: the cacodemons over the pool, the demons on the landing) and all of it counted; every monster taken out;
 	// GREEN carried back on foot up the stair into the pump house; hung in 111 in the cooling hall (posed there) by a
 	// real press. The music the same at the end of every leg (the slow piece, no change, the place the first half's).
-	// Last, monsters set on him from the pump house while he stands on the landing, north of the doorway: a demon comes
-	// through the doorway; an imp is set on him too, and the log says whether it came down the stair (it does not: the
-	// stair's steps, 32 deep, stop every walking monster: CiSetOn).
-	// The wing (MAP10's (x, y) at (x + 3136, y - 128)): the doorway x 1792..1920, y 768..800; the steps 88 and 72 north to
-	// y 864; the landing (56) x 1600..1920, y 864..992; the last step (40) x 1600..1728 north to the mouth (1576, 1080)-
-	// (1728, 1040); the walk 119, the pool 127, door 140 x 1600..1664, y 1880..1896, the channel 139, the nook 120 x
+	// The ambush's two demons on the landing come down onto the walk. Last, an imp and then a demon set on him in the pump
+	// house by the doorway come on foot down the stair onto the walk (CiSetOn).
+	// The wing (MAP10's (x, y) at (x + 3136, y - 128)): the doorway x 1792..1920, y 768..800; the step 80 north to y 864;
+	// the landing (56) an L, x 1600..1920, y 864..960 and x 1728..1920, y 960..992; the last step (40) x 1600..1728 from
+	// y 960 north to the mouth (1576, 1080)-(1728, 1040); the walk 119, the pool 127, door 140 x 1600..1664, y 1880..1896, the channel 139, the nook 120 x
 	// 1216..1408, y 1024..1216 with 121 and 122 (x 1280..1344, y 1088..1152, floor 48) in it.
 	const CI_GREEN_X = 1818;     // map_parts.GREEN20
 	const CI_GREEN_Y = 1598;
@@ -3628,7 +3627,9 @@ class HighWaterTest : EventHandler
 	Vector2 ciGoal;
 	Actor ciMega, ciDemon;
 	AjarDoor ciGreen;
-	double ciDemonMaxY;
+	int ciLure, ciLureAt, ciLandingAt;
+	string ciLureLog;
+	Array<Actor> ciWalked;
 	HighWaterMusic ciHm;
 
 	// the secrets the level counts: three, and the nook's in the classic package's (the cistern's 122 there)
@@ -3743,7 +3744,12 @@ class HighWaterTest : EventHandler
 		Actor a;
 		while (a = Actor(it.Next())) if (a.bIsMonster && !CiInWing(a.pos.xy)) { a.ClearCounters(); a.Destroy(); }
 		it = ThinkerIterator.Create("AjarAmbush");
-		while (a = Actor(it.Next())) if (a.args[0] == 13) ciAmbushAt++;
+		while (a = Actor(it.Next()))
+		{
+			if (a.args[0] != 13) continue;
+			ciAmbushAt++;
+			if (a.pos.x > 1600 && a.pos.x < 1920 && a.pos.y > 864 && a.pos.y < 992) ciLandingAt++;      // (the landing's demons)
+		}
 	}
 	// the music by place: p in none of its boxes (the first half's, as the pump house), the slow piece playing, no change
 	bool CiMusicFirst(Vector2 p) { return ciHm && ciHm.ready && ciHm.PlaceOf(p) == 0; }
@@ -3762,41 +3768,53 @@ class HighWaterTest : EventHandler
 		if (ciT == 35) CiShot(what .. ": " .. CiWhere(mo));
 	}
 	double CiToward(double x, double y, double tx, double ty) { return VectorAngle(tx - x, ty - y); }
-	// a monster of class c set on him from the pump house, `n` tics, while he stands on the landing north of the doorway:
-	// the demon is to come through the doorway (its body past y 768); of the imp the log says whether it came down the
-	// stair onto the landing
+	// a monster of class c set on him from the pump house by the doorway, `n` tics: it is to come on foot down the stair
+	// and onto the cistern's walk. He lures it as a player would: he stands on the landing north of the doorway until
+	// it is on the landing, then at the landing's west end until it has turned west, then on the walk by the foot of the
+	// stair (god mode; it may fight him all the way)
 	void CiSetOn(Actor mo, int t, class<Actor> c, int n)
 	{
+		string cn = c.GetClassName();
 		if (CiSeg(t, 1))
 		{
-			PoseF(mo, 1856, 940, 270);
 			mo.player.cheats &= ~CF_NOTARGET;
 			ciDemon = Actor.Spawn(c, (1856, 600, 104));
 			ciDemon.angle = 90;
 			ciDemon.target = mo;
 			ciDemon.SetState(ciDemon.SeeState);
-			ciDemonMaxY = ciDemon.pos.y;
+			ciLure = 0;
+			ciLureAt = -1;
+			ciLureLog = "";
 		}
 		if (!CiSeg(t, n)) return;
 		mo.player.cheats &= ~CF_NOTARGET;
-		PoseF(mo, 1856, 940, 270);
-		if (ciDemon && ciDemon.health > 0 && ciDemon.target != mo) ciDemon.target = mo;
-		if (ciDemon) ciDemonMaxY = max(ciDemonMaxY, ciDemon.pos.y);
-		string cn = c.GetClassName();
+		if (ciDemon && ciDemon.health > 0)
+		{
+			if (ciLure == 0 && ciDemon.pos.y > 870) { ciLure = 1; ciLureLog = ciLureLog .. String.Format(" on the landing at t+%d;", ciT); }
+			if (ciLure == 1 && ciDemon.pos.x < 1730) { ciLure = 2; ciLureLog = ciLureLog .. String.Format(" turned west at t+%d;", ciT); }
+			if (ciLureAt < 0 && CiPiece(ciDemon.pos.xy) == 1 && ciDemon.pos.z < 16.5) { ciLureAt = ciT; ciLureLog = ciLureLog .. String.Format(" on the walk at t+%d", ciT); }
+			if (ciDemon.target != mo) ciDemon.target = mo;
+		}
+		if (ciLure == 0) PoseF(mo, 1856, 940, 270);
+		else if (ciLure == 1) PoseF(mo, 1630, 912, 0);
+		else PoseF(mo, 1652, 1180, 270);
 		if (ciT % 35 == 0) Info(String.Format("the %s: %s", cn, CiWhere(ciDemon)));
-		if (ciT == 70) CiShot(String.Format("a %s set on him from the pump house: %s", cn, CiWhere(ciDemon)));
 		if (ciT == n - 1)
 		{
-			bool imp = c == "DoomImp";
-			double r = ciDemon ? ciDemon.radius : 0;
-			string where = String.Format("%s; its northmost y %.1f (its radius %.0f; the doorway from y 768, the landing from 864)", CiWhere(ciDemon), ciDemonMaxY, r);
-			if (imp)        // (not a check: the stair as built stops it, 2026-12-11; said to the session)
-				Info(String.Format("an imp set on him down the stair: %s the landing; %s", ciDemonMaxY - r > 864 ? "reached" : "did NOT reach", where));
-			else
-				Check("cisternADemonComesThroughTheDoorway", ciDemon && ciDemon.health > 0 && ciDemonMaxY - r > 768, where);
+			Check(c == "DoomImp" ? "cisternAnImpComesDownTheStair" : "cisternADemonComesDownTheStair", ciDemon && ciDemon.health > 0 && ciLureAt >= 0,
+				String.Format("set by the doorway in the pump house:%s; now %s", ciLureLog, CiWhere(ciDemon)));
 			if (ciDemon) ciDemon.Destroy();
 			mo.player.cheats |= CF_NOTARGET;
 		}
+	}
+	// the ambush's demons on the landing (all the demons there are: none lives in the cistern) that have stood on the walk
+	void CiLandingDemons()
+	{
+		let it = ThinkerIterator.Create("Demon");
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (a.GetClassName() == 'Demon' && a.health > 0 && CiPiece(a.pos.xy) == 1 && abs(a.pos.z - 16) < 0.5 && ciWalked.Find(a) == ciWalked.Size())
+				ciWalked.Push(a);      // (a spectre is a demon too: those live in the pool)
 	}
 	void CiPath(string pts)
 	{
@@ -3874,6 +3892,8 @@ class HighWaterTest : EventHandler
 		CiView(mo, t, "the supplies by the foot of the stair", 1680, 1330, 270, 16);
 		CiView(mo, t, "the mouth from the walk: the stair beyond", 1652, 1150, 270, 4);
 		CiView(mo, t, "back up the steps to the pump house", 1856, 976, 270, -12);
+		CiView(mo, t, "the landing's L: the notch's corner from its west end", 1616, 890, 30, 8);
+		CiView(mo, t, "the notch's riser from the last step", 1660, 1050, 270, 10);
 		// --- on foot -------------------------------------------------------------------------------------------------
 		if (CiSeg(t, 1))
 		{
@@ -3917,12 +3937,16 @@ class HighWaterTest : EventHandler
 				String.Format("%s, carrying %s; ambushers come before %d", CiWhere(mo), Carrying(), before));
 		}
 		if (CiSeg(t, 35)) mo.vel.xy = (0, 0);
+		if (t > ciTakenAt && ciTakenAt > 0) CiLandingDemons();
 		CiView(mo, t, "the ambush on GREEN: the cacodemons over the pool", 1900, 1480, 165);
 		CiView(mo, t, "... ", 1900, 1480, 165);
 		CiView(mo, t, "... the demons on the landing, from the mouth", 1652, 1150, 270, -4);
 		CiView(mo, t, "... ", 1652, 1150, 270, -4);
+		if (CiSeg(t, 210)) PoseF(mo, 1760, 1420, 250);           // (the ambush comes on down to him, out onto the walk)
 		if (CiSeg(t, 1))
 		{
+			Check("cisternLandingDemonsComeDownToTheWalk", ciWalked.Size() == ciLandingAt && ciLandingAt > 0,
+				String.Format("%d of the landing's %d demons stood on the walk", ciWalked.Size(), ciLandingAt));
 			Check("cisternAmbushOnGreenCame", CiCame() == ciAmbushAt && AmbushLeft(13) == 0 && ciAmbushAt > 4,
 				String.Format("%d of %d came (shown %d, unseen %d) within %d tics", CiCame(), ciAmbushAt, h.ambushShown[13], h.ambushHid[13], t - ciTakenAt));
 			int n = 0;
@@ -3947,12 +3971,10 @@ class HighWaterTest : EventHandler
 				String.Format("%s; 111 holds %s; said \"%s\"", CiWhere(mo), f && f.door ? f.door.Label() : "nothing", h.said));
 		}
 		if (CiSeg(t, 35)) { if (ciT == 20) CiShot("GREEN hung in 111: " .. CiWhere(mo)); }
-		// --- monsters set on him from the pump house while he stands on the landing, north of the doorway: a demon comes
-		// through the doorway (checked), but no walking monster takes the stair (an imp, said in the log): its steps are
-		// 32 deep and rise 16, and a monster wider than 32 (an imp is 40, a demon 60) standing over three of them has a
-		// drop of 32 under it, which Doom does not let it take (tools/map_parts.py STEPS20, the stair as built)
-		CiSetOn(mo, t, "DoomImp", 280);
-		CiSetOn(mo, t, "Demon", 210);
+		// --- an imp and a demon set on him in the pump house by the doorway come down the stair onto the walk (the stair
+		// as mended 2026-12-11: one step of 24, the last step 80 deep at the least; tools/map_parts.py STEPS20, STAIR20_RULE)
+		CiSetOn(mo, t, "DoomImp", 700);
+		CiSetOn(mo, t, "Demon", 700);
 		if (CiSeg(t, 1))
 		{
 			mo.player.cheats |= CF_NOTARGET;
