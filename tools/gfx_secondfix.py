@@ -31,7 +31,8 @@ The morning (stage 1: src/zscript/map29.zs):
   textures/AJ29W2   the same, its blind stopped short of the sill: the display's floor and the feet of what stands on
                     it in the dark slot under the lath. Both laid by their place in the world (m.align): 64 wide and
                     the same mirrored, so nothing slants and nothing is lettered (shop_window)
-  textures/AJ29BO   a door of bus 10 with its blind up, 64 by 96 (an upper, from the lintel down): the dark bus inside
+  textures/AJ29BO   a door of bus 10 with its blind up, 64 by 96 (an upper, from the lintel down): the bus's folding door
+                    shut, two leaves in its red with a pane each, the blind rolled up under the lintel (2026-12-11)
   textures/AJ29FA   the first-aid post on the forecourt's west wall, 64 by 640 (MAP08's houses, AJ8XS, laid from the sky's
                     edge at 512): a brick pier instead of the shop's shutter, the FIRST AID plate on the shutter's box over
                     the niche (its mouth 40..120 over the ground)
@@ -236,18 +237,103 @@ def porch_board():
     return im
 
 
+BUS_RED = (204, 36, 30)         # bus 10 THEN, livery E: gfx_dayreturn.FRESH
+BUS_RUBBER = (26, 26, 28)       # gfx_bus.RUBBER
+BUS_STEEL = (176, 178, 182)     # the bumpers' steel (gfx_dayreturn.bus)
+BLIND_SLAT = (150, 142, 120)    # the blind's slats, rolled up (AJNSHT's buff)
+
+
 def blind_up():
-    """A door of bus 10 with its blind up: the dark inside of the bus, seat backs against the far windows."""
-    im = Img(64, 96, (16, 16, 20))
-    im.rect(0, 0, 64, 4, (54, 56, 60))                                 # the blind rolled up under the lintel
-    im.rect(0, 4, 64, 6, (30, 30, 34))
-    im.rect(4, 14, 60, 46, (28, 32, 42))                               # the far windows, dark sky
-    for x in (4, 31, 58):
-        im.rect(x, 14, x + 2, 46, (14, 14, 18))
-    for x in (8, 36):                                                  # seat backs
-        im.rect(x, 40, x + 20, 62, (40, 30, 28))
-        im.rect(x, 40, x + 20, 42, (58, 44, 40))
-    im.rect(0, 84, 64, 96, (24, 24, 28))                               # the floor
+    """A door of bus 10 with its blind up (Vadim's fourth play, 2026-12-11, of the dark panel with two brown squares:
+    "what are those pictures on the doors"): the bus's own folding door, shut, as one sees it by day from the stop. 64
+    by 96, an upper laid from the lintel down to the ground (map29.zs swaps the blind's slats AJNSHT for it in the
+    morning). Rows 0..6 the blind rolled up under the lintel; the dark steel frame round the door; two leaves in the
+    bus's red meeting at a black rubber seal, each with one tall pane in its upper two thirds drawn as the bus's side
+    windows are (gfx_dayreturn.clean_window: the day sky in the glass, its glint, a rubber gasket with rounded
+    corners), a vertical grab handle beside the seal on its own bracket, a pressed panel under the pane, a steel kick
+    plate at the foot and the rubber sweep under it. Each part a body: lit along its top and left edge, shaded along
+    its bottom and right, as the bus's panels are."""
+    rnd = random.Random(2953)
+    W, H = 64, 96
+    frame_c = (58, 60, 66)
+    im = Img(W, H, frame_c)
+    # the blind, rolled up under the lintel: a drum of slats, lit on top, in shadow under
+    for y, f in enumerate((0.55, 0.85, 1.0, 0.95, 0.8, 0.62, 0.42)):
+        for x in range(W):
+            im.set(x, y, shade(BLIND_SLAT, f * (0.93 if x % 8 == 0 else 1)))
+    # the door's frame: dark steel, its inner edge lit on the left and top, shaded on the right
+    im.rect(0, 7, W, 9, frame_c)
+    im.rect(0, 9, W, 10, shade(frame_c, 0.6))                         # the lintel's shadow on the leaves' heads
+    for x, f in ((0, 0.8), (1, 1.25), (62, 1.15), (63, 0.7)):
+        im.rect(x, 7, x + 1, H, shade(frame_c, f))
+    # the two leaves, x 2..30 and 33..61, the seal between them
+    for x1, x2, hinge_left in ((2, 31, True), (33, 62, False)):
+        im.rect(x1, 10, x2, H - 2, BUS_RED)
+        for y in range(10, H - 2):                                     # a faint fall of light down the leaf
+            for x in range(x1, x2):
+                p = im.px[y * W + x]
+                im.set(x, y, shade(p[:3], 1.04 - 0.08 * (y - 10) / (H - 12)))
+        im.rect(x1, 10, x2, 11, shade(BUS_RED, 1.25))                  # the leaf's head, lit
+        im.rect(x1, 10, x1 + 1, H - 2, shade(BUS_RED, 1.18))           # its left edge, lit
+        im.rect(x2 - 1, 10, x2, H - 2, shade(BUS_RED, 0.62))           # its right edge, in shadow
+        if hinge_left:                                                 # the hinge posts at the frame
+            for y in (16, 50, 80):
+                im.rect(x1, y, x1 + 2, y + 5, (96, 98, 104))
+                im.set(x1, y, (150, 152, 158))
+        else:
+            for y in (16, 50, 80):
+                im.rect(x2 - 2, y, x2, y + 5, (96, 98, 104))
+                im.set(x2 - 1, y + 4, (40, 40, 44))
+        # the pane: away from the seal by the handle's room, the gasket round it, the day's sky in the glass
+        px1, px2 = (x1 + 4, x2 - 7) if hinge_left else (x1 + 7, x2 - 4)
+        py1, py2 = 15, 60
+        im.rect(px1 - 2, py1 - 2, px2 + 2, py2 + 2, BUS_RUBBER)
+        for cx, cy in ((px1 - 2, py1 - 2), (px2 + 1, py1 - 2), (px1 - 2, py2 + 1), (px2 + 1, py2 + 1)):
+            im.set(cx, cy, BUS_RED)                                    # its rounded corners
+        im.rect(px1 - 2, py2 + 2, px2 + 2, py2 + 3, shade(BUS_RED, 1.15))   # the sill's light under the gasket
+        for y in range(py1, py2):
+            f = (y - py1) / (py2 - py1)
+            for x in range(px1, px2):
+                c = tuple(int(a + (b - a) * min(1, f * 1.4)) for a, b in zip((150, 190, 222), (60, 80, 98)))
+                im.set(x, y, c)
+        for k in range(px2 - px1 - 3):                                 # the glint, as the side windows'
+            im.set(px1 + 2 + k, py1 + 3 + k // 2, (226, 236, 244))
+            im.set(px1 + 2 + k, py1 + 4 + k // 2, (190, 210, 228))
+        # the pressed panel under the pane: a sunk rectangle, its upper and left edge in shadow, lower and right lit
+        qx1, qx2, qy1, qy2 = px1 - 1, px2 + 1, 66, 82
+        im.rect(qx1, qy1, qx2, qy1 + 1, shade(BUS_RED, 0.7))
+        im.rect(qx1, qy1, qx1 + 1, qy2, shade(BUS_RED, 0.72))
+        im.rect(qx1, qy2 - 1, qx2, qy2, shade(BUS_RED, 1.2))
+        im.rect(qx2 - 1, qy1, qx2, qy2, shade(BUS_RED, 1.15))
+        # the kick plate: brushed steel, lit at its top edge, its screws, a scuff or two
+        im.rect(x1, 84, x2, H - 2, BUS_STEEL)
+        im.rect(x1, 84, x2, 85, (222, 224, 228))
+        im.rect(x1, H - 3, x2, H - 2, shade(BUS_STEEL, 0.7))
+        for y in range(86, H - 3, 2):
+            for x in range(x1, x2):
+                if rnd.random() < 0.35:
+                    im.set(x, y, shade(BUS_STEEL, 0.92))
+        for sx in (x1 + 2, x2 - 3):
+            for sy in (86, H - 5):
+                im.set(sx, sy, (110, 112, 116))
+        for _ in range(3):
+            sx, sy = rnd.randrange(x1 + 3, x2 - 6), rnd.randrange(87, H - 4)
+            for k in range(rnd.randrange(3, 7)):
+                im.set(sx + k, sy, (140, 142, 146))
+        # the grab handle beside the seal: a chrome bar on two brackets, lit on its left, a shadow on the leaf right of it
+        hx = x2 - 5 if hinge_left else x1 + 3
+        im.rect(hx, 24, hx + 2, 74, (196, 200, 206))
+        im.rect(hx, 24, hx + 1, 74, (238, 240, 244))
+        im.rect(hx + 2, 26, hx + 3, 76, shade(BUS_RED, 0.55))
+        for by in (22, 74):
+            im.rect(hx - 1, by, hx + 3, by + 3, (120, 122, 128))
+            im.rect(hx - 1, by, hx + 3, by + 1, (180, 182, 188))
+    # the seal: two lips of black rubber where the leaves meet
+    im.rect(31, 10, 33, H - 2, BUS_RUBBER)
+    im.rect(31, 10, 32, H - 2, (44, 44, 48))
+    # the rubber sweep under the leaves, the step's edge
+    im.rect(2, H - 2, 62, H, (20, 20, 22))
+    # a faint even grain, as the new bus's panels
     im.noise(3, 2953)
     return im
 

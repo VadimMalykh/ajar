@@ -1065,8 +1065,9 @@ def make_all():
     gfx_things.make(out)
 
     # the same door, locked (ajarmap.roomdoor with keys): one brass lock plate
-    # per key it needs, each with that key's number, where a hand would be
-    for keys in LOCKS:
+    # per key it needs, each with that key's number, where a hand would be (and MAP12's three, 1, 2 and 3, since
+    # 2026-12-11: its test bay's key 3; not in LOCKS, which the hotel's and the theatre's looks draw a door for each of)
+    for keys in LOCKS + ("123",):
         lk = Img(64, 128 + T)
         lk.px = [list(p) for p in rd.px]
         for n, ch in enumerate(keys):
@@ -1522,6 +1523,7 @@ def make_all():
     gfx_look17.make(out)                                         # 0 or the table as built: nothing)
     import gfx_lift                                              # the lift's buttons (MAP12)
     gfx_lift.make(out)
+    gfx_institute2.bay12(out, map_institute2.PLATES)             # MAP12's test bay: its plates and the words over its squeeze
     import gfx_water                                             # the water lab's gauge and wheel
     gfx_water.make(out)
     import gfx_highwater                                         # MAP20's look, Municipal (before the flipped copies:

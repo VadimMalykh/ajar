@@ -113,6 +113,7 @@ version "4.10"
 #include "zscript/map08test.zs"
 #include "zscript/map09.zs"
 #include "zscript/map09test.zs"
+#include "zscript/map12test.zs"           // MAP12's test bay (MODE 3)
 #include "zscript/night.zs"
 #include "zscript/nighttest.zs"
 #include "zscript/quarter.zs"
@@ -148,3 +149,5 @@ version "4.10"
 #include "zscript/triotest.zs"
 #include "zscript/booth.zs"               // the control booth trial (map BOOTH): the levers, the shutters, the glass that stops a blast
 #include "zscript/boothtest.zs"
+#include "zscript/loop.zs"                // the loop lab (map LOOP): MAP30's end, the cell twice, the capsule, the mouth onto brick
+#include "zscript/looptest.zs"

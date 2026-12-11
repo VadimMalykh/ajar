@@ -151,7 +151,8 @@ class AjarDoor : Actor
 	int oldYears;      // ... and how long it has hung: 10 (BEFORE seen THEN), 40 (THEN seen NOW), 50 (BEFORE seen NOW)
 	bool oldShut;      // ... an old self AFTER (40 hung NOW, 80 THEN, 90 BEFORE): shut, drawn on its frame's line (then.zs OldHang)
 	int glowR;         // the radius of its glow as last attached (0: none); only recorded, for the tests (foundtest.zs, map34.zs)
-	bool rusted;       // a Pair's leaf hung from the start and rusted to its frame (args[3] RUSTED_LEAF at load; ajarmap.pair(rusted=), MAP26)
+	bool rusted;       // a Pair's leaf hung from the start and rusted to its frame (args[3] RUSTED_LEAF at load; ajarmap.pair(rusted=), MAP26);
+	                   // a Trio's leaf mounted, bolted to its frame (made by AjarTrio.Load; ajarmap.trio(mounted=), MAP12: trio.zs, T8)
 
 	Default
 	{
@@ -1314,9 +1315,9 @@ class AjarHandler : EventHandler
 		if (AjarFitter.Refuses(self, f)) return;       // a bay: a door it is not fitted for (fitter.zs)
 		if (f.door && (f.door.IsOld() || f.door.rusted))
 		{
-			// an old door (then.zs), a rusted leaf (MAP26): nobody takes it down or swaps it out; an old self AFTER, shut,
-			// says how long once in a while (OldShutWords)
-			Say(f.door.oldShut ? OldShutWords(f.door) : "Rusted to its frame.");
+			// an old door (then.zs), a rusted leaf (MAP26), a mounted Trio leaf (MAP12, trio.zs T8): nobody takes it down
+			// or swaps it out; an old self AFTER, shut, says how long once in a while (OldShutWords)
+			Say(f.door.oldShut ? OldShutWords(f.door) : AjarTrio.IsTrio(f.door) ? AjarTrio.Mounted(f.door) : "Rusted to its frame.");
 			return;
 		}
 		if (f.door && f.door.IsStray() && !f.door.nailer)
@@ -1346,7 +1347,7 @@ class AjarHandler : EventHandler
 		if (OldRefuses(f)) return;            // a colour door, where a later time has a door in this frame (then.zs)
 		if (AjarHinge.Refuses(self, f, user)) return;     // the hinge lab: a door of another width (hinge.zs)
 		if (AjarHatch.Refuses(self, f, user)) return;     // the hatch door: a frame it will not take, or someone in the way (hatch.zs)
-		if (AjarTrio.Refuses(self, f, user)) return;      // a Trio's leaf on a map with times, a lift or a thief (trio.zs)
+		if (AjarTrio.Refuses(self, f, user)) return;      // a Trio's leaf on a map with times, a lift (unless black frames keep it off the car) or a thief (trio.zs)
 		Actor line = ChainRoom();
 		if (carried && f.args[4] == 2 && line && carried.args[0] == line.args[3])
 		{
@@ -1482,7 +1483,8 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "HATCH")      // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)
 			&& !(level.mapname ~== "UTURN")      // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
 			&& !(level.mapname ~== "TRIO")       // (the Trio lab's pen: triotest.zs)
-			&& !(level.mapname ~== "BOOTH"))     // (the control booth trial's company: boothtest.zs)
+			&& !(level.mapname ~== "BOOTH")      // (the control booth trial's company: boothtest.zs)
+			&& !(level.mapname ~== "LOOP"))      // (the loop lab's flood and MAP01's company: looptest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1794,6 +1796,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
+		if (level.mapname ~== "LOOP") return;      // and the loop lab (looptest.zs)
 		if (level.mapname ~== "MAP11" && mode == 12) { WaitingHallScript(mo, t); return; }     // MAP11's wing, the classic package's (map11wing.zs)
 		if (level.mapname ~== "MAP17" && mode == 12) { GalleryScript(mo, t); return; }         // MAP17's wing, the classic package's (map17wing.zs)
 		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)
@@ -1815,6 +1818,7 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP11" && mode == 1) ByAppointmentScript(mo, t);
 		else if (level.mapname ~== "MAP12" && mode == 1) GoingUpScript(mo, t);
 		else if (level.mapname ~== "MAP12" && mode == 2) StoreHoleScript(mo, t);
+		else if (level.mapname ~== "MAP12" && mode == 3) return;       // MAP12's test bay (map12test.zs, TrioBayTest)
 		else if (level.mapname ~== "MAP13" && mode == 1) SightUnseenScript(mo, t);
 		else if (level.mapname ~== "MAP13" && mode == 2) SightUnseenViews2(mo, t);       // the views, the ring's among them (map13test.zs)
 		else if (level.mapname ~== "MAP13" && mode == 3) SightUnseenRing(mo, t);         // the ring's cases (map13test.zs)
@@ -1847,6 +1851,7 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP01" && mode == 3) BorrowedRoomsShoot(mo, t);
 		else if (level.mapname ~== "MAP01" && mode == 4) BorrowedRoomsSelf(PlayerPawn(mo), t);
 		else if (level.mapname ~== "MAP01" && mode == 5) BorrowedRoomsPit(PlayerPawn(mo), t);
+		else if (level.mapname ~== "MAP01" && mode == 9) { if (t == 35) { Take(mo, 1); FindFrame(101).Activate(mo); Pose(mo, 128, -1340, 0, 90); } }    // the walk's hang, held (the loop lab's same view: looptest.zs, mode 6)
 		else if (level.mapname ~== "MAP01") BorrowedRoomsScript(mo, t);
 	}
 

@@ -26,11 +26,22 @@ it has just been sent. Key 1 at the top, key 2 by GREEN, VIOLET out of the
 store by RED hung down there (it opens onto the car), and from the car by
 the leaf to the booth, the top button, and back: the top, with VIOLET.
 
+The fitters' test bay (2026-12-11; PLAN.md, "MAP12: the Trio's test bay"):
+the BLACK trio met simply, off the workshops by a squeeze (TEST BAY). Two
+leaves are mounted, bolted to black frames: I in the bay, II in a sample
+room behind glass; the third, leaning in the sample room, is to fit in the
+black frame of a pit off the bay, beside YELLOW and a door stand. Hung, the
+three make a ring one way, and YELLOW in the sample room's plain frame
+reaches the strongroom behind a second pane, with key 3: the night room's
+door has three locks. The bay is proved by a PUZZLE of its own (PUZZLES):
+nothing but empty hands passes its squeeze, so it does not mix with the
+lift's.
+
 Secret: none yet.
 """
 import ajarmap
 import map_institute1 as I1
-from ajarmap import RED, GREEN, VIOLET, TEAL, far_id
+from ajarmap import RED, GREEN, YELLOW, VIOLET, TEAL, far_id, trio_key
 from map_institute1 import T, dress, tint, over, named, hang, things, frame, LOOK, FACES
 from map_institute1 import ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE, CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS
 from udmf import Map, rect
@@ -47,6 +58,10 @@ Z1, Z2 = 192, 384                           # the first floor, the top
 H = 256                                     # every room's height but those named
 PALE, RUST, COLD, STEEL, DIM, PAPER = 0xDCE8DC, 0xE8C8B0, 0xA8C0D8, 0xC8D0E0, 0xB0B8C8, 0xF0E4C8
 B0, B1, B2 = 711, 713, 715                  # thing ids of the buttons: the hall's two, the workshops', the booth's three
+STAND = 321                                 # the test bay's door stand, in the pit (its tid)
+# The test bay's own pictures, drawn by gfx_institute2.bay12 in each look: {tag: (wall, shift, what)}, `what` a numeral
+# and a word for a black frame's plate (over its mouth), or the words over the squeeze (TEST BAY, on two lines)
+PLATES = {}
 
 
 def box(base, height, top="BT", side=None, **k):
@@ -173,11 +188,80 @@ hang((912, 448), (912, 576), "NB")
 m.sector(rect(-128, 400, -112, 528), floor=Z2, ceil=Z2 + 112, light=176, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 over((-112, 400), (-112, 528), "LB")
 over((-128, 400), (-128, 528), "LA")
-# the door with locks 1 and 2, and beyond it the night room
+# the door with locks 1, 2 and 3 (3: the test bay's, since 2026-12-11), and beyond it the night room
 m.sector(rect(336, 912, 464, 992), floor=Z2, ceil=Z2 + 160, light=150, color=tint(STEEL),
          **dress(wall="EV", ftex="FE", ctex="KE"))
-locked((368, 896), (432, 896), (0, 1), Z2, "12", 301, "LB", "EV", "WAY OUT", free_inside=True)
+locked((368, 896), (432, 896), (0, 1), Z2, "123", 301, "LB", "EV", "WAY OUT", free_inside=True)
 ajarmap.way_home(m, 240, 992, VIOLET, floor=Z2)       # (plain brass: any door hangs there; VIOLET makes the way out)
+
+# --- the fitters' test bay (first floor, north of the workshops): the BLACK trio met simply ------------------------
+# The bay (x -800..-416, y 624..944): leaf I mounted in black frame 111 in its west wall; north of it behind two panes
+# the sample room (leaf II mounted in 112, the plain frame 114, leaf III leaning) and the strongroom (YELLOW's far
+# side, key 3 on a plinth); east of it, 96 down, the pit (black frame 113, YELLOW, the stand), whose steps go up a
+# passage to a hole back into the bay. Nothing comes in but empty hands, and no monster.
+BAY, PIT_Z = (-800, 624, -416, 944), Z1 - 96
+SAMPLE, STRONG = (-800, 960, -560, 1216), (-544, 960, -416, 1120)
+PIT, PASSAGE = (-416, 704, -192, 944), (-400, 624, -208, 688)
+BAY_LOOK = dict(color=tint(STEEL), **dress(wall="EV", ftex="FE", ctex="KE"))
+PIT_LOOK = dict(color=tint(DIM), **dress(wall="AR", ftex="FR", ctex="KA"))
+
+
+def plate(a, b, out, part, tag, what):
+    """In a look: over the frame a-b, seen looking `out`, its plate (gfx_institute2.bay12)."""
+    if LOOK:
+        PLATES[tag] = (part, I1._shift(a, b, out), what)
+        m.line(a, b, upper=T(tag), dontpegtop=True)
+
+
+def glass(x1, x2, near, far):
+    """A pane in the bay's north wall (y 944..960), x1..x2, as the dispatcher's booth's: a sill, no way through."""
+    m.sector(rect(x1, 944, x2, 960), floor=Z1 + 40, ceil=Z1 + 104, light=200, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    m.line((x1, 944), (x2, 944), mid="AJWIN", midboth=True, blocking=True)
+    over((x1, 944), (x2, 944), near)
+    over((x1, 960), (x2, 960), far)
+
+
+ajarmap.fitted(m, BAY, [
+    ((-800, 624, -688, 672), box(Z1, 48)),                                   # the workbench, against the south wall
+    ((-624, 912, -528, 944), box(Z1, 32, "TT", "TS")),                       # the trestle, between the panes
+], floor=Z1, ceil=Z1 + 160, light=180, **BAY_LOOK)
+# the way in from the workshops: empty hands only, and no monster
+I1.squeeze((-584, 608), (-536, 608), (0, 1), Z1, "LA", "EV")
+if LOOK:
+    PLATES["XS"] = ("LA", I1._shift((-584, 608), (-536, 608), (0, 1)), "TEST\nBAY")
+    m.line((-584, 608), (-536, 608), upper=T("XS"), dontpegtop=True)
+# leaf I's black frame, in the west wall
+ajarmap.black_frame(m, (-800, 816), (-800, 880), (-1, 0), Z1, 111, (1,), color=tint(STEEL))
+plate((-800, 816), (-800, 880), (-1, 0), "EV", "XD", (1, "FITTED"))
+glass(-768, -640, "EV", "CK")                                                # onto the sample room
+glass(-512, -448, "EV", "EV")                                                # onto the strongroom
+
+# the sample room: no way in on foot
+m.sector(rect(*SAMPLE), floor=Z1, ceil=Z1 + 160, light=180, color=tint(PAPER), **dress(wall="CK", ftex="FC", ctex="KC"))
+ajarmap.black_frame(m, (-752, 1216), (-688, 1216), (0, 1), Z1, 112, (2,), color=tint(PAPER))
+plate((-752, 1216), (-688, 1216), (0, 1), "CK", "XE", (2, "FITTED"))
+frame((-800, 1040), (-800, 1104), (-1, 0), 114, PAPER, Z1)                    # a plain frame: YELLOW's
+
+# the strongroom: YELLOW's far side, key 3 on a plinth, seen through the pane
+ajarmap.fitted(m, STRONG, [
+    ((-496, 1024, -464, 1056), box(Z1, 48)),                                 # the plinth
+], floor=Z1, ceil=Z1 + 160, light=168, **BAY_LOOK)
+ajarmap.recess(m, (-512, 1120), (-448, 1120), (0, 1), Z1, far_id(YELLOW), 101, far_colour=YELLOW, color=tint(STEEL))
+
+# the pit: a drop from the bay, 96 down; black frame 113 for leaf III, YELLOW and the stand
+m.sector(rect(*PIT), floor=PIT_Z, ceil=Z1 + 160, light=160, **PIT_LOOK)
+over((-416, 704), (-416, 944), "AR")                                         # the bay's edge: the pit's wall under it
+ajarmap.black_frame(m, (-192, 776), (-192, 840), (1, 0), PIT_Z, 113, (3,), color=tint(DIM))
+plate((-192, 776), (-192, 840), (1, 0), "AR", "XF", (3, "TO FIT"))
+ajarmap.stand(m, (-336, 944), (-208, 944), (0, 1), PIT_Z, STAND, ceil=Z1 + 160, **PIT_LOOK)
+# out of the pit: into the passage by its south wall, four steps up west to a landing at the bay's floor, and the hole
+# (no door fits) into the bay. The steps are under the passage's own ceiling; the landing is the hole's floor (LINTEL)
+m.sector(rect(-272, 688, -208, 704), floor=PIT_Z, ceil=PIT_Z + 96, light=150, **PIT_LOOK)
+ajarmap.fitted(m, PASSAGE, [
+    ((-304, 624, -272, 688), dict(floor=PIT_Z + 24)), ((-336, 624, -304, 688), dict(floor=PIT_Z + 48)),
+    ((-368, 624, -336, 688), dict(floor=PIT_Z + 72)), ((-400, 624, -368, 688), dict(floor=Z1)),
+], floor=PIT_Z, ceil=Z1 + 96, light=150, **PIT_LOOK)
+I1.squeeze((-400, 632), (-400, 680), (-1, 0), Z1, "AR", "EV")
 
 # --- doors and keys ---------------------------------------------------------------------------
 ajarmap.door(m, RED, -400, -300, angle=0)
@@ -186,6 +270,10 @@ ajarmap.door(m, VIOLET, 850, -500, angle=180)
 ajarmap.pair(m, TEAL, (-1190, 256, 0, 106), (-980, 560, 0))
 ajarmap.key(m, 1, 744, 864)                                                  # at the foot of the far platform of the winding room
 ajarmap.key(m, 2, -1560, -300)
+# the test bay: leaves I and II mounted in their black frames, III leaning in the sample room; YELLOW in the pit
+ajarmap.trio(m, (-780, 848, 0, 111), (-720, 1196, 270, 112), (-596, 1172, 270), mounted=(1, 2))
+ajarmap.door(m, YELLOW, -376, 900, angle=270)
+ajarmap.key(m, 3, -480, 1040)                                                # on the strongroom's plinth
 
 # --- things: the loading hall -------------------------------------------------------------------
 m.thing(0, -776, 1, angle=90)
@@ -214,6 +302,10 @@ things(SERGEANT, (-700, -40), (-240, 480), angle=0)
 things(CHAINGUNNER, (-940, 300), (-420, 520), angle=0)
 things(KNIGHT, (-760, 400), (-300, 180), angle=0)
 m.thing(-900, -40, REVENANT, angle=0)
+
+# --- the test bay: shells and a medikit; no monster in the bay, the pit, the sample room or the strongroom ------------
+things(2049, (-760, 700))
+things(2012, (-700, 700))
 
 # --- the battery room: dark, and the plasma rifle -----------------------------------------------------
 m.thing(-1400, -300, 2004)
@@ -295,6 +387,9 @@ ajarmap.ambush(m, 2, IMP, (-1300, -480), (-1560, -540), angle=0, after=2)
 # VIOLET, taken: the store
 ajarmap.ambush(m, 10 + VIOLET, SPECTRE, (600, -480), (780, -640), angle=0)
 ajarmap.ambush(m, 10 + VIOLET, REVENANT, (780, -320), angle=180, after=3)
+# key 3, in the test bay's strongroom: imps outside the squeeze, then a Hell knight
+ajarmap.ambush(m, 3, IMP, (-660, 520), (-560, 470), (-460, 500), angle=90)
+ajarmap.ambush(m, 3, KNIGHT, (-760, 330), angle=45, after=3)
 
 LEAF_A, LEAF_B = ajarmap.LEAVES[TEAL]
 PUZZLE = dict(
@@ -302,8 +397,9 @@ PUZZLE = dict(
     walk=[("top", "first"), ("first", "hall"),                              # the gaps
           ("hall", "store", "1"),                                           # the store's door, and the drop inside it
           ("store", "hall", "", "squeeze"), ("hall", "store", "", "squeeze"),   # the hole and the steps
-          ("top", "night", "12"), ("night", "top")],
-    keys={"1": "top", "2": "battery"},
+          ("top", "night", "123"), ("night", "top"),
+          ("first", "bay", "", "squeeze"), ("bay", "first", "", "squeeze")],     # the test bay (key 3): its own PUZZLE
+    keys={"1": "top", "2": "battery", "3": "bay"},
     frames={101: "hall", 110: "car", 106: "booth", 107: "store", 109: "store", ajarmap.HOME: "night"},
     only={106: (LEAF_A, LEAF_B)},             # (the brass frame HOME takes any door since 2026-12-10: tools/frame_survey.py)
     doors={
@@ -315,6 +411,25 @@ PUZZLE = dict(
     lift=dict(car="car", floors=["hall", "first", "top"],
               buttons={"hall": (0, 1), "first": (0, 1), "booth": (0, 1, 2)}),
 )
+# The test bay, proved by itself (tools/build.py proves each of PUZZLES beside PUZZLE): a stand and a Trio are not
+# modelled with a lift, and nothing but empty hands passes its squeeze, so the two do not mix. From the workshops
+# ("first") to "out", which key 3 opens. Leaves I and II mounted (stays), each black frame its own leaf (only), the
+# plain frame 114 YELLOW's (the only door that reaches it); the stand: without it, YELLOW lifted before a leaf hangs in
+# the pit fills the hands there for good.
+I, II, III = (trio_key(1, i) for i in (1, 2, 3))
+BAY_PUZZLE = dict(
+    start="first", goal="out", complete=True, trio_rule="next", names={**ajarmap.NAMES, **ajarmap.trio_names(1)},
+    walk=[("first", "bay", "", "squeeze"), ("bay", "first", "", "squeeze"),   # TEST BAY
+          ("bay", "pit"), ("pit", "bay", "", "squeeze"),                    # the drop; the steps and the hole
+          ("first", "out", "3")],
+    keys={"3": "strong"},
+    frames={111: "bay", 112: "sample", 113: "pit", 114: "sample"},
+    only={111: (I,), 112: (II,), 113: (III,), 114: (YELLOW,)},
+    stays={111: I, 112: II},
+    stands={STAND: "pit"},
+    doors={YELLOW: dict(home="strong", lean="pit"), **ajarmap.trio_leaves(1, 111, 112, "sample")},
+)
+PUZZLES = {"bay": BAY_PUZZLE}
 I1.m = _theirs
 
 if __name__ == "__main__":

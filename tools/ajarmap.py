@@ -11,7 +11,7 @@ brass frames of a way out built with a Pair (way_pair, MAP20).
 FRAME_T, DOOR_T = 20001, 20002
 KEY_T = {"1": 20011, "2": 20012, "3": 20013, "4": 20014}      # room keys, by number
 BONES_T = 20224     # AjarOldBones (town.zs): a monster dead forty years, a prop; args[0] whose (1 baron, 2 mancubus)
-LOCK = {"1": 41, "2": 42, "3": 43, "4": 44, "12": 45, "23": 46, "34": 47}   # src/lockdefs.txt
+LOCK = {"1": 41, "2": 42, "3": 43, "4": 44, "12": 45, "23": 46, "34": 47, "123": 48}   # src/lockdefs.txt
 RED, BLUE, GREEN, YELLOW, VIOLET, PINK = 1, 2, 3, 4, 5, 6
 STRAY = 7           # the Stray door: no far side of its own (see stray_place)
 TEAL, ORANGE = 8, 9 # the colours of Pairs (see pair)
@@ -26,6 +26,7 @@ NAMES.update({81: "a TEAL leaf", 82: "the other TEAL leaf", 91: "an ORANGE leaf"
 # names={**ajarmap.NAMES, **ajarmap.trio_names(1)}
 BLACK = 18          # the Trio's colour: AjarDoor args[1] (AjarTrio.BLACK)
 TRIO_LEAF = 10      # a Trio leaf's door thing args[3]: TRIO_LEAF x the trio's number + its index (1, 2, 3)
+TRIO_MOUNTED = 100  # ... plus this for a leaf that starts hung and is mounted, bolted to its frame (trio(mounted=))
 NUMERALS = ("I", "II", "III")
 
 
@@ -262,15 +263,20 @@ def pair(m, colour, *leaves, unseen=None, rusted=None):
         m.thing(x, y, DOOR_T, angle=angle, args=(0, colour, frame[0] if frame else 0, flag, colour))
 
 
-def trio(m, *leaves, number=1):
+def trio(m, *leaves, number=1, mounted=()):
     """A Trio (src/zscript/trio.zs): three leaves of BLACK, chalked I, II and III, with no far side of their own. Hung,
     a leaf opens one way onto the frame where another leaf of the trio hangs (which one is the rule: AjarTrio); a leaf
     whose target hangs nowhere is a shut door. Each of `leaves`, in the order I, II, III, is (x, y, angle) for one that
     leans there, or (x, y, angle, frame) for one that starts hung in that frame. `number` tells two trios in one map
-    apart (1 on). In a PUZZLE graph: trio_leaves()."""
+    apart (1 on). `mounted`: the indices (1 I, 2 II, 3 III) of leaves that start hung and are mounted, bolted to their
+    frames (MAP12's test bay, 2026-12-11): nobody takes one down or swaps it out, and it opens onto the next leaf that
+    hangs as any leaf (AjarDoor.rusted, made at load by AjarTrio.Load: args[3] + TRIO_MOUNTED). In a PUZZLE graph:
+    trio_leaves(), and that frame `stays` that leaf."""
     assert len(leaves) == 3 and 1 <= number <= 9
+    assert set(mounted) <= {1, 2, 3} and all(len(leaves[i - 1]) == 4 for i in mounted), "only a hung leaf is mounted"
     for i, (x, y, angle, *frame) in enumerate(leaves, 1):
-        m.thing(x, y, DOOR_T, angle=angle, args=(0, BLACK, frame[0] if frame else 0, TRIO_LEAF * number + i, 0))
+        flag = TRIO_MOUNTED if i in mounted else 0
+        m.thing(x, y, DOOR_T, angle=angle, args=(0, BLACK, frame[0] if frame else 0, flag + TRIO_LEAF * number + i, 0))
 
 
 def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=None, b_color=None, trim=None):
