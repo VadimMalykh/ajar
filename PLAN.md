@@ -56037,3 +56037,33 @@ words on the screen ("nobody read that. We need more clues"): five changes. The 
   day before and after (the lamp heads). Nothing sent back.
 - Seen in the day views and not this task's: the street's fronts cut off by the sky over THEN's square (Vadim's note
   of 2026-12-11; the task `map29-sky` of another session).
+
+## MAP11: the board of honour is MAP21's, forty years on (built 2026-12-11)
+
+Task `map11-board` (Claude on Fable; a worker on Opus). **Vadim**, 2026-12-11, play notes (a Google Doc, four notes
+with four pictures; the other three are MAP29's: "MAP29: Vadim's third play"), with a picture of MAP11's lobby:
+"Map11 - this done better in map21. Yes it was THEN rather then NOW, but it doesn't look as same thing older, it's
+rather looks like the draft vs real thing".
+
+**The cause.** The same board, OUR BEST WORKERS, was drawn twice by two pieces of code: MAP21's THEN
+(`gfx_longrun.honour_board`, AJUHB2: eight studio portraits, each a person) and MAP11's NOW (`gfx_institute.long_wall`,
+look 3, AJIMO3: grey boxes with a disc for a head). The second was the older drawing and was never brought up to the
+first.
+
+**What was built.** One drawing, `gfx_institute.honour_board(im, rect, aged=False)`: the cloth, the frame, the title,
+the eight portraits (one random stream, seed 7830, the same order at both times: portrait k is the same person) and
+the name strips; MAP21's picture calls it plain, MAP11's with `aged=True`, whose ageing has a stream of its own (1840).
+Aged: the cloth faded unevenly, darker and redder as new where the two prints were taken down (slots 2 and 5, as
+before: `HONOUR_GONE`), each with its two rusty pin holes; slot 2's name strip in place, slot 5's hanging from one pin;
+the six prints yellowed, one water-stained, one foxed, one slipped askew on one pin, one with a corner curled; the
+frame duller and chipped, dust on its ledge, the title duller. The rectangle and the slots are where they were
+(`HONOUR_RECT`: MAP21's ghost NOW is the same rectangle).
+
+**Where it shows**: AJIMO3 hangs on the lobby's north wall in MAP11 and in MAP21 NOW (where the south wall has the
+board's ghost). No wad changed.
+
+**Checked**: AJUHB2 is pixel for pixel what it was (the render's hash before and after; pkgdiff against main's
+package: 6047 entries, 1 different, textures/AJIMO3.png; the classic package identical); the full build passes; a
+picture from the engine at his spot (`tools/smoke_MAP11_41.cfg`, run by hand with `ajar_autotest 0`), looked at by
+Claude with the two boards side by side at 4x. **Not seen by Vadim.** Weak: the stain, the foxing and the chips are
+too small to see at play distance.

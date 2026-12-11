@@ -2773,67 +2773,16 @@ def evening_doors(shift=0):
 
 # The board of honour THEN, whole, on a wall of its own (the lobby's south wall east of the street doors, 256 wide on
 # LB, look 2): the board MAP11's look 3 has on the long wall (gfx_institute.long_wall) as it was, fresh, every one of
-# its eight photographs up, each a black-and-white portrait of its own; no drips. NOW its ghost (RECT["HB"]).
+# its eight photographs up, each a black-and-white portrait of its own; no drips. NOW its ghost (RECT["HB"]). Both
+# are drawn by gfx_institute.honour_board: the same eight people, new here, forty years on there.
 def honour_board(shift=0):
     im = on_wall(2, "LB", 256, shift)
-    rnd = random.Random(7830)
-    x1, y1, x2, y2 = RECT["HB"]
-    im.rect(x1, y1, x2, y2, (142, 40, 36))
-    for y in range(y1 + 3, y2 - 3):                              # a little cloth in the red
-        for x in range(x1 + 3, x2 - 3):
-            if (x + y) % 3 == 0:
-                blend(im, x, y, (110, 30, 28), 0.25)
-    im.frame(x1, y1, x2, y2, (150, 112, 70), 3)
-    im.rect(x1, y1, x2, y1 + 1, (186, 146, 96))
-    for y in range(y2, y2 + 4):                                  # its shadow on the wall
-        for x in range(x1 + 2, x2 + 2):
-            blend(im, x, y, (40, 36, 30), 0.35 * (1 - (y - y2) / 4))
-    text(im, "OUR BEST WORKERS", x1 + 12, y1 + 8, (236, 206, 116), 2)
-    for k in range(8):
-        x0 = x1 + 14 + k * 25
-        py1, py2 = y1 + 30, y1 + 56
-        bg = rnd.randrange(150, 196)
-        im.rect(x0 - 1, py1 - 1, x0 + 20, py2 + 1, (236, 234, 226))           # the print's white border
-        im.rect(x0, py1, x0 + 19, py2, (bg, bg, bg - 4))
-        for y in range(py1, py2):                                # a studio's light: paler behind the head
-            for x in range(x0, x0 + 19):
-                blend(im, x, y, (250, 250, 246), max(0, 0.35 - math.hypot(x - x0 - 9.5, y - py1 - 9) / 30))
-        face_c = rnd.randrange(196, 232)
-        cx, cy = x0 + 9.5 + rnd.uniform(-1, 1), py1 + 10 + rnd.uniform(-1, 1)
-        r = rnd.uniform(3.8, 4.8)
-        jacket = rnd.randrange(34, 92)
-        im.rect(x0 + 2, py1 + 17, x0 + 17, py2, (jacket, jacket, jacket))      # shoulders
-        im.rect(x0 + 1, py1 + 19, x0 + 18, py2, (jacket, jacket, jacket))
-        im.rect(round(cx) - 2, py1 + 16, round(cx) + 2, py1 + 19, (face_c, face_c, face_c))   # neck
-        if rnd.random() < 0.7:                                   # a white collar, a tie
-            im.rect(round(cx) - 3, py1 + 17, round(cx) + 3, py1 + 20, (240, 240, 236))
-            im.rect(round(cx) - 1, py1 + 18, round(cx) + 1, py2 - 2, (jacket // 2, jacket // 2, jacket // 2))
-        im.disc(cx, cy, r, (face_c, face_c, face_c - 4))
-        hair = rnd.randrange(20, 110)
-        style = rnd.randrange(4)
-        for y in range(int(cy - r - 1), int(cy + 1)):
-            for x in range(int(cx - r - 1), int(cx + r + 2)):
-                d = math.hypot(x - cx, (y - cy) * 1.1)
-                if d <= r + 0.8 and (y < cy - r * (0.35 if style else 0.1) or (style == 2 and abs(x - cx) > r - 1.5)):
-                    im.set(x, y, (hair, hair, hair))
-        if style == 3:                                           # a woman's hair, to the shoulders
-            for y in range(int(cy), int(cy + r + 4)):
-                for x in (round(cx - r - 1), round(cx - r), round(cx + r), round(cx + r + 1)):
-                    im.set(x, y, (hair, hair, hair))
-        for ex in (-1.8, 1.8):                                   # eyes, a mouth
-            im.set(round(cx + ex), round(cy), (60, 60, 60))
-        im.set(round(cx), round(cy + 2.4), (120, 120, 118))
-        if rnd.random() < 0.3:                                   # glasses
-            for ex in (-1.8, 1.8):
-                im.frame(round(cx + ex) - 1, round(cy) - 1, round(cx + ex) + 2, round(cy) + 2, (40, 40, 40), 1)
-        im.rect(x0, y1 + 60, x0 + 19, y1 + 64, (226, 216, 180))                # the name strip, its lines
-        for kk in range(2):
-            im.rect(x0 + 1, y1 + 68 + kk * 5, x0 + 4 + rnd.randrange(8, 15), y1 + 69 + kk * 5, (226, 216, 180))
+    GI.honour_board(im, RECT["HB"])
     im.noise(2, 7835)
     return im
 
 
-RECT.update({"KB": (4, 178, 60, 230), "HB": (20, 34, 236, 126)})
+RECT.update({"KB": (4, 178, 60, 230), "HB": GI.HONOUR_RECT})
 KEY_BOARD, EVENING_DOORS, HONOUR_BOARD = "AJUKB2", "AJUDE2", "AJUHB2"
 
 

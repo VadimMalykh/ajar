@@ -1045,26 +1045,290 @@ def long_wall(n):
         im.rect(204, 68, 216, 92, (40, 170, 160))
         im.frame(204, 68, 216, 92, (240, 236, 220), 1)
         im.frame(x1 - 2, y1 - 2, x2 + 2, y2 + 2, AL, 2)
-    else:                                                        # a board of honour, its photographs gone grey
-        x1, y1, x2, y2 = 20, 34, 236, 126
-        im.rect(x1, y1, x2, y2, (120, 40, 36))
-        im.frame(x1, y1, x2, y2, (128, 104, 74), 3)
-        text(im, "OUR BEST WORKERS", x1 + 12, y1 + 8, (226, 200, 120), 2)
-        for k in range(8):
-            x0 = x1 + 14 + k * 25
-            if k in (2, 5):                                      # two have been taken down
-                im.rect(x0, y1 + 30, x0 + 19, y1 + 56, (104, 34, 30))
-            else:
-                g = rnd.randrange(120, 170)
-                im.rect(x0, y1 + 30, x0 + 19, y1 + 56, (g, g, g - 10))
-                im.disc(x0 + 9.5, y1 + 39, 4, (g - 50, g - 50, g - 56))
-                im.rect(x0 + 4, y1 + 45, x0 + 15, y1 + 56, (g - 60, g - 60, g - 64))
-            im.rect(x0, y1 + 60, x0 + 19, y1 + 64, (214, 204, 170))
-            for kk in range(2):
-                im.rect(x0 + 1, y1 + 68 + kk * 5, x0 + 4 + rnd.randrange(8, 15), y1 + 69 + kk * 5, (214, 204, 170))
-        drips(im, rnd, 4, (70, 56, 40), y2, 40)
+    else:                                                        # the board of honour forty years on (MAP21 THEN: new)
+        honour_board(im, HONOUR_RECT, aged=True)
+        drips(im, rnd, 4, (70, 56, 40), HONOUR_RECT[3], 40)
     im.noise(2, 1825 + n)
     return im
+
+
+# === the board of honour, OUR BEST WORKERS ===========================================================================
+# One board, drawn at two times: new in MAP21 THEN (gfx_longrun.honour_board, AJUHB2, look 2's lobby) and forty years
+# on in look 3's lobby (long_wall(3), AJIMO3: MAP11, MAP21 NOW). The same eight people in the same order: their
+# portraits come from one stream of draws (Random(7830)), in one order, whatever the time; what time does is drawn
+# with a stream of its own (Random(1840)), so that the new board stays as it was drawn first (AJUHB2 to the pixel).
+HONOUR_RECT = (20, 34, 236, 126)
+HONOUR_GONE = (2, 5)                     # the two prints taken down
+_HB_CLOTH, _HB_WEAVE, _HB_FADED = (142, 40, 36), (110, 30, 28), (172, 112, 96)
+
+
+def _hb_print(k, x1, y1):
+    """Slot k's print with its white border: x from x0 - 1 to x0 + 20, y from py1 - 1 to py2 + 1."""
+    x0 = x1 + 14 + k * 25
+    return x0 - 1, y1 + 29, x0 + 20, y1 + 57
+
+
+def honour_board(im, rect, aged=False):
+    """The board of honour on im (its wall drawn), in rect: red cloth in a wooden frame, OUR BEST WORKERS in gilt,
+    eight black-and-white studio portraits, each its own person, a name strip and two lines under each. `aged`: the
+    same board forty years on in an abandoned building (the cloth faded where it was bare, darker and redder where the
+    two prints taken down covered it, the six left yellowed, one slipped, one curled, one stained; the frame dull and
+    chipped, dust on its ledge). The caller adds the noise (and, aged, the wall's drips)."""
+    rnd = random.Random(7830)                                    # the eight people: one stream, one order
+    x1, y1, x2, y2 = rect
+    if not aged:
+        im.rect(x1, y1, x2, y2, _HB_CLOTH)
+        for y in range(y1 + 3, y2 - 3):                          # a little cloth in the red
+            for x in range(x1 + 3, x2 - 3):
+                if (x + y) % 3 == 0:
+                    blend(im, x, y, _HB_WEAVE, 0.25)
+        im.frame(x1, y1, x2, y2, (150, 112, 70), 3)
+        im.rect(x1, y1, x2, y1 + 1, (186, 146, 96))
+        gilt, paper = (236, 206, 116), (226, 216, 180)
+    else:
+        old = random.Random(1840)                                # what forty years did
+        cloth = _hb_aged_cloth(im, old, rect)
+        gilt, paper = None, None
+    for y in range(y2, y2 + 4):                                  # its shadow on the wall
+        for x in range(x1 + 2, x2 + 2):
+            blend(im, x, y, (40, 36, 30), 0.35 * (1 - (y - y2) / 4))
+    if not aged:
+        text(im, "OUR BEST WORKERS", x1 + 12, y1 + 8, gilt, 2)
+    else:
+        _hb_aged_title(im, old, x1, y1)
+    prints = {}
+    for k in range(8):
+        x0 = x1 + 14 + k * 25
+        py1, py2 = y1 + 30, y1 + 56
+        bg = rnd.randrange(150, 196)
+        im.rect(x0 - 1, py1 - 1, x0 + 20, py2 + 1, (236, 234, 226))           # the print's white border
+        im.rect(x0, py1, x0 + 19, py2, (bg, bg, bg - 4))
+        for y in range(py1, py2):                                # a studio's light: paler behind the head
+            for x in range(x0, x0 + 19):
+                blend(im, x, y, (250, 250, 246), max(0, 0.35 - math.hypot(x - x0 - 9.5, y - py1 - 9) / 30))
+        face_c = rnd.randrange(196, 232)
+        cx, cy = x0 + 9.5 + rnd.uniform(-1, 1), py1 + 10 + rnd.uniform(-1, 1)
+        r = rnd.uniform(3.8, 4.8)
+        jacket = rnd.randrange(34, 92)
+        im.rect(x0 + 2, py1 + 17, x0 + 17, py2, (jacket, jacket, jacket))      # shoulders
+        im.rect(x0 + 1, py1 + 19, x0 + 18, py2, (jacket, jacket, jacket))
+        im.rect(round(cx) - 2, py1 + 16, round(cx) + 2, py1 + 19, (face_c, face_c, face_c))   # neck
+        if rnd.random() < 0.7:                                   # a white collar, a tie
+            im.rect(round(cx) - 3, py1 + 17, round(cx) + 3, py1 + 20, (240, 240, 236))
+            im.rect(round(cx) - 1, py1 + 18, round(cx) + 1, py2 - 2, (jacket // 2, jacket // 2, jacket // 2))
+        im.disc(cx, cy, r, (face_c, face_c, face_c - 4))
+        hair = rnd.randrange(20, 110)
+        style = rnd.randrange(4)
+        for y in range(int(cy - r - 1), int(cy + 1)):
+            for x in range(int(cx - r - 1), int(cx + r + 2)):
+                d = math.hypot(x - cx, (y - cy) * 1.1)
+                if d <= r + 0.8 and (y < cy - r * (0.35 if style else 0.1) or (style == 2 and abs(x - cx) > r - 1.5)):
+                    im.set(x, y, (hair, hair, hair))
+        if style == 3:                                           # a woman's hair, to the shoulders
+            for y in range(int(cy), int(cy + r + 4)):
+                for x in (round(cx - r - 1), round(cx - r), round(cx + r), round(cx + r + 1)):
+                    im.set(x, y, (hair, hair, hair))
+        for ex in (-1.8, 1.8):                                   # eyes, a mouth
+            im.set(round(cx + ex), round(cy), (60, 60, 60))
+        im.set(round(cx), round(cy + 2.4), (120, 120, 118))
+        if rnd.random() < 0.3:                                   # glasses
+            for ex in (-1.8, 1.8):
+                im.frame(round(cx + ex) - 1, round(cy) - 1, round(cx + ex) + 2, round(cy) + 2, (40, 40, 40), 1)
+        if aged:                                                 # the print off the board, the cloth it covered
+            prints[k] = _hb_take(im, cloth, _hb_print(k, x1, y1))
+            paper = shade((206, 190, 148), old.uniform(0.95, 1.03))
+        lines = [x0 + 4 + rnd.randrange(8, 15) for kk in range(2)]
+        if aged and k == 5:                                      # its name strip hangs from its left pin
+            _hb_hanging_strip(im, cloth, x0, y1 + 60, paper)
+        else:
+            im.rect(x0, y1 + 60, x0 + 19, y1 + 64, paper)                      # the name strip, its lines
+        for kk in range(2):
+            im.rect(x0 + 1, y1 + 68 + kk * 5, lines[kk], y1 + 69 + kk * 5, shade(paper, 0.95) if aged else paper)
+    if aged:
+        _hb_aged_prints(im, old, cloth, prints, x1, y1)
+        _hb_aged_frame(im, old, rect)
+    return im
+
+
+def _hb_aged_cloth(im, old, rect):
+    """The cloth faded unevenly: paler toward the top and where the lobby's light falls on it (from the right, high),
+    a stain run down it from a leak; returns cloth(x, y, covered): its colour there, `covered` where a print or a name
+    strip kept the light off it (as new, a little dimmer)."""
+    x1, y1, x2, y2 = rect
+    blobs = [(old.uniform(x1, x2), old.uniform(y1, y2), old.uniform(18, 40), old.uniform(-0.06, 0.06))
+             for _ in range(7)]
+    leak = (x1 + 136, 22)                                        # a leak's run, from the top down 22
+
+    def weave(x, y):
+        c = _HB_CLOTH
+        if x1 + 3 <= x < x2 - 3 and y1 + 3 <= y < y2 - 3 and (x + y) % 3 == 0:
+            c = mix(c, _HB_WEAVE, 0.25)
+        return c
+
+    def fade(x, y):
+        t = (y - y1) / (y2 - y1)
+        f = 0.44 - 0.24 * t
+        f += 0.16 * math.exp(-((x - (x2 - 46)) ** 2 + (y - (y1 + 6)) ** 2 * 2) / (2 * 52 ** 2))
+        for bx, by, br, bf in blobs:
+            f += bf * math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (2 * br * br))
+        return max(0.15, min(0.9, f))
+
+    def cloth(x, y, covered=False):
+        c = weave(x, y)
+        return shade(mix(c, _HB_FADED, 0.06), 0.97) if covered else mix(c, _HB_FADED, fade(x, y))
+
+    for y in range(y1, y2):
+        for x in range(x1, x2):
+            im.set(x, y, cloth(x, y))
+    lx, ll = leak
+    for y in range(y1 + 3, y1 + 3 + ll):                         # the leak: a paler run, a brown tide line at its foot
+        for dx in range(-2, 3):
+            blend(im, lx + dx, y, (176, 136, 110), 0.3 * (1 - abs(dx) / 3) * (0.5 + 0.5 * (y - y1) / ll))
+    for dx in range(-2, 3):
+        blend(im, lx + dx, y1 + 3 + ll, (104, 66, 44), 0.35 * (1 - abs(dx) / 4))
+    return cloth
+
+
+def _hb_aged_title(im, old, x1, y1):
+    """The gilt gone dull, flaked here and there to the size under it."""
+    gilt = (206, 178, 108)
+    text(im, "OUR BEST WORKERS", x1 + 12, y1 + 8, gilt, 2)
+    for y in range(y1 + 8, y1 + 20):
+        for x in range(x1 + 12, x1 + 200):
+            p = im.px[y * im.w + x]
+            if tuple(p[:3]) == gilt:
+                u = old.random()
+                if u < 0.05:
+                    im.set(x, y, (150, 116, 74))                 # flaked
+                elif u < 0.4:
+                    im.set(x, y, shade(gilt, old.uniform(0.9, 1.0)))
+
+
+def _hb_take(im, cloth, box):
+    """The print in box off im, as a sprite (rows of colours), and the cloth it covered put back."""
+    bx1, by1, bx2, by2 = box
+    spr = [[tuple(im.px[y * im.w + x][:3]) for x in range(bx1, bx2)] for y in range(by1, by2)]
+    for y in range(by1, by2):
+        for x in range(bx1, bx2):
+            im.set(x, y, cloth(x, y, True))
+    return spr
+
+
+def _hb_hanging_strip(im, cloth, x0, y, paper):
+    """A name strip come off its right pin: it hangs from its left, its right end down; where it was, the cloth
+    as new."""
+    for x in range(x0, x0 + 19):
+        for yy in range(y, y + 4):
+            im.set(x, yy, cloth(x, yy, True))
+    a = math.radians(13)
+    for x in range(x0, x0 + 19):
+        dy = round((x - x0) * math.tan(a))
+        for yy in range(4):
+            im.set(x, y + dy + yy, shade(paper, 0.92 if yy == 3 else 1.0))
+        blend(im, x + 1, y + dy + 4, (40, 20, 18), 0.3)          # its shadow on the cloth
+    im.set(x0 + 1, y + 1, (70, 50, 40))                          # the pin it hangs from
+    im.set(x0 + 17, y + 1, (60, 30, 26))                         # the other's hole
+    blend(im, x0 + 17, y + 2, (120, 66, 36), 0.5)
+
+
+def _hb_yellowed(spr, keep, warm):
+    """A black-and-white print forty years on: lower contrast, the whites toward cream, the blacks toward brown-grey;
+    its edges more than its middle."""
+    h, w = len(spr), len(spr[0])
+    dark, mid, light = (62, 50, 40), (150, 128, 96), (232, 216, 176)
+    out = []
+    for y in range(h):
+        row = []
+        for x in range(w):
+            c = spr[y][x]
+            t = min(1.0, max(0.0, (sum(c) / 3 - 16) / 228))
+            t = 0.5 + (t - 0.5) * keep + warm * (1 - y / h)
+            if x in (0, w - 1) or y in (0, h - 1):               # the border's edge, yellowest
+                t -= 0.07
+            t = min(1.0, max(0.0, t))
+            row.append(mix(dark, mid, t / 0.5) if t < 0.5 else mix(mid, light, (t - 0.5) / 0.5))
+        out.append(row)
+    return out
+
+
+def _hb_aged_prints(im, old, cloth, prints, x1, y1):
+    """The six prints left back on the board, each aged: slot 1 a water stain at its top left, slot 3 foxed, slot 4
+    off its left pin, hanging askew from its right, slot 7 its bottom right corner curled off the cloth. Slots 2 and 5: gone, the cloth
+    under them as new, the holes and rust of their pins at the top."""
+    for k in range(8):
+        bx1, by1, bx2, by2 = _hb_print(k, x1, y1)
+        if k in HONOUR_GONE:
+            for px in (bx1 + 2, bx2 - 3):
+                im.set(px, by1 + 1, (52, 22, 20))
+                blend(im, px, by1 + 2, (120, 66, 36), 0.55)
+                blend(im, px, by1 + 3, (120, 66, 36), 0.25)
+                blend(im, px + 1, by1 + 1, (120, 66, 36), 0.3)
+            continue
+        spr = _hb_yellowed(prints[k], old.uniform(0.84, 0.9), old.uniform(0.0, 0.04))
+        h, w = len(spr), len(spr[0])
+        if k == 1:                                               # a water stain: a pale patch, a brown tide line
+            sx, sy, sr = 2.0, 3.0, 5.0
+            for y in range(h):
+                for x in range(w):
+                    d = math.hypot(x - sx, (y - sy) * 0.9)
+                    if d < sr - 1.2:
+                        spr[y][x] = mix(spr[y][x], (200, 168, 112), 0.28 * (1 - d / sr))
+                    elif d < sr:
+                        spr[y][x] = mix(spr[y][x], (128, 92, 58), 0.28)
+        if k == 3:                                               # foxed: brown spots
+            for _ in range(5):
+                x, y = old.randrange(1, w - 1), old.randrange(h // 2, h - 1)
+                spr[y][x] = mix(spr[y][x], (140, 98, 60), 0.45)
+        if k == 7:                                               # the bottom right corner curled up off the cloth
+            n = 6
+            for y in range(h):
+                for x in range(w):
+                    a, b = w - 1 - x, h - 1 - y
+                    if a + b < n:                                # lifted: the cloth under it, in its shadow
+                        spr[y][x] = shade(cloth(bx1 + x, by1 + y, True), 0.6 + 0.06 * (n - 1 - a - b))
+                    elif a + b == n:
+                        spr[y][x] = (150, 136, 108)              # the fold
+                    elif n < a + b and a <= n and b <= n:       # the paper's back, toward us
+                        spr[y][x] = shade((206, 194, 160), 0.9 + 0.03 * (a + b - n))
+        if k == 4:                                               # come off its left pin: hangs from its right, a little
+            for x in range(w):                                   # askew, its left side down
+                dy = round((w - 1 - x) * math.tan(math.radians(6)))
+                for y in range(h):
+                    im.set(bx1 + x, by1 + y + dy, spr[y][x])
+                blend(im, bx1 + x, by1 + h + dy, (40, 20, 18), 0.35)     # it stands off the cloth: a hair of shadow
+            im.set(bx2 - 3, by1 + 2, (70, 50, 40))               # the pin it hangs from
+            im.set(bx1 + 2, by1 + 1, (52, 22, 20))               # the other's hole, bare
+            blend(im, bx1 + 2, by1 + 2, (120, 66, 36), 0.5)
+            continue
+        for y in range(h):
+            for x in range(w):
+                im.set(bx1 + x, by1 + y, spr[y][x])
+        for x in range(bx1, bx2):                                # dust on its top edge
+            blend(im, x, by1, (176, 170, 156), old.uniform(0.15, 0.4))
+
+
+def _hb_aged_frame(im, old, rect):
+    """The frame's varnish dull, two chips off it to the pale wood, dust along its bottom ledge."""
+    x1, y1, x2, y2 = rect
+    wood = (122, 96, 68)
+    for y in range(y1, y2):
+        for x in range(x1, x2):
+            if x < x1 + 3 or x >= x2 - 3 or y < y1 + 3 or y >= y2 - 3:
+                im.set(x, y, shade(wood, old.uniform(0.94, 1.04)))
+    for x in range(x1, x2):                                      # its top edge: the light on it, dulled, dusty
+        im.set(x, y1, mix((150, 124, 92), (176, 170, 156), old.uniform(0.1, 0.4)))
+    for x in range(x1 + 2, x2 - 2):                              # the bottom ledge, grey with dust
+        blend(im, x, y2 - 3, (180, 174, 160), old.uniform(0.45, 0.8))
+        blend(im, x, y2 - 2, (180, 174, 160), old.uniform(0.1, 0.35))
+        blend(im, x, y2 - 4, (180, 174, 160), old.uniform(0.0, 0.2))
+    raw = (182, 150, 110)
+    for x, y in ((x1 + 74, y2 - 2), (x1 + 75, y2 - 2), (x1 + 76, y2 - 2), (x1 + 75, y2 - 1), (x1 + 76, y2 - 1),
+                 (x2 - 2, y1 + 22), (x2 - 1, y1 + 22), (x2 - 1, y1 + 23), (x2 - 1, y1 + 24)):
+        im.set(x, y, shade(raw, old.uniform(0.92, 1.05)))
+    im.set(x1 + 73, y2 - 2, shade(raw, 0.75))
+    im.set(x2 - 3, y1 + 22, shade(raw, 0.75))
+    for x, y in ((x1, y1), (x1 + 1, y1), (x1 + 2, y1), (x1, y1 + 1), (x1 + 1, y1 + 1), (x1, y1 + 2)):
+        im.set(x, y, im.px[(y1 - 1) * im.w + x][:3] if y == y1 or x == x1 else shade(raw, 0.8))  # the corner knocked off
 
 
 def first_door(n):
