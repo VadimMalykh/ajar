@@ -1102,9 +1102,12 @@ frame, door, key or monster moves, and the proofs stay as they are.
   the corridor to the lobby; a doorway WAITING HALL in the lobby's east wall; a medikit and a box of shells in the
   closet off the room of the four columns; **not played by him**: in particular the level played through from the
   new start, with the shotgun and the TEAL leaf a walk away by the old one). id's other mouths are shut double
-  doors or a steel shutter in every part since that task (the lab too). **Left:** the gallery and the canteen in
-  MAP17, the cistern in MAP20, the store in MAP14 with the Flip (its two shut doors are 68 high, id's opening,
-  and squat: to be looked at when the store is built).
+  doors or a steel shutter in every part since that task (the lab too); the gallery and the canteen in MAP17
+  (2026-12-11: "MAP17: the gallery and the canteen, as built", at the end; a doorway GALLERY in the dispatch
+  wing's north wall, a short neck, the gallery north along its scale, the canteen off its far end with a medikit
+  and a box of shells at the foot of the tall pier; **not played by him**). **Left:** the cistern in MAP20, the
+  store in MAP14 with the Flip (its two shut doors are 68 high, id's opening, and squat: to be looked at when the
+  store is built).
 - **B: a part of MAP25's Entryway in an earlier map, as MAP27's parts are** (Vadim, 2026-12-11, when way A of
   "more of Entryway" was chosen and a part of it as a room of the past Institute was looked for: "Also if we do this
   way, we can later do like for map27 - show that parts in some earlier maps too"). **Nothing to build now:** no part
