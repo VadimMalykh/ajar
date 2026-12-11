@@ -961,9 +961,10 @@ first. **Agreed the same day** (Vadim: "1 - ok / 2 - yes / 3 - yes / 4 - no need
 AFTER, NOW, THEN, BEFORE and back by the bus's own line at the stop; a rusted door comes down only at its own time,
 the years on it say which, and each line cut gives a stretch of the street AFTER back; GREEN is the line he cannot
 reach in the past, and opening the hall lets Doom back over all he freed; nothing more of the game has to be in for
-now; built in stages, AFTER and NOW first. **Being built**: the end's lab (map LOOP, task `loop-lab`). **Being
-read**: what the solver, `Times`, the old-door law and the leak take at four times. Not begun: the flood's lab, the
-model, the level.
+now; built in stages, AFTER and NOW first. **Being built**: the end's lab (map LOOP, task `loop-lab`). **Read
+and modelled** ("MAP30: what the tools take at four times, and the untying's graph", at the end): three lines hung
+NOW, THEN and BEFORE, each brought home at its own time by way of the next older line, no door rides the bus; six
+door actions, nothing stuck. Not read by him. Not begun: the four-times lab, the flood's lab, the level.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -57794,3 +57795,87 @@ the engine refuses, a mouth that shuts behind him); RED hung by hand; MAP01's ha
 callable with MAP01's bytes unchanged; the step. One RED, given its other far side by script at the capsule.
 Checked by script, in pictures, and by MAP01's first view against the lab's last from one spot. Editor numbers
 20680 to 20689.
+
+## MAP30: what the tools take at four times, and the untying's graph (2026-12-11, Claude on Fable; not read by Vadim, nothing built)
+
+After his yes to the round ("MAP30: Vadim's answers, and the round through the times"). A reader on Opus went
+through `tools/solve.py`, `tools/ajarthen.py`, `then.zs`, `leak.zs`, MAP29's door 4 and the square's code; the graph
+below was then run as a throwaway model of the session's (a search over places, times and doors, not `solve.py`).
+
+### What the tools take today
+
+- **Four times in one map: the engine's time logic has them** (`Times(before=True, old=True, after=True)` is legal
+  and `then.zs` reads it; frames' twins are found by place). No map has BEFORE and AFTER together. `Times.region`,
+  `limbo` and `look` are NOW only; fixed doorways' ids (150+n, 250+n) collide with BEFORE's frame ids if NOW's
+  frames run past 109.
+- **An old self AFTER is always shut** (`OldHangAfter`: no switch). MAP27's open old doors "AFTER" are `then.zs`'s
+  THEN. Wanted: a switch for open old selves AFTER onto the far side's copy there, the eighty-year sprites
+  (`AJE1..6`, drawn, unused) in `AjarDoor.Show`, and the years in the words of an open one (today only a shut one
+  says them; an open one says "Rusted to its frame."). No ninety-year art exists.
+- **The leak counts old doors NOW only** (`leak.zs` Setup: frames at `T_NOW`); nothing in it is MAP25's by name.
+  For AFTER: the frames' time taken from the region's own, `when=AFTER` on `Times.region/limbo/look`, `user_leak`
+  on AFTER's sectors. Taking and freeing are instant, wherever the player is. `OldUnhang` destroys the old selves
+  in the same tic and sets nobody clear of the line: a monster in an old door's opening AFTER is left in a wall.
+- **`solve.py` has no AFTER**: its law runs BEFORE to THEN to NOW (`_later`). Wanted: `afters`, `home_after`, and a
+  condition "this frame is free" for a walk link (today only "hung"); the goal is a region, so "the hall, with
+  empty hands" is a squeeze into it. **It refuses door stands beside times**, and a stand has no time logic in the
+  engine either: MAP30 has no stands.
+- **The bus's line between times**: `ajarmap.doorway` between two copies (three doorways, each bus two mouths);
+  monsters follow through it as through any hung door. MAP29's door 4 is this, with a shutter. Side effect to
+  mind: `then.zs` `LinkedAt` takes a fixed doorway between neighbouring times for "the times are joined".
+- **A colour door carried to another time** opens onto its far side's copy there, or onto NOW's if none was built
+  (which joins two times; nothing refuses it).
+- **The square and the bus** are drawn three times over in three modules, each for one time and one look; MAP30
+  needs them as one function per copy with a table of textures. The route board lights a lamp for an old self as
+  for a door. **No look for the town BEFORE exists.**
+
+### The graph
+
+Three lines, one per earlier time, along the street from the square to the safe deposit. Each line's frame stands
+at the near end of the stretch it takes: AFTER, Doom's wall stands beyond a frame while a door hangs in it.
+
+| Line | Hung | Frame | Far side (its room) |
+|---|---|---|---|
+| D1 | NOW | a, at the street's mouth | X1 |
+| D2 | THEN | b, at the end of the first stretch | X2 |
+| D3 | BEFORE | c, at the end of the second stretch | X3 |
+
+- **Home.** Each room is built as a night room is: the door's far side at one end, a brass frame facing it at the
+  other, which takes that door only. A door hung there opens its room onto itself, as the way-out door of every
+  level since MAP05 has: the line is ended as a level is. Its lamp on the route board goes out.
+- **The rooms** are behind the street's fronts. A carried door comes into one only by a line or from the next
+  room: X3 to X2 to X1 one way; each room has a way out to the street, out only. BEFORE the wall between the street
+  and X3 is not built yet: open ground.
+- **No door rides the bus**: the line back is a narrow door at every stop, and a carried door does not pass it. So
+  each door is dealt with at its own time, and no door is ever at two places in the town's history.
+- **AFTER** the rooms are Doom's and sealed; the way into MAP01's hall is a wicket (empty hands). GREEN, RED, the
+  flood and the end are not in the graph: the hall is its goal.
+
+**So:** D1 comes down NOW and goes home through the forty-year door at b (D2's old self) or the fifty-year door at
+c; D2 comes down THEN and goes home through the ten-year door at c; D3 comes down BEFORE and is carried home across
+open ground. The oldest line is everybody's way home and comes down last, at the furthest and quietest point.
+
+**The model** (the session's own, `m30c.py`, 110 lines; to be made again in `solve.py` once it has AFTER): 1,064
+states, solvable in 6 door actions, **no state without a way on**, one ending (every door home at its own time).
+With doors allowed through the bus: 7,209 states, still 6 actions and nothing stuck, four endings, all with every
+door home. Each part is needed: without the open ground BEFORE, the way from room to room, or the rooms' ways out,
+there is no solution; without the hall's wicket he walks in with the last door in his hands (5 actions). A wicket
+into each room for empty hands changes nothing and is left out.
+
+**Two graphs that failed first, kept as warnings.** (1) The frame inside the stretch it takes: a door hung there
+AFTER walls him out of its own frame (1,962 states stuck). (2) Rooms entered AFTER: he walks into a source and out
+through a line's far side, round every wall (solved in 4 with two lines never cut).
+
+**Claude's choices in it, his to judge**: three lines and not five to seven (the proposal's number: the rule is
+new, the level is four times long, and a second layer can be added once this one is played); the rooms as night
+rooms; no door through the bus; the order free but for "the oldest last".
+
+### What it needs, in order
+
+1. **The four-times lab** (a map of its own, stock walls): the graph above at BEFORE, THEN, NOW and AFTER; open
+   old selves AFTER with their years; the leak at AFTER (a stretch freed and taken as its line comes and goes, the
+   wall with it); the bus's three lines as narrow doorways; `solve.py` with AFTER and "free"; the walk by script.
+   It touches `then.zs`, `leak.zs`, `ajarthen.py` and `solve.py`, which the Trio's and the Flip's open tasks also
+   change: to be said to those sessions when it starts.
+2. The flood's lab, as agreed.
+3. The level, AFTER and NOW first.
