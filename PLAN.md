@@ -1205,8 +1205,11 @@ frame, door, key or monster moves, and the proofs stay as they are.
   **The four built wings read as stuck on** (Vadim, 2026-12-11, after seeing them: "completely empty - no monsters,
   items", "all out of normal player route (no doors, keys, secrets)", "looks as artifically added"; "make them more
   like organic and natural parts of the maps"). So "nobody lives there" and "a plain find" of the placement are
-  withdrawn. The design, in hand the same day (tasks `wings-live-11-13`, `wings-live-17-20`): "The wings alive: a
-  door of the level leans deep in each", at the end. The store in MAP14 is on the route by its Flip anyway; it
+  withdrawn. **Built the same day** ("The wings alive: a door of the level leans deep in each", at the end): in
+  each of the four maps a door of the level's own leans deep in the wing (MAP11 RED, MAP13 GREEN, MAP17 BLUE,
+  MAP20 GREEN), residents, an ambush on that door, supplies, the doorway open to monsters; MAP20's nook a counted
+  secret with a megasphere, its stair rebuilt so that monsters walk it. **Not played by him**; his to overrule:
+  which door moves in each map, the megasphere, MAP11's lobby without RED. The store in MAP14 is on the route by its Flip anyway; it
   takes residents and supplies by the same rules when it is built.
 - **B: a part of MAP25's Entryway in an earlier map, as MAP27's parts are** (Vadim, 2026-12-11, when way A of
   "more of Entryway" was chosen and a part of it as a room of the past Institute was looked for: "Also if we do this
@@ -58303,7 +58306,7 @@ the far side and its target. `frame_survey.py` and `solve.py` are unchanged.
 The scratch packages and shots were in the task's scratch folder and go with it.
 
 
-## The wings alive: a door of the level leans deep in each (design, 2026-12-11, Claude on Fable; in hand)
+## The wings alive: a door of the level leans deep in each (built 2026-12-11, Claude on Fable with workers on Opus; not played by Vadim)
 
 Vadim, 2026-12-11, on the wings of MAP27's eve in MAP11, MAP13, MAP17 and MAP20 (classic package): "All good but in
 all maps where added that areas looks strange: they're completely empty - no monsters, items, etc; they're all out
@@ -58388,3 +58391,27 @@ level's; `same_as_plain`, `proof_kept`, `wing_apart` as before.
   Budget x2.290 to x2.292. MAP17's modes 1 and 2 find BLUE where it leans at run time (`PoseByDoor`), so they run
   in both packages. Test: MODE 12 (`map17wing.zs`): BLUE taken by USE, all seven ambushers on it come, BLUE
   carried back on foot and hung in 103, a demon of the dispatch wing comes through the doorway.
+- **MAP20.** GREEN from (2208, 384) to (1818, 1598) facing the mouth, on the walk at the pool's edge before the
+  middle pier (not "by the far pier on the walk" of the table: all three piers stand in the pool), seen across the
+  walk from the foot of the stair. Residents (deaf): three imps along the pool's edge, two spectres in the pool
+  clear of the way across it, a chaingunner at the walk's north tip. GREEN taken (cause 13; the pump house's own
+  four imps and two hell knights stay): two cacodemons over the pool, then (after 3) two demons on the stair's
+  landing. The nook: a megasphere on the dais (sector 122), a counted secret (the level's 3 become 4 in the
+  classic package). The find (medikit, shells) moved from the dais to the walk by the stair's foot, with a second
+  box of shells, two stimpacks and a box of rockets (the budget asked for the rockets). Residents 4, 6, 6 on skills
+  1, 2, 3; ambushers 2, 3, 4. Budget x1.999 to x2.002 (the megasphere not counted). Test: MODE 13 (`map20.zs`).
+  **The stair was rebuilt for it**: its two steps of 16, each 32 deep, and its last step 48 deep at the east end let
+  no walking monster through (a box wider than a step stood over floors 32 and 40 apart; Doom refuses more than
+  24), so the pump house's ambush could not follow him down and the landing's demons stuck. Now one step of 24,
+  64 deep (104, 80, 56, 40, the walk 16), and the last step takes a notch of the landing (x 1600..1728, y
+  960..992; the landing an L, its pipes where they were). `STAIR20_RULE`, asserted at every build: no box 60 wide
+  on the stair stands over floors more than 24 apart. MODE 13 checks that an imp and a demon from the pump house
+  and the landing's demons come down onto the walk (a landing demon killed on the way by the residents does not
+  fail it).
+
+The two tasks wrote their helpers separately: MAP11's and MAP13's under "the wings alive" (`alive`, `residents`,
+...), MAP17's and MAP20's beside them with names ending `_w`. They do the same things; one set would do.
+
+**Not tested**: a real fight (the scripted walks are in god mode), skills 1 and 2 at run time (their counts are the
+build's), MAP11's MODE 41. MAP20's MODE 7 aborts in `PaneViews` as it does on main (not this task's). **Not played
+by Vadim.**
