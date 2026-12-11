@@ -57654,3 +57654,60 @@ the plain package has to stand by itself.
 9. The name.
 10. The order: the end's lab and the flood's lab at once, the model after his answers, the look's board when he
     says?
+
+## MAP29: the third version, the High Street bigger (2026-12-11, Claude on Fable; the design; told to Vadim in short, not read by him)
+
+**Vadim**, 2026-12-11 (his fourth play's document): "Also map itself can be bigger. Let's add more locations as we're in
+city, it can easily be more. Maybe more ideas to use too."
+
+**What does not change.** The night's work and its model: three blanks, three patterns, three bays, the three lines
+into the safe deposit, the wait, the turn, VIOLET home (11 door actions). Every new place is part of the one ground
+"street" (walked both ways with a door, no squeeze on its ways), or a secret. The build must print the same line for
+the main way (the states' count may grow with the optional things; "0 stuck" stays).
+
+**New ground** (the town's look THEN as the street has it: its fronts, kerbs, lamps with LAMP_TID, every open-air
+sector OUTDOOR_TAG and the sky at 512; a front that is seen has its building; no sky strips):
+1. **The street's south half.** The south wall at y -2944 goes. The High Street runs on about 900 to the railway
+   viaduct that closes the town: a brick arch across the street, its opening shut by the line's gates, a signal lamp
+   over it. Pavements, lamps, fronts as the north half.
+2. **The picture house**, west side of the south half: MAP31's cinema as a house in this town (its look tables,
+   tools/gfx_cinema.py; the look that fits forty years before MAP31's own, the worker says which and why): a canopy
+   and the name over the pavement, the foyer with the pay box, the auditorium (seats in rows as bodies, the screen),
+   the projection box up a stair with its ports onto the auditorium, a back exit to the back lane.
+3. **The covered market**, east side of the south half, south of the safe deposit: one iron and glass hall, two
+   aisles of stalls (bodies, under tarpaulins at night), gates to the street standing open, a clock.
+4. **The arcade and the back lane**, west side between the store and the building site: a glazed arcade from the
+   street west (shop fronts either side, blinds down), into a back lane that runs north to a gate in the dock's south
+   wall and south behind the site's hoarding to the picture house's back exit. Two rounds: street, dock, lane, arcade;
+   street, arcade, lane, picture house, street.
+
+**Ideas** (the table "The ideas of the plan, checked against the built levels"; whoever builds one moves its row):
+- **The future as a warning** (row 30, PARTLY): the picture house's projector runs through the night with nobody in
+  the box, and the screen shows NOW's square as it stands that minute: the old bus, and before its door 4 the company
+  that waits for the turn (a camera's picture, as pass.zs and time.zs make theirs). A notice in the foyer names the
+  film: TOMORROW. After the turn the screen shows the square emptied. What he can do about it is the level's own:
+  he knows before the wait where they come from and what they are.
+- **One-way sight in a fight** (row 40, PARTLY): the projection box's ports by day. Who stands in the box sees and
+  shoots the auditorium; who stands in the auditorium does not see into the box (the one-sided doorway's rule,
+  ajarmap.py "A one-sided doorway", as its lab has it). The picture house's company by day stands in the auditorium.
+- **The Stray door opens somewhere once and elsewhere the next time** (MAP29's outline, owed): a second stray place
+  and a fifth blank. BLANK V lies in the projection box (the fitters' note with it). The second stray place is the
+  market's cold store (a locked room with no way in, its way out a door that opens from inside only, as the call
+  office's since 2026-12-11; a counted secret, its prize a BFG's worth by the budget's rule or what the worker's
+  budget allows). The pool never gives the same place twice (ajar.zs DrawStray, strayLeft): two blanks hung at the
+  site's frame, two places, in either order.
+- **A circuit** (row 9, PARTLY, as ground only): the two rounds of the back lane.
+
+**The day.** At the turn every new place gets its company, each when he is next there (cause TURN with near=, as
+MAP22's turn): the picture house (the auditorium; fought from the box if he likes), the market (the day's largest
+arena: a mancubus pair and the stalls for cover), the lane (a small one). Paid by tools/budget.py; thinned by skill;
+no two alike (PLAN.md "Ambushes: no two alike"). Supplies in the peace only where a town would have them: the
+market's first-aid post, the picture house's fire point.
+
+**Secrets**: one more counted (the cold store); the level's secrets 4.
+
+**Trail**: the works order gets a last line for the spare blanks (IV at the site, V at the picture house's box); a
+fitters' board at the arcade's mouth points to the picture house.
+
+**His to judge** (all Claude's picks): the four places and their order on the street; the film; the cold store's
+prize; that the main way is no longer than it was.

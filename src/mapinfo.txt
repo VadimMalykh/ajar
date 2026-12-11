@@ -1284,6 +1284,7 @@ map MAP29 "Second Fix"
 	nocrouch
 	music = "AJM_ENS4"                 // the night of the 13th, as MAP28's (map28.zs NIGHT_MUSIC)
 	EventHandlers = "Map29", "Map29Test"      // the morning (map29.zs, stage 1); the tests (map29test.zs)
+	EventHandlers = "Map29Town", "Map29TownTest"      // the third version: the new places' night and day (map29town.zs); their tests
 }
 
 // MAP29 "Second Fix", stage 1: the morning (map29.zs; tools/map_secondfix.py, THE MORNING). 20570..20589 are MAP29's.
@@ -1299,6 +1300,13 @@ DoomEdNums
 	20577 = Map29Board                // the board over the porch's bench: VAULT OPENS 11.45 A.M. (a wall sprite)
 	20578 = Map29Bulkhead             // the light well's bulkhead lamp over its gate, out in the morning (2026-12-11)
 	20579 = Map29Pool                 // ... its light's pool on the well's floor (a flat sprite)
+}
+
+// MAP29, the third version, stage 1 (map29town.zs; tools/map_secondfix_town.py)
+DoomEdNums
+{
+	20580 = Map29TownClock            // the market's clock on its east wall, at the street clocks' minute (args[1] size %)
+	20581 = Map29Signal               // the signal lamp on the viaduct: red by night, out by day
 }
 
 DoomEdNums

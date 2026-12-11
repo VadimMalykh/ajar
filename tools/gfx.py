@@ -1596,6 +1596,8 @@ def make_all():
     gfx_end.make(out)
     import gfx_secondfix                                         # MAP29: the safe deposit's front, doors, clock; two signs
     gfx_secondfix.make(out)
+    import gfx_secondfix_town                                    # MAP29, the third version: the new places' pictures
+    gfx_secondfix_town.make(out)
     import gfx_fitter                                            # the fitter's lab: patterns, their tags, bays' plates
     gfx_fitter.make(out)
     import gfx_uturn                                             # the return wall lab: its two levers (and their switches)

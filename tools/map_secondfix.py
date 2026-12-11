@@ -825,7 +825,7 @@ SITE_PIER = (-2160, -1936)              # the stone pier the frame is set in: a 
 SITE_COURSES = ((-2240, -2160), (-1936, -1856))     # the first courses either side, 32 high; 64 of ground round each end
 TRESTLE = (1952, -2192, 1976, -2096)    # the fitters' trestle: a board 24 by 96, 36 to 44 up (a 3D floor), four legs
 TRESTLE_TAG = 2982
-TRESTLE_CONTROL = (1000, -3300, 1064, -3236)        # its control sector, off the map
+TRESTLE_CONTROL = (200, -3300, 264, -3236)          # its control sector, off the map (west of the back lane)
 TRESTLE_LEGS = [(x, y, x + 8, y + 8) for x in (1956, 1964) for y in (-2188, -2108)]
 BLANK4_AT = dict(x=1984, y=-2144, angle=0)          # BLANK IV, leaning on the trestle's east side, facing the gap
 SITE_LAMP = (1928, -1912)               # the site lamp, by the pier's north end
@@ -1509,6 +1509,8 @@ def trail():
 
 
 trail()
+import sys, map_secondfix_town                                       # the third version's ground (stage 1)
+MEASURE += map_secondfix_town.build(sys.modules[__name__])
 
 # The model (tools/build.py proves it as the lab's: tools/solve.py, "The fitter's rules"). The lab's graph with this
 # level's places: "street" is one ground with a door (the forecourt, the street, the dock, the fitting shop, the yard,

@@ -1,0 +1,375 @@
+// MAP29, the third version, stage 1 (tools/map_secondfix_town.py, map29town.zs): the checks. MAP=MAP29 MODE=n.
+//   40  a walk at night by real movement: from the bench down the street to the viaduct (its gates shut, USE or not),
+//       into the picture house (the foyer, the auditorium, up the stair to the box, a look through a port, down, out by
+//       the back exit, which opens from either side), up the back lane through the dock's gate and back to the
+//       arcade, through it to the street, into the market by one gateway, round both aisles to the cold store's door
+//       (shut, USE or not), out by the other: a check at each place
+//   41  the same ways with a door carried: BLANK I taken from the shop's rack by a real USE, through the dock's gate,
+//       down the lane, in by the back exit, up to the box and down, out by the front, into the market and out, through
+//       the arcade, back to the shop; put back on the rack by script (the game has no way to put a door down)
+//   42  pictures at night (cfg tools/smoke_MAP29_42.cfg), the lights' checks
+//   43  the same by day (the morning by script, as mode 30), the lights' checks
+
+class Map29TownTest : EventHandler
+{
+	const RUNKEY = 0x3200;
+	int tic, checks, fails, st, cur, since;
+	bool finished;
+	AjarHandler h;
+	AjarDoor b1;
+	Vector3 b1At;
+	double b1Angle;
+
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return k >= 40 && k <= 43 && level.mapname ~== "MAP29"; }
+	void Check(string what, bool ok, string info = "")
+	{
+		checks++;
+		if (!ok) fails++;
+		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
+	}
+	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
+	void Done(string name)
+	{
+		if (!finished) Console.Printf("AJARTEST %s=1 checks=%d failed=%d", name, checks, fails);
+		finished = true;
+	}
+	Map29 M() { return Map29.Get(); }
+	bool S() { return cur++ == st; }
+	void Next() { st++; since = tic; }
+	int Age() { return tic - since; }
+	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+	double CeilAt(Vector2 p) { return level.PointInSector(p).ceilingplane.ZatPoint(p); }
+	int LightAt(Vector2 p) { return level.PointInSector(p).lightlevel; }
+	string Where(Actor mo) { return String.Format("at (%.0f, %.0f, %.0f) angle %.0f; hand %s", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle, h.carried ? h.carried.Label() : "empty"); }
+	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
+	{
+		mo.SetOrigin((x, y, FloorAt((x, y))), false);
+		mo.angle = ang;
+		mo.pitch = pitch;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+	}
+	bool Go(Actor mo, Vector2 p, int limit = 500)
+	{
+		Vector2 d = p - mo.pos.xy;
+		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); return true; }
+		mo.angle = VectorAngle(d.x, d.y);
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.forwardmove = d.Length() < 48 ? RUNKEY / 4 : RUNKEY;
+		pp.HandleMovement();
+		return false;
+	}
+	void WM(Actor mo, double x, double y, int limit = 500)
+	{
+		if (S() && Go(mo, (x, y), limit))
+		{
+			if ((mo.pos.xy - (x, y)).Length() > 24) Check(String.Format("reached_%.0f_%.0f", x, y), false, Where(mo));
+			Next();
+		}
+	}
+	void Pause(int n) { if (S() && Age() >= n) Next(); }
+	void PressUse(Actor mo, double ang)
+	{
+		mo.angle = ang;
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.buttons = BT_USE;
+		pp.CheckUse();
+		pp.player.cmd.buttons = 0;
+	}
+	void UseNow(Actor mo, double ang) { if (S()) { mo.vel.xy = (0, 0); PressUse(mo, ang); Next(); } }
+	// pushes on along `ang` for n tics (a wall, a gate, a port: it should hold him)
+	void Push(Actor mo, double ang, int n)
+	{
+		if (!S()) return;
+		mo.angle = ang;
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.forwardmove = RUNKEY;
+		pp.HandleMovement();
+		if (Age() >= n) { mo.vel.xy = (0, 0); Next(); }
+	}
+	bool Inside(Actor mo, double x1, double y1, double x2, double y2) { return mo.pos.x >= x1 && mo.pos.x <= x2 && mo.pos.y >= y1 && mo.pos.y <= y2; }
+	// a check that he stands in the box, on a floor at z
+	void At(Actor mo, string name, double x1, double y1, double x2, double y2, double z, bool carrying = false)
+	{
+		if (!S()) return;
+		if (mo.pos.z > mo.floorz + 0.5 && Age() < 20) return;            // (down a step: on the floor first)
+		Check(name, Inside(mo, x1, y1, x2, y2) && abs(mo.pos.z - z) < 2 && (!carrying || (b1 && h.carried == b1)), Where(mo));
+		Next();
+	}
+	bool Gap(Vector2 p, double want) { return abs(CeilAt(p) - FloorAt(p) - want) < 1; }
+	void Stand(Actor mo)
+	{
+		// (from the bench, where he starts: off its front, round its east end, south: map29test.zs StreetToShop)
+		if (S() && (mo.pos.y < -450 || Go(mo, (2288, -116)))) Next();
+		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -116)))) Next();
+		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -250)))) Next();
+		if (S() && (mo.pos.y < -450 || Go(mo, (2300, -400)))) Next();
+	}
+
+	override void WorldTick()
+	{
+		if (!Testing()) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		tic++;
+		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (tic == 1)
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			mo.bDontThrust = true;
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next())) if (d.args[1] == AjarBlank.BLANK1) b1 = d;
+			if (b1) { b1At = b1.pos; b1Angle = b1.angle; }
+		}
+		if (mode == 42 || mode == 43) { Pictures(mo, mode == 43); return; }
+		if (finished) return;
+		cur = 0;
+		if (mode == 40) Walk40(mo);
+		else if (mode == 41) Carry41(mo);
+	}
+
+	// =================================================================================================================
+	// 40: the walk at night
+	// =================================================================================================================
+	void Walk40(Actor mo)
+	{
+		if (S())
+		{
+			Check("townAtNight", M() && !M().morning && M().waitFrom < 0, "");
+			int n = Monsters(2048, -4096, 2400, -2944) + Monsters(1104, -3584, 2048, -3104) + Monsters(2400, -3760, 3232, -3088)
+				+ Monsters(1560, -1600, 2048, -1472) + Monsters(1432, -2976, 1560, -800) + Monsters(976, -3104, 1560, -2976)
+				+ Monsters(976, -3600, 1104, -3104);
+			Check("townAtPeace", n == 0, String.Format("%d monsters (or ambushers) in the new places", n));
+			Next();
+		}
+		Stand(mo);
+		// the street's south half, to the viaduct; its gates hold, with USE or without
+		WM(mo, 2224, -700); WM(mo, 2224, -2900, 700);
+		At(mo, "streetNorthHalf", 2128, -2944, 2320, -2850, 0);
+		WM(mo, 2224, -3300);
+		At(mo, "streetSouthHalf", 2128, -3840, 2320, -2944, 0);
+		WM(mo, 2224, -3780);
+		At(mo, "atTheViaduct", 2128, -3840, 2320, -3740, 0);
+		Push(mo, 270, 35);
+		if (S()) { Check("viaductGatesHold", mo.pos.y > -3840 + 15, Where(mo)); Next(); }
+		UseNow(mo, 270);
+		Pause(20);
+		Push(mo, 270, 35);
+		if (S()) { Check("viaductGatesShutOnUse", mo.pos.y > -3840 + 15 && Gap((2224, -3900), 512), Where(mo)); Next(); }
+		// the picture house: in under the canopy to the foyer
+		WM(mo, 2224, -3344); WM(mo, 2100, -3344);
+		At(mo, "underTheCanopy", 2048, -3472, 2128, -3216, 8);
+		WM(mo, 1990, -3344); WM(mo, 1920, -3344);
+		At(mo, "foyer", 1808, -3568, 2032, -3120, 48);
+		// by the north passage into the auditorium, down its middle aisle to the screen
+		WM(mo, 1860, -3200); WM(mo, 1730, -3184); WM(mo, 1610, -3184);
+		At(mo, "auditoriumBack", 1584, -3568, 1648, -3120, 48);
+		WM(mo, 1610, -3344); WM(mo, 1180, -3344);
+		At(mo, "auditoriumFront", 1136, -3568, 1280, -3120, 0);
+		// back, up the stair to the box
+		WM(mo, 1610, -3344); WM(mo, 1610, -3184); WM(mo, 1730, -3184); WM(mo, 1848, -3200);
+		WM(mo, 1848, -3260); WM(mo, 1848, -3330); WM(mo, 1848, -3408);
+		At(mo, "stairLanding", 1808, -3440, 1888, -3376, 144);
+		WM(mo, 1780, -3408); WM(mo, 1740, -3290);
+		At(mo, "projectionBox", 1664, -3440, 1792, -3248, 144);
+		// a port: seen and shot through, not walked
+		WM(mo, 1684, -3280);
+		if (S())
+		{
+			FLineTraceData d;
+			mo.LineTrace(180, 2048, 0, TRF_THRUACTORS, mo.player.viewheight, data: d);
+			Check("seenThroughAPort", d.HitLocation.x < 1400, String.Format("the eye's line ends at (%.0f, %.0f, %.0f); %s", d.HitLocation.x, d.HitLocation.y, d.HitLocation.z, Where(mo)));
+			Next();
+		}
+		Push(mo, 180, 35);
+		if (S()) { Check("portNotWalked", mo.pos.x > 1664 + 15, Where(mo)); Next(); }
+		// down again, by the south passage to the auditorium's south aisle, out by the back exit
+		WM(mo, 1740, -3290); WM(mo, 1780, -3408); WM(mo, 1848, -3408); WM(mo, 1848, -3300); WM(mo, 1848, -3250);
+		WM(mo, 1940, -3250); WM(mo, 1940, -3504); WM(mo, 1730, -3504); WM(mo, 1610, -3504); WM(mo, 1610, -3536);
+		WM(mo, 1170, -3536); WM(mo, 1160, -3520);
+		At(mo, "auditoriumSouthAisle", 1136, -3568, 1280, -3488, 0);
+		Push(mo, 180, 20);
+		if (S()) { Check("backExitShut", mo.pos.x > 1136 && Gap((1118, -3520), 0), Where(mo)); Next(); }
+		UseNow(mo, 180);
+		Pause(70);
+		if (S()) { Check("backExitOpensByUse", Gap((1118, -3520), 108), String.Format("its gap %.0f", CeilAt((1118, -3520)) - FloorAt((1118, -3520)))); Next(); }
+		WM(mo, 1040, -3520);
+		At(mo, "backLaneByTheExit", 976, -3600, 1104, -3104, 0);
+		Pause(200);
+		if (S()) { Check("backExitShutsAgain", Gap((1118, -3520), 0), ""); Next(); }
+		WM(mo, 1070, -3520);
+		UseNow(mo, 0);
+		Pause(70);
+		if (S()) { Check("backExitOpensFromTheLane", Gap((1118, -3520), 108), ""); Next(); }
+		// up the back lane to the dock's gate and through it, back to the arcade
+		WM(mo, 1040, -3040); WM(mo, 1496, -3040);
+		At(mo, "backLaneBehindThePictureHouse", 976, -3104, 1560, -2976, 0);
+		WM(mo, 1496, -2000, 700);
+		At(mo, "backLaneBehindTheSite", 1432, -2304, 1560, -1792, 0);
+		WM(mo, 1496, -1000); WM(mo, 1496, -830); WM(mo, 1496, -700);
+		At(mo, "dockByTheGate", 1088, -784, 1984, -464, 0);
+		WM(mo, 1496, -830); WM(mo, 1496, -1536);
+		At(mo, "laneAtTheArcade", 1432, -1600, 1560, -1472, 0);
+		// through the arcade to the street
+		WM(mo, 1600, -1536);
+		At(mo, "arcadeWestEnd", 1560, -1600, 1700, -1472, 8);
+		WM(mo, 2000, -1536); WM(mo, 2100, -1536);
+		At(mo, "arcadeToTheStreet", 2048, -1600, 2128, -1472, 8);
+		// the market: in by the north gateway, round both aisles, to the cold store's door, out by the south gateway
+		WM(mo, 2224, -1536); WM(mo, 2224, -3296, 700); WM(mo, 2380, -3296); WM(mo, 2450, -3296);
+		At(mo, "marketByTheNorthGateway", 2416, -3360, 2520, -3232, 8);
+		WM(mo, 2560, -3312); WM(mo, 3168, -3312);
+		At(mo, "marketNorthAisle", 3120, -3360, 3216, -3264, 8);
+		WM(mo, 3168, -3536); WM(mo, 3120, -3536);
+		At(mo, "atTheColdStore", 3088, -3584, 3152, -3488, 8);
+		Push(mo, 270, 20);
+		UseNow(mo, 270);
+		Pause(30);
+		Push(mo, 270, 20);
+		if (S()) { Check("coldStoreShutOnUse", mo.pos.y > -3584 + 15 && Gap((3120, -3592), 0), Where(mo)); Next(); }
+		WM(mo, 3120, -3536); WM(mo, 2560, -3536);
+		At(mo, "marketSouthAisle", 2416, -3584, 2624, -3488, 8);
+		WM(mo, 2450, -3552); WM(mo, 2370, -3552); WM(mo, 2224, -3552);
+		At(mo, "outByTheSouthGateway", 2128, -3616, 2400, -3488, 0);
+		if (S()) { Done("map29Town40"); Next(); }
+	}
+
+	int Monsters(double x1, double y1, double x2, double y2)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+			if ((a.bIsMonster || a is "AjarAmbush") && a.health > 0 && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
+		return n;
+	}
+
+	// =================================================================================================================
+	// 41: a door carried
+	// =================================================================================================================
+	void Carry41(Actor mo)
+	{
+		if (S()) { Check("blankIInTheRack", b1 && !h.carried, b1 ? String.Format("BLANK I at (%.0f, %.0f)", b1.pos.x, b1.pos.y) : "none"); Next(); }
+		Stand(mo);
+		WM(mo, 2200, -600); WM(mo, 2040, -624); WM(mo, 1760, -544); WM(mo, 1580, -544); WM(mo, 1150, -576); WM(mo, 1000, -576);
+		// taken by a real USE from 50 before it, facing it (map29test.zs TakeAt)
+		WM(mo, 1040 - 50, -1024);
+		UseNow(mo, 0);
+		Pause(2);
+		if (S()) { Check("tookBlankI", b1 && h.carried == b1, Where(mo)); Next(); }
+		// out to the dock, through its gate, down the lane, in by the back exit
+		WM(mo, 1000, -576); WM(mo, 1150, -576); WM(mo, 1496, -600); WM(mo, 1496, -830);
+		At(mo, "carriedThroughTheDockGate", 1432, -900, 1560, -800, 0, true);
+		WM(mo, 1496, -3040, 700); WM(mo, 1040, -3040); WM(mo, 1070, -3520);
+		UseNow(mo, 0);
+		Pause(60);
+		WM(mo, 1170, -3520);
+		At(mo, "carriedInByTheBackExit", 1136, -3568, 1280, -3488, 0, true);
+		// up to the box and down
+		WM(mo, 1170, -3536); WM(mo, 1610, -3536); WM(mo, 1610, -3504); WM(mo, 1730, -3504); WM(mo, 1940, -3504);
+		WM(mo, 1940, -3250); WM(mo, 1848, -3250); WM(mo, 1848, -3330); WM(mo, 1848, -3408); WM(mo, 1780, -3408);
+		WM(mo, 1740, -3290);
+		At(mo, "carriedUpToTheBox", 1664, -3440, 1792, -3248, 144, true);
+		WM(mo, 1780, -3408); WM(mo, 1848, -3408); WM(mo, 1848, -3250); WM(mo, 1940, -3250); WM(mo, 1990, -3344); WM(mo, 2100, -3344);
+		At(mo, "carriedOutByTheFront", 2048, -3472, 2128, -3216, 8, true);
+		// into the market and out
+		WM(mo, 2224, -3296); WM(mo, 2380, -3296); WM(mo, 2560, -3312);
+		At(mo, "carriedIntoTheMarket", 2416, -3744, 3216, -3104, 8, true);
+		WM(mo, 2560, -3536); WM(mo, 2450, -3552); WM(mo, 2224, -3552);
+		At(mo, "carriedOutOfTheMarket", 2128, -3616, 2400, -3488, 0, true);
+		// through the arcade to the lane, the dock, the shop
+		WM(mo, 2224, -1536, 700); WM(mo, 2100, -1536); WM(mo, 1600, -1536); WM(mo, 1496, -1536);
+		At(mo, "carriedThroughTheArcade", 1432, -1600, 1560, -1472, 0, true);
+		WM(mo, 1496, -830); WM(mo, 1496, -600); WM(mo, 1150, -576); WM(mo, 1000, -576);
+		At(mo, "carriedBackToTheShop", 560, -1168, 1072, -400, 0, true);
+		if (S())
+		{
+			LeanAt(b1, b1At.x, b1At.y, b1Angle);
+			Check("putBackOnTheRack", b1 && !h.carried && !b1.bInvisible && (b1.pos.xy - b1At.xy).Length() < 1, b1 ? String.Format("BLANK I at (%.0f, %.0f)", b1.pos.x, b1.pos.y) : "none");
+			Next();
+		}
+		if (S()) { Done("map29Town41"); Next(); }
+	}
+	void LeanAt(AjarDoor d, double x, double y, double ang)
+	{
+		if (!d) return;
+		if (d.frame) h.Unhang(d.frame);
+		if (h.carried == d) h.carried = null;
+		d.carried = false;
+		d.SetOrigin((x, y, FloorAt((x, y))), false);
+		d.angle = ang;
+		d.Show();
+	}
+
+	// =================================================================================================================
+	// 42, 43: pictures, at night and by day
+	// =================================================================================================================
+	Array<double> vx, vy, va, vp;
+	void V(double x, double y, double a, double p = 0) { vx.Push(x); vy.Push(y); va.Push(a); vp.Push(p); }
+	void Views()
+	{
+		V(2420, -2780, 262, -4);           //  1 the street's south half from the safe deposit's porch
+		V(2224, -3440, 270, -4);       //  2 the viaduct from 400
+		V(2224, -3740, 270, -14);      //  3 ... from 100
+		V(2380, -3344, 180, -8);       //  4 the picture house's front
+		V(2010, -3540, 120);           //  5 the foyer: the stair, the pay box
+		V(1950, -3220, 225);           //  6 the foyer: the stair and its rails, the box's door
+		V(1620, -3344, 180, 4);        //  7 the auditorium from the back row
+		V(1160, -3344, 0, -6);         //  8 ... from the screen: the back wall and its ports
+		V(1780, -3270, 200, 6);        //  9 the box: the projector, the ports
+		V(1676, -3280, 180, 2);        // 10 through a port
+		V(2140, -3424, 0, -6);         // 11 the market's front
+		V(2420, -3296, 0);             // 12 the hall from the north gateway
+		V(2420, -3552, 0);             // 13 ... from the south gateway
+		V(3000, -3560, 135);           // 14 ... from the cold store's corner
+		V(3176, -3470, 262, 4);        // 15 the cold store's door
+		V(2880, -3424, 0, -10);         // 16 the clock on the east wall
+		V(2100, -1536, 180);           // 17 the arcade from its mouth
+		V(2250, -1536, 180, -12);       // 18 its mouth from the street
+		V(1580, -1536, 0);             // 19 the arcade from its west end
+		V(1496, -1520, 90);            // 20 the lane north from the arcade's end
+		V(1496, -1552, 270);           // 21 ... south
+		V(1496, -640, 270);            // 22 the dock's gate from the dock
+		V(1496, -1000, 90);            // 23 ... from the lane
+		V(1000, -3380, 330);           // 24 the back exit from the lane
+		V(1000, -3040, 0);             // 25 the lane behind the picture house
+		V(2200, -3160, 225, -10);      // 26 the canopy
+	}
+	void Pictures(Actor mo, bool day)
+	{
+		if (tic == 1) Views();
+		if (day && tic == 2) M().MorningNow(PlayerPawn(mo));
+		if (day && tic == 3)
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+		}
+		if (tic == 30) Lights(day);
+		int n = (tic - 45) / 40;
+		if (tic >= 45 && (tic - 45) % 40 == 0 && n < vx.Size())
+		{
+			Pose(mo, vx[n], vy[n], va[n], vp[n]);
+			Info(String.Format("view %d at (%.0f, %.0f) angle %.0f, shot at tic %d", n + 1, vx[n], vy[n], va[n], tic + 35));
+		}
+		mo.vel = (0, 0, 0);
+		if (n >= 0 && n < vx.Size()) mo.pitch = vp[n];
+		if (tic == 45 + 40 * vx.Size()) Done(day ? "map29Town43" : "map29Town42");
+	}
+	void Lights(bool day)
+	{
+		let t = Map29Town.Get();
+		let m = M();
+		Check(day ? "marketLitByDay" : "marketDarkAtNight", LightAt((2560, -3312)) == (day ? Map29Town.MARKET_DAY : 120), String.Format("light %d", LightAt((2560, -3312))));
+		Check(day ? "arcadeLitByDay" : "arcadeDarkAtNight", LightAt((1800, -1536)) == (day ? Map29Town.ARCADE_DAY : 120), String.Format("light %d", LightAt((1800, -1536))));
+		Check(day ? "laneLitByDay" : "laneAtNight", day ? LightAt((1496, -2000)) == Map29.DAY : LightAt((1496, -2000)) < Map29.DAY, String.Format("light %d", LightAt((1496, -2000))));
+		Check(day ? "signalOutByDay" : "signalLitAtNight", t && t.signal && t.signal.unlit == day, t && t.signal ? String.Format("unlit %d", t.signal.unlit) : "no signal");
+		int step = t && t.clocks.Size() && t.clocks[0] ? t.clocks[0].step : -1;
+		Check(day ? "marketClockAtTheMorning" : "marketClockAtTheNight", step == (day ? Map29.STEPS - 1 : 0) && m.clocks.Size() == 3, String.Format("step %d; %d street clocks", step, m.clocks.Size()));
+		Check(day ? "pictureHouseKeepsItsLight" : "pictureHouseLit", LightAt((1920, -3344)) >= 160 && LightAt((1400, -3344)) <= 150, String.Format("foyer %d, auditorium %d", LightAt((1920, -3344)), LightAt((1400, -3344))));
+	}
+}
