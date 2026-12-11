@@ -1457,7 +1457,7 @@ class DayReturnTest : EventHandler
 		V14(mo, then, "from the square's middle toward the gate", 0, -330, 289);
 		V14(mo, then, "close to the gate, looking up through it", 112, -600, 270, -30);
 		V14(mo, then, "the gate close, straight on", 112, -540, 270, -6);
-		V14(mo, then, "at a slant from the shelter's west end", 232, -180, 254);
+		V14(mo, then, "at a slant, from before the first-aid post by the shelter", 214, -260, 252);
 		V14(mo, then, "from the west, by the museum's door", -470, -470, 343);
 		V14(mo, then, "from door 4 of the bus", 64, -24, 274);
 		V14(mo, then, "from the east pocket past the bus's end", 520, 60, 240);
