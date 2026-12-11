@@ -59,7 +59,9 @@ NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
                 (ajarmap.bolted, tag 2860: USE from the post draws the bolt for good), the 15th sealed for the experiment;
                 the corridor (the stretch) x 1184..1376, y 4096..4576, floor -20, ceiling 140: the plate NO DOORS PAST THIS
                 POINT on its west wall (y 4448..4576), the clock (y 4096..4224); the door rest against its north wall (the
-                rail x 1216..1344 at y 4576, the stand thing at (1280, 4570) facing south); RED's far side in its south
+                USE line x 1216..1344 at y 4576, the stand thing at (1280, 4570) facing south; since 2026-12-11 a body in
+                the notch behind it, two trestles and a rail, dress28.rest, 3D floors tagged 2892/2893 the 13th and
+                2894/2895 the 15th, their control sectors at x 7808); RED's far side in its south
                 wall (x 1248..1312, y 4096; the 15th);
                 the rig's room R x 1392..1648, y 4224..4480 (the quarter lab's R moved by (1056, 3072)), its doorway from
                 the corridor at x 1376..1392, y 4320..4384: the room's door (tag 2870, head 112 open; CALIBRATION over it,
@@ -68,9 +70,12 @@ NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
                 in its east wall (x 1648, y 4320..4384): 142 the 15th (the clocked door only), 122 on the 13th (bare).
   the way out   (the 13th only) the corridor x -384..-144, y 3904..4032 from the west doorway; its south leg x -384..-224,
                 y 3632..3904; the back door (x -320..-224, y 3616..3632); the covered way x -320..-192, y 3296..3616; at its
-                south end (y 3280..3296, x -288..-224) the transit house's north door (stage 2). Stage 2 lit them: ceiling
-                fittings (AJLITE, map_return_hill.lit_room) in the corridor (2), its leg (1) and the covered way (3), and a
-                standing lamp by the hall's west doorway (local (40, 296)) with its pool of light.
+                south end (y 3280..3296, x -288..-224) the transit house's north door (stage 2). Lit (stage 2; the
+                dressing, 2026-12-11, lit_way()): ceiling fittings (AJLITE) in the corridor (2), its leg (2) and the
+                covered way (2), each with a pool in steps of 12 over 112, and the end lamp over the house's north door
+                (END_LAMP, the way brightening toward it in steps of 12 to 196); in the hall the 13th's six ceiling
+                fittings (FITTINGS13, pools in steps of 12 over 120; the 15th the same fittings unlit, AJ28ALU) and the
+                standing lamp by its west doorway (local (40, 296)), its pool in steps of 12 (hall_glows()).
   the hill      stage 2: tools/map_return_hill.py.
 
 STAGE 3: part 3, the depot (tools/map_return_depot.py, called at the end; src/zscript/map28depot.zs; the tests
@@ -141,6 +146,7 @@ the last part's.
 """
 import ajarmap
 import ajarthen
+import dress28
 import gfx_institute
 import gfx_longrun as GL
 import map_opendoor_machine as MM
@@ -179,8 +185,10 @@ CAL13 = "AJ28RC3"                       # the hall's calendar on the 13th (MAP25
 CALIB = "AJ28RSG"                       # CALIBRATION over the wing's doorway, the hall's side (EX)
 NO_DOORS = "AJ28RNP"                    # NO DOORS PAST THIS POINT, the corridor's west wall (CO)
 CLOCK = "AJINQ2"                        # MAP11's clock at a quarter to (the 15th: 11.45; the 13th: 23.45, the same face)
-LIGHT = {"hall": {THEN: 96, SIDE: 208}, "post": {THEN: 96, SIDE: 200}, "corridor": {THEN: 96, SIDE: 192},
-         "room": {THEN: 96, SIDE: 200}, "way": {THEN: 96}, "covered": {THEN: 80}}
+LIGHT = {"hall": {THEN: 120, SIDE: 208}, "post": {THEN: 96, SIDE: 200}, "corridor": {THEN: 96, SIDE: 192},
+         "room": {THEN: 96, SIDE: 200}, "way": {THEN: 112}, "covered": {THEN: 112}}
+# (the dressing, 2026-12-11: the 13th's hall 96 -> 120 under its own ceiling fittings, the way out 96 and the covered way
+# 80 -> 112, each lit by fittings with stepped pools, the covered way's end door under a lamp of its own: dress28.py)
 
 
 def L(p):
@@ -226,6 +234,26 @@ MEGA = (592, 192)                                          # AFTER: the megasphe
                                                            # until 2026-12-08 in a secret cell, which it was not
 
 
+# the hall's ceiling fittings (the dressing, 2026-12-11; local): on the 13th lit, each with a pool in steps of 12 over the
+# base (120: 132, 144, 156, under it 168), clear of the machine, the pictures and the banks' fronts; on the 15th the
+# same fittings unlit (AJ28ALU; the hall's light as it was); AFTER roofless, none. (x, y, the pool's outer half-size)
+FITTINGS13 = [(176, 144, 112), (848, 144, 112), (512, 144, 104), (208, 576, 112), (816, 576, 112), (512, 608, 112)]
+FITTING_UNLIT = "AJ28ALU"               # tools/gfx_return_dress.py
+
+
+def hall_glows(c):
+    """The 13th's light in the hall: the fittings' pools and the standing lamp's by the west doorway (dress28.glow)."""
+    base = LIGHT["hall"][THEN]
+    feats = []
+    for x, y, r in FITTINGS13:
+        feats += dress28.glow(L((x, y)), [(r, base + 12), (r - 32, base + 24), (r - 64, base + 36), (16, base + 48)])
+    # the standing lamp by the west doorway (stage 2's): its pool against the west wall, in steps of 12, its edges on
+    # the wall at the calendar's ends and outside the dummy frame f1's mouth (y 160..224)
+    feats += dress28.glow(L(LAMP13), [(LB((0, 232, 144, 448)), base + 12), (LB((0, 248, 112, 432)), base + 24),
+                                      (LB((0, 256, 80, 416)), base + 36), (LB((0, 272, 48, 320)), base + 48)])
+    return feats
+
+
 def hall(c):
     dead = c.after
     if dead:
@@ -244,15 +272,31 @@ def hall(c):
         furn += [(r, dict(ftex="AJUDU2")) for r in MM.DUCTS]
         if c.then:
             furn.append((MM.SHUTTER, dict(floor=96, side=MM.SHUTTER_TEX)))
-            furn += LAMP13_POOLS                    # STAGE 2: the 13th's lamp by the west doorway, its light
         base = dict(wall=EX, ftex=FE, ctex=KE, light=LIGHT["hall"][c.when])
-    fit(c, (0, 0) + SIZE, machine + furn, floor=0, ceil=H, **base)
+    if dead:
+        fit(c, (0, 0) + SIZE, machine + furn, floor=0, ceil=H, **base)
+        return
+    # the 13th and the 15th (the dressing, 2026-12-11): ajarmap.shaped, so that the fittings' pools join up; the
+    # machine's recess on the 15th is no sector (the frame's), as fit()'s None
+    feats = [(LB(r), dict(d_hole=1) if ch is None else ch) for r, ch in machine + furn]
+    if c.then:
+        feats += hall_glows(c)
+    for x, y, _ in FITTINGS13:
+        feats.append((LB((x - 16, y - 16, x + 16, y + 16)), dict(ceil=H + 8, ctex="AJLITE" if c.then else FITTING_UNLIT)))
+    first = len(m.sectors)
+    ajarmap.shaped(c, LB((0, 0) + SIZE), feats, floor=0, ceil=H, **base)
+    for i in range(len(m.sectors) - 1, first - 1, -1):
+        if m.sectors[i].get("d_hole"):
+            del m.sectors[i], m.polys[i]
+    dress28.lit(m, first)
+    for r, _ in machine + furn:                     # the machine's and the furniture's corners, where its faces are laid
+        x1, y1, x2, y2 = LB(r)
+        c.cut((x1, y1), (x1, y2), (x2, y1), (x2, y2))
 
 
 LIGHT_AFTER = 160
-# STAGE 2 (the 13th too dark to read): a standing lamp by the west doorway (local), its pool of light
+# STAGE 2 (the 13th too dark to read): a standing lamp by the west doorway (local), its pool of light (hall_glows())
 LAMP13 = (40, 296)
-LAMP13_POOLS = [((0, 200, 136, 432), dict(light=128)), ((0, 248, 88, 352), dict(light=160))]
 for c in (t.then, t.side, t.after):
     hall(c)
 
@@ -353,6 +397,8 @@ assert SPOT.p(post21.TURNSTILE[0])[0] + 16 == STRETCH[0]
 STAND = (1216, 1344, 4576)                      # the door rest's rail: x from, x to, y (the notch behind it to 4600)
 STAND_AT = (1280, 4570)                         # the stand thing (a door on it leans here, facing south)
 NOTCH = 24
+REST_TAGS = {THEN: (2892, 2893), SIDE: (2894, 2895)}     # the rest's 3D floors, the rail's and the stretchers' (dress28)
+REST_CONTROLS = {THEN: (7808, 0), SIDE: (7808, 256)}    # ... their control sectors, east of everything
 WING_FLOOR = -20                                # past the turnstile (MAP21's floor goes down by the post's step)
 GOODS = ((1184, 4320), (1184, 4224))           # the goods door's mouth on the corridor's side (the post's x 1168)
 GOODS_TAG = 2860                                # its sector (the 13th: ajarmap.bolted)
@@ -403,11 +449,12 @@ for c in (t.side, t.then):
     lc = LIGHT["corridor"][c.when]
     wf = dict(floor=WING_FLOOR, ceil=WING_FLOOR + 160)
     c.room(STRETCH, **dict(CORRIDOR, **wf), light=lc)
-    c.room((x1, sy, x2, sy + NOTCH), **dict(CORRIDOR, **wf), light=lc)
-    c.line((x1, sy), (x2, sy), mid="AJNSTR", blocking=True, dontpegbottom=True, midboth=True,
-           special=130, args=(STAND_TID[c.when],), playeruse=True, repeatspecial=True)
-    for x in (x1, x2):
-        c.line((x, sy), (x, sy + NOTCH), mid="AJNSTS", dontpegbottom=True)
+    # the rest as a body (the dressing, 2026-12-11; dress28.rest): two trestles and a rail in the notch, timber, solid;
+    # the USE line where it was, open (its card gone), the door leaning on the rail 2 behind it
+    dress28.rest(c, (x1, sy), (x2, sy), NOTCH, WING_FLOOR, REST_TAGS[c.when], **dict(CORRIDOR, ceil=wf["ceil"]), light=lc)
+    dress28.rest_controls(m, REST_CONTROLS[c.when], REST_TAGS[c.when], lc, WING_FLOOR)
+    c.line((x1, sy), (x2, sy), blocking=True, special=130, args=(STAND_TID[c.when],), playeruse=True,
+           repeatspecial=True)
     c.thing(*STAND_AT, STAND_T, id=STAND_TID[c.when], angle=270)
     # the corridor's pictures: the plate by the turnstile, the clock
     for (ya, yb), tex in (((4448, 4576), NO_DOORS), ((4096, 4224), CLOCK)):
@@ -458,13 +505,34 @@ S_LEG = (-384, 3632, -224, 3904)
 BACK_DOOR = (-320, 3616, -224, 3632)
 COVERED = (-320, 3296, -192, 3616)      # (STAGE 2: from 3296; the transit house's north door is y 3280..3296)
 th = t.then
-# STAGE 2: the corridors lit by ceiling fittings (HILL.lit_room), the covered way's end the transit house's north door
-HILL.lit_room(th, W_CORR, [(-208, 3968), (-320, 3968)], **CORRIDOR, light=LIGHT["way"][THEN])
-HILL.lit_room(th, S_LEG, [(-304, 3768)], **CORRIDOR, light=LIGHT["way"][THEN])
+# the end door's lamp (the dressing, 2026-12-11): a fitting over the transit house's north door at the covered way's
+# end, the way brightening toward it in steps of 12 across the whole width (no band on the walls), the door the
+# brightest thing seen from the covered way's far end
+END_LAMP = (-256, 3304)
+END_RAMP = [((COVERED[0], COVERED[1], COVERED[2], COVERED[1] + 112 - 16 * k), 112 + 12 * (k + 1)) for k in range(7)]
+
+
+def lit_way(c, box, fittings, *, light, more=(), **base):
+    """The 13th's way out (the dressing, 2026-12-11; stage 2's HILL.lit_room before it): the room `box` with a ceiling
+    fitting (32 by 32, AJLITE, 8 up) at each of `fittings`, each with its pool in steps of 12 (112 across, 80, 48,
+    under it +48), as the low road's every 112; `more`: further features (the end lamp's)."""
+    feats = list(more)
+    for x, y in fittings:
+        feats += dress28.glow((x, y), [(56, light + 12), (40, light + 24), (24, light + 36), (16, light + 48)], box)
+    for x, y in fittings + ([END_LAMP] if more else []):
+        feats.append(((x - 16, y - 16, x + 16, y + 16), dict(ctex="AJLITE", ceil=base["ceil"] + 8)))
+    first = len(m.sectors)
+    ajarmap.shaped(c, box, feats, light=light, **base)
+    dress28.lit(m, first)
+
+
+# STAGE 2: the corridors lit by ceiling fittings, the covered way's end the transit house's north door
+lit_way(th, W_CORR, [(-208, 3968), (-320, 3968)], **CORRIDOR, light=LIGHT["way"][THEN])
+lit_way(th, S_LEG, [(-304, 3824), (-304, 3712)], **CORRIDOR, light=LIGHT["way"][THEN])
 th.room(BACK_DOOR, floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=LIGHT["way"][THEN])
 th.line((-320, 3632), (-224, 3632), upper=CO, dontpegtop=True)
-HILL.lit_room(th, COVERED, [(-256, 3560), (-256, 3448), (-256, 3344)], wall=CO, ftex=FC, ctex=KC, ceil=128,
-              light=LIGHT["covered"][THEN])
+lit_way(th, COVERED, [(-256, 3560), (-256, 3448)], wall=CO, ftex=FC, ctex=KC, ceil=128, light=LIGHT["covered"][THEN],
+        more=dress28.glow(END_LAMP, END_RAMP))
 th.line((-320, 3616), (-224, 3616), upper=CO, dontpegtop=True)
 th.thing(*L(LAMP13), HILL.TECHLAMP)                                         # STAGE 2: the lamp by the west doorway
 
@@ -518,6 +586,15 @@ CAST_PLACES = [  # (local x, y, kind, angle, z)
 assert len(CAST_PLACES) == len(CAST)
 for (x, y, kind, angle, z), tid in zip(CAST_PLACES, CAST):
     t.side.thing(*L((x, y)), kind, angle=angle, id=tid, **({"height": z} if z else {}))
+
+# the dressing (2026-12-11): the hall's 13th and 15th are laid joined (ajarmap.shaped), so every line given in them is cut
+# at its ends, as fit()'s full grid did
+for _c in (t.then, t.side):
+    _x1, _y1, _x2, _y2 = (v + d for v, d in zip(LB((0, 0) + SIZE), (_c.dx, _c.dy, _c.dx, _c.dy)))
+    for _key in list(m.lineprops):
+        for _p in _key:
+            if _x1 <= _p[0] <= _x2 and _y1 <= _p[1] <= _y2:
+                m.cuts.add(_p)
 
 # === AFTER in its eighty-year trim: the machine's frame's far end (look25_after.OLD_CLOCK) ==============================
 _after_y = AT[1] - 2048

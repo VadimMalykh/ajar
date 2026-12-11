@@ -22,15 +22,21 @@ NOW's coordinates (THEN y + 4096):
                 hillside), the cave's porch and door (x -816..-752, y 2592; its leaf a 3D floor of both times whose
                 control sector is tagged 2905, raised by Map28Bolt 2905 THEN: the cave's lever, MAP07's, on the
                 transit house's west wall x -448, y 3088..3152; NOW rusted solid), the pool (x 288..416, y 2464..2528).
-                NOW only: rock steps out of the east half (x 544..800, from y 2400 to 2464..2504, unevenly, up eastward
-                to the hillside). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east
+                NOW only: steps out of the east half (x 544..800, from y 2400 to 2464..2504, up eastward to the
+                hillside), since 2026-12-11 a worn path up the rock: ragged edges, earth treads, boulders and weeds
+                beside it (east_steps_now(), STEPS_BOX, BOULDERS). THEN a strip along each bank lit in soft steps
+                (banks_glow(): 172 at the wall down to 136, over the ravine's 124) and a lamp by the path under the far bank
+                (-320, 2568). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east
                 side along the north part into the low road, and the low road's portal round its mouth in the east end
                 wall (x 800: dressed stone jambs and lintel, the plate DEPOT). THEN both banks are railed (blocking
                 lines, MAP07's rail) along their whole length but the west steps and the deck: the south bank x
                 -736..-96 and 32..96 and 224..800, the north bank x -480..104 and 216..416 (the parapets' ends too).
   the deck      x 96..224 (parapets 8 wide, 40 high), y 2400..2592, floor 0, at both times (NOW old planks, THEN new):
                 NightDeck, tags 2911 NOW / 2912 THEN, felled by NightFelled 2910 down to 8 over the ravine's floor
-                (NOW its wreck's flat AJ28HWK). While it stands its sides are a trestle (its parapets' side).
+                (NOW its wreck's flat AJ28HWK). Since 2026-12-11 it lands as a wreck (deck_pieces(), wreck_beside():
+                three lengths at -110, -120, -125, two gaps to the floor with snapped joists, splintered breaks; THEN
+                scorched where charges sat, NOW two boards rotted through; parapets lying and posts snapped beside it,
+                risen from the floor as it lands: night.zs user_rest). While it stands its sides are a trestle (its parapets' side).
                 THEN a steel gate across its knoll end (y 2592, x 104..216, a blocking mid texture AJ28HGA, "Locked for
                 the night."), a striped barrier with the notice FOOTBRIDGE CONDEMNED across its south end (y 2400,
                 AJ28HBA, blocking, line id 2914, Map28Voice 2908; the blast takes it), the charges on the trestle;
@@ -104,6 +110,7 @@ THEN's sky (Static_Init 190). Frames 103 / 123, 104 / 124 and 109 / 129 (the hoi
 Lamps (the 13th's, stage 1's places): lit_room() lays a room with ceiling fittings (AJLITE) and their pools of light.
 """
 import ajarmap
+import dress28
 import map_hinges7 as H7
 from ajarthen import NOW, THEN, heights, CLOCK_ONLY, CLOCK_TRIM
 from udmf import Map, rect
@@ -308,7 +315,8 @@ LAMP, TECHLAMP, CANDLE = 2028, 86, 34
 LAMPS_THEN = [(60, 2250), (-600, 2060), (200, 2060), (640, 2060),          # the hillside
               (-340, 2912), (-170, 2912), (110, 2912), (274, 2912),       # the knoll (MAP07's)
               (-680, 2496), (300, 2420), (760, 2420),                     # the ravine: the west steps' foot, the pool,
-              (48, 2424), (560, 2424)]                                    # the portal; the wreck's west end, the stream
+              (48, 2424), (560, 2424),                                    # the portal; the wreck's west end, the stream
+              (-320, 2568)]                                               # by the path under the far bank (2026-12-11)
 HOUSE_LAMPS = [(-424, 2984), (-96, 2984)]                                 # MAP07's first; the second moved from the bay
 
 DECK_FLAT = {NOW: "FLAT5_1", THEN: "FLAT5_2"}       # (the night lab's)
@@ -360,6 +368,138 @@ def T(tag, pic=""):
     return H7.T(tag, pic)
 
 
+# The wreck (the dressing, 2026-12-11; Vadim: "a plain slab"): the deck falls in three lengths that come to rest at
+# heights of their own (night.zs NightDeck: a sector's user_rest moves its rest, -120, by that much), two gaps between
+# them down to the ravine's floor (its rock shows, user_wreck), joists snapped across each gap; the breaks' faces the
+# splintered ends of the planks (the lengths' `side`, seen only once they are down: THEN pale new timber AJ28ASP, NOW
+# grey AJ28ASQ). THEN the planks where a charge sat scorched (AJ28ASC); NOW the same pieces grey (AJ28HWK) and two
+# boards rotted through to the rock. Beside it, flat in the ravine's floor until the deck lands and then risen
+# (user_rest over the floor's -128): two parapets lying off to the sides (their boarding up), three trestle posts
+# snapped and standing (AJ28APT THEN, AJ28APN NOW), one lying aslant. All clear of the tests' walks (map28hilltest.zs
+# MODE 7: the company's places, the banks' runs at x 76 and 300, the run across at y 2496; map28test.zs MODE 3's walk
+# along y 2490..2496); (160, 2496) and the parapets at y 2496 come to rest at -120 as before.
+WRECK_LENGTHS = [(2400, 2436, 10), (2456, 2536, 0), (2556, 2592, -5)]   # (y from, y to, user_rest): -110, -120, -125
+WRECK_GAPS = [(2436, 2456), (2536, 2556)]                               # down to the floor (-128)
+WRECK_JOISTS = [(124, 132), (188, 196)]                                 # snapped across each gap: -123
+WRECK_SCORCH = [(104, 2456, 140, 2480), (184, 2404, 216, 2424)]         # THEN where the charges at (100, 2464) and
+                                                                        # (220, 2408) sat
+WRECK_ROTTED = [(120, 2500, 128, 2528), (192, 2562, 200, 2588)]         # NOW: two boards rotted through
+SPLINTER = {THEN: "AJ28ASP", NOW: "AJ28ASQ"}
+POST_SIDE = {THEN: "AJ28APT", NOW: "AJ28APN"}
+POST_TOP = {THEN: "AJ28ARF", NOW: WRECK_FLAT}
+# beside it: (shape, user_rest, what): a parapet lying (8 high), a post standing (snapped), a post lying aslant
+WRECK_WEST = [((56, 2528, 80, 2588), 0, "rail"), ((84, 2572, 92, 2580), 44, "post")]
+WRECK_EAST = [((236, 2404, 260, 2468), 0, "rail"), ((228, 2524, 236, 2532), 48, "post"), ((228, 2580, 236, 2588), 36, "post"),
+              ([(252, 2540), (258, 2534), (306, 2580), (300, 2586)], 4, "post")]
+WRECK_OFF = -8                                                          # the gaps and the rotted boards: on the floor
+
+
+def _rest(rest, wreck=None):
+    r = dict(user_rest=rest) if rest else {}
+    return dict(r, user_wreck=wreck) if wreck else r
+
+
+def deck_pieces(when):
+    """The deck's features for ajarmap.shaped in DECK_BOX: standing as before (the deck at 0, the parapets at 40, their
+    outer faces the trestle); its pieces' rests and their looks once down."""
+    then = when == THEN
+    down = None if then else WRECK_FLAT
+    feats = []
+
+    def span(y1, y2, **k):
+        rest, wreck = k.pop("rest", 0), k.pop("wreck", None)
+        feats.append(((104, y1, 216, y2), dict(raw=_rest(rest, wreck), side=k.get("side", SPLINTER[when]))))
+        for x1, x2 in ((96, 104), (216, 224)):
+            feats.append(((x1, y1, x2, y2), dict(floor=40, side=TRESTLE[when], raw=_rest(rest, wreck))))
+
+    for y1, y2, rest in WRECK_LENGTHS:
+        span(y1, y2, rest=rest, wreck=down)
+    for y1, y2 in WRECK_GAPS:
+        span(y1, y2, rest=WRECK_OFF, wreck=H7.ROCKF)
+        for x1, x2 in WRECK_JOISTS:
+            feats.append(((x1, y1, x2, y2), dict(raw=_rest(-3, down or DECK_FLAT[when]), side=SPLINTER[when])))
+    for r in (WRECK_SCORCH if then else WRECK_ROTTED):
+        rest = [v for a, b, v in WRECK_LENGTHS if a <= r[1] and r[3] <= b][0]
+        feats.append((r, dict(raw=_rest(rest, "AJ28ASC") if then else _rest(WRECK_OFF, H7.ROCKF),
+                              side=SPLINTER[when])))
+    return feats
+
+
+def wreck_beside(when, west):
+    """The wreck's pieces beside the deck, features for the ravine's fit: flat in its floor until the deck lands."""
+    tag, flat = DECK[when], DECK_FLAT[when] if when == THEN else WRECK_FLAT
+    out = []
+    for shape, rest, what in (WRECK_WEST if west else WRECK_EAST):
+        top, side = (flat, TRESTLE[when]) if what == "rail" else (POST_TOP[when], POST_SIDE[when])
+        out.append((shape, dict(id=tag, side=side, raw=_rest(rest, top))))   # (rest over -120)
+    return out
+
+
+# NOW the east steps a worn path up the rock (the dressing, 2026-12-11; Vadim: "stacked blocks"): the same eight rises of
+# 16 eastward as EAST_STEPS, each step's edges ragged (points every 24 at most, x or y off by up to 6), the treads earth
+# worn into the grass (AJ28AEP), worn rock (AJ28ARK, no courses) on the risers; north of them the ravine's floor and
+# boulders lying at the path's side (bodies: BOULDERS, the same rock all over), weeds round their feet (AJ28AWR). Laid by hand in STEPS_BOX
+# (east_steps_now()): the ravine's floor there is a hole in its fit. The way up as wide as before or wider (64 at
+# least: each tread from the bank's wall at y 2400 to its north edge, never south of EAST_STEPS's)
+STEPS_BOX = (512, 2400, 800, 2520)
+STEP_YS = (2400, 2424, 2448, 2464, 2472, 2480, 2488, 2496, 2504, 2512, 2520)     # the risers' points (along y)
+_JAG = (0, 4, -3, 5, -5, 2, -2, 6, -4, 3, -6, 1)
+STEP_PATH, STEP_WEEDS, BOULDER_TOP, STEP_ROCK = "AJ28AEP", "AJ28AWR", "AJ28ARK", "AJ28ARK"
+BOULDERS = [([(604, 2530), (628, 2524), (642, 2540), (636, 2560), (612, 2564), (598, 2548)], 28),
+            ([(694, 2536), (722, 2526), (748, 2534), (754, 2562), (730, 2580), (700, 2572), (688, 2554)], 44),
+            ([(770, 2522), (800, 2522), (800, 2566), (782, 2562), (768, 2542)], 24),
+            ([(530, 2552), (552, 2546), (560, 2566), (540, 2576), (526, 2566)], 18)]
+
+
+def weeds(poly):
+    """The weeds round a boulder's foot: its outline 1.4 times as wide about its middle, kept north of STEPS_BOX and
+    inside the ravine."""
+    cx, cy = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
+    return [(min(800, round(cx + (x - cx) * 1.4)), min(2592, max(STEPS_BOX[3], round(cy + (y - cy) * 1.4))))
+            for x, y in poly]
+
+
+def east_steps_now(tmp, rav):
+    """NOW's east steps in STEPS_BOX: the risers B0..B8 (B8 the east wall, straight), each a ragged line north along
+    STEP_YS; step k between B(k) and B(k+1), south of its ragged north edge, from its y2 (EAST_STEPS's) on B(k) to a
+    point on B(k+1) no further south, by two points between (nominally 12 and 22 into the column: B's points stray 6
+    at most); north of it the ravine's floor. West of B0 the floor to the box's edge."""
+    x0, y0, x1, y1 = STEPS_BOX
+    jag = iter(_JAG * 20)
+    B = [[(544 + 32 * k + (0 if k == 8 else next(jag)), y) for y in STEP_YS] for k in range(9)]
+    floor = dict(rav)
+    tmp.sector([(x0, y0)] + B[0] + [(x0, y1)], **floor)
+    for k, (r, f) in enumerate(EAST_STEPS):
+        y2 = r[3]
+        jw = STEP_YS.index(y2)                                   # its north edge: from y2 on B(k)
+        je = jw + (k % 3 != 2)                                   # ... to y2 or the next point on B(k + 1)
+        ya, yb = B[k][jw][1], B[k + 1][je][1]
+        x = 544 + 32 * k
+        mid = [(x + 12, max(y2, round(ya + (yb - ya) * 0.4) + (5 if k % 2 else -3))),
+               (x + 22, max(y2, round(ya + (yb - ya) * 0.7) + (-4 if k % 2 else 6)))]
+        north = [B[k][jw]] + mid + [B[k + 1][je]]
+        tmp.sector(B[k][:jw + 1] + mid + B[k + 1][je::-1], **dict(rav, floor=f, ftex=STEP_PATH, side=STEP_ROCK))
+        tmp.sector(north + B[k + 1][je + 1:] + B[k][jw + 1:][::-1], **floor)
+
+
+# THEN the ravine's two walls (the dressing, 2026-12-11; Vadim: the far wall near black from the south bank): a strip of
+# the floor along each bank lit in soft steps (dress28.glow: the brightest of it and a lamp's pool), so that the banks'
+# faces (the lines' lowers, lit by the ravine's side) read from the other bank; and a lamp by the path at the longest
+# dark stretch (LAMPS_THEN's last, the ravine's west half by the far bank)
+BANK_GLOW = [(16, 172), (40, 160), (64, 148), (88, 136)]   # (out from the bank's face, light): the ravine's base is
+                                                            # 124 (at 144 by the walls they were still black in a view)
+
+
+def banks_glow(when):
+    if when != THEN:
+        return []
+    x1, y1, x2, y2 = RAVINE
+    feats = []
+    for d, light in reversed(BANK_GLOW):
+        feats += dress28.glow(None, [((x1, y2 - d, x2, y2), light), ((x1, y1, x2, y1 + d), light)])
+    return feats
+
+
 def piece(when):
     """The hill at one time, at NOW's coordinates, in a map of its own."""
     then = when == THEN
@@ -400,24 +540,31 @@ def piece(when):
         steps = [(r, dict(floor=f, ftex=H7.PAVE, side=H7.STONE)) for r, f in WEST_STEPS]
         # (no SHELF, MAP07's sky down to 48 along the bank's foot: the bank's top is open ground under the sky at 512,
         # far_bank(); the porch's roof is a 3D floor, PORCH_SLAB, as the cave's and the door's leaf: slabs())
-        H7.fit((-992, 2400, 96, 2592), steps + [(CAVE_PORCH, dict(id=PORCH_SLAB[when]))], above="AJ7XR",
-               **rav)
+        first = len(tmp.sectors)
+        H7.fit((-992, 2400, 96, 2592), steps + [(CAVE_PORCH, dict(id=PORCH_SLAB[when]))] + banks_glow(when)
+               + wreck_beside(when, west=True), above="AJ7XR", **rav)
         east = [(POOL, dict(ftex="AJWATER"))]
         if then:
             east += [(STREAM, dict(floor=STREAM_F, ftex="AJWATER", id=STREAM_TAG))]
-        else:
-            east += [(r, dict(floor=f, ftex=H7.ROCKF, side="AJ7XR")) for r, f in EAST_STEPS]
-        H7.fit((224, 2400, 800, 2592), east, above="AJ7XR", **rav)
+        else:                                                          # NOW: the worn path up (east_steps_now())
+            east += [(weeds(poly), dict(ftex=STEP_WEEDS)) for poly, _ in BOULDERS]
+            east += [(poly, dict(floor=PIT + h, ftex=BOULDER_TOP, side=STEP_ROCK)) for poly, h in BOULDERS]
+            east.append((STEPS_BOX, dict(d_hole=1)))
+        H7.fit((224, 2400, 800, 2592), east + banks_glow(when) + wreck_beside(when, west=False), above="AJ7XR",
+               **rav)
+        dress28.lit(tmp, first)
+        if not then:
+            for i in range(len(tmp.sectors) - 1, first - 1, -1):
+                if tmp.sectors[i].get("d_hole"):
+                    del tmp.sectors[i], tmp.polys[i]
+            east_steps_now(tmp, rav)
         for (y1, y2), tex in PORTAL.items() if then else ():       # the portal's jambs (and MAP07's rock over them)
             tmp.line((800, y1), (800, y2), mid=tex, exact=True)
         # the deck (the night lab's, turned): planks, parapets; NightDeck moves them
+        # (the dressing, 2026-12-11: in pieces that come to rest at heights of their own, deck_pieces())
         tag = DECK[when]
-        d = dict(ctex="F_SKY1", ceil=512, id=tag, raw=dict(user_wreck=WRECK_FLAT) if not then else {},
-                 light=L["ravine"] + (32 if then else 16))
-        tmp.sector(rect(104, 2400, 216, 2592), floor=0, ftex=DECK_FLAT[when], wall=RAIL_WALL[when], **d)
-        for x1, x2 in ((96, 104), (216, 224)):
-            tmp.sector(rect(x1, 2400, x2, 2592), floor=40, ftex=DECK_FLAT[when], wall=RAIL_WALL[when],
-                       side=TRESTLE[when], **d)
+        d = dict(ctex="F_SKY1", ceil=512, id=tag, light=L["ravine"] + (32 if then else 16))
+        ajarmap.shaped(tmp, DECK_BOX, deck_pieces(when), floor=0, ftex=DECK_FLAT[when], wall=RAIL_WALL[when], **d)
         # the cave: its door (a bolt of both times, Map28Bolt), the two rooms; THEN the porters' store. Over all of
         # them the bank's top is open ground under the sky (far_bank()): the door's sector and the cave's are open to
         # the sky at 512 and roofed by 3D floors (slabs()): the leaf (LEAF, its control sector moved by the bolt), the

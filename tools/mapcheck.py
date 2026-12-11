@@ -57,13 +57,13 @@ MONSTERS = {3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3006, 3005, 67, 68, 71, 6
 # things that are not solid and stand against a wall on purpose: the wind and
 # begin-anew plates, the press's switch, the lamps, the figures in a glass
 # case, MAP16's weighbridge dial, MAP33's plates that wind (third.zs),
-# the kennel lab's scales (kennel.zs: their readout on the wall), MAP23's decor (dogs.zs: bowls, buckets, stores), MAP22's (town.zs; its fitters' stand),
+# the kennel lab's scales (kennel.zs: their readout on the wall), MAP23's decor (dogs.zs: bowls, buckets, stores), MAP22's (town.zs),
 # a long cause's target (then.zs: 12 off its wall, radius 10, shot, never walked into), MAP24's decor (hanging.zs),
 # MAP25's (decor25.zs), MAP33's detail (decor33.zs), MAP25's AFTER look (after25look.zs: wall sprites, markers),
 # the rig's crew boards and plates (rig.zs: wall sprites), MAP29's (map29.zs: unseen voices, the stop's post, the works order,
 # the fitters' notices on the rails and the lantern's lintel, the porch's board)
 ON_WALL = {20043, 20045, 20047, 20048, 20051, 20052, 20053, 20071, 20165, 20171, 20193, 20199, 20202, 20203,
-           20182, 20210, 20211, 20212, 20220, 20221, 20222, 20223, 20233, 20234, 20235, 20252, 20404, 20450, 20451,
+           20182, 20210, 20211, 20212, 20220, 20221, 20222, 20223, 20233, 20234, 20235, 20252, 20450, 20451,
            20422, 20460, 20461, 20463,
            20572, 20574, 20575, 20576, 20577}  # (the end room lab: a latch in its plate, the door D's thing before it, the
                                         # lamps, the painted letters)

@@ -140,7 +140,7 @@ class Map28DressTest : EventHandler
 		}
 		if (Slot()) View(mo, "4 NOW the east steps from the ravine's floor (MODE 8's view)", (470, 2585), 318, -6);
 		if (Slot()) View(mo, "4 NOW the east steps from the floor by the pool", (380, 2540), 340, 0);
-		if (Slot()) View(mo, "4 NOW the east steps from the hillside above, down them", (720, 2330), 250, 25);
+		if (Slot()) View(mo, "4 NOW the east steps from the hillside above, down them", (600, 2370), 45, 35);
 		if (Slot()) View(mo, "4 NOW the east steps from a slant of 40 degrees", (500, 2560), 320, 4);
 		if (Slot()) View(mo, "3 the wreck THEN from the hillside (MODE 8's view)", (160, 2380 + OFF), 90, 30);
 		if (Slot()) View(mo, "3 the wreck NOW from the hillside", (160, 2380), 90, 30);
@@ -148,10 +148,10 @@ class Map28DressTest : EventHandler
 		if (Slot()) View(mo, "3 the wreck NOW from the ravine's west half", (-60, 2500), 0, 8);
 		if (Slot()) View(mo, "3 the wreck THEN from the ravine's east half", (330, 2440 + OFF), 165, 12);
 		if (Slot()) View(mo, "3 the wreck NOW from the ravine's east half", (330, 2440), 165, 12);
-		if (Slot()) View(mo, "3 the wreck THEN from the knoll, a slant of 40 degrees", (300, 2640 + OFF), 220, 30);
-		if (Slot()) View(mo, "3 the wreck NOW from the knoll, a slant of 40 degrees", (300, 2640), 220, 30);
-		if (Slot()) View(mo, "3 the wreck THEN close from the porch's corner: the south end, the scorch", (60, 2380 + OFF), 50, 35);
-		if (Slot()) View(mo, "3 the wreck NOW close from the porch's corner", (60, 2380), 50, 35);
+		if (Slot()) View(mo, "3 the wreck THEN from the knoll, a slant of 40 degrees", (240, 2606 + OFF), 225, 35);
+		if (Slot()) View(mo, "3 the wreck NOW from the knoll, a slant of 40 degrees", (240, 2606), 225, 35);
+		if (Slot()) View(mo, "3 the wreck THEN close, from the hillside over its south end: the scorch", (150, 2386 + OFF), 85, 50);
+		if (Slot()) View(mo, "3 the wreck NOW close, from the hillside over its south end", (150, 2386), 85, 50);
 		if (Slot()) View(mo, "2 THEN the far wall from the south bank by the wreck, after the blast", (40, 2380 + OFF), 80, 12);
 		// --- 5: the back lane THEN ----------------------------------------------------------------------------------
 		if (Slot()) View(mo, "5 THEN the back lane from the drop's landing, east (MODE 11's view)", (1470, 3520 + OFF), 0, 0);
@@ -162,7 +162,7 @@ class Map28DressTest : EventHandler
 		if (Slot()) View(mo, "5 THEN the back lane from its east end, south-west", (2180, 3560 + OFF), 200, 0);
 		// --- 6: the yard's stand THEN, empty, then with the clocked door -------------------------------------------------
 		if (Slot()) View(mo, "6 THEN the yard's stand, empty (MODE 11's view)", (2260, 2688 + OFF), 0, 0);
-		if (Slot()) View(mo, "6 THEN the yard's stand, empty, from a slant of 40 degrees (off bus B's roof)", (2350, 2620 + OFF), 50, 25);
+		if (Slot()) View(mo, "6 THEN the yard's stand, empty, from a slant of 40 degrees", (2330, 2668 + OFF), 40, 6);
 		if (Slot())
 		{
 			if (stand13 && stand13.door) { h.carried = null; nh.UseStand(stand13, mo); }
@@ -170,7 +170,7 @@ class Map28DressTest : EventHandler
 			h.carried = null;
 			View(mo, "6 THEN the yard's stand with the clocked door on it", (2290, 2688 + OFF), 0, 0);
 		}
-		if (Slot()) View(mo, "6 THEN the yard's stand with the door, from a slant of 40 degrees (off bus B's roof)", (2350, 2620 + OFF), 50, 25);
+		if (Slot()) View(mo, "6 THEN the yard's stand with the door, from a slant of 40 degrees", (2330, 2668 + OFF), 40, 6);
 		if (Slot()) View(mo, "6 THEN the yard's stand with the door, from the pocket's east end", (2600, 2690 + OFF), 165, 4);
 		if (Slot()) Done();
 	}
@@ -181,7 +181,7 @@ class Map28DressTest : EventHandler
 		if (At()) View(mo, "6 MAP22 THEN the fitters' stand from the west, along the wall", (104, OFF22 + 950), 8, -4);
 		if (Slot()) View(mo, "6 MAP22 THEN the fitters' stand from inside the pocket", (150, OFF22 + 940), 22, -8);
 		if (Slot()) View(mo, "6 MAP22 THEN the fitters' stand from the front, off the bus's roof", (256, OFF22 + 922), 90, 50);
-		if (Slot()) View(mo, "6 MAP22 THEN the fitters' stand from a slant of 40 degrees, off the bus's roof", (190, OFF22 + 900), 45, 35);
+		if (Slot()) View(mo, "6 MAP22 THEN the fitters' stand from a slant of 40 degrees", (150, OFF22 + 936), 35, 6);
 		if (Slot()) View(mo, "6 MAP22 THEN the fitters' stand from the pocket's east end, back west", (330, OFF22 + 945), 160, 0);
 		if (Slot()) Done();
 	}

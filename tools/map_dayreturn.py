@@ -73,6 +73,7 @@ import math
 import ajarmap
 import ajarthen
 import budget
+import dress28
 import map_hinges10 as ten
 import map_hinges2
 import map_hinges3
@@ -397,7 +398,9 @@ over(St, (NX + 320, NY + 96), (NX + 320, NY + 160), "AJXW2")
 # =================================================================================================================
 FITTERS = (320, 944, 512, 992)          # THEN: the fitters' bench along the north wall, east of the clocked door
 PLATE4 = ((192, 992), (320, 992))       # ... the fitters' tag over the clocked door: FOUND IN THE YARD. NOT OURS.
-STAND22, STAND22_T = ((256, 972), 200, 312), 20404     # THEN: the stand under it (the rail; its ends' x), Map22Stand
+STAND22 = ((200, 972), (312, 972))      # THEN: the door rest under it, its rail's line (MAP28's yard rest's: dress28.rest)
+STAND22_TAGS = (2296, 2297)             # ... its 3D floors, the rail's and the stretchers'
+STAND22_CONTROLS = None                 # ... their control sectors (set below: east of everything)
 CACHE = (-496, 992, -400, 1056)         # NOW: the cache in the far corner (MAP10's key 2), a secret
 for c in t.copies:
     S = AT_[c.when]
@@ -407,6 +410,10 @@ for c in t.copies:
              ((-64, 192 + DY, 64, 256 + DY), dict(low(D), lift=D + 128 - 512))]       # over YELLOW's far side
     if c.then:
         feats.append((FITTERS, dict(ftex="AJWOOD", side="AJWOOD", floor=D + 40)))
+        # the fitters' door rest under the tag, where MAP28 leaves the clocked door the night before: MAP28's yard rest
+        # as a body (dress28.rest_features; the dressing, 2026-12-11: until then three wall sprites, town.zs
+        # Map22Stand), its rail 2 behind the door that leans on it, to the wall
+        feats += dress28.rest_features(*STAND22, 992 - STAND22[0][1], D, STAND22_TAGS)
     ajarmap.fitted(S, (-512, 192 + DY, 512, 640 + DY), feats, floor=D, light=DAY if c.then else NIGHT,
                    ftex="AJQOC" if ten.LOOK else "AJSTEEL", **OPEN)
     # the gate: out to the lane behind the bus, a step down, and never in. NOW its sill is 8 higher, 56 over the
@@ -420,12 +427,6 @@ for c in t.copies:
     if c.then:
         S.cut(*PLATE4)
         S.line(*PLATE4, mid="AJ22P4", dontpegbottom=True, exact=True)
-        # the fitters' stand under the tag, where MAP28 leaves the clocked door the night before (map_return_depot's
-        # stand, NightStand's rail and trestles): decor only (town.zs Map22Stand: wall sprites, not solid), its rail 6
-        # behind the door that leans on it, 20 out from the wall, its trestles' sides at its ends
-        S.thing(*STAND22[0], STAND22_T, angle=90)
-        for x in STAND22[1:]:
-            S.thing(x, 982, STAND22_T, angle=0, args=(1, 0, 0, 0, 0))
         things(S, TECHLAMP, (472, 968))
     else:
         S.sector(rect(*CACHE), floor=D, ceil=D + 112, light=120, wall=BRICK, ftex="AJQOC" if ten.LOOK else "AJSTEEL",
@@ -1206,6 +1207,11 @@ if (os.environ.get("AJAR_TOWN") or TOWN_DEFAULT).strip() != "0":
 # not solid, no tid, nothing stops at it. Only with MAP10's look, whose picture it is.
 if ten.LOOK:
     m.thing(*ten.STAND_AT, ten.STAND_T, angle=0, args=(4,))
+
+# the fitters' door rest's two 3D floors (THEN, under the tag; dress28.rest_controls): their control sectors east of
+# everything
+STAND22_CONTROLS = (max(p[0] for poly in m.polys for p in poly) + 256, OFF[1])
+dress28.rest_controls(m, STAND22_CONTROLS, STAND22_TAGS, DAY, D)
 
 if __name__ == "__main__":
     import sys

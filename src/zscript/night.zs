@@ -144,6 +144,9 @@ class NightFelled : AjarThenCause
 	}
 }
 
+// A deck: every sector of tag args[1] falls to args[3] - args[2] when its cause is set. A sector's user_rest (an int,
+// default 0) moves its own rest by that much (MAP28's wreck, 2026-12-11: its lengths at different heights; pieces lying
+// flat on the ravine's floor rise to theirs when the deck lands); its user_wreck is the flat it shows once down.
 class NightDeck : Actor
 {
 	int stage;                 // 0 standing, 1 falling, 2 down
@@ -648,11 +651,11 @@ class AjarNight : EventHandler
 		for (int n = 0; n < k.secs.Size(); n++)
 		{
 			Sector s = level.sectors[k.secs[n]];
-			double now = s.floorplane.ZAtPoint(s.centerspot);
-			if (now <= rest + 0.001) continue;
-			double go = min(step, now - rest);
+			double now = s.floorplane.ZAtPoint(s.centerspot), r = rest + s.GetUDMFInt('user_rest');
+			if (now <= r + 0.001) continue;
+			double go = min(step, now - r);
 			s.MoveFloor(go + 0.001, s.floorplane.PointToDist(s.centerspot, now - go), -1, -1, false);
-			if (now - go > rest + 0.001) all = false;
+			if (now - go > r + 0.001) all = false;
 		}
 		if (all) Land(k);
 	}
@@ -666,7 +669,7 @@ class AjarNight : EventHandler
 		for (int n = 0; n < k.secs.Size(); n++)          // exactly where it comes to rest
 		{
 			Sector s = level.sectors[k.secs[n]];
-			double want = rest, now = s.floorplane.ZAtPoint(s.centerspot);
+			double want = rest + s.GetUDMFInt('user_rest'), now = s.floorplane.ZAtPoint(s.centerspot);
 			if (abs(want - now) > 0.01) s.MoveFloor(abs(want - now) + 1, s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
 			string wreck = s.GetUDMFString('user_wreck');
 			if (wreck != "") s.SetTexture(Sector.floor, TexMan.CheckForTexture(wreck, TexMan.Type_Any));
