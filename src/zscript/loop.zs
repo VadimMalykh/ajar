@@ -11,12 +11,14 @@
 //     capsule's door, the time door (OpenTimeDoor); no monster passes it (blockmonsters on its line).
 //  3. In the capsule (Arrive): RED leaves his hands (the take sound) and leans in the watched cell; RED's far side is
 //     MAP01's hall's west wall (201, far_id(RED)) from now on. After a second a figure in the marine's own sprites
-//     stands on the watched cell's start spot facing north, walks to RED, takes it (the real RED, by script; carried,
-//     a door's picture on its back as a thief's), hangs it in WATCH_FRAME (it opens onto MAP01's hall), pauses, walks
+//     stands on the watched cell's start spot facing north, walks to RED, takes it (the real RED, by script; carried
+//     upright at its left side, LoopPack), hangs it in WATCH_FRAME (it opens onto MAP01's hall), pauses, walks
 //     out through it and 176 on into the hall, turns south there (towards the hall's frame, where MAP01's runner
 //     leads) and walks out of the doorway's view; only when no eye place in the capsule sees any of it, and 32 on, it
 //     is gone (SceneTick; looptest.zs proves it). Then the capsule's door opens. The capsule is as MAP31's boxes, 64
-//     over the watched cell, its glass 224 south of the cell's open south side (map_loop.py).
+//     over the watched cell, its glass 224 south of the cell's open south side (map_loop.py). While he watches his
+//     weapon is put away (lowered as the game lowers it, none drawn, nothing fired) and when the capsule's door opens,
+//     or he is out of the capsule, the same weapon comes up again (WeaponAway, WeaponBack).
 //  4. Out of it, into the night room's west end (the room 1600 long). Once he is in the room (48 past its west end) the
 //     capsule's door shuts behind him and RED is taken out of WATCH_FRAME and leant in the true cell at MAP01's
 //     RED_LEANS (GoneOut).
@@ -39,10 +41,11 @@ class LoopFigure : Actor
 	States { Spawn: PLAY A -1; Stop; }
 }
 
-// The door on the figure's back while it carries RED: as a thief's (enemies.zs AjarThiefPack).
+// RED while the figure carries it: upright at its left side, as a man carries a door under his arm; a flat panel along
+// its way, drawn as a leaning door is (AjarDoor: +WALLSPRITE, AJD1), a little smaller, its foot a little off the floor.
 class LoopPack : Actor
 {
-	Default { +NOINTERACTION +NOBLOCKMAP Scale 0.72; }
+	Default { +NOINTERACTION +NOBLOCKMAP +WALLSPRITE Scale 0.68; }
 	States { Spawn: AJD1 A -1; Stop; }
 }
 
@@ -74,6 +77,7 @@ class AjarLoop : EventHandler
 	const RESCUE_HEALTH = 50;
 	const STAND_TICS = 35;
 	const SPEED = 4.0;              // the figure's walk, a tic
+	const PACK_SIDE = 14;           // RED carried this far to its left
 	const STRAIGHT = 234;           // walked from the frame before it turns: 176 into MAP01's hall
 	const TURN = 15.0;              // its turn to the south, a tic
 	const WALK_GONE = 368;          // walked when it is gone: out of every eye's view at 336 (looptest.zs), and 32 on
@@ -107,6 +111,9 @@ class AjarLoop : EventHandler
 	int capsuleOpenAt, outAt, hungAt, endAt, endT;
 	string caption;
 	bool hold;                      // the scene held where it is (looptest.zs's pictures only)
+	Weapon putAway;                 // his weapon, put away while he watches (Arrive), brought up again after
+	bool weaponDown;
+	int weaponDownAt, weaponBackAt;
 	bool southShut;                 // CELL_SOUTH a wall to everything (he is clear of it)
 	int southShutAt;
 
@@ -151,6 +158,12 @@ class AjarLoop : EventHandler
 			if (!of.door && !timeDoor) OpenTimeDoor();
 			else if (of.door && timeDoor) { timeDoor = false; Monsters(OLD_FRAME, false); }
 			if (InCapsule(mo.pos.xy)) Arrive(mo);
+		}
+		if (weaponDown)
+		{
+			// down while he watches; up again once the capsule's door is open or he is out of the capsule (a test's pose)
+			if (phase == CAPSULE && !capsuleOpen && InCapsule(mo.pos.xy) && mo.health > 0) KeepDown(mo);
+			else WeaponBack(mo);
 		}
 		if (phase == CAPSULE)
 		{
@@ -281,6 +294,7 @@ class AjarLoop : EventHandler
 	{
 		phase = CAPSULE;
 		arrivedAt = level.maptime;
+		WeaponAway(mo);
 		mo.bBuddha = false;
 		// the time door shuts behind him: what is in the old cell stays there
 		if (timeDoor) { h.Link(OLD_FRAME, 0, "AJFRAME"); Monsters(OLD_FRAME, false); timeDoor = false; }
@@ -294,6 +308,36 @@ class AjarLoop : EventHandler
 		step = 0;
 		stepT = 0;
 		stepAt.Clear();
+	}
+
+	// --- his weapon while he watches: the engine's own switch to no weapon (PendingWeapon null: the weapon lowers, and
+	// BringUpWeapon then has none to raise), and back (BringUpWeapon with the one he had)
+	void WeaponAway(PlayerPawn mo)
+	{
+		if (!weaponDown)
+		{
+			let p = mo.player;
+			putAway = (p.PendingWeapon && p.PendingWeapon != WP_NOCHANGE) ? p.PendingWeapon : p.ReadyWeapon;
+			weaponDown = true;
+			weaponDownAt = level.maptime;
+		}
+		KeepDown(mo);
+	}
+
+	void KeepDown(PlayerPawn mo)
+	{
+		let p = mo.player;
+		if (p.ReadyWeapon || (p.PendingWeapon && p.PendingWeapon != WP_NOCHANGE)) p.PendingWeapon = null;     // a weapon key pressed: down again
+	}
+
+	void WeaponBack(PlayerPawn mo)
+	{
+		let p = mo.player;
+		weaponDown = false;
+		weaponBackAt = level.maptime;
+		if (!putAway || putAway.Owner != mo) return;
+		p.PendingWeapon = putAway;
+		if (!p.ReadyWeapon) mo.BringUpWeapon();
 	}
 
 	void Lean(Vector2 p)
@@ -359,7 +403,8 @@ class AjarLoop : EventHandler
 			if (pack)
 			{
 				pack.bInvisible = !packOn;
-				pack.SetOrigin((fig.pos.xy - Actor.AngleToVector(fig.angle, 7), fig.pos.z + 6), true);
+				pack.SetOrigin((fig.pos.xy + Actor.AngleToVector(fig.angle + 90, PACK_SIDE), fig.pos.z + 3), true);
+				pack.angle = fig.angle + 90;      // the panel along its way
 			}
 		}
 	}

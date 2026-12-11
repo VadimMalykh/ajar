@@ -9,7 +9,9 @@
 //      (a grid every 16 over its floor, eye 41 over it) sees any of its box (four corners at its feet, middle and head):
 //      by the engine (a sight line traced from each eye through the glass and the portal, LineTrace) and by geometry
 //      (the glass and the doorway, unfolded through the portal: the worst margin printed); it was unseen for its last
-//      32 of walk, and seen in the hall before it turned (the proof can see).
+//      32 of walk, and seen in the hall before it turned (the proof can see). His weapon: down within a second of
+//      his coming into the capsule, nothing fired by ten tics of attack, the same weapon up within a second of the
+//      capsule's door opening. RED carried at the figure's left side (LoopPack, a flat panel along its way).
 //   2  killed in the old cell: the company let in, RED left hanging, his health taken down by real damage there: at 1
 //      he is in the capsule, his shape left where he fell; then on as in 1 (the scene, the night room, the true cell); in
 //      the hall a blow of 1000 leaves him at 1, back in the cell he can be hurt again and nothing happens, then on
@@ -18,7 +20,8 @@
 //      nothing stuck in a line, the ones in the opening on hall A's side, those inside still hurting him, none through
 //      the time door after him
 //   5  pictures (tools/smoke_LOOP_5.cfg: the scene from the glass at four moments; held at the tic before the figure
-//      is removed, from the glass's middle, its two ends and the capsule's back; the night room from its west end and
+//      is removed, from the glass's middle, its two ends and the capsule's back; RED carried, held mid-walk and at the
+//      frame; the night room from its west end and
 //      its middle; the mouth at several distances and angles, on its line and half a unit before; the true cell
 //      looking south and north; the last view through RED, then 0 and 96 into the hall, and 192: THE END)
 //   6  the same view as MAP01's: frame 101 hung at tic 35 as MAP01's own walk does (ajar.zs BorrowedRoomsScript), then
@@ -211,6 +214,7 @@ class LoopTest : EventHandler
 			Map01Awake(true);
 			Info(String.Format("start %s; %s; MAP01's company %d", Where(mo), DoorS(red), map01Count));
 		}
+		if (mode == 1 || mode == 2) WeaponWatch(mo);
 		if (mode == 1) TheWalk(mo);
 		else if (mode == 2) KilledInCell(mo);
 		else if (mode == 3) KilledOutside(mo);
@@ -340,6 +344,41 @@ class LoopTest : EventHandler
 		}
 	}
 
+	// his weapon (modes 1 and 2): put away in the capsule, back when its door opens
+	Weapon startWeapon;
+	int clipBefore;
+	bool wDown, wFire, wBack;
+	void WeaponWatch(PlayerPawn mo)
+	{
+		let p = mo.player;
+		if (L.phase == AjarLoop.BEFORE) { startWeapon = p.ReadyWeapon; return; }
+		let psp = p.GetPSprite(PSP_WEAPON);
+		string ws = String.Format("ready %s, pending %s, sprite at %.1f; put away %s", p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none',
+			!p.PendingWeapon ? 'none' : p.PendingWeapon == WP_NOCHANGE ? 'no change' : p.PendingWeapon.GetClassName(), psp ? psp.y : -1, L.putAway ? L.putAway.GetClassName() : 'none');
+		if (L.phase == AjarLoop.CAPSULE && !L.capsuleOpenAt)
+		{
+			if (L.scene == 35 && !wDown)
+			{
+				wDown = true;
+				Check("weaponDownInTheCapsule", startWeapon && !p.ReadyWeapon && (!psp || psp.y >= WEAPONBOTTOM) && L.putAway == startWeapon, String.Format("scene %d: %s", L.scene, ws));
+				clipBefore = mo.CountInv("Clip");
+			}
+			if (wDown && !wFire && L.scene > 35 && L.scene <= 45) { p.cmd.buttons |= BT_ATTACK; mo.FireWeapon(null); }
+			if (L.scene == 46 && wDown && !wFire)
+			{
+				wFire = true;
+				p.cmd.buttons &= ~BT_ATTACK;
+				Check("nothingFiredInTheCapsule", mo.CountInv("Clip") == clipBefore && !p.ReadyWeapon, String.Format("clips %d (were %d); %s", mo.CountInv("Clip"), clipBefore, ws));
+			}
+		}
+		if (L.capsuleOpenAt && !wBack && level.maptime >= L.capsuleOpenAt + 35)
+		{
+			wBack = true;
+			Check("weaponBackWhenTheDoorOpens", startWeapon && p.ReadyWeapon == startWeapon && psp && psp.y <= WEAPONTOP + 0.01,
+				String.Format("%d tics after it opened: %s", level.maptime - L.capsuleOpenAt, ws));
+		}
+	}
+
 	// the scene, step by step (from the tic he came into the capsule)
 	int lastStep, shutTics, openBefore;
 	void WatchScene(PlayerPawn mo)
@@ -359,7 +398,14 @@ class LoopTest : EventHandler
 		else if (L.step == 4)
 			Check("sceneFigureTakesRed", f && red.carried && red.bInvisible && !red.frame && h.carried != red && L.pack && !L.pack.bInvisible
 				&& L.pack.sprite == Actor.GetSpriteIndex("AJD1"), at);
-		else if (L.step == 6) Check("sceneFigureAtFrame", f && (f.pos.xy - AjarLoop.W(128, -1270)).Length() < 0.5 && L.pack && !L.pack.bInvisible, at);
+		else if (L.step == 6)
+		{
+			Check("sceneFigureAtFrame", f && (f.pos.xy - AjarLoop.W(128, -1270)).Length() < 0.5 && L.pack && !L.pack.bInvisible, at);
+			// RED at its left side, a panel along its way (the figure faces north here: RED to its west)
+			Vector2 side = f ? f.pos.xy + Actor.AngleToVector(f.angle + 90, AjarLoop.PACK_SIDE) : (0, 0);
+			Check("redCarriedAtItsLeftSide", f && L.pack && L.pack.bWallSprite && (L.pack.pos.xy - side).Length() < 0.5 && Facing(L.pack, f.angle + 90, 0.5)
+				&& L.pack.pos.x < f.pos.x - 10, String.Format("the panel at (%.1f,%.1f) facing %.1f, the figure %s", L.pack.pos.x, L.pack.pos.y, L.pack.angle, Where(f)));
+		}
 		else if (L.step == 7)
 			Check("sceneFigureHangsRed", red.frame == F(AjarLoop.WATCH_FRAME) && LinkedTo(AjarLoop.WATCH_FRAME, AjarLoop.RED_FAR)
 				&& LinkedTo(AjarLoop.RED_FAR, AjarLoop.WATCH_FRAME) && !red.bInvisible && L.pack && L.pack.bInvisible, at .. "; " .. LineS(AjarLoop.WATCH_FRAME));
@@ -381,6 +427,7 @@ class LoopTest : EventHandler
 			for (int i = 0; i < L.stepAt.Size(); i++) steps.AppendFormat(" %d", L.stepAt[i]);
 			Check("sceneLength", L.scene >= 280 && L.scene <= 360, String.Format("%d tics (%.1f s); steps ended at%s", L.scene, L.scene / 35., steps));
 			Check("capsuleDoorShutBefore", shutTics > 250 && !openBefore, String.Format("shut %d tics, open %d", shutTics, openBefore));
+			Check("weaponChecked", wDown && wFire, String.Format("down %d, fire %d", wDown, wFire));
 			Check("capsuleDoorOpensAfter", L.capsuleOpen && LinkedTo(AjarLoop.CAPSULE_DOOR, AjarLoop.NIGHT_WEST) && LinkedTo(AjarLoop.NIGHT_WEST, AjarLoop.CAPSULE_DOOR),
 				LineS(AjarLoop.CAPSULE_DOOR));
 			Check("sceneMap01Asleep", map01MaxAwake == 0, String.Format("woken %d of %d", map01MaxAwake, map01Count));
@@ -755,8 +802,9 @@ class LoopTest : EventHandler
 	{
 		if (t == at) { Pose(mo, x, y, ang, pitch); Info(String.Format("view at tic %d: %s; at (%.1f,%.1f) facing %.0f", at + 20, what, x, y, ang)); }
 	}
-	// held at the tic before the figure is removed (the scene stands still while the pictures of it are taken)
-	int holdAt;
+	// held at the tic before the figure is removed (the scene stands still while the pictures of it are taken); held
+	// twice while it carries RED (mid-walk to the frame, and at the frame) for a picture each
+	int holdAt, carryHold, carryHolds;
 	void Pictures(PlayerPawn mo, int t)
 	{
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
@@ -764,10 +812,20 @@ class LoopTest : EventHandler
 		double gy = AjarLoop.GI - 17;                   // at the glass
 		if (t == 5) { Pose(mo, 2128, 2680, 90); F(AjarLoop.OLD_FRAME).Activate(mo); }
 		if (t == 9) Pose(mo, 4128, gy, 90);
-		// the scene: he came at tic 10 (shots at 60, 95, 140, 215; the software renderer draws a frame every so often, so
-		// the picture is of a tic or more before)
-		if (t == 60 || t == 95 || t == 140 || t == 215)
-			Info(String.Format("shot at tic %d: scene %d, step %d, the figure %s; %s", t, L.scene, L.step, Where(L.fig), DoorS(red)));
+		// the scene: he came at tic 10 (shots at 60, 95, 166, 214, 275; the software renderer draws a frame every so
+		// often, so a moving scene's picture is of a tic or more before)
+		if (t == 60 || t == 95 || t == 275)
+			Info(String.Format("shot at tic %d: scene %d, step %d, the figure %s; %s; weapon %s", t, L.scene, L.step, Where(L.fig), DoorS(red),
+				mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'none'));
+		if (!carryHold && ((carryHolds == 0 && L.scene == 136) || (carryHolds == 1 && L.scene == 154)))
+		{
+			L.hold = true;
+			carryHold = t;
+			carryHolds++;
+			Info(String.Format("held at tic %d (shot at %d), RED carried: the figure %s; the panel at (%.1f,%.1f) facing %.1f", t, t + 20, Where(L.fig),
+				L.pack.pos.x, L.pack.pos.y, L.pack.angle));
+		}
+		if (carryHold && t == carryHold + 30) { L.hold = false; carryHold = 0; }
 		// the next step would remove it: held
 		if (!holdAt && L.fig && L.step == 8 && L.walked + AjarLoop.SPEED >= AjarLoop.WALK_GONE)
 		{
@@ -775,31 +833,31 @@ class LoopTest : EventHandler
 			holdAt = t;
 			Info(String.Format("held at tic %d, the tic before the figure is removed: %s, walked %.0f", t, Where(L.fig), L.walked));
 		}
-		if (t == 300 && !L.hold) Info("not held by tic 300");
-		View(mo, t, 310, 4128, gy, 90, "from the glass's middle, the scene held");
-		View(mo, t, 340, 4056, gy, VectorAngle(4128 - 4056, -1244 - gy), "from the glass's west end, at the doorway");
-		View(mo, t, 370, 4200, gy, VectorAngle(4128 - 4200, -1244 - gy), "from the glass's east end, at the doorway");
-		View(mo, t, 400, 4128, AjarLoop.GI - 224, 90, "from the capsule's back");
-		if (t == 425) { L.hold = false; Pose(mo, 4128, gy, 90); }
-		if (t == 470) Pose(mo, nx + 60, ny, 0);           // into the room: RED goes to the true cell
-		if (t == 471 && L.phase != AjarLoop.NIGHT) Info(String.Format("not out by tic 470: phase %d, capsule open %d", L.phase, L.capsuleOpen));
-		View(mo, t, 480, nx + 60, ny, 0, "the night room from its west end, east at the mouth");
-		View(mo, t, 510, nx + AjarLoop.NIGHT_LEN / 2, ny, 0, "from its middle");
-		View(mo, t, 540, ex + 280, ny, 0, "close");
-		View(mo, t, 570, ex + 160, ny - 56, 20, "160 from the mouth, at a slant");
-		View(mo, t, 600, ex + 336, ny, 0, "exactly on the mouth's line");
-		View(mo, t, 630, ex + 335.5, ny, 0, "half a unit before it");
-		View(mo, t, 660, ex + 336, ny - 8, 25, "on the line, at a slant");
-		View(mo, t, 690, 128, -1380, 270, "inside the true cell looking south at the wall he came through");
-		View(mo, t, 720, 128, -1420, 90, "inside the true cell looking north, as MAP01 begins");
-		if (t == 745) { red.Used(mo); F(101).Activate(mo); }
-		View(mo, t, 750, 128, -1340, 90, "the last view through RED");
-		View(mo, t, 780, 0, 320, 0, "0 into the hall");
-		View(mo, t, 810, 96, 320, 0, "96 into the hall");
-		if (t == 840) { Pose(mo, 96, 320, 0); Keys(WALKKEY); }
+		if (t == 370 && !L.hold) Info("not held by tic 370");
+		View(mo, t, 380, 4128, gy, 90, "from the glass's middle, the scene held");
+		View(mo, t, 410, 4056, gy, VectorAngle(4128 - 4056, -1244 - gy), "from the glass's west end, at the doorway");
+		View(mo, t, 440, 4200, gy, VectorAngle(4128 - 4200, -1244 - gy), "from the glass's east end, at the doorway");
+		View(mo, t, 470, 4128, AjarLoop.GI - 224, 90, "from the capsule's back");
+		if (t == 495) { L.hold = false; Pose(mo, 4128, gy, 90); }
+		if (t == 540) Pose(mo, nx + 60, ny, 0);           // into the room: RED goes to the true cell
+		if (t == 541 && L.phase != AjarLoop.NIGHT) Info(String.Format("not out by tic 540: phase %d, capsule open %d", L.phase, L.capsuleOpen));
+		View(mo, t, 550, nx + 60, ny, 0, "the night room from its west end, east at the mouth");
+		View(mo, t, 580, nx + AjarLoop.NIGHT_LEN / 2, ny, 0, "from its middle");
+		View(mo, t, 610, ex + 280, ny, 0, "close");
+		View(mo, t, 640, ex + 160, ny - 56, 20, "160 from the mouth, at a slant");
+		View(mo, t, 670, ex + 336, ny, 0, "exactly on the mouth's line");
+		View(mo, t, 700, ex + 335.5, ny, 0, "half a unit before it");
+		View(mo, t, 730, ex + 336, ny - 8, 25, "on the line, at a slant");
+		View(mo, t, 760, 128, -1380, 270, "inside the true cell looking south at the wall he came through");
+		View(mo, t, 790, 128, -1420, 90, "inside the true cell looking north, as MAP01 begins");
+		if (t == 815) { red.Used(mo); F(101).Activate(mo); }
+		View(mo, t, 820, 128, -1340, 90, "the last view through RED");
+		View(mo, t, 850, 0, 320, 0, "0 into the hall");
+		View(mo, t, 880, 96, 320, 0, "96 into the hall");
+		if (t == 910) { Pose(mo, 96, 320, 0); Keys(WALKKEY); }
 		if (L.phase == AjarLoop.ENDED && fwd) { Keys(); Info(String.Format("THE END at tic %d: %s", t, Where(mo))); }
-		if (t == 880) Info(String.Format("shot at tic 890: 192 into the hall, THE END, phase %d, %s", L.phase, Where(mo)));
-		if (t == 900) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
+		if (t == 950) Info(String.Format("shot at tic 960: 192 into the hall, THE END, phase %d, %s", L.phase, Where(mo)));
+		if (t == 970) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
 	}
 
 	// === MODE=6: the same view as MAP01's ============================================================================
