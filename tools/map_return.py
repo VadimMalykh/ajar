@@ -282,7 +282,8 @@ def hall(c):
     if c.then:
         feats += hall_glows(c)
     for x, y, _ in FITTINGS13:
-        feats.append((LB((x - 16, y - 16, x + 16, y + 16)), dict(ceil=H + 8, ctex="AJLITE" if c.then else FITTING_UNLIT)))
+        feats.append((LB((x - 16, y - 16, x + 16, y + 16)), dict(ceil=H + 8, ctex="AJLITE" if c.then else FITTING_UNLIT,
+                                                                       wall="AJTRIM")))   # (its rim: not the wall's foot)
     first = len(m.sectors)
     ajarmap.shaped(c, LB((0, 0) + SIZE), feats, floor=0, ceil=H, **base)
     for i in range(len(m.sectors) - 1, first - 1, -1):

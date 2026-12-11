@@ -151,15 +151,18 @@ def rock():
     for y in range(64):
         for x in range(64):
             f = 1.0 + sum(l(x, y) for l in ls) + r.uniform(-0.05, 0.05)
-            im.set(x, y, shade((76, 75, 74), f))
-    for _ in range(7):                                              # cracks
+            im.set(x, y, shade((70, 70, 71), f))
+    for _ in range(4):                                              # cracks: thin, wandering, fading out
         x, y = r.randrange(64), r.randrange(64)
-        dx, dy = r.choice((-1, 1)), r.choice((-1, 0, 1))
-        for k in range(r.randint(8, 22)):
-            im.set(x % 64, y % 64, (34, 34, 36))
-            im.set((x + 1) % 64, y % 64, (52, 52, 54))
-            x += dx if r.random() < 0.7 else 0
-            y += dy if r.random() < 0.6 else r.choice((-1, 1))
+        dx = r.choice((-1, 1))
+        n = r.randint(10, 26)
+        for k in range(n):
+            f = 0.62 + 0.25 * abs(k - n / 2) / (n / 2)
+            px, py = x % 64, y % 64
+            c = im.px[py * 64 + px]
+            im.set(px, py, shade((c[0], c[1], c[2]), f))
+            x += dx if r.random() < 0.75 else 0
+            y += r.choice((-1, 0, 0, 1))
     for _ in range(10):                                             # lichen
         x, y = r.randrange(64), r.randrange(64)
         for _ in range(r.randint(4, 10)):
