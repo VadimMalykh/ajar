@@ -58294,3 +58294,133 @@ the far side and its target. `frame_survey.py` and `solve.py` are unchanged.
 - The commit that adds this section.
 
 The scratch packages and shots were in the task's scratch folder and go with it.
+
+## The Flip as an ordinary door: the lab FLIP (built 2026-12-11)
+
+Designed by the session (Claude on Fable), built by a worker on Opus in branch `flip-64-lab`: the flip lab's rule
+("The flip lab (built 2026-12-06)") on an ordinary 64 wide door of Ajar's, in a lab of its own, as the trial of the
+room MAP14 is to have ("The Flip in MAP14: the room in the fitters' store"). Map FLIP ("Ajar: the Flip lab"),
+`MAP=FLIP ./run.sh`, `MAP=FLIP MODE=1..5 tools/smoke.sh <dir>`. Run headless only (docker, software GL): **not played
+by hand**, the look on the real machine (GLES) not checked.
+
+**The door.** An `AjarDoor` of kind **20** (args[1], `ajarmap.FLIP`; `AjarFlip.FLIP`), 64 wide, placed by
+`ajarmap.flip(m, YELLOW, PINK, x, y, angle=)`, its solver key `ajarmap.FLIP_KEY` (20, "the FLIP door"). Its two far
+sides are far sides of colours with no door of their own on the map (here YELLOW 204 and PINK 206). In the map
+args[0] is the first side's line and args[3] the second's; at load (`AjarFlip.LoadAll`, from
+`AjarHandler.WorldLoaded`, after the Trio's) they go into the door's own fields `flipA`, `flipB`, args[3] becomes
+0, `flipNext` 1, and the second side is walled with the Flip shut in its colour (the first is walled by WorldLoaded
+as any door's own far side).
+- **F1, the rule:** it has a next side, the first at the level's start. Every hang, plain or a swap in, opens it onto
+  the next side (args[0] that side's line, `AjarFlip.Hang`, beside `AjarHinge.FlipHang` before AjarHandler.Hang asks
+  where the door opens) and the other becomes next. Taken down, nothing changes; while it hangs, nothing changes. The
+  state is per door, in saved fields (`flipA`, `flipB`, `flipNext`, `flipSide`, `flipHangs`): a map may one day have
+  two.
+- **Its words:** taken, "The FLIP door. Hung, it opens onto YELLOW or PINK:\neach time it is hung again, onto the
+  other."; hung, "The FLIP door opens onto YELLOW.\nHung again, it will open onto PINK."; swapped in, "You swap the
+  RED door for the FLIP one.\nIt opens onto PINK; hung again, onto YELLOW."; the rest the game's own ("You unhinge
+  the FLIP door.", "You swap the FLIP door for the RED one.").
+- **Its look** (tools/gfx_hinge.py, `make_flip` with the set `FLIP64`): leaning and in the hand AJFF (YELLOW next)
+  and AJFL (PINK next), the leaf halved, YELLOW on the hinge side, PINK on the knob side, the brass pointer on the
+  half that comes next; hung AJFY (onto YELLOW) and AJFZ (onto PINK), the leaf in that colour with a tab of the other
+  and the Flip's glyph; patches AJFP9, AJFP10; the shut faces AJFS5 (YELLOW) and AJFS6 (PINK), 64 by 96 unscaled.
+  New in the drawing, by a switch only this set turns on (`edge=True`): a dark edge round the pointer and the glyph,
+  which on YELLOW were lost (white and brass on a light paint). The lab's and MAP27's pictures are byte for byte as
+  before (make_flip's output on main's gfx_hinge.py and this one: the same SHA-1). Glows as a colour door, in the
+  colour it opens onto (leaning: the next).
+- **The side it does not open onto**, and both while it hangs nowhere, is a wall showing the Flip shut in that
+  side's colour (`AjarFlip.Back`, by the side args[0] names).
+- **No way out:** it has no single home; hung in the night room's brass frame it is a door like any other there
+  (MODE 1: hung in 190, onto YELLOW, walked through to A, no way out; RED then makes it).
+- **Out of the Stray pool** (`AjarHandler.StrayPool` skips it).
+- **Refused, in its own voice** ("The FLIP door does not hang on this map."): a map with times (`AjarThen.Find()`), a
+  map with a live thief. The nailer is out of the game since 2026-11-28 (no class): nothing to refuse in the game; the
+  solver refuses it.
+- **Monsters** treat it as any hung door: its frame's line is linked onto the side it opens onto both ways, and
+  AjarSight/AjarSense read args[0] as for any door (MODE 4: the imp comes through it). No change to enemies.zs. A
+  thief is not built for (the map with a thief refuses the Flip).
+- **Not built for, by the brief:** a lodger comes out of empty frames and never takes or hangs a door, so it leaves
+  the Flip's state alone; a hung Flip shuts its frame to it as any door does. A lift: the rule counts hangs only, and
+  a frame or a far side in the car rides with it as any; the solver does not model a Flip with a lift (refused), so no
+  map puts one with a lift until it does.
+- **Code:** src/zscript/flip.zs (`AjarFlip`; `AjarFlipLook`, only to load the sprites; the fields on AjarDoor), with
+  one-line hooks in src/zscript/ajar.zs: AjarDoor.BackTex, Label, Show; AjarHandler.StrayPool, Hang, SayHung, UseFrame
+  (Refuses), TakeLeaning (First), WorldLoaded (LoadAll); the test dispatcher and the autotest's clearing of monsters
+  stand down for FLIP; the status bar's door in hand (`AjarFlip.Hand`). Shared with hinge.zs: the drawing and the
+  words; nothing of its code or state (the wide Flip, its global `flipNext`, is untouched).
+
+**The solver** (tools/solve.py, the docstring's "The Flip as an ordinary door"): a door `dict(flip=(region_a,
+region_b), lean=region)`. The state carries each Flip's next side (0 the first, 1 the second) as an eleventh element,
+**only on a level with a Flip**: every other level's states are the same ten-tuples as before (and the hand-made
+ten-tuples of fitter_solve_check.py, blank_solve_check.py, hatch_solve_check.py still serve). Each hang or swap in of
+a Flip opens it onto the next side and turns it; through it from its frame to that side's region; no home, no way out.
+Refused (ValueError): times, `old`, a lift, a thief, a nailer, the Stray pool; a Flip that is clocked, a Pair's leaf, a
+Trio's, a blank or a hatch door, or has a home; a Flip with no `lean`, or `flip` not two regions. MAP10's proof under
+the changed solver: the same 9 door actions and 616,939 states, 0 stuck (PyPy, alone: 111 s and 696 MB, main's
+solver 146 s and 803 MB).
+
+**The lab** (tools/map_flip.py; plain stock walls, STONE2):
+- **The hall** (x 0..896, y 0..512): the start, the Flip leaning west of frame 101 (north wall), frame 102 (east
+  wall), RED leaning on the south wall, a shotgun and shells. Two windows in the north wall (64 deep, sill 16, top 128,
+  a pane of glass at the far end: sight passes, nothing else) onto rooms A and B. In the south wall a door locked with
+  key 3 (`ajarmap.roomdoor`), a corridor, the night room (`ajarmap.way_home` for RED).
+- **Room A** (YELLOW's side, far side 204): no way in on foot; a lever (line 681, Door_Open on tag 68, not repeatable:
+  it stays thrown) opens the cage in B for good; one imp, all skills, asleep, facing away from the glass.
+- **Room B** (PINK's side, far side 206): no way in on foot; in its north-east corner a cage, key 3 behind brass bars
+  (AJGRIL) seen from the hall's window, its gate a steel door with no handle (`ajarmap.steel`, tag 68), as the fitters'
+  vault in map_fitter.py.
+- The sill was 32 first: it hid key 3 on the cage's floor from the hall's eye (MODE 5's view 6); 16 shows it.
+
+**The proof** (`PUZZLE`, `complete=True`; regions hall, a, b, cage, night; the lever the key letter L in "a"; the cage
+a walk from b needing L; key 3 in the cage; the locked door a walk needing "3"): **FLIP: solvable in 6 door actions,
+206 states, 0 stuck**, nothing can be lost for good; without the Flip no solution (6 states). The answer: the Flip in
+101, onto YELLOW; through to A, the lever; back, the Flip taken down and hung again, onto PINK; through to B, into the
+cage, key 3; back; RED through the locked door into the night room and into the brass frame. Whoever hangs it twice
+before the lever finds the cage shut and goes round once more (MODE 2).
+
+**The tests** (src/zscript/fliptest.zs, `FlipTest`; tools/smoke_FLIP_1..5.cfg), real USE presses and real walks
+where the player could make them:
+- MODE 1, the rule: leaning at the start, next YELLOW, both sides walls, out of the Stray pool; taken (its line, the
+  hand AJFFA0); hung in 101 onto YELLOW, through and back; taken down (nothing changes but the pointer: AJFLA0); hung
+  in 102 onto PINK (the count, not the frame); through and back three times and 100 tics: nothing changes; RED
+  swapped for it, and it for RED twice (each swap in turns it, each swap out nothing); in the brass frame no way out;
+  RED there the way out; refused while a thief lives (spawned and frozen by the test in the night room), and hung once
+  the thief is gone.
+- MODE 2, the level by the player's moves: the locked door shut without key 3; the Flip hung twice before the lever,
+  B reached, the cage shut, a USE at its gate and a walk against the bars do nothing; back, the solver's answer, the
+  lever (the gate 124 up and staying up 200 tics on, the lever AJLEVRN), key 3, the locked door open, RED in the brass
+  frame, `levelExited`.
+- MODE 3, save and load (as the flip lab's MODE 12, the same cvars): hung twice, saved, turned once more, loaded:
+  the saved state (side PINK, next YELLOW, 101 onto 206, 204 walled AJFS5, the sprite AJFZ); hung again it turns on.
+- MODE 4, the imp: not woken by his standing behind it; woken by a shot; with the Flip down, and with it onto B (525
+  tics each, he before A's window), it stays in A and the pane stops its fireballs (none past it, he not hurt; that it
+  fired at all is checked over the two stretches together: it fires through the glass by chance, and one stretch of
+  350 tics alone saw none once in three runs); with the Flip onto A, he before 101 and out of its straight sight, it
+  comes through the Flip into the hall (130 to 161 tics on).
+- MODE 5, views (16 and the automap): the hall; the Flip leaning, next YELLOW and next PINK; in the hand; hung onto
+  YELLOW and onto PINK; A and B through their panes (the shut faces AJFS5, AJFS6); the cage from the window (key 3
+  behind the bars), shut and open; the lever thrown; the night room; the locked door; the bars from inside B.
+
+**The checks** (2026-12-11, the worker; a full build into the scratch folder, `BUILD_MEM=5g`: at the default 3 GB it
+was killed at MAP10's proof, as the Trio's solver change was, since a change of solve.py proves every level again in
+the build's own process; MAP10's proof alone is no heavier under the changed solver, above):
+- **Proofs:** all 28 kept proofs' lines the same as main's (build/proofs.json against main's of 17:51), and FLIP's
+  new: "FLIP: solvable in 6 door actions, 206 states, 0 stuck", nothing can be lost for good.
+- **FLIP**, on the full package: MODE 1 37 checks, MODE 2 25 (24 and `levelExited`), MODE 3 3, MODE 5 22 (16 views
+  and the automap), none failed. MODE 4 failed once on the full package (`paneStopsFireballsFlipDown`: no fireball in
+  its 350 tics, he 280 from the glass); mended in the test (he before the window, 525 tics a stretch, the count over
+  the two, above) and run three times with fliptest.zs swapped into that package: 11 checks each, none failed (9, 10
+  and 13 fireballs, none past the pane; the imp in the hall 136, 161, 136 tics after the Flip turned onto A).
+- **Against main's package** (of 17:51; main has since moved in PLAN.md only), the same counts on both, none failed:
+  HINGE MODE 10 59, MODE 11 views (no checks), MODE 12 2; MAP27 MODE 1 86, 2 44, 3 52, 4 68, 5 15, 6 72, 7 101, 8 12;
+  TRIO MODE 1 under rule A (`EXTRA="+set ajar_trio_rule 0"`) 19; HATCH MODE 1 20; MAP01 MODE 1 10. No script error or
+  VM abort in any log.
+- **tools/pkgdiff.py**, main's package against the full one: 6141 entries identical, 4 differ, all by additions only
+  (`mapinfo.txt`: map FLIP; `textures.txt`: AJFS5, AJFS6; `zscript.zs`: two includes; `zscript/ajar.zs`: the hooks),
+  9 new (`maps/FLIP.wad`, `patches/AJFP9.png`, `AJFP10.png`, `sprites/AJFFA0.png`, `AJFLA0.png`, `AJFYA0.png`,
+  `AJFZA0.png`, `zscript/flip.zs`, `fliptest.zs`); no other map and no other picture changed. The classic package:
+  14 of 14 identical.
+- **Not tested:** a map with times and the Flip (no such map: the refusal is `AjarThen.Find()`, read, not run); a real
+  thief at work with a Flip about (the test's thief is frozen); two Flips on one map; play by hand, and the look under
+  GLES.
+- **Seen in the views and left as it is:** the cage's gate (`ajarmap.steel`, as the fitters' vault) shows its wall
+  texture again over the door's top, under a 128 ceiling: the steel door's own look wherever it stands so.

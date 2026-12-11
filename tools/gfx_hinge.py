@@ -57,6 +57,15 @@ side, the store) and PINK (its second, the south-east hall), gfx.DOOR_COLOURS' 3
   AJFS3, AJFS4, AJFO3, AJFO4, AJFQ3, AJFQ4   as AJFS1 ... AJFQ2, every one drawn 128 by 128 (XScale 0.5, YScale 0.75):
                  MAP27's far faces are hinge doorways' (map_hinge.hinge_faces), unscaled, as AJHIB7's
   no surround of their own: the store's and the hall's recesses stay as built
+The 64 Flip (the lab FLIP, 2026-12-11: PLAN.md "The Flip as an ordinary door: the lab FLIP"; flip.zs), an ordinary
+door of Ajar's, 64 wide, with two far sides, YELLOW (its first) and PINK (its second), gfx.DOOR_COLOURS' 4 and 6: the
+same drawing (make_flip, FLIP64), new only in an edge round the pointer and the glyph (the flip lab's read on ORANGE
+and TEAL; on YELLOW a white glyph and a brass pointer were lost: make_flip(edge=True)), and no ten-year-old self:
+  AJFF, AJFL A0  leaning and in the hand, YELLOW or PINK next (as AJFA, AJFB)
+  AJFY, AJFZ A0  hung, onto YELLOW or PINK (as AJFC, AJFD)
+  AJFP9, AJFP10  their patches
+  AJFS5, AJFS6   texture: as AJFS1, AJFS2, 64 by 96 unscaled (a colour door's far side's AJDRn): its far sides' faces
+  no surround of their own: its far sides are ajarmap.recess'es of YELLOW and PINK, in those colours' own
 """
 import random
 
@@ -128,6 +137,7 @@ def make(out):
     out["textures.txt"] = out["textures.txt"] + "".join(tex).encode()
     make_flip(out)                                      # the flip lab's
     make_flip(out, **FLIP27)                            # MAP27's
+    make_flip(out, **FLIP64)                            # the 64 Flip's (the lab FLIP)
     make_gate(out)
 
 
@@ -139,11 +149,22 @@ FLIP_LAB = dict(colours=FLIP, sprites=("AJFA", "AJFB", "AJFC", "AJFD", "AJFE", "
                 trims=True)
 FLIP27 = dict(colours={1: (60, 170, 80), 2: (240, 120, 180)},      # GREEN, PINK: gfx.DOOR_COLOURS 3, 6
               sprites=("AJFH", "AJFI", "AJFK", "AJFV", "AJFW", "AJFX"), patch=5, tex=(3, 4), wide=True, trims=False)
+# the Flip as an ordinary door (the lab FLIP, 2026-12-11: src/zscript/flip.zs; PLAN.md "The Flip as an ordinary door: the
+# lab FLIP"): the same drawing at 64 wide in YELLOW (its first side) and PINK (its second), gfx.DOOR_COLOURS 4 and 6;
+# no old self (a map with times does not take it), no surround (its sides are YELLOW's and PINK's own far sides, with
+# their own surrounds), the glyph edged dark (white alone does not stand out on YELLOW)
+FLIP64 = dict(colours={1: (215, 170, 40), 2: (240, 120, 180)},      # YELLOW, PINK: gfx.DOOR_COLOURS 4, 6
+              sprites=("AJFF", "AJFL", "AJFY", "AJFZ", None, None), patch=9, tex=(5, 6), wide=False, trims=False, aged=False,
+              edge=True)
 FLIP_BRASS, FLIP_INK = (232, 196, 92), (70, 50, 20)
 
 
-def flip_glyph(im, cx, cy, c):
-    """The Flip's mark: two arrows, the upper one to the right, the lower one to the left."""
+def flip_glyph(im, cx, cy, c, edge=None):
+    """The Flip's mark: two arrows, the upper one to the right, the lower one to the left. `edge`: a colour drawn
+    first one pixel round it (the 64 Flip's: white on YELLOW)."""
+    if edge:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1)):
+            flip_glyph(im, cx + dx, cy + dy, edge)
     for y, d in ((cy - 5, 1), (cy + 5, -1)):
         im.rect(cx - 9, y - 1, cx + 10, y + 2, c)
         tip = cx + 12 * d
@@ -151,8 +172,9 @@ def flip_glyph(im, cx, cy, c):
             im.rect(tip - d * k, y - k, tip - d * k + 1, y + k + 1, c)
 
 
-def flip_leaf(nxt, colours=FLIP):
-    """Leaning and in the hand: the two halves, and the brass pointer on the half that comes next (1, 2)."""
+def flip_leaf(nxt, colours=FLIP, edge=False):
+    """Leaning and in the hand: the two halves, and the brass pointer on the half that comes next (1, 2). `edge`: the
+    pointer edged dark (the 64 Flip's: brass on YELLOW)."""
     from gfx import shade
     im = Img(64, 96)
     for half, (x1, x2) in ((1, (0, 32)), (2, (32, 64))):
@@ -168,6 +190,11 @@ def flip_leaf(nxt, colours=FLIP):
     im.disc(57, 49, 3, (235, 215, 140))                 # the knob
     # the pointer: a brass arrow up the middle of the next half, from the foot panel to the head panel
     cx = 16 if nxt == 1 else 48
+    if edge:                                            # its dark edge, one pixel round it
+        im.rect(cx - 4, 22, cx + 5, 81, FLIP_INK)
+        for k in range(12):
+            im.rect(cx - 12 + k, 21 - k, cx + 13 - k, 24 - k, FLIP_INK)
+        im.disc(cx, 82, 6, FLIP_INK)
     im.rect(cx - 3, 22, cx + 4, 80, FLIP_BRASS)
     for k in range(12):
         im.rect(cx - 11 + k, 22 - k, cx + 12 - k, 23 - k, FLIP_BRASS)
@@ -177,8 +204,9 @@ def flip_leaf(nxt, colours=FLIP):
     return im
 
 
-def flip_hung(side, colours=FLIP):
-    """Hung, opening onto `side`: the leaf in its colour, a tab of the other colour, the Flip's glyph."""
+def flip_hung(side, colours=FLIP, edge=False):
+    """Hung, opening onto `side`: the leaf in its colour, a tab of the other colour, the Flip's glyph (`edge`: edged
+    dark, flip_glyph)."""
     from gfx import shade
     base, other = colours[side], colours[3 - side]
     im = Img(64, 96, base)
@@ -190,7 +218,7 @@ def flip_hung(side, colours=FLIP):
     im.disc(53, 49, 3, (235, 215, 140))
     im.rect(3, 3, 15, 17, other)                        # the tab: the other side, small, at the top of the hinge edge
     im.frame(3, 3, 15, 17, shade(other, 0.5), 1)
-    flip_glyph(im, 32, 26, (245, 245, 235))
+    flip_glyph(im, 32, 26, (245, 245, 235), shade(base, 0.4) if edge else None)
     return im
 
 
@@ -217,17 +245,19 @@ def flip_aged(im, seed):
     return im
 
 
-def make_flip(out, colours=FLIP, sprites=FLIP_LAB["sprites"], patch=1, tex=(1, 2), wide=False, trims=True):
-    """One Flip's pictures (the module's docstring): the lab's by default, MAP27's by FLIP27."""
+def make_flip(out, colours=FLIP, sprites=FLIP_LAB["sprites"], patch=1, tex=(1, 2), wide=False, trims=True, aged=True,
+              edge=False):
+    """One Flip's pictures (the module's docstring): the lab's by default, MAP27's by FLIP27, the 64 Flip's by FLIP64
+    (`aged` False: no old self, the last two `sprites` None; `edge`: the glyph edged dark)."""
     from gfx import shade
-    out[f"sprites/{sprites[0]}A0.png"] = flip_leaf(1, colours).png(grab=(32, 96))
-    out[f"sprites/{sprites[1]}A0.png"] = flip_leaf(2, colours).png(grab=(32, 96))
+    out[f"sprites/{sprites[0]}A0.png"] = flip_leaf(1, colours, edge).png(grab=(32, 96))
+    out[f"sprites/{sprites[1]}A0.png"] = flip_leaf(2, colours, edge).png(grab=(32, 96))
     num = dict(zip((1, 2), tex))
     scale = "\tXScale 0.500000\n\tYScale 0.750000\n"
     lines = ["\n// The Flip door (tools/gfx_hinge.py, make_flip): seen shut on a line, the hung leaf\n"]
     for k, (spr, side, old) in enumerate(((sprites[2], 1, False), (sprites[3], 2, False), (sprites[4], 1, True),
-                                          (sprites[5], 2, True)), patch):
-        im = flip_hung(side, colours)
+                                          (sprites[5], 2, True))[:4 if aged else 2], patch):
+        im = flip_hung(side, colours, edge)
         if old:
             im = flip_aged(im, 900 + side)
         out[f"sprites/{spr}A0.png"] = im.png(grab=(32, 96))

@@ -149,3 +149,5 @@ version "4.10"
 #include "zscript/boothtest.zs"
 #include "zscript/loop.zs"                // the loop lab (map LOOP): MAP30's end, the cell twice, the capsule, the mouth onto brick
 #include "zscript/looptest.zs"
+#include "zscript/flip.zs"                // the 64 Flip's lab (map FLIP): the Flip's rule on an ordinary 64 door
+#include "zscript/fliptest.zs"

@@ -187,6 +187,8 @@ import map_booth                                 # the control booth trial (boot
 MAPS["BOOTH"] = map_booth                       # other map's numbering moves
 import map_loop                                  # the loop lab (loop.zs, looptest.zs; MAP30's end): last, so that no other
 MAPS["LOOP"] = map_loop                         # map's numbering moves
+import map_flip                                  # the 64 Flip's lab (flip.zs, fliptest.zs): last, so that no other map's
+MAPS["FLIP"] = map_flip                         # numbering moves
 
 
 def proof(name, puzzle):
