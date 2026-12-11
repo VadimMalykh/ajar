@@ -8,6 +8,15 @@
 //    him; again: shuts the door again. 2 RELEASE: opens the booth's door, at any time.
 //  * The arch-vile's shutter (tag 23) opens when 5 or fewer of the 24 are alive; the cell's door (tag 24) when all 25
 //    are dead.
+//  * MAP11 (tools/map_institute1.py; PLAN.md, "MAP11: the control booth (built 2026-12-10)") has the trial's hall, moved
+//    by (400, 1680), and the same rules with the same tags, but: the company is the monsters that stand in the pens at
+//    the start (x -160..160, y 1680..2128) and the arch-vile the one in its closet (x 640..688, y 1776..1904: none on
+//    "Just visiting", and then its shutter never opens); tag 24 is the steel gate to the night room ("The hall is
+//    clear. The night room is open."), and USE on its faces (BoothLever 3) says "No handle. It opens when the test
+//    hall is clear." while it is shut; the glass is always on; and the door with locks 1 and 2 (tag 25, its face in
+//    the hall line 302) is held shut while he is sealed in (HALL LIVE, until RELEASE or the hall is clear): its
+//    monsters' use is taken off that face, and a raise of it still going is stopped and the door shut, so that the
+//    company stays in the hall while he cannot come out to it.
 //  * The glass (`ajar_booth_glass`, 1 the default; 0 the engine's way, for the tests): BoothGlass, an item the player
 //    is given on this map: damage to him is 0 when what did it stands across a pane from him, that is when the
 //    straight line from it to him crosses a pane (a two-sided line that blocks, blocks projectiles and blocks hitscan;
@@ -16,7 +25,8 @@
 //    not blockeverything: a blast (P_RadiusAttack asks only for sight), a melee attack (range and sight), and a
 //    missile's touch (a missile looks for bodies in its step before lines, so one at a pane's face reaches a body
 //    just behind it). The arch-vile alone is left as the engine has it (its attack and its fire's blast: the trial's
-//    sting). What comes in through the slit or bursts inside the booth has no pane between: not changed.
+//    sting). What comes in through the slit or bursts inside the booth has no pane between: not changed. On MAP11
+//    the glass is always on (`ajar_booth_glass` is the trial's switch only).
 
 class BoothLever : Actor
 {
@@ -85,7 +95,8 @@ class BoothGlass : Inventory
 	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
 	{
 		if (!passive || !owner || damage <= 0) return;
-		if (!(level.mapname ~== "BOOTH") || !CVar.GetCVar("ajar_booth_glass").GetInt()) return;
+		if (level.mapname ~== "MAP11") { }                                                  // (always on there)
+		else if (!(level.mapname ~== "BOOTH") || !CVar.GetCVar("ajar_booth_glass").GetInt()) return;
 		if (inflictor is "ArchvileFire" || (source && source is "Archvile")) return;      // the vile: the engine's
 		Actor by = inflictor && inflictor != source ? inflictor : source;
 		if (!by || by == owner) return;
@@ -112,7 +123,9 @@ class BoothRule : EventHandler
 	const BOOTH_DOOR_TAG = 21;
 	const COMPANY_TAG = 22;
 	const VILE_TAG = 23;
-	const CELL_TAG = 24;
+	const CELL_TAG = 24;         // BOOTH: RED's cell; MAP11: the gate to the night room
+	const ENTRY_TAG = 25;        // MAP11: the door with locks 1 and 2 ...
+	const ENTRY_LINE = 302;      // ... its face in the hall
 	AjarHandler h;
 	Array<Actor> company;        // the 24 in the pens
 	Actor vile;
@@ -120,22 +133,39 @@ class BoothRule : EventHandler
 	int companyAt, vileAt, cellAt;
 	int doorWant;                // 1 open, -1 shut, 0 leave it
 	int alive;                   // of the 24, this tic
+	bool sealed;                 // MAP11: HALL LIVE pulled last, not RELEASE
+	bool held, entryOrdered;     // MAP11: the door with locks 1 and 2 held shut; the shutting asked for
+	int heldAt, entryStops;      // (when it was last held; raises of it stopped)
 
-	static bool Here() { return level.mapname ~== "BOOTH"; }
+	static bool Here() { return level.mapname ~== "BOOTH" || level.mapname ~== "MAP11"; }
+	static bool Eleven() { return level.mapname ~== "MAP11"; }
 	static BoothRule Get() { return BoothRule(EventHandler.Find("BoothRule")); }
+	// MAP11: the company is what stands in the pens at the start, the arch-vile what stands in its closet
+	static bool InPens(Vector2 p) { return p.x >= -160 && p.x <= 160 && p.y >= 1680 && p.y <= 2128; }
+	static bool InCloset(Vector2 p) { return p.x >= 640 && p.x <= 688 && p.y >= 1776 && p.y <= 1904; }
+	// the test modes' clearing of the level's monsters (ajar.zs) leaves MAP11's company and arch-vile
+	static bool Kept(Actor a) { return a && level.mapname ~== "MAP11" && (InPens(a.pos.xy) || InCloset(a.pos.xy)); }
 
 	override void WorldLoaded(WorldEvent e)
 	{
-		if (!Here()) return;
+		if (!Here() || e.IsSaveGame) return;      // (a save brings its own: the fields are kept with it)
 		h = AjarHandler(EventHandler.Find("AjarHandler"));
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
 			if (!a.bIsMonster) continue;
+			if (Eleven() && !Kept(a)) continue;
 			if (a is "Archvile") vile = a;
 			else company.Push(a);
 		}
+	}
+
+	override void WorldUnloaded(WorldEvent e)
+	{
+		// the glass is this hall's: not carried on to the next level
+		let mo = players[consoleplayer].mo;
+		if (Here() && mo && !e.IsSaveGame) mo.TakeInventory("BoothGlass", 1);
 	}
 
 	Sector Door(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
@@ -153,7 +183,7 @@ class BoothRule : EventHandler
 		else doorWant = 0;
 		alive = 0;
 		for (int i = 0; i < company.Size(); i++) if (company[i] && company[i].health > 0) alive++;
-		if (companyOpen && !vileOpen && alive <= 5)
+		if (companyOpen && !vileOpen && alive <= 5 && (vile || !Eleven()))
 		{
 			vileOpen = true;
 			vileAt = level.maptime;
@@ -165,7 +195,37 @@ class BoothRule : EventHandler
 			cellOpen = true;
 			cellAt = level.maptime;
 			level.ExecuteSpecial(11 /* Door_Open */, null, null, false, CELL_TAG, 32);
+			if (Eleven() && h) h.Say("The hall is clear. The night room is open.");
 		}
+		if (Eleven()) HoldEntry();
+	}
+
+	// MAP11: the door with locks 1 and 2 shut and kept shut while he is sealed in. Its face in the hall is a plain
+	// door (Door_Raise, used by monsters too, shutting by itself 150 tics after it is up); while held, monsters cannot
+	// use it, and if it is open it is shut: a raise of it still going (his own, on his way in) is stopped first, since
+	// a moving door takes no new order, and the shutting (Door_Close) does not go up again when it meets a body: it
+	// waits on it.
+	void HoldEntry()
+	{
+		bool want = sealed && !cellOpen;
+		if (want != held)
+		{
+			held = want;
+			if (held) heldAt = level.maptime;
+			entryOrdered = false;
+			let li = level.CreateLineIdIterator(ENTRY_LINE);
+			int i;
+			while ((i = li.Next()) >= 0)
+			{
+				if (held) level.lines[i].activation &= ~SPAC_MUse;
+				else level.lines[i].activation |= SPAC_MUse;
+			}
+		}
+		if (!held) return;
+		Sector s = Door(ENTRY_TAG);
+		if (!s || Shut(ENTRY_TAG)) { entryOrdered = false; return; }
+		if (s.ceilingdata && !entryOrdered) { s.ceilingdata.Destroy(); entryStops++; }
+		if (!s.ceilingdata) entryOrdered = level.ExecuteSpecial(10 /* Door_Close */, null, null, false, ENTRY_TAG, 64) != 0;
 	}
 
 	static void Wake(Actor a, Actor him)
@@ -179,10 +239,16 @@ class BoothRule : EventHandler
 	void Lever(int kind, Actor who)
 	{
 		if (!who || !who.player) who = players[consoleplayer].mo;
+		if (kind == 3)             // MAP11: USE on the gate's face
+		{
+			if (!cellOpen && h) h.Say("No handle. It opens when the test hall is clear.");
+			return;
+		}
 		if (kind == 1)
 		{
 			doorWant = -1;
 			live = true;
+			sealed = true;
 			if (!companyOpen)
 			{
 				companyOpen = true;
@@ -195,6 +261,7 @@ class BoothRule : EventHandler
 		else if (kind == 2)
 		{
 			doorWant = 1;
+			sealed = false;
 			if (h) h.Say("The booth is open.");
 		}
 	}

@@ -20,6 +20,16 @@ in by GREEN in your hands comes out by GREEN. At the
 corridor's end a door with locks 1 and 2: the experiment hall, and beyond it
 the night room, whose brass frame takes VIOLET only.
 
+The experiment hall (since 2026-12-10) is the control booth trial's (map
+BOOTH, tools/map_booth.py) moved by (400, 1680): a booth of armoured glass
+on the machine, a firing slit across a railed track, and in the test wall two
+ORANGE leaves side by side, out of reach: his only line of fire. HALL LIVE
+seals him in and lets the company out of its pens; the gate to the night
+room opens when the whole company is dead; RELEASE opens the booth at any
+time (src/zscript/booth.zs). The ORANGE pair is never in his hands and the
+gate is a fight: the PUZZLE is as it was. PLAN.md, "MAP11: the control
+booth (built 2026-12-10)".
+
 So: GREEN to the pump room for key 2; RED to the gallery for key 1; and
 VIOLET has to come out of the archive in your hands, which the hole will
 not have. A leaf in the hall, its twin up by RED and down into the archive:
@@ -215,25 +225,138 @@ hang((192, 1664), (320, 1664), "GA")                                         # g
 ajarmap.recess(m, (-256, 1456), (-256, 1520), (-1, 0), SUMP, far_id(GREEN), 101, far_colour=GREEN, color=tint(COLD))
 squeeze((384, 1448), (384, 1496), (-1, 0), SUMP, "CO", "PU", "PUMPS", oh=96)   # its hatch: empty hands only, and a step too high from the corridor
 
-PLATFORM = box(64, "PT", "PS")
-# --- the experiment hall, behind locks 1 and 2; the night room beyond ---------------
-ajarmap.fitted(m, (-128, 1680, 624, 2320), [
-    ((184, 1936, 312, 2064), pillar("MC")),                                  # the machine
-    ((-128, 2192, 0, 2320), PLATFORM), ((496, 2192, 624, 2320), PLATFORM),
-    ((-128, 1936, -64, 2064), PLATFORM), ((560, 1936, 624, 2064), PLATFORM),
-], floor=0, ceil=TOP, light=190, color=tint(STEEL), **dress(wall="EX", ftex="FE", ctex="KE"))
-hang((-128, 1728), (-128, 1856), "CP")                                       # the desk it was run from
-hang((624, 1792), (624, 1856), "WS")
+# --- the experiment hall, behind locks 1 and 2: the control booth (2026-12-10) -------------------------------
+# The control booth trial's hall (tools/map_booth.py, map BOOTH; PLAN.md, "MAP11: the control booth (built
+# 2026-12-10)") taken over as it stands, moved by (OX, OY): BOOTH's (0, 0) is (400, 1680) here. Every measure of the
+# hall proper, the track, the booth, the slit, the rail, the machine and the pair is BOOTH's (map_booth.py's
+# constants, read from it). The institute's experiment still hangs in the test wall: two ORANGE leaves side by side,
+# out of everybody's reach (frames 121 and 122), the player's only line of fire from the booth. Around it here: the
+# way in from the corridor (the door with locks 1 and 2) in the south part's south wall; the company's pens west of
+# the south part behind a steel shutter along its whole west wall; the arch-vile's closet east of it; the night room
+# north-west, by a passage from the north part's west wall shut by a steel gate with no handle that opens when the
+# whole company is dead (src/zscript/booth.zs, BoothRule). The hall's walls are the look's 160-high hall wall (EV):
+# the trial's ceiling (160) is kept.
+import map_booth as B
+
+OX, OY = 400, 1680
+
+
+def at(x, y):
+    """BOOTH's place (x, y) here."""
+    return (x + OX, y + OY)
+
+
+HCEIL = B.CEIL                               # 160
+HDRESS = dress(wall="EV", ftex="FE", ctex="KE")
+MC = T("MC") if LOOK else "AJTRIM"          # the machine's faces (the look's machine, one face 128 wide)
+BAND = f"AJBXBS{LOOK}" if LOOK else "AJTRIM"     # the booth's steel over its glass and round the slit (gfx_booth.py)
+ENTRY_TAG = 25                              # the door with locks 1 and 2 (held shut while the booth is sealed: booth.zs)
+GATE_TAG = B.CELL_TAG                       # 24: the steel gate to the night room (the trial's cell door's work)
+GATE_TID = 6403                             # BoothLever 3 on the gate's two faces: "No handle ..."
+GATE = (2160, 2224)                         # its mouth in the north part's west wall (x 224), y
+PASSAGE = (0, 2160, 208, 2224)              # the passage west to the night room; its neck up into the room's south wall
+NECK = (0, 2224, 64, 2240)
+NIGHT = (-200, 2240)                        # the night room: x -200..120, y 2240..2496
+PENS = (-160, 1680, 160, 2128)              # the company's pens, behind the shutter x 160..176 along the south part's west wall
+CLOSET = (640, 1776, 688, 1904)             # the arch-vile's, behind its shutter x 624..640 (the trial's y; 48 deep: frame
+                                            # 108's stub is at x 704..768, y 1760..1824)
+SHUTTER_TOP = 1872                          # the pens' shutter: y 1680..1872 of the south part's west wall (booth_survey.py)
+NW, SW, STEP_Y, TRACK_Y, WALL_Y = B.NW, B.SW, B.STEP_Y, B.TRACK_Y, B.WALL_Y
+bx1, by1, bx2, by2 = B.BOOTH
+dx1, dy1, dx2, dy2 = B.DOOR
+my1 = B.MACHINE[1]
+s1, s2 = B.SLIT
+# the hall proper, round the machine and the booth (and the booth door's sector), stepped as the trial
+m.sector([at(*p) for p in ((-SW, 0), (-SW, STEP_Y), (-NW, STEP_Y), (-NW, TRACK_Y), (bx1, TRACK_Y), (bx1, dy2),
+                           (dx1, dy2), (dx1, dy1), (bx1, dy1), (bx1, my1), (bx2, my1), (bx2, TRACK_Y), (NW, TRACK_Y),
+                           (NW, STEP_Y), (SW, STEP_Y), (SW, 0))],
+         ceil=HCEIL, light=190, color=tint(STEEL), **HDRESS)
+for a, b in (((bx1, my1), (bx1, B.MACHINE[3])), ((bx1, my1), (bx2, my1)), ((bx2, my1), (bx2, B.MACHINE[3]))):
+    m.line(at(*a), at(*b), mid=MC)                                           # the machine: solid, its faces
+# the track and the test wall: the pair
+m.sector([at(*p) for p in ((-NW, TRACK_Y), (-NW, WALL_Y), (NW, WALL_Y), (NW, TRACK_Y), (s2, TRACK_Y),
+                           (s2, TRACK_Y + B.SLIT_DEEP), (s1, TRACK_Y + B.SLIT_DEEP), (s1, TRACK_Y))],
+         ceil=HCEIL, light=200, color=tint(STEEL), **HDRESS)
+for n, (a, b) in B.FRAMES.items():
+    ajarmap.recess(m, at(a, WALL_Y), at(b, WALL_Y), (0, 1), 0, n, far_id(RED))
+ajarmap.pair(m, ajarmap.ORANGE, at(-40, WALL_Y - 40) + (90, 121), at(40, WALL_Y - 40) + (90, 122))
+m.line(at(-NW, TRACK_Y), at(bx1, TRACK_Y), **B.RAIL)                         # the rail, both sides of the booth
+m.line(at(bx2, TRACK_Y), at(NW, TRACK_Y), **B.RAIL)
+# the booth: its panes, the slit, its door, the levers
+m.sector([at(*p) for p in ((bx1, by1), (bx1, by2), (bx2, by2), (bx2, by1))], ceil=B.BOOTH_CEIL, light=208,
+         color=tint(STEEL), wall=BAND, **dress(ftex="FE", ctex="KE"))
+m.sector([at(*p) for p in ((s1, TRACK_Y), (s1, TRACK_Y + B.SLIT_DEEP), (s2, TRACK_Y + B.SLIT_DEEP), (s2, TRACK_Y))],
+         floor=B.SILL, ceil=B.HEAD, light=200, wall=BAND, ftex="AJTRIMF", ctex="AJTRIMF")
+for a, b in (((bx1, by1), (bx1, dy1)), ((bx1, dy2), (bx1, by2)), ((bx2, by1), (bx2, by2)),
+             ((bx1, by2), (s1, by2)), ((s2, by2), (bx2, by2))):
+    m.line(at(*a), at(*b), **B.PANE)
+for a, b in (((s1, TRACK_Y), (s2, TRACK_Y)), ((s1, TRACK_Y + B.SLIT_DEEP), (s2, TRACK_Y + B.SLIT_DEEP)),
+             ((s1, TRACK_Y), (s1, TRACK_Y + B.SLIT_DEEP)), ((s2, TRACK_Y), (s2, TRACK_Y + B.SLIT_DEEP))):
+    m.line(at(*a), at(*b), **B.SLIT_LINE)
+m.sector([at(*p) for p in ((dx1, dy1), (dx1, dy2), (dx2, dy2), (dx2, dy1))], ceil=B.DOOR_OPEN, light=192,
+         wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF", id=B.BOOTH_DOOR_TAG)
+LEVER_TEX = {1: f"AJBXLV{LOOK}" if LOOK else "AJBOLV", 2: f"AJBXRL{LOOK}" if LOOK else "AJBORL"}
+for kind, ((a, b), _, tid) in B.LEVERS.items():
+    m.cut(at(a, by1), at(b, by1))
+    m.line(at(a, by1), at(b, by1), special=130, args=(tid,), playeruse=True, repeatspecial=True, mid=LEVER_TEX[kind],
+           exact=True)
+    m.thing((a + b) / 2 + OX, by1 + 24 + OY, B.LEVER_T, id=tid, args=(kind,))
+if LOOK:                                    # plates: over the pair, on the booth, the test sequence by the booth's door
+    m.line(at(bx2, by1), at(bx2, by2), upper=f"AJBXCB{LOOK}", exact=True)          # the booth's east face, over the glass
+    m.cut(at(bx1, my1 + 224), at(bx1, by1))
+    m.line(at(bx1, my1 + 224), at(bx1, by1), mid=f"AJBXSQ{LOOK}", exact=True)       # the machine's west face by the door
+
+
+TW_X = OX + B.FRAMES[121][0]                # the plate over the pair: x 328..472, one picture (gfx_booth.test_wall)
+
+
+def _plates(ld, sides, a, b, si, other, tex):
+    """The levers' pictures are 64 wide on 44 of wall (one-sided lines: udmf's midscale is for two-sided ones). The
+    plate TEST WALL over the pair is one picture, 144 wide, laid on the frames' two mouths (their uppers, the trim
+    over each frame: hung from the ceiling) and the pier between them (its wall)."""
+    if tex.get("mid") in LEVER_TEX.values():
+        sides[ld["sidefront"]]["scalex_mid"] = 64 / 44
+    lo, hi = sorted((a[0], b[0]))
+    if LOOK and a[1] == b[1] == WALL_Y + OY and TW_X <= lo and hi <= TW_X + 144:
+        sd = sides[ld["sidefront"]]
+        if other is None:
+            sd.update(texturemiddle=f"AJBXTW{LOOK}", offsetx_mid=float(lo - TW_X))
+        else:
+            sd.update(texturetop=f"AJBXTW{LOOK}", offsetx_top=float(lo - TW_X))
+            ld["dontpegtop"] = True
+
+
+m.line_hook = _plates
+# the way in: the door with locks 1 and 2 from the corridor, into the south part (no key needed from inside)
 ajarmap.roomdoor(m, (480, 1664), (544, 1664), (0, 1), 0, keys="12", line_id=301, free_inside=True)
+m.sectors[-1]["id"] = ENTRY_TAG                                              # (its leaf: held shut while he is sealed in)
+m.line((480, 1680), (544, 1680), id=302)                                     # its face in the hall: monsters open it from there
 if LOOK:                                    # the door's two faces: the wall of each side over the leaf, its name on the corridor's
     for (a, b), out, part, words in ((((480, 1664), (544, 1664)), (0, 1), "CO", "TEST HALL"),
-                                     (((480, 1680), (544, 1680)), (0, -1), "EX", "")):
+                                     (((480, 1680), (544, 1680)), (0, -1), "EV", "")):
         key = (LOOK, part, _shift(a, b, out), "12", words)
         m.line(a, b, upper=FACES.setdefault(key, f"AJID{LOOK}{len(FACES):02d}"))
-m.sector([(184, 2320), (184, 2400), (312, 2400), (312, 2320)], ceil=160, light=150, color=tint(STEEL),
-         **dress(wall="EV", ftex="FE", ctex="KE"))
-over((184, 2320), (312, 2320), "EX")
-ajarmap.way_home(m, 88, 2400, VIOLET, only=True)
+hang((624, 1984), (624, 2048), "WS")                                         # DO NOT OPEN ANYTHING, north of the closet
+# the company's pens and their shutter (the south part's west wall from its south end: 192 of it, so that nothing in
+# the pens sees the booth out of the pair's reach: booth_survey.py --map11), the arch-vile's closet and its shutter
+ajarmap.steel(m, at(-SW, 0), (OX - SW, SHUTTER_TOP), (-1, 0), 0, B.COMPANY_TAG)
+m.sector([(PENS[0], PENS[1]), (PENS[0], PENS[3]), (PENS[2], PENS[3]), (PENS[2], PENS[1])], ceil=HCEIL, light=150,
+         color=tint(STEEL), **HDRESS)
+ajarmap.steel(m, (624, CLOSET[1]), (624, CLOSET[3]), (1, 0), 0, B.VILE_TAG)
+m.sector([(CLOSET[0], CLOSET[1]), (CLOSET[0], CLOSET[3]), (CLOSET[2], CLOSET[3]), (CLOSET[2], CLOSET[1])], ceil=128,
+         light=140, color=tint(STEEL), **HDRESS)
+# the night room, by a passage from the north part's west wall: the gate in its mouth
+ajarmap.steel(m, (224, GATE[0]), (224, GATE[1]), (-1, 0), 0, GATE_TAG)
+for a, b in (((224, GATE[0]), (224, GATE[1])), ((208, GATE[0]), (208, GATE[1]))):
+    m.line(a, b, special=130, args=(GATE_TID,), playeruse=True, playeruseback=True, repeatspecial=True)
+if LOOK:
+    m.line((224, GATE[0]), (224, GATE[1]), upper=f"AJBXGT{LOOK}", dontpegtop=True)   # its face: NIGHT ROOM over it
+m.thing(200, (GATE[0] + GATE[1]) / 2, B.LEVER_T, id=GATE_TID, args=(3,))
+for r in (PASSAGE, NECK):
+    m.sector([(r[0], r[1]), (r[0], r[3]), (r[2], r[3]), (r[2], r[1])], ceil=128, light=150, color=tint(STEEL),
+             **dress(wall="EV", ftex="FE", ctex="KE"))
+m.line((NECK[0], NECK[3]), (NECK[2], NECK[3]), upper="AJXW2")               # over the neck, seen from the room: its own wall
+ajarmap.way_home(m, NIGHT[0], NIGHT[1], VIOLET, only=True)
 
 # --- doors and keys -------------------------------------------------------------------
 ajarmap.pair(m, TEAL, (40, 200, 0), (984, 200, 180))
@@ -308,18 +431,21 @@ things(2049, (700, 1340), (1300, 1730))
 things(2046, (900, 1340))
 things(2012, (1000, 1440), (720, 1620))
 
-# --- the experiment hall ----------------------------------------------------------------------------
-m.thing(512, 1740, 2019)                                                    # blue armour at the door
-things(2046, (430, 1720), (590, 1720))
-things(17, (440, 1790), (-90, 1790))
-things(2049, (590, 1850))
-things(2012, (590, 1790), (-90, 1720), (-90, 2130), (580, 2130))
-things(MANCUBUS, (20, 2000), (480, 2000), angle=270)
-things(REVENANT, (-64, 2256), (560, 2256), angle=270)                       # on the far platforms
-things(IMP, (-96, 2000), (592, 2000), (20, 1780), (120, 1900), (376, 1900), angle=270)
-things(KNIGHT, (120, 2200), (376, 2200), (248, 1820), angle=270)
-things(CACO, (60, 2110), (440, 2110), angle=270)
-m.thing(248, 2270, BARON, angle=270)                                        # before the way to the night room
+# --- the experiment hall: the booth's supplies, the company, the arch-vile ---------------------------------
+# By the booth's door in the west aisle (x 248..312, y 2356..2420, the trial's place for its arms): the old hall's
+# blue armour, six boxes of rockets, two cell packs, a box of shells, two medikits; two more medikits in the booth.
+m.thing(*at(-88, 740), 2019)                                                # blue armour
+things(2046, *[at(x, y) for y in (724, 708) for x in (-104, -136, -152)])  # 30 rockets
+things(17, at(-104, 740), at(-120, 740))                                    # 200 cells
+things(2049, at(-136, 740))                                                 # 20 shells
+things(2012, at(-152, 740), at(-120, 692), at(-28, 692), at(28, 692))       # medikits (two in the booth, by the levers)
+# lamps: the trial's, where no returned shot comes (the machine's shadow by the south wall, the track's corners)
+things(2028, at(-48, 24), at(40, 24), at(-NW + 24, 1000), at(NW - 24, 1000), at(SW - 24, STEP_Y - 24))
+# the company, in the pens behind the shutter, facing it (east): the trial's 24, its four rows turned. Thinned on
+# "Just visiting" and "Short stay" as every placed monster (udmf.Map._skills): about 13 on "Just visiting".
+for t, x, y in B.COMPANY:
+    m.thing(PENS[2] + 16 + y, 1904 + x, t, angle=0)
+m.thing((CLOSET[0] + CLOSET[2]) / 2, (CLOSET[1] + CLOSET[3]) / 2, 64, angle=180, skill=2)   # the arch-vile: not on 1
 
 # --- ambushes ------------------------------------------------------------------------------------------
 # a leaf of the Pair, taken: the lobby

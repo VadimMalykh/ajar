@@ -65,11 +65,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   nothing more (two leaves hung are a Pair, the third makes a ring one way: walked, with no beam); that MAP13's
   bench then stands as the second use and its plate and chart may say less. A design to him first, as for the
   others. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP12, a fitters' test bay sealed for doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions).
-- *The return wall (MAP11)*: the booth's trial (lab map BOOTH; "The control booth trial", at the end) is built,
-  merged and **played by him** (Vadim, 2026-12-10: "yes, checked and it's wokring"; he said nothing against the
-  fight, the targets' size or the arch-vile, and was not asked again). **MAP11's new version is being built**
-  (task `map11-booth`, a worker on Opus; the plan: "The return wall in MAP11: the control booth", at the end, its
-  last part). **Next:** its pictures and numbers read by the session, the merge, his play.
+- *The return wall (MAP11)*: the booth's trial (lab map BOOTH) was played by him (Vadim, 2026-12-10: "yes,
+  checked and it's wokring"), and **MAP11's new version is built** ("MAP11: the control booth", at the end;
+  headless only): the trial's hall in the experiment hall, the night room behind a gate that opens when the
+  company is dead; the door puzzle unchanged (10 door actions). **Owed:** his play of it, and his judgement of:
+  the fight's size (the bot: rockets 60 to 82 s, plasma 63 to 90 s, the shotgun 167 to 202 s and 423 to 934 from
+  the arch-vile through the glass); the pens emptying over a minute. (The place by the booth's door, where a
+  chaingunner twice stood three minutes in his sight and was never fired at, was the test bot's plan and not the
+  level: every place in his sight is met through the pair by each kind of shot; mended in the bot, 2026-12-11.)
 
 - **B: MAP08 "Closing Time": the blank door.** It takes the first frame it hangs in as its far side for good; one
   of the showroom's four unpainted doors is the player's. First of the four (Claude's order, which he agreed with
@@ -208,7 +211,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   2026-12-10: "Let's continue by our owed plan with it's Trio and Return wall parts") taken as yes, and **the trial
   is being built as the lab map BOOTH** (task `uturn-booth`; "The control booth trial", at the end, once it is
   merged). The trial is merged and **he played it** (Vadim, 2026-12-10: "yes, checked and it's wokring").
-  **MAP11's new version is being built** (task `map11-booth`). **Owed still:** its merge and his play.
+  **MAP11's new version is built** ("MAP11: the control booth", at the end). **Owed still:** his play.
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
   (below).
@@ -53764,6 +53767,12 @@ its fire). How fast the company thins itself is luck: that decides whether the v
   chaingunners parked there held a plasma fight to its end twice in three tries. The stepped hall (north part x ±176,
   south part x ±224) leaves 10 such cells, by the step's south corners, and no fight on it stalled on a parked
   shooter.
+
+Later (2026-12-11, MAP11's "The place by the booth's door, mended"): BOOTH MODE 6 fires every ray of the bot's plan in
+the engine, and every place in his sight where a body of radius 20 fits is met by some trace, rocket and plasma ball
+(none of 847 unmet), so "unhittable" above (the samples, the parked chaingunners) means out of the bot's plan, which
+aims at a body's middle only with round margins (43 places in his sight never fired at with rockets, 60 with plasma),
+not out of the pair's reach; BOOTH's level and its bot are unchanged.
 - **They mill about**: 84 to 97% moved more than 16 between two samples 5 s apart; 38 to 60% were led towards the
   pair by AjarSense.
 - **How long the 25 take** (the bot, ammunition refilled, the stepped hall): rocket launcher 33 and 38 s, plasma
@@ -54643,3 +54652,265 @@ package was packed again at b7ffbc8 and the rig's two repeated on it: RIG MODE 1
 being `w2OpenedByItsRocket` in the specimen room (the stray rocket of "Owed", MAP34: not the rig, not this change),
 and run again on the same package 155, 0. No script error in any run. How the pale selves look in play was not
 looked at in a picture: it is MAP31's look by the same line of code.
+
+## MAP11: the control booth (built 2026-12-10)
+
+MAP11's experiment hall rebuilt round the control booth of the trial (map BOOTH, "The return wall in MAP11: the
+control booth", above). Worker's build on the session's brief (branch `map11-booth`); **headless only, not played
+by him**.
+
+**What and where.** The trial's stepped hall moved by (400, 1680) into MAP11 (`tools/map_institute1.py` imports
+`tools/map_booth.py` as B and lays its hall with `at(x, y)`): the south part x 176..624, y 1680..2128 (the door
+with locks 1 and 2 in its south wall, x 480..544); the north part x 224..576, y 2128..2448; the machine x 352..448,
+y 2000..2352 (solid, MAP11's machine face "MC"); the booth x 352..448, y 2352..2448 on its north end (armoured
+glass, its steel door in the west face, the firing slit in the north face, the levers RELEASE and HALL LIVE on the
+machine's face inside); the track y 2448..2704 behind the rail; the test wall at y 2704 with frames 121
+(x 328..392) and 122 (x 408..472), ORANGE hung in them, out of reach. West of the hall the company's pens (x
+-160..160, y 1680..2128; the shutter, tag 22, in the south part's west wall, y 1680..1872 only); east the
+arch-vile's closet (x 640..688, y 1776..1904; its shutter tag 23 at x 624). From the north part's west wall (y
+2160..2224) a handle-less steel gate (tag 24) into a passage (x 0..224) and a neck (x 0..64, y 2224..2240) up into
+the night room (`ajarmap.way_home` at (-200, 2240), VIOLET only; the brass frame 190 at its east end). The old
+hall's platforms, its pillar "CP", its desk and its 16 monsters are gone; "WS" (DO NOT OPEN) hangs on the south
+part's east wall, y 1984..2048.
+
+**Files.** `tools/map_institute1.py` (the hall, the things, the docstring); `tools/gfx_booth.py` (`make11`: the
+pictures below, for looks 1 to 3); `src/zscript/booth.zs` (BoothRule and BoothGlass serve MAP11 too);
+`src/zscript/boothtest.zs` (BoothTest serves MAP11: an origin `org` moves the trial's coordinates; MAP11's modes);
+`src/zscript/map11.zs` (the walk hands over in the hall; the tour's last views); `src/mapinfo.txt` (MAP11's
+handlers `BoothRule`, `BoothTest`); `src/zscript/ajar.zs` (two lines: the test modes' clearing keeps the company,
+`BoothRule.Kept`; the dispatcher leaves MAP11's modes 3 and up to BoothTest); `tools/booth_survey.py` (`--map11`);
+`tools/smoke_MAP11_1.cfg` (now waits for the end), `smoke_MAP11_3..11.cfg`, `smoke_BOOTH_6.cfg`. Pictures (each for looks 1, 2, 3, the
+levers with their pulled `N` frames): `AJBXLV` (HALL LIVE), `AJBXRL` (RELEASE), `AJBXBS` (the booth's steel band),
+`AJBXCB` (the band with CONTROL BOOTH), `AJBXTW` (the wall over the pair, TEST WALL), `AJBXSQ` (the board TEST
+SEQUENCE / 1 HALL LIVE / 2 HALL CLEAR: / NIGHT ROOM OPENS, on the machine's west face by the booth's door),
+`AJBXGT` (the gate, NIGHT ROOM over it, hung from the ceiling: open, the plate stays over the opening).
+
+**How to run.** `MAP=MAP11 ./run.sh`; the tests `MAP=MAP11 MODE=n tools/smoke.sh` (1 the walk, the fight handed to
+the bot; 3 views; 4 the counted fight, `EXTRA="+set ajar_booth_case 31"` as the trial's (weapon 1 shotgun, 3
+rockets, 4 plasma; run); 5 the company alone; 6 the fight with RELEASE at 10 s; 7 against the model; 8 words and
+the door with locks 1 and 2; 9 "Just visiting", `EXTRA="+skill 0"`; 10 a save and a load in the fight; 11 the
+bot's plan in the engine, every ray, as BOOTH's MODE 6: below). They run long: TIMEOUT=600 for the fights. `python3
+tools/booth_survey.py --map11` (in the container) for the survey; `--map11 --engine <MODE 11's log.txt>` for the
+engine's rays.
+
+**Rules and words** (BoothRule, `src/zscript/booth.zs`). HALL LIVE: the booth's door shuts, the pens' shutter
+opens, the company is woken: "HALL LIVE. The booth is sealed." RELEASE: the booth's door opens, at any time: "The
+booth is open." The arch-vile's shutter opens when 5 or fewer of the 24 are alive (on "Just visiting" there is no
+arch-vile and it stays shut). When the whole company (the arch-vile and whatever it raised too) is dead the gate
+opens: "The hall is clear. The night room is open." USE on the shut gate from either side: "No handle. It opens
+when the test hall is clear." The glass is always on in MAP11 (`ajar_booth_glass` stays the trial's switch). The
+door with locks 1 and 2 is held shut while he is sealed in (HALL LIVE until RELEASE or the hall clear): its hall
+face loses the monsters' use (it is a plain Door_Raise there, used by monsters, shutting itself after 150 tics),
+and a raise of it still going is stopped and the door shut, so the company cannot leave the hall while he cannot
+come out to it. All of it is in BoothRule's fields and the lines' flags: a save keeps it (MODE 10). Tags: 21 the
+booth's door, 22 the pens' shutter, 23 the closet's, 24 the gate, 25 the door with locks 1 and 2 (its hall face
+line 302; its corridor face line 301 as before); things 6401, 6402 the levers, 6403 the gate's USE (BoothLever
+kind 3, its faces Thing_Activate 6403 from either side); the lever's editor number 20640 is the trial's.
+
+**The puzzle** is as it was: the PUZZLE graph is unchanged (the hall is not in it; the ORANGE pair never reaches
+his hands, the gate is a fight). Proof: `MAP11: solvable in 10 door actions, 122867 states, 0 stuck`, nothing can
+be lost.
+
+**Against the model** (MODE 7, both pass): VIOLET hung in the archive (frame 106) and walked through: he is in the
+night room, finds the gate shut from the passage ("No handle ..."), and goes back through VIOLET into the archive;
+the night room gives nothing that the hall's way does not. No body onto the track: him from nine places along the
+rail and at the slit, the booth open (RELEASE) (the rail stops his middle at y 752 of the trial's 768 every time);
+a cacodemon, a lost soul, a demon and an imp driven at the rail from the aisles with him on the track, an imp and
+a lost soul made inside the open booth, a demon at its door: the farthest edge of any got to y 768.0, the rail's
+and the slit's line.
+
+**Find out first: the survey on MAP11's shape** (`booth_survey.py --map11`). The hall as the trial's: 1052 cells,
+836 seen (79.5%), 10 parking (the step's corners, as the trial's). The pens with the shutter the whole of their
+side (448): 105 to 112 parking cells (from the pens the booth's glass is in sight and the pair's fan does not
+reach in); shutter 0..256: 17, 0..224: 8, 0..192: 4 (built: 560 cells, 11 seen, 4 parking). The closet at the
+trial's y, 48 deep (x 640..688): 2 parking (deeper ran into frame 108's stub: mapcheck's overlap). The gate's
+passage open: 3 more; the door with locks 1 and 2: 0.
+
+**Find out first: the company out of the pens** (MODE 5, him in the booth doing nothing for 120 s): all come out,
+slowly. Still in the pens after HALL LIVE: 18 at 5 s, 16 at 10, 13 at 20, 11 at 30, 7 at 40, 4 at 50, 1 from 60
+to 75 s, none at 80 s (the views at 10 s and 30 s: 16 and 9). Moving (more than 16 in 5 s): 23 of 25 at 5 s, then
+between 21 of 23 and 7 of 7 to the end; standing still 1 to 4 at any sample. They fight each other (4798 damage,
+181 events in 120 s); 7 left at 120 s. In the walk's fight, 15 still in the pens at 10 s, 1 at 55 s.
+
+**Find out first: the bot and the last cacodemon.** It is height: a cacodemon floats 44 over the floor (its
+height 56: 44..100) and the bot shot level at 36 over his feet, so every shot passed under it (MODE 6, plasma,
+first run: 240 s, the cacodemon alone left at 224 health, hittable by the plan from 9 to 18 eye places, a level
+trace meeting it from none, one aimed at its middle (pitch -3.2) from 1 to 4). A player aims (and Doom's autoaim
+does it for him); the tests run with `autoaim 0`. MAP11's bot now aims at the middle when the level shot misses:
+the reruns ended (aimed 0 to 2 tics a fight: it is rare).
+
+**The fights** (the bot from the booth, buddha; the trial's bot: its ammunition refilled every second; the pens'
+company 24 and the arch-vile; seconds to the gate open, kills by him (with those raised), damage on him, the
+arch-vile's share, what the glass stopped):
+
+| weapon, run | seconds | kills | raised | on him | the vile's | glass stopped |
+|---|---|---|---|---|---|---|
+| rockets 1 | 62.8 | 30 | 5 | 298 (124 his own rocket by the slit) | 174 | 10 (577) |
+| rockets 2 | 75.2 | 34 | 9 | 0 | 0 | 10 (591) |
+| plasma 1 | 88.3 | 33 | 8 | 0 | 0 | 3 (130) |
+| plasma 2, first | not over in 240 s: a chaingunner left (below) | 34 | 10 | 258 | 258 | 1 (36) |
+| plasma 2, again | 89.7 | 35 | 10 | 0 | 0 | 1 (12) |
+| plasma 3 | 76.1 | 31 | 6 | 86 | 86 | 0 |
+| shotgun 1 | 170.3 | 36 (25 his) | 11 | 756 | 756 | 83 (3607) |
+| shotgun 2 | 166.7 | 43 (24 his) | 18 | 934 | 934 | 112 (3730) |
+| rockets, RELEASE at 10 s | 66.7 | 30 | 5 | 365 (all his own rockets, 2 shots into the booth) | 0 | 9 (497) |
+| plasma, RELEASE at 10 s, first | not over: the cacodemon (above) | 43 | 19 | 1187 | 585 | 4 (55) |
+| plasma, RELEASE at 10 s, again | 91.5 | 31 | 6 | 283 | 248 | 0 |
+| the walk's (rockets) | 66.3 | 31 | 6 | 0 | 0 | |
+
+Slower than the trial's (rockets 33 to 38 s there, plasma 44 to 60, shotgun 138 to 206): the company leaves the
+pens over a minute. Nobody got onto the track in any (the farthest edge 765.6 to 768.0), nobody left the hall, the
+pens or the closet. **His to judge:** the shotgun alone is a losing fight, the arch-vile does 756 and 934 through
+the glass (it is the engine's there, as in the trial); with RELEASE and rockets he hurts himself (365).
+**A place the survey does not name:** the first plasma run 2 ended with a chaingunner standing 175 s at (325,
+2337), at the machine's west face just south of the booth's door, seen by him through the glass, out of the bot's
+plan from every eye place (0), shooting at the glass now and then. RELEASE and the shotgun out of the door would
+end it; the bot does not do that. (Out of the bot's plan, not out of the pair's reach: below, "The place by the
+booth's door, mended".)
+
+**Monsters and ammunition.** Before: 86 monsters on "Resident" (15030 health), ammunition worth 2.26 times
+(shells 244, bullets 175, rockets 28, cells 560), 520 health, 300 armour; "Just visiting" 47 (8380), 3.90. Now: 96
+(15620; the hall's company imps 6, demons 4, knights 3, shotgun guys 3, chaingunners 2, revenants 2, mancubi 2,
+cacodemons 2, and the arch-vile), ammunition 2.37 times (shells 256, bullets 195 with the company's drops, rockets
+48, cells 560), 520 health, 300 armour; "Just visiting" 50 (7780), 4.51, the company 11 (the thinning of every
+placed monster), no arch-vile. The supplies by the booth's door: the old hall's blue armour, six boxes of rockets,
+two cell packs, a box of shells, two medikits; two more medikits in the booth by the levers.
+
+**The checks** (passed, failed), on the scratch package of this branch: `mapcheck` 1 problem, the optics lab's
+SLOT note that main has too; `thingcheck`, `itemcheck` 0. MAP11 MODE 1 27, 0 (the walk's 20 and the hand-over's 7:
+into the booth on foot, HALL LIVE, the fight, the hall clear, RELEASE and the gate open, through the gate into the
+night room, the level's end); MODE 3 15, 0; MODE 4 and 6 1, 0 each (the lever; the table is the result); MODE 5 1,
+0; MODE 7 21, 0; MODE 8 11, 0 (the gate's word from both sides; a demon opens the door with locks 1 and 2 when it is
+not held, through it at 1 s, the door shut by itself 6.8 s after; held, the door stays 0 high; a raise of it is
+stopped; free again after RELEASE; the levers by real presses; the hall clear; the open gate says nothing); MODE 9
+3, 0 (11 in the company, no arch-vile, the gate opens); MODE 10 2, 0 (saved sealed and held with 14 alive,
+RELEASE after the save, the load gives back the saved state; the hall cleared after it, the gate opens).
+**Nothing else moved** (the worker's runs, main's package beside this branch's, the `AJARTEST name=result` lines
+compared): BOOTH MODE 1 (16, 0), MODE 3 (14, 0), MODE 5 (1, 0), MODE 4 case 41 (1, 0), UTURN MODE 1 (23, 0) and LAB
+MODE 1: the same lines. BOOTH MODE 2: both runs were cut at 600 s with the same lines so far; run to its end on the
+branch's package: 116, 0.
+
+**Departures from the brief.**
+
+- The hall's walls are the look's 160-high wall "EV", not "EX" (the hall is the trial's 160 high).
+- The board TEST SEQUENCE is on the machine's west face by the booth's door (y 2224..2352), not in the booth: the
+  booth's face inside holds the levers.
+- The pens' shutter is 192 of their 448 (y 1680..1872), and the closet at the trial's y (1776..1904) 48 deep (x
+  640..688), not y 1840..1968: the survey's numbers above.
+- "WS" moved to the south part's east wall; the old hall's west step lamp dropped.
+- "Just visiting" has 11 of the company, not about 13: the thinning of every placed monster as it is.
+- The gate's words come from a BoothLever (kind 3) on its two faces, used from either side.
+- The bot aims up or down in MAP11 when its level shot misses (the trial's does not), and (since 2026-12-11) aims
+  off a body's middle where no line to the middle passes (below, "The place by the booth's door, mended").
+
+**Not tested.** How it plays and looks in play: headless only, **not played by him**. Skill 2 ("Short stay"); a
+player who leaves the booth in the fight (but RELEASE at 10 s with the bot); the chaingun and the super shotgun in
+the counted fight; more than two or three runs a weapon; the walk with another weapon than the rocket launcher.
+
+MAP11 still owes: the play by him (the fight's size, the arch-vile through the glass, the pens' slow emptying).
+
+**The worker stopped before its report** (2026-12-10 23:10, an error of the session's account, not of the work):
+everything above was written and committed by it but the paragraph "Nothing else moved", which the session filled
+from its result files. The session read the changes to booth.zs, ajar.zs, map11.zs and mapinfo, and of the views:
+the hall from its door, the booth and the board from the west aisle, the levers, the pair from the slit, the gate
+shut and open, the automap. Nothing wrong seen.
+
+**The place by the booth's door, mended** (2026-12-11, a worker on Opus for the session; in the trial's coordinates,
+MAP11's less (400, 1680)). The defect: in the session's last round MAP11 MODE 1 failed `hallClear`, a chaingunner
+standing 181 s at (-72.3, 639.4), against the machine's west face just south of the booth's door, seeing him
+through the 16 of glass south of the door (y 672..688), the bot never firing at it ("hittable by the plan 0"); the
+first worker's plasma run 2 the same at (-75, 657). **The cause is the bot's plan, not the level.** The engine's
+rays (new: MAP11 MODE 11, BOOTH MODE 6, `booth_survey.py --engine`): the hall emptied, the booth's door shut, from
+each of the bot's 36 eye places at every face point of both leaves (x -71..-9, 9..71) a hitscan trace, a rocket and a
+plasma ball as his own, 4536 of each; back through the pair: hitscan 3980, rockets 1696, plasma 1338; every returned
+leg on the half-turn's line within 0.06. At the places asked about, a body of radius 20 (the same in BOOTH and MAP11):
+of the survey's thin rays from these eye places that pass within 20 of its middle, the engine's hitscan meets it with
+all but 3 to 7 (5 stop on the door's north end at y 752, on the west; 3 on the booth's north pane, on the east; 1 or
+2 traces leak through the pair and meet nothing anywhere, 11 of the 4536); of the missiles along those rays most stop
+on what the thin ray passes by a hair (at (-72, 640): rockets 102 met, 235 stopped: 67 on the door's west face by its
+corner (-56, 752), 49 on the booth's west pane north of the door, 119 going out on the booth's north pane or the
+pier or at his face; on the east the booth's east pane x 48 stops 103 of (72, 640)'s), but every place is met by
+some shot of every kind:
+
+| place | thin rays within 20 (eye places) | eye places from which the engine meets it: hitscan, rocket, plasma | the trial's plan: hitscan, rocket, plasma | MAP11's plan now |
+|---|---|---|---|---|
+| (-72, 560) | 206 (32) | 32, 22, 19 | 11, 0, 0 | 32, 19, 17 |
+| (-72, 600) | 268 (32) | 32, 22, 19 | 17, 0, 0 | 32, 19, 17 |
+| (-72, 640) | 337 (32) | 32, 23, 19 | 29, 0, 0 | 32, 19, 18 |
+| (-72, 660) | 374 (32) | 32, 23, 19 | 32, 0, 0 | 32, 19, 18 |
+| (72, 560) | 307 (32) | 32, 22, 20 | 24, 0, 0 | 32, 19, 17 |
+| (72, 600) | 369 (32) | 32, 22, 20 | 31, 0, 0 | 32, 19, 17 |
+| (72, 640) | 438 (32) | 32, 23, 20 | 32, 6, 0 | 32, 19, 18 |
+| (72, 660) | 475 (32) | 32, 23, 20 | 32, 10, 2 | 32, 19, 18 |
+
+So west and east are alike in the engine (the door's jut costs nothing: 22 or 23 eye places for a rocket either
+side), and over the whole hall proper, of the 847 places where a body of radius 20 fits, **none** is in his sight
+and met by no hitscan, no rocket or no plasma ball (BOOTH and MAP11 alike). The hung leaves' open panels stop nothing
+(neither solid nor shootable: no shot stopped on an actor). What stopped the bot: its plan (boothtest.zs `Reach`,
+the trial's) fired only along the line to a body's middle, and only where that line kept the missile's radius + 1
+(rocket 12, plasma 14) clear of every edge by round distance; at the machine's west face by the door the middle line
+from every eye place passes within 12 of the door's corner (-56, 752) or the booth's corner (-48, 768), or leaves the
+slit within 12 of its side; the east side was as blind for plasma. Its stall report traced only from the eye places
+the plan chose: "a level trace meets it from 0" was no trace tried. By the survey's new count (below) the trial's
+plan never fired, from any eye place, at 43 of the 408 places in his sight where a body of radius 20 fits with
+rockets and 60 with plasma: 26 and 30 at the step's south corners, 13 and 19 by the machine (10 and 14 by its west
+face, x -104..-72, y 408..664, the door's place among them; 3 and 5 at its east face, y 568..632), 4 and 9 by the
+rail's ends (x 136..152, y 664..744; one of the 9 at x -152), and for plasma 2 at the step's north corners (x
+±168, y 424); with the shotgun 8, all at the step's corners. Round margins also let a square's corner meet a line's
+end: tried first with the points off the middle, at six of the eight places 1 to 3 of 15 to 19 plasma balls and at
+one 1 of 20 rockets burst on the pier, the door or the east pane in MODE 11; hence the boxes below.
+
+**The mend is the bot's plan in MAP11** (boothtest.zs `BoxReach`, `ReachBody`; the trial's bot in BOOTH aims as it
+did). A missile is a square of half side m (its radius + 1); each line that stops it, widened by m every way into a
+rectangle (all the lines are square to the axes), must be missed on the way out (eye to the portal line) and back
+(the other leaf's portal line to the point aimed at); beside the hall's lines, the test wall's face either side of
+the frames, the pier, and the frames' jambs to the stub's end. It aims at the middle, else at a point of the body's
+box off the middle (half and all of its radius less 2, eight ways), else, a missile, at a point off the box where
+the two boxes still overlap (half and all of r + m - 2 across, 16 points); a shot off the box is passed by a trace
+through actors that comes back through the pair and reaches the point aimed at, the body standing across the
+missile's height (32..40 over the floor; not a floating cacodemon). MODE 11 fires the plan's shots at a still body of
+radius 20 at the eight places (the table's last column): every rocket and plasma ball met it, every trace but one
+that leaked (24 checks, 0 failed; the bot's own trace must meet a monster, so it passes a leaking heading by). No
+shape was changed: the candidates (the door flush, the glass south of it steel) close nothing the engine leaves open.
+`tools/map_booth.py`, `tools/map_institute1.py` and BOOTH are as they were.
+
+**The survey** (`booth_survey.py`): its thin rays were right (what they pass, the engine's traces pass), so its
+parking cells stay 10 in both maps (the step's south corners; MAP11's pens 4, closet 2, the gate's passage 3), and
+none of them by the machine or the booth. New, printed with it: the bot's plan, the places in his sight where a body
+of radius 20 fits (408, both maps) that it never fires at: the trial's plan shotgun 8, rocket 43, plasma 60 (the
+door's place among them, above); MAP11's plan 0, 0, 0. And `--engine LOG` reads MODE 11's or MODE 6's log.
+
+**The runs** (HEAD's build into scratch, the ZScript swapped in; MAP11's line in the build as before, `solvable in
+10 door actions, 122867 states, 0 stuck`; mapcheck 1, the optics lab's SLOT note that main has; thingcheck,
+itemcheck 0). MAP11 MODE 1 three times: 7 checks, 0 failed each, `hallClear` by the bot at 63.5, 93.5 and 71.7 s
+(29, 28, 33 kills, all his), nothing killed by the script; the last to die a chaingunner at (72.3, 382.3) and a
+shotgun guy at (72.6, 438.5), both against the machine's east face, and a cacodemon at (-80.0, 443.9) by its west
+face. MODE 4 (seconds to the gate open; kills, his; damage on him; shots at the middle, off the middle,
+off the box; the last to die, where): rockets 1: 82.4 s, 29 (29), 0, 28/35/27, a mancubus at (-111.9, 296.3) south of the
+machine; rockets 2: 60.3 s, 30 (30), 0, 22/39/21, a demon at (-114.8, 284.4), the south part; plasma 1: 78.4 s,
+27 (27), 82, 193/234/184, a revenant at (-68.0, 663.2), pressed to the machine's west face at the door's place;
+plasma 2: 62.6 s, 30 (30), 0, 164/246/130, a cacodemon at (164.3, 229.6), the south part; shotgun 1: 190.3 s, 43
+(26), 680, 124/27/0, a revenant at (70.9, 686.2) at the booth's east pane; shotgun 2: 167.6 s, 36 (26), 423,
+107/26/0, a revenant at (-79.6, 690.6) at the booth's west face before the door. MODE 6 (plasma, RELEASE at 10 s):
+61.4 s, 33 (33), 5, 186/179/134, a shotgun guy at (-72.6, 569.7), the machine's west face. Every fight over; none
+stalled on a place (one 10 s pause in rockets 1, both left still in the pens). MODE 3 15, 0 (no picture can have
+changed: neither the map nor the views' code; looked at the board and the slit's view); MODE 7 21, 0; MODE 8 11, 0;
+MODE 9 3, 0; MODE 10 2, 0; MODE 11 25, 0. BOOTH MODE 1 16, 0; MODE 2 116, 0; MODE 3 14, 0; MODE 4 (41) 1, 0 (40.7
+s); MODE 5 1, 0; MODE 6 1, 0; UTURN MODE 1 23, 0.
+
+**The last round before the merge** (2026-12-11, the session; `wt.sh pack` at 7834ab2, main's code as of 8932a73
+with the mend). The session read the mend's changes (boothtest.zs: test code only, behind `Testing()`; the survey;
+no map, no rule) and its numbers. MAP11 MODE 1 three times: 7 checks, 0 failed each, to `levelExited`, the hall
+cleared by the bot at 79.8, 68.6 and 65.6 s (the last to die a chaingunner at the trial's (72.6, 472.3), an imp at
+(-105.3, 353.3), a hell knight at (-72.6, 460.5): the machine's faces, shot there); MODE 11 25, 0; MODE 4 plasma
+65.9 s (31 kills, 0 on him), rockets 68.5 s (27, 0 on him, the glass stopped 6 of his own blasts, 296), the shotgun
+202.5 s (53 kills, 34 his, 423 on him, all the arch-vile's); MODE 6 as the cfg has it, the shotgun with RELEASE at
+10 s and the door left open: 210.9 s, 2956 on him (the test's player cannot die): the losing fight it is meant to
+be; MODE 7 21, 0; MODE 8 11, 0; MODE 9 3, 0; MODE 10 2, 0; MODE 3 15, 0; BOOTH MODE 3 14, 0; MODE 4 (41) 35.8 s;
+MODE 6 1, 0; UTURN MODE 1 23, 0; FITTER MODE 7 24, 0; BLANK MODE 1 21, 0. No script errors in any.
+
+**The turn's round** (2026-12-11, `wt.sh pack` at d86f7e4: main's MAP29 second play and MAP34's grace after START
+merged in, no code of this task changed; the build's lines MAP11 10 door actions, 122867 states, 0 stuck; MAP13 23,
+1090138; MAP29 11, 125902). MAP11 MODE 1 7, 0 to `levelExited` (the hall clear at 48.5 s); MODE 7 21, 0; MODE 4
+plasma 69.4 s, 41 kills, 0 on him; BOOTH MODE 3 14, 0; RIG MODE 10 5 lines at 1, none at 0; MAP29 MODE 1 53, 0 to
+`levelExited`. No script errors.
