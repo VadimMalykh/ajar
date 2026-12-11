@@ -332,7 +332,7 @@ class Map29 : EventHandler
 	const BLIND_UP = "AJ29BO";
 	const TURN_WORDS = "The line runs to the same stop, forty years on.\nSomething is coming the other way.";     // MAP22's
 	// (2026-12-11: each door where it is cut and where hung, and the way in; until then "Gallery to shop, plain. ...")
-	const SHEET_WORDS = "The fitters' sheet: three doors for the safe deposit.\nPlain: cut in the shop, hung in the gallery.\nBlue: cut in the gallery, hung in the hall.\nRed: cut in the hall, hung in the lobby.\nDoors go in by the roof lantern.\nThe time lock opens at 11.45 in the morning.";
+	const SHEET_WORDS = "The fitters' sheet: three doors for the safe deposit.\nPlain: cut in the shop, hung in the gallery.\nBlue: cut in the gallery, hung in the hall.\nRed: cut in the hall, hung in the lobby.\nDoors go in by the roof lantern.\nThe time lock opens at 11.45 in the morning.\nSpares IV and V: at the site.";
 	// the strongroom door while the time lock holds it: the morning's time against the clocks' (23.50), and the bench
 	const LOCK_WORDS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench on the porch.";
 	const WORK_WORDS = "The three lines are hung: the night's work is done.\nThe vault opens at a quarter to twelve in the morning.\nThe benches are the place to wait.";
