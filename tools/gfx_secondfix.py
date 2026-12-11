@@ -57,6 +57,20 @@ The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S W
   sprites AJ2OC0, AJ2OD0  the same board and back on two posts 40 high, as it stands before a rail (on_posts)
   sprites AJ2J, AJ2N  the stop's post in the square with its clock (gfx_look22_1.s_stand, look 1's, as MAP28's AJJSE0)
                     at each minute of STEPS: AJ2J A..Z the first 26, AJ2N A.. the rest (map29.zs Map29Stop)
+
+The second version (2026-12-11: the building site's way in, the light well, NOW's kiosk open):
+  textures/AJ29PT   the site frame's pier, 64 by 128 laid from the ground: ashlar in the lab's stone (gfx_fitter.STONE),
+                    courses 32 high, the joints broken course by course
+  textures/AJ29PL   the same stone, 64 by 160, with the lab's plate ROOM 14 / NOT BUILT on it (gfx_fitter.site_plate's)
+  textures/AJ29HA, AJ29HB  the two panels of the hoarding (MAP22's fence, look 1, AJJ1QF0, 64 by 144) either side of
+                    the gap where a panel is gone: the edge toward the gap knocked off in chunks, the site's dark behind
+                    it, the iron in it bent out (HA: the gap at its right as seen from the street; HB at its left, and a
+                    scaffold board leaning on it askew, its foot by the gap)
+  textures/AJ29DP   the light well's downpipe, 64 by 128 (a body 12 across: its faces show the first 12 columns): cast
+                    iron painted black-green, round, a bracket ring every 64
+  flats/AJ29DG      the drain at the downpipe's foot: an iron gully grating over dark water
+  textures/AJ29KS   NOW's kiosk's roller shutter, rusted and half fallen out of its box, 64 by 40 (masked: hung from the
+                    doorway's lintel, down to 36 at the west end and 20 at the east; under it the doorway, open)
 """
 import random
 
@@ -492,6 +506,167 @@ def make(out):
         im.rect(x, 1, x + 3, 7, (60, 44, 34))
     out["sprites/AJ2EA0.png"] = im.png(grab=(32, 4))
     make_night(out)
+    make_second(out)
+
+
+# --- the second version (2026-12-11): the building site's gap, the light well, the kiosk NOW ----------------------
+def hoarding(gap_right, seed):
+    """A panel of the hoarding (MAP22's fence, look 1: AJJ1QF0) beside the gap where one is gone: its edge toward the
+    gap knocked off in chunks (the broken concrete grey and rough, deeper toward the middle), the dark of the site
+    behind the gap, and the iron in it bent out; `gap_right`: the gap is at its right as seen from the street."""
+    import gfx_look22_1
+    im = gfx.Img(64, 144)
+    im.px = [list(p) for p in gfx_look22_1.fence_img().px]
+    rnd = random.Random(seed)
+    conc = (176, 172, 160)
+    depth, y = [], 0
+    while y < 124:                                                            # the edge: chunks 6 to 20 high
+        n, d = rnd.randrange(6, 20), rnd.randrange(5, 15) + (5 if 30 < y < 90 else 0)
+        depth += [d] * n
+        y += n
+    for y in range(124):
+        d = depth[y]
+        for k in range(d + 4):
+            x = 63 - k if gap_right else k
+            if k < d - 3:                                                     # the gap: the site's dark behind
+                im.set(x, y, shade((34, 32, 30), 0.8 + 0.4 * (k / max(1, d))))
+            elif k < d:                                                       # the broken face of the panel
+                im.set(x, y, shade(conc, rnd.uniform(0.6, 0.85)))
+            else:                                                             # a crack and grime by the break
+                im.set(x, y, shade(im.px[y * 64 + x][:3], 0.85 + 0.05 * (k - d)))
+    for y0 in (14, 54, 96):                                                   # the iron, bent out into the gap
+        d = depth[y0]
+        for t in range(d + 4):
+            x = (63 - d + 2 - t) if gap_right else (d - 2 + t)
+            if 0 <= x < 64:
+                yy = y0 + max(0, t - d + 3)
+                im.set(x, yy, (110, 70, 42))
+                im.set(x, yy + 1, (58, 38, 26))
+    return im
+
+
+def leaning_plank(im, seed):
+    """A scaffold board leaning on the panel, its foot on the pavement at the left (the gap's side), askew."""
+    rnd = random.Random(seed)
+    wood = (150, 116, 72)
+    for y in range(4, 144):
+        cx = 8 + (y - 4) * 30 // 140                                           # from the top right of its foot
+        for k in range(16):
+            x = 54 - (y - 4) * 40 // 140 + k - 8
+            if 0 <= x < 64:
+                f = 0.62 if k in (0, 15) else (0.9 if (k + y // 7) % 9 == 0 else 1.0)
+                im.set(x, y, shade(wood, f * rnd.uniform(0.94, 1.04)))
+    for y in (30, 100):                                                       # its band irons
+        x = 54 - (y - 4) * 40 // 140 - 8
+        im.rect(max(0, x), y, min(64, x + 16), y + 3, (60, 60, 64))
+    return im
+
+
+def downpipe():
+    """The well's downpipe, 64 by 128 (a body 12 across: the face shows its first 12 columns): cast iron painted
+    black-green, round (lit from the left), a bracket ring every 64."""
+    im = Img(64, 128, (30, 36, 32))
+    for x in range(12):
+        f = 0.55 + 0.9 * max(0.0, 1 - abs(x - 4) / 7)
+        im.rect(x, 0, x + 1, 128, shade((46, 58, 50), f))
+    for y0 in (24, 88):
+        im.rect(0, y0, 12, y0 + 5, (24, 26, 26))
+        im.rect(0, y0, 12, y0 + 1, (70, 74, 72))
+    im.noise(3, 2921)
+    return im
+
+
+def drain():
+    """The drain at the downpipe's foot, a flat: an iron gully grating, its bars across, dark water under."""
+    im = Img(64, 64, (20, 22, 22))
+    for y in range(64):
+        for x in range(64):
+            if x % 4 in (0, 1):
+                im.set(x, y, shade((70, 66, 62), 1.1 if x % 4 == 0 else 0.85))
+            elif y % 16 in (0, 1):
+                im.set(x, y, (60, 56, 52))
+    im.noise(4, 2922)
+    return im
+
+
+def kiosk_shutter():
+    """The kiosk's roller shutter NOW, rusted and half fallen out of its box: 64 by 40, hung from the doorway's lintel
+    (a mid texture on the open doorway: nothing blocks). Torn out of its east guide, it hangs down at the west end to
+    36 under the lintel and only to 10 at the east, the slats askew with it and plain to see (a dark joint and a lit
+    rib every 6), its bottom rail bent; at the east end the bare guide's gap. Rust as MAP22's NOW shutters (AJ22FSN),
+    in patches and runs. Under it the doorway, open."""
+    import gfx_dayreturn
+    im = Img(64, 40, (0, 0, 0, 0))
+    paint = (138, 132, 124)
+    rnd = random.Random(2923)
+    def low(x):
+        return 36 - (x * 26) // 60 if x < 60 else None                   # (columns 60..63: the guide's gap)
+    for x in range(60):
+        lo = low(x)
+        for y in range(3, lo):
+            k = (lo - 1 - y) % 6                                         # slats laid from the (slanting) foot
+            c = shade(paint, (0.5, 1.3, 1.08, 1.0, 0.94, 0.86)[k])
+            if y >= lo - 4:
+                c = shade(paint, 0.62 if y == lo - 1 else 0.8)           # the bottom rail
+            im.set(x, y, c)
+    for _ in range(14):                                                  # rust: patches, and runs down from them
+        x0, y0 = rnd.randrange(0, 56), rnd.randrange(4, 30)
+        w, n = rnd.randrange(3, 9), rnd.randrange(3, 10)
+        for x in range(x0, min(60, x0 + w)):
+            for y in range(y0, min(low(x), y0 + n)):
+                p = im.px[y * 64 + x]
+                if p[3]:
+                    im.set(x, y, gfx_dayreturn.mix(p[:3], gfx_dayreturn.RUST if rnd.random() < 0.75 else gfx_dayreturn.RUST_DARK, 0.65))
+    im.rect(0, 0, 64, 3, (56, 54, 54))                                   # its box's lip
+    im.rect(0, 3, 64, 4, (30, 30, 30))
+    im.rect(61, 0, 64, 40, (70, 68, 66))                                 # the east guide, bare
+    im.rect(61, 0, 62, 40, (40, 40, 40))
+    return im
+
+
+def gfx_dayreturn_slats(w, h):
+    import gfx_dayreturn
+    return gfx_dayreturn.slats(w, h, (150, 140, 128), now=True, seed=2924)
+
+
+def pier(h, seed=2928):
+    """The site frame's pier: ashlar in the lab's stone (gfx_fitter.STONE, as its plate's strip), courses 32 high laid
+    from the ground (the last row), the joints broken by half a block course by course; 64 wide, `h` high."""
+    import gfx_fitter
+    im = Img(64, h, gfx_fitter.STONE)
+    im.noise(9, 371)
+    rnd = random.Random(seed)
+    for k in range(h // 32):
+        y = h - 1 - 32 * k
+        im.rect(0, y, 64, y + 1, shade(gfx_fitter.STONE, 0.62))                 # the bed joint
+        im.rect(0, y - 31, 64, y - 30, shade(gfx_fitter.STONE, 1.1))             # the arris lit from above
+        x = 0 if k % 2 == 0 else 32
+        im.rect(x, y - 31, x + 1, y, shade(gfx_fitter.STONE, 0.66))             # the head joint
+        for _ in range(6):                                                      # a little tooling on each block
+            tx, ty = rnd.randrange(2, 62), y - rnd.randrange(4, 28)
+            im.rect(tx, ty, tx + rnd.randrange(2, 6), ty + 1, shade(gfx_fitter.STONE, 0.9))
+    return im
+
+
+def pier_plate():
+    """The pier's stone with the lab's plate (gfx_fitter.site_plate: ROOM 14 / NOT BUILT, 64 to 100 over the ground)
+    on it, 64 by 160 laid from the ground."""
+    import gfx_fitter
+    im, plate = pier(160), gfx_fitter.site_plate()
+    for y in range(160 - 100, 160 - 64 + 2):
+        for x in range(3, 63):
+            im.px[y * 64 + x] = list(plate.px[y * 64 + x])
+    return im
+
+
+def make_second(out):
+    out["textures/AJ29PT.png"] = pier(128).png()
+    out["textures/AJ29PL.png"] = pier_plate().png()
+    out["textures/AJ29HA.png"] = hoarding(True, 2925).png()
+    out["textures/AJ29HB.png"] = leaning_plank(hoarding(False, 2926), 2927).png()
+    out["textures/AJ29DP.png"] = downpipe().png()
+    out["flats/AJ29DG.png"] = drain().png()
+    out["textures/AJ29KS.png"] = kiosk_shutter().png()
 
 
 # --- the night's work (stage 2) -----------------------------------------------------------------------------------
