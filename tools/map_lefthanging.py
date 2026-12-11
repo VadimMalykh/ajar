@@ -51,8 +51,8 @@ side in its west end, behind a pane of glass in its mouth since 2026-12-11
 (way_home(grille="glass"), MAP26's: through BLUE hung anywhere NOW he comes out
 behind it, sees the room and goes no further), the brass frame 106 in its east
 end, plain brass that takes any door since 2026-12-11 (BLUE's alone, inlaid
-BLUE, until then; PLAN.md, "The way out's brass frame with a pane: MAP15 and
-MAP24 (built 2026-12-11)"). Its twins stay BLUE's alone, inlaid: 126 THEN in
+BLUE, until then; PLAN.md, "The way out's brass frame with a pane: MAP24
+(built 2026-12-11)"). Its twins stay BLUE's alone, inlaid: 126 THEN in
 the sealed store, 146 BEFORE a brass pier standing free in yard A. BLUE hung
 BEFORE in 146 is old BLUE in 126 and 106: the room opens onto itself
 (AjarHandler.ComeHome) and walking into either end ends the level (the pane,
@@ -309,7 +309,7 @@ m.sectors[-1]["id"] = BRASS_LEAF
 # into the night room's south wall. The night room NOW is way_home, one clean room (no grille): BLUE's far side 202
 # in its west end (a grate before it: an outfall), the brass frame 106 in its east end. BLUE cannot be carried
 # through the hatch, so it cannot be carried to 106. No ready-made way out.
-# (2026-12-11, PLAN.md "The way out's brass frame with a pane: MAP15 and MAP24") 106 is plain brass and takes any
+# (2026-12-11, PLAN.md "The way out's brass frame with a pane: MAP24") 106 is plain brass and takes any
 # door, and BLUE's far side 202 is behind a pane of glass in the room's west mouth (grille="glass", MAP26's): through
 # BLUE hung anywhere NOW he comes out in the far side's recess behind it, sees the room, and goes no further, so no
 # door at all is carried into the room NOW (the hatch is for empty hands). The grate stays where it was, 32 deep

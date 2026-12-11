@@ -1492,7 +1492,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("nothingAcrossTheNightRoom", InNight(mo) && mo.pos.x > 600, Where(mo)); }
 		if (At()) { Pose(mo, 640, 1220, 180); WalkTo(420, 1220); }
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("nothingAcrossTheNightRoomNorth", InNight(mo) && mo.pos.x < 450, Where(mo)); }
-		// the pane (2026-12-11, PLAN.md "The way out's brass frame with a pane: MAP15 and MAP24"): BLUE's far side 202 is
+		// the pane (2026-12-11, PLAN.md "The way out's brass frame with a pane: MAP24"): BLUE's far side 202 is
 		// behind a pane of glass in the room's west mouth (x 368, y 1088..1152; the far side's portal 16 behind it). BLUE
 		// hung NOW in 105 (the lobby's west wall): through it into the recess behind the pane; walked at straight and
 		// aslant, and run at through BLUE from the lobby, nobody passes into the room; the brass frame is seen through it;
