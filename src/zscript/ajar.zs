@@ -1794,6 +1794,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
+		if (level.mapname ~== "MAP11" && mode == 12) { WaitingHallScript(mo, t); return; }     // MAP11's wing, the classic package's (map11wing.zs)
 		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
@@ -1816,6 +1817,7 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP13" && mode == 1) SightUnseenScript(mo, t);
 		else if (level.mapname ~== "MAP13" && mode == 2) SightUnseenViews2(mo, t);       // the views, the ring's among them (map13test.zs)
 		else if (level.mapname ~== "MAP13" && mode == 3) SightUnseenRing(mo, t);         // the ring's cases (map13test.zs)
+		else if (level.mapname ~== "MAP13" && mode == 4) SightUnseenTrials(mo, t);       // the trials hall, the classic package's (map13test.zs)
 		else if (level.mapname ~== "MAP14" && mode == 1) OnTheLevelScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 1) OnReflectionScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 3) OnReflectionSecret(mo, t);
