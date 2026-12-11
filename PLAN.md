@@ -1027,7 +1027,9 @@ NOW, THEN and BEFORE, each brought home at its own time by way of the next older
 door actions, nothing stuck. Not read by him. **Built** 2026-12-12, not played by him: the four-times lab (map ROUND, `MAP=ROUND ./run.sh`; "The
 four-times lab, as built") and the flood's lab (map FLOOD, `MAP=FLOOD ./run.sh`; "The flood's lab, as built and
 measured"), both at the end, each with what it found for the level. **Not begun: the level** (AFTER and NOW first).
-It waits on his word on three lines and no door through the bus, and owes from the labs: monsters at the earlier
+It waits on his word on four things ("MAP30: where it stands after the labs", at the end): three lines, no door
+through the bus, all four times at once and no longer in stages, the flood's reading; and on MAP29's bigger High
+Street (task `map29-bigger`, another session's, open), whose ground MAP30 stands on. It owes from the labs: monsters at the earlier
 times beside the bus's doorways (`LinkedAt`), the home frame's words THEN and BEFORE, the flood's growing mix and
 little ammunition (not tried), a second line out of the vault if the flood is to be bigger, where the watched
 figure goes, the capsule door's look, RED leaving his hands, sound through the mouth.
@@ -58721,3 +58723,32 @@ and the giving up are the game's. No other monster is touched.
 4. **The cell cannot be held**, as the plan wants: 15 to 38 seconds against the full mix.
 5. **GREEN's width sets the flood's size**, not the spawner: 30 a minute through one door. A bigger flood needs a
    second line out of the vault, not a faster source.
+
+## MAP30: where it stands after the labs (2026-12-12, Claude on Fable)
+
+Agreed with Vadim: the concept, the round through the four times by the bus, the end. Built and merged: the end's
+lab (LOOP, played by him, his three notes built), the four-times lab (ROUND) and the flood's lab (FLOOD), neither
+played by him. Nothing of the level itself exists.
+
+**Put to him, not answered:**
+1. **Three lines**, one hung at each earlier time (NOW, THEN, BEFORE), not the five to seven first proposed.
+2. **No door rides the bus**: each door is dealt with at its own time.
+3. **All four times at once.** "AFTER and NOW first" was agreed when four times in one map was untried. ROUND has
+   them working, and the three-line graph does not divide: the door hung NOW goes home through the old self of the
+   one hung THEN. Claude's proposal: the level is built with all four times from its first version, and is staged
+   by what is in it instead: first the round and the untying in the town's walls with the end from LOOP; then the
+   flood and the hall; then the fights, the secret second ending and the dressing.
+4. **The flood's reading** ("The flood's lab, as built and measured"): little ammunition in the hall and a mix that
+   grows, so that the hall is crossed early and cannot be held; no shots come through a door.
+
+**What the level's first version needs before a worker can have it** (Claude's list):
+- The ground: the square and the High Street as one builder per time with a table of looks (today three modules,
+  each for one time). MAP29's High Street is being made bigger by another session's open task; MAP30's ground
+  waits for that to be merged, or takes only the square and the street's north half.
+- The looks: the town AFTER in Doom's look (the leak's taken look; MAP25's is the only one drawn) and the town
+  BEFORE (none exists). A board for each when he says.
+- The graph on the town's places: which three doors (the colours' own far sides are MAP01's rooms: RED the hall's
+  west wall, GREEN the vault, both used by the end), which frames on the street, which three rooms behind its
+  fronts, where the open ground BEFORE is; then `solve.py` on it, as ROUND's.
+- From the labs: the bus's doorways and monsters at the earlier times (`LinkedAt`), the home frame's words at
+  THEN and BEFORE, where the watched figure goes, the capsule door's look.
