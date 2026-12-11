@@ -57288,3 +57288,22 @@ ot 775), CREW 3 29, CREW 5 11; failed 0 each, no script error or warning in any 
 **Not tested:** a real player's turn at a run (the test sets his velocity; with momentum the turn takes some tics,
 so he comes to it later than the test's worst case, when the slab is lower); the way on shut behind him after a save and a load; coming back to a
 sealed way from the room's side (no map has a second way in after the room is over); play by hand.
+
+### The last round before the merge (2026-12-11, the session; the turn of 17:09)
+
+- **Sent back once**: the brief had a rule that let the way on open again if he got back into its way while it
+  came down. The worker's run showed that this rule was the only way back in, and that back inside the room was
+  still over, with the old dead end. The rule was the session's mistake and is out: the shutter's own `Clear()`
+  puts anyone in its way out on the far side.
+- The turn brought MAP28's dressing, MAP25's Entryway and the classic wings of MAP11, 13 and 17 from main; none
+  touches the crew rules. Packed at 0c3e3c8.
+- pkgdiff, main's package against the packed one: 6141 entries identical, 4 differ (`zscript/crew.zs`,
+  `crewtest.zs`, `map34.zs`, `rigtest.zs`); no map, no picture. The classic package is main's, 14 of 14.
+- On the packed package, one run each, failed 0 each, no line with an error or a warning in any log: RIG MODE 3
+  110, 4 11, 5 59, 6 5, 7 13, 8 65, 9 19, 10 5; MAP34 MODE 3 156, 4 7, 5 3, 6 3, 7 4; CREW MODE 3 29, 4 6, 5 11,
+  6 5, 7 3, 8 5; SPEC MODE 3 16. The counts are the worker's. `w2OpenedByItsRocket` passed in this run.
+  - RIG 3, `runBackStoppedOutside`: turned at once, put out by `Clear()` for 1 tic, against the slab for 10, down
+    11 tics after he was clear, then `sealed`.
+  - MAP34 3, `rigWayShutBehindHim`: at (3087, 4864), the way down, `behind` and `sealed`.
+- **Not tested**: a game saved and loaded while the way comes down or once it is sealed; a real player's turn at a
+  run (the test sets his velocity); play by hand.
