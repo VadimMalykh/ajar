@@ -957,9 +957,13 @@ and the bus "as part of player's round through the city"; "MAP30: Vadim's answer
 times", at the end): the law holds for every door but RED; the town untied door by door with the route board; the
 square and the High Street; the flood out of the vault with GREEN its line; he comes by LINE 6; the end's details;
 the ordinary way out as a secret second ending; no map of id's; "As You Were"; the end's lab and the flood's lab
-first. **Proposed on his idea, not answered**: the round AFTER, NOW, THEN, BEFORE and back by the bus's own line, a
-rusted door taken down at its own time. **Being built**: the end's lab (map LOOP, task `loop-lab`). Not begun: the
-flood's lab, the model, the level.
+first. **Agreed the same day** (Vadim: "1 - ok / 2 - yes / 3 - yes / 4 - no need for now / 5 - ok"): the round
+AFTER, NOW, THEN, BEFORE and back by the bus's own line at the stop; a rusted door comes down only at its own time,
+the years on it say which, and each line cut gives a stretch of the street AFTER back; GREEN is the line he cannot
+reach in the past, and opening the hall lets Doom back over all he freed; nothing more of the game has to be in for
+now; built in stages, AFTER and NOW first. **Being built**: the end's lab (map LOOP, task `loop-lab`). **Being
+read**: what the solver, `Times`, the old-door law and the leak take at four times. Not begun: the flood's lab, the
+model, the level.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -57771,6 +57775,13 @@ stages: AFTER and NOW first, as a playable untying with the end; then THEN; then
    freed?
 4. What else of the game must be in (the table's last row), and whether the eve and the held 15th stay out?
 5. The size and the stages: AFTER and NOW first?
+
+**Answered 2026-12-11** (Vadim): "1 - ok / 2 - yes / 3 - yes / 4 - no need for now / 5 - ok". So: (1) the round
+by the bus's own line, no carried time door; (2) the rule as put; (3) the failing as put; (4) nothing more of the
+game has to be in for now, the eve and the held 15th stay out; (5) the size and the stages, AFTER and NOW first.
+What follows, in order: a reading of what `solve.py`, `Times`, the old-door law and the leak take at four times
+(a reader on Opus, begun); the graph and its model, before any graph is written here; the flood's lab once the
+end's lab is past its builds (memory: six other tasks build on this machine).
 
 ### The end's lab, as designed (map LOOP; task `loop-lab`, a worker on Opus)
 
