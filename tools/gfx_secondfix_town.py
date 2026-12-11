@@ -444,46 +444,6 @@ def exit_doors():
     return im
 
 
-def projector():
-    """The projector's casing, 64 by 56 (its body 48 across and 56 high: one face shows the first 48 columns)."""
-    body = (54, 62, 58)
-    im = Img(64, 56, body)
-    im.rect(0, 0, 64, 2, shade(body, 1.5))
-    im.disc(12, 10, 9, (30, 32, 30))                                          # the spools, edge on, on their arms
-    im.disc(12, 10, 3, (150, 150, 140))
-    im.disc(36, 10, 9, (30, 32, 30))
-    im.disc(36, 10, 3, (150, 150, 140))
-    im.rect(4, 20, 44, 40, shade(body, 1.15))                                 # the mechanism's door, its rivets
-    im.frame(4, 20, 44, 40, shade(body, 0.6), 1)
-    for x in (7, 41):
-        for y in (23, 37):
-            im.set(x, y, (180, 180, 170))
-    im.disc(24, 30, 4, (20, 22, 24))                                          # the lens's barrel
-    im.disc(24, 30, 2, (120, 130, 150))
-    im.rect(48, 0, 64, 56, shade(body, 0.7))
-    im.rect(0, 44, 64, 56, (36, 36, 38))                                      # its pedestal
-    im.rect(0, 44, 64, 45, (80, 80, 82))
-    im.noise(3, 2981)
-    return im
-
-
-def notice_board(foyer):
-    """The foyer's wall (AJYF1) with a framed board of bills, 64 by 160 (the wall from 208 to 48)."""
-    im = copy(foyer)
-    im.rect(6, 22, 58, 112, (110, 76, 40))                                    # the frame
-    im.rect(8, 24, 56, 110, (40, 72, 46))                                     # the baize
-    rnd = random.Random(2982)
-    for k, (x, y, w, h, c) in enumerate(((10, 27, 22, 30, IVORY), (34, 27, 20, 22, (230, 200, 120)),
-                                         (11, 60, 20, 26, (220, 180, 170)), (34, 52, 20, 34, IVORY),
-                                         (12, 90, 40, 17, (200, 210, 220)))):
-        im.rect(x, y, x + w, y + h, c)
-        for ly in range(y + 4, y + h - 2, 3):
-            im.rect(x + 2, ly, x + 2 + rnd.randint(w // 2, w - 4), ly + 1, shade(c, 0.45))
-        im.set(x + w // 2, y + 1, (200, 30, 30))                              # the pins
-    im.rect(10, 27, 32, 33, (150, 30, 30))                                    # a bill's red heading
-    return im
-
-
 IVORY = (232, 224, 200)
 
 
@@ -940,6 +900,401 @@ def glass_roof():
     return im
 
 
+# =====================================================================================================================
+# Stage 2
+# =====================================================================================================================
+gfx.DIGITS.setdefault(":", ("00000", "00100", "00000", "00100", "00000"))
+gfx.DIGITS.setdefault("W", ("10001", "10001", "10101", "11011", "10001"))
+gfx.DIGITS.setdefault("K", ("10001", "10010", "11100", "10010", "10001"))
+gfx.DIGITS.setdefault(".", ("00000", "00000", "00000", "00000", "00100"))
+FILM = "TOMORROW"
+BUS_RED, BUS_CREAM = (128, 36, 30), (214, 200, 160)
+
+
+def notice_board2(foyer):
+    """The foyer's notice board, 80 by 160 (its north wall west of the pay box, x 1808..1888, from 208 to 48): a framed
+    board on the wall's dado, TONIGHT / TOMORROW / CONTINUOUS PERFORMANCE on its bill in red and black, two small bills
+    under it."""
+    im = Img(80, 160)
+    for y in range(160):
+        for x in range(80):
+            im.px[y * 80 + x] = list(foyer.px[y * foyer.w + x % foyer.w])
+    im.rect(4, 14, 76, 118, (110, 76, 40))                                    # the frame
+    im.rect(6, 16, 74, 116, (40, 72, 46))                                     # the baize
+    im.rect(8, 19, 72, 80, IVORY)                                             # the bill
+    im.frame(8, 19, 72, 80, shade(IVORY, 0.7), 1)
+    centred(im, "TONIGHT", 23, (30, 28, 30), 1, x0=8, w=64)
+    im.rect(14, 31, 66, 32, (150, 30, 30))
+    centred(im, FILM, 36, RED, 1, x0=8, w=64)
+    centred(im, FILM, 37, shade(RED, 0.7), 1, x0=8, w=64)                     # (a heavier face for the title)
+    im.rect(14, 46, 66, 47, (150, 30, 30))
+    centred(im, "CONTINUOUS", 52, (30, 28, 30), 1, x0=8, w=64)
+    centred(im, "PERFORMANCE", 60, (30, 28, 30), 1, x0=8, w=64)
+    for x in range(20, 60, 3):                                                # a line of small print
+        im.rect(x, 70, x + 2, 71, (110, 104, 96))
+    im.set(40, 20, (200, 30, 30))                                             # its pins
+    im.set(10, 21, (200, 30, 30))
+    im.set(70, 21, (200, 30, 30))
+    rnd = random.Random(3010)
+    for x, y, w, h, c in ((10, 84, 28, 28, (230, 200, 120)), (42, 84, 28, 28, (200, 210, 220))):
+        im.rect(x, y, x + w, y + h, c)
+        for ly in range(y + 5, y + h - 2, 3):
+            im.rect(x + 2, ly, x + 2 + rnd.randint(w // 2, w - 4), ly + 1, shade(c, 0.45))
+        im.rect(x + 2, y + 2, x + w - 2, y + 4, shade(c, 0.5))
+        im.set(x + w // 2, y + 1, (200, 30, 30))
+    return im
+
+
+def film_bill():
+    """The bill of TOMORROW, 48 by 72: the title in red over a picture of a bus stop at night, the old bus side on, its
+    door lit and figures before it (dark, with eyes: brown ones, two grey ones with guns), a line of small print."""
+    im = Img(48, 72, IVORY)
+    im.frame(0, 0, 48, 72, shade(IVORY, 0.72), 1)
+    centred(im, FILM, 3, RED, 1, w=48)
+    centred(im, FILM, 4, shade(RED, 0.72), 1, w=48)
+    pic = (3, 12, 45, 58)                                                     # the picture: the square at night
+    im.rect(pic[0], pic[1], pic[2], pic[3], (16, 18, 34))
+    im.rect(pic[0], 44, pic[2], pic[3], (44, 42, 46))                         # the ground
+    im.rect(5, 22, 43, 44, BUS_RED)                                           # the bus side on
+    im.rect(5, 22, 43, 24, shade(BUS_RED, 1.3))
+    im.rect(5, 32, 43, 34, BUS_CREAM)
+    for x in range(7, 41, 6):                                                 # its windows, dark
+        im.rect(x, 25, x + 4, 31, (30, 30, 44))
+    im.rect(23, 34, 29, 44, (255, 230, 150))                                  # door 4, lit
+    im.rect(24, 35, 28, 44, (255, 246, 200))
+    for k, (x, c) in enumerate(((9, (120, 72, 48)), (15, (120, 72, 48)), (33, (110, 112, 100)), (39, (120, 72, 48)),
+                                (20, (110, 112, 100)), (31, (120, 72, 48)))):
+        y = 46 + (k % 2) * 4                                                  # the company before the door, dark
+        im.rect(x, y - 6, x + 3, y + 1, shade(c, 0.6))
+        im.rect(x, y - 7, x + 3, y - 5, shade(c, 0.8))
+        im.set(x, y - 6, (255, 90, 40))                                       # their eyes
+        im.set(x + 2, y - 6, (255, 90, 40))
+    im.frame(pic[0], pic[1], pic[2], pic[3], (30, 28, 30), 1)
+    for x in range(6, 42, 3):                                                 # small print, two lines
+        im.rect(x, 61, x + 2, 62, (100, 94, 86))
+        if x < 34:
+            im.rect(x + 4, 65, x + 6, 66, (100, 94, 86))
+    im.noise(3, 3011)
+    return im
+
+
+def stair_bill(side):
+    """The stair's landing seen from the street door, 64 by 96 (the foyer's floor 48 to the landing's 144): the
+    panelled side (AJYCS1) with the bill of TOMORROW pinned on it."""
+    im = Img(64, 96)
+    for y in range(96):
+        for x in range(64):
+            im.px[y * 64 + x] = list(side.px[(y % side.h) * side.w + x % side.w])
+    paste(im, film_bill(), 8, 10)
+    for x, y in ((9, 11), (54, 11)):
+        im.set(x, y, (200, 30, 30))
+    return im
+
+
+def glare(flat):
+    """The beam's glare seen in a port from the auditorium (64 by 64; the flat the same): a warm white, brightest in
+    the middle, a lens's faint rings."""
+    import math
+    im = Img(64, 64, (255, 240, 200))
+    for y in range(64):
+        for x in range(64):
+            r = math.hypot(x - 31.5, y - 31.5) / 45
+            c = tuple(int(255 - (255 - v) * min(1, r)) for v in (236, 206, 150))
+            if not flat and 0.42 < r < 0.46:
+                c = shade(c, 0.94)
+            im.set(x, y, c)
+    return im
+
+
+def projector_mech():
+    """The projector's mechanism, a side 64 by 56 (its body 32 across; the lens's side): dark green-grey enamel, the
+    gate's door with its rivets, the drive's housing, a step at its foot where it stands on the pedestal."""
+    body = (54, 62, 58)
+    im = Img(64, 56, body)
+    im.rect(0, 0, 64, 2, shade(body, 1.5))
+    im.rect(4, 8, 28, 36, shade(body, 1.15))                                  # the gate's door
+    im.frame(4, 8, 28, 36, shade(body, 0.6), 1)
+    for x, y in ((6, 10), (25, 10), (6, 33), (25, 33)):
+        im.set(x, y, (180, 180, 170))
+    im.rect(14, 18, 18, 26, (30, 32, 30))                                     # its latch
+    im.disc(46, 20, 8, shade(body, 0.8))                                      # the drive's housing
+    im.disc(46, 20, 6, shade(body, 1.2))
+    im.disc(46, 20, 2, (150, 150, 140))
+    im.rect(0, 40, 64, 56, (36, 36, 38))                                      # the pedestal under it
+    im.rect(0, 40, 64, 41, (80, 80, 82))
+    im.rect(0, 52, 64, 56, (26, 26, 28))
+    im.noise(3, 3012)
+    return im
+
+
+def projector_lamp():
+    """The lamp house, a side 64 by 80 (its body 24 across, 80 high): black iron, louvres, the arc's little red window,
+    the chimney's foot at the top, the same pedestal."""
+    iron = (40, 42, 44)
+    im = Img(64, 80, iron)
+    im.rect(0, 0, 64, 6, shade(iron, 0.7))                                    # the chimney's collar
+    for y in range(10, 40, 4):                                                # the louvres
+        im.rect(6, y, 58, y + 2, shade(iron, 1.5))
+        im.rect(6, y + 2, 58, y + 3, shade(iron, 0.6))
+    im.rect(24, 44, 40, 54, (30, 20, 18))                                     # the arc's peep window
+    im.rect(26, 46, 38, 52, (200, 60, 30))
+    im.rect(0, 64, 64, 80, (36, 36, 38))                                      # the pedestal
+    im.rect(0, 64, 64, 65, (80, 80, 82))
+    im.noise(3, 3013)
+    return im
+
+
+def projector_plain():
+    """The far side, 64 by 56: plain enamel with the mechanism's inspection door and its handle, the pedestal."""
+    body = (54, 62, 58)
+    im = Img(64, 56, body)
+    im.rect(0, 0, 64, 2, shade(body, 1.5))
+    im.rect(10, 8, 54, 36, shade(body, 0.92))
+    im.frame(10, 8, 54, 36, shade(body, 0.55), 1)
+    im.rect(46, 18, 50, 26, (150, 150, 140))                                  # its handle
+    im.rect(0, 40, 64, 56, (36, 36, 38))
+    im.rect(0, 40, 64, 41, (80, 80, 82))
+    im.rect(0, 52, 64, 56, (26, 26, 28))
+    im.noise(3, 3014)
+    return im
+
+
+def lens_barrel():
+    """The lens barrel's side (a 3D floor's side, 64 by 12): black tube, a brass ring at its mouth."""
+    im = Img(64, 12, (26, 26, 28))
+    im.rect(0, 0, 64, 2, (60, 60, 64))
+    im.rect(0, 10, 64, 12, (14, 14, 16))
+    for x in range(0, 64, 16):
+        im.rect(x, 0, x + 3, 12, (170, 136, 60))                              # (its ring, wherever its end falls)
+    return im
+
+
+def spool_case():
+    """A spool case seen face on (a wall sprite 48 across): a round black box, its hub, the film's slot."""
+    import math
+    im = Img(48, 48, (0, 0, 0, 0))
+    for y in range(48):
+        for x in range(48):
+            r = math.hypot(x - 23.5, y - 23.5)
+            if r <= 23:
+                im.set(x, y, shade((44, 46, 48), 1.25 - 0.35 * (y / 48) - (0.3 if r > 21 else 0)))
+    im.disc(24, 24, 5, (120, 120, 112))
+    im.disc(24, 24, 2, (40, 40, 40))
+    for a in range(0, 360, 60):                                               # its screws
+        im.set(24 + int(16 * math.cos(math.radians(a))), 24 + int(16 * math.sin(math.radians(a))), (150, 150, 140))
+    return im
+
+
+def canopy_soffit(lit):
+    """The canopy's underside, 64 by 64: cream panels, a lamp in each (lit by night, out by day)."""
+    im = Img(64, 64, shade(FAIENCE, 0.95))
+    for k in (0, 32):
+        im.rect(k, 0, k + 1, 64, shade(GILT, 0.7))
+        im.rect(0, k, 64, k + 1, shade(GILT, 0.7))
+    for cx in (16, 48):
+        for cy in (16, 48):
+            im.disc(cx, cy, 6, GILT)
+            if lit:
+                im.disc(cx, cy, 5, (255, 244, 200))
+                im.disc(cx, cy, 2, (255, 255, 240))
+            else:
+                im.disc(cx, cy, 5, (176, 170, 150))
+    im.noise(2, 3015 + lit)
+    return im
+
+
+def canopy_edge_dark():
+    """The fascia by day: the bulbs out."""
+    im = Img(64, 32, RED)
+    im.rect(0, 0, 64, 3, GILT)
+    im.rect(0, 29, 64, 32, GILT)
+    im.rect(0, 3, 64, 4, shade(GILT, 0.5))
+    for x in range(4, 64, 8):
+        im.disc(x + 0.5, 16, 2.5, (150, 140, 120))
+    im.noise(3, 2979)
+    return im
+
+
+# --- the back lane's dress ------------------------------------------------------------------------------------------
+def lane_door(base, kind):
+    """A bay of the houses' backs (64 by 512, the foot at row 512) with a back door (kind "door": a ledged door, its
+    step) or a yard gate (kind "gate": boarded, taller, a latch)."""
+    im = copy(base)
+    paint = (52, 70, 56) if kind == "door" else (94, 70, 46)
+    if kind == "door":
+        x1, x2, top = 16, 48, 512 - 104
+        im.rect(x1 - 3, top - 6, x2 + 3, top, shade(STONE, 0.85))            # the lintel
+        im.rect(x1, top, x2, 504, paint)
+        for x in range(x1 + 2, x2, 7):
+            im.rect(x, top, x + 1, 504, shade(paint, 0.7))
+        for y in (top + 14, top + 52, top + 88):
+            im.rect(x1, y, x2, y + 4, shade(paint, 1.15))
+        im.rect(x2 - 8, top + 50, x2 - 4, top + 54, (150, 140, 110))          # the knob
+        im.rect(x1 - 4, 504, x2 + 4, 512, shade(STONE, 0.8))                  # the step
+    else:
+        x1, x2, top = 4, 60, 512 - 132
+        im.rect(x1, top, x2, 512, paint)
+        for x in range(x1, x2, 8):
+            im.rect(x, top + (3 if (x // 8) % 2 else 0), x + 1, 512, shade(paint, 0.62))
+        im.rect(x1, top, x2, top + 2, shade(paint, 0.75))
+        for y in (top + 20, top + 100):
+            im.rect(x1, y, x2, y + 6, shade(paint, 1.1))
+        im.rect(x2 - 14, top + 60, x2 - 4, top + 62, (40, 40, 40))           # the latch
+        im.disc(x2 - 6, top + 61, 2, (40, 40, 40))
+        soot(im, top, 512, 1.0, 0.75)
+    im.noise(3, 3016 + len(kind))
+    return im
+
+
+def whitewash(base, gate):
+    """A stretch of yard walls (64 by 512): the houses' backs behind and above them, the yard wall in front to 152
+    over the lane, whitewashed (worn to the brick in places), its coping; `gate`: a yard gate in it."""
+    im = copy(base)
+    soot(im, 0, 360, 0.82, 0.82)                                              # (the backs further off)
+    lime = (222, 220, 206)
+    top = 512 - 152
+    rnd = random.Random(3018 + gate)
+    im.rect(0, top, 64, 512, lime)
+    for y in range(top + 6, 512, 8):
+        for x in range(-8 if (y // 8) % 2 else 0, 64, 16):
+            im.rect(max(0, x), y, min(64, x + 1), y + 8, shade(lime, 0.9))
+        im.rect(0, y, 64, y + 1, shade(lime, 0.92))
+    for _ in range(6):                                                        # worn to the brick
+        x, y = rnd.randrange(0, 56), rnd.randrange(top + 20, 500)
+        for k in range(rnd.randint(6, 14)):
+            im.rect(x + rnd.randint(-2, 2), y + k, x + rnd.randint(4, 9), y + k + 1, shade(BRICK, rnd.uniform(0.8, 1.0)))
+    im.rect(0, top - 6, 64, top, shade(STONE, 0.75))                         # the coping
+    im.rect(0, top - 6, 64, top - 5, shade(STONE, 1.05))
+    soot(im, 470, 512, 1.0, 0.78)                                             # splash at its foot
+    if gate:
+        paint = (60, 84, 112)
+        im.rect(8, top + 14, 56, 512, paint)
+        for x in range(8, 56, 8):
+            im.rect(x, top + 14, x + 1, 512, shade(paint, 0.6))
+        for y in (top + 30, top + 110):
+            im.rect(8, y, 56, y + 5, shade(paint, 1.15))
+        im.disc(48, top + 72, 2, (40, 40, 40))
+    im.noise(3, 3019 + gate)
+    return im
+
+
+def handcart(top):
+    """A costermonger's handcart (a body 64 by 28, 28 high): its side, the bed's boards over a big spoked wheel, the
+    shafts' ends; `top` the bed from above."""
+    wood = (130, 96, 60)
+    if top:
+        im = Img(64, 64, wood)
+        for y in range(0, 64, 8):
+            im.rect(0, y, 64, y + 1, shade(wood, 0.6))
+        im.noise(5, 3020)
+        return im
+    im = Img(64, 28, (26, 24, 22))                                             # (the dark under its bed)
+    im.rect(0, 0, 64, 6, wood)                                                # the bed's side board
+    im.rect(0, 5, 64, 6, shade(wood, 0.6))
+    import math
+    for y in range(28):
+        for x in range(64):
+            r = math.hypot(x - 32, y - 16)
+            if 10 <= r <= 12:
+                im.set(x, y, (40, 34, 28))                                    # the wheel's iron tyre
+            elif r < 10 and (abs(x - 32) < 1.2 or abs(y - 16) < 1.2 or abs(abs(x - 32) - abs(y - 16)) < 1.2):
+                im.set(x, y, shade(wood, 0.8))                                # its spokes
+    im.disc(32, 16, 2, (60, 50, 40))
+    for x in (2, 60):                                                         # the legs at its ends
+        im.rect(x, 6, x + 2, 28, shade(wood, 0.7))
+    return im
+
+
+# --- the market's stalls ------------------------------------------------------------------------------------------
+def bare_stall():
+    """A stall stripped for the night, its side 64 by 40: the board's edge, the trestle's legs, empty crates stacked
+    under it (the dark between them)."""
+    board = (150, 116, 76)
+    im = Img(64, 40, (20, 18, 16))
+    im.rect(0, 0, 64, 5, board)
+    im.rect(0, 4, 64, 5, shade(board, 0.55))
+    for x in (3, 57):
+        im.rect(x, 5, x + 4, 40, shade(board, 0.8))
+    deal = (176, 140, 92)
+    for x0, y0 in ((10, 18), (30, 22), (44, 14)):                             # the empty crates under it
+        im.rect(x0, y0, x0 + 14 + (x0 == 30) * 2, 40, shade(deal, 0.7))
+        for y in range(y0 + 2, 40, 4):
+            im.rect(x0 + 1, y, x0 + 13 + (x0 == 30) * 2, y + 1, shade(deal, 0.45))
+    im.noise(4, 3021)
+    return im
+
+
+def scales(top):
+    """A grocer's scales on the stall (a body 24 by 16, 20 high over the board): brass pan and weights; `top`."""
+    brass = (190, 150, 70)
+    if top:
+        im = Img(64, 64, shade(brass, 0.8))
+        import math
+        for y in range(64):
+            for x in range(64):
+                if math.hypot(x % 32 - 15.5, y % 32 - 15.5) < 12:
+                    im.set(x, y, shade(brass, 1.1 - 0.02 * math.hypot(x % 32 - 15.5, y % 32 - 15.5)))
+        return im
+    im = Img(64, 20, (40, 36, 30))
+    im.rect(0, 0, 64, 4, brass)                                               # the pan's rim
+    im.rect(0, 3, 64, 4, shade(brass, 0.6))
+    for x in range(4, 64, 16):                                                # the weights, a dial
+        im.rect(x, 8, x + 6, 20, shade(brass, 0.9))
+        im.rect(x + 1, 6, x + 5, 8, shade(brass, 0.9))
+    im.disc(56, 12, 5, (230, 226, 210))
+    im.rect(56, 8, 57, 12, (30, 30, 30))
+    return im
+
+
+def baskets(top):
+    """A stack of wicker baskets (a body 24 square, 32 high over the board): woven ribs, their rims; `top`: the top
+    basket's inside, empty."""
+    wicker = (176, 138, 82)
+    im = Img(64, 64 if top else 32, wicker)
+    for y in range(im.h):
+        for x in range(64):
+            if (x + (y // 3) * 2) % 6 < 2:
+                im.set(x, y, shade(wicker, 0.75))
+    if not top:
+        for y in (0, 10, 20):
+            im.rect(0, y, 64, y + 2, shade(wicker, 1.15))
+            im.rect(0, y + 2, 64, y + 3, shade(wicker, 0.5))
+    else:
+        im.rect(0, 0, 64, 64, shade(wicker, 0.7))
+        for y in range(0, 64, 4):
+            im.rect(0, y, 64, y + 1, shade(wicker, 0.55))
+    im.noise(4, 3022 + top)
+    return im
+
+
+def viaduct_plate(slab):
+    """The arch's slab (192 by 128) with the line's number plate over the arch: a cast-iron plate, white figures."""
+    im = copy(slab)
+    im.rect(78, 58, 114, 82, (28, 30, 34))
+    im.frame(78, 58, 114, 82, (70, 72, 78), 2)
+    centred(im, "27", 64, (230, 228, 220), 2, x0=78, w=36)
+    for x, y in ((81, 61), (110, 61), (81, 78), (110, 78)):
+        im.set(x, y, (120, 120, 126))
+    return im
+
+
+def viaduct_pier():
+    """A pier's face, 64 by 384 (the deck's 352 to the street): stone quoins at its edges over the blue brick, a
+    stone base course, the string course and coping as the face's."""
+    im = brick(64, 384, BLUE_BRICK, (36, 36, 44), 3023, var=(0.8, 0.92, 1.0, 1.1))
+    im.noise(5, 3024)
+    viaduct_courses(im, 64)
+    for k, y in enumerate(range(48, 360, 24)):                                # quoins, long and short in turn
+        w = 20 if k % 2 else 12
+        for x0, x1 in ((0, w), (64 - w, 64)):
+            im.rect(x0, y + 1, x1, y + 23, shade(M_STONE, 0.84 + 0.04 * (k % 3)))
+            im.rect(x0, y, x1, y + 1, shade(M_STONE, 0.45))
+    im.rect(0, 352, 64, 384, shade(M_STONE, 0.7))                             # its base course
+    im.rect(0, 352, 64, 353, shade(M_STONE, 1.0))
+    soot(im, 300, 384, 1.0, 0.75)
+    return im
+
+
 def make(out):
     out["flats/AJ29GF.png"] = glass_roof().png()
     out["textures/AJ29LB.png"] = backs(True).png()
@@ -955,9 +1310,7 @@ def make(out):
     out["textures/AJ29CN.png"] = ph_name().png()
     out["textures/AJ29CC.png"] = canopy_edge().png()
     out["textures/AJ29EX.png"] = exit_doors().png()
-    out["textures/AJ29PJ.png"] = projector().png()
     import gfx_cinema
-    out["textures/AJ29NB.png"] = notice_board(gfx_cinema.wall(1, "F")).png()
     out["textures/AJ29MF.png"] = market_front().png()
     wall = market_wall()
     out["textures/AJ29MW.png"] = wall.png()
@@ -978,8 +1331,37 @@ def make(out):
     out["textures/AJ29KC.png"] = crate().png()
     out["textures/AJ29KH.png"] = hooks().png()
     out["textures/AJ29VD.png"] = viaduct_face().png()
-    out["textures/AJ29VA.png"] = viaduct_slab().png()
     out["textures/AJ29VB.png"] = vault_wall().png()
     out["textures/AJ29VG.png"] = viaduct_gates().png()
     out["sprites/AJ2QA0.png"] = signal(True).png(grab=(12, 128))
     out["sprites/AJ2QB0.png"] = signal(False).png(grab=(12, 128))
+    # stage 2
+    out["textures/AJ29NB.png"] = notice_board2(gfx_cinema.wall(1, "F")).png()
+    side = gfx_cinema.counter(1)[0]
+    out["textures/AJ29BL.png"] = stair_bill(side).png()
+    out["textures/AJ29GZ.png"] = glare(False).png()
+    out["flats/AJ29GY.png"] = glare(True).png()
+    out["textures/AJ29PJ.png"] = projector_mech().png()
+    out["textures/AJ29PK.png"] = projector_lamp().png()
+    out["textures/AJ29PN.png"] = projector_plain().png()
+    out["textures/AJ29PQ.png"] = lens_barrel().png()
+    out["sprites/AJ2SA0.png"] = spool_case().png(grab=(24, 48))
+    out["flats/AJ29SL.png"] = canopy_soffit(True).png()
+    out["flats/AJ29SM.png"] = canopy_soffit(False).png()
+    out["textures/AJ29CQ.png"] = canopy_edge_dark().png()
+    plain = backs(False)
+    out["textures/AJ29LD.png"] = lane_door(plain, "door").png()
+    out["textures/AJ29LY.png"] = lane_door(plain, "gate").png()
+    out["textures/AJ29LW.png"] = whitewash(plain, False).png()
+    out["textures/AJ29LX.png"] = whitewash(plain, True).png()
+    out["textures/AJ29HC.png"] = handcart(False).png()
+    out["flats/AJ29HD.png"] = handcart(True).png()
+    out["textures/AJ29TB.png"] = bare_stall().png()
+    out["textures/AJ29WS.png"] = scales(False).png()
+    out["flats/AJ29WT.png"] = scales(True).png()
+    out["textures/AJ29BK.png"] = baskets(False).png()
+    out["flats/AJ29BJ.png"] = baskets(True).png()
+    out["textures/AJ29VA.png"] = viaduct_plate(viaduct_slab()).png()
+    out["textures/AJ29VP.png"] = viaduct_pier().png()
+    # the screen: what the camera on NOW's square sees (map29town.zs Map29Town: AJ29FM)
+    out["animdefs.txt"] = out.get("animdefs.txt", b"") + b"cameratexture AJ29FM 512 256 fit 256 128\n"

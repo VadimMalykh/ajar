@@ -14,6 +14,12 @@
 //       after it onto the other; through into the cold store by real movement: the fourth secret, the soul sphere on
 //       its block of ice; its steel door by a real USE from inside, open for good; out into the hall and back in
 //   45  the draw the other way round (the pool's order forced): BLANK IV onto the cold store, BLANK V onto the call office
+//   46  the ports one way: from the box a monster in the auditorium is seen (a trace from the eye reaches it) and hit
+//       by a hitscan; from the auditorium neither the monster nor a look-out on the seats has him in sight; a port's
+//       odd face shows the glare (its portal to the glare's chamber)
+//   47  the screen: the camera on NOW's square, its texture on the screen's line, the projector's whirr; the first
+//       wave's figures standing before door 4 in the camera's view before the turn; at the turn each figure gone as
+//       its monster comes, the turn's count of monsters as before
 
 class Map29TownTest : EventHandler
 {
@@ -134,6 +140,8 @@ class Map29TownTest : EventHandler
 		if (mode == 40) Walk40(mo);
 		else if (mode == 41) Carry41(mo);
 		else if (mode == 44 || mode == 45) Places44(mo, mode == 45);
+		else if (mode == 46) Ports46(mo);
+		else if (mode == 47) Screen47(mo);
 	}
 
 	// =================================================================================================================
@@ -418,6 +426,115 @@ class Map29TownTest : EventHandler
 	}
 
 	// =================================================================================================================
+	// 46: the ports one way (stage 2)
+	// =================================================================================================================
+	const PORT = 2972;                     // map_secondfix_town.PORT_IDS[0], the south port; GLARE_ID 2975
+	Actor target, seat;
+	void Ports46(Actor mo)
+	{
+		if (S())
+		{
+			target = Actor.Spawn("ZombieMan", (1180, -3280, 0));
+			seat = Actor.Spawn("ZombieMan", (1456, -3250, 32));
+			if (target) target.angle = 0;               // (not dormant: a dormant thing takes no harm; he is no target)
+			if (seat) seat.angle = 0;
+			Pose(mo, 1682, -3280, 180);
+			Next();
+		}
+		if (S() && Age() >= 5)
+		{
+			Vector3 eye = mo.pos + (0, 0, mo.player.viewheight);
+			Vector3 d = target.pos + (0, 0, target.height / 2) - eye;
+			double ang = VectorAngle(d.x, d.y), pit = -atan2(d.z, d.xy.Length());
+			FLineTraceData t;
+			mo.angle = ang; mo.pitch = pit;
+			mo.LineTrace(ang, 2048, pit, 0, mo.player.viewheight, data: t);
+			Check("portSeenFromTheBox", t.HitType == TRACE_HitActor && t.HitActor == target, String.Format("the trace hit %d at (%.0f, %.0f, %.0f)", t.HitType, t.HitLocation.x, t.HitLocation.y, t.HitLocation.z));
+			int was = target.health;
+			double off = mo.player.viewheight - (mo.height / 2 + PlayerPawn(mo).AttackZOffset);    // (the shot from the eye, as the trace)
+			mo.LineAttack(ang, 2048, pit, 5, 'Hitscan', "BulletPuff", offsetz: off);
+			Check("portShotThroughFromTheBox", target.health < was, String.Format("health %d, was %d", target.health, was));
+			Check("monsterDoesNotSeeTheBox", !target.CheckSight(mo), "");
+			Check("seatsDoNotSeeTheBox", seat && !seat.CheckSight(mo), "");
+			Line l = L(PORT);
+			Line g = l ? l.getPortalDestination() : null;
+			Check("portShowsTheGlare", g && g.GetID(0) == 2975 && (l.flags & Line.ML_BLOCKSIGHT), l ? String.Format("portal to %d, flags %x", g ? g.GetID(0) : 0, l.flags) : "no port");
+			// (with no port between, sight is as ever: the two in the auditorium see each other)
+			Check("auditoriumSeesItself", target.CheckSight(seat) && seat.CheckSight(target), "");
+			Next();
+		}
+		if (S()) { Done("map29Town46"); Next(); }
+	}
+
+	// =================================================================================================================
+	// 47: the screen (stage 2)
+	// =================================================================================================================
+	int waveN, monstersBefore;
+	int Alive()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) n++;
+		return n;
+	}
+	void Screen47(Actor mo)
+	{
+		let t = Map29Town.Get();
+		let m = M();
+		if (S())
+		{
+			Check("cameraOnNowsSquare", t && t.cam && (t.cam.pos.xy - (2240, 8296)).Length() < 1 && t.cam.angle == 90, t && t.cam ? String.Format("at (%.0f, %.0f, %.0f)", t.cam.pos.x, t.cam.pos.y, t.cam.pos.z) : "none");
+			Line scr = null;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (l.v1.p.x == 1136 && l.v2.p.x == 1136 && min(l.v1.p.y, l.v2.p.y) == -3472 && max(l.v1.p.y, l.v2.p.y) == -3216) scr = l;
+			}
+			string tex = scr ? TexMan.GetName(scr.sidedef[0].GetTexture(Side.top)) : "none";
+			Check("filmOnTheScreen", tex ~== "AJ29FM", tex);
+			Check("projectorWhirrs", t && t.whirr && (t.whirr.pos.xy - (1700, -3344)).Length() < 1 && t.whirring, "");     // (the tests run without sound)
+			int n = 0;
+			let it = ThinkerIterator.Create("AjarAmbush");
+			AjarAmbush a;
+			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[2] == 0) n++;
+			waveN = n;
+			int seen = 0;
+			for (int i = 0; i < t.figures.Size(); i++)
+			{
+				let f = t.figures[i];
+				if (!f) continue;
+				Vector2 d = f.pos.xy - t.cam.pos.xy;
+				if (abs(Actor.DeltaAngle(VectorAngle(d.x, d.y), 90)) < 22 && d.Length() < 640 && t.cam.CheckSight(f, SF_IGNOREVISIBILITY)) seen++;
+			}
+			Check("firstWaveStandsInView", n > 0 && t.figures.Size() == n && seen == n && m.turnAt < 0, String.Format("%d ambushers of the first wave, %d figures, %d in the camera's view", n, t.figures.Size(), seen));
+			monstersBefore = level.total_monsters;
+			bool inert = t.figures.Size() > 0;
+			for (int i = 0; i < t.figures.Size(); i++)
+			{
+				let f = t.figures[i];
+				if (f && (f.bIsMonster || f.bCountKill || f.bSolid || f.bShootable)) inert = false;
+			}
+			Check("figuresAreNotMonsters", inert, "");
+			m.MorningNow(PlayerPawn(mo));
+			Next();
+		}
+		if (S() && m.turnAt >= 0 && level.maptime > m.turnAt + Map29.COMPANY + 70)
+		{
+			int left = 0;
+			for (int i = 0; i < t.figures.Size(); i++) if (t.figures[i]) left++;
+			int waiting = 0;
+			let it = ThinkerIterator.Create("AjarAmbush");
+			AjarAmbush a;
+			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[2] == 0) waiting++;
+			// (under the tests each monster an ambusher makes is logged and taken away: ajar.zs AmbushTick)
+			Check("figuresGoneAtTheTurn", left == 0 && waiting == 0 && level.total_monsters == monstersBefore, String.Format("%d figures left, %d of the first wave's ambushers waiting; monsters counted %d, were %d", left, waiting, level.total_monsters, monstersBefore));
+			Next();
+		}
+		if (S()) { Done("map29Town47"); Next(); }
+	}
+
+	// =================================================================================================================
 	// 42, 43: pictures, at night and by day
 	// =================================================================================================================
 	Array<double> vx, vy, va, vp;
@@ -450,6 +567,26 @@ class Map29TownTest : EventHandler
 		V(1000, -3380, 330);           // 24 the back exit from the lane
 		V(1000, -3040, 0);             // 25 the lane behind the picture house
 		V(2200, -3160, 225, -10);      // 26 the canopy
+		// stage 2
+		V(3184, -3664, 180, 4);        // 27 the cold store from its stray place: the ground, the soul sphere on its ice
+		V(3120, -3620, 235, 6);        // 28 ... from its door: the ice, the crates, the rail and its hooks, the lamp
+		V(3020, -3700, 20, -8);        // 29 ... its door from inside, the frost, the drain
+		V(1560, -3344, 180, -9);       // 30 the screen from the back row (the film: NOW's square)
+		V(1360, -3344, 180, -18);      // 31 ... from the front row
+		V(2240, 8296, 90, 5);          // 32 what the camera sees: NOW's square, door 4, the first wave
+		V(1420, -3280, 0, -12);        // 33 a port from the auditorium (the glare)
+		V(2010, -3350, 205);           // 34 the bill of TOMORROW on the stair, from the street door
+		V(1850, -3240, 90, -4);        // 35 the notice board
+		V(1952, -3280, 90, -4);        // 36 the pay box's sign
+		V(1716, -3290, 255, 12);       // 37 the projector from the box's north side: the spool cases
+		V(1700, -3420, 135, 6);        // 38 ... from the south: its far side, the lamp house, the lens to the port
+		V(2090, -3300, 200, -40);      // 39 under the canopy, looking up: its lamps
+		V(2224, -3640, 270, -22);      // 40 the viaduct's face: the piers, the plate over the arch
+		V(1496, -2620, 270);           // 41 the lane: bins by a back door, crates, a yard gate
+		V(1496, -2050, 270);           // 42 ... the whitewashed yard walls
+		V(1496, -1640, 90);            // 43 ... the handcart, the bracket lamp far off
+		V(2880, -3300, 300, 6);        // 44 the market: the scales stall, a bare stall
+		V(2700, -3300, 250, 8);        // 45 ... bare stalls, the empty crates under them
 	}
 	void Pictures(Actor mo, bool day)
 	{

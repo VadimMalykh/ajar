@@ -4,6 +4,15 @@
 //     so Map29Town keeps it at the street clocks' minute.
 //   * Map29Signal (20581): the signal lamp on the viaduct's deck, lit red by night (AJ2QA0), out by day (AJ2QB0).
 //   * Map29CageLamp (20582, stage 2): the cold store's caged lamp, lit by night and by day.
+//   * Map29Spool (20583, stage 2): a spool case of the projector, a wall sprite (AJ2SA0) on its north side.
+//   * Map29Figure (stage 2, spawned, no editor number): one of the turn's first wave standing on NOW's square from
+//     the level's start, to be seen on the picture house's screen: a figure of the monster its ambusher will make,
+//     in its first pose, that neither sees nor hears nor blocks, and is gone the tic its ambusher makes the monster
+//     (ajar.zs AmbushTick: the ambusher destroyed). The turn, its counts and its company are as they were.
+//   Map29Town (stage 2) also: the camera on NOW's square whose view is the screen's texture (AJ29FM, ANIMDEFS:
+//     gfx_secondfix_town), the projector's whirr in the box (ajar/hum, pitched up, looped), and the canopy's lamps:
+//     under it lit by night (its control sector's light, the soffit's lamps AJ29SL, the fascia's bulbs AJ29CC), out
+//     by day (CANOPY_DAY, AJ29SM, AJ29CQ) when the signal goes out.
 //   * Map29Town: the market's hall and the arcade, under glass, come up with the day as the street does (Map29's
 //     wait: from their night's light to their day's), the clock's minute, the signal put out with the street's lamps.
 //     The picture house keeps its own lamps by night and by day.
@@ -76,6 +85,67 @@ class Map29CageLamp : Actor
 	}
 }
 
+class Map29Spool : Actor
+{
+	Default { Radius 4; Height 8; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ2S A -1;
+		Stop;
+	}
+}
+
+class Map29Figure : Actor
+{
+	AjarAmbush src;
+	state first, second;
+	int kind;
+	Default { Radius 4; Height 56; +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+	// its look: the monster's first pose (and its second, in turn, as it would stand looking about)
+	void Pose(AjarAmbush a, class<Actor> cls)
+	{
+		src = a;
+		kind = a.args[1];
+		angle = a.angle;
+		let def = GetDefaultByType(cls);
+		first = def.SpawnState;
+		second = first ? first.NextState : null;
+		if (second && second.sprite != first.sprite) second = null;
+		scale = def.scale;
+		Show(first);
+	}
+	void Show(state st)
+	{
+		if (!st) return;
+		sprite = st.sprite;
+		frame = st.Frame;
+	}
+	override void Tick()
+	{
+		if (!src) { Destroy(); return; }
+		if (second && level.maptime % 20 == 10) Show(level.maptime % 40 < 20 ? first : second);
+	}
+}
+
+// (a sound in the projection box: the projector's whirr, looped)
+class Map29Whirr : Actor
+{
+	Default { +NOBLOCKMAP +NOGRAVITY +NOTELEPORT +NOINTERACTION +INVISIBLE }
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+}
+
 class Map29Town : EventHandler
 {
 	const MARKET_TAG = 2962;               // map_secondfix_town: the market's hall, under its glass
@@ -83,17 +153,37 @@ class Map29Town : EventHandler
 	const MARKET_DAY = 208;                // (map_secondfix_town.DAY)
 	const ARCADE_DAY = 200;
 	const SIGNAL_OUT = 0.8;                // the signal goes out with the street's lamps (Map29.LAMPS_AT / WAIT, about)
+	const TURN = 69;                       // the turn's ambushers' cause (map_secondfix.TURN)
+	const CAM_X = 2240;                    // the camera on NOW's square (map_secondfix's MAP22 (64, -600) + (NDX, NDY)):
+	const CAM_Y = 8296;                    // south of door 4 in line with it, the first wave between (2208..2272, 8584..8840)
+	const CAM_Z = 64;                      // a little over head height
+	const CAM_FOV = 50;
+	const CAM_PITCH = 5;
+	const WHIRR_X = 1700;                  // the projector (map_secondfix_town.MECH)
+	const WHIRR_Y = -3344;
+	const CANOPY_TAG = 2960;
+	const CANOPY_NIGHT = 232;              // (map_secondfix_town.CANOPY_LIGHT)
+	const CANOPY_DAY = 192;
+	const FILM = "AJ29FM";
 
 	Array<int> glazed, nightLight, dayLight;
 	Array<Map29TownClock> clocks;
 	Map29Signal signal;
 	double was;
+	Actor cam, whirr;
+	bool whirring;                         // (its sound started: the tests run without sound)
+	Array<Map29Figure> figures;
+	int canopy;                            // the canopy's control sector (its 3D floor's), -1 none
+	Line canopyLine;
+	bool canopyOut;
 
 	static Map29Town Get() { return Map29Town(EventHandler.Find("Map29Town")); }
 
 	override void WorldLoaded(WorldEvent e)
 	{
-		if (e.IsSaveGame) return;
+		if (e.IsSaveGame) { if (cam) TexMan.SetCameraToTexture(cam, FILM, CAM_FOV); return; }
+		MakeFilm();
+		FindCanopy();
 		Gather(MARKET_TAG, MARKET_DAY);
 		Gather(ARCADE_TAG, ARCADE_DAY);
 		let ci = ThinkerIterator.Create("Map29TownClock");
@@ -103,6 +193,45 @@ class Map29Town : EventHandler
 		signal = Map29Signal(si.Next());
 		was = -1;
 	}
+	// the screen's camera on NOW's square, and the first wave standing there to be seen; the projector's whirr
+	void MakeFilm()
+	{
+		Vector2 at = (CAM_X, CAM_Y);
+		cam = Actor.Spawn("AjarCam", (at, level.PointInSector(at).floorplane.ZatPoint(at) + CAM_Z));
+		if (cam) { cam.angle = 90; cam.pitch = CAM_PITCH; TexMan.SetCameraToTexture(cam, FILM, CAM_FOV); }
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next()))
+		{
+			if (a.args[0] != TURN || a.args[2] != 0) continue;
+			class<Actor> cls = AjarHandler.AmbushClass(a.args[1]);
+			if (!cls) continue;
+			let f = Map29Figure(Actor.Spawn("Map29Figure", (a.pos.xy, a.floorz)));
+			if (f) { f.Pose(a, cls); figures.Push(f); }
+		}
+		whirr = Actor.Spawn("Map29Whirr", (WHIRR_X, WHIRR_Y, 184));
+		if (whirr) { whirr.A_StartSound("ajar/hum", CHAN_BODY, CHANF_LOOPING, 0.3, ATTN_NORM, 1.8); whirring = true; }
+	}
+	void FindCanopy()
+	{
+		canopy = -1;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 160 && l.args[0] == CANOPY_TAG) { canopyLine = l; canopy = l.frontsector.Index(); }
+		}
+	}
+	void CanopyTick(double f)
+	{
+		if (canopy < 0) return;
+		level.sectors[canopy].SetLightLevel(int(CANOPY_NIGHT + (CANOPY_DAY - CANOPY_NIGHT) * f + 0.5));
+		bool unlit = f >= SIGNAL_OUT;
+		if (unlit == canopyOut) return;
+		canopyOut = unlit;
+		level.sectors[canopy].SetTexture(Sector.floor, TexMan.CheckForTexture(unlit ? "AJ29SM" : "AJ29SL", TexMan.Type_Any));
+		if (canopyLine) canopyLine.sidedef[0].SetTexture(Side.mid, TexMan.CheckForTexture(unlit ? "AJ29CQ" : "AJ29CC", TexMan.Type_Any));
+	}
+
 	void Gather(int tag, int light)
 	{
 		let it = level.CreateSectorTagIterator(tag);
@@ -129,6 +258,7 @@ class Map29Town : EventHandler
 		{
 			for (int i = 0; i < glazed.Size(); i++)
 				level.sectors[glazed[i]].SetLightLevel(int(nightLight[i] + (dayLight[i] - nightLight[i]) * f + 0.5));
+			CanopyTick(f);
 			was = f;
 		}
 		int step = m.clocks.Size() && m.clocks[0] ? m.clocks[0].step : 0;

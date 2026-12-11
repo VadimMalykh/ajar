@@ -84,7 +84,26 @@ BOX = (1664, -3440, 1792, -3248)
 BOX_FLOOR, BOX_CEIL = 144, 272
 PORTS = [(-3424, -3392), (-3360, -3328), (-3296, -3264)]
 PORT_Z = (174, 198)
-PROJECTOR = (1664, -3368, 1712, -3320)
+# the projector (stage 2): the mechanism on its pedestal, the lamp house behind it, the lens barrel to the middle port
+# (a 3D floor, LENS_TAG), two spool cases on its north side (Map29Spool, 20583, wall sprites)
+MECH = (1680, -3364, 1712, -3324)
+LAMPHOUSE = (1712, -3356, 1736, -3332)
+LENS = (1664, -3350, 1680, -3338)
+LENS_Z = (30, 42)                       # over the box's floor: the middle port's 174..198 in line
+LENS_TAG = 2968
+SPOOL_T = 20583
+SPOOLS = [(1696, -3322, 58), (1696, -3322, 4)]   # (x, y, height): the feed case over the body, the take-up on its side
+# the ports (stage 2): one-sided doorways (ajarmap.oneside, blind): from the box the auditorium is seen and shot; from
+# the auditorium each shows the beam's glare (a small lit chamber off the map, GLARE, its line GLARE_ID), and no
+# monster there sees through one
+PORT_IDS = (2972, 2973, 2974)
+GLARE_ID = 2975
+GLARE = (680, -3420, 704, -3388)         # the chamber (x 704: its line, facing west into it), a stub east of it
+GLARE_LIGHT = 255
+# the screen (stage 2): what a camera on NOW's square sees (map29town.zs Map29Town, the texture AJ29FM: ANIMDEFS),
+# drawn grey (the sector before it desaturated)
+FILM_TEX = "AJ29FM"
+BILL = "AJ29BL"                         # the bill of TOMORROW on the stair's landing, facing the street door
 BOX_DOOR = (1792, -3440, 1808, -3376)
 PASSAGES = [(1648, -3552, 1808, -3456), (1648, -3232, 1808, -3136)]
 FOYER = (1808, -3568, 2032, -3120)
@@ -102,9 +121,14 @@ HALL = (2416, -3744, 3216, -3104)
 HALL_FLOOR, HALL_CEIL = 8, 264
 GATEWAYS = [(-3616, -3488), (-3360, -3232)]
 LEAVES = [(-3680, -3616), (-3488, -3424), (-3424, -3360), (-3232, -3168)]   # the gates' leaves, folded back inside
+# stage 2: three kinds of stall (STALL_KINDS): sheeted for the night, bare boards with empty crates under, and one
+# with its scales and a stack of baskets (bodies on its boards)
 STALLS = [(2624, -3648, 2728, -3584), (2728, -3648, 2832, -3584),           # south island (west of the cold store)
           (2624, -3488, 2728, -3360), (2728, -3488, 2832, -3360), (2928, -3488, 3024, -3360), (3024, -3488, 3120, -3360),
           (2624, -3264, 2728, -3200), (2728, -3264, 2832, -3200), (2928, -3264, 3024, -3200), (3024, -3264, 3120, -3200)]
+STALL_KINDS = ["sheet", "bare", "sheet", "bare", "sheet", "scales", "bare", "sheet", "bare", "sheet"]
+# the viaduct's piers (stage 2): either side of the arch, on the pavements, to the parapet's top
+PIERS = [(2104, -3840, 2128, -3824), (2320, -3840, 2344, -3824)]
 COLUMNS = [(x, y) for y in (-3616, -3232) for x in (2512, 2728, 2928)]
 COLD_BOX = (2960, -3744, 3216, -3584)  # (stage 2: 64 wider to the west, for the place, its ground and the prize)
 COLD = (2976, -3728, 3200, -3600)
@@ -128,13 +152,25 @@ CLOCK_AT = dict(x=3215, y=-3424, angle=180, height=168, size=300)
 
 ARCADE = (1560, -1600, 2048, -1472)
 ARCADE_CEIL = 200
-BOARD_AT = (2048, -1664, -1600)         # stage 2: the fitters' board, on the 64 of front just south of the arcade's mouth
 L1 = (1432, -2976, 1560, -800)
 L2 = (976, -3104, 1560, -2976)
 L3 = (976, -3600, 1104, -3104)
 DOCK_GATE = (1432, -800, 1560, -784)
 GATE_LEAVES = [(1432, -864, 1440, -800), (1552, -864, 1560, -800)]
-LANE_LAMPS = [(1536, -1180), (1456, -2360), (1000, -3380)]
+LANE_LAMPS = [(1536, -1180), (1456, -2360), (1000, -3380)]     # (the lamps' pools; the second is a bracket on the wall)
+LANE_BRACKET = dict(x=1438, y=-2360, angle=0, height=140)      # stage 2: a bulkhead on its bracket (map29.zs Map29Bulkhead)
+# stage 2: the lane dressed. Back doors (AJ29LD) and yard gates (AJ29LY) in the backs at uneven steps (each the
+# 64 from its coordinate on, along the wall); a stretch of whitewashed yard walls (AJ29LW, a gate AJ29LX) on the east
+# side; dustbins, crates and a handcart as bodies against the walls (never more than 32 out: 64 clear and more)
+LANE_BAYS = {"L1W": {-2752: "AJ29LD", -2432: "AJ29LY", -1984: "AJ29LD", -1408: "AJ29LY", -1152: "AJ29LD"},
+             "L1E": {-2624: "AJ29LY", -1856: "AJ29LY", -2304: "AJ29LX",
+                     **{u: "AJ29LW" for u in range(-2496, -2111, 64) if u != -2304}},
+             "L1E2": {-1216: "AJ29LD"},
+             "L2N": {1088: "AJ29LD", 1280: "AJ29LY"},
+             "L2W": {-3264: "AJ29LD"}}
+BINS = [(1436, -2680, 1460, -2656), (1436, -2652, 1460, -2628), (1436, -1080, 1460, -1056), (1160, -3004, 1184, -2980)]
+LANE_CRATES = [((1532, -2700, 1556, -2652), 32), ((980, -3200, 1012, -3168), 64), ((980, -3168, 1004, -3144), 32)]
+HANDCART = (1436, -1760, 1464, -1696)
 
 # textures (tools/gfx_secondfix_town.py; the picture house in MAP31's look 1, gfx_cinema)
 BACKS, BACKS_PLAIN = "AJ29LB", "AJ29LC"
@@ -152,6 +188,7 @@ CIN = {p: f"AJY{p}{LOOK}" for p in ("G", "F", "B", "W", "SP", "SS", "SB", "SF", 
                                     "BC", "RG", "R0", "BO", "PA", "PD", "TT", "CS")}
 
 # the light: night (and by day for the two glazed places: map29town.zs raises MARKET_TAG and ARCADE_TAG with the day)
+CANOPY_LIGHT = (232, 192)               # stage 2: under the canopy by night (its lamps lit) and by day (out)
 LIGHT = dict(aud=120, foyer=168, box=184, passage=144, market=120, arcade=120, cold=120, vault=72, lane_gate=124)
 DAY = dict(market=208, arcade=200)
 
@@ -233,11 +270,13 @@ def build(M):
     x1, y1, x2, y2 = STREET2
     ajarmap.shaped(m, STREET2, M.pools(lamps, LT, STREET2) + [
         ((M.CW[0], y1, M.CW[1], y2), dict(floor=0, ftex=M.ASPHALT)),
-        (CANOPY, dict(id=CANOPY_TAG))],
+        (CANOPY, dict(id=CANOPY_TAG))]
+        + [body(p, VIADUCT_TOP + PARAPET[0], "AJ29VP", ftex="AJTRIMF") for p in PIERS],
         floor=PAVE, light=LT, ftex=M.SLABS, side=KERB, wall=M.HOUSES_W, **OPEN)
     for p in SOUTH_LAMPS:
         m.thing(*p, LAMP, id=M.LAMP_TID)
-    control(1, CANOPY_TAG, CANOPY_Z[0], CANOPY_Z[1], CIN["FL"], "AJTRIMF", PH_FASCIA)
+    control(1, CANOPY_TAG, CANOPY_Z[0], CANOPY_Z[1], "AJ29SL", "AJTRIMF", PH_FASCIA, light=CANOPY_LIGHT[0])   # (its light
+    # under it: the pavement lit by its lamps; map29town.zs Map29Town puts them out by day)
     # the west front: houses, the picture house (its façade, the name over the canopy, the doorway), houses
     M.front(M.WF, PH[3], M.STREET_S, M.HOUSES_W)
     M.front(M.WF, VIADUCT_Y, PH[1], M.HOUSES_W)
@@ -287,13 +326,13 @@ def build(M):
             feats.append(((rx, b1, rx + 20, b2), dict(floor=fl + SEAT, ftex=CIN["SF"], side=CIN["SS"], raw=dict(rotationfloor=90.0))))
             feats.append(((rx + 20, b1, rx + 32, b2), dict(floor=fl + BACK, ftex=CIN["SF"], side=CIN["SB"], raw=dict(rotationfloor=90.0))))
     # the light the screen throws on the floor before it
-    feats.append(((AUD[0], -3488, 1232, -3200), dict(light=LIGHT["aud"] + 24)))
+    feats.append(((AUD[0], -3488, 1232, -3200), dict(light=LIGHT["aud"] + 24, raw=dict(desaturation=1.0))))   # (the film grey)
     ajarmap.shaped(m, AUD, feats, ceil=AUD_CEIL, light=LIGHT["aud"], wall=CIN["G"], side=CIN["SP"], ftex=CIN["HF"],
                    ctex=CIN["HC"])
     s1, s2 = SCREEN[1], SCREEN[3]
     m.sector(rect(*SCREEN), floor=32, ceil=160, light=LIGHT["aud"] + 24, wall=CIN["W"], side=CIN["SP"], ftex=CIN["TT"],
              ctex=CIN["TT"])
-    m.line((AUD[0], s1), (AUD[0], s2), upper=CIN["R0"], lit=208, exact=True)          # the screen, blank, lit
+    m.line((AUD[0], s1), (AUD[0], s2), upper=FILM_TEX, lit=208, exact=True)          # the screen: the film (stage 2)
     for a, b in (((AUD[0], AUD[1]), (AUD[0], EXIT[1])), ((AUD[0], EXIT[3]), (AUD[0], s1)), ((AUD[0], s2), (AUD[0], AUD[3])),
                  ((AUD[0], AUD[3]), (AUD[2], AUD[3])), ((AUD[0], AUD[1]), (AUD[2], AUD[1]))):
         wall(a, b, CIN["G"], dontpegbottom=True)
@@ -328,12 +367,25 @@ def build(M):
     m.line((ex1, ey1), (ex1, ey2), upper=BACKS_PLAIN, dontpegtop=True)
 
     # --- the box: its ports onto the auditorium, the projector at the middle one, its door to the stair's landing
-    ajarmap.shaped(m, BOX, [body(PROJECTOR, BOX_FLOOR + 56, PROJ, ftex="AJTRIMF", light=LIGHT["box"] + 30)],
+    ajarmap.shaped(m, BOX, [body(MECH, BOX_FLOOR + 56, PROJ, ftex="AJTRIMF", light=LIGHT["box"] + 30),
+                            body(LAMPHOUSE, BOX_FLOOR + 80, "AJ29PK", ftex="AJTRIMF", light=LIGHT["box"] + 30),
+                            (LENS, dict(id=LENS_TAG, light=LIGHT["box"] + 30))],
                    floor=BOX_FLOOR, ceil=BOX_CEIL, light=LIGHT["box"], wall=CIN["B"], ftex=CIN["BF"], ctex=CIN["BC"])
-    for p1, p2 in PORTS:
-        m.sector(rect(AUD[2], p1, BOX[0], p2), floor=PORT_Z[0], ceil=PORT_Z[1], light=LIGHT["box"], wall="AJTRIM",
-                 ftex="AJTRIMF", ctex="AJTRIMF")
+    m.line((MECH[0], MECH[1]), (MECH[2], MECH[1]), lower="AJ29PN")                # its far side plain, with its door
+    control(5, LENS_TAG, BOX_FLOOR + LENS_Z[0], BOX_FLOOR + LENS_Z[1], "CEIL5_1", "CEIL5_1", "AJ29PQ")
+    for x, y, h in SPOOLS:
+        m.thing(x, y, SPOOL_T, angle=90, height=h)
+    for k, (p1, p2) in enumerate(PORTS):
+        ajarmap.oneside(m, (BOX[0], p1), (BOX[0], p2), (-1, 0), PORT_Z[0], PORT_IDS[k], GLARE_ID, blind=True,
+                        height=PORT_Z[1] - PORT_Z[0])
         m.line((BOX[0], p1), (BOX[0], p2), upper=CIN["B"], lower=CIN["B"], dontpegtop=True, dontpegbottom=True)
+    # the glare: a chamber off the map, lit, its walls the beam's glare; what a port shows from the auditorium
+    gx1, gy1, gx2, gy2 = GLARE
+    m.sector(rect(*GLARE), floor=PORT_Z[0], ceil=PORT_Z[1], light=GLARE_LIGHT, wall="AJ29GZ", ftex="AJ29GY", ctex="AJ29GY")
+    stub = len(m.sectors)
+    m.sector(rect(gx2, gy1, gx2 + 16, gy2), floor=PORT_Z[0], ceil=PORT_Z[1], light=96, wall="AJTRIM", ftex="AJTRIMF",
+             ctex="AJTRIMF")
+    m.line((gx2, gy1), (gx2, gy2), id=GLARE_ID, back=stub)
     d1, d2 = BOX_DOOR[1], BOX_DOOR[3]
     m.sector(rect(*BOX_DOOR), floor=BOX_FLOOR, ceil=STAIR_CEIL, light=LIGHT["box"], wall="AJTRIM", ftex=CIN["BF"],
              ctex="AJTRIMF")
@@ -356,15 +408,17 @@ def build(M):
               (ENTRY_STEP, dict(floor=28, side=CIN["SP"]))]
     ajarmap.shaped(m, FOYER, feats, floor=FOYER_FLOOR, ceil=FOYER_CEIL, light=LIGHT["foyer"], wall=CIN["F"],
                    ftex=CIN["FF"], ctex=CIN["FC"])
-    m.line((PAY_BOX[0], PAY_BOX[1]), (PAY_BOX[2], PAY_BOX[1]), lower=CIN["BO"])      # the pay box's glazed front
+    m.line((PAY_BOX[0], PAY_BOX[1]), (PAY_BOX[2], PAY_BOX[1]), lower=CIN["BO"], exact=True)    # the pay box's glazed
+    # front, one picture (stage 2: it was laid by the world and read BO|BOX OFFI)
     rail = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True, floorpeg=True)
     M.cut_line((sx2, sy1), (sx2, sy2), **rail)
+    m.cut((sx2, sy1 + 64))
+    m.line((sx2, sy1), (sx2, sy1 + 64), lower=BILL, exact=True, **rail)        # the bill on the landing's face (stage 2)
     M.cut_line((sx1, sy1), (sx2, sy1), **rail)
     # the foyer's walls: two bills and the notice board
     fx1, fy1, fx2, fy2 = FOYER
     run((fx1, fy1), (fx2, fy1), CIN["F"], bays=((1856, CIN["PB"]), (1920, CIN["PD"])))
-    wall((fx1, fy2), (fx1 + 16, fy2), CIN["F"])
-    wall((fx1 + 16, fy2), (PAY_BOX[0], fy2), NOTICE_BOARD)
+    wall((fx1, fy2), (PAY_BOX[0], fy2), NOTICE_BOARD, exact=True)               # (stage 2: 80 wide, the film's bill)
     # --- the doorway from the street: open, 128 by 128, under the canopy
     m.sector(rect(*ENTRY), floor=PAVE, ceil=CANOPY_Z[0], light=LIGHT["foyer"], wall="AJTRIM", ftex=M.SLABS, ctex=CIN["FC"])
     m.line((fx2, ENTRY[1]), (fx2, ENTRY[3]), upper=CIN["F"], dontpegtop=True)
@@ -375,26 +429,33 @@ def build(M):
     setts = M.H4.YARD["ftex"]
     lane = dict(floor=0, light=LT, ftex=setts, wall=BACKS_PLAIN, **OPEN)
     leaves = [body(b, 144, GATE_LEAF, ftex="AJTRIMF") for b in GATE_LEAVES]
+    leaves += [body(b, 48, "AJ28DBN", ftex="AJ28DBL") for b in BINS]                   # (stage 2: the lane's dress)
+    leaves += [body(b, h, "AJ29KC", ftex="AJBOARD") for b, h in LANE_CRATES]
+    leaves.append(body(HANDCART, 28, "AJ29HC", ftex="AJ29HD"))
     for box in (L1, L2, L3):
         ajarmap.shaped(m, box, M.pools(LANE_LAMPS, LT, box) + [f for f in leaves if inside(f[0], box)], **lane)
-    for p in LANE_LAMPS:
+    for p in LANE_LAMPS[:1] + LANE_LAMPS[2:]:
         m.thing(*p, LAMP, id=M.LAMP_TID)
+    br = LANE_BRACKET
+    m.thing(br["x"], br["y"], M.BULKHEAD_T, angle=br["angle"], height=br["height"])
     g = DOCK_GATE
     m.sector(rect(*g), floor=0, ceil=160, light=LIGHT["lane_gate"], wall="AJ8K3", ftex=setts, ctex="AJBOARD")
     m.line((g[0], g[3]), (g[2], g[3]), upper="AJ8K3", dontpegtop=True)
     m.line((g[0], g[1]), (g[2], g[1]), upper=BACKS, dontpegtop=True)
     # the lane's walls: the houses' backs, a window bay every third 64
-    def backs(a, b):
+    def backs(a, b, dress):
         horiz = a[1] == b[1]
         lo, hi = (min(a[0], b[0]), max(a[0], b[0])) if horiz else (min(a[1], b[1]), max(a[1], b[1]))
         start = -(-lo // 64) * 64
-        run(a, b, BACKS_PLAIN, bays=[u for u in range(start, hi - 63, 64) if (u // 64) % 3 == 0], win=BACKS)
+        bays = [(u, LANE_BAYS[dress].get(u, BACKS)) for u in range(start, hi - 63, 64) if (u // 64) % 3 == 0 or u in LANE_BAYS[dress]]
+        assert all(lo <= u and u + 64 <= hi for u in LANE_BAYS[dress]), dress
+        run(a, b, BACKS_PLAIN, bays=bays)
     lx1, ly1, lx2, ly2 = L1
-    backs((lx1, L2[3]), (lx1, ly2))
-    backs((lx2, ly1), (lx2, ARCADE[1]))
-    backs((lx2, ARCADE[3]), (lx2, GATE_LEAVES[1][1]))
-    backs((L2[0], L2[3]), (lx1, L2[3]))
-    backs((L2[0], L3[1]), (L2[0], L2[3]))
+    backs((lx1, L2[3]), (lx1, ly2), "L1W")
+    backs((lx2, ly1), (lx2, ARCADE[1]), "L1E")
+    backs((lx2, ARCADE[3]), (lx2, GATE_LEAVES[1][1]), "L1E2")
+    backs((L2[0], L2[3]), (lx1, L2[3]), "L2N")
+    backs((L2[0], L3[1]), (L2[0], L2[3]), "L2W")
     wall((L3[0], L3[1]), (L3[2], L3[1]), BACKS_PLAIN)
     wall((L2[2], L2[1]), (L2[2], L2[3]), BACKS_PLAIN)
     wall((PH[0], L2[1]), (L2[2], L2[1]), BACKS_PLAIN)                    # the picture house's north wall
@@ -429,7 +490,13 @@ def build(M):
     feats = []
     for k, s in enumerate(STALLS):
         top, side = TARPS[k % 2]
-        feats.append(body(s, HALL_FLOOR + 40, side, ftex=top))
+        if STALL_KINDS[k] == "sheet":
+            feats.append(body(s, HALL_FLOOR + 40, side, ftex=top))
+        else:
+            feats.append(body(s, HALL_FLOOR + 40, "AJ29TB", ftex="AJBOARD"))
+        if STALL_KINDS[k] == "scales":                                              # its scales, its baskets stacked
+            feats.append(body((s[0] + 16, s[1] + 24, s[0] + 40, s[1] + 40), HALL_FLOOR + 60, "AJ29WS", ftex="AJ29WT"))
+            feats.append(body((s[2] - 40, s[3] - 40, s[2] - 16, s[3] - 16), HALL_FLOOR + 72, "AJ29BK", ftex="AJ29BJ"))
     for g1, g2 in LEAVES:
         feats.append(body((hx1, g1, hx1 + 8, g2), HALL_FLOOR + 192, MKT_LEAF))
     for cx, cy in COLUMNS:
