@@ -55618,3 +55618,20 @@ MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
   surveyed above and is not clean.
 - **Not in this item**: MAP17's `barred=True`, the chain frames (MAP09, MAP10), the frames inside a level, and the
   labs.
+
+### The last round before the merge (2026-12-11, the session)
+
+- Main (4c5a3b1, MAP29's second version) merged in; the turn brought no more code. `wt.sh pack` at 04238e0.
+- **pkgdiff against main's package**: 6,047 entries, 6,039 identical, 8 differ: the wads of MAP12, MAP16, MAP23 and
+  MAP28 (two sectors each: the frame's) and the four test scripts. Nothing else.
+- **Smoke runs on the packed package**, checks passed and failed: MAP12 MODE 1 33, 0 (level exited); MAP16 MODE 1
+  53, 0 (exited), MODE 3 43, 0; MAP23 MODE 1 65, 0 (exited), MODE 2 53, 0; MAP28 MODE 3 140, 0 (exited), MODE 9
+  66, 0 (exited), MODE 10 129, 0 (exited). No script errors. (The counts are one higher than the worker's where
+  its pattern skipped a one-letter check name.)
+- **Looked at** (the worker's four pictures): each night room's frame is plain brass, no inlay; MAP12's with VIOLET
+  hung and the way out made.
+- **Not tested**: nothing was played by hand. In MAP28 VIOLET swapped in for GREEN in the brass frame is in the
+  model only: no state of the level reaches it.
+- **Owed from this, beside the maps left**: MAP12 MODE 2 (the store's hole, `intoTheStoreByTheHole`) fails one of
+  its two checks on main's package too, a different one each run: an unsteady test or an unsteady squeeze, not
+  looked into.
