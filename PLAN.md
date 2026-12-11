@@ -378,6 +378,17 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+- **The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document, with a picture of MAP29's
+  square THEN by day, the houses round it and the open gate onto the High Street): "Also as we have city THEN,
+  logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."** Not
+  built: **asked, not answered.** What stands in the way: MAP29's houses round the square (512 high) can be had only
+  with the lane behind bus 10 fenced off (GZDoom draws the bus's sky over anything tall seen across the bus:
+  "THE SKY OVER THE SQUARE" in tools/map_secondfix.py, sky_rule), and in MAP22 that lane is the walk to the depot's
+  bus gate. Put to him as three ways: (1) the gate and the street only: a shut gate at MAP29's place in the square's
+  south side under a lintel, the High Street seen through its bars, the square's walls low as now (Claude's pick);
+  (2) the houses round the square as MAP29 has them, the lane fenced off and the depot given another way in; (3)
+  MAP22 left as it is. With whichever is built: MAP22's bus plates and timetable to follow MAP28's (owed above, with
+  MAP28's dressing).
 
 ### MAP23 "Sleeping Dogs"
 
