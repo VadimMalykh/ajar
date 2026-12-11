@@ -57711,3 +57711,112 @@ fitters' board at the arcade's mouth points to the picture house.
 
 **His to judge** (all Claude's picks): the four places and their order on the street; the film; the cold store's
 prize; that the main way is no longer than it was.
+
+## MAP29: the third version, stage 1: the ground (built 2026-12-11)
+
+Stage 1 of the design above: the ground of the four new places, walkable, lit, dressed, at night and by day, in
+peace. None of the design's ideas is in it yet: the screen is blank, the cold store is a shut room, no BLANK V, no
+monster, no pick-up. The puzzle is the same: the build still prints `MAP29: solvable in 11 door actions, 287144
+states, 0 stuck`.
+
+**Where it is.** `tools/map_secondfix_town.py` (build(), called once from map_secondfix.py after the fitters' trail;
+nothing is made at import). Its pictures: `tools/gfx_secondfix_town.py` (registered in gfx.make_all after
+gfx_secondfix). Night and day: `src/zscript/map29town.zs`; the checks: `src/zscript/map29towntest.zs`, modes 40 to
+43. Boxes are x1, y1, x2, y2.
+
+- The street's south half (2048, -3840, 2400, -2944). The old one-sided wall at y -2944 is gone; the carriageway
+  (x 2128..2320, floor 0) and the pavements (floor 8, kerbed) run on. Six lamps more on the pavements.
+- The viaduct (2048, -4096, 2400, -3840): its deck at 352 under the sky, a parapet 32 high and 16 deep along its
+  face, blue engineering brick (AJ29VD). One arch over the carriageway, its slab a solid 3D floor 256..352 (and the
+  parapet's 256..384 over the face). Iron gates under it (AJ29VG: the arch's ring and spandrels round the bars, a
+  blocking middle texture, nothing to use), a dark vault 128 deep behind them, kept dark by day by its slab's light.
+  The signal on its post on the deck (Map29Signal, 20581): red by night, out by day. Houses close the view beyond.
+- The picture house (1104, -3584, 2048, -3104), in MAP31's look 1, Palace: the same hall forty years before MAP31's
+  look 3, new and grand, so that the two maps read as one place at two times. Its front on the street in cream faience
+  (AJ29CF), THE PALACE over a canopy (a solid 3D floor 136..168 over the pavement, x 2048..2128, y -3472..-3216: its
+  underside 128 over the pavement, its edge a red band with bulbs). An open doorway 128 wide between two pairs of shut
+  glazed doors, a step, the foyer (1808, -3568, 2032, -3120; floor 48, ceiling 208): the pay box as a body to the
+  ceiling (BOX OFFICE / CLOSED), the notice board, two bills, three lamps in the ceiling, the stair. Two curtained
+  passages, 96 wide, to the auditorium's back. The auditorium (1136, -3568, 1648, -3120; ceiling 288): its floor
+  raked in four tiers, 0, 16, 32, 48, west to east; three rows of seats in two banks (bodies, MAP31's seat and back),
+  aisles 64 at both sides and in the middle; the screen on the west wall over a curtained lip (blank AJYR01, lit). The
+  stair (x 1808..1888) in three steps of 24 to a landing at 144, railed, and the box's door. The projection box
+  (1664, -3440, 1792, -3248; floor 144, 96 over the top row), its three ports (32 wide, 174..198: at eye height, seen
+  and shot through, not walked) at y -3424, -3360 (the middle) and -3296, the projector at the middle one (a body 48
+  across, AJ29PJ). The back exit (x 1104..1136, y -3552..-3488): two maroon steel doors that open by USE from either
+  side (Door_Raise, tag 2964) and shut again after three seconds, into the back lane.
+- The covered market (2400, -3760, 3232, -3088): one front picture (AJ29MF, 672 wide) with a stone pediment, MARKET
+  HALL in its frieze, three tall windows, two round-headed gateways (y -3616..-3488 and -3360..-3232) standing open,
+  their gates' leaves folded back inside as bodies. The hall (2416, -3744, 3216, -3104): glass at 264, iron columns in
+  two rows (y -3616 and -3232, x 2512, 2728, 2928), stalls in three islands under green and red tarpaulins (bodies 40
+  high), aisles 96, the clock on the east wall (Map29TownClock, 20580), the first-aid post's niche on the north wall
+  (x 2528..2592, its shutter down, the plate over it), the cold store in the south-east corner (outside 3024..3216,
+  -3744..-3584; inside 160 by 128, floor 8, ceiling 136), its door on the hall (x 3088..3152) a shut steel face: a
+  door sector closed on its floor, tag 2965, nothing to use.
+- The arcade (1560, -1600, 2048, -1472): glass at 200, a tiled floor, twelve shop bays (a window with its blind
+  down, a door shut, a pier between), its mouth in the street's west front an arch under THE ARCADE, the same arch
+  at its west end onto the back lane.
+- The back lane, under the sky at 512, setts, the houses' backs to 512 (a window bay with its downpipe one in
+  three): L1 (1432, -2976, 1560, -800) from the dock's gate past the arcade's west end and behind the site; L2 (976,
+  -3104, 1560, -2976) along the picture house's north wall; L3 (976, -3600, 1104, -3104) along its west wall to the
+  back exit. The dock's gate: an opening 128 wide in its south wall (x 1432..1560), an arch over it at 160, the two
+  iron leaves folded back. Three lamps.
+
+**Night and day.** Every new open-air sector is at 512 with OUTDOOR_TAG (outdoor() does it); no sky strip. The lamps
+are LAMP_TID lamps and go out with the street's. The market's hall and the arcade come up from 120 to 208 and 200 with
+the street's day (Map29Town, from Map29's wait). The picture house keeps its own light (the foyer 168, the box 184,
+the auditorium 120, the screen 208 on its own). The market's clock keeps the street clocks' minute.
+
+**Ids taken.** Sector tags 2960 the canopy, 2961 the arch's slab, 2962 the hall, 2963 the arcade, 2964 the back exit,
+2965 the cold store's door, 2967 the parapet over the arch (3D floors' control sectors at x 296..520, y
+-3300..-3236, off the map). Thing ids 2970 the signal, 2971 the market's clock. DoomEdNums 20580, 20581. The
+trestle's control sector moved to (200, -3300, 264, -3236): the lane crosses its old place.
+
+**Departures.**
+- The market's gable is drawn as a pediment on a flat-topped front. Its top cannot step down against the sky: every
+  open-air sector is at 512 and there are no sky strips.
+- The arcade's shop windows are new pictures (AJ29R1..R3, 192 high), not AJ29W1 and W2: those are the store's
+  640-high fronts laid from the sky's edge and do not fit a 192 wall.
+- The foyer's "two doors" to the auditorium are two open curtained passages (as MAP31's way into its hall).
+- The tarpaulins stay on by day: the market is shut, as the whole town is.
+- The fitters' board's place is the 64 of front just south of the arcade's mouth (x 2048, y -1664..-1600, facing
+  east); nothing is there yet.
+
+**Tests** (src/zscript/map29towntest.zs; the full build's package; cfgs tools/smoke_MAP29_40..43.cfg).
+- 40, a walk at night by real movement: down the street to the viaduct (its gates hold, with USE and without), into
+  the picture house (the canopy, the foyer, the auditorium's back and front, the stair's landing, the box, a look
+  through a port that reaches the auditorium, the port not walked), out by the back exit (it opens by USE from inside
+  and from the lane, and shuts again), up the lane through the dock's gate, back to the arcade, through it, into the
+  market by the north gateway, round both aisles, to the cold store's door (shut, with USE and without), out by the
+  south gateway. 33 checks, 0 failed. No monster or ambusher in the new places.
+- 41, a door carried: BLANK I taken from the rack by a real USE, through the dock's gate, in by the back exit, up to
+  the box, out by the front, into the market and out, through the arcade, back to the shop; put back on the rack by
+  script (the game has no way to put a door down). 11 checks, 0 failed.
+- 42 and 43, 26 pictures each, at night and by day, and the lights: the hall and the arcade 120 by night, 208 and 200
+  by day; the lane at night under DAY, at DAY by day; the signal lit, then out; the market's clock at the street
+  clocks' first and last face (and still three Map29Clocks); the foyer 168, the auditorium 120. 6 checks each, 0
+  failed.
+- The old modes on the same package, each once, none failed, no script error: 1 map29Played 55, 2 map29Recovery 54,
+  3 map29Rules 31, 11 map29Done 28, 13 map29Morning 54, 14 map29Company 14, 15 map29Run 15, 17 map29Seat 17,
+  18 map29Porch 15, 19 map29Doorway 39, 22 map29SeatKey 14, 23 map29Site 24, 24 map29Well 12, 25 map29Kiosk 10,
+  28 map29CallDoor 13: the same counts as main's. Mode 18's times: the wait from t=15, the morning at 365, the
+  gate at 435, as the constants give.
+- mapcheck: 2 problems, both MAP04's SLOTs, as on main (the market's clock, a wall sprite, is in its ON_WALL list now);
+  thingcheck 0; itemcheck 0. pkgdiff against main's package: MAP29's wad, mapinfo.txt, zscript.zs, the two new
+  zscript files and 35 new pictures, nothing else; the classic package the same byte for byte.
+
+**What reads weak.**
+- The viaduct's face is a plain blue wall up to the parapet: no piers, no second arch. It reads as a viaduct only by
+  the arch and the signal.
+- The projector is a box with its spools drawn on every face (a body's sides all show the one picture).
+- The ports are small and high from the auditorium: seen as three lit slots over the back wall.
+- The market's hall is dark at night (120) and its glass roof black then; by day it reads well.
+- The back lane is long and the same all along (the houses' backs, one window bay in three).
+- Through the picture house's doorway the stair's side is the first thing seen, close behind the door.
+
+**For stage 2.** The screen is the upper of line (1136, -3472)-(1136, -3216), 160..288, AJYR01 (blank, lit 208): give
+it another of AJYQ*/R* or a new picture. The ports are the sectors x 1648..1664 at y -3424..-3392, -3360..-3328,
+-3296..-3264 (floor 174, ceiling 198); the box side's lines are at x 1664. The cold store's door is the sector
+(3088, -3600, 3152, -3584), tag 2965, closed on its floor at 8; its hall face is the upper of line (3088, -3584)-(3152,
+-3584), AJ29CD; inside it is 160 by 128, ceiling 136, empty. Free for stage 2: sector tags 2966 and 2968..2979;
+thing ids 2960..2969 and 2972..2979; DoomEdNums 20582..20589.
