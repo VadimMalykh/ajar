@@ -1494,6 +1494,20 @@ DoomEdNums
 	20640 = BoothLever                // the control booth trial (booth.zs): a lever's work (args[0] 1 HALL LIVE, 2 RELEASE)
 }
 
+// The loop lab (tools/map_loop.py; src/zscript/loop.zs the rules, looptest.zs the tests; PLAN.md, "The end's lab, as
+// designed"): MAP30's end with stand-ins. Hall A, RED hung in the old cell, the rescue there, RED off the frame opens
+// the time door, the capsule and the watched cell, the night room's mouth onto the true cell's brick, MAP01's hall,
+// the step and THE END. MAP=LOOP ./run.sh; MAP=LOOP MODE=1..7 tools/smoke.sh.
+map LOOP "Ajar: the loop lab"
+{
+	next = "LOOP"
+	nointermission
+	nojump
+	nocrouch
+	music = ""
+	EventHandlers = "AjarLoop", "LoopTest"
+}
+
 // The four-times lab (tools/map_round.py; then.zs AfterOpen and ClearOfLine, leak.zs RegionTime; roundtest.zs the
 // tests): BEFORE, THEN, NOW and AFTER in one map, for MAP30: three doors hung at three times, their old selves AFTER
 // standing open, the leak AFTER, the bus's line of fixed doorways. MAP=ROUND ./run.sh; MAP=ROUND MODE=1..6

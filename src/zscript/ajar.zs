@@ -1489,6 +1489,7 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "UTURN")      // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
 			&& !(level.mapname ~== "TRIO")       // (the Trio lab's pen: triotest.zs)
 			&& !(level.mapname ~== "BOOTH")      // (the control booth trial's company: boothtest.zs)
+			&& !(level.mapname ~== "LOOP")       // (the loop lab's flood and MAP01's company: looptest.zs)
 			&& !(level.mapname ~== "ROUND"))     // (the four-times lab's tenants: roundtest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
@@ -1801,6 +1802,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
+		if (level.mapname ~== "LOOP") return;      // and the loop lab (looptest.zs)
 		if (level.mapname ~== "ROUND") return;     // and the four-times lab (roundtest.zs)
 		if (level.mapname ~== "MAP11" && mode == 12) { WaitingHallScript(mo, t); return; }     // MAP11's wing, the classic package's (map11wing.zs)
 		if (level.mapname ~== "MAP17" && mode == 12) { GalleryScript(mo, t); return; }         // MAP17's wing, the classic package's (map17wing.zs)
@@ -1856,6 +1858,7 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP01" && mode == 3) BorrowedRoomsShoot(mo, t);
 		else if (level.mapname ~== "MAP01" && mode == 4) BorrowedRoomsSelf(PlayerPawn(mo), t);
 		else if (level.mapname ~== "MAP01" && mode == 5) BorrowedRoomsPit(PlayerPawn(mo), t);
+		else if (level.mapname ~== "MAP01" && mode == 9) { if (t == 35) { Take(mo, 1); FindFrame(101).Activate(mo); Pose(mo, 128, -1340, 0, 90); } }    // the walk's hang, held (the loop lab's same view: looptest.zs, mode 6)
 		else if (level.mapname ~== "MAP01") BorrowedRoomsScript(mo, t);
 	}
 

@@ -185,6 +185,8 @@ import map_trio                                  # the Trio lab (trio.zs, triote
 MAPS["TRIO"] = map_trio                         # numbering moves
 import map_booth                                 # the control booth trial (booth.zs, boothtest.zs): last, so that no
 MAPS["BOOTH"] = map_booth                       # other map's numbering moves
+import map_loop                                  # the loop lab (loop.zs, looptest.zs; MAP30's end): last, so that no other
+MAPS["LOOP"] = map_loop                         # map's numbering moves
 import map_round                                 # the four-times lab (then.zs AfterOpen, leak.zs AFTER, roundtest.zs): last,
 MAPS["ROUND"] = map_round                       # so that no other map's numbering moves
 
