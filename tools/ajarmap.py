@@ -273,6 +273,24 @@ def trio(m, *leaves, number=1):
         m.thing(x, y, DOOR_T, angle=angle, args=(0, BLACK, frame[0] if frame else 0, TRIO_LEAF * number + i, 0))
 
 
+FLIP = 20           # the Flip as an ordinary door: AjarDoor args[1] (AjarFlip.FLIP, flip.zs); the lab FLIP
+FLIP_KEY = 20       # its key in a PUZZLE graph (solve.py, "The Flip as an ordinary door"): doors={FLIP_KEY:
+                    # dict(flip=(region_a, region_b), lean=region)}, names={**NAMES, **FLIP_NAMES}
+FLIP_NAMES = {FLIP_KEY: "the FLIP door"}
+
+
+def flip(m, colour_a, colour_b, x, y, *, angle=0):
+    """The Flip as an ordinary door (src/zscript/flip.zs; the lab FLIP, tools/map_flip.py): one 64 leaf with two far
+    sides, far_id(colour_a) (its first) and far_id(colour_b), each a far side of a colour that has no door of its own
+    on the map (recess(..., far_id(colour), ..., far_colour=colour)). It leans at x, y facing `angle` (it never starts
+    hung). Every hang makes it open onto the side that is next (colour_a at the start), and the other becomes next.
+    The thing's args: (far_id(colour_a), FLIP, 0, far_id(colour_b), 0); flip.zs takes args[3] into the door's own
+    fields at load and makes it 0. Its pictures are drawn for YELLOW and PINK, in that order (gfx_hinge.py FLIP64;
+    flip.zs ShutTex, Hand): another pair of colours wants a set of its own."""
+    assert (colour_a, colour_b) == (YELLOW, PINK), "the 64 Flip's pictures are YELLOW's and PINK's (gfx_hinge.FLIP64)"
+    m.thing(x, y, DOOR_T, angle=angle, args=(far_id(colour_a), FLIP, 0, far_id(colour_b), 0))
+
+
 def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=None, b_color=None, trim=None):
     """Fixed doorway number n: a plain stone opening that joins two places for
     the whole level. Nobody can take it, and it has no colour: it is part of

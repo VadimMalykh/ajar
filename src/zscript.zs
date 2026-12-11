@@ -146,3 +146,5 @@ version "4.10"
 #include "zscript/triotest.zs"
 #include "zscript/booth.zs"               // the control booth trial (map BOOTH): the levers, the shutters, the glass that stops a blast
 #include "zscript/boothtest.zs"
+#include "zscript/flip.zs"                // the 64 Flip's lab (map FLIP): the Flip's rule on an ordinary 64 door
+#include "zscript/fliptest.zs"

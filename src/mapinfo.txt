@@ -1492,3 +1492,18 @@ DoomEdNums
 {
 	20640 = BoothLever                // the control booth trial (booth.zs): a lever's work (args[0] 1 HALL LIVE, 2 RELEASE)
 }
+
+// The 64 Flip's lab (tools/map_flip.py; src/zscript/flip.zs the door, fliptest.zs the tests; PLAN.md, "The Flip as an
+// ordinary door: the lab FLIP (built 2026-12-11)"): the flip lab's rule on an ordinary 64 door with two far sides,
+// YELLOW and PINK, a room behind glass each; the lever in one opens the cage in the other.
+// MAP=FLIP ./run.sh; MAP=FLIP MODE=1..5 tools/smoke.sh.
+map FLIP "Ajar: the Flip lab"
+{
+	next = "FLIP"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "FlipTest"
+}
