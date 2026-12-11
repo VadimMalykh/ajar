@@ -722,7 +722,121 @@ class RigTest : EventHandler
 			said1 = true;
 			Check("roomOverByTheWayOn", th.won.Find(K()) < th.won.Size() && !th.goes && !th.paradox && mo.pos.x > self.o.x + 1400);
 		}
-		if (said1) Walk(mo, (FOOT, 0));
+		if (said1 && level.mapname ~== "RIG") ShutBehind(mo);       // (MAP34 goes on with its own walk: map34.zs)
+		else if (said1) Walk(mo, (FOOT, 0));
+	}
+
+	// ======================================================================================
+	// MODE 3, after the room is over (PLAN.md, "MAP34: the rig's way on shuts behind him"): W open in its mouth; a run
+	// east until he is clear of it, and at once straight back at a run: stopped outside, or back under it and it opens
+	// again (it does: he is in its opening two tics after it began to shut; he stops 64 inside, the room still over);
+	// then out and clear: down within 12 + 4 tics, shut for good; five seconds on; walked back up to: shut, nothing
+	// said; then on east to the exit.
+	const RUN = 16;
+	const SHUT_IN = 16;             // tics from his being clear to its being down (its own 12, and a few)
+	int wb, wbAt, clearAt, shutAt, badTics, shutInside, wbRefusals;
+	bool gotIn, released, sealedOut;
+	double Past(Actor mo) { return way.Past(mo); }
+	// on the room's side of it: his middle past its near face
+	bool RoomSide(Actor mo) { double along, across; [along, across] = way.Rel(mo.pos.xy); return along < -way.HalfThick(); }
+	string WayInfo(Actor mo)
+	{
+		return String.Format("x %d past %.1f way %.2f behind %d sealed %d wants %d goes %d", mo.pos.x - o.x, Past(mo), way.Opened(),
+			way.behind, way.sealed, way.Wants(), th.goes && th.fight == K());
+	}
+	void ShutBehind(PlayerPawn mo)
+	{
+		int t = tic;
+		bool over = th.won.Find(K()) < th.won.Size();
+		// the rule never wants it shut with him in its opening or on the room's side
+		if (wb >= 2 && (Past(mo) < 0 || RoomSide(mo)) && !way.Wants()) badTics++;
+		if (wb >= 2 && RoomSide(mo) && way.IsShut()) shutInside++;
+		if (wb == 0)
+		{
+			Check("wayOpenInItsMouth", over && way.IsOpen() && th.CrewWayOpen(WayTag()) && !way.behind && !way.sealed && Past(mo) < 0, WayInfo(mo));
+			wb = 1; wbAt = t;
+		}
+		if (wb == 1)
+		{
+			mo.angle = 0; Walk(mo, (RUN, 0));
+			if (way.behind)
+			{
+				clearAt = t;
+				Check("shutsBehindOnceClear", Past(mo) >= AjarCrewWay.BEYOND && Past(mo) < AjarCrewWay.BEYOND + 2 * RUN && !way.sealed && !th.goes && way.Opened() > 0.8,
+					String.Format("after %d tics, %s", t - wbAt, WayInfo(mo)));
+				wb = 2; wbAt = t;
+			}
+		}
+		if (wb == 2)        // straight back at a run, at once
+		{
+			mo.angle = 180; Walk(mo, (-RUN, 0));
+			if (t - wbAt < 8) Info(String.Format("run back %d: %s", t - wbAt, WayInfo(mo)));
+			if (RoomSide(mo)) gotIn = true;         // (a room that is over does not begin again: time.zs, Begin)
+			if (!way.behind && !way.sealed) released = true;
+			if (way.IsShut() && !shutAt) shutAt = t;
+			if (way.sealed || Past(mo) < -64 || t - wbAt >= 70)
+			{
+				sealedOut = way.sealed;
+				Info(String.Format("running back under: %s after %d tics; got under %d, let go %d, shut with him inside %d tics; %s",
+					gotIn ? "back in the room" : sealedOut ? "stopped outside" : "neither", t - wbAt, gotIn, released, shutInside, WayInfo(mo)));
+				if (sealedOut)
+					Check("runBackStoppedOutside", !gotIn && Past(mo) >= 0 && way.IsShut() && badTics == 0 && shutAt - clearAt <= SHUT_IN,
+						String.Format("down %d tics after he was clear; %s", shutAt - clearAt, WayInfo(mo)));
+				else
+					Check("runBackUnderItOpensAgain", gotIn && released && badTics == 0 && way.Wants() && !way.behind && !th.paradox && !th.goes && over,
+						WayInfo(mo));
+				Stand(mo);
+				wb = 3; wbAt = t;
+			}
+		}
+		if (wb == 3)        // out again, at a walk, until clear (sealed already: on at once)
+		{
+			if (sealedOut) { wb = 4; wbAt = t; }
+			else
+			{
+				mo.angle = 0; Walk(mo, (FOOT, 0));
+				if (way.behind) { clearAt = t; shutAt = 0; wb = 4; wbAt = t; }
+				else if (t - wbAt > 140) { Check("outAgainShutsBehind", false, WayInfo(mo)); wb = 9; }
+			}
+		}
+		if (wb == 4)
+		{
+			Stand(mo);
+			if (way.IsShut() && !shutAt) shutAt = t;
+			if (shutAt)
+			{
+				Check("downWithinTwelveAndAFew", shutAt - clearAt <= SHUT_IN && over && !th.goes && Past(mo) >= 0,
+					String.Format("down %d tics after he was clear; %s", shutAt - clearAt, WayInfo(mo)));
+				wb = 5; wbAt = t;
+			}
+			else if (t - wbAt > 70) { Check("downWithinTwelveAndAFew", false, WayInfo(mo)); wb = 9; }
+		}
+		if (wb == 5 && t - wbAt >= 1)
+		{
+			Check("shutForGood", way.sealed && way.IsShut() && !way.Wants() && !th.CrewWayOpen(WayTag()), WayInfo(mo));
+			wb = 6; wbAt = t;
+		}
+		if (wb == 6)
+		{
+			Stand(mo);
+			if (t - wbAt >= 5 * 35)
+			{
+				Check("stillShutFiveSecondsOn", way.sealed && way.IsShut() && !th.goes && !th.paradox, WayInfo(mo));
+				h.said = ""; wbRefusals = th.crewWayRefusals;
+				wb = 7; wbAt = t;
+			}
+		}
+		if (wb == 7)        // back up to it from outside, against it for a second
+		{
+			mo.angle = 180; Walk(mo, (-FOOT, 0));
+			if (t - wbAt >= 70)
+			{
+				Check("walkedBackUpToItShutNothingSaid", way.sealed && way.IsShut() && Past(mo) >= 0 && Past(mo) < 2 && h.said == "" && th.crewWayRefusals == wbRefusals
+					&& !th.paradox && !th.goes && over, String.Format("said \"%s\"; %s", h.said, WayInfo(mo)));
+				wb = 8; wbAt = t;
+			}
+		}
+		if (wb >= 8) { mo.angle = 0; Walk(mo, (FOOT, 0)); }     // on to the exit
 	}
 
 	// ======================================================================================

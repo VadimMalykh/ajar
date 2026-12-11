@@ -284,6 +284,7 @@ class CrewTest : EventHandler
 		if (g == 0 && GoNumWas() == 3 && !said1)
 		{
 			said1 = true;
+			// (still open: he is in its mouth; it shuts behind him once he is clear of it, crew.zs)
 			Check("roomOverByTheWayOn", th.won.Find(1) < th.won.Size() && !th.goes && !th.paradox && mo.pos.y > 1280 && th.CrewWayOpen(WAYTAG) && !p1.fig && !p2.fig);
 		}
 		if (said1) Walk(mo, (0, 8));

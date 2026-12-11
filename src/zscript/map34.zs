@@ -618,6 +618,10 @@ class Map34Test : EventHandler
 		{
 			Leg2(mo, 0, 400, (3088, 5376));
 			Leg2(mo, 1, 400, (3088, 4864));
+			// the rig over and left: its way on has shut behind him, for good, and he is on its far side
+			if (Leg(2, 400) && Since() == 0)
+				Check("rigWayShutBehindHim", rig.way && rig.way.sealed && rig.way.IsShut() && !th.CrewWayOpen(57) && rig.way.Past(mo) > 0 && mo.pos.x > RIG_X + 1424,
+					String.Format("at (%d,%d), way %.2f behind %d sealed %d", mo.pos.x, mo.pos.y, rig.way ? rig.way.Opened() : -1, rig.way && rig.way.behind, rig.way && rig.way.sealed));
 			Leg2(mo, 2, 400, (END_X - 160, 4864));
 			if (Leg(3, 400) && Since() == 0) megaBefore = MegaInHall();
 			Leg2(mo, 3, 400, (END_X + 48, END_Y - 140));
