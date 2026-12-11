@@ -183,6 +183,21 @@ door lab"), with old=True:
                 old self comes down with it: PLAN.md, "The old door rule,
                 mended", 2026-11-28)
 
+Four times (the four-times lab ROUND, tools/map_round.py; PLAN.md, "MAP30: what the tools take at four times"): with
+`old`, and
+  afters        optional {now frame id: after frame id}: the same frame NOW and AFTER (forty years after NOW; an
+                after id is its now twin's + 60). Listed in `frames` too. A plain door hung NOW, THEN or BEFORE in a
+                frame whose spot has an after frame (by its `befores` and `twins` to the now id) is an old door in
+                the after frame as well: it fills it, is never taken down or swapped out there, and keeps a plain
+                door out of the frames at its spot at the earlier times (as any later frame filled)
+  after_open    optional True (then.zs, Times(after_open=True)): such an old self AFTER stands open, and joins its
+                frame's region to the door's far side AFTER (home_after) both ways; without it, it is shut and joins
+                nothing
+  home_after    beside home: the door's far side AFTER (a plain door hung in an after frame leads there too)
+  walk          a fifth element's "free": frame id: the link is there only while no door (an old self too) fills
+                that frame (MAP30's street AFTER: Doom's wall stands across a gateway while a door's old self hangs
+                in the frame before it)
+
 The blank door (the blank door lab, tools/map_blank.py; PLAN.md, "The blank
 door lab"), a door dict(blank=True, lean=region): it has no far side until it
 is cut. In the state (its last element: one entry for each blank door, in
@@ -348,6 +363,8 @@ def _home(p, c, f):
     """Where door c hung in frame f leads: its far side, at the frame's time
     (see `home_then`, `home_before`)."""
     d = p["doors"][c]
+    if "home_after" in d and f in p.get("afters", {}).values():
+        return d["home_after"]
     if "home_before" in d and (f in p.get("befores", {}).values() or f in p.get("before_frames", ())):
         return d["home_before"]
     then = f in p.get("twins", {}).values() or f in p.get("then_frames", ()) or f in p.get("befores", {})
@@ -402,7 +419,11 @@ def _later(p, f):
     then and now twins, a then frame's now twin (see `old`)."""
     then = {b: a for a, b in p.get("befores", {}).items()}.get(f, f)
     now = {b: a for a, b in p.get("twins", {}).items()}
-    return ([then] if then != f else []) + ([now[then]] if then in now else [])
+    out = ([then] if then != f else []) + ([now[then]] if then in now else [])
+    afters = p.get("afters")
+    if afters and (out[-1] if out else f) in afters:      # ... and its after frame, AFTER (four times: `afters`)
+        out.append(afters[out[-1] if out else f])
+    return out
 
 
 def _hung(p, where):
@@ -429,6 +450,9 @@ def _holds(p, when, cs, hung):
                 return False
         elif k == "apart":
             if v != (not any(p["doors"][c].get("clock") and not _span(p, c) for c in hung.values())):
+                return False
+        elif k == "free":                              # (four times) that frame holds no door, an old self neither
+            if hung.get(v) is not None:
                 return False
         elif cs[names.index(k)] != v and not (isinstance(v, tuple) and cs[names.index(k)] in v):
             return False
@@ -573,6 +597,8 @@ def _moves(p, state, nailed=False):
                                                      # sight, no walking
         elif c in cutat:
             ends = (p["frames"][f], p["frames"][cutat[c]])     # a cut blank: to the frame it was cut at
+        elif where[c] != ("frame", f) and f in p.get("afters", {}).values() and not p.get("after_open"):
+            continue                                 # an old self AFTER, shut (four times, without after_open)
         elif c in nxt:
             ends = (p["frames"][f], p["doors"][c]["flip"][1 - nxt[c]])     # a Flip: to the side it opened onto
         else:

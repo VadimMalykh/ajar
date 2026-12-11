@@ -48,8 +48,9 @@
 //  15..19 the second half AFTER (half25.zs); 20 AFTER's music, the wind and the machine's hum (half25.zs SoundAfter)
 //  21 more of Entryway NOW and AFTER (build/ajar-classic.pk3; PLAN.md, "MAP25: more of Entryway NOW and AFTER (built
 //     2026-12-11)"): at each time, the throat walked both ways along its east wall (the closet's west wall behind it),
-//     USE there does nothing; from the green corridor down id's corridor into the rock hall, the exit door opened, id's
-//     exit switch used (the level goes on), the east alcove's door, the closet's lift ridden up, its door, the closet,
+//     USE there does nothing; from the green corridor down id's corridor into the rock hall, the hall's wall where the
+//     exit corridor's mouth was (since 2026-12-11) walked at and used: it holds, nothing happens, the level goes on, the
+//     east alcove's door, the closet's lift ridden up, its door, the closet,
 //     its switch (the terrace's alcove opens), down off the lift, the terrace and back, up to the green corridor
 //  22 its views (smoke_MAP25_22.cfg shoots every 70 tics)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its other leaf AFTER in 210; MODE=1
@@ -560,13 +561,15 @@ class OpenDoorTest : EventHandler
 
 	// === MODE=21: more of Entryway NOW and AFTER (PLAN.md, "MAP25: more of Entryway NOW and AFTER (built 2026-12-11)")
 	// id's MAP01 at (0, 0) NOW and (-6144, 0) AFTER: the green corridor (52), id's corridor down to the rock hall (1, 18),
-	// the exit corridor, door and room (32, 34, 37, 36; the exit switch, line 162, has no special), the east alcove (28)
-	// behind its door (29), the closet's lift (21, by its face on the hall's west wall), its door (22), the closet (8;
+	// the hall's north wall where the exit corridor's mouth was (line 132, (960, 960)-(1024, 960); the exit corridor, its
+	// door and room, 32, 34, 35, 36, 37, left out since 2026-12-11: PLAN.md, "MAP25: id's exit room taken out"), the east
+	// alcove (28) behind its door (29), the closet's lift (21, by its face on the hall's west wall), its door (22), the closet (8;
 	// its switch, line 3, on its west wall at x -64, back to back with the throat's east wall, opens 31), the terrace's
 	// alcove (31, 30, 26) and the terrace (24) under the sky. Secrets: 8 and 28 NOW, not AFTER.
 	const EM_AX = -6144;
 	Array<double> emQx, emQy;
 	int emSecrets;
+	double emY;
 	void EmQ(double x, double y) { emQx.Push(x); emQy.Push(y); }
 	void EmPose(Actor mo, double x, double y, double ang) { emQx.Clear(); emQy.Clear(); Pose(mo, x, y, ang); }
 	void EmGo() { emQx.Clear(); emQy.Clear(); walking = false; Keys(); }       // (a new route: what is left of the last one goes)
@@ -580,6 +583,14 @@ class OpenDoorTest : EventHandler
 	bool EmIn(Actor mo, double dx, double x1, double y1, double x2, double y2, double z)
 	{
 		return mo.pos.x > x1 + dx && mo.pos.x < x2 + dx && mo.pos.y > y1 && mo.pos.y < y2 && abs(mo.pos.z - z) < 0.5;
+	}
+	int EmExitThings(double dx)            // things standing where the exit corridor and room were
+	{
+		int c = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.pos.x > 880 + dx && a.pos.x < 1104 + dx && a.pos.y > 961 && a.pos.y < 1232) c++;
+		return c;
 	}
 	string EmWhere(Actor mo) { return Where(mo) .. String.Format(" piece %d secrets %d/%d", AjarClassic.PieceAt(mo.pos.xy), level.found_secrets, level.total_secrets); }
 	Line EmLineAt(double x, double y)
@@ -599,8 +610,25 @@ class OpenDoorTest : EventHandler
 			bool classic = AjarClassic.PieceAt((-96, 800)) == 1 && AjarClassic.PieceAt((-96 + EM_AX, 800)) == 2;
 			Check("emClassicLoaded", classic, "(MODE=21 needs build/ajar-classic.pk3)");
 			Info(String.Format("MAP25 secrets %d, monsters %d, items %d; skill %d", level.total_secrets, level.total_monsters, level.total_items, CVar.GetCVar("skill").GetInt()));
-			Line sw = EmLineAt(992, 1216), swa = EmLineAt(992 + EM_AX, 1216);
-			Check("emExitSwitchHasNoSpecial", sw && swa && !sw.special && !swa.special, String.Format("NOW %d AFTER %d", sw ? sw.special : -1, swa ? swa.special : -1));
+			for (int k = 0; k < 2; k++)
+			{
+				double dx = k ? EM_AX : 0;
+				string n = k ? "emA" : "em";
+				// id's exit corridor, its door, the EXIT sign, the room and its switch are not in the level; nor is what lay there
+				bool gone = !EmLineAt(992 + dx, 1216) && !EmLineAt(992 + dx, 1048) && !EmLineAt(992 + dx, 1024) && !EmLineAt(992 + dx, 1036) && !EmLineAt(992 + dx, 1056);
+				Check(n .. "ExitRoomGone", gone && EmExitThings(dx) == 0, String.Format("things %d", EmExitThings(dx)));
+				// the mouth (line 132) a wall of the hall's: one-sided, no special, no id; the wall before it (128) and after it
+				// (136) wear the same texture, its offset run on from 128's, and the hall's light on both sides of it alike
+				Line m = EmLineAt(992 + dx, 960), b = EmLineAt(704 + dx, 960), a = EmLineAt(1088 + dx, 928);
+				bool wall = m && b && a && !m.backsector && !m.special && !m.CountIDs() && m.frontsector == b.frontsector && m.frontsector == a.frontsector
+					&& m.sidedef[0].GetTexture(Side.mid) == b.sidedef[0].GetTexture(Side.mid) && m.sidedef[0].GetTexture(Side.mid) == a.sidedef[0].GetTexture(Side.mid)
+					&& int(b.sidedef[0].GetTextureXOffset(Side.mid) + (b.v2.p - b.v1.p).Length() + 0.5) % 256 == int(m.sidedef[0].GetTextureXOffset(Side.mid))
+					&& m.sidedef[0].GetTextureYOffset(Side.mid) == b.sidedef[0].GetTextureYOffset(Side.mid)
+					&& (m.flags & (Line.ML_DONTPEGTOP | Line.ML_DONTPEGBOTTOM)) == (b.flags & (Line.ML_DONTPEGTOP | Line.ML_DONTPEGBOTTOM));
+				Check(n .. "MouthIsTheHallsWall", wall && Light(992 + dx, 950) == Light(704 + dx, 950) && Light(992 + dx, 950) == Light(992 + dx, 704 + 100),
+					m && b ? String.Format("%s %s offsets %.0f %.0f, light %d %d", TexMan.GetName(m.sidedef[0].GetTexture(Side.mid)), TexMan.GetName(b.sidedef[0].GetTexture(Side.mid)),
+						m.sidedef[0].GetTextureXOffset(Side.mid), b.sidedef[0].GetTextureXOffset(Side.mid), Light(992 + dx, 950), Light(704 + dx, 950)) : "no line");
+			}
 		}
 		EmWalk(mo, 0, "em");
 		EmWalk(mo, EM_AX, "emA");
@@ -619,16 +647,17 @@ class OpenDoorTest : EventHandler
 		if (At()) { EmPose(mo, 384 + dx, 1600, 270); EmQ(384 + dx, 1100); }
 		if (End(170)) { Check(n .. "CorridorDownFromTheGreen", EmIn(mo, dx, 320, 960, 448, 1536, 56) && AjarClassic.PieceAt(mo.pos.xy) == piece, EmWhere(mo)); EmGo(); EmQ(400 + dx, 900); }
 		if (End(90)) Check(n .. "IntoTheRockHall", EmIn(mo, dx, 184, 448, 1152, 960, 40), EmWhere(mo));
-		// the exit: the corridor (32, 34), id's door (37), the room (36), id's switch: the level goes on
-		if (At()) { EmGo(); EmQ(1000 + dx, 900); EmQ(992 + dx, 1000); EmQ(992 + dx, 1030); }
-		if (End(240)) { Check(n .. "ExitCorridor", EmIn(mo, dx, 960, 1000, 1024, 1048, 40), EmWhere(mo)); Keys(); mo.angle = 90; PressUse(mo); }
-		if (End(70)) { Check(n .. "ExitDoorOpens", CZ(992 + dx, 1052) > 96, String.Format("door %.1f", CZ(992 + dx, 1052))); EmGo(); EmQ(992 + dx, 1150); EmQ(992 + dx, 1180); }
-		if (End(70)) { Check(n .. "InTheExitRoom", EmIn(mo, dx, 896, 1056, 1088, 1216, 40), EmWhere(mo)); Keys(); mo.angle = 90; PressUse(mo); }
-		if (End(70)) Check(n .. "ExitSwitchTheLevelGoesOn", level.mapname ~== "MAP25" && EmIn(mo, dx, 896, 1056, 1088, 1216, 40) && mo.health > 0, EmWhere(mo));
-		// back out: the door from the room's side (it shut meanwhile, or is shutting)
-		if (End(120)) { EmPose(mo, 992 + dx, 1090, 270); PressUse(mo); }
-		if (End(70)) { EmGo(); EmQ(992 + dx, 1000); EmQ(1000 + dx, 900); EmQ(1120 + dx, 608); }
-		if (End(260)) { Check(n .. "OutOfTheExitRoom", EmIn(mo, dx, 1088, 576, 1152, 640, 40), EmWhere(mo)); emSecrets = level.found_secrets; Keys(); mo.angle = 0; PressUse(mo); }
+		// the hall's north wall where the exit corridor's mouth was (line 132): walked at square on, it holds the body at
+		// the wall (its middle the player's radius short of y 960); USE at it does nothing (he stays, the hall's floor and
+		// ceiling stay); the level goes on
+		if (At()) { EmGo(); EmQ(1000 + dx, 900); EmQ(992 + dx, 1000); }
+		if (End(200)) { Check(n .. "MouthWallHoldsTheWalk", EmIn(mo, dx, 960, 900, 1024, 960, 40) && mo.pos.y > 960 - mo.radius - 1 && mo.pos.y < 960 - mo.radius + 1 && AjarClassic.PieceAt(mo.pos.xy) == piece, EmWhere(mo)); EmGo(); mo.angle = 90; mo.vel = (0, 0, 0); emY = mo.pos.y; PressUse(mo); }
+		if (End(70)) Check(n .. "MouthWallUseDoesNothingTheLevelGoesOn", level.mapname ~== "MAP25" && mo.health > 0 && abs(mo.pos.y - emY) < 1 && EmIn(mo, dx, 960, 900, 1024, 960, 40)
+			&& FZ(992 + dx, 940) == 40 && CZ(992 + dx, 940) == 232 && !EmLineAt(992 + dx, 960).special, EmWhere(mo) .. String.Format(" floor %.1f ceiling %.1f", FZ(992 + dx, 940), CZ(992 + dx, 940)));
+		// on to the east alcove's door, the last steps along its axis (eastward: what he slides on after the walk stops
+		// takes him to the door, not past it down the hall's slanting wall, line 144)
+		if (At()) { EmGo(); EmQ(1000 + dx, 900); EmQ(1060 + dx, 608); EmQ(1120 + dx, 608); }
+		if (End(200)) { Check(n .. "AtTheEastAlcovesDoor", EmIn(mo, dx, 1088, 576, 1152, 640, 40), EmWhere(mo)); emSecrets = level.found_secrets; Keys(); mo.angle = 0; PressUse(mo); }
 		// the east alcove (28) behind its door (29)
 		if (End(50)) { EmGo(); EmQ(1230 + dx, 608); }
 		if (End(60)) { Check(n .. "IntoTheEastAlcove", EmIn(mo, dx, 1160, 576, 1280, 640, 40), EmWhere(mo)); Check(n .. (now ? "EastAlcoveSecretCounted" : "EastAlcoveNoSecret"), level.found_secrets == emSecrets + (now ? 1 : 0), EmWhere(mo)); EmGo(); EmQ(1100 + dx, 608); }
@@ -658,8 +687,8 @@ class OpenDoorTest : EventHandler
 		800, 600, 270, 8, 0,         //  1 the window and the terrace's end wall from the platform
 		1060, 330, 150, -4, 0,       //  2 the terrace from its east end: the window, the wall to the yard
 		740, 440, 340, -4, 0,        //  3 the terrace from its west end
-		992, 980, 90, 0, 0,          //  4 the exit door from its corridor
-		930, 1080, 60, 0, 0,         //  5 the exit room
+		992, 704, 90, 0, 0,          //  4 the hall's north wall where the exit corridor's mouth was (since 2026-12-11), from the hall's middle, square on
+		992, 864, 90, 0, 0,          //  5 the same wall from 96 away
 		1170, 608, 0, 0, 0,          //  6 the east alcove
 		40, 664, 180, 0, 0,          //  7 the closet: its west wall, the switch
 		30, 690, 200, 0, 0,          //  8 the closet's west wall from another angle
@@ -669,7 +698,9 @@ class OpenDoorTest : EventHandler
 		384, 1000, 270, 0, 0,        // 12 id's corridor down to the hall
 		200, 700, 0, 0, 1,           // 13 AFTER: the rock hall from its west end
 		800, 600, 270, 8, 1,         // 14 AFTER: the window and the terrace's end wall from the platform
-		1060, 330, 150, -4, 1        // 15 AFTER: the terrace from its east end
+		1060, 330, 150, -4, 1,       // 15 AFTER: the terrace from its east end
+		992, 704, 90, 0, 1,          // 16 AFTER: the hall's north wall where the mouth was, from the hall's middle, square on
+		992, 864, 90, 0, 1           // 17 AFTER: the same wall from 96 away
 	};
 	void EntrywayViews(Actor mo)
 	{

@@ -1508,6 +1508,23 @@ map LOOP "Ajar: the loop lab"
 	EventHandlers = "AjarLoop", "LoopTest"
 }
 
+// The four-times lab (tools/map_round.py; then.zs AfterOpen and ClearOfLine, leak.zs RegionTime; roundtest.zs the
+// tests): BEFORE, THEN, NOW and AFTER in one map, for MAP30: three doors hung at three times, their old selves AFTER
+// standing open, the leak AFTER, the bus's line of fixed doorways. MAP=ROUND ./run.sh; MAP=ROUND MODE=1..6
+// tools/smoke.sh. AFTER wears Doom's textures (the IWAD's, by name).
+map ROUND "Ajar: the four-times lab"
+{
+	next = "ROUND"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	PrecacheTextures = "STARTAN3", "FLOOR4_8", "CEIL3_5", "BROWN1", "FLOOR5_1", "CEIL5_1"
+	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "RoundTest"
+}
+
+map FLOOD "Ajar: the flood's lab" { next = "FLOOD" nointermission nojump nocrouch music = "" EventHandlers = "AjarFlood", "FloodTest" }    // the flood's lab (tools/map_flood.py; flood.zs, floodtest.zs): MAP01's cell, hall and vault, a flood through GREEN and RED. MAP=FLOOD ./run.sh; MAP=FLOOD MODE=1..9 tools/smoke.sh
+
 // The 64 Flip's lab (tools/map_flip.py; src/zscript/flip.zs the door, fliptest.zs the tests; PLAN.md, "The Flip as an
 // ordinary door: the lab FLIP (built 2026-12-11)"): the flip lab's rule on an ordinary 64 door with two far sides,
 // YELLOW and PINK, a room behind glass each; the lever in one opens the cage in the other.

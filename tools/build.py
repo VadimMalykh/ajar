@@ -241,6 +241,9 @@ import map_booth                                 # the control booth trial (boot
 MAPS["BOOTH"] = map_booth                       # other map's numbering moves
 import map_loop                                  # the loop lab (loop.zs, looptest.zs; MAP30's end): last, so that no other
 MAPS["LOOP"] = map_loop                         # map's numbering moves
+import map_round                                 # the four-times lab (then.zs AfterOpen, leak.zs AFTER, roundtest.zs): last,
+MAPS["ROUND"] = map_round                       # so that no other map's numbering moves
+import map_flood; MAPS["FLOOD"] = map_flood    # the flood's lab (flood.zs, floodtest.zs): last, so that no other map's numbering moves
 import map_flip                                  # the 64 Flip's lab (flip.zs, fliptest.zs): last, so that no other map's
 MAPS["FLIP"] = map_flip                         # numbering moves
 
