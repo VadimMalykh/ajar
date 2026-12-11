@@ -174,6 +174,27 @@ class Map28DressTest : EventHandler
 		if (At()) View(mo, "8 timetable THEN: close", (2656, 1606 + T), 270, -10);
 		if (Seg(69)) {}
 		if (At()) View(mo, "8 timetable THEN: from the shelter", (2600, 1620 + T), 300);
+		// the dressing's own (after the before pictures' 46): bodies from a slant, the new things close
+		if (Seg(69)) {}
+		if (At()) View(mo, "1 cellar NOW: the fallen bay and its heap, looking up west", (740, 3244), 180, -25);
+		if (Seg(69)) {}
+		if (At()) View(mo, "1 cellar NOW: the heap from the south-east (slant)", (770, 3180), 140);
+		if (Seg(69)) {}
+		if (At()) View(mo, "1 cellar NOW: the toppled rack in the water (slant)", (900, 3210), 125);
+		if (Seg(69)) {}
+		if (At()) View(mo, "1 cellar THEN: the same spot (slant)", (900, 3210 + T), 125);
+		if (Seg(69)) {}
+		if (At()) View(mo, "4 office THEN: the desk, chair and cabinet (slant)", (2830, 1500 + T), 50);
+		if (Seg(69)) {}
+		if (At()) View(mo, "4 office THEN: the west wall: radiator, key board, coat (slant)", (2790, 1520 + T), 160);
+		if (Seg(69)) {}
+		if (At()) View(mo, "4 office THEN: the desk from the front", (2900, 1520 + T), 90, 15);
+		if (Seg(69)) {}
+		if (At()) View(mo, "2 hoist THEN, car home: through the grille from its east end", (866, 2990 + T), 110, 45);
+		if (Seg(69)) {}
+		if (At()) View(mo, "5 station THEN: the concourse from frame 131 (where he fights)", S(256, 60), 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "7 plates THEN: door 7 on the north face from 64 away", (2340, 1936 + T), 270);
 		if (Seg(69)) {}
 		if (At()) { Info("views done"); finished = true; }
 	}
