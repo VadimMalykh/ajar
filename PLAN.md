@@ -56235,8 +56235,23 @@ hall. The plain package's MAP13 is as it was, byte for byte. **Not played by Vad
 - **The sign** TRIALS HALL over the doorway, on the hall's wall (LA): AJIQ305, one more of the parts lab's sign table
   (`map_parts.SIGNS`, after AJIQ300..304), so that no AJIS or AJID picture is renumbered.
 - **The corridor**: the Institute's corridor look (CO walls, FC floor, KC ceiling), light 176 (the hall 180, the
-  trials hall 176). It runs east from the opening, x 784..1568, y 384..480, and turns south at its end, x 1440..1568,
-  down to the trials hall's mouth at y 192: one sector, 784 + 192 long.
+  trials hall 176). Its east run goes from the opening, x 784..1568, **y 360..520, 160 wide** (the opening, 96, is in
+  its west wall 24 from the south wall and 40 from the north: y 360 keeps 8 of void between it and frame 102's stub,
+  whose top is y 352). At its end it turns south, x 1440..1568, the mouth's 128, down to the trials hall's mouth at
+  y 192: one sector. (Built first 96 wide and bare; the coordinator's mend, the same day, after view 05: "make it a
+  corridor of the Institute".) What is in it (`map_parts.SHUT13`, `NOTICE13`, `FIRE13`, `END13`, `dress13`):
+  - **Two shut doors** in the north wall, a third and two thirds along: x 1024..1088 and 1280..1344. Each is the
+    Institute's door face (`gfx_institute.face`: the corridor's wall CO with look 3's plain steel leaf, 64 by 96, at its
+    foot and the wall over it; no key plates, no name), drawn as AJIU300 from `map_parts.FACES` (gfx.py draws it with
+    the lab's signs), on a 64 piece of the wall, laid as the wall is (on the 64s, its foot on the floor). No special, no
+    sector: they do not open.
+  - **The eve's corridor things**, its actors and pictures (eve27.g1, the corridor south 123), placed by `dress13`
+    through `eve27.Dress` on walls of MAP13's own (`_Walls`), not by eve27.dress: on the south wall between the doors
+    the notice board (scale 70, foot 40) with the bench under it (a body, four solid blocks 19 out of the wall: 141 of
+    free way), and further on, centred at x 1248, the fire point (its board, the rail with two buckets, the
+    extinguisher; none of it solid). 20 things, written with the part's piece.
+  - **SAFETY FIRST** (MAP18's, as the eve hangs it: `eve27.sign`, scale 55, its middle 48 over the floor) on the end
+    wall the run walks toward, x 1568, centred on the run's axis y 440: read from the doorway on.
   - **Its ceiling is 160, not 128.** The look's walls are pictures 256 high. At 128, hung from the ceiling, only
     their top (pipes and a dirty cream) showed, with no skirting. So the walls are hung so that the picture's foot is
     on the floor (offsety 96), as MAP27's eve lays its walls. At 160 that shows the skirting, the blue-grey dado and
@@ -56262,7 +56277,10 @@ hall. The plain package's MAP13 is as it was, byte for byte. **Not played by Vad
 - PUZZLE is the kept proof's.
 - Both TEAL leaves stand where they were. The doorway is at least 64 wide, 32 or more from frame 102's mouth and 8 or
   more from the leaf's face.
-- The corridor's east run is in the free ground (y 208..800).
+- The corridor's east run is in the free ground (y 208..800), wider than the doorway on both sides, and clear of
+  frame 102's stub.
+- The shut doors are on the 64s of the north wall, clear of the doorway's corner and of the turn.
+- Every solid thing in the corridor leaves 64 or more of free way (141); every thing of the corridor's stands in it.
 - The part lies east of everything of MAP13's.
 - `wing_apart`:
   - no point of the corridor or the opening (on an 8 grid) lies inside a sector of MAP13;
@@ -56334,7 +56352,6 @@ Nothing was changed.
     straight on it does not.
   - Frame 102, the doorway's neighbour, shows as a dark strip from floor to ceiling. That is MAP13's own frame, the
     same in the plain package, and nothing here changed it.
-  - The corridor is long and plain (784 east, then 192 south), with nothing in it.
   - At the start the level's hint text covers the sign in the first view.
 
 ### Not tested

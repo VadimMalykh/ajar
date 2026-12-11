@@ -406,9 +406,11 @@ extend class AjarHandler
 	// closet between them (the find: a medikit and a box of shells, picked up), and back out into the optics hall. Every
 	// monster is taken out at the start, after the check that none stands in the wing.
 	// The wing (MAP10's (x, y) at (x + 960, y + 384)): the doorway x 768..784, y 384..480; the corridor x 784..1568, y
-	// 384..480, its turn south x 1440..1568 to the mouth at y 192; the trials hall's own corridor x 1344..1792, y 0..192,
-	// the hall east of it; booth A x 2112..2240, booth B x 2496..2624, both y 712..832; closet 93 x 2368..2432, y 712..760.
-	const TR_VIEWS = 16;
+	// 360..520 (its shut doors x 1024..1088 and 1280..1344 in the north wall, the notice board and bench at x 1136 and
+	// the fire point at x 1248 on the south wall, SAFETY FIRST on the east end), its turn south x 1440..1568 to the
+	// mouth at y 192; the trials hall's own corridor x 1344..1792, y 0..192, the hall east of it; booth A x 2112..2240,
+	// booth B x 2496..2624, both y 712..832; closet 93 x 2368..2432, y 712..760.
+	const TR_VIEWS = 19;
 	const TR_SLOT = 70;          // a view's tics: posed at TR_SLOT k, its screenshot at TR_SLOT k + 35 (the cfg)
 	const TR_RUN = 0x3200;
 	Array<double> trPathX, trPathY;
@@ -468,7 +470,7 @@ extend class AjarHandler
 		while (a = Actor(it.Next())) if ((a.pos.xy - (x, y)).Length() < 1) return a;
 		return null;
 	}
-	bool TrInWing(Vector2 p) { return p.x > 768 && (p.x >= 1296 || p.y > 192 && p.y < 480); }
+	bool TrInWing(Vector2 p) { return p.x > 768 && (p.x >= 1296 || p.y > 192 && p.y < 520); }
 
 	void SightUnseenTrials(Actor mo, int t)
 	{
@@ -519,7 +521,7 @@ extend class AjarHandler
 			case 2: SuPose(mo, 600, 300, 48); break;                       // ... from by frame 102, the TEAL leaf beside it
 			case 3: SuPose(mo, 540, 410, 5, -6); break;                    // ... straight on: the sign
 			case 4: SuPose(mo, 400, 600, 335.5); break;                    // ... from the hall's north, past the leaf
-			case 5: SuPose(mo, 776, 432, 0); break;                        // the corridor from the doorway
+			case 5: SuPose(mo, 776, 440, 0); break;                        // the corridor from the doorway, SAFETY FIRST at its end
 			case 6: SuPose(mo, 1504, 450, 270); break;                     // its turn: south to the mouth
 			case 7: SuPose(mo, 1504, 240, 270); break;                     // the trials hall from its mouth
 			case 8: SuPose(mo, 1400, 96, 0); break;                        // ... from its own corridor: east into the hall
@@ -529,15 +531,18 @@ extend class AjarHandler
 			case 12: SuPose(mo, 2560, 634, 90, -12); break;                // MAP27's 93: booth B, close
 			case 13: SuPose(mo, 2400, 818, 270, 15); break;                // closet 93 from the steps: the find
 			case 14: SuPose(mo, 2644, 252, 0); break;                      // the east wall: the gate's row and the burst wall, plain
-			case 15: SuPose(mo, 1300, 432, 180); break;                    // back along the corridor into the optics hall
-			case 16: SuPose(mo, 900, 432, 180); break;                     // ... from near the doorway, its head and jambs
+			case 15: SuPose(mo, 1400, 440, 180); break;                    // back along the corridor into the optics hall
+			case 16: SuPose(mo, 900, 440, 180); break;                     // ... from near the doorway, its head and jambs
+			case 17: SuPose(mo, 1056, 376, 90); break;                     // the first shut door, straight on
+			case 18: SuPose(mo, 1230, 400, 55); break;                     // the second, from the west along the wall
+			case 19: SuPose(mo, 1136, 496, 270, 8); break;                 // the notice board with its bench, the fire point beyond
 			}
 			return;
 		}
 		// --- on foot -------------------------------------------------------------------------------------------------
 		trCur = TR_SLOT * (TR_VIEWS + 1);
 		if (TrSeg(t, 1)) { SuPose(mo, 528, 112, 90); mo.A_SetHealth(100); SuInfo("the walk from the start: " .. TrWhere(mo)); }
-		TrWalk(mo, t, "trialsThroughTheDoorway", "700,150;700,432;800,432", 140, 784, 384, 1568, 480, 0);
+		TrWalk(mo, t, "trialsThroughTheDoorway", "700,150;700,432;800,432", 140, 784, 360, 1568, 520, 0);
 		TrWalk(mo, t, "trialsCorridorToTheMouth", "1504,432;1504,160", 150, 1344, 0, 1792, 192, 1);
 		TrWalk(mo, t, "trialsIntoBoothA", "1504,96;1880,96;2176,600;2176,770", 200, 2112, 712, 2240, 832, 1);
 		TrWalk(mo, t, "trialsIntoBoothB", "2176,600;2560,600;2560,770", 160, 2496, 712, 2624, 832, 1);
