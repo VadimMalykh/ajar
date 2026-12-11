@@ -1379,6 +1379,9 @@ def levels(wadf, xl, only=None):
     if want("MAP27"):
         import map_vacant                        # MAP27 "Vacant Possession" (tools/map_vacant.py)
         out["MAP27"] = map_vacant.level(wadf, xl)
+    if want("PARTS"):
+        import map_parts                         # the parts lab: five parts of MAP27's eve off a corridor (tools/map_parts.py)
+        out["PARTS"] = map_parts.level(wadf, xl)
     if os.environ.get("AJAR_LOOKTRY") == "1":
         import looktry                           # a try-out, not levels of the game (tools/looktry.py): other Doom II
         out.update(looktry.levels(wadf, xl, want))    # maps in the Institute's look; unset, nothing of it is built

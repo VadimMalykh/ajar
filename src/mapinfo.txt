@@ -1131,6 +1131,22 @@ map EIGHT4 "Ajar: the eight doors lab, four maps whole"
 	EventHandlers = "AjarClassic", "EightTest"
 }
 
+// The parts lab (tools/map_parts.py, built by tools/classic.py; src/zscript/partstest.zs; PLAN.md, "MAP27's parts in the
+// maps 11 to 20"): five parts of MAP27's eve as they are dressed there (the waiting hall and the museum's way, the trials
+// hall, the store, the gallery and the canteen, the cistern), off one plain corridor of the Institute, a find in four of
+// them. In build/ajar-classic.pk3 only, made from the player's own doom2.wad. MAP=PARTS ./run.sh; MAP=PARTS MODE=n
+// tools/smoke.sh.
+map PARTS "Ajar: the parts lab"
+{
+	next = "PARTS"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = "D_ROMER2"
+	EventHandlers = "AjarClassic", "PartsTest"
+}
+
 // The jigsaw wall lab (tools/map_jigsaw.py; src/zscript/jigsaw.zs the lock, jigsawtest.zs the tests; PLAN.md, "The
 // jigsaw wall lab"): six frames in a row, flush, and the six far sides side by side in a yard. MAP=JIGSAW ./run.sh;
 // MAP=JIGSAW MODE=1..6 tools/smoke.sh.
