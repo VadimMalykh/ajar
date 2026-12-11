@@ -1176,21 +1176,25 @@ LEDGE25 = dict(line=8, a=(64, 832), b=(-192, 832), tag=7)
 # 2026-12-11: "Let's go with A, we don't need all of Entryway, just the part that fits"): PIECE_KEEP and the rooms that
 # stand on ground free at both times (measured in "MAP25: more of Entryway, the check"): the corridor from the green one
 # down to the hall (1); the rock hall, its two pillars, the window platform, the east alcoves (18, 19, 20, 33, 40, 23,
-# 25, 27, 28, 29, 38, 39); the terrace under the window and its alcove (24, 26, 30, 31); the exit corridor, door and room
-# (32, 34, 35, 36, 37); the secret closet behind the start, its door and lift (8, 22, 21: its west wall, line 3, the
-# switch that opens 31, stands back to back with the throat's east wall at x -64). Left out: the water yard and its rim
-# (14 to 17: on the stores), the north door and the pillar room (41 to 51, 53, 54, 55: on the passage and the night
-# room), the bonus room (56, 57, 58: on the machine hall), the west yard's rim (12, 13: as before). PIECE keeps its own
-# PIECE_KEEP.
-ENTRY25_KEEP = PIECE_KEEP + (1, 18, 19, 20, 33, 40, 23, 25, 27, 28, 29, 38, 39, 24, 26, 30, 31, 32, 34, 35, 36, 37,
-                             8, 22, 21)
+# 25, 27, 28, 29, 38, 39); the terrace under the window and its alcove (24, 26, 30, 31); the secret closet behind the
+# start, its door and lift (8, 22, 21: its west wall, line 3, the switch that opens 31, stands back to back with the
+# throat's east wall at x -64). Left out: the water yard and its rim (14 to 17: on the stores), the north door and the
+# pillar room (41 to 51, 53, 54, 55: on the passage and the night room), the bonus room (56, 57, 58: on the machine
+# hall), the west yard's rim (12, 13: as before), and since 2026-12-11 the exit corridor, its door and the exit room (32,
+# 34, 35 the EXIT sign's sector, 36, 37 the door; with them the three medikits, the clip and the imp of skills 4 and 5
+# there). Vadim, having played it: "we probably don't need this "exit"": its switch did nothing, the room was a dead end
+# that said EXIT (PLAN.md, "MAP25: id's exit room taken out"). PIECE keeps its own PIECE_KEEP.
+ENTRY25_KEEP = PIECE_KEEP + (1, 18, 19, 20, 33, 40, 23, 25, 27, 28, 29, 38, 39, 24, 26, 30, 31, 8, 22, 21)
+ENTRY25_MOUTH = (132, 128, 136)         # the exit corridor's mouth in the rock hall's north wall (18 to 32), and the hall's
+                                        # walls on either side of it (ASHWALL3): a wall of the hall's now, laid on from 128
 ENTRY25_YARD_EDGE = (231, 232, 233)     # the terrace (24) against the water yard (17): walls now, the terrace's own
 ENTRY25_SECRETS = (8, 28)               # id's secret sectors kept: counted NOW; AFTER's copy not (one room, one count)
 ENTRY25_DEAD = (242,)                   # W1 Door_Open tag 6 (19 to 20, the pillar): its door, 58, is left out
 
 
 def entryway25(p):
-    """MAP25's trim of Entryway (NOW and AFTER alike): ENTRY25_KEEP, the yard's edge the terrace's wall, no dead special."""
+    """MAP25's trim of Entryway (NOW and AFTER alike): ENTRY25_KEEP, the yard's edge the terrace's wall, the exit's mouth
+    the hall's, no dead special."""
     p.trim(sectors=ENTRY25_KEEP)
     # the yard's edge (trim() walls it with the first wall it finds of the terrace's): the texture of the terrace's own
     # outer walls, laid on from where the wall it runs on from ends, so that the court is walled round alike
@@ -1218,6 +1222,27 @@ def entryway25(p):
         todo.remove(i)
         done.append(i)
     p.notes.append(f"lines {list(ENTRY25_YARD_EDGE)} (the terrace's edge to the yard, left out): walls of {wall}")
+    # the exit corridor's mouth (trim() walls it with the upper texture over it, unpegged, so hung from the ceiling as
+    # a middle texture is): the hall's wall, as the walls beside it are, its offset run on from the wall before it
+    m, before, after = ENTRY25_MOUTH
+    lm, lb, la = p.lines[m], p.lines[before], p.lines[after]
+    for i, l in ((m, lm), (before, lb), (after, la)):
+        assert l is not None and "sideback" not in l and p.side_sector(i, 0) == 18, f"line {i} is not the rock hall's wall"
+    assert _same(p.verts[lb["v2"]], p.verts[lm["v1"]]) and _same(p.verts[lm["v2"]], p.verts[la["v1"]]), "the mouth's walls"
+    sb, sa, sd = (p.sides[l["sidefront"]] for l in (lb, la, lm))
+    assert sb.get("texturemiddle") == sa.get("texturemiddle") and sb.get("offsety", 0) == sa.get("offsety", 0), (sb, sa)
+    assert not any(l.get(k) for l in (lb, la) for k in ("dontpegtop", "dontpegbottom")), "the hall's walls are pegged"
+    u, v = p.verts[lb["v1"]], p.verts[lb["v2"]]
+    sd["texturemiddle"] = sb["texturemiddle"]
+    sd["offsetx"] = int(round(sb.get("offsetx", 0) + math.hypot(v[0] - u[0], v[1] - u[1]))) % 256
+    if not sd["offsetx"]:
+        del sd["offsetx"]
+    sd.pop("offsety", None)
+    if sb.get("offsety"):
+        sd["offsety"] = sb["offsety"]
+    lm.pop("dontpegtop", None)
+    lm.pop("dontpegbottom", None)
+    p.notes.append(f"line {m} (the exit corridor's mouth, left out): a wall of {sd['texturemiddle']}")
     for i in ENTRY25_DEAD:
         p.set_line(i, None)
     return p
