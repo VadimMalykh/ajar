@@ -63,6 +63,60 @@ lines26 = kept_model("MAP26", ["puzzle26.py"], "puzzle26.check",
                      "/usr/bin/python3" if os.path.exists("/usr/bin/python3") else sys.executable, True)
 lines27 = kept_model("MAP27", ["puzzle27.py", "puzzle27v2.py"], "puzzle27.build_lines", sys.executable, False)
 
+# The levels' proofs that are not kept: found by the first pass below (the proof loop, after the maps are made),
+# which writes them to build/proofs-todo.pickle and starts this file again in its place (os.execve: the process and
+# the 1.9 GB the maps hold go). Here, in the second pass and before any map is made, each is proved in a process of
+# its own (tools/prove.py), one at a time, and kept. 2026-12-11: PyPy gives no heap back, so in the build's own
+# process MAP15's proof (1.9 million states) and MAP21's (3.2 million) with their open frames, or every level again
+# after a change to tools/solve.py, came on top of the maps and were killed at 3 GB (exit 137 at MAP10's proof).
+# The proofs run under PyPy (sys.executable) but for those in CPYTHON_PROOFS, under CPython where there is one
+# (/usr/bin/python3), which holds less for a large search (as MAP26's model above); their lines are the same under
+# both. MAP21: its proof (2,377,061 states, the frame still GREEN's alone) was killed under PyPy at 3 GB in a process
+# of its own, at 3,046 MB (2026-12-11); under CPython it took 1.5 GB and 25 minutes, on a machine busy with other
+# builds. MAP15's, 1,295,518 states, took 1.8 GB under PyPy.
+CPYTHON_PROOFS = {"MAP21"}
+todo_at = os.path.join(root, "build", "proofs-todo.pickle")
+kept_at = os.path.join(root, "build", "proofs.json")
+if os.path.exists(todo_at):
+    import pickle
+    import subprocess
+    import tempfile
+    import time
+    with open(todo_at, "rb") as f:
+        todo = f.read()
+    os.remove(todo_at)                          # at once: a build stopped below does not find it again
+    try:
+        with open(kept_at) as f:
+            kept = json.load(f)
+    except (OSError, ValueError):
+        kept = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(os.path.join(tmp, "todo.pickle"), "wb") as f:
+            f.write(todo)
+        for i, (name, key, _) in enumerate(pickle.loads(todo)):
+            level = name.split()[0]
+            python = ("/usr/bin/python3" if level in CPYTHON_PROOFS and os.path.exists("/usr/bin/python3")
+                      else sys.executable)
+            print(f"{name}: proving ({os.path.basename(python)}, a process of its own)", flush=True)
+            t = time.time()
+            out = os.path.join(tmp, "lines.json")
+            run = subprocess.Popen([python, os.path.join(root, "tools", "prove.py"), os.path.join(tmp, "todo.pickle"),
+                                    str(i), out], env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+            _, status, usage = os.wait4(run.pid, 0)     # wait4: the child's own peak memory (ru_maxrss, KB)
+            run.returncode = code = os.waitstatus_to_exitcode(status)
+            if code < 0 or code == 137:
+                sys.exit(f"{name}: its proof was killed (signal {-code if code < 0 else 9}) at "
+                         f"{usage.ru_maxrss // 1024} MB: it did not fit the memory. Run it under CPython "
+                         f"(CPYTHON_PROOFS in tools/build.py), or give the build more (BUILD_MEM=5g ./build.sh, "
+                         f"`free -m` first)")
+            if code:
+                sys.exit(f"{name}: its proof stopped the build (above)")
+            with open(out) as f:
+                kept[name] = dict(key=key, lines=json.load(f))
+            with open(kept_at, "w") as f:       # after each: a later failure keeps what was proved
+                json.dump(kept, f)
+            print(f"    ({name}: proved in {time.time() - t:.0f} s, {usage.ru_maxrss // 1024} MB at most)", flush=True)
+
 import gfx
 import map_hinges1
 import map_hinges2
@@ -191,40 +245,15 @@ import map_flip                                  # the 64 Flip's lab (flip.zs, f
 MAPS["FLIP"] = map_flip                         # numbering moves
 
 
-def proof(name, puzzle):
-    """What the solver has to say about a level, as lines to print; a level
-    that fails stops the build."""
-    out = []
-    actions, steps, seen, stuck = solve.solve(puzzle)
-    if actions is None:
-        sys.exit(f"{name}: no solution")
-    out.append(f"{name}: solvable in {actions} door actions, {seen} states, {len(stuck)} stuck")
-    out += ["    " + s for s in steps]
-    if puzzle.get("home_chain", {}).get("secret"):
-        n, more = solve.secret(puzzle)
-        if n is None:
-            sys.exit(f"{name}: no way to the secret way out")
-        out.append(f"    the secret way out: {n} door actions")
-        out += ["        " + s for s in more]
-    if stuck:
-        print("\n".join(out))
-        sys.exit(f"{name}: the player can get stuck, e.g. {stuck[0]}")
-    gone = solve.lost(puzzle)
-    out.append(f"    can be lost for good: {', '.join(w for w, _ in gone) or 'nothing'}")
-    # `optional`: what a `complete` level may lose all the same (a secret behind a Stray door that stays open five
-    # seconds: MAP29's call office, the fitter's lab's call box); printed above, not a failure
-    gone = [(w, at) for w, at in gone if w not in puzzle.get("optional", ())]
-    if gone and puzzle.get("complete"):
-        print("\n".join(out))
-        sys.exit(f"{name}: {gone[0][0]} can be lost, e.g. from {gone[0][1]}")
-    return out
-
+from prove import proof                         # noqa: E402,F401 (the proof itself: tools/prove.py)
 
 # A proof is kept (build/proofs.json) for as long as neither the level's
 # puzzle nor the solver changes: the later levels take minutes each. A level may have more puzzles than its PUZZLE:
 # PUZZLES = {part: a puzzle}, a part of it proved by itself (MAP12's test bay, 2026-12-11: a stand and a Trio, which the
 # solver does not model beside the level's lift). Each is proved and kept as "<level> <part>"; a failure stops the build.
-kept_at = os.path.join(root, "build", "proofs.json")
+# One that is not kept is not proved here, beside the maps: it goes to build/proofs-todo.pickle and this file starts
+# again (AJAR_PROOFS_PASS=1), proving it at the top before any map is made (CPYTHON_PROOFS, above). The maps are made
+# twice in such a build. Proved there and still not kept here, a key differs between two runs: that stops the build.
 try:
     with open(kept_at) as f:
         kept = json.load(f)
@@ -232,6 +261,7 @@ except (OSError, ValueError):
     kept = {}
 with open(solve.__file__, "rb") as f:
     solver = f.read()
+proofs, todo = [], []
 for level, mod in MAPS.items():
     if os.environ.get("AJAR_QUICK"):            # AJAR_QUICK=1 ./build.sh: no solver
         continue
@@ -239,11 +269,27 @@ for level, mod in MAPS.items():
     puzzles += [(f"{level} {part}", p) for part, p in getattr(mod, "PUZZLES", {}).items()]
     for name, puzzle in puzzles:
         key = hashlib.sha1(solver + repr(puzzle).encode()).hexdigest()
+        proofs.append(name)
         if kept.get(name, {}).get("key") != key:
-            kept[name] = dict(key=key, lines=proof(name, puzzle))
-            with open(kept_at, "w") as f:
-                json.dump(kept, f)
-        print("\n".join(kept[name]["lines"]))
+            todo.append((name, key, puzzle))
+if todo and os.environ.get("AJAR_PROOFS_PASS"):
+    sys.exit(f"proved at the top and still not kept, their keys differ between two runs: "
+             f"{', '.join(name for name, _, _ in todo)} (repr(PUZZLE) not the same each time?)")
+if todo:
+    import pickle
+    for name, _, puzzle in todo:
+        try:
+            pickle.dumps(puzzle)
+        except Exception as e:
+            sys.exit(f"{name}: its puzzle cannot be handed to tools/prove.py ({type(e).__name__}: {e})")
+    with open(todo_at, "wb") as f:
+        pickle.dump(todo, f)
+    print(f"proofs not kept: {', '.join(name for name, _, _ in todo)}; the build starts again to prove them in "
+          f"processes of their own", flush=True)
+    sys.stderr.flush()
+    os.execve(sys.executable, [sys.executable] + sys.argv, dict(os.environ, AJAR_PROOFS_PASS="1"))
+for name in proofs:
+    print("\n".join(kept[name]["lines"]))
 for name, mod in MAPS.items():                  # a level checked another way prints its own figures (MAP18: the stopwatch; MAP19: the measure)
     if hasattr(mod, "MEASURE"):
         print("\n".join(mod.MEASURE))

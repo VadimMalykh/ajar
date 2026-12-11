@@ -9,8 +9,10 @@
 # once instead of grinding in swap (2026-12-10: a build at 3 GB with swap allowed ran for an hour and held the whole
 # machine). What to expect: tools/build.py about 1.9 GB at its peak (the pictures drawn, the maps made); MAP26's
 # model, only when tools/puzzle26.py changed, 2.1 GB in a CPython process of its own before the rest; MAP27's, when
-# tools/puzzle27*.py changed, 0.5 GB in a PyPy one (PLAN.md, "The build under PyPy"). A build that truly needs more
-# (exit 137): BUILD_MEM=5g ./build.sh, with `free -m` looked at first.
+# tools/puzzle27*.py changed, 0.5 GB in a PyPy one (PLAN.md, "The build under PyPy"); a level's proof not kept in
+# build/proofs.json, each in a process of its own before the maps are made (tools/prove.py, run by tools/build.py
+# after it has started itself again): up to 1.8 GB under PyPy (MAP15), MAP21's 1.5 GB under CPython. A build that
+# truly needs more (exit 137, or a proof "killed"): BUILD_MEM=5g ./build.sh, with `free -m` looked at first.
 set -e
 cd "$(dirname "$0")"
 # The image's name carries its version: a change of tools/Dockerfile.build takes the next number, so that an image
