@@ -1127,12 +1127,15 @@ class AjarTimeHandler : EventHandler
 	// An earlier self that wound time is pale through the stretch it wound
 	// over (AjarTake.wound): it stands at the plate it used, seen through,
 	// and nothing meets it, neither the player (no paradox: ParadoxWatch)
-	// nor a shot. From the tic it wound to it is as any earlier self.
+	// nor a shot. From the tic it wound to it is as any earlier self. In the
+	// grace after a manned room's START (crew.zs, CrewGrace) every earlier
+	// self looks the same, pale: only the look (it can still be shot).
 	const PALE_ALPHA = 0.35;
 	void GhostLook(AjarGhost g, AjarTake t)
 	{
 		bool pale = ot < t.wound;       // (names are not case-sensitive: a constant PALE would be this)
-		g.A_SetRenderStyle(pale ? PALE_ALPHA : 1.0, pale ? STYLE_Translucent : STYLE_Normal);
+		bool faint = pale || CrewGrace();     // (crew.zs: the grace after START)
+		g.A_SetRenderStyle(faint ? PALE_ALPHA : 1.0, faint ? STYLE_Translucent : STYLE_Normal);
 		g.bShootable = !pale;
 	}
 
