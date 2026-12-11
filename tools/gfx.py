@@ -1490,6 +1490,8 @@ def make_all():
     import map_parts                                             # the parts lab's names over its five doorways (map PARTS,
     gfx_institute.make(out, map_parts.SIGNS, map_parts.FACES, looks=())   # in the classic package; AJIQ...; MAP13's
                                                                  # corridor's shut doors, AJIU...)
+    import gfx_parts                                             # ... the parts' closed mouths shut (doors, shutters:
+    gfx_parts.make(out)                                          # AJPM...)
     for n in gfx_institute.LOOKS:                                # MAP16's lever, on the canteen gallery's wall
         levers(out, f"AJICL{n}", unpng(out[f"textures/AJICA{n}.png"]), 128)
     gfx_institute.weigh_dial(out, map_institute1.LOOK)           # MAP16's weighbridge dial, in the build's look
