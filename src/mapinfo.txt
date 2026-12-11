@@ -1126,6 +1126,22 @@ map EIGHT4 "Ajar: the eight doors lab, four maps whole"
 	EventHandlers = "AjarClassic", "EightTest"
 }
 
+// The parts lab (tools/map_parts.py, built by tools/classic.py; src/zscript/partstest.zs; PLAN.md, "MAP27's parts in the
+// maps 11 to 20"): five parts of MAP27's eve as they are dressed there (the waiting hall and the museum's way, the trials
+// hall, the store, the gallery and the canteen, the cistern), off one plain corridor of the Institute, a find in four of
+// them. In build/ajar-classic.pk3 only, made from the player's own doom2.wad. MAP=PARTS ./run.sh; MAP=PARTS MODE=n
+// tools/smoke.sh.
+map PARTS "Ajar: the parts lab"
+{
+	next = "PARTS"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = "D_ROMER2"
+	EventHandlers = "AjarClassic", "PartsTest"
+}
+
 // The jigsaw wall lab (tools/map_jigsaw.py; src/zscript/jigsaw.zs the lock, jigsawtest.zs the tests; PLAN.md, "The
 // jigsaw wall lab"): six frames in a row, flush, and the six far sides side by side in a yard. MAP=JIGSAW ./run.sh;
 // MAP=JIGSAW MODE=1..6 tools/smoke.sh.
@@ -1270,7 +1286,7 @@ map MAP29 "Second Fix"
 	EventHandlers = "Map29", "Map29Test"      // the morning (map29.zs, stage 1); the tests (map29test.zs)
 }
 
-// MAP29 "Second Fix", stage 1: the morning (map29.zs; tools/map_secondfix.py, THE MORNING). 20570..20579 are MAP29's.
+// MAP29 "Second Fix", stage 1: the morning (map29.zs; tools/map_secondfix.py, THE MORNING). 20570..20589 are MAP29's.
 DoomEdNums
 {
 	20570 = Map29Clock                // a clock at 23.50 until the wait, then 11.45 (args[0] 0 lit, 1 the lobby's; args[1] size %)
@@ -1281,6 +1297,8 @@ DoomEdNums
 	20575 = Map29Sheet                // stage 2: the fitters' works order over the fitters' bench (a wall sprite)
 	20576 = Map29Notice               // the fitters' notice DOORS / DOWN ONLY at each drop (a wall sprite; args[0] 1 its back)
 	20577 = Map29Board                // the board over the porch's bench: VAULT OPENS 11.45 A.M. (a wall sprite)
+	20578 = Map29Bulkhead             // the light well's bulkhead lamp over its gate, out in the morning (2026-12-11)
+	20579 = Map29Pool                 // ... its light's pool on the well's floor (a flat sprite)
 }
 
 DoomEdNums

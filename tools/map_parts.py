@@ -1,0 +1,530 @@
+"""PARTS, the parts lab (PLAN.md, "MAP27's parts in the maps 11 to 20"): five parts of MAP27's eve, each taken out of
+the eve whole as it is dressed, set off a plain Institute corridor. Built by tools/classic.py (levels(): PARTS) into
+build/ajar-classic.pk3 only, from the player's own doom2.wad, as MAP27 is: nothing of id's is in this file, only indices
+of Refueling Base (the IWAD's MAP10), offsets and the names of textures. MAP=PARTS ./run.sh; its tests
+src/zscript/partstest.zs (MAP=PARTS MODE=n tools/smoke.sh).
+
+The tool: part(wadf, xl, name, dx, dy, number) is one part of the eve as a classic Piece, MAP10's (x, y) at (x + dx,
+y + dy). The eve's house is made once by MAP27's own code (map_vacant.house(eve=True): id's map, the eve's rules, the
+hinge doorways, its look27 look, eve27's dressing and memorable rows, the cuts and seams), so that a part is dressed
+exactly as on the eve; then a copy is trimmed to the part's sectors (classic.Piece.trim: its other mouths walls, laid on
+as the room's wall), MAP27's own puzzle taken off what is kept (the hinge doorway's portals, frame, notes and ids, the
+gate's row and the burst wall, every line id, line special, thing id and sector tag; listed in the build's notes),
+moved by multiples of 64 (the flats stay on the grid; a wall shows as it did, its offsets go with it), and its mouth a
+seam into the caller's own map (Piece.seam: an edge of the own map between the same two points). An early map calls
+
+    import map_parts
+    gallery = map_parts.part(wadf, xl, "GALLERY", 512, 384, number=4)    # MAP10's gallery and canteen, + (512, 384)
+    ... its own map with an edge from (992, 256) to (1120, 256) (the mouth's b to a: map_parts.mouth("GALLERY", 512, 384))
+    return [gallery, ...], own                                            # classic.textmap sews the seam
+
+The lab: one plain corridor of the Institute (MAP11's corridor, look 3: wall CO, floor FC, ceiling KC, 256 high),
+the player at its west end facing east; five doorways with a plate over each (the words of WORDS), each through a
+16 deep opening (MAP11's) and a neck of ours to the part's mouth: the cistern, the trials hall (south), the gallery,
+the store north, the waiting hall at the corridor's east end. A find in four of the parts at id's hiding places
+(FINDS). No monsters, no doors to carry, no frames, no keys, no way out.
+"""
+import copy
+import math
+
+import ajarmap
+import gfx_institute
+from udmf import Map, rect
+
+LOOK = 3                         # the Institute's look the eve wears (look27.LOOK)
+
+
+def T(part):
+    return f"AJI{part}{LOOK}"
+
+
+# === the parts of the eve (MAP10's sector numbers) ===================================================================
+# mouth: the line the way in is sewn to, and its ends as trim() leaves it (its first vertex, its second; MAP10's own
+# coordinates), the kept sector in front. solid: kept sectors nobody walks into (filled posts, the block's top).
+PARTS = {
+    # the waiting hall (the octagon 158, its lit squares 157 and 163, doorway 3's 160, 162, 161, the steps 164, 165 and
+    # door 166) and the museum's way behind it (the hall 58, the lobby 60 and its closet 61, room 70 and its closet 71
+    # behind door 72), one piece; in by doorway 3 from the west (161's west wall, id's line 698 to 145)
+    "WAITING": dict(secs=(158, 157, 163, 160, 161, 162, 164, 165, 166, 58, 60, 61, 70, 71, 72),
+                    mouth=(698, (-1280, -1184), (-1280, -1056)), solid=()),
+    # the trials hall 62, its light 73, its north rooms 84, booths A and B (88, 86; their doors 89, 87), the steps 90 to
+    # 92, door 94 and closet 93; in by the hall's north-west corridor from the north (id's line 200 to vestibule 63)
+    "TRIALS": dict(secs=(62, 73, 84, 86, 87, 88, 89, 90, 91, 92, 93, 94),
+                   mouth=(200, (480, -192), (608, -192)), solid=()),
+    # the store 0, every bay of it, the alcove 31, the closets 5, 12, 34, 49 and their doors 6, 15, 37, 52 (the fitters'
+    # shop as the eve has it: eve27.STORE); in by doorway 1's store side from the south (id's line 212 to vestibule 43)
+    "STORE": dict(secs=(0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 31, 32, 33, 35, 36, 38,
+                        39, 45, 50, 51, 53, 77, 82, 83, 5, 6, 12, 15, 34, 37, 49, 52),
+                  mouth=(212, (608, 1472), (480, 1472)), solid=()),
+    # the gallery (the yard 40, 41, 103 to 105, roofed on the eve; its posts 48, 102, 106 filled) and the canteen 24 with
+    # the block 25, joined by the mouth 46; in at the gallery's south end (id's line 199, the yard's south wall on the eve)
+    "GALLERY": dict(secs=(40, 41, 103, 104, 105, 48, 102, 106, 24, 25, 46),
+                    mouth=(199, (608, -128), (480, -128)), solid=(48, 102, 106, 25)),
+    # the cistern: the pump room's walk 119, the pool 127, 139 and its door 140, the nook 120 to 122; in from the south by
+    # id's line 117 (to its sector 117, not kept)
+    "CISTERN": dict(secs=(119, 127, 139, 140, 120, 121, 122),
+                    mouth=(117, (-1408, 1168), (-1560, 1208)), solid=()),
+}
+ORDER = ("CISTERN", "TRIALS", "GALLERY", "STORE", "WAITING")     # west to east along the corridor
+WORDS = {"WAITING": "WAITING HALL", "TRIALS": "TRIALS HALL", "STORE": "FITTERS", "GALLERY": "GALLERY", "CISTERN": "CISTERN"}
+
+# MAP27's own on the eve, taken off a part (map_vacant, map_hinge): doorway 3's two faces (frame 701, far 700: portals,
+# the frame's AJFRAME scale), the gate's row (id's 409, split in four: three seams with the row's USE) and the burst wall
+# (id's 827, split in three: its middle a seam into the pocket), each made one plain wall again
+DOORWAY3 = (701, 700)
+PLAIN_WALLS = {"row": ((1984, 320), (1984, -128)), "burst wall": ((1984, -256), (1984, -672))}
+
+# === the lab's layout: each part's offset (multiples of 64), the corridor =============================================
+AT = {"CISTERN": (1600, -896), "TRIALS": (-384, -768), "GALLERY": (512, 384), "STORE": (1024, -704),
+      "WAITING": (4288, 1216)}
+CORRIDOR = (-128, 32, 2992, 160)          # x1, y1, x2, y2: floor 0, ceiling 256
+TOP = 256
+NECK_CEIL = 128
+OPEN = 16                                 # the opening's depth (ajarmap.opening, MAP11's)
+START = (-64, 96, 0)
+# the cistern's neck rises to id's 117 (floor 40, ceiling 128) in three steps (16, 32, 40) from the corridor's floor
+CISTERN_STEPS = (16, 32, 40)
+CISTERN_STEP = 32                          # each step's depth but the last (to the mouth's slant)
+
+# id's hiding places: (part, MAP10's x, y, the sector it is to stand in, Doom's thing, what id has there)
+MEDIKIT, SHELLS = 2012, 2008               # (a medikit; 2008 is Doom's 4 shells, 2049 a box of shells)
+BOX_OF_SHELLS = 2049
+FINDS = (
+    ("CISTERN", -1824, 1248, (120, 121, 122), MEDIKIT, "id's megasphere (thing 507)"),
+    ("TRIALS", 1440, 352, (93,), BOX_OF_SHELLS, "id's blue keycard (thing 50)"),
+    ("WAITING", 1680, -1024, (71,), MEDIKIT, "id's berserk (2023), with a box of rockets, a cell and armour bonuses"),
+    ("GALLERY", -160, 1888, (24,), BOX_OF_SHELLS, "id's 4 shells (thing 101; the block's top: a chaingun, 4 stimpacks)"),
+)
+
+
+def mouth(name, dx, dy):
+    """The part's mouth as the own map draws its edge: (from, to), the trimmed wall's second end to its first, moved."""
+    _, a, b = PARTS[name]["mouth"]
+    return (b[0] + dx, b[1] + dy), (a[0] + dx, a[1] + dy)
+
+
+# === the signs (gfx.py draws them as MAP11's names over ways: gfx_institute.sign) ======================================
+def _shift(a, b, out):
+    lo, hi = sorted((a[0], b[0]) if out[0] == 0 else (a[1], b[1]))
+    return lo % 64 if out in ((0, 1), (-1, 0)) else -hi % 64
+
+
+def doorways():
+    """Each part's doorway in the corridor's wall: (name, a, b, out), a-b its opening's mouth on the corridor side."""
+    x1, y1, x2, y2 = CORRIDOR
+    out = []
+    for name in ORDER:
+        dx, dy = AT[name]
+        (p, q) = mouth(name, dx, dy)
+        if name == "WAITING":
+            assert p[0] == q[0] == x2 + OPEN and {p[1], q[1]} == {y1, y2}, ("the waiting hall's mouth", p, q)
+            out.append((name, (x2, y1), (x2, y2), (1, 0)))
+        elif name == "TRIALS":
+            lo, hi = sorted((p[0], q[0]))
+            out.append((name, (lo, y1), (hi, y1), (0, -1)))
+        else:
+            lo, hi = sorted((p[0], q[0]))
+            out.append((name, (lo, y2), (hi, y2), (0, 1)))
+    return out
+
+
+SIGNS = {}                  # (look, wall, words, shift, width, the opening's height) -> texture: gfx.py draws them
+for _n, _a, _b, _o in doorways():
+    _w = abs(_a[0] - _b[0]) + abs(_a[1] - _b[1])
+    assert len(WORDS[_n]) * 6 + 5 <= _w, (_n, _w)
+    SIGNS.setdefault((LOOK, "CO", WORDS[_n], _shift(_a, _b, _o), _w, ajarmap.DOOR_H), f"AJIQ{LOOK}{len(SIGNS):02d}")
+
+
+def sign_of(name, a, b, out):
+    w = abs(a[0] - b[0]) + abs(a[1] - b[1])
+    return SIGNS[(LOOK, "CO", WORDS[name], _shift(a, b, out), w, ajarmap.DOOR_H)]
+
+
+# === the eve, made once ============================================================================================
+_EVE = []
+NOTES = []                  # for the build's summary (classic.build prints a piece's notes)
+
+
+def eve(wadf, xl):
+    """MAP27's eve's house, as map_vacant.house(eve=True) makes it for MAP27, made once. The module state that house()
+    fills for MAP27's summary and checks (map_vacant, look27, eve27) is put back as it was, so that a MAP27 built before
+    this in the same run says and checks what it did; and is empty while house() runs, as for MAP27."""
+    if _EVE:
+        return _EVE[0]
+    import eve27
+    import look27
+    import map_vacant
+    state = [(map_vacant, ("HALL_LOOK", "SEAM_NODE", "PARTS", "EVE_NOTES")), (look27, ("NOTES",)),
+             (eve27, ("NOTES", "BODIES", "RUNS", "BENCHLESS", "BACKS"))]
+    saved = []
+    for mod, names in state:
+        for n in names:
+            obj = getattr(mod, n)
+            saved.append((obj, copy.deepcopy(obj)))
+            obj.clear()
+    try:
+        p = map_vacant.house(wadf, xl, True)
+    finally:
+        for obj, was in saved:
+            obj.clear()
+            if isinstance(obj, dict):
+                obj.update(was)
+            else:
+                obj.extend(was)
+    _EVE.append(p)
+    return p
+
+
+# === a part ==========================================================================================================
+def _height(tex):
+    import look27
+    return look27.HEIGHT.get(tex[3:5], 256) if tex.startswith("AJI") else 128
+
+
+def _lay(p, i):
+    """A one-sided wall laid as look27 lays the eve's (its texture by where it is along its own direction; hung from the
+    ceiling so that its foot is on the floor)."""
+    l = p.lines[i]
+    a, b = p.verts[l["v1"]], p.verts[l["v2"]]
+    n = math.hypot(b[0] - a[0], b[1] - a[1])
+    u = (a[0] * (b[0] - a[0]) + a[1] * (b[1] - a[1])) / n
+    sd = p.sides[l["sidefront"]]
+    S = p.sectors[sd["sector"]]
+    h = _height(sd["texturemiddle"])
+    for q in ("offsetx_mid", "offsety_mid", "offsetx_top", "offsety_top", "offsetx_bottom", "offsety_bottom",
+              "scalex_mid", "scaley_mid"):
+        sd.pop(q, None)
+    ox = round(u % 64, 3)
+    sd["offsetx"] = int(ox)
+    if ox != int(ox):
+        sd["offsetx_mid"] = round(ox - int(ox), 3)
+    sd["offsety"] = (S["heightfloor"] + h - S["heightceiling"]) % h
+    l.pop("dontpegbottom", None)
+
+
+def _own_side(p, i):
+    l = p.lines[i]
+    if sum(1 for o in p.lines if o is not None and l["sidefront"] in (o.get("sidefront"), o.get("sideback"))) > 1:
+        p.sides.append(dict(p.sides[l["sidefront"]]))
+        l["sidefront"] = len(p.sides) - 1
+    return p.sides[l["sidefront"]]
+
+
+def _plain_wall(p, a, b, what, stripped):
+    """The one-sided lines on a-b (MAP10's, a to b), pieces of one wall the eve split (the gate's row, the burst wall:
+    seams with a USE), one plain wall of the room again: one line from a to b, the wall's texture, laid on."""
+    A, B = (a[0] + p.dx, a[1] + p.dy), (b[0] + p.dx, b[1] + p.dy)
+    d = (B[0] - A[0], B[1] - A[1])
+    n2 = d[0] * d[0] + d[1] * d[1]
+
+    def along(v):
+        return ((v[0] - A[0]) * d[0] + (v[1] - A[1]) * d[1]) / n2
+
+    def on(v):
+        return abs((v[0] - A[0]) * d[1] - (v[1] - A[1]) * d[0]) < 1e-6 and -1e-9 <= along(v) <= 1 + 1e-9
+    got = [i for i, l in enumerate(p.lines) if l is not None and on(p.verts[l["v1"]]) and on(p.verts[l["v2"]])]
+    if not got:
+        return
+    got.sort(key=lambda i: along(p.verts[p.lines[i]["v1"]]))
+    spans = [(along(p.verts[p.lines[i]["v1"]]), along(p.verts[p.lines[i]["v2"]])) for i in got]
+    assert all("sideback" not in p.lines[i] for i in got), (what, got)
+    assert abs(spans[0][0]) < 1e-9 and abs(spans[-1][1] - 1) < 1e-9 and all(
+        abs(spans[k][1] - spans[k + 1][0]) < 1e-9 for k in range(len(spans) - 1)), (what, spans)
+    first = got[0]
+    tex = None
+    for i in got:
+        sd = p.sides[p.lines[i]["sidefront"]]
+        tex = tex or sd.get("texturemiddle") or sd.get("texturetop")
+        stripped += [f"line {i} {k} {v} ({what})" for k, v in p.lines[i].items()
+                     if k in ("special", "id") or k.startswith("arg")]
+        stripped += [f"line {i} a seam ({what})" for k in ("user_seam",) if p.lines[i].get(k)]
+    l = p.lines[first]
+    l["v2"] = p.lines[got[-1]]["v2"]
+    for i in got[1:]:
+        p.lines[i] = None
+    for k in [k for k in l if k in ("special", "id", "twosided", "dontpegtop", "user_seam") or k.startswith("arg")
+              or k in ("playeruse", "repeatspecial")]:
+        del l[k]
+    l["blocking"] = True
+    sd = _own_side(p, first)
+    for q in ("texturetop", "texturebottom"):
+        sd.pop(q, None)
+    sd["texturemiddle"] = tex
+    _lay(p, first)
+    p.seams = [i for i in p.seams if i not in got]
+    NOTES.append(f"{p.part}: the {what} (lines {got}) one plain wall again, line {first}, {tex}")
+
+
+def _strip(p, name):
+    """MAP27's own off the part: what is taken, as text."""
+    stripped = []
+    # doorway 3: a plain open doorway, as wide and high as id's (its door sector open to id's height, 4 under 161's)
+    for i in DOORWAY3:
+        l = p.lines[i]
+        if l is None:
+            continue
+        for k in [k for k in l if k == "special" or k == "id" or k.startswith("arg")]:
+            stripped.append(f"line {i} {k} {l[k]} (doorway 3's {'frame' if i == DOORWAY3[0] else 'far'} face)")
+            del l[k]
+        for k in ("sidefront", "sideback"):
+            if k in l:
+                sd = p.sides[l[k]]
+                for q in ("scalex_mid", "scaley_mid"):
+                    sd.pop(q, None)
+                S = p.sectors[sd["sector"]]
+                if sd.get("texturetop", "").startswith("BIGDOOR"):
+                    # id's leaf's foot over the open doorway: the room's wall (look27 keeps these two lines id's)
+                    sd["texturetop"] = T("CA")
+                    sd["offsety_top"] = 0
+    for what, (a, b) in PLAIN_WALLS.items():
+        _plain_wall(p, a, b, what, stripped)
+    for i, l in enumerate(p.lines):
+        if l is None:
+            continue
+        for k in [k for k in l if k in ("special", "id") or k.startswith("arg")]:
+            stripped.append(f"line {i} {k} {l[k]}")
+            del l[k]
+        for k in [k for k in l if k in ("playeruse", "repeatspecial", "playercross", "monsteractivate", "user_seam")]:
+            del l[k]
+    import classic as C
+    for i, t in enumerate(p.things):
+        if t is None:
+            continue
+        if t["type"] in (C.NOTE_T, ajarmap.FRAME_T, ajarmap.DOOR_T) or t.get("id"):
+            stripped.append(f"thing {i} type {t['type']}" + (f" id {t['id']}" if t.get("id") else ""))
+            p.things[i] = None
+    for i, s in enumerate(p.sectors):
+        if s is None:
+            continue
+        for k in ("id", "moreids"):
+            if k in s:
+                stripped.append(f"sector {i} {k} {s[k]}")
+                del s[k]
+        s.pop("user_music", None)           # (MAP27's, by place: the lab's own plays)
+        s["user_piece"] = p.number
+    p.seams = [i for i in p.seams if p.lines[i] is not None]
+    assert not p.seams, (name, p.seams)
+    used = {l[k] for l in p.lines if l is not None for k in ("v1", "v2")}
+    p.verts = [v if i in used else None for i, v in enumerate(p.verts)]     # (the split walls' joints)
+    return stripped
+
+
+def _move(p, dx, dy):
+    ddx, ddy = dx - p.dx, dy - p.dy
+    assert ddx % 64 == 0 and ddy % 64 == 0, ("a part moves by 64s (its flats stay on the grid)", dx, dy)
+    p.verts = [None if v is None else (v[0] + ddx, v[1] + ddy) for v in p.verts]
+    for t in p.things:
+        if t is not None:
+            t["x"] += ddx
+            t["y"] += ddy
+    p.dx, p.dy = dx, dy
+
+
+def walk(p):
+    """Where the player walks in piece p: {sector: {sector}} (map_vacant.walk_graph's rule on the eve: a two-sided line
+    not blocking, its opening 56 or more, a step up of 24 or less, a drop either way)."""
+    import map_vacant as V
+    g = {}
+    for i, l in enumerate(p.lines):
+        if l is None or "sideback" not in l or l.get("blocking"):
+            continue
+        a, b = p.side_sector(i, 0), p.side_sector(i, 1)
+        if a == b:
+            continue
+        for u, v in ((a, b), (b, a)):
+            fu, cu = p.sectors[u]["heightfloor"], p.sectors[u]["heightceiling"]
+            fv, cv = p.sectors[v]["heightfloor"], p.sectors[v]["heightceiling"]
+            if cv - fv < V.OPENING or cu - fu < V.OPENING or fv - fu > V.STEP or min(cu, cv) - max(fu, fv) < V.OPENING:
+                continue
+            g.setdefault(u, set()).add(v)
+    return g
+
+
+def part(wadf, xl, name, dx, dy, number):
+    """Part `name` (PARTS) of MAP27's eve as a classic Piece, MAP10's (x, y) at (x + dx, y + dy) (multiples of 64), its
+    piece number `number` (user_piece); its mouth a seam (its own map must have the edge mouth(name, dx, dy)). Asserts
+    the kept sectors, that nothing of MAP27's own is left, and that every kept sector but PARTS[name]["solid"] is
+    reached on foot from the mouth."""
+    import map_vacant as V
+    spec = PARTS[name]
+    p = copy.deepcopy(eve(wadf, xl))
+    p.number, p.part, p.notes = number, name, []
+    keep = p.trim(sectors=spec["secs"])
+    got = {i for i, s in enumerate(p.sectors) if s is not None}
+    assert got == set(spec["secs"]) == keep, (name, sorted(got ^ set(spec["secs"])))
+    # the walls trim() made: laid on as the room's wall (MAP27's other mouths, closed)
+    line, a, b = spec["mouth"]
+    closed = []
+    for i in p.walled:
+        _lay(p, i)
+        l = p.lines[i]
+        if i != line:
+            va, vb = p.verts[l["v1"]], p.verts[l["v2"]]
+            closed.append((i, (va[0] - p.dx, va[1] - p.dy), (vb[0] - p.dx, vb[1] - p.dy),
+                           p.side_sector(i, 0), p.sides[l["sidefront"]]["texturemiddle"]))
+    p.closed = closed
+    stripped = _strip(p, name)
+    p.stripped = stripped
+    # nothing of MAP27's left: no line special or id, no thing id, no sector tag; no frame, door or note
+    import classic as C
+    for i, l in enumerate(p.lines):
+        assert l is None or not any(k in l for k in ("special", "id", "arg0")), (name, "line", i, l)
+    for t in p.things:
+        assert t is None or (not t.get("id") and t["type"] not in (C.NOTE_T, ajarmap.FRAME_T, ajarmap.DOOR_T)
+                             and t["type"] not in C.MONSTER_TYPES and t["type"] != 1), (name, t)
+    for s in p.sectors:
+        assert s is None or not s.get("id"), (name, s)
+    # every kept sector on foot from the mouth's
+    front = p.side_sector(line, 0)
+    g = walk(p)
+    reached = V.reach(g, front)
+    want = set(spec["secs"]) - set(spec["solid"])
+    assert reached == want, (name, "not reached on foot from the mouth", sorted(want - reached), sorted(reached - want))
+    _move(p, dx, dy)
+    (A, B) = mouth(name, dx, dy)
+    p.seam(line, B, A)
+    # no sidedef that no line uses (GZDoom loses its way in a UDMF map with one: classic.Piece._sew_recess); the eve's
+    # own and the walls made plain again leave some
+    used = {l[k] for l in p.lines if l is not None for k in ("sidefront", "sideback") if k in l}
+    unused = [i for i, sd in enumerate(p.sides) if sd is not None and i not in used]
+    p.sides = [sd if i in used else None for i, sd in enumerate(p.sides)]
+    if unused:
+        p.notes.append(f"{name}: {len(unused)} sidedefs no line uses taken out")
+    p.notes.append(f"{name}: MAP27's eve's sectors {list(spec['secs'])} at + ({dx}, {dy}); from the mouth (line {line}, "
+                   f"sector {front}) on foot {len(reached)} sectors" + (f", not walked into {list(spec['solid'])} "
+                   "(filled to the roof, a block's top)" if spec["solid"] else "")
+                   + f"; mouths closed: {[(i, va, vb, s) for i, va, vb, s, _ in closed] or 'none'}; MAP27's own taken "
+                   f"off: {'; '.join(stripped) or 'nothing'}")
+    return p
+
+
+# === the lab =======================================================================================================
+def own_map():
+    m = Map()
+    m.align |= gfx_institute.ALIGNED
+    look = dict(wall=T("CO"), ftex=T("FC"), ctex=T("KC"))
+    x1, y1, x2, y2 = CORRIDOR
+    m.sector(rect(x1, y1, x2, y2), floor=0, ceil=TOP, light=180, **look)
+    for name, a, b, out in doorways():
+        ajarmap.opening(m, a, b, out, 0)
+        c, d = (a[0] + out[0] * OPEN, a[1] + out[1] * OPEN), (b[0] + out[0] * OPEN, b[1] + out[1] * OPEN)
+        m.line(a, b, upper=sign_of(name, a, b, out), lower=T("CO"), dontpegtop=True, dontpegbottom=True, exact=True)
+        dx, dy = AT[name]
+        p, q = mouth(name, dx, dy)
+        if name == "WAITING":
+            assert {c, d} == {p, q}
+            continue
+        m.line(c, d, upper=T("CO"), lower=T("CO"), dontpegtop=True, dontpegbottom=True)
+        lo, hi = sorted((c[0], d[0]))
+        if name == "CISTERN":
+            # up to id's 117 in three steps; the last to the mouth's slant
+            y = c[1]
+            for k, f in enumerate(CISTERN_STEPS):
+                if k < len(CISTERN_STEPS) - 1:
+                    m.sector(rect(lo, y, hi, y + CISTERN_STEP), floor=f, ceil=NECK_CEIL, light=170, **look)
+                    y += CISTERN_STEP
+                else:
+                    west, east = (p, q) if p[0] < q[0] else (q, p)
+                    assert (west[0], east[0]) == (lo, hi) and min(west[1], east[1]) > y, ("the cistern's neck", p, q, y)
+                    m.sector([(lo, y), west, east, (hi, y)], floor=f, ceil=NECK_CEIL, light=170, **look)
+        else:
+            far = p[1]
+            assert p[1] == q[1] and (min(p[0], q[0]), max(p[0], q[0])) == (lo, hi), (name, p, q, c, d)
+            m.sector(rect(lo, min(c[1], far), hi, max(c[1], far)), floor=0, ceil=NECK_CEIL, light=170, **look)
+    m.thing(START[0], START[1], 1, angle=START[2])
+    return m
+
+
+def _segs(lines, verts):
+    return [(verts[l["v1"]], verts[l["v2"]]) for l in lines]
+
+
+def _cross(a, b, c, d):
+    """Segments a-b and c-d cross or overlap other than at a shared end."""
+    def orient(p, q, r):
+        v = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        return 0 if abs(v) < 1e-6 else (1 if v > 0 else -1)
+    o1, o2, o3, o4 = orient(a, b, c), orient(a, b, d), orient(c, d, a), orient(c, d, b)
+    if o1 * o2 < 0 and o3 * o4 < 0:
+        return True
+    if o1 == o2 == 0:                       # collinear: an overlap longer than a point
+        ax = 0 if abs(b[0] - a[0]) > abs(b[1] - a[1]) else 1
+        lo1, hi1 = sorted((a[ax], b[ax]))
+        lo2, hi2 = sorted((c[ax], d[ax]))
+        return min(hi1, hi2) - max(lo1, lo2) > 1e-6
+    return False
+
+
+def apart(pieces, m):
+    """Nothing overlaps: no line of one piece (or of the own map) crosses or lies along a line of another, but each
+    seam (the piece's line and the own map's edge between the same two points); and no piece's vertex lies inside
+    another's sector, nor the own map's inside a piece's."""
+    verts, lines, _, _, _ = m.parts()
+    own = _segs(lines, verts)
+    seams = set()
+    for p in pieces:
+        for i in p.seams:
+            l = p.lines[i]
+            seams.add(frozenset((p.verts[l["v1"]], p.verts[l["v2"]])))
+    groups = [[(p.verts[l["v1"]], p.verts[l["v2"]]) for l in p.lines if l is not None] for p in pieces] + [own]
+    names = [p.part for p in pieces] + ["own"]
+    boxes = []
+    for g in groups:
+        xs = [v[0] for s in g for v in s]
+        ys = [v[1] for s in g for v in s]
+        boxes.append((min(xs), min(ys), max(xs), max(ys)))
+    crossings = 0
+    for i in range(len(groups)):
+        for j in range(i + 1, len(groups)):
+            bi, bj = boxes[i], boxes[j]
+            box = (max(bi[0], bj[0]), max(bi[1], bj[1]), min(bi[2], bj[2]), min(bi[3], bj[3]))
+            if box[0] > box[2] or box[1] > box[3]:
+                continue
+
+            def near(s):
+                return not (max(s[0][0], s[1][0]) < box[0] or min(s[0][0], s[1][0]) > box[2]
+                            or max(s[0][1], s[1][1]) < box[1] or min(s[0][1], s[1][1]) > box[3])
+            gi = [s for s in groups[i] if near(s)]
+            gj = [s for s in groups[j] if near(s)]
+            for s in gi:
+                for t in gj:
+                    if frozenset(s) in seams and frozenset(t) == frozenset(s):
+                        continue
+                    if _cross(s[0], s[1], t[0], t[1]):
+                        raise ValueError(f"PARTS: {names[i]}'s line {s} meets {names[j]}'s {t}")
+                    crossings += 1
+    inside = 0
+    for i, p in enumerate(pieces):
+        others = [q for q in pieces if q is not p]
+        for v in {v for s in groups[i] for v in s}:
+            for q in others:
+                if q.sector_at(v) is not None:
+                    raise ValueError(f"PARTS: {p.part}'s vertex {v} is inside {q.part}'s sector {q.sector_at(v)}")
+            inside += 1
+    on_seam = {v for s in seams for v in s}
+    for v in {v for s in own for v in s} - on_seam:
+        for q in pieces:
+            if q.sector_at(v) is not None:
+                raise ValueError(f"PARTS: the own map's vertex {v} is inside {q.part}'s sector {q.sector_at(v)}")
+    NOTES.append(f"PARTS apart: {crossings} pairs of near lines met nowhere but at the {len(seams)} seams; no vertex "
+                 f"inside another's sector")
+
+
+def level(wadf, xl):
+    NOTES.clear()
+    pieces = [part(wadf, xl, name, *AT[name], number=k + 1) for k, name in enumerate(ORDER)]
+    by = {p.part: p for p in pieces}
+    for name, x, y, secs, kind, idhas in FINDS:
+        p = by[name]
+        s = p.sector_at((x + p.dx, y + p.dy))
+        assert s in secs, (name, x, y, s, secs)
+        p.add_thing(kind, x, y)
+        NOTES.append(f"find: {name} at MAP10's ({x}, {y}) (sector {s}; lab ({x + p.dx}, {y + p.dy})): Doom's {kind}; "
+                     f"id has there {idhas}")
+    m = own_map()
+    apart(pieces, m)
+    for p in pieces:
+        NOTES.append(f"{p.part}: closed mouths (the room's own wall: the Institute has no shut door as wide as these): "
+                     + ("; ".join(f"line {i} {a}-{b} of sector {s}, {tex}" for i, a, b, s, tex in p.closed) or "none"))
+    pieces[-1].notes += NOTES               # (classic.build prints each piece's notes)
+    return pieces, m

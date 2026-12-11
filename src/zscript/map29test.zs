@@ -65,8 +65,8 @@
 //      3 (EXTRA="+skill 3"). AJARTEST map29Porch=1 checks=n failed=k.
 //   19 the turn's doorway: shut at night (its shutter, a real walk against it), open in the turn's tic; through it to
 //      NOW and back by real movement, empty-handed and with a door; NOW's square closed (runs to its edges in sixteen
-//      directions from its middle, along the bus both ways and on past its ends); no pick-up, no frame but the
-//      doorway's. AJARTEST map29Doorway=1 checks=n failed=k.
+//      directions from its middle, along the bus both ways and on past its ends, into the pockets past its ends, along
+//      the strip behind it and round its ends); no pick-up, no frame but the doorway's. AJARTEST map29Doorway=1.
 //   20, 21 pictures (tools/smoke_MAP29_20.cfg, _21.cfg; the shots' tics at Pictures20, Pictures21).
 // The second version (2026-12-11: the building site and the call office, the light well, NOW's kiosk: three secrets):
 //   23 the site and the call office by real movement and USE: the hoarding's squeeze (a door refused both ways, empty
@@ -80,6 +80,22 @@
 //      door 4); then the well and the call office: three found of three; no monster of the company in the kiosk.
 //      AJARTEST map29Kiosk=1.
 //   26 pictures (tools/smoke_MAP29_26.cfg: one every 40 tics; the list at Pictures26).
+// The way in told by things, the works order, small mends (2026-12-11):
+//   27 pictures (tools/smoke_MAP29_27.cfg: one every 40 tics; the list at Pictures27): the three boards of the fitters'
+//      trail, the plank walk both ways, the works order from 48 away, the hoarding's scaffold board at a slant, the
+//      light well from its kerb; by day the square's lamps and a street lamp close. Mode 13 checks now that no lamp
+//      THEN is lit after the morning (noLampLitByDay); modes 1 and 3 that the works order's words tell where each door
+//      is cut and hung and the way in.
+// After the third play (2026-12-11: shut in the call office; the old bus NOW a flat face closed by livery walls):
+//   28 the call office's front door, his way, by real movement and USE: in by the Stray door, USE from inside opens it,
+//      out to the porch, back in while it stands open, it shuts behind him, USE from inside opens it again (the line
+//      is repeatable: it was spent after one use and shut him in), out, it shuts, from the street nothing.
+//      AJARTEST map29CallDoor=1 checks=n failed=k.
+//   29 pictures of NOW's free-standing bus (tools/smoke_MAP29_29.cfg: one every 40 tics; the list at Pictures29).
+// The houses over the square (2026-12-11, his note "still not fixed - sky overlaps the buildings"):
+//   30, 31 pictures from where he can stand in the square, the pockets, behind the bus, the forecourt and the street:
+//      30 by day (27 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
+//      AJARTEST map29Pictures30=1, map29Pictures31=1.
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -91,12 +107,19 @@ class Map29Test : EventHandler
 	const LOCK_SAYS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench on the porch.";
 	const BENCH_ASKS = "Sit, and wait for the morning?\nUSE again to wait.";
 	const SHEET_TIME = "The time lock opens at 11.45 in the morning.";
+	// the works order's words (2026-12-11): each door where it is cut and where hung, as the PUZZLE has them (patterns
+	// 150 the shop's, 152 the gallery's BLUE, 151 the hall's RED; bays 104 the gallery's, 102 the hall's, 105 the
+	// lobby's), and the way in
+	const SHEET_PLAIN = "Plain: cut in the shop, hung in the gallery.";
+	const SHEET_BLUE = "Blue: cut in the gallery, hung in the hall.";
+	const SHEET_RED = "Red: cut in the hall, hung in the lobby.";
+	const SHEET_WAY_IN = "Doors go in by the roof lantern.";
 	int tic, checks, fails;
 	bool finished;
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 26) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 31) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -302,6 +325,10 @@ class Map29Test : EventHandler
 		else if (mode == 24) Well24(mo);
 		else if (mode == 25) Kiosk25(mo);
 		else if (mode == 26) Pictures26(mo);
+		else if (mode == 27) Pictures27(mo);
+		else if (mode == 28) CallDoor28(mo);
+		else if (mode == 29) Pictures29(mo);
+		else if (mode == 30 || mode == 31) PicturesHouses(mo, mode == 30);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
@@ -405,6 +432,31 @@ class Map29Test : EventHandler
 		while (a = Actor(it.Next())) if (a.pos.y < Map29.NOW_Y) n++;
 		return n;
 	}
+	// the lamps THEN still lit (2026-12-11, after the morning none): Doom's Column; a lamp put out that still shows
+	// its lit glass (Map29LampOut without AjarLampUnlit, or bright); the light well's bulkhead lit, its pool shown
+	int LitBulkheads()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Map29Bulkhead");
+		Map29Bulkhead b;
+		while (b = Map29Bulkhead(it.Next())) if (b.lit || b.InStateSequence(b.CurState, b.SpawnState)) n++;
+		return n;
+	}
+	int LitLampsThen()
+	{
+		int n = Count("Column") + LitBulkheads();
+		int unlit = Translation.GetID('AjarLampUnlit');
+		let it = ThinkerIterator.Create("Map29LampOut");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.pos.y < Map29.NOW_Y && (a.Translation != unlit || a.bBright)) n++;
+		it = ThinkerIterator.Create("Map29Pool");
+		while (a = Actor(it.Next())) if (!a.bInvisible) n++;
+		return n;
+	}
+	string LitLampsInfo()
+	{
+		return String.Format("%d lit: %d columns, %d bulkheads; %d put out", LitLampsThen(), Count("Column"), LitBulkheads(), Count("Map29LampOut"));
+	}
 	int ClocksAt(int minute)
 	{
 		let m = M();
@@ -466,7 +518,7 @@ class Map29Test : EventHandler
 			nightLight = LightAt((STREET_X, STREET_Y));
 			Check("nightLight", nightLight < Map29.DAY, String.Format("%d", nightLight));
 			lampsAtNight = Count("Column");
-			Check("lampsLit", lampsAtNight > 0 && lampsAtNight == m.lamps.Size() && Count("Map29LampOut") == 0, String.Format("%d lamps", lampsAtNight));
+			Check("lampsLit", lampsAtNight > 0 && lampsAtNight + LitBulkheads() == m.lamps.Size() && LitBulkheads() == 1 && Count("Map29LampOut") == 0, String.Format("%d lamps and %d bulkhead of %d", lampsAtNight, LitBulkheads(), m.lamps.Size()));
 			Check("strongroomShut", Gap(SP(1304, 320)) < 1, String.Format("%.0f", Gap(SP(1304, 320))));
 			Check("gateBlocksAtNight", GateBlocks() && !GateBare());
 			Check("noMorningYet", !Map29.MorningHasCome());
@@ -514,7 +566,7 @@ class Map29Test : EventHandler
 			{
 				l3 = LightAt((STREET_X, STREET_Y));
 				Check("lightRises", nightLight < l1 && l1 < l2 && l2 < l3 && l3 < Map29.DAY, String.Format("%d %d %d %d", nightLight, l1, l2, l3));
-				Check("lampsGoingOut", m.lampsOut > 0 && m.lampsOut < lampsAtNight, String.Format("%d of %d", m.lampsOut, lampsAtNight));
+				Check("lampsGoingOut", m.lampsOut > 0 && m.lampsOut < m.lamps.Size(), String.Format("%d of %d", m.lampsOut, m.lamps.Size()));
 			}
 			if (t == 349) Check("stillWaitingAt349", !m.morning && Monsters() == 0 && (mo.player.cheats & CF_TOTALLYFROZEN) && !m.DoorwayOpen());
 			if (m.morning) Next();
@@ -526,6 +578,7 @@ class Map29Test : EventHandler
 			Check("dayLightOutdoors", OutdoorNotAt(Map29.DAY) == 0 && m.outdoor.Size() > 100, String.Format("%d of %d not at %d", OutdoorNotAt(Map29.DAY), m.outdoor.Size(), Map29.DAY));
 			Check("daySky", SkyName() ~== "AJ22SKY", SkyName());
 			Check("lampsOut", Count("Column") == 0 && Count("Map29LampOut") == lampsAtNight);
+			Check("noLampLitByDay", LitLampsThen() == 0 && Count("Map29LampOut") > 0, LitLampsInfo());
 			Check("blindsUp", m.blinds.Size() == 5 && m.blindsUp == 5, String.Format("%d of %d", m.blindsUp, m.blinds.Size()));
 			Check("theTurnSaid", h.said == Map29.TURN_WORDS, h.said);
 			Check("leafInDoor4", m.leaf && !m.leaf.bInvisible);
@@ -752,10 +805,10 @@ class Map29Test : EventHandler
 	// =================================================================================================================
 	const STAND_VH = 41;       // (the player's own ViewHeight, DoomPlayer's)
 	const LAST_WAVE = 1560;    // the third wave is due about this long after the turn (COMPANY + 43 seconds)
-	const NOW_X1 = 1664;       // map_secondfix.NOW_BOX: NOW's square, MAP22 + (2176, 8896)
+	const NOW_X1 = 1600;       // map_secondfix.NOW_BOX: NOW's square, MAP22 + (2176, 8896), the bus free in it
 	const NOW_Y1 = 8248;
-	const NOW_X2 = 2688;
-	const NOW_Y2 = 8960;
+	const NOW_X2 = 2752;
+	const NOW_Y2 = 9088;
 	bool SeatedOn(Actor mo, Map29Bench b)
 	{
 		let m = M();
@@ -1025,6 +1078,18 @@ class Map29Test : EventHandler
 		Edge(mo, "along the bus west, then north", 2240, 8872, 180, 160, 90);
 		Edge(mo, "the shelter's side, east", 2380, 8600, 0, 120);
 		Edge(mo, "the fence, south", 2300, 8400, 270, 120);
+		// ... and the bus free-standing (2026-12-11): into each pocket past its ends and at its corners, along the strip
+		// behind it both ways and on round its ends, the fence north of it
+		Edge(mo, "the west pocket, west", 1700, 8960, 180, 100);
+		Edge(mo, "the west pocket, north-west", 1700, 8960, 135, 100);
+		Edge(mo, "the west pocket, north", 1700, 8900, 90, 100);
+		Edge(mo, "the east pocket, east", 2650, 8960, 0, 100);
+		Edge(mo, "the east pocket, north-east", 2650, 8960, 45, 100);
+		Edge(mo, "the east pocket, north", 2650, 8900, 90, 100);
+		Edge(mo, "behind the bus west, then south", 2176, 9064, 180, 120, 270);
+		Edge(mo, "behind the bus east, then south", 2176, 9064, 0, 120, 270);
+		Edge(mo, "behind the bus, north", 2176, 9064, 90, 60);
+		Edge(mo, "behind the bus, at the fence west", 2176, 9064, 150, 140);
 		if (S())
 		{
 			int pick = 0, frames = 0, fixed = 0;
@@ -1373,6 +1438,206 @@ class Map29Test : EventHandler
 		if (tic == 840) Done("map29Pictures26");
 	}
 
+	// --- 27: pictures of the way in told by things and the small mends (tools/smoke_MAP29_27.cfg: one every 40 tics,
+	// each posed 35 before). At night: 1 the porch's board as he reads it, before the great doors; 2 the porch from up
+	// the street (the board, the wicket, the bench and VAULT OPENS); 3 the archway's board from across the street; 4 the
+	// same close; 5 the yard's board by the stair's door, from the yard; 6 the same from the way across the yard; 7 the
+	// plank walk from the stair's top (the lamp at the lantern's end); 8 the walk from the lantern's end back to the stair;
+	// 9 the works order from 48 away; 10 the hoarding's scaffold board from the street at a slant of 40 degrees; 11 the
+	// light well from the kerb; 12 in the well, the bulkhead and the pool. The morning by script at 482; by day: 13 the
+	// square from the gate; 14 the square from inside, looking west; 15 looking north-east; 16 a street lamp close.
+	static const double X27[] = { 2410, 2330, 2180, 2330, 3352, 3150, 2848, 3040, 1023, 2167, 3488, 3448, 2288, 2240, 2000, 2134 };
+	static const double Y27[] = { -2752, -2640, -1290, -1336, -1250, -1240, -1480, -1736, -696, -2083, -1624, -1590, -40, 120, 300, -848 };
+	static const double A27[] = { 0, 322, 348, 0, 270, 334, 300, 127, 0, 220, 90, 80, 90, 160, 30, 207 };
+	static const double P27[] = { -4, 0, -2, -6, 0, 0, 8, 4, -18, -6, 56, -24, -4, -4, -4, 8 };
+	const SHOTS27 = 16;
+	const MORNING27 = 482;
+	void Pictures27(Actor mo)
+	{
+		let m = M();
+		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; }
+		int k = (tic - 5) / 40;
+		if (tic >= 5 && (tic - 5) % 40 == 0 && k < SHOTS27)
+		{
+			Pose(mo, X27[k], Y27[k], A27[k], P27[k]);
+			Info(String.Format("view %d at (%.0f, %.0f) facing %.0f", k + 1, X27[k], Y27[k], A27[k]));
+		}
+		if (tic == MORNING27) m.MorningNow(PlayerPawn(mo));
+		if (tic > MORNING27)                                              // nobody in the day's pictures
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+		}
+		mo.vel = (0, 0, 0);
+		if (k >= 0 && k < SHOTS27) mo.pitch = P27[k];
+		if (tic == 40 * SHOTS27 + 40) Done("map29Pictures27");
+	}
+
+	// --- 28: the call office's front door, his way (Vadim's third play, 2026-12-11: "I got to Phone Exchange, go out
+	// and go back, and now I cannot open this door anymore and looks like there's no way out"). BLANK IV hung in the site
+	// frame by script, then real movement and real USE: in by the Stray door, which goes; USE from inside opens the front
+	// door; out onto the porch; back in while it stands open; it shuts by itself with him inside; USE from inside opens
+	// it again (until 2026-12-11 the line was spent after one use); out; it shuts; from the street USE and a walk open
+	// nothing. AJARTEST map29CallDoor=1 checks=n failed=k.
+	int openedAt;
+	bool CallDoorRepeats()
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 12 && l.args[0] == CALL_DOOR) return (l.flags & Line.ML_REPEAT_SPECIAL) && (l.activation & SPAC_Use) && !(l.activation & SPAC_MUse);
+		}
+		return false;
+	}
+	void CallDoor28(Actor mo)
+	{
+		Watch();
+		if (S())
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			FindDoors();
+			Check("callDoorShutAtTheStart", CallDoor() < 1, String.Format("gap %.0f", CallDoor()));
+			Check("callDoorLineRepeatableByThePlayerOnly", CallDoorRepeats(), "");
+			Carry(b4); madeDoor = b4;
+			Vector2 p = Off(SITE_FRAME, 40);
+			Pose(mo, p.x, p.y, InAngle(SITE_FRAME) + 180);
+			h.UseFrame(F(SITE_FRAME), mo);
+			Next();
+		}
+		if (S() && Ahead(mo, 180, 24)) { Check("callInByTheStrayDoor", Region(mo) == "call office", RW(mo)); Next(); }
+		WM(mo, 2540, -848);
+		if (S() && goneAt && Waited(5))
+		{
+			Check("callStrayDoorGoneTheFrontDoorTheOnlyWayOut", Walled(CALL, "AJDR7") && CallDoor() < 1 && Region(mo) == "call office",
+				LineWords(CALL) .. String.Format("; gap %.0f; ", CallDoor()) .. RW(mo));
+			Next();
+		}
+		// the first USE from inside: it opens
+		WM(mo, 2470, -848);
+		UseNow(mo, 180);
+		if (S() && Waited(55)) { openedAt = level.maptime; Check("callFirstUseFromInsideOpens", CallDoor() >= 90, String.Format("gap %.0f", CallDoor())); Next(); }
+		// out onto the porch, and back in while it stands open
+		WM(mo, 2404, -848);
+		if (S()) { Check("callOutOnThePorchWhileOpen", Region(mo) == "street" && mo.pos.x < 2420 && CallDoor() >= 90, RW(mo) .. String.Format("; gap %.0f", CallDoor())); Next(); }
+		WM(mo, 2470, -848);
+		if (S())
+		{
+			Check("callBackInWhileItStandsOpen", Region(mo) == "call office" && CallDoor() >= 90,
+				RW(mo) .. String.Format("; gap %.0f, %d tics after it was found open", CallDoor(), level.maptime - openedAt));
+			Next();
+		}
+		// it shuts by itself behind him: he is inside
+		if (S() && (CallDoor() < 1 || Waited(400))) { Check("callShutsByItselfWithHimInside", CallDoor() < 1 && Region(mo) == "call office", RW(mo) .. String.Format("; gap %.0f", CallDoor())); Next(); }
+		Pause(10);
+		// the second USE from inside: it opens again (where he was shut in)
+		UseNow(mo, 180);
+		if (S() && Waited(55)) { Check("callSecondUseFromInsideOpensAgain", CallDoor() >= 90, String.Format("gap %.0f; %s", CallDoor(), SaidNow())); Next(); }
+		WM(mo, 2404, -848);
+		if (S()) { Check("callOutAgain", Region(mo) == "street" && mo.pos.x < 2420, RW(mo)); Next(); }
+		if (S() && (CallDoor() < 1 || Waited(400))) { Check("callShutsByItselfAgain", CallDoor() < 1, String.Format("gap %.0f after %d tics", CallDoor(), Age())); Next(); }
+		// from the street: USE does nothing, a walk at it goes nowhere
+		if (S()) { Pose(mo, 2414, -848, 0); h.said = ""; PressUse(mo, 0); Next(); }
+		if (S() && Waited(40)) { Check("callStreetUseOpensNothing", CallDoor() < 1, String.Format("gap %.0f; %s", CallDoor(), SaidNow())); Next(); }
+		if (S() && Ahead(mo, 0, 40)) { Check("callNoWayInFromTheStreet", Region(mo) == "street", RW(mo)); Next(); }
+		if (S()) Done("map29CallDoor");
+	}
+
+	// --- 29: NOW's old bus free-standing (tools/smoke_MAP29_29.cfg: one every 40 tics, each posed 35 before) ---------
+	// (NOW's points: MAP22's + (2176, 8896).) 1 his spot in bus.png, by door 1 looking north-west at the bus's front
+	// end; 2 the bus from the square, 496 south of it; 3 its front (west end) from the west pocket; 4 its back (east end)
+	// from the east pocket; 5 its south-west corner from 100 away at 45 degrees; 6 its south-east corner the same; 7 the
+	// strip behind it from its west end; 8 from its east end; 9 door 7 from 140 along the strip; 10 door 8 at a slant;
+	// 11 the west pocket's north end looking south-east over the square; 12 the east pocket from the shelter.
+	void Pictures29(Actor mo)
+	{
+		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; }
+		if (tic == 5) Pose(mo, 1876, 8786, 130);
+		if (tic == 45) Pose(mo, 2176, 8400, 90, -4);
+		if (tic == 85) Pose(mo, 1616, 8968, 0);
+		if (tic == 125) Pose(mo, 2736, 8968, 180);
+		if (tic == 165) Pose(mo, 1705, 8825, 45);
+		if (tic == 205) Pose(mo, 2647, 8825, 135);
+		if (tic == 245) Pose(mo, 1640, 9064, 0);
+		if (tic == 285) Pose(mo, 2712, 9064, 180);
+		if (tic == 325) Pose(mo, 2506, 9074, 190, -6);
+		if (tic == 365) Pose(mo, 2090, 9076, 200);
+		if (tic == 405) Pose(mo, 1630, 9070, 305, -4);
+		if (tic == 445) Pose(mo, 2560, 8730, 70, -4);
+		mo.vel = (0, 0, 0);
+		if (tic == 520) Done("map29Pictures29");
+	}
+
+	// --- 30, 31: the houses over the square (map_secondfix THE SKY OVER THE SQUARE; Vadim's note of 2026-12-11, "still
+	// not fixed - sky overlaps the buildings"): views from where he can stand, posed at 40 n + 5 and shot at 40 n + 40
+	// (tools/smoke_MAP29_30.cfg, _31.cfg: the first shot at 80). 30 by day (the morning by script at tic 2, the company
+	// gone at tic 3), all of them; 31 at night, those marked N (night: true).
+	Array<double> hx, hy, ha, hp;
+	Array<bool> hn;
+	void HV(double x, double y, double a, double p, bool night = false) { hx.Push(x); hy.Push(y); ha.Push(a); hp.Push(p); hn.Push(night); }
+	void HouseViews()
+	{
+		HV(1950, 330, 315, -8, true);       //  1 his view (sky.png): from the square south-east over the fence's window
+		HV(2030, 360, 270, -8);             //  2 from the square's middle: south (the kiosk's storey, the window)
+		HV(2030, 360, 315, -8, true);       //  3 south-east (the window, the east house's corner)
+		HV(2030, 360, 0, -8);               //  4 east (the east house over the first-aid post, the shelter)
+		HV(2030, 360, 180, -8);             //  5 west (the museum's storeys, its porch)
+		HV(2030, 360, 225, -8);             //  6 south-west (the museum and the south houses' corner)
+		HV(1700, 600, 270, -6);             //  7 from the north-west, south along the museum's wall over its porch
+		HV(2300, 416, 180, -8);             //  8 before the first-aid post, west
+		HV(2300, 416, 225, -8);             //  9 the same, south-west
+		HV(2530, 640, 270, -30);            // 10 the shelter's open bay, south, looking up (the arcade)
+		HV(2530, 640, 225, -20);            // 11 the same, south-west
+		HV(2528, 700, 270, -14);            // 12 the shelter's fascia and the house over it, from 140
+		HV(1824, 330, 270, -10, true);      // 13 the kiosk from 200 with the storey over it
+		HV(1824, 150, 270, -35);            // 14 the kiosk close, looking up
+		HV(1624, 780, 0, -6);               // 15 from the west pocket's outer wall, east across the bus's front end
+		HV(1624, 780, 270, -28);            // 16 the same, south, looking up at the house over the pocket's wall
+		HV(2728, 780, 180, -6);             // 17 from the east pocket's outer wall, west across the bus's back
+		HV(2728, 780, 225, -16);            // 18 the same, south-west
+		HV(2176, 880, 270, -45);            // 19 from the strip behind the bus, south over the bus
+		HV(1800, 876, 20, -6);              // 20 the same, east-north-east along the lane's fence
+		HV(2224, -100, 90, -6, true);       // 21 from the forecourt north through the fence and the gate
+		HV(2224, -1000, 90, -4);            // 22 from the street north to the square
+		HV(2123, 194, 240, -25);            // 23 the window's west corner (2048, 64) from 150 inside the square
+		HV(2325, 194, 300, -25);            // 24 the window's east corner (2400, 64) from 150
+		// the west pocket's outer part (x 1536..1600, y 656..752) and the museum's north end, 128 long over it
+		HV(1552, 736, 0, -6);               // 25 from the outer part's far corner (as far as he stands), east over the bus's front end
+		HV(1552, 736, 338, -6);             // 26 the same, east-south-east
+		HV(1700, 800, 270, -24);            // 27 from the bus's front end, south at the museum's north end
+	}
+	Array<int> hk;
+	void PicturesHouses(Actor mo, bool day)
+	{
+		if (tic == 1)
+		{
+			mo.bDontThrust = true;
+			mo.player.cheats |= CF_NOTARGET;
+			HouseViews();
+			for (int i = 0; i < hx.Size(); i++) if (day || hn[i]) hk.Push(i);
+		}
+		if (day && tic == 2) M().MorningNow(PlayerPawn(mo));
+		if (day && tic == 3)
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+		}
+		int n = (tic - 45) / 40;
+		if (tic >= 45 && (tic - 45) % 40 == 0 && n < hk.Size())
+		{
+			int k = hk[n];
+			Pose(mo, hx[k], hy[k], ha[k], hp[k]);
+			Info(String.Format("view %d at (%.0f, %.0f) angle %.0f, shot at tic %d", k + 1, hx[k], hy[k], ha[k], tic + 35));
+		}
+		mo.vel = (0, 0, 0);
+		if (tic == 45 + 40 * hk.Size()) Done(day ? "map29Pictures30" : "map29Pictures31");
+	}
+
 	// --- 16: pictures --------------------------------------------------------------------------------------------------
 	void Pictures16(Actor mo)
 	{
@@ -1642,7 +1907,8 @@ class Map29Test : EventHandler
 	{
 		WM(mo, 2200, -1232); WM(mo, 2380, -1232); WM(mo, 2900, -1232); WM(mo, 3456, -1300); WM(mo, 3456, -1408);
 		WM(mo, 2848, -1408); WM(mo, 2848, -1540);
-		if (S()) { Check(name .. "OnTheRoofs", abs(mo.pos.z - 320) < 1, RW(mo)); Next(); }
+		if (S()) { Check(name .. "OnTheRoofs", mo.pos.z > 319 && mo.pos.z < 323, RW(mo)); Next(); }   // (the roof, 320, or
+		                                                                   // the fitters' plank walk on it, 2 up: map_secondfix.WALK)
 		WM(mo, 3064, -1700); WM(mo, 3064, -1940); WM(mo, 3064, -2120);
 		Pause(15);
 		if (S()) { Check(name .. "DroppedIntoTheGallery", Region(mo) == "gallery" && abs(mo.pos.z - 160) < 1, RW(mo)); Next(); }
@@ -1724,6 +1990,8 @@ class Map29Test : EventHandler
 		{
 			Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow());
 			Check("theWorksOrderTellsTheTime", h.said.IndexOf(SHEET_TIME) >= 0, SaidNow());
+			Check("theWorksOrderTellsCutAndHung", h.said.IndexOf(SHEET_PLAIN) >= 0 && h.said.IndexOf(SHEET_BLUE) >= 0 && h.said.IndexOf(SHEET_RED) >= 0, SaidNow());
+			Check("theWorksOrderTellsTheWayIn", h.said.IndexOf(SHEET_WAY_IN) >= 0, SaidNow());
 			Next();
 		}
 		// BLANK I, cut at 150 (plain), by the roofs into the gallery, hung in 104: GALLERY TO SHOP
@@ -1955,7 +2223,12 @@ class Map29Test : EventHandler
 		// the works order's words, by a real USE at the bench's front
 		if (S()) { h.carried = null; Pose(mo, 1010, -696, 0); Next(); }
 		UseNow(mo, 0); Pause(2);
-		if (S()) { Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow()); Next(); }
+		if (S())
+		{
+			Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow());
+			Check("theWorksOrderTellsCutAndHung", h.said.IndexOf(SHEET_PLAIN) >= 0 && h.said.IndexOf(SHEET_BLUE) >= 0 && h.said.IndexOf(SHEET_RED) >= 0 && h.said.IndexOf(SHEET_WAY_IN) >= 0, SaidNow());
+			Next();
+		}
 		if (S()) Done("map29Rules");
 	}
 
