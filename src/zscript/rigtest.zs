@@ -728,17 +728,17 @@ class RigTest : EventHandler
 
 	// ======================================================================================
 	// MODE 3, after the room is over (PLAN.md, "MAP34: the rig's way on shuts behind him"): W open in its mouth; a run
-	// east until he is clear of it, and at once straight back at a run: stopped outside, or back under it and it opens
-	// again (it does: he is in its opening two tics after it began to shut; he stops 64 inside, the room still over);
-	// then out and clear: down within 12 + 4 tics, shut for good; five seconds on; walked back up to: shut, nothing
-	// said; then on east to the exit.
+	// east until he is clear of it, and straight back at a run TURN_LAG tics after the latch is seen (0: at once, the
+	// worst: the latch is set in the tic before): he is stopped outside, never in its opening or on the room's side
+	// once it is latched (turned at once or a tic later its Clear() puts him out on its far side, the slab still high
+	// enough to walk into; two tics later the slab, 0.42 open, stops him); down within 12 + 4 tics, shut for good;
+	// five seconds on; walked back up to: shut, nothing said; then on east to the exit.
 	const RUN = 16;
 	const SHUT_IN = 16;             // tics from his being clear to its being down (its own 12, and a few)
-	int wb, wbAt, clearAt, shutAt, badTics, shutInside, wbRefusals;
-	bool gotIn, released, sealedOut;
+	const TURN_LAG = 0;
+	int wb, wbAt, clearAt, shutAt, badTics, wbRefusals, putOut, stopped;
+	double prevX, prevPast;
 	double Past(Actor mo) { return way.Past(mo); }
-	// on the room's side of it: his middle past its near face
-	bool RoomSide(Actor mo) { double along, across; [along, across] = way.Rel(mo.pos.xy); return along < -way.HalfThick(); }
 	string WayInfo(Actor mo)
 	{
 		return String.Format("x %d past %.1f way %.2f behind %d sealed %d wants %d goes %d", mo.pos.x - o.x, Past(mo), way.Opened(),
@@ -748,9 +748,8 @@ class RigTest : EventHandler
 	{
 		int t = tic;
 		bool over = th.won.Find(K()) < th.won.Size();
-		// the rule never wants it shut with him in its opening or on the room's side
-		if (wb >= 2 && (Past(mo) < 0 || RoomSide(mo)) && !way.Wants()) badTics++;
-		if (wb >= 2 && RoomSide(mo) && way.IsShut()) shutInside++;
+		// once latched, never in its opening or on the room's side
+		if (wb >= 2 && Past(mo) < 0) badTics++;
 		if (wb == 0)
 		{
 			Check("wayOpenInItsMouth", over && way.IsOpen() && th.CrewWayOpen(WayTag()) && !way.behind && !way.sealed && Past(mo) < 0, WayInfo(mo));
@@ -764,39 +763,26 @@ class RigTest : EventHandler
 				clearAt = t;
 				Check("shutsBehindOnceClear", Past(mo) >= AjarCrewWay.BEYOND && Past(mo) < AjarCrewWay.BEYOND + 2 * RUN && !way.sealed && !th.goes && way.Opened() > 0.8,
 					String.Format("after %d tics, %s", t - wbAt, WayInfo(mo)));
-				wb = 2; wbAt = t;
+				wb = 2; wbAt = t; prevX = mo.pos.x; prevPast = Past(mo);
 			}
 		}
-		if (wb == 2)        // straight back at a run, at once
+		if (wb == 2)        // straight back at a run
 		{
-			mo.angle = 180; Walk(mo, (-RUN, 0));
-			if (t - wbAt < 8) Info(String.Format("run back %d: %s", t - wbAt, WayInfo(mo)));
-			if (RoomSide(mo)) gotIn = true;         // (a room that is over does not begin again: time.zs, Begin)
-			if (!way.behind && !way.sealed) released = true;
+			if (t - wbAt >= TURN_LAG) { mo.angle = 180; Walk(mo, (-RUN, 0)); }
+			else Walk(mo, (RUN, 0));
+			// put where its Clear() puts one in its way (1 past its far face) from farther out, or held against the slab
+			if (t > wbAt && abs(Past(mo) - 1) < 0.05 && prevPast > 1.05) putOut++;
+			else if (t - wbAt > TURN_LAG + 1 && abs(mo.pos.x - prevX) < 1) stopped++;
+			prevX = mo.pos.x; prevPast = Past(mo);
+			if (t - wbAt < 16) Info(String.Format("run back %d: %s", t - wbAt, WayInfo(mo)));
 			if (way.IsShut() && !shutAt) shutAt = t;
-			if (way.sealed || Past(mo) < -64 || t - wbAt >= 70)
+			if (way.sealed || t - wbAt >= 70)
 			{
-				sealedOut = way.sealed;
-				Info(String.Format("running back under: %s after %d tics; got under %d, let go %d, shut with him inside %d tics; %s",
-					gotIn ? "back in the room" : sealedOut ? "stopped outside" : "neither", t - wbAt, gotIn, released, shutInside, WayInfo(mo)));
-				if (sealedOut)
-					Check("runBackStoppedOutside", !gotIn && Past(mo) >= 0 && way.IsShut() && badTics == 0 && shutAt - clearAt <= SHUT_IN,
-						String.Format("down %d tics after he was clear; %s", shutAt - clearAt, WayInfo(mo)));
-				else
-					Check("runBackUnderItOpensAgain", gotIn && released && badTics == 0 && way.Wants() && !way.behind && !th.paradox && !th.goes && over,
-						WayInfo(mo));
-				Stand(mo);
-				wb = 3; wbAt = t;
-			}
-		}
-		if (wb == 3)        // out again, at a walk, until clear (sealed already: on at once)
-		{
-			if (sealedOut) { wb = 4; wbAt = t; }
-			else
-			{
-				mo.angle = 0; Walk(mo, (FOOT, 0));
-				if (way.behind) { clearAt = t; shutAt = 0; wb = 4; wbAt = t; }
-				else if (t - wbAt > 140) { Check("outAgainShutsBehind", false, WayInfo(mo)); wb = 9; }
+				Check("runBackStoppedOutside", way.sealed && way.IsShut() && badTics == 0 && Past(mo) >= 0 && shutAt - clearAt <= SHUT_IN && !th.goes,
+					String.Format("turned %d tics after the latch was seen; put out by its Clear() %d tics, against the slab %d tics; down %d tics after he was clear; %s",
+						TURN_LAG, putOut, stopped, shutAt - clearAt, WayInfo(mo)));
+				if (way.sealed) { wb = 4; wbAt = t; }
+				else wb = 9;
 			}
 		}
 		if (wb == 4)

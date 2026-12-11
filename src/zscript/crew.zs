@@ -52,10 +52,11 @@
 //    (held by figures), else how many were left. Once the room is over, left by it, the way on shuts behind him
 //    and stays shut (Vadim, 2026-12-11; PLAN.md, "MAP34: the rig's way on shuts behind him"): it stays open while
 //    he is in its mouth, and from the first tic his body is wholly out of its opening and 8 or more past its far
-//    face, on the side it points to (AjarCrewWay.BEYOND), it shuts (in 12 tics, as any shutter).
-//    Back in its opening or on the room's side before it is down, it opens again, and shuts when he is clear
-//    again; down with him on its far side, it is shut for good, whatever the room's rules. Shut behind him it says
-//    nothing. (AjarCrewWay's fields `behind` and `sealed`, kept with the game.)
+//    face, on the side it points to (AjarCrewWay.BEYOND), it comes down (in 12 tics, as any shutter) and nothing
+//    lets it go: one who runs back into its way while it comes down is put out on its far side, the side it points
+//    to (AjarShutter.Clear), so he is never back in the room once it is over. Down, it is shut for good, whatever
+//    the room's rules. Shut behind him it says nothing. (AjarCrewWay's fields `behind` and `sealed`, kept with the
+//    game.)
 //  * THE PLATE THAT FORGETS forgets the goes as everywhere and puts the player back where the room was first
 //    come into (as in a room with a credit gate, pdox.zs), the box's door open again, go 1 of the limit.
 //  * THE MINUTE WAITS FOR START (a room with an AjarCrewStart only; Vadim, 2026-12-10: "give me time to understand
@@ -141,7 +142,7 @@ class AjarCrewWay : AjarShutter
 {
 	const BEYOND = 8;           // clear of it: his body wholly out of its opening and this far past its far face
 	bool behind;                // the room is over and he has been clear of it on its far side: it shuts behind him
-	                            // (let go if he is back in its opening or on the room's side before it is down)
+	                            // (never let go: one in its way as it comes down is put out on its far side, Clear())
 	bool sealed;                // it came down with him on its far side: shut for good
 
 	override bool Wants()
@@ -173,11 +174,9 @@ class AjarCrewWay : AjarShutter
 		let mo = players[consoleplayer].mo;
 		if (!th || !mo) return;
 		Know();
-		if (!th.CrewOver(args[0])) { behind = false; return; }
-		double past = Past(mo);
-		if (behind && past >= 0 && IsShut()) sealed = true;     // down, and he is beyond it: for good
-		else if (behind && past < 0) behind = false;            // back under it before it was down: open again
-		else if (!behind && past >= BEYOND) behind = true;      // clear of it: it shuts behind him
+		if (behind) { if (IsShut()) sealed = true; return; }    // down (Clear() keeps him on its far side): for good
+		if (th.CrewOver(args[0]) && Past(mo) >= BEYOND) behind = true;      // clear of it: it shuts behind him, and
+		                                                        // nothing lets it go (Vadim, 2026-12-11)
 	}
 }
 
