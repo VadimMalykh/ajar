@@ -816,10 +816,25 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   fitters' hoist seen at the lantern from the street.
 - **A: the works order gives each line by its two places** ("GALLERY TO SHOP  PLAIN"): that the blank is cut at
   the second and hung at the first is left to the plates' colours. His first play to judge.
-- **A: no secrets** (0 secret sectors).
-- **B: the Stray door's rule and the building site's frame**: a blank cut where no room was built, its lab, a
-  fourth blank. The site is a hoarding in this version.
-- **B: the exchange's call office, and anything of MAP09 inside**: the exchange is a shut front.
+- ~~**A: no secrets**~~ **Built 2026-12-11** (task `map29-v2`; "MAP29: the second version in the level", at the
+  end): three counted secrets: the exchange's call office (through the Stray door made at the building site), a light
+  well off the roofs (dropped into from the roof, its prize seen through a barred window at the stair's foot; in
+  place of the design's loft), the kiosk in the square forty years on (through door 4 after the turn). **Not played
+  by him.**
+- **B: the call office can be missed for good in five seconds** (Claude's decision, his to judge): BLANK IV hung in
+  the site's frame becomes a Stray door that opens onto the call office for 5 seconds and is gone; who does not step
+  through has lost the secret, and with it the level's only rocket launcher (the main way never needs it). The
+  model says so ("can be lost for good: call office", allowed by the PUZZLE's `optional`). If it is too harsh: the
+  made Stray stays open longer, or the launcher lies elsewhere.
+- **C: the light well reads only from the stair's foot**: from the roof's kerb its prizes 336 below are specks
+  (the builder's picture 12). **C: the scaffold board on the hoarding is painted on the panel**, not a body.
+- ~~**B: the Stray door's rule and the building site's frame**~~ **Built 2026-12-11** (the lab: "The fitter's lab:
+  the building site", map FITTER; the level: `map29-v2`): the site behind the hoarding entered by a squeeze, a frame
+  with no room (`ROOM 14 / NOT BUILT`), BLANK IV on a trestle; hung there it is a Stray door. The outline's "opens
+  somewhere, once, and somewhere else the next time" is not built: the game's own Stray door, made once.
+- ~~**B: the exchange's call office, and anything of MAP09 inside**~~ **Built 2026-12-11** (`map29-v2`): the call
+  office in MAP09's look behind the front (144 deep, 416 long: MAP04's balcony stands behind it), the level's one
+  stray place; left by the front door, which opens from inside only. The rest of the exchange stays a front.
 - **B: a look board for the four places THEN** (the usual decor page): the first version wears MAP22's Working
   Day outside and MAP01's hall inside, by Claude's choice.
 - ~~**B: the turn as more than a fixed view**~~ **Built 2026-12-11** (`map29-play2`; Vadim of the still picture
