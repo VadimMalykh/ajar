@@ -1105,9 +1105,11 @@ frame, door, key or monster moves, and the proofs stay as they are.
   doors or a steel shutter in every part since that task (the lab too); the gallery and the canteen in MAP17
   (2026-12-11: "MAP17: the gallery and the canteen, as built", at the end; a doorway GALLERY in the dispatch
   wing's north wall, a short neck, the gallery north along its scale, the canteen off its far end with a medikit
-  and a box of shells at the foot of the tall pier; **not played by him**). **Left:** the cistern in MAP20, the
-  store in MAP14 with the Flip (its two shut doors are 68 high, id's opening, and squat: to be looked at when the
-  store is built).
+  and a box of shells at the foot of the tall pier; **not played by him**); the cistern in MAP20 (2026-12-11:
+  "MAP20: the cistern, as built", at the end; a doorway with the plate INSTITUTE SUPPLY in the pump house's north
+  wall, a stair of ours down and round to id's mouth, the cistern with its depth marks, a medikit and a box of
+  shells in the nook behind the pool; **not played by him**). **Left:** the store in MAP14 with the Flip (its two
+  shut doors are 68 high, id's opening, and squat: to be looked at when the store is built).
 - **B: a part of MAP25's Entryway in an earlier map, as MAP27's parts are** (Vadim, 2026-12-11, when way A of
   "more of Entryway" was chosen and a part of it as a room of the past Institute was looked for: "Also if we do this
   way, we can later do like for map27 - show that parts in some earlier maps too"). **Nothing to build now:** no part
@@ -56755,9 +56757,116 @@ MAP17 is as it was, byte for byte. **Not played by Vadim.**
   From the wing's south the TEAL leaves stand to the left of the doorway and the medikit by the west corner. In the
   canteen's west-mouth view (the lab's eye point) the find is under the eye.
 
+## MAP20: the cistern, as built (2026-12-11)
+
+Task `map20-cistern` (a worker on Opus), point 5 of "Which part where" in "MAP27's parts in the maps 11 to 20: the
+placement". **In the classic package only**, MAP20 "High Water" has a wing north of its pump house: the cistern of
+MAP27's eve. The plain package's MAP20 is as it was, byte for byte. **Not played by Vadim.**
+
+### What was built
+
+- **How MAP20 is built twice** (`tools/map_parts.py`, `level20`; `tools/classic.py` levels(): MAP20, three lines
+  after MAP13's).
+  - `plain_level()` imports map_institute1, map_clockdept and map_highwater afresh. map_highwater makes the whole
+    level on import, its measure and its music checks included, so they all run again on the plain map in the
+    classic process (about 9 s under PyPy). `same_as_plain()` then stops the build unless that map is the plain
+    package's maps/MAP20.wad byte for byte (373849 bytes, sha1 0653dac25723). Only after that is the wing added, to
+    the same `Map` in place (no deepcopy: the look's hook keeps the level's own sector list).
+  - Not a `WINGS` entry. WINGS hangs an Institute sign (AJIQ...) over its doorway; this doorway is one of MAP20's own,
+    with a plate in MAP20's manner.
+  - MAP20's map has a chunk (the left-handed bath) and joins, which `Map.textmap()` writes and `Map.parts()` does not,
+    and `classic.records()` takes the own map's `parts()`. So `level20` hands classic.py `_Records`: the records read
+    back from MAP20's TEXTMAP. The build asserts that `classic.textmap([], _Records(plain))` gives the plain TEXTMAP
+    back byte for byte. The pieces' records come first in the classic map, so MAP20's own indices shift; map20.zs,
+    water.zs and lefthand.zs find their things by tag, id, iterator and place, never by index.
+- **The place**: the cistern at **+ (3136, -128)**, x 1216..2328, y 1024..2048. The coal dock's music box
+  (`_SECOND_BOX`, x 2368.., y 1408..1760) is north-east. The pool reaches 600 east of the mouth's east end, so the
+  mouth can be at x 1728 at most: the pool's east edge is then x 2328, 40 short of the box. A straight passage north
+  from the doorway would put the pool in the dock's box, hence the turn.
+- **The doorway**: one of MAP20's own (`map_highwater.opening`: 32 deep, 96 high, the level's trim AJTRIM) in the pump
+  house's plain north wall, **x 1792..1920 at y 768, 128 wide**, 32 from the west wall. No line of the level's was on
+  that wall; no thing of the level's is within 64 of it (the stimpack (1824, 656) is 112 away). Its line on the pump
+  house's side is shut to monsters (blockmonsters).
+- **The plate** INSTITUTE SUPPLY (`AJVSUPLY`, `map_parts.SUPPLY20`): the level's plate over a way (`p_sign`: black
+  enamel, cream capitals in two lines, a brass rim, its foot just over the way's head at 200), 128 wide on the pump
+  house's wall picture AJVPH, drawn by `gfx_highwater.supply` (an added function and two added lines in `make()`,
+  after the PICS loop: no picture renumbered). Registered in `map_highwater.PICS` in the classic process only, so the
+  look's hook lays it as the level lays PLUNGE and COOLING HALL. Enlarged it reads cleanly; it is as flat as the
+  level's other plates (no screws, no relief), and the same height as COOLING HALL's on the east wall.
+- **The stair** (`STEPS20`): from the first step down, the Institute's pump-room look (PU walls, FP floor, KP ceiling),
+  ceiling 232, light 192 (the pump house 180, the cistern's walk 208). Floors **104 (the doorway) 88, 72 (two steps
+  north, 128 wide), 56 (the landing, x 1600..1920, y 864..992: the turn west), 40 (the last step, x 1600..1728, its
+  west wall splayed to the mouth's west end), then id's 16 down onto the walk at 16**. Every wall is laid as MAP27's
+  eve lays its walls (the picture's foot on its own step's floor); risers lower-unpegged with the lower step's offset,
+  so a riser shows the wall of the step below it. The walked length is about 400, so the landing has one of the eve's
+  pump-room pipes (`eve27.pipe_run` through `eve27.Dress`, `dress20`): along the landing's north and east walls at the
+  walk's height, a valve and a FLOW stencil pointing toward the cistern (30 things, all on the landing; eve27.RUNS
+  trimmed back).
+- **The part**: `map_parts.part(wadf, xl, "CISTERN", 3136, -128, 1)`, not re-dressed; its pool still water (FWATER1,
+  no basin, no tag). ajarwater finds everything by tags, and the wing has none.
+- **The find**, on 122 in id's nook (the megasphere's place), reached by wading the channel: **a medikit (1296, 1120)
+  and a box of shells (1328, 1120)**, plain pickups. Shells because the shotgun is given at the start and the super
+  shotgun lies in the pump house itself. By tools/budget.py's count (skill 3) the level's ammunition goes from x2.00 to
+  x2.04 of its monsters' health (+1400 of 69170), heal from 775 to 800: one box and one medikit.
+- **Nobody lives there**: no monster and no ambush spot in the wing, no tag, no line special, no thing of the
+  level's inside it. No wing sector's box meets a music box (`_MUSIC_BOX` and `_SECOND_BOX`), so the wing plays the
+  first half's music, as the pump house does.
+
+### How the measure's claims still hold
+
+The measure and the music checks run on the plain map as map_highwater is imported, and `same_as_plain` proves that map
+is the plain package's MAP20 byte for byte before the wing is added. The wing adds only untagged sectors without
+specials, no monster, and one doorway closed to monsters: nothing the measure, the basins, the ambushes, the lodgers or
+the music by place read. The build asserts each of those, and MODE 13 reads them again in the game.
+
+### Checks and results
+
+- **Build** (the full `./build.sh` into scratch): 685 s, exit 0; the classic package 187 s of it. Asserts passed: the
+  part's own; `same_as_plain`; `wing_apart` (230 pairs of near lines met only at the seam, the wing meets the map at
+  the doorway alone); the stair 104 88 72 56 40 with 7 risers; the doorway's clearances; no wing sector in a music
+  box; no tag, special or monster in the wing; no look problem.
+- **pkgdiff** against main's packages and MAP13's task's (this branch's base):
+  - plain: textures/AJVSUPLY.png added, zscript/map20.zs grown (190 lines added, none changed); maps/MAP20.wad
+    identical. MAP13's task's own: AJIQ305, AJIU300, ajar.zs, map13test.zs.
+  - classic: maps/MAP20.wad added, nothing else (MAP13's task: maps/MAP13.wad).
+- **Smoke**, classic package loaded, checks and failed: MODE 1 114, 0; 2 40, 0; 3 31, 0; 4 66 shots, 45 checks
+  passed; 5 28, 0; 6 63, 0; 8 46, 0; 9 48, 0; 10 33, 0; 11 56, 0; 12 14, 0; 20 (music) 79, 0; 13 24, 0.
+  Plain package alone: MODE 1 114, 0. **MODE 7** takes its 32 shots (43 checks passed) and then aborts in
+  `PaneViews` (array index 3 of 3, view 32); it does the same on main's packages, so that fault predates this task.
+- **MODE 13** (new, `tools/smoke_MAP20_13.cfg`), on the classic package: at load nobody in the wing, the doorway's
+  line shut to monsters, the find on 122; every wing place in none of the music's boxes; 12 views; then by real
+  movement from the pump house through the doorway, down the stair, through the mouth, along the walk, across the pool
+  and through door 140, along the channel to the nook, up to the find (health 20 to 45, shells 0 to 20), and back the
+  whole way into the pump house. At the end of each leg the music is unchanged (AJM_EGR5, the first half's, no change).
+  24 checks, 0 failed.
+
+### What reads well, what reads badly
+
+- **Well.**
+  - From across the pump house the doorway and its plate read as one of the level's ways, beside COOLING HALL.
+  - The look changes at the doorway: the frame and the plate are the waterworks', and the stair beyond is the
+    Institute's white and black tiles, with the pipe across the landing seen through the doorway.
+  - The cistern from the mouth, the pump set and the piers with their depth marks are the eve's.
+  - The find shows from the nook's foot.
+- **Badly.**
+  - The stair is dim against the pump house (192 against 180, but the black lower tiles make it read darker). Left as
+    it is, on the coordinator's word.
+- **Mended** (the coordinator, after view 09): the riser at the mouth, id's line 117 seen from the walk, showed PU's
+  cream band, a white strip between black walls, the first thing he sees when he turns back. Its lower face exists
+  only because of our seam, so `level20` lays it: line 117 lower-unpegged (its front offsety, 64, is already the
+  walk's walls'), so it shows the rows of the walls beside it at its height, the black tiles. The build asserts the
+  front side is still laid as the walk's walls. The stair's own risers were already laid that way; no other lower face
+  on the way showed the band. The classic MAP20 differs from the one tested before by that one flag alone. Checked on
+  the tools with main merged in (a1fbd27): the classic-only build of MAP20 with every assert, then with the classic
+  package MODE 13 24 checks, 0 failed, and MODE 1 114, 0; views 09 and 10 taken again.
+
 ### Not tested
 
 - Play by hand.
 - Monsters in a real fight at the doorway (one demon was set on him; no fight with the level's company in it).
 - A door carried through the wing and out again (no frame is in the wing).
 - The automap, sound, savegames in the wing.
+
+- Monsters at the doorway in a real fight (the flag is read, no monster was made to try it).
+- MODE 4's tour for views that newly show the doorway (it passes; its shots were not compared with main's).
+- Savegames inside the wing, the automap, sound.

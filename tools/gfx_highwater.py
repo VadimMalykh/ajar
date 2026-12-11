@@ -966,3 +966,15 @@ def make(out, mod):
         put("textures", nm, picture(spec))
     for tag, fn in FLATS.items():
         put("flats", "AJV" + tag, fn())
+    import map_parts                            # the classic package's MAP20: the plate over the doorway to the cistern
+    put("textures", map_parts.SUPPLY20_NAME, supply(mod, map_parts.SUPPLY20))
+
+
+def supply(mod, spec):
+    """INSTITUTE SUPPLY, the plate over the doorway in the pump house's north wall to the Institute's cistern (MAP20 in
+    the classic package only: tools/map_parts.py, level20, SUPPLY20). A plate over a way as the level's own (p_sign:
+    enamel, cream capitals on black in a brass rim, just over the way's head), on the pump house's wall (its base's
+    H and z0, as finish_look gives a picture of PICS). Drawn here with the level's pictures, since the plain map,
+    which makes PICS, does not hang it."""
+    base = mod.WALLS[spec["base"]]
+    return picture(dict(spec, H=base["H"], z0=base["z0"], basespec=base))
