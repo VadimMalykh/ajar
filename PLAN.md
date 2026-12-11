@@ -55388,6 +55388,33 @@ then see H swapped in make it:
 
 MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
 
+**How it was checked** (the worker, 2026-12-11; main 7535c27 merged in; one full build into scratch passed):
+
+- **pkgdiff against main's package**: only MAP12, 16, 23 and 28 differ (the frame's sectors and sides: plain brass,
+  no inlay; the frame thing's args[4] is 0), plus the four test scripts. (Main has since moved on with MAP29.)
+- **Smoke runs from that package**, checks passed and failed:
+
+  | Map | Mode | Passed | Failed | Notes |
+  |---|---|---|---|---|
+  | MAP12 | 1 | 33 | 0 | `-nomonsters`, levelExited |
+  | MAP12 | 2 | 1 | 1 | intoTheStoreByTheHole; see below |
+  | MAP16 | 1 | 53 | 0 | levelExited |
+  | MAP16 | 2 | views | | `-nomonsters` |
+  | MAP16 | 3 | 42 | 0 | |
+  | MAP23 | 1 | 64 | 0 | levelExited |
+  | MAP23 | 2 | 52 | 0 | see below |
+  | MAP23 | 3-10, 40 | all passed, 0 failed | | MODE 8 ran with a longer timeout |
+  | MAP28 | 3 | 139 | 0 | levelExited |
+  | MAP28 | 9 | 65 | 0 | levelExited |
+  | MAP28 | 10 | 128 | 0 | |
+  | MAP28 | 4-8, 11, 12, 16 | all passed, 0 failed | | |
+
+- **MAP23 MODE 2**: it first failed `blueSwappedInForRedTheWayOut`. The test pressed use again one tic after the
+  last press, which the game takes as the same press held. A wait of five tics mended it, and the next build and run
+  passed (52, 0).
+- **MAP12 MODE 2** (the store's hole, not the night room): it fails one of its two checks on main's package as well,
+  a different one on each run. It was not mended here.
+
 ### What was not built, and why
 
 - **MAP21: clean, but its proof does not fit the build.** With the frame open, MAP21's proof grows from 2,377,061
