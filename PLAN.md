@@ -1025,7 +1025,13 @@ now; built in stages, AFTER and NOW first. **Built**: the end's lab (map LOOP, `
 built", at the end; not played by him since); what the lab shows the level still needs is listed in "as built"). **Read
 and modelled** ("MAP30: what the tools take at four times, and the untying's graph", at the end): three lines hung
 NOW, THEN and BEFORE, each brought home at its own time by way of the next older line, no door rides the bus; six
-door actions, nothing stuck. Not read by him. **Being built**: the four-times lab (map ROUND, task `round-lab`). **Being built**: the flood's lab (map FLOOD, task `flood-lab`). Not begun: the level.
+door actions, nothing stuck. Not read by him. **Built** 2026-12-12, not played by him: the four-times lab (map ROUND, `MAP=ROUND ./run.sh`; "The
+four-times lab, as built") and the flood's lab (map FLOOD, `MAP=FLOOD ./run.sh`; "The flood's lab, as built and
+measured"), both at the end, each with what it found for the level. **Not begun: the level** (AFTER and NOW first).
+It waits on his word on three lines and no door through the bus, and owes from the labs: monsters at the earlier
+times beside the bus's doorways (`LinkedAt`), the home frame's words THEN and BEFORE, the flood's growing mix and
+little ammunition (not tried), a second line out of the vault if the flood is to be bigger, where the watched
+figure goes, the capsule door's look, RED leaving his hands, sound through the mouth.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -58611,6 +58617,111 @@ four maps' wads differ and nothing else.
 **Not tested**: a real fight (the scripted walks are in god mode), skills 1 and 2 at run time (their counts are the
 build's), MAP11's MODE 41. MAP20's MODE 7 aborts in `PaneViews` as it does on main (not this task's). **Not played
 by Vadim.**
+
+## The four-times lab, as built (map ROUND, task `round-lab`, 2026-12-12; Claude on Fable with a worker on Opus; not played by Vadim)
+
+`MAP=ROUND ./run.sh`. `tools/map_round.py`, `src/zscript/roundtest.zs` (modes 1 to 6, `tools/smoke_ROUND_n.cfg`).
+The untying's graph ("MAP30: what the tools take at four times, and the untying's graph") in stock walls at BEFORE,
+THEN, NOW and AFTER: the first map with BEFORE and AFTER together. Nothing in `then.zs` had to be mended for that.
+No editor number, no door kind, no picture is new.
+
+**The ground** (the same at each time; NOW's places, THEN 4096 north, BEFORE 8192 north, AFTER 4096 south). A
+street in four pieces, R0 to R3, with gateways 128 wide. RED hangs NOW in frame a (101, in R0), BLUE THEN in b (122,
+in R1), GREEN BEFORE in c (143, in R2). Their far sides are in three rooms off the street, X1 to X3, each with a
+frame for its own door only (104, 105, 106). The rooms' floors are 48, 96 and 144: X3 drops to X2, X2 to X1, and
+each drops out to the street, so a carried door goes down and never up. BEFORE only, steps go up from R2 into X3.
+The bus's line is three doorways at R0, each behind a squeeze: no door leaves its own time. The player starts
+AFTER in R0; the goal is past a squeeze at R3's far end.
+
+**The rules added**, each behind a switch that is off on every other map (every other map's wad is the same byte
+for byte, and all 29 kept proofs are the same lines):
+- `Times(after_open=True)` (the AjarThen thing's fifth argument 2): **an old self AFTER stands open** onto its
+  door's far side's copy AFTER; shut as before where no copy is built. USE says its years once in a while:
+  "Rusted to its frame. Forty years." / "Eighty years." / "Ninety years."; between, "Rusted to its frame.". Old
+  leaves of more than fifty years are drawn with the eighty-year pictures (`AJE1..6`), ninety too.
+- **The leak AFTER**: `Times.region`, `limbo` and `look` take `when=`; a frame counts for the leak at its region's
+  own time. In ROUND the rooms AFTER are sources and each frame's recess AFTER belongs to the stretch beyond it, so
+  an old self open in a takes R1 (Doom's look, its tenants, a wall down across the gateway), b R2, c R3. The door
+  taken down at its own time frees its stretch AFTER the same tic, wherever he stands.
+- **Nobody left in a wall**: when an open old self AFTER goes, whatever stands across its frame's line or its far
+  side's is sent home (a monster the leak knows) or set clear on the side its middle is on.
+- **The solver**: `afters`, `after_open`, `home_after`, and a walk link that holds only while a frame is free
+  (`"free": frame`). An old self AFTER that is shut joins nothing.
+
+**The proof.** ROUND by `solve.py`: 6 door actions, 1,016 states, none without a way on, one end (RED in 104 NOW,
+BLUE in 125 THEN, GREEN in 146 BEFORE): the same numbers and the same six actions as the session's throwaway model
+gives with no wickets. (The 1,064 written above was the model with the rooms' wickets, which the lab does not have.)
+
+**Tests**, each three times: the start (16 checks); the whole walk by script through every doorway, squeeze, old
+self, drop and stair to the exit (27); the refusals (21: an old self not taken down, with its years; a door not
+hung where a later time has one, THEN and BEFORE; a carried door stopped at each of the three squeezes; a home frame
+refusing the other two doors); a stretch taken again by BLUE hung into a at THEN and freed again, the gateway's
+wall waiting for an imp standing under it (10); an imp of X1 coming into R0 through RED's old self in 96 tics, a
+tenant in the opening sent home and a stranger set clear when the door comes down (4); pictures. LEAK, AFTER,
+QUARTER, BEFORE, MAP24 (three modes), MAP25 and MAP27 as before.
+
+**Found, for MAP30**:
+- **Fixed doorways between the times count as "the times are joined"** (`then.zs` `LinkedAt`): with the bus's
+  lines NOW and THEN are always joined. ROUND has monsters only AFTER, so nothing shows; in MAP30 monsters at NOW,
+  THEN or BEFORE would get no stand-ins and no corpses at another time. To be decided with the level: the bus's
+  doorways left out of that count, or no monsters but AFTER's.
+- **A home frame at THEN and BEFORE names no door** when it refuses ("This frame takes one door / and no other."):
+  the door's far side has another line id there. NOW it says "the RED door". To mend with the level.
+- **A door hung home has an old self AFTER** that opens onto its own room: harmless, and a rusted door standing in
+  each quiet room AFTER.
+- **A change of `solve.py` proves every map again, and that build may not fit 3 GB**: the first full build died
+  (exit 137) about MAP17 and passed with `BUILD_MEM=5g`; with the proofs kept it fits. The packed build puts the
+  new proofs into main; a worktree open before this merge proves everything again after it merges main.
+- Not tested: saving, the automap, a monster following him back into a room, other difficulties.
+
+## The flood's lab, as built and measured (map FLOOD, task `flood-lab` joined into `round-lab`, 2026-12-12; Claude on Fable with a worker on Opus; not played by Vadim)
+
+`MAP=FLOOD ./run.sh`. `tools/map_flood.py`, `src/zscript/flood.zs` (`AjarFlood`), `floodtest.zs` (modes 1 to 9,
+`tools/smoke_FLOOD_n.cfg`). MAP01's cell, hall and vault at MAP01's place, by MAP01's code
+(`map_hinges1.borrowed()` takes `vault=`, `company=`, `doors=`; MAP01's, the title's and LOOP's bytes the same).
+RED hangs in the cell's frame, GREEN (rusted: USE says "Rusted to its frame.") in the hall's frame 102, open onto
+the vault. He starts in the hall with a shotgun, a chaingun and ammunition on the floor; a lever starts the flood.
+No editor number, door kind, picture or word is new.
+
+**The source.** Every `period` tics, while fewer than `cap` of the flood are alive, one monster appears on one of
+eight spots on the vault's floor in Doom's spawn fire; corpses go after ten seconds. Mixes: imps only; light
+(zombieman, shotgun guy, imp, demon); full (those and chaingunner, spectre, lost soul, cacodemon, hell knight,
+revenant: all that fit a door). Set through the CVar `ajar_flood` ("period=35,cap=30,mix=1,lead=1,seed=1").
+
+**How it is led.** A monster of the flood that does not see him is given the next door on the way to him (vault,
+GREEN, hall, RED, cell) by filling in the fields the game's own `AjarSense` already has; the steering, the crossing
+and the giving up are the game's. No other monster is touched.
+
+**Measured** (each row several runs; the machine was loaded by other builds):
+
+| | |
+|---|---|
+| Into the hall through GREEN | about 30 a minute (28 to 33), whatever the rate of spawning: faster only fills the vault. As the game is, unled, the same: he is seen through GREEN from the hall's middle |
+| Into the cell through RED, he in its far corner | 20 to 29 a minute from the eleventh second; up to 14 queue at the mouth |
+| Into the cell, he at the frame | 2 to 6 a minute: the first ones through fight him in the mouth |
+| Shots through a door | **none**: no missile and no hitscan from the hall reached him in the cell in any run. Monsters do not see or aim through these doors |
+| In the hall with arms, light mix | dead at 69 to 81 seconds, every time with no ammunition left; 85 of 100 of his shots go through GREEN into the vault, at monsters that cannot shoot back |
+| In the hall with arms, full mix | dead at 10 to 38 seconds at every rate tried |
+| In the cell with arms, full mix | dead at 15 to 38 seconds |
+| Crossing 600 of hall to RED, light mix, at 45 to 62 seconds | 1.4 seconds, no damage on the way (the hall was nearly empty: he had been shooting into the vault) |
+| RED taken down from inside | with him in the cell: 1 to 3 monsters if he stood by the frame, 2 to 7 if he came from the corner, more the later. Nothing came after, nothing was left in a wall, no harm from the hall |
+| A tic | 0.2 to 2.9 ms on average with up to 271 actors; over 28 ms in at most 4 tics of 3,150 |
+
+**What it means for MAP30** (Claude's reading; his to judge when the level is built):
+1. **A flood through two doors exists**, at about 30 monsters a minute, with a few lines of leading on the game's
+   own machinery. The engine carries it.
+2. **"What fits a door comes through RED, and its shots before it" (the plan's line on the flood) is half wrong**:
+   no shots come through. The cell is taken by those who walk in, one at a time. This is kinder to the end as he
+   told it: the cell is a place where he is pressed, not shot, and RED off the frame leaves a small fight (1 to 7)
+   inside, with the rescue under it.
+3. **The door works for him and not for them**: he shoots into the vault through GREEN and nothing shoots back.
+   With the light mix the flood kills him only when his ammunition is gone. So the flood must not be a fight he
+   can stand in: little ammunition in the hall, and the mix growing (light for the first half minute, full after),
+   so that the hall is crossed in the first half minute and cannot be held after it. Not tried: the growing mix,
+   less ammunition, a crossing through a full hall, a player who dodges.
+4. **The cell cannot be held**, as the plan wants: 15 to 38 seconds against the full mix.
+5. **GREEN's width sets the flood's size**, not the spawner: 30 a minute through one door. A bigger flood needs a
+   second line out of the vault, not a faster source.
 
 ## MAP22: the town THEN behind the square's gate (built 2026-12-11)
 

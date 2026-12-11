@@ -44,6 +44,12 @@
 // taken); a stranger (a monster at the start that is no tenant: MAP25's Entryway's) to limbo and back on its start
 // spot once it is free. A monster with no home known (come later, not adopted) is left alone, and a leaf waits for it.
 // A monster walking NOW through a fire door the player opened by USE is Doom's business: the law is about THEN.
+// The leak AFTER (the four-times lab ROUND, 2026-12-11; tools/map_round.py): a map may build its regions AFTER instead
+// (their things and sectors in the copy AFTER: ajarthen.Times.region(when=AFTER)). The leak then works out AFTER what it
+// works out NOW elsewhere: a frame belongs to it at its region's own time (RegionTime), and an old door standing open in
+// a frame of a region (then.zs AfterOpen: an old self AFTER) joins that region to the region of the far side it opens
+// onto at that time. The region's sectors AFTER are put at their setting at once, a ceiling waiting while anyone stands
+// under it (then.zs SetCause, MoveCause). Every other map's regions are NOW, and are as before.
 // AFTER (the after lab, 2026-12-02; then.zs T_AFTER): a fire door's leaf AFTER carries user_fire as NOW's and is moved
 // here as NOW's (a Doom door while shut THEN, standing open while open THEN); it joins no regions (AFTER has none), and
 // coming down it waits for whoever stands in it, a monster too: AFTER nothing is sent home (leafAfter, Occupied).
@@ -286,7 +292,7 @@ class AjarLeakHandler : EventHandler
 		while (f = AjarFrame(fi.Next()))
 		{
 			int n = RegionOf(level.PointInSector(f.pos.xy));
-			if (n > 0 && (!when || when.TimeOf(f.pos.xy) == AjarThen.T_NOW)) { frames.Push(f); frameRegion.Push(n); }
+			if (n > 0 && (!when || when.TimeOf(f.pos.xy) == RegionTime(n))) { frames.Push(f); frameRegion.Push(n); }
 		}
 		let ai = level.CreateActorIterator(DOOMS);
 		Actor a;
@@ -325,6 +331,9 @@ class AjarLeakHandler : EventHandler
 				CountRegions(), sources, fdCause.Size(), frames.Size(), lsSec.Size(), lpLine.Size(), tenants.Size(), items.Size(), leaf.Size(), decor.Size(), taken, strangers.Size());
 	}
 	int CountRegions() { int k = 0; for (int i = 0; i < region.Size(); i++) if (region[i]) k++; return k; }
+	// The time region n is at: where its thing stands (NOW on every map but the four-times lab ROUND, whose regions are
+	// AFTER: ajarthen.Times.region(when=AFTER)). A frame belongs to the leak at its region's own time.
+	int RegionTime(int n) { return when && n > 0 && n < region.Size() && region[n] ? when.TimeOf(region[n].pos.xy) : AjarThen.T_NOW; }
 	static bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0; }
 
 	// A fire door's leaf NOW (user_fire: its cause's tid): an edge between the regions either side.

@@ -149,3 +149,5 @@ version "4.10"
 #include "zscript/boothtest.zs"
 #include "zscript/loop.zs"                // the loop lab (map LOOP): MAP30's end, the cell twice, the capsule, the mouth onto brick
 #include "zscript/looptest.zs"
+#include "zscript/roundtest.zs"          // the four-times lab (map ROUND): its tests (the rules are then.zs AfterOpen, leak.zs RegionTime)
+#include "zscript/flood.zs"               // the flood's lab (map FLOOD): a flood of Doom's monsters from MAP01's vault through GREEN and RED (it includes floodtest.zs)
