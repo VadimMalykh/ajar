@@ -18,7 +18,8 @@
 //    included); args[3] the tid of what its act activates (0: no act), args[4] the second of the act. Its angle
 //    is the way the one who mans it faces.
 //  * AjarCrewWay thing (20442): a shutter (shut.zs, ajartime.shutter's args), the room's way on, open by the
-//    posts (below); it points (its angle) to the side that leads out of the room, as AjarCreditWay.
+//    posts and shut behind him once the room is over (below); it points (its angle) to the side that leads out of
+//    the room, as AjarCreditWay.
 //  * AjarCrewStart thing (20452): a START lever of a manned room (MAP34's rig: PLAN.md, "MAP34: the rig's minute
 //    waits for START"): args[0] the fight; its tid is its lever line's (Thing_Activate, special 130, repeatable).
 //    The line's middle picture is the lever up, and the picture of the same name with N after it is the lever
@@ -46,9 +47,16 @@
 //    own (an earlier self does again what it did). It stays held while at every tic some real self stands on
 //    it; the first tic none does it is LEFT for the rest of the go (said once, with the moment), and no figure
 //    comes. Held to its last tic, it is PAID in this go.
-//  * THE WAY ON is open in a go once every post of the room is paid in it (so every post's time is past); once
-//    the room is over, left by it, it stays open. Come up to while shut it says why, once each time: how many
-//    posts are "still held by somebody you have still to be" (held by figures), else how many were left.
+//  * THE WAY ON is open in a go once every post of the room is paid in it (so every post's time is past). Come up
+//    to while shut it says why, once each time: how many posts are "still held by somebody you have still to be"
+//    (held by figures), else how many were left. Once the room is over, left by it, the way on shuts behind him
+//    and stays shut (Vadim, 2026-12-11; PLAN.md, "MAP34: the rig's way on shuts behind him"): it stays open while
+//    he is in its mouth, and from the first tic his body is wholly out of its opening and 8 or more past its far
+//    face, on the side it points to (AjarCrewWay.BEYOND), it comes down (in 12 tics, as any shutter) and nothing
+//    lets it go: one who runs back into its way while it comes down is put out on its far side, the side it points
+//    to (AjarShutter.Clear), so he is never back in the room once it is over. Down, it is shut for good, whatever
+//    the room's rules. Shut behind him it says nothing. (AjarCrewWay's fields `behind` and `sealed`, kept with the
+//    game.)
 //  * THE PLATE THAT FORGETS forgets the goes as everywhere and puts the player back where the room was first
 //    come into (as in a room with a credit gate, pdox.zs), the box's door open again, go 1 of the limit.
 //  * THE MINUTE WAITS FOR START (a room with an AjarCrewStart only; Vadim, 2026-12-10: "give me time to understand
@@ -129,13 +137,46 @@ class AjarCrewFigure : AjarGhost
 	States { Spawn: PLAY A -1; Stop; }
 }
 
-// The way on of a manned room: open by the posts (the header).
+// The way on of a manned room: open by the posts; once the room is over it shuts behind him (the header).
 class AjarCrewWay : AjarShutter
 {
+	const BEYOND = 8;           // clear of it: his body wholly out of its opening and this far past its far face
+	bool behind;                // the room is over and he has been clear of it on its far side: it shuts behind him
+	                            // (never let go: one in its way as it comes down is put out on its far side, Clear())
+	bool sealed;                // it came down with him on its far side: shut for good
+
 	override bool Wants()
 	{
+		if (sealed) return false;
 		let th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
 		return th && th.CrewWayOpen(args[0]);
+	}
+
+	override void Tick()
+	{
+		Latch();
+		Super.Tick();
+	}
+
+	// how far the player's body is past its far face, on the side it points to (< 0: in its opening or on the
+	// room's side)
+	double Past(Actor mo)
+	{
+		double along, across;
+		[along, across] = Rel(mo.pos.xy);
+		return along - HalfThick() - mo.radius;
+	}
+
+	void Latch()
+	{
+		if (sealed) return;
+		let th = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+		let mo = players[consoleplayer].mo;
+		if (!th || !mo) return;
+		Know();
+		if (behind) { if (IsShut()) sealed = true; return; }    // down (Clear() keeps him on its far side): for good
+		if (th.CrewOver(args[0]) && Past(mo) >= BEYOND) behind = true;      // clear of it: it shuts behind him, and
+		                                                        // nothing lets it go (Vadim, 2026-12-11)
 	}
 }
 
@@ -719,7 +760,7 @@ extend class AjarTimeHandler
 		let it = ThinkerIterator.Create("AjarCrewWay");
 		AjarCrewWay w;
 		while (w = AjarCrewWay(it.Next())) if (w.args[0] == r.args[2]) break;
-		if (!w) return;
+		if (!w || w.behind || w.sealed) return;     // shut behind him once the room is over: nothing is said
 		if (!w.Before(mo, CREDIT_APPROACH)) { crewWaySaid = false; return; }
 		if (crewWaySaid || CrewWayOpen(r.args[2])) return;
 		crewWaySaid = true;
@@ -749,11 +790,39 @@ extend class AjarTimeHandler
 			let r = crewRooms[j];
 			if (!r || r.args[2] != tag) continue;
 			int k = r.args[0];
-			if (won.Find(k) < won.Size()) return true;          // the room is over: left by it
+			if (won.Find(k) < won.Size())       // the room is over, left by it: open until it has shut behind him, then
+			{                                   // shut for good (AjarCrewWay.Latch)
+				let w = CrewWayOf(tag);
+				return !w || !(w.behind || w.sealed);
+			}
 			if (!goes || fight != k || phase != LIVE || paradox || !takes.Size()) return false;
 			for (int i = 0; i < crewPosts.Size(); i++)
 				if (crewPosts[i] && crewPosts[i].args[0] == k && crewPosts[i].state != CREW_PAID) return false;
 			return true;
+		}
+		return false;
+	}
+
+	// the way on with sector tag `tag`
+	AjarCrewWay CrewWayOf(int tag)
+	{
+		let it = ThinkerIterator.Create("AjarCrewWay");
+		AjarCrewWay w;
+		while (w = AjarCrewWay(it.Next())) if (w.args[0] == tag) return w;
+		return null;
+	}
+
+	// is the manned room whose way on has sector tag `tag` over (left: in `won`, and not on again)?
+	bool CrewOver(int tag)
+	{
+		if (!tag) return false;
+		CrewKnow();
+		for (int j = 0; j < crewRooms.Size(); j++)
+		{
+			let r = crewRooms[j];
+			if (!r || r.args[2] != tag) continue;
+			int k = r.args[0];
+			return won.Find(k) < won.Size() && !(goes && fight == k);
 		}
 		return false;
 	}
