@@ -254,7 +254,7 @@ class Map29Town : EventHandler
 		AjarAmbush a;
 		while (a = AjarAmbush(it.Next()))
 		{
-			if (a.args[0] != TURN || a.args[2] != 0) continue;
+			if (a.args[0] != TURN || a.args[2] != 0 || a.args[4] != 0) continue;      // (door 4's first wave, not the town's companies)
 			class<Actor> cls = AjarHandler.AmbushClass(a.args[1]);
 			if (!cls) continue;
 			let f = Map29Figure(Actor.Spawn("Map29Figure", (a.pos.xy, a.floorz)));

@@ -408,26 +408,31 @@ class Map29Test : EventHandler
 		int n = 0;
 		let it = ThinkerIterator.Create("AjarAmbush");
 		AjarAmbush a;
-		while (a = AjarAmbush(it.Next())) if (a.args[0] == cause && (after < 0 || a.args[2] == after)) n++;
+		while (a = AjarAmbush(it.Next())) if (a.args[0] == cause && (after < 0 || a.args[2] == after) && !TownCompany(a)) n++;
 		return n;
 	}
+	// the day's companies of the third version's new places (the turn's cause, their place in args[4]: map29town.zs,
+	// mode 48 of map29towntest.zs) are not door 4's company
+	static bool TownCompany(AjarAmbush a) { return a.args[0] == 69 && a.args[4] != 0; }
+	// the picture house's audience comes at the turn, unseen, into its seats (Map29Town.SEATED): not door 4's either
+	static bool InThePictureHouse(Actor a) { return a.pos.x >= 1104 && a.pos.x <= 2048 && a.pos.y >= -3584 && a.pos.y <= -3104; }
 	int WaitingIn(int cause, double x1, double y1, double x2, double y2)
 	{
 		int n = 0;
 		let it = ThinkerIterator.Create("AjarAmbush");
 		AjarAmbush a;
 		while (a = AjarAmbush(it.Next()))
-			if (a.args[0] == cause && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
+			if (a.args[0] == cause && !TownCompany(a) && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
 		return n;
 	}
 	int WaitingNear(int cause, Vector2 p) { return WaitingIn(cause, p.x - 2, p.y - 2, p.x + 2, p.y + 2); }
-	// every monster in the level, alive or dead (none is placed: each came as an ambusher)
+	// every monster in the level, alive or dead (none is placed: each came as an ambusher), but the picture house's audience
 	int Monsters()
 	{
 		int n = 0;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster) n++;
+		while (a = Actor(it.Next())) if (a.bIsMonster && !InThePictureHouse(a)) n++;
 		return n;
 	}
 	// (THEN: NOW's square has its own lamps, lit for good)
@@ -956,7 +961,7 @@ class Map29Test : EventHandler
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
-			if (!a.bIsMonster) continue;
+			if (!a.bIsMonster || InThePictureHouse(a)) continue;      // (the audience is not door 4's company)
 			int k = tm.Find(a);
 			if (k == tm.Size())
 			{

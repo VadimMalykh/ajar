@@ -504,7 +504,7 @@ class Map29TownTest : EventHandler
 			int n = 0;
 			let it = ThinkerIterator.Create("AjarAmbush");
 			AjarAmbush a;
-			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[2] == 0) n++;
+			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[2] == 0 && a.args[4] == 0) n++;
 			waveN = n;
 			int seen = 0;
 			for (int i = 0; i < t.figures.Size(); i++)
@@ -533,7 +533,7 @@ class Map29TownTest : EventHandler
 			int waiting = 0;
 			let it = ThinkerIterator.Create("AjarAmbush");
 			AjarAmbush a;
-			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[2] == 0) waiting++;
+			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[2] == 0 && a.args[4] == 0) waiting++;
 			// (under the tests each monster an ambusher makes is logged and taken away: ajar.zs AmbushTick)
 			Check("figuresGoneAtTheTurn", left == 0 && waiting == 0 && level.total_monsters == monstersBefore, String.Format("%d figures left, %d of the first wave's ambushers waiting; monsters counted %d, were %d", left, waiting, level.total_monsters, monstersBefore));
 			Next();
@@ -629,7 +629,7 @@ class Map29TownTest : EventHandler
 			Pose(mo, 1496, -1900, 90);
 			Next();
 		}
-		if (S() && Age() >= 60)
+		if (S() && Age() >= 120)      // (the second of a pair waits while the first walks out of its place)
 		{
 			CountHeld();
 			string left = "";
@@ -702,7 +702,7 @@ class Map29TownTest : EventHandler
 		V(1496, -1620, 270);           // 43 ... the handcart, the bracket lamp far off
 		V(3072, -3296, 270, 12);       // 44 the market: the scales stall, a bare stall
 		V(2780, -3290, 270, 16);       // 45 ... bare stalls, the empty crates under them
-		V(2000, -3490, 270, 8);        // 46 the fire point in the foyer (by day its glass broken)
+		V(2000, -3420, 270, 2);        // 46 the fire point in the foyer (by day its glass broken)
 		V(2560, -3170, 90, 4);         // 47 the market's first-aid post (by day its shutter up, the medikits)
 	}
 	void Pictures(Actor mo, bool day)
