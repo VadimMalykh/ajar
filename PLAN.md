@@ -56745,9 +56745,16 @@ the music by place read. The build asserts each of those, and MODE 13 reads them
   - The cistern from the mouth, the pump set and the piers with their depth marks are the eve's.
   - The find shows from the nook's foot.
 - **Badly.**
-  - The stair is dim against the pump house (192 against 180, but the black lower tiles make it read darker).
-  - The last riser, id's line 117 seen from the walk, shows the cream part of PU where the walls beside it show the
-    black. That is the piece's own line, left undressed as the brief asks.
+  - The stair is dim against the pump house (192 against 180, but the black lower tiles make it read darker). Left as
+    it is, on the coordinator's word.
+- **Mended** (the coordinator, after view 09): the riser at the mouth, id's line 117 seen from the walk, showed PU's
+  cream band, a white strip between black walls, the first thing he sees when he turns back. Its lower face exists
+  only because of our seam, so `level20` lays it: line 117 lower-unpegged (its front offsety, 64, is already the
+  walk's walls'), so it shows the rows of the walls beside it at its height, the black tiles. The build asserts the
+  front side is still laid as the walk's walls. The stair's own risers were already laid that way; no other lower face
+  on the way showed the band. The classic MAP20 differs from the one tested before by that one flag alone. Checked on
+  the tools with main merged in (a1fbd27): the classic-only build of MAP20 with every assert, then with the classic
+  package MODE 13 24 checks, 0 failed, and MODE 1 114, 0; views 09 and 10 taken again.
 
 ### Not tested
 

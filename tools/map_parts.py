@@ -1161,8 +1161,18 @@ def level20(wadf, xl):
     assert not H.LOOK_PROBLEMS, ("the look's hook", H.LOOK_PROBLEMS)
     # --- the part, and the find in id's nook
     piece = part(wadf, xl, "CISTERN", dx, dy, number=1)
-    mouth_floor = piece.sectors[piece.side_sector(PARTS["CISTERN"]["mouth"][0], 0)]["heightfloor"]
+    mline = PARTS["CISTERN"]["mouth"][0]
+    walk = piece.sectors[piece.side_sector(mline, 0)]
+    mouth_floor = walk["heightfloor"]
     assert 0 < chain[-1] - mouth_floor <= 24, ("id's step down from the last step onto the walk", chain[-1], mouth_floor)
+    # the riser at the mouth (id's 117 seen from the walk: its lower face, there only because of our seam) laid as the
+    # stair's risers and the walk's walls: lower-unpegged, so that it shows the rows of the walls beside it at its
+    # height (the look's foot, the black tiles), not PU's cream band from its top
+    l117 = piece.lines[mline]
+    front = piece.sides[l117["sidefront"]]
+    assert front.get("texturebottom") == T("PU") and front.get("offsety", 0) == (mouth_floor + hgt - walk["heightceiling"]) % hgt, \
+        ("the mouth's front side is no longer laid as the walk's walls", front, walk)
+    l117["dontpegbottom"] = True
     found = []
     for kind, x, y in FINDS20:
         s = piece.sector_at((x + dx, y + dy))
