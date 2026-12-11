@@ -56363,7 +56363,11 @@ were looked at by the worker: the yard's edge reads as the terrace's wall, the c
 no flicker or seam, and the AFTER terrace is under AFTER's sky.
 
 **The session's review (Claude on Fable, 2026-12-11).** The diff and the 16 views were read; main (401d092 and on)
-was merged in and the last round run on the packed package (its results in the merge's message). Line 242's special
+was merged in (to 70dc42e, in the task's turn) and the last round run on the packed package (aad7a39): mapcheck 10,
+thingcheck 4, itemcheck 0; `puzzle25.py` prints what main's prints; against main's packages the classic one differs in
+`maps/MAP25.wad` alone (9 of 10 entries the same) and the plain one in `zscript/map25.zs` alone; MODE=21 52 checks, none
+failed, twice; every other MAP25 mode (0 to 20, 22, 30, 40) with its checks as the worker counted them, none failed, no
+script error. Line 242's special
 going was the worker's addition and is right: its door is left out. mapcheck's six new lines and thingcheck's four are
 id's own places and things and stay; whoever reads those checks for MAP25 later: 10 and 4 are the level's numbers
 now, not 4 and 0.
