@@ -36,10 +36,15 @@ cellar and the pit; `exit` is the goal: BLUE's old self NOW in the brass frame
             test room freely
   nightN    the night room NOW (ajarmap.way_home, one clean room since
             2026-12-05; until then a grille parted it into nightW and
-            nightE): BLUE's far side in its west end (an outfall: a grate
-            before it), the brass frame 106, BLUE's alone, in its east end.
+            nightE): BLUE's far side in its west end behind a pane of glass
+            (since 2026-12-11), the brass frame 106 in its east end: plain
+            brass, any door, since 2026-12-11 (BLUE's alone until then).
             With BLUE's old self in 106 the room opens onto itself and
             walking into either end is `exit`
+  paneN     BLUE's far side NOW (since 2026-12-11): its recess in the night
+            room's west mouth, behind the pane (an outfall: a grate before
+            the pane). A look into the room and no way: back only through
+            BLUE (tools/frame_survey.py's variant C)
   strongN   the strongroom NOW: frame 104 and no other way in; key 1
   galleryN  the gallery NOW, across the hoist's landing (there while the
             hoist was left up BEFORE); down is a drop into the shaft. A secret
@@ -123,8 +128,12 @@ PUZZLE24 = dict(
     doors={CLOCKED: dict(clock=True, lean="hallN"),
            TENYEAR: dict(clock=True, span=1, frame=122),
            GREEN: dict(home="hallN", home_then="storeT", home_before="cellarB", frame=A_NOW),
-           BLUE: dict(home="nightN", home_then="nstoreT", home_before="pitB", lean="vestN")},
-    only={HOME: BLUE, HOME_THEN: BLUE, HOME_BEFORE: BLUE,         # the home spot's frames take BLUE only
+           BLUE: dict(home="paneN", home_then="nstoreT", home_before="pitB", lean="vestN")},
+    # the home spot's frames: 106 NOW takes any door since 2026-12-11 (an `only` of its own with every door, or its
+    # twin's would hold for it), 126 THEN and 146 BEFORE take BLUE only. The game lets the clocked door into 106 and
+    # then fills 126 with its leaf, which the solver's twin rule refuses (126's `only`); no state reaches it (nobody
+    # carries a door into the night room NOW: the hatch takes empty hands, BLUE's far side is behind the pane)
+    only={HOME: (BLUE, GREEN, CLOCKED, TENYEAR), HOME_THEN: BLUE, HOME_BEFORE: BLUE,
           # frame A (2026-12-04): 121 and 141 refuse the ten-year door (hung in 121 it joined room A THEN to the plot
           # BEFORE, past the gate); 101 and 121 take the colour doors and the clocked door, 141 the colour doors
           A_NOW: (GREEN, BLUE, CLOCKED), A_NOW + THEN_ID: (GREEN, BLUE, CLOCKED), A_FRAME: (GREEN, BLUE)},
