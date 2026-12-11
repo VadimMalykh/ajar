@@ -55174,3 +55174,19 @@ close it reads as a printed bill in a case. **A mistake mended before the merge:
 the texture's size in the map (64 by 104) where textures.txt wants the patch's own pixels (128 by 208, scaled 2, as
 AJ28DKP's): it showed the patch's top left quarter four times; seen in MODE 12's views, mended at 6e45b94, built and run
 again.
+
+**The two tasks joined; the last round (2026-12-11, the session, Claude on Fable).** `notes1211-pictures` was joined
+into `cause-sounds` (`wt.sh join`), main merged (MAP11's booth, MAP34's grace after START, MAP29's second play), and
+the package packed at 3c01221. Two changes of the session's own went in before it: then.zs calls `Hear` only on a tic
+when a sector of the cause moved (it looked at every sector for each of the cause's times, every tic), and MAP07's
+gallery side got its own name (above). The round on the packed package, one run each, GZDoom headless with `-nosound`:
+MAP22 MODE 1 106 checks, 0 failed; 2 14, 0; 8 34, 0 (7 cause sounds); 9 34, 0 (20); 11 24, 0 (8); 12 1, 0; 40 10, 0;
+13 the four handle views; MAP28 MODE 3 138, 0; 7 100, 0; 9 64, 0; 10 126, 0; 12 the views; MAP25 MODE 8 28, 0 (no cause
+sound: the fire doors' own stand); MAP21 MODE 4 22, 0; MAP23 MODE 2 50, 0; MAP24 MODE 2 144, 0 (17 cause sounds, as the
+worker's run); MAP34 MODE 5 (2); THEN MODE 3 17, 0 (6) and 4 15, 0; NIGHT MODE 2 12, 0 and 4 21, 0; MAP27 MODE 9 the
+views (one cause sound: the gate, cause 950, opening THEN); MAP26 MODE 1 89, 0 and 2 91, 0; END MODE 2 27, 0; MAP07
+MODE 1 walked to its exit with every step 1. No script error or warning in any log. As sets of `AJARTEST name=value`
+lines each run equals its worker's run, but for lines printed by the next map's test after a level's exit (MAP22
+MODE 1, MAP28 MODE 3) and one position line (MAP28 MODE 9). MAP07's library was looked at before and after from
+(-500, 600) facing the gallery: before, six lever boxes in a row along the gallery's face; after, bookshelves over
+cupboards. Nothing was played or heard by hand: the sounds are counted events, the engine ran without sound.
