@@ -399,7 +399,8 @@ over(St, (NX + 320, NY + 96), (NX + 320, NY + 160), "AJXW2")
 FITTERS = (320, 944, 512, 992)          # THEN: the fitters' bench along the north wall, east of the clocked door
 PLATE4 = ((192, 992), (320, 992))       # ... the fitters' tag over the clocked door: FOUND IN THE YARD. NOT OURS.
 STAND22 = ((192, 972), (320, 972))      # THEN: the door rest under the tag (dress28.rest; MAP28's rests' body, as wide as
-                                        # the tag and the wing's), its rail's line; 18 deep, 2 of floor behind it
+                                        # the tag and the wing's), its rail's line; the rail 5 behind it (the
+                                        # test's walk stands at (200, 960)), 18 deep, 2 of floor behind it
 STAND22_TAGS = (2296, 2297)             # ... its 3D floors, the rail's and the stretchers'
 STAND22_CONTROLS = None                 # ... their control sectors (set below: east of everything)
 CACHE = (-496, 992, -400, 1056)         # NOW: the cache in the far corner (MAP10's key 2), a secret
@@ -422,7 +423,7 @@ for c in t.copies:
         for i in range(len(m.sectors) - 1, first - 1, -1):
             if m.sectors[i].get("d_hole"):
                 del m.sectors[i], m.polys[i]
-        dress28.rest(S, *STAND22, 18, D, STAND22_TAGS, back=992 - STAND22[0][1] - 18, light=DAY,
+        dress28.rest(S, *STAND22, 18, D, STAND22_TAGS, back=992 - STAND22[0][1] - 18, front=5, light=DAY,
                      ftex="AJQOC" if ten.LOOK else "AJSTEEL", **OPEN)
     # the gate: out to the lane behind the bus, a step down, and never in. NOW its sill is 8 higher, 56 over the
     # lane: with bones as steps (kennel.zs), a big one killed THEN in the lane is a step 24 high NOW, and 48 from

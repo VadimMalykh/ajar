@@ -61,31 +61,33 @@ REST_LEG = 60                   # the legs, solid from the floor to the rail's t
 LEG_SIDE, RAIL_FACE, STRETCHER_FACE, WOOD_END = "AJ28ALG", "AJ28ART", "AJ28ARS", "AJ28ARF"
 
 
-def rest_features(a, b, depth, floor, tags):
+def rest_features(a, b, depth, floor, tags, front=2):
     """The rest's body behind the rail line a-b (along x, the body to its north, +y), `depth` deep (to the wall behind):
     features for ajarmap.fitted / shaped in the same coordinates. `tags` (rail, stretcher): the sector tags of its 3D
     floors (rest_controls). The front legs under the rail's ends, the back legs against the wall; between the trestles
-    behind the rail the floor as it was (shut in by the rail and the heads)."""
+    behind the rail the floor as it was (shut in by the rail and the heads). `front`: the open strip before the rail
+    (2: the door leaning on the rail is where it leaned on the card; MAP22's 5, where a test stands close)."""
     (x1, y0), (x2, yb) = a, b
-    assert y0 == yb and x2 - x1 >= 64 and depth >= 18, (a, b, depth)
+    assert y0 == yb and x2 - x1 >= 64 and depth >= front + 13, (a, b, depth)
     rail, stretch = tags
     D = depth
     leg = dict(floor=floor + REST_LEG, side=LEG_SIDE, ftex=WOOD_END, id=0, raw={})
-    feats = [((x1, y0 + 2, x2, y0 + 8), dict(id=rail))]                          # the rail, on the front legs
+    f, r = front, min(6, D - front - 8)                                        # the rail's front, its depth
+    feats = [((x1, y0 + f, x2, y0 + f + r), dict(id=rail))]                    # the rail, on the front legs
     for u1, u2 in ((x1 + 1, x1 + 7), (x2 - 7, x2 - 1)):                         # each trestle: its head and stretcher
-        feats.append(((u1, y0 + 8, u2, y0 + D - 6), dict(id=rail, raw=dict(moreids=str(stretch)))))
-        for v1, v2 in ((2, 8), (D - 6, D)):                                     # ... its four legs
+        feats.append(((u1, y0 + f + r, u2, y0 + D - 6), dict(id=rail, raw=dict(moreids=str(stretch)))))
+        for v1, v2 in ((f, f + r), (D - 6, D)):                                 # ... its four legs
             feats.append(((u1, y0 + v1, u2, y0 + v2), leg))
     return feats
 
 
-def rest(c, a, b, depth, floor, tags, back=0, **room):
+def rest(c, a, b, depth, floor, tags, back=0, front=2, **room):
     """The rest laid in its notch (x a..b, y from the rail line `depth` deep, and `back` more behind the back legs: a
     strip of floor that keeps the wall behind in one piece, a picture on it whole) of copy c: the notch's room `room`
     (ajarmap.shaped, the notch its box) with the body's features."""
     import ajarmap
     box = (a[0], a[1], b[0], a[1] + depth + back)
-    ajarmap.shaped(c, box, rest_features(a, b, depth, floor, tags), floor=floor, **room)
+    ajarmap.shaped(c, box, rest_features(a, b, depth, floor, tags, front), floor=floor, **room)
 
 
 def rest_controls(m, at, tags, light, floor):
