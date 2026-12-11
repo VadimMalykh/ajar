@@ -35,7 +35,8 @@ pick-up. Coordinates are the level's own (x east, y north).
   the arcade   x 1560..2048, y -1600..-1472 (ARCADE: floor 8, the glass at 200, its light by day ARCADE_TAG): shop
                fronts either side (AJ29R1 a window with its blind down, AJ29R2 a door shut, AJ29R3 a pier), its mouth in
                the street's west front an arch (AJ29RA, a masked middle texture) under its name (AJ29RN); the same arch
-               at its west end onto the back lane. The fitters' board's place: the front just south of the mouth (BOARD_AT).
+               at its west end onto the back lane. (No fitters' board at its mouth: stage 2, the trail is the works
+               order's.)
   the back lane  (LANE: three stretches under the sky at 512, setts) L1 x 1432..1560, y -2976..-800 from the dock's
                gate (DOCK_GATE: through the dock's south wall under an arch, ceiling 160; the gate's two leaves folded
                back as bodies) south past the arcade's west end and behind the building site; L2 x 992..1560, y

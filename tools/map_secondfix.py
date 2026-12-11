@@ -123,7 +123,8 @@ sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992, NOW_SKY_TAG 2988 (NOW's squar
 the stands 301, 302, 303 (stage 2). PUZZLE: stage 2. The second version (2026-12-11): line ids SITE_FRAME 160 (its
 AjarFrame thing the same), 270 (the call office's stray place: ajarmap.STRAY_ID), 271 (the cold store's, the third version); sector tags TRESTLE_TAG 2982 (the
 trestle's 3D floor), CALL_DOOR_TAG 2983 (the call office's front door), WELL_GATE_TAG 2984 (the light well's bolted
-door). Secrets (special 1024, one sector each): the call office's CALL_SECRET, the light well's floor, NOW's kiosk.
+door). Secrets (special 1024, one sector each): the call office's CALL_SECRET, the light well's floor, NOW's kiosk,
+the market's cold store (map_secondfix_town.COLD_SECRET).
 
 NOW's square (Vadim's second play, 2026-12-10: "What's this? Draft?", of the painted night through door 4): MAP22's NOW
 square with the old bus standing free in it (its two faces, its ends, the ground past them and the strip behind it; the
