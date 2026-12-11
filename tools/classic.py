@@ -1385,6 +1385,9 @@ def levels(wadf, xl, only=None):
     if want("MAP13"):
         import map_parts                         # MAP13 with the trials hall, east of the optics hall (map_parts.level13;
         out["MAP13"] = map_parts.level13(wadf, xl)     # the plain package's MAP13 is tools/map_institute3.py as ever)
+    if want("MAP20"):
+        import map_parts                         # MAP20 with the cistern, north of the pump house (map_parts.level20;
+        out["MAP20"] = map_parts.level20(wadf, xl)     # the plain package's MAP20 is tools/map_highwater.py as ever)
     if os.environ.get("AJAR_LOOKTRY") == "1":
         import looktry                           # a try-out, not levels of the game (tools/looktry.py): other Doom II
         out.update(looktry.levels(wadf, xl, want))    # maps in the Institute's look; unset, nothing of it is built
