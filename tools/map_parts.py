@@ -26,6 +26,11 @@ the store north, the waiting hall at the corridor's east end. A find in four of 
 
 The early maps (WINGS, level13): MAP13 in the classic package is the plain MAP13 with a doorway in the optics hall's
 east wall, a corridor of ours and the trials hall (tools/classic.py levels(): MAP13; src/zscript/map13test.zs MODE 4).
+MAP11 (level11) is the plain MAP11 with a doorway in the lobby's east wall, a corridor of ours and the waiting hall with
+the museum's way, the level begun in the hall (levels(): MAP11; src/zscript/map11wing.zs MODE 12).
+
+id's other mouths of a part (where MAP27 has more of the house) show a way that is shut: MOUTHS, part()'s _shut, the
+pictures tools/gfx_parts.py.
 """
 import copy
 import math
@@ -100,6 +105,34 @@ FINDS = (
 )
 
 
+# id's other mouths (where MAP27 has more of the house beyond: trim() walls them up), shown shut (PLAN.md, "MAP11: the
+# waiting hall and the museum's way, as built"): each a picture of its own laid where the wall was, the room's wall
+# carried over it (tools/gfx_parts.py draws them, in the plain package: no wad there, so the table is written out and
+# part() asserts it against what it finds). w: the opening's width; wall: the room's wall (look27's laying); shift:
+# where in its 64 the wall stands at the line's start (_lay's offset); room: the room's height there; head: id's
+# opening's head over the room's floor (the lower ceiling of its two sides on the eve); shut: the height the doors or
+# the shutter are drawn to (doors: the leaf's 96 at most; a shutter: the head, 8 under the room's ceiling at most).
+# kind: shut double doors of the Institute for 112 to 128, a steel roller shutter, down, for wider ones.
+MOUTHS = {
+    ("WAITING", 60): dict(w=128, wall="CA", shift=32, room=144, head=120),     # the octagon's north (to id's 159)
+    ("WAITING", 546): dict(w=112, wall="CA", shift=40, room=144, head=128),    # its west, to the pump room
+    ("WAITING", 749): dict(w=128, wall="CA", shift=32, room=144, head=96),     # its south
+    ("WAITING", 594): dict(w=192, wall="LB", shift=0, room=128, head=128),     # the museum's lobby's west, to the lift
+    ("WAITING", 521): dict(w=240, wall="EX", shift=41, room=256, head=168),    # the cross hall's slanting mouth
+    ("GALLERY", 187): dict(w=256, wall="EX", shift=0, room=256, head=168),     # the gallery's west, to the round hall
+    ("GALLERY", 213): dict(w=128, wall="EX", shift=32, room=256, head=120),    # its north end, doorway 1's yard side
+    ("GALLERY", 818): dict(w=192, wall="CA", shift=0, room=240, head=72),      # the canteen's west
+    ("STORE", 280): dict(w=128, wall="AR", shift=0, room=72, head=68),         # alcove 31's east
+    ("STORE", 374): dict(w=128, wall="AR", shift=0, room=72, head=68),         # bay 33's east
+}
+for (_n, _l), _s in MOUTHS.items():
+    _s["kind"] = "doors" if 112 <= _s["w"] <= 128 else "shutter"
+    _s["shut"] = min(_s["head"], ajarmap.DOOR_H) if _s["kind"] == "doors" else min(_s["head"], _s["room"] - 8)
+    _s["name"] = f"AJPM{_n[0]}{_l}"
+    assert len(_s["name"]) <= 8, _s
+assert len({s["name"] for s in MOUTHS.values()}) == len(MOUTHS)
+
+
 def mouth(name, dx, dy):
     """The part's mouth as the own map draws its edge: (from, to), the trimmed wall's second end to its first, moved."""
     _, a, b = PARTS[name]["mouth"]
@@ -153,13 +186,20 @@ def sign_of(name, a, b, out, wall="CO"):
 WINGS = {
     # MAP13 "Sight Unseen": the trials hall, east of the optics hall (PLAN.md, "MAP13: the trials hall, as built")
     "MAP13": dict(part="TRIALS", at=(960, 384), door=((768, 384), (768, 480)), out=(1, 0), wall="LA", number=1),
+    # MAP11 "By Appointment": the waiting hall and the museum's way, east of the lobby (PLAN.md, "MAP11: the waiting
+    # hall and the museum's way, as built"). Its sign is named by the map's number (AJIQ311), not by its place in
+    # this table, so that wings added by tasks merged in another order number nothing differently; later wings do
+    # the same (AJIQ317, AJIQ320).
+    "MAP11": dict(part="WAITING", at=(2688, 1600), door=((1024, 416), (1024, 544)), out=(1, 0), wall="LB", number=1,
+                  sign=f"AJIQ{LOOK}11"),
 }
 for _w in WINGS.values():
     _a, _b = _w["door"]
     _n = abs(_a[0] - _b[0]) + abs(_a[1] - _b[1])
     assert len(WORDS[_w["part"]]) * 6 + 5 <= _n, (_w, _n)
     SIGNS.setdefault((LOOK, _w["wall"], WORDS[_w["part"]], _shift(_a, _b, _w["out"]), _n, ajarmap.DOOR_H),
-                     f"AJIQ{LOOK}{len(SIGNS):02d}")
+                     _w.get("sign") or f"AJIQ{LOOK}{len(SIGNS):02d}")
+assert len(set(SIGNS.values())) == len(SIGNS), SIGNS
 
 
 # === the eve, made once ============================================================================================
@@ -362,6 +402,36 @@ def walk(p):
     return g
 
 
+def _shut(p, name, house):
+    """Each closed mouth of part `name` (p.closed) shows a way that is shut: its picture (MOUTHS, gfx_parts.py) laid
+    where the room's wall was, from the line's start, its foot on the floor as the wall's. Asserts that the table is
+    what the part has: the mouths, their widths, walls, the wall's place in its 64, the room's height and id's
+    opening's head (from the eve's house, before the trim: the line's other side)."""
+    want = {k for k in MOUTHS if k[0] == name}
+    got = set()
+    for i, va, vb, s, tex in p.closed:
+        spec = MOUTHS.get((name, i))
+        assert spec, (name, "a closed mouth with no picture in MOUTHS", i, va, vb)
+        got.add((name, i))
+        sd = _own_side(p, i)
+        S = p.sectors[s]
+        hl = house.lines[i]
+        sides = [house.side_sector(i, k) for k in (0, 1) if ("sidefront", "sideback")[k] in hl]
+        others = [o for o in sides if o != s]
+        assert len(others) == 1, (name, i, "id's mouth has no room beyond it", sides)
+        O = house.sectors[others[0]]
+        head = min(S["heightceiling"], O["heightceiling"]) - S["heightfloor"]
+        have = dict(w=round(math.dist(va, vb)), wall=tex[3:5], shift=int(sd.get("offsetx", 0)),
+                    room=S["heightceiling"] - S["heightfloor"], head=head)
+        assert tex == T(have["wall"]) and all(spec[k] == v for k, v in have.items()), (name, i, spec, have)
+        sd["texturemiddle"] = spec["name"]
+        sd["offsetx"] = 0                    # (the picture's wall begins `shift` into its 64; a fraction stays on)
+        NOTES.append(f"{name}: id's mouth {i} ({spec['w']} wide, its head {head} over the floor) shut: "
+                     f"{'double doors' if spec['kind'] == 'doors' else 'a roller shutter'} {spec['shut']} high, "
+                     f"{spec['name']}")
+    assert got == want, (name, "MOUTHS lists mouths the part has not closed", sorted(want - got))
+
+
 def part(wadf, xl, name, dx, dy, number):
     """Part `name` (PARTS) of MAP27's eve as a classic Piece, MAP10's (x, y) at (x + dx, y + dy) (multiples of 64), its
     piece number `number` (user_piece); its mouth a seam (its own map must have the edge mouth(name, dx, dy)). Asserts
@@ -385,6 +455,7 @@ def part(wadf, xl, name, dx, dy, number):
             closed.append((i, (va[0] - p.dx, va[1] - p.dy), (vb[0] - p.dx, vb[1] - p.dy),
                            p.side_sector(i, 0), p.sides[l["sidefront"]]["texturemiddle"]))
     p.closed = closed
+    _shut(p, name, eve(wadf, xl))
     stripped = _strip(p, name)
     p.stripped = stripped
     # nothing of MAP27's left: no line special or id, no thing id, no sector tag; no frame, door or note
@@ -546,8 +617,9 @@ def level(wadf, xl):
     m = own_map()
     apart(pieces, m)
     for p in pieces:
-        NOTES.append(f"{p.part}: closed mouths (the room's own wall: the Institute has no shut door as wide as these): "
-                     + ("; ".join(f"line {i} {a}-{b} of sector {s}, {tex}" for i, a, b, s, tex in p.closed) or "none"))
+        NOTES.append(f"{p.part}: closed mouths (shut: MOUTHS' pictures on the room's wall, tools/gfx_parts.py): "
+                     + ("; ".join(f"line {i} {a}-{b} of sector {s}, {MOUTHS[(p.part, i)]['name']} on {tex}"
+                                  for i, a, b, s, tex in p.closed) or "none"))
     pieces[-1].notes += NOTES               # (classic.build prints each piece's notes)
     return pieces, m
 
@@ -721,23 +793,32 @@ class _Walls:
         return len(self.lines) - 1
 
 
-def dress13(things, x1, y1, x2, y2):
-    """The corridor's things (eve27's actors and pictures, placed here: not eve27.dress, which is MAP27's). Returns
-    what is in the way: (what, its reach out of the wall)."""
+def corridor_things(things, row, y1, notice, fire, end=None):
+    """A wing's corridor's things (eve27's actors and pictures, placed here: not eve27.dress, which is MAP27's), on
+    the corridor's south wall (y1, its front north, into the run): the notice board with the bench under it, their
+    middle at x `notice`; the fire point, its board's middle at x `fire`; and `end` (a, b, key): eve27's sign `key` on
+    the wall a-b (its front to the right of a to b), or none. eve27.BODIES is left as it was. Returns what is in the
+    way: (what, its reach out of the south wall). MAP13 (dress13) and MAP11 (level11)."""
     import eve27 as E
     d = E.Dress(_Walls(things))
-    d.row = "MAP13"
+    d.row = row
     kept = len(E.BODIES)
-    south = d.p.wall((NOTICE13 + 64, y1), (NOTICE13 - 64, y1))       # (westward: its front is north, into the run)
+    south = d.p.wall((notice + 64, y1), (notice - 64, y1))           # (westward: its front is north, into the run)
     d.wall("noticeboard", south, None, z=40, scale=70)               # as eve27.g1 (line 79)
     E.furn(d, "bench", south, None)
-    fire = d.p.wall((FIRE13 + 64, y1), (FIRE13 - 64, y1))
-    E.firepoint(d, fire, 64)                                         # (its board's middle at FIRE13)
-    end = d.p.wall((x2, y2), (x2, y1))                               # (southward: its front is west, down the run)
-    E.sign(d, END13, end, None)
+    fw = d.p.wall((fire + 64, y1), (fire - 64, y1))
+    E.firepoint(d, fw, 64)                                           # (its board's middle at `fire`)
+    if end:
+        E.sign(d, end[2], d.p.wall(end[0], end[1]), None)
     del E.BODIES[kept:]                                              # (MAP27's list: the notes of its own bodies)
     return [(f"{t['key'] or 'a block'} at ({t['x']:.0f}, {t['y']:.0f})", t["y"] + t["r"] - y1)
             for t in d.placed if t["kind"] == "solid"]
+
+
+def dress13(things, x1, y1, x2, y2):
+    """MAP13's corridor's things: corridor_things, and SAFETY FIRST on the end wall the run walks toward (x2, southward:
+    its front is west, down the run)."""
+    return corridor_things(things, "MAP13", y1, NOTICE13, FIRE13, ((x2, y2), (x2, y1), END13))
 
 
 def level13(wadf, xl):
@@ -808,6 +889,126 @@ def level13(wadf, xl):
     notes += [f"MAP13's wing: the doorway {a}-{b} ({hi - lo} wide, TRIALS HALL over it, shut to monsters); the corridor "
               f"x {x1}..{x2}, y {y1}..{y2}, then south at x {t1}..{t2} to the mouth at y {p[1]}; the trials hall at + "
               f"({dx}, {dy}); the find in closet 93 (id's blue card's place): {'; '.join(found)}"]
+    piece.notes += notes
+    return [piece], m
+
+
+# --- MAP11 "By Appointment" with the waiting hall and the museum's way ---------------------------------------------------
+# PLAN.md, "MAP11: the waiting hall and the museum's way, as built (2026-12-11)". The doorway: a plain opening (MAP11's,
+# ajarmap.opening: 16 deep, 96 high) in the lobby's east wall (x 1024), y 416..544, 128 wide, WAITING HALL over it, its
+# line shut to monsters: 64 of wall to frame 102's mouth (y 288..352; its stub x 1024..1088), 96 to the lobby's north
+# wall; nothing hangs on that wall, nothing stands by it. The corridor (MAP11's look: CO, FC, KC; 160 high, 160 wide)
+# runs straight east from the opening, x 1040..1408, y 400..560, to the hall's west doorway (id's doorway 3, the lab's
+# seam on line 698), a shut door of the Institute in its north wall, the eve's notice board with its bench and its fire
+# point on its south wall: MAP13's corridor's things, face and light rule. The part at + (2688, 1600): x 1408..4480, y -320..1344; its westernmost walls (the mouth,
+# x 1408, y 416..544, and the octagon's west bay, line 546, y 896..1088) stand 48 east of the canteen's east wall (x
+# 1360, y 672..1120); everything else of it east of x 1600 where MAP11 has the gallery's RED recess stub (x 1360..1424,
+# y 1184..1248). In the classic package the level begins in the octagon's east half, facing west.
+LOBBY11 = (0, 0, 1024, 640)
+FRAME102_11 = (288, 352)                 # frame 102's mouth in the lobby's east wall (its stub x 1024..1088 behind it)
+CORRIDOR11 = dict(box=(1040, 400, 1408, 560), ceil=160, light=180)      # light: between the rooms it joins (MAP13's
+                                        # rule), the lobby 200, the hall 160
+# what the corridor has, as MAP13's (one building): a shut door of the Institute in its north wall (its west end on the
+# 64s; the face AJIU300, MAP13's: FACES), one in the 368 of the run as MAP13 has two in its 784; on the south wall the
+# eve's notice board with the bench under it and, further on, the fire point (corridor_things, MAP13's dress13's); no
+# notice on an end wall: the run's ends are the opening and the hall's doorway 3
+SHUT11 = (1216,)
+NOTICE11, FIRE11 = 1136, 1312           # x of the notice board's and bench's middle, of the fire point's board
+START11 = (-288, -1120, 180)            # MAP10's: the octagon's east half on doorway 3's axis, 160 west of door 166's
+                                        # arch, facing west (the lit squares, their palms either side ahead)
+OLD_START11 = (512, 80, 90)             # the plain level's start, in the lobby
+FINDS11 = ((MEDIKIT, 1664, -1024), (BOX_OF_SHELLS, 1712, -1024))    # MAP10's: in closet 71, id's berserk's place
+for _x in SHUT11:
+    assert (LOOK, "CO", _x % 64, "", "") in FACES, "MAP11's corridor's shut doors are MAP13's face (AJIU300)"
+
+
+def level11(wadf, xl):
+    """MAP11 for the classic package: the plain level (tools/map_institute1.py, imported afresh: plain_level) and the
+    wing, the level's start moved into the waiting hall. tools/classic.py levels(): MAP11."""
+    import classic as C
+    w = WINGS["MAP11"]
+    I1 = plain_level(("map_institute1",))
+    assert I1.LOOK == LOOK, ("the wing is drawn in the Institute's look 3; MAP11 is built in", I1.LOOK)
+    notes = [same_as_plain("MAP11", I1.m), proof_kept("MAP11", I1.PUZZLE)]
+    m = copy.deepcopy(I1.m)
+    old = len(m.polys)
+    m.align |= gfx_institute.ALIGNED
+    # the doorway: in the lobby's east wall, clear of frame 102 and of the corner; nothing hung there, nothing by it
+    (a, b), out = w["door"], w["out"]
+    lo, hi = sorted((a[1], b[1]))
+    assert a[0] == b[0] == LOBBY11[2] and out == (1, 0), "the doorway is in the lobby's east wall"
+    assert hi - lo == 128 and lo - FRAME102_11[1] >= 32 and hi <= LOBBY11[3] - 64, ("the doorway's clearances", lo, hi)
+    hung = [k for k, v in m.lineprops.items() if v.get("mid") and all(p[0] == a[0] for p in k)
+            and max(p[1] for p in k) > lo - 32 and min(p[1] for p in k) < hi + 32]
+    near = [t for t in m.things if a[0] - 64 <= t["x"] <= a[0] + 16 and lo - 64 <= t["y"] <= hi + 64]
+    assert not hung and not near, ("something hangs or stands by the doorway", hung, near)
+    ajarmap.opening(m, a, b, out, 0)
+    c, d = (a[0] + out[0] * OPEN, a[1] + out[1] * OPEN), (b[0] + out[0] * OPEN, b[1] + out[1] * OPEN)
+    m.line(a, b, upper=T(w["wall"]), lower=T(w["wall"]), dontpegtop=True, dontpegbottom=True)
+    m.line(a, b, upper=sign_of(w["part"], a, b, out, w["wall"]), exact=True, blockmonsters=True)
+    lay = {"offsety": (WALL_H - CORRIDOR11["ceil"]) % WALL_H}           # (the walls' foot on the floor: level13's way)
+    m.line(c, d, upper=T("CO"), lower=T("CO"), dontpegtop=True, dontpegbottom=True, sideuser=lay)
+    # the corridor, straight east to the hall's west doorway
+    dx, dy = w["at"]
+    x1, y1, x2, y2 = CORRIDOR11["box"]
+    p, q = mouth(w["part"], dx, dy)                                    # (x2, 544) to (x2, 416): the lab's seam
+    assert x1 == c[0] and p == (x2, hi) and q == (x2, lo) and y2 - y1 == 160 and y1 == lo - 16 and y2 == hi + 16, (p, q)
+    assert y1 > FRAME102_11[1] and y2 <= 656, "the corridor in the free ground east of the lobby (frame 102's stub, the canteen)"
+    poly = [(x1, y1), (x1, y2), (x2, y2), p, q, (x2, y1)]
+    m.sector(poly, floor=0, ceil=CORRIDOR11["ceil"], light=CORRIDOR11["light"], wall=T("CO"), ftex=T("FC"), ctex=T("KC"))
+    for e, f in zip(poly, poly[1:] + poly[:1]):
+        if {e, f} != {c, d}:                            # (the opening's face has its own; the mouth's laid too)
+            m.line(e, f, sideuser=lay)
+    # the shut door in the north wall: MAP13's face (the wall over the leaf) on a piece of it, as level13
+    for sx in SHUT11:
+        assert x1 + 64 <= sx and sx + 64 <= x2 - 32 and sx % 64 == 0, ("a shut door on the run's north wall", sx)
+        m.cut((sx, y2), (sx + 64, y2))
+        m.line((sx, y2), (sx + 64, y2), mid=FACES[(LOOK, "CO", sx % 64, "", "")], sideuser=lay)
+    # the part, east of the lobby and the canteen
+    marks = len(NOTES)
+    piece = part(wadf, xl, w["part"], dx, dy, number=w["number"])
+    shut = NOTES[marks:]
+    assert not any(s.get("special") for s in piece.sectors if s is not None), "a sector special in the wing (a secret?)"
+    # the start: the plain level's, moved into the octagon (its only player start: no coop or deathmatch starts)
+    starts = [t for t in m.things if t["type"] in (1, 2, 3, 4, 11)]
+    assert len(starts) == 1 and (starts[0]["x"], starts[0]["y"], starts[0]["angle"]) == OLD_START11, starts
+    sx, sy, sa = START11
+    assert piece.sector_at((sx + dx, sy + dy)) == 158, ("the start in the octagon", piece.sector_at((sx + dx, sy + dy)))
+    octagon = [v for i, l in enumerate(piece.lines) if l is not None and 158 in (piece.side_sector(i, 0),
+                                                                                   piece.side_sector(i, 1))
+               for v in (piece.verts[l["v1"]], piece.verts[l["v2"]])]
+    assert sx + dx > (min(v[0] for v in octagon) + max(v[0] for v in octagon)) / 2 and sa == 180, "east half, facing west"
+    starts[0].update(x=sx + dx, y=sy + dy, angle=sa)
+    # the find, in closet 71 (id's berserk's place)
+    found = []
+    for kind, x, y in FINDS11:
+        s = piece.sector_at((x + dx, y + dy))
+        assert s == 71, ("the find in closet 71", x, y, s)
+        piece.add_thing(kind, x, y)
+        found.append(f"Doom's {kind} at ({x + dx}, {y + dy})")
+    # the corridor's things on its south wall (written with the piece: its things, in the map's coordinates), as MAP13's
+    things = len(piece.things)
+    reach = corridor_things(piece.things, "MAP11", y1, NOTICE11, FIRE11)
+    for what, r in reach:
+        assert (y2 - y1) - r >= 64, ("64 of free way past", what, r)
+    for t in piece.things[things:]:
+        assert x1 < t["x"] <= x2 and y1 <= t["y"] <= y2, ("a thing of the corridor's outside it", t)
+    n_things, way = len(piece.things) - things, min((y2 - y1) - r for _, r in reach)
+    # nobody lives there: no monster or ambush of MAP11's in the corridor or the part (the part's own: part() asserts)
+    def in_wing(t):
+        return (x1 <= t["x"] <= x2 and y1 <= t["y"] <= y2) or piece.sector_at((t["x"], t["y"])) is not None
+    lodgers = [t for t in m.things if (t["type"] in C.MONSTER_TYPES or t["type"] == ajarmap.AMBUSH_T) and in_wing(t)]
+    assert not lodgers, ("monsters in the wing", lodgers)
+    notes.append(wing_apart(m, old, [piece], (a, b)))
+    notes += shut
+    notes += [f"MAP11's wing: the doorway {a}-{b} ({hi - lo} wide, WAITING HALL over it, shut to monsters; {lo - 352} "
+              f"of wall to frame 102, {640 - hi} to the corner); the corridor x {x1}..{x2}, y {y1}..{y2}, "
+              f"{CORRIDOR11['ceil']} high, light {CORRIDOR11['light']}, shut doors (AJIU) at x "
+              f"{', '.join(f'{s}..{s + 64}' for s in SHUT11)} of its north wall, {n_things} things of the eve's (the "
+              f"notice board and its bench at x {NOTICE11}, the fire point at x {FIRE11}) on its south wall, {way:.0f} "
+              f"of way past them; the waiting hall and the "
+              f"museum's way at + ({dx}, {dy}); the start moved from {OLD_START11} to ({sx + dx}, {sy + dy}) facing "
+              f"west; the find in closet 71 (id's berserk's place): {'; '.join(found)}; no monster in the wing"]
     piece.notes += notes
     return [piece], m
 

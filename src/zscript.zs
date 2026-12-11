@@ -28,6 +28,7 @@ version "4.10"
 #include "zscript/soundlab.zs"
 #include "zscript/map03.zs"
 #include "zscript/map11.zs"
+#include "zscript/map11wing.zs"             // MAP11's waiting hall and museum's way, the classic package's (MODE 12)
 #include "zscript/map12.zs"
 #include "zscript/map13.zs"
 #include "zscript/map13test.zs"            // MAP13's views and the Trio's ring (MODE 2, 3)
