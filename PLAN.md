@@ -986,6 +986,9 @@ MAP34 now owes, each struck by the task that builds it:
   - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
+    **Answered 2026-12-11** (Vadim, to the session's recommendation, the wall shut behind him: "Map34 - do as
+    recommeneded, we'll see"): W shuts behind him once the room is over and he is clear of it. Being built, task
+    `map34-way-shut`; his to judge in play ("we'll see").
   - **The rig's minute waits for START**, built 2026-12-10 after his play note of that day ("give me time to
     understand the puzzle and make some plan"): nothing in the rig runs until he throws a START lever (N's for go 1,
     F's for every later go); the design is the session's, **not played by him** ("MAP34: the rig's minute waits for
@@ -1204,7 +1207,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    (a design to him for each); the brass frames with a pane in MAP13, MAP15 (the plain frame) and MAP24, and
    MAP21's once its proof has a process of its own. MAP08, 11, 22 and MAP15's secret frame keep their one-door
    frames. This replaces 11's "first the maps (his to say)". Not chosen by that word, since the session put two
-   ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it).
+   ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it); chosen the
+   same day: the wall shut behind him (Owed, MAP34).
 
 ## Pitch
 
