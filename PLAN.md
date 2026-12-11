@@ -512,6 +512,22 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   - **MAP13, MAP15 (the plain frame, VIOLET's) and MAP24: to build**, each with the frame open and a pane of glass
     over the door's far side in the night room, as MAP26 has (the survey's variant C, clean in all three). He has
     not judged MAP26's pane in play yet: if he refuses it there, these three go back to one-door frames.
+    **What became of the three (2026-12-11, task `frames-pane`; "The way out's brass frame with a pane: MAP24
+    (built 2026-12-11)", at the end):**
+    - ~~MAP24~~ **built**: frame 106 plain brass, any door hangs in it, only BLUE makes the way out; BLUE's far
+      side NOW behind a pane. 13 door actions, nothing stuck, nothing lost, as the survey's C. Headless only.
+      For his play: the pane, and that the cistern's water now drains behind the glass, out of sight.
+    - **MAP15: made, tested (11 door actions, the secret way 8, nothing stuck) and reverted on record** (commit
+      76f5d10; `git revert 76f5d10` brings it back): its proof is 1,869,976 states and the build is killed at it
+      at 3 GB, as MAP21's. **Owed with MAP21**: once proofs run in a process of their own.
+    - **MAP13: cannot take the pane; not built; his to say.** Its night room is opened by a shot at a target
+      through VIOLET, and glass stops shots everywhere in the game: with the pane the level has no solution. The
+      survey's "clean" for MAP13 was wrong: the solver's sight through a door does not ask where its far side is.
+      Claude's recommendation: MAP13 stays a one-door frame, as MAP08, 11 and 22. The other ways (a pane that
+      lets shots by, against the game's one rule for glass; or the target moved) cost more than they give.
+    - **Seen in the test, of every pane (MAP26's too):** a monster that goes through the door comes out in the
+      recess behind the glass and stays there, in the way of the door until it is shot through it. No step of
+      any puzzle goes that way; for his play.
   - **MAP08, MAP11, MAP22 and MAP15's secret frame (PINK's): they stay one-door frames**, inlaid as they are. An
     open frame breaks each level's puzzle with or without a pane; no longer owed.
   - **MAP21: to build** once its proof runs in a process of its own (a change to the build; the map's change is
