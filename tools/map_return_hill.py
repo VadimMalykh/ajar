@@ -390,7 +390,7 @@ POST_TOP = {THEN: "AJ28ARF", NOW: WRECK_FLAT}
 # beside it: (shape, user_rest, what): a parapet lying (8 high), a post standing (snapped), a post lying aslant
 WRECK_WEST = [((56, 2528, 80, 2588), 0, "rail"), ((84, 2572, 92, 2580), 44, "post")]
 WRECK_EAST = [((236, 2404, 260, 2468), 0, "rail"), ((228, 2524, 236, 2532), 48, "post"), ((228, 2580, 236, 2588), 36, "post"),
-              ([(252, 2540), (258, 2534), (306, 2580), (300, 2586)], 4, "post")]
+              ([(252, 2540), (258, 2534), (304, 2580), (298, 2586)], 4, "post")]   # (its sides at 45 degrees)
 WRECK_OFF = -8                                                          # the gaps and the rotted boards: on the floor
 
 
@@ -445,18 +445,18 @@ STEPS_BOX = (512, 2400, 800, 2520)
 STEP_YS = (2400, 2424, 2448, 2464, 2472, 2480, 2488, 2496, 2504, 2512, 2520)     # the risers' points (along y)
 _JAG = (0, 4, -3, 5, -5, 2, -2, 6, -4, 3, -6, 1)
 STEP_PATH, STEP_WEEDS, BOULDER_TOP, STEP_ROCK = "AJ28AEP", "AJ28AWR", "AJ28ARK", "AJ28ARK"
-BOULDERS = [([(604, 2530), (628, 2524), (642, 2540), (636, 2560), (612, 2564), (598, 2548)], 28),
-            ([(694, 2536), (722, 2526), (748, 2534), (754, 2562), (730, 2580), (700, 2572), (688, 2554)], 44),
-            ([(770, 2522), (800, 2522), (800, 2566), (782, 2562), (768, 2542)], 24),
-            ([(530, 2552), (552, 2546), (560, 2566), (540, 2576), (526, 2566)], 18)]
+# the boulders against the far wall (y 2592), 48 clear of the steps' north edges (2512 at most) and of each other or
+# less than 32 apart, so that no pocket is left that a body 32 wide gets into and one 48 wide does not (mapcheck's SLOT); their
+# corners cut at 45 degrees, so that the ravine's grid meets them at whole units
+BOULDERS = [(ajarmap.octagon(520, 2564, 560, 2592, 10), 18), (ajarmap.octagon(584, 2560, 632, 2592, 12), 28),
+            (ajarmap.octagon(680, 2560, 744, 2592, 14), 44), (ajarmap.octagon(752, 2566, 800, 2592, 9), 24)]
 
 
 def weeds(poly):
-    """The weeds round a boulder's foot: its outline 1.4 times as wide about its middle, kept north of STEPS_BOX and
-    inside the ravine."""
-    cx, cy = sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly)
-    return [(min(800, round(cx + (x - cx) * 1.4)), min(2592, max(STEPS_BOX[3], round(cy + (y - cy) * 1.4))))
-            for x, y in poly]
+    """The weeds round a boulder's foot: its box 12 wider each way (to the far wall, kept north of STEPS_BOX and in
+    the ravine; square, so that no slant of it crosses a boulder's off the whole units)."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    return (max(min(xs) - 12, 224), max(min(ys) - 12, STEPS_BOX[3]), min(max(xs) + 12, 800), 2592)
 
 
 def east_steps_now(tmp, rav):

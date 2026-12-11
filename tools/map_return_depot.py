@@ -240,7 +240,7 @@ def slab(a, b, w):
 # bodies: raised sectors, their sides and tops drawn for them (tools/gfx_return_depot.py, AJ28D...). Nothing here
 # moves a way, a line, a frame or a thing the puzzle uses; every body keeps off the tests' walks (map28depottest.zs).
 LAMPS_BACK = [(1488, 2256), (1464, 2568), (1776, 2240), (1912, 2568),  # by the squeeze stair, by the drop, by the
-              (2144, 2576)]                                             # shop's door, at the bench's end (the north wall);
+              (2144, 2568)]                                             # shop's door, at the bench's end (the north wall);
                                                                         # the lane's NE corner (the dressing, 2026-12-11)
 # the lamps' pools THEN (the dressing, 2026-12-11; dress28.glow: where two meet, the brighter): six rings, each 10
 # brighter than the one round it, so that no band shows on a wall; the halt's lantern the same, smaller
