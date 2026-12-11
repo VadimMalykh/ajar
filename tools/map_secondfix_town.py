@@ -102,13 +102,14 @@ LENS = (1664, -3350, 1680, -3338)
 LENS_Z = (30, 42)                       # over the box's floor: the middle port's 174..198 in line
 LENS_TAG = 2968
 SPOOL_T = 20583
-SPOOLS = [(1696, -3322, 58), (1696, -3322, 4)]   # (x, y, height): the feed case over the body, the take-up on its side
+SPOOLS = [(1690, -3322, 58), (1702, -3322, 4)]   # (x, y, height): the feed case over the body, the take-up on its side
 # the ports (stage 2): one-sided doorways (ajarmap.oneside, blind): from the box the auditorium is seen and shot; from
 # the auditorium each shows the beam's glare (a small lit chamber off the map, GLARE, its line GLARE_ID), and no
 # monster there sees through one
 PORT_IDS = (2972, 2973, 2974)
 GLARE_ID = 2975
-GLARE = (680, -3420, 704, -3388)         # the chamber (x 704: its line, facing west into it), a stub east of it
+GLARE = (640, -3452, 704, -3356)         # the chamber (x 704: its line, y GLARE_LINE, facing west into it), a stub east of
+GLARE_LINE = (-3420, -3388)              # it (the chamber larger than its line: no 32 wide slot, mapcheck)
 GLARE_LIGHT = 255
 GLARE_Z = (48, 288)                      # (as the auditorium's last tier: the portal is aligned by the floors of the two
                                          # rooms it joins, so the glare stands where the port is seen)
@@ -153,7 +154,8 @@ COLD_SECRET = (3136, -3696, 3200, -3632)
 COLD_PRIZE_BLOCK = (3040, -3680, 3072, -3648)   # a block of ice, 20 high, the soul sphere on it
 COLD_PRIZE = 2013
 COLD_ICE = [((2976, -3728, 3040, -3696), 64), ((3008, -3696, 3040, -3680), 32)]     # stacked ice by the corner
-COLD_CRATES = [((2976, -3664, 3008, -3632), 32), ((3008, -3664, 3040, -3648), 32)]
+COLD_CRATES = [((2976, -3696, 3008, -3600), 32), ((3008, -3664, 3040, -3648), 32)]   # (along the west wall to the north
+# wall: no 32 wide pocket left by the ice, mapcheck's SLOT)
 COLD_DRAIN = (3072, -3712, 3136, -3648)  # a 64 square of the floor: the drain in its middle
 COLD_RAIL = (2976, -3624, 3200, -3616)   # the rail with hooks under the ceiling: a 3D floor 18..24 down (RAIL_TAG)
 COLD_CEIL = 128
@@ -232,8 +234,9 @@ CACOS = [(3005, (2176, -3968), 90), (3005, (2272, -3968), 90)]
 # up by day: AID_TAG) and the picture house's fire point in the foyer (FIRE: a red cabinet, a bucket and an axe behind
 # its glass, a berserk pack in it; the glass, line FIRE_GLASS, broken by day). Nothing lies loose by night.
 AID_TAG = 2969
-AID_KITS = [2544, 2576]                  # x, on the niche's sill, just behind the shutter
-FIRE = (1976, -3568, 2024, -3540)        # the cabinet on the foyer's south wall: its inside, 40 over the floor, 72 high
+AID_KITS = [2548, 2572]                  # x, on the niche's sill, just behind the shutter
+FIRE = (1976, -3568, 2024, -3520)        # the cabinet on the foyer's south wall: its inside, 40 over the floor, 72 high
+# (48 deep: mapcheck's SLOT; the berserk pack 16 behind its glass, so that he reaches it from the foyer)
 FIRE_GLASS = 2976
 FIRE_KIT = 2023
 
@@ -425,11 +428,13 @@ def build(M):
                         height=PORT_Z[1] - PORT_Z[0])
         m.line((BOX[0], p1), (BOX[0], p2), upper=CIN["B"], lower=CIN["B"], dontpegtop=True, dontpegbottom=True)
     # the glare: a chamber off the map, lit, its walls the beam's glare; what a port shows from the auditorium
-    gx1, gy1, gx2, gy2 = GLARE
+    gx1, _, gx2, _ = GLARE
+    gy1, gy2 = GLARE_LINE
     m.sector(rect(*GLARE), floor=GLARE_Z[0], ceil=GLARE_Z[1], light=GLARE_LIGHT, wall="AJ29GZ", ftex="AJ29GY", ctex="AJ29GY")
     stub = len(m.sectors)
-    m.sector(rect(gx2, gy1, gx2 + 16, gy2), floor=GLARE_Z[0], ceil=GLARE_Z[1], light=96, wall="AJTRIM", ftex="AJTRIMF",
+    m.sector(rect(gx2, GLARE[1], gx2 + 48, GLARE[3]), floor=GLARE_Z[0], ceil=GLARE_Z[1], light=96, wall="AJTRIM", ftex="AJTRIMF",
              ctex="AJTRIMF")
+    m.cut((gx2, gy1), (gx2, gy2))
     m.line((gx2, gy1), (gx2, gy2), id=GLARE_ID, back=stub, special=156, args=(PORT_IDS[1], 0, 1, 1))   # (a gate: its
     # portal names the middle port back, as the one-sided doorway lab's gates do)
     d1, d2 = BOX_DOOR[1], BOX_DOOR[3]
@@ -468,7 +473,7 @@ def build(M):
     for x in (f1, f3):
         m.line((x, f2), (x, f4), mid="AJ29FS", blocking=True, exact=True)
     m.line((f1, f2), (f3, f2), mid="AJ29FB", exact=True)
-    m.thing((f1 + f3) // 2, f2 + 12, FIRE_KIT)
+    m.thing((f1 + f3) // 2, f4 - 16, FIRE_KIT)
     # the foyer's walls: two bills and the notice board
     fx1, fy1, fx2, fy2 = FOYER
     run((fx1, fy1), (fx2, fy1), CIN["F"], bays=((1856, CIN["PB"]), (1920, CIN["PD"])))

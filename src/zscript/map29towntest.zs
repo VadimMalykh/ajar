@@ -582,7 +582,7 @@ class Map29TownTest : EventHandler
 			Check("canopyLitAtNight", t && t.canopy >= 0 && !t.canopyOut && level.sectors[t.canopy].lightlevel == Map29Town.CANOPY_NIGHT, t ? String.Format("canopy %d, light %d", t.canopy, t.canopy >= 0 ? level.sectors[t.canopy].lightlevel : -1) : "");
 			Check("firstAidShutAtNight", Shutter() < 1 && Count("Medikit", 2528, -3104, 2592, -3072) == 2, String.Format("shutter %.0f, %d medikits", Shutter(), Count("Medikit", 2528, -3104, 2592, -3072)));
 			Line g = Glass();
-			Check("firePointGlassWholeAtNight", g && (g.flags & Line.ML_BLOCKING) && TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) ~== "AJ29FG" && Count("Berserk", 1976, -3568, 2024, -3540) == 1,
+			Check("firePointGlassWholeAtNight", g && (g.flags & Line.ML_BLOCKING) && TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) ~== "AJ29FG" && Count("Berserk", 1976, -3568, 2024, -3520) == 1,
 				g ? TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) : "no glass");
 			Pose(mo, 2900, -3400, 0);
 			Next();
@@ -644,6 +644,21 @@ class Map29TownTest : EventHandler
 		{
 			CountHeld();
 			Check("cacodemonsOverTheParapet", held[4] == 0 && Count("Cacodemon", 2048, -4096, 2400, -3472) == 2, WaitingS());
+			// the supplies taken from the foyer and the hall, walking up to them (hurt, so that a medikit is taken)
+			mo.A_SetHealth(40);
+			Pose(mo, 2000, -3460, 270);
+			Next();
+		}
+		if (S() && Go(mo, (2000, -3550), 60))
+		{
+			Check("firePointsBerserkTaken", Count("Berserk", 1976, -3568, 2024, -3520) == 0 && mo.FindInventory("PowerStrength"), String.Format("%d left; at %.0f", Count("Berserk", 1976, -3568, 2024, -3520), mo.pos.y));
+			mo.A_SetHealth(40);
+			Pose(mo, 2560, -3170, 90);
+			Next();
+		}
+		if (S() && Go(mo, (2560, -3080), 60))
+		{
+			Check("firstAidKitsTaken", Count("Medikit", 2528, -3104, 2592, -3072) == 0 && mo.health > 40, String.Format("%d left, health %d; at %.0f", Count("Medikit", 2528, -3104, 2592, -3072), mo.health, mo.pos.y));
 			Done("map29Town48");
 			Next();
 		}
