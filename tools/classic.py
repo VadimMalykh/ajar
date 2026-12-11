@@ -1172,13 +1172,62 @@ SEAM25 = ((320, 1664), (384, 1664))         # line 302 as it runs; map_opendoor.
 # without the yellow card was shut in. USE at the face from the hall: down to 8, three seconds, up again. Tag 7 is
 # the first MAP01 does not use (10007 in the level).
 LEDGE25 = dict(line=8, a=(64, 832), b=(-192, 832), tag=7)
+# More of Entryway in MAP25, NOW and AFTER (PLAN.md, "MAP25: more of Entryway NOW and AFTER (built 2026-12-11)"; Vadim,
+# 2026-12-11: "Let's go with A, we don't need all of Entryway, just the part that fits"): PIECE_KEEP and the rooms that
+# stand on ground free at both times (measured in "MAP25: more of Entryway, the check"): the corridor from the green one
+# down to the hall (1); the rock hall, its two pillars, the window platform, the east alcoves (18, 19, 20, 33, 40, 23,
+# 25, 27, 28, 29, 38, 39); the terrace under the window and its alcove (24, 26, 30, 31); the exit corridor, door and room
+# (32, 34, 35, 36, 37); the secret closet behind the start, its door and lift (8, 22, 21: its west wall, line 3, the
+# switch that opens 31, stands back to back with the throat's east wall at x -64). Left out: the water yard and its rim
+# (14 to 17: on the stores), the north door and the pillar room (41 to 51, 53, 54, 55: on the passage and the night
+# room), the bonus room (56, 57, 58: on the machine hall), the west yard's rim (12, 13: as before). PIECE keeps its own
+# PIECE_KEEP.
+ENTRY25_KEEP = PIECE_KEEP + (1, 18, 19, 20, 33, 40, 23, 25, 27, 28, 29, 38, 39, 24, 26, 30, 31, 32, 34, 35, 36, 37,
+                             8, 22, 21)
+ENTRY25_YARD_EDGE = (231, 232, 233)     # the terrace (24) against the water yard (17): walls now, the terrace's own
+ENTRY25_SECRETS = (8, 28)               # id's secret sectors kept: counted NOW; AFTER's copy not (one room, one count)
+ENTRY25_DEAD = (242,)                   # W1 Door_Open tag 6 (19 to 20, the pillar): its door, 58, is left out
+
+
+def entryway25(p):
+    """MAP25's trim of Entryway (NOW and AFTER alike): ENTRY25_KEEP, the yard's edge the terrace's wall, no dead special."""
+    p.trim(sectors=ENTRY25_KEEP)
+    # the yard's edge (trim() walls it with the first wall it finds of the terrace's): the texture of the terrace's own
+    # outer walls, laid on from where the wall it runs on from ends, so that the court is walled round alike
+    outer = [i for i, l in enumerate(p.lines) if l is not None and "sideback" not in l and i not in ENTRY25_YARD_EDGE
+             and p.side_sector(i, 0) == 24]
+    tex = {p.sides[p.lines[i]["sidefront"]].get("texturemiddle") for i in outer}
+    assert len(tex) == 1, f"Entryway's terrace: its outer walls wear {tex}"
+    wall = tex.pop()
+    todo, done = list(ENTRY25_YARD_EDGE), list(outer)
+    for i in todo:
+        l = p.lines[i]
+        assert l is not None and "sideback" not in l and p.side_sector(i, 0) == 24, f"line {i} is not the terrace's wall"
+    while todo:                                         # along the wall, each from the end of the one before it
+        i = next((i for i in todo if any(_same(p.verts[p.lines[j]["v2"]], p.verts[p.lines[i]["v1"]]) for j in done)),
+                 None)
+        assert i is not None, f"lines {todo}: not on from the terrace's walls"
+        j = next(j for j in done if _same(p.verts[p.lines[j]["v2"]], p.verts[p.lines[i]["v1"]]))
+        q = p.lines[j]
+        u, v = p.verts[q["v1"]], p.verts[q["v2"]]
+        sd = p.sides[p.lines[i]["sidefront"]]
+        sd["texturemiddle"] = wall
+        sd["offsetx"] = int(round(p.sides[q["sidefront"]].get("offsetx", 0) + math.hypot(v[0] - u[0], v[1] - u[1]))) % 256
+        sd.pop("offsety", None)
+        p.lines[i].pop("dontpegbottom", None)
+        todo.remove(i)
+        done.append(i)
+    p.notes.append(f"lines {list(ENTRY25_YARD_EDGE)} (the terrace's edge to the yard, left out): walls of {wall}")
+    for i in ENTRY25_DEAD:
+        p.set_line(i, None)
+    return p
 
 
 def entryway_open(wadf, xl, n=1):
     import map_piece
     p = Piece(wadf, xl, "MAP01", n, E_DX, E_DY)
     p.move_thing(5, *map_piece.IMP, angle=0)            # the closet's imp into the low passage, as in PIECE
-    p.trim(sectors=PIECE_KEEP)
+    entryway25(p)
     p.seam(1, *map_piece.SEAM[::-1])
     p.seam(302, *SEAM25)
     p.lift(**LEDGE25)                                   # (after the seams: line 1 is one of the ledge's lines)
@@ -1197,7 +1246,11 @@ def entryway_after(wadf, xl, n=2):
     sh = lambda p: (p[0] + AFTER_DX, p[1])
     p = Piece(wadf, xl, "MAP01", n, E_DX + AFTER_DX, E_DY)
     p.move_thing(5, *map_piece.IMP, angle=0)
-    p.trim(sectors=PIECE_KEEP)
+    entryway25(p)
+    for s in ENTRY25_SECRETS:                           # id's secrets count NOW, not again AFTER
+        assert p.sectors[s].get("special") == 1024, (s, p.sectors[s].get("special"))
+        del p.sectors[s]["special"]
+    p.notes.append(f"sectors {list(ENTRY25_SECRETS)}: not secret AFTER (counted NOW)")
     p.seam(1, *(sh(q) for q in map_piece.SEAM[::-1]))
     p.seam(302, *(sh(q) for q in SEAM25))
     p.lift(**dict(LEDGE25, a=sh(LEDGE25["a"]), b=sh(LEDGE25["b"])))
@@ -1382,6 +1435,20 @@ def levels(wadf, xl, only=None):
     if want("PARTS"):
         import map_parts                         # the parts lab: five parts of MAP27's eve off a corridor (tools/map_parts.py)
         out["PARTS"] = map_parts.level(wadf, xl)
+    if want("MAP13"):
+        import map_parts                         # MAP13 with the trials hall, east of the optics hall (map_parts.level13;
+        out["MAP13"] = map_parts.level13(wadf, xl)     # the plain package's MAP13 is tools/map_institute3.py as ever)
+    if want("MAP11"):
+        import map_parts                         # MAP11 with the waiting hall and the museum's way, east of the lobby,
+        out["MAP11"] = map_parts.level11(wadf, xl)     # begun in the hall (map_parts.level11; the plain package's MAP11
+                                                       # is tools/map_institute1.py as ever)
+    if want("MAP17"):
+        import map_parts                         # MAP17 with the gallery and the canteen, north of the dispatch wing
+        out["MAP17"] = map_parts.level17(wadf, xl)     # (map_parts.level17; the plain package's MAP17 is
+                                                       # tools/map_dispatch.py as ever)
+    if want("MAP20"):
+        import map_parts                         # MAP20 with the cistern, north of the pump house (map_parts.level20;
+        out["MAP20"] = map_parts.level20(wadf, xl)     # the plain package's MAP20 is tools/map_highwater.py as ever)
     if os.environ.get("AJAR_LOOKTRY") == "1":
         import looktry                           # a try-out, not levels of the game (tools/looktry.py): other Doom II
         out.update(looktry.levels(wadf, xl, want))    # maps in the Institute's look; unset, nothing of it is built

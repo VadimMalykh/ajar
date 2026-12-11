@@ -443,19 +443,34 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
   shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
   2026-12-03). Whether the dead frame goes NOW is open. Not built.
-- **More of Doom's MAP01 in the level, or all of it, and the same place part of the Institute THEN: checked
-  2026-12-11, his to choose** (Vadim, 2026-12-05: "Also add to owed plan to check if we can include bigger part of
-  Doom's map01 (or even entire map) making it also part of institure in THEN"). The check: "MAP25: more of Entryway,
-  the check (2026-12-11)", at the end of this file; its page with the plans:
-  https://claude.ai/artifact/VnvTaHmeAtPsErdqME1nf5 . **Nothing designed, nothing built.** In short: where it stands
-  today the whole map does not fit (its yard, 52% of its floor, lies on the stores, their closet, G and H; its north
-  room on the passage and the night room; its bonus room on the machine hall). Way A: the indoor rooms that do fit
-  (the rock hall, the window and terrace, the exit, the closet behind the start: 38 of 59 sectors, 37% of the floor),
-  nothing moved, the yard walled off at the terrace. Way B: all of it, Entryway and what hangs on it moved about
-  (512, 1216), a new corridor from D9 to the ledge, the passage, the night room and the machine hall re-laid at the
-  three times; THEN the same piece a third time in the Institute's look, as MAP27's eve. Advised: B, and before it a
-  try-out of Entryway in the Institute's look (`tools/looktry.py`). Open with him: A, B or neither; whether THEN is
-  read rightly; with B, the way out behind id's exit door or kept on the green corridor.
+- **More of Doom's MAP01 in the level: way A is built NOW and AFTER (2026-12-11); THEN stays the Institute as it
+  is** (Vadim, 2026-12-05: "Also add to owed plan to check if we can include bigger part of Doom's map01 (or even
+  entire map) making it also part of institure in THEN"; 2026-12-11, on the check: "Let's go with A, we don't need all
+  of Entryway, just the part that fits", and "For THEN - it still should be institure, as it is now. If you find some
+  part of Entriway that match smoothly as part of past institute room, let's do it though"). The check: "MAP25: more
+  of Entryway, the check (2026-12-11)", at the end, its page https://claude.ai/artifact/VnvTaHmeAtPsErdqME1nf5 ; what
+  was built: "MAP25: more of Entryway NOW and AFTER (built 2026-12-11)", at the end. Only in the classic package.
+  Way B (all of it, Entryway moved) is not asked for and not owed. **Still owed here:**
+  - **For play (Vadim): not played by hand.** To look at: id's exit switch in the exit room does nothing (the level
+    goes on; no sign says so); the corner in front of the terrace's alcove door, which only a body 32 wide passes
+    (id's, the test walks it); the monsters of the added rooms at skills 3 to 5 (per time 12 at skill 3 where 6 stood,
+    16 at skills 4 and 5 where 7 stood; the tests run at skill 2); MAP25's secrets are 4 where they were 2 (id's
+    closet behind the start and id's east alcove, counted NOW only).
+  - **A part of Entryway as a room of the past Institute: looked for, none matches smoothly, not built** (Claude's
+    judgement, his to overrule). The only kept part that stands on THEN's ground is the start room, on the anteroom.
+    The anteroom THEN is not a plain box: `tools/look25.py` hangs the experiment's notice (TODAY), the calendar (the
+    15th) and the machine's schematic on its walls, and the cable trunk from the machine hall's doors runs along its
+    north, east and south walls to the throat, where its plate FROM THE MACHINE is the level's reason for D9 standing
+    open. In id's start room those have no wall of their height (its hall is 256 high, the green corridor 72, the
+    pictures are drawn for 200), the trunk would need a new course over the drop and the stairs, and THEN's walk from
+    D9 to the machine hall would get a drop one way and a lift back, which is not "as it is now". What it would take
+    if he wants it all the same: new pictures at id's heights (the plain package changes), a course for the trunk, and
+    the lift read as a hoist THEN. The added rooms (the rock hall, the terrace, the exit) stand on ground that is
+    empty THEN and are reached only through the hall, which lies across the anteroom, so none of them can stand THEN
+    beside it either.
+  - **That part in an earlier map** (Vadim, 2026-12-11: "Also if we do this way, we can later do like for map27 -
+    show that parts in some earlier maps too"): hangs on the item above; nothing to show while no part of Entryway is
+    a room of the Institute. Listed also under "Across the maps: seen early, explained later".
 
 ### MAP26 "Any Door Will Do"
 
@@ -797,34 +812,58 @@ builds it:
   read through the landing's grille; a body in the hoist's mouth holds the car; the station's fight is in the dark;
   LINE 2's mouth in the foyer is a plain white doorway; door 2's plate is above the close view.
 - **The dressing: what is still left** (Vadim, 2026-12-10, after playing the third version: "map28 looks much
-  better now. Is this fully decorated, or something left to do? If something, just put it into owed plan"). Not
-  fully. This list gathers the weak points the builders wrote down with each version (the items above and the "as
-  built" sections at the end); it is **not from a new look at the whole map**, and nobody has walked it for bare
-  places since the third version was joined. None of these is a step he has to read. Each is struck by the task
-  that mends it; none is begun:
-  - **The hall (part 1)**, never touched since the first version: the hall on the 13th (light 96) and the covered
-    way (80) are dark; the end switch is hard to see down the covered way.
-  - **The hill**: the ravine's far wall THEN near black away from the lamps; the wreck THEN is the plain deck lying
-    down, not a wreck; the east steps NOW are stacked rock blocks, not natural rock.
-  - **The depot**: the back lane THEN dark between its lamps' pools, with stepped bands of light on the walls;
-    MAP22's stand and MAP28's own door rest are flat cards with thin legs that he walks through (to be bodies).
-  - **The goods cellar**: NOW it is THEN's room with rusted racks and rotten crates, no look of its own; the car at
-    home is hard to read through the landing's grille; the ramp's steps are cramped under their ceilings.
-  - **The exit**: the line office has supplies and no furniture; the station is dark where its fight is; LINE 2's
+  better now. Is this fully decorated, or something left to do? If something, just put it into owed plan"). The
+  list gathered the weak points the builders wrote down with each version; it was **not from a new look at the
+  whole map**. **Built 2026-12-11** (Vadim: "Let's go with map29 and map28 questions"; tasks `map28-dress-a` and
+  `map28-dress-b`, a worker on Opus each, joined into `map28-dress-a`): "MAP28: the dressing of parts 1 to 3" and
+  "MAP28: the dressing of the goods cellar and the exit", at the end, with the join's last round. Nothing of the
+  puzzle changed. **Not played by him**; what is left of each is below, and none of it is a step he has to read:
+  - ~~**The hall (part 1)**: the hall on the 13th (light 96) and the covered way (80) are dark; the end switch is hard
+    to see down the covered way.~~ The hall at 120 under six ceiling fittings with their pools (the same fittings
+    unlit on the 15th), the way out lit by fittings, a lamp over the end door (the first version's end switch went
+    with stage 2: the covered way ends at the transit house's north door). **Left**: the wing corridor on the 13th is as dark as before (96); the pools show
+    as squares on the hall's floor.
+  - ~~**The hill**: the ravine's far wall THEN near black away from the lamps; the wreck THEN is the plain deck lying
+    down, not a wreck; the east steps NOW are stacked rock blocks, not natural rock.~~ The banks lit in strips so the
+    far wall reads; the wreck three broken lengths with snapped joists, posts and rails beside it, at the same
+    place at both times (scorched THEN, mossed NOW); the east steps treads of earth path with risers of worn rock
+    and boulders beside them. **Left**: the steps are still treads, not a slope; the wreck's lengths differ little
+    in height, the breaks read by the gaps and splinters.
+  - ~~**The depot**: the back lane THEN dark between its lamps' pools, with stepped bands of light on the walls;
+    MAP22's stand and MAP28's own door rest are flat cards with thin legs that he walks through (to be bodies).~~
+    The lane at 132 with a fifth lamp and pools in gentle steps; the door rests bodies (a rail on two trestles, 3D
+    floors) in MAP28's three places and in MAP22's corner (`Map22Stand` is gone). **Left**: the trestles are plain
+    timber frames, MAP22's only 18 deep.
+  - ~~**The goods cellar**: NOW it is THEN's room with rusted racks and rotten crates, no look of its own; the car at
+    home is hard to read through the landing's grille; the ramp's steps are cramped under their ceilings.~~ NOW a
+    vault bay fallen in at the west end (the hole to the day, roots, a fall of brick and earth under it), standing
+    water and a tide line, a toppled rack, the crates sunk to heaps, no lamp lit; the hoist's shaft lit THEN, the
+    car's rim in hazard stripes, the grille's bars wider apart; the ramp's soffit stepped (117 and more clear).
+    **Left**: the day is told by the light on the floor, the hole's sky is the map's one sky.
+  - ~~**The exit**: the line office has supplies and no furniture; the station is dark where its fight is; LINE 2's
     mouth in the theatre's foyer is the doorway's plain white frame; the plates of bus doors 2 and 5 are above the
-    close view; the shelter's timetable against MAP22's (the last item below).
+    close view; the shelter's timetable against MAP22's (the last item below).~~ The office furnished as bodies
+    (desk with a lamp and a ledger, chair, cabinet, radiator, key board, coat, two papers); the station lit by its
+    lamps where fight 3 is; LINE 2's mouth a mahogany doorway with an enamel 2; every bus door's plate at eye height
+    on the panel beside it; the timetable as MAP22's sheet. **Left**: the coat is a box with a coat painted on it;
+    the papers' words are too small to read; through LINE 2's doorway the bus side's white recess shows; **the same
+    bus in MAP22 and MAP29 still has its plates over the doors, and MAP29's square still shows the old sheet
+    (`AJ28DT4`, N4 in row 4)**: both left as they were (their wads are byte for byte main's), to follow MAP28's once
+    MAP29's tasks of 2026-12-11 are merged.
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
-    builders' one proposal; his to say whether any place wants another.
+    builders' one proposal; his to say whether any place wants another. Nobody has walked the map for bare places.
+  - **Found on the way, not mended**: `ajarmap.excerpt` leaves MAP05's sector numbers in the `back=` of the
+    excerpt's door lines (the waiting room's door: back=99, another sector in MAP28; it worked by the order of the
+    sectors). MAP28 now puts its own right; MAP22 uses the same excerpt and was not looked at.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
   ("maybe not").
-- **To check later (Vadim, 2026-12-10): the shelter's timetable against MAP22's.** MAP22's timetable now lists
-  the lines by number, 1 to 8 (3 the number only, 4 the dash, 6 ИНСТИТУТ; "Four small owed items", 2026-12-09).
-  MAP28's own (`AJ28DT4`, `tools/gfx_return_depot.py`) was not changed with it and still lists 1, 2, N4, 5, 7
-  and 8. It is the same stop at night: decide whether the two should read alike (and what line 2 to the theatre,
-  task `map28-lines`, makes of it), then redraw the one that is wrong.
+- ~~**To check later (Vadim, 2026-12-10): the shelter's timetable against MAP22's.**~~ Built 2026-12-11 (task
+  `map28-dress-b`): MAP28's sheet (`AJ28DT2`) is MAP22's, rows 1 to 8 (3 the number and its hours, 4 the dash, 6
+  ИНСТИТУТ) with the hours beside each, lines 2 and 5 in red as they run on the stop's clock, and N4 23.30-4.30 a
+  row of its own under a rule. MAP29's square shows the old sheet still (the dressing's exit item, above).
 
 ### MAP29 "Second Fix"
 
@@ -983,12 +1022,16 @@ MAP34 now owes, each struck by the task that builds it:
     player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round"). **Seen a second time, 2026-12-11**
     (the last round of `map34-start-grace`, load average about 40: failed at ot 691 in one run, passed at ot 892
     in the next on the same package, and at ot 838 on the package before): it comes and goes with the machine's load.
-  - **The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
+  - ~~**The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
-    plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.
+    plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.~~
     **Answered 2026-12-11** (Vadim, to the session's recommendation, the wall shut behind him: "Map34 - do as
-    recommeneded, we'll see"): W shuts behind him once the room is over and he is clear of it. Being built, task
-    `map34-way-shut`; his to judge in play ("we'll see").
+    recommeneded, we'll see"). **Built 2026-12-11** (task `map34-way-shut`, a worker on Opus; "MAP34: the rig's way
+    on shuts behind him (built 2026-12-11)", at the end): once the room is over and he is 8 clear of W on its far
+    side, W comes down in 12 tics and stays shut for good; one who runs back into its way is put out on the far
+    side; it says nothing. It is the rule of every manned room (the labs CREW and RIG too). **Not played by him;
+    his to judge** ("we'll see"): whether the wall coming down behind him reads, or startles. Not tested: a game
+    saved and loaded while the wall is coming down.
   - **The rig's minute waits for START**, built 2026-12-10 after his play note of that day ("give me time to
     understand the puzzle and make some plan"): nothing in the rig runs until he throws a START lever (N's for go 1,
     F's for every later go); the design is the session's, **not played by him** ("MAP34: the rig's minute waits for
@@ -1081,7 +1124,28 @@ frame, door, key or monster moves, and the proofs stay as they are.
   (a part of id's map needs Doom's wad at build time, as MAP25's Entryway does); a lab first, map PARTS, with every
   part by itself. The memorable things are the eve's M2 to M7, which are built.
   **The lab is built** (2026-12-11: "The parts lab (built 2026-12-11)", at the end; `MAP=PARTS ./run.sh`; checked by
-  script and in views, **not played by him**). No early map has a part yet.
+  script and in views, **not played by him**).
+  **Built, part by part** (each struck from "left" here by its task): the trials hall in MAP13 (2026-12-11: "MAP13:
+  the trials hall, as built", at the end; a doorway TRIALS HALL in the optics hall's east wall beside the TEAL
+  leaf, a corridor of the Institute, the hall, a medikit and a box of shells in the closet between the booths;
+  **not played by him**); the waiting hall and the museum's way in MAP11 (2026-12-11: "MAP11: the waiting hall
+  and the museum's way, as built", at the end; in the classic package the level begins in the waiting hall, facing
+  the corridor to the lobby; a doorway WAITING HALL in the lobby's east wall; a medikit and a box of shells in the
+  closet off the room of the four columns; **not played by him**: in particular the level played through from the
+  new start, with the shotgun and the TEAL leaf a walk away by the old one). id's other mouths are shut double
+  doors or a steel shutter in every part since that task (the lab too); the gallery and the canteen in MAP17
+  (2026-12-11: "MAP17: the gallery and the canteen, as built", at the end; a doorway GALLERY in the dispatch
+  wing's north wall, a short neck, the gallery north along its scale, the canteen off its far end with a medikit
+  and a box of shells at the foot of the tall pier; **not played by him**); the cistern in MAP20 (2026-12-11:
+  "MAP20: the cistern, as built", at the end; a doorway with the plate INSTITUTE SUPPLY in the pump house's north
+  wall, a stair of ours down and round to id's mouth, the cistern with its depth marks, a medikit and a box of
+  shells in the nook behind the pool; **not played by him**). **Left:** the store in MAP14 with the Flip (its two
+  shut doors are 68 high, id's opening, and squat: to be looked at when the store is built).
+- **B: a part of MAP25's Entryway in an earlier map, as MAP27's parts are** (Vadim, 2026-12-11, when way A of
+  "more of Entryway" was chosen and a part of it as a room of the past Institute was looked for: "Also if we do this
+  way, we can later do like for map27 - show that parts in some earlier maps too"). **Nothing to build now:** no part
+  of Entryway is a room of the Institute THEN (Owed, MAP25: looked for, none matched smoothly, his to overrule). If
+  one is built, it is shown in an earlier map as MAP27's parts are (classic package only, a design first, to him).
 - **B: the early places AFTER, in Doom's look; MAP30's end is AFTER** (Vadim, 2026-12-06: "maybe we could have some
   parts of our early locations (maps 01 - 10) wearing doom look? So it's happening AFTER where Doom occupied the
   whole world, including our city?", and for MAP30's end: MAP01's place AFTER, in Doom's look "full, or partly, so I
@@ -56274,6 +56338,857 @@ ajar.zs (PARTS is left out of the generic tour, as NIGHT, QUARTER and SLOW are).
 instruments, the palms under the lit squares, the four columns with the brass plate between them, the piers'
 depth marks with the red line, the gallery's scale, the fitters' benches and bay 4's boards. No hole, sky or black
 face. **Not checked:** play by hand, the automap, sound.
+
+## MAP25: more of Entryway NOW and AFTER (built 2026-12-11)
+
+Vadim, 2026-12-11, on "MAP25: more of Entryway, the check" above: "Let's go with A, we don't need all of Entryway,
+just the part that fits." Way A: the rooms of MAP01 that stand on ground free at both times join the piece, nothing of
+Ajar's moves. Built by a worker on Opus from the session's brief (task `map25-entryway-more`).
+
+**What was built.** `tools/classic.py`: MAP25's Entryway (NOW, piece 1, and AFTER, piece 2 at -6144) is trimmed to a
+list of its own, `ENTRY25_KEEP` (PIECE keeps `PIECE_KEEP` as before), by `entryway25()`:
+- `PIECE_KEEP` (0, 2 to 7, 9, 10, 11, 52) and: the corridor from the green one down to the rock hall (1); the rock
+  hall, its two pillars, the window platform, the east alcoves (18, 19, 20, 33, 40, 23, 25, 27, 28, 29, 38, 39); the
+  terrace under the window and its alcove (24, 26, 30, 31); the exit corridor, door and room (32, 34, 35, 36, 37); the
+  secret closet behind the start, its door and lift (8, 22, 21). 36 of 59 sectors.
+- The terrace's edge to the water yard (lines 231 to 233, the yard left out) is a wall of the terrace's own outer
+  walls' texture (BROWNGRN), its offsets run on from the wall before it.
+- Line 242 (W1 Door_Open tag 6, the hall's pillar, for the bonus room's door 58, left out): no special.
+- The exit switch (line 162) has no special, as before (`exits="off"`): the level goes on (a check).
+- id's secrets 8 (the closet) and 28 (the east alcove) count NOW; AFTER's copies are not secret. MAP25's secrets: 2
+  before, 4 now.
+- id's things in the added rooms stay as id placed them; thing 5 (the closet's imp) moved into the low passage as
+  before.
+- The closet (8) stays: its west wall (line 3, x -64, the switch that opens 31, the terrace's alcove door) stands back
+  to back with the throat's east wall (Ajar's, x -64). The overlap check (the added sectors against
+  `map_opendoor.build(classic=True)`'s, within 16) found that one contact and nothing else, at both times. The test
+  walks the throat both ways along that wall, USE on it from the throat does nothing, and the closet's switch opens 31.
+- Left out as the check had them: the water yard and its rim (14 to 17), the north door and the pillar room (41 to 51,
+  53 to 55), the bonus room (56 to 58), the west yard's rim (12, 13).
+
+**Numbers** (`classic.py mapcheck MAP25`, the joined level): 3009 sectors before, 3059 now (25 more at each of NOW
+and AFTER); things 1436, 1472; monster things 415, 437. Entryway's monsters per copy, by skill (today's piece, then
+now): skill 1 and 2: 2, 5 (4 zombiemen, 1 imp); skill 3: 6, 12 (8 zombiemen, 4 imps); skill 4 and 5: 7, 16 (6
+zombiemen, 10 imps); the same again AFTER. In the engine at skill 2: MAP25 secrets 4, monsters 425, items 8. id's
+pickups added: three medikits and a clip (the exit room), two stimpacks (the lift, the east alcove); the plasma gun
+(20) is multiplayer only.
+
+**Tests.** MODE=21 (`tools/smoke_MAP25_21.cfg`), NOW and AFTER alike (checks em... and emA...): the throat both ways
+along the closet's wall, USE there does nothing; down id's corridor into the rock hall; the exit corridor, its door, the
+room, the exit switch (the level goes on); the east alcove behind its door (its secret counted NOW, not AFTER); the
+closet's lift by its face on the hall's wall, ridden up, the closet's door, the closet (its secret NOW, not AFTER), its
+switch opens 31; down off the lift, through 31, 30 and 26 onto the terrace under the sky; back; back to the green
+corridor. MODE=22 (`tools/smoke_MAP25_22.cfg`): 16 views of the added rooms (13 NOW, 3 AFTER), a screenshot each.
+
+**What the checks print** (the worker's, 2026-12-11; main b312c97's packages as the base: `ajar.pk3` with this
+task's `zscript/*.zs` swapped in, `ajar-classic.pk3` built whole from the worktree):
+- pkgdiff of the classic package against main's: 9 and 9 entries, 8 identical, 1 differs: `maps/MAP25.wad` (50
+  sectors more, all Entryway's). PIECE, CLASSIC, CLASSIC4, MAP26, MAP27 and the rest byte for byte main's.
+- `tools/puzzle25.py`: its printout the same as main's, byte for byte.
+- `classic.py itemcheck MAP25`: 0 problems (main 0).
+- `classic.py mapcheck MAP25`: 10 problems (main 4, the same four kept). The six new ones are id's geometry, three
+  places at each time: a 32-wide nook at the hall's south wall west of the platform ((616, 448)-(672, 488)), one at
+  the terrace's east end ((1120, 392)-(1152, 424)), and the terrace "cut off for a body 48 wide". That last one is real
+  in the engine: in front of door 31 the corner of the pillar block (952, 488) and the hall's wall corner (992, 448)
+  are 40 apart along each axis, so Doom's square box of 48 (radius 24) cannot get through and the player's 32 can.
+  (The worker tried it with a body of radius 24 moved by `TryMove`: blocked by line 148, (952, 488)-(976, 512).) The
+  player walks it in MODE=21. Left as id made it.
+- `classic.py thingcheck MAP25`: 4 problems (main 0), id's things where id put them, at both times: the closet's
+  imps 4 and 63 (both skill 4 and 5 only) 32 apart, and on the lift the zombieman 34 (skills 1 to 3) and the imp 48
+  (skills 4 and 5), which never meet (thingcheck does not look at skills). Imps 32 apart can walk apart (Doom tests
+  only where a move ends), so not stuck in play.
+- Every MAP25 mode (0 to 20, 30, 40) on these packages: no failed check and no script error. The numbers (checks
+  passed, as `openDoorDone` prints them): 1: 131, 2: 23, 3: 23, 4: 17, 6: 22, 7: 5, 8: 28, 9: 91, 10: 91, 13: 13,
+  14: 9, 15: 45, 16: 12, 17: 4, 18: 19, 19: 13, 20: 41, 40: `mapTimesDone`; 5: the tour's 275 views; 0, 11, 12,
+  30: views, no failures. MODE=13 picks one of Entryway's monsters and passed with the larger piece. Every load line:
+  secrets 4, monsters 425.
+- MODE=21: 52 checks, 0 failed, twice. MODE=22: the 16 views shot.
+
+**Not tested.** Play by hand. Monsters in the added rooms at skills 3 to 5 (the tests run at skill 2). Whether the
+player, walking freely, gets caught at the corner in front of door 31 (it is Doom's, and MAP01 plays so). The views
+were looked at by the worker: the yard's edge reads as the terrace's wall, the closet's wall and the throat's wall show
+no flicker or seam, and the AFTER terrace is under AFTER's sky.
+
+**The session's review (Claude on Fable, 2026-12-11).** The diff and the 16 views were read; main (401d092 and on)
+was merged in (to 70dc42e, in the task's turn) and the last round run on the packed package (aad7a39): mapcheck 10,
+thingcheck 4, itemcheck 0; `puzzle25.py` prints what main's prints; against main's packages the classic one differs in
+`maps/MAP25.wad` alone (9 of 10 entries the same) and the plain one in `zscript/map25.zs` alone; MODE=21 52 checks, none
+failed, twice; every other MAP25 mode (0 to 20, 22, 30, 40) with its checks as the worker counted them, none failed, no
+script error. Line 242's special
+going was the worker's addition and is right: its door is left out. mapcheck's six new lines and thingcheck's four are
+id's own places and things and stay; whoever reads those checks for MAP25 later: 10 and 4 are the level's numbers
+now, not 4 and 0.
+
+**THEN: not built.** The brief's second stage (THEN's anteroom as Entryway's start room in the Institute's look) was
+stopped by the worker before it began, rightly, and the session dropped it: the anteroom carries the experiment's
+pictures and the cable trunk (Owed, MAP25, has the reasons). Vadim's word was "if ... match smoothly"; it does not.
+
+## MAP13: the trials hall, as built (2026-12-11)
+
+Task `map13-trials` (a worker on Opus), point 2 of "Which part where" in "MAP27's parts in the maps 11 to 20: the
+placement". **In the classic package only**, MAP13 has a wing: the trials hall of MAP27's eve, reached from the optics
+hall. The plain package's MAP13 is as it was, byte for byte. **Not played by Vadim.**
+
+### What was built
+
+- **How MAP13 is built twice** (`tools/map_parts.py`, `WINGS` and `level13`; `tools/classic.py` levels(): MAP13).
+  - tools/build.py makes the plain MAP13 from `tools/map_institute3.py` as ever (ajar.pk3).
+  - tools/classic.py makes it again from the same generator and adds the wing (ajar-classic.pk3, which run.sh and
+    tools/smoke.sh load after ajar.pk3, so that its maps/MAP13.wad is the one played).
+  - `plain_level()` imports map_institute1, 2 and 3 afresh, in build.py's order. MAP12's and MAP13's pictures over
+    ways (AJIS..., AJID...) are numbered after MAP11's, and the classic process has already imported MAP11 and MAP21
+    for MAP25 by then; a fresh import numbers them as the plain build does. What was imported before is put back.
+  - `same_as_plain()` stops the build unless the plain MAP13 made again is the plain package's maps/MAP13.wad byte
+    for byte (AJAR_OUT or build/ajar.pk3, made just before by ./build.sh). `proof_kept()` stops it unless MAP13's
+    PUZZLE is the one build/proofs.json is keyed on.
+  - For MAP11, MAP17 or MAP20 later: a line in `WINGS` (the part, its offset, the doorway, the wall it is in; the sign
+    is drawn from it) and a function like `level13` (the doorway, the corridor, the part, the find, `wing_apart`).
+    MAP13's alone: the corridor's shape, `LEAN13`, `FRAME102`, `FINDS13`.
+- **The doorway**: MAP11's plain opening (`ajarmap.opening`: 16 deep, 96 high) in the optics hall's east wall,
+  x 768, **y 384..480, 96 wide**. Its line on the hall side is shut to monsters (blockmonsters). Frame 102's recess
+  is at y 288..352 (its stub x 784..832): 32 of wall between. The TEAL leaf leans at (728, 520), its face 64 wide
+  (y 488..552): 8 clear of the doorway. No picture hangs on that wall. The leaf, the frames, the pictures and PUZZLE
+  are untouched.
+- **The sign** TRIALS HALL over the doorway, on the hall's wall (LA): AJIQ305, one more of the parts lab's sign table
+  (`map_parts.SIGNS`, after AJIQ300..304), so that no AJIS or AJID picture is renumbered.
+- **The corridor**: the Institute's corridor look (CO walls, FC floor, KC ceiling), light 176 (the hall 180, the
+  trials hall 176). Its east run goes from the opening, x 784..1568, **y 360..520, 160 wide** (the opening, 96, is in
+  its west wall 24 from the south wall and 40 from the north: y 360 keeps 8 of void between it and frame 102's stub,
+  whose top is y 352). At its end it turns south, x 1440..1568, the mouth's 128, down to the trials hall's mouth at
+  y 192: one sector. (Built first 96 wide and bare; the coordinator's mend, the same day, after view 05: "make it a
+  corridor of the Institute".) What is in it (`map_parts.SHUT13`, `NOTICE13`, `FIRE13`, `END13`, `dress13`):
+  - **Two shut doors** in the north wall, a third and two thirds along: x 1024..1088 and 1280..1344. Each is the
+    Institute's door face (`gfx_institute.face`: the corridor's wall CO with look 3's plain steel leaf, 64 by 96, at its
+    foot and the wall over it; no key plates, no name), drawn as AJIU300 from `map_parts.FACES` (gfx.py draws it with
+    the lab's signs), on a 64 piece of the wall, laid as the wall is (on the 64s, its foot on the floor). No special, no
+    sector: they do not open.
+  - **The eve's corridor things**, its actors and pictures (eve27.g1, the corridor south 123), placed by `dress13`
+    through `eve27.Dress` on walls of MAP13's own (`_Walls`), not by eve27.dress: on the south wall between the doors
+    the notice board (scale 70, foot 40) with the bench under it (a body, four solid blocks 19 out of the wall: 141 of
+    free way), and further on, centred at x 1248, the fire point (its board, the rail with two buckets, the
+    extinguisher; none of it solid). 20 things, written with the part's piece.
+  - **SAFETY FIRST** (MAP18's, as the eve hangs it: `eve27.sign`, scale 55, its middle 48 over the floor) on the end
+    wall the run walks toward, x 1568, centred on the run's axis y 440: read from the doorway on.
+  - **Its ceiling is 160, not 128.** The look's walls are pictures 256 high. At 128, hung from the ceiling, only
+    their top (pipes and a dirty cream) showed, with no skirting. So the walls are hung so that the picture's foot is
+    on the floor (offsety 96), as MAP27's eve lays its walls. At 160 that shows the skirting, the blue-grey dado and
+    32 of cream over it: the Institute's corridor wall, lower. At 128 it would be dado to the ceiling.
+- **The part**: `map_parts.part(wadf, xl, "TRIALS", 960, 384, 1)`, as the lab dresses it.
+  - **dx 960, dy 384**: the part spans x 1344..3008, y -480..1120. MAP13's easternmost vertex is x 1280 (the range's
+    RED recess stub).
+  - Its mouth (id's line 200) is sewn to the corridor's edge (1568, 192)-(1440, 192).
+  - Its sectors carry no user_music (the tool takes it off), and MAP13 has no AjarClassic handler, so MAP13's own
+    music plays throughout.
+- **Nobody lives there**: no monster or ambush spot is in the wing or the corridor.
+- **The find**, in closet 93 between the booths (id's blue card's place), plain pickups, not counted as a secret:
+  - **a medikit** at (2384, 736);
+  - **a box of shells** (20) at (2416, 736). The shotgun is the level's first weapon, lying in the optics hall by the
+    start, so the box is for a weapon the player has by the time the wing can be reached. The super shotgun takes
+    shells too.
+  - tools/budget.py on MAP13 (Resident): ammunition worth 51650 damage against 22020 hp of monsters (x2.35), heal 695.
+    The box adds 1400 of damage (x2.41) and the medikit 25 of health.
+
+### Asserted in the build (classic.py)
+
+- The plain MAP13 is the plain package's, byte for byte (169559 bytes, sha1 729683b37f41).
+- PUZZLE is the kept proof's.
+- Both TEAL leaves stand where they were. The doorway is at least 64 wide, 32 or more from frame 102's mouth and 8 or
+  more from the leaf's face.
+- The corridor's east run is in the free ground (y 208..800), wider than the doorway on both sides, and clear of
+  frame 102's stub.
+- The shut doors are on the 64s of the north wall, clear of the doorway's corner and of the turn.
+- Every solid thing in the corridor leaves 64 or more of free way (141); every thing of the corridor's stands in it.
+- The part lies east of everything of MAP13's.
+- `wing_apart`:
+  - no point of the corridor or the opening (on an 8 grid) lies inside a sector of MAP13;
+  - no vertex of the part lies inside a sector of the own map;
+  - the lab's `apart()` (no line of the part crosses one of the own map's but at the seam);
+  - **the wing meets MAP13 at the doorway's line alone**.
+- The find stands in sector 93.
+- The tool's own asserts for the part.
+
+### Sight
+
+The wing and MAP13 share one line, the doorway's mouth in the hall's east wall (asserted above). Every line of sight
+from the corridor or the part into MAP13 therefore passes through that line, a line of the hall, and whatever it then
+sees is seen from a point of the hall. So no target or sensor comes into view that the hall does not already see.
+The corridor and the part have no portal, frame or mirror. This was checked by that argument and the build's assert,
+not by casting rays.
+
+### The letters A and B
+
+MAP13's own test cells read TEST CELL over their doors (both). No A or B is drawn on them. The only A and B the
+player sees in MAP13 are on the optics hall's blackboard (BB, the hall's south wall), chalked "A - B - A", a sketch
+shared with MAP11. In the wing the booths carry a large red A and B over their doors and BOOTH A, BOOTH B plates.
+Nothing was changed.
+
+### Checks (the full build of the committed code, into scratch: 1052 s at a load near 30)
+
+- **The build**: every assert above passed. MAP13 solvable in 23 door actions, 1090138 states, 0 stuck (the kept
+  proof). switches: 82 pictures, none lower than its wall, in 75 maps.
+- **pkgdiff against main's packages** (main at a2017dc; this branch is main plus the parts lab, not yet merged).
+  - The plain package: 6058 against 6065 entries; 6054 identical, 4 differ, 7 new.
+    - Mine: textures/AJIQ305.png (the sign, new), zscript/map13test.zs (MODE 4 added), one line in zscript/ajar.zs
+      (MODE 4's dispatch).
+    - The parts lab's: AJIQ300..304, zscript/partstest.zs, its lines in mapinfo.txt, zscript.zs and ajar.zs.
+    - maps/MAP13.wad is identical to main's.
+  - The classic package: 9 against 11 entries; 9 identical. New: maps/MAP13.wad (mine) and maps/PARTS.wad (the lab's).
+- **Smoke** (each run once unless said; checks passed, failed):
+  - With the classic package (the map with the wing):
+    - MODE 1, the whole solution (with -nomonsters, as map13.zs says), twice: 53, 0 both times;
+    - MODE 2, 27 views taken, no script error;
+    - MODE 3, the ring's cases: 29, 0.
+  - With the plain package alone: MODE 1 53, 0; MODE 2 27 views; MODE 3 29, 0.
+  - **MODE 4** (new; `tools/smoke_MAP13_4.cfg`, classic package): 13, 0.
+    - As loaded: nobody in the wing (monsters and ambush spots), the doorway's lines shut to monsters, no music of the
+      wing's own (user_music empty at nine points), the find standing, the leaf where it leans.
+    - Then on foot by the player's own forward key at a run, from the level's start: through the doorway; along the
+      corridor and through the mouth; into booth A; into booth B; round the booths' block, up the steps 90 to 92 and
+      through door 94 into closet 93 (z 48), the medikit and the shells picked up (health 20 to 45, shells up 20);
+      back the whole way into the optics hall.
+    - No monster alive at the end.
+- **Views** (MODE 4, 16, looked at by the worker; in the task's scratch views/):
+  - the doorway with its sign from the start's side, from by frame 102 with the TEAL leaf, straight on, and from the
+    hall's north past the leaf;
+  - the corridor from the doorway, and its turn south to the mouth;
+  - the trials hall from its mouth and from its own corridor;
+  - MAP27's views 90 to 93 moved with the part;
+  - the closet with the find;
+  - the east wall (plain);
+  - back along the corridor into the optics hall, and the doorway from the corridor's side.
+
+**After the corridor's mend** (a full build of the committed code into scratch; every assert above passed; MAP13
+solvable in 23 door actions, 1090138 states, 0 stuck; switches 82 in 75 maps):
+- pkgdiff against main's packages: the plain package 6058 against 6066 entries, 6054 identical, 4 differ (as
+  above), 8 new (one more: textures/AJIU300.png, the shut door's face); maps/MAP13.wad identical to main's. The
+  classic package as above.
+- With the classic package: MODE 4 13, 0 (its walk's first box widened to the 160 corridor); MODE 1 with
+  -nomonsters 53, 0.
+- MODE 4 now takes 19 views: 05, 06, 15 and 16 again (on the run's axis, y 440), 17 the first shut door straight on,
+  18 the second from along the wall with SAFETY FIRST on the end wall, 19 the notice board with its bench and the fire
+  point beyond. The door faces stand on the floor with the wall running on over them and either side; the notice is
+  centred on the end wall and seen from the doorway; nothing stands in the way.
+
+### What reads well, what reads badly
+
+- **Well.**
+  - The sign is read from across the hall.
+  - The doorway reads as one of the Institute's (MAP11's jambs), and the corridor as the Institute's corridor, lower.
+  - Through the mouth the trials hall's green walls and grey floor begin at a clean seam.
+  - The booths, the instruments and the notices are the eve's, and the find shows from the steps.
+- **Badly.**
+  - From the hall's north part the TEAL leaf stands in front of the doorway's north half; from the south and from
+    straight on it does not.
+  - Frame 102, the doorway's neighbour, shows as a dark strip from floor to ceiling. That is MAP13's own frame, the
+    same in the plain package, and nothing here changed it.
+  - At the start the level's hint text covers the sign in the first view.
+
+### Not tested
+
+- Play by hand.
+- Monsters at the doorway in a real fight (the line's flag is read, no monster was made to try it).
+- A door carried through the wing and out again (no frame is in the wing, and carrying is the player's).
+- The automap, sound, savegames.
+- MODE 1 with monsters.
+
+## MAP11: the waiting hall and the museum's way, as built (2026-12-11)
+
+Task `map11-waiting` (a worker on Opus), point 1 of "Which part where" in "MAP27's parts in the maps 11 to 20: the
+placement". **In the classic package only**, MAP11 has a wing east of its lobby: the waiting hall (the octagon) and
+the museum's way with the room of the four green columns, of MAP27's eve, and **the level begins in the waiting
+hall**. The plain package's MAP11 is as it was, byte for byte. **Not played by Vadim.**
+
+### What was built
+
+- **How MAP11 is built twice**: as MAP13 (`map_parts.WINGS["MAP11"]`, `level11`; tools/classic.py levels(): MAP11,
+  after MAP13's lines). `plain_level(("map_institute1",))`, `same_as_plain`, `proof_kept`, `wing_apart` serve both
+  maps unchanged.
+- **The part**: `map_parts.part(wadf, xl, "WAITING", 2688, 1600, 1)`, as the lab dresses it. It spans x 1408..4480,
+  y -320..1344. Its westernmost walls (the mouth at x 1408, y 416..544, and the octagon's west bay, id's line 546, y
+  896..1088) stand 48 east of the canteen's east wall (x 1360, y 672..1120); everything else of it is east of x 1600,
+  clear of the gallery's RED recess stub (x 1360..1424, y 1184..1248). The mouth is id's doorway 3 (line 698).
+- **The doorway**: MAP11's plain opening (16 deep, 96 high) in the lobby's east wall, x 1024, **y 416..544, 128
+  wide**: 64 of wall to frame 102's mouth (y 288..352), 96 to the lobby's north wall. Nothing hangs on that stretch
+  and nothing stands by it (asserted). Its lobby-side line is shut to monsters. **WAITING HALL** over it: AJIQ311,
+  named from MAP11 (`WINGS[...]["sign"]`), so that the sign table's numbers do not hang on which wing is merged
+  first (MAP13's stays AJIQ305).
+- **The corridor**: MAP13's, shorter. The Institute's corridor look (CO, FC, KC), **160 wide, 160 high**, walls laid
+  with their foot on the floor (offsety 96), x 1040..1408, y 400..560, straight east from the opening to doorway 3:
+  368 long, the shortest straight run (the part cannot come further west: its west bay would meet the canteen).
+  Light 180, between the lobby's 200 and the hall's 160 (MAP13's rule: its corridor is between its two rooms').
+  - **One shut door** in the north wall, x 1216..1280: MAP13's face AJIU300 (`map_parts.FACES`), on the 64s (one in
+    368, as MAP13 has two in its 784).
+  - **The eve's corridor things** on the south wall, by `corridor_things` (MAP13's `dress13` made into a helper both
+    maps call; MAP13's call and its MAP13.wad are unchanged): the notice board with the bench under it, centred at x
+    1136, the fire point at x 1312. 19 things; 141 of free way past the bench.
+  - No notice on an end wall: the run's ends are the opening and the hall's doorway.
+  - MAP13's asserts: the door on the 64s, every solid thing leaves 64 or more of way, every thing inside the corridor.
+- **The start** (the level's only player start; no coop or deathmatch starts): in the classic package at (2400, 480),
+  the octagon's east half on doorway 3's axis, 160 west of door 166's arch, **facing west**: ahead the two lit
+  squares with their palms and, through doorway 3 and the corridor, the lobby. The plain start (512, 80, facing north)
+  is as it was. At the first tics MAP11 does nothing that reads the start: the hint "USE a door to take it with
+  you..." shows wherever he stands, the music is the level's (AJM_DSTB; the part's user_music is taken off), BoothRule
+  and the booth's survey read the hall's geometry only, and MODE 1's walk poses him at its tic 10 before it moves.
+  The shotgun (512, 170) and the TEAL leaf stay by the old start, a walk of about 1400 from the new one.
+- **Nobody lives there**: no monster or ambush spot of MAP11's in the corridor or the part (asserted); the doorway's
+  line stops monsters; no sector special in the wing (no secret).
+- **The find**, in closet 71 behind door 72 (id's berserk's place), plain pickups, **not a counted secret**: a
+  medikit at (4352, 576) and a box of shells (20) at (4400, 576). The closet is behind an ordinary door off the room
+  of the columns, not hidden, so counting it would make a secret of a room any visitor opens. The shotgun is the
+  first weapon MAP11 gives (by the old start). tools/budget.py on MAP11 (Resident): ammunition worth 36990 against
+  15620 hp of monsters (x2.37), heal 520; the box adds 1400 (x2.46), the medikit 25.
+- **The closed mouths shut, every part** (`map_parts.MOUTHS`, `_shut`; the pictures `tools/gfx_parts.py`, names
+  AJPM<part's initial><id's line>): a mouth 112 to 128 wide shows **shut double doors of the Institute** (two of its
+  plain steel leaves in a steel frame, meeting in the middle, pull handles); a wider one a **steel roller shutter,
+  down** (the roller's box, a guide rail each side, slats, a bottom bar with a handle and a padlocked hasp, the
+  Institute's khaki steel). The room's own wall is carried over each, laid where the wall was (the picture holds the
+  wall's shift, so the line's offsetx is 0). MAP11's five: the octagon's lines 60 (128), 546 (112) and 749 (128)
+  doors; the museum's way's 594 (192) and 521 (the 240 diagonal) shutters. The lab's other five change with them in
+  PARTS: GALLERY 187, 213 and 818 shutters, STORE 280 and 374 doors (68 high).
+- **MODE 12** (new; `src/zscript/map11wing.zs`, `tools/smoke_MAP11_12.cfg`, classic package): as loaded, the start in
+  the octagon facing west, nobody in the wing, the doorway's lines shut to monsters, the find standing; 18 views;
+  then on foot by the forward key at a run from the start: west through doorway 3 and the corridor into the lobby to
+  the old start, back into the hall, through id's arch (door 166) into the museum's way, to the columns and into
+  closet 71, the find picked up (health 20 to 45, shells up 20), nobody came in.
+
+### Checks (the full build of the committed code into scratch: 708 s, the classic package 176 s)
+
+- **The build**: every assert passed. The plain MAP11 made again is the plain package's byte for byte (204532,
+  sha1 3e65522607ad); PUZZLE the kept proof's; MAP11 solvable in 10 door actions, 122867 states, 0 stuck; switches 82
+  pictures in 75 maps; `wing_apart` passed (the wing meets MAP11 at the doorway's line alone). MAP13's plain level
+  still byte for byte.
+- **pkgdiff against main's packages** (main at 70dc42e; this branch holds main and map13-trials):
+  - The plain package: 6066 against 6080 entries, 6063 identical, 3 differ, 14 new. Mine: AJIQ311, the ten AJPM
+    pictures, zscript/map11wing.zs, a line each in zscript.zs and ajar.zs. MAP13's task's: AJIQ305, AJIU300,
+    map13test.zs, its line in ajar.zs. maps/MAP11.wad identical to main's.
+  - The classic package: 11 against 12 entries. New maps/MAP11.wad (mine) and maps/MAP13.wad (MAP13's task's);
+    maps/PARTS.wad differs in the ten closed mouths' sides only (texture and offsetx); nothing else.
+  - Against map13-trials' own classic package (its build of 7077c68): maps/MAP13.wad identical.
+- **Smoke**, each once (checks passed, failed):
+  - With the classic package: MODE 12 13, 0 (18 views); MODE 1 27, 0; MODE 2 38 views, no script error; MODE 3 16, 0;
+    MODE 4 2, 0; MODE 5 2, 0; MODE 6 2, 0; MODE 7 22, 0; MODE 8 12, 0; MODE 9 (+skill 0) 4, 0; MODE 10 3, 0; MODE 11
+    26, 0; PARTS MODE 1 15, 0; PARTS MODE 2 49, 0 (47 views, the ten shut mouths in them).
+  - With the plain package alone: MODE 1 27, 0.
+  - **MODE 41** (the hand-run picture of the board on the lobby's north wall) warps and keeps the start's angle: with
+    the classic package it now looks at the lobby's west wall. Run it with the plain package (the board is the same
+    in both); it was not changed.
+
+### What reads well, what reads badly
+
+- **Well.** The sign reads across the lobby, and through the doorway the corridor's door, notice board and fire point
+  are MAP13's. The start looks west down the octagon to doorway 3, the lit squares either side. The roller shutters
+  read as shutters at play distance (box, rails, slats, handle, padlock); the double doors as steel doors of the
+  Institute. The columns' room and the find in the closet read from the room.
+- **Badly.** The double doors under the octagon's 144 ceiling show 48 of plain wall over a 96 door: right for a
+  door, a little low for the hall. The shutters' padlock and hasp are small at a distance. In the first view the
+  level's hint text covers the middle of the picture.
+
+### Not tested
+
+- Play by hand; the whole level played from the new start (MODE 1 poses him in the lobby).
+- Monsters at the doorway in a real fight (the line's flag is read; no monster was made to try it).
+- A door carried through the wing and out again (no frame is in the wing).
+- The automap, sound, savegames in the wing.
+
+## MAP28: the dressing of parts 1 to 3 (built 2026-12-11)
+
+Task map28-dress-a: the six items as decided, nothing of the puzzle changed (no frame, door, stand rule or model
+moved; tools/puzzle28.py not run). Helpers in `tools/dress28.py`, pictures in `tools/gfx_return_dress.py` (AJ28A...),
+the views in `src/zscript/map28dresstest.zs` (MODE 17 on MAP28 and MAP22, views only, `tools/smoke_MAP28_17.cfg`,
+`smoke_MAP22_17.cfg`).
+
+### What was built, where
+
+1. **The hall and the way out on the 13th** (`tools/map_return.py`). The hall THEN 96 -> 120, laid joined
+   (ajarmap.shaped; every line given in it cut at its ends after) under six ceiling fittings (`FITTINGS13`, local
+   (176, 144), (848, 144), (512, 144), (208, 576), (816, 576), (512, 608); AJLITE 8 up, a trim rim), each with its pool
+   in steps of 12 (132, 144, 156, 168 under it), clear of the machine, the pictures and the banks' fronts; the
+   standing lamp by the west doorway's pool redrawn in steps of 12 (`hall_glows()`). The 15th: the same six fittings
+   unlit (AJ28ALU), its light as it was; AFTER none. The way out (`lit_way()`): corridor and leg 96 -> 112, the
+   covered way 80 -> 112, fittings with pools in steps of 12 (two in the corridor, two in its leg, two in the
+   covered way), and `END_LAMP` over the transit house's north door (-256, 3304): the covered way brightens toward it
+   in seven steps of 12 across its whole width, the door the brightest thing (196). (There is no switch at the
+   covered way's end any more: stage 1's was replaced by that door; the lamp is over the door.)
+2. **The ravine's walls THEN** (`tools/map_return_hill.py` `banks_glow()`, `BANK_GLOW`): a strip along each bank
+   172 at the face, 160 to 40, 148 to 64, 136 to 88 over the ravine's 124 (the brief's 136..144 at the wall left the
+   far wall still black in the pictures), the brightest of it and a lamp's pool kept (dress28.glow/lit); a lamp more
+   by the path under the far bank, (-320, 2568), at the longest dark stretch.
+3. **The wreck** (`deck_pieces()`, `wreck_beside()`; `src/zscript/night.zs`: a deck sector's `user_rest`, an int,
+   moves its rest by that much, default 0). Both times, same pieces: three lengths (y 2400..2436 at -110, 2456..2536
+   at -120, 2556..2592 at -125), two gaps to the floor (-128, the rock flat), two snapped joists across each gap
+   (-123), the breaks' faces splintered plank ends (the lengths' `side`, seen only once down: AJ28ASP THEN, AJ28ASQ
+   NOW). THEN scorched where charges sat (AJ28ASC at (104..140, 2456..2480) and (184..216, 2404..2424)); NOW the
+   forty-year flat (AJ28HWK) and two boards rotted through to the rock. Beside it, flat in the ravine's floor until
+   the deck lands and then risen (Land moves them up): two parapets lying (west 56..80 x 2528..2588, east 236..260 x
+   2404..2468, 8 high, their boarding up), three snapped posts standing (AJ28APT / AJ28APN: (84..92, 2572..2580) to
+   -76, (228..236, 2524..2532) to -72, (228..236, 2580..2588) to -84) and one lying aslant (252..304, 2534..2586).
+   (160, 2496) and both parapets at y 2496 come to rest at -120 as before; nh.falls stays 2.
+4. **The east steps NOW** (`east_steps_now()`, `STEPS_BOX` 512..800 x 2400..2520): the same eight rises of 16, each
+   riser a ragged line (points every 24 at most, off by up to 6), each north edge ragged and never south of the old
+   one; treads trodden earth (AJ28AEP), risers worn rock (AJ28ARK, no courses); four boulders against the far wall
+   (`BOULDERS`, 18..44 high, the same rock), weeds round their feet (AJ28AWR, on MAP07's rock flat).
+5. **The back lane THEN** (`tools/map_return_depot.py`): 120 -> 132, five lamps (`LAMPS_BACK`, the fifth at
+   (2144, 2568) in the north-east corner, part frame), pools in six rings of 10 (`BACK_RINGS`, to +60), the halt's
+   lantern in seven (`LANTERN_RINGS`, to +70).
+6. **The door rests as bodies** (`dress28.rest`, `rest_features`, `rest_controls`): two trestles of four legs (6 by
+   6, solid to 60: AJ28ALG sides, AJ28ARF ends), a rail on the front legs and a head over each trestle (a solid 3D
+   floor 52..60, AJ28ART faces with the felt pad) and a stretcher under each head (22..28, AJ28ARS), behind the USE
+   line, which stays where it was (its card AJNSTR and the notch's AJNSTS sides are gone). MAP28: the 13th's and the
+   15th's wing rest (tags 2892/2893 and 2894/2895, controls at (7808, 0) and (7808, 256)), the yard's THEN (2897/2898,
+   (7808, 512)); the rail 2 behind the line. MAP22 (`tools/map_dayreturn.py` `STAND22`): the same body under the tag,
+   x 192..320 (as wide as the tag: no edge of it cuts the plate), the rail 5 behind the line y 972 (MODE 1's walk
+   stands at (200, 960)), 18 deep, 2 of floor behind it; tags 2296/2297, controls east of everything. town.zs
+   Map22Stand, its DoomEdNum 20404, its sprites AJWS A/B and mapcheck's 20404 are gone. MAP28 has no door rest NOW
+   (the yard's is THEN only, the wing's the 13th and the 15th), so no weathered rest was built.
+
+### Checks (the last full plain build, commit f349688; package in the task's scratch, pk/final.pk3)
+
+- Build complete. MAP22's proof as before: solvable in 10 door actions, 1,212,387 states, 0 stuck. MAP28's model
+  not touched (puzzle28 not run).
+- Smoke runs on the package, passed / failed (main's package in the same runs alongside): MAP28 MODE 3 140 / 0, level
+  exited (at TIMEOUT 1000; at 600 it ran out in the last part, 137 / 0, as main's own run did at 600); MODE 4 25 / 0;
+  MODE 5 15 / 0; MODE 6 1 / 0; MODE 7 101 / 0 (main 101); MODE 8 1 / 0; MODE 9 66 / 0, exited; MODE 10 129 / 0,
+  exited; MODE 11 1 / 0; MODE 12 1 / 0; MODE 16 39 / 0. MAP22 MODE 1 115 / 0, exited (main 115, exited); MODE 3
+  1 / 0. No script errors. (A first build failed MAP22 MODE 1's walkTo_200_13248: the rest's leg stopped the walk to
+  (200, 960) at x 176; the rail was put 5 behind the line, 6d77a62.)
+- mapcheck MAP28: the same 10 problems as main's, line for line (10 WALL: the night lab's clocks, plates and voices
+  against their walls; the brief's "12" was an older count); MAP22: the same 26 as main's. thingcheck and itemcheck: 0 for both maps.
+- pkgdiff against main's package: MAP28.wad, MAP22.wad, mapinfo.txt (the views' handler; Map22Stand's number gone),
+  zscript.zs (the include), town.zs (Map22Stand gone), night.zs (user_rest), the new zscript/map28dresstest.zs, 14 new
+  pictures (AJ28A...), AJWS A0/B0 gone. MAP29.wad, MAP07.wad and everything else identical; the classic package's
+  entries identical.
+- Pictures (MODE 17, before on main's package with the views script added, after on this one; the task's scratch,
+  views/b28_NN, a28_NN, b22_NN, a22_NN, side by side in views/cmp_*): each looked at.
+
+### Departures from the brief
+
+- The ravine's strips are brighter than asked (172 at the wall, not 136..144): at 144 the far wall was still black.
+- night.zs changed (a deck sector's `user_rest`): the wreck's lengths at heights of their own and the pieces rising
+  beside it need it; with no user_rest every deck falls as before. Not in the brief's list of files that may differ.
+- The covered way's "end switch" is the transit house's north door (stage 1's switch is gone); the lamp is over it.
+- The way out's corridor leg has two fittings (was one), the covered way two and the end lamp (was three).
+- MAP22's rest is 128 wide (the tag's width, MAP28's wing rest's), not 112, and its rail 5 behind the line, not 2.
+- No weathered rest NOW: MAP28 has no door rest NOW.
+
+### Not tested, weak
+
+- Nothing played by hand; the views are the software renderer's, his is darker.
+- The wreck's height differences are small (10, 0, -5 over the gaps' -128); from the hillside the breaks read by
+  their gaps and splintered faces more than by height. The scorch is a dark patch on the planks, small from afar.
+- The rest's trestles are plain boxes of timber (legs 6 wide, a rail and heads), no A-frame: from the front they read
+  as a frame with a rail. MAP22's is only 18 deep (the wall behind, the walk before), its trestles thin.
+- The 13th's wing corridor (where its rest stands) is as dark as before (96): not in the brief.
+- MAP28 has about 470 more sectors (the pools in steps, the wreck, the steps): no slowdown seen in the runs.
+
+## MAP28: the dressing of the goods cellar and the exit (built 2026-12-11)
+
+Task map28-dress-b (a worker on Opus): eight items of dressing, nothing of the puzzle changed. The pictures are in
+`tools/gfx_return_dressb.py` (all new names AJ28B..., the desk lamp's sprite AJ8L); the map code in
+`tools/map_return_hill.py` (items 1 to 3), `tools/map_return_square.py` (4, 5, 7, 8) and
+`tools/map_return_theatre.py` with the square's `dress_mouth2` (6). The views: MAP28 MODE 28
+(`src/zscript/map28dressbtest.zs`, 56 views from fixed spots, `tools/smoke_MAP28_28.cfg`).
+
+### What is built where
+
+1. **The goods cellar NOW** (`cellar_now`): forty years abandoned.
+   - The vault's west bay is fallen in (HOLE, x 628..680, y 3226..3264): sky over it at FALL_SKY, its broken edge
+     AJ28BEH, roots and turf hanging from its long edges (AJ28BRO).
+   - Under it a fall of brick and earth (HEAP, mended after the first look, which read it as a small stepped pyramid):
+     five levels, each a ragged outline of two or three slanting pieces, lying off one another and rising 5, 11, 5,
+     11, 5 to 37; steep on the west, spilt east and south-east, two blocks on that slope; a crown of three pieces side
+     by side at 41, 44 and 48; five lumps 4 to 9 high at its foot, some a little way off, none under the hell knight at
+     (740, 3250). No edge runs along the walls. The rises show the vault's masonry in lumps (AJ28BHB) and earth
+     (AJ28BHS) by turns, weeds on the upper levels (AJ28BHW). The pieces are cut exactly over the daylight's rings
+     (heap_pieces), so the rings are as they were.
+   - Daylight in rings round the hole (DAY_RINGS 200 to 128, steps of 12; the hole 212), over a grey dimness of 116
+     (the east band 126). No lamp is lit: THEN's two fittings hang dead (AJ28BLD).
+   - Standing water at the floor's height in the north-east (WATER, flat AJ28BWA). The walls are damp with a tide line
+     22 over the floor (AJ28BDW).
+   - The third rack toppled onto its side where it stood (TOPPLED, 16 high: AJ28BRL, AJ28BRT). The crates are sunk to
+     heaps of board 24 to 36 high (AJ28BKH, AJ28BKT) at THEN's places. THEN is as before.
+2. **The hoist's car**: THEN a lamp in the shaft's ceiling over the car's back (SHAFT_LAMP, 232; the well 200, the car
+   212). The upper over the car's roof on its three shaft sides (AJ28BCU THEN, AJ28BCV NOW, rusted) shows the roof's
+   rim in hazard stripes, the frame to the crosshead and the ropes. The landing's window grille has wide openings
+   (AJ28BGW, bars 28 apart). Mechanics, heights and seconds are unchanged.
+3. **The ramp's steps**: a stepped soffit (RAMP_CEILS -96, -80, -64, -48, -32). Clear over the five treads: 139, 133,
+   128, 123, 117.
+4. **The line office** (`office_furniture`, MAP22's coordinates): a night clerk's office. The office is laid in three
+   strips, so that no cut runs into GREEN's far side or the winder.
+   - **Desk** on the north wall east of the clock (x 680..762): a pedestal of three drawers, 31 high (AJ28BDF front,
+     AJ28BDS sides), an end panel, and the knee hole open under the desktop. The desktop is a 3D slab 27..31 (green
+     lino AJ28BDT, tag 28601).
+   - **On the desk**: the open ledger (its own slab 27..32, AJ28BLG, tag 28602) and the desk lamp on the pedestal
+     (Map28DeskLamp, DoomEdNum 20660, sprite AJ8L at scale 0.5, bright), with its pool (208 inside 196, the office
+     184).
+   - **Chair** before the knee hole: four legs, the seat a slab 16..19 (28603), back posts 40 high, the back a slab
+     28..40 (28604). The posts are south of y -176 (mapcheck).
+   - **Filing cabinet** beside the desk (x 658..680, 52 high, AJ28BFC).
+   - **West wall**: the radiator (36 high), the key board over it (a slab 4 deep, 56..92, AJ28BKY, 28605) and a coat
+     on its hook north of them (a slab 8 by 16, 28..64, AJ28BCT, 28606).
+   - **Papers** (flat): the town's route diagram "СХЕМА МАРШРУТОВ" on the south wall (AJ28BNR), and the duty roster
+     "ГРАФИК ДЕЖУРСТВ" for the 13th over the desk (AJ28BND), tonight's shift marked.
+   - The slabs' control sectors are at SLAB_AT (-1664, 1600 + 96 k), off the map's west.
+   - The clock, the winder, GREEN's far side, the way in and every supply keep their places, with 64 before them.
+5. **The station at fight 3** (`station_lamps`, after the fights are placed). MAP05's station, dimmed by night, is
+   lit again where the company comes and he fights:
+   - the vestibule and the concourse's south part to 122 (the night's 110 + 12);
+   - platform 1, the tracks and the far platform's west part to 128 (120 + 8);
+   - pools round the standing lamps of 128, 140, 152 and 164 (out to 160, 120, 80 and 40). The lamps are MAP05's,
+     the one by frame 131, and four new ones on the platforms' backs: (1056, 290), (1400, 290), (1000, 1250),
+     (1400, 1250).
+   - The concourse's north end, the platforms' east ends and the rooms stay at the night's.
+   - The station's rectangular and right-angled sectors without a tag are cut into cells along the pools.
+   - Every line on a cut sector's outline keeps facing as it did (back=). Frame 131's mouth and the waiting room's
+     door needed it; see "Found" below.
+   - Light steps are 12 or less except at the rooms' doorways (the waiting room 96, the passage at MAP05's x 512..528).
+   - MAP05's own wad is unchanged.
+6. **LINE 2's mouth in the foyer**: dressed as one of the foyer's doorways.
+   - A mahogany architrave with gilt beads beside it (JAMBS: AJ28BAW, AJ28BAE, with a rosette block and a plinth
+     each).
+   - A head over the opening (the mouth's upper AJ28BAH: lintel, cornice and the small enamel 2).
+   - Mahogany reveals and soffit in its recess (AJ28BRV, AJ28BWD), its floor the foyer's marble.
+   - Its ids and geometry are as they were. Through the portal one still sees the bus side's white stone recess.
+7. **The bus's plates**: each line's plate hangs on the panel beside its door, at eye height (41..63), its holder's
+   arm on the door's jamb (AJ28BP1..8). That is the panel east of the door on the south face, and west of it on the
+   north face: to the door's right as seen from outside. The door's own head is plain (AJ28BTP). The plates carry
+   the hours: 1 ГОСТИНИЦА 5.30-23.00, 2 ТЕАТР 6.00-22.30, 3 6.30-22.00, N4 23.30-4.30, 5 ВОКЗАЛ 4.00-23.10, 6
+   6.00-21.30, 7 ДЕПО 5.45-23.15, 8 ПЕРЕСАДКА 6.15-22.45. The night's lines are in red.
+8. **The shelter's timetable** (AJ28DT2, `gfx_return_dressb.timetable28`): MAP22's sheet by night. The table is
+   below.
+
+### The two timetables, row by row
+
+| row | MAP22's sheet (`gfx_dayreturn.timetable_on`) | MAP28's sheet (AJ28DT2) |
+|---|---|---|
+| 1 | 1 ГОСТИНИЦА | 1 ГОСТИНИЦА 5.30-23.00 |
+| 2 | 2 ТЕАТР | 2 ТЕАТР 6.00-22.30 (red) |
+| 3 | 3 (the number alone) | 3 6.30-22.00 (beside the number) |
+| 4 | 4 — (a dash) | 4 — (a dash) |
+| 5 | 5 ВОКЗАЛ | 5 ВОКЗАЛ 4.00-23.10 (red) |
+| 6 | 6 ИНСТИТУТ | 6 ИНСТИТУТ 6.00-21.30 |
+| 7 | 7 ДЕПО | 7 ДЕПО 5.45-23.15 |
+| 8 | 8 ПЕРЕСАДКА | 8 ПЕРЕСАДКА 6.15-22.45 |
+| under a rule | (none) | N4 23.30-4.30 (red) |
+
+MAP28's old sheet had N4 in row 4.
+
+### The checks
+
+The last full build was plain, with everything committed (`./build.sh`, PyPy, at 09a2a47). Its package was checked:
+
+- **The build** completes. MAP28's measure lines are the same as on main's code, word for word (a dump from the
+  generator at both commits). The MAP28 model, `puzzle28.py`, is unchanged.
+- **The smoke runs** (one run each, checks passed and failed):
+  - MODE 3: 138, 0, levelExited.
+  - MODE 9: 64, 0, levelExited.
+  - MODE 10: 127, 0, levelExited.
+  - MODE 3, 9 and 10 on main's package: the same 138, 64 and 127, with levelExited.
+  - MODE 4: 24, 0. MODE 5: 14, 0. MODE 7: 100, 0. MODE 16: 38, 0.
+  - MODE 6, 8, 11 and 12 (views) ran to the end: 21, 120, 52 and 65 pictures.
+  - MODE 28 (the dressing's views) ran to the end: 55 pictures.
+  - No script errors.
+- **An earlier round failed** MODE 3, 9 and 10 (2, 2 and 4 failed: VIOLET could not be hung in frame 131). The cut
+  vestibule had turned the frame's mouth to face its recess, which is why every line now keeps its facing. Since
+  then, every one of MAP28's 217 lines with a special faces as on main: the same ends, the same front and back
+  sectors.
+- **mapcheck MAP28**: 10 problems, the same 10 WALLs as on main's code (main has no SLOT). thingcheck 0, itemcheck 0.
+- **pkgdiff against main's package**: 6,042 entries identical, 5 differ and 49 are new.
+  - Differ: mapinfo.txt, maps/MAP28.wad (5 new things, the slabs' controls, the cells), patches/AJ28DT2H.png,
+    textures.txt, zscript.zs.
+  - New: the AJ28B pictures, AJ8LA0, map28dress.zs and map28dressbtest.zs (in the join: the class Map28DressBTest; task a had taken the name).
+  - MAP22, MAP29, MAP05 and MAP03 are identical.
+
+### Departures and found
+
+- **The plates** are on the panel beside each door, not on the door's frame itself: the bus's door places are 64
+  wide with the door in them, and their jambs are 4 wide. Every panel between two doors carries the plate of the
+  door to its left (as seen from outside). The arm to the jamb tells which door it is.
+- **The ramp's clear height** over each tread was already 101 or more on main. It is now 117 or more.
+- **The excerpt's door lines keep MAP05's back=**: the waiting room's door has back=99, MAP05's number, which names
+  another sector in MAP28. It worked because the platform's sector came first. `station_lamps` puts it right in
+  MAP28. MAP22 has the same excerpt and the same stale number; that is left to the session, and its wad is unchanged.
+- **The shared helpers** (MAP22's bus, MAP29's sheet AJ28DT4) are not changed:
+  - MAP22's bus still has its plates over the doors.
+  - MAP29's sheet has N4 in row 4, as MAP28's old sheet had.
+  - Both wads are identical to main's.
+- **mapcheck counts 10 problems on main, not 12**: the 10 WALLs of the clocks, the winders and the voices, and no
+  SLOT. The new things add none.
+
+### Not tested
+
+- Nothing was played by hand.
+- The light was judged from the pictures and from a plan of the station's sector lights; nobody has walked through
+  it.
+- The coat, the key board and the ledger are 3D slabs, which mapcheck does not see. Nothing walks into them: they
+  hang over the radiator and the desk.
+
+### What reads weak
+
+- The heap is still made of flat levels, as anything in Doom is: from the fall's foot it reads as a rough pile, close
+  to as rubble in terraces; its top is narrow and from the east it rises like a cone.
+- The hole's sky is MAP28's one sky, so the daylight is told by the light on the floor, not by the sky's colour.
+- The coat is a navy box with a coat painted on its faces.
+- The roster's and the diagram's words are too small to read at a glance; the papers read as papers.
+- Seen frontally, the doorway in the foyer shows the bus side's white stone recess inside its mahogany reveals,
+  through the portal.
+- From across the square the plates' numbers are small. They are readable in the slant view, the hours are not.
+
+## MAP28: the dressing, the join and the last round (2026-12-11, the session)
+
+The two tasks were joined into `map28-dress-a` and merged as one. What the session did and saw:
+
+- **Sent back before the join**: the cellar's heap. In the first pictures it was six square levels one on another,
+  a small stepped pyramid under the hole. It is now ragged levels off one another, a crown of three pieces, loose
+  lumps round its foot, brick and earth mixed. Nothing else was sent back.
+- **The join's mends**: both workers had named their test of views `map28dresstest.zs` with the class
+  `Map28DressTest`. Parts 1 to 3 keep that name (MODE 17, MAP28 and MAP22); the cellar's and the exit's are
+  `map28dressbtest.zs`, `Map28DressBTest` (MODE 28, MAP28). `mapinfo.txt` and `gfx_return.py` keep both sides. The
+  two tasks' sector tags (2892 to 2898 and 2296, 2297; 28601 to 28606) and their control sectors (east of the map
+  at x 7808; west at x -1664) do not meet. One new editor number, 20660 (the desk lamp); none is taken twice.
+- **The turn** (15:27 to 17:27) brought MAP25's Entryway, MAP13's trials wing and MAP11's waiting hall (both
+  classic package only) from main. The pack was made twice: the first was built while the turn's merge came in, so
+  `wt.sh pack` refused it; the checks ran on the first, and the second differs from it only by MAP11's wing (12
+  new entries, `zscript.zs`, `ajar.zs`; the classic package one map more). MAP28.wad and MAP22.wad are the same
+  bytes in both.
+- **Checks on the joined package**, one run each, failed 0 each, no script error in any log:
+
+  | map | mode | passed | |
+  |---|---|---|---|
+  | MAP28 | 3 | 141 | the level exited (TIMEOUT 1100) |
+  | MAP28 | 4 | 25 | |
+  | MAP28 | 5 | 15 | |
+  | MAP28 | 7 | 101 | |
+  | MAP28 | 9 | 66 | the level exited |
+  | MAP28 | 10 | 129 | the level exited |
+  | MAP28 | 16 | 39 | |
+  | MAP22 | 1 | 106 by its own count | the level exited |
+
+  The counts are the lines `AJARTEST name=1` of each log, as worker a counted (its MODE 3: 140). MAP22 MODE 1's log
+  has six lines fewer than the worker's run (109 against 115): those six are MAP23's first checks after the exit,
+  cut by the run's end; MAP22's own line reads `dayReturnDone=1 checks=106 failed=0` in both. The view modes (MAP28
+  6, 8, 11, 12, 17, 28; MAP22 3, 17) ran to their ends.
+- mapcheck on the joined code: MAP28 6308 sectors, the same 10 WALLs as main; MAP22 1633 sectors, the same 26 lines
+  as main. thingcheck 0 and itemcheck 0 for both.
+- pkgdiff, main's package against the packed one: 6070 entries identical, 8 differ (`maps/MAP28.wad`,
+  `maps/MAP22.wad`, `mapinfo.txt`, `textures.txt`, `zscript.zs`, `zscript/night.zs`, `zscript/town.zs`, the
+  timetable `patches/AJ28DT2H.png`), 2 gone (MAP22's flat stand, `AJWSA0`, `AJWSB0`), 65 new (the `AJ28A` and
+  `AJ28B` pictures, `AJ8LA0`, three scripts). MAP29, MAP05, MAP07 and every other map are byte for byte main's;
+  the classic package is main's.
+- **Not tested**: nothing was played by hand. `night.zs` changed for every map with a falling deck (a sector's
+  `user_rest`, 0 unless a map sets it): only MAP28 sets it, and no other map's wad or test was run for it.
+
+## MAP17: the gallery and the canteen, as built (2026-12-11)
+
+Task `map17-gallery` (a worker on Opus), point 4 of "Which part where" in "MAP27's parts in the maps 11 to 20: the
+placement". **In the classic package only**, MAP17 has a wing north of its dispatch wing: the gallery of MAP27's eve
+(walked north along its scale) and, off its west side near the far end, the canteen with block 25. The plain package's
+MAP17 is as it was, byte for byte. **Not played by Vadim.**
+
+### What was built
+
+- **How MAP17 is built twice** (`tools/map_parts.py`: `WINGS["MAP17"]`, `level17`, `_Joined`, `_u`; tools/classic.py
+  levels(): MAP17, after MAP11's lines). `plain_level` imports map_institute1 to 6 and map_dispatch afresh, in
+  build.py's order (MAP17's names over ways and door faces are numbered after MAP11's to 16's). `same_as_plain` and
+  `proof_kept` as for MAP11 and MAP13; `part`, `mouth`, `sign_of`, `wing_apart` used unchanged.
+  - **What is new beside the helpers: `_Joined`.** MAP17's generator ends with `look17.apply`, which wraps the map's
+    parts() and refuses anything added to the map after it (MAP11's and MAP13's way, a deepcopy of the map with the
+    doorway cut into it, would either trip that assert or silently write the plain map). So the wing is a udmf Map of
+    its own (the opening and the lead), and `_Joined.parts()` puts the records together: the plain level's exactly as
+    look17 left them, but for the one wall the doorway is cut into, which is split at the two jambs (each piece laid
+    as udmf lays a wall cut there; asserted that the wall was laid by that rule); its middle becomes the doorway's
+    line (two-sided, the sign over the opening on the wing's side, dontpegtop, dontpegbottom, blockmonsters), its back
+    the opening's side; then the wing's records. It has `polys` too, so `wing_apart` reads it as it reads a map.
+  - map_dispatch.py, look17 and how the plain package is built and proved are not touched.
+- **The doorway**: x 1824..1952 in the dispatch wing's north wall (y 960; the wall is one line, x 1728..2176, CO as
+  built: look 4 keeps Post Box), **128 wide**, 96 high, 16 deep: `ajarmap.opening`, MAP17's own way (its jambs AJTRIM,
+  its flats AJTRIMF, light 170, as the passage from the press hall into the wing). 96 of wall to the west corner, 224 to
+  the east. Its line is shut to monsters. Nothing hangs on that wall (asserted: no picture within 32); nothing stands
+  within 96 of the wall closer than 24 to a jamb (asserted): the TEAL leaf at (1800, 870) is 24 west of the west jamb
+  and 90 off the wall, the medikit at (1760, 920) 64 west, the revenant at (2000, 900) 48 east.
+- **The sign GALLERY** over it on the wing's side: the names over ways' picture (gfx_institute.sign) on the wing's own
+  wall CO, as PRESS over the passage. Its key in `SIGNS` (look 3, CO, GALLERY, 32 into its 64, 128 wide, 96 high) is
+  the parts lab's own GALLERY sign's, so SIGNS gives it the lab's picture, **AJIQ302**, the same picture, and AJIQ317
+  is not drawn (the `sign` name in WINGS would be taken if the key were new).
+- **The lead**: x 1824..1952, y 976..1024, **48 long, the mouth's 128 wide**, straight north to the gallery's mouth (id's
+  line 199). The Institute's corridor: CO walls laid with the picture's foot on the floor (offsety 96), FC, KC, ceiling
+  160, light 212 (between the wing's 185 and the gallery's 240). A neck: no corridor things, no shut door.
+  - It is not 160 wide: the gallery's south wall runs on either side of its mouth (x 1728..1824 and 1952..2048) on the
+    line where the lead ends, so a wider lead would put walls of ours along the part's walls (wing_apart refuses it).
+- **The part**: `map_parts.part(wadf, xl, "GALLERY", 1344, 1152, 1)`, as the lab dresses it: the gallery x 1728..2048, y
+  1024..2560, the canteen x 1024..1728, y 2112..3392 (the part's bounds x 1024..2080, y 1024..3392), all north of y
+  1024; MAP17's northmost vertex is y 960. The scale, the eve's things and the three shut mouths (187 and 818 roller
+  shutters, 213 double doors) come with it. No user_music (the tool takes it off), no sector special but block 25's
+  top's lighting (66, the eve's): no secret.
+- **The change of look is at the doorway**: the frame (AJTRIM) and the sign are the dispatch's; behind them the lead in
+  the Institute's corridor look, then the gallery's green walls and grey floor at the mouth.
+- **Nobody lives there**: no monster or ambush spot of MAP17's in the lead or the part (asserted); the doorway stops
+  monsters (tested with a demon, below).
+- **MAP17's rules do not read the wing** (read in map17.zs and belt.zs): the belts, the hopper's line and the checkers
+  go by sector tags (901, 902) and the checkers' own sectors; the wing's sectors have no tag. AjarRing's room is a box
+  round the night room (x 2336..2720, y 128..384). The tests' rooms (InWing and the rest) are boxes south of y 960. The
+  music is the level's (AJM_PORT): MAP17 has no music by place. Secrets: still 3.
+- **The proof is not touched**: PUZZLE is the kept proof's; the wing has no frame and is part of the region "wing".
+- **The find**, at block 25's west foot (id's 4 shells' place, thing 101; the lab's spot), plain pickups, not a
+  secret: **a medikit** at (1184, 3016) and **a box of shells** (20) at (1184, 3064). Shells because id keeps shells
+  there and because the shotgun (the hall, by the start) and the super shotgun (the press hall) are both his before
+  steel door B lets him into the wing. tools/budget.py on MAP17 (Resident): ammunition worth 23520 against 10270 hp of
+  monsters (x2.29), heal 290; the box adds 1400 (x2.43), the medikit 25.
+- **MODE 12** (new; `src/zscript/map17wing.zs`, `tools/smoke_MAP17_12.cfg`, the classic package; its line in ajar.zs
+  before MAP17's own modes): as loaded, nobody in the wing (82 monsters and ambushers in the level, none there), the
+  doorway's line shut to monsters, the find standing, no music or secret of the wing's own; 15 views; then on foot by
+  the forward key at a run from inside the dispatch wing: through the doorway into the lead, up the gallery to the
+  canteen's opening, into the canteen, to block 25's foot (health 20 to 45, shells up 20), back into the dispatch wing;
+  last, a demon spawned at (1888, 820) and set on him while he stands in the gallery's south end: in 210 tics it comes to
+  30 of the doorway's middle and never north of y 930 (its radius 30: it stops at the line).
+
+### Checks (the full build of the code as committed into scratch: 839 s, the classic package 204 s, load about 23)
+
+- **The build**: every assert passed. The plain MAP17 made again is the plain package's byte for byte (122588, sha1
+  9166bd19e834); PUZZLE the kept proof's; MAP17 solvable in 16 door actions, 134055 states, 0 stuck; `wing_apart`: the
+  wing meets MAP17 at the doorway (1824, 960)-(1952, 960) alone. MAP11's and MAP13's plain levels still byte for byte.
+- **pkgdiff against main's packages** (main at 0c6b0bb, with map13-trials; this branch also holds map11-waiting):
+  - The plain package: 6068 against 6081 entries, 6066 identical, 2 differ (zscript.zs, zscript/ajar.zs: a line each
+    from MAP11's task and from mine), 13 new: mine zscript/map17wing.zs; MAP11's task's AJIQ311, the ten AJPM pictures,
+    map11wing.zs. maps/MAP17.wad identical to main's.
+  - The classic package: 11 against 13 entries: new maps/MAP17.wad (mine) and maps/MAP11.wad (MAP11's task's);
+    maps/PARTS.wad differs in the ten closed mouths' sides (MAP11's task's); MAP13.wad and the rest identical.
+  - Against map11-waiting's own classic package (its last build): MAP11.wad, MAP13.wad and PARTS.wad identical; MAP25.wad
+    differs (main's MAP25 merge came after that build); MAP17.wad new.
+- **Smoke** (each once; checks passed, failed):
+  - With the classic package: MODE 12 12, 0 (`galleryDone`); MODE 1 the whole solution 66, 0 with `levelExited` (64 of
+    them MAP17's, as with the plain package; the other two are MAP18's first checks, printed after the exit); MODE 2 33,
+    0; 3 42, 0; 4 8, 0; 5 2, 0 (its views); 6 3, 0 (`mtoLookDone`, 25 views); 7 30, 0; 8 13, 0; 9 12, 0; 10 9, 0; 11 7, 0
+    (`mtoSeenDone`, 10 views). No script error in any.
+  - With the plain package alone: MODE 1 64, 0, `levelExited`.
+- **Views** (MODE 12, 15, looked at by the worker; in the task's scratch views/, named by what they show): the doorway
+  from across the wing, close, and aslant by the TEAL leaves; the lead from the doorway; the gallery from its south end
+  with the scale; MAP27's 20 (the gallery south to its mouth), 78 (the canteen from the mouth's leg), 79 (block 25);
+  the canteen from its opening (mouth 46); the find; the three closed mouths; back from the gallery to the wing; from
+  the lead into the wing.
+
+### What reads well, what reads badly
+
+- **Well.** GALLERY reads across the wing on the wing's own wall, in the same plate as the wing's other names. The
+  opening is MAP17's own (the dark trim of every way out of its rooms); through it the short Institute neck and then the
+  gallery's green walls, its scale and its far doors in line. From the gallery the doorway shows the dispatch wing, its
+  doors and the bay beyond. The find shows at the pier's foot from the canteen's middle.
+- **Badly.** The lead is so short that, from the wing, it reads as a deep reveal of the doorway rather than a corridor.
+  From the wing's south the TEAL leaves stand to the left of the doorway and the medikit by the west corner. In the
+  canteen's west-mouth view (the lab's eye point) the find is under the eye.
+
+## MAP20: the cistern, as built (2026-12-11)
+
+Task `map20-cistern` (a worker on Opus), point 5 of "Which part where" in "MAP27's parts in the maps 11 to 20: the
+placement". **In the classic package only**, MAP20 "High Water" has a wing north of its pump house: the cistern of
+MAP27's eve. The plain package's MAP20 is as it was, byte for byte. **Not played by Vadim.**
+
+### What was built
+
+- **How MAP20 is built twice** (`tools/map_parts.py`, `level20`; `tools/classic.py` levels(): MAP20, three lines
+  after MAP13's).
+  - `plain_level()` imports map_institute1, map_clockdept and map_highwater afresh. map_highwater makes the whole
+    level on import, its measure and its music checks included, so they all run again on the plain map in the
+    classic process (about 9 s under PyPy). `same_as_plain()` then stops the build unless that map is the plain
+    package's maps/MAP20.wad byte for byte (373849 bytes, sha1 0653dac25723). Only after that is the wing added, to
+    the same `Map` in place (no deepcopy: the look's hook keeps the level's own sector list).
+  - Not a `WINGS` entry. WINGS hangs an Institute sign (AJIQ...) over its doorway; this doorway is one of MAP20's own,
+    with a plate in MAP20's manner.
+  - MAP20's map has a chunk (the left-handed bath) and joins, which `Map.textmap()` writes and `Map.parts()` does not,
+    and `classic.records()` takes the own map's `parts()`. So `level20` hands classic.py `_Records`: the records read
+    back from MAP20's TEXTMAP. The build asserts that `classic.textmap([], _Records(plain))` gives the plain TEXTMAP
+    back byte for byte. The pieces' records come first in the classic map, so MAP20's own indices shift; map20.zs,
+    water.zs and lefthand.zs find their things by tag, id, iterator and place, never by index.
+- **The place**: the cistern at **+ (3136, -128)**, x 1216..2328, y 1024..2048. The coal dock's music box
+  (`_SECOND_BOX`, x 2368.., y 1408..1760) is north-east. The pool reaches 600 east of the mouth's east end, so the
+  mouth can be at x 1728 at most: the pool's east edge is then x 2328, 40 short of the box. A straight passage north
+  from the doorway would put the pool in the dock's box, hence the turn.
+- **The doorway**: one of MAP20's own (`map_highwater.opening`: 32 deep, 96 high, the level's trim AJTRIM) in the pump
+  house's plain north wall, **x 1792..1920 at y 768, 128 wide**, 32 from the west wall. No line of the level's was on
+  that wall; no thing of the level's is within 64 of it (the stimpack (1824, 656) is 112 away). Its line on the pump
+  house's side is shut to monsters (blockmonsters).
+- **The plate** INSTITUTE SUPPLY (`AJVSUPLY`, `map_parts.SUPPLY20`): the level's plate over a way (`p_sign`: black
+  enamel, cream capitals in two lines, a brass rim, its foot just over the way's head at 200), 128 wide on the pump
+  house's wall picture AJVPH, drawn by `gfx_highwater.supply` (an added function and two added lines in `make()`,
+  after the PICS loop: no picture renumbered). Registered in `map_highwater.PICS` in the classic process only, so the
+  look's hook lays it as the level lays PLUNGE and COOLING HALL. Enlarged it reads cleanly; it is as flat as the
+  level's other plates (no screws, no relief), and the same height as COOLING HALL's on the east wall.
+- **The stair** (`STEPS20`): from the first step down, the Institute's pump-room look (PU walls, FP floor, KP ceiling),
+  ceiling 232, light 192 (the pump house 180, the cistern's walk 208). Floors **104 (the doorway) 88, 72 (two steps
+  north, 128 wide), 56 (the landing, x 1600..1920, y 864..992: the turn west), 40 (the last step, x 1600..1728, its
+  west wall splayed to the mouth's west end), then id's 16 down onto the walk at 16**. Every wall is laid as MAP27's
+  eve lays its walls (the picture's foot on its own step's floor); risers lower-unpegged with the lower step's offset,
+  so a riser shows the wall of the step below it. The walked length is about 400, so the landing has one of the eve's
+  pump-room pipes (`eve27.pipe_run` through `eve27.Dress`, `dress20`): along the landing's north and east walls at the
+  walk's height, a valve and a FLOW stencil pointing toward the cistern (30 things, all on the landing; eve27.RUNS
+  trimmed back).
+- **The part**: `map_parts.part(wadf, xl, "CISTERN", 3136, -128, 1)`, not re-dressed; its pool still water (FWATER1,
+  no basin, no tag). ajarwater finds everything by tags, and the wing has none.
+- **The find**, on 122 in id's nook (the megasphere's place), reached by wading the channel: **a medikit (1296, 1120)
+  and a box of shells (1328, 1120)**, plain pickups. Shells because the shotgun is given at the start and the super
+  shotgun lies in the pump house itself. By tools/budget.py's count (skill 3) the level's ammunition goes from x2.00 to
+  x2.04 of its monsters' health (+1400 of 69170), heal from 775 to 800: one box and one medikit.
+- **Nobody lives there**: no monster and no ambush spot in the wing, no tag, no line special, no thing of the
+  level's inside it. No wing sector's box meets a music box (`_MUSIC_BOX` and `_SECOND_BOX`), so the wing plays the
+  first half's music, as the pump house does.
+
+### How the measure's claims still hold
+
+The measure and the music checks run on the plain map as map_highwater is imported, and `same_as_plain` proves that map
+is the plain package's MAP20 byte for byte before the wing is added. The wing adds only untagged sectors without
+specials, no monster, and one doorway closed to monsters: nothing the measure, the basins, the ambushes, the lodgers or
+the music by place read. The build asserts each of those, and MODE 13 reads them again in the game.
+
+### Checks and results
+
+- **Build** (the full `./build.sh` into scratch): 685 s, exit 0; the classic package 187 s of it. Asserts passed: the
+  part's own; `same_as_plain`; `wing_apart` (230 pairs of near lines met only at the seam, the wing meets the map at
+  the doorway alone); the stair 104 88 72 56 40 with 7 risers; the doorway's clearances; no wing sector in a music
+  box; no tag, special or monster in the wing; no look problem.
+- **pkgdiff** against main's packages and MAP13's task's (this branch's base):
+  - plain: textures/AJVSUPLY.png added, zscript/map20.zs grown (190 lines added, none changed); maps/MAP20.wad
+    identical. MAP13's task's own: AJIQ305, AJIU300, ajar.zs, map13test.zs.
+  - classic: maps/MAP20.wad added, nothing else (MAP13's task: maps/MAP13.wad).
+- **Smoke**, classic package loaded, checks and failed: MODE 1 114, 0; 2 40, 0; 3 31, 0; 4 66 shots, 45 checks
+  passed; 5 28, 0; 6 63, 0; 8 46, 0; 9 48, 0; 10 33, 0; 11 56, 0; 12 14, 0; 20 (music) 79, 0; 13 24, 0.
+  Plain package alone: MODE 1 114, 0. **MODE 7** takes its 32 shots (43 checks passed) and then aborts in
+  `PaneViews` (array index 3 of 3, view 32); it does the same on main's packages, so that fault predates this task.
+- **MODE 13** (new, `tools/smoke_MAP20_13.cfg`), on the classic package: at load nobody in the wing, the doorway's
+  line shut to monsters, the find on 122; every wing place in none of the music's boxes; 12 views; then by real
+  movement from the pump house through the doorway, down the stair, through the mouth, along the walk, across the pool
+  and through door 140, along the channel to the nook, up to the find (health 20 to 45, shells 0 to 20), and back the
+  whole way into the pump house. At the end of each leg the music is unchanged (AJM_EGR5, the first half's, no change).
+  24 checks, 0 failed.
+
+### What reads well, what reads badly
+
+- **Well.**
+  - From across the pump house the doorway and its plate read as one of the level's ways, beside COOLING HALL.
+  - The look changes at the doorway: the frame and the plate are the waterworks', and the stair beyond is the
+    Institute's white and black tiles, with the pipe across the landing seen through the doorway.
+  - The cistern from the mouth, the pump set and the piers with their depth marks are the eve's.
+  - The find shows from the nook's foot.
+- **Badly.**
+  - The stair is dim against the pump house (192 against 180, but the black lower tiles make it read darker). Left as
+    it is, on the coordinator's word.
+- **Mended** (the coordinator, after view 09): the riser at the mouth, id's line 117 seen from the walk, showed PU's
+  cream band, a white strip between black walls, the first thing he sees when he turns back. Its lower face exists
+  only because of our seam, so `level20` lays it: line 117 lower-unpegged (its front offsety, 64, is already the
+  walk's walls'), so it shows the rows of the walls beside it at its height, the black tiles. The build asserts the
+  front side is still laid as the walk's walls. The stair's own risers were already laid that way; no other lower face
+  on the way showed the band. The classic MAP20 differs from the one tested before by that one flag alone. Checked on
+  the tools with main merged in (a1fbd27): the classic-only build of MAP20 with every assert, then with the classic
+  package MODE 13 24 checks, 0 failed, and MODE 1 114, 0; views 09 and 10 taken again.
+
+### Not tested
+
+- Play by hand.
+- Monsters in a real fight at the doorway (one demon was set on him; no fight with the level's company in it).
+- A door carried through the wing and out again (no frame is in the wing).
+- The automap, sound, savegames in the wing.
+
+- Monsters at the doorway in a real fight (the flag is read, no monster was made to try it).
+- MODE 4's tour for views that newly show the doorway (it passes; its shots were not compared with main's).
+- Savegames inside the wing, the automap, sound.
 
 ## MAP34: the rig's way on shuts behind him (built 2026-12-11)
 

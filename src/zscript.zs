@@ -28,6 +28,7 @@ version "4.10"
 #include "zscript/soundlab.zs"
 #include "zscript/map03.zs"
 #include "zscript/map11.zs"
+#include "zscript/map11wing.zs"             // MAP11's waiting hall and museum's way, the classic package's (MODE 12)
 #include "zscript/map12.zs"
 #include "zscript/map13.zs"
 #include "zscript/map13test.zs"            // MAP13's views and the Trio's ring (MODE 2, 3)
@@ -40,6 +41,7 @@ version "4.10"
 #include "zscript/map15.zs"
 #include "zscript/map16.zs"
 #include "zscript/map17.zs"
+#include "zscript/map17wing.zs"             // MAP17's gallery and canteen, the classic package's (MODE 12)
 #include "zscript/map18.zs"
 #include "zscript/map19.zs"
 #include "zscript/map20.zs"
@@ -119,8 +121,11 @@ version "4.10"
 #include "zscript/map28test.zs"
 #include "zscript/map28hill.zs"
 #include "zscript/map28hilltest.zs"
+#include "zscript/map28dresstest.zs"
 #include "zscript/map28depot.zs"          // STAGE 3
 #include "zscript/map28depottest.zs"
+#include "zscript/map28dress.zs"           // the dressing (the office's desk lamp)
+#include "zscript/map28dressbtest.zs"       // the dressing's views (MODE 28)
 #include "zscript/map29.zs"              // MAP29 stage 1: the morning
 #include "zscript/map29test.zs"
 #include "zscript/spec.zs"

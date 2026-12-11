@@ -53,22 +53,8 @@ class AjarTownKit : AjarTownDecor           // the depot's: by the fitters' benc
 	States { Spawn: AJJK A -1; Stop; }
 }
 
-// The fitters' stand THEN under their tag in the depot's north wall (tools/map_dayreturn.py STAND22): MAP28 leaves the
-// clocked door on it the night before (night.zs NightStand; tools/map_return_depot.py, the stand), so MAP22 shows the
-// same rail and trestles (tools/gfx_night.py's drawings, sprites AJWS A and B). In every build, look or none; decor
-// only: wall sprites, not solid, counted for nothing. args[0] 0 the rail from the front (112 wide, as MAP28's: facing
-// the yard), 1 a trestle from the side (20 deep: from the rail back to the wall).
-class Map22Stand : Actor
-{
-	Default { Radius 4; Height 72; +NOBLOCKMAP +NOGRAVITY +WALLSPRITE +DONTSPLASH +NOTAUTOAIMED +NOINTERACTION }
-	States { Spawn: AJWS A -1; Stop; }
-	override void PostBeginPlay()
-	{
-		Super.PostBeginPlay();
-		frame = args[0] ? 1 : 0;
-		scale.x = args[0] ? 20. / 24 : 112. / 128;
-	}
-}
+// (MAP22's fitters' stand under the tag THEN, Map22Stand: since 2026-12-11 a body of sectors and 3D floors, MAP28's
+// door rest, tools/dress28.py; tools/map_dayreturn.py STAND22)
 
 // The old bones of MAP22's key-keepers in the early levels (tools/map_hinges2.py, 3, 6 and 10; ajarmap.BONES_T): a
 // monster dead forty years, as AjarThenHandler.OldCorpse (then.zs) shows one: the last frame of its class's Death

@@ -70,6 +70,9 @@
 //   MODE=12 (EXTRA=-nomonsters) the race, a second answer to the cell (PLAN.md, "The race: a second answer, accepted"): the
 //          bath filled and BLUE taken down, BLUE in 113, the twin in 112, the leaf in 141 last; the swim through the fourth
 //          pane before the bath is under -24; the door frees by itself; down to it, USE, the secret (1 of 3)
+//   MODE=13 (the classic package's MAP20 only, tools/smoke_MAP20_13.cfg) the cistern north of the pump house (PLAN.md,
+//          "MAP20: the cistern, as built"): at load nobody in the wing, the doorway shut to monsters, the find; the wing
+//          in no music box; the views; then on foot from the pump house into the cistern, to the find and back
 // MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -386,6 +389,7 @@ class HighWaterTest : EventHandler
 			mo.player.cheats |= CF_GODMODE | (mode == 11 ? 0 : CF_NOTARGET);     // (MODE=11: the tenants see him)
 			lastPc = -1;
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (mode == 13) CisternAtLoad();                                       // (before the monsters go)
 			if (mode != 5) ClearOut(mode == 10, mode == 11 || mode == 4);
 			if (mode == 10) FindLodgers();
 			if (mode == 11) FindTenants();
@@ -421,6 +425,7 @@ class HighWaterTest : EventHandler
 		else if (mode == 10) { LodgerWatch(); LodgerTest(mo); }
 		else if (mode == 11) CellTest(mo);
 		else if (mode == 12) RaceTest(mo);
+		else if (mode == 13) Cistern(mo);
 		Drive(mo);
 		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
@@ -3585,5 +3590,193 @@ class HighWaterTest : EventHandler
 				String.Format("said %d times (first at t=%d); water shut a lodger out %d times", h.lodgerWaterSays, lgSaysAt, h.lodgerWaterShuts));
 			Next();
 		}
+	}
+
+	// === MODE 13: the cistern (the classic package's MAP20 only: tools/map_parts.py level20; PLAN.md, "MAP20: the cistern,
+	// as built"). MAP=MAP20 MODE=13 with build/ajar-classic.pk3 loaded (tools/smoke.sh does when it is there), monsters
+	// on: at load, before they are taken out (CisternAtLoad), nobody in the wing (a monster or an ambush's spot), the
+	// doorway's lines shut to monsters, the find on 122. Then, once the music by place is set up, every place of the wing
+	// is in none of its boxes, as the pump house is. The views (tools/smoke_MAP20_13.cfg: a screenshot at 78 + 80 n, as
+	// MODE=4's), then on foot from the pump house by the player's own forward key at a run: through the doorway, down the
+	// stair, through the mouth, along the walk, across the pool, through door 140 into the channel, along it to the nook,
+	// up 121 and 122 to the find (picked up), and back the whole way up into the pump house; the music the same at the end
+	// of every leg (the slow piece, no change, the place the first half's).
+	// The wing (MAP10's (x, y) at (x + 3136, y - 128)): the doorway x 1792..1920, y 768..800; the steps 88 and 72 north to
+	// y 864; the landing (56) x 1600..1920, y 864..992; the last step (40) x 1600..1728 north to the mouth (1576, 1080)-
+	// (1728, 1040); the walk 119, the pool 127, door 140 x 1600..1664, y 1880..1896, the channel 139, the nook 120 x
+	// 1216..1408, y 1024..1216 with 121 and 122 (x 1280..1344, y 1088..1152, floor 48) in it.
+	const CI_VIEWS = 12;
+	Array<double> ciX, ciY;
+	int ciI, ciCur, ciT, ciHealthWas, ciShellsWas;
+	bool ciWalking, ciPlaces;
+	Vector2 ciGoal;
+	Actor ciMedikit, ciShells;
+	HighWaterMusic ciHm;
+
+	bool CiInWing(Vector2 p) { return p.y > 768 && p.y < 2060 && p.x > 1200 && p.x < 2340; }
+	int CiPiece(Vector2 p) { return level.PointInSector(p).GetUDMFInt('user_piece'); }
+	string CiWhere(Actor a)
+	{
+		return a ? String.Format("(%.0f,%.0f,%.0f) facing %.0f, sector %d, piece %d", a.pos.x, a.pos.y, a.pos.z, a.angle, a.CurSector.Index(), CiPiece(a.pos.xy)) : "gone";
+	}
+	Actor CiItem(class<Actor> c, double x, double y)
+	{
+		let it = ThinkerIterator.Create(c);
+		Actor a;
+		while (a = Actor(it.Next())) if ((a.pos.xy - (x, y)).Length() < 1) return a;
+		return null;
+	}
+	void CisternAtLoad()
+	{
+		string who = "";
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+			if ((a.bIsMonster || a is "AjarAmbush") && CiInWing(a.pos.xy)) { n++; who = who .. String.Format("%s at (%.0f,%.0f) ", a.GetClassName(), a.pos.x, a.pos.y); }
+		Check("cisternNobodyInTheWing", n == 0, who);
+		int lines = 0, shut = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.v1.p.y != 768 || l.v2.p.y != 768 || min(l.v1.p.x, l.v2.p.x) < 1792 || max(l.v1.p.x, l.v2.p.x) > 1920 || !l.backsector) continue;
+			lines++;
+			if (l.flags & Line.ML_BLOCKMONSTERS) shut++;
+		}
+		Check("cisternDoorwayShutToMonsters", lines > 0 && shut == lines, String.Format("%d lines of the doorway, %d shut to monsters", lines, shut));
+		ciMedikit = CiItem("Medikit", 1296, 1120);
+		ciShells = CiItem("ShellBox", 1328, 1120);
+		Check("cisternFindStands", ciMedikit && ciShells && CiPiece((1312, 1120)) == 1 && level.PointInSector((1312, 1120)).CenterFloor() == 48,
+			String.Format("medikit %s, shells %s", CiWhere(ciMedikit), CiWhere(ciShells)));
+	}
+	// the music by place: p in none of its boxes (the first half's, as the pump house), the slow piece playing, no change
+	bool CiMusicFirst(Vector2 p) { return ciHm && ciHm.ready && ciHm.PlaceOf(p) == 0; }
+	void CiMusic(string what, Actor mo)
+	{
+		Check(what, CiMusicFirst(mo.pos.xy) && ciHm.playing == ciHm.slow && ciHm.changes == 0 && ciHm.inFor == 0,
+			String.Format("at %s: place %d, playing %s (the level's %s), changes %d", CiWhere(mo), ciHm ? ciHm.PlaceOf(mo.pos.xy) : -1,
+			ciHm ? ciHm.playing : "-", ciHm ? ciHm.slow : "-", ciHm ? ciHm.changes : -1));
+	}
+	bool CiSeg(int t, int n) { bool now = t >= ciCur && t < ciCur + n; if (now) ciT = t - ciCur; ciCur += n; return now; }
+	void CiPath(string pts)
+	{
+		ciX.Clear(); ciY.Clear(); ciI = 0; ciWalking = false;
+		Array<string> p;
+		pts.Split(p, ";");
+		for (int i = 0; i < p.Size(); i++)
+		{
+			Array<string> xy;
+			p[i].Split(xy, ",");
+			if (xy.Size() == 2) { ciX.Push(xy[0].ToDouble()); ciY.Push(xy[1].ToDouble()); }
+		}
+	}
+	void CiDrive(Actor mo)
+	{
+		if (!ciWalking && ciI < ciX.Size()) { ciGoal = (ciX[ciI], ciY[ciI]); ciI++; ciWalking = true; }
+		if (!ciWalking) return;
+		Vector2 d = ciGoal - mo.pos.xy;
+		if (d.Length() < 12) { ciWalking = false; mo.vel.xy = (0, 0); return; }
+		let pp = PlayerPawn(mo);
+		mo.angle = VectorAngle(d.x, d.y);
+		pp.player.cmd.forwardmove = RUNKEY;
+		pp.player.cmd.buttons = 0;
+		pp.HandleMovement();
+		wh.keysUntil = level.maptime + 1;
+	}
+	// a walk on from where he stands along `pts`, `n` tics; at its end he is to be within 24 of the last point, in the box
+	// x1 y1 x2 y2, on the floor z, in piece `piece` (0 MAP20's own, the doorway and the stair included; 1 the cistern); the
+	// music then as at the start
+	void CiWalk(Actor mo, int t, string what, string pts, int n, double x1, double y1, double x2, double y2, double z, int piece)
+	{
+		if (!CiSeg(t, n)) return;
+		if (ciT == 0) CiPath(pts);
+		if (ciT == n - 1)
+		{
+			Vector2 last = (ciX[ciX.Size() - 1], ciY[ciY.Size() - 1]);
+			bool ok = (mo.pos.xy - last).Length() < 24 && mo.pos.x > x1 && mo.pos.x < x2 && mo.pos.y > y1 && mo.pos.y < y2
+				&& abs(mo.pos.z - z) < 0.5 && CiPiece(mo.pos.xy) == piece;
+			Check(what, ok, CiWhere(mo));
+			CiMusic(what .. "_music", mo);
+			ciX.Clear(); ciY.Clear(); ciI = 0; ciWalking = false; mo.vel.xy = (0, 0);
+		}
+	}
+
+	void Cistern(Actor mo)
+	{
+		if (!Op()) return;                  // (one step for the whole mode: the summary when it is done)
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (!ciHm) ciHm = HighWaterMusic.Get();
+		if (!ciPlaces && ciHm && ciHm.ready)
+		{
+			// every place of the wing in none of the music's boxes, as the pump house
+			ciPlaces = true;
+			static const double pl[] = { 1856, 784, 1856, 816, 1856, 848, 1760, 928, 1664, 1016, 1652, 1098, 1836, 1568, 2300, 1600,
+				1960, 1360, 1632, 1888, 1632, 2018, 1378, 1900, 1312, 1500, 1312, 1120, 1250, 1060 };
+			string bad = "";
+			for (int k = 0; k < pl.Size(); k += 2) if (!CiMusicFirst((pl[k], pl[k + 1]))) bad = bad .. String.Format("(%.0f,%.0f) ", pl[k], pl[k + 1]);
+			Check("cisternInNoMusicBox", bad == "" && CiMusicFirst((1856, 400)), String.Format("level music %s; out of the first half: %s", level.Music, bad));
+		}
+		int t = tic - 3;
+		// --- the views -----------------------------------------------------------------------------------------------
+		int i = t / 80, st = t % 80;
+		if (i < CI_VIEWS)
+		{
+			if (st == 0) Console.Printf("AJARTEST view=%d t=%d", i, tic);
+			if (st == 79) Info(String.Format("cistern view %d: %s", i, CiWhere(mo)));
+			switch (i)
+			{
+			case 0: Look(mo, st + 60, 1856, 120, 90, -4); break;      // the doorway with INSTITUTE SUPPLY from across the pump house
+			                                                          // (from the first tic: the cfg's first shot comes early)
+			case 1: Look(mo, st, 1856, 660, 90, -14); break;          // ... close: the plate over the head, the stair beyond
+			case 2: Look(mo, st, 1988, 640, 128, -6); break;          // ... from the side: the jamb, the plate, the steps' walls
+			case 3: Look(mo, st, 1856, 786, 90, 20); break;           // down the steps from the doorway: the landing, its pipes
+			case 4: Look(mo, st, 1896, 928, 180, 6); break;           // the landing from its east: the turn west, the last step
+			case 5: Look(mo, st, 1664, 1016, 90, 4); break;           // the cistern from the mouth (the last step)
+			case 6: Look(mo, st, 1816, 1392, 330); break;             // MAP27's 80, moved with the part: the walk, the pump set
+			case 7: Look(mo, st, 1896, 1462, 130); break;             // MAP27's 81: the pool's piers, their depth marks
+			case 8: Look(mo, st, 1312, 1288, 270, 12); break;         // the nook: the find on 122
+			case 9: Look(mo, st, 1652, 1150, 270, 4); break;          // the mouth from the walk: the stair beyond
+			case 10: Look(mo, st, 1664, 1030, 270, -4); break;        // back from the last step: the landing's wall
+			case 11: Look(mo, st, 1856, 976, 270, -12); break;        // back up the steps to the pump house
+			}
+			return;
+		}
+		// --- on foot -------------------------------------------------------------------------------------------------
+		ciCur = 80 * CI_VIEWS;
+		if (CiSeg(t, 1))
+		{
+			PoseF(mo, 1856, 560, 90);
+			mo.A_SetHealth(100);
+			Info("the walk from the pump house: " .. CiWhere(mo));
+			CiMusic("cisternMusicAtTheStart", mo);
+		}
+		CiWalk(mo, t, "cisternThroughTheDoorway", "1856,700;1856,784", 60, 1792, 768, 1920, 800, 104, 0);
+		CiWalk(mo, t, "cisternDownTheStair", "1856,928;1664,928;1664,1016", 120, 1600, 992, 1728, 1040, 40, 0);
+		CiWalk(mo, t, "cisternThroughTheMouth", "1652,1098", 60, 1400, 1024, 2240, 1744, 16, 1);
+		CiWalk(mo, t, "cisternAcrossThePoolIntoTheChannel", "1736,1288;1648,1500;1648,1800;1632,1888;1632,2018", 240, 1600, 1896, 1664, 2048, -8, 1);
+		CiWalk(mo, t, "cisternAlongTheChannelToTheNook", "1378,2018;1378,1758;1312,1758;1312,1238;1312,1190", 240, 1216, 1024, 1408, 1216, 0, 1);
+		if (CiSeg(t, 1)) { mo.A_SetHealth(20); ciHealthWas = mo.health; ciShellsWas = mo.CountInv("Shell"); }
+		CiWalk(mo, t, "cisternUpToTheFind", "1312,1150;1312,1120", 60, 1280, 1088, 1344, 1152, 48, 1);
+		if (CiSeg(t, 1))
+		{
+			bool gone = (!ciMedikit || ciMedikit.bNoSector || ciMedikit.bInvisible) && (!ciShells || ciShells.bNoSector || ciShells.bInvisible);
+			Check("cisternFindPickedUp", gone && mo.health >= ciHealthWas + 25 && mo.CountInv("Shell") >= ciShellsWas + 20 && mo.pos.z == 48,
+				String.Format("health %d (was %d), shells %d (was %d), z %.0f", mo.health, ciHealthWas, mo.CountInv("Shell"), ciShellsWas, mo.pos.z));
+		}
+		CiWalk(mo, t, "cisternBackToTheMouth", "1312,1238;1312,1758;1378,1758;1378,2018;1632,2018;1632,1888;1648,1800;1648,1500;1736,1288;1652,1098", 480,
+			1400, 1024, 2240, 1744, 16, 1);
+		CiWalk(mo, t, "cisternBackUpIntoThePumpHouse", "1664,1016;1664,928;1856,928;1856,784;1856,600", 180, 1760, 0, 2272, 768, 104, 0);
+		if (CiSeg(t, 1))
+		{
+			int n = 0;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) n++;
+			Check("cisternNobodyCameIn", n == 0, String.Format("%d monsters alive", n));
+			Check("cisternMusicPlaced", ciPlaces, "the places were read");
+			Next();
+			return;
+		}
+		CiDrive(mo);
 	}
 }
