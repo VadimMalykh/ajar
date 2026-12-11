@@ -343,7 +343,10 @@ extend class AjarHandler
 	// dead on it the shutter stays up. Back through BLUE, RED swapped in
 	// again, BLUE down to the foot; the porter has it to the den; up by the
 	// cubby, through BLUE's far side into the den; VIOLET through it to the
-	// lobby, the test hall, on foot into the night room, the brass frame.
+	// lobby, the test hall, on foot into the night room, the brass frame. There
+	// (since 2026-12-10 it takes any door): GREEN, fetched by script from the
+	// labs' frame for VIOLET, hangs in it and makes no way out; VIOLET, fetched
+	// back the same way, swapped in for it makes it.
 	Actor handBaron;
 	Vector3 handAt;
 	void WatchYourStepScript(Actor mo, int t)
@@ -498,8 +501,16 @@ extend class AjarHandler
 		if (t == 1401) Pose(mo, 1408, mo.pos.y, 384, 90);
 		Forward(mo, t, 1401, 14);
 		if (t == 1440) Check("intoTheNightRoomOnFoot", violet && mo.pos.z == 384 && InBox(mo, 1328, -1776, 1648, -1520));
-		if (t == 1441) { Pose(mo, 1600, -1648, 384, 0); FindFrame(190).Activate(mo); Check("wayOutBuilt", wayOutBuilt && !carried); }
-		Forward(mo, t, 1443, 70);
+		// the brass frame takes any door (2026-12-10): GREEN (swapped by script, from afar, for VIOLET in the labs'
+		// frame 102) hangs there and is no way out; VIOLET (taken back the same way) swapped in for it is
+		bool green = carried && carried.args[1] == 3;
+		AjarFrame labsFrame = FindFrame(102), brassFrame = FindFrame(190);
+		if (t == 1441) { Pose(mo, 1600, -1648, 384, 0); labsFrame.Activate(mo); }
+		if (t == 1442) { Check("greenFetchedForTheBrassFrame", green && labsFrame.door && labsFrame.door.args[1] == 5); brassFrame.Activate(mo); }
+		if (t == 1443) { Check("brassFrameTakesGreenNoWayOut", !carried && brassFrame.door && brassFrame.door.args[1] == 3 && !wayOutBuilt); labsFrame.Activate(mo); }
+		if (t == 1444) { Check("violetFetchedBack", violet && !labsFrame.door); brassFrame.Activate(mo); }
+		if (t == 1445) Check("wayOutBuilt", wayOutBuilt && green && brassFrame.door && brassFrame.door.args[1] == 5);
+		Forward(mo, t, 1446, 70);
 	}
 
 	// MAP16's tour: MAP=MAP16 MODE=2 tools/smoke.sh (run it with EXTRA=-nomonsters).

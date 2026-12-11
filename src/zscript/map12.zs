@@ -2,7 +2,10 @@
 // MAP=MAP12 tools/smoke.sh (run it with EXTRA=-nomonsters): RED in the hall's
 // frame and the car sent up, the leaf in the car's frame, the booth's top
 // button, key 1, key 2 by GREEN, VIOLET out of the store by RED, and from
-// the car by the booth to the top and the night room.
+// the car by the booth to the top and the night room. There (since
+// 2026-12-10 the brass frame takes any door): RED, fetched by script from
+// the store's frame for VIOLET, hangs in the brass frame and makes no way
+// out; VIOLET, fetched back the same way, swapped in for it makes it.
 extend class AjarHandler
 {
 	void Press(int tid, Actor mo)
@@ -99,7 +102,13 @@ extend class AjarHandler
 		if (t == 527) FindLine(301).Activate(mo, 0, SPAC_Use);
 		if (t == 570) Check("locks1And2Open", RoomOpen(301));
 		Forward(mo, t, 570, 14);
-		if (t == 590) { Pose(mo, 520, 1120, 384, 0); FindFrame(190).Activate(mo); Check("wayOutBuilt", wayOutBuilt && !carried); }
+		// the brass frame takes any door (2026-12-10): RED (swapped by script, from afar, for VIOLET in the store's
+		// frame 107) hangs there and is no way out; VIOLET (taken back the same way) swapped in for it is
+		if (t == 586) { Pose(mo, 520, 1120, 384, 0); FindFrame(107).Activate(mo); }
+		if (t == 587) { Check("redFetchedForTheBrassFrame", red && FindFrame(107).door && FindFrame(107).door.args[1] == 5); FindFrame(190).Activate(mo); }
+		if (t == 588) { Check("brassFrameTakesRedNoWayOut", !carried && FindFrame(190).door && FindFrame(190).door.args[1] == 1 && !wayOutBuilt); FindFrame(107).Activate(mo); }
+		if (t == 589) { Check("violetFetchedBack", violet && !FindFrame(107).door); FindFrame(190).Activate(mo); }
+		if (t == 590) Check("wayOutBuilt", wayOutBuilt && red && FindFrame(190).door && FindFrame(190).door.args[1] == 5);
 		Forward(mo, t, 596, 12);
 	}
 }

@@ -1061,7 +1061,11 @@ def report(base, title, necessary, far_take=True):
 # Rules (src/zscript/ajar.zs): one door carried; a door is put down only into a frame (UseFrame); a hung door is taken
 # down or swapped only from its frame's side (from the square for door 4, and only while its blind is up; a far side
 # takes nothing); going through a hung door with a door in hand brings that door along. The brass frame (128) takes
-# VIOLET alone (way_home(only=True)); VIOLET in it ends the level. Frames 131 and 132 are plain, THEN alone: any door.
+# any door since 2026-12-10 (way_home without `only`; until then VIOLET alone; PLAN.md "The way out's brass frame takes
+# any door"); only VIOLET in it ends the level. GREEN hung there opens the inside onto GREEN's far side in the line
+# office, the inside again: no move; it is taken down again, or VIOLET swapped in for it (which no state reaches: VIOLET
+# comes inside only through GREEN hung outside). tools/frame_survey.py: the same 18 moves, nothing lost, L3 the same.
+# Frames 131 and 132 are plain, THEN alone: any door.
 LAST_NAME = {"square": "the square, the lane and the bus THEN", "inside": "the night room, the stair and the line office THEN",
              "station": "the station THEN", "store": "the theatre's property store THEN", "theatre": "the theatre's foyer THEN"}
 LAST_HOURS = {"N4": (mins("23.30"), mins("4.30")), "L5": (mins("4.00"), mins("23.10")), "L2": (mins("6.00"), mins("22.30"))}
@@ -1073,9 +1077,12 @@ LAST_FRAME_NAME = {"door4": "door 4 of the bus", "f131": "the station's frame (1
 
 class LastPart:
     """The last part's states: (region, the clock's hour, VIOLET's place, GREEN's place, the store's door open). A
-    door's place: "door4", "f131", "f132" (hung there), "hand", "home" (VIOLET in the brass frame: the end).
+    door's place: "door4", "f131", "f132" (hung there), "hand", "home" (VIOLET in the brass frame: the end), "brass"
+    (GREEN in the brass frame: BRASS_ANY, since 2026-12-10; False: the frame as it was, VIOLET's alone).
     Variants: `no_winder` (the hands never move), `no_f131` (no frame at the station), `no_line2` / `no_line5` (that
     line never runs), `no_store_door` (the store's door never opens), `no_green` (no GREEN)."""
+
+    BRASS_ANY = True
 
     def __init__(self, no_winder=False, no_f131=False, no_line2=False, no_line5=False, no_store_door=False,
                  no_green=False):
@@ -1139,8 +1146,16 @@ class LastPart:
                 shut = [n for n in LAST_HOURS if not self.runs(n, nv) and self.runs(n, v)]
                 said_ = ", ".join([f"{LAST_LABEL[n]} opens" for n in opened] + [f"{LAST_LABEL[n]} shuts" for n in shut]) or "nothing changes"
                 out.append((("wind", f"the winder in the line office: the clock on to {hm(nv)} ({said_})"), (r, nv, vi, gr, op)))
-            if hand == "VIOLET":
+            if hand == "VIOLET" and gr != "brass":
                 out.append((("hang", "hang VIOLET in the brass frame: the way out"), (r, v, "home", gr, op)))
+            if self.BRASS_ANY:                  # GREEN in the brass frame (it opens the inside onto the line office)
+                if hand == "GREEN":
+                    out.append((("hang", "hang GREEN in the brass frame: no way out"), (r, v, vi, "brass", op)))
+                elif gr == "brass" and hand is None:
+                    out.append((("take", "take GREEN down from the brass frame"), (r, v, vi, "hand", op)))
+                elif gr == "brass" and hand == "VIOLET":
+                    out.append((("swap", "swap VIOLET into the brass frame for GREEN: the way out"),
+                                (r, v, "home", "hand", op)))
         elif r == "station":
             if self.runs("L5", v):
                 out.append((("line5", f"back through LINE 5 to the bus's door 5{carry}"), ("square", v, vi, gr, op)))

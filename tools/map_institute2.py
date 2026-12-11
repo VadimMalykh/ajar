@@ -8,7 +8,9 @@ Places. The loading hall (ground; the start; RED; one frame), the car (one
 frame, and RED's far side), the workshops (first floor, west of the shaft;
 GREEN, a TEAL leaf; no frame), the winding room (top floor, north; key 1;
 no frame), and beyond its door with locks 1 and 2 the night room, whose
-brass frame takes VIOLET only. The car's own panel is torn out: it is sent
+brass frame takes any door; only VIOLET hung there makes the way out (since
+2026-12-10, PLAN.md "The way out's brass frame takes any door"; until then
+it took VIOLET only). The car's own panel is torn out: it is sent
 from the landings (the hall and the workshops: ground and first), and from
 the dispatcher's booth, which alone can send it to the top. The booth is
 walled up behind glass on the first floor; the other TEAL leaf hangs in its
@@ -175,7 +177,7 @@ over((-128, 400), (-128, 528), "LA")
 m.sector(rect(336, 912, 464, 992), floor=Z2, ceil=Z2 + 160, light=150, color=tint(STEEL),
          **dress(wall="EV", ftex="FE", ctex="KE"))
 locked((368, 896), (432, 896), (0, 1), Z2, "12", 301, "LB", "EV", "WAY OUT", free_inside=True)
-ajarmap.way_home(m, 240, 992, VIOLET, only=True, floor=Z2)
+ajarmap.way_home(m, 240, 992, VIOLET, floor=Z2)       # (plain brass: any door hangs there; VIOLET makes the way out)
 
 # --- doors and keys ---------------------------------------------------------------------------
 ajarmap.door(m, RED, -400, -300, angle=0)
@@ -303,7 +305,7 @@ PUZZLE = dict(
           ("top", "night", "12"), ("night", "top")],
     keys={"1": "top", "2": "battery"},
     frames={101: "hall", 110: "car", 106: "booth", 107: "store", 109: "store", ajarmap.HOME: "night"},
-    only={ajarmap.HOME: VIOLET, 106: (LEAF_A, LEAF_B)},
+    only={106: (LEAF_A, LEAF_B)},             # (the brass frame HOME takes any door since 2026-12-10: tools/frame_survey.py)
     doors={
         RED: dict(home="car", lean="hall"),
         GREEN: dict(home="battery", lean="first"),

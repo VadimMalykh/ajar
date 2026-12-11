@@ -32,8 +32,8 @@
 //      4 neither passed nor taken from the bus at 4.30 (posed by script), round by 6.00, 22.30, 23.10, 23.30, the far
 //      side lets him through at 23.30 and 4.00, VIOLET taken (fight 2), tried at every blind and door 2, nothing at the
 //      station takes it but frame 131 in the half hour, taken out of it (fight 3), hung again, through it, 4.30, 6.00,
-//      GREEN again, LINE 2 at 6.00, every blind and the station with GREEN, the brass frame refuses GREEN, VIOLET's far
-//      side to the station, the swap at frame 131, each fight once, through GREEN, VIOLET into the brass frame, out
+//      GREEN again, LINE 2 at 6.00, every blind and the station with GREEN, GREEN hung in the brass frame (it takes any
+//      door since 2026-12-10) and no way out, taken down again, VIOLET's far side to the station, the swap at frame 131, each fight once, through GREEN, VIOLET into the brass frame, out
 //   11 views (tools/smoke_MAP28_11.cfg shoots at 70 n)
 //   12 the last part's views (tools/smoke_MAP28_12.cfg): the square, the shelter, the stair, the line office, the night
 //      room, doors 2, 4 and 5 at every hour of the clock, the station and its frame 131, the theatre and the property
@@ -1389,14 +1389,22 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, (D5X, 1700 + T), 6)) Next();
 		if (St() && X(mo, (D5X, 1800 + T))) { Check("greenToTheStation", InStation(mo) && h.carried == green, Where(mo)); Next(); }
 		if (St() && StationUses(mo, green, "nothingAtTheStationTakesGreen")) Next();
-		// with GREEN through VIOLET in frame 131 into the night room: the brass frame refuses GREEN
+		// with GREEN through VIOLET in frame 131 into the night room: the brass frame takes GREEN (any door, since
+		// 2026-12-10) and no way out is made; GREEN taken down again. (VIOLET is never swapped in for it here: VIOLET comes
+		// inside only through GREEN hung outside; tools/puzzle28.py LastPart, BRASS_ANY)
 		if (St()) { Vector2 p = S(256, 60); Pose(mo, p.x, p.y, 270); Next(); }
 		if (St() && X(mo, S(256, -60))) { Check("greenThroughVioletAtTheStation", InNightRoom(mo) && h.carried == green, Where(mo)); Next(); }
 		if (St() && W(mo, (2700, 1296 + T))) Next();
 		if (St() && W(mo, (2770, 1296 + T), 6)) { UseAt(mo, 0); Next(); }
 		if (St() && Waited(4))
 		{
-			Check("theBrassFrameRefusesGreen", Said("The brass frame takes one door only") && h.carried == green && !F(HOME).door, VState());
+			Check("theBrassFrameTakesGreenNoWayOut", F(HOME).door == green && !h.carried && !h.wayOutBuilt, VState());
+			Next();
+		}
+		if (St()) { UseAt(mo, 0); Next(); }
+		if (St() && Waited(4))
+		{
+			Check("greenTakenDownFromTheBrassFrame", h.carried == green && !F(HOME).door && !h.wayOutBuilt, VState());
 			Next();
 		}
 		// out through VIOLET's far side: to the station, where VIOLET hangs (the far side's guard is door 4's alone)

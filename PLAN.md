@@ -466,9 +466,14 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   that only accepts blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be
   blue door, this user should figure out, not we dictate by specific frame. Add to "owed" plan to fix that for map26
   and all other maps if needed." MAP26's is done (the fourth version: plain brass, any door; only BLUE makes the way
-  out). Left: every other map with such a frame (the generators' `way_home(only=True)`): MAP08, 11, 12, 13, 15 (the
-  plain one for VIOLET and the secret one for PINK), 16, 18, 21, 23, 24 and 25. MAP05 and 06 take any door
-  already, MAP20's two since 2026-11-29. Wanted: the frame takes any door as any frame does; only the door that
+  out). Left: MAP08, 11, 13, 15 (the plain one for VIOLET and the secret one for PINK), 18, 21, 22, 24 and 25 (the
+  generators' `way_home(only=True)`). MAP05 and 06 take any door already, MAP20's two since 2026-11-29.
+  Built on 2026-12-10: MAP12, 16, 23 and 28 take any door. The solver found that the open frame changes nothing in
+  them, nor in MAP21, but MAP21's proof then no longer fits the build's memory. In MAP08, 11, 13, 15, 22 and 24 the
+  open frame changes the puzzle (MAP11 asked on 2026-12-11, as rebuilt round the booth); MAP18 and 25 could not be
+  asked. The survey, the routes
+  and the open questions are in "The way out's brass frame takes any door: the survey and what was built
+  (2026-12-10)", at the end. Wanted: the frame takes any door as any frame does; only the door that
   opens onto the room makes the way out; which one that is, the player works out. Claude's notes for whoever takes
   it up:
   - `only` was put there for a reason (MAP08, 2026-11-16, in place of a grille: with an open frame any other door
@@ -55348,3 +55353,285 @@ waited in line, and the turn then brought `cause-sounds` and `notes1211-pictures
 - Checked against the model by reading, not by a run: the call office's front door stands open 105 tics after USE
   from inside, and in that time he could walk back in; nothing is within reach to carry in, and the model's one-way
   walk stands. The well's door opens from inside always: nobody is shut in.
+
+## The way out's brass frame takes any door: the survey and what was built (2026-12-10)
+
+This is Owed item B under MAP26, "B: the way out's brass frame takes any door, in the other maps". Vadim wrote on
+2026-12-02: "let it accept any door, just exit won't happen if it won't be blue door, this user should figure out,
+not we dictate by specific frame."
+
+The rule he wants: the brass frame of a night room takes any door, as any frame does, and it is plain brass, with no
+inlay in the door's colour. Only the door whose far side is in that room makes the way out. Below, that door is
+called H.
+
+Why the frames took one door until now: MAP08 brought in `way_home(only=True)` on 2026-11-16. With an open brass
+frame, any other door hung there is a doorway between the night room and that door's far side. So H no longer has
+to be brought into the night room by the level's own way in. The general route goes like this:
+
+1. Hang H anywhere and walk through it into the night room, with another door D in hand.
+2. Hang D in the brass frame.
+3. Go back out through H, take H down, and carry it to D's far side.
+4. Step through D into the night room and swap H in for D.
+
+Each level's proof was asked what that route does to it.
+
+### How it was measured
+
+The tool is `tools/frame_survey.py`, which is kept in the repository. It runs in the build image under the 3 GB
+cap and keeps its results in a JSON file it is given. `pypy3 tools/frame_survey.py CACHE.json table` prints the
+full table, about 900 lines with every route; the results below are taken from it.
+
+For each level the tool takes the level's own proof and measures three variants:
+
+- **A**: as built until now. The brass frame takes H only.
+- **B**: the brass frame open. It takes what a plain frame of that level takes, and any door hung there is a
+  doorway to its far side. Only H makes the way out.
+  - Where the brass frame has a twin, B lets it take every door, as the game does. In MAP24 that means the clocked
+    door hangs NOW in a plain 106 and fills 126 THEN; the tool lets the clocked door into 126 for that alone.
+- **C**: the frame open, and H's far side in the night room behind a pane of glass, as MAP26 has had since
+  2026-12-05 (`way_home(grille="glass")`).
+  - H's far side becomes a region of its own with no way into the room, so nobody comes into the night room
+    through H. H hung in the brass frame still makes the way out (`home_door`).
+  - C is measured where B is not clean. With `home_door` the solver goes on past a built way out, so C's state
+    counts cannot be compared with A's.
+
+For each variant the tool records:
+
+- whether it is solvable, and its shortest solution in door actions and steps;
+- the number of states and of stuck states;
+- what can be lost for good (`solve.solve` and `solve.lost`, called as the build's `proof()` calls them);
+- for MAP15, the secret way out's figures: its shortest way in door actions, and from how many states it can no
+  longer be had;
+- the necessity set.
+
+The necessity set is every part whose removal, alone, leaves the variant with no solution. The parts are each door
+(a Pair or a Trio counts as one), key, sight, lure, dash, cause (left as it starts), frame (with its twins at the
+other times) and Stray pool. Some things are not tested:
+
+- H and the brass frame, which are needed by definition;
+- a frame that a door hangs in at the start, and a porter's own frame, which are never removed.
+
+A removal is first tried by replaying a known solution in the reduced puzzle: the variant's own solution, then A's.
+A search decides only if neither still plays. A's figures come from the build's kept proof where its key still
+matched.
+
+A map is **clean** under B when, against A, all of these hold:
+
+- it is solvable with the same number of door actions;
+- it has no stuck state;
+- it loses nothing more;
+- its necessity set is the same or larger;
+- for MAP15, the secret way's figures are the same.
+
+Where B is not clean, the table gives B's shortest solution. It also gives the fewest door actions into a stuck
+state, and a shortest solution without a part that is no longer needed.
+
+### The table
+
+Door actions are hang, take down and swap. "Lost" lists what can be lost for good beyond what A can lose; A loses
+nothing in every map.
+
+| Map (H) | Variant | Door actions | States | Stuck | Lost beyond A | Needed, against A | Verdict |
+|---|---|---|---|---|---|---|---|
+| MAP08 (BLUE) | A | 13 | 289,002 | 0 | | BLANK, GREEN, RED, VIOLET, YELLOW, frames 111 and 112, keys 1-4, both dashes | |
+| | B | **12** | 565,827 | **720** | cash, east, gallery, night, roof, west, keys 1-3 | no longer: VIOLET, YELLOW, the dash from the office to the night room | not clean |
+| | C | 13 | 657,273 | **34,497** | 13 places, keys 1-4 | the same | not clean |
+| MAP11 (VIOLET) | A | 10 | 122,867 | 0 | | GREEN, RED, keys 1 and 2, the Pair TEAL | |
+| | B | **9** | 216,238 | 0 | nothing | **no longer: GREEN, keys 1 and 2** | not clean |
+| | C | 10 | 161,931 | **8,862** | gallery, hall, night, key 1 | the same | not clean |
+| MAP12 (VIOLET) | A | 9 | 12,423 | 0 | | GREEN, RED, keys 1 and 2, the Pair TEAL | |
+| | B | 9 | 21,670 | 0 | nothing | the same | **clean** |
+| MAP13 (VIOLET) | A | 23 | 1,090,138 | 0 | | 20 parts, among them keys 1, 2 and d | |
+| | B | 23 | 1,425,994 | 0 | nothing | **no longer: keys 1, 2, d** | not clean |
+| | C | 23 | 1,147,258 | 0 | nothing | the same | clean |
+| MAP15 (VIOLET) | A | 11 | 1,295,518 | 0 | | RED, frames 101, 103, 104, 106, keys 1, 2, b, c, the Pair TEAL; the secret way 8 | |
+| | B | 11 | 2,817,426 | 0 | nothing | **no longer: frame 106, keys 1, 2, b, the Pair TEAL**; the secret way 8 | not clean |
+| | C | 11 | 1,869,976 | 0 | nothing | the same; the secret way 8 | clean |
+| MAP15, the secret frame (PINK) | B, it alone open | 11 | 2,813,637 | 0 | nothing | the same; **the secret way 6** | not clean |
+| | C, it alone | 11 | 1,747,491 | 0 | nothing | now also BLUE; **the secret way 12** | not clean |
+| | B, both open | too large: killed at 3 GB, under PyPy and under CPython | | | | no longer: frame 106, keys 1, 2, b, the Pair TEAL | not clean |
+| | C, both | 11 | 2,488,845 | 0 | nothing | now also BLUE; the secret way 12 | not clean |
+| MAP16 (VIOLET) | A | 10 | 4,788 | 0 | | BLUE, GREEN, RED, frames 101, 102, 104, key L, the baron, the porter | |
+| | B | 10 | 9,422 | 0 | nothing | the same | **clean** |
+| MAP21 (GREEN) | A | 16 | 2,377,061 | 0 | | BLUE, RED, frames 105, 106, 108, keys 1, 2, u, the beam, the belt, the clocked door, the valve | |
+| | B | 16 | 3,230,497 | 0 | nothing | the same | **clean** |
+| MAP22 (BLUE) | A | 10 | 1,212,387 | 0 | | RED, YELLOW, frame 105, keys 1-4, g, t, the clocked door | |
+| | B | 10 | 1,465,705 | **5,664** | 15 places, keys 2 and 3 | **no longer: keys 1-4, g, t** | not clean |
+| | C | 10 | 1,406,225 | **15,252** | the same, and the pane | no longer: keys 1-4, g, t | not clean |
+| MAP23 (BLUE) | A | 11 | 186,668 | 0 | | RED, frames 102, 103, 104, keys 1, 2, P, X, g, k, the clocked door | |
+| | B | 11 | 212,506 | 0 | nothing | the same | **clean** |
+| MAP24 (BLUE) | A | 13 | 166,100 | 0 | | GREEN, frames 103, 104, keys 1, 2, the clocked door, the hoist, the ten-year door, the valve | |
+| | B | 13 | 220,572 | **1,584** | 24 places | the same | not clean |
+| | C | 13 | 165,172 | 0 | nothing | the same | clean |
+| MAP28 (VIOLET) | A | 5 | 406 | 0 | | GREEN, LINE 2, LINE 5, the station's frame 131, the store's door, the winder | |
+| | B | 5 | 476 | 0 | nothing | the same | **clean** |
+
+Notes on single rows:
+
+- **MAP21 C**: its figures were measured in the same run, but B is clean, so C was not asked for.
+- **MAP28**: measured in `puzzle28.LastPart`'s own terms (moves, not the PUZZLE). MAP28's frame is the depot's last
+  part.
+- **MAP23**: the frame is `puzzle23.HOME23`, 109.
+- **MAP24**: the frame is 106. 126 and 146 stay BLUE's.
+
+### The routes where B is not clean
+
+The full table gives each route step by step.
+
+- **MAP08.** B's shortest solution has 12 door actions against 13. It goes through the night room twice, never by
+  the office's dash, and needs neither YELLOW nor VIOLET:
+  1. Swap RED for BLUE in 101, go through BLUE into the night room, and hang RED in the brass frame.
+  2. Go back out through BLUE, take BLUE down, and walk round by the roof to the gallery.
+  3. Go through RED into the night room and swap RED for BLUE.
+
+  720 states are stuck, and the night room, the roof and keys 1-3 can be lost. The stuck states belong to solve's
+  second search (the dash), which keeps no way into them. A pane over BLUE's far side (C) does not mend it: 34,497
+  stuck states, and nearly every place can be lost.
+- **MAP11** (asked on 2026-12-11, once its rebuild round the booth was in main). B's shortest solution has 9 door
+  actions against 10, and needs neither GREEN (the pump room, key 2) nor the night room's lock:
+  1. Hang RED in 101, go through it to the gallery and round to the archive, and hang VIOLET in 106.
+  2. Fetch a TEAL leaf from the hall, go through VIOLET into the night room, and hang the leaf in the brass frame.
+  3. Walk out to the hall, fetch the other leaf, and swap it for VIOLET in 106.
+  4. Go through the leaf into the night room and swap VIOLET in.
+
+  Nothing is stuck and nothing is lost, but the level's two keys and one of its doors fall out of it. A pane over
+  VIOLET's far side (C) keeps them and breaks it otherwise: 8,862 stuck states, and the gallery, the hall, the
+  night room and key 1 can be lost.
+- **MAP13.** The shortest solution is the same length, but keys 1, 2 and d (the night room's lock and its target
+  through VIOLET) are no longer needed. The way without them is 24 door actions:
+  1. Hang VIOLET in 101, go through it into the night room, and hang the other TEAL leaf in the brass frame. The
+     leaf's twin hangs in 104, in the darkroom.
+  2. Come back through VIOLET, take it down, and walk to the darkroom.
+  3. Go through the first leaf into the night room and swap VIOLET in.
+
+  C is clean: the same figures, nothing stuck, and the same necessity set as A.
+- **MAP15.**
+  - **The plain frame (B).** Frame 106, keys 1, 2 and b and the Pair are no longer needed. The way without key 1
+    is 11 door actions, and it uses the secret way's own pieces:
+    1. Hang RED in 101 and PINK in 103, and fire the emitter: the beam goes onto sensor D.
+    2. Go through PINK into the secret room and on to the periscope room, and hang RED in 104.
+    3. Fetch VIOLET from cell 2 (sensor C).
+    4. Swap RED for VIOLET in 104, go through VIOLET into the night room, and hang RED in the brass frame.
+    5. Go back out, take VIOLET down, return round by PINK and the hall, go through RED into the night room, and
+       swap VIOLET in.
+
+    C is clean.
+  - **The secret frame.** Open alone (Bs), it makes the secret way out shorter, 6 door actions against 8. With a
+    pane (Cs), it makes it longer, 12, and needs BLUE as well. Both frames open (Bb) was too large to solve at
+    3 GB. Its necessity set loses the same parts as B's, so it is not clean either.
+- **MAP22.** The shortest solution is the same, but keys 1-4, g and t are no longer needed. The way without key 1
+  is 12 door actions, and it never goes to the hotel, the museum, the dome or the theatre's keys:
+  1. Begin as the level does: YELLOW in 122, the clocked door from the depot, key t, the gate, and BLUE from the
+     theatre hung in 121.
+  2. Go through BLUE to the line, hang the clocked door in 105, and take key g.
+  3. Take YELLOW from 122, carry it to the line, and hang it in the brass frame.
+  4. Go through YELLOW to the depot THEN, take BLUE down from 121, go back through YELLOW, and swap BLUE in.
+
+  5,664 states are stuck. The nearest is 10 door actions in: RED hung in the brass frame, through RED to the
+  theatre THEN, and down into the pit THEN. C does not mend it: 15,252 stuck states.
+- **MAP24.** The necessity set is the same, but 1,584 states are stuck and 24 places can be lost. The nearest stuck
+  state is 15 door actions in:
+  1. Swap the clocked door for BLUE in 105, and go through BLUE into the night room NOW.
+  2. Hang the clocked door in the plain 106, which the game allows; it fills 126 THEN.
+  3. Go through it into the night store THEN and take it down there.
+
+  Now there is no way back: 126 takes BLUE alone, so the clocked door cannot go back in. That is the game's own
+  behaviour, not only the model's. C is clean.
+
+### What was built
+
+Five maps were clean under B: MAP12, MAP16, MAP21, MAP23 and MAP28. Four of them were built: MAP12, MAP16, MAP23
+and MAP28. In each:
+
+- `way_home` is called without `only=True` (MAP28 with its own `frame=`), so the frame is plain brass with no
+  inlay;
+- the level's PUZZLE no longer has an `only` entry for the frame:
+  - MAP23: `puzzle23`'s variants;
+  - MAP28: `puzzle28.LastPart.BRASS_ANY`, where GREEN can be hung in the brass frame, taken down again, or have
+    VIOLET swapped in for it;
+- the generators' docstrings and comments are mended.
+
+The tests that relied on the refusal now hang another door in the brass frame, see that it makes no way out, and
+then see H swapped in make it:
+
+- MAP12 MODE 1 (RED from 107);
+- MAP16 MODE 1 (GREEN from 102);
+- MAP23 MODE 2 (RED hung, BLUE swapped in);
+- MAP28 MODE 10 (GREEN hung and taken down again).
+
+MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
+
+**How it was checked** (the worker, 2026-12-11; main 7535c27 merged in; one full build into scratch passed):
+
+- **pkgdiff against main's package**: only MAP12, 16, 23 and 28 differ (the frame's sectors and sides: plain brass,
+  no inlay; the frame thing's args[4] is 0), plus the four test scripts. (Main has since moved on with MAP29.)
+- **Smoke runs from that package**, checks passed and failed:
+
+  | Map | Mode | Passed | Failed | Notes |
+  |---|---|---|---|---|
+  | MAP12 | 1 | 33 | 0 | `-nomonsters`, levelExited |
+  | MAP12 | 2 | 1 | 1 | intoTheStoreByTheHole; see below |
+  | MAP16 | 1 | 53 | 0 | levelExited |
+  | MAP16 | 2 | views | | `-nomonsters` |
+  | MAP16 | 3 | 42 | 0 | |
+  | MAP23 | 1 | 64 | 0 | levelExited |
+  | MAP23 | 2 | 52 | 0 | see below |
+  | MAP23 | 3-10, 40 | all passed, 0 failed | | MODE 8 ran with a longer timeout |
+  | MAP28 | 3 | 139 | 0 | levelExited |
+  | MAP28 | 9 | 65 | 0 | levelExited |
+  | MAP28 | 10 | 128 | 0 | |
+  | MAP28 | 4-8, 11, 12, 16 | all passed, 0 failed | | |
+
+- **MAP23 MODE 2**: it first failed `blueSwappedInForRedTheWayOut`. The test pressed use again one tic after the
+  last press, which the game takes as the same press held. A wait of five tics mended it, and the next build and run
+  passed (52, 0).
+- **MAP12 MODE 2** (the store's hole, not the night room): it fails one of its two checks on main's package as well,
+  a different one on each run. It was not mended here.
+
+### What was not built, and why
+
+- **MAP21: clean, but its proof does not fit the build.** With the frame open, MAP21's proof grows from 2,377,061
+  states to 3,230,497.
+  - `tools/build.py` under PyPy was killed at MAP21's proof at the default 3 GB, and again at `BUILD_MEM=5g`, where
+    4.8 GB was seen just before.
+  - The survey solved the same puzzle under CPython within 3 GB, but the build runs every proof under PyPy.
+  - So the change was made and then reverted: commits 8d3dae6 and its revert, on branch frames-any-door. It holds
+    `puzzle21.built_exit(brass_any=True)`, `way_home` without `only=True`, and a check in MODE 1: BLUE is fetched
+    from 123 and swapped in for GREEN, which makes no way out, then GREEN is swapped back, which makes it.
+  - To be taken up when MAP21's proof can run in a process of its own, as MAP26's model does, or with less memory.
+    That is a change to the build, not made here.
+- **Not clean under B: MAP08, MAP11, MAP13, MAP15 (both frames), MAP22 and MAP24.** Their frames still take H only.
+- **C was not built anywhere**, as the brief asked. It would make MAP13, MAP15 (the plain frame) and MAP24 clean, but
+  not MAP08, MAP11, MAP22 or MAP15's secret frame. It is a change to the night room as MAP26's pane was: Vadim's to
+  choose.
+
+### What was not surveyed
+
+- **MAP18**: proved by a measure of its own (`map_clockdept.measure`), which has no notion of the brass frame or of
+  which door it takes.
+- **MAP25**: `puzzle25` proves by assertions (no search). It was asked by reachability instead:
+  - With RED or GREEN hung AFTER in the brass frame, 16 of 200 comparisons reach more. None of them has the red
+    skull in hand, and without it there is no experiment and so no AFTER.
+  - That says nothing against the open frame, but it is not the test above. MAP25 was not built.
+  - Its NOW brass frame is no frame (`no_brass_now`).
+- **MAP22's recess** (`map_dayreturn.py`, line 360) is the same kind of frame (HOME, BLUE's alone, inlaid). It was
+  surveyed above and is not clean.
+- **Not in this item**: MAP17's `barred=True`, the chain frames (MAP09, MAP10), the frames inside a level, and the
+  labs.
+
+### The last round before the merge (2026-12-11, the session)
+
+- Main (4c5a3b1, MAP29's second version) merged in; the turn brought no more code. `wt.sh pack` at 04238e0.
+- **pkgdiff against main's package**: 6,047 entries, 6,039 identical, 8 differ: the wads of MAP12, MAP16, MAP23 and
+  MAP28 (two sectors each: the frame's) and the four test scripts. Nothing else.
+- **Smoke runs on the packed package**, checks passed and failed: MAP12 MODE 1 33, 0 (level exited); MAP16 MODE 1
+  53, 0 (exited), MODE 3 43, 0; MAP23 MODE 1 65, 0 (exited), MODE 2 53, 0; MAP28 MODE 3 140, 0 (exited), MODE 9
+  66, 0 (exited), MODE 10 129, 0 (exited). No script errors. (The counts are one higher than the worker's where
+  its pattern skipped a one-letter check name.)
+- **Looked at** (the worker's four pictures): each night room's frame is plain brass, no inlay; MAP12's with VIOLET
+  hung and the way out made.
+- **Not tested**: nothing was played by hand. In MAP28 VIOLET swapped in for GREEN in the brass frame is in the
+  model only: no state of the level reaches it.
+- **Owed from this, beside the maps left**: MAP12 MODE 2 (the store's hole, `intoTheStoreByTheHole`) fails one of
+  its two checks on main's package too, a different one each run: an unsteady test or an unsteady squeeze, not
+  looked into.
