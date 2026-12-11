@@ -196,6 +196,8 @@ class Map28DressTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "7 plates THEN: door 7 on the north face from 64 away", (2340, 1936 + T), 270);
 		if (Seg(69)) {}
+		if (At()) View(mo, "1 cellar NOW: the heap from the north-east (slant)", (736, 3298), 218);
+		if (Seg(69)) {}
 		if (At()) { Info("views done"); finished = true; }
 	}
 }

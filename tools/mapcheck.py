@@ -478,7 +478,8 @@ if len(sys.argv) > 2:
             c = (200, 120, 40)                      # a shut door
         if sec["special"] == 1024:
             c = (c[0], min(255, c[1] + 60), c[2])
-        im.rect((b[0] - x0) // S + 1, H - (b[3] - y0) // S + 1, (b[2] - x0) // S, H - (b[1] - y0) // S, c)
+        im.rect(int((b[0] - x0) // S) + 1, int(H - (b[3] - y0) // S) + 1, int((b[2] - x0) // S),
+                int(H - (b[1] - y0) // S), c)                # (int: corners off the whole numbers, MAP28's heap)
     for t in m.things:
         if t["x"] > 3000:
             continue
