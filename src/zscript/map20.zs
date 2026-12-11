@@ -3942,11 +3942,20 @@ class HighWaterTest : EventHandler
 		CiView(mo, t, "... ", 1900, 1480, 165);
 		CiView(mo, t, "... the demons on the landing, from the mouth", 1652, 1150, 270, -4);
 		CiView(mo, t, "... ", 1652, 1150, 270, -4);
-		if (CiSeg(t, 210)) PoseF(mo, 1760, 1420, 250);           // (the ambush comes on down to him, out onto the walk)
+		if (CiSeg(t, 490)) PoseF(mo, 1760, 1420, 250);           // (the ambush comes on down to him, out onto the walk; time
+		                                                         // for the jostle with the residents on the stair)
 		if (CiSeg(t, 1))
 		{
-			Check("cisternLandingDemonsComeDownToTheWalk", ciWalked.Size() == ciLandingAt && ciLandingAt > 0,
-				String.Format("%d of the landing's %d demons stood on the walk", ciWalked.Size(), ciLandingAt));
+			// (a demon may die on the way, of the residents' or the cacodemons' shots: every one alive has come down)
+			string up = "";
+			int alive = 0;
+			let di = ThinkerIterator.Create("Demon");
+			Actor d;
+			while (d = Actor(di.Next()))
+				if (d.GetClassName() == 'Demon' && d.health > 0 && ciWalked.Find(d) == ciWalked.Size()) { alive++; up = up .. "; not yet: " .. CiWhere(d); }
+			Check("cisternLandingDemonsComeDownToTheWalk", alive == 0 && ciWalked.Size() > 0 && ciLandingAt > 0,
+				String.Format("%d of the landing's %d demons stood on the walk within %d tics of GREEN's taking, %d died on the way%s",
+				ciWalked.Size(), ciLandingAt, t - ciTakenAt, ciLandingAt - ciWalked.Size() - alive, up));
 			Check("cisternAmbushOnGreenCame", CiCame() == ciAmbushAt && AmbushLeft(13) == 0 && ciAmbushAt > 4,
 				String.Format("%d of %d came (shown %d, unseen %d) within %d tics", CiCame(), ciAmbushAt, h.ambushShown[13], h.ambushHid[13], t - ciTakenAt));
 			int n = 0;
