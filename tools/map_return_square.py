@@ -809,6 +809,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     ajarmap.ambush(m, c2, MANCUBUS, *sq("laneW", 1, MANCUBUS), angle=0, after=6)
     ajarmap.ambush(m, c2, VILE, *sq("laneM", 1, VILE), angle=270, after=10, skill=3)
 
+    th_end = len(m.sectors)                         # (the theatre's count below, before the station's cells come)
     station_lamps(m, th, fs, station_end)          # (the dressing: after the fights are placed, on the sectors they saw)
 
     MEASURE.append("MAP28 the last part, by the clock (third version): MAP22's square THEN at night (MAP22 + (2176, 1728) "
@@ -820,6 +821,6 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
                    f"side {GREEN_FAR}; VIOLET's far side {VIOLET_FAR}, the brass frame {BRASS_FRAME}; ambushers placed: "
                    f"the theatre {len(fth.taken)}, the square {len(fsq.taken)}, the station {len(fst.taken) - 5}")
     MEASURE.append(f"    the station: {th_first - fs} sectors (with frame 131), its places {station}; the theatre and the "
-                   f"store {len(m.sectors) - th_first} sectors (the store from {store_first - th_first})")
+                   f"store {th_end - th_first} sectors (the store from {store_first - th_first})")
     del square_last
     return MEASURE
