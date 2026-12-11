@@ -55635,3 +55635,151 @@ MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
 - **Owed from this, beside the maps left**: MAP12 MODE 2 (the store's hole, `intoTheStoreByTheHole`) fails one of
   its two checks on main's package too, a different one each run: an unsteady test or an unsteady squeeze, not
   looked into.
+
+## MAP28: the dressing of the goods cellar and the exit (built 2026-12-11)
+
+Task map28-dress-b (a worker on Opus): eight items of dressing, nothing of the puzzle changed. The pictures are in
+`tools/gfx_return_dressb.py` (all new names AJ28B..., the desk lamp's sprite AJ8L); the map code in
+`tools/map_return_hill.py` (items 1 to 3), `tools/map_return_square.py` (4, 5, 7, 8) and
+`tools/map_return_theatre.py` with the square's `dress_mouth2` (6). The views: MAP28 MODE 28
+(`src/zscript/map28dresstest.zs`, 56 views from fixed spots, `tools/smoke_MAP28_28.cfg`).
+
+### What is built where
+
+1. **The goods cellar NOW** (`cellar_now`): forty years abandoned.
+   - The vault's west bay is fallen in (HOLE, x 628..680, y 3226..3264): sky over it at FALL_SKY, its broken edge
+     AJ28BEH, roots and turf hanging from its long edges (AJ28BRO).
+   - Under it a heap of brick and earth (HEAP): six levels of 8 to 48 high, weeds on the top three (AJ28BHW), earth
+     and broken brick on the sides (AJ28BHS). Its high part lies north of y 3232, so a 48 wide body passes between
+     it and the crates at its south-east.
+   - Daylight in rings round the hole (DAY_RINGS 200 to 128, steps of 12; the hole 212), over a grey dimness of 116
+     (the east band 126). No lamp is lit: THEN's two fittings hang dead (AJ28BLD).
+   - Standing water at the floor's height in the north-east (WATER, flat AJ28BWA). The walls are damp with a tide line
+     22 over the floor (AJ28BDW).
+   - The third rack toppled onto its side where it stood (TOPPLED, 16 high: AJ28BRL, AJ28BRT). The crates are sunk to
+     heaps of board 24 to 36 high (AJ28BKH, AJ28BKT) at THEN's places. THEN is as before.
+2. **The hoist's car**: THEN a lamp in the shaft's ceiling over the car's back (SHAFT_LAMP, 232; the well 200, the car
+   212). The upper over the car's roof on its three shaft sides (AJ28BCU THEN, AJ28BCV NOW, rusted) shows the roof's
+   rim in hazard stripes, the frame to the crosshead and the ropes. The landing's window grille has wide openings
+   (AJ28BGW, bars 28 apart). Mechanics, heights and seconds are unchanged.
+3. **The ramp's steps**: a stepped soffit (RAMP_CEILS -96, -80, -64, -48, -32). Clear over the five treads: 139, 133,
+   128, 123, 117.
+4. **The line office** (`office_furniture`, MAP22's coordinates): a night clerk's office. The office is laid in three
+   strips, so that no cut runs into GREEN's far side or the winder.
+   - **Desk** on the north wall east of the clock (x 680..762): a pedestal of three drawers, 31 high (AJ28BDF front,
+     AJ28BDS sides), an end panel, and the knee hole open under the desktop. The desktop is a 3D slab 27..31 (green
+     lino AJ28BDT, tag 28601).
+   - **On the desk**: the open ledger (its own slab 27..32, AJ28BLG, tag 28602) and the desk lamp on the pedestal
+     (Map28DeskLamp, DoomEdNum 20660, sprite AJ8L at scale 0.5, bright), with its pool (208 inside 196, the office
+     184).
+   - **Chair** before the knee hole: four legs, the seat a slab 16..19 (28603), back posts 40 high, the back a slab
+     28..40 (28604). The posts are south of y -176 (mapcheck).
+   - **Filing cabinet** beside the desk (x 658..680, 52 high, AJ28BFC).
+   - **West wall**: the radiator (36 high), the key board over it (a slab 4 deep, 56..92, AJ28BKY, 28605) and a coat
+     on its hook north of them (a slab 8 by 16, 28..64, AJ28BCT, 28606).
+   - **Papers** (flat): the town's route diagram "СХЕМА МАРШРУТОВ" on the south wall (AJ28BNR), and the duty roster
+     "ГРАФИК ДЕЖУРСТВ" for the 13th over the desk (AJ28BND), tonight's shift marked.
+   - The slabs' control sectors are at SLAB_AT (-1664, 1600 + 96 k), off the map's west.
+   - The clock, the winder, GREEN's far side, the way in and every supply keep their places, with 64 before them.
+5. **The station at fight 3** (`station_lamps`, after the fights are placed). MAP05's station, dimmed by night, is
+   lit again where the company comes and he fights:
+   - the vestibule and the concourse's south part to 122 (the night's 110 + 12);
+   - platform 1, the tracks and the far platform's west part to 128 (120 + 8);
+   - pools round the standing lamps of 128, 140, 152 and 164 (out to 160, 120, 80 and 40). The lamps are MAP05's,
+     the one by frame 131, and four new ones on the platforms' backs: (1056, 290), (1400, 290), (1000, 1250),
+     (1400, 1250).
+   - The concourse's north end, the platforms' east ends and the rooms stay at the night's.
+   - The station's rectangular and right-angled sectors without a tag are cut into cells along the pools.
+   - Every line on a cut sector's outline keeps facing as it did (back=). Frame 131's mouth and the waiting room's
+     door needed it; see "Found" below.
+   - Light steps are 12 or less except at the rooms' doorways (the waiting room 96, the passage at MAP05's x 512..528).
+   - MAP05's own wad is unchanged.
+6. **LINE 2's mouth in the foyer**: dressed as one of the foyer's doorways.
+   - A mahogany architrave with gilt beads beside it (JAMBS: AJ28BAW, AJ28BAE, with a rosette block and a plinth
+     each).
+   - A head over the opening (the mouth's upper AJ28BAH: lintel, cornice and the small enamel 2).
+   - Mahogany reveals and soffit in its recess (AJ28BRV, AJ28BWD), its floor the foyer's marble.
+   - Its ids and geometry are as they were. Through the portal one still sees the bus side's white stone recess.
+7. **The bus's plates**: each line's plate hangs on the panel beside its door, at eye height (41..63), its holder's
+   arm on the door's jamb (AJ28BP1..8). That is the panel east of the door on the south face, and west of it on the
+   north face: to the door's right as seen from outside. The door's own head is plain (AJ28BTP). The plates carry
+   the hours: 1 ГОСТИНИЦА 5.30-23.00, 2 ТЕАТР 6.00-22.30, 3 6.30-22.00, N4 23.30-4.30, 5 ВОКЗАЛ 4.00-23.10, 6
+   6.00-21.30, 7 ДЕПО 5.45-23.15, 8 ПЕРЕСАДКА 6.15-22.45. The night's lines are in red.
+8. **The shelter's timetable** (AJ28DT2, `gfx_return_dressb.timetable28`): MAP22's sheet by night. The table is
+   below.
+
+### The two timetables, row by row
+
+| row | MAP22's sheet (`gfx_dayreturn.timetable_on`) | MAP28's sheet (AJ28DT2) |
+|---|---|---|
+| 1 | 1 ГОСТИНИЦА | 1 ГОСТИНИЦА 5.30-23.00 |
+| 2 | 2 ТЕАТР | 2 ТЕАТР 6.00-22.30 (red) |
+| 3 | 3 (the number alone) | 3 6.30-22.00 (beside the number) |
+| 4 | 4 — (a dash) | 4 — (a dash) |
+| 5 | 5 ВОКЗАЛ | 5 ВОКЗАЛ 4.00-23.10 (red) |
+| 6 | 6 ИНСТИТУТ | 6 ИНСТИТУТ 6.00-21.30 |
+| 7 | 7 ДЕПО | 7 ДЕПО 5.45-23.15 |
+| 8 | 8 ПЕРЕСАДКА | 8 ПЕРЕСАДКА 6.15-22.45 |
+| under a rule | (none) | N4 23.30-4.30 (red) |
+
+MAP28's old sheet had N4 in row 4.
+
+### The checks
+
+The last full build was plain, with everything committed (`./build.sh`, PyPy, at 09a2a47). Its package was checked:
+
+- **The build** completes. MAP28's measure lines are the same as on main's code, word for word (a dump from the
+  generator at both commits). The MAP28 model, `puzzle28.py`, is unchanged.
+- **The smoke runs** (one run each, checks passed and failed):
+  - MODE 3: 138, 0, levelExited.
+  - MODE 9: 64, 0, levelExited.
+  - MODE 10: 127, 0, levelExited.
+  - MODE 3, 9 and 10 on main's package: the same 138, 64 and 127, with levelExited.
+  - MODE 4: 24, 0. MODE 5: 14, 0. MODE 7: 100, 0. MODE 16: 38, 0.
+  - MODE 6, 8, 11 and 12 (views) ran to the end: 21, 120, 52 and 65 pictures.
+  - MODE 28 (the dressing's views) ran to the end: 55 pictures.
+  - No script errors.
+- **An earlier round failed** MODE 3, 9 and 10 (2, 2 and 4 failed: VIOLET could not be hung in frame 131). The cut
+  vestibule had turned the frame's mouth to face its recess, which is why every line now keeps its facing. Since
+  then, every one of MAP28's 217 lines with a special faces as on main: the same ends, the same front and back
+  sectors.
+- **mapcheck MAP28**: 10 problems, the same 10 WALLs as on main's code (main has no SLOT). thingcheck 0, itemcheck 0.
+- **pkgdiff against main's package**: 6,042 entries identical, 5 differ and 49 are new.
+  - Differ: mapinfo.txt, maps/MAP28.wad (5 new things, the slabs' controls, the cells), patches/AJ28DT2H.png,
+    textures.txt, zscript.zs.
+  - New: the AJ28B pictures, AJ8LA0, map28dress.zs and map28dresstest.zs.
+  - MAP22, MAP29, MAP05 and MAP03 are identical.
+
+### Departures and found
+
+- **The plates** are on the panel beside each door, not on the door's frame itself: the bus's door places are 64
+  wide with the door in them, and their jambs are 4 wide. Every panel between two doors carries the plate of the
+  door to its left (as seen from outside). The arm to the jamb tells which door it is.
+- **The ramp's clear height** over each tread was already 101 or more on main. It is now 117 or more.
+- **The excerpt's door lines keep MAP05's back=**: the waiting room's door has back=99, MAP05's number, which names
+  another sector in MAP28. It worked because the platform's sector came first. `station_lamps` puts it right in
+  MAP28. MAP22 has the same excerpt and the same stale number; that is left to the session, and its wad is unchanged.
+- **The shared helpers** (MAP22's bus, MAP29's sheet AJ28DT4) are not changed:
+  - MAP22's bus still has its plates over the doors.
+  - MAP29's sheet has N4 in row 4, as MAP28's old sheet had.
+  - Both wads are identical to main's.
+- **mapcheck counts 10 problems on main, not 12**: the 10 WALLs of the clocks, the winders and the voices, and no
+  SLOT. The new things add none.
+
+### Not tested
+
+- Nothing was played by hand.
+- The light was judged from the pictures and from a plan of the station's sector lights; nobody has walked through
+  it.
+- The coat, the key board and the ledger are 3D slabs, which mapcheck does not see. Nothing walks into them: they
+  hang over the radiator and the desk.
+
+### What reads weak
+
+- The heap is a stepped mound of six flat levels; close to, it reads as steps more than as a fall of earth.
+- The hole's sky is MAP28's one sky, so the daylight is told by the light on the floor, not by the sky's colour.
+- The coat is a navy box with a coat painted on its faces.
+- The roster's and the diagram's words are too small to read at a glance; the papers read as papers.
+- Seen frontally, the doorway in the foyer shows the bus side's white stone recess inside its mahogany reveals,
+  through the portal.
+- From across the square the plates' numbers are small. They are readable in the slant view, the hours are not.
