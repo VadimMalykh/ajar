@@ -1326,19 +1326,21 @@ def fire_side():
 
 def fire_back():
     """The cabinet's back seen through its glass, 48 by 72: the red back board, a fire axe on two brackets (a red head,
-    a pale haft), a red bucket on its hook with FIRE in white, and the white strip FIRE POINT at the top."""
+    a pale haft), a red bucket on its hook, and the white strip FIRE / POINT at the top (two lines: 48 is too narrow
+    for one)."""
     im = Img(48, 72, shade(FIRE_RED, 0.75))
     im.noise(4, 3103)
-    im.rect(0, 0, 48, 9, (232, 228, 216))
-    centred(im, "FIRE POINT", 2, (150, 28, 24), 1)
+    im.rect(0, 0, 48, 15, (232, 228, 216))
+    centred(im, "FIRE", 1, (150, 28, 24), 1)
+    centred(im, "POINT", 8, (150, 28, 24), 1)
     # the axe, haft up the left side, head at the top
     haft = (196, 160, 104)
-    im.rect(10, 14, 13, 66, haft)
-    im.rect(13, 14, 14, 66, shade(haft, 0.7))
-    im.rect(6, 14, 18, 22, (200, 36, 30))                                       # its head
-    im.rect(4, 15, 7, 21, (210, 210, 214))                                      # its edge
-    im.rect(16, 16, 20, 20, (60, 60, 64))                                       # its pick
-    for y in (26, 56):
+    im.rect(10, 18, 13, 66, haft)
+    im.rect(13, 18, 14, 66, shade(haft, 0.7))
+    im.rect(6, 18, 18, 26, (200, 36, 30))                                       # its head
+    im.rect(4, 19, 7, 25, (210, 210, 214))                                      # its edge
+    im.rect(16, 20, 20, 24, (60, 60, 64))                                       # its pick
+    for y in (30, 56):
         im.rect(8, y, 16, y + 2, (40, 40, 44))                                  # the brackets
     # the bucket on its hook, right of the axe
     im.rect(30, 30, 32, 36, (40, 40, 44))
@@ -1346,7 +1348,6 @@ def fire_back():
         w = 8 + (y - 38) // 6
         im.rect(32 - w + 4, y, 32 + w + 4, y + 1, (206, 34, 28) if y > 39 else (90, 20, 18))
     im.rect(26, 38, 42, 40, shade((206, 34, 28), 0.6))                          # its rim
-    centred(im, "FIRE", 48, (236, 232, 224), 1, x0=24, w=24)
     return im
 
 
