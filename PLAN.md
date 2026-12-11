@@ -974,10 +974,11 @@ first. **Agreed the same day** (Vadim: "1 - ok / 2 - yes / 3 - yes / 4 - no need
 AFTER, NOW, THEN, BEFORE and back by the bus's own line at the stop; a rusted door comes down only at its own time,
 the years on it say which, and each line cut gives a stretch of the street AFTER back; GREEN is the line he cannot
 reach in the past, and opening the hall lets Doom back over all he freed; nothing more of the game has to be in for
-now; built in stages, AFTER and NOW first. **Being built**: the end's lab (map LOOP, task `loop-lab`). **Read
+now; built in stages, AFTER and NOW first. **Built**: the end's lab (map LOOP, `MAP=LOOP ./run.sh`; "The end's lab, as built", at the end; not played by
+him; what it shows the level still needs is listed there). **Read
 and modelled** ("MAP30: what the tools take at four times, and the untying's graph", at the end): three lines hung
 NOW, THEN and BEFORE, each brought home at its own time by way of the next older line, no door rides the bus; six
-door actions, nothing stuck. Not read by him. Not begun: the four-times lab, the flood's lab, the level.
+door actions, nothing stuck. Not read by him. **Being built**: the four-times lab (map ROUND, task `round-lab`). Not begun: the flood's lab, the level.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -58008,3 +58009,56 @@ the bay's edge and from inside (113 and its plate, YELLOW, the stand), the passa
 the sample room and the strongroom, and the night room's door with its three locks. Not tested: play by hand, a
 game saved and loaded with a leaf mounted (rusted is a field of the actor, saved as MAP26's), the bay on skills 1
 and 2 (its ambush is thinned there as any: budget above).
+
+## The end's lab, as built (map LOOP, 2026-12-11, Claude on Fable with a worker on Opus; not played by Vadim)
+
+`MAP=LOOP ./run.sh`. `tools/map_loop.py`, `src/zscript/loop.zs` (`AjarLoop`), `looptest.zs` (modes 1 to 7,
+`tools/smoke_LOOP_n.cfg`). MAP30's end with stand-ins for everything that is not the end: a plain hall for the old
+MAP01's, a lever and a pen of six monsters for the flood. It took no editor number and no door kind.
+
+**What he does in it.** Hall A; the lever lets the pen out. RED hangs open in a copy of MAP01's cell. In that cell
+and nowhere else he cannot be killed: the blow that would kill him takes him to the capsule as a room of goes does
+(his shape left behind, the fog, the red blend, health 50, held a second). Or he takes RED off the cell's frame
+himself: whatever stood in the opening is first set clear of it on the hall's side, and the same frame opens onto
+the capsule's door. In the capsule RED leaves his hands; through the glass, in a second copy of the cell, a figure
+in the marine's own sprites stands on MAP01's start spot, walks to RED where MAP01 leans it, hangs it, waits, and
+walks out into MAP01's hall (8 seconds, the same in every run). The capsule's door opens onto a night room; its far
+end, where the brass frame always is, is an empty frame onto the third cell, which is MAP01's own cell and hall at
+MAP01's own place, with MAP01's company. RED leans where MAP01 leans it. He hangs it and steps through: the
+picture is held, THE END, the level is left.
+
+**MAP01 made callable.** `map_hinges1.cell(m, dx, dy, frame)` and `borrowed(m, dx, dy, whole)`; the package against
+main's: MAP01's and the title map's bytes the same, 6,156 entries identical.
+
+**The mouth onto brick (T1) does not work as designed, and how it does.** A one-sided wall as the far side of a
+one-way doorway accepts whoever arrives and then holds him for good when he came at a walk (7 a tic), slowly or
+backing: his box is still over the wall and every next step is refused. Only a run (12.8 a tic) clears it. An imp
+is held the same way. **Built instead**: the piece of wall is two-sided, brick as its middle texture on both sides,
+shut to shots, missiles and sight, with a nook 64 by 32 behind it for his box to come out of; a tic to six tics
+after he is clear, the script makes it a wall to everything. Measured: every crossing passes (walk, run, off
+centre, at a slant, backing, slow) and he stands on MAP01's start spot facing north; from inside, walking, running
+and sliding along it stop at the wall, a bullet hits it, a rocket bursts on it, monsters do not see through it.
+From inside it is plain brick with no seam. **Left**: sound passes inward (a noise in the night room wakes what is
+in the cell; MAP01's company beyond frame 101 does not wake); and a view from exactly on the mouth's line shows the
+recess's walls, which a walking player never stands on. MAP30 takes this as it is.
+
+**The same first second.** MAP01 and LOOP held on the same spot after RED is hung (MAP01's new test mode 9 holds
+the walk there): 4,479 pixels differ in one run and 6,147 in the last, about 1,700 of them the tests' own text and the rest
+MAP01's company inside the doorway, awake and at another step. All that stands still is the same. The software renderer draws a
+frame only about every 17 tics, so pictures of a moment cannot be compared, only of a held view.
+
+**Tests** (each several times): the whole walk 44 checks, killed in the old cell 36, killed in hall A (he is simply
+dead) 2, the opening with monsters in it 8, the mouth measured 18, the pictures, the same view; MAP01's own walk as
+before.
+
+**What the lab shows the level still needs** (none of it built):
+- The figure carrying RED is hidden by it from behind (the door on its back, 92 tall, the figure 56): what he sees
+  through the glass is a door walking. To be decided: the door smaller on the back, or carried at the side.
+- The figure is simply gone 200 into the hall; MAP30 needs where it goes.
+- The capsule's door and the night room's west end have the plain time door's look, not MAP31's dark trim.
+- RED leaving his hands in the capsule has only the take sound; it wants its own moment.
+- The flood's monsters wait in their pen until they notice him: the real flood needs to come by itself (the
+  flood's lab).
+- In the opening, the monsters' blows can throw him through the time door before he walks to it; harmless here.
+- Not tested: sounds, pictures of the rescue and of hall A, other difficulties, saving in the middle of the scene,
+  the classic package, walking back out of the capsule before it opens.
