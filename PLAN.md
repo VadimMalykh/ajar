@@ -56340,6 +56340,18 @@ Nothing was changed.
   - the east wall (plain);
   - back along the corridor into the optics hall, and the doorway from the corridor's side.
 
+**After the corridor's mend** (a full build of the committed code into scratch; every assert above passed; MAP13
+solvable in 23 door actions, 1090138 states, 0 stuck; switches 82 in 75 maps):
+- pkgdiff against main's packages: the plain package 6058 against 6066 entries, 6054 identical, 4 differ (as
+  above), 8 new (one more: textures/AJIU300.png, the shut door's face); maps/MAP13.wad identical to main's. The
+  classic package as above.
+- With the classic package: MODE 4 13, 0 (its walk's first box widened to the 160 corridor); MODE 1 with
+  -nomonsters 53, 0.
+- MODE 4 now takes 19 views: 05, 06, 15 and 16 again (on the run's axis, y 440), 17 the first shut door straight on,
+  18 the second from along the wall with SAFETY FIRST on the end wall, 19 the notice board with its bench and the fire
+  point beyond. The door faces stand on the floor with the wall running on over them and either side; the notice is
+  centred on the end wall and seen from the doorway; nothing stands in the way.
+
 ### What reads well, what reads badly
 
 - **Well.**
