@@ -378,6 +378,17 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+- **The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document, with a picture of MAP29's
+  square THEN by day, the houses round it and the open gate onto the High Street): "Also as we have city THEN,
+  logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."** Not
+  built yet: **asked, and answered the same day: "For map22 - 1 is ok"** (task `map22-gate`, in work). What stood in the way: MAP29's houses round the square (512 high) can be had only
+  with the lane behind bus 10 fenced off (GZDoom draws the bus's sky over anything tall seen across the bus:
+  "THE SKY OVER THE SQUARE" in tools/map_secondfix.py, sky_rule), and in MAP22 that lane is the walk to the depot's
+  bus gate. Put to him as three ways: (1) the gate and the street only: a shut gate at MAP29's place in the square's
+  south side under a lintel, the High Street seen through its bars, the square's walls low as now (Claude's pick);
+  (2) the houses round the square as MAP29 has them, the lane fenced off and the depot given another way in; (3)
+  MAP22 left as it is. With whichever is built: MAP22's bus plates and timetable to follow MAP28's (owed above, with
+  MAP28's dressing).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -473,11 +484,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   of Entryway, the check (2026-12-11)", at the end, its page https://claude.ai/artifact/VnvTaHmeAtPsErdqME1nf5 ; what
   was built: "MAP25: more of Entryway NOW and AFTER (built 2026-12-11)", at the end. Only in the classic package.
   Way B (all of it, Entryway moved) is not asked for and not owed. **Still owed here:**
-  - **For play (Vadim): not played by hand.** To look at: id's exit switch in the exit room does nothing (the level
-    goes on; no sign says so); the corner in front of the terrace's alcove door, which only a body 32 wide passes
-    (id's, the test walks it); the monsters of the added rooms at skills 3 to 5 (per time 12 at skill 3 where 6 stood,
-    16 at skills 4 and 5 where 7 stood; the tests run at skill 2); MAP25's secrets are 4 where they were 2 (id's
-    closet behind the start and id's east alcove, counted NOW only).
+  - **For play (Vadim): played by him on 2026-12-11.** On id's exit room (its EXIT sign and its switch, which did
+    nothing): "Map25 - we probably don't need this "exit"". The exit corridor, its door and the exit room were taken
+    out the same day; the rock hall's wall is closed where the corridor began ("MAP25: id's exit room taken out (built
+    2026-12-11)", at the end). Still to look at: the hall's north wall there (one wall with its neighbours?); the corner
+    in front of the terrace's alcove door, which only a body 32 wide passes (id's, the test walks it); the monsters of
+    the added rooms at skills 3 to 5 (per time 12 at skill 3 where 6 stood, 15 at skills 4 and 5 where 7 stood; the
+    tests run at skill 2); MAP25's secrets are 4 where they were 2 (id's closet behind the start and id's east alcove,
+    counted NOW only).
   - **A part of Entryway as a room of the past Institute: looked for, none matches smoothly, not built** (Claude's
     judgement, his to overrule). The only kept part that stands on THEN's ground is the start room, on the anteroom.
     The anteroom THEN is not a plain box: `tools/look25.py` hangs the experiment's notice (TODAY), the calendar (the
@@ -885,9 +899,10 @@ builds it:
     lamps where fight 3 is; LINE 2's mouth a mahogany doorway with an enamel 2; every bus door's plate at eye height
     on the panel beside it; the timetable as MAP22's sheet. **Left**: the coat is a box with a coat painted on it;
     the papers' words are too small to read; through LINE 2's doorway the bus side's white recess shows; **the same
-    bus in MAP22 and MAP29 still has its plates over the doors, and MAP29's square still shows the old sheet
-    (`AJ28DT4`, N4 in row 4)**: both left as they were (their wads are byte for byte main's), to follow MAP28's once
-    MAP29's tasks of 2026-12-11 are merged.
+    bus in MAP22 still has its plates over the doors**: left as it was (its wad byte for byte main's), to follow
+    MAP28's. ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
+    2026-12-11** (task `map29-play4`): each door's plate beside it at the eye (`AJ28BP1..8`), the heads plain
+    (`AJ28BTP`), the shelter's sheet MAP28's (`AJ28DT2`).
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
     builders' one proposal; his to say whether any place wants another. Nobody has walked the map for bare places.
   - **Found on the way, not mended**: `ajarmap.excerpt` leaves MAP05's sector numbers in the `back=` of the
@@ -972,6 +987,20 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
     narrower. **Claude's design, not seen by him: his to overrule** (it changes the square's look THEN; MAP28's and
     MAP22's squares and NOW's square here keep their low walls). Weak: at night the lamps' pools make steps of light
     on the houses' fronts, as on the street's.
+- **His fourth play, 2026-12-11** (three notes with pictures). "MAP29: Vadim's fourth play", at the end.
+  - ~~**A: "Map29 - why this side is different now? Can we make it same as in all other maps?"**~~ **Built
+    2026-12-11** (task `map29-play4`): NOW's square behind the old bus is MAP22's NOW again: the pockets 240 wide and
+    the lane behind the bus with its benches, posters, lamps and the low brick piece; its ways out shut for good (the
+    bus gate's leaf down, Doom's stone in the wicket). THEN's square unchanged. **Not played by him**; his to judge.
+  - ~~**B: "Also what are those pictures on the doors"**~~ **Built 2026-12-11** (`map29-play4`): by day each door
+    of bus 10 behind its raised blind is the bus's shut folding door (`AJ29BO`: two red leaves with panes, grab
+    handles, a rubber seal, kick plates), no longer a dark panel with two brown squares. **Not seen by him in play**;
+    his to judge.
+  - ~~**C: "Obviously ambush on take violet door should be much bigger"**~~ **Built 2026-12-11** (`map29-play4`):
+    thirty more in three beats (at the taking; as he comes out; about twelve seconds later), supplies paid for them.
+    **Not played by him**; his to judge whether it is big enough, or too much.
+  - ~~**D (asked with them): MAP28's plates and sheet on MAP29's square**~~ **Built 2026-12-11** (`map29-play4`),
+    see MAP28's Owed above. MAP22's bus still owes it.
 - Whatever his first play finds.
 
 ### MAP30 (no name yet; Claude's candidate "As You Were")
@@ -58304,6 +58333,133 @@ the far side and its target. `frame_survey.py` and `solve.py` are unchanged.
 - The commit that adds this section.
 
 The scratch packages and shots were in the task's scratch folder and go with it.
+
+## MAP25: id's exit room taken out (built 2026-12-11)
+
+Vadim played MAP25 on 2026-12-11 and wrote, with a picture of id's exit room (its EXIT sign, its exit switch): "Map25 -
+we probably don't need this "exit"". In MAP25 that switch does nothing (the level goes on), so the room was a dead end
+that said EXIT. Built by a worker on Opus from the session's brief (task `map25-noexit`). Only in the classic package.
+
+**What went.** `tools/classic.py`, `ENTRY25_KEEP` (NOW and AFTER alike, `entryway25()`): Entryway's sectors 32 (the exit
+corridor, 64 wide, from the rock hall's north wall at y 960 to y 1024), 34 (its last 24, under the sign), 35 (the EXIT
+sign's sector, EXITSIGN on its four faces), 37 (id's door, DR, no tag) and 36 (the exit room, the switch SW1BRNGN, line
+162). Each was checked against the wad: none has a tag, none is something else. With them went id's things in them, as
+trim() takes things by the sector they stand in: the three medikits (42, 43, 44), the clip (45) and an imp (51, skills
+4 and 5 only). The sign is a sector, not a thing. Nothing of it is put elsewhere. 31 of Entryway's 59 sectors are kept.
+
+**How the wall is closed.** The corridor's mouth was line 132, (960, 960)-(1024, 960), the hall (18) in front, the
+corridor behind, ASHWALL3 over it. trim() makes it a one-sided wall of the hall. `entryway25()` then lays it as the hall's
+walls on either side of it, lines 128 ((448, 960)-(960, 960)) and 136 ((1024, 960)-(1152, 896)): ASHWALL3, its x offset
+run on from 128's (0 + 512, so 0), no y offset, no pegging, as theirs (the build asserts that both wear the same texture,
+the same y offset and no pegging). Line 132 had no special and no tag; no kept line's special or tag points into the
+dropped sectors (they have no tags; the door's and the switch's lines went with them). The corridor had the hall's light
+(128) and floor (40): no step, no door track, no light on the hall's floor came from it. The line is collinear with
+128: the hall's north wall reads as one wall from x 448 to 1024.
+
+**Numbers** (`classic.py mapcheck MAP25`): sectors 3059 before, 3049 now; things 1472, 1462; monster things 437, 435.
+Entryway's monsters per copy, by skill: 1 and 2: 5 (as before); 3: 12 (as before); 4 and 5: 15 (16 before: the imp
+51). In the engine at skill 2: secrets 4, monsters 425, items 8, as before (the imp is not there at skill 2, and the
+medikits and the clip are not counted items). mapcheck 10 problems, thingcheck 4, itemcheck 0: as before, at the
+places the section above lists (none was in the exit rooms).
+
+**Tests.** MODE=21 (`src/zscript/map25.zs`, `EntrywayMore`, `EmWalk`): the exit corridor, its door, the room and the
+switch are out of the walk. In their place, at each time: at the start, the exit room's lines are not in the level and
+no thing stands where it was (`em...ExitRoomGone`); line 132 is one-sided, with no special and no id, of the hall, its
+texture that of 128 and 136, its offset 128's run on, its pegging theirs, the hall's light the same on both sides of
+it (`em...MouthIsTheHallsWall`); in the walk, a body walked north at x 992 is held at the wall, its middle 16 short of
+y 960 (`em...MouthWallHoldsTheWalk`); USE there: he stays, the hall's floor and ceiling stay, the level goes on
+(`em...MouthWallUseDoesNothingTheLevelGoesOn`). Then on to the east alcove's door as before, its last steps along the
+door's axis. MODE=22: the views of the exit door and the exit room are out; in their place, at each time, the closed
+wall square on from the hall's middle (992, 704) and from 96 away (992, 864): 18 views (14 NOW, 4 AFTER).
+
+**What the checks print** (the worker's, 2026-12-11; main 9ad65a2's packages as the base: `ajar.pk3` with this
+task's `zscript/map25.zs` swapped in, `ajar-classic.pk3` built whole from the worktree):
+- pkgdiff of the classic package against main's: 14 and 14 entries, 13 identical, 1 differs: `maps/MAP25.wad` (10
+  sectors, 10 things, 32 vertices fewer; 2 lines new, line 132 as a wall NOW and AFTER). PIECE, CLASSIC, CLASSIC4,
+  MAP26, MAP27 and the rest byte for byte main's. The plain package: 6145 and 6145 entries, 1 differs,
+  `zscript/map25.zs`.
+- `tools/puzzle25.py`: its printout the same as main's, byte for byte.
+- `classic.py mapcheck MAP25` 10, `thingcheck MAP25` 4, `itemcheck MAP25` 0: as before.
+- MODE=21: 51 checks, 0 failed, twice (52 before: the exit's 11 checks out, the wall's 10 in).
+  - The wall, NOW and AFTER: ASHWALL3 on 132 and on 128, offsets 0 and 0, the hall's light 128 on both sides; the
+    body held at (992, 944) and (-5152, 944), USE there: he stays, floor 40, ceiling 232.
+  - The first run failed the east alcove's door at both times: walked from the wall straight at the door's front,
+    he slid on past it down the hall's slanting wall (line 144) and USE met the wall. The walk to the door now ends
+    along the door's axis; the old walk came from the exit room and did not slide so.
+- MODE=22: the 18 views shot. Looked at (brightened, as the hall is dark): the wall reads as one wall with 128 from
+  x 448 to 1024 at both times, the rock's grain running on, no seam where the mouth was; the corner to 136 is id's.
+- Every other MAP25 mode on these packages: no failed check, no script error, no warning. Checks passed, as
+  `openDoorDone` prints them: 1: 131, 2: 23, 3: 23, 4: 17, 6: 22, 7: 5, 8: 28, 9: 91, 10: 91, 13: 13, 14: 9, 15:
+  45, 16: 12, 17: 4, 18: 19, 19: 13, 20: 41, 40: `mapTimesDone` 16; 5: the tour's 275 views (`tour over`); 0, 11, 12, 30:
+  views, no failures. The same counts as the section above. Every load line of MAP25: secrets 4, monsters 425, items 8.
+
+**Not tested.** Play by hand. The imp that went is of skills 4 and 5 only; the tests run at skill 2.
+
+## MAP29: Vadim's fourth play (2026-12-11)
+
+Three notes with pictures, all on MAP29 (task `map29-play4`, worker Opus; the session's brief).
+
+**His words.** A: "Map29 - why this side is different now? Can we make it same as in all other maps?" (NOW's
+square, behind the old bus: the fence close behind it). B: "Also what are those pictures on the doors" (bus 10 by
+day: each door a dark panel with two brown squares). C: "Obviously ambush on take violet door should be much bigger".
+
+**The causes.** A: `map29-play3` made NOW's old bus free-standing, with a strip 48 wide behind it and narrow pockets
+past its ends; MAP22's NOW has a lane there. B: `AJ29BO`, the door with its blind up, was drawn as the dark inside of
+the bus with two seat backs. C: VIOLET's company was MAP01's five, one at a time, as he came in sight of each.
+
+**Built.**
+- A (`map_secondfix.now_square`, `NOW_POCKETS`, `NOW_LANE`, `NOW_LANE_PORCH`, `NOW_DGATE`, `NOW_WICKET`): the pockets
+  240 wide (x -640..-400 and 400..640, y -48..192) and the lane behind the bus (y 192..448, x -640..640) as MAP22's
+  NOW: two benches, MAP22's poster pieces, the lamps at both ends of the lane's north wall, the low brick piece
+  (416, 384, 512, 448) with its fascia; NOW's light, MAP10's textures, the lamps' pools, NOW's sky tag. No fence
+  along y 192. The ways out of the lane shut for good: the depot's bus gate in the north wall its leaf down (`AJ22GSN`,
+  as MAP22's NOW at its start), the wicket under the porch Doom's stone recess with brick over it (MAP22's NOW look
+  for ways gone). THEN's square is unchanged.
+- B (`gfx_secondfix.blind_up`): `AJ29BO` redrawn as bus 10's shut folding door: the blind rolled up under the
+  lintel, a dark steel frame, two leaves in the bus's red meeting at a black rubber seal, a tall pane in each (the
+  side windows' sky, glint and gasket), a grab handle beside the seal, a pressed panel, a steel kick plate, the rubber
+  sweep. Lit on top and left, shaded on bottom and right. Door 4 and the night's slats unchanged.
+- C (`map_secondfix.TAKEN`, `OUT`, `LATER`, laid after MAP01's five and the way back's 13, so nothing laid before is
+  thinned otherwise): 30 more on the same cause. Beat 1 at the taking: 2 hell knights by the fitters' rack and 4 imps
+  in the lobby, 4 demons and 2 spectres in the well. Beat 2 as he comes out (near: its way to the strongroom door and
+  48 more, and in sight): 3 chaingunners and 2 revenants on the gallery behind its rail, a mancubus, 4 shotgun guys
+  and 4 imps on the hall's floor. Beat 3 twelve seconds after beat 2 (the same near, then `after` 12): 3 cacodemons in
+  the hall's north under the gallery, an arch-vile at the hall's west end by the great doors (not on the easiest
+  skill). Supplies (`SUPPLIES`, no new weapon): the vault 2 boxes of shells, a box of bullets, a medikit; the lobby a
+  box of shells, a box of bullets, a stimpack; the hall 2 boxes of shells, a box of bullets, 2 medikits, a box of
+  rockets.
+- D (`map_secondfix.square`): MAP28's dressing of the same bus: each door's plate beside it at the eye
+  (`AJ28BP1..8`), the heads plain (`AJ28BTP`), the shelter's sheet MAP28's (`AJ28DT2`).
+
+**Tests.** Mode 19 walks the lane (`Lane`: in, both ends, the north wall at both ends, back to door 4 and THEN)
+and runs at the lane's walls from its middle in eight directions and at the gate and the stone: 56 checks (was 39).
+Mode 29 eight pictures more (his spot first), mode 30 six by day (his spot at doors 1 to 3, door 2 straight and
+close, doors 3 and 4 with their plates, the sheet), mode 27 eight after the taking (the company kept; he is no
+target, so they fight each other). Modes 14 and 15 watch every beat's ambusher by tic (`WatchBeats`): beat 1 came
+19..47 tics after the taking; beat 2 armed at the vault's door and the landing (mode 14: 62 and 142 tics), came
+20..45 tics later; beat 3 armed with beat 2 and came 12 s and 20..45 tics after it; all 48 seen to come (mode 14);
+mode 15 waits in the street for beat 3, since the run is out of the safe deposit in under twelve seconds.
+
+**Numbers** (full build of d455b96 into scratch): `MAP29: solvable in 11 door actions, 287144 states, 0 stuck`;
+the sky 429, 70, 78/77 as before; mapcheck 1789 sectors, 2 problems (main's MAP04 SLOTs); thingcheck 0;
+itemcheck 0. pkgdiff against main: 6142 identical, 3 differ (`maps/MAP29.wad`, `textures/AJ29BO.png`,
+`zscript/map29test.zs`); classic 14 of 14 identical. Modes, failed 0, no script error: 1 55, 2 54, 3 31, 11 28,
+13 54, 14 19 and 19, 15 19 and 19, 17 17, 18 15 (skill 2), 19 56, 22 14, 23 24, 24 12, 25 10, 28 13; pictures 27
+(23), 29 (20), 30 (33), 31 (4). Mode 18 on skill 3: 15 and 15 on the earlier package, then one run of the final with
+`everyOneAfterHimByAbout90s` failed: two cacodemons of wave 3 waited 42.6 and 55.0 s at door 4's mouth NOW (y 8764
+to 8860, held, target the lure); none of the company went past y 8911, the lane starts at 9088. So not the lane, and
+the allowed mend (a monster-blocking line at y 192) would not change it; not made. Other wave times through door 4
+(last of a wave): 45.9/11.6/27.1, 46.9/22.5/20.5, 45.6/6.8/10.5 (mode 13), 30.2/14.4/15.0, 29.3/15.7/55.0, 45.9/23.2/14.0
+(mode 13). Budget (skill 3): 67 monsters, hp 9730, ammo x2.32 (main 37, 3920, x3.10); the safe deposit 35 monsters,
+hp 6120, x1.76 (main 5, 310).
+
+**Departures.** Beat 1 comes where he cannot see it from VIOLET's place (they come at once, as the brief has it;
+they know where he is). The gallery's five stand behind its rail at y 664 (the brief's place, further back, sees
+nothing of the lobby, and at its edge they stood across the rail's blocking line and never came; thingcheck does not
+see this). The caco at (720, 560) moved to (720, 590), away from a shotgun guy.
+
+**Weak.** Picture 21 of mode 27 has the gangway's post on its left. Thirty at once in the lobby and the well is a lot
+for the first seconds; his to judge. MAP22's bus still has its plates over the doors.
 
 
 ## The wings alive: a door of the level leans deep in each (built 2026-12-11, Claude on Fable with workers on Opus; not played by Vadim)
