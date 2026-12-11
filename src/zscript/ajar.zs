@@ -1482,6 +1482,7 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "HATCH")      // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)
 			&& !(level.mapname ~== "UTURN")      // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
 			&& !(level.mapname ~== "TRIO")       // (the Trio lab's pen: triotest.zs)
+			&& !(level.mapname ~== "MAP11" && autotest == 12) && !(level.mapname ~== "MAP13" && autotest == 4)     // (the wings' residents, counted then cleared: map11wing.zs, map13test.zs)
 			&& !(level.mapname ~== "BOOTH"))     // (the control booth trial's company: boothtest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
