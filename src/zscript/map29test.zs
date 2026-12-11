@@ -82,7 +82,7 @@
 //   26 pictures (tools/smoke_MAP29_26.cfg: one every 40 tics; the list at Pictures26).
 // The houses over the square (2026-12-11, his note "still not fixed - sky overlaps the buildings"):
 //   30, 31 pictures from where he can stand in the square, the pockets, behind the bus, the forecourt and the street:
-//      30 by day (24 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
+//      30 by day (27 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
 //      AJARTEST map29Pictures30=1, map29Pictures31=1.
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
@@ -1411,6 +1411,10 @@ class Map29Test : EventHandler
 		HV(2224, -1000, 90, -4);            // 22 from the street north to the square
 		HV(2123, 194, 240, -25);            // 23 the window's west corner (2048, 64) from 150 inside the square
 		HV(2325, 194, 300, -25);            // 24 the window's east corner (2400, 64) from 150
+		// the west pocket's outer part (x 1536..1600, y 656..752) and the museum's north end, 128 long over it
+		HV(1552, 736, 0, -6);               // 25 from the outer part's far corner (as far as he stands), east over the bus's front end
+		HV(1552, 736, 338, -6);             // 26 the same, east-south-east
+		HV(1700, 800, 270, -24);            // 27 from the bus's front end, south at the museum's north end
 	}
 	Array<int> hk;
 	void PicturesHouses(Actor mo, bool day)

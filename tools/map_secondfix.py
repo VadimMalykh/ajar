@@ -13,7 +13,8 @@ own coordinates (x east, y north):
                fence at y 64 (the notice x 1984..2048 on it, square side), the shelter x 2400..2688, y 496..656 with
                the timetable and the route board, the stop's post and clock at (2384, 472), bus 10 x 1776..2576, y
                704..848 (its south face y 704; door 4 x 2208..2272, its blind up: DOOR4), the pockets past its ends
-               (x 1600..1776 and 2576..2752, 64 narrower than MAP22's), the lane y 896..1152 behind a fence at y 896
+               (x 1600..1776 and 2576..2752, 64 narrower than MAP22's; the west one with an outer part x 1536..1600,
+               y 656..752 against the museum), the lane y 896..1152 behind a fence at y 896
                (seen, not entered). The square's walls are 144 high; over its south side (west of the street), its
                east side (the first-aid post, the shelter, the east pocket's south wall) and its west side (the
                museum, the west pocket's south wall) stand houses to 512, their fronts 8 in from the walls (the kiosk
@@ -326,6 +327,8 @@ def then_doorway_end(a, b):
 
 POCKET = 576                                  # the pockets' outer walls at MAP22's x -/+ POCKET (x 1600 and 2752)
 LANE_FENCE = (Z((-POCKET, 192)), Z((POCKET, 192)))      # (1600, 896)..(2752, 896): the lane fenced off
+POCKET_OUT = (-640, -48, -POCKET, 48)        # the west pocket's outer part, x 1536..1600, y 656..752: the museum's
+                                              # north end 128 long over its south wall (the coordinator, 2026-12-11)
 
 
 def square():
@@ -340,6 +343,10 @@ def square():
     SQ.porch(m, (-512, -432, -448, -304), SQ.EDGE["museum"], "NES")
     for a, b in (((-512, -640), (-512, -432)), ((-512, -304), (-512, -128))):
         SQ.piece(m, a, b, mid=SQ.MUSEUM)
+    # the museum's ground floor to its north end under its storeys (MAP22's fence panels until 2026-12-11), and its
+    # north end over the west pocket (THE SKY OVER THE SQUARE: HOUSES): one building from the ground up
+    SQ.piece(m, (-512, -128), (-512, -48), mid=SQ.MUSEUM)
+    SQ.piece(m, (POCKET_OUT[0], -48), (-512, -48), mid=SQ.MUSEUM)
     for a, b in (((-512, -432), (-512, -400)), ((-512, -336), (-512, -304))):
         m.line(Z(a), Z(b), dontpegbottom=True)
     for y in (-576, -256):
@@ -390,8 +397,8 @@ def square():
 
     # the bus, free in the middle: the ground past its two ends, the lane behind it. The pockets past its ends are 176
     # wide (MAP22's 240 until 2026-12-11: THE SKY OVER THE SQUARE, POCKET), the lane fenced off behind them and the
-    # bus (LANE_FENCE)
-    for box in ((-POCKET, -48, -400, 192), (400, -48, POCKET, 192)):
+    # bus (LANE_FENCE); the west pocket has an outer part (POCKET_OUT) under the museum's north end
+    for box in ((-POCKET, -48, -400, 192), (400, -48, POCKET, 192), POCKET_OUT):
         ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(SQ.LAMPS, LT, box)], floor=0, light=LT,
                        ftex=ASPHALT, wall=FENCE, **SKY144)
     box = (-640, 192, 640, 448)
@@ -409,6 +416,8 @@ def square():
     south = ajarmap.bus(m, *Z((-400, 0)), face=1, first=1, **bus)
     north = ajarmap.bus(m, *Z((-400, 144)), face=-1, first=7, slots=(4, 1), **bus)
     ajarmap.bus_ends(m, *Z((-400, 0)), livery="E")
+    for x in (-400, 400):           # each end one picture: the west pocket's outer part (POCKET_OUT) cuts the front at y 752
+        m.line(Z((x, 0)), Z((x, 144)), exact=True)
     doors = {n + 1: mouth for n, mouth in enumerate(south)}
     doors[7], doors[8] = north
     for n, (a, b) in sorted(doors.items()):
@@ -1476,7 +1485,11 @@ PUZZLE = dict(
 #   the pockets' outer walls and in the lane (its walls, its north fence, the depot's porch). A sky strip still hides
 #   a tall wall far behind it: so the pockets are narrower (POCKET: from their outer walls, within about 175 of the
 #   bus's end, the houses' tops do not show over the bus's end, cut by its strip) and the lane is fenced off at its
-#   south edge (LANE_FENCE: from the lane's far side the houses' tops would show over the bus).
+#   south edge (LANE_FENCE: from the lane's far side the houses' tops would show over the bus). The west pocket keeps
+#   an outer part 64 wide and 96 deep against the museum (POCKET_OUT, x 1536..1600, y 656..752), so that the museum's
+#   north end is 128 long and does not read as a tower: from there a look east runs along the strip south of the bus
+#   or over the bus's front end toward the north side, where nothing is tall (the east houses' tops would show over
+#   the bus's front end only from further north than y 752). Its west and north walls stay low, with sky strips.
 # - every other open-air sector of THEN is at SKY_TOP. NOW's square (its own night) and MAP28's and MAP22's squares
 #   are not changed. sky_rule() asserts it.
 # =================================================================================================================
@@ -1571,12 +1584,13 @@ m.align |= {HOUSE_S, HOUSE_M}
 SQUARE_BOX = (1536, FENCE_Y, 2816, 1152)    # THEN's square with its pockets and its lane
 # the houses: their name, the box in which every closing strip is a house's foot, the front over it
 HOUSES = [("south", (1672, FENCE_Y, 2048, 136), HOUSE_S),    # the fence west of the street, the kiosk and its canopy
-          ("west", (1600, FENCE_Y, 1736, 664), HOUSE_M),     # the museum's wall and porch, the west pocket's south wall
+          ("west", (1536, FENCE_Y, 1736, 664), HOUSE_M),     # the museum's wall and porch, the west pocket's south wall
           ("east", (2392, FENCE_Y, 2752, 664), HOUSES_E)]    # the east wall and the first-aid post, the shelter, the
                                                              # east pocket's south wall
 # where sky strips stay in the square: nothing tall stands behind them
 SKY_STRIPS = {"the bus's faces and ends": (1768, 696, 2584, 856),
               "the west pocket's outer wall": (1600, 664, 1608, 896),
+              "the west pocket's outer part (its west and north walls)": (1536, 664, 1600, 752),
               "the east pocket's outer wall": (2744, 664, 2752, 896),
               "the lane (its walls, its north fence, the depot's porch)": (1536, 896, 2816, 1152)}
 
@@ -1704,8 +1718,9 @@ def sky_rule():
     across), and those in the square only in SKY_STRIPS' boxes (round the bus, at the pockets' outer walls, in the
     lane), none on its south, east and west sides; there every closing strip is a house's foot (SKY_LOW under SOFFIT,
     at most RING across, OUTDOOR_TAG), and every edge of a foot that borders open ground at SKY_TOP has its house's
-    front as its upper, top-pegged; the lane fenced off; the pockets POCKET out. NOW's piece is its own (all at the
-    bus's height, nothing taller in it). Returns the sky strips and the feet."""
+    front as its upper, top-pegged; the lane fenced off; the pockets POCKET out (but the west one's outer part,
+    POCKET_OUT). NOW's piece is its own (all at the bus's height, nothing taller in it). Returns the sky strips, the
+    feet and the fronts."""
     lows, feet = 0, []
     for i, (poly, s) in enumerate(zip(m.polys, m.sectors)):
         if is_now(i):
@@ -1742,7 +1757,8 @@ def sky_rule():
     fence = m.lineprops.get(frozenset(LANE_FENCE), {})
     assert fence.get("mid") == FENCE and fence.get("blocking"), "the sky rule: the lane is not fenced off"
     assert not any((r[0] < LANE_FENCE[0][0] or r[2] > LANE_FENCE[1][0]) and r[1] < LANE_FENCE[0][1]
-                   for r in rects.values()), "the sky rule: a pocket wider than POCKET"
+                   and not inside(r, ZB(POCKET_OUT)) for r in rects.values()), \
+        "the sky rule: a pocket wider than POCKET (but the west pocket's outer part, POCKET_OUT)"
     return lows, len(feet), n
 
 
