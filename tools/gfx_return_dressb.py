@@ -371,6 +371,42 @@ def heap_side():
     return im
 
 
+def heap_brick(out):
+    """AJ28BHB: the heap's other face (64 by 64, a lower laid from its top): the vault's own masonry (MAP07's rock, as
+    at the foot of AJ28BEH) fallen in lumps, a lump still two or three courses together, tilted, packed with soil and
+    smaller fragments between them; the heap's rises show it and the earth (AJ28BHS) by turns."""
+    r = random.Random(2865)
+    src = rock(out, 64, 64)
+    im = Img(64, 64, SOIL)
+    for y in range(64):
+        for x in range(64):
+            im.px[y * 64 + x][:3] = shade(mixc(SOIL, CLAY, r.uniform(0.0, 0.5)), r.uniform(0.75, 1.05))
+    for k in range(24):                                          # the lumps of masonry, tilted; most in the top rows,
+        w, hh = r.randrange(10, 22), r.randrange(6, 12)          # the only ones a low rise shows
+        cx, cy = r.randrange(64), r.randrange(0, 26) if k % 3 else r.randrange(20, 62)
+        slope = r.uniform(-0.35, 0.35)
+        ox, oy = r.randrange(64), r.randrange(64)
+        dark = r.uniform(0.7, 1.0)
+        for dx in range(-w // 2, w // 2):
+            top = cy - hh // 2 + int(slope * dx) + r.choice((0, 0, 0, 1))
+            for y in range(top, top + hh - r.choice((0, 0, 1, 2))):
+                if 0 <= y < 64:
+                    c = src.px[((y + oy) % 64) * 64 + (cx + dx + ox) % 64][:3]
+                    im.set((cx + dx) % 64, y, shade(c, dark))
+            if 0 <= top < 64:
+                im.set((cx + dx) % 64, top, shade(im.px[top * 64 + (cx + dx) % 64][:3], 1.25))
+            if 0 <= top + hh < 64:
+                im.set((cx + dx) % 64, top + hh, shade(SOIL, 0.55))
+    for _ in range(30):                                          # fragments in the soil between
+        x, y = r.randrange(64), r.randrange(64)
+        c = shade(mixc(BRICK, CLAY, r.uniform(0.2, 0.7)), r.uniform(0.6, 1.0))
+        for yy in range(y, y + r.choice((2, 3))):
+            for xx in range(x, x + r.choice((2, 3, 4))):
+                if 0 <= yy < 64:
+                    im.set(xx % 64, yy, c)
+    return im
+
+
 def heap_top(weeds):
     """AJ28BHT / AJ28BHW (flats): the heap's top: soil and clay with broken brick in it; under the hole (weeds) grass and
     weeds grown where the day falls."""
@@ -618,6 +654,7 @@ def make_cellar(out):
     out["textures/AJ28BEH.png"] = hole_wall(out).png()
     out["textures/AJ28BRO.png"] = roots_hanging().png()
     out["textures/AJ28BHS.png"] = heap_side().png()
+    out["textures/AJ28BHB.png"] = heap_brick(out).png()
     out["flats/AJ28BHT.png"] = heap_top(False).png()
     out["flats/AJ28BHW.png"] = heap_top(True).png()
     out["flats/AJ28BWA.png"] = water().png()
