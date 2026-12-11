@@ -189,6 +189,7 @@ import map_loop                                  # the loop lab (loop.zs, loopte
 MAPS["LOOP"] = map_loop                         # map's numbering moves
 import map_round                                 # the four-times lab (then.zs AfterOpen, leak.zs AFTER, roundtest.zs): last,
 MAPS["ROUND"] = map_round                       # so that no other map's numbering moves
+import map_flood; MAPS["FLOOD"] = map_flood    # the flood's lab (flood.zs, floodtest.zs): last, so that no other map's numbering moves
 
 
 def proof(name, puzzle):

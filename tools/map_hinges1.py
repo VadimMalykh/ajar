@@ -100,11 +100,14 @@ TORCH_R, TORCH_G, TORCH_B = 46, 45, 55                                   # tall,
 POOL, MESS, DEAD_IMP, DEAD_ZOMBIE = 24, 10, 20, 18
 
 
-def borrowed(m, dx=0, dy=0, whole=True):
+def borrowed(m, dx=0, dy=0, whole=True, vault=None, company=True, doors=True):
     """MAP01 from its hall on, (dx, dy) off its place: the hall, the pit, the ledge, the gallery, the vault and the way
     out, the player start, the doors and the company (the cell is cell()'s). `whole` False (the loop lab,
     tools/map_loop.py): without the vault, the way out, the player start, RED and VIOLET; the rest, the cell's two
-    candles among it, as MAP01 has it."""
+    candles among it, as MAP01 has it. `vault` (default: as `whole`): the vault with its far side of GREEN, its torches
+    and its medikit and shells (the flood's lab, tools/map_flood.py, takes it with `whole` False); `company` False:
+    none of MAP01's monsters; `doors` False: none of YELLOW, BLUE and GREEN as MAP01 has them."""
+    vault = whole if vault is None else vault
     m = moved(m, dx, dy)
 
     def recess(*a, **k):
@@ -143,12 +146,13 @@ def borrowed(m, dx=0, dy=0, whole=True):
     recess((352, 832), (416, 832), (0, 1), 160, far_id(BLUE), 101, far_colour=BLUE, color=WARM)
     recess((0, 704), (0, 768), (-1, 0), 160, 104, 201, color=WARM)            # gallery frame, empty
 
-    if whole:
+    if vault:
         # --- the vault (GREEN's far side): no frame, only the VIOLET door ------
         ajarmap.room(m, [2000, 2320], [0, 128, 192, 320], lambda i, j: j == 1,
                      ceil=160, light=210, color=LEAF, wall="AJSAFE", rug=HALL_LOOK.get("rug", "AJRUG"))   # the hall's runner
         recess((2000, 128), (2000, 192), (-1, 0), 0, far_id(GREEN), 101, far_colour=GREEN, color=LEAF)
 
+    if whole:
         # --- the way out (VIOLET's far side): the same room in every level -----
         ajarmap.way_out(m, 3000, 0, VIOLET)
 
@@ -172,9 +176,10 @@ def borrowed(m, dx=0, dy=0, whole=True):
     if whole:
         m.thing(START["x"], START["y"], 1, angle=START["angle"])              # player start
         ajarmap.door(m, RED, RED_LEANS["x"], RED_LEANS["y"], angle=RED_LEANS["angle"])   # leaning in the cell
-    ajarmap.door(m, YELLOW, 896, 600, frame=103)                              # hanging in the pit
-    ajarmap.door(m, BLUE, 1266, 128, angle=180)                               # leaning on the ledge
-    ajarmap.door(m, GREEN, 754, 700, angle=180)                               # leaning on the gallery
+    if doors:
+        ajarmap.door(m, YELLOW, 896, 600, frame=103)                          # hanging in the pit
+        ajarmap.door(m, BLUE, 1266, 128, angle=180)                           # leaning on the ledge
+        ajarmap.door(m, GREEN, 754, 700, angle=180)                           # leaning on the gallery
     if whole:
         ajarmap.door(m, VIOLET, 2306, 160, angle=180)                         # leaning in the vault
 
@@ -182,38 +187,44 @@ def borrowed(m, dx=0, dy=0, whole=True):
     things(CANDLE, *CANDLES)
     # the hall: two zombies with their backs to a pair of barrels, red torches by
     # the RED far side. No shotgun on this side of the pit: pistol only
-    things(ZOMBIE, (540, 470), (600, 170), angle=180)
+    if company:
+        things(ZOMBIE, (540, 470), (600, 170), angle=180)
     things(BARREL, (690, 60), (724, 100))
     things(TORCH_R, (24, 232), (24, 408))
     things(STIM, (40, 40))
     # the pit: a demon, and what it left of the last visitors
-    things(DEMON, (896, 180), angle=90)
+    if company:
+        things(DEMON, (896, 180), angle=90)
     things(POOL, (820, 90), (980, 300))
     things(MESS, (960, 470))
     things(DEAD_ZOMBIE, (830, 520))
     things(DEAD_IMP, (990, 70))
     things(CLIP, (800, 600))
     # the ledge: an imp throwing across the pit, the shotgun, lamps by the YELLOW far side
-    things(IMP, (1160, 150), angle=180)
+    if company:
+        things(IMP, (1160, 150), angle=180)
     things(CANDELABRA, (1256, 232), (1256, 408))
     things(LAMP, (1256, 24), (1256, 616))
     things(SHOTGUN, (1190, 320))                                              # on the runner, where YELLOW lets you out
     things(SHELLS, (1200, 560), (1150, 470))
     things(STIM, (1100, 610))
     # the gallery: an imp looking down into the hall, blue torches
-    things(IMP, (610, 740), angle=270)
+    if company:
+        things(IMP, (610, 740), angle=270)
     things(TORCH_B, (304, 808), (464, 808))
     things(BONUS, (100, 736), (140, 736), (180, 736), (220, 736))
     things(STIM, (40, 808))
-    if whole:
+    if vault:
         # the vault: two imps flat against the wall you come in by, one each side of
         # GREEN's far side. Nothing of them shows through the door; once you are in,
         # they are behind you
-        m.thing(2024, 64, IMP, angle=90)
-        m.thing(2024, 256, IMP, angle=270)
+        if company:
+            m.thing(2024, 64, IMP, angle=90)
+            m.thing(2024, 256, IMP, angle=270)
         things(TORCH_G, (2024, 24), (2024, 296), (2296, 24), (2296, 296))
         things(MEDIKIT, (2270, 90))
         things(SHELLS, (2270, 230))
+    if whole and company:
         # the way out: one last zombie
         things(ZOMBIE, (3210, 208), angle=180)
 

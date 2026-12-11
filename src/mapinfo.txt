@@ -1522,3 +1522,5 @@ map ROUND "Ajar: the four-times lab"
 	PrecacheTextures = "STARTAN3", "FLOOR4_8", "CEIL3_5", "BROWN1", "FLOOR5_1", "CEIL5_1"
 	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "RoundTest"
 }
+
+map FLOOD "Ajar: the flood's lab" { next = "FLOOD" nointermission nojump nocrouch music = "" EventHandlers = "AjarFlood", "FloodTest" }    // the flood's lab (tools/map_flood.py; flood.zs, floodtest.zs): MAP01's cell, hall and vault, a flood through GREEN and RED. MAP=FLOOD ./run.sh; MAP=FLOOD MODE=1..9 tools/smoke.sh
