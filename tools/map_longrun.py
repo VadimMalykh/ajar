@@ -17,8 +17,8 @@ Places (NOW's coordinates; x east, y north):
             shutter in the north wall, open only while the machine runs (keys 1
             and 2 turned at the desk THEN and the clocked door in 101), and the
             night room (352..672, 784..1040) behind it: GREEN's far side in its
-            west end, the brass frame HOME in its east end (plain brass, any
-            door since 2026-12-10); GREEN hung there is the way out, built. NOW the same room dead, GREEN's
+            west end, the brass frame HOME (GREEN only) in its east end; GREEN
+            hung there is the way out, built. NOW the same room dead, GREEN's
             far side its only way in. NOW the hall is sealed: its only way is
             the vestibule's bolted door.
   vestibule (1040, 224, 1296, 544). THEN the security post: open to the hall,
@@ -313,12 +313,11 @@ hang(t.then, (832, 768), (896, 768), "WS")
 post21.north_shutter(t.then, id=SHUTTER)
 # The way out is built by the player (Vadim, 2026-11-26: "I also don't like that exit is ready again. Let's
 # make me build it"). THEN the night room behind the shutter: GREEN's far side (its copy THEN, far_id + THEN_ID)
-# in its west end, the brass frame HOME in its east end (a THEN frame with no twin): plain brass, it takes any door
-# since 2026-12-10 and only GREEN makes the way out (PLAN.md, "The way out's brass frame takes any door"; until then
-# GREEN's alone, inlaid with green). NOW the same room on the same spot, dead: dark, no candelabra, GREEN's far side
-# (its own id) in its west end, Doom's stone where the brass frame is THEN; no way in or out but GREEN.
+# in its west end, the brass frame HOME in its east end, GREEN's alone (the brass inlaid with green; a THEN frame
+# with no twin). NOW the same room on the same spot, dead: dark, no candelabra, GREEN's far side (its own id) in
+# its west end, Doom's stone where the brass frame is THEN; no way in or out but GREEN.
 NIGHT = (352, 784)
-ajarmap.way_home(m, *t.then.P(NIGHT), GREEN, far=far_id(GREEN) + THEN_ID)
+ajarmap.way_home(m, *t.then.P(NIGHT), GREEN, only=True, far=far_id(GREEN) + THEN_ID)
 ajarmap.room(m, [352, 672], [784, 880, 944, 1040], lambda i, j: j == 1, ceil=160, light=70, wall="AJXW2",
              ftex="AJXG2", rug="AJXR2", ctex="AJXC2", floor=0)
 ajarmap.recess(m, (352, 880), (352, 944), (-1, 0), 0, far_id(GREEN), far_id(GREEN) + THEN_ID, far_colour=GREEN)
