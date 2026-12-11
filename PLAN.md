@@ -64,13 +64,21 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   need the solver taught or the Trio's part kept out of the lift's model); what the first meeting teaches and
   nothing more (two leaves hung are a Pair, the third makes a ring one way: walked, with no beam); that MAP13's
   bench then stands as the second use and its plate and chart may say less. A design to him first, as for the
-  others. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP12, a fitters' test bay sealed for doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions).
+  others. **The placement is agreed** (Vadim, 2026-12-11, to the three things that waited for his answer, this
+  among them: "agreed with all, update the plan please"; the proposal of 2026-12-10: "The Trio, the Flip and the
+  blank door: where each is met or used before the last maps", at the end): MAP12, a fitters' test bay sealed for
+  doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions). Told to him in one
+  line, not in its parts: leaves I and II mounted and key 3 as a third lock on the night room's door are Claude's
+  picks and stand until he says otherwise. **To build, first of the three doors**: the game's refusal of a Trio
+  beside a lift narrowed in the TRIO lab, then the bay in MAP12. Nothing built yet.
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH) was played by him (Vadim, 2026-12-10: "yes,
   checked and it's wokring"), and **MAP11's new version is built** ("MAP11: the control booth", at the end;
   headless only): the trial's hall in the experiment hall, the night room behind a gate that opens when the
-  company is dead; the door puzzle unchanged (10 door actions). **Owed:** his play of it, and his judgement of:
-  the fight's size (the bot: rockets 60 to 82 s, plasma 63 to 90 s, the shotgun 167 to 202 s and 423 to 934 from
-  the arch-vile through the glass); the pens emptying over a minute. (The place by the booth's door, where a
+  company is dead; the door puzzle unchanged (10 door actions). **Played by him** (Vadim, 2026-12-11: "map11,
+  played - ok"). **MAP11 owes nothing of the return wall.** He named none of what was his to judge (the fight's
+  size, which the bot took in 60 to 82 s with rockets, 63 to 90 s with plasma, 167 to 202 s with the shotgun and
+  423 to 934 from the arch-vile through the glass; the pens emptying over a minute): taken as they are, his to
+  ask for. (The place by the booth's door, where a
   chaingunner twice stood three minutes in his sight and was never fired at, was the test bot's plan and not the
   level: every place in his sight is met through the pair by each kind of shot; mended in the bot, 2026-12-11.)
 
@@ -159,7 +167,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     they needed: the proof with the blank and without each old door, not only without the blank.
   - The lab's two blanks are chalked I and II and MAP08's is plain BLANK with the I still on its leaf: a map with
     one blank keeps MAP08's; a map with two has the lab's names.
-  - **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP10 and MAP18 as above, MAP17 the third candidate.
+  - **The maps are agreed** (Vadim, 2026-12-11: "agreed with all, update the plan please", to the placement told
+    to him as "the blank door used: MAP10, then MAP18"; the proposal: "The Trio, the Flip and the blank door: where
+    each is met or used before the last maps", at the end): MAP10 first, then MAP18; MAP17 stays a third candidate,
+    not owed. Each still wants its design to him first (in which frame the cut is the player's choice, and what in
+    the level's own puzzle then needs it). Nothing designed, nothing built.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -211,7 +223,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   2026-12-10: "Let's continue by our owed plan with it's Trio and Return wall parts") taken as yes, and **the trial
   is being built as the lab map BOOTH** (task `uturn-booth`; "The control booth trial", at the end, once it is
   merged). The trial is merged and **he played it** (Vadim, 2026-12-10: "yes, checked and it's wokring").
-  **MAP11's new version is built** ("MAP11: the control booth", at the end). **Owed still:** his play.
+  **MAP11's new version is built** ("MAP11: the control booth", at the end) and **played by him** (Vadim,
+  2026-12-11: "map11, played - ok"). **Nothing owed of the return wall.**
 - **B: MAP13 "Sight Unseen": the Trio.** Three leaves in a ring. Its lab tried both forms of the rule ("leaf 1
   opens onto 2, 2 onto 3, 3 onto 1" and "each leaf opens onto the next leaf that hangs"); he chose the second, B
   (below).
@@ -249,7 +262,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   before the wide doors it would be an ordinary 64 door with the same rule, which is a second form to build and to
   teach the solver; maps 8, 9, 11 or 12 and 13 are already given a new door each, so one of the others. As with the
   four above: a design to him first, then a new version of that map, the door needed once, in a part added for it.
-  MAP27 then meets it as a thing known, and needs no line of text for it. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP14, on the fitters' bench, perhaps in MAP27's store.
+  MAP27 then meets it as a thing known, and needs no line of text for it. **The map is agreed** (Vadim, 2026-12-11:
+  "agreed with all, update the plan please", to the placement told to him as "the Flip: MAP14, a side room on the
+  fitters' bench, perhaps as MAP27's store, which would also pay your 'this room should be in an earlier map'"; the
+  proposal: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end):
+  MAP14, a side room sealed for doors, as MAP27's fitters' shop if id's store or a part of it fits MAP14's plan (the
+  design's first check; if it does, it also pays MAP27's item "the store appears in one of the earlier maps"). To
+  come first: the Flip's rule on an ordinary 64 door in the flip lab, then the room's design to him (three door
+  actions or five is still open). Nothing built.
 
 ### All maps from 17 on
 
@@ -423,21 +443,19 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
   shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
   2026-12-03). Whether the dead frame goes NOW is open. Not built.
-- **To check: more of Doom's MAP01 in the level, or all of it, and the same place part of the Institute THEN**
-  (Vadim, 2026-12-05: "Also add to owed plan to check if we can include bigger part of Doom's map01 (or even entire
-  map) making it also part of institure in THEN"). **Nothing checked, nothing designed, nothing built.** What is
-  there today: `tools/classic.py entryway_open` sews in a trimmed piece of Entryway, 11 of its sectors (`PIECE_KEEP`:
-  the start hall, the ledge, the green corridor), joined to Ajar's rooms at its line 1 (the throat) and its line 302
-  (the neck); AFTER the same piece a second time. The check is to answer, before any design:
-  - how much more of MAP01 fits where it would stand NOW, against the level's own rooms around it (the whole map's
-    footprint laid on MAP25's plan), and the same AFTER;
-  - what stands on that ground THEN today, and what the Institute's rooms THEN on Entryway's footprint would be
-    (the session's reading of "part of the Institute THEN", not confirmed by Vadim: THEN the player walks the
-    Institute's rooms where Doom's map stands NOW);
-  - what it does to the puzzle and its model (`tools/puzzle25.py`: Entryway is one place, the source's; more of it
-    brings id's own doors, secrets, monsters and exit, and id's exit must not end the level);
-  - the cost: sectors, things and monsters over the budget lines, the build and the tests.
-  MAP26 holds a whole Doom map already (Circle of Death, since 2026-12-03), so sewing a whole map in is known to work.
+- **More of Doom's MAP01 in the level, or all of it, and the same place part of the Institute THEN: checked
+  2026-12-11, his to choose** (Vadim, 2026-12-05: "Also add to owed plan to check if we can include bigger part of
+  Doom's map01 (or even entire map) making it also part of institure in THEN"). The check: "MAP25: more of Entryway,
+  the check (2026-12-11)", at the end of this file; its page with the plans:
+  https://claude.ai/artifact/VnvTaHmeAtPsErdqME1nf5 . **Nothing designed, nothing built.** In short: where it stands
+  today the whole map does not fit (its yard, 52% of its floor, lies on the stores, their closet, G and H; its north
+  room on the passage and the night room; its bonus room on the machine hall). Way A: the indoor rooms that do fit
+  (the rock hall, the window and terrace, the exit, the closet behind the start: 38 of 59 sectors, 37% of the floor),
+  nothing moved, the yard walled off at the terrace. Way B: all of it, Entryway and what hangs on it moved about
+  (512, 1216), a new corridor from D9 to the ledge, the passage, the night room and the machine hall re-laid at the
+  three times; THEN the same piece a third time in the Institute's look, as MAP27's eve. Advised: B, and before it a
+  try-out of Entryway in the Institute's look (`tools/looktry.py`). Open with him: A, B or neither; whether THEN is
+  read rightly; with B, the way out behind id's exit door or kept on the green corridor.
 
 ### MAP26 "Any Door Will Do"
 
@@ -473,7 +491,18 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   open frame changes the puzzle (MAP11 asked on 2026-12-11, as rebuilt round the booth); MAP18 and 25 could not be
   asked. The survey, the routes
   and the open questions are in "The way out's brass frame takes any door: the survey and what was built
-  (2026-12-10)", at the end. Wanted: the frame takes any door as any frame does; only the door that
+  (2026-12-10)", at the end.
+  **Answered** (Vadim, 2026-12-11: "agreed with all, update the plan please", to the survey's result as the session
+  told it; the session's reading of what that settles is in the survey's section, "Vadim's answer"):
+  - **MAP13, MAP15 (the plain frame, VIOLET's) and MAP24: to build**, each with the frame open and a pane of glass
+    over the door's far side in the night room, as MAP26 has (the survey's variant C, clean in all three). He has
+    not judged MAP26's pane in play yet: if he refuses it there, these three go back to one-door frames.
+  - **MAP08, MAP11, MAP22 and MAP15's secret frame (PINK's): they stay one-door frames**, inlaid as they are. An
+    open frame breaks each level's puzzle with or without a pane; no longer owed.
+  - **MAP21: to build** once its proof runs in a process of its own (a change to the build; the map's change is
+    made and reverted on record, commit 8d3dae6).
+  - **MAP18 and MAP25: left as they are** (their proofs could not be asked); not owed unless he asks.
+  Wanted: the frame takes any door as any frame does; only the door that
   opens onto the room makes the way out; which one that is, the player works out. Claude's notes for whoever takes
   it up:
   - `only` was put there for a reason (MAP08, 2026-11-16, in place of a grille: with an open frame any other door
@@ -1140,6 +1169,13 @@ One item at a time, each a task of its own, struck above when it is merged.
    are now the ten of "MAP29: the survey, and the concept read a second time", at the end. Answered the same day
    ("Go as you proposed, do the first version"): MAP29's first version was built before 11 (merged 2026-12-10), by
    Claude's reading of his "Go"; 11 stays owed as it stands.
+13. Agreed 2026-12-11 (Vadim, to the three things that waited for his answer: "agreed with all, update the plan
+   please"), in this order: the Trio met simply in MAP12 (the fitters' test bay, as modelled); the Flip in MAP14
+   (its 64 form in the flip lab first, then the room's design to him); the blank door used in MAP10, then in MAP18
+   (a design to him for each); the brass frames with a pane in MAP13, MAP15 (the plain frame) and MAP24, and
+   MAP21's once its proof has a process of its own. MAP08, 11, 22 and MAP15's secret frame keep their one-door
+   frames. This replaces 11's "first the maps (his to say)". Not chosen by that word, since the session put two
+   ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it).
 
 ## Pitch
 
@@ -54058,11 +54094,17 @@ a run); with it, 20 checks, 0 failed, on this package.
 MODE 1 to levelExited, 35 at 1, 0 at 0; END MODE 2 to levelExited, 52 at 1; BOOTH MODE 3 14, 0. No script error in
 any run.
 
-## The Trio, the Flip and the blank door: where each is met or used before the last maps (a proposal, 2026-12-10)
+## The Trio, the Flip and the blank door: where each is met or used before the last maps (a proposal, 2026-12-10; the placement agreed 2026-12-11)
 
 Claude's (Fable's) proposal, on Vadim's "Yes go with 1 and 2" of 2026-12-10 (2: "one placement proposal for the three
 doors met earlier or used later, since they compete for the same maps: a design for you to read, nothing built").
-**Nothing here is agreed and nothing is built.** It answers three items of "Owed": "the Trio met earlier, in a simpler
+**The placement is agreed** (Vadim, 2026-12-11: "For "Waiting for your answer" - agreed with all, update the plan
+please"). What he was told, and so what is agreed: the Trio met simply in MAP12, a fitters' test bay with leaves I and
+II mounted and the third to fit, 4 door actions; the Flip in MAP14, a side room on the fitters' bench, perhaps as
+MAP27's store; the blank door used in MAP10, then MAP18; built in that order, the Trio first. The points under "His
+to choose" below were not put to him one by one: Claude's picks stand (leaves I and II mounted; MAP14; MAP10 and
+MAP18), and the Flip's room and each use of the blank door still go to him as a design before they are built.
+**Nothing is built.** It answers three items of "Owed": "the Trio met earlier, in a simpler
 puzzle", "the Flip door in one of maps 5 to 20" and "the blank door used, in a couple of later maps".
 
 **The maps as they stand, by what each has that is new** (from the generators' opening notes): MAP08 the blank door,
@@ -55605,6 +55647,25 @@ MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
   not MAP08, MAP11, MAP22 or MAP15's secret frame. It is a change to the night room as MAP26's pane was: Vadim's to
   choose.
 
+### Vadim's answer (2026-12-11)
+
+The session told him the survey's result in these words: "MAP13, MAP15 (the plain frame), MAP24: an open frame works
+only with a pane of glass over the door's far side, as MAP26 has (you have not judged that pane in play yet). MAP08,
+11, 22 and MAP15's secret frame: an open frame breaks the puzzle with or without a pane (keys and doors are no longer
+needed, or the player gets stuck). I would leave these as one-door frames. MAP18 and MAP25: could not be asked; their
+proofs are not the solver's." Vadim: "For "Waiting for your answer" - agreed with all, update the plan please".
+
+The session's reading, which he may put right:
+- **MAP13, MAP15's plain frame and MAP24 are to be built as variant C**: `way_home` without `only=True` and with
+  `grille="glass"`, the frame plain brass, the PUZZLE's `only` entry gone and `home_door` in its place, the tests
+  that relied on the refusal rewritten as the four built maps' were. In MAP24 that is frame 106; 126 and 146 stay
+  BLUE's. He agreed to a sentence that stated a fact, not a plan, and he has not seen MAP26's pane in play: if he
+  refuses the pane there, these three go back to what they are.
+- **MAP08, MAP11, MAP22 (its recess too) and MAP15's secret frame keep `only=True`** and their inlay. The item is
+  closed for them.
+- **MAP21** is clean and waits only for its proof to run in a process of its own (above).
+- **MAP18 and MAP25** stay as they are: nothing was proposed for them and nothing is owed.
+
 ### What was not surveyed
 
 - **MAP18**: proved by a measure of its own (`map_clockdept.measure`), which has no notion of the brass frame or of
@@ -55635,6 +55696,99 @@ MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
 - **Owed from this, beside the maps left**: MAP12 MODE 2 (the store's hole, `intoTheStoreByTheHole`) fails one of
   its two checks on main's package too, a different one each run: an unsteady test or an unsteady squeeze, not
   looked into.
+
+## MAP25: more of Entryway, the check (2026-12-11; nothing designed, nothing built)
+
+The check owed since 2026-12-05 ("Owed", MAP25; Vadim: "check if we can include bigger part of Doom's map01 (or even
+entire map) making it also part of institure in THEN"). By Claude on Fable; the page shown to Vadim, with the three
+plans: https://claude.ai/artifact/VnvTaHmeAtPsErdqME1nf5 . His choice is open.
+
+**How it was measured.** Two scripts in the task's scratch folder (gone with it; forty lines each): the whole of
+MAP01 as a `classic.Piece` (number 0, exits kept) rasterised by `Piece.sector_at` on a grid of 16, and each cell
+looked up in the polygons of `map_opendoor.build(classic=True).m` at Entryway's place NOW (0, 0), AFTER (-6144) and
+THEN (+6144); the same with Entryway moved, against the own sectors south of D9 (box bottom under y 320) with 16 of
+wall; and id's sectors as a graph on foot (24 up at most, 56 of room, id's doors open, the lift and the four pillars
+at either height).
+
+**Entryway whole**: 59 sectors, 370 lines, 69 things, (-1304, -960) to (2072, 2688), 5.76 million square units of
+floor. Today's piece (`PIECE_KEEP`, 11 sectors) is 17% of that floor. MAP25's own map: 2987 sectors, 1404 things;
+north of y 2432 and around Entryway's east side the level has nothing at any time.
+
+| part of id's map | id's sectors | floor | where it stands today, NOW (AFTER the same) |
+|---|---|---|---|
+| start hall, stairs, ledge, low passage, window, west yard, green corridor | 0, 2 to 7, 9, 10, 11, 52 | 17% | in the level |
+| the rock hall, its two pillars, the window platform, the east alcoves (secret 28) | 18, 19, 20, 33, 40, 23, 25, 27, 28, 29, 38, 39 | 8% | free |
+| the terrace under the window, its secret alcove | 24, 26, 30, 31 | 1% | free |
+| the corridor from the green one down to the hall | 1 | 1% | free NOW and AFTER; THEN the anteroom (-192, 704)-(448, 1664) is on it and on the hall's west corner |
+| exit corridor, door and room (the exit switch is line 162, (960, 1216)-(1024, 1216)) | 32, 34, 35, 36, 37 | 1% | free |
+| the secret closet behind the start, its door and lift | 8, 22, 21 | 0.3% | free; the closet's west wall (line 3, x -64, a switch) is where the throat's east wall stands |
+| the west yard's rim | 12, 13 | 9% | free but for 16 cells on H's north-west office (-496, 128)-(-336, 256) |
+| the water yard and its rim | 14, 15, 17, 16 | 52% | on the stores (300, -832)-(1004, -132), their closet, G, G's office, H from y -976 to -448, H's east office |
+| the door north, the room of four pillars, its secret | 53, 54, 55, 43 to 51, 41, 42 | 11% | on the passage, the yellow door, DN, the night room and its recesses |
+| the bonus room east of the green corridor, its secret | 56, 57, 58 | 1% | on the machine hall's west end (640, 1408)-(1024, 1728) |
+
+Of the part not kept today, 22% of the cells lie on a sector of the level's own, at each of the three times.
+
+**What does not move the answer.** The yard joins the rest of id's map only along the terrace's edge (lines 231 to
+233, sector 17 against 24), and `Piece.trim` keeps or drops whole sectors: a yard cut short is not to be had from the
+tool, only no yard, with a wall at the terrace. Sectors: 48 more a copy, 144 with a copy THEN, on 2987. The build:
+the piece's conversion takes seconds.
+
+**Way A, the indoor rooms, nothing moved.** `PIECE_KEEP` grows by the rows marked free: 38 of 59 sectors, 37% of
+the floor. The yard is a wall at the terrace's edge, so the hall's window looks at a wall; the north room and the
+bonus room stay out. To settle in it: the closet's wall against the throat (the throat 56 wide, or the two walls
+back to back), the rim's corner at H's office. One task. It does not carry the idea THEN: without the yard the plan
+is not Entryway's.
+
+**Way B, all of it, Entryway moved.** Moved by (512, 1216) no cell of Entryway is on or within 16 of the Institute
+south of D9; so by (512, 1280), (576, 1216), and north alone from (0, 1280) up ((0, 1216) leaves 6 cells on H's
+north end). Then:
+- the way in: from D9 (x -160..-32, y 320) to the ledge behind id's start (line 1, at (384..448, 1920) with (512,
+  1216)): about 2000 of corridor, past the yard's south-west corner (its rim's west end is then at x -8, H's east
+  wall at -32) and east under the low passage. The strip between the two yards is free. With no move east the
+  corridor has to go west round that corner and back. The first sight stays id's start, seen from behind it;
+- what hangs on Entryway north of D9 is re-laid at the three times: 208 own sectors NOW in (-160, 320)-(1936,
+  2272), their twins THEN and AFTER: the vestibule, the throat, the neck and its red skull's door, the stub, the
+  yellow door, DN, the night room, the machine hall, its corridor and post, THEN's anteroom (which goes: Entryway's
+  own rooms stand there THEN);
+- where the neck hangs: on id's exit room's north wall in place of the exit switch (64 wide, as line 302 is), so
+  that the way out lies behind id's exit door, which is what "Doom II's own order" (settled 2026-12-05, "Owed", B)
+  says in words today; the machine hall then north-east of it, clear of the yard's north tip (1712, 1536 of id's).
+  Or kept on the green corridor's line 302, and then the north room stays out, since the passage stands on it;
+- the tests: 29 modes of MAP25, and about 50 places north of y 1200 written as numbers in its ZScript tests (a
+  rough count by grep); the model's
+  walk lengths; the stand-in room of `ajar.pk3` alone. `E_DX, E_DY` are PIECE's too: MAP25 gets offsets of its own.
+A version of its own: three or four tasks, the move the largest.
+
+**THEN, as part of the Institute.** Today THEN has the anteroom on Entryway's spot (Ajar's own room, 640 by 960),
+the passage, the night room and the machine hall beside it, and south of it the same north block as NOW. Claude's
+reading of his words, not confirmed: THEN this wing has Entryway's plan in the Institute's look, and NOW the leak
+has made it Entryway; MAP27's idea of the same day ("map itself still recognizable (by geometry) but it wears our
+institute look", "it always was part of institute") at the place the leak comes from. Made as MAP27's eve: the piece
+a third time (number 3, +6144), dressed room by room by `tools/look27.py`'s way from a table of places by hand (59
+sectors; MAP27's had 186), id's monsters and pickups out, id's secrets not counted, the yard a court of the
+Institute under the city's sky. Nothing of Ajar's own copies id's plan: the piece is read from the player's
+doom2.wad as the other two are. `tools/looktry.py` (the try-out that showed Refueling Base and The Focus in the
+Institute's look beside id's) takes MAP01 as one more candidate: a board for him before any level is touched.
+
+**The puzzle and its model.**
+- Entryway stays one place (SRC). On id's map, but for the ledge behind the start (7, with 9 and 10: a drop of 48
+  in id's map, MAP25's lift since 2026-11-29), every sector reached on foot reaches every other and back, the yard
+  and the closet too; there is no key in it. The yard's bank (15, 56 over the low grass) is not reached on foot in
+  this reckoning.
+- puzzle25's places and regions stay; an edge moves only with the neck (SRC to SRC_ST by the red skull's door).
+- id's exit: line 162 is taken off by `Piece` already (`exits="off"`).
+- id's secrets: five sectors (8, 17, 28, 41, 57). To count once, NOW; cleared in the copies AFTER and THEN.
+- Monsters single player, in today's piece and in the rest: skill 1 2 and 7, skill 3 5 and 14, skill 4 6 and 21
+  (zombiemen and imps), on 287 NOW and THEN.
+- id's pickups in the rest: the shotgun (thing 37, the yard), the rocket launcher (52, secret 57), the green armour
+  (17, secret 41), three medikits (the exit room), eight health bonuses (the bonus room), shells, stimpacks. Which
+  stay is the design's, by `tools/budget.py`.
+- With B and the neck at id's exit each walk from D9 to the neck is about 3000 longer.
+
+**Advised** (Claude): B, and first the try-out of Entryway in the Institute's look, a small task that changes no
+level and shows whether THEN reads as the Institute. **Open with Vadim**: A, B or neither; the reading of THEN;
+with B, the way out behind id's exit door or on the green corridor.
 
 ## MAP29: the way in told by things; the works order; small mends (built 2026-12-11)
 
