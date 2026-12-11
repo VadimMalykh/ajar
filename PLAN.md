@@ -56204,6 +56204,22 @@ beyond door 4 keeps the low walls); the lane he can no longer walk into; the 8 o
 night the lamps' pools make vertical steps of light on the fronts (as on the street's); the south house's return at
 x 2048 is 8 of plain brick beside the forecourt flank's shop fascia.
 
+**The last round** (2026-12-11, in the task's turn). Two packages of `wt.sh pack`: at 62db9e3 (main a2017dc with
+`map29-play3` in it) and, when the turn brought `parts-lab`, at 7639f71. pkgdiff between the two: maps/MAP29.wad and
+zscript/map29test.zs identical; what differs is the lab's own (mapinfo.txt, zscript.zs, zscript/ajar.zs,
+zscript/partstest.zs, three textures; classic: maps/PARTS.wad). pkgdiff of the first against main's package then:
+maps/MAP29.wad (1692 sectors against 1661), zscript/map29test.zs, new textures/AJ29QM.png and AJ29QW.png; every
+other entry identical (MAP28's and MAP22's maps with them), the classic package identical. Both builds printed
+`MAP29: solvable in 11 door actions, 287144 states, 0 stuck`; the sky: 429 open-air sectors at 512, 70 sky strips, 78
+houses' feet with 77 fronts. `mapcheck` 1692 sectors, 2 problems (main's two SLOTs), thingcheck 0, itemcheck 0.
+Every mode on the first package, checks passed, none failed, no script error: 30 (27 pictures) and 31 (4); 28
+`map29CallDoor` 13; 23 `map29Site` 24; 19 `map29Doorway` 39; 13 `map29Morning` 54 and 54; 18 `map29Porch` 15 and 15
+(the waves' last through door 4: 23.1, 20.0, 21.5 s and 50.5, 18.5, 23.3 s after they came; the last had him 67.5 and
+68.3 s after the turn: as before the houses); 1 `map29Played` 55; 2 `map29Recovery` 54; 3 `map29Rules` 31; 11
+`map29Done` 28; 14 `map29Company` 14; 15 `map29Run` 15; 17 `map29Seat` 17; 22 `map29SeatKey` 14; 24 `map29Well` 12;
+25 `map29Kiosk` 10; picture modes 27 and 29 to their end. Repeated on the second package: 28 (13), 30 (27 pictures),
+13 (54), 1 (55), 18 (15), and the lab's own PARTS 1 `partsWalkDone` 14 and 2 `partsViewsDone` 48, none failed.
+
 ## The parts lab (built 2026-12-11)
 
 Map PARTS, in the classic package only: `MAP=PARTS ./run.sh`. The first step of "MAP27's parts in the maps 11 to
