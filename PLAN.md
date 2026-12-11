@@ -55327,3 +55327,24 @@ Pictures (mode 26, 20 shots, `tools/smoke_MAP29_26.cfg`): the gap at night and a
 the trestle with BLANK IV, the Stray door open onto the call office, the office three ways, its east wall shut, the
 bench and clock, the porch with the front door open, the well from the kerb, through the bars, inside both ways, NOW's
 kiosk from the square, its shutter, inside; by day the gap and the site.
+
+### The last round before the merge (2026-12-11, the session; the turn of 04:09, main 7535c27 merged in: the long causes' sounds, the play notes' pictures, MAP34's grace, MAP11's booth)
+
+On the package packed at 235d75b (`BUILD_MEM=5g`), the second pack: the first (9d86b01) was made while the task
+waited in line, and the turn then brought `cause-sounds` and `notes1211-pictures`.
+
+- The build: `MAP29: solvable in 11 door actions, 287144 states, 0 stuck`, can be lost for good: call office.
+  `FITTER: 11 door actions, 287144 states, 0 stuck`, can be lost for good: callbox.
+- `tools/pkgdiff.py` against main's package (7535c27): 6038 entries identical, 2 differ (`maps/MAP29.wad`: 62
+  sectors more and 2 fewer; `zscript/map29test.zs`), 7 new (`AJ29DG`, `AJ29DP`, `AJ29HA`, `AJ29HB`, `AJ29KS`,
+  `AJ29PL`, `AJ29PT`). The classic package 9 of 9 identical.
+- Smoke, each once, all 0 failed: MAP29 1: 53, 2: 54, 3: 30, 11: 28, 13: 53, 14: 14, 15: 15, 17: 17, 19: 29, 22: 14
+  (the cfg's longer hold), 18: 15, 23 (the site and the call office): 24, 24 (the light well): 12, 25 (the kiosk, all
+  three secrets in one run): 10. FITTER 1: 23, 7: 24, 8: 18, 9: 9, 10: 16. BLANK 1: 21.
+- The builder's pictures (mode 26, on its test package of the same generators) looked at by the session: the gap
+  in the hoarding from the street, the frame and its plate, the Stray door open onto the call office with the
+  prizes in line, the office from the front door's side, the well from its kerb and through the bars, NOW's kiosk.
+  Nothing sent back. Not run again on the packed package.
+- Checked against the model by reading, not by a run: the call office's front door stands open 105 tics after USE
+  from inside, and in that time he could walk back in; nothing is within reach to carry in, and the model's one-way
+  walk stands. The well's door opens from inside always: nobody is shut in.
