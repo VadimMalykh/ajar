@@ -193,8 +193,12 @@ class AjarThen : Actor
 	int Times() { return args[2] == 3 ? 3 : 2; }
 	// a side copy, SIDE, THEN two days on, at twice the shift (args[2] 4: ajarthen.Times(side=True))
 	bool HasSide() { return args[2] == 4; }
-	// a time later than NOW, AFTER, at NOW minus the shift (args[4] 1: ajarthen.Times(after=True))
-	bool HasAfter() { return args[4] == 1; }
+	// a time later than NOW, AFTER, at NOW minus the shift (args[4] 1: ajarthen.Times(after=True); 2 the same, and the
+	// old selves AFTER stand open: AfterOpen)
+	bool HasAfter() { return args[4] == 1 || args[4] == 2; }
+	// an old self AFTER stands open onto its door's far side AFTER (args[4] 2: ajarthen.Times(after_open=True); the
+	// four-times lab ROUND), as the old selves THEN and NOW do; shut where none was built AFTER
+	bool AfterOpen() { return args[4] == 2; }
 	// does the map have time t? (NOW, THEN, BEFORE with three, AFTER with args[4] 1)
 	bool Has(int t) { return (t >= T_NOW && t < Times()) || (t == T_AFTER && HasAfter()) || (t == T_SIDE && HasSide()); }
 	// where time t lies, in shifts from NOW (AFTER -1)
@@ -1689,7 +1693,9 @@ extend class AjarHandler
 		OldHangAfter(d, f, t);
 	}
 
-	// ... its old self AFTER, shut (see the head of this file)
+	// ... its old self AFTER, shut (see the head of this file); or, on a map whose old selves AFTER stand open
+	// (AfterOpen: the four-times lab ROUND), open onto the door's far side AFTER where one was built, as the old selves
+	// THEN and NOW are, its far side's surround aged with it
 	void OldHangAfter(AjarDoor d, AjarFrame f, int t)
 	{
 		let w = AjarThen.Find();
@@ -1702,12 +1708,17 @@ extend class AjarHandler
 		o.oldOf = d;
 		o.oldColour = d.Colour();
 		o.oldYears = (t == AjarThen.T_BEFORE ? 50 : t == AjarThen.T_THEN ? 40 : 0) + 40;
-		o.oldShut = true;
-		o.args[0] = 0;
+		int far = w.AfterOpen() ? FarCopy(d, AjarThen.T_AFTER) : 0;
+		o.oldShut = !far;
+		o.args[0] = far;
 		Hang(o, g);
-		Link(g.args[0], 0, OldShutTex(o));
+		if (far) AgeFar(far, o.oldColour, "Q");
+		else Link(g.args[0], 0, OldShutTex(o));
 		if (CVar.GetCVar("ajar_autotest").GetInt())
-			Console.Printf("AJARTEST info old %s door in %d AFTER, %d years, shut", o.Label(), g.args[0], o.oldYears);
+		{
+			if (far) Console.Printf("AJARTEST info old %s door in %d AFTER, %d years, open onto %d", o.Label(), g.args[0], o.oldYears, far);
+			else Console.Printf("AJARTEST info old %s door in %d AFTER, %d years, shut", o.Label(), g.args[0], o.oldYears);
+		}
 	}
 	static string OldShutTex(AjarDoor o) { return String.Format("%s%d", o.oldYears > 40 ? "AJDE" : "AJDQ", clamp(o.oldColour, 1, 6)); }
 
@@ -1720,6 +1731,16 @@ extend class AjarHandler
 		oldSaidAt = level.maptime ? level.maptime : 1;
 		return o.oldYears > 80 ? "Rusted shut. Ninety years in its frame." : o.oldYears > 40 ? "Rusted shut. Eighty years in its frame." : "Rusted shut. Forty years in its frame.";
 	}
+	// ... at an old self AFTER standing open (AfterOpen: the four-times lab ROUND): its years too, once in OLD_QUIET tics,
+	// without "shut"; between, as any old door. "" for any other door (UseFrame says what it always said)
+	string OldOpenWords(AjarDoor o)
+	{
+		let w = AjarThen.Find();
+		if (!o || !o.IsOld() || o.oldShut || !o.frame || !w || !w.AfterOpen() || w.TimeOf(o.frame.pos.xy) != AjarThen.T_AFTER) return "";
+		if (oldSaidAt && level.maptime - oldSaidAt < OLD_QUIET) return "Rusted to its frame.";
+		oldSaidAt = level.maptime ? level.maptime : 1;
+		return o.oldYears > 80 ? "Rusted to its frame. Ninety years." : o.oldYears > 40 ? "Rusted to its frame. Eighty years." : "Rusted to its frame. Forty years.";
+	}
 
 	// Unhang: the colour door d has come down; it was never there later.
 	void OldUnhang(AjarDoor d)
@@ -1729,13 +1750,60 @@ extend class AjarHandler
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor o;
 		while (o = AjarDoor(di.Next())) if (o.IsOld() && o.oldOf == d) old.Push(o);
+		let w = AjarThen.Find();
 		for (int i = 0; i < old.Size(); i++)
 		{
+			// (an old self AFTER standing open, AfterOpen: nobody is left in the wall its two lines become, ClearOfLine)
+			bool open = w && w.AfterOpen() && old[i].frame && !old[i].oldShut && w.TimeOf(old[i].frame.pos.xy) == AjarThen.T_AFTER;
+			int fl = old[i].frame ? old[i].frame.args[0] : 0, far = old[i].args[0];
 			// the old self that made the way out (ComeHome, in the home frame): the room shuts again (MAP24)
 			if (old[i].frame && old[i].nailer == old[i]) LeaveHome(old[i], old[i].frame);
 			if (old[i].frame) Unhang(old[i].frame);
 			AgeFar(old[i].args[0], old[i].oldColour, "");
 			old[i].Destroy();
+			if (open) { ClearOfLine(fl); ClearOfLine(far); }
+		}
+	}
+
+	// Nobody left in a wall (the four-times lab ROUND, AfterOpen only): an old self AFTER standing open has gone, its
+	// door taken down at an earlier time, and its frame's line and its far side's are walls again. Whatever stands
+	// across either (the player, anything solid or shootable) is not left in it: a monster the leak knows (a tenant, or
+	// a stranger: AjarLeakHandler.SendHome) is sent home; anything else is set clear of the line on the side its middle
+	// stands on, the side it came from. Counted for the tests.
+	int clearedOfLine, sentHomeFromLine;
+	void ClearOfLine(int id)
+	{
+		Line l = FindLine(id);
+		if (!l) return;
+		let lk = AjarLeakHandler.Get();
+		Vector2 dir = l.delta.Unit(), n = (dir.y, -dir.x);
+		Array<Actor> across;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!(a.player || a.bSolid || a.bShootable) || a.bNoBlockmap || a is "AjarDoor") continue;
+			Vector2 rel = a.pos.xy - l.v1.p;
+			double along = rel dot dir, d = rel dot n, reach = a.radius * (abs(n.x) + abs(n.y));
+			if (along < -a.radius || along > l.delta.Length() + a.radius || abs(d) >= reach) continue;
+			across.Push(a);
+		}
+		for (int i = 0; i < across.Size(); i++)
+		{
+			a = across[i];
+			if (a.bIsMonster && a.health > 0 && !a.player && lk && lk.ready
+				&& lk.SendHome(a, String.Format("at (%.0f,%.0f) across line %d, its old door gone", a.pos.x, a.pos.y, id)))
+			{
+				sentHomeFromLine++;
+				continue;
+			}
+			Vector2 rel = a.pos.xy - l.v1.p;
+			double d = rel dot n, reach = a.radius * (abs(n.x) + abs(n.y));
+			Vector2 side = d < 0 ? -n : n;
+			a.SetOrigin((a.pos.xy + side * (reach + 1 - abs(d)), a.pos.z), true);
+			clearedOfLine++;
+			if (CVar.GetCVar("ajar_autotest").GetInt())
+				Console.Printf("AJARTEST info a %s set clear of line %d, its old door gone: now (%.0f,%.0f)", a.GetClassName(), id, a.pos.x, a.pos.y);
 		}
 	}
 

@@ -195,7 +195,8 @@ class Copy:
 
 
 class Times:
-    def __init__(self, m, off=OFF, at=(0, 0), light=None, before=False, old=False, after=False, side=False):
+    def __init__(self, m, off=OFF, at=(0, 0), light=None, before=False, old=False, after=False, side=False,
+                 after_open=False):
         """`at`: a point of NOW (the AjarThen thing): a point is THEN if it
         lies more than half the offset from it, along the offset. `before`:
         a third copy, BEFORE, at twice the offset (args[2] of the AjarThen
@@ -204,8 +205,11 @@ class Times:
         1). `after`: a copy AFTER, at NOW minus the offset (args[4] 1). `side`
         (the quarter lab): a copy SIDE, THEN two days on, at twice the offset
         where BEFORE would lie (args[2] 4; not with `before`); its ids are
-        NOW's + 2 x THEN_ID (ID_STEP)."""
+        NOW's + 2 x THEN_ID (ID_STEP). `after_open` (the four-times lab ROUND, tools/map_round.py; with `old` and
+        `after`): an old self AFTER stands open onto its door's far side AFTER, as the old selves THEN and NOW do,
+        instead of shut (args[4] 2; then.zs AjarThen.AfterOpen)."""
         assert not (before and side), "SIDE lies where BEFORE would"
+        assert not after_open or (old and after), "old selves AFTER stand open: Times(old=True, after=True)"
         self.m, self.off = m, off
         self.light = dict(LIGHT, **(light or {}))
         self.now, self.then = Copy(self, NOW), Copy(self, THEN)
@@ -220,7 +224,7 @@ class Times:
         if old:
             args = off + (3 if before else 4 if side else 0, 1)
         if after:
-            args = off + (3 if before else 4 if side else 0, 1 if old else 0, 1)
+            args = off + (3 if before else 4 if side else 0, 1 if old else 0, 2 if after_open else 1)
         m.thing(at[0], at[1], THEN_T, args=args)
 
     def used(self, line_id, what):
@@ -435,22 +439,25 @@ class Times:
 
 
     # --- the leak (the leak lab, tools/map_leak.py; PLAN.md, "The leak lab"; src/zscript/leak.zs) -------------------
-    def region(self, n, x, y, *, source=False, tag=0):
+    def region(self, n, x, y, *, source=False, tag=0, when=NOW):
         """Region n (1..30) of the leak NOW: its thing at x, y (tid REGION_TID + n). `source`: always Doom's.
         `tag`: its NOW sectors that stand differently while it is taken (heights(): setting 0 untaken, 1 taken;
-        moved as a cause's are, then.zs). Its sectors are those whose raw= has leak(n)."""
+        moved as a cause's are, then.zs). Its sectors are those whose raw= has leak(n). `when` AFTER (the four-times
+        lab ROUND): a region AFTER, its thing in the copy AFTER; the leak counts the frames of a region at the time
+        its thing stands at (leak.zs), and its sectors AFTER are put at their setting at once (then.zs SetCause)."""
         assert 1 <= n <= 30
-        self.now.thing(x, y, LEAK_REGION_T, id=REGION_TID + n, args=(1 if source else 0, tag))
+        self.by[when].thing(x, y, LEAK_REGION_T, id=REGION_TID + n, args=(1 if source else 0, tag))
 
-    def limbo(self, box, **k):
-        """NOW, out of the way: where a tenant waits while its region is not taken (a closed room nobody sees)."""
-        self.now.room(box, **k)
-        self.now.thing((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, LEAK_LIMBO_T)
+    def limbo(self, box, when=NOW, **k):
+        """NOW (or `when`), out of the way: where a tenant waits while its region is not taken (a closed room nobody
+        sees)."""
+        self.by[when].room(box, **k)
+        self.by[when].thing((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, LEAK_LIMBO_T)
 
-    def look(self, parts):
-        """A region's look taken, for leak(look=): {Part or a texture name of NOW: Doom's texture (the IWAD's,
-        by name)}, as the string the sector carries ("AJICO3=STARTAN3 ...")."""
-        return " ".join(f"{self.now.tex(k)}={v}" for k, v in parts.items())
+    def look(self, parts, when=NOW):
+        """A region's look taken, for leak(look=): {Part or a texture name of NOW (or `when`): Doom's texture (the
+        IWAD's, by name)}, as the string the sector carries ("AJICO3=STARTAN3 ...")."""
+        return " ".join(f"{self.by[when].tex(k)}={v}" for k, v in parts.items())
 
     def fire_door(self, a, b, out, tid, tag, *, thick=16, floor=0, high=156, start=0, target=None, at=None,
                   face="AJBOLT", light=160, held=None, hangs=False, buttons=(), closer=0, after=True):
