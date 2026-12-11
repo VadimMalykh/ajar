@@ -1484,6 +1484,7 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "UTURN")      // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
 			&& !(level.mapname ~== "TRIO")       // (the Trio lab's pen: triotest.zs)
 			&& !(level.mapname ~== "BOOTH")      // (the control booth trial's company: boothtest.zs)
+			&& !(level.mapname ~== "FLOOD")      // (the flood's lab's flood: floodtest.zs)
 			&& !(level.mapname ~== "LOOP"))      // (the loop lab's flood and MAP01's company: looptest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
@@ -1797,6 +1798,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
 		if (level.mapname ~== "LOOP") return;      // and the loop lab (looptest.zs)
+		if (level.mapname ~== "FLOOD") return;     // and the flood's lab (floodtest.zs)
 		if (level.mapname ~== "MAP11" && mode == 12) { WaitingHallScript(mo, t); return; }     // MAP11's wing, the classic package's (map11wing.zs)
 		if (level.mapname ~== "MAP17" && mode == 12) { GalleryScript(mo, t); return; }         // MAP17's wing, the classic package's (map17wing.zs)
 		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)

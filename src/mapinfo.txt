@@ -1507,3 +1507,4 @@ map LOOP "Ajar: the loop lab"
 	music = ""
 	EventHandlers = "AjarLoop", "LoopTest"
 }
+map FLOOD "Ajar: the flood's lab" { next = "FLOOD" nointermission nojump nocrouch music = "" EventHandlers = "AjarFlood", "FloodTest" }    // the flood's lab (tools/map_flood.py; flood.zs, floodtest.zs): MAP01's cell, hall and vault, a flood through GREEN and RED. MAP=FLOOD ./run.sh; MAP=FLOOD MODE=1..9 tools/smoke.sh
