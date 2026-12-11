@@ -58091,16 +58091,17 @@ before.
 
 How each is read, and Claude's choices in it (his to judge when it is built):
 
-1. **The capsule looks down into the cell.** A level view through a doorway sees as far into the hall as the hall
-   is long, so the figure's going is always in sight; a view from above is cut off by the doorway's own lintel.
-   The watched copy of the cell loses its ceiling (walls 128 high with their tops, darkness round and above it: the
-   cell with its lid off); the capsule stands about 256 higher and its glass about 96 behind the cell's south wall,
-   glass from floor to ceiling. From the glass the hall's floor is hidden from about 200 to 300 past the frame: the
-   figure walks in under the lintel, head first out of sight, and is removed only when no eye place in the capsule
-   can see it, proved by the test. A vertical pane shows a steep view only to eyes turned down, so the script
-   turns him to the glass and tilts his view down as he arrives, over half a second, and then leaves him free.
-   Not picked: a screen in the capsule showing a camera's picture (no glass); the whole view cut to a camera as
-   MAP31's reel (no capsule); the figure turning aside in the hall with the view left level (not what he asked).
+1. **The capsule's view, as MAP31's boxes.** Claude first read "more from top" as a steep view (the cell with its
+   lid off, the capsule 256 higher, his eyes tilted down by the script, the lintel hiding the hall) and briefed
+   that. Corrected the same hour:
+
+   > Vadim, 2026-12-11: "Yes I meant view similar to map31, it's sligntly from the top"
+
+   So: the capsule's floor 64 above the watched cell's (MAP31's `BOXF`), its glass 192 to 256 behind the cell's
+   south side, the watched copy open on that side and standing as a lit room in the dark, his view level and
+   nothing done to it. A slight rise does not hide the hall behind the lintel, so the figure's going is hidden
+   another way: once through and 160 to 200 into the hall it turns aside, walks out of the doorway's narrow view,
+   and is removed only when no eye place in the capsule can see it, proved by the test.
 2. **The night room 1600 long** instead of 320, the same room otherwise, candelabra along it.
 3. **THE END 192 into the hall**, not on the line; he cannot be killed on those steps.
 
