@@ -56286,24 +56286,30 @@ he is out of its zones by the way on (its fight in `won`, as before). From then 
 - It stays open while he is in its mouth.
 - At the first tic his body is wholly out of its opening and 8 or more past its far face, on the side it points to
   (AjarCrewWay.BEYOND; measured along its angle, from its far face to the near edge of his body), it is latched
-  `behind`: it wants shut, and comes down in its own 12 tics.
-- While it is latched and not yet down, if his body is back in its opening or on the room's side, the latch is let
-  go and it opens again. It latches again when he is clear again.
-- Down (fully shut) with him on its far side, it is `sealed`: shut for good. Nothing opens it, not the `won` rule,
+  `behind`: it wants shut, and comes down in its own 12 tics. Nothing lets the latch go. While it comes down, the
+  shutter's own Clear() puts anyone in its way out on its far side, the side its angle points to.
+- Its angle points out of the room in all three maps (read from the built wads): CREW angle 90 (north; the room is
+  south of y 1280), RIG and MAP34 angle 0 (east; the room is west of its x 1408). So once it is latched he is never
+  back in the room.
+- Down (fully shut), it is `sealed`: shut for good. Nothing opens it, not the `won` rule,
   not a later visit. Both flags are fields of the actor, so they are saved with the game.
 - Shut behind him it says nothing (CrewWayTell returns at a way that is `behind` or `sealed`).
 - CrewWayOpen(tag) gives the same answer: for a room that is over, open until it is `behind` or `sealed`.
 
-**Running back under: he can.** In the RIG lab's run (MODE 3, the velocity set straight back at a run, 16 a tic, the
-tic the latch was seen), he was in its opening two tics after it began to come down (it was 0.83 open), the latch
-was let go and it opened again, and he was back in the room. Two things the brief did not expect:
-- A room that is over never begins again (time.zs: Begin is called only for a fight not in `won`). So back inside,
-  the room is still over, no time door opens, and the way on stands open by the `won` rule. If he steps off F into
-  the pit then, he has no way out: the old dead end, now only in this narrow case (turning back within about 12
-  tics of leaving). Out again and clear, the way on shuts behind him as usual.
-- Without the release rule he could not get back under at all: a shutter that comes down puts whoever is in its
-  way out on its far side (shut.zs, AjarShutter.Clear, at every tic of its move). It is the release that lets him
-  back in. The release stays, as decided; whether to keep it is the session's call.
+**Running back under: he cannot** (the second round, 2026-12-11). The first build let the latch go when he was back
+in its opening or on the room's side before it was down. The RIG lab's run showed that this release was itself the
+way back in: turned at a run the tic the latch was seen, he was in its opening two tics later, it opened again, and
+he was back in the room. A room that is over never begins again (time.zs: Begin only for a fight not in `won`), so
+there the room was still over, no time door open, and a step off F into the pit was the old dead end. Without the
+release the shutter's own Clear() keeps him out, so the release was taken out (the coordinator, the same day).
+The run back as built (RIG MODE 3; his velocity set straight back at a run, 16 a tic):
+- turned the tic the latch is seen (the latch is set in the tic before: the worst) or one tic later: the run takes
+  him into its way while it is still 0.75 or 0.58 open, and Clear() puts him out at once, 1 past its far face; then
+  he leans on the slab until it is down;
+- turned two tics later: it is 0.42 open (under his height) when he comes to it, and the slab stops him, 0.3 past
+  its far face;
+- each time down 11 tics after he was clear, sealed, and he never in its opening or on the room's side.
+The check keeps the first case (TURN_LAG 0); the other two were run once by a change of that constant.
 
 **What each map has behind its way on, and on the room's side** (generators and tests read):
 - CREW (tools/map_crew.py): behind W a short room and the exit line (y 1424). On the room's side only the room's own
@@ -56318,7 +56324,8 @@ was let go and it opened again, and he was back in the room. Two things the brie
   one-way drop of 64 into its neck already. MODE 3 walks on into the end's hall.
 Nothing needs the way back.
 
-**The checks** (the plain package of the task's last commit; main's counts from main's package, ed97587):
+**The checks, first round** (with the release; the plain package of 85c22e8; main's counts from main's package,
+ed97587):
 
 | mode | passed | failed | main |
 |---|---|---|---|
@@ -56350,13 +56357,19 @@ later tasks added checks. MAP34 MODE 3's flaky `w2OpenedByItsRocket` passed. The
 own newer MAP25 work (ed97587, not in this branch); no map's wad differs. The classic package differs only in
 MAP25's wad, for the same reason. New checks: RIG MODE 3, after the room is over (rigtest.zs, ShutBehind; the
 lab's own run only, MAP34 goes on with its own walk): `wayOpenInItsMouth`, `shutsBehindOnceClear`,
-`runBackUnderItOpensAgain` (or `runBackStoppedOutside`, whichever happens), `downWithinTwelveAndAFew` (down 11 tics
+`runBackStoppedOutside` (in the first round `runBackUnderItOpensAgain`), `downWithinTwelveAndAFew` (down 11 tics
 after he was clear, the limit 16), `shutForGood`, `stillShutFiveSecondsOn`, `walkedBackUpToItShutNothingSaid` (nothing
 said, no refusal counted, no paradox). MAP34 MODE 3: `rigWayShutBehindHim`, after `rigLeftByW` (sealed, shut, he on
 its far side, at the end of the walk's second leg). No existing check had to be loosened: CREW's
 `roomOverByTheWayOn` still asserts the way open, at the first tic out of the room, when he is in its mouth (a comment
 says so); RIG's and MAP34's checks of the room over did not assert it open.
 
+**The checks, second round** (no release; a quick build of 92546ce's code, zscript only changed): RIG 3 110 (the
+same count: `runBackStoppedOutside` in place of `runBackUnderItOpensAgain`; put out by Clear() at run-back tic 2,
+then 10 tics against the slab, down 11 tics after he was clear), RIG 4 11, RIG 8 65, MAP34 3 156 (`rigWayShutBehindHim`
+passed; the first run failed only the flaky `w2OpenedByItsRocket`, at ot 697; run again: 156, failed 0, the rocket at
+ot 775), CREW 3 29, CREW 5 11; failed 0 each, no script error or warning in any log.
+
 **Not tested:** a real player's turn at a run (the test sets his velocity; with momentum the turn takes some tics,
-but 12 are enough for one who means it); the way on shut behind him after a save and a load; coming back to a
+so he comes to it later than the test's worst case, when the slab is lower); the way on shut behind him after a save and a load; coming back to a
 sealed way from the room's side (no map has a second way in after the room is over); play by hand.
