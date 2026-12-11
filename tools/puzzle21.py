@@ -180,15 +180,17 @@ def spatial(p=BUILT, booth=True, lobby_frame=True):
     return q
 
 
-def built_exit(p=None, lean="bcelN", second=None):
+def built_exit(p=None, lean="bcelN", second=None, brass_any=True):
     """The way out is built by the player (Vadim, 2026-11-26: "I also don't
     like that exit is ready again. Let's make me build it"), as MAP05 on
     (ajarmap.way_home). The night room behind the brass shutter then has
-    GREEN's far side in its west end and an empty brass frame (HOME, GREEN's
-    alone) in its east end; the machine running (keys 1 and 2, the clocked
-    door in 101) holds the shutter open. Now, the same room behind Doom's
-    stone is dead: GREEN's far side, no frame, no way but back. GREEN leans
-    in `lean`."""
+    GREEN's far side in its west end and an empty brass frame (HOME) in its
+    east end; the machine running (keys 1 and 2, the clocked door in 101)
+    holds the shutter open. Now, the same room behind Doom's stone is dead:
+    GREEN's far side, no frame, no way but back. GREEN leans in `lean`.
+    `brass_any`: the brass frame takes any door, only GREEN makes the way out
+    (since 2026-12-10, PLAN.md, "The way out's brass frame takes any door");
+    off, GREEN's alone, as until then."""
     from ajarmap import GREEN, HOME
     q = copy.deepcopy(p or spatial(FIRST_BUILT))
     q["walk"] = [w for w in q["walk"] if w[1] != "exit"]
@@ -196,7 +198,8 @@ def built_exit(p=None, lean="bcelN", second=None):
     q["walk"] += [("hallT", "nightT", "12", None, run), ("nightT", "hallT", "12", None, run)]
     q["frames"][HOME] = "nightT"
     q["then_frames"] = (HOME,)
-    q["only"][HOME] = GREEN
+    if not brass_any:
+        q["only"][HOME] = GREEN
     q["home_frame"] = HOME
     q["doors"][GREEN] = dict(home="nightN", home_then="nightT", lean=lean)
     q["only"][103 + THEN_ID] = tuple(sorted(q["doors"]))     # the pocket's frame then takes any door: GREEN too
@@ -409,12 +412,14 @@ SPATIAL = spatial()                             # colour doors by time: 13 door 
 # ... and the way out built by the player: 16 door actions, 2657941 states, 0 stuck, nothing lost, each cause and
 # the vestibule needed (about a quarter of an hour to solve). Without the second pocket frame (104/124) 1024
 # stuck: two colour doors down in the pocket then, one in 123 and one in hand, and no way up with a door.
-BUILT_ANY = built_exit(second="any")             # (as built until 2026-11-28, the rule off)
+BUILT_ANY = built_exit(second="any", brass_any=False)    # (as built until 2026-11-28, the rule off)
 BUILT_ANY["complete"] = True
 # The two laws (2026-11-28; PLAN.md, "The two laws in MAP21, MAP22 and MAP24"): the old door rule on, and 104 NOW
 # the clocked door's alone, as 103 (124 THEN any door's, as 123). With the rule alone (second="any") 192 stuck of
 # 3,226,213 states: two colour doors down in the pocket THEN (one in 123, one in hand) while a third hangs NOW in
 # 104, so 124 refuses the door in hand. Mended: 16 door actions, 2,377,061 states, 0 stuck, nothing lost.
+# The brass frame takes any door since 2026-12-10 (tools/frame_survey.py; PLAN.md, "The way out's brass frame takes
+# any door"): 16 door actions, 3,230,497 states, 0 stuck, nothing lost, the same parts needed as with GREEN's alone.
 BUILT = built_exit(second="clock")
 BUILT["old"] = True
 BUILT["complete"] = True

@@ -4,7 +4,8 @@
 // door's alone at both times), 103/123 the corridor's first stretch (NOW the
 // clocked door's alone), 104/124 its south end (any door), 105/125 the cellar's
 // landing, 108/128 the goods bay, 106/126 optics, 110/130 the lobby; 190 the
-// brass frame HOME in the night room THEN (GREEN only, no twin). A colour door
+// brass frame HOME in the night room THEN (plain brass, any door since 2026-12-10, only GREEN makes the way out;
+// no twin). A colour door
 // hung leads to its far side at the frame's time: RED the lobby (both times),
 // BLUE the vestibule NOW / the pass office THEN, GREEN the night room. Causes (then.zs): 11 the valve (0 shut,
 // 1 open; found open), 12 the belt (0 standing, found; 1 running), 13 the beam
@@ -1174,6 +1175,13 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 630, OFF + 912);
 		if (S()) Use(mo, 0);
 		if (S()) { Check("greenHungIn190", F(190).door == green && green.args[0] == 223 && h.wayOutBuilt, String.Format("GREEN leads to %d; ", green.args[0]) .. h.said); Next(); }
+		// the brass frame takes any door since 2026-12-10 (PLAN.md, "The way out's brass frame takes any door"): BLUE
+		// fetched from 123 (from afar, by script), swapped in for GREEN: hung, and no way out; GREEN back in: the way out
+		if (S()) { F(123).Activate(mo); Check("blueFetchedForTheBrassFrame", h.carried == blue && !F(123).door, h.said); Next(); }
+		if (S()) Use(mo, 0);
+		if (S()) { Check("brassFrameTakesBlueNoWayOut", F(190).door == blue && h.carried == green && !h.wayOutBuilt, h.said); Next(); }
+		if (S()) Use(mo, 0);
+		if (S()) { Check("greenSwappedInTheWayOut", F(190).door == green && h.carried == blue && h.wayOutBuilt, h.said); Next(); }
 		if (S()) Done();
 		// out: into the brass frame's mouth (WorldUnloaded says it)
 		if (S()) Push(mo, 0, 60);
