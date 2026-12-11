@@ -1445,9 +1445,11 @@ class DayReturnTest : EventHandler
 		gateMost = max(gateMost, near);
 		gateSeen = gateCame.Size();
 	}
+	// each view held 210 tics (V's 140 and 70 more), so that of the cfg's shots every 70 the third of each is in it
 	void V14(Actor mo, bool then, string what, double x, double y, double ang, double pitch = 0)
 	{
 		V(mo, (then ? "THEN " : "NOW ") .. what, x, y + (then ? OFF : 0), ang, pitch);
+		if (S()) Wait(70);
 	}
 	void Views14(Actor mo, bool then)
 	{
@@ -1455,13 +1457,16 @@ class DayReturnTest : EventHandler
 		V14(mo, then, "from the square's middle toward the gate", 0, -330, 289);
 		V14(mo, then, "close to the gate, looking up through it", 112, -600, 270, -30);
 		V14(mo, then, "the gate close, straight on", 112, -540, 270, -6);
-		V14(mo, then, "at a slant from the shelter", 400, -120, 241);
+		V14(mo, then, "at a slant from before the shelter", 420, -260, 231);
 		V14(mo, then, "from the west, by the museum's door", -470, -470, 343);
 		V14(mo, then, "from door 4 of the bus", 64, -24, 274);
 		V14(mo, then, "from the east pocket past the bus's end", 520, 60, 240);
 		V14(mo, then, "from the west pocket past the bus's end", -520, 60, 312);
 		V14(mo, then, "from the lane's east end", 600, 320, 243);
 		V14(mo, then, "from the lane's west end", -600, 320, 306);
+		V14(mo, then, "the bus's south face, its route plates", 0, -150, 90);
+		V14(mo, then, "the bus's north face, its route plates", 0, 600, 270);
+		V14(mo, then, "the shelter's timetable", 480, -300, 90);
 	}
 	// a walk at the gate from 80 before it, facing `ang`, at x: held at the gate's line
 	void HoldAt(Actor mo, bool then, double x, double ang, string what)
@@ -1495,11 +1500,11 @@ class DayReturnTest : EventHandler
 		// the walk, at both times, empty-handed
 		HoldAt(mo, true, GATE_MID, 270, "gateHoldsAWalkThen");
 		HoldAt(mo, true, 64, 250, "gateHoldsAWalkAtItsWestEndThen");
-		HoldAt(mo, true, 160, 290, "gateHoldsAWalkAtItsEastEndThen");
+		HoldAt(mo, true, 150, 280, "gateHoldsAWalkAtItsEastEndThen");      // (the square's lamp at (192, -608))
 		UseAtGate(mo, true, null, "useAtTheGateDoesNothingThen");
 		HoldAt(mo, false, GATE_MID, 270, "walledUpGatewayHoldsAWalkNow");
 		HoldAt(mo, false, 64, 250, "walledUpGatewayHoldsAtItsWestEndNow");
-		HoldAt(mo, false, 160, 290, "walledUpGatewayHoldsAtItsEastEndNow");
+		HoldAt(mo, false, 150, 280, "walledUpGatewayHoldsAtItsEastEndNow");
 		UseAtGate(mo, false, null, "useAtTheWalledUpGatewayDoesNothingNow");
 		// with RED in the hand (down from 121), THEN; then RED back in 121
 		if (S()) Put(mo, -192, OFF - 24, 90);
@@ -1511,6 +1516,7 @@ class DayReturnTest : EventHandler
 		if (S()) Put(mo, -192, OFF - 24, 90);
 		if (S()) Use(mo, 90);
 		if (S()) { Check("redBackIn121", F(121).door == red && !h.carried, h.said); Next(); }
+		if (S()) Wait(35);
 		// the turn: the clocked door from the fitters' corner into 124
 		if (S()) Put(mo, 200, OFF + 960, 0);
 		if (S()) Use(mo, 0);

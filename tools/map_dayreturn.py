@@ -355,7 +355,8 @@ GATE_Y, GATE_BACK = -640, -656          # the square's south side; the passage's
 GATE_TOP = 128                          # the soffit: the bars' top rail just under it, the lintel 128..144 over it
 GATE_STONE = {THEN: "AJ22GP", NOW: "AJ22GPN"}           # the piers' and the lintel's stone (gfx_dayreturn.gateway)
 GATE_BARS, BARS_SCALE = "AJ8XG", 1.15   # MAP29's (MAP08's) iron gate, 160 high: its top rail at 120, spikes hidden
-GATE_LIGHT = 24                         # the passage this much darker than the square
+GATE_LIGHT = 8                          # the passage this much darker than the square (24 read as a black
+                                        # hole NOW from across the square)
 HS = dict(WF=-128, EF=224, CW=(-48, 144), FORE_S=-960, END=-1856, CROSS=(-2048, -1856), CROSS_X=(-320, 416))
 HS_PAVE = 8                             # the pavements' height (MAP29's PAVE)
 HS_LOOK = dict(asphalt="AJJ1AS", slabs="AJJ1PV", soffit="AJJ1SC", kerb="AJ28DKB", fence="AJJ1QF0",
