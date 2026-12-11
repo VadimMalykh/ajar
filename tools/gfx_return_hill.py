@@ -26,8 +26,6 @@
                              MAP07's rock (AJ7XR) down to z 0, under it dressed stone jambs round the mouth (z 0..-128)
                              and the lintel (z 0..-32) with the plate DEPOT and an arrow (64 by 24, MAP07's midnight
                              blue and gilt). One drawing of 192 columns, column m at y 2592 - m, cut in three
-  AJWSA0, AJWSB0             MAP22's fitters' stand under the tag THEN (town.zs Map22Stand: wall sprites): the night
-                             lab's stand (gfx_night.stand_front, stand_side), the rail from the front, a trestle's side
 THE GOODS CELLAR (2026-12-10, map_return_hill.cellar; hoist()): THEN painted steel and new wood, NOW forty years of rust and
 rot. On MAP07's rock (AJ7XR) where a picture stands on a wall:
   AJ28HCB, AJ28HCR           the hoist's car: its barred sides (a mid texture, 64 by 96, see-through), THEN / NOW
@@ -912,6 +910,4 @@ def make(out):
     out["textures/AJ28HTN.png"] = trestle(True).png()
     for name, im in zip(("AJ28HP2", "AJ28HPL", "AJ28HP1"), portal(out)):
         out[f"textures/{name}.png"] = im.png()
-    out["sprites/AJWSA0.png"] = GN.stand_front().png(grab=(64, 72))      # MAP22's stand (town.zs Map22Stand)
-    out["sprites/AJWSB0.png"] = GN.stand_side().png(grab=(12, 72))
     hoist(out)                                                            # the goods cellar

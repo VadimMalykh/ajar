@@ -1171,7 +1171,10 @@ def make_last(out):
     out["patches/AJ28DT4H.png"] = im.png()
     # >>> the last part's third version (task map28-lines): MAP28's own timetable, LINE 2's hours in red too (it runs on
     # the stop's clock); AJ28DT4 stays as it was (MAP29's square shows it)
-    tt2, im2 = timetable(("N4", "5", "2"))
+    # (the dressing, task map28-dress-b: MAP22's sheet at night, its eight rows and N4 as a row of its own:
+    # gfx_return_dressb.timetable28)
+    import gfx_return_dressb
+    tt2, im2 = gfx_return_dressb.timetable28(look1)
     out["patches/AJ28DT2H.png"] = im2.png()
     # <<< the third version
 

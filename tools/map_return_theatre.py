@@ -13,7 +13,9 @@ What comes: the foyer (MAP03's sectors 0..35) and the cloakroom by its door (39.
 MAP25's). What stays behind: the way into the stalls (its mouth in the foyer's south wall shows the auditorium's two
 doors, shut for the night: "Locked for the night.", the AJ3D<look>F face), the bar (its opening the foyer's wall), the
 manager's office (its door's face, locked for the night). MAP03's foyer frame (101, the south wall x -256..-192) is
-LINE 2's far end (doorway 50, line ids 200 and 300, from door 2 of the bus behind its blind). Four playbill stands
+LINE 2's far end (doorway 50, line ids 200 and 300, from door 2 of the bus behind its blind), dressed as one of the
+foyer's own doorways (the dressing, 2026-12-11: a mahogany architrave with gilt beads, its head carrying a small enamel
+2; JAMBS, AJ28BAW / AJ28BAE / AJ28BAH; its recess's reveals and soffit in the square's dress_mouth2). Four playbill stands
 (bodies 64 by 16, 104 high, the theatre's playbill on both faces, timber ends) stand in the foyer for the fight
 (STANDS: added to MAP03's grid cells in the copy).
 
@@ -45,6 +47,7 @@ OFFICE_DOOR = 48                        # the manager's office's door: stays beh
 KEEP = FOYER | LINE2_RECESS | CLOAK | {OFFICE_DOOR}
 LEAVES = (OFFICE_DOOR,)
 LINE2_MOUTH = ((-256, 1024), (-192, 1024))           # (out south)
+JAMBS = (((-272, 1024), (-256, 1024)), ((-192, 1024), (-176, 1024)))   # the dressing: the architrave beside the mouth
 AUDITORIUM = (((64, 1024), (128, 1024)), ((128, 1024), (192, 1024)))   # the way into the stalls: its two doors, shut
 OFFICE_FACE = ((-288, 1680), (-224, 1680))
 NIGHT_DIM = 80
@@ -228,6 +231,20 @@ def _build(m, t, th, GREEN, STORE_FRAME, STORE_TAG, STORE_VOICE, LOCKED_TID, VOI
         th.line(p, q, mid=face, dontpegbottom=True, exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
                 repeatspecial=True)
     th.line(*OFFICE_FACE, special=130, args=(LOCKED_TID,), playeruse=True, repeatspecial=True)
+    # >>> the dressing (task map28-dress-b, 2026-12-11): LINE 2's mouth dressed as one of the foyer's doorways, its lines
+    # and its recess where they were: the architrave on the wall beside it (JAMBS: AJ28BAW, AJ28BAE) and its head over
+    # the opening (the mouth's upper AJ28BAH) with the small enamel 2 as the bus doors carry (tools/gfx_return_dressb.py);
+    # the recess itself (made by the square's ajarmap.doorway after this) is given mahogany reveals and soffit there
+    # (tools/map_return_square.py, dress_mouth2)
+    import gfx_return_dressb as GB
+
+    for (a, b), tex, x0 in zip(JAMBS, ("AJ28BAW", "AJ28BAE"), GB.JAMB_X0):
+        assert (-P(b)[0]) % 64 == x0, (P(b), x0)                  # (the wall's lay at the piece's start, as drawn)
+        th.cut(a, b)
+        th.line(a, b, mid=tex)
+    assert (-P(LINE2_MOUTH[1])[0]) % 64 == 0
+    th.line(*LINE2_MOUTH, upper="AJ28BAH")
+    # <<< the dressing
     # the playbill stands' ends: timber
     for x1, y1, x2, y2 in STANDS:
         for x in (x1, x2):
