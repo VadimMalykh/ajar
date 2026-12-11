@@ -279,7 +279,10 @@ class AjarDoor : Actor
 		sprite = GetSpriteIndex(nailer ? nailedSpr[c] : spr[c]);
 		static const name tenSpr[] = { 'AJO1', 'AJO1', 'AJO2', 'AJO3', 'AJO4', 'AJO5', 'AJO6' };
 		static const name fiftySpr[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
-		if (IsOld()) sprite = GetSpriteIndex(oldYears > 10 ? fiftySpr[clamp(c, 1, 6)] : tenSpr[clamp(c, 1, 6)]);     // dulled, or flaking
+		static const name eightySpr[] = { 'AJE1', 'AJE1', 'AJE2', 'AJE3', 'AJE4', 'AJE5', 'AJE6' };
+		// dulled, or flaking; eighty and ninety years (an old self AFTER standing open: the four-times lab ROUND) the
+		// eighty-year leaves (tools/gfx_olddoor.py; loaded by after25look.zs's states)
+		if (IsOld()) sprite = GetSpriteIndex(oldYears > 50 ? eightySpr[clamp(c, 1, 6)] : oldYears > 10 ? fiftySpr[clamp(c, 1, 6)] : tenSpr[clamp(c, 1, 6)]);
 		else if (!nailer)                   // MAP25's AFTER: BLUE eighty years on (after25look.zs)
 		{
 			int aged = AjarDecorAfter25.DoorSprite(c);
@@ -1316,8 +1319,10 @@ class AjarHandler : EventHandler
 		if (f.door && (f.door.IsOld() || f.door.rusted))
 		{
 			// an old door (then.zs), a rusted leaf (MAP26), a mounted Trio leaf (MAP12, trio.zs T8): nobody takes it down
-			// or swaps it out; an old self AFTER, shut, says how long once in a while (OldShutWords)
-			Say(f.door.oldShut ? OldShutWords(f.door) : AjarTrio.IsTrio(f.door) ? AjarTrio.Mounted(f.door) : "Rusted to its frame.");
+			// or swaps it out; an old self AFTER, shut, says how long once in a while (OldShutWords); so does one standing
+			// open, on a map whose old selves AFTER do (then.zs, OldOpenWords: the four-times lab ROUND)
+			string open = OldOpenWords(f.door);
+			Say(f.door.oldShut ? OldShutWords(f.door) : open != "" ? open : AjarTrio.IsTrio(f.door) ? AjarTrio.Mounted(f.door) : "Rusted to its frame.");
 			return;
 		}
 		if (f.door && f.door.IsStray() && !f.door.nailer)
@@ -1483,7 +1488,8 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "HATCH")      // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)
 			&& !(level.mapname ~== "UTURN")      // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
 			&& !(level.mapname ~== "TRIO")       // (the Trio lab's pen: triotest.zs)
-			&& !(level.mapname ~== "BOOTH"))     // (the control booth trial's company: boothtest.zs)
+			&& !(level.mapname ~== "BOOTH")      // (the control booth trial's company: boothtest.zs)
+			&& !(level.mapname ~== "ROUND"))     // (the four-times lab's tenants: roundtest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1795,6 +1801,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
+		if (level.mapname ~== "ROUND") return;     // and the four-times lab (roundtest.zs)
 		if (level.mapname ~== "MAP11" && mode == 12) { WaitingHallScript(mo, t); return; }     // MAP11's wing, the classic package's (map11wing.zs)
 		if (level.mapname ~== "MAP17" && mode == 12) { GalleryScript(mo, t); return; }         // MAP17's wing, the classic package's (map17wing.zs)
 		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)

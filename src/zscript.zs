@@ -147,3 +147,4 @@ version "4.10"
 #include "zscript/triotest.zs"
 #include "zscript/booth.zs"               // the control booth trial (map BOOTH): the levers, the shutters, the glass that stops a blast
 #include "zscript/boothtest.zs"
+#include "zscript/roundtest.zs"          // the four-times lab (map ROUND): its tests (the rules are then.zs AfterOpen, leak.zs RegionTime)

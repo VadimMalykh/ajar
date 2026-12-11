@@ -1493,3 +1493,18 @@ DoomEdNums
 {
 	20640 = BoothLever                // the control booth trial (booth.zs): a lever's work (args[0] 1 HALL LIVE, 2 RELEASE)
 }
+
+// The four-times lab (tools/map_round.py; then.zs AfterOpen and ClearOfLine, leak.zs RegionTime; roundtest.zs the
+// tests): BEFORE, THEN, NOW and AFTER in one map, for MAP30: three doors hung at three times, their old selves AFTER
+// standing open, the leak AFTER, the bus's line of fixed doorways. MAP=ROUND ./run.sh; MAP=ROUND MODE=1..6
+// tools/smoke.sh. AFTER wears Doom's textures (the IWAD's, by name).
+map ROUND "Ajar: the four-times lab"
+{
+	next = "ROUND"
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_DEAD"
+	PrecacheTextures = "STARTAN3", "FLOOR4_8", "CEIL3_5", "BROWN1", "FLOOR5_1", "CEIL5_1"
+	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "RoundTest"
+}
