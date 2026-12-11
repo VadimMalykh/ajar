@@ -57307,3 +57307,192 @@ sealed way from the room's side (no map has a second way in after the room is ov
   - MAP34 3, `rigWayShutBehindHim`: at (3087, 4864), the way down, `behind` and `sealed`.
 - **Not tested**: a game saved and loaded while the way comes down or once it is sealed; a real player's turn at a
   run (the test sets his velocity); play by hand.
+
+## The way out's brass frame with a pane: MAP24 (built 2026-12-11)
+
+Owed item B under MAP26, as answered by Vadim on 2026-12-11 ("The way out's brass frame takes any door: the survey and
+what was built (2026-12-10)", "Vadim's answer"): the night room's brass frame open, plain brass with no inlay, and the
+far side of H in the night room behind a pane of glass, as MAP26 has (`way_home(grille="glass")`). That was asked for
+MAP13, MAP15's plain frame and MAP24. Only MAP24 is built. MAP15 was made and tested, then reverted, because its
+proof does not fit the build. MAP13 cannot have a pane at all. Each is told under its own heading below. Built by a
+worker (Claude on Opus) in the worktree frames-pane.
+
+### MAP24: frame 106 takes any door, BLUE's far side behind the pane
+
+**What changed.**
+- `tools/map_lefthanging.py`: `ajarmap.way_home(m, *NIGHT, BLUE, grille="glass", frame=HOME_N, grate=(OUT_N, GRATE))`,
+  no `only=True`. Frame 106 is plain brass (AJXA, AJXAF) and its frame thing has no refusal (args[4] 0). Its mouth
+  line at x 368, y 1088..1152 carries the pane. The pane is AJPANE, scaled to the 64 by 96 opening (2.0 and 1.33).
+  The line is `blocking`, `blockprojectiles` and `blockhitscan`.
+- The squeeze and the grate are as they were:
+  - the hatch from the vestibule into the room's south wall is not touched;
+  - the grate stays 32 deep across the runner before the pane, inside the room;
+  - the far side's recess behind the pane keeps the outfall's tag (`way_home`'s `grate`), so water that comes
+    through old BLUE runs out there.
+- 126 THEN and 146 BEFORE stay BLUE's alone, inlaid. The docstring and the comments say all of this.
+- `tools/puzzle24.py`, as `tools/frame_survey.py` builds variant C:
+  - `only[106]` is every door, `(BLUE, GREEN, CLOCKED, TENYEAR)`. It is an `only` of its own because 106 has a twin:
+    without one, 126's BLUE-only would hold for 106 as well.
+  - BLUE's home NOW is `paneN`, a region with no walk: the recess behind the glass.
+  - The way out is unchanged: the walk `nightN` to `exit` with BLUE in 106.
+  - One thing the model does not do as the game does. The game lets the clocked door into 106 and fills 126 THEN
+    with its leaf. The solver's twin rule refuses that, because of 126's `only`. No state reaches it: nobody carries
+    a door into the night room NOW. The hatch takes empty hands, and BLUE's far side is behind the pane.
+- `src/zscript/map24.zs`, MODE 2, and the header comments:
+  - The refusals `refuses106Green` and `refuses106Clocked` are gone.
+  - In their place, GREEN hangs in 106 and makes no way out (`takes106GreenNoWayOut`). BLUE is swapped in for it and
+    makes the way out, with both mouths an exit (`blueSwappedInFor106GreenTheWayOut`). Both are put back
+    (`106EmptyAgain`).
+  - The clocked door hangs in 106 and its leaf fills 126 (`takes106ClockedItsLeafIn126`). It is taken down again
+    (`clockedTakenDownFrom106`).
+  - Five tics pass between two uses.
+  - New, the pane, with BLUE hung NOW in 105:
+    - `throughBlueIntoTheRecessBehindThePane`: he stands at (355.5, 1120), 12.5 short of the glass;
+    - `thePaneStopsAWalkAslant`;
+    - `thePaneStopsARun`: 8 short;
+    - `theBrassFrameIsSeenThroughThePane` (`CheckSight` to frame 106);
+    - `aShotDoesNotPassThePane`: the puff at x 364, and a zombie 200 into the room is whole;
+    - `backThroughBlueIntoTheLobby`.
+  - `refuses126Green` and `refuses146Green` stay.
+  - When BLUE is hung NOW straight into 106 (posed; not possible in play), the level says "Fifty years on, the BLUE
+    door hangs in the brass frame.", the line written for old BLUE.
+- MODE 3 has four more views: the pane close, looking west; the room from the recess behind the pane (BLUE in 105);
+  GREEN hung in 106; and, built, the pane close looking west. There are now 84 views, and
+  `tools/smoke_MAP24_3.cfg` takes four more shots. The view lines that said "inlaid BLUE" of 106 now say plain brass.
+
+**The proof against the survey's C**: 13 door actions, 165,172 states, 0 stuck, nothing can be lost. The survey's C
+was 13, 165,172, 0, nothing. `python3 tools/puzzle24.py all`: every "To prove" line holds. The variants' figures
+differ from A's only by the open frame.
+
+**Checked for things the model cannot see** (the coordinator's question after MAP13, below). I looked at the
+generator, `puzzle24.py`, `map24.zs` and the walkthrough for any sight, shot, beam, monster's way or lure that goes
+through BLUE's far side into or out of the night room:
+- MAP24 has no sight or lure in its PUZZLE.
+- Its causes are shot through the clocked door only.
+- No ambush stands in or near the night room. The "blue then" ambush is in the hall THEN.
+- What does go through BLUE's far side is water: the cistern runs out through old BLUE in 103 into the night room's
+  outfall. The recess is part of that outfall, so `cisternRunsOutIntoTheNightRoom` and `theNightRoomStaysDry` pass as
+  before. The water now comes out behind the glass, and the grate before the pane takes none of it to the eye. That
+  is a look, not a rule.
+
+**The test modes**: passed and failed checks on main's package (a1f7ba6) and on this branch's.
+
+| Mode | Main | Branch, 5 GB package (with MAP15) | Branch, last 3 GB package (MAP24 only) |
+|---|---|---|---|
+| 1 | 75 + levelExited, 0 failed (80 counted: 4 of MAP25's start checks print after the exit) | 75 + levelExited, 0 | 75 + levelExited, 0 |
+| 2 | 144, 0 | 154, 0 | 154, 0 |
+| 40 | 14, 0 | 14, 0 | 14, 0 |
+| 6 | 96, 0 | 96, 0 | 96, 0 |
+| 3 | 80 views | 84 views (85 shots) | 84 views (85 shots) |
+| 7 | views | 45 shots | |
+| 5 | the board's tour | 166 shots | |
+
+In MODE 2, ten new checks replace two (12 new, 2 removed), so 144 becomes 154.
+
+**Looked at** (MODE 3's shots, views 54 to 60 and 68 to 71):
+- 106 is plain brass with no inlay;
+- the pane reads as glass: its glints and the hair of brass at its edges, with BLUE's far side behind it;
+- from the recess, the whole room and the empty frame at its end can be seen;
+- GREEN in 106 opens onto its own far side;
+- once built, old BLUE stands in 106 and the room repeats behind the pane.
+
+Nothing stands across the room. The candelabra stand where `way_home` has always put them, 32 in from the walls, and
+none is in the mouth. Nothing was played by hand.
+
+**The last build** (the branch as it stands, MAP24 only) ran at the default 3 GB and passed. MAP24's proof was run
+again in it (its cached lines taken out first): 13 door actions, 165,172 states, 0 stuck, nothing lost. Every other
+proof printed the same lines as main's `build/proofs.json`, MAP15's included (main's own, 1,295,518 states).
+
+**pkgdiff** (main's packages at a1f7ba6 against the last 3 GB package):
+- `ajar.pk3`: 6,145 entries, 6,143 identical. Two differ: `maps/MAP24.wad` (the frame 106's two sectors, its sides
+  and lines, the pane on the far side's mouth, the frame thing's args[4] 0) and `zscript/map24.zs`.
+- `ajar-classic.pk3`: 14 entries, all identical.
+
+mapcheck of `map_lefthanging` gave the same lines as main's: 0 problems.
+
+### MAP15: made, tested, reverted until its proof has a process of its own
+
+**Made** in commits 5abd951 (the generator and the PUZZLE, with MAP24's), cadf229 and 2bf1803 (the tests):
+- `way_home(m, 784, -192, VIOLET, grille="glass")`; the secret frame stays PINK's alone, inlaid;
+- the PUZZLE as C: no `only` for 190, `home_door=VIOLET`, and VIOLET's home `pane`, a region with no walk.
+
+**The proof is the survey's C exactly**: 11 door actions, 1,869,976 states, 0 stuck, nothing can be lost. The secret
+way out is 8 door actions and is never lost. That was measured on its own under PyPy at 3 GB and printed again by the
+build at 5 GB.
+
+**It does not fit the build.** `./build.sh` at the default 3 GB was killed at MAP15's proof (exit 137; proofs.json
+untouched). The build process already holds the maps when the proofs run. At `BUILD_MEM=5g` the build passed, with
+the container's peak sampled at 3.7 GB. `wt.sh pack` and every later build of main run at 3 GB. So, as MAP21 was
+(8d3dae6 and its revert), MAP15's part was reverted in 76f5d10, and the branch carries MAP24 only. To take it up, once
+`tools/build.py` runs a proof in a process of its own: `git revert 76f5d10`.
+
+**What was run on the 5 GB package** (passed, failed):
+- MODE 1: 38, 0, levelExited. Main has 35. New checks: BLUE fetched from 102 by script, hung in the brass frame with
+  no way out (`brassFrameTakesBlueNoWayOut`), VIOLET fetched back and swapped in, which makes the way out.
+- MODE 3: 13, 0, the secret way out; the same as main. `plainWayOutUntouched` holds with the pane.
+- MODE 2: the tour, 9 shots.
+- MODE 4 (new, the pane): 18, 0.
+  - Through VIOLET in 103 he stands 12 short of the glass. A walk aslant and a run through VIOLET from the hall stop
+    there.
+  - The brass frame is seen through the glass. A bullet puffs at x 780 and the zombie is whole. A rocket bursts at the
+    glass on its first move.
+  - Back through VIOLET into the hall.
+  - The demon cases, below.
+  - Eight views (`tools/smoke_MAP15_4.cfg`).
+- mapcheck of `map_institute5` gave the same lines as main's.
+- Looked at: the pane over VIOLET's far side from the room's door and from close in; the plain frame empty, with BLUE
+  in it, and with VIOLET in it (the way out, the room repeating behind the pane). All read as meant.
+
+**Checked for things the model cannot see**:
+- MAP15's sights b, c and d are the emitter's. Their lines use RED, the TEAL leaves, BLUE and PINK, never VIOLET.
+- Sight d's sensor is in PINK's secret night room, which has no pane.
+- The hall's mirror turns a beam into 101 or 103. VIOLET hung there would send it into the plain night room, where the
+  pane now stops it. No solution and no sensor uses that beam.
+- There is no lure. The two barons stand in the anteroom before the night room, not in it.
+
+**Monsters and the recess behind the pane** (MODE 4, with a demon; tested here, once, as owed since MAP26):
+- (a) A demon in the hall after the player, who walks through VIOLET in 103. The demon makes for VIOLET (AjarSense),
+  stops about 100 short of the frame's mouth, and waits there for 300 tics. It never came through. When he walked
+  back out it was on him at once (169 tics of its melee).
+- (b) The demon pushed into VIOLET while the player is in the hall. It comes out in the recess and stays there: 196
+  tics, at (772, -64). Its body reaches past the glass line, as the player's does when he runs. It never gets into the
+  room, and it does not come back out to him.
+- (c) With the demon still in the recess, the player walks at VIOLET. He stops in the frame's mouth (384, 652) and
+  cannot go through. The demon blocks the far side.
+- So a monster that gets into the recess is shut there and plugs VIOLET as a doorway until it is killed (it can be
+  shot through VIOLET). Nothing of the puzzle needs to go through VIOLET, since its far side is a look and no way. The
+  same would hold for MAP24's BLUE and MAP26's.
+
+### MAP13: no pane is possible, the survey's C row is wrong
+
+MAP13's night room opens by sight "d" alone. The target (`ajarmap.target(m, 1086, -8, 4)`) stands beside the brass
+frame, and it opens the steel door 315 from the anteroom. It is shot through VIOLET, hung in the hall:
+`src/zscript/map13.zs` MODE 1, tic 1368, `mo.LineAttack(...)` through VIOLET in 103, then `nightRoomOpen`.
+
+VIOLET's far side is the night room's west mouth, exactly where the pane goes. The pane is `blockhitscan` and
+`blockprojectiles` (MAP26's test: a bullet puffs at the glass). With the pane, the steel door never opens and MAP13
+has no solution in the game.
+
+The model does not see this. In `tools/solve.py`, a sight `dict(through=door)` asks only that the door hangs in a
+frame of the player's region (`loc[0] == "frame" and p["frames"][loc[1]] == here`). It never asks where the door's
+far side is, or what stands between it and the target. So `frame_survey.py`'s variant C, which moves VIOLET's home to
+a region behind the pane, still lets "d" be shot. The survey's C row for MAP13 ("23, 1,147,258, 0, nothing, the same:
+clean") is wrong.
+
+Decided by the coordinator on 2026-12-11: MAP13 stays as it is, a one-door frame, inlaid VIOLET. Glass stops shots
+everywhere in this game (MAP09's pane, MAP26's), so there is no pane that lets shots through, and no grille. The
+choice goes to Vadim.
+
+This is a known gap of the solver, not mended here: a `through` sight does not know a pane, a grille or a rail between
+the far side and its target. `frame_survey.py` and `solve.py` are unchanged.
+
+### Commits (branch frames-pane)
+
+- 5abd951: MAP15 and MAP24's generators and PUZZLEs (MAP15's part reverted).
+- cadf229: the tests (MAP15's part reverted).
+- 2bf1803: MAP15 MODE 4, mended (reverted).
+- 76f5d10: the revert of MAP15's part of the three.
+- 906f0e0: MAP24's references to this section.
+- The commit that adds this section.
+
+The scratch packages and shots were in the task's scratch folder and go with it.
