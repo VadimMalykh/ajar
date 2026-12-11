@@ -56127,6 +56127,17 @@ door 4. In the worker's runs all nineteen came through within the tests' times; 
 (44 s from its coming to its being THEN; the others 11 to 30 s). The pockets have no lamp of their own (light 150
 against the stop's 170): dim, not black.
 
+**The last round** (2026-12-11, in the task's turn, on main 401d092 with `map29-ways` and `map11-board` in it; the
+package of `wt.sh pack` at 9cd5896). pkgdiff against main's package: 2 of 6058 entries differ, maps/MAP29.wad (1661
+sectors against 1641) and zscript/map29test.zs; the classic package identical. The worker's full build of its own
+commit printed `MAP29: solvable in 11 door actions, 287144 states, 0 stuck`, `mapcheck` 2 problems (main's two MAP04
+SLOTs), thingcheck 0, itemcheck 0. Every mode on the packed package, checks passed, none failed, no script error:
+28 `map29CallDoor` 13; 23 `map29Site` 24; 19 `map29Doorway` 39 (was 29: ten runs more); 13 `map29Morning` 54 and 54
+(two runs; `noLampLitByDay` of `map29-ways` with it); 18 `map29Porch` 15 (the waves' last through door 4: wave 2
+20.5 s, wave 3 17.8 s after they came; the last had him 63.8 s after the turn); 1 `map29Played` 55; 2
+`map29Recovery` 54; 3 `map29Rules` 31; 11 `map29Done` 28; 14 `map29Company` 14; 15 `map29Run` 15; 17 `map29Seat` 17;
+22 `map29SeatKey` 14; 24 `map29Well` 12; 25 `map29Kiosk` 10; picture modes 27 and 29 to their end.
+
 ### The sky over the square
 
 Task `map29-sky`: "MAP29: houses round the square" (when built).
