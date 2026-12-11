@@ -1720,7 +1720,8 @@ class Map29Test : EventHandler
 	{
 		WM(mo, 2200, -1232); WM(mo, 2380, -1232); WM(mo, 2900, -1232); WM(mo, 3456, -1300); WM(mo, 3456, -1408);
 		WM(mo, 2848, -1408); WM(mo, 2848, -1540);
-		if (S()) { Check(name .. "OnTheRoofs", abs(mo.pos.z - 320) < 1, RW(mo)); Next(); }
+		if (S()) { Check(name .. "OnTheRoofs", mo.pos.z > 319 && mo.pos.z < 323, RW(mo)); Next(); }   // (the roof, 320, or
+		                                                                   // the fitters' plank walk on it, 2 up: map_secondfix.WALK)
 		WM(mo, 3064, -1700); WM(mo, 3064, -1940); WM(mo, 3064, -2120);
 		Pause(15);
 		if (S()) { Check(name .. "DroppedIntoTheGallery", Region(mo) == "gallery" && abs(mo.pos.z - 160) < 1, RW(mo)); Next(); }

@@ -1038,22 +1038,10 @@ def order_sheet():
     for k, line in enumerate(ORDER_FOOT):
         centred(line, y, 80 + k)
         y += 10
-    # signed for the fitters: typed FOREMAN and a pen's scrawl over the dotted line
+    # signed for the fitters: the foreman's name typed under the rule
     y += 3
-    typed(im, "FOREMAN", 14, y, 90)
-    for x in range(58, 140, 2):
-        im.set(x, y + 5, shade(TYPE, 1.5))
+    typed(im, "FOREMAN  W. BARTLETT", 14, y, 200)
     import math
-    ink = (40, 44, 88)
-    rnd = random.Random(2991)
-    px_, py_ = 62, y + 2
-    for t in range(150):                                               # a running hand: loops along, a flourish at its end
-        x = 62 + t * 0.48
-        yy = y + 2 + 3.2 * math.sin(t * 0.42) * (0.6 + 0.4 * math.sin(t * 0.07)) - (2.5 if 40 < t < 52 else 0)
-        for dx, dy in ((0, 0), (1, 0)):
-            im.set(int(x) + dx, int(round(yy)) + dy, shade(ink, rnd.uniform(0.85, 1.1)))
-    for t in range(24):                                                # the flourish under it
-        im.set(110 + t * 2, y + 7 - t // 8, ink)
     sx, sy = W - 30, H - 17                                            # the stamp, struck askew (under the last line)
     violet = (86, 66, 150)
     def stamp(xx, yy):
