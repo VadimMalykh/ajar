@@ -56443,3 +56443,102 @@ solvable in 23 door actions, 1090138 states, 0 stuck; switches 82 in 75 maps):
 - A door carried through the wing and out again (no frame is in the wing, and carrying is the player's).
 - The automap, sound, savegames.
 - MODE 1 with monsters.
+
+## MAP11: the waiting hall and the museum's way, as built (2026-12-11)
+
+Task `map11-waiting` (a worker on Opus), point 1 of "Which part where" in "MAP27's parts in the maps 11 to 20: the
+placement". **In the classic package only**, MAP11 has a wing east of its lobby: the waiting hall (the octagon) and
+the museum's way with the room of the four green columns, of MAP27's eve, and **the level begins in the waiting
+hall**. The plain package's MAP11 is as it was, byte for byte. **Not played by Vadim.**
+
+### What was built
+
+- **How MAP11 is built twice**: as MAP13 (`map_parts.WINGS["MAP11"]`, `level11`; tools/classic.py levels(): MAP11,
+  after MAP13's lines). `plain_level(("map_institute1",))`, `same_as_plain`, `proof_kept`, `wing_apart` serve both
+  maps unchanged.
+- **The part**: `map_parts.part(wadf, xl, "WAITING", 2688, 1600, 1)`, as the lab dresses it. It spans x 1408..4480,
+  y -320..1344. Its westernmost walls (the mouth at x 1408, y 416..544, and the octagon's west bay, id's line 546, y
+  896..1088) stand 48 east of the canteen's east wall (x 1360, y 672..1120); everything else of it is east of x 1600,
+  clear of the gallery's RED recess stub (x 1360..1424, y 1184..1248). The mouth is id's doorway 3 (line 698).
+- **The doorway**: MAP11's plain opening (16 deep, 96 high) in the lobby's east wall, x 1024, **y 416..544, 128
+  wide**: 64 of wall to frame 102's mouth (y 288..352), 96 to the lobby's north wall. Nothing hangs on that stretch
+  and nothing stands by it (asserted). Its lobby-side line is shut to monsters. **WAITING HALL** over it: AJIQ311,
+  named from MAP11 (`WINGS[...]["sign"]`), so that the sign table's numbers do not hang on which wing is merged
+  first (MAP13's stays AJIQ305).
+- **The corridor**: MAP13's, shorter. The Institute's corridor look (CO, FC, KC), **160 wide, 160 high**, walls laid
+  with their foot on the floor (offsety 96), x 1040..1408, y 400..560, straight east from the opening to doorway 3:
+  368 long, the shortest straight run (the part cannot come further west: its west bay would meet the canteen).
+  Light 180, between the lobby's 200 and the hall's 160 (MAP13's rule: its corridor is between its two rooms').
+  - **One shut door** in the north wall, x 1216..1280: MAP13's face AJIU300 (`map_parts.FACES`), on the 64s (one in
+    368, as MAP13 has two in its 784).
+  - **The eve's corridor things** on the south wall, by `corridor_things` (MAP13's `dress13` made into a helper both
+    maps call; MAP13's call and its MAP13.wad are unchanged): the notice board with the bench under it, centred at x
+    1136, the fire point at x 1312. 19 things; 141 of free way past the bench.
+  - No notice on an end wall: the run's ends are the opening and the hall's doorway.
+  - MAP13's asserts: the door on the 64s, every solid thing leaves 64 or more of way, every thing inside the corridor.
+- **The start** (the level's only player start; no coop or deathmatch starts): in the classic package at (2400, 480),
+  the octagon's east half on doorway 3's axis, 160 west of door 166's arch, **facing west**: ahead the two lit
+  squares with their palms and, through doorway 3 and the corridor, the lobby. The plain start (512, 80, facing north)
+  is as it was. At the first tics MAP11 does nothing that reads the start: the hint "USE a door to take it with
+  you..." shows wherever he stands, the music is the level's (AJM_DSTB; the part's user_music is taken off), BoothRule
+  and the booth's survey read the hall's geometry only, and MODE 1's walk poses him at its tic 10 before it moves.
+  The shotgun (512, 170) and the TEAL leaf stay by the old start, a walk of about 1400 from the new one.
+- **Nobody lives there**: no monster or ambush spot of MAP11's in the corridor or the part (asserted); the doorway's
+  line stops monsters; no sector special in the wing (no secret).
+- **The find**, in closet 71 behind door 72 (id's berserk's place), plain pickups, **not a counted secret**: a
+  medikit at (4352, 576) and a box of shells (20) at (4400, 576). The closet is behind an ordinary door off the room
+  of the columns, not hidden, so counting it would make a secret of a room any visitor opens. The shotgun is the
+  first weapon MAP11 gives (by the old start). tools/budget.py on MAP11 (Resident): ammunition worth 36990 against
+  15620 hp of monsters (x2.37), heal 520; the box adds 1400 (x2.46), the medikit 25.
+- **The closed mouths shut, every part** (`map_parts.MOUTHS`, `_shut`; the pictures `tools/gfx_parts.py`, names
+  AJPM<part's initial><id's line>): a mouth 112 to 128 wide shows **shut double doors of the Institute** (two of its
+  plain steel leaves in a steel frame, meeting in the middle, pull handles); a wider one a **steel roller shutter,
+  down** (the roller's box, a guide rail each side, slats, a bottom bar with a handle and a padlocked hasp, the
+  Institute's khaki steel). The room's own wall is carried over each, laid where the wall was (the picture holds the
+  wall's shift, so the line's offsetx is 0). MAP11's five: the octagon's lines 60 (128), 546 (112) and 749 (128)
+  doors; the museum's way's 594 (192) and 521 (the 240 diagonal) shutters. The lab's other five change with them in
+  PARTS: GALLERY 187, 213 and 818 shutters, STORE 280 and 374 doors (68 high).
+- **MODE 12** (new; `src/zscript/map11wing.zs`, `tools/smoke_MAP11_12.cfg`, classic package): as loaded, the start in
+  the octagon facing west, nobody in the wing, the doorway's lines shut to monsters, the find standing; 18 views;
+  then on foot by the forward key at a run from the start: west through doorway 3 and the corridor into the lobby to
+  the old start, back into the hall, through id's arch (door 166) into the museum's way, to the columns and into
+  closet 71, the find picked up (health 20 to 45, shells up 20), nobody came in.
+
+### Checks (the full build of the committed code into scratch: 708 s, the classic package 176 s)
+
+- **The build**: every assert passed. The plain MAP11 made again is the plain package's byte for byte (204532,
+  sha1 3e65522607ad); PUZZLE the kept proof's; MAP11 solvable in 10 door actions, 122867 states, 0 stuck; switches 82
+  pictures in 75 maps; `wing_apart` passed (the wing meets MAP11 at the doorway's line alone). MAP13's plain level
+  still byte for byte.
+- **pkgdiff against main's packages** (main at 70dc42e; this branch holds main and map13-trials):
+  - The plain package: 6066 against 6080 entries, 6063 identical, 3 differ, 14 new. Mine: AJIQ311, the ten AJPM
+    pictures, zscript/map11wing.zs, a line each in zscript.zs and ajar.zs. MAP13's task's: AJIQ305, AJIU300,
+    map13test.zs, its line in ajar.zs. maps/MAP11.wad identical to main's.
+  - The classic package: 11 against 12 entries. New maps/MAP11.wad (mine) and maps/MAP13.wad (MAP13's task's);
+    maps/PARTS.wad differs in the ten closed mouths' sides only (texture and offsetx); nothing else.
+  - Against map13-trials' own classic package (its build of 7077c68): maps/MAP13.wad identical.
+- **Smoke**, each once (checks passed, failed):
+  - With the classic package: MODE 12 13, 0 (18 views); MODE 1 27, 0; MODE 2 38 views, no script error; MODE 3 16, 0;
+    MODE 4 2, 0; MODE 5 2, 0; MODE 6 2, 0; MODE 7 22, 0; MODE 8 12, 0; MODE 9 (+skill 0) 4, 0; MODE 10 3, 0; MODE 11
+    26, 0; PARTS MODE 1 15, 0; PARTS MODE 2 49, 0 (47 views, the ten shut mouths in them).
+  - With the plain package alone: MODE 1 27, 0.
+  - **MODE 41** (the hand-run picture of the board on the lobby's north wall) warps and keeps the start's angle: with
+    the classic package it now looks at the lobby's west wall. Run it with the plain package (the board is the same
+    in both); it was not changed.
+
+### What reads well, what reads badly
+
+- **Well.** The sign reads across the lobby, and through the doorway the corridor's door, notice board and fire point
+  are MAP13's. The start looks west down the octagon to doorway 3, the lit squares either side. The roller shutters
+  read as shutters at play distance (box, rails, slats, handle, padlock); the double doors as steel doors of the
+  Institute. The columns' room and the find in the closet read from the room.
+- **Badly.** The double doors under the octagon's 144 ceiling show 48 of plain wall over a 96 door: right for a
+  door, a little low for the hall. The shutters' padlock and hasp are small at a distance. In the first view the
+  level's hint text covers the middle of the picture.
+
+### Not tested
+
+- Play by hand; the whole level played from the new start (MODE 1 poses him in the lobby).
+- Monsters at the doorway in a real fight (the line's flag is read; no monster was made to try it).
+- A door carried through the wing and out again (no frame is in the wing).
+- The automap, sound, savegames in the wing.
