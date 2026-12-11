@@ -289,6 +289,7 @@ def station_lamps(m, th, first, end):
                 if z[0] <= a and b <= z[2] and z[1] <= c and d <= z[3]:
                     light = max(light, li)
         return light
+    split = {}                                             # {a sector cut: (its outline, where its new cells begin)}
     for i in range(first, end):
         poly, sec = m.polys[i], m.sectors[i]
         square = all(p[0] == q[0] or p[1] == q[1] for p, q in zip(poly, poly[1:] + poly[:1]))
@@ -322,6 +323,7 @@ def station_lamps(m, th, first, end):
             continue
         assert sum((r[2] - r[0]) * (r[3] - r[1]) for r in rows) == abs(sum(
             a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1]))) // 2, i
+        split[i] = (list(poly), len(m.sectors))
         for k, (a, c, b, d, li) in enumerate(rows):
             if k == 0:
                 m.polys[i] = udmf._clockwise(list(rect(a, c, b, d)))
@@ -329,20 +331,29 @@ def station_lamps(m, th, first, end):
             else:
                 m.polys.append(udmf._clockwise(list(rect(a, c, b, d))))
                 m.sectors.append(dict(sec, light=li))
-    # a USE door's lines (special 12 or 13, no tag) face away from the door's shut sector: which of two sectors a line
-    # faces is the one declared first, and a sector cut above may now come after the door's (the excerpt's lines carry
-    # back= the door's number in MAP05, not here: the waiting room's door, back=99)
+    # Which of a two-sided line's sectors it faces is the one declared first (unless back= says): a line on the
+    # outline of a sector cut above, whose front was that sector, now faces its other one where a new cell (declared
+    # last) meets it: frame 131's mouth (special 130) and the waiting room's door (12) did so. Each such line is given
+    # back= its other sector, so that it faces the station's floor as before. (The excerpt's lines may carry a back=
+    # that is MAP05's number of the door, not this map's: the waiting room's door, back=99; it is put right too.)
     def on_edge(poly, p):
         return any(min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
                    and (b[0] - a[0]) * (p[1] - a[1]) == (b[1] - a[1]) * (p[0] - a[0])
                    for a, b in zip(poly, poly[1:] + poly[:1]))
-    shut = [j for j in range(first, end) if m.sectors[j]["floor"] == m.sectors[j]["ceil"]]
+    cells = {j for i, (_, c0) in split.items() for j in range(c0, len(m.sectors))} | set(split)
     for key, val in m.lineprops.items():
-        if val.get("special") in (12, 13) and not (val.get("args") or (0,))[0]:
-            p, q = tuple(key)
-            doors = [j for j in shut if on_edge(m.polys[j], p) and on_edge(m.polys[j], q)]
-            if len(doors) == 1 and val.get("back") != doors[0]:
-                val["back"] = doors[0]
+        if len(key) != 2:
+            continue
+        p, q = tuple(key)
+        for i, (outline, _) in split.items():
+            if not (on_edge(outline, p) and on_edge(outline, q)):
+                continue
+            others = [j for j in range(first, end) if j not in cells and on_edge(m.polys[j], p)
+                      and on_edge(m.polys[j], q)]
+            assert len(others) <= 1, (key, others)
+            if others and others[0] > i and val.get("back") not in [others[0]]:
+                assert val.get("back") is None or val["back"] not in cells, (key, val)
+                val["back"] = others[0]
     for p in STATION_NEW_LAMPS:
         th.thing(*S5(p), LAMP)
 
