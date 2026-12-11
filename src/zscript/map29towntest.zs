@@ -366,7 +366,7 @@ class Map29TownTest : EventHandler
 			AjarDoor d;
 			while (d = AjarDoor(di.Next())) { if (d.args[1] == AjarBlank.BLANK4) b4 = d; if (d.args[1] == AjarBlank.BLANK5) b5 = d; }
 			Check("blankVOnTheTrestle", b5 && AjarBlank.Uncut(b5) && b5.Label() == "BLANK V" && AjarBlank.Num(b5) == 5 && b5.BackTex() == "AJBLK5"
-				&& TexMan.CheckForTexture("AJBLK5", TexMan.Type_Any).IsValid() && b5.sprite == Actor.GetSpriteIndex('AJBW') && h.blanks == 5
+				&& TexMan.CheckForTexture("AJBLK5", TexMan.Type_Any).IsValid() && b5.sprite == Actor.GetSpriteIndex('AJBS') && h.blanks == 5
 				&& (b5.pos.xy - (1964, -2086)).Length() < 1 && b4 && (b4.pos.xy - (1984, -2144)).Length() < 1,
 				b5 ? String.Format("%s at (%.0f, %.0f), %d blanks", b5.Label(), b5.pos.x, b5.pos.y, h.blanks) : "none");
 			Check("fourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());

@@ -88,8 +88,8 @@ class AjarBlankLook : Actor
 		AJBZ A -1;
 		AJBV A -1;
 		AJBX A -1;
-		AJBW A -1;
-		AJBY A -1;
+		AJBS A -1;
+		AJBT A -1;
 		Stop;
 	}
 }
@@ -120,8 +120,8 @@ class AjarBlank play
 	clearscope static string Back(AjarDoor d) { return String.Format("AJBLK%d", Num(d)); }
 	static int Sprite(AjarDoor d)
 	{
-		static const name spr[] = { 'AJBI', 'AJBJ', 'AJBQ', 'AJBV', 'AJBW' };
-		static const name nailedSpr[] = { 'AJBL', 'AJBM', 'AJBZ', 'AJBX', 'AJBY' };
+		static const name spr[] = { 'AJBI', 'AJBJ', 'AJBQ', 'AJBV', 'AJBS' };
+		static const name nailedSpr[] = { 'AJBL', 'AJBM', 'AJBZ', 'AJBX', 'AJBT' };
 		return Actor.GetSpriteIndex(d.nailer ? nailedSpr[Num(d) - 1] : spr[Num(d) - 1]);
 	}
 	static string SpentWords(AjarDoor d)

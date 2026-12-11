@@ -5,8 +5,8 @@ bare pale planed wood with streaks of grey primer and no colour, and with its nu
 its glyph: I for BLANK I, II for BLANK II, III for BLANK III (the fitter's lab, MAP29), IV for BLANK IV (the fitter's
 lab's building site, src/zscript/site.zs), V for BLANK V (MAP29's second blank at the site).
 
-  sprites/AJBIA0, AJBJA0, AJBQA0, AJBVA0, AJBWA0   BLANK I, II, III, IV and V: the leaf, leaning and hung (as AJD<c>A0)
-  sprites/AJBLA0, AJBMA0, AJBZA0, AJBXA0, AJBYA0   the same nailed to its frame: two planks across it (as AJN<c>A0)
+  sprites/AJBIA0, AJBJA0, AJBQA0, AJBVA0, AJBSA0   BLANK I, II, III, IV and V: the leaf, leaning and hung (as AJD<c>A0)
+  sprites/AJBLA0, AJBMA0, AJBZA0, AJBXA0, AJBTA0   the same nailed to its frame: two planks across it (as AJN<c>A0)
   textures/AJBLK1..5       the same leaf as a texture: the shut back on its far side's line, and the picture in the hand
                            (as AJDR<c>)
   textures/AJBLKP<c>       the paint plate beside a frame that paints (AjarBlankPaint): a small plate painted in that
@@ -109,7 +109,7 @@ def plate(c):
 
 
 def make(out):
-    for n, sp, nl in ((1, "AJBI", "AJBL"), (2, "AJBJ", "AJBM"), (3, "AJBQ", "AJBZ"), (4, "AJBV", "AJBX"), (5, "AJBW", "AJBY")):
+    for n, sp, nl in ((1, "AJBI", "AJBL"), (2, "AJBJ", "AJBM"), (3, "AJBQ", "AJBZ"), (4, "AJBV", "AJBX"), (5, "AJBS", "AJBT")):
         d = leaf(n)
         out[f"textures/AJBLK{n}.png"] = d.png()
         out[f"sprites/{sp}A0.png"] = d.png(grab=(32, 96))
