@@ -55789,3 +55789,73 @@ Institute's look beside id's) takes MAP01 as one more candidate: a board for him
 **Advised** (Claude): B, and first the try-out of Entryway in the Institute's look, a small task that changes no
 level and shows whether THEN reads as the Institute. **Open with Vadim**: A, B or neither; the reading of THEN;
 with B, the way out behind id's exit door or on the green corridor.
+
+## MAP25: more of Entryway NOW and AFTER (built 2026-12-11)
+
+Vadim, 2026-12-11, on "MAP25: more of Entryway, the check" above: "Let's go with A, we don't need all of Entryway,
+just the part that fits." Way A: the rooms of MAP01 that stand on ground free at both times join the piece, nothing of
+Ajar's moves. Built by a worker on Opus from the session's brief (task `map25-entryway-more`).
+
+**What was built.** `tools/classic.py`: MAP25's Entryway (NOW, piece 1, and AFTER, piece 2 at -6144) is trimmed to a
+list of its own, `ENTRY25_KEEP` (PIECE keeps `PIECE_KEEP` as before), by `entryway25()`:
+- `PIECE_KEEP` (0, 2 to 7, 9, 10, 11, 52) and: the corridor from the green one down to the rock hall (1); the rock
+  hall, its two pillars, the window platform, the east alcoves (18, 19, 20, 33, 40, 23, 25, 27, 28, 29, 38, 39); the
+  terrace under the window and its alcove (24, 26, 30, 31); the exit corridor, door and room (32, 34, 35, 36, 37); the
+  secret closet behind the start, its door and lift (8, 22, 21). 36 of 59 sectors.
+- The terrace's edge to the water yard (lines 231 to 233, the yard left out) is a wall of the terrace's own outer
+  walls' texture (BROWNGRN), its offsets run on from the wall before it.
+- Line 242 (W1 Door_Open tag 6, the hall's pillar, for the bonus room's door 58, left out): no special.
+- The exit switch (line 162) has no special, as before (`exits="off"`): the level goes on (a check).
+- id's secrets 8 (the closet) and 28 (the east alcove) count NOW; AFTER's copies are not secret. MAP25's secrets: 2
+  before, 4 now.
+- id's things in the added rooms stay as id placed them; thing 5 (the closet's imp) moved into the low passage as
+  before.
+- The closet (8) stays: its west wall (line 3, x -64, the switch that opens 31, the terrace's alcove door) stands back
+  to back with the throat's east wall (Ajar's, x -64). The overlap check (the added sectors against
+  `map_opendoor.build(classic=True)`'s, within 16) found that one contact and nothing else, at both times. The test
+  walks the throat both ways along that wall, USE on it from the throat does nothing, and the closet's switch opens 31.
+- Left out as the check had them: the water yard and its rim (14 to 17), the north door and the pillar room (41 to 51,
+  53 to 55), the bonus room (56 to 58), the west yard's rim (12, 13).
+
+**Numbers** (`classic.py mapcheck MAP25`, the joined level): 3009 sectors before, 3059 now (25 more at each of NOW
+and AFTER); things 1436, 1472; monster things 415, 437. Entryway's monsters per copy, by skill (today's piece, then
+now): skill 1 and 2: 2, 5 (4 zombiemen, 1 imp); skill 3: 6, 12 (8 zombiemen, 4 imps); skill 4 and 5: 7, 16 (6
+zombiemen, 10 imps); the same again AFTER. In the engine at skill 2: MAP25 secrets 4, monsters 425, items 8. id's
+pickups added: three medikits and a clip (the exit room), two stimpacks (the lift, the east alcove); the plasma gun
+(20) is multiplayer only.
+
+**Tests.** MODE=21 (`tools/smoke_MAP25_21.cfg`), NOW and AFTER alike (checks em... and emA...): the throat both ways
+along the closet's wall, USE there does nothing; down id's corridor into the rock hall; the exit corridor, its door, the
+room, the exit switch (the level goes on); the east alcove behind its door (its secret counted NOW, not AFTER); the
+closet's lift by its face on the hall's wall, ridden up, the closet's door, the closet (its secret NOW, not AFTER), its
+switch opens 31; down off the lift, through 31, 30 and 26 onto the terrace under the sky; back; back to the green
+corridor. MODE=22 (`tools/smoke_MAP25_22.cfg`): 16 views of the added rooms (13 NOW, 3 AFTER), a screenshot each.
+
+**What the checks print** (the worker's, 2026-12-11; main b312c97's packages as the base: `ajar.pk3` with this
+task's `zscript/*.zs` swapped in, `ajar-classic.pk3` built whole from the worktree):
+- pkgdiff of the classic package against main's: 9 and 9 entries, 8 identical, 1 differs: `maps/MAP25.wad` (50
+  sectors more, all Entryway's). PIECE, CLASSIC, CLASSIC4, MAP26, MAP27 and the rest byte for byte main's.
+- `tools/puzzle25.py`: its printout the same as main's, byte for byte.
+- `classic.py itemcheck MAP25`: 0 problems (main 0).
+- `classic.py mapcheck MAP25`: 10 problems (main 4, the same four kept). The six new ones are id's geometry, three
+  places at each time: a 32-wide nook at the hall's south wall west of the platform ((616, 448)-(672, 488)), one at
+  the terrace's east end ((1120, 392)-(1152, 424)), and the terrace "cut off for a body 48 wide". That last one is real
+  in the engine: in front of door 31 the corner of the pillar block (952, 488) and the hall's wall corner (992, 448)
+  are 40 apart along each axis, so Doom's square box of 48 (radius 24) cannot get through and the player's 32 can.
+  (The worker tried it with a body of radius 24 moved by `TryMove`: blocked by line 148, (952, 488)-(976, 512).) The
+  player walks it in MODE=21. Left as id made it.
+- `classic.py thingcheck MAP25`: 4 problems (main 0), id's things where id put them, at both times: the closet's
+  imps 4 and 63 (both skill 4 and 5 only) 32 apart, and on the lift the zombieman 34 (skills 1 to 3) and the imp 48
+  (skills 4 and 5), which never meet (thingcheck does not look at skills). Imps 32 apart can walk apart (Doom tests
+  only where a move ends), so not stuck in play.
+- Every MAP25 mode (0 to 20, 30, 40) on these packages: no failed check and no script error. The numbers (checks
+  passed, as `openDoorDone` prints them): 1: 131, 2: 23, 3: 23, 4: 17, 6: 22, 7: 5, 8: 28, 9: 91, 10: 91, 13: 13,
+  14: 9, 15: 45, 16: 12, 17: 4, 18: 19, 19: 13, 20: 41, 40: `mapTimesDone`; 5: the tour's 275 views; 0, 11, 12,
+  30: views, no failures. MODE=13 picks one of Entryway's monsters and passed with the larger piece. Every load line:
+  secrets 4, monsters 425.
+- MODE=21: 52 checks, 0 failed, twice. MODE=22: the 16 views shot.
+
+**Not tested.** Play by hand. Monsters in the added rooms at skills 3 to 5 (the tests run at skill 2). Whether the
+player, walking freely, gets caught at the corner in front of door 31 (it is Doom's, and MAP01 plays so). The views
+were looked at by the worker: the yard's edge reads as the terrace's wall, the closet's wall and the throat's wall show
+no flicker or seam, and the AFTER terrace is under AFTER's sky.
