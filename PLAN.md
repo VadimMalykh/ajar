@@ -269,7 +269,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   MAP14, a side room sealed for doors, as MAP27's fitters' shop if id's store or a part of it fits MAP14's plan (the
   design's first check; if it does, it also pays MAP27's item "the store appears in one of the earlier maps"). To
   come first: the Flip's rule on an ordinary 64 door in the flip lab, then the room's design to him (three door
-  actions or five is still open). Nothing built.
+  actions or five is still open). **In hand (2026-12-11):** the rule on an ordinary door is being built as a lab of
+  its own, map FLIP (task `flip-64-lab`), which is also the trial of the room's puzzle; **the room's design is
+  written, for him to read** ("The Flip in MAP14: the room in the fitters' store", at the end): id's store whole,
+  the Flip and its frame in the middle aisle, two of id's closets behind glass as its sides (a lever, then key 3
+  in a cage), key 3 a second lock on the safe room; in the classic package only. Nothing of the room is built.
 
 ### All maps from 17 on
 
@@ -54298,6 +54302,74 @@ design to him first: in which frame the cut is the player's choice and what in t
 
 The Trio in MAP12 first (his freshest ask, the smallest, and modelled), then the Flip in MAP14 (its 64 form first),
 then the blank door in MAP10 and in MAP18. Each as the others were: the design to him, then a new version of the map.
+
+## The Flip in MAP14: the room in the fitters' store (design, 2026-12-11, Claude on Fable; for Vadim to read, nothing of the room built)
+
+The second of the three doors of "The Trio, the Flip and the blank door" (above). What is agreed: the Flip is first
+met in MAP14, in a side room sealed for doors, and that room is MAP27's store, the fitters' shop ("MAP27's parts in
+the maps 11 to 20: the placement", 3). This is the room's design. **Everything in it is Claude's and nothing is
+agreed.** Its puzzle is being built first as a lab by itself (task `flip-64-lab`, map FLIP: "the Flip as an
+ordinary door"), which he can play before the room is built.
+
+### The door
+
+An ordinary door, 64 wide, with the flip lab's rule and look: two far sides, each hang opens onto the other one,
+taking it down changes nothing; the leaf halved in its two colours with a brass pointer on the half that comes
+next; hung, it is the colour of the side it opens onto. Its sides in MAP14 are **YELLOW and PINK** (the level's own
+doors are RED, GREEN, BLUE and VIOLET; MAP27's Flip is GREEN and PINK, the lab's ORANGE and TEAL, which are the
+Pairs' colours). No wide door before MAP27: the 128 Flip stays MAP27's.
+
+### The room: id's store whole, as the eve has it
+
+Measured in Doom II's MAP10 (its own coordinates below). The hall (sector 0) is 1472 by 1088 and 240 high, with
+four free-standing blocks of bays and bays along its walls, a fitters' bench in each. Four of id's closets stand
+inside the blocks and behind the north wall, each behind a bay: closet 12 (120 by 128, in the block x 704..1088,
+y 1664..1920, behind the bay on its east face), closet 34 (120 by 128, in the block x 1280..1664, y 1216..1472,
+behind the bay on its west face), closet 49 (the large one in the south-west block) and closet 5 (behind the north
+wall, where id's soul sphere lies).
+
+- **The way in**: a squeeze in the canteen's south wall (empty hands in, empty hands out, no monster), a corridor of
+  ours down the store's west side and round into id's doorway 1 from the south, walked north: about 1000 long,
+  since doorway 1 is in the store's south-west corner and a part is moved, never turned. It is the doorway that is
+  the night room's door in MAP27.
+- **Where it happens**: the middle aisle (x 1088..1280), which both small closets face.
+  - **The Flip** leans on the south-west block's east face, and **its one frame** is cut into that face beside it
+    (id's line 328, x 1088, y 1408..1536).
+  - **Closet 12 is YELLOW's side**: glass where id's secret door stood, so it is looked into from the aisle and not
+    walked into. In it **a lever**.
+  - **Closet 34 is PINK's side**: glass in the same way. In it **key 3 in a cage**; the lever in closet 12 opens
+    the cage, and that is seen through the glass from the aisle.
+- **What he does**: takes the Flip, hangs it: YELLOW, the closet with the lever. Pulls it; the cage across the aisle
+  opens. Takes the Flip down and hangs it again in the same frame: PINK, the key. Three door actions. Whoever
+  takes it down and hangs it twice before the lever finds the cage shut and the key at arm's length, and goes
+  round once more: nothing is lost, and the rule is met a second time.
+- **The other two closets** stand open as on the eve, with a find where id hides one (closet 5: where the soul
+  sphere lies), as the other wings have.
+- **Key 3** is a second lock on the safe room's door (locks 2 and 3; the safe room holds VIOLET). Taken, a small
+  ambush in the canteen, as each key of the level has.
+- **Nobody lives in the store**, as in every wing.
+
+### Only in the classic package
+
+A part of id's map comes from the player's own Doom II wad, so the store, the Flip and lock 3 are in the classic
+package's MAP14 only, as every wing is; the plain package's MAP14 stays file for file. That fits: the Flip is
+needed in MAP27, and MAP27 is in the classic package only. New for the build: the classic MAP14 has a puzzle that
+differs from the plain one (key 3, lock 3), so it needs a proof of its own (the level's graph with a region "store"
+behind a squeeze, and the store's own small graph for the Flip, as MAP12's test bay has).
+
+### To check when it is built
+
+Whether a frame can be cut at line 328 and far sides into closets 12 and 34 (their solid walls are 128 thick; a far
+side needs 64); the glass in the bays' mouths against the eve's own dressing of those bays (bay 14 and bay 36 open
+through on the eve); that nothing of MAP27 changes; the corridor's length walked.
+
+### His to choose
+
+1. The store as the room (agreed as a possibility), or a plain side room of ours in both packages.
+2. Three door actions with the lever and the cage (Claude's pick: both sides are needed, and the order is the
+   door's own), or the key alone in the second closet and a find in the first.
+3. Key 3 on the safe room's door (Claude's pick), or on the cashier's.
+4. YELLOW and PINK.
 
 ## MAP29 "Second Fix": the second version as designed (2026-12-10, Claude on Fable; told to Vadim in short, not read by him; the lab being built)
 
