@@ -951,7 +951,15 @@ Not built, not designed. **A concept is proposed** (2026-12-11, Claude on Fable,
 map30 concept and ideas": "MAP30: the survey, and the concept as a proposal", at the end): the survey (the old-door
 law is against "taking doors down" and against RED coming off the cell's frame; what the end's machinery has and
 lacks), the town AFTER untied door by door, the flood out of the vault's wall of small doors, the end as he told it,
-and ten questions for him. Nothing agreed, nothing built. MAP29's `next` is MAP29 until MAP30 exists.
+and ten questions for him. MAP29's `next` is MAP29 until MAP30 exists.
+**Answered 2026-12-11** (Vadim: "1 - C / Everything else - as proposed", and an idea of his: all the game's times
+and the bus "as part of player's round through the city"; "MAP30: Vadim's answers, and the round through the
+times", at the end): the law holds for every door but RED; the town untied door by door with the route board; the
+square and the High Street; the flood out of the vault with GREEN its line; he comes by LINE 6; the end's details;
+the ordinary way out as a secret second ending; no map of id's; "As You Were"; the end's lab and the flood's lab
+first. **Proposed on his idea, not answered**: the round AFTER, NOW, THEN, BEFORE and back by the bus's own line, a
+rusted door taken down at its own time. **Being built**: the end's lab (map LOOP, task `loop-lab`). Not begun: the
+flood's lab, the model, the level.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -57654,3 +57662,124 @@ the plain package has to stand by itself.
 9. The name.
 10. The order: the end's lab and the flood's lab at once, the model after his answers, the look's board when he
     says?
+
+## MAP30: Vadim's answers, and the round through the times (2026-12-11, Claude on Fable)
+
+**Vadim**, 2026-12-11, to the ten questions of "MAP30: the survey, and the concept as a proposal": "1 - C /
+Everything else - as proposed. / Also can we maybe have here all we had in the game at some moment? THEN - 10
+years, THEN, NOW, AFTER, BUS, etc? I mean not full parts from the corresponding maps, but at some form all of them as
+part of playser's round through the city?"
+
+**Decided by that** (the picks of the ten questions): (1) **C: the law holds for every door but RED**; (2) the
+town untied door by door, the route board's lamps; (3) the square and MAP29's High Street, the bus's places seen
+through their lines only; (4) the flood's source is the vault's wall of small doors, GREEN its line into the hall;
+(5) he steps out of the shelter's brass door, LINE 6; (6) the end's details as listed (the watched cell a copy, the
+mouth that is brick from inside, the door on the figure's back, the title's cell and the credits after the step,
+MAP01's first second); (7) the secret way out is the ordinary way out, a second ending, no fifth secret level; (8)
+no map of id's in the first version; (9) the name is "As You Were"; (10) the end's lab and the flood's lab first,
+then the model. **New, his**: every time the game has had and the bus, each in some small form, as parts of one
+round through the city.
+
+Everything below is Claude's (Fable): how C, the untying and his idea make one level. **Proposed to him the same
+day, not answered.**
+
+### What C does to the concept, and what his idea does to C
+
+The proposal said of C: "It keeps his end and loses the untying", because a rusted door comes down nowhere AFTER.
+The law has one more clause, in this file since MAP24: **"the door taken down at its own time was never there
+later."** So a rusted door has a place where it comes off: the time it was hung in. His idea is that place. The
+round through the times is the untying:
+
+- **AFTER every door but RED is rusted, and the years on it say where to go.** "Rusted to its frame. Forty years."
+  was hung NOW; "Eighty years": THEN; "Ninety": BEFORE (`OldShutWords` has all three; ninety is in no map yet). He
+  goes there, takes it down with his hands, and AFTER it was never a line.
+- Old doors are **open** in MAP30, as MAP24's and MAP27's are, not shut as MAP25's are AFTER: they are the lines
+  Doom runs.
+- **What a line cut in the past gives back is read from the walls AFTER.** MAP25's leak does this between THEN and
+  NOW already (`leak.zs`: a region is taken while open ways join it to a Doom source; its look, its tenants and its
+  geometry come and go with that). Here: the street AFTER is taken from the square to the safe deposit, and each
+  line cut gives one stretch back: the place's own walls, forty years older, in place of Doom's stone, its company
+  gone, Doom's wall across the street gone. So "in Doom's look, still somehow recognizable" (his, 2026-12-06) is
+  not only met, it is won back piece by piece, and the way to MAP01's hall is opened by the untying. Whether the
+  leak's code takes AFTER and three earlier times is to be read before the model.
+- **RED is the one door with no time to take it down at** (C: the cell has no time): the only door in the level
+  that comes off AFTER, and only from inside.
+
+### The round
+
+**By the bus.** The stop is there at every time and a bus stands at it at every time: the wreck AFTER, the old bus
+NOW, bus 10 new THEN, and BEFORE what the town had before buses went through doors. One door of the bus is the
+line back: "the same stop", forty years, forty years, ten. MAP29 has the middle one built and has said its words
+("The line runs to the same stop, forty years on. Something is coming the other way."): the turn's door 4, between
+THEN and NOW, walked both ways. The round is out and back along that one line, a day return: AFTER, NOW, THEN,
+BEFORE, and home again. Not a carried time door: MAP28 was its last use, and its loop is closed.
+
+Each time is a short piece of the same ground, not a level:
+- **AFTER**: the square and the street taken; the board all lit; every hand on a door refused.
+- **NOW**: the town of part 1 at night, its company, the old bus. The doors hung NOW come off here.
+- **THEN**: the far end of the turn's line, so the afternoon of the 14th: the town by day with the night's company
+  loose in it. The doors hung THEN come off here (the fitters' lines).
+- **BEFORE**: ten years earlier, the town before any door, at peace: the level's one quiet place is its furthest
+  point. The oldest line comes off here; the safe deposit is a building site, and the cell is seen being built.
+- **The way back** is the same stops in the other order, with everything he did standing: each time shows what
+  his cut made of it.
+
+A door taken down in the past still has to end somewhere at that time (home, the bottle, a stand), and hung
+anywhere else it is a new rusted line at every later time: the law makes the proposal's three ends matter more,
+not less.
+
+**The line he cannot cut.** GREEN was hung NOW, and MAP01's hall NOW, THEN and BEFORE is shut to him (the safe
+deposit's doors; the site's fence). So the vault's line is the one he cannot reach at its own time. AFTER the street
+he has won back leads him to the hall; he opens it; and by the leak's own rule that joins everything he freed to
+the one source left. Doom's stone comes back down the street behind him. That is "trying to prevent ... but
+failing" (his, 2026-12-06) done by his own last step, as MAP28's errand was the turn's cause and MAP29's lines were
+its roads. In the hall GREEN says "Rusted to its frame. Forty years." and beside it stands the only door in the
+level that is not rusted.
+
+### All we had, and where it would be
+
+| What | In MAP30 |
+|---|---|
+| BEFORE, THEN, NOW, AFTER | the four stops of the round |
+| the bus | the round itself: the line back at every stop; the route board |
+| part 1's places | the street's fronts and short pieces; the hotel, theatre and station through their lines |
+| the old-door law | the level's rule: the years on the rust are the timetable |
+| the leak, Doom's look | what a cut gives back, and what comes back at the end |
+| the fitters, the blank door | the fitting shop THEN: where the lines hung THEN were made (seen; no blank to cut) |
+| the Institute | LINE 6, the door he comes by; not walked |
+| the bottle, home, the stands | the three ends of a door taken down |
+| the secret maps' time room | the capsule of the end |
+| the night room | the room before the cell |
+| Doom's own maps | none in the first version (decided) |
+| MAP27's eve, MAP28's held 15th | left out: two more times with nothing of the town in them |
+| the Pair, Stray, Flip, Trio, hatch, lift, mirrors, water, belts, the pass, the thief, the lodger | not in the first version: his to say which must be (the solver refuses several of them beside times) |
+
+### What it costs
+
+The square at four times and the street at three or four, each in its own look: AFTER (Doom's, a new look), NOW
+(part 1's night), THEN (MAP22's Working Day), BEFORE (a new look: the town of the 1950s). `ajarthen.Times` builds
+one plan at five times (MAP28), with the old-door law at three (MAP24). It is the game's largest level. Built in
+stages: AFTER and NOW first, as a playable untying with the end; then THEN; then BEFORE.
+
+### Open, for Vadim
+
+1. The round as above: AFTER, NOW, THEN, BEFORE and back, by the bus's own line at the stop? Or a carried time
+   door again?
+2. The rule: a rusted door comes down only at its own time, the years on it say which, and each line cut gives a
+   stretch of the street AFTER back from Doom?
+3. The failing: GREEN is the line he cannot reach in the past, and opening the hall lets Doom back over all he
+   freed?
+4. What else of the game must be in (the table's last row), and whether the eve and the held 15th stay out?
+5. The size and the stages: AFTER and NOW first?
+
+### The end's lab, as designed (map LOOP; task `loop-lab`, a worker on Opus)
+
+Not waiting for the five questions: the end is his and does not move. One map with: a stand-in hall with RED's
+far side; the old cell with RED hung (MAP01's `cell()`, given a place to be built at); the rescue in that room
+alone; RED off the frame opens the time door in the same frame; the capsule (MAP31's box) with its pane on a second
+cell, where a figure in the marine's sprites takes RED, hangs it and walks out; the capsule's door into the night
+room's west end; the brass frame's mouth onto the true cell's south wall, brick from inside (the thing to try; if
+the engine refuses, a mouth that shuts behind him); RED hung by hand; MAP01's hall from MAP01's own code, made
+callable with MAP01's bytes unchanged; the step. One RED, given its other far side by script at the capsule.
+Checked by script, in pictures, and by MAP01's first view against the lab's last from one spot. Editor numbers
+20680 to 20689.
