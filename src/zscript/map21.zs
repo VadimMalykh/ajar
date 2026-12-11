@@ -1176,11 +1176,13 @@ class LongRunTest : EventHandler
 		if (S()) Use(mo, 0);
 		if (S()) { Check("greenHungIn190", F(190).door == green && green.args[0] == 223 && h.wayOutBuilt, String.Format("GREEN leads to %d; ", green.args[0]) .. h.said); Next(); }
 		// the brass frame takes any door since 2026-12-10 (PLAN.md, "The way out's brass frame takes any door"): BLUE
-		// fetched from 123 (from afar, by script), swapped in for GREEN: hung, and no way out; GREEN back in: the way out
+		// fetched from 123 (from afar, by script), swapped in for GREEN: hung, and no way out; GREEN back in: the way out.
+		// Both swaps by script as well (as MAP12's): with the way out made, a press from where GREEN was hung reaches
+		// no line of the frame (nothing said, 2026-12-12)
 		if (S()) { F(123).Activate(mo); Check("blueFetchedForTheBrassFrame", h.carried == blue && !F(123).door, h.said); Next(); }
-		if (S()) Use(mo, 0);
+		if (S()) { h.said = ""; F(190).Activate(mo); Next(); }
 		if (S()) { Check("brassFrameTakesBlueNoWayOut", F(190).door == blue && h.carried == green && !h.wayOutBuilt, h.said); Next(); }
-		if (S()) Use(mo, 0);
+		if (S()) { h.said = ""; F(190).Activate(mo); Next(); }
 		if (S()) { Check("greenSwappedInTheWayOut", F(190).door == green && h.carried == blue && h.wayOutBuilt, h.said); Next(); }
 		if (S()) Done();
 		// out: into the brass frame's mouth (WorldUnloaded says it)
