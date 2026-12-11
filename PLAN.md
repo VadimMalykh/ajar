@@ -381,7 +381,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - **The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document, with a picture of MAP29's
   square THEN by day, the houses round it and the open gate onto the High Street): "Also as we have city THEN,
   logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."** Not
-  built: **asked, not answered.** What stands in the way: MAP29's houses round the square (512 high) can be had only
+  built yet: **asked, and answered the same day: "For map22 - 1 is ok"** (task `map22-gate`, in work). What stood in the way: MAP29's houses round the square (512 high) can be had only
   with the lane behind bus 10 fenced off (GZDoom draws the bus's sky over anything tall seen across the bus:
   "THE SKY OVER THE SQUARE" in tools/map_secondfix.py, sky_rule), and in MAP22 that lane is the walk to the depot's
   bus gate. Put to him as three ways: (1) the gate and the street only: a shut gate at MAP29's place in the square's
