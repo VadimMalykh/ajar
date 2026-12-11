@@ -47,11 +47,17 @@ The way out is built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years
 ago"): behind the brass door a vestibule with BLUE leaning in it and a hatch
 (ajarmap.squeeze, empty hands only) into the night room, ajarmap.way_home, one
 clean room since 2026-12-05 (until then a grille across its middle): BLUE's far
-side in its west end, the brass frame 106 (BLUE's alone) in its east end. Its
-twins, BLUE's alone too: 126 THEN in the sealed store, 146 BEFORE a brass pier
-standing free in yard A. BLUE hung BEFORE in 146 is old BLUE
-in 126 and 106: the room opens onto itself (AjarHandler.ComeHome) and walking into
-either end ends the level; BLUE taken down again BEFORE, it shuts again.
+side in its west end, behind a pane of glass in its mouth since 2026-12-11
+(way_home(grille="glass"), MAP26's: through BLUE hung anywhere NOW he comes out
+behind it, sees the room and goes no further), the brass frame 106 in its east
+end, plain brass that takes any door since 2026-12-11 (BLUE's alone, inlaid
+BLUE, until then; PLAN.md, "The way out's brass frame with a pane: MAP24
+(built 2026-12-11)"). Its twins stay BLUE's alone, inlaid: 126 THEN in
+the sealed store, 146 BEFORE a brass pier standing free in yard A. BLUE hung
+BEFORE in 146 is old BLUE in 126 and 106: the room opens onto itself
+(AjarHandler.ComeHome) and walking into either end ends the level (the pane,
+walked into, as the other mouth crossed); BLUE taken down again BEFORE, it
+shuts again.
 
 Places (NOW's coordinates; x east, y north):
   lobby    (0, 0, 640, 512) the start; frame 105 (B) in its west wall (no BEFORE);
@@ -69,9 +75,10 @@ Places (NOW's coordinates; x east, y north):
            north side. BEFORE the plot of room
            A, railed off, its gate at the mouth's place (keys 1 and 2, both ways)
   night room (368, 992, 688, 1248) NOW: way_home, one clean room (2026-12-05);
-           BLUE's far side 202 in its west wall, a grate before it (an outfall);
-           the hatch from the vestibule in its south wall; the brass frame 106 in
-           its east wall. THEN on the same spot the programme's store, sealed (shelves;
+           BLUE's far side 202 in its west wall behind a pane of glass (since
+           2026-12-11), a grate before the pane (an outfall; the far side's recess
+           behind it is the same outfall); the hatch from the vestibule in its
+           south wall; the brass frame 106 (plain, any door) in its east wall. THEN on the same spot the programme's store, sealed (shelves;
            BLUE's far side 222 west, frame 126 east); BEFORE yard A there: the
            trial pit (368, 1040, 576, 1216), 160 deep behind railings, BLUE's far
            side 242 in its west wall, and the pier of frame 146 at x 688
@@ -163,7 +170,7 @@ BRASS_LINE = 2490                           # the brass door's mouth behind the 
 BRASS_LEAF = 2418                           # its leaf (only so that mapcheck knows it for a door)
 GATE_LINE = 2491                            # BEFORE: the plot's gate (its line: map24.zs, the tests)
 A_FRAME = 141
-HOME_N = puzzle24.HOME                      # 106: the night room's brass frame; 126 THEN, 146 BEFORE (BLUE's alone)
+HOME_N = puzzle24.HOME                      # 106: the night room's brass frame (any door); 126 THEN, 146 BEFORE (BLUE's alone)
 # What a part of the two histories' dressing follows (2026-12-05; PLAN.md, "MAP24: found in any pier, the string moved
 # by hand, a clean night room"): a mask of BEFORE's frames, bit k for frame 141 + k; the part shows its second texture
 # while a colour door (GREEN or BLUE) hangs BEFORE in any frame of its mask, its first otherwise (map24.zs, the UDMF
@@ -300,8 +307,14 @@ m.sectors[-1]["id"] = BRASS_LEAF
 # in any pier, the string moved by hand, a clean night room"): behind the brass door a small vestibule, BLUE leaning
 # in it facing the way in; in its north side a hatch (ajarmap.squeeze: a hole through a wall, too small for a door)
 # into the night room's south wall. The night room NOW is way_home, one clean room (no grille): BLUE's far side 202
-# in its west end (a grate before it: an outfall), the brass frame 106, inlaid BLUE (BLUE's alone), in its east end.
-# BLUE cannot be carried through the hatch, so it cannot be carried to 106. No ready-made way out
+# in its west end (a grate before it: an outfall), the brass frame 106 in its east end. BLUE cannot be carried
+# through the hatch, so it cannot be carried to 106. No ready-made way out.
+# (2026-12-11, PLAN.md "The way out's brass frame with a pane: MAP24") 106 is plain brass and takes any
+# door, and BLUE's far side 202 is behind a pane of glass in the room's west mouth (grille="glass", MAP26's): through
+# BLUE hung anywhere NOW he comes out in the far side's recess behind it, sees the room, and goes no further, so no
+# door at all is carried into the room NOW (the hatch is for empty hands). The grate stays where it was, 32 deep
+# before the pane in the room; the recess behind the pane carries the same outfall's tag (way_home's `grate`), so
+# water that comes through old BLUE runs out there. 126 and 146 stay BLUE's alone, inlaid
 # The vestibule is an L (2026-12-05, the session's choice after mapcheck): between the brass door's leaf (928..944)
 # and the hatch (976..992) there are only 32 of depth, a slot a player gets along only dead in its middle. So the
 # column before the door (432..496, 944..976) goes straight on to the hatch, and east of it the room runs south
@@ -322,8 +335,8 @@ assert VEST[3] + 16 == NIGHT[1]                                         # (the h
 BLUE_AT = (556, 944)        # BLUE leans against the vestibule's east wall (576), facing west, the way in: seen face on
                             # from the brass door's threshold, and taken by USE from the column (its box 536..576)
 BRASS_BLUE = (f"AJXA{BLUE}", f"AJXF{BLUE}")                             # brass inlaid BLUE: BLUE's alone
-ajarmap.way_home(m, *NIGHT, BLUE, only=True, frame=HOME_N, grate=(OUT_N, GRATE))
-t.used(ajarmap.far_id(BLUE), "far side 2 (the night room's west half)")
+ajarmap.way_home(m, *NIGHT, BLUE, grille="glass", frame=HOME_N, grate=(OUT_N, GRATE))
+t.used(ajarmap.far_id(BLUE), "far side 2 (the night room's west end, behind the pane)")
 t.used(HOME_N, "the brass frame")
 ajarmap.door(m, BLUE, *BLUE_AT, angle=180)
 W.basin(m, OUT_N, (GRATE_N[2] - GRATE_N[0]) * (GRATE_N[3] - GRATE_N[1]), 0, floor=0, kind=W.OUTFALL,

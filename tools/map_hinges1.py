@@ -17,10 +17,6 @@ from udmf import Map, rect
 m = Map()
 
 
-def recess(*a, **k):
-    return ajarmap.recess(m, *a, **k)
-
-
 TALL = 352
 # The hall's walls: terracotta over a navy dado (gfx.hall_walls, number 2;
 # AJAR_HALL=1..5 shows the other candidates).
@@ -55,73 +51,45 @@ CANDLES = ((20, -1480), (236, -1480))                                     # the 
 START = dict(x=128, y=-1420, angle=90)                                    # where the player starts
 
 
-def cell(m):
+class Moved:
+    """The map m as seen from (dx, dy): what is built through it lands that far off (the loop lab's copies of the cell,
+    tools/map_loop.py). Only sector(), line(), cut() and thing() are moved; what else is asked is m's own."""
+
+    def __init__(self, m, dx, dy):
+        self.m, self.dx, self.dy = m, dx, dy
+
+    def _p(self, p):
+        return (p[0] + self.dx, p[1] + self.dy)
+
+    def sector(self, poly, **k):
+        return self.m.sector([self._p(p) for p in poly], **k)
+
+    def line(self, a, b, **k):
+        self.m.line(self._p(a), self._p(b), **k)
+
+    def cut(self, *points):
+        self.m.cut(*[self._p(p) for p in points])
+
+    def thing(self, x, y, type, **k):
+        self.m.thing(x + self.dx, y + self.dy, type, **k)
+
+    def __getattr__(self, name):
+        return getattr(self.m, name)
+
+
+def moved(m, dx, dy):
+    """m itself where nothing moves (MAP01, the title: their bytes as they always were), else Moved."""
+    return Moved(m, dx, dy) if dx or dy else m
+
+
+def cell(m, dx=0, dy=0, frame=101):
+    """The cell, (dx, dy) off its place in MAP01, its frame's line id `frame` (the loop lab builds it three times)."""
+    m = moved(m, dx, dy)
     m.sector(CELL, ceil=128, light=170, wall="AJBRICK")
-    ajarmap.recess(m, (96, -1244), (160, -1244), (0, 1), 0, 101, 201)     # frame, empty
+    ajarmap.recess(m, (96, -1244), (160, -1244), (0, 1), 0, frame, 201)     # frame, empty
 
 
 cell(m)
-
-# --- the hall (RED's far side), the pit, the ledge (YELLOW's far side) -----
-# Rooms are cut into grids so that a carpet runner under a row of ceiling
-# lights can lead from each door to where it matters.
-ajarmap.room(m, [0, 352, 416, 768], [0, 288, 352, 640],                  # RED to the pit, frame to RED
-             lambda i, j: j == 1 or (i == 1 and j == 0), ceil=TALL - 16, light=190, **HALL_LOOK)
-if PIT:
-    # lit and tinted as the hall, so its end walls match the hall's above floor level
-    m.sector(rect(768, 0, 1024, 640), floor=-192, ceil=TALL, light=190, ftex=f"AJPG{PIT}", wall=f"AJPE{PIT}",
-             color=WARM, raw=dict(lightfloor=PIT_LOOK[0], lightfloorabsolute=True))
-    for x, y, r, g, b, size in PIT_LOOK[1]:
-        m.thing(x, y, 9800, height=20, args=(r, g, b, size))             # point light
-else:
-    m.sector(rect(768, 0, 1024, 640), floor=-192, ceil=TALL, light=176, ftex="AJPIT", wall="AJTRIM")
-ajarmap.room(m, [1024, 1280], [0, 288, 352, 640], lambda i, j: j == 1,
-             ceil=TALL - 16, light=200, **HALL_LOOK)
-recess((0, 288), (0, 352), (-1, 0), 0, far_id(RED), 101, far_colour=RED, color=WARM)
-recess((352, 0), (416, 0), (0, -1), 0, 102, 201)                          # hall frame, empty
-recess((864, 640), (928, 640), (0, 1), -192, 103, 201)                    # pit frame, starts with YELLOW
-if PIT:                                                                   # the end wall carries on above the frame
-    m.line((864, 640), (928, 640), upper=f"AJPE{PIT}", dontpegtop=True)
-recess((1280, 288), (1280, 352), (1, 0), 0, far_id(YELLOW), 101, far_colour=YELLOW, color=WARM)
-
-# --- the gallery above the hall (BLUE's far side): you can only drop off it --
-ajarmap.room(m, [0, 352, 416, 768], [640, 704, 768, 832],                # BLUE to the edge, and to the frame
-             lambda i, j: i == 1 or (i == 0 and j == 1), floor=160, ceil=TALL - 16, light=200,
-             **dict(HALL_LOOK, wall=f"AJHS{HALL}", side=f"AJHF{HALL}"))
-recess((352, 832), (416, 832), (0, 1), 160, far_id(BLUE), 101, far_colour=BLUE, color=WARM)
-recess((0, 704), (0, 768), (-1, 0), 160, 104, 201, color=WARM)            # gallery frame, empty
-
-# --- the vault (GREEN's far side): no frame, only the VIOLET door ----------
-ajarmap.room(m, [2000, 2320], [0, 128, 192, 320], lambda i, j: j == 1,
-             ceil=160, light=210, color=LEAF, wall="AJSAFE", rug=HALL_LOOK.get("rug", "AJRUG"))   # the hall's runner
-recess((2000, 128), (2000, 192), (-1, 0), 0, far_id(GREEN), 101, far_colour=GREEN, color=LEAF)
-
-# --- the way out (VIOLET's far side): the same room in every level ---------
-ajarmap.way_out(m, 3000, 0, VIOLET)
-
-# --- light niches in the hall's south wall, either side of the frame --------
-for x in (128, 576):
-    m.sector(rect(x, -32, x + 64, 0), floor=32, ceil=112, light=255, wall="AJTRIM",
-             ftex="AJTRIMF", ctex="AJTRIMF")
-    m.thing(x + 32, -16, 35)                                              # candelabra
-    # the hall's wall carries on above and below the niche
-    m.line((x, 0), (x + 64, 0), upper=f"AJHW{HALL}", lower=f"AJHW{HALL}", dontpegtop=True, dontpegbottom=True)
-
-# --- pictures of the doors, in the order you will need them ----------------
-for a, b, c in (((256, 0), (320, 0), GREEN), ((448, 0), (512, 0), VIOLET)):  # hall, either side of the frame
-    ajarmap.picture(m, a, b, c, TALL - 16)
-    m.line(a, b, mid=f"AJHP{HALL}{c}", exact=True)
-for a, b, c in (((192, 832), (256, 832), YELLOW), ((512, 832), (576, 832), GREEN)):   # gallery
-    ajarmap.picture(m, a, b, c, TALL - 16 - 160)
-    m.line(a, b, mid=f"AJHT{HALL}{c}", exact=True)
-
-# --- things ----------------------------------------------------------------
-m.thing(START["x"], START["y"], 1, angle=START["angle"])                  # player start
-ajarmap.door(m, RED, RED_LEANS["x"], RED_LEANS["y"], angle=RED_LEANS["angle"])   # leaning in the cell
-ajarmap.door(m, YELLOW, 896, 600, frame=103)                              # hanging in the pit
-ajarmap.door(m, BLUE, 1266, 128, angle=180)                               # leaning on the ledge
-ajarmap.door(m, GREEN, 754, 700, angle=180)                               # leaning on the gallery
-ajarmap.door(m, VIOLET, 2306, 160, angle=180)                             # leaning in the vault
 
 # Doom thing numbers. Nothing here is on a line the player has to walk
 # (blocking lights stand in corners and beside recesses, never in front).
@@ -132,48 +100,125 @@ TORCH_R, TORCH_G, TORCH_B = 46, 45, 55                                   # tall,
 POOL, MESS, DEAD_IMP, DEAD_ZOMBIE = 24, 10, 20, 18
 
 
-def things(kind, *spots, angle=0):
-    for x, y in spots:
-        m.thing(x, y, kind, angle=angle)
+def borrowed(m, dx=0, dy=0, whole=True):
+    """MAP01 from its hall on, (dx, dy) off its place: the hall, the pit, the ledge, the gallery, the vault and the way
+    out, the player start, the doors and the company (the cell is cell()'s). `whole` False (the loop lab,
+    tools/map_loop.py): without the vault, the way out, the player start, RED and VIOLET; the rest, the cell's two
+    candles among it, as MAP01 has it."""
+    m = moved(m, dx, dy)
+
+    def recess(*a, **k):
+        return ajarmap.recess(m, *a, **k)
+
+    def things(kind, *spots, angle=0):
+        for x, y in spots:
+            m.thing(x, y, kind, angle=angle)
+
+    # --- the hall (RED's far side), the pit, the ledge (YELLOW's far side) -----
+    # Rooms are cut into grids so that a carpet runner under a row of ceiling
+    # lights can lead from each door to where it matters.
+    ajarmap.room(m, [0, 352, 416, 768], [0, 288, 352, 640],                  # RED to the pit, frame to RED
+                 lambda i, j: j == 1 or (i == 1 and j == 0), ceil=TALL - 16, light=190, **HALL_LOOK)
+    if PIT:
+        # lit and tinted as the hall, so its end walls match the hall's above floor level
+        m.sector(rect(768, 0, 1024, 640), floor=-192, ceil=TALL, light=190, ftex=f"AJPG{PIT}", wall=f"AJPE{PIT}",
+                 color=WARM, raw=dict(lightfloor=PIT_LOOK[0], lightfloorabsolute=True))
+        for x, y, r, g, b, size in PIT_LOOK[1]:
+            m.thing(x, y, 9800, height=20, args=(r, g, b, size))             # point light
+    else:
+        m.sector(rect(768, 0, 1024, 640), floor=-192, ceil=TALL, light=176, ftex="AJPIT", wall="AJTRIM")
+    ajarmap.room(m, [1024, 1280], [0, 288, 352, 640], lambda i, j: j == 1,
+                 ceil=TALL - 16, light=200, **HALL_LOOK)
+    recess((0, 288), (0, 352), (-1, 0), 0, far_id(RED), 101, far_colour=RED, color=WARM)
+    recess((352, 0), (416, 0), (0, -1), 0, 102, 201)                          # hall frame, empty
+    recess((864, 640), (928, 640), (0, 1), -192, 103, 201)                    # pit frame, starts with YELLOW
+    if PIT:                                                                   # the end wall carries on above the frame
+        m.line((864, 640), (928, 640), upper=f"AJPE{PIT}", dontpegtop=True)
+    recess((1280, 288), (1280, 352), (1, 0), 0, far_id(YELLOW), 101, far_colour=YELLOW, color=WARM)
+
+    # --- the gallery above the hall (BLUE's far side): you can only drop off it --
+    ajarmap.room(m, [0, 352, 416, 768], [640, 704, 768, 832],                # BLUE to the edge, and to the frame
+                 lambda i, j: i == 1 or (i == 0 and j == 1), floor=160, ceil=TALL - 16, light=200,
+                 **dict(HALL_LOOK, wall=f"AJHS{HALL}", side=f"AJHF{HALL}"))
+    recess((352, 832), (416, 832), (0, 1), 160, far_id(BLUE), 101, far_colour=BLUE, color=WARM)
+    recess((0, 704), (0, 768), (-1, 0), 160, 104, 201, color=WARM)            # gallery frame, empty
+
+    if whole:
+        # --- the vault (GREEN's far side): no frame, only the VIOLET door ------
+        ajarmap.room(m, [2000, 2320], [0, 128, 192, 320], lambda i, j: j == 1,
+                     ceil=160, light=210, color=LEAF, wall="AJSAFE", rug=HALL_LOOK.get("rug", "AJRUG"))   # the hall's runner
+        recess((2000, 128), (2000, 192), (-1, 0), 0, far_id(GREEN), 101, far_colour=GREEN, color=LEAF)
+
+        # --- the way out (VIOLET's far side): the same room in every level -----
+        ajarmap.way_out(m, 3000, 0, VIOLET)
+
+    # --- light niches in the hall's south wall, either side of the frame --------
+    for x in (128, 576):
+        m.sector(rect(x, -32, x + 64, 0), floor=32, ceil=112, light=255, wall="AJTRIM",
+                 ftex="AJTRIMF", ctex="AJTRIMF")
+        m.thing(x + 32, -16, 35)                                              # candelabra
+        # the hall's wall carries on above and below the niche
+        m.line((x, 0), (x + 64, 0), upper=f"AJHW{HALL}", lower=f"AJHW{HALL}", dontpegtop=True, dontpegbottom=True)
+
+    # --- pictures of the doors, in the order you will need them ----------------
+    for a, b, c in (((256, 0), (320, 0), GREEN), ((448, 0), (512, 0), VIOLET)):  # hall, either side of the frame
+        ajarmap.picture(m, a, b, c, TALL - 16)
+        m.line(a, b, mid=f"AJHP{HALL}{c}", exact=True)
+    for a, b, c in (((192, 832), (256, 832), YELLOW), ((512, 832), (576, 832), GREEN)):   # gallery
+        ajarmap.picture(m, a, b, c, TALL - 16 - 160)
+        m.line(a, b, mid=f"AJHT{HALL}{c}", exact=True)
+
+    # --- things ----------------------------------------------------------------
+    if whole:
+        m.thing(START["x"], START["y"], 1, angle=START["angle"])              # player start
+        ajarmap.door(m, RED, RED_LEANS["x"], RED_LEANS["y"], angle=RED_LEANS["angle"])   # leaning in the cell
+    ajarmap.door(m, YELLOW, 896, 600, frame=103)                              # hanging in the pit
+    ajarmap.door(m, BLUE, 1266, 128, angle=180)                               # leaning on the ledge
+    ajarmap.door(m, GREEN, 754, 700, angle=180)                               # leaning on the gallery
+    if whole:
+        ajarmap.door(m, VIOLET, 2306, 160, angle=180)                         # leaning in the vault
+
+    # the cell: nothing but two candles
+    things(CANDLE, *CANDLES)
+    # the hall: two zombies with their backs to a pair of barrels, red torches by
+    # the RED far side. No shotgun on this side of the pit: pistol only
+    things(ZOMBIE, (540, 470), (600, 170), angle=180)
+    things(BARREL, (690, 60), (724, 100))
+    things(TORCH_R, (24, 232), (24, 408))
+    things(STIM, (40, 40))
+    # the pit: a demon, and what it left of the last visitors
+    things(DEMON, (896, 180), angle=90)
+    things(POOL, (820, 90), (980, 300))
+    things(MESS, (960, 470))
+    things(DEAD_ZOMBIE, (830, 520))
+    things(DEAD_IMP, (990, 70))
+    things(CLIP, (800, 600))
+    # the ledge: an imp throwing across the pit, the shotgun, lamps by the YELLOW far side
+    things(IMP, (1160, 150), angle=180)
+    things(CANDELABRA, (1256, 232), (1256, 408))
+    things(LAMP, (1256, 24), (1256, 616))
+    things(SHOTGUN, (1190, 320))                                              # on the runner, where YELLOW lets you out
+    things(SHELLS, (1200, 560), (1150, 470))
+    things(STIM, (1100, 610))
+    # the gallery: an imp looking down into the hall, blue torches
+    things(IMP, (610, 740), angle=270)
+    things(TORCH_B, (304, 808), (464, 808))
+    things(BONUS, (100, 736), (140, 736), (180, 736), (220, 736))
+    things(STIM, (40, 808))
+    if whole:
+        # the vault: two imps flat against the wall you come in by, one each side of
+        # GREEN's far side. Nothing of them shows through the door; once you are in,
+        # they are behind you
+        m.thing(2024, 64, IMP, angle=90)
+        m.thing(2024, 256, IMP, angle=270)
+        things(TORCH_G, (2024, 24), (2024, 296), (2296, 24), (2296, 296))
+        things(MEDIKIT, (2270, 90))
+        things(SHELLS, (2270, 230))
+        # the way out: one last zombie
+        things(ZOMBIE, (3210, 208), angle=180)
 
 
-# the cell: nothing but two candles
-things(CANDLE, *CANDLES)
-# the hall: two zombies with their backs to a pair of barrels, red torches by
-# the RED far side. No shotgun on this side of the pit: pistol only
-things(ZOMBIE, (540, 470), (600, 170), angle=180)
-things(BARREL, (690, 60), (724, 100))
-things(TORCH_R, (24, 232), (24, 408))
-things(STIM, (40, 40))
-# the pit: a demon, and what it left of the last visitors
-things(DEMON, (896, 180), angle=90)
-things(POOL, (820, 90), (980, 300))
-things(MESS, (960, 470))
-things(DEAD_ZOMBIE, (830, 520))
-things(DEAD_IMP, (990, 70))
-things(CLIP, (800, 600))
-# the ledge: an imp throwing across the pit, the shotgun, lamps by the YELLOW far side
-things(IMP, (1160, 150), angle=180)
-things(CANDELABRA, (1256, 232), (1256, 408))
-things(LAMP, (1256, 24), (1256, 616))
-things(SHOTGUN, (1190, 320))                                              # on the runner, where YELLOW lets you out
-things(SHELLS, (1200, 560), (1150, 470))
-things(STIM, (1100, 610))
-# the gallery: an imp looking down into the hall, blue torches
-things(IMP, (610, 740), angle=270)
-things(TORCH_B, (304, 808), (464, 808))
-things(BONUS, (100, 736), (140, 736), (180, 736), (220, 736))
-things(STIM, (40, 808))
-# the vault: two imps flat against the wall you come in by, one each side of
-# GREEN's far side. Nothing of them shows through the door; once you are in,
-# they are behind you
-m.thing(2024, 64, IMP, angle=90)
-m.thing(2024, 256, IMP, angle=270)
-things(TORCH_G, (2024, 24), (2024, 296), (2296, 24), (2296, 296))
-things(MEDIKIT, (2270, 90))
-things(SHELLS, (2270, 230))
-# the way out: one last zombie
-things(ZOMBIE, (3210, 208), angle=180)
+borrowed(m)
 
 # The same level as a graph, for tools/solve.py. Keep in step with the above.
 PUZZLE = dict(
