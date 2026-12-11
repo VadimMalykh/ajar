@@ -48,9 +48,18 @@ The ways: one ground with the street, a door carried everywhere both ways (64 wi
 auditorium, the stair and the box, the back exit), the market's hall, the arcade, the lane and the dock's gate. Nothing
 of it gives a way into the safe deposit, the site, the call office, the night room or the light well.
 
+Stage 2 (PLAN.md, "MAP29: the third version, stage 2"): the cold store inside, the second stray place (cold_store());
+the screen's film (FILM_TEX, a camera on NOW's square: map29town.zs), TOMORROW's bill and board; the ports one-sided
+and blind (PORT_IDS, the glare GLARE); the projector, the canopy lit by night, the lane, the viaduct's piers, the
+stalls' kinds; THE DAY: a company in each new place (AUDIENCE, MANCUBI, MARKET_IMPS, GATE_KNIGHTS, LANE_PINCH, CACOS:
+the turn's ambushers, each with its place in args[4], Map29Town.CompanyHere) and the supplies (the first-aid post's
+shutter AID_TAG, the fire point FIRE: both opened by day).
+
 Ids taken (2960..2979): sector tags CANOPY_TAG 2960, ARCH_TAG 2961 (3D floors), MARKET_TAG 2962, ARCADE_TAG 2963 (lit
-by day: map29town.zs), EXIT_TAG 2964, COLD_DOOR_TAG 2965, PARAPET_TAG 2967 (a 3D floor); thing ids SIGNAL_TID 2970, CLOCK_TID 2971. No line ids.
-DoomEdNums 20580 Map29TownClock, 20581 Map29Signal (src/zscript/map29town.zs).
+by day: map29town.zs), EXIT_TAG 2964, COLD_DOOR_TAG 2965, RAIL_TAG 2966, PARAPET_TAG 2967, LENS_TAG 2968 (3D floors),
+AID_TAG 2969; thing ids SIGNAL_TID 2970, CLOCK_TID 2971; line ids PORT_IDS 2972..2974, GLARE_ID 2975, FIRE_GLASS 2976
+(and the cold store's stray place, 271). DoomEdNums 20580 Map29TownClock, 20581 Map29Signal, 20582 Map29CageLamp,
+20583 Map29Spool (src/zscript/map29town.zs).
 """
 from udmf import rect
 
@@ -127,8 +136,9 @@ LEAVES = [(-3680, -3616), (-3488, -3424), (-3424, -3360), (-3232, -3168)]   # th
 # stage 2: three kinds of stall (STALL_KINDS): sheeted for the night, bare boards with empty crates under, and one
 # with its scales and a stack of baskets (bodies on its boards)
 STALLS = [(2624, -3648, 2728, -3584), (2728, -3648, 2832, -3584),           # south island (west of the cold store)
-          (2624, -3488, 2728, -3360), (2728, -3488, 2832, -3360), (2928, -3488, 3024, -3360), (3024, -3488, 3120, -3360),
-          (2624, -3264, 2728, -3200), (2728, -3264, 2832, -3200), (2928, -3264, 3024, -3200), (3024, -3264, 3120, -3200)]
+          (2624, -3488, 2728, -3360), (2728, -3488, 2832, -3360), (2928, -3488, 3024, -3360), (3024, -3488, 3104, -3360),
+          (2624, -3264, 2728, -3200), (2728, -3264, 2832, -3200), (2928, -3264, 3024, -3200), (3024, -3264, 3104, -3200)]   # (stage 2: the east
+# ones 16 shorter: the aisle by the clock 112 wide, for the mancubi)
 STALL_KINDS = ["sheet", "bare", "sheet", "bare", "sheet", "scales", "bare", "sheet", "bare", "sheet"]
 # the viaduct's piers (stage 2): either side of the arch, on the pavements, to the parapet's top
 PIERS = [(2104, -3840, 2128, -3824), (2320, -3840, 2344, -3824)]
@@ -194,6 +204,38 @@ CIN = {p: f"AJY{p}{LOOK}" for p in ("G", "F", "B", "W", "SP", "SS", "SB", "SF", 
 CANOPY_LIGHT = (232, 192)               # stage 2: under the canopy by night (its lamps lit) and by day (out)
 LIGHT = dict(aud=120, foyer=168, box=184, passage=144, market=120, arcade=120, cold=120, vault=72, lane_gate=124)
 DAY = dict(market=208, arcade=200)
+
+# THE DAY (stage 2, last step): a company in each new place, of the turn (cause TURN, ajarmap.ambush), each when he is
+# there (args[4], map29town.zs Map29Town.CompanyHere). (kind, (x, y), angle)
+SEATED, KNIGHTS, LANE, VIADUCT_COMES, MARKET_COMES = 1, 2, 3, 4, 5       # (Map29Town's SEATED .. MARKET)
+# the picture house: the audience, in the rows (each in the 64 before its seat), watching the screen (west): six shotgun
+# guys, four imps, the revenant in the front row. Put there unseen, not woken: Doom's own rules wake them (a shot heard;
+# he in front of them); the ports are blind, so they never see the box
+AUDIENCE = [(3001, (1312, -3472)), (66, (1312, -3408)), (9, (1312, -3280)), (3001, (1312, -3216)),       # row 1 (the front)
+            (9, (1408, -3472)), (9, (1408, -3408)), (3001, (1408, -3280)), (9, (1408, -3216)),           # row 2
+            (9, (1504, -3472)), (3001, (1504, -3408)), (9, (1504, -3280))]                               # row 3
+# the market: two mancubi either side of the clock, six imps among the stalls (he in the hall); two hell knights in by
+# the gateways behind him when he is 300 into the hall
+MANCUBI = [(67, (3160, -3536), 180), (67, (3160, -3312), 180)]
+MARKET_IMPS = [(3001, (2680, -3536), 0), (3001, (2880, -3536), 0), (3001, (2680, -3312), 0), (3001, (2880, -3312), 0),
+               (3001, (3060, -3312), 180), (3001, (2780, -3152), 270)]
+GATE_KNIGHTS = [(69, (2464, -3552), 0), (69, (2464, -3296), 0)]
+# the back lane's pinch: he in the middle of its long stretch (LANE_MIDDLE); two spectres from the north, two demons
+# from the south, about 500 off each way
+LANE_MIDDLE = (1432, -2100, 1560, -1700)
+LANE_PINCH = [(58, (1496, -1400), 270), (58, (1496, -1320), 270), (3002, (1496, -2400), 90), (3002, (1496, -2480), 90)]   # (one
+# behind the other: side by side in 128 one of them found no room)
+# the viaduct: two cacodemons over the parapet from the line, he in the street south of the canopy (VIADUCT_REACH)
+VIADUCT_REACH = (2048, -3840, 2400, -3472)
+CACOS = [(3005, (2176, -3968), 90), (3005, (2272, -3968), 90)]
+# THE DAY's supplies, only where a town has them: the market's first-aid post (medikits behind its shutter, which goes
+# up by day: AID_TAG) and the picture house's fire point in the foyer (FIRE: a red cabinet, a bucket and an axe behind
+# its glass, a berserk pack in it; the glass, line FIRE_GLASS, broken by day). Nothing lies loose by night.
+AID_TAG = 2969
+AID_KITS = [2544, 2576]                  # x, on the niche's sill, just behind the shutter
+FIRE = (1976, -3568, 2024, -3540)        # the cabinet on the foyer's south wall: its inside, 40 over the floor, 72 high
+FIRE_GLASS = 2976
+FIRE_KIT = 2023
 
 ALIGNED = {BACKS, BACKS_PLAIN, ARC_WIN, ARC_DOOR, ARC_PIER, PH_FRONT, MKT_WALL, COLD_OUT, VIA_FACE, VIA_VAULT}
 
@@ -408,6 +450,8 @@ def build(M):
     feats = [((x - 16, y - 16, x + 16, y + 16), dict(ctex=CIN["FL"], light=LIGHT["foyer"] + 16)) for x, y in lamps_in]
     feats += [((x - 48, y - 48, x + 48, y + 48), dict(light=LIGHT["foyer"] + 8)) for x, y in lamps_in]
     feats += [(box, dict(floor=f, ceil=STAIR_CEIL, side=CIN["CS"], ftex=CIN["RG"])) for box, f in steps]
+    feats.append((FIRE, dict(floor=FOYER_FLOOR + 40, ceil=FOYER_FLOOR + 112, side="AJ29FT", ftex="AJ29FU", ctex="AJ29FU",
+                             light=LIGHT["foyer"] + 8)))         # the fire point (stage 2)
     feats += [(PAY_BOX, dict(floor=FOYER_CEIL, side=CIN["F"], ftex="AJTRIMF")),
               (ENTRY_STEP, dict(floor=28, side=CIN["SP"]))]
     ajarmap.shaped(m, FOYER, feats, floor=FOYER_FLOOR, ceil=FOYER_CEIL, light=LIGHT["foyer"], wall=CIN["F"],
@@ -418,6 +462,13 @@ def build(M):
     M.cut_line((sx2, sy1), (sx2, sy1 + 64), lower=BILL, exact="lower", **rail)   # the bill on the landing's face (stage 2;
     M.cut_line((sx2, sy1 + 64), (sx2, sy2), **rail)                            # two lines: the foyer cuts it)
     M.cut_line((sx1, sy1), (sx2, sy1), **rail)
+    # the fire point: its glass front (by day broken: Map29Town), its red sides, its back with the bucket and the axe
+    f1, f2, f3, f4 = FIRE
+    m.line((f1, f4), (f3, f4), mid="AJ29FG", blocking=True, id=FIRE_GLASS, exact=True)
+    for x in (f1, f3):
+        m.line((x, f2), (x, f4), mid="AJ29FS", blocking=True, exact=True)
+    m.line((f1, f2), (f3, f2), mid="AJ29FB", exact=True)
+    m.thing((f1 + f3) // 2, f2 + 12, FIRE_KIT)
     # the foyer's walls: two bills and the notice board
     fx1, fy1, fx2, fy2 = FOYER
     run((fx1, fy1), (fx2, fy1), CIN["F"], bays=((1856, CIN["PB"]), (1920, CIN["PD"])))
@@ -530,15 +581,30 @@ def build(M):
     n1, n2 = AID_NICHE
     nook = dict(floor=HALL_FLOOR + 40, light=LIGHT["market"] - 16, ftex="AJTRIMF", ctex="AJTRIMF")
     m.sector(rect(n1, hy2, n2, hy2 + 4), ceil=HALL_FLOOR + 120, wall="AJTRIM", **nook)
-    m.sector(rect(n1, hy2 + 4, n2, hy2 + 12), ceil=HALL_FLOOR + 40, wall="AJ22FS", **nook)
+    m.sector(rect(n1, hy2 + 4, n2, hy2 + 12), ceil=HALL_FLOOR + 40, wall="AJ22FS", id=AID_TAG, **nook)    # (up by day)
     m.sector(rect(n1, hy2 + 12, n2, hy2 + 32), ceil=HALL_FLOOR + 120, wall="AJTRIM", **nook)
     for x in (n1, n2):
         m.line((x, hy2 + 4), (x, hy2 + 12), mid="AJTRIM")
     m.line((n1, hy2), (n2, hy2), upper=MKT_AID, lower=MKT_WALL, dontpegtop=True, dontpegbottom=True)
     m.line((n1, hy2 + 4), (n2, hy2 + 4), upper="AJ22FS", dontpegtop=True)
+    for x in AID_KITS:
+        m.thing(x, hy2 + 14, 2012)
     # the clock on the east wall
     m.thing(CLOCK_AT["x"], CLOCK_AT["y"], TOWN_CLOCK_T, angle=CLOCK_AT["angle"], height=CLOCK_AT["height"],
             id=CLOCK_TID, args=(1, CLOCK_AT["size"]))
+
+    # THE DAY: the companies (after every other ambusher of the level: none laid before is thinned otherwise)
+    turn = M.TURN
+    for kind, p in AUDIENCE:
+        ajarmap.ambush(m, turn, kind, p, angle=180, arg=SEATED)
+    for kind, p, a in MANCUBI + MARKET_IMPS:
+        ajarmap.ambush(m, turn, kind, p, angle=a, arg=MARKET_COMES)
+    for kind, p, a in GATE_KNIGHTS:
+        ajarmap.ambush(m, turn, kind, p, angle=a, arg=KNIGHTS)
+    for kind, p, a in LANE_PINCH:
+        ajarmap.ambush(m, turn, kind, p, angle=a, arg=LANE)
+    for kind, p, a in CACOS:
+        ajarmap.ambush(m, turn, kind, p, angle=a, arg=VIADUCT_COMES)
 
     return [f"MAP29 the third version, stage 1 (the ground): {len(m.sectors) - first} sectors more (the street's south "
             f"half to the viaduct, the picture house, the market, the arcade, the back lane), "

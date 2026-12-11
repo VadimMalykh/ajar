@@ -165,6 +165,23 @@ class Map29Town : EventHandler
 	const CANOPY_NIGHT = 232;              // (map_secondfix_town.CANOPY_LIGHT)
 	const CANOPY_DAY = 192;
 	const FILM = "AJ29FM";
+	// the day's companies in the new places (map_secondfix_town.COMPANIES): AjarAmbush things of the turn (cause 69) whose
+	// args[4] names the place; each comes when the turn's company is due and he is there (ajar.zs AmbushTick asks
+	// CompanyHere). SEATED: the audience, put in its seats while he does not see them, no flash, not woken: they watch
+	// the screen (west) until Doom's own rules wake them (a shot heard, he in front of them)
+	const SEATED = 1;
+	const KNIGHTS = 2;                     // the market's two hell knights: he 300 into the hall (behind him, the gateways)
+	const LANE = 3;                        // the back lane's pinch: he in the middle of its long stretch
+	const VIADUCT = 4;                     // the cacodemons over the parapet: he in the street south of the canopy
+	const MARKET = 5;                      // the market's mancubi and imps: he in the hall
+	const HALL_X1 = 2416; const HALL_Y1 = -3744; const HALL_X2 = 3216; const HALL_Y2 = -3104;    // (map_secondfix_town.HALL)
+	const KNIGHTS_IN = 300;
+	const LANE_X1 = 1432; const LANE_Y1 = -2100; const LANE_X2 = 1560; const LANE_Y2 = -1700;  // (LANE_MIDDLE)
+	const STREET_X1 = 2048; const STREET_Y1 = -3840; const STREET_X2 = 2400; const STREET_Y2 = -3472;  // (VIADUCT_REACH)
+	// the supplies by day: the market's first-aid post's shutter goes up (tag AID_TAG), the fire point's glass in the foyer
+	// is broken (line FIRE_GLASS: no longer blocking, its picture the broken pane)
+	const AID_TAG = 2969;
+	const FIRE_GLASS = 2976;
 
 	Array<int> glazed, nightLight, dayLight;
 	Array<Map29TownClock> clocks;
@@ -176,6 +193,7 @@ class Map29Town : EventHandler
 	int canopy;                            // the canopy's control sector (its 3D floor's), -1 none
 	Line canopyLine;
 	bool canopyOut;
+	bool suppliesOut;                      // the first-aid post open, the fire point's glass broken (by day)
 
 	static Map29Town Get() { return Map29Town(EventHandler.Find("Map29Town")); }
 
@@ -193,6 +211,39 @@ class Map29Town : EventHandler
 		signal = Map29Signal(si.Next());
 		was = -1;
 	}
+	static bool Within(Actor mo, double x1, double y1, double x2, double y2)
+	{
+		return mo.pos.x >= x1 && mo.pos.x <= x2 && mo.pos.y >= y1 && mo.pos.y <= y2;
+	}
+	// a turn's ambusher (cause 69) may come now: args[4] names its place (0: door 4's company, as ever)
+	static bool CompanyHere(Actor a, Actor mo)
+	{
+		switch (a.args[4])
+		{
+		case SEATED: return !a.CheckSight(mo);
+		case KNIGHTS: return Within(mo, HALL_X1 + KNIGHTS_IN, HALL_Y1, HALL_X2, HALL_Y2);
+		case LANE: return Within(mo, LANE_X1, LANE_Y1, LANE_X2, LANE_Y2);
+		case VIADUCT: return Within(mo, STREET_X1, STREET_Y1, STREET_X2, STREET_Y2);
+		case MARKET: return Within(mo, HALL_X1, HALL_Y1, HALL_X2, HALL_Y2);
+		}
+		return true;
+	}
+	// by day: the first-aid post open, the fire point's glass broken
+	void Supplies()
+	{
+		level.ExecuteSpecial(11 /* Door_Open */, null, null, false, AID_TAG, 16);
+		let it = level.CreateLineIdIterator(FIRE_GLASS);
+		int i;
+		while ((i = it.Next()) >= 0)
+		{
+			Line l = level.lines[i];
+			l.flags &= ~(Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING);
+			for (int k = 0; k < 2; k++)
+				if (l.sidedef[k]) l.sidedef[k].SetTexture(Side.mid, TexMan.CheckForTexture("AJ29FH", TexMan.Type_Any));
+		}
+		suppliesOut = true;
+	}
+
 	// the screen's camera on NOW's square, and the first wave standing there to be seen; the projector's whirr
 	void MakeFilm()
 	{
@@ -214,12 +265,14 @@ class Map29Town : EventHandler
 	}
 	void FindCanopy()
 	{
+		// (the 3D floor's line loses its special at load: the control sector is found from a sector under the canopy)
 		canopy = -1;
-		for (int i = 0; i < level.lines.Size(); i++)
-		{
-			Line l = level.lines[i];
-			if (l.special == 160 && l.args[0] == CANOPY_TAG) { canopyLine = l; canopy = l.frontsector.Index(); }
-		}
+		let it = level.CreateSectorTagIterator(CANOPY_TAG);
+		int i = it.Next();
+		if (i < 0 || level.sectors[i].Get3DFloorCount() < 1) return;
+		F3DFloor ff = level.sectors[i].Get3DFloor(0);
+		canopy = ff.model.Index();
+		canopyLine = ff.master;
 	}
 	void CanopyTick(double f)
 	{
@@ -264,5 +317,6 @@ class Map29Town : EventHandler
 		int step = m.clocks.Size() && m.clocks[0] ? m.clocks[0].step : 0;
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i] && clocks[i].step != step) clocks[i].Show(step);
 		if (signal && f >= SIGNAL_OUT) signal.PutOut();
+		if (f >= SIGNAL_OUT && !suppliesOut) Supplies();
 	}
 }

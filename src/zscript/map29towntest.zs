@@ -17,6 +17,12 @@
 //   46  the ports one way: from the box a monster in the auditorium is seen (a trace from the eye reaches it) and hit
 //       by a hitscan; from the auditorium neither the monster nor a look-out on the seats has him in sight; a port's
 //       odd face shows the glare (its portal to the glare's chamber)
+//   48  the day's companies and supplies: by night the town's ambushers wait (he stands in the hall, the lane's middle,
+//       the street south of the canopy and nothing comes), the first-aid post shut with its two medikits, the fire
+//       point's glass whole with its berserk pack; the turn: the audience in its seats at once (he is far off), not
+//       woken (no target, facing the screen); the rest each when he is there: the mancubi and imps in the hall, the
+//       knights only once he is 300 in, the lane's pinch in its middle, the cacodemons south of the canopy; by day the
+//       shutter up and the glass broken
 //   47  the screen: the camera on NOW's square, its texture on the screen's line, the projector's whirr; the first
 //       wave's figures standing before door 4 in the camera's view before the turn; at the turn each figure gone as
 //       its monster comes, the turn's count of monsters as before
@@ -142,6 +148,7 @@ class Map29TownTest : EventHandler
 		else if (mode == 44 || mode == 45) Places44(mo, mode == 45);
 		else if (mode == 46) Ports46(mo);
 		else if (mode == 47) Screen47(mo);
+		else if (mode == 48) Day48(mo);
 	}
 
 	// =================================================================================================================
@@ -155,7 +162,7 @@ class Map29TownTest : EventHandler
 			int n = Monsters(2048, -4096, 2400, -2944) + Monsters(1104, -3584, 2048, -3104) + Monsters(2400, -3760, 3232, -3088)
 				+ Monsters(1560, -1600, 2048, -1472) + Monsters(1432, -2976, 1560, -800) + Monsters(976, -3104, 1560, -2976)
 				+ Monsters(976, -3600, 1104, -3104);
-			Check("townAtPeace", n == 0, String.Format("%d monsters (or ambushers) in the new places", n));
+			Check("townAtPeace", n == 0, String.Format("%d monsters (or ambushers but the turn's) in the new places", n));     // (the day's companies wait there since stage 2: mode 48)
 			Next();
 		}
 		Stand(mo);
@@ -256,7 +263,7 @@ class Map29TownTest : EventHandler
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(it.Next()))
-			if ((a.bIsMonster || a is "AjarAmbush") && a.health > 0 && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
+			if ((a.bIsMonster || (a is "AjarAmbush" && a.args[0] != 69)) && a.health > 0 && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
 		return n;
 	}
 
@@ -535,6 +542,114 @@ class Map29TownTest : EventHandler
 	}
 
 	// =================================================================================================================
+	// 48: the day's companies and supplies (stage 2)
+	// =================================================================================================================
+	int held[6];
+	void CountHeld()
+	{
+		for (int k = 0; k < 6; k++) held[k] = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[4] >= 1 && a.args[4] <= 5) held[a.args[4]]++;
+	}
+	string WaitingS() { return String.Format("waiting: seated %d, knights %d, lane %d, viaduct %d, market %d", held[1], held[2], held[3], held[4], held[5]); }
+	int Living(double x1, double y1, double x2, double y2, bool idle = false)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (a.bIsMonster && a.health > 0 && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2
+				&& (!idle || (!a.target && abs(Actor.DeltaAngle(a.angle, 180)) < 1 && a.InStateSequence(a.CurState, a.SpawnState))))
+				n++;
+		return n;
+	}
+	double Shutter() { return CeilAt((2560, -3096)) - FloorAt((2560, -3096)); }
+	Line Glass() { let it = level.CreateLineIdIterator(2976); int i = it.Next(); if (i < 0) return null; return level.lines[i]; }
+	int night[6];
+	void Day48(Actor mo)
+	{
+		let m = M();
+		if (S())
+		{
+			h.keepAmbushers = true;
+			mo.player.cheats |= CF_GODMODE;
+			CountHeld();
+			for (int k = 0; k < 6; k++) night[k] = held[k];
+			Check("companiesWaitAtNight", held[1] == 11 && held[2] == 2 && held[3] == 4 && held[4] == 2 && held[5] == 8, WaitingS());
+			Check("nobodyInTheNewPlacesAtNight", Living(976, -4096, 3232, -800) == 0, String.Format("%d", Living(976, -4096, 3232, -800)));
+			let t = Map29Town.Get();
+			Check("canopyLitAtNight", t && t.canopy >= 0 && !t.canopyOut && level.sectors[t.canopy].lightlevel == Map29Town.CANOPY_NIGHT, t ? String.Format("canopy %d, light %d", t.canopy, t.canopy >= 0 ? level.sectors[t.canopy].lightlevel : -1) : "");
+			Check("firstAidShutAtNight", Shutter() < 1 && Count("Medikit", 2528, -3104, 2592, -3072) == 2, String.Format("shutter %.0f, %d medikits", Shutter(), Count("Medikit", 2528, -3104, 2592, -3072)));
+			Line g = Glass();
+			Check("firePointGlassWholeAtNight", g && (g.flags & Line.ML_BLOCKING) && TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) ~== "AJ29FG" && Count("Berserk", 1976, -3568, 2024, -3540) == 1,
+				g ? TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) : "no glass");
+			Pose(mo, 2900, -3400, 0);
+			Next();
+		}
+		if (S() && Age() >= 35) { Pose(mo, 1496, -1900, 90); Next(); }
+		if (S() && Age() >= 35) { Pose(mo, 2224, -3600, 270); Next(); }
+		if (S() && Age() >= 35)
+		{
+			CountHeld();
+			bool same = true;
+			for (int k = 1; k < 6; k++) if (held[k] != night[k]) same = false;
+			Check("notBeforeTheTurn", same && Living(976, -4096, 3232, -800) == 0, WaitingS());
+			Pose(mo, 2288, -150, 90);
+			m.MorningNow(PlayerPawn(mo));
+			Next();
+		}
+		// the turn: the audience in its seats at once, nothing else of the town's
+		if (S() && m.turnAt >= 0 && level.maptime > m.turnAt + Map29.COMPANY + 70)
+		{
+			CountHeld();
+			int seated = Living(1136, -3568, 1648, -3120, true);
+			Check("audienceSeatedAtTheTurn", held[1] == 0 && seated == 11 && held[2] == 2 && held[3] == 4 && held[4] == 2 && held[5] == 8,
+				WaitingS() .. String.Format("; %d in the seats, idle, facing the screen", seated));
+			Line g = Glass();
+			let t = Map29Town.Get();
+			Check("canopyOutByDay", t && t.canopy >= 0 && t.canopyOut && level.sectors[t.canopy].lightlevel == Map29Town.CANOPY_DAY, t ? String.Format("canopy %d", t.canopy) : "");
+			Check("suppliesByDay", Shutter() > 60 && g && !(g.flags & Line.ML_BLOCKING) && TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) ~== "AJ29FH" && Count("Medikit", 2528, -3104, 2592, -3072) == 2,
+				String.Format("shutter %.0f", Shutter()) .. (g ? "; glass " .. TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) : ""));
+			Pose(mo, 1600, -3344, 180, 4);           // (the cfg's first picture: the audience from behind the back row)
+			Next();
+		}
+		if (S() && Age() >= 100) { Pose(mo, 2600, -3420, 0); Next(); }
+		if (S() && Age() >= 60)
+		{
+			CountHeld();
+			Check("marketComesInTheHall", held[5] == 0 && held[2] == 2 && Living(2416, -3744, 3216, -3104) >= 8, WaitingS() .. String.Format("; %d in the hall", Living(2416, -3744, 3216, -3104)));
+			Pose(mo, 2900, -3420, 0);
+			Next();
+		}
+		if (S() && Age() >= 60)
+		{
+			CountHeld();
+			Check("knightsBehindHim300In", held[2] == 0 && Count("HellKnight", 2416, -3744, 2800, -3104) >= 1, WaitingS());
+			Pose(mo, 1496, -1900, 90);
+			Next();
+		}
+		if (S() && Age() >= 60)
+		{
+			CountHeld();
+			string left = "";
+			let it = ThinkerIterator.Create("AjarAmbush");
+			AjarAmbush a;
+			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[4] == 3) left = left .. String.Format(" (%.0f, %.0f)", a.pos.x, a.pos.y);
+			Check("lanePinchInItsMiddle", held[3] == 0 && Count("Spectre", 1432, -2976, 1560, -800) + Count("Demon", 1432, -2976, 1560, -800) >= 3, WaitingS() .. left);
+			Pose(mo, 2224, -3600, 270);
+			Next();
+		}
+		if (S() && Age() >= 90)
+		{
+			CountHeld();
+			Check("cacodemonsOverTheParapet", held[4] == 0 && Count("Cacodemon", 2048, -4096, 2400, -3472) == 2, WaitingS());
+			Done("map29Town48");
+			Next();
+		}
+	}
+
+	// =================================================================================================================
 	// 42, 43: pictures, at night and by day
 	// =================================================================================================================
 	Array<double> vx, vy, va, vp;
@@ -587,6 +702,8 @@ class Map29TownTest : EventHandler
 		V(1496, -1620, 270);           // 43 ... the handcart, the bracket lamp far off
 		V(3072, -3296, 270, 12);       // 44 the market: the scales stall, a bare stall
 		V(2780, -3290, 270, 16);       // 45 ... bare stalls, the empty crates under them
+		V(2000, -3490, 270, 8);        // 46 the fire point in the foyer (by day its glass broken)
+		V(2560, -3170, 90, 4);         // 47 the market's first-aid post (by day its shutter up, the medikits)
 	}
 	void Pictures(Actor mo, bool day)
 	{

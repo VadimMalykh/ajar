@@ -1296,6 +1296,81 @@ def viaduct_pier():
     return im
 
 
+# --- the fire point (stage 2, the day's supplies): a red cabinet on the foyer's south wall, 48 wide; its inside 72 high
+FIRE_RED = (150, 28, 24)
+
+
+def fire_body(flat):
+    """The cabinet's red body (64 by 64, its top and base faces and, as a flat, its top and the inside's floor): enamel
+    with a darker seam and a brass screw head now and then."""
+    im = Img(64, 64, FIRE_RED)
+    im.noise(4, 3101 if flat else 3100)
+    if not flat:
+        im.rect(0, 0, 64, 2, shade(FIRE_RED, 1.25))
+        im.rect(0, 62, 64, 64, shade(FIRE_RED, 0.6))
+        for x in (6, 58):
+            im.rect(x, 30, x + 2, 32, (200, 170, 80))
+    else:
+        im.frame(0, 0, 64, 64, shade(FIRE_RED, 0.7), 2)
+    return im
+
+
+def fire_side():
+    """A side of the cabinet, 28 by 72: red sheet with a rolled edge front and back."""
+    im = Img(28, 72, shade(FIRE_RED, 0.85))
+    im.rect(0, 0, 3, 72, shade(FIRE_RED, 1.15))
+    im.rect(25, 0, 28, 72, shade(FIRE_RED, 0.6))
+    im.noise(4, 3102)
+    return im
+
+
+def fire_back():
+    """The cabinet's back seen through its glass, 48 by 72: the red back board, a fire axe on two brackets (a red head,
+    a pale haft), a red bucket on its hook with FIRE in white, and the white strip FIRE POINT at the top."""
+    im = Img(48, 72, shade(FIRE_RED, 0.75))
+    im.noise(4, 3103)
+    im.rect(0, 0, 48, 9, (232, 228, 216))
+    centred(im, "FIRE POINT", 2, (150, 28, 24), 1)
+    # the axe, haft up the left side, head at the top
+    haft = (196, 160, 104)
+    im.rect(10, 14, 13, 66, haft)
+    im.rect(13, 14, 14, 66, shade(haft, 0.7))
+    im.rect(6, 14, 18, 22, (200, 36, 30))                                       # its head
+    im.rect(4, 15, 7, 21, (210, 210, 214))                                      # its edge
+    im.rect(16, 16, 20, 20, (60, 60, 64))                                       # its pick
+    for y in (26, 56):
+        im.rect(8, y, 16, y + 2, (40, 40, 44))                                  # the brackets
+    # the bucket on its hook, right of the axe
+    im.rect(30, 30, 32, 36, (40, 40, 44))
+    for y in range(38, 62):
+        w = 8 + (y - 38) // 6
+        im.rect(32 - w + 4, y, 32 + w + 4, y + 1, (206, 34, 28) if y > 39 else (90, 20, 18))
+    im.rect(26, 38, 42, 40, shade((206, 34, 28), 0.6))                          # its rim
+    centred(im, "FIRE", 48, (236, 232, 224), 1, x0=24, w=24)
+    return im
+
+
+def fire_glass(broken):
+    """The glass front, 48 by 72, masked: a thin red frame, the pane clear but for two pale streaks of reflection; broken
+    (by day): the frame and jagged shards left in its corners."""
+    im = Img(48, 72, (0, 0, 0, 0))
+    im.frame(0, 0, 48, 72, shade(FIRE_RED, 1.1), 2)
+    glint = (210, 224, 230)
+    if not broken:
+        for k in range(18):
+            im.set(8 + k, 60 - 2 * k, glint)
+            im.set(9 + k, 60 - 2 * k, glint)
+        for k in range(10):
+            im.set(30 + k, 30 - 2 * k, glint)
+        centred(im, "BREAK GLASS", 64, (236, 232, 224), 1)
+    else:
+        shard = (180, 200, 206)
+        for (x0, y0, sx, sy, n) in ((2, 2, 1, 1, 12), (45, 2, -1, 1, 9), (2, 69, 1, -1, 7), (45, 69, -1, -1, 14)):
+            for k in range(n):
+                for j in range(n - k - (k % 3)):
+                    im.set(x0 + sx * j, y0 + sy * k, shard if (j + k) % 4 else (236, 244, 248))
+    return im
+
 def make(out):
     out["flats/AJ29GF.png"] = glass_roof().png()
     out["textures/AJ29LB.png"] = backs(True).png()
@@ -1364,5 +1439,12 @@ def make(out):
     out["flats/AJ29BJ.png"] = baskets(True).png()
     out["textures/AJ29VA.png"] = viaduct_plate(viaduct_slab()).png()
     out["textures/AJ29VP.png"] = viaduct_pier().png()
+    # the fire point (the day's supplies)
+    out["textures/AJ29FT.png"] = fire_body(False).png()
+    out["flats/AJ29FU.png"] = fire_body(True).png()
+    out["textures/AJ29FS.png"] = fire_side().png()
+    out["textures/AJ29FB.png"] = fire_back().png()
+    out["textures/AJ29FG.png"] = fire_glass(False).png()
+    out["textures/AJ29FH.png"] = fire_glass(True).png()
     # the screen: what the camera on NOW's square sees (map29town.zs Map29Town: AJ29FM)
     out["animdefs.txt"] = out.get("animdefs.txt", b"") + b"cameratexture AJ29FM 512 256 fit 256 128\n"

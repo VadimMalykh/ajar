@@ -679,7 +679,7 @@ class AjarHandler : EventHandler
 				}
 				else if (g == 69)                               // MAP29: the turn, its company out of door 4 (map29.zs)
 				{
-					if (!Map29.CompanyDue()) continue;
+					if (!Map29.CompanyDue() || !Map29Town.CompanyHere(a, mo)) continue;    // (args[4]: the town's places, map29town.zs)
 				}
 				else if (g == 70)                               // MAP13: a leaf of the Trio first taken, any of the three (trio.zs)
 				{
@@ -715,7 +715,8 @@ class AjarHandler : EventHandler
 			if (!m) continue;
 			if (!m.TestMobjLocation()) { m.ClearCounters(); m.Destroy(); continue; }
 			m.angle = a.angle;
-			Actor.Spawn("TeleportFog", a.pos, ALLOW_REPLACE);
+			bool quiet = g == 69 && a.args[4] == Map29Town.SEATED;     // MAP29: the picture house's audience, in its seats unseen
+			if (!quiet) Actor.Spawn("TeleportFog", a.pos, ALLOW_REPLACE);
 			bool hid = UnseenJoin(m);                           // come into a room only the glass shows
 			if (a.tid == AjarLeakHandler.ADOPTED)               // MAP25: a tenant of the region it came in (leak.zs)
 			{
@@ -738,7 +739,7 @@ class AjarHandler : EventHandler
 				m.ClearCounters();
 				m.Destroy();
 			}
-			else
+			else if (!quiet)
 			{
 				m.target = mo;
 				if (m.SeeState) m.SetState(m.SeeState);
