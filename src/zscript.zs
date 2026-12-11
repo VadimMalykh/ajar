@@ -113,6 +113,7 @@ version "4.10"
 #include "zscript/map08test.zs"
 #include "zscript/map09.zs"
 #include "zscript/map09test.zs"
+#include "zscript/map12test.zs"           // MAP12's test bay (MODE 3)
 #include "zscript/night.zs"
 #include "zscript/nighttest.zs"
 #include "zscript/quarter.zs"

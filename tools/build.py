@@ -219,7 +219,9 @@ def proof(name, puzzle):
 
 
 # A proof is kept (build/proofs.json) for as long as neither the level's
-# puzzle nor the solver changes: the later levels take minutes each.
+# puzzle nor the solver changes: the later levels take minutes each. A level may have more puzzles than its PUZZLE:
+# PUZZLES = {part: a puzzle}, a part of it proved by itself (MAP12's test bay, 2026-12-11: a stand and a Trio, which the
+# solver does not model beside the level's lift). Each is proved and kept as "<level> <part>"; a failure stops the build.
 kept_at = os.path.join(root, "build", "proofs.json")
 try:
     with open(kept_at) as f:
@@ -228,15 +230,18 @@ except (OSError, ValueError):
     kept = {}
 with open(solve.__file__, "rb") as f:
     solver = f.read()
-for name, mod in MAPS.items():
-    if not hasattr(mod, "PUZZLE") or os.environ.get("AJAR_QUICK"):     # AJAR_QUICK=1 ./build.sh: no solver
+for level, mod in MAPS.items():
+    if os.environ.get("AJAR_QUICK"):            # AJAR_QUICK=1 ./build.sh: no solver
         continue
-    key = hashlib.sha1(solver + repr(mod.PUZZLE).encode()).hexdigest()
-    if kept.get(name, {}).get("key") != key:
-        kept[name] = dict(key=key, lines=proof(name, mod.PUZZLE))
-        with open(kept_at, "w") as f:
-            json.dump(kept, f)
-    print("\n".join(kept[name]["lines"]))
+    puzzles = [(level, mod.PUZZLE)] if hasattr(mod, "PUZZLE") else []
+    puzzles += [(f"{level} {part}", p) for part, p in getattr(mod, "PUZZLES", {}).items()]
+    for name, puzzle in puzzles:
+        key = hashlib.sha1(solver + repr(puzzle).encode()).hexdigest()
+        if kept.get(name, {}).get("key") != key:
+            kept[name] = dict(key=key, lines=proof(name, puzzle))
+            with open(kept_at, "w") as f:
+                json.dump(kept, f)
+        print("\n".join(kept[name]["lines"]))
 for name, mod in MAPS.items():                  # a level checked another way prints its own figures (MAP18: the stopwatch; MAP19: the measure)
     if hasattr(mod, "MEASURE"):
         print("\n".join(mod.MEASURE))

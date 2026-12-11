@@ -54,7 +54,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - *The Trio (MAP13)*: built as agreed (all three leaves loose; "MAP13: the Trio's ring", at the end), merged
   2026-12-10 and **played by him** (Vadim, 2026-12-10: "I've tried map13 and it looks great"). Not spoken of
   by him: the sound through a leaf, the BLACK leaves' look, the plates' words (taken as they are until he says).
-- ***Owed: the Trio met earlier, in a simpler puzzle*** (Vadim, 2026-12-10, after playing MAP13: "The only consert
+- ~~***Owed: the Trio met earlier, in a simpler puzzle***~~ **Built 2026-12-11 in MAP12** (see the end of this item) (Vadim, 2026-12-10, after playing MAP13: "The only consert
   is we use Trio for the first time there, and it's already in a quite of involving puzzle (and it's a first map
   working with beams also). Could we introduce Trio itself in some earlier map, in simpler kind of puzzle, so the
   player a little bit familiar with them and have basic understanding how they're working? Just add this to owed
@@ -70,7 +70,16 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions). Told to him in one
   line, not in its parts: leaves I and II mounted and key 3 as a third lock on the night room's door are Claude's
   picks and stand until he says otherwise. **To build, first of the three doors**: the game's refusal of a Trio
-  beside a lift narrowed in the TRIO lab, then the bay in MAP12. Nothing built yet.
+  beside a lift narrowed in the TRIO lab, then the bay in MAP12. **Built 2026-12-11** (task `map12-trio-bay`;
+  "MAP12: the Trio's test bay (built 2026-12-11)", at the end): the bay behind a squeeze in the workshops' north
+  wall, leaves I and II bolted to black frames, III to fit in the pit's, key 3 behind YELLOW a third lock on the
+  night room's door. Proved: the bay 4 door actions, 69 states, nothing stuck; MAP12 with it 9 door actions as
+  before, nothing stuck, nothing lost. The Trio now hangs beside a lift where black frames keep it off the car
+  (trio.zs, T5). Headless only (MODE 3: 63 checks; MODE 1's walk with the bay: 48). **MAP12 owes, of the bay:**
+  his play (whether the two mounted leaves and the plates teach "a leaf opens onto the next that hangs" without
+  more words; the ambush on key 3: three imps, a Hell knight 3 s later); MAP13's plate and chart, which may now
+  say less (not changed). **To check later:** MAP12's MODE 2 (the store's hole on foot) fails on main's package
+  too, a walk that stops short of its check's line: a test's fault, the hole is walked in play.
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH) was played by him (Vadim, 2026-12-10: "yes,
   checked and it's wokring"), and **MAP11's new version is built** ("MAP11: the control booth", at the end;
   headless only): the trial's hall in the experiment hall, the night room behind a gate that opens when the
@@ -377,10 +386,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
   (paid 1.6 to 1.8 times, never fought by a test) or on the new rooms' dressing; the session reads it as nothing
   owed of the bigger house: a tuning of the fights or a look board for the rooms only if he asks for one.
-- **To check later (Vadim, 2026-12-10): the bone room's revenants show a walking pose.** The four exhibits
-  stand dormant on their plinths beside the cases in the revenant's walking frame, since a still one needs a
-  new sprite. He played the bigger house the same day ("map23 is good") and did not name it. To do: look at them
-  in play or in MODE=9's shots; if they read as walking and not as mounted exhibits, draw a standing frame.
+- ~~**To check later (Vadim, 2026-12-10): the bone room's revenants show a walking pose.**~~ **Mended 2026-12-11**
+  (task `map23-exhibits-stand`, `src/zscript/map23.zs` only): looked at in MODE=9's shots, the four did read as
+  walking (a dormant revenant shows its first walking frame, a stride). While they are dormant they now show the
+  revenant's own frame B, which stands upright with its arms down and its feet together (chosen from a sheet of its
+  front frames A to L; no new sprite was needed); a dormant actor does not tick, so the frame holds, and waking
+  sets the See state as before. MODE=10 on that script: 26 checks, 0 failed (dormant at the start and before the
+  prize, woken with it, all four off their plinths). Seen in MODE=9's shots only; for play: whether they read as
+  mounted.
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -957,9 +970,14 @@ and the bus "as part of player's round through the city"; "MAP30: Vadim's answer
 times", at the end): the law holds for every door but RED; the town untied door by door with the route board; the
 square and the High Street; the flood out of the vault with GREEN its line; he comes by LINE 6; the end's details;
 the ordinary way out as a secret second ending; no map of id's; "As You Were"; the end's lab and the flood's lab
-first. **Proposed on his idea, not answered**: the round AFTER, NOW, THEN, BEFORE and back by the bus's own line, a
-rusted door taken down at its own time. **Being built**: the end's lab (map LOOP, task `loop-lab`). Not begun: the
-flood's lab, the model, the level.
+first. **Agreed the same day** (Vadim: "1 - ok / 2 - yes / 3 - yes / 4 - no need for now / 5 - ok"): the round
+AFTER, NOW, THEN, BEFORE and back by the bus's own line at the stop; a rusted door comes down only at its own time,
+the years on it say which, and each line cut gives a stretch of the street AFTER back; GREEN is the line he cannot
+reach in the past, and opening the hall lets Doom back over all he freed; nothing more of the game has to be in for
+now; built in stages, AFTER and NOW first. **Being built**: the end's lab (map LOOP, task `loop-lab`). **Read
+and modelled** ("MAP30: what the tools take at four times, and the untying's graph", at the end): three lines hung
+NOW, THEN and BEFORE, each brought home at its own time by way of the next older line, no door rides the bus; six
+door actions, nothing stuck. Not read by him. Not begun: the four-times lab, the flood's lab, the level.
 
 ### MAP31 "This Is Where We Came In"
 
@@ -57772,6 +57790,13 @@ stages: AFTER and NOW first, as a playable untying with the end; then THEN; then
 4. What else of the game must be in (the table's last row), and whether the eve and the held 15th stay out?
 5. The size and the stages: AFTER and NOW first?
 
+**Answered 2026-12-11** (Vadim): "1 - ok / 2 - yes / 3 - yes / 4 - no need for now / 5 - ok". So: (1) the round
+by the bus's own line, no carried time door; (2) the rule as put; (3) the failing as put; (4) nothing more of the
+game has to be in for now, the eve and the held 15th stay out; (5) the size and the stages, AFTER and NOW first.
+What follows, in order: a reading of what `solve.py`, `Times`, the old-door law and the leak take at four times
+(a reader on Opus, begun); the graph and its model, before any graph is written here; the flood's lab once the
+end's lab is past its builds (memory: six other tasks build on this machine).
+
 ### The end's lab, as designed (map LOOP; task `loop-lab`, a worker on Opus)
 
 Not waiting for the five questions: the end is his and does not move. One map with: a stand-in hall with RED's
@@ -57783,3 +57808,203 @@ the engine refuses, a mouth that shuts behind him); RED hung by hand; MAP01's ha
 callable with MAP01's bytes unchanged; the step. One RED, given its other far side by script at the capsule.
 Checked by script, in pictures, and by MAP01's first view against the lab's last from one spot. Editor numbers
 20680 to 20689.
+
+## MAP30: what the tools take at four times, and the untying's graph (2026-12-11, Claude on Fable; not read by Vadim, nothing built)
+
+After his yes to the round ("MAP30: Vadim's answers, and the round through the times"). A reader on Opus went
+through `tools/solve.py`, `tools/ajarthen.py`, `then.zs`, `leak.zs`, MAP29's door 4 and the square's code; the graph
+below was then run as a throwaway model of the session's (a search over places, times and doors, not `solve.py`).
+
+### What the tools take today
+
+- **Four times in one map: the engine's time logic has them** (`Times(before=True, old=True, after=True)` is legal
+  and `then.zs` reads it; frames' twins are found by place). No map has BEFORE and AFTER together. `Times.region`,
+  `limbo` and `look` are NOW only; fixed doorways' ids (150+n, 250+n) collide with BEFORE's frame ids if NOW's
+  frames run past 109.
+- **An old self AFTER is always shut** (`OldHangAfter`: no switch). MAP27's open old doors "AFTER" are `then.zs`'s
+  THEN. Wanted: a switch for open old selves AFTER onto the far side's copy there, the eighty-year sprites
+  (`AJE1..6`, drawn, unused) in `AjarDoor.Show`, and the years in the words of an open one (today only a shut one
+  says them; an open one says "Rusted to its frame."). No ninety-year art exists.
+- **The leak counts old doors NOW only** (`leak.zs` Setup: frames at `T_NOW`); nothing in it is MAP25's by name.
+  For AFTER: the frames' time taken from the region's own, `when=AFTER` on `Times.region/limbo/look`, `user_leak`
+  on AFTER's sectors. Taking and freeing are instant, wherever the player is. `OldUnhang` destroys the old selves
+  in the same tic and sets nobody clear of the line: a monster in an old door's opening AFTER is left in a wall.
+- **`solve.py` has no AFTER**: its law runs BEFORE to THEN to NOW (`_later`). Wanted: `afters`, `home_after`, and a
+  condition "this frame is free" for a walk link (today only "hung"); the goal is a region, so "the hall, with
+  empty hands" is a squeeze into it. **It refuses door stands beside times**, and a stand has no time logic in the
+  engine either: MAP30 has no stands.
+- **The bus's line between times**: `ajarmap.doorway` between two copies (three doorways, each bus two mouths);
+  monsters follow through it as through any hung door. MAP29's door 4 is this, with a shutter. Side effect to
+  mind: `then.zs` `LinkedAt` takes a fixed doorway between neighbouring times for "the times are joined".
+- **A colour door carried to another time** opens onto its far side's copy there, or onto NOW's if none was built
+  (which joins two times; nothing refuses it).
+- **The square and the bus** are drawn three times over in three modules, each for one time and one look; MAP30
+  needs them as one function per copy with a table of textures. The route board lights a lamp for an old self as
+  for a door. **No look for the town BEFORE exists.**
+
+### The graph
+
+Three lines, one per earlier time, along the street from the square to the safe deposit. Each line's frame stands
+at the near end of the stretch it takes: AFTER, Doom's wall stands beyond a frame while a door hangs in it.
+
+| Line | Hung | Frame | Far side (its room) |
+|---|---|---|---|
+| D1 | NOW | a, at the street's mouth | X1 |
+| D2 | THEN | b, at the end of the first stretch | X2 |
+| D3 | BEFORE | c, at the end of the second stretch | X3 |
+
+- **Home.** Each room is built as a night room is: the door's far side at one end, a brass frame facing it at the
+  other, which takes that door only. A door hung there opens its room onto itself, as the way-out door of every
+  level since MAP05 has: the line is ended as a level is. Its lamp on the route board goes out.
+- **The rooms** are behind the street's fronts. A carried door comes into one only by a line or from the next
+  room: X3 to X2 to X1 one way; each room has a way out to the street, out only. BEFORE the wall between the street
+  and X3 is not built yet: open ground.
+- **No door rides the bus**: the line back is a narrow door at every stop, and a carried door does not pass it. So
+  each door is dealt with at its own time, and no door is ever at two places in the town's history.
+- **AFTER** the rooms are Doom's and sealed; the way into MAP01's hall is a wicket (empty hands). GREEN, RED, the
+  flood and the end are not in the graph: the hall is its goal.
+
+**So:** D1 comes down NOW and goes home through the forty-year door at b (D2's old self) or the fifty-year door at
+c; D2 comes down THEN and goes home through the ten-year door at c; D3 comes down BEFORE and is carried home across
+open ground. The oldest line is everybody's way home and comes down last, at the furthest and quietest point.
+
+**The model** (the session's own, `m30c.py`, 110 lines; to be made again in `solve.py` once it has AFTER): 1,064
+states, solvable in 6 door actions, **no state without a way on**, one ending (every door home at its own time).
+With doors allowed through the bus: 7,209 states, still 6 actions and nothing stuck, four endings, all with every
+door home. Each part is needed: without the open ground BEFORE, the way from room to room, or the rooms' ways out,
+there is no solution; without the hall's wicket he walks in with the last door in his hands (5 actions). A wicket
+into each room for empty hands changes nothing and is left out.
+
+**Two graphs that failed first, kept as warnings.** (1) The frame inside the stretch it takes: a door hung there
+AFTER walls him out of its own frame (1,962 states stuck). (2) Rooms entered AFTER: he walks into a source and out
+through a line's far side, round every wall (solved in 4 with two lines never cut).
+
+**Claude's choices in it, his to judge**: three lines and not five to seven (the proposal's number: the rule is
+new, the level is four times long, and a second layer can be added once this one is played); the rooms as night
+rooms; no door through the bus; the order free but for "the oldest last".
+
+### What it needs, in order
+
+1. **The four-times lab** (a map of its own, stock walls): the graph above at BEFORE, THEN, NOW and AFTER; open
+   old selves AFTER with their years; the leak at AFTER (a stretch freed and taken as its line comes and goes, the
+   wall with it); the bus's three lines as narrow doorways; `solve.py` with AFTER and "free"; the walk by script.
+   It touches `then.zs`, `leak.zs`, `ajarthen.py` and `solve.py`, which the Trio's and the Flip's open tasks also
+   change: to be said to those sessions when it starts.
+2. The flood's lab, as agreed.
+3. The level, AFTER and NOW first.
+
+## MAP12: the Trio's test bay (built 2026-12-11)
+
+The Trio met simply, before MAP13's ring (Vadim, on MAP13's Trio: a new door kind is first met in a simple puzzle in
+an earlier map). On the first floor, north of the workshops, on ground nothing used (x -1100..-140, y 624..1300).
+
+**The rooms** (tools/map_institute2.py, "the fitters' test bay"):
+- **The squeeze** in the workshops' north wall, x -584..-536 at y 608..624: empty hands only, no monster. Over it
+  on the workshops' side, on two lines, TEST BAY (its own picture, AJIXS, the look's sign plate: 48 is too narrow
+  for one line). It is not at the old hang((-320,608),(-192,608),"CB").
+- **The bay**, x -800..-416, y 624..944, floor 192, ceiling 352 (160 high), EV walls, FE/KE, light 180, STEEL. Black
+  frame 111 (takes I only) in its west wall, (-800,816)-(-800,880), leaf I mounted in it; its plate I / FITTED over
+  it. A workbench against the south wall (-800..-688, 624..672, 48 high) and a trestle between the panes
+  (-624..-528, 912..944, 32 high), both boxes. Shells (2049) and a medikit (2012) on the floor at y 700. Two panes in
+  the north wall (sills y 944..960, 40 to 104 over the floor, AJWIN both sides, blocking, as the booth's): x
+  -768..-640 onto the sample room, x -512..-448 onto the strongroom.
+- **The sample room**, x -800..-560, y 960..1216, ceiling 352, CK walls, PAPER: no way in on foot. Black frame 112
+  (takes II only) in its north wall, (-752,1216)-(-688,1216), leaf II mounted in it, its plate II / FITTED; the
+  plain frame 114 in its west wall, (-800,1040)-(-800,1104); leaf III leaning at (-596,1172), angle 270.
+- **The strongroom**, x -544..-416, y 960..1120, ceiling 352, EV walls, light 168: no way in on foot. YELLOW's far
+  side (line 204) in its north wall, (-512,1120)-(-448,1120); key 3 on a plinth (-496..-464, 1024..1056, 48 high).
+- **The pit**, x -416..-192, y 704..944, floor 96 (96 under the bay), ceiling 352, AR walls, DIM, light 160: open
+  to the bay along x -416, y 704..944 (a drop in). Black frame 113 (takes III only) in its east wall,
+  (-192,776)-(-192,840), empty; its plate III / TO FIT. YELLOW leaning at (-376,900), angle 270; the door stand (tid
+  321) on its north wall, rail (-336,944)-(-208,944).
+- **The way out of the pit**: an opening in its south wall at x -272..-208 into a passage (x -400..-208, y 624..688,
+  ceiling 288) whose four steps go up west (120, 144, 168, then the landing at 192, x -400..-368), and the hole
+  (a squeeze, no door through) from the landing west into the bay, (-400,632)-(-400,680). The steps are under the
+  passage's own ceiling and the landing is the hole's floor, as the store's (LINTEL).
+- **The night room's door** (line 301) has three locks: keys 1, 2 and 3 (lock 48 in src/lockdefs.txt, ajarmap.LOCK
+  "123"; its face AJID304/305 keep their names, since MAP12 alone owns them; AJHK123 drawn for a plain look).
+- **Key 3's ambush** (cause 3), in the workshops: three imps by the squeeze's outside, (-660,520), (-560,470),
+  (-460,500), and a Hell knight 3 seconds after at (-760,330). No monster in the bay, the pit, the sample room or
+  the strongroom.
+
+**Ids taken**: lines 111, 112, 113 (black frames), 114 (plain frame), 204 (YELLOW's far side; YELLOW is new to
+MAP12); thing tid 321 (the stand). No new editor number and no new actor class. Pictures: AJIXD, AJIXE, AJIXF (the
+plates over 111, 112, 113, on the walls EV, CK, AR) and AJIXS (the words over the squeeze, on LA), each in the three
+looks (gfx_institute2.bay12, from map_institute2.PLATES); AJHK123. No SIGNS or FACES entry was added (it would
+renumber the later maps' names).
+
+**The mounted leaf** (trio.zs T8; ajarmap.trio(mounted=(1, 2))). The map gives the leaf's thing args[3] + 100
+(ajarmap.TRIO_MOUNTED); AjarTrio.Load takes it off and makes the leaf `rusted`, the carrier MAP26's rusted Pair leaf
+already has (AjarDoor.rusted, AjarDoor.Stuck()). So nobody takes it down or swaps a door in for it: AjarHandler.UseFrame
+answers USE at its frame, with or without a door in the hand, in the leaf's voice: "Leaf I of the BLACK trio.
+Fitted:\nit is bolted to its frame." (AjarTrio.Mounted; "Rusted to its frame." stays the Pair's). The thief skips it
+(Stuck, and it takes no Trio leaf anyway); a lodger uses empty frames only. MAP12 has neither. It opens onto the
+next leaf that hangs, as any leaf, and is relinked as any leaf.
+
+**The Trio beside a lift: why it was refused, and what changed** (trio.zs T5, AjarTrio.WillNot, LiftKept). No reason
+was written: not in PLAN.md's Trio lab section, not in the commit that made the refusal, not in trio.zs or lift.zs,
+and triotest only tests that it refuses. No rule of lift.zs was found that a leaf breaks. The refusal mirrors
+tools/solve.py, which does not model a Trio (or a stand) with a lift: the lab refused what the solver had never been
+run with, a one-way link out of or into a moving room (LiftTick keeping frames and doors in the car on its floor,
+LiftOtherFloor, the brass frames' level: all written for doors whose links run both ways). With every black frame
+off the car a leaf never hangs in the car and nothing opens onto it, so none of that is met. The rule now: on a map
+with a lift the Trio does not hang (WILL_NOT) unless the map has a black frame and no black frame stands in a sector
+that carries a lift button's tag (the car and the recesses in its walls); times and a thief refuse as before. Tested
+in MAP12 MODE 3: with all three leaves hung, the lift runs to each floor and RED in the hall's frame opens onto the
+car at each, walked through; nothing says WILL_NOT in the whole run.
+
+A side effect to know: enemies.zs's `below` rule (a monster follows a door down only where the floors differ by 24
+or less) holds on a map with a Trio (`AjarTrio.Any()`), so MAP12's monsters now keep to it as MAP13's do.
+
+**The proofs.** tools/build.py proves a map's extra puzzles (PUZZLES = {part: puzzle}) beside its PUZZLE, kept in
+build/proofs.json as "<map> <part>"; a failure stops the build as PUZZLE's does. tools/solvecheck.py prints them too.
+solve.py did not change. MAP12's PUZZLE keeps its lift and gets region "bay", joined to "first" by a squeeze each
+way, key 3 in "bay", the night door "123" (a stand and a Trio are not modelled with a lift, and nothing but empty
+hands passes the squeeze, so the bay does not mix with the rest): solvable in 9 door actions, 44089 states, 0 stuck, nothing lost (on main: 9, 21670); its answer does not go into the bay, which only key 3 needs. The bay, proved by itself
+(map_institute2.BAY_PUZZLE, from the session's model): solvable in 4 door actions, 69 states, 0 stuck, nothing lost. Its answer: through I to the sample room, leaf
+III; through II to the bay; into the pit, III in 113 ("Now: leaf I."), YELLOW; through III to the bay, through I to
+the sample room, YELLOW in 114, through it to the strongroom, key 3, back; through II to the pit; out by the hole and
+the squeeze. The stand matters: without it YELLOW, lifted before a leaf hangs in the pit, fills the hands there for
+good (the model's finding). No tool compares a built map's frames with its PUZZLE beyond the solver
+(tools/frame_survey.py, a survey run by hand, reads MAP12's PUZZLE only, not PUZZLES).
+
+**Tests.** MAP12 MODE 3 (src/zscript/map12test.zs, TrioBayTest; tools/smoke_MAP12_3.cfg): 15 views first, then by
+real USE presses and real walks: 63 checks, failed 0, no error or warning in the log. The night room's door shut with keys 1 and 2; the squeeze keeps RED out and lets empty hands in; leaves I and II refuse to come down and YELLOW is not swapped in for either (their words); through I to the sample room; leaf III taken (its words) and refused at 114; through II to the bay; down into the pit; III hung in 113, its words ending "Now: leaf I.", the ring whole; YELLOW taken, leant on the stand and taken back; YELLOW refused at 113, then at 111 and 112 (their words); through III to the bay; through I to the sample room; YELLOW in 114 onto 204; through it to the strongroom, key 3, back; through II to the pit; the hole keeps RED out (he stands on the landing with it) and lets empty hands out into the bay; out by the squeeze; key 3's ambush: three imps by the squeeze 24 to 49 tics after the key, the Hell knight 144 tics after (the waits are random); with all three leaves hung, the lift runs to floors 0, 192 and 384 and RED in the hall's frame (101 onto 201) is walked through into the car at each; the night room's door opens with keys 1, 2 and 3; nothing said WILL_NOT. The squeeze's and the hole's words ("will not go through here") are logged,
+not checked: ajar.zs says them only when the engine leaves the player with the squeeze as his BlockingLine, which a
+player walking straight at a line is not always left with (MAP08's and MAP28's tests); the refusal itself (he stays
+outside with the door) is checked. Key 3's ambushers are kept (keepAmbushers) until counted, then taken out.
+MAP12 MODE 1 (the walkthrough, map12.zs): on the first floor, after the leaf is hung in the car, it goes through the
+bay for key 3 (BayWalk, 196 tics) by the bay's answer; its check `locks1And2Open` is now `locks123Open`;
+smoke_MAP12_1.cfg 24 screenshots: 48 checks, failed 0 (main: 33; the 15 new are the bay's).
+
+**Budget** (tools/budget.py MAP12): before, skill 3: 100 monsters, hp 18400; ammo dmg 42150 (x2.29) sh300 bu245 ro33
+ce700; heal 595 armor 300. After: 104 monsters, hp 19080; ammo dmg 43550 (x2.28) sh320 bu245 ro33 ce700; heal 620
+armor 300. Skill 1: 54 monsters, hp 10270, x3.97, heal 595 before; 56, hp 10830, x3.89, heal 620 after. mapcheck:
+325 sectors, 183 things before; 369 sectors, 199 things after; 0 problems; thingcheck and itemcheck 0 problems.
+
+**The other tests** (full build, both packages, against main's package run the same way the same day): TRIO MODE 1
+(rule A) 19, 2 49, 3 (rule A) 20, 4 (rule A) 4, 5 9; MAP13 MODE 1 52, 2 (the views, no checks), 3 29, 4 13: failed
+0 each, the same counts as main's, no error or warning in any log. MAP12 MODE 2 (the store's hole) failed on both
+packages: on main both its checks, on this one `intoTheStoreByTheHole` (an earlier quick run: `outOfTheStoreByTheHole`);
+the walk sets the player's velocity for 40 tics and he comes short of the line the check wants (y -258 and -314 where
+-208 is asked). It touches nothing of the bay and was left as it is.
+
+**pkgdiff** (main's package against this one): 6136 entries identical; differ: maps/MAP12.wad (44 sectors, 155
+lines, 16 things, 107 vertices more; line 301's lock 45 is 48), textures/AJID304 and AJID305 (the night room's door,
+a third lock), lockdefs.txt, mapinfo.txt (TrioBayTest), zscript.zs, zscript/ajar.zs, map12.zs, trio.zs; new:
+zscript/map12test.zs, textures/AJHK123 and AJIXD, AJIXE, AJIXF, AJIXS in looks 1 to 3. The classic package is main's,
+14 of 14.
+
+**Not as designed, and why**:
+- The squeeze's and the hole's words are not checked (above); the refusal is.
+- The squeeze's sign reads TEST over BAY on two lines: 48 is too narrow for TEST BAY on one.
+- The plates are the look's small brass plates (I / FITTED, II / FITTED, III / TO FIT) with the numerals chalked as
+  on the leaves, not MAP13's black numeral plates: these say what is fitted, MAP13's what a frame takes.
+- The steps out of the pit have plain risers, as the store's.
+
+**Only seen in the shots** (MAP12 MODE 3's 15 views): the TEST BAY sign over the squeeze, the bay with leaf I open
+in 111 showing the sample room, the plates, the sample room and the strongroom through their panes, the pit from
+the bay's edge and from inside (113 and its plate, YELLOW, the stand), the passage's steps up to the hole, inside
+the sample room and the strongroom, and the night room's door with its three locks. Not tested: play by hand, a
+game saved and loaded with a leaf mounted (rusted is a field of the actor, saved as MAP26's), the bay on skills 1
+and 2 (its ambush is thinned there as any: budget above).
