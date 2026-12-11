@@ -21,6 +21,9 @@ Pictures (one to a wall piece, on the wall named):
          TN 64 LA   the name over the way to the ring bench, hall side: TRIO
          CR 128 EX  the firing desk (CP) with RETURN's plate, over the sensor behind the lamp
          VD 64 AR   the strongroom's steel door from the lens store: STRONGROOM over it, OPENS ON RETURN on it
+  MAP12  (its test bay, 2026-12-11; bay12, from map_institute2.PLATES)
+         XD XE XF 64  the brass plates over the black frames 111 (I FITTED, EV), 112 (II FITTED, CK), 113 (III TO FIT, AR)
+         XS 48 LA  the words over the squeeze from the workshops: TEST BAY, on two lines
   MAP14  HT 128 EX  the kitchen's hatch, shut, and today's menu
          PN 128 AR  pans on a rail, a shelf of jars
          PF 128 LA  the throat between a door and its far side
@@ -547,6 +550,59 @@ def numeral_plate(n, part, shift, takes):
         x += strokes(im, num, x, y + 4, 10, TRIO_PALE)
     im.noise(2, 2600 + n + 10 * sum(takes))
     return im
+
+
+# === MAP12's test bay (2026-12-11): the plates over its black frames, the words over its squeeze ======================
+BAY_BRASS, BAY_RIM, BAY_INK = (206, 180, 96), (110, 88, 36), (60, 40, 16)       # as a lock plate's (gfx.py, AJHK)
+
+
+def fitted_plate(n, part, shift, num, word):
+    """64 wide, the wall over a black frame (its head 96 up): a small brass plate, the leaf's numeral as it is chalked on
+    the leaf and under it FITTED or TO FIT, engraved (map_institute2.PLATES)."""
+    im = on_wall(n, part, 64, shift)
+    w = max(6 * num - 2, wide(word)) + 10
+    h = 24
+    x0, y0 = 32 - w // 2, im.h - 96 - 5 - h
+    for y in range(y0 + 2, y0 + h + 2):                                            # its shadow on the wall
+        for x in range(x0 + 2, x0 + w + 2):
+            im.set(x, y, shade(tuple(im.px[y * 64 + x][:3]), 0.55))
+    im.rect(x0, y0, x0 + w, y0 + h, BAY_BRASS)
+    im.frame(x0, y0, x0 + w, y0 + h, BAY_RIM, 1)
+    im.rect(x0 + 1, y0 + 1, x0 + w - 1, y0 + 2, shade(BAY_BRASS, 1.18))           # the light on its top edge
+    for sx in (x0 + 2, x0 + w - 3):                                                 # two screws
+        im.disc(sx + 0.5, y0 + h / 2, 1, shade(BAY_BRASS, 0.6))
+    strokes(im, num, 32 - (6 * num - 2) // 2, y0 + 3, 9, BAY_INK)
+    words(im, word, 32 - wide(word) // 2, y0 + 15, BAY_INK)
+    im.noise(2, 2700 + n + 10 * num)
+    return im
+
+
+def bay_sign(n, part, shift, w, s, oh=64):
+    """w wide, the wall over a way through it whose head is `oh` up: its name on the look's plate (gfx_institute.plate's
+    colours), a line to each part of `s` ("TEST\nBAY": the squeeze is too narrow for one line)."""
+    from gfx_institute import PLATE
+    im = on_wall(n, part, w, shift)
+    lines = s.split("\n")
+    ground, ink = PLATE[n]
+    tw = max(wide(t) for t in lines)
+    h = 8 * len(lines) + 3
+    x0, y0 = w // 2 - tw // 2 - 3, im.h - oh - 5 - h
+    im.rect(x0, y0, x0 + tw + 6, y0 + h, ground)
+    im.frame(x0, y0, x0 + tw + 6, y0 + h, shade(ink, 0.8) if n != 3 else (90, 84, 70), 1)
+    for k, t in enumerate(lines):
+        words(im, t, w // 2 - wide(t) // 2, y0 + 3 + 8 * k, ink)
+    return im
+
+
+def bay12(out, plates):
+    """MAP12's test bay: what map_institute2.PLATES asks for, in each look: {tag: (wall, shift, what)}, `what` (numeral,
+    word) for a black frame's plate (64 wide), or the words over the squeeze (48 wide)."""
+    for n in LOOKS:
+        for tag, (part, shift, what) in plates.items():
+            key = f"textures/{name(tag, n)}.png"
+            assert key not in out, key
+            im = fitted_plate(n, part, shift, *what) if isinstance(what, tuple) else bay_sign(n, part, shift, 48, what)
+            out[key] = im.png()
 
 
 def trio_plate(n):

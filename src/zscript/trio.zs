@@ -18,16 +18,27 @@
 //       at once (Relink; a test that sets the rule calls it too).
 //   T4  Hangs in any plain frame as a Pair's leaf does; not in a far side (no frame there). Brass and `only` frames:
 //       as a Pair's leaf (UseFrame's own rules: no new case). It never makes a way out: no far side, no home.
-//   T5  Refused (WILL_NOT): a map with times (then.zs), with a lift (an AjarLiftButton), with a thief. The thief takes
-//       no leaf, leaning or hung (enemies.zs). Out of the Stray pool (StrayPool: a leaf's args[0] is a frame).
+//   T5  Refused (WILL_NOT): a map with times (then.zs), with a thief. The thief takes no leaf, leaning or hung
+//       (enemies.zs). Out of the Stray pool (StrayPool: a leaf's args[0] is a frame). A map with a lift (an
+//       AjarLiftButton) refuses a leaf too, unless it has black frames (T7) and none of them stands in a lift car (a
+//       sector with a button's tag, ajarmap.LIFT): then no leaf ever hangs in the car or opens onto it (MAP12's test
+//       bay, 2026-12-11; LiftKept). Why a lift was refused (the lab, 2026-12-09): no rule of lift.zs was found that a
+//       leaf breaks; the lab refused what tools/solve.py does not model, and the solver had never been run with a one-way link
+//       out of or into a moving room (a frame in the car belongs to whichever landing the car stands at, and every
+//       lift.zs rule for a door in a car, LiftTick, LiftOtherFloor, the brass frames' level, was written for doors
+//       whose links run both ways). With every black frame off the car a leaf meets none of that.
 //   T6  Monsters (enemies.zs): AjarSight.DoorImage looks through a leaf one way only (into its frame, out of its
 //       target's); AjarSense.Look, when no door shows the player, takes a Way by up to three links, one way each
 //       (only a monster that has been awake: a Way is no sight, and wakes nothing), and on a map with a Trio a player seen straight but on another floor (more than 24 apart) is not walked at
 //       straight while such a way exists (as MAP16's dogged barons).
 //   T7  Black frames (MAP13's ring; ajarmap.black_frame): a frame with args[4] BLACK_FRAME takes only the leaves whose
 //       bits its args[1] has, nothing else; on a map with one a leaf hangs in no other frame (BlackRefuses, from Refuses).
+//   T8  A mounted leaf (MAP12's test bay; ajarmap.trio(mounted=)): in the map args[3] + MOUNTED_LEAF. It starts hung and
+//       is AjarDoor.rusted, the rule of MAP26's rusted Pair leaf: nobody takes it down or swaps it out (UseFrame says
+//       Mounted() in the leaf's voice), the thief leaves it (Stuck(); it takes no leaf anyway), and it opens onto the
+//       next leaf that hangs and is relinked as any leaf.
 // The hooks in ajar.zs (one line each): AjarDoor.BackTex, Label, Show, Shut; AjarHandler.StrayPool, Hang, Unhang,
-// SayHung, UseFrame (Refuses), TakeLeaning (First), WorldLoaded (LoadAll, the rule), WorldTick (Unstick), the test dispatcher and the
+// SayHung, UseFrame (Refuses; a mounted leaf's words, T8), TakeLeaning (First), WorldLoaded (LoadAll, the rule), WorldTick (Unstick), the test dispatcher and the
 // autotest's clearing of monsters (stand down for TRIO), the status bar (Back); enemies.zs: DoorImage, the thief,
 // AjarSense.Look.
 
@@ -81,6 +92,7 @@ class AjarTrio play
 	const GLOW_R = 48;
 	const HOPS = 3;            // the most links a monster's Way takes
 	const WILL_NOT = "The BLACK trio does not hang on this map.";
+	const MOUNTED_LEAF = 100;  // args[3] in the map, added to 10 x trio + index: a leaf hung from the start and mounted (T8)
 
 	clearscope static bool IsTrio(AjarDoor d) { return d && d.args[1] == BLACK; }
 	clearscope static string Numeral(int i) { return i == 1 ? "I" : i == 2 ? "II" : i == 3 ? "III" : "?"; }
@@ -91,8 +103,14 @@ class AjarTrio play
 	static void Load(AjarDoor d)
 	{
 		if (!IsTrio(d) || d.trioIdx) return;
-		d.trioNo = d.args[3] / 10;
-		d.trioIdx = d.args[3] % 10;
+		int v = d.args[3];
+		if (v >= MOUNTED_LEAF)
+		{
+			v -= MOUNTED_LEAF;
+			d.rusted = d.args[2] != 0;       // (T8: only a leaf the map hangs; ajarmap.trio asserts it)
+		}
+		d.trioNo = v / 10;
+		d.trioIdx = v % 10;
 		d.args[3] = 0;
 	}
 	static bool LoadAll()
@@ -223,6 +241,8 @@ class AjarTrio play
 	}
 
 	static string Head(AjarDoor d) { return "Leaf " .. Numeral(d.trioIdx) .. " of the BLACK trio."; }
+	// USE at a mounted leaf (T8), with empty hands or a door in them (AjarHandler.UseFrame)
+	static string Mounted(AjarDoor d) { return Head(d) .. " Fitted:\nit is bolted to its frame."; }
 	// Picked up, and hung where it opens.
 	static string First(AjarHandler h, AjarDoor d)
 	{
@@ -253,11 +273,33 @@ class AjarTrio play
 	{
 		if (!IsTrio(d)) return false;
 		if (AjarThen.Find()) return true;
-		if (ThinkerIterator.Create("AjarLiftButton").Next()) return true;
+		if (ThinkerIterator.Create("AjarLiftButton").Next() && !LiftKept()) return true;
 		let it = ThinkerIterator.Create("AjarThief");
 		Actor t;
 		while (t = Actor(it.Next())) if (t.health > 0) return true;
 		return false;
+	}
+	// T5: a map with a lift, where the Trio keeps off the car: it has a black frame, and none stands in a sector that
+	// carries a lift button's tag (the car and the recesses in its walls, ajarmap.LIFT)
+	static bool LiftKept()
+	{
+		bool any = false;
+		let it = ThinkerIterator.Create("AjarFrame");
+		AjarFrame f;
+		while (f = AjarFrame(it.Next()))
+		{
+			if (!IsBlackFrame(f)) continue;
+			any = true;
+			let bi = ThinkerIterator.Create("AjarLiftButton");
+			Actor b;
+			while (b = Actor(bi.Next()))
+			{
+				let si = level.CreateSectorTagIterator(b.args[0]);
+				int i;
+				while ((i = si.Next()) >= 0) if (i == f.CurSector.Index()) return false;
+			}
+		}
+		return any;
 	}
 	// AjarHandler.UseFrame: a door in the hand, and f would take it (hung, or swapped in). True: refused here.
 	static bool Refuses(AjarHandler h, AjarFrame f, Actor user)
