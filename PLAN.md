@@ -283,11 +283,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   MAP14, a side room sealed for doors, as MAP27's fitters' shop if id's store or a part of it fits MAP14's plan (the
   design's first check; if it does, it also pays MAP27's item "the store appears in one of the earlier maps"). To
   come first: the Flip's rule on an ordinary 64 door in the flip lab, then the room's design to him (three door
-  actions or five is still open). **In hand (2026-12-11):** the rule on an ordinary door is being built as a lab of
-  its own, map FLIP (task `flip-64-lab`), which is also the trial of the room's puzzle; **the room's design is
-  written, for him to read** ("The Flip in MAP14: the room in the fitters' store", at the end): id's store whole,
-  the Flip and its frame in the middle aisle, two of id's closets behind glass as its sides (a lever, then key 3
-  in a cage), key 3 a second lock on the safe room; in the classic package only. Nothing of the room is built.
+  actions or five is still open). ~~The rule on an ordinary door, as a lab~~ **built 2026-12-12**: map FLIP ("The
+  Flip as an ordinary door: the lab FLIP (built 2026-12-11)", at the end; merged with task `proofs-own-process`):
+  a 64 leaf with two far sides, the rule in the solver, and a small puzzle that is the trial of the room's (6 door
+  actions, nothing stuck, no solution without the Flip). Headless only; for him to play: `MAP=FLIP ./run.sh`.
+  **The room's design is written, for him to read** ("The Flip in MAP14: the room in the fitters' store", at the
+  end): id's store whole, the Flip and its frame in the middle aisle, two of id's closets behind glass as its sides
+  (a lever, then key 3 in a cage), key 3 a second lock on the safe room; in the classic package only. **Owed:
+  the room itself. Nothing of it is built; it waits for his word on the design** (the lab is there to judge it by).
 
 ### All maps from 17 on
 
@@ -539,9 +542,12 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
     - ~~MAP24~~ **built**: frame 106 plain brass, any door hangs in it, only BLUE makes the way out; BLUE's far
       side NOW behind a pane. 13 door actions, nothing stuck, nothing lost, as the survey's C. Headless only.
       For his play: the pane, and that the cistern's water now drains behind the glass, out of sight.
-    - **MAP15: made, tested (11 door actions, the secret way 8, nothing stuck) and reverted on record** (commit
-      76f5d10; `git revert 76f5d10` brings it back): its proof is 1,869,976 states and the build is killed at it
-      at 3 GB, as MAP21's. **Owed with MAP21**: once proofs run in a process of their own.
+    - ~~MAP15~~ **built 2026-12-12** (task `proofs-own-process`; "Proofs in a process of their own; MAP15's and
+      MAP21's open frames (built 2026-12-11)", at the end): the plain brass frame takes any door, only VIOLET
+      makes the way out; VIOLET's far side behind a pane in the night room's west mouth. 11 door actions,
+      1,869,976 states, nothing stuck, nothing lost; the secret frame stays PINK's. (It was made on 2026-12-11
+      and reverted, commit 76f5d10, while the build was killed at its proof at 3 GB.) Headless only. For his
+      play: the pane.
     - **MAP13: cannot take the pane; not built; his to say.** Its night room is opened by a shot at a target
       through VIOLET, and glass stops shots everywhere in the game: with the pane the level has no solution. The
       survey's "clean" for MAP13 was wrong: the solver's sight through a door does not ask where its far side is.
@@ -552,8 +558,11 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
       any puzzle goes that way; for his play.
   - **MAP08, MAP11, MAP22 and MAP15's secret frame (PINK's): they stay one-door frames**, inlaid as they are. An
     open frame breaks each level's puzzle with or without a pane; no longer owed.
-  - **MAP21: to build** once its proof runs in a process of its own (a change to the build; the map's change is
-    made and reverted on record, commit 8d3dae6).
+  - ~~MAP21: to build once its proof runs in a process of its own~~ **built 2026-12-12** (the same task and
+    section): plain brass, any door hangs in it, only GREEN makes the way out; no pane (the open frame changes
+    nothing in its puzzle). 16 door actions, 3,230,497 states, nothing stuck, nothing lost, the same steps as
+    before. The build's change: a proof that is not kept runs in a process of its own before the maps are made
+    (`tools/prove.py`), MAP21's under CPython; a full build fits 3 GB again, also after a change to the solver.
   - **MAP18 and MAP25: left as they are** (their proofs could not be asked); not owed unless he asks.
   Wanted: the frame takes any door as any frame does; only the door that
   opens onto the room makes the way out; which one that is, the player works out. Claude's notes for whoever takes
