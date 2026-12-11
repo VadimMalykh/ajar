@@ -64,7 +64,13 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   need the solver taught or the Trio's part kept out of the lift's model); what the first meeting teaches and
   nothing more (two leaves hung are a Pair, the third makes a ring one way: walked, with no beam); that MAP13's
   bench then stands as the second use and its plate and chart may say less. A design to him first, as for the
-  others. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP12, a fitters' test bay sealed for doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions).
+  others. **The placement is agreed** (Vadim, 2026-12-11, to the three things that waited for his answer, this
+  among them: "agreed with all, update the plan please"; the proposal of 2026-12-10: "The Trio, the Flip and the
+  blank door: where each is met or used before the last maps", at the end): MAP12, a fitters' test bay sealed for
+  doors, leaves I and II mounted and the third to fit (run through the solver: 4 door actions). Told to him in one
+  line, not in its parts: leaves I and II mounted and key 3 as a third lock on the night room's door are Claude's
+  picks and stand until he says otherwise. **To build, first of the three doors**: the game's refusal of a Trio
+  beside a lift narrowed in the TRIO lab, then the bay in MAP12. Nothing built yet.
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH) was played by him (Vadim, 2026-12-10: "yes,
   checked and it's wokring"), and **MAP11's new version is built** ("MAP11: the control booth", at the end;
   headless only): the trial's hall in the experiment hall, the night room behind a gate that opens when the
@@ -159,7 +165,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     they needed: the proof with the blank and without each old door, not only without the blank.
   - The lab's two blanks are chalked I and II and MAP08's is plain BLANK with the I still on its leaf: a map with
     one blank keeps MAP08's; a map with two has the lab's names.
-  - **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP10 and MAP18 as above, MAP17 the third candidate.
+  - **The maps are agreed** (Vadim, 2026-12-11: "agreed with all, update the plan please", to the placement told
+    to him as "the blank door used: MAP10, then MAP18"; the proposal: "The Trio, the Flip and the blank door: where
+    each is met or used before the last maps", at the end): MAP10 first, then MAP18; MAP17 stays a third candidate,
+    not owed. Each still wants its design to him first (in which frame the cut is the player's choice, and what in
+    the level's own puzzle then needs it). Nothing designed, nothing built.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -249,7 +259,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   before the wide doors it would be an ordinary 64 door with the same rule, which is a second form to build and to
   teach the solver; maps 8, 9, 11 or 12 and 13 are already given a new door each, so one of the others. As with the
   four above: a design to him first, then a new version of that map, the door needed once, in a part added for it.
-  MAP27 then meets it as a thing known, and needs no line of text for it. **A placement is proposed** (2026-12-10, Claude's, not answered: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end): MAP14, on the fitters' bench, perhaps in MAP27's store.
+  MAP27 then meets it as a thing known, and needs no line of text for it. **The map is agreed** (Vadim, 2026-12-11:
+  "agreed with all, update the plan please", to the placement told to him as "the Flip: MAP14, a side room on the
+  fitters' bench, perhaps as MAP27's store, which would also pay your 'this room should be in an earlier map'"; the
+  proposal: "The Trio, the Flip and the blank door: where each is met or used before the last maps", at the end):
+  MAP14, a side room sealed for doors, as MAP27's fitters' shop if id's store or a part of it fits MAP14's plan (the
+  design's first check; if it does, it also pays MAP27's item "the store appears in one of the earlier maps"). To
+  come first: the Flip's rule on an ordinary 64 door in the flip lab, then the room's design to him (three door
+  actions or five is still open). Nothing built.
 
 ### All maps from 17 on
 
@@ -473,7 +490,18 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   open frame changes the puzzle (MAP11 asked on 2026-12-11, as rebuilt round the booth); MAP18 and 25 could not be
   asked. The survey, the routes
   and the open questions are in "The way out's brass frame takes any door: the survey and what was built
-  (2026-12-10)", at the end. Wanted: the frame takes any door as any frame does; only the door that
+  (2026-12-10)", at the end.
+  **Answered** (Vadim, 2026-12-11: "agreed with all, update the plan please", to the survey's result as the session
+  told it; the session's reading of what that settles is in the survey's section, "Vadim's answer"):
+  - **MAP13, MAP15 (the plain frame, VIOLET's) and MAP24: to build**, each with the frame open and a pane of glass
+    over the door's far side in the night room, as MAP26 has (the survey's variant C, clean in all three). He has
+    not judged MAP26's pane in play yet: if he refuses it there, these three go back to one-door frames.
+  - **MAP08, MAP11, MAP22 and MAP15's secret frame (PINK's): they stay one-door frames**, inlaid as they are. An
+    open frame breaks each level's puzzle with or without a pane; no longer owed.
+  - **MAP21: to build** once its proof runs in a process of its own (a change to the build; the map's change is
+    made and reverted on record, commit 8d3dae6).
+  - **MAP18 and MAP25: left as they are** (their proofs could not be asked); not owed unless he asks.
+  Wanted: the frame takes any door as any frame does; only the door that
   opens onto the room makes the way out; which one that is, the player works out. Claude's notes for whoever takes
   it up:
   - `only` was put there for a reason (MAP08, 2026-11-16, in place of a grille: with an open frame any other door
@@ -1140,6 +1168,13 @@ One item at a time, each a task of its own, struck above when it is merged.
    are now the ten of "MAP29: the survey, and the concept read a second time", at the end. Answered the same day
    ("Go as you proposed, do the first version"): MAP29's first version was built before 11 (merged 2026-12-10), by
    Claude's reading of his "Go"; 11 stays owed as it stands.
+13. Agreed 2026-12-11 (Vadim, to the three things that waited for his answer: "agreed with all, update the plan
+   please"), in this order: the Trio met simply in MAP12 (the fitters' test bay, as modelled); the Flip in MAP14
+   (its 64 form in the flip lab first, then the room's design to him); the blank door used in MAP10, then in MAP18
+   (a design to him for each); the brass frames with a pane in MAP13, MAP15 (the plain frame) and MAP24, and
+   MAP21's once its proof has a process of its own. MAP08, 11, 22 and MAP15's secret frame keep their one-door
+   frames. This replaces 11's "first the maps (his to say)". Not chosen by that word, since the session put two
+   ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it).
 
 ## Pitch
 
@@ -54058,11 +54093,17 @@ a run); with it, 20 checks, 0 failed, on this package.
 MODE 1 to levelExited, 35 at 1, 0 at 0; END MODE 2 to levelExited, 52 at 1; BOOTH MODE 3 14, 0. No script error in
 any run.
 
-## The Trio, the Flip and the blank door: where each is met or used before the last maps (a proposal, 2026-12-10)
+## The Trio, the Flip and the blank door: where each is met or used before the last maps (a proposal, 2026-12-10; the placement agreed 2026-12-11)
 
 Claude's (Fable's) proposal, on Vadim's "Yes go with 1 and 2" of 2026-12-10 (2: "one placement proposal for the three
 doors met earlier or used later, since they compete for the same maps: a design for you to read, nothing built").
-**Nothing here is agreed and nothing is built.** It answers three items of "Owed": "the Trio met earlier, in a simpler
+**The placement is agreed** (Vadim, 2026-12-11: "For "Waiting for your answer" - agreed with all, update the plan
+please"). What he was told, and so what is agreed: the Trio met simply in MAP12, a fitters' test bay with leaves I and
+II mounted and the third to fit, 4 door actions; the Flip in MAP14, a side room on the fitters' bench, perhaps as
+MAP27's store; the blank door used in MAP10, then MAP18; built in that order, the Trio first. The points under "His
+to choose" below were not put to him one by one: Claude's picks stand (leaves I and II mounted; MAP14; MAP10 and
+MAP18), and the Flip's room and each use of the blank door still go to him as a design before they are built.
+**Nothing is built.** It answers three items of "Owed": "the Trio met earlier, in a simpler
 puzzle", "the Flip door in one of maps 5 to 20" and "the blank door used, in a couple of later maps".
 
 **The maps as they stand, by what each has that is new** (from the generators' opening notes): MAP08 the blank door,
@@ -55604,6 +55645,25 @@ MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
 - **C was not built anywhere**, as the brief asked. It would make MAP13, MAP15 (the plain frame) and MAP24 clean, but
   not MAP08, MAP11, MAP22 or MAP15's secret frame. It is a change to the night room as MAP26's pane was: Vadim's to
   choose.
+
+### Vadim's answer (2026-12-11)
+
+The session told him the survey's result in these words: "MAP13, MAP15 (the plain frame), MAP24: an open frame works
+only with a pane of glass over the door's far side, as MAP26 has (you have not judged that pane in play yet). MAP08,
+11, 22 and MAP15's secret frame: an open frame breaks the puzzle with or without a pane (keys and doors are no longer
+needed, or the player gets stuck). I would leave these as one-door frames. MAP18 and MAP25: could not be asked; their
+proofs are not the solver's." Vadim: "For "Waiting for your answer" - agreed with all, update the plan please".
+
+The session's reading, which he may put right:
+- **MAP13, MAP15's plain frame and MAP24 are to be built as variant C**: `way_home` without `only=True` and with
+  `grille="glass"`, the frame plain brass, the PUZZLE's `only` entry gone and `home_door` in its place, the tests
+  that relied on the refusal rewritten as the four built maps' were. In MAP24 that is frame 106; 126 and 146 stay
+  BLUE's. He agreed to a sentence that stated a fact, not a plan, and he has not seen MAP26's pane in play: if he
+  refuses the pane there, these three go back to what they are.
+- **MAP08, MAP11, MAP22 (its recess too) and MAP15's secret frame keep `only=True`** and their inlay. The item is
+  closed for them.
+- **MAP21** is clean and waits only for its proof to run in a process of its own (above).
+- **MAP18 and MAP25** stay as they are: nothing was proposed for them and nothing is owed.
 
 ### What was not surveyed
 
