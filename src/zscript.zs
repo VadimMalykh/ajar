@@ -41,6 +41,7 @@ version "4.10"
 #include "zscript/map15.zs"
 #include "zscript/map16.zs"
 #include "zscript/map17.zs"
+#include "zscript/map17wing.zs"             // MAP17's gallery and canteen, the classic package's (MODE 12)
 #include "zscript/map18.zs"
 #include "zscript/map19.zs"
 #include "zscript/map20.zs"
