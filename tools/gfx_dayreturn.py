@@ -536,6 +536,62 @@ def long_causes(out):
     out["textures/AJ22GSN.png"] = slats(64, 256, (120, 120, 116), now=True, seed=2290, rail=8).png()
 
 
+# --- the gateway in the square's south side (map_dayreturn.py, THE GATE AND THE HIGH STREET) -------------------------
+#   AJ22GP    64x144  THEN: the gateway's stone, new (the piers' faces and returns, the lintel over the gate), laid from
+#                     the ground: ashlar in the safe deposit's stone (MAP29's front, gfx_secondfix.STONE), four courses
+#                     of 32 with the joints broken by half a block, and over them, z 128..144, the lintel's course in
+#                     one length (no head joint), its top arris lit, a shadow under its edge
+#   AJ22GPN   64x144  NOW: the same forty years on, as NOW's square has its walls (gfx_square.grime): rain streaks from
+#                     the top, the foot dark and mossed, the arrises worn, a crack through two courses
+GATE_STONE = (176, 168, 152)                # gfx_secondfix.STONE: MAP29's safe deposit, the High Street's stone
+
+
+def gateway_stone(now=False, seed=2310):
+    from gfx_bus import blend
+    from gfx_square import grime, crack
+    s = GATE_STONE
+    im = Img(64, 144, s)
+    im.noise(8, seed)
+    rnd = random.Random(seed + 1)
+    for k in range(4):                                                       # the courses from the ground, 32 high
+        y = 143 - 32 * k
+        im.rect(0, y, 64, y + 1, shade(s, 0.62))                             # the bed joint
+        im.rect(0, y - 31, 64, y - 30, shade(s, 1.1))                        # the arris lit from above
+        x = 0 if k % 2 == 0 else 32
+        im.rect(x, y - 31, x + 1, y, shade(s, 0.66))                         # the head joint
+        for _ in range(6):                                                   # a little tooling on each block
+            tx, ty = rnd.randrange(2, 62), y - rnd.randrange(4, 28)
+            im.rect(tx, ty, tx + rnd.randrange(2, 6), ty + 1, shade(s, 0.9))
+    im.rect(0, 0, 64, 2, shade(s, 1.16))                                     # the lintel's course: its top lit,
+    im.rect(0, 14, 64, 15, shade(s, 0.78))                                   # its edge's underside in shade,
+    im.rect(0, 15, 64, 16, shade(s, 0.52))                                   # the bed joint under it, and its
+    for y in (16, 17):                                                       # shadow on the course below
+        for x in range(64):
+            blend(im, x, y, (40, 38, 34), 0.35 if y == 16 else 0.18)
+    for _ in range(5):
+        tx, ty = rnd.randrange(2, 62), rnd.randrange(4, 12)
+        im.rect(tx, ty, tx + rnd.randrange(3, 8), ty + 1, shade(s, 0.9))
+    if now:
+        for y in range(im.h):                                                # forty years: greyer, darker
+            for x in range(im.w):
+                blend(im, x, y, (96, 94, 88), 0.32)
+        grime(im, seed + 2, foot=34, moss=True, streaks=6)
+        crack(im, 40, 50, 60, random.Random(seed + 3), f=0.6)
+        for k in range(4):                                                   # the arrises worn: a block's lit top
+            y = 143 - 32 * k - 31                                            # edge gone here and there
+            for _ in range(3):
+                cx, n = rnd.randrange(2, 56), rnd.randrange(3, 8)
+                for x in range(cx, cx + n):
+                    blend(im, x, y, (118, 112, 100), 0.7)
+                    blend(im, x, y + 1, (70, 66, 60), 0.35)
+    return im
+
+
+def gateway(out):
+    out["textures/AJ22GP.png"] = gateway_stone().png()
+    out["textures/AJ22GPN.png"] = gateway_stone(now=True).png()
+
+
 def make(out):
     for livery in LIVERIES:
         bus(out, *livery)
@@ -544,3 +600,4 @@ def make(out):
     timetable(out)
     fitters_plate(out)
     long_causes(out)
+    gateway(out)
