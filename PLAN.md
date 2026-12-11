@@ -698,7 +698,7 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
-  Proposed 2026-12-11, not answered: the store in MAP14 as the Flip's room (it fits south of the canteen), the hall
+  Agreed 2026-12-11: the store in MAP14 as the Flip's room (it fits south of the canteen), the hall
   in MAP13 ("MAP27's parts in the maps 11 to 20: the placement", at the end).
 - ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
   2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
@@ -1059,8 +1059,8 @@ frame, door, key or monster moves, and the proofs stay as they are.
   memorable things. The places by sector, his words and Claude's first notes: "MAP27's parts in the maps 11 to 20:
   which parts, and something to remember them by", at the end. Each part is a task of its own (a design first, to
   him), and its memorable thing is built in MAP27 in the same task.
-  **The placement is proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's go with" this item; told to him in
-  short, **not answered, nothing built**: "MAP27's parts in the maps 11 to 20: the placement", at the end): MAP11
+  **The placement is agreed** (Vadim, 2026-12-11: "Yes, let's go as you recommend", to the four choices with
+  Claude's pick first in each) as proposed that day (Claude on Fable, on Vadim's "Let's go with" this item: "MAP27's parts in the maps 11 to 20: the placement", at the end): MAP11
   the waiting hall and the museum's way (the level begins in the waiting hall), MAP13 the trials hall, MAP14 the
   store (with the Flip), MAP17 the gallery and the canteen, MAP20 the cistern; each only in the classic package
   (a part of id's map needs Doom's wad at build time, as MAP25's Entryway does); a lab first, map PARTS, with every
@@ -1151,7 +1151,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
-   design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed, not answered ("MAP27's
+   design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed and agreed the same day ("MAP27's
    parts in the maps 11 to 20: the placement", at the end); a lab of the parts first (built 2026-12-11: "The
    parts lab", at the end).
    Added 2026-12-06 (Vadim's idea; with MAP30): the early places AFTER in Doom's look.
@@ -55806,7 +55806,16 @@ Institute's look beside id's) takes MAP01 as one more candidate: a board for him
 **Advised** (Claude): B, and first the try-out of Entryway in the Institute's look, a small task that changes no
 level and shows whether THEN reads as the Institute. **Open with Vadim**: A, B or neither; the reading of THEN;
 with B, the way out behind id's exit door or on the green corridor.
-## MAP27's parts in the maps 11 to 20: the placement (a proposal, 2026-12-11, Claude on Fable; told to Vadim in short, not answered; nothing built)
+## MAP27's parts in the maps 11 to 20: the placement (a proposal, 2026-12-11, Claude on Fable; agreed by Vadim the same day)
+
+**Agreed** (Vadim, 2026-12-11, asked what the four choices were and told them with Claude's pick first in each:
+"Yes, let's go as you recommend"). So: the pairing as below (MAP11 the waiting hall and the museum's way, MAP13 the
+trials hall, MAP14 the store as the Flip's room, MAP17 the gallery and the canteen, MAP20 the cistern); MAP11 begins
+in the waiting hall; the cistern goes to MAP20 in the Institute's pump-room look with a plate INSTITUTE SUPPLY; a
+plain find, not a counted secret, lies where id hides something in the room. He was told these four in a few lines
+each, not the whole of this section: what else it says (no monsters in a wing, id's other mouths shut, nothing of
+MAP27 changed, the order) is Claude's and stands until he says otherwise. He had not walked the lab when he
+answered. What follows is the proposal as it was written.
 
 On Vadim's "Let's go with" this item of "Owed" (2026-12-11). It answers what "MAP27's parts in the maps 11 to 20:
 which parts, and something to remember them by" left open: which part in which map, by which way in, and what the
