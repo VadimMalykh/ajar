@@ -223,6 +223,9 @@ def peaceful(first_thing, first_sector):
 # =================================================================================================================
 # THE SQUARE, THE BUS, THE SHELTER, THE LANE (both times, MAP10's plan)
 # =================================================================================================================
+TIMETABLE28 = "AJ28DT2"                 # THEN the shelter's timetable: MAP28's sheet (MAP22's rows, each line's hours,
+                                        # N4 at night under a rule; gfx_return_dressb.timetable28): AJ22TT until
+                                        # 2026-12-11 (PLAN.md, "MAP22: the town THEN behind the square's gate", C)
 MOUTHS = {}         # (copy, door number 1..8): its mouth (NOW's coordinates)
 for c in t.copies:
     S, L, then = AT_[c.when], (DAY if c.then else NIGHT), c.then
@@ -250,7 +253,7 @@ for c in t.copies:
     if ten.LOOK:
         for a, b in (((256, -144), (448, -144)), ((256, -208), (256, -144)), ((448, -144), (448, -48)), ((448, -48), (512, -48))):
             S.line(a, b, upper="AJQSF", exact=True)
-        pieces(S, -208, (448,), "x", "AJ22TT" if then else "AJQSA")
+        pieces(S, -208, (448,), "x", TIMETABLE28 if then else "AJQSA")
     # the bus stands free: past its two ends and along the lane behind it
     ajarmap.fitted(S, (-640, -48, -400, 192), [], floor=0, light=L, **PAVE, **SQUARE)
     ajarmap.fitted(S, (400, -48, 640, 192), [], floor=0, light=L, **PAVE, **SQUARE)
@@ -958,6 +961,29 @@ ajarmap.door(m, RED, *St.P((-192, 8)), frame=101 + THEN_ID)                    #
 ajarmap.door(m, YELLOW, *St.P((SX + 1700, 1250)), angle=180)                   # on the station's far platform THEN
 ajarmap.door(m, BLUE, 600, 1450 + TY, angle=180)                               # in the rooms behind the foyer NOW
 t.clocked(256, 966, 270, when=THEN)                                            # the fitters' corner THEN, under the plate
+
+# =================================================================================================================
+# THE NEW BUS'S ROUTE PLATES, AS MAP28'S (PLAN.md, "MAP28: the dressing of the goods cellar and the exit": the same
+# bus in MAP22 to follow it; tools/map_return_square.py, "the dressing"; gfx_return_dressb.PLATES). THEN each door's
+# route plate on the 10's side beside it at the eye (41..63 over the ground: AJ28BP<n>), on the piece to the door's
+# right as one faces it (the south face's piece east of the door, door 6's the bus's end; the north face's west of
+# it), and over the door no plate (AJ28BTP). Their words are MAP22's own (1 the hotel, 2 the theatre, where RED's
+# far side is, 5 the station, 7 the depot, 8 the other stop; 3 and 6 the number only) with the timetable's hours.
+# Not door 4: MAP28's plate there is N4, 23.30 - 4.30, the night line's; MAP22's door 4 is an ordinary frame whose
+# plate "stays blank THEN" (PLAN.md, "No frame on the bus is the time door's alone"; nothing runs on line 4): MAP22's
+# blank plate stays over it, and nothing beside it. NOW's old bus is not touched.
+PLATE_DOORS = (1, 2, 3, 5, 6, 7, 8)
+
+
+def route_plates():
+    for n in PLATE_DOORS:
+        a, b = MOUTHS[THEN, n]
+        St.line(a, b, upper="AJ28BTP")
+        p, q = (b, (b[0] + (48 if n == 6 else 64), b[1])) if n <= 6 else ((a[0] - 64, a[1]), a)
+        St.line(p, q, mid=f"AJ28BP{n}")
+
+
+route_plates()
 
 # =================================================================================================================
 # THE SKY: THEN by day. The map's own sky (mapinfo sky1) is MAP10's NOW; every THEN sector open to the sky is
