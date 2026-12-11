@@ -56919,3 +56919,47 @@ The last full build was plain, with everything committed (`./build.sh`, PyPy, at
 - Seen frontally, the doorway in the foyer shows the bus side's white stone recess inside its mahogany reveals,
   through the portal.
 - From across the square the plates' numbers are small. They are readable in the slant view, the hours are not.
+
+## MAP28: the dressing, the join and the last round (2026-12-11, the session)
+
+The two tasks were joined into `map28-dress-a` and merged as one. What the session did and saw:
+
+- **Sent back before the join**: the cellar's heap. In the first pictures it was six square levels one on another,
+  a small stepped pyramid under the hole. It is now ragged levels off one another, a crown of three pieces, loose
+  lumps round its foot, brick and earth mixed. Nothing else was sent back.
+- **The join's mends**: both workers had named their test of views `map28dresstest.zs` with the class
+  `Map28DressTest`. Parts 1 to 3 keep that name (MODE 17, MAP28 and MAP22); the cellar's and the exit's are
+  `map28dressbtest.zs`, `Map28DressBTest` (MODE 28, MAP28). `mapinfo.txt` and `gfx_return.py` keep both sides. The
+  two tasks' sector tags (2892 to 2898 and 2296, 2297; 28601 to 28606) and their control sectors (east of the map
+  at x 7808; west at x -1664) do not meet. One new editor number, 20660 (the desk lamp); none is taken twice.
+- **The turn** (15:27 to 17:27) brought MAP25's Entryway, MAP13's trials wing and MAP11's waiting hall (both
+  classic package only) from main. The pack was made twice: the first was built while the turn's merge came in, so
+  `wt.sh pack` refused it; the checks ran on the first, and the second differs from it only by MAP11's wing (12
+  new entries, `zscript.zs`, `ajar.zs`; the classic package one map more). MAP28.wad and MAP22.wad are the same
+  bytes in both.
+- **Checks on the joined package**, one run each, failed 0 each, no script error in any log:
+
+  | map | mode | passed | |
+  |---|---|---|---|
+  | MAP28 | 3 | 141 | the level exited (TIMEOUT 1100) |
+  | MAP28 | 4 | 25 | |
+  | MAP28 | 5 | 15 | |
+  | MAP28 | 7 | 101 | |
+  | MAP28 | 9 | 66 | the level exited |
+  | MAP28 | 10 | 129 | the level exited |
+  | MAP28 | 16 | 39 | |
+  | MAP22 | 1 | 106 by its own count | the level exited |
+
+  The counts are the lines `AJARTEST name=1` of each log, as worker a counted (its MODE 3: 140). MAP22 MODE 1's log
+  has six lines fewer than the worker's run (109 against 115): those six are MAP23's first checks after the exit,
+  cut by the run's end; MAP22's own line reads `dayReturnDone=1 checks=106 failed=0` in both. The view modes (MAP28
+  6, 8, 11, 12, 17, 28; MAP22 3, 17) ran to their ends.
+- mapcheck on the joined code: MAP28 6308 sectors, the same 10 WALLs as main; MAP22 1633 sectors, the same 26 lines
+  as main. thingcheck 0 and itemcheck 0 for both.
+- pkgdiff, main's package against the packed one: 6070 entries identical, 8 differ (`maps/MAP28.wad`,
+  `maps/MAP22.wad`, `mapinfo.txt`, `textures.txt`, `zscript.zs`, `zscript/night.zs`, `zscript/town.zs`, the
+  timetable `patches/AJ28DT2H.png`), 2 gone (MAP22's flat stand, `AJWSA0`, `AJWSB0`), 65 new (the `AJ28A` and
+  `AJ28B` pictures, `AJ8LA0`, three scripts). MAP29, MAP05, MAP07 and every other map are byte for byte main's;
+  the classic package is main's.
+- **Not tested**: nothing was played by hand. `night.zs` changed for every map with a falling deck (a sector's
+  `user_rest`, 0 unless a map sets it): only MAP28 sets it, and no other map's wad or test was run for it.
