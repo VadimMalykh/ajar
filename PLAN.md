@@ -469,8 +469,9 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   out). Left: MAP08, 11, 13, 15 (the plain one for VIOLET and the secret one for PINK), 18, 21, 22, 24 and 25 (the
   generators' `way_home(only=True)`). MAP05 and 06 take any door already, MAP20's two since 2026-11-29.
   Built on 2026-12-10: MAP12, 16, 23 and 28 take any door. The solver found that the open frame changes nothing in
-  them, nor in MAP21, but MAP21's proof then no longer fits the build's memory. In MAP08, 13, 15, 22 and 24 the
-  open frame changes the puzzle; MAP18 and 25 could not be asked; MAP11 is being rebuilt. The survey, the routes
+  them, nor in MAP21, but MAP21's proof then no longer fits the build's memory. In MAP08, 11, 13, 15, 22 and 24 the
+  open frame changes the puzzle (MAP11 asked on 2026-12-11, as rebuilt round the booth); MAP18 and 25 could not be
+  asked. The survey, the routes
   and the open questions are in "The way out's brass frame takes any door: the survey and what was built
   (2026-12-10)", at the end. Wanted: the frame takes any door as any frame does; only the door that
   opens onto the room makes the way out; which one that is, the player works out. Claude's notes for whoever takes
@@ -55435,6 +55436,9 @@ nothing in every map.
 | MAP08 (BLUE) | A | 13 | 289,002 | 0 | | BLANK, GREEN, RED, VIOLET, YELLOW, frames 111 and 112, keys 1-4, both dashes | |
 | | B | **12** | 565,827 | **720** | cash, east, gallery, night, roof, west, keys 1-3 | no longer: VIOLET, YELLOW, the dash from the office to the night room | not clean |
 | | C | 13 | 657,273 | **34,497** | 13 places, keys 1-4 | the same | not clean |
+| MAP11 (VIOLET) | A | 10 | 122,867 | 0 | | GREEN, RED, keys 1 and 2, the Pair TEAL | |
+| | B | **9** | 216,238 | 0 | nothing | **no longer: GREEN, keys 1 and 2** | not clean |
+| | C | 10 | 161,931 | **8,862** | gallery, hall, night, key 1 | the same | not clean |
 | MAP12 (VIOLET) | A | 9 | 12,423 | 0 | | GREEN, RED, keys 1 and 2, the Pair TEAL | |
 | | B | 9 | 21,670 | 0 | nothing | the same | **clean** |
 | MAP13 (VIOLET) | A | 23 | 1,090,138 | 0 | | 20 parts, among them keys 1, 2 and d | |
@@ -55483,6 +55487,16 @@ The full table gives each route step by step.
   720 states are stuck, and the night room, the roof and keys 1-3 can be lost. The stuck states belong to solve's
   second search (the dash), which keeps no way into them. A pane over BLUE's far side (C) does not mend it: 34,497
   stuck states, and nearly every place can be lost.
+- **MAP11** (asked on 2026-12-11, once its rebuild round the booth was in main). B's shortest solution has 9 door
+  actions against 10, and needs neither GREEN (the pump room, key 2) nor the night room's lock:
+  1. Hang RED in 101, go through it to the gallery and round to the archive, and hang VIOLET in 106.
+  2. Fetch a TEAL leaf from the hall, go through VIOLET into the night room, and hang the leaf in the brass frame.
+  3. Walk out to the hall, fetch the other leaf, and swap it for VIOLET in 106.
+  4. Go through the leaf into the night room and swap VIOLET in.
+
+  Nothing is stuck and nothing is lost, but the level's two keys and one of its doors fall out of it. A pane over
+  VIOLET's far side (C) keeps them and breaks it otherwise: 8,862 stuck states, and the gallery, the hall, the
+  night room and key 1 can be lost.
 - **MAP13.** The shortest solution is the same length, but keys 1, 2 and d (the night room's lock and its target
   through VIOLET) are no longer needed. The way without them is 24 door actions:
   1. Hang VIOLET in 101, go through it into the night room, and hang the other TEAL leaf in the brass frame. The
@@ -55586,13 +55600,13 @@ MAP23's refusal of the clocked door in 109 stays: 109 has no twin.
     from 123 and swapped in for GREEN, which makes no way out, then GREEN is swapped back, which makes it.
   - To be taken up when MAP21's proof can run in a process of its own, as MAP26's model does, or with less memory.
     That is a change to the build, not made here.
-- **Not clean under B: MAP08, MAP13, MAP15 (both frames), MAP22 and MAP24.** Their frames still take H only.
+- **Not clean under B: MAP08, MAP11, MAP13, MAP15 (both frames), MAP22 and MAP24.** Their frames still take H only.
 - **C was not built anywhere**, as the brief asked. It would make MAP13, MAP15 (the plain frame) and MAP24 clean, but
-  not MAP08, MAP22 or MAP15's secret frame. It is a change to the night room as MAP26's pane was: Vadim's to choose.
+  not MAP08, MAP11, MAP22 or MAP15's secret frame. It is a change to the night room as MAP26's pane was: Vadim's to
+  choose.
 
 ### What was not surveyed
 
-- **MAP11**: another session is rebuilding it.
 - **MAP18**: proved by a measure of its own (`map_clockdept.measure`), which has no notion of the brass frame or of
   which door it takes.
 - **MAP25**: `puzzle25` proves by assertions (no search). It was asked by reachability instead:

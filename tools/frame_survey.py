@@ -50,6 +50,7 @@ ROOT = os.path.dirname(HERE)
 from ajarmap import HOME, SECRET_HOME, BLUE, GREEN, VIOLET, PINK          # noqa: E402
 PUZZLE_MAPS = {
     "MAP08": ("map_hinges8", "PUZZLE", HOME, BLUE, None),
+    "MAP11": ("map_institute1", "PUZZLE", HOME, VIOLET, None),
     "MAP12": ("map_institute2", "PUZZLE", HOME, VIOLET, None),
     "MAP13": ("map_institute3", "PUZZLE", HOME, VIOLET, "NOT_LEAVES"),
     "MAP15": ("map_institute5", "PUZZLE", HOME, VIOLET, None),
@@ -87,7 +88,7 @@ def twin_clock_moves():
 
 
 TWIN_CLOCK = {"MAP24": _map24_clock}            # B as the game has it, where the brass frame has a twin
-ORDER = ["MAP08", "MAP12", "MAP13", "MAP15", "MAP16", "MAP18", "MAP21", "MAP22", "MAP23", "MAP24", "MAP25", "MAP28"]
+ORDER = ["MAP08", "MAP11", "MAP12", "MAP13", "MAP15", "MAP16", "MAP18", "MAP21", "MAP22", "MAP23", "MAP24", "MAP25", "MAP28"]
 
 
 def check_ids():
@@ -666,7 +667,7 @@ NOT_SURVEYED = {
              "which has no notion of the brass frame or of which door it takes: BLUE is left out of the track by "
              "design and the night room is behind the shutter. Not surveyed.",
 }
-NAMES_H = {"MAP08": "BLUE", "MAP12": "VIOLET", "MAP13": "VIOLET", "MAP15": "VIOLET (secret: PINK)", "MAP16": "VIOLET",
+NAMES_H = {"MAP08": "BLUE", "MAP11": "VIOLET", "MAP12": "VIOLET", "MAP13": "VIOLET", "MAP15": "VIOLET (secret: PINK)", "MAP16": "VIOLET",
            "MAP18": "BLUE", "MAP21": "GREEN", "MAP22": "BLUE", "MAP23": "BLUE", "MAP24": "BLUE", "MAP25": "BLUE",
            "MAP28": "VIOLET"}
 LABEL = {"A": "A", "B": "B", "C": "C", "Bs": "B, the secret frame alone open", "Cs": "C, the secret frame",
