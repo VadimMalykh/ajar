@@ -58631,3 +58631,160 @@ it another of AJYQ*/R* or a new picture. The ports are the sectors x 1648..1664 
 (3088, -3600, 3152, -3584), tag 2965, closed on its floor at 8; its hall face is the upper of line (3088, -3584)-(3152,
 -3584), AJ29CD; inside it is 160 by 128, ceiling 136, empty. Free for stage 2: sector tags 2966 and 2968..2979;
 thing ids 2960..2969 and 2972..2979; DoomEdNums 20582..20589.
+
+## MAP29: the third version, stage 2 (built 2026-12-11)
+
+Stage 2 of "MAP29: the third version, the High Street bigger" (above): the design's ideas on stage 1's ground, six
+mends from stage 1's pictures, and the day: a company in each new place and the supplies (built last, on top of
+`map29-play4`'s VIOLET company, after main was merged in). The build prints `MAP29: solvable in 11 door actions,
+627298 states, 0 stuck`.
+
+**The change of BLANK V** (Claude on Fable, in the brief; the design said the projection box). BLANK V leans on the
+site's trestle beside BLANK IV, at its north end, facing north. In the box it would have been a door carried from the
+picture house to the site's frame for a secret: a long carry for an optional thing, and a door lying where nothing
+else of the night's work is. At the trestle both spares are where the works order says they are, and the second
+stray place is a second hanging at the same frame. The model: `doors[BLANK5] = dict(blank=True, lean="site")`,
+`pool=["call office", "cold store"]`, both places in `optional`, one walk more `("cold store", "street")`.
+
+**What is built, and where.** The town module (`tools/map_secondfix_town.py`), its pictures
+(`tools/gfx_secondfix_town.py`), `src/zscript/map29town.zs`, the tests in `src/zscript/map29towntest.zs`.
+- **BLANK V** (door kind `BLANK5 = 21` in ajarmap.py and blank.zs; sprites AJBS, AJBT; its blank face AJBLK5, a
+  chalked V): on the site's trestle (1964, -2086), beside BLANK IV. Hung at the site's frame either blank is a
+  Stray door (the game's own rule); the pool is the call office (line 270) and the cold store (line 271), and it
+  never gives the same place twice (ajar.zs DrawStray, strayLeft): the first blank hung opens onto one, the second
+  onto the other. The fitter's lab is not changed.
+- **The cold store** (COLD_BOX 2960, -3744, 3216, -3584: made 64 wider to the west for the ground before the place
+  and the prize): the second stray place (`stray_place(m, 1, ...)`, line 271, on its east wall x 3200), a counted
+  secret (the level has 4 now). White tiles to the ceiling (AJ29CI), a rail with hooks under the ceiling (a 3D floor,
+  tag 2966, its hooks a masked middle AJ29KH), blocks of ice and crates as bodies (AJ29KI, AJ29KC), a drain, one caged
+  lamp (Map29CageLamp, 20582: the bulkhead's lit picture on the wall, lit by night and by day), frost on the inside of
+  the door (AJ29CE). The prize: a soul sphere on a block of ice in line with the place. Its steel door (tag 2965)
+  opens from inside only, by USE, and stays open.
+- **The screen** (the row 30 idea). The upper of line (1136, -3472)-(1136, -3216) is the camera texture AJ29FM
+  (ANIMDEFS, 512 by 256 fitted to 256 by 128), lit 208. Map29Town puts a camera (AjarCam) on NOW's square at
+  (2240, 8296), 64 over the ground, looking north at door 4 (field of view 50). The sector before the screen is
+  desaturated, so the film is grey. The first wave of the turn (cause 69, after 0: nine ambushers) stands before
+  door 4 from the level's start as figures (Map29Figure: each one the monster its ambusher will make, in its first
+  pose, not a monster, not solid, not counted, not shootable; it is gone the tic its ambusher makes the monster).
+  So the counts and the turn are as they were. The projector whirrs: ajar/hum, pitched up, quiet, looped, from the
+  box. The film is named in the foyer: the notice board (80 wide) says TONIGHT / TOMORROW / CONTINUOUS PERFORMANCE;
+  a bill of TOMORROW (the square with the bus and figures before its door, a line of small print) hangs on the
+  stair's landing face, which faces the street door. The two old bills stay as coming attractions.
+- **The ports** (the row 40 idea): each is an `ajarmap.oneside` doorway, blind (line ids 2972, 2973, 2974; their odd
+  faces at x 1648 face the auditorium). From the box the auditorium is seen and shot. From the seats each port shows
+  the projector's glare: a lit chamber off the map (680, -3420, 704, -3388; line 2975, a gate naming the middle port
+  back; at the auditorium's floor, 48 to 288, because the portal is aligned by the floors). Monsters in the
+  auditorium do not see into the box.
+- **Mends from stage 1's pictures.**
+  1. The canopy: its 3D floor takes its control sector's light now (232 by night: the pavement under it lit, its
+     soffit's lamps AJ29SL and the fascia's bulbs AJ29CC); by day, when the signal goes out, 192, the lamps out
+     (AJ29SM) and the bulbs dark (AJ29CQ).
+  2. The pay box's sign is whole: the front is laid as one picture on its pieces (`exact="lower"`; a lamp's pool cut
+     it at x 1920 and it read BO|BOX OFFI).
+  3. The projector: the mechanism on its pedestal (AJ29PJ), the lamp house behind it (AJ29PK), a lens barrel to the
+     middle port (a 3D floor, tag 2968, AJ29PQ), two spool cases on the north side only (Map29Spool, 20583, wall
+     sprites AJ2SA0), the south side plain with its door (AJ29PN).
+  4. The lane: back doors (AJ29LD) and yard gates (AJ29LY) at uneven steps; a whitewashed stretch of yard walls on
+     the east side (AJ29LW, a gate AJ29LX); four dustbins, three stacks of crates and a handcart (AJ29HC) as bodies,
+     never more than 32 out from a wall; a bulkhead on its bracket on the west wall in place of the middle standing
+     lamp.
+  5. The viaduct: two piers either side of the arch (AJ29VP, to the parapet's top, stone quoins, the face's string
+     course and coping carried round them) and the line's number plate (27) over the arch (in AJ29VA).
+  6. The stalls in three kinds: five sheeted, four bare boards with empty crates under (AJ29TB), one with its scales
+     and a stack of baskets (bodies AJ29WS, AJ29BK).
+- **The day** (the turn's ambushers, cause 69, laid after every other ambusher of the level so that none before is
+  thinned otherwise; each names its place in args[4], and `Map29Town.CompanyHere` says when it may come; one small
+  hook in ajar.zs AmbushTick asks it, and lets the audience come without its flash and without a target).
+  - The picture house: the audience, eleven in the rows (each in the 64 before its seat), facing the screen: six
+    shotgun guys, four imps, the revenant in the front row. They are put there the moment the turn's company is due
+    and he does not see the place (no flash, not woken). Doom's own rules wake them: a shot heard, or he in front of
+    them. The ports are blind, so from the box he has the first volleys and they come round by the foyer and the
+    stair.
+  - The market: two mancubi either side of the clock (the east stalls 16 shorter for them: the aisle by the clock 112
+    wide), six imps among the stalls, all when he is in the hall; two hell knights in by the gateways behind him once
+    he is 300 into the hall.
+  - The back lane: two spectres from the north and two demons from the south (one behind the other, about 500 off)
+    when he is in the middle of the long stretch (y -2100..-1700).
+  - The viaduct: two cacodemons from the deck, over the parapet, when he is in the street south of the canopy.
+  - The supplies, by day only (when the signal goes out): the market's first-aid post's shutter goes up (tag 2969) on
+    two medikits; the picture house's fire point in the foyer (a red cabinet 48 wide and 48 deep on the south wall, FIRE / POINT, an axe
+    and a bucket on its back board, BREAK GLASS) has its glass broken (line 2976) and a berserk pack in it. By night
+    both are shut and nothing lies loose in the new places.
+  - The budget (tools/budget.py, skill 3): 94 monsters, hp 14410, ammunition x1.68 (main's 67, 9730, x2.32); skill 1
+    46 monsters, x2.95. Above the game's least (1.6), so nothing was thinned; the new places bring no ammunition of
+    their own but the shotgun guys' shells.
+- **The trail.** The works order's last line: SPARES IV AND V: AT THE SITE. (gfx_secondfix.ORDER_FOOT, and the
+  sheet's words in map29.zs). No fitters' board at the arcade's mouth.
+
+**Ids taken.** Door kind 21 (BLANK5). DoomEdNums 20582 (the cage lamp), 20583 (a spool case). Sector tags 2966 (the
+rail), 2968 (the lens barrel), 2969 (the first-aid post's shutter); 3D floors' control sectors 4 and 5 of the town
+module's row. Line ids 271 (the cold store's place), 2972..2974 (the ports), 2975 (the glare), 2976 (the fire
+point's glass). Free still: sector tags 2970..2979; line and thing ids 2977..2979 (thing ids 2960..2969 too);
+DoomEdNums 20584..20589.
+
+**Not as designed.**
+- BLANK V leans at the site, not in the box (above).
+- The screen shows the square all the time, not "after the turn the square emptied" as a separate picture: it is a
+  camera, so after the turn it shows what is there (the figures are gone; the monsters walk through door 4 into THEN).
+- The figures stand in two files on the ambushers' spots, so from the camera most of them are behind one another:
+  two or three are seen clearly.
+- The bill on the stair is on the landing's face only (64 wide), not across the whole stair's side.
+- The audience is put in its seats at the turn while he does not see the place, not "when he is next there" (they
+  must be sitting when he comes in).
+- The knights come "300 into the hall" by x (300 east of the hall's west wall), not by the way he walked.
+- The fire point gives a berserk pack (its axe); the brief left what it gives to the budget.
+
+**Tests.** (the full build's package; tools/smoke_MAP29_*.cfg)
+- 44 and 45, the two stray places (45 with the pool's order forced the other way): BLANK V on the trestle, four
+  secrets, the pool "270 271", the cold store shut, its prize; BLANK IV hung at the site's frame opens onto one place,
+  goes at 175 tics, BLANK V opens onto the other; 44 goes on through into the cold store, takes the soul sphere, opens
+  its door from inside by USE (shut before), walks out into the hall and back in (it stays open). 15 and 8 checks, 0
+  failed.
+- 46, the ports: from the box a trace from the eye reaches a zombieman in the auditorium and a hitscan from the box
+  hurts it; neither it nor a second one on the seats has the box's player in sight; the port is a portal to the glare
+  (2975) with blocksight; the two in the auditorium see each other. 6 checks, 0 failed. Its picture: the three ports
+  from the seats, lit panes.
+- 47, the screen: the camera on NOW's square at (2240, 8296, 64) looking north, AJ29FM on the screen's line, the whirr
+  started; the first wave's nine figures, each in the camera's view, before the turn; at the turn every figure gone
+  with its ambusher and the counted monsters as before. 6 checks, 0 failed.
+- 48, the day: by night 11, 2, 4, 2 and 8 of the town's ambushers wait, nobody in the new places, the canopy lit
+  (232), the first-aid post shut on its two medikits, the fire point's glass whole on its berserk pack; he stands in
+  the hall, the lane's middle and the street south of the canopy and nothing comes; the turn: the audience in its
+  seats at once, eleven, idle, facing the screen, the rest still waiting; the canopy out (192), the shutter up, the
+  glass broken; in the hall the mancubi and imps come, the knights not until he is 300 in, then they come; the lane's
+  four in its middle; the cacodemons south of the canopy; walking up to the fire point he takes the berserk pack, to
+  the first-aid post both medikits. 15 checks, 0 failed. Its pictures: the audience from behind
+  the back row (the screen showing the square), the market's company coming.
+- 42 and 43, 47 pictures each (21 views added: the cold store, the screen from both rows, the camera's view, a port
+  from the seats, the bill, the board, the pay box, the projector from both sides, the canopy from under it, the
+  viaduct's face, three of the lane, two of the stalls, the fire point, the first-aid post). 6 checks each, 0 failed.
+- Every old mode of MAP29 once on the full build after main was merged in: 1 map29Played 55, 2 map29Recovery 54,
+  3 map29Rules 31, 11 map29Done 28, 13 map29Morning 54, 14 map29Company 19, 15 map29Run 19, 17 map29Seat 17,
+  18 map29Porch 15, 19 map29Doorway 56, 22 map29SeatKey 14, 23 map29Site 24, 24 map29Well 12, 25 map29Kiosk 10,
+  28 map29CallDoor 13, 40 map29Town40 33, 41 map29Town41 11, and the pictures 27, 29, 30: none failed, no script
+  error. Mended on the way: mode 1 counts five blanks, mode 13 two lit bulkheads (the lane's bracket); modes 13 and
+  18 count door 4's company without the town's companies and the audience (the ambushers with a place in args[4],
+  the monsters in the picture house); mode 40's "no monster or ambusher in the new places" leaves out the turn's
+  ambushers. Mode 18's times: the last of wave 1 had him 42.2 s after the turn, every one 79.5 s.
+- mapcheck: 2 problems, both MAP04's SLOTs, as on main (the fire cabinet made 48 deep, the cold store's crates laid
+  to the wall and the glare's stub widened to clear three SLOTs of their own; 20578, 20582 and 20583 are on walls);
+  thingcheck 0 (the two spool cases apart by 12); itemcheck 0. The budget as above.
+- pkgdiff against main's package (built from 2efab86, which is past this task's merge of main): this task's entries
+  are MAP29's wad, mapinfo.txt, animdefs.txt, zscript.zs, ajar.zs (the hook), blank.zs, map29.zs, map29test.zs, the
+  two town zscript files, the works order's picture (AJ2VA0) and the new pictures (BLANK V's AJBSA0, AJBTA0, AJBLK5
+  among them); the rest that differs (LOOP, the wings of MAP11, 13, 17 and 20, AJIQ311M) is main's since the merge.
+  The classic package differs only in MAP11, 13, 17 and 20, the same wings: nothing of this task.
+- Every file in the worktree is vadim's.
+
+**What reads weak.**
+- The screen's company: the first wave stands in two files on its spots, so the camera sees two or three of them
+  clearly; the film is small from the back row.
+- The ports from the seats are three small lit panes high on the back wall; from the box the auditorium is seen
+  through slots 32 by 24.
+- The fire point is a small red cabinet close by the foyer's south-east corner; its glass reads only by its streaks
+  and BREAK GLASS.
+- The market's company comes in a flash among the stalls (as door 4's company does); the tarpaulins hide the imps
+  from the gateways.
+- The scales and the baskets are small on a 40 high stall.
+- The cold store's Stray door face (the rainbow ?) is the game's stray place face, as the call office's.
+- The canopy seen from under it shows the foyer's ceiling through the doorway as much as the soffit's lamps.
