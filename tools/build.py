@@ -73,8 +73,10 @@ lines27 = kept_model("MAP27", ["puzzle27.py", "puzzle27v2.py"], "puzzle27.build_
 # (/usr/bin/python3), which holds less for a large search (as MAP26's model above); their lines are the same under
 # both. MAP21: its proof (2,377,061 states, the frame still GREEN's alone) was killed under PyPy at 3 GB in a process
 # of its own, at 3,046 MB (2026-12-11); under CPython it took 1.5 GB and 25 minutes, on a machine busy with other
-# builds. MAP15's, 1,295,518 states, took 1.8 GB under PyPy.
-CPYTHON_PROOFS = {"MAP21"}
+# builds (with the brass frame open, 3,230,497 states: 2.2 GB and 21 minutes). MAP15's, 1,295,518 states, took 1.8 GB
+# under PyPy; with its brass frame open, 1,869,976 states, 2,682 MB: it passed, with a tenth of the 3 GB to spare, so
+# it is proved under CPython as well (2026-12-12).
+CPYTHON_PROOFS = {"MAP15", "MAP21"}
 todo_at = os.path.join(root, "build", "proofs-todo.pickle")
 kept_at = os.path.join(root, "build", "proofs.json")
 if os.path.exists(todo_at):
