@@ -4,12 +4,10 @@
     carried over it, laid where the wall was): a mouth 112 to 128 wide shut double doors of the Institute (two leaves
     of its ordinary shut door, gfx_institute.leaf, meeting in the middle, in a steel frame); a wider one a steel
     roller shutter, down (slats, a guide rail each side, the roller's box over it, a bottom bar with a handle and a
-    padlocked hasp), in the Institute's khaki steel (its benches' and cabinets' KHAKI);
-  * the shut doors along a wing's corridor (map_parts.FACES): the Institute's ordinary shut door, 64 wide, on the
-    corridor's wall (gfx_institute.face with no keys).
+    padlocked hasp), in the Institute's khaki steel (its benches' and cabinets' KHAKI).
 
-Names AJPM...: AJPM<the part's initial><id's line> for a mouth (AJPMW546: the waiting hall's line 546), AJPMD<look>
-<shift> for a corridor's door. gfx.py calls make(out)."""
+(The shut doors along the wings' corridors, map_parts.FACES, are gfx_institute's: gfx.py draws them with the SIGNS.)
+Names AJPM<the part's initial><id's line> (AJPMW546: the waiting hall's line 546). gfx.py calls make(out)."""
 import random
 
 import gfx_institute as G
@@ -224,5 +222,3 @@ def make(out):
             put(s["name"], doors(s["wall"], s["w"], s["shut"], s["shift"], 7100 + line))
         else:
             put(s["name"], shutter(s["wall"], s["w"], s["shut"], s["shift"], 7100 + line))
-    for (look, wall, shift, keys, words), nm in P.FACES.items():
-        put(nm, G.face(look, wall, shift, keys, words))

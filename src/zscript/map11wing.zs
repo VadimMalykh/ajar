@@ -148,8 +148,8 @@ extend class AjarHandler
 			case 4: WhPose(mo, 700, 530, 352); break;                      // ... straight on from the lobby
 			case 5: WhPose(mo, 1056, 480, 0); break;                       // the corridor from the opening, east
 			case 6: WhPose(mo, 1392, 480, 180); break;                     // ... from the hall's end, west into the lobby
-			case 7: WhPose(mo, 1216, 530, 270); break;                     // its south wall: the shut doors
-			case 8: WhPose(mo, 1250, 420, 90); break;                      // its north wall: the notice board, the bench, the fire point
+			case 7: WhPose(mo, 1232, 424, 90); break;                      // its north wall: the shut door (AJIU300, MAP13's)
+			case 8: WhPose(mo, 1224, 548, 270); break;                     // its south wall: the notice board, the bench, the fire point
 			case 9: WhPose(mo, 1250, 480, 0); break;                       // the hall from the corridor, through doorway 3
 			case 10: WhPose(mo, 2640, 480, 0); break;                      // the museum's way from the arch
 			case 11: v = WhW(300, -1350); WhPose(mo, v.x, v.y, 235); break;      // MAP27's 94: the museum's lobby, its glass case

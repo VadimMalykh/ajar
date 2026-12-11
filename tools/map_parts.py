@@ -760,9 +760,65 @@ def wing_apart(m, old, pieces, door):
 # 200) at y 192. The part at + (960, 384): x 1344..3008, y -480..1120, east of everything of MAP13's (x 1280 at most).
 LEAN13 = (728, 520)                      # the TEAL leaf's place (map_institute3: ajarmap.pair), which does not move
 FRAME102 = (288, 352)                    # frame 102's mouth in the same wall (its stub behind it: x 784..832)
-CORRIDOR13 = dict(east=(784, 384, 1568, 480), turn=(1440, 1568), ceil=160, light=176)
+# the corridor: its east run 160 wide behind the doorway's 16 (y 360: 8 clear of frame 102's stub, whose top is y
+# 352), its south leg the mouth's 128 down to the trials hall
+CORRIDOR13 = dict(east=(784, 360, 1568, 520), turn=(1440, 1568), ceil=160, light=176)
 WALL_H = 256                             # the look's wall pictures (CO): a lower wall shows their foot (lay13)
 FINDS13 = ((MEDIKIT, 1424, 352), (BOX_OF_SHELLS, 1456, 352))     # MAP10's: in closet 93, where id's blue card lies
+# what the corridor has (Vadim's coordinator, 2026-12-11: "make it a corridor of the Institute"): two shut doors of
+# the Institute in its north wall, a third and two thirds along the run (their west ends, on the 64s: the face is
+# gfx_institute.face, the corridor's wall CO with the look's plain leaf at its foot, 64 wide; no special, no sector);
+# between them on the south wall the eve's corridor things as eve27.g1 has them (its corridor south 123): the notice
+# board with the bench under it (x: their middle), further on the fire point; on the end wall the run walks toward
+# (x 1568) MAP18's SAFETY FIRST as the eve hangs it (eve27.sign), on the run's axis
+SHUT13 = (1024, 1280)
+NOTICE13, FIRE13, END13 = 1136, 1248, "safety"
+FACES = {}                  # (look, wall, shift, keys, words) -> texture: gfx.py draws them (gfx_institute.face)
+for _x in SHUT13:
+    FACES.setdefault((LOOK, "CO", _x % 64, "", ""), f"AJIU{LOOK}{len(FACES):02d}")
+
+
+class _Walls:
+    """eve27.Dress's piece for walls of an early map's own (Dress places on a piece's lines, in MAP10's coordinates
+    less the piece's offset): no offset; each wall() a line a-b, its front side (into the room) on its right. The
+    things go into `things` (a piece's: written with it)."""
+
+    def __init__(self, things):
+        self.dx = self.dy = 0
+        self.verts, self.lines, self.things = [], [], things
+
+    def wall(self, a, b):
+        self.verts += [a, b]
+        self.lines.append(dict(v1=len(self.verts) - 2, v2=len(self.verts) - 1))
+        return len(self.lines) - 1
+
+
+def corridor_things(things, row, y1, notice, fire, end=None):
+    """A wing's corridor's things (eve27's actors and pictures, placed here: not eve27.dress, which is MAP27's), on
+    the corridor's south wall (y1, its front north, into the run): the notice board with the bench under it, their
+    middle at x `notice`; the fire point, its board's middle at x `fire`; and `end` (a, b, key): eve27's sign `key` on
+    the wall a-b (its front to the right of a to b), or none. eve27.BODIES is left as it was. Returns what is in the
+    way: (what, its reach out of the south wall). MAP13 (dress13) and MAP11 (level11)."""
+    import eve27 as E
+    d = E.Dress(_Walls(things))
+    d.row = row
+    kept = len(E.BODIES)
+    south = d.p.wall((notice + 64, y1), (notice - 64, y1))           # (westward: its front is north, into the run)
+    d.wall("noticeboard", south, None, z=40, scale=70)               # as eve27.g1 (line 79)
+    E.furn(d, "bench", south, None)
+    fw = d.p.wall((fire + 64, y1), (fire - 64, y1))
+    E.firepoint(d, fw, 64)                                           # (its board's middle at `fire`)
+    if end:
+        E.sign(d, end[2], d.p.wall(end[0], end[1]), None)
+    del E.BODIES[kept:]                                              # (MAP27's list: the notes of its own bodies)
+    return [(f"{t['key'] or 'a block'} at ({t['x']:.0f}, {t['y']:.0f})", t["y"] + t["r"] - y1)
+            for t in d.placed if t["kind"] == "solid"]
+
+
+def dress13(things, x1, y1, x2, y2):
+    """MAP13's corridor's things: corridor_things, and SAFETY FIRST on the end wall the run walks toward (x2, southward:
+    its front is west, down the run)."""
+    return corridor_things(things, "MAP13", y1, NOTICE13, FIRE13, ((x2, y2), (x2, y1), END13))
 
 
 def level13(wadf, xl):
@@ -795,13 +851,19 @@ def level13(wadf, xl):
     x1, y1, x2, y2 = CORRIDOR13["east"]
     t1, t2 = CORRIDOR13["turn"]
     p, q = mouth(w["part"], dx, dy)
-    assert (x1, y1, y2) == (c[0], lo, hi) and t2 == x2 and {p, q} == {(t1, p[1]), (t2, p[1])} and p[1] < y1, (p, q)
+    assert x1 == c[0] and y1 < lo and hi < y2 and t2 == x2 and {p, q} == {(t1, p[1]), (t2, p[1])} and p[1] < y1, (p, q)
+    assert y1 > FRAME102[1], ("the corridor clear of frame 102's stub (its top y 352)", y1)
     assert x2 - x1 > 0 and all(208 <= y <= 800 for y in (y1, y2)), "the corridor's east run in the free ground east of the hall"
     poly = [(x1, y1), (x1, y2), (x2, y2), (x2, p[1]), (t1, p[1]), (t1, y1)]
     m.sector(poly, floor=0, ceil=CORRIDOR13["ceil"], light=CORRIDOR13["light"], wall=T("CO"), ftex=T("FC"), ctex=T("KC"))
     for e, f in zip(poly, poly[1:] + poly[:1]):
-        if {e, f} not in ({c, d}, {p, q}):                  # (not the opening's face, nor the mouth: the seam)
+        if {e, f} != {p, q}:                                # (not the mouth: the seam; the opening's face has its own)
             m.line(e, f, sideuser=lay)
+    # the two shut doors in the north wall: the face (gfx_institute.face: the wall over the leaf) on a piece of it
+    for sx in SHUT13:
+        assert x1 + 64 <= sx and sx + 64 <= t1 - 32 and sx % 64 == 0, ("a shut door on the run's north wall", sx)
+        m.cut((sx, y2), (sx + 64, y2))
+        m.line((sx, y2), (sx + 64, y2), mid=FACES[(LOOK, "CO", sx % 64, "", "")], sideuser=lay)
     # the part, east of everything of MAP13's
     piece = part(wadf, xl, w["part"], dx, dy, number=w["number"])
     east = max(v[0] for poly in m.polys[:old] for v in poly)
@@ -812,6 +874,17 @@ def level13(wadf, xl):
         assert s == 93, ("the find in closet 93", x, y, s)
         piece.add_thing(kind, x, y)
         found.append(f"Doom's {kind} at ({x + dx}, {y + dy})")
+    # the corridor's things (written with the piece: its things, in the map's coordinates)
+    things = len(piece.things)
+    reach = dress13(piece.things, x1, y1, x2, y2)
+    for what, r in reach:
+        assert (y2 - y1) - r >= 64, ("64 of free way past", what, r)
+    for t in piece.things[things:]:
+        assert x1 < t["x"] <= x2 and y1 <= t["y"] <= y2, ("a thing of the corridor's outside it", t)
+    notes.append(f"MAP13's corridor: shut doors (AJIU) at x {', '.join(f'{s}..{s + 64}' for s in SHUT13)} of its north "
+                 f"wall; {len(piece.things) - things} things of the eve's (the notice board and bench at x {NOTICE13}, "
+                 f"the fire point at x {FIRE13}, {END13} on the end wall at y {(y1 + y2) // 2}); the free way past the "
+                 f"bench {min((y2 - y1) - r for _, r in reach):.0f}")
     notes.append(wing_apart(m, old, [piece], (a, b)))
     notes += [f"MAP13's wing: the doorway {a}-{b} ({hi - lo} wide, TRIALS HALL over it, shut to monsters); the corridor "
               f"x {x1}..{x2}, y {y1}..{y2}, then south at x {t1}..{t2} to the mouth at y {p[1]}; the trials hall at + "
@@ -826,55 +899,27 @@ def level13(wadf, xl):
 # line shut to monsters: 64 of wall to frame 102's mouth (y 288..352; its stub x 1024..1088), 96 to the lobby's north
 # wall; nothing hangs on that wall, nothing stands by it. The corridor (MAP11's look: CO, FC, KC; 160 high, 160 wide)
 # runs straight east from the opening, x 1040..1408, y 400..560, to the hall's west doorway (id's doorway 3, the lab's
-# seam on line 698), shut doors of the Institute on its south wall, the eve's notice board with its bench and its fire
-# point on its north wall. The part at + (2688, 1600): x 1408..4480, y -320..1344; its westernmost walls (the mouth,
+# seam on line 698), a shut door of the Institute in its north wall, the eve's notice board with its bench and its fire
+# point on its south wall: MAP13's corridor's things, face and light rule. The part at + (2688, 1600): x 1408..4480, y -320..1344; its westernmost walls (the mouth,
 # x 1408, y 416..544, and the octagon's west bay, line 546, y 896..1088) stand 48 east of the canteen's east wall (x
 # 1360, y 672..1120); everything else of it east of x 1600 where MAP11 has the gallery's RED recess stub (x 1360..1424,
 # y 1184..1248). In the classic package the level begins in the octagon's east half, facing west.
 LOBBY11 = (0, 0, 1024, 640)
 FRAME102_11 = (288, 352)                 # frame 102's mouth in the lobby's east wall (its stub x 1024..1088 behind it)
-CORRIDOR11 = dict(box=(1040, 400, 1408, 560), ceil=160, light=180)      # light: the lobby 200, the hall 160
-DOORS11 = ((1088, 1152), (1280, 1344))  # the corridor's shut doors on its south wall (y 400): x, 64 wide each
-NOTICE11, FIRE11 = 120, 300             # the notice board with its bench, the fire point: along the north wall from x 1040
+CORRIDOR11 = dict(box=(1040, 400, 1408, 560), ceil=160, light=180)      # light: between the rooms it joins (MAP13's
+                                        # rule), the lobby 200, the hall 160
+# what the corridor has, as MAP13's (one building): a shut door of the Institute in its north wall (its west end on the
+# 64s; the face AJIU300, MAP13's: FACES), one in the 368 of the run as MAP13 has two in its 784; on the south wall the
+# eve's notice board with the bench under it and, further on, the fire point (corridor_things, MAP13's dress13's); no
+# notice on an end wall: the run's ends are the opening and the hall's doorway 3
+SHUT11 = (1216,)
+NOTICE11, FIRE11 = 1136, 1312           # x of the notice board's and bench's middle, of the fire point's board
 START11 = (-288, -1120, 180)            # MAP10's: the octagon's east half on doorway 3's axis, 160 west of door 166's
                                         # arch, facing west (the lit squares, their palms either side ahead)
 OLD_START11 = (512, 80, 90)             # the plain level's start, in the lobby
 FINDS11 = ((MEDIKIT, 1664, -1024), (BOX_OF_SHELLS, 1712, -1024))    # MAP10's: in closet 71, id's berserk's place
-FACES = {}                              # the corridors' shut doors: (look, wall, shift, keys, words) -> name (gfx_parts.py)
-for _x1, _x2 in DOORS11:
-    FACES.setdefault((LOOK, "CO", _shift((_x1, 400), (_x2, 400), (0, -1)), "", ""),
-                     f"AJPMD{LOOK}{_shift((_x1, 400), (_x2, 400), (0, -1)):02d}")
-
-
-class _Walls:
-    """eve27.Dress's piece for walls of an own map: line k from segs[k][0] to segs[k][1], its front (the room) on its
-    right; things placed on it go to self.things in the eve's form (classic: x, y, type, arg0..., skill1...)."""
-    def __init__(self, segs):
-        self.verts, self.lines, self.things, self.sides = [], [], [], []
-        for a, b in segs:
-            self.lines.append(dict(v1=len(self.verts), v2=len(self.verts) + 1))
-            self.verts += [a, b]
-        self.dx = self.dy = 0
-
-
-def dress_corridor(m, north, at_notice, at_fire, row):
-    """The eve's corridor things (eve27.g1's: the notice board with a bench under it, the fire point) on the wall
-    `north` (a, b: its front to the right of a to b) of the own map m, at `at_notice` and `at_fire` along it. eve27's
-    module state (its BODIES) is put back, so that MAP27's summary says what it did. Returns a note."""
-    import eve27
-    w = _Walls([north])
-    d = eve27.Dress(w)
-    d.row = row
-    nb = len(eve27.BODIES)
-    d.wall("noticeboard", 0, at_notice, z=40, scale=70)
-    eve27.furn(d, "bench", 0, at_notice)
-    eve27.firepoint(d, 0, at_fire)
-    del eve27.BODIES[nb:]
-    m.things += w.things
-    solid = [t for t in w.things if t["type"] == eve27.KINDS["solid"]]
-    out = max((abs(t["y"] - north[0][1]) + t.get("arg2", 0) for t in solid), default=0) if north[0][1] == north[1][1] \
-        else max((abs(t["x"] - north[0][0]) + t.get("arg2", 0) for t in solid), default=0)
-    return len(w.things), out
+for _x in SHUT11:
+    assert (LOOK, "CO", _x % 64, "", "") in FACES, "MAP11's corridor's shut doors are MAP13's face (AJIU300)"
 
 
 def level11(wadf, xl):
@@ -914,15 +959,11 @@ def level11(wadf, xl):
     for e, f in zip(poly, poly[1:] + poly[:1]):
         if {e, f} != {c, d}:                            # (the opening's face has its own; the mouth's laid too)
             m.line(e, f, sideuser=lay)
-    # its south wall: shut doors of the Institute (the ordinary leaf, no lock), one per 184 of the corridor's 368
-    for u1, u2 in DOORS11:
-        e, f = (u1, y1), (u2, y1)
-        assert x1 + 32 <= u1 and u2 <= x2 - 32 and u2 - u1 == 64, ("a door on the corridor's south wall", u1, u2)
-        m.cut(e, f)
-        m.line(e, f, mid=FACES[(LOOK, "CO", _shift(e, f, (0, -1)), "", "")], exact=True, sideuser=lay)
-    # its north wall: the eve's notice board over a bench, its fire point
-    n_things, reach = dress_corridor(m, ((x1, y2), (x2, y2)), NOTICE11, FIRE11, "MAP11")
-    assert (y2 - y1) - reach >= 64, ("the corridor's way past its bench", reach)
+    # the shut door in the north wall: MAP13's face (the wall over the leaf) on a piece of it, as level13
+    for sx in SHUT11:
+        assert x1 + 64 <= sx and sx + 64 <= x2 - 32 and sx % 64 == 0, ("a shut door on the run's north wall", sx)
+        m.cut((sx, y2), (sx + 64, y2))
+        m.line((sx, y2), (sx + 64, y2), mid=FACES[(LOOK, "CO", sx % 64, "", "")], sideuser=lay)
     # the part, east of the lobby and the canteen
     marks = len(NOTES)
     piece = part(wadf, xl, w["part"], dx, dy, number=w["number"])
@@ -945,6 +986,14 @@ def level11(wadf, xl):
         assert s == 71, ("the find in closet 71", x, y, s)
         piece.add_thing(kind, x, y)
         found.append(f"Doom's {kind} at ({x + dx}, {y + dy})")
+    # the corridor's things on its south wall (written with the piece: its things, in the map's coordinates), as MAP13's
+    things = len(piece.things)
+    reach = corridor_things(piece.things, "MAP11", y1, NOTICE11, FIRE11)
+    for what, r in reach:
+        assert (y2 - y1) - r >= 64, ("64 of free way past", what, r)
+    for t in piece.things[things:]:
+        assert x1 < t["x"] <= x2 and y1 <= t["y"] <= y2, ("a thing of the corridor's outside it", t)
+    n_things, way = len(piece.things) - things, min((y2 - y1) - r for _, r in reach)
     # nobody lives there: no monster or ambush of MAP11's in the corridor or the part (the part's own: part() asserts)
     def in_wing(t):
         return (x1 <= t["x"] <= x2 and y1 <= t["y"] <= y2) or piece.sector_at((t["x"], t["y"])) is not None
@@ -954,9 +1003,10 @@ def level11(wadf, xl):
     notes += shut
     notes += [f"MAP11's wing: the doorway {a}-{b} ({hi - lo} wide, WAITING HALL over it, shut to monsters; {lo - 352} "
               f"of wall to frame 102, {640 - hi} to the corner); the corridor x {x1}..{x2}, y {y1}..{y2}, "
-              f"{CORRIDOR11['ceil']} high, light {CORRIDOR11['light']}, shut doors at x {list(DOORS11)} on its south wall, "
-              f"{n_things} things of the eve's (the notice board and its bench at {x1 + NOTICE11}, the fire point at "
-              f"{x1 + FIRE11}) on its north wall, {(y2 - y1) - reach} of way past them; the waiting hall and the "
+              f"{CORRIDOR11['ceil']} high, light {CORRIDOR11['light']}, shut doors (AJIU) at x "
+              f"{', '.join(f'{s}..{s + 64}' for s in SHUT11)} of its north wall, {n_things} things of the eve's (the "
+              f"notice board and its bench at x {NOTICE11}, the fire point at x {FIRE11}) on its south wall, {way:.0f} "
+              f"of way past them; the waiting hall and the "
               f"museum's way at + ({dx}, {dy}); the start moved from {OLD_START11} to ({sx + dx}, {sy + dy}) facing "
               f"west; the find in closet 71 (id's berserk's place): {'; '.join(found)}; no monster in the wing"]
     piece.notes += notes
