@@ -766,34 +766,58 @@ builds it:
   read through the landing's grille; a body in the hoist's mouth holds the car; the station's fight is in the dark;
   LINE 2's mouth in the foyer is a plain white doorway; door 2's plate is above the close view.
 - **The dressing: what is still left** (Vadim, 2026-12-10, after playing the third version: "map28 looks much
-  better now. Is this fully decorated, or something left to do? If something, just put it into owed plan"). Not
-  fully. This list gathers the weak points the builders wrote down with each version (the items above and the "as
-  built" sections at the end); it is **not from a new look at the whole map**, and nobody has walked it for bare
-  places since the third version was joined. None of these is a step he has to read. Each is struck by the task
-  that mends it; none is begun:
-  - **The hall (part 1)**, never touched since the first version: the hall on the 13th (light 96) and the covered
-    way (80) are dark; the end switch is hard to see down the covered way.
-  - **The hill**: the ravine's far wall THEN near black away from the lamps; the wreck THEN is the plain deck lying
-    down, not a wreck; the east steps NOW are stacked rock blocks, not natural rock.
-  - **The depot**: the back lane THEN dark between its lamps' pools, with stepped bands of light on the walls;
-    MAP22's stand and MAP28's own door rest are flat cards with thin legs that he walks through (to be bodies).
-  - **The goods cellar**: NOW it is THEN's room with rusted racks and rotten crates, no look of its own; the car at
-    home is hard to read through the landing's grille; the ramp's steps are cramped under their ceilings.
-  - **The exit**: the line office has supplies and no furniture; the station is dark where its fight is; LINE 2's
+  better now. Is this fully decorated, or something left to do? If something, just put it into owed plan"). The
+  list gathered the weak points the builders wrote down with each version; it was **not from a new look at the
+  whole map**. **Built 2026-12-11** (Vadim: "Let's go with map29 and map28 questions"; tasks `map28-dress-a` and
+  `map28-dress-b`, a worker on Opus each, joined into `map28-dress-a`): "MAP28: the dressing of parts 1 to 3" and
+  "MAP28: the dressing of the goods cellar and the exit", at the end, with the join's last round. Nothing of the
+  puzzle changed. **Not played by him**; what is left of each is below, and none of it is a step he has to read:
+  - ~~**The hall (part 1)**: the hall on the 13th (light 96) and the covered way (80) are dark; the end switch is hard
+    to see down the covered way.~~ The hall at 120 under six ceiling fittings with their pools (the same fittings
+    unlit on the 15th), the way out lit by fittings, a lamp over the end door (the first version's end switch went
+    with stage 2: the covered way ends at the transit house's north door). **Left**: the wing corridor on the 13th is as dark as before (96); the pools show
+    as squares on the hall's floor.
+  - ~~**The hill**: the ravine's far wall THEN near black away from the lamps; the wreck THEN is the plain deck lying
+    down, not a wreck; the east steps NOW are stacked rock blocks, not natural rock.~~ The banks lit in strips so the
+    far wall reads; the wreck three broken lengths with snapped joists, posts and rails beside it, at the same
+    place at both times (scorched THEN, mossed NOW); the east steps treads of earth path with risers of worn rock
+    and boulders beside them. **Left**: the steps are still treads, not a slope; the wreck's lengths differ little
+    in height, the breaks read by the gaps and splinters.
+  - ~~**The depot**: the back lane THEN dark between its lamps' pools, with stepped bands of light on the walls;
+    MAP22's stand and MAP28's own door rest are flat cards with thin legs that he walks through (to be bodies).~~
+    The lane at 132 with a fifth lamp and pools in gentle steps; the door rests bodies (a rail on two trestles, 3D
+    floors) in MAP28's three places and in MAP22's corner (`Map22Stand` is gone). **Left**: the trestles are plain
+    timber frames, MAP22's only 18 deep.
+  - ~~**The goods cellar**: NOW it is THEN's room with rusted racks and rotten crates, no look of its own; the car at
+    home is hard to read through the landing's grille; the ramp's steps are cramped under their ceilings.~~ NOW a
+    vault bay fallen in at the west end (the hole to the day, roots, a fall of brick and earth under it), standing
+    water and a tide line, a toppled rack, the crates sunk to heaps, no lamp lit; the hoist's shaft lit THEN, the
+    car's rim in hazard stripes, the grille's bars wider apart; the ramp's soffit stepped (117 and more clear).
+    **Left**: the day is told by the light on the floor, the hole's sky is the map's one sky.
+  - ~~**The exit**: the line office has supplies and no furniture; the station is dark where its fight is; LINE 2's
     mouth in the theatre's foyer is the doorway's plain white frame; the plates of bus doors 2 and 5 are above the
-    close view; the shelter's timetable against MAP22's (the last item below).
+    close view; the shelter's timetable against MAP22's (the last item below).~~ The office furnished as bodies
+    (desk with a lamp and a ledger, chair, cabinet, radiator, key board, coat, two papers); the station lit by its
+    lamps where fight 3 is; LINE 2's mouth a mahogany doorway with an enamel 2; every bus door's plate at eye height
+    on the panel beside it; the timetable as MAP22's sheet. **Left**: the coat is a box with a coat painted on it;
+    the papers' words are too small to read; through LINE 2's doorway the bus side's white recess shows; **the same
+    bus in MAP22 and MAP29 still has its plates over the doors, and MAP29's square still shows the old sheet
+    (`AJ28DT4`, N4 in row 4)**: both left as they were (their wads are byte for byte main's), to follow MAP28's once
+    MAP29's tasks of 2026-12-11 are merged.
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
-    builders' one proposal; his to say whether any place wants another.
+    builders' one proposal; his to say whether any place wants another. Nobody has walked the map for bare places.
+  - **Found on the way, not mended**: `ajarmap.excerpt` leaves MAP05's sector numbers in the `back=` of the
+    excerpt's door lines (the waiting room's door: back=99, another sector in MAP28; it worked by the order of the
+    sectors). MAP28 now puts its own right; MAP22 uses the same excerpt and was not looked at.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
   ("maybe not").
-- **To check later (Vadim, 2026-12-10): the shelter's timetable against MAP22's.** MAP22's timetable now lists
-  the lines by number, 1 to 8 (3 the number only, 4 the dash, 6 ИНСТИТУТ; "Four small owed items", 2026-12-09).
-  MAP28's own (`AJ28DT4`, `tools/gfx_return_depot.py`) was not changed with it and still lists 1, 2, N4, 5, 7
-  and 8. It is the same stop at night: decide whether the two should read alike (and what line 2 to the theatre,
-  task `map28-lines`, makes of it), then redraw the one that is wrong.
+- ~~**To check later (Vadim, 2026-12-10): the shelter's timetable against MAP22's.**~~ Built 2026-12-11 (task
+  `map28-dress-b`): MAP28's sheet (`AJ28DT2`) is MAP22's, rows 1 to 8 (3 the number and its hours, 4 the dash, 6
+  ИНСТИТУТ) with the hours beside each, lines 2 and 5 in red as they run on the stop's clock, and N4 23.30-4.30 a
+  row of its own under a rule. MAP29's square shows the old sheet still (the dressing's exit item, above).
 
 ### MAP29 "Second Fix"
 
