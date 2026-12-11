@@ -81,7 +81,7 @@ class FlipTest : EventHandler
 	bool Facing(Actor a, double ang) { return abs(Actor.DeltaAngle(a.angle, ang)) < 1; }
 	string RegionAt(Vector3 p)
 	{
-		if (p.x >= 0 && p.x <= 960 && p.y >= -16 && p.y <= 600 && p.z < 30) return "hall";
+		if (p.x >= 0 && p.x <= 960 && p.y >= -16 && p.y < 576 && p.z < 30) return "hall";     // (its recesses and window sills; A and B begin at 576)
 		if (p.x >= 64 && p.x <= 352 && p.y >= 576 && p.y <= 900) return "a";
 		if (p.x >= 704 && p.x <= 864 && p.y >= 672 && p.y <= 832) return "cage";
 		if (p.x >= 544 && p.x <= 864 && p.y >= 576 && p.y <= 900) return "b";
@@ -367,8 +367,16 @@ class FlipTest : EventHandler
 		if (At()) Check("redInBrassWayOut", red.frame == F(HOME) && h.carried == flip && h.wayOutBuilt && red.home && Said("That is the way out."),
 			SaidNow() .. "; " .. Lines() .. "; hand " .. Hand());
 		if (At()) Check("flipCarriedAfterBrass", AjarFlip.Next(flip) == 2 && flip.flipHangs == 5 && Walled(YEL, "AJFS5") && Walled(PNK, "AJFS6"), FlipS());
+		// refused, in its own voice, while a thief lives on the map (flip.zs F5; the test's thief, frozen in the
+		// night room): nothing hangs, nothing turns; the thief gone, it hangs (onto PINK, its next)
+		if (At()) { thief = Actor.Spawn("AjarThief", (360, -520, 0)); Freeze(thief); UseAt(mo, 101); }
+		if (At()) Check("flipRefusedWithThief", thief && h.carried == flip && !flip.frame && AjarFlip.Next(flip) == 2 && flip.flipHangs == 5
+			&& h.said == AjarFlip.WILL_NOT && Walled(101, AjarHandler.FRAME_TEX), SaidNow() .. "; " .. FlipS());
+		if (At()) { thief.ClearCounters(); thief.Destroy(); UseAt(mo, 101); }
+		if (At()) Check("flipHangsThiefGone", flip.frame == F(101) && LinkedTo(101, PNK) && AjarFlip.Next(flip) == 1 && flip.flipHangs == 6, SaidNow() .. "; " .. FlipS());
 		if (At()) Done("rule");
 	}
+	Actor thief;
 	string PoolS()
 	{
 		Array<int> ids;
@@ -515,7 +523,9 @@ class FlipTest : EventHandler
 	// the imp sees him through A's pane: it stays in A, and the pane stops its fireballs. Then the Flip onto A (hung a
 	// third time in 101) and the player before 101, out of the pane's sight: it comes through the Flip into the hall.
 	Actor imp;
-	int balls, ballsPast, ballsAll, impHurt, impFirstHall;
+	int balls, ballsPast, ballsAll, impHurt;
+	int impFirstHall;
+	bool impInHall;
 	Array<Actor> seenBalls;
 	bool countBalls;
 	void BallTick()
@@ -568,9 +578,9 @@ class FlipTest : EventHandler
 		if (At()) Check("flipOntoAForImp", LinkedTo(101, YEL) && LinkedTo(YEL, 101) && imp && !imp.CheckSight(mo), Lines() .. String.Format("; imp sees him straight: %d", imp ? imp.CheckSight(mo) : 0));
 		if (Seg(700))
 		{
-			if (imp && Region(imp) == "hall" && !impFirstHall) { impFirstHall = tt; Cut(); }
+			if (imp && Region(imp) == "hall" && !impInHall) { impInHall = true; impFirstHall = tt; Cut(); }
 		}
-		if (At()) Check("impThroughFlipIntoHall", imp && imp.health > 0 && Region(imp) == "hall", Where(imp) .. String.Format(" after %d tics", impFirstHall));
+		if (At()) Check("impThroughFlipIntoHall", imp && imp.health > 0 && Region(imp) == "hall" && impInHall, Where(imp) .. String.Format(" after %d tics", impFirstHall));
 		if (At()) Info(String.Format("fireballs in all %d; the player hurt by the imp %d times", ballsAll, impHurt));
 		if (At()) Done("imp");
 	}
@@ -600,20 +610,21 @@ class FlipTest : EventHandler
 		View(mo, 4, 160, 360, 90, "from the hall through A's pane: YELLOW's far side shut (AJFS5), the lever, the imp");
 		if (Set(5)) { Carry(flip); h.carried = null; Lean(flip, 360, 496, 270); Check("v5BothShut", Walled(YEL, "AJFS5") && Walled(PNK, "AJFS6"), Lines()); }
 		View(mo, 5, 728, 400, 108, "from the hall through B's pane: PINK's far side shut (AJFS6)");
-		View(mo, 6, 736, 420, 90, "from the hall through B's pane: the cage shut, key 3 behind its bars");
+		View(mo, 6, 736, 496, 90, "from the hall at B's window: the cage shut, key 3 behind its bars");
 		if (Set(7)) { Pose(mo, 310, 736, 0); PressUse(mo); }
 		View(mo, 7, 260, 700, 15, "in A: the lever thrown");
 		View(mo, 8, 736, 420, 90, "from the hall through B's pane: the cage's gate open, for good");
-		if (Set(9)) { Carry(flip); h.UseFrame(F(101), mo); h.carried = null; Check("v9OntoPink", LinkedTo(101, PNK), Lines()); }
+		if (Set(9)) { Carry(flip); h.UseFrame(F(101), mo); Carry(flip); h.UseFrame(F(101), mo); h.carried = null; Check("v9OntoPink", LinkedTo(101, PNK), Lines()); }     // (hangs 3 and 4)
 		ViewAt(mo, 9, 101, 150, "hung in 101 onto PINK: room B beyond it, a yellow tab", -30, 10, -12);
 		ViewAt(mo, 10, 101, 72, "hung onto PINK, close");
 		if (Set(11)) { Carry(flip); h.carried = null; Lean(flip, 360, 496, 270); Check("v11LeansNextYellow", AjarFlip.Next(flip) == 1 && Spr(flip) == "AJFF", FlipS()); }
 		if (Set(11)) { Carry(flip); h.UseFrame(F(101), mo); Carry(flip); h.carried = null; Lean(flip, 360, 496, 270); Check("v11LeansNextPink", AjarFlip.Next(flip) == 2 && Spr(flip) == "AJFL", FlipS()); }
-		View(mo, 11, flip.pos.x + 24, flip.pos.y - 110, 100, "the Flip leaning with next PINK (a test pose: it is never put down in play)");
+		View(mo, 11, flip.pos.x + 24, flip.pos.y - 110, 100, "the Flip leaning with next PINK (a test pose: in play a door is put down only into a frame)");
 		if (Set(12)) Carry(flip);
 		ViewAt(mo, 12, 101, 140, "the Flip in the hand, next PINK (the status bar)");
 		if (Set(13)) { h.carried = null; Lean(flip, 360, 496, 270); }
 		View(mo, 13, 300, -600, 0, "the night room: the brass frame (east), RED's far side behind");
 		View(mo, 14, 448, 300, 270, "the hall's south wall: the door locked with key 3, RED leaning");
+		View(mo, 15, 700, 600, 60, "in B: the bars, key 3 behind them, the gate open (the lever thrown in view 7)");
 	}
 }

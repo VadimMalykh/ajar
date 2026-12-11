@@ -10,7 +10,7 @@ The rule is src/zscript/flip.zs; the tests src/zscript/fliptest.zs (MODE=1..5). 
   the hall   x 0..896, y 0..512, ceiling 192 (region "hall"). The player starts at (448, 192) facing north; a shotgun
              and shells before him. Frame 101 in the north wall (x 416..480), the FLIP door leaning west of it; frame
              102 in the east wall (y 224..288); RED leans on the south wall. In the north wall, west and east of 101,
-             two windows (x 96..224 and x 672..800, 64 deep, sill 32, top 128), each with a pane of glass at its far
+             two windows (x 96..224 and x 672..800, 64 deep, sill 16, top 128), each with a pane of glass at its far
              end (AJPANE: sight passes, nothing else): room A and room B beyond. In the south wall the door locked
              with key 3 (x 416..480), to the corridor and the night room.
   room A     x 64..352, y 576..832, ceiling 128 (region "a"): YELLOW's side, its far side 204 in the north wall (x
@@ -40,7 +40,7 @@ ROOM_A = (64, 576, 352, 832)
 ROOM_B = (544, 576, 864, 832)
 WIN_A = (96, 224)            # the windows in the hall's north wall (x), 64 deep (y 512..576)
 WIN_B = (672, 800)
-SILL, TOP = 32, 128
+SILL, TOP = 16, 128           # (a sill of 32 hid key 3 on the cage's floor from the hall's eye)
 F101 = (416, 480)            # frame 101 in the hall's north wall
 F102 = (224, 288)            # frame 102 in the east wall (y)
 FAR_A = (176, 240)           # YELLOW's far side in A's north wall
