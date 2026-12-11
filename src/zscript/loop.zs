@@ -13,15 +13,22 @@
 //     MAP01's hall's west wall (201, far_id(RED)) from now on. After a second a figure in the marine's own sprites
 //     stands on the watched cell's start spot facing north, walks to RED, takes it (the real RED, by script; carried,
 //     a door's picture on its back as a thief's), hangs it in WATCH_FRAME (it opens onto MAP01's hall), pauses, walks
-//     out through it and 200 on into the hall, and is gone (SceneTick). Then the capsule's door opens.
-//  4. Out of it, into the night room's west end. Once he is in the room (48 past its west end) the capsule's door shuts
-//     behind him and RED is taken out of WATCH_FRAME and leant in the true cell at MAP01's RED_LEANS (GoneOut).
+//     out through it and 176 on into the hall, turns south there (towards the hall's frame, where MAP01's runner
+//     leads) and walks out of the doorway's view; only when no eye place in the capsule sees any of it, and 32 on, it
+//     is gone (SceneTick; looptest.zs proves it). Then the capsule's door opens. The capsule is as MAP31's boxes, 64
+//     over the watched cell, its glass 224 south of the cell's open south side (map_loop.py).
+//  4. Out of it, into the night room's west end (the room 1600 long). Once he is in the room (48 past its west end) the
+//     capsule's door shuts behind him and RED is taken out of WATCH_FRAME and leant in the true cell at MAP01's
+//     RED_LEANS (GoneOut).
 //     The east end's mouth (NIGHT_MOUTH) is a line portal onto a plain piece of the true cell's south wall (CELL_SOUTH).
 //     That piece is two-sided, brick on both sides, with a nook behind it (map_loop.py): one-sided, it held whoever came
 //     through at a walk, his box still over the wall. Once he is clear of it, it is a wall to everything (ShutSouth).
 //  5. He takes RED and hangs it in frame 101 himself (the ordinary USE): MAP01's hall as MAP01 begins.
-//  6. Across RED's line into the hall: everything held (the player and the level frozen), THE END as MAP31's reel shows
-//     it (time.zs RenderOverlay: BigFont, gold, at 360 of 400), and two seconds on the level is left (End).
+//  6. Across RED's line into the hall he walks on; from the tic he crosses he cannot be killed (bBuddha while RED hangs
+//     in frame 101 and he is in the hall; cleared if he goes back into the cell, where nothing happens). 192 past RED's
+//     far side (straight out from the hall's west wall): everything held (the player and the level frozen), THE END as
+//     MAP31's reel shows it (time.zs RenderOverlay: BigFont, gold, at 360 of 400), and two seconds on the level is
+//     left (End).
 // Nothing is said on screen but THE END.
 
 // The figure the capsule shows: the Doom guy as MAP01 begins (the player's own sprites and colours). Not solid, not
@@ -59,12 +66,18 @@ class AjarLoop : EventHandler
 	const W_DX = 4000;              // the watched cell, off MAP01's
 	const NX = 6000;                // the night room's south-west corner
 	const NY = -2400;
+	const NIGHT_LEN = 1600;         // the night room's length
+	const GI = -1740;               // the capsule's north wall (its glass's capsule side)
 	const RED_X = 48;               // MAP01's RED_LEANS
 	const RED_Y = -1258;
 	const RED_ANGLE = 270;
 	const RESCUE_HEALTH = 50;
 	const STAND_TICS = 35;
 	const SPEED = 4.0;              // the figure's walk, a tic
+	const STRAIGHT = 234;           // walked from the frame before it turns: 176 into MAP01's hall
+	const TURN = 15.0;              // its turn to the south, a tic
+	const WALK_GONE = 368;          // walked when it is gone: out of every eye's view at 336 (looptest.zs), and 32 on
+	const STEP_ON = 192;            // THE END this far into MAP01's hall, from its west wall (RED's far side)
 	const END_TICS = 70;            // THE END held this long, then the level is left
 
 	enum Phases { BEFORE, CAPSULE, NIGHT, HUNG, ENDED }
@@ -93,13 +106,14 @@ class AjarLoop : EventHandler
 	bool capsuleOpen;
 	int capsuleOpenAt, outAt, hungAt, endAt, endT;
 	string caption;
+	bool hold;                      // the scene held where it is (looptest.zs's pictures only)
 	bool southShut;                 // CELL_SOUTH a wall to everything (he is clear of it)
 	int southShutAt;
 
 	// --- places ----------------------------------------------------------------------------------------------------
 	static bool InOld(Vector2 p) { return p.x >= OLD_DX && p.x <= OLD_DX + 256 && p.y >= OLD_DY - 1500 && p.y <= OLD_DY - 1228; }
-	static bool InCapsule(Vector2 p) { return p.x >= W_DX + 16 && p.x <= W_DX + 240 && p.y >= -1772 && p.y <= -1516; }
-	static bool InNight(Vector2 p) { return p.x >= NX - 64 && p.x <= NX + 384 && p.y >= NY && p.y <= NY + 256; }
+	static bool InCapsule(Vector2 p) { return p.x >= W_DX + 16 && p.x <= W_DX + 240 && p.y >= GI - 256 && p.y <= GI; }
+	static bool InNight(Vector2 p) { return p.x >= NX - 64 && p.x <= NX + NIGHT_LEN + 64 && p.y >= NY && p.y <= NY + 256; }
 	static bool InTrueCell(Vector2 p) { return p.x >= 0 && p.x <= 256 && p.y >= -1500 && p.y <= -1180; }
 	static bool InHallF(Vector2 p) { return p.x >= -64 && p.x <= 1280 && p.y >= -100 && p.y <= 832; }
 	static bool InHallA(Vector2 p) { return p.x >= -64 && p.x <= 784 && p.y >= 2000 && p.y <= 2640; }
@@ -146,8 +160,14 @@ class AjarLoop : EventHandler
 		// T1: the mouth's target is two-sided (map_loop.py), for his box to come out of it; once he is clear, a wall
 		if (!southShut && InTrueCell(mo.pos.xy) && mo.pos.y >= -1500 + mo.radius + 1) ShutSouth();
 		if (phase == NIGHT && red.frame && red.frame.args[0] == TRUE_FRAME) { phase = HUNG; hungAt = level.maptime; }
-		if (phase == HUNG && !red.frame) phase = NIGHT;       // taken down again
-		if (phase == HUNG && InHallF(mo.pos.xy)) End(mo);
+		if (phase == HUNG && !red.frame) { phase = NIGHT; mo.bBuddha = false; }      // taken down again
+		if (phase == HUNG)
+		{
+			// H: through RED into the hall he cannot be killed; back in the cell he is as before
+			if (InHallF(mo.pos.xy)) mo.bBuddha = true;
+			else if (InTrueCell(mo.pos.xy)) mo.bBuddha = false;
+			if (InHallF(mo.pos.xy) && mo.pos.x >= STEP_ON) End(mo);
+		}
 		if (phase == ENDED && ++endT == END_TICS)
 		{
 			level.SetFrozen(false);
@@ -289,6 +309,7 @@ class AjarLoop : EventHandler
 
 	void SceneTick(PlayerPawn mo)
 	{
+		if (hold) return;
 		scene++;
 		stepT++;
 		bool moving = false;
@@ -323,9 +344,10 @@ class AjarLoop : EventHandler
 		case 7:     // pauses
 			if (stepT >= 40) { walked = 0; Next(); }
 			break;
-		case 8:     // out through it, and on into the hall
+		case 8:     // out through it, on into the hall, and aside out of the doorway's view
 			moving = true;
-			if (Forward(242)) { Gone(); Next(); }
+			if (walked >= STRAIGHT && InHallF(fig.pos.xy)) fig.angle += clamp(Actor.DeltaAngle(fig.angle, 270), -TURN, TURN);
+			if (Forward(WALK_GONE)) { Gone(); Next(); }
 			break;
 		case 9:     // then the capsule's door opens
 			if (stepT >= 20) { OpenCapsule(); Next(); }
@@ -363,11 +385,18 @@ class AjarLoop : EventHandler
 		return false;
 	}
 
-	// a step straight on (through a portal as anything walks through one); true when `far` has been walked
+	// a step straight on (through a portal as anything walks through one); true when `far` has been walked. Refused (it
+	// is not solid, but a line may be), it is set there all the same in MAP01's hall (the free floor south of the runner)
 	bool Forward(double far)
 	{
-		if (!fig.TryMove(fig.pos.xy + Actor.AngleToVector(fig.angle, SPEED), false)) { if (++blocked > 10) return true; }
-		else walked += SPEED;
+		Vector2 to = fig.pos.xy + Actor.AngleToVector(fig.angle, SPEED);
+		if (!fig.TryMove(to, false))
+		{
+			blocked++;
+			if (!InHallF(fig.pos.xy)) return blocked > 10;
+			fig.SetOrigin((to, fig.pos.z), true);
+		}
+		walked += SPEED;
 		return walked >= far;
 	}
 
