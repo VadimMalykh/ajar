@@ -45,7 +45,11 @@ from udmf import Map
 m = Map()
 import gfx_institute
 m.align |= gfx_institute.ALIGNED            # MAP11's walls are laid by where they are
+# AFTER as light as NOW (ajarthen.LIGHT's AFTER, 96, left the square nearly black: Vadim could not read frame a, the
+# gateway and Doom's wall from the start spot): the square always, a stretch once freed; a taken stretch has the leak's
+# light (LIGHT_D), the sealed rooms their own
 t = Times(m, at=(1000, 200), before=True, old=True, after=True, after_open=True)
+t.after.light = ajarthen.LIGHT[NOW]
 
 TIMES = (NOW, THEN, BEFORE, AFTER)
 EARLIER = (NOW, THEN, BEFORE)               # the times the rooms are open
