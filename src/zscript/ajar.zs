@@ -1816,6 +1816,7 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP13" && mode == 1) SightUnseenScript(mo, t);
 		else if (level.mapname ~== "MAP13" && mode == 2) SightUnseenViews2(mo, t);       // the views, the ring's among them (map13test.zs)
 		else if (level.mapname ~== "MAP13" && mode == 3) SightUnseenRing(mo, t);         // the ring's cases (map13test.zs)
+		else if (level.mapname ~== "MAP13" && mode == 4) SightUnseenTrials(mo, t);       // the trials hall, the classic package's (map13test.zs)
 		else if (level.mapname ~== "MAP14" && mode == 1) OnTheLevelScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 1) OnReflectionScript(mo, t);
 		else if (level.mapname ~== "MAP15" && mode == 3) OnReflectionSecret(mo, t);

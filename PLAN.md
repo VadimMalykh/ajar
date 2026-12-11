@@ -56270,3 +56270,142 @@ ajar.zs (PARTS is left out of the generic tour, as NIGHT, QUARTER and SLOW are).
 instruments, the palms under the lit squares, the four columns with the brass plate between them, the piers'
 depth marks with the red line, the gallery's scale, the fitters' benches and bay 4's boards. No hole, sky or black
 face. **Not checked:** play by hand, the automap, sound.
+
+## MAP13: the trials hall, as built (2026-12-11)
+
+Task `map13-trials` (a worker on Opus), point 2 of "Which part where" in "MAP27's parts in the maps 11 to 20: the
+placement". **In the classic package only**, MAP13 has a wing: the trials hall of MAP27's eve, reached from the optics
+hall. The plain package's MAP13 is as it was, byte for byte. **Not played by Vadim.**
+
+### What was built
+
+- **How MAP13 is built twice** (`tools/map_parts.py`, `WINGS` and `level13`; `tools/classic.py` levels(): MAP13).
+  - tools/build.py makes the plain MAP13 from `tools/map_institute3.py` as ever (ajar.pk3).
+  - tools/classic.py makes it again from the same generator and adds the wing (ajar-classic.pk3, which run.sh and
+    tools/smoke.sh load after ajar.pk3, so that its maps/MAP13.wad is the one played).
+  - `plain_level()` imports map_institute1, 2 and 3 afresh, in build.py's order. MAP12's and MAP13's pictures over
+    ways (AJIS..., AJID...) are numbered after MAP11's, and the classic process has already imported MAP11 and MAP21
+    for MAP25 by then; a fresh import numbers them as the plain build does. What was imported before is put back.
+  - `same_as_plain()` stops the build unless the plain MAP13 made again is the plain package's maps/MAP13.wad byte
+    for byte (AJAR_OUT or build/ajar.pk3, made just before by ./build.sh). `proof_kept()` stops it unless MAP13's
+    PUZZLE is the one build/proofs.json is keyed on.
+  - For MAP11, MAP17 or MAP20 later: a line in `WINGS` (the part, its offset, the doorway, the wall it is in; the sign
+    is drawn from it) and a function like `level13` (the doorway, the corridor, the part, the find, `wing_apart`).
+    MAP13's alone: the corridor's shape, `LEAN13`, `FRAME102`, `FINDS13`.
+- **The doorway**: MAP11's plain opening (`ajarmap.opening`: 16 deep, 96 high) in the optics hall's east wall,
+  x 768, **y 384..480, 96 wide**. Its line on the hall side is shut to monsters (blockmonsters). Frame 102's recess
+  is at y 288..352 (its stub x 784..832): 32 of wall between. The TEAL leaf leans at (728, 520), its face 64 wide
+  (y 488..552): 8 clear of the doorway. No picture hangs on that wall. The leaf, the frames, the pictures and PUZZLE
+  are untouched.
+- **The sign** TRIALS HALL over the doorway, on the hall's wall (LA): AJIQ305, one more of the parts lab's sign table
+  (`map_parts.SIGNS`, after AJIQ300..304), so that no AJIS or AJID picture is renumbered.
+- **The corridor**: the Institute's corridor look (CO walls, FC floor, KC ceiling), light 176 (the hall 180, the
+  trials hall 176). It runs east from the opening, x 784..1568, y 384..480, and turns south at its end, x 1440..1568,
+  down to the trials hall's mouth at y 192: one sector, 784 + 192 long.
+  - **Its ceiling is 160, not 128.** The look's walls are pictures 256 high. At 128, hung from the ceiling, only
+    their top (pipes and a dirty cream) showed, with no skirting. So the walls are hung so that the picture's foot is
+    on the floor (offsety 96), as MAP27's eve lays its walls. At 160 that shows the skirting, the blue-grey dado and
+    32 of cream over it: the Institute's corridor wall, lower. At 128 it would be dado to the ceiling.
+- **The part**: `map_parts.part(wadf, xl, "TRIALS", 960, 384, 1)`, as the lab dresses it.
+  - **dx 960, dy 384**: the part spans x 1344..3008, y -480..1120. MAP13's easternmost vertex is x 1280 (the range's
+    RED recess stub).
+  - Its mouth (id's line 200) is sewn to the corridor's edge (1568, 192)-(1440, 192).
+  - Its sectors carry no user_music (the tool takes it off), and MAP13 has no AjarClassic handler, so MAP13's own
+    music plays throughout.
+- **Nobody lives there**: no monster or ambush spot is in the wing or the corridor.
+- **The find**, in closet 93 between the booths (id's blue card's place), plain pickups, not counted as a secret:
+  - **a medikit** at (2384, 736);
+  - **a box of shells** (20) at (2416, 736). The shotgun is the level's first weapon, lying in the optics hall by the
+    start, so the box is for a weapon the player has by the time the wing can be reached. The super shotgun takes
+    shells too.
+  - tools/budget.py on MAP13 (Resident): ammunition worth 51650 damage against 22020 hp of monsters (x2.35), heal 695.
+    The box adds 1400 of damage (x2.41) and the medikit 25 of health.
+
+### Asserted in the build (classic.py)
+
+- The plain MAP13 is the plain package's, byte for byte (169559 bytes, sha1 729683b37f41).
+- PUZZLE is the kept proof's.
+- Both TEAL leaves stand where they were. The doorway is at least 64 wide, 32 or more from frame 102's mouth and 8 or
+  more from the leaf's face.
+- The corridor's east run is in the free ground (y 208..800).
+- The part lies east of everything of MAP13's.
+- `wing_apart`:
+  - no point of the corridor or the opening (on an 8 grid) lies inside a sector of MAP13;
+  - no vertex of the part lies inside a sector of the own map;
+  - the lab's `apart()` (no line of the part crosses one of the own map's but at the seam);
+  - **the wing meets MAP13 at the doorway's line alone**.
+- The find stands in sector 93.
+- The tool's own asserts for the part.
+
+### Sight
+
+The wing and MAP13 share one line, the doorway's mouth in the hall's east wall (asserted above). Every line of sight
+from the corridor or the part into MAP13 therefore passes through that line, a line of the hall, and whatever it then
+sees is seen from a point of the hall. So no target or sensor comes into view that the hall does not already see.
+The corridor and the part have no portal, frame or mirror. This was checked by that argument and the build's assert,
+not by casting rays.
+
+### The letters A and B
+
+MAP13's own test cells read TEST CELL over their doors (both). No A or B is drawn on them. The only A and B the
+player sees in MAP13 are on the optics hall's blackboard (BB, the hall's south wall), chalked "A - B - A", a sketch
+shared with MAP11. In the wing the booths carry a large red A and B over their doors and BOOTH A, BOOTH B plates.
+Nothing was changed.
+
+### Checks (the full build of the committed code, into scratch: 1052 s at a load near 30)
+
+- **The build**: every assert above passed. MAP13 solvable in 23 door actions, 1090138 states, 0 stuck (the kept
+  proof). switches: 82 pictures, none lower than its wall, in 75 maps.
+- **pkgdiff against main's packages** (main at a2017dc; this branch is main plus the parts lab, not yet merged).
+  - The plain package: 6058 against 6065 entries; 6054 identical, 4 differ, 7 new.
+    - Mine: textures/AJIQ305.png (the sign, new), zscript/map13test.zs (MODE 4 added), one line in zscript/ajar.zs
+      (MODE 4's dispatch).
+    - The parts lab's: AJIQ300..304, zscript/partstest.zs, its lines in mapinfo.txt, zscript.zs and ajar.zs.
+    - maps/MAP13.wad is identical to main's.
+  - The classic package: 9 against 11 entries; 9 identical. New: maps/MAP13.wad (mine) and maps/PARTS.wad (the lab's).
+- **Smoke** (each run once unless said; checks passed, failed):
+  - With the classic package (the map with the wing):
+    - MODE 1, the whole solution (with -nomonsters, as map13.zs says), twice: 53, 0 both times;
+    - MODE 2, 27 views taken, no script error;
+    - MODE 3, the ring's cases: 29, 0.
+  - With the plain package alone: MODE 1 53, 0; MODE 2 27 views; MODE 3 29, 0.
+  - **MODE 4** (new; `tools/smoke_MAP13_4.cfg`, classic package): 13, 0.
+    - As loaded: nobody in the wing (monsters and ambush spots), the doorway's lines shut to monsters, no music of the
+      wing's own (user_music empty at nine points), the find standing, the leaf where it leans.
+    - Then on foot by the player's own forward key at a run, from the level's start: through the doorway; along the
+      corridor and through the mouth; into booth A; into booth B; round the booths' block, up the steps 90 to 92 and
+      through door 94 into closet 93 (z 48), the medikit and the shells picked up (health 20 to 45, shells up 20);
+      back the whole way into the optics hall.
+    - No monster alive at the end.
+- **Views** (MODE 4, 16, looked at by the worker; in the task's scratch views/):
+  - the doorway with its sign from the start's side, from by frame 102 with the TEAL leaf, straight on, and from the
+    hall's north past the leaf;
+  - the corridor from the doorway, and its turn south to the mouth;
+  - the trials hall from its mouth and from its own corridor;
+  - MAP27's views 90 to 93 moved with the part;
+  - the closet with the find;
+  - the east wall (plain);
+  - back along the corridor into the optics hall, and the doorway from the corridor's side.
+
+### What reads well, what reads badly
+
+- **Well.**
+  - The sign is read from across the hall.
+  - The doorway reads as one of the Institute's (MAP11's jambs), and the corridor as the Institute's corridor, lower.
+  - Through the mouth the trials hall's green walls and grey floor begin at a clean seam.
+  - The booths, the instruments and the notices are the eve's, and the find shows from the steps.
+- **Badly.**
+  - From the hall's north part the TEAL leaf stands in front of the doorway's north half; from the south and from
+    straight on it does not.
+  - Frame 102, the doorway's neighbour, shows as a dark strip from floor to ceiling. That is MAP13's own frame, the
+    same in the plain package, and nothing here changed it.
+  - The corridor is long and plain (784 east, then 192 south), with nothing in it.
+  - At the start the level's hint text covers the sign in the first view.
+
+### Not tested
+
+- Play by hand.
+- Monsters at the doorway in a real fight (the line's flag is read, no monster was made to try it).
+- A door carried through the wing and out again (no frame is in the wing, and carrying is the player's).
+- The automap, sound, savegames.
+- MODE 1 with monsters.
