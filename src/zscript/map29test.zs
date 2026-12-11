@@ -65,8 +65,8 @@
 //      3 (EXTRA="+skill 3"). AJARTEST map29Porch=1 checks=n failed=k.
 //   19 the turn's doorway: shut at night (its shutter, a real walk against it), open in the turn's tic; through it to
 //      NOW and back by real movement, empty-handed and with a door; NOW's square closed (runs to its edges in sixteen
-//      directions from its middle, along the bus both ways and on past its ends); no pick-up, no frame but the
-//      doorway's. AJARTEST map29Doorway=1 checks=n failed=k.
+//      directions from its middle, along the bus both ways and on past its ends, into the pockets past its ends, along
+//      the strip behind it and round its ends); no pick-up, no frame but the doorway's. AJARTEST map29Doorway=1.
 //   20, 21 pictures (tools/smoke_MAP29_20.cfg, _21.cfg; the shots' tics at Pictures20, Pictures21).
 // The second version (2026-12-11: the building site and the call office, the light well, NOW's kiosk: three secrets):
 //   23 the site and the call office by real movement and USE: the hoarding's squeeze (a door refused both ways, empty
@@ -80,6 +80,12 @@
 //      door 4); then the well and the call office: three found of three; no monster of the company in the kiosk.
 //      AJARTEST map29Kiosk=1.
 //   26 pictures (tools/smoke_MAP29_26.cfg: one every 40 tics; the list at Pictures26).
+// After the third play (2026-12-11: shut in the call office; the old bus NOW a flat face closed by livery walls):
+//   28 the call office's front door, his way, by real movement and USE: in by the Stray door, USE from inside opens it,
+//      out to the porch, back in while it stands open, it shuts behind him, USE from inside opens it again (the line
+//      is repeatable: it was spent after one use and shut him in), out, it shuts, from the street nothing.
+//      AJARTEST map29CallDoor=1 checks=n failed=k.
+//   29 pictures of NOW's free-standing bus (tools/smoke_MAP29_29.cfg: one every 40 tics; the list at Pictures29).
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -96,7 +102,7 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 26) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 29) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -302,6 +308,8 @@ class Map29Test : EventHandler
 		else if (mode == 24) Well24(mo);
 		else if (mode == 25) Kiosk25(mo);
 		else if (mode == 26) Pictures26(mo);
+		else if (mode == 28) CallDoor28(mo);
+		else if (mode == 29) Pictures29(mo);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
@@ -752,10 +760,10 @@ class Map29Test : EventHandler
 	// =================================================================================================================
 	const STAND_VH = 41;       // (the player's own ViewHeight, DoomPlayer's)
 	const LAST_WAVE = 1560;    // the third wave is due about this long after the turn (COMPANY + 43 seconds)
-	const NOW_X1 = 1664;       // map_secondfix.NOW_BOX: NOW's square, MAP22 + (2176, 8896)
+	const NOW_X1 = 1600;       // map_secondfix.NOW_BOX: NOW's square, MAP22 + (2176, 8896), the bus free in it
 	const NOW_Y1 = 8248;
-	const NOW_X2 = 2688;
-	const NOW_Y2 = 8960;
+	const NOW_X2 = 2752;
+	const NOW_Y2 = 9088;
 	bool SeatedOn(Actor mo, Map29Bench b)
 	{
 		let m = M();
@@ -1025,6 +1033,18 @@ class Map29Test : EventHandler
 		Edge(mo, "along the bus west, then north", 2240, 8872, 180, 160, 90);
 		Edge(mo, "the shelter's side, east", 2380, 8600, 0, 120);
 		Edge(mo, "the fence, south", 2300, 8400, 270, 120);
+		// ... and the bus free-standing (2026-12-11): into each pocket past its ends and at its corners, along the strip
+		// behind it both ways and on round its ends, the fence north of it
+		Edge(mo, "the west pocket, west", 1700, 8960, 180, 100);
+		Edge(mo, "the west pocket, north-west", 1700, 8960, 135, 100);
+		Edge(mo, "the west pocket, north", 1700, 8900, 90, 100);
+		Edge(mo, "the east pocket, east", 2650, 8960, 0, 100);
+		Edge(mo, "the east pocket, north-east", 2650, 8960, 45, 100);
+		Edge(mo, "the east pocket, north", 2650, 8900, 90, 100);
+		Edge(mo, "behind the bus west, then south", 2176, 9064, 180, 120, 270);
+		Edge(mo, "behind the bus east, then south", 2176, 9064, 0, 120, 270);
+		Edge(mo, "behind the bus, north", 2176, 9064, 90, 60);
+		Edge(mo, "behind the bus, at the fence west", 2176, 9064, 150, 140);
 		if (S())
 		{
 			int pick = 0, frames = 0, fixed = 0;
@@ -1371,6 +1391,100 @@ class Map29Test : EventHandler
 		if (tic == 765) Pose(mo, 1940, -2280, 85, 2);
 		mo.vel = (0, 0, 0);
 		if (tic == 840) Done("map29Pictures26");
+	}
+
+	// --- 28: the call office's front door, his way (Vadim's third play, 2026-12-11: "I got to Phone Exchange, go out
+	// and go back, and now I cannot open this door anymore and looks like there's no way out"). BLANK IV hung in the site
+	// frame by script, then real movement and real USE: in by the Stray door, which goes; USE from inside opens the front
+	// door; out onto the porch; back in while it stands open; it shuts by itself with him inside; USE from inside opens
+	// it again (until 2026-12-11 the line was spent after one use); out; it shuts; from the street USE and a walk open
+	// nothing. AJARTEST map29CallDoor=1 checks=n failed=k.
+	int openedAt;
+	bool CallDoorRepeats()
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special == 12 && l.args[0] == CALL_DOOR) return (l.flags & Line.ML_REPEAT_SPECIAL) && (l.activation & SPAC_Use) && !(l.activation & SPAC_MUse);
+		}
+		return false;
+	}
+	void CallDoor28(Actor mo)
+	{
+		Watch();
+		if (S())
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			FindDoors();
+			Check("callDoorShutAtTheStart", CallDoor() < 1, String.Format("gap %.0f", CallDoor()));
+			Check("callDoorLineRepeatableByThePlayerOnly", CallDoorRepeats(), "");
+			Carry(b4); madeDoor = b4;
+			Vector2 p = Off(SITE_FRAME, 40);
+			Pose(mo, p.x, p.y, InAngle(SITE_FRAME) + 180);
+			h.UseFrame(F(SITE_FRAME), mo);
+			Next();
+		}
+		if (S() && Ahead(mo, 180, 24)) { Check("callInByTheStrayDoor", Region(mo) == "call office", RW(mo)); Next(); }
+		WM(mo, 2540, -848);
+		if (S() && goneAt && Waited(5))
+		{
+			Check("callStrayDoorGoneTheFrontDoorTheOnlyWayOut", Walled(CALL, "AJDR7") && CallDoor() < 1 && Region(mo) == "call office",
+				LineWords(CALL) .. String.Format("; gap %.0f; ", CallDoor()) .. RW(mo));
+			Next();
+		}
+		// the first USE from inside: it opens
+		WM(mo, 2470, -848);
+		UseNow(mo, 180);
+		if (S() && Waited(55)) { openedAt = level.maptime; Check("callFirstUseFromInsideOpens", CallDoor() >= 90, String.Format("gap %.0f", CallDoor())); Next(); }
+		// out onto the porch, and back in while it stands open
+		WM(mo, 2404, -848);
+		if (S()) { Check("callOutOnThePorchWhileOpen", Region(mo) == "street" && mo.pos.x < 2420 && CallDoor() >= 90, RW(mo) .. String.Format("; gap %.0f", CallDoor())); Next(); }
+		WM(mo, 2470, -848);
+		if (S())
+		{
+			Check("callBackInWhileItStandsOpen", Region(mo) == "call office" && CallDoor() >= 90,
+				RW(mo) .. String.Format("; gap %.0f, %d tics after it was found open", CallDoor(), level.maptime - openedAt));
+			Next();
+		}
+		// it shuts by itself behind him: he is inside
+		if (S() && (CallDoor() < 1 || Waited(400))) { Check("callShutsByItselfWithHimInside", CallDoor() < 1 && Region(mo) == "call office", RW(mo) .. String.Format("; gap %.0f", CallDoor())); Next(); }
+		Pause(10);
+		// the second USE from inside: it opens again (where he was shut in)
+		UseNow(mo, 180);
+		if (S() && Waited(55)) { Check("callSecondUseFromInsideOpensAgain", CallDoor() >= 90, String.Format("gap %.0f; %s", CallDoor(), SaidNow())); Next(); }
+		WM(mo, 2404, -848);
+		if (S()) { Check("callOutAgain", Region(mo) == "street" && mo.pos.x < 2420, RW(mo)); Next(); }
+		if (S() && (CallDoor() < 1 || Waited(400))) { Check("callShutsByItselfAgain", CallDoor() < 1, String.Format("gap %.0f after %d tics", CallDoor(), Age())); Next(); }
+		// from the street: USE does nothing, a walk at it goes nowhere
+		if (S()) { Pose(mo, 2414, -848, 0); h.said = ""; PressUse(mo, 0); Next(); }
+		if (S() && Waited(40)) { Check("callStreetUseOpensNothing", CallDoor() < 1, String.Format("gap %.0f; %s", CallDoor(), SaidNow())); Next(); }
+		if (S() && Ahead(mo, 0, 40)) { Check("callNoWayInFromTheStreet", Region(mo) == "street", RW(mo)); Next(); }
+		if (S()) Done("map29CallDoor");
+	}
+
+	// --- 29: NOW's old bus free-standing (tools/smoke_MAP29_29.cfg: one every 40 tics, each posed 35 before) ---------
+	// (NOW's points: MAP22's + (2176, 8896).) 1 his spot in bus.png, by door 1 looking north-west at the bus's front
+	// end; 2 the bus from the square, 496 south of it; 3 its front (west end) from the west pocket; 4 its back (east end)
+	// from the east pocket; 5 its south-west corner from 100 away at 45 degrees; 6 its south-east corner the same; 7 the
+	// strip behind it from its west end; 8 from its east end; 9 door 7 from 140 along the strip; 10 door 8 at a slant;
+	// 11 the west pocket's north end looking south-east over the square; 12 the east pocket from the shelter.
+	void Pictures29(Actor mo)
+	{
+		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; }
+		if (tic == 5) Pose(mo, 1876, 8786, 130);
+		if (tic == 45) Pose(mo, 2176, 8400, 90, -4);
+		if (tic == 85) Pose(mo, 1616, 8968, 0);
+		if (tic == 125) Pose(mo, 2736, 8968, 180);
+		if (tic == 165) Pose(mo, 1705, 8825, 45);
+		if (tic == 205) Pose(mo, 2647, 8825, 135);
+		if (tic == 245) Pose(mo, 1640, 9064, 0);
+		if (tic == 285) Pose(mo, 2712, 9064, 180);
+		if (tic == 325) Pose(mo, 2506, 9074, 190, -6);
+		if (tic == 365) Pose(mo, 2090, 9076, 200);
+		if (tic == 405) Pose(mo, 1630, 9070, 305, -4);
+		if (tic == 445) Pose(mo, 2560, 8730, 70, -4);
+		mo.vel = (0, 0, 0);
+		if (tic == 520) Done("map29Pictures29");
 	}
 
 	// --- 16: pictures --------------------------------------------------------------------------------------------------
