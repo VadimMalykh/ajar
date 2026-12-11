@@ -58424,3 +58424,80 @@ the build's own process; MAP10's proof alone is no heavier under the changed sol
   GLES.
 - **Seen in the views and left as it is:** the cage's gate (`ajarmap.steel`, as the fitters' vault) shows its wall
   texture again over the door's top, under a 128 ceiling: the steel door's own look wherever it stands so.
+
+## Proofs in a process of their own; MAP15's and MAP21's open frames (built 2026-12-11)
+
+**Why.** `tools/build.py` proved every level whose proof was not kept in `build/proofs.json` in its own process,
+after it had made every map. By then that process held about 1.9 GB, and PyPy gives no heap back. So a big proof
+came on top of the maps and the container's 3 GB was not enough. That happened with MAP15's open brass frame
+(1,869,976 states), with MAP21's (3,230,497 states), and with any change to `tools/solve.py`, which proves every
+level again (the Flip's change was killed at MAP10's proof). MAP15's and MAP21's open frames had been reverted for
+that reason (76f5d10 and 204344b).
+
+**What the build does now.**
+- The proof itself (`proof(name, puzzle)`) is in a new file, `tools/prove.py`, which imports only the solver. Run as
+  a script, it reads a pickled list of (name, key, puzzle), proves the one at the index it is given and writes its
+  lines as JSON. A level that fails prints what the build always printed and exits non-zero. A puzzle that is not
+  plain data (a function in it) is refused when it is loaded, so that a map module is never imported there.
+- The proof loop in `build.py` no longer proves. It gathers the puzzles whose proof is not kept. If there are any,
+  it writes them to `build/proofs-todo.pickle` and starts `build.py` again in its own place (`os.execve`, with
+  `AJAR_PROOFS_PASS=1`). The process and the 1.9 GB it held are gone.
+- At the top of `build.py`, beside MAP26's and MAP27's models and before any map is made, the second run finds the
+  pickle, deletes it at once, and proves each puzzle in a child process of its own, one at a time. Each proof is
+  written to `proofs.json` as soon as it is done, so a later failure keeps the earlier ones. Each prints its time and
+  its peak memory (`(MAP15: proved in 327 s, 2682 MB at most)`). A child killed for memory stops the build with a
+  message that names `CPYTHON_PROOFS` and `BUILD_MEM`.
+- Then the maps are made again, and every proof is printed from `proofs.json`. If one is still not kept, its key
+  differs between two runs, and the build stops rather than start a third time.
+- A build that has every proof kept does not start again and proves nothing. A build with a proof to make makes
+  the maps twice: the first run took 4 to 6 minutes to the restart, on a machine busy with other sessions' builds.
+- `AJAR_QUICK=1`: no solver and no restart, as before.
+
+**CPYTHON_PROOFS = {"MAP21"}.** These levels' proofs run under CPython (`/usr/bin/python3`) instead of PyPy.
+- MAP21's proof with the frame still GREEN's alone (2,377,061 states) was killed under PyPy at 3 GB even in a
+  process of its own, at 3,046 MB. With the frame open it was killed again, alone in a 3 GB container, after 376 s.
+- Under CPython, MAP21 took 1,475 s and 1,509 MB with the closed frame, and 1,284 s and 2,193 MB with the open one.
+- The lines are the same under both interpreters (checked on five small levels). The key is made in the build's
+  process, under PyPy, so it does not depend on the interpreter.
+- MAP15's open-frame proof runs under PyPy: 327 s and 2,682 MB. That is close to 3 GB. If it grows, or the build
+  reports it killed, add MAP15 to the set.
+
+**The figures** (`./build.sh` at the default 3 GB, into the scratch folder; the machine had a load of 30 to 48):
+- The first full build after the Flip's change proved all 30 puzzles again: 81 minutes in all, 52 of them proofs.
+  The largest PyPy children were MAP15 (1,801 MB, closed frame), MAP22 (1,636 MB), MAP13 (1,611 MB) and MAP09
+  (1,314 MB). The container was never seen above 1.8 GB.
+- Every level's lines were the same as main's `proofs.json`, the counts of states included. "MAP12 bay" was the same
+  as main's too. FLIP is new: 6 door actions, 206 states, 0 stuck, nothing lost.
+- The build right after it did not start again and proved nothing. It printed all 30 proofs from `proofs.json`.
+- A made-up puzzle with an unreachable goal, fed to `tools/prove.py` by hand: "MADEUP: no solution", exit 1, nothing
+  written. A puzzle with a function in it: refused, "not plain data in a puzzle: posixpath.join", exit 1.
+- `tools/solvecheck.py` still runs (it never used the build's proof).
+- MAP15 with the open frame: 11 door actions, 1,869,976 states, 0 stuck, nothing lost. Its steps are the same as
+  before. The build's lines have no secret way out line for MAP15 (they never had); its 8 door actions are the
+  survey's figure, and MODE 3 walks it.
+- MAP21 with the open frame: 16 door actions, 3,230,497 states, 0 stuck, nothing lost. Every step is the same as
+  main's.
+- The build with both open frames took 49 minutes, with the container at 2.6 GB at most. The last build, from the
+  committed code with every proof kept, took 9 minutes and proved nothing.
+
+**MAP21's test.** The reapplied 8d3dae6 swapped BLUE in for GREEN and back by pressing USE where GREEN had been hung.
+With the way out made, that press reaches no line of the frame and nothing happens, so `brassFrameTakesBlueNoWayOut`
+failed. Both swaps are now done by script (`F(190).Activate`), as MAP12's test does them.
+
+**Tests** (checks passed and failed; all on packages of this branch, with no script error in any log):
+- MAP15: MODE 1 38, 0, level exited; MODE 3 13, 0, out by the secret way out; MODE 4 18, 0 (the pane); MODE 2, 9
+  views.
+- MAP21: MODE 1 100, 0, level exited (main 97: the 3 new are the swap's); MODE 2 14, 0; MODE 4 22, 0; MODE 9 50, 0;
+  MODE 40 10, 0; the views as main's: MODE 3 132 pictures, 5 78, 7 72, 8 18, 41 14, 42 37 (main's 37 too).
+- MODE 1's two key 1 ambush checks (`key1Ambush`, `key1CyberdemonCameInAtTheStreetDoors`) failed once, in a run on
+  a heavily loaded machine. They passed in the runs after it and on main's package.
+- FLIP: MODE 1 37, 0; MODE 2 24, 0, level exited; MODE 3 3, 0; MODE 4 11, 0 (once); MODE 5 22, 0 (views).
+- LOOP MODE 1 44, 0, level exited. MAP24 MODE 2 154, 0. TRIO MODE 2 49, 0.
+- MAP12 MODE 3 63, 0. One run failed `outByTheSqueeze`. The next run passed, and so did a run on main's package.
+- `tools/pkgdiff.py` against main's package: 6,154 entries the same, 8 differ, 9 new. The 8 are MAP15's and
+  MAP21's wads, `zscript/map15.zs`, `zscript/map21.zs`, and the Flip's `mapinfo.txt`, `textures.txt`, `zscript.zs`
+  and `zscript/ajar.zs`. The 9 new are the Flip's files. The classic package: 14 of 14 the same.
+
+**Not covered.** Nothing was played by hand. MAP15's secret way out was not proved by the build (MODE 3 walks it).
+A proof killed under CPython has no remedy but `BUILD_MEM`. A failed proof's child output is printed by the child
+itself, above the build's own line.
