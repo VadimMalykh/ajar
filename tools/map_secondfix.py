@@ -126,8 +126,10 @@ trestle's 3D floor), CALL_DOOR_TAG 2983 (the call office's front door), WELL_GAT
 door). Secrets (special 1024, one sector each): the call office's CALL_SECRET, the light well's floor, NOW's kiosk.
 
 NOW's square (Vadim's second play, 2026-12-10: "What's this? Draft?", of the painted night through door 4): MAP22's NOW
-square with the old bus standing free in it (its two faces, its ends, the ground past them and the strip behind it; the
-kiosk, the shelter with the stop's post and clock, a lamp, the fence), at MAP22 + (NDX, NDY), 8192 north of THEN's
+square with the old bus standing free in it (its two faces, its ends, the ground past them, the strip behind it and the
+lane behind that, MAP22's NOW: its benches, posters and lamps, the low brick piece under the depot's gate; the bus gate's
+leaf down and the gate from the lane Doom's stone, shut for good: Vadim's fourth play, 2026-12-11; the kiosk, the
+shelter with the stop's post and clock, the lamps, the fence), at MAP22 + (NDX, NDY), 8192 north of THEN's
 square: every way out of it shut (the other bus doors stone or a shut face, the museum's and the shelter's doors
 walls), no frame in it, no pick-up but the kiosk's (the second version: the kiosk open, its shutter half fallen, a
 megasphere in it, the third secret), its own night (NOW_SKY_TAG, SKY1 by a sky transfer: it stays night when the
@@ -402,7 +404,7 @@ def square():
     for a, b in (((256, -144), (448, -144)), ((256, -208), (256, -144)), ((448, -144), (448, -48)),
                  ((448, -48), (512, -48))):
         m.line(Z(a), Z(b), upper=SQ.EDGE["shelter"], exact=True)
-    SQ.piece(m, (448, -208), (512, -208), mid=SQ.TIMETABLE)
+    SQ.piece(m, (448, -208), (512, -208), mid=SQ.TIMETABLE2)       # MAP28's sheet, MAP22's rows (AJ28DT4 until 2026-12-11)
     SQ.piece(m, (288, -208), (352, -208), mid=SQ.BRASS_SKIN)             # the brass door to MAP22's stair, shut
     for i in range(8):
         p, q = Z((512, -56 - 16 * i)), Z((512, -72 - 16 * i))
@@ -445,7 +447,16 @@ def square():
     a, b = doors[4]
     DOOR4 = (a, b)
     then_doorway_end(a, b)
-    m.line(a, b, upper=SQ.PLATE4, exact=True)
+    # MAP28's dressing of the same bus (map_return_square, the dressing; 2026-12-11 here): each door's route plate on
+    # the bus's side beside it at the eye (41..63 over the ground), on the piece to the door's right as one faces it
+    # (the south face's piece east of the door, door 6's the bus's end; the north face's west of it); over the doors no
+    # plate (until 2026-12-11 the plates over the doors, door 4's SQ.PLATE4)
+    for n, (p, q) in sorted(doors.items()):
+        m.line(p, q, upper=SQ.DOOR_TOP)
+        if n <= 6:
+            m.line(q, (q[0] + (48 if n == 6 else 64), q[1]), mid=f"AJ28BP{n}")
+        else:
+            m.line((p[0] - 64, p[1]), p, mid=f"AJ28BP{n}")
     # lamps, MAP22's decor, the stop's post with its clock at a quarter to twelve
     for p in SQ.LAMPS:
         m.thing(*Z(p), LAMP, id=LAMP_TID)
@@ -460,7 +471,8 @@ square()
 # NOW'S SQUARE (the turn's doorway): the same stop forty years on, at night, as MAP22 has it NOW (MAP10's own:
 # tools/map_dayreturn.py's square NOW, tools/map_hinges10.py), a piece far off the map: MAP22's coordinates +
 # (NDX, NDY), 8192 north of THEN's square. Only the square: the old bus free-standing (its two faces, its front and
-# back, the pockets past its ends and the strip behind it; no lane: NOW's fence round them), the kiosk (its door a
+# back, the pockets past its ends, the strip behind it and the lane behind that, as MAP22 has them NOW: NOW_LANE,
+# since Vadim's fourth play, 2026-12-11; what led out of the lane shut for good), the kiosk (its door a
 # plain wall, its window's shutter down), the museum's side (its door shut), the fence with its posters, the shelter
 # (its brass door Doom's stone, the route board), the stop's post with its clock stopped at a quarter to twelve
 # (MAP10's), the lamps.
@@ -505,7 +517,12 @@ class _Now:
         return getattr(m, k)
 
 
-NOW_POCKETS = ((-576, -48, -400, 192), (400, -48, 576, 192))  # the ground past the old bus's ends (176, as THEN's)
+NOW_POCKETS = ((-640, -48, -400, 192), (400, -48, 640, 192))  # the ground past the old bus's ends (240, MAP22's NOW)
+NOW_LANE = (-640, 192, 640, 448)        # the lane behind the old bus (MAP22's NOW: map_dayreturn, the lane)
+NOW_LANE_LAMPS = [(-616, 424), (616, 424)]      # its two lamps (MAP22's, at both times)
+NOW_LANE_PORCH = (416, 384, 512, 448)   # the low brick piece under the depot's gate, its fascia on three sides
+NOW_DGATE = (128, 256)                  # the depot's bus gate in the lane's north wall: its leaf down, rusted (AJ22GSN)
+NOW_WICKET = (432, 496)                 # the depot's gate from the lane (MAP28's wicket) under the porch: Doom's stone
 KIOSK_IN = (-464, -848, -240, -656)     # NOW's kiosk inside (MAP22's coordinates, as its kiosk)
 KIOSK_GAP = (-448, -384)                # its doorway in the front at y -640 (16 deep), where MAP22's bolted door is
 KIOSK_MEGA = (-352, -768)               # the megasphere
@@ -580,10 +597,38 @@ def now_square():
         piece(p, q, f"AJR{i + 1}{7 if i + 1 == 4 else 0}", exact=True)
     # the old bus, free-standing (Vadim's third play, 2026-12-11, of its one face closed at its ends by walls in its
     # livery: "Bus shouldn't be this way!"): its two faces back to back, its front and its back (bus_ends), the ground
-    # past its two ends (NOW_POCKETS, NOW's paving) and the strip behind it, walked all round. No lane: north of y 192
-    # NOW's fence (the strip's own wall the fence's, not the bus's livery)
+    # past its two ends (NOW_POCKETS, NOW's paving) and the strip behind it, walked all round. Behind it the lane as
+    # MAP22 has it NOW (Vadim's fourth play, 2026-12-11, of NOW's fence close behind the bus: "why this side is
+    # different now? Can we make it same as in all other maps?"; until then no lane, NOW's fence along y 192 and the
+    # pockets 176 wide): the pockets 240 wide, the lane y 192..448 from end to end with its two benches, its posters
+    # and its two lamps, the low brick piece under the depot's gate with its fascia. What led out of it in MAP22 is
+    # shut for good: the bus gate's leaf down and rusted (as MAP22 NOW shows it at the start), the gate from the lane
+    # (MAP28's wicket) Doom's stone, as MAP22 NOW shows every way that is gone (its bus doors 1, 5 and 6, the shelter's
+    # brass frame). Nothing to use, no frame, no pick-up
+    lamps = NOW_LAMPS + NOW_LANE_LAMPS
     for box in NOW_POCKETS:
-        ajarmap.fitted(S, box, pools(NOW_LAMPS, L, box), floor=0, light=L, **NOW_PAVE, **NOW_SQ)
+        ajarmap.fitted(S, box, pools(lamps, L, box), floor=0, light=L, **NOW_PAVE, **NOW_SQ)
+    ajarmap.fitted(S, NOW_LANE, pools(lamps, L, NOW_LANE) + [
+        (NOW_LANE_PORCH, now_low(wall="AJQB")),                                # under the depot's gate
+        ((-192, 304, -64, 336), NOW_SEAT), ((64, 304, 192, 336), NOW_SEAT)],
+        floor=0, light=L, **NOW_PAVE, **NOW_SQ)
+    x1, y1, x2, y2 = NOW_LANE_PORCH
+    for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x1, y1))):    # its fascia: S, E, W
+        S.line(a, b, upper="AJQDF", exact=True)
+    piece((-448, 448), (-384, 448), "AJQFA")                                    # the lane's posters (MAP22's NOW)
+    piece((256, 448), (320, 448), "AJQFA")
+    piece((-128, 448), (-64, 448), "AJQFB")
+    piece((640, 64), (640, 128), "AJQFA")
+    piece((-640, 256), (-640, 320), "AJQFB")
+    g1, g2 = NOW_DGATE                                  # the bus gate: its leaf down (map_dayreturn DGATE, NOW, setting 0)
+    S.cut((g1, 448), (g2, 448))
+    S.sector(rect(g1, 448, g2, 464), floor=0, ceil=0, light=L, wall="AJ22GSN", ftex="AJTRIMF", ctex="AJTRIMF")
+    for x in NOW_DGATE:                                 # its channels
+        S.line((x, 448), (x, 464), mid="AJTRIM")
+    w1, w2 = NOW_WICKET                                 # the gate from the lane: Doom's stone, the brick over it
+    S.cut((w1, 448), (w2, 448))
+    stone((w1, 448), (w2, 448), (0, 1))
+    S.line((w1, 448), (w2, 448), upper="AJQB", dontpegtop=True)
     south = ajarmap.bus(S, -400, 0, face=1, floor=0, first=1, free=True, livery="B", light=L + 20, **NOW_STOP)
     north = ajarmap.bus(S, -400, 144, face=-1, floor=0, first=7, slots=(4, 1), free=True, livery="B", light=L + 20,
                         wall=NOW_SQ["wall"], **NOW_STOP)
@@ -603,7 +648,7 @@ def now_square():
     S.thing((a[0] + b[0]) / 2, -24, ajarmap.DOOR_T, args=(250 + TURN_DOORWAY, 0, 150 + TURN_DOORWAY, 1))
     S.line(a, b, upper="AJBN0")                         # the plate lost (MAP22's NOW)
     # lamps, the stop's post with its clock stopped at a quarter to twelve (MAP10's), the sky transfer
-    for p in NOW_LAMPS:
+    for p in lamps:
         S.thing(*p, LAMP)
     S.thing(208, -232, 20222, angle=0, args=(4,))
     S.cut((-368, -288), (-368, -224))
@@ -616,7 +661,7 @@ def now_square():
 
 NOW_SECTORS = now_square()
 NOW_DOOR4 = N(((64 - 32), 0)), N((64 + 32, 0))      # its mouth, x 32..96 in MAP22's coordinates
-NOW_BOX = (N((-576, -648))[0], N((-576, -648))[1], N((576, 192))[0], N((576, 192))[1])   # (the tests: NOW's square)
+NOW_BOX = (N((-640, -648))[0], N((-640, -648))[1], N((640, 448))[0], N((640, 448))[1])   # (the tests: NOW's square)
 
 # =================================================================================================================
 # THE STREET: the forecourt before the gate, the carriageway and the pavements, the fronts
@@ -1351,6 +1396,39 @@ CAST = [(3004, P(540, 470), 180, 640), (3004, P(600, 170), 180, 640),   # the ha
         (3002, P(896, 180), 90, 448),                                   # the demon in the well
         (3001, P(1160, 150), 180, 512),                                 # the imp on the lobby (MAP01's ledge)
         (3001, P(610, 740), 270, 800)]                                  # the imp on the gallery
+# ... and since Vadim's fourth play (2026-12-11, of the hall with VIOLET in hand: "Obviously ambush on take violet door
+# should be much bigger") thirty more on the same cause, in three beats, MAP01's five standing where they stood (MAP01's
+# coordinates; laid after BACK, so that no ambusher laid before them is thinned otherwise: ajarmap.ambush):
+# 1 TAKEN, at the taking (he stands in the vault): two hell knights by the fitters' rack and four imps in the lobby;
+#   four demons and two spectres in the well (they come up its stair)
+# 2 OUT, as he comes out toward the hall (near: each when he is within OUT_NEAR more than its way to the strongroom
+#   door, and in its sight: in the lobby, at the landing, at the vault's door, never at VIOLET's place): on the gallery
+#   three chaingunners and two revenants over the hall; on the hall's floor a mancubus toward the great doors, four
+#   shotgun guys and four imps
+# 3 LATER, about twelve seconds after the second (the same near, then LATER_AFTER): three cacodemons in the hall's
+#   north, under the lantern's side, and an arch-vile at the hall's west end by the great doors (not on the easiest
+#   skill, as MAP10's)
+# No spot within 64 of a bay's or a pattern's mouth, the rack's stands, VIOLET's lean, the drops, the squeezes, the well's
+# stair (tests: map29test.zs Company14, Run15; their spots there as Beat1, Beat2, Beat3)
+TAKEN = [(69, (1104, 536), 315), (69, (1232, 536), 270),                    # the lobby: by the fitters' rack
+         (3001, (1064, 120), 45), (3001, (1240, 120), 90), (3001, (1240, 470), 270), (3001, (1080, 330), 0),
+         (3002, (816, 64), 45), (3002, (912, 64), 90), (3002, (816, 560), 0), (3002, (904, 576), 315),   # the well
+         (58, (816, 470), 0), (58, (900, 300), 90)]
+OUT = [(65, (120, 656), 315), (65, (230, 656), 315), (65, (560, 656), 315),  # the gallery, at its edge over the hall
+       (66, (680, 656), 315), (66, (340, 656), 315),                        # (further back it sees nothing of the lobby)
+       (67, (140, 460), 0),                                                 # the hall's floor
+       (9, (260, 560), 0), (9, (440, 520), 0), (9, (680, 520), 0), (9, (380, 400), 0),
+       (3001, (200, 300), 0), (3001, (470, 190), 0), (3001, (660, 290), 0), (3001, (300, 160), 0)]
+LATER = [(3005, (520, 596), 315), (3005, (620, 596), 315), (3005, (720, 590), 315),   # the hall's north, the lantern's side
+         (64, (100, 128), 0)]                                               # the hall's west end, by the great doors
+OUT_NEAR, LATER_AFTER, VILE_SKILL = 48, 12, 2
+
+
+def out_near(p):
+    """A beat's near: its way to the strongroom door (MAP01's (1296, 320)) and OUT_NEAR more."""
+    return int(((p[0] - 1296) ** 2 + (p[1] - 320) ** 2) ** 0.5) + OUT_NEAR
+
+
 BACK = [(9, (1008, -1000), 90, 512), (9, (1008, -460), 270, 512), (3001, (1008, -820), 90, 512),  # the fitting shop:
         # its east aisle by the rack, seen from the dock's doorway (behind a bench an ambusher sees nobody: 32 high)
         (65, (1500, -640), 0, 640), (3001, (1300, -720), 0, 640),                             # the dock
@@ -1365,7 +1443,13 @@ SUPPLIES = [(2001, 1776, -656), (2002, 1840, -652), (2049, 1896, -656), (2049, 1
             (2011, *P(48, 96)), (2011, *P(48, 160)),                    # the hall, by the great doors
             (2012, *P(1582, 250)), (2008, *P(1582, 390)),               # the vault: MAP01's (2270, 90), (2270, 230)
             (2049, 3170, -1712),                                        # the roofs, by the lantern's stair
-            (2018, *P(1152, 496))]                                      # the lobby, by the fitters' rack
+            (2018, *P(1152, 496)),                                      # the lobby, by the fitters' rack
+            # VIOLET's bigger company (2026-12-11): what it costs, laid where he meets it (budget.py): the vault,
+            # the lobby, the hall; no new weapon
+            (2049, *P(1500, 200)), (2049, *P(1500, 440)), (2048, *P(1420, 200)), (2012, *P(1420, 440)),     # the vault
+            (2049, *P(1260, 200)), (2048, *P(1180, 380)), (2011, *P(1100, 440)),                            # the lobby
+            (2049, *P(200, 60)), (2049, *P(560, 60)), (2048, *P(640, 60)), (2012, *P(480, 60)),             # the hall
+            (2046, *P(140, 600)), (2012, *P(60, 600))]
 
 
 def morning():
@@ -1411,6 +1495,13 @@ def morning():
             k += n
     for kind, p, ang, near in CAST + BACK:
         ajarmap.ambush(m, 10 + VIOLET, kind, p, angle=ang, near=near)
+    for kind, p, ang in TAKEN:
+        ajarmap.ambush(m, 10 + VIOLET, kind, P(*p), angle=ang)
+    for kind, p, ang in OUT:
+        ajarmap.ambush(m, 10 + VIOLET, kind, P(*p), angle=ang, near=out_near(p))
+    for kind, p, ang in LATER:
+        ajarmap.ambush(m, 10 + VIOLET, kind, P(*p), angle=ang, near=out_near(p), after=LATER_AFTER,
+                       skill=VILE_SKILL if kind == 64 else None)
     for kind, x, y in SUPPLIES:
         m.thing(x, y, kind)
 

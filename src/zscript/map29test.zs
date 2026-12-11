@@ -19,12 +19,15 @@
 //      places, each when the player comes in sight of it (posed: the vault (nobody), its door (the lobby's imp), the
 //      landing (the hall's two zombies across the well), the lobby's edge over the well (the demon below), the gallery
 //      (its imp)), then the way back's (fitting shop, dock and the street outside it, roofs, yard, street): none of them
-//      before. AJARTEST map29Company=1 checks=n failed=k.
+//      before. Since 2026-12-11 (Vadim's fourth play) the three beats too: beat 1 (12) at the taking, beat 2 (14) by
+//      its near once he is out of the vault, beat 3 (4) twelve seconds after it; each armed and each come, by tic
+//      (WatchBeats), and all 48 seen to come. AJARTEST map29Company=1 checks=n failed=k.
 //   15 the whole morning's run, by real movement and USE, the three lines hung by script at the start: from the start
 //      to the bench, the wait, down the street to the safe deposit, the wicket, the hall's drop, the well's stair, the
 //      lobby, the vault, VIOLET taken; back through the three lines (105, 102, 104) to the shop, the dock and the
-//      street, up the street to the night room, VIOLET into the brass frame, through it: the level ends. AJARTEST
-//      map29Run=1 checks=n failed=k (written as the level ends).
+//      street, up the street to the night room, VIOLET into the brass frame, through it: the level ends; on the way the
+//      three beats of VIOLET's company (2026-12-11) as in 14. AJARTEST map29Run=1 checks=n failed=k (written as the
+//      level ends).
 //   16 pictures (tools/smoke_MAP29_16.cfg shoots at the tics in SHOTS): from the bench at night, five moments of the
 //      wait, the turn at door 4, the gate down with the first wave, the street by day, the lobby at 11.45, the three
 //      clocks close, the time lock's plate, the first-aid post, the dock's consignment.
@@ -92,9 +95,13 @@
 //      is repeatable: it was spent after one use and shut him in), out, it shuts, from the street nothing.
 //      AJARTEST map29CallDoor=1 checks=n failed=k.
 //   29 pictures of NOW's free-standing bus (tools/smoke_MAP29_29.cfg: one every 40 tics; the list at Pictures29).
+// After the fourth play (2026-12-11: NOW's fence close behind the bus; bus 10's doors by day; VIOLET's ambush too small):
+//   19 walks into NOW's lane too (Lane: both ends, its north wall, back to door 4 and THEN), runs at its walls; 29 eight
+//   pictures of the lane more (his spot first); 30 six by day more: doors 1 to 3 (his spot first), the plates beside the
+//   doors, the shelter's sheet; 14 and 15 the three beats of VIOLET's company.
 // The houses over the square (2026-12-11, his note "still not fixed - sky overlaps the buildings"):
 //   30, 31 pictures from where he can stand in the square, the pockets, behind the bus, the forecourt and the street:
-//      30 by day (27 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
+//      30 by day (33 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
 //      AJARTEST map29Pictures30=1, map29Pictures31=1.
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
@@ -646,14 +653,90 @@ class Map29Test : EventHandler
 		for (int k = 0; k < 5; k++) if (WaitingNear(VIOLET_CAUSE, Cast(k))) s = s .. (s != "" ? ", " : "") .. WHO[k];
 		return "still waiting: " .. (s != "" ? s : "none");
 	}
+	// The three beats added on Vadim's fourth play (2026-12-11: "Obviously ambush on take violet door should be much
+	// bigger"): map_secondfix TAKEN (beat 1, at the taking), OUT (beat 2, near: as he comes out toward the hall), LATER
+	// (beat 3, the same near and LATER_AFTER seconds more). Their spots, MAP01's coordinates + SD
+	static const double B1X[] = { 1104, 1232, 1064, 1240, 1240, 1080, 816, 912, 816, 904, 816, 900 };
+	static const double B1Y[] = { 536, 536, 120, 120, 470, 330, 64, 64, 560, 576, 470, 300 };
+	static const double B2X[] = { 120, 230, 560, 680, 340, 140, 260, 440, 680, 380, 200, 470, 660, 300 };
+	static const double B2Y[] = { 656, 656, 656, 656, 656, 460, 560, 520, 520, 400, 300, 190, 290, 160 };
+	static const double B3X[] = { 520, 620, 720, 100 };
+	static const double B3Y[] = { 596, 596, 590, 128 };
+	const LATER_AFTER = 12;
+	int BeatSize(int b) { return b == 1 ? 12 : b == 2 ? 14 : 4; }
+	Vector2 Beat(int b, int k) { return b == 1 ? SP(B1X[k], B1Y[k]) : b == 2 ? SP(B2X[k], B2Y[k]) : SP(B3X[k], B3Y[k]); }
+	int BeatLeft(int b) { int n = 0; for (int k = 0; k < BeatSize(b); k++) n += WaitingNear(VIOLET_CAUSE, Beat(b, k)); return n; }
+	// when each of the beats' ambushers was armed (its cause and its near met) and when it came (its AjarAmbush gone: in
+	// a test it comes and is taken away at once), by tic; -1 not yet. Watched every tic in modes 14 and 15
+	int beatArmed[30], beatCame[30];
+	int takenAt, outOfTheVaultAt;
+	bool beatsWatched;
+	int BI(int b, int k) { return b == 1 ? k : b == 2 ? 12 + k : 26 + k; }
+	void WatchBeats(Actor mo)
+	{
+		if (!beatsWatched) { for (int i = 0; i < 30; i++) { beatArmed[i] = -1; beatCame[i] = -1; } takenAt = -1; outOfTheVaultAt = -1; beatsWatched = true; }
+		if (takenAt >= 0 && outOfTheVaultAt < 0 && mo.pos.x < SDX + 1300) outOfTheVaultAt = level.maptime;
+		for (int b = 1; b <= 3; b++)
+			for (int k = 0; k < BeatSize(b); k++)
+			{
+				int i = BI(b, k);
+				if (beatCame[i] >= 0) continue;
+				AjarAmbush found = null;
+				let it = ThinkerIterator.Create("AjarAmbush");
+				AjarAmbush a;
+				Vector2 p = Beat(b, k);
+				while (a = AjarAmbush(it.Next()))
+					if (a.args[0] == VIOLET_CAUSE && abs(a.pos.x - p.x) <= 2 && abs(a.pos.y - p.y) <= 2) { found = a; break; }
+				if (!found) { beatCame[i] = level.maptime; continue; }
+				if (found.armed && beatArmed[i] < 0) beatArmed[i] = level.maptime;
+			}
+	}
+	string BeatInfo(int b)
+	{
+		string s = "";
+		for (int k = 0; k < BeatSize(b); k++)
+		{
+			int i = BI(b, k);
+			s = s .. String.Format("%s%d:%d/%d", s != "" ? " " : "", k, beatArmed[i] >= 0 && takenAt >= 0 ? beatArmed[i] - takenAt : -1,
+				beatCame[i] >= 0 && takenAt >= 0 ? beatCame[i] - takenAt : -1);
+		}
+		return String.Format("beat %d (armed/came, tics after the taking): ", b) .. s;
+	}
+	// beat 1: all came within 60 tics of the taking (20..45: AjarHandler.AmbushTick), none armed before it
+	bool Beat1Right()
+	{
+		for (int k = 0; k < 12; k++) { int i = BI(1, k); if (beatCame[i] < takenAt || beatCame[i] > takenAt + 60) return false; }
+		return true;
+	}
+	// beat 2: each armed once he was out of the vault (never at VIOLET's place), each came
+	bool Beat2Right()
+	{
+		for (int k = 0; k < 14; k++) { int i = BI(2, k); if (beatArmed[i] < 0 || outOfTheVaultAt < 0 || beatArmed[i] < outOfTheVaultAt - 35 || beatCame[i] < beatArmed[i]) return false; }
+		return true;
+	}
+	// beat 3: each armed with beat 2 (by the same near), and came LATER_AFTER seconds after it was armed (and 20..45 tics)
+	bool Beat3Right()
+	{
+		for (int k = 0; k < 4; k++)
+		{
+			int i = BI(3, k), d = beatCame[i] - beatArmed[i];
+			if (beatArmed[i] < 0 || beatCame[i] < 0 || beatArmed[i] < outOfTheVaultAt - 35 || d < 35 * LATER_AFTER + 20 || d > 35 * LATER_AFTER + 50) return false;
+		}
+		return true;
+	}
+	int BeatsCame() { int n = 0; for (int i = 0; i < 30; i++) if (beatCame[i] >= 0) n++; return n; }
+	int Seen(int cause) { return h.ambushShown[cause] + h.ambushHid[cause]; }
+
 	AjarDoor violet;
 	void Company14(Actor mo)
 	{
 		let m = M();
+		WatchBeats(mo);
 		if (S())
 		{
 			mo.bDontThrust = true;
-			Check("violetCompanyPlaced", Waiting(VIOLET_CAUSE) == 18, String.Format("%d", Waiting(VIOLET_CAUSE)));
+			Check("violetCompanyPlaced", Waiting(VIOLET_CAUSE) == 48 && BeatLeft(1) == 12 && BeatLeft(2) == 14 && BeatLeft(3) == 4,
+				String.Format("%d; the beats %d %d %d", Waiting(VIOLET_CAUSE), BeatLeft(1), BeatLeft(2), BeatLeft(3)));
 			m.MorningNow(PlayerPawn(mo));
 			PoseS(mo, 1560, 320, 0);
 			Next();
@@ -662,10 +745,18 @@ class Map29Test : EventHandler
 		if (S() && Waited(3))
 		{
 			violet = h.carried;
+			takenAt = level.maptime;
 			Check("violetTaken", violet && violet.Colour() == 5, h.said);
 			Next();
 		}
-		if (S() && Waited(60)) { Check("nobodyFromTheVault", Waiting(VIOLET_CAUSE) == 18, CastInfo()); PoseS(mo, 1290, 320, 180); Next(); }
+		if (S() && Waited(60))
+		{
+			// beat 1 came at the taking; nobody else from VIOLET's place in the vault
+			Check("beat1AtTheTaking", BeatLeft(1) == 0 && Beat1Right(), BeatInfo(1));
+			Check("nobodyElseFromTheVault", Waiting(VIOLET_CAUSE) == 36 && BeatLeft(2) == 14 && BeatLeft(3) == 4, CastInfo() .. String.Format("; %d waiting", Waiting(VIOLET_CAUSE)));
+			PoseS(mo, 1290, 320, 180);
+			Next();
+		}
 		if (S() && Waited(80))
 		{
 			Check("lobbyImpAtTheVaultDoor", WaitingNear(VIOLET_CAUSE, Cast(3)) == 0 && CastLeft() == 4, CastInfo());
@@ -676,6 +767,9 @@ class Map29Test : EventHandler
 		{
 			Check("hallZombiesFromTheLanding", WaitingNear(VIOLET_CAUSE, Cast(0)) + WaitingNear(VIOLET_CAUSE, Cast(1)) == 0
 				&& WaitingNear(VIOLET_CAUSE, Cast(2)) == 1 && WaitingNear(VIOLET_CAUSE, Cast(4)) == 1, CastInfo());
+			// beat 2 by near: from the vault's door and the landing (the lobby) the gallery and the hall's floor
+			Check("beat2ByNearFromTheLobby", BeatLeft(2) == 0 && Beat2Right(), BeatInfo(2));
+			Check("beat3NotYet", BeatLeft(3) == 4, BeatInfo(3));
 			PoseS(mo, 1040, 170, 180, 20);
 			Next();
 		}
@@ -688,7 +782,7 @@ class Map29Test : EventHandler
 		if (S() && Waited(80))
 		{
 			Check("galleryImpOnTheGallery", CastLeft() == 0, CastInfo());
-			Check("theWayBackStillWaits", Waiting(VIOLET_CAUSE) == 13, String.Format("%d", Waiting(VIOLET_CAUSE)));
+			Check("theWayBackStillWaits", Waiting(VIOLET_CAUSE) - BeatLeft(3) == 13, String.Format("%d, %d of beat 3", Waiting(VIOLET_CAUSE), BeatLeft(3)));
 			Pose(mo, 1060, -576, 250);
 			Next();
 		}
@@ -719,7 +813,16 @@ class Map29Test : EventHandler
 		if (S() && Waited(80))
 		{
 			Check("street", WaitingIn(VIOLET_CAUSE, 2048, -700, 2400, -256) == 0, String.Format("%d", WaitingIn(VIOLET_CAUSE, 2048, -700, 2400, -256)));
+			Next();
+		}
+		// beat 3: about twelve seconds after beat 2 (its near met with beat 2's, then LATER_AFTER)
+		if (S() && (BeatLeft(3) == 0 || Waited(35 * 20)))
+		{
+			Check("beat3TwelveSecondsAfterBeat2", BeatLeft(3) == 0 && Beat3Right(), BeatInfo(3));
 			Check("allOfVioletsCompanyCame", Waiting(VIOLET_CAUSE) == 0, String.Format("%d", Waiting(VIOLET_CAUSE)));
+			Check("everyOneOfTheBeatsSeenToCome", BeatsCame() == 30 && Seen(VIOLET_CAUSE) == 48,
+				String.Format("%d of the beats' 30; %d of VIOLET's 48 came (AjarHandler: %d seen, %d unseen)", BeatsCame(), Seen(VIOLET_CAUSE),
+					h.ambushShown[VIOLET_CAUSE], h.ambushHid[VIOLET_CAUSE]));
 			Done("map29Company");
 		}
 	}
@@ -730,6 +833,7 @@ class Map29Test : EventHandler
 	void Run15(Actor mo)
 	{
 		let m = M();
+		WatchBeats(mo);
 		if (exiting) { Go(mo, homeIn, 100000); return; }
 		if (S())
 		{
@@ -764,7 +868,7 @@ class Map29Test : EventHandler
 		if (S() && Go(mo, SP(1240, 320))) Next();
 		if (S() && Go(mo, SP(1560, 320), 300)) { Check("runIntoTheVault", mo.pos.x > SDX + 1500, Where(mo)); Next(); }
 		if (S() && Waited(3)) { PressUse(mo, 0); Next(); }
-		if (S() && Waited(3)) { violet = h.carried; Check("runTookViolet", violet && violet.Colour() == 5, h.said); Next(); }
+		if (S() && Waited(3)) { violet = h.carried; takenAt = level.maptime; Check("runTookViolet", violet && violet.Colour() == 5, h.said); Next(); }
 		if (S() && Go(mo, SP(1140, 320))) Next();
 		// back by the lines: RED in 105 to the hall, BLUE in 102 to the gallery, BLANK I in 104 to the shop
 		Through(mo, "runThrough105", 105, "hall");
@@ -773,8 +877,18 @@ class Map29Test : EventHandler
 		ShopToStreet(mo);
 		if (S() && Go(mo, (2224, -330))) Next();
 		if (S() && Go(mo, (2690, -320))) Next();
+		// the run is out of the safe deposit in fewer than twelve seconds (no fight): it waits in the street for beat 3 to
+		// come in the hall behind him (at most 16 s)
+		if (S() && (BeatLeft(3) == 0 || Waited(35 * 16))) Next();
 		if (S() && Go(mo, (2690, -128)))
 		{
+			// VIOLET's company's three beats (2026-12-11), on his real way: beat 1 at the taking, beat 2 by near once he was
+			// out of the vault, beat 3 twelve seconds after it; every one of the three beats came (MAP01's five come each
+			// when he is within its near and in its sight: on this way the well's demon may not, as before)
+			Check("runBeat1AtTheTaking", BeatLeft(1) == 0 && Beat1Right(), BeatInfo(1));
+			Check("runBeat2ByNear", BeatLeft(2) == 0 && Beat2Right(), BeatInfo(2));
+			Check("runBeat3TwelveSecondsAfterBeat2", BeatLeft(3) == 0 && Beat3Right(), BeatInfo(3));
+			Check("runEveryOneOfTheBeatsCame", BeatsCame() == 30, String.Format("%d of 30; MAP01's five: %s", BeatsCame(), CastInfo()));
 			Line l = h.FindLine(190);
 			Check("brassFrameFound", l != null);
 			if (!l) { Done("map29Run"); return; }
@@ -805,10 +919,10 @@ class Map29Test : EventHandler
 	// =================================================================================================================
 	const STAND_VH = 41;       // (the player's own ViewHeight, DoomPlayer's)
 	const LAST_WAVE = 1560;    // the third wave is due about this long after the turn (COMPANY + 43 seconds)
-	const NOW_X1 = 1600;       // map_secondfix.NOW_BOX: NOW's square, MAP22 + (2176, 8896), the bus free in it
-	const NOW_Y1 = 8248;
-	const NOW_X2 = 2752;
-	const NOW_Y2 = 9088;
+	const NOW_X1 = 1536;       // map_secondfix.NOW_BOX: NOW's square, MAP22 + (2176, 8896), the bus free in it, the
+	const NOW_Y1 = 8248;       // pockets 240 wide and the lane behind it (Vadim's fourth play, 2026-12-11)
+	const NOW_X2 = 2816;
+	const NOW_Y2 = 9344;
 	bool SeatedOn(Actor mo, Map29Bench b)
 	{
 		let m = M();
@@ -1051,6 +1165,29 @@ class Map29Test : EventHandler
 			Next();
 		}
 	}
+	// the lane behind the old bus NOW (MAP22's coordinates + (2176, 8896): the lane x 1536..2816, y 9088..9344), by real
+	// movement from the strip behind the bus; then out of it and back THEN by door 4 (its mouth x 2208..2272, y 8896)
+	void Lane(Actor mo)
+	{
+		if (S()) { Hold(false); Pose(mo, 2176, 9064, 90); Next(); }
+		if (S() && Go(mo, (2176, 9290))) { Check("laneEntered", InNow(mo) && mo.pos.y > 9100, RW(mo)); Next(); }
+		// (its lamps stand in its far corners, (1560, 9320) and (2792, 9320): each end is run at south of the lamp, the
+		// north wall beside it)
+		if (S() && Go(mo, (1620, 9250))) Next();
+		if (S() && Run(mo, 180, 30)) { Check("laneWestEnd", InNow(mo) && mo.pos.x > 1536 && mo.pos.x < 1580 && mo.pos.y > 9200, RW(mo)); Next(); }
+		if (S() && Go(mo, (1620, 9250))) Next();
+		if (S() && Run(mo, 90, 30)) { Check("laneWestEndAtItsNorthWall", InNow(mo) && mo.pos.x < 1640 && mo.pos.y > 9300, RW(mo)); Next(); }
+		if (S() && Go(mo, (2176, 9250))) Next();
+		if (S() && Go(mo, (2740, 9250))) Next();
+		if (S() && Run(mo, 0, 30)) { Check("laneEastEnd", InNow(mo) && mo.pos.x > 2770 && mo.pos.x < 2816 && mo.pos.y > 9200, RW(mo)); Next(); }
+		if (S() && Go(mo, (2740, 9250))) Next();
+		if (S() && Run(mo, 90, 30)) { Check("laneEastEndAtItsNorthWall", InNow(mo) && mo.pos.x > 2720 && mo.pos.y > 9300, RW(mo)); Next(); }
+		if (S() && Go(mo, (2700, 9200))) Next();
+		if (S() && Go(mo, (2700, 8960))) Next();
+		if (S() && Go(mo, (2640, 8872))) Next();
+		if (S() && Go(mo, (2240, 8872))) { Check("laneBackToDoor4", InNow(mo) && abs(mo.pos.x - 2240) < 12 && mo.pos.y < 8896, RW(mo)); Next(); }
+		if (S() && Ahead(mo, 90, 90)) { Check("laneBackThenByDoor4", Region(mo) == "square" && mo.pos.y < 704, RW(mo)); Next(); }
+	}
 	void Doorway19(Actor mo)
 	{
 		let m = M();
@@ -1090,6 +1227,14 @@ class Map29Test : EventHandler
 		Edge(mo, "behind the bus east, then south", 2176, 9064, 0, 120, 270);
 		Edge(mo, "behind the bus, north", 2176, 9064, 90, 60);
 		Edge(mo, "behind the bus, at the fence west", 2176, 9064, 150, 140);
+		// ... and the lane behind it (Vadim's fourth play, 2026-12-11: MAP22's lane NOW, where a fence stood close behind
+		// the bus): from the strip into the lane, to its west end and its north wall, to its east end under the porch and
+		// its north wall, out past the bus's back into the east pocket, along the bus's south face to door 4 and through
+		// it back THEN; and runs from the lane's middle in eight directions, at its shut bus gate and at its stone
+		Lane(mo);
+		for (int k = 0; k < 8; k++) Edge(mo, String.Format("the lane from its middle at %d", k * 45), 2176, 9280, k * 45, 120);
+		Edge(mo, "the lane, at the bus gate north", 2368, 9300, 90, 60);
+		Edge(mo, "the lane, at the stone under the porch north", 2656, 9300, 90, 60);
 		if (S())
 		{
 			int pick = 0, frames = 0, fixed = 0;
@@ -1445,7 +1590,8 @@ class Map29Test : EventHandler
 	// plank walk from the stair's top (the lamp at the lantern's end); 8 the walk from the lantern's end back to the stair;
 	// 9 the works order from 48 away; 10 the hoarding's scaffold board from the street at a slant of 40 degrees; 11 the
 	// light well from the kerb; 12 in the well, the bulkhead and the pool. The morning by script at 482; by day: 13 the
-	// square from the gate; 14 the square from inside, looking west; 15 looking north-east; 16 a street lamp close.
+	// square from the gate; 14 the square from inside, looking west; 15 looking north-east; 16 a street lamp close;
+	// then VIOLET taken and his company kept (2026-12-11; at TAKING27, below): 17..24.
 	static const double X27[] = { 2410, 2330, 2180, 2330, 3352, 3150, 2848, 3040, 1023, 2167, 3488, 3448, 2288, 2240, 2000, 2134 };
 	static const double Y27[] = { -2752, -2640, -1290, -1336, -1250, -1240, -1480, -1736, -696, -2083, -1624, -1590, -40, 120, 300, -848 };
 	static const double A27[] = { 0, 322, 348, 0, 270, 334, 300, 127, 0, 220, 90, 80, 90, 160, 30, 207 };
@@ -1463,7 +1609,7 @@ class Map29Test : EventHandler
 			Info(String.Format("view %d at (%.0f, %.0f) facing %.0f", k + 1, X27[k], Y27[k], A27[k]));
 		}
 		if (tic == MORNING27) m.MorningNow(PlayerPawn(mo));
-		if (tic > MORNING27)                                              // nobody in the day's pictures
+		if (tic > MORNING27 && tic < TAKING27)                            // nobody in the day's pictures
 		{
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
@@ -1471,10 +1617,28 @@ class Map29Test : EventHandler
 			while (a = Actor(it.Next())) if (a.bIsMonster) gone.Push(a);
 			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
 		}
+		// VIOLET's company as it comes (2026-12-11), kept (he is no target: they fight each other): VIOLET taken at
+		// TAKING27, then 17 the lobby from VIOLET's place (beat 1 coming); 18 from the vault; 19 from the vault's door; 20
+		// the hall from the landing (beat 2); 21 the hall and the gallery from the lobby; 22 the well from the lobby's edge;
+		// 23, 24 the hall from the landing some twelve seconds after beat 2 (beat 3: the cacodemons, the arch-vile)
+		if (tic == TAKING27) { h.keepAmbushers = true; PoseS(mo, 1560, 320, 0); }
+		if (tic == TAKING27 + 5) PressUse(mo, 0);
+		if (tic == TAKING27 + 10) { Info(String.Format("VIOLET taken: %d", h.carried != null)); PoseS(mo, 1560, 320, 180); }
+		for (int j = 0; j < AFTER27; j++)
+			if (tic == 5 + 40 * K27[j]) { PoseS(mo, AX27[j], AY27[j], AA27[j], AP27[j]); Info(String.Format("view %d after the taking", 18 + j)); }
+		for (int j = 0; j < AFTER27; j++)
+			if (tic > 5 + 40 * K27[j] && tic < 45 + 40 * K27[j]) mo.pitch = AP27[j];
 		mo.vel = (0, 0, 0);
 		if (k >= 0 && k < SHOTS27) mo.pitch = P27[k];
-		if (tic == 40 * SHOTS27 + 40) Done("map29Pictures27");
+		if (tic == 1285) Done("map29Pictures27");
 	}
+	const TAKING27 = 645;
+	const AFTER27 = 7;
+	static const int K27[] = { 17, 18, 19, 20, 21, 30, 31 };
+	static const double AX27[] = { 1400, 1290, 1040, 1100, 1056, 1040, 1040 };
+	static const double AY27[] = { 320, 320, 464, 440, 520, 464, 464 };
+	static const double AA27[] = { 180, 200, 230, 170, 190, 165, 200 };
+	static const double AP27[] = { 0, 0, 0, -6, 30, -10, 0 };
 
 	// --- 28: the call office's front door, his way (Vadim's third play, 2026-12-11: "I got to Phone Exchange, go out
 	// and go back, and now I cannot open this door anymore and looks like there's no way out"). BLANK IV hung in the site
@@ -1545,7 +1709,8 @@ class Map29Test : EventHandler
 		if (S()) Done("map29CallDoor");
 	}
 
-	// --- 29: NOW's old bus free-standing (tools/smoke_MAP29_29.cfg: one every 40 tics, each posed 35 before) ---------
+	// --- 29: NOW's old bus free-standing, and the lane behind it (tools/smoke_MAP29_29.cfg: one every 40 tics, each posed
+	// 35 before) ---------------------------------------------------------------------------------------------------------
 	// (NOW's points: MAP22's + (2176, 8896).) 1 his spot in bus.png, by door 1 looking north-west at the bus's front
 	// end; 2 the bus from the square, 496 south of it; 3 its front (west end) from the west pocket; 4 its back (east end)
 	// from the east pocket; 5 its south-west corner from 100 away at 45 degrees; 6 its south-east corner the same; 7 the
@@ -1566,8 +1731,20 @@ class Map29Test : EventHandler
 		if (tic == 365) Pose(mo, 2090, 9076, 200);
 		if (tic == 405) Pose(mo, 1630, 9070, 305, -4);
 		if (tic == 445) Pose(mo, 2560, 8730, 70, -4);
+		// the lane behind it (Vadim's fourth play, 2026-12-11: "why this side is different now?"): 13 his spot (bus2.png:
+		// the west pocket by the bus's front, east along the strip); 14 the lane from its west end; 15 from its east end;
+		// 16 from its north wall at the bus; 17 from the square over the bus; 18 the bus gate's leaf, down; 19 the porch
+		// and the stone under it; 20 from the west pocket's corner, north-east into the lane
+		if (tic == 485) Pose(mo, 1650, 9066, 5);
+		if (tic == 525) Pose(mo, 1590, 9220, 0, -2);
+		if (tic == 565) Pose(mo, 2770, 9220, 180, -2);
+		if (tic == 605) Pose(mo, 2176, 9326, 270, -4);
+		if (tic == 645) Pose(mo, 2176, 8560, 90, -8);
+		if (tic == 685) Pose(mo, 2400, 9196, 90, -4);
+		if (tic == 725) Pose(mo, 2600, 9180, 60, -6);
+		if (tic == 765) Pose(mo, 1560, 8870, 60, -4);
 		mo.vel = (0, 0, 0);
-		if (tic == 520) Done("map29Pictures29");
+		if (tic == 840) Done("map29Pictures29");
 	}
 
 	// --- 30, 31: the houses over the square (map_secondfix THE SKY OVER THE SQUARE; Vadim's note of 2026-12-11, "still
@@ -1607,6 +1784,14 @@ class Map29Test : EventHandler
 		HV(1552, 736, 0, -6);               // 25 from the outer part's far corner (as far as he stands), east over the bus's front end
 		HV(1552, 736, 338, -6);             // 26 the same, east-south-east
 		HV(1700, 800, 270, -24);            // 27 from the bus's front end, south at the museum's north end
+		// bus 10's doors by day (Vadim's fourth play, 2026-12-11: "what are those pictures on the doors"): its shut
+		// folding doors behind the rolled-up blinds (AJ29BO), and MAP28's plates beside the doors, MAP28's sheet
+		HV(1800, 590, 50, -4);              // 28 his view (his note: doors 1 to 3 at a slant, the bus's front on the left)
+		HV(1984, 504, 90, -2);              // 29 door 2 from 200 straight on, doors 1 and 3 beside it
+		HV(1984, 644, 90, 0);               // 30 door 2 from 60
+		HV(2176, 600, 90, 0);               // 31 door 3 and its plate beside it, door 4 beyond
+		HV(2272, 600, 90, 0);               // 32 door 4 and its plate N4 beside it (no plate over the doors)
+		HV(2656, 600, 270, 0);              // 33 the shelter's timetable (MAP28's sheet)
 	}
 	Array<int> hk;
 	void PicturesHouses(Actor mo, bool day)
@@ -2049,7 +2234,7 @@ class Map29Test : EventHandler
 			Check("theNightsWorkToldOnce", M().workSays == 1, String.Format("%d", M().workSays));
 			Check("theTurnsCompanyCame", killsSquare >= 9, String.Format("%d of 19 so far (a wave at 2, 20 and 45 seconds), killed by the test", killsSquare));
 			Info(String.Format("monsters placed in the map, killed at the start: %d", residents));
-			Check("violetsCompanyCame", kills >= 1, String.Format("%d of VIOLET's 18 so far, killed by the test", kills));
+			Check("violetsCompanyCame", kills >= 1, String.Format("%d of VIOLET's 48 so far, killed by the test", kills));
 			Next();
 		}
 		WayOut(mo, "play");
