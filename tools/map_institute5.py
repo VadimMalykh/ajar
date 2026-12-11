@@ -18,13 +18,8 @@ doors: sensor B opens the first (key 1, BLUE), sensor C the second (key 2;
 beyond it the store, VIOLET). BLUE's far side is the periscope room, which
 has no other way in but the secret's (below): frame 104 on its west wall, and two mirrors across its
 east corners that carry what flies out of 104 round to sensor C. Off the
-hall behind locks 1 and 2, the night room: VIOLET's far side in its west
-end, behind a pane of glass in its mouth, and in its east end a brass frame
-of plain brass that takes any door (since 2026-12-11; VIOLET's alone, inlaid
-VIOLET, until then). Only VIOLET hung there makes the way out; which door
-that is, the player works out. Through VIOLET hung anywhere he comes out
-behind the pane: he sees the room and goes no further (PLAN.md, "The way
-out's brass frame with a pane: MAP15 and MAP24 (built 2026-12-11)").
+hall behind locks 1 and 2, the night room, whose brass frame takes VIOLET
+only.
 
 So: the target in the glass; RED in 103 and a leaf in 101 (or the other way
 round), its twin in the darkroom, the emitter: the beam goes by RED, the
@@ -232,10 +227,7 @@ EV = dict(ceil=160, light=150, color=tint(STEEL), **dress(wall="EV", ftex="FE", 
 m.sector(rect(784, 96, 880, 160), **EV)
 m.sector(rect(880, 64, 1008, 192), **EV)
 locked((768, 96), (768, 160), (1, 0), 0, "12", 301, "LA", "EV", "WAY OUT", free_inside=True)
-# (2026-12-11) the brass frame takes any door, plain brass with no inlay, and VIOLET's far side is behind a pane of
-# glass in the room's west mouth (MAP26's, grille="glass"): any other door hung in the frame is no way in for VIOLET,
-# since nobody comes into the room through VIOLET. The secret frame above stays PINK's alone, inlaid
-ajarmap.way_home(m, 784, -192, VIOLET, grille="glass")
+ajarmap.way_home(m, 784, -192, VIOLET, only=True)
 
 # --- doors and keys -----------------------------------------------------------------------
 ajarmap.pair(m, TEAL, (40, 520, 0), (728, 520, 180))
@@ -402,16 +394,12 @@ PUZZLE = dict(
     keys={"1": "cell1", "2": "cell2"},
     frames={101: "hall", 102: "hall", 103: "hall", 106: "hall", 105: "lab", 107: "lab", 104: "peri",
             ajarmap.HOME: "night", ajarmap.SECRET_HOME: "secret"},
-    # the brass frame takes any door (since 2026-12-11): VIOLET hung there wins (home_door), and VIOLET's far side is
-    # `pane`, the recess behind the glass in the night room's west mouth, a place of its own with no way into the room
-    # (tools/frame_survey.py's variant C). The secret frame takes PINK only, as before
-    home_door=VIOLET,
-    only={106: (LEAF_A, LEAF_B), ajarmap.SECRET_HOME: PINK},
+    only={ajarmap.HOME: VIOLET, 106: (LEAF_A, LEAF_B), ajarmap.SECRET_HOME: PINK},
     # (the secret way out, built, was `stays` until 2026-12-02: PINK comes down again from it as any hung door)
     doors={
         RED: dict(home="lab", lean="lab"),
         BLUE: dict(home="peri", lean="cell1"),
-        VIOLET: dict(home="pane", lean="cell2"),
+        VIOLET: dict(home="night", lean="cell2"),
         PINK: dict(home="secret", lean="lab"),
         **ajarmap.leaves(TEAL, "hall", "hall"),
     },
