@@ -40,7 +40,13 @@
 //   * Map29Notice (20576): the fitters' notice DOORS / DOWN ONLY at each of the three drops (the lantern's lip, the
 //     gallery's gap, the hall's gap): a wall sprite (AJ2OA0, 80 by 40), and with args[0] 1 its plain back (AJ2OB0),
 //     hung 2 behind it facing the other way, so that from the far side nothing reads mirrored. args[0] 2 and 3: the
-//     same board and back on two posts 40 high (AJ2OC0, AJ2OD0), standing on the floor before a rail.
+//     same board and back on two posts 40 high (AJ2OC0, AJ2OD0), standing on the floor before a rail. args[0] 4 and 5
+//     (2026-12-11): the fitters' trail, DOORS / BY THE ROOF with an arrow, and its back, on two posts 40 high (AJ29A0,
+//     AJ29B0, 102 by 40 and the posts): at the safe deposit's porch, the archway to the yard, the stair's door in it.
+// The small mends (2026-12-11):
+//   * Map29Bulkhead (20578): the light well's bulkhead lamp over its gate, lit until the morning (in the lamps' list:
+//     LampOut puts it out); its top and ends Map29BulkheadPart. Map29Pool (20579): its light on the well's floor.
+//   * Map29LampOut is Doom's Column with its head's glass made grey (AjarLampUnlit, src/trnslate.txt).
 
 class Map29Clock : Actor
 {
@@ -109,7 +115,7 @@ class Map29Voice : Actor
 	}
 }
 
-// the fitters' works order on the wall over the fitters' bench (gfx_secondfix.order_sheet: 192 by 130, a third of it)
+// the fitters' works order on the wall over the fitters' bench (gfx_secondfix.order_sheet: 288 by 156, a third of it)
 class Map29Sheet : Actor
 {
 	Default { Radius 4; Height 8; Scale 0.3333; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
@@ -135,6 +141,12 @@ class Map29Notice : Actor
 	PostsBack:
 		AJ2O D -1;
 		Stop;
+	Trail:
+		AJ29 A -1;
+		Stop;
+	TrailBack:
+		AJ29 B -1;
+		Stop;
 	}
 	override void PostBeginPlay()
 	{
@@ -142,6 +154,92 @@ class Map29Notice : Actor
 		if (args[0] == 1) SetStateLabel("Back");
 		else if (args[0] == 2) SetStateLabel("Posts");
 		else if (args[0] == 3) SetStateLabel("PostsBack");
+		else if (args[0] == 4 || args[0] == 5)
+		{
+			if (args[0] == 4) SetStateLabel("Trail");
+			else SetStateLabel("TrailBack");
+			scale = (0.4, 0.4);                    // (drawn at 2.5 times: gfx_secondfix.trail_board)
+		}
+	}
+}
+
+// the light well's bulkhead lamp over its gate (gfx_secondfix.bulkhead: 60 by 42 drawn, a third of it on the wall): its
+// front a wall sprite 6 off the wall, lit (AJ29C0) until the morning puts it out (AJ29D0: PutOut, from Map29.LampOut); its
+// top (a flat sprite, AJ29E0) and its two ends (wall sprites, AJ29F0) spawned round it, so that from the kerb over it
+// and from either side it is a fitting with a body, not a picture on the wall
+class Map29Bulkhead : Actor
+{
+	const DEPTH = 6;
+	const HALF = 10;
+	const TALL = 14;
+	bool lit;
+	Actor pool;
+	Default { Radius 4; Height 8; Scale 0.3333; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ29 C -1 Bright;
+		Stop;
+	Dark:
+		AJ29 D -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		lit = true;
+		Vector2 fwd = Actor.AngleToVector(angle, 1), right = Actor.AngleToVector(angle - 90, 1);
+		Vector2 mid = pos.xy - fwd * (DEPTH / 2.0);
+		let top = Map29BulkheadPart(Spawn("Map29BulkheadPart", (mid, pos.z + TALL)));
+		if (top) { top.angle = angle; top.bFlatSprite = true; top.bWallSprite = false; top.SetStateLabel("Top"); }
+		for (int s = -1; s <= 1; s += 2)
+		{
+			let e = Spawn("Map29BulkheadPart", (mid + right * (s * HALF), pos.z));
+			if (e) e.angle = angle - 90 * s;
+		}
+		let it = ThinkerIterator.Create("Map29Pool");
+		Actor p;
+		while (p = Actor(it.Next())) if (Distance2D(p) < 160) pool = p;
+	}
+	void PutOut()
+	{
+		if (!lit) return;
+		lit = false;
+		SetStateLabel("Dark");
+		if (pool) pool.bInvisible = true;
+	}
+}
+
+// a part of the bulkhead: its ends (wall sprites), its top (made a flat sprite by the bulkhead)
+class Map29BulkheadPart : Actor
+{
+	Default { Radius 2; Height 2; Scale 0.3333; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ29 F -1;
+		Stop;
+	Top:
+		AJ29 E -1;
+		Stop;
+	}
+}
+
+// the bulkhead's light on the well's floor (gfx_secondfix.light_pool: 128 across): a flat sprite added to
+// the floor round the blue armour; it goes with the lamp (Map29Bulkhead.PutOut)
+class Map29Pool : Actor
+{
+	Default { Radius 2; Height 2; Scale 1.0; RenderStyle "Add"; Alpha 0.8; +NOGRAVITY +NOBLOCKMAP +FLATSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ29 G -1 Bright;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetOrigin((pos.xy, floorz + 0.5), false);
 	}
 }
 
@@ -179,11 +277,14 @@ class Map29Leaf : Actor
 	States { Spawn: AJDT A -1; Stop; }
 }
 
-// a street lamp put out: Doom's Column, not lit
+// a street lamp put out: Doom's Column, not lit: its head's yellows and its white (the lit glass, palette 160..167,
+// 224..231 and 4) made the greys of unlit glass, AjarLampUnlit (2026-12-11: by day the square's heads, and every
+// other lamp's, still showed the lit yellow of Doom's sprite)
 class Map29LampOut : Actor
 {
 	Default { Radius 16; Height 48; +SOLID }
 	States { Spawn: COLU A -1; Stop; }
+	override void PostBeginPlay() { Super.PostBeginPlay(); A_SetTranslation('AjarLampUnlit'); }      // (src/trnslate.txt)
 }
 
 // a bar of the gate, fallen
@@ -230,7 +331,8 @@ class Map29 : EventHandler
 	const BLIND = "AJNSHT";                // the blinds' slats (map_return_square.BLIND)
 	const BLIND_UP = "AJ29BO";
 	const TURN_WORDS = "The line runs to the same stop, forty years on.\nSomething is coming the other way.";     // MAP22's
-	const SHEET_WORDS = "The fitters' sheet: three lines for the safe deposit.\nGallery to shop, plain. Hall to gallery, blue.\nLobby to hall, red.\nThe time lock opens at 11.45 in the morning.";
+	// (2026-12-11: each door where it is cut and where hung, and the way in; until then "Gallery to shop, plain. ...")
+	const SHEET_WORDS = "The fitters' sheet: three doors for the safe deposit.\nPlain: cut in the shop, hung in the gallery.\nBlue: cut in the gallery, hung in the hall.\nRed: cut in the hall, hung in the lobby.\nDoors go in by the roof lantern.\nThe time lock opens at 11.45 in the morning.";
 	// the strongroom door while the time lock holds it: the morning's time against the clocks' (23.50), and the bench
 	const LOCK_WORDS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench on the porch.";
 	const WORK_WORDS = "The three lines are hung: the night's work is done.\nThe vault opens at a quarter to twelve in the morning.\nThe benches are the place to wait.";
@@ -295,6 +397,8 @@ class Map29 : EventHandler
 		let li = level.CreateActorIterator(LAMP_TID);
 		Actor a;
 		while (a = li.Next()) lamps.Push(a);
+		let bh = ThinkerIterator.Create("Map29Bulkhead");                  // the light well's lamp goes out with them
+		while (a = Actor(bh.Next())) lamps.Push(a);
 		for (int k = 0; k < lamps.Size(); k++) lampAt.Push(LAMPS_AT + (k * 37) % LAMPS_OVER);
 		// bus 10's south doors: the lines whose upper shows the blind's slats, just behind its south face
 		for (i = 0; i < level.lines.Size(); i++)
@@ -560,6 +664,7 @@ class Map29 : EventHandler
 		let a = lamps[i];
 		lamps[i] = null;
 		if (!a) return;
+		if (a is "Map29Bulkhead") { Map29Bulkhead(a).PutOut(); lampsOut++; return; }
 		let o = Actor.Spawn("Map29LampOut", a.pos);
 		if (o) { o.angle = a.angle; o.ChangeTid(LAMP_TID); }
 		a.Destroy();
