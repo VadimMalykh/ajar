@@ -13,3 +13,6 @@ AjarDustAfter = "0:255=%[0.08,0.07,0.06]:[0.60,0.55,0.47]"
 // The manned room lab (crew.zs, AjarCrewFigure): the player's later self at a post, the player's green turned to a
 // pale steel blue (the earlier selves keep the player's own colours).
 AjarLater = "112:127=[200,224,255]:[24,40,88]"
+// MAP29 (map29.zs, Map29LampOut): a street lamp put out in the morning, Doom's Column with its lit glass (the yellows
+// and the white of its head) made the greys of unlit glass.
+AjarLampUnlit = "160:167=86:93", "224:231=86:93", "4:4=84:84"

@@ -43,11 +43,16 @@ own coordinates (x east, y north):
                In it (the second version) THE LIGHT WELL x 3408..3568, y -1616..-1472 (WELL), floor 0, under the sky,
                its kerb 16 wide at 336 round three sides (x 3392..3584, y -1632..-1472): the second secret. In its
                north wall, to the stair's foot, a bolted door x 3440..3504 (WELL_GATE_TAG) and a barred window x
-               3408..3432. The skylight x 3264..3456, y -1744..-1680 (until then y -1712..-1648).
+               3408..3432; over the door a bulkhead lamp (BULKHEAD, map29.zs Map29Bulkhead) and its light's pool on
+               the floor round the armour (POOL_AT, Map29Pool). The skylight x 3264..3456, y -1744..-1680 (until then
+               y -1712..-1648). The fitters' plank walk (WALK, 2 high, 48 wide) from the stair's top south, east and
+               south to the lantern's stair, the work lamp (WORK_LAMP, LAMP_TID) by its end.
                The safe deposit's front x 2480, y -2944..-2048 (the pavement wider there, x 2400..2480), its porch x
                2400..2480, y -2832..-2464 under the sign (to -2608 until 2026-12-10); north of the wicket on it THE
                PORCH'S BENCH (PORCH_BENCH) x 2448..2480, y -2600..-2488, facing west to the street, the board VAULT
-               OPENS 11.45 A.M. over it and the safe deposit's clock beside it, a lamp before it.
+               OPENS 11.45 A.M. over it and the safe deposit's clock beside it, a lamp before it. Before the great doors
+               the fitters' board DOORS / BY THE ROOF (TRAIL), the arrow up the street; the same board south of the
+               archway's mouth and in the yard by the stair's door (THE WAY IN FOR A DOOR, below).
   west side    the department store (MAP08, DX8/DY8 = (1600, -2304) from MAP08's coordinates): its front x 2048, y
                -1264..-256 (AJ8Y3, show windows with their blinds down AJ29W1, W2), the dock doorway x 1984..2048, y -688..-560 (128) into
                the dock x 1088..1984, y -784..-464 (MAP08's, under the sky), and from the dock a doorway x 1072..1088,
@@ -61,7 +66,8 @@ own coordinates (x east, y north):
                -2240..-2192 (SITE_GAP); in it a wall's first courses x 1880..1896, y -2240..-1856 with a stone pier
                y -2160..-1936 and in the pier the site frame (SITE_FRAME 160, its mouth y -2080..-2016 facing east,
                its plate on the north jamb), the fitters' trestle x 1952..1976, y -2192..-2096 with BLANK IV
-               (BLANK4_AT), the site lamp, planks and bricks behind the wall.
+               (BLANK4_AT), the site lamp, planks and bricks behind the wall. On the street's side a scaffold board
+               stood against the hoarding's north panel by the gap (SITE_PLANK x 2048..2052, y -2186..-2172, 126 high).
   the yard     MAP04's yard, its balcony, roof, loft and light well (scenery), DX4/DY4 = (2880, -1344): yard x
                2880..4416, y -1344..-192. The stair to the roofs: from the yard's south front x 3408..3504 (y -1344)
                into a stairwell x 2800..3504, y -1456..-1360, 16 steps of 20 west up to 320, out at x 2800..2896 onto
@@ -129,6 +135,13 @@ VIOLET brings MAP01's own company at MAP01's places and more on the way back.
 Stage 2, the night's work (THE NIGHT'S WORK below; the fitter's lab's rules, src/zscript/fitter.zs): three blanks in the
 fitting shop's rack, three patterns, three bays, the fitters' rack of three stands in the lobby, the works order over the
 fitters' bench; PUZZLE. The stop's clock in the square goes with the level's clocks (map29.zs Map29Stop).
+
+The way in for a door told by things (2026-12-11, PLAN.md "MAP29: the way in told by things; the works order; small
+mends"): the fitters' trail (TRAIL: boards at the porch, the archway, the stair's door), the plank walk over the roof
+with the work lamp at its end (WALK, WORK_LAMP), DOORS / DOWN ONLY at the lantern's lip as before. The works order a
+job table: each door, the pattern it is cut at, the bay it is hung in, the way in (gfx_secondfix.order_sheet). Small
+mends: the lamps put out show no lit glass by day (map29.zs Map29LampOut), the hoarding's scaffold board a body
+(SITE_PLANK), the light well lit (BULKHEAD, POOL_AT). Nothing of the model or the puzzle changed.
 """
 import ajarmap
 from ajarmap import VIOLET, RED, BLUE, GREEN, PLAIN_DOOR
@@ -606,6 +619,12 @@ PORCH_BENCH_TID = 2998
 BOARD = dict(x=SD_FRONT - 1, y=SD[1] + 336, angle=180, height=14)     # over the bench's back, whose sector it stands in
 # (floor PAVE + 44 = 52): its foot 14 over that, 66..122 over the floor, under the porch's soffit at 128
 CLOCK_POST = (2360, 40, 2376, 56)       # the street clock's post by the gate's east end (stage 1: THE MORNING)
+# The scaffold board on the hoarding's north panel (2026-12-11; until then painted on the panel, AJ29HB): a body, a
+# board 14 wide and 4 thick stood on the pavement against the panel by the gap, its top 126 over the pavement (the
+# hoarding 144). Its face AJ29SB, its edges AJ29SE (gfx_secondfix.scaffold_board). It stands 6 north of the gap's edge
+# (the squeeze's mouth stays 48), clear of the notice; drawn with the street (a feature of its pavement).
+SITE_PLANK = (2048, -2186, 2052, -2172)
+SITE_PLANK_TOP = 126
 # Two piers on the safe deposit's front, 40 deep: behind the gallery's bay (SD y 704..768) the wall is only 16 thick, and
 # a portal's stub needs 32 or more (ajarmap.pattern, bay: stub=). A pier is a body to the sky (PIER_STONE, the front
 # without its windows), hollow where the stub is: (y1, y2) its north and south ends. The first stood behind the hall's
@@ -633,8 +652,11 @@ def street():
     # the street: pavements (floor 8, kerbs) and the carriageway
     box = (WF, STREET_S, EF, FORE_S)
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
-        ((CW[0], STREET_S, CW[1], FORE_S), dict(floor=0, ftex=ASPHALT))],
+        ((CW[0], STREET_S, CW[1], FORE_S), dict(floor=0, ftex=ASPHALT)),
+        (SITE_PLANK, dict(floor=PAVE + SITE_PLANK_TOP, ftex="AJBOARD", side="AJ29SE"))],
         floor=PAVE, light=LT, ftex=SLABS, side=KERB, wall=HOUSES_W, **OPEN)
+    px1, py1, px2, py2 = SITE_PLANK
+    m.line((px2, py1), (px2, py2), lower="AJ29SB")                      # the scaffold board's face (its edges: side)
     # the safe deposit's pavement, wider, and its porch
     box = (EF, STREET_S, SD_FRONT, SD_N)
     body = dict(floor=SKY_TOP, ftex="AJTRIMF", side=PIER_STONE)
@@ -750,8 +772,8 @@ store()
 
 SITE = (1792, -2304, 2032, -1792)
 # The building site (the second version, 2026-12-11; the fitter's lab's site, tools/map_fitter.py, src/zscript/site.zs):
-# entered from the street by a squeeze through the hoarding (SITE_GAP: a panel gone, its neighbours broken, a plank
-# leaning beside it: gfx_secondfix AJ29HA, AJ29HB), empty hands only. Across the site, north to south, the first courses
+# entered from the street by a squeeze through the hoarding (SITE_GAP: a panel gone, its neighbours broken: gfx_secondfix
+# AJ29HA, AJ29HB; a scaffold board stood against the north one, a body: SITE_PLANK), empty hands only. Across the site, north to south, the first courses
 # of a brick wall (32 high) with a stone pier in it and in the pier SITE_FRAME (ajarmap.site, frame kind 19): a door frame
 # facing east to the gap, with no room behind it, its plate ROOM 14 / NOT BUILT on the north jamb. He walks round the
 # wall at both ends. BLANK IV leans on a fitters' trestle (a board on four legs, a 3D floor, TRESTLE_TAG) east of the
@@ -824,7 +846,8 @@ def site():
     for p, q in (((c[0], c[3]), (c[2], c[3])), ((c[2], c[3]), (c[2], c[1])), ((c[2], c[1]), (c[0], c[1]))):
         m.line(p, q, dontdraw=True)
     # the hoarding: a body 16 deep and 144 high along the front, the fence's panels and the notice on it; the squeeze
-    # through it (a panel gone: its neighbours broken, AJ29HA south of it and AJ29HB north, a plank leaning on that)
+    # through it (a panel gone: its neighbours broken, AJ29HA south of it and AJ29HB north; the scaffold board stood
+    # against that is SITE_PLANK, drawn with the street)
     g1, g2 = SITE_GAP
     m.sector(rect(x2, y1, WF, g1), floor=144, light=LT, ftex="AJTRIMF", wall=FENCE, side=FENCE, **OPEN)
     m.sector(rect(x2, g2, WF, y2), floor=144, light=LT, ftex="AJTRIMF", wall=FENCE, side=FENCE, **OPEN)
@@ -997,7 +1020,8 @@ def roofs():
     x1, y1, x2, y2 = ROOF_BOX
     first = len(m.sectors)
     slates = dict(ftex=f"AJ4M{H4.LOOK}", wall=f"AJ4G{H4.LOOK}", side=f"AJ4L{H4.LOOK}")
-    ajarmap.shaped(m, ROOF_BOX, [
+    ajarmap.shaped(m, ROOF_BOX, pools([WORK_LAMP], LT + 6, ROOF_BOX) + [
+        *[(r, dict(floor=ROOF + WALK_H, ftex=tex, side="AJWOOD")) for r, tex in WALK],           # the plank walk
         ((EF, y1, EF + 16, y2), dict(floor=ROOF + 24, ftex="AJTRIMF", side=YARD_FRONT)),        # the parapet
         ((2640, -1640, 2704, -1576), dict(floor=ROOF + 128, ftex="AJTRIMF", side="AJBRICK")),   # chimney stacks
         ((3328, -1600, 3392, -1536), dict(floor=ROOF + 128, ftex="AJTRIMF", side="AJBRICK")),
@@ -1010,7 +1034,23 @@ def roofs():
     for i in range(len(m.sectors) - 1, first - 1, -1):
         if m.sectors[i].get("d_hole"):
             del m.sectors[i], m.polys[i]
+    m.thing(*WORK_LAMP, LAMP, id=LAMP_TID)
     light_well()
+
+
+# The plank walk (2026-12-11: the way in for a door told by things): the fitters' duckboards laid on the roof from the
+# stair's top to the lantern's stair, a pair of scaffold boards wide (48), 2 high (a step nobody notices; the walks'
+# checks take the roof within 4), the boards a flat of their own for each way they run (gfx_secondfix.duckboards, drawn
+# for these places on the grid), their sides AJWOOD. South from the stair's top, east along the roof, south to the
+# lantern's stair (x 2992..3136 at the roof's south edge). Beside its end the fitters' work lamp (the building site's
+# kind: LAMP_TID, out by day) with its pool of light: from the stair's top the lantern's end is the lit place on the
+# roof. (Neither the lamp nor the lantern shows from the street: the fronts stand to the sky at 512, and the roof's
+# parapet at 344 hides the roof from the pavement.)
+WALK = [((2824, -1640, 2872, -1472), "AJ29WN"),         # from the stair's top (x 2800..2896) south
+        ((2824, -1688, 3064, -1640), "AJ29WE"),         # east along the roof (y -1688..-1640: the flat's rows either way)
+        ((3016, -1744, 3064, -1688), "AJ29WN")]         # south to the lantern's stair
+WALK_H = 2
+WORK_LAMP = (3112, -1720)               # by the walk's end, east of it, clear of the way up from the lantern (x 3064)
 
 
 # The light well (the second version, 2026-12-11: the level's second counted secret; it replaces the loft of the
@@ -1027,7 +1067,14 @@ def roofs():
 WELL = (3408, -1616, 3568, -1472)
 WELL_KERBS = [(3392, -1632, 3408, -1472), (3392, -1632, 3584, -1616), (3568, -1632, 3584, -1472)]
 KERB = dict(floor=ROOF + 16, ftex="AJTRIMF", side="AJ4G1")
-WELL_LOOK = dict(floor=0, light=LT - 16, wall="AJ4G1", ftex=H4.YARD["ftex"], **OPEN)
+# Lit (2026-12-11; until then LT - 16, and from the kerb the prizes 336 below were specks): a bulkhead lamp on the north
+# wall over the gate (map29.zs Map29Bulkhead, 20578: its front, top and ends as sprites) and its light's pool on the
+# floor round the armour (Map29Pool, 20579: a flat sprite added to the floor); the well's sector as lit as the lamp
+# makes it. Both go out with the street's lamps in the morning (the well is under the sky: by day the day's light).
+WELL_LOOK = dict(floor=0, light=LT + 32, wall="AJ4G1", ftex=H4.YARD["ftex"], raw=dict(lightfloor=24), **OPEN)
+BULKHEAD_T, POOL_T = 20578, 20579
+BULKHEAD = dict(x=3460, y=-1478, angle=270, height=140)    # its front 6 off the wall (y -1472), 140..154 over the floor
+POOL_AT = (3432, -1516)                 # the pool's middle, by the armour (3420, -1512), 28 west of the lamp
 WELL_GATE_TAG = 2984
 WELL_GATE = (3440, 3504)                # the bolted door's x
 WELL_WINDOW = (3408, 3432)              # the barred window's x (sill 16, top 96; a pier of 8 to the door's reveal)
@@ -1050,6 +1097,8 @@ def light_well():
     m.sector(rect(*WELL_DRAIN), **dict(WELL_LOOK, ftex="AJ29DG"))
     for t, x, y in WELL_PRIZES:
         m.thing(x, y, t)
+    m.thing(BULKHEAD["x"], BULKHEAD["y"], BULKHEAD_T, angle=BULKHEAD["angle"], height=BULKHEAD["height"])
+    m.thing(*POOL_AT, POOL_T)
     # the wall to the stair's foot: the bolted door in its reveals, the barred window
     g1, g2 = WELL_GATE
     lo = STAIR_Y[0]                                                       # -1456: the stair's foot's south wall
@@ -1396,6 +1445,31 @@ def night_work():
 
 
 night_work()
+
+# The way in for a door told by things (2026-12-11; Vadim of words on the screen: "nobody read that. We need more
+# clues"): the fitters' trail, their own boards, from where a cut blank is turned back to the roof lantern. The same
+# board as the notices at the drops (Map29Notice, args[0] 4: DOORS / BY THE ROOF and an arrow, on two posts 40 high;
+# 5 its plain back, 2 behind it), each facing whoever comes to it, the arrow on his left where the way goes on:
+#   the safe deposit's porch: on the pavement before the great doors (shut for good), facing the street: the wicket
+#     beside it turns a door back; the arrow points north, up the street (70 of the porch stays clear before it)
+#   the archway to the houses' yard: on the pavement south of its mouth (x 2400, y -1280..-1184), facing the street;
+#     the arrow into the archway
+#   the yard: against its south front west of the stair's door (x 3408..3504), facing the yard; the arrow to the door,
+#     the stair up to the roofs behind it
+# Then the plank walk over the roof to the lantern (WALK, WORK_LAMP) and at the lantern's lip DOORS / DOWN ONLY.
+TRAIL = [(2474, SD[1] + 128, 180),      # the porch (the great doors' middle; their face x 2480)
+         (2394, -1336, 180),            # the archway (its mouth's south edge 56 north of the board's middle)
+         (3352, -1340, 90)]             # the yard (the stair's door's west edge 56 east of the board's middle)
+
+
+def trail():
+    for x, y, ang in TRAIL:
+        dx, dy = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[ang]
+        m.thing(x, y, NOTICE_T, angle=ang, args=(4,))
+        m.thing(x - 2 * dx, y - 2 * dy, NOTICE_T, angle=(ang + 180) % 360, args=(5,))
+
+
+trail()
 
 # The model (tools/build.py proves it as the lab's: tools/solve.py, "The fitter's rules"). The lab's graph with this
 # level's places: "street" is one ground with a door (the forecourt, the street, the dock, the fitting shop, the yard,

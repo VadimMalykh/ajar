@@ -50,7 +50,9 @@ The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S W
   textures/AJ29RK   the fitters' rack in the lobby, a stand's front between two posts, 64 by 72: a padded rail on two
                     brackets and a kick rail at the foot (a mid texture; ajarmap.stand's rail, as AJNSTR is the lab's)
   sprites/AJ2VA0    the fitters' works order, typed, pinned over the fitters' bench in the fitting shop: a wall sprite
-                    (map29.zs Map29Sheet) drawn at three times its size and scaled to 64 by 43
+                    (map29.zs Map29Sheet) drawn at three times its size (288 by 156) and scaled to 96 by 52: since
+                    2026-12-11 a job table, each door with the pattern it is cut at and the bay it is hung in, the way in
+                    by the roof lantern, the time lock (order_sheet)
   sprites AJ2OA0, AJ2OB0  the fitters' notice at each drop, DOORS / DOWN ONLY on a cream board, and its plain back
                     (map29.zs Map29Notice: 128 by 64 drawn, 80 by 40 on the wall; notice): as it hangs under the
                     lantern's lintel
@@ -64,13 +66,24 @@ The second version (2026-12-11: the building site's way in, the light well, NOW'
   textures/AJ29PL   the same stone, 64 by 160, with the lab's plate ROOM 14 / NOT BUILT on it (gfx_fitter.site_plate's)
   textures/AJ29HA, AJ29HB  the two panels of the hoarding (MAP22's fence, look 1, AJJ1QF0, 64 by 144) either side of
                     the gap where a panel is gone: the edge toward the gap knocked off in chunks, the site's dark behind
-                    it, the iron in it bent out (HA: the gap at its right as seen from the street; HB at its left, and a
-                    scaffold board leaning on it askew, its foot by the gap)
+                    it, the iron in it bent out (HA: the gap at its right as seen from the street; HB at its left; the
+                    scaffold board painted leaning on HB until 2026-12-11 is a body now, AJ29SB)
   textures/AJ29DP   the light well's downpipe, 64 by 128 (a body 12 across: its faces show the first 12 columns): cast
                     iron painted black-green, round, a bracket ring every 64
   flats/AJ29DG      the drain at the downpipe's foot: an iron gully grating over dark water
   textures/AJ29KS   NOW's kiosk's roller shutter, rusted and half fallen out of its box, 64 by 40 (masked: hung from the
                     doorway's lintel, down to 36 at the west end and 20 at the east; under it the doorway, open)
+
+The way in told by things, small mends (2026-12-11):
+  sprites AJ29A0, AJ29B0  the fitters' trail board, DOORS / BY THE ROOF and an arrow pointing left, on two posts, and
+                    its back (map29.zs Map29Notice args[0] 4, 5): drawn 256 by 100 and the posts 100, shown at 0.4
+                    (trail_board)
+  flats/AJ29WN, AJ29WE  the plank walk on the roof: two scaffold boards side by side, running north-south and
+                    east-west, drawn for the walk's own place on the grid (duckboards)
+  textures/AJ29SB, AJ29SE  the scaffold board stood against the hoarding: its face and its edge, 16 by 128 (scaffold_board)
+  sprites AJ29C0, AJ29D0  the light well's bulkhead lamp, lit and out (map29.zs Map29Bulkhead), drawn 60 by 42 at three
+                    times; AJ29E0 its top (a flat sprite), AJ29F0 its ends (bulkhead, bulkhead_top, bulkhead_end)
+  sprites AJ29G0    its light's pool on the well's floor, 128 across, added to the floor (map29.zs Map29Pool; light_pool)
 """
 import random
 
@@ -336,24 +349,90 @@ POST = (100, 70, 42)                    # the notice's posts: the battens of its
 POSTS_AT = (14, 106)                    # (their left edges, 8 wide: the same from the front and from behind)
 
 
-def on_posts(board, posts, behind):
+def on_posts(board, posts, behind, at=POSTS_AT, w=8):
     """A notice's board (128 by 64) on two posts `posts` long under it, down to the floor: a board that stands, not one
     that hangs in the air over a rail. `behind`: the posts' whole length is seen (the battens run down as the posts);
-    from the front they show under the board only."""
+    from the front they show under the board only. `at`, `w`: the posts' left edges and width (a bigger drawing)."""
     W, H = board.w, board.h
     im = Img(W, H + posts, (0, 0, 0, 0))
     for y in range(H):
         for x in range(W):
             im.px[y * W + x] = list(board.px[y * W + x])
-    for x in POSTS_AT:
+    e = max(1, w // 8)
+    for x in at:
         y0 = 2 if behind else H
-        im.rect(x, y0, x + 8, H + posts, POST)
-        im.rect(x, y0, x + 1, H + posts, shade(POST, 0.78))           # its shaded edge
-        im.rect(x + 7, y0, x + 8, H + posts, shade(POST, 1.15))
-        im.rect(x, H + posts - 3, x + 8, H + posts, shade(POST, 0.6))  # its foot on the floor
+        im.rect(x, y0, x + w, H + posts, POST)
+        for k in range(1, w - 1, max(2, w // 4)):                      # the grain down the post
+            im.rect(x + k, y0, x + k + 1, H + posts, shade(POST, 0.9))
+        im.rect(x, y0, x + e, H + posts, shade(POST, 0.78))           # its shaded edge
+        im.rect(x + w - e, y0, x + w, H + posts, shade(POST, 1.15))
+        im.rect(x, H + posts - 3 * e, x + w, H + posts, shade(POST, 0.6))     # its foot on the floor
         if not behind:
-            im.rect(x, H, x + 8, H + 2, shade(POST, 0.55))             # the board's shadow on it
+            im.rect(x, H, x + w, H + 2 * e, shade(POST, 0.55))         # the board's shadow on it
     return im
+
+
+# The fitters' trail (2026-12-11): the same board, DOORS / BY THE ROOF with a painted arrow, on two posts, at the safe
+# deposit's porch, the archway to the houses' yard and the foot of the stair to the roofs (map_secondfix.TRAIL; map29.zs
+# Map29Notice args[0] 4, its back 5). Drawn at 2.5 times its size (256 by 100, the posts 100 more) and shown at 0.4:
+# a board 102 by 40 on posts 40 high, its letters 6 high as the notice's. The arrow points to the drawing's left: each
+# board stands so that the way on is on the left of whoever reads it.
+TRAIL_K = 2.5                           # drawn at this many times its size on the wall
+TRAIL_W, TRAIL_H, TRAIL_POSTS = 256, 100, 100
+TRAIL_POSTS_AT = (34, 202)              # the posts' left edges, 20 wide (8 on the wall)
+TRAIL_WORDS = ("DOORS", "BY THE ROOF")
+
+
+def trail_board(back=False):
+    """DOORS / BY THE ROOF and an arrow pointing left, stencilled in the notice's dark red on its cream paint (notice),
+    the board's wooden edge showing, four screws; on two posts. `back`: bare horizontal planks on two battens that run
+    down as the posts, nothing written."""
+    W, H, k = TRAIL_W, TRAIL_H, TRAIL_K
+    if back:
+        im = Img(W, H, (122, 86, 54))
+        rnd = random.Random(2931)
+        for y0 in range(0, H, 20):                                     # planks 8 high on the wall
+            for y in range(y0, min(H, y0 + 20)):
+                for x in range(W):
+                    im.set(x, y, shade((122, 86, 54), rnd.uniform(0.94, 1.04) * (0.9 if (x + 3 * y0) % 37 < 2 else 1.0)))
+            im.rect(0, y0, W, y0 + 1, (92, 62, 38))
+            im.rect(0, y0 + 1, W, y0 + 2, (140, 102, 66))
+        im.frame(0, 0, W, H, (70, 48, 30), 4)
+        im = on_posts(im, TRAIL_POSTS, True, TRAIL_POSTS_AT, 20)      # the battens run down as the posts
+        for x in TRAIL_POSTS_AT:
+            for y in (12, H - 14):                                     # bolts through batten and board
+                im.disc(x + 10, y, 2, (70, 66, 60))
+                im.set(x + 9, y - 1, (120, 116, 108))
+        return im
+    im = Img(W, H, CREAM)
+    im.noise(5, 2932)
+    rnd = random.Random(2933)
+    for _ in range(46):                                                # the paint worn here and there
+        x, y = rnd.randrange(8, W - 16), rnd.randrange(8, H - 6)
+        im.rect(x, y, x + rnd.randint(3, 14), y + rnd.randint(1, 2), shade(CREAM, rnd.uniform(0.86, 0.93)))
+    for y in range(8, H - 8, 20):                                      # the planks' joints under the paint
+        im.rect(8, y + 19, W - 8, y + 20, shade(CREAM, 0.88))
+    im.frame(0, 0, W, H, (96, 70, 44), 7)                              # the board's edge, the wood showing
+    im.frame(7, 7, W - 7, H - 7, shade(CREAM, 0.8), 2)
+    for x, y in ((15, 15), (W - 16, 15), (15, H - 16), (W - 16, H - 16)):     # screws
+        im.disc(x, y, 3, (90, 86, 80))
+        im.rect(x - 2, y, x + 3, y + 1, (60, 56, 52))
+    ink = Img(W, H, (0, 0, 0, 0))                                      # the stencil: words, then the arrow
+    for n, line in enumerate(TRAIL_WORDS):
+        text(ink, line, (W - (len(line) * 6 - 1) * 3) // 2, 14 + 22 * n, STENCIL, 3)
+    tip, base, cy = 46, 84, 74                                         # the arrow, pointing left
+    for x in range(tip, base):
+        h = (x - tip) * 15 // (base - tip)
+        ink.rect(x, cy - h, x + 1, cy + h + 1, STENCIL)
+    ink.rect(base, cy - 5, 212, cy + 6, STENCIL)
+    for x, y in ((base - 1, cy - 5), (base - 1, cy + 5)):              # the stencil's bridges at the head's root
+        ink.set(x, y, (0, 0, 0, 0))
+    for y in range(H):                                                 # sprayed: a little uneven, the board's grain through it
+        for x in range(W):
+            p = ink.px[y * W + x]
+            if p[3]:
+                im.set(x, y, shade(STENCIL, rnd.uniform(0.88, 1.06) * (0.93 if im.px[y * W + x][0] < CREAM[0] - 12 else 1.0)))
+    return on_posts(im, TRAIL_POSTS, False, TRAIL_POSTS_AT, 20)
 
 
 def notice(back=False, posts=0):
@@ -545,23 +624,6 @@ def hoarding(gap_right, seed):
     return im
 
 
-def leaning_plank(im, seed):
-    """A scaffold board leaning on the panel, its foot on the pavement at the left (the gap's side), askew."""
-    rnd = random.Random(seed)
-    wood = (150, 116, 72)
-    for y in range(4, 144):
-        cx = 8 + (y - 4) * 30 // 140                                           # from the top right of its foot
-        for k in range(16):
-            x = 54 - (y - 4) * 40 // 140 + k - 8
-            if 0 <= x < 64:
-                f = 0.62 if k in (0, 15) else (0.9 if (k + y // 7) % 9 == 0 else 1.0)
-                im.set(x, y, shade(wood, f * rnd.uniform(0.94, 1.04)))
-    for y in (30, 100):                                                       # its band irons
-        x = 54 - (y - 4) * 40 // 140 - 8
-        im.rect(max(0, x), y, min(64, x + 16), y + 3, (60, 60, 64))
-    return im
-
-
 def downpipe():
     """The well's downpipe, 64 by 128 (a body 12 across: the face shows its first 12 columns): cast iron painted
     black-green, round (lit from the left), a bracket ring every 64."""
@@ -659,11 +721,170 @@ def pier_plate():
     return im
 
 
+# --- the way in told by things, and small mends (2026-12-11) ------------------------------------------------------
+BOARD_WOOD = (154, 128, 92)             # scaffold boards, weathered: grey-brown deal
+
+
+def deal(w, h, along_y, seed, base=BOARD_WOOD):
+    """Weathered deal, w by h, its grain running down the picture (`along_y`) or across it: streaks of darker and
+    paler wood, a knot or two."""
+    rnd = random.Random(seed)
+    im = Img(w, h, base)
+    n = w if along_y else h
+    tone = [rnd.uniform(0.9, 1.06) for _ in range(n)]
+    for i in range(1, n):
+        tone[i] = 0.6 * tone[i] + 0.4 * tone[i - 1]
+    for y in range(h):
+        for x in range(w):
+            t = tone[x if along_y else y]
+            im.set(x, y, shade(base, t * rnd.uniform(0.97, 1.03)))
+    for _ in range(max(1, w * h // 1800)):                             # knots
+        kx, ky = rnd.randrange(2, w - 2), rnd.randrange(2, h - 2)
+        im.disc(kx, ky, 1, shade(base, 0.62))
+    return im
+
+
+def duckboards(along_y):
+    """The plank walk on the roof (map_secondfix.WALK), a flat: two scaffold boards side by side, each 24 wide, a dark
+    gap between them and at their sides, a butt joint in each every 64 (staggered) with its hoop irons. Drawn for the
+    walk's own place on the world's grid (a flat is laid from it): the legs that run north-south lie on x 8..56 of the
+    flat (x 2824..2872, 3016..3064: 8 past a multiple of 64), the leg that runs east-west on y -1688..-1640 (rows 40..63
+    and 0..23 either way the rows are counted from y)."""
+    im = Img(64, 64, (34, 34, 36))                                    # (the roof between the planks, unseen)
+    planks = ((8, 32), (32, 56)) if along_y else ((40, 64), (0, 24))
+    for n, (a, b) in enumerate(planks):
+        wood = deal(64, b - a, False, 2941 + n) if along_y else deal(b - a, 64, True, 2943 + n)
+        for i in range(b - a):
+            for j in range(64):
+                x, y = (a + i, j) if along_y else (j, a + i)
+                src = wood.px[(i * 64 + j) if along_y else (j * (b - a) + i)]
+                im.set(x, y, src[:3])
+        for e in (a, b - 1):                                           # the boards' arrises, worn dark
+            for j in range(64):
+                x, y = (e, j) if along_y else (j, e)
+                im.set(x, y, (46, 42, 38))
+        joint = 14 if n == 0 else 46                                   # a butt joint, a hoop iron either side of it
+        for d, c in ((0, (30, 28, 28)), (-3, (96, 96, 100)), (3, (96, 96, 100)), (-2, (70, 70, 74)), (2, (70, 70, 74))):
+            for i in range(a + 1, b - 1):
+                x, y = (i, joint + d) if along_y else (joint + d, i)
+                im.set(x, y, c)
+    im.noise(3, 2945)
+    return im
+
+
+def scaffold_board(edge):
+    """The scaffold board stood against the hoarding's north panel (map_secondfix.SITE_PLANK), 16 by 128 from its top
+    down: deal (deal), the grain along it, a hoop iron round each end; `edge`: its edge, darker and the grain closer."""
+    im = deal(16, 128, True, 2951 if edge else 2952, shade(BOARD_WOOD, 0.8 if edge else 1.0))
+    im.rect(0, 0, 16, 1, shade(BOARD_WOOD, 0.5))                       # the sawn end at the top
+    for y0 in (3, 121):                                                # the hoop irons
+        im.rect(0, y0, 16, y0 + 3, (92, 92, 98))
+        im.rect(0, y0, 16, y0 + 1, (130, 130, 136))
+        im.rect(0, y0 + 2, 16, y0 + 3, (58, 58, 62))
+    if not edge:
+        im.rect(0, 0, 1, 128, shade(BOARD_WOOD, 0.62))                 # its arrises
+        im.rect(15, 0, 16, 128, shade(BOARD_WOOD, 0.62))
+        for y in (4, 122):                                             # the irons' nails
+            im.set(7, y, (40, 40, 44))
+    for y in range(110, 128):                                          # the foot, muddy from the site
+        for x in range(16):
+            p = im.px[y * 16 + x]
+            im.set(x, y, shade(p[:3], 0.92 - 0.012 * (y - 110)))
+    return im
+
+
+IRON_GREEN = (44, 52, 46)               # the bulkhead's cast iron, painted
+
+
+def bulkhead(lit):
+    """The light well's bulkhead lamp over its gate (map29.zs Map29Bulkhead), from the front: drawn 60 by 42 at three
+    times its size (20 by 14 on the wall). An oval of cast iron on four lugs, the frosted glass in it, two bars of its
+    cage across the glass; `lit` the glass glowing, warm at its middle, else grey."""
+    import math
+    W, H = 60, 42
+    im = Img(W, H, (0, 0, 0, 0))
+    cx, cy = (W - 1) / 2, (H - 1) / 2
+    for y in range(H):
+        for x in range(W):
+            dx, dy = (x - cx) / 29.5, (y - cy) / 17.5
+            r = math.hypot(dx, dy)
+            if r > 1:
+                continue
+            if r > 0.78:                                               # the iron body, lit from above
+                f = 1.25 - 0.5 * (y / H) - (0.25 if r > 0.95 else 0)
+                im.set(x, y, shade(IRON_GREEN, f))
+            elif r > 0.72:
+                im.set(x, y, shade(IRON_GREEN, 0.5))                   # the glass's seat
+            else:                                                      # the glass
+                g = r / 0.72
+                if lit:
+                    c = tuple(int(a + (b - a) * g) for a, b in zip((255, 246, 214), (232, 186, 112)))
+                else:
+                    c = shade((176, 180, 176), 1.05 - 0.3 * g - 0.15 * (y / H))
+                im.set(x, y, c)
+    for x0, y0 in ((2, 5), (W - 8, 5), (2, H - 11), (W - 8, H - 11)):  # the lugs, screwed to the wall
+        im.rect(x0, y0, x0 + 6, y0 + 6, shade(IRON_GREEN, 0.9))
+        im.disc(x0 + 3, y0 + 3, 1, (24, 26, 24))
+    for y0 in (14, 26):                                                # the cage's two bars across the glass
+        im.rect(8, y0, W - 8, y0 + 2, shade(IRON_GREEN, 0.7))
+        im.rect(8, y0, W - 8, y0 + 1, shade(IRON_GREEN, 1.3))
+    im.rect(int(cx) - 1, 4, int(cx) + 1, H - 4, shade(IRON_GREEN, 0.75))   # ... and one down its middle
+    return im
+
+
+def bulkhead_top():
+    """Its top seen from above (a flat sprite 20 by 6): the iron's rounded back, its rib and the conduit's boss."""
+    im = Img(60, 18, shade(IRON_GREEN, 0.95))
+    for y in range(18):
+        im.rect(0, y, 60, y + 1, shade(IRON_GREEN, 0.75 + 0.5 * (1 - abs(y - 8) / 9)))
+    im.rect(0, 8, 60, 9, shade(IRON_GREEN, 1.35))
+    im.disc(30, 3, 3, shade(IRON_GREEN, 0.7))                          # the conduit's boss at the wall
+    for x in (0, 59):
+        im.rect(x, 0, x + 1, 18, shade(IRON_GREEN, 0.5))
+    return im
+
+
+def bulkhead_end():
+    """Its ends (wall sprites 6 by 14): the iron's rounded side."""
+    im = Img(18, 42, (0, 0, 0, 0))
+    for y in range(3, 39):
+        for x in range(18):
+            im.set(x, y, shade(IRON_GREEN, 0.7 + 0.5 * (1 - y / 42) - 0.15 * (x / 18)))
+    im.rect(0, 3, 18, 4, shade(IRON_GREEN, 1.3))
+    return im
+
+
+def light_pool():
+    """The bulkhead's light on the well's floor (a flat sprite, added to the floor: map29.zs Map29Pool), 128 by 128:
+    warm, brightest under the lamp and falling off softly."""
+    import math
+    im = Img(128, 128, (0, 0, 0, 0))
+    for y in range(128):
+        for x in range(128):
+            r = math.hypot((x - 63.5) / 63.5, (y - 63.5) / 63.5)
+            if r >= 1:
+                continue
+            f = (1 - r) ** 1.6
+            im.set(x, y, (int(255 * f), int(222 * f), int(160 * f), 255))
+    return im
+
+
 def make_second(out):
     out["textures/AJ29PT.png"] = pier(128).png()
     out["textures/AJ29PL.png"] = pier_plate().png()
     out["textures/AJ29HA.png"] = hoarding(True, 2925).png()
-    out["textures/AJ29HB.png"] = leaning_plank(hoarding(False, 2926), 2927).png()
+    out["textures/AJ29HB.png"] = hoarding(False, 2926).png()           # (its scaffold board is a body now: AJ29SB)
+    out["sprites/AJ29A0.png"] = trail_board().png(grab=(TRAIL_W // 2, TRAIL_H + TRAIL_POSTS))
+    out["sprites/AJ29B0.png"] = trail_board(back=True).png(grab=(TRAIL_W // 2, TRAIL_H + TRAIL_POSTS))
+    out["flats/AJ29WN.png"] = duckboards(True).png()
+    out["flats/AJ29WE.png"] = duckboards(False).png()
+    out["textures/AJ29SB.png"] = scaffold_board(False).png()
+    out["textures/AJ29SE.png"] = scaffold_board(True).png()
+    out["sprites/AJ29C0.png"] = bulkhead(True).png(grab=(30, 42))
+    out["sprites/AJ29D0.png"] = bulkhead(False).png(grab=(30, 42))
+    out["sprites/AJ29E0.png"] = bulkhead_top().png(grab=(30, 9))
+    out["sprites/AJ29F0.png"] = bulkhead_end().png(grab=(9, 42))
+    out["sprites/AJ29G0.png"] = light_pool().png(grab=(64, 64))
     out["textures/AJ29DP.png"] = downpipe().png()
     out["flats/AJ29DG.png"] = drain().png()
     out["textures/AJ29KS.png"] = kiosk_shutter().png()
@@ -724,11 +945,19 @@ def rack_front():
     return im
 
 
-ORDER = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "THREE LINES, BEFORE THE 14TH",
-         ("GALLERY TO SHOP", "PLAIN"), ("HALL TO GALLERY", "BLUE"), ("LOBBY TO HALL", "RED"),
-         "A BLANK IS CUT AT ITS PATTERN", "AND HUNG IN ITS BAY", "VAULT TIME LOCK OPENS 11.45 A.M."]
-SHEET_SCALE = 1 / 3                     # (map29.zs Map29Sheet): 204 by 152 drawn, 68 by 51 on the wall
-SHEET_W, SHEET_H = 204, 152             # (192 by 130 until 2026-12-10: the time lock's line, 191 wide, did not fit)
+# The works order as a job table (2026-12-11; until then each line by its two places, "GALLERY TO SHOP  PLAIN", and
+# where a blank is cut and where hung left to the plates' colours): the heading, then each door with the pattern it is
+# cut at and the bay it is hung in, as the PUZZLE has them (map_secondfix: patterns 150 the shop's plain, 152 the
+# gallery's BLUE, 151 the hall's RED; bays 104 the gallery's plain, 102 the hall's BLUE, 105 the lobby's RED), then the
+# way in and the time lock.
+ORDER_HEAD = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "THREE LINES, BEFORE THE 14TH"]
+ORDER_COLS = ("DOOR", "CUT AT PATTERN", "HANG IN BAY")
+ORDER_ROWS = [("PLAIN", "FITTING SHOP", "GALLERY"), ("BLUE", "GALLERY", "HALL"), ("RED", "HALL", "LOBBY")]
+ORDER_FOOT = ["DOORS GO IN BY THE ROOF LANTERN. DOWN ONLY.", "VAULT TIME LOCK OPENS 11.45 A.M."]
+SWATCH = {"PLAIN": (158, 116, 70), "BLUE": (60, 100, 200), "RED": (190, 54, 44)}     # (plain: a chip of bare wood,
+                                                                                       # as the plain pattern's tag)
+SHEET_SCALE = 1 / 3                     # (map29.zs Map29Sheet): 288 by 156 drawn, 96 by 52 on the wall
+SHEET_W, SHEET_H = 288, 156             # (204 by 152 until 2026-12-11; 192 by 130 until 2026-12-10)
 
 
 def typed(im, s, x, y, seed, scale=1):
@@ -743,7 +972,9 @@ def typed(im, s, x, y, seed, scale=1):
 
 
 def order_sheet():
-    """The fitters' works order: a typed sheet, two drawing pins, the Institute's round stamp in violet."""
+    """The fitters' works order: a typed sheet, two drawing pins, the Institute's round stamp in violet. Its heading, a
+    job table (DOOR, CUT AT PATTERN, HANG IN BAY; a daub of each door's colour before its name; rules typed in dashes,
+    the columns parted by colons), the way in and the time lock (ORDER_HEAD, ORDER_ROWS, ORDER_FOOT)."""
     W, H = SHEET_W, SHEET_H
     im = Img(W, H, (0, 0, 0, 0))
     im.rect(0, 0, W - 3, H - 3, SHEET)
@@ -761,32 +992,78 @@ def order_sheet():
     def centred(s, y, seed, scale=1):
         typed(im, s, (W - 3 - (len(s) * 6 - 1) * scale) // 2, y, seed, scale)
 
+    def rule(x1, x2, y):                                               # a rule typed in dashes, close set
+        for x in range(x1, x2, 3):
+            im.rect(x, y, x + 2, y + 1, shade(TYPE, 1.15 + 0.25 * ((x * 7) % 5 == 0)))
+
     y = 9
-    centred(ORDER[0], y, 1)
+    centred(ORDER_HEAD[0], y, 1)
     y += 9
-    centred(ORDER[1], y, 2, 2)
+    centred(ORDER_HEAD[1], y, 2, 2)
     y += 14
-    im.rect(20, y, W - 23, y + 1, TYPE)                                # a typed rule
+    im.rect(24, y, W - 27, y + 1, TYPE)                                # a typed rule under the title
     y += 5
-    for k, line in enumerate(ORDER[2:]):
-        if isinstance(line, tuple):
-            typed(im, line[0], 12, y, 10 + k)
-            typed(im, line[1], W - 3 - 12 - (len(line[1]) * 6 - 1), y, 20 + k)
-            for x in range(12 + len(line[0]) * 6 + 2, W - 3 - 14 - len(line[1]) * 6, 4):   # a dotted leader
-                im.set(x, y + 4, shade(TYPE, 1.6))
-        else:
-            centred(line, y, 10 + k)
-        y += 9 if k not in (1, 4, 6) else 13
-    sx, sy = W - 30, H - 19                                            # the stamp, struck askew (under the last line)
-    violet = (86, 66, 150)
+    for k, line in enumerate(ORDER_HEAD[2:]):
+        centred(line, y, 10 + k)
+        y += 9
+    # the table: three columns (x of each column's text), a rule over and under the heads and under the last row,
+    # bars between the columns typed as colons
+    cols = (16, 82, 196)
+    left, right = 10, W - 13
+    y += 4
+    rule(left, right, y)
+    y += 4
+    for c, head in zip(cols, ORDER_COLS):
+        typed(im, head, c, y, 30 + c)
+    y += 8
+    rule(left, right, y)
+    y += 4
+    for r, row in enumerate(ORDER_ROWS):
+        sw = SWATCH[row[0]]                                            # a daub of the door's colour before its name
+        rnd = random.Random(40 + r)
+        for yy in range(y - 1, y + 6):
+            for xx in range(cols[0], cols[0] + 9):
+                if (xx in (cols[0], cols[0] + 8) or yy in (y - 1, y + 5)) and rnd.random() < 0.35:
+                    continue
+                im.set(xx, yy, shade(sw, rnd.uniform(0.9, 1.05)))
+        typed(im, row[0], cols[0] + 13, y, 50 + r)
+        typed(im, row[1], cols[1], y, 60 + r)
+        typed(im, row[2], cols[2], y, 70 + r)
+        y += 10
+    rule(left, right, y - 3)
+    for c in cols[1:]:                                                 # the bars between the columns
+        for yy in range(y - 47, y - 3, 3):
+            im.rect(c - 7, yy, c - 6, yy + 2, shade(TYPE, 1.2))
+    y += 4
+    for k, line in enumerate(ORDER_FOOT):
+        centred(line, y, 80 + k)
+        y += 10
+    # signed for the fitters: the foreman's name typed under the rule
+    y += 3
+    typed(im, "FOREMAN  W. BARTLETT", 14, y, 200)
     import math
+    sx, sy = W - 30, H - 17                                            # the stamp, struck askew (under the last line)
+    violet = (86, 66, 150)
+    def stamp(xx, yy):
+        p = im.px[yy * W + xx]
+        if len(p) == 4 and p[3] > 200:
+            im.set(xx, yy, tuple(int(a * 0.45 + b * 0.55) for a, b in zip(p[:3], violet)))
     for yy in range(sy - 15, sy + 16):
         for xx in range(sx - 15, sx + 16):
             d = math.hypot(xx + 0.5 - sx, yy + 0.5 - sy)
             if 12 <= d <= 14 or 8.5 <= d <= 9.5:
-                p = im.px[yy * W + xx]
-                if len(p) == 4 and p[3] > 200:
-                    im.set(xx, yy, tuple(int(a * 0.45 + b * 0.55) for a, b in zip(p[:3], violet)))
+                stamp(xx, yy)
+    for k in range(16):                                                # the ring's lettering: dots of print round it
+        a = k * math.pi / 8 + 0.2
+        if k % 4 != 3:
+            stamp(int(sx + 10.8 * math.cos(a)), int(sy + 10.8 * math.sin(a)))
+    for yy in range(sy - 5, sy + 6):                                   # in its middle the Institute's mark: a door ajar
+        stamp(sx - 3, yy)
+        if yy in (sy - 5, sy + 5):
+            for xx in range(sx - 3, sx + 3):
+                stamp(xx, yy)
+    for k in range(10):
+        stamp(sx - 2 + k // 3, sy - 4 + k)                             # its leaf, swung open
     return im
 
 
