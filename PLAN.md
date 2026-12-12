@@ -1082,9 +1082,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   screen; "MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and
   titles", at the end; not played by him). Still owed of it: MAP01's first second in the dark; the pictures of maps
   changed later retaken (`INSTALL=1 tools/end_shots.sh <scratch>`: MAP30's shows the square before `map30-square2` and
-  before AFTER's look is chosen); twelve levels have no picture (MAP10 among them); Tom Hall and Donna Jackson are not
-  on the id card (neither is on Doom II's own credits screen): his to say; whether MAP31's third fight keeps Twin
-  Guitars.
+  before AFTER's look is built in); twelve levels have no picture (MAP10 among them). His answers of 2026-12-12: Tom
+  Hall and Donna Jackson added to the id card; "ok" to MAP31's third fight and the titles both playing Twin Guitars
+  (Claude's reading of his "ok").
 - **Words and small things from the labs**: the home frame's words THEN and BEFORE (it says "This frame takes one
   door" without naming it), the capsule door's look, RED leaving his hands, sound through the mouth, where the
   watched figure goes, the first-time hints said again at the end.
@@ -60627,4 +60627,5 @@ and some are a level's quiet place rather than its puzzle (MAP13's range, MAP20'
 square is MAP22's), nor MAP04, 07, 09, 12, 14, 16, 19, 21, 25, 26, 27, 32: one place a level was too many for 6 s each
 in 132 s. A map changed later keeps its old picture until `tools/end_shots.sh` is run again. The skip needs two
 presses within 2 s; a single press in the first picture does nothing, on purpose (a press held from the walk). The
-id names are Doom II's screen's: Tom Hall and Donna Jackson left out, for Vadim to say.
+id names are Doom II's screen's, with Tom Hall and Donna Jackson added by Vadim's word (2026-12-12, to the
+question whether to add them: "yes, add them too"): twelve names, six a column.

@@ -34,7 +34,8 @@ class AjarFinale play
 	// (CARD_LEFT, CARD_RIGHT, "|" between lines; "" none); each over CARD_LEN pictures from picture CARD_FROM (0 the
 	// first). Vadim's words of 2026-12-12 (PLAN.md): the title, the thanks read as one sentence, the bus's source, the
 	// idea and development, THE END. The names: the id Software staff on Doom II's own credits screen (the IWAD's
-	// CREDIT lump; Bobby Prince as it writes him, Robert Prince). Veddge: as Wikipedia's MyHouse.wad page spells it.
+	// CREDIT lump; Bobby Prince as it writes him, Robert Prince), and Tom Hall and Donna Jackson, on neither id screen,
+	// by Vadim's word (2026-12-12: "yes, add them too"). Veddge: as Wikipedia's MyHouse.wad page spells it.
 	static const string CARD_HEAD[] = {
 		"AJAR",
 		"With thanks to the original DOOM team|at id Software",
@@ -46,7 +47,7 @@ class AjarFinale play
 		"THE END" };
 	static const string CARD_LEFT[] = {
 		"",
-		"John Carmack|John Romero|Dave Taylor|Adrian Carmack|Kevin Cloud",
+		"John Carmack|John Romero|Dave Taylor|Adrian Carmack|Kevin Cloud|Tom Hall",
 		"",
 		"",
 		"",
@@ -55,7 +56,7 @@ class AjarFinale play
 		"" };
 	static const string CARD_RIGHT[] = {
 		"",
-		"Sandy Petersen|American McGee|Jay Wilbur|Shawn Green|Robert Prince",
+		"Sandy Petersen|American McGee|Jay Wilbur|Shawn Green|Robert Prince|Donna Jackson",
 		"",
 		"",
 		"",
