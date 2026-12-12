@@ -60220,7 +60220,11 @@ quarter of a unit in y, 321.3 against 320 +-1: the end's walk, not this task's),
 the watched cell's known pit, thingcheck 0, bandcheck's new steps all MAP29's own (its crates, the viaduct's slab, the
 auditorium's tiers, the foyer) at the four times; MAP29 modes 1, 40 to 43, ROUND 1 and LOOP 1 pass; pkgdiff against
 main: MAP30.wad, mapinfo, textures.txt, zscript.zs, map30test.zs and the new map30.zs and three pictures, every other
-entry (MAP29, MAP01, LOOP, ROUND among them) identical.
+entry (MAP29, MAP01, LOOP, ROUND among them) identical. After main's houses round the square were merged in
+(`map30-square`): 2,161 sectors, 6,960 lines, 11,236 sides, 246 things, MAP30.wad 1,755,234 bytes (main's 887,
+2,851, 4,325, 207 and 660,987); the proof as before; MODE 1 29, 2 twice 30 and 66, 3 24, 5 64, 10 45, views 4, 6
+and 11 taken; mapcheck the known pit only, thingcheck 0; the square's sky rule passes with my ground as it is (it
+looks at the square alone).
 
 **Size.** 1,698 sectors, 5,783 lines, 9,173 sides, 4,085 vertices, 240 things (the first version 424, 1,674,
 2,262, 1,254, 201); TEXTMAP 1.45 MB, MAP30.wad 1,447,269 bytes (356,492). The generator takes 6 s (2 s); the whole
