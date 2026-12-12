@@ -21,29 +21,29 @@ IWAD="${IWAD:-$HOME/.config/gzdoom/doom2.wad}"
 WAIT="${WAIT:-90}"
 read -r -d '' DEFAULT_LIST <<'EOF' || true
 AJEND01 MAP01    1100,320,180,5      Borrowed Rooms: from the ledge back across the pit to the hall and the gallery
-AJEND02 MAP02    256,96,90,-12       the hotel's lobby: the balcony, the gap in the rail
-AJEND03 MAP03    -420,448,0,12       the theatre from the gods: the house and the stage
-AJEND04 MAP06    -300,640,0,20       the great hall from the mezzanine
-AJEND05 MAP08    0,40,90,-15         the atrium: the fountain, the lantern
-AJEND06 MAP10    -64,-592,90,0       the square at night, the bus
-AJEND07 MAP31    5880,150,45,-6      the cinema's great hall from its floor
-AJEND08 MAP11    1000,1290,270,18    the Institute: from the gallery down into the canteen
-AJEND09 MAP13    -420,1024,0,0       the range, from the button
-AJEND10 MAP15    120,560,315,0       the hall of mirrors: the mirror aslant
-AJEND11 MAP17    60,60,40,0          the factory hall: the hopper, the belt, the board
-AJEND12 MAP18    3700,2144,0,-12     the clock tower's west face
-AJEND13 MAP20    2336,736,315,20     the cooling hall full, from the walkway
-AJEND14 MAP22    -64,11696,90,-6     the square by day, the new bus
-AJEND15 MAP24    100,16584,60,0      yard A, wide
-AJEND16 MAP26    2016,2420,90,0      the hub, north: the sky square
-AJEND17 MAP28    2250,6520,160,0     the depot's yard at night: bus A, the lamps
-AJEND18 MAP29    2224,-2920,90,0     the street from its south end, north
-AJEND19 MAP30    1700,-8082,38,0     the square AFTER from its south-west corner
-AJEND20 TITLEMAP 44,-1372,97,-2,52   the title's cell (the title map's own view)
+AJEND02 MAP02    256,96,90,-12       No Vacancy: the hotel's lobby, the reception, the balcony
+AJEND03 MAP03    -420,448,0,12       Stage Door: the theatre from the gods, the house and the stage
+AJEND04 MAP05    256,400,90,-10      Lost Property: the concourse under its glass roof
+AJEND05 MAP06    320,420,90,-8       After Hours: the great hall
+AJEND06 MAP08    0,40,90,-15         Closing Time: the atrium, the lantern
+AJEND07 MAP31    5880,150,45,-6      This Is Where We Came In: the cinema's great hall from its floor
+AJEND08 MAP11    512,180,90,0        By Appointment: the Institute's lobby, the desk, the corridor beyond
+AJEND09 MAP13    -420,1024,0,0       Sight Unseen: the range, from the button
+AJEND10 MAP15    120,560,315,0       On Reflection: the hall, the mirror aslant
+AJEND11 MAP17    60,60,40,0          Made to Order: the factory hall, the hopper, the belt, the board
+AJEND12 MAP18    3700,2144,0,-12     Time and Motion: the clock tower's west face
+AJEND13 MAP20    520,470,330,18      High Water: the plunge hall from the gallery's corner, dry
+AJEND14 MAP22    -64,11696,90,-6     Day Return: the square by day, the new bus
+AJEND15 MAP23    320,-8160,10,0      Sleeping Dogs: the yard by day, the glass (THEN)
+AJEND16 MAP24    100,16584,60,0      Left Hanging: yard A, wide (BEFORE)
+AJEND17 MAP28    2176,6410,90,0      Return to Depot: the depot's yard, two buses, from YELLOW's far side
+AJEND18 MAP29    2224,-1000,90,-4    Second Fix: the street at night, north to the square
+AJEND19 MAP30    1700,-8082,38,0     As You Were: the square AFTER from its south-west corner, the bus
+AJEND20 TITLEMAP 44,-1372,97,-2,52   the title's cell (the title map's own camera: look 1, "The Cell")
 EOF
 if [ -n "$LIST" ]; then LINES="$(cat "$LIST")"; else LINES="$DEFAULT_LIST"; fi
 # One run of the engine a map (a map command in a cfg holds no waits after it): the map's places in ajar_endshot, the
-# camera at each for AjarEndShot.HOLD (70) tics from tic 35, a screenshot in the middle of each.
+# camera at each for AjarEndShot.HOLD (70) tics from tic 35, a screenshot in the middle of each; no monsters.
 NAMES=()
 MAPS=()
 declare -A CAMS SHOTS
@@ -52,7 +52,7 @@ while read -r name map cam rest; do
   case "$name" in \#*) continue;; esac
   NAMES+=("$name")
   [ -z "${CAMS[$map]}" ] && MAPS+=("$map")
-  CAMS[$map]="${CAMS[$map]}$cam/"
+  CAMS[$map]="${CAMS[$map]}/$cam"     # (each after a "/": a value that begins with "-" would be taken for an option)
   SHOTS[$map]="${SHOTS[$map]} $name"
 done <<< "$LINES"
 rm -f "$OUT"/Screenshot_*.png
@@ -60,14 +60,14 @@ docker image inspect ajar-tools >/dev/null 2>&1 || docker build -q -t ajar-tools
 for map in "${MAPS[@]}"; do
   n=$(echo ${SHOTS[$map]} | wc -w)
   CFG="$OUT/end_shots_$map.cfg"
-  { printf "wait 70; screenblocks 12; crosshair 0; togglehud; screenshot; "; for k in $(seq 2 $n); do printf "wait 70; screenshot; "; done; echo "wait 5; quit"; } > "$CFG"
+  { printf "wait 20; screenblocks 12; crosshair 0; togglehud; wait 50; screenshot; "; for k in $(seq 2 $n); do printf "wait 70; screenshot; "; done; echo "wait 5; quit"; } > "$CFG"
   rm -rf "$OUT/raw_$map"; mkdir -p "$OUT/raw_$map"
   docker run --rm --memory 3g --memory-swap 3g --user "$(id -u):$(id -g)" -e PYTHONDONTWRITEBYTECODE=1 \
     -v "$PK3":/pk/ajar.pk3:ro -v "$CLASSIC":/pk/classic.pk3:ro -v /opt/gzdoom:/opt/gzdoom:ro -v "$IWAD":/iwad/doom2.wad:ro \
     -v "$OUT":/out -e HOME=/tmp/home -e LD_LIBRARY_PATH=/opt/gzdoom -e LIBGL_ALWAYS_SOFTWARE=1 \
     -e MAP="$map" -e CAMS="${CAMS[$map]}" -e N="$n" ajar-tools \
     bash -c 'mkdir -p $HOME; cd /out; timeout $((90 + N * 4)) xvfb-run -a -s "-screen 0 1024x640x24" \
-      /opt/gzdoom/gzdoom -iwad /iwad/doom2.wad -file /pk/ajar.pk3 /pk/classic.pk3 -nosound -shotdir /out/raw_$MAP \
+      /opt/gzdoom/gzdoom -iwad /iwad/doom2.wad -file /pk/ajar.pk3 /pk/classic.pk3 -nosound -nomonsters -shotdir /out/raw_$MAP \
       +vid_preferbackend 1 +vid_fullscreen 0 +set ajar_autotest 0 +set ajar_endshot "$CAMS" +map $MAP +exec /out/end_shots_$MAP.cfg \
       > /out/log_$MAP.txt 2>&1' || true
   grep -E "AJARSHOT|rror|Unknown" "$OUT/log_$map.txt" || true

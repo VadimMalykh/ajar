@@ -22,13 +22,14 @@
 class AjarFinale play
 {
 	// --- the words and the pictures: the tables ----------------------------------------------------------------------
-	// The pictures, in the game's order: the graphic (src/graphics/), the map whose name is written under it ("": none).
+	// The pictures, in the game's order (MAP31 where MAP10's secret way leads, before MAP11): the graphic (src/graphics/,
+	// taken by tools/end_shots.sh, whose list says what each shows), the map whose name is written under it ("": none).
 	static const string PICS[] = {
 		"AJEND01", "AJEND02", "AJEND03", "AJEND04", "AJEND05", "AJEND06", "AJEND07", "AJEND08", "AJEND09", "AJEND10",
 		"AJEND11", "AJEND12", "AJEND13", "AJEND14", "AJEND15", "AJEND16", "AJEND17", "AJEND18", "AJEND19", "AJEND20" };
 	static const string PIC_MAPS[] = {
-		"MAP01", "MAP02", "MAP03", "MAP06", "MAP08", "MAP10", "MAP31", "MAP11", "MAP13", "MAP15",
-		"MAP17", "MAP18", "MAP20", "MAP22", "MAP24", "MAP26", "MAP28", "MAP29", "MAP30", "" };
+		"MAP01", "MAP02", "MAP03", "MAP05", "MAP06", "MAP08", "MAP31", "MAP11", "MAP13", "MAP15",
+		"MAP17", "MAP18", "MAP20", "MAP22", "MAP23", "MAP24", "MAP28", "MAP29", "MAP30", "" };
 	// The cards: up to three lines of heading (CARD_HEAD, "|" between lines), then up to two columns of smaller lines
 	// (CARD_LEFT, CARD_RIGHT, "|" between lines; "" none); each over CARD_LEN pictures from picture CARD_FROM (0 the
 	// first). Vadim's words of 2026-12-12 (PLAN.md): the title, the thanks read as one sentence, the bus's source, the
