@@ -401,6 +401,17 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   asked, not built**: the same gate at MAP10's and MAP28's squares THEN and its walled relic in MAP29's NOW square.
   Not played by him.
 
+- **A: houses round MAP22's square THEN, as MAP29's** (Vadim, 2026-12-12, on MAP30's square: "no it's wrong (in
+  map22 too). It should be done as in map29"). So way 1 of the gate, which he had chosen ("the houses show only
+  through the gateway, not over the square's low walls", left for him to judge), is judged: wrong. Owed: way 2, the
+  square's open ground under the sky at 512 and houses over its south, east and west sides (MAP29's `square()`,
+  `sky_rule()`). **What stands against it, to solve first**: MAP22's lane behind the bus is walked and fought in
+  (the depot's gate opens onto it, the turn's ambush stands in it), and MAP29 could have houses only by fencing its
+  lane off: a free bus is a block with the sky drawn over it as far up as the sky goes, so from more than about 175
+  behind it a house's top beyond is cut. Claude's proposal, not agreed, nothing tried: a lab of **the bus as a true
+  block** (its body a sector with its floor at the roof and the street's sky over it, its faces lower textures, the
+  doors' vestibules under a slab), so that houses are seen over it as over any wall; if the engine takes it, MAP22's
+  lane, MAP29's and MAP30's are walked with houses round the square. If not: the lane as deep as no house is cut.
 ### MAP23 "Sleeping Dogs"
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
@@ -59945,7 +59956,7 @@ end's frame and far-side lintels as LOOP's and the capsule door's step of 8 (LOO
 
 ## MAP30: Vadim's first play (2026-12-12)
 
-**Vadim**, 2026-12-12, playing the first version from the main checkout, three pictures and six notes in three
+**Vadim**, 2026-12-12, playing the first version from the main checkout, three pictures and seven notes in three
 messages (every picture seen). His words:
 1. "start - city looks completely wrong" (AFTER, from the square looking south: over the fence either side of the
    gateway the High Street's two fronts stand as two slabs against the sky).
@@ -59962,6 +59973,12 @@ messages (every picture seen). His words:
    "extend").
 
 **The causes and what is done** (Claude on Fable; the making by workers on Opus).
+- **Overturned the same day** (Vadim, to the report that "the town is seen only through the gateway, as in MAP22":
+  "no it's wrong (in map22 too). It should be done as in map29"): notes 1 to 3 are mended as MAP29's square is, with
+  houses round the square's south, east and west sides under the street's sky, and behind the bus what MAP29's
+  square has by day (the strip walked, the lane in full behind a fence, seen and not entered); the worker of
+  `map30-square` was turned round in mid-task. The two items below are what was first set out, kept for the cause.
+  MAP22's square is owed the same ("MAP22", in "Owed").
 - 1 and 3: the square's south fence between x 2048 and 2400 was a two-sided line onto a body under the street's
   sky (512), so the forecourt's fronts were drawn over it and cut at its ends: MAP29's defect of 2026-12-11 again
   ("A front that is seen must have its building"). **The mend is MAP22's rule, not MAP29's houses**: the square
