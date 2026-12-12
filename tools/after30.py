@@ -135,11 +135,18 @@ BAND2 = {"AJ8XS": ("STARTAN3", 504), "AJ9XS": ("BROWN96", 504), "AJ8Y3": ("BRONZ
          "AJ29LW": ("BROWN96", 512), "AJ29LX": ("BROWN96", 512), "AJ29LY": ("BROWN96", 512),
          "AJ29CF": ("STARTAN3", 504), "AJ29CN": ("STARTAN3", 504), "AJ29MF": ("BIGBRIK1", 504),
          "AJ29VD": ("BIGBRIK2", 384), "AJ29VP": ("BIGBRIK2", 384), "AJ29VB": ("BIGBRIK2", 384),
-         "AJ29MW": ("BIGBRIK1", 256), "AJ29CB": ("METAL2", 256), "AJYG3": ("WOOD12", 288), "AJ29RN": ("BIGBRIK2", 312)}
+         "AJ29MW": ("BIGBRIK1", 256), "AJ29CB": ("METAL2", 256), "AJYG3": ("WOOD12", 288)}
 # the fence round the square, its bills and the pier: Doom's all over
 FENCE2 = {"AJQF": "BROWNHUG", "AJQFA": "BROWNHUG", "AJQFB": "BROWNHUG", "AJ22GPN": "BIGBRIK2", "AJ22GSN": "MIDBARS3",
           "AJ29GL": "MIDBARS3", "AJ29MG": "MIDBARS3", "AJ8XG": "MIDBARS3", "AJ29VG": "MIDGRATE"}
-NAMES2 = {n: GROUND2.get(n) or FENCE2.get(n) or (f"AJ30B{code(n)}" if n in BAND2 else NAMES1[n]) for n in KIND}
+# a piece of the ground storey all Doom's: its material and what stands in it (a door at its foot, or a window)
+FULL2 = {"AJ29R1": ("STARTAN3", "window"), "AJ29R2": ("STARTAN3", "door"), "AJHDOR": ("BROWN1", "door"),
+         "AJ29CD": ("METAL2", "door"), "AJ29EX": ("BROWN1", "door"), "AJ22FS": ("BROWN1", "door"),
+         "AJYPD3": ("WOOD12", "door")}
+for _n in FULL2:
+    GROUND2.pop(_n, None)
+NAMES2 = {n: (f"AJ30B{code(n)}" if n in BAND2 or n in FULL2 else GROUND2.get(n) or FENCE2.get(n) or NAMES1[n])
+          for n in KIND}
 
 # look 3: Doom's town, building by building: each building's material, its windows' and doors' Doom textures
 # (tools/gfx_after30.py lays them where the town's picture has its panes and doors); flats and pieces by name
@@ -185,7 +192,7 @@ def names3():
             out[n] = n
         elif n in PIECES3:
             out[n] = PIECES3[n]
-        elif n in BUILDING3:
+        elif n in BUILDING3 or n in FULL2:
             out[n] = f"AJ30C{code(n)}"
         elif n in GROUND2:
             out[n] = GROUND2[n]
@@ -283,6 +290,9 @@ def parts(A):
     return p
 
 
+SHARED = set()
+
+
 def relook(look, P, problems):
     """A sector's look taken (its user_look) by the names AFTER now wears."""
     out, seen = [], {}
@@ -292,8 +302,10 @@ def relook(look, P, problems):
         if LOOK == 3 and a in NAMES and a != "F_SKY1":
             b = HELL.get(P.get(a, "wall"), HELL["wall"])
         if n in seen:
-            if seen[n] != b:
+            if seen[n] != b and n.startswith("AJ"):
                 problems.append(f"{n} ({a}) swapped two ways: {seen[n]} and {b}")
+            elif seen[n] != b:
+                SHARED.add((n, seen[n], b))     # an IWAD name two town names wear (look 2, 3): the first one's swap
             continue
         seen[n] = b
         out.append(f"{n}={b}")
@@ -355,3 +367,13 @@ PRECACHE_KEY = 'PrecacheTextures = "BLAKWAL1",'
 PRECACHED = ("BLAKWAL1", "BROWN1", "BROWN96", "BROWNHUG", "BRWINDOW", "BSTONE2", "CEIL3_5", "CEIL4_1", "CEIL5_1", "DOOR3",
              "FLAT1", "FLAT1_1", "FLAT5_4", "FLOOR4_8", "FLOOR5_1", "FLOOR5_2", "FLOOR6_2", "GRAY5", "METAL",
              "MIDBARS3", "MIDGRATE", "RROCK09", "SP_ROCK1", "STARTAN3", "STONE2", "STONE3", "STONE4", "TANROCK2")
+
+# the IWAD's textures the composites lay (width, height: doom2.wad's TEXTURE1)
+IWAD_SIZE = {"STONE2": (128, 128), "RROCK09": (64, 64), "STARTAN3": (128, 128), "BROWN96": (128, 128),
+             "BRONZE1": (64, 128), "TEKWALL4": (128, 128), "BIGBRIK1": (64, 128), "BIGBRIK2": (64, 128),
+             "BROWN1": (128, 128), "METAL2": (64, 128), "WOOD12": (64, 128), "DOOR3": (64, 72), "DOOR1": (64, 72),
+             "DOORSTOP": (8, 128), "LITE5": (16, 128), "COMPSTA1": (128, 128), "COMPSTA2": (128, 128),
+             "BRICK7": (64, 128), "BSTONE1": (64, 128), "MODWALL3": (64, 128), "BRWINDOW": (64, 128),
+             "BIGDOOR2": (128, 128), "COMPBLUE": (64, 128), "BIGDOOR6": (128, 112), "MARBLE1": (128, 128),
+             "BRICK10": (64, 128), "STONE3": (128, 128), "WOOD9": (64, 128), "MARBGRAY": (64, 128), "STONE": (256, 128),
+             "SUPPORT3": (64, 128), "METAL": (64, 128), "PANEL6": (64, 128), "SILVER2": (64, 128)}

@@ -189,26 +189,31 @@ def weather_out(im, seed, floor_row=None, soot=0.3, dull=0.28):
 
 
 def spalls(im, seed, n, avoid, period):
-    """Bricks gone and faces spalled: small ragged hollows, their top in shadow, their lower rim lit."""
+    """Faces spalled and bricks gone: small hollows of uneven outline (noise on a rounded blob), the face behind darker
+    and redder, in shadow under its upper rim, its lower rim the broken face catching the light."""
     rnd = random.Random(seed)
-    for _ in range(n):
+    for k in range(n):
         cx, cy = rnd.randrange(im.w), rnd.randrange(6, im.h - 6)
         if avoid(cx, cy):
             continue
-        rx, ry = rnd.uniform(3, 8), rnd.uniform(1.6, 4)
-        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
-            for xx in range(int(cx - rx) - 1, int(cx + rx) + 2):
+        rx, ry = rnd.uniform(2.5, 6.5), rnd.uniform(2.2, 4.5)
+        ph = [rnd.uniform(0, 6.3) for _ in range(3)]
+
+        def inside(xx, y):
+            a = math.atan2((y - cy) / ry, (xx - cx) / rx)
+            r = 1 + 0.22 * math.sin(3 * a + ph[0]) + 0.14 * math.sin(5 * a + ph[1]) + 0.1 * math.sin(2 * a + ph[2])
+            return ((xx - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < r * r
+        for y in range(int(cy - ry * 1.4) - 1, int(cy + ry * 1.4) + 2):
+            for xx in range(int(cx - rx * 1.4) - 1, int(cx + rx * 1.4) + 2):
                 x = xx % period
                 if not 0 <= y < im.h or avoid(x, y):
                     continue
-                d = ((xx - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + 0.35 * (h32(xx, y, seed) - 0.5)
-                if d < 1:
-                    c = mix(get(im, x, y), (54, 38, 30), 0.55)
-                    if y < cy - ry * 0.4:
-                        c = shade(c, 0.6)
+                if inside(xx, y):
+                    c = mix(get(im, x, y), (88, 58, 44), 0.45)
+                    c = shade(c, 0.62 if not inside(xx, y - 2) else 0.82 + 0.1 * h32(xx, y, seed, k))
                     put(im, x, y, c)
-                elif d < 1.35 and y > cy:
-                    put(im, x, y, shade(get(im, x, y), 1.18))
+                elif inside(xx, y - 1) and y > cy:
+                    put(im, x, y, shade(get(im, x, y), 1.2))
 
 
 def dark_pane(im, box, seed, lit_only=False):
@@ -577,7 +582,7 @@ def make1(out, tex):
 
 def make(out, look):
     tex = [f"\n// MAP30's AFTER, look {look} (tools/gfx_after30.py, AJAR_AFTER30)\n"]
-    made = make1(out, tex)
+    made = make1(out, tex) if look in (1, 2) else {}
     if look == 2:
         make2(out, tex, made)
     elif look == 3:
@@ -587,9 +592,120 @@ def make(out, look):
     out["textures.txt"] = old + "".join(tex).encode()
 
 
+# --- look 2: the ground Doom's -----------------------------------------------------------------------------------------
+def cut_ground(src, floor_row, seed):
+    """Look 1's picture cut along a ragged line over its ground storey (alpha 0 under it): the line 140 to 200 over the
+    foot, wandering, now and then stepping by a course; a ragged band of broken brick 3 to 9 deep along its top edge,
+    darkest at the edge, the render or paint over it lifted."""
+    im = copy(src)
+    f = Field(im.w, 1, seed, 60, 3, 2)
+    g = Field(im.w, 1, seed + 1, 9, 2, 1)
+    for x in range(im.w):
+        j = floor_row - int(140 + 60 * f(x, 0) + 10 * (g(x, 0) - 0.5) + (6 if (x // 23 + seed) % 5 == 0 else 0))
+        band = 3 + int(6 * g(x + 5, 0))
+        for y in range(max(0, j - band - 2), im.h):
+            p = im.px[y * im.w + x]
+            if y >= j:
+                im.px[y * im.w + x] = [0, 0, 0, 0]
+            elif p[3] and y >= j - band:
+                put(im, x, y, shade(brick_at(x, y, seed + 3), 0.5 + 0.45 * (j - y) / band))
+            elif p[3]:
+                put(im, x, y, shade(get(im, x, y), 0.65))
+    return im
+
+
+CROPS = {}
+
+
+def crop(tex, src, w, h, ox=0, oy=0):
+    """A nested texture: w by h of the IWAD's `src` from (ox, oy) (a patch may be laid only whole: a composite of its
+    own size cuts it). Named AJ30W<three letters>, one for each (src, w, h, ox, oy)."""
+    key = (src, w, h, ox, oy)
+    if key not in CROPS:
+        k = len(CROPS)
+        name = "AJ30W" + "".join("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[(k // 36 ** e) % 36] for e in (2, 1, 0))
+        CROPS[key] = name
+        tex.append(composite(name, w, h, [(src, -ox, -oy)]))
+    return CROPS[key]
+
+
+def material(mat, w, h, foot):
+    """Patches of the IWAD's `mat` tiling w by h, its rows laid from the foot (row `foot`) up."""
+    tw, th = A.IWAD_SIZE[mat]
+    y0 = foot % th - th if foot % th else 0
+    return [(mat, x, y) for y in range(y0, h, th) for x in range(0, w, tw)]
+
+
+def ground_fixtures(tex, w, foot, seed):
+    """Doom's ground storey along a front w wide, bay by 64 bay: a door between its stops, a light strip, a computer's
+    face, plain wall, in an order of its own for each front."""
+    out = []
+    for k in range(w // 64):
+        x = 64 * k
+        r = (k + seed) % 4
+        if r == 1:
+            out += [("DOOR3" if seed % 2 else "DOOR1", x, foot - 72), ("DOORSTOP", x, foot - 128), ("DOORSTOP", x + 56, foot - 128)]
+        elif r == 3:
+            out += [(crop(tex, "LITE5", 16, 96, 0, 16), x + 24, foot - 112)]
+        elif r == 0:
+            out += [(crop(tex, "COMPSTA2" if seed % 3 else "COMPSTA1", 48, 56, 8, 36), x + 8, foot - 104)]
+    return out
+
+
 def make2(out, tex, made):
-    raise NotImplementedError
+    """Look 2's composites (after30.NAMES2's AJ30B<code>): the ground storey Doom's under look 1's picture."""
+    for k, n in enumerate(sorted(A.BAND2)):
+        mat, foot = A.BAND2[n]
+        up = cut_ground(made[n], foot, 7100 + 13 * k)
+        patch = "AJ30F" + A.code(n)
+        out[f"patches/{patch}.png"] = up.png()
+        w, h = up.w, up.h
+        under = tiles("STONE2", 128, 128, w, h) if n in A.BREAK1 else []
+        body = under + material(mat, w, h, foot) + ground_fixtures(tex, w, foot, k) + [(patch, 0, 0)]
+        tex.append(composite(A.NAMES2[n], w, h, body))
+    full(out, tex, A.NAMES2)
+
+
+def full(out, tex, names):
+    """The pieces of the ground storey all Doom's (after30.FULL2): the material, a door between its stops at the foot or
+    a window in a frame."""
+    for k, n in enumerate(sorted(A.FULL2)):
+        mat, what = A.FULL2[n]
+        base = picture(out, n)
+        w, h = base.w, base.h
+        body = material(mat, w, h, h)
+        if what == "door":
+            body += [("DOOR3" if k % 2 else "DOOR1", (w - 64) // 2, h - 72), ("DOORSTOP", (w - 64) // 2, h - 128),
+                     ("DOORSTOP", (w - 64) // 2 + 56, h - 128)]
+        else:
+            body += [(crop(tex, "SUPPORT3", 52, 84, 0, 0), 6, h - 140), (crop(tex, "MODWALL3", 48, 80, 8, 4), 8, h - 138)]
+        tex.append(composite(names[n], w, h, body))
+
+
+# --- look 3: Doom's town -----------------------------------------------------------------------------------------------
+WINDOW_IN = {"MODWALL3": (8, 8), "BRWINDOW": (20, 88), "COMPBLUE": (4, 4)}     # where each window texture's inside is
 
 
 def make3(out, tex, made):
-    raise NotImplementedError
+    """Look 3's composites (after30.NAMES3's AJ30C<code>): each building its own Doom front, the size of the town's
+    picture, Doom's windows where the town's panes are (a metal frame round a dark inside), its door at its foot."""
+    for k, n in enumerate(sorted(A.BUILDING3)):
+        mat, win, door = A.BUILDING3[n]
+        base = picture(out, n)
+        w, h = base.w, base.h
+        foot = A.BAND2.get(n, (None, h))[1]
+        body = material(mat, w, h, foot)
+        if win:
+            ix, iy = WINDOW_IN[win]
+            for x1, y1, x2, y2 in pane_boxes(base):
+                bw, bh = min(x2 - x1, 56), min(y2 - y1, 120)
+                body.append((crop(tex, "METAL", bw + 4, bh + 4, 0, 0), x1 - 2, y1 - 2))
+                body.append((crop(tex, win, min(bw, 64 - ix), min(bh, 128 - iy), ix, iy), x1, y1))
+        if door:
+            dw = 64 if door.startswith("BIG") else 40
+            dh = 96 if door.startswith("BIG") else 72
+            for x in range(0, w, 64 if w <= 128 else 128):
+                body.append((crop(tex, "SUPPORT3", dw + 8, dh + 4, 0, 0), x + (64 - dw) // 2 - 4, foot - dh - 4))
+                body.append((crop(tex, door, dw, dh, 12 if door.startswith("BIG") else 12, 0), x + (64 - dw) // 2, foot - dh))
+        tex.append(composite(A.NAMES3[n], w, h, body))
+    full(out, tex, A.NAMES3)
