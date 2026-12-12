@@ -766,6 +766,7 @@ def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=Fals
     m.sector(rect4(x, min(y, y2), x + 800, max(y, y2)), floor=floor, ceil=block or floor + BUS_H,
              **dict(dict(light=170, wall=f"AJ{livery}US", ctex="F_SKY1"), **ground))
     pic = "lower" if block else "mid"
+    one = {"exact": "lower"} if block else {}   # a block's face pieces each one picture, wherever the body cuts them
     mouths, slots = [], list(slots)
     for k in range(11):                    # eleven pieces of 64 between the two ends: a door's place and a panel by turns
         a = (x + 48 + 64 * k, y)
@@ -775,13 +776,13 @@ def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=Fals
             m.line(a, b, upper=f"AJ{livery}N{first + slots.index(k // 2)}")
         else:                              # no two panels alike side by side (gfx_bus: AJ?US, AJ?US1..4)
             v = (k * 3 + (2 if face < 0 else 0) + first) % 5
-            m.line(a, b, **{pic: f"AJ{livery}US{v or ''}"})
+            m.line(a, b, **{pic: f"AJ{livery}US{v or ''}"}, **one)
     for k in slots:
         mouths.append(((x + 48 + 128 * k, y), (x + 112 + 128 * k, y)))
     # an end's texture has the bus's corner on its left (Z) or its right (Y), as it is looked at
     ends = [((x, y), (x + 48, y), "Z" if face > 0 else "Y"), ((x + 752, y), (x + 800, y), "Y" if face > 0 else "Z")]
     for a, b, end in ends:
-        m.line(a, b, **{pic: f"AJ{livery}US{end}"})
+        m.line(a, b, **{pic: f"AJ{livery}US{end}"}, **one)
     if not free:
         for a, b in (((x, y), (x, y2)), ((x + 800, y), (x + 800, y2))):
             m.line(a, b, mid=f"AJ{livery}USZ")
@@ -791,10 +792,13 @@ def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=Fals
 def bus_ends(m, x, y, livery="B", block=False):
     """The front (west) and the back (east) of a free-standing bus whose two
     faces are bus(x, y, face=1) and bus(x, y + BUS_H, face=-1): 144 wide.
-    `block`: a block bus (bus(block=)): the pictures are the body's lower textures."""
+    `block`: a block bus (bus(block=)): the pictures are the body's lower textures, each end one picture laid on its
+    pieces (exact="lower": bus_body()'s rows cut the end's line where the rooms inside the bus have their edges, and
+    each piece started the picture again: Vadim, 2026-12-13, MAP30, "Bus image displaced"; MAP29's free bus has the
+    same mend for its middle texture, map_secondfix's exact=True)."""
     for xx, tex in ((x, f"AJ{livery}USF"), (x + 800, f"AJ{livery}USR")):
         m.cut((xx, y), (xx, y + 144))
-        m.line((xx, y), (xx, y + 144), **{"lower" if block else "mid": tex})
+        m.line((xx, y), (xx, y + 144), **({"lower": tex, "exact": "lower"} if block else {"mid": tex}))
 
 
 BUS_ROOF = "AJTRIMF"                    # a block bus's roof (never seen from the ground)
@@ -882,6 +886,43 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
                  ftex=flat, ctex=BUS_ROOF)
         m.line((cx, cy), (cx, cy + 64), special=160, args=(t, 1, 1 + 16, 255))
     return tag + len(heads)
+
+
+DEPOT_BAY = 128         # the depot's range: a bay from the middle of one pier to the middle of the next
+
+
+def depot_front(m, a, b, *, t="", sign=None, phase=0):
+    """The bus depot's street range (tools/gfx_depot.py; task map30-depot, 2026-12-13) as the upper texture of the
+    front line a-b (axis-aligned, either way round): a house's front from its foot up to the sky's edge, top-pegged
+    (the pictures are 368 high: from 144 to 512). `t` the time's letter of the pictures ("0" by day, "" forty years
+    on). The piers stand at every DEPOT_BAY of the wall's coordinate from `phase`; the line is cut there and each piece
+    shows its part of its bay (whole=: a piece cut again by anything else keeps its place), the bay k (its first pier
+    at phase + 128 k) the variant "ABC"[k % 3]. `sign` (from, to) on the wall's coordinate, 384 long on the piers: the
+    piece with the name over it (AJBDS) there instead, laid as one picture, its left as the wall is looked at."""
+    horiz = a[1] == b[1]
+    assert horiz or a[0] == b[0], (a, b)
+    lo, hi = sorted((a[0], b[0]) if horiz else (a[1], b[1]))
+    at = (lambda u: (u, a[1])) if horiz else (lambda u: (a[0], u))
+    cuts = {lo, hi} | set(range(lo - (lo - phase) % DEPOT_BAY + DEPOT_BAY, hi, DEPOT_BAY))
+    if sign:
+        assert sign[1] - sign[0] == 3 * DEPOT_BAY and (sign[0] - phase) % DEPOT_BAY == 0, sign
+        cuts |= {u for u in sign if lo < u < hi}
+    cuts = sorted(cuts)
+    for u, v in zip(cuts, cuts[1:]):
+        m.cut(at(u), at(v))
+        if sign and sign[0] <= u and v <= sign[1]:
+            name, whole = f"AJBDS{t}", (at(sign[0]), at(sign[1]))
+        else:
+            k = (u - phase) // DEPOT_BAY
+            name, whole = f"AJBD{'ABC'[k % 3]}{t}", (at(phase + DEPOT_BAY * k), at(phase + DEPOT_BAY * (k + 1)))
+        m.line(at(u), at(v), upper=name, dontpegtop=True, whole=whole)
+
+
+def depot_piece(m, a, b, part, *, t=""):
+    """One picture of the depot's range on the front line a-b, from its left as it is looked at: part "P" the front of
+    a bay standing forward of the range (112 long), "Q" that bay's side (64 long). As depot_front()."""
+    m.cut(a, b)
+    m.line(a, b, upper=f"AJBD{part}{t}", dontpegtop=True, whole=(a, b))
 
 
 def rect4(x1, y1, x2, y2):

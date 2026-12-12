@@ -66,9 +66,19 @@ for _k, _names in dict(
     for _n in _names.split():
         assert _n not in KIND, _n
         KIND[_n] = _k
+# the bus depot's range on the lane's north side (task map30-depot, 2026-12-13: tools/gfx_depot.py, NOW's names), as
+# the square's other fronts: its bays (128 wide, drawn 512 wide: TILED) and the porch's bay's front fronts, the porch's
+# bay's side stone, the three bays with the name a front at its own width. Drawn after the names above (make1: each
+# of those keeps its seed)
+KIND_LATER = dict(AJBDA="front", AJBDB="front", AJBDC="front", AJBDS="front", AJBDP="front", AJBDQ="stone")
+for _n, _k in KIND_LATER.items():
+    assert _n not in KIND, _n
+    KIND[_n] = _k
+TILED = {"AJBDA": 128, "AJBDB": 128, "AJBDC": 128}      # pictures wider than 64 drawn at their kind's width all the same
 # pictures not 64 wide (kept at their own width; tools/gfx_after30.py checks this list against the pictures)
 NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 192, "AJ29NB": 80, "AJ29IC": 16,
-         "AJ29FB": 48, "AJ29FG": 48, "AJ29FS": 28, "AJYBO3": 128, "AJYR03": 256, "AJYHC3": 128, "AJYHF3": 128}
+         "AJ29FB": 48, "AJ29FG": 48, "AJ29FS": 28, "AJYBO3": 128, "AJYR03": 256, "AJYHC3": 128, "AJYHF3": 128,
+         "AJBDS": 384, "AJBDP": 112}
 FLATS = {n for n, k in KIND.items() if k in ("flat", "street")}
 WIDTH1 = {"front": 512, "stone": 512, "render": 512, "back": 512, "wall": 256, "fence": 256, "flat": 256, "street": 256}
 CODES = {"AJ9YB1": "9YB", "AJ9YP1": "9YP", "AJ4Y1W": "4YW", "AJ28DKB": "DKB", "AJ28DBN": "DBN", "AJ28DBL": "DBL",

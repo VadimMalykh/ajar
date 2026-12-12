@@ -39,8 +39,9 @@ The ground, in NOW's coordinates:
   the lane        (lane(); as MAP22's square has it, walked) the pockets past the bus's ends x 1536..1776 and
                   2576..2816, y 656..896 (240 wide), the strip 48 deep behind the bus, and behind it the lane x
                   1536..2816, y 896..1152; its walls the fence's panels under the houses' feet (the west house on along
-                  the west pocket and the lane's west end, the east house on the east, the lane's north side one long
-                  house in AJ29QW, the depot's porch under its foot): two benches facing the bus (x
+                  the west pocket and the lane's west end, the east house on the east; the lane's north side the bus
+                  depot's own street range, its bays and its name BUS DEPOT over the bus gate (task map30-depot:
+                  depot(), tools/gfx_depot.py), its porch's bay standing forward over the porch): two benches facing the bus (x
                   1984 and 2240, 128 long, y 1008..1040; MAP29's BENCH: a seat 16 high, its back 44, its ends 28), the
                   posters, the lamps at the ends of the north wall (1560, 1128) and (2792, 1128), the low brick piece
                   under the depot's porch (x 2592..2688, y 1088..1152, roof 128, its fascia on three sides); in the
@@ -195,12 +196,12 @@ m.align |= {"AJQF", "AJQB"}             # NOW's fence and brick, cut by the lane
 DAY = dict(fence="AJJ1QF0", ground="AJJ1AS", slabs="AJJ1PV", soffit="AJJ1SC", shelter="AJJ1SS0", fascia="AJJ1SF0",
            stone="AJ22GP", bus="E", sky="AJ22SKY", stand=1,          # MAP22's look 1, Working Day
            lane_brick="AJJ1DB1", lane_fascia="AJJ1DF0", seat=("AJJ1BE", "AJJ1BE0"), leaf="AJ22GS", wicket="AJHDOR",
-           posters=((1728, "N", "AJJ1P01"), (2432, "N", "AJJ1P02"), (768, "E", "AJJ1P03")))
+           posters=((1728, "N", "AJJ1P01"), (2432, "N", "AJJ1P02"), (768, "E", "AJJ1P03")), depot="0")
 DARKNESS = dict(fence="AJQF", ground="AJQAS", slabs="AJQPV", soffit="AJQSC", shelter="AJQS", fascia="AJQSF",
                 stone="AJ22GPN", bus="B", sky="AJ7SKY", stand=4,     # MAP29's NOW square (MAP10's), MAP22's gate NOW
                 lane_brick="AJQB", lane_fascia="AJQDF", seat=("AJQBE", "AJQBE"), leaf="AJ22GSN", wicket="TANROCK2",
                 posters=((1728, "N", "AJQFA"), (2432, "N", "AJQFA"), (2048, "N", "AJQFB"), (768, "E", "AJQFA"),
-                         (960, "W", "AJQFB")))
+                         (960, "W", "AJQFB")), depot="")
 LOOKS = {THEN: dict(DAY, light=224, street=224, room=176),
          BEFORE: dict(DAY, light=240, street=240, room=190),
          NOW: dict(DARKNESS, light=150, street=144, room=150),
@@ -470,7 +471,7 @@ def lane(cp, ground):
     the north wall, the low brick piece under the depot's porch with its fascia; the depot's bus gate its leaf down,
     the wicket shut: no way out of it. Its walls the fence's panels to 144 under the houses' feet (houses(): the west
     house runs on north along the west pocket and the lane's west end, the east house likewise on the east, the lane's
-    north side one long house, the depot's porch under its foot as an arcade). By day (THEN, BEFORE) MAP22's lane in
+    north side the depot's own range, depot(), its porch under its foot as an arcade). By day (THEN, BEFORE) MAP22's lane in
     the Working Day look, the gate's new leaf, the wicket a shut door, the lamps unlit; NOW MAP29's NOW lane, the leaf
     rusted, the wicket Doom's stone, the lamps lit with their pools; AFTER NOW's at AFTER's light, the lamps dark
     (none). Laid under the low sky: raise_square_sky() raises the open ground."""
@@ -1131,11 +1132,14 @@ SQUARE_BOX = (1536, GATE_BACK, 2816, LANE[3])   # the square with its pockets, i
 # that holds a foot names it). West of the street and on the west side one house of MAP29's south front (AJ29QW: no
 # shops over a square), on the east side the street's east front (AJ9XS): two buildings round the square's two
 # southern corners, the street's mouth between them. Behind the bus (task map30-square2) the west house runs on north
-# along the west pocket and the lane's west end, the east house likewise on the east, and the lane's north side is one
-# long house in AJ29QW, the depot's gate and porch its ground floor (the foot runs round the porch: an arcade, as the
-# shelter under the east house). No sky lower than the street's anywhere in the square's box: every wall is a house's
+# along the west pocket and the lane's west end, the east house likewise on the east, and the lane's north side is
+# the bus depot's street range (task map30-depot: DEPOT, depot(); until then one long house in AJ29QW), the depot's
+# gate and porch its ground floor (the foot runs round the porch: an arcade, as the shelter under the east house; the
+# range's bay over it stands forward). No sky lower than the street's anywhere in the square's box: every wall is a house's
 # foot.
-HOUSES = [("north", (1536 + RING, LANE_PORCH[1] - RING, 2816 - RING, LANE[3]), HOUSE_W),   # with the depot's porch
+DEPOT = "AJBD"                          # the north side: the bus depot's range, not a house (task map30-depot; depot())
+DEPOT_SIGN = (2176, 2560)               # its name over the bus gate (DGATE), three bays
+HOUSES = [("north", (1536 + RING, LANE_PORCH[1] - RING, 2816 - RING, LANE[3]), DEPOT),     # with the depot's porch
           ("west", (1536, GATE_Y, 1672, LANE[3]), HOUSE_W),
           ("south-west", (1672, GATE_Y, WF, 96), HOUSE_W),                # to the street's west front: its return at x 2048
           ("east", (EF - RING, GATE_Y, 2816, LANE[3]), HOUSES_E)]        # with the shelter (an arcade under it); its
@@ -1264,6 +1268,49 @@ def front_over(a, b, tex):
     m.lineprops[frozenset((a, b))] = dict(props_at(a, b), upper=tex, dontpegtop=True)
 
 
+def depot(cp, fronts):
+    """The lane's north side is the bus depot's own street range (task map30-depot, 2026-12-13: Vadim, "houses cannot be
+    there - ther's bus depot"; in MAP22 and MAP28 the depot's yard lies behind that wall): the north foot's fronts as
+    houses() laid them (DEPOT) become the depot's pictures (tools/gfx_depot.py, by time: LOOKS' depot): along the lane
+    (y 1144) the range in bays (ajarmap.depot_front, the piers at every 128 of x, over the bus gate's channels), its
+    name over the bus gate (DEPOT_SIGN); over the porch the bay standing forward, its front (y 1080, 112) and its two
+    sides (x 2584, 2696; 64) (ajarmap.depot_piece). Nothing else changes: the foot, its soffit and every height stay."""
+    t = LOOKS[cp.when]["depot"]
+    runs = {}
+    for a, b, tex in fronts:
+        if tex != DEPOT:
+            continue
+        p = m.lineprops.pop(frozenset((a, b)))
+        assert set(p) <= {"upper", "dontpegtop"}, f"MAP30's depot: a front {a}-{b} with more on it: {p}"
+        if a[1] == b[1]:
+            runs.setdefault(("y", a[1] - cp.dy), []).append(sorted((a[0], b[0])))
+        else:
+            runs.setdefault(("x", a[0]), []).append(sorted((a[1] - cp.dy, b[1] - cp.dy)))
+    laid = []
+    for (axis, c), spans in sorted(runs.items()):
+        spans.sort()
+        merged = [list(spans[0])]
+        for u, v in spans[1:]:
+            if u == merged[-1][1]:
+                merged[-1][1] = v
+            else:
+                merged.append([u, v])
+        for u, v in merged:
+            if axis == "y" and c == LANE[3] - RING:             # along the lane: the range
+                sign = DEPOT_SIGN if u <= DEPOT_SIGN[0] and DEPOT_SIGN[1] <= v else None
+                ajarmap.depot_front(m, cp.P((u, c)), cp.P((v, c)), t=t, sign=sign)
+                laid.append(("range", u, v))
+            elif axis == "y" and c == LANE_PORCH[1] - RING and v - u == 112:     # the porch's bay: its front
+                ajarmap.depot_piece(m, cp.P((u, c)), cp.P((v, c)), "P", t=t)
+                laid.append(("porch front", u, v))
+            elif axis == "x" and c - cp.dx in (LANE_PORCH[0] - RING, LANE_PORCH[2] + RING) and v - u == 64:
+                ajarmap.depot_piece(m, cp.P((c, u)), cp.P((c, v)), "Q", t=t)
+                laid.append(("porch side", u, v))
+            else:
+                raise AssertionError(f"MAP30's depot: a front of the north side not placed: {axis} {c} {u}..{v}")
+    return laid
+
+
 def houses(cp):
     """The closing strips in the houses' boxes become their feet (a soffit at SKY_LOW), their outer corners closed,
     and every edge of a foot on open ground at SKY_TOP gets the house's front (map_secondfix's). Returns the feet and
@@ -1328,6 +1375,38 @@ def houses(cp):
     return foot, fronts
 
 
+def depot_covers(cp, a, b):
+    """The edge a-b of the depot's foot on open ground is covered end to end by the depot's pictures of cp's time,
+    top-pegged, each piece naming the whole picture it is a part of (its bay, on the piers' module, or the name's
+    three bays, or the porch's bay's face)."""
+    t = LOOKS[cp.when]["depot"]
+    names = {f"AJBD{v}{t}" for v in "ABCSPQ"}
+    horiz = a[1] == b[1]
+    c, lo, hi = (a[1], min(a[0], b[0]), max(a[0], b[0])) if horiz else (a[0], min(a[1], b[1]), max(a[1], b[1]))
+    got = 0
+    for k, v in m.lineprops.items():
+        if len(k) != 2:
+            continue
+        p1, p2 = tuple(k)
+        if horiz and p1[1] == p2[1] == c:
+            u1, u2 = sorted((p1[0], p2[0]))
+        elif not horiz and p1[0] == p2[0] == c:
+            u1, u2 = sorted((p1[1], p2[1]))
+        else:
+            continue
+        if min(u2, hi) > max(u1, lo):
+            assert v.get("upper") in names and v.get("dontpegtop") and v.get("whole"), \
+                f"MAP30's sky rule: the depot's front at {tuple(k)} is not its picture ({v})"
+            w = v["whole"]
+            span = abs(w[1][0] - w[0][0]) + abs(w[1][1] - w[0][1])
+            along = [q[0] if a[1] == b[1] else q[1] - cp.dy for q in w]
+            assert span == {"S": 384, "P": 112, "Q": 64}.get(v["upper"][4], 128) and \
+                (v["upper"][4] in "PQ" or all(c % ajarmap.DEPOT_BAY == 0 for c in along)), \
+                f"MAP30's sky rule: the depot's picture at {tuple(k)} laid off its place ({v})"
+            got += min(u2, hi) - max(u1, lo)
+    assert got == hi - lo, f"MAP30's sky rule: the depot's front at {a}-{b} not whole ({got})"
+
+
 def sky_rule(cp):
     """The square's open air at cp's time (task map30-square2, 2026-12-12; MAP29's THE SKY OVER THE SQUARE without its
     sky strips): no sky in the square's box lower than SKY_TOP, but the stubs behind the bus's doorways (their portal
@@ -1368,10 +1447,20 @@ def sky_rule(cp):
         tex = {name: tex for name, box, tex in HOUSES}[m.sectors[i]["d_house"]]
         for side, j, (a, b) in beside(rects, i):
             if open_top(j):
+                if tex == DEPOT:
+                    depot_covers(cp, a, b)
+                    n += 1
+                    continue
                 p = props_at(a, b)
                 assert p.get("upper") == tex and p.get("dontpegtop"), \
                     f"MAP30's sky rule: a house's foot {rects[i]} borders open ground at {a}-{b} with no front ({p})"
                 n += 1
+    north = at({name: box for name, box, tex in HOUSES}["north"], cp)
+    stray = [tuple(k) for k, v in m.lineprops.items() if v.get("upper") == HOUSE_W and len(k) == 2
+             and all(inside((q[0], q[1], q[0], q[1]), north) for q in k)
+             and not any(all(q[0] == e for q in k) for e in (north[0], north[2]))]    # (the west and east houses'
+                                                                                     # fronts along the lane's ends)
+    assert not stray, f"MAP30's sky rule: the old house's front left on the depot's side: {stray}"
     y = LANE[1] + cp.dy
     across = [k for k, v in m.lineprops.items() if v.get("blocking") and len(k) == 2 and all(q[1] == y for q in k)]
     assert not across, f"MAP30's sky rule: a fence across the lane: {across}"
@@ -1400,10 +1489,58 @@ def sky_rule(cp):
     return lows, len(feet), n
 
 
+def bus_pieces_rule():
+    """The block bus's pictures whole (task map30-depot, 2026-12-13: Vadim, "Map30 - Bus image displaced"): each end's
+    picture (AJ?USF, AJ?USR) and each panel of its faces is the lower texture of one line of the map's description,
+    which bus_body()'s rows (and anything else) may cut into pieces; every piece, on both its sides, must carry the
+    offset of its place along that one picture (ajarmap.bus(block=), bus_ends(block=True): exact="lower"). Checked on
+    the lines as written (a line hook, udmf Map.parts); BUS_PIECES counts the pieces checked, by picture."""
+    import re
+    keys = {}                               # (axis, its coordinate) -> [(lo, hi, (p1, p2))] of the pictures' lines
+    for key, v in m.lineprops.items():
+        if len(key) == 2 and re.fullmatch(r"AJ[A-Z]US[0-9FRYZ]?", str(v.get("lower", ""))):
+            p1, p2 = sorted(key)
+            if p1[0] == p2[0]:
+                keys.setdefault(("x", p1[0]), []).append((p1[1], p2[1], (p1, p2)))
+            elif p1[1] == p2[1]:
+                keys.setdefault(("y", p1[1]), []).append((p1[0], p2[0], (p1, p2)))
+    before = m.line_hook
+
+    def hook(ld, sides, a, b, si, other, given):
+        if before:
+            before(ld, sides, a, b, si, other, given)
+        if a[0] == b[0]:
+            axis, c, lo, hi = "x", a[0], min(a[1], b[1]), max(a[1], b[1])
+        elif a[1] == b[1]:
+            axis, c, lo, hi = "y", a[1], min(a[0], b[0]), max(a[0], b[0])
+        else:
+            return
+        for u1, u2, whole in keys.get((axis, c), ()):
+            if not (u1 <= lo and hi <= u2):
+                continue
+            for k, (p, q) in (("sidefront", (a, b)), ("sideback", (b, a))):
+                if k not in ld:
+                    continue
+                sd = sides[ld[k]]
+                o = min(whole, key=lambda e: (e[0] - p[0]) * (q[0] - p[0]) + (e[1] - p[1]) * (q[1] - p[1]))
+                want = abs(p[0] - o[0]) + abs(p[1] - o[1])
+                assert abs(sd.get("offsetx_bottom", 0.0) - want) < 1e-6, \
+                    f"MAP30's bus: a piece {p}-{q} of the picture {sd.get('texturebottom')} on {whole} starts it at " \
+                    f"{sd.get('offsetx_bottom', 0.0)}, its place is {want}"
+                BUS_PIECES[sd.get("texturebottom")] = BUS_PIECES.get(sd.get("texturebottom"), 0) + 1
+            return
+    m.line_hook = hook
+
+
+BUS_PIECES = {}
+bus_pieces_rule()
+
 HOUSE_COUNT = {}
+DEPOT_LAID = {}
 for _cp in t.copies:
     _raised = raise_square_sky(_cp)
     _feet, _fronts = houses(_cp)
+    DEPOT_LAID[TN[_cp.when]] = depot(_cp, _fronts)
     HOUSE_COUNT[TN[_cp.when]] = _raised + sky_rule(_cp)
     # frame a's mouth is used from its front (the square's side) only, and a line's front faces the sector declared
     # first: the foot before the pier is a piece put at the end, after the frame's recess, so name the recess its back

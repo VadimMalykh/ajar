@@ -1469,6 +1469,8 @@ def make_all():
                            + "cameratexture AJPASSC 256 160\n").encode()   # what the pass's double sees (pass.zs)
     import gfx_square                                            # MAP10's square, stops and depot
     gfx_square.make(out)
+    import gfx_depot                                             # the bus depot's street range (MAP30's lane)
+    gfx_depot.make(out)
     import gfx_time                                              # the time door (ajartime)
     gfx_time.make(out)
     gfx_time.fight_anew(out)                                     # the plate that begins a fight anew (anew.zs)
