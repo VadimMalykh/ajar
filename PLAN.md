@@ -59935,3 +59935,121 @@ passage from the landing). Each passed on one package of the last commit: MAP30 
 mapcheck); the gallery's wall over the breach pegged from the top (bandcheck: its bands stepped by 64 there, in LOOP too).
 mapcheck MAP30: one problem, the watched cell's darkness (a "pit" no one enters, LOOP's too); thingcheck 0; bandcheck: the
 end's frame and far-side lintels as LOOP's and the capsule door's step of 8 (LOOP's).
+
+## MAP30: the old hall AFTER, a ruin of Doom's with MAP01's hall left in it; the way out of the pit (built 2026-12-12, task `map30-oldhall`)
+
+A worker on Opus for Claude on Fable. Run headless only (docker, software GL): **not played by Vadim**.
+
+**His notes** (his first play of MAP30, 2026-12-12): "on the final room, if I jump into the pit, there's no way up,
+right?" and "Also final room should be barely recognizable on the first look (much older or partly destroyed as we
+discussed). Now it's just exactly as it was in map01". Earlier: "much older version of the room from map01 ...
+obviously older, partly ruined maybe, but still recognizable"; "it could be AFTER, and it can have doom look (full, or
+partly, so I still somehow could recognize the place)".
+
+**The principle.** At the first look from the breach the room is a ruin of Doom's; at the second it is MAP01's hall.
+Doom has it from the east; MAP01's hall survives in the west, by RED, forty years old.
+
+**What is built** (`tools/ajarend.py` `ruin()`, called at the end of `old_hall()`; LOOP and MAP30 both; pictures
+`tools/gfx_oldhall.py`, registered last in `gfx.make_all`):
+
+- **MAP01's hall, aged.** `borrowed()` builds MAP01's place as before; `ruin()` then takes out its 22 floor pieces
+  (hall 9, pit, ledge 3, gallery 9) and lays the floor again in pieces. Walls by place (a line hook in MAP01's own
+  coordinates): the west wall, the south wall to x 512 and the gallery's face to x 416 wear AJ30HW (MAP01's hall wall
+  forty years on, 512 wide: dulled, dusty, damp streaks with tide lines, soot, the dado chipped, plaster fallen in
+  ragged patches down to the brick, cracks); the gallery's walls to x 576 AJ30HS, its face AJ30HF; the pictures
+  aged in their frames (AJ30HP3, HP5 in the hall, AJ30HT4, HT3 on the gallery: dull gilt, askew, the glass cracked).
+  Then an irregular break into Doom's stone (composites over STONE2: AJ30HX on the south wall at x 512..576, AJ30HY on
+  the gallery's north wall at 576..640, AJ30HZ on the face at 416..480), and STONE2 (the IWAD's, by name) east of it:
+  the south wall's east part, the ledge, the gallery's east end, the pit above the hall's floor (AJ30HE: STONE2 over
+  the pit's cellar stone, which stays below, darker). Floors: aged flags (AJ30HG); MAP01's runner kept, aged, only
+  from RED's far side to a torn end at x 380..400 and before frame 113 to y 92..110 (AJ30HR, AJ30HQ), its strip
+  lights dead (AJ30HL); Doom's FLAT5_4 on the ledge, CEIL5_1 where Doom's roof stands. The west niche dark (120), its
+  candelabrum gone; the east one walled up in STONE2. No warm tint.
+- **Light.** The hall 136, the gallery 144 (124 east of x 416), 148 and 164 nearer the hole, 190 under it; the pit's
+  terraces 168 down to 124 north of the hole, its floor 96; the heap 152.
+- **What fell.** The roof over the pit's south half, the hall's south-east corner and the ledge's south-west corner
+  is down: the sky (F_SKY1, 400) through a hole x about 622..1096, y 0..300, the roof's broken edge STONE4 round it.
+  Under it the south wall is broken off along a ragged top (27 strips 8 to 24 wide, tops 228 to 312). Its rubble is a
+  mound across the pit's south end: a crest +12 to +20 from the south wall to y about 140, a spill of +8 onto the hall
+  and onto the ledge, then nine terraces north down to the pit's floor at about y 470 (rises 16 to 24, treads 33 deep
+  and more, checked in the code; the whole pit's width, edges irregular; tops FLOOR6_2, faces SP_ROCK1). Three
+  blocks of fallen wall on it, terracotta over navy (AJ30HB): one 56 high against the south wall on the crest, one 40
+  high on T6 (68 from the west wall), one 48 high on T3. The gallery's east end is broken away from x 624 at the face
+  to the north wall's last 54 at x 720..768; below it a heap of three tiers, +16, +40, +64 (its top 48 wide and more):
+  from its top to the gallery is 96. Three low rubble pieces on the hall's floor (+8 to +14) against the walls, none
+  in a way from the gallery's edge to RED or out of GREEN.
+- **Things.** MAP01's two barrels, the ledge's candelabra and lamps, the niches' candelabra gone. TORCH_R, the blue
+  torches, the shotgun, shells and stim on the ledge, what lies in the pit and the gallery's box of shells and clips
+  stay.
+- **LOOP's sky** is SKY1 as MAP30's (the lab's street had none: a checkerboard). The IWAD names precached (LOOP:
+  STONE4, SP_ROCK1, FLOOR6_2, FLAT5_4, CEIL5_1; MAP30: SP_ROCK1, STONE4).
+
+**Not changed:** every id and frame; loop.zs, flood.zs (they find places by boxes and the BREACH line, not by the
+hall's sectors); the cells, the capsule, the night room, the vault; true_map01, MAP01, TITLE and FLOOD byte for byte
+(pkgdiff); `borrowed()` untouched.
+
+**A trap found on the way** (`ruin()`): taking sectors out of the list moved every later sector's index, and a line's
+`back=` names a sector by its index; and a two-sided line faces the sector declared first, which MAP01's hall no
+longer was. Frame 113's line faced the vault and GREEN's words did not come from the hall (LOOP mode 4). Mended:
+`back=` values moved down with the list, and `keep_fronts()` gives each line between the new pieces and the old
+recesses, niches and breach `back=` that sector. Every line with a special or an id in the old hall faces as on main.
+
+**Tests** (`src/zscript/looptest.zs`, new modes, the flood held where not said):
+
+- **12, the ruin walked** (13 checks): from the pit's floor up the mound onto the hall's floor; again onto the ledge;
+  from the hall across the crest (its top 20) to the ledge and back; on the heap's top, run at the gallery four ways
+  and from the floor below it: highest 64 each time, never on the gallery; dropped off the gallery at x 100, 350 and
+  580 and at a run to RED's far side and into the old cell: 2.03, 2.54 and 3.14 s, nothing stops him. The same mode
+  on main's package (its looptest swapped): the mound and heap checks fail (no way out of the pit; from the "heap"
+  place he is on the gallery) and the three drops take the same 2.03, 2.54 and 3.14 s.
+- **13, the flood in the ruin** (as 11, plus each monster followed): the hall at 15/30/45/60 s 6, 12, 16, 23 (alive 15, 27, 29, 30); earlier runs of 11 and 13 on the
+  ruin 6/9/13/19, 6/10/14/21, 7/10/15/18, 6/11/13/19; main's package once 7/14/15/23. None of the flood went down into
+  the pit, came up out of it or crossed the mound (Doom's monsters do not step off a drop over 24, and from the hall
+  to the ledge is no way to him on the gallery); none on the gallery on foot.
+- **14, views** (16 pictures): the first look from the breach's inner end (east, south-east, south down), the
+  gallery's middle toward RED, the hall's floor toward RED, toward frame 113, toward the mound and hole, the
+  north-east corner; the pit's floor south up the mound and north at frame 114; from the crest back west; from the
+  ledge west; from the gallery to the south-west; then the true MAP01 from three of the same places.
+
+**Checks on one package of the last commit:** the build prints "MAP30: solvable in 6 door actions, 1016 states, 0
+stuck". LOOP 1 walkDone 67 (main's package gives the same 67: the brief's 65 was an older count), 2 killedInCell 50,
+3 and 8 two each, 4 eleven, 7 eighteen, 6 the same view as MAP01 mode 9 (only the two walking zombies differ), 5 the
+pictures, 11 measured, 12 thirteen, 13 two, 14 the views; MAP30 1 (29), 2 (map30Done 30, walkDone 66), 3 (21); FLOOD
+1 and 2 (6 each); MAP01 1 (10 passed). mapcheck: MAP30 one problem (the watched cell's darkness, known), LOOP four,
+as main's (three things in the stand-in street's void and the watched cell); thingcheck 0 and 0. bandcheck: LOOP 2
+steps, MAP30 74, as main's; one lintel fewer each (the ledge's east wall is STONE2 on both sides of BLUE's far side
+now). pkgdiff against main's package: MAP30.wad, LOOP.wad, mapinfo.txt, textures.txt, zscript/looptest.zs and 18 new
+pictures (AJ30H*) differ; MAP01, TITLE, FLOOD and everything else identical. No check compares the old hall with
+MAP01's look as such: the nearest is LOOP 6 against MAP01 9 (the view from frame 101, into the true MAP01's hall),
+unchanged.
+
+**The flood, hall at 15/30/45/60 s** (old: 7, 8-11, 13-17, 20-24): mode 13 on the last package 6, 12, 16, 23; mode 11 6, 11, 13,
+19. Over six runs on the ruin the first count is 6 or 7 and the last 18 to 23, a little under the old range at 60 s in
+four of them; main's own run here gave 7, 14, 15, 23. The difference is in the vault: more of the flood die by
+infighting in some runs and are spawned again behind GREEN. Nothing of the ruin stands in the flood's way out of
+GREEN or RED (the rubble pieces are against the walls, the runner's pieces are flat).
+
+**Departures from the design, and why:**
+
+- The aged parts run a little further east than the sketch where a picture stands: the gallery's north wall aged to
+  x 576 (GALLERY_PICS 3 is at 512..576) with its break at 576..640; the south wall aged to 512, break 512..576 (the
+  east niche at 576..640 walled up in STONE2 east of the break); the face aged to 416, break 416..480.
+- The hole runs east onto the ledge to x 1096 (so the ledge's south-west corner is under the sky and the mound
+  reaches the ledge by a spill of 8).
+- The runner's light strips are kept as dead strips (AJ30HL) in the aged part: MAP01's lifted ceiling there stays.
+- The heap's top made 48 wide and the gallery's broken edge drawn so (mapcheck SLOT); block B2 moved 68 from the pit's
+  west wall (a 16-wide gap beside it was a SLOT).
+- LOOP got a sky (mapinfo), not asked: the lab's checkerboard would have shown through the hole.
+
+**What is weak:**
+
+- The north-east corner (the gallery's broken end and the heap) is dark and reads poorly from the hall's floor
+  (views/v08): the heap is small against the big STONE2 face.
+- The broken top of the south wall is a row of strips: from close under it, it can still read as stepped.
+- The hall's floor is dark from the gallery (136 under a dark ceiling); the aged west is quiet, perhaps too quiet,
+  beside Doom's brighter east.
+- The flood numbers are a few runs and vary with infighting (more deaths, more respawned in the vault).
+
+**His to judge:** whether the first look from the breach is "barely recognizable" enough and the second look still
+MAP01's hall; whether the hole and the mound read as the roof fallen in; the light; whether the pit's way out
+(the mound) is found; whether Doom's east should come further west.
