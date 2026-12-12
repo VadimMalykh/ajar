@@ -107,6 +107,10 @@ strip y -1792..-1776 built as R3's street strip (LANE_STRIP; town_regions()). A 
 Doom's look (TAKEN), its tenants, and Doom's wall: R1 the gateway's soffit down on its floor (tag R1_TAG), R2 and R3
 their strip's ceiling down on the street (R2_TAG, R3_TAG), its flat F_SKY1 while untaken and Doom's taken (the look
 swaps it), so that the strip's faces (Doom's stone, DOOM_WALL) are drawn while it is down.
+Told at the stop (told()): the town plan on the shelter's south wall east of the brass door (PLAN_AT, AJ30MD by day,
+AJ30MN by night: the streets, THE PALACE, MARKET HALL, YOU ARE HERE and the three lines' roundels 1, 2, 3 in the route
+board's lamp colours) and by the route board's lamps the names (NAMES_AT, AJ30N: 1 THE STOP, 2 THE PALACE, 3 THE
+MARKET).
 The player starts AFTER at the shelter's brass door facing the square, a shotgun and two boxes of shells by him.
 Ids: frames NOW 105..110 (THEN + 20, BEFORE + 40, AFTER + 60); far sides 202, 204, 206 (+ 20 a time); the bus's
 doorways 151..153 / 251..253; squeezes 500; the route board's lamps 600 + a frame's id (705..707 NOW, 725..727 THEN,
@@ -116,7 +120,8 @@ and RED's far side 201, its BLUE's and YELLOW's far sides 2696, 2698; the old ha
 263, 2692, 2694; the cells' frames 111, 112; 2682..2689 (the capsule's door, the night room's ends, the cell's south
 wall, the breach's line and sector, the slam spots' tid). MAP29's town: its ids 2960..2979 + 100 a time (the
 picture house's ports 2972..2974 and glare 2975 one-sided portals at each time). One editor number is new (20700,
-Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), tools/gfx_asyouwere.py.
+Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), the town plan (AJ30M*) and the
+board's names (AJ30N), tools/gfx_asyouwere.py.
 """
 import types
 
@@ -384,6 +389,20 @@ def square(cp):
     if w != AFTER:
         for p in ((1696, 528), (1696, 96)):
             cp.thing(*p, 2028)
+
+
+PLAN_AT = ((2528, SHELTER[1]), (2688, SHELTER[1]))     # the town plan: the shelter's south wall east of the brass door
+NAMES_AT = ((SHELTER[2], BOARD_AT + 48), (SHELTER[2], SHELTER[3]))   # the route board's names, by its lamps (north)
+assert PLAN_AT[0][0] == BRASS_AT[1] and BOARD_AT + 48 < SHELTER[3]
+
+
+def told(cp):
+    """At the stop, at every time: the town plan on the shelter's wall (tools/gfx_asyouwere.py AJ30M: by day new, by
+    night forty years old) and the route board's names (AJ30N: 1 THE STOP, 2 THE PALACE, 3 THE MARKET)."""
+    cp.cut(*PLAN_AT)
+    cp.line(*PLAN_AT, mid="AJ30MD" if cp.when in (THEN, BEFORE) else "AJ30MN")
+    cp.cut(*NAMES_AT)
+    cp.line(*NAMES_AT, mid="AJ30N")
 
 
 def bus(cp):
@@ -891,6 +910,7 @@ def town(cp):
 # =================================================================================================================
 for _cp in t.copies:
     square(_cp)
+    told(_cp)
     bus(_cp)
     street(_cp)
     town(_cp)
