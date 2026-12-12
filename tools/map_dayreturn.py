@@ -1060,7 +1060,8 @@ SQUARE_BOX = (-640, GATE_BACK, 640, 448)    # the square with its pockets, the s
 # lane's east end, the lane's north side between them
 HOUSES22 = [("south", (-504, GATE_Y, HS["WF"], -568), HOUSE_W),
             ("museum", (-640, GATE_Y, -440, -40), HOUSE_M),
-            ("north", (-640 + RING, 376, 640 - RING, 448), HOUSES_E),       # the depot's range: see LANE_NORTH below
+            ("north", (-640 + RING, 376, 640 - RING, 448), HOUSES_E),       # the depot's own range, by task map30-depot's
+            # rule when it is in main; till then a stand-in, the east house's front (PLAN.md, the task's section)
             ("west", (-640, -40, -600, 448), HOUSE_W),
             ("east", (HS["EF"] - RING, GATE_Y, 640, 448), HOUSES_E)]
 BUS_BOX = (-400, 0, 400, ajarmap.BUS_H)     # the bus's footprint (NOW's coordinates)

@@ -401,7 +401,13 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   asked, not built**: the same gate at MAP10's and MAP28's squares THEN and its walled relic in MAP29's NOW square.
   Not played by him.
 
-- **A: houses round MAP22's square THEN, as MAP29's** (his word again on MAP30, 2026-12-12, when offered a walked
+- ~~**A: houses round MAP22's square THEN, as MAP29's**~~ **Built 2026-12-13** (task `map22-square2`, his word that
+  day: "Map22 - no no, it's wrong. Houses should be visible above, same as in map29"): THEN the square's open ground
+  under the sky at 512, houses over its south, west and east sides and along the lane's two ends, the lane's north
+  side a stand-in front until the depot's own range comes (task `map30-depot`), the street open to the sky over the
+  gate, the bus a true block, the lane walked and fought in as before. See "MAP22: houses round the square THEN, the
+  bus a block; a stock in the back room", at the end. Not played by him. What follows is the history
+  (his word again on MAP30, 2026-12-12, when offered a walked
   lane for houses on one side only: "not sky over fence, definetely. It looks super ubly. Houses should be visible in
   full like in map29": the houses come before the lane; the true-block bus was thought through and does not work,
   "MAP30: houses round the square", "Note 2 stands") (Vadim, 2026-12-12, on MAP30's square: "no it's wrong (in
@@ -419,6 +425,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   needed. So MAP22's lane goes behind a
   fence as MAP29's, and what uses it is to be designed anew first: the depot's gate onto it and the turn's ambush in
   it need another place. Not designed.
+- **MAP22's lane's north side THEN: the depot's own range** (task `map30-depot` draws it for MAP30 and writes its
+  rule): until it is in main, MAP22's north side carries the east house's front (AJ9XS) as a stand-in over the
+  depot's porch and gate (task `map22-square2`).
+- **NOW's square keeps its low walls under the night sky**, as MAP10's, MAP28's night and MAP29's NOW: not asked.
 ### MAP23 "Sleeping Dogs"
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
@@ -61262,4 +61272,106 @@ both street ends, AFTER beside NOW and THEN; the boards were labA, labC, labB in
   helps more than the shape does.
 - The stone inside a wound stays the brightest part of a dark front. That helps it read from afar, though it is
   not darker toward the depth everywhere.
+- Not played by Vadim.
+
+## MAP22: houses round the square THEN, the bus a block; a stock in the back room (task `map22-square2`, 2026-12-13)
+
+A worker on Opus for Claude on Fable. Run headless only (docker, software GL): **not played by Vadim**.
+
+**His words** (his play of MAP22, 2026-12-13). On the square by day, its low walls under the sky and the High Street
+seen only through the gate: "Map22 - no no, it's wrong. Houses should be visible above, same as in map29" (and
+before, on MAP30's square, 2026-12-12: "no it's wrong (in map22 too). It should be done as in map29"; "not sky over
+fence, definetely. It looks super ubly. Houses should be visible in full like in map29"). And with a picture of a
+room after a fight, 27 health: something useful in that room.
+
+**Which room.** His picture is the museum's cellar THEN, after the turn: the HUD shows keys 1 and 4 (4 from the
+museum's mancubus THEN), the dead pinkies are the cellar's four demons THEN (`cellarT`), the ribbed blue-grey is
+the stair's wall (six.STAIR), the two boxes are the cellar's crates (six.CRATE). He stands at the foot of the
+cellar's stair, (-1528, -124) facing south-east: the bay he drops into is in the middle of the far wall, the small
+crate left of it in the north-east corner, the large crate to the right and nearer. Mode 15's view 26 is taken
+there {HISVIEW}. The cellar is MAP22's own (no other map's excerpt holds it: CLASSIC4's piece of
+MAP22 begins at x -1040).
+
+**What is built** (MAP22's coordinates, NOW's; THEN is + (0, 12288); `tools/map_dayreturn.py`, "HOUSES ROUND THE
+SQUARE THEN, THE BUS A BLOCK", ported from map_asyouwere.py's: MAP30's square is this square at + (2176, 704)):
+
+- **The square's ground under the sky at 512, THEN only** (`raise_square_sky`): in the square's box (x -640..640,
+  y -656..448: the square, its pockets, the strips round the bus, the lane, the street's mouth) the open ground
+  goes from 144 to 512 (72 sectors), and along each edge with no open ground at 512 beyond it a closing strip 8 deep
+  (RING) keeps its sky at 144 (58). Those strips are the houses' feet (68): no sky, a soffit at 144 (the kiosk's
+  canopy's, AJQSC), and every edge of a foot on open ground carries the house's front 144..512, top-pegged (71
+  fronts); the outer corners closed (`houses22`).
+- **The houses** (HOUSES22; the first box that holds a foot names it):
+  - south, x -504..-128, y -640..-568: the kiosk's side west of the street, MAP29's south houses (AJ29QW);
+  - the museum's house, x -640..-440, y -640..-40: MAP29's museum storeys (AJ29QM) over the museum and the west
+    pocket's south wall;
+  - west, x -640..-600, y -40..448: AJ29QW on north along the west pocket and the lane's west end;
+  - east, x 216..640, y -640..448: the street's east front (AJ9XS, MAP09's houses) over the gate's east pier, the
+    first-aid post, the shelter's arcade, the east pocket and the lane's east end;
+  - north, x -632..632, y 376..448: **a stand-in, the east house's front (AJ9XS)**, over the lane's fence, the depot's
+    porch (an arcade under the foot) and its bus gate. The lane's north side is the bus depot's own street range by
+    task `map30-depot`'s rule; that rule was not in its branch's PLAN.md when this task ended (its commits c807f41,
+    bfa712a were there, the section not), so it is not merged here. To do when it is in main: the north box's front
+    by `ajarmap.depot_front()` as MAP30's, the east and west houses meeting it.
+  The kiosk stands under a storey, the museum's porch is its entrance bay, the shelter and the depot's porch are
+  arcades. Nothing inside the depot's yard is changed: from inside it the yard's south wall stands to its own sky
+  (512) and nothing of the square or of a house shows over it (views 21, 22).
+- **The street open over the gate, THEN** (as MAP30's): the lintel and its soffit gone; between the gate's two
+  piers the passage x 48..176, y -656..-640 under the sky at 512; the piers x 32..48 and 176..224, floor 144
+  (AJTRIMF, the gate's stone AJ22GP on their faces and returns, pegged alike); west of them the forecourt's north part
+  x -128..32 under the sky, the fence's panels along y -640 from x -128 to 32 (two-sided, blocking); the iron gate
+  shut as before at y -656, its bars laid from the ground (160 high, MAP29's; until now scaled to the soffit); the
+  High Street's fronts (x -128 and x 224) come down to y -640, the houses' returns carrying them there ((-128,
+  -640..-632) AJ29QW; (216..224, -640) AJ9XS). The poster piece AJQFB on the fence at x -64..0 is NOW only (THEN
+  it was a plain panel, and it would have been a hole in the two-sided fence). NOW the walled gateway as it was.
+- **The bus a true block, THEN** (`ajarmap.bus(..., block=512)` for both halves, `bus_ends(block=True)`,
+  `bus_body(m, x, y, sky=512, tag=2280, control=(the map's west edge less 512, 12288), livery="E")` after every room
+  in its footprint x -400..400, y 0..144): 37 sectors; the body at 144 under 512; each room under 512 with a head (a
+  3D floor from its ceiling to 144); the stubs behind the doors' portals at 96. `look22.py`: a door's plate over it
+  is now its head's side (the room records `d_head`), so door 4's blank plate is renamed as before (AJEN4 to
+  AJJ1EN4); the route plates beside the doors are lower textures. ajarmap.py is not touched (`map30-depot` mends its
+  end pictures there).
+- **The lane as before**: walked and fought in, the depot's bus gate, the wicket, the turn's ambush, the first-aid
+  post, every thing and every line id; the feet are walked as the ground was. puzzle22's proof as main's.
+- **The stock in the cellar, THEN only, every skill** (CELLAR_STOCK, part "museum then"): a medikit (-1356, -324)
+  and a box of shells (-1356, -384) on the large crate (x -1440..-1344, y -400..-304), a box of bullets (-1216, -164)
+  on the small one (x -1248..-1184, y -176..-112); the crates are 48 high (top -80 over the cellar's -128), each
+  thing 12 in from the edge the cellar is walked from, so taken from the floor (itemcheck's reach). Nothing is in a
+  needed way (the crates are not on the way from the bay to the stair).
+
+**The sky rule** (`sky_rule22`, asserted at the build): in the square's box THEN every F_SKY1 sector has its sky at
+512, but in the bus's box, where a stub's ceiling is its floor + 96, the body's floor is 144 under 512 and a room is
+under 512 with a head's tag; every sector at 144 there is a house's foot (no sky), named by a house's box; every
+edge of a foot on open ground carries its house's front; each of the five houses has feet; no blocking line across
+the lane (y 192); the pockets (x -640..-400 and 400..640, y -48..192) whole at floor 0; the street's mouth (x
+-128..216, y -656..-608) open with no foot; the returns at (-128, -640..-632) and (216..224, -640) carry the fronts;
+the fence and the bars blocking mid textures. Every sky sector THEN keeps the day sky's tag (SKY_TAG 2200): 310 of
+310.
+
+**Tests** (a full build of {COMMIT}): {TESTS}
+
+**Ammunition against the monsters' health** (budget.py, the whole level): skill 3, 227 monsters, 35,070 health;
+ammunition 68,550 (x1.95) before, 70,450 (x2.01) now; health 990 before, 1,015 now. Skill 1: 62,590 (x3.27) before,
+64,490 (x3.37) now. The level's own check of each part (at least 1.6 times) passes.
+
+**Views** (MODE 15, `smoke_MAP22_15.cfg`, 27 views THEN and 4 NOW, each held 210 tics, three shots a view; then the
+stock is checked there THEN and not NOW, his health set to 27 and each thing taken from the floor beside its crate):
+his standpoint by the gate (as his picture, the street open over the piers), the square's middle facing its four
+sides, the lane's middle facing south over the bus and from both ends, each pocket both ways, doors 2, 4 and 5, 6, 7
+and 8 close, the gate close and from the west and its east pier, the lane's north side and the depot's porch, the
+depot's yard twice, the cellar four times (the last his standpoint), NOW four (as before). Looked at: no sky over a
+low wall, no house cut over the bus, no tower or column of sky over a door, nothing of NOW THEN, the plates as before.
+One defect seen and mended: the piers' returns to the passage hung from the passage's sky (dontpegbottom kept from
+NOW's soffit) and stepped their stone 64 against the faces (bandcheck's four new steps); now pegged as the faces.
+**AJEND14** retaken (`INSTALL=1 LIST=<AJEND14 alone> tools/end_shots.sh`): the square by day from (-64, 11696)
+facing north, the bus with the houses over its roof.
+
+**Departures.** The lane's north side is a stand-in (above). Mode 15's view 15 (doors 7 and 8) is taken from y 330
+(from 220 the bus's face filled the view).
+
+**Weak, left.**
+- The north side's stand-in front is the street's east house, not the depot's range he expects there.
+- The gate's piers are only 144 high, the fence's height, under the houses' fronts, as MAP30's.
+- From inside the depot's yard the south wall is the depot's own brick to the sky, while from the lane the same
+  line is a house's front: the two faces of one wall, as MAP30's before its depot range.
 - Not played by Vadim.
