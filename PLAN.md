@@ -60382,3 +60382,151 @@ cause (at 176 the tiles still went white) and stays as built.
 pick-ups in the new places at any time (stage 2); MAP29's day and night scripts not run (clock, signal, lamps); the
 film a blank screen; the cold store shut; the safe deposit's front keeping the town's picture when R3 is taken; the
 foyer rails brass in Doom's look; the route board's lamp discs reading unlit.
+
+## MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and titles (task `map30-finale`, 2026-12-12)
+
+A worker on Opus for Claude on Fable; not played by Vadim. His words, playing MAP30's end on 2026-12-12: "End is
+actually good (final room and way to time capsule). Can we change music on some ambient version when we step into
+time capsule? Also I often get trapped by time door, when I step into capsule slowly. Also on game over (when I exit
+into room again) can we start theme 45? Also can we at that point make some final splash (maybe showing some places
+from the game) and titles while theme 45 is playing?"
+
+**The trap, as proved.** LOOP MODE 15 (new) walks three doors by the engine's own movement (his speed set each tic,
+the move the engine's: portals, lines, sliding) at 1, 2 and 4 units a tic from 40 before the line to 40 past the far
+line, and once with a stop of a second at every 4 units from 24 before to 40 past, a step of 2 on, 4 back and 2 on at
+each stop. On main's code the time door (OLD_FRAME onto CAPSULE_DOOR) failed every time: at 1, 2 and 4 units a tic he
+stood stuck at the first tic past the line (his centre 1, 2, 4 past the capsule door's line, his box still over it),
+and the walk with stops stuck before the stop at 4 past, at 2 past; the capsule's door and the mouth passed (14 checks, 5 failed). The
+session's reading was half of it: `InCapsule` holds from the capsule door's own line and `Arrive` shut the time door
+that tic; but a variant with `Arrive` held back until he was clear and nothing else changed stuck the same way, with
+the time door still open: the capsule door's line, the line he comes out of, was a wall on his side all along (the
+time door was one-way, CAPSULE_DOOR had no portal back), and with his box over a blocking line he was held. At a
+walk the walk's own first steps carry him clear, so the scripted walk (MODE 1) never met it.
+
+**The mend** (loop.zs): while the time door is open the capsule's door is its other side (CAPSULE_DOOR onto OLD_FRAME,
+the time door's look, monsters barred on both lines), so he can stand over the line and turn back into the old cell;
+and he arrives (`Arrive`: the door shut behind him both ways, and all the rest of it as before) only once his whole
+box is clear of the door's line and its 16 deep recess on the capsule's side (`ClearInCapsule`: y >= gi - 240 + radius
++ 1, as `ShutSouth` waits for him to be clear of the mouth). Hung again in the frame before he arrives, RED shuts the
+capsule's side as well. The rescue (killed in the old cell) is unchanged: it sets him 40 north of the door's line,
+clear, and arrives at once. MODE 15 on the mend: 14 of 14. The capsule's door (out into the night room, `GoneOut` at
+48 past the night room's west end) and the mouth were already sound at every speed and stop; at the mouth a step back
+goes into the nook behind CELL_SOUTH's brick (the nook is there for his box to come out of) until he is 16 in, and
+not after: reported, as before.
+
+**Music.** When he arrives in the capsule the music changes to MAP01's own piece, `AJM_ENA1` (Paradox Engine,
+Borrowed Rooms: `AjarLoop.CAPSULE_MUSIC`), and plays on through the night room and the true cell; the level's
+`AJM_ENE4` until then. At THE END theme 45, `AJM_ENE2` (Paradox Engine, Twin Guitars, 76 bars at 138 a minute, 132.2
+s; for the end titles since 2026-11-28), at once, played once (not looped). The headless runs have no sound: the
+checks read what the script asked for (`AjarLoop.music`, `AjarFinale.music`), as MAP31's `theReelsMusic` does.
+
+**The closing sequence** (`src/zscript/finale.zs`, `AjarFinale`; the brief named the file end.zs, but that is the end
+room lab's file). `End()` holds everything as before and starts it; AjarLoop ticks it and draws it in its
+`RenderOverlay` over the frozen level. THE END in gold over the held hall for 4 s, the picture to black in 1 s; then
+20 pictures, full screen (covering the screen, centred; they are 16:10), each fading in over 1 s, held with a slow
+push-in (scale 1.00 to 1.06 over its time) and fading out into the next, 6 s apart; under each, low and quiet in grey,
+its level's name as mapinfo names the map. The last, the title's cell, from 119 s to the end of the music (13 s) with
+the game's title over it (the menu's logo AJLOGO, as large as the menu draws it, on the wall above the cell's red
+door), then to black over the last 2 s. The whole is the music's length, 4627 tics; then the level is left. Skipping: from the second picture
+on, USE or fire shows "press again to skip" for 2 s, and a second press within them ends it.
+
+The cards, over the pictures, one at a time, in the menu's lettering (AjarCell, ivory) with the names in the small
+font, low on the screen over a band of shade (so that they read over the light pictures too). Vadim's words (2026-12-12): "Thanks to the whold original Doom team (id Software) with their
+names / Thanks to gzdoom developers and community / Thanks to the whole Doom community for so many years of interest
+and pation / Idea and development - Claude and Vadim Malykh"; then "Also thanks to the creator of My House mode. Idea
+of teleport bus from sovied movie "Гостья из будущего" (Guest from the Future)", and "My House mode for inspiration";
+"You can improve wording if you feel so. It's just an idea what should be there". The wording, as the session put it
+(the three thanks read as one sentence):
+
+| card | words | pictures |
+|---|---|---|
+| title | AJAR | 1-2 |
+| 1 | With thanks to the original DOOM team / at id Software; names: John Carmack, John Romero, Dave Taylor, Adrian Carmack, Kevin Cloud, Sandy Petersen, American McGee, Jay Wilbur, Shawn Green, Robert Prince | 3-5 |
+| 2 | to the GZDoom developers and community, / who keep it running | 6-7 |
+| 3 | to Veddge, / whose MyHouse.wad / was the inspiration | 8-9 |
+| 4 | and to the whole Doom community, / for more than thirty years / of interest and passion | 10-11 |
+| 5 | The bus that is a door to anywhere; under it: after the Soviet film «Гостья из будущего» / (Guest from the Future, 1985) | 12-13 |
+| 6 | Idea and development; under it: Claude and Vadim Malykh | 15-16 |
+| last | THE END | 18-19 |
+
+The names: the id Software staff on Doom II's own credits screen (the IWAD's CREDIT lump, read as a picture: the
+programmers John Carmack, John Romero, Dave Taylor; artists Adrian Carmack, Kevin Cloud; designer Sandy Petersen;
+level design Sandy Petersen, John Romero, American McGee; biz Jay Wilbur; software support Shawn Green, American
+McGee; music and effects Robert Prince, as it writes Bobby Prince). The session's list also had Tom Hall and Donna
+Jackson: neither is on Doom II's screen nor on The Ultimate Doom's (DOOM.WAD's CREDIT, which adds Mike Abrash, Tim
+Willits and John Anderson for episode 4, Paul Radek's sound code and Gregor Punchatz's special thanks): left out until
+Vadim says. Veddge: as Wikipedia's MyHouse.wad page spells the author's handle (the wad on this PC names nobody).
+The table is at the top of finale.zs (CARD_HEAD, CARD_LEFT, CARD_RIGHT, CARD_FROM, CARD_LEN): words and names are
+changed there alone.
+
+**Where the game goes after it.** MAP30's `next` is `EndTitle`, the engine's end sequence that returns to the title:
+proved by MAP30 MODE 2 run on past its end: the sequence over, the level left (next `enDSeQ1d47`, the engine's own
+name for that end sequence), then `TITLEMAP - Ajar` loaded and on screen the title as at start, the cell, its door and
+the menu (New Game first), with the title's own music. No cast call, no text screen between. LOOP keeps `next = "LOOP"`.
+
+**The pictures** (`src/graphics/AJEND01..20.jpg`, 1024x640, JPEG quality 88, 2.2 MB in all), taken headless from the game by
+`tools/end_shots.sh`, whose list holds each one's map and camera (x, y, angle, pitch, z) and says what it shows: one
+run of the engine a map, no monsters (`-nomonsters`), no HUD (`togglehud`), no test, the view a camera
+(`AjarEndShot`, in finale.zs, named in gameinfo's AddEventHandlers: it does nothing unless the new CVar
+`ajar_endshot` names camera places). Shoot again when a map changes (`INSTALL=1 tools/end_shots.sh <scratch>`).
+The places, most from the maps' own view and tour modes:
+
+| | level | place | camera (x, y, angle, pitch) | from |
+|---|---|---|---|---|
+| 1 | MAP01 Borrowed Rooms | from the ledge back across the pit to the hall and the gallery | 1100, 320, 180, 5 | ajar.zs's MAP01 tour |
+| 2 | MAP02 No Vacancy | the hotel's lobby: the reception, the balcony | 256, 96, 90, -12 | the MAP02 tour |
+| 3 | MAP03 Stage Door | the theatre from the gods: the house and the stage | -420, 448, 0, 12 | the theatre tour |
+| 4 | MAP05 Lost Property | the concourse under its glass roof | 256, 400, 90, -10 | the MAP05 tour |
+| 5 | MAP06 After Hours | the great hall | 320, 420, 90, -8 | the MAP06 tour |
+| 6 | MAP08 Closing Time | the atrium, the lantern | 0, 40, 90, -15 | the MAP08 tour |
+| 7 | MAP31 This Is Where We Came In | the cinema's great hall from its floor | 5880, 150, 45, -6 | the MAP31 tour |
+| 8 | MAP11 By Appointment | the Institute's lobby: the desk, the corridor beyond | 512, 180, 90, 0 | map11.zs's lobby view, 120 on (past the start's shotgun and shells) |
+| 9 | MAP13 Sight Unseen | the range, from the button | -420, 1024, 0, 0 | map13test.zs |
+| 10 | MAP15 On Reflection | the hall, the mirror aslant | 120, 560, 315, 0 | map15.zs |
+| 11 | MAP17 Made to Order | the factory hall: the hopper, the belt, the board | 60, 60, 40, 0 | map17.zs MODE 6 |
+| 12 | MAP18 Time and Motion | the clock tower's west face | 3700, 2144, 0, -12 | map18.zs MODE 11 |
+| 13 | MAP20 High Water | the plunge hall from the gallery's corner, dry | 520, 470, 330, 18 | map20.zs |
+| 14 | MAP22 Day Return | the square by day, the new bus | -64, 11696, 90, -6 | map22.zs (its start, THEN) |
+| 15 | MAP23 Sleeping Dogs | the yard by day, the glass (THEN) | 320, -8160, 10, 0 | map23.zs MODE 4 |
+| 16 | MAP24 Left Hanging | yard A, wide (BEFORE) | 100, 16584, 60, 0 | map24.zs's tour |
+| 17 | MAP28 Return to Depot | the depot's yard, two buses, from YELLOW's far side (THEN) | 2176, 6410, 90, 0 | map28depottest.zs |
+| 18 | MAP29 Second Fix | the street at night, north to the square | 2224, -1000, 90, -4 | map29test.zs |
+| 19 | MAP30 As You Were | the square AFTER from its south-west corner, the bus | 1700, -8082, 38, 0 | map30test.zs SquareViews |
+| 20 | the title | the title's cell: the title map's own camera (look 1, "The Cell") | 44, -1372, 97, -2, eye 52 | tools/map_title.py |
+
+Candidates looked at on two contact sheets (56 shots): left out as dark, crowded or not the level at a glance
+MAP10's square at night (the same square as MAP22's; a shotgun and shells lying in the foreground), MAP21's machine
+(dark), MAP25's machine hall (dark), MAP26's hub and the Underhalls (Doom's dark rooms), MAP01's other two, MAP03 from
+the stalls, MAP05 from the gallery, MAP06 from the mezzanine (a rail across the view), MAP08 from the gap in the rail,
+MAP11's canteen from the gallery (a pistol's edge and a box in the foreground), MAP19's pass hall (a door's edge across
+it), MAP20's cooling hall from the walkway (dark), MAP23 NOW, MAP24's hall NOW, MAP28's yard at night from the gate (a
+bus far off, little else), MAP29 from the street's south end, MAP30 from the brass door and from the square's middle.
+
+**Tests.** LOOP MODE 15 (above). MODE 16, the closing sequence run short (a tenth of every time): the walk to the step
+as MODE 6 begins it, then theme 45 asked for, THE END then black, the pictures in order, the cards in order and one at
+a time, the title's cell last, as long as the music, the level left to LOOP. MODE 17 at full time: skipping (a press
+in the first picture does nothing; from the second a press asks, a second within its 2 s ends it, one after them asks
+again). MODE 18 at full time: frames of it on screen (tools/smoke_LOOP_18.cfg). In every test the sequence runs short
+but in 17 and 18 (`AjarLoop.finaleShort`). MODES 1 and 2 check MAP01's piece from the capsule, theme 45 at THE END and
+the level left after the sequence; MODE 1's walk through the time door now walks on until he has arrived. MAP30
+MODE 2's level-left check follows: after the sequence, next the title's end sequence.
+
+Counts, on the full build of the last code (4e7ae90; `./build.sh`, not quick), against main's package where main has
+the mode: LOOP MODE 1 walkDone 69 checks, 0 failed (main 67: the two new checks of music); MODE 2 killedInCellDone 51/0
+(main 50); MODE 3 outsideDone 2/0 (2); MODE 4 openingDone 11/0 (11); MODE 7 mouthDone 18/0 (18); MODE 8 outsideDone
+2/0 (2); MODE 12 ruinWalkDone 13/0 (13); MODE 15 slowDoorsDone 14/0 (main's loop code 14 with 5 failed: the time door
+at 1, 2 and 4 a tic and with stops, and the summary slowThroughEveryDoor); MODE 16 finaleDone 8/0; MODE 17 finaleDone 7/0; MAP30
+MODE 2 map30Done 30/0 (its LOOP walk 68/0); MAP31 MODE 3: 159 checks passed, none failed. tools/pkgdiff.py against
+main's package: 6275 of 6281 entries identical, every map wad among them; differ: cvarinfo.txt (the camera's CVar),
+mapinfo.txt (MAP30's next, AjarEndShot in AddEventHandlers), zscript.zs (finale.zs's include), zscript/loop.zs,
+zscript/looptest.zs, zscript/map30test.zs (its WorldUnloaded alone); new: zscript/finale.zs and graphics/AJEND01..20.jpg.
+
+**What is weak.** Not played: the sequence has been seen only in headless frames, the music only as asked for (no sound in the
+runs), so whether the cards fall well against the music is unheard. The cards' small lines are Doom's small font,
+plain beside the menu's lettering; the Cyrillic of the film's name is there (the small font has it) and reads, but
+small. The pictures are still shots of a moving game: no monsters (a level without them looks emptier than played),
+and some are a level's quiet place rather than its puzzle (MAP13's range, MAP20's hall dry). MAP10 has no picture (its
+square is MAP22's), nor MAP04, 07, 09, 12, 14, 16, 19, 21, 25, 26, 27, 32: one place a level was too many for 6 s each
+in 132 s. A map changed later keeps its old picture until `tools/end_shots.sh` is run again. The skip needs two
+presses within 2 s; a single press in the first picture does nothing, on purpose (a press held from the walk). The
+id names are Doom II's screen's: Tom Hall and Donna Jackson left out, for Vadim to say.
