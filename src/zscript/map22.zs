@@ -1602,6 +1602,9 @@ class DayReturnTest : EventHandler
 		V14(mo, true, "the gate's east pier and the east house's corner", 120, -560, 300);
 		V14(mo, true, "the lane's north side, the depot's range: facing north", -100, 300, 90, -10);
 		V14(mo, true, "the depot's porch and wicket, its gate's leaf", 280, 330, 60, -6);
+		V14(mo, true, "the bus's west end square-on from the west pocket's far side", -628, 72, 0);
+		V14(mo, true, "the bus's east end square-on from the east pocket's far side", 628, 72, 180);
+		V14(mo, true, "the depot's range from the square's south side over the bus", -100, -560, 90, -8);
 		V14(mo, true, "inside the depot's yard, toward the square over its south wall", 0, 760, 270, -12);
 		V14(mo, true, "the depot's yard from its north end, its south wall's top against the sky", 0, 900, 270, -25);
 		V14(mo, true, "the museum's cellar from the bay he drops into: the crates, their stock", -1230, -400, 180);
