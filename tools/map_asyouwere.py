@@ -14,18 +14,20 @@ The ground, in NOW's coordinates:
   the square R0   x 1664..2400, y 64..656, laid under a sky at the bus's height (144, as MAP22's square) and raised
                   by HOUSES below. Its walls are the fence's panels, 144 high. In its south side west of the gate
                   a stone pier (x 1904..2000, 16 into the square) with frame a (105) in it, its mouth y 80 facing north,
-                  nothing but the stub behind it. The gateway (MAP22's): piers x 2208..2224 and 2352..2368, the passage
-                  x 2224..2352, y 48..64 under a soffit at 128, the lintel to 144 on both sides. Open at every time.
+                  nothing but the stub behind it. Between the street's two fronts (x 2048..2400) the square's south
+                  side is the street's open mouth (task map30-square2, 2026-12-12, as MAP29's: gate()): the forecourt
+                  runs on to y 64 under the street's sky, and across it at y 64 MAP29's fence (the time's panels, a
+                  blocking middle texture 144 high) from each corner to the gateway (MAP22's place): two stone piers
+                  x 2208..2224 and 2352..2368, y 48..64, bodies 144 high under the open sky, the passage x 2224..2352
+                  between them open to the sky. Open at every time.
                   Houses round the square's south, east and west sides (task map30-square, 2026-12-12: MAP29's THE
                   SKY OVER THE SQUARE, HOUSES; see HOUSES below): the open ground under the street's sky (512), every
                   wall still 144 high under a closing strip 8 deep; on the three sides the strips are the houses' feet
-                  (a soffit at 144) carrying their fronts to 512: west of the gateway and on the west side MAP29's
-                  south houses (AJ29QW), east of it and on the east side the street's east front (AJ9XS), the
-                  shelter an arcade under the east house, a bay over frame a's pier, the gateway a way through under
-                  the houses. On the forecourt's side the houses' face to the street (AJ8XS west of the gateway's
-                  middle, AJ9XS east), 512 high, the forecourt's north side; over the gateway a foot 4 deep under a
-                  soffit at 144 (y 44..48) carries it, the piers' faces 4 behind. NOW a fence panel lies torn down in
-                  the forecourt beside the gateway (FALLEN_PANEL, 4 high).
+                  (a soffit at 144) carrying their fronts to 512: west of the street and on the west side MAP29's
+                  south houses (AJ29QW), on the east side the street's east front (AJ9XS), the shelter an arcade
+                  under the east house, a bay over frame a's pier. Each house ends at the street's front with MAP29's
+                  8-wide return carrying its front (x 2048, y 64..72; y 64, x 2392..2400). NOW a fence panel lies
+                  torn down in the forecourt beside the gateway (FALLEN_PANEL, 4 high).
                   The shelter x 2400..2688, y 496..656 (a roof at 128 over all of it), its brass door a shut face
                   (MAP28's AJ28DBD, LINE 6 over it) on its south wall x 2464..2528, the route board (three lamps: the
                   lines of a, b and c at that time, AjarHandler.BoardTick) on its east wall; the stop's post (2384,
@@ -51,7 +53,7 @@ The ground, in NOW's coordinates:
                   has only its doors (AFTER 1, NOW 1 and 2, THEN 2 and 3, BEFORE 3); the other slots are its panels.
                   NOW and AFTER the old bus's pictures (livery B), THEN and BEFORE bus 10's (E). Over each door a
                   plate saying where it goes (PLATE; tools/gfx_asyouwere.py): THE SAME STOP / FORTY YEARS ON, ...
-  the forecourt   x 2048..2400, y -256..44, slabs, under the sky at 512 (as the whole street).
+  the forecourt   x 2048..2400, y -256..64, slabs, under the sky at 512 (as the whole street), to the fence.
   the High Street x 2048..2400, y -2944..-256 (and on south, MAP29's: below): the carriageway x 2128..2320 at 0, the
                   pavements at 8 (kerbs). Three stretches AFTER: R1 y -1120..-256 with the forecourt; R2 y -1776..-1136
                   and its wall strip y -1136..-1120; R3 y -2944..-1792 and its strip y -1792..-1776 (each strip across
@@ -108,7 +110,7 @@ The ground, in NOW's coordinates:
                   stub ends at x 2496, behind the front), y -2880; GREEN an old door in its frame 113, open onto the
                   vault (x 4560..4880); the old cell (frame 111, RED hung in it), the watched cell and the capsule, the
                   night room at LOOP's places (OLD, WATCH, NIGHT: east of x 6000, clear of limbo and the vault); three
-                  spots where walls are heard to fall (SLAMS: the gateway's soffit, R2's strip, R3's strip). NOW: the
+                  spots where walls are heard to fall (SLAMS: the gateway's passage, R2's strip, R3's strip). NOW: the
                   true MAP01 at MAP01's own place (x 0..1300, west of the town), its YELLOW left out (ajarend.true_map01),
                   its BLUE and GREEN leaning as MAP01 has them; they are made after the town's doors, so that a lookup
                   by colour (AjarHandler.DoorOf: the thinkers in the order the things were spawned) finds the town's.
@@ -123,7 +125,8 @@ The leak AFTER (leak.zs; regions in the copy AFTER): R1, R2, R3 are regions 1, 2
 Frame a's recess AFTER is of R1; b's and c's, deep in the south ground, of R3, with the look of the room they stand
 in. R2 is also the arcade, the dock's gate and L1 north of y -1776; R3 all the rest south: Doom's wall across L1 is a
 strip y -1792..-1776 built as R3's street strip (LANE_STRIP; town_regions()). A stretch taken:
-Doom's look (TAKEN), its tenants, and Doom's wall: R1 the gateway's soffit down on its floor (tag R1_TAG), R2 and R3
+Doom's look (TAKEN), its tenants, and Doom's wall: R1 Doom's stone up in the gateway's passage to the piers' top
+(its floor, tag R1_TAG, held while anybody stands in it), R2 and R3
 their strip's ceiling down on the street (R2_TAG, R3_TAG), its flat F_SKY1 while untaken and Doom's taken (the look
 swaps it), so that the strip's faces (Doom's stone, DOOM_WALL) are drawn while it is down.
 Told at the stop (told()): the town plan on the shelter's south wall east of the brass door (PLAN_AT, AJ30MD by day,
@@ -249,8 +252,8 @@ PIER = (1904, 2000)                     # the stone pier of frame a, 16 into the
 FRAME_A_AT = ((1920, 80), (1984, 80))   # frame a's mouth (out (0, -1))
 GATE = (2224, 2352)                     # the gateway's passage, y 48..64
 GATE_PIERS = ((2208, 2224), (2352, 2368))
-GATE_Y, GATE_BACK, LINTEL_Y = 64, 48, 44
-GATE_TOP = 128
+GATE_Y, GATE_BACK = 64, 48              # the fence's line, the piers' backs (the forecourt's side)
+PIER_TOP = SKY_LOW                      # the piers: stone bodies the fence's height, under the open sky
 FALLEN_PANEL = (2120, 0, 2216, 24)      # NOW: the fence panel torn down, in the forecourt beside the gate
 SHELTER = (2400, 496, 2688, 656)
 SHELTER_TOP = 128
@@ -258,7 +261,6 @@ BRASS_AT = (2464, 2528)                 # the brass door on the shelter's south 
 BOARD_AT = 560                          # the route board's lamps on the shelter's east wall, y 560..608
 STOP_POST = (2384, 472)
 BUS_X, BUS_Y = 1776, 704                # the bus's south face: its west end
-GATE_MID = 2288                         # the gateway's middle: the two houses meet over it
 # the pockets past the bus's ends and the lane behind it, at every time, as MAP29's square by day has them
 # (map_secondfix: POCKET, POCKET_OUT, LANE_FENCE; MAP22's x -640..640 is x 1536..2816 here, its y 192 is y 896). The
 # bus is a solid block 144 high: over it the engine draws sky as far up as the sky goes, so a house's top seen over
@@ -285,7 +287,7 @@ PLATE = {(1, NOW): 1, (1, AFTER): 2, (2, NOW): 2, (2, THEN): 1, (3, THEN): 3, (3
 WF, EF = 2048, 2400                     # the west and east fronts
 CW = (2128, 2320)                       # the carriageway
 PAVE = 8
-FORE = (2048, -256, 2400, LINTEL_Y)     # the forecourt
+FORE = (2048, -256, 2400, GATE_BACK)    # the forecourt (and on to the fence: gate())
 STREET_N, STREET_S = -256, -2944
 STRETCH = {1: (-1120, -256), 2: (-1776, -1136), 3: (-2944, -1792)}     # each stretch's street, y
 WALL = {2: (-1136, -1120), 3: (-1792, -1776)}                          # the strips across the street, y
@@ -334,7 +336,7 @@ END_FLOOR = 160
 PASSAGE_X, PASSAGE_H, PASSAGE_LIGHT = 2544, 96, 112     # the passage x 2480..2544 (to the breach's squeeze), its look
 OLD_HALL = (2560, -2880)                # AFTER: MAP01's (0, 0) of the old hall (NOW's coordinates)
 OLD, WATCH, NIGHT_AT = (6000, -8000), (8000, -8000), (10000, -10400)     # AFTER (the map's coordinates): LOOP's places
-SLAMS = ((2288, 56), (2224, -1128), (2224, -1784))      # AFTER: the gateway's soffit, R2's strip, R3's strip
+SLAMS = ((2288, 56), (2224, -1128), (2224, -1784))      # AFTER: the gateway's passage, R2's strip, R3's strip
 LIMBO = (5000, -1000, 5512, -488)       # AFTER
 START = (2496, 536, 180)                # AFTER, at the shelter's brass door, facing the square
 NOW_SKY_TAG, DAY_SKY_TAG = 3050, 3051
@@ -382,8 +384,7 @@ def square(cp):
     cp.room((x1, 80, SQ_SPLIT, y2), **ground)
     cp.room((SQ_SPLIT, 80, x2, y2), **ground)
     cp.room((x1, y1, PIER[0], 80), **ground)
-    cp.room((PIER[1], y1, GATE_MID, 80), **ground)      # (in two at the gateway's middle: the two houses' fronts)
-    cp.room((GATE_MID, y1, x2, 80), **ground)
+    cp.room((PIER[1], y1, x2, 80), **ground)
     if L["sky"]:                        # the sky transfer: on the line between the two halves (never drawn)
         cp.cut((SQ_SPLIT, 300), (SQ_SPLIT, 364))
         cp.line((SQ_SPLIT, 300), (SQ_SPLIT, 364), special=190, args=(NOW_SKY_TAG if w == NOW else DAY_SKY_TAG, 255),
@@ -394,35 +395,7 @@ def square(cp):
     for a, b in (((PIER[0], y1), (PIER[0], 80)), ((PIER[0], 80), ma), (mb, (PIER[1], 80)), ((PIER[1], 80), (PIER[1], y1))):
         cp.line(a, b, mid=stone)
     over(cp, ma, mb, stone)
-    # the gateway, a way through under the houses (Vadim's play, 2026-12-12: over the fence either side of it the
-    # street's fronts stood as two slabs, "city looks completely wrong"; MAP29's mend: houses()): on the square's
-    # side its piers, passage and lintel as they were, the house's foot laid over them by houses(); on the
-    # forecourt's side the house's face to the street, 512 high, the forecourt's north side from front to front (a
-    # corner with each front), and over the gateway a foot 4 deep under a soffit at 144 that carries that face: the
-    # piers' faces 4 behind it, the lintel over the passage
-    passage = dict(floor=0, ceil=GATE_TOP, light=L["light"] - 8, wall=stone, ftex="AJTRIMF", ctex="AJTRIMF")
-    foot = dict(floor=0, ceil=SKY_LOW, ctex=L["soffit"], light=L["street"] - 8, wall=stone, ftex=L["slabs"])
-    if w == AFTER:                      # R1's wall: the soffit down on the floor while R1 is taken
-        passage.update(id=R1_TAG, raw=dict(stretch(R1), **heights(ceils=(GATE_TOP, 0), hold=True)))
-        foot.update(raw=stretch(R1))
-    cp.room((GATE[0], GATE_BACK, GATE[1], GATE_Y), **passage)
-    g1, g2 = GATE_PIERS[0][0], GATE_PIERS[1][1]
-    cp.room((g1, LINTEL_Y, g2, GATE_BACK), **foot)
-    for a, b, tex in (((WF, LINTEL_Y), (g1, LINTEL_Y), HOUSES_W), ((g2, LINTEL_Y), (EF, LINTEL_Y), HOUSES_E)):
-        cp.cut(a, b)
-        cp.line(a, b, mid=tex)              # the houses' face to the forecourt, either side of the gateway
-    cp.cut((GATE_MID, LINTEL_Y))
-    for a, b, tex in (((g1, LINTEL_Y), (GATE_MID, LINTEL_Y), HOUSES_W), ((GATE_MID, LINTEL_Y), (g2, LINTEL_Y), HOUSES_E)):
-        cp.line(a, b, upper=tex, dontpegtop=True)    # ... and over the gateway, on its foot
-    # (the passage's sides 128 high, the piers' faces 144: both laid from the floor, so that their courses meet)
-    for x in GATE:                          # the passage's sides: the piers
-        cp.line((x, GATE_BACK), (x, GATE_Y), mid=stone, dontpegbottom=True)
-    for y in (GATE_Y, GATE_BACK):           # the piers' faces, on the square's side and (4 back) the forecourt's
-        cp.cut(*[(x, y) for p in GATE_PIERS for x in p])
-        for a, b in GATE_PIERS:
-            cp.line((a, y), (b, y), mid=stone, dontpegbottom=True)
-    for y in (GATE_Y, GATE_BACK):           # the lintel, 128..144, on the square's side and the forecourt's
-        cp.line((GATE[0], y), (GATE[1], y), upper=stone, dontpegtop=True)
+    gate(cp)
     # the shelter: a roof at 128, the brass door shut, the route board
     sh = dict(floor=0, ceil=SHELTER_TOP, ftex=L["slabs"], ctex=L["soffit"], wall=L["shelter"], light=L["light"] + 6)
     cp.room(SHELTER, **sh)
@@ -437,6 +410,44 @@ def square(cp):
         for p in ((1696, 528), (1696, 96)):
             cp.thing(*p, 2028)
     lane(cp, ground)
+
+
+def gate(cp):
+    """The square's south side between the street's two fronts (task map30-square2, 2026-12-12; Vadim at the gateway:
+    "Shouldn't it be street here (even if gate is closed)?", "it shouldn't be house above the street. It's properly
+    done in map29"): no house over it. The forecourt and the High Street stand open to the sky (512) up to the square,
+    as MAP29's square has it (map_secondfix.street, THE SKY OVER THE SQUARE): the forecourt runs on to the fence's line
+    (y 64) and across it at y 64 stands MAP29's fence, the time's panels as a two-sided blocking middle texture laid
+    from the ground, from each corner to the gateway. The houses over the square end at the street's fronts, each
+    with MAP29's 8-wide return carrying its front (houses(): the south-west house's foot ends at x 2048, the east
+    house's begins at x 2392), so that the street's flank, the return and the house over the square are one corner.
+    The gateway keeps its place: two stone piers, each a body with a top (a sector with its floor at the fence's
+    height, the stone its sides, under the sky at 512: never a void, never a ceiling under the open sky, which would
+    both stand as a tower to the sky), the passage between them open to the sky, no lintel. AFTER while R1 is taken
+    Doom's stone stands in the passage to the piers' height: its floor up (R1_TAG), its sides Doom's stone, its top
+    Doom's; it waits while anybody stands in it (user_hold: then.zs, a held floor does not come up under him)."""
+    L, w = LOOKS[cp.when], cp.when
+    after = w == AFTER
+    r1 = dict(raw=stretch(R1)) if after else {}
+    stone = L["stone"]
+    sky = dict(ceil=SKY_TOP, ctex="F_SKY1", light=L["street"])
+    (p1, p2), (q1, q2) = GATE_PIERS
+    fore = dict(sky, floor=0, ftex=L["slabs"], **r1)
+    cp.room((WF, GATE_BACK, p1, GATE_Y), wall=HOUSES_W, **fore)
+    cp.room((q2, GATE_BACK, EF, GATE_Y), wall=HOUSES_E, **fore)
+    pier = dict(sky, floor=PIER_TOP, ftex="AJTRIMF", wall=stone, side=stone, **r1)
+    cp.room((p1, GATE_BACK, p2, GATE_Y), **pier)
+    cp.room((q1, GATE_BACK, q2, GATE_Y), **pier)
+    passage = dict(fore)
+    if after:                               # R1's wall: Doom's stone up in the passage while R1 is taken
+        passage.update(id=R1_TAG, wall=DOOM_WALL, side=DOOM_WALL,
+                       raw=dict(stretch(R1), **heights(floors=(0, PIER_TOP), hold=True, raised=DOOM_TOP)))
+    cp.room((GATE[0], GATE_BACK, GATE[1], GATE_Y), **passage)
+    # MAP29's fence: from each corner to the gateway's pier
+    fence = dict(mid=L["fence"], midboth=True, blocking=True, dontpegbottom=True, exact=True)
+    for a, b in (((WF, GATE_Y), (p1, GATE_Y)), ((q2, GATE_Y), (EF, GATE_Y))):
+        cp.cut(a, b)
+        cp.line(a, b, **fence)
 
 
 def pools(spots, base, box):
@@ -588,8 +599,8 @@ def street(cp):
         cp.room((SD_FRONT, LANDING[0], PASSAGE_X, LANDING[1]), floor=END_FLOOR, ceil=END_FLOOR + PASSAGE_H,
                 light=PASSAGE_LIGHT, wall=E.STONE, side=E.STONE, ftex=E.STONE_F, ctex=E.STONE_F)
     # the fronts
-    cp.line((WF, FORE[1]), (WF, FORE[3]), mid=HOUSES_W)
-    cp.line((EF, FORE[1]), (EF, FORE[3]), mid=HOUSES_E)
+    cp.line((WF, FORE[1]), (WF, GATE_Y), mid=HOUSES_W)     # (to the fence: gate())
+    cp.line((EF, FORE[1]), (EF, GATE_Y), mid=HOUSES_E)
     west_front(cp)
     east_front(cp)
     cp.cut((EF, STREET_S), (SD_FRONT, STREET_S))     # the corner house's north return (the street runs on south: town())
@@ -1101,15 +1112,16 @@ for _p in SLAMS:
 RING = 8
 HOUSE_W = "AJ29QW"                      # MAP29's south houses (gfx_secondfix: the storeys of MAP08's houses, 368 high)
 m.align |= {HOUSE_W}
-SQUARE_BOX = (1536, GATE_Y, 2816, LANE[3])  # the square with its pockets, its strips and the lane (NOW's)
+SQUARE_BOX = (1536, GATE_BACK, 2816, LANE[3])   # the square with its pockets, its strips and the lane, and the
+                                                # street's mouth before the fence (the returns over its ends) (NOW's)
 # the houses: their name, the box in which every closing strip is a house's foot, the front over it. West of the
 # gateway and on the west side one house of MAP29's south front (AJ29QW: no shops over a square), east of it and on
 # the east side the street's east front (AJ9XS): two buildings round the square's two southern corners, the gateway
 # between them
 HOUSES = [("west", (1536, GATE_Y, 1672, 664), HOUSE_W),
-          ("south-west", (1672, GATE_Y, GATE_MID, 96), HOUSE_W),
-          ("south-east", (GATE_MID, GATE_Y, EF, 96), HOUSES_E),
-          ("east", (EF - RING, GATE_Y, POCKETS[1][2], 664), HOUSES_E)]   # with the shelter (an arcade under it)
+          ("south-west", (1672, GATE_Y, WF, 96), HOUSE_W),                # to the street's west front: its return at x 2048
+          ("east", (EF - RING, GATE_Y, POCKETS[1][2], 664), HOUSES_E)]   # with the shelter (an arcade under it); its
+                                                                          # return at y 64 over the fence's east end
 SKY_STRIPS = {"the bus's faces and ends": (BUS_X - RING, BUS_Y - RING, BUS_X + 800 + RING, BUS_Y + 144 + RING),
               "the west pocket's outer wall": (POCKETS[0][0], 664, POCKETS[0][0] + RING, LANE[1]),
               "the west pocket's outer part (its west and north walls)": (POCKET_OUT[0], 664) + POCKET_OUT[2:],
@@ -1307,8 +1319,9 @@ def sky_rule(cp):
     SKY_TOP but the sky strips (SKY_LOW, at most RING across), and those only in SKY_STRIPS' boxes; on the south, east
     and west sides every closing strip a house's foot (SKY_LOW under the soffit, at most RING across), every edge of a
     foot on open ground at SKY_TOP with its house's front, top-pegged; each house there; the lane fenced off; the
-    pockets no wider than POCKETS (but the west one's outer part); the forecourt's north side the houses' face, no sky
-    under 512 along it. Returns the sky strips, the feet and the fronts."""
+    pockets no wider than POCKETS (but the west one's outer part); between the street's fronts no house over the
+    street's mouth, the returns carrying their fronts, the fence from each corner to the gateway. Returns the sky
+    strips, the feet and the fronts."""
     L = LOOKS[cp.when]
     rects = square_rects(cp)
     strips = {k: at(b, cp) for k, b in SKY_STRIPS.items()}
@@ -1345,13 +1358,23 @@ def sky_rule(cp):
     wide = [r for r in rects.values() if r[1] < LANE[1] + cp.dy and (r[0] < POCKETS[0][0] or r[2] > POCKETS[1][2])
             and not inside(r, at(POCKET_OUT, cp))]
     assert not wide, f"MAP30's sky rule: a pocket wider than POCKETS: {wide[:3]}"
-    # the forecourt's north side: the houses' face; along it no sky under the street's
-    y = LINTEL_Y + cp.dy
+    # the street open over the gate (task map30-square2): between the street's fronts the square's south side is no
+    # house: no foot, no soffit, no low sky from the forecourt's north part to the houses' depth over the square, but
+    # the east house's foot along x 2392..2400; the returns at x 2048 and on y 64 at x 2392..2400 carry their fronts;
+    # the fence from each corner to the gateway's piers
+    box = at((WF, GATE_BACK, EF - RING, 96), cp)
     for i, p in enumerate(m.polys):
         b = bbox(p)
-        if b[1] == y and WF <= b[0] and b[2] <= EF and b[3] <= GATE_Y + cp.dy:
+        if inside(b, box):
             s = m.sectors[i]
-            assert s["ctex"] != "F_SKY1" or s["ceil"] == SKY_TOP, f"MAP30's sky rule: a low sky on the forecourt's north side {b}"
+            assert open_top(i) and not s.get("d_house"), \
+                f"MAP30's sky rule: over the street's mouth a house's foot, a soffit or a low sky {b} {s['ceil']} {s['ctex']}"
+    for (a, b), tex in ((((WF, GATE_Y), (WF, GATE_Y + RING)), HOUSE_W), (((EF - RING, GATE_Y), (EF, GATE_Y)), HOUSES_E)):
+        p = props_at(cp.P(a), cp.P(b))
+        assert p.get("upper") == tex and p.get("dontpegtop"), f"MAP30's sky rule: no return at {a}-{b} ({p})"
+    for a, b in (((WF, GATE_Y), (GATE_PIERS[0][0], GATE_Y)), ((GATE_PIERS[1][1], GATE_Y), (EF, GATE_Y))):
+        p = m.lineprops.get(frozenset((cp.P(a), cp.P(b))), {})
+        assert p.get("mid") == L["fence"] and p.get("blocking"), f"MAP30's sky rule: no fence at {a}-{b}"
     return lows, len(feet), n
 
 

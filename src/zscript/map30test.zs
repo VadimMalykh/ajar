@@ -2,7 +2,7 @@
 // AfterOpen, OldOpenWords, ClearOfLine and leak.zs RegionTime, as the four-times lab's, roundtest.zs). MAP=MAP30
 // MODE=n tools/smoke.sh. NOW's coordinates; THEN y + 8192, BEFORE y + 16384, AFTER y - 8192.
 // The square R0 x 1664..2400, y 64..656 (the shelter x 2400..2688, y 496..656; the bus's south face y 704, its strip
-// y 656..704); the gateway x 2224..2352, y 48..64. The High Street x 2048..2400: R1 y -1120..44 (with the forecourt
+// y 656..704); the gateway x 2224..2352, y 48..64. The High Street x 2048..2400: R1 y -1120..64 (with the forecourt
 // and the night room's hall x 2400..2560, y -368..-272), R2 y -1776..-1120 (its wall strip y -1136..-1120), R3 y
 // -2944..-1776 (its strip y -1792..-1776; the safe deposit's pavement x 2400..2480 south of y -2048), and south of it
 // MAP29's town (tools/map_secondfix_town.py): the street to the viaduct (y -3840), the picture house x 1104..2048, y
@@ -16,7 +16,7 @@
 // y -1776..-1456 (144); far sides BLUE 202, YELLOW 204, PINK 206; home frames 108, 109, 110. Ids: NOW n, THEN n + 20,
 // BEFORE n + 40, AFTER n + 60. The bus's doorways: 151 NOW / 251 AFTER (x 2080..2144), 152 NOW / 252 THEN (2208..2272),
 // 153 THEN / 253 BEFORE (2336..2400), each behind a squeeze at y 712. The route board's lamps 600 + a frame's id.
-// Regions AFTER: R1 1, R2 2, R3 3, X1 4, X2 5, X3 6 (sources). Doom's wall into R1: the gateway's soffit; into R2, R3:
+// Regions AFTER: R1 1, R2 2, R3 3, X1 4, X2 5, X3 6 (sources). Doom's wall into R1: the gateway's passage, its floor up; into R2, R3:
 // their strips' ceilings.
 // The end (tools/ajarend.py; loop.zs, flood.zs): the old hall AFTER with MAP01's (0, 0) at (2560, -2880) (its gallery's
 // west bay, the breach, at x 2560, y -2176..-2112, the passage to it x 2480..2544), the old cell, the watched cell and
@@ -92,18 +92,20 @@ class Map30Test : EventHandler
 		static const double x1[] = { 1664, 2048, 2048, 2048, 2480, 2528, 2592 };
 		static const double x2[] = { 2688, 2560, 2400, 2496, 2800, 2848, 2848 };
 		static const double y1[] = { 64, -1120, -1776, -2944, -256, -1008, -1776 };
-		static const double y2[] = { 704, 44, -1120, -1776, 0, -752, -1456 };
+		static const double y2[] = { 704, 48, -1120, -1776, 0, -752, -1456 };
 		if (!a || TimeOf(a) != t) return false;
 		double y = a.pos.y - Y(t);
 		return a.pos.x > x1[p] && a.pos.x < x2[p] && y > y1[p] && y < y2[p];
 	}
 	bool Linked(int a, int b) { return L(a) && L(b) && L(a).getPortalDestination() == L(b); }
 	bool Shut(int id) { return L(id) && !L(id).getPortalDestination(); }
-	// Doom's wall into R1, R2, R3 AFTER: the gateway's ceiling (0 shut, 128 open), the strips' (0 shut, 512 open)
+	// Doom's wall into R1, R2, R3 AFTER: the gateway's passage, what is left over Doom's stone up to the piers' top (0
+	// shut, 144 open: task map30-square2, the passage open to the sky); the strips' ceilings (0 shut, 512 open)
 	double Gate(int n, int t = AjarThen.T_AFTER)
 	{
 		static const double gy[] = { 0, 56, -1128, -1784 };
-		return CZ(n == 1 ? 2288 : 2224, gy[n] + Y(t));
+		if (n == 1) return 144 - FloorAt((2288, gy[1] + Y(t)));
+		return CZ(2224, gy[n] + Y(t));
 	}
 	string Gates() { return String.Format("walls AFTER %.0f %.0f %.0f; taken %x", Gate(1), Gate(2), Gate(3), lk.taken); }
 	string Old(int id)
@@ -323,7 +325,7 @@ class Map30Test : EventHandler
 			Check("leakFramesAfter", nf == 6 && after == 6, String.Format("%d frames, %d AFTER", nf, after));
 			Check("leakAllTaken", lk.IsTaken(1) && lk.IsTaken(2) && lk.IsTaken(3) && lk.IsTaken(4) && lk.IsTaken(5) && lk.IsTaken(6), String.Format("taken %x sources %x", lk.taken, lk.sources));
 			Check("wallsDownAfter", Gate(1) < 1 && Gate(2) < 1 && Gate(3) < 1, Gates());
-			Check("wallsOpenAtOtherTimes", Gate(1, AjarThen.T_NOW) == 128 && Gate(1, AjarThen.T_THEN) == 128 && Gate(1, AjarThen.T_BEFORE) == 128
+			Check("wallsOpenAtOtherTimes", Gate(1, AjarThen.T_NOW) == 144 && Gate(1, AjarThen.T_THEN) == 144 && Gate(1, AjarThen.T_BEFORE) == 144
 				&& Gate(2, AjarThen.T_NOW) == 512 && Gate(2, AjarThen.T_BEFORE) == 512 && Gate(3, AjarThen.T_THEN) == 512 && Gate(3, AjarThen.T_BEFORE) == 512);
 			Check("tenantsHome", lk.tenants.Size() == 14 && Tenants(1, true) + Tenants(2, true) + Tenants(3, true) + Tenants(4, true) + Tenants(5, true) + Tenants(6, true) == 0, String.Format("%d tenants; ", lk.tenants.Size()) .. TenantsS());
 			Check("stretchesLookDooms", Flat(2224, -700 + AY) ~== "FLOOR5_2" && Flat(2224, -1400 + AY) ~== "FLOOR6_2" && Flat(2224, -2400 + AY) ~== "RROCK09"
@@ -934,7 +936,7 @@ class Map30Test : EventHandler
 		if (T() % 70 != 0) return;
 		int v = T() / 70;
 		if (v == 0) Pose(mo, 2496, 536 + AY, 180);                    // 0 the start: the square AFTER from the brass door
-		else if (v == 1) Pose(mo, 2288, 320 + AY, 270);                // 1 the gateway AFTER: Doom's wall (the soffit down)
+		else if (v == 1) Pose(mo, 2288, 320 + AY, 270);                // 1 the gateway AFTER: Doom's wall (the passage's floor up)
 		else if (v == 2) Pose(mo, 1952, 330 + AY, 270);                // 2 frame a AFTER: BLUE's old self, forty years
 		else if (v == 3) Pose(mo, 2300, -300 + AY, 250);               // 3 R1 AFTER taken: Doom's; b's old self; R2's wall
 		else if (v == 4) Pose(mo, 2300, -1300 + AY, 250);              // 4 R2 AFTER taken: c's old self; R3's wall
@@ -1010,9 +1012,22 @@ class Map30Test : EventHandler
 		else if (k < n) { t = 3; i = SV_BEFORE[k - 3 * SV_N]; }
 		else if (k == n)
 		{
-			UseBy(mo, 108); UseBy(mo, 105);             // BLUE back in a: R1 taken AFTER, the gateway's soffit down
-			Info(String.Format("views: BLUE back in a; %s", Gates()));
+			// he stands in the gateway's passage AFTER when BLUE goes back in a: R1 taken, but Doom's stone does not come
+			// up under him (then.zs HeldFloor: task map30-square2), it waits until he is out
+			Pose(mo, 2288, 56 + AY, 270);
+			UseBy(mo, 108); UseBy(mo, 105);
+			Info(String.Format("views: BLUE back in a, he in the passage; %s", Gates()));
+			return;
+		}
+		else if (k == n + 1)
+		{
+			Check("gateWaitsForHim", lk.IsTaken(1) && Gate(1) > 143 && mo.pos.z < 1 && TimeOf(mo) == AjarThen.T_AFTER, Gates() .. "; " .. Where(mo));
 			Pose(mo, SV_X[0], SV_Y[0] + AY, SV_A[0]);
+			return;
+		}
+		else if (k == n + 2)
+		{
+			Check("gateUpOnceHeIsOut", lk.IsTaken(1) && Gate(1) < 1, Gates());     // (he stays posed: the view of R1 taken)
 			return;
 		}
 		else { Done(); return; }
