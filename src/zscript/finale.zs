@@ -51,7 +51,7 @@ class AjarFinale play
 		"",
 		"",
 		"",
-		"after the Soviet film «Гостья из будущего»|(Guest from the Future, 1985)",
+		"after the Soviet film «Гостья из будущего»|Guest from the Future, 1985",
 		"Claude and Vadim Malykh",
 		"" };
 	static const string CARD_RIGHT[] = {
