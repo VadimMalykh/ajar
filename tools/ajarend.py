@@ -105,7 +105,7 @@ def breach(m, dx, dy):
     ajarmap.squeeze(m, b, a, (1, 0), 160)
     m.sectors[i].update(wall=STONE, side=STONE, ftex=STONE_F, ctex=STONE_F, id=BREACH_TAG)
     m.line(a, b, upper=STONE, lower=STONE)                          # the safe deposit's front over and under it
-    m.line(c, d, id=BREACH, upper=f"AJHS{H1.HALL}")                 # the gallery's wall over it
+    m.line(c, d, id=BREACH, upper=f"AJHS{H1.HALL}", dontpegtop=True)    # the gallery's wall over it, its bands in line
 
 
 def old_hall(m, dx, dy):
