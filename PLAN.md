@@ -796,7 +796,7 @@ The whole level is built as a **first version** (2026-12-07): part 1 the hall (s
 part 3 the depot (stage 3), joined by the low road into one level from AFTER's alcove to the night room behind
 MAP22's square at night (the last part, 2026-12-09; until then it ended at exit lines across the lane); the
 model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP34's `next` lead to it (MAP27's
-`secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP29 until MAP30 is built). Owed, each struck by the task that
+`secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP30 since MAP30's first version, 2026-12-12). Owed, each struck by the task that
 builds it:
 
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
@@ -1034,13 +1034,51 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   first numbers; with them the level's ammunition on skill 3 is x1.68 its monsters' health (the game's least, 1.6).
 - Whatever his first play finds.
 
-### MAP30 (no name yet; Claude's candidate "As You Were")
+### MAP30 "As You Were"
 
-Not built, not designed. **A concept is proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
+**A first version is built** (2026-12-12; `MAP=MAP30 ./run.sh`, and MAP29's `next` leads to it): the round through
+the four times on the square and the High Street (three lines, the bus's line, the leak AFTER), the breach, the old
+hall with the flood, the old cell and the rescue, the capsule, the night room, the true MAP01, THE END; walked by
+script from the stop to THE END. As built: "MAP30: the town and the round, as built", "MAP30's end as one piece (the
+LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Not played by Vadim. **It is a
+version, not the map. Owed**, each struck by the task that builds it:
+
+- **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
+  while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
+  (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
+  the flood. The game is saved when he steps onto the gallery (a death costs the end, not the round); the save and
+  the loudness of the three walls falling are not tried in real play (the tests have no sound).
+- **Company and fights NOW, THEN and BEFORE** (with `LinkedAt` and the bus's doorways): the town has Doom's tenants
+  AFTER only.
+- **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);
+  the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; the old hall thinning from
+  Doom's look to MAP01's; the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
+  porch); the plates over the bus's doors are small (read at the doors, not across the square).
+- **BEFORE's building site** with the cell seen being built.
+- **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
+  shuts behind him.
+- **The breach shut**: Doom's stone shows on the gallery's side as a strip 48 wide from floor to ceiling, not only in
+  the hole.
+- **The true MAP01 against MAP01**: its YELLOW is left out (a second hung YELLOW would contend with the town's), so
+  YELLOW's far side on the ledge stands shut where MAP01's is open onto the pit; BLUE and GREEN lean there as
+  MAP01's, second doors of their colour (the scripts find the town's by their order).
+- **The secret second ending** (VIOLET in the vault, the ordinary way out).
+- **After THE END**: the credits, the title's cell, Twin Guitars; MAP01's first second in the dark.
+- **Words and small things from the labs**: the home frame's words THEN and BEFORE (it says "This frame takes one
+  door" without naming it), the capsule door's look, RED leaving his hands, sound through the mouth, where the
+  watched figure goes, the first-time hints said again at the end.
+- **Skills 1 and 2; the classic package's part.**
+- **Three choices of Claude's for him to judge**: the gateway stands open NOW with a torn-down fence panel (MAP22
+  shows it walled up); the three rooms are new back rooms behind the east fronts, not places of part 1 (the third is
+  south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
+  bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
+- Whatever his first play finds.
+
+How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
 map30 concept and ideas": "MAP30: the survey, and the concept as a proposal", at the end): the survey (the old-door
 law is against "taking doors down" and against RED coming off the cell's frame; what the end's machinery has and
 lacks), the town AFTER untied door by door, the flood out of the vault's wall of small doors, the end as he told it,
-and ten questions for him. MAP29's `next` is MAP29 until MAP30 exists.
+and ten questions for him. (MAP29's `next` was MAP29 until MAP30 existed.)
 **Answered 2026-12-11** (Vadim: "1 - C / Everything else - as proposed", and an idea of his: all the game's times
 and the bus "as part of player's round through the city"; "MAP30: Vadim's answers, and the round through the
 times", at the end): the law holds for every door but RED; the town untied door by door with the route board; the
@@ -1057,13 +1095,13 @@ and modelled** ("MAP30: what the tools take at four times, and the untying's gra
 NOW, THEN and BEFORE, each brought home at its own time by way of the next older line, no door rides the bus; six
 door actions, nothing stuck. Not read by him. **Built** 2026-12-12, not played by him: the four-times lab (map ROUND, `MAP=ROUND ./run.sh`; "The
 four-times lab, as built") and the flood's lab (map FLOOD, `MAP=FLOOD ./run.sh`; "The flood's lab, as built and
-measured"), both at the end, each with what it found for the level. **The level: designed 2026-12-12 and being built** ("MAP30 'As You Were': the level as designed for its first
+measured"), both at the end, each with what it found for the level. **The level: designed 2026-12-12 and built in its first version the same day** ("MAP30 'As You Were': the level as designed for its first
 version", at the end; Vadim, 2026-12-12, after playing LOOP, ROUND and FLOOD: "All good so far. Let's continue with
 map30 itself"): the town and the round (task `map30-town`), the end as one piece in the LOOP lab (task `map30-end`),
 then the join. Before that design:
 it waited on his word on four things ("MAP30: where it stands after the labs", at the end): three lines, no door
 through the bus, all four times at once and no longer in stages, the flood's reading; and on MAP29's bigger High
-Street (task `map29-bigger`, another session's, open), whose ground MAP30 stands on. It owes from the labs: monsters at the earlier
+Street (task `map29-bigger`, another session's, open), whose ground MAP30 stands on. It owed from the labs (now in the list above): monsters at the earlier
 times beside the bus's doorways (`LinkedAt`), the home frame's words THEN and BEFORE, the flood's growing mix and
 little ammunition (not tried), a second line out of the vault if the flood is to be bigger, where the watched
 figure goes, the capsule door's look, RED leaving his hands, sound through the mouth.
