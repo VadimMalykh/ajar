@@ -1145,6 +1145,13 @@ version, not the map. Owed**, each struck by the task that builds it:
   torn screen keeps the drawn ring.
   ~~The end: the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures
   and titles~~ (built, task `map30-finale`; "After THE END" above has what is left).
+- **His third play (2026-12-13)**: ~~the bus's end pictures in strips ("Map30 - Bus image displaced")~~ and ~~a house
+  over the depot's wall in the lane ("houses cannot be there - ther's bus depot")~~ (both built, task `map30-depot`,
+  2026-12-13: "MAP30: the depot's front on the lane's north side; the block bus's ends", at the end: each end one
+  picture at all four times; the lane's north side the depot's own range, BUS DEPOT over the bus gate, the porch's
+  bay; AJEND19 retaken; not played by him). **Still owed of it**: MAP22's and MAP29's lanes still have their own
+  north sides (the depot's pictures and `ajarmap.depot_front` are there for them); from the gateway and the square's
+  south-east part the east house hides the name's east end.
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
   (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). ~~The strip behind the bus, his note 2~~: it stays as built, MAP29's by day (48 of pavement and
   the fence). **His choice, 2026-12-12**, after a look at the build, between that and houses on the street side only
@@ -61273,6 +61280,114 @@ both street ends, AFTER beside NOW and THEN; the boards were labA, labC, labB in
 - The stone inside a wound stays the brightest part of a dark front. That helps it read from afar, though it is
   not darker toward the depth everywhere.
 - Not played by Vadim.
+
+## MAP30: the depot's front on the lane's north side; the block bus's ends (task `map30-depot`, 2026-12-13)
+
+(A worker on Opus for Claude on Fable; not played by Vadim.)
+
+**His words** (his third play of MAP30, 2026-12-13, each with a picture). "Map30 - Bus image displaced": the bus's
+end by day showed its picture in vertical strips, each starting the picture again (the route plate three times, the
+windows in slices). "Map30 - houses cannot be there - ther's bus depot": the lane behind the bus, its north wall with
+the depot's bus gate and the DEPOT porch, and over that wall the long house in AJ29QW that `map30-square2` put there.
+In MAP22 and MAP28 the depot's yard lies right behind that wall. His word of 2026-12-12 stands too: "not sky over
+fence, definetely. It looks super ubly" (so no low wall under the sky either).
+
+**Cause, the bus's ends (proved).** Since `map30-square2` each end's picture (AJ?USF, AJ?USR, 144 wide) is the lower
+texture of the one line (x, y)-(x, y+144) of the map's description (`bus_ends(block=True)`), and `bus_body()` lays the
+body as rows of the footprint's grid, one row between each two y edges of the rooms inside the bus (the doors'
+openings, squeezes, vestibules). The end's line is cut at every row's edge, at y 712, 728, 760, 776 and 824 (NOW's
+front end, x 1776: six pieces), and a piece of a line with no `exact` starts its texture at 0. The new rule (below)
+run against the old `bus_ends` stops the build with "a piece (1776, 712)-(1776, 704) of the picture AJBUSF on
+((1776, 704), (1776, 848)) starts it at 0.0, its place is 136". MAP29's free bus met the same cut and mends it with
+`exact=True` on its ends' middle texture (map_secondfix, the west pocket's corner at y 752).
+
+**Built, the bus.** `ajarmap.bus_ends(block=True)` gives each end `exact="lower"` (udmf: each piece's lower texture
+starts at its place along the whole line, both sides; `exact=True` sets only the middle's and the upper's), and
+`bus(block=)` gives each face panel and each face end piece the same (none of them is cut in MAP30 today; one cut later
+keeps its picture). Without `block` nothing changes: every other map is byte for byte as before (pkgdiff below).
+`map_asyouwere.bus_pieces_rule()`: a line hook (udmf `Map.parts`) that checks, on the lines as written, every piece of
+every bus picture's line (the ends and the panels, lower AJ?US*) on both its sides for the offset of its place along
+the whole picture; BUS_PIECES counts them (each copy: 6 pieces an end).
+
+**Built, the depot's front.** The lane's north side at every time is the bus depot's own street range: a garage range
+of the depot's sand-lime brick standing between the west and east houses. The geometry is `map30-square2`'s, unchanged
+(`HOUSE_COUNT`, the feet, fronts and sky sectors at each time, is the same as main's): the north foot to 144 with the
+gate, the wicket and the porch under it, a front from 144 to the sky's edge at 512, top-pegged. Only what the front
+is changed: `HOUSES`' north entry is DEPOT, and `depot(cp, fronts)` takes the fronts houses() laid there and lays the
+depot's pictures instead.
+
+The pictures, `tools/gfx_depot.py` (new, for MAP22 and MAP29 too; registered in gfx.make_all after gfx_square). Each
+368 high, row 0 at 512 (a house front from its foot at 144 to the sky's 512, top-pegged). `<t>` is "0" by day (THEN
+and BEFORE wear the same, as the level's rule has it) and nothing forty years on (NOW); AFTER makes AJ30ABD* of NOW's
+through after30's pass.
+- `AJBDA<t>`, `AJBDB<t>`, `AJBDC<t>` (128): a bay, from the middle of one pier to the middle of the next: brick piers
+  32 wide (lighter face, a lit edge, a shadow cast on the wall beside), one tall steel workshop window from 176 to 400
+  (6 panes across, 9 up; thin pale glazing bars; dark blue-grey glass by day with a few panes catching the sky and a
+  hopper or two tilted open; NOW navy glass, panes broken and boarded) under a segmental arch of radial bricks with a
+  stone keystone, a reveal in shade, a stone sill; over it a recessed brick panel (400..464); a corbelled cornice
+  (three stepped courses and a dentil course, each step's shadow under it) under a plain stone coping; a stone band
+  at the foot. The three differ only in their glass.
+- `AJBDS<t>` (384): three bays (C, A, B, MAP30's order over its gate) with the name over their windows: a deep green
+  enamelled board 352 by 54, a cream border, cream letters BUS DEPOT in the town's hand (gfx.text at 6, as the BUS
+  STOP and DEPOT fascias), four screws, its shadow on the brick; NOW faded, chipped at its edges, rust from the screws.
+- `AJBDP<t>` (112): the front of the porch's bay, standing forward of the range: a corner pier each side, a window 64
+  wide between.
+- `AJBDQ<t>` (64): that bay's side: brick, a pier at each end, the cornice and the band round it.
+
+**How a map puts it on a wall** (`ajarmap.py`): `depot_front(m, a, b, t=, sign=(from, to), phase=0)` on a front
+line a-b (axis-aligned, either way round) that carries a house's front from its foot (144) to the sky (512):
+it cuts the line at every 128 of the wall's coordinate from `phase` (where the piers stand: in MAP30 x = 128 k, so
+that the piers stand over the bus gate's channels at 2304 and 2432) and gives each piece `upper=AJBD<v><t>`,
+`dontpegtop`, `whole=` its bay's two ends (a piece cut again by anything else keeps its place in the picture), the
+bay k the variant "ABC"[k % 3]; `sign` (on the piers, 384 long) lays AJBDS<t> there as one picture instead, read from
+the left as the wall is looked at. `depot_piece(m, a, b, "P" or "Q", t=)` lays the porch bay's front or side on one
+line (whole=). MAP30: the range along y 1144 from x 1544 to 2584 and 2696 to 2808 (8 of a pier at each end where it
+meets the west and east houses), the name at x 2176..2560 (DEPOT_SIGN) centred over the bus gate (2304..2432), the
+porch's bay front along y 1080 (x 2584..2696), its sides at x 2584 and 2696 (y 1080..1144).
+
+`sky_rule` (in substance unchanged) now checks the depot's foot: every edge of it on open ground covered end to end
+by the depot's pictures of that time, top-pegged, each naming its whole bay on the module of 128 (or the name's 384,
+or the porch's faces); and no AJ29QW front left on the north side. AFTER (`after30.py`, `gfx_after30.py`): the six
+NOW names are `KIND_LATER` (the bays, the name and the porch's front fronts, the porch's side stone), drawn after the
+old names so that each of those keeps its seed (no other AFTER picture changed: pkgdiff); the bays are `TILED` (a
+128 picture drawn 512 wide like the town's 64s and laid by place by the pass's hook), AJBDS and AJBDP keep their
+widths (NOT64). No new wound.
+
+**Views** (MODE 7 grows from 56 to 92 shots: after the lab's 56, at AFTER, NOW, THEN and BEFORE each, `EV_*`): the
+bus's front end square-on from the west pocket's far side and obliquely from it, its back end the same from the east
+pocket; the range from the square's south side over the bus, from the forecourt through the gateway, along the lane
+from its west end and from its east end, from the east pocket (AFTER first the doors home by script, so that R1 is
+free for the gateway's view). Both ends one picture each at all four times (the route plate once, the windscreen
+whole, as MAP22's free bus shows them). The range reads as the depot's garage range between the houses: from the
+square over the bus the windows' tier and the name, from the lane's west end (his standpoint) the range over the wall
+and the porch's bay standing forward at its end, from the east pocket the name over the shutter and the porch.
+AJEND19 retaken (`INSTALL=1 LIST=<AJEND19 alone> tools/end_shots.sh`): the range and its name over the bus AFTER; no
+other closing picture changed.
+
+**Tests** (a full build of bfa712a): the proof line "MAP30: solvable in 6 door actions, 1004 states, 0 stuck".
+- MODE 1: 29 of 29. MODE 2: 30 of 30, the end's walk 68 of 68. MODE 3: 24. MODE 5: 64. MODE 10: 45 (all as main's).
+- Views: MODE 6 67 shots (with `gateWaitsForHim` and `gateUpOnceHeIsOut`, 2 of 2), MODE 7 92, MODE 11 64, the
+  tour (MODE 20, AFTER) 50: taken, the new ones and the lane's looked at.
+- mapcheck: the known pit only (sector 1886), 2519 sectors (as main). thingcheck: 0. bandcheck MAP30: 270 steps and
+  47 lintels, the same set as main's (line numbers aside).
+- pkgdiff against main's package: `maps/MAP30.wad` (the same 2519 sectors; 32 more vertices, the piers' cuts),
+  `zscript/map30test.zs`, `graphics/AJEND19.jpg`, and 18 new pictures (AJBD* twelve, AJ30ABD* six); every other
+  entry (6,419) identical, every other map among them; the classic package identical.
+
+**Departures.**
+- The bus ends' views "from 300 away" are from 220: the pockets are 240 wide.
+- The name cannot be read whole from the square's south side east of about x 2200, nor from the gateway: the east
+  house (its front at x 2392 to 512, over the shelter to y 656) hides the name's east end from there. From the rest of
+  the south side (x 1664..2200) it is whole over the bus.
+- The porch's bay window is 64 wide with the same 6 panes across (narrower panes); the range's are 80.
+- NOW's boarding and broken panes are in the same place in every bay of a variant (three variants); AFTER's pass
+  gives each of its four bays its own weathering, but a window is one pane box there (the bars are one pixel), so
+  AFTER's fates are a whole window's (dark, broken through or boarded).
+
+**What is weak.**
+- At NOW the bay at the lane's west end is lit brighter up to the top by the lamp's pool sector under it (the front
+  takes the light of the ground in front of it), as the house there was.
+- The letters are the town's 5x5 hand, blocky at that size; they read from the square.
 
 ## MAP22: houses round the square THEN, the bus a block; a stock in the back room (task `map22-square2`, 2026-12-13)
 
