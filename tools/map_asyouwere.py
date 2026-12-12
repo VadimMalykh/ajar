@@ -1,6 +1,6 @@
-"""MAP30 "As You Were", task 1: the town and the round (PLAN.md, "MAP30 "As You Were": the level as designed for its
-first version"; the machinery is the four-times lab's, tools/map_round.py). MAP=MAP30 ./run.sh; the checks are
-src/zscript/map30test.zs (MAP=MAP30 MODE=n tools/smoke.sh).
+"""MAP30 "As You Were": the town and the round (PLAN.md, "MAP30 "As You Were": the level as designed for its first
+version", and the second version, stage 1: "the town whole", task map30-whole; the machinery is the four-times lab's,
+tools/map_round.py). MAP=MAP30 ./run.sh; the checks are src/zscript/map30test.zs (MAP=MAP30 MODE=n tools/smoke.sh).
 
 The town of MAP29 (tools/map_secondfix.py's coordinates, its north half, redrawn here: that module is neither imported
 nor touched) at four times, one description built at each by ajarthen.Times with a table of looks:
@@ -52,21 +52,39 @@ The ground, in NOW's coordinates:
                   NOW and AFTER the old bus's pictures (livery B), THEN and BEFORE bus 10's (E). Over each door a
                   plate saying where it goes (PLATE; tools/gfx_asyouwere.py): THE SAME STOP / FORTY YEARS ON, ...
   the forecourt   x 2048..2400, y -256..44, slabs, under the sky at 512 (as the whole street).
-  the High Street x 2048..2400, y -2944..-256: the carriageway x 2128..2320 at 0, the pavements at 8 (kerbs). Three
-                  stretches: R1 y -1120..-256 with the forecourt; R2 y -1776..-1136 and its wall strip y -1136..-1120;
-                  R3 y -2944..-1792 and its strip y -1792..-1776 (each strip across the whole street, three pieces).
+  the High Street x 2048..2400, y -2944..-256 (and on south, MAP29's: below): the carriageway x 2128..2320 at 0, the
+                  pavements at 8 (kerbs). Three stretches AFTER: R1 y -1120..-256 with the forecourt; R2 y -1776..-1136
+                  and its wall strip y -1136..-1120; R3 y -2944..-1792 and its strip y -1792..-1776 (each strip across
+                  the whole street, three pieces), and all of MAP29's ground south of it.
   west front x 2048: the forecourt's houses (MAP08's AJ8XS) to y -256; the department store's front (AJ8Y3, its
-                  blinds down) y -1264..-256 with frame b (106) in it, its mouth 4 behind the front (a reveal, so that
-                  the front over it is of the stretch it stands in) at y -1100..-1036; houses y -1792..-1264 with frame
-                  c (107) at y -1756..-1692; the building site's hoarding y -2304..-1792 (a body 16 deep, 144 high;
-                  the houses behind it over it); houses to y -2944.
+                  blinds down) y -1264..-256; houses y -1792..-1264 with the arcade's mouth (y -1600..-1472, cut by
+                  map_secondfix_town); the building site's hoarding y -2304..-1792 (a body 16 deep, 144 high; the
+                  houses behind it over it); houses to y -2944. (The first version's frames b and c in this front
+                  are gone.)
   east front x 2400: houses (MAP09's AJ9XS) y -656..44 with the night room's hall's mouth (y -368..-272; the hall x
                   2400..2560, floor 0, ceiling 128); the telephone exchange's front (AJ9Y1) y -1104..-656 with its porch
                   (y -912..-784, the door shut, its sign) and X2's way out (y -1008..-944); MAP04's houses (AJ4Y1W) y
                   -1472..-1104 with the archway (y -1280..-1184, 48 deep, its iron gate shut, dark behind); houses y
                   -2048..-1472 with X3's way out (y -1648..-1584) or, BEFORE, the open ground (y -1712..-1520); the safe
-                  deposit's pavement x 2400..2480, y -2944..-2048 before its front (AJ29SF) at x 2480; the street's end
-                  a front across it at y -2944.
+                  deposit's pavement x 2400..2480, y -2944..-2048 before its front (AJ29SF) at x 2480; at y -2944 the
+                  street goes on (the first version's end across it is gone), only the safe deposit's front turns
+                  east there.
+  the south ground MAP29's town south of y -2944 at every time, laid by tools/map_secondfix_town.build (GROUND_ONLY:
+                  no cold store inside, no company) through a stand-in for MAP29's module (town(), TownMap: ids
+                  2960..2979 + 100 a time, points shifted): the street's south half x 2048..2400, y -3840..-2944, the
+                  railway's viaduct y -4096..-3840 (its gates shut under the arch); the picture house THE PALACE x
+                  1104..2048, y -3584..-3104 (its front open, the foyer, the two passages, the box, the auditorium in
+                  tiers, the back exit opening by USE onto L3; the film a blank lit screen, the cinema look 1's R0); the
+                  market x 2400..3232, y -3760..-3088 (two gateways from the street, the stalls, the columns, the clock;
+                  the cold store a shut room); the arcade x 1560..2048, y -1600..-1472; the back lanes L1 x 1432..1560,
+                  y -2976..-800, L2 x 976..1560, y -3104..-2976, L3 x 976..1104, y -3600..-3104; the dock's gate at y
+                  -800 shut at every time (GATE_SHUT; the leaves' bodies are the lane's ground). Their looks by time
+                  (town_tex, town_light): THEN MAP29 by day (the street at LOOKS' light, the market +88, the arcade
+                  +80), BEFORE the same brighter, NOW MAP29's night with its lamps' pools and the picture house in the
+                  cinema's look 3, AFTER NOW's walls at AFTER's light with no lamp lit, taken Doom's by stretch
+                  (TOWN_PARTS: every name these places show, by part, for doom_name). Their things: none AFTER;
+                  no monsters or pick-ups at any time; MAP29's night and day scripts are not run (its clock still,
+                  its signal lit NOW and out THEN and BEFORE: Map30SignalOut, 20700, src/zscript/map30.zs).
   the rooms       X1 x 2480..2800, y -256..0, floor 48 (MAP29's night room's place); X2 x 2528..2848, y -1008..-752,
                   floor 96 (behind the exchange); X3 x 2592..2848, y -1776..-1456, floor 144 (behind the houses south of
                   the archway; laid north to south). Night rooms (ajarmap.way_home's plan and look): the door's far side
@@ -94,14 +112,24 @@ The ground, in NOW's coordinates:
                   true MAP01 at MAP01's own place (x 0..1300, west of the town), its YELLOW left out (ajarend.true_map01),
                   its BLUE and GREEN leaning as MAP01 has them; they are made after the town's doors, so that a lookup
                   by colour (AjarHandler.DoorOf: the thinkers in the order the things were spawned) finds the town's.
+The frames b and c: b (106) in the auditorium's south wall on its lowest tier (FRAME_B_WALL, x 1184..1248, y -3568;
+its mouth 4 behind it at y -3572, facing north, nothing behind), c (107) in the market hall's east wall under the clock
+(FRAME_C_WALL, x 3216, y -3456..-3392; mouth x 3220, facing west, 48 and more of free floor before it). Each a reveal
+of the wall's own picture (reveal()).
 The doors: D1 BLUE hangs NOW in a, D2 YELLOW THEN in b, D3 PINK BEFORE in c. Their old selves: BLUE AFTER (forty years);
 YELLOW NOW (forty), AFTER (eighty); PINK THEN (ten), NOW (fifty), AFTER (ninety); AFTER they stand open (then.zs
 AfterOpen) onto the far side AFTER in their rooms.
 The leak AFTER (leak.zs; regions in the copy AFTER): R1, R2, R3 are regions 1, 2, 3, X1, X2, X3 the sources 4, 5, 6.
-Frame a's recess AFTER is of R1, b's of R2, c's of R3 (each BEFORE the wall of the stretch it takes). A stretch taken:
+Frame a's recess AFTER is of R1; b's and c's, deep in the south ground, of R3, with the look of the room they stand
+in. R2 is also the arcade, the dock's gate and L1 north of y -1776; R3 all the rest south: Doom's wall across L1 is a
+strip y -1792..-1776 built as R3's street strip (LANE_STRIP; town_regions()). A stretch taken:
 Doom's look (TAKEN), its tenants, and Doom's wall: R1 the gateway's soffit down on its floor (tag R1_TAG), R2 and R3
 their strip's ceiling down on the street (R2_TAG, R3_TAG), its flat F_SKY1 while untaken and Doom's taken (the look
 swaps it), so that the strip's faces (Doom's stone, DOOM_WALL) are drawn while it is down.
+Told at the stop (told()): the town plan on the shelter's south wall east of the brass door (PLAN_AT, AJ30MD by day,
+AJ30MN by night: the streets, THE PALACE, MARKET HALL, YOU ARE HERE and the three lines' roundels 1, 2, 3 in the route
+board's lamp colours) and by the route board's lamps the names (NAMES_AT, AJ30N: 1 THE STOP, 2 THE PALACE, 3 THE
+MARKET).
 The player starts AFTER at the shelter's brass door facing the square, a shotgun and two boxes of shells by him.
 Ids: frames NOW 105..110 (THEN + 20, BEFORE + 40, AFTER + 60); far sides 202, 204, 206 (+ 20 a time); the bus's
 doorways 151..153 / 251..253; squeezes 500; the route board's lamps 600 + a frame's id (705..707 NOW, 725..727 THEN,
@@ -109,15 +137,20 @@ doorways 151..153 / 251..253; squeezes 500; the route board's lamps 600 + a fram
 the regions 21..26 (REGION_TID + n), Doom's DOOMS (950). The end's (tools/ajarend.py): the true MAP01's frames 101..104
 and RED's far side 201, its BLUE's and YELLOW's far sides 2696, 2698; the old hall's frames 113, 114, its far sides 261,
 263, 2692, 2694; the cells' frames 111, 112; 2682..2689 (the capsule's door, the night room's ends, the cell's south
-wall, the breach's line and sector, the slam spots' tid). No editor number or door kind is new; the only new pictures
-are the bus's plates (AJ30P*, tools/gfx_asyouwere.py).
+wall, the breach's line and sector, the slam spots' tid). MAP29's town: its ids 2960..2979 + 100 a time (the
+picture house's ports 2972..2974 and glare 2975 one-sided portals at each time). One editor number is new (20700,
+Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), the town plan (AJ30M*) and the
+board's names (AJ30N), tools/gfx_asyouwere.py.
 """
+import types
+
 import ajarend as E
 import ajarmap
 import ajarthen
+import map_secondfix_town as TOWN
 from ajarmap import BLUE, YELLOW, PINK
 from ajarthen import Times, NOW, THEN, BEFORE, AFTER, heights, leak, DOOMS, THEN_ID
-from udmf import Map, rect
+from udmf import Map, rect, _clockwise
 
 m = Map()
 OFF = 8192
@@ -174,7 +207,7 @@ TAKEN = {
     2: dict(wall="STONE2", window="STONE3", door="DOOR3", slabs="FLAT5_4", ground="FLOOR6_2", soffit="CEIL3_5",
             trim="METAL", bars="MIDBARS3", light=176),
     3: dict(wall="BROWN96", window="BROWN96", door="DOOR3", slabs="FLAT1_1", ground="RROCK09", soffit="CEIL3_5",
-            trim="METAL", facade="BSTONE2", fence="BROWNHUG", light=176),
+            trim="METAL", facade="BSTONE2", fence="BROWNHUG", bars="MIDGRATE", light=176),
 }
 ROOM_D = {4: dict(wall="STARTAN3", ftex="FLOOR4_8", ctex="CEIL3_5"),
           5: dict(wall="BROWN1", ftex="FLOOR5_1", ctex="CEIL5_1"),
@@ -259,8 +292,17 @@ WALL = {2: (-1136, -1120), 3: (-1792, -1776)}                          # the str
 R1_TAG, R2_TAG, R3_TAG = 3041, 3042, 3043
 TAG = {1: R1_TAG, 2: R2_TAG, 3: R3_TAG}
 SD_FRONT, SD_N = 2480, -2048            # the safe deposit's front, the north end of its wider pavement
-FRAME_B_AT, FRAME_C_AT = (-1100, -1036), (-1756, -1692)   # in the west front, y
 REVEAL = 4
+# frame b: in the picture house's auditorium, the south wall's lowest tier (floor 0), its mouth facing north onto the
+# side aisle (64 wide, y -3568..-3504); frame c: in the market hall's east wall (x 3216) under the clock, facing west
+# onto the aisle by the clock (112 wide). Each a reveal of the room (REVEAL deep), the frame at its back, void behind
+FRAME_B_WALL = ((1184, -3568), (1248, -3568))
+FRAME_C_WALL = ((3216, -3456), (3216, -3392))
+DOOR_B_AT, DOOR_C_AT = (1216, -3536), (3184, -3424)       # where YELLOW and PINK hang at the start (THEN, BEFORE)
+FRAMES = {105: (*FRAME_A_AT, (0, -1), 0),
+          106: ((1184, -3572), (1248, -3572), (0, -1), 0),
+          107: ((3220, -3456), (3220, -3392), (1, 0), 8)}
+FRAME_REVEALS, FRAME_RECESSES = {}, {}
 HOARDING = (2032, -2304, 2048, -1792)
 HALL = (2400, -368, 2560, -272)
 PORCH = (2400, -912, 2432, -784)
@@ -460,6 +502,20 @@ def lane(cp, ground):
             cp.thing(*p, 2028)
 
 
+PLAN_AT = ((2528, SHELTER[1]), (2688, SHELTER[1]))     # the town plan: the shelter's south wall east of the brass door
+NAMES_AT = ((SHELTER[2], BOARD_AT + 48), (SHELTER[2], SHELTER[3]))   # the route board's names, by its lamps (north)
+assert PLAN_AT[0][0] == BRASS_AT[1] and BOARD_AT + 48 < SHELTER[3]
+
+
+def told(cp):
+    """At the stop, at every time: the town plan on the shelter's wall (tools/gfx_asyouwere.py AJ30M: by day new, by
+    night forty years old) and the route board's names (AJ30N: 1 THE STOP, 2 THE PALACE, 3 THE MARKET)."""
+    cp.cut(*PLAN_AT)
+    cp.line(*PLAN_AT, mid="AJ30MD" if cp.when in (THEN, BEFORE) else "AJ30MN")
+    cp.cut(*NAMES_AT)
+    cp.line(*NAMES_AT, mid="AJ30N")
+
+
 def bus(cp):
     """The bus at the stop, free-standing; in its south face the doorways this time has, each behind a squeeze."""
     L, w = LOOKS[cp.when], cp.when
@@ -536,7 +592,8 @@ def street(cp):
     cp.line((EF, FORE[1]), (EF, FORE[3]), mid=HOUSES_E)
     west_front(cp)
     east_front(cp)
-    cp.line((WF, STREET_S), (SD_FRONT, STREET_S), mid=HOUSES_W)            # the street's end, a front across it
+    cp.cut((EF, STREET_S), (SD_FRONT, STREET_S))     # the corner house's north return (the street runs on south: town())
+    cp.line((EF, STREET_S), (SD_FRONT, STREET_S), mid=HOUSES_E)
     cp.line((EF, SD_N), (SD_FRONT, SD_N), mid=HOUSES_E)
     breach = (LANDING if after else None)
     run(cp, SD_FRONT, STREET_S, SD_N, FACADE, [(breach[0], breach[1], None)] if breach else [])
@@ -548,22 +605,23 @@ def street(cp):
             cp.thing(*p, 2028)
 
 
-def reveal(cp, y1, y2, n_here, tex):
-    """A frame's reveal in the west front: its mouth REVEAL behind the front, the reveal of the stretch it stands in (so
-    that the front over it goes with that stretch AFTER); the frame itself is made by frames()."""
-    look = dict(raw=dict(stretch(n_here))) if cp.when == AFTER else {}
-    cp.room((WF - REVEAL, y1, WF, y2), floor=PAVE, ceil=PAVE + ajarmap.DOOR_H, light=LOOKS[cp.when]["street"] - 16,
-            **TRIM, **look)
-    over(cp, (WF, y1), (WF, y2), tex)
+def reveal(cp, a, b, out, floor, tex, light):
+    """A frame's reveal in a wall a-b (`out`: into the wall): its mouth REVEAL behind the wall, the reveal of the place
+    it stands in (AFTER: of that stretch, by town_looks(), so that the wall over it goes with the place); the wall
+    `tex` carries on over it (that edge's own line: nothing of the wall's own line, a middle texture, is on it). The
+    frame itself is made at its back (FRAMES)."""
+    c, d = (a[0] + out[0] * REVEAL, a[1] + out[1] * REVEAL), (b[0] + out[0] * REVEAL, b[1] + out[1] * REVEAL)
+    k = len(m.sectors)
+    cp.sector([a, b, d, c], floor=floor, ceil=floor + ajarmap.DOOR_H, light=light, **TRIM)
+    cp.cut(a, b)
+    cp.line(a, b, upper=tex, dontpegtop=True)
+    return k
 
 
 def west_front(cp):
     L, w = LOOKS[cp.when], cp.when
-    reveal(cp, *FRAME_B_AT, R1, STORE)
-    reveal(cp, *FRAME_C_AT, R2, HOUSES_W)
-    run(cp, WF, STORE_RUN[0], STORE_RUN[1], STORE,
-        [(FRAME_B_AT[0], FRAME_B_AT[1], None)] + [(y, y + 64, tx) for y, tx in STORE_WINDOWS])
-    run(cp, WF, HOARDING[3], STORE_RUN[0], HOUSES_W, [(FRAME_C_AT[0], FRAME_C_AT[1], None)])
+    run(cp, WF, STORE_RUN[0], STORE_RUN[1], STORE, [(y, y + 64, tx) for y, tx in STORE_WINDOWS])
+    run(cp, WF, HOARDING[3], STORE_RUN[0], HOUSES_W)        # one line: the arcade's mouth is cut into it (town())
     # the building site's hoarding: a body 16 deep, the fence's height; over it the houses behind
     cp.room(HOARDING, floor=SKY_LOW, ceil=SKY_TOP, ctex="F_SKY1", ftex="AJTRIMF", wall=HOUSES_W, side=L["fence"],
             light=L["street"], **(dict(raw=stretch(R3)) if w == AFTER else {}))
@@ -654,25 +712,344 @@ def rooms():
 
 
 # =================================================================================================================
+# THE SOUTH GROUND: MAP29's four places (tools/map_secondfix_town.py, its build() called once per time)
+# =================================================================================================================
+TOWN_IDS = range(2960, 2980)            # the town module's sector tags, line ids and thing ids (its head)
+TOWN_STEP = 100                         # ... a copy's: NOW's + TOWN_STEP x ajarthen.ID_STEP (THEN 3060.., BEFORE 3160..)
+TOWN_TIDS = {TOWN.SIGNAL_TID, TOWN.CLOCK_TID, 2991}     # thing ids no script of MAP30's names (2991: MAP29's LAMP_TID)
+TOWN_PICKUPS = {2012, 2013, 2023}       # the first-aid post's kits, the cold store's prize, the fire point's berserk
+SIGNAL_OUT_T = 20700                    # map30.zs Map30SignalOut: the viaduct's signal by day, out (Map29Signal's B)
+POOLS = ((112, 25), (80, 50), (48, 80))  # MAP10's pools of light (map_return_square.POOLS)
+SETTS = "AJ4F1"                         # the lane's setts (MAP04's yard, look 1: map_hinges4.YARD)
+MAP29_SLABS, MAP29_ASPHALT = "AJJ1PV", "AJJ1AS"     # MAP29's street (map_return_square.SLABS, ASPHALT): each time's
+NIGHT_LT = 144                          # MAP29's night (map_secondfix.LT): the light the module lays
+CANOPY_CONTROL = (TOWN.CONTROL_X + 96, -3300, TOWN.CONTROL_X + 160, -3236)   # the canopy's 3D floor's control sector
+CANOPY_LIGHT = {NOW: TOWN.CANOPY_LIGHT[0], THEN: TOWN.CANOPY_LIGHT[1], BEFORE: TOWN.CANOPY_LIGHT[1] + 16, AFTER: 136}
+DAYLIT = ((TOWN.MARKET, TOWN.DAY["market"] - TOWN.LIGHT["market"]), (TOWN.ARCADE, TOWN.DAY["arcade"] - TOWN.LIGHT["arcade"]),
+          (TOWN.DOCK_GATE, 64))         # by day these come up as MAP29's day has them (map29town.zs Map29Town)
+CANOPY_OUT = {"AJ29SL": "AJ29SM", "AJ29CC": "AJ29CQ"}   # the canopy's lamps and bulbs out (by day, and AFTER)
+CINEMA_NOW = {f"AJY{p}{TOWN.LOOK}": f"AJY{p}3" for p in ("G", "F", "B", "W", "SP", "SS", "SB", "SF", "HF", "HC", "FF",
+                                                          "FC", "FL", "BF", "PB", "BC", "RG", "R0", "BO", "PA", "PD", "TT",
+                                                          "CS")}   # NOW (and AFTER): MAP31's own cinema, look 3
+assert set(CINEMA_NOW) == set(TOWN.CIN.values())
+GATE_SHUT = "AJ29GL"                    # the dock's gate shut: its two leaves (64 each) across the lane's north end
+L1_N = -1776                            # AFTER: the lane L1 north of here is of R2 (with the arcade), south of it R3
+
+
+def town_tex(w, v):
+    """A texture of the town module in the copy w's look."""
+    if v == TOWN.FILM_TEX:              # no film: the screen blank, lit
+        v = TOWN.CIN["R0"]
+    if v == MAP29_SLABS:
+        return LOOKS[w]["slabs"]
+    if v == MAP29_ASPHALT:
+        return LOOKS[w]["ground"]
+    if w != NOW and v in CANOPY_OUT:
+        return CANOPY_OUT[v]
+    if w in (NOW, AFTER) and v in CINEMA_NOW:
+        return CINEMA_NOW[v]
+    return v
+
+
+def inbox(p, box):
+    return box[0] <= p[0] <= box[2] and box[1] <= p[1] <= box[3]
+
+
+def middle(poly):
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    return ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+
+
+def town_light(w, k, poly):
+    """The town's light (laid at MAP29's night) at the copy w: NOW as laid; THEN and BEFORE by day (the open air the
+    street's light, its lamps' pools gone; the market's hall, the arcade and the dock's gate up as MAP29's day; the
+    picture house its own); AFTER no lamp lit (the open air the street's)."""
+    light, c = k["light"], middle(poly)
+    if inbox(c, CANOPY_CONTROL):
+        return CANOPY_LIGHT[w]
+    if w == NOW:
+        return light
+    if k.get("ctex") == "F_SKY1" and light >= NIGHT_LT:
+        return LOOKS[w]["street"]
+    if w in (THEN, BEFORE):
+        for box, up in DAYLIT:
+            if inbox(c, box):
+                return light + up + (16 if w == BEFORE else 0)
+    return light
+
+
+class TownKeys:
+    """m.lineprops as the town module sees it: its keys in NOW's coordinates."""
+    def __init__(self, cp):
+        self.cp = cp
+
+    def _k(self, key):
+        return frozenset(self.cp.P(p) for p in key)
+
+    def __contains__(self, key):
+        return self._k(key) in m.lineprops
+
+    def __getitem__(self, key):
+        return m.lineprops[self._k(key)]
+
+    def __setitem__(self, key, v):
+        m.lineprops[self._k(key)] = v
+
+    def __delitem__(self, key):
+        del m.lineprops[self._k(key)]
+
+    def pop(self, key, *default):
+        return m.lineprops.pop(self._k(key), *default)
+
+
+class TownMap:
+    """The Map the town module lays into, standing for the copy cp of MAP30's: every point in the copy's place, every
+    texture in its look (town_tex), the module's ids the copy's own (TOWN_STEP), its light the copy's (town_light),
+    what MAP30 does not take left out (AFTER no thing of it; the pick-ups; the ids no script here names)."""
+    def __init__(self, cp):
+        self.cp, self.when = cp, cp.when
+        self.sectors, self.polys, self.align = m.sectors, m.polys, m.align
+        self.lineprops = TownKeys(cp)
+
+    def rid(self, v):
+        return v + TOWN_STEP * ajarthen.ID_STEP[self.when] if v in TOWN_IDS else v
+
+    def sector(self, poly, **k):
+        for key in ("wall", "side", "ftex", "ctex"):
+            if k.get(key):
+                k[key] = town_tex(self.when, k[key])
+        if k.get("id"):
+            k["id"] = self.rid(k["id"])
+        if "light" in k:
+            k["light"] = town_light(self.when, k, poly)
+        return m.sector([self.cp.P(p) for p in poly], **k)
+
+    def line(self, a, b, **k):
+        for key in ("mid", "upper", "lower"):
+            if k.get(key):
+                k[key] = town_tex(self.when, k[key])
+        if k.get("id"):
+            k["id"] = self.rid(k["id"])
+        if k.get("args"):
+            k["args"] = (self.rid(k["args"][0]),) + tuple(k["args"][1:])
+        if k.get("whole"):
+            k["whole"] = tuple(self.cp.P(p) for p in k["whole"])
+        m.line(self.cp.P(a), self.cp.P(b), **k)
+
+    def cut(self, *pts):
+        m.cut(*(self.cp.P(p) for p in pts))
+
+    def thing(self, x, y, type, **k):
+        w = self.when
+        if w == AFTER or type in TOWN_PICKUPS or type == ajarmap.AMBUSH_T:
+            return
+        if k.get("id") in TOWN_TIDS:
+            del k["id"]
+        if type == TOWN.SIGNAL_T and w in (THEN, BEFORE):
+            type = SIGNAL_OUT_T
+        m.thing(*self.cp.P((x, y)), type, **k)
+
+
+def stand_in(cp):
+    """What the town module takes from MAP29's module (map_secondfix_town.build(M)), for the copy cp."""
+    tm = TownMap(cp)
+
+    def cut_line(a, b, **k):
+        tm.cut(a, b)
+        tm.line(a, b, **k)
+
+    def front(x, y1, y2, tex, windows=(), win=None):         # (map_secondfix.front, with no windows here)
+        assert not windows
+        cut_line((x, y1), (x, y2), mid=tex)
+
+    def pools(spots, base, box):                              # (map_return_square.pools)
+        out = []
+        for d, up in POOLS:
+            for x, y in spots:
+                a, b, c, e = max(x - d, box[0]), max(y - d, box[1]), min(x + d, box[2]), min(y + d, box[3])
+                if a < c and b < e:
+                    out.append(((a, b, c, e), dict(light=min(255, base + up))))
+        return out
+
+    return types.SimpleNamespace(
+        m=tm, GROUND_ONLY=True, WF=WF, EF=EF, STREET_S=STREET_S, SD_FRONT=SD_FRONT, CW=CW, PAVE=PAVE, LT=NIGHT_LT,
+        OPEN=dict(ceil=SKY_TOP, ctex="F_SKY1"), LAMP=2028, LAMP_TID=2991, STREET_LAMPS=[], SLABS=MAP29_SLABS,
+        ASPHALT=MAP29_ASPHALT, HOUSES_W=HOUSES_W, HOUSES_E=HOUSES_E, H4=types.SimpleNamespace(YARD=dict(ftex=SETTS)),
+        BULKHEAD_T=20578, cut_line=cut_line, front=front, pools=pools)
+
+
+# AFTER, taken: the town's names (NOW's, as AFTER wears them) by what each is, to the stretch's Doom name (TAKEN)
+def _parts(**by):
+    return {n: part for part, names in by.items() for n in names.split()}
+
+
+TOWN_PARTS = _parts(
+    wall="AJ8XS AJ9XS AJ28DKB AJ8K3 AJ4G1 AJ29LB AJ29LC AJ29LW AJ29MW AJ29MA AJ29CB AJ29VB AJ29R3 AJ29NB AJ29BL AJ29FB "
+         "AJ29GZ AJYB3 AJYF3 AJYG3 AJYW3 AJYPB3 AJYPD3 AJYR03 AJYSP3",
+    window="AJ29R1 AJ29FG AJYBO3",
+    door="AJ29LD AJ29LX AJ29LY AJ29R2 AJ29EX AJ29CD AJ22FS",
+    facade="AJ29CF AJ29CN AJ29MF AJ29VD AJ29VA AJ29VP AJ29RN",
+    bars="AJ29GL AJ29MG AJ29VG AJ29RA",
+    trim="AJTRIM AJ28DBN AJ29BK AJ29CQ AJ29FS AJ29FT AJ29HC AJ29IC AJ29KC AJ29PJ AJ29PK AJ29PN AJ29PQ AJ29TB AJ29TS "
+         "AJ29TT AJ29WS AJYCS3 AJYSB3 AJYSS3 AJYTT3",
+    slabs="AJTRIMF AJQPV AJ28DBL AJ29BJ AJ29FU AJ29HD AJ29TP AJ29TQ AJ29WT AJ29RF AJBOARD AJYBF3 AJYFF3 AJYHF3 AJYRG3 "
+          "AJYSF3",
+    ground="AJQAS AJ4F1",
+    soffit="AJ29GF AJ29GY AJ29SM AJYBC3 AJYFC3 AJYFL3 AJYHC3",
+    keep="AJFRAME AJRAIL CEIL5_1")
+LANE_STRIP = (TOWN.L1[0], WALL[3][0], TOWN.L1[2], WALL[3][1])   # Doom's wall across the lane: R3's, as the street's
+
+
+def doom_name(n, region):
+    """Name n (a texture or flat of the south ground AFTER) in region n's look taken; None: it stays."""
+    if n in ("F_SKY1", "-", None) or n == DOOM_WALL:
+        return None
+    part = TOWN_PARTS.get(n)
+    assert part, f"the south ground AFTER: {n} has no part in TOWN_PARTS"
+    if part == "keep":
+        return None
+    d = TAKEN[region]
+    return d.get(part) or d["wall" if part in ("facade", "fence", "bars", "sign") else part]
+
+
+def names_on_edges(todo):
+    """For each sector first..last: the names on its floor, ceiling, walls and the faces on its edges (a line's middle,
+    upper and lower, whichever side), so that its look taken names each (leak.zs: a face goes by its owner's look)."""
+    vert, horiz = {}, {}
+    for key, p in m.lineprops.items():
+        if len(key) != 2:
+            continue
+        a, b = tuple(key)
+        nm = {p[k] for k in ("mid", "upper", "lower") if p.get(k)}
+        if not nm:
+            continue
+        if a[0] == b[0]:
+            vert.setdefault(a[0], []).append((min(a[1], b[1]), max(a[1], b[1]), nm))
+        elif a[1] == b[1]:
+            horiz.setdefault(a[1], []).append((min(a[0], b[0]), max(a[0], b[0]), nm))
+    out = {}
+    for i in todo:
+        s, poly = m.sectors[i], m.polys[i]
+        nm = {s["ftex"], s["ctex"], s["wall"], s["side"]}
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if a[0] == b[0]:
+                lo, hi, at = min(a[1], b[1]), max(a[1], b[1]), vert.get(a[0], ())
+            elif a[1] == b[1]:
+                lo, hi, at = min(a[0], b[0]), max(a[0], b[0]), horiz.get(a[1], ())
+            else:
+                continue
+            for u, v, names in at:
+                if u < hi and v > lo:
+                    nm |= names
+        out[i] = nm
+    return out
+
+
+def town_look(names, region, strip=False):
+    pairs = sorted((n, doom_name(n, region)) for n in names)
+    look = " ".join(f"{n}={d}" for n, d in pairs if d and d != n)
+    return (look + " F_SKY1=FLAT1").strip() if strip else look
+
+
+def town_regions():
+    """AFTER: each sector of the south ground, the frames' reveals and recesses AFTER, of its region with its look
+    taken; Doom's wall across the lane L1 (LANE_STRIP: its sectors cut out of the lane's)."""
+    first, last = TOWN_SECTORS[AFTER]
+    dy = t.after.dy
+    x1, y1, x2, y2 = LANE_STRIP
+    added = []
+    for i in range(first, last):                            # the lane's sectors across the strip, cut along it
+        poly = m.polys[i]
+        bx1, by1 = min(p[0] for p in poly), min(p[1] for p in poly) - dy
+        bx2, by2 = max(p[0] for p in poly), max(p[1] for p in poly) - dy
+        if not (bx1 >= x1 and bx2 <= x2 and by1 < y2 and by2 > y1):
+            continue
+        assert len(poly) == 4 and m.sectors[i]["ctex"] == "F_SKY1", ("the lane's strip cuts a sector it cannot", poly)
+        cuts = sorted({by1, by2} | {v for v in (y1, y2) if by1 < v < by2})
+        pieces = [rect(bx1, a + dy, bx2, b + dy) for a, b in zip(cuts, cuts[1:])]
+        m.polys[i] = _clockwise(pieces[0])
+        for p in pieces[1:]:
+            added.append(m.sector(p, **{k: v for k, v in m.sectors[i].items() if k != "raw"}, raw=dict(m.sectors[i]["raw"])))
+    todo = list(range(first, last)) + added
+    todo += [FRAME_REVEALS[AFTER, n] for n in (FRAME_B, FRAME_C)]
+    recess = {}
+    for n in (FRAME_B, FRAME_C):
+        a, b = FRAME_RECESSES[n]
+        for i in range(a, b):
+            if all(p[1] < AT[1] - OFF // 2 for p in m.polys[i]):
+                recess[i] = TAKES[n]
+                todo.append(i)
+    names = names_on_edges(todo)
+    for i in todo:
+        s, c = m.sectors[i], middle(m.polys[i])
+        c = (c[0], c[1] - dy)
+        if i in recess:
+            n = recess[i]
+        elif inbox(c, TOWN.ARCADE) or inbox(c, TOWN.DOCK_GATE) or (inbox(c, TOWN.L1) and c[1] > L1_N):
+            n = R2
+        else:
+            n = R3
+        strip = inbox(c, LANE_STRIP) and LANE_STRIP[1] < c[1] < LANE_STRIP[3] and i not in recess
+        light = TAKEN[n]["light"] if s["ctex"] == "F_SKY1" else ROOM_D_LIGHT + 16
+        raw = dict(s["raw"], **leak(n, town_look(names[i], n, strip), light))
+        if strip:
+            s.update(id=TAG[R3], wall=DOOM_WALL)
+            raw.update(heights(ceils=(SKY_TOP, s["floor"]), hold=True))
+        s["raw"] = raw
+
+
+TOWN_SECTORS = {}                       # each copy's sectors of the south ground: (first, last)
+
+
+def town(cp):
+    """The south ground at the copy cp's time, and MAP30's changes to it: the dock's gate shut (its leaves across the
+    lane, not folded back)."""
+    first = len(m.sectors)
+    TOWN.build(stand_in(cp))
+    for i in range(first, len(m.sectors)):                  # the leaves folded back: the lane's ground
+        bb = [p - d for p, d in zip(min(m.polys[i]) + max(m.polys[i]), (cp.dx, cp.dy, cp.dx, cp.dy))]
+        if tuple(bb) in [tuple(g) for g in TOWN.GATE_LEAVES]:
+            m.sectors[i].update(floor=0, ftex=SETTS, side=m.sectors[i]["wall"])
+    g = TOWN.DOCK_GATE
+    cp.line((g[0], g[1]), (g[2], g[1]), mid=GATE_SHUT, midboth=True, blocking=True, dontpegbottom=True)
+    cp.line((g[0], g[3]), (g[2], g[3]), mid=DARK)
+    TOWN_SECTORS[cp.when] = (first, len(m.sectors))
+
+
+# =================================================================================================================
 # BUILD
 # =================================================================================================================
 for _cp in t.copies:
     square(_cp)
+    told(_cp)
     bus(_cp)
     street(_cp)
+    town(_cp)
 doorways()
 rooms()
-for _n, (_a, _b, _out, _f) in {FRAME_A: (*FRAME_A_AT, (0, -1), 0),
-                               FRAME_B: ((WF - REVEAL, FRAME_B_AT[0]), (WF - REVEAL, FRAME_B_AT[1]), (-1, 0), PAVE),
-                               FRAME_C: ((WF - REVEAL, FRAME_C_AT[0]), (WF - REVEAL, FRAME_C_AT[1]), (-1, 0), PAVE)}.items():
+# the frames: a in the square's pier; b in the picture house's auditorium (its south wall, the lowest tier, facing north
+# onto the side aisle), c in the market hall's east wall under the clock (facing west); b and c each behind a reveal of
+# the room it stands in
+for _cp in t.copies:
+    _w = _cp.when
+    FRAME_REVEALS[_w, FRAME_B] = reveal(_cp, *FRAME_B_WALL, (0, -1), 0, town_tex(_w, TOWN.CIN["G"]), TOWN.LIGHT["aud"] - 16)
+    FRAME_REVEALS[_w, FRAME_C] = reveal(_cp, *FRAME_C_WALL, (1, 0), TOWN.HALL_FLOOR, TOWN.MKT_WALL,
+                                        town_light(_w, dict(light=TOWN.LIGHT["market"] - 16), FRAME_C_WALL))
+for _n, (_a, _b, _out, _f) in FRAMES.items():
     _k = len(m.sectors)
     t.frame(_a, _b, _out, _n, _f)
-    region_of(_k, TAKES[_n])                # AFTER its recess is of the stretch it takes
+    FRAME_RECESSES[_n] = (_k, len(m.sectors))       # AFTER its recess is of the stretch it takes (b, c: town_regions,
+    if _n == FRAME_A:                               # with the look of the room they stand in)
+        region_of(_k, TAKES[_n])
 
 # the doors, hung at the start
 ajarmap.door(m, BLUE, *t.now.P((1952, 136)), frame=FRAME_A)                          # D1, NOW in a
-ajarmap.door(m, YELLOW, *t.then.P((2100, -1068)), frame=FRAME_B + STEP[THEN])         # D2, THEN in b
-ajarmap.door(m, PINK, *t.before.P((2100, -1724)), frame=FRAME_C + STEP[BEFORE])       # D3, BEFORE in c
+ajarmap.door(m, YELLOW, *t.then.P(DOOR_B_AT), frame=FRAME_B + STEP[THEN])            # D2, THEN in b
+ajarmap.door(m, PINK, *t.before.P(DOOR_C_AT), frame=FRAME_C + STEP[BEFORE])          # D3, BEFORE in c
+
+# AFTER: the south ground's regions (R2 the arcade and the lane north of L1_N, R3 the rest), Doom's wall across the
+# lane (R3's, as the street's strip), and every new sector's look taken (town_regions)
+town_regions()
 
 # AFTER: the tenants (Doom's commonest), the regions, limbo, the player
 TENANTS = {R1: ((2200, -600, 3001), (2260, -900, 3004), (2160, -380, 3001)),
@@ -1016,7 +1393,7 @@ def R(name, w):
     return f"{name}@{TN[w]}"
 
 
-_frames = {FRAME_A: "R0", FRAME_B: "R1", FRAME_C: "R2", HOME1: "X1", HOME2: "X2", HOME3: "X3"}
+_frames = {FRAME_A: "R0", FRAME_B: "R3", FRAME_C: "R3", HOME1: "X1", HOME2: "X2", HOME3: "X3"}
 _walk = []
 for _w in EARLIER:
     for _a, _b in (("R0", "R1"), ("R1", "R2"), ("R2", "R3")):

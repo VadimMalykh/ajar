@@ -1094,7 +1094,12 @@ version, not the map. Owed**, each struck by the task that builds it:
 - **The second version: the town whole, the doors apart** (Vadim, 2026-12-12: "it rather look like too narrow and
   small all going around one puzzle"; his choice: MAP29's whole town). "MAP30: the second version, the town whole",
   at the end: stage 1 the ground at four times with frames b and c in the picture house and the market, stage 2 the
-  fights (the item "Company and fights" above), stage 3 the dress.
+  fights (the item "Company and fights" above), stage 3 the dress. **Stage 1 is built** (task `map30-whole`,
+  2026-12-12: "MAP30: the second version, stage 1: the town whole, as built", at the end). What stage 1 leaves out,
+  still owed: no things, monsters or pick-ups in the new places at any time (stage 2); MAP29's day and night scripts
+  not run (the market's clock still, the railway's signal fixed, the lamps fixed by time); the film a blank lit
+  screen; the cold store a shut room; the safe deposit's front over Doom's steps keeps the town's picture when R3 is
+  taken; the foyer stair's rails stay brass in Doom's look; the route board's lamp discs read unlit in the views.
 
 How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
 map30 concept and ideas": "MAP30: the survey, and the concept as a proposal", at the end): the survey (the old-door
@@ -60284,3 +60289,88 @@ GREEN or RED (the rubble pieces are against the walls, the runner's pieces are f
 **His to judge:** whether the first look from the breach is "barely recognizable" enough and the second look still
 MAP01's hall; whether the hole and the mound read as the roof fallen in; the light; whether the pit's way out
 (the mound) is found; whether Doom's east should come further west.
+## MAP30: the second version, stage 1: the town whole, as built (2026-12-12, task `map30-whole`)
+
+A worker on Opus for Claude on Fable; not played by Vadim. Built as "MAP30: the second version, the town whole"
+designs it, its stage 1 without the plan's company: MAP29's whole town at the four times, the doors b and c moved
+into the picture house and the market, AFTER's regions over the new ground, the plan at the stop and the route
+board's names. The square, the bus and the end are as they were (other tasks change them).
+
+**The ground.** South of y -2944, at NOW, THEN, BEFORE and AFTER, MAP29's four places as its third version has them:
+the street's south half to the railway's viaduct (its gates shut under the arch), the picture house THE PALACE with
+its front open, the foyer, the two passages, the box and the auditorium in tiers, its back exit opening by USE onto
+the lane; the market with its two gateways, stalls, columns and the clock; the arcade; the back lanes L1, L2 and L3.
+The first version's end across the street at y -2944 is gone; the lane's north end at the store's dock is its gate,
+shut at every time. They are laid by `tools/map_secondfix_town.py` itself, called through a stand-in for MAP29's
+module (`town()` in `tools/map_asyouwere.py`): its ids 2960..2979 move up by 100 a time, its points by the time's
+offset. A new switch in that module, GROUND_ONLY (off for MAP29, whose bytes are unchanged), leaves out the cold
+store's inside (in MAP30 a shut room) and THE DAY's company. Left out on purpose: monsters and pick-ups, the film
+(the screen is the blank lit screen of the cinema's look), MAP29's night and day scripts. So the market's clock
+stands still, the railway's signal is lit NOW and out THEN and BEFORE (a small actor of its own, Map30SignalOut,
+editor number 20700, `src/zscript/map30.zs`), and AFTER the new places have no things at all.
+
+**The looks.** THEN is MAP29 by day (the street at MAP22's day light, the market and the arcade lighter, the picture
+house at its own light, the canopy's lamps out); BEFORE the same, brighter; NOW MAP29's night with its lamps' pools,
+the picture house inside in the cinema's look 3 (MAP31's; its front is the Palace's own front at every time, since
+there is no front of look 3); AFTER NOW's walls at AFTER's light with no lamp lit, and where a stretch is taken
+Doom's, name by name (`TOWN_PARTS` classifies every name the new places show, a check stops the build on one that is
+not).
+
+**The frames.** b (106) is in the auditorium's south wall on its lowest tier, facing north, nothing behind it; c
+(107) in the market hall's east wall under the clock, facing west, the aisle by the clock before it. Each stands 4
+behind its wall in a reveal of the wall's own picture. The old frames b and c in the west front are gone (the store's
+front runs whole there). YELLOW hangs THEN in b, PINK BEFORE in c, the ids as before. The proof (PUZZLE with b and c
+in R3) says "solvable in 6 door actions, 1004 states, 0 stuck".
+
+**AFTER's regions.** R1 as before. R2 the street's middle and also the arcade, the dock's gate and L1 north of y
+-1776. R3 everything south of it: the site, the safe deposit with the steps and the breach, the south half, the
+picture house, the market, the lanes south of y -1776. Doom's wall across L1 is a strip y -1792..-1776 built as R3's
+strip across the street (R3's tag, its ceiling down while taken). The recesses of b and c AFTER are of R3 with the
+look of the room they stand in.
+
+**Told.** On the shelter's south wall east of the brass door, at every time, a town plan: an enamel plate (new by
+day, forty years old by night: faded, chipped, rust from its screws), north to the left, with the square and the stop
+(YOU ARE HERE), the High Street to the railway, the arcade and the back lane, THE PALACE and the MARKET HALL, and the
+three lines' roundels 1, 2, 3 in the route board's lamp colours at the frames a, b and c (AJ30MD, AJ30MN). On the
+shelter's east wall north of the lamps the board's names on its dark panel: 1 THE STOP, 2 THE PALACE, 3 THE MARKET
+(AJ30N).
+
+**Checks.** MODE 10 walks the new ground at each time by real movement (the stop, the street to the viaduct, the
+gates hold, into the picture house by its front, the foyer, the auditorium's side aisle, out by the back exit, up the
+lane, the dock's gate holds, the arcade, the market, back to the square; AFTER after the three doors are put home by
+script). MODES 1, 2 and 3 follow the new places; MODE 3 also checks AFTER with R2 free and R3 taken that he cannot
+pass south by the lane or by the street. MODE 11 takes the views (64). On the last package: MODE 1 29 of 29, MODE 2
+twice 30 and the end's 66 each time (once, on an earlier package, the end's "THE END 192 into the hall" missed by a
+quarter of a unit in y, 321.3 against 320 +-1: the end's walk, not this task's), MODE 3 24, MODE 10 45; mapcheck only
+the watched cell's known pit, thingcheck 0, bandcheck's new steps all MAP29's own (its crates, the viaduct's slab, the
+auditorium's tiers, the foyer) at the four times; MAP29 modes 1, 40 to 43, ROUND 1 and LOOP 1 pass; pkgdiff against
+main: MAP30.wad, mapinfo, textures.txt, zscript.zs, map30test.zs and the new map30.zs and three pictures, every other
+entry (MAP29, MAP01, LOOP, ROUND among them) identical. After main's houses round the square were merged in
+(`map30-square`): 2,161 sectors, 6,960 lines, 11,236 sides, 246 things, MAP30.wad 1,755,234 bytes (main's 887,
+2,851, 4,325, 207 and 660,987); the proof as before; MODE 1 29, 2 twice 30 and 66, 3 24, 5 64, 10 45, views 4, 6
+and 11 taken; mapcheck the known pit only, thingcheck 0; the square's sky rule passes with my ground as it is (it
+looks at the square alone). After main's old hall AFTER (`map30-oldhall`) and the dimmer glow in c: 2,213 sectors,
+7,206 lines, 11,692 sides, 238 things, MAP30.wad 1,815,166 bytes (main's 939, 3,097, 4,781, 199 and 720,007); the
+proof "solvable in 6 door actions, 1004 states, 0 stuck"; MODE 1 29, 2 twice 30 and 66, 3 24, 5 64, 10 45, views 6
+and 11 taken; mapcheck the known pit only, thingcheck 0; bandcheck 162 steps and 48 lintels against main's 106 and
+44, every new one MAP29's own; pkgdiff against main as above (5 differ, 4 new, 6,272 identical, LOOP, MAP29, MAP01,
+ROUND, FLOOD among them).
+
+**Size.** 1,698 sectors, 5,783 lines, 9,173 sides, 4,085 vertices, 240 things (the first version 424, 1,674,
+2,262, 1,254, 201); TEXTMAP 1.45 MB, MAP30.wad 1,447,269 bytes (356,492). The generator takes 6 s (2 s); the whole
+build about 7 minutes as before. MAP29's own bytes are unchanged.
+
+**Departures and what is left.** The picture house's front is the Palace's at every time (the cinema's look 3 has
+no front); the film is the blank lit screen; MAP29's clock is still and its signal does not change by itself; the
+lane's bulkhead stays lit NOW, THEN and BEFORE; the cold store is a shut room; the new places have no things AFTER;
+the ports and the glare of the projection box are kept as one-sided portals at each time (ids + 100 a time); taken,
+the arcade's arches become Doom's bars (MIDBARS3, and MIDGRATE added to the look). The plan has north to the left
+(the plate is wide, the town long), with its arrow. No monsters, pick-ups or secrets in the new ground (stage 2).
+A door in frame c glows at under half its colour (`Map30Glow`, map30.zs): at its full glow the market's white tiles
+round it went to blank white (the coordinator's look at the view of c BEFORE); the market's own light was not the
+cause (at 176 the tiles still went white) and stays as built.
+
+**What stage 1 leaves out**, owed (and in "Owed", MAP30, the item "The second version"): no things, monsters or
+pick-ups in the new places at any time (stage 2); MAP29's day and night scripts not run (clock, signal, lamps); the
+film a blank screen; the cold store shut; the safe deposit's front keeping the town's picture when R3 is taken; the
+foyer rails brass in Doom's look; the route board's lamp discs reading unlit.
