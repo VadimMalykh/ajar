@@ -267,7 +267,7 @@ def run(cp, x, y1, y2, tex, pieces=()):
 
 def over(cp, a, b, tex, lower=None):
     """The front `tex` carries on over the opening a-b (top-pegged from the sky's edge), and under it (`lower`)."""
-    cp.line(a, b, upper=tex, dontpegtop=True, **(dict(lower=lower) if lower else {}))
+    cp.line(a, b, upper=tex, dontpegtop=True, **(dict(lower=lower, dontpegbottom=True) if lower else {}))
 
 
 # =================================================================================================================
@@ -312,7 +312,8 @@ def square(cp):
         cp.cut(*[(x, y) for p in GATE_PIERS for x in p])
         for a, b in GATE_PIERS:
             cp.line((a, y), (b, y), lower=stone)
-        cp.line((GATE[0], y), (GATE[1], y), upper=stone)     # the lintel, 128..144
+    for y in (GATE_Y, GATE_BACK):           # the lintel, 128..144, on the square's side and the forecourt's
+        cp.line((GATE[0], y), (GATE[1], y), upper=stone, dontpegtop=True)
     # the shelter: a roof at 128, the brass door shut, the route board
     sh = dict(floor=0, ceil=SHELTER_TOP, ftex=L["slabs"], ctex=L["soffit"], wall=L["shelter"], light=L["light"] + 6)
     cp.room(SHELTER, **sh)
