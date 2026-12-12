@@ -105,7 +105,7 @@ class AjarFlood : EventHandler
 		{
 			if (!d.frame || d.IsPair()) continue;
 			if (d.Colour() == RED_COLOUR && !red) red = d;
-			if (d.Colour() == GREEN_COLOUR && !green) green = d;
+			if (d.Colour() == GREEN_COLOUR && (!green || (d.IsOld() && !green.IsOld()))) green = d;     // an old GREEN first (MAP30: the old hall's, not the town's)
 		}
 		if (!red || !green) return false;
 		redFrame = red.frame.args[0];

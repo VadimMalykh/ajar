@@ -36,7 +36,8 @@
 //      "cross=N", default 0; shooting from the gallery until then) off the gallery's edge and at a run to RED's far side
 //      and into the old cell: the time from Seize, his health at the run's start and in the cell, the damage on the way;
 //      then in the cell's far corner, RED left hung, shooting at what comes in, until the rescue: when the first monster
-//      comes in, when he is rescued. ("limit=N": modes 9 to 11 stop at N seconds, default 75.)
+//      comes in, when he is rescued. ("limit=N": modes 9 to 11 stop at N seconds, default 75; past 75 with
+//      CFG=smoke_LOOP_long.cfg, 180 seconds.)
 //  11  measured: the flood alone. He stands on the gallery, not killable, not shooting: the flood each 5 s, the hall at
 //      15, 30, 45, 60 s; the kinds spawned before and after 30 s (light, then full)
 // Ids: AjarLoop's constants (loop.zs).
@@ -1308,11 +1309,21 @@ class LoopTest : EventHandler
 			Keys();
 		}
 	}
+	string hurtBy;
 	int dmg, kills, hisKills, deadAt, crossAfter, limit, cellAt, killsAtCell, firstIn;
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!Testing() || !fl || !e.Thing) return;
-		if (e.Thing.player) { dmg += e.Damage; return; }
+		if (e.Thing.player)
+		{
+			dmg += e.Damage;
+			string by = e.DamageSource ? e.DamageSource.GetClassName() .. "" : "none";
+			if (e.DamageSource && fl.Region(e.DamageSource.pos.xy) == AjarFlood.HALL && e.DamageSource.pos.z < 100) by = by .. "(hall floor)";
+			else if (e.DamageSource && L.OnGallery(e.DamageSource)) by = by .. "(gallery)";
+			else if (e.DamageSource) by = by .. "(" .. Region(e.DamageSource) .. ")";
+			hurtBy.AppendFormat(" %s %d;", by, e.Damage);
+			return;
+		}
 		if (e.DamageSource && e.DamageSource.player && fl.Index(e.Thing) >= 0 && e.Thing.health <= 0) hisKills++;
 	}
 	override void WorldThingDied(WorldEvent e)
@@ -1324,7 +1335,7 @@ class LoopTest : EventHandler
 	{
 		return String.Format("hall at 15/30/45/60 s: %d %d %d %d (alive %d %d %d %d); kinds before %d s: %d light, %d full; after: %d light, %d full; kills %d (his %d), shots %d, %s; health %d, damage %d",
 			hallAt[1], hallAt[2], hallAt[3], hallAt[4], aliveAt[1], aliveAt[2], aliveAt[3], aliveAt[4], fl.grow, lightBefore, fullBefore, lightAfter, fullAfter,
-			kills, hisKills, shots, AmmoS(), mo.health, dmg);
+			kills, hisKills, shots, AmmoS(), mo.health, dmg) .. "; hurt by:" .. hurtBy;
 	}
 	void Measure(PlayerPawn mo)
 	{
@@ -1357,6 +1368,7 @@ class LoopTest : EventHandler
 				walkSt = 10;
 				Info(String.Format("the run begins at %.1f s: %s, health %d; the hall %d", s / 35., Where(mo), mo.health, InHall()));
 				dmg = 0;
+				hurtBy = "";
 				Go();
 				break;
 			}
