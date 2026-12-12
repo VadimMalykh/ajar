@@ -19,7 +19,11 @@
 //   1 the start (the end's doors and places too); 2 the whole walk: the town's round (six door actions, the bus six
 //   times), up the steps to the landing, then looptest.zs's walk from there (LoopTest.TakeOver: through the breach,
 //   Seize, the old hall, the old cell, the capsule, the night room, the mouth, RED hung in 101, THE END, the level
-//   left); MAP01's two doors watched every tic; 3 refusals; 4 views (screenshots, cfg).
+//   left); MAP01's two doors watched every tic; 3 refusals; 4 views (screenshots, cfg); 5 round the bus at the four
+//   times (task `map30-square`: the pockets x 1600..1776 and 2576..2752, y 656..896, the west one's outer part x
+//   1536..1600, y 656..720, the strip behind the bus y 848..896, walked by real movement; the pockets' walls and the
+//   lane's fence along y 896 run at); 6 the views of the houses round the square, the forecourt and the lane alone
+//   (mode 4 takes them too, from its view 32 on).
 
 class Map30Test : EventHandler
 {
@@ -215,6 +219,8 @@ class Map30Test : EventHandler
 		else if (mode == 2) Walk(mo);
 		else if (mode == 3) Refusals(mo);
 		else if (mode == 4) Views(mo);
+		else if (mode == 5) Lane(mo);
+		else if (mode == 6 && T() % 70 == 0) SquareViews(mo, T() / 70);
 		Drive(mo);
 	}
 
@@ -597,6 +603,107 @@ class Map30Test : EventHandler
 		}
 	}
 
+	// --- 5: round the bus at each time (real movement) ------------------------------------------------------------
+	// AFTER, NOW, THEN, BEFORE in turn (he is set down in the square at each): into the west pocket (x 1600..1776, y
+	// 656..896), its outer part (x 1536..1600, y 656..720), along the strip behind the bus (y 848..896) to the east
+	// pocket (x 2576..2752), by the shelter back to the square; then at each of RUNS he runs at a wall or at the lane's
+	// fence (y 896) for 35 tics and must stay behind the bus or in a pocket, at that time (no doorway taken, the lane
+	// not entered).
+	static int LaneTime(int i) { return i == 0 ? AjarThen.T_AFTER : i == 1 ? AjarThen.T_NOW : i == 2 ? AjarThen.T_THEN : AjarThen.T_BEFORE; }
+	static string LaneName(int i) { return i == 0 ? "After" : i == 1 ? "Now" : i == 2 ? "Then" : "Before"; }
+	bool InBox(Actor mo, int t, double x1, double y1, double x2, double y2)
+	{
+		double y = mo.pos.y - Y(t);
+		return TimeOf(mo) == t && mo.pos.x > x1 && mo.pos.x < x2 && y > y1 && y < y2;
+	}
+	// behind the bus or in a pocket (or the west one's outer part) at time t: south of the lane's fence
+	bool Behind(Actor mo, int t)
+	{
+		if (TimeOf(mo) != t) return false;
+		double x = mo.pos.x, y = mo.pos.y - Y(t);
+		if (x <= 1536 || x >= 2752 || y <= 656 || y >= 896) return false;
+		return x > 1600 || y < 720;
+	}
+	// what stands in the lane, the pockets and the strip behind the bus at time t: lamps (Column) only, two but AFTER
+	string LaneThings(int t, out int lamps, out int others)
+	{
+		lamps = 0; others = 0;
+		string what = "";
+		let ai = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ai.Next()))
+		{
+			if (a.player || TimeOf(a) != t) continue;
+			double x = a.pos.x, y = a.pos.y - Y(t);
+			if (x < 1536 || x > 2816 || y < 656 || y > 1170 || (y < 848 && x > 1776 && x < 2576)) continue;
+			if (a is "Column") lamps++;
+			else { others++; what = what .. " " .. a.GetClassName(); }
+		}
+		return String.Format("lamps %d, others %d%s", lamps, others, what);
+	}
+	static const double RUN_X[] = { 1700, 2176, 2660, 1630, 1650, 2700, 1570, 1570, 1640, 2720 };
+	static const double RUN_Y[] = { 860, 870, 860, 870, 800, 800, 690, 690, 700, 700 };
+	static const double RUN_A[] = { 90, 90, 90, 135, 180, 0, 180, 90, 270, 270 };
+	static const string RUN_N[] = { "FenceWest", "FenceMiddle", "FenceEast", "FenceCorner", "WestPocketWall", "EastPocketWall",
+		"OuterPartWest", "OuterPartNorth", "WestPocketSouthWall", "EastPocketSouthWall" };
+	const RUNS = 10;
+	const LANE_STEPS = 6 + RUNS;
+	void Lane(Actor mo)
+	{
+		int i = step / LANE_STEPS, k = step % LANE_STEPS;
+		if (i >= 4)
+		{
+			if (!finished) Done();
+			return;
+		}
+		int t = LaneTime(i);
+		double dy = Y(t);
+		string n = LaneName(i);
+		if (k == 0)
+		{
+			Pose(mo, 1720, 600 + dy, 90);
+			int lamps, others;
+			string s = LaneThings(t, lamps, others);
+			Check("laneThings" .. n, lamps == (t == AjarThen.T_AFTER ? 0 : 2) && others == 0, s);
+			Next();
+		}
+		else if (k == 1)
+		{
+			if (T() == 0) { Go(1700, 720 + dy); Go(1690, 800 + dy); }
+			else Upto(Arrived() && InBox(mo, t, 1600, 656, 1776, 896), 600, "roundWestPocket" .. n, Where(mo));
+		}
+		else if (k == 2)
+		{
+			if (T() == 0) { Go(1640, 690 + dy); Go(1568, 690 + dy); }
+			else Upto(Arrived() && InBox(mo, t, 1536, 656, 1600, 720), 600, "roundOuterPart" .. n, Where(mo));
+		}
+		else if (k == 3)
+		{
+			if (T() == 0) { Go(1690, 700 + dy); Go(1690, 872 + dy); Go(2176, 872 + dy); }
+			else Upto(Arrived() && InBox(mo, t, 1776, 848, 2576, 896), 900, "roundBehindTheBus" .. n, Where(mo));
+		}
+		else if (k == 4)
+		{
+			if (T() == 0) { Go(2660, 872 + dy); Go(2690, 760 + dy); }
+			else Upto(Arrived() && InBox(mo, t, 2576, 656, 2752, 896), 600, "roundEastPocket" .. n, Where(mo));
+		}
+		else if (k == 5)
+		{
+			if (T() == 0) { Go(2630, 620 + dy); Go(2560, 560 + dy); }   // short of mid-square: AFTER a stranger may stand there
+			else Upto(Arrived() && InPlace(mo, 0, t), 900, "roundBackToTheSquare" .. n, Where(mo));
+		}
+		else
+		{
+			int r = k - 6;
+			if (T() == 0) { Pose(mo, RUN_X[r], RUN_Y[r] + dy, RUN_A[r]); Keys(WALKKEY); }
+			else if (T() == 35)
+			{
+				Check("runAt" .. RUN_N[r] .. n, Behind(mo, t), Where(mo));
+				Next();
+			}
+		}
+	}
+
 	// --- 4: views (the cfg's screenshot every 70 tics) ------------------------------------------------------------
 	void Views(Actor mo)
 	{
@@ -641,11 +748,50 @@ class Map30Test : EventHandler
 		else if (v == 29) Pose(mo, 2760, -2200 + AY, 300, 12);         // 29 the hall from the gallery
 		else if (v == 30) Pose(mo, 2700, -2144 + AY, 180);             // 30 the breach shut, from the gallery
 		else if (v == 31) Pose(mo, 2820, -2560 + AY, 180);             // 31 RED's far side from the hall floor
-		else if (v == 32)
+		else if (v >= 32) SquareViews(mo, v - 32);
+	}
+
+	// --- 4 (from view 32) and 6 (these alone): the houses round the square, the lane seen behind the bus (task
+	// `map30-square`): at AFTER (the doors home by script: R1 free), NOW and THEN the same eighteen, BEFORE four, and
+	// his spot AFTER with R1 taken again (BLUE back in a) last. Time 0 AFTER, 1 NOW, 2 THEN, 3 BEFORE
+	static const double SV_X[] = { 2150, 1700, 2360, 1700, 2360, 2224, 2070, 2224, 1690, 1630, 2730, 2730, 2680, 1800, 2540, 1740, 2180, 2470 };
+	static const double SV_Y[] = { 520, 620, 620, 110, 110, -150, -230, -700, 872, 860, 872, 860, 800, 864, 872, 880, 950, 1040 };
+	static const double SV_A[] = { 270, 316, 234, 38, 142, 90, 40, 90, 0, 330, 180, 215, 205, 20, 200, 228, 145, 60 };
+	static const double SV_P[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, -6, 0, -6, -14, 0, -8, -10, 0, 0 };
+	// his spot; the square's four corners across it (north-west, north-east, south-west, south-east); the forecourt at
+	// the gateway under the houses; its south-west corner to the north-east; the street further south; the west pocket
+	// along the strip behind the bus; the west pocket across the bus's front end at the houses; the east pocket along
+	// the strip; the east pocket across the bus's back end; by the bus's back end (the arcade's front behind its corner);
+	// the strip behind the bus along the fence; the strip back over the bus at the houses; the west house's
+	// north end from the west pocket; in the lane (not his to stand in): a bench at a slant, the depot's gate and the wicket
+	const SV_N = 18;
+	static const int SV_BEFORE[] = { 0, 5, 13, 1 };
+	void SquareViews(Actor mo, int k)
+	{
+		if (k == 0)
 		{
 			let lp = AjarLoop.Get();
 			Info(String.Format("views: BLUE %d; %s; seized %d, the breach shut %d", blue.frame ? blue.frame.args[0] : 0, Gates(), lp && lp.seized, lp && lp.breachShut));
-			Done();
+			if (mode == 6)                  // (mode 4 freed them at view 23)
+			{
+				UseBy(mo, 105); UseBy(mo, 108);
+				UseBy(mo, 126); UseBy(mo, 129);
+				UseBy(mo, 147); UseBy(mo, 150);
+				Info(String.Format("views: freed; %s", Gates()));
+			}
 		}
+		int n = 3 * SV_N + 4;
+		int t, i;
+		if (k < 3 * SV_N) { t = k / SV_N; i = k % SV_N; }
+		else if (k < n) { t = 3; i = SV_BEFORE[k - 3 * SV_N]; }
+		else if (k == n)
+		{
+			UseBy(mo, 108); UseBy(mo, 105);             // BLUE back in a: R1 taken AFTER, the gateway's soffit down
+			Info(String.Format("views: BLUE back in a; %s", Gates()));
+			Pose(mo, SV_X[0], SV_Y[0] + AY, SV_A[0]);
+			return;
+		}
+		else { Done(); return; }
+		Pose(mo, SV_X[i], SV_Y[i] + Y(LaneTime(t)), SV_A[i], SV_P[i]);
 	}
 }
