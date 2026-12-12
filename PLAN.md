@@ -60088,7 +60088,13 @@ shelter's east wall north of the lamps the board's names on its dark panel: 1 TH
 gates hold, into the picture house by its front, the foyer, the auditorium's side aisle, out by the back exit, up the
 lane, the dock's gate holds, the arcade, the market, back to the square; AFTER after the three doors are put home by
 script). MODES 1, 2 and 3 follow the new places; MODE 3 also checks AFTER with R2 free and R3 taken that he cannot
-pass south by the lane or by the street. MODE 11 takes the views.
+pass south by the lane or by the street. MODE 11 takes the views (64). On the last package: MODE 1 29 of 29, MODE 2
+twice 30 and the end's 66 each time (once, on an earlier package, the end's "THE END 192 into the hall" missed by a
+quarter of a unit in y, 321.3 against 320 +-1: the end's walk, not this task's), MODE 3 24, MODE 10 45; mapcheck only
+the watched cell's known pit, thingcheck 0, bandcheck's new steps all MAP29's own (its crates, the viaduct's slab, the
+auditorium's tiers, the foyer) at the four times; MAP29 modes 1, 40 to 43, ROUND 1 and LOOP 1 pass; pkgdiff against
+main: MAP30.wad, mapinfo, textures.txt, zscript.zs, map30test.zs and the new map30.zs and three pictures, every other
+entry (MAP29, MAP01, LOOP, ROUND among them) identical.
 
 **Size.** 1,698 sectors, 5,783 lines, 9,173 sides, 4,085 vertices, 240 things (the first version 424, 1,674,
 2,262, 1,254, 201); TEXTMAP 1.45 MB, MAP30.wad 1,447,269 bytes (356,492). The generator takes 6 s (2 s); the whole
