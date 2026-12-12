@@ -151,8 +151,42 @@ SUNK = ((2240, -440, (2160, -560, 2290, -330)),
         (2210, -1680, (2150, -1760, 2270, -1600)),
         (2200, -2150, (2150, -2280, 2280, -2030)),
         (2250, -2720, (2160, -2860, 2300, -2600)),
-        (2210, -3230, (2150, -3290, 2290, -3170)))
+        (2210, -3230, (2150, -3290, 2290, -3170)),
+        (2128, 235, (2070, 150, 2185, 320)),            # the square (task map30-after-far; its ground main's since
+        (1785, 290, (1720, 200, 1850, 380)))            # map30-square2): west of the gateway's way in, south of the bus
 SUNK_DEPTH, SUNK_FLOOR, SUNK_DARK, EDGE = 8, "RROCK09", 40, "AJ3WEDGE"   # (its light the road's less SUNK_DARK)
+
+
+# --- AFTER read from afar (task map30-after-far, 2026-12-12; Vadim at the High Street's south end AFTER: "Now it's just
+# city as in any other time"): geometry where the pictures fade with distance
+# a broken roofline at each wound that reaches the roof: the front's top lower there against the sky. (the front's line
+# x, the side its street is on (+1: east of the line, a west front), its town name, [(y from, y to, how far down from
+# the sky's 512)], NOW's y): a gap of three pieces, each its own height, three of the front's 64s long at most. Each
+# piece a closed sector behind the front's line (in the void behind it, GAP_DEEP deep: floor and ceiling at the wall's
+# new top, its ceiling the sky), so that the front's line is two-sided there: its lower face the front (lower
+# unpegged: laid from the street's sky as the one-sided front was), over it two skies and no upper drawn: the sky.
+# A closed piece at the sky's height caps each end (the wall's thickness seen across the gap). The lab's variants
+# (PLAN.md, "MAP30: AFTER read from afar"): this (A); B, a sector on the pavement in front of the line with its sky
+# lower; C, A with six narrow pieces: all three clean, B moves the front's picture, C's steps blur from afar
+GAP_DEEP = 8
+GAPS = [(2048, 1, "AJ8Y3", [(-1112, -1088, 112), (-1088, -1060, 160), (-1060, -1036, 88)]),     # the store's bay
+        (2400, -1, "AJ9XS", [(-2012, -1948, 104), (-1948, -1884, 160), (-1884, -1828, 80)]),    # the east houses
+        (2048, 1, "AJ8XS", [(-3800, -3740, 88), (-3740, -3676, 152), (-3676, -3620, 112)]),     # the west houses
+        (2480, -1, "AJ29SF", [(-2884, -2820, 96), (-2820, -2748, 160), (-2748, -2676, 112)])]  # the safe deposit
+SKY = 512
+# rubble under the wounds: (the wall's x, its street side, y from, y to, seed); three levels of the fallen front
+# (outer, middle, inner: 12, 24 and 40 over the pavement), each running out from the wall an uneven way, widest in the
+# middle (no recess: no slot), the outer one a little into the road
+HEAPS = [(2048, 1, -1104, -1036, 1),           # (the wall's x, its street side, NOW's y from, to, seed): the store
+         (2400, -1, -1984, -1836, 2),           # the east houses (the torch at y -2000 south of it)
+         (2048, 1, -3800, -3632, 3),            # the west houses
+         (2480, -1, -2884, -2680, 4)]           # the safe deposit (on its pavement, toward the street's)
+HEAP_LEVELS = ((12, 76, 104), (24, 44, 64), (40, 16, 36))     # (height over the pavement's 8, reach from, to)
+HEAP_HEIGHTS = ((8, 12, 16), (16, 20, 24, 28), (28, 32, 36, 40))   # each row's: outer, middle, inner
+HEAP_LIGHT = 16                 # a heap's cells over their ground: the broken masonry catches the light
+HEAP_LOOSE = 4
+RUBBLE_FLAT, RUBBLE_FACE = "AJ3WRBF", "AJ3WRBW"
+RUBBLE_TAKEN = {RUBBLE_FLAT: "RROCK09", RUBBLE_FACE: "STONE2"}        # taken: Doom's
 
 
 def wide():
@@ -283,6 +317,143 @@ def sunk(A, T):
     return new
 
 
+def box_of(poly):
+    xs, ys = [v[0] for v in poly], [v[1] for v in poly]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def is_box(poly):
+    x1, y1, x2, y2 = box_of(poly)
+    return len(poly) == 4 and all(v[0] in (x1, x2) and v[1] in (y1, y2) for v in poly)
+
+
+PROPS = ("floor", "ceil", "light", "wall", "ftex", "ctex", "color", "side", "id", "special", "lift")
+
+
+def carve(A, T, cells, why):
+    """Lay the boxes `cells` [((x1, y1, x2, y2), props or None)] (AFTER's coordinates, together one box) into the town's
+    sectors under them: each a box with no tag and no special, cut into its pieces outside the cells' box and its piece
+    of each cell (None: as it was, else the props over its own). Returns the new sectors."""
+    m, new = A.m, set()
+    X1, Y1 = min(c[0][0] for c in cells), min(c[0][1] for c in cells)
+    X2, Y2 = max(c[0][2] for c in cells), max(c[0][3] for c in cells)
+    assert sum((c[0][2] - c[0][0]) * (c[0][3] - c[0][1]) for c in cells) == (X2 - X1) * (Y2 - Y1), why
+    under = [i for i in T if (lambda b: b[0] < X2 and X1 < b[2] and b[1] < Y2 and Y1 < b[3])(box_of(m.polys[i]))]
+    covered = 0
+    for i in under:
+        poly, s = m.polys[i], m.sectors[i]
+        assert is_box(poly) and not s["id"] and not s["special"], f"{why}: not a plain box under it: {box_of(poly)} {s['id']}"
+        x1, y1, x2, y2 = box_of(poly)
+        bx1, by1, bx2, by2 = max(x1, X1), max(y1, Y1), min(x2, X2), min(y2, Y2)
+        covered += (bx2 - bx1) * (by2 - by1)
+        base = {k: s[k] for k in PROPS}
+        pieces = [((x1, y1, x2, by1), None), ((x1, by2, x2, y2), None), ((x1, by1, bx1, by2), None),
+                  ((bx2, by1, x2, by2), None)]
+        for (cx1, cy1, cx2, cy2), props in cells:
+            pieces.append(((max(cx1, bx1), max(cy1, by1), min(cx2, bx2), min(cy2, by2)), props))
+        first = True
+        for (px1, py1, px2, py2), props in pieces:
+            if px2 <= px1 or py2 <= py1:
+                continue
+            d = dict(base, **(props or {}))
+            if "brighter" in d:
+                d["light"] = base["light"] + d.pop("brighter")
+            raw = dict(s["raw"])
+            if props and props.get("look"):
+                d.pop("look")
+                if raw.get("user_look"):
+                    raw["user_look"] += " " + props["look"]
+            poly2 = _clockwise([(px1, py1), (px2, py1), (px2, py2), (px1, py2)])
+            if first:
+                m.polys[i] = poly2
+                s.update({k: v for k, v in d.items() if k in PROPS})
+                s["raw"] = raw
+                first = False
+            else:
+                new.add(m.sector(poly2, **{k: v for k, v in d.items() if k in PROPS}, raw=raw))
+    assert covered == (X2 - X1) * (Y2 - Y1), f"{why}: the town's sectors do not cover {(X1, Y1, X2, Y2)}"
+    return new
+
+
+def heaps(A, T):
+    """The fallen front at the foot of each street wound (HEAPS): rows 8 to 16 deep along the wall, in each the levels
+    HEAP_LEVELS out from the wall (the outer one a little into the road), their reaches growing to the heap's middle
+    and wandering, each row's heights its own; a level's next row never reaches past the level under it (no step of
+    more than 24 but up the wall); a few loose pieces (HEAP_LOOSE) lying in front of it."""
+    import math
+    import random
+    dy, new = A.t.after.dy, set()
+    look = " ".join(f"{k}={v}" for k, v in RUBBLE_TAKEN.items())
+    for x, sgn, ya, yb, seed in HEAPS:
+        rnd = random.Random(5000 + seed)
+        ys = [ya]
+        while yb - ys[-1] > 24:
+            ys.append(ys[-1] + rnd.randint(8, 16))
+        ys.append(yb)
+        n = len(ys) - 1
+        rows = []
+        for j in range(n):
+            f = (j + 0.5) / n
+            e = math.sin(math.pi * f) ** 0.6
+            r = []
+            for k, (h, lo, hi) in enumerate(HEAP_LEVELS):
+                v = round((e * rnd.uniform(lo, hi) + rnd.uniform(-10, 10)) / 4) * 4
+                if j in (0, n - 1) and k:              # the ends: the outer level only
+                    v = 0
+                r.append(max(0, v))
+            rows.append(r)
+        for _ in range(4):                                # each level within the one under it, in its row and the next
+            for j in range(n):
+                for k in (1, 2):
+                    lim = min(rows[jj][k - 1] for jj in (j - 1, j, j + 1) if 0 <= jj < n) - 8
+                    v = max(0, min(rows[j][k], lim))
+                    rows[j][k] = v if v >= 8 else 0
+        W = max(r[0] for r in rows) + 8
+        cells = []
+        for j, r in enumerate(rows):
+            y1, y2 = ys[j] + dy, ys[j + 1] + dy
+            edges = [0] + [v for v in r[::-1]] + [W]          # inner, middle, outer reach, the box's edge
+            props = [dict(floor=8 + rnd.choice(HEAP_HEIGHTS[k]), ftex=RUBBLE_FLAT, side=RUBBLE_FACE, look=look,
+                          brighter=HEAP_LIGHT) for k in (2, 1, 0)] + [None]
+            for a, b, p in zip(edges, edges[1:], props):
+                if b > a:
+                    x1, x2 = (x + a, x + b) if sgn > 0 else (x - b, x - a)
+                    cells.append(((x1, y1, x2, y2), p))
+        new |= carve(A, T | new, cells, f"MAP30 AFTER's heap at {x}, {ya}")
+        for k in range(HEAP_LOOSE):                       # loose pieces in front of it, on the ground
+            w, d = rnd.randrange(12, 24, 4), rnd.randrange(12, 24, 4)
+            yy = rnd.randrange(ya + 8, yb - 8 - d, 4)
+            out = W + rnd.randrange(4, 36, 4)
+            x1 = x + out if sgn > 0 else x - out - w
+            p = dict(floor=None, ftex=RUBBLE_FLAT, side=RUBBLE_FACE, look=look, brighter=HEAP_LIGHT)
+            box = (x1, yy + dy, x1 + w, yy + d + dy)
+            under = [i for i in T | new if inside(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), A.m.polys[i])]
+            p["floor"] = A.m.sectors[under[0]]["floor"] + rnd.choice((8, 12))
+            new |= carve(A, T | new, [(box, p)], f"MAP30 AFTER's loose piece at {box}")
+    return new
+
+
+def gaps(A, T):
+    """The broken roofline (GAPS). Returns (the new sectors, {a gap sector: (the front's name, its x)}) for the hook."""
+    m, dy = A.m, A.t.after.dy
+    new, front = set(), {}
+    for x, sgn, name, pieces in GAPS:
+        ref = [i for i in T if m.sectors[i]["ctex"] == "F_SKY1" and m.sectors[i]["ceil"] == SKY and
+               (lambda b: (b[0] == x if sgn > 0 else b[2] == x) and b[1] < pieces[1][0] + dy < b[3])(box_of(m.polys[i]))]
+        assert ref, f"MAP30 AFTER's gap at {x}: no street sector along it"
+        s = m.sectors[ref[0]]
+        bx1, bx2 = (x - GAP_DEEP, x) if sgn > 0 else (x, x + GAP_DEEP)
+        ends = [(pieces[0][0] - GAP_DEEP, pieces[0][0], 0), (pieces[-1][1], pieces[-1][1] + GAP_DEEP, 0)]
+        for y1, y2, d in pieces + ends:
+            h = SKY - d
+            i = m.sector(_clockwise([(bx1, y1 + dy), (bx2, y1 + dy), (bx2, y2 + dy), (bx1, y2 + dy)]), floor=h, ceil=h,
+                         light=s["light"], wall="STONE2", side="STONE2", ftex=s["ftex"], ctex="F_SKY1",
+                         raw=dict(s["raw"]))
+            new.add(i)
+            front[i] = (name, x)
+    return new, front
+
+
 # the picture house and the market hall eighty years abandoned (Vadim's board: "inside, almost nothing has changed"):
 # by place, NOW's coordinates (map_secondfix_town's FOYER, AUD, ROWS, BANKS, SCREEN, STALLS)
 ROOM_LIGHT = dict(foyer=128, aud=104, screen=112)    # the lamps dead: the foyer's 168 (its lamps' pools 176, 184), the
@@ -390,6 +561,10 @@ def apply(A):
     assert not problems, "MAP30 AFTER's look: " + "; ".join(problems)
     T |= sunk(A, T)
     T |= rooms(A, T)
+    G, GAPSEC = gaps(A, T)                          # (task map30-after-far)
+    T |= G
+    T |= heaps(A, T)
+    FRONT_X = {x for x, sgn, name, pieces in GAPS}
     W = wide()
     old = m.line_hook
     WX = {}
@@ -400,6 +575,22 @@ def apply(A):
     def hook(ld, sides, a, b, si, other, given):
         if old:
             old(ld, sides, a, b, si, other, given)
+        if a[0] == b[0] and a[0] in FRONT_X:            # the broken roofline (gaps): the front's line where it is broken
+            for key, own, far, (p, q) in (("sidefront", si, other, (a, b)), ("sideback", other, si, (b, a))):
+                if key not in ld or own not in T:
+                    continue
+                sd, s = sides[ld[key]], m.sectors[own]
+                if own in GAPSEC:
+                    sd.pop("texturemiddle", None)
+                if far in GAPSEC and own not in GAPSEC:  # the front a lower face up to the gap's floor, laid
+                    name = given.get("mid") or s["wall"]  # from the street's sky as the one-sided front was
+                    sd.pop("texturemiddle", None)
+                    sd["texturebottom"] = sd["texturetop"] = name
+                    u = p[1] if q[1] > p[1] else -p[1]
+                    sd.pop("offsetx_bottom", None)
+                    if u % 64:
+                        sd["offsetx_bottom"] = float(u % 64)
+                    ld["dontpegbottom"] = True
         for key, own, far, (p, q) in (("sidefront", si, other, (a, b)), ("sideback", other, si, (b, a))):
             if key not in ld:
                 continue
