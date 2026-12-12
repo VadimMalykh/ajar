@@ -1549,3 +1549,19 @@ map FLIP "Ajar: the Flip lab"
 	music = ""
 	EventHandlers = "FlipTest"
 }
+
+// MAP30 "As You Were" (tools/map_asyouwere.py; then.zs, leak.zs AFTER; map30test.zs the tests; PLAN.md, "MAP30 "As
+// You Were": the level as designed for its first version"): the town and the round, task 1. The square and the High
+// Street of MAP29 at four times; NOW's sky AJ7SKY and THEN's and BEFORE's AJ22SKY by sky transfers, AFTER this
+// sky1. AFTER wears Doom's textures (the IWAD's, by name). MAP=MAP30 ./run.sh; MAP=MAP30 MODE=1..4 tools/smoke.sh.
+map MAP30 "As You Were"
+{
+	next = "MAP30"
+	sky1 = "SKY1", 0
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_ENE4"
+	PrecacheTextures = "BROWN1", "BROWN96", "BROWNHUG", "BRWINDOW", "BSTONE2", "CEIL3_5", "CEIL5_1", "DOOR3", "FLAT1", "FLAT1_1", "FLAT5_4", "FLOOR4_8", "FLOOR5_1", "FLOOR5_2", "FLOOR6_2", "GRAY5", "METAL", "MIDBARS3", "RROCK09", "STARTAN3", "STONE2", "STONE3", "TANROCK2"
+	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "Map30Test"
+}

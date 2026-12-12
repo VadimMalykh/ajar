@@ -59692,3 +59692,70 @@ building site with the cell seen being built; the secret second ending (VIOLET i
 by play; the credits, the title's cell after THE END, Twin Guitars; MAP01's first second in the dark; the home
 frame's words THEN and BEFORE; the capsule door's look, RED leaving his hands, sound through the mouth; skills 1
 and 2; the classic package's part in it.
+
+## MAP30: the town and the round, as built (task 1, 2026-12-12)
+
+`tools/map_asyouwere.py` (MAP30 "As You Were", registered last in tools/build.py; src/mapinfo.txt: music AJM_ENE4,
+sky1 SKY1 for AFTER, the Doom textures precached), its checks `src/zscript/map30test.zs` (MAP=MAP30 MODE=1..4
+tools/smoke.sh: 1 the start, 2 the whole walk, 3 refusals, 4 views). Times(off=(0, 8192)): NOW at MAP29's place,
+THEN y + 8192, BEFORE y + 16384, AFTER y - 8192. One description per place, built at the four times with the table of
+looks (LOOKS): THEN MAP22's Working Day (light 224, AJ22SKY), BEFORE the same at 240, NOW MAP29's NOW square (150 in
+the square, 144 in the street, AJ7SKY, lamps lit), AFTER NOW's walls at 150 and, taken, Doom's (TAKEN: R1 BROWN1 /
+FLOOR5_2, R2 STONE2 / FLOOR6_2, R3 BROWN96 / RROCK09; Doom's wall TANROCK2; the rooms STARTAN3, BROWN1, GRAY5).
+
+Where things are (NOW's coordinates):
+- The square x 1664..2400, y 64..656, its sky at 144 (MAP22's: nothing taller in it or seen over its walls). Frame a
+  (105) in a stone pier x 1904..2000 that stands 16 into the square from its south side, mouth y 80 facing north,
+  nothing behind it but its stub. The gateway x 2224..2352 (piers 2208..2224, 2352..2368), its passage y 48..64 under
+  a soffit at 128, the lintel to 144 on both sides; the bodies either side y 44..64, 144 high. The shelter x
+  2400..2688, y 496..656 (roof 128), its brass door a shut face on its south wall x 2464..2528, the route board (MAP10's
+  lamps as they are, 600 + a frame's id) on its east wall y 560..608, the stop's post at (2384, 472). The bus free
+  at y 704..848, x 1776..2576, the ground past its ends and behind it to y 920.
+- The bus's doorways: 1 at x 2080..2144 (151 NOW / 251 AFTER), 2 at 2208..2272 (152 NOW / 252 THEN), 3 at
+  2336..2400 (153 THEN / 253 BEFORE); each the bus's door (8 deep), a squeeze 48 wide (y 712..728), a vestibule, the
+  doorway's mouth at y 760. Each time's bus has only its own doors; over each a plate (tools/gfx_asyouwere.py, AJ30P*:
+  THE SAME STOP / FORTY YEARS ON, FORTY YEARS BACK, TEN YEARS BACK, TEN YEARS ON).
+- The High Street x 2048..2400 (carriageway 2128..2320 at 0, pavements at 8): R1 y -1120..44 with the forecourt (y
+  -256..44), R2 y -1776..-1120 with its wall strip y -1136..-1120, R3 y -2944..-1776 with its strip y -1792..-1776 and
+  the safe deposit's pavement x 2400..2480 south of y -2048. Frame b (106) at y -1100..-1036 and c (107) at
+  -1756..-1692 in the west front, their mouths 4 behind it (x 2044: a reveal of the stretch it stands in, so that the
+  front over it goes with that stretch AFTER).
+- West front: houses to y -256, the store y -1264..-256 (windows at -1216, -960, -832, -704, -448, -320), houses to
+  -1792, the hoarding y -2304..-1792 (a body 16 deep, 144 high), houses to -2944. East front: houses to -656 with the
+  night room's hall (x 2400..2560, y -368..-272), the exchange -1104..-656 (its porch y -912..-784, the door shut, the
+  sign), MAP04's houses -1472..-1104 with the archway y -1280..-1184 (its gate shut, dark behind), houses to -2048,
+  the safe deposit's front at x 2480 to -2944; the street's end a front across at y -2944. NOW a fence panel lies
+  torn down in the forecourt (x 2120..2216, y 0..24, 4 high).
+- Rooms (night rooms in plan and look; ceilings floor + 160): X1 x 2480..2800, y -256..0, floor 48 (BLUE's far side
+  202 west, home 108 east); X2 x 2528..2848, y -1008..-752, floor 96 (YELLOW 204 west, home 109 east); X3 x
+  2592..2848, y -1776..-1456, floor 144 (PINK 206 south, home 110 north). NOW, THEN, BEFORE: X3 drops 48 into X2 (x
+  2784..2848), X2 48 into X1 (x 2656..2720); X1 drops 48 into the hall (x 2496..2560), X2 88 onto the pavement (y
+  -1008..-944), X3 136 (y -1648..-1584; BEFORE instead eight steps up from the pavement, x 2400..2592, y
+  -1712..-1520). AFTER sealed, Doom's, the leak's sources 4, 5, 6, 3 / 2 / 2 tenants.
+- AFTER: regions R1, R2, R3 1..3 (tags 3041..3043: the gateway's soffit, the strips' ceilings, down while taken;
+  the strips' flat F_SKY1 untaken and FLAT1 taken by the look, so that their faces are drawn: it works, no piers and
+  lintel were needed), 3 / 2 / 2 tenants; the steps of Doom's stone up the safe deposit's pavement (y -2432..-2176 to
+  160), the landing, the breach x 2480..2496 (a squeeze y -2168..-2120), the stand-in end room x 2496..2624, y
+  -2208..-2080 whose middle line ends the level. He starts AFTER at the brass door (2496, 536) facing west, a shotgun
+  and two boxes of shells at x 2440. Sky transfers: NOW tag 3050, THEN and BEFORE 3051.
+
+Departures from the design, and why:
+- X3 stands behind the houses south of the archway, not north of it: north of the archway there are only 48 of front
+  before R2's wall strip (y -1184..-1136). Its way out drops into R2 as designed.
+- The square's sky at 144 (MAP22's, not MAP29's raised square), so that the bus, the fence and the gateway's lintel
+  are what is seen over and the street's 512 fronts are never cut by it; its surroundings are only the fence, the
+  shelter, the post and the bus. The street keeps MAP29's fronts, plainly: none of MAP29's dressing (benches, kiosk,
+  the site behind the hoarding, the call office, the safe deposit's porch); the store's window at -1088 moved to -704
+  for frame b.
+- The bus AFTER is the old bus (livery B), not a wreck (left out by the design's list).
+- src/zscript/ajar.zs: MAP30 added to the two autotest lists (Doom's monsters kept in a test; the generic scripts
+  stay off), as ROUND is.
+
+Tests (each run twice, all passed): MODE 1 21 checks (the four times, the start spot and the shotgun, the doors and
+the six old selves with their years and sprites, the bus linked and its squeezes, the leak's 6 frames AFTER, all
+taken, the three walls down AFTER and open at other times, 14 tenants home, Doom's floors and the strips' FLAT1, the
+square never Doom's, the ways out by time, the breach AFTER only, the route board's lamps at all four times); MODE 2
+27 (the bus six times, six door actions, each frees its stretch, through YELLOW's and PINK's old selves, the chain,
+the open ground, the street free AFTER, up the steps, through the breach, the level left); MODE 3 21 (rusted with
+years, a later time's door, home frames refusing, the squeezes stop a carried door on all three doorways); MODE 4
+28 views (the start, each stretch at four times, AFTER taken and freed, the rooms, the bus, the breach).
