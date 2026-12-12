@@ -1,38 +1,48 @@
-// The loop lab's tests (map LOOP: tools/map_loop.py; the rules loop.zs; PLAN.md, "The end's lab, as designed").
-//   MAP=LOOP MODE=n tools/smoke.sh (TIMEOUT 400 on a busy machine)
+// The loop lab's tests, second shape (map LOOP: tools/map_loop.py, the parts tools/ajarend.py; the rules loop.zs and
+// flood.zs; PLAN.md, "MAP30's end as one piece (the LOOP lab, second shape), as built").
+//   MAP=LOOP MODE=n tools/smoke.sh (TIMEOUT 400 on a busy machine). Places are AjarLoop's (found from the line ids).
 //   1  the whole walk by script, with the game's own moves (walking by the player's controls, USE, a frame's
-//      Activate): the flood let in, through RED into the old cell, RED taken down, the time door, the capsule, RED out
-//      of his hands, the scene step by step, the capsule's door shut before and open after, the night room from its
+//      Activate), in god mode until the capsule: the start on the street (RED in 111 open onto 261, GREEN an old door in
+//      113 open onto 263, the breach open, no flood); onto the first step from the side, up the seven steps to the
+//      landing, east through the breach (empty hands) onto the gallery: Seize (the flood on, its settings; two walls
+//      heard down the street 20 tics apart, the breach's own wall down 40 after, Doom's stone on the gallery's side, a
+//      wall to everything); the flood logged each second while he is in the old hall; off the gallery's edge into the
+//      hall, across to RED's far side and through into the old cell; RED taken down, the time door, the capsule, RED
+//      out of his hands, the scene step by step, the capsule's door shut before and open after, the night room from its
 //      west end, through the mouth, his place and facing two steps in, no way back, RED at RED_LEANS and frame 101
 //      empty, MAP01's company asleep, RED taken and hung, the step and 192 on into the hall (he cannot be killed there),
-//      THE END, the level left. The figure's going proved unseen: at the tic it is removed no eye place in the capsule
-//      (a grid every 16 over its floor, eye 41 over it) sees any of its box (four corners at its feet, middle and head):
-//      by the engine (a sight line traced from each eye through the glass and the portal, LineTrace) and by geometry
-//      (the glass and the doorway, unfolded through the portal: the worst margin printed); it was unseen for its last
-//      32 of walk, and seen in the hall before it turned (the proof can see). His weapon: down within a second of
-//      his coming into the capsule, nothing fired by ten tics of attack, the same weapon up within a second of the
-//      capsule's door opening. RED carried at the figure's left side (LoopPack, a flat panel along its way).
-//   2  killed in the old cell: the company let in, RED left hanging, his health taken down by real damage there: at 1
-//      he is in the capsule, his shape left where he fell; then on as in 1 (the scene, the night room, the true cell); in
-//      the hall a blow of 1000 leaves him at 1, back in the cell he can be hurt again and nothing happens, then on
-//   3  killed in hall A: the same damage kills him
-//   4  RED off the frame with a monster in the opening (and one over hall A's far side) and two inside the cell:
-//      nothing stuck in a line, the ones in the opening on hall A's side, those inside still hurting him, none through
-//      the time door after him
-//   5  pictures (tools/smoke_LOOP_5.cfg: the scene from the glass at four moments; held at the tic before the figure
-//      is removed, from the glass's middle, its two ends and the capsule's back; RED carried, held mid-walk and at the
-//      frame; the night room from its west end and
-//      its middle; the mouth at several distances and angles, on its line and half a unit before; the true cell
-//      looking south and north; the last view through RED, then 0 and 96 into the hall, and 192: THE END)
+//      THE END, the level left. The figure's going proved unseen (a grid of eye places in the capsule, the engine's
+//      sight lines and geometry). His weapon: down in the capsule, nothing fired, up when the door opens. Through all
+//      of it: no old self of RED anywhere, and nothing said (no refusal).
+//   2  killed in the old cell: onto the gallery (Seize), into the old cell, his health taken down by real damage there:
+//      at 1 he is in the capsule, his shape left where he fell; then on as in 1; in MAP01's hall a blow of 1000 leaves
+//      him at 1, back in the cell he can be hurt again and nothing happens, then on
+//   3  killed on the gallery: the same damage kills him (no rescue)
+//   4  GREEN's words (USE at it: "Rusted to its frame. Forty years.", it stays); RED off the frame with a monster in the
+//      opening (and one over the old hall's far side) and two inside the cell: nothing stuck in a line, the ones in the
+//      opening on the hall's side, those inside still hurting him, none through the time door after him
+//   5  pictures (tools/smoke_LOOP_5.cfg): the street toward the breach; the breach from the landing; the gallery over
+//      the hall at 0, 15 and 45 seconds of flood; the breach shut, from the gallery; the hall floor toward RED's far
+//      side; the old cell through RED; the time door in its frame; the capsule's view twice; held at the tic before the
+//      figure is removed; the night room from its west end; the last view through RED; THE END
 //   6  the same view as MAP01's: frame 101 hung at tic 35 as MAP01's own walk does (ajar.zs BorrowedRoomsScript), then
 //      held, and the picture from that spot (tools/smoke_LOOP_6.cfg); MAP01's: MAP=MAP01 MODE=9 CFG=smoke_LOOP_6.cfg
-//      (ajar.zs: the walk's hang, held). Both pictures late, when both views stand still and the messages are gone.
-//   7  T1, the mouth onto brick, measured: walking, running, at a slant and backing through it; on its line; from
-//      inside, into the wall; shots both ways; a monster's sight both ways; sound both ways; a monster through it.
-//      Each crossing is measured as the first: the south piece opened again before it (loop.zs shuts it once he is
-//      clear). With CELL_SOUTH one-sided (the first build) a walk, a slow walk and backing held him for good on
-//      arrival, his box still over the wall (y -1493.66, -1497.77, -1498.64); a run (12.8 a tic) went on.
+//   7  T1, the mouth onto brick, measured
+//   8  killed in the hall: the same damage kills him (no rescue)
+//   9  measured: he shoots from the gallery. The arms from the street and the gallery taken, onto the gallery,
+//      killable; he holds fire at the nearest flood monster he sees (the shotgun while it has shells, then the
+//      chaingun) and stays there: when he dies, his kills, his ammunition; the hall's count at 15, 30, 45 and 60 s
+//  10  measured: he drops and runs for RED. The arms taken, onto the gallery; at `cross` seconds (CVar ajar_flood
+//      "cross=N", default 0; shooting from the gallery until then) off the gallery's edge and at a run to RED's far side
+//      and into the old cell: the time from Seize, his health at the run's start and in the cell, the damage on the way;
+//      then in the cell's far corner, RED left hung, shooting at what comes in, until the rescue: when the first monster
+//      comes in, when he is rescued. ("limit=N": modes 9 to 11 stop at N seconds, default 75; past 75 with
+//      CFG=smoke_LOOP_long.cfg, 180 seconds.)
+//  11  measured: the flood alone. He stands on the gallery, not killable, not shooting: the flood each 5 s, the hall at
+//      15, 30, 45, 60 s; the kinds spawned before and after 30 s (light, then full)
 // Ids: AjarLoop's constants (loop.zs).
+// On MAP30 (map30test.zs MODE=2) mode 1 takes over from the landing before the breach, once the town's round is
+// walked (TakeOver): the same walk from "east through the breach" on, with MAP30's three walls down the street.
 
 class LoopTestDone : Inventory
 {
@@ -64,10 +74,19 @@ class LoopTest : EventHandler
 	int st, stT;                    // the mode's step and the tics in it
 	AjarHandler h;
 	AjarLoop L;
-	AjarDoor red;
+	AjarFlood fl;
+	AjarDoor red, green;
 	string summary;
 
-	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "LOOP"; }
+	bool Testing() { return onMap30 || (CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "LOOP"); }
+	// MAP30 (map30test.zs): the walk from the landing before the breach on, as mode 1
+	bool onMap30;
+	void TakeOver()
+	{
+		onMap30 = true;
+		walkSt = 3;
+	}
+	int SlamsWanted() { return onMap30 ? 3 : 2; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -89,18 +108,28 @@ class LoopTest : EventHandler
 	double InAngle(int id) { Vector2 n = Inward(id); return VectorAngle(n.x, n.y); }
 	bool Near(double a, double b, double tol) { return abs(a - b) <= tol; }
 	bool Facing(Actor a, double ang, double tol = 0.5) { return abs(Actor.DeltaAngle(a.angle, ang)) <= tol; }
+	Vector2 OH(double x, double y) { return (x, y) + L.oldHallO; }      // the old hall, MAP01's coordinates
+	Vector2 OC(double x, double y) { return (x, y) + L.oldO; }          // the old cell
+	bool InStreet(Vector2 p) { Vector2 q = p - L.oldHallO; return q.x >= -300 && q.x < -16 && q.y >= 400 && q.y <= 900; }
 	string Region(Actor a)
 	{
 		if (!a) return "gone";
 		Vector2 p = a.pos.xy;
-		if (AjarLoop.InOld(p)) return "oldcell";
-		if (AjarLoop.InCapsule(p)) return "capsule";
-		if (p.x >= 4000 && p.x <= 4256 && p.y >= -1500 && p.y <= -1180) return "watched";
-		if (AjarLoop.InNight(p)) return "night";
-		if (AjarLoop.InTrueCell(p)) return "truecell";
-		if (AjarLoop.InHallF(p)) return "hallF";
-		if (AjarLoop.InHallA(p)) return "hallA";
-		if (p.x >= 784 && p.x <= 1040 && p.y >= 2160 && p.y <= 2480) return "pen";
+		if (L.InOld(p)) return "oldcell";
+		if (L.InCapsule(p)) return "capsule";
+		if (L.InWatched(p)) return "watched";
+		if (L.InNight(p)) return "night";
+		if (L.InTrueCell(p)) return "truecell";
+		if (L.InHallF(p)) return "hallF";
+		if (InStreet(p)) return "street";
+		if (L.InOldHall(p))
+		{
+			Vector2 q = p - L.oldHallO;
+			if (L.OnGallery(a)) return "gallery";
+			if (q.x > 768 && q.x < 1024 && q.y < 640) return "pit";
+			return "oldhall";
+		}
+		if (fl && fl.Region(p) == AjarFlood.VAULT) return "vault";
 		return "?";
 	}
 	string Where(Actor a) { return a ? String.Format("%s (%.2f,%.2f,%.1f) facing %.2f", Region(a), a.pos.x, a.pos.y, a.pos.z, a.angle) : "gone"; }
@@ -113,7 +142,9 @@ class LoopTest : EventHandler
 		mo.ClearInterpolation();
 		Keys();
 	}
+	void PoseV(Actor mo, Vector2 p, double ang, double pitch = 0) { Pose(mo, p.x, p.y, ang, pitch); }
 	void PoseAt(Actor mo, int id, double k) { Vector2 p = Off(id, k); Pose(mo, p.x, p.y, InAngle(id) + 180); }
+	void PoseFacing(Actor mo, Vector2 p, Vector2 at) { Vector2 d = at - p; Pose(mo, p.x, p.y, VectorAngle(d.x, d.y)); }
 	string LineS(int id)
 	{
 		Line l = Ln(id);
@@ -127,19 +158,11 @@ class LoopTest : EventHandler
 	string DoorS(AjarDoor d)
 	{
 		if (!d) return "none";
-		return String.Format("%s: far %d, frame %d, carried %d (hand %d), %s at (%.1f,%.1f) facing %.0f", d.Label(), d.args[0],
-			d.frame ? d.frame.args[0] : 0, d.carried, h.carried == d, d.bInvisible ? "hidden" : "shown", d.pos.x, d.pos.y, d.angle);
+		return String.Format("%s: far %d, frame %d, carried %d (hand %d), old %d (%d years), %s at (%.1f,%.1f) facing %.0f", d.Label(), d.args[0],
+			d.frame ? d.frame.args[0] : 0, d.carried, h.carried == d, d.IsOld(), d.oldYears, d.bInvisible ? "hidden" : "shown", d.pos.x, d.pos.y, d.angle);
 	}
 	bool Leans(AjarDoor d, Vector2 p) { return d && !d.frame && !d.carried && h.carried != d && !d.bInvisible && (d.pos.xy - p).Length() < 0.5 && Facing(d, AjarLoop.RED_ANGLE); }
 	string Hand() { return h.carried ? h.carried.Label() : "-"; }
-	bool ShutterUp()
-	{
-		let it = level.CreateSectorTagIterator(AjarLoop.FLOOD_TAG);
-		int i = it.Next();
-		if (i < 0) return false;
-		Sector s = level.sectors[i];
-		return s.CenterCeiling() > s.CenterFloor() + 64;
-	}
 	// the monsters of MAP01's hall, pit, ledge and gallery (the true MAP01's company): how many have woken
 	int map01Count, map01MaxAwake;
 	int Map01Awake(bool count = false)
@@ -149,22 +172,13 @@ class LoopTest : EventHandler
 		int n = 0, all = 0;
 		while (a = Actor(it.Next()))
 		{
-			if (!a.bIsMonster || !AjarLoop.InHallF(a.pos.xy)) continue;
+			if (!a.bIsMonster || !L.InHallF(a.pos.xy)) continue;
 			all++;
 			if (a.target || a.health <= 0) n++;
 		}
 		if (count) map01Count = all;
 		if (n > map01MaxAwake) map01MaxAwake = n;
 		return n;
-	}
-	// one of the flood's company: an imp (1) or a demon (2)
-	Actor Company(int kind)
-	{
-		let it = ThinkerIterator.Create("Actor");
-		Actor a;
-		while (a = Actor(it.Next()))
-			if (a.bIsMonster && a.health > 0 && a.SpawnHealth() == (kind == 1 ? 60 : 150) && Region(a) != "hallF") return a;
-		return null;
 	}
 	int RegionCount(string r)
 	{
@@ -174,6 +188,14 @@ class LoopTest : EventHandler
 		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && Region(a) == r) n++;
 		return n;
 	}
+	// the flood's monsters alive in one of its regions
+	int InFlood(int r)
+	{
+		int n = 0;
+		for (int i = 0; i < fl.mons.Size(); i++) { Actor a = fl.mons[i]; if (a && a.health > 0 && fl.Region(a.pos.xy) == r) n++; }
+		return n;
+	}
+	int InHall() { return InFlood(AjarFlood.HALL); }
 
 	// --- the player's controls ------------------------------------------------------------------------------------
 	int fwd, strafe;
@@ -187,14 +209,83 @@ class LoopTest : EventHandler
 		pp.player.cmd.forwardmove = fwd;
 		pp.player.cmd.sidemove = strafe;
 		pp.player.cmd.buttons = btn;
-		pp.HandleMovement();
+		if (fwd || strafe) pp.HandleMovement();
+		if (btn & BT_ATTACK) pp.CheckWeaponFire();
 	}
 	void PressUse(Actor mo)
 	{
 		let pp = PlayerPawn(mo);
+		pp.player.usedown = false;
 		pp.player.cmd.buttons = BT_USE;
 		pp.CheckUse();
 		pp.player.cmd.buttons = 0;
+	}
+	// a step of a walk toward p at the given key (true there, and stopped)
+	bool Toward(Actor mo, Vector2 p, int key = WALKKEY, double tol = 10)
+	{
+		Vector2 d = p - mo.pos.xy;
+		if (d.Length() <= tol) { Keys(); return true; }
+		mo.angle = VectorAngle(d.x, d.y);
+		Keys(key);
+		return false;
+	}
+
+	// --- watched through every mode: old selves of RED, what is said -----------------------------------------------
+	int oldRedSeen;
+	string saidLog, lastSaid;
+	int saidCount, refusals;
+	// a frame's refusal or a door that will not move (then.zs, ajar.zs UseFrame): what the walk must never meet
+	static bool Refusal(string s)
+	{
+		static const string no[] = { "will not", "cannot", "does not", "takes only", "has no other", "Seized", "Locked", "Rusted" };
+		for (int i = 0; i < 8; i++) if (s.IndexOf(no[i]) >= 0) return true;
+		return false;
+	}
+	void Watch()
+	{
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next())) if (d.IsOld() && d.oldColour == 1) { oldRedSeen++; break; }
+		if (h.said != "")
+		{
+			saidCount++;
+			string s = h.said;
+			s.Replace("\n", " / ");
+			if (Refusal(s)) refusals++;
+			lastSaid = s;
+			saidLog.AppendFormat("[%d: %s] ", tic, s);
+			Info(String.Format("said at %d: \"%s\"", tic, s));
+			h.said = "";
+		}
+	}
+
+	// --- the flood, counted --------------------------------------------------------------------------------------------
+	int seenMons, lightBefore, fullBefore, lightAfter, fullAfter;
+	int hallAt[5];                  // the flood in the hall at 15, 30, 45, 60 s (index 1..4)
+	int aliveAt[5];
+	bool FullKind(Actor a) { return a is "ChaingunGuy" || a is "Spectre" || a is "LostSoul" || a is "Cacodemon" || a is "HellKnight" || a is "Revenant"; }
+	void CountFlood()
+	{
+		if (!fl || !fl.on) return;
+		int s = level.maptime - fl.startedAt;
+		for (; seenMons < fl.mons.Size(); seenMons++)
+		{
+			Actor a = fl.mons[seenMons];
+			if (!a) continue;
+			bool full = FullKind(a);
+			if (s < fl.grow * 35) { if (full) fullBefore++; else lightBefore++; }
+			else { if (full) fullAfter++; else lightAfter++; }
+		}
+		if (s > 0 && s % 525 == 0 && s / 525 <= 4)
+		{
+			hallAt[s / 525] = InHall();
+			aliveAt[s / 525] = fl.Alive();
+		}
+	}
+	string FloodS()
+	{
+		return String.Format("t=%.1fs spawned %d alive %d [vault %d, hall %d, cell %d] died %d", (level.maptime - fl.startedAt) / 35., fl.spawned, fl.Alive(),
+			InFlood(AjarFlood.VAULT), InFlood(AjarFlood.HALL), InFlood(AjarFlood.CELL), fl.died);
 	}
 
 	// --- the tic --------------------------------------------------------------------------------------------------
@@ -208,20 +299,30 @@ class LoopTest : EventHandler
 		if (t == 0)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
-			L = AjarLoop(EventHandler.Find("AjarLoop"));
+			L = AjarLoop.Get();
+			fl = AjarFlood(EventHandler.Find("AjarFlood"));
 			red = h.DoorOf(1);
-			mode = CVar.GetCVar("ajar_autotest").GetInt();
+			let f = h.FindFrame(113);
+			green = f ? f.door : null;
+			mode = onMap30 ? 1 : CVar.GetCVar("ajar_autotest").GetInt();
+			if (onMap30) mo.player.cheats &= ~CF_NOTARGET;     // (map30test.zs's walk had it on)
 			Map01Awake(true);
-			Info(String.Format("start %s; %s; MAP01's company %d", Where(mo), DoorS(red), map01Count));
+			Info(String.Format("start %s; %s; GREEN %s; MAP01's company %d", Where(mo), DoorS(red), DoorS(green), map01Count));
+			Info(String.Format("places: old cell (%.0f,%.0f), watched (%.0f,%.0f), true (%.0f,%.0f), MAP01's hall (%.0f,%.0f), old hall (%.0f,%.0f); capsule x %.0f, glass %.0f; night (%.0f,%.0f) %.0f long; breach %d, its sector %d, gallery %.0f, %d spots",
+				L.oldO.x, L.oldO.y, L.watchO.x, L.watchO.y, L.trueO.x, L.trueO.y, L.hallFO.x, L.hallFO.y, L.oldHallO.x, L.oldHallO.y, L.cx, L.gi, L.nx, L.ny, L.nlen,
+				L.bLine != null, L.breachSec != null, L.galleryZ, L.slams.Size()));
 		}
+		Watch();
+		CountFlood();
 		if (mode == 1 || mode == 2) WeaponWatch(mo);
 		if (mode == 1) TheWalk(mo);
 		else if (mode == 2) KilledInCell(mo);
-		else if (mode == 3) KilledOutside(mo);
+		else if (mode == 3 || mode == 8) KilledOutside(mo);
 		else if (mode == 4) InTheOpening(mo);
 		else if (mode == 5) Pictures(mo, t);
 		else if (mode == 6) SameView(mo, t);
 		else if (mode == 7) T1Mouth(mo);
+		else if (mode >= 9 && mode <= 11) Measure(mo);
 		Drive(mo);
 	}
 
@@ -231,8 +332,10 @@ class LoopTest : EventHandler
 		if (!Testing() || !tic || (mo && mo.FindInventory("LoopTestDone"))) return;
 		if (mode == 1 || mode == 2)
 		{
-			Check("levelLeft", L.phase == AjarLoop.ENDED && e.NextMap ~== "LOOP" && tic - endTic >= AjarLoop.END_TICS - 2 && tic - endTic <= AjarLoop.END_TICS + 3,
+			Check("levelLeft", L.phase == AjarLoop.ENDED && e.NextMap ~== level.mapname && tic - endTic >= AjarLoop.END_TICS - 2 && tic - endTic <= AjarLoop.END_TICS + 3,
 				String.Format("%d tics after THE END, next %s", tic - endTic, e.NextMap));
+			Check("noOldSelfOfRed", oldRedSeen == 0, String.Format("tics with an old RED: %d", oldRedSeen));
+			Check("nothingRefused", refusals == 0, String.Format("%d refusals in %d said: %s", refusals, saidCount, saidLog));
 			Done(mode == 1 ? "walk" : "killedInCell");
 		}
 		else if (summary == "") Check("levelEndedEarly", false, String.Format("at tic %d", tic));
@@ -240,24 +343,113 @@ class LoopTest : EventHandler
 		if (mo) mo.GiveInventory("LoopTestDone", 1);
 	}
 
-	// === the walk's pieces (modes 1 and 2) ===========================================================================
-	void PullTheFlood(PlayerPawn mo)
+	// === the walk's pieces ===========================================================================================
+	void StartChecks(PlayerPawn mo)
 	{
-		if (stT == 1) { Pose(mo, 744, 2528, 0); PressUse(mo); }
-		if (stT == 40) { Check("floodLetIn", ShutterUp(), String.Format("pen %d, hall A %d", RegionCount("pen"), RegionCount("hallA"))); Go(); }
+		Check("startOnTheStreet", Region(mo) == "street" && (onMap30 ? Near(mo.pos.z, 160, 0.5) : Facing(mo, 90)), Where(mo));
+		Check("startRedHungInOldCellOntoItsFarSideAfter", red.frame == F(AjarLoop.OLD_FRAME) && red.args[0] == AjarLoop.OLD_FAR && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.OLD_FAR)
+			&& LinkedTo(AjarLoop.OLD_FAR, AjarLoop.OLD_FRAME) && !red.IsOld(), DoorS(red) .. "; " .. LineS(AjarLoop.OLD_FRAME));
+		Check("startGreenOldIn113OntoTheVault", green && green.IsOld() && green.oldColour == 3 && LinkedTo(113, 263) && LinkedTo(263, 113),
+			DoorS(green) .. "; " .. LineS(113));
+		Check("startOneRed", CountRed() == 1, String.Format("%d", CountRed()));
+		Check("startShut", Walled(AjarLoop.CAPSULE_DOOR, AjarLoop.TIME_TEX) && Walled(AjarLoop.NIGHT_WEST, AjarLoop.TIME_TEX) && Walled(AjarLoop.RED_FAR, "AJDR1")
+			&& Walled(101, "AJFRAME") && Walled(AjarLoop.WATCH_FRAME, "AJFRAME") && Walled(114, "AJFRAME"), LineS(AjarLoop.CAPSULE_DOOR) .. "; " .. LineS(AjarLoop.RED_FAR) .. "; " .. LineS(114));
+		Check("startMouthOpen", LinkedTo(AjarLoop.NIGHT_MOUTH, AjarLoop.CELL_SOUTH), LineS(AjarLoop.NIGHT_MOUTH));
+		Sector b = L.breachSec;
+		Check("startBreachOpen", b && L.bLine && !L.seized && b.CenterCeiling() - b.CenterFloor() == 64 && b.CenterFloor() == 160 && !(L.bLine.flags & Line.ML_BLOCKING) && L.slams.Size() == SlamsWanted(),
+			b ? String.Format("floor %.0f ceiling %.0f; spots %d", b.CenterFloor(), b.CenterCeiling(), L.slams.Size()) : "no breach");
+		Check("startNoFlood", fl && !fl.on && fl.spawned == 0 && fl.placed && fl.greenFar == 263 && fl.redFar == AjarLoop.OLD_FAR, fl ? fl.Settings() : "no flood");
+		Check("startCompany", map01Count == 5 && Map01Awake() == 0 && RegionCount("oldhall") + RegionCount("gallery") + RegionCount("pit") == 0,
+			String.Format("MAP01's %d; the old hall %d", map01Count, RegionCount("oldhall") + RegionCount("gallery") + RegionCount("pit")));
 	}
 
-	// through RED's far side in hall A into the old cell
-	void IntoOldCell(PlayerPawn mo)
+	// onto the first step from the side, up the steps, through the breach onto the gallery: Seize (mode 1)
+	int walkSt;
+	bool UpAndIn(PlayerPawn mo)
 	{
-		if (stT == 1) { Pose(mo, 48, 2320, 180); Keys(WALKKEY); }
-		else if (Region(mo) == "oldcell")
+		switch (walkSt)
 		{
-			Keys();
-			Check("throughRedIntoOldCell", Facing(mo, 270, 1) && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.HALL_A_FAR), Where(mo) .. "; " .. LineS(AjarLoop.OLD_FRAME));
-			Go();
+		case 0:     // beside the first step, on the street
+			if (Toward(mo, OH(-150, 474), WALKKEY, 6)) walkSt = 1;
+			else if (stT > 300) { Check("toTheSteps", false, Where(mo)); walkSt = 9; }
+			break;
+		case 1:     // onto it
+			if (Toward(mo, OH(-64, 474), WALKKEY, 6)) { walkSt = 2; Info("on the first step: " .. Where(mo)); }
+			else if (stT > 450) { Check("ontoTheFirstStep", false, Where(mo)); walkSt = 9; }
+			break;
+		case 2:     // up to the landing
+			if (Toward(mo, OH(-64, 736), WALKKEY, 6))
+			{
+				Check("upTheStepsToTheLanding", Near(mo.pos.z, 160, 0.5) && Region(mo) == "street", Where(mo));
+				walkSt = 3;
+			}
+			else if (stT > 700) { Check("upTheStepsToTheLanding", false, Where(mo)); walkSt = 9; }
+			break;
+		case 3:     // east through the breach
+			if (L.seized || Toward(mo, OH(80, 736), WALKKEY, 4))
+			{
+				Keys();
+				Check("throughTheBreachOntoTheGallery", L.seized && Region(mo) == "gallery" && L.PastBreach(mo) >= AjarLoop.STEP_IN && L.PastBreach(mo) < AjarLoop.STEP_IN + 10 && !h.carried,
+					Where(mo) .. String.Format(", %.1f past the breach", L.PastBreach(mo)));
+				walkSt = 10;
+				return true;
+			}
+			else if (stT > 900) { Check("throughTheBreachOntoTheGallery", false, Where(mo)); walkSt = 9; return true; }
+			break;
 		}
-		else if (stT > 60) { Check("throughRedIntoOldCell", false, Where(mo)); Go(); }
+		return walkSt == 9;
+	}
+
+	// after Seize: the walls heard, the breach's own down (checked once it is due)
+	bool breachChecked;
+	void BreachChecks(PlayerPawn mo)
+	{
+		int n = SlamsWanted(), due = n * AjarLoop.SLAM_TICS;
+		if (breachChecked || !L.seized || level.maptime < L.seizedAt + due + 20) return;
+		breachChecked = true;
+		Sector b = L.breachSec;
+		Line bl = L.bLine;
+		Side sd = bl.frontsector == b ? bl.sidedef[1] : bl.sidedef[0];
+		Check("savedOnSeize", L.savedAt == L.seizedAt && L.seizedAt > 0, String.Format("saved at %d, seized at %d", L.savedAt, L.seizedAt));
+		Check("wallsHeardDownTheStreet", L.slamsHeard == n, String.Format("%d of %d", L.slamsHeard, n));
+		// each heard where he stood (the engine's distance model, AjarLoop.Heard), the farthest first and fainter than the next
+		string heard = "";
+		bool louder = L.slamHeard.Size() == n;
+		for (int i = 0; i < L.slamHeard.Size(); i++)
+		{
+			heard.AppendFormat(" %.2f", L.slamHeard[i]);
+			if (L.slamHeard[i] < 0.2 || (i > 0 && L.slamHeard[i] <= L.slamHeard[i - 1])) louder = false;
+		}
+		Check("eachWallHeardNearerLouder", louder, String.Format("heard at%s (attenuation %.2f)", heard, AjarLoop.SLAM_ATTEN));
+		Check("breachWallDown", L.breachShut && b.CenterCeiling() == b.CenterFloor() && (bl.flags & Line.ML_BLOCKEVERYTHING) && (bl.flags & Line.ML_SOUNDBLOCK)
+			&& TexMan.GetName(sd.GetTexture(Side.top)) ~== AjarLoop.STONE && L.breachShutAt - L.seizedAt >= due && L.breachShutAt - L.seizedAt <= due + 10,
+			String.Format("shut %d, %d tics after Seize (waited %d), ceiling %.0f over floor %.0f, gallery side %s", L.breachShut, L.breachShutAt - L.seizedAt, L.breachWaited,
+				b.CenterCeiling(), b.CenterFloor(), TexMan.GetName(sd.GetTexture(Side.top))));
+		Check("floodOn", fl.on && fl.startedAt == L.seizedAt && fl.mix == 3 && fl.period == 35 && fl.cap == 30 && fl.lead == 1 && fl.grow == 30, fl.Settings());
+	}
+
+	// off the gallery into the hall, across to RED's far side, into the old cell (walkSt 10..)
+	int runAt, runHealth;
+	bool IntoOldCell(PlayerPawn mo, int key = WALKKEY)
+	{
+		switch (walkSt)
+		{
+		case 10:    // south off the edge
+			if (Region(mo) == "oldhall" && mo.pos.z < 1) { walkSt = 11; Info("dropped into the hall: " .. Where(mo)); }
+			else { mo.angle = 270; Keys(key); }
+			if (stT > 200) { Check("dropIntoTheHall", false, Where(mo)); walkSt = 19; }
+			break;
+		case 11:    // to RED's far side, then into it
+			if (Toward(mo, OH(48, 320), key, 4)) walkSt = 12;
+			else if (stT > 500) { Check("acrossToRed", false, Where(mo)); walkSt = 19; }
+			break;
+		case 12:    // west into its recess, held on its middle
+			if (Region(mo) == "oldcell") { Keys(); walkSt = 13; return true; }
+			Toward(mo, OH(-64, 320), key, 0);
+			if (stT > 700) { Check("throughRedIntoOldCell", false, Where(mo)); walkSt = 19; return true; }
+			break;
+		}
+		return walkSt == 19;
 	}
 
 	void CountShut()
@@ -268,46 +460,47 @@ class LoopTest : EventHandler
 	}
 
 	// --- the figure's going, from the capsule ------------------------------------------------------------------------
-	// map_loop.py: the capsule's floor RISE, its glass (x 4048..4208, sill 8, top 120) from y GI to GI + 16; the watched
-	// frame's doorway x 4096..4160, 96 high, y -1244 to the portal at -1228, and on its far side RED's recess (16 deep)
-	// in MAP01's hall's west wall (y 288..352): unfolded, the doorway a tube to y -1212, then the hall.
+	// ajarend.py: the capsule's floor RISE, its glass (cx -+ 80, sill 8, top 120) from y gi to gi + 16; the watched
+	// frame's doorway W(96..160), 96 high, y W(-1244) to the portal at W(-1228), and on its far side RED's recess (16
+	// deep) in MAP01's hall's west wall (y 288..352): unfolded, the doorway a tube to W(-1212), then the hall.
 	const RISE = 64;
 	const EYE = 41;
 	Actor probe;
-	static Vector2 Unfold(Vector2 h) { return (4128 - (h.y - 320), -1228 + (h.x + 16)); }
+	Vector2 Unfold(Vector2 hp) { Vector2 q = hp - L.hallFO; return (L.watchO.x + 128 - (q.y - 320), L.watchO.y - 1228 + (q.x + 16)); }
 	static double, double At(Vector3 e, Vector3 q, double y) { double t = (y - e.y) / (q.y - e.y); return e.x + t * (q.x - e.x), e.z + t * (q.z - e.z); }
 	// how far inside every opening the sight line e-q (q unfolded) runs: > 0 seen
-	static double Margin(Vector3 e, Vector3 q)
+	double Margin(Vector3 e, Vector3 q)
 	{
 		double m = 1e9, x, z;
+		double wx = L.watchO.x, wy = L.watchO.y;
 		for (int i = 0; i < 4; i++)
 		{
-			double y = i == 0 ? AjarLoop.GI : i == 1 ? AjarLoop.GI + 16 : i == 2 ? -1244 : -1212;
+			double y = i == 0 ? L.gi : i == 1 ? L.gi + 16 : i == 2 ? wy - 1244 : wy - 1212;
 			[x, z] = At(e, q, y);
-			if (i < 2) m = min(m, min(min(x - 4048, 4208 - x), min(z - (RISE + 8), RISE + 120 - z)));
-			else m = min(m, min(min(x - 4096, 4160 - x), min(z, 96 - z)));
+			if (i < 2) m = min(m, min(min(x - (L.cx - 80), L.cx + 80 - x), min(z - (RISE + 8), RISE + 120 - z)));
+			else m = min(m, min(min(x - (wx + 96), wx + 160 - x), min(z, 96 - z)));
 		}
 		return m;
 	}
 	// a point of the figure's box: corner k (of four), height j (feet, middle, head)
-	static Vector3 BoxPoint(Vector2 h, int k, int j) { Vector2 c = h + ((k & 1) ? 16 : -16, (k & 2) ? 16 : -16); return (Unfold(c), j == 0 ? 1 : j == 1 ? 28 : 55); }
-	static Vector3 EyeAt(int i, int j) { return (4032 + 16 * i, AjarLoop.GI - 16 - 16 * j, RISE + EYE); }
-	// the worst (largest) margin from every eye place to every point of the box at h (MAP01's hall)
-	double Worst(Vector2 h)
+	Vector3 BoxPoint(Vector2 hp, int k, int j) { Vector2 c = hp + ((k & 1) ? 16 : -16, (k & 2) ? 16 : -16); return (Unfold(c), j == 0 ? 1 : j == 1 ? 28 : 55); }
+	Vector3 EyeAt(int i, int j) { return (L.cx - 96 + 16 * i, L.gi - 16 - 16 * j, RISE + EYE); }
+	// the worst (largest) margin from every eye place to every point of the box at hp (MAP01's hall)
+	double Worst(Vector2 hp)
 	{
 		double w = -1e9;
 		for (int i = 0; i <= 12; i++) for (int j = 0; j <= 13; j++)
 		{
 			Vector3 e = EyeAt(i, j);
-			for (int k = 0; k < 4; k++) for (int n = 0; n < 3; n++) w = max(w, Margin(e, BoxPoint(h, k, n)));
+			for (int k = 0; k < 4; k++) for (int n = 0; n < 3; n++) w = max(w, Margin(e, BoxPoint(hp, k, n)));
 		}
 		return w;
 	}
-	// the engine's sight lines from every eye place to every point of the box at h: how many reach it
+	// the engine's sight lines from every eye place to every point of the box at hp: how many reach it
 	int traced;
-	int SeenByTrace(Vector2 h)
+	int SeenByTrace(Vector2 hp)
 	{
-		if (!probe) probe = Actor.Spawn("LoopEye", (4128, AjarLoop.GI - 16, RISE));
+		if (!probe) probe = Actor.Spawn("LoopEye", (L.cx, L.gi - 16, RISE));
 		int seen = 0;
 		traced = 0;
 		for (int i = 0; i <= 12; i++) for (int j = 0; j <= 13; j++)
@@ -316,7 +509,7 @@ class LoopTest : EventHandler
 			probe.SetOrigin((e.xy, RISE), false);
 			for (int k = 0; k < 4; k++) for (int n = 0; n < 3; n++)
 			{
-				Vector3 d = BoxPoint(h, k, n) - e;
+				Vector3 d = BoxPoint(hp, k, n) - e;
 				FLineTraceData t;
 				probe.LineTrace(VectorAngle(d.x, d.y), d.Length(), atan2(-d.z, d.xy.Length()), TRF_THRUBLOCK | TRF_THRUACTORS, EYE, 0, 0, t);
 				traced++;
@@ -332,7 +525,7 @@ class LoopTest : EventHandler
 	void FollowFigure()
 	{
 		let f = L.fig;
-		if (!f || L.step != 8 || !AjarLoop.InHallF(f.pos.xy)) return;
+		if (!f || L.step != 8 || !L.InHallF(f.pos.xy)) return;
 		double w = Worst(f.pos.xy);
 		if (w >= 0) { lastSeenWalk = L.walked; if (firstHiddenWalk) seenAgain = true; }
 		else if (!firstHiddenWalk) firstHiddenWalk = L.walked;
@@ -353,8 +546,10 @@ class LoopTest : EventHandler
 		let p = mo.player;
 		if (L.phase == AjarLoop.BEFORE) { startWeapon = p.ReadyWeapon; return; }
 		let psp = p.GetPSprite(PSP_WEAPON);
-		string ws = String.Format("ready %s, pending %s, sprite at %.1f; put away %s", p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none',
-			!p.PendingWeapon ? 'none' : p.PendingWeapon == WP_NOCHANGE ? 'no change' : p.PendingWeapon.GetClassName(), psp ? psp.y : -1, L.putAway ? L.putAway.GetClassName() : 'none');
+		Name rw = p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none';
+		Name pw = !p.PendingWeapon ? 'none' : p.PendingWeapon == WP_NOCHANGE ? 'nochange' : p.PendingWeapon.GetClassName();
+		Name aw = L.putAway ? L.putAway.GetClassName() : 'none';
+		string ws = String.Format("ready %s, pending %s, sprite at %.1f; put away %s", rw, pw, psp ? psp.y : -1, aw);
 		if (L.phase == AjarLoop.CAPSULE && !L.capsuleOpenAt)
 		{
 			if (L.scene == 35 && !wDown)
@@ -392,31 +587,31 @@ class LoopTest : EventHandler
 		let f = L.fig;
 		string at = String.Format("scene %d: %s; %s", L.scene, Where(f), DoorS(red));
 		if (L.step == 1)
-			Check("sceneFigureAppears", f && (f.pos.xy - AjarLoop.W(128, -1420)).Length() < 0.5 && Facing(f, 90) && L.scene >= 35 && L.scene <= 37
+			Check("sceneFigureAppears", f && (f.pos.xy - L.W(128, -1420)).Length() < 0.5 && Facing(f, 90) && L.scene >= 35 && L.scene <= 37
 				&& f.sprite == Actor.GetSpriteIndex("PLAY") && f.translation == mo.translation && f.alpha == 1 && f.GetRenderStyle() == STYLE_Normal, at);
-		else if (L.step == 3) Check("sceneFigureAtRed", f && (f.pos.xy - AjarLoop.W(60, -1294)).Length() < 0.5, at);
+		else if (L.step == 3) Check("sceneFigureAtRed", f && (f.pos.xy - L.W(60, -1294)).Length() < 0.5, at);
 		else if (L.step == 4)
 			Check("sceneFigureTakesRed", f && red.carried && red.bInvisible && !red.frame && h.carried != red && L.pack && !L.pack.bInvisible
 				&& L.pack.sprite == Actor.GetSpriteIndex("AJD1"), at);
 		else if (L.step == 6)
 		{
-			Check("sceneFigureAtFrame", f && (f.pos.xy - AjarLoop.W(128, -1270)).Length() < 0.5 && L.pack && !L.pack.bInvisible, at);
-			// RED at its left side, a panel along its way (the figure faces north here: RED to its west)
+			Check("sceneFigureAtFrame", f && (f.pos.xy - L.W(128, -1270)).Length() < 0.5 && L.pack && !L.pack.bInvisible, at);
 			Vector2 side = f ? f.pos.xy + Actor.AngleToVector(f.angle + 90, AjarLoop.PACK_SIDE) : (0, 0);
 			Check("redCarriedAtItsLeftSide", f && L.pack && L.pack.bWallSprite && (L.pack.pos.xy - side).Length() < 0.5 && Facing(L.pack, f.angle + 90, 0.5)
 				&& L.pack.pos.x < f.pos.x - 10, String.Format("the panel at (%.1f,%.1f) facing %.1f, the figure %s", L.pack.pos.x, L.pack.pos.y, L.pack.angle, Where(f)));
 		}
 		else if (L.step == 7)
-			Check("sceneFigureHangsRed", red.frame == F(AjarLoop.WATCH_FRAME) && LinkedTo(AjarLoop.WATCH_FRAME, AjarLoop.RED_FAR)
-				&& LinkedTo(AjarLoop.RED_FAR, AjarLoop.WATCH_FRAME) && !red.bInvisible && L.pack && L.pack.bInvisible, at .. "; " .. LineS(AjarLoop.WATCH_FRAME));
+			Check("sceneFigureHangsRedOntoMap01sHall", red.frame == F(AjarLoop.WATCH_FRAME) && red.args[0] == AjarLoop.RED_FAR && LinkedTo(AjarLoop.WATCH_FRAME, AjarLoop.RED_FAR)
+				&& LinkedTo(AjarLoop.RED_FAR, AjarLoop.WATCH_FRAME) && Walled(AjarLoop.OLD_FAR, "AJDR1") && !red.bInvisible && L.pack && L.pack.bInvisible,
+				at .. "; " .. LineS(AjarLoop.WATCH_FRAME) .. "; " .. LineS(AjarLoop.OLD_FAR));
 		else if (L.step == 9)
 		{
-			Check("sceneFigureOutIntoMap01Hall", !L.fig && L.figGone && AjarLoop.InHallF(L.figLast.xy) && L.figLast.x > 150 && L.figLast.y < 240 && L.blocked == 0,
+			Vector2 last = L.figLast.xy - L.hallFO;
+			Check("sceneFigureOutIntoMap01Hall", !L.fig && L.figGone && L.InHallF(L.figLast.xy) && last.x > 150 && last.y < 240 && L.blocked == 0,
 				String.Format("scene %d: gone at (%.1f,%.1f), walked %.0f, blocked %d", L.scene, L.figLast.x, L.figLast.y, L.walked, L.blocked));
-			// at the tic it is removed: no eye place sees any of it, by the engine's sight lines and by geometry
 			int seen = SeenByTrace(L.figLast.xy);
 			double w = Worst(L.figLast.xy);
-			Check("figureGoneUnseen", seen == 0 && w < 0, String.Format("sight lines reaching it %d of %d; worst margin %.2f (the most any line from an eye clears the glass and the doorway by)", seen, traced, w));
+			Check("figureGoneUnseen", seen == 0 && w < 0, String.Format("sight lines reaching it %d of %d; worst margin %.2f", seen, traced, w));
 			Check("figureUnseenItsLast32", firstHiddenWalk > 0 && !seenAgain && L.walked - lastSeenWalk >= 32,
 				String.Format("last seen at walk %.0f, hidden from %.0f, gone at %.0f, seen again %d", lastSeenWalk, firstHiddenWalk, L.walked, seenAgain));
 			Check("figureSeenInTheHallBeforeItTurned", seenInHallTraces > 0 && inHallWorst > 0, String.Format("%d sight lines, margin %.2f", seenInHallTraces, inHallWorst));
@@ -445,21 +640,27 @@ class LoopTest : EventHandler
 	Vector3 heldMonsterAt;
 	void FromCapsule(PlayerPawn mo)
 	{
+		Vector2 tc = L.trueO;
 		switch (st)
 		{
 		case 100:   // behind the pane, the scene to its end
-			if (stT == 1) { if (!(mo.player.cheats & CF_FROZEN)) Pose(mo, 4128, AjarLoop.GI - 20, 90); lastStep = L.step; }
+			if (stT == 1)
+			{
+				if (!(mo.player.cheats & CF_FROZEN)) Pose(mo, L.cx, L.gi - 20, 90);
+				lastStep = L.step;
+				Check("floodHeldInTheCapsule", fl.held, FloodS());
+			}
 			WatchScene(mo);
 			if (L.step >= 10) Go();
 			else if (stT > 450) { Check("sceneEnds", false, String.Format("step %d at scene %d", L.step, L.scene)); Go(); }
 			break;
 		case 101:   // out by the capsule's door into the night room's west end
-			if (stT == 1) { Pose(mo, 4128, AjarLoop.GI - 200, 270); Keys(WALKKEY); firstNightX = 0; }
+			if (stT == 1) { Pose(mo, L.cx, L.gi - 200, 270); Keys(WALKKEY); firstNightX = 0; }
 			if (Region(mo) == "night" && !firstNightX) { firstNightX = mo.pos.x; firstNightAngle = mo.angle; }
 			if (L.phase == AjarLoop.NIGHT)
 			{
 				Keys();
-				Check("nightRoomEnteredAtItsWestEnd", firstNightX >= AjarLoop.NX - 16 && firstNightX < AjarLoop.NX + 20 && Facing(mo, 0, 0.5) && !h.carried,
+				Check("nightRoomEnteredAtItsWestEnd", firstNightX >= L.nx - 16 && firstNightX < L.nx + 20 && Facing(mo, 0, 0.5) && !h.carried,
 					String.Format("first at x %.2f facing %.2f; hand %s", firstNightX, firstNightAngle, Hand()));
 				Go();
 			}
@@ -469,40 +670,40 @@ class LoopTest : EventHandler
 			if (stT == 2)
 			{
 				Check("capsuleDoorShutBehindHim", Walled(AjarLoop.CAPSULE_DOOR, AjarLoop.TIME_TEX) && Walled(AjarLoop.NIGHT_WEST, AjarLoop.TIME_TEX), LineS(AjarLoop.CAPSULE_DOOR) .. "; " .. LineS(AjarLoop.NIGHT_WEST));
-				Check("redLeansAtRedLeans", Leans(red, (AjarLoop.RED_X, AjarLoop.RED_Y)) && red.args[0] == AjarLoop.RED_FAR, DoorS(red));
+				Check("redLeansAtRedLeans", Leans(red, L.T(AjarLoop.RED_X, AjarLoop.RED_Y)) && red.args[0] == AjarLoop.RED_FAR, DoorS(red));
 				Check("frame101Empty", !F(101).door && Walled(101, "AJFRAME") && Walled(AjarLoop.RED_FAR, "AJDR1"), LineS(101) .. "; " .. LineS(AjarLoop.RED_FAR));
 				Check("watchedFrameEmpty", !F(AjarLoop.WATCH_FRAME).door, LineS(AjarLoop.WATCH_FRAME));
 				Go();
 			}
 			break;
 		case 103:   // east along the runner, into the mouth
-			if (stT == 1) { Pose(mo, AjarLoop.NX + 60, AjarLoop.NY + 128, 0); Keys(WALKKEY); }
+			if (stT == 1) { Pose(mo, L.nx + 60, L.ny + 128, 0); Keys(WALKKEY); }
 			if (Region(mo) == "truecell")
 			{
-				Check("throughTheMouthIntoTheCell", Facing(mo, 90, 0.5) && Near(mo.pos.x, 128, 1) && mo.pos.y > -1500 && mo.pos.y < -1480, Where(mo));
+				Check("throughTheMouthIntoTheCell", Facing(mo, 90, 0.5) && Near(mo.pos.x - tc.x, 128, 1) && mo.pos.y - tc.y > -1500 && mo.pos.y - tc.y < -1480, Where(mo));
 				Go();
 			}
 			else if (stT > 400) { Check("throughTheMouthIntoTheCell", false, Where(mo)); Go(); }
 			break;
 		case 104:   // two steps on, and he stops
-			if (fwd && mo.pos.y >= -1424) { Keys(); mo.vel = (0, 0, 0); }
+			if (fwd && mo.pos.y - tc.y >= -1424) { Keys(); mo.vel = (0, 0, 0); }
 			if (stT == 40)
 			{
-				Check("twoStepsInOnMap01sStartFacingNorth", Near(mo.pos.x, 128, 1) && Facing(mo, 90, 0.5) && mo.pos.y >= -1430 && mo.pos.y <= -1410, Where(mo));
+				Check("twoStepsInOnMap01sStartFacingNorth", Near(mo.pos.x - tc.x, 128, 1) && Facing(mo, 90, 0.5) && mo.pos.y - tc.y >= -1430 && mo.pos.y - tc.y <= -1410, Where(mo));
 				Go();
 			}
 			break;
 		case 105:   // no way back: south into the wall, walking; no sight to the night room
 			if (stT == 1)
 			{
-				Pose(mo, 128, -1420, 270);
+				PoseV(mo, L.T(128, -1420), 270);
 				Keys(WALKKEY);
-				marker = Actor.Spawn("LoopDummy", (AjarLoop.NX + AjarLoop.NIGHT_LEN - 160, AjarLoop.NY + 128, 0));
+				marker = Actor.Spawn("LoopDummy", (L.nx + L.nlen - 160, L.ny + 128, 0));
 			}
 			if (stT == 40)
 			{
 				Keys();
-				Check("noWayBack", Region(mo) == "truecell" && mo.pos.y >= -1500 + 15.9 && mo.pos.y < -1480, Where(mo));
+				Check("noWayBack", Region(mo) == "truecell" && mo.pos.y - tc.y >= -1500 + 15.9 && mo.pos.y - tc.y < -1480, Where(mo));
 				Check("noSightBack", marker && !mo.CheckSight(marker, SF_IGNOREVISIBILITY) && !marker.CheckSight(mo, SF_IGNOREVISIBILITY), "");
 				FLineTraceData d;
 				mo.LineTrace(270, 256, 0, 0, 32, 0, 0, d);
@@ -513,12 +714,12 @@ class LoopTest : EventHandler
 				Go();
 			}
 			break;
-		case 106:   // RED taken (USE at it) and hung in frame 101 (USE at the frame)
+		case 106:   // RED taken (USE at it) and hung in frame 101 (USE at the frame): no refusal, no old self
 			if (stT == 1)
 			{
 				Check("map01AsleepUntilHung", Map01Awake() == 0 && map01MaxAwake == 0, String.Format("%d of %d woken at most", map01MaxAwake, map01Count));
-				Vector2 p = (AjarLoop.RED_X + 24, AjarLoop.RED_Y - 40);
-				Vector2 d = (AjarLoop.RED_X, AjarLoop.RED_Y) - p;
+				Vector2 p = L.T(AjarLoop.RED_X + 24, AjarLoop.RED_Y - 40);
+				Vector2 d = L.T(AjarLoop.RED_X, AjarLoop.RED_Y) - p;
 				Pose(mo, p.x, p.y, VectorAngle(d.x, d.y));
 				PressUse(mo);
 			}
@@ -526,18 +727,18 @@ class LoopTest : EventHandler
 			if (stT == 4) { PoseAt(mo, 101, 40); PressUse(mo); }
 			if (stT == 6)
 			{
-				Check("redHungIn101", red.frame == F(101) && LinkedTo(101, AjarLoop.RED_FAR) && LinkedTo(AjarLoop.RED_FAR, 101) && L.phase == AjarLoop.HUNG && !h.carried,
+				Check("redHungIn101", red.frame == F(101) && red.args[0] == AjarLoop.RED_FAR && LinkedTo(101, AjarLoop.RED_FAR) && LinkedTo(AjarLoop.RED_FAR, 101) && L.phase == AjarLoop.HUNG && !h.carried,
 					DoorS(red) .. "; " .. LineS(101));
+				Check("noOldSelfOfRedAfterTheHang", CountOld(1) == 0 && Walled(AjarLoop.OLD_FRAME, "AJFRAME") && Walled(AjarLoop.WATCH_FRAME, "AJFRAME"), String.Format("old REDs %d", CountOld(1)));
 				Go();
 			}
 			break;
 		case 107:   // the step through RED, and on into the hall: THE END 192 past RED's far side
-			if (stT == 1) { Pose(mo, 128, -1340, 90); Keys(WALKKEY); crossedAt = 0; notBuddha = 0; }
+			if (stT == 1) { PoseV(mo, L.T(128, -1340), 90); Keys(WALKKEY); crossedAt = 0; notBuddha = 0; }
 			if (!crossedAt && Region(mo) == "hallF") { crossedAt = tic; Info(String.Format("into the hall at tic %d: %s, buddha %d, health %d", stT, Where(mo), mo.bBuddha, mo.health)); }
 			if (crossedAt && L.phase == AjarLoop.HUNG && !mo.bBuddha) notBuddha++;
-			if (mode == 2 && crossedAt && !hitInHall && mo.pos.x >= 64 && L.phase == AjarLoop.HUNG)
+			if (mode == 2 && crossedAt && !hitInHall && mo.pos.x - L.hallFO.x >= 64 && L.phase == AjarLoop.HUNG)
 			{
-				// a blow that would kill anyone: he stays at 1
 				hitInHall = true;
 				mo.DamageMobj(null, null, 1000, 'None');
 				Check("cannotBeKilledInTheHall", mo.health == 1 && mo.player.playerstate == PST_LIVE && mo.bBuddha && L.phase == AjarLoop.HUNG, String.Format("%s, health %d", Where(mo), mo.health));
@@ -549,7 +750,7 @@ class LoopTest : EventHandler
 			{
 				Keys();
 				endTic = tic;
-				Check("theEnd192IntoTheHall", Region(mo) == "hallF" && mo.pos.x >= AjarLoop.STEP_ON && mo.pos.x < AjarLoop.STEP_ON + 10 && Near(mo.pos.y, 320, 1),
+				Check("theEnd192IntoTheHall", Region(mo) == "hallF" && mo.pos.x - L.hallFO.x >= AjarLoop.STEP_ON && mo.pos.x - L.hallFO.x < AjarLoop.STEP_ON + 10 && Near(mo.pos.y - L.hallFO.y, 320, 1),
 					String.Format("%s, %d tics after he crossed", Where(mo), tic - crossedAt));
 				Check("notKillableOnTheSteps", crossedAt && notBuddha == 0 && mo.health > 0, String.Format("buddha off %d tics in the hall; health %d at THE END", notBuddha, mo.health));
 				Check("theEndShown", L.caption == "THE END", L.caption);
@@ -557,12 +758,7 @@ class LoopTest : EventHandler
 				heldAt = mo.pos;
 				let it = ThinkerIterator.Create("Actor");
 				Actor a;
-				while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && Region(a) == "hallF" && a.target) { heldMonster = a; break; }
-				if (!heldMonster)
-				{
-					it = ThinkerIterator.Create("Actor");
-					while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && Region(a) == "hallF") { heldMonster = a; break; }
-				}
+				while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && Region(a) == "hallF") { heldMonster = a; break; }
 				if (heldMonster) heldMonsterAt = heldMonster.pos;
 				Info(String.Format("MAP01's company woken by then: %d of %d; his health %d", Map01Awake(), map01Count, mo.health));
 				Go();
@@ -573,13 +769,13 @@ class LoopTest : EventHandler
 			if (stT == 30)
 			{
 				Check("stillHeld", mo.pos == heldAt && heldMonster && heldMonster.pos == heldMonsterAt && L.caption == "THE END",
-					String.Format("%s; a monster %s", Where(mo), heldMonster ? heldMonster.GetClassName() .. " " .. Where(heldMonster) : "none"));
+					String.Format("%s; a monster %s", Where(mo), heldMonster ? Where(heldMonster) : "none"));
 				Go();
 			}
 			break;
 		case 110:   // (mode 2) back into the cell from the hall: nothing happens, and he can be hurt again
 			if (stT == 1) { Pose(mo, mo.pos.x, mo.pos.y, 180); Keys(WALKKEY); }
-			if (Region(mo) == "truecell" && mo.pos.y < -1300)
+			if (Region(mo) == "truecell" && mo.pos.y - tc.y < -1300)
 			{
 				Keys();
 				Check("backInTheCellNothingHappens", L.phase == AjarLoop.HUNG && L.caption == "" && !mo.bBuddha && !level.isFrozen(), String.Format("%s, phase %d, buddha %d", Where(mo), L.phase, mo.bBuddha));
@@ -590,37 +786,57 @@ class LoopTest : EventHandler
 		}
 	}
 
+	int CountRed()
+	{
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		int n = 0;
+		while (d = AjarDoor(di.Next())) if (d.args[1] == 1 || (d.IsOld() && d.oldColour == 1)) n++;
+		return n;
+	}
+	int CountOld(int colour)
+	{
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		int n = 0;
+		while (d = AjarDoor(di.Next())) if (d.IsOld() && d.oldColour == colour) n++;
+		return n;
+	}
+
 	// === MODE=1: the whole walk ======================================================================================
+	int lastFloodLog;
 	void TheWalk(PlayerPawn mo)
 	{
 		if (st >= 100) { FromCapsule(mo); return; }
+		if (L.phase == AjarLoop.BEFORE) mo.player.cheats |= CF_GODMODE;
+		else mo.player.cheats &= ~CF_GODMODE;
+		BreachChecks(mo);
+		if (fl.on && !fl.held && level.maptime - lastFloodLog >= 35) { lastFloodLog = level.maptime; Info("flood " .. FloodS() .. "; he " .. Where(mo)); }
 		switch (st)
 		{
 		case 0:
-			if (stT == 1)
+			if (stT == 1) { StartChecks(mo); Go(); }
+			break;
+		case 1:     // to the steps, up, through the breach
+			if (UpAndIn(mo)) Go();
+			break;
+		case 2:     // off the gallery, across, into the old cell
+			if (IntoOldCell(mo))
 			{
-				Check("startInHallA", Region(mo) == "hallA" && Facing(mo, 180), Where(mo));
-				Check("startRedHungInOldCell", red.frame == F(AjarLoop.OLD_FRAME) && red.args[0] == AjarLoop.HALL_A_FAR && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.HALL_A_FAR)
-					&& LinkedTo(AjarLoop.HALL_A_FAR, AjarLoop.OLD_FRAME), DoorS(red) .. "; " .. LineS(AjarLoop.OLD_FRAME));
-				Check("startOneRed", CountRed() == 1, String.Format("%d", CountRed()));
-				Check("startShut", Walled(AjarLoop.CAPSULE_DOOR, AjarLoop.TIME_TEX) && Walled(AjarLoop.NIGHT_WEST, AjarLoop.TIME_TEX) && Walled(AjarLoop.RED_FAR, "AJDR1")
-					&& Walled(101, "AJFRAME") && Walled(AjarLoop.WATCH_FRAME, "AJFRAME"), LineS(AjarLoop.CAPSULE_DOOR) .. "; " .. LineS(AjarLoop.RED_FAR));
-				Check("startMouthOpen", LinkedTo(AjarLoop.NIGHT_MOUTH, AjarLoop.CELL_SOUTH), LineS(AjarLoop.NIGHT_MOUTH));
-				Check("startCompany", RegionCount("pen") == 6 && map01Count == 5 && Map01Awake() == 0, String.Format("pen %d, MAP01's %d", RegionCount("pen"), map01Count));
+				Check("throughRedIntoOldCell", Region(mo) == "oldcell" && Facing(mo, 270, 10) && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.OLD_FAR),
+					Where(mo) .. String.Format(", %.1f s after Seize; ", (level.maptime - L.seizedAt) / 35.) .. LineS(AjarLoop.OLD_FRAME) .. "; flood " .. FloodS());
 				Go();
 			}
 			break;
-		case 1: PullTheFlood(mo); break;
-		case 2: IntoOldCell(mo); break;
 		case 3:     // RED taken down, by USE at the frame from the cell
 			if (stT == 2) { PoseAt(mo, AjarLoop.OLD_FRAME, 40); PressUse(mo); }
 			if (stT == 5)
 			{
 				Line lf = Ln(AjarLoop.OLD_FRAME);
-				Check("redTakenDown", h.carried == red && !red.frame, DoorS(red));
+				Check("redTakenDown", h.carried == red && !red.frame && red.args[0] == AjarLoop.RED_FAR, DoorS(red));
 				Check("timeDoorInTheSameFrame", L.timeDoor && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.CAPSULE_DOOR) && (lf.flags & Line.ML_BLOCKMONSTERS), LineS(AjarLoop.OLD_FRAME));
-				Check("hallAShutOut", Walled(AjarLoop.HALL_A_FAR, "AJDR1"), LineS(AjarLoop.HALL_A_FAR));
-				Info(String.Format("set clear of the opening: %d; hall A %d, pen %d, old cell %d", L.cleared, RegionCount("hallA"), RegionCount("pen"), RegionCount("oldcell")));
+				Check("oldHallShutOut", Walled(AjarLoop.OLD_FAR, "AJDR1"), LineS(AjarLoop.OLD_FAR));
+				Info(String.Format("set clear of the opening: %d; the flood in the hall %d, monsters in the old cell %d", L.cleared, InHall(), RegionCount("oldcell")));
 				Go();
 			}
 			break;
@@ -633,34 +849,29 @@ class LoopTest : EventHandler
 			if (stT == 2)
 			{
 				Check("intoTheCapsule", L.phase == AjarLoop.CAPSULE && Facing(mo, 90, 0.5), Where(mo));
-				Check("redLeftHisHands", !h.carried && Leans(red, AjarLoop.W(AjarLoop.RED_X, AjarLoop.RED_Y)), DoorS(red));
+				Check("redLeftHisHands", !h.carried && Leans(red, L.W(AjarLoop.RED_X, AjarLoop.RED_Y)), DoorS(red));
 				Check("redGivenItsOtherFarSide", red.args[0] == AjarLoop.RED_FAR, DoorS(red));
 				Check("timeDoorShutBehindHim", Walled(AjarLoop.OLD_FRAME, "AJFRAME") && !(Ln(AjarLoop.OLD_FRAME).flags & Line.ML_BLOCKMONSTERS) && !L.timeDoor, LineS(AjarLoop.OLD_FRAME));
 				Check("notRescued", !L.rescued && mo.health == 100, String.Format("health %d", mo.health));
+				Check("breachChecked", breachChecked, "");
 				Jump(100);
 			}
 			break;
 		}
 	}
 
-	int CountRed()
-	{
-		let di = ThinkerIterator.Create("AjarDoor");
-		AjarDoor d;
-		int n = 0;
-		while (d = AjarDoor(di.Next())) if (d.args[1] == 1) n++;
-		return n;
-	}
-
-	// real damage from one of the company (an imp, whose blow it would be)
+	// real damage from one of the flood (whose blow it would be), or from nothing
 	int hurts;
 	void Hurt(PlayerPawn mo, int amount)
 	{
-		Actor src = Company(1);
-		if (!src) src = Company(2);
+		Actor src = null;
+		for (int i = 0; fl && i < fl.mons.Size() && !src; i++) if (fl.mons[i] && fl.mons[i].health > 0) src = fl.mons[i];
 		mo.DamageMobj(src, src, amount, 'Melee');
 		hurts++;
 	}
+
+	// posed onto the gallery, 80 past the breach: Seize
+	void OntoGallery(PlayerPawn mo) { PoseV(mo, OH(80, 736), 300); }
 
 	// === MODE=2: killed in the old cell ==============================================================================
 	void KilledInCell(PlayerPawn mo)
@@ -668,14 +879,15 @@ class LoopTest : EventHandler
 		if (st >= 100) { FromCapsule(mo); return; }
 		switch (st)
 		{
-		case 0: Go(); break;
-		case 1: PullTheFlood(mo); break;
-		case 2: IntoOldCell(mo); break;
-		case 3:
+		case 0:
+			if (stT == 1) OntoGallery(mo);
+			if (stT == 3) { Check("seizedOnTheGallery", L.seized && Region(mo) == "gallery", Where(mo)); Go(); }
+			break;
+		case 1:
 			if (stT == 1)
 			{
-				Pose(mo, 2128, 2600, 90);
-				Check("redStillHangs", red.frame == F(AjarLoop.OLD_FRAME) && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.HALL_A_FAR), DoorS(red));
+				PoseV(mo, OC(128, -1300), 90);
+				Check("redStillHangs", red.frame == F(AjarLoop.OLD_FRAME) && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.OLD_FAR), DoorS(red));
 			}
 			if (!L.rescued && stT % 4 == 2) Hurt(mo, 12);
 			if (!L.rescued && mo.health < 1) { Check("neverKilledInCell", false, String.Format("health %d", mo.health)); Go(); }
@@ -683,34 +895,38 @@ class LoopTest : EventHandler
 			{
 				Check("rescuedIntoTheCapsule", Region(mo) == "capsule" && mo.health == AjarLoop.RESCUE_HEALTH && L.phase == AjarLoop.CAPSULE,
 					String.Format("%s, health %d, after %d blows", Where(mo), mo.health, hurts));
-				Check("shapeLeftWhereHeFell", L.snatch && AjarLoop.InOld(L.fellAt.xy) && L.snatch.pos.xy == L.fellAt.xy && L.snatch.sprite == mo.sprite,
+				Check("shapeLeftWhereHeFell", L.snatch && L.InOld(L.fellAt.xy) && L.snatch.pos.xy == L.fellAt.xy && L.snatch.sprite == mo.sprite,
 					String.Format("fell at (%.1f,%.1f)", L.fellAt.x, L.fellAt.y));
 				Check("heldAMoment", (mo.player.cheats & CF_FROZEN) != 0, "");
-				Check("redOffTheFrameToTheWatchedCell", Leans(red, AjarLoop.W(AjarLoop.RED_X, AjarLoop.RED_Y)) && red.args[0] == AjarLoop.RED_FAR, DoorS(red));
-				Check("oldFrameAndHallAShut", Walled(AjarLoop.OLD_FRAME, "AJFRAME") && Walled(AjarLoop.HALL_A_FAR, "AJDR1"), LineS(AjarLoop.OLD_FRAME) .. "; " .. LineS(AjarLoop.HALL_A_FAR));
+				Check("redOffTheFrameToTheWatchedCell", Leans(red, L.W(AjarLoop.RED_X, AjarLoop.RED_Y)) && red.args[0] == AjarLoop.RED_FAR, DoorS(red));
+				Check("oldFrameAndHallShut", Walled(AjarLoop.OLD_FRAME, "AJFRAME") && Walled(AjarLoop.OLD_FAR, "AJDR1"), LineS(AjarLoop.OLD_FRAME) .. "; " .. LineS(AjarLoop.OLD_FAR));
 				Go();
 			}
 			else if (stT > 600) { Check("rescuedIntoTheCapsule", false, String.Format("%s, health %d", Where(mo), mo.health)); Go(); }
 			break;
-		case 4:
+		case 2:
 			CountShut();
 			if (stT == 36) { Check("freeAfterASecond", !(mo.player.cheats & CF_FROZEN), ""); Jump(100); }
 			break;
 		}
 	}
 
-	// === MODE=3: killed in hall A ====================================================================================
+	// === MODE=3 (on the gallery) and MODE=8 (in the hall): killed ====================================================
 	void KilledOutside(PlayerPawn mo)
 	{
+		string where = mode == 3 ? "gallery" : "oldhall";
 		switch (st)
 		{
-		case 0: PullTheFlood(mo); break;
+		case 0:
+			if (stT == 1) OntoGallery(mo);
+			if (stT == 3) { Check("seized", L.seized, Where(mo)); Go(); }
+			break;
 		case 1:
-			if (stT == 1) Pose(mo, 400, 2320, 0);
+			if (stT == 1 && mode == 8) PoseV(mo, OH(300, 320), 0);
 			if (mo.health > 0 && stT % 4 == 2) Hurt(mo, 12);
 			if (mo.health <= 0 || stT > 600)
 			{
-				Check("killedInHallA", mo.health <= 0 && mo.player.playerstate == PST_DEAD && !L.rescued && Region(mo) == "hallA" && L.phase == AjarLoop.BEFORE,
+				Check(mode == 3 ? "killedOnTheGallery" : "killedInTheHall", mo.health <= 0 && mo.player.playerstate == PST_DEAD && !L.rescued && Region(mo) == where && L.phase == AjarLoop.BEFORE,
 					String.Format("%s, health %d, after %d blows", Where(mo), mo.health, hurts));
 				Done("outside");
 				Go();
@@ -719,12 +935,11 @@ class LoopTest : EventHandler
 		}
 	}
 
-	// === MODE=4: RED off the frame with things in the opening ========================================================
+	// === MODE=4: GREEN's words; RED off the frame with things in the opening ========================================
 	Actor inOpening, overFar, inside1, inside2;
 	int healthAtTake;
 	bool Stuck(Actor a)
 	{
-		// its box over a line that blocks it, or no room for it there
 		if (!a) return false;
 		return !a.TestMobjLocation() || !a.CheckPosition(a.pos.xy);
 	}
@@ -732,39 +947,52 @@ class LoopTest : EventHandler
 	{
 		switch (st)
 		{
-		case 0:
+		case 0:     // GREEN: USE at it, twice
+			if (stT == 1) OntoGallery(mo);
+			if (stT == 3) { mo.player.cheats |= CF_NOTARGET | CF_GODMODE; PoseFacing(mo, Off(113, 40), Mouth(113)); PressUse(mo); }
+			if (stT == 5)
+			{
+				string s = saidLog;
+				Check("greenRustedFortyYears", s.IndexOf("Rusted to its frame. Forty years.") >= 0 && F(113).door == green && !h.carried && LinkedTo(113, 263), s .. "; " .. DoorS(green));
+				PressUse(mo);
+			}
+			if (stT == 7)
+			{
+				// the second time the short words (ajar.zs UseFrame says the years once)
+				Check("greenRustedAgain", lastSaid.IndexOf("Rusted to its frame.") == 0 && F(113).door == green && !h.carried && LinkedTo(113, 263), saidLog);
+				Go();
+			}
+			break;
+		case 1:
 			if (stT == 1)
 			{
-				mo.player.cheats |= CF_NOTARGET;
-				Pose(mo, 2128, 2680, 90);
+				Pose(mo, L.oldO.x + 128, L.oldO.y - 1320, 90);
 				Vector2 m = Mouth(AjarLoop.OLD_FRAME) + Inward(AjarLoop.OLD_FRAME) * 8;     // its box over the frame's line
 				inOpening = Actor.Spawn("DoomImp", (m, FloorAt(m)));
 				inOpening.angle = 270;
-				inside1 = Actor.Spawn("DoomImp", (2040, 2560, 0));
-				inside2 = Actor.Spawn("DoomImp", (2216, 2560, 0));
+				inside1 = Actor.Spawn("DoomImp", (OC(40, -1440), FloorAt(OC(40, -1440))));
+				inside2 = Actor.Spawn("DoomImp", (OC(216, -1440), FloorAt(OC(216, -1440))));
 				inside1.angle = 90;
 				inside2.angle = 90;
-				Info(String.Format("in the opening: %s; over hall A's far side: %s", Where(inOpening), Where(overFar)));
+				Info(String.Format("in the opening: %s", Where(inOpening)));
 			}
 			if (stT == 2 || stT == 5) Info(String.Format("tic %d: in the opening %s; over the far side %s; cleared %d", stT, Where(inOpening), Where(overFar), L.cleared));
 			if (stT == 3)
 			{
-				// one over hall A's far side, put there now (the engine sets a thing there clear of it within a tic or two)
-				Vector2 q = Mouth(AjarLoop.HALL_A_FAR) + Inward(AjarLoop.HALL_A_FAR) * 8;
+				Vector2 q = Mouth(AjarLoop.OLD_FAR) + Inward(AjarLoop.OLD_FAR) * 8;
 				overFar = Actor.Spawn("DoomImp", (q, FloorAt(q)));
 				overFar.angle = 0;
-				Info("over hall A's far side, put there at the take: " .. Where(overFar));
-				F(AjarLoop.OLD_FRAME).Activate(mo);      // the frame's own USE (as MAP01's walk takes its frames)
+				Info("over the old hall's far side, put there at the take: " .. Where(overFar));
+				F(AjarLoop.OLD_FRAME).Activate(mo);
 				healthAtTake = mo.health;
 			}
 			if (stT == 6)
 			{
 				Check("openingRedTaken", h.carried == red && L.timeDoor && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.CAPSULE_DOOR), DoorS(red) .. "; " .. LineS(AjarLoop.OLD_FRAME));
-				Check("openingSetClearOnHallASide", Region(inOpening) == "hallA" && !Stuck(inOpening), Where(inOpening) .. String.Format("; cleared %d", L.cleared));
-				Check("overFarSideSetClear", Region(overFar) == "hallA" && !Stuck(overFar), Where(overFar));
+				Check("openingSetClearOnTheHallsSide", Region(inOpening) == "oldhall" && !Stuck(inOpening), Where(inOpening) .. String.Format("; cleared %d", L.cleared));
+				Check("overFarSideSetClear", Region(overFar) == "oldhall" && !Stuck(overFar), Where(overFar));
 				Check("insideStayInCell", Region(inside1) == "oldcell" && Region(inside2) == "oldcell" && !Stuck(inside1) && !Stuck(inside2), Where(inside1) .. "; " .. Where(inside2));
-				// let them at him
-				mo.player.cheats &= ~CF_NOTARGET;
+				mo.player.cheats &= ~(CF_NOTARGET | CF_GODMODE);
 				inside1.target = mo;
 				inside2.target = mo;
 				inside1.SetState(inside1.SeeState);
@@ -772,7 +1000,7 @@ class LoopTest : EventHandler
 				Go();
 			}
 			break;
-		case 1:
+		case 2:
 			if (stT == 140)
 			{
 				Check("insideStillHurtHim", mo.health < healthAtTake || L.rescued, String.Format("health %d (was %d), rescued %d", mo.health, healthAtTake, L.rescued));
@@ -780,8 +1008,7 @@ class LoopTest : EventHandler
 				Go();
 			}
 			break;
-		case 2:     // he goes through it; they do not follow
-			// (the imps' blows may have thrown him through already)
+		case 3:     // he goes through it; they do not follow
 			if (stT == 1) Info(String.Format("before the walk through: %s, phase %d, rescued %d", Where(mo), L.phase, L.rescued));
 			if (stT == 1 && L.phase == AjarLoop.BEFORE) { PoseAt(mo, AjarLoop.OLD_FRAME, 24); Keys(WALKKEY); }
 			if (Region(mo) == "capsule") Keys();
@@ -790,6 +1017,7 @@ class LoopTest : EventHandler
 				Check("heInCapsule", Region(mo) == "capsule" && L.phase == AjarLoop.CAPSULE, Where(mo));
 				Check("theyStayInTheCell", RegionCount("capsule") == 0 && RegionCount("oldcell") >= 1 && !Stuck(inside1) && !Stuck(inside2),
 					String.Format("capsule %d, old cell %d; %s; %s", RegionCount("capsule"), RegionCount("oldcell"), Where(inside1), Where(inside2)));
+				Check("noOldSelfOfRed", oldRedSeen == 0, String.Format("%d", oldRedSeen));
 				Done("opening");
 				Go();
 			}
@@ -797,67 +1025,46 @@ class LoopTest : EventHandler
 		}
 	}
 
-	// === MODE=5: pictures (the cfg takes one at each tic named) ======================================================
-	void View(Actor mo, int t, int at, double x, double y, double ang, string what, double pitch = 0)
+	// === MODE=5: pictures (tools/smoke_LOOP_5.cfg takes one 20 tics after each pose) ===================================
+	void View(Actor mo, int t, int at, Vector2 p, double ang, string what, double pitch = 0)
 	{
-		if (t == at) { Pose(mo, x, y, ang, pitch); Info(String.Format("view at tic %d: %s; at (%.1f,%.1f) facing %.0f", at + 20, what, x, y, ang)); }
+		if (t == at) { PoseV(mo, p, ang, pitch); Info(String.Format("view at tic %d: %s; at (%.1f,%.1f) facing %.0f; %s", at + 20, what, p.x, p.y, ang, fl.on ? FloodS() : "no flood")); }
 	}
-	// held at the tic before the figure is removed (the scene stands still while the pictures of it are taken); held
-	// twice while it carries RED (mid-walk to the frame, and at the frame) for a picture each
-	int holdAt, carryHold, carryHolds;
+	double Toward2(Vector2 from, Vector2 to) { Vector2 d = to - from; return VectorAngle(d.x, d.y); }
+	int holdAt;
 	void Pictures(PlayerPawn mo, int t)
 	{
-		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
-		double nx = AjarLoop.NX, ny = AjarLoop.NY + 128, ex = nx + AjarLoop.NIGHT_LEN - 320;
-		double gy = AjarLoop.GI - 17;                   // at the glass
-		if (t == 5) { Pose(mo, 2128, 2680, 90); F(AjarLoop.OLD_FRAME).Activate(mo); }
-		if (t == 9) Pose(mo, 4128, gy, 90);
-		// the scene: he came at tic 10 (shots at 60, 95, 166, 214, 275; the software renderer draws a frame every so
-		// often, so a moving scene's picture is of a tic or more before)
-		if (t == 60 || t == 95 || t == 275)
-			Info(String.Format("shot at tic %d: scene %d, step %d, the figure %s; %s; weapon %s", t, L.scene, L.step, Where(L.fig), DoorS(red),
-				mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'none'));
-		if (!carryHold && ((carryHolds == 0 && L.scene == 136) || (carryHolds == 1 && L.scene == 154)))
-		{
-			L.hold = true;
-			carryHold = t;
-			carryHolds++;
-			Info(String.Format("held at tic %d (shot at %d), RED carried: the figure %s; the panel at (%.1f,%.1f) facing %.1f", t, t + 20, Where(L.fig),
-				L.pack.pos.x, L.pack.pos.y, L.pack.angle));
-		}
-		if (carryHold && t == carryHold + 30) { L.hold = false; carryHold = 0; }
-		// the next step would remove it: held
+		mo.player.cheats |= CF_GODMODE;
+		Vector2 st0 = OH(-232, 480);
+		View(mo, t, 10, st0, Toward2(st0, OH(-16, 736)), "from the street piece toward the breach");
+		View(mo, t, 40, OH(-72, 736), 0, "the breach from the landing");
+		View(mo, t, 70, OH(80, 736), 300, "the gallery over the hall: the flood at 0 s (Seize now)", 12);
+		View(mo, t, 595, OH(80, 736), 300, "the gallery over the hall: 15 s", 12);
+		View(mo, t, 1645, OH(80, 736), 300, "the gallery over the hall: 45 s", 12);
+		View(mo, t, 1680, OH(140, 736), 180, "the breach shut, from the gallery");
+		if (t == 1709) mo.player.cheats |= CF_NOTARGET;
+		View(mo, t, 1710, OH(260, 320), 180, "the hall's floor toward RED's far side");
+		View(mo, t, 1740, OC(128, -1440), 90, "the old cell, through RED");
+		if (t == 1769) F(AjarLoop.OLD_FRAME).Activate(mo);
+		View(mo, t, 1770, OC(128, -1440), 90, "RED off: the time door in the frame");
+		if (t == 1799) PoseV(mo, (L.cx, L.gi - 17), 90);
+		if (t == 1920 || t == 1976) Info(String.Format("shot at tic %d: scene %d, step %d, the figure %s; %s", t, L.scene, L.step, Where(L.fig), DoorS(red)));
 		if (!holdAt && L.fig && L.step == 8 && L.walked + AjarLoop.SPEED >= AjarLoop.WALK_GONE)
 		{
 			L.hold = true;
 			holdAt = t;
 			Info(String.Format("held at tic %d, the tic before the figure is removed: %s, walked %.0f", t, Where(L.fig), L.walked));
 		}
-		if (t == 370 && !L.hold) Info("not held by tic 370");
-		View(mo, t, 380, 4128, gy, 90, "from the glass's middle, the scene held");
-		View(mo, t, 410, 4056, gy, VectorAngle(4128 - 4056, -1244 - gy), "from the glass's west end, at the doorway");
-		View(mo, t, 440, 4200, gy, VectorAngle(4128 - 4200, -1244 - gy), "from the glass's east end, at the doorway");
-		View(mo, t, 470, 4128, AjarLoop.GI - 224, 90, "from the capsule's back");
-		if (t == 495) { L.hold = false; Pose(mo, 4128, gy, 90); }
-		if (t == 540) Pose(mo, nx + 60, ny, 0);           // into the room: RED goes to the true cell
-		if (t == 541 && L.phase != AjarLoop.NIGHT) Info(String.Format("not out by tic 540: phase %d, capsule open %d", L.phase, L.capsuleOpen));
-		View(mo, t, 550, nx + 60, ny, 0, "the night room from its west end, east at the mouth");
-		View(mo, t, 580, nx + AjarLoop.NIGHT_LEN / 2, ny, 0, "from its middle");
-		View(mo, t, 610, ex + 280, ny, 0, "close");
-		View(mo, t, 640, ex + 160, ny - 56, 20, "160 from the mouth, at a slant");
-		View(mo, t, 670, ex + 336, ny, 0, "exactly on the mouth's line");
-		View(mo, t, 700, ex + 335.5, ny, 0, "half a unit before it");
-		View(mo, t, 730, ex + 336, ny - 8, 25, "on the line, at a slant");
-		View(mo, t, 760, 128, -1380, 270, "inside the true cell looking south at the wall he came through");
-		View(mo, t, 790, 128, -1420, 90, "inside the true cell looking north, as MAP01 begins");
-		if (t == 815) { red.Used(mo); F(101).Activate(mo); }
-		View(mo, t, 820, 128, -1340, 90, "the last view through RED");
-		View(mo, t, 850, 0, 320, 0, "0 into the hall");
-		View(mo, t, 880, 96, 320, 0, "96 into the hall");
-		if (t == 910) { Pose(mo, 96, 320, 0); Keys(WALKKEY); }
+		if (t == 2169 && !L.hold) Info("not held by tic 2169");
+		View(mo, t, 2170, (L.cx, L.gi - 17), 90, "from the glass's middle, the scene held");
+		if (t == 2195) { L.hold = false; PoseV(mo, (L.cx, L.gi - 17), 90); }
+		View(mo, t, 2250, (L.nx + 60, L.ny + 128), 0, "the night room from its west end, east at the mouth");
+		if (t == 2279) { red.Used(mo); F(101).Activate(mo); }
+		View(mo, t, 2280, L.T(128, -1340), 90, "the last view through RED");
+		if (t == 2310) { PoseV(mo, L.hallFO + (96, 320), 0); Keys(WALKKEY); }
 		if (L.phase == AjarLoop.ENDED && fwd) { Keys(); Info(String.Format("THE END at tic %d: %s", t, Where(mo))); }
-		if (t == 950) Info(String.Format("shot at tic 960: 192 into the hall, THE END, phase %d, %s", L.phase, Where(mo)));
-		if (t == 970) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
+		if (t == 2350) Info(String.Format("shot at tic 2350: 192 into the hall, THE END, phase %d, %s", L.phase, Where(mo)));
+		if (t == 2360) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
 	}
 
 	// === MODE=6: the same view as MAP01's ============================================================================
@@ -865,22 +1072,21 @@ class LoopTest : EventHandler
 	{
 		if (t == 0)
 		{
-			// the true cell as he finds it: RED at RED_LEANS, frame 101 empty; he on MAP01's start spot
 			L.phase = AjarLoop.NIGHT;
 			if (red.frame) h.Unhang(red.frame);
 			red.args[0] = AjarLoop.RED_FAR;
-			L.Lean((AjarLoop.RED_X, AjarLoop.RED_Y));
-			mo.SetOrigin((128, -1420, 0), false);
+			L.Lean(L.T(AjarLoop.RED_X, AjarLoop.RED_Y));
+			mo.SetOrigin((L.T(128, -1420), 0), false);
 			mo.angle = 90;
 			mo.vel = (0, 0, 0);
 			mo.ClearInterpolation();
 		}
 		// as ajar.zs BorrowedRoomsScript at its t 35: Take(mo, 1), FindFrame(101).Activate(mo), Pose(mo, 128, -1340, 0, 90)
-		if (t == 35) { h.Take(mo, 1); F(101).Activate(mo); h.Pose(mo, 128, -1340, 0, 90); }
+		if (t == 35) { h.Take(mo, 1); F(101).Activate(mo); Vector2 p = L.T(128, -1340); h.Pose(mo, p.x, p.y, 0, 90); }
 		if (t == 36)
 		{
 			Info(String.Format("view: %s; %s; MAP01's company woken %d", Where(mo), DoorS(red), Map01Awake()));
-			Check("sameViewHung", red.frame == F(101) && LinkedTo(101, AjarLoop.RED_FAR) && mo.pos.xy == (128, -1340) && Facing(mo, 90, 0.01), DoorS(red));
+			Check("sameViewHung", red.frame == F(101) && LinkedTo(101, AjarLoop.RED_FAR) && mo.pos.xy == L.T(128, -1340) && Facing(mo, 90, 0.01), DoorS(red));
 			Done("sameView");
 		}
 	}
@@ -914,7 +1120,7 @@ class LoopTest : EventHandler
 		{
 			Keys();
 			// it goes on into the cell: not held at the wall
-			Check(name, Region(mo) == "truecell" && mo.pos.y > -1500 + 16 + 20 && L.southShut && (Ln(AjarLoop.CELL_SOUTH).flags & Line.ML_BLOCKING),
+			Check(name, Region(mo) == "truecell" && mo.pos.y - L.trueO.y > -1500 + 16 + 20 && L.southShut && (Ln(AjarLoop.CELL_SOUTH).flags & Line.ML_BLOCKING),
 				Where(mo) .. String.Format(" 25 tics after; the south piece shut %d tics after he came", L.southShutAt - crossAt));
 			Go();
 		}
@@ -924,7 +1130,8 @@ class LoopTest : EventHandler
 	{
 		mo.player.cheats |= CF_GODMODE;
 		// nx: where the night room's west end would be were it 320 long, so that every place keeps its way to the mouth
-		double nx = AjarLoop.NX + AjarLoop.NIGHT_LEN - 320, ny = AjarLoop.NY + 128;
+		double nx = L.nx + L.nlen - 320, ny = L.ny + 128;
+		Vector2 c = L.trueO;
 		switch (st)
 		{
 		case 0:
@@ -934,7 +1141,7 @@ class LoopTest : EventHandler
 				L.phase = AjarLoop.NIGHT;      // the night room and the cell as he finds them: RED at RED_LEANS
 				if (red.frame) h.Unhang(red.frame);
 				red.args[0] = AjarLoop.RED_FAR;
-				L.Lean((AjarLoop.RED_X, AjarLoop.RED_Y));
+				L.Lean(L.T(AjarLoop.RED_X, AjarLoop.RED_Y));
 				Info(LineS(AjarLoop.NIGHT_MOUTH) .. "; " .. LineS(AjarLoop.CELL_SOUTH));
 				Line s = Ln(AjarLoop.CELL_SOUTH), mth = Ln(AjarLoop.NIGHT_MOUTH);
 				Info(String.Format("CELL_SOUTH (%.0f,%.0f)-(%.0f,%.0f) %s-sided; the mouth (%.0f,%.0f)-(%.0f,%.0f)", s.v1.p.x, s.v1.p.y, s.v2.p.x, s.v2.p.y,
@@ -955,16 +1162,16 @@ class LoopTest : EventHandler
 			if (stT == 60) { Keys(); Info("t1OnTheLine then a slow step east: " .. Where(mo)); Go(); }
 			break;
 		case 9:     // inside: into the wall, walking, running, at a slant, sideways along it
-			if (stT == 1) { Pose(mo, 128, -1440, 270); Keys(WALKKEY); }
-			if (stT == 30) { Check("t1WallWalk", Region(mo) == "truecell" && mo.pos.y >= -1484.01, Where(mo)); Pose(mo, 128, -1440, 270); Keys(RUNKEY); }
-			if (stT == 60) { Check("t1WallRun", Region(mo) == "truecell" && mo.pos.y >= -1484.01, Where(mo)); Pose(mo, 96, -1440, 250); Keys(WALKKEY); }
-			if (stT == 90) { Check("t1WallSlant", Region(mo) == "truecell" && mo.pos.y >= -1484.01, Where(mo)); Pose(mo, 40, -1482, 0); Keys(0, 0, 0x1800); }
-			if (stT == 140) { Keys(); Check("t1WallAlong", Region(mo) == "truecell" && mo.pos.y >= -1484.01, Where(mo)); Go(); }
+			if (stT == 1) { Pose(mo, c.x + 128, c.y - 1440, 270); Keys(WALKKEY); }
+			if (stT == 30) { Check("t1WallWalk", Region(mo) == "truecell" && mo.pos.y - c.y >= -1484.01, Where(mo)); Pose(mo, c.x + 128, c.y - 1440, 270); Keys(RUNKEY); }
+			if (stT == 60) { Check("t1WallRun", Region(mo) == "truecell" && mo.pos.y - c.y >= -1484.01, Where(mo)); Pose(mo, c.x + 96, c.y - 1440, 250); Keys(WALKKEY); }
+			if (stT == 90) { Check("t1WallSlant", Region(mo) == "truecell" && mo.pos.y - c.y >= -1484.01, Where(mo)); Pose(mo, c.x + 40, c.y - 1482, 0); Keys(0, 0, 0x1800); }
+			if (stT == 140) { Keys(); Check("t1WallAlong", Region(mo) == "truecell" && mo.pos.y - c.y >= -1484.01, Where(mo)); Go(); }
 			break;
 		case 10:    // shots from inside south: a bullet's trace, a rocket
 			if (stT == 1)
 			{
-				Pose(mo, 128, -1440, 270);
+				Pose(mo, c.x + 128, c.y - 1440, 270);
 				FLineTraceData d;
 				mo.LineTrace(270, 512, 0, 0, 32, 0, 0, d);
 				Check("t1ShotFromInsideHitsBrick", d.HitType == TRACE_HitWall && d.HitLine && d.HitLine.GetID(0) == AjarLoop.CELL_SOUTH && d.NumPortals == 0,
@@ -978,7 +1185,7 @@ class LoopTest : EventHandler
 			}
 			if (stT == 30)
 			{
-				Check("t1RocketFromInsideBurstsOnTheWall", rocketBurst && rocketLast.y > -1510 && rocketLast.y < -1470 && AjarLoop.InTrueCell(rocketLast.xy),
+				Check("t1RocketFromInsideBurstsOnTheWall", rocketBurst && rocketLast.y - c.y > -1510 && rocketLast.y - c.y < -1470 && L.InTrueCell(rocketLast.xy),
 					String.Format("burst %d, last at (%.1f,%.1f)", rocketBurst, rocketLast.x, rocketLast.y));
 				Go();
 			}
@@ -986,7 +1193,7 @@ class LoopTest : EventHandler
 		case 11:    // a shot from the night room through the mouth, at a dummy in the cell
 			if (stT == 1)
 			{
-				dummy = Actor.Spawn("LoopDummy", (128, -1300, 0));
+				dummy = Actor.Spawn("LoopDummy", (L.T(128, -1300), 0));
 				Pose(mo, nx + 200, ny, 0);
 				FLineTraceData d;
 				mo.LineTrace(0, 4096, 0, 0, 32, 0, 0, d);
@@ -1002,10 +1209,10 @@ class LoopTest : EventHandler
 				Go();
 			}
 			break;
-		case 12:    // a monster's sight: an imp in the night room facing the mouth, he in the cell in plain view through it
+		case 12:    // no sight across the mouth either way
 			if (stT == 1)
 			{
-				Pose(mo, 128, -1380, 270);
+				Pose(mo, c.x + 128, c.y - 1380, 270);
 				imp = Actor.Spawn("DoomImp", (nx + 240, ny, 0));
 				imp.angle = 0;
 			}
@@ -1014,7 +1221,7 @@ class LoopTest : EventHandler
 				Check("t1NoSightFromNightRoomIntoCell", !imp.CheckSight(mo, SF_IGNOREVISIBILITY) && !imp.target,
 					String.Format("sight %d, target %s", imp.CheckSight(mo, SF_IGNOREVISIBILITY), imp.target ? "the player" : "none"));
 				imp.Destroy();
-				imp = Actor.Spawn("DoomImp", (128, -1440, 0));      // and an imp in the cell facing the wall, he in the night room facing it
+				imp = Actor.Spawn("DoomImp", (L.T(128, -1440), 0));
 				imp.angle = 270;
 				Pose(mo, nx + 200, ny, 0);
 			}
@@ -1025,7 +1232,7 @@ class LoopTest : EventHandler
 				Go();
 			}
 			break;
-		case 13:    // sound: a shot's alarm in the night room: does the imp in the cell (and MAP01's company) hear it?
+		case 13:    // sound across the mouth (reported)
 			if (stT == 1) { Pose(mo, nx + 200, ny, 0); mo.SoundAlert(mo); }
 			if (stT == 20)
 			{
@@ -1033,7 +1240,7 @@ class LoopTest : EventHandler
 				imp.Destroy();
 				imp = Actor.Spawn("DoomImp", (nx + 240, ny, 0));
 				imp.angle = 180;
-				Pose(mo, 128, -1440, 90);
+				Pose(mo, c.x + 128, c.y - 1440, 90);
 				mo.SoundAlert(mo);
 			}
 			if (stT == 40)
@@ -1043,18 +1250,205 @@ class LoopTest : EventHandler
 				Go();
 			}
 			break;
-		case 14:    // a monster walked through the mouth (TryMove, 8 a step), then back south into the wall
-			if (stT == 1) { Pose(mo, 6100, -2340, 0); mo.player.cheats |= CF_NOTARGET; imp = Actor.Spawn("DoomImp", (nx + 280, ny, 0)); imp.angle = 0; }
-			if (stT == 1) Reopen();
+		case 14:    // a monster walks through the mouth and on, and has no way back either
+			if (stT == 1) { Reopen(); Pose(mo, L.nx + 100, L.ny + 60, 0); mo.player.cheats |= CF_NOTARGET; imp = Actor.Spawn("DoomImp", (nx + 280, ny, 0)); imp.angle = 0; }
 			if (stT >= 2 && stT < 30) imp.TryMove(imp.pos.xy + Actor.AngleToVector(imp.angle, 8), false);
 			if (stT == 30)
 			{
-				Check("t1ImpThroughTheMouthAndOn", Region(imp) == "truecell" && Facing(imp, 90, 0.5) && imp.pos.y > -1500 + 20 + 20, Where(imp));
+				Check("t1ImpThroughTheMouthAndOn", Region(imp) == "truecell" && Facing(imp, 90, 0.5) && imp.pos.y - c.y > -1500 + 20 + 20, Where(imp));
 				imp.angle = 270;
-				L.ShutSouth();      // as it is shut once he is clear (only he comes this way in play)
+				L.ShutSouth();
 			}
 			if (stT > 30 && stT < 50) imp.TryMove(imp.pos.xy + Actor.AngleToVector(imp.angle, 8), false);
-			if (stT == 50) { Check("t1ImpNoWayBack", Region(imp) == "truecell" && imp.pos.y >= -1500 + 19.9, Where(imp)); imp.Destroy(); Done("mouth"); Go(); }
+			if (stT == 50) { Check("t1ImpNoWayBack", Region(imp) == "truecell" && imp.pos.y - c.y >= -1500 + 19.9, Where(imp)); imp.Destroy(); Done("mouth"); Go(); }
+			break;
+		}
+	}
+
+	// === MODES 9, 10, 11: measured =====================================================================================
+	int Ammo(string cls) { let a = players[consoleplayer].mo.FindInventory(cls); return a ? a.amount : 0; }
+	string AmmoS() { return String.Format("shells %d, bullets %d", Ammo("Shell"), Ammo("Clip")); }
+	void TakeArms(PlayerPawn mo)
+	{
+		let it = ThinkerIterator.Create("Inventory");
+		Inventory i;
+		Array<Inventory> them;
+		while (i = Inventory(it.Next())) if (!i.owner && (InStreet(i.pos.xy) || Region(i) == "gallery")) them.Push(i);
+		string got = "";
+		for (int k = 0; k < them.Size(); k++) { got.AppendFormat(" %s", them[k].GetClassName()); them[k].Touch(mo); }
+		Info(String.Format("arms taken (the street's and the gallery's):%s; %s", got, AmmoS()));
+	}
+	void Select(PlayerPawn mo, string cls)
+	{
+		let w = Weapon(mo.FindInventory(cls));
+		if (w && mo.player.ReadyWeapon != w && mo.player.PendingWeapon != w) mo.player.PendingWeapon = w;
+	}
+	Actor aim;
+	Vector2 aimAt;
+	double aimZ;
+	void FindAim(PlayerPawn mo)
+	{
+		aim = null;
+		double best = 1e9;
+		for (int i = 0; i < fl.mons.Size(); i++)
+		{
+			Actor a = fl.mons[i];
+			if (!a || a.health <= 0) continue;
+			double d = (a.pos.xy - mo.pos.xy).Length();
+			if (d < best && mo.CheckSight(a, SF_IGNOREVISIBILITY)) { best = d; aim = a; aimAt = a.pos.xy; aimZ = a.pos.z + a.height / 2; continue; }
+			bool seen;
+			Vector2 img;
+			Line src;
+			[seen, img, src] = AjarSight.DoorImage(mo, a);
+			if (!seen) continue;
+			d = (img - mo.pos.xy).Length();
+			if (d < best) { best = d; aim = a; aimAt = img; aimZ = a.pos.z + a.height / 2; }
+		}
+	}
+	int shots, ammoWas;
+	void Fight(PlayerPawn mo, Vector2 rest)
+	{
+		if (mo.health <= 0) return;
+		int ammo = Ammo("Shell") + Ammo("Clip");
+		if (ammoWas && ammo < ammoWas) shots++;
+		ammoWas = ammo;
+		if (Ammo("Shell") > 0 && mo.FindInventory("Shotgun")) Select(mo, "Shotgun");
+		else if (Ammo("Clip") > 0 && mo.FindInventory("Chaingun")) Select(mo, "Chaingun");
+		if (tic % 4 == 0 || (aim && aim.health <= 0)) FindAim(mo);
+		if (aim && aim.health > 0)
+		{
+			Vector2 d = aimAt - mo.pos.xy;
+			mo.angle = VectorAngle(d.x, d.y);
+			double eye = mo.pos.z + mo.height / 2 + 8;
+			mo.pitch = clamp(-VectorAngle(d.Length(), aimZ - eye), -60, 60);
+			Keys(0, BT_ATTACK);
+		}
+		else
+		{
+			Vector2 d = rest - mo.pos.xy;
+			mo.angle = VectorAngle(d.x, d.y);
+			mo.pitch = 0;
+			Keys();
+		}
+	}
+	string hurtBy;
+	int dmg, kills, hisKills, deadAt, crossAfter, limit, cellAt, killsAtCell, firstIn;
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!Testing() || !fl || !e.Thing) return;
+		if (e.Thing.player)
+		{
+			dmg += e.Damage;
+			string by = e.DamageSource ? e.DamageSource.GetClassName() .. "" : "none";
+			if (e.DamageSource && fl.Region(e.DamageSource.pos.xy) == AjarFlood.HALL && e.DamageSource.pos.z < 100) by = by .. "(hall floor)";
+			else if (e.DamageSource && L.OnGallery(e.DamageSource)) by = by .. "(gallery)";
+			else if (e.DamageSource) by = by .. "(" .. Region(e.DamageSource) .. ")";
+			hurtBy.AppendFormat(" %s %d;", by, e.Damage);
+			return;
+		}
+		if (e.DamageSource && e.DamageSource.player && fl.Index(e.Thing) >= 0 && e.Thing.health <= 0) hisKills++;
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!Testing() || !fl || fl.Index(e.Thing) < 0) return;
+		kills++;
+	}
+	string Result(PlayerPawn mo)
+	{
+		return String.Format("hall at 15/30/45/60 s: %d %d %d %d (alive %d %d %d %d); kinds before %d s: %d light, %d full; after: %d light, %d full; kills %d (his %d), shots %d, %s; health %d, damage %d",
+			hallAt[1], hallAt[2], hallAt[3], hallAt[4], aliveAt[1], aliveAt[2], aliveAt[3], aliveAt[4], fl.grow, lightBefore, fullBefore, lightAfter, fullAfter,
+			kills, hisKills, shots, AmmoS(), mo.health, dmg) .. "; hurt by:" .. hurtBy;
+	}
+	void Measure(PlayerPawn mo)
+	{
+		int s = fl.on ? level.maptime - fl.startedAt : 0;
+		switch (st)
+		{
+		case 0:
+			if (stT == 1)
+			{
+				if (mode != 11) TakeArms(mo);
+				crossAfter = AjarFlood.Setting(CVar.FindCVar("ajar_flood").GetString(), "cross", 0);
+				limit = AjarFlood.Setting(CVar.FindCVar("ajar_flood").GetString(), "limit", 75);
+				OntoGallery(mo);
+				if (mode == 11) mo.player.cheats |= CF_GODMODE;
+			}
+			if (stT == 3)
+			{
+				Check("seized", L.seized && fl.on, Where(mo) .. "; " .. fl.Settings());
+				Go();
+			}
+			break;
+		case 1:
+			if (s % 175 == 0) Info(String.Format("%s; he %s, health %d, %s, kills %d (his %d)", FloodS(), Where(mo), mo.health, AmmoS(), kills, hisKills));
+			if (mode == 9 || (mode == 10 && s < crossAfter * 35)) Fight(mo, OH(400, 320));
+			if (mode == 10 && s >= crossAfter * 35 && mo.health > 0)
+			{
+				Keys();
+				runAt = level.maptime;
+				runHealth = mo.health;
+				walkSt = 10;
+				Info(String.Format("the run begins at %.1f s: %s, health %d; the hall %d", s / 35., Where(mo), mo.health, InHall()));
+				dmg = 0;
+				hurtBy = "";
+				Go();
+				break;
+			}
+			if (mo.health <= 0 && !deadAt)
+			{
+				deadAt = level.maptime;
+				Info(String.Format("result mode=%d dead at %.1f s on the %s; %s", mode, s / 35., Region(mo), Result(mo)));
+				Done("measured");
+				Jump(9);
+			}
+			else if (s >= limit * 35)
+			{
+				Info(String.Format("result mode=%d alive at %d s on the %s; %s", mode, limit, Region(mo), Result(mo)));
+				Done("measured");
+				Jump(9);
+			}
+			break;
+		case 2:     // (mode 10) the run: off the gallery, across, into the old cell
+			if (mo.health <= 0)
+			{
+				Info(String.Format("result mode=10 cross %d: dead on the way at %.1f s (%.1f s into the run), in the %s; damage on the way %d; %s", crossAfter, s / 35., (level.maptime - runAt) / 35.,
+					Region(mo), dmg, Result(mo)));
+				Done("measured");
+				Jump(9);
+				break;
+			}
+			if (IntoOldCell(mo, RUNKEY))
+			{
+				Info(String.Format("result mode=10 cross %d: in the old cell at %.1f s after Seize, the run %.1f s; health %d at the run's start, %d in the cell; damage on the way %d; the hall %d; %s",
+					crossAfter, s / 35., (level.maptime - runAt) / 35., runHealth, mo.health, dmg, InHall(), Result(mo)));
+				Check("inTheOldCell", Region(mo) == "oldcell", Where(mo));
+				cellAt = level.maptime;
+				killsAtCell = kills;
+				Jump(3);
+			}
+			break;
+		case 3:     // (mode 10) in the old cell's far corner, RED left hung, shooting at what comes in: until the rescue
+			if (stT == 1) PoseFacing(mo, OC(40, -1472), Mouth(AjarLoop.OLD_FRAME));
+			if (!firstIn && InFlood(AjarFlood.CELL) > 0) firstIn = level.maptime;
+			if (s % 175 == 0) Info(String.Format("in the cell: %s; he health %d, %s", FloodS(), mo.health, AmmoS()));
+			if (L.rescued)
+			{
+				Info(String.Format("result mode=10 cell: rescued %.1f s after he came into the cell (%.1f s after Seize); the first monster in the cell %.1f s after him; kills in the cell %d; %s",
+					(L.rescuedAt - cellAt) / 35., s / 35., firstIn ? (firstIn - cellAt) / 35. : -1., kills - killsAtCell, AmmoS()));
+				Done("measured");
+				Jump(9);
+			}
+			else if (s >= limit * 35)
+			{
+				Info(String.Format("result mode=10 cell: alive in the cell at %.1f s after Seize; the first monster in %.1f s after him; kills in the cell %d; health %d, %s",
+					s / 35., firstIn ? (firstIn - cellAt) / 35. : -1., kills - killsAtCell, mo.health, AmmoS()));
+				Done("measured");
+				Jump(9);
+			}
+			else Fight(mo, Mouth(AjarLoop.OLD_FRAME));
+			break;
+		case 9:
+			Keys();
 			break;
 		}
 	}

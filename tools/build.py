@@ -248,6 +248,8 @@ MAPS["ROUND"] = map_round                       # so that no other map's numberi
 import map_flood; MAPS["FLOOD"] = map_flood    # the flood's lab (flood.zs, floodtest.zs): last, so that no other map's numbering moves
 import map_flip                                  # the 64 Flip's lab (flip.zs, fliptest.zs): last, so that no other map's
 MAPS["FLIP"] = map_flip                         # numbering moves
+import map_asyouwere                             # MAP30 "As You Were" (then.zs, leak.zs AFTER, map30test.zs): last,
+MAPS["MAP30"] = map_asyouwere                   # so that no other map's numbering moves
 
 
 from prove import proof                         # noqa: E402,F401 (the proof itself: tools/prove.py)

@@ -1278,7 +1278,7 @@ map MAP28 "Return to Depot"
 
 map MAP29 "Second Fix"
 {
-	next = "MAP29"
+	next = "MAP30"
 	sky1 = "AJ7SKY", 0
 	nointermission
 	nojump
@@ -1504,10 +1504,13 @@ DoomEdNums
 	20640 = BoothLever                // the control booth trial (booth.zs): a lever's work (args[0] 1 HALL LIVE, 2 RELEASE)
 }
 
-// The loop lab (tools/map_loop.py; src/zscript/loop.zs the rules, looptest.zs the tests; PLAN.md, "The end's lab, as
-// designed"): MAP30's end with stand-ins. Hall A, RED hung in the old cell, the rescue there, RED off the frame opens
-// the time door, the capsule and the watched cell, the night room's mouth onto the true cell's brick, MAP01's hall,
-// the step and THE END. MAP=LOOP ./run.sh; MAP=LOOP MODE=1..7 tools/smoke.sh.
+// The loop lab, second shape (tools/map_loop.py with the parts of tools/ajarend.py; src/zscript/loop.zs and flood.zs
+// the rules, looptest.zs the tests; PLAN.md, "MAP30's end as one piece (the LOOP lab, second shape), as built"): MAP30's
+// end as one piece, in the times' rules (NOW and AFTER). A stand-in street AFTER, the breach into the old MAP01's
+// gallery, Doom's walls down behind him and the flood through GREEN, RED hung in the old cell, the rescue there, RED off
+// the frame opens the time door, the capsule and the watched cell, the night room's mouth onto the true cell's brick,
+// MAP01's hall, the step and THE END. MAP30 lists the same three handlers, and LoopTest (its walk takes over there). MAP=LOOP ./run.sh;
+// MAP=LOOP MODE=1..11 tools/smoke.sh. The street wears Doom's textures (the IWAD's, by name).
 map LOOP "Ajar: the loop lab"
 {
 	next = "LOOP"
@@ -1515,7 +1518,8 @@ map LOOP "Ajar: the loop lab"
 	nojump
 	nocrouch
 	music = ""
-	EventHandlers = "AjarLoop", "LoopTest"
+	PrecacheTextures = "STARTAN3", "FLOOR4_8", "STONE2", "FLAT1"
+	EventHandlers = "AjarThenHandler", "AjarFlood", "AjarLoop", "LoopTest"
 }
 
 // The four-times lab (tools/map_round.py; then.zs AfterOpen and ClearOfLine, leak.zs RegionTime; roundtest.zs the
@@ -1548,4 +1552,22 @@ map FLIP "Ajar: the Flip lab"
 	sky1 = "SKY1", 0
 	music = ""
 	EventHandlers = "FlipTest"
+}
+
+// MAP30 "As You Were" (tools/map_asyouwere.py and its end tools/ajarend.py; then.zs, leak.zs AFTER; flood.zs, loop.zs
+// the end; map30test.zs and looptest.zs the tests; PLAN.md, "MAP30 "As You Were": the level as designed for its first
+// version"): the town and the round, then the end behind the breach, to THE END. The square and the High
+// Street of MAP29 at four times; NOW's sky AJ7SKY and THEN's and BEFORE's AJ22SKY by sky transfers, AFTER this
+// sky1. AFTER wears Doom's textures (the IWAD's, by name). MAP=MAP30 ./run.sh; MAP=MAP30 MODE=1..4 tools/smoke.sh.
+map MAP30 "As You Were"
+{
+	next = "MAP30"
+	sky1 = "SKY1", 0
+	nointermission
+	nojump
+	nocrouch
+	music = "AJM_ENE4"
+	PrecacheTextures = "BLAKWAL1", "BROWN1", "BROWN96", "BROWNHUG", "BRWINDOW", "BSTONE2", "CEIL3_5", "CEIL4_1", "CEIL5_1", "DOOR3", "FLAT1", "FLAT1_1", "FLAT5_4", "FLOOR4_8", "FLOOR5_1", "FLOOR5_2", "FLOOR6_2", "GRAY5", "METAL", "MIDBARS3", "RROCK09", "STARTAN3", "STONE2", "STONE3", "TANROCK2"
+	EventHandlers = "AjarThenHandler", "AjarLeakHandler", "AjarFlood", "AjarLoop"     // the round (then.zs, leak.zs); the end (flood.zs, loop.zs)
+	EventHandlers = "Map30Test", "LoopTest"           // the tests (map30test.zs; looptest.zs takes the walk over at the breach)
 }

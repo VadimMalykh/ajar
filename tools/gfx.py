@@ -1610,5 +1610,7 @@ def make_all():
     gfx_booth.make(out)
     import gfx_wrecks33                                          # MAP33: what R's bursting posts leave (third.zs, ThirdMarks)
     gfx_wrecks33.make(out)
+    import gfx_asyouwere                                         # MAP30: the plates over the bus's doors at the stop
+    gfx_asyouwere.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out

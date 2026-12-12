@@ -1084,9 +1084,14 @@ class AjarHandler : EventHandler
 		let fi = ThinkerIterator.Create("AjarFrame");
 		AjarFrame f;
 		while (f = AjarFrame(fi.Next())) Lamp(600 + f.args[0], f.door && f.door.args[1] ? f.door.Colour() : 0);
+		// (a colour lit while any door of it hangs: MAP30 has two BLUEs and two GREENs, the town's and MAP01's leaning)
+		Array<int> hung;
+		hung.Resize(7);
+		for (int c = 0; c < 7; c++) hung[c] = 0;
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
-		while (d = AjarDoor(di.Next())) if (d.args[1] >= 1 && d.args[1] <= 6) Lamp(800 + d.args[1], d.frame ? d.args[1] : 0);
+		while (d = AjarDoor(di.Next())) if (d.args[1] >= 1 && d.args[1] <= 6) hung[d.args[1]] |= (d.frame ? 2 : 1);
+		for (int c = 1; c <= 6; c++) if (hung[c]) Lamp(800 + c, hung[c] & 2 ? c : 0);
 	}
 
 	void Hang(AjarDoor d, AjarFrame f)
@@ -1500,6 +1505,7 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "BOOTH")      // (the control booth trial's company: boothtest.zs)
 			&& !(level.mapname ~== "LOOP")       // (the loop lab's flood and MAP01's company: looptest.zs)
 			&& !(level.mapname ~== "ROUND")      // (the four-times lab's tenants: roundtest.zs)
+			&& !(level.mapname ~== "MAP30")      // (MAP30's tenants AFTER: map30test.zs)
 			&& !(level.mapname ~== "FLOOD"))     // (the flood's lab's flood: floodtest.zs)
 		{
 			let mi = ThinkerIterator.Create("Actor");
@@ -1817,6 +1823,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "LOOP") return;      // and the loop lab (looptest.zs)
 		if (level.mapname ~== "ROUND") return;     // and the four-times lab (roundtest.zs)
 		if (level.mapname ~== "FLOOD") return;     // and the flood's lab (floodtest.zs)
+		if (level.mapname ~== "MAP30") return;     // and MAP30 (map30test.zs, Map30Test)
 		if (level.mapname ~== "MAP11" && mode == 12) { WaitingHallScript(mo, t); return; }     // MAP11's wing, the classic package's (map11wing.zs)
 		if (level.mapname ~== "MAP17" && mode == 12) { GalleryScript(mo, t); return; }         // MAP17's wing, the classic package's (map17wing.zs)
 		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)

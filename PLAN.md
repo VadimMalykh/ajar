@@ -796,7 +796,7 @@ The whole level is built as a **first version** (2026-12-07): part 1 the hall (s
 part 3 the depot (stage 3), joined by the low road into one level from AFTER's alcove to the night room behind
 MAP22's square at night (the last part, 2026-12-09; until then it ended at exit lines across the lane); the
 model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP34's `next` lead to it (MAP27's
-`secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP29 until MAP30 is built). Owed, each struck by the task that
+`secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP30 since MAP30's first version, 2026-12-12). Owed, each struck by the task that
 builds it:
 
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
@@ -1034,13 +1034,51 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   first numbers; with them the level's ammunition on skill 3 is x1.68 its monsters' health (the game's least, 1.6).
 - Whatever his first play finds.
 
-### MAP30 (no name yet; Claude's candidate "As You Were")
+### MAP30 "As You Were"
 
-Not built, not designed. **A concept is proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
+**A first version is built** (2026-12-12; `MAP=MAP30 ./run.sh`, and MAP29's `next` leads to it): the round through
+the four times on the square and the High Street (three lines, the bus's line, the leak AFTER), the breach, the old
+hall with the flood, the old cell and the rescue, the capsule, the night room, the true MAP01, THE END; walked by
+script from the stop to THE END. As built: "MAP30: the town and the round, as built", "MAP30's end as one piece (the
+LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Not played by Vadim. **It is a
+version, not the map. Owed**, each struck by the task that builds it:
+
+- **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
+  while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
+  (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
+  the flood. The game is saved when he steps onto the gallery (a death costs the end, not the round); the save and
+  the loudness of the three walls falling are not tried in real play (the tests have no sound).
+- **Company and fights NOW, THEN and BEFORE** (with `LinkedAt` and the bus's doorways): the town has Doom's tenants
+  AFTER only.
+- **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);
+  the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; the old hall thinning from
+  Doom's look to MAP01's; the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
+  porch); the plates over the bus's doors are small (read at the doors, not across the square).
+- **BEFORE's building site** with the cell seen being built.
+- **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
+  shuts behind him.
+- **The breach shut**: Doom's stone shows on the gallery's side as a strip 48 wide from floor to ceiling, not only in
+  the hole.
+- **The true MAP01 against MAP01**: its YELLOW is left out (a second hung YELLOW would contend with the town's), so
+  YELLOW's far side on the ledge stands shut where MAP01's is open onto the pit; BLUE and GREEN lean there as
+  MAP01's, second doors of their colour (the scripts find the town's by their order).
+- **The secret second ending** (VIOLET in the vault, the ordinary way out).
+- **After THE END**: the credits, the title's cell, Twin Guitars; MAP01's first second in the dark.
+- **Words and small things from the labs**: the home frame's words THEN and BEFORE (it says "This frame takes one
+  door" without naming it), the capsule door's look, RED leaving his hands, sound through the mouth, where the
+  watched figure goes, the first-time hints said again at the end.
+- **Skills 1 and 2; the classic package's part.**
+- **Three choices of Claude's for him to judge**: the gateway stands open NOW with a torn-down fence panel (MAP22
+  shows it walled up); the three rooms are new back rooms behind the east fronts, not places of part 1 (the third is
+  south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
+  bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
+- Whatever his first play finds.
+
+How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
 map30 concept and ideas": "MAP30: the survey, and the concept as a proposal", at the end): the survey (the old-door
 law is against "taking doors down" and against RED coming off the cell's frame; what the end's machinery has and
 lacks), the town AFTER untied door by door, the flood out of the vault's wall of small doors, the end as he told it,
-and ten questions for him. MAP29's `next` is MAP29 until MAP30 exists.
+and ten questions for him. (MAP29's `next` was MAP29 until MAP30 existed.)
 **Answered 2026-12-11** (Vadim: "1 - C / Everything else - as proposed", and an idea of his: all the game's times
 and the bus "as part of player's round through the city"; "MAP30: Vadim's answers, and the round through the
 times", at the end): the law holds for every door but RED; the town untied door by door with the route board; the
@@ -1057,13 +1095,13 @@ and modelled** ("MAP30: what the tools take at four times, and the untying's gra
 NOW, THEN and BEFORE, each brought home at its own time by way of the next older line, no door rides the bus; six
 door actions, nothing stuck. Not read by him. **Built** 2026-12-12, not played by him: the four-times lab (map ROUND, `MAP=ROUND ./run.sh`; "The
 four-times lab, as built") and the flood's lab (map FLOOD, `MAP=FLOOD ./run.sh`; "The flood's lab, as built and
-measured"), both at the end, each with what it found for the level. **The level: designed 2026-12-12 and being built** ("MAP30 'As You Were': the level as designed for its first
+measured"), both at the end, each with what it found for the level. **The level: designed 2026-12-12 and built in its first version the same day** ("MAP30 'As You Were': the level as designed for its first
 version", at the end; Vadim, 2026-12-12, after playing LOOP, ROUND and FLOOD: "All good so far. Let's continue with
 map30 itself"): the town and the round (task `map30-town`), the end as one piece in the LOOP lab (task `map30-end`),
 then the join. Before that design:
 it waited on his word on four things ("MAP30: where it stands after the labs", at the end): three lines, no door
 through the bus, all four times at once and no longer in stages, the flood's reading; and on MAP29's bigger High
-Street (task `map29-bigger`, another session's, open), whose ground MAP30 stands on. It owes from the labs: monsters at the earlier
+Street (task `map29-bigger`, another session's, open), whose ground MAP30 stands on. It owed from the labs (now in the list above): monsters at the earlier
 times beside the bus's doorways (`LinkedAt`), the home frame's words THEN and BEFORE, the flood's growing mix and
 little ammunition (not tried), a second line out of the vault if the flood is to be bigger, where the watched
 figure goes, the capsule door's look, RED leaving his hands, sound through the mouth.
@@ -59692,3 +59730,208 @@ building site with the cell seen being built; the secret second ending (VIOLET i
 by play; the credits, the title's cell after THE END, Twin Guitars; MAP01's first second in the dark; the home
 frame's words THEN and BEFORE; the capsule door's look, RED leaving his hands, sound through the mouth; skills 1
 and 2; the classic package's part in it.
+
+## MAP30: the town and the round, as built (task 1, 2026-12-12)
+
+`tools/map_asyouwere.py` (MAP30 "As You Were", registered last in tools/build.py; src/mapinfo.txt: music AJM_ENE4,
+sky1 SKY1 for AFTER, the Doom textures precached), its checks `src/zscript/map30test.zs` (MAP=MAP30 MODE=1..4
+tools/smoke.sh: 1 the start, 2 the whole walk, 3 refusals, 4 views). Times(off=(0, 8192)): NOW at MAP29's place,
+THEN y + 8192, BEFORE y + 16384, AFTER y - 8192. One description per place, built at the four times with the table of
+looks (LOOKS): THEN MAP22's Working Day (light 224, AJ22SKY), BEFORE the same at 240, NOW MAP29's NOW square (150 in
+the square, 144 in the street, AJ7SKY, lamps lit), AFTER NOW's walls at 150 and, taken, Doom's (TAKEN: R1 BROWN1 /
+FLOOR5_2, R2 STONE2 / FLOOR6_2, R3 BROWN96 / RROCK09; Doom's wall TANROCK2; the rooms STARTAN3, BROWN1, GRAY5).
+
+Where things are (NOW's coordinates):
+- The square x 1664..2400, y 64..656, its sky at 144 (MAP22's: nothing taller in it or seen over its walls). Frame a
+  (105) in a stone pier x 1904..2000 that stands 16 into the square from its south side, mouth y 80 facing north,
+  nothing behind it but its stub. The gateway x 2224..2352 (piers 2208..2224, 2352..2368), its passage y 48..64 under
+  a soffit at 128, the lintel to 144 on both sides; the bodies either side y 44..64, 144 high. The shelter x
+  2400..2688, y 496..656 (roof 128), its brass door a shut face on its south wall x 2464..2528, the route board (MAP10's
+  lamps as they are, 600 + a frame's id) on its east wall y 560..608, the stop's post at (2384, 472). The bus free
+  at y 704..848, x 1776..2576, the ground past its ends and behind it to y 920.
+- The bus's doorways: 1 at x 2080..2144 (151 NOW / 251 AFTER), 2 at 2208..2272 (152 NOW / 252 THEN), 3 at
+  2336..2400 (153 THEN / 253 BEFORE); each the bus's door (8 deep), a squeeze 48 wide (y 712..728), a vestibule, the
+  doorway's mouth at y 760. Each time's bus has only its own doors; over each a plate (tools/gfx_asyouwere.py, AJ30P*:
+  THE SAME STOP / FORTY YEARS ON, FORTY YEARS BACK, TEN YEARS BACK, TEN YEARS ON).
+- The High Street x 2048..2400 (carriageway 2128..2320 at 0, pavements at 8): R1 y -1120..44 with the forecourt (y
+  -256..44), R2 y -1776..-1120 with its wall strip y -1136..-1120, R3 y -2944..-1776 with its strip y -1792..-1776 and
+  the safe deposit's pavement x 2400..2480 south of y -2048. Frame b (106) at y -1100..-1036 and c (107) at
+  -1756..-1692 in the west front, their mouths 4 behind it (x 2044: a reveal of the stretch it stands in, so that the
+  front over it goes with that stretch AFTER).
+- West front: houses to y -256, the store y -1264..-256 (windows at -1216, -960, -832, -704, -448, -320), houses to
+  -1792, the hoarding y -2304..-1792 (a body 16 deep, 144 high), houses to -2944. East front: houses to -656 with the
+  night room's hall (x 2400..2560, y -368..-272), the exchange -1104..-656 (its porch y -912..-784, the door shut, the
+  sign), MAP04's houses -1472..-1104 with the archway y -1280..-1184 (its gate shut, dark behind), houses to -2048,
+  the safe deposit's front at x 2480 to -2944; the street's end a front across at y -2944. NOW a fence panel lies
+  torn down in the forecourt (x 2120..2216, y 0..24, 4 high).
+- Rooms (night rooms in plan and look; ceilings floor + 160): X1 x 2480..2800, y -256..0, floor 48 (BLUE's far side
+  202 west, home 108 east); X2 x 2528..2848, y -1008..-752, floor 96 (YELLOW 204 west, home 109 east); X3 x
+  2592..2848, y -1776..-1456, floor 144 (PINK 206 south, home 110 north). NOW, THEN, BEFORE: X3 drops 48 into X2 (x
+  2784..2848), X2 48 into X1 (x 2656..2720); X1 drops 48 into the hall (x 2496..2560), X2 88 onto the pavement (y
+  -1008..-944), X3 136 (y -1648..-1584; BEFORE instead eight steps up from the pavement, x 2400..2592, y
+  -1712..-1520). AFTER sealed, Doom's, the leak's sources 4, 5, 6, 3 / 2 / 2 tenants.
+- AFTER: regions R1, R2, R3 1..3 (tags 3041..3043: the gateway's soffit, the strips' ceilings, down while taken;
+  the strips' flat F_SKY1 untaken and FLAT1 taken by the look, so that their faces are drawn: it works, no piers and
+  lintel were needed), 3 / 2 / 2 tenants; the steps of Doom's stone up the safe deposit's pavement (y -2432..-2176 to
+  160), the landing, the breach x 2480..2496 (a squeeze y -2168..-2120), the stand-in end room x 2496..2624, y
+  -2208..-2080 whose middle line ends the level. He starts AFTER at the brass door (2496, 536) facing west, a shotgun
+  and two boxes of shells at x 2440. Sky transfers: NOW tag 3050, THEN and BEFORE 3051.
+
+Departures from the design, and why:
+- X3 stands behind the houses south of the archway, not north of it: north of the archway there are only 48 of front
+  before R2's wall strip (y -1184..-1136). Its way out drops into R2 as designed.
+- The square's sky at 144 (MAP22's, not MAP29's raised square), so that the bus, the fence and the gateway's lintel
+  are what is seen over and the street's 512 fronts are never cut by it; its surroundings are only the fence, the
+  shelter, the post and the bus. The street keeps MAP29's fronts, plainly: none of MAP29's dressing (benches, kiosk,
+  the site behind the hoarding, the call office, the safe deposit's porch); the store's window at -1088 moved to -704
+  for frame b.
+- The bus AFTER is the old bus (livery B), not a wreck (left out by the design's list).
+- src/zscript/ajar.zs: MAP30 added to the two autotest lists (Doom's monsters kept in a test; the generic scripts
+  stay off), as ROUND is.
+
+Tests (each run twice, all passed): MODE 1 21 checks (the four times, the start spot and the shotgun, the doors and
+the six old selves with their years and sprites, the bus linked and its squeezes, the leak's 6 frames AFTER, all
+taken, the three walls down AFTER and open at other times, 14 tenants home, Doom's floors and the strips' FLAT1, the
+square never Doom's, the ways out by time, the breach AFTER only, the route board's lamps at all four times); MODE 2
+27 (the bus six times, six door actions, each frees its stretch, through YELLOW's and PINK's old selves, the chain,
+the open ground, the street free AFTER, up the steps, through the breach, the level left); MODE 3 21 (rusted with
+years, a later time's door, home frames refusing, the squeezes stop a carried door on all three doorways); MODE 4
+28 views (the start, each stretch at four times, AFTER taken and freed, the rooms, the bus, the breach).
+
+## MAP30's end as one piece (the LOOP lab, second shape), as built (task `map30-end`, 2026-12-12; a worker on Opus for Claude on Fable; not played by Vadim)
+
+`MAP=LOOP ./run.sh`. `tools/ajarend.py` (the parts: nothing built at import), `tools/map_loop.py` (LOOP: the parts and
+a stand-in street), `src/zscript/loop.zs` (`AjarLoop`), `flood.zs` (`AjarFlood`), `looptest.zs` (modes 1 to 11,
+`tools/smoke_LOOP_n.cfg`). Hall A, the lever, the shutter and the pen are gone, and their code with them. No editor
+number, door kind, picture or word is new; no change to then.zs. `map_hinges1.borrowed()` takes `ids=` and
+`pickups=`; MAP01's, the title's and FLOOD's bytes are the same.
+
+**The map.** In the times' rules: `Times(m, off=(0, 8192), at=(2300, -1000), before=True, old=True, after=True,
+after_open=True)`, no leak. NOW: the true MAP01 at its own place (`true_map01`: frame 101, RED's far side 201, its
+company), its BLUE and YELLOW opening onto 212 and 214 and its GREEN onto nothing, so that they blank no other far
+side. AFTER: the old hall with MAP01's (0, 0) at (2496, -11072) (`old_hall`): no company, no MAP01 doors or pick-ups
+in the hall and on the gallery, GREEN hung in 113 from the start as an old door of forty years (USE: "Rusted to its
+frame. Forty years.", then the short words), open onto 263; RED's far side 261, BLUE's and YELLOW's 2692 and 2694
+(no door opens them); no frame in the gallery's west bay but the breach; a box of shells and two clips on the
+gallery. The old cell (111, RED hung in it open onto 261) at (6000, -8000), the watched cell (112) and the capsule
+at (8000, -8000), the night room (1600 long) from (10000, -10400). The street (the stand-in block in map_loop.py):
+256 by 384 of Doom's look at floor 0 west of the safe deposit's front, seven steps up 160 against it to a landing
+before the breach; he starts there with a shotgun, a chaingun, a box of shells and a box of bullets by him; two
+spots up the street where walls are heard to fall.
+
+**The breach and Seize.** The breach is a squeeze 48 wide through the 16 of wall (empty hands only). 64 past it on
+the gallery's side (or dropped from the gallery) `Seize()`: a wall is heard to fall at each spot down the street,
+the farthest first, 20 tics apart (Doom's heavy door slam, `doors/dr2_clos`), and 20 after the last the breach's own
+ceiling comes down onto its floor in 4 tics, once nobody stands in it and he is past it: a wall to everything,
+Doom's stone (STONE2) on the gallery's side, from the gallery's floor to its ceiling. Seize starts the flood (period
+35, cap 30, lead on, the new growing mix `mix=3`: light for `grow`=30 seconds, full after) and is where MAP30's join
+takes the street's regions back. From the old cell on, the end is LOOP's as it was: the rescue in the old cell only
+(killed in the hall or on the gallery he is dead), RED off the frame (the opening set clear), the time door, the
+capsule (the flood's spawner stops there), the figure, the night room, the mouth, RED hung by hand in 101, 192 into
+the hall, THE END. RED hung by the figure in 112 (AFTER) would open onto 261 by the times' rule; loop.zs points it at
+201 (`HangRed`). No old self of RED is made anywhere: no frame stands at 101's spot AFTER or at 111's or 112's NOW.
+
+**Places by ids.** loop.zs finds every place from its line or thing (101, 111, 112, 201, 261, 2682..2685, BREACH
+2687 the breach's line on the gallery's side, BREACH_TAG 2688 its sector, SLAM_T 2689 the spots' tid); flood.zs finds
+its hall, vault and cell from the hung RED and GREEN (an old GREEN first), so FLOOD, LOOP and MAP30 share the code.
+
+**Tests** (each run at least twice, counted from the full log): the walk 65 checks, 5 runs; killed in the old cell
+50; killed on the gallery and in the hall 2 each; GREEN's words and the opening 11; the same view as MAP01's mode 9
+(only MAP01's walking company differs); the mouth 18; the pictures. No refusal and no old RED in any walk. FLOOD
+modes 1 and 2, ROUND mode 1 and MAP01 mode 1 pass. pkgdiff against main: LOOP's wad, mapinfo and four zscript files.
+
+**Measured** (the growing mix; one run a row unless said):
+
+| | |
+|---|---|
+| The flood alone (2 runs), monsters in the hall at 15, 30, 45, 60 s | 7, 8 to 11, 13 to 17, 20 to 24; alive in all 15, 23 to 25, 30, 30 (the cap); 30 light spawned in the first 30 s, 4 full of 17 to 19 after (the cap holds the rest back); the flood kills 17 to 19 of its own |
+| He shoots from the gallery, standing back from its edge, all the arms (32 shells, 140 bullets) | 6 runs: dead at 52, 74, 108, 164 s; alive at 75 s (twice, health 14 and 46), and once alive at 180 s (health 28). Out of ammunition at about 60 to 75 s every time; he kills 26 to 45, nearly all as they come through GREEN; the hall at 15 to 60 s holds 0 to 9. What kills him is shot up from the hall's floor (imps, shotgun guys, a revenant's 80) and a cacodemon: the gallery's edge hides him from most of the floor |
+| He drops at once and runs for RED | 2.2 to 2.4 s from Seize to the old cell, no damage (5 runs): the flood has barely begun |
+| He shoots from the gallery for 10, 20, 30, 45 s, then runs | the run 2.1 to 2.5 s; damage on the way 0, 0, 9, 27 (health 82, 100, 61, 25 in the cell) |
+| Then in the old cell's far corner, RED left hung, shooting | the first monster in 16 to 35 s after him (0.7 s when he came at 45 s); rescued 47 to 80 s after he came in, when his ammunition was gone |
+
+**What it means** (the worker's reading, for the session and Vadim):
+1. The breach, the slams, the wall coming down and the flood work as designed, in one piece, by ids.
+2. **The gallery is a shelter, not a trap.** 160 up with no rail, he is out of sight of most of the hall's floor
+   once he stands back from the edge; nothing climbs to him, and only fliers and shooters near the far wall reach
+   him. With all the arms he holds 52 to 180 seconds, mostly by shooting into GREEN. If the gallery must not be
+   held, it needs less ammunition there and in the street, or the flood a way up (fliers in the mix earlier, or a
+   second line out of the vault onto the gallery).
+3. **Dropping at once costs nothing**, and neither does crossing at 10 to 20 seconds. The hall is pressed only from
+   about 30 seconds on. The design's "crossed in the first half minute" holds, but the half minute is free.
+4. **The cell holds long with arms**: the flood comes through RED one at a time from 16 to 35 seconds after him,
+   and he is rescued only when his ammunition is gone (47 to 80 seconds). FLOOD's "15 to 38 seconds" was the full
+   mix from the start.
+
+**For MAP30's join** (ajarend.py's docstring says the same): the generator calls `Times(...)` as above, then
+`ajarend.true_map01(m)`, `ajarend.old_hall(m, 2496, -11072)`, `old_cell`, `watched`, `night` at free places AFTER
+(LOOP's: (6000, -8000), (8000, -8000), (10000, -10400)), `ajarend.slam(m, x, y)` at one spot or more down the
+street, a landing at 160 before the breach's mouth (x 2464..2480, y -10360..-10312), and `ajarthen.check_ids(m)`.
+No frame NOW at 113's or 114's spot ((2848..2912, -2880), (3360..3424, -2240)) or at the cells'; none AFTER at the
+true cell's ((96..160, -9436)). Its mapinfo lists `"AjarThenHandler", "AjarFlood", "AjarLoop"` (and STONE2, FLAT1
+to precache); ajar.zs's autotest skips by map name need MAP30 beside LOOP. Mind: the town's BLUE, YELLOW and GREEN
+and MAP01's are two doors of a colour (h.DoorOf takes the first); BLUE 212's BEFORE copy is 252, the bus doorway's
+id (safe only while 252 lies THEN); the first-time words ("You unhinge the RED door.") are said in LOOP.
+
+## MAP30: the join, as built (task `map30-town`, 2026-12-12; a worker on Opus for Claude on Fable; not played by Vadim)
+
+MAP30 is walked from the bus stop to THE END. `tools/map_asyouwere.py` calls the end's parts (`tools/ajarend.py`) as
+`tools/map_loop.py` does; the stand-in end room and the town's own squeeze in the front are gone.
+
+**Places** (NOW's coordinates unless said; AFTER y - 8192):
+- The breach: from the landing (x 2400..2480, y -2176..-2112, floor 160) a passage of Doom's stone (STONE2, FLAT1,
+  light 112) through the safe deposit's front, x 2480..2544, the bay's 64 wide, floor 160, ceiling 256; the front's
+  stone (AJ29SF) carries on over its mouth. At its end `ajarend.breach`'s squeeze, x 2544..2560, y -2168..-2120, empty
+  hands (a carried door stops at x 2544).
+- The old hall AFTER with MAP01's (0, 0) at (2560, -2880): **64 east of the place in the notes** (2496), because RED's
+  far side in the hall's west wall is a recess 16 deep and a stub 48 deep: at 2496 the stub would lie over the safe
+  deposit's pavement; at 2560 it ends at x 2496, behind the front. The hall x 2560..3840, y -2880..-2048; the vault x
+  4560..4880. LOOP keeps its old hall at 2496 with its stand-in street.
+- The old cell (6000, -8000), the watched cell and capsule (8000, -8000), the night room (10000, -10400): LOOP's places
+  in the map's coordinates, clear of limbo (x 5000..5512, y -9192..-8680) and the vault.
+- The true MAP01 NOW at MAP01's own place (x 0..1300), made after the town's doors.
+- Three slam spots AFTER (`ajarend.slam`): the gateway's soffit (2288, 56), R2's strip (2224, -1128), R3's strip
+  (2224, -1784).
+
+**Ids.** The true MAP01's BLUE's and YELLOW's far sides are 2696 and 2698 (`ajarend.TRUE_IDS`, were 212 and 214: 212's
+BEFORE copy was 252, a bus doorway's id), out of the times' id arithmetic as the old hall's 2692, 2694. `check_ids`
+passes; the proof is unchanged: "MAP30: solvable in 6 door actions, 1016 states, 0 stuck".
+
+**Two doors of a colour.** MAP01's YELLOW is left out of the true MAP01 in MAP30 and LOOP (`map_hinges1.borrowed(omit=)`;
+MAP01's, the title's and FLOOD's bytes the same); the pit's frame 103 stays empty. From the hall's floor west of THE
+END's line (x < 192, eye 41) the pit's frame cannot be seen: its opening is 96 high from the pit's floor (-192), 96
+below the hall's floor, and a sight line from x 192 that clears the pit's edge (x 768, z 0) is still above z -7 at the
+frame's near jamb (x 864): an eye would need to stand 576 up. (What does show, straight down the runner 1,280 off, is
+YELLOW's far side on the ledge, shut where MAP01's opens onto the pit; in LOOP's mode 6 picture MAP01's walking zombie
+covers it, and the picture is the same as MAP01's mode 9.) MAP01's BLUE and GREEN lean as MAP01 has them. The lookups
+by colour find the town's doors by order: `AjarHandler.DoorOf` takes the first door in the thinkers' order, which is the
+order the things were spawned (fresh thinkers move to the list's tail in order, a save keeps it), and the town's doors
+are made before `true_map01`'s things. Mended where order is no guarantee: `ajar.zs` BoardTick's 800 lamps (lit while
+any door of the colour hangs; MAP30 has none, the 600 lamps go by frame); `flood.zs` Places skips a fixed doorway
+(args[1] 0, which `Colour()` clamps to RED: the flood took the bus's doorway 151 for RED). `map30test.zs` finds the
+town's doors by their frames and watches MAP01's two every tic.
+
+**Seize** (`loop.zs`, MAP30 and LOOP): first `LevelLocals.MakeAutoSave()` (no test guard, as map34.zs and last.zs);
+then the walls heard, the farthest first, at attenuation 0.25. The engine's model for a sound with no `$rolloff`: Doom's,
+linear from 200 to 1200 of distance times attenuation on a logarithmic volume scale ((10^v - 1) / 9); at Doom's 1 nothing
+past 1,200 is heard, at the old 0.5 the farthest wall came to 0.02. Measured in the walk: 2,235, 1,219 and 773 from him,
+heard at 0.38, 0.76 and 1.00 of the sound's volume (`AjarLoop.Heard`; the smoke runs have no sound). The breach shuts 63
+tics after Seize. The street is not taken back (heard only); leak.zs is untouched.
+
+**mapinfo.** MAP30: `AjarThenHandler`, `AjarLeakHandler`, `AjarFlood`, `AjarLoop`, the tests `Map30Test`, `LoopTest`;
+BLAKWAL1 and CEIL4_1 precached beside STONE2 and FLAT1. MAP29's `next` is MAP30 (its tests set the CVar to 0 when they
+leave: nothing runs on in MAP30). MAP30's `next` stays MAP30.
+
+**Tests.** `map30test.zs` MODE 1 (29 checks): the end's doors and places at the start (RED in 111 onto 261, the old GREEN
+in 113 onto 263, the breach open with three spots, the passage, the flood off), MAP01's BLUE and GREEN leaning, no YELLOW
+of MAP01's, two BLUEs and one lookup. MODE 2: the town's walk as it was, up the steps, then `LoopTest.TakeOver()` on the
+landing (looptest.zs: its mode 1 from "east through the breach" on, with three walls, the save and the walls heard
+checked): map30Done 30 checks and walkDone 66. MODE 3 unchanged (21). MODE 4 four more views: the gallery from inside,
+the hall from the gallery, the breach shut from the gallery, RED's far side from the hall's floor (view 27 is the
+passage from the landing). Each passed on one package of the last commit: MAP30 1 x2, 2 x3, 3 x2, 4 x2; LOOP 1 (x2), 2,
+3, 4, 6, 7, 8; ROUND 1, 2; FLOOD 1, 2; MAP01 1; MAP29 1 and 15 (both leave into MAP30).
+
+**Other changes.** `ajarend.old_hall` without the cell's two candles (`borrowed(candles=False)`: they stood in the void,
+mapcheck); the gallery's wall over the breach pegged from the top (bandcheck: its bands stepped by 64 there, in LOOP too).
+mapcheck MAP30: one problem, the watched cell's darkness (a "pit" no one enters, LOOP's too); thingcheck 0; bandcheck: the
+end's frame and far-side lintels as LOOP's and the capsule door's step of 8 (LOOP's).
