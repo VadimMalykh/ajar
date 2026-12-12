@@ -103,7 +103,7 @@ class AjarFlood : EventHandler
 		AjarDoor d;
 		while (d = AjarDoor(di.Next()))
 		{
-			if (!d.frame || d.IsPair()) continue;
+			if (!d.frame || d.IsPair() || !d.args[1]) continue;      // (args[1] 0: a fixed doorway, no colour; Colour() calls it RED: MAP30's bus)
 			if (d.Colour() == RED_COLOUR && !red) red = d;
 			if (d.Colour() == GREEN_COLOUR && (!green || (d.IsOld() && !green.IsOld()))) green = d;     // an old GREEN first (MAP30: the old hall's, not the town's)
 		}

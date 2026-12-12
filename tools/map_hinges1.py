@@ -104,7 +104,7 @@ IDS = dict(red=far_id(RED), blue=far_id(BLUE), green=far_id(GREEN), yellow=far_i
            gallery=104)
 
 
-def borrowed(m, dx=0, dy=0, whole=True, vault=None, company=True, doors=True, ids=None, pickups=True):
+def borrowed(m, dx=0, dy=0, whole=True, vault=None, company=True, doors=True, ids=None, pickups=True, omit=(), candles=True):
     """MAP01 from its hall on, (dx, dy) off its place: the hall, the pit, the ledge, the gallery, the vault and the way
     out, the player start, the doors and the company (the cell is cell()'s). `whole` False (the loop lab,
     tools/map_loop.py): without the vault, the way out, the player start, RED and VIOLET; the rest, the cell's two
@@ -115,12 +115,17 @@ def borrowed(m, dx=0, dy=0, whole=True, vault=None, company=True, doors=True, id
     "yellow" and the frames "hall", "pit", "gallery"; a door it places opens onto its colour's far side as given (0: a
     door with no far side, opening nowhere); "gallery" None: no frame in the gallery's west bay, a plain wall (the
     breach is built there). `pickups` False: none of MAP01's pick-ups in the hall and on the gallery (its stimpacks and
-    armour bonuses); those in the pit, on the ledge and in the vault stay. With neither, MAP01's bytes as they were."""
+    armour bonuses); those in the pit, on the ledge and in the vault stay. `omit`: colours of MAP01's YELLOW, BLUE and
+    GREEN not placed (MAP30's true MAP01 leaves YELLOW out of the pit's frame: the town's YELLOW is the level's one; its
+    far side keeps its look). `candles` False: not the cell's two candles (MAP30's old hall: the cell is not there).
+    With none of them, MAP01's bytes as they were."""
     vault = whole if vault is None else vault
     I = dict(IDS, **(ids or {}))
     m = moved(m, dx, dy)
 
     def door(colour, x, y, angle=0, frame=0):
+        if colour in omit:
+            return
         far = I[{RED: "red", BLUE: "blue", GREEN: "green", YELLOW: "yellow"}[colour]]
         if far == far_id(colour):
             ajarmap.door(m, colour, x, y, angle=angle, frame=frame)
@@ -202,7 +207,8 @@ def borrowed(m, dx=0, dy=0, whole=True, vault=None, company=True, doors=True, id
         ajarmap.door(m, VIOLET, 2306, 160, angle=180)                         # leaning in the vault
 
     # the cell: nothing but two candles
-    things(CANDLE, *CANDLES)
+    if candles:
+        things(CANDLE, *CANDLES)
     # the hall: two zombies with their backs to a pair of barrels, red torches by
     # the RED far side. No shotgun on this side of the pit: pistol only
     if company:

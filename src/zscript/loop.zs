@@ -6,12 +6,14 @@
 //
 //  1. The breach (ajarend.breach): a squeeze from the street into the old hall's gallery, AFTER (BREACH, its line on the
 //     gallery's side; BREACH_TAG its sector). Once he is 64 past BREACH on the gallery's side, or has dropped from the
-//     gallery, Seize(): walls are heard to fall down the street, at the spots with tid SLAM_T, the farthest first,
-//     SLAM_TICS apart; SLAM_TICS after the last the breach's own wall comes down (its ceiling onto its floor, Doom's
+//     gallery, Seize(): first the game is saved (LevelLocals.MakeAutoSave, as map34.zs and last.zs save: a death on the
+//     gallery or in the hall then costs the end, not the round); walls are heard to fall down the street, at the spots
+//     with tid SLAM_T, the farthest first, SLAM_TICS apart, at SLAM_ATTEN (Heard: each is heard where he stands, each
+//     fainter than the next); SLAM_TICS after the last the breach's own wall comes down (its ceiling onto its floor, Doom's
 //     stone shown on the gallery's side, a wall to everything), as soon as nobody stands in it and he is on the hall's
 //     side of it, and is heard as the last of them. Seize also starts the flood (AjarFlood, FLOOD: from the vault
-//     through GREEN, the light mix for its first 30 seconds, the full one after). MAP30's join takes the street's
-//     regions back in Seize.
+//     through GREEN, the light mix for its first 30 seconds, the full one after). In MAP30 the street is not taken
+//     back: he can never see it again (the breach shuts behind him), so it is only heard.
 //  2. In the old cell (and its frame's recess) he cannot fall below 1 health: the blow that would kill him there takes
 //     him to the capsule instead, as a room of goes does (shut.zs GoesKilled): his shape left where he fell, the fog,
 //     the red blend, health 50, held 35 tics (Rescue). Anywhere else (the hall, the gallery) he is simply dead.
@@ -86,6 +88,22 @@ class AjarLoop : EventHandler
 	const STEP_IN = 64;             // he has stepped onto the gallery: this far past BREACH
 	const SLAM_TICS = 20;           // the walls fall this far apart
 	const SLAM_SOUND = "doors/dr2_clos";
+	// The engine's distance model (GZDoom, a sound with no $rolloff of its own: Doom's, linear from MIN to MAX on a
+	// logarithmic volume scale) at the distance times the attenuation. The walls are 2,200 to 2,300, about 1,100 and
+	// about 500 from him (MAP30; LOOP's two about 1,200 and 600): at 0.25 they come to 560, 280, 125, heard at about
+	// 0.37, 0.82 and 1 of the sound's volume (Doom's own attenuation 1 is silent past 1,200; the half heard the
+	// farthest at 0.02).
+	const SLAM_ATTEN = 0.25;
+	const ROLL_MIN = 200;
+	const ROLL_MAX = 1200;
+	static double Heard(double dist)
+	{
+		double d = dist * SLAM_ATTEN;
+		if (d <= ROLL_MIN) return 1;
+		if (d >= ROLL_MAX) return 0;
+		double v = (ROLL_MAX - d) / (ROLL_MAX - ROLL_MIN);
+		return (10 ** v - 1) / 9;
+	}
 	const BREACH_SPEED = 16;        // the breach's wall comes down this much a tic
 	const RED_X = 48;               // MAP01's RED_LEANS
 	const RED_Y = -1258;
@@ -119,7 +137,8 @@ class AjarLoop : EventHandler
 	Array<Actor> slams;             // the spots, the farthest first
 	LoopSound breachSpot;
 	bool seized;
-	int seizedAt, slamsHeard;
+	int seizedAt, slamsHeard, savedAt;
+	Array<double> slamHeard;        // (the tests) how loud each wall was heard where he stood, in the order heard
 	bool breachDown, breachShut;
 	int breachDownAt, breachShutAt, breachWaited;
 	// --- the rest
@@ -281,11 +300,13 @@ class AjarLoop : EventHandler
 	}
 
 	// --- 1: Doom takes the street back ------------------------------------------------------------------------------
-	// He has stepped onto the gallery. The hook of MAP30's join: there the street's regions are taken back here too.
+	// He has stepped onto the gallery: the game saved first, then the flood.
 	void Seize(PlayerPawn mo)
 	{
 		seized = true;
 		seizedAt = level.maptime;
+		savedAt = level.maptime;
+		LevelLocals.MakeAutoSave();
 		if (fl && !fl.on)
 		{
 			fl.defaults = FLOOD;
@@ -300,9 +321,14 @@ class AjarLoop : EventHandler
 		while (slamsHeard < slams.Size() && t >= slamsHeard * SLAM_TICS)
 		{
 			Actor s = slams[slamsHeard];
-			if (s) s.A_StartSound(SLAM_SOUND, CHAN_AUTO, 0, 1.0, 0.5);     // (half the attenuation: heard from twice as far)
-			if (s && CVar.GetCVar("ajar_autotest").GetInt())
-				Console.Printf("AJARTEST info a wall falls down the street at %d (%.0f,%.0f), %.0f from him", level.maptime, s.pos.x, s.pos.y, (s.pos.xy - mo.pos.xy).Length());
+			if (s)
+			{
+				s.A_StartSound(SLAM_SOUND, CHAN_AUTO, 0, 1.0, SLAM_ATTEN);
+				double dist = (s.pos - (mo.pos.xy, mo.player.viewz)).Length();
+				slamHeard.Push(Heard(dist));
+				if (CVar.GetCVar("ajar_autotest").GetInt())
+					Console.Printf("AJARTEST info a wall falls down the street at %d (%.0f,%.0f), %.0f from him, heard at %.2f", level.maptime, s.pos.x, s.pos.y, dist, Heard(dist));
+			}
 			slamsHeard++;
 		}
 		if (breachShut || !breachSec || t < slams.Size() * SLAM_TICS) return;

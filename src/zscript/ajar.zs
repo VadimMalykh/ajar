@@ -1084,9 +1084,14 @@ class AjarHandler : EventHandler
 		let fi = ThinkerIterator.Create("AjarFrame");
 		AjarFrame f;
 		while (f = AjarFrame(fi.Next())) Lamp(600 + f.args[0], f.door && f.door.args[1] ? f.door.Colour() : 0);
+		// (a colour lit while any door of it hangs: MAP30 has two BLUEs and two GREENs, the town's and MAP01's leaning)
+		Array<int> hung;
+		hung.Resize(7);
+		for (int c = 0; c < 7; c++) hung[c] = 0;
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
-		while (d = AjarDoor(di.Next())) if (d.args[1] >= 1 && d.args[1] <= 6) Lamp(800 + d.args[1], d.frame ? d.args[1] : 0);
+		while (d = AjarDoor(di.Next())) if (d.args[1] >= 1 && d.args[1] <= 6) hung[d.args[1]] |= (d.frame ? 2 : 1);
+		for (int c = 1; c <= 6; c++) if (hung[c]) Lamp(800 + c, hung[c] & 2 ? c : 0);
 	}
 
 	void Hang(AjarDoor d, AjarFrame f)

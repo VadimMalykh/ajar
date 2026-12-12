@@ -41,6 +41,8 @@
 //  11  measured: the flood alone. He stands on the gallery, not killable, not shooting: the flood each 5 s, the hall at
 //      15, 30, 45, 60 s; the kinds spawned before and after 30 s (light, then full)
 // Ids: AjarLoop's constants (loop.zs).
+// On MAP30 (map30test.zs MODE=2) mode 1 takes over from the landing before the breach, once the town's round is
+// walked (TakeOver): the same walk from "east through the breach" on, with MAP30's three walls down the street.
 
 class LoopTestDone : Inventory
 {
@@ -76,7 +78,15 @@ class LoopTest : EventHandler
 	AjarDoor red, green;
 	string summary;
 
-	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "LOOP"; }
+	bool Testing() { return onMap30 || (CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "LOOP"); }
+	// MAP30 (map30test.zs): the walk from the landing before the breach on, as mode 1
+	bool onMap30;
+	void TakeOver()
+	{
+		onMap30 = true;
+		walkSt = 3;
+	}
+	int SlamsWanted() { return onMap30 ? 3 : 2; }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -294,7 +304,8 @@ class LoopTest : EventHandler
 			red = h.DoorOf(1);
 			let f = h.FindFrame(113);
 			green = f ? f.door : null;
-			mode = CVar.GetCVar("ajar_autotest").GetInt();
+			mode = onMap30 ? 1 : CVar.GetCVar("ajar_autotest").GetInt();
+			if (onMap30) mo.player.cheats &= ~CF_NOTARGET;     // (map30test.zs's walk had it on)
 			Map01Awake(true);
 			Info(String.Format("start %s; %s; GREEN %s; MAP01's company %d", Where(mo), DoorS(red), DoorS(green), map01Count));
 			Info(String.Format("places: old cell (%.0f,%.0f), watched (%.0f,%.0f), true (%.0f,%.0f), MAP01's hall (%.0f,%.0f), old hall (%.0f,%.0f); capsule x %.0f, glass %.0f; night (%.0f,%.0f) %.0f long; breach %d, its sector %d, gallery %.0f, %d spots",
@@ -321,7 +332,7 @@ class LoopTest : EventHandler
 		if (!Testing() || !tic || (mo && mo.FindInventory("LoopTestDone"))) return;
 		if (mode == 1 || mode == 2)
 		{
-			Check("levelLeft", L.phase == AjarLoop.ENDED && e.NextMap ~== "LOOP" && tic - endTic >= AjarLoop.END_TICS - 2 && tic - endTic <= AjarLoop.END_TICS + 3,
+			Check("levelLeft", L.phase == AjarLoop.ENDED && e.NextMap ~== level.mapname && tic - endTic >= AjarLoop.END_TICS - 2 && tic - endTic <= AjarLoop.END_TICS + 3,
 				String.Format("%d tics after THE END, next %s", tic - endTic, e.NextMap));
 			Check("noOldSelfOfRed", oldRedSeen == 0, String.Format("tics with an old RED: %d", oldRedSeen));
 			Check("nothingRefused", refusals == 0, String.Format("%d refusals in %d said: %s", refusals, saidCount, saidLog));
@@ -335,7 +346,7 @@ class LoopTest : EventHandler
 	// === the walk's pieces ===========================================================================================
 	void StartChecks(PlayerPawn mo)
 	{
-		Check("startOnTheStreet", Region(mo) == "street" && Facing(mo, 90), Where(mo));
+		Check("startOnTheStreet", Region(mo) == "street" && (onMap30 ? Near(mo.pos.z, 160, 0.5) : Facing(mo, 90)), Where(mo));
 		Check("startRedHungInOldCellOntoItsFarSideAfter", red.frame == F(AjarLoop.OLD_FRAME) && red.args[0] == AjarLoop.OLD_FAR && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.OLD_FAR)
 			&& LinkedTo(AjarLoop.OLD_FAR, AjarLoop.OLD_FRAME) && !red.IsOld(), DoorS(red) .. "; " .. LineS(AjarLoop.OLD_FRAME));
 		Check("startGreenOldIn113OntoTheVault", green && green.IsOld() && green.oldColour == 3 && LinkedTo(113, 263) && LinkedTo(263, 113),
@@ -345,7 +356,7 @@ class LoopTest : EventHandler
 			&& Walled(101, "AJFRAME") && Walled(AjarLoop.WATCH_FRAME, "AJFRAME") && Walled(114, "AJFRAME"), LineS(AjarLoop.CAPSULE_DOOR) .. "; " .. LineS(AjarLoop.RED_FAR) .. "; " .. LineS(114));
 		Check("startMouthOpen", LinkedTo(AjarLoop.NIGHT_MOUTH, AjarLoop.CELL_SOUTH), LineS(AjarLoop.NIGHT_MOUTH));
 		Sector b = L.breachSec;
-		Check("startBreachOpen", b && L.bLine && !L.seized && b.CenterCeiling() - b.CenterFloor() == 64 && b.CenterFloor() == 160 && !(L.bLine.flags & Line.ML_BLOCKING) && L.slams.Size() == 2,
+		Check("startBreachOpen", b && L.bLine && !L.seized && b.CenterCeiling() - b.CenterFloor() == 64 && b.CenterFloor() == 160 && !(L.bLine.flags & Line.ML_BLOCKING) && L.slams.Size() == SlamsWanted(),
 			b ? String.Format("floor %.0f ceiling %.0f; spots %d", b.CenterFloor(), b.CenterCeiling(), L.slams.Size()) : "no breach");
 		Check("startNoFlood", fl && !fl.on && fl.spawned == 0 && fl.placed && fl.greenFar == 263 && fl.redFar == AjarLoop.OLD_FAR, fl ? fl.Settings() : "no flood");
 		Check("startCompany", map01Count == 5 && Map01Awake() == 0 && RegionCount("oldhall") + RegionCount("gallery") + RegionCount("pit") == 0,
@@ -393,14 +404,25 @@ class LoopTest : EventHandler
 	bool breachChecked;
 	void BreachChecks(PlayerPawn mo)
 	{
-		if (breachChecked || !L.seized || level.maptime < L.seizedAt + 60) return;
+		int n = SlamsWanted(), due = n * AjarLoop.SLAM_TICS;
+		if (breachChecked || !L.seized || level.maptime < L.seizedAt + due + 20) return;
 		breachChecked = true;
 		Sector b = L.breachSec;
 		Line bl = L.bLine;
 		Side sd = bl.frontsector == b ? bl.sidedef[1] : bl.sidedef[0];
-		Check("twoWallsHeardDownTheStreet", L.slamsHeard == 2, String.Format("%d", L.slamsHeard));
+		Check("savedOnSeize", L.savedAt == L.seizedAt && L.seizedAt > 0, String.Format("saved at %d, seized at %d", L.savedAt, L.seizedAt));
+		Check("wallsHeardDownTheStreet", L.slamsHeard == n, String.Format("%d of %d", L.slamsHeard, n));
+		// each heard where he stood (the engine's distance model, AjarLoop.Heard), the farthest first and fainter than the next
+		string heard = "";
+		bool louder = L.slamHeard.Size() == n;
+		for (int i = 0; i < L.slamHeard.Size(); i++)
+		{
+			heard.AppendFormat(" %.2f", L.slamHeard[i]);
+			if (L.slamHeard[i] < 0.2 || (i > 0 && L.slamHeard[i] <= L.slamHeard[i - 1])) louder = false;
+		}
+		Check("eachWallHeardNearerLouder", louder, String.Format("heard at%s (attenuation %.2f)", heard, AjarLoop.SLAM_ATTEN));
 		Check("breachWallDown", L.breachShut && b.CenterCeiling() == b.CenterFloor() && (bl.flags & Line.ML_BLOCKEVERYTHING) && (bl.flags & Line.ML_SOUNDBLOCK)
-			&& TexMan.GetName(sd.GetTexture(Side.top)) ~== AjarLoop.STONE && L.breachShutAt - L.seizedAt >= 40 && L.breachShutAt - L.seizedAt <= 50,
+			&& TexMan.GetName(sd.GetTexture(Side.top)) ~== AjarLoop.STONE && L.breachShutAt - L.seizedAt >= due && L.breachShutAt - L.seizedAt <= due + 10,
 			String.Format("shut %d, %d tics after Seize (waited %d), ceiling %.0f over floor %.0f, gallery side %s", L.breachShut, L.breachShutAt - L.seizedAt, L.breachWaited,
 				b.CenterCeiling(), b.CenterFloor(), TexMan.GetName(sd.GetTexture(Side.top))));
 		Check("floodOn", fl.on && fl.startedAt == L.seizedAt && fl.mix == 3 && fl.period == 35 && fl.cap == 30 && fl.lead == 1 && fl.grow == 30, fl.Settings());

@@ -60,10 +60,21 @@ The ground, in NOW's coordinates:
                   pavement up to X3's west side (x 2400..2592, y -1712..-1520), both ways. AFTER the rooms are Doom's,
                   sealed, sources of the leak, two or three of Doom's in each.
   the way on      AFTER only: on the safe deposit's pavement eight steps of Doom's stone up from y -2432 to -2176 (to
-                  160) and a landing y -2176..-2112; in the front the breach x 2480..2496, y -2176..-2112, a squeeze 48
-                  wide (y -2168..-2120); behind it a stand-in end room x 2496..2624, y -2208..-2080 at 160 whose middle
-                  line ends the level (the end's task puts MAP01's hall there: east of x 2496 between y -2944 and -2048
-                  AFTER nothing else is built).
+                  160) and a landing y -2176..-2112; in the front the breach: a passage of Doom's stone through it, x
+                  2480..2544, the bay's 64 wide (y -2176..-2112), floor 160, a low ceiling (PASSAGE_H), dark; the front's
+                  stone carries on over its mouth. At its end the breach's own squeeze (x 2544..2560, 48 wide, y
+                  -2168..-2120: empty hands; ajarend.breach) into the gallery of the old hall.
+  the end         (tools/ajarend.py, as LOOP calls it: tools/map_loop.py; the rules src/zscript/loop.zs AjarLoop and
+                  flood.zs AjarFlood) AFTER: the old hall (MAP01's hall, pit, ledge, gallery and vault) with MAP01's (0,
+                  0) at OLD_HALL, x 2560 (64 east of the place in the notes: RED's far side in its west wall is a recess
+                  16 deep and a stub 48 deep, which at 2496 would lie over the safe deposit's pavement; at 2560 the
+                  stub ends at x 2496, behind the front), y -2880; GREEN an old door in its frame 113, open onto the
+                  vault (x 4560..4880); the old cell (frame 111, RED hung in it), the watched cell and the capsule, the
+                  night room at LOOP's places (OLD, WATCH, NIGHT: east of x 6000, clear of limbo and the vault); three
+                  spots where walls are heard to fall (SLAMS: the gateway's soffit, R2's strip, R3's strip). NOW: the
+                  true MAP01 at MAP01's own place (x 0..1300, west of the town), its YELLOW left out (ajarend.true_map01),
+                  its BLUE and GREEN leaning as MAP01 has them; they are made after the town's doors, so that a lookup
+                  by colour (AjarHandler.DoorOf: the thinkers in the order the things were spawned) finds the town's.
 The doors: D1 BLUE hangs NOW in a, D2 YELLOW THEN in b, D3 PINK BEFORE in c. Their old selves: BLUE AFTER (forty years);
 YELLOW NOW (forty), AFTER (eighty); PINK THEN (ten), NOW (fifty), AFTER (ninety); AFTER they stand open (then.zs
 AfterOpen) onto the far side AFTER in their rooms.
@@ -76,9 +87,13 @@ The player starts AFTER at the shelter's brass door facing the square, a shotgun
 Ids: frames NOW 105..110 (THEN + 20, BEFORE + 40, AFTER + 60); far sides 202, 204, 206 (+ 20 a time); the bus's
 doorways 151..153 / 251..253; squeezes 500; the route board's lamps 600 + a frame's id (705..707 NOW, 725..727 THEN,
 745..747 BEFORE, 765..767 AFTER). Sector tags: R1_TAG..R3_TAG 3041..3043, NOW_SKY_TAG 3050, DAY_SKY_TAG 3051. Things:
-the regions 21..26 (REGION_TID + n), Doom's DOOMS (950). No editor number or door kind is new; the only new
-pictures are the bus's plates (AJ30P*, tools/gfx_asyouwere.py).
+the regions 21..26 (REGION_TID + n), Doom's DOOMS (950). The end's (tools/ajarend.py): the true MAP01's frames 101..104
+and RED's far side 201, its BLUE's and YELLOW's far sides 2696, 2698; the old hall's frames 113, 114, its far sides 261,
+263, 2692, 2694; the cells' frames 111, 112; 2682..2689 (the capsule's door, the night room's ends, the cell's south
+wall, the breach's line and sector, the slam spots' tid). No editor number or door kind is new; the only new pictures
+are the bus's plates (AJ30P*, tools/gfx_asyouwere.py).
 """
+import ajarend as E
 import ajarmap
 import ajarthen
 from ajarmap import BLUE, YELLOW, PINK
@@ -229,10 +244,12 @@ X3_OUT = (2400, -1648, 2592, -1584)     # X3's: to the houses' front (NOW, THEN)
 OPEN_GROUND = (2400, -1712, 2592, -1520)    # BEFORE: eight steps up from the pavement to X3
 CHAIN = {X2: (2656, -752, 2720, -256), X3: (2784, -1456, 2848, -1008)}  # the passage from the room into the next one
 SD_STEPS = (-2432, -2176)               # AFTER: the steps up the safe deposit's pavement (y), to 160
-LANDING = (-2176, -2112)
-BREACH = (-2168, -2120)                 # the squeeze in the front (y); the breach x 2480..2496, y -2176..-2112
+LANDING = (-2176, -2112)                # ... and the breach's passage, the gallery's west bay (MAP01's y 704..768)
 END_FLOOR = 160
-END_ROOM = (2496, -2208, 2624, -2080)
+PASSAGE_X, PASSAGE_H, PASSAGE_LIGHT = 2544, 96, 112     # the passage x 2480..2544 (to the breach's squeeze), its look
+OLD_HALL = (2560, -2880)                # AFTER: MAP01's (0, 0) of the old hall (NOW's coordinates)
+OLD, WATCH, NIGHT_AT = (6000, -8000), (8000, -8000), (10000, -10400)     # AFTER (the map's coordinates): LOOP's places
+SLAMS = ((2288, 56), (2224, -1128), (2224, -1784))      # AFTER: the gateway's soffit, R2's strip, R3's strip
 LIMBO = (5000, -1000, 5512, -488)       # AFTER
 START = (2496, 536, 180)                # AFTER, at the shelter's brass door, facing the square
 NOW_SKY_TAG, DAY_SKY_TAG = 3050, 3051
@@ -400,6 +417,9 @@ def street(cp):
             y = s1 + 32 * i
             cp.room((EF, y, SD_FRONT, y + 32), floor=PAVE + (END_FLOOR - PAVE) * (i + 1) // 8, **stone)
         cp.room((EF, LANDING[0], SD_FRONT, LANDING[1]), floor=END_FLOOR, **stone)
+        # the breach's passage through the front, the bay's width, to the squeeze of ajarend.breach (the old hall's)
+        cp.room((SD_FRONT, LANDING[0], PASSAGE_X, LANDING[1]), floor=END_FLOOR, ceil=END_FLOOR + PASSAGE_H,
+                light=PASSAGE_LIGHT, wall=E.STONE, side=E.STONE, ftex=E.STONE_F, ctex=E.STONE_F)
     # the fronts
     cp.line((WF, FORE[1]), (WF, FORE[3]), mid=HOUSES_W)
     cp.line((EF, FORE[1]), (EF, FORE[3]), mid=HOUSES_E)
@@ -410,19 +430,7 @@ def street(cp):
     breach = (LANDING if after else None)
     run(cp, SD_FRONT, STREET_S, SD_N, FACADE, [(breach[0], breach[1], None)] if breach else [])
     if after:
-        k = len(m.sectors)
-        ajarmap.squeeze(m, cp.P((SD_FRONT, BREACH[0])), cp.P((SD_FRONT, BREACH[1])), (1, 0), END_FLOOR)
-        m.sectors[k].update(wall=DOOM_WALL, ftex=DOOM_TOP, ctex=DOOM_TOP, light=TAKEN[3]["light"] - 20)
-        for a, b in ((LANDING[0], BREACH[0]), (BREACH[1], LANDING[1])):
-            cp.cut((SD_FRONT, a), (SD_FRONT, b))
-            cp.line((SD_FRONT, a), (SD_FRONT, b), mid=DOOM_WALL)
-        over(cp, (SD_FRONT, BREACH[0]), (SD_FRONT, BREACH[1]), FACADE)
-        ex1, ey1, ex2, ey2 = END_ROOM
-        mid = (ex1 + ex2) // 2
-        end = dict(floor=END_FLOOR, ceil=END_FLOOR + 128, light=144, wall=DOOM_WALL, ftex=DOOM_TOP, ctex="CEIL5_1")
-        cp.room((ex1, ey1, mid, ey2), **end)
-        cp.room((mid, ey1, ex2, ey2), **end)
-        cp.line((mid, ey1), (mid, ey2), special=243, args=(), playercross=True, repeatspecial=False)
+        over(cp, (SD_FRONT, LANDING[0]), (SD_FRONT, LANDING[1]), FACADE)     # the front's stone over the passage
     if w != AFTER:
         for p in ((2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
                   (2376, -640), (2376, -1200), (2376, -1440), (2376, -2000), (2376, -2462)):
@@ -575,6 +583,17 @@ t.after.thing(START[0], START[1], 1, angle=START[2])
 t.after.thing(2440, 536, 2001)                  # a shotgun and two boxes of shells by him
 t.after.thing(2440, 600, 2049)
 t.after.thing(2440, 568, 2049)
+
+# =================================================================================================================
+# THE END (tools/ajarend.py; made after the town's doors: see the head of this file)
+# =================================================================================================================
+E.true_map01(m)                                 # NOW, MAP01's own place
+E.old_hall(m, *t.after.P(OLD_HALL))             # AFTER, behind the safe deposit's front; its breach at x 2544..2560
+E.old_cell(m, *OLD)
+E.watched(m, *WATCH)
+E.night(m, *NIGHT_AT)
+for _p in SLAMS:
+    E.slam(m, *t.after.P(_p))
 
 # the sky: NOW's night, THEN's and BEFORE's day (sky transfers on the square's middle line); AFTER the level's own
 for _poly, _s in zip(m.polys, m.sectors):

@@ -2,8 +2,9 @@
 "The end", "The ids"; "MAP30's end as one piece (the LOOP lab, second shape), as built"). Nothing is built at import.
 
 The lab LOOP (tools/map_loop.py) builds the whole end with these and a stand-in piece of street; MAP30
-(tools/map_asyouwere.py) calls the same, with the same places, and lists the same handlers (src/mapinfo.txt: LOOP's
-"AjarThenHandler", "AjarFlood", "AjarLoop"). The rules are src/zscript/loop.zs (AjarLoop: the breach, Seize, the
+(tools/map_asyouwere.py) calls the same, with the old hall 64 further east (x 2560: RED's far side's stub behind the
+safe deposit's front; a passage of Doom's stone through the front to the breach) and the other places as LOOP's, and
+lists the same handlers (src/mapinfo.txt: LOOP's "AjarThenHandler", "AjarFlood", "AjarLoop", and the leak's). The rules are src/zscript/loop.zs (AjarLoop: the breach, Seize, the
 rescue, RED off the frame, the capsule, the night room, the mouth, the step) and src/zscript/flood.zs (AjarFlood: the
 flood, started by AjarLoop). Both find their places by the line ids and thing ids below, not by these coordinates.
 
@@ -11,10 +12,13 @@ The map is one of the times' rules: ajarthen.Times(m, off=(0, 8192), at=<a point
 after=True, after_open=True); NOW's band is centred on `at`, AFTER's lies 8192 south of it. The places:
 
   true_map01(m)        NOW, at MAP01's own place: MAP01's cell (frame 101) and hall, pit, ledge and gallery
-                       (map_hinges1.cell, .borrowed(whole=False)), MAP01's company and things, its doors as MAP01 has
-                       them but opening onto the far sides of TRUE_IDS: BLUE's and YELLOW's far sides are 212 and 214
-                       (the street's BLUE and YELLOW are 202 and 204), MAP01's GREEN leans on the gallery with no far
-                       side. RED's far side in the hall is 201, as MAP01's. The cell's south wall has the mouth's
+                       (map_hinges1.cell, .borrowed(whole=False)), MAP01's company and things, its BLUE and GREEN leaning
+                       as MAP01 has them; its YELLOW is left out (the pit's frame 103 stays empty: a second hung YELLOW
+                       would contend with the town's for a far side, and from the hall's floor west of THE END's line the
+                       pit's frame cannot be seen). BLUE's and YELLOW's far sides keep their look with ids no door opens
+                       and no time copies (TRUE_IDS: 2696, 2698, as OLD_IDS's; 212 + 2 x 20 was a bus doorway's id in
+                       MAP30), MAP01's GREEN leans on the gallery with no far side. RED's far side in the hall is 201, as
+                       MAP01's. The cell's south wall has the mouth's
                        target in its middle (CELL_SOUTH, two-sided with a nook: loop.zs makes it a wall once he is
                        clear of it).
   old_hall(m, dx, dy)  AFTER: MAP01's hall, pit, ledge, gallery and vault with MAP01's (0, 0) at (dx, dy), no
@@ -44,14 +48,14 @@ after=True, after_open=True); NOW's band is centred on `at`, AFTER's lies 8192 s
 import ajarmap
 import ajartime
 import map_hinges1 as H1
-from ajarmap import RED, GREEN, DOOR_T, OLD_DOOR
+from ajarmap import RED, GREEN, YELLOW, DOOR_T, OLD_DOOR
 from ajartime import TIME
 from udmf import rect
 
 # --- ids (src/zscript/loop.zs AjarLoop, flood.zs AjarFlood) -----------------------------------------------------------
 TRUE_FRAME = 101            # the true cell's frame (MAP01's)
 RED_FAR = 201               # RED's far side in the true MAP01's hall (MAP01's, far_id(RED))
-TRUE_IDS = dict(blue=212, yellow=214, green=0)
+TRUE_IDS = dict(blue=2696, yellow=2698, green=0)    # far sides no door opens: kept out of the times' id arithmetic
 OLD_FRAME, WATCH_FRAME, HALL_FRAME, PIT_FRAME = 111, 112, 113, 114
 OLD_RED_FAR, OLD_GREEN_FAR = 261, 263       # far_id + 3 x THEN_ID: RED's and GREEN's far sides AFTER
 OLD_IDS = dict(red=OLD_RED_FAR, green=OLD_GREEN_FAR, blue=2692, yellow=2694, hall=HALL_FRAME, pit=PIT_FRAME,
@@ -84,7 +88,7 @@ def true_map01(m):
     nook 32 deep behind it (x 96..160, y -1532..-1500) for his box to come out of; loop.zs makes it a wall to everything
     once he is clear of it."""
     H1.cell(m)
-    H1.borrowed(m, whole=False, ids=TRUE_IDS)
+    H1.borrowed(m, whole=False, ids=TRUE_IDS, omit=(YELLOW,))
     m.cut((96, -1500), (160, -1500))
     m.sector(rect(96, -1532, 160, -1500), ceil=128, light=170, wall="AJBRICK")
     m.line((96, -1500), (160, -1500), id=CELL_SOUTH, mid="AJBRICK", midboth=True, wrapmidtex=True, blockhitscan=True,
@@ -109,7 +113,7 @@ def old_hall(m, dx, dy):
     dx + 2320): no company, none of MAP01's doors or of its pick-ups in the hall and on the gallery; GREEN hung in the
     hall's frame 113 from the start, forty years old, open onto the vault (263); the breach in the gallery's west bay;
     a box of shells and two clips on the gallery."""
-    H1.borrowed(m, dx, dy, whole=False, vault=True, company=False, doors=False, ids=OLD_IDS, pickups=False)
+    H1.borrowed(m, dx, dy, whole=False, vault=True, company=False, doors=False, ids=OLD_IDS, pickups=False, candles=False)
     # GREEN: an old door from the start (ajarmap.door(old=40)), its far side given as the one AFTER: an old door is no
     # colour door to then.zs FarAt, so it opens onto args[0] as it is
     m.thing(dx + 384, dy + 64, DOOR_T, args=(OLD_GREEN_FAR, GREEN, HALL_FRAME, OLD_DOOR))

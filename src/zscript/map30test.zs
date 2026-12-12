@@ -12,8 +12,14 @@
 // 153 THEN / 253 BEFORE (2336..2400), each behind a squeeze at y 712. The route board's lamps 600 + a frame's id.
 // Regions AFTER: R1 1, R2 2, R3 3, X1 4, X2 5, X3 6 (sources). Doom's wall into R1: the gateway's soffit; into R2, R3:
 // their strips' ceilings.
-//   1 the start; 2 the whole walk, six door actions, the bus six times, the breach, the level left; 3 refusals;
-//   4 views (screenshots, cfg).
+// The end (tools/ajarend.py; loop.zs, flood.zs): the old hall AFTER with MAP01's (0, 0) at (2560, -2880) (its gallery's
+// west bay, the breach, at x 2560, y -2176..-2112, the passage to it x 2480..2544), the old cell, the watched cell and
+// the capsule, the night room east of x 6000 AFTER; the true MAP01 NOW at MAP01's own place, its BLUE and GREEN leaning
+// (two doors of a colour with the town's BLUE: a lookup by colour must find the town's), its YELLOW left out.
+//   1 the start (the end's doors and places too); 2 the whole walk: the town's round (six door actions, the bus six
+//   times), up the steps to the landing, then looptest.zs's walk from there (LoopTest.TakeOver: through the breach,
+//   Seize, the old hall, the old cell, the capsule, the night room, the mouth, RED hung in 101, THE END, the level
+//   left); MAP01's two doors watched every tic; 3 refusals; 4 views (screenshots, cfg).
 
 class Map30Test : EventHandler
 {
@@ -27,6 +33,12 @@ class Map30Test : EventHandler
 	AjarThenHandler th;
 	AjarLeakHandler lk;
 	AjarDoor blue, yellow, pink;
+	AjarDoor map01Blue, map01Green;         // the true MAP01's, leaning (ajarend.true_map01)
+	Vector3 map01BlueAt, map01GreenAt;
+	int map01Bad, lookupBad;                // tics MAP01's doors were not as they lean / a lookup by colour found another door
+	string map01BadWhy;
+	LoopTest lt;
+	int handedAt;
 
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP30"; }
 	void Check(string what, bool ok, string info = "")
@@ -180,18 +192,25 @@ class Map30Test : EventHandler
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			mode = CVar.GetCVar("ajar_autotest").GetInt();
+			// the town's three doors by the frames they hang in; MAP01's two by their colours, leaning
+			blue = F(105) ? F(105).door : null;
+			yellow = F(126) ? F(126).door : null;
+			pink = F(147) ? F(147).door : null;
 			let di = ThinkerIterator.Create("AjarDoor");
 			AjarDoor d;
 			while (d = AjarDoor(di.Next()))
 			{
-				if (d.IsOld()) continue;
-				if (d.args[1] == 2) blue = d;
-				else if (d.args[1] == 4) yellow = d;
-				else if (d.args[1] == 6) pink = d;
+				if (d.IsOld() || d.frame) continue;
+				if (d.args[1] == 2) map01Blue = d;
+				else if (d.args[1] == 3) map01Green = d;
 			}
+			if (map01Blue) map01BlueAt = map01Blue.pos;
+			if (map01Green) map01GreenAt = map01Green.pos;
+			lt = LoopTest(EventHandler.Find("LoopTest"));
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 			stepTic = 1;
 		}
+		WatchMap01Doors();
 		if (mode == 1) Start(mo);
 		else if (mode == 2) Walk(mo);
 		else if (mode == 3) Refusals(mo);
@@ -199,13 +218,53 @@ class Map30Test : EventHandler
 		Drive(mo);
 	}
 
+	// (not by Testing(): LoopTest, which ends the walk, may have set the CVar to 0 first)
 	override void WorldUnloaded(WorldEvent e)
 	{
-		if (!Testing() || !tic || finished) return;
-		if (mode == 2) Check("levelLeft", e.NextMap ~== "MAP30" && step == 21, String.Format("next %s, step %d, at tic %d", e.NextMap, step, tic));
+		if (!tic || finished || !(level.mapname ~== "MAP30")) return;
+		if (mode == 2)
+		{
+			Check("levelLeftAtTheEnd", e.NextMap ~== "MAP30" && step == 22 && lt && lt.L && lt.L.phase == AjarLoop.ENDED,
+				String.Format("next %s, step %d, at tic %d (%d after the end took over); the end's walk %s", e.NextMap, step, tic, tic - handedAt, lt ? lt.summary : "none"));
+			Check("map01DoorsChangeNothingToTheEnd", map01Bad == 0 && lookupBad == 0, String.Format("%d tics; lookups %d tics; %s", map01Bad, lookupBad, map01BadWhy));
+		}
 		else Check("levelEndedEarly", false, String.Format("at tic %d, step %d", tic, step));
 		Done();
-		CVar.FindCVar("ajar_autotest").SetInt(0);       // MAP30's next is MAP30 (until the end's task): not to start again
+		CVar.FindCVar("ajar_autotest").SetInt(0);       // MAP30's next is MAP30: not to start again
+	}
+
+	// --- MAP01's leaning BLUE and GREEN (the true MAP01, NOW) and the lookups by colour, every tic ----------------------
+	// Leaning where they were, in no frame and in no hand, no old self of either; AjarHandler.DoorOf (the first door of a
+	// colour in the thinkers' order: the order the things were spawned, the town's made first) finds the town's.
+	bool OldOf(AjarDoor of)
+	{
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next())) if (d.IsOld() && d.oldOf == of) return true;
+		return false;
+	}
+	bool Leaning(AjarDoor d, Vector3 at) { return d && !d.frame && !d.carried && h.carried != d && d.pos == at && !d.bInvisible; }
+	void WatchMap01Doors()
+	{
+		if (!h || !blue) return;
+		string why = "";
+		if (!Leaning(map01Blue, map01BlueAt)) why = why .. " MAP01's BLUE moved";
+		if (!Leaning(map01Green, map01GreenAt)) why = why .. " MAP01's GREEN moved";
+		if ((map01Blue && OldOf(map01Blue)) || (map01Green && OldOf(map01Green))) why = why .. " an old self of MAP01's";
+		if (why != "") { map01Bad++; if (map01BadWhy == "") map01BadWhy = String.Format("at tic %d:%s", tic, why); }
+		if (h.DoorOf(2) != blue || h.DoorOf(4) != yellow || h.DoorOf(6) != pink)
+		{
+			lookupBad++;
+			if (map01BadWhy == "") map01BadWhy = String.Format("at tic %d: DoorOf found another door", tic);
+		}
+	}
+	int CountColour(int c)
+	{
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		int n = 0;
+		while (d = AjarDoor(di.Next())) if (!d.IsOld() && d.args[1] == c) n++;
+		return n;
 	}
 
 	// --- 1: the start ---------------------------------------------------------------------------------------------
@@ -262,6 +321,30 @@ class Map30Test : EventHandler
 				ways = ways && level.IsPointInLevel((2528, -264 + Y(t), 60)) == (t != AjarThen.T_AFTER) && level.IsPointInLevel((2464, -976 + Y(t), 120)) == (t != AjarThen.T_AFTER)
 					&& level.IsPointInLevel((2500, -1690 + Y(t), 200)) == (t == AjarThen.T_BEFORE) && level.IsPointInLevel((2488, -2144 + Y(t), 200)) == (t == AjarThen.T_AFTER);
 			Check("waysOutEarlierOpenGroundBeforeBreachAfter", ways && FloorAt((2528, -264)) == 48 && FloorAt((2580, -1616 + 2 * OFF)) == 144);
+			// the end: its doors, its places, the breach open, no flood
+			let lp = AjarLoop.Get();
+			let fl = AjarFlood(EventHandler.Find("AjarFlood"));
+			AjarDoor red = h.DoorOf(1);
+			AjarDoor green = F(113) ? F(113).door : null;
+			Check("endRedInOldCellOntoTheOldHall", red && CountColour(1) == 1 && red.frame == F(111) && red.args[0] == 261 && Linked(111, 261) && Linked(261, 111),
+				red ? String.Format("RED in %d onto %d", red.frame ? red.frame.args[0] : 0, red.args[0]) : "no RED");
+			Check("endGreenOldIn113OntoTheVault", green && green.IsOld() && green.oldColour == 3 && green.oldYears == 40 && Linked(113, 263) && Linked(263, 113), Old(113));
+			Check("endPlaces", lp && lp.placed && lp.bLine && lp.breachSec && lp.slams.Size() == 3 && !lp.seized && lp.breachSec.CenterFloor() == 160 && lp.breachSec.CenterCeiling() == 224
+				&& abs(lp.oldHallO.x - 2560) < 1 && abs(lp.oldHallO.y - (-2880 + AY)) < 1 && abs(lp.trueO.x) < 1 && abs(lp.trueO.y) < 1,
+				lp ? String.Format("old hall (%.0f,%.0f), true cell (%.0f,%.0f), %d spots, breach %.0f..%.0f", lp.oldHallO.x, lp.oldHallO.y, lp.trueO.x, lp.trueO.y, lp.slams.Size(),
+				lp.breachSec ? lp.breachSec.CenterFloor() : -1, lp.breachSec ? lp.breachSec.CenterCeiling() : -1) : "no AjarLoop");
+			Check("endPassageThroughTheFront", FloorAt((2512, -2144 + AY)) == 160 && CZ(2512, -2144 + AY) == 256 && !level.IsPointInLevel((2512, -2144, 200)),
+				String.Format("floor %.0f ceiling %.0f", FloorAt((2512, -2144 + AY)), CZ(2512, -2144 + AY)));
+			Check("endNoFloodYet", fl && fl.placed && !fl.on && fl.redFar == 261 && fl.greenFar == 263, fl ? fl.Settings() : "no flood");
+			// two doors of a colour: MAP01's BLUE and GREEN lean, no YELLOW of MAP01's (the pit's frame empty), the lookups find the town's
+			Check("map01BlueAndGreenLean", Leaning(map01Blue, map01BlueAt) && Leaning(map01Green, map01GreenAt) && map01Blue.args[0] == 2696 && map01Green.args[0] == 0
+				&& abs(map01Blue.pos.x - 1266) < 1 && abs(map01Blue.pos.y - 128) < 1 && abs(map01Green.pos.x - 754) < 1 && abs(map01Green.pos.y - 700) < 1,
+				String.Format("BLUE (%.0f,%.0f) onto %d, GREEN (%.0f,%.0f) onto %d", map01Blue ? map01Blue.pos.x : 0, map01Blue ? map01Blue.pos.y : 0, map01Blue ? map01Blue.args[0] : -1,
+				map01Green ? map01Green.pos.x : 0, map01Green ? map01Green.pos.y : 0, map01Green ? map01Green.args[0] : -1));
+			Check("map01NoYellow", CountColour(4) == 1 && F(103) && !F(103).door && Shut(103) && L(2698) != null && L(2696) != null && L(212) == null && L(214) == null,
+				String.Format("YELLOWs %d; %s", CountColour(4), Old(103)));
+			Check("twoBluesOneLookup", CountColour(2) == 2 && CountColour(3) == 1 && h.DoorOf(2) == blue && h.DoorOf(4) == yellow && h.DoorOf(6) == pink && !OldOf(map01Blue) && !OldOf(map01Green),
+				String.Format("BLUEs %d, GREENs %d (and the old one in 113)", CountColour(2), CountColour(3)));
 			Next();
 		}
 		else if (step == 1 && T() == 40)
@@ -395,9 +478,20 @@ class Map30Test : EventHandler
 			}
 			else Upto(Arrived() && InPlace(mo, 3, AjarThen.T_AFTER) && mo.pos.z > 159, 2000, "upTheStepsAfter", Where(mo));
 			break;
-		case 21:    // the breach: through the squeeze, across the end room's line (WorldUnloaded)
-			if (T() == 0) Through(mo, 2440, -2144 + AY, 0);
-			else if (T() == 300) Check("goalReached", false, Where(mo));
+		case 21:    // on the landing: the end's walk takes over (looptest.zs, LoopTest.TakeOver)
+			if (T() == 0)
+			{
+				Pose(mo, 2440, -2144 + AY, 0);         // (stopped there: walked on, he would slide off its north edge)
+				Check("map01DoorsChangeNothingInTheRound", map01Bad == 0 && lookupBad == 0 && !OldOf(map01Blue) && !OldOf(map01Green),
+					String.Format("%d tics; lookups %d tics; %s", map01Bad, lookupBad, map01BadWhy));
+				Check("theEndTakesOver", lt != null && !lt.onMap30 && AjarLoop.Get() && !AjarLoop.Get().seized, Where(mo));
+				if (lt) lt.TakeOver();
+				handedAt = tic;
+				Next();
+			}
+			break;
+		case 22:    // the end's walk, to THE END and the level left (WorldUnloaded)
+			if (T() == 3000) Check("theEndReached", false, Where(mo) .. (lt ? String.Format(", the end's walk at its step %d", lt.st) : ""));
 			break;
 		}
 	}
@@ -542,7 +636,16 @@ class Map30Test : EventHandler
 		else if (v == 24) Pose(mo, 2300, -300 + AY, 250);              // 24 R1 AFTER freed
 		else if (v == 25) Pose(mo, 2300, -1300 + AY, 250);             // 25 R2 AFTER freed
 		else if (v == 26) Pose(mo, 2300, -2600 + AY, 60);              // 26 R3 AFTER freed: the steps up to the breach
-		else if (v == 27) Pose(mo, 2440, -2150 + AY, 0);               // 27 the breach from the landing
-		else if (v == 28) { Info(String.Format("views: BLUE %d; %s", blue.frame ? blue.frame.args[0] : 0, Gates())); Done(); }
+		else if (v == 27) Pose(mo, 2440, -2150 + AY, 0);               // 27 the breach's passage from the landing
+		else if (v == 28) Pose(mo, 2680, -2144 + AY, 0);               // 28 the gallery from inside (onto it: Seize)
+		else if (v == 29) Pose(mo, 2760, -2200 + AY, 300, 12);         // 29 the hall from the gallery
+		else if (v == 30) Pose(mo, 2700, -2144 + AY, 180);             // 30 the breach shut, from the gallery
+		else if (v == 31) Pose(mo, 2820, -2560 + AY, 180);             // 31 RED's far side from the hall floor
+		else if (v == 32)
+		{
+			let lp = AjarLoop.Get();
+			Info(String.Format("views: BLUE %d; %s; seized %d, the breach shut %d", blue.frame ? blue.frame.args[0] : 0, Gates(), lp && lp.seized, lp && lp.breachShut));
+			Done();
+		}
 	}
 }
