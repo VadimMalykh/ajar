@@ -963,6 +963,21 @@ not played by anybody but the tests** ("MAP29: Vadim's first play, five notes", 
 there). **His second play, 2026-12-10 in the evening** (the game's log and his picture from the hall): all three
 lines cut and hung (the second blank RED, the third BLUE: the RED pattern beside the BLUE bay was found), and there
 he stopped: the first item below. Owed, each struck by the task that builds it:
+- **A: the fourth version: the puzzle anew, the town's line the same as MAP30 takes down** (Vadim, 2026-12-12: "in
+  map29 we build lines, in map30 we close them. But it's completely different unrelated lines", "it feels to small
+  and just straight"; agreed in outline 2026-12-13: "Yes, go with your pick (just plan, no development yet)", and no
+  route board: "Much better if we can make him left doors in exactly places we need as part of the puzzle").
+  "MAP29: the fourth version as agreed", at the end. **Nothing designed, nothing modelled, nothing built; no
+  development until he says.** In short: the night's work is MAP30's THEN step backwards at MAP30's own frames (PINK
+  hangs in the market already, ten years rusted; YELLOW is cut behind the exchange and hung at the Palace's screen);
+  the puzzle itself leaves every door where MAP30 THEN has it, with no board and no list to say so; RED is cut in
+  MAP01's hall, is the level's working door and is left leaning in the cell; the marine is seen hanging the clocked
+  door in door 4 at the turn; night ways and day ways; the Palace, the market, the lane and the roofs each a
+  necessary step; the safe deposit keeps RED's cut and the vault, its ladder of three lines goes. The ground, the
+  wait, the turn, door 4 and NOW's square, VIOLET's run and the secrets stand. First a reading of the generators,
+  then a model, then a design to him. The items below that speak of the three lines into the safe deposit (the works
+  order's table, the boards DOORS / BY THE ROOF, the rack of stands) are of the versions built and are judged anew
+  with that design.
 - ~~**A: the wait is told by nothing he meets**~~ **Built 2026-12-11** (task `map29-play2`; "MAP29: Vadim's second
   play", at the end). Vadim, 2026-12-10: "Wow, how should I understand that I need to use bench? Almost not
   possible", and of words on the screen: "yes, but nobody read that. We need more clues." So it is told by things:
@@ -1061,6 +1076,12 @@ script from the stop to THE END. As built: "MAP30: the town and the round, as bu
 LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Not played by Vadim. **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
+- **THEN as MAP29 leaves it** (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
+  agreed", at the end; nothing designed): YELLOW at the Palace's screen and PINK in the market are to be the doors
+  MAP29's player hung and found, at the same frames, and the three rooms behind the east fronts places he knows from
+  MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
+  are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
+  version, not before. BLUE at the stop (hung NOW) is nobody's of MAP29: not asked again, his to say.
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
@@ -1080,7 +1101,6 @@ version, not the map. Owed**, each struck by the task that builds it:
 - **The true MAP01 against MAP01**: its YELLOW is left out (a second hung YELLOW would contend with the town's), so
   YELLOW's far side on the ledge stands shut where MAP01's is open onto the pit; BLUE and GREEN lean there as
   MAP01's, second doors of their colour (the scripts find the town's by their order).
-- **The secret second ending** (VIOLET in the vault, the ordinary way out).
 - **After THE END**: ~~the credits, the title's cell, Twin Guitars~~ (built, task `map30-finale`, 2026-12-12: theme 45
   at the step, twenty pictures of the game's places with the credit cards, the title's cell last, then the title
   screen; "MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and
@@ -1105,10 +1125,14 @@ version, not the map. Owed**, each struck by the task that builds it:
   not played by him; weak: no monster or shot was tested through a bus doorway under its new head); ~~AFTER in Doom's wear also where
   no stretch is taken~~ (built, task `map30-after-look`: his choice from the board, 2026-12-12, "for after - option
   1", Left standing, with its mends; "MAP30: AFTER's own look, Left standing", at the end; not played by him).
-  **Still owed of it**: from the High Street's far end the wounds and the sunk ground barely read (seen by Claude in
-  view 4, his own note's spot): a broken roofline against the sky and rubble in the road, as geometry (the next
-  task); no sunk ground in the square; the wounds' pale edges look cut out more than fallen; the auditorium's seats
-  are the town's boxes with a few gone; the foyer's and the market's floors are broken in their pictures only.
+  ~~A broken roofline against the sky and rubble under the wounds, as geometry; sunk ground in the square; the
+  wounds' edges broken, not outlined~~ (built, task `map30-after-far`, 2026-12-13: "MAP30: AFTER read from afar", at
+  the end; MAP30's closing picture AJEND19 retaken with it). **Still owed of it**: from the High Street's two ends
+  the roofline's gaps are thin notches and the heaps small (they read from mid-street and across it): a gap that
+  reads from the ends is a whole roof or house down, 400 or more along the street, which changes how far the town
+  is still the town: his to say; the heaps are levels of boxes, no slopes; the auditorium's seats are the town's
+  boxes with a few gone; the foyer's and the market's floors are broken in their pictures only; the picture house's
+  torn screen keeps the drawn ring.
   ~~The end: the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures
   and titles~~ (built, task `map30-finale`; "After THE END" above has what is left).
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
@@ -1430,6 +1454,37 @@ frame, door, key or monster moves, and the proofs stay as they are.
   owes is under "MAP29", above): the blank door is answered there by the fitter's patterns and bays. The Stray
   door's rule is not in it.
 
+### Surprises: unexpected moments through the game (agreed 2026-12-12)
+
+Vadim, 2026-12-12, on MAP30's end ("It left the feeling that you was watching movie rather than played just another
+Doom mode"), asked for more moments of that kind, "something unexpected, which keeps your suprise and interest during
+the game". Five are agreed; his words, each idea as told, what was withdrawn and what each still has to settle are in
+"Surprises: the other one in the town, the photograph, the room on its side, the title's scene, the far side; no
+second ending (2026-12-12)", at the end. **Nothing is designed and nothing is built.** Each is a task of its own with
+a design to him first; the first three of the list are of the "seen early, explained later" kind, above, and keep
+its rule: no sector of play, frame, door, key or monster of an early map moves.
+
+- **B: the other one in the town was you** (his "Sounds great"). Early: once, in one of the lit windows across the
+  way in MAP08 or MAP09, a figure with a door on its back, and the light goes out; or the phone in MAP09's call
+  office rings once. Late (MAP29 or MAP30, NOW): he stands in that room and sees a marine across the way in the
+  store's atrium in MAP08's ambush, and can shoot across or put the light out; or he puts the call through. To
+  settle first: that the town NOW of part III is the night of maps 2 to 10; window, phone or both; which room.
+- **B: the photograph at the porter's lodge** (his "Yes, let's add this"; not the board of honour: "How can I be
+  worker of the institute?"). Early, on every player's way in the Institute NOW: a progress photograph of the
+  building site, a small figure carrying a door ringed in red, under it in the lodge's hand NOT STAFF. WHO? Late,
+  MAP24 BEFORE: a camera on a tripod on the site, whose shutter clicks when he hangs the first door in the pier.
+- **B, small: the title's scene** (his "Yes, good let's add it"). The title's cell, left alone for half a minute: a
+  marine walks into the picture, takes RED, hangs it, steps out through it, and the picture goes back to the empty
+  cell. It is the scene the capsule's glass shows at the end. The game begins as it does now.
+- **B: the room on its side** (his "Sounds great", "Yes, let's add too"). The Tilted door of the first day's table,
+  as a place: a room he knows, entered turned a quarter, its floor a wall. **A lab first**, with one room of ours and
+  one of id's ("Especially if we could do this with some Doom room (map26-27), but with our own room would be great
+  also"). No map chosen: a wing or a secret, after the lab.
+- **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
+  One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
+  hangs that door. Claude's proposal for the map: a prologue of MAP19, the porter back in its glass lodge; the other
+  candidate MAP18 (the porter's hut). A design with a small model to him first.
+
 ### The order (Claude's, 2026-11-30; Vadim said "one by one", and may change it)
 
 One item at a time, each a task of its own, struck above when it is merged.
@@ -1507,6 +1562,10 @@ One item at a time, each a task of its own, struck above when it is merged.
    frames. This replaces 11's "first the maps (his to say)". Not chosen by that word, since the session put two
    ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it); chosen the
    same day: the wall shut behind him (Owed, MAP34).
+14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
+   through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
+   no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
+   the far side once its map is agreed. No place among 1 to 13 yet.
 
 ## Pitch
 
@@ -41986,7 +42045,7 @@ secret or sight. Where only a lab has it, that is said.
 | 2 | One-way door | "You can pass, things on the far side cannot" (L559) | UNUSED (as a door) | No carried one-way door anywhere. Fixed one-way passages exist: turnstiles from MAP05 on (L3434), MAP23's one-way round (L36172), MAP18/19 one-sided doorways | A carried door with that rule |
 | 3 | Small door | "Hatch-sized: objects and small enemies only" (L561); "a hatch: shots and sight, no walking" (L3286) | PARTLY | Fixed hatches only: MAP13 grilles "shots and sight, no walking" (L3674-3675); MAP17 press hatch 40 high, crates pass, player and monsters do not (L4505-4506); MAP23 feeding hatches and the kennel row's openings (L36049-36052) | A carried, hangable hatch-sized door |
 | 4 | Heavy door | "Slow to carry, cannot be unhinged by enemies" (L560) | PARTLY | "Cannot be unhinged": MAP24's old door, "Rusted to its frame" (L23228, taken as the Heavy door at L23277); nailed doors MAP05-16 (L4117-4121); MAP16's fixed head leaf (L4144-4146) | "Slow to carry"; a heavy door the player does carry |
-| 5 | Tilted door | "Far side is a floor or ceiling: you fall out of it" (L562) | UNUSED | Never asked of the engine (L40739-40742) | All of it |
+| 5 | Tilted door | "Far side is a floor or ceiling: you fall out of it" (L562) | UNUSED | Never asked of the engine (L40739-40742). Agreed 2026-12-12 as "the room on its side" (Owed, "Surprises"): a lab first, nothing built | All of it |
 | 6 | Wardens | "cannot pass through doors at all; block frames with their bodies" (L579) | PARTLY | MAP23: the big specimens are wider than a frame, so their bones are only made where they live (L21712-21714, L22030-22031); the cyberdemon is penned in its own run, not led through a door (L22638-22647) | A monster that blocks a frame with its body; note MAP26 made doors 128 wide so the cyberdemon does pass (L31033-31034) |
 | 7 | Squatters | "live on a door's far side and come out when it is hung" (L580) | USED | MAP26: tenants behind the hub's far sides, the cyberdemon in K behind YELLOW, which walks out of a plain gate (L30909, L33354-33355), needed (YELLOW is on the way, L30916). Earlier form: MAP12's car arrives with demons that come out of whatever door opens onto it (L3588-3590) | - |
 | 8 | The bottle | "Lead followers into a loop, step out sideways, take the door: they are shut in a pocket" (L3319-3320) | USED | MAP23: the guards led through the clocked door, sideways through a turnstile, penned THEN and the door taken down (L22626-22637), needed in some form on every wing (L22670-22671) | - |
@@ -42548,7 +42607,10 @@ once (the lesson of MAP13's step 3: what nothing asks for is not learnt), so it 
 come in a part of the level added for it, so that the old puzzle's proof does not move.
 
 **What is left for the last maps** (advice, as above): 28 has 7 and 8; 29 the Stray door's rule and the blank door's
-answer; 30 has 13. 6 (the stopped room), 11, 12 and 4 are placed nowhere.
+answer; 30 has 13. 6 (the stopped room), 11, 12 and 4 are placed nowhere. (Since then 6 is built: MAP28's hall of
+the 15th, held in mid-move, with doors hung across the held shots: "The quarter lab" and "MAP28, stage 1: the hall,
+as built". Noted 2026-12-12, when Claude offered it to Vadim again as unplaced and he said "We have it already in
+map28".)
 
 **Open, for Vadim**: these four maps or others; which is built first (Claude's advice: the blank door, since MAP29's
 design waits on it); the Trio's rule.
@@ -59717,7 +59779,8 @@ lies torn down beside it. (A difference from MAP22, Claude's choice: he has to w
 | D2 | YELLOW | THEN | b (106): the west front, the store's south end, y about -1100..-1036 | X2 |
 | D3 | PINK | BEFORE | c (107): the west front, the houses, y about -1756..-1692 | X3 |
 
-RED, GREEN and VIOLET are the end's (VIOLET the secret second ending's, not in this version). The frames are in
+RED, GREEN and VIOLET are the end's (VIOLET the secret second ending's, not in this version; the second ending was
+dropped by Vadim on 2026-12-12: "Let's have just single exit from map30 as it is now"). The frames are in
 the west fronts and the rooms behind the east ones, so that a door in a front is not read as a way through that
 front.
 
@@ -59781,7 +59844,8 @@ of the street. The old hall AFTER: RED's far side 261, GREEN's 263, the old cell
 Company and fights NOW and THEN (and with them `LinkedAt` and the bus's doorways); the looks: the town AFTER in
 Doom's look as a board, the town BEFORE (none exists: THEN's walls stand in), the bus at four times (the wreck,
 what stood at the stop BEFORE), the rooms' own dress, the hall thinning from Doom's look to MAP01's; BEFORE's
-building site with the cell seen being built; the secret second ending (VIOLET in the vault); the flood's balance
+building site with the cell seen being built; the secret second ending (VIOLET in the vault; dropped 2026-12-12, his
+word); the flood's balance
 by play; the credits, the title's cell after THE END, Twin Guitars; MAP01's first second in the dark; the home
 frame's words THEN and BEFORE; the capsule door's look, RED leaving his hands, sound through the mouth; skills 1
 and 2; the classic package's part in it.
@@ -60823,6 +60887,272 @@ sectors" are the seats and the stalls only; the foyer's and the market's floors 
 brick at AFTER's light and Doom fades them with distance; near (views 5, 6, 7) they read. The sunk ground reads near
 and is lost far. The wounds' broken edges, pale with dust, read as cut out rather than fallen. The auditorium's seats
 are the town's boxes, a few gone. The package is 17 MB larger.
+
+## Surprises: the other one in the town, the photograph, the room on its side, the title's scene, the far side; no second ending (2026-12-12; agreed with Vadim, nothing designed, nothing built)
+
+**Vadim**, 2026-12-12, after playing MAP30's end: "map30 ending is really great, I think. It left the feeling that
+you was watching movie rather than played just another Doom mode. It's mostly because of that twist rather unexpected
+and quite unusual for this kind of games I think. We have couple similar moments in the game, for example our loops
+(green door, time door at bus depot). Can you think of any other ideas that can have similar effect? So something
+unexpected, which keeps your suprise and interest during the game?"
+
+Everything below but his words is Claude's (Fable). What is owed of it is in "Owed", "Surprises: unexpected moments
+through the game".
+
+**Why the end works** (Claude's reading, the measure for the ideas): the set-up stood in plain sight for thirty
+levels (the cell, RED, the night room); the answer is something he does with his own hands and nobody tells; and it
+breaks a habit of the genre (no boss: the last act is the first act).
+
+**How the ideas were checked.** Against the table of "The ideas of the plan, checked against the built levels", the
+two lists of "Seen early, explained later", the brainstorm of 2026-12-06 and by a search of this file for names.
+That cannot see an idea built under another name, and it failed twice the same day: see 5 and 6. No generator was
+opened and nothing was asked of the engine.
+
+Seven were put to him. His answers, in two messages: 1 "Sounds great"; 2 "Not sure, do you mean "Best workers"? How
+can I be worker of the institute?", then "Yes, let's add this"; 3 "Sounds great. Especially if we could do this with
+some Doom room (map26-27), but with our own room would be great also", then "Yes, let's add too"; 4 "Explain this? Do
+you mean to start from capsule too? Or what?", then "Yes, good let's add it"; 5 "We have it already in map28, or you
+mean something else?", then "Ok"; 6 "Not sure if I understand, explain", then "Ok, for what map we could use it?"; 7
+"Don't understand, explain", then "No I don't think we need it. Let's have just single exit from map30 as it is
+now." And: "All that agreed please add into plan."
+
+### 1. The other one in the town was you (agreed)
+
+*Seen early.* MAP08 and MAP09 have lit windows across the way and a caretaker's light left on (the loose ends of
+"The second list (2026-12-04)"; read there, not in the generators). To add: once, in one of those windows, a figure
+with a door on its back, and the light goes out. Nobody is ever met in this game, so one figure in a window says
+that somebody else is in the town.
+
+*Explained late* (MAP29 or MAP30, NOW). He walks into the room behind that window and looks across: in the store's
+atrium a marine, in the middle of MAP08's ambush. He can shoot across to help, or put the light out. The second
+form: the phone in MAP09's call office rings once as he passes, and late he is the one who puts the call through.
+
+*To settle in its design.*
+- That the town NOW of part III is the night of maps 2 to 10. Not found said in this file, either way (MAP22's and
+  MAP30's NOW are called "the same night" as each other).
+- The figure is seen before the capsule. Claude's view, told to him with the idea: it prepares the capsule (there he
+  knows whom he is watching) and does not spend it. His to judge when he sees it.
+- The main maps have no copy of the player since 2026-11-23 ("no recording, no copies and no paradox death"), and
+  the capsule's figure is the one exception. This is a second: seen across a street, never met, never touched.
+- The marine across the way is a puppet on a written route, as LOOP's figure is, not a record of his play (levels
+  carry no state to each other).
+- The window, the phone or both; which window and which room (the store and the exchange stand on MAP29's and
+  MAP30's High Street); which late map.
+
+### 2. The photograph at the porter's lodge (agreed, after his objection)
+
+As first told it went back onto MAP11's board of honour, which has two photographs taken down and no answer for
+them. His objection stands: the board is the Institute's best workers and he is not staff. So the board is not its
+place, and the board's two photographs still have no answer.
+
+*As agreed.* A plain notice of the porter's lodge: a progress photograph of the building site, a small figure
+carrying a door ringed in red, and under it in the lodge's hand NOT STAFF. WHO? Seen old, NOW, in the Institute of
+part II, where it reads as decoration. In MAP24 BEFORE a camera stands on a tripod on the site, and its shutter
+clicks when he hangs the first door in the pier: he is the one who was photographed. It agrees with FOUND HANGING.
+NOT OURS: they have a picture of somebody and never learnt who.
+
+*To settle in its design.*
+- Where it is seen early. The measure of "The second list" is "on every player's way": MAP19's glass lodge is a
+  secret, so not there alone. Candidates: beside the painting THE FIRST DOOR in MAP11's lobby (the painting and the
+  photograph then answer each other), MAP18's porter's hut.
+- MAP24's own copy follows what he does, as the painting does there (the pier the door was left in, the colour of
+  the door: "the first door is whatever was left"); the early map's copy is fixed.
+- The camera BEFORE as a thing on the site, and the click (a sound, a flash, or both). No sector, frame, door, key
+  or monster of play moves.
+
+### 3. The room on its side (agreed; a lab first)
+
+The Tilted door ("Far side is a floor or ceiling: you fall out of it") is the only door of the first day's table
+never asked of the engine (the table's row 5), and the first campaign table's act 4, "Angles", was never built. As a
+moment: he steps through and stands in a room he knows, turned a quarter: the floor is a wall, the lamp sticks out
+sideways, the frames are holes underfoot. His wish: a room of Doom's ("map26-27") if it can be done, and one of ours
+is good too. Claude's first thought for id's was Entryway's first room, which every player of Doom knows by heart
+(MAP25 has Entryway); the lab says which rooms can be turned at all.
+
+*What the lab has to show* (to be written as a brief before it is built; the engine is tried, not thought about).
+1. Falling out: a frame whose far side is a floor or a ceiling.
+2. A room of ours built a second time turned a quarter from its own description: what of it survives (walls,
+   steps, furniture, a lamp), and whether it is known at a glance. Views of the room and its turned copy side by side.
+3. The same for one room of id's, read from Doom II's wad at build time (the classic package only, as MAP25's
+   Entryway and MAP27's parts).
+4. Things and monsters in a turned room; the way back; hands at a frame in the floor.
+
+No map is chosen: a wing or a secret, after the lab.
+
+### 4. The title's scene (agreed)
+
+His question, whether the game is then to start from the capsule: no. Nothing changes in how the game begins (New
+Game, MAP01, the cell). Only the title screen, which shows the cell, RED leaning, nobody there, and the menu: left
+alone for half a minute, a marine walks into the picture, takes RED, hangs it in the frame and steps out through
+it; then the picture goes back to the empty cell. Doom's own title plays demos when it is left alone. A new player
+takes it for an intro; at the end the capsule's glass shows exactly this scene, and he sees that the title was
+showing the game's last minute all along.
+
+The figure and its walk exist (loop.zs, the end's figure with RED at its side); the title is a map
+(`tools/map_title.py`, `src/zscript/title.zs`). To try when it is built: that the title's map goes on running under
+the open menu, and how "left alone" is told (a clock of the title's own may be all there is).
+
+### 5. The stopped room (withdrawn: it is built)
+
+Offered as "placed nowhere", on the word of the brainstorm of 2026-12-06. Wrong: MAP28's hall of the 15th is that
+room (held in mid-move, doors hung across the held shots, the clock started by taking the clocked door out of the
+machine: "The quarter lab", "MAP28, stage 1: the hall, as built"). His "We have it already in map28" is right. A
+list's "unused" or "placed nowhere" is true on the day it was written and no longer.
+
+### 6. You are the far side (agreed as an idea; the map is not agreed)
+
+In every level he carries the door and the room behind it stays where it is. For one level this is turned round. He
+starts inside such a room: four walls, one doorway that is shut, no frame, nothing in his hands. The door that
+leads into this room is out in the level, on another's back. Where it is hung, his doorway opens. He steps out and
+does what he can there; when the door is taken down and carried on, the way back shuts, and to travel on he has to
+be back in the room. It is MAP01's cell again: a room with no way in that has one.
+
+*A correction.* Claude told him that a carrier that hangs doors by a rule he can read would be new work. It is
+not. The thief hangs its door in an empty frame of its zone since MAP04 and the solver models it; MAP16's porter
+takes the TEAL leaf only and always hangs it in the den's frame, and MAP16's way through already has him let the
+porter carry the leaf where he cannot go. What is new is only the start: shut in the far side, waiting for the
+door to be hung.
+
+*His question: for what map?* Claude's answer, a proposal, not agreed:
+- **A prologue of MAP19 "On Paper".** Its lobby has a glass porter's lodge with no porter in it, and the level is
+  about being let in (the passes, courts entered only through what hangs in their frames). The level would begin in
+  a shut waiting room; the porter hangs the leaf on its round; one hanging opens onto a place that is no use (a
+  look at what is ahead), a later one onto the level's start as it is now. It comes after MAP16, so he knows what a
+  porter does the moment the wall opens. A prologue moves none of MAP19's proof.
+- The other candidate: MAP18 "Time and Motion", whose yard has a porter's hut with no porter, the round timed by
+  the clock department.
+- Not MAP16 itself (its proof has been mended many times, and the turn-round is better one level after the porter
+  is learnt), and not MAP04 or MAP09 (too early: the habit it turns round has to be set first).
+- To settle with a small model before a design goes to him: the porter's round as a rule he can read (a rota on the
+  lodge's wall, or the porter's own rule as MAP16 has it); what he does while he waits; that he cannot be shut in
+  for good; the solver's limit of one thief with one zone in a map, and what MAP19's double and decoy make of a
+  porter (not read).
+
+### 7. A meaning for the second ending (refused; the second ending is dropped)
+
+Told to him: the secret second ending (VIOLET in the vault, the ordinary way out, agreed 2026-12-11) could put him
+in Entryway's first room as id made it, the marine Doom II begins with, and leave the title's cell without a door.
+His word: "No I don't think we need it. Let's have just single exit from map30 as it is now." Claude reads that as:
+the secret second ending itself is dropped, not only this idea for it. It is deleted from "Owed", MAP30; VIOLET is
+not in MAP30's version and stays out. MAP30 has one end, the cell.
+
+## MAP29: the fourth version as agreed: the town's line, the same as MAP30 takes down (2026-12-13, Claude on Fable; agreed with Vadim in outline; nothing designed, nothing modelled, nothing built)
+
+**Vadim**, 2026-12-12: "I'm still not quite liking map29 concept. As it's said - in map29 we build lines, in map30 we
+close them. But it's completely different unrelated lines, so it's still not qutie sure what exactly we're doing in
+map29, how this relates to the whole story (at least it's map28 - map30 part). Also still it feels to small and just
+straight I would say. Let's think of some ideas to improve it, no development yet, just let's discuss and add what we
+decide to the plan."
+
+Everything below but his words is Claude's (Fable). It was read from this file (MAP28's, MAP29's and MAP30's concepts,
+designs and "as built"); **no generator and no script was opened, and nothing was modelled.** In "Owed": MAP29, the
+first item, and MAP30, "THEN as MAP29 leaves it".
+
+### What he is right about (told to him, 2026-12-12)
+
+- **MAP29's lines are a ladder inside one building**: fitting shop to gallery (plain), gallery to hall (BLUE), hall to
+  the strongroom's lobby (RED), made only to fetch VIOLET from the vault. No line of the town comes of it.
+- **MAP30 closes three other lines**: BLUE at the stop (hung NOW), YELLOW at the Palace's screen (hung THEN), PINK in
+  the market under the clock (hung BEFORE), each into a new back room behind the east fronts. MAP30's THEN is
+  "MAP29's town by day, as the player left it a level ago", yet none of MAP29's doors hangs in it (the safe deposit
+  is shut there at every time but AFTER), and the YELLOW that is eighty years in its frame was hung by nobody. So
+  "MAP29 supplies the lines, MAP30 takes them down" was a sentence of this file and nothing played.
+- **Straight by construction**: three blanks, three patterns and three plated bays allow one plan; each door is the
+  way to the next cut; no door is moved twice; the morning's run is the same chain backwards.
+- **Small**: the main way is 11 door actions (MAP28's whole way: 61 moves). The Palace, the market, the arcade and
+  the lane of the third version hold secrets and fights and no step of the way.
+
+### The seven ideas, and his answer
+
+Put to him: (1) MAP29's night is MAP30's THEN step backwards, at the same frames; (2) a route board with a lamp per
+line, the same board as MAP30's at the stop; (3) the level's line, below; (4) RED the working door, left leaning in
+the cell; (5) the marine seen at the turn; (6) not straight: a, night ways and day ways; b, the whole town on the
+way; c, one line of his choice; (7) a third act NOW (Claude advised against it: MAP30 walks that town NOW). Claude's
+pick: 1, 2, 4, 5, 6a, 6b; the safe deposit shrunk to RED's cut and the vault.
+
+**Vadim**, 2026-12-13: "Yes, go with your pick (just plan, no development yet). Not sure about route board though,
+maybe we don't need overcomplicate and it doesn't look super realistic. Much better if we can make him left doors in
+exactly places we need as part of the puzzle."
+
+### Decided
+
+1. **The level's line.** Stranded THEN on the night before the turn, he fits the town's line to get himself out.
+   At a quarter to it is a road for what comes through door 4. With VIOLET in his hands he can take nothing down,
+   so what he hung hangs for eighty years, and MAP30 finds it.
+2. **The same line as MAP30's.** In MAP30 THEN he takes YELLOW off the Palace's screen wall, carries it across the
+   street into the market, through PINK's old self into the room behind the houses, down into the room behind the
+   exchange, and hangs it home there. MAP29's night is that step the other way round, at the same frames: **PINK
+   hangs in the market already, ten years rusted** (the town's first line, and the first rusted door met in the
+   town); through it he comes to the room behind the exchange, **cuts YELLOW there, carries it out and hangs it at
+   the Palace's screen.** MAP30's back rooms become places of MAP29: they stand where MAP29's night room, the
+   exchange and the houses are.
+3. **No route board, no lamps, no list of what to leave** (his). **The puzzle itself leaves the doors where MAP30
+   needs them.** For the model this is a claim to prove, not a hope: *in every solution, at the moment he leaves, the
+   town's frames hold exactly what MAP30's THEN begins with* (YELLOW in the Palace's frame, PINK's old self in the
+   market's, and nothing of his in any frame MAP30 shows THEN). The means are the game's own and are built: a bay
+   that takes one colour only, a pattern that is cut once, ways that a carried door goes down and never up, the old
+   door that does not come off, and VIOLET filling his hands on the run so that nothing hung can be moved. MAP30's
+   own board at its stop (three lamps, a town plan) is MAP30's and is not touched by this.
+4. **RED is the door he never leaves hanging.** RED is still cut in MAP01's hall (the pattern in the west wall,
+   where MAP01 has its far side). It is the level's working door, hung and taken down from frame to frame as part
+   1's doors are, and his last act before the run is to leave it **leaning in the cell**: a small brick room of the
+   safe deposit with one frame, as the title shows it. Then MAP30's "every door is rusted but RED" follows from the
+   law as it stands (a door left hanging at an earlier time is an old door later; RED was not left hanging), and
+   MAP01's first picture is his work. That it must end leaning there, and nowhere else, is again the model's to
+   force (Claude's first thought: the cell holds the one door stand he can reach with RED before VIOLET, as MAP28's
+   stand was the one place a door could be put down). The risk he was told: the cell is seen one level before
+   MAP30's end. The safe deposit has no cell as built.
+5. **The turn has a face.** Through the gate's bars he sees a marine carry the clocked door across the square and
+   hang it in door 4: the door he leant on the fitters' stand in MAP28. The figure exists (`loop.zs`, MAP30's end);
+   it walks a written route, never met, never touched. This takes back the pick of 2026-12-09 ("nobody seen at the
+   turn"), made before the figure existed. It is a third figure of himself in the main maps, after the capsule's and
+   "the other one in the town" (agreed 2026-12-12, not built); whether it is seen before or after that one in the
+   game's order, and that it does not spend the capsule, is his to judge when he sees it.
+6. **Night ways and day ways.** What is open at night is shut by day and the other way round (the market and the
+   arcade shut at night, open by day; the Palace the other way; the vault at 11.45, as built). The line is laid at
+   night for a town by day that he reads from the opening hours on the doors. The wait on the bench is built and is
+   the one change of state.
+7. **The whole town on the way.** The Palace, the market, the arcade and the lane, the roofs: each holds a necessary
+   step, of the night or of the run. Claude's aim for the main way, not his word: at least twice the present 11
+   door actions.
+8. **The safe deposit** keeps RED's cut, the hall, the vault with VIOLET behind the time lock, and gets the cell. The
+   ladder of three lines (the trade door, BLUE, RED in the lobby's bay) goes.
+
+**Not taken.** (6c) one line of his choice: it would leave a door where MAP30 has none, against 3. (7) the third act
+NOW: NOW stays the square beyond door 4, as built. (2) the route board.
+
+**Claude's readings, not his words.** BLUE at the stop, hung NOW in MAP30, is nobody's of MAP29 (asked with idea 1,
+not answered; hanging it at MAP29's end beyond door 4 would be a door through the bus, which MAP30 refuses). The name
+"Second Fix" stays. The gate stays shut all night, as built.
+
+### What stands of the three versions, and what goes
+
+Stands: the ground (the square behind the gate, the High Street to the viaduct, the store's dock and fitting shop,
+the exchange, the yard and the roofs, the site, the Palace, the market, the arcade and the lane), the bench and the
+wait, the turn with door 4 and NOW's square, VIOLET's run and its company, the day's companies, the four secrets
+with BLANK IV and V, the fitter's rules (pattern, bay, stand, blanks). Goes: the level's `PUZZLE` and with it patterns
+150 to 152, bays 104, 102 and 105, the lobby's rack, the works order's table and the boards DOORS / BY THE ROOF as
+they are, and the scripted walks of the tests that play that way.
+
+### Before a design goes to him (when he says to go on; no development until then)
+
+1. **A reading** (a reader on Opus): `tools/map_secondfix.py` and `map_secondfix_town.py` (every way a carried door
+   has and has not, by night and by day), `tools/map_asyouwere.py` (the frames b and c, the three rooms and their
+   drops, in MAP29's coordinates; whether the room behind the exchange and MAP29's call office want the same
+   ground), `map29.zs` (the turn's script and what is seen through the gate), `loop.zs` (the figure: can it carry the
+   clocked door and hang it in a frame of the bus), `map_hinges1.py` (`cell()` beside the safe deposit's hall).
+2. **A small model** before any graph is written here (MAP29's first graph was wrong for want of one). It has to
+   show: solvable; nothing stuck and nothing lost; each cut and each necessary place needed (no solution without);
+   the end state of decision 3 in every solution; RED leaning in the cell in every solution; the run made by day's
+   ways with VIOLET in the hands. An old door in a map of one time is expected to be a doorway that always stands
+   open for `solve.py` (not checked).
+3. **The design**, to him, with what the model changed.
+4. Then the build in stages, and MAP30's side with or after it ("Owed", MAP30).
+
+**Not checked.** Whether the reversed step works on MAP29's ground at all (it is read from MAP30's proof, which has
+the rooms' drops and the street; MAP29 has neither the rooms nor PINK's frame); whether a pattern and a bay can stand
+in MAP30's rooms as built; how the marine at the turn sits with MAP22's own words on the screen; what a door left
+leaning THEN is NOW and AFTER in the code (MAP29 is one time, so the level does not need it: only the story does).
 
 ## MAP30: AFTER read from afar (task `map30-after-far`, 2026-12-12)
 
