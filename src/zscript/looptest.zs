@@ -2012,8 +2012,8 @@ class LoopTest : EventHandler
 		{
 			int p2 = f.PicAt(1);
 			if (ft == f.PicAt(0) + 20) { f.Press(); Check("skipNotInTheFirstPicture", f.skipAsk < 0 && !f.over, String.Format("asked at %d", f.skipAsk)); }
-			if (ft == p2 + 10) { f.Press(); Check("skipAsks", f.skipAsk == ft && !f.over, String.Format("asked at %d (its tic %d)", f.skipAsk, ft)); }
-			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 10) { f.Press(); Check("skipAsksAgainAfterItsTime", f.skipAsk == ft && !f.over, String.Format("asked at %d (its tic %d)", f.skipAsk, ft)); }
+			if (ft == p2 + 10) { f.Press(); Check("skipAsks", f.skipAsk == f.t && !f.over, String.Format("asked at %d (its tic %d)", f.skipAsk, ft)); }
+			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 10) { f.Press(); Check("skipAsksAgainAfterItsTime", f.skipAsk == f.t && !f.over, String.Format("asked at %d (its tic %d)", f.skipAsk, ft)); }
 			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 40) { f.Press(); finPress = tic; Check("skippedByASecondPress", f.over && f.skipped, String.Format("over %d, skipped %d", f.over, f.skipped)); }
 		}
 		if (mode == 18 && (ft % 105) == 0) Info(String.Format("the sequence at its tic %d: picture %d, card %d", ft, f.PicIndex(ft), f.CardIndex(ft)));

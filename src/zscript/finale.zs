@@ -227,7 +227,7 @@ class AjarFinale play
 		// under it its level's name, low on the screen, quiet
 		double pa = Ramp((tt - PicAt(i)) / Tm(FADE)) * (1 - Ramp((tt - PicAt(i) - Tm(PIC) + Tm(FADE)) / Tm(FADE)));
 		if (i == n - 1) pa = 0;
-		Line(SmallFont, Font.CR_GRAY, LevelName(PIC_MAPS[i]), 400, 470, pa * 0.85, 800, 500);
+		Line(SmallFont, Font.CR_GRAY, LevelName(PIC_MAPS[i]), 320, 380, pa * 0.85, 640, 400);
 		// the title over the last picture
 		if (i == n - 1)
 		{
@@ -236,8 +236,8 @@ class AjarFinale play
 			if (logo.IsValid())
 			{
 				Vector2 ls = TexMan.GetScaledSize(logo);
-				double k = 1.6;
-				Screen.DrawTexture(logo, false, 160 - ls.x * k / 2, 120 - ls.y * k / 2, DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_KeepRatio, true,
+				double k = 1.0;         // as the menu has it, over the wall above the door
+				Screen.DrawTexture(logo, false, 160 - ls.x * k / 2, 46 - ls.y * k / 2, DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_KeepRatio, true,
 					DTA_DestWidthF, ls.x * k, DTA_DestHeightF, ls.y * k, DTA_Alpha, la);
 			}
 			else Line(big, ivory, "AJAR", 320, 260, la, 640, 400);
@@ -255,21 +255,21 @@ class AjarFinale play
 			int rows = max(nl, nr);
 			// low on the screen: the heading's lines, then the names in one or two columns
 			double lineH = big.GetHeight() + 3, nameH = SmallFont.GetHeight() + 3;
-			double y = 400 - 54 - nh * lineH - (rows ? rows * nameH * 1.2 + 6 : 0);
+			double y = 400 - 40 - nh * lineH - (rows ? rows * nameH + 6 : 0);
 			for (int j = 0; j < nh; j++) Line(big, ivory, head[j], 320, y + j * lineH, ca, 640, 400);
 			y += nh * lineH + 6;
 			for (int j = 0; j < rows; j++)
 			{
 				if (nr)
 				{
-					if (j < nl) Line(SmallFont, Font.CR_WHITE, left[j], 400 - 110, (y + j * nameH) * 1.25, ca, 800, 500);
-					if (j < nr) Line(SmallFont, Font.CR_WHITE, right[j], 400 + 110, (y + j * nameH) * 1.25, ca, 800, 500);
+					if (j < nl) Line(SmallFont, Font.CR_WHITE, left[j], 320 - 90, y + j * nameH, ca, 640, 400);
+					if (j < nr) Line(SmallFont, Font.CR_WHITE, right[j], 320 + 90, y + j * nameH, ca, 640, 400);
 				}
-				else Line(SmallFont, Font.CR_WHITE, left[j], 400, (y + j * nameH) * 1.25, ca, 800, 500);
+				else Line(SmallFont, Font.CR_WHITE, left[j], 320, y + j * nameH, ca, 640, 400);
 			}
 		}
 		if (skipAsk >= 0 && tt - skipAsk <= Tm(SKIP_TICS) && !over)
-			Line(SmallFont, Font.CR_DARKGRAY, "press again to skip", 400, 18, 0.8, 800, 500);
+			Line(SmallFont, Font.CR_DARKGRAY, "press again to skip", 320, 12, 0.8, 640, 400);
 	}
 }
 

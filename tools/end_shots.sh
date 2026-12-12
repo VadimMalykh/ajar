@@ -2,7 +2,7 @@
 # The closing sequence's pictures (src/zscript/finale.zs, AjarFinale.PICS; task map30-finale): one place a level, in the
 # game's order, taken headless from the game itself. Every map is loaded in one run of the engine (a cfg that sets the
 # camera, finale.zs AjarEndShot through ajar_endshot, loads the map, waits and takes a screenshot), no test running,
-# no HUD (screenblocks 12), he invisible and no target. The shots are 1024x640 (the headless screen), 16:10 as they are.
+# no HUD (togglehud), he invisible and no target. The shots are 1024x640 (the window made that size), 16:10 as they are.
 #   tools/end_shots.sh OUT              shoot the list below into OUT (raw PNGs, JPEGs and a contact sheet sheet.jpg)
 #   INSTALL=1 tools/end_shots.sh OUT    ... and put the JPEGs into src/graphics/AJENDnn.jpg (quality 88)
 #   LIST=file tools/end_shots.sh OUT    another list (candidates), lines as below
@@ -68,7 +68,7 @@ for map in "${MAPS[@]}"; do
     -e MAP="$map" -e CAMS="${CAMS[$map]}" -e N="$n" ajar-tools \
     bash -c 'mkdir -p $HOME; cd /out; timeout $((90 + N * 4)) xvfb-run -a -s "-screen 0 1024x640x24" \
       /opt/gzdoom/gzdoom -iwad /iwad/doom2.wad -file /pk/ajar.pk3 /pk/classic.pk3 -nosound -nomonsters -shotdir /out/raw_$MAP \
-      +vid_preferbackend 1 +vid_fullscreen 0 +set ajar_autotest 0 +set ajar_endshot "$CAMS" +map $MAP +exec /out/end_shots_$MAP.cfg \
+      +vid_preferbackend 1 +vid_fullscreen 0 +win_w 1024 +win_h 640 +set ajar_autotest 0 +set ajar_endshot "$CAMS" +map $MAP +exec /out/end_shots_$MAP.cfg \
       > /out/log_$MAP.txt 2>&1' || true
   grep -E "AJARSHOT|rror|Unknown" "$OUT/log_$map.txt" || true
   i=0
