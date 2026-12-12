@@ -1,5 +1,5 @@
 """The square with the bus, compared across the maps that show it: python3 tools/squarecheck.py [package] [--strict]
-[--all] [--self-test]
+[--all] [--quiet] [--self-test]
 
 Vadim, 2026-12-13: "once area around the bus is fixed check all the maps where we have it. All should be identical (for
 it's corresponding time), because it's the same place." and "I mean things like available/not available frames, etc,
@@ -32,7 +32,8 @@ against MAP30's at that time, then the maps at one time against each other where
 MAP29 NOW against MAP10 NOW, MAP28 THEN and MAP29 THEN against MAP22 THEN). --strict: exit status 1 when a group
 against MAP30 is not in OWED (the known differences, each with the map, time, part and why it is still there): a
 task that brings a map's part into line strikes its entry; one that is struck and comes back fails. --all lists
-the entries set aside by RULES too (door places). --self-test: MAP30 against itself gives nothing, and a bench moved
+the entries set aside by RULES too (door places); --quiet prints only the proofs, the summary and what is not
+owed. --self-test: MAP30 against itself gives nothing, and a bench moved
 by 16 in a copy is reported once, as a bench moved.
 
 Not a check of the build (tools/build.py does not run it): PLAN.md, the section above, says how it would be hooked in.
@@ -111,8 +112,11 @@ RULES = [
     ("door places", "The level's puzzle: the bus's door places (the openings in its faces, frames, panels and what "
                     "hangs there, the rooms inside the footprint), door things and stands (AjarFrame, AjarDoor and the "
                     "like), and what lies wholly within 80 of one: such a difference is set aside (--all lists them)."),
-    ("plates", "The plates that name a door's destination (over or beside a door of the bus: AJ?N<n>, AJ28BP<n>, "
-               "AJ28BTP, AJ28DN<n>, the blinds of MAP28's night lines) are the level's: any picture matches them."),
+    ("plates", "What says where the level's lines go is the level's: the plates over or beside a door of the bus (its "
+               "number AJ?N<n>, MAP28's route plates AJ28BP<n>, AJ28BTP, AJ28DN<n>), MAP28's blinds of the lines that "
+               "do not run (AJNSHT) and the route board's lamps (AJR<n><m>). On the bus's faces such a plate matches "
+               "any picture (a panel with a plate is the panel); elsewhere two pictures of one such kind match (a "
+               "lamp lit or dark, another door's number), and against a plain wall they differ."),
     ("play", "Monsters, pick-ups, player starts, teleport landings, ambush spots, script and control things, sound "
              "sources: not dressing, not compared."),
     ("ids", "Line ids, sector tags, specials and their arguments, flags other than blocking: not compared."),
@@ -911,8 +915,8 @@ def merge(entries):
     dress = [e for e in entries if e.part == "dressing" and e.kind != "thing"]
     things = [e for e in entries if e.part == "dressing" and e.kind == "thing"]
     left = list(range(len(dress)))
-    near = lambda a, b: a.box[0] - 8 <= b.box[2] and b.box[0] - 8 <= a.box[2] and a.box[1] - 8 <= b.box[3] \
-        and b.box[1] - 8 <= a.box[3]
+    near = lambda a, b: a.box[0] - 40 <= b.box[2] and b.box[0] - 40 <= a.box[2] and a.box[1] - 40 <= b.box[3] \
+        and b.box[1] - 40 <= a.box[3]                   # (a bench's two faces are 32 apart)
     while left:
         i = left.pop(0)
         comp, stack = [dress[i]], [dress[i]]
@@ -1022,7 +1026,7 @@ def report(pairs, show_all=False, out=sys.stdout):
     return unowed
 
 
-def run(pk3, strict=False, show_all=False):
+def run(pk3, strict=False, show_all=False, quiet=False):
     z, pics, names, levels = load(pk3)
     print(f"squarecheck: {pk3}; the common frame is MAP22's NOW coordinates")
     by = {lv.name: lv for lv in levels}
@@ -1045,10 +1049,14 @@ def run(pk3, strict=False, show_all=False):
         for lv in levels:
             if lv.when == when and lv.map not in (REF, first):
                 pairs.append((ref, lv, compare(ref, lv, pics, names, data)))
-    print("\nWhat is not a difference:")
-    for name, why in RULES:
-        print(f"  {name}: {why}")
-    unowed = report(pairs, show_all)
+    if not quiet:
+        print("\nWhat is not a difference:")
+        for name, why in RULES:
+            print(f"  {name}: {why}")
+    unowed = report(pairs, show_all, out=open(os.devnull, "w") if quiet else sys.stdout)
+    if quiet:
+        unowed = [(o.map, o.when, p) for r, o, es in pairs if r.map == REF for p, v in group(es).items()
+                  if v and (o.map, o.when, p) not in OWED]
     owed_seen = {(o.map, o.when, p) for r, o, es in pairs if r.map == REF for p, v in group(es).items() if v}
     struck = sorted(set(OWED) - owed_seen)
     print(f"\nsummary: " + "; ".join(f"{o.name} against {r.name} {sum(len(v) for v in group(es).values())}"
@@ -1113,7 +1121,7 @@ def main():
     pk3 = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "ajar.pk3")
     if "--self-test" in sys.argv:
         return self_test(pk3)
-    return run(pk3, strict="--strict" in sys.argv, show_all="--all" in sys.argv)
+    return run(pk3, strict="--strict" in sys.argv, show_all="--all" in sys.argv, quiet="--quiet" in sys.argv)
 
 
 if __name__ == "__main__":
