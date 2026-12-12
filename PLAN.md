@@ -963,6 +963,21 @@ not played by anybody but the tests** ("MAP29: Vadim's first play, five notes", 
 there). **His second play, 2026-12-10 in the evening** (the game's log and his picture from the hall): all three
 lines cut and hung (the second blank RED, the third BLUE: the RED pattern beside the BLUE bay was found), and there
 he stopped: the first item below. Owed, each struck by the task that builds it:
+- **A: the fourth version: the puzzle anew, the town's line the same as MAP30 takes down** (Vadim, 2026-12-12: "in
+  map29 we build lines, in map30 we close them. But it's completely different unrelated lines", "it feels to small
+  and just straight"; agreed in outline 2026-12-13: "Yes, go with your pick (just plan, no development yet)", and no
+  route board: "Much better if we can make him left doors in exactly places we need as part of the puzzle").
+  "MAP29: the fourth version as agreed", at the end. **Nothing designed, nothing modelled, nothing built; no
+  development until he says.** In short: the night's work is MAP30's THEN step backwards at MAP30's own frames (PINK
+  hangs in the market already, ten years rusted; YELLOW is cut behind the exchange and hung at the Palace's screen);
+  the puzzle itself leaves every door where MAP30 THEN has it, with no board and no list to say so; RED is cut in
+  MAP01's hall, is the level's working door and is left leaning in the cell; the marine is seen hanging the clocked
+  door in door 4 at the turn; night ways and day ways; the Palace, the market, the lane and the roofs each a
+  necessary step; the safe deposit keeps RED's cut and the vault, its ladder of three lines goes. The ground, the
+  wait, the turn, door 4 and NOW's square, VIOLET's run and the secrets stand. First a reading of the generators,
+  then a model, then a design to him. The items below that speak of the three lines into the safe deposit (the works
+  order's table, the boards DOORS / BY THE ROOF, the rack of stands) are of the versions built and are judged anew
+  with that design.
 - ~~**A: the wait is told by nothing he meets**~~ **Built 2026-12-11** (task `map29-play2`; "MAP29: Vadim's second
   play", at the end). Vadim, 2026-12-10: "Wow, how should I understand that I need to use bench? Almost not
   possible", and of words on the screen: "yes, but nobody read that. We need more clues." So it is told by things:
@@ -1061,6 +1076,12 @@ script from the stop to THE END. As built: "MAP30: the town and the round, as bu
 LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Not played by Vadim. **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
+- **THEN as MAP29 leaves it** (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
+  agreed", at the end; nothing designed): YELLOW at the Palace's screen and PINK in the market are to be the doors
+  MAP29's player hung and found, at the same frames, and the three rooms behind the east fronts places he knows from
+  MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
+  are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
+  version, not before. BLUE at the stop (hung NOW) is nobody's of MAP29: not asked again, his to say.
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
@@ -61010,3 +61031,121 @@ in Entryway's first room as id made it, the marine Doom II begins with, and leav
 His word: "No I don't think we need it. Let's have just single exit from map30 as it is now." Claude reads that as:
 the secret second ending itself is dropped, not only this idea for it. It is deleted from "Owed", MAP30; VIOLET is
 not in MAP30's version and stays out. MAP30 has one end, the cell.
+
+## MAP29: the fourth version as agreed: the town's line, the same as MAP30 takes down (2026-12-13, Claude on Fable; agreed with Vadim in outline; nothing designed, nothing modelled, nothing built)
+
+**Vadim**, 2026-12-12: "I'm still not quite liking map29 concept. As it's said - in map29 we build lines, in map30 we
+close them. But it's completely different unrelated lines, so it's still not qutie sure what exactly we're doing in
+map29, how this relates to the whole story (at least it's map28 - map30 part). Also still it feels to small and just
+straight I would say. Let's think of some ideas to improve it, no development yet, just let's discuss and add what we
+decide to the plan."
+
+Everything below but his words is Claude's (Fable). It was read from this file (MAP28's, MAP29's and MAP30's concepts,
+designs and "as built"); **no generator and no script was opened, and nothing was modelled.** In "Owed": MAP29, the
+first item, and MAP30, "THEN as MAP29 leaves it".
+
+### What he is right about (told to him, 2026-12-12)
+
+- **MAP29's lines are a ladder inside one building**: fitting shop to gallery (plain), gallery to hall (BLUE), hall to
+  the strongroom's lobby (RED), made only to fetch VIOLET from the vault. No line of the town comes of it.
+- **MAP30 closes three other lines**: BLUE at the stop (hung NOW), YELLOW at the Palace's screen (hung THEN), PINK in
+  the market under the clock (hung BEFORE), each into a new back room behind the east fronts. MAP30's THEN is
+  "MAP29's town by day, as the player left it a level ago", yet none of MAP29's doors hangs in it (the safe deposit
+  is shut there at every time but AFTER), and the YELLOW that is eighty years in its frame was hung by nobody. So
+  "MAP29 supplies the lines, MAP30 takes them down" was a sentence of this file and nothing played.
+- **Straight by construction**: three blanks, three patterns and three plated bays allow one plan; each door is the
+  way to the next cut; no door is moved twice; the morning's run is the same chain backwards.
+- **Small**: the main way is 11 door actions (MAP28's whole way: 61 moves). The Palace, the market, the arcade and
+  the lane of the third version hold secrets and fights and no step of the way.
+
+### The seven ideas, and his answer
+
+Put to him: (1) MAP29's night is MAP30's THEN step backwards, at the same frames; (2) a route board with a lamp per
+line, the same board as MAP30's at the stop; (3) the level's line, below; (4) RED the working door, left leaning in
+the cell; (5) the marine seen at the turn; (6) not straight: a, night ways and day ways; b, the whole town on the
+way; c, one line of his choice; (7) a third act NOW (Claude advised against it: MAP30 walks that town NOW). Claude's
+pick: 1, 2, 4, 5, 6a, 6b; the safe deposit shrunk to RED's cut and the vault.
+
+**Vadim**, 2026-12-13: "Yes, go with your pick (just plan, no development yet). Not sure about route board though,
+maybe we don't need overcomplicate and it doesn't look super realistic. Much better if we can make him left doors in
+exactly places we need as part of the puzzle."
+
+### Decided
+
+1. **The level's line.** Stranded THEN on the night before the turn, he fits the town's line to get himself out.
+   At a quarter to it is a road for what comes through door 4. With VIOLET in his hands he can take nothing down,
+   so what he hung hangs for eighty years, and MAP30 finds it.
+2. **The same line as MAP30's.** In MAP30 THEN he takes YELLOW off the Palace's screen wall, carries it across the
+   street into the market, through PINK's old self into the room behind the houses, down into the room behind the
+   exchange, and hangs it home there. MAP29's night is that step the other way round, at the same frames: **PINK
+   hangs in the market already, ten years rusted** (the town's first line, and the first rusted door met in the
+   town); through it he comes to the room behind the exchange, **cuts YELLOW there, carries it out and hangs it at
+   the Palace's screen.** MAP30's back rooms become places of MAP29: they stand where MAP29's night room, the
+   exchange and the houses are.
+3. **No route board, no lamps, no list of what to leave** (his). **The puzzle itself leaves the doors where MAP30
+   needs them.** For the model this is a claim to prove, not a hope: *in every solution, at the moment he leaves, the
+   town's frames hold exactly what MAP30's THEN begins with* (YELLOW in the Palace's frame, PINK's old self in the
+   market's, and nothing of his in any frame MAP30 shows THEN). The means are the game's own and are built: a bay
+   that takes one colour only, a pattern that is cut once, ways that a carried door goes down and never up, the old
+   door that does not come off, and VIOLET filling his hands on the run so that nothing hung can be moved. MAP30's
+   own board at its stop (three lamps, a town plan) is MAP30's and is not touched by this.
+4. **RED is the door he never leaves hanging.** RED is still cut in MAP01's hall (the pattern in the west wall,
+   where MAP01 has its far side). It is the level's working door, hung and taken down from frame to frame as part
+   1's doors are, and his last act before the run is to leave it **leaning in the cell**: a small brick room of the
+   safe deposit with one frame, as the title shows it. Then MAP30's "every door is rusted but RED" follows from the
+   law as it stands (a door left hanging at an earlier time is an old door later; RED was not left hanging), and
+   MAP01's first picture is his work. That it must end leaning there, and nowhere else, is again the model's to
+   force (Claude's first thought: the cell holds the one door stand he can reach with RED before VIOLET, as MAP28's
+   stand was the one place a door could be put down). The risk he was told: the cell is seen one level before
+   MAP30's end. The safe deposit has no cell as built.
+5. **The turn has a face.** Through the gate's bars he sees a marine carry the clocked door across the square and
+   hang it in door 4: the door he leant on the fitters' stand in MAP28. The figure exists (`loop.zs`, MAP30's end);
+   it walks a written route, never met, never touched. This takes back the pick of 2026-12-09 ("nobody seen at the
+   turn"), made before the figure existed. It is a third figure of himself in the main maps, after the capsule's and
+   "the other one in the town" (agreed 2026-12-12, not built); whether it is seen before or after that one in the
+   game's order, and that it does not spend the capsule, is his to judge when he sees it.
+6. **Night ways and day ways.** What is open at night is shut by day and the other way round (the market and the
+   arcade shut at night, open by day; the Palace the other way; the vault at 11.45, as built). The line is laid at
+   night for a town by day that he reads from the opening hours on the doors. The wait on the bench is built and is
+   the one change of state.
+7. **The whole town on the way.** The Palace, the market, the arcade and the lane, the roofs: each holds a necessary
+   step, of the night or of the run. Claude's aim for the main way, not his word: at least twice the present 11
+   door actions.
+8. **The safe deposit** keeps RED's cut, the hall, the vault with VIOLET behind the time lock, and gets the cell. The
+   ladder of three lines (the trade door, BLUE, RED in the lobby's bay) goes.
+
+**Not taken.** (6c) one line of his choice: it would leave a door where MAP30 has none, against 3. (7) the third act
+NOW: NOW stays the square beyond door 4, as built. (2) the route board.
+
+**Claude's readings, not his words.** BLUE at the stop, hung NOW in MAP30, is nobody's of MAP29 (asked with idea 1,
+not answered; hanging it at MAP29's end beyond door 4 would be a door through the bus, which MAP30 refuses). The name
+"Second Fix" stays. The gate stays shut all night, as built.
+
+### What stands of the three versions, and what goes
+
+Stands: the ground (the square behind the gate, the High Street to the viaduct, the store's dock and fitting shop,
+the exchange, the yard and the roofs, the site, the Palace, the market, the arcade and the lane), the bench and the
+wait, the turn with door 4 and NOW's square, VIOLET's run and its company, the day's companies, the four secrets
+with BLANK IV and V, the fitter's rules (pattern, bay, stand, blanks). Goes: the level's `PUZZLE` and with it patterns
+150 to 152, bays 104, 102 and 105, the lobby's rack, the works order's table and the boards DOORS / BY THE ROOF as
+they are, and the scripted walks of the tests that play that way.
+
+### Before a design goes to him (when he says to go on; no development until then)
+
+1. **A reading** (a reader on Opus): `tools/map_secondfix.py` and `map_secondfix_town.py` (every way a carried door
+   has and has not, by night and by day), `tools/map_asyouwere.py` (the frames b and c, the three rooms and their
+   drops, in MAP29's coordinates; whether the room behind the exchange and MAP29's call office want the same
+   ground), `map29.zs` (the turn's script and what is seen through the gate), `loop.zs` (the figure: can it carry the
+   clocked door and hang it in a frame of the bus), `map_hinges1.py` (`cell()` beside the safe deposit's hall).
+2. **A small model** before any graph is written here (MAP29's first graph was wrong for want of one). It has to
+   show: solvable; nothing stuck and nothing lost; each cut and each necessary place needed (no solution without);
+   the end state of decision 3 in every solution; RED leaning in the cell in every solution; the run made by day's
+   ways with VIOLET in the hands. An old door in a map of one time is expected to be a doorway that always stands
+   open for `solve.py` (not checked).
+3. **The design**, to him, with what the model changed.
+4. Then the build in stages, and MAP30's side with or after it ("Owed", MAP30).
+
+**Not checked.** Whether the reversed step works on MAP29's ground at all (it is read from MAP30's proof, which has
+the rooms' drops and the street; MAP29 has neither the rooms nor PINK's frame); whether a pattern and a bay can stand
+in MAP30's rooms as built; how the marine at the turn sits with MAP22's own words on the screen; what a door left
+leaning THEN is NOW and AFTER in the code (MAP29 is one time, so the level does not need it: only the story does).
