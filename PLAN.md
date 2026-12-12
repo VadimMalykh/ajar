@@ -1102,10 +1102,15 @@ version, not the map. Owed**, each struck by the task that builds it:
   ~~behind the bus no sky over a fence, houses in full: the bus as a true block~~ (both built, task `map30-square2`,
   2026-12-12: "MAP30: the street open over the gate; houses behind the bus, the bus a block", at the end; the block
   works in the engine, the lane behind the bus is walked again; "(a) stands" below was a misreading of his choice;
-  not played by him; weak: no monster or shot was tested through a bus doorway under its new head); AFTER in Doom's wear also where
-  no stretch is taken (a look board of three looks, task `map30-after-look`; his choice then to be built); the end:
-  the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures and titles
-  (task `map30-finale`).
+  not played by him; weak: no monster or shot was tested through a bus doorway under its new head); ~~AFTER in Doom's wear also where
+  no stretch is taken~~ (built, task `map30-after-look`: his choice from the board, 2026-12-12, "for after - option
+  1", Left standing, with its mends; "MAP30: AFTER's own look, Left standing", at the end; not played by him).
+  **Still owed of it**: from the High Street's far end the wounds and the sunk ground barely read (seen by Claude in
+  view 4, his own note's spot): a broken roofline against the sky and rubble in the road, as geometry (the next
+  task); no sunk ground in the square; the wounds' pale edges look cut out more than fallen; the auditorium's seats
+  are the town's boxes with a few gone; the foyer's and the market's floors are broken in their pictures only.
+  ~~The end: the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures
+  and titles~~ (built, task `map30-finale`; "After THE END" above has what is left).
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
   (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). ~~The strip behind the bus, his note 2~~: it stays as built, MAP29's by day (48 of pavement and
   the fence). **His choice, 2026-12-12**, after a look at the build, between that and houses on the street side only
