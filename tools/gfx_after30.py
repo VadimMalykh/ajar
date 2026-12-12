@@ -544,7 +544,7 @@ def picture(out, n):
     raise KeyError(f"MAP30 AFTER's look: the town's picture {n} is not drawn")
 
 
-def make1(out, tex):
+def make1(out, tex, keep=()):
     """Look 1's pictures (after30.NAMES1)."""
     made = {}
     for k, n in enumerate(sorted(A.KIND)):
@@ -566,7 +566,8 @@ def make1(out, tex):
             im = masked1(base, n, seed)
         else:
             im, holes = flat1(base, n, seed, street=kind == "street")
-        made[n] = im
+        if n in keep:
+            made[n] = im.png()                   # (as PNG: the pictures themselves would hold too much memory)
         is_flat = n in A.FLATS
         if holes:
             under = A.BREAK1[n]
@@ -582,7 +583,7 @@ def make1(out, tex):
 
 def make(out, look):
     tex = [f"\n// MAP30's AFTER, look {look} (tools/gfx_after30.py, AJAR_AFTER30)\n"]
-    made = make1(out, tex) if look in (1, 2) else {}
+    made = make1(out, tex, A.BAND2 if look == 2 else ()) if look in (1, 2) else {}
     if look == 2:
         make2(out, tex, made)
     elif look == 3:
@@ -656,7 +657,7 @@ def make2(out, tex, made):
     """Look 2's composites (after30.NAMES2's AJ30B<code>): the ground storey Doom's under look 1's picture."""
     for k, n in enumerate(sorted(A.BAND2)):
         mat, foot = A.BAND2[n]
-        up = cut_ground(made[n], foot, 7100 + 13 * k)
+        up = cut_ground(unpng(made[n]), foot, 7100 + 13 * k)
         patch = "AJ30F" + A.code(n)
         out[f"patches/{patch}.png"] = up.png()
         w, h = up.w, up.h
