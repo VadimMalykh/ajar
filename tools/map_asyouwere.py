@@ -1383,6 +1383,12 @@ for _poly, _s in zip(m.polys, m.sectors):
         _s["id"] = _tag
 
 
+# --- AFTER's own look (tools/after30.py; the switch AJAR_AFTER30, unset or 0: as built, nothing applied) -------------
+import after30                                  # noqa: E402
+if after30.LOOK:
+    import sys
+    MAPINFO = after30.apply(sys.modules[__name__])
+
 # --- the times' ids ------------------------------------------------------------------------------------------------
 problems = ajarthen.check_ids(m)
 assert not problems, problems

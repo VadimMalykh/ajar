@@ -31,6 +31,8 @@
 //   lane's fence along y 896 run at); 6 the views of the houses round the square, the forecourt and the lane alone
 //   (mode 4 takes them too, from its view 32 on).
 //   10 the south ground walked at every time (task `map30-whole`); 11 its views, the plan and the board's names.
+//   20 AFTER's look, the tour of the look board (task `map30-after-look`; tools/after30.py, AJAR_AFTER30): AFTER only,
+//   thirteen cameras, those in or into R1, R2, R3 first taken, then all thirteen free.
 
 class Map30Test : EventHandler
 {
@@ -230,6 +232,7 @@ class Map30Test : EventHandler
 		else if (mode == 11) GroundViews(mo);
 		else if (mode == 5) Lane(mo);
 		else if (mode == 6 && T() % 70 == 0) SquareViews(mo, T() / 70);
+		else if (mode == 20) Tour(mo);
 		Drive(mo);
 	}
 
@@ -1017,5 +1020,36 @@ class Map30Test : EventHandler
 		}
 		else { Done(); return; }
 		Pose(mo, SV_X[i], SV_Y[i] + Y(LaneTime(t)), SV_A[i], SV_P[i]);
+	}
+
+	// --- 20: AFTER's look, the look board's tour (the cfg's screenshot every 70 tics; posed half way between two) -----
+	// AFTER only (run with -nomonsters). Shots 0..10 the cameras in or into R1, R2, R3 as the level starts (every
+	// stretch taken: the old doors stand open in a, b, c); at shot 11 the three doors home by script (all free) and shots
+	// 11..23 the thirteen cameras free. The cameras (NOW's x, y; angle, pitch), their stretch:
+	//   1 the start at the shelter's brass door, facing the square (R0); 2 the square from the north-east, south at the
+	//   gateway and the street's mouth (into R1); 3 the square to the north-west, the bus and the west house (R0); 4 the
+	//   High Street at (2224, -700) facing south (R1); 5 the same spot facing north (R1); 6 the street's middle, the west
+	//   front with the arcade's mouth square-on from the east pavement (R2); 7 the safe deposit's front and the steps
+	//   (R3); 8 the Palace's front (R3); 9 its foyer (R3); 10 the auditorium (R3); 11 the market hall (R3); 12 the
+	//   arcade (R2); 13 the back lane south of the dock's gate (R2)
+	static const double TX[] = { 2496, 2300, 2330, 2224, 2224, 2385, 2180, 2370, 2016, 1620, 2600, 2110, 1496 };
+	static const double TY[] = { 536, 450, 240, -700, -700, -1450, -2560, -3344, -3344, -3280, -3312, -1536, -1300 };
+	static const double TA[] = { 180, 270, 145, 270, 90, 180, 45, 180, 180, 205, 350, 180, 270 };
+	static const double TP[] = { 0, 0, 0, 0, 0, 0, -4, -4, 0, 4, -6, 0, 0 };
+	static const int TAKEN_CAMS[] = { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };      // (indices: cameras 2, 4..13)
+	void Tour(Actor mo)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70;
+		int nt = TAKEN_CAMS.Size();
+		if (v >= nt + TX.Size()) { Info(String.Format("tour: %s", Gates())); Done(); return; }
+		if (v == nt)
+		{
+			UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150);
+			Info(String.Format("tour: freed; %s", Gates()));
+		}
+		int c = v < nt ? TAKEN_CAMS[v] : v - nt;
+		Pose(mo, TX[c], TY[c] + AY, TA[c], TP[c]);
+		Info(String.Format("tour shot %d: camera %d %s; %s %s", v, c + 1, v < nt ? "taken" : "free", Where(mo), Gates()));
 	}
 }
