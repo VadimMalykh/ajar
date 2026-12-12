@@ -1,36 +1,44 @@
-// The loop lab (map LOOP: tools/map_loop.py; the tests looptest.zs; PLAN.md, "The end's lab, as designed"): MAP30's end,
-// with stand-ins for what is not the end itself.
+// MAP30's end (map LOOP, the loop lab's second shape: tools/map_loop.py, the parts tools/ajarend.py; the tests
+// looptest.zs; PLAN.md, "MAP30 'As You Were': the level as designed for its first version", "The end", and "MAP30's end
+// as one piece (the LOOP lab, second shape), as built"). A map of the times' rules (the AjarThen thing: NOW, AFTER 8192
+// south; old doors on, old selves AFTER open), the places found by their line ids and thing ids (Places), so that
+// MAP30 lists this handler as LOOP does ("AjarThenHandler", "AjarFlood", "AjarLoop").
 //
-//  1. Hall A (a stand-in for the old MAP01's hall): the flood (a lever, THE FLOOD, opens a shutter on a pen) drives him
-//     through RED, which hangs in the old cell's frame OLD_FRAME and opens onto hall A's west wall (HALL_A_FAR).
+//  1. The breach (ajarend.breach): a squeeze from the street into the old hall's gallery, AFTER (BREACH, its line on the
+//     gallery's side; BREACH_TAG its sector). Once he is 64 past BREACH on the gallery's side, or has dropped from the
+//     gallery, Seize(): walls are heard to fall down the street, at the spots with tid SLAM_T, the farthest first,
+//     SLAM_TICS apart; SLAM_TICS after the last the breach's own wall comes down (its ceiling onto its floor, Doom's
+//     stone shown on the gallery's side, a wall to everything), as soon as nobody stands in it and he is on the hall's
+//     side of it, and is heard as the last of them. Seize also starts the flood (AjarFlood, FLOOD: from the vault
+//     through GREEN, the light mix for its first 30 seconds, the full one after). MAP30's join takes the street's
+//     regions back in Seize.
 //  2. In the old cell (and its frame's recess) he cannot fall below 1 health: the blow that would kill him there takes
 //     him to the capsule instead, as a room of goes does (shut.zs GoesKilled): his shape left where he fell, the fog,
-//     the red blend, health 50, held 35 tics (Rescue). Anywhere else he is simply dead.
-//     RED taken off OLD_FRAME (his own USE, from the cell): whatever stands in the opening is first set clear of it on
-//     hall A's side (ClearOpening), the hall is shut out (Unhang's own doing) and the same frame opens onto the
-//     capsule's door, the time door (OpenTimeDoor); no monster passes it (blockmonsters on its line).
-//  3. In the capsule (Arrive): RED leaves his hands (the take sound) and leans in the watched cell; RED's far side is
-//     MAP01's hall's west wall (201, far_id(RED)) from now on. After a second a figure in the marine's own sprites
-//     stands on the watched cell's start spot facing north, walks to RED, takes it (the real RED, by script; carried
-//     upright at its left side, LoopPack), hangs it in WATCH_FRAME (it opens onto MAP01's hall), pauses, walks
-//     out through it and 176 on into the hall, turns south there (towards the hall's frame, where MAP01's runner
-//     leads) and walks out of the doorway's view; only when no eye place in the capsule sees any of it, and 32 on, it
-//     is gone (SceneTick; looptest.zs proves it). Then the capsule's door opens. The capsule is as MAP31's boxes, 64
-//     over the watched cell, its glass 224 south of the cell's open south side (map_loop.py). While he watches his
-//     weapon is put away (lowered as the game lowers it, none drawn, nothing fired) and when the capsule's door opens,
-//     or he is out of the capsule, the same weapon comes up again (WeaponAway, WeaponBack).
-//  4. Out of it, into the night room's west end (the room 1600 long). Once he is in the room (48 past its west end) the
-//     capsule's door shuts behind him and RED is taken out of WATCH_FRAME and leant in the true cell at MAP01's
-//     RED_LEANS (GoneOut).
-//     The east end's mouth (NIGHT_MOUTH) is a line portal onto a plain piece of the true cell's south wall (CELL_SOUTH).
-//     That piece is two-sided, brick on both sides, with a nook behind it (map_loop.py): one-sided, it held whoever came
-//     through at a walk, his box still over the wall. Once he is clear of it, it is a wall to everything (ShutSouth).
-//  5. He takes RED and hangs it in frame 101 himself (the ordinary USE): MAP01's hall as MAP01 begins.
+//     the red blend, health 50, held 35 tics (Rescue). Anywhere else (the hall, the gallery) he is simply dead.
+//     RED hangs in the old cell's frame OLD_FRAME (111) from the start and, by the times' rule (then.zs FarAt), opens
+//     onto its far side AFTER, OLD_FAR (261) in the old hall's west wall. RED taken off OLD_FRAME (his own USE, from the
+//     cell): whatever stands in the opening is first set clear of it on the hall's side (ClearOpening), the hall is
+//     shut out (Unhang's own doing) and the same frame opens onto the capsule's door, the time door (OpenTimeDoor); no
+//     monster passes it (blockmonsters on its line).
+//  3. In the capsule (Arrive): the flood's spawner stops (AjarFlood.held); RED leaves his hands (the take sound) and
+//     leans in the watched cell; RED's far side is MAP01's hall's west wall (201, far_id(RED)) from now on. After a
+//     second a figure in the marine's own sprites stands on the watched cell's start spot facing north, walks to RED,
+//     takes it (the real RED, by script; carried upright at its left side, LoopPack), hangs it in WATCH_FRAME (112):
+//     by the times' rule RED hung AFTER would open onto 261; it is pointed at MAP01's hall, 201 (HangRed), pauses,
+//     walks out through it and 176 on into the hall, turns south there and walks out of the doorway's view; only when
+//     no eye place in the capsule sees any of it, and 32 on, it is gone (SceneTick; looptest.zs proves it). Then the
+//     capsule's door opens. While he watches his weapon is put away and when the capsule's door opens, or he is out of
+//     the capsule, the same weapon comes up again (WeaponAway, WeaponBack).
+//  4. Out of it, into the night room's west end. Once he is in the room (48 past its west end) the capsule's door shuts
+//     behind him and RED is taken out of WATCH_FRAME and leant in the true cell at MAP01's RED_LEANS (GoneOut).
+//     The east end's mouth (NIGHT_MOUTH) is a line portal onto a plain piece of the true cell's south wall (CELL_SOUTH),
+//     two-sided with a nook behind it (ajarend.true_map01). Once he is clear of it, it is a wall to everything (ShutSouth).
+//  5. He takes RED and hangs it in frame 101 himself (the ordinary USE): NOW, RED opens onto 201, MAP01's hall as MAP01
+//     begins. No old self of RED is made anywhere: no frame stands at 101's spot AFTER, nor at 111's or 112's NOW.
 //  6. Across RED's line into the hall he walks on; from the tic he crosses he cannot be killed (bBuddha while RED hangs
 //     in frame 101 and he is in the hall; cleared if he goes back into the cell, where nothing happens). 192 past RED's
-//     far side (straight out from the hall's west wall): everything held (the player and the level frozen), THE END as
-//     MAP31's reel shows it (time.zs RenderOverlay: BigFont, gold, at 360 of 400), and two seconds on the level is
-//     left (End).
+//     far side (straight out from the hall's west wall): everything held, THE END as MAP31's reel shows it, and two
+//     seconds on the level is left (End).
 // Nothing is said on screen but THE END.
 
 // The figure the capsule shows: the Doom guy as MAP01 begins (the player's own sprites and colours). Not solid, not
@@ -49,28 +57,36 @@ class LoopPack : Actor
 	States { Spawn: AJD1 A -1; Stop; }
 }
 
+// Where a wall is heard to fall (the breach's own): a point that makes no sound of its own.
+class LoopSound : Actor
+{
+	Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
 class AjarLoop : EventHandler
 {
-	// as tools/map_loop.py has them
+	// the ids (tools/ajarend.py)
 	const OLD_FRAME = 111;
 	const WATCH_FRAME = 112;
 	const TRUE_FRAME = 101;
-	const RED_FAR = 201;            // far_id(RED): RED's far side in MAP01's hall
-	const HALL_A_FAR = 2681;        // RED's far side in hall A, until the capsule
+	const RED_FAR = 201;            // far_id(RED): RED's far side in MAP01's hall (NOW)
+	const OLD_FAR = 261;            // RED's far side in the old hall's west wall (AFTER), until the capsule
 	const CAPSULE_DOOR = 2682;
 	const NIGHT_WEST = 2683;
 	const NIGHT_MOUTH = 2684;
 	const CELL_SOUTH = 2685;
-	const FLOOD_TAG = 2686;         // the shutter's sector (the lever in hall A)
+	const BREACH = 2687;            // the breach's line on the gallery's side
+	const BREACH_TAG = 2688;        // the breach's sector
+	const SLAM_T = 2689;            // spots down the street where a wall is heard to fall
 	const TIME_TEX = "AJDR10";
 	const RED_TEX = "AJDR1";
-	const OLD_DX = 2000;            // the old cell, off MAP01's
-	const OLD_DY = 4000;
-	const W_DX = 4000;              // the watched cell, off MAP01's
-	const NX = 6000;                // the night room's south-west corner
-	const NY = -2400;
-	const NIGHT_LEN = 1600;         // the night room's length
-	const GI = -1740;               // the capsule's north wall (its glass's capsule side)
+	const STONE = "STONE2";         // Doom's stone: the wall come down in the breach, seen from the gallery
+	const FLOOD = "period=35,cap=30,mix=3,lead=1,grow=30";     // the flood (flood.zs): light for 30 s, full after
+	const STEP_IN = 64;             // he has stepped onto the gallery: this far past BREACH
+	const SLAM_TICS = 20;           // the walls fall this far apart
+	const SLAM_SOUND = "doors/dr2_clos";
+	const BREACH_SPEED = 16;        // the breach's wall comes down this much a tic
 	const RED_X = 48;               // MAP01's RED_LEANS
 	const RED_Y = -1258;
 	const RED_ANGLE = 270;
@@ -87,8 +103,26 @@ class AjarLoop : EventHandler
 	enum Phases { BEFORE, CAPSULE, NIGHT, HUNG, ENDED }
 
 	AjarHandler h;
+	AjarFlood fl;
 	AjarDoor red;
 	int phase;
+	// --- places, found at the level's start (Places): MAP01's (0, 0) of each copy, and the capsule and the night room
+	Vector2 oldO, watchO, trueO, hallFO, oldHallO;
+	double cx, gi;                  // the capsule's middle x and its north wall (the glass's capsule side)
+	double nx, ny, nlen;            // the night room's south-west corner and length
+	bool placed;
+	// --- the breach and Seize
+	Line bLine;
+	Vector2 bn;                     // BREACH's normal into the gallery
+	double galleryZ;
+	Sector breachSec;
+	Array<Actor> slams;             // the spots, the farthest first
+	LoopSound breachSpot;
+	bool seized;
+	int seizedAt, slamsHeard;
+	bool breachDown, breachShut;
+	int breachDownAt, breachShutAt, breachWaited;
+	// --- the rest
 	bool timeDoor;                  // OLD_FRAME open onto the capsule's door
 	int timeDoorAt;                 // the level's tic it opened (0: never)
 	int cleared;                    // things set clear of the opening when RED came down
@@ -117,43 +151,100 @@ class AjarLoop : EventHandler
 	bool southShut;                 // CELL_SOUTH a wall to everything (he is clear of it)
 	int southShutAt;
 
+	static AjarLoop Get() { return AjarLoop(EventHandler.Find("AjarLoop")); }
+
 	// --- places ----------------------------------------------------------------------------------------------------
-	static bool InOld(Vector2 p) { return p.x >= OLD_DX && p.x <= OLD_DX + 256 && p.y >= OLD_DY - 1500 && p.y <= OLD_DY - 1228; }
-	static bool InCapsule(Vector2 p) { return p.x >= W_DX + 16 && p.x <= W_DX + 240 && p.y >= GI - 256 && p.y <= GI; }
-	static bool InNight(Vector2 p) { return p.x >= NX - 64 && p.x <= NX + NIGHT_LEN + 64 && p.y >= NY && p.y <= NY + 256; }
-	static bool InTrueCell(Vector2 p) { return p.x >= 0 && p.x <= 256 && p.y >= -1500 && p.y <= -1180; }
-	static bool InHallF(Vector2 p) { return p.x >= -64 && p.x <= 1280 && p.y >= -100 && p.y <= 832; }
-	static bool InHallA(Vector2 p) { return p.x >= -64 && p.x <= 784 && p.y >= 2000 && p.y <= 2640; }
-	static Vector2 W(double x, double y) { return (x + W_DX, y); }
+	// A portal line's middle (it lies at the back of its recess, 16 deep).
+	Vector2 Mid(int id) { Line l = h.FindLine(id); return l ? (l.v1.p + l.v2.p) / 2 : (0, 0); }
+	bool Places()
+	{
+		if (placed) return true;
+		if (!h.FindLine(OLD_FRAME) || !h.FindLine(WATCH_FRAME) || !h.FindLine(TRUE_FRAME) || !h.FindLine(RED_FAR) || !h.FindLine(OLD_FAR)
+			|| !h.FindLine(CAPSULE_DOOR) || !h.FindLine(NIGHT_WEST) || !h.FindLine(NIGHT_MOUTH)) return false;
+		oldO = Mid(OLD_FRAME) - (128, -1228);           // a cell's frame: MAP01's (96..160, -1244), its portal 16 north
+		watchO = Mid(WATCH_FRAME) - (128, -1228);
+		trueO = Mid(TRUE_FRAME) - (128, -1228);
+		hallFO = Mid(RED_FAR) - (-16, 320);             // RED's far side: MAP01's hall's west wall (0, 288..352), 16 west
+		oldHallO = Mid(OLD_FAR) - (-16, 320);
+		Vector2 c = Mid(CAPSULE_DOOR);                  // the capsule's door: its south wall's middle, 16 south
+		cx = c.x;
+		gi = c.y + 16 + 240;
+		Vector2 w = Mid(NIGHT_WEST), e = Mid(NIGHT_MOUTH);
+		nx = w.x + 16;
+		ny = w.y - 128;
+		nlen = e.x - 16 - nx;
+		bLine = h.FindLine(BREACH);
+		let si = level.CreateSectorTagIterator(BREACH_TAG);
+		int s = si.Next();
+		if (s >= 0) breachSec = level.sectors[s];
+		if (bLine && breachSec)
+		{
+			bn = (bLine.delta.y, -bLine.delta.x).Unit();          // toward its front side
+			if (bLine.frontsector == breachSec) bn = -bn;
+			Sector g = bLine.frontsector == breachSec ? bLine.backsector : bLine.frontsector;
+			galleryZ = g ? g.CenterFloor() : 160;
+			Vector2 bm = (bLine.v1.p + bLine.v2.p) / 2;
+			breachSpot = LoopSound(Actor.Spawn("LoopSound", (bm, galleryZ + 32)));
+		}
+		// the spots down the street, the farthest from the breach first
+		let it = level.CreateActorIterator(SLAM_T);
+		Actor a;
+		while (a = it.Next()) slams.Push(a);
+		Vector2 b = bLine ? (bLine.v1.p + bLine.v2.p) / 2 : (0, 0);
+		for (int i = 0; i < slams.Size(); i++)
+			for (int j = i + 1; j < slams.Size(); j++)
+				if ((slams[j].pos.xy - b).Length() > (slams[i].pos.xy - b).Length()) { a = slams[i]; slams[i] = slams[j]; slams[j] = a; }
+		placed = true;
+		return true;
+	}
+	bool InOld(Vector2 p) { Vector2 q = p - oldO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1228; }
+	bool InCapsule(Vector2 p) { return p.x >= cx - 112 && p.x <= cx + 112 && p.y >= gi - 256 && p.y <= gi; }
+	bool InNight(Vector2 p) { return p.x >= nx - 64 && p.x <= nx + nlen + 64 && p.y >= ny && p.y <= ny + 256; }
+	bool InTrueCell(Vector2 p) { Vector2 q = p - trueO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1180; }
+	bool InWatched(Vector2 p) { Vector2 q = p - watchO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1180; }
+	static bool HallBox(Vector2 q) { return q.x >= -64 && q.x <= 1280 && q.y >= -100 && q.y <= 832; }
+	bool InHallF(Vector2 p) { return HallBox(p - hallFO); }
+	bool InOldHall(Vector2 p) { return HallBox(p - oldHallO); }
+	bool OnGallery(Actor a) { Vector2 q = a.pos.xy - oldHallO; return InOldHall(a.pos.xy) && q.y >= 640 && a.pos.z >= galleryZ - 1; }
+	Vector2 W(double x, double y) { return (x, y) + watchO; }
+	Vector2 T(double x, double y) { return (x, y) + trueO; }
+	// how far a stands past BREACH on the gallery's side (negative: on the street's)
+	double PastBreach(Actor a) { return bLine ? (a.pos.xy - bLine.v1.p) dot bn : -1e9; }
 
 	// --- the level -------------------------------------------------------------------------------------------------
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (e.IsSaveGame) return;
 		h = AjarHandler(EventHandler.Find("AjarHandler"));
+		fl = AjarFlood(EventHandler.Find("AjarFlood"));
+		if (fl) fl.leaveRed = true;                     // RED off its frame is ours (ClearOpening)
 		red = h.DoorOf(1);
 		h.Link(RED_FAR, 0, RED_TEX);                        // MAP01's far side of RED: shut until RED hangs in a frame with it
 		h.Link(CAPSULE_DOOR, 0, TIME_TEX);                  // the capsule's door, shut
 		h.Link(NIGHT_WEST, 0, TIME_TEX);
 		h.Link(NIGHT_MOUTH, CELL_SOUTH, "AJFRAME");         // the mouth, open onto the cell's south wall for good
 		scene = -1;
+		Places();
 	}
 
 	override void WorldTick()
 	{
 		let mo = PlayerPawn(players[consoleplayer].mo);
-		if (!mo || !h || !red) return;
+		if (!mo || !h || !red || !Places()) return;
 		if (stand && --stand == 0) mo.player.cheats &= ~CF_FROZEN;
+		// 1: onto the gallery, and what follows
+		if (!seized && mo.health > 0 && PastBreach(mo) > 0 && InOldHall(mo.pos.xy) && (PastBreach(mo) >= STEP_IN || mo.pos.z < galleryZ - 24)) Seize(mo);
+		if (seized) SeizeTick(mo);
 		if (phase == BEFORE)
 		{
-			// C: the rescue, in the old cell alone
+			// 2: the rescue, in the old cell alone
 			bool inOld = InOld(mo.pos.xy) && mo.health > 0;
 			mo.bBuddha = inOld;
 			if (inOld && mo.health <= 1) Rescue(mo);
 		}
 		if (phase == BEFORE)
 		{
-			// D: RED off the frame opens the time door in it; hung again, it is RED's way to hall A again (Hang's)
+			// RED off the frame opens the time door in it; hung again, it is RED's way to the old hall again (Hang's)
 			AjarFrame of = h.FindFrame(OLD_FRAME);
 			if (!of.door && !timeDoor) OpenTimeDoor();
 			else if (of.door && timeDoor) { timeDoor = false; Monsters(OLD_FRAME, false); }
@@ -168,18 +259,18 @@ class AjarLoop : EventHandler
 		if (phase == CAPSULE)
 		{
 			SceneTick(mo);
-			if (capsuleOpen && InNight(mo.pos.xy) && mo.pos.x >= NX + 48) GoneOut();
+			if (capsuleOpen && InNight(mo.pos.xy) && mo.pos.x >= nx + 48) GoneOut();
 		}
-		// T1: the mouth's target is two-sided (map_loop.py), for his box to come out of it; once he is clear, a wall
-		if (!southShut && InTrueCell(mo.pos.xy) && mo.pos.y >= -1500 + mo.radius + 1) ShutSouth();
+		// the mouth's target is two-sided (ajarend.true_map01), for his box to come out of it; once he is clear, a wall
+		if (!southShut && InTrueCell(mo.pos.xy) && mo.pos.y >= trueO.y - 1500 + mo.radius + 1) ShutSouth();
 		if (phase == NIGHT && red.frame && red.frame.args[0] == TRUE_FRAME) { phase = HUNG; hungAt = level.maptime; }
 		if (phase == HUNG && !red.frame) { phase = NIGHT; mo.bBuddha = false; }      // taken down again
 		if (phase == HUNG)
 		{
-			// H: through RED into the hall he cannot be killed; back in the cell he is as before
+			// 6: through RED into the hall he cannot be killed; back in the cell he is as before
 			if (InHallF(mo.pos.xy)) mo.bBuddha = true;
 			else if (InTrueCell(mo.pos.xy)) mo.bBuddha = false;
-			if (InHallF(mo.pos.xy) && mo.pos.x >= STEP_ON) End(mo);
+			if (InHallF(mo.pos.xy) && mo.pos.x - hallFO.x >= STEP_ON) End(mo);
 		}
 		if (phase == ENDED && ++endT == END_TICS)
 		{
@@ -189,7 +280,83 @@ class AjarLoop : EventHandler
 		}
 	}
 
-	// --- C: killed in the old cell -----------------------------------------------------------------------------------
+	// --- 1: Doom takes the street back ------------------------------------------------------------------------------
+	// He has stepped onto the gallery. The hook of MAP30's join: there the street's regions are taken back here too.
+	void Seize(PlayerPawn mo)
+	{
+		seized = true;
+		seizedAt = level.maptime;
+		if (fl && !fl.on)
+		{
+			fl.defaults = FLOOD;
+			fl.Start();
+		}
+	}
+
+	// the walls heard down the street, then the breach's own
+	void SeizeTick(PlayerPawn mo)
+	{
+		int t = level.maptime - seizedAt;
+		while (slamsHeard < slams.Size() && t >= slamsHeard * SLAM_TICS)
+		{
+			Actor s = slams[slamsHeard];
+			if (s) s.A_StartSound(SLAM_SOUND, CHAN_AUTO, 0, 1.0, 0.5);     // (half the attenuation: heard from twice as far)
+			if (s && CVar.GetCVar("ajar_autotest").GetInt())
+				Console.Printf("AJARTEST info a wall falls down the street at %d (%.0f,%.0f), %.0f from him", level.maptime, s.pos.x, s.pos.y, (s.pos.xy - mo.pos.xy).Length());
+			slamsHeard++;
+		}
+		if (breachShut || !breachSec || t < slams.Size() * SLAM_TICS) return;
+		if (!breachDown)
+		{
+			// as soon as nobody stands in it and he is on the hall's side of it
+			if (PastBreach(mo) <= mo.radius || Occupied(breachSec)) { breachWaited++; return; }
+			breachDown = true;
+			breachDownAt = level.maptime;
+		}
+		double f = breachSec.CenterFloor();
+		breachSec.MoveCeiling(BREACH_SPEED, f, -1, -1, false);
+		if (breachSec.CenterCeiling() <= f + 0.01) ShutBreach();
+	}
+
+	// does anything solid or shootable stand in s (its box over s's box)?
+	static bool Occupied(Sector s)
+	{
+		double x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+		for (int k = 0; k < s.lines.Size(); k++)
+		{
+			Line l = s.lines[k];
+			x1 = min(x1, min(l.v1.p.x, l.v2.p.x)); y1 = min(y1, min(l.v1.p.y, l.v2.p.y));
+			x2 = max(x2, max(l.v1.p.x, l.v2.p.x)); y2 = max(y2, max(l.v1.p.y, l.v2.p.y));
+		}
+		let it = BlockThingsIterator.CreateFromPos((x1 + x2) / 2, (y1 + y2) / 2, s.CenterFloor(), 128, max(x2 - x1, y2 - y1) / 2 + 64, false);
+		while (it.Next())
+		{
+			Actor a = it.thing;
+			if (!(a.player || a.bSolid || a.bShootable) || a.bNoBlockmap) continue;
+			if (a.pos.x + a.radius > x1 && a.pos.x - a.radius < x2 && a.pos.y + a.radius > y1 && a.pos.y - a.radius < y2) return true;
+		}
+		return false;
+	}
+
+	void ShutBreach()
+	{
+		breachShut = true;
+		breachShutAt = level.maptime;
+		int solid = Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING | Line.ML_SOUNDBLOCK;
+		for (int k = 0; k < breachSec.lines.Size(); k++)
+		{
+			Line l = breachSec.lines[k];
+			if (l.backsector) l.flags |= solid;
+		}
+		// Doom's stone where the breach was, on the gallery's side
+		Side sd = bLine.frontsector == breachSec ? bLine.sidedef[1] : bLine.sidedef[0];
+		if (sd) sd.SetTexture(Side.top, TexMan.CheckForTexture(STONE, TexMan.Type_Any));
+		if (breachSpot) breachSpot.A_StartSound(SLAM_SOUND, CHAN_AUTO);
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info the breach shut at %d (seized at %d; waited %d tics)", breachShutAt, seizedAt, breachWaited);
+	}
+
+	// --- 2: killed in the old cell -----------------------------------------------------------------------------------
 	void Rescue(PlayerPawn mo)
 	{
 		Line l = h.FindLine(CAPSULE_DOOR);
@@ -214,7 +381,7 @@ class AjarLoop : EventHandler
 		Arrive(mo);
 	}
 
-	// --- D: RED off the frame ----------------------------------------------------------------------------------------
+	// --- RED off the frame -------------------------------------------------------------------------------------------
 	void Monsters(int id, bool barred)
 	{
 		Line l = h.FindLine(id);
@@ -233,12 +400,12 @@ class AjarLoop : EventHandler
 		return on, along, d, reach;
 	}
 
-	// Whatever stands in the opening (its box over OLD_FRAME's line, or over hall A's far side) is set clear of it on
-	// hall A's side: what is over the frame's line goes through, as it would have on its next step, to where the far
-	// side puts it, clear of that line.
+	// Whatever stands in the opening (its box over OLD_FRAME's line, or over the old hall's far side) is set clear of
+	// it on the hall's side: what is over the frame's line goes through, as it would have on its next step, to where
+	// the far side puts it, clear of that line.
 	void ClearOpening()
 	{
-		Line lf = h.FindLine(OLD_FRAME), la = h.FindLine(HALL_A_FAR);
+		Line lf = h.FindLine(OLD_FRAME), la = h.FindLine(OLD_FAR);
 		if (!lf || !la) return;
 		Vector2 na = (la.delta.y, -la.delta.x).Unit();
 		double turn = VectorAngle(-la.delta.x, -la.delta.y) - VectorAngle(lf.delta.x, lf.delta.y);
@@ -273,7 +440,7 @@ class AjarLoop : EventHandler
 		}
 	}
 
-	// on into hall A until it stands clear of whatever else is there (another thing set clear the same way)
+	// on into the hall until it stands clear of whatever else is there (another thing set clear the same way)
 	static void Settle(Actor a, Vector2 na)
 	{
 		for (int k = 0; k < 16 && !a.TestMobjLocation(); k++) a.SetOrigin((a.pos.xy + na * 8, a.pos.z), false);
@@ -289,11 +456,12 @@ class AjarLoop : EventHandler
 		timeDoorAt = level.maptime;
 	}
 
-	// --- E: the capsule ----------------------------------------------------------------------------------------------
+	// --- 3: the capsule ----------------------------------------------------------------------------------------------
 	void Arrive(PlayerPawn mo)
 	{
 		phase = CAPSULE;
 		arrivedAt = level.maptime;
+		if (fl) fl.held = true;         // he has left the old hall for good: no more of the flood
 		WeaponAway(mo);
 		mo.bBuddha = false;
 		// the time door shuts behind him: what is in the old cell stays there
@@ -373,7 +541,7 @@ class AjarLoop : EventHandler
 			fig.angle = 90;
 			if (stepT >= 10) { TakeRed(); Next(); }
 			break;
-		case 4:     // with it on his back to the frame
+		case 4:     // with it at its side to the frame
 			moving = stepT > 16;
 			if (moving && WalkTo(W(128, -1290))) Next();
 			break;
@@ -412,10 +580,11 @@ class AjarLoop : EventHandler
 	void Appear(PlayerPawn mo)
 	{
 		Vector2 p = W(128, -1420);
-		fig = LoopFigure(Actor.Spawn("LoopFigure", (p, 0)));
+		double z = level.PointInSector(p).floorplane.ZAtPoint(p);
+		fig = LoopFigure(Actor.Spawn("LoopFigure", (p, z)));
 		fig.angle = 90;
 		fig.translation = mo.translation;
-		pack = LoopPack(Actor.Spawn("LoopPack", (p, 6)));
+		pack = LoopPack(Actor.Spawn("LoopPack", (p, z + 6)));
 		pack.bInvisible = true;
 		packOn = false;
 	}
@@ -453,11 +622,20 @@ class AjarLoop : EventHandler
 		h.PlayTake(fig);
 	}
 
+	// RED into the watched frame. The frame is AFTER, so the times' rule opens it onto RED's far side AFTER (261, the
+	// old hall's); the watched scene is MAP01's own first second, so it is pointed at MAP01's hall instead, 201 (NOW):
+	// the old hall's far side shut again, the watched frame and MAP01's far side joined.
 	void HangRed()
 	{
 		packOn = false;
-		red.args[0] = RED_FAR;
 		h.Hang(red, h.FindFrame(WATCH_FRAME));
+		if (red.args[0] != RED_FAR)
+		{
+			h.Link(red.args[0], 0, red.BackTex());
+			red.args[0] = RED_FAR;
+			h.Link(WATCH_FRAME, RED_FAR, "AJFRAME");
+			h.Link(RED_FAR, WATCH_FRAME, red.BackTex());
+		}
 		h.PlaySet(fig);
 	}
 
@@ -477,7 +655,7 @@ class AjarLoop : EventHandler
 		capsuleOpenAt = level.maptime;
 	}
 
-	// --- G: out of the capsule into the night room ------------------------------------------------------------------
+	// --- 4: out of the capsule into the night room ------------------------------------------------------------------
 	void GoneOut()
 	{
 		phase = NIGHT;
@@ -486,7 +664,7 @@ class AjarLoop : EventHandler
 		h.Link(NIGHT_WEST, 0, TIME_TEX);
 		capsuleOpen = false;
 		if (red.frame) h.Unhang(red.frame);
-		Lean((RED_X, RED_Y));
+		Lean(T(RED_X, RED_Y));
 	}
 
 	void ShutSouth()
@@ -497,7 +675,7 @@ class AjarLoop : EventHandler
 		southShutAt = level.maptime;
 	}
 
-	// --- H: the step -------------------------------------------------------------------------------------------------
+	// --- 6: the step -------------------------------------------------------------------------------------------------
 	void End(PlayerPawn mo)
 	{
 		phase = ENDED;
