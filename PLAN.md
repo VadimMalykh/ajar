@@ -1077,7 +1077,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   YELLOW's far side on the ledge stands shut where MAP01's is open onto the pit; BLUE and GREEN lean there as
   MAP01's, second doors of their colour (the scripts find the town's by their order).
 - **The secret second ending** (VIOLET in the vault, the ordinary way out).
-- **After THE END**: the credits, the title's cell, Twin Guitars; MAP01's first second in the dark.
+- **After THE END**: the credits, the title's cell, Twin Guitars (in work, task `map30-finale`, 2026-12-12: theme 45 at
+  the step, closing pictures of the game's places and titles, then the title; his word, "MAP30: Vadim's second
+  play", at the end); MAP01's first second in the dark.
 - **Words and small things from the labs**: the home frame's words THEN and BEFORE (it says "This frame takes one
   door" without naming it), the capsule door's look, RED leaving his hands, sound through the mouth, where the
   watched figure goes, the first-time hints said again at the end.
@@ -1086,6 +1088,13 @@ version, not the map. Owed**, each struck by the task that builds it:
   shows it walled up); the three rooms are new back rooms behind the east fronts, not places of part 1 (the third is
   south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
   bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
+- **His second play (2026-12-12; "MAP30: Vadim's second play", at the end)**, each struck by the task that builds
+  it: no house over the street at the square's south side, the street open over the gate as MAP29's (task
+  `map30-square2`); behind the bus no sky over a fence, houses in full: the bus as a true block, tried in the
+  engine first (the same task; "(a) stands" below was a misreading of his choice); AFTER in Doom's wear also where
+  no stretch is taken (a look board of three looks, task `map30-after-look`; his choice then to be built); the end:
+  the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures and titles
+  (task `map30-finale`).
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
   (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). ~~The strip behind the bus, his note 2~~: it stays as built, MAP29's by day (48 of pavement and
   the fence). **His choice, 2026-12-12**, after a look at the build, between that and houses on the street side only
@@ -60382,3 +60391,57 @@ cause (at 176 the tiles still went white) and stays as built.
 pick-ups in the new places at any time (stage 2); MAP29's day and night scripts not run (clock, signal, lamps); the
 film a blank screen; the cold store shut; the safe deposit's front keeping the town's picture when R3 is taken; the
 foyer rails brass in Doom's look; the route board's lamp discs reading unlit.
+
+## MAP30: Vadim's second play (2026-12-12)
+
+**Vadim**, 2026-12-12, playing main's package (the second version's stage 1 with the houses round the square and the
+old hall AFTER), four pictures and five messages (every picture seen). His words:
+1. From the square AFTER, facing south at the gateway shut by Doom's wall, a house over it: "why this way? Shouldn't
+   it be street here (even if gate is closed)?" Then NOW, the gateway open under the house, the High Street seen
+   through its 128-high hole: "Ok, here it's street, but it shouldn't be house above the street. It's properly done
+   in map29".
+2. From a pocket past the bus's end along the strip behind the bus (48 of pavement, the fence, sky over it): "Also
+   this still is not fixed".
+3. From the High Street AFTER (Doom's sky, the town's own fronts): "Also I think wed discussed that AFTER it should
+   be (at least partly) in doom wear? Now it's just city as in any other time".
+4. "End is actually good (final room and way to time capsule). Can we change music on some ambient version when we
+   step into time capsule? Also I often get trapped by time door, when I step into capsule slowly. Also on game over
+   (when I exit into room again) can we start theme 45? Also can we at that point make some final splash (maybe
+   showing some places from the game) and titles while theme 45 is playing?"
+
+**The causes and what is done** (Claude on Fable; the making by workers on Opus).
+- 1: `map30-square` made the two houses meet over the gateway (a foot over a passage 128 high, the forecourt's north
+  side a house face), where MAP29's square has the street open to the sky between its two corner houses, a fence
+  with the gate across its mouth and 8-wide returns carrying the fronts. Mended as MAP29's: the street's mouth open
+  at 512 from front to front, the fence across it, the gateway two stone piers with tops (floor 144) and no lintel,
+  and AFTER while R1 is taken Doom's stone standing in the passage to the piers' height (its floor up, not a soffit
+  down), so that the taken street is seen over the fence. Task `map30-square2`, part A.
+- 2: his choice of 2026-12-12 ("no, not sky over fence, definetely. It looks super ubly. Houses should be visible in
+  full like in map29") was read as "(a) stands", but (a) is itself a fence with sky over it behind the bus: he
+  refused both. What he asks is houses in full on that side too. That needs a bus that hides nothing behind it, and
+  "the bus as a true block ... does not work" ("Note 2 stands") was thought, not tried. The construction now tried in
+  the engine: the body a sector with its floor at 144 under the sky at 512 and the bus's pictures as lower textures;
+  the door rooms inside it under the same sky with their heads as solid 3D floors; the stub behind each doorway's
+  portal line keeping a ceiling at 96 (a sky flat, so that no upper wall and no fill is drawn over it), since a
+  portal on a two-sided line fills only the back sector's opening. If the pictures are clean: no low sky in the
+  square at all, houses on every side, the lane walked again as MAP22's (pockets 240, the fence gone). If not, part B
+  stays unbuilt and is reported. The same task, part B; MAP22's square ("Owed", MAP22) waits on its result.
+- 3: by the rule as built a stretch wears Doom's look only while it is taken, a taken stretch is shut behind Doom's
+  wall, and the square is never taken: so AFTER he walks only ground in NOW's walls, and Doom's look is seen at most
+  over a wall. "The town AFTER in Doom's look as a look board" was owed and not begun. Now: AFTER gets a look of its
+  own that holds everywhere AFTER, taken or not, the square too, with "taken" a second state over it; three looks
+  behind `AJAR_AFTER30` ("Left standing": the town's fronts eighty years abandoned, Doom's hand in pieces; "Half
+  taken": ground and ground storeys Doom's, upper storeys the town's, aged; "Doom's town": everything Doom's building
+  by building, hell's wear while taken) and "as it is", on a board for him. Task `map30-after-look`; the branch
+  waits for his choice.
+- 4, the trap: the session's reading, to be proved by the worker's slow-walk test: `InCapsule` holds from the
+  capsule door's own line and `Arrive` shuts the time door the same tic, so at a slow step the line behind him turns
+  to wall with half of his box across it. Mend: the door shuts once his box is clear. The music: MAP01's own piece
+  (`AJM_ENA1`, Borrowed Rooms) from the capsule on (Claude's pick of "some ambient version": he is on his way back
+  to where the game began; the other candidates are the ambient set's Hymn, 42, and Earlier Self, 43). Theme 45 is
+  `AJM_ENE2`, Twin Guitars, decided for the end titles on 2026-11-28: at the step it starts, THE END over the held
+  hall, then about twenty pictures of the game's places in the game's order with each level's name and the credit
+  cards over them, the title's cell last, then the title screen (MAP30's `next`). The credit cards' words are a
+  table with a placeholder for his name: his to give. Twin Guitars is also MAP31's third fight since 2026-12-09
+  ("The game has no end", 8): whether MAP31 keeps it is his to say. Task `map30-finale`.
+
