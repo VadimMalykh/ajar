@@ -540,8 +540,9 @@ class Map30Test : EventHandler
 				Next();
 			}
 			break;
-		case 22:    // the end's walk, to THE END and the level left (WorldUnloaded)
-			if (T() == 3000) Check("theEndReached", false, Where(mo) .. (lt ? String.Format(", the end's walk at its step %d", lt.st) : ""));
+		case 22:    // the end's walk, to THE END and the level left (WorldUnloaded); 3600 tics at most (3000 until the
+		            // night room was made 6400 long, 2026-12-13: its walk is 600 tics longer)
+			if (T() == 3600) Check("theEndReached", false, Where(mo) .. (lt ? String.Format(", the end's walk at its step %d", lt.st) : ""));
 			break;
 		}
 	}

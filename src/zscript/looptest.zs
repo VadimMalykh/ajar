@@ -24,7 +24,7 @@
 //   5  pictures (tools/smoke_LOOP_5.cfg): the street toward the breach; the breach from the landing; the gallery over
 //      the hall at 0, 15 and 45 seconds of flood; the breach shut, from the gallery; the hall floor toward RED's far
 //      side; the old cell through RED; the time door in its frame; the capsule's view twice; held at the tic before the
-//      figure is removed; the night room from its west end; the last view through RED; THE END
+//      figure is removed; the night room from its west end and from its middle; the last view through RED; THE END
 //   6  the same view as MAP01's: frame 101 hung at tic 35 as MAP01's own walk does (ajar.zs BorrowedRoomsScript), then
 //      held, and the picture from that spot (tools/smoke_LOOP_6.cfg); MAP01's: MAP=MAP01 MODE=9 CFG=smoke_LOOP_6.cfg
 //   7  T1, the mouth onto brick, measured
@@ -710,7 +710,7 @@ class LoopTest : EventHandler
 				Check("throughTheMouthIntoTheCell", Facing(mo, 90, 0.5) && Near(mo.pos.x - tc.x, 128, 1) && mo.pos.y - tc.y > -1500 && mo.pos.y - tc.y < -1480, Where(mo));
 				Go();
 			}
-			else if (stT > 400) { Check("throughTheMouthIntoTheCell", false, Where(mo)); Go(); }
+			else if (stT > 200 + int(L.nlen / 5)) { Check("throughTheMouthIntoTheCell", false, Where(mo)); Go(); }     // (a walk: about 8 a tic)
 			break;
 		case 104:   // two steps on, and he stops
 			if (fwd && mo.pos.y - tc.y >= -1424) { Keys(); mo.vel = (0, 0, 0); }
@@ -1090,12 +1090,13 @@ class LoopTest : EventHandler
 		View(mo, t, 2170, (L.cx, L.gi - 17), 90, "from the glass's middle, the scene held");
 		if (t == 2195) { L.hold = false; PoseV(mo, (L.cx, L.gi - 17), 90); }
 		View(mo, t, 2250, (L.nx + 60, L.ny + 128), 0, "the night room from its west end, east at the mouth");
-		if (t == 2279) { red.Used(mo); F(101).Activate(mo); }
-		View(mo, t, 2280, L.T(128, -1340), 90, "the last view through RED");
-		if (t == 2310) { PoseV(mo, L.hallFO + (96, 320), 0); Keys(WALKKEY); }
+		View(mo, t, 2280, (L.nx + L.nlen / 2, L.ny + 128), 0, "the night room from its middle, east at the mouth");
+		if (t == 2309) { red.Used(mo); F(101).Activate(mo); }
+		View(mo, t, 2310, L.T(128, -1340), 90, "the last view through RED");
+		if (t == 2340) { PoseV(mo, L.hallFO + (96, 320), 0); Keys(WALKKEY); }
 		if (L.phase == AjarLoop.ENDED && fwd) { Keys(); Info(String.Format("THE END at tic %d: %s", t, Where(mo))); }
-		if (t == 2350) Info(String.Format("shot at tic 2350: 192 into the hall, THE END, phase %d, %s", L.phase, Where(mo)));
-		if (t == 2360) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
+		if (t == 2380) Info(String.Format("shot at tic 2380: 192 into the hall, THE END, phase %d, %s", L.phase, Where(mo)));
+		if (t == 2390) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
 	}
 
 	// === MODE=6: the same view as MAP01's ============================================================================
