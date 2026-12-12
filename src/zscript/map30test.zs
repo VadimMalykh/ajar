@@ -735,26 +735,80 @@ class Map30Test : EventHandler
 	}
 
 	// --- 11: views of the south ground, the plan and the board's names (the cfg's screenshot every 70 tics) ----------
-	// (x, y NOW's, angle, pitch, time); after view FREED_AT the three doors go home by script (AFTER all free)
-	static const double VX[] = { 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224,      2370, 2370, 2016, 2016, 1630, 1630,
-		1216, 1216, 2140, 2140, 2620, 2620, 2200, 2200, 1496, 1496, 1496,                 1496, 1496, 2224, 2370, 2016, 1630, 2140, 2620, 2200, 1496,
-		1496, 1496, 2224, 2224, 2370, 2016, 1630, 2140, 2620,                             2496, 2608, 2600, 2608, 2608 };
-	static const double VY[] = { -2980, -3780, -2980, -3780, -2980, -3780, -2980, -3780, -3344, -3344, -3344, -3344, -3440, -3440,
-		-3480, -3480, -3424, -3424, -3312, -3312, -1536, -1536, -1536, -1536, -1000,      -1650, -1950, -2980, -3344, -3344, -3440, -3424, -3312, -1536, -1536,
-		-1650, -1950, -2980, -3780, -3344, -3344, -3440, -3424, -3312,                    536, 560, 584, 560, 560 };
-	static const double VA[] = { 270, 90, 270, 90, 270, 90, 270, 90,                   180, 180, 200, 200, 185, 185,
-		270, 270, 0, 0, 340, 340, 180, 180, 90, 270, 90,                                   270, 90, 270, 180, 200, 185, 0, 340, 180, 90,
-		270, 90, 270, 90, 180, 200, 185, 0, 340,                                          340, 270, 0, 270, 270 };
-	static const double VP[] = { 0, 0, 0, 0, 0, 0, 0, 0,                               -10, -10, 0, 0, 0, 0,
-		0, 0, -10, -10, -6, -6, 0, 0, 0, 0, 0,                                             0, 0, 0, -10, 0, 0, -10, -6, 0, 0,
-		0, 0, 0, 0, -10, 0, 0, -10, -6,                                                   0, 0, 0, 0, 0 };
-	static const int VT[] = { 0, 0, 1, 1, 2, 2, 3, 3,                                  0, 1, 0, 1, 0, 1,
-		1, 0, 1, 0, 2, 0, 1, 0, 0, 0, 0,                                                   3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-		3, 3, 3, 3, 3, 3, 3, 3, 3,                                                         3, 3, 3, 0, 1 };
-	const FREED_AT = 35;
+	// shot n is view n (x, y NOW's, angle, pitch, time GTIMES[VT]); from view FREED_AT on the three doors are home by script
+	//   0 NOW: south half to the viaduct
+	//   1 NOW: north from the viaduct
+	//   2 NOW: the picture house's front from across the street
+	//   3 NOW: the foyer
+	//   4 NOW: the auditorium toward the screen, b in view
+	//   5 NOW: frame b close
+	//   6 NOW: the market's front
+	//   7 NOW: the hall toward the east wall, c and the clock
+	//   8 NOW: frame c close
+	//   9 NOW: the arcade from its street mouth
+	//  10 NOW: the lane north at the arcade's west end
+	//  11 NOW: the lane south at the arcade's west end
+	//  12 NOW: the dock's gate shut
+	//  13 THEN: south half to the viaduct
+	//  14 THEN: north from the viaduct
+	//  15 THEN: the picture house's front from across the street
+	//  16 THEN: the foyer
+	//  17 THEN: the auditorium toward the screen, b in view
+	//  18 THEN: frame b close
+	//  19 THEN: the market's front
+	//  20 THEN: the hall toward the east wall, c and the clock
+	//  21 THEN: frame c close
+	//  22 THEN: the arcade from its street mouth
+	//  23 THEN: the lane north at the arcade's west end
+	//  24 THEN: the lane south at the arcade's west end
+	//  25 THEN: the dock's gate shut
+	//  26 BEFORE: south half to the viaduct
+	//  27 BEFORE: north from the viaduct
+	//  28 BEFORE: the picture house's front from across the street
+	//  29 BEFORE: the foyer
+	//  30 BEFORE: the auditorium toward the screen, b in view
+	//  31 BEFORE: frame b close
+	//  32 BEFORE: the market's front
+	//  33 BEFORE: the hall toward the east wall, c and the clock
+	//  34 BEFORE: frame c close
+	//  35 BEFORE: the arcade from its street mouth
+	//  36 BEFORE: the lane north at the arcade's west end
+	//  37 BEFORE: the lane south at the arcade's west end
+	//  38 BEFORE: the dock's gate shut
+	//  39 AFTER taken: south half to the viaduct
+	//  40 AFTER taken: north from the viaduct
+	//  41 AFTER taken: the picture house's front from across the street
+	//  42 AFTER taken: the foyer
+	//  43 AFTER taken: the auditorium toward the screen, b in view
+	//  44 AFTER taken: frame b close
+	//  45 AFTER taken: the market's front
+	//  46 AFTER taken: the hall toward the east wall, c and the clock
+	//  47 AFTER taken: frame c close
+	//  48 AFTER taken: the wall across the lane from the north
+	//  49 AFTER taken: the wall across the lane from the south
+	//  50 AFTER taken: the arcade from its street mouth
+	//  51 AFTER freed: south half to the viaduct
+	//  52 AFTER freed: the picture house's front from across the street
+	//  53 AFTER freed: the auditorium toward the screen, b in view
+	//  54 AFTER freed: frame b close
+	//  55 AFTER freed: the hall toward the east wall, c and the clock
+	//  56 AFTER freed: frame c close
+	//  57 AFTER freed: the lane across the strip, south
+	//  58 AFTER: the plan from the start
+	//  59 AFTER: the plan close
+	//  60 NOW: the plan close
+	//  61 THEN: the plan close
+	//  62 NOW: the route board and its names
+	//  63 THEN: the route board and its names
+	static const double VX[] = { 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 1496, 1496, 2110, 2224, 2370, 1620, 1216, 2600, 3130, 1496, 2496, 2608, 2608, 2608, 2600, 2600 };
+	static const double VY[] = { -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1536, -1536, -1536, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1536, -1536, -1536, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1536, -1536, -1536, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1640, -1960, -1536, -2980, -3344, -3280, -3470, -3312, -3424, -1640, 536, 590, 590, 590, 600, 600 };
+	static const double VA[] = { 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 270, 90, 180, 270, 180, 205, 270, 350, 0, 270, 330, 270, 270, 270, 0, 0 };
+	static const double VP[] = { 0, 0, -4, 0, 4, 0, -4, -6, 0, 0, 0, 0, 0, 0, 0, -4, 0, 4, 0, -4, -6, 0, 0, 0, 0, 0, 0, 0, -4, 0, 4, 0, -4, -6, 0, 0, 0, 0, 0, 0, 0, -4, 0, 4, 0, -4, -6, 0, 0, 0, 0, 0, -4, 4, 0, -6, 0, 0, 0, 0, 0, 0, -14, -14 };
+	static const int VT[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 0, 1 };
+	const FREED_AT = 51;
 	void GroundViews(Actor mo)
 	{
-		if (T() % 70 != 0) return;
+		if (T() % 70 != 35) return;         // (posed half way between two shots)
 		int v = T() / 70;
 		if (v >= VX.Size()) { Info(String.Format("views: %s", Gates())); Done(); return; }
 		if (v == FREED_AT)
