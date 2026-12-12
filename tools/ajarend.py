@@ -257,7 +257,7 @@ def ruin(m, dx, dy, first):
                  each leaves the terrace 88 wide or more beside it.
       the gallery's east end broken away along GALLERY_EDGE (a ledge of 54 and more left along the north wall);
                  its pieces lie below against the north-east corner, a heap of three tiers, +16, +40, +64 (its top 48
-                 wide and more, lit 152): from its top to the gallery is 96.
+                 wide and more, lit 152, its sides SP_ROCK1 like the mound's): from its top to the gallery is 96.
       rubble     three low pieces of fallen plaster on the hall's floor (+8 to +14) against the walls, none in a way
                  from the gallery's edge to RED or out of GREEN.
     Every id, frame, recess and thing of MAP01's place stays; true_map01 and MAP01 are not touched (borrowed() is
@@ -338,9 +338,9 @@ def ruin(m, dx, dy, first):
     k2 = [(692, 708), (710, 670), (744, 656), (768, 664)]
     k1 = [(714, 748), (718, 700), (744, 684), (768, 680)]            # its top: 48 wide at least (mapcheck SLOT)
     S([(416, 352), (416, 640)] + Q[:3] + k3 + [(768, 640), (768, 352)], light=LIGHT["east"], **doom)
-    S([Q[2]] + k3 + k2[::-1] + [Q[3]], floor=16, light=LIGHT["heap"], ftex=RUBBLE, side=RUBBLE_SIDE, **doom)
-    S([Q[3]] + k2 + k1[::-1] + [Q[4]], floor=40, light=LIGHT["heap"], ftex=RUBBLE, side=RUBBLE_SIDE, **doom)
-    S([Q[4]] + k1 + [Q[5]], floor=64, light=LIGHT["heap"], ftex=RUBBLE, side=RUBBLE_SIDE, **doom)
+    S([Q[2]] + k3 + k2[::-1] + [Q[3]], floor=16, light=LIGHT["heap"], ftex=RUBBLE, side=ROCK_SIDE, **doom)
+    S([Q[3]] + k2 + k1[::-1] + [Q[4]], floor=40, light=LIGHT["heap"], ftex=RUBBLE, side=ROCK_SIDE, **doom)
+    S([Q[4]] + k1 + [Q[5]], floor=64, light=LIGHT["heap"], ftex=RUBBLE, side=ROCK_SIDE, **doom)
     # --- the gallery -------------------------------------------------------------------------------------------------
     gal = dict(floor=160, light=LIGHT["gallery"], wall=OLD_S, side=OLD_F)
     S([(0, 640), (0, 704), (352, 704), (352, 640)], **gal)
