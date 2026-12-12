@@ -1083,10 +1083,12 @@ version, not the map. Owed**, each struck by the task that builds it:
   shows it walled up); the three rooms are new back rooms behind the east fronts, not places of part 1 (the third is
   south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
   bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
-- **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**, being built the same day: the square
-  shut to the street's fronts and the lane behind the bus (task `map30-square`); the old hall AFTER a ruin of Doom's
-  with a way out of its pit (task `map30-oldhall`; it takes "the old hall thinning from Doom's look to MAP01's" of
-  the looks above with it). Struck by those tasks' merges.
+- **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
+  (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). Still owed of it: **the strip behind
+  the bus, his note 2, is not mended** (48 of pavement and the fence, as MAP29's square by day: the same picture as
+  his; the cause and the two ways out of it are in "MAP30: houses round the square", under "Note 2 stands", **his
+  choice asked 2026-12-12**); the old hall AFTER a ruin of Doom's with a way out of its pit (task `map30-oldhall`;
+  it takes "the old hall thinning from Doom's look to MAP01's" of the looks above with it; struck by its merge).
 - **The second version: the town whole, the doors apart** (Vadim, 2026-12-12: "it rather look like too narrow and
   small all going around one puzzle"; his choice: MAP29's whole town). "MAP30: the second version, the town whole",
   at the end: stage 1 the ground at four times with frames b and c in the picture house and the market, stage 2 the
@@ -60145,3 +60147,20 @@ differ; the classic package is identical.
 **What is weak.** The arcade's cut beside the bus's south-east corner (above). The lane is only seen over a fence 144
 high from a strip 48 deep, so little of its dress is seen from where he can stand; the benches and the gate show from
 the pockets at a slant. Over the fence the lane's sky is at 144: nothing tall stands behind it.
+
+**Note 2 stands** (Claude on Fable, at the look before the merge, 2026-12-12). The picture from his spot (the west
+pocket along the strip behind the bus) is the one he sent: the bus, 48 of pavement, the fence. It is what MAP29's
+square has by day, and it is what he called wrong in MAP29's NOW square ("why this side is different now? Can we make
+it same as in all other maps?") and here ("again this part of wrong, same as it was in map29"). So two words of his
+meet: houses round the square (as MAP29), and the lane behind the bus (as the other maps). **They cannot both be had
+with the bus as it is built.** The bus is a block with no top: the engine ends its walls by a low sky along them,
+and that sky is drawn over anything taller behind it. Seen from a walked lane, every house on the square's far sides
+stands behind that sky; the worker's sums give 0 of lane that can be walked without a house cut (the east house over
+the shelter is 40 from the bus). **The bus as a true block was thought through and does not work either**: its
+doorways need a ceiling at 96 under the open sky, and any ceiling under an open sky is drawn with a wall over it up to
+the sky (a tower over each door), a sky ceiling there cuts the houses in three columns as seen from the lane, a 3D
+floor gives the door's head but leaves the doorway's far line (the way through to the other time) open to the sky's
+height. **The two ways that do work**, his to choose: (a) as built, MAP29's by day, the lane not walked; (b) houses
+along the square's street side only (south, where the town is: they stand 790 from the bus and are hidden behind its
+sky from a lane up to about 200 deep), the east and west sides low walls with sky as in the other maps, the shelter
+free-standing as it was, and the lane walked as MAP22's. Not built: (b), and nothing of it without his word.
