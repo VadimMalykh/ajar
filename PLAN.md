@@ -283,11 +283,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   MAP14, a side room sealed for doors, as MAP27's fitters' shop if id's store or a part of it fits MAP14's plan (the
   design's first check; if it does, it also pays MAP27's item "the store appears in one of the earlier maps"). To
   come first: the Flip's rule on an ordinary 64 door in the flip lab, then the room's design to him (three door
-  actions or five is still open). **In hand (2026-12-11):** the rule on an ordinary door is being built as a lab of
-  its own, map FLIP (task `flip-64-lab`), which is also the trial of the room's puzzle; **the room's design is
-  written, for him to read** ("The Flip in MAP14: the room in the fitters' store", at the end): id's store whole,
-  the Flip and its frame in the middle aisle, two of id's closets behind glass as its sides (a lever, then key 3
-  in a cage), key 3 a second lock on the safe room; in the classic package only. Nothing of the room is built.
+  actions or five is still open). ~~The rule on an ordinary door, as a lab~~ **built 2026-12-12**: map FLIP ("The
+  Flip as an ordinary door: the lab FLIP (built 2026-12-11)", at the end; merged with task `proofs-own-process`):
+  a 64 leaf with two far sides, the rule in the solver, and a small puzzle that is the trial of the room's (6 door
+  actions, nothing stuck, no solution without the Flip). Headless only; for him to play: `MAP=FLIP ./run.sh`.
+  **The room's design is written, for him to read** ("The Flip in MAP14: the room in the fitters' store", at the
+  end): id's store whole, the Flip and its frame in the middle aisle, two of id's closets behind glass as its sides
+  (a lever, then key 3 in a cage), key 3 a second lock on the safe room; in the classic package only. **Owed:
+  the room itself. Nothing of it is built; it waits for his word on the design** (the lab is there to judge it by).
 
 ### All maps from 17 on
 
@@ -554,9 +557,12 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
     - ~~MAP24~~ **built**: frame 106 plain brass, any door hangs in it, only BLUE makes the way out; BLUE's far
       side NOW behind a pane. 13 door actions, nothing stuck, nothing lost, as the survey's C. Headless only.
       For his play: the pane, and that the cistern's water now drains behind the glass, out of sight.
-    - **MAP15: made, tested (11 door actions, the secret way 8, nothing stuck) and reverted on record** (commit
-      76f5d10; `git revert 76f5d10` brings it back): its proof is 1,869,976 states and the build is killed at it
-      at 3 GB, as MAP21's. **Owed with MAP21**: once proofs run in a process of their own.
+    - ~~MAP15~~ **built 2026-12-12** (task `proofs-own-process`; "Proofs in a process of their own; MAP15's and
+      MAP21's open frames (built 2026-12-11)", at the end): the plain brass frame takes any door, only VIOLET
+      makes the way out; VIOLET's far side behind a pane in the night room's west mouth. 11 door actions,
+      1,869,976 states, nothing stuck, nothing lost; the secret frame stays PINK's. (It was made on 2026-12-11
+      and reverted, commit 76f5d10, while the build was killed at its proof at 3 GB.) Headless only. For his
+      play: the pane.
     - **MAP13: cannot take the pane; not built; his to say.** Its night room is opened by a shot at a target
       through VIOLET, and glass stops shots everywhere in the game: with the pane the level has no solution. The
       survey's "clean" for MAP13 was wrong: the solver's sight through a door does not ask where its far side is.
@@ -567,8 +573,11 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
       any puzzle goes that way; for his play.
   - **MAP08, MAP11, MAP22 and MAP15's secret frame (PINK's): they stay one-door frames**, inlaid as they are. An
     open frame breaks each level's puzzle with or without a pane; no longer owed.
-  - **MAP21: to build** once its proof runs in a process of its own (a change to the build; the map's change is
-    made and reverted on record, commit 8d3dae6).
+  - ~~MAP21: to build once its proof runs in a process of its own~~ **built 2026-12-12** (the same task and
+    section): plain brass, any door hangs in it, only GREEN makes the way out; no pane (the open frame changes
+    nothing in its puzzle). 16 door actions, 3,230,497 states, nothing stuck, nothing lost, the same steps as
+    before. The build's change: a proof that is not kept runs in a process of its own before the maps are made
+    (`tools/prove.py`), MAP21's under CPython; a full build fits 3 GB again, also after a change to the solver.
   - **MAP18 and MAP25: left as they are** (their proofs could not be asked); not owed unless he asks.
   Wanted: the frame takes any door as any frame does; only the door that
   opens onto the room makes the way out; which one that is, the player works out. Claude's notes for whoever takes
@@ -59217,3 +59226,226 @@ On the packed package:
   audience before the screen, the ports from the seats, the cold store, the fire point and the first-aid post.
 
 Not played by hand by anybody.
+## The Flip as an ordinary door: the lab FLIP (built 2026-12-11)
+
+Designed by the session (Claude on Fable), built by a worker on Opus in branch `flip-64-lab`: the flip lab's rule
+("The flip lab (built 2026-12-06)") on an ordinary 64 wide door of Ajar's, in a lab of its own, as the trial of the
+room MAP14 is to have ("The Flip in MAP14: the room in the fitters' store"). Map FLIP ("Ajar: the Flip lab"),
+`MAP=FLIP ./run.sh`, `MAP=FLIP MODE=1..5 tools/smoke.sh <dir>`. Run headless only (docker, software GL): **not played
+by hand**, the look on the real machine (GLES) not checked.
+
+**The door.** An `AjarDoor` of kind **20** (args[1], `ajarmap.FLIP`; `AjarFlip.FLIP`), 64 wide, placed by
+`ajarmap.flip(m, YELLOW, PINK, x, y, angle=)`, its solver key `ajarmap.FLIP_KEY` (20, "the FLIP door"). Its two far
+sides are far sides of colours with no door of their own on the map (here YELLOW 204 and PINK 206). In the map
+args[0] is the first side's line and args[3] the second's; at load (`AjarFlip.LoadAll`, from
+`AjarHandler.WorldLoaded`, after the Trio's) they go into the door's own fields `flipA`, `flipB`, args[3] becomes
+0, `flipNext` 1, and the second side is walled with the Flip shut in its colour (the first is walled by WorldLoaded
+as any door's own far side).
+- **F1, the rule:** it has a next side, the first at the level's start. Every hang, plain or a swap in, opens it onto
+  the next side (args[0] that side's line, `AjarFlip.Hang`, beside `AjarHinge.FlipHang` before AjarHandler.Hang asks
+  where the door opens) and the other becomes next. Taken down, nothing changes; while it hangs, nothing changes. The
+  state is per door, in saved fields (`flipA`, `flipB`, `flipNext`, `flipSide`, `flipHangs`): a map may one day have
+  two.
+- **Its words:** taken, "The FLIP door. Hung, it opens onto YELLOW or PINK:\neach time it is hung again, onto the
+  other."; hung, "The FLIP door opens onto YELLOW.\nHung again, it will open onto PINK."; swapped in, "You swap the
+  RED door for the FLIP one.\nIt opens onto PINK; hung again, onto YELLOW."; the rest the game's own ("You unhinge
+  the FLIP door.", "You swap the FLIP door for the RED one.").
+- **Its look** (tools/gfx_hinge.py, `make_flip` with the set `FLIP64`): leaning and in the hand AJFF (YELLOW next)
+  and AJFL (PINK next), the leaf halved, YELLOW on the hinge side, PINK on the knob side, the brass pointer on the
+  half that comes next; hung AJFY (onto YELLOW) and AJFZ (onto PINK), the leaf in that colour with a tab of the other
+  and the Flip's glyph; patches AJFP9, AJFP10; the shut faces AJFS5 (YELLOW) and AJFS6 (PINK), 64 by 96 unscaled.
+  New in the drawing, by a switch only this set turns on (`edge=True`): a dark edge round the pointer and the glyph,
+  which on YELLOW were lost (white and brass on a light paint). The lab's and MAP27's pictures are byte for byte as
+  before (make_flip's output on main's gfx_hinge.py and this one: the same SHA-1). Glows as a colour door, in the
+  colour it opens onto (leaning: the next).
+- **The side it does not open onto**, and both while it hangs nowhere, is a wall showing the Flip shut in that
+  side's colour (`AjarFlip.Back`, by the side args[0] names).
+- **No way out:** it has no single home; hung in the night room's brass frame it is a door like any other there
+  (MODE 1: hung in 190, onto YELLOW, walked through to A, no way out; RED then makes it).
+- **Out of the Stray pool** (`AjarHandler.StrayPool` skips it).
+- **Refused, in its own voice** ("The FLIP door does not hang on this map."): a map with times (`AjarThen.Find()`), a
+  map with a live thief. The nailer is out of the game since 2026-11-28 (no class): nothing to refuse in the game; the
+  solver refuses it.
+- **Monsters** treat it as any hung door: its frame's line is linked onto the side it opens onto both ways, and
+  AjarSight/AjarSense read args[0] as for any door (MODE 4: the imp comes through it). No change to enemies.zs. A
+  thief is not built for (the map with a thief refuses the Flip).
+- **Not built for, by the brief:** a lodger comes out of empty frames and never takes or hangs a door, so it leaves
+  the Flip's state alone; a hung Flip shuts its frame to it as any door does. A lift: the rule counts hangs only, and
+  a frame or a far side in the car rides with it as any; the solver does not model a Flip with a lift (refused), so no
+  map puts one with a lift until it does.
+- **Code:** src/zscript/flip.zs (`AjarFlip`; `AjarFlipLook`, only to load the sprites; the fields on AjarDoor), with
+  one-line hooks in src/zscript/ajar.zs: AjarDoor.BackTex, Label, Show; AjarHandler.StrayPool, Hang, SayHung, UseFrame
+  (Refuses), TakeLeaning (First), WorldLoaded (LoadAll); the test dispatcher and the autotest's clearing of monsters
+  stand down for FLIP; the status bar's door in hand (`AjarFlip.Hand`). Shared with hinge.zs: the drawing and the
+  words; nothing of its code or state (the wide Flip, its global `flipNext`, is untouched).
+
+**The solver** (tools/solve.py, the docstring's "The Flip as an ordinary door"): a door `dict(flip=(region_a,
+region_b), lean=region)`. The state carries each Flip's next side (0 the first, 1 the second) as an eleventh element,
+**only on a level with a Flip**: every other level's states are the same ten-tuples as before (and the hand-made
+ten-tuples of fitter_solve_check.py, blank_solve_check.py, hatch_solve_check.py still serve). Each hang or swap in of
+a Flip opens it onto the next side and turns it; through it from its frame to that side's region; no home, no way out.
+Refused (ValueError): times, `old`, a lift, a thief, a nailer, the Stray pool; a Flip that is clocked, a Pair's leaf, a
+Trio's, a blank or a hatch door, or has a home; a Flip with no `lean`, or `flip` not two regions. MAP10's proof under
+the changed solver: the same 9 door actions and 616,939 states, 0 stuck (PyPy, alone: 111 s and 696 MB, main's
+solver 146 s and 803 MB).
+
+**The lab** (tools/map_flip.py; plain stock walls, STONE2):
+- **The hall** (x 0..896, y 0..512): the start, the Flip leaning west of frame 101 (north wall), frame 102 (east
+  wall), RED leaning on the south wall, a shotgun and shells. Two windows in the north wall (64 deep, sill 16, top 128,
+  a pane of glass at the far end: sight passes, nothing else) onto rooms A and B. In the south wall a door locked with
+  key 3 (`ajarmap.roomdoor`), a corridor, the night room (`ajarmap.way_home` for RED).
+- **Room A** (YELLOW's side, far side 204): no way in on foot; a lever (line 681, Door_Open on tag 68, not repeatable:
+  it stays thrown) opens the cage in B for good; one imp, all skills, asleep, facing away from the glass.
+- **Room B** (PINK's side, far side 206): no way in on foot; in its north-east corner a cage, key 3 behind brass bars
+  (AJGRIL) seen from the hall's window, its gate a steel door with no handle (`ajarmap.steel`, tag 68), as the fitters'
+  vault in map_fitter.py.
+- The sill was 32 first: it hid key 3 on the cage's floor from the hall's eye (MODE 5's view 6); 16 shows it.
+
+**The proof** (`PUZZLE`, `complete=True`; regions hall, a, b, cage, night; the lever the key letter L in "a"; the cage
+a walk from b needing L; key 3 in the cage; the locked door a walk needing "3"): **FLIP: solvable in 6 door actions,
+206 states, 0 stuck**, nothing can be lost for good; without the Flip no solution (6 states). The answer: the Flip in
+101, onto YELLOW; through to A, the lever; back, the Flip taken down and hung again, onto PINK; through to B, into the
+cage, key 3; back; RED through the locked door into the night room and into the brass frame. Whoever hangs it twice
+before the lever finds the cage shut and goes round once more (MODE 2).
+
+**The tests** (src/zscript/fliptest.zs, `FlipTest`; tools/smoke_FLIP_1..5.cfg), real USE presses and real walks
+where the player could make them:
+- MODE 1, the rule: leaning at the start, next YELLOW, both sides walls, out of the Stray pool; taken (its line, the
+  hand AJFFA0); hung in 101 onto YELLOW, through and back; taken down (nothing changes but the pointer: AJFLA0); hung
+  in 102 onto PINK (the count, not the frame); through and back three times and 100 tics: nothing changes; RED
+  swapped for it, and it for RED twice (each swap in turns it, each swap out nothing); in the brass frame no way out;
+  RED there the way out; refused while a thief lives (spawned and frozen by the test in the night room), and hung once
+  the thief is gone.
+- MODE 2, the level by the player's moves: the locked door shut without key 3; the Flip hung twice before the lever,
+  B reached, the cage shut, a USE at its gate and a walk against the bars do nothing; back, the solver's answer, the
+  lever (the gate 124 up and staying up 200 tics on, the lever AJLEVRN), key 3, the locked door open, RED in the brass
+  frame, `levelExited`.
+- MODE 3, save and load (as the flip lab's MODE 12, the same cvars): hung twice, saved, turned once more, loaded:
+  the saved state (side PINK, next YELLOW, 101 onto 206, 204 walled AJFS5, the sprite AJFZ); hung again it turns on.
+- MODE 4, the imp: not woken by his standing behind it; woken by a shot; with the Flip down, and with it onto B (525
+  tics each, he before A's window), it stays in A and the pane stops its fireballs (none past it, he not hurt; that it
+  fired at all is checked over the two stretches together: it fires through the glass by chance, and one stretch of
+  350 tics alone saw none once in three runs); with the Flip onto A, he before 101 and out of its straight sight, it
+  comes through the Flip into the hall (130 to 161 tics on).
+- MODE 5, views (16 and the automap): the hall; the Flip leaning, next YELLOW and next PINK; in the hand; hung onto
+  YELLOW and onto PINK; A and B through their panes (the shut faces AJFS5, AJFS6); the cage from the window (key 3
+  behind the bars), shut and open; the lever thrown; the night room; the locked door; the bars from inside B.
+
+**The checks** (2026-12-11, the worker; a full build into the scratch folder, `BUILD_MEM=5g`: at the default 3 GB it
+was killed at MAP10's proof, as the Trio's solver change was, since a change of solve.py proves every level again in
+the build's own process; MAP10's proof alone is no heavier under the changed solver, above):
+- **Proofs:** all 28 kept proofs' lines the same as main's (build/proofs.json against main's of 17:51), and FLIP's
+  new: "FLIP: solvable in 6 door actions, 206 states, 0 stuck", nothing can be lost for good.
+- **FLIP**, on the full package: MODE 1 37 checks, MODE 2 25 (24 and `levelExited`), MODE 3 3, MODE 5 22 (16 views
+  and the automap), none failed. MODE 4 failed once on the full package (`paneStopsFireballsFlipDown`: no fireball in
+  its 350 tics, he 280 from the glass); mended in the test (he before the window, 525 tics a stretch, the count over
+  the two, above) and run three times with fliptest.zs swapped into that package: 11 checks each, none failed (9, 10
+  and 13 fireballs, none past the pane; the imp in the hall 136, 161, 136 tics after the Flip turned onto A).
+- **Against main's package** (of 17:51; main has since moved in PLAN.md only), the same counts on both, none failed:
+  HINGE MODE 10 59, MODE 11 views (no checks), MODE 12 2; MAP27 MODE 1 86, 2 44, 3 52, 4 68, 5 15, 6 72, 7 101, 8 12;
+  TRIO MODE 1 under rule A (`EXTRA="+set ajar_trio_rule 0"`) 19; HATCH MODE 1 20; MAP01 MODE 1 10. No script error or
+  VM abort in any log.
+- **tools/pkgdiff.py**, main's package against the full one: 6141 entries identical, 4 differ, all by additions only
+  (`mapinfo.txt`: map FLIP; `textures.txt`: AJFS5, AJFS6; `zscript.zs`: two includes; `zscript/ajar.zs`: the hooks),
+  9 new (`maps/FLIP.wad`, `patches/AJFP9.png`, `AJFP10.png`, `sprites/AJFFA0.png`, `AJFLA0.png`, `AJFYA0.png`,
+  `AJFZA0.png`, `zscript/flip.zs`, `fliptest.zs`); no other map and no other picture changed. The classic package:
+  14 of 14 identical.
+- **Not tested:** a map with times and the Flip (no such map: the refusal is `AjarThen.Find()`, read, not run); a real
+  thief at work with a Flip about (the test's thief is frozen); two Flips on one map; play by hand, and the look under
+  GLES.
+- **Seen in the views and left as it is:** the cage's gate (`ajarmap.steel`, as the fitters' vault) shows its wall
+  texture again over the door's top, under a 128 ceiling: the steel door's own look wherever it stands so.
+
+## Proofs in a process of their own; MAP15's and MAP21's open frames (built 2026-12-11)
+
+**Why.** `tools/build.py` proved every level whose proof was not kept in `build/proofs.json` in its own process,
+after it had made every map. By then that process held about 1.9 GB, and PyPy gives no heap back. So a big proof
+came on top of the maps and the container's 3 GB was not enough. That happened with MAP15's open brass frame
+(1,869,976 states), with MAP21's (3,230,497 states), and with any change to `tools/solve.py`, which proves every
+level again (the Flip's change was killed at MAP10's proof). MAP15's and MAP21's open frames had been reverted for
+that reason (76f5d10 and 204344b).
+
+**What the build does now.**
+- The proof itself (`proof(name, puzzle)`) is in a new file, `tools/prove.py`, which imports only the solver. Run as
+  a script, it reads a pickled list of (name, key, puzzle), proves the one at the index it is given and writes its
+  lines as JSON. A level that fails prints what the build always printed and exits non-zero. A puzzle that is not
+  plain data (a function in it) is refused when it is loaded, so that a map module is never imported there.
+- The proof loop in `build.py` no longer proves. It gathers the puzzles whose proof is not kept. If there are any,
+  it writes them to `build/proofs-todo.pickle` and starts `build.py` again in its own place (`os.execve`, with
+  `AJAR_PROOFS_PASS=1`). The process and the 1.9 GB it held are gone.
+- At the top of `build.py`, beside MAP26's and MAP27's models and before any map is made, the second run finds the
+  pickle, deletes it at once, and proves each puzzle in a child process of its own, one at a time. Each proof is
+  written to `proofs.json` as soon as it is done, so a later failure keeps the earlier ones. Each prints its time and
+  its peak memory (`(MAP15: proved in 327 s, 2682 MB at most)`). A child killed for memory stops the build with a
+  message that names `CPYTHON_PROOFS` and `BUILD_MEM`.
+- Then the maps are made again, and every proof is printed from `proofs.json`. If one is still not kept, its key
+  differs between two runs, and the build stops rather than start a third time.
+- A build that has every proof kept does not start again and proves nothing. A build with a proof to make makes
+  the maps twice: the first run took 4 to 6 minutes to the restart, on a machine busy with other sessions' builds.
+- `AJAR_QUICK=1`: no solver and no restart, as before.
+
+**CPYTHON_PROOFS = {"MAP21"}.** These levels' proofs run under CPython (`/usr/bin/python3`) instead of PyPy.
+- MAP21's proof with the frame still GREEN's alone (2,377,061 states) was killed under PyPy at 3 GB even in a
+  process of its own, at 3,046 MB. With the frame open it was killed again, alone in a 3 GB container, after 376 s.
+- Under CPython, MAP21 took 1,475 s and 1,509 MB with the closed frame, and 1,284 s and 2,193 MB with the open one.
+- The lines are the same under both interpreters (checked on five small levels). The key is made in the build's
+  process, under PyPy, so it does not depend on the interpreter.
+- MAP15's open-frame proof runs under PyPy: 327 s and 2,682 MB. That is close to 3 GB. If it grows, or the build
+  reports it killed, add MAP15 to the set.
+
+**The figures** (`./build.sh` at the default 3 GB, into the scratch folder; the machine had a load of 30 to 48):
+- The first full build after the Flip's change proved all 30 puzzles again: 81 minutes in all, 52 of them proofs.
+  The largest PyPy children were MAP15 (1,801 MB, closed frame), MAP22 (1,636 MB), MAP13 (1,611 MB) and MAP09
+  (1,314 MB). The container was never seen above 1.8 GB.
+- Every level's lines were the same as main's `proofs.json`, the counts of states included. "MAP12 bay" was the same
+  as main's too. FLIP is new: 6 door actions, 206 states, 0 stuck, nothing lost.
+- The build right after it did not start again and proved nothing. It printed all 30 proofs from `proofs.json`.
+- A made-up puzzle with an unreachable goal, fed to `tools/prove.py` by hand: "MADEUP: no solution", exit 1, nothing
+  written. A puzzle with a function in it: refused, "not plain data in a puzzle: posixpath.join", exit 1.
+- `tools/solvecheck.py` still runs (it never used the build's proof).
+- MAP15 with the open frame: 11 door actions, 1,869,976 states, 0 stuck, nothing lost. Its steps are the same as
+  before. The build's lines have no secret way out line for MAP15 (they never had); its 8 door actions are the
+  survey's figure, and MODE 3 walks it.
+- MAP21 with the open frame: 16 door actions, 3,230,497 states, 0 stuck, nothing lost. Every step is the same as
+  main's.
+- The build with both open frames took 49 minutes, with the container at 2.6 GB at most. The last build, from the
+  committed code with every proof kept, took 9 minutes and proved nothing.
+
+**MAP21's test.** The reapplied 8d3dae6 swapped BLUE in for GREEN and back by pressing USE where GREEN had been hung.
+With the way out made, that press reaches no line of the frame and nothing happens, so `brassFrameTakesBlueNoWayOut`
+failed. Both swaps are now done by script (`F(190).Activate`), as MAP12's test does them.
+
+**Tests** (checks passed and failed; all on packages of this branch, with no script error in any log):
+- MAP15: MODE 1 38, 0, level exited; MODE 3 13, 0, out by the secret way out; MODE 4 18, 0 (the pane); MODE 2, 9
+  views.
+- MAP21: MODE 1 100, 0, level exited (main 97: the 3 new are the swap's); MODE 2 14, 0; MODE 4 22, 0; MODE 9 50, 0;
+  MODE 40 10, 0; the views as main's: MODE 3 132 pictures, 5 78, 7 72, 8 18, 41 14, 42 37 (main's 37 too).
+- MODE 1's two key 1 ambush checks (`key1Ambush`, `key1CyberdemonCameInAtTheStreetDoors`) failed once, in a run on
+  a heavily loaded machine. They passed in the runs after it and on main's package.
+- FLIP: MODE 1 37, 0; MODE 2 24, 0, level exited; MODE 3 3, 0; MODE 4 11, 0 (once); MODE 5 22, 0 (views).
+- LOOP MODE 1 44, 0, level exited. MAP24 MODE 2 154, 0. TRIO MODE 2 49, 0.
+- MAP12 MODE 3 63, 0. One run failed `outByTheSqueeze`. The next run passed, and so did a run on main's package.
+- `tools/pkgdiff.py` against main's package: 6,154 entries the same, 8 differ, 9 new. The 8 are MAP15's and
+  MAP21's wads, `zscript/map15.zs`, `zscript/map21.zs`, and the Flip's `mapinfo.txt`, `textures.txt`, `zscript.zs`
+  and `zscript/ajar.zs`. The 9 new are the Flip's files. The classic package: 14 of 14 the same.
+
+**Not covered.** Nothing was played by hand. MAP15's secret way out was not proved by the build (MODE 3 walks it).
+A proof killed under CPython has no remedy but `BUILD_MEM`. A failed proof's child output is printed by the child
+itself, above the build's own line.
+
+**The last round (2026-12-12, Claude on Fable).** Main had moved (the wings alive, the labs ROUND and FLOOD with a
+change of their own to `tools/solve.py`, MAP22's gate, MAP29's third version): merged, the labs in main's order and
+FLIP last, both rules in the solver. So every level was proved again in the round's build, each in a process of its
+own: 31 proofs in 30 minutes on a quiet machine, the largest MAP21 (CPython, 816 s, 2,193 MB), MAP22 (PyPy, 126 s,
+1,688 MB), MAP13 (95 s, 1,631 MB). **MAP15's proof is under CPython too** (`CPYTHON_PROOFS`): under PyPy it had
+passed at 2,682 MB of the 3 GB; under CPython 368 s at 1,360 MB, the same lines. The kept lines against main's: 28
+equal, MAP15's and MAP21's differ in the count of states alone (the steps are the same), FLIP new.
+The package packed at c531ad0 against main's (a87a42b): 6,235 entries the same, 8 differ (MAP15's and MAP21's wads,
+`zscript/map15.zs`, `zscript/map21.zs`, `mapinfo.txt`, `textures.txt`, `zscript.zs`, `zscript/ajar.zs`), 9 new (the
+Flip's); the classic package 14 of 14 the same. On it, no check failed and no script error: MAP15 MODE 1 (level
+exited), 3 (out by the secret way), 4, 2 (9 views); MAP21 MODE 1 (level exited), 2, 4, 9; MAP24 MODE 2; FLIP MODE 1
+to 5; LOOP MODE 1; MAP12 MODE 3; TRIO MODE 2; ROUND MODE 1; FLOOD MODE 1; MAP29 MODE 1.
+A turn that comes while a build runs in the worktree breaks that build: the turn merges main into the files the
+build is reading (here the second pass, after the proofs, which were kept). Pack again once the merge is committed.
+For the other tasks in flight: after main is merged into a worktree, copy main's `build/proofs.json` over the
+worktree's before the next build, or that build proves every level again (the solver's text is in each proof's key).

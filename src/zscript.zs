@@ -153,3 +153,5 @@ version "4.10"
 #include "zscript/looptest.zs"
 #include "zscript/roundtest.zs"          // the four-times lab (map ROUND): its tests (the rules are then.zs AfterOpen, leak.zs RegionTime)
 #include "zscript/flood.zs"               // the flood's lab (map FLOOD): a flood of Doom's monsters from MAP01's vault through GREEN and RED (it includes floodtest.zs)
+#include "zscript/flip.zs"                // the 64 Flip's lab (map FLIP): the Flip's rule on an ordinary 64 door
+#include "zscript/fliptest.zs"

@@ -1534,3 +1534,18 @@ map ROUND "Ajar: the four-times lab"
 }
 
 map FLOOD "Ajar: the flood's lab" { next = "FLOOD" nointermission nojump nocrouch music = "" EventHandlers = "AjarFlood", "FloodTest" }    // the flood's lab (tools/map_flood.py; flood.zs, floodtest.zs): MAP01's cell, hall and vault, a flood through GREEN and RED. MAP=FLOOD ./run.sh; MAP=FLOOD MODE=1..9 tools/smoke.sh
+
+// The 64 Flip's lab (tools/map_flip.py; src/zscript/flip.zs the door, fliptest.zs the tests; PLAN.md, "The Flip as an
+// ordinary door: the lab FLIP (built 2026-12-11)"): the flip lab's rule on an ordinary 64 door with two far sides,
+// YELLOW and PINK, a room behind glass each; the lever in one opens the cage in the other.
+// MAP=FLIP ./run.sh; MAP=FLIP MODE=1..5 tools/smoke.sh.
+map FLIP "Ajar: the Flip lab"
+{
+	next = "FLIP"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "FlipTest"
+}
