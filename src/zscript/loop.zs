@@ -41,9 +41,11 @@
 //     begins. No old self of RED is made anywhere: no frame stands at 101's spot AFTER, nor at 111's or 112's NOW.
 //  6. Across RED's line into the hall he walks on; from the tic he crosses he cannot be killed (bBuddha while RED hangs
 //     in frame 101 and he is in the hall; cleared if he goes back into the cell, where nothing happens). 192 past RED's
-//     far side (straight out from the hall's west wall): everything held, THE END as MAP31's reel shows it, and two
-//     seconds on the level is left (End).
-// Nothing is said on screen but THE END.
+//     far side (straight out from the hall's west wall): everything held, THE END as MAP31's reel shows it, theme 45
+//     and the closing pictures and cards (End; finale.zs, AjarFinale), and when the music is over (or the sequence is
+//     skipped) the level is left: MAP30's next is EndTitle, the title (LOOP's is LOOP).
+// The music: the level's piece until he arrives in the capsule, then MAP01's own (CAPSULE_MUSIC, Arrive) to THE END.
+// Nothing is said on screen but THE END (and the closing sequence's names and cards).
 
 // The figure the capsule shows: the Doom guy as MAP01 begins (the player's own sprites and colours). Not solid, not
 // shot, never a monster's target.
@@ -118,7 +120,7 @@ class AjarLoop : EventHandler
 	const TURN = 15.0;              // its turn to the south, a tic
 	const WALK_GONE = 368;          // walked when it is gone: out of every eye's view at 336 (looptest.zs), and 32 on
 	const STEP_ON = 192;            // THE END this far into MAP01's hall, from its west wall (RED's far side)
-	const END_TICS = 70;            // THE END held this long, then the level is left
+	const CAPSULE_MUSIC = "AJM_ENA1";   // from the capsule on: MAP01's own piece, Paradox Engine, Borrowed Rooms (Vadim, 2026-12-12)
 
 	enum Phases { BEFORE, CAPSULE, NIGHT, HUNG, ENDED }
 
@@ -171,6 +173,10 @@ class AjarLoop : EventHandler
 	int weaponDownAt, weaponBackAt;
 	bool southShut;                 // CELL_SOUTH a wall to everything (he is clear of it)
 	int southShutAt;
+	string music;                   // what Arrive asked for ("": the level's own still; the tests: the runs have no sound)
+	int musicAt;
+	AjarFinale finale;              // the closing sequence after THE END (finale.zs)
+	bool finaleShort;               // (the tests) run it short
 
 	static AjarLoop Get() { return AjarLoop(EventHandler.Find("AjarLoop")); }
 
@@ -298,11 +304,17 @@ class AjarLoop : EventHandler
 			else if (InTrueCell(mo.pos.xy)) mo.bBuddha = false;
 			if (InHallF(mo.pos.xy) && mo.pos.x - hallFO.x >= STEP_ON) End(mo);
 		}
-		if (phase == ENDED && ++endT == END_TICS)
+		if (phase == ENDED && finale && endT >= 0)
 		{
-			level.SetFrozen(false);
-			mo.player.cheats &= ~CF_TOTALLYFROZEN;
-			level.ExitLevel(0, false);
+			endT++;
+			if (finale.Tick(mo.player))
+			{
+				// the music over or the sequence skipped: the level is left (MAP30: to the title; LOOP: LOOP again)
+				endT = -1;
+				level.SetFrozen(false);
+				mo.player.cheats &= ~CF_TOTALLYFROZEN;
+				level.ExitLevel(0, false);
+			}
 		}
 	}
 
@@ -497,6 +509,8 @@ class AjarLoop : EventHandler
 		phase = CAPSULE;
 		arrivedAt = level.maptime;
 		if (fl) fl.held = true;         // he has left the old hall for good: no more of the flood
+		// MAP01's own piece from here on, through the night room and the true cell (the level's own until now)
+		if (music != CAPSULE_MUSIC) { music = CAPSULE_MUSIC; musicAt = level.maptime; S_ChangeMusic(music); }
 		WeaponAway(mo);
 		mo.bBuddha = false;
 		// the time door shuts behind him: what is in the old cell stays there
@@ -727,10 +741,12 @@ class AjarLoop : EventHandler
 		mo.vel = (0, 0, 0);
 		level.SetFrozen(true);
 		caption = "THE END";
+		finale = AjarFinale.Start(finaleShort);     // theme 45, THE END, the pictures and the cards (finale.zs)
 	}
 
 	override void RenderOverlay(RenderEvent e)
 	{
+		if (finale) { finale.Draw(e, caption); return; }
 		if (caption == "") return;
 		Screen.DrawText(BigFont, Font.CR_GOLD, 320 - BigFont.StringWidth(caption) / 2, 360, caption, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 	}

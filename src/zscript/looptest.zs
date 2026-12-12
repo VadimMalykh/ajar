@@ -317,6 +317,7 @@ class LoopTest : EventHandler
 			let f = h.FindFrame(113);
 			green = f ? f.door : null;
 			mode = onMap30 ? 1 : CVar.GetCVar("ajar_autotest").GetInt();
+			L.finaleShort = mode != 17 && mode != 18;   // the closing sequence a tenth as long (modes 17 and 18: at full time)
 			if (onMap30) mo.player.cheats &= ~CF_NOTARGET;     // (map30test.zs's walk had it on)
 			Map01Awake(true);
 			Info(String.Format("start %s; %s; GREEN %s; MAP01's company %d", Where(mo), DoorS(red), DoorS(green), map01Count));
@@ -338,6 +339,7 @@ class LoopTest : EventHandler
 		else if (mode == 12) RuinWalk(mo);
 		else if (mode == 14) RuinViews(mo, t);
 		else if (mode == 15) SlowDoors(mo);
+		else if (mode >= 16 && mode <= 18) Finale(mo, t);
 		if (mode == 13) TrackFlood();
 		Drive(mo);
 	}
@@ -348,12 +350,15 @@ class LoopTest : EventHandler
 		if (!Testing() || !tic || (mo && mo.FindInventory("LoopTestDone"))) return;
 		if (mode == 1 || mode == 2)
 		{
-			Check("levelLeft", L.phase == AjarLoop.ENDED && e.NextMap ~== level.mapname && tic - endTic >= AjarLoop.END_TICS - 2 && tic - endTic <= AjarLoop.END_TICS + 3,
-				String.Format("%d tics after THE END, next %s", tic - endTic, e.NextMap));
+			// after the closing sequence (short): its length after THE END, then on to the title (MAP30) or LOOP again
+			int len = L.finale ? L.finale.Length() : -99;
+			Check("levelLeft", L.phase == AjarLoop.ENDED && NextOk(e.NextMap) && tic - endTic >= len - 2 && tic - endTic <= len + 3,
+				String.Format("%d tics after THE END (the sequence %d), next %s", tic - endTic, len, e.NextMap));
 			Check("noOldSelfOfRed", oldRedSeen == 0, String.Format("tics with an old RED: %d", oldRedSeen));
 			Check("nothingRefused", refusals == 0, String.Format("%d refusals in %d said: %s", refusals, saidCount, saidLog));
 			Done(mode == 1 ? "walk" : "killedInCell");
 		}
+		else if (mode >= 16 && mode <= 18) FinaleLeft(e);
 		else if (summary == "") Check("levelEndedEarly", false, String.Format("at tic %d", tic));
 		CVar.FindCVar("ajar_autotest").SetInt(0);
 		if (mo) mo.GiveInventory("LoopTestDone", 1);
@@ -770,6 +775,8 @@ class LoopTest : EventHandler
 					String.Format("%s, %d tics after he crossed", Where(mo), tic - crossedAt));
 				Check("notKillableOnTheSteps", crossedAt && notBuddha == 0 && mo.health > 0, String.Format("buddha off %d tics in the hall; health %d at THE END", notBuddha, mo.health));
 				Check("theEndShown", L.caption == "THE END", L.caption);
+				Check("theme45AtTheEnd", L.finale && L.finale.music == "AJM_ENE2" && L.music == "AJM_ENA1" && L.musicAt == L.arrivedAt,
+					String.Format("the end's %s; MAP01's piece %s since %d; the engine's %s", L.finale ? L.finale.music : "no sequence", L.music, L.musicAt, musplaying.name));
 				Check("heldFrozen", (mo.player.cheats & CF_TOTALLYFROZEN) && level.isFrozen(), String.Format("cheats %x, frozen %d", mo.player.cheats, level.isFrozen()));
 				heldAt = mo.pos;
 				let it = ThinkerIterator.Create("Actor");
@@ -865,6 +872,8 @@ class LoopTest : EventHandler
 			if (stT == 2)
 			{
 				Check("intoTheCapsule", L.phase == AjarLoop.CAPSULE && Facing(mo, 90, 0.5), Where(mo));
+				Check("map01sPieceFromTheCapsule", L.music == AjarLoop.CAPSULE_MUSIC && L.music == "AJM_ENA1" && L.musicAt == L.arrivedAt && L.arrivedAt > 0,
+					String.Format("asked %s at %d, arrived at %d; the level's %s, the engine's %s", L.music, L.musicAt, L.arrivedAt, level.Music, musplaying.name));
 				Check("redLeftHisHands", !h.carried && Leans(red, L.W(AjarLoop.RED_X, AjarLoop.RED_Y)), DoorS(red));
 				Check("redGivenItsOtherFarSide", red.args[0] == AjarLoop.RED_FAR, DoorS(red));
 				Check("timeDoorShutBehindHim", Walled(AjarLoop.OLD_FRAME, "AJFRAME") && !(Ln(AjarLoop.OLD_FRAME).flags & Line.ML_BLOCKMONSTERS) && !L.timeDoor, LineS(AjarLoop.OLD_FRAME));
@@ -1938,5 +1947,106 @@ class LoopTest : EventHandler
 			sdPhase = 0;
 			sdStill = 0;
 		}
+	}
+
+	// === MODES 16, 17, 18: the closing sequence (finale.zs) ============================================================
+	// 16 short: the order (music, THE END, the pictures in order, the cards in order, the last card, the title over the
+	//    last picture), its length, and where the game goes after it; 17 at full time: skipping (a press in the first
+	//    picture does nothing; from the second a press asks, a second press within SKIP_TICS ends it, one after them
+	//    asks again); 18 at full time, for the frames on screen (tools/smoke_LOOP_18.cfg takes them).
+	// To the step quickly, as mode 6 does: RED leaning in the true cell, taken and hung in 101, then the walk into
+	// MAP01's hall (as the walk's step 107). The presses are AjarFinale.Press(), as a USE or fire key's would be (the
+	// key is read from the player's command, which a test cannot set for the next tic: the engine writes it anew).
+	int finAt, finPress, finAsked;
+	bool finSkipOk;
+	string finLog;
+	bool NextOk(string next)
+	{
+		if (!onMap30) return next ~== level.mapname;
+		// EndTitle: the engine names the end sequence it makes of it "enDSeQ" and a number (g_mapinfo.cpp)
+		return next ~== "EndTitle" || next.Left(6) ~== "enDSeQ";
+	}
+	void Finale(PlayerPawn mo, int t)
+	{
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (t == 0)
+		{
+			L.phase = AjarLoop.NIGHT;
+			if (red.frame) h.Unhang(red.frame);
+			red.args[0] = AjarLoop.RED_FAR;
+			L.Lean(L.T(AjarLoop.RED_X, AjarLoop.RED_Y));
+			PoseV(mo, L.T(128, -1420), 90);
+		}
+		if (t == 2) { h.Take(mo, 1); F(101).Activate(mo); }
+		if (t == 4) { PoseV(mo, L.T(128, -1340), 90); Keys(WALKKEY); }
+		if (t > 4 && !finAt && L.phase == AjarLoop.ENDED)
+		{
+			Keys();
+			finAt = tic;
+			endTic = tic;
+			Check("finaleStarts", L.finale && L.finale.music == "AJM_ENE2" && L.caption == "THE END" && level.isFrozen() && L.finale.brief == (mode == 16),
+				String.Format("%s; music %s, caption %s, short %d", Where(mo), L.finale ? L.finale.music : "none", L.caption, L.finale ? L.finale.brief : -1));
+			let f = L.finale;
+			for (int i = 0; f && i < f.PicCount(); i++)
+			{
+				TextureID tx = TexMan.CheckForTexture(f.PicName(i), TexMan.Type_Any);
+				Vector2 sz = tx.IsValid() ? TexMan.GetScaledSize(tx) : (0, 0);
+				string nm = AjarFinale.LevelName(f.PicMap(i));
+				bool ok = tx.IsValid() && sz.x == 1024 && sz.y == 640 && (f.PicMap(i) == "" ? i == f.PicCount() - 1 : nm != "");
+				if (!ok) finLog.AppendFormat(" [%s: %s %dx%d, %s]", f.PicName(i), tx.IsValid() ? "there" : "MISSING", sz.x, sz.y, nm);
+				Info(String.Format("picture %d: %s, %s \"%s\", %dx%d", i + 1, f.PicName(i), f.PicMap(i), nm, sz.x, sz.y));
+			}
+			Check("finalePicturesThere", f && finLog == "" && f.PicCount() == f.PicMapCount() && f.PicCount() >= 18 && f.PicCount() <= 20
+				&& TexMan.CheckForTexture("AJLOGO", TexMan.Type_Any).IsValid(), String.Format("%d pictures;%s", f.PicCount(), finLog));
+		}
+		if (!finAt || !L.finale) return;
+		let f = L.finale;
+		int ft = tic - finAt;
+		if (mode == 17)
+		{
+			int p2 = f.PicAt(1);
+			if (ft == f.PicAt(0) + 20) { f.Press(); Check("skipNotInTheFirstPicture", f.skipAsk < 0 && !f.over, String.Format("asked at %d", f.skipAsk)); }
+			if (ft == p2 + 10) { f.Press(); Check("skipAsks", f.skipAsk == ft && !f.over, String.Format("asked at %d (its tic %d)", f.skipAsk, ft)); }
+			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 10) { f.Press(); Check("skipAsksAgainAfterItsTime", f.skipAsk == ft && !f.over, String.Format("asked at %d (its tic %d)", f.skipAsk, ft)); }
+			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 40) { f.Press(); finPress = tic; Check("skippedByASecondPress", f.over && f.skipped, String.Format("over %d, skipped %d", f.over, f.skipped)); }
+		}
+		if (mode == 18 && (ft % 105) == 0) Info(String.Format("the sequence at its tic %d: picture %d, card %d", ft, f.PicIndex(ft), f.CardIndex(ft)));
+	}
+	void FinaleLeft(WorldEvent e)
+	{
+		let f = L.finale;
+		if (!f) { Check("finaleRan", false, "no sequence"); Done("finale"); return; }
+		int len = tic - finAt;
+		int n = f.PicCount();
+		string pics = "", cards = "";
+		bool inOrder = true;
+		for (int i = 0; i < n; i++)
+		{
+			pics.AppendFormat(" %d", f.picShownAt[i]);
+			if (!f.skipped && f.picShownAt[i] != f.PicAt(i)) inOrder = false;
+		}
+		bool cardsOk = f.CardHead(0) == "AJAR" && f.CardHead(f.CardCount() - 1) == "THE END";
+		for (int c = 0; c < f.CardCount(); c++)
+		{
+			cards.AppendFormat(" %d", f.cardShownAt[c]);
+			if (!f.skipped && f.cardShownAt[c] != f.PicAt(f.CardFrom(c))) cardsOk = false;
+			if (c && f.CardFrom(c) < f.CardFrom(c - 1) + f.CardLen(c - 1)) cardsOk = false;     // one at a time
+		}
+		if (mode == 17)
+		{
+			Check("leftWhenSkipped", f.skipped && tic - finPress <= 2 && NextOk(e.NextMap), String.Format("%d tics after the press, next %s", tic - finPress, e.NextMap));
+		}
+		else
+		{
+			Check("finaleTheEndThenBlack", f.picShownAt[0] == f.Tm(AjarFinale.END_HOLD) + f.Tm(AjarFinale.TO_BLACK), String.Format("the first picture at %d", f.picShownAt[0]));
+			Check("finalePicturesInOrder", inOrder, "shown at" .. pics);
+			Check("finaleCardsInOrder", cardsOk, "shown at" .. cards);
+			Check("finaleLastPictureTheTitlesCell", f.PicMap(n - 1) == "" && f.CardIndex(f.PicAt(n - 1) + 1) < 0 && f.PicIndex(f.Length() - 1) == n - 1,
+				String.Format("the last picture %s from %d to %d", f.PicName(n - 1), f.PicAt(n - 1), f.Length()));
+			Check("finaleAsLongAsTheMusic", !f.skipped && len >= f.Length() - 3 && len <= f.Length() + 2 && f.Length() == f.Tm(AjarFinale.MUSIC_TICS),
+				String.Format("%d tics (the music %d)", len, f.Tm(AjarFinale.MUSIC_TICS)));
+			Check("finaleThenNext", NextOk(e.NextMap), e.NextMap);
+		}
+		Done("finale");
 	}
 }
