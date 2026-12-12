@@ -60800,11 +60800,16 @@ in `gfx.make_all`; no geometry code of the town touched: everything by name or b
   the foyer's and the market's roofs, an impaled body, a head on a stick, a skull pile, pools of blood, a dead marine,
   a gibbed one in the auditorium (38 things).
 
-**Tests** (a full build of e6c35cd): the proof line "MAP30: solvable in 6 door actions, 1004 states, 0 stuck"; MAP30
-MODE 1 29 of 29, MODE 2 30 of 30 with the end's walk 66 of 66 (twice), MODE 3 24, MODE 5 64, MODE 10 45, none
-failed; mapcheck 1 problem (the known pit, sector 1820), thingcheck 0; bandcheck MAP30 147 steps against main's 162,
-none new; the tour (mode 20) shot again, taken still swaps. MODE 1's `squareNeverDooms` reads "NOW's floor, or one
-its look does not swap" (the square's floor is AJ30AQAS AFTER and its user_look is empty).
+**Tests** (a full build of d02bbc9, main 01b9be0 merged: the new square, the end): the proof line "MAP30: solvable in
+6 door actions, 1004 states, 0 stuck"; MAP30 MODE 1 29 of 29, MODE 2 30 of 30 with the end's walk 68 (three runs; in
+the second the walk failed once, `theEnd192IntoTheHall`: he stood at y 321.14 in MAP01's hall where 320 +-1 is asked,
+in the end's own walk, which the look does not touch; main's package passed it twice), MODE 3 24, MODE 5 64 (the lane and pockets walked on the new ground), MODE 10 45; mapcheck 1 problem
+(the known pit), thingcheck 0; bandcheck MAP30 147 steps against main's 162, none new (15 of main's gone: the wide
+names laid by place); pkgdiff against main's package: maps/MAP30.wad, textures.txt, zscript/map30test.zs and 118 new
+pictures (27 flats, 68 textures, 23 patches), nothing else. The tour (mode 20) shot again: taken still swaps. MODE 1's
+`squareNeverDooms` reads "NOW's floor, or one its look does not swap" (the square's floor is AJ30AQAS AFTER and its
+user_look is empty). A full build 4 min 45 s, its containers' peak 1119 MiB (sampled every 3 s); the same with
+`AJAR_AFTER30=0` 5 min 41 s and 1142 MiB on a busier machine: no cost to see. The package 65.4 MB to 82.8 MB.
 
 **Departures.** No sunk ground in the square (being rebuilt by `map30-square2`). The street's rooms' "lower or missing
 sectors" are the seats and the stalls only; the foyer's and the market's floors are broken in their pictures.
@@ -60812,4 +60817,4 @@ sectors" are the seats and the stalls only; the foyer's and the market's floors 
 **What is weak.** From the street's far end (the tour's view 4) the wounds still read little: the fronts are dark
 brick at AFTER's light and Doom fades them with distance; near (views 5, 6, 7) they read. The sunk ground reads near
 and is lost far. The wounds' broken edges, pale with dust, read as cut out rather than fallen. The auditorium's seats
-are the town's boxes, a few gone. The package is 15 MB larger (65.4 to 80.6).
+are the town's boxes, a few gone. The package is 17 MB larger.
