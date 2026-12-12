@@ -1612,5 +1612,7 @@ def make_all():
     gfx_wrecks33.make(out)
     import gfx_asyouwere                                         # MAP30: the plates over the bus's doors at the stop
     gfx_asyouwere.make(out)
+    import gfx_oldhall                                           # MAP30: the old hall AFTER, MAP01's hall forty years on
+    gfx_oldhall.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out

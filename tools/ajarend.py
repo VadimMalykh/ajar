@@ -28,7 +28,12 @@ after=True, after_open=True); NOW's band is centred on `at`, AFTER's lies 8192 s
                        (rusted: "Rusted to its frame. Forty years.", then.zs OldOpenWords) open onto its far side in
                        the vault, 263. RED's far side in the hall's west wall is 261: RED hung AFTER opens there (then.zs
                        FarAt: far_id + 3 x THEN_ID). BLUE's and YELLOW's far sides keep their look, ids no door opens
-                       (OLD_IDS). On the gallery a box of shells and two clips.
+                       (OLD_IDS). On the gallery a box of shells and two clips. The place itself is a ruin of Doom's
+                       with MAP01's hall left in it (ruin(); PLAN.md, "MAP30: the old hall AFTER, a ruin of Doom's with
+                       MAP01's hall left in it"): MAP01's hall forty years old toward RED in the west, Doom's stone
+                       from the east, the roof down over the pit's south half with the sky through it, its rubble a
+                       mound of terraces across the pit (the way out of the pit, up to the hall and to the ledge), the
+                       gallery's east end broken off onto a heap that leads nowhere.
   breach(m, dx, dy)    (old_hall's) the gallery's west bay torn out: a squeeze 48 wide (ajarmap.squeeze: empty hands,
                        no monster) through the 16 of the hall's west wall at the gallery's floor (160), its mouth on
                        the street's side at x dx - 16, its line on the gallery's side BREACH, its sector BREACH_TAG
@@ -112,7 +117,9 @@ def old_hall(m, dx, dy):
     """MAP01's hall, pit, ledge, gallery and vault AFTER, MAP01's (0, 0) at (dx, dy) (the vault with it, x dx + 2000..
     dx + 2320): no company, none of MAP01's doors or of its pick-ups in the hall and on the gallery; GREEN hung in the
     hall's frame 113 from the start, forty years old, open onto the vault (263); the breach in the gallery's west bay;
-    a box of shells and two clips on the gallery."""
+    a box of shells and two clips on the gallery. The hall, pit, ledge and gallery are a ruin of Doom's with MAP01's
+    hall left in it (ruin(): borrowed() builds MAP01's, ruin() lays its floor again in pieces, dressed)."""
+    first = len(m.sectors)
     H1.borrowed(m, dx, dy, whole=False, vault=True, company=False, doors=False, ids=OLD_IDS, pickups=False, candles=False)
     # GREEN: an old door from the start (ajarmap.door(old=40)), its far side given as the one AFTER: an old door is no
     # colour door to then.zs FarAt, so it opens onto args[0] as it is
@@ -121,6 +128,379 @@ def old_hall(m, dx, dy):
     m.thing(dx + 120, dy + 736, 2008)                                  # shells
     m.thing(dx + 180, dy + 712, 2007)                                  # two clips
     m.thing(dx + 180, dy + 760, 2007)
+    ruin(m, dx, dy, first)
+
+
+# --- the old hall a ruin (ruin) -----------------------------------------------------------------------------------------
+# PLAN.md, "MAP30: the old hall AFTER, a ruin of Doom's with MAP01's hall left in it". MAP01's coordinates throughout
+# (ruin() adds dx, dy): the hall x 0..768, y 0..640 (floor 0), the pit x 768..1024 (-192), the ledge x 1024..1280 (0),
+# the gallery x 0..768, y 640..832 (160). Doom has it from the east: the ledge, the pit and the hall's east end are
+# Doom's and fallen in; toward the west, by RED, MAP01's hall stands forty years old (tools/gfx_oldhall.py, AJ30H*).
+DOOM_WALL = STONE                       # Doom's wall (the IWAD's), as the breach's
+ROOF = "STONE4"                         # the roof's broken edge round the hole (the IWAD's cracked stone)
+ROCK_SIDE, ROCK_TOP = "SP_ROCK1", "FLOOR6_2"    # the fall of rubble: its faces and its tops (the IWAD's)
+DOOM_FLOOR, DOOM_CEIL = "FLAT5_4", "CEIL5_1"     # Doom's floor (the ledge) and ceiling (where the roof stands)
+SKY_H = 400                             # the hole's sky, over the roof (336, the pit's 352)
+IWAD_NAMES = (DOOM_WALL, ROOF, ROCK_SIDE, ROCK_TOP, DOOM_FLOOR, DOOM_CEIL)      # for src/mapinfo.txt's precache
+OLD_W, OLD_S, OLD_F = "AJ30HW", "AJ30HS", "AJ30HF"      # the hall's, the gallery's wall and its face, 512 wide
+FLAGS, RUNNER, RUNNER_Y = "AJ30HG", "AJ30HR", "AJ30HQ"
+OLD_CEIL, DEAD_STRIP = "AJ30HC", "AJ30HL"
+RUBBLE, RUBBLE_SIDE, CHUNK_SIDE = "AJ30HU", "AJ30HV", "AJ30HB"
+ALIGNED = {OLD_W: 512, OLD_S: 512, OLD_F: 512, DOOM_WALL: 128, "AJ30HE": 128}  # laid by place (ruin's line hook)
+LIGHT = dict(hall=136, gallery=144, gallery_east=124, near=148, ring=164, hole=190, east=132, ledge=136,
+             ledge_near=156, heap=152)
+# the hole in the roof: its west edge in the hall (from the south wall), its north edge in the hall to the pit's west
+# edge; in the pit its north edge is the terraces' line P[4]; on the ledge from P[4]'s end back to the south wall
+HOLE_W = [(656, 0), (650, 64), (628, 132), (642, 196), (622, 252)]
+HOLE_N = [(680, 270), (726, 258)]
+HOLE_E = [(1046, 226), (1080, 150), (1070, 70), (1096, 0)]
+# the south wall's broken top under the hole: (x1, x2, top), a strip of wall 16 thick south of y 0; narrow strips, the
+# top falling from the roof (336) at the hole's ends to about 236 over the pit, most steps small, a few deep bites
+def wall_top(seed=3011):
+    import random
+    rnd = random.Random(seed)
+    out, x = [], 656
+    while x < 1096:
+        w = min(rnd.choice((8, 12, 12, 16, 16, 20, 24)), 1096 - x)
+        if 1096 - x - w < 8:
+            w = 1096 - x
+        c = (x + w / 2 - 656) / 440
+        base = 330 - 96 * (1 - (2 * c - 1) ** 2) ** 0.7
+        bite = rnd.random() < 0.12
+        top = base - (rnd.randint(20, 36) if bite else rnd.randint(-6, 6))
+        if out and not bite and abs(top - out[-1][2]) > 14:
+            top = out[-1][2] + (14 if top > out[-1][2] else -14)
+        out.append((x, x + w, int(min(top, 330))))
+        x += w
+    return out
+
+
+WALL_TOP = wall_top()
+# the mound: the crest's north edge P0, the terraces' heights (T1..T9) under it, the pit's floor -192
+CREST_N = [(768, 138), (806, 152), (842, 128), (888, 146), (930, 124), (978, 144), (1024, 134)]
+TERRACES = [-4, -26, -44, -68, -88, -110, -128, -152, -172]
+# the gallery's broken east end: its edge from the face (y 640) back to the north wall's ledge
+GALLERY_EDGE = [(624, 640), (646, 676), (668, 700), (700, 744), (720, 778), (768, 778)]
+
+
+def terrace_lines(seed=3007):
+    """P0 (the crest's north edge) and P1..P9 under it: lines across the pit from x 768 to x 1024, their corners off the
+    grid, each line 34 to 40 north of the one before at its corners, every tread 33 deep at least (checked), no two
+    edges in a row parallel. P4 is the hole's north edge in the pit: it meets the pit's sides at y 262..282."""
+    import random
+    rnd = random.Random(seed)
+    while True:
+        lines = [CREST_N]
+        for k in range(1, 10):
+            for _ in range(200):
+                xs = [768] + sorted(rnd.sample(range(796, 1000, 4), 4)) + [1024]
+                pts = [(x, round(y_at(lines[-1], x)) + rnd.randrange(34, 41)) for x in xs]
+                if depth_ok(lines[-1], pts):
+                    lines.append(pts)
+                    break
+            else:
+                break
+        if len(lines) == 10 and 262 <= lines[4][0][1] <= 282 and 262 <= lines[4][-1][1] <= 282:
+            return lines
+
+
+def y_at(line, x):
+    for (ax, ay), (bx, by) in zip(line, line[1:]):
+        if ax <= x <= bx:
+            return ay + (by - ay) * (x - ax) / (bx - ax)
+    raise ValueError(x)
+
+
+def depth_ok(south, north):
+    return all(y_at(north, x) - y_at(south, x) >= 33 for x in range(768, 1025))
+
+
+def insert_at(line, x):
+    """The line with a corner at x (its y rounded): where a block cuts a terrace."""
+    if any(px == x for px, _ in line):
+        return line
+    y = round(y_at(line, x))
+    return sorted(line + [(x, y)])
+
+
+def between(south, north, x1=768, x2=1024):
+    """The piece of the band between two lines from x1 to x2 (each a corner of both): a polygon."""
+    s = [p for p in south if x1 <= p[0] <= x2]
+    n = [p for p in north if x1 <= p[0] <= x2]
+    return s + n[::-1]
+
+
+def ruin(m, dx, dy, first):
+    """The old hall a ruin: borrowed()'s hall, pit, ledge and gallery (the sectors from `first` in those boxes) taken
+    out and laid again in pieces, and dressed:
+      the dress  the west wall and the south wall to x 512, the face under the gallery to x 416, the gallery's walls to
+                 x 576: MAP01's hall forty years on (AJ30HW, AJ30HS, AJ30HF; MAP01's four pictures aged, AJ30HP3, P5,
+                 HT4, HT3); where its plaster ends a piece of each (AJ30HX at x 512..576 of the south wall, AJ30HY at
+                 576..640 of the gallery's north wall, AJ30HZ at 416..480 of the face) broken off along a ragged line
+                 into Doom's stone (STONE2), which is all east of them: the ledge, the pit above the hall's floor
+                 (AJ30HE: STONE2 over the pit's cellar stone), the gallery's east end. The flags aged (AJ30HG), the
+                 runner kept aged only from RED's far side to x 380..400 and before frame 113 to y 92..110, bare flags
+                 where it is gone. The west niche dark, its candelabrum gone; the east one walled up in Doom's stone.
+                 The west niche 120. No warm tint; the hall 136, the gallery 144 (124 east of x 416), 148 then 164 nearer the hole, 190
+                 under it, the pit's terraces 168 down to 124 north of it, its floor 96. MAP01's two barrels and the
+                 ledge's candelabra and lamps gone.
+      the hole   the roof over the pit's south half, the hall's south-east corner and the ledge's south-west corner is
+                 down: an outline HOLE_W, HOLE_N, P[4] and HOLE_E, its sky (F_SKY1) at SKY_H, the roof's broken edge
+                 round it ROOF; the south wall under it broken off along a ragged top (WALL_TOP: a strip of wall 16
+                 thick south of y 0, each piece's top its floor and its sky its ceiling, so that the sky shows over it).
+      the mound  its rubble across the pit's south end: the crest (C1 +16, C2 +20, C3 +12) from the south wall to
+                 CREST_N, a spill of +8 onto the hall's floor and onto the ledge, then nine terraces (TERRACES) north
+                 down to the pit's floor at about y 456: every rise 16 to 24, every tread 33 deep at least, all of them
+                 the pit's width; a way up from the pit to the hall and to the ledge, and across from the hall to the
+                 ledge. Three blocks of fallen wall on it (AJ30HB on their sides): B1 against the south wall on the crest
+                 (56 high), B2 on T6 west of the middle (40, 68 from the west wall), B3 on T3 in the middle (48);
+                 each leaves the terrace 88 wide or more beside it.
+      the gallery's east end broken away along GALLERY_EDGE (a ledge of 54 and more left along the north wall);
+                 its pieces lie below against the north-east corner, a heap of three tiers, +16, +40, +64 (its top 48
+                 wide and more, lit 152): from its top to the gallery is 96.
+      rubble     three low pieces of fallen plaster on the hall's floor (+8 to +14) against the walls, none in a way
+                 from the gallery's edge to RED or out of GREEN.
+    Every id, frame, recess and thing of MAP01's place stays; true_map01 and MAP01 are not touched (borrowed() is
+    called as before)."""
+    import gfx_oldhall as G
+    hall_box = lambda p: all(0 <= x <= 1280 and 0 <= y <= 640 for x, y in p) or \
+        all(0 <= x <= 768 and 640 <= y <= 832 for x, y in p)
+    gone = [i for i in range(first, len(m.sectors))
+            if hall_box([(x - dx, y - dy) for x, y in m.polys[i]])]
+    assert len(gone) == 9 + 1 + 3 + 9, f"the old hall: {len(gone)} sectors of MAP01's hall, pit, ledge and gallery"
+    for i in reversed(gone):
+        del m.polys[i]
+        del m.sectors[i]
+    for s in m.sectors[first:]:
+        if s["color"] == H1.WARM:
+            s["color"] = None                                   # the recesses and niches: no warm tint
+    # MAP01's things that go: the barrels, the ledge's candelabra and lamps, the niches' candelabra
+    drop = {(690, 60, 2035), (724, 100, 2035), (1256, 232, 35), (1256, 408, 35), (1256, 24, 2028), (1256, 616, 2028),
+            (160, -16, 35), (608, -16, 35)}
+    m.things[:] = [t for t in m.things if (t["x"] - dx, t["y"] - dy, t["type"]) not in drop]
+    for i, s in enumerate(m.sectors[first:], first):
+        box = [(x - dx, y - dy) for x, y in m.polys[i]]
+        if box and min(y for _, y in box) == -32 and max(y for _, y in box) == 0:       # a niche
+            if min(x for x, _ in box) == 128:
+                s.update(light=120, wall="AJTRIM")
+            else:
+                s.update(floor=32, ceil=32, wall=DOOM_WALL)      # walled up
+
+    P = terrace_lines()
+    assert P[4][0][1] > HOLE_N[-1][1] and P[4][0][1] < 288 and P[4][-1][1] < 288, P[4]
+    # the blocks cut their terraces: corners at their ends in both lines
+    B2X, B3X = (836, 888), (884, 936)
+    for k in (5, 6):
+        for x in B2X:
+            P[k] = insert_at(P[k], x)
+    for k in (2, 3):
+        for x in B3X:
+            P[k] = insert_at(P[k], x)
+    polys = []
+
+    def S(poly, floor=0, ceil=336, light=LIGHT["hall"], wall=OLD_W, ftex=FLAGS, ctex=OLD_CEIL, side="AJPW1", **k):
+        polys.append(poly)
+        m.sector([(x + dx, y + dy) for x, y in poly], floor=floor, ceil=ceil, light=light, wall=wall, ftex=ftex,
+                 ctex=ctex, side=side, **k)
+
+    sky = dict(ceil=SKY_H, ctex="F_SKY1", light=LIGHT["hole"], wall=DOOM_WALL)
+    strip = dict(ceil=352, lift=16, ctex=DEAD_STRIP)
+    doom = dict(wall=DOOM_WALL, ctex=DOOM_CEIL)
+    rock = dict(ftex=ROCK_TOP, side=ROCK_SIDE)
+    chunk = dict(ftex=RUBBLE, side=CHUNK_SIDE)
+    # --- the hall, west: MAP01's, aged ------------------------------------------------------------------------------
+    R1 = [(196, 0), (198, 34), (220, 44), (246, 30), (252, 0)]
+    R2 = [(0, 96), (28, 100), (44, 138), (34, 176), (0, 196)]
+    S([(0, 0)] + R2 + [(0, 288), (352, 288), (352, 0)] + R1[::-1])
+    S(R1, floor=10, ftex=RUBBLE, side=RUBBLE_SIDE)
+    S(R2, floor=14, ftex=RUBBLE, side=RUBBLE_SIDE)
+    torn_row = [(380, 352), (394, 334), (386, 316), (402, 300), (392, 288)]       # the runner's torn end
+    S([(0, 288), (0, 352)] + torn_row, ftex=RUNNER, **strip)
+    S(torn_row + [(416, 288), (416, 352)], **strip)
+    torn_col = [(352, 92), (366, 104), (384, 96), (398, 110), (416, 100)]       # ... and before frame 113
+    S([(352, 0)] + torn_col + [(416, 0)], ftex=RUNNER_Y, **strip)
+    S(torn_col + [(416, 288), (352, 288)], **strip)
+    S([(0, 352), (0, 640), (352, 640), (352, 352)])
+    S([(352, 352), (352, 640), (416, 640), (416, 352)])
+    # --- the hall, east: Doom's ceiling over it, brighter toward the hole ------------------------------------------
+    R4 = [(516, 0), (520, 28), (540, 40), (560, 30), (576, 0)]
+    ring = [(576, 0), (568, 62), (550, 170), (532, 240), (540, 288)]          # 148 west of it, 164 east
+    S([(416, 0), (416, 288)] + ring[::-1] + R4[::-1][1:], light=LIGHT["near"], ctex=DOOM_CEIL)
+    S(R4, floor=8, light=LIGHT["near"], ctex=DOOM_CEIL, ftex=RUBBLE, side=RUBBLE_SIDE)
+    S(ring + [(768, 288), P[4][0]] + HOLE_N[::-1] + HOLE_W[::-1], light=LIGHT["ring"], **doom)
+    spill_h = [(716, 0), (704, 52), (722, 104), (750, 124), (768, 126)]
+    S(HOLE_W + HOLE_N + [P[4][0]] + spill_h[::-1], ftex=ROCK_TOP, **sky)
+    S(spill_h + [(768, 0)], floor=8, **sky, **rock)
+    S([(416, 288), (416, 352), (768, 352), (768, 288)], light=LIGHT["near"], **dict(doom, ceil=352, lift=16))
+    # E2 and the heap under the gallery's broken end
+    Q = GALLERY_EDGE
+    k3 = [(662, 666), (686, 632), (724, 616), (756, 626), (768, 648)]
+    k2 = [(692, 708), (710, 670), (744, 656), (768, 664)]
+    k1 = [(714, 748), (718, 700), (744, 684), (768, 680)]            # its top: 48 wide at least (mapcheck SLOT)
+    S([(416, 352), (416, 640)] + Q[:3] + k3 + [(768, 640), (768, 352)], light=LIGHT["east"], **doom)
+    S([Q[2]] + k3 + k2[::-1] + [Q[3]], floor=16, light=LIGHT["heap"], ftex=RUBBLE, side=RUBBLE_SIDE, **doom)
+    S([Q[3]] + k2 + k1[::-1] + [Q[4]], floor=40, light=LIGHT["heap"], ftex=RUBBLE, side=RUBBLE_SIDE, **doom)
+    S([Q[4]] + k1 + [Q[5]], floor=64, light=LIGHT["heap"], ftex=RUBBLE, side=RUBBLE_SIDE, **doom)
+    # --- the gallery -------------------------------------------------------------------------------------------------
+    gal = dict(floor=160, light=LIGHT["gallery"], wall=OLD_S, side=OLD_F)
+    S([(0, 640), (0, 704), (352, 704), (352, 640)], **gal)
+    S([(0, 704), (0, 768), (352, 768), (352, 704)], **dict(gal, **strip))
+    S([(0, 768), (0, 832), (352, 832), (352, 768)], **gal)
+    S([(352, 640), (352, 832), (416, 832), (416, 640)], **dict(gal, **strip))
+    S([(416, 640), (416, 832), (768, 832)] + Q[::-1], **dict(gal, light=LIGHT["gallery_east"], **doom, side=DOOM_WALL))
+    # --- the pit and the mound -----------------------------------------------------------------------------------------
+    c12 = [(842, 128), (826, 40), (846, 0)]
+    c23 = [(930, 124), (912, 60), (924, 0)]
+    B1 = [(968, 0), (960, 38), (984, 70), (1012, 60), (1016, 0)]
+    S([(768, 0), (768, 138), (806, 152)] + c12, floor=16, **sky, **rock)
+    S(c12[::-1] + [(888, 146)] + c23, floor=20, **sky, **rock)
+    S(c23[::-1] + [(978, 144), (1024, 134), (1024, 0)] + B1[::-1], floor=12, **sky, **rock)
+    S(B1, floor=68, **sky, **chunk)
+    for k, h in enumerate(TERRACES, 1):
+        south, north = P[k - 1], P[k]
+        under = k <= 4
+        lit = dict(sky) if under else dict(ceil=352, ctex=DOOM_CEIL, light=(168, 150, 136, 124, 124)[k - 5])
+        if k == 5:
+            lit["wall"] = ROOF                                   # the roof's broken edge, seen from under the hole
+        pieces = [(768, 1024, h, rock)]
+        if k == 6:
+            pieces = [(768, B2X[0], h, rock), (B2X[0], B2X[1], h + 40, chunk), (B2X[1], 1024, h, rock)]
+        if k == 3:
+            pieces = [(768, B3X[0], h, rock), (B3X[0], B3X[1], h + 48, chunk), (B3X[1], 1024, h, rock)]
+        for x1, x2, fl, tex in pieces:
+            S(between(south, north, x1, x2), floor=fl, **dict(dict(doom, **lit), **tex))
+    S([P[9][0]] + P[9][1:] + [(1024, 640), (768, 640)], floor=-192, ceil=352, light=120, ftex="AJPG1", ctex=DOOM_CEIL,
+      wall="AJ30HE", raw=dict(lightfloor=96, lightfloorabsolute=True))
+    # --- the ledge -------------------------------------------------------------------------------------------------
+    spill_l = [(1024, 128), (1046, 116), (1066, 64), (1058, 0)]
+    led = dict(ftex=DOOM_FLOOR, light=LIGHT["ledge"], **doom)
+    S([P[4][-1]] + HOLE_E + spill_l[::-1], ftex=ROCK_TOP, **sky)
+    S([(1024, 0)] + spill_l, floor=8, **sky, **rock)
+    S([P[4][-1], (1024, 288), (1280, 288), (1280, 0)] + HOLE_E[::-1], **dict(led, light=LIGHT["ledge_near"]))
+    S([(1024, 288), (1024, 352), (1280, 352), (1280, 288)], **dict(led, ceil=352, lift=16))
+    S([(1024, 352), (1024, 640), (1280, 640), (1280, 352)], **led)
+    check_tiling(polys, 1280 * 640 + 768 * 192)
+    # --- the south wall's broken top under the hole ---------------------------------------------------------------------
+    for x1, x2, top in WALL_TOP:
+        poly = [(x1, -16), (x1, 0), (x2, 0), (x2, -16)]
+        clear_of(m, [(x + dx, y + dy) for x, y in poly])
+        m.sector([(x + dx, y + dy) for x, y in poly], floor=top, ceil=top, light=LIGHT["hole"], wall=DOOM_WALL,
+                 side=DOOM_WALL, ftex=ROCK_TOP, ctex="F_SKY1")
+
+    # --- the walls, piece by piece ---------------------------------------------------------------------------------------
+    def L(a, b, **k):
+        m.line((a[0] + dx, a[1] + dy), (b[0] + dx, b[1] + dy), **k)
+
+    def C(*pts):
+        m.cut(*[(x + dx, y + dy) for x, y in pts])
+    C((480, 640), (640, 832))
+    L((128, 0), (192, 0), upper=OLD_W, lower=OLD_W)                     # the west niche: the aged wall round it
+    L((576, 0), (640, 0), upper=DOOM_WALL, lower=DOOM_WALL)             # the east one walled up
+    for c, (a, b) in G.HALL_PICS.items():
+        L((a, 0), (b, 0), mid=f"AJ30HP{c}", exact=True)
+    for c, (a, b) in G.GALLERY_PICS.items():
+        L((a, 832), (b, 832), mid=f"AJ30HT{c}", exact=True)
+    L((G.HALL_END[0], 0), (G.HALL_END[1], 0), mid="AJ30HX", exact=True)
+    L((416, 832), (512, 832), mid=OLD_S)
+    L((G.GALLERY_END[0], 832), (G.GALLERY_END[1], 832), mid="AJ30HY", exact=True)
+    L((G.FACE_END[0], 640), (G.FACE_END[1], 640), lower="AJ30HZ", exact=True)
+    for a, b in zip(Q, Q[1:]):
+        L(a, b, lower=RUBBLE_SIDE)                                       # the gallery's broken edge
+    L((864, 640), (928, 640), upper="AJ30HE", dontpegtop=True)           # over the pit's frame 114
+    L((0, GALLERY_BAY[0]), (0, GALLERY_BAY[1]), upper=OLD_S)             # the gallery's wall over the breach
+    for line in (HOLE_W + HOLE_N + [P[4][0]], P[4], [P[4][-1]] + HOLE_E):
+        for a, b in zip(line, line[1:]):
+            if a[1] or b[1]:
+                L(a, b, upper=ROOF)                                      # the roof's broken edge round the hole
+
+    # --- laid by place: the wide aged walls and Doom's stone run on unbroken from piece to piece --------------------------
+    def hook(ld, sides, a, b, si, other, given, before=m.line_hook):
+        if before:
+            before(ld, sides, a, b, si, other, given)
+        for key, (p, q) in (("sidefront", (a, b)), ("sideback", (b, a))):
+            if key not in ld:
+                continue
+            p, q = (p[0] - dx, p[1] - dy), (q[0] - dx, q[1] - dy)
+            if not all(0 <= x <= 1280 and -16 <= y <= 832 for x, y in (p, q)):
+                continue
+            if p[1] == q[1]:
+                u = p[0] if q[0] > p[0] else -p[0]
+            elif p[0] == q[0]:
+                u = p[1] if q[1] > p[1] else -p[1]
+            else:
+                continue
+            sd = sides[ld[key]]
+            for part, field in (("top", "texturetop"), ("mid", "texturemiddle"), ("bottom", "texturebottom")):
+                w = ALIGNED.get(sd.get(field))
+                if w:
+                    sd.pop("offsetx_" + part, None)
+                    if u % w:
+                        sd["offsetx_" + part] = float(u % w)
+    m.line_hook = hook
+
+
+def check_tiling(polys, area):
+    """The pieces cover the hall, pit, ledge and gallery once: each a simple polygon, no two crossing or one's corner
+    inside another, and their areas add up to the whole."""
+    def ar(p):
+        return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))) / 2
+
+    def cross(a, b, c, d):
+        def o(p, q, r):
+            v = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+            return (v > 0) - (v < 0)
+        return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+    def inside(pt, p):
+        x, y = pt
+        n, k = len(p), False
+        for i in range(n):
+            (ax, ay), (bx, by) = p[i], p[(i + 1) % n]
+            if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                k = not k
+        return k
+
+    def on_edge(pt, p):
+        for a, b in zip(p, p[1:] + p[:1]):
+            if (b[0] - a[0]) * (pt[1] - a[1]) == (b[1] - a[1]) * (pt[0] - a[0]) and \
+                    min(a[0], b[0]) <= pt[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= pt[1] <= max(a[1], b[1]):
+                return True
+        return False
+    total = sum(ar(p) for p in polys)
+    assert abs(total - area) < 0.5, f"the old hall's pieces: area {total}, the hall's {area}"
+    edges = [list(zip(p, p[1:] + p[:1])) for p in polys]
+    for i, p in enumerate(polys):
+        assert len(set(p)) == len(p), f"piece {i} repeats a corner: {p}"
+        for j in range(len(edges[i])):
+            for k in range(j + 1, len(edges[i])):
+                assert not cross(*edges[i][j], *edges[i][k]), f"piece {i} crosses itself: {p}"
+    for i, p in enumerate(polys):
+        bx = (min(x for x, _ in p), min(y for _, y in p), max(x for x, _ in p), max(y for _, y in p))
+        for j, q in enumerate(polys):
+            if i >= j:
+                continue
+            if max(x for x, _ in q) < bx[0] or min(x for x, _ in q) > bx[2] or \
+                    max(y for _, y in q) < bx[1] or min(y for _, y in q) > bx[3]:
+                continue
+            for e in edges[i]:
+                for f in edges[j]:
+                    assert not cross(*e, *f), f"pieces {i} and {j} cross: {e} {f}"
+            for pt in q:
+                assert on_edge(pt, p) or not inside(pt, p), f"a corner of piece {j} inside piece {i}: {pt}"
+            for pt in p:
+                assert on_edge(pt, q) or not inside(pt, q), f"a corner of piece {i} inside piece {j}: {pt}"
+
+
+def clear_of(m, poly):
+    """poly overlaps none of m's sectors (the broken wall's strip, south of the hall's wall, in MAP30's town AFTER)."""
+    x1, y1 = min(x for x, _ in poly), min(y for _, y in poly)
+    x2, y2 = max(x for x, _ in poly), max(y for _, y in poly)
+    for q in m.polys:
+        if max(x for x, _ in q) <= x1 or min(x for x, _ in q) >= x2 or max(y for _, y in q) <= y1 or \
+                min(y for _, y in q) >= y2:
+            continue
+        cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+        raise AssertionError(f"the old hall's broken wall at ({cx}, {cy}) overlaps a sector: {q[:4]}...")
 
 
 def old_cell(m, dx, dy):
