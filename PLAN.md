@@ -60823,3 +60823,113 @@ sectors" are the seats and the stalls only; the foyer's and the market's floors 
 brick at AFTER's light and Doom fades them with distance; near (views 5, 6, 7) they read. The sunk ground reads near
 and is lost far. The wounds' broken edges, pale with dust, read as cut out rather than fallen. The auditorium's seats
 are the town's boxes, a few gone. The package is 17 MB larger.
+
+## MAP30: AFTER read from afar (task `map30-after-far`, 2026-12-12)
+
+A worker on Opus for Claude on Fable. Run headless only (docker, software GL): **not played by Vadim**.
+
+**His words.** At the High Street's south end AFTER: "Now it's just city as in any other time". In the tour's view 4
+the fronts stood whole against the sky and the damage of Left standing faded with distance: pictures do not carry
+that far. The cure asked for: geometry (a broken roofline, rubble under the wounds), the wounds' edges without the drawn
+pale outline, sunk ground in the square too.
+
+**The lab** (the street itself, behind a switch `AJAR_FAR_LAB`, now gone; three quick builds, the tour's views from
+both street ends, AFTER beside NOW and THEN; the boards were labA, labC, labB in the task's scratch):
+
+- **A, closed sky sectors behind the front** (built). Each piece of a gap is a sector 8 deep in the void behind the
+  front's line, its floor and ceiling at the wall's new top, its ceiling F_SKY1. The front's line becomes two-sided
+  there: its lower face is the front's own picture, lower-unpegged so it is laid from the street's sky (512) as the
+  one-sided front was (the offsets carry on from the faces either side, checked face by face). Over it two skies and
+  no upper is drawn: the sky shows. A closed piece at 512 caps each end, so the wall's thickness is seen across the
+  gap (STONE2). Clean at all three times: sky behind every gap, no void, nothing of another time, no flat in the air,
+  taken as free (the street's sky stays sky when taken).
+- **B, a sector on the pavement in front of the line**, 8 deep, its sky at the wall's new top, the front one-sided
+  as before but standing only up to that sky, its picture raised by `offsety_mid` to stay in place. Clean as well, but it
+  moves the front's picture and sets lower ceilings over the pavement where the heaps stand.
+- **C, A with six or seven narrow pieces** (16 to 32) for a more ragged edge. Clean, but from either street end the
+  narrow steps blur into one notch, and it needs twice the sectors.
+- What all three show alike (the views from the ends, `view_04`, `view_14`, `view_15`): **seen along the street the
+  gaps read as slivers.** A notch 192 long on a front 176 to the side of the eye, 1100 away, is about 60 px deep but
+  only 5 to 10 px wide in an 819-wide view: the fronts are seen edge-on. From mid-street and across the street
+  (views 16 to 19) they read plainly. The brief's width (one to three of the front's 64s) is kept. A gap that read from
+  the street's ends would have to be a whole roof down (400 or more along the street).
+
+**What is built** (`tools/after30.py`, after the name pass, sunk and rooms; pictures `tools/gfx_after30.py`):
+
+- **The broken roofline** (GAPS, gaps(), the line hook): at the four street wounds that reach the roof, three
+  pieces each, 24 to 72 long, down from 512 by 64 to 160:
+  - the store's fallen bay: west front, y -1112..-1036; 112, 160, 88 down; the street's wall strip at -1136..-1120
+    is kept clear of it;
+  - the east houses' fallen storey: east front, -2012..-1828; 104, 160, 80;
+  - the west houses' bay: west front, -3800..-3620; 88, 152, 112;
+  - the safe deposit's top: its front at x 2480, -2884..-2676; 96, 160, 112.
+
+  Each lies within its wound's fall in the picture, so the wall's broken top is Doom's stone behind ragged brick.
+- **Heaps of the fallen front** (HEAPS, heaps(), carve()): at the foot of the same four wounds (the store
+  y -1104..-1036, the east houses -1984..-1836 clear of the torch at -2000, the west houses -3800..-3632, the safe
+  deposit -2884..-2680).
+  - Rows 8 to 16 deep along the wall. In each row three levels out from the wall: inner 28..40, middle 16..28,
+    outer 8..16 over the pavement. Their reaches grow to the heap's middle and wander; the outer reaches up to 104,
+    up to 24 into the road.
+  - A level's next row never reaches past the level under it, so no step but up the wall is over 24.
+  - Four loose pieces (12..24 square, 8 or 12 high) lie on the ground in front of each heap.
+  - Every sector under a heap is a plain box with no tag; it is cut into its pieces round the heap's box and its
+    piece of each cell.
+  - The heap's cells are 16 lighter than their ground. Top AJ3WRBF, sides AJ3WRBW: lumps of the fronts' brickwork,
+    each in its own courses, and blocks of Doom's grey stone, dark gaps between. Taken: RROCK09 and STONE2.
+  - The way past every heap is 2152..2400 or 2048..2296 at its narrowest, at least 208.
+  - AFTER only: the copy AFTER is its own place (8192 south), so a heap is simply absent NOW and THEN. No
+    `heights(floors=)` is needed, and then.zs is not touched. (Between the times one goes only by the doors' frames,
+    none of them near the heaps.)
+- **The wounds' edges** (hole(), and breaks() through it, so the fronts' own small breaks too): no drawn ring.
+  - The edge follows the courses: each brick (each 32x16 block on the safe deposit's stone) is there or gone whole,
+    with a chance of its own near the edge, so the break goes in steps.
+  - About one brick in eleven next to the edge is left hanging in the hole.
+  - The reveal's shadow lies 3 to 7 rows under the top edge, and one or two pixels on the left.
+  - The stone further in is darkened by shapes that grow with the depth.
+  - The torn screen keeps the old ring (torn_hole): interiors are not this task's.
+  - Looked at 4x on the composites over STONE2.
+- **Sunk ground in the square** (SUNK, two more): (2070..2185, 150..320) west of the gateway's way in, and
+  (1720..1850, 200..380), both south of the bus (704) and clear of the forecourt, the lane, the pockets and the bus's
+  doors. Main's square sector there is cut in five as on the road.
+- **AJEND19** retaken (`INSTALL=1 LIST=<AJEND19 alone> PK3=<the quick build> tools/end_shots.sh`): the square
+  AFTER from its south-west corner. The two sunk pieces are in front of the bus, and the east houses show the new
+  edges. The tool takes one shot by its LIST; no other closing picture changed.
+- **The tour** (mode 20):
+  - cameras 14 (the street's north end, the forecourt, facing south) and 15 (its south end before the Palace,
+    facing north);
+  - 16 to 19 each gap from across the street, looking up;
+  - cameras 4 and 14 to 19 are then shot NOW and THEN, for the comparison with main's package (shots are named by
+    the log's lines).
+
+**Tests** (a full build of 0a60aca): the proof line "MAP30: solvable in 6 door actions, 1004 states, 0 stuck".
+- MODE 1: 29 of 29.
+- MODE 2, twice: 30 of 30 both times, the end's walk 68 of 68 both times.
+- MODE 3: 24. MODE 5: 64. MODE 10: 45.
+- mapcheck: the known pit only (sector 1886), 2519 sectors. thingcheck: 0.
+- bandcheck MAP30: 270 steps against main's 147. The 123 new ones are all AJ3WRBW, the heaps' rubble sides hung
+  from tops of different heights; rubble has no courses to keep in line. The other 147 are main's, the same.
+- pkgdiff against main's package: `maps/MAP30.wad` (344 more sectors), `zscript/map30test.zs`,
+  `graphics/AJEND19.jpg`, two new pictures (`flats/AJ3WRBF`, `textures/AJ3WRBW`), the eight wound patches
+  (AJ3P*), and the thirteen fronts' break patches (AJ30E*: their small breaks are now drawn by the same edge).
+  `textures.txt` is unchanged.
+- **NOW and THEN against main's package**: main's package was shot with this task's `map30test.zs` laid over it in
+  a second package, the same cameras (4, 14 to 19), and the shots compared pixel by pixel. Main against itself
+  differs by 0. This build against main differs by 0 to 846 of 419328 pixels a view, single pixels scattered over
+  floors and walls: at most 14 in any 16x16 block, no shape anywhere. The map has more sectors, so its nodes, and
+  how a floor is cut into triangles, differ. The fronts, their tops and the sky are the same.
+- Full build: 325 s, package 82.9 MB (main's 82.8 MB). The memory sampler recorded nothing; `build.sh` caps itself at
+  3 GB.
+
+**Departures.**
+- The heaps are levels of boxes as decided, no slopes. Their outline steps in rows of 8 to 16.
+- The roofline gap's top is flat in each piece: three heights, no slant.
+- The square's two pieces lie inside main's square sector 1150 and the west one (2085).
+
+**What is weak.**
+- From the street's ends the roofline reads only as thin notches (above), and the heaps as small dark steps. Close
+  to and across the street both read. Up close the heaps still read partly as stacked blocks; the drawn rubble
+  helps more than the shape does.
+- The stone inside a wound stays the brightest part of a dark front. That helps it read from afar, though it is
+  not darker toward the depth everywhere.
+- Not played by Vadim.
