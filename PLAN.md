@@ -401,17 +401,20 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   asked, not built**: the same gate at MAP10's and MAP28's squares THEN and its walled relic in MAP29's NOW square.
   Not played by him.
 
-- **A: houses round MAP22's square THEN, as MAP29's** (Vadim, 2026-12-12, on MAP30's square: "no it's wrong (in
+- **A: houses round MAP22's square THEN, as MAP29's** (his word again on MAP30, 2026-12-12, when offered a walked
+  lane for houses on one side only: "not sky over fence, definetely. It looks super ubly. Houses should be visible in
+  full like in map29": the houses come before the lane; the true-block bus was thought through and does not work,
+  "MAP30: houses round the square", "Note 2 stands") (Vadim, 2026-12-12, on MAP30's square: "no it's wrong (in
   map22 too). It should be done as in map29"). So way 1 of the gate, which he had chosen ("the houses show only
   through the gateway, not over the square's low walls", left for him to judge), is judged: wrong. Owed: way 2, the
   square's open ground under the sky at 512 and houses over its south, east and west sides (MAP29's `square()`,
   `sky_rule()`). **What stands against it, to solve first**: MAP22's lane behind the bus is walked and fought in
   (the depot's gate opens onto it, the turn's ambush stands in it), and MAP29 could have houses only by fencing its
   lane off: a free bus is a block with the sky drawn over it as far up as the sky goes, so from more than about 175
-  behind it a house's top beyond is cut. Claude's proposal, not agreed, nothing tried: a lab of **the bus as a true
-  block** (its body a sector with its floor at the roof and the street's sky over it, its faces lower textures, the
-  doors' vestibules under a slab), so that houses are seen over it as over any wall; if the engine takes it, MAP22's
-  lane, MAP29's and MAP30's are walked with houses round the square. If not: the lane as deep as no house is cut.
+  behind it a house's top beyond is cut. The bus as a true block, Claude's proposal of that day, was thought through
+  the same day and does not work (its doorways need a ceiling under the open sky). So MAP22's lane goes behind a
+  fence as MAP29's, and what uses it is to be designed anew first: the depot's gate onto it and the turn's ambush in
+  it need another place. Not designed.
 ### MAP23 "Sleeping Dogs"
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
@@ -1084,10 +1087,10 @@ version, not the map. Owed**, each struck by the task that builds it:
   south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
   bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
-  (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). Still owed of it: **the strip behind
-  the bus, his note 2, is not mended** (48 of pavement and the fence, as MAP29's square by day: the same picture as
-  his; the cause and the two ways out of it are in "MAP30: houses round the square", under "Note 2 stands", **his
-  choice asked 2026-12-12**). ~~The old hall AFTER a ruin of Doom's with a way out of its pit~~ (task
+  (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). ~~The strip behind the bus, his note 2~~: it stays as built, MAP29's by day (48 of pavement and
+  the fence). **His choice, 2026-12-12**, after a look at the build, between that and houses on the street side only
+  with the lane walked: "no, not sky over fence, definetely. It looks super ubly. Houses should be visible in full
+  like in map29" ("MAP30: houses round the square", under "Note 2 stands"). ~~The old hall AFTER a ruin of Doom's with a way out of its pit~~ (task
   `map30-oldhall`, merged 2026-12-12: "MAP30: the old hall AFTER", at the end; it took "the old hall thinning from
   Doom's look to MAP01's" of the looks above with it). Weak in it, seen by Claude in the pictures and not mended: the
   mound from the pit's floor reads as nine regular steps, the north-east corner is dark.
@@ -60171,6 +60174,11 @@ height. **The two ways that do work**, his to choose: (a) as built, MAP29's by d
 along the square's street side only (south, where the town is: they stand 790 from the bus and are hidden behind its
 sky from a lane up to about 200 deep), the east and west sides low walls with sky as in the other maps, the shelter
 free-standing as it was, and the lane walked as MAP22's. Not built: (b), and nothing of it without his word.
+**His choice** (Vadim, 2026-12-12, after playing the build with (a) in it and a sketch of the two): "no, not sky over
+fence, definetely. It looks super ubly. Houses should be visible in full like in map29". So (a) stands and (b) is not
+built: the houses come before the lane, here and for any square in the town. What (a) still has of a fence with sky
+over it is MAP29's own: the lane's fence behind the bus and the pockets' outer walls past the bus's ends (the bus's
+sky needs them low). Told to him; not called out by him.
 
 ## MAP30: the old hall AFTER, a ruin of Doom's with MAP01's hall left in it; the way out of the pit (built 2026-12-12, task `map30-oldhall`)
 
