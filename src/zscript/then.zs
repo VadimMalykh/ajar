@@ -22,7 +22,7 @@
 //   * the NOW sectors tagged args[1] go to their heights for the setting (UDMF
 //     user_f<n> floors and user_c<n> ceilings, n the setting; user_floors and
 //     user_ceils say which are given) over MOVE_TICS. One with user_hold does
-//     not bring its ceiling down while anything stands in it, and the cause's
+//     not bring its ceiling down (nor its floor up: HeldFloor) while anything stands in it, and the cause's
 //     openings wait until its closings are done (one hole at a time). One with
 //     user_raised shows that flat while its floor stands over its setting 0
 //   * the basin tagged args[2] (water.zs) stands args[3] over its floor in
@@ -891,7 +891,7 @@ class AjarThenHandler : EventHandler
 		if (s.GetUDMFInt('user_floors'))
 		{
 			double want = UserF(s, c.setting), now = FloorZ(s);
-			if (abs(want - now) > 0.01) s.MoveFloor(abs(want - now) + 1, s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
+			if (abs(want - now) > 0.01 && !HeldFloor(i, want, now)) s.MoveFloor(abs(want - now) + 1, s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
 		}
 		if (s.GetUDMFInt('user_ceils'))
 		{
@@ -909,6 +909,15 @@ class AjarThenHandler : EventHandler
 		if (raised == "" || !s.GetUDMFInt('user_floors')) return;
 		string want = FloorZ(s) > UserF(s, 0) + 0.5 ? raised : secFlat[i];
 		if (!(TexMan.GetName(s.GetTexture(Sector.floor)) ~== want)) s.SetTexture(Sector.floor, TexMan.CheckForTexture(want, TexMan.Type_Any));
+	}
+
+	// A floor with user_hold that is to come up waits while anything stands in its box, as a held ceiling waits to come
+	// down: it does not carry him up (MAP30's gateway AFTER: Doom's stone up in the passage to the piers' height, from
+	// whose top one could step onto a pier and down on either side; task map30-square2, 2026-12-12). No other map has
+	// user_hold on a sector whose floor moves.
+	bool HeldFloor(int i, double want, double now)
+	{
+		return want > now && level.sectors[secIdx[i]].GetUDMFInt('user_hold') && Occupied(i);
 	}
 
 	// Does anything stand in sector i's box (a hole that is to shut)?
@@ -937,7 +946,8 @@ class AjarThenHandler : EventHandler
 			if (s.GetUDMFInt('user_floors'))
 			{
 				double want = UserF(s, c.setting), now = FloorZ(s);
-				if (abs(want - now) > 0.01)
+				if (abs(want - now) > 0.01 && HeldFloor(i, want, now)) moving = true;     // it waits (HeldFloor)
+				else if (abs(want - now) > 0.01)
 				{
 					moving = true;
 					s.MoveFloor(secFSpeed[i], s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);

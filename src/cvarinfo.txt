@@ -24,3 +24,4 @@ server noarchive int ajar_trio_rule = 1;    // the Trio (trio.zs): the rule a le
 server noarchive int ajar_booth_glass = 1;   // the control booth trial (map BOOTH, booth.zs BoothGlass): 1 a pane between the player and what hurts him (a blast, a claw, a missile's touch; not the arch-vile) stops it (the default); 0 the engine's way, for the tests
 server noarchive int ajar_booth_case = 0;    // the control booth trial's MODE=4 (boothtest.zs): 10 x weapon (1 shotgun, 3 rocket launcher, 4 plasma rifle) + run
 server noarchive string ajar_flood = "";   // the flood's lab (map FLOOD, flood.zs): its settings, "name=value" by commas (period, cap, mix, lead, corpse, seed, sink; the tests' len, take, cross)
+server noarchive string ajar_endshot = "";  // the closing pictures' camera (finale.zs AjarEndShot, tools/end_shots.sh): "x,y,angle,pitch[,z]"; "": none

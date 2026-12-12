@@ -175,7 +175,7 @@ DEAD = (                                        # (x, y, editor number): where a
     (1792, -1536, 59), (1680, -1504, 62),       # the arcade (roof 200): two hanging, arms out and one-legged
     (2424, -1232, 63),                          # the archway (160), before its gate
     (1940, -3250, 61), (2820, -3420, 60),       # the foyer (208), the market hall (264): hanging
-    (2072, -40, 25),                            # the forecourt's west corner: impaled
+    (2072, -300, 25),                           # the west pavement south of the forecourt: impaled
     (1450, -840, 27),                           # the lane by the dock's gate: a head on a stick
     (2064, -3464, 29),                          # beside the Palace's doors: a pile of skulls and candles
     (2200, -1000, 24), (2256, -1900, 80), (2180, -2700, 79), (2150, 300, 81),   # pools of blood

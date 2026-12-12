@@ -1,7 +1,7 @@
 gameinfo
 {
 	StatusBarClass = "AjarStatusBar"
-	AddEventHandlers = "AjarHandler", "AjarTimeHandler", "AjarWorks", "AjarOddFaces", "AjarDoomLab", "AjarDoorProbe", "AjarThenMapCheck"
+	AddEventHandlers = "AjarHandler", "AjarTimeHandler", "AjarWorks", "AjarOddFaces", "AjarDoomLab", "AjarDoorProbe", "AjarThenMapCheck", "AjarEndShot"      // (AjarEndShot: finale.zs, the closing pictures' camera; does nothing unless ajar_endshot is set)
 }
 
 DoomEdNums
@@ -1562,7 +1562,7 @@ map FLIP "Ajar: the Flip lab"
 // sky1. AFTER wears Doom's textures (the IWAD's, by name). MAP=MAP30 ./run.sh; MAP=MAP30 MODE=1..4 tools/smoke.sh.
 map MAP30 "As You Were"
 {
-	next = "MAP30"
+	next = "EndTitle"                  // after THE END and the closing sequence (loop.zs, finale.zs): the title
 	sky1 = "SKY1", 0
 	nointermission
 	nojump

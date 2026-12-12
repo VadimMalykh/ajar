@@ -412,7 +412,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   (the depot's gate opens onto it, the turn's ambush stands in it), and MAP29 could have houses only by fencing its
   lane off: a free bus is a block with the sky drawn over it as far up as the sky goes, so from more than about 175
   behind it a house's top beyond is cut. The bus as a true block, Claude's proposal of that day, was thought through
-  the same day and does not work (its doorways need a ceiling under the open sky). So MAP22's lane goes behind a
+  the same day and does not work (its doorways need a ceiling under the open sky). **Wrong, 2026-12-12: tried in the
+  engine for MAP30 (task `map30-square2`), the block bus works** (`ajarmap.bus(block=sky)`, `bus_ends(block=True)`,
+  `bus_body()`; "MAP30: the street open over the gate; houses behind the bus, the bus a block", at the end): MAP22
+  can have houses round its square with its lane walked and fought in as it is, and nothing of the next sentence is
+  needed. So MAP22's lane goes behind a
   fence as MAP29's, and what uses it is to be designed anew first: the depot's gate onto it and the turn's ambush in
   it need another place. Not designed.
 ### MAP23 "Sleeping Dogs"
@@ -1077,7 +1081,14 @@ version, not the map. Owed**, each struck by the task that builds it:
   YELLOW's far side on the ledge stands shut where MAP01's is open onto the pit; BLUE and GREEN lean there as
   MAP01's, second doors of their colour (the scripts find the town's by their order).
 - **The secret second ending** (VIOLET in the vault, the ordinary way out).
-- **After THE END**: the credits, the title's cell, Twin Guitars; MAP01's first second in the dark.
+- **After THE END**: ~~the credits, the title's cell, Twin Guitars~~ (built, task `map30-finale`, 2026-12-12: theme 45
+  at the step, twenty pictures of the game's places with the credit cards, the title's cell last, then the title
+  screen; "MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and
+  titles", at the end; not played by him). Still owed of it: MAP01's first second in the dark; the pictures of maps
+  changed later retaken (`INSTALL=1 tools/end_shots.sh <scratch>`: MAP30's shows the square before `map30-square2` and
+  before AFTER's look is built in); twelve levels have no picture (MAP10 among them). His answers of 2026-12-12: Tom
+  Hall and Donna Jackson added to the id card; "ok" to MAP31's third fight and the titles both playing Twin Guitars
+  (Claude's reading of his "ok").
 - **Words and small things from the labs**: the home frame's words THEN and BEFORE (it says "This frame takes one
   door" without naming it), the capsule door's look, RED leaving his hands, sound through the mouth, where the
   watched figure goes, the first-time hints said again at the end.
@@ -1086,6 +1097,15 @@ version, not the map. Owed**, each struck by the task that builds it:
   shows it walled up); the three rooms are new back rooms behind the east fronts, not places of part 1 (the third is
   south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
   bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
+- **His second play (2026-12-12; "MAP30: Vadim's second play", at the end)**, each struck by the task that builds
+  it: ~~no house over the street at the square's south side, the street open over the gate as MAP29's~~ and
+  ~~behind the bus no sky over a fence, houses in full: the bus as a true block~~ (both built, task `map30-square2`,
+  2026-12-12: "MAP30: the street open over the gate; houses behind the bus, the bus a block", at the end; the block
+  works in the engine, the lane behind the bus is walked again; "(a) stands" below was a misreading of his choice;
+  not played by him; weak: no monster or shot was tested through a bus doorway under its new head); AFTER in Doom's wear also where
+  no stretch is taken (a look board of three looks, task `map30-after-look`; his choice then to be built); the end:
+  the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures and titles
+  (task `map30-finale`).
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
   (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). ~~The strip behind the bus, his note 2~~: it stays as built, MAP29's by day (48 of pavement and
   the fence). **His choice, 2026-12-12**, after a look at the build, between that and houses on the street side only
@@ -60166,7 +60186,8 @@ meet: houses round the square (as MAP29), and the lane behind the bus (as the ot
 with the bus as it is built.** The bus is a block with no top: the engine ends its walls by a low sky along them,
 and that sky is drawn over anything taller behind it. Seen from a walked lane, every house on the square's far sides
 stands behind that sky; the worker's sums give 0 of lane that can be walked without a house cut (the east house over
-the shelter is 40 from the bus). **The bus as a true block was thought through and does not work either**: its
+the shelter is 40 from the bus). **The bus as a true block was thought through and does not work either** (wrong:
+tried in the engine the same day, task `map30-square2`, it works; the section at the end): its
 doorways need a ceiling at 96 under the open sky, and any ceiling under an open sky is drawn with a wall over it up to
 the sky (a tower over each door), a sky ceiling there cuts the houses in three columns as seen from the lane, a 3D
 floor gives the door's head but leaves the doorway's far line (the way through to the other time) open to the sky's
@@ -60382,6 +60403,346 @@ cause (at 176 the tiles still went white) and stays as built.
 pick-ups in the new places at any time (stage 2); MAP29's day and night scripts not run (clock, signal, lamps); the
 film a blank screen; the cold store shut; the safe deposit's front keeping the town's picture when R3 is taken; the
 foyer rails brass in Doom's look; the route board's lamp discs reading unlit.
+
+## MAP30: Vadim's second play (2026-12-12)
+
+**Vadim**, 2026-12-12, playing main's package (the second version's stage 1 with the houses round the square and the
+old hall AFTER), four pictures and five messages (every picture seen). His words:
+1. From the square AFTER, facing south at the gateway shut by Doom's wall, a house over it: "why this way? Shouldn't
+   it be street here (even if gate is closed)?" Then NOW, the gateway open under the house, the High Street seen
+   through its 128-high hole: "Ok, here it's street, but it shouldn't be house above the street. It's properly done
+   in map29".
+2. From a pocket past the bus's end along the strip behind the bus (48 of pavement, the fence, sky over it): "Also
+   this still is not fixed".
+3. From the High Street AFTER (Doom's sky, the town's own fronts): "Also I think wed discussed that AFTER it should
+   be (at least partly) in doom wear? Now it's just city as in any other time".
+4. "End is actually good (final room and way to time capsule). Can we change music on some ambient version when we
+   step into time capsule? Also I often get trapped by time door, when I step into capsule slowly. Also on game over
+   (when I exit into room again) can we start theme 45? Also can we at that point make some final splash (maybe
+   showing some places from the game) and titles while theme 45 is playing?"
+
+**The causes and what is done** (Claude on Fable; the making by workers on Opus).
+- 1: `map30-square` made the two houses meet over the gateway (a foot over a passage 128 high, the forecourt's north
+  side a house face), where MAP29's square has the street open to the sky between its two corner houses, a fence
+  with the gate across its mouth and 8-wide returns carrying the fronts. Mended as MAP29's: the street's mouth open
+  at 512 from front to front, the fence across it, the gateway two stone piers with tops (floor 144) and no lintel,
+  and AFTER while R1 is taken Doom's stone standing in the passage to the piers' height (its floor up, not a soffit
+  down), so that the taken street is seen over the fence. Task `map30-square2`, part A.
+- 2: his choice of 2026-12-12 ("no, not sky over fence, definetely. It looks super ubly. Houses should be visible in
+  full like in map29") was read as "(a) stands", but (a) is itself a fence with sky over it behind the bus: he
+  refused both. What he asks is houses in full on that side too. That needs a bus that hides nothing behind it, and
+  "the bus as a true block ... does not work" ("Note 2 stands") was thought, not tried. The construction now tried in
+  the engine: the body a sector with its floor at 144 under the sky at 512 and the bus's pictures as lower textures;
+  the door rooms inside it under the same sky with their heads as solid 3D floors; the stub behind each doorway's
+  portal line keeping a ceiling at 96 (a sky flat, so that no upper wall and no fill is drawn over it), since a
+  portal on a two-sided line fills only the back sector's opening. If the pictures are clean: no low sky in the
+  square at all, houses on every side, the lane walked again as MAP22's (pockets 240, the fence gone). If not, part B
+  stays unbuilt and is reported. The same task, part B; MAP22's square ("Owed", MAP22) waits on its result.
+- 3: by the rule as built a stretch wears Doom's look only while it is taken, a taken stretch is shut behind Doom's
+  wall, and the square is never taken: so AFTER he walks only ground in NOW's walls, and Doom's look is seen at most
+  over a wall. "The town AFTER in Doom's look as a look board" was owed and not begun. Now: AFTER gets a look of its
+  own that holds everywhere AFTER, taken or not, the square too, with "taken" a second state over it; three looks
+  behind `AJAR_AFTER30` ("Left standing": the town's fronts eighty years abandoned, Doom's hand in pieces; "Half
+  taken": ground and ground storeys Doom's, upper storeys the town's, aged; "Doom's town": everything Doom's building
+  by building, hell's wear while taken) and "as it is", on a board for him. Task `map30-after-look`; the branch
+  waits for his choice.
+- 4, the trap: the session's reading, to be proved by the worker's slow-walk test: `InCapsule` holds from the
+  capsule door's own line and `Arrive` shuts the time door the same tic, so at a slow step the line behind him turns
+  to wall with half of his box across it. Mend: the door shuts once his box is clear. The music: MAP01's own piece
+  (`AJM_ENA1`, Borrowed Rooms) from the capsule on (Claude's pick of "some ambient version": he is on his way back
+  to where the game began; the other candidates are the ambient set's Hymn, 42, and Earlier Self, 43). Theme 45 is
+  `AJM_ENE2`, Twin Guitars, decided for the end titles on 2026-11-28: at the step it starts, THE END over the held
+  hall, then about twenty pictures of the game's places in the game's order with each level's name and the credit
+  cards over them, the title's cell last, then the title screen (MAP30's `next`). The credit cards' words are a
+  table with a placeholder for his name: his to give. Twin Guitars is also MAP31's third fight since 2026-12-09
+  ("The game has no end", 8): whether MAP31 keeps it is his to say. Task `map30-finale`.
+
+## MAP30: the look board for AFTER (task `map30-after-look`, 2026-12-12; a worker on Opus for Claude on Fable; his choice open)
+
+**The board, published** (the session, 2026-12-12): https://claude.ai/artifact/QBNrn8MFQF8PmJ4SWTzidS ("As You Were, the
+town after"): thirteen cameras, each in "as it is" and three looks, free and (but the square's two) taken; picks by
+part of the town (the square, the High Street, the Palace, the market hall, the arcade and the back lane), copied as
+text. The pictures are in the task's scratch, `board/` (RAM: gone with the task; the board keeps them).
+
+**What is built**, on the branch `map30-after-look` (4010ba5, d0fee09, 03953e7, df79fd2), unmerged until he has
+chosen: the switch `AJAR_AFTER30` (unset or 0 builds as main: pkgdiff of two quick builds, only `map30test.zs`
+differs, MAP30.wad identical), the looks applied by name (a table in `tools/after30.py` and one pass over AFTER's
+copy, hooked into `map_asyouwere.py` before `check_ids` and into `gfx.py` after `gfx_oldhall`), the tour `map30test.zs`
+mode 20 (`tools/smoke_MAP30_20.cfg`: the thirteen cameras with everything taken, then every stretch freed through
+the frames, then the thirteen again).
+- **1, Left standing**: about 108 of the town's pictures aged as `AJ30A*` (panes broken, boarded or dark, streaks,
+  rust, spalls, holes through to STONE2), the street's flats cracked over RROCK09, Doom's torches at the lamps, 35 of
+  Doom's dead and gore. Taken: the stretch's table as built. Weak (the worker's eye): subtle from afar; the foyer,
+  the auditorium and the market inside barely change; the rock patches read as brown puddles; the canopy not aged.
+- **2, Half taken**: upper storeys as look 1; ground storeys Doom's (brown metal or brick, its door, LITE5 and
+  COMPSTA pieces) over a ragged join, the ground in IWAD flats, fences BROWNHUG; 32 `AJ30B*` composites. Weak: every
+  building has the same ground-floor pieces; the broken panes of AJ30BW1 and BW2 are black blobs.
+- **3, Doom's town**: each building in Doom's materials with METAL frames and window crops where the panes were; 32
+  `AJ30C*` composites. Taken: hell's wear (SP_ROCK1, MARBFACE, SKINEDGE, LAVA1, SKSNAKE2). Weak: the upper windows
+  barely show; the arcade and trims fall back to plain METAL.
+Checks: each look builds and passes the build's checks; mapcheck the known pit only, thingcheck 0, in all four;
+MAP30 MODE 1 on look 1's package 29 of 29 after one change to the test (`squareNeverDooms` asked that AFTER's square
+floor be NOW's; under a look it has a name of AFTER's own: now "not Doom's taken floor, and NOW's or a name its look
+does not swap"); MODE 1 not run on looks 2 and 3. Seen by the session in the sheets: camera 6 stands with a blurred
+strip of wall at its right edge.
+**Open**: his choice, by part; then the chosen look (or mix) is built as the map's own, the weak points of the
+chosen ones mended first, and "Owed", MAP30, "The looks" loses "the town AFTER in Doom's look as a look board".
+
+## MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and titles (task `map30-finale`, 2026-12-12)
+
+A worker on Opus for Claude on Fable; not played by Vadim. His words, playing MAP30's end on 2026-12-12: "End is
+actually good (final room and way to time capsule). Can we change music on some ambient version when we step into
+time capsule? Also I often get trapped by time door, when I step into capsule slowly. Also on game over (when I exit
+into room again) can we start theme 45? Also can we at that point make some final splash (maybe showing some places
+from the game) and titles while theme 45 is playing?"
+
+**The trap, as proved.** LOOP MODE 15 (new) walks three doors by the engine's own movement (his speed set each tic,
+the move the engine's: portals, lines, sliding) at 1, 2 and 4 units a tic from 40 before the line to 40 past the far
+line, and once with a stop of a second at every 4 units from 24 before to 40 past, a step of 2 on, 4 back and 2 on at
+each stop. On main's code the time door (OLD_FRAME onto CAPSULE_DOOR) failed every time: at 1, 2 and 4 units a tic he
+stood stuck at the first tic past the line (his centre 1, 2, 4 past the capsule door's line, his box still over it),
+and the walk with stops stuck before the stop at 4 past, at 2 past; the capsule's door and the mouth passed (14 checks, 5 failed). The
+session's reading was half of it: `InCapsule` holds from the capsule door's own line and `Arrive` shut the time door
+that tic; but a variant with `Arrive` held back until he was clear and nothing else changed stuck the same way, with
+the time door still open: the capsule door's line, the line he comes out of, was a wall on his side all along (the
+time door was one-way, CAPSULE_DOOR had no portal back), and with his box over a blocking line he was held. At a
+walk the walk's own first steps carry him clear, so the scripted walk (MODE 1) never met it.
+
+**The mend** (loop.zs): while the time door is open the capsule's door is its other side (CAPSULE_DOOR onto OLD_FRAME,
+the time door's look, monsters barred on both lines), so he can stand over the line and turn back into the old cell;
+and he arrives (`Arrive`: the door shut behind him both ways, and all the rest of it as before) only once his whole
+box is clear of the door's line and its 16 deep recess on the capsule's side (`ClearInCapsule`: y >= gi - 240 + radius
++ 1, as `ShutSouth` waits for him to be clear of the mouth). Hung again in the frame before he arrives, RED shuts the
+capsule's side as well. The rescue (killed in the old cell) is unchanged: it sets him 40 north of the door's line,
+clear, and arrives at once. MODE 15 on the mend: 14 of 14. The capsule's door (out into the night room, `GoneOut` at
+48 past the night room's west end) and the mouth were already sound at every speed and stop; at the mouth a step back
+goes into the nook behind CELL_SOUTH's brick (the nook is there for his box to come out of) until he is 16 in, and
+not after: reported, as before.
+
+**Music.** When he arrives in the capsule the music changes to MAP01's own piece, `AJM_ENA1` (Paradox Engine,
+Borrowed Rooms: `AjarLoop.CAPSULE_MUSIC`), and plays on through the night room and the true cell; the level's
+`AJM_ENE4` until then. At THE END theme 45, `AJM_ENE2` (Paradox Engine, Twin Guitars, 76 bars at 138 a minute, 132.2
+s; for the end titles since 2026-11-28), at once, played once (not looped). The headless runs have no sound: the
+checks read what the script asked for (`AjarLoop.music`, `AjarFinale.music`), as MAP31's `theReelsMusic` does.
+
+**The closing sequence** (`src/zscript/finale.zs`, `AjarFinale`; the brief named the file end.zs, but that is the end
+room lab's file). `End()` holds everything as before and starts it; AjarLoop ticks it and draws it in its
+`RenderOverlay` over the frozen level. THE END in gold over the held hall for 4 s, the picture to black in 1 s; then
+20 pictures, full screen (covering the screen, centred; they are 16:10), each fading in over 1 s, held with a slow
+push-in (scale 1.00 to 1.06 over its time) and fading out into the next, 6 s apart; under each, low and quiet in grey,
+its level's name as mapinfo names the map. The last, the title's cell, from 119 s to the end of the music (13 s) with
+the game's title over it (the menu's logo AJLOGO, as large as the menu draws it, on the wall above the cell's red
+door), then to black over the last 2 s. The whole is the music's length, 4627 tics; then the level is left. Skipping: from the second picture
+on, USE or fire shows "press again to skip" for 2 s, and a second press within them ends it.
+
+The cards, over the pictures, one at a time, in the menu's lettering (AjarCell, ivory) with the names in the small
+font, low on the screen over a band of shade (so that they read over the light pictures too). Vadim's words (2026-12-12): "Thanks to the whold original Doom team (id Software) with their
+names / Thanks to gzdoom developers and community / Thanks to the whole Doom community for so many years of interest
+and pation / Idea and development - Claude and Vadim Malykh"; then "Also thanks to the creator of My House mode. Idea
+of teleport bus from sovied movie "Гостья из будущего" (Guest from the Future)", and "My House mode for inspiration";
+"You can improve wording if you feel so. It's just an idea what should be there". The wording, as the session put it
+(the three thanks read as one sentence):
+
+| card | words | pictures |
+|---|---|---|
+| title | AJAR | 1-2 |
+| 1 | With thanks to the original DOOM team / at id Software; names: John Carmack, John Romero, Dave Taylor, Adrian Carmack, Kevin Cloud, Sandy Petersen, American McGee, Jay Wilbur, Shawn Green, Robert Prince | 3-5 |
+| 2 | to the GZDoom developers and community, / who keep it running | 6-7 |
+| 3 | to Veddge, / whose MyHouse.wad / was the inspiration | 8-9 |
+| 4 | and to the whole Doom community, / for more than thirty years / of interest and passion | 10-11 |
+| 5 | The bus that is a door to anywhere; under it: after the Soviet film «Гостья из будущего» / (Guest from the Future, 1985) | 12-13 |
+| 6 | Idea and development; under it: Claude and Vadim Malykh | 15-16 |
+| last | THE END | 18-19 |
+
+The names: the id Software staff on Doom II's own credits screen (the IWAD's CREDIT lump, read as a picture: the
+programmers John Carmack, John Romero, Dave Taylor; artists Adrian Carmack, Kevin Cloud; designer Sandy Petersen;
+level design Sandy Petersen, John Romero, American McGee; biz Jay Wilbur; software support Shawn Green, American
+McGee; music and effects Robert Prince, as it writes Bobby Prince). The session's list also had Tom Hall and Donna
+Jackson: neither is on Doom II's screen nor on The Ultimate Doom's (DOOM.WAD's CREDIT, which adds Mike Abrash, Tim
+Willits and John Anderson for episode 4, Paul Radek's sound code and Gregor Punchatz's special thanks): left out until
+Vadim says. Veddge: as Wikipedia's MyHouse.wad page spells the author's handle (the wad on this PC names nobody).
+The table is at the top of finale.zs (CARD_HEAD, CARD_LEFT, CARD_RIGHT, CARD_FROM, CARD_LEN): words and names are
+changed there alone.
+
+**Where the game goes after it.** MAP30's `next` is `EndTitle`, the engine's end sequence that returns to the title:
+proved by MAP30 MODE 2 run on past its end: the sequence over, the level left (next `enDSeQ1d47`, the engine's own
+name for that end sequence), then `TITLEMAP - Ajar` loaded and on screen the title as at start, the cell, its door and
+the menu (New Game first), with the title's own music. No cast call, no text screen between. LOOP keeps `next = "LOOP"`.
+
+**The pictures** (`src/graphics/AJEND01..20.jpg`, 1024x640, JPEG quality 88, 2.2 MB in all), taken headless from the game by
+`tools/end_shots.sh`, whose list holds each one's map and camera (x, y, angle, pitch, z) and says what it shows: one
+run of the engine a map, no monsters (`-nomonsters`), no HUD (`togglehud`), no test, the view a camera
+(`AjarEndShot`, in finale.zs, named in gameinfo's AddEventHandlers: it does nothing unless the new CVar
+`ajar_endshot` names camera places). Shoot again when a map changes (`INSTALL=1 tools/end_shots.sh <scratch>`).
+The places, most from the maps' own view and tour modes:
+
+| | level | place | camera (x, y, angle, pitch) | from |
+|---|---|---|---|---|
+| 1 | MAP01 Borrowed Rooms | from the ledge back across the pit to the hall and the gallery | 1100, 320, 180, 5 | ajar.zs's MAP01 tour |
+| 2 | MAP02 No Vacancy | the hotel's lobby: the reception, the balcony | 256, 96, 90, -12 | the MAP02 tour |
+| 3 | MAP03 Stage Door | the theatre from the gods: the house and the stage | -420, 448, 0, 12 | the theatre tour |
+| 4 | MAP05 Lost Property | the concourse under its glass roof | 256, 400, 90, -10 | the MAP05 tour |
+| 5 | MAP06 After Hours | the great hall | 320, 420, 90, -8 | the MAP06 tour |
+| 6 | MAP08 Closing Time | the atrium, the lantern | 0, 40, 90, -15 | the MAP08 tour |
+| 7 | MAP31 This Is Where We Came In | the cinema's great hall from its floor | 5880, 150, 45, -6 | the MAP31 tour |
+| 8 | MAP11 By Appointment | the Institute's lobby: the desk, the corridor beyond | 512, 180, 90, 0 | map11.zs's lobby view, 120 on (past the start's shotgun and shells) |
+| 9 | MAP13 Sight Unseen | the range, from the button | -420, 1024, 0, 0 | map13test.zs |
+| 10 | MAP15 On Reflection | the hall, the mirror aslant | 120, 560, 315, 0 | map15.zs |
+| 11 | MAP17 Made to Order | the factory hall: the hopper, the belt, the board | 60, 60, 40, 0 | map17.zs MODE 6 |
+| 12 | MAP18 Time and Motion | the clock tower's west face | 3700, 2144, 0, -12 | map18.zs MODE 11 |
+| 13 | MAP20 High Water | the plunge hall from the gallery's corner, dry | 520, 470, 330, 18 | map20.zs |
+| 14 | MAP22 Day Return | the square by day, the new bus | -64, 11696, 90, -6 | map22.zs (its start, THEN) |
+| 15 | MAP23 Sleeping Dogs | the yard by day, the glass (THEN) | 320, -8160, 10, 0 | map23.zs MODE 4 |
+| 16 | MAP24 Left Hanging | yard A, wide (BEFORE) | 100, 16584, 60, 0 | map24.zs's tour |
+| 17 | MAP28 Return to Depot | the depot's yard, two buses, from YELLOW's far side (THEN) | 2176, 6410, 90, 0 | map28depottest.zs |
+| 18 | MAP29 Second Fix | the street at night, north to the square | 2224, -1000, 90, -4 | map29test.zs |
+| 19 | MAP30 As You Were | the square AFTER from its south-west corner, the bus | 1700, -8082, 38, 0 | map30test.zs SquareViews |
+| 20 | the title | the title's cell: the title map's own camera (look 1, "The Cell") | 44, -1372, 97, -2, eye 52 | tools/map_title.py |
+
+Candidates looked at on two contact sheets (56 shots): left out as dark, crowded or not the level at a glance
+MAP10's square at night (the same square as MAP22's; a shotgun and shells lying in the foreground), MAP21's machine
+(dark), MAP25's machine hall (dark), MAP26's hub and the Underhalls (Doom's dark rooms), MAP01's other two, MAP03 from
+the stalls, MAP05 from the gallery, MAP06 from the mezzanine (a rail across the view), MAP08 from the gap in the rail,
+MAP11's canteen from the gallery (a pistol's edge and a box in the foreground), MAP19's pass hall (a door's edge across
+it), MAP20's cooling hall from the walkway (dark), MAP23 NOW, MAP24's hall NOW, MAP28's yard at night from the gate (a
+bus far off, little else), MAP29 from the street's south end, MAP30 from the brass door and from the square's middle.
+
+**Tests.** LOOP MODE 15 (above). MODE 16, the closing sequence run short (a tenth of every time): the walk to the step
+as MODE 6 begins it, then theme 45 asked for, THE END then black, the pictures in order, the cards in order and one at
+a time, the title's cell last, as long as the music, the level left to LOOP. MODE 17 at full time: skipping (a press
+in the first picture does nothing; from the second a press asks, a second within its 2 s ends it, one after them asks
+again). MODE 18 at full time: frames of it on screen (tools/smoke_LOOP_18.cfg). In every test the sequence runs short
+but in 17 and 18 (`AjarLoop.finaleShort`). MODES 1 and 2 check MAP01's piece from the capsule, theme 45 at THE END and
+the level left after the sequence; MODE 1's walk through the time door now walks on until he has arrived. MAP30
+MODE 2's level-left check follows: after the sequence, next the title's end sequence.
+
+Counts, on the full build of the last code (4e7ae90; `./build.sh`, not quick), against main's package where main has
+the mode: LOOP MODE 1 walkDone 69 checks, 0 failed (main 67: the two new checks of music); MODE 2 killedInCellDone 51/0
+(main 50); MODE 3 outsideDone 2/0 (2); MODE 4 openingDone 11/0 (11); MODE 7 mouthDone 18/0 (18); MODE 8 outsideDone
+2/0 (2); MODE 12 ruinWalkDone 13/0 (13); MODE 15 slowDoorsDone 14/0 (main's loop code 14 with 5 failed: the time door
+at 1, 2 and 4 a tic and with stops, and the summary slowThroughEveryDoor); MODE 16 finaleDone 8/0; MODE 17 finaleDone 7/0; MAP30
+MODE 2 map30Done 30/0 (its LOOP walk 68/0); MAP31 MODE 3: 159 checks passed, none failed. tools/pkgdiff.py against
+main's package: 6275 of 6281 entries identical, every map wad among them; differ: cvarinfo.txt (the camera's CVar),
+mapinfo.txt (MAP30's next, AjarEndShot in AddEventHandlers), zscript.zs (finale.zs's include), zscript/loop.zs,
+zscript/looptest.zs, zscript/map30test.zs (its WorldUnloaded alone); new: zscript/finale.zs and graphics/AJEND01..20.jpg.
+
+**What is weak.** Not played: the sequence has been seen only in headless frames, the music only as asked for (no sound in the
+runs), so whether the cards fall well against the music is unheard. The cards' small lines are Doom's small font,
+plain beside the menu's lettering; the Cyrillic of the film's name is there (the small font has it) and reads, but
+small. The pictures are still shots of a moving game: no monsters (a level without them looks emptier than played),
+and some are a level's quiet place rather than its puzzle (MAP13's range, MAP20's hall dry). MAP10 has no picture (its
+square is MAP22's), nor MAP04, 07, 09, 12, 14, 16, 19, 21, 25, 26, 27, 32: one place a level was too many for 6 s each
+in 132 s. A map changed later keeps its old picture until `tools/end_shots.sh` is run again. The skip needs two
+presses within 2 s; a single press in the first picture does nothing, on purpose (a press held from the walk). The
+id names are Doom II's screen's, with Tom Hall and Donna Jackson added by Vadim's word (2026-12-12, to the
+question whether to add them: "yes, add them too"): twelve names, six a column.
+
+## MAP30: the street open over the gate; houses behind the bus, the bus a block (task `map30-square2`, 2026-12-12)
+
+(A worker on Opus for Claude on Fable; not played by Vadim.)
+
+**His words** (his second play of MAP30, 2026-12-12). At the gateway: "why this way? Shouldn't it be street here (even
+if gate is closed)?" and "Ok, here it's street, but it shouldn't be house above the street. It's properly done in
+map29". Behind the bus: "Also this still is not fixed", after "again this part is wrong, same as it was in map29" and
+"why this side is different now? Can we make it same as in all other maps?"; and his choice before it: "no, not sky
+over fence, definetely. It looks super ubly. Houses should be visible in full like in map29".
+
+**Cause, the gateway.** The forecourt's way into the street ran under a lintel: a house's foot at 144 carried across
+the gateway with its front to 512 over it, so from the square the street was seen under a house (the gate's top and
+the lintel's soffit). MAP29's square has the street open to the sky over its gate, the fronts of the street's two
+sides coming down to the ground either side of it.
+
+**Cause, behind the bus.** The bus was a free block with no top: the engine ends a solid block's walls by the sky
+along them, and that sky is drawn over anything taller behind it. So nothing taller than the bus could stand behind
+it as seen from the square, and from the lane (walked or not) the houses on the square's far sides stood behind the
+bus's sky. Note 2 of `map30-square` had the true block thought through and given up: a door's ceiling at 96 under an
+open sky draws a tower over the door; a sky ceiling at 96 cuts the houses into columns; a 3D floor for the head
+leaves the doorway's far line open to the sky's height. The third is mended here: the far line of a doorway is a
+portal line, and GZDoom's portal on a two-sided line fills only the opening between the back sector's floor and
+ceiling, so the stub behind it keeps its ceiling at 96, a sky ceiling (two sky ceilings side by side draw no upper
+wall between them).
+
+**Part A: the street open over the gate, as MAP29** (d40338d). The lintel, its soffit and the house over the gateway
+are gone (LINTEL_Y, GATE_TOP, GATE_MID). `gate()`: the forecourt y 48..64 (GATE_BACK..GATE_Y) under the street's sky
+(512) at the street's light: the slab west of the piers (its wall the west front, HOUSES_W), the two piers (floor
+PIER_TOP = 144, AJTRIMF, the look's stone; the west x 2208..2224, the east x 2352..2400, on to the east front: a slab
+32 wide between it and the front was a slot in mapcheck, mended in 1e29bf9), the passage between them; along y 64 the
+fence panels (mid, blocking, both sides) from the west front to the west pier. The street's fronts come down to y 64
+(x 2048 and x 2400), and each house of the square ends there with MAP29's 8-wide return carrying its front (y 64..72
+at x 2048; x 2392..2400 at y 64). AFTER the passage is R1's (R1_TAG, Doom's wall, floors 0 and 144, held): taken, the
+wall stands up in the passage. **then.zs:** a held floor (`user_hold`) that is to rise does not rise while someone
+stands in its sector (`HeldFloor`, in SnapSector and MoveCause): AFTER, taking R1 while he stands in the passage, the
+wall waits for him to step out (no other map has `user_hold` on a moving floor; MAP25 and ROUND checked).
+map30test.zs: the gate's heights read at (2288, 56); views 6 end with R1 taken while he is in the passage
+(`gateWaitsForHim`: the wall at 0 under him, 144 elsewhere) and after he steps out (`gateUpOnceHeIsOut`).
+
+**Part B: the bus a true block** (ajarmap.py, f38270a). `bus(..., block=SKY)`, `bus_ends(..., block=True)`,
+`bus_body(m, x, y, sky=, tag=, control=, floor=0, livery=, stub_sky=True)`, after every room inside the bus's
+footprint (x..x+800, y..y+144) is made (the doors' openings, squeezes, vestibules, the frames' recesses and stubs):
+- the faces' and ends' pictures are **lower** textures of two-sided lines (not mid textures of one-sided ones); the
+  strip outside each face has its sky at `block`;
+- the **body**: the footprint's grid cells outside every room, joined along each row, sectors with floor 144
+  (AJTRIMF, never seen), ceiling F_SKY1 at 512, light 170;
+- each **room** (but a stub) keeps its floor, gets F_SKY1 at 512, and a **head**: a solid 3D floor from its old
+  ceiling (96) to 144, `Sector_Set3dFloor(tag, 1, 1 + 16, 255)` (1: no light effects, so the room keeps its own
+  light; 16: the 3D floor's sides are the uppers of the lines they stand on, so the plate over a door is the mouth
+  line's upper, as before); one control sector per kind of head (bottom, flat, light, wall), 64 square off the map
+  (MAP30: from (-1200, -400) on, 96 apart; tags 3080.., 3 kinds a time, 12 in all), the head's tag added to the
+  room's ids; the room's edges against the body show the room's wall as lower and upper;
+- a **stub** (the back sector of a special-156 line in the footprint) keeps its ceiling at 96, F_SKY1 with
+  `stub_sky`, so the portal to the other time stays as high as the door and no wall is drawn over it.
+Without `block` every other map builds byte for byte as before (pkgdiff below). For MAP22: the same three calls with
+`block` the place's sky; the faces' strips and any wall in the box must then stand under that sky or be a house's foot.
+
+**The lab** (MODE 7, `BusViews`, smoke_MAP30_7.cfg: 10 views at AFTER, NOW and THEN, 2 BEFORE, and each door's ends
+close at its time, 56 shots). Variant 1 (stub a sky ceiling at 96, heads as 3D floors with flags 1 + 16): from the
+square over the bus at the three times the house behind whole over its full length, over the doors as well, no
+column of sky, no tower, no flat in the air, nothing of another time; from the lane (after the fence was gone) the
+south houses whole over the bus; close at each door the head a trim ceiling and the plate over the door as before;
+through each doorway the other time in an opening 96 high; walking through the doorways and the squeeze as before
+(MODE 1, 5). Variant 1 was clean, so the fallbacks (a real ceiling on the stubs with no upper; UDMF `noskywalls`)
+were not tried. One defect found in it and mended: the bus's face strips at 512 next to the shelter's roof (128)
+drew the shelter's fascia as a tower to 512 seen from the lane; the strips are now laid at SKY_LOW and raised by
+`raise_square_sky` like the rest of the square, so the east house's foot closes over the shelter's north edge there.
+
+**Part B: houses round, the lane walked.** No sky lower than 512 in the square's box (SKY_STRIPS gone); every outer
+wall is a house's foot (the panels to 144 under its soffit, its front 144..512, top-pegged), the corners closed. The
+pockets past the bus's ends are 240 wide (x 1536..1776 and 2576..2816, y 656..896), the lane x 1536..2816, y
+896..1152 is walked: its fence along y 896 is gone, its dress kept by time (benches, posters, lamps, the depot's bus
+gate, the wicket under the porch). HOUSES: the west house (AJ29QW) runs on north along the west pocket and the lane's
+west end (x 1536..1672), the east house (AJ9XS, the street's east front) likewise on the east (x EF-8..2816), the
+lane's north side one long house in AJ29QW (y 1080..1152) with the depot's porch under its foot (the brick piece and
+the porch's fascia stand under the soffit, an arcade). Every way out is shut as before (the gate's leaf, the wicket,
+the pockets' walls). `sky_rule` rewritten and asserted at all four times: in the bus's box stubs at 96, the body at
+144 under 512, the rooms under 512 with a head's tag; every other sky sector at 512; feet and fronts as before; no
+blocking line across y 896; the pockets whole.
+
+**Tests.** MODE 5 follows the new ground at each time by real movement: into the west pocket, round the lane
+(`roundLane`), behind the bus, into the east pocket, back; runs at the lane's north wall, the depot's gate, the
+wicket, the lane's two ends and its corner, the pockets' outer and south walls: each holds. MODE 6 retaken (67
+shots): at AFTER, NOW and THEN his three spots (the gateway (2300, 450) facing south; (2290, 250) facing south; the
+east pocket facing west along the back of the bus, taken from (2700, 872): at (2660, 780) the bus's end filled the
+view), the square's middle facing north over the bus, the lane's middle facing south over it, each lane end and the
+earlier views; BEFORE four; R1 taken three.
+On the last package (1e29bf9, a full build): the proof "solvable in 6 door actions, 1004 states, 0 stuck"; MODE 1
+29 of 29, MODE 2 twice 30 and the end's 66, MODE 3 24, MODE 5 64, MODE 10 45, all passed; views 6 (67, with
+`gateWaitsForHim` and `gateUpOnceHeIsOut`) and 11 (64) taken, MODE 7's 56 (the lab) on the build before it, the bus
+unchanged since; mapcheck the watched cell's known pit only (the gate's east slab, 32 wide, had shown as a SLOT at
+the four times: mended), thingcheck 0; bandcheck 162 steps and 48 lintels, the same set as main's (no new step);
+MAP25 MODE 1 131 and ROUND MODE 1 16 pass (then.zs). pkgdiff against main's package of a54de01's time: only
+maps/MAP30.wad, zscript/map30test.zs and zscript/then.zs differ, every other entry (6,278, every other map among
+them) identical: ajarmap.py's block bus changes no other map; the classic package identical. 2,143 sectors, 6,988
+lines, 11,509 sides, 4,861 vertices, 238 things, MAP30.wad 1,780,002 bytes (main's 2,213, 7,206, 11,692, 4,993, 238
+and 1,815,166): the strips and the lane's fence gone.
+
+**Departures.** His third spot is taken 40 east and 92 north of where he stood (above). The porch's arcade is a bay of
+the north house's foot, not a separate building. The bus's roof (AJTRIMF at 144) is never seen from the ground and
+is not drawn as a roof. MODE 7 stays as the block bus's lab views (not run by the merge's checks).
+
+**What is weak.** Each door room's head is a 3D floor over a sky ceiling, not a real ceiling: walked and seen it is
+the head at 96 as before, but nothing tested a monster's or a projectile's way through a doorway. The lane's two ends and the
+pockets are seen only by the views and the walk, not yet played. MAP22's square is not touched (its lane's uses are
+to be designed anew, PLAN's own note).
 
 ## MAP30: AFTER's own look, Left standing (task `map30-after-look`, built 2026-12-12)
 
