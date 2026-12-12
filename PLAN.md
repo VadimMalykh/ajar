@@ -59432,3 +59432,20 @@ failed. Both swaps are now done by script (`F(190).Activate`), as MAP12's test d
 **Not covered.** Nothing was played by hand. MAP15's secret way out was not proved by the build (MODE 3 walks it).
 A proof killed under CPython has no remedy but `BUILD_MEM`. A failed proof's child output is printed by the child
 itself, above the build's own line.
+
+**The last round (2026-12-12, Claude on Fable).** Main had moved (the wings alive, the labs ROUND and FLOOD with a
+change of their own to `tools/solve.py`, MAP22's gate, MAP29's third version): merged, the labs in main's order and
+FLIP last, both rules in the solver. So every level was proved again in the round's build, each in a process of its
+own: 31 proofs in 30 minutes on a quiet machine, the largest MAP21 (CPython, 816 s, 2,193 MB), MAP22 (PyPy, 126 s,
+1,688 MB), MAP13 (95 s, 1,631 MB). **MAP15's proof is under CPython too** (`CPYTHON_PROOFS`): under PyPy it had
+passed at 2,682 MB of the 3 GB; under CPython 368 s at 1,360 MB, the same lines. The kept lines against main's: 28
+equal, MAP15's and MAP21's differ in the count of states alone (the steps are the same), FLIP new.
+The package packed at c531ad0 against main's (a87a42b): 6,235 entries the same, 8 differ (MAP15's and MAP21's wads,
+`zscript/map15.zs`, `zscript/map21.zs`, `mapinfo.txt`, `textures.txt`, `zscript.zs`, `zscript/ajar.zs`), 9 new (the
+Flip's); the classic package 14 of 14 the same. On it, no check failed and no script error: MAP15 MODE 1 (level
+exited), 3 (out by the secret way), 4, 2 (9 views); MAP21 MODE 1 (level exited), 2, 4, 9; MAP24 MODE 2; FLIP MODE 1
+to 5; LOOP MODE 1; MAP12 MODE 3; TRIO MODE 2; ROUND MODE 1; FLOOD MODE 1; MAP29 MODE 1.
+A turn that comes while a build runs in the worktree breaks that build: the turn merges main into the files the
+build is reading (here the second pass, after the proofs, which were kept). Pack again once the merge is committed.
+For the other tasks in flight: after main is merged into a worktree, copy main's `build/proofs.json` over the
+worktree's before the next build, or that build proves every level again (the solver's text is in each proof's key).
