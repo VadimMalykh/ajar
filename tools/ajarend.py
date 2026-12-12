@@ -271,6 +271,12 @@ def ruin(m, dx, dy, first):
     for i in reversed(gone):
         del m.polys[i]
         del m.sectors[i]
+    # a line's back=<sector> names a sector by its place in the list: those after the gone ones move down (else frame
+    # 113's and 114's lines and the breach's faced away from the hall, and 113 was not used from it: LOOP mode 4)
+    for p in m.lineprops.values():
+        if p.get("back") is not None and p["back"] >= first:
+            assert p["back"] not in gone, p
+            p["back"] -= sum(1 for g in gone if g < p["back"])
     for s in m.sectors[first:]:
         if s["color"] == H1.WARM:
             s["color"] = None                                   # the recesses and niches: no warm tint
@@ -380,6 +386,7 @@ def ruin(m, dx, dy, first):
     S([(1024, 288), (1024, 352), (1280, 352), (1280, 288)], **dict(led, ceil=352, lift=16))
     S([(1024, 352), (1024, 640), (1280, 640), (1280, 352)], **led)
     check_tiling(polys, 1280 * 640 + 768 * 192)
+    keep_fronts(m, first, len(m.sectors) - len(polys), [[(x + dx, y + dy) for x, y in q] for q in polys])
     # --- the south wall's broken top under the hole ---------------------------------------------------------------------
     for x1, x2, top in WALL_TOP:
         poly = [(x1, -16), (x1, 0), (x2, 0), (x2, -16)]
@@ -489,6 +496,41 @@ def check_tiling(polys, area):
                 assert on_edge(pt, p) or not inside(pt, p), f"a corner of piece {j} inside piece {i}: {pt}"
             for pt in p:
                 assert on_edge(pt, q) or not inside(pt, q), f"a corner of piece {i} inside piece {j}: {pt}"
+
+
+def keep_fronts(m, first, new, pieces):
+    """A two-sided line faces the sector declared first (udmf), and MAP01's hall was declared before its recesses,
+    frames' recesses, niches and the breach; its pieces now come after them. So each line between a piece and one of
+    those (m.sectors[first:new]) is given back=<that sector>, as if the hall came first: frames 113 and 114 are used from
+    the hall and the pit, the breach's line faces as before. A line that names its back already keeps it."""
+    def inside(pt, poly):
+        x, y, k = pt[0], pt[1], False
+        for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+            if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                k = not k
+        return k
+
+    def holding(a, b):          # the props given for a line the edge a-b lies on (udmf's props_for, the longest)
+        for key, val in m.lineprops.items():
+            p1, p2 = tuple(key)
+            ex, ey = p2[0] - p1[0], p2[1] - p1[1]
+            if all(ex * (v[1] - p1[1]) - ey * (v[0] - p1[0]) == 0 and
+                   0 <= ((v[0] - p1[0]) * ex + (v[1] - p1[1]) * ey) / (ex * ex + ey * ey) <= 1 for v in (a, b)):
+                return val
+        return {}
+    for j in range(first, new):
+        poly = m.polys[j]
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+            nx, ny = (b[1] - a[1]) / L, -(b[0] - a[0]) / L
+            out = [(mx + nx, my + ny), (mx - nx, my - ny)]
+            out = [q for q in out if not inside(q, poly)]
+            if not out or not any(inside(out[0], q) for q in pieces):
+                continue
+            given = holding(a, b)
+            if given.get("back") is None:
+                m.line(a, b, **dict(given, back=j))
 
 
 def clear_of(m, poly):
