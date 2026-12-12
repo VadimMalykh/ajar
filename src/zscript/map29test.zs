@@ -408,26 +408,31 @@ class Map29Test : EventHandler
 		int n = 0;
 		let it = ThinkerIterator.Create("AjarAmbush");
 		AjarAmbush a;
-		while (a = AjarAmbush(it.Next())) if (a.args[0] == cause && (after < 0 || a.args[2] == after)) n++;
+		while (a = AjarAmbush(it.Next())) if (a.args[0] == cause && (after < 0 || a.args[2] == after) && !TownCompany(a)) n++;
 		return n;
 	}
+	// the day's companies of the third version's new places (the turn's cause, their place in args[4]: map29town.zs,
+	// mode 48 of map29towntest.zs) are not door 4's company
+	static bool TownCompany(AjarAmbush a) { return a.args[0] == 69 && a.args[4] != 0; }
+	// the picture house's audience comes at the turn, unseen, into its seats (Map29Town.SEATED): not door 4's either
+	static bool InThePictureHouse(Actor a) { return a.pos.x >= 1104 && a.pos.x <= 2048 && a.pos.y >= -3584 && a.pos.y <= -3104; }
 	int WaitingIn(int cause, double x1, double y1, double x2, double y2)
 	{
 		int n = 0;
 		let it = ThinkerIterator.Create("AjarAmbush");
 		AjarAmbush a;
 		while (a = AjarAmbush(it.Next()))
-			if (a.args[0] == cause && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
+			if (a.args[0] == cause && !TownCompany(a) && a.pos.x >= x1 && a.pos.x <= x2 && a.pos.y >= y1 && a.pos.y <= y2) n++;
 		return n;
 	}
 	int WaitingNear(int cause, Vector2 p) { return WaitingIn(cause, p.x - 2, p.y - 2, p.x + 2, p.y + 2); }
-	// every monster in the level, alive or dead (none is placed: each came as an ambusher)
+	// every monster in the level, alive or dead (none is placed: each came as an ambusher), but the picture house's audience
 	int Monsters()
 	{
 		int n = 0;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.bIsMonster) n++;
+		while (a = Actor(it.Next())) if (a.bIsMonster && !InThePictureHouse(a)) n++;
 		return n;
 	}
 	// (THEN: NOW's square has its own lamps, lit for good)
@@ -525,7 +530,8 @@ class Map29Test : EventHandler
 			nightLight = LightAt((STREET_X, STREET_Y));
 			Check("nightLight", nightLight < Map29.DAY, String.Format("%d", nightLight));
 			lampsAtNight = Count("Column");
-			Check("lampsLit", lampsAtNight > 0 && lampsAtNight + LitBulkheads() == m.lamps.Size() && LitBulkheads() == 1 && Count("Map29LampOut") == 0, String.Format("%d lamps and %d bulkhead of %d", lampsAtNight, LitBulkheads(), m.lamps.Size()));
+			// (the bulkheads: the light well's and, since the third version's stage 2, the back lane's on its bracket)
+			Check("lampsLit", lampsAtNight > 0 && lampsAtNight + LitBulkheads() == m.lamps.Size() && LitBulkheads() == 2 && Count("Map29LampOut") == 0, String.Format("%d lamps and %d bulkheads of %d", lampsAtNight, LitBulkheads(), m.lamps.Size()));
 			Check("strongroomShut", Gap(SP(1304, 320)) < 1, String.Format("%.0f", Gap(SP(1304, 320))));
 			Check("gateBlocksAtNight", GateBlocks() && !GateBare());
 			Check("noMorningYet", !Map29.MorningHasCome());
@@ -955,7 +961,7 @@ class Map29Test : EventHandler
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
-			if (!a.bIsMonster) continue;
+			if (!a.bIsMonster || InThePictureHouse(a)) continue;      // (the audience is not door 4's company)
 			int k = tm.Find(a);
 			if (k == tm.Size())
 			{
@@ -1390,12 +1396,12 @@ class Map29Test : EventHandler
 		{
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
-			Check("siteThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			Check("siteFourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());
 			Check("siteBlankIVOnTheTrestle", b4 && !b4.frame && !b4.carried && AjarBlank.Uncut(b4) && b4.args[1] == 19 && b4.Label() == "BLANK IV"
 				&& (b4.pos.xy - (1984, -2144)).Length() < 1 && Region(b4) == "site", DoorS(b4));
 			Check("siteFrame", F(SITE_FRAME) && AjarSite.IsSite(F(SITE_FRAME)) && F(SITE_FRAME).args[4] == 19 && !F(SITE_FRAME).door && SiteOpen(), LineWords(SITE_FRAME));
 			Check("siteCallOfficeShut", Walled(CALL, "AJDR7"), LineWords(CALL));
-			Check("sitePoolTheCallOfficeAlone", AjarSite.PlacesOnly() && PoolS() == "pool: 270", PoolS());
+			Check("sitePoolItsTwoPlaces", AjarSite.PlacesOnly() && PoolS() == "pool: 270 271", PoolS());     // (the third version: the call office, the cold store)
 			Check("siteCallOfficePrizes", Things("RocketLauncher", 2444, -1088, 2588, -672) == 1 && Things("Soulsphere", 2444, -1088, 2588, -672) == 1
 				&& Things("RocketBox", 2444, -1088, 2588, -672) == 2, "");
 			Check("siteFrontDoorShut", CallDoor() < 1, String.Format("gap %.0f", CallDoor()));
@@ -1463,7 +1469,7 @@ class Map29Test : EventHandler
 		if (S())
 		{
 			mo.player.cheats |= CF_NOTARGET;
-			Check("wellThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			Check("wellFourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());
 			Check("wellPrizes", Things("BlueArmor", 3408, -1616, 3568, -1472) == 1 && Things("ShellBox", 3408, -1616, 3568, -1472) == 2, "");
 			Check("wellGateShut", WellGate() < 1, String.Format("gap %.0f", WellGate()));
 			Pose(mo, 3424, -1400, 270);
@@ -1513,7 +1519,7 @@ class Map29Test : EventHandler
 		{
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
-			Check("kioskThreeSecrets", level.total_secrets == 3 && level.found_secrets == 0, Secrets());
+			Check("kioskFourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());
 			let mega = First("Megasphere");
 			Check("kioskMegasphereInside", mega && InKiosk(mega.pos.xy) && Things("Megasphere", 1712, 8048, 1936, 8256) == 1, mega ? Where(mega) : "none");
 			m.MorningNow(PlayerPawn(mo));
@@ -1534,7 +1540,7 @@ class Map29Test : EventHandler
 		// the call office: BLANK IV into the site frame by script, stepped through
 		if (S()) { Carry(b4); madeDoor = b4; Vector2 p = Off(SITE_FRAME, 40); Pose(mo, p.x, p.y, InAngle(SITE_FRAME) + 180); h.UseFrame(F(SITE_FRAME), mo); Next(); }
 		if (S() && Ahead(mo, 180, 24)) { Check("kioskRunCallOffice", Region(mo) == "call office", RW(mo)); Next(); }
-		if (S() && Waited(5)) { Check("allThreeSecretsFound", level.found_secrets == 3 && level.total_secrets == 3, Secrets()); Next(); }
+		if (S() && Waited(5)) { Check("threeOfFourSecretsFound", level.found_secrets == 3 && level.total_secrets == 4, Secrets()); Next(); }     // (the fourth, the cold store's: map29towntest.zs)
 		// the turn's company: none in the kiosk
 		if (S() && (m.turnAt >= 0 && level.maptime - m.turnAt > LAST_WAVE + 35 * 20))
 		{
@@ -2161,7 +2167,7 @@ class Map29Test : EventHandler
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
 			Check("start", (mo.pos.xy - (2288, -150)).Length() < 1 && !h.carried && M().seat == M().gateBench, RW(mo));
-			Check("threeBlanksInTheRack", b1 && b2 && b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && AjarBlank.Uncut(b3) && h.blanks == 4
+			Check("threeBlanksInTheRack", b1 && b2 && b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && AjarBlank.Uncut(b3) && h.blanks == 5
 				&& Region(b1) == "shop" && Region(b2) == "shop" && Region(b3) == "shop", DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
 			Check("threePatternsThreeBays", Pat(150) && Pat(151) && Pat(152) && F(104) && F(102) && F(105) && Stand(301) && Stand(302) && Stand(303)
 				&& Walled(150, "AJPN0") && Walled(151, "AJPN1") && Walled(152, "AJPN2"), LineWords(150) .. "; " .. LineWords(151) .. "; " .. LineWords(152));

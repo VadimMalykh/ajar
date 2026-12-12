@@ -427,7 +427,7 @@ class DayReturnTest : EventHandler
 			oldAtFirstTic = OldDoors();
 			Check("nobodyThenInPeace", MonstersThen() == 0, String.Format("%d alive then", MonstersThen()));
 			Info(String.Format("pick-ups lying then at the start: %d", ItemsThen()));
-			if (mode != 2)
+			if (mode != 2 && mode != 14)                      // (14: the turn's companies come to the gate)
 			{
 				let mi = ThinkerIterator.Create("Actor");
 				Actor a;
@@ -445,8 +445,10 @@ class DayReturnTest : EventHandler
 		else if (mode == 11) Kiosk(mo);
 		else if (mode == 12) Views28(mo);
 		else if (mode == 13) Handles13(mo);
+		else if (mode == 14) Gate14(mo);
+		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
-		if (tic % 70 == 0 && mode != 3 && mode != 12) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST dayReturnDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -1399,6 +1401,148 @@ class DayReturnTest : EventHandler
 		V(mo, "THEN (by day), the night room from its west end", 330, OFF - 432, 0);
 		V(mo, "THEN (by day), the night room from its east end", 596, OFF - 432, 180);
 		V(mo, "THEN (by day), the route board", 440, OFF - 128, 0);
+		if (S()) Done();
+	}
+
+	// === MODE=14: the gate in the square's south side (PLAN.md, "MAP22: the town THEN behind the square's gate";
+	// tools/map_dayreturn.py, THE GATE AND THE HIGH STREET; tools/smoke_MAP22_14.cfg shoots every 70 tics from tic 85).
+	// First the views, THEN and the same spots NOW, each posed for 140 tics (two shots, the later kept), Vadim's view
+	// first: from before door 4 toward the gate, as his picture of MAP29's square by day looks at its gate. Then, by
+	// real movement, the gate holds a walk at it at both times (straight on and at a slant into either end), THEN also
+	// with RED in the hand, and USE at it does nothing. Then the turn (the clocked door in 124) with the player posed
+	// THEN behind the gate in the forecourt and seen: from the turn on, every tic, no monster comes south of the gate's
+	// line (GateWatch), while the square's companies come to it.
+	const GATE_MID = 112;      // the gate's middle (x 48..176)
+	const GATE_LINE = -640;    // the square's south side; the bars at -656, the passage between
+	bool watching;
+	double gateDeepest;        // the furthest south (NOW's y) a monster came in the street's x, after the turn
+	string gateDeepWho;
+	int gateMost, gateSeen;    // the most monsters at once within 128 of the gate; how many ever came there
+	Array<Actor> gateCame;
+	string said14;
+	void GateWatch()
+	{
+		int near = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0) continue;
+			bool then = InThen(a);
+			double y = a.pos.y - (then ? OFF : 0);
+			if (a.pos.x < -330 || a.pos.x > 420 || y > -400 || y < -2100) continue;
+			if (y < gateDeepest)
+			{
+				gateDeepest = y;
+				gateDeepWho = String.Format("a %s at (%.1f,%.1f) %s, t=%d", a.GetClassName(), a.pos.x, y, then ? "THEN" : "NOW", tic);
+			}
+			if (then && y < GATE_LINE + 128 && abs(a.pos.x - GATE_MID) < 128)
+			{
+				near++;
+				if (gateCame.Find(a) == gateCame.Size()) gateCame.Push(a);
+			}
+		}
+		gateMost = max(gateMost, near);
+		gateSeen = gateCame.Size();
+	}
+	// each view held 210 tics (V's 140 and 70 more), so that of the cfg's shots every 70 the third of each is in it
+	void V14(Actor mo, bool then, string what, double x, double y, double ang, double pitch = 0)
+	{
+		V(mo, (then ? "THEN " : "NOW ") .. what, x, y + (then ? OFF : 0), ang, pitch);
+		if (S()) Wait(70);
+	}
+	void Views14(Actor mo, bool then)
+	{
+		V14(mo, then, "Vadim's view: from before door 4 toward the gate, as his picture of MAP29's square", 112, -120, 270);
+		V14(mo, then, "from the square's middle toward the gate", 0, -330, 289);
+		V14(mo, then, "close to the gate, looking up through it", 112, -600, 270, -30);
+		V14(mo, then, "the gate close, straight on", 112, -540, 270, -6);
+		V14(mo, then, "at a slant, from before the first-aid post by the shelter", 214, -260, 252);
+		V14(mo, then, "from the west, by the museum's door", -470, -470, 343);
+		V14(mo, then, "from door 4 of the bus", 64, -24, 274);
+		V14(mo, then, "from the east pocket past the bus's end", 520, 60, 240);
+		V14(mo, then, "from the west pocket past the bus's end", -520, 60, 312);
+		V14(mo, then, "from the lane's east end", 600, 320, 243);
+		V14(mo, then, "from the lane's west end", -600, 320, 306);
+		V14(mo, then, "the bus's south face, its route plates", 0, -150, 90);
+		V14(mo, then, "the bus's north face, its route plates", 0, 330, 270);
+		V14(mo, then, "the shelter's timetable", 480, -90, 270);
+	}
+	// a walk at the gate from 80 before it, facing `ang`, at x: held at the gate's line
+	void HoldAt(Actor mo, bool then, double x, double ang, string what)
+	{
+		double dy = then ? OFF : 0;
+		if (S()) Put(mo, x, dy + GATE_LINE + 80, ang);
+		if (S()) Push(mo, ang, 70);
+		if (S()) { Check(what, InThen(mo) == then && mo.pos.y >= dy + GATE_LINE - 0.5 && mo.pos.y < dy + GATE_LINE + 40, Where(mo)); Next(); }
+	}
+	// USE at the gate, facing it from its line: nothing is said, nothing moves, the door carried stays carried
+	void UseAtGate(Actor mo, bool then, AjarDoor carrying, string what)
+	{
+		double dy = then ? OFF : 0;
+		if (S()) Put(mo, GATE_MID, dy + GATE_LINE + 2, 270);
+		if (S()) { h.said = ""; said14 = Where(mo); Use(mo, 270); }
+		if (S()) Wait(35);
+		if (S())
+		{
+			bool still = abs(FZ(GATE_MID, dy - 648)) < 0.5 && abs(CZ(GATE_MID, dy - 648) - 128) < 0.5;
+			bool held = carrying ? h.carried == carrying && carrying.carried && !carrying.frame : !h.carried;
+			Check(what, h.said == "" && still && held && mo.pos.y >= dy + GATE_LINE - 0.5, String.Format("said \"%s\"; the passage %.0f..%.0f; carried %s; before %s, now %s", h.said, FZ(GATE_MID, dy - 648), CZ(GATE_MID, dy - 648), h.carried ? h.carried.Label() : "-", said14, Where(mo)));
+			Next();
+		}
+	}
+	void Gate14(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		Views14(mo, true);
+		Views14(mo, false);
+		if (S()) { mo.bInvisible = false; Next(); }
+		// the walk, at both times, empty-handed
+		HoldAt(mo, true, GATE_MID, 270, "gateHoldsAWalkThen");
+		HoldAt(mo, true, 64, 250, "gateHoldsAWalkAtItsWestEndThen");
+		HoldAt(mo, true, 150, 280, "gateHoldsAWalkAtItsEastEndThen");      // (the square's lamp at (192, -608))
+		UseAtGate(mo, true, null, "useAtTheGateDoesNothingThen");
+		HoldAt(mo, false, GATE_MID, 270, "walledUpGatewayHoldsAWalkNow");
+		HoldAt(mo, false, 64, 250, "walledUpGatewayHoldsAtItsWestEndNow");
+		HoldAt(mo, false, 150, 280, "walledUpGatewayHoldsAtItsEastEndNow");
+		UseAtGate(mo, false, null, "useAtTheWalledUpGatewayDoesNothingNow");
+		// with RED in the hand (down from 121), THEN; then RED back in 121
+		if (S()) Put(mo, -192, OFF - 24, 90);
+		if (S()) Use(mo, 90);
+		if (S()) { Check("tookRedForTheGate", h.carried == red, h.said); Next(); }
+		HoldAt(mo, true, GATE_MID, 270, "gateHoldsAWalkWithADoorThen");
+		HoldAt(mo, true, 64, 250, "gateHoldsAWalkWithADoorAtItsWestEndThen");
+		UseAtGate(mo, true, red, "useAtTheGateWithADoorDoesNothingThen");
+		if (S()) Put(mo, -192, OFF - 24, 90);
+		if (S()) Use(mo, 90);
+		if (S()) { Check("redBackIn121", F(121).door == red && !h.carried, h.said); Next(); }
+		if (S()) Wait(35);
+		// the turn: the clocked door from the fitters' corner into 124
+		if (S()) Put(mo, 200, OFF + 960, 0);
+		if (S()) Use(mo, 0);
+		if (S()) { Check("tookClockedForTheTurn", h.carried == clocked, h.said); h.keepAmbushers = true; Next(); }   // they stay and come, as in play
+		if (S()) Put(mo, 64, OFF - 120, 90);
+		if (S()) Go(mo, 64, OFF - 28);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(10);
+		if (S())
+		{
+			Check("turnedForTheGate", DR().turned && F(124).door == clocked, h.said);
+			gateDeepest = 0;
+			watching = true;
+			Next();
+		}
+		// the player behind the gate, in the forecourt THEN, seen, facing it: the square's companies come to it
+		if (S()) { Put(mo, GATE_MID, OFF - 760, 90); mo.player.cheats &= ~CF_NOTARGET; }
+		if (S()) Wait(1575);
+		if (S())
+		{
+			Check("noMonsterSouthOfTheGate", gateDeepest >= GATE_LINE - 0.5, gateDeepWho != "" ? "the furthest south: " .. gateDeepWho : "none came near");
+			Check("theCompaniesCameToTheGate", gateSeen > 0, String.Format("%d came within 128 of it, %d at once at the most; %d alive THEN", gateSeen, gateMost, MonstersThen()));
+			Info(String.Format("the furthest south a monster came: %s", gateDeepWho != "" ? gateDeepWho : "-"));
+			Check("playerStillBehindTheGate", InThen(mo) && mo.pos.y < OFF + GATE_LINE - 16 - 0.5 && mo.pos.y > OFF - 2100, Where(mo));
+			Next();
+		}
 		if (S()) Done();
 	}
 

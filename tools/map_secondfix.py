@@ -73,7 +73,7 @@ own coordinates (x east, y north):
                -2240..-2192 (SITE_GAP); in it a wall's first courses x 1880..1896, y -2240..-1856 with a stone pier
                y -2160..-1936 and in the pier the site frame (SITE_FRAME 160, its mouth y -2080..-2016 facing east,
                its plate on the north jamb), the fitters' trestle x 1952..1976, y -2192..-2096 with BLANK IV
-               (BLANK4_AT), the site lamp, planks and bricks behind the wall. On the street's side a scaffold board
+               (BLANK4_AT) and BLANK V (BLANK5_AT, the third version), the site lamp, planks and bricks behind the wall. On the street's side a scaffold board
                stood against the hoarding's north panel by the gap (SITE_PLANK x 2048..2052, y -2186..-2172, 126 high).
   the yard     MAP04's yard, its balcony, roof, loft and light well (scenery), DX4/DY4 = (2880, -1344): yard x
                2880..4416, y -1344..-192. The stair to the roofs: from the yard's south front x 3408..3504 (y -1344)
@@ -121,9 +121,10 @@ doorway: NOW's frame end, THEN's far end), GATE_ID 2994, the patterns 150, 151, 
 sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992, NOW_SKY_TAG 2988 (NOW's square: its own night), DOOR4_SHUT_TAG 2989
 (door 4's shutter THEN); thing ids LAMP_TID 2991, BENCH_TID 2995, PORCH_BENCH_TID 2998, VOICE_TID 2996, SHEET_TID 2997,
 the stands 301, 302, 303 (stage 2). PUZZLE: stage 2. The second version (2026-12-11): line ids SITE_FRAME 160 (its
-AjarFrame thing the same), 270 (the call office's stray place: ajarmap.STRAY_ID); sector tags TRESTLE_TAG 2982 (the
+AjarFrame thing the same), 270 (the call office's stray place: ajarmap.STRAY_ID), 271 (the cold store's, the third version); sector tags TRESTLE_TAG 2982 (the
 trestle's 3D floor), CALL_DOOR_TAG 2983 (the call office's front door), WELL_GATE_TAG 2984 (the light well's bolted
-door). Secrets (special 1024, one sector each): the call office's CALL_SECRET, the light well's floor, NOW's kiosk.
+door). Secrets (special 1024, one sector each): the call office's CALL_SECRET, the light well's floor, NOW's kiosk,
+the market's cold store (map_secondfix_town.COLD_SECRET).
 
 NOW's square (Vadim's second play, 2026-12-10: "What's this? Draft?", of the painted night through door 4): MAP22's NOW
 square with the old bus standing free in it (its two faces, its ends, the ground past them, the strip behind it and the
@@ -870,9 +871,10 @@ SITE_PIER = (-2160, -1936)              # the stone pier the frame is set in: a 
 SITE_COURSES = ((-2240, -2160), (-1936, -1856))     # the first courses either side, 32 high; 64 of ground round each end
 TRESTLE = (1952, -2192, 1976, -2096)    # the fitters' trestle: a board 24 by 96, 36 to 44 up (a 3D floor), four legs
 TRESTLE_TAG = 2982
-TRESTLE_CONTROL = (1000, -3300, 1064, -3236)        # its control sector, off the map
+TRESTLE_CONTROL = (200, -3300, 264, -3236)          # its control sector, off the map (west of the back lane)
 TRESTLE_LEGS = [(x, y, x + 8, y + 8) for x in (1956, 1964) for y in (-2188, -2108)]
 BLANK4_AT = dict(x=1984, y=-2144, angle=0)          # BLANK IV, leaning on the trestle's east side, facing the gap
+BLANK5_AT = dict(x=1964, y=-2086, angle=90)         # BLANK V (the third version), leaning on its north end, by the frame
 SITE_LAMP = (1928, -1912)               # the site lamp, by the pier's north end
 SITE_STONE, SITE_BRICK = "AJ29PT", "AJ4XR"          # the pier (ashlar in the lab's stone), the courses
 SITE_PLATE = "AJ29PL"                   # the plate ROOM 14 / NOT BUILT (the lab's AJSITEP's) on the pier's stone
@@ -920,7 +922,8 @@ def site():
         m.line((SITE_BACK, y), (SITE_FRONT, y), mid=SITE_STONE, dontpegbottom=True)    # its ends, over the courses
     m.thing(*SITE_LAMP, LAMP, id=LAMP_TID)
     m.thing(BLANK4_AT["x"], BLANK4_AT["y"], ajarmap.DOOR_T, angle=BLANK4_AT["angle"], args=(0, ajarmap.BLANK4, 0, 0))
-    ajarmap.places_only(m, x1 + 32, y1 + 32)                           # the level's Stray pool: the call office alone
+    m.thing(BLANK5_AT["x"], BLANK5_AT["y"], ajarmap.DOOR_T, angle=BLANK5_AT["angle"], args=(0, ajarmap.BLANK5, 0, 0))
+    ajarmap.places_only(m, x1 + 32, y1 + 32)                           # the level's Stray pool: its stray places alone
     # the trestle's board: a solid 3D floor 36..44 over the trestle's sectors; its control sector off the map
     c = TRESTLE_CONTROL
     m.sector(rect(*c), floor=36, ceil=44, light=LT + 40, wall="AJWOOD", ftex="AJBOARD", ctex="AJBOARD")
@@ -1600,6 +1603,8 @@ def trail():
 
 
 trail()
+import sys, map_secondfix_town                                       # the third version's ground (stage 1)
+MEASURE += map_secondfix_town.build(sys.modules[__name__])
 
 # The model (tools/build.py proves it as the lab's: tools/solve.py, "The fitter's rules"). The lab's graph with this
 # level's places: "street" is one ground with a door (the forecourt, the street, the dock, the fitting shop, the yard,
@@ -1611,7 +1616,8 @@ trail()
 # so the model needs no place for it.
 PUZZLE = dict(
     start="street", goal="exit", complete=True, home_frame=ajarmap.HOME,
-    names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III", ajarmap.BLANK4: "BLANK IV"},
+    names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III", ajarmap.BLANK4: "BLANK IV",
+           ajarmap.BLANK5: "BLANK V"},
     walk=[("street", "night"), ("night", "street"),
           ("street", "gallery"),                                # the lantern's lip: a drop of 96
           ("gallery", "street", "", "squeeze"),                 # the lantern's narrow stair
@@ -1622,7 +1628,8 @@ PUZZLE = dict(
           ("street", "bench"), ("bench", "street"),
           ("lobby", "vault", "t"), ("vault", "lobby", "t"),
           ("street", "site", "", "squeeze"), ("site", "street", "", "squeeze"),     # the hoarding's gap
-          ("call office", "street")],                           # its front door: opens from inside only
+          ("call office", "street"),                            # its front door: opens from inside only
+          ("cold store", "street")],                            # its steel door onto the market: the same (the third version)
     keys={"t": "bench"},
     frames={150: "street", 151: "hall", 152: "gallery", 104: "gallery", 102: "hall", 105: "lobby",
             ajarmap.HOME: "night"},
@@ -1631,12 +1638,16 @@ PUZZLE = dict(
     stands={t: "lobby" for t in STANDS},
     doors={VIOLET: dict(home="night", lean="vault"),
            BLANK1: dict(blank=True, lean="street"), BLANK2: dict(blank=True, lean="street"),
-           BLANK3: dict(blank=True, lean="street"), ajarmap.BLANK4: dict(blank=True, lean="site")},
+           BLANK3: dict(blank=True, lean="street"), ajarmap.BLANK4: dict(blank=True, lean="site"),
+           ajarmap.BLANK5: dict(blank=True, lean="site")},
     # the building site (the second version): its frame takes BLANK IV, which is cut onto nothing and opens at once
-    # onto the level's one stray place, the call office (a secret); the call office is lost for good if he does not
-    # step through in the Stray door's five seconds: `optional` (tools/build.py proof: printed, not a failure)
-    sites={SITE_FRAME: "site"}, pool=["call office"], pool_only=True,
-    optional=("call office",),
+    # onto a stray place (a secret); a place is lost for good if he does not step through in the Stray door's five
+    # seconds: `optional` (tools/build.py proof: printed, not a failure). The third version: BLANK V leans beside
+    # BLANK IV, and the pool is two places, the call office and the market's cold store: the game never draws the same
+    # place twice running (ajar.zs DrawStray), so the two blanks open onto the two places, in either order. The solver
+    # takes a draw between two places as luck, so solve.lost() names both as lost from the start: both `optional`.
+    sites={SITE_FRAME: "site"}, pool=["call office", "cold store"], pool_only=True,
+    optional=("call office", "cold store"),
 )
 
 
