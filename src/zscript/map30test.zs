@@ -26,10 +26,11 @@
 //   times), up the steps to the landing, then looptest.zs's walk from there (LoopTest.TakeOver: through the breach,
 //   Seize, the old hall, the old cell, the capsule, the night room, the mouth, RED hung in 101, THE END, the level
 //   left); MAP01's two doors watched every tic; 3 refusals (and AFTER with R2 free and R3 taken: no way south); 4
-//   views (screenshots, cfg); 5 round the bus at the four times (task `map30-square`: the pockets x 1600..1776 and 2576..2752, y 656..896, the west one's outer part x
-//   1536..1600, y 656..720, the strip behind the bus y 848..896, walked by real movement; the pockets' walls and the
-//   lane's fence along y 896 run at); 6 the views of the houses round the square, the forecourt and the lane alone
-//   (mode 4 takes them too, from its view 32 on).
+//   views (screenshots, cfg); 5 round the bus at the four times (task `map30-square2`: the pockets x 1536..1776 and
+//   2576..2816, y 656..896, the lane x 1536..2816, y 896..1152 and the strip behind the bus y 848..896, walked by real
+//   movement; the lane's and the pockets' walls, the depot's gate and the wicket run at); 6 the views of the houses round
+//   the square, the forecourt and the lane (mode 4 takes them too, from its view 32 on); 7 the bus as a block: views
+//   over it from the square and from the lane, each door close (task `map30-square2`, the lab).
 //   10 the south ground walked at every time (task `map30-whole`); 11 its views, the plan and the board's names.
 
 class Map30Test : EventHandler
@@ -232,6 +233,7 @@ class Map30Test : EventHandler
 		else if (mode == 11) GroundViews(mo);
 		else if (mode == 5) Lane(mo);
 		else if (mode == 6 && T() % 70 == 0) SquareViews(mo, T() / 70);
+		else if (mode == 7 && T() % 70 == 0) BusViews(mo, T() / 70);
 		Drive(mo);
 	}
 
@@ -830,11 +832,12 @@ class Map30Test : EventHandler
 	}
 
 	// --- 5: round the bus at each time (real movement) ------------------------------------------------------------
-	// AFTER, NOW, THEN, BEFORE in turn (he is set down in the square at each): into the west pocket (x 1600..1776, y
-	// 656..896), its outer part (x 1536..1600, y 656..720), along the strip behind the bus (y 848..896) to the east
-	// pocket (x 2576..2752), by the shelter back to the square; then at each of RUNS he runs at a wall or at the lane's
-	// fence (y 896) for 35 tics and must stay behind the bus or in a pocket, at that time (no doorway taken, the lane
-	// not entered).
+	// AFTER, NOW, THEN, BEFORE in turn (he is set down in the square at each; task `map30-square2`: the bus a block, the
+	// pockets 240 wide, the lane walked, as MAP22's): into the west pocket (x 1536..1776, y 656..896), into the lane (x
+	// 1536..2816, y 896..1152), along the strip behind the bus (y 848..896), into the east pocket (x 2576..2816), by the
+	// shelter back to the square; then at each of RUNS he runs at a wall of the lane or a pocket, at the depot's gate or
+	// at the wicket for 35 tics and must stay in the lane, behind the bus or in a pocket, at that time (every way out of
+	// the lane shut, no doorway taken).
 	static int LaneTime(int i) { return i == 0 ? AjarThen.T_AFTER : i == 1 ? AjarThen.T_NOW : i == 2 ? AjarThen.T_THEN : AjarThen.T_BEFORE; }
 	static string LaneName(int i) { return i == 0 ? "After" : i == 1 ? "Now" : i == 2 ? "Then" : "Before"; }
 	bool InBox(Actor mo, int t, double x1, double y1, double x2, double y2)
@@ -842,13 +845,13 @@ class Map30Test : EventHandler
 		double y = mo.pos.y - Y(t);
 		return TimeOf(mo) == t && mo.pos.x > x1 && mo.pos.x < x2 && y > y1 && y < y2;
 	}
-	// behind the bus or in a pocket (or the west one's outer part) at time t: south of the lane's fence
+	// in the lane, behind the bus or in a pocket at time t (not on the bus, not through a way out)
 	bool Behind(Actor mo, int t)
 	{
 		if (TimeOf(mo) != t) return false;
 		double x = mo.pos.x, y = mo.pos.y - Y(t);
-		if (x <= 1536 || x >= 2752 || y <= 656 || y >= 896) return false;
-		return x > 1600 || y < 720;
+		if (x <= 1536 || x >= 2816 || y <= 656 || y >= 1152) return false;
+		return !(x > 1776 && x < 2576 && y > 704 && y < 848);
 	}
 	// what stands in the lane, the pockets and the strip behind the bus at time t: lamps (Column) only, two but AFTER
 	string LaneThings(int t, out int lamps, out int others)
@@ -867,11 +870,11 @@ class Map30Test : EventHandler
 		}
 		return String.Format("lamps %d, others %d%s", lamps, others, what);
 	}
-	static const double RUN_X[] = { 1700, 2176, 2660, 1630, 1650, 2700, 1570, 1570, 1640, 2720 };
-	static const double RUN_Y[] = { 860, 870, 860, 870, 800, 800, 690, 690, 700, 700 };
-	static const double RUN_A[] = { 90, 90, 90, 135, 180, 0, 180, 90, 270, 270 };
-	static const string RUN_N[] = { "FenceWest", "FenceMiddle", "FenceEast", "FenceCorner", "WestPocketWall", "EastPocketWall",
-		"OuterPartWest", "OuterPartNorth", "WestPocketSouthWall", "EastPocketSouthWall" };
+	static const double RUN_X[] = { 2000, 2368, 2640, 1580, 2780, 1580, 1580, 2780, 1600, 2750 };
+	static const double RUN_Y[] = { 1100, 1110, 1110, 1000, 1000, 1110, 780, 780, 700, 700 };
+	static const double RUN_A[] = { 90, 90, 90, 180, 0, 135, 180, 0, 270, 270 };
+	static const string RUN_N[] = { "LaneNorthWall", "DepotGate", "Wicket", "LaneWestEnd", "LaneEastEnd", "LaneCorner",
+		"WestPocketWall", "EastPocketWall", "WestPocketSouthWall", "EastPocketSouthWall" };
 	const RUNS = 10;
 	const LANE_STEPS = 6 + RUNS;
 	void Lane(Actor mo)
@@ -895,23 +898,23 @@ class Map30Test : EventHandler
 		}
 		else if (k == 1)
 		{
-			if (T() == 0) { Go(1700, 720 + dy); Go(1690, 800 + dy); }
-			else Upto(Arrived() && InBox(mo, t, 1600, 656, 1776, 896), 600, "roundWestPocket" .. n, Where(mo));
+			if (T() == 0) { Go(1700, 720 + dy); Go(1600, 800 + dy); }
+			else Upto(Arrived() && InBox(mo, t, 1536, 656, 1776, 896), 600, "roundWestPocket" .. n, Where(mo));
 		}
 		else if (k == 2)
 		{
-			if (T() == 0) { Go(1640, 690 + dy); Go(1568, 690 + dy); }
-			else Upto(Arrived() && InBox(mo, t, 1536, 656, 1600, 720), 600, "roundOuterPart" .. n, Where(mo));
+			if (T() == 0) { Go(1640, 950 + dy); Go(2420, 960 + dy); Go(2420, 1080 + dy); }
+			else Upto(Arrived() && InBox(mo, t, 1536, 896, 2816, 1152), 900, "roundLane" .. n, Where(mo));
 		}
 		else if (k == 3)
 		{
-			if (T() == 0) { Go(1690, 700 + dy); Go(1690, 872 + dy); Go(2176, 872 + dy); }
+			if (T() == 0) { Go(2176, 960 + dy); Go(2176, 872 + dy); }
 			else Upto(Arrived() && InBox(mo, t, 1776, 848, 2576, 896), 900, "roundBehindTheBus" .. n, Where(mo));
 		}
 		else if (k == 4)
 		{
-			if (T() == 0) { Go(2660, 872 + dy); Go(2690, 760 + dy); }
-			else Upto(Arrived() && InBox(mo, t, 2576, 656, 2752, 896), 600, "roundEastPocket" .. n, Where(mo));
+			if (T() == 0) { Go(2660, 872 + dy); Go(2700, 760 + dy); }
+			else Upto(Arrived() && InBox(mo, t, 2576, 656, 2816, 896), 600, "roundEastPocket" .. n, Where(mo));
 		}
 		else if (k == 5)
 		{
@@ -977,21 +980,24 @@ class Map30Test : EventHandler
 		else if (v >= 32) SquareViews(mo, v - 32);
 	}
 
-	// --- 4 (from view 32) and 6 (these alone): the houses round the square, the lane seen behind the bus (task
-	// `map30-square`): at AFTER (the doors home by script: R1 free), NOW and THEN the same eighteen, BEFORE four, and
-	// his spot AFTER with R1 taken again (BLUE back in a) last. Time 0 AFTER, 1 NOW, 2 THEN, 3 BEFORE
-	static const double SV_X[] = { 2150, 1700, 2360, 1700, 2360, 2224, 2070, 2224, 1690, 1630, 2730, 2730, 2680, 1800, 2540, 1740, 2180, 2470 };
-	static const double SV_Y[] = { 520, 620, 620, 110, 110, -150, -230, -700, 872, 860, 872, 860, 800, 864, 872, 880, 950, 1040 };
-	static const double SV_A[] = { 270, 316, 234, 38, 142, 90, 40, 90, 0, 330, 180, 215, 205, 20, 200, 228, 145, 60 };
-	static const double SV_P[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, -6, 0, -6, -14, 0, -8, -10, 0, 0 };
-	// his spot; the square's four corners across it (north-west, north-east, south-west, south-east); the forecourt at
-	// the gateway under the houses; its south-west corner to the north-east; the street further south; the west pocket
-	// along the strip behind the bus; the west pocket across the bus's front end at the houses; the east pocket along
-	// the strip; the east pocket across the bus's back end; by the bus's back end (the arcade's front behind its corner);
-	// the strip behind the bus along the fence; the strip back over the bus at the houses; the west house's
-	// north end from the west pocket; in the lane (not his to stand in): a bench at a slant, the depot's gate and the wicket
-	const SV_N = 18;
-	static const int SV_BEFORE[] = { 0, 5, 13, 1 };
+	// --- 4 (from view 32) and 6 (these alone): the houses round the square, the street open over the gate, the lane
+	// walked behind the bus (tasks `map30-square`, `map30-square2`): at AFTER (the doors home by script: R1 free), NOW
+	// and THEN the same twenty, BEFORE four, then AFTER with R1 taken again (BLUE back in a) his first spot. Time 0
+	// AFTER, 1 NOW, 2 THEN, 3 BEFORE
+	static const double SV_X[] = { 2300, 2290, 2700, 2030, 2176, 1580, 2780, 1700, 2360, 1700, 2360, 2224, 2070, 2224, 1600, 1580, 2560, 2470, 2180, 2790 };
+	static const double SV_Y[] = { 450, 250, 872, 360, 1120, 1020, 1020, 620, 620, 110, 110, -150, -230, -700, 800, 700, 1130, 1040, 950, 880 };
+	static const double SV_A[] = { 270, 270, 180, 90, 270, 0, 180, 316, 234, 38, 142, 90, 40, 90, 0, 30, 230, 60, 145, 210 };
+	static const double SV_P[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -6, 0, 0, 0, 0 };
+	// his three spots (task `map30-square2`): south at the gateway from (2300, 450), south from (2290, 250), from the east
+	// pocket west along the strip behind the bus (his picture's line; at (2660, 780) the bus's back end fills the view);
+	// from the square's middle north over the bus; from the lane's north side south over the bus; the lane's west end,
+	// its east end; the square's four corners across it (north-west, north-east, south-west, south-east); the forecourt
+	// at the gateway; its south-west corner to the north-east; the street further south; the west pocket along the
+	// strip behind the bus; the west pocket across the bus's front end at the houses; the lane's north side to the
+	// south-west over the bus; the depot's gate and the wicket; a bench at a slant; the east pocket's north-east part
+	// across the bus's back end
+	const SV_N = 20;
+	static const int SV_BEFORE[] = { 0, 3, 4, 11 };
 	void SquareViews(Actor mo, int k)
 	{
 		if (k == 0)
@@ -1032,5 +1038,47 @@ class Map30Test : EventHandler
 		}
 		else { Done(); return; }
 		Pose(mo, SV_X[i], SV_Y[i] + Y(LaneTime(t)), SV_A[i], SV_P[i]);
+	}
+
+	// --- 7: the bus as a block (task `map30-square2`, the lab; tools/ajarmap.py bus(block=), bus_body): over its roof
+	// from the square and from the lane, at AFTER, NOW and THEN the same ten (BEFORE two), then each door of each time's
+	// bus close: looking in and up from the strip, up in the vestibule, through the doorway, back out from the squeeze.
+	// Time 0 AFTER, 1 NOW, 2 THEN, 3 BEFORE
+	static const double BV_X[] = { 2176, 2176, 1850, 2380, 1700, 2560, 1900, 2176, 1650, 2700 };
+	static const double BV_Y[] = { 400, 620, 250, 250, 600, 680, 1130, 1100, 1050, 1050 };
+	static const double BV_A[] = { 90, 90, 60, 110, 30, 178, 300, 270, 315, 225 };
+	static const double BV_P[] = { 0, 0, 0, 0, 0, -8, 0, 0, 0, 0 };
+	// from the square, mid-square; close at the strip; from the south-west corner; from the south-east; from the west
+	// corner along the bus; along the bus's face from the east pocket, up; from the lane's north wall to the south-east;
+	// from the lane's middle; from the lane's west end; from its east end
+	const BV_N = 10;
+	static const int BV_BEFORE[] = { 0, 6 };
+	static const int BD_T[] = { 0, 1, 1, 2, 2, 3 };
+	static const double BD_X[] = { 2080, 2080, 2208, 2208, 2336, 2336 };
+	static const double BD_Y[] = { 668, 744, 736, 716 };
+	static const double BD_A[] = { 90, 90, 90, 270 };
+	static const double BD_P[] = { -25, -50, 0, -30 };
+	void BusViews(Actor mo, int k)
+	{
+		int t;
+		int n = 3 * BV_N + 2;
+		if (k < 3 * BV_N)
+		{
+			t = k / BV_N;
+			int i = k % BV_N;
+			Pose(mo, BV_X[i], BV_Y[i] + Y(LaneTime(t)), BV_A[i], BV_P[i]);
+		}
+		else if (k < n)
+		{
+			int i = BV_BEFORE[k - 3 * BV_N];
+			Pose(mo, BV_X[i], BV_Y[i] + Y(AjarThen.T_BEFORE), BV_A[i], BV_P[i]);
+		}
+		else if (k < n + 24)
+		{
+			int d = (k - n) / 4, j = (k - n) % 4;
+			Pose(mo, BD_X[d] + 32, BD_Y[j] + Y(LaneTime(BD_T[d])), BD_A[j], BD_P[j]);
+		}
+		else { Done(); return; }
+		Info(String.Format("busview %d: %s pitch %.0f", k, Where(mo), mo.pitch));
 	}
 }

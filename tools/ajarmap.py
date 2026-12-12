@@ -732,7 +732,7 @@ def brass_pair(m, w1, w2, e1, e2, floor, a, b, *, outs=((-1, 0), (1, 0))):
 BUS_H = 144         # how tall the bus stands
 
 
-def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=False, livery="B", **ground):
+def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=False, livery="B", block=None, **ground):
     """One face of the bus (Vadim's idea, 2026-11-16; MAP10): the flat red
     outline of a bus standing at its stop, 800 long, with room for six
     openings: one in each of `slots` (0..5, west to east), numbered from
@@ -755,10 +755,17 @@ def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=Fals
     round the bus, and bus_ends() gives the bus its front and its back.
     The engine draws sky over a solid block as far up as the sky goes, so
     nothing that can be seen behind a free bus may stand taller than it:
-    the walls of the place it stands in are BUS_H high (sky at BUS_H)."""
+    the walls of the place it stands in are BUS_H high (sky at BUS_H).
+
+    `block` (MAP30, task map30-square2, 2026-12-12: Vadim, behind the bus, "Houses should be visible in full"): the
+    sky's height over the place (512). The bus is then a true block, bus_body(): a sector BUS_H high under that sky,
+    so that what stands behind it is seen whole over its roof. The strip's sky is at `block`, the face's pictures
+    are lower textures (the body's side) instead of middle textures of one-sided lines. Without it every map builds
+    as before."""
     y2 = y - face * deep
-    m.sector(rect4(x, min(y, y2), x + 800, max(y, y2)), floor=floor, ceil=floor + BUS_H,
+    m.sector(rect4(x, min(y, y2), x + 800, max(y, y2)), floor=floor, ceil=block or floor + BUS_H,
              **dict(dict(light=170, wall=f"AJ{livery}US", ctex="F_SKY1"), **ground))
+    pic = "lower" if block else "mid"
     mouths, slots = [], list(slots)
     for k in range(11):                    # eleven pieces of 64 between the two ends: a door's place and a panel by turns
         a = (x + 48 + 64 * k, y)
@@ -768,25 +775,113 @@ def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=Fals
             m.line(a, b, upper=f"AJ{livery}N{first + slots.index(k // 2)}")
         else:                              # no two panels alike side by side (gfx_bus: AJ?US, AJ?US1..4)
             v = (k * 3 + (2 if face < 0 else 0) + first) % 5
-            m.line(a, b, mid=f"AJ{livery}US{v or ''}")
+            m.line(a, b, **{pic: f"AJ{livery}US{v or ''}"})
     for k in slots:
         mouths.append(((x + 48 + 128 * k, y), (x + 112 + 128 * k, y)))
     # an end's texture has the bus's corner on its left (Z) or its right (Y), as it is looked at
     ends = [((x, y), (x + 48, y), "Z" if face > 0 else "Y"), ((x + 752, y), (x + 800, y), "Y" if face > 0 else "Z")]
     for a, b, end in ends:
-        m.line(a, b, mid=f"AJ{livery}US{end}")
+        m.line(a, b, **{pic: f"AJ{livery}US{end}"})
     if not free:
         for a, b in (((x, y), (x, y2)), ((x + 800, y), (x + 800, y2))):
             m.line(a, b, mid=f"AJ{livery}USZ")
     return mouths
 
 
-def bus_ends(m, x, y, livery="B"):
+def bus_ends(m, x, y, livery="B", block=False):
     """The front (west) and the back (east) of a free-standing bus whose two
-    faces are bus(x, y, face=1) and bus(x, y + BUS_H, face=-1): 144 wide."""
+    faces are bus(x, y, face=1) and bus(x, y + BUS_H, face=-1): 144 wide.
+    `block`: a block bus (bus(block=)): the pictures are the body's lower textures."""
     for xx, tex in ((x, f"AJ{livery}USF"), (x + 800, f"AJ{livery}USR")):
         m.cut((xx, y), (xx, y + 144))
-        m.line((xx, y), (xx, y + 144), mid=tex)
+        m.line((xx, y), (xx, y + 144), **{"lower" if block else "mid": tex})
+
+
+BUS_ROOF = "AJTRIMF"                    # a block bus's roof (never seen from the ground)
+
+
+def _edges(poly):
+    return {frozenset((a, b)) for a, b in zip(poly, poly[1:] + poly[:1])}
+
+
+def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
+    """The body of a block bus (bus(block=sky), task map30-square2, 2026-12-12) whose two faces are bus(x, y, face=1)
+    and bus(x, y + BUS_H, face=-1), made after every room inside its footprint (x..x + 800, y..y + BUS_H): the door's
+    openings, squeezes, vestibules and the recesses and stubs of the frames, far sides and doorways in it. Laid so that
+    nothing over the bus is drawn but the sky at `sky` and what stands behind it:
+    - the body: the footprint but those rooms, sectors with their floor at BUS_H (its faces' pictures their lower
+      textures, bus() and bus_ends()) and the sky at `sky` over them;
+    - each room (but a stub) keeps its floor and gets the sky at `sky`; its head, from its ceiling up to BUS_H, is a
+      solid 3D floor (Sector_Set3dFloor(tag, 1, 1 + 16, 255): no light effects, so each room keeps its own light; its
+      sides the upper texture of the line they stand on: the plate over a door is the mouth line's upper, as it was),
+      its bottom the room's ceiling flat; one control sector (64 square, off the map, from `control` on 96 apart) for
+      each kind of head (its bottom, flat and light), tags from `tag` on. Between a room and the body the line shows
+      the room's wall as its lower (the body's floor over the room), nothing over the roof;
+    - a stub (the back of a portal line: on a two-sided line GZDoom's portal fills only the opening between the back
+      sector's floor and ceiling) keeps its ceiling, so that the portal stays as high as the door; with `stub_sky`
+      that ceiling is the sky (two sky ceilings side by side draw no upper wall).
+    Returns the next free tag."""
+    box = (x, y, x + 800, y + BUS_H)
+
+    def bb(poly):
+        xs, ys = [v[0] for v in poly], [v[1] for v in poly]
+        return min(xs), min(ys), max(xs), max(ys)
+    rooms = [i for i, p in enumerate(m.polys) if box[0] <= bb(p)[0] and bb(p)[2] <= box[2] and box[1] <= bb(p)[1]
+             and bb(p)[3] <= box[3]]
+    edges = {i: _edges(m.polys[i]) for i in rooms}
+    stubs = set()
+    for key, v in m.lineprops.items():
+        if v.get("special") == 156:
+            two = [i for i in rooms if key in edges[i]]
+            if len(two) == 2:
+                stubs.add(max(two))         # recess() makes the recess, then the stub
+    heads = {}
+    for i in rooms:
+        s = m.sectors[i]
+        if i in stubs:
+            if stub_sky:
+                s["ctex"] = "F_SKY1"
+            s["d_bus_stub"] = 1
+            continue
+        k = (s["ceil"], s["ctex"], s["light"], s["wall"])
+        if k not in heads:
+            heads[k] = tag + len(heads)
+        ids = str(s["raw"].get("moreids", "")).split()
+        s["raw"] = dict(s["raw"], moreids=" ".join(ids + [str(heads[k])]))
+        s.update(ceil=sky, ctex="F_SKY1", d_bus="room")
+    # the body: the footprint's grid cells outside every room, joined along each row
+    xs = sorted({box[0], box[2]} | {c for i in rooms for c in (bb(m.polys[i])[0], bb(m.polys[i])[2])})
+    ys = sorted({box[1], box[3]} | {c for i in rooms for c in (bb(m.polys[i])[1], bb(m.polys[i])[3])})
+    taken = [bb(m.polys[i]) for i in rooms]
+    body = dict(floor=floor + BUS_H, ceil=sky, ctex="F_SKY1", ftex=BUS_ROOF, wall=f"AJ{livery}US", light=170,
+                d_bus="body")
+    for y1, y2 in zip(ys, ys[1:]):
+        run = None
+        for x1, x2 in list(zip(xs, xs[1:])) + [(None, None)]:
+            free = x1 is not None and not any(r[0] <= x1 and x2 <= r[2] and r[1] <= y1 and y2 <= r[3] for r in taken)
+            if free:
+                run = (run[0], x2) if run else (x1, x2)
+            elif run:
+                m.sector(rect4(run[0], y1, run[1], y2), **body)
+                run = None
+    # a room's walls on the body: the room's own wall, as its lower (the body's floor over it)
+    for i in rooms:
+        if i in stubs:
+            continue
+        x1, y1, x2, y2 = bb(m.polys[i])
+        for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2))):
+            if a[1] == b[1] and a[1] in (box[1], box[3]):
+                continue                    # the bus's face: the mouth
+            if frozenset((a, b)) in m.lineprops and "special" in m.lineprops[frozenset((a, b))]:
+                continue
+            m.cut(a, b)
+            m.line(a, b, lower=m.sectors[i]["wall"], upper=m.sectors[i]["wall"])
+    for k, ((bottom, flat, light, wall), t) in enumerate(sorted(heads.items(), key=lambda kv: kv[1])):
+        cx, cy = control[0], control[1] + 96 * k
+        m.sector(rect4(cx, cy, cx + 64, cy + 64), floor=bottom, ceil=floor + BUS_H, light=light, wall=wall,
+                 ftex=flat, ctex=BUS_ROOF)
+        m.line((cx, cy), (cx, cy + 64), special=160, args=(t, 1, 1 + 16, 255))
+    return tag + len(heads)
 
 
 def rect4(x1, y1, x2, y2):
