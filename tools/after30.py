@@ -5,22 +5,17 @@ AFTER gets a look of its own that holds everywhere AFTER in the town, taken or n
 state on top of it. The principle is the old hall's (tools/ajarend.py ruin(), tools/gfx_oldhall.py): at the first look
 Doom's, at the second the town.
 
+Vadim chose look 1 of the board, "Left standing", for every part of the town (2026-12-12: "for after - option 1");
+looks 2 ("Half taken") and 3 ("Doom's town") were taken out again (PLAN.md, MAP30: AFTER's own look).
+
 THE SWITCH, AJAR_AFTER30 (read here; map_asyouwere calls apply() at its end, gfx.make_all calls gfx_after30.make):
-  unset or 0   AFTER as built: nothing here is applied, nothing drawn (the package byte for byte main's)
-  1 "Left standing"   the town's own pictures eighty years abandoned under Doom (AJ30A*: each made from the town's own
-               picture, tools/gfx_after30.py): fronts dulled, soot, damp streaks with tide lines down from sills and
-               cornices, panes dark, broken or boarded, plaster fallen to the brick, cracks, signs faded; at some bays an
-               irregular break into Doom's stone (a composite over STONE2, as the old hall's AJ30HX), the roadway and
-               pavements broken into Doom's rock (RROCK09) in patches. Taken: the stretch's table as built.
-  2 "Half taken"   the ground and every ground storey Doom's (AJ30B*: the roadway, pavements and kerbs in Doom's flats;
-               the fronts' ground storeys Doom's stone, metal and wood with Doom's doors and lights, joined to look 1's
-               upper storeys along a ragged line; the fence round the square Doom's), the upper storeys look 1's. Taken:
-               the stretch's table as built.
-  3 "Doom's town"   every building its own Doom front (AJ30C*: composites of the IWAD's textures the size of the town's
-               picture, Doom's windows and doors where the town's stood; BUILDING3, by the town's names), the town's own
-               only in what names the place (the bus, the shelter, its plan and route board, the Palace's sign and
-               canopy, the market's clock, the frames and doors). Taken: hell's wear by part (HELL), so that a taken
-               stretch still differs at a glance.
+  unset or 1   "Left standing": the town's own pictures eighty years abandoned under Doom (AJ30A*: each made from the
+               town's own picture, tools/gfx_after30.py): fronts dulled, soot, damp streaks with tide lines down from sills
+               and cornices, panes dark, broken or boarded, plaster fallen to the brick, cracks, signs faded; on each long
+               front one or two large wounds (WOUNDS: a bay fallen in to Doom's stone, a row of windows burnt out, a shop
+               floor broken open) laid by place; the roadway broken and sunk into Doom's rock in places (sunk()); the
+               foyer, the auditorium and the market hall abandoned with them (rooms()). Taken: the stretch's table as built.
+  0            AFTER as built: nothing here is applied, nothing drawn (for comparison)
 
 HOW IT IS APPLIED (apply(), by name, after the whole map is made: no geometry code is touched):
   * the sectors of the town AFTER (town_sectors(): every sector of the copy AFTER in the town's box, not the old hall,
@@ -31,11 +26,8 @@ HOW IT IS APPLIED (apply(), by name, after the whole map is made: no geometry co
     place on the wall (its column from the world coordinate along the wall, keeping the town picture's own phase), so
     that it runs on unbroken from one piece of wall to the next;
   * the taken looks (user_look "name=Doom's name", leak.zs) are rewritten by the names AFTER now wears: look 1 and 2
-    each pair "town name=Doom's" becomes "AFTER's name=Doom's" (the stretch's table as built); look 3 "AFTER's
-    name=hell's" by the town name's part (PARTS: map_asyouwere.TOWN_PARTS and the street's parts of taken()). The check
-    that every name of the south ground has a part (map_asyouwere.doom_name) runs on the town's names before, and
-    check_looks() here: every name a sector of a region wears that its look swapped is still swapped, by its new name,
-    and no new name is swapped two ways;
+    each pair "town name=Doom's" becomes "AFTER's name=Doom's" (the stretch's table as built); no new name is swapped
+    two ways;
   * Doom's things AFTER (DECOR: the IWAD's own actors): its torches where the town's lamps stood, and a few of its dead
     where a street has a wall, a roof or a post for them (hanging bodies under the arcade's, the archway's, the foyer's
     and the market hall's roofs, an impaled body, a head on a stick, a pile of skulls, pools of blood);
@@ -43,8 +35,10 @@ HOW IT IS APPLIED (apply(), by name, after the whole map is made: no geometry co
 """
 import os
 
-LOOK = int(os.environ.get("AJAR_AFTER30") or 0)
-assert LOOK in (0, 1, 2, 3), f"AJAR_AFTER30={LOOK}: 0 (as built), 1, 2 or 3"
+from udmf import _clockwise
+
+LOOK = int(os.environ.get("AJAR_AFTER30") or 1)
+assert LOOK in (0, 1), f"AJAR_AFTER30={LOOK}: 1 (unset: Left standing) or 0 (as built)"
 
 # --- the names ---------------------------------------------------------------------------------------------------------
 # what AFTER's town shows (task map30-after-look's inventory of the copy AFTER) and what each is, for the pictures
@@ -62,12 +56,12 @@ for _k, _names in dict(
         wall="AJYB3 AJYF3 AJYG3 AJYW3 AJXW2 AJ4G1 AJ29R3 AJ9YP1 AJQB",
         fence="AJQF AJQFA AJQFB",
         sign="AJ29CN AJ29RN AJ29MF AJ29S2 AJ29NB AJ29BL AJ29R1 AJ29R2 AJ29CD AJHDOR AJ22FS AJ29EX AJYPB3 AJYPD3 "
-             "AJYR03 AJYBO3 AJ29RA AJ29MA",
+             "AJYR03 AJYBO3 AJ29RA AJ29MA AJ29CQ",
         trim="AJ28DKB AJ29BK AJ29FT AJ29HC AJ29IC AJ29KC AJ29PJ AJ29PK AJ29PN AJ29TB AJ29TS AJ29TT AJ29WS AJYCS3 "
              "AJYSB3 AJYSP3 AJYSS3 AJ28DBN AJ29FB AJ29FG AJ29FS AJQDF",
         masked="AJ8XG AJ29VG AJ29GL AJ29MG AJ22GSN",
         flat="AJ29GF AJ29RF AJ29BJ AJ29FU AJ29HD AJ29TP AJ29TQ AJ29WT AJYBC3 AJYBF3 AJYFC3 AJYFF3 AJYFL3 AJYHC3 "
-             "AJYHF3 AJYRG3 AJYSF3 AJYTT3 AJQSC AJQBE AJ28DBL AJXG2 AJXC2",
+             "AJYHF3 AJYRG3 AJYSF3 AJYTT3 AJQSC AJQBE AJ28DBL AJXG2 AJXC2 AJ29SM",
         street="AJQPV AJQAS AJ4F1").items():
     for _n in _names.split():
         assert _n not in KIND, _n
@@ -107,128 +101,68 @@ def width1(n):
 NAMES1 = {n: f"AJ30A{code(n)}" for n in KIND}
 BREAK1 = {"AJ8XS": "STONE2", "AJ9XS": "STONE2", "AJ8Y3": "STONE2", "AJ9Y1": "STONE2", "AJ4Y1W": "STONE2",
           "AJ29SF": "STONE2", "AJ29QW": "STONE2", "AJ29LB": "STONE2", "AJ29LC": "STONE2", "AJ29CF": "STONE2",
-          "AJ29MF": "STONE2", "AJ29VD": "STONE2", "AJ8K3": "STONE2",
-          "AJQPV": "RROCK09", "AJQAS": "RROCK09", "AJ4F1": "RROCK09"}
+          "AJ29MF": "STONE2", "AJ29VD": "STONE2", "AJ8K3": "STONE2", "AJYR03": "STONE2"}
 
-# look 2: the ground Doom's. Flats and small pieces at the ground by the IWAD's names (GROUND2); every picture that
-# stands on the ground and reaches higher a composite (AJ30B<code>): Doom's ground storey (BAND2's material, its doors
-# and lights) under look 1's picture cut along a ragged line (patch AJ30F<code>); the rest look 1's
-GROUND2 = {"AJQPV": "MFLR8_1", "AJQAS": "FLAT10", "AJ4F1": "FLAT5_7", "AJ28DKB": "STEPTOP", "AJQSC": "CEIL5_2",
-           "AJ28DBL": "FLAT5_7", "AJ29RF": "FLOOR0_6", "AJYBF3": "FLOOR4_1", "AJYFF3": "FLOOR4_1", "AJYHF3": "FLAT5_5",
-           "AJYSF3": "FLOOR4_1", "AJYRG3": "FLAT5_5", "AJYTT3": "FLOOR4_1", "AJ29BJ": "FLOOR0_6", "AJ29FU": "FLOOR0_6",
-           "AJ29HD": "FLOOR0_6", "AJ29WT": "FLOOR0_6", "AJXG2": "FLOOR0_6", "AJQBE": "CEIL5_2",
-           "AJ29TB": "WOOD9", "AJ29TS": "WOOD9", "AJ29TT": "WOOD9", "AJYSP3": "STEP4", "AJYSS3": "STEP4",
-           "AJYSB3": "WOOD12", "AJYCS3": "WOOD12", "AJ29R1": "BRNSMAL2", "AJ29R2": "DOOR3", "AJ29R3": "SUPPORT3",
-           "AJ29RA": "MIDGRATE", "AJ9YP1": "METAL2", "AJHDOR": "DOOR1", "AJ29CD": "DOOR3", "AJ29EX": "DOOR3",
-           "AJ22FS": "DOOR1", "AJ4G1": "BRONZE1", "AJYW3": "WOODMET1", "AJYF3": "WOOD12", "AJYB3": "WOODMET1",
-           "AJYPB3": "WOOD12", "AJYPD3": "DOOR1", "AJYBO3": "BRNSMAL2", "AJ29FB": "METAL", "AJ29FG": "METAL",
-           "AJ29FS": "METAL", "AJ29BK": "METAL", "AJ29FT": "METAL", "AJ29KC": "METAL", "AJ29HC": "METAL",
-           "AJXW2": "BIGBRIK1", "AJQB": "BIGBRIK2", "AJ29PJ": "METAL2", "AJ29PK": "METAL2", "AJ29PN": "METAL2",
-           "AJ29WS": "METAL", "AJ28DBN": "METAL", "AJ29NB": "WOOD12", "AJ29BL": "WOOD12"}
-# a picture whose foot is the ground and which reaches over the ground storey: Doom's material under it (BAND2), the
-# row of its foot (the street's fronts top-pegged at the sky's 512: row 512 is the roadway, 504 the pavement), what
-# else stands in its ground storey (doors, lights: tools/gfx_after30.py)
-BAND2 = {"AJ8XS": ("STARTAN3", 504), "AJ9XS": ("BROWN96", 504), "AJ8Y3": ("BRONZE1", 504), "AJ9Y1": ("TEKWALL4", 504),
-         "AJ9YB1": ("TEKWALL4", 504), "AJ8K3": ("BIGBRIK2", 504), "AJ29W1": ("BRONZE1", 504),
-         "AJ29W2": ("BRONZE1", 504), "AJ29SF": ("BIGBRIK2", 504), "AJ4Y1W": ("BROWN1", 504),
-         "AJ29LB": ("BROWN96", 512), "AJ29LC": ("BROWN96", 512), "AJ29LD": ("BROWN96", 512),
-         "AJ29LW": ("BROWN96", 512), "AJ29LX": ("BROWN96", 512), "AJ29LY": ("BROWN96", 512),
-         "AJ29CF": ("STARTAN3", 504), "AJ29CN": ("STARTAN3", 504), "AJ29MF": ("BIGBRIK1", 504),
-         "AJ29VD": ("BIGBRIK2", 384), "AJ29VP": ("BIGBRIK2", 384), "AJ29VB": ("BIGBRIK2", 384),
-         "AJ29MW": ("BIGBRIK1", 256), "AJ29CB": ("METAL2", 256), "AJYG3": ("WOOD12", 288)}
-# the fence round the square, its bills and the pier: Doom's all over
-FENCE2 = {"AJQF": "BROWNHUG", "AJQFA": "BROWNHUG", "AJQFB": "BROWNHUG", "AJ22GPN": "BIGBRIK2", "AJ22GSN": "MIDBARS3",
-          "AJ29GL": "MIDBARS3", "AJ29MG": "MIDBARS3", "AJ8XG": "MIDBARS3", "AJ29VG": "MIDGRATE"}
-# a piece of the ground storey all Doom's: its material and what stands in it (a door at its foot, or a window)
-FULL2 = {"AJ29R1": ("STARTAN3", "window"), "AJ29R2": ("STARTAN3", "door"), "AJHDOR": ("BROWN1", "door"),
-         "AJ29CD": ("METAL2", "door"), "AJ29EX": ("BROWN1", "door"), "AJ22FS": ("BROWN1", "door"),
-         "AJYPD3": ("WOOD12", "door")}
-for _n in FULL2:
-    GROUND2.pop(_n, None)
-NAMES2 = {n: (f"AJ30B{code(n)}" if n in BAND2 or n in FULL2 else GROUND2.get(n) or FENCE2.get(n) or NAMES1[n])
-          for n in KIND}
+# the row of each front's foot in its picture (the street's fronts top-pegged at the sky's 512: row 512 is the roadway,
+# 504 the pavement): the ground storey's panes are boarded more often, the render falls only above it
+FOOT1 = {"AJ8XS": 504, "AJ9XS": 504, "AJ8Y3": 504, "AJ9Y1": 504, "AJ9YB1": 504, "AJ8K3": 504, "AJ29W1": 504,
+         "AJ29W2": 504, "AJ29SF": 504, "AJ4Y1W": 504, "AJ29LB": 512, "AJ29LC": 512, "AJ29LD": 512, "AJ29LW": 512,
+         "AJ29LX": 512, "AJ29LY": 512, "AJ29CF": 504, "AJ29CN": 504, "AJ29MF": 504, "AJ29VD": 384, "AJ29VP": 384,
+         "AJ29VB": 384, "AJ29MW": 256, "AJ29CB": 256, "AJYG3": 288}
+NAMES = NAMES1 if LOOK else {}
 
-# look 3: Doom's town, building by building: each building's material, its windows' and doors' Doom textures
-# (tools/gfx_after30.py lays them where the town's picture has its panes and doors); flats and pieces by name
-BUILDING3 = {
-    # town name: (material, window, door)        the buildings
-    "AJ8XS": ("BRICK7", "MODWALL3", "DOOR3"),      # the west houses (MAP08's)
-    "AJ9XS": ("BSTONE1", "MODWALL3", "DOOR1"),     # the east houses (MAP09's)
-    "AJ8Y3": ("BRONZE1", "BRWINDOW", "BIGDOOR2"),  # the department store
-    "AJ29W1": ("BRONZE1", "BRWINDOW", "BIGDOOR2"),  # ... its windows
-    "AJ29W2": ("BRONZE1", "BRWINDOW", "BIGDOOR2"),
-    "AJ9Y1": ("TEKWALL4", "COMPBLUE", "BIGDOOR6"),  # the telephone exchange: Doom's tech
-    "AJ9YB1": ("TEKWALL4", "COMPBLUE", "BIGDOOR6"),
-    "AJ8K3": ("BIGBRIK2", "MODWALL3", "DOOR3"),
-    "AJ4Y1W": ("BROWN1", "MODWALL3", "DOOR3"),     # MAP04's houses
-    "AJ29SF": ("MARBLE1", None, None),             # the safe deposit: marble
-    "AJ29QW": ("BRICK10", "MODWALL3", None),       # the houses round the square
-    "AJ29LB": ("BROWN96", "MODWALL3", None),       # the lane's backs
-    "AJ29LC": ("BROWN96", None, None),
-    "AJ29LD": ("BROWN96", None, "DOOR1"),
-    "AJ29LY": ("BROWN96", None, "WOOD9"),
-    "AJ29LX": ("STONE3", None, "WOOD9"),
-    "AJ29LW": ("STONE3", None, None),
-    "AJ29CF": ("MARBGRAY", None, None),            # the Palace's front round its sign (the sign, AJ29CN, its own)
-    "AJ29MF": ("BIGBRIK1", "MODWALL3", None),      # the market hall
-    "AJ29MW": ("BIGBRIK1", None, None),
-    "AJ29CB": ("METAL2", None, None),
-    "AJ29VD": ("STONE", None, None),               # the viaduct
-    "AJ29VP": ("STONE", None, None),
-    "AJ29VB": ("STONE", None, None),
-    "AJYG3": ("WOOD12", None, None),               # the auditorium
+# the long fronts' large wounds (Vadim on the board: the street "too little changed from afar"; small spalls do not
+# carry). Each is one 512 of a front at one place, (front, the wall's x, the 512's south end y): its own picture,
+# AJ3W<code><k> (the front's aged picture with the wound: tools/gfx_after30.py wound()), laid on the faces of that 512
+# (cut at its ends) and swapped taken as the front's (inside: a wall's, 256 or 512 wide). Its parts: (kind, column from, to, row from, to) of the picture
+# (512 wide, rows from its top: the pavement at 504; a front on the street's west side (x 2048) reads from south to
+# north, the east side's (2400, 2480) from north to south)
+WOUNDS = {
+    ("AJ8Y3", 2048, -1536): [("fall", 392, 504, 20, 340)],                         # the store: a bay fallen in, roof down
+    ("AJ9XS", 2400, -2048): [("fall", 290, 480, -40, 300), ("burn", 20, 270, 225, 260)],   # the houses: a storey fallen,
+                                                                                    # the next row of windows burnt
+    ("AJ8XS", 2048, -3072): [("shop", 90, 330, 362, 500), ("burn", 60, 360, 210, 245)],    # a shop broken open, the rooms
+                                                                                    # over it burnt out
+    ("AJ8XS", 2048, -4096): [("fall", 290, 480, -40, 330)],                         # the street's south end: a bay down
+    ("AJ29SF", 2480, -3072): [("fall", 110, 330, -30, 270)],                        # the safe deposit: its top fallen in
+    ("AJ9XS", 2400, -512): [("burn", 10, 270, 85, 125), ("shop", 380, 500, 384, 500)],     # the north end: windows burnt,
+                                                                                    # a door broken in
+    # inside (a wall's own width, 256 or 512; a west wall reads from south to north, an east wall from north to south)
+    ("AJYF3", 1808, -3328): [("fall", 2, 94, 6, 150)],          # the foyer: the wall behind the stair broken through
+    ("AJ29MW", 3216, -3584): [("fall", 120, 270, 10, 236)],     # the market hall: its east wall broken open by the clock
 }
-PIECES3 = {"AJQPV": "FLOOR0_6", "AJQAS": "FLAT10", "AJ4F1": "FLAT1_2", "AJ28DKB": "STEPTOP", "AJQSC": "CEIL3_1",
-           "AJ28DBL": "FLOOR0_6", "AJQF": "BROWNHUG", "AJQFA": "BROWNHUG", "AJQFB": "BROWNHUG",
-           "AJ22GPN": "BIGBRIK2", "AJ29GF": "CEIL3_1", "AJQBE": "CEIL5_2", "AJQB": "BIGBRIK2"}
-KEEP3 = {"AJ29CN", "AJ29RN", "AJ29MA"}        # what names the place: the Palace's sign, the arcade's name (and its clock
-                                              # and the frames, the bus and the shelter, which are not in KIND at all)
+WOUND_NAMES = {}
+for _k, (_n, _x, _y) in enumerate(sorted(WOUNDS, key=lambda k: (k[0], k[2]))):
+    WOUND_NAMES[(_n, _x, _y)] = f"AJ3W{code(_n)}{sum(1 for k in WOUND_NAMES if k[0] == _n) + 1}"
+    assert len(WOUND_NAMES[(_n, _x, _y)]) <= 8
 
 
-def names3():
-    out = {}
-    for n in KIND:
-        if n in KEEP3:
-            out[n] = n
-        elif n in PIECES3:
-            out[n] = PIECES3[n]
-        elif n in BUILDING3 or n in FULL2:
-            out[n] = f"AJ30C{code(n)}"
-        elif n in GROUND2:
-            out[n] = GROUND2[n]
-        elif n in FENCE2:
-            out[n] = FENCE2[n]
-        elif KIND[n] in ("flat", "street"):
-            out[n] = "FLOOR4_1"
-        else:
-            out[n] = "METAL"
-    return out
+def wounds_of(n):
+    """[(picture name, its parts)] of the wounds of town name n."""
+    return [(WOUND_NAMES[k], WOUNDS[k]) for k in sorted(WOUNDS, key=lambda k: (k[0], k[2])) if k[0] == n] if LOOK else []
 
 
-NAMES3 = names3()
-# taken in look 3: hell's wear by part (map_asyouwere's parts)
-HELL = dict(wall="SP_ROCK1", window="MARBFACE", door="SKINEDGE", facade="MARBLOD1", bars="MIDGRATE", trim="SKSNAKE2",
-            slabs="RROCK05", ground="LAVA1", soffit="RROCK03", fence="SKINSCAB", sign="FIREBLU1")
-
-NAMES = {1: NAMES1, 2: NAMES2, 3: NAMES3}.get(LOOK, {})
+# the roadway broken open and sunk into Doom's rock (Vadim's board: the rock patches drawn in the flat read as brown
+# puddles): (the road's sector by a point of it, NOW's coordinates; the patch's box) each an irregular piece SUNK lower
+# than the road, RROCK09 its floor, its broken edge (EDGE: the asphalt's crust over Doom's rock) its side
+SUNK = ((2240, -440, (2160, -560, 2290, -330)),
+        (2210, -1680, (2150, -1760, 2270, -1600)),
+        (2200, -2150, (2150, -2280, 2280, -2030)),
+        (2250, -2720, (2160, -2860, 2300, -2600)),
+        (2210, -3230, (2150, -3290, 2290, -3170)))
+SUNK_DEPTH, SUNK_FLOOR, EDGE = 6, "RROCK09", "AJ3WEDGE"
 
 
 def wide():
     """{AFTER's name: its width} for the names laid by their place (drawn wider than the town's 64)."""
-    if LOOK == 1:
-        return {NAMES1[n]: width1(n) for n in KIND if n not in NOT64 and width1(n) > 64 and n not in FLATS}
-    if LOOK == 2:
-        return {NAMES2[n]: width1(n) for n in KIND if NAMES2[n].startswith("AJ30") and n not in NOT64
-                and width1(n) > 64 and n not in FLATS}
-    return {}
+    if not LOOK:
+        return {}
+    return {NAMES1[n]: width1(n) for n in KIND if n not in NOT64 and width1(n) > 64 and n not in FLATS}
 
 
 def iwad_names():
     """The IWAD's names AFTER's look shows by name (PrecacheTextures)."""
-    out = {v for v in NAMES.values() if not v.startswith("AJ")}
-    if LOOK == 3:
-        out |= set(HELL.values())
-    return out
+    return {v for v in NAMES.values() if not v.startswith("AJ")}
 
 
 # --- Doom's things AFTER (NOW's coordinates; tools: editor numbers of the IWAD's actors) -------------------------------
@@ -277,56 +211,189 @@ def town_sectors(A):
     return out
 
 
-def parts(A):
-    """Every town name AFTER wears (NOW's) by its part, as the taken tables go (taken() and TOWN_PARTS)."""
-    a = A.LOOKS[A.AFTER]
-    p = dict(A.TOWN_PARTS)
-    p.update({A.HOUSES_W: "wall", A.HOUSES_E: "wall", A.STORE: "wall", A.BLIND: "window", A.BLIND_SLOT: "window",
-              A.EXCH: "wall", A.EXCH_WIN: "window", A.EXCH_PORCH: "wall", A.SIGN_EX: "wall", A.SHUT_DOOR: "door",
-              A.YARD_FRONT: "wall", A.FACADE: "facade", A.KERB: "wall", A.DARK: "wall", a["slabs"]: "slabs",
-              a["ground"]: "ground", a["soffit"]: "soffit", a["stone"]: "wall", a["fence"]: "fence",
-              A.GATE_BARS: "bars", "AJTRIM": "trim", "AJTRIMF": "slabs", A.NIGHT["wall"]: "wall",
-              A.NIGHT["ftex"]: "slabs", A.NIGHT["ctex"]: "soffit"})
-    return p
-
-
-SHARED = set()
-
-
-def relook(look, P, problems):
+def relook(look, problems):
     """A sector's look taken (its user_look) by the names AFTER now wears."""
     out, seen = [], {}
     for pair in look.split():
         a, b = pair.split("=")
         n = NAMES.get(a, a)
-        if LOOK == 3 and a in NAMES and a != "F_SKY1":
-            b = HELL.get(P.get(a, "wall"), HELL["wall"])
         if n in seen:
-            if seen[n] != b and n.startswith("AJ"):
+            if seen[n] != b:
                 problems.append(f"{n} ({a}) swapped two ways: {seen[n]} and {b}")
-            elif seen[n] != b:
-                SHARED.add((n, seen[n], b))     # an IWAD name two town names wear (look 2, 3): the first one's swap
             continue
         seen[n] = b
         out.append(f"{n}={b}")
+        for k, w in WOUND_NAMES.items():                # a wound's picture is swapped as its front's
+            if k[0] == a and w not in seen:
+                seen[w] = b
+                out.append(f"{w}={b}")
     return " ".join(out)
+
+
+def inside(p, poly):
+    """p strictly inside the polygon poly (even-odd)."""
+    x, y, c = p[0], p[1], False
+    for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            c = not c
+    return c
+
+
+def sunk(A, T):
+    """The roadway broken open (SUNK): each patch's road sector (a box) cut in five, the patch an irregular piece of its
+    own SUNK_DEPTH under the road, the four round it the road's as before (the road's `side`, what a step down from it
+    shows, its broken edge EDGE). Returns the new sectors' indices."""
+    import random
+    m, dy, new = A.m, A.t.after.dy, set()
+    for k, (px, py, (x1, y1, x2, y2)) in enumerate(SUNK):
+        si = [i for i in T if inside((px, py + dy), m.polys[i])]
+        assert len(si) == 1, (px, py, si)
+        i = si[0]
+        poly, s = m.polys[i], m.sectors[i]
+        xs, ys = [v[0] for v in poly], [v[1] for v in poly]
+        X1, Y1, X2, Y2 = min(xs), min(ys), max(xs), max(ys)
+        assert len(poly) == 4 and s["id"] == 0 and not s["special"], (px, py, poly, s["id"])
+        y1, y2 = y1 + dy, y2 + dy
+        assert X1 + 16 <= x1 < x2 <= X2 - 16 and Y1 + 16 <= y1 < y2 <= Y2 - 16, (px, py, (X1, Y1, X2, Y2))
+        rnd = random.Random(3000 + k)
+        n = 7
+        cx = (x1 + x2) / 2
+        rows = [round(y1 + (y2 - y1) * j / (n + 1) + rnd.uniform(-6, 6)) for j in range(1, n + 1)]
+        left = [(round(x1 + (cx - x1) * (0.3 * abs(j - (n + 1) / 2) / ((n + 1) / 2) + rnd.uniform(0, 0.35))), y)
+                for j, y in enumerate(rows, 1)]
+        right = [(round(x2 - (x2 - cx) * (0.3 * abs(j - (n + 1) / 2) / ((n + 1) / 2) + rnd.uniform(0, 0.35))), y)
+                 for j, y in enumerate(rows, 1)]
+        bot, top = (round(cx + rnd.uniform(-20, 20)), y1), (round(cx + rnd.uniform(-20, 20)), y2)
+        pieces = [[(X1, Y1), (X2, Y1), (X2, y1), (X1, y1)],                                  # south of it
+                  [(X1, y2), (X2, y2), (X2, Y2), (X1, Y2)],                                  # north of it
+                  [(X1, y1), bot] + left + [top, (X1, y2)],                                   # west of it
+                  [bot, (X2, y1), (X2, y2), top] + right[::-1]]                               # east of it
+        m.polys[i] = _clockwise(pieces[0])
+        s["side"] = EDGE
+        for pc in pieces[1:]:
+            new.add(m.sector(pc, **{k2: v for k2, v in s.items() if k2 in ("floor", "ceil", "light", "wall", "ftex",
+                                                                               "ctex", "color", "side", "id",
+                                                                               "special", "lift")},
+                             raw=dict(s["raw"])))
+        new.add(m.sector([bot] + right + [top] + left[::-1], floor=s["floor"] - SUNK_DEPTH, ceil=s["ceil"],
+                         light=s["light"], wall=s["wall"], ftex=SUNK_FLOOR, ctex=s["ctex"], color=s["color"],
+                         side=EDGE, raw=dict(s["raw"])))
+    return new
+
+
+# the picture house and the market hall eighty years abandoned (Vadim's board: "inside, almost nothing has changed"):
+# by place, NOW's coordinates (map_secondfix_town's FOYER, AUD, ROWS, BANKS, SCREEN, STALLS)
+ROOM_LIGHT = dict(foyer=128, aud=104, screen=112)    # the lamps dead: the foyer's 168 (its lamps' pools 176, 184), the
+                                                     # auditorium's 120 (the screen and its glow 144)
+SEATS_GONE = ((1440, 0, (-3456, -3424)),            # (row's x, bank, (y from, to)): seat and back gone to the tier
+              (1536, 1, (-3280, -3216)), (1536, 0, (-3504, -3472)))
+BACKS_DOWN = ((1344, 1, (-3312, -3248)),)            # a back fallen onto its seat
+STALLS_GONE, STALLS_DOWN = (1, 7), (4, 9)           # (STALLS' indices) a stall gone (the floor bare), one fallen in
+ROOM_TORCHES = ((2012, -3216), (1170, -3170), (2440, -3130))    # the foyer's, the auditorium's, the market hall's
+
+
+def rooms(A, T):
+    """The foyer, the auditorium and the market hall abandoned: their lamps dead, seats gone and fallen (the rows'
+    sectors cut and lowered), stalls gone or fallen in, a torch of Doom's in each (their walls, bills, the screen and
+    the floors are pictures: tools/gfx_after30.py). Every way through as wide as it was or wider."""
+    m, dy, TW = A.m, A.t.after.dy, A.TOWN
+    new = set()
+
+    def box_of(i):
+        xs, ys = [v[0] for v in m.polys[i]], [v[1] - dy for v in m.polys[i]]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    def find(box):
+        f = [i for i in T if len(m.polys[i]) == 4 and box_of(i) == tuple(box)]
+        assert len(f) == 1, ("MAP30 AFTER's rooms: no one sector", box, f)
+        return f[0]
+
+    def cut_y(i, ys):
+        """The box sector i cut across at the y's (NOW's): [its pieces' indices] from south to north."""
+        x1, y1, x2, y2 = box_of(i)
+        edges = [y1] + list(ys) + [y2]
+        out = []
+        for k, (a, b) in enumerate(zip(edges, edges[1:])):
+            poly = _clockwise([(x1, a + dy), (x2, a + dy), (x2, b + dy), (x1, b + dy)])
+            if k == 0:
+                m.polys[i] = poly
+                out.append(i)
+            else:
+                s = m.sectors[i]
+                j = m.sector(poly, **{k2: v for k2, v in s.items() if k2 in ("floor", "ceil", "light", "wall", "ftex",
+                                                                           "ctex", "color", "side", "id", "special",
+                                                                           "lift")}, raw=dict(s["raw"]))
+                new.add(j)
+                out.append(j)
+        return out
+
+    def centre_in(i, box):
+        x1, y1, x2, y2 = box_of(i)
+        return box[0] <= (x1 + x2) / 2 <= box[2] and box[1] <= (y1 + y2) / 2 <= box[3]
+    # the lamps dead
+    for i in T:
+        s = m.sectors[i]
+        if centre_in(i, TW.FOYER) or centre_in(i, TW.ENTRY):
+            s["light"] = min(s["light"], ROOM_LIGHT["foyer"])
+        elif centre_in(i, TW.AUD):
+            s["light"] = min(s["light"], ROOM_LIGHT["aud"])
+    m.sectors[find(TW.SCREEN)]["light"] = ROOM_LIGHT["screen"]
+    floor_of = {rx: fl for rx, fl in TW.ROWS}
+    hf = A.CINEMA_NOW.get(TW.CIN["HF"], TW.CIN["HF"])        # the auditorium's floor AFTER (MAP31's cinema, look 3)
+    hall_floor = NAMES.get(hf, hf)
+    # seats gone, a back fallen
+    for rx, bank, (ya, yb) in SEATS_GONE + BACKS_DOWN:
+        b1, b2 = TW.BANKS[bank]
+        gone = (rx, bank, (ya, yb)) in SEATS_GONE
+        for x1, x2 in ((rx, rx + 20), (rx + 20, rx + 32)):
+            i = find((x1, b1, x2, b2))
+            cuts = [y for y in (ya, yb) if b1 < y < b2]
+            pieces = cut_y(i, cuts)
+            k = 0 if ya == b1 else 1
+            s = m.sectors[pieces[k]]
+            if gone:
+                s["floor"], s["ftex"] = floor_of[rx], hall_floor
+            elif x1 == rx + 20:
+                s["floor"] = floor_of[rx] + TW.SEAT
+    # stalls gone, fallen in
+    slabs = NAMES.get(A.LOOKS[A.AFTER]["slabs"], A.LOOKS[A.AFTER]["slabs"])
+    for k in STALLS_GONE + STALLS_DOWN:            # (a stall is cut by the columns into pieces: all its pieces)
+        got = [i for i in T if centre_in(i, TW.STALLS[k]) and m.sectors[i]["floor"] == TW.HALL_FLOOR + 40]
+        assert got, ("MAP30 AFTER's rooms: stall", k)
+        for i in got:
+            s = m.sectors[i]
+            if k in STALLS_GONE:
+                s["floor"], s["ftex"] = TW.HALL_FLOOR, slabs
+            else:
+                s["floor"] = TW.HALL_FLOOR + 16
+    for p in ROOM_TORCHES:
+        A.t.after.thing(*p, SHORT_RED)
+    return new
 
 
 def apply(A):
     """AFTER's look LOOK on the map A (map_asyouwere, all of it made). Returns build.py's MAPINFO edit."""
     m = A.m
+    dy = A.t.after.dy
     T = town_sectors(A)
-    P = parts(A)
+    T |= {i for i, poly in enumerate(m.polys)                       # the Palace canopy's 3D floor (its control sector)
+          if A.inbox(A.middle([(x, y - dy) for x, y in poly]), A.CANOPY_CONTROL)}
     problems = []
     for i in T:
         s = m.sectors[i]
         for k in ("ftex", "ctex"):
             s[k] = NAMES.get(s[k], s[k])
         if s["raw"].get("user_look"):
-            s["raw"] = dict(s["raw"], user_look=relook(s["raw"]["user_look"], P, problems))
+            s["raw"] = dict(s["raw"], user_look=relook(s["raw"]["user_look"], problems))
     assert not problems, "MAP30 AFTER's look: " + "; ".join(problems)
+    T |= sunk(A, T)
+    T |= rooms(A, T)
     W = wide()
     old = m.line_hook
+    WX = {}
+    for (n, x, y0), w in WOUND_NAMES.items():
+        WX.setdefault((NAMES1[n], x), []).append((y0, w))
+        m.cut((x, y0 + dy), (x, y0 + width1(n) + dy))
 
     def hook(ld, sides, a, b, si, other, given):
         if old:
@@ -355,6 +422,14 @@ def apply(A):
                 sd.pop("offsetx_" + part, None)
                 if new:
                     sd["offsetx_" + part] = float(new)
+                if p[0] == q[0] and (v, p[0]) in WX:          # a wound's 512: its own picture
+                    y1, y2 = sorted((p[1] - dy, q[1] - dy))
+                    for y0, wn in WX[(v, p[0])]:
+                        if y0 <= y1 and y2 <= y0 + w:
+                            assert new + (y2 - y1) <= w, (wn, p, q, new)      # the face within one 512 of it
+                            sd[field] = wn
+                        elif y1 < y0 + w and y0 < y2:
+                            raise AssertionError(f"MAP30 AFTER's wound {wn}: the face {p}-{q} runs past its 512")
     m.line_hook = hook
     decor(A)
     add = sorted(iwad_names() - set(PRECACHED))

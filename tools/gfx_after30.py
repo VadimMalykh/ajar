@@ -1,8 +1,8 @@
 """MAP30 AFTER's own look (tools/after30.py; the switch AJAR_AFTER30): its pictures. Only a build with the switch set
-draws any of it (gfx.make_all). Every picture is made from the town's own (already in `out`) or composed of the IWAD's
+draws any of it (gfx.make_all; the switch unset draws it, 0 does not). Every picture is made from the town's own (already in `out`) or composed of the IWAD's
 textures by name (TEXTURES); nothing of the IWAD's is drawn here.
 
-LOOK 1, "Left standing" (AJ30A<code>: after30.NAMES1; the patches of the composites AJ30E<code>):
+"Left standing", the look Vadim chose (AJ30A<code>: after30.NAMES1; the patches of the composites AJ30E<code>):
   front    a building's front eighty years abandoned (drawn 512 wide from the town's 64, eight bays each its own, laid
            by their place: after30's hook): dulled and grimed, soot down from the parapet; under every sill and under
            every cornice or string course damp streaks with a tide line at their foot; the panes (found in the town's
@@ -18,9 +18,14 @@ LOOK 1, "Left standing" (AJ30A<code>: after30.NAMES1; the patches of the composi
   trim     a small piece: dulled, grimed, rust on iron (its own size)
   masked   iron gates and grilles: rusted (the see-through kept)
   flat     floors and ceilings (256 square): dust in drifts, stains, cracks; glass roofs with panes gone
-  street   the roadway, pavements and setts (256 square): cracked, weeds in the joints, and in patches broken into Doom's
-           rock (RROCK09 under the picture)
-LOOK 2 and LOOK 3: below (make2, make3).
+  street   the roadway, pavements and setts (256 square): cracked, weeds in the joints (the ground broken open into
+           Doom's rock is no picture: sunk sectors, after30.sunk)
+  wound    a long front's large wound at one place (after30.WOUNDS; AJ3W<code><k>, a composite over STONE2 like the
+           front's own): a bay or a piece of an upper storey fallen in to Doom's stone behind a ragged edge, a row of
+           windows burnt out with the soot fanning up the wall over them, a shop floor broken open
+  the Palace   its name (AJ29CN) grimed and flaking, render fallen round the letters, a letter's paint half gone, soot
+           down from the cornice, the name still read; its canopy's fascia (AJ29CQ) faded, the gilt rusted, the bulbs
+           smashed or gone, rust run down from the sockets; the soffit (AJ29SM) stained
 """
 import math
 import random
@@ -371,7 +376,7 @@ def front1(base, n, seed):
     W = A.width1(n)
     im = tile_x(base, W) if base.w == 64 else copy(base)
     period = W
-    floor_row = A.BAND2.get(n, (None, None))[1]
+    floor_row = A.FOOT1.get(n)
     boxes0 = pane_boxes(base) if A.KIND[n] in ("front", "sign") or n == "AJ29MF" else []
     bays = W // base.w if base.w == 64 else 1
     boxes = [(x1 + k * base.w, y1, x2 + k * base.w, y2) for k in range(bays) for x1, y1, x2, y2 in boxes0]
@@ -428,7 +433,250 @@ def front1(base, n, seed):
             spots = spots[:1]
         breaks(im, spots, seed + 5000, period)
         holes = True
-    return im, holes
+    return im, holes, boxes
+
+
+def soot_fan(im, x1, x2, y0, height, seed, k=0.9, avoid=None, spread=0.55):
+    """Soot fanned up a wall from a burnt opening (x1..x2 its width, y0 its head): widest and faintest at the top."""
+    f = Field(im.w, im.h, seed, 14, 2, 2)
+    cx, hw0 = (x1 + x2) / 2, (x2 - x1) / 2 + 2
+    for y in range(max(0, int(y0 - height)), int(y0) + 2):
+        t = min(1.0, max(0.0, (y0 - y) / height))
+        hw = hw0 + (y0 - y) * spread
+        for xx in range(int(cx - hw) - 1, int(cx + hw) + 2):
+            x = xx % im.w
+            p = im.px[y * im.w + x]
+            if p[3] == 0 or (avoid and avoid(x, y)):
+                continue
+            e = 1 - min(1.0, abs(xx - cx) / hw)
+            a = k * (1 - t) ** 0.8 * e ** 0.6 * (0.55 + 0.6 * f(x, y))
+            if a > 0.02:
+                put(im, x, y, mix((p[0], p[1], p[2]), SOOT, min(0.95, a)))
+
+
+def burnt_pane(im, box, seed):
+    """A window burnt out: the room black behind it, the frame charred, a glint of ember-brown here and there."""
+    x1, y1, x2, y2 = box
+    for y in range(max(0, y1 - 1), min(im.h, y2 + 1)):
+        for xx in range(x1 - 1, x2 + 1):
+            x = xx % im.w
+            r = h32(x, y, seed)
+            edge = xx in (x1 - 1, x2) or y in (y1 - 1, y2)
+            c = (34, 22, 14) if (edge and r < 0.5) else shade(ROOM_BLACK, 1 + 2.5 * r)
+            if r > 0.985 and not edge:
+                c = (70, 32, 16)
+            put(im, x, y, c)
+
+
+def hole(im, ps, seed, brick=True):
+    """A large hole through the picture (alpha 0) of the patches ps (a union), its broken edge of brick (or the
+    picture's own, darkened) in its shadow."""
+    def sd(x, y):
+        return min(p.sd(x, y) for p in ps)
+
+    def ring(x, y):
+        return 4 + 6 * min(p.ringw(x, y) for p in ps) / 5.4
+    x0 = int(min(p.cx - p.rx * 1.3 for p in ps)) - 12
+    x9 = int(max(p.cx + p.rx * 1.3 for p in ps)) + 13
+    y0 = max(0, int(min(p.cy - p.ry * 1.3 for p in ps)) - 12)
+    y9 = min(im.h, int(max(p.cy + p.ry * 1.3 for p in ps)) + 13)
+    for y in range(y0, y9):
+        for xx in range(x0, x9):
+            x = xx % im.w
+            d = sd(xx, y)
+            if d < 0:
+                im.px[y * im.w + x] = [0, 0, 0, 0]
+                continue
+            rg = ring(xx, y)
+            if d < rg and im.px[y * im.w + x][3]:
+                c = brick_at(xx, y, seed + 9) if brick else get(im, x, y)
+                put(im, x, y, shade(c, 0.4 + 0.5 * d / rg))
+            elif d < rg + 2.5 and im.px[y * im.w + x][3]:
+                put(im, x, y, shade(get(im, x, y), 0.55 + 0.1 * (d - rg)))
+
+
+def wound(out, tex, aged, boxes, n, name, spec, seed):
+    """A long front's large wound (after30.WOUNDS: name, [(kind, ...)]) on a copy of its aged picture, laid by place:
+    a composite over STONE2 (AJ3W<code><k>, its patch AJ3P<code><k>)."""
+    im = copy(aged)
+    rnd = random.Random(seed)
+    brick = n not in ("AJ29SF",)
+    for k, (kind, c0, c1, r0, r1) in enumerate(spec):
+        if kind == "burn":                      # a row of windows burnt out, the soot fanned up over them
+            row = [b for b in boxes if c0 <= (b[0] + b[2]) / 2 <= c1 and r0 <= b[1] <= r1]
+            assert row, (n, name, kind, c0, c1, r0, r1)
+            for i, b in enumerate(row):
+                burnt_pane(im, b, seed + 10 * k + i)
+            for i, b in enumerate(row):
+                soot_fan(im, b[0] - 3, b[2] + 3, b[1] - 1, rnd.uniform(170, 240), seed + 300 + 10 * k + i, 1.0,
+                         spread=0.75)
+                soot_fan(im, b[0] - 2, b[2] + 2, b[3] + 4, b[3] - b[1] + 10, seed + 350 + 10 * k + i, 0.6,
+                         spread=0.1)                # the jambs and the sill blackened
+        elif kind == "fall":                    # a bay or a piece of a storey fallen in: Doom's stone behind
+            cx, cy, rx, ry = (c0 + c1) / 2, (r0 + r1) / 2, (c1 - c0) / 2, (r1 - r0) / 2
+            ps = [G.Patch(cx, cy, rx * 0.8, ry * 0.8, seed + 50 + k, im.w)]
+            for j in range(4):
+                ps.append(G.Patch(cx + rnd.uniform(-0.45, 0.45) * rx, cy + rnd.uniform(-0.5, 0.5) * ry,
+                                  rx * rnd.uniform(0.35, 0.55), ry * rnd.uniform(0.3, 0.5), seed + 60 + 7 * j + k, im.w))
+            hole(im, ps, seed + 70 + k, brick)
+            soot_fan(im, c0 + 0.2 * (c1 - c0), c1 - 0.2 * (c1 - c0), r0 + 0.25 * (r1 - r0), 60, seed + 90 + k, 0.5)
+        elif kind == "shop":                    # a shop floor broken open: its front gone into Doom's stone
+            ps = []
+            x = c0 + 20
+            while x < c1 - 20:
+                ps.append(G.Patch(x, (r0 + r1) / 2 + rnd.uniform(-8, 8), rnd.uniform(34, 52), (r1 - r0) / 2 * rnd.uniform(0.7, 0.95),
+                                  seed + 120 + int(x), im.w))
+                x += rnd.uniform(40, 60)
+            hole(im, ps, seed + 130 + k, brick)
+            soot_fan(im, c0 + 10, c1 - 10, r0 + 6, 90, seed + 140 + k, 0.7)
+    patch = "AJ3P" + name[4:]
+    out[f"patches/{patch}.png"] = im.png()
+    tex.append(composite(name, im.w, im.h, tiles("STONE2", 128, 128, im.w, im.h) + [(patch, 0, 0)]))
+
+
+def palace_sign(base, seed):
+    """The Palace's name eighty years on: grimed, flaking, render fallen round the letters (not through them), one
+    letter's paint half gone, soot down from the cornice; still read from across the street."""
+    im = copy(base)
+    weather_out(im, seed, None, soot=0.35, dull=0.3)
+    fade(im, seed + 1, 0.22)
+    red = lambda c: c[0] > c[1] + 40 and c[0] > 90           # the letters' paint
+    letters = [[red(base.px[y * base.w + x]) for x in range(base.w)] for y in range(base.h)]
+
+    def near_letter(x, y):
+        return any(letters[yy][xx] for yy in range(max(0, y - 3), min(base.h, y + 4), 3)
+                   for xx in range(max(0, x - 3), min(base.w, x + 4), 3))
+    rnd = random.Random(seed)
+    ps = []
+    for cx, cy, rx, ry in ((30, 40, 22, 30), (226, 90, 18, 26), (40, 360, 16, 22), (200, 228, 20, 14), (128, 440, 30, 20)):
+        ps.append(G.Patch(cx, cy, rx, ry, seed + 10 + cx, im.w))
+    before = list(map(list, im.px))
+    G.fall(im, ps, seed + 7, im.w)
+    for y in range(im.h):                               # the letters stay: the render falls round them
+        for x in range(im.w):
+            if near_letter(x, y):
+                im.px[y * im.w + x] = before[y * im.w + x]
+    for y in range(im.h):                               # the A of PALACE: its paint half flaked to the render
+        for x in range(im.w):
+            if letters[y][x] and 120 <= x <= 160 and h32(x // 2, y // 2, seed + 3) < 0.45:
+                put(im, x, y, mix(get(im, x, y), (150, 136, 112), 0.75))
+    x = rnd.uniform(0, 20)
+    while x < im.w:
+        streak(im, x, 2, rnd.randrange(60, 200), rnd.uniform(3, 8), seed + 400 + int(x),
+               alpha=lambda u, v: not letters[v][u])
+        x += rnd.uniform(28, 64)
+    for k in range(3):
+        crack(im, rnd.randrange(im.w), rnd.randrange(0, 200), rnd.randrange(60, 160), seed + 60 + k, im.w,
+              avoid=lambda u, v: letters[v][u])
+    return im
+
+
+def canopy_edge(base, seed):
+    """The canopy's fascia (64 by 32: gilt rules, a red band, its bulbs): the red faded and stained, the gilt rusted,
+    the bulbs smashed (a black socket, a shard) or gone (a rusty hole), rust run down from them."""
+    im = copy(base)
+    weather_out(im, seed, None, soot=0.3, dull=0.35)
+    fade(im, seed + 1, 0.3)
+    for y in range(im.h):
+        for x in range(im.w):
+            c = get(im, x, y)
+            if c[0] > 120 and c[1] > 90 and c[2] < 90:                 # the gilt: rusted, dull
+                put(im, x, y, mix(c, RUST, 0.45 + 0.3 * h32(x, y, seed)))
+    def bulb(x, y):                                                    # the bulbs: grey dots in the red band
+        p = base.px[y * base.w + x]
+        return 10 <= y <= 22 and abs(p[0] - p[1]) < 40 and lum(p) > 70
+    for y in range(im.h):
+        for x in range(im.w):
+            if bulb(x, y):
+                fate = h32(x // 8, seed + 5)
+                if fate < 0.55:                                        # smashed: a black socket
+                    put(im, x, y, shade(ROOM_BLACK, 1.5 + 2 * h32(x, y, seed + 6)))
+                elif fate < 0.8:                                       # gone: a rusty hole
+                    put(im, x, y, mix(RUST, SOOT, 0.5))
+    for x0 in range(0, im.w, 8):                                       # rust run down from the sockets
+        if h32(x0, seed) < 0.6:
+            streak(im, x0 + 3, 14, 18, 2.0, seed + x0)
+    return im
+
+
+TORN = {"AJYPB3", "AJYPD3", "AJ29NB", "AJ29BL"}     # the picture house's bills and notice board: torn
+SCREEN = "AJYR03"                                 # the screen (the film gone): torn, holed into Doom's stone
+TILES_DOWN = {"AJYFF3"}                           # the foyer's chequered floor
+DEAD_LAMPS = {"AJYFL3"}                           # the foyer's lamps in the ceiling
+
+
+def torn_bill(base, n, seed):
+    """A bill or a notice eighty years on: faded and grimed, torn away in ragged strips to the wall behind (a dirty
+    plaster), a corner peeled and hanging (its back, darker), small holes."""
+    im = copy(base)
+    weather_out(im, seed, None, soot=0.25, dull=0.3)
+    fade(im, seed + 1, 0.35)
+    rnd = random.Random(seed)
+    w, h = im.w, im.h
+    wallc = lambda x, y: shade((112, 104, 90), 0.7 + 0.35 * h32(x // 2, y // 2, seed + 2))
+    # torn strips: from an edge, ragged, falling
+    tears = []
+    for k in range(rnd.randrange(2, 4)):
+        side = rnd.choice(("top", "left", "right"))
+        tears.append((side, rnd.uniform(0.15, 0.85), rnd.uniform(0.18, 0.4), rnd.uniform(0.25, 0.6), seed + 20 + k))
+    for y in range(h):
+        for x in range(w):
+            u, v = x / w, y / h
+            gone = False
+            for side, at, width, depth, sd in tears:
+                j = 0.06 * (h32(x // 2, y // 3, sd) - 0.5) + 0.05 * math.sin(y * 0.3 + sd)
+                if side == "top":
+                    gone |= abs(u - at) < width / 2 * (1 - v / depth) + j and v < depth
+                elif side == "left":
+                    gone |= u < depth * (1 - abs(v - at) / width) + j
+                else:
+                    gone |= 1 - u < depth * (1 - abs(v - at) / width) + j
+            if gone:
+                put(im, x, y, wallc(x, y))
+            elif h32(x // 3, y // 3, seed + 30) < 0.02:
+                put(im, x, y, wallc(x, y))
+    # the peeled corner: a triangle of the bill's back, hanging over the bottom right
+    c = int(min(w, h) * 0.28)
+    for y in range(h - c, h):
+        for x in range(w - c, w):
+            d = (x - (w - c)) + (y - (h - c))
+            if d > c:
+                put(im, x, y, wallc(x, y))
+            elif d > c - 3:
+                put(im, x, y, (60, 54, 44))
+    return im
+
+
+def torn_screen(base, seed):
+    """The screen with the film gone eighty years: its cloth grimed and stained in runs, torn in long rents that hang
+    open, holed through to Doom's stone (alpha 0: the composite's STONE2), the flaps' backs dark."""
+    im = copy(base)
+    weather_out(im, seed, None, soot=0.3, dull=0.3)
+    rnd = random.Random(seed)
+    x = rnd.uniform(0, 20)
+    while x < im.w:
+        streak(im, x, 2, rnd.randrange(60, im.h - 10), rnd.uniform(4, 10), seed + int(x))
+        x += rnd.uniform(18, 46)
+    ps = [G.Patch(im.w * 0.34, im.h * 0.42, im.w * 0.16, im.h * 0.32, seed + 50, im.w),
+          G.Patch(im.w * 0.42, im.h * 0.62, im.w * 0.1, im.h * 0.22, seed + 51, im.w),
+          G.Patch(im.w * 0.78, im.h * 0.3, im.w * 0.07, im.h * 0.2, seed + 52, im.w)]
+    hole(im, ps, seed + 60, brick=False)
+    for k in range(3):                            # long rents, hanging open a little
+        x0 = rnd.uniform(im.w * 0.1, im.w * 0.9)
+        y = 0
+        while y < im.h * rnd.uniform(0.5, 0.9):
+            x0 += rnd.uniform(-1.4, 1.4)
+            for dx in range(-1, 2):
+                xx = int(x0) + dx
+                if 0 <= xx < im.w:
+                    im.px[y * im.w + xx] = [0, 0, 0, 0] if dx == 0 else im.px[y * im.w + xx]
+                    if dx:
+                        put(im, xx, y, shade(get(im, xx, y), 0.4))
+            y += 1
+    return im
+
+
+INSIDE = {"AJYG3", "AJYF3", "AJYB3", "AJYW3"}      # the picture house's walls: plaster and tiles down in earnest
 
 
 def wall1(base, n, seed):
@@ -436,7 +684,11 @@ def wall1(base, n, seed):
     im = tile_x(base, W) if base.w == 64 and W > 64 else copy(base)
     G.weather(im, seed, im.w, damp=(10, max(20, im.h // 4)), soot=0.32)
     rnd = random.Random(seed)
-    if sum(lum(p) for p in base.px) / len(base.px) > 105 and im.h >= 96:
+    if n in INSIDE:
+        ps = [G.Patch(rnd.uniform(0, im.w), rnd.uniform(10, im.h - 10), rnd.uniform(14, 34), rnd.uniform(10, 30),
+                      seed + 30 + k, im.w) for k in range(max(3, im.w * im.h // 7000))]
+        G.fall(im, ps, seed + 7, im.w)
+    elif sum(lum(p) for p in base.px) / len(base.px) > 105 and im.h >= 96:
         ps = [G.Patch(rnd.uniform(0, im.w), rnd.uniform(16, im.h - 16), rnd.uniform(8, 20), rnd.uniform(6, 18),
                       seed + 30 + k, im.w) for k in range(max(1, im.w // 120))]
         G.fall(im, ps, seed + 7, im.w)
@@ -507,6 +759,21 @@ def flat1(base, n, seed, street=False):
             c = shade(c, 0.78 + 0.25 * f2(x, y))
             p[0], p[1], p[2] = c
     rnd = random.Random(seed)
+    if n in TILES_DOWN:                          # tiles gone to the screed in drifts, rubble, the rest loose
+        f3 = Field(N, N, seed + 5, 48, 3, 4, N)
+        for y in range(N):
+            for x in range(N):
+                a = f3(x, y)
+                if a > 0.56 or (a > 0.46 and h32(x // 8, y // 8, seed + 6) < 0.5):
+                    g = 74 + int(30 * h32(x // 2, y // 2, seed + 7))
+                    put(im, x, y, (g, g - 6, g - 14) if h32(x, y, seed + 8) > 0.06 else (40, 36, 30))
+                elif h32(x // 8, y // 8, seed + 9) < 0.12:
+                    put(im, x, y, shade(get(im, x, y), 0.7))            # a loose tile, its edge lifted
+    if n in DEAD_LAMPS:                          # a lamp dead: its bowl dark and broken
+        for y in range(N):
+            for x in range(N):
+                c = get(im, x, y)
+                put(im, x, y, shade(mix(c, (40, 38, 34), 0.75), 0.6 + 0.3 * h32(x // 3, y // 3, seed + 11)))
     if glass:                                    # a glass roof: panes gone (black), the rest filthy
         for k in range(14):
             x0, y0 = rnd.randrange(0, N, 16), rnd.randrange(0, N, 32)
@@ -522,9 +789,6 @@ def flat1(base, n, seed, street=False):
                 c = get(im, x, y)
                 if lum(c) < 48 and h32(x, y, seed, 3) < 0.55:
                     put(im, x, y, mix(c, MOSS, 0.6))
-        spots = [(rnd.uniform(0, N), rnd.uniform(30, N - 30), rnd.uniform(14, 30), rnd.uniform(12, 28)) for _ in range(2)]
-        breaks(im, spots, seed + 77, N, brick=False)
-        holes = True
     return im, holes
 
 
@@ -544,20 +808,31 @@ def picture(out, n):
     raise KeyError(f"MAP30 AFTER's look: the town's picture {n} is not drawn")
 
 
-def make1(out, tex, keep=()):
+def make1(out, tex):
     """Look 1's pictures (after30.NAMES1)."""
-    made = {}
     for k, n in enumerate(sorted(A.KIND)):
         base = picture(out, n)
         assert (base.w == 64) == (n not in A.NOT64) and A.NOT64.get(n, 64) == base.w, (n, base.w)
         kind, new, seed = A.KIND[n], A.NAMES1[n], 6100 + 37 * k
         holes = False
         if kind in ("front", "stone", "render", "back") or n == "AJ29MF":
-            im, holes = front1(base, n, seed)
+            im, holes, boxes = front1(base, n, seed)
+            for k2, (wname, spec) in enumerate(A.wounds_of(n)):
+                wound(out, tex, im, boxes, n, wname, spec, seed + 8000 + 97 * k2)
         elif kind == "wall":
             im = wall1(base, n, seed)
+            for k2, (wname, spec) in enumerate(A.wounds_of(n)):
+                wound(out, tex, im, [], n, wname, spec, seed + 8000 + 97 * k2)
         elif kind == "fence":
             im = fence1(base, n, seed)
+        elif n == "AJ29CN":
+            im = palace_sign(base, seed)
+        elif n in TORN:
+            im = torn_bill(base, n, seed)
+        elif n == SCREEN:
+            im, holes = torn_screen(base, seed), True
+        elif n == "AJ29CQ":
+            im = canopy_edge(base, seed)
         elif kind == "sign":
             im = sign1(base, n, seed)
         elif kind == "trim":
@@ -566,8 +841,6 @@ def make1(out, tex, keep=()):
             im = masked1(base, n, seed)
         else:
             im, holes = flat1(base, n, seed, street=kind == "street")
-        if n in keep:
-            made[n] = im.png()                   # (as PNG: the pictures themselves would hold too much memory)
         is_flat = n in A.FLATS
         if holes:
             under = A.BREAK1[n]
@@ -578,135 +851,30 @@ def make1(out, tex, keep=()):
             tex.append(body.replace("WallTexture", "Flat", 1) if is_flat else body)
         else:
             out[f"{'flats' if is_flat else 'textures'}/{new}.png"] = im.png()
-    return made
 
 
-def make(out, look):
-    tex = [f"\n// MAP30's AFTER, look {look} (tools/gfx_after30.py, AJAR_AFTER30)\n"]
-    made = make1(out, tex, A.BAND2 if look == 2 else ()) if look in (1, 2) else {}
-    if look == 2:
-        make2(out, tex, made)
-    elif look == 3:
-        make3(out, tex, made)
+def edge(out, tex):
+    """The broken edge of the roadway sunk into Doom's rock (after30.EDGE, the road's side over a SUNK patch): the
+    asphalt's crust, 3 to 6 thick and ragged, over ROCK1 (a composite 64 by 16; a lower face hangs from its top)."""
+    im = Img(64, 16)
+    for x in range(64):
+        t = 3 + int(3 * h32(x // 3, 41)) + (1 if h32(x, 42) < 0.3 else 0)
+        for y in range(16):
+            if y < t:
+                g = 46 + int(22 * h32(x, y, 43))
+                put(im, x, y, (g, g, g + 2) if h32(x, y, 44) > 0.08 else (90, 86, 80))
+            elif y < t + 2:
+                im.px[y * 64 + x] = [12, 10, 9, 150 if y == t else 70]
+            else:
+                im.px[y * 64 + x] = [0, 0, 0, 0]
+    out["patches/AJ3PEDGE.png"] = im.png()
+    tex.append(composite(A.EDGE, 64, 16, [("ROCK1", 0, 0), ("AJ3PEDGE", 0, 0)]))
+
+
+def make(out):
+    tex = ["\n// MAP30's AFTER, Left standing (tools/gfx_after30.py; AJAR_AFTER30=0: not drawn)\n"]
+    make1(out, tex)
+    edge(out, tex)
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + "".join(tex).encode()
-
-
-# --- look 2: the ground Doom's -----------------------------------------------------------------------------------------
-def cut_ground(src, floor_row, seed):
-    """Look 1's picture cut along a ragged line over its ground storey (alpha 0 under it): the line 140 to 200 over the
-    foot, wandering, now and then stepping by a course; a ragged band of broken brick 3 to 9 deep along its top edge,
-    darkest at the edge, the render or paint over it lifted."""
-    im = copy(src)
-    f = Field(im.w, 1, seed, 60, 3, 2)
-    g = Field(im.w, 1, seed + 1, 9, 2, 1)
-    for x in range(im.w):
-        j = floor_row - int(140 + 60 * f(x, 0) + 10 * (g(x, 0) - 0.5) + (6 if (x // 23 + seed) % 5 == 0 else 0))
-        band = 3 + int(6 * g(x + 5, 0))
-        for y in range(max(0, j - band - 2), im.h):
-            p = im.px[y * im.w + x]
-            if y >= j:
-                im.px[y * im.w + x] = [0, 0, 0, 0]
-            elif p[3] and y >= j - band:
-                put(im, x, y, shade(brick_at(x, y, seed + 3), 0.5 + 0.45 * (j - y) / band))
-            elif p[3]:
-                put(im, x, y, shade(get(im, x, y), 0.65))
-    return im
-
-
-CROPS = {}
-
-
-def crop(tex, src, w, h, ox=0, oy=0):
-    """A nested texture: w by h of the IWAD's `src` from (ox, oy) (a patch may be laid only whole: a composite of its
-    own size cuts it). Named AJ30W<three letters>, one for each (src, w, h, ox, oy)."""
-    key = (src, w, h, ox, oy)
-    if key not in CROPS:
-        k = len(CROPS)
-        name = "AJ30W" + "".join("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[(k // 36 ** e) % 36] for e in (2, 1, 0))
-        CROPS[key] = name
-        tex.append(composite(name, w, h, [(src, -ox, -oy)]))
-    return CROPS[key]
-
-
-def material(mat, w, h, foot):
-    """Patches of the IWAD's `mat` tiling w by h, its rows laid from the foot (row `foot`) up."""
-    tw, th = A.IWAD_SIZE[mat]
-    y0 = foot % th - th if foot % th else 0
-    return [(mat, x, y) for y in range(y0, h, th) for x in range(0, w, tw)]
-
-
-def ground_fixtures(tex, w, foot, seed):
-    """Doom's ground storey along a front w wide, bay by 64 bay: a door between its stops, a light strip, a computer's
-    face, plain wall, in an order of its own for each front."""
-    out = []
-    for k in range(w // 64):
-        x = 64 * k
-        r = (k + seed) % 4
-        if r == 1:
-            out += [("DOOR3" if seed % 2 else "DOOR1", x, foot - 72), ("DOORSTOP", x, foot - 128), ("DOORSTOP", x + 56, foot - 128)]
-        elif r == 3:
-            out += [(crop(tex, "LITE5", 16, 96, 0, 16), x + 24, foot - 112)]
-        elif r == 0:
-            out += [(crop(tex, "COMPSTA2" if seed % 3 else "COMPSTA1", 48, 56, 8, 36), x + 8, foot - 104)]
-    return out
-
-
-def make2(out, tex, made):
-    """Look 2's composites (after30.NAMES2's AJ30B<code>): the ground storey Doom's under look 1's picture."""
-    for k, n in enumerate(sorted(A.BAND2)):
-        mat, foot = A.BAND2[n]
-        up = cut_ground(unpng(made[n]), foot, 7100 + 13 * k)
-        patch = "AJ30F" + A.code(n)
-        out[f"patches/{patch}.png"] = up.png()
-        w, h = up.w, up.h
-        under = tiles("STONE2", 128, 128, w, h) if n in A.BREAK1 else []
-        body = under + material(mat, w, h, foot) + ground_fixtures(tex, w, foot, k) + [(patch, 0, 0)]
-        tex.append(composite(A.NAMES2[n], w, h, body))
-    full(out, tex, A.NAMES2)
-
-
-def full(out, tex, names):
-    """The pieces of the ground storey all Doom's (after30.FULL2): the material, a door between its stops at the foot or
-    a window in a frame."""
-    for k, n in enumerate(sorted(A.FULL2)):
-        mat, what = A.FULL2[n]
-        base = picture(out, n)
-        w, h = base.w, base.h
-        body = material(mat, w, h, h)
-        if what == "door":
-            body += [("DOOR3" if k % 2 else "DOOR1", (w - 64) // 2, h - 72), ("DOORSTOP", (w - 64) // 2, h - 128),
-                     ("DOORSTOP", (w - 64) // 2 + 56, h - 128)]
-        else:
-            body += [(crop(tex, "SUPPORT3", 52, 84, 0, 0), 6, h - 140), (crop(tex, "MODWALL3", 48, 80, 8, 4), 8, h - 138)]
-        tex.append(composite(names[n], w, h, body))
-
-
-# --- look 3: Doom's town -----------------------------------------------------------------------------------------------
-WINDOW_IN = {"MODWALL3": (8, 8), "BRWINDOW": (20, 88), "COMPBLUE": (4, 4)}     # where each window texture's inside is
-
-
-def make3(out, tex, made):
-    """Look 3's composites (after30.NAMES3's AJ30C<code>): each building its own Doom front, the size of the town's
-    picture, Doom's windows where the town's panes are (a metal frame round a dark inside), its door at its foot."""
-    for k, n in enumerate(sorted(A.BUILDING3)):
-        mat, win, door = A.BUILDING3[n]
-        base = picture(out, n)
-        w, h = base.w, base.h
-        foot = A.BAND2.get(n, (None, h))[1]
-        body = material(mat, w, h, foot)
-        if win:
-            ix, iy = WINDOW_IN[win]
-            for x1, y1, x2, y2 in pane_boxes(base):
-                bw, bh = min(x2 - x1, 56), min(y2 - y1, 120)
-                body.append((crop(tex, "METAL", bw + 4, bh + 4, 0, 0), x1 - 2, y1 - 2))
-                body.append((crop(tex, win, min(bw, 64 - ix), min(bh, 128 - iy), ix, iy), x1, y1))
-        if door:
-            dw = 64 if door.startswith("BIG") else 40
-            dh = 96 if door.startswith("BIG") else 72
-            for x in range(0, w, 64 if w <= 128 else 128):
-                body.append((crop(tex, "SUPPORT3", dw + 8, dh + 4, 0, 0), x + (64 - dw) // 2 - 4, foot - dh - 4))
-                body.append((crop(tex, door, dw, dh, 12 if door.startswith("BIG") else 12, 0), x + (64 - dw) // 2, foot - dh))
-        tex.append(composite(A.NAMES3[n], w, h, body))
-    full(out, tex, A.NAMES3)

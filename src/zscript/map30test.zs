@@ -1031,11 +1031,11 @@ class Map30Test : EventHandler
 	//   1 the start at the shelter's brass door, facing the square (R0); 2 the square from the north-east, south at the
 	//   gateway and the street's mouth (into R1); 3 the square to the north-west, the bus and the west house (R0); 4 the
 	//   High Street at (2224, -700) facing south (R1); 5 the same spot facing north (R1); 6 the street's middle, the west
-	//   front with the arcade's mouth square-on from the east pavement (R2); 7 the safe deposit's front and the steps
+	//   front with the arcade's mouth square-on from the roadway (R2); 7 the safe deposit's front and the steps
 	//   (R3); 8 the Palace's front (R3); 9 its foyer (R3); 10 the auditorium (R3); 11 the market hall (R3); 12 the
 	//   arcade (R2); 13 the back lane south of the dock's gate (R2)
-	static const double TX[] = { 2496, 2300, 2330, 2224, 2224, 2385, 2180, 2370, 2016, 1620, 2600, 2110, 1496 };
-	static const double TY[] = { 536, 450, 240, -700, -700, -1450, -2560, -3344, -3344, -3280, -3312, -1536, -1300 };
+	static const double TX[] = { 2496, 2300, 2330, 2224, 2224, 2300, 2180, 2370, 2016, 1620, 2600, 2110, 1496 };
+	static const double TY[] = { 536, 450, 240, -700, -700, -1536, -2560, -3344, -3344, -3280, -3312, -1536, -1300 };
 	static const double TA[] = { 180, 270, 145, 270, 90, 180, 45, 180, 180, 205, 350, 180, 270 };
 	static const double TP[] = { 0, 0, 0, 0, 0, 0, -4, -4, 0, 4, -6, 0, 0 };
 	static const int TAKEN_CAMS[] = { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };      // (indices: cameras 2, 4..13)
