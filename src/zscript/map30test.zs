@@ -332,7 +332,9 @@ class Map30Test : EventHandler
 			Check("stretchesLookDooms", Flat(2224, -700 + AY) ~== "FLOOR5_2" && Flat(2224, -1400 + AY) ~== "FLOOR6_2" && Flat(2224, -2400 + AY) ~== "RROCK09"
 				&& Flat(2224, -1128 + AY, true) ~== "FLAT1" && Flat(2224, -1784 + AY, true) ~== "FLAT1",
 				String.Format("%s %s %s; strips %s %s", Flat(2224, -700 + AY), Flat(2224, -1400 + AY), Flat(2224, -2400 + AY), Flat(2224, -1128 + AY, true), Flat(2224, -1784 + AY, true)));
-			Check("squareNeverDooms", !(Flat(2000, 300 + AY) ~== "FLOOR5_2") && Flat(2000, 300 + AY) ~== Flat(2000, 300), Flat(2000, 300 + AY));
+			// the square keeps its floor taken: NOW's, or (with AFTER's own look, AJAR_AFTER30) one its look does not swap
+			string sq = Flat(2000, 300 + AY), sqlook = SectorAt(2000, 300 + AY).GetUDMFString('user_look');
+			Check("squareNeverDooms", !(sq ~== "FLOOR5_2") && (sq ~== Flat(2000, 300) || sqlook.IndexOf(sq.MakeUpper() .. "=") < 0), sq .. " look '" .. sqlook .. "'");
 			// the rooms' ways out BEFORE, THEN and NOW, not AFTER; the open ground BEFORE only; the breach AFTER only
 			bool ways = true;
 			for (int t = 0; t < 4; t++)
