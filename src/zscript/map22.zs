@@ -175,6 +175,8 @@ class AjarKeyBearer : Actor
 //      a handle THEN a click, the leaf's or shutter's open, or close and thud, at each time it moves, once; NOW's dead
 //      handle silent; the handle's picture thrown (NAME + U) while its cause is not in setting 0
 //   13 the gate's lever and the depot's post, each down and thrown (tools/smoke_MAP22_13.cfg; two shots a view)
+//   15 the houses round the square THEN and the bus a block: views (tools/smoke_MAP22_15.cfg); the museum's cellar's
+//      stock THEN on its crates' tops, each taken from the floor by real movement
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -446,9 +448,10 @@ class DayReturnTest : EventHandler
 		else if (mode == 12) Views28(mo);
 		else if (mode == 13) Handles13(mo);
 		else if (mode == 14) Gate14(mo);
+		else if (mode == 15) Houses15(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
-		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST dayReturnDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -1485,7 +1488,8 @@ class DayReturnTest : EventHandler
 		if (S()) Wait(35);
 		if (S())
 		{
-			bool still = abs(FZ(GATE_MID, dy - 648)) < 0.5 && abs(CZ(GATE_MID, dy - 648) - 128) < 0.5;
+			// (the passage THEN under the street's sky since task map22-square2, 2026-12-13; NOW under its soffit at 128)
+			bool still = abs(FZ(GATE_MID, dy - 648)) < 0.5 && abs(CZ(GATE_MID, dy - 648) - (then ? 512 : 128)) < 0.5;
 			bool held = carrying ? h.carried == carrying && carrying.carried && !carrying.frame : !h.carried;
 			Check(what, h.said == "" && still && held && mo.pos.y >= dy + GATE_LINE - 0.5, String.Format("said \"%s\"; the passage %.0f..%.0f; carried %s; before %s, now %s", h.said, FZ(GATE_MID, dy - 648), CZ(GATE_MID, dy - 648), h.carried ? h.carried.Label() : "-", said14, Where(mo)));
 			Next();
@@ -1543,6 +1547,85 @@ class DayReturnTest : EventHandler
 			Check("playerStillBehindTheGate", InThen(mo) && mo.pos.y < OFF + GATE_LINE - 16 - 0.5 && mo.pos.y > OFF - 2100, Where(mo));
 			Next();
 		}
+		if (S()) Done();
+	}
+
+	// === MODE=15: the houses round the square THEN, the bus a block; the cellar's stock (task map22-square2,
+	// 2026-12-13; tools/map_dayreturn.py, HOUSES ROUND THE SQUARE THEN; tools/smoke_MAP22_15.cfg shoots every 70 tics
+	// from tic 85, each view held 210 tics as MODE 14's: view n is the (3n + 3)th shot, counted from 1). First the views
+	// THEN (his standpoint by the gate, the square's middle facing each side, the lane over the bus and along it, the
+	// pockets, the bus's doors close, the gate, the depot's side of the lane, from inside the depot's yard, the museum's
+	// cellar from where he stood), then a few NOW (nothing changed there). Then, by real movement THEN, the cellar's
+	// stock: the three things on the crates' tops, each taken by walking into its crate from the floor
+	Inventory StockAt(double x, double y, Name cls)
+	{
+		let it = ThinkerIterator.Create(cls);
+		Inventory a;
+		while (a = Inventory(it.Next())) if (!a.owner && (a.pos.xy - (x, y + OFF)).Length() < 2) return a;
+		return null;
+	}
+	int stockBefore;
+	// walk into the crate from (sx, sy), facing ang, for the thing at (x, y): `what` (Health or an ammo) goes up and the
+	// thing is gone
+	void TakeStock(Actor mo, double x, double y, double sx, double sy, double ang, Name cls, Name what, string check)
+	{
+		if (S()) { Put(mo, sx, sy + OFF, ang); stockBefore = what == 'Health' ? mo.health : mo.CountInv(what); }
+		if (S()) Push(mo, ang, 35);
+		if (S())
+		{
+			int now = what == 'Health' ? mo.health : mo.CountInv(what);
+			Check(check, now > stockBefore && !StockAt(x, y, cls), String.Format("%s %d before, %d now; %s", what, stockBefore, now, Where(mo)));
+			Next();
+		}
+	}
+	void Houses15(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		V14(mo, true, "his standpoint: the square's east part, facing the gate (his picture of 2026-12-13)", 190, -470, 250, 0);
+		V14(mo, true, "the square's middle facing south: the kiosk's side, the gate, the street over it", -100, -330, 270);
+		V14(mo, true, "the square's middle facing west: the museum's side", -100, -330, 180);
+		V14(mo, true, "the square's middle facing east: the first-aid post, the shelter, the east house", -100, -330, 0);
+		V14(mo, true, "the square's middle facing north: the bus, the houses behind it over its roof", -100, -330, 90);
+		V14(mo, true, "the lane's middle facing south over the bus", 0, 400, 270);
+		V14(mo, true, "the lane from its west end, facing east", -600, 320, 0);
+		V14(mo, true, "the lane from its east end, facing west", 600, 320, 180);
+		V14(mo, true, "the west pocket facing south", -520, 170, 270);
+		V14(mo, true, "the west pocket facing north into the lane", -520, -30, 90);
+		V14(mo, true, "the east pocket facing south: the shelter's arcade", 520, 170, 270);
+		V14(mo, true, "the east pocket facing north into the lane", 520, -30, 90);
+		V14(mo, true, "door 2 close: RED in 121, its plate, the head over it", -192, -70, 90, -8);
+		V14(mo, true, "doors 4 and 5 close from the south-east: door 4's blank plate, 5's doorway", 260, -60, 140, -8);
+		V14(mo, true, "door 6 close: the brass frame 123", 320, -70, 90, -8);
+		V14(mo, true, "doors 7 and 8 from the lane", 0, 330, 270, -6);
+		V14(mo, true, "the gate close: through the bars and over them down the street", 112, -580, 270, -12);
+		V14(mo, true, "the gate from the west along the square's south side, past the kiosk", -80, -590, 345);
+		V14(mo, true, "the gate's east pier and the east house's corner", 120, -560, 300);
+		V14(mo, true, "the lane's north side, the depot's range: facing north", -100, 300, 90, -10);
+		V14(mo, true, "the depot's porch and wicket, its gate's leaf", 280, 330, 60, -6);
+		V14(mo, true, "inside the depot's yard, toward the square over its south wall", 0, 760, 270, -12);
+		V14(mo, true, "the depot's yard from its north end, its south wall's top against the sky", 0, 900, 270, -25);
+		V14(mo, true, "the museum's cellar from the bay he drops into: the crates, their stock", -1230, -400, 180);
+		V14(mo, true, "the museum's cellar from its south-east, facing north-west", -1300, -520, 125);
+		V14(mo, true, "the museum's cellar from its south-west, facing north", -1560, -520, 70);
+		V14(mo, true, "the museum's cellar from the foot of its stair: his picture of the room (2026-12-13)", -1528, -124, 320);
+		V14(mo, false, "the square's middle facing south (as before)", -100, -330, 270);
+		V14(mo, false, "the square's middle facing north (as before)", -100, -330, 90);
+		V14(mo, false, "the lane's middle facing south (as before)", 0, 400, 270);
+		V14(mo, false, "the museum's cellar from the bay (as before: no stock NOW)", -1230, -400, 180);
+		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
+		// the cellar's stock THEN: there on the crates' tops (48 over the floor), each taken from the floor
+		if (S())
+		{
+			let mk = StockAt(-1356, -324, 'Medikit'), sh = StockAt(-1356, -384, 'ShellBox'), bu = StockAt(-1216, -164, 'ClipBox');
+			Check("cellarStockThen", mk && sh && bu && abs(mk.pos.z + 80) < 0.5 && abs(sh.pos.z + 80) < 0.5 && abs(bu.pos.z + 80) < 0.5,
+				String.Format("medikit %s, shells %s, bullets %s", mk ? String.Format("z %.0f", mk.pos.z) : "none", sh ? String.Format("z %.0f", sh.pos.z) : "none", bu ? String.Format("z %.0f", bu.pos.z) : "none"));
+			Check("noCellarStockNow", !StockAt(-1356, -324 - OFF, 'Medikit') && !StockAt(-1356, -384 - OFF, 'ShellBox') && !StockAt(-1216, -164 - OFF, 'ClipBox'));
+			mo.A_SetHealth(27);
+			Next();
+		}
+		TakeStock(mo, -1356, -324, -1320, -324, 180, 'Medikit', 'Health', "cellarMedikitTakenFromTheFloor");
+		TakeStock(mo, -1356, -384, -1320, -384, 180, 'ShellBox', 'Shell', "cellarShellsTakenFromTheFloor");
+		TakeStock(mo, -1216, -164, -1216, -200, 90, 'ClipBox', 'Clip', "cellarBulletsTakenFromTheFloor");
 		if (S()) Done();
 	}
 

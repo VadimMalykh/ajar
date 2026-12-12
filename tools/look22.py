@@ -312,9 +312,13 @@ def make_hook(S, L, dressed, before):
                         continue
                     lo, hi = F["floor"], F["ceil"]
                 elif part == "top":
-                    if B is None or F["ceil"] <= B["ceil"] or F["ctex"] == B["ctex"] == SKY:
+                    if B is not None and B.get("d_head") and L.bus and is_bus(sd.get(key) or ""):
+                        lo, hi = B["d_head"]    # a door of the bus as a block THEN (map_dayreturn.py, bus_body): the
+                                                # plate over it is its head's side, the mouth's upper (door 4's)
+                    elif B is None or F["ceil"] <= B["ceil"] or F["ctex"] == B["ctex"] == SKY:
                         continue
-                    lo, hi = B["ceil"], F["ceil"]
+                    else:
+                        lo, hi = B["ceil"], F["ceil"]
                 else:
                     if B is None or F["floor"] >= B["floor"]:
                         continue
