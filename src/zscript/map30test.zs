@@ -243,13 +243,14 @@ class Map30Test : EventHandler
 		if (!tic || finished || !(level.mapname ~== "MAP30")) return;
 		if (mode == 2)
 		{
-			Check("levelLeftAtTheEnd", e.NextMap ~== "MAP30" && step == 22 && lt && lt.L && lt.L.phase == AjarLoop.ENDED,
+			// after THE END and the closing sequence (short in the tests: loop.zs, finale.zs), on to the title (EndTitle)
+			Check("levelLeftAtTheEnd", lt && lt.NextOk(e.NextMap) && step == 22 && lt.L && lt.L.phase == AjarLoop.ENDED && lt.L.finale && lt.L.finale.over,
 				String.Format("next %s, step %d, at tic %d (%d after the end took over); the end's walk %s", e.NextMap, step, tic, tic - handedAt, lt ? lt.summary : "none"));
 			Check("map01DoorsChangeNothingToTheEnd", map01Bad == 0 && lookupBad == 0, String.Format("%d tics; lookups %d tics; %s", map01Bad, lookupBad, map01BadWhy));
 		}
 		else Check("levelEndedEarly", false, String.Format("at tic %d, step %d", tic, step));
 		Done();
-		CVar.FindCVar("ajar_autotest").SetInt(0);       // MAP30's next is MAP30: not to start again
+		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the title next: nothing to start again)
 	}
 
 	// --- MAP01's leaning BLUE and GREEN (the true MAP01, NOW) and the lookups by colour, every tic ----------------------
