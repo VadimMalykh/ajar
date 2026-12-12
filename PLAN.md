@@ -60382,3 +60382,110 @@ cause (at 176 the tiles still went white) and stays as built.
 pick-ups in the new places at any time (stage 2); MAP29's day and night scripts not run (clock, signal, lamps); the
 film a blank screen; the cold store shut; the safe deposit's front keeping the town's picture when R3 is taken; the
 foyer rails brass in Doom's look; the route board's lamp discs reading unlit.
+
+## MAP30: the street open over the gate; houses behind the bus, the bus a block (task `map30-square2`, 2026-12-12)
+
+(A worker on Opus for Claude on Fable; not played by Vadim.)
+
+**His words** (his second play of MAP30, 2026-12-12). At the gateway: "why this way? Shouldn't it be street here (even
+if gate is closed)?" and "Ok, here it's street, but it shouldn't be house above the street. It's properly done in
+map29". Behind the bus: "Also this still is not fixed", after "again this part is wrong, same as it was in map29" and
+"why this side is different now? Can we make it same as in all other maps?"; and his choice before it: "no, not sky
+over fence, definetely. It looks super ubly. Houses should be visible in full like in map29".
+
+**Cause, the gateway.** The forecourt's way into the street ran under a lintel: a house's foot at 144 carried across
+the gateway with its front to 512 over it, so from the square the street was seen under a house (the gate's top and
+the lintel's soffit). MAP29's square has the street open to the sky over its gate, the fronts of the street's two
+sides coming down to the ground either side of it.
+
+**Cause, behind the bus.** The bus was a free block with no top: the engine ends a solid block's walls by the sky
+along them, and that sky is drawn over anything taller behind it. So nothing taller than the bus could stand behind
+it as seen from the square, and from the lane (walked or not) the houses on the square's far sides stood behind the
+bus's sky. Note 2 of `map30-square` had the true block thought through and given up: a door's ceiling at 96 under an
+open sky draws a tower over the door; a sky ceiling at 96 cuts the houses into columns; a 3D floor for the head
+leaves the doorway's far line open to the sky's height. The third is mended here: the far line of a doorway is a
+portal line, and GZDoom's portal on a two-sided line fills only the opening between the back sector's floor and
+ceiling, so the stub behind it keeps its ceiling at 96, a sky ceiling (two sky ceilings side by side draw no upper
+wall between them).
+
+**Part A: the street open over the gate, as MAP29** (d40338d). The lintel, its soffit and the house over the gateway
+are gone (LINTEL_Y, GATE_TOP, GATE_MID). `gate()`: the forecourt y 48..64 (GATE_BACK..GATE_Y) under the street's sky
+(512) at the street's light: the slab west of the piers (its wall the west front, HOUSES_W), the two piers (floor
+PIER_TOP = 144, AJTRIMF, the look's stone; the west x 2208..2224, the east x 2352..2400, on to the east front: a slab
+32 wide between it and the front was a slot in mapcheck, mended in 1e29bf9), the passage between them; along y 64 the
+fence panels (mid, blocking, both sides) from the west front to the west pier. The street's fronts come down to y 64
+(x 2048 and x 2400), and each house of the square ends there with MAP29's 8-wide return carrying its front (y 64..72
+at x 2048; x 2392..2400 at y 64). AFTER the passage is R1's (R1_TAG, Doom's wall, floors 0 and 144, held): taken, the
+wall stands up in the passage. **then.zs:** a held floor (`user_hold`) that is to rise does not rise while someone
+stands in its sector (`HeldFloor`, in SnapSector and MoveCause): AFTER, taking R1 while he stands in the passage, the
+wall waits for him to step out (no other map has `user_hold` on a moving floor; MAP25 and ROUND checked).
+map30test.zs: the gate's heights read at (2288, 56); views 6 end with R1 taken while he is in the passage
+(`gateWaitsForHim`: the wall at 0 under him, 144 elsewhere) and after he steps out (`gateUpOnceHeIsOut`).
+
+**Part B: the bus a true block** (ajarmap.py, f38270a). `bus(..., block=SKY)`, `bus_ends(..., block=True)`,
+`bus_body(m, x, y, sky=, tag=, control=, floor=0, livery=, stub_sky=True)`, after every room inside the bus's
+footprint (x..x+800, y..y+144) is made (the doors' openings, squeezes, vestibules, the frames' recesses and stubs):
+- the faces' and ends' pictures are **lower** textures of two-sided lines (not mid textures of one-sided ones); the
+  strip outside each face has its sky at `block`;
+- the **body**: the footprint's grid cells outside every room, joined along each row, sectors with floor 144
+  (AJTRIMF, never seen), ceiling F_SKY1 at 512, light 170;
+- each **room** (but a stub) keeps its floor, gets F_SKY1 at 512, and a **head**: a solid 3D floor from its old
+  ceiling (96) to 144, `Sector_Set3dFloor(tag, 1, 1 + 16, 255)` (1: no light effects, so the room keeps its own
+  light; 16: the 3D floor's sides are the uppers of the lines they stand on, so the plate over a door is the mouth
+  line's upper, as before); one control sector per kind of head (bottom, flat, light, wall), 64 square off the map
+  (MAP30: from (-1200, -400) on, 96 apart; tags 3080.., 3 kinds a time, 12 in all), the head's tag added to the
+  room's ids; the room's edges against the body show the room's wall as lower and upper;
+- a **stub** (the back sector of a special-156 line in the footprint) keeps its ceiling at 96, F_SKY1 with
+  `stub_sky`, so the portal to the other time stays as high as the door and no wall is drawn over it.
+Without `block` every other map builds byte for byte as before (pkgdiff below). For MAP22: the same three calls with
+`block` the place's sky; the faces' strips and any wall in the box must then stand under that sky or be a house's foot.
+
+**The lab** (MODE 7, `BusViews`, smoke_MAP30_7.cfg: 10 views at AFTER, NOW and THEN, 2 BEFORE, and each door's ends
+close at its time, 56 shots). Variant 1 (stub a sky ceiling at 96, heads as 3D floors with flags 1 + 16): from the
+square over the bus at the three times the house behind whole over its full length, over the doors as well, no
+column of sky, no tower, no flat in the air, nothing of another time; from the lane (after the fence was gone) the
+south houses whole over the bus; close at each door the head a trim ceiling and the plate over the door as before;
+through each doorway the other time in an opening 96 high; walking through the doorways and the squeeze as before
+(MODE 1, 5). Variant 1 was clean, so the fallbacks (a real ceiling on the stubs with no upper; UDMF `noskywalls`)
+were not tried. One defect found in it and mended: the bus's face strips at 512 next to the shelter's roof (128)
+drew the shelter's fascia as a tower to 512 seen from the lane; the strips are now laid at SKY_LOW and raised by
+`raise_square_sky` like the rest of the square, so the east house's foot closes over the shelter's north edge there.
+
+**Part B: houses round, the lane walked.** No sky lower than 512 in the square's box (SKY_STRIPS gone); every outer
+wall is a house's foot (the panels to 144 under its soffit, its front 144..512, top-pegged), the corners closed. The
+pockets past the bus's ends are 240 wide (x 1536..1776 and 2576..2816, y 656..896), the lane x 1536..2816, y
+896..1152 is walked: its fence along y 896 is gone, its dress kept by time (benches, posters, lamps, the depot's bus
+gate, the wicket under the porch). HOUSES: the west house (AJ29QW) runs on north along the west pocket and the lane's
+west end (x 1536..1672), the east house (AJ9XS, the street's east front) likewise on the east (x EF-8..2816), the
+lane's north side one long house in AJ29QW (y 1080..1152) with the depot's porch under its foot (the brick piece and
+the porch's fascia stand under the soffit, an arcade). Every way out is shut as before (the gate's leaf, the wicket,
+the pockets' walls). `sky_rule` rewritten and asserted at all four times: in the bus's box stubs at 96, the body at
+144 under 512, the rooms under 512 with a head's tag; every other sky sector at 512; feet and fronts as before; no
+blocking line across y 896; the pockets whole.
+
+**Tests.** MODE 5 follows the new ground at each time by real movement: into the west pocket, round the lane
+(`roundLane`), behind the bus, into the east pocket, back; runs at the lane's north wall, the depot's gate, the
+wicket, the lane's two ends and its corner, the pockets' outer and south walls: each holds. MODE 6 retaken (67
+shots): at AFTER, NOW and THEN his three spots (the gateway (2300, 450) facing south; (2290, 250) facing south; the
+east pocket facing west along the back of the bus, taken from (2700, 872): at (2660, 780) the bus's end filled the
+view), the square's middle facing north over the bus, the lane's middle facing south over it, each lane end and the
+earlier views; BEFORE four; R1 taken three.
+On the last package (1e29bf9, a full build): the proof "solvable in 6 door actions, 1004 states, 0 stuck"; MODE 1
+29 of 29, MODE 2 twice 30 and the end's 66, MODE 3 24, MODE 5 64, MODE 10 45, all passed; views 6 (67, with
+`gateWaitsForHim` and `gateUpOnceHeIsOut`) and 11 (64) taken, MODE 7's 56 (the lab) on the build before it, the bus
+unchanged since; mapcheck the watched cell's known pit only (the gate's east slab, 32 wide, had shown as a SLOT at
+the four times: mended), thingcheck 0; bandcheck 162 steps and 48 lintels, the same set as main's (no new step);
+MAP25 MODE 1 131 and ROUND MODE 1 16 pass (then.zs). pkgdiff against main's package of a54de01's time: only
+maps/MAP30.wad, zscript/map30test.zs and zscript/then.zs differ, every other entry (6,278, every other map among
+them) identical: ajarmap.py's block bus changes no other map; the classic package identical. 2,143 sectors, 6,988
+lines, 11,509 sides, 4,861 vertices, 238 things, MAP30.wad 1,780,002 bytes (main's 2,213, 7,206, 11,692, 4,993, 238
+and 1,815,166): the strips and the lane's fence gone.
+
+**Departures.** His third spot is taken 40 east and 92 north of where he stood (above). The porch's arcade is a bay of
+the north house's foot, not a separate building. The bus's roof (AJTRIMF at 144) is never seen from the ground and
+is not drawn as a roof. MODE 7 stays as the block bus's lab views (not run by the merge's checks).
+
+**What is weak.** Each door room's head is a 3D floor over a sky ceiling, not a real ceiling: walked and seen it is
+the head at 96 as before, but nothing tested a monster's or a projectile's way through a doorway. The lane's two ends and the
+pockets are seen only by the views and the walk, not yet played. MAP22's square is not touched (its lane's uses are
+to be designed anew, PLAN's own note).
