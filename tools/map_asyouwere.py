@@ -17,8 +17,8 @@ The ground, in NOW's coordinates:
                   nothing but the stub behind it. Between the street's two fronts (x 2048..2400) the square's south
                   side is the street's open mouth (task map30-square2, 2026-12-12, as MAP29's: gate()): the forecourt
                   runs on to y 64 under the street's sky, and across it at y 64 MAP29's fence (the time's panels, a
-                  blocking middle texture 144 high) from each corner to the gateway (MAP22's place): two stone piers
-                  x 2208..2224 and 2352..2368, y 48..64, bodies 144 high under the open sky, the passage x 2224..2352
+                  blocking middle texture 144 high) from the west corner to the gateway (MAP22's place): two stone
+                  piers x 2208..2224 and 2352..2400 (on to the east front), y 48..64, bodies 144 high under the open sky, the passage x 2224..2352
                   between them open to the sky. Open at every time.
                   Houses round the square's south, east and west sides (task map30-square, 2026-12-12: MAP29's THE
                   SKY OVER THE SQUARE, HOUSES; see HOUSES below): the open ground under the street's sky (512), every
@@ -255,7 +255,7 @@ SQ_SPLIT = 2048                         # its two halves (the sky transfer's lin
 PIER = (1904, 2000)                     # the stone pier of frame a, 16 into the square
 FRAME_A_AT = ((1920, 80), (1984, 80))   # frame a's mouth (out (0, -1))
 GATE = (2224, 2352)                     # the gateway's passage, y 48..64
-GATE_PIERS = ((2208, 2224), (2352, 2368))
+GATE_PIERS = ((2208, 2224), (2352, 2400))   # the east pier runs on to the east front (x 2400): a slab 32 wide beside it was a slot
 GATE_Y, GATE_BACK = 64, 48              # the fence's line, the piers' backs (the forecourt's side)
 PIER_TOP = SKY_LOW                      # the piers: stone bodies the fence's height, under the open sky
 FALLEN_PANEL = (2120, 0, 2216, 24)      # NOW: the fence panel torn down, in the forecourt beside the gate
@@ -419,7 +419,8 @@ def gate(cp):
     done in map29"): no house over it. The forecourt and the High Street stand open to the sky (512) up to the square,
     as MAP29's square has it (map_secondfix.street, THE SKY OVER THE SQUARE): the forecourt runs on to the fence's line
     (y 64) and across it at y 64 stands MAP29's fence, the time's panels as a two-sided blocking middle texture laid
-    from the ground, from each corner to the gateway. The houses over the square end at the street's fronts, each
+    from the ground, from the west corner to the gateway (the east pier runs on to the east front: a slab 32 wide
+    between them was a slot, mapcheck). The houses over the square end at the street's fronts, each
     with MAP29's 8-wide return carrying its front (houses(): the south-west house's foot ends at x 2048, the east
     house's begins at x 2392), so that the street's flank, the return and the house over the square are one corner.
     The gateway keeps its place: two stone piers, each a body with a top (a sector with its floor at the fence's
@@ -435,7 +436,7 @@ def gate(cp):
     (p1, p2), (q1, q2) = GATE_PIERS
     fore = dict(sky, floor=0, ftex=L["slabs"], **r1)
     cp.room((WF, GATE_BACK, p1, GATE_Y), wall=HOUSES_W, **fore)
-    cp.room((q2, GATE_BACK, EF, GATE_Y), wall=HOUSES_E, **fore)
+    assert q2 == EF                         # no slab east of the east pier (mapcheck: 32 wide between it and the front)
     pier = dict(sky, floor=PIER_TOP, ftex="AJTRIMF", wall=stone, side=stone, **r1)
     cp.room((p1, GATE_BACK, p2, GATE_Y), **pier)
     cp.room((q1, GATE_BACK, q2, GATE_Y), **pier)
@@ -444,11 +445,10 @@ def gate(cp):
         passage.update(id=R1_TAG, wall=DOOM_WALL, side=DOOM_WALL,
                        raw=dict(stretch(R1), **heights(floors=(0, PIER_TOP), hold=True, raised=DOOM_TOP)))
     cp.room((GATE[0], GATE_BACK, GATE[1], GATE_Y), **passage)
-    # MAP29's fence: from each corner to the gateway's pier
+    # MAP29's fence: from the west corner to the gateway's pier (the east pier stands against the east front)
     fence = dict(mid=L["fence"], midboth=True, blocking=True, dontpegbottom=True, exact=True)
-    for a, b in (((WF, GATE_Y), (p1, GATE_Y)), ((q2, GATE_Y), (EF, GATE_Y))):
-        cp.cut(a, b)
-        cp.line(a, b, **fence)
+    cp.cut((WF, GATE_Y), (p1, GATE_Y))
+    cp.line((WF, GATE_Y), (p1, GATE_Y), **fence)
 
 
 def pools(spots, base, box):
@@ -1336,7 +1336,7 @@ def sky_rule(cp):
     house's front, top-pegged; each house there; the bus a block: its footprint the body (its floor BUS_H under the sky
     at SKY_TOP) and the door rooms (the sky at SKY_TOP, a 3D floor's tag for their heads); no fence across the lane,
     the pockets POCKETS; between the street's fronts no house over the street's mouth, the returns carrying their
-    fronts, the fence from each corner to the gateway. Returns the bus's sectors, the feet and the fronts."""
+    fronts, the fence from the west corner to the gateway. Returns the bus's sectors, the feet and the fronts."""
     L = LOOKS[cp.when]
     rects = square_rects(cp)
     lows, feet = 0, []
@@ -1383,7 +1383,7 @@ def sky_rule(cp):
     # the street open over the gate (task map30-square2): between the street's fronts the square's south side is no
     # house: no foot, no soffit, no low sky from the forecourt's north part to the houses' depth over the square, but
     # the east house's foot along x 2392..2400; the returns at x 2048 and on y 64 at x 2392..2400 carry their fronts;
-    # the fence from each corner to the gateway's piers
+    # the fence from the west corner to the gateway's west pier (the east pier runs on to the east front)
     box = at((WF, GATE_BACK, EF - RING, 96), cp)
     for i, p in enumerate(m.polys):
         b = bbox(p)
@@ -1394,7 +1394,7 @@ def sky_rule(cp):
     for (a, b), tex in ((((WF, GATE_Y), (WF, GATE_Y + RING)), HOUSE_W), (((EF - RING, GATE_Y), (EF, GATE_Y)), HOUSES_E)):
         p = props_at(cp.P(a), cp.P(b))
         assert p.get("upper") == tex and p.get("dontpegtop"), f"MAP30's sky rule: no return at {a}-{b} ({p})"
-    for a, b in (((WF, GATE_Y), (GATE_PIERS[0][0], GATE_Y)), ((GATE_PIERS[1][1], GATE_Y), (EF, GATE_Y))):
+    for a, b in (((WF, GATE_Y), (GATE_PIERS[0][0], GATE_Y)),):
         p = m.lineprops.get(frozenset((cp.P(a), cp.P(b))), {})
         assert p.get("mid") == L["fence"] and p.get("blocking"), f"MAP30's sky rule: no fence at {a}-{b}"
     return lows, len(feet), n
