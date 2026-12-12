@@ -150,7 +150,7 @@ SUNK = ((2240, -440, (2160, -560, 2290, -330)),
         (2200, -2150, (2150, -2280, 2280, -2030)),
         (2250, -2720, (2160, -2860, 2300, -2600)),
         (2210, -3230, (2150, -3290, 2290, -3170)))
-SUNK_DEPTH, SUNK_FLOOR, EDGE = 6, "RROCK09", "AJ3WEDGE"
+SUNK_DEPTH, SUNK_FLOOR, SUNK_DARK, EDGE = 8, "RROCK09", 40, "AJ3WEDGE"   # (its light the road's less SUNK_DARK)
 
 
 def wide():
@@ -276,7 +276,7 @@ def sunk(A, T):
                                                                                "special", "lift")},
                              raw=dict(s["raw"])))
         new.add(m.sector([bot] + right + [top] + left[::-1], floor=s["floor"] - SUNK_DEPTH, ceil=s["ceil"],
-                         light=s["light"], wall=s["wall"], ftex=SUNK_FLOOR, ctex=s["ctex"], color=s["color"],
+                         light=s["light"] - SUNK_DARK, wall=s["wall"], ftex=SUNK_FLOOR, ctex=s["ctex"], color=s["color"],
                          side=EDGE, raw=dict(s["raw"])))
     return new
 

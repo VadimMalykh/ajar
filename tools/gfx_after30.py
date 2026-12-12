@@ -36,6 +36,7 @@ from gfx_oldhall import mix, h32, get, put, brick_at, crack, tile_x, composite
 import after30 as A
 
 DUST = (124, 114, 100)
+DUST_PALE = (168, 156, 136)
 DAMP = (50, 44, 34)
 GRIME = (66, 60, 50)
 SOOT = (26, 24, 22)
@@ -475,7 +476,7 @@ def hole(im, ps, seed, brick=True):
         return min(p.sd(x, y) for p in ps)
 
     def ring(x, y):
-        return 4 + 6 * min(p.ringw(x, y) for p in ps) / 5.4
+        return 6 + 8 * min(p.ringw(x, y) for p in ps) / 5.4
     x0 = int(min(p.cx - p.rx * 1.3 for p in ps)) - 12
     x9 = int(max(p.cx + p.rx * 1.3 for p in ps)) + 13
     y0 = max(0, int(min(p.cy - p.ry * 1.3 for p in ps)) - 12)
@@ -488,11 +489,12 @@ def hole(im, ps, seed, brick=True):
                 im.px[y * im.w + x] = [0, 0, 0, 0]
                 continue
             rg = ring(xx, y)
-            if d < rg and im.px[y * im.w + x][3]:
+            if d < rg and im.px[y * im.w + x][3]:          # the broken edge: brick, pale with the dust of its fall
                 c = brick_at(xx, y, seed + 9) if brick else get(im, x, y)
-                put(im, x, y, shade(c, 0.4 + 0.5 * d / rg))
-            elif d < rg + 2.5 and im.px[y * im.w + x][3]:
-                put(im, x, y, shade(get(im, x, y), 0.55 + 0.1 * (d - rg)))
+                c = mix(c, DUST_PALE, 0.35 * (1 - d / rg) + 0.15 * h32(xx, y, seed + 11))
+                put(im, x, y, shade(c, 0.55 + 0.6 * (1 - d / rg) if d > 1.5 else 0.35))
+            elif d < rg + 7 and im.px[y * im.w + x][3]:    # the dust and the render cracked round it
+                put(im, x, y, mix(get(im, x, y), DUST_PALE, 0.4 * (1 - (d - rg) / 7)))
 
 
 def wound(out, tex, aged, boxes, n, name, spec, seed):
