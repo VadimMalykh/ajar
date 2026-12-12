@@ -69,7 +69,7 @@ def make(out):
         for k in ks:
             im = plate(base, k, L == "B")
             out[f"patches/AJ30P{L}{k}H.png"] = im.png()
-            entries.append(f'WallTexture "AJ30P{L}{k}", {base.w}, {base.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+            entries.append(f'WallTexture "AJ30P{L}{k}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
                            f'\tPatch "AJ30P{L}{k}H", 0, 0\n}}\n')
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()

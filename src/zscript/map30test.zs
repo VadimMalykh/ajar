@@ -528,8 +528,8 @@ class Map30Test : EventHandler
 		else if (v == 17) Pose(mo, 2560, -880, 0);                     // 17 X2 NOW
 		else if (v == 18) Pose(mo, 2720, -1740, 90);                   // 18 X3 NOW
 		else if (v == 19) Pose(mo, 2780, -128 + AY, 180);              // 19 X1 AFTER: Doom's, BLUE's old self open in its far side
-		else if (v == 20) Pose(mo, 2240, 600, 90);                     // 20 the bus NOW: doors 1 and 2
-		else if (v == 21) Pose(mo, 2240, 600 + OFF, 90);               // 21 the bus THEN: doors 2 and 3
+		else if (v == 20) Pose(mo, 2176, 540, 90, -12);                // 20 the bus NOW: doors 1 and 2, their plates
+		else if (v == 21) Pose(mo, 2304, 540 + OFF, 90, -12);          // 21 the bus THEN: doors 2 and 3
 		else if (v == 22) Pose(mo, 2288, 120, 90);                     // 22 the square NOW from the gateway
 		else if (v == 23)                                              // the doors home by script: AFTER all free
 		{
