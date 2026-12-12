@@ -40,6 +40,15 @@
 //      CFG=smoke_LOOP_long.cfg, 180 seconds.)
 //  11  measured: the flood alone. He stands on the gallery, not killable, not shooting: the flood each 5 s, the hall at
 //      15, 30, 45, 60 s; the kinds spawned before and after 30 s (light, then full)
+//  12  the old hall a ruin (ajarend.ruin), walked, the flood held: from the pit's floor at its north end up the mound
+//      onto the hall's floor; again onto the ledge; from the hall across the crest to the ledge and back; on the heap
+//      under the gallery's broken end, run at the gallery four ways: he does not get up; dropped off the gallery at x
+//      100, 350 and 580, at a run to RED's far side and into the old cell: the times, nothing stops him
+//  13  measured: the flood alone (as 11) in the ruin: the hall at 15, 30, 45, 60 s; which of the flood go down into the
+//      pit, come up again, cross the mound; none on the gallery on foot
+//  14  pictures of the ruin (tools/smoke_LOOP_14.cfg, one 20 tics after each pose), the flood held: the first look from
+//      the breach's inner end (east, south-east, south down), from the gallery's middle toward RED, from the hall's
+//      floor, the pit, the crest and the ledge; then the true MAP01 from three of the same eye places
 // Ids: AjarLoop's constants (loop.zs).
 // On MAP30 (map30test.zs MODE=2) mode 1 takes over from the landing before the breach, once the town's round is
 // walked (TakeOver): the same walk from "east through the breach" on, with MAP30's three walls down the street.
@@ -322,7 +331,10 @@ class LoopTest : EventHandler
 		else if (mode == 5) Pictures(mo, t);
 		else if (mode == 6) SameView(mo, t);
 		else if (mode == 7) T1Mouth(mo);
-		else if (mode >= 9 && mode <= 11) Measure(mo);
+		else if ((mode >= 9 && mode <= 11) || mode == 13) Measure(mo);
+		else if (mode == 12) RuinWalk(mo);
+		else if (mode == 14) RuinViews(mo, t);
+		if (mode == 13) TrackFlood();
 		Drive(mo);
 	}
 
@@ -1367,11 +1379,11 @@ class LoopTest : EventHandler
 		case 0:
 			if (stT == 1)
 			{
-				if (mode != 11) TakeArms(mo);
+				if (!Alone()) TakeArms(mo);
 				crossAfter = AjarFlood.Setting(CVar.FindCVar("ajar_flood").GetString(), "cross", 0);
 				limit = AjarFlood.Setting(CVar.FindCVar("ajar_flood").GetString(), "limit", 75);
 				OntoGallery(mo);
-				if (mode == 11) mo.player.cheats |= CF_GODMODE;
+				if (Alone()) mo.player.cheats |= CF_GODMODE;
 			}
 			if (stT == 3)
 			{
@@ -1404,6 +1416,7 @@ class LoopTest : EventHandler
 			else if (s >= limit * 35)
 			{
 				Info(String.Format("result mode=%d alive at %d s on the %s; %s", mode, limit, Region(mo), Result(mo)));
+				if (mode == 13) FloodRuinChecks();
 				Done("measured");
 				Jump(9);
 			}
@@ -1451,5 +1464,278 @@ class LoopTest : EventHandler
 			Keys();
 			break;
 		}
+	}
+
+	// === MODES 12, 13, 14: the old hall a ruin (ajarend.ruin) ====================================================
+	bool Alone() { return mode == 11 || mode == 13; }
+	// where in the old hall: hall, pit, ledge (MAP01's x 0..768, 768..1024, 1024..1280 under y 640), gallery, heap
+	string Part(Actor a)
+	{
+		Vector2 q = a.pos.xy - L.oldHallO;
+		if (!L.InOldHall(a.pos.xy)) return Region(a);
+		if (L.OnGallery(a)) return "gallery";
+		if (q.y >= 640) return "under the gallery";
+		if (q.x > 768 && q.x < 1024) return a.pos.z < -2 ? "pit" : "crest";
+		return q.x >= 1024 ? "ledge" : "hall";
+	}
+	// a route of points (MAP01's) walked at `key`; true when the last is reached or a leg runs out (legFail)
+	Array<double> rx, ry;
+	int leg, legT;
+	bool legFail;
+	double maxZ, minProgress;
+	Vector2 lastPos;
+	int stillT;
+	void Route(Array<double> xs, Array<double> ys) { rx.Copy(xs); ry.Copy(ys); leg = 0; legT = 0; legFail = false; stillT = 0; }
+	bool Walk(PlayerPawn mo, int key, int legTics = 260)
+	{
+		maxZ = max(maxZ, mo.pos.z);
+		if ((mo.pos.xy - lastPos).Length() < 0.2) stillT++; else stillT = 0;
+		lastPos = mo.pos.xy;
+		if (leg >= rx.Size()) { Keys(); return true; }
+		legT++;
+		if (Toward(mo, OH(rx[leg], ry[leg]), key, 10)) { leg++; legT = 0; return leg >= rx.Size(); }
+		if (legT > legTics || stillT > 24)
+		{
+			legFail = true;
+			Info(String.Format("leg %d to (%.0f,%.0f) failed: %s, still %d tics", leg, rx[leg], ry[leg], Where(mo), stillT));
+			Keys();
+			return true;
+		}
+		return false;
+	}
+	void Pts(out Array<double> xs, out Array<double> ys, double x0, double y0, double x1, double y1, double x2 = 1e9, double y2 = 0,
+		double x3 = 1e9, double y3 = 0, double x4 = 1e9, double y4 = 0)
+	{
+		xs.Clear(); ys.Clear();
+		xs.Push(x0); ys.Push(y0); xs.Push(x1); ys.Push(y1);
+		if (x2 < 1e8) { xs.Push(x2); ys.Push(y2); }
+		if (x3 < 1e8) { xs.Push(x3); ys.Push(y3); }
+		if (x4 < 1e8) { xs.Push(x4); ys.Push(y4); }
+	}
+	int runStart;
+	double dropX;
+	void RuinWalk(PlayerPawn mo)
+	{
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		Array<double> xs, ys;
+		switch (st)
+		{
+		case 0:
+			if (stT == 1) { fl.held = true; Info("the flood held: " .. fl.Settings()); }
+			if (stT == 2) Go();
+			break;
+		// (a) up the mound: the pit's floor at its north end to the hall's floor
+		case 1:
+			if (stT == 1)
+			{
+				PoseV(mo, OH(900, 600), 270);
+				Check("startOnThePitFloor", Part(mo) == "pit" && Near(mo.pos.z, -192, 0.5), Where(mo));
+				Pts(xs, ys, 900, 560, 950, 380, 950, 180, 830, 110, 720, 90);
+				Route(xs, ys);
+			}
+			else if (Walk(mo, WALKKEY))
+			{
+				Check("upTheMoundOntoTheHall", !legFail && Part(mo) == "hall" && mo.pos.z >= -0.5 && mo.pos.z <= 8.5, Where(mo));
+				Go();
+			}
+			break;
+		case 2:     // ... and onto the ledge
+			if (stT == 1)
+			{
+				PoseV(mo, OH(900, 600), 270);
+				Pts(xs, ys, 900, 560, 960, 380, 970, 250, 990, 112, 1120, 110);
+				Route(xs, ys);
+			}
+			else if (Walk(mo, WALKKEY))
+			{
+				Check("upTheMoundOntoTheLedge", !legFail && Part(mo) == "ledge" && mo.pos.z >= -0.5 && mo.pos.z <= 8.5, Where(mo));
+				Go();
+			}
+			break;
+		case 3:     // the hall across the crest to the ledge
+			if (stT == 1)
+			{
+				PoseV(mo, OH(700, 110), 0);
+				Pts(xs, ys, 800, 110, 960, 108, 1120, 110);
+				Route(xs, ys);
+				maxZ = -1e9;
+			}
+			else if (Walk(mo, WALKKEY))
+			{
+				Check("acrossTheCrestToTheLedge", !legFail && Part(mo) == "ledge", Where(mo) .. String.Format(", the crest's top on the way %.0f", maxZ));
+				Go();
+			}
+			break;
+		case 4:     // ... and back
+			if (stT == 1)
+			{
+				Pts(xs, ys, 960, 108, 800, 110, 700, 110);
+				Route(xs, ys);
+			}
+			else if (Walk(mo, WALKKEY))
+			{
+				Check("backAcrossTheCrestToTheHall", !legFail && Part(mo) == "hall", Where(mo));
+				Go();
+			}
+			break;
+		// (b) the heap under the gallery's broken end: from its top at the gallery, four ways, at a run
+		case 5: case 6: case 7: case 8:
+		{
+			static const double ang[] = { 90, 135, 180, 60 };
+			if (stT == 1)
+			{
+				PoseV(mo, OH(752, 744), ang[st - 5]);
+				maxZ = mo.pos.z;
+				if (st == 5) Info("on the heap's top: " .. Where(mo));
+				Keys(RUNKEY);
+			}
+			else
+			{
+				maxZ = max(maxZ, mo.pos.z);
+				mo.angle = ang[st - 5];
+				Keys(RUNKEY);
+			}
+			if (stT == 80)
+			{
+				Keys();
+				Check(String.Format("heapNoWayUp%d", st - 4), maxZ < 100 && !L.OnGallery(mo), String.Format("facing %.0f: highest %.0f; now %s", ang[st - 5], maxZ, Where(mo)));
+				Go();
+			}
+			break;
+		}
+		case 9:     // ... and from the hall's floor under it, at the edge
+			if (stT == 1) { PoseV(mo, OH(660, 660), 60); maxZ = mo.pos.z; Keys(RUNKEY); }
+			else { maxZ = max(maxZ, mo.pos.z); mo.angle = 60; Keys(RUNKEY); }
+			if (stT == 80)
+			{
+				Keys();
+				Check("heapNoWayUpFromTheFloor", maxZ < 100 && !L.OnGallery(mo), String.Format("highest %.0f; now %s", maxZ, Where(mo)));
+				Go();
+			}
+			break;
+		// (c) dropped off the gallery at three places, at a run to RED's far side and into the old cell
+		case 10: case 11: case 12:
+		{
+			static const double xs3[] = { 100, 350, 580 };
+			if (stT == 1)
+			{
+				dropX = xs3[st - 10];
+				PoseV(mo, OH(dropX, 700), 270);
+				runStart = level.maptime;
+				walkSt = 0;
+				stillT = 0;
+			}
+			if (walkSt == 0)
+			{
+				mo.angle = 270;
+				Keys(RUNKEY);
+				if (mo.pos.z < 1 && Part(mo) == "hall") walkSt = 1;
+				else if (stT > 120) { Check(String.Format("dropAt%.0f", dropX), false, Where(mo)); Go(); }
+			}
+			else if (walkSt == 1)
+			{
+				if ((mo.pos.xy - lastPos).Length() < 0.2) stillT++; else stillT = 0;
+				lastPos = mo.pos.xy;
+				if (Toward(mo, OH(48, 320), RUNKEY, 6)) walkSt = 2;
+			}
+			else if (walkSt == 2)
+			{
+				if (Region(mo) == "oldcell")
+				{
+					Keys();
+					double secs = (level.maptime - runStart) / 35.;
+					Info(String.Format("dropped at x %.0f: in the old cell %.2f s after leaving the gallery", dropX, secs));
+					Check(String.Format("dropAt%.0fRunToRed", dropX), secs < 4.0 && stillT < 6, String.Format("%.2f s; %s", secs, Where(mo)));
+					Go();
+					break;
+				}
+				Toward(mo, OH(-64, 320), RUNKEY, 0);
+			}
+			if (walkSt > 0 && (stT > 400 || stillT > 12))
+			{
+				Keys();
+				Check(String.Format("dropAt%.0fRunToRed", dropX), false, "stopped: " .. Where(mo));
+				Go();
+			}
+			break;
+		}
+		case 13:
+			Keys();
+			Done("ruinWalk");
+			Jump(99);
+			break;
+		}
+	}
+
+	// mode 13: the flood in the ruin, each of its monsters followed
+	Array<int> wasDown, side0, crossed, upAgain, onGal;
+	int downN, upN, crossN, galN, maxPit;
+	void TrackFlood()
+	{
+		if (!fl || !fl.on) return;
+		int inPit = 0;
+		for (int i = 0; i < fl.mons.Size(); i++)
+		{
+			while (wasDown.Size() <= i) { wasDown.Push(0); side0.Push(0); crossed.Push(0); upAgain.Push(0); onGal.Push(0); }
+			Actor a = fl.mons[i];
+			if (!a || a.health <= 0) continue;
+			Vector2 q = a.pos.xy - L.oldHallO;
+			if (!L.InOldHall(a.pos.xy)) continue;
+			bool pit = q.x > 768 && q.x < 1024 && q.y < 640 && a.pos.z < -60;
+			if (pit) inPit++;
+			if (pit && !wasDown[i]) { wasDown[i] = 1; downN++; Info(String.Format("into the pit at %.1f s: %s %s", (level.maptime - fl.startedAt) / 35., a.GetClassName(), Where(a))); }
+			if (wasDown[i] && !upAgain[i] && a.pos.z > -4 && (q.x < 768 || q.x > 1024) && q.y < 640)
+			{
+				upAgain[i] = 1;
+				upN++;
+				Info(String.Format("up out of the pit at %.1f s: %s %s", (level.maptime - fl.startedAt) / 35., a.GetClassName(), Where(a)));
+			}
+			int sd = q.y < 640 ? (q.x < 760 ? -1 : q.x > 1032 ? 1 : 0) : 0;
+			if (sd && side0[i] && sd != side0[i] && !crossed[i]) { crossed[i] = 1; crossN++; Info(String.Format("across the mound at %.1f s: %s %s", (level.maptime - fl.startedAt) / 35., a.GetClassName(), Where(a))); }
+			if (sd) side0[i] = sd;
+			if (L.OnGallery(a) && !onGal[i])
+			{
+				onGal[i] = 1;
+				if (!a.bFloat && !a.bNoGravity) galN++;
+				Info(String.Format("on the gallery at %.1f s: %s %s%s", (level.maptime - fl.startedAt) / 35., a.GetClassName(), Where(a), (a.bFloat || a.bNoGravity) ? " (flying)" : " (ON FOOT)"));
+			}
+		}
+		maxPit = max(maxPit, inPit);
+	}
+	void FloodRuinChecks()
+	{
+		Info(String.Format("the ruin: %d of the flood went down into the pit (at most %d there at once), %d came up out of it again, %d crossed the mound from the hall to the ledge or back; %d on the gallery on foot",
+			downN, maxPit, upN, crossN, galN));
+		Check("floodNotOnTheGalleryOnFoot", galN == 0, String.Format("%d", galN));
+	}
+
+	// mode 14: the pictures
+	void RuinView(Actor mo, int t, int at, Vector2 p, double ang, string what, double pitch = 0)
+	{
+		if (t == at) { PoseV(mo, p, ang, pitch); Info(String.Format("view at tic %d: %s; at (%.1f,%.1f,%.1f) facing %.0f pitch %.0f", at + 20, what, p.x, p.y, mo.pos.z, ang, pitch)); }
+	}
+	Vector2 TH(double x, double y) { return (x, y) + L.hallFO; }
+	void RuinViews(PlayerPawn mo, int t)
+	{
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (t == 1) fl.held = true;
+		double se = Toward2(OH(80, 736), OH(820, 160));
+		RuinView(mo, t, 10, OH(80, 736), 0, "01 the first look from the breach's inner end: east along the gallery");
+		RuinView(mo, t, 40, OH(80, 736), se, "02 the first look: south-east across the hall to the hole and the mound", 10);
+		RuinView(mo, t, 70, OH(80, 736), 270, "03 the first look: south, down at GREEN's wall", 18);
+		RuinView(mo, t, 100, OH(384, 736), Toward2(OH(384, 736), OH(0, 320)), "04 from the gallery's middle toward RED's wall", 14);
+		RuinView(mo, t, 130, OH(500, 320), 180, "05 the hall's floor from x 500 toward RED's far side");
+		RuinView(mo, t, 160, OH(384, 430), 270, "06 the hall's floor toward frame 113 and the pictures");
+		RuinView(mo, t, 190, OH(400, 320), Toward2(OH(400, 320), OH(896, 150)), "07 from x 400, y 320 toward the mound and the hole", -12);
+		RuinView(mo, t, 220, OH(430, 420), Toward2(OH(430, 420), OH(720, 700)), "08 the north-east corner, the gallery's broken end and the heap", -4);
+		RuinView(mo, t, 250, OH(896, 600), 270, "09 from the pit's floor south up the mound", -14);
+		RuinView(mo, t, 280, OH(896, 470), 90, "10 from the pit's floor north at frame 114", -4);
+		RuinView(mo, t, 310, OH(880, 100), 165, "11 from the mound's crest back west over the hall", 4);
+		RuinView(mo, t, 340, OH(1200, 320), 180, "12 from the ledge west");
+		RuinView(mo, t, 370, OH(140, 736), 300, "13 from the gallery toward the hall's south-west, GREEN and the runner", 16);
+		RuinView(mo, t, 400, TH(80, 736), se, "14 TRUE MAP01: as 02", 10);
+		RuinView(mo, t, 430, TH(500, 320), 180, "15 TRUE MAP01: as 05");
+		RuinView(mo, t, 460, TH(400, 320), Toward2(OH(400, 320), OH(896, 150)), "16 TRUE MAP01: as 07", -12);
+		if (t == 490) { Check("viewsTaken", true); Done("ruinViews"); }
 	}
 }
