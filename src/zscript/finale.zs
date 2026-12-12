@@ -256,6 +256,9 @@ class AjarFinale play
 			// low on the screen: the heading's lines, then the names in one or two columns
 			double lineH = big.GetHeight() + 3, nameH = SmallFont.GetHeight() + 3;
 			double y = 400 - 40 - nh * lineH - (rows ? rows * nameH + 6 : 0);
+			// a dark band under the words, so that they read over a light picture too
+			double top = (y - 10) / 400. * h;
+			if (ca > 0) Screen.Dim(0, 0.45 * ca, 0, int(top), int(w), int(h - top));
 			for (int j = 0; j < nh; j++) Line(big, ivory, head[j], 320, y + j * lineH, ca, 640, 400);
 			y += nh * lineH + 6;
 			for (int j = 0; j < rows; j++)
