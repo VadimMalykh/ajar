@@ -401,6 +401,17 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   asked, not built**: the same gate at MAP10's and MAP28's squares THEN and its walled relic in MAP29's NOW square.
   Not played by him.
 
+- **A: houses round MAP22's square THEN, as MAP29's** (Vadim, 2026-12-12, on MAP30's square: "no it's wrong (in
+  map22 too). It should be done as in map29"). So way 1 of the gate, which he had chosen ("the houses show only
+  through the gateway, not over the square's low walls", left for him to judge), is judged: wrong. Owed: way 2, the
+  square's open ground under the sky at 512 and houses over its south, east and west sides (MAP29's `square()`,
+  `sky_rule()`). **What stands against it, to solve first**: MAP22's lane behind the bus is walked and fought in
+  (the depot's gate opens onto it, the turn's ambush stands in it), and MAP29 could have houses only by fencing its
+  lane off: a free bus is a block with the sky drawn over it as far up as the sky goes, so from more than about 175
+  behind it a house's top beyond is cut. Claude's proposal, not agreed, nothing tried: a lab of **the bus as a true
+  block** (its body a sector with its floor at the roof and the street's sky over it, its faces lower textures, the
+  doors' vestibules under a slab), so that houses are seen over it as over any wall; if the engine takes it, MAP22's
+  lane, MAP29's and MAP30's are walked with houses round the square. If not: the lane as deep as no house is cut.
 ### MAP23 "Sleeping Dogs"
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
@@ -1072,7 +1083,14 @@ version, not the map. Owed**, each struck by the task that builds it:
   shows it walled up); the three rooms are new back rooms behind the east fronts, not places of part 1 (the third is
   south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
   bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
-- Whatever his first play finds.
+- **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**, being built the same day: the square
+  shut to the street's fronts and the lane behind the bus (task `map30-square`); the old hall AFTER a ruin of Doom's
+  with a way out of its pit (task `map30-oldhall`; it takes "the old hall thinning from Doom's look to MAP01's" of
+  the looks above with it). Struck by those tasks' merges.
+- **The second version: the town whole, the doors apart** (Vadim, 2026-12-12: "it rather look like too narrow and
+  small all going around one puzzle"; his choice: MAP29's whole town). "MAP30: the second version, the town whole",
+  at the end: stage 1 the ground at four times with frames b and c in the picture house and the market, stage 2 the
+  fights (the item "Company and fights" above), stage 3 the dress.
 
 How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
 map30 concept and ideas": "MAP30: the survey, and the concept as a proposal", at the end): the survey (the old-door
@@ -59935,6 +59953,107 @@ passage from the landing). Each passed on one package of the last commit: MAP30 
 mapcheck); the gallery's wall over the breach pegged from the top (bandcheck: its bands stepped by 64 there, in LOOP too).
 mapcheck MAP30: one problem, the watched cell's darkness (a "pit" no one enters, LOOP's too); thingcheck 0; bandcheck: the
 end's frame and far-side lintels as LOOP's and the capsule door's step of 8 (LOOP's).
+
+## MAP30: Vadim's first play (2026-12-12)
+
+**Vadim**, 2026-12-12, playing the first version from the main checkout, three pictures and seven notes in three
+messages (every picture seen). His words:
+1. "start - city looks completely wrong" (AFTER, from the square looking south: over the fence either side of the
+   gateway the High Street's two fronts stand as two slabs against the sky).
+2. "again this part of wrong, same as it was in map29" (from the west pocket along the strip behind the bus: 72 of
+   pavement and the fence close behind it).
+3. "other time - also city is wrong" (NOW, the same look south: the same two slabs).
+4. "on the final room, if I jump into the pit, there's no way up, right?"
+5. "Also middle-game there also going to be monsters, right? Not only the final flow?"
+6. "Also final room should be barely recognizable on the first look (much older or partly destroyed as we
+   discussed). Now it's just exactly as it was in map01"
+7. "Also you said that it's going to be the biggest map in the game, but for now it doesn't look this way. Maybe we
+   could extract city (at least some times of it) and move doors further, not all on the same central street. Now
+   it rather look like too narrow and small all going around one puzzle of building that lines" ("extract" read as
+   "extend").
+
+**The causes and what is done** (Claude on Fable; the making by workers on Opus).
+- **Overturned the same day** (Vadim, to the report that "the town is seen only through the gateway, as in MAP22":
+  "no it's wrong (in map22 too). It should be done as in map29"): notes 1 to 3 are mended as MAP29's square is, with
+  houses round the square's south, east and west sides under the street's sky, and behind the bus what MAP29's
+  square has by day (the strip walked, the lane in full behind a fence, seen and not entered); the worker of
+  `map30-square` was turned round in mid-task. The two items below are what was first set out, kept for the cause.
+  MAP22's square is owed the same ("MAP22", in "Owed").
+- 1 and 3: the square's south fence between x 2048 and 2400 was a two-sided line onto a body under the street's
+  sky (512), so the forecourt's fronts were drawn over it and cut at its ends: MAP29's defect of 2026-12-11 again
+  ("A front that is seen must have its building"). **The mend is MAP22's rule, not MAP29's houses**: the square
+  stays under the low sky and is shut to everything taller, the town seen through the gateway only (as MAP22's
+  gate shows it), asserted over the finished map. Why not MAP29's houses round the square: they need the lane behind
+  the bus fenced off (a house seen past the bus's end is cut by the bus's sky), and note 2 asks for the lane. Task
+  `map30-square`.
+- 2: the lane behind the bus as MAP22's and MAP29's NOW square have it (pockets 240, the lane 256 deep), at all
+  four times, each in its time's look, every way out of it shut. The same task.
+- 4: right. MAP01's way out of the pit is YELLOW hanging there; the old hall's frame 114 is empty and he comes with
+  empty hands. A trap until the flood kills him. Mended with 6.
+- 6: the old hall AFTER becomes a ruin of Doom's with MAP01's hall left in it toward the west ("the look thins
+  towards the cell", 2026-12-06): Doom's from the east; the roof down over the pit's south half and the hall's
+  south-east corner, its rubble a mound across the pit's south end (the way out of the pit, to the hall and to the
+  ledge, for him and for the flood); the gallery's east end broken away (no way up to it); the hall's wall, floor,
+  runner and door pictures drawn forty years old where they survive (round RED, round frame 113). Task
+  `map30-oldhall` (ajarend.old_hall: LOOP wears it too). The true MAP01 NOW is not touched.
+- 5: yes. "Company and fights NOW, THEN and BEFORE" is in the Owed list; it is built with the second version, below
+  (its stage 2).
+- 7: the second version, below. His choice of three grounds put to him the same hour: "MAP29's whole town
+  (Recommended)".
+
+## MAP30: the second version, the town whole (2026-12-12, Claude on Fable; the ground chosen by Vadim, the rest told to him in short, not read by him)
+
+**The ground**: MAP29's town as its third version has it, at each of the four times: MAP30's north half as it
+stands (the square, the forecourt, the High Street to y -2944, the rooms behind the east fronts) and, new here, the
+four places of `tools/map_secondfix_town.py`: the street's south half to the viaduct, the picture house (south-west),
+the covered market (south-east), the arcade and the back lane (west; the lane's north end at the store's dock is a
+shut gate in MAP30). About three times the first version's walked ground. MAP04's yard and the store's dock are not
+in it (module code of MAP29's, not callable): a later stage if he wants an east quarter.
+
+**The four times of it** ("As You Were": the same town four times).
+- THEN: MAP29's town by day, as the player left it a level ago.
+- BEFORE, ten years earlier: THEN's walls, brighter (the look BEFORE stays owed); the open ground before X3 as now.
+- NOW, forty years on, at night: MAP29's night with the lamps lit; the picture house NOW in MAP31's look (MAP29's
+  note: "the same hall forty years before MAP31's look 3"), so that MAP31's cinema is known again.
+- AFTER: NOW's walls, and Doom's by stretch where taken (the leak's look by a table of names, as the first version).
+
+**The three lines, apart.** The model is the first version's (ROUND's graph: three lines hung NOW, THEN and
+BEFORE, each brought home at its own time by way of the next older line; six door actions).
+| Line | Hung | Frame | Where |
+|---|---|---|---|
+| D1 BLUE | NOW | a (105) | the square's stone pier, as now (north) |
+| D2 YELLOW | THEN | b (106) | the picture house: the auditorium, at the screen's end (south-west) |
+| D3 PINK | BEFORE | c (107) | the market hall: its east wall under the clock (south-east) |
+The rooms X1, X2, X3 stay behind the north half's east fronts with their drops (a door is a way, not a place: the
+far side is wherever it is). So each time has one long carry across the town and a short way back: NOW with BLUE
+from the square down the whole street (or by the arcade and the lane to the back exit) into the picture house,
+through YELLOW's old self into X2, down into X1 and out by the forecourt; THEN with YELLOW from the picture house
+across the street into the market, through PINK's old self into X3, down into X2 and out; BEFORE with PINK from the
+market up the street to the open ground and X3.
+
+**AFTER.** R1 as now. R2: the street's middle, and with it the arcade and the back lane as far as a wall of Doom's
+across the lane (R3's tag, beside the one across the street). R3: everything south of it: the site, the safe
+deposit's front with the steps and the breach, the south half, the picture house, the market. The recesses of b and
+c AFTER are of R2 and R3 by their mark (leak.zs goes by the sector's region, not by where it stands), so the old
+selves in the picture house and the market take the same stretches as before. With R3 free the breach is open as
+now, and the south quarters are Doom's to walk or to leave: their tenants and what they guard are stage 2's.
+
+**Told, since the doors are no longer in sight of each other**: at the stop a town plan on the shelter's wall
+(drawn: the square, the street, the arcade, the picture house, the market, YOU ARE HERE, and the three lines'
+numbers at their frames), and the route board's three lamps named (1 THE STOP, 2 THE PALACE, 3 THE MARKET). At each
+time the board shows which lines hang, as now.
+
+**Stages.**
+1. The ground at four times, the two frames moved, AFTER's regions, the plan and the names, the proof, the walk by
+   script from the stop to THE END, pictures. No monster but AFTER's tenants as they are, no secret.
+2. Company and fights NOW, THEN and BEFORE (Owed) and AFTER's south quarters: NOW the night's residents on the
+   long carry (the auditorium fought from the box, the market the largest arena), an ambush when BLUE is taken; THEN
+   peace until YELLOW is taken, then the company comes through the bus's doorway from NOW (`LinkedAt`); BEFORE the
+   least. Supplies by `budget.py`. Secrets, one a time at least.
+3. The dress by time (BEFORE's sites, NOW's dereliction, AFTER's signs of each place) as a look board.
+
+**His to judge** (Claude's picks): the picture house and the market as the two far ends; the rooms left where they
+are; the plan at the stop; that the arcade and lane are a second way and no more.
 
 ## MAP30: houses round the square, the lane seen behind the bus (task `map30-square`, 2026-12-12; a worker on Opus for Claude on Fable; not played by Vadim)
 
