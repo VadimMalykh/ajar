@@ -49,6 +49,9 @@
 //  14  pictures of the ruin (tools/smoke_LOOP_14.cfg, one 20 tics after each pose), the flood held: the first look from
 //      the breach's inner end (east, south-east, south down), from the gallery's middle toward RED, from the hall's
 //      floor, the pit, the crest and the ledge; then the true MAP01 from three of the same eye places
+//  15  slow through the doors (Vadim, 2026-12-12: trapped by the time door at a slow step): the time door, the
+//      capsule's door and the mouth, each at 1, 2 and 4 units a tic and once with a stop of a second at every 4 units
+//      from 24 before the line to 40 past it; at each stop he still moves on and back (SlowDoors, below)
 // Ids: AjarLoop's constants (loop.zs).
 // On MAP30 (map30test.zs MODE=2) mode 1 takes over from the landing before the breach, once the town's round is
 // walked (TakeOver): the same walk from "east through the breach" on, with MAP30's three walls down the street.
@@ -334,6 +337,7 @@ class LoopTest : EventHandler
 		else if ((mode >= 9 && mode <= 11) || mode == 13) Measure(mo);
 		else if (mode == 12) RuinWalk(mo);
 		else if (mode == 14) RuinViews(mo, t);
+		else if (mode == 15) SlowDoors(mo);
 		if (mode == 13) TrackFlood();
 		Drive(mo);
 	}
@@ -854,7 +858,7 @@ class LoopTest : EventHandler
 			break;
 		case 4:     // walked through the time door
 			if (stT == 1) { PoseAt(mo, AjarLoop.OLD_FRAME, 40); Keys(WALKKEY); }
-			if (Region(mo) == "capsule") { Keys(); Go(); }
+			if (Region(mo) == "capsule" && L.phase == AjarLoop.CAPSULE) { Keys(); Go(); }     // (arrived: clear of the door)
 			else if (stT > 60) { Check("intoTheCapsule", false, Where(mo)); Go(); }
 			break;
 		case 5:
@@ -1737,5 +1741,202 @@ class LoopTest : EventHandler
 		RuinView(mo, t, 430, TH(500, 320), 180, "15 TRUE MAP01: as 05");
 		RuinView(mo, t, 460, TH(400, 320), Toward2(OH(400, 320), OH(896, 150)), "16 TRUE MAP01: as 07", -12);
 		if (t == 490) { Check("viewsTaken", true); Done("ruinViews"); }
+	}
+
+	// === MODE=15: slow through the doors (Vadim, 2026-12-12: "I often get trapped by time door, when I step into
+	// capsule slowly") =================================================================================================
+	// Three doors, each walked by the engine's own movement (his speed set each tic, the move the engine's: portals,
+	// lines, sliding): the time door (OLD_FRAME onto CAPSULE_DOOR, from the old cell north into the capsule), the
+	// capsule's door (CAPSULE_DOOR onto NIGHT_WEST, south out of the capsule into the night room's west end) and the
+	// mouth (NIGHT_MOUTH onto CELL_SOUTH). Each at 1, 2 and 4 units a tic from 40 before the line to 40 past the far
+	// line, and once stopping for a second at every 4 units from 24 before the line to 40 past it: at each stop a step
+	// of 2 on, 4 back and 2 on again. His progress d: before the crossing minus his distance from the near line, after
+	// it his distance past the far line. Stuck: 3 tics with no progress while he is driven. On: a step on moves him on
+	// (all three doors); back: a step back moves him back, through the time door and the capsule's door into the room
+	// he came from while the door is still open behind him (the mouth has no way back: reported only).
+	enum SlowDoorKinds { SD_TIME, SD_CAPSULE, SD_MOUTH }
+	int sdDoor, sdTrial, sdStop, sdPhase, sdStill, sdT, sdStuckAt;
+	double sdLast, sdD0;
+	bool sdOn, sdBack, sdAll;
+	string sdLog;
+	int sdA() { return sdDoor == SD_TIME ? AjarLoop.OLD_FRAME : sdDoor == SD_CAPSULE ? AjarLoop.CAPSULE_DOOR : AjarLoop.NIGHT_MOUTH; }
+	int sdB() { return sdDoor == SD_TIME ? AjarLoop.CAPSULE_DOOR : sdDoor == SD_CAPSULE ? AjarLoop.NIGHT_WEST : AjarLoop.CELL_SOUTH; }
+	string sdName() { return sdDoor == SD_TIME ? "timeDoor" : sdDoor == SD_CAPSULE ? "capsuleDoor" : "mouth"; }
+	// a line's signed distance, positive on the side of the room ref stands in
+	double SideDist(int id, Vector2 p, Vector2 ref)
+	{
+		Line l = Ln(id);
+		Vector2 d = l.delta.Unit(), n = (d.y, -d.x);
+		double s = ((ref - l.v1.p) dot n) > 0 ? 1 : -1;
+		return s * ((p - l.v1.p) dot n);
+	}
+	// a point in the room before the door, and one in the room past it
+	Vector2 NearRef() { return sdDoor == SD_TIME ? OC(128, -1400) : sdDoor == SD_CAPSULE ? (L.cx, L.gi - 128) : (L.nx + L.nlen - 100, L.ny + 128); }
+	Vector2 FarRef() { return sdDoor == SD_TIME ? (L.cx, L.gi - 128) : sdDoor == SD_CAPSULE ? (L.nx + 100, L.ny + 128) : L.T(128, -1400); }
+	// his progress: which side is told by the region he stands in
+	double Progress(Actor mo)
+	{
+		string r = Region(mo);
+		bool near = sdDoor == SD_TIME ? r == "oldcell" : sdDoor == SD_CAPSULE ? r == "capsule" : r == "night";
+		bool far = sdDoor == SD_TIME ? r == "capsule" : sdDoor == SD_CAPSULE ? r == "night" : r == "truecell";
+		if (near) return -SideDist(sdA(), mo.pos.xy, NearRef());
+		if (far || sdDoor == SD_MOUTH) return SideDist(sdB(), mo.pos.xy, FarRef());   // (the mouth: the nook behind the brick is past the line, negative)
+		return -999;
+	}
+	// the door as it is before he walks: the state the walk to it leaves
+	void SdReset(PlayerPawn mo)
+	{
+		if (L.fig) L.fig.Destroy();
+		if (L.pack) L.pack.Destroy();
+		L.hold = true;                  // the capsule's scene does not run (it is not walked here)
+		if (sdDoor == SD_TIME)
+		{
+			L.phase = AjarLoop.BEFORE;  // the next tic opens the time door again (RED is off its frame)
+			L.scene = -1;
+		}
+		else if (sdDoor == SD_CAPSULE)
+		{
+			L.phase = AjarLoop.CAPSULE;
+			if (!L.capsuleOpen) L.OpenCapsule();
+		}
+		else Reopen();
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+	}
+	// posed d before the near line, facing through it
+	void SdPose(PlayerPawn mo, double d)
+	{
+		Line l = Ln(sdA());
+		Vector2 u = l.delta.Unit(), n = (u.y, -u.x);
+		if (SideDist(sdA(), Mouth(sdA()) + n, NearRef()) < 0) n = -n;     // into the room before the door
+		Vector2 p = Mouth(sdA()) + n * d;
+		PoseV(mo, p, VectorAngle(-n.x, -n.y));
+		mo.vel = (0, 0, 0);
+	}
+	// driven at v a tic straight on (his facing: a portal turns it)
+	void SdDrive(PlayerPawn mo, double v) { mo.vel.xy = Actor.AngleToVector(mo.angle, v); }
+	void SdOut(string name, bool ok, string info)
+	{
+		if (!ok) sdAll = false;
+		Check(name, ok, info);
+	}
+	// the door's state for the log
+	string SdState()
+	{
+		return String.Format("phase %d, time door %d, capsule open %d, south shut %d; %s; %s", L.phase, L.timeDoor, L.capsuleOpen, L.southShut, LineS(sdA()), LineS(sdB()));
+	}
+	void SlowDoors(PlayerPawn mo)
+	{
+		switch (st)
+		{
+		case 0:     // RED taken down from the old cell (as the walk does): the time door opens in the frame
+			if (stT == 1)
+			{
+				mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+				PoseAt(mo, AjarLoop.OLD_FRAME, 40);
+				PressUse(mo);
+			}
+			if (stT == 3)
+			{
+				Check("slowTimeDoorOpen", L.timeDoor && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.CAPSULE_DOOR) && h.carried == red, SdState());
+				h.carried = null;           // (Arrive takes it out of his hands; in his hands or not, the doors are the same)
+				red.carried = true;
+				red.Hide();
+				sdDoor = SD_TIME; sdTrial = 0; sdAll = true;
+				Go();
+			}
+			break;
+		case 1:     // a trial: speeds 1, 2, 4 (trials 0..2), then the stops (trial 3)
+			// posed before the door first, then the door made as it was (posed after, the tic between would find him
+			// still where the last trial left him, past the door, and shut it again)
+			if (stT == 1) { SdPose(mo, 40); sdPhase = 0; sdStill = 0; sdStop = 0; sdT = 0; sdStuckAt = 0; sdOn = sdBack = true; sdLog = ""; }
+			if (stT == 2) SdReset(mo);
+			if (stT == 3) { SdPose(mo, 40); sdLast = Progress(mo); }
+			if (stT < 4) break;
+			if (sdTrial < 3) SlowWalk(mo, sdTrial == 0 ? 1 : sdTrial == 1 ? 2 : 4);
+			else SlowStops(mo);
+			break;
+		case 2:     // the next trial, the next door
+			if (++sdTrial > 3) { sdTrial = 0; sdDoor++; }
+			if (sdDoor > SD_MOUTH)
+			{
+				Check("slowThroughEveryDoor", sdAll, "");
+				Done("slowDoors");
+				Go();
+			}
+			else Jump(1);
+			break;
+		}
+	}
+	// at v a tic from 40 before to 40 past: never stuck, and in at the end; then a step back and on
+	void SlowWalk(PlayerPawn mo, double v)
+	{
+		string name = String.Format("slow%s%d", sdName(), v);
+		double d = Progress(mo);
+		if (sdPhase == 0)
+		{
+			if (d >= 40 - 0.01) { mo.vel = (0, 0, 0); sdPhase = 1; sdT = 0; return; }
+			if (stT > 4 && d < sdLast + 0.01) { if (++sdStill >= 3 && !sdStuckAt) { sdStuckAt = stT; sdLog = String.Format("stuck at d %.2f: %s; %s", d, Where(mo), SdState()); } }
+			else sdStill = 0;
+			sdLast = d;
+			if (sdStuckAt && stT > sdStuckAt + 35) { SdOut(name, false, sdLog); Go(); return; }
+			SdDrive(mo, min(v, 40 - d));
+			if (stT > 300) { SdOut(name, false, String.Format("not through in 300 tics: d %.2f, %s", d, Where(mo))); Go(); }
+			return;
+		}
+		// at 40 past: a step back and one on
+		sdT++;
+		if (sdT == 1) { sdD0 = d; SdDrive(mo, -2); }
+		else if (sdT == 2) { mo.vel = (0, 0, 0); sdBack = d < sdD0 - 1.5; sdD0 = d; SdDrive(mo, 2); }
+		else if (sdT == 3)
+		{
+			mo.vel = (0, 0, 0);
+			sdOn = d > sdD0 + 1.5;
+			SdOut(name, !sdStuckAt && sdBack && sdOn, String.Format("through at d %.2f, %s; back %d, on %d; %s", d, Where(mo), sdBack, sdOn, SdState()));
+			Go();
+		}
+	}
+	// stops every 4 from 24 before to 40 past, a second each; at each a step of 2 on, 4 back, 2 on
+	void SlowStops(PlayerPawn mo)
+	{
+		string name = String.Format("slow%sStops", sdName());
+		double d = Progress(mo);
+		double at = -24 + 4 * sdStop;
+		if (sdPhase == 0)       // to the stop
+		{
+			if (d >= at - 0.01) { mo.vel = (0, 0, 0); sdPhase = 1; sdT = 0; return; }
+			if (d < sdLast + 0.01) { if (++sdStill >= 3) { SdOut(name, false, String.Format("stuck before the stop at %.0f: d %.2f, %s; %s", at, d, Where(mo), SdState())); Go(); return; } }
+			else sdStill = 0;
+			sdLast = d;
+			SdDrive(mo, min(2, at - d));
+			return;
+		}
+		sdT++;                  // stopped: a second, then the steps
+		if (sdT < 35) { mo.vel = (0, 0, 0); return; }
+		if (sdT == 35) { sdD0 = d; SdDrive(mo, 2); }
+		else if (sdT == 36) { mo.vel = (0, 0, 0); bool on = d > sdD0 + 1.5; if (!on) { sdOn = false; sdLog.AppendFormat(" [on refused at %.0f: d %.2f, %s]", at, d, Where(mo)); } sdD0 = d; SdDrive(mo, -2); }
+		else if (sdT == 37) { SdDrive(mo, -2); }
+		else if (sdT == 38)
+		{
+			mo.vel = (0, 0, 0);
+			bool back = d < sdD0 - 3;
+			if (!back && sdDoor != SD_MOUTH) { sdBack = false; sdLog.AppendFormat(" [back refused at %.0f: d %.2f from %.2f, %s]", at, d, sdD0, Where(mo)); }
+			if (!back && sdDoor == SD_MOUTH) sdLog.AppendFormat(" [mouth: no back at %.0f]", at);
+			sdD0 = d;
+			SdDrive(mo, 2);
+		}
+		else if (sdT == 39) { SdDrive(mo, 2); }
+		else if (sdT == 40)
+		{
+			mo.vel = (0, 0, 0);
+			sdLast = d;
+			if (++sdStop > 16)
+			{
+				SdOut(name, sdOn && sdBack, String.Format("at the last stop d %.2f, %s;%s; %s", d, Where(mo), sdLog, SdState()));
+				Go();
+				return;
+			}
+			sdPhase = 0;
+			sdStill = 0;
+		}
 	}
 }

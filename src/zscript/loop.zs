@@ -20,9 +20,11 @@
 //     RED hangs in the old cell's frame OLD_FRAME (111) from the start and, by the times' rule (then.zs FarAt), opens
 //     onto its far side AFTER, OLD_FAR (261) in the old hall's west wall. RED taken off OLD_FRAME (his own USE, from the
 //     cell): whatever stands in the opening is first set clear of it on the hall's side (ClearOpening), the hall is
-//     shut out (Unhang's own doing) and the same frame opens onto the capsule's door, the time door (OpenTimeDoor); no
-//     monster passes it (blockmonsters on its line).
-//  3. In the capsule (Arrive): the flood's spawner stops (AjarFlood.held); RED leaves his hands (the take sound) and
+//     shut out (Unhang's own doing) and the same frame opens onto the capsule's door, the time door (OpenTimeDoor), and
+//     the capsule's door back onto the frame while it is open; no monster passes it (blockmonsters on both lines).
+//  3. In the capsule, once his whole box is clear of its door's line and recess (ClearInCapsule; until then he may turn
+//     back: at a slow step the door shut the tic his centre crossed held him in the wall, task map30-finale), Arrive:
+//     the time door shuts behind him, both ways; the flood's spawner stops (AjarFlood.held); RED leaves his hands (the take sound) and
 //     leans in the watched cell; RED's far side is MAP01's hall's west wall (201, far_id(RED)) from now on. After a
 //     second a figure in the marine's own sprites stands on the watched cell's start spot facing north, walks to RED,
 //     takes it (the real RED, by script; carried upright at its left side, LoopPack), hangs it in WATCH_FRAME (112):
@@ -218,6 +220,9 @@ class AjarLoop : EventHandler
 	}
 	bool InOld(Vector2 p) { Vector2 q = p - oldO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1228; }
 	bool InCapsule(Vector2 p) { return p.x >= cx - 112 && p.x <= cx + 112 && p.y >= gi - 256 && p.y <= gi; }
+	// in the capsule with his whole box clear of its door's line and of the door's recess (16 deep, south of the
+	// capsule's south wall at gi - 240): only then has he arrived (Arrive), and the time door shuts behind him
+	bool ClearInCapsule(Actor a) { return InCapsule(a.pos.xy) && a.pos.y >= gi - 240 + a.radius + 1; }
 	bool InNight(Vector2 p) { return p.x >= nx - 64 && p.x <= nx + nlen + 64 && p.y >= ny && p.y <= ny + 256; }
 	bool InTrueCell(Vector2 p) { Vector2 q = p - trueO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1180; }
 	bool InWatched(Vector2 p) { Vector2 q = p - watchO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1180; }
@@ -266,8 +271,10 @@ class AjarLoop : EventHandler
 			// RED off the frame opens the time door in it; hung again, it is RED's way to the old hall again (Hang's)
 			AjarFrame of = h.FindFrame(OLD_FRAME);
 			if (!of.door && !timeDoor) OpenTimeDoor();
-			else if (of.door && timeDoor) { timeDoor = false; Monsters(OLD_FRAME, false); }
-			if (InCapsule(mo.pos.xy)) Arrive(mo);
+			else if (of.door && timeDoor) { timeDoor = false; Monsters(OLD_FRAME, false); h.Link(CAPSULE_DOOR, 0, TIME_TEX); Monsters(CAPSULE_DOOR, false); }
+			// arrived once he is clear of the door (a slow step leaves his box over its line for many tics: shut then,
+			// the line behind him held him in the wall); until then he may still turn back into the old cell
+			if (ClearInCapsule(mo)) Arrive(mo);
 		}
 		if (weaponDown)
 		{
@@ -477,7 +484,9 @@ class AjarLoop : EventHandler
 	{
 		ClearOpening();
 		h.Link(OLD_FRAME, CAPSULE_DOOR, "AJFRAME");
+		h.Link(CAPSULE_DOOR, OLD_FRAME, TIME_TEX);      // and back, while it is open: he may turn back from the capsule
 		Monsters(OLD_FRAME, true);
+		Monsters(CAPSULE_DOOR, true);
 		timeDoor = true;
 		timeDoorAt = level.maptime;
 	}
@@ -491,7 +500,14 @@ class AjarLoop : EventHandler
 		WeaponAway(mo);
 		mo.bBuddha = false;
 		// the time door shuts behind him: what is in the old cell stays there
-		if (timeDoor) { h.Link(OLD_FRAME, 0, "AJFRAME"); Monsters(OLD_FRAME, false); timeDoor = false; }
+		if (timeDoor)
+		{
+			h.Link(OLD_FRAME, 0, "AJFRAME");
+			h.Link(CAPSULE_DOOR, 0, TIME_TEX);
+			Monsters(OLD_FRAME, false);
+			Monsters(CAPSULE_DOOR, false);
+			timeDoor = false;
+		}
 		// RED leaves his hands (or the frame it was left in) and leans in the watched cell, where the figure finds it
 		if (h.carried == red) { h.carried = null; h.PlayTake(mo); }
 		else if (red.frame) h.Unhang(red.frame);
