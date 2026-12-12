@@ -365,11 +365,11 @@ RENDERED = {"AJ29CF", "AJ29LW", "AJ29CN", "AJ8Y3"}      # a front of render or p
 def front1(base, n, seed):
     """Look 1's front, stone, render or back (and the market's wide front): (picture, holes or not)."""
     W = A.width1(n)
-    im = tile_x(base, W) if base.w == 64 else copy(base)
+    im = tile_x(base, W) if W != base.w else copy(base)         # (a 64, or after30.TILED, drawn W wide)
     period = W
     floor_row = A.FOOT1.get(n)
     boxes0 = pane_boxes(base) if A.KIND[n] in ("front", "sign") or n == "AJ29MF" else []
-    bays = W // base.w if base.w == 64 else 1
+    bays = W // base.w
     boxes = [(x1 + k * base.w, y1, x2 + k * base.w, y2) for k in range(bays) for x1, y1, x2, y2 in boxes0]
     bands = light_bands(base, boxes0)
     weather_out(im, seed, floor_row)
@@ -877,9 +877,9 @@ def picture(out, n):
 
 def make1(out, tex):
     """Look 1's pictures (after30.NAMES1)."""
-    for k, n in enumerate(sorted(A.KIND)):
+    for k, n in enumerate(sorted(n for n in A.KIND if n not in A.KIND_LATER) + sorted(A.KIND_LATER)):
         base = picture(out, n)
-        assert (base.w == 64) == (n not in A.NOT64) and A.NOT64.get(n, 64) == base.w, (n, base.w)
+        assert base.w == (A.NOT64.get(n) or A.TILED.get(n, 64)), (n, base.w)
         kind, new, seed = A.KIND[n], A.NAMES1[n], 6100 + 37 * k
         holes = False
         if kind in ("front", "stone", "render", "back") or n == "AJ29MF":
