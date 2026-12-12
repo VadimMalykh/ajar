@@ -59834,3 +59834,66 @@ true cell's ((96..160, -9436)). Its mapinfo lists `"AjarThenHandler", "AjarFlood
 to precache); ajar.zs's autotest skips by map name need MAP30 beside LOOP. Mind: the town's BLUE, YELLOW and GREEN
 and MAP01's are two doors of a colour (h.DoorOf takes the first); BLUE 212's BEFORE copy is 252, the bus doorway's
 id (safe only while 252 lies THEN); the first-time words ("You unhinge the RED door.") are said in LOOP.
+
+## MAP30: the join, as built (task `map30-town`, 2026-12-12; a worker on Opus for Claude on Fable; not played by Vadim)
+
+MAP30 is walked from the bus stop to THE END. `tools/map_asyouwere.py` calls the end's parts (`tools/ajarend.py`) as
+`tools/map_loop.py` does; the stand-in end room and the town's own squeeze in the front are gone.
+
+**Places** (NOW's coordinates unless said; AFTER y - 8192):
+- The breach: from the landing (x 2400..2480, y -2176..-2112, floor 160) a passage of Doom's stone (STONE2, FLAT1,
+  light 112) through the safe deposit's front, x 2480..2544, the bay's 64 wide, floor 160, ceiling 256; the front's
+  stone (AJ29SF) carries on over its mouth. At its end `ajarend.breach`'s squeeze, x 2544..2560, y -2168..-2120, empty
+  hands (a carried door stops at x 2544).
+- The old hall AFTER with MAP01's (0, 0) at (2560, -2880): **64 east of the place in the notes** (2496), because RED's
+  far side in the hall's west wall is a recess 16 deep and a stub 48 deep: at 2496 the stub would lie over the safe
+  deposit's pavement; at 2560 it ends at x 2496, behind the front. The hall x 2560..3840, y -2880..-2048; the vault x
+  4560..4880. LOOP keeps its old hall at 2496 with its stand-in street.
+- The old cell (6000, -8000), the watched cell and capsule (8000, -8000), the night room (10000, -10400): LOOP's places
+  in the map's coordinates, clear of limbo (x 5000..5512, y -9192..-8680) and the vault.
+- The true MAP01 NOW at MAP01's own place (x 0..1300), made after the town's doors.
+- Three slam spots AFTER (`ajarend.slam`): the gateway's soffit (2288, 56), R2's strip (2224, -1128), R3's strip
+  (2224, -1784).
+
+**Ids.** The true MAP01's BLUE's and YELLOW's far sides are 2696 and 2698 (`ajarend.TRUE_IDS`, were 212 and 214: 212's
+BEFORE copy was 252, a bus doorway's id), out of the times' id arithmetic as the old hall's 2692, 2694. `check_ids`
+passes; the proof is unchanged: "MAP30: solvable in 6 door actions, 1016 states, 0 stuck".
+
+**Two doors of a colour.** MAP01's YELLOW is left out of the true MAP01 in MAP30 and LOOP (`map_hinges1.borrowed(omit=)`;
+MAP01's, the title's and FLOOD's bytes the same); the pit's frame 103 stays empty. From the hall's floor west of THE
+END's line (x < 192, eye 41) the pit's frame cannot be seen: its opening is 96 high from the pit's floor (-192), 96
+below the hall's floor, and a sight line from x 192 that clears the pit's edge (x 768, z 0) is still above z -7 at the
+frame's near jamb (x 864): an eye would need to stand 576 up. (What does show, straight down the runner 1,280 off, is
+YELLOW's far side on the ledge, shut where MAP01's opens onto the pit; in LOOP's mode 6 picture MAP01's walking zombie
+covers it, and the picture is the same as MAP01's mode 9.) MAP01's BLUE and GREEN lean as MAP01 has them. The lookups
+by colour find the town's doors by order: `AjarHandler.DoorOf` takes the first door in the thinkers' order, which is the
+order the things were spawned (fresh thinkers move to the list's tail in order, a save keeps it), and the town's doors
+are made before `true_map01`'s things. Mended where order is no guarantee: `ajar.zs` BoardTick's 800 lamps (lit while
+any door of the colour hangs; MAP30 has none, the 600 lamps go by frame); `flood.zs` Places skips a fixed doorway
+(args[1] 0, which `Colour()` clamps to RED: the flood took the bus's doorway 151 for RED). `map30test.zs` finds the
+town's doors by their frames and watches MAP01's two every tic.
+
+**Seize** (`loop.zs`, MAP30 and LOOP): first `LevelLocals.MakeAutoSave()` (no test guard, as map34.zs and last.zs);
+then the walls heard, the farthest first, at attenuation 0.25. The engine's model for a sound with no `$rolloff`: Doom's,
+linear from 200 to 1200 of distance times attenuation on a logarithmic volume scale ((10^v - 1) / 9); at Doom's 1 nothing
+past 1,200 is heard, at the old 0.5 the farthest wall came to 0.02. Measured in the walk: 2,235, 1,219 and 773 from him,
+heard at 0.38, 0.76 and 1.00 of the sound's volume (`AjarLoop.Heard`; the smoke runs have no sound). The breach shuts 63
+tics after Seize. The street is not taken back (heard only); leak.zs is untouched.
+
+**mapinfo.** MAP30: `AjarThenHandler`, `AjarLeakHandler`, `AjarFlood`, `AjarLoop`, the tests `Map30Test`, `LoopTest`;
+BLAKWAL1 and CEIL4_1 precached beside STONE2 and FLAT1. MAP29's `next` is MAP30 (its tests set the CVar to 0 when they
+leave: nothing runs on in MAP30). MAP30's `next` stays MAP30.
+
+**Tests.** `map30test.zs` MODE 1 (29 checks): the end's doors and places at the start (RED in 111 onto 261, the old GREEN
+in 113 onto 263, the breach open with three spots, the passage, the flood off), MAP01's BLUE and GREEN leaning, no YELLOW
+of MAP01's, two BLUEs and one lookup. MODE 2: the town's walk as it was, up the steps, then `LoopTest.TakeOver()` on the
+landing (looptest.zs: its mode 1 from "east through the breach" on, with three walls, the save and the walls heard
+checked): map30Done 30 checks and walkDone 66. MODE 3 unchanged (21). MODE 4 four more views: the gallery from inside,
+the hall from the gallery, the breach shut from the gallery, RED's far side from the hall's floor (view 27 is the
+passage from the landing). Each passed on one package of the last commit: MAP30 1 x2, 2 x3, 3 x2, 4 x2; LOOP 1 (x2), 2,
+3, 4, 6, 7, 8; ROUND 1, 2; FLOOD 1, 2; MAP01 1; MAP29 1 and 15 (both leave into MAP30).
+
+**Other changes.** `ajarend.old_hall` without the cell's two candles (`borrowed(candles=False)`: they stood in the void,
+mapcheck); the gallery's wall over the breach pegged from the top (bandcheck: its bands stepped by 64 there, in LOOP too).
+mapcheck MAP30: one problem, the watched cell's darkness (a "pit" no one enters, LOOP's too); thingcheck 0; bandcheck: the
+end's frame and far-side lintels as LOOP's and the capsule door's step of 8 (LOOP's).
