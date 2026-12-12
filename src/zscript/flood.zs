@@ -26,6 +26,15 @@
 //  frame." and it stays. RED comes down as any door; whatever stands in its opening then is set clear of it on the
 //  hall's side (ClearOpening: the loop lab's, loop.zs, copied with its lines as arguments).
 // Nothing new is said on screen.
+//
+// MAP30's end (the loop lab LOOP, second shape: PLAN.md, "MAP30's end as one piece (the LOOP lab, second shape), as
+// built"; tools/ajarend.py). The places are found, not given: GREEN is the GREEN door hung in a frame at the start (an
+// old door of forty years in LOOP's and MAP30's old hall, open onto the vault AFTER), RED the RED door hung in a frame at
+// the start; the vault, the hall and the cell are where MAP01 has them from GREEN's far side, GREEN's frame and RED's
+// frame (Places). In FLOOD that is MAP01's own place and ids (101, 201, 102, 203), the constants below. There AjarLoop
+// starts the flood (Start, with its settings as `defaults`) when he steps onto the gallery, stops the spawner when he
+// has left (Hold), and sets RED clear of the opening itself (leaveRed). `mix` 3, growing: the light mix for the first
+// `grow` seconds (default 30) from the start, the full mix after.
 #include "zscript/floodtest.zs"
 
 class AjarFlood : EventHandler
@@ -50,7 +59,14 @@ class AjarFlood : EventHandler
 
 	AjarHandler h;
 	AjarDoor red, green;
-	int period, cap, mix, lead, corpse, seed, sink;
+	// the places, found from the doors (Places): the frames and far sides, and MAP01's (0, 0) of the hall, the vault and
+	// the cell (in FLOOD all three MAP01's own)
+	int redFrame, redFar, greenFrame, greenFar;
+	Vector2 hallO, vaultO, cellO;
+	bool placed;
+	bool leaveRed;                  // RED off its frame is another handler's (AjarLoop: its own ClearOpening)
+	bool held;                      // the spawner stopped (AjarLoop.Arrive: he has left the old hall for good)
+	int period, cap, mix, lead, corpse, seed, sink, grow;
 	string defaults;                // a test's settings, under the CVar's
 	bool still;                     // (the pictures only, floodtest.zs mode 8) what appears is not woken and has no target
 	bool on;
@@ -65,12 +81,48 @@ class AjarFlood : EventHandler
 	bool redDown;
 
 	// --- places ----------------------------------------------------------------------------------------------------
-	static int Region(Vector2 p)
+	int Region(Vector2 p)
 	{
-		if (p.x >= 0 && p.x <= 256 && p.y >= -1500 && p.y <= -1200) return CELL;
-		if (p.x >= -64 && p.x <= 1280 && p.y >= -64 && p.y <= 832) return HALL;
-		if (p.x >= 1936 && p.x <= 2320 && p.y >= 0 && p.y <= 320) return VAULT;
+		Vector2 c = p - cellO, a = p - hallO, v = p - vaultO;
+		if (c.x >= 0 && c.x <= 256 && c.y >= -1500 && c.y <= -1200) return CELL;
+		if (a.x >= -64 && a.x <= 1280 && a.y >= -64 && a.y <= 832) return HALL;
+		if (v.x >= 1936 && v.x <= 2320 && v.y >= 0 && v.y <= 320) return VAULT;
 		return NOWHERE;
+	}
+
+	// GREEN and RED as they hang at the start, and from them the places: the portal lines are at the back of their
+	// recesses (16 deep), MAP01's GREEN frame's at (384, -16), GREEN's far side's at (1984, 160), RED's frame's at
+	// (128, -1228). False until both hang.
+	bool Places()
+	{
+		if (placed) return true;
+		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h) return false;
+		red = green = null;
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next()))
+		{
+			if (!d.frame || d.IsPair()) continue;
+			if (d.Colour() == RED_COLOUR && !red) red = d;
+			if (d.Colour() == GREEN_COLOUR && (!green || (d.IsOld() && !green.IsOld()))) green = d;     // an old GREEN first (MAP30: the old hall's, not the town's)
+		}
+		if (!red || !green) return false;
+		redFrame = red.frame.args[0];
+		redFar = red.args[0];
+		greenFrame = green.frame.args[0];
+		greenFar = green.args[0];
+		Line gf = h.FindLine(greenFrame), ga = h.FindLine(greenFar), rf = h.FindLine(redFrame);
+		if (!gf || !ga || !rf) return false;
+		hallO = (gf.v1.p + gf.v2.p) / 2 - (384, -16);
+		vaultO = (ga.v1.p + ga.v2.p) / 2 - (1984, 160);
+		cellO = (rf.v1.p + rf.v2.p) / 2 - (128, -1228);
+		if (!green.IsOld()) green.rusted = true;        // USE: "Rusted to its frame." (ajar.zs UseFrame), and it stays (FLOOD; an old door is so anyway)
+		placed = true;
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info flood: GREEN in %d open onto %d, RED in %d open onto %d; the hall at (%.0f,%.0f), the vault at (%.0f,%.0f), the cell at (%.0f,%.0f)",
+				greenFrame, greenFar, redFrame, redFar, hallO.x, hallO.y, vaultO.x, vaultO.y, cellO.x, cellO.y);
+		return true;
 	}
 	static string RegionName(int r) { static const string n[] = { "?", "vault", "hall", "cell" }; return n[clamp(r, 0, 3)]; }
 
@@ -92,16 +144,14 @@ class AjarFlood : EventHandler
 		let cv = CVar.FindCVar("ajar_flood");
 		return Setting(cv ? cv.GetString() : "", key, Setting(defaults, key, builtin));
 	}
-	string Settings() { return String.Format("period=%d,cap=%d,mix=%d,lead=%d,corpse=%d,seed=%d,sink=%d", period, cap, mix, lead, corpse, seed, sink); }
+	string Settings() { return String.Format("period=%d,cap=%d,mix=%d,lead=%d,corpse=%d,seed=%d,sink=%d,grow=%d", period, cap, mix, lead, corpse, seed, sink, grow); }
 
 	// --- the level ---------------------------------------------------------------------------------------------------
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (e.IsSaveGame) return;
 		h = AjarHandler(EventHandler.Find("AjarHandler"));
-		red = h.DoorOf(RED_COLOUR);
-		green = h.DoorOf(GREEN_COLOUR);
-		if (green) green.rusted = true;         // USE: "Rusted to its frame." (ajar.zs UseFrame), and it stays
+		Places();
 	}
 
 	override void WorldLinePreActivated(WorldEvent e)
@@ -112,9 +162,11 @@ class AjarFlood : EventHandler
 
 	void Start()
 	{
+		Places();
 		period = max(1, Set("period", 35));
 		cap = max(0, Set("cap", 30));
-		mix = clamp(Set("mix", 1), 0, 2);
+		mix = clamp(Set("mix", 1), 0, 3);
+		grow = max(0, Set("grow", 30));
 		lead = Set("lead", 1);
 		corpse = max(0, Set("corpse", 10));
 		seed = Set("seed", 1);
@@ -139,12 +191,13 @@ class AjarFlood : EventHandler
 
 	override void WorldTick()
 	{
-		if (!h) return;
+		if (!h || !Places()) return;
 		WatchRed();
 		let p = players[consoleplayer].mo;
 		if (!on || !p) return;
 		// the spawner
-		if (level.maptime >= due && Alive() < cap)
+		if (held) {}
+		else if (level.maptime >= due && Alive() < cap)
 		{
 			if (SpawnOne(p)) due = level.maptime + period;
 			else waitTics++;
@@ -182,15 +235,18 @@ class AjarFlood : EventHandler
 	}
 
 	// --- the spawner -------------------------------------------------------------------------------------------------
+	// the mix now: mix 3 grows, light for `grow` seconds from the start, full after
+	int MixNow() { return mix == 3 ? (level.maptime - startedAt < grow * 35 ? 1 : 2) : mix; }
 	class<Actor> Kind()
 	{
-		if (mix == 0) return "DoomImp";
+		int mx = MixNow();
+		if (mx == 0) return "DoomImp";
 		int all = 0;
-		for (int k = 0; k < KINDS.Size(); k++) all += mix == 1 ? LIGHT[k] : FULL[k];
+		for (int k = 0; k < KINDS.Size(); k++) all += mx == 1 ? LIGHT[k] : FULL[k];
 		int n = random[AjarFlood](0, all - 1);
 		for (int k = 0; k < KINDS.Size(); k++)
 		{
-			n -= mix == 1 ? LIGHT[k] : FULL[k];
+			n -= mx == 1 ? LIGHT[k] : FULL[k];
 			if (n < 0) return (class<Actor>)(KINDS[k]);
 		}
 		return "DoomImp";
@@ -220,7 +276,7 @@ class AjarFlood : EventHandler
 		for (int i = 0; i < n; i++)
 		{
 			int k = (k0 + i) % n;
-			Vector2 at = (SPOT_X[k], SPOT_Y[k]);
+			Vector2 at = (SPOT_X[k], SPOT_Y[k]) + vaultO;
 			Vector3 pos = (at, level.PointInSector(at).floorplane.ZAtPoint(at));
 			if (!Free(pos, def.radius, def.height)) continue;
 			Actor a = Actor.Spawn(cls, pos);
@@ -256,11 +312,11 @@ class AjarFlood : EventHandler
 	{
 		int from = Region(a.pos.xy), to = Region(p.pos.xy);
 		if (from == to || from == NOWHERE || to == NOWHERE) return null;
-		bool g = Hung(GREEN_FRAME, GREEN_FAR), r = Hung(RED_FRAME, RED_FAR);
-		if (from == VAULT) return g ? h.FindLine(GREEN_FAR) : null;
-		if (from == CELL) return r ? h.FindLine(RED_FRAME) : null;
-		if (to == CELL) return r ? h.FindLine(RED_FAR) : null;
-		return g ? h.FindLine(GREEN_FRAME) : null;
+		bool g = Hung(greenFrame, greenFar), r = Hung(redFrame, redFar);
+		if (from == VAULT) return g ? h.FindLine(greenFar) : null;
+		if (from == CELL) return r ? h.FindLine(redFrame) : null;
+		if (to == CELL) return r ? h.FindLine(redFar) : null;
+		return g ? h.FindLine(greenFrame) : null;
 	}
 
 	// What AjarSense.Look() sets when it sees him through a door, set from where it is; Steer() and the rest do the walk
@@ -285,13 +341,13 @@ class AjarFlood : EventHandler
 	// --- RED off the cell's frame ------------------------------------------------------------------------------------
 	void WatchRed()
 	{
-		let f = h.FindFrame(RED_FRAME);
-		if (!f) return;
+		let f = h.FindFrame(redFrame);
+		if (!f || leaveRed) return;
 		if (!f.door && !redDown)
 		{
 			redDown = true;
 			redDownAt = level.maptime;
-			cleared = ClearOpening(h.FindLine(RED_FRAME), h.FindLine(RED_FAR));
+			cleared = ClearOpening(h.FindLine(redFrame), h.FindLine(redFar));
 		}
 		else if (f.door && redDown) redDown = false;
 	}

@@ -59759,3 +59759,78 @@ square never Doom's, the ways out by time, the breach AFTER only, the route boar
 the open ground, the street free AFTER, up the steps, through the breach, the level left); MODE 3 21 (rusted with
 years, a later time's door, home frames refusing, the squeezes stop a carried door on all three doorways); MODE 4
 28 views (the start, each stretch at four times, AFTER taken and freed, the rooms, the bus, the breach).
+
+## MAP30's end as one piece (the LOOP lab, second shape), as built (task `map30-end`, 2026-12-12; a worker on Opus for Claude on Fable; not played by Vadim)
+
+`MAP=LOOP ./run.sh`. `tools/ajarend.py` (the parts: nothing built at import), `tools/map_loop.py` (LOOP: the parts and
+a stand-in street), `src/zscript/loop.zs` (`AjarLoop`), `flood.zs` (`AjarFlood`), `looptest.zs` (modes 1 to 11,
+`tools/smoke_LOOP_n.cfg`). Hall A, the lever, the shutter and the pen are gone, and their code with them. No editor
+number, door kind, picture or word is new; no change to then.zs. `map_hinges1.borrowed()` takes `ids=` and
+`pickups=`; MAP01's, the title's and FLOOD's bytes are the same.
+
+**The map.** In the times' rules: `Times(m, off=(0, 8192), at=(2300, -1000), before=True, old=True, after=True,
+after_open=True)`, no leak. NOW: the true MAP01 at its own place (`true_map01`: frame 101, RED's far side 201, its
+company), its BLUE and YELLOW opening onto 212 and 214 and its GREEN onto nothing, so that they blank no other far
+side. AFTER: the old hall with MAP01's (0, 0) at (2496, -11072) (`old_hall`): no company, no MAP01 doors or pick-ups
+in the hall and on the gallery, GREEN hung in 113 from the start as an old door of forty years (USE: "Rusted to its
+frame. Forty years.", then the short words), open onto 263; RED's far side 261, BLUE's and YELLOW's 2692 and 2694
+(no door opens them); no frame in the gallery's west bay but the breach; a box of shells and two clips on the
+gallery. The old cell (111, RED hung in it open onto 261) at (6000, -8000), the watched cell (112) and the capsule
+at (8000, -8000), the night room (1600 long) from (10000, -10400). The street (the stand-in block in map_loop.py):
+256 by 384 of Doom's look at floor 0 west of the safe deposit's front, seven steps up 160 against it to a landing
+before the breach; he starts there with a shotgun, a chaingun, a box of shells and a box of bullets by him; two
+spots up the street where walls are heard to fall.
+
+**The breach and Seize.** The breach is a squeeze 48 wide through the 16 of wall (empty hands only). 64 past it on
+the gallery's side (or dropped from the gallery) `Seize()`: a wall is heard to fall at each spot down the street,
+the farthest first, 20 tics apart (Doom's heavy door slam, `doors/dr2_clos`), and 20 after the last the breach's own
+ceiling comes down onto its floor in 4 tics, once nobody stands in it and he is past it: a wall to everything,
+Doom's stone (STONE2) on the gallery's side, from the gallery's floor to its ceiling. Seize starts the flood (period
+35, cap 30, lead on, the new growing mix `mix=3`: light for `grow`=30 seconds, full after) and is where MAP30's join
+takes the street's regions back. From the old cell on, the end is LOOP's as it was: the rescue in the old cell only
+(killed in the hall or on the gallery he is dead), RED off the frame (the opening set clear), the time door, the
+capsule (the flood's spawner stops there), the figure, the night room, the mouth, RED hung by hand in 101, 192 into
+the hall, THE END. RED hung by the figure in 112 (AFTER) would open onto 261 by the times' rule; loop.zs points it at
+201 (`HangRed`). No old self of RED is made anywhere: no frame stands at 101's spot AFTER or at 111's or 112's NOW.
+
+**Places by ids.** loop.zs finds every place from its line or thing (101, 111, 112, 201, 261, 2682..2685, BREACH
+2687 the breach's line on the gallery's side, BREACH_TAG 2688 its sector, SLAM_T 2689 the spots' tid); flood.zs finds
+its hall, vault and cell from the hung RED and GREEN (an old GREEN first), so FLOOD, LOOP and MAP30 share the code.
+
+**Tests** (each run at least twice, counted from the full log): the walk 65 checks, 5 runs; killed in the old cell
+50; killed on the gallery and in the hall 2 each; GREEN's words and the opening 11; the same view as MAP01's mode 9
+(only MAP01's walking company differs); the mouth 18; the pictures. No refusal and no old RED in any walk. FLOOD
+modes 1 and 2, ROUND mode 1 and MAP01 mode 1 pass. pkgdiff against main: LOOP's wad, mapinfo and four zscript files.
+
+**Measured** (the growing mix; one run a row unless said):
+
+| | |
+|---|---|
+| The flood alone (2 runs), monsters in the hall at 15, 30, 45, 60 s | 7, 8 to 11, 13 to 17, 20 to 24; alive in all 15, 23 to 25, 30, 30 (the cap); 30 light spawned in the first 30 s, 4 full of 17 to 19 after (the cap holds the rest back); the flood kills 17 to 19 of its own |
+| He shoots from the gallery, standing back from its edge, all the arms (32 shells, 140 bullets) | 6 runs: dead at 52, 74, 108, 164 s; alive at 75 s (twice, health 14 and 46), and once alive at 180 s (health 28). Out of ammunition at about 60 to 75 s every time; he kills 26 to 45, nearly all as they come through GREEN; the hall at 15 to 60 s holds 0 to 9. What kills him is shot up from the hall's floor (imps, shotgun guys, a revenant's 80) and a cacodemon: the gallery's edge hides him from most of the floor |
+| He drops at once and runs for RED | 2.2 to 2.4 s from Seize to the old cell, no damage (5 runs): the flood has barely begun |
+| He shoots from the gallery for 10, 20, 30, 45 s, then runs | the run 2.1 to 2.5 s; damage on the way 0, 0, 9, 27 (health 82, 100, 61, 25 in the cell) |
+| Then in the old cell's far corner, RED left hung, shooting | the first monster in 16 to 35 s after him (0.7 s when he came at 45 s); rescued 47 to 80 s after he came in, when his ammunition was gone |
+
+**What it means** (the worker's reading, for the session and Vadim):
+1. The breach, the slams, the wall coming down and the flood work as designed, in one piece, by ids.
+2. **The gallery is a shelter, not a trap.** 160 up with no rail, he is out of sight of most of the hall's floor
+   once he stands back from the edge; nothing climbs to him, and only fliers and shooters near the far wall reach
+   him. With all the arms he holds 52 to 180 seconds, mostly by shooting into GREEN. If the gallery must not be
+   held, it needs less ammunition there and in the street, or the flood a way up (fliers in the mix earlier, or a
+   second line out of the vault onto the gallery).
+3. **Dropping at once costs nothing**, and neither does crossing at 10 to 20 seconds. The hall is pressed only from
+   about 30 seconds on. The design's "crossed in the first half minute" holds, but the half minute is free.
+4. **The cell holds long with arms**: the flood comes through RED one at a time from 16 to 35 seconds after him,
+   and he is rescued only when his ammunition is gone (47 to 80 seconds). FLOOD's "15 to 38 seconds" was the full
+   mix from the start.
+
+**For MAP30's join** (ajarend.py's docstring says the same): the generator calls `Times(...)` as above, then
+`ajarend.true_map01(m)`, `ajarend.old_hall(m, 2496, -11072)`, `old_cell`, `watched`, `night` at free places AFTER
+(LOOP's: (6000, -8000), (8000, -8000), (10000, -10400)), `ajarend.slam(m, x, y)` at one spot or more down the
+street, a landing at 160 before the breach's mouth (x 2464..2480, y -10360..-10312), and `ajarthen.check_ids(m)`.
+No frame NOW at 113's or 114's spot ((2848..2912, -2880), (3360..3424, -2240)) or at the cells'; none AFTER at the
+true cell's ((96..160, -9436)). Its mapinfo lists `"AjarThenHandler", "AjarFlood", "AjarLoop"` (and STONE2, FLAT1
+to precache); ajar.zs's autotest skips by map name need MAP30 beside LOOP. Mind: the town's BLUE, YELLOW and GREEN
+and MAP01's are two doors of a colour (h.DoorOf takes the first); BLUE 212's BEFORE copy is 252, the bus doorway's
+id (safe only while 252 lies THEN); the first-time words ("You unhinge the RED door.") are said in LOOP.

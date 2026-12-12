@@ -74,7 +74,7 @@ class FloodTest : EventHandler
 	Vector2 Inward(int id) { Line l = Ln(id); Vector2 d = l.v2.p - l.v1.p; return (d.y, -d.x).Unit(); }
 	Vector2 Off(int id, double k) { return Mouth(id) + Inward(id) * k; }
 	double InAngle(int id) { Vector2 n = Inward(id); return VectorAngle(n.x, n.y); }
-	string Where(Actor a) { return a ? String.Format("%s (%.1f,%.1f,%.1f)", AjarFlood.RegionName(AjarFlood.Region(a.pos.xy)), a.pos.x, a.pos.y, a.pos.z) : "gone"; }
+	string Where(Actor a) { return a ? String.Format("%s (%.1f,%.1f,%.1f)", AjarFlood.RegionName(fl.Region(a.pos.xy)), a.pos.x, a.pos.y, a.pos.z) : "gone"; }
 	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
 	{
 		mo.SetOrigin((x, y, FloorAt((x, y))), false);
@@ -164,7 +164,7 @@ class FloodTest : EventHandler
 		if (!Testing() || !fl || !e.thing || !e.thing.bMissile || !e.thing.target) return;
 		if (fl.Index(e.thing.target) < 0) return;
 		missiles.Push(e.thing);
-		missileFrom.Push(AjarFlood.Region(e.thing.target.pos.xy));
+		missileFrom.Push(fl.Region(e.thing.target.pos.xy));
 		missileInCell.Push(false);
 	}
 
@@ -189,14 +189,14 @@ class FloodTest : EventHandler
 		{
 			dmgMissile += e.Damage;
 			for (int i = 0; i < missiles.Size(); i++) if (missiles[i] == inf) from = missileFrom[i];
-			if (!from && src) from = AjarFlood.Region(src.pos.xy);
+			if (!from && src) from = fl.Region(src.pos.xy);
 		}
 		else
 		{
 			if (e.DamageType == 'Hitscan') dmgHitscan += e.Damage;
 			else if (src && src.bIsMonster) dmgMelee += e.Damage;
 			else dmgOther += e.Damage;
-			if (src) from = AjarFlood.Region(src.pos.xy);
+			if (src) from = fl.Region(src.pos.xy);
 		}
 		dmg += e.Damage;
 		dmgFrom[clamp(from, 0, 3)] += e.Damage;
@@ -226,7 +226,7 @@ class FloodTest : EventHandler
 	int InRegion(int r)
 	{
 		int n = 0;
-		for (int i = 0; i < fl.mons.Size(); i++) { Actor a = fl.mons[i]; if (a && a.health > 0 && AjarFlood.Region(a.pos.xy) == r) n++; }
+		for (int i = 0; i < fl.mons.Size(); i++) { Actor a = fl.mons[i]; if (a && a.health > 0 && fl.Region(a.pos.xy) == r) n++; }
 		return n;
 	}
 	int Count(Array<int> at, int since = 0) { int n = 0; for (int i = 0; i < at.Size(); i++) if (at[i] && at[i] >= since) n++; return n; }
@@ -250,7 +250,7 @@ class FloodTest : EventHandler
 			if (!a || a.health <= 0) continue;
 			let s = AjarSense(a.FindInventory("AjarSense"));
 			if (s && s.noDoorUntil > lastNoDoor[i] && s.noDoorUntil > level.time) { gaveUp++; lastNoDoor[i] = s.noDoorUntil; }
-			if (AjarFlood.Region(a.pos.xy) != AjarFlood.HALL || (a.pos.xy - m).Length() > 160) continue;
+			if (fl.Region(a.pos.xy) != AjarFlood.HALL || (a.pos.xy - m).Length() > 160) continue;
 			n++;
 			if (s && s.held) held++;
 			if (tic % 70 == 0)
@@ -282,7 +282,7 @@ class FloodTest : EventHandler
 		{
 			Actor a = missiles[i];
 			if (!a) { missiles.Delete(i); missileFrom.Delete(i); missileInCell.Delete(i); continue; }
-			if (!missileInCell[i] && missileFrom[i] == AjarFlood.HALL && AjarFlood.Region(a.pos.xy) == AjarFlood.CELL) { missileInCell[i] = true; hallMissilesInCell++; }
+			if (!missileInCell[i] && missileFrom[i] == AjarFlood.HALL && fl.Region(a.pos.xy) == AjarFlood.CELL) { missileInCell[i] = true; hallMissilesInCell++; }
 		}
 	}
 
@@ -308,7 +308,7 @@ class FloodTest : EventHandler
 	{
 		Vector2 m = Mouth(AjarFlood.RED_FAR);
 		int n = 0;
-		for (int i = 0; i < fl.mons.Size(); i++) { Actor a = fl.mons[i]; if (a && a.health > 0 && AjarFlood.Region(a.pos.xy) == AjarFlood.HALL && (a.pos.xy - m).Length() <= 160) n++; }
+		for (int i = 0; i < fl.mons.Size(); i++) { Actor a = fl.mons[i]; if (a && a.health > 0 && fl.Region(a.pos.xy) == AjarFlood.HALL && (a.pos.xy - m).Length() <= 160) n++; }
 		return n;
 	}
 
@@ -320,7 +320,7 @@ class FloodTest : EventHandler
 		let it = ThinkerIterator.Create("Inventory");
 		Inventory i;
 		Array<Inventory> them;
-		while (i = Inventory(it.Next())) if (!i.owner && AjarFlood.Region(i.pos.xy) == AjarFlood.HALL && i.pos.x < 768) them.Push(i);      // (the hall's west part: the lab's arms, not MAP01's on the ledge)
+		while (i = Inventory(it.Next())) if (!i.owner && fl.Region(i.pos.xy) == AjarFlood.HALL && i.pos.x < 768) them.Push(i);      // (the hall's west part: the lab's arms, not MAP01's on the ledge)
 		string got = "";
 		for (int k = 0; k < them.Size(); k++)
 		{
@@ -661,7 +661,7 @@ class FloodTest : EventHandler
 		// a run west along y 320 to RED's far side (its mouth y 288..352), steering back to the line
 		mo.angle = VectorAngle(-200, 320 - mo.pos.y);
 		Keys(RUNKEY);
-		if (AjarFlood.Region(mo.pos.xy) == AjarFlood.CELL)
+		if (fl.Region(mo.pos.xy) == AjarFlood.CELL)
 		{
 			arrivedAt = ft;
 			Keys();
