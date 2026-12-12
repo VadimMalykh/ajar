@@ -1614,5 +1614,9 @@ def make_all():
     gfx_asyouwere.make(out)
     import gfx_oldhall                                           # MAP30: the old hall AFTER, MAP01's hall forty years on
     gfx_oldhall.make(out)
+    import after30                                               # MAP30: AFTER's own look, Left standing (AJAR_AFTER30=0: none)
+    if after30.LOOK:
+        import gfx_after30
+        gfx_after30.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out

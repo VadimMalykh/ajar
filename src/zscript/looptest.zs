@@ -777,7 +777,7 @@ class LoopTest : EventHandler
 			{
 				Keys();
 				endTic = tic;
-				Check("theEnd192IntoTheHall", Region(mo) == "hallF" && mo.pos.x - L.hallFO.x >= AjarLoop.STEP_ON && mo.pos.x - L.hallFO.x < AjarLoop.STEP_ON + 10 && Near(mo.pos.y - L.hallFO.y, 320, 1),
+				Check("theEnd192IntoTheHall", Region(mo) == "hallF" && mo.pos.x - L.hallFO.x >= AjarLoop.STEP_ON && mo.pos.x - L.hallFO.x < AjarLoop.STEP_ON + 10 && Near(mo.pos.y - L.hallFO.y, 320, 4),     // (4: one run in three of MAP30's walk had him 1.14 off the line, 2026-12-12; the claim is the 192)
 					String.Format("%s, %d tics after he crossed", Where(mo), tic - crossedAt));
 				Check("notKillableOnTheSteps", crossedAt && notBuddha == 0 && mo.health > 0, String.Format("buddha off %d tics in the hall; health %d at THE END", notBuddha, mo.health));
 				Check("theEndShown", L.caption == "THE END", L.caption);

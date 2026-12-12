@@ -1102,10 +1102,15 @@ version, not the map. Owed**, each struck by the task that builds it:
   ~~behind the bus no sky over a fence, houses in full: the bus as a true block~~ (both built, task `map30-square2`,
   2026-12-12: "MAP30: the street open over the gate; houses behind the bus, the bus a block", at the end; the block
   works in the engine, the lane behind the bus is walked again; "(a) stands" below was a misreading of his choice;
-  not played by him; weak: no monster or shot was tested through a bus doorway under its new head); AFTER in Doom's wear also where
-  no stretch is taken (a look board of three looks, task `map30-after-look`; his choice then to be built); the end:
-  the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures and titles
-  (task `map30-finale`).
+  not played by him; weak: no monster or shot was tested through a bus doorway under its new head); ~~AFTER in Doom's wear also where
+  no stretch is taken~~ (built, task `map30-after-look`: his choice from the board, 2026-12-12, "for after - option
+  1", Left standing, with its mends; "MAP30: AFTER's own look, Left standing", at the end; not played by him).
+  **Still owed of it**: from the High Street's far end the wounds and the sunk ground barely read (seen by Claude in
+  view 4, his own note's spot): a broken roofline against the sky and rubble in the road, as geometry (the next
+  task); no sunk ground in the square; the wounds' pale edges look cut out more than fallen; the auditorium's seats
+  are the town's boxes with a few gone; the foyer's and the market's floors are broken in their pictures only.
+  ~~The end: the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures
+  and titles~~ (built, task `map30-finale`; "After THE END" above has what is left).
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
   (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). ~~The strip behind the bus, his note 2~~: it stays as built, MAP29's by day (48 of pavement and
   the fence). **His choice, 2026-12-12**, after a look at the build, between that and houses on the street side only
@@ -60743,3 +60748,78 @@ is not drawn as a roof. MODE 7 stays as the block bus's lab views (not run by th
 the head at 96 as before, but nothing tested a monster's or a projectile's way through a doorway. The lane's two ends and the
 pockets are seen only by the views and the walk, not yet played. MAP22's square is not touched (its lane's uses are
 to be designed anew, PLAN's own note).
+
+## MAP30: AFTER's own look, Left standing (task `map30-after-look`, built 2026-12-12)
+
+A worker on Opus for Claude on Fable. Run headless only (docker, software GL): **not played by Vadim**.
+
+**His words and choice.** Playing the High Street AFTER: "Also I think we'd discussed that AFTER it should be (at least
+partly) in doom wear? Now it's just city as in any other time"; earlier, of the end's room: "obviously older, partly
+ruined maybe, but still recognizable". The look board (three looks behind `AJAR_AFTER30`, the tour mode 20) put "Left
+standing", "Half taken" and "Doom's town" before him; he chose "for after - option 1", Left standing, for every part of
+the town. Looks 2 and 3 were taken out again (their tables, pictures and code). The aim, as the old hall's: at the
+first look Doom's world, at the second the town.
+
+**The switch.** `AJAR_AFTER30` unset (or 1) builds Left standing, the map's own; `AJAR_AFTER30=0` builds the town AFTER
+as it was, for comparison (nothing applied, nothing drawn).
+
+**What is built** (`tools/after30.py`, called at the end of `map_asyouwere.py`; pictures `tools/gfx_after30.py`, last
+in `gfx.make_all`; no geometry code of the town touched: everything by name or by place, after the map is made):
+
+- **The name pass.** Every sector of the copy AFTER in the town's box (not the old hall, the rooms X1..X3, limbo or
+  LOOP's places; the Palace canopy's control sector with them) wears AJ30A<code> for each of 109 town names (KIND:
+  front, stone, render, back, wall, fence, sign, trim, masked, flat, street): flats renamed in place, faces by a line
+  hook by the sector they belong to (a middle by its own side, an upper or lower by the other's, as leak.zs swaps
+  them). Pictures made wider than the town's 64 (a front 512, a wall or a flat 256) are laid by their place, so the
+  damage never repeats every 64. The taken looks (user_look) are rewritten by the new names, so a taken stretch still
+  swaps to the same Doom's names as built.
+- **The pictures** (each from the town's own): fronts dulled, soot from the parapet, damp streaks with tide lines under
+  sills and cornices, panes dark, broken or boarded, render fallen to the brick, spalls, cracks, at one or two bays a
+  break into STONE2 (a composite); walls damp, sooted, plaster fallen; signs faded; iron rusted; floors dusty and
+  cracked, the glass roofs' panes gone; the street's flats cracked with weeds in the joints.
+- **The long fronts' large wounds** (WOUNDS; Vadim on the board: the street read too little changed from afar): one
+  512 of a front at one place gets its own picture (AJ3W<code><k>, a composite over STONE2), laid on that 512's faces
+  (cut at its ends) and swapped taken as the front's; its faces lit 40 over their sector (the sidedef's light), since
+  under Doom's fading a wound at the far end read as nothing. Six on the street: the store's bay fallen in from the
+  roof (west, y -1536..-1024); the east houses' storey fallen with the next row of windows burnt out, the soot fanned
+  up the wall (-2048..-1536); a shop on the west broken open with the rooms over it burnt (-3072..-2560); the west
+  houses' bay down at the south end (-4096..-3584); the safe deposit's top fallen in (-3072..-2560); the north end's
+  windows burnt and a door broken in (east, -512..0). Two inside: the foyer's wall behind the stair, the market hall's
+  east wall by the clock.
+- **The ground broken open** (SUNK; the rock patches in the flats read as brown puddles and are gone): five irregular
+  pieces of the roadway sunk 8 into Doom's rock (RROCK09), 40 darker than the road, the asphalt's broken crust over
+  ROCK1 their side (AJ3WEDGE); the road's box sector cut in five round each (south, north, west, east, the patch). Clear
+  of the checks' points (2224, -700/-1400/-2400) and the tour's cameras. None in the square: it is `map30-square2`'s,
+  being built anew.
+- **The interiors** (rooms(); by place, NOW's coordinates of map_secondfix_town): the foyer's lamps dead (128, the
+  pools gone), its chequered floor's tiles down to the screed, the bills and the notice board torn, the plaster down to
+  the brick, the wall behind the stair broken through, a torch of Doom's; the auditorium dark (104), the screen torn
+  and holed through to Doom's stone (AJ30AYR0 over STONE2), three pieces of the rows' seats gone to the tier and one
+  back fallen onto its seat (the rows' sectors cut and lowered), a torch by the screen; the market hall's east wall
+  broken open, two stalls gone to the floor and two fallen in (16 high), a torch in its north-west corner. Every way
+  through as wide as before or wider.
+- **The Palace**: its name (AJ29CN) grimed, flaking, render fallen round the letters, the A half flaked, still read;
+  the canopy's fascia (AJ29CQ) faded, the gilt rusted, bulbs smashed or gone; the soffit (AJ29SM) stained.
+- **Doom's things AFTER**: red and blue torches where the street's and the south ground's lamps stood, short red
+  torches at the square's and the lane's, the three rooms' torches, hanging bodies under the arcade's, the archway's,
+  the foyer's and the market's roofs, an impaled body, a head on a stick, a skull pile, pools of blood, a dead marine,
+  a gibbed one in the auditorium (38 things).
+
+**Tests** (a full build of d02bbc9, main 01b9be0 merged: the new square, the end): the proof line "MAP30: solvable in
+6 door actions, 1004 states, 0 stuck"; MAP30 MODE 1 29 of 29, MODE 2 30 of 30 with the end's walk 68 (three runs; in
+the second the walk failed once, `theEnd192IntoTheHall`: he stood at y 321.14 in MAP01's hall where 320 +-1 is asked,
+in the end's own walk, which the look does not touch; main's package passed it twice), MODE 3 24, MODE 5 64 (the lane and pockets walked on the new ground), MODE 10 45; mapcheck 1 problem
+(the known pit), thingcheck 0; bandcheck MAP30 147 steps against main's 162, none new (15 of main's gone: the wide
+names laid by place); pkgdiff against main's package: maps/MAP30.wad, textures.txt, zscript/map30test.zs and 118 new
+pictures (27 flats, 68 textures, 23 patches), nothing else. The tour (mode 20) shot again: taken still swaps. MODE 1's
+`squareNeverDooms` reads "NOW's floor, or one its look does not swap" (the square's floor is AJ30AQAS AFTER and its
+user_look is empty). A full build 4 min 45 s, its containers' peak 1119 MiB (sampled every 3 s); the same with
+`AJAR_AFTER30=0` 5 min 41 s and 1142 MiB on a busier machine: no cost to see. The package 65.4 MB to 82.8 MB.
+
+**Departures.** No sunk ground in the square (being rebuilt by `map30-square2`). The street's rooms' "lower or missing
+sectors" are the seats and the stalls only; the foyer's and the market's floors are broken in their pictures.
+
+**What is weak.** From the street's far end (the tour's view 4) the wounds still read little: the fronts are dark
+brick at AFTER's light and Doom fades them with distance; near (views 5, 6, 7) they read. The sunk ground reads near
+and is lost far. The wounds' broken edges, pale with dust, read as cut out rather than fallen. The auditorium's seats
+are the town's boxes, a few gone. The package is 17 MB larger.

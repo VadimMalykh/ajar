@@ -32,6 +32,8 @@
 //   the square, the forecourt and the lane (mode 4 takes them too, from its view 32 on); 7 the bus as a block: views
 //   over it from the square and from the lane, each door close (task `map30-square2`, the lab).
 //   10 the south ground walked at every time (task `map30-whole`); 11 its views, the plan and the board's names.
+//   20 AFTER's look, the tour of the look board (task `map30-after-look`; tools/after30.py, AJAR_AFTER30): AFTER only,
+//   thirteen cameras, those in or into R1, R2, R3 first taken, then all thirteen free.
 
 class Map30Test : EventHandler
 {
@@ -234,6 +236,7 @@ class Map30Test : EventHandler
 		else if (mode == 5) Lane(mo);
 		else if (mode == 6 && T() % 70 == 0) SquareViews(mo, T() / 70);
 		else if (mode == 7 && T() % 70 == 0) BusViews(mo, T() / 70);
+		else if (mode == 20) Tour(mo);
 		Drive(mo);
 	}
 
@@ -334,7 +337,9 @@ class Map30Test : EventHandler
 			Check("stretchesLookDooms", Flat(2224, -700 + AY) ~== "FLOOR5_2" && Flat(2224, -1400 + AY) ~== "FLOOR6_2" && Flat(2224, -2400 + AY) ~== "RROCK09"
 				&& Flat(2224, -1128 + AY, true) ~== "FLAT1" && Flat(2224, -1784 + AY, true) ~== "FLAT1",
 				String.Format("%s %s %s; strips %s %s", Flat(2224, -700 + AY), Flat(2224, -1400 + AY), Flat(2224, -2400 + AY), Flat(2224, -1128 + AY, true), Flat(2224, -1784 + AY, true)));
-			Check("squareNeverDooms", !(Flat(2000, 300 + AY) ~== "FLOOR5_2") && Flat(2000, 300 + AY) ~== Flat(2000, 300), Flat(2000, 300 + AY));
+			// the square keeps its floor taken: NOW's, or (with AFTER's own look, AJAR_AFTER30) one its look does not swap
+			string sq = Flat(2000, 300 + AY), sqlook = SectorAt(2000, 300 + AY).GetUDMFString('user_look');
+			Check("squareNeverDooms", !(sq ~== "FLOOR5_2") && (sq ~== Flat(2000, 300) || sqlook.IndexOf(sq.MakeUpper() .. "=") < 0), sq .. " look '" .. sqlook .. "'");
 			// the rooms' ways out BEFORE, THEN and NOW, not AFTER; the open ground BEFORE only; the breach AFTER only
 			bool ways = true;
 			for (int t = 0; t < 4; t++)
@@ -1039,6 +1044,37 @@ class Map30Test : EventHandler
 		}
 		else { Done(); return; }
 		Pose(mo, SV_X[i], SV_Y[i] + Y(LaneTime(t)), SV_A[i], SV_P[i]);
+	}
+
+	// --- 20: AFTER's look, the look board's tour (the cfg's screenshot every 70 tics; posed half way between two) -----
+	// AFTER only (run with -nomonsters). Shots 0..10 the cameras in or into R1, R2, R3 as the level starts (every
+	// stretch taken: the old doors stand open in a, b, c); at shot 11 the three doors home by script (all free) and shots
+	// 11..23 the thirteen cameras free. The cameras (NOW's x, y; angle, pitch), their stretch:
+	//   1 the start at the shelter's brass door, facing the square (R0); 2 the square from the north-east, south at the
+	//   gateway and the street's mouth (into R1); 3 the square to the north-west, the bus and the west house (R0); 4 the
+	//   High Street at (2224, -700) facing south (R1); 5 the same spot facing north (R1); 6 the street's middle, the west
+	//   front with the arcade's mouth square-on from the roadway (R2); 7 the safe deposit's front and the steps
+	//   (R3); 8 the Palace's front (R3); 9 its foyer (R3); 10 the auditorium (R3); 11 the market hall (R3); 12 the
+	//   arcade (R2); 13 the back lane south of the dock's gate (R2)
+	static const double TX[] = { 2496, 2300, 2330, 2224, 2224, 2300, 2180, 2370, 2016, 1620, 2600, 2110, 1496 };
+	static const double TY[] = { 536, 450, 240, -700, -700, -1536, -2560, -3344, -3344, -3280, -3312, -1536, -1300 };
+	static const double TA[] = { 180, 270, 145, 270, 90, 180, 45, 180, 180, 205, 350, 180, 270 };
+	static const double TP[] = { 0, 0, 0, 0, 0, 0, -4, -4, 0, 4, -6, 0, 0 };
+	static const int TAKEN_CAMS[] = { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };      // (indices: cameras 2, 4..13)
+	void Tour(Actor mo)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70;
+		int nt = TAKEN_CAMS.Size();
+		if (v >= nt + TX.Size()) { Info(String.Format("tour: %s", Gates())); Done(); return; }
+		if (v == nt)
+		{
+			UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150);
+			Info(String.Format("tour: freed; %s", Gates()));
+		}
+		int c = v < nt ? TAKEN_CAMS[v] : v - nt;
+		Pose(mo, TX[c], TY[c] + AY, TA[c], TP[c]);
+		Info(String.Format("tour shot %d: camera %d %s; %s %s", v, c + 1, v < nt ? "taken" : "free", Where(mo), Gates()));
 	}
 
 	// --- 7: the bus as a block (task `map30-square2`, the lab; tools/ajarmap.py bus(block=), bus_body): over its roof
