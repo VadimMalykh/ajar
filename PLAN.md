@@ -185,7 +185,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     at, and where it fits better", at the end): in MAP10 every colour door already does what a blank would (the
     solver: still solved without one when the exits are made door-tight, and 34,964 stuck states), in MAP18 RED's
     far side in the lift's car makes every place near. Claude's pick instead: MAP17 (the crate arrives where he
-    cut the blank), then MAP20 (a pipe of his own laying). **Waits for his choice**; nothing designed further.
+    cut the blank), then MAP20 (a pipe of his own laying). **Waits for his choice.**
+  - **MAP17's design is written, for him to read, so that he can choose by it** (2026-12-12; "The blank door in
+    MAP17: the returns room", at the end; Claude's, the map still his to choose): a blank loose in MAP17 would lose
+    the level at any belt's end, so it lives in a returns room sealed for doors, with a belt of its own and a
+    chute to the press and to the kiln; cut at the belt's end it serves both chutes, cut at a chute that one alone;
+    two special orders that only a returned crate fills. Modelled: 21 door actions (16 now), nothing stuck, no
+    solution without the blank or without any old door. His to say: the map, and whether the orders are on the
+    way out (Claude's pick) or prizes only. Nothing built.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -59449,3 +59456,106 @@ A turn that comes while a build runs in the worktree breaks that build: the turn
 build is reading (here the second pass, after the proofs, which were kept). Pack again once the merge is committed.
 For the other tasks in flight: after main is merged into a worktree, copy main's `build/proofs.json` over the
 worktree's before the next build, or that build proves every level again (the solver's text is in each proof's key).
+
+## The blank door in MAP17: the returns room (a design, 2026-12-12, Claude on Fable; for Vadim to read, nothing built, the map not yet his choice)
+
+"The blank door used: MAP10 and MAP18 looked at, and where it fits better" (above) put the two agreed maps back to
+him and named MAP17 as Claude's pick. He has not answered. This is the design he would get if he says MAP17, written
+now so that he can choose by something concrete. **Everything in it is Claude's.**
+
+### What the design work found first: a blank loose in MAP17 loses the level
+
+A blank is cut at any empty plain frame, for good, and that frame is spent (blank.zs, B2 and B3). MAP17's four
+outlets (101 to 104, the frames at the belts' ends) are plain and stand empty at the start. A blank cut at one of
+them makes that belt's end a far side for ever: the station's crates then go only to where the blank hangs, which
+is another belt's end, and they shuttle between the two until the hopper takes them back. The bay's order needs all
+four outlets, so one careless cut and the shutter never opens.
+
+So the blank cannot lie in the dispatch as a door among the others. It has to live in **a part sealed for doors**,
+as MAP08's fitting shop and MAP29's building site are, with frames of its own. MAP17 can still make that part
+matter to the line as no other level can: **a crate passes where no door does.**
+
+### The returns room
+
+- **Where.** South of the hall, west of the kiln (about x 128..752, y -448..-48: free ground in the generator),
+  behind a low steel plate in the hall's south wall lettered RETURNS, with a lamp. He passes it in the first
+  minute, shut. **It rises with steel door B** (the kiln scale's order: the same tag), and behind it is **a squeeze**:
+  he goes in, no door goes in or out. Not before door B, so that orders 1 and 2 are met as they are now.
+- **In it.** The BLANK, leaning. A small hopper of its own (RETURNS), its belt running east to **frame 106**, plain
+  and empty: the crates queue there and are taken back, as the hall's do at 101 with nothing hung. In the room's
+  west wall two more plain frames, each at the head of a chute: **107 PRESS** and **108 KILN**. A chute is a belt
+  that leaves the room by a hatch (a crate passes, nobody else) and turns onto the station's belt beside its
+  colour door's far side, before the machine. Belts round a corner are the belt lab's.
+- **What the blank does there.** Cut at one of the three frames and hung in another, it joins the returns belt's
+  end to a chute: a returned crate comes onto the press's belt, or the kiln's, **without having gone through 101**.
+  That frees the station's own door for an outlet, which the dispatch cannot do by itself.
+- **The two special orders** (their notes in the room, each a picture of the crate as wanted, as every order):
+  - the press's checker: **RED, GREEN, RED** (pressed, fired, pressed again);
+  - the kiln's scale: **GREEN, RED, GREEN**.
+  Both want the same loop on the line: GREEN in 102 (press to kiln) and RED in 103 (kiln to press). The crate goes
+  round it, stamped at each pass, until its sixth stamp sends it back. What differs is where it came in: by the
+  press's chute the press's checker reads RED, then RED GREEN RED; by the kiln's chute the kiln's scale reads
+  GREEN, then GREEN RED GREEN. No crate from the hall's hopper can fill either: the station that stamps first and
+  third has one door, and it cannot hang in 101 and in an outlet at once. The Pair cannot stand in for the blank:
+  its leaves do not come into the room.
+- **The cut is the choice, and it is the blank's own lesson.** The end that is cut stays; the other end moves.
+  Cut at 106, the blank hangs in either chute by turns, and both orders can be filled. Cut at a chute, the blank
+  hangs in 106 for good and feeds that chute alone: one order, never the other. MAP08 taught "for good"; there
+  either frame did. Here the room is laid out so that he sees it before he cuts: one belt in, two chutes out,
+  two notes.
+
+### What the orders are for: two ways, his to choose
+
+1. **On the way out (Claude's pick; as the Trio's key 3 in MAP12).** The night room's shutter gets a second lamp:
+   it goes up when the bay's order is filled **and** one special order, either. Both special orders filled open a
+   cabinet in the returns room (the level's best find: a first number, a megasphere). So no cut can lose the
+   level, and a cut at a chute costs the cabinet.
+2. **Prizes only.** The shutter as it is; a cabinet for each special order. The way out does not change at all and
+   the blank is never needed for it. Then the room could also open later, with the bay's order.
+
+### The model (2026-12-12; a copy of tools/solve.py with one more word in an order's line, `cut`: where a blank was cut)
+
+MAP17's own PUZZLE with the room added: region `returns` by a squeeze from the hall on door B's key, frames 106
+to 108 in it, the blank leaning there, the two orders as `sights` (GREEN in 102, RED in 103, and the blank joining
+106 to the chute, cut at either end).
+
+| | door actions | states | stuck | can be lost |
+|---|---|---|---|---|
+| MAP17 as built | 16 | 134,055 | 0 | nothing |
+| way 1, on the way out | 21 | 1,488,903 | 0 | the cabinet, and one special order (by a cut at a chute) |
+| way 1 without the blank | no solution | | | |
+| way 1 without RED, GREEN, BLUE, VIOLET or the Pair | no solution, each | | | |
+| way 2, prizes only, the room open with door B | 16 | 2,366,727 | 0 | either cabinet (by a cut at a chute) |
+| way 2, the room open with the bay's order | 16 | 2,213,159 | 0 | the same |
+| way 2 without the blank | 16 | about 136,000 | 0 | both cabinets |
+
+The solver's way through way 1: orders 1 and 2 as now; RED moved from 101 to 103 (through GREEN, which hangs in
+102 since order 2); into the returns room, the blank cut at 106 and hung in 107; RED GREEN RED read at the press;
+then the bay's order as now (BLUE into 103 for RED, RED into 104, a leaf into 102 for GREEN, GREEN into 101, the
+other leaf into 105). Five door actions more than now: two for RED's move, the cut, the hang, one swap.
+
+What the model does not say: that a crate rides a chute round its corner onto a station's belt and under the
+machine (the belt lab turned a corner on a belt of its own, not onto another); that two crates, the hall's and a
+returned one, share a belt without harm (each hopper watches its own); what the kiln's and the press's checkers
+show for a crate that is still going round. These are the lab's questions, to be answered on the built room
+before the fights are set.
+
+### What building it would take (not started)
+
+- `tools/map_dispatch.py`: the room, its plate and squeeze, the hopper, belt, three frames, two chutes with their
+  hatches into the cell and the kiln, the notes, the cabinet, the shutter's second lamp; first check of the
+  build: that the press's chute fits along the press hall's west wall under the hall's window, and the kiln's
+  beside GREEN's far side. If the press's does not fit: the room north of the hall with LABEL in the press's place
+  (BLUE, GREEN, BLUE at a checker labelling does not have yet).
+- `src/zscript/map17.zs`: a second hopper, the two orders at the checkers, the shutter on two orders (way 1).
+- `tools/solve.py`: `cut` in an order's line, as the model's copy has it; MAP17's PUZZLE as above; the proof is
+  about 1.5 million states, a few minutes in a process of its own.
+- MAP17's tests: MODE 1 (the walk) by the new way out; a mode for the room (each cut, each order, the squeeze
+  refusing a door, the blank refused nowhere it should hang).
+- For the level's claims (memory: every step against Doom's habit told by the level): the plate's lamp seen to
+  change when door B opens; the two notes; a line on the wall by 106 in the fitters' chalk if play shows the
+  cut's lesson is missed. The blank is MAP08's (BLANK, the I on its leaf).
+
+### Asked of him
+
+The map (MAP17 first, as here; or MAP10 and MAP18 with added parts), and if MAP17: way 1 or way 2.
