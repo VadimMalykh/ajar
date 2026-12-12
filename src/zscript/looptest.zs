@@ -53,7 +53,8 @@
 //      capsule's door and the mouth, each at 1, 2 and 4 units a tic and once with a stop of a second at every 4 units
 //      from 24 before the line to 40 past it; at each stop he still moves on and back (SlowDoors, below)
 //  16  the closing sequence (finale.zs), short: theme 45 asked for, THE END then black, the pictures in order, the
-//      cards in order and one at a time, the title's cell last, as long as the music, then where the game goes
+//      cards in order and one at a time, the cast call in order and one at a time after card 6 and before THE END's card
+//      (Vadim, 2026-12-13), the title's cell last (its 13 s at full time), as long as the music, then where the game goes
 //  17  the closing sequence at full time: skipping (a press in the first picture does nothing; a press asks, a second
 //      within SKIP_TICS ends it); 18 at full time, the frames on screen (tools/smoke_LOOP_18.cfg)
 // In every mode the closing sequence runs a tenth as long (AjarLoop.finaleShort) but in 17 and 18; modes 1 and 2
@@ -2017,7 +2018,8 @@ class LoopTest : EventHandler
 			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 10) { f.Press(); Check("skipAsksAgainAfterItsTime", f.skipAsk == f.t && !f.over, String.Format("asked at %d (its tic %d)", f.skipAsk, ft)); }
 			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 40) { f.Press(); finPress = tic; Check("skippedByASecondPress", f.over && f.skipped, String.Format("over %d, skipped %d", f.over, f.skipped)); }
 		}
-		if (mode == 18 && (ft % 105) == 0) Info(String.Format("the sequence at its tic %d: picture %d, card %d", ft, f.PicIndex(ft), f.CardIndex(ft)));
+		if (mode == 18 && ((ft % 105) == 0 || (f.CastIndex(ft) >= 0 && f.CastIndex(ft - 1) != f.CastIndex(ft))))
+			Info(String.Format("the sequence at its tic %d (the level's %d): picture %d, card %d, cast %d", ft, level.maptime, f.PicIndex(ft), f.CardIndex(ft), f.CastIndex(ft)));
 	}
 	void FinaleLeft(WorldEvent e)
 	{
@@ -2053,6 +2055,25 @@ class LoopTest : EventHandler
 			Check("finaleAsLongAsTheMusic", !f.skipped && len >= f.Length() - 3 && len <= f.Length() + 2 && f.Length() == f.Tm(AjarFinale.MUSIC_TICS),
 				String.Format("%d tics (the music %d)", len, f.Tm(AjarFinale.MUSIC_TICS)));
 			Check("finaleThenNext", NextOk(e.NextMap), e.NextMap);
+			// the cast call (Vadim, 2026-12-13): in order, one at a time, after card 6 and before THE END's card
+			static const string WHO[] = { "THE DOOR THIEF", "THE LODGER", "YOUR EARLIER SELF", "OUR HERO" };
+			string cast = "";
+			bool castOk = f.CastCount() == 4;
+			for (int k = 0; k < f.CastCount(); k++)
+			{
+				cast.AppendFormat(" %s %d", f.CastName(k), f.castShownAt[k]);
+				if (k < 4 && f.CastName(k) != WHO[k]) castOk = false;
+				if (f.castShownAt[k] != f.CastFrom(k) || (k && f.castShownAt[k] <= f.castShownAt[k - 1])) castOk = false;
+				int mid = f.CastFrom(k) + int(f.CastSlot() / 2);
+				if (f.CastIndex(mid) != k || f.CardIndex(mid) >= 0) castOk = false;      // alone: no card, no other member
+			}
+			int c6 = f.CardCount() - 2, cEnd = f.CardCount() - 1;
+			int c6End = f.PicAt(f.CardFrom(c6) + f.CardLen(c6));
+			bool placed = castOk && f.CardHead(c6) == "Idea and development" && f.CastAt() >= c6End && f.CastAt() + f.Tm(AjarFinale.CAST) <= f.cardShownAt[cEnd]
+				&& f.CastIndex(f.CastAt() - 1) < 0 && f.CastIndex(f.cardShownAt[cEnd]) < 0;
+			Check("finaleCastCallInOrder", placed, String.Format("shown at%s; card 6 ends %d, the cast %d..%d, THE END's card at %d", cast, c6End, f.CastAt(), f.CastAt() + f.Tm(AjarFinale.CAST), f.cardShownAt[cEnd]));
+			Check("finaleTitleCellKeeps13s", AjarFinale.TitleCellTics() >= 455 && AjarFinale.TitleCellTics() <= 470 && f.PicMap(n - 1) == "",
+				String.Format("%d tics at full time", AjarFinale.TitleCellTics()));
 		}
 		Done("finale");
 	}

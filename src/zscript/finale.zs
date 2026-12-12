@@ -13,6 +13,14 @@
 //    into the next, PIC apart; under each its level's name as src/mapinfo.txt names the map; the last, the title's
 //    cell, holds to the end of the music with the game's title (the menu's logo, AJLOGO) over it, then fades to black;
 //  - the cards (CARDS, below) over the pictures, one at a time, each over the pictures CARD_FROM .. + CARD_LEN;
+//  - the cast call (CAST, below; Vadim, 2026-12-13: "In final clip should we add our company? (door thief and
+//    others)"), as Doom II's: after picture CAST_AFTER (17, after card 6) and before picture 18 (THE END's card), for
+//    CAST tics, each of the game's own company in turn for an equal share of them: alone, centred, walking on the spot
+//    towards the viewer in its own walk frames (front rotation) at the game's pace, drawn as in play (its scale, its
+//    render style, its eyes and the door on its back), its name under it in the menu's lettering; behind it the night
+//    room's wall (AJXW2) at half brightness and along the bottom the gold runner (AJXR2) its feet stand on. Each fades
+//    in and out as the cards do. The pictures are PIC apart (5 s: 6 s until the cast came), so that the whole is still
+//    the music's length and the title's cell keeps its last 13 s;
 //  - skipping: from the second picture on, USE or fire shows "press again to skip" for SKIP_TICS; a second press
 //    within them ends it;
 //  - at its end (the music's length, MUSIC_TICS, or skipped) Tick says so, and AjarLoop leaves the level (MAP30's next
@@ -65,18 +73,46 @@ class AjarFinale play
 		"" };
 	static const int CARD_FROM[] = { 0, 2, 5, 7, 9, 11, 14, 17 };
 	static const int CARD_LEN[] = { 2, 3, 2, 2, 2, 2, 2, 2 };
+	// The cast call, in order (Doom II's ends with the hero): the name (the cards' lettering), the class it is in play,
+	// its sprite and walk frames (the state it walks in: the thief's WalkLoot, the lodger's Prowl, the player's walk;
+	// each frame 4 tics, as those states have it), its scale (the class's Default), its look: 0 drawn plain, 1 the
+	// shadow (STYLE_TranslucentStencil in StencilColor at CAST_SHADE, as A_SetRenderStyle sets it in PostBeginPlay),
+	// 2 the player's own colours (AjarGhost: the player's translation); its eyes (AjarLodgerEyes at CAST_EYE_Z over its
+	// feet, at CAST_EYE_SCALE: Dress() and AjarLodger.Tick), and a door on its back (AjarThiefPack, AJD1: RED, 0.72,
+	// 6 over its feet, behind it).
+	static const string CAST_NAME[] = { "THE DOOR THIEF", "THE LODGER", "YOUR EARLIER SELF", "OUR HERO" };
+	static const string CAST_CLASS[] = { "AjarThief", "AjarLodger", "AjarGhost", "DoomPlayer" };
+	static const name CAST_SPRITE[] = { 'VILE', 'SKEL', 'PLAY', 'PLAY' };
+	static const string CAST_FRAMES[] = { "ABCDEF", "ABCDEF", "ABCD", "ABCD" };
+	static const double CAST_SCALE[] = { 0.6, 1.0, 1.0, 1.0 };
+	static const int CAST_LOOK[] = { 1, 1, 2, 2 };
+	static const double CAST_SHADE[] = { 0.7, 0.6, 1.0, 1.0 };     // AjarThief.SHADE, AjarLodger.SHADE
+	static const double CAST_EYE_Z[] = { 41, 70, 0, 0 };           // AjarThief.EYE_Z, AjarLodger.EYE_Z; 0: no eyes
+	static const double CAST_EYE_SCALE[] = { 0.7, 1.0, 0, 0 };
+	static const int CAST_PACK[] = { 1, 0, 0, 0 };
 
 	// --- the timing, in tics (full; the tests a tenth) ---------------------------------------------------------------
 	const END_MUSIC = "AJM_ENE2";       // theme 45, Paradox Engine, Twin Guitars (the end titles' since 2026-11-28)
 	const MUSIC_TICS = 4627;            // its length: 76 bars at 138 a minute, 132.2 s (tools/music.py engine_epic_twin)
 	const END_HOLD = 140;               // THE END over the held hall
 	const TO_BLACK = 35;                // then to black
-	const PIC = 210;                    // a picture's time, from its fade-in to the next one's
+	const PIC = 175;                    // a picture's time, from its fade-in to the next one's (210 until the cast call, 2026-12-13)
 	const FADE = 35;                    // a fade (in, and out into the next)
 	const LAST_FADE = 70;               // the last picture to black at the end of the music
 	const CARD_FADE = 35;
 	const SKIP_TICS = 70;               // "press again to skip" shown this long
 	const PUSH = 1.06;                  // the push-in: a picture's scale at its end
+	const CAST_AFTER = 17;              // the cast call comes after this many pictures (after card 6's two and one more)
+	const CAST = 665;                   // its length: the 19 s the pictures gave up (20 x 1 s, less the title cell's own)
+	const CAST_FRAME = 4;               // a walk frame's tics (the states' "AABBCCDDEEFF 2", the player's 4)
+	// where it stands, on a screen 200 high (Doom's 320 by 200, a pixel 1.2 times as tall as wide): its feet in the
+	// runner's middle, the runner, the name under it. The figures are drawn CAST_UNITS world units to the screen's
+	// height, all at one scale (the marine 56 high: about 2/5 of it); the wall behind at Doom's 200.
+	const CAST_UNITS = 140;
+	const CAST_FEET = 158;
+	const CAST_BAND_TOP = 148;
+	const CAST_BAND_BOTTOM = 168;
+	const CAST_NAME_Y = 352;            // the name's top, on the cards' screen (640 by 400)
 
 	string music;                       // what Start asked for (the tests: the runs have no sound)
 	int t;                              // tics since Start
@@ -84,8 +120,12 @@ class AjarFinale play
 	bool over, skipped;
 	int skipAsk;                        // the tic "press again to skip" was shown (-1: not shown)
 	int lastButtons;
-	// the order the tests read: every picture's first tic and every card's
-	Array<int> picShownAt, cardShownAt;
+	// the order the tests read: every picture's first tic and every card's, every member of the cast's
+	Array<int> picShownAt, cardShownAt, castShownAt;
+	// the cast's sprites (Actor.GetSpriteIndex is play's: found at Start), and a state to ask for their frames' pictures
+	Array<int> castSpr;
+	int eyesSpr, packSpr;
+	state castState;
 
 	static AjarFinale Start(bool brief = false)
 	{
@@ -105,6 +145,14 @@ class AjarFinale play
 	{
 		for (int i = 0; i < PICS.Size(); i++) picShownAt.Push(-1);
 		for (int i = 0; i < CARD_HEAD.Size(); i++) cardShownAt.Push(-1);
+		for (int i = 0; i < CAST_NAME.Size(); i++)
+		{
+			castShownAt.Push(-1);
+			castSpr.Push(Actor.GetSpriteIndex(CAST_SPRITE[i]));
+		}
+		eyesSpr = Actor.GetSpriteIndex('AJLE');
+		packSpr = Actor.GetSpriteIndex('AJD1');
+		castState = GetDefaultByType("LoopFigure").SpawnState;      // (any state: the sprite and frame are given)
 	}
 	clearscope int PicCount() { return PICS.Size(); }
 	clearscope string PicName(int i) { return PICS[i]; }
@@ -114,17 +162,36 @@ class AjarFinale play
 	clearscope string CardHead(int i) { return CARD_HEAD[i]; }
 	clearscope int CardFrom(int i) { return CARD_FROM[i]; }
 	clearscope int CardLen(int i) { return CARD_LEN[i]; }
+	clearscope int CastCount() { return CAST_NAME.Size(); }
+	clearscope string CastName(int i) { return CAST_NAME[i]; }
+	clearscope string CastClass(int i) { return CAST_CLASS[i]; }
 
 	// a time, full or a tenth
 	clearscope int Tm(int full) { return brief ? max(2, full / 10) : full; }
 	clearscope int PicsAt() { return Tm(END_HOLD) + Tm(TO_BLACK); }
-	clearscope int PicAt(int i) { return PicsAt() + i * Tm(PIC); }
+	clearscope int PicAt(int i) { return PicsAt() + i * Tm(PIC) + (i >= CAST_AFTER ? Tm(CAST) : 0); }
 	clearscope int Length() { return Tm(MUSIC_TICS); }
 	clearscope int PicIndex(int tt)
 	{
 		if (tt < PicsAt()) return -1;
-		return min((tt - PicsAt()) / Tm(PIC), PICS.Size() - 1);
+		int i = 0;
+		while (i + 1 < PICS.Size() && tt >= PicAt(i + 1)) i++;
+		return i;
 	}
+	// the cast call: from the end of picture CAST_AFTER (its first tic, CastAt) to the next picture's first, each member
+	// an equal share of it
+	clearscope int CastAt() { return PicsAt() + CAST_AFTER * Tm(PIC); }
+	clearscope double CastSlot() { return double(Tm(CAST)) / CAST_NAME.Size(); }
+	clearscope int CastFrom(int k) { int n = CAST_NAME.Size(); return CastAt() + (k * Tm(CAST) + n - 1) / n; }
+	clearscope int CastIndex(int tt)
+	{
+		if (tt < CastAt() || tt >= CastAt() + Tm(CAST)) return -1;
+		int k = 0;
+		while (k + 1 < CAST_NAME.Size() && tt >= CastFrom(k + 1)) k++;
+		return k;
+	}
+	// (the tests) the title's cell at full time: from its first tic to the end of the music
+	static int TitleCellTics() { return MUSIC_TICS - (END_HOLD + TO_BLACK + 19 * PIC + CAST); }
 	clearscope int CardIndex(int tt)
 	{
 		for (int i = 0; i < CARD_HEAD.Size(); i++)
@@ -164,6 +231,8 @@ class AjarFinale play
 		if (i >= 0 && picShownAt[i] < 0) picShownAt[i] = t;
 		int c = CardIndex(t);
 		if (c >= 0 && cardShownAt[c] < 0) cardShownAt[c] = t;
+		int k = CastIndex(t);
+		if (k >= 0 && castShownAt[k] < 0) castShownAt[k] = t;
 		if (++t >= Length()) over = true;
 		return over;
 	}
@@ -196,6 +265,111 @@ class AjarFinale play
 		return into.Size();
 	}
 
+	// --- the cast call ------------------------------------------------------------------------------------------------
+	// the night room's wall at half brightness over the whole screen, tiled as a wall is (a texel a world unit: 1 wide
+	// for 1.2 high, on a screen 200 high), and the gold runner along the bottom, its feet's band
+	ui static void CastBackdrop(double a)
+	{
+		if (a <= 0) return;
+		double w = Screen.GetWidth(), h = Screen.GetHeight();
+		double py = h / 200., px = h / 240.;
+		TextureID wall = TexMan.CheckForTexture("AJXW2", TexMan.Type_Any);
+		if (wall.IsValid())
+		{
+			Vector2 ws = TexMan.GetScaledSize(wall);
+			double tw = ws.x * px, th = ws.y * py;
+			double top = CAST_BAND_TOP * py - th;        // the wall's foot (its skirting) on the runner
+			while (top > 0) top -= th;
+			for (double y = top; y < h; y += th)
+				for (double x = w / 2 - ceil(w / 2 / tw) * tw; x < w; x += tw)
+					Screen.DrawTexture(wall, false, x, y, DTA_DestWidthF, tw, DTA_DestHeightF, th, DTA_Alpha, a, DTA_Color, Color(255, 128, 128, 128),
+						DTA_TopOffset, 0, DTA_LeftOffset, 0);
+		}
+		TextureID rug = TexMan.CheckForTexture("AJXR2", TexMan.Type_Any);
+		if (rug.IsValid())
+		{
+			double y1 = CAST_BAND_TOP * py, y2 = CAST_BAND_BOTTOM * py, s = y2 - y1;
+			for (double x = w / 2 - ceil(w / 2 / s) * s; x < w; x += s)
+				Screen.DrawTexture(rug, false, x, y1, DTA_DestWidthF, s, DTA_DestHeightF, s, DTA_Alpha, a, DTA_TopOffset, 0, DTA_LeftOffset, 0);
+			Screen.Dim(0, 0.85 * a, 0, int(y2), int(w), int(h - y2));      // below the runner: the floor's dark
+		}
+	}
+
+	// a candle's light on the wall behind it (the night room's candelabra): warm, soft, brightest behind its middle, so
+	// that a shadow (the thief, the lodger: near-black) stands out against it as it does against a lit wall in play.
+	// Drawn as small cells (Screen.Dim), each the light at its middle.
+	ui static void CastLight(double cx, double cy, double a)
+	{
+		if (a <= 0) return;
+		double w = Screen.GetWidth(), h = Screen.GetHeight();
+		double rx = h * 0.42, ry = h * 0.40;
+		double bottom = CAST_BAND_TOP * h / 200.;
+		int n = 48;
+		double cw = 2 * rx / n, ch = 2 * ry / n;
+		for (int j = 0; j < n; j++)
+		{
+			double y = cy - ry + j * ch;
+			if (y >= bottom) break;
+			double hh = min(ch, bottom - y);
+			for (int i = 0; i < n; i++)
+			{
+				double x = cx - rx + i * cw;
+				double dx = (x + cw / 2 - cx) / rx, dy = (y + ch / 2 - cy) / ry;
+				double d = dx * dx + dy * dy;
+				if (d >= 1) continue;
+				double k = (1 - d) * (1 - d);
+				Screen.Dim(Color(255, 196, 150, 92), 0.42 * k * a, int(x), int(y), int(x + cw) - int(x), int(y + hh) - int(y));
+			}
+		}
+	}
+
+	// a sprite frame (front rotation) standing with its feet at (x, feet), scale sc of its own, on the 200-high screen
+	ui void CastSprite(int spr, int frame, double sc, double x, double feet, double a, int look, double shade, int trans = 0)
+	{
+		if (a <= 0 || spr < 0 || !castState) return;
+		TextureID tex;
+		bool flip;
+		Vector2 ts;
+		[tex, flip, ts] = castState.GetSpriteTexture(0, 0, (1, 1), spr, frame);
+		if (!tex.IsValid()) return;
+		double py = Screen.GetHeight() / double(CAST_UNITS), px = py / 1.2;
+		feet *= Screen.GetHeight() / 200. / py;         // (feet: on the 200-high screen)
+		Vector2 sz = TexMan.GetScaledSize(tex);
+		double dw = sz.x * ts.x * sc * px, dh = sz.y * ts.y * sc * py;
+		if (look == 1)
+			Screen.DrawTexture(tex, false, x, feet * py, DTA_DestWidthF, dw, DTA_DestHeightF, dh, DTA_FlipX, flip,
+				DTA_FillColor, Color(255, 0x0A, 0x09, 0x0E), DTA_Alpha, shade * a, DTA_LegacyRenderStyle, STYLE_TranslucentStencil);
+		else
+			Screen.DrawTexture(tex, false, x, feet * py, DTA_DestWidthF, dw, DTA_DestHeightF, dh, DTA_FlipX, flip, DTA_Alpha, a,
+				DTA_TranslationIndex, trans);
+	}
+
+	ui void CastMember(double tt)
+	{
+		int k = CastIndex(int(tt));
+		if (k < 0) return;
+		double from = CastFrom(k) + (k == 0 ? Tm(FADE) : 0);
+		double to = k == CAST_NAME.Size() - 1 ? CastAt() + Tm(CAST) : CastFrom(k + 1);
+		double a = Ramp((tt - from) / Tm(CARD_FADE)) * (1 - Ramp((tt - (to - Tm(CARD_FADE))) / Tm(CARD_FADE)));
+		if (a <= 0) return;
+		double w = Screen.GetWidth(), h = Screen.GetHeight();
+		string frames = CAST_FRAMES[k];
+		int frame = frames.ByteAt((int(tt) / CAST_FRAME) % frames.Length()) - 65;
+		double sc = CAST_SCALE[k];
+		int trans = 0;
+		if (CAST_LOOK[k] == 2 && players[consoleplayer].mo) trans = players[consoleplayer].mo.Translation;
+		// the door on its back, behind it (7 back, 6 up: Dress())
+		double up = 200. / CAST_UNITS;         // a world unit on the 200-high screen
+		CastLight(w / 2, (CAST_FEET - 46 * up) * h / 200., a);
+		if (CAST_PACK[k]) CastSprite(packSpr, 0, 0.72, w / 2, CAST_FEET - 6 * up, a, 0, 1);
+		CastSprite(castSpr[k], frame, sc, w / 2, CAST_FEET, a, CAST_LOOK[k], CAST_SHADE[k], trans);
+		// its eyes at its head (bright)
+		if (CAST_EYE_Z[k] > 0) CastSprite(eyesSpr, 0, CAST_EYE_SCALE[k], w / 2, CAST_FEET - CAST_EYE_Z[k] * up, a, 0, 1);
+		Font big = Font.GetFont("AjarCell");
+		if (!big) big = BigFont;
+		Line(big, Font.FindFontColor("AjarCellIvory"), CAST_NAME[k], 320, CAST_NAME_Y, a, 640, 400);
+	}
+
 	ui void Draw(RenderEvent e, string caption)
 	{
 		double tt = t + e.FracTic;
@@ -213,9 +387,12 @@ class AjarFinale play
 			return;
 		}
 		Screen.Dim(0, 1.0, 0, 0, int(w), int(h));
-		// the pictures: the one before still under the one fading in
+		// the pictures: the one before still under the one fading in; the cast call's backdrop is one of them, between
+		// picture CAST_AFTER - 1 and CAST_AFTER
 		int n = PICS.Size();
 		int i = PicIndex(int(tt));
+		int ca0 = CastAt(), ca1 = CastAt() + Tm(CAST);
+		bool inCast = tt >= ca0 && tt < ca1;
 		for (int k = max(0, i - 1); k <= i; k++)
 		{
 			double from = PicAt(k);
@@ -223,7 +400,14 @@ class AjarFinale play
 			double a = Ramp((tt - from) / Tm(FADE));
 			if (k == n - 1) a *= 1 - Ramp((tt - (Length() - Tm(LAST_FADE))) / Tm(LAST_FADE));
 			double s = 1 + (PUSH - 1) * Ramp((tt - from) / life);
+			if (k == CAST_AFTER && tt < from + Tm(FADE)) CastBackdrop(1.0);      // the cast's backdrop under the picture after it
+			if (k == CAST_AFTER - 1 && inCast && tt >= ca0 + Tm(FADE)) continue;  // (covered by the backdrop)
 			Picture(PICS[k], a, s);
+		}
+		if (inCast)
+		{
+			CastBackdrop(Ramp((tt - ca0) / Tm(FADE)));
+			CastMember(tt);
 		}
 		// under it its level's name, low on the screen, quiet
 		double pa = Ramp((tt - PicAt(i)) / Tm(FADE)) * (1 - Ramp((tt - PicAt(i) - Tm(PIC) + Tm(FADE)) / Tm(FADE)));
