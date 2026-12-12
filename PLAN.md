@@ -60349,7 +60349,12 @@ entry (MAP29, MAP01, LOOP, ROUND among them) identical. After main's houses roun
 (`map30-square`): 2,161 sectors, 6,960 lines, 11,236 sides, 246 things, MAP30.wad 1,755,234 bytes (main's 887,
 2,851, 4,325, 207 and 660,987); the proof as before; MODE 1 29, 2 twice 30 and 66, 3 24, 5 64, 10 45, views 4, 6
 and 11 taken; mapcheck the known pit only, thingcheck 0; the square's sky rule passes with my ground as it is (it
-looks at the square alone).
+looks at the square alone). After main's old hall AFTER (`map30-oldhall`) and the dimmer glow in c: 2,213 sectors,
+7,206 lines, 11,692 sides, 238 things, MAP30.wad 1,815,166 bytes (main's 939, 3,097, 4,781, 199 and 720,007); the
+proof "solvable in 6 door actions, 1004 states, 0 stuck"; MODE 1 29, 2 twice 30 and 66, 3 24, 5 64, 10 45, views 6
+and 11 taken; mapcheck the known pit only, thingcheck 0; bandcheck 162 steps and 48 lintels against main's 106 and
+44, every new one MAP29's own; pkgdiff against main as above (5 differ, 4 new, 6,272 identical, LOOP, MAP29, MAP01,
+ROUND, FLOOD among them).
 
 **Size.** 1,698 sectors, 5,783 lines, 9,173 sides, 4,085 vertices, 240 things (the first version 424, 1,674,
 2,262, 1,254, 201); TEXTMAP 1.45 MB, MAP30.wad 1,447,269 bytes (356,492). The generator takes 6 s (2 s); the whole
