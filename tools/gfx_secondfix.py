@@ -1107,7 +1107,9 @@ def rack_front():
 ORDER_HEAD = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "THREE LINES, BEFORE THE 14TH"]
 ORDER_COLS = ("DOOR", "CUT AT PATTERN", "HANG IN BAY")
 ORDER_ROWS = [("PLAIN", "FITTING SHOP", "GALLERY"), ("BLUE", "GALLERY", "HALL"), ("RED", "HALL", "LOBBY")]
-ORDER_FOOT = ["DOORS GO IN BY THE ROOF LANTERN. DOWN ONLY.", "VAULT TIME LOCK OPENS 11.45 A.M."]
+ORDER_FOOT = ["DOORS GO IN BY THE ROOF LANTERN. DOWN ONLY.", "VAULT TIME LOCK OPENS 11.45 A.M.",
+              "SPARES IV AND V: AT THE SITE."]     # (MAP29's third version: BLANK IV and V on the site's trestle)
+gfx.DIGITS.setdefault(":", ("00000", "00100", "00000", "00100", "00000"))     # (the spares' line)
 SWATCH = {"PLAIN": (158, 116, 70), "BLUE": (60, 100, 200), "RED": (190, 54, 44)}     # (plain: a chip of bare wood,
                                                                                        # as the plain pattern's tag)
 SHEET_SCALE = 1 / 3                     # (map29.zs Map29Sheet): 288 by 156 drawn, 96 by 52 on the wall

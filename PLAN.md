@@ -381,17 +381,18 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
-- **The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document, with a picture of MAP29's
-  square THEN by day, the houses round it and the open gate onto the High Street): "Also as we have city THEN,
-  logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."** Not
-  built yet: **asked, and answered the same day: "For map22 - 1 is ok"** (task `map22-gate`, in work). What stood in the way: MAP29's houses round the square (512 high) can be had only
-  with the lane behind bus 10 fenced off (GZDoom draws the bus's sky over anything tall seen across the bus:
-  "THE SKY OVER THE SQUARE" in tools/map_secondfix.py, sky_rule), and in MAP22 that lane is the walk to the depot's
-  bus gate. Put to him as three ways: (1) the gate and the street only: a shut gate at MAP29's place in the square's
-  south side under a lintel, the High Street seen through its bars, the square's walls low as now (Claude's pick);
-  (2) the houses round the square as MAP29 has them, the lane fenced off and the depot given another way in; (3)
-  MAP22 left as it is. With whichever is built: MAP22's bus plates and timetable to follow MAP28's (owed above, with
-  MAP28's dressing).
+- ~~**The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document): "Also as we have city
+  THEN, logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."**~~
+  **Built 2026-12-11/12** (task `map22-gate`), the way he chose of three ("For map22 - 1 is ok"): a shut iron gate
+  at MAP29's place in the square's south side under a stone lintel, MAP29's forecourt and the High Street by day
+  seen through its bars (seen, not entered), NOW the gateway walled up; the bus's plates beside its doors and the
+  shelter's sheet as MAP28's. See "MAP22: the town THEN behind the square's gate". **Left, his to judge**: the
+  houses show only through the gateway, not over the square's low walls (MAP29's houses round the square need the
+  lane behind the bus fenced, "THE SKY OVER THE SQUARE"); door 4 keeps its blank white plate over the door and has
+  none beside it (its plate "stays blank THEN"); the sheet is MAP28's with its N4 night row; from the square's far
+  side the gate is small behind the planters; NOW the walled gateway reads only by its recess and lintel. **Not
+  asked, not built**: the same gate at MAP10's and MAP28's squares THEN and its walled relic in MAP29's NOW square.
+  Not played by him.
 
 ### MAP23 "Sleeping Dogs"
 
@@ -907,9 +908,9 @@ builds it:
     (desk with a lamp and a ledger, chair, cabinet, radiator, key board, coat, two papers); the station lit by its
     lamps where fight 3 is; LINE 2's mouth a mahogany doorway with an enamel 2; every bus door's plate at eye height
     on the panel beside it; the timetable as MAP22's sheet. **Left**: the coat is a box with a coat painted on it;
-    the papers' words are too small to read; through LINE 2's doorway the bus side's white recess shows; **the same
-    bus in MAP22 still has its plates over the doors**: left as it was (its wad byte for byte main's), to follow
-    MAP28's. ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
+    the papers' words are too small to read; through LINE 2's doorway the bus side's white recess shows; ~~**the same
+    bus in MAP22 still has its plates over the doors**~~ (built 2026-12-12, task `map22-gate`: the plates beside
+    doors 1, 2, 3, 5, 6, 7, 8 THEN, door 4's blank left over its door, the sheet `AJ28DT2`). ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
     2026-12-11** (task `map29-play4`): each door's plate beside it at the eye (`AJ28BP1..8`), the heads plain
     (`AJ28BTP`), the shelter's sheet MAP28's (`AJ28DT2`).
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
@@ -1009,7 +1010,21 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
     thirty more in three beats (at the taking; as he comes out; about twelve seconds later), supplies paid for them.
     **Not played by him**; his to judge whether it is big enough, or too much.
   - ~~**D (asked with them): MAP28's plates and sheet on MAP29's square**~~ **Built 2026-12-11** (`map29-play4`),
-    see MAP28's Owed above. MAP22's bus still owes it.
+    see MAP28's Owed above. MAP22's bus has them too since 2026-12-12 (task `map22-gate`).
+- ~~**B: the High Street bigger** (Vadim, 2026-12-11, his fourth play's document: "Also map itself can be bigger")~~
+  **Built 2026-12-11** (task `map29-bigger`, stages 1 and 2: "MAP29: the third version, stage 1" and "stage 2", at
+  the end): the street's south half to the railway viaduct, the picture house, the covered market, the arcade and the
+  back lane; the screen showing NOW's square (row 30), the projection box's one-way ports (row 40), the cold store,
+  a company in each new place by day, the first-aid post and the fire point. **Not played by him.**
+- ~~**B: the Stray door opens somewhere once and elsewhere the next time**~~ (the outline's, owed since the second
+  version) **Built 2026-12-11** (`map29-bigger`, stage 2): BLANK V beside BLANK IV on the site's trestle; two stray
+  places, the call office and the cold store, and the pool never gives the same one twice. **Not played by him.**
+- **B: a look board for the four new places** (the street's south half and the viaduct, the picture house, the
+  market, the arcade and the lane): their look is Claude's (MAP31's Palace forty years before; the town's), seen by
+  nobody but the tests' pictures.
+- **C: the third version's fights are not balanced by play**: the day's companies (the audience of eleven, the
+  market's ten with its two knights, the lane's four, the viaduct's two cacodemons) and their supplies are Claude's
+  first numbers; with them the level's ammunition on skill 3 is x1.68 its monsters' health (the game's least, 1.6).
 - Whatever his first play finds.
 
 ### MAP30 (no name yet; Claude's candidate "As You Were")
@@ -41872,7 +41887,7 @@ secret or sight. Where only a lab has it, that is said.
 | 6 | Wardens | "cannot pass through doors at all; block frames with their bodies" (L579) | PARTLY | MAP23: the big specimens are wider than a frame, so their bones are only made where they live (L21712-21714, L22030-22031); the cyberdemon is penned in its own run, not led through a door (L22638-22647) | A monster that blocks a frame with its body; note MAP26 made doors 128 wide so the cyberdemon does pass (L31033-31034) |
 | 7 | Squatters | "live on a door's far side and come out when it is hung" (L580) | USED | MAP26: tenants behind the hub's far sides, the cyberdemon in K behind YELLOW, which walks out of a plain gate (L30909, L33354-33355), needed (YELLOW is on the way, L30916). Earlier form: MAP12's car arrives with demons that come out of whatever door opens onto it (L3588-3590) | - |
 | 8 | The bottle | "Lead followers into a loop, step out sideways, take the door: they are shut in a pocket" (L3319-3320) | USED | MAP23: the guards led through the clocked door, sideways through a turnstile, penned THEN and the door taken down (L22626-22637), needed in some form on every wing (L22670-22671) | - |
-| 9 | The roundabout (and the reader "direction") | "with doors for the way back the player closes a circuit that runs one way only" (L3329-3330); reader "Direction: a circuit one way round" (L4061) | PARTLY | MAP23 third version: the keeper's round, a circuit one way by two turnstiles, optional (fetches the pens' prizes) (L36087-36098, built L36172-36176); MAP19's courts entered by a door's far side or a squeeze and left by a one-way turnstile (L11363-11367) | A circuit whose one-way leg is fixed and whose way back the player builds with doors, read by something (no reader of "direction" exists) |
+| 9 | The roundabout (and the reader "direction") | "with doors for the way back the player closes a circuit that runs one way only" (L3329-3330); reader "Direction: a circuit one way round" (L4061) | PARTLY | MAP23 third version: the keeper's round, a circuit one way by two turnstiles, optional (fetches the pens' prizes) (L36087-36098, built L36172-36176); MAP19's courts entered by a door's far side or a squeeze and left by a one-way turnstile (L11363-11367); MAP29's back lane, as ground only: two rounds (street, dock, lane, arcade; street, arcade, lane, picture house), walked either way ("MAP29: the third version, stage 1" and "stage 2", at the end) | A circuit whose one-way leg is fixed and whose way back the player builds with doors, read by something (no reader of "direction" exists) |
 | 10 | Train of rooms | "Modules with a far side at one end and a frame at the other: the order of hanging is the order of the rooms" (L3327-3328) | USED | MAP17: each station has its own colour's far side at the inlet and an empty frame at the outlet; the doors hung write the order of rooms, read by the crate; needed (L4428-4432, L4520-4530; built L9232) | The player walking the train as a corridor (in MAP17 the crate rides it; the player walks it in part, L4530) |
 | 11 | Sight lines for monsters (incl. "two cells set on each other") | "The same for monsters: let two groups see each other and they fight" (L3317-3318) | USED | MAP13 step 3: GREEN and BLUE hung so the barons and mancubi fight through the doors, optional (L3618-3623, built L3685-3686); MAP26: YELLOW hung facing the horde, the cyberdemon and knights fight, optional (L30916-30920; rule built L31038-31047; second version L33363-33367); MAP23 third version: mancubus and hell knight set on each other, optional, BFG prize (L36047-36079, built L36159-36222) | Making it needed (L40721-40722 says it cannot be) |
 | 12 | The arrangement is the map | "Three frames ... reached only through the doors hanging in them ... moving a door changes what you can reach next" (L2573-2579) | USED | MAP19: courts entered only through what hangs in their frames (L11353-11362), needed; MAP24: hanging doors BEFORE lays out THEN and NOW (L23270-23271); MAP27: the house laid out on the eve (L37976-37981) | - |
@@ -41893,7 +41908,7 @@ secret or sight. Where only a lab has it, that is said.
 | 27 | Timetable | "Frames behind shutters that open by the clock: a link exists for part of the time, and a route is a set of connections to make" (L3341-3342) | PARTLY | MAP34 room 3 "the timetable": bridges stand and fall by an earlier self's lever throws, go 2 crosses each in its window, needed (L29418-29429, built L29475-29488); MAP33's gantry opens at 7:00 (L28498-28507); MAP32's "timetable" is only a forecast display of earlier selves (L6833-6848); MAP28's last part, second version (2026-12-09, "The last bus" by the clock): a route of door links made in time, two lines of the bus (frames behind blinds on the stop's clock) that run together for half an hour (4.00-4.30), both needed (puzzle28.py part `last`) | Built in MAP28's last part (2026-12-09); before it: frames behind clock-driven shutters, a route of door links made in time |
 | 28 | Skip forward | "Step out N seconds later; the world ran without you (monsters fought each other, a timed door opened)" (L769-771) | PARTLY | "Winding on": MAP31/MAP32 plates send a watched fight half a minute on, optional (L5632-5652); MAP33's wind plate winds the clock on to the gantry's opening time (L28508-28517). Long-time form: every THEN-to-NOW step of 21-27 | A step forward in which live monsters fight without the player (winding replays records) |
 | 29 | Two places at once | "The past you holds the pressure plate while you walk through the gate" (L743-744) | USED | MAP32 rebuilt (sprung frames held by earlier selves, needed; L5805-5816, L6145-6158); MAP33; MAP34; by paper in MAP19 | - |
-| 30 | The future as a warning | "An untouched door shows an aftermath scene ... You read it, then fight to make it not happen" (L761-764) | PARTLY | Weaker forms: MAP23's first sight is the big one's bones NOW, alive THEN (L22655-22656); MAP24's rusted GREEN seen before it is ever taken (L23275-23276, L23917); MAP32's cases show each room solved, "later" (L6062-6071, L6150-6151) | An aftermath the player acts to prevent |
+| 30 | The future as a warning | "An untouched door shows an aftermath scene ... You read it, then fight to make it not happen" (L761-764) | USED | MAP29's picture house (third version, stage 2): its screen shows NOW's square through a camera, the turn's first wave standing before door 4, all night before the turn; the film named TOMORROW on the foyer's board and its bill ("MAP29: the third version, stage 2", at the end). Weaker forms: MAP23's first sight is the big one's bones NOW, alive THEN (L22655-22656); MAP24's rusted GREEN seen before it is ever taken (L23275-23276, L23917); MAP32's cases show each room solved, "later" (L6062-6071, L6150-6151) | What the player does with it is to know where they come from and get ready; he cannot stop the turn. An aftermath prevented outright is still not built |
 | 31 | The future as a contract; "On Loan" | "You may take something from the aftermath ... Then you owe it" (L765-768); "what is taken from now is owed to then" (L17156, L19205-19209) | USED | MAP34 room 6, the found door: taken NOW, owed, hung THEN in the same frame, needed (L29727-29732, L31155-31158); MAP27's secret way out, the found door, optional (L37996-38001); MAP25's YELLOW: MAP03's old door hung THEN by the player (L27603-27606); MAP34's credit gates, debts paid by later goes (L28714-28717, L28748-28753) | A level-wide loan rule: MAP25's ledger was built and taken out (L29166-29173, L38022-38023) |
 | 32 | Lift car sent up then as a bridge now | "A lift car sent up then stands rusted at that floor now: a bridge over its shaft" (L17138-17139) | USED | MAP24: the hoist left up BEFORE is the landing THEN and NOW, needed (L23904-23905, L23943-23944; "taken" L23274) | Still owed in MAP21 itself (L122) |
 | 33 | A door left hanging then, found hanging now | "Not in the first version: a plain door left hanging then and found hanging now" (L17121-17124) | USED | MAP24 (L23221-23232, needed); MAP25, MAP27 (old doors AFTER, L37970-37973) | - |
@@ -41903,7 +41918,7 @@ secret or sight. Where only a lab has it, that is said.
 | 37 | Shutters and other long causes in the town | "which shutter is opened" (L19005-19006; named as left out L20599) | USED | MAP22: the depot's bus gate THEN, in the puzzle (L30651-30657, L30667); the kiosk's shutter, a secret (L30753) | - |
 | 38 | Lodgers in the new bus after the turn | named only, as left out of MAP22 (L20600-20601); MAP10's bus has lodgers in its empty frames (L2495) | UNUSED | Owed, MAP22 C item (L132-134); MAP22 left lodgers out (L20716-20717) | All of it |
 | 39 | "The pass desk" (11-27 list, under "Time, long") | Only description that fits "Time, long": MAP21's outline, "the pass desk's turnstile is shut for the night where now it lies broken" (L17178-17180) | UNCLEAR | MAP21 v1 keeps "turnstile shut for the night ... as the pocket" yet lists "the pass desk" as not in it (L17487-17489); MAP21's pass office THEN is a sealed booth, a secret (L19420-19428). MAP19's pass desks (plates that put the double back, L10868-10869) were built 2026-11-23 (L11563) and in every court 2026-12-05 (L39355): the 12-06 list takes the name as MAP19's | What the 11-27 list meant: the author's intent is not written down |
-| 40 | One-way sight in a fight | "from your side you see the monsters and can shoot them; they ... do not see you" (L6425-6427) | PARTLY | Lab only for the doorway form (L10120-10132). MAP18's doorways are blind both ways with fences, "no one-way sight in a fight" (L9533-9536, L10611-10616). MAP23's "glass that shows one way" (named as this idea at L12000-12001): the crush's hatch (L22742-22745) and the kennel panes, seen through, nothing passes (L36081-36085, L36170-36171) | Seeing and shooting monsters that cannot see you, in a level |
+| 40 | One-way sight in a fight | "from your side you see the monsters and can shoot them; they ... do not see you" (L6425-6427) | USED | MAP29's projection box (third version, stage 2): three ports, one-sided doorways (blind): from the box the auditorium is seen and shot, from the seats each port is a lit pane of the projector's glare and no monster sees in (tested, mode 46); by day the picture house's audience (eleven, watching the screen) is fought from it. Lab only for the doorway form (L10120-10132). MAP18's doorways are blind both ways with fences, "no one-way sight in a fight" (L9533-9536, L10611-10616). MAP23's "glass that shows one way" (named as this idea at L12000-12001): the crush's hatch (L22742-22745) and the kennel panes, seen through, nothing passes (L36081-36085, L36170-36171) | Tuned by play: not yet |
 | 41 | A carried door hung at a one-sided doorway | "a carried door hung in such a frame is a further twist" (L6423-6424) | UNUSED | The lab never tried a carried door near such a doorway (L10203-10204); no level | All of it |
 | 42 | Shapes that cannot be: a corridor longer one way than the other (and bigger inside, the turn-round) | "a corridor longer going back than coming, a room bigger inside than its walls allow" (L6428-6429) | USED | MAP18 site 1: the way east 1316, back west 260 (L10573-10582, L10650), on BLUE's way; site 2 the hut bigger inside (L10584-10599); site 3 the turn-round (L10600-10610). MAP19: the covered way, longer going than coming, on the way between stages (L11439-11442, tested L11556-11557); the boat store bigger inside, a secret (L11420-11424) | - |
 | 43 | Set-up-and-swap one step deeper (Vadim) | "you must first hang another door in place, then carry a second one there and swap ... a third door ... you have to remember" (L1382-1387) | USED | MAP06's catch, explicitly this idea, needed (L1420-1429); MAP19 (GREEN swapped out of 112, L11358-11361); MAP24 (GREEN and C10 swaps, L23921-23930) | - |
@@ -58761,6 +58776,456 @@ played by him. Nothing of the level itself exists.
   fronts, where the open ground BEFORE is; then `solve.py` on it, as ROUND's.
 - From the labs: the bus's doorways and monsters at the earlier times (`LinkedAt`), the home frame's words at
   THEN and BEFORE, where the watched figure goes, the capsule door's look.
+
+## MAP22: the town THEN behind the square's gate (built 2026-12-11)
+
+Vadim, 2026-12-11: "Also as we have city THEN, logical to have it in map22, right? Just gate can be closed, so we
+won't make map22 essentially bigger." Three ways were put to him: 1, the gate and the street only, the square's walls
+staying low and no houses round MAP22's square; 2, houses round the square as MAP29 has them (its sky raised to 512);
+3, the street walked into. His choice: "For map22 - 1 is ok". Built by a worker on Opus in task `map22-gate`
+(`tools/map_dayreturn.py`, "THE GATE AND THE HIGH STREET"; `tools/gfx_dayreturn.py`, `gateway`).
+
+### What is built, and where (MAP22's coordinates, NOW; THEN at + (0, 12288))
+
+MAP29's square is this square at + (2176, 704): its fence at y 64 is the square's south side here (y -640), its gate
+x 2224..2352 is x 48..176 here, and its street runs south from it.
+
+- **The gateway, at both times.** Two stone piers in the square's south side, x 32..48 and 176..192 (16 wide, outside
+  the gate's 128); a passage 16 deep, x 48..176, y -656..-640, floor 0, its soffit at 128 (`AJTRIMF`, as its floor),
+  8 darker than the square (24 read as a black hole NOW from across the square); over it the lintel, 128..144, to the
+  wall's top. The piers' faces and returns and the lintel in new stone pictures: **AJ22GP** THEN (ashlar in MAP29's
+  safe-deposit stone, four courses of 32 from the ground, joints broken by half, the lintel's course on top in one
+  length, its arris lit, a shadow under it) and **AJ22GPN** NOW (the same weathered as NOW's square: rain streaks, the
+  foot dark and mossed, worn arrises, a crack through two courses). Both 64 x 144, looked at at 4x.
+- **THEN the gate**, at the passage's far end (y -656): MAP29's iron bars `AJ8XG` (MAP29's `GATE_BARS`), a blocking
+  middle texture on both sides, scaled 1.15 high so that its top rail sits just under the soffit and the spikes go up
+  into the lintel. Shut for good: no special, no tag, no words (MAP29's gate has none either); USE does nothing.
+- **THEN behind it**, seen and never entered, by day (light 224, sky at 512; every sector of it takes the day sky by
+  the level's own rule, `SKY_TAG` 2200, as every THEN sky sector does): the forecourt x -128..224, y -960..-656
+  (slabs `AJJ1PV`), MAP29's gate's bench facing the gate (seat 64..160, -872..-848 at 16; back at 44; ends at 28; MAP29's
+  `SEAT`), the gate's lamp (28, -856), the street clock on its post by the gate's east end (160, -688); the High
+  Street to y -1856 (pavements at 8 with the kerb `AJ28DKB`, the carriageway x -48..144 in asphalt `AJJ1AS`); the
+  fronts to 512 in MAP29's order: west the first-aid post's front on the forecourt (`AJ29FA`, y -848..-784) in MAP08's
+  houses (`AJ8XS`), then the department store (`AJ8Y3`) with its blinds down (`AJ29W1`, `AJ29W2`) on MAP29's bays
+  (its dock doorway plain front); east MAP09's houses (`AJ9XS`, the night room's hall plain front), then the telephone
+  exchange (`AJ9Y1`, windows `AJ9YB1`), its porch (224..256, -1616..-1488, soffit at 128), its door shut in a reveal
+  (`AJHDOR`) and its sign (`AJ29S2`); the street lamps (-104, -904), (-104, -1124), (-104, -1584), (200, -1344),
+  (200, -1824). The far end: a cross street x -320..416, y -2048..-1856 (asphalt, pavements at 8), its far side
+  across the whole of it MAP08's houses (`AJ8XS`, their ground-floor shops shut), the corners' sides store and
+  exchange, its ends MAP08's and MAP09's houses. No frame, door, pick-up, monster or sound source.
+- **NOW** the same gateway walled up: the piers and the lintel in AJ22GPN, the opening closed at the passage's far end
+  by NOW's fence panel (`AJQF`, pegged to the ground, running on under the lintel); nothing behind it; no words.
+- **The fence's poster piece** `AJQFB` moved from x 64..128 to x -64..0 of the south side, at both times.
+- Nothing else of the square changes: its sky stays at 144 and its walls low. The street's 512 is seen only through
+  the gateway: a ray from the square through it meets the soffit or the lintel before it could meet the square's
+  sky, and over the fence the square's lower sky hides what is behind. No house is cut by the sky from any of the
+  places looked from (below).
+
+### THEN the new bus's route plates and the shelter's timetable, as MAP28's
+
+MAP28's dressing (`tools/map_return_square.py`, "the dressing"), laid THEN only (`route_plates()` in
+`map_dayreturn.py`): each door's plate `AJ28BP<n>` beside the door at the eye, on the piece to the door's right as one
+faces it (the south face's piece east of the door, door 6's the bus's end; the north face's west of it), and over the
+door the plain top `AJ28BTP`. The shelter's timetable is MAP28's sheet `AJ28DT2` (was `AJ22TT`). NOW's old bus is not
+touched.
+
+The words, checked: the plates say what MAP22's own plates say (1 ГОСТИНИЦА, 2 ТЕАТР, 3 and 6 the number alone, 5
+ВОКЗАЛ, 7 ДЕПО, 8 ПЕРЕСАДКА), with each line's first and last bus. **Not door 4**: MAP28's plate there is N4, 23.30 -
+4.30, the night line's; MAP22's door 4 is an ordinary frame whose plate "stays blank THEN" ("No frame on the bus is
+the time door's alone": nothing runs on line 4). So door 4 keeps MAP22's blank plate over the door and has nothing
+beside it. The timetable has line 4 as a dash, as MAP22's, and N4 under a rule as a night line; its N4, 5 and 2 hours
+are red (in MAP28: the lines that run on the stop's clock that night). Laid as asked; the red reads as no more than
+a timetable's marking by day.
+
+### What is not as designed
+
+- **The street clock** is MAP22's own post with its clock (`AjarTownStand`, 20222, args 1: look 1's, going at 11.40 as
+  every clock of MAP22's THEN), not MAP29's `Map29Clock`: that one stands outside MAP29's script but shows 23.50, MAP29's
+  night, and is set to the morning only by MAP29's handler.
+- **The street lamps are lit** (Doom's 2028, as the square's own THEN by day): MAP29's unlit lamp (`Map29LampOut`) has no
+  editor number, and giving it one is a change outside this task.
+- **`AJJ1TT0`**, look 1's picture of MAP22's old timetable, is no longer in the package: the look draws only the
+  pictures the map uses, and THEN's shelter now has `AJ28DT2`. `AJ22TT` itself stays (MAP27's depot uses it).
+- The bus's other doors have no plate over them, door 4 has MAP22's blank one over it: as asked, it is the one door
+  with a white plate over it THEN.
+
+### Checks
+
+- `tools/puzzle22.py`: its printout byte for byte as main's (67 lines); the build's proof lines for MAP22 the same
+  (`MAP22: solvable in 10 door actions, 1212387 states, 0 stuck`, kept proof unchanged).
+- `tools/pkgdiff.py` against main's package: 6159 entries identical; differ only `maps/MAP22.wad` (20 sectors, 7
+  things, the gateway's and the street's lines and sides, the plates; 1207971 against 1227179 bytes) and
+  `zscript/map22.zs`; new `textures/AJ22GP.png`, `textures/AJ22GPN.png`; gone `textures/AJJ1TT0.png` (above). The
+  classic package: 14 of 14 entries identical.
+- `tools/mapcheck.py map_dayreturn`: 26 problems, the same 26 as on main (1653 sectors against 1633, 540 things against
+  533); `thingcheck` and `itemcheck`: 0 problems, as on main.
+- New `MODE=14` (`tools/smoke_MAP22_14.cfg`, 86 shots, each view held 210 tics: view n is the (3n + 2)th shot): 28 views,
+  each named in the log, THEN and the same 14 places NOW: Vadim's view (from before door 4 toward the gate, as his
+  picture of MAP29's square by day), the square's middle, close under the gate looking up, the gate close straight on,
+  a slant from before the first-aid post by the shelter, the west by the museum's door, door 4 of the bus, both pockets
+  past the bus's ends, both lane ends, the bus's south and north faces, the shelter's timetable. Then by real movement:
+  the gate holds a walk at it straight on and at a slant into either end, THEN and NOW, and THEN with RED in the hand
+  (taken from 121 and hung back); USE at it does nothing, empty-handed and with RED (nothing said, the passage
+  unchanged, RED still carried). Then the turn (the clocked door into 124) with the player posed THEN in the forecourt
+  behind the gate, seen, the companies kept: every tic for 45 s no monster came south of the gate's line (the furthest
+  an imp at y -636.0, its middle in the passage against the bars); 15 came within 128 of the gate, 6 at once at the
+  most. `dayReturnDone=1 checks=19 failed=0`.
+- Every MAP22 mode run once on this package and on main's: 1 `checks=106 failed=0` (both), 2 `checks=14 failed=0`
+  (both), 8 `34/0`, 9 `34/0`, 11 `24/0`, 12 `1/0`, 40 `mapTimesDone=1 checks=10 failed=0`; 3, 4, 5, 6, 7 (40 views), 10,
+  13, 17: no failed check, the same check lines as main's. The ambushers in MODE 1: 97 and 97. No script error. MODE
+  40's automap: 4846 lines and 1653 sectors against 4756 and 1633 (the street's, seen through the bars), none across
+  times.
+
+## MAP29: the third version, the High Street bigger (2026-12-11, Claude on Fable; the design; told to Vadim in short, not read by him)
+
+**Vadim**, 2026-12-11 (his fourth play's document): "Also map itself can be bigger. Let's add more locations as we're in
+city, it can easily be more. Maybe more ideas to use too."
+
+**What does not change.** The night's work and its model: three blanks, three patterns, three bays, the three lines
+into the safe deposit, the wait, the turn, VIOLET home (11 door actions). Every new place is part of the one ground
+"street" (walked both ways with a door, no squeeze on its ways), or a secret. The build must print the same line for
+the main way (the states' count may grow with the optional things; "0 stuck" stays).
+
+**New ground** (the town's look THEN as the street has it: its fronts, kerbs, lamps with LAMP_TID, every open-air
+sector OUTDOOR_TAG and the sky at 512; a front that is seen has its building; no sky strips):
+1. **The street's south half.** The south wall at y -2944 goes. The High Street runs on about 900 to the railway
+   viaduct that closes the town: a brick arch across the street, its opening shut by the line's gates, a signal lamp
+   over it. Pavements, lamps, fronts as the north half.
+2. **The picture house**, west side of the south half: MAP31's cinema as a house in this town (its look tables,
+   tools/gfx_cinema.py; the look that fits forty years before MAP31's own, the worker says which and why): a canopy
+   and the name over the pavement, the foyer with the pay box, the auditorium (seats in rows as bodies, the screen),
+   the projection box up a stair with its ports onto the auditorium, a back exit to the back lane.
+3. **The covered market**, east side of the south half, south of the safe deposit: one iron and glass hall, two
+   aisles of stalls (bodies, under tarpaulins at night), gates to the street standing open, a clock.
+4. **The arcade and the back lane**, west side between the store and the building site: a glazed arcade from the
+   street west (shop fronts either side, blinds down), into a back lane that runs north to a gate in the dock's south
+   wall and south behind the site's hoarding to the picture house's back exit. Two rounds: street, dock, lane, arcade;
+   street, arcade, lane, picture house, street.
+
+**Ideas** (the table "The ideas of the plan, checked against the built levels"; whoever builds one moves its row):
+- **The future as a warning** (row 30, PARTLY): the picture house's projector runs through the night with nobody in
+  the box, and the screen shows NOW's square as it stands that minute: the old bus, and before its door 4 the company
+  that waits for the turn (a camera's picture, as pass.zs and time.zs make theirs). A notice in the foyer names the
+  film: TOMORROW. After the turn the screen shows the square emptied. What he can do about it is the level's own:
+  he knows before the wait where they come from and what they are.
+- **One-way sight in a fight** (row 40, PARTLY): the projection box's ports by day. Who stands in the box sees and
+  shoots the auditorium; who stands in the auditorium does not see into the box (the one-sided doorway's rule,
+  ajarmap.py "A one-sided doorway", as its lab has it). The picture house's company by day stands in the auditorium.
+- **The Stray door opens somewhere once and elsewhere the next time** (MAP29's outline, owed): a second stray place
+  and a fifth blank. BLANK V lies in the projection box (the fitters' note with it). The second stray place is the
+  market's cold store (a locked room with no way in, its way out a door that opens from inside only, as the call
+  office's since 2026-12-11; a counted secret, its prize a BFG's worth by the budget's rule or what the worker's
+  budget allows). The pool never gives the same place twice (ajar.zs DrawStray, strayLeft): two blanks hung at the
+  site's frame, two places, in either order.
+- **A circuit** (row 9, PARTLY, as ground only): the two rounds of the back lane.
+
+**The day.** At the turn every new place gets its company, each when he is next there (cause TURN with near=, as
+MAP22's turn): the picture house (the auditorium; fought from the box if he likes), the market (the day's largest
+arena: a mancubus pair and the stalls for cover), the lane (a small one). Paid by tools/budget.py; thinned by skill;
+no two alike (PLAN.md "Ambushes: no two alike"). Supplies in the peace only where a town would have them: the
+market's first-aid post, the picture house's fire point.
+
+**Secrets**: one more counted (the cold store); the level's secrets 4.
+
+**Trail**: the works order gets a last line for the spare blanks (IV at the site, V at the picture house's box); a
+fitters' board at the arcade's mouth points to the picture house.
+
+**His to judge** (all Claude's picks): the four places and their order on the street; the film; the cold store's
+prize; that the main way is no longer than it was.
+
+## MAP29: the third version, stage 1: the ground (built 2026-12-11)
+
+Stage 1 of the design above: the ground of the four new places, walkable, lit, dressed, at night and by day, in
+peace. None of the design's ideas is in it yet: the screen is blank, the cold store is a shut room, no BLANK V, no
+monster, no pick-up. The puzzle is the same: the build still prints `MAP29: solvable in 11 door actions, 287144
+states, 0 stuck`.
+
+**Where it is.** `tools/map_secondfix_town.py` (build(), called once from map_secondfix.py after the fitters' trail;
+nothing is made at import). Its pictures: `tools/gfx_secondfix_town.py` (registered in gfx.make_all after
+gfx_secondfix). Night and day: `src/zscript/map29town.zs`; the checks: `src/zscript/map29towntest.zs`, modes 40 to
+43. Boxes are x1, y1, x2, y2.
+
+- The street's south half (2048, -3840, 2400, -2944). The old one-sided wall at y -2944 is gone; the carriageway
+  (x 2128..2320, floor 0) and the pavements (floor 8, kerbed) run on. Six lamps more on the pavements.
+- The viaduct (2048, -4096, 2400, -3840): its deck at 352 under the sky, a parapet 32 high and 16 deep along its
+  face, blue engineering brick (AJ29VD). One arch over the carriageway, its slab a solid 3D floor 256..352 (and the
+  parapet's 256..384 over the face). Iron gates under it (AJ29VG: the arch's ring and spandrels round the bars, a
+  blocking middle texture, nothing to use), a dark vault 128 deep behind them, kept dark by day by its slab's light.
+  The signal on its post on the deck (Map29Signal, 20581): red by night, out by day. Houses close the view beyond.
+- The picture house (1104, -3584, 2048, -3104), in MAP31's look 1, Palace: the same hall forty years before MAP31's
+  look 3, new and grand, so that the two maps read as one place at two times. Its front on the street in cream faience
+  (AJ29CF), THE PALACE over a canopy (a solid 3D floor 136..168 over the pavement, x 2048..2128, y -3472..-3216: its
+  underside 128 over the pavement, its edge a red band with bulbs). An open doorway 128 wide between two pairs of shut
+  glazed doors, a step, the foyer (1808, -3568, 2032, -3120; floor 48, ceiling 208): the pay box as a body to the
+  ceiling (BOX OFFICE / CLOSED), the notice board, two bills, three lamps in the ceiling, the stair. Two curtained
+  passages, 96 wide, to the auditorium's back. The auditorium (1136, -3568, 1648, -3120; ceiling 288): its floor
+  raked in four tiers, 0, 16, 32, 48, west to east; three rows of seats in two banks (bodies, MAP31's seat and back),
+  aisles 64 at both sides and in the middle; the screen on the west wall over a curtained lip (blank AJYR01, lit). The
+  stair (x 1808..1888) in three steps of 24 to a landing at 144, railed, and the box's door. The projection box
+  (1664, -3440, 1792, -3248; floor 144, 96 over the top row), its three ports (32 wide, 174..198: at eye height, seen
+  and shot through, not walked) at y -3424, -3360 (the middle) and -3296, the projector at the middle one (a body 48
+  across, AJ29PJ). The back exit (x 1104..1136, y -3552..-3488): two maroon steel doors that open by USE from either
+  side (Door_Raise, tag 2964) and shut again after three seconds, into the back lane.
+- The covered market (2400, -3760, 3232, -3088): one front picture (AJ29MF, 672 wide) with a stone pediment, MARKET
+  HALL in its frieze, three tall windows, two round-headed gateways (y -3616..-3488 and -3360..-3232) standing open,
+  their gates' leaves folded back inside as bodies. The hall (2416, -3744, 3216, -3104): glass at 264, iron columns in
+  two rows (y -3616 and -3232, x 2512, 2728, 2928), stalls in three islands under green and red tarpaulins (bodies 40
+  high), aisles 96, the clock on the east wall (Map29TownClock, 20580), the first-aid post's niche on the north wall
+  (x 2528..2592, its shutter down, the plate over it), the cold store in the south-east corner (outside 3024..3216,
+  -3744..-3584; inside 160 by 128, floor 8, ceiling 136), its door on the hall (x 3088..3152) a shut steel face: a
+  door sector closed on its floor, tag 2965, nothing to use.
+- The arcade (1560, -1600, 2048, -1472): glass at 200, a tiled floor, twelve shop bays (a window with its blind
+  down, a door shut, a pier between), its mouth in the street's west front an arch under THE ARCADE, the same arch
+  at its west end onto the back lane.
+- The back lane, under the sky at 512, setts, the houses' backs to 512 (a window bay with its downpipe one in
+  three): L1 (1432, -2976, 1560, -800) from the dock's gate past the arcade's west end and behind the site; L2 (976,
+  -3104, 1560, -2976) along the picture house's north wall; L3 (976, -3600, 1104, -3104) along its west wall to the
+  back exit. The dock's gate: an opening 128 wide in its south wall (x 1432..1560), an arch over it at 160, the two
+  iron leaves folded back. Three lamps.
+
+**Night and day.** Every new open-air sector is at 512 with OUTDOOR_TAG (outdoor() does it); no sky strip. The lamps
+are LAMP_TID lamps and go out with the street's. The market's hall and the arcade come up from 120 to 208 and 200 with
+the street's day (Map29Town, from Map29's wait). The picture house keeps its own light (the foyer 168, the box 184,
+the auditorium 120, the screen 208 on its own). The market's clock keeps the street clocks' minute.
+
+**Ids taken.** Sector tags 2960 the canopy, 2961 the arch's slab, 2962 the hall, 2963 the arcade, 2964 the back exit,
+2965 the cold store's door, 2967 the parapet over the arch (3D floors' control sectors at x 296..520, y
+-3300..-3236, off the map). Thing ids 2970 the signal, 2971 the market's clock. DoomEdNums 20580, 20581. The
+trestle's control sector moved to (200, -3300, 264, -3236): the lane crosses its old place.
+
+**Departures.**
+- The market's gable is drawn as a pediment on a flat-topped front. Its top cannot step down against the sky: every
+  open-air sector is at 512 and there are no sky strips.
+- The arcade's shop windows are new pictures (AJ29R1..R3, 192 high), not AJ29W1 and W2: those are the store's
+  640-high fronts laid from the sky's edge and do not fit a 192 wall.
+- The foyer's "two doors" to the auditorium are two open curtained passages (as MAP31's way into its hall).
+- The tarpaulins stay on by day: the market is shut, as the whole town is.
+- The fitters' board's place is the 64 of front just south of the arcade's mouth (x 2048, y -1664..-1600, facing
+  east); nothing is there yet.
+
+**Tests** (src/zscript/map29towntest.zs; the full build's package; cfgs tools/smoke_MAP29_40..43.cfg).
+- 40, a walk at night by real movement: down the street to the viaduct (its gates hold, with USE and without), into
+  the picture house (the canopy, the foyer, the auditorium's back and front, the stair's landing, the box, a look
+  through a port that reaches the auditorium, the port not walked), out by the back exit (it opens by USE from inside
+  and from the lane, and shuts again), up the lane through the dock's gate, back to the arcade, through it, into the
+  market by the north gateway, round both aisles, to the cold store's door (shut, with USE and without), out by the
+  south gateway. 33 checks, 0 failed. No monster or ambusher in the new places.
+- 41, a door carried: BLANK I taken from the rack by a real USE, through the dock's gate, in by the back exit, up to
+  the box, out by the front, into the market and out, through the arcade, back to the shop; put back on the rack by
+  script (the game has no way to put a door down). 11 checks, 0 failed.
+- 42 and 43, 26 pictures each, at night and by day, and the lights: the hall and the arcade 120 by night, 208 and 200
+  by day; the lane at night under DAY, at DAY by day; the signal lit, then out; the market's clock at the street
+  clocks' first and last face (and still three Map29Clocks); the foyer 168, the auditorium 120. 6 checks each, 0
+  failed.
+- The old modes on the same package, each once, none failed, no script error: 1 map29Played 55, 2 map29Recovery 54,
+  3 map29Rules 31, 11 map29Done 28, 13 map29Morning 54, 14 map29Company 14, 15 map29Run 15, 17 map29Seat 17,
+  18 map29Porch 15, 19 map29Doorway 39, 22 map29SeatKey 14, 23 map29Site 24, 24 map29Well 12, 25 map29Kiosk 10,
+  28 map29CallDoor 13: the same counts as main's. Mode 18's times: the wait from t=15, the morning at 365, the
+  gate at 435, as the constants give.
+- mapcheck: 2 problems, both MAP04's SLOTs, as on main (the market's clock, a wall sprite, is in its ON_WALL list now);
+  thingcheck 0; itemcheck 0. pkgdiff against main's package: MAP29's wad, mapinfo.txt, zscript.zs, the two new
+  zscript files and 35 new pictures, nothing else; the classic package the same byte for byte.
+
+**What reads weak.**
+- The viaduct's face is a plain blue wall up to the parapet: no piers, no second arch. It reads as a viaduct only by
+  the arch and the signal.
+- The projector is a box with its spools drawn on every face (a body's sides all show the one picture).
+- The ports are small and high from the auditorium: seen as three lit slots over the back wall.
+- The market's hall is dark at night (120) and its glass roof black then; by day it reads well.
+- The back lane is long and the same all along (the houses' backs, one window bay in three).
+- Through the picture house's doorway the stair's side is the first thing seen, close behind the door.
+
+**For stage 2.** The screen is the upper of line (1136, -3472)-(1136, -3216), 160..288, AJYR01 (blank, lit 208): give
+it another of AJYQ*/R* or a new picture. The ports are the sectors x 1648..1664 at y -3424..-3392, -3360..-3328,
+-3296..-3264 (floor 174, ceiling 198); the box side's lines are at x 1664. The cold store's door is the sector
+(3088, -3600, 3152, -3584), tag 2965, closed on its floor at 8; its hall face is the upper of line (3088, -3584)-(3152,
+-3584), AJ29CD; inside it is 160 by 128, ceiling 136, empty. Free for stage 2: sector tags 2966 and 2968..2979;
+thing ids 2960..2969 and 2972..2979; DoomEdNums 20582..20589.
+
+## MAP29: the third version, stage 2 (built 2026-12-11)
+
+Stage 2 of "MAP29: the third version, the High Street bigger" (above): the design's ideas on stage 1's ground, six
+mends from stage 1's pictures, and the day: a company in each new place and the supplies (built last, on top of
+`map29-play4`'s VIOLET company, after main was merged in). The build prints `MAP29: solvable in 11 door actions,
+627298 states, 0 stuck`.
+
+**The change of BLANK V** (Claude on Fable, in the brief; the design said the projection box). BLANK V leans on the
+site's trestle beside BLANK IV, at its north end, facing north. In the box it would have been a door carried from the
+picture house to the site's frame for a secret: a long carry for an optional thing, and a door lying where nothing
+else of the night's work is. At the trestle both spares are where the works order says they are, and the second
+stray place is a second hanging at the same frame. The model: `doors[BLANK5] = dict(blank=True, lean="site")`,
+`pool=["call office", "cold store"]`, both places in `optional`, one walk more `("cold store", "street")`.
+
+**What is built, and where.** The town module (`tools/map_secondfix_town.py`), its pictures
+(`tools/gfx_secondfix_town.py`), `src/zscript/map29town.zs`, the tests in `src/zscript/map29towntest.zs`.
+- **BLANK V** (door kind `BLANK5 = 21` in ajarmap.py and blank.zs; sprites AJBS, AJBT; its blank face AJBLK5, a
+  chalked V): on the site's trestle (1964, -2086), beside BLANK IV. Hung at the site's frame either blank is a
+  Stray door (the game's own rule); the pool is the call office (line 270) and the cold store (line 271), and it
+  never gives the same place twice (ajar.zs DrawStray, strayLeft): the first blank hung opens onto one, the second
+  onto the other. The fitter's lab is not changed.
+- **The cold store** (COLD_BOX 2960, -3744, 3216, -3584: made 64 wider to the west for the ground before the place
+  and the prize): the second stray place (`stray_place(m, 1, ...)`, line 271, on its east wall x 3200), a counted
+  secret (the level has 4 now). White tiles to the ceiling (AJ29CI), a rail with hooks under the ceiling (a 3D floor,
+  tag 2966, its hooks a masked middle AJ29KH), blocks of ice and crates as bodies (AJ29KI, AJ29KC), a drain, one caged
+  lamp (Map29CageLamp, 20582: the bulkhead's lit picture on the wall, lit by night and by day), frost on the inside of
+  the door (AJ29CE). The prize: a soul sphere on a block of ice in line with the place. Its steel door (tag 2965)
+  opens from inside only, by USE, and stays open.
+- **The screen** (the row 30 idea). The upper of line (1136, -3472)-(1136, -3216) is the camera texture AJ29FM
+  (ANIMDEFS, 512 by 256 fitted to 256 by 128), lit 208. Map29Town puts a camera (AjarCam) on NOW's square at
+  (2240, 8296), 64 over the ground, looking north at door 4 (field of view 50). The sector before the screen is
+  desaturated, so the film is grey. The first wave of the turn (cause 69, after 0: nine ambushers) stands before
+  door 4 from the level's start as figures (Map29Figure: each one the monster its ambusher will make, in its first
+  pose, not a monster, not solid, not counted, not shootable; it is gone the tic its ambusher makes the monster).
+  So the counts and the turn are as they were. The projector whirrs: ajar/hum, pitched up, quiet, looped, from the
+  box. The film is named in the foyer: the notice board (80 wide) says TONIGHT / TOMORROW / CONTINUOUS PERFORMANCE;
+  a bill of TOMORROW (the square with the bus and figures before its door, a line of small print) hangs on the
+  stair's landing face, which faces the street door. The two old bills stay as coming attractions.
+- **The ports** (the row 40 idea): each is an `ajarmap.oneside` doorway, blind (line ids 2972, 2973, 2974; their odd
+  faces at x 1648 face the auditorium). From the box the auditorium is seen and shot. From the seats each port shows
+  the projector's glare: a lit chamber off the map (680, -3420, 704, -3388; line 2975, a gate naming the middle port
+  back; at the auditorium's floor, 48 to 288, because the portal is aligned by the floors). Monsters in the
+  auditorium do not see into the box.
+- **Mends from stage 1's pictures.**
+  1. The canopy: its 3D floor takes its control sector's light now (232 by night: the pavement under it lit, its
+     soffit's lamps AJ29SL and the fascia's bulbs AJ29CC); by day, when the signal goes out, 192, the lamps out
+     (AJ29SM) and the bulbs dark (AJ29CQ).
+  2. The pay box's sign is whole: the front is laid as one picture on its pieces (`exact="lower"`; a lamp's pool cut
+     it at x 1920 and it read BO|BOX OFFI).
+  3. The projector: the mechanism on its pedestal (AJ29PJ), the lamp house behind it (AJ29PK), a lens barrel to the
+     middle port (a 3D floor, tag 2968, AJ29PQ), two spool cases on the north side only (Map29Spool, 20583, wall
+     sprites AJ2SA0), the south side plain with its door (AJ29PN).
+  4. The lane: back doors (AJ29LD) and yard gates (AJ29LY) at uneven steps; a whitewashed stretch of yard walls on
+     the east side (AJ29LW, a gate AJ29LX); four dustbins, three stacks of crates and a handcart (AJ29HC) as bodies,
+     never more than 32 out from a wall; a bulkhead on its bracket on the west wall in place of the middle standing
+     lamp.
+  5. The viaduct: two piers either side of the arch (AJ29VP, to the parapet's top, stone quoins, the face's string
+     course and coping carried round them) and the line's number plate (27) over the arch (in AJ29VA).
+  6. The stalls in three kinds: five sheeted, four bare boards with empty crates under (AJ29TB), one with its scales
+     and a stack of baskets (bodies AJ29WS, AJ29BK).
+- **The day** (the turn's ambushers, cause 69, laid after every other ambusher of the level so that none before is
+  thinned otherwise; each names its place in args[4], and `Map29Town.CompanyHere` says when it may come; one small
+  hook in ajar.zs AmbushTick asks it, and lets the audience come without its flash and without a target).
+  - The picture house: the audience, eleven in the rows (each in the 64 before its seat), facing the screen: six
+    shotgun guys, four imps, the revenant in the front row. They are put there the moment the turn's company is due
+    and he does not see the place (no flash, not woken). Doom's own rules wake them: a shot heard, or he in front of
+    them. The ports are blind, so from the box he has the first volleys and they come round by the foyer and the
+    stair.
+  - The market: two mancubi either side of the clock (the east stalls 16 shorter for them: the aisle by the clock 112
+    wide), six imps among the stalls, all when he is in the hall; two hell knights in by the gateways behind him once
+    he is 300 into the hall.
+  - The back lane: two spectres from the north and two demons from the south (one behind the other, about 500 off)
+    when he is in the middle of the long stretch (y -2100..-1700).
+  - The viaduct: two cacodemons from the deck, over the parapet, when he is in the street south of the canopy.
+  - The supplies, by day only (when the signal goes out): the market's first-aid post's shutter goes up (tag 2969) on
+    two medikits; the picture house's fire point in the foyer (a red cabinet 48 wide and 48 deep on the south wall, FIRE / POINT, an axe
+    and a bucket on its back board, BREAK GLASS) has its glass broken (line 2976) and a berserk pack in it. By night
+    both are shut and nothing lies loose in the new places.
+  - The budget (tools/budget.py, skill 3): 94 monsters, hp 14410, ammunition x1.68 (main's 67, 9730, x2.32); skill 1
+    46 monsters, x2.95. Above the game's least (1.6), so nothing was thinned; the new places bring no ammunition of
+    their own but the shotgun guys' shells.
+- **The trail.** The works order's last line: SPARES IV AND V: AT THE SITE. (gfx_secondfix.ORDER_FOOT, and the
+  sheet's words in map29.zs). No fitters' board at the arcade's mouth.
+
+**Ids taken.** Door kind 21 (BLANK5). DoomEdNums 20582 (the cage lamp), 20583 (a spool case). Sector tags 2966 (the
+rail), 2968 (the lens barrel), 2969 (the first-aid post's shutter); 3D floors' control sectors 4 and 5 of the town
+module's row. Line ids 271 (the cold store's place), 2972..2974 (the ports), 2975 (the glare), 2976 (the fire
+point's glass). Free still: sector tags 2970..2979; line and thing ids 2977..2979 (thing ids 2960..2969 too);
+DoomEdNums 20584..20589.
+
+**Not as designed.**
+- BLANK V leans at the site, not in the box (above).
+- The screen shows the square all the time, not "after the turn the square emptied" as a separate picture: it is a
+  camera, so after the turn it shows what is there (the figures are gone; the monsters walk through door 4 into THEN).
+- The figures stand in two files on the ambushers' spots, so from the camera most of them are behind one another:
+  two or three are seen clearly.
+- The bill on the stair is on the landing's face only (64 wide), not across the whole stair's side.
+- The audience is put in its seats at the turn while he does not see the place, not "when he is next there" (they
+  must be sitting when he comes in).
+- The knights come "300 into the hall" by x (300 east of the hall's west wall), not by the way he walked.
+- The fire point gives a berserk pack (its axe); the brief left what it gives to the budget.
+
+**Tests.** (the full build's package; tools/smoke_MAP29_*.cfg)
+- 44 and 45, the two stray places (45 with the pool's order forced the other way): BLANK V on the trestle, four
+  secrets, the pool "270 271", the cold store shut, its prize; BLANK IV hung at the site's frame opens onto one place,
+  goes at 175 tics, BLANK V opens onto the other; 44 goes on through into the cold store, takes the soul sphere, opens
+  its door from inside by USE (shut before), walks out into the hall and back in (it stays open). 15 and 8 checks, 0
+  failed.
+- 46, the ports: from the box a trace from the eye reaches a zombieman in the auditorium and a hitscan from the box
+  hurts it; neither it nor a second one on the seats has the box's player in sight; the port is a portal to the glare
+  (2975) with blocksight; the two in the auditorium see each other. 6 checks, 0 failed. Its picture: the three ports
+  from the seats, lit panes.
+- 47, the screen: the camera on NOW's square at (2240, 8296, 64) looking north, AJ29FM on the screen's line, the whirr
+  started; the first wave's nine figures, each in the camera's view, before the turn; at the turn every figure gone
+  with its ambusher and the counted monsters as before. 6 checks, 0 failed.
+- 48, the day: by night 11, 2, 4, 2 and 8 of the town's ambushers wait, nobody in the new places, the canopy lit
+  (232), the first-aid post shut on its two medikits, the fire point's glass whole on its berserk pack; he stands in
+  the hall, the lane's middle and the street south of the canopy and nothing comes; the turn: the audience in its
+  seats at once, eleven, idle, facing the screen, the rest still waiting; the canopy out (192), the shutter up, the
+  glass broken; in the hall the mancubi and imps come, the knights not until he is 300 in, then they come; the lane's
+  four in its middle; the cacodemons south of the canopy; walking up to the fire point he takes the berserk pack, to
+  the first-aid post both medikits. 15 checks, 0 failed. Its pictures: the audience from behind
+  the back row (the screen showing the square), the market's company coming.
+- 42 and 43, 47 pictures each (21 views added: the cold store, the screen from both rows, the camera's view, a port
+  from the seats, the bill, the board, the pay box, the projector from both sides, the canopy from under it, the
+  viaduct's face, three of the lane, two of the stalls, the fire point, the first-aid post). 6 checks each, 0 failed.
+- Every old mode of MAP29 once on the full build after main was merged in: 1 map29Played 55, 2 map29Recovery 54,
+  3 map29Rules 31, 11 map29Done 28, 13 map29Morning 54, 14 map29Company 19, 15 map29Run 19, 17 map29Seat 17,
+  18 map29Porch 15, 19 map29Doorway 56, 22 map29SeatKey 14, 23 map29Site 24, 24 map29Well 12, 25 map29Kiosk 10,
+  28 map29CallDoor 13, 40 map29Town40 33, 41 map29Town41 11, and the pictures 27, 29, 30: none failed, no script
+  error. Mended on the way: mode 1 counts five blanks, mode 13 two lit bulkheads (the lane's bracket); modes 13 and
+  18 count door 4's company without the town's companies and the audience (the ambushers with a place in args[4],
+  the monsters in the picture house); mode 40's "no monster or ambusher in the new places" leaves out the turn's
+  ambushers. Mode 18's times: the last of wave 1 had him 42.2 s after the turn, every one 79.5 s.
+- mapcheck: 2 problems, both MAP04's SLOTs, as on main (the fire cabinet made 48 deep, the cold store's crates laid
+  to the wall and the glare's stub widened to clear three SLOTs of their own; 20578, 20582 and 20583 are on walls);
+  thingcheck 0 (the two spool cases apart by 12); itemcheck 0. The budget as above.
+- pkgdiff against main's package (built from 2efab86, which is past this task's merge of main): this task's entries
+  are MAP29's wad, mapinfo.txt, animdefs.txt, zscript.zs, ajar.zs (the hook), blank.zs, map29.zs, map29test.zs, the
+  two town zscript files, the works order's picture (AJ2VA0) and the new pictures (BLANK V's AJBSA0, AJBTA0, AJBLK5
+  among them); the rest that differs (LOOP, the wings of MAP11, 13, 17 and 20, AJIQ311M) is main's since the merge.
+  The classic package differs only in MAP11, 13, 17 and 20, the same wings: nothing of this task.
+- Every file in the worktree is vadim's.
+
+**What reads weak.**
+- The screen's company: the first wave stands in two files on its spots, so the camera sees two or three of them
+  clearly; the film is small from the back row.
+- The ports from the seats are three small lit panes high on the back wall; from the box the auditorium is seen
+  through slots 32 by 24.
+- The fire point is a small red cabinet close by the foyer's south-east corner; its glass reads only by its streaks
+  and BREAK GLASS.
+- The market's company comes in a flash among the stalls (as door 4's company does); the tarpaulins hide the imps
+  from the gateways.
+- The scales and the baskets are small on a 40 high stall.
+- The cold store's Stray door face (the rainbow ?) is the game's stray place face, as the call office's.
+- The canopy seen from under it shows the foyer's ceiling through the doorway as much as the soffit's lamps.
+
+## MAP22's gate and MAP29's third version: the last round (2026-12-12, Claude on Fable; the two tasks joined)
+
+`map29-bigger` was joined into `map22-gate` (one build, one merge), main merged at the turn (round-lab, its
+`solve.py`), packed at 071b7f0. The first two packs stopped with no message in MAP09's proof: main's new `solve.py`
+made every kept proof in the worktree's `build/proofs.json` stale, so all the levels were proved again in one process
+and it passed the build's 3 GB; main's `build/proofs.json` copied in, the pack proved MAP29 alone. (What
+`proofs-own-process` is for.)
+
+On the packed package:
+- Proofs: MAP22 `solvable in 10 door actions, 1212387 states, 0 stuck` (kept), MAP29 `solvable in 11 door actions,
+  627298 states, 0 stuck` (the session's model of the two blanks at the site had said the same before the brief).
+- `tools/pkgdiff.py` against main's package (b477a00's): 6156 entries identical, 11 differ (animdefs, mapinfo,
+  maps/MAP22.wad, maps/MAP29.wad, sprites/AJ2VA0, zscript.zs, ajar.zs, blank.zs, map22.zs, map29.zs, map29test.zs), one
+  gone (AJJ1TT0, look 1's old sheet, no longer used), 76 new (the town's pictures, AJ22GP, AJ22GPN, BLANK V's, the two
+  town scripts). The classic package: 14 of 14 identical.
+- mapcheck: MAP22 26 problems (main's), MAP29 2 (MAP04's two slots, main's), 4 secret sectors; thingcheck and
+  itemcheck 0 for both.
+- MAP22: MODE 14 19 checks 0 failed; 1 106/0; 2 14/0; 8 34/0; 9 34/0; 11 24/0; 12 1/0; 40 10/0; 3, 4, 5, 6, 7, 10,
+  13, 17 with no failed line and no script error.
+- MAP29: 1 55/0; 2 54/0; 3 31/0; 11 28/0; 13 54/0; 14 19/0; 15 19/0; 17 17/0; 18 15/0 (skill 2: every one after him
+  by 60.6 s after the turn); 19 56/0; 22 14/0; 23 24/0; 24 12/0; 25 10/0; 28 13/0; 40 33/0; 41 11/0; 42 and 43 6/0
+  with 47 pictures each; 44 15/0; 45 8/0; 46 6/0; 47 6/0; 48 15/0; the picture modes 27, 29, 30. No script error.
+- The blank doors' labs, since `blank.zs` gained BLANK V: BLANK 1 21/0, 2 54/0; FITTER 1 23/0, 5 37/0.
+- Pictures looked at by the session: MAP22's fourteen views THEN and NOW; MAP29's 47 views by night and by day, the
+  audience before the screen, the ports from the seats, the cold store, the fire point and the first-aid post.
+
+Not played by hand by anybody.
 ## The Flip as an ordinary door: the lab FLIP (built 2026-12-11)
 
 Designed by the session (Claude on Fable), built by a worker on Opus in branch `flip-64-lab`: the flip lab's rule

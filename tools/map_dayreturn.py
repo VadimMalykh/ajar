@@ -223,6 +223,9 @@ def peaceful(first_thing, first_sector):
 # =================================================================================================================
 # THE SQUARE, THE BUS, THE SHELTER, THE LANE (both times, MAP10's plan)
 # =================================================================================================================
+TIMETABLE28 = "AJ28DT2"                 # THEN the shelter's timetable: MAP28's sheet (MAP22's rows, each line's hours,
+                                        # N4 at night under a rule; gfx_return_dressb.timetable28): AJ22TT until
+                                        # 2026-12-11 (PLAN.md, "MAP22: the town THEN behind the square's gate", C)
 MOUTHS = {}         # (copy, door number 1..8): its mouth (NOW's coordinates)
 for c in t.copies:
     S, L, then = AT_[c.when], (DAY if c.then else NIGHT), c.then
@@ -239,7 +242,7 @@ for c in t.copies:
             S.line(a, b, mid="AJQM")
     pieces(S, -512, (-576, -256), "y", Q("AJQMA"))
     pieces(S, -640, (-192,), "x", Q("AJQFA"))
-    pieces(S, -640, (64,), "x", Q("AJQFB"))
+    pieces(S, -640, (-64,), "x", Q("AJQFB"))         # (x 64..128 until 2026-12-11: the gateway stands there now)
     # (the museum's door, a real one with the plate 1, is built with the museum below)
     # the shelter, its roof, the route board; THEN its timetable
     SHELTER = low(wall="AJQS", ctex="AJQSC")
@@ -250,7 +253,7 @@ for c in t.copies:
     if ten.LOOK:
         for a, b in (((256, -144), (448, -144)), ((256, -208), (256, -144)), ((448, -144), (448, -48)), ((448, -48), (512, -48))):
             S.line(a, b, upper="AJQSF", exact=True)
-        pieces(S, -208, (448,), "x", "AJ22TT" if then else "AJQSA")
+        pieces(S, -208, (448,), "x", TIMETABLE28 if then else "AJQSA")
     # the bus stands free: past its two ends and along the lane behind it
     ajarmap.fitted(S, (-640, -48, -400, 192), [], floor=0, light=L, **PAVE, **SQUARE)
     ajarmap.fitted(S, (400, -48, 640, 192), [], floor=0, light=L, **PAVE, **SQUARE)
@@ -326,6 +329,130 @@ Sn.cut((-320, -848), (-256, -848))
 Sn.line((-320, -848), (-256, -848), special=11, args=(KIOSK, 32), impact=True, mid="AJTARG", exact=True)
 t.cause(-352, -688, KIOSK_CAUSE, 2, tag=KIOSK_TAG, start=0)                    # (THEN, in the shut kiosk)
 t.lever(*KIOSK_HANDLE, KIOSK_CAUSE, foot=False, tex={NOW: "AJ22KLN", THEN: "AJ22KL"})
+
+# =================================================================================================================
+# THE GATE AND THE HIGH STREET (PLAN.md, "MAP22: the town THEN behind the square's gate"; Vadim, 2026-12-11: "Also
+# as we have city THEN, logical to have it in map22, right? Just gate can be closed, so we won't make map22
+# essentially bigger"). MAP29's square is this square at + (2176, 704) (map_return_square.MX, MY): its fence at y 64
+# is the square's south side here, its gate x 2224..2352 is GATE here, its street runs south from it.
+# - The gateway, at both times: two stone piers in the square's south side (16 wide, outside the gate's 128), a
+#   passage 16 deep (y -656..-640) under a stone soffit at GATE_TOP, the lintel over it to the wall's top (144). No
+#   sky in the gateway: what is seen through it is cut by the lintel, never by the square's sky (at 144, as before).
+# - THEN the gate at the passage's far end: MAP29's iron bars (AJ8XG, as GATE_BARS there), shut for good, a blocking
+#   middle texture (MAP29's own gate has no words: nothing to use). Its top rail just under the soffit, the spikes
+#   in the lintel (BARS_SCALE). Behind it MAP29's forecourt and the High Street's first 896, seen and never entered,
+#   by day: the slabs, the gate's bench facing it, the gate's lamp, the street clock on its post by the gate's east
+#   end, the carriageway between kerbed pavements, the lamps, the fronts to 512 under the sky at 512 in MAP29's
+#   order (the department store and MAP08's houses west, MAP09's houses and the telephone exchange east), and the
+#   far end closed by a cross street's far side (MAP08's houses, their shops shut). The street's doorways are shut
+#   or plain front (the store's dock doorway plain, the night room's hall plain, the exchange's door shut in its
+#   porch, the first-aid post a picture). No frame, no door, no pick-up, no monster, nothing that sounds.
+# - NOW the same gateway walled up: the piers and the lintel weathered, NOW's fence panels in the opening at the
+#   passage's far end; nothing behind.
+GATE = (48, 176)                        # the gate's x (MAP29's 2224..2352)
+GATE_PIERS = ((32, 48), (176, 192))
+GATE_Y, GATE_BACK = -640, -656          # the square's south side; the passage's far end, where the gate stands
+GATE_TOP = 128                          # the soffit: the bars' top rail just under it, the lintel 128..144 over it
+GATE_STONE = {THEN: "AJ22GP", NOW: "AJ22GPN"}           # the piers' and the lintel's stone (gfx_dayreturn.gateway)
+GATE_BARS, BARS_SCALE = "AJ8XG", 1.15   # MAP29's (MAP08's) iron gate, 160 high: its top rail at 120, spikes hidden
+GATE_LIGHT = 8                          # the passage this much darker than the square (24 read as a black
+                                        # hole NOW from across the square)
+HS = dict(WF=-128, EF=224, CW=(-48, 144), FORE_S=-960, END=-1856, CROSS=(-2048, -1856), CROSS_X=(-320, 416))
+HS_PAVE = 8                             # the pavements' height (MAP29's PAVE)
+HS_LOOK = dict(asphalt="AJJ1AS", slabs="AJJ1PV", soffit="AJJ1SC", kerb="AJ28DKB", fence="AJJ1QF0",
+               seat="AJJ1BE", seat_side="AJJ1BE0")     # MAP22's look 1, Working Day, as MAP28 and MAP29 write it
+HOUSES_W, HOUSES_E = "AJ8XS", "AJ9XS"   # MAP29's fronts: MAP08's houses (shops, shut), MAP09's (doors as pictures)
+STORE_FRONT, BLIND, BLIND_SLOT = "AJ8Y3", "AJ29W1", "AJ29W2"    # the department store (MAP08's look 3), blinds down
+EXCH, EXCH_WIN, EXCH_PORCH, EXCH_SIGN = "AJ9Y1", "AJ9YB1", "AJ9YP1", "AJ29S2"     # the telephone exchange (MAP09's)
+FIRST_AID_FRONT = "AJ29FA"              # MAP29's first-aid post on the forecourt's west wall, its plate over a pier
+EXCH_PORCH_BOX = (224, -1616, 256, -1488)               # MAP29's (2400, -912, 2432, -784)
+EXCH_DOOR = (-1584, -1520)              # its shut door's y, in a reveal 4 deep at the porch's back
+GATE_BENCH = dict(seat=(64, -872, 160, -848), back=(56, -880, 168, -872),
+                  ends=((56, -872, 64, -848), (160, -872, 168, -848)))      # MAP29's BENCH, facing north to the gate
+STREET_CLOCK = (160, -688)              # the street clock on its post, by the gate's east end, in sight through it
+STREET_CLOCK_T = 20222                  # town.zs AjarTownStand: look 1's post with its clock going, at 11.40 (args 1):
+                                        # MAP22's own THEN (MAP29's Map29Clock shows 23.50 outside MAP29's script)
+HS_LAMPS = [(-104, -904), (28, -856), (-104, -1124), (-104, -1584), (200, -1344), (200, -1824)]   # MAP29's, the
+                                        # gate's by the bench's west end; Doom's lamp, as MAP22's square has them
+m.align |= {HOUSES_W, HOUSES_E, STORE_FRONT, BLIND, BLIND_SLOT, EXCH, EXCH_WIN}    # (laid by their place, as MAP29)
+
+
+def high_front(S, x, y1, y2, tex, windows=()):
+    """A run of a front at x from y1 to y2 (NOW's coordinates) in `tex`, the pieces starting at `windows` (y,
+    texture) 64 long in theirs (map_secondfix.front)."""
+    cur = y1
+    for y, w in sorted(windows):
+        assert cur <= y and y + 64 <= y2 and (y % 64 == 0 or w not in m.align), (x, y1, y2, y)
+        if cur < y:
+            S.cut((x, cur), (x, y))
+            S.line((x, cur), (x, y), mid=tex)
+        S.cut((x, y), (x, y + 64))
+        S.line((x, y), (x, y + 64), mid=w)
+        cur = y + 64
+    if cur < y2:
+        S.cut((x, cur), (x, y2))
+        S.line((x, cur), (x, y2), mid=tex)
+
+
+for c in t.copies:
+    S, L = AT_[c.when], (DAY if c.then else NIGHT)
+    stone = GATE_STONE[c.when]
+    S.cut((GATE_PIERS[0][0], GATE_Y), (GATE[0], GATE_Y), (GATE[1], GATE_Y), (GATE_PIERS[1][1], GATE_Y))
+    for x1, x2 in GATE_PIERS:                                               # the piers' faces, laid from the ground
+        S.line((x1, GATE_Y), (x2, GATE_Y), mid=stone, dontpegbottom=True)
+    S.sector(rect(GATE[0], GATE_BACK, GATE[1], GATE_Y), floor=0, ceil=GATE_TOP, light=L - GATE_LIGHT, wall=stone,
+             ftex="AJTRIMF", ctex="AJTRIMF")                                # the passage: the piers' returns, the soffit
+    for x in GATE:
+        S.line((x, GATE_BACK), (x, GATE_Y), dontpegbottom=True)
+    S.line((GATE[0], GATE_Y), (GATE[1], GATE_Y), upper=stone, dontpegtop=True)    # the lintel, 128..144
+    if c.now:                                                              # NOW walled up: the fence's panels in it
+        S.line((GATE[0], GATE_BACK), (GATE[1], GATE_BACK), mid=FENCE, dontpegbottom=True)
+
+# THEN: the gate, and behind it the forecourt, the street, the cross street at its end
+St = AT_[THEN]
+WF, EF, (CW1, CW2), FORE_S, END = HS["WF"], HS["EF"], HS["CW"], HS["FORE_S"], HS["END"]
+(XS1, XS2), (CS1, CS2) = HS["CROSS_X"], HS["CROSS"]
+SEAT_HS = dict(ftex=HS_LOOK["seat"], side=HS_LOOK["seat_side"])
+OPEN_HS = dict(ceil=512, ctex="F_SKY1", light=DAY)
+ajarmap.shaped(St, (WF, FORE_S, EF, GATE_BACK), [
+    (GATE_BENCH["seat"], dict(SEAT_HS, floor=16)), (GATE_BENCH["back"], dict(SEAT_HS, floor=44)),
+    (GATE_BENCH["ends"][0], dict(SEAT_HS, floor=28)), (GATE_BENCH["ends"][1], dict(SEAT_HS, floor=28))],
+    floor=0, ftex=HS_LOOK["slabs"], wall=HS_LOOK["fence"], **OPEN_HS)
+ajarmap.shaped(St, (WF, END, EF, FORE_S), [((CW1, END, CW2, FORE_S), dict(floor=0, ftex=HS_LOOK["asphalt"]))],
+               floor=HS_PAVE, ftex=HS_LOOK["slabs"], side=HS_LOOK["kerb"], wall=HOUSES_W, **OPEN_HS)
+ajarmap.shaped(St, (XS1, CS1, XS2, CS2), [
+    ((XS1, CS2 - 32, CW1, CS2), dict(floor=HS_PAVE, ftex=HS_LOOK["slabs"])),
+    ((CW2, CS2 - 32, XS2, CS2), dict(floor=HS_PAVE, ftex=HS_LOOK["slabs"])),
+    ((XS1, CS1, XS2, CS1 + 32), dict(floor=HS_PAVE, ftex=HS_LOOK["slabs"]))],
+    floor=0, ftex=HS_LOOK["asphalt"], side=HS_LOOK["kerb"], wall=HOUSES_W, **OPEN_HS)
+St.line((GATE[0], GATE_BACK), (GATE[1], GATE_BACK), mid=GATE_BARS, midboth=True, blocking=True, dontpegbottom=True,
+        midscale=(1.0, BARS_SCALE), upper=GATE_STONE[THEN], dontpegtop=True)
+# the exchange's porch, its shut door in a reveal, its sign under the porch's edge
+px1, py1, px2, py2 = EXCH_PORCH_BOX
+St.sector(rect(*EXCH_PORCH_BOX), floor=HS_PAVE, ceil=128, light=DAY - 16, wall=EXCH_PORCH, ftex=HS_LOOK["slabs"],
+          ctex=HS_LOOK["soffit"])
+St.line((EF, py1), (EF, py2), upper=EXCH, dontpegtop=True)
+St.sector(rect(px2, EXCH_DOOR[0], px2 + 4, EXCH_DOOR[1]), floor=HS_PAVE, ceil=HS_PAVE + 96, light=DAY - 40,
+          wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+St.line((px2, EXCH_DOOR[0]), (px2, EXCH_DOOR[1]), upper=EXCH_PORCH, dontpegtop=True)
+St.line((px2 + 4, EXCH_DOOR[0]), (px2 + 4, EXCH_DOOR[1]), mid="AJHDOR")
+St.cut((EF, EXCH_DOOR[0]), (EF, EXCH_DOOR[1]))
+St.line((EF, EXCH_DOOR[0]), (EF, EXCH_DOOR[1]), mid=EXCH_SIGN, upper=EXCH, dontpegtop=True)
+# the fronts, in MAP29's order from the gate south (its windows on the same bays: the y here is MAP29's less 704)
+high_front(St, WF, FORE_S, GATE_BACK, HOUSES_W, windows=((-848, FIRST_AID_FRONT),))
+high_front(St, WF, END, FORE_S, STORE_FRONT, windows=((-1792, BLIND_SLOT), (-1664, BLIND), (-1536, BLIND),
+                                                       (-1152, BLIND_SLOT), (-1024, BLIND)))
+high_front(St, EF, -1360, GATE_BACK, HOUSES_E)
+high_front(St, EF, -1488, -1360, EXCH, windows=((-1472, EXCH_WIN),))
+high_front(St, EF, END, -1616, EXCH, windows=((-1792, EXCH_WIN), (-1728, EXCH_WIN)))
+# the cross street: the corners' sides, its two ends, its far side across the whole of it (MAP08's houses, shut)
+for a, z, tex in (((XS1, CS2), (WF, CS2), STORE_FRONT), ((EF, CS2), (XS2, CS2), EXCH),
+                  ((XS1, CS1), (XS1, CS2), HOUSES_W), ((XS2, CS1), (XS2, CS2), HOUSES_E),
+                  ((XS1, CS1), (XS2, CS1), HOUSES_W)):
+    St.line(a, z, mid=tex)
+for x, y in HS_LAMPS:
+    St.thing(x, y, LAMP)
+St.thing(*STREET_CLOCK, STREET_CLOCK_T, angle=90, args=(1,))
 
 # =================================================================================================================
 # THE NIGHT ROOM, over the shelter: the same plan at both times
@@ -835,6 +962,29 @@ ajarmap.door(m, RED, *St.P((-192, 8)), frame=101 + THEN_ID)                    #
 ajarmap.door(m, YELLOW, *St.P((SX + 1700, 1250)), angle=180)                   # on the station's far platform THEN
 ajarmap.door(m, BLUE, 600, 1450 + TY, angle=180)                               # in the rooms behind the foyer NOW
 t.clocked(256, 966, 270, when=THEN)                                            # the fitters' corner THEN, under the plate
+
+# =================================================================================================================
+# THE NEW BUS'S ROUTE PLATES, AS MAP28'S (PLAN.md, "MAP28: the dressing of the goods cellar and the exit": the same
+# bus in MAP22 to follow it; tools/map_return_square.py, "the dressing"; gfx_return_dressb.PLATES). THEN each door's
+# route plate on the 10's side beside it at the eye (41..63 over the ground: AJ28BP<n>), on the piece to the door's
+# right as one faces it (the south face's piece east of the door, door 6's the bus's end; the north face's west of
+# it), and over the door no plate (AJ28BTP). Their words are MAP22's own (1 the hotel, 2 the theatre, where RED's
+# far side is, 5 the station, 7 the depot, 8 the other stop; 3 and 6 the number only) with the timetable's hours.
+# Not door 4: MAP28's plate there is N4, 23.30 - 4.30, the night line's; MAP22's door 4 is an ordinary frame whose
+# plate "stays blank THEN" (PLAN.md, "No frame on the bus is the time door's alone"; nothing runs on line 4): MAP22's
+# blank plate stays over it, and nothing beside it. NOW's old bus is not touched.
+PLATE_DOORS = (1, 2, 3, 5, 6, 7, 8)
+
+
+def route_plates():
+    for n in PLATE_DOORS:
+        a, b = MOUTHS[THEN, n]
+        St.line(a, b, upper="AJ28BTP")
+        p, q = (b, (b[0] + (48 if n == 6 else 64), b[1])) if n <= 6 else ((a[0] - 64, a[1]), a)
+        St.line(p, q, mid=f"AJ28BP{n}")
+
+
+route_plates()
 
 # =================================================================================================================
 # THE SKY: THEN by day. The map's own sky (mapinfo sky1) is MAP10's NOW; every THEN sector open to the sky is
