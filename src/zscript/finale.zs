@@ -272,16 +272,18 @@ class AjarFinale play
 	}
 }
 
-// The pictures' camera (tools/end_shots.sh): with ajar_endshot set ("x,y,angle,pitch" or "x,y,angle,pitch,z", z the
-// eye's height over the world's 0; without it 41 over the floor there) the view is a camera standing there from the
-// level's start, and he is invisible, not a target and not to be hurt. Unset (as in play) it does nothing. Named in
-// gameinfo's AddEventHandlers, so that it stands on every map.
+// The pictures' camera (tools/end_shots.sh): with ajar_endshot set to camera places, "x,y,angle,pitch[,z]" each,
+// "/" between (z the eye's height over the world's 0; without it 41 over the floor there), the view is a camera that
+// stands at the first from the level's start, at the next HOLD tics later, and so on (from FIRST on; the shots are
+// taken by the run's cfg in the middle of each), and he is invisible, not a target and not to be hurt. Unset (as in
+// play) it does nothing. Named in gameinfo's AddEventHandlers, so that it stands on every map.
 class AjarEndShot : EventHandler
 {
+	const FIRST = 35;
+	const HOLD = 70;
 	bool on;
-	Vector3 at;
-	bool givenZ;
-	double ang, pit;
+	Array<double> xs, ys, angs, pits, zs;     // zs: -1e9 for 41 over the floor
+	int at;
 	AjarTitleCamera cam;
 
 	override void WorldLoaded(WorldEvent e)
@@ -290,30 +292,37 @@ class AjarEndShot : EventHandler
 		let cv = CVar.FindCVar("ajar_endshot");
 		string s = cv ? cv.GetString() : "";
 		if (s == "") return;
-		Array<String> v;
-		s.Split(v, ",");
-		if (v.Size() < 4) return;
-		at = (v[0].ToDouble(), v[1].ToDouble(), 0);
-		ang = v[2].ToDouble();
-		pit = v[3].ToDouble();
-		givenZ = v.Size() >= 5;
-		if (givenZ) at.z = v[4].ToDouble();
-		on = true;
+		Array<String> places;
+		s.Split(places, "/", TOK_SKIPEMPTY);
+		for (int i = 0; i < places.Size(); i++)
+		{
+			Array<String> v;
+			places[i].Split(v, ",");
+			if (v.Size() < 4) continue;
+			xs.Push(v[0].ToDouble()); ys.Push(v[1].ToDouble()); angs.Push(v[2].ToDouble()); pits.Push(v[3].ToDouble());
+			zs.Push(v.Size() >= 5 ? v[4].ToDouble() : -1e9);
+		}
+		on = xs.Size() > 0;
+		at = -1;
 	}
 
 	override void WorldTick()
 	{
 		if (!on) return;
-		if (!cam)
+		int k = clamp((level.maptime - FIRST) / HOLD, 0, xs.Size() - 1);
+		if (!cam || k != at)
 		{
-			Vector3 p = at;
-			if (!givenZ) p.z = level.PointInSector(at.xy).floorplane.ZAtPoint(at.xy) + 41;
+			at = k;
+			Vector3 p = (xs[k], ys[k], zs[k]);
+			if (zs[k] < -1e8) p.z = level.PointInSector(p.xy).floorplane.ZAtPoint(p.xy) + 41;
+			if (cam) cam.Destroy();
 			cam = AjarTitleCamera(Actor.Spawn("AjarTitleCamera", p));
 			if (!cam) { on = false; return; }
-			Console.Printf("AJARSHOT camera at (%.1f, %.1f, %.1f) facing %.1f, pitch %.1f", p.x, p.y, p.z, ang, pit);
+			cam.angle = angs[k];
+			cam.pitch = pits[k];
+			Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARSHOT %d at tic %d: (%.1f, %.1f, %.1f) facing %.1f, pitch %.1f", k, level.maptime, p.x, p.y, p.z, angs[k], pits[k]);
 		}
-		cam.angle = ang;
-		cam.pitch = pit;
+		Console.MidPrint(SmallFont, "");     // no level's opening words in the picture
 		for (int i = 0; i < MAXPLAYERS; i++)
 		{
 			if (!playeringame[i] || !players[i].mo) continue;

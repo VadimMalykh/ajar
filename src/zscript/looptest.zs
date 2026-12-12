@@ -52,6 +52,12 @@
 //  15  slow through the doors (Vadim, 2026-12-12: trapped by the time door at a slow step): the time door, the
 //      capsule's door and the mouth, each at 1, 2 and 4 units a tic and once with a stop of a second at every 4 units
 //      from 24 before the line to 40 past it; at each stop he still moves on and back (SlowDoors, below)
+//  16  the closing sequence (finale.zs), short: theme 45 asked for, THE END then black, the pictures in order, the
+//      cards in order and one at a time, the title's cell last, as long as the music, then where the game goes
+//  17  the closing sequence at full time: skipping (a press in the first picture does nothing; a press asks, a second
+//      within SKIP_TICS ends it); 18 at full time, the frames on screen (tools/smoke_LOOP_18.cfg)
+// In every mode the closing sequence runs a tenth as long (AjarLoop.finaleShort) but in 17 and 18; modes 1 and 2
+// check theme 45 at THE END, MAP01's piece from the capsule and the level left after the sequence.
 // Ids: AjarLoop's constants (loop.zs).
 // On MAP30 (map30test.zs MODE=2) mode 1 takes over from the landing before the breach, once the town's round is
 // walked (TakeOver): the same walk from "east through the breach" on, with MAP30's three walls down the street.
