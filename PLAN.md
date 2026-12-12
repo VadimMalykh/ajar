@@ -60445,3 +60445,34 @@ old hall AFTER), four pictures and five messages (every picture seen). His words
   table with a placeholder for his name: his to give. Twin Guitars is also MAP31's third fight since 2026-12-09
   ("The game has no end", 8): whether MAP31 keeps it is his to say. Task `map30-finale`.
 
+## MAP30: the look board for AFTER (task `map30-after-look`, 2026-12-12; a worker on Opus for Claude on Fable; his choice open)
+
+**The board, published** (the session, 2026-12-12): https://claude.ai/artifact/QBNrn8MFQF8PmJ4SWTzidS ("As You Were, the
+town after"): thirteen cameras, each in "as it is" and three looks, free and (but the square's two) taken; picks by
+part of the town (the square, the High Street, the Palace, the market hall, the arcade and the back lane), copied as
+text. The pictures are in the task's scratch, `board/` (RAM: gone with the task; the board keeps them).
+
+**What is built**, on the branch `map30-after-look` (4010ba5, d0fee09, 03953e7, df79fd2), unmerged until he has
+chosen: the switch `AJAR_AFTER30` (unset or 0 builds as main: pkgdiff of two quick builds, only `map30test.zs`
+differs, MAP30.wad identical), the looks applied by name (a table in `tools/after30.py` and one pass over AFTER's
+copy, hooked into `map_asyouwere.py` before `check_ids` and into `gfx.py` after `gfx_oldhall`), the tour `map30test.zs`
+mode 20 (`tools/smoke_MAP30_20.cfg`: the thirteen cameras with everything taken, then every stretch freed through
+the frames, then the thirteen again).
+- **1, Left standing**: about 108 of the town's pictures aged as `AJ30A*` (panes broken, boarded or dark, streaks,
+  rust, spalls, holes through to STONE2), the street's flats cracked over RROCK09, Doom's torches at the lamps, 35 of
+  Doom's dead and gore. Taken: the stretch's table as built. Weak (the worker's eye): subtle from afar; the foyer,
+  the auditorium and the market inside barely change; the rock patches read as brown puddles; the canopy not aged.
+- **2, Half taken**: upper storeys as look 1; ground storeys Doom's (brown metal or brick, its door, LITE5 and
+  COMPSTA pieces) over a ragged join, the ground in IWAD flats, fences BROWNHUG; 32 `AJ30B*` composites. Weak: every
+  building has the same ground-floor pieces; the broken panes of AJ30BW1 and BW2 are black blobs.
+- **3, Doom's town**: each building in Doom's materials with METAL frames and window crops where the panes were; 32
+  `AJ30C*` composites. Taken: hell's wear (SP_ROCK1, MARBFACE, SKINEDGE, LAVA1, SKSNAKE2). Weak: the upper windows
+  barely show; the arcade and trims fall back to plain METAL.
+Checks: each look builds and passes the build's checks; mapcheck the known pit only, thingcheck 0, in all four;
+MAP30 MODE 1 on look 1's package 29 of 29 after one change to the test (`squareNeverDooms` asked that AFTER's square
+floor be NOW's; under a look it has a name of AFTER's own: now "not Doom's taken floor, and NOW's or a name its look
+does not swap"); MODE 1 not run on looks 2 and 3. Seen by the session in the sheets: camera 6 stands with a blurred
+strip of wall at its right edge.
+**Open**: his choice, by part; then the chosen look (or mix) is built as the map's own, the weak points of the
+chosen ones mended first, and "Owed", MAP30, "The looks" loses "the town AFTER in Doom's look as a look board".
+
