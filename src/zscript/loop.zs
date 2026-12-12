@@ -82,6 +82,9 @@ class AjarLoop : EventHandler
 	const NIGHT_WEST = 2683;
 	const NIGHT_MOUTH = 2684;
 	const CELL_SOUTH = 2685;
+	// far sides no door opens (tools/ajarend.py OLD_IDS, TRUE_IDS): the old hall's BLUE and YELLOW, the true MAP01's
+	static const int LOOKS[] = { 2692, 2694, 2696, 2698 };
+	static const string LOOKS_TEX[] = { "AJDR2", "AJDR4", "AJDR2", "AJDR4" };
 	const BREACH = 2687;            // the breach's line on the gallery's side
 	const BREACH_TAG = 2688;        // the breach's sector
 	const SLAM_T = 2689;            // spots down the street where a wall is heard to fall
@@ -253,6 +256,12 @@ class AjarLoop : EventHandler
 		h.Link(CAPSULE_DOOR, 0, TIME_TEX);                  // the capsule's door, shut
 		h.Link(NIGHT_WEST, 0, TIME_TEX);
 		h.Link(NIGHT_MOUTH, CELL_SOUTH, "AJFRAME");         // the mouth, open onto the cell's south wall for good
+		// The far sides no door opens, shut: the game empties at load only the far sides of the doors there are
+		// (AjarHandler.WorldLoaded), and these are authored, as every portal line, with a target (MAP01's 101), so
+		// that until now the old hall's BLUE on the gallery and YELLOW in the east wall opened onto the true cell
+		// before RED was there (Vadim, 2026-12-13: "I tried to open blue door (exit frame) just in case, and somehow
+		// I went to the start room, but without any door there, just empty frame. I trapped there.")
+		for (int i = 0; i < LOOKS.Size(); i++) h.Link(LOOKS[i], 0, LOOKS_TEX[i]);
 		scene = -1;
 		Places();
 	}

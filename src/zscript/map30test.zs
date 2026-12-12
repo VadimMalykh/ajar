@@ -32,6 +32,7 @@
 //   the square, the forecourt and the lane (mode 4 takes them too, from its view 32 on); 7 the bus as a block: views
 //   over it from the square and from the lane, each door close (task `map30-square2`, the lab).
 //   10 the south ground walked at every time (task `map30-whole`); 11 its views, the plan and the board's names.
+//   19 the end's trap search (looptest.zs mode 19), handed over at once: MAP30's own end, its join as the level has it.
 //   20 AFTER's look, the tour of the look board (task `map30-after-look`; tools/after30.py, AJAR_AFTER30): AFTER only,
 //   thirteen cameras, those in or into R1, R2, R3 first taken, then all thirteen free.
 
@@ -237,6 +238,7 @@ class Map30Test : EventHandler
 		else if (mode == 6 && T() % 70 == 0) SquareViews(mo, T() / 70);
 		else if (mode == 7 && T() % 70 == 0) BusViews(mo, T() / 70);
 		else if (mode == 20) Tour(mo);
+		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
 		Drive(mo);
 	}
 
@@ -251,7 +253,7 @@ class Map30Test : EventHandler
 				String.Format("next %s, step %d, at tic %d (%d after the end took over); the end's walk %s", e.NextMap, step, tic, tic - handedAt, lt ? lt.summary : "none"));
 			Check("map01DoorsChangeNothingToTheEnd", map01Bad == 0 && lookupBad == 0, String.Format("%d tics; lookups %d tics; %s", map01Bad, lookupBad, map01BadWhy));
 		}
-		else Check("levelEndedEarly", false, String.Format("at tic %d, step %d", tic, step));
+		else if (mode != 19) Check("levelEndedEarly", false, String.Format("at tic %d, step %d", tic, step));
 		Done();
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the title next: nothing to start again)
 	}
