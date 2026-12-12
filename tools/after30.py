@@ -131,6 +131,8 @@ WOUNDS = {
     ("AJYF3", 1808, -3328): [("fall", 2, 94, 6, 150)],          # the foyer: the wall behind the stair broken through
     ("AJ29MW", 3216, -3584): [("fall", 120, 270, 10, 236)],     # the market hall: its east wall broken open by the clock
 }
+WOUND_LIGHT = 40          # a wound's faces lit over their sector's (the sidedef's light): the street is dark, and under
+                          # Doom's fading with distance a wound at the far end read as nothing (the board's views 4, 5)
 WOUND_NAMES = {}
 for _k, (_n, _x, _y) in enumerate(sorted(WOUNDS, key=lambda k: (k[0], k[2]))):
     WOUND_NAMES[(_n, _x, _y)] = f"AJ3W{code(_n)}{sum(1 for k in WOUND_NAMES if k[0] == _n) + 1}"
@@ -428,6 +430,7 @@ def apply(A):
                         if y0 <= y1 and y2 <= y0 + w:
                             assert new + (y2 - y1) <= w, (wn, p, q, new)      # the face within one 512 of it
                             sd[field] = wn
+                            sd["light"] = WOUND_LIGHT
                         elif y1 < y0 + w and y0 < y2:
                             raise AssertionError(f"MAP30 AFTER's wound {wn}: the face {p}-{q} runs past its 512")
     m.line_hook = hook
