@@ -11,20 +11,39 @@ BEFORE THEN's walls standing in, brighter (240); NOW the night of MAP29's NOW sq
 at NOW's light, and where a stretch is taken Doom's (the leak's look, TAKEN, the IWAD's textures by name).
 
 The ground, in NOW's coordinates:
-  the square R0   x 1664..2400, y 64..656, under a sky at the bus's height (144, as MAP22's square: nothing in it or
-                  seen over its walls is taller). Its walls are the fence's panels. In its south side west of the gate
+  the square R0   x 1664..2400, y 64..656, laid under a sky at the bus's height (144, as MAP22's square) and raised
+                  by HOUSES below. Its walls are the fence's panels, 144 high. In its south side west of the gate
                   a stone pier (x 1904..2000, 16 into the square) with frame a (105) in it, its mouth y 80 facing north,
-                  nothing but the stub behind it. The gateway (MAP22's): piers x 2208..2224 and 2352..2368 (faces), the
-                  passage x 2224..2352, y 48..64 under a soffit at 128, the lintel to 144 on both sides (a strip 4 deep
-                  under a sky at 144 on the forecourt's side, y 44..48, so that over the forecourt the lintel is not a
-                  wall to the sky); either side of it a body 144 high (y 44..64) whose faces are the fence. Open at
-                  every time. NOW a fence panel lies torn down in the forecourt beside it (FALLEN_PANEL, 4 high).
+                  nothing but the stub behind it. The gateway (MAP22's): piers x 2208..2224 and 2352..2368, the passage
+                  x 2224..2352, y 48..64 under a soffit at 128, the lintel to 144 on both sides. Open at every time.
+                  Houses round the square's south, east and west sides (task map30-square, 2026-12-12: MAP29's THE
+                  SKY OVER THE SQUARE, HOUSES; see HOUSES below): the open ground under the street's sky (512), every
+                  wall still 144 high under a closing strip 8 deep; on the three sides the strips are the houses' feet
+                  (a soffit at 144) carrying their fronts to 512: west of the gateway and on the west side MAP29's
+                  south houses (AJ29QW), east of it and on the east side the street's east front (AJ9XS), the
+                  shelter an arcade under the east house, a bay over frame a's pier, the gateway a way through under
+                  the houses. On the forecourt's side the houses' face to the street (AJ8XS west of the gateway's
+                  middle, AJ9XS east), 512 high, the forecourt's north side; over the gateway a foot 4 deep under a
+                  soffit at 144 (y 44..48) carries it, the piers' faces 4 behind. NOW a fence panel lies torn down in
+                  the forecourt beside the gateway (FALLEN_PANEL, 4 high).
                   The shelter x 2400..2688, y 496..656 (a roof at 128 over all of it), its brass door a shut face
                   (MAP28's AJ28DBD, LINE 6 over it) on its south wall x 2464..2528, the route board (three lamps: the
                   lines of a, b and c at that time, AjarHandler.BoardTick) on its east wall; the stop's post (2384,
-                  472). The bus, free-standing: its south face at y 704 (x 1776..2576), its north face y 848, its ends,
-                  the ground past them (x 1664..1776 and 2576..2688, y 656..920) and the strip behind it to the
-                  fence at y 920.
+                  472). The bus, free-standing: its south face at y 704 (x 1776..2576), its north face y 848, its ends.
+  the lane        (lane(); as MAP29's square by day has it) the pockets past the bus's ends x 1600..1776 and
+                  2576..2752, y 656..896 (176 wide: wider, a house's top would be cut over the bus's end), the west
+                  one's outer part x 1536..1600, y 656..720 (the west house's north end 136 long), the strip 48 deep
+                  behind the bus walked; behind it the lane x 1536..2816, y 896..1152 in full but fenced off along y
+                  896 (LANE_FENCE: the fence's panels, a blocking middle texture: seen, not entered; from inside it
+                  the houses' tops would be cut over the bus); its walls the fence's: two benches facing the bus (x
+                  1984 and 2240, 128 long, y 1008..1040; MAP29's BENCH: a seat 16 high, its back 44, its ends 28), the posters, the lamps at the
+                  ends of the north wall (1560, 1128) and (2792, 1128), the low brick piece under the depot's porch
+                  (x 2592..2688, y 1088..1152, roof 128, its fascia on three sides); in the north wall the depot's bus
+                  gate (x 2304..2432) its leaf down, and under the porch the wicket (x 2608..2672) shut in a recess 16
+                  deep. THEN and BEFORE MAP22's lane by day (Working Day: AJJ1QF0, the bills AJJ1P01..03, the new leaf
+                  AJ22GS, the wicket a shut door AJHDOR), the lamps unlit; NOW MAP29's NOW lane (AJQF, what is left of
+                  the posters AJQFA, AJQFB, the leaf rusted AJ22GSN, the wicket Doom's stone), the lamps lit with
+                  their pools; AFTER NOW's at AFTER's light, no lamps. Nothing to enter, nothing to take.
   the bus's line  three fixed doorways in the bus's south face (ajarmap.doorway 1, 2, 3), each a door of the bus 64
                   wide, 8 deep, then a squeeze 48 wide (16 deep: empty hands), a vestibule (y 728..760), the doorway's
                   mouth at y 760: 1 NOW (151) / AFTER (251) at slot 2, x 2080..2144; 2 NOW (152) / THEN (252) at slot
@@ -127,11 +146,21 @@ BRASS_DOOR = "AJ28DBD"                  # the shelter's brass door, LINE 6 over 
 NIGHT = dict(wall="AJXW2", ftex="AJXG2", ctex="AJXC2", rug="AJXR2")    # a night room (ajarmap.way_home)
 TRIM = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 m.align |= {HOUSES_W, HOUSES_E, STORE, BLIND, BLIND_SLOT, EXCH, EXCH_WIN, FACADE}   # laid by their place (MAP22's)
+m.align |= {"AJQF", "AJQB"}             # NOW's fence and brick, cut by the lane's pools (gfx_square.ALIGNED, as MAP29)
 
+# (the lane behind the bus: lane_brick the depot's brick on the lane's side under its porch, lane_fascia that porch's
+# edge, seat a bench's top and sides, leaf the depot's bus gate's shutter, wicket what shuts the gate from the lane:
+# by day a shut door, at night Doom's stone; posters (NOW's x or y of the piece, its wall, its texture): THEN MAP22's
+# whole bills by day (map_return_square.POSTERS), NOW what is left of them (MAP22's NOW pieces, as MAP29's NOW lane))
 DAY = dict(fence="AJJ1QF0", ground="AJJ1AS", slabs="AJJ1PV", soffit="AJJ1SC", shelter="AJJ1SS0", fascia="AJJ1SF0",
-           stone="AJ22GP", bus="E", sky="AJ22SKY", stand=1)          # MAP22's look 1, Working Day
+           stone="AJ22GP", bus="E", sky="AJ22SKY", stand=1,          # MAP22's look 1, Working Day
+           lane_brick="AJJ1DB1", lane_fascia="AJJ1DF0", seat=("AJJ1BE", "AJJ1BE0"), leaf="AJ22GS", wicket="AJHDOR",
+           posters=((1728, "N", "AJJ1P01"), (2432, "N", "AJJ1P02"), (768, "E", "AJJ1P03")))
 DARKNESS = dict(fence="AJQF", ground="AJQAS", slabs="AJQPV", soffit="AJQSC", shelter="AJQS", fascia="AJQSF",
-                stone="AJ22GPN", bus="B", sky="AJ7SKY", stand=4)     # MAP29's NOW square (MAP10's), MAP22's gate NOW
+                stone="AJ22GPN", bus="B", sky="AJ7SKY", stand=4,     # MAP29's NOW square (MAP10's), MAP22's gate NOW
+                lane_brick="AJQB", lane_fascia="AJQDF", seat=("AJQBE", "AJQBE"), leaf="AJ22GSN", wicket="TANROCK2",
+                posters=((1728, "N", "AJQFA"), (2432, "N", "AJQFA"), (2048, "N", "AJQFB"), (768, "E", "AJQFA"),
+                         (960, "W", "AJQFB")))
 LOOKS = {THEN: dict(DAY, light=224, street=224, room=176),
          BEFORE: dict(DAY, light=240, street=240, room=190),
          NOW: dict(DARKNESS, light=150, street=144, room=150),
@@ -196,9 +225,23 @@ BRASS_AT = (2464, 2528)                 # the brass door on the shelter's south 
 BOARD_AT = 560                          # the route board's lamps on the shelter's east wall, y 560..608
 STOP_POST = (2384, 472)
 BUS_X, BUS_Y = 1776, 704                # the bus's south face: its west end
-POCKETS = ((1664, 656, 1776, 920), (2576, 656, 2688, 920))
-BEHIND = (1776, 896, 2576, 920)         # the ground behind the bus (its north face's strip is y 848..896)
-BUS_FENCE_Y = 920
+GATE_MID = 2288                         # the gateway's middle: the two houses meet over it
+# the pockets past the bus's ends and the lane behind it, at every time, as MAP29's square by day has them
+# (map_secondfix: POCKET, POCKET_OUT, LANE_FENCE; MAP22's x -640..640 is x 1536..2816 here, its y 192 is y 896). The
+# bus is a solid block 144 high: over it the engine draws sky as far up as the sky goes, so a house's top seen over
+# the bus is cut. From a viewer d from the bus (eye 41: the bus's top at 103 / d) a front's top 512 at D shows at
+# 471 / D: it must stay under the bus's, D >= 4.57 d. tools: the sums in PLAN.md ("MAP30: houses round the square")
+POCKETS = ((1600, 656, 1776, 896), (2576, 656, 2752, 896))      # 176 wide (MAP29's; the bus's north strip y 848..896)
+POCKET_OUT = (1536, 656, 1600, 720)     # the west pocket's outer part: the west house's north end 136 long, not a tower
+LANE = (1536, 896, 2816, 1152)          # 256 deep, end to end: seen, not entered
+LANE_FENCE = ((1600, 896), (2752, 896))  # the fence along its south edge from pocket to pocket (MAP29's LANE_FENCE)
+LANE_LAMPS = ((1560, 1128), (2792, 1128))       # at the ends of its north wall (MAP22's, at every time; lit NOW)
+LANE_PORCH = (2592, 1088, 2688, 1152)   # the low brick piece under the depot's porch, its fascia on three sides
+DGATE = (2304, 2432)                    # the depot's bus gate in the north wall: its leaf down (MAP22's DGATE)
+WICKET = (2608, 2672)                   # the gate from the lane (MAP28's wicket) under the porch: shut
+BENCHES = (1984, 2240)                  # each x .. x + 128, y BENCH_Y .. + 32, facing the bus: MAP29's BENCH's body
+BENCH_Y = 1008
+POOLS = ((112, 25), (80, 50), (48, 80))  # MAP10's pools of lamplight (map_return_square.POOLS): half-width, + light
 BUS = {1: (NOW, AFTER), 2: (NOW, THEN), 3: (THEN, BEFORE)}   # doorway n: its frame end's time, its far end's
 BUS_SLOT = {1: 2, 2: 3, 3: 4}           # ... its door's slot in the south face (ajarmap.bus)
 BUS_DOOR_X = {n: BUS_X + 48 + 128 * k for n, k in BUS_SLOT.items()}     # 2080, 2208, 2336
@@ -297,7 +340,8 @@ def square(cp):
     cp.room((x1, 80, SQ_SPLIT, y2), **ground)
     cp.room((SQ_SPLIT, 80, x2, y2), **ground)
     cp.room((x1, y1, PIER[0], 80), **ground)
-    cp.room((PIER[1], y1, x2, 80), **ground)
+    cp.room((PIER[1], y1, GATE_MID, 80), **ground)      # (in two at the gateway's middle: the two houses' fronts)
+    cp.room((GATE_MID, y1, x2, 80), **ground)
     if L["sky"]:                        # the sky transfer: on the line between the two halves (never drawn)
         cp.cut((SQ_SPLIT, 300), (SQ_SPLIT, 364))
         cp.line((SQ_SPLIT, 300), (SQ_SPLIT, 364), special=190, args=(NOW_SKY_TAG if w == NOW else DAY_SKY_TAG, 255),
@@ -308,27 +352,33 @@ def square(cp):
     for a, b in (((PIER[0], y1), (PIER[0], 80)), ((PIER[0], 80), ma), (mb, (PIER[1], 80)), ((PIER[1], 80), (PIER[1], y1))):
         cp.line(a, b, mid=stone)
     over(cp, ma, mb, stone)
-    # the gateway: the bodies either side (the fence's height), the passage, the lintel's strip on the forecourt's side
-    body = dict(floor=SKY_LOW, ceil=SKY_TOP, ctex="F_SKY1", ftex="AJTRIMF", wall=L["fence"], side=L["fence"],
-                light=L["street"])
-    cp.room((WF, LINTEL_Y, GATE[0], GATE_Y), **body)
-    cp.room((GATE[1], LINTEL_Y, EF, GATE_Y), **body)
-    cp.line((WF, LINTEL_Y), (WF, GATE_Y), mid=HOUSES_W)     # the bodies' ends: the fronts' corners over them
-    cp.line((EF, LINTEL_Y), (EF, GATE_Y), mid=HOUSES_E)
+    # the gateway, a way through under the houses (Vadim's play, 2026-12-12: over the fence either side of it the
+    # street's fronts stood as two slabs, "city looks completely wrong"; MAP29's mend: houses()): on the square's
+    # side its piers, passage and lintel as they were, the house's foot laid over them by houses(); on the
+    # forecourt's side the house's face to the street, 512 high, the forecourt's north side from front to front (a
+    # corner with each front), and over the gateway a foot 4 deep under a soffit at 144 that carries that face: the
+    # piers' faces 4 behind it, the lintel over the passage
     passage = dict(floor=0, ceil=GATE_TOP, light=L["light"] - 8, wall=stone, ftex="AJTRIMF", ctex="AJTRIMF")
-    lintel = dict(floor=0, ceil=SKY_LOW, ctex="F_SKY1", light=L["street"], wall=stone, ftex=L["slabs"])
+    foot = dict(floor=0, ceil=SKY_LOW, ctex=L["soffit"], light=L["street"] - 8, wall=stone, ftex=L["slabs"])
     if w == AFTER:                      # R1's wall: the soffit down on the floor while R1 is taken
         passage.update(id=R1_TAG, raw=dict(stretch(R1), **heights(ceils=(GATE_TOP, 0), hold=True)))
-        lintel.update(raw=stretch(R1))
+        foot.update(raw=stretch(R1))
     cp.room((GATE[0], GATE_BACK, GATE[1], GATE_Y), **passage)
-    cp.room((GATE[0], LINTEL_Y, GATE[1], GATE_BACK), **lintel)
-    for x in GATE:
-        cp.line((x, GATE_BACK), (x, GATE_Y), lower=stone)
-        cp.line((x, LINTEL_Y), (x, GATE_BACK), lower=stone)
-    for y in (GATE_Y, LINTEL_Y):
+    g1, g2 = GATE_PIERS[0][0], GATE_PIERS[1][1]
+    cp.room((g1, LINTEL_Y, g2, GATE_BACK), **foot)
+    for a, b, tex in (((WF, LINTEL_Y), (g1, LINTEL_Y), HOUSES_W), ((g2, LINTEL_Y), (EF, LINTEL_Y), HOUSES_E)):
+        cp.cut(a, b)
+        cp.line(a, b, mid=tex)              # the houses' face to the forecourt, either side of the gateway
+    cp.cut((GATE_MID, LINTEL_Y))
+    for a, b, tex in (((g1, LINTEL_Y), (GATE_MID, LINTEL_Y), HOUSES_W), ((GATE_MID, LINTEL_Y), (g2, LINTEL_Y), HOUSES_E)):
+        cp.line(a, b, upper=tex, dontpegtop=True)    # ... and over the gateway, on its foot
+    # (the passage's sides 128 high, the piers' faces 144: both laid from the floor, so that their courses meet)
+    for x in GATE:                          # the passage's sides: the piers
+        cp.line((x, GATE_BACK), (x, GATE_Y), mid=stone, dontpegbottom=True)
+    for y in (GATE_Y, GATE_BACK):           # the piers' faces, on the square's side and (4 back) the forecourt's
         cp.cut(*[(x, y) for p in GATE_PIERS for x in p])
         for a, b in GATE_PIERS:
-            cp.line((a, y), (b, y), lower=stone)
+            cp.line((a, y), (b, y), mid=stone, dontpegbottom=True)
     for y in (GATE_Y, GATE_BACK):           # the lintel, 128..144, on the square's side and the forecourt's
         cp.line((GATE[0], y), (GATE[1], y), upper=stone, dontpegtop=True)
     # the shelter: a roof at 128, the brass door shut, the route board
@@ -341,11 +391,72 @@ def square(cp):
     cp.line((BRASS_AT[0], sy1), (BRASS_AT[1], sy1), mid=BRASS_DOOR)
     ajarmap.route_board(cp, (sx2, BOARD_AT), [(k + 1, cp.fid(n)) for k, n in enumerate((FRAME_A, FRAME_B, FRAME_C))])
     cp.thing(*STOP_POST, 20222, angle=0, args=(L["stand"],))
-    # the ground past the bus's ends and behind it
-    for box in POCKETS + (BEHIND,):
-        cp.room(box, **ground)
     if w != AFTER:
         for p in ((1696, 528), (1696, 96)):
+            cp.thing(*p, 2028)
+    lane(cp, ground)
+
+
+def pools(spots, base, box):
+    """The pools of light round lamps at `spots` inside `box`: features for ajarmap.shaped (map_return_square.pools)."""
+    out = []
+    for d, up in POOLS:
+        for x, y in spots:
+            a, b, c, e = max(x - d, box[0]), max(y - d, box[1]), min(x + d, box[2]), min(y + d, box[3])
+            if a < c and b < e:
+                out.append(((a, b, c, e), dict(light=min(255, base + up))))
+    return out
+
+
+def lane(cp, ground):
+    """The ground past the bus's two ends and the lane behind it (Vadim's play, 2026-12-12, of the strip 72 deep behind
+    the bus with the fence close behind it: "Again this part is wrong, same as it was in map29"), as MAP29's square
+    by day has them: the pockets 176 wide (POCKETS, the west one's outer part POCKET_OUT), the strip 48 deep behind the
+    bus walked, and behind it the lane in full but fenced off along its south edge (LANE_FENCE: the fence's panels, a
+    blocking middle texture: seen, not entered; from inside it the houses' tops would be cut over the bus). In it, as
+    MAP22 has it: its walls the fence's, 144 high; the two benches, the posters, the lamps at the ends of the north
+    wall, the low brick piece under the depot's porch with its fascia; the depot's bus gate its leaf down, the wicket
+    shut. By day (THEN, BEFORE) MAP22's lane in the Working Day look, the gate's new leaf, the wicket a shut door, the
+    lamps unlit; NOW MAP29's NOW lane, the leaf rusted, the wicket Doom's stone, the lamps lit with their pools; AFTER
+    NOW's at AFTER's light, the lamps dark (none). Laid under the low sky: raise_square_sky() raises the open ground."""
+    L, w = LOOKS[cp.when], cp.when
+    lit = LANE_LAMPS if w == NOW else ()
+    for box in POCKETS + (POCKET_OUT,):
+        ajarmap.shaped(cp, box, pools(lit, L["light"], box), **ground)
+    cp.line(*LANE_FENCE, mid=L["fence"], midboth=True, blocking=True, dontpegbottom=True, exact=True)
+    top, side = L["seat"]
+    seat = dict(ftex=top, side=side)
+    benches = []
+    for x in BENCHES:                       # MAP29's BENCH: a seat 16 high, its back 44, its ends 28
+        y = BENCH_Y
+        benches += [((x + 8, y, x + 120, y + 24), dict(seat, floor=16)), ((x, y + 24, x + 128, y + 32), dict(seat, floor=44)),
+                    ((x, y, x + 8, y + 24), dict(seat, floor=28)), ((x + 120, y, x + 128, y + 24), dict(seat, floor=28))]
+    porch = dict(ceil=SHELTER_TOP, ctex="AJBOARD", wall=L["lane_brick"])
+    ajarmap.shaped(cp, LANE, pools(lit, L["light"], LANE) + benches + [(LANE_PORCH, porch)], **ground)
+    x1, y1, x2, y2 = LANE_PORCH
+    for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x1, y1))):    # the porch's fascia: S, E, W
+        cp.line(a, b, upper=L["lane_fascia"], exact=True)
+    n = LANE[3]
+    for at, wall, tex in L["posters"]:      # the bills on the lane's and the east pocket's walls
+        a, b = {"N": ((at, n), (at + 64, n)), "E": ((POCKETS[1][2], at), (POCKETS[1][2], at + 64)),
+                "W": ((LANE[0], at), (LANE[0], at + 64))}[wall]
+        cp.cut(a, b)
+        cp.line(a, b, mid=tex, exact=True)
+    # the depot's bus gate: its leaf down to the ground (a sector shut on its floor), the channels either side
+    g1, g2 = DGATE
+    cp.cut((g1, n), (g2, n))
+    cp.room((g1, n, g2, n + 16), floor=0, ceil=0, wall=L["leaf"], ftex="AJTRIMF", ctex="AJTRIMF")
+    for x in DGATE:
+        cp.line((x, n), (x, n + 16), mid="AJTRIM")
+    # the wicket under the porch: a recess 16 deep in trim, the shut door (by day) or Doom's stone at its back, the
+    # brick over it to the porch's soffit
+    k1, k2 = WICKET
+    cp.cut((k1, n), (k2, n))
+    cp.room((k1, n, k2, n + 16), floor=0, ceil=96, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=L["light"] - 10)
+    cp.line((k1, n + 16), (k2, n + 16), mid=L["wicket"], dontpegbottom=True)
+    cp.line((k1, n), (k2, n), upper=L["lane_brick"], dontpegtop=True)
+    if w != AFTER:
+        for p in LANE_LAMPS:
             cp.thing(*p, 2028)
 
 
@@ -595,6 +706,292 @@ E.night(m, *NIGHT_AT)
 for _p in SLAMS:
     E.slam(m, *t.after.P(_p))
 
+# =================================================================================================================
+# HOUSES ROUND THE SQUARE (task map30-square, 2026-12-12: Vadim of the first version's square, "city looks completely
+# wrong", and of its mend by MAP22's way, the town seen only through the gateway: "no it's wrong (in map22 too). It
+# should be done as in map29"). MAP29's THE SKY OVER THE SQUARE: HOUSES (tools/map_secondfix.py raise_square_sky,
+# houses, sky_rule), at each of the four times. The square, its pockets, strips and lane are laid under the low sky;
+# here every open-air sector of them goes up to the street's sky (512), and along each of their edges that has no open
+# ground at 512 beyond it a closing strip RING deep keeps the low sky (144), so that every wall still ends at 144 with
+# the sky over it. A front that is seen must have its building: on the square's south, east and west sides
+# (HOUSES) the closing strips are the houses' feet, no sky (a soffit at 144), and each edge of a foot on open ground
+# carries the house's front from 144 to 512 (top-pegged, as over() lays the street's); each house's outer corner is
+# closed. A house ends only where the face that would turn its corner looks away from every place he can stand: the
+# south side's at the square's corners (where it meets the west and east houses), the west and east houses' at the
+# pockets' outer walls. Sky strips stay only where nothing tall stands behind them (SKY_STRIPS): round the bus, at
+# the pockets' outer walls, in the lane.
+# =================================================================================================================
+RING = 8
+HOUSE_W = "AJ29QW"                      # MAP29's south houses (gfx_secondfix: the storeys of MAP08's houses, 368 high)
+m.align |= {HOUSE_W}
+SQUARE_BOX = (1536, GATE_Y, 2816, LANE[3])  # the square with its pockets, its strips and the lane (NOW's)
+# the houses: their name, the box in which every closing strip is a house's foot, the front over it. West of the
+# gateway and on the west side one house of MAP29's south front (AJ29QW: no shops over a square), east of it and on
+# the east side the street's east front (AJ9XS): two buildings round the square's two southern corners, the gateway
+# between them
+HOUSES = [("west", (1536, GATE_Y, 1672, 664), HOUSE_W),
+          ("south-west", (1672, GATE_Y, GATE_MID, 96), HOUSE_W),
+          ("south-east", (GATE_MID, GATE_Y, EF, 96), HOUSES_E),
+          ("east", (EF - RING, GATE_Y, POCKETS[1][2], 664), HOUSES_E)]   # with the shelter (an arcade under it)
+SKY_STRIPS = {"the bus's faces and ends": (BUS_X - RING, BUS_Y - RING, BUS_X + 800 + RING, BUS_Y + 144 + RING),
+              "the west pocket's outer wall": (POCKETS[0][0], 664, POCKETS[0][0] + RING, LANE[1]),
+              "the west pocket's outer part (its west and north walls)": (POCKET_OUT[0], 664) + POCKET_OUT[2:],
+              "the east pocket's outer wall": (POCKETS[1][2] - RING, 664, POCKETS[1][2], LANE[1]),
+              "the lane (its walls, the depot's porch)": LANE}
+
+
+def bbox(poly):
+    xs, ys = [v[0] for v in poly], [v[1] for v in poly]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def is_rect(poly):
+    x1, y1, x2, y2 = bbox(poly)
+    return {(x1, y1), (x1, y2), (x2, y1), (x2, y2)} <= set(map(tuple, poly)) and \
+        all(v[0] in (x1, x2) or v[1] in (y1, y2) for v in poly)
+
+
+def inside(b, box):
+    return box[0] <= b[0] and b[2] <= box[2] and box[1] <= b[1] and b[3] <= box[3]
+
+
+def at(box, cp):
+    return (box[0] + cp.dx, box[1] + cp.dy, box[2] + cp.dx, box[3] + cp.dy)
+
+
+def open_top(j):
+    s = m.sectors[j]
+    return s["ctex"] == "F_SKY1" and s["ceil"] == SKY_TOP
+
+
+def raise_square_sky(cp):
+    """The square's open ground (cp's time) up to SKY_TOP, its closing strips RING deep at SKY_LOW (map_secondfix's)."""
+    from udmf import _clockwise
+    box = at(SQUARE_BOX, cp)
+    low = [i for i, s in enumerate(m.sectors) if s["ctex"] == "F_SKY1" and s["ceil"] == SKY_LOW
+           and inside(bbox(m.polys[i]), box)]
+    for i in low:
+        assert is_rect(m.polys[i]), f"MAP30's square: a sector that is not a rectangle {m.polys[i]}"
+        m.sectors[i]["ceil"] = SKY_TOP
+    on = {}                                 # open ground at SKY_TOP: the edges it lies on, by line
+    for j, (poly, s) in enumerate(zip(m.polys, m.sectors)):
+        if s["ctex"] != "F_SKY1" or s["ceil"] != SKY_TOP:
+            continue
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if a[0] == b[0]:
+                on.setdefault(("v", a[0]), []).append((min(a[1], b[1]), max(a[1], b[1]), j))
+            elif a[1] == b[1]:
+                on.setdefault(("h", a[1]), []).append((min(a[0], b[0]), max(a[0], b[0]), j))
+
+    def gaps(key, s, e, own):
+        cov = sorted((max(s, u), min(e, v)) for u, v, j in on.get(key, ()) if j != own and u < e and v > s)
+        out, p = [], s
+        for u, v in cov:
+            if u > p:
+                out.append((p, u))
+            p = max(p, v)
+        if p < e:
+            out.append((p, e))
+        return out
+
+    n = 0
+    for i in low:
+        x1, y1, x2, y2 = bbox(m.polys[i])
+        rings = [(x1, u, min(x1 + RING, x2), v) for u, v in gaps(("v", x1), y1, y2, i)]
+        rings += [(max(x2 - RING, x1), u, x2, v) for u, v in gaps(("v", x2), y1, y2, i)]
+        rings += [(u, y1, v, min(y1 + RING, y2)) for u, v in gaps(("h", y1), x1, x2, i)]
+        rings += [(u, max(y2 - RING, y1), v, y2) for u, v in gaps(("h", y2), x1, x2, i)]
+        if not rings:
+            continue
+        xs = sorted({x1, x2} | {c for r in rings for c in (r[0], r[2])})
+        ys = sorted({y1, y2} | {c for r in rings for c in (r[1], r[3])})
+        base, first = dict(m.sectors[i]), True
+        for c1, c2 in zip(xs, xs[1:]):          # the first piece takes the sector's own place, the others go at the end
+            for d1, d2 in zip(ys, ys[1:]):
+                props = dict(base)
+                if any(r[0] <= c1 and c2 <= r[2] and r[1] <= d1 and d2 <= r[3] for r in rings):
+                    props["ceil"] = SKY_LOW
+                    n += 1
+                poly = _clockwise([tuple(v) for v in rect(c1, d1, c2, d2)])
+                if first:
+                    m.polys[i], m.sectors[i], first = poly, props, False
+                else:
+                    m.polys.append(poly)
+                    m.sectors.append(props)
+    return len(low), n
+
+
+def square_rects(cp):
+    box = at(SQUARE_BOX, cp)
+    return {i: bbox(p) for i, p in enumerate(m.polys) if inside(bbox(p), box)}
+
+
+def beside(rects, i):
+    """What lies across each side of rectangle i: [(side, j, the shared part's ends)] (map_secondfix's)."""
+    x1, y1, x2, y2 = rects[i]
+    out = []
+    for j, (u1, v1, u2, v2) in rects.items():
+        if j == i:
+            continue
+        for hit, mine, lo, hi in ((u2 == x1, "W", max(y1, v1), min(y2, v2)), (u1 == x2, "E", max(y1, v1), min(y2, v2)),
+                                  (v2 == y1, "S", max(x1, u1), min(x2, u2)), (v1 == y2, "N", max(x1, u1), min(x2, u2))):
+            if hit and lo < hi:
+                x = {"W": x1, "E": x2}.get(mine)
+                y = {"S": y1, "N": y2}.get(mine)
+                out.append((mine, j, ((x, lo), (x, hi)) if x is not None else ((lo, y), (hi, y))))
+    return out
+
+
+def props_at(a, b):
+    """The properties the line a-b is written with (udmf Map.parts' props_for)."""
+    p = m.lineprops.get(frozenset((a, b)))
+    if p is not None:
+        return p
+    for key, val in m.lineprops.items():
+        if ajarmap._on(key, a, b):
+            return dict(val, whole=tuple(key)) if val.get("exact") else val
+    return {}
+
+
+def front_over(a, b, tex):
+    """The front `tex` from a house's foot (144) to the sky's edge (512) on the line a-b, top-pegged."""
+    for key in m.lineprops:
+        if key != frozenset((a, b)) and len(key) == 2 and all(ajarmap._on(frozenset((a, b)), v, v) for v in key):
+            raise ValueError(f"a house's front {a}-{b}: the line {tuple(key)} lies inside it")
+    m.lineprops[frozenset((a, b))] = dict(props_at(a, b), upper=tex, dontpegtop=True)
+
+
+def houses(cp):
+    """The closing strips in the houses' boxes become their feet (a soffit at SKY_LOW), their outer corners closed,
+    and every edge of a foot on open ground at SKY_TOP gets the house's front (map_secondfix's). Returns the feet and
+    the fronts."""
+    from udmf import _clockwise
+    L = LOOKS[cp.when]
+    rects = square_rects(cp)
+    boxes = [(name, at(box, cp), tex) for name, box, tex in HOUSES]
+    foot = {}
+    for i, b in rects.items():
+        s = m.sectors[i]
+        if s["ctex"] == "F_SKY1" and s["ceil"] == SKY_LOW:
+            for name, box, tex in boxes:
+                if inside(b, box):
+                    foot[i] = (name, tex)
+                    break
+    feet = [rects[i] for i in foot]
+
+    def covered(x1, y1, x2, y2):            # a foot along the whole of this side
+        return any(g[0] <= x1 and x2 <= g[2] and g[1] <= y1 and y2 <= g[3] for g in feet)
+    corners = []
+    for i, house in list(foot.items()):
+        x1, y1, x2, y2 = rects[i]
+        if x2 - x1 <= RING:
+            ends = [((x1, y2, x2, y2 + RING), "EW"), ((x1, y1 - RING, x2, y1), "EW")]
+        else:
+            ends = [((x2, y1, x2 + RING, y2), "NS"), ((x1 - RING, y1, x1, y2), "NS")]
+        for q, across in ends:
+            sides = [(q[2], q[1], q[2], q[3]), (q[0], q[1], q[0], q[3])] if across == "EW" else \
+                [(q[0], q[3], q[2], q[3]), (q[0], q[1], q[2], q[1])]
+            if q[2] - q[0] == RING and q[3] - q[1] == RING and any(covered(*sd) for sd in sides) \
+                    and q not in [c for c, h in corners]:
+                corners.append((q, house))
+    for q, house in corners:
+        hits = [j for j, b in rects.items() if open_top(j) and j not in foot and inside(q, b)]
+        if not hits:
+            continue
+        j = hits[0]
+        x1, y1, x2, y2 = rects[j]
+        xs, ys = sorted({x1, x2, q[0], q[2]}), sorted({y1, y2, q[1], q[3]})
+        base, first = dict(m.sectors[j]), True
+        for c1, c2 in zip(xs, xs[1:]):
+            for d1, d2 in zip(ys, ys[1:]):
+                poly = _clockwise([tuple(v) for v in rect(c1, d1, c2, d2)])
+                if first:
+                    m.polys[j], m.sectors[j], k, first = poly, dict(base), j, False
+                else:
+                    m.polys.append(poly)
+                    m.sectors.append(dict(base))
+                    k = len(m.sectors) - 1
+                rects[k] = (c1, d1, c2, d2)
+                if (c1, d1, c2, d2) == q:
+                    foot[k] = house
+    for i, (name, tex) in foot.items():
+        m.sectors[i].update(ceil=SKY_LOW, ctex=L["soffit"], d_house=name)
+    fronts = []
+    for i, (name, tex) in sorted(foot.items()):
+        for side, j, (a, b) in beside(rects, i):
+            if open_top(j):
+                front_over(a, b, tex)
+                fronts.append((a, b, tex))
+    return foot, fronts
+
+
+def sky_rule(cp):
+    """The square's open air at cp's time, as THE SKY OVER THE SQUARE says (map_secondfix.sky_rule): every sky at
+    SKY_TOP but the sky strips (SKY_LOW, at most RING across), and those only in SKY_STRIPS' boxes; on the south, east
+    and west sides every closing strip a house's foot (SKY_LOW under the soffit, at most RING across), every edge of a
+    foot on open ground at SKY_TOP with its house's front, top-pegged; each house there; the lane fenced off; the
+    pockets no wider than POCKETS (but the west one's outer part); the forecourt's north side the houses' face, no sky
+    under 512 along it. Returns the sky strips, the feet and the fronts."""
+    L = LOOKS[cp.when]
+    rects = square_rects(cp)
+    strips = {k: at(b, cp) for k, b in SKY_STRIPS.items()}
+    lows, feet = 0, []
+    for i, b in rects.items():
+        s = m.sectors[i]
+        x1, y1, x2, y2 = b
+        if s.get("d_house"):
+            box = at({name: box for name, box, tex in HOUSES}[s["d_house"]], cp)
+            assert s["ceil"] == SKY_LOW and s["ctex"] == L["soffit"] and min(x2 - x1, y2 - y1) <= RING and inside(b, box), \
+                f"MAP30's sky rule: a house's foot that is not one: {b} {s['ceil']} {s['ctex']}"
+            feet.append(i)
+            continue
+        if s["ctex"] != "F_SKY1" or s["ceil"] == SKY_TOP:
+            continue
+        assert s["ceil"] == SKY_LOW and min(x2 - x1, y2 - y1) <= RING, \
+            f"MAP30's sky rule: an open-air sector under a sky at {s['ceil']} that is no closing strip: {b}"
+        assert any(inside(b, box) for box in strips.values()), \
+            f"MAP30's sky rule: a sky strip in the square where a house stands: {b}"
+        lows += 1
+    for name, box, tex in HOUSES:
+        assert any(m.sectors[i]["d_house"] == name for i in feet), f"MAP30's sky rule: no house on the {name} side"
+    n = 0
+    for i in feet:
+        tex = {name: tex for name, box, tex in HOUSES}[m.sectors[i]["d_house"]]
+        for side, j, (a, b) in beside(rects, i):
+            if open_top(j):
+                p = props_at(a, b)
+                assert p.get("upper") == tex and p.get("dontpegtop"), \
+                    f"MAP30's sky rule: a house's foot {rects[i]} borders open ground at {a}-{b} with no front ({p})"
+                n += 1
+    fence = m.lineprops.get(frozenset(cp.P(p) for p in LANE_FENCE), {})
+    assert fence.get("mid") == L["fence"] and fence.get("blocking"), "MAP30's sky rule: the lane is not fenced off"
+    wide = [r for r in rects.values() if r[1] < LANE[1] + cp.dy and (r[0] < POCKETS[0][0] or r[2] > POCKETS[1][2])
+            and not inside(r, at(POCKET_OUT, cp))]
+    assert not wide, f"MAP30's sky rule: a pocket wider than POCKETS: {wide[:3]}"
+    # the forecourt's north side: the houses' face; along it no sky under the street's
+    y = LINTEL_Y + cp.dy
+    for i, p in enumerate(m.polys):
+        b = bbox(p)
+        if b[1] == y and WF <= b[0] and b[2] <= EF and b[3] <= GATE_Y + cp.dy:
+            s = m.sectors[i]
+            assert s["ctex"] != "F_SKY1" or s["ceil"] == SKY_TOP, f"MAP30's sky rule: a low sky on the forecourt's north side {b}"
+    return lows, len(feet), n
+
+
+HOUSE_COUNT = {}
+for _cp in t.copies:
+    _raised = raise_square_sky(_cp)
+    _feet, _fronts = houses(_cp)
+    HOUSE_COUNT[TN[_cp.when]] = _raised + sky_rule(_cp)
+    # frame a's mouth is used from its front (the square's side) only, and a line's front faces the sector declared
+    # first: the foot before the pier is a piece put at the end, after the frame's recess, so name the recess its back
+    _mouth = frozenset(_cp.P(p) for p in FRAME_A_AT)
+    _in = _cp.P((sum(p[0] for p in FRAME_A_AT) / 2, FRAME_A_AT[0][1] - 4))
+    _recess = [i for i, p in enumerate(m.polys) if bbox(p)[0] < _in[0] < bbox(p)[2] and bbox(p)[1] < _in[1] < bbox(p)[3]
+               and is_rect(p)]
+    assert len(_recess) == 1 and _mouth in m.lineprops, f"MAP30: frame a's recess or mouth not found at {_in}"
+    m.lineprops[_mouth]["back"] = _recess[0]
+
 # the sky: NOW's night, THEN's and BEFORE's day (sky transfers on the square's middle line); AFTER the level's own
 for _poly, _s in zip(m.polys, m.sectors):
     if _s["ctex"] != "F_SKY1":
@@ -607,6 +1004,7 @@ for _poly, _s in zip(m.polys, m.sectors):
         _s["raw"] = dict(_s["raw"], moreids=(str(_s["raw"].get("moreids", "")) + f" {_tag}").strip())
     else:
         _s["id"] = _tag
+
 
 # --- the times' ids ------------------------------------------------------------------------------------------------
 problems = ajarthen.check_ids(m)
