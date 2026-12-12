@@ -59158,3 +59158,31 @@ DoomEdNums 20584..20589.
 - The scales and the baskets are small on a 40 high stall.
 - The cold store's Stray door face (the rainbow ?) is the game's stray place face, as the call office's.
 - The canopy seen from under it shows the foyer's ceiling through the doorway as much as the soffit's lamps.
+
+## MAP22's gate and MAP29's third version: the last round (2026-12-12, Claude on Fable; the two tasks joined)
+
+`map29-bigger` was joined into `map22-gate` (one build, one merge), main merged at the turn (round-lab, its
+`solve.py`), packed at 071b7f0. The first two packs stopped with no message in MAP09's proof: main's new `solve.py`
+made every kept proof in the worktree's `build/proofs.json` stale, so all the levels were proved again in one process
+and it passed the build's 3 GB; main's `build/proofs.json` copied in, the pack proved MAP29 alone. (What
+`proofs-own-process` is for.)
+
+On the packed package:
+- Proofs: MAP22 `solvable in 10 door actions, 1212387 states, 0 stuck` (kept), MAP29 `solvable in 11 door actions,
+  627298 states, 0 stuck` (the session's model of the two blanks at the site had said the same before the brief).
+- `tools/pkgdiff.py` against main's package (b477a00's): 6156 entries identical, 11 differ (animdefs, mapinfo,
+  maps/MAP22.wad, maps/MAP29.wad, sprites/AJ2VA0, zscript.zs, ajar.zs, blank.zs, map22.zs, map29.zs, map29test.zs), one
+  gone (AJJ1TT0, look 1's old sheet, no longer used), 76 new (the town's pictures, AJ22GP, AJ22GPN, BLANK V's, the two
+  town scripts). The classic package: 14 of 14 identical.
+- mapcheck: MAP22 26 problems (main's), MAP29 2 (MAP04's two slots, main's), 4 secret sectors; thingcheck and
+  itemcheck 0 for both.
+- MAP22: MODE 14 19 checks 0 failed; 1 106/0; 2 14/0; 8 34/0; 9 34/0; 11 24/0; 12 1/0; 40 10/0; 3, 4, 5, 6, 7, 10,
+  13, 17 with no failed line and no script error.
+- MAP29: 1 55/0; 2 54/0; 3 31/0; 11 28/0; 13 54/0; 14 19/0; 15 19/0; 17 17/0; 18 15/0 (skill 2: every one after him
+  by 60.6 s after the turn); 19 56/0; 22 14/0; 23 24/0; 24 12/0; 25 10/0; 28 13/0; 40 33/0; 41 11/0; 42 and 43 6/0
+  with 47 pictures each; 44 15/0; 45 8/0; 46 6/0; 47 6/0; 48 15/0; the picture modes 27, 29, 30. No script error.
+- The blank doors' labs, since `blank.zs` gained BLANK V: BLANK 1 21/0, 2 54/0; FITTER 1 23/0, 5 37/0.
+- Pictures looked at by the session: MAP22's fourteen views THEN and NOW; MAP29's 47 views by night and by day, the
+  audience before the screen, the ports from the seats, the cold store, the fire point and the first-aid post.
+
+Not played by hand by anybody.
