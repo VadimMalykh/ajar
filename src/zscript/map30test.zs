@@ -4,9 +4,15 @@
 // The square R0 x 1664..2400, y 64..656 (the shelter x 2400..2688, y 496..656; the bus's south face y 704, its strip
 // y 656..704); the gateway x 2224..2352, y 48..64. The High Street x 2048..2400: R1 y -1120..44 (with the forecourt
 // and the night room's hall x 2400..2560, y -368..-272), R2 y -1776..-1120 (its wall strip y -1136..-1120), R3 y
-// -2944..-1776 (its strip y -1792..-1776; the safe deposit's pavement x 2400..2480 south of y -2048). Frames: a 105 in
-// the square's south side (x 1920..1984, y 80), b 106 and c 107 in the west front (x 2044, y -1100..-1036 and
-// -1756..-1692). Rooms: X1 x 2480..2800, y -256..0 (floor 48), X2 x 2528..2848, y -1008..-752 (96), X3 x 2592..2848,
+// -2944..-1776 (its strip y -1792..-1776; the safe deposit's pavement x 2400..2480 south of y -2048), and south of it
+// MAP29's town (tools/map_secondfix_town.py): the street to the viaduct (y -3840), the picture house x 1104..2048, y
+// -3584..-3104 (its front open at x 2048, y -3408..-3280, the foyer at 48, the auditorium x 1136..1648 in tiers, its back
+// exit x 1104..1136, y -3552..-3488), the market x 2400..3232, y -3760..-3088 (gateways y -3616..-3488, -3360..-3232),
+// the arcade x 1560..2048, y -1600..-1472, the back lane L1 x 1432..1560, y -2976..-800 (the dock's gate at y -800,
+// shut), L2 and L3 to the back exit. AFTER: R2 also the arcade and L1 north of y -1776 (Doom's wall across L1 a strip y
+// -1792..-1776 as the street's), R3 all south of it. Frames: a 105 in the square's south side (x 1920..1984, y 80), b
+// 106 in the auditorium's south wall (x 1184..1248, y -3572, facing north), c 107 in the market hall's east wall under
+// the clock (x 3220, y -3456..-3392, facing west). Rooms: X1 x 2480..2800, y -256..0 (floor 48), X2 x 2528..2848, y -1008..-752 (96), X3 x 2592..2848,
 // y -1776..-1456 (144); far sides BLUE 202, YELLOW 204, PINK 206; home frames 108, 109, 110. Ids: NOW n, THEN n + 20,
 // BEFORE n + 40, AFTER n + 60. The bus's doorways: 151 NOW / 251 AFTER (x 2080..2144), 152 NOW / 252 THEN (2208..2272),
 // 153 THEN / 253 BEFORE (2336..2400), each behind a squeeze at y 712. The route board's lamps 600 + a frame's id.
@@ -19,7 +25,8 @@
 //   1 the start (the end's doors and places too); 2 the whole walk: the town's round (six door actions, the bus six
 //   times), up the steps to the landing, then looptest.zs's walk from there (LoopTest.TakeOver: through the breach,
 //   Seize, the old hall, the old cell, the capsule, the night room, the mouth, RED hung in 101, THE END, the level
-//   left); MAP01's two doors watched every tic; 3 refusals; 4 views (screenshots, cfg).
+//   left); MAP01's two doors watched every tic; 3 refusals (and AFTER with R2 free and R3 taken: no way south); 4 views
+//   (screenshots, cfg); 10 the south ground walked at every time; 11 its views, the plan and the board's names.
 
 class Map30Test : EventHandler
 {
@@ -215,6 +222,8 @@ class Map30Test : EventHandler
 		else if (mode == 2) Walk(mo);
 		else if (mode == 3) Refusals(mo);
 		else if (mode == 4) Views(mo);
+		else if (mode == 10) Ground(mo);
+		else if (mode == 11) GroundViews(mo);
 		Drive(mo);
 	}
 
@@ -370,6 +379,31 @@ class Map30Test : EventHandler
 	// from the square through the gateway into the forecourt (time t)
 	void ToStreet(int t) { Go(2288, 200 + Y(t)); Go(2288, 20 + Y(t)); Go(2240, -200 + Y(t)); }
 	void ToSquare(int t) { Go(2288, -100 + Y(t)); Go(2288, 20 + Y(t)); Go(2288, 300 + Y(t)); }
+	// from the street into the picture house by its front, the foyer, the south passage, the auditorium's side aisle to
+	// before b (on its south wall); and back out to the street
+	void ToB(int t)
+	{
+		double y = Y(t);
+		Go(2224, -3344 + y); Go(2100, -3344 + y); Go(1930, -3344 + y); Go(1930, -3504 + y); Go(1780, -3504 + y); Go(1640, -3504 + y);
+		Go(1600, -3536 + y); Go(1216, -3528 + y);
+	}
+	void FromB(int t)
+	{
+		double y = Y(t);
+		Go(1600, -3536 + y); Go(1640, -3504 + y); Go(1780, -3504 + y); Go(1930, -3504 + y); Go(1930, -3344 + y); Go(2100, -3344 + y); Go(2224, -3344 + y);
+	}
+	// from the street into the market by its north gateway, along the middle aisle and down the clock's to before c (on
+	// the east wall); and back out to the street
+	void ToC(int t)
+	{
+		double y = Y(t);
+		Go(2240, -3296 + y); Go(2380, -3296 + y); Go(2600, -3312 + y); Go(3150, -3312 + y); Go(3150, -3424 + y);
+	}
+	void FromC(int t)
+	{
+		double y = Y(t);
+		Go(3150, -3312 + y); Go(2600, -3312 + y); Go(2380, -3296 + y); Go(2240, -3296 + y);
+	}
 	void Walk(Actor mo)
 	{
 		switch (step)
@@ -385,10 +419,10 @@ class Map30Test : EventHandler
 				Next();
 			}
 			break;
-		case 2:     // through the gateway, along R1 to b, through YELLOW's old self (forty years) into X2
-			if (T() == 0) { ToStreet(AjarThen.T_NOW); Go(2100, -1068); }
+		case 2:     // through the gateway, down the street into the picture house to b, through YELLOW's old self (forty years) into X2
+			if (T() == 0) { ToStreet(AjarThen.T_NOW); ToB(AjarThen.T_NOW); }
 			else if (Arrived() && !fwd) { Front(mo, 106, 30); Keys(WALKKEY); }
-			if (T() > 0) Upto(InPlace(mo, 5, AjarThen.T_NOW) && mo.pos.x > 2580, 1500, "throughYellowOldSelfNowIntoX2", Where(mo));
+			if (T() > 0) Upto(InPlace(mo, 5, AjarThen.T_NOW) && mo.pos.x > 2580, 2500, "throughYellowOldSelfNowIntoX2", Where(mo));
 			break;
 		case 3:     // the chain: down into X1, before h1
 			if (T() == 0) { Go(2600, -880); Go(2688, -800); Go(2688, -700); Go(2688, -220); Go(2740, -128); }
@@ -409,7 +443,7 @@ class Map30Test : EventHandler
 			break;
 		case 6: Bus(mo, 2240, AjarThen.T_NOW, AjarThen.T_THEN, "busNowToThen"); break;
 		case 7:     // 3. YELLOW down, THEN, in b
-			if (T() == 0) { ToStreet(AjarThen.T_THEN); Go(2100, -1068 + OFF); }
+			if (T() == 0) { ToStreet(AjarThen.T_THEN); ToB(AjarThen.T_THEN); }
 			else if (Arrived() && T() < 1000) { Front(mo, 126); PressUse(mo); stepTic = tic - 1000; }
 			else if (T() == 1001)
 			{
@@ -418,10 +452,10 @@ class Map30Test : EventHandler
 				Next();
 			}
 			break;
-		case 8:     // along to R2 and c, through PINK's old self (ten years) into X3
-			if (T() == 0) { Go(2200, -1300 + OFF); Go(2100, -1724 + OFF); }
+		case 8:     // out of the picture house, across the street into the market to c, through PINK's old self (ten years) into X3
+			if (T() == 0) { FromB(AjarThen.T_THEN); ToC(AjarThen.T_THEN); }
 			else if (Arrived() && !fwd) { Front(mo, 127, 30); Keys(WALKKEY); }
-			if (T() > 0) Upto(InPlace(mo, 6, AjarThen.T_THEN) && mo.pos.y - OFF > -1740, 1000, "throughPinkOldSelfThenIntoX3", Where(mo));
+			if (T() > 0) Upto(InPlace(mo, 6, AjarThen.T_THEN) && mo.pos.y - OFF > -1740, 2000, "throughPinkOldSelfThenIntoX3", Where(mo));
 			break;
 		case 9:     // the chain: down into X2, before h2
 			if (T() == 0) { Go(2816, -1700 + OFF); Go(2816, -1420 + OFF); Go(2816, -980 + OFF); Go(2780, -880 + OFF); }
@@ -441,7 +475,7 @@ class Map30Test : EventHandler
 			break;
 		case 12: Bus(mo, 2368, AjarThen.T_THEN, AjarThen.T_BEFORE, "busThenToBefore"); break;
 		case 13:    // 5. PINK down, BEFORE, in c
-			if (T() == 0) { ToStreet(AjarThen.T_BEFORE); Go(2200, -1300 + 2 * OFF); Go(2100, -1724 + 2 * OFF); }
+			if (T() == 0) { ToStreet(AjarThen.T_BEFORE); ToC(AjarThen.T_BEFORE); }
 			else if (Arrived() && T() < 1000) { Front(mo, 147); PressUse(mo); stepTic = tic - 1000; }
 			else if (T() == 1001)
 			{
@@ -450,9 +484,9 @@ class Map30Test : EventHandler
 				Next();
 			}
 			break;
-		case 14:    // up the open ground into X3, before h3
-			if (T() == 0) { Go(2380, -1616 + 2 * OFF); Go(2640, -1616 + 2 * OFF); Go(2720, -1520 + 2 * OFF); }
-			else Upto(Arrived() && InPlace(mo, 6, AjarThen.T_BEFORE), 800, "upTheOpenGround", Where(mo));
+		case 14:    // out of the market, up the street, up the open ground into X3, before h3
+			if (T() == 0) { FromC(AjarThen.T_BEFORE); Go(2240, -1616 + 2 * OFF); Go(2380, -1616 + 2 * OFF); Go(2640, -1616 + 2 * OFF); Go(2720, -1520 + 2 * OFF); }
+			else Upto(Arrived() && InPlace(mo, 6, AjarThen.T_BEFORE), 2000, "upTheOpenGround", Where(mo));
 			break;
 		case 15:    // 6. PINK into h3, BEFORE
 			if (T() == 0) { Front(mo, 150); PressUse(mo); }
@@ -592,9 +626,145 @@ class Map30Test : EventHandler
 				Check("squeezeStopsBlue", TimeOf(mo) == AjarThen.T_NOW && mo.pos.y < 760 && h.carried == blue, Where(mo));
 				Front(mo, 105); PressUse(mo);
 			}
-			else if (T() == 61) { Check("blueBack", blue.frame == F(105) && OldIn(165, blue, 40, 262) && lk.IsTaken(1), h.said); Done(); Next(); }
+			else if (T() == 61) { Check("blueBack", blue.frame == F(105) && OldIn(165, blue, 40, 262) && lk.IsTaken(1), h.said); Next(); }
+			break;
+		case 4:     // AFTER with R1 and R2 free and R3 taken (BLUE and YELLOW home by script): Doom's wall across the lane and
+			// across the street holds him north of y -1776
+			if (T() == 0)
+			{
+				UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129);
+			}
+			else if (T() == 2)
+			{
+				Check("r2FreeR3Taken", !lk.IsTaken(1) && !lk.IsTaken(2) && lk.IsTaken(3) && Gate(2) > 511 && Gate(3) < 1 && CZ(1496, -1784 + AY) < 1
+					&& CZ(1496, -1700 + AY) > 127, Gates() .. String.Format("; the lane's strip %.0f, the lane %.0f", CZ(1496, -1784 + AY), CZ(1496, -1700 + AY)));
+				Through(mo, 1496, -1700 + AY, 270);
+			}
+			else if (T() == 72)
+			{
+				Check("r3TakenHoldsTheLane", TimeOf(mo) == AjarThen.T_AFTER && mo.pos.y - AY > -1776, Where(mo));
+				Through(mo, 2224, -1700 + AY, 270);
+			}
+			else if (T() == 142)
+			{
+				Check("r3TakenHoldsTheStreet", TimeOf(mo) == AjarThen.T_AFTER && mo.pos.y - AY > -1776, Where(mo));
+				Done(); Next();
+			}
 			break;
 		}
+	}
+
+	// --- 10: the south ground walked at each time (real movement): from the stop down the street to the viaduct (its
+	// gates hold), into the picture house by its front, through the foyer and a passage, down the auditorium's side
+	// aisle, out by the back exit (USE), up the back lane (the dock's gate holds), through the arcade, across into the
+	// market by a gateway and back to the square; NOW, THEN, BEFORE, and AFTER once the three stretches are freed
+	int gTime, gLeg;
+	static const int GTIMES[] = { AjarThen.T_NOW, AjarThen.T_THEN, AjarThen.T_BEFORE, AjarThen.T_AFTER };
+	bool Near(Actor mo, double x, double y, int t, double r = 24) { return TimeOf(mo) == t && (mo.pos.xy - (x, y + Y(t))).Length() < r; }
+	void G(double x, double y) { Go(x, y + Y(GTIMES[gTime])); }
+	void Ground(Actor mo)
+	{
+		if (gTime >= 4) return;
+		int t = GTIMES[gTime];
+		string tn = TN(t);
+		double yt = Y(t);
+		switch (gLeg)
+		{
+		case 0:     // at the stop; AFTER first the three doors home by script (all three stretches free)
+			if (T() == 0)
+			{
+				if (t == AjarThen.T_AFTER)
+				{
+					UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150);
+				}
+				Pose(mo, 2288, 300 + yt, 270);
+			}
+			else if (T() == 40)
+			{
+				if (t == AjarThen.T_AFTER) Check("groundAfterFree", !lk.IsTaken(1) && !lk.IsTaken(2) && !lk.IsTaken(3), Gates());
+				gLeg++; Next();
+			}
+			break;
+		case 1:     // down the whole street to the viaduct
+			if (T() == 0) { ToStreet(t); G(2240, -1500); G(2240, -3000); G(2224, -3790); }
+			else if (Upto(Arrived() && Near(mo, 2224, -3790, t), 2500, "groundViaduct" .. tn, Where(mo))) gLeg++;
+			break;
+		case 2:     // the gates under the arch hold
+			if (T() == 0) Through(mo, 2224, -3800 + yt, 270);
+			else if (T() == 50) { Keys(); Check("groundGatesHold" .. tn, mo.pos.y - yt > -3840 + 15, Where(mo)); gLeg++; Next(); }
+			break;
+		case 3:     // into the picture house by its front, the foyer
+			if (T() == 0) { G(2224, -3344); G(2100, -3344); G(1930, -3344); }
+			else if (Upto(Arrived() && Near(mo, 1930, -3344, t) && mo.pos.z == 48, 800, "groundFoyer" .. tn, Where(mo))) gLeg++;
+			break;
+		case 4:     // a passage, the back of the auditorium, down its side aisle to the back exit
+			if (T() == 0) { G(1930, -3504); G(1780, -3504); G(1640, -3504); G(1600, -3536); G(1170, -3528); G(1160, -3520); }
+			else if (Upto(Arrived() && Near(mo, 1160, -3520, t) && mo.pos.z == 0, 1000, "groundAuditorium" .. tn, Where(mo))) gLeg++;
+			break;
+		case 5:     // out by the back exit: USE opens it
+			if (T() == 0) { Pose(mo, 1160, -3520 + yt, 180); PressUse(mo); }
+			else if (T() == 50) G(1040, -3520);
+			else if (T() > 50 && Upto(Arrived() && Near(mo, 1040, -3520, t), 300, "groundBackExit" .. tn, Where(mo))) gLeg++;
+			break;
+		case 6:     // up the lane to the dock's gate
+			if (T() == 0) { G(1040, -3040); G(1496, -3040); G(1496, -860); }
+			else if (Upto(Arrived() && Near(mo, 1496, -860, t), 1200, "groundLane" .. tn, Where(mo))) gLeg++;
+			break;
+		case 7:     // the dock's gate holds
+			if (T() == 0) Through(mo, 1496, -860 + yt, 90);
+			else if (T() == 50) { Keys(); Check("groundDockGateShut" .. tn, mo.pos.y - yt < -800 - 15, Where(mo)); gLeg++; Next(); }
+			break;
+		case 8:     // back down the lane, through the arcade to the street
+			if (T() == 0) { G(1496, -1536); G(1600, -1536); G(1800, -1536); }
+			else if (T() > 0 && Arrived() && Near(mo, 1800, -1536, t) && wx.Size() == 3) { Check("groundInTheArcade" .. tn, SectorAt(1800, -1536 + yt).CenterCeiling() <= 200 + 8, Where(mo)); G(2100, -1536); }
+			else if (Upto(Arrived() && Near(mo, 2100, -1536, t), 1000, "groundArcade" .. tn, Where(mo))) gLeg++;
+			break;
+		case 9:     // across into the market by its north gateway
+			if (T() == 0) { G(2240, -1536); G(2240, -3296); G(2380, -3296); G(2600, -3312); }
+			else if (Upto(Arrived() && Near(mo, 2600, -3312, t) && mo.pos.z == 8, 1500, "groundMarket" .. tn, Where(mo))) gLeg++;
+			break;
+		case 10:    // and back to the square
+			if (T() == 0) { G(2380, -3296); G(2240, -3296); G(2240, -200); ToSquare(t); }
+			else if (Upto(Arrived() && InPlace(mo, 0, t), 2500, "groundBackToTheSquare" .. tn, Where(mo)))
+			{
+				gLeg = 0; gTime++;
+				if (gTime >= 4) Done();
+			}
+			break;
+		}
+	}
+
+	// --- 11: views of the south ground, the plan and the board's names (the cfg's screenshot every 70 tics) ----------
+	// (x, y NOW's, angle, pitch, time); after view FREED_AT the three doors go home by script (AFTER all free)
+	static const double VX[] = { 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224,      2370, 2370, 2016, 2016, 1630, 1630,
+		1216, 1216, 2140, 2140, 2620, 2620, 2200, 2200, 1496, 1496, 1496,                 1496, 1496, 2224, 2370, 2016, 1630, 2140, 2620, 2200, 1496,
+		1496, 1496, 2224, 2224, 2370, 2016, 1630, 2140, 2620,                             2496, 2608, 2600, 2608, 2608 };
+	static const double VY[] = { -2980, -3780, -2980, -3780, -2980, -3780, -2980, -3780, -3344, -3344, -3344, -3344, -3440, -3440,
+		-3480, -3480, -3424, -3424, -3312, -3312, -1536, -1536, -1536, -1536, -1000,      -1650, -1950, -2980, -3344, -3344, -3440, -3424, -3312, -1536, -1536,
+		-1650, -1950, -2980, -3780, -3344, -3344, -3440, -3424, -3312,                    536, 560, 584, 560, 560 };
+	static const double VA[] = { 270, 90, 270, 90, 270, 90, 270, 90,                   180, 180, 200, 200, 185, 185,
+		270, 270, 0, 0, 340, 340, 180, 180, 90, 270, 90,                                   270, 90, 270, 180, 200, 185, 0, 340, 180, 90,
+		270, 90, 270, 90, 180, 200, 185, 0, 340,                                          340, 270, 0, 270, 270 };
+	static const double VP[] = { 0, 0, 0, 0, 0, 0, 0, 0,                               -10, -10, 0, 0, 0, 0,
+		0, 0, -10, -10, -6, -6, 0, 0, 0, 0, 0,                                             0, 0, 0, -10, 0, 0, -10, -6, 0, 0,
+		0, 0, 0, 0, -10, 0, 0, -10, -6,                                                   0, 0, 0, 0, 0 };
+	static const int VT[] = { 0, 0, 1, 1, 2, 2, 3, 3,                                  0, 1, 0, 1, 0, 1,
+		1, 0, 1, 0, 2, 0, 1, 0, 0, 0, 0,                                                   3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+		3, 3, 3, 3, 3, 3, 3, 3, 3,                                                         3, 3, 3, 0, 1 };
+	const FREED_AT = 35;
+	void GroundViews(Actor mo)
+	{
+		if (T() % 70 != 0) return;
+		int v = T() / 70;
+		if (v >= VX.Size()) { Info(String.Format("views: %s", Gates())); Done(); return; }
+		if (v == FREED_AT)
+		{
+			UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150);
+			Info(String.Format("views: freed; %s", Gates()));
+		}
+		int t = GTIMES[VT[v]];
+		Pose(mo, VX[v], VY[v] + Y(t), VA[v], VP[v]);
+		Info(String.Format("view %d: %s %s", v, Where(mo), Gates()));
 	}
 
 	// --- 4: views (the cfg's screenshot every 70 tics) ------------------------------------------------------------

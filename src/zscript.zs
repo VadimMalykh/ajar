@@ -155,4 +155,5 @@ version "4.10"
 #include "zscript/flood.zs"               // the flood's lab (map FLOOD): a flood of Doom's monsters from MAP01's vault through GREEN and RED (it includes floodtest.zs)
 #include "zscript/flip.zs"                // the 64 Flip's lab (map FLIP): the Flip's rule on an ordinary 64 door
 #include "zscript/fliptest.zs"
+#include "zscript/map30.zs"               // MAP30 "As You Were": its own things (the signal out by day)
 #include "zscript/map30test.zs"           // MAP30 "As You Were": the town and the round, its tests

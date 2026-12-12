@@ -248,6 +248,9 @@ def build(M):
     import ajarmap
     import gfx_cinema
     m = M.m
+    # MAP30 (tools/map_asyouwere.py) lays this ground at four times through a stand-in for MAP29's module: with
+    # GROUND_ONLY the ground alone, no cold store inside (a shut room), no company of THE DAY
+    ground = getattr(M, "GROUND_ONLY", False)
     m.align |= ALIGNED | gfx_cinema.ALIGNED
     LT, PAVE, OPEN, LAMP = M.LT, M.PAVE, M.OPEN, M.LAMP
     first = len(m.sectors)
@@ -573,13 +576,15 @@ def build(M):
     cx1, cy1, cx2, cy2 = COLD_BOX
     wall((cx1, cy1), (cx1, cy2), COLD_OUT)
     wall((cx1, cy2), (hx2, cy2), COLD_OUT)
-    cold_store(M, m, body, control)
+    if not ground:
+        cold_store(M, m, body, control)
     c1, c2 = COLD_DOOR[0], COLD_DOOR[2]
     m.sector(rect(*COLD_DOOR), floor=HALL_FLOOR, ceil=HALL_FLOOR, light=LIGHT["cold"], wall=COLD_DOOR_TEX, ftex="AJTRIMF",
              ctex="AJTRIMF", id=COLD_DOOR_TAG)
     m.line((c1, cy2), (c2, cy2), upper=COLD_DOOR_TEX, dontpegtop=True)
     # USE from inside opens it, once, and it stays open (Door_Open); from the hall it is the shut face it was
-    m.line((c1, COLD[3]), (c2, COLD[3]), upper=COLD_DOOR_IN, special=11, args=(COLD_DOOR_TAG, 16), playeruse=True)
+    if not ground:
+        m.line((c1, COLD[3]), (c2, COLD[3]), upper=COLD_DOOR_IN, special=11, args=(COLD_DOOR_TAG, 16), playeruse=True)
     for x in (c1, c2):
         m.line((x, COLD[3]), (x, cy2), mid="AJTRIM")
     # the first-aid post's niche on the north wall: a reveal 4, the shutter down 8 (MAP22's), a box 20 deep behind
@@ -599,6 +604,8 @@ def build(M):
             id=CLOCK_TID, args=(1, CLOCK_AT["size"]))
 
     # THE DAY: the companies (after every other ambusher of the level: none laid before is thinned otherwise)
+    if ground:
+        return []
     turn = M.TURN
     for kind, p in AUDIENCE:
         ajarmap.ambush(m, turn, kind, p, angle=180, arg=SEATED)
