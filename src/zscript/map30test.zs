@@ -1056,17 +1056,31 @@ class Map30Test : EventHandler
 	//   front with the arcade's mouth square-on from the roadway (R2); 7 the safe deposit's front and the steps
 	//   (R3); 8 the Palace's front (R3); 9 its foyer (R3); 10 the auditorium (R3); 11 the market hall (R3); 12 the
 	//   arcade (R2); 13 the back lane south of the dock's gate (R2)
-	static const double TX[] = { 2496, 2300, 2330, 2224, 2224, 2300, 2180, 2370, 2016, 1620, 2600, 2110, 1496 };
-	static const double TY[] = { 536, 450, 240, -700, -700, -1536, -2560, -3344, -3344, -3280, -3312, -1536, -1300 };
-	static const double TA[] = { 180, 270, 145, 270, 90, 180, 45, 180, 180, 205, 350, 180, 270 };
-	static const double TP[] = { 0, 0, 0, 0, 0, 0, -4, -4, 0, 4, -6, 0, 0 };
-	static const int TAKEN_CAMS[] = { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };      // (indices: cameras 2, 4..13)
+	//   14 the High Street from its north end (the forecourt) facing south, the whole street (R1); 15 from its south end
+	// (before the Palace) facing north (R3) (task map30-after-far). After the free shots cameras 4, 14, 15 NOW, then THEN.
+	//   16..19 each broken roofline up close, looking up at it across the street: the store's (west), the east houses',
+	//   the safe deposit's (east), the west houses' (R1, R2, R3, R3). After the free shots cameras 4, 14..19 NOW, then THEN.
+	static const double TX[] = { 2496, 2300, 2330, 2224, 2224, 2300, 2180, 2370, 2016, 1620, 2600, 2110, 1496, 2224, 2224, 2330, 2150, 2200, 2300 };
+	static const double TY[] = { 536, 450, 240, -700, -700, -1536, -2560, -3344, -3344, -3280, -3312, -1536, -1300, 32, -3460, -1650, -2450, -3350, -3200 };
+	static const double TA[] = { 180, 270, 145, 270, 90, 180, 45, 180, 180, 205, 350, 180, 270, 270, 90, 116, 65, 64, 244 };
+	static const double TP[] = { 0, 0, 0, 0, 0, 0, -4, -4, 0, 4, -6, 0, 0, 0, 0, -14, -12, -12, -12 };
+	static const int TAKEN_CAMS[] = { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 };      // (indices: cameras 2, 4..19)
+	static const int TIME_CAMS[] = { 3, 13, 14, 15, 16, 17, 18 };
 	void Tour(Actor mo)
 	{
 		if (T() % 70 != 35) return;
 		int v = T() / 70;
 		int nt = TAKEN_CAMS.Size();
-		if (v >= nt + TX.Size()) { Info(String.Format("tour: %s", Gates())); Done(); return; }
+		int nf = nt + TX.Size();
+		if (v >= nf + 2 * TIME_CAMS.Size()) { Info(String.Format("tour: %s", Gates())); Done(); return; }
+		if (v >= nf)
+		{
+			int k = v - nf, c = TIME_CAMS[k % TIME_CAMS.Size()];
+			int t = k < TIME_CAMS.Size() ? AjarThen.T_NOW : AjarThen.T_THEN;
+			Pose(mo, TX[c], TY[c] + Y(t), TA[c], TP[c]);
+			Info(String.Format("tour shot %d: camera %d %s; %s", v, c + 1, t == AjarThen.T_NOW ? "now" : "then", Where(mo)));
+			return;
+		}
 		if (v == nt)
 		{
 			UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150);

@@ -10,7 +10,8 @@ textures by name (TEXTURES); nothing of the IWAD's is drawn here.
            the room, shards left in the frame) or boarded (weathered planks, nailed); the brick spalled, bricks gone,
            long cracks; where the town's picture is rendered or painted the render fallen in ragged patches to the
            brick. At one or two bays an irregular break through the front into Doom's stone (the composite's STONE2
-           under the picture, the hole's edge a ring of broken brick in its shadow), as the old hall's AJ30HX
+           under the picture; since map30-after-far no drawn ring: hole(), the edge broken brick by brick in the
+           courses' steps, a few bricks hanging, the reveal's shadow under the top edge, the stone darker inward)
   stone, render, back   the same without panes (render: patches of render fallen to the brick)
   wall     a room's wall (256 wide): damp from the top with its tide line, soot, plaster fallen in patches, cracks
   fence    the square's fence panels and bills: grimed, damp, chipped to the aggregate
@@ -23,6 +24,8 @@ textures by name (TEXTURES); nothing of the IWAD's is drawn here.
   wound    a long front's large wound at one place (after30.WOUNDS; AJ3W<code><k>, a composite over STONE2 like the
            front's own): a bay or a piece of an upper storey fallen in to Doom's stone behind a ragged edge, a row of
            windows burnt out with the soot fanning up the wall over them, a shop floor broken open
+  rubble   (map30-after-far) the heaps under the street's wounds (after30.heaps): the top AJ3WRBF, the sides AJ3WRBW,
+           lumps of the fronts' brickwork in their own courses and blocks of Doom's grey stone, dark gaps between
   the Palace   its name (AJ29CN) grimed and flaking, render fallen round the letters, a letter's paint half gone, soot
            down from the cornice, the name still read; its canopy's fascia (AJ29CQ) faded, the gilt rusted, the bulbs
            smashed or gone, rust run down from the sockets; the soffit (AJ29SM) stained
@@ -313,23 +316,10 @@ def fates(boxes, seed, ground_row=None):
 
 
 def breaks(im, spots, seed, period, brick=True):
-    """Holes through the picture (alpha 0) into what lies under it (the composite's Doom), each ragged, a ring of broken
-    brick round it, darkest at the hole, the picture's own edge lifted."""
-    ps = [G.Patch(cx, cy, rx, ry, seed + 50 + k, period) for k, (cx, cy, rx, ry) in enumerate(spots)]
-    for p in ps:
-        for y in range(max(0, int(p.cy - p.ry * 1.3) - 10), min(im.h, int(p.cy + p.ry * 1.3) + 11)):
-            for xx in range(int(p.cx - p.rx * 1.3) - 10, int(p.cx + p.rx * 1.3) + 11):
-                x = xx % im.w
-                d = p.sd(xx, y)
-                ring = 3 + 5 * p.ringw(xx, y) / 5.4
-                if d < 0:
-                    im.px[y * im.w + x] = [0, 0, 0, 0]
-                elif d < ring and im.px[y * im.w + x][3]:
-                    c = brick_at(xx, y, seed + 9) if brick else get(im, x, y)
-                    c = shade(c, 0.45 + 0.5 * d / ring)
-                    put(im, x, y, c)
-                elif d < ring + 1.3 and im.px[y * im.w + x][3]:
-                    put(im, x, y, shade(get(im, x, y), 0.62))
+    """Holes through the picture (alpha 0) into what lies under it (the composite's Doom), each broken as the wall
+    breaks (hole(): the edge in the courses' steps, no drawn ring; task map30-after-far)."""
+    for k, (cx, cy, rx, ry) in enumerate(spots):
+        hole(im, [G.Patch(cx, cy, rx, ry, seed + 50 + k, period)], seed + 70 + k, brick)
 
 
 def fade(im, seed, k=0.35):
@@ -469,8 +459,8 @@ def burnt_pane(im, box, seed):
             put(im, x, y, c)
 
 
-def hole(im, ps, seed, brick=True):
-    """A large hole through the picture (alpha 0) of the patches ps (a union), its broken edge of brick (or the
+def torn_hole(im, ps, seed, brick=True):
+    """(The screen's torn hole, as built in map30-after-look; the fronts' wounds: hole) A large hole through the picture (alpha 0) of the patches ps (a union), its broken edge of brick (or the
     picture's own, darkened) in its shadow."""
     def sd(x, y):
         return min(p.sd(x, y) for p in ps)
@@ -495,6 +485,81 @@ def hole(im, ps, seed, brick=True):
                 put(im, x, y, shade(c, 0.55 + 0.6 * (1 - d / rg) if d > 1.5 else 0.35))
             elif d < rg + 7 and im.px[y * im.w + x][3]:    # the dust and the render cracked round it
                 put(im, x, y, mix(get(im, x, y), DUST_PALE, 0.4 * (1 - (d - rg) / 7)))
+
+
+
+HOLE_SHADOW, HOLE_DEPTH = (24, 22, 20), (52, 50, 47)     # the reveal's shadow; the stone deep in shade
+
+
+def hole(im, ps, seed, brick=True):
+    """A large hole through the picture (alpha 0: the composite's Doom's stone behind) of the patches ps (a union),
+    broken as the wall breaks (task map30-after-far: no drawn outline): the edge follows the courses, each brick (or,
+    `brick` False, each block of the stone front) there or gone whole, so that the edge goes in steps; a few bricks
+    hanging in the hole from the edge, their shadow under them; just inside the break the shadow of the wall's
+    thickness, deepest under the top edge; further in Doom's stone darker toward the depth (dark shapes over it, more
+    of them the deeper)."""
+    course, length = (6, 16) if brick else (16, 32)
+    x0 = int(min(p.cx - p.rx * 1.3 for p in ps)) - 16
+    x9 = int(max(p.cx + p.rx * 1.3 for p in ps)) + 17
+    y0 = max(0, int(min(p.cy - p.ry * 1.3 for p in ps)) - 16)
+    y9 = min(im.h, int(max(p.cy + p.ry * 1.3 for p in ps)) + 17)
+    W = x9 - x0
+    D = [[min(p.sd(xx, y) for p in ps) for xx in range(x0, x9)] for y in range(y0, y9)]
+
+    def sdat(xx, y):
+        return D[min(max(y, y0), y9 - 1) - y0][min(max(xx, x0), x9 - 1) - x0]
+
+    deep = max(1.0, -min(min(r) for r in D))
+    rnd = random.Random(seed)
+    field = Field(W + 4, y9 - y0 + 4, seed + 21, 14, 3, 2)
+
+    def unit(xx, y):                                    # the brick (block) a pixel is of: its index and centre
+        row = y // course
+        off = (length // 2) * (row % 2)
+        col = (xx + off) // length
+        return col, row, col * length - off + length / 2, row * course + course / 2
+
+    def gone(xx, y):
+        col, row, ux, uy = unit(xx, y)
+        bd = sdat(int(ux), int(uy)) + (h32(col, row, seed, 32) - 0.45) * length * 1.1    # each brick its own chance
+        if bd >= 0:
+            return False
+        return not (bd > -2.2 * course and h32(col, row, seed, 31) < 0.09)      # a brick left hanging
+    hole_px = [[False] * W for _ in range(y9 - y0)]
+    for y in range(y0, y9):
+        for xx in range(x0, x9):
+            d = D[y - y0][xx - x0]
+            hole_px[y - y0][xx - x0] = gone(xx, y) if d < 2.5 * course else False
+    for y in range(y0, y9):
+        for xx in range(x0, x9):
+            x = xx % im.w
+            if not im.px[y * im.w + x][3]:
+                continue
+            if not hole_px[y - y0][xx - x0]:
+                # a kept brick at the break: its broken face a little darker, its underside lit
+                if any(hole_px[y - y0][k - x0] for k in (xx - 1, xx + 1) if x0 <= k < x9) or \
+                        (y + 1 < y9 and hole_px[y + 1 - y0][xx - x0]):
+                    put(im, x, y, shade(get(im, x, y), 0.8 if (y + 1 < y9 and hole_px[y + 1 - y0][xx - x0]) else 0.7))
+                continue
+            # in the hole: the thickness's shadow under the wall above it (light from above, a little from the left:
+            # the left reveal in shade too, one or two pixels), then the stone, darker shapes over it toward the depth
+            above = 0
+            while above < 12 and y - above - 1 >= y0 and hole_px[y - above - 1 - y0][xx - x0]:
+                above += 1
+            left = 0
+            while left < 3 and xx - left - 1 >= x0 and hole_px[y - y0][xx - left - 1 - x0]:
+                left += 1
+            shadow_h = 3 + int(5 * h32(xx // 7, seed, 33))
+            t = min(1.0, -D[y - y0][xx - x0] / deep)
+            if above < shadow_h and y - above - 1 >= y0:
+                f = above / shadow_h
+                put(im, x, y, shade(mix(HOLE_SHADOW, HOLE_DEPTH, f * 0.7), 0.85 + 0.3 * h32(xx, y, seed, 35)))
+            elif left < 1 + (h32(y // 4, seed, 34) < 0.5):
+                put(im, x, y, shade(HOLE_DEPTH, 0.8 + 0.3 * h32(xx, y, seed, 37)))
+            elif field(xx - x0, y - y0) < 0.2 + 0.5 * t:
+                put(im, x, y, shade(HOLE_DEPTH, 0.75 + 0.5 * h32(xx // 2, y // 2, seed, 36) - 0.25 * t))
+            else:
+                im.px[y * im.w + x] = [0, 0, 0, 0]
 
 
 def wound(out, tex, aged, boxes, n, name, spec, seed):
@@ -662,7 +727,7 @@ def torn_screen(base, seed):
     ps = [G.Patch(im.w * 0.34, im.h * 0.42, im.w * 0.16, im.h * 0.32, seed + 50, im.w),
           G.Patch(im.w * 0.42, im.h * 0.62, im.w * 0.1, im.h * 0.22, seed + 51, im.w),
           G.Patch(im.w * 0.78, im.h * 0.3, im.w * 0.07, im.h * 0.2, seed + 52, im.w)]
-    hole(im, ps, seed + 60, brick=False)
+    torn_hole(im, ps, seed + 60, brick=False)
     for k in range(3):                            # long rents, hanging open a little
         x0 = rnd.uniform(im.w * 0.1, im.w * 0.9)
         y = 0
@@ -873,10 +938,87 @@ def edge(out, tex):
     tex.append(composite(A.EDGE, 64, 16, [("ROCK1", 0, 0), ("AJ3PEDGE", 0, 0)]))
 
 
+STONE_GREY = (92, 90, 86)          # Doom's stone (STONE2's grey) in the fallen pieces
+
+
+def chunks(N, H, seed, n, sx=1.0, sy=1.0):
+    """Fallen pieces over an N by H picture (wrapping across): n seeds, each pixel its nearest's (distances scaled by
+    sx, sy: wider than tall for a heap's face); returns (owner index per pixel, its distance to the border)."""
+    rnd = random.Random(seed)
+    pts = [(rnd.uniform(0, N), rnd.uniform(0, H)) for _ in range(n)]
+    own, edge = [], []
+    for y in range(H):
+        for x in range(N):
+            best = []
+            for k, (px, py) in enumerate(pts):
+                dx = min(abs(x - px), N - abs(x - px)) * sx
+                dyy = min(abs(y - py), H - abs(y - py)) * sy
+                best.append((dx * dx + dyy * dyy, k))
+            best.sort()
+            own.append(best[0][1])
+            edge.append(best[1][0] ** 0.5 - best[0][0] ** 0.5)
+    return pts, own, edge
+
+
+def piece_colour(k, x, y, seed, kind):
+    """A fallen lump's face at (x, y): a piece of brickwork in its own courses (each lump turned its own way), a block
+    of Doom's grey stone with its joints, or grit."""
+    ox, oy = int(97 * h32(k, seed, 2)), int(53 * h32(k, seed, 3))
+    if kind < 0.62:                                  # brick, the fronts' own: a lump of courses
+        if h32(k, seed, 4) < 0.35:                   # laid on its end: the courses upright
+            x, y = y, x
+        return brick_at(x + ox, y + oy, seed + k)
+    if kind < 0.9:                                   # Doom's stone: a block, its joint lines dark
+        g = 0.7 + 0.25 * h32(k, seed, 5) + 0.12 * h32(x // 2, y // 2, seed + k)
+        c = shade(STONE_GREY, g)
+        if (x + ox) % 24 == 0 or (y + oy) % 16 == 0:
+            c = shade(c, 0.55)
+        return c
+    return shade(DUST, 0.75 + 0.35 * h32(x, y, seed + k))  # grit
+
+
+def rubble(N, seed, n, sx, sy, light):
+    pts, own, edge = chunks(N, N, seed, n, sx, sy)
+    im = Img(N, N)
+    for y in range(N):
+        for x in range(N):
+            k = own[y * N + x]
+            c = piece_colour(k, x, y, seed, h32(k, seed, 1))
+            px, py = pts[k]
+            dx, dyy = (x - px + N / 2) % N - N / 2, (y - py + N / 2) % N - N / 2
+            c = shade(c, light(dx, dyy, y) * (0.8 + 0.35 * h32(k, seed, 6)))
+            e = edge[y * N + x]
+            gap = 0.3 + 1.3 * h32(x // 5, y // 5, seed, 9)       # lumps close here, a deep gap there
+            if e < gap:
+                c = shade(c, 0.3)                           # the gap between lumps
+            elif e < gap + 1.1:
+                c = shade(c, 0.72)
+            c = mix(c, DUST, 0.12 + 0.18 * h32(x // 3, y // 3, seed + 3))
+            put(im, x, y, c)
+    return im
+
+
+def rubble_flat(out):
+    """The top of a heap of the fallen front (after30.RUBBLE_FLAT, 64 square): lumps of brickwork, blocks of Doom's
+    stone and grit, each lit from the north-west, dark between them."""
+    im = rubble(64, 7300, 40, 1.0, 1.0, lambda dx, dyy, y: 1.0 - 0.016 * (dx + dyy))
+    out[f"flats/{A.RUBBLE_FLAT}.png"] = im.png()
+
+
+def rubble_face(out):
+    """A heap's side (after30.RUBBLE_FACE, 64 square; a lower face hangs from its top, the heap's top): lumps of the
+    fronts' brickwork and blocks of Doom's stone lying on one another, wider than tall, each lit on its top, dark
+    gaps between, darker down."""
+    im = rubble(64, 7400, 34, 0.7, 1.3, lambda dx, dyy, y: (1.1 - 0.03 * dyy) * (1.05 - 0.4 * y / 64))
+    out[f"textures/{A.RUBBLE_FACE}.png"] = im.png()
+
+
 def make(out):
     tex = ["\n// MAP30's AFTER, Left standing (tools/gfx_after30.py; AJAR_AFTER30=0: not drawn)\n"]
     make1(out, tex)
     edge(out, tex)
+    rubble_flat(out)
+    rubble_face(out)
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + "".join(tex).encode()
