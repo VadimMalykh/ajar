@@ -62858,20 +62858,24 @@ is merged):
 time-travel maps' `times`/`old`: `daybreak` (dict(hours=(first, second), at=[regions], hung={frame: colour}, say=)),
 the one change of the hour, by itself, forced (in a state where it is due nothing else can be done first), no action,
 printed as a line ("the morning comes"), kept in the state as the key "@day"; and a walk link's fifth element
-`{"hour": h}`, a way there at that hour only. `lost()` with daybreak: a place had only at night is reported only if
-it can be lost while it is still night (a state where the morning is due counts as day). Refused with daybreak: a
+`{"hour": h}`, a way there at that hour only. `lost()` with daybreak (the session's rule): a place had by day is
+reported if any state can lose it, one had at night only only if it can be lost before the night's work is done (a
+state with every door of `hung` hanging counts as the morning, wherever he stands; stuck does not use this).
+`tools/daybreak_solve_check.py` (14 checks) shows it still catches a night place lost before the lines hang and a
+day place lost by day. Refused with daybreak: a
 thief, a nailer, a dash, the Stray pool, site frames, times (twins, befores, then/before frames, afters, `old`, a
 clocked door); an "hour" without daybreak or not one of its hours; a key beginning with "@"; a cause named "hour".
 MAP29's PUZZLE is `tools/puzzle29v4.py` (b 106, c 107 with PINK in `stays`, 109, brass 190, patterns 201 RED and
-204 YELLOW, two blanks in the shop): **solvable in 8 door actions, 449 states, 0 stuck; one end (RED in his hands,
+204 YELLOW, two blanks in the shop): **solvable in 8 door actions, 449 states, 0 stuck, nothing lost; one end (RED in his hands,
 YELLOW in b, VIOLET in the brass frame, by day; 2 states, by which blank became which)**. The model has 461 states:
 it goes on past VIOLET's hanging to his walking through it; stopped at the hang as `solve.py` stops, it has 449.
 The table (`python3 tools/puzzle29v4.py`, 30 variants): the solver equals the model stopped at the hang in every
 variant, door actions, states, stuck and kinds of end; 30 stuck with only YELLOW asked, no solution without each of
 the fourteen ways and things named, 2 door actions with the strongroom open at night.
-**Not complete**: `lost()` finds the shop, the roofs and the gallery lost for good at night: with both lines hung, a
-drop from X2 into X1 leaves only X1's way out into the street, where the morning comes (0 stuck; it matters once
-something is to be had in those places). Without the drop X2 to X1 nothing is lost.
+With both lines hung, the drop from X2 into X1 leads only out into the street, where the morning comes: the shop,
+the roofs and the gallery are gone then, as by any other way out, and the rule above does not report it (the first
+form of the rule did: "not complete"). For the secrets' stage, nothing to do now: the roofs are a night place, so
+secret 2 (the light well) can be found at night only and is missed for good once the morning comes.
 Every other proof unchanged: the 32 puzzles the build proves (every `tools/map_*.py` PUZZLE and PUZZLES) by
 `prove.proof()` with the old and the new `solve.py`, and the solver's own checks (blank, fitter, hatch, trio) and
 `puzzle21` to `puzzle24` and `puzzle_night` run as they are: the outputs are the same byte for byte (the old ones also

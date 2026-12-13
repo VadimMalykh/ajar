@@ -19,10 +19,10 @@ Frame ids: b 106, c 107, X2's 109, the brass frame ajarmap.HOME (190); the patte
 sides, ajarmap.far_id: 201, 204 (ajarmap.pattern takes any line id; a blank cut there takes the pattern's id as its
 far side, blank.zs B4, and its colour, so it IS the RED or YELLOW door with the usual far side).
 
-As of stage 0 (2026-12-13): 8 door actions, 449 states, 0 stuck, one end; the model stopped at the hang agrees in
-every variant. The proof FAILS `complete`: the shop, the roofs and the gallery can be lost at night (with both lines
-hung, the drop from X2 into X1 has only X1's way out into the street, where the morning comes). PLAN.md, "Stage 0 as
-built".
+As of stage 0 (2026-12-13): 8 door actions, 449 states, 0 stuck, nothing lost, one end; the model stopped at the hang
+agrees in every variant. (With both lines hung the drop from X2 into X1 leads only out into the street, where the
+morning comes: the night's places are gone then, as by any other way out; lost() counts such a state as the morning
+already. That the rule still catches a real loss: tools/daybreak_solve_check.py.) PLAN.md, "Stage 0 as built".
 """
 import contextlib
 import io

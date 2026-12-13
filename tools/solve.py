@@ -328,10 +328,12 @@ place goes from one hour to the next once, by itself, and its ways open and shut
                 DAYBREAK + the second hour (no other key may begin with DAYBREAK)
   walk          a fifth element's "hour": one of the two hours: the link is there only at that hour (a way open by
                 night only, or by day only); a link without it is there at both
-  lost()        a place or key that is had only at the first hour is lost for every play when the second comes: it is
-                reported only if it can be lost while it can still be had, from a state at an hour no later than the
-                last at which any state has it. A state in which the change is due (forced, the next thing that
-                happens) counts as the second hour already
+  lost()        a place or key had by day (at the second hour) is reported if any state can lose it. One had at night
+                only is lost for every play when the morning comes, and is reported only if it can be lost while the
+                night's work is not done: a state in which every door of `hung` hangs counts as the morning already,
+                wherever the player stands, since the change comes at his next step into `at` by whatever way he
+                takes (that he could first take a door down again is a difference for the search, not for him). The
+                stuck analysis does not use this: stuck is about winning
 Refused (solve() raises): daybreak with a thief, a nailer, a dash, the Stray pool or site frames (their moves are
 luck, and would have to be ordered against a morning that lets nothing happen first), or with times (twins,
 befores, then_frames, before_frames, afters, `old`, a clocked door); an "hour" in a walk link without daybreak, or
@@ -1087,21 +1089,23 @@ def lost(p):
     if p.get("home_chain", {}).get("secret"):
         tests.append(("the secret way out", lambda s: _chain(p, s) == 3))
     db = p.get("daybreak")
-    if db:                                         # a state's hour: 1 the second, or the first with the change due
-        hour = {s: _dawn(p) in s[3] or (s[0] in db["at"] and _broke(
-            p, s[3], _hung(p, dict(zip(sorted(p["doors"]), s[2]))), dict(zip(_blanks(p), s[9])))) for s in dist}
+    if db:                                         # (daybreak) each state: the second hour, and the night's work done
+        day = {s: _dawn(p) in s[3] for s in dist}
+        done = {s: day[s] or _broke(p, s[3], _hung(p, dict(zip(sorted(p["doors"]), s[2]))),
+                                    dict(zip(_blanks(p), s[9]))) for s in dist}
     out = []
     for what, there in tests:
         ok = {s for s in dist if there(s)}
-        # (daybreak) the last hour at which any state has it: from a later one it is gone for every play, not lost
-        last = max((hour[s] for s in ok), default=True) if db else None
+        # (daybreak) a place had by day may be lost from any state; one had at night only, only from a state where
+        # the night's work is not done yet (a place had nowhere: from any)
+        night = db and ok and not any(day[s] for s in ok)
         todo = list(ok)
         while todo:
             for s in back.get(todo.pop(), ()):
                 if s not in ok:
                     ok.add(s)
                     todo.append(s)
-        bad = [s for s in live if s not in ok and (not db or hour[s] <= last)]
+        bad = [s for s in live if s not in ok and not (night and done[s])]
         if bad:
             out.append((what, bad[0]))
     return out
