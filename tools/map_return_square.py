@@ -145,7 +145,7 @@ SHELTER, KIOSK = "AJJ1SS0", "AJJ1KS0"
 LANE_BRICK = "AJJ1DB1"                  # the depot's brick on the lane's side (under the DEPOT porch)
 EDGE = dict(shelter="AJJ1SF0", kiosk="AJJ1KF0", museum="AJJ1MF0", depot="AJJ1DF0")
 ASPHALT, SLABS, SOFFIT = "AJJ1AS", "AJJ1PV", "AJJ1SC"
-SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0")
+SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0", floor=16)    # (MAP29 takes it from here: its benches are slabs still)
 
 
 def bench(box, back):
@@ -476,12 +476,13 @@ def piece(th, a, b, **k):
     th.line(Z(a), Z(b), **dict(dict(exact=True), **k))
 
 
-def blind(th, a, b, into, light, voice, *, tag=0, up=False):
+def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False):
     """A door of the bus behind its blind: a lip 4 deep (the door's opening, 96 high, so that its plate stays over it),
-    then the blind, a body 8 deep from the ground to the lintel (its floor up to the head) showing the slats. With `tag`
+    then the blind, a body 8 deep from the ground to the lintel (ceiling on its floor) showing the slats. With `tag`
     the blind is a line's (a long cause of that tid moves it: up while the line runs, `up` at the start); `voice`
-    (a thing id) speaks at USE on the door's mouth, 0 none. Returns the line behind the blind (what the door leads to
-    is made there)."""
+    (a thing id) speaks at USE on the door's mouth, 0 none. With `floors` (MAP28 since task square-28: the bus a block)
+    the blind is its floor, up to the lintel when it is down, and its face the lower texture; without (MAP29's, which
+    takes this from here) its ceiling. Returns the line behind the blind (what the door leads to is made there)."""
     off = lambda p, d: (p[0] + into[0] * d, p[1] + into[1] * d)
     a2, b2, a3, b3 = off(a, 4), off(b, 4), off(a, 12), off(b, 12)
     th.sector([a, b, b2, a2], floor=0, ceil=96, light=light, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
@@ -489,12 +490,20 @@ def blind(th, a, b, into, light, voice, *, tag=0, up=False):
     # head from its ceiling (96) to the roof, so a blind is its floor, up to the head when it is down: a ceiling of its
     # own under that sky would stand as a wall to the sky over the door. It comes down at the line's opening, and it
     # does not come up while anything stands in it, `hold`)
-    k = dict(id=tag, raw=heights(floors=(BLIND_SHUT, 0), hold=True)) if tag else {}
-    th.sector([a2, b2, b3, a3], floor=0 if up else BLIND_SHUT, ceil=96, light=light, wall=BLIND, ftex="AJTRIMF",
-              ctex="AJTRIMF", side=BLIND, **k)
-    th.line(a2, b2, lower=BLIND)
-    if tag:
-        th.line(a3, b3, lower=BLIND)
+    if floors:
+        k = dict(id=tag, raw=heights(floors=(BLIND_SHUT, 0), hold=True)) if tag else {}
+        th.sector([a2, b2, b3, a3], floor=0 if up else BLIND_SHUT, ceil=96, light=light, wall=BLIND, ftex="AJTRIMF",
+                  ctex="AJTRIMF", side=BLIND, **k)
+        th.line(a2, b2, lower=BLIND)
+        if tag:
+            th.line(a3, b3, lower=BLIND)
+    else:
+        k = dict(id=tag, raw=heights(ceils=(0, 96), hold=True)) if tag else {}
+        th.sector([a2, b2, b3, a3], floor=0, ceil=96 if up else 0, light=light, wall=BLIND, ftex="AJTRIMF",
+                  ctex="AJTRIMF", **k)
+        th.line(a2, b2, upper=BLIND, dontpegtop=True)
+        if tag:
+            th.line(a3, b3, upper=BLIND, dontpegtop=True)
     if voice:
         th.line(a, b, special=130, args=(voice,), playeruse=True, repeatspecial=True)
     return a3, b3
@@ -688,17 +697,17 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     doors[7], doors[8] = north
     for n, (a, b) in sorted(doors.items()):
         if n not in (2, 4, 5):
-            blind(th, a, b, (0, 1) if n <= 6 else (0, -1), lt + 10, BUS_VOICE)
+            blind(th, a, b, (0, 1) if n <= 6 else (0, -1), lt + 10, BUS_VOICE, floors=True)
     th.thing(*Z((0, -24)), VOICE_T, id=BUS_VOICE, args=(2,))     # (on the strip before the south face)
     # door 4: LINE N4, its blind up at the start, frame 127 (this time alone) behind it, VIOLET in it
-    a4, b4 = blind(th, *doors[4], (0, 1), lt + 10, 0, tag=SHUT_N4, up=True)
+    a4, b4 = blind(th, *doors[4], (0, 1), lt + 10, 0, tag=SHUT_N4, up=True, floors=True)
     t.frame(a4, b4, (0, 1), DOOR4, only=t.then.when)
     ajarmap.door(m, VIOLET, *th.P(Z((64, 20))), frame=DOOR4)
     # door 5: LINE 5, its blind down at the start, line 5's doorway behind it to the station (made with the station)
-    a5, b5 = blind(th, *doors[5], (0, 1), lt + 10, L5_VOICE, tag=SHUT_L5)
+    a5, b5 = blind(th, *doors[5], (0, 1), lt + 10, L5_VOICE, tag=SHUT_L5, floors=True)
     th.thing(*Z((192, -24)), VOICE_T, id=L5_VOICE, args=(5, SHUT_L5))
     # >>> the third version: door 2, LINE 2, its blind down at the start, line 2's doorway behind it to the theatre
-    a2, b2 = blind(th, *doors[2], (0, 1), lt + 10, L2_VOICE, tag=SHUT_L2)
+    a2, b2 = blind(th, *doors[2], (0, 1), lt + 10, L2_VOICE, tag=SHUT_L2, floors=True)
     th.thing(*Z((-192, -24)), VOICE_T, id=L2_VOICE, args=(6, SHUT_L2))
     # <<< the third version
     # >>> the dressing (task map28-dress-b): each door's route plate on the bus's side beside it, at the eye (41..63
