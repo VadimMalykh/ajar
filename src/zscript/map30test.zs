@@ -42,8 +42,8 @@
 //   the fire point); 13 the rule: YELLOW down THEN, its company NOW away (living, a corpse, a drop, the ambushers held,
 //   BLUE taken meanwhile and none comes), PINK's stay; YELLOW back (one spot taken: that one waits); PINK down BEFORE,
 //   PINK's NOW and THEN away; the killed stay killed, no old bones NOW for one killed THEN; 14 the greeting: X1's imps
-//   out through BLUE at him in the square; 15 BLUE first taken: its company comes unseen and through the gateway into
-//   the square; YELLOW first taken THEN: its company into the Palace's foyer (the placed companies out at its first tic:
+//   out through BLUE at him in the square; 15 BLUE first taken: its company comes unseen and at him (into the square, or
+//   up to its fence in his sight); YELLOW first taken THEN: its company into the Palace's foyer (the placed companies out at its first tic:
 //   the ambushers alone); 16 the nests: X2's out by b at him in
 //   the aisle, X3's out by c at him in the market; 17 the bus: a chasing imp does not pass the squeeze; shots through
 //   doorway 2 between NOW and THEN, measured; 18 views of the fights (smoke_MAP30_18.cfg).
@@ -1244,6 +1244,21 @@ class Map30Test : EventHandler
 		for (int i = 0; i < l.Size(); i++) if (l[i] && l[i].health > 0 && InBox(l[i], t, x1, y1, x2, y2)) return true;
 		return false;
 	}
+	// one of l, living, within AT_HIM of him and in his sight: it has come at him
+	const AT_HIM = 384;       // (the hall's mouth is 660 from frame a, the market's gateways 500 and more from the foyer)
+	bool AtHim(Array<Actor> l, Actor mo)
+	{
+		for (int i = 0; i < l.Size(); i++)
+			if (l[i] && l[i].health > 0 && l[i].Distance2D(mo) < AT_HIM && l[i].CheckSight(mo)) return true;
+		return false;
+	}
+	string All(Array<Actor> l)
+	{
+		string s = ";";
+		for (int i = 0; i < l.Size(); i++)
+			s = s .. (l[i] ? String.Format(" %s %d (%d,%d)", l[i].GetClassName(), l[i].health, l[i].pos.x, l[i].pos.y) : " gone");
+		return s;
+	}
 	string Nearest(Array<Actor> l, Actor mo)
 	{
 		Actor b = null;
@@ -1554,8 +1569,8 @@ class Map30Test : EventHandler
 			for (int i = 0; i < mc.mon.Size(); i++) if (mc.mon[i]) { mc.mon[i].ClearCounters(); mc.mon[i].Destroy(); }
 			n0 = mc.mon.Size();
 			TakeOrHang(mo, 105);
-			Check("blueTakenNow", h.carried == blue, h.said);
-			Pose(mo, 2290, 340, 270);
+			Check("blueTakenNow", h.carried == blue, h.said);       // he stays before frame a, as in play: out of the
+			// gateway's line (standing in it he is seen from the street, and those who shoot stop there and shoot)
 			Next();
 			break;
 		case 1:
@@ -1569,7 +1584,9 @@ class Map30Test : EventHandler
 				watch.Clear();          // those of the hall (their spots), out by its mouth
 				for (int i = n0; i < mc.mon.Size(); i++) if (mc.monCo[i] == 0 && mc.hx[i] < 2560 && mc.hy[i] < -260) watch.Push(mc.mon[i]);
 			}
-			Upto(InAny(watch, AjarThen.T_NOW, 1664, 64, 2400, 656), 1500, "blueTakenCompanyThroughTheGatewayIntoTheSquare", String.Format("%d from the hall; ", watch.Size()) .. Nearest(watch, mo));
+			// (at him: in the square, or up to the square's fence or in the gateway in his sight: Doom's monsters walk
+			// straight at him, so most stop at the railings beside the gateway and shoot through them)
+			Upto(InAny(watch, AjarThen.T_NOW, 1664, 64, 2400, 656) || AtHim(watch, mo), 1500, "blueTakenCompanyAtHim", String.Format("%d from the hall; ", watch.Size()) .. Nearest(watch, mo) .. All(watch));
 			break;
 		case 3:
 			if (T() == 1) TakeOrHang(mo, 105);       // BLUE back
@@ -1592,7 +1609,7 @@ class Map30Test : EventHandler
 				Check("yellowTakenUnseen", seenAtSpawn == 0, String.Format("%d", seenAtSpawn));
 				Pose(mo, 1900, -3344 + OFF, 0);    // then in the foyer, facing the street
 			}
-			if (Upto(InAny(watch, AjarThen.T_THEN, 1808, -3568, 2048, -3120), 1500, "yellowTakenCompanyIntoTheFoyer", String.Format("%d; ", watch.Size()) .. Nearest(watch, mo)))
+			if (Upto(InAny(watch, AjarThen.T_THEN, 1808, -3568, 2048, -3120) || AtHim(watch, mo), 1500, "yellowTakenCompanyAtHim", String.Format("%d; ", watch.Size()) .. Nearest(watch, mo) .. All(watch)))     // (in the foyer, or at its doors in his sight)
 				Done();
 			break;
 		}
