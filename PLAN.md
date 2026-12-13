@@ -62567,3 +62567,19 @@ that flag. MODE 10's `doorFourAt430FromTheBus` is the test of it; MAP28's every 
 
 **What is weak.** Not played by him. A bench in a lamp's pool's edge (MAP28 and
 MAP29 THEN, the forecourt's) takes the pools' light in two parts.
+
+**The last round** (2026-12-13, the session on Fable; packed at 6248cab). The full build of the joined tree, and on
+it, by one script and one way of counting (`AJARTEST name=1` lines), no check failed: MAP30 MODES 1: 30, 2: 101, 3: 25,
+5: 65, 10: 46, 19: 28 (main's package by the same script: the same six numbers, the same names); MAP22 1: 109, 2: 15,
+8: 35, 9: 35, 11: 25, 12: 2, 14: 20, 15: 7, 16: 8, 40: 12 and MAP10 3: 16 (every name of main's logs there); MAP29 its
+36 modes as task square-29's run of main (1: 57, 2: 56, 13: 55, 18: 16, three more times on skill 3: 16 each; no name
+of main's missing); MAP28, run again whole after the blinds' mend, 3: 140, 4: 25, 5: 15, 7: 101, 9: 66, 10: 129
+(`doorFourAt430FromTheBus` among them), 13: 31, 16: 39 (every name of main's logs there). The bus probe on MAP28 after
+the mend: 12 walks, none held. Proofs as main's (MAP10 9 door actions, MAP22 10, MAP29 11, MAP30 6). thingcheck,
+itemcheck, budget on the five maps as main's (itemcheck's list of what is no pickup got MAP29's town decor: MAP30's
+signal lamp on the viaduct was reported once NOW's ground lost the sky transfer's tag). mapcheck: new in each map and
+time only the SLOT 32 wide between the east bench's end and the first-aid post's wall (a nook that leads nowhere; an
+armrest is a step of 24). bandcheck: new steps are the bench's faces (an armrest at 24 beside the back at 32 on one
+picture). The package against main's: the five maps, their scripts, the pictures of the place, AJEND14, 18 and 19 (18
+and 19 taken again with the place's bench), mapinfo.txt's comment; every other entry identical. squarecheck runs in
+the build and passed. Sheets looked at by the session: every row MAP22's at its time.
