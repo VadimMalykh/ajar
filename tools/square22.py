@@ -865,18 +865,7 @@ def pools(m, cp, base):
              for d, up in POOLS for x, y in LAMPS]
     todo = [i for i, p in enumerate(m.polys) if open_top(m, i) and inside(bbox(p), box)
             and not m.sectors[i].get("d_bus") and is_rect(p)]
-    # a pool lights the ground, not the fronts over it: every house's front on the open ground keeps the light it had
-    # (the ground's before the pools), top to bottom, with no step at a pool's edge (2026-12-13: the depot's front NOW
-    # stood in bands of 150 to 230 under the lane's two lamps)
-    rects = square_rects(m, cp)
-    keep = {}
-    for f, b in rects.items():
-        if not m.sectors[f].get("d_house"):
-            continue
-        for side, j, (a, b2) in beside(rects, f):
-            if open_top(m, j):
-                for key in front_keys(m, a, b2):
-                    keep.setdefault(key, m.sectors[j]["light"])
+    keep = front_lights(m, cp)
     n = 0
     for i in todo:
         x1, y1, x2, y2 = bbox(m.polys[i])
@@ -893,9 +882,31 @@ def pools(m, cp, base):
                 props["light"] = min(255, max(lit))
                 n += 1
         split_rect(m, i, xs, ys, mark)
+    keep_front_lights(m, keep)
+    return n
+
+
+def front_lights(m, cp):
+    """Before the pools: a pool lights the ground, not the fronts over it. Every house's front on the open ground
+    (cp's time) keeps the light it had (the ground's before the pools), top to bottom, with no step at a pool's edge
+    (2026-12-13: the depot's front NOW stood in bands of 150 to 230 under the lane's two lamps; MAP30 NOW the same
+    until the squares' join, its own pools calling this too). Returns {line: light} for keep_front_lights()."""
+    rects = square_rects(m, cp)
+    keep = {}
+    for f, b in rects.items():
+        if not m.sectors[f].get("d_house"):
+            continue
+        for side, j, (a, b2) in beside(rects, f):
+            if open_top(m, j):
+                for key in front_keys(m, a, b2):
+                    keep.setdefault(key, m.sectors[j]["light"])
+    return keep
+
+
+def keep_front_lights(m, keep):
+    """After the pools: each front of front_lights() lit as it was (the line's own light, udmf `lit`)."""
     for key, lt in keep.items():
         m.lineprops[key].setdefault("lit", lt)
-    return n
 
 
 def front_keys(m, a, b):

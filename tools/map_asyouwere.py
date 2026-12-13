@@ -1569,13 +1569,17 @@ def houses(cp):
 def square_pools(cp):
     """NOW the pools of lamplight round every lamp of the square and the lane on the open ground (square22.pools, MAP22
     NOW's: each open-air sector cut along the pools' edges, each piece in a pool lit the square's light + its step,
-    never darker than it was; not the bus's strips, lit as the bus's own). Returns the pieces lit."""
+    never darker than it was; not the bus's strips, lit as the bus's own); the fronts over the ground keep its light
+    (square22.front_lights). Returns the pieces lit."""
     base = LOOKS[cp.when]["light"]
     box = at(SQUARE_BOX, cp)
     rings = [((x - d + cp.dx, y - d + cp.dy, x + d + cp.dx, y + d + cp.dy), base + up)
              for d, up in POOLS for x, y in SQUARE_LAMPS + LANE_LAMPS + LANE_LAMPS_MORE]
     todo = [i for i, p in enumerate(m.polys) if open_top(i) and inside(bbox(p), box) and not m.sectors[i].get("d_bus")
             and is_rect(p) and not m.sectors[i].get("d_strip")]
+    # (the houses' and the depot's fronts keep the ground's light, square22.pools: its box in MAP22's coordinates)
+    keep = square22.front_lights(m, types.SimpleNamespace(dx=cp.dx + SQUARE_BOX[0] - square22.SQUARE_BOX[0],
+                                                          dy=cp.dy + SQUARE_BOX[3] - square22.SQUARE_BOX[3]))
     n = 0
     for i in todo:
         x1, y1, x2, y2 = bbox(m.polys[i])
@@ -1592,6 +1596,7 @@ def square_pools(cp):
                 props["light"] = min(255, max(lit))
                 n += 1
         square22.split_rect(m, i, xs, ys, mark)
+    square22.keep_front_lights(m, keep)
     return n
 
 
