@@ -61995,3 +61995,57 @@ MAP31 MODE 3 the same 93 checks as main's package, none failed (main's package, 
 aLastKillForEveryHall once: time.zs, not touched here). mapcheck MAP30: the known pit only (sector 1886), 2519 sectors;
 LOOP: its four as main's (the pit, three VOID things). thingcheck 0 on both. tools/pkgdiff.py against main's package
 of this task's base: 9 entries differ, MAP30.wad, LOOP.wad and the seven .zs changed, nothing else.
+
+## The square NOW: the same place forty years on (task `square-now`, 2026-12-13)
+
+(A worker on Opus for Claude on Fable; run headless only: **not played by Vadim**.)
+
+**What it is.** The reference (the section above): MAP22's square THEN is the one place, and NOW is that place wall
+for wall and thing for thing forty years on. This task writes the table THEN picture -> NOW picture once, brings
+MAP22's NOW and MAP10's square to it, mends the reference's benches and lamps, and moves `tools/squarecheck.py`'s
+reference to MAP22 (MAP30 for BEFORE and AFTER, where it stands alone).
+
+**The table THEN -> NOW** (as data: `tools/square22.py`, `TABLE`, `PIECES`, `MUSEUM_BAYS`, `THINGS`, `GONE` and
+`now_of(name)`, which reads any look's slot names; the module imports nothing of a map, so MAP28's, MAP29's and
+MAP30's builders and the checker import it). THEN's names are as the built map writes them: MAP22's look THEN (look22's
+slots, `AJJ<look><slot><n>`), the new bus (livery E), the depot's `AJBD?0`, the rest by name.
+
+| what | THEN | NOW | from |
+|---|---|---|---|
+| the fence's panels | slot QF (`AJJ1QF0`, every panel whole) | `AJQF`; `AJQFA` (a poster's remains), `AJQFB` (a corner knocked out) at `PIECES` | gfx_square (MAP10's) |
+| the museum's side, its porch's walls | slot MS | `AJQM`, `AJQMP` | gfx_square |
+| the museum's side with a window | slot MW | `AJQMA` | gfx_square |
+| a bench's side, top | slot BE, flat BE | `AJQBE` | gfx_square (as MAP30 NOW's benches) |
+| the canopies' edges: MUSEUM, BUS STOP, PRESS, DEPOT | slots MF, SF, KF, DF | `AJQMF`, `AJQSF`, `AJQKF`, `AJQDF` | gfx_square |
+| the shelter's steel, the kiosk's front | slots SS, KS | `AJQS`, `AJQK` | gfx_square |
+| the depot's brick under its porch | slot DB | `AJQB` | gfx_square |
+| the first-aid post's box and plate, its handle; the kiosk's shutter's handle | slots FQ, HQ, KL | `AJ22FQN`, `AJ22HQN`, `AJ22KLN` | gfx_dayreturn (MAP22 NOW's) |
+| asphalt, paving slabs, under a canopy (every soffit) | flats AS, PV, SC | `AJQAS`, `AJQPV`, `AJQSC` | gfx_square |
+| the notice on the south fence (x -192..-128); the bills on the lane's north fence (x -448..-384, 256..320) and the east pocket's end (x 640, y 64..128) | `AJJ1P00`, `P01`, `P02`, `P03` | `AJQFA` | MAP22 NOW's poster pieces |
+| the kiosk's paper on its shut front (x -384..-320) | `AJJ1P07` | `AJQK` | the kiosk's front, bare |
+| the shelter's timetable (x 448..512 of its back wall) | `AJ28DT2` | `AJQSA` | the stop's sign, NOW's |
+| the gateway's piers; the depot's bus gate's leaf; a roll shutter | `AJ22GP`, `AJ22GS`, `AJ22FS` | `AJ22GPN`, `AJ22GSN`, `AJ22FSN` | gfx_dayreturn |
+| the iron gate between the piers | `AJ8XG` | `AJQF`: the opening closed by a fence panel as high as the fence | (MAP30 NOW: that panel torn down) |
+| the houses over the south side and the west pocket; over the east side | `AJ29QW`; `AJ9XS` | the same pictures | MAP30 NOW wears them |
+| the museum's upper storeys | `AJ29QM` | **new**: `AJ29QMN` (the windows dead), `AJ29QMB` (the lower boarded, a pane of the upper broken), `AJ29QMC` (the upper boarded), by the bay (`MUSEUM_BAYS`) | gfx_secondfix.museum_upper_now |
+| the depot's range: bays, the name, the porch's bay | `AJBDA0`..`AJBDC0`, `AJBDS0`, `AJBDP0`, `AJBDQ0` | the same without the `0` | gfx_depot (NOW) |
+| the bus | livery E (`AJEUS*`), a block | livery B (`AJBUS*`), a block | gfx_bus |
+| the plates over and beside the doors | `AJEN4`, `AJ28BP<n>`, `AJ28BTP` | `AJBN<n>` | the level's (squarecheck RULES, plates) |
+| the street's fronts over the gateway, its kerbs | `AJ8XS`, `AJ9XS`, `AJ8Y3`, `AJ29W1`, `AJ29W2`, `AJ9Y1`, `AJ9YB1`, `AJ9YP1`, `AJ29S2`, `AJHDOR`, `AJ28DKB` | the same | MAP30 NOW's street |
+| the first-aid post on the forecourt's west front | `AJ29FA` | `AJ8XS` (gone) | MAP30 NOW's front there |
+| the forecourt's fence and bench | slots QF, BE, flat BE | `AJQF`, `AJQBE` | gfx_square |
+| the sky | `AJ22SKY` by a transfer (the look's `AJJ1SKY`) | the map's own, Doom's brown `SKY1` | MAP10's and MAP22's NOW |
+| lamps (Doom's 2028) | unlit by day | the same, lit, a pool round each | as MAP29 NOW's pools |
+| the stop's post (208, -232), the street clock by the gate (160, -688) | AjarTownStand, the look's, its clock going | AjarTownStand args 4 (MAP10's frame D), stopped at a quarter to twelve | gfx_square's sprite |
+| the planted tubs, the litter bins | AjarTownTub, AjarTownBin | **gone** (no NOW map has them) | |
+
+The same at both times: the trim, the frames, the museum's door (`AJQMD1`) and its porch's ceiling (`AJBOARD`), the
+kiosk's bolted door (`AJBOLT`) and its bars (`AJWIN`), the piers' tops (`AJTRIMF`).
+
+**The new pictures** (tools/gfx_secondfix.py, `museum_upper_now`, made with AJ29QM in `make_second`): AJ29QM's storeys
+derived as the town's other NOW fronts are from theirs (gfx_square's aged walls, gfx_depot's NOW bays): the brick and
+stone darker in soft patches and smoked, soot under the cornice, rain streaks from the coping, dirt run down from the
+sills, damp at the foot; the windows dead (dark glass, a dull glint of the street lamps at most), the blinds grey and
+torn along their foot, the sashes' paint grey and flaking. Three bays of 64, laid by place: `AJ29QMN` both windows
+dead, `AJ29QMB` the lower boarded with weathered planks nailed across and a pane of the upper broken through, `AJ29QMC`
+the upper boarded. Looked at at 4x beside AJ29QM.

@@ -8,8 +8,9 @@ bus, compared across MAP10, MAP22, MAP28, MAP29 and MAP30".)
 
 Reads the built maps out of the package (maps/MAPnn.wad, UDMF TEXTMAP, read as tools/bandcheck.py reads them), puts
 every map's square at every time it has into one common frame, MAP22's NOW coordinates (the bus's south-west corner at
-(-400, 0), the square's south fence at y -640, the gate x 48..176), and compares the area with the reference, MAP30's
-square at the same time (the newest state of the walls). Each map's offset is proved first, by its bus's footprint: a
+(-400, 0), the square's south fence at y -640, the gate x 48..176), and compares the area with the reference at the same
+time (REFS: MAP22's square for NOW and THEN, MAP30's for BEFORE and AFTER, where it stands alone; PLAN.md, "The square
+with the bus is one place: the reference, and what each map is brought to"). Each map's offset is proved first, by its bus's footprint: a
 front end (AJ?USF) and a back end (AJ?USR), each 144 long, 800 apart, at the offset's (-400, 0)..(400, 144).
 
 What is compared (AREA below: the square's ground, the shelter's pavement, the strips before the bus's faces, the
@@ -27,14 +28,12 @@ What is not a difference is in RULES, one line each with its reason. Differences
 two faces piece after piece) or in one patch of ground (the same two values cell after cell) are one entry; each
 entry is told in one sentence, with its place in the common frame and both values.
 
-Output: the report, grouped by map, time and part (PARTS), with a count per group; first each map at each time
-against MAP30's at that time, then the maps at one time against each other where MAP30 is neither (MAP22 NOW and
-MAP29 NOW against MAP10 NOW, MAP28 THEN and MAP29 THEN against MAP22 THEN). --strict: exit status 1 when a group
-against MAP30 is not in OWED (the known differences, each with the map, time, part and why it is still there): a
+Output: the report, grouped by map, time and part (PARTS), with a count per group: each map at each time against
+the reference at that time. --strict: exit status 1 when a group against the reference is not in OWED (the known differences, each with the map, time, part and why it is still there): a
 task that brings a map's part into line strikes its entry; one that is struck and comes back fails. --all lists
 the entries set aside by RULES too (door places); --quiet prints only the proofs, the summary and what is not
-owed. --self-test: MAP30 against itself gives nothing, and a bench moved
-by 16 in a copy is reported once, as a bench moved.
+owed. --self-test: the reference NOW (MAP22's) against itself gives nothing, and a lane bench moved by 16 in a copy
+is reported once, as a bench moved.
 
 Not a check of the build (tools/build.py does not run it): PLAN.md, the section above, says how it would be hooked in.
 """
@@ -74,8 +73,10 @@ PLACES = [
     ("MAP29", THEN, (2176, 704), True, "THEN at night (by day the same ground: the morning is lit by script)"),
     ("MAP29", NOW, (2176, 704 + 8192), True, "NOW at night, after the turn"),
 ]
-REF = "MAP30"
-SECOND = {NOW: "MAP10", THEN: "MAP22"}          # the maps at one time compared without MAP30: against the oldest
+# The reference at each time (PLAN.md, "The square with the bus is one place: the reference, and what each map is
+# brought to", 2026-12-13): MAP22's square for NOW and THEN, MAP30's for BEFORE and AFTER, where it stands alone. Every
+# other map at a time is compared with the reference at that time.
+REFS = {NOW: "MAP22", THEN: "MAP22", BEFORE: "MAP30", AFTER: "MAP30"}
 
 BUS = (-400, 0, 400, 144)                       # the bus's footprint, the common frame
 # The area: the square's ground (west wall x -512, the museum; south fence y -640; east x 224), the shelter's pavement,
@@ -106,7 +107,7 @@ RULES = [
     ("sky", "The sky's picture (day or night) is the time's: only whether a ceiling is the sky, and its height, are "
             "compared."),
     ("one time", "A picture that is the same thing at another time (NOW's rusted fence, THEN's new one) is compared only "
-                 "within the same time: every map is compared with MAP30 at its own time, never across times."),
+                 "within the same time: every map is compared with the reference at its own time, never across times."),
     ("same picture", "Two names whose pictures are the same bytes (or the same composite in textures.txt) are one "
                      "picture."),
     ("door places", "The level's puzzle: the bus's door places (the openings in its faces, frames, panels and what "
@@ -130,69 +131,65 @@ RULES = [
     ("3D floors", "The door rooms' heads (3D floors, control sectors off the map) are the door places'."),
 ]
 
-# The known differences against MAP30, by (map, time, part): why each is still there. A task that brings a part into
-# line strikes its entry; --strict fails on a group not listed here. (2026-12-13, task square-same: all that was found,
-# none of it decided; PLAN.md's section lists each.)
+# The known differences against the reference at the time (REFS), by (map, time, part): why each is still there. A task that brings a part into
+# line strikes its entry; --strict fails on a group not listed here. (2026-12-13, task square-same: all that was found
+# against MAP30; regrouped against MAP22 in task square-now. PLAN.md's sections list each.)
 OWED = {
-    ("MAP10", NOW, "south side"): "MAP10's square as first built: low walls under the sky at 144",
-    ("MAP10", NOW, "east side"): "MAP10's: low walls, the shelter under the sky at 144",
-    ("MAP10", NOW, "west side"): "MAP10's: the museum's low wall under the sky at 144",
-    ("MAP10", NOW, "north side and depot"): "MAP10's: the lane's low north wall, no depot's range",
-    ("MAP10", NOW, "gate and forecourt"): "MAP10's: no gateway, the fence across",
-    ("MAP10", NOW, "pockets"): "MAP10's: the pockets' low walls",
-    ("MAP10", NOW, "lane"): "MAP10's: the lane under the sky at 144",
-    ("MAP10", NOW, "bus body"): "MAP10's free bus",
-    ("MAP10", NOW, "ground and pools"): "MAP10's ground: the sky at 144",
-    ("MAP10", NOW, "dressing"): "MAP10's dressing",
-    ("MAP22", NOW, "south side"): "MAP22 NOW is MAP10's square: low walls",
-    ("MAP22", NOW, "east side"): "MAP22 NOW: low walls",
-    ("MAP22", NOW, "west side"): "MAP22 NOW: low walls",
-    ("MAP22", NOW, "north side and depot"): "MAP22 NOW: low walls, no depot's range",
-    ("MAP22", NOW, "gate and forecourt"): "MAP22 NOW: the gateway walled up",
-    ("MAP22", NOW, "pockets"): "MAP22 NOW: low walls",
-    ("MAP22", NOW, "lane"): "MAP22 NOW: the sky at 144",
-    ("MAP22", NOW, "bus body"): "MAP22's free bus",
-    ("MAP22", NOW, "ground and pools"): "MAP22 NOW: the sky at 144",
-    ("MAP22", NOW, "dressing"): "MAP22 NOW's dressing",
-    ("MAP22", THEN, "south side"): "task map22-square2 in flight",
-    ("MAP22", THEN, "east side"): "task map22-square2 in flight",
-    ("MAP22", THEN, "west side"): "task map22-square2 in flight",
-    ("MAP22", THEN, "north side and depot"): "task map22-square2 in flight",
-    ("MAP22", THEN, "gate and forecourt"): "task map22-square2 in flight",
-    ("MAP22", THEN, "pockets"): "task map22-square2 in flight",
-    ("MAP22", THEN, "lane"): "task map22-square2 in flight",
-    ("MAP22", THEN, "bus body"): "task map22-square2 in flight",
-    ("MAP22", THEN, "ground and pools"): "task map22-square2 in flight",
-    ("MAP22", THEN, "dressing"): "task map22-square2 in flight",
-    ("MAP28", THEN, "south side"): "MAP28's last bus: MAP22's square at night, low walls",
-    ("MAP28", THEN, "east side"): "MAP28's: low walls",
-    ("MAP28", THEN, "west side"): "MAP28's: low walls",
-    ("MAP28", THEN, "north side and depot"): "MAP28's: low walls, the yard behind",
-    ("MAP28", THEN, "gate and forecourt"): "MAP28's: no gateway",
-    ("MAP28", THEN, "pockets"): "MAP28's: low walls",
-    ("MAP28", THEN, "lane"): "MAP28's: the sky at 144",
-    ("MAP28", THEN, "bus body"): "MAP28's free bus",
-    ("MAP28", THEN, "ground and pools"): "MAP28's: the sky at 144",
-    ("MAP28", THEN, "dressing"): "MAP28's dressing",
-    ("MAP29", THEN, "south side"): "MAP29's square: houses over the fence, the sky rule of 2026-12-11",
-    ("MAP29", THEN, "east side"): "MAP29's: houses, the shelter an arcade",
-    ("MAP29", THEN, "west side"): "MAP29's: houses",
-    ("MAP29", THEN, "north side and depot"): "MAP29's: the lane fenced off under a low sky",
-    ("MAP29", THEN, "gate and forecourt"): "MAP29's gate",
-    ("MAP29", THEN, "pockets"): "MAP29's narrower pockets",
-    ("MAP29", THEN, "lane"): "MAP29's lane fenced off",
-    ("MAP29", THEN, "bus body"): "MAP29's free bus",
-    ("MAP29", THEN, "dressing"): "MAP29's dressing",
-    ("MAP29", NOW, "south side"): "MAP29 NOW: MAP22's NOW square, low walls",
-    ("MAP29", NOW, "east side"): "MAP29 NOW: low walls",
-    ("MAP29", NOW, "west side"): "MAP29 NOW: low walls",
-    ("MAP29", NOW, "north side and depot"): "MAP29 NOW: low walls",
-    ("MAP29", NOW, "gate and forecourt"): "MAP29 NOW: the gateway",
-    ("MAP29", NOW, "pockets"): "MAP29 NOW: low walls",
-    ("MAP29", NOW, "lane"): "MAP29 NOW: the sky at 144",
-    ("MAP29", NOW, "bus body"): "MAP29 NOW's free old bus",
-    ("MAP29", NOW, "ground and pools"): "MAP29 NOW: the sky at 144",
-    ("MAP29", NOW, "dressing"): "MAP29 NOW's dressing",
+    # NOW: against MAP22 NOW. Until task square-now MAP22 NOW is MAP10's square (low walls under the sky at 144, the free
+    # bus, the gateway walled up); MAP10 is brought to it in that task, MAP29 NOW in square-29, MAP30 NOW in square-30
+    ("MAP10", NOW, "south side"): "MAP10's: the placard and the walled-up gateway's piers are MAP22's (task square-now)",
+    ("MAP10", NOW, "east side"): "MAP10's: no first-aid post, the shelter's low back wall (task square-now)",
+    ("MAP10", NOW, "north side and depot"): "MAP10's: the depot's gate leaf and porch piece (task square-now)",
+    ("MAP10", NOW, "gate and forecourt"): "MAP10's: no gateway, the fence across (task square-now)",
+    ("MAP29", NOW, "south side"): "MAP29 NOW: the kiosk's door open, its own panels (task square-29)",
+    ("MAP29", NOW, "east side"): "MAP29 NOW: the shelter's back wall, no first-aid post (task square-29)",
+    ("MAP29", NOW, "west side"): "MAP29 NOW: the museum's panels and its door as a wall (task square-29)",
+    ("MAP29", NOW, "north side and depot"): "MAP29 NOW: the depot's porch (task square-29)",
+    ("MAP29", NOW, "gate and forecourt"): "MAP29 NOW: no gateway (task square-29)",
+    ("MAP29", NOW, "bus body"): "MAP29 NOW: the bus's back end restarted (task square-29)",
+    ("MAP29", NOW, "ground and pools"): "MAP29 NOW: its pools of lamplight (task square-29)",
+    ("MAP29", NOW, "dressing"): "MAP29 NOW: the benches' sides laid otherwise (task square-29)",
+    ("MAP30", NOW, "south side"): "MAP30 NOW: houses over a plain fence, no kiosk (task square-30)",
+    ("MAP30", NOW, "east side"): "MAP30 NOW: the shelter under the house whole, its own boards, no first-aid post "
+                                 "(task square-30)",
+    ("MAP30", NOW, "west side"): "MAP30 NOW: the fence along the museum's side, no porch, no door (task square-30)",
+    ("MAP30", NOW, "north side and depot"): "MAP30 NOW: the depot's range over the lane (task square-30)",
+    ("MAP30", NOW, "gate and forecourt"): "MAP30 NOW: the gateway open, the panel torn down, the forecourt walked "
+                                          "(task square-30)",
+    ("MAP30", NOW, "pockets"): "MAP30 NOW: the sky at 512 between the houses' feet (task square-30)",
+    ("MAP30", NOW, "lane"): "MAP30 NOW: the sky at 512 (task square-30)",
+    ("MAP30", NOW, "bus body"): "MAP30 NOW: the bus a block (task square-30)",
+    ("MAP30", NOW, "ground and pools"): "MAP30 NOW: the sky at 512, its pools (task square-30)",
+    ("MAP30", NOW, "dressing"): "MAP30 NOW: no square benches, lamps, posts (task square-30)",
+    # THEN: against MAP22 THEN (the reference since task map22-square2)
+    ("MAP30", THEN, "south side"): "MAP30 THEN: no kiosk, its frame's recess (task square-30)",
+    ("MAP30", THEN, "east side"): "MAP30 THEN: the shelter's roof whole, its boards, no first-aid post (task square-30)",
+    ("MAP30", THEN, "west side"): "MAP30 THEN: the fence along the museum's side (task square-30)",
+    ("MAP30", THEN, "north side and depot"): "MAP30 THEN: the depot's wicket passage (task square-30)",
+    ("MAP30", THEN, "gate and forecourt"): "MAP30 THEN: the gate away, the forecourt walked (task square-30)",
+    ("MAP30", THEN, "pockets"): "MAP30 THEN: the pockets' notices and panels (task square-30)",
+    ("MAP30", THEN, "lane"): "MAP30 THEN: the lane's benches with backs (task square-30)",
+    ("MAP30", THEN, "bus body"): "MAP30 THEN: the bus's face panels (task square-30)",
+    ("MAP30", THEN, "dressing"): "MAP30 THEN: no tubs, bins, square benches, lamps (task square-30)",
+    ("MAP28", THEN, "south side"): "MAP28's last bus: MAP22's square at night as first built, low walls (task square-28)",
+    ("MAP28", THEN, "east side"): "MAP28's: low walls, its timetable board (task square-28)",
+    ("MAP28", THEN, "west side"): "MAP28's: low walls, the museum's door (task square-28)",
+    ("MAP28", THEN, "north side and depot"): "MAP28's: low walls, the yard behind (task square-28)",
+    ("MAP28", THEN, "gate and forecourt"): "MAP28's: no gateway (task square-28)",
+    ("MAP28", THEN, "pockets"): "MAP28's: low walls (task square-28)",
+    ("MAP28", THEN, "lane"): "MAP28's: the sky at 144 (task square-28)",
+    ("MAP28", THEN, "bus body"): "MAP28's free bus (task square-28)",
+    ("MAP28", THEN, "ground and pools"): "MAP28's: the sky at 144 (task square-28)",
+    ("MAP28", THEN, "dressing"): "MAP28's dressing: the NightClock, its lane lamps (task square-28)",
+    ("MAP29", THEN, "south side"): "MAP29's square: houses over the fence, the sky rule of 2026-12-11 (task square-29)",
+    ("MAP29", THEN, "east side"): "MAP29's: houses, the shelter an arcade (task square-29)",
+    ("MAP29", THEN, "west side"): "MAP29's: houses (task square-29)",
+    ("MAP29", THEN, "north side and depot"): "MAP29's: the lane fenced off under a low sky (task square-29)",
+    ("MAP29", THEN, "gate and forecourt"): "MAP29's gate (task square-29)",
+    ("MAP29", THEN, "pockets"): "MAP29's narrower pockets (task square-29)",
+    ("MAP29", THEN, "lane"): "MAP29's lane fenced off (task square-29)",
+    ("MAP29", THEN, "bus body"): "MAP29's free bus (task square-29)",
+    ("MAP29", THEN, "dressing"): "MAP29's dressing (task square-29)",
 }
 
 # --- what is not dressing (RULES "play", "door places") ------------------------------------------------------------
@@ -1000,7 +997,7 @@ def group(entries):
 
 
 def report(pairs, show_all=False, out=sys.stdout):
-    """pairs: [(ref Level, other Level, entries)]. Returns the groups against MAP30 not in OWED."""
+    """pairs: [(ref Level, other Level, entries)]. Returns the groups against the reference not in OWED."""
     unowed = []
     for ref, oth, entries in pairs:
         g = group(entries)
@@ -1012,11 +1009,11 @@ def report(pairs, show_all=False, out=sys.stdout):
         for p, es in g.items():
             if not es:
                 continue
-            owed = OWED.get((oth.map, oth.when, p)) if ref.map == REF else None
-            if ref.map == REF and owed is None:
+            owed = OWED.get((oth.map, oth.when, p)) if is_ref(ref) else None
+            if is_ref(ref) and owed is None:
                 unowed.append((oth.map, oth.when, p))
             print(f"  -- {p}: {len(es)}" + (f"   [owed: {owed}]" if owed else
-                                            "   [NOT IN OWED]" if ref.map == REF else ""), file=out)
+                                            "   [NOT IN OWED]" if is_ref(ref) else ""), file=out)
             for e in sorted(es, key=lambda e: (e.kind != "body", e.box[1], e.box[0], e.kind)):
                 print(f"     {oth.name}, {p}, {e.text}", file=out)
         if show_all and doors:
@@ -1024,6 +1021,10 @@ def report(pairs, show_all=False, out=sys.stdout):
             for e in doors:
                 print(f"     {oth.name}, {e.part}, {e.text}", file=out)
     return unowed
+
+
+def is_ref(lv):
+    return lv.map == REFS[lv.when]
 
 
 def run(pk3, strict=False, show_all=False, quiet=False):
@@ -1040,14 +1041,9 @@ def run(pk3, strict=False, show_all=False, quiet=False):
     data = {lv.name: analyse(lv, pics, names) for lv in levels}
     pairs = []
     for when in TIMES:
-        ref = by.get(f"{REF} {when}")
+        ref = by.get(f"{REFS[when]} {when}")
         for lv in levels:
-            if lv.when == when and lv.map != REF and ref:
-                pairs.append((ref, lv, compare(ref, lv, pics, names, data)))
-    for when, first in SECOND.items():
-        ref = by[f"{first} {when}"]
-        for lv in levels:
-            if lv.when == when and lv.map not in (REF, first):
+            if lv.when == when and lv is not ref and ref:
                 pairs.append((ref, lv, compare(ref, lv, pics, names, data)))
     if not quiet:
         print("\nWhat is not a difference:")
@@ -1055,9 +1051,9 @@ def run(pk3, strict=False, show_all=False, quiet=False):
             print(f"  {name}: {why}")
     unowed = report(pairs, show_all, out=open(os.devnull, "w") if quiet else sys.stdout)
     if quiet:
-        unowed = [(o.map, o.when, p) for r, o, es in pairs if r.map == REF for p, v in group(es).items()
+        unowed = [(o.map, o.when, p) for r, o, es in pairs if is_ref(r) for p, v in group(es).items()
                   if v and (o.map, o.when, p) not in OWED]
-    owed_seen = {(o.map, o.when, p) for r, o, es in pairs if r.map == REF for p, v in group(es).items() if v}
+    owed_seen = {(o.map, o.when, p) for r, o, es in pairs if is_ref(r) for p, v in group(es).items() if v}
     struck = sorted(set(OWED) - owed_seen)
     print(f"\nsummary: " + "; ".join(f"{o.name} against {r.name} {sum(len(v) for v in group(es).values())}"
                                      for r, o, es in pairs))
@@ -1069,15 +1065,15 @@ def run(pk3, strict=False, show_all=False, quiet=False):
 
 
 def self_test(pk3):
-    """MAP30 against itself gives nothing; a bench moved by 16 in a copy is reported once."""
+    """The reference NOW (MAP22's) against itself gives nothing; a lane bench moved by 16 in a copy is reported once."""
     z, pics, names, levels = load(pk3)
-    ref = next(lv for lv in levels if lv.map == REF and lv.when == NOW)
+    ref = next(lv for lv in levels if lv.map == REFS[NOW] and lv.when == NOW)
     d = {ref.name: analyse(ref, pics, names)}
     same = compare(ref, ref, pics, names, d)
-    assert not same, f"MAP30 NOW against itself: {len(same)} differences: {[e.text for e in same[:3]]}"
+    assert not same, f"{ref.name} against itself: {len(same)} differences: {[e.text for e in same[:3]]}"
     t = copy.deepcopy(ref.t)
     # a bench: the sectors over the lane's ground with floors 1..64 (seat, ends, back) that touch the first one found
-    # (MAP30's BENCHES, y 1008..1040: MAP22's y 304..336); every vertex of its outline moves 16 east
+    # (y 304..336); every vertex of its outline moves 16 east
     ox, oy = ref.off
     V = [(v["x"] - ox, v["y"] - oy) for v in t["vertex"]]
     sec_v = collections.defaultdict(set)
@@ -1087,7 +1083,7 @@ def self_test(pk3):
                 sec_v[int(t["sidedef"][int(ld[k])]["sector"])] |= {int(ld["v1"]), int(ld["v2"])}
     low = {si: vs for si, vs in sec_v.items() if 0 < t["sector"][si].get("heightfloor", 0) <= 64
            and all(in_area(V[v]) and 192 < V[v][1] < 432 for v in vs)}
-    assert low, "no bench found in MAP30 NOW's lane"
+    assert low, f"no bench found in {ref.name}'s lane"
     first = min(low, key=lambda si: min(V[v] for v in low[si]))
     vs, grown = set(low[first]), True
     while grown:
@@ -1099,8 +1095,8 @@ def self_test(pk3):
     pts = [V[v] for v in vs]
     for v in vs:
         t["vertex"][v]["x"] += 16
-    moved = Level(z, REF, NOW, ref.off, ref.night, "a bench moved by 16 east", t=t)
-    moved.name = "MAP30 NOW (a bench moved)"
+    moved = Level(z, ref.map, NOW, ref.off, ref.night, "a bench moved by 16 east", t=t)
+    moved.name = f"{ref.name} (a bench moved)"
     d[moved.name] = analyse(moved, pics, names)
     es = [e for e in compare(ref, moved, pics, names, d) if not e.door]
     xs = [p[0] for p in pts]
