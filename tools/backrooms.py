@@ -102,7 +102,8 @@ class Shifted:
 STUB_LOOK = dict(light=96, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
 
 
-def joint(m, n, a, a_out, b, b_out, *, floor, height=WAY_H, stub_a=80, stub_b=48, look=STUB_LOOK):
+def joint(m, n, a, a_out, b, b_out, *, floor, height=WAY_H, stub_a=80, stub_b=48, look=STUB_LOOK, a_sector=None,
+          b_sector=None):
     """A fixed doorway (ajarmap.doorway's: line ids 150 + n and 250 + n, a leafless door fixed in it at load, so that
     monsters, shots and sight take it as any hung door) that is no opening in a wall but a passage's own cross-section:
     the passage on each side is the caller's and ends at the portal line, and the doorway shows nothing of itself
@@ -110,12 +111,14 @@ def joint(m, n, a, a_out, b, b_out, *, floor, height=WAY_H, stub_a=80, stub_b=48
     lines' ends ((x, y), (x, y)), each `out` points from its passage into its stub (the space a crossing thing's box
     needs past the line: deeper than a thing's radius and a step of its walk; ajarmap.STUB, DOOR4_STUB). A is the
     frame end: the frame thing and the fixed door stand in its passage. Both passages are at `floor` (the portal
-    aligns floors: what crosses keeps its height over the floor). Returns the two stubs' sector indices."""
-    def stub(p, out, d):
+    aligns floors: what crosses keeps its height over the floor). `a_sector`, `b_sector`: more for a stub's sector (a
+    stub under a roof: its sky and the tag of the roof's slab). Returns the two stubs' sector indices."""
+    def stub(p, out, d, more):
         p1, p2 = p
+        k = dict(dict(floor=floor, ceil=floor + height, **look), **(more or {}))
         return m.sector([p1, p2, (p2[0] + out[0] * d, p2[1] + out[1] * d), (p1[0] + out[0] * d, p1[1] + out[1] * d)],
-                        floor=floor, ceil=floor + height, **look)
-    sa, sb = stub(a, a_out, stub_a), stub(b, b_out, stub_b)
+                        **k)
+    sa, sb = stub(a, a_out, stub_a, a_sector), stub(b, b_out, stub_b, b_sector)
     m.line(*a, id=150 + n, special=156, args=(250 + n, 0, 1, 1), back=sa)
     m.line(*b, id=250 + n, special=156, args=(150 + n, 0, 1, 1), back=sb)
     mid = ((a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2)
