@@ -116,7 +116,7 @@ class Map29TownTest : EventHandler
 	bool Gap(Vector2 p, double want) { return abs(CeilAt(p) - FloorAt(p) - want) < 1; }
 	void Stand(Actor mo)
 	{
-		// (from the bench, where he starts: off its front, round its east end, south: map29test.zs StreetToShop)
+		// (from the forecourt before the bench, where he starts: round its east end, south: map29test.zs ToShop)
 		if (S() && (mo.pos.y < -450 || Go(mo, (2288, -116)))) Next();
 		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -116)))) Next();
 		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -250)))) Next();
@@ -595,7 +595,7 @@ class Map29TownTest : EventHandler
 			bool same = true;
 			for (int k = 1; k < 6; k++) if (held[k] != night[k]) same = false;
 			Check("notBeforeTheTurn", same && Living(976, -4096, 3232, -800) == 0, WaitingS());
-			Pose(mo, 2288, -150, 90);
+			Pose(mo, 2288, -120, 90);
 			m.MorningNow(PlayerPawn(mo));
 			Next();
 		}
