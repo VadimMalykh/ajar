@@ -227,7 +227,8 @@ def iwad_names():
 STREET_LAMPS = ((2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
                 (2376, -640), (2376, -1200), (2376, -1440), (2376, -2000), (2376, -2462))     # map_asyouwere.street()'s
 RED_TORCH, BLUE_TORCH, SHORT_RED = 46, 44, 57
-SQUARE_TORCHES = ((2368, 96), (2656, 624))      # the square's two more lamps (task square-30: map_asyouwere.SQUARE_LAMPS)
+SQUARE_TORCHES = ((2368, 96), (2368, 624), (2656, 624))     # the square's three more lamps (task square-30:
+                                                            # map_asyouwere.SQUARE_LAMPS)
 DEAD = (                                        # (x, y, editor number): where a wall, a roof or a post holds them
     (1792, -1536, 59), (1680, -1504, 62),       # the arcade (roof 200): two hanging, arms out and one-legged
     (2424, -1232, 63),                          # the archway (160), before its gate

@@ -146,11 +146,8 @@ OWN = [
                                       "reference's timetable and steel"),
     ("MAP30", (504, -192, 520, -40), "MAP30's route board: its three lines' lamps and their names (AJ30N), the doors "
                                      "of the bus, for the reference's eight"),
-    ("MAP30", (40, -664, 184, -648), "MAP30's gateway open at every time (the street walked): no gate THEN, no panel NOW"),
-    ("MAP30", (48, -888, 176, -840), "MAP30's way from the gateway down the street (MODE 2's walk): no bench there"),
-    ("MAP30", (176, -96, 208, -64), "MAP30's door 3 (THEN and BEFORE): no lamp 80 before it, in the walk to it"))] + [
+    ("MAP30", (40, -664, 184, -648), "MAP30's gateway open at every time (the street walked): no gate THEN, no panel NOW"))] + [
     ("MAP30", NOW, (-64, -712, 48, -672), "MAP30 NOW: the gateway's panel torn down, lying in the forecourt"),
-    ("MAP30", NOW, (80, -192, 272, -48), "MAP30 NOW: no pool where its door 3's lamp is not"),
     ("MAP30", NOW, (-456, -648, -376, -632), "MAP30's kiosk shut at every time, nothing in it: no bolted door (MAP10's "
                                              "and MAP22's secret)")]
 

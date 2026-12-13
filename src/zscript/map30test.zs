@@ -390,15 +390,28 @@ class Map30Test : EventHandler
 	// the bus: through squeeze and doorway at x, from time t to time u (out of the other end's squeeze, onto the strip)
 	void Bus(Actor mo, double x, int t, int u, string what)
 	{
-		if (T() == 0) { Go(x, 640 + Y(t)); return; }
+		if (T() == 0)
+		{
+			if (x == 2368) Go(x - 72, 668 + Y(t));     // door 3: round the lamp 80 before it (MAP22's (192, -80))
+			Go(x, x == 2368 ? 668 + Y(t) : 640 + Y(t));
+			return;
+		}
 		if (T() > 0 && Arrived() && !fwd) { Through(mo, x, 680 + Y(t), 90); return; }
 		Upto(TimeOf(mo) == u && mo.pos.y - Y(u) < 690, 600, what, Where(mo));
 	}
 	// from the square through the gateway into the forecourt (time t)
 	// (task square-30: the square's two benches stand at x 1984..2112 and 2240..2368, y 304..336, MAP22's: the walks
-	// pass between them, x 2176, and stop short of them, y 280)
-	void ToStreet(int t) { Go(2176, 420 + Y(t)); Go(2176, 200 + Y(t)); Go(2288, 20 + Y(t)); Go(2240, -200 + Y(t)); }
-	void ToSquare(int t) { Go(2288, -100 + Y(t)); Go(2288, 20 + Y(t)); Go(2176, 280 + Y(t)); }
+	// pass between them, x 2176, and stop short of them, y 280; the forecourt's bench at x 2232..2344, y -176..-144,
+	// facing the gate: the walks pass west of it, x 2150, between the forecourt's two lamps)
+	void ToStreet(int t)
+	{
+		Go(2176, 420 + Y(t)); Go(2176, 200 + Y(t)); Go(2288, 20 + Y(t)); Go(2150, -60 + Y(t)); Go(2150, -230 + Y(t));
+		Go(2240, -230 + Y(t));
+	}
+	void ToSquare(int t)
+	{
+		Go(2150, -230 + Y(t)); Go(2150, -60 + Y(t)); Go(2288, 20 + Y(t)); Go(2176, 280 + Y(t));
+	}
 	// from the street into the picture house by its front, the foyer, the south passage, the auditorium's side aisle to
 	// before b (on its south wall); and back out to the street
 	void ToB(int t)

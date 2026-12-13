@@ -417,11 +417,13 @@ AID_SILL, AID_TOP = 40, 120             # hatch y 384..448 (MAP22's x 224, y -38
 SHELTER_ROOF = ((2432, 496, 2688, 560), (2624, 496, 2688, 656))    # the shelter's roof, an L (MAP22's (256, -208, 512,
                                                                     # -144) and (448, -208, 512, -48)), the rest open
 SQUARE_BENCHES = [((x1 + 2176, y1 + 704, x2 + 2176, y2 + 704), back) for (x1, y1, x2, y2), back in square22.BENCHES[:2]]
-SQUARE_LAMPS = ((1696, 528), (1696, 96), (2368, 96), (2656, 624))  # MAP22's (-480, -176), (-480, -608), (192, -608),
-                                                                    # (480, -80); not its (192, -80): before door 3
+SQUARE_LAMPS = ((1696, 528), (1696, 96), (2368, 96), (2368, 624), (2656, 624))  # MAP22's (-480, -176), (-480, -608),
+                                                                    # (192, -608), (192, -80) (80 before door 3 THEN and
+                                                                    # BEFORE: 64 clear between it and the bus), (480, -80)
 LANE_LAMPS_MORE = ((1920, 1128), (2464, 1128))  # the two more on the lane's north side (square22.LAMPS: MAP28's, MAP29's)
 TUBS = ((1700, 248), (1700, 424), (2176, 320), (2176, 1024))       # THEN and BEFORE (square22.THINGS: gone NOW)
 BINS = ((1960, 320), (2384, 320), (1960, 1024), (2392, 1024))
+FORE_BENCH = ((2232, -176, 2344, -144), "S")     # the forecourt's bench facing the gate (square22.GATE_BENCH), all times
 FORE_LAMPS = ((2072, -200), (2204, -152))       # the forecourt's (MAP22's HS_LAMPS (-104, -904), (28, -856)), not AFTER
 STREET_CLOCK = (2336, 16)               # the street clock on its post by the gate (MAP22's (160, -688)), not AFTER
 FIRST_AID_FRONT = ((WF, -144), (WF, -80))   # THEN and BEFORE MAP29's first-aid post on the forecourt's west front
@@ -740,7 +742,10 @@ def street(cp):
     road = dict(floor=0, ftex=L["ground"], wall=HOUSES_W, **sky)
     fore = dict(road, ftex=L["slabs"], **(dict(raw=stretch(R1)) if after else {}))
     panel = [(FALLEN_PANEL, dict(floor=4, ftex=L["fence"], side=L["fence"]))] if w == NOW else []
-    ajarmap.fitted(cp, FORE, panel, **fore)                 # NOW: a fence panel lies torn down beside the gate
+    top, side = L["seat"]                                   # the bench facing the gate, a body (MAP22's GATE_BENCH)
+    bench = [(r, dict(ftex=top, side=side, floor=f)) for r, f in square22.bench_parts(*FORE_BENCH)]
+    ajarmap.shaped(cp, FORE, panel + bench, **fore)         # NOW: a fence panel lies torn down beside the gate
+    cp.line(FORE_BENCH[0][:2], (FORE_BENCH[0][2], FORE_BENCH[0][1]), exact="lower")
     pieces = lambda y1, y2: (((WF, y1, CW[0], y2), pave), ((CW[0], y1, CW[1], y2), road), ((CW[1], y1, EF, y2), pave))
     for n, (y1, y2) in STRETCH.items():
         for box, k in pieces(y1, y2):
