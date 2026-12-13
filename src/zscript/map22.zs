@@ -1493,8 +1493,9 @@ class DayReturnTest : EventHandler
 		if (S()) Wait(35);
 		if (S())
 		{
-			// (the passage THEN under the street's sky since task map22-square2, 2026-12-13; NOW under its soffit at 128)
-			bool still = abs(FZ(GATE_MID, dy - 648)) < 0.5 && abs(CZ(GATE_MID, dy - 648) - (then ? 512 : 128)) < 0.5;
+			// (the passage under the street's sky at both times: THEN since task map22-square2, NOW since task square-now,
+			// 2026-12-13: the gateway is the same piers with no lintel in every map at every time)
+			bool still = abs(FZ(GATE_MID, dy - 648)) < 0.5 && abs(CZ(GATE_MID, dy - 648) - 512) < 0.5;
 			bool held = carrying ? h.carried == carrying && carrying.carried && !carrying.frame : !h.carried;
 			Check(what, h.said == "" && still && held && mo.pos.y >= dy + GATE_LINE - 0.5, String.Format("said \"%s\"; the passage %.0f..%.0f; carried %s; before %s, now %s", h.said, FZ(GATE_MID, dy - 648), CZ(GATE_MID, dy - 648), h.carried ? h.carried.Label() : "-", said14, Where(mo)));
 			Next();
