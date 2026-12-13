@@ -138,6 +138,7 @@ SKY = dict(ceil=BUS_H, ctex="F_SKY1")   # the square's sky as first laid: raised
 SKY_TAG = 2962                          # map_return_depot.SKY_TAG: THEN's night sky (MAP07's stars), by its transfer
 BUS_HEAD_TAG = 28620                    # ajarmap.bus_body's heads' 3D floors: tags from here on (none of MAP28's own)
 BLIND_SHUT = 96                         # a blind's floor when it is down (its head, bus_body's, from 96 to the roof)
+BLINDS = []                             # the blinds made by blind(floors=True): (sector, up at the start)
 
 # what MAP22 writes THEN (look 1), by what it is
 FENCE, MUSEUM, MUSEUM_WIN = "AJJ1QF0", "AJJ1MS0", "AJJ1MW0"
@@ -491,9 +492,14 @@ def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False):
     # own under that sky would stand as a wall to the sky over the door. It comes down at the line's opening, and it
     # does not come up while anything stands in it, `hold`)
     if floors:
-        k = dict(id=tag, raw=heights(floors=(BLIND_SHUT, 0), hold=True)) if tag else {}
-        th.sector([a2, b2, b3, a3], floor=0 if up else BLIND_SHUT, ceil=96, light=light, wall=BLIND, ftex="AJTRIMF",
-                  ctex="AJTRIMF", side=BLIND, **k)
+        # (shut, its ceiling stands on its floor too, under the sky at the head's foot: a closed sector, so that USE does
+        # not reach through it to the frame behind (door 4's; a floor up to the head leaves a gap to the sky that a USE
+        # trace passes, and VIOLET was taken from frame 127 at 4.30); up, the ceiling is the sky at SKY_TOP over the head.
+        # bus_body() makes every blind's head from 96 and puts its ceiling at SKY_TOP; build() closes the shut ones)
+        k = dict(id=tag, raw=heights(floors=(BLIND_SHUT, 0), ceils=(BLIND_SHUT, HO.SKY_TOP), hold=True)) if tag else {}
+        i = th.sector([a2, b2, b3, a3], floor=0 if up else BLIND_SHUT, ceil=96, light=light, wall=BLIND,
+                      ftex="AJTRIMF", ctex="AJTRIMF", side=BLIND, **k)
+        BLINDS.append((i, up))
         th.line(a2, b2, lower=BLIND)
         if tag:
             th.line(a3, b3, lower=BLIND)
@@ -574,6 +580,7 @@ class Finder:
 
 def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     th = t.then
+    BLINDS.clear()
     lt = LANE_LIGHT
     MEASURE = []
     first_sector = len(m.sectors)
@@ -909,6 +916,9 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
                                                            used & set(range(BUS_HEAD_TAG, next_tag)))
     for p, q in ((a4, b4), (a5, b5), (a2, b2)):         # a line's blind from behind it (bus_body gave the wall behind's)
         m.lineprops[frozenset((th.P(p), th.P(q)))]["lower"] = BLIND
+    for i, up in BLINDS:                                # a blind down: closed, its ceiling on its floor (see blind())
+        if not up:
+            m.sectors[i]["ceil"] = BLIND_SHUT
     raised = HO.raise_square_sky(sqp)
     feet, fronts = HO.houses(sqp, lt)
     laid = HO.depot(sqp, fronts, lt)

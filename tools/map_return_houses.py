@@ -474,7 +474,8 @@ def depot_covers(cp, a, b):
 
 def sky_rule(cp):
     """MAP22's sky rule (map_dayreturn.sky_rule22) for MAP28's square: no sky in the square's box lower than SKY_TOP but
-    the stubs behind the bus's doors (their ceiling the sky at the door's height); every closing strip a house's foot
+    the stubs behind the bus's doors (their ceiling the sky at the door's height) and the blinds down (closed at the
+    door's height under the sky); every closing strip a house's foot
     (SKY_LOW under the soffit, at most RING across, inside its house's box), every edge of a foot on open ground with its
     house's front, top-pegged; each house there; the bus a block (its body BUS_H under the sky at SKY_TOP, the door rooms
     under SKY_TOP with a 3D floor's tag for their heads); nothing blocking across the lane or the pockets, the pockets
@@ -498,7 +499,8 @@ def sky_rule(cp):
             elif s.get("d_bus") == "body":
                 ok = open_top(m, i) and s["floor"] == ajarmap.BUS_H
             else:
-                ok = s.get("d_bus") == "room" and open_top(m, i) and str(s["raw"].get("moreids", "")).split()
+                shut = s["ctex"] == "F_SKY1" and s["ceil"] == s["floor"] == 96     # (a blind down: MAP28's, closed)
+                ok = s.get("d_bus") == "room" and (open_top(m, i) or shut) and str(s["raw"].get("moreids", "")).split()
             assert ok, f"MAP28's sky rule: the bus is no block at {b}: {s.get('d_bus')} {s['floor']} {s['ceil']} {s['ctex']}"
             lows += 1
             continue
