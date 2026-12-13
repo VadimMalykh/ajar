@@ -712,10 +712,8 @@ def bus(cp):
                                         # (the east house's foot over its fascia; at the sky's height the fascia stood
                                         # 384 high over the shelter)
     ajarmap.bus_ends(cp, BUS_X, BUS_Y, livery=L["bus"], block=True)
-    if w == NOW:                        # NOW two panels pegged as MAP22 NOW's (MAP10's barred windows there once)
-        H = BUS_Y + ajarmap.BUS_H
-        for a, b in (((BUS_X + 240, BUS_Y), (BUS_X + 304, BUS_Y)), ((BUS_X + 496, H), (BUS_X + 560, H))):
-            cp.line(a, b, dontpegbottom=True)
+    # (NOW two panels were pegged from the strip's sky as MAP22 NOW's, 80 rows off their neighbours: MAP22's and MAP10's
+    # wall-carrying hook took a plain panel for the strip's own wall; mended there and here in the squares' join)
     inside =dict(floor=0, ceil=96, light=L["light"] - 30, **TRIM)
     for n, (a, b) in zip(doors, mouths):
         x0 = a[0]

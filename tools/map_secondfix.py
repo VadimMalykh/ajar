@@ -375,45 +375,28 @@ KIOSK_PLACARD = "AJJ1KL0"               # MAP22's shutter handle's plate on the 
 MUSEUM_DOOR = ((-512, -400), (-512, -336))  # the museum's door shut in its frame (a sector 16 deep closed on its floor,
 SHELTER_DOOR = ((352, -208), (288, -208))   # as MAP22's), and the shelter's brass door the same; no key here: their faces
                                             # without lock plates (MAP28's AJ28DMD, AJ28DBD)
-BENCHES_SQ = (-192, 64)                 # the square's two benches, x .. x + 128, y -400..-368, facing the bus (north)
-BENCHES_LANE = (-192, 64)               # the lane's two, y 304..336, facing the bus (south): MAP30's lane benches
+BENCHES_SQ = square22.BENCHES[:2]      # the square's two benches (box, back): y -400..-368, facing the bus (north)
+BENCHES_LANE = square22.BENCHES[2:]    # the lane's two, y 304..336, facing the bus (south): the place's
 BUS_HEAD_TAG = 2940                     # bus_body's heads' 3D floors: tags from here on (none of MAP29's own)
 m.align |= {FENCE, SQ.MUSEUM, SQ.MUSEUM_WIN, SQ.KIOSK, SQ.SHELTER, SQ.LANE_BRICK, SQ.FIRST_AID, DGATE_LEAF}
                                         # laid by world position, as MAP22 lays their NOW names (gfx_square.ALIGNED,
                                         # AJ22FQ) before its look renames them
 
 
-def bench(x, y, facing):
-    """A bench as a body (MAP30's lane benches, map_asyouwere.lane: MAP29's BENCH): a seat 16 high, its back 44 along
-    the edge away from what it faces, its two ends 28; x .. x + 128, y .. y + 32."""
+def bench(box, back):
+    """A bench of the square as a body, the place's (square22.bench_parts: seat 16, armrests 24, back 32 along its
+    `back` edge, "S" or "N"), in MAP22's coordinates; fitted()'s features (the look's seat; its pictures laid once
+    it is made, square22.lay_bench: bench_faces())."""
     seat = dict(SQ.SEAT)
     seat.pop("floor")
-    if facing == "N":
-        back, s, ends = (x, y, x + 128, y + 8), (x + 8, y + 8, x + 120, y + 32), ((x, y + 8, x + 8, y + 32),
-                                                                                (x + 120, y + 8, x + 128, y + 32))
-    else:
-        back, s, ends = (x, y + 24, x + 128, y + 32), (x + 8, y, x + 120, y + 24), ((x, y, x + 8, y + 24),
-                                                                                   (x + 120, y, x + 128, y + 24))
-    return [(s, dict(seat, floor=16)), (back, dict(seat, floor=44)), (ends[0], dict(seat, floor=28)),
-            (ends[1], dict(seat, floor=28))]
+    return [(r, dict(seat, floor=f)) for r, f in square22.bench_parts(box, back)]
 
 
-def bench_sides(parts):
-    """Each side of a bench's parts laid as one picture from its own end (exact), wherever the ground's grid cuts it, as
-    MAP22's benches are (square22.bench_bodies: a slab made a body, its lines whole): each edge of a part, split only at
-    the other parts' corners."""
-    rects = [ZB(r) for r, ch in parts]
-    corners = {(x, y) for r in rects for x in (r[0], r[2]) for y in (r[1], r[3])}
-    for x1, y1, x2, y2 in rects:
-        for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2))):
-            if a[1] == b[1]:
-                cs = sorted({a[0], b[0]} | {c[0] for c in corners if c[1] == a[1] and a[0] < c[0] < b[0]})
-                segs = [((u, a[1]), (v, a[1])) for u, v in zip(cs, cs[1:])]
-            else:
-                cs = sorted({a[1], b[1]} | {c[1] for c in corners if c[0] == a[0] and a[1] < c[1] < b[1]})
-                segs = [((a[0], u), (a[0], v)) for u, v in zip(cs, cs[1:])]
-            for p, q in segs:
-                m.line(p, q, exact="lower")
+def bench_faces(benches):
+    """Each face of each bench (box, back) one picture, the place's (square22.lay_bench) THEN, wherever the ground's
+    grid cuts it."""
+    for box, back in benches:
+        square22.lay_bench(m, ZB(box), back, now=False)
 
 
 def shut_door(a, b, into, tex):
@@ -430,11 +413,11 @@ def square():
     box = (-512, -640, 224, -48)
     feats = [((-448, -640, -256, -576), dict(ceil=128, ctex=SOFFIT, wall=SQ.KIOSK)),
              ((-512, -432, -448, -304), dict(ceil=128, ctex="AJBOARD", wall=SQ.MUSEUM))]
-    benches = [part for x in BENCHES_SQ for part in bench(x, -400, "N")]
+    benches = [part for box, back in BENCHES_SQ for part in bench(box, back)]
     feats += benches
     ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(SQ.LAMPS, LT, box) + feats],
                    floor=0, light=LT, ftex=ASPHALT, wall=FENCE, **SKY144)
-    bench_sides(benches)
+    bench_faces(BENCHES_SQ)
     SQ.porch(m, (-448, -640, -256, -576), SQ.EDGE["kiosk"], "NEW")
     SQ.porch(m, (-512, -432, -448, -304), SQ.EDGE["museum"], "NES")
     # the museum's side of the square (MAP22's: its wall to y -128, the fence beyond), the panels with windows at
@@ -497,11 +480,11 @@ def square():
     for box in POCKETS:
         ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(lamps, LT, box)], floor=0, light=LT,
                        ftex=ASPHALT, wall=FENCE, **SKY144)
-    benches = [part for x in BENCHES_LANE for part in bench(x, 304, "S")]
+    benches = [part for box, back in BENCHES_LANE for part in bench(box, back)]
     feats = [(LANE_PORCH, dict(ceil=128, ctex="AJBOARD", wall=SQ.LANE_BRICK))] + benches
     ajarmap.fitted(m, ZB(LANE), [(ZB(r), ch) for r, ch in pools(lamps, LT, LANE) + feats],
                    floor=0, light=LT, ftex=ASPHALT, wall=FENCE, **SKY144)
-    bench_sides(benches)
+    bench_faces(BENCHES_LANE)
     SQ.porch(m, LANE_PORCH, SQ.EDGE["depot"], "SEW")
     for a, b, tex in SQ.POSTERS[1:]:
         SQ.piece(m, a, b, mid=tex)
@@ -739,7 +722,7 @@ def now_square():
     S.cut((-368, -288), (-368, -224))
     S.line((-368, -288), (-368, -224), special=190, args=(NOW_SKY_TAG, 255), upper="SKY1")
     # the benches as bodies; the old bus a block, the sky, the houses, the depot's range, the pools, the sky rule
-    square22.bench_bodies(m, cp)
+    square22.bench_bodies(m, cp, now=True)
     used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
     counts, nxt = square22.finish(m, cp, now=True, livery="B", tag=NOW_HEAD_TAG, light=L,
                                   control=(min(p[0] for poly in m.polys for p in poly) - 512, NOW_CTL_Y))
@@ -768,11 +751,14 @@ CW = (2128, 2320)                       # the carriageway
 FORE_S, STREET_S = -256, -2944          # the forecourt's south edge, the street's south end
 PAVE = 8
 # The benches (Vadim's second play, 2026-12-10: "We need more clues"): a bench under a clock is where the night is
-# waited out. The gate's, facing north to it, and the porch's (PORCH_BENCH, below), facing the street. Each: a seat 16
-# over the ground, its back 44, two ends 28; its Map29Bench (map29.zs) stands at the seat's place, where the player
+# waited out. The gate's, facing north to it (the place's bench, square22.GATE_BENCH: a seat 16 over the ground, its
+# back 32, two ends 24, since the squares' join), and the porch's (PORCH_BENCH, below), facing the street (a seat 16,
+# its back 44, two ends 28: not the square's). Each: its Map29Bench (map29.zs) stands at the seat's place, where the player
 # sits (the bench's angle the way he faces), and the player starts sitting on the gate's (map29.zs Map29.Seat).
 BENCH = dict(x=2288, y=-150, angle=90, seat=(2240, -168, 2336, -144), back=(2232, -176, 2344, -168),
              ends=((2232, -168, 2240, -144), (2336, -168, 2344, -144)))
+GATE_BENCH = tuple(c + d for c, d in zip(square22.GATE_BENCH, (2176, 704, 2176, 704)))    # the place's: x 2232..2344,
+assert GATE_BENCH == (BENCH["back"][0], BENCH["back"][1], BENCH["seat"][2] + 8, BENCH["seat"][3])  # y -176..-144
 START = dict(x=BENCH["x"], y=BENCH["y"] - 2, angle=90)    # on the gate's bench, facing the gate (map29.zs seats him on
                                                       # the bench's own spot in the first tic; 2 off it for thingcheck's
                                                       # SAME SPOT) (until 2026-12-10: the east
@@ -825,11 +811,11 @@ def sdp(x, y):
 def street():
     # the forecourt: floor 0, slabs; the bench (to the gateway's passage; its last 16 the gateway, below)
     box = (WF, FORE_S, EF, GATE_BACK)
-    s, b, e1, e2 = BENCH["seat"], BENCH["back"], *BENCH["ends"]
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
-        (s, dict(SEAT, floor=16)), (b, dict(SEAT, floor=44)), (e1, dict(SEAT, floor=28)), (e2, dict(SEAT, floor=28)),
+        (r, dict(SEAT, floor=f)) for r, f in square22.bench_parts(GATE_BENCH, "S")] + [
         (CLOCK_POST, dict(floor=CLOCK_POST_H, ftex="AJTRIMF", side="AJSTEEL"))],
         floor=0, light=LT, ftex=SLABS, wall=HOUSES_W, **OPEN)
+    square22.lay_bench(m, GATE_BENCH, "S", now=False)       # the place's bench, each face its own picture
     # the street: pavements (floor 8, kerbs) and the carriageway
     box = (WF, STREET_S, EF, FORE_S)
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
@@ -1576,14 +1562,11 @@ SUPPLIES = [(2001, 1776, -656), (2002, 1840, -652), (2049, 1896, -656), (2049, 1
 def morning():
     ajarmap.door(m, VIOLET, VIOLET_LEANS["x"], VIOLET_LEANS["y"], angle=VIOLET_LEANS["angle"])
     # the bench: USE at its front (the gate's side) or its back
-    s, b = BENCH["seat"], BENCH["back"]
-    # (its front in three lines, an end's, the seat's, an end's, and its back one: each of its pieces shows the bench's
-    # side from where the line starts, wherever the lamps' pools cut it, as MAP22's bench by day)
-    side = dict(lower=SEAT["side"], exact="lower")
-    for x1, x2 in ((BENCH["ends"][0][0], s[0]), (s[0], s[2]), (s[2], BENCH["ends"][1][2])):
-        m.line((x1, s[3]), (x2, s[3]), args=(BENCH_TID,), **USE, **side)
-    m.line((b[0], b[1]), (b[2], b[1]), args=(BENCH_TID,), **USE, **side)
-    m.line((b[0] + 8, b[3]), (b[2] - 8, b[3]), **side)
+    # (its front line and its back's rear face, each one line of the place's bench, square22.lay_bench: the USE on
+    # the line its picture is laid on)
+    x1, y1, x2, y2 = GATE_BENCH
+    m.line((x1, y2), (x2, y2), args=(BENCH_TID,), **USE)
+    m.line((x1, y1), (x2, y1), args=(BENCH_TID,), **USE)
     m.thing(BENCH["x"], BENCH["y"], BENCH_T, id=BENCH_TID, angle=BENCH["angle"])
     # the porch's bench: USE at its front (the street's side; its back is against the front); its board
     pb = PORCH_BENCH

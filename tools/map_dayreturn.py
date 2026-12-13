@@ -68,6 +68,7 @@ roll shutter behind its bars (cause 2214, its sectors tag 2207; its handle
 THEN on the fence beside the canopy, x -256..-192), down at the start: NOW the
 bell behind it can be seen and shot only while it was left up THEN.
 """
+import re
 import math
 import os
 
@@ -805,6 +806,8 @@ for a, b, tex in (((HX + 224, 0), (HX + 288, 0), ten.HOTEL["wall"]),
 def carried(ld, sides, a, b, si, other, given):
     if other is None or given["mid"] not in (None, "AJWIN"):
         return
+    if re.match(r"^AJ[A-Z]US", given["lower"] or ""):  # a block bus's face: its panels laid from their foot, as bus() lays
+        return                                          # them (a plain panel was carried down from the strip's sky)
     for part, flag, shows in (("top", "dontpegtop", lambda s, o: s["ceil"] > o["ceil"]),
                               ("bottom", "dontpegbottom", lambda s, o: o["floor"] > s["floor"])):
         seen = [(k, m.sectors[x]) for k, x, y in (("sidefront", si, other), ("sideback", other, si))

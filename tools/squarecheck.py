@@ -180,12 +180,11 @@ OWED = {
     # NOW: against MAP22 NOW, the reference's area forty years on since task square-now (the houses round it, the sky
     # at 512, the bus a block, the gateway closed by a panel, the street seen over it). MAP10 NOW brought to it in that
     # task (its four entries struck; MAP30 NOW's lane and north side came into line with it too); MAP29 NOW in
-    # square-29 (all struck but the bus body, which is the reference's: 2026-12-13). MAP30 NOW and THEN brought to it
-    # in task square-30, MAP28 THEN in square-28 (struck in the squares' join): all their entries struck, what is left
-    # is the level's own (OWN)
-    ("MAP29", NOW, "bus body"): "MAP22 NOW's panels beside its frames in doors 2 and 7 laid 64 rows off their "
-                                "neighbours (dontpegbottom, map_dayreturn's frames; MAP10 NOW the same): the "
-                                "reference's to mend; MAP29's old bus laid as the reference THEN (task square-29)",
+    # square-29, MAP30 NOW and THEN in task square-30, MAP28 THEN in square-28 (struck in the squares' join, as MAP29
+    # NOW's bus body: MAP22 NOW's and MAP10's two plain panels beside their frames in doors 2 and 7 were carried down
+    # from the strip's sky by their wall hook, 80 rows off, and MAP30 NOW had copied them; mended there): all struck,
+    # what is left is the level's own (OWN). Empty: since the squares' join the build runs the check (tools/build.py,
+    # --strict), and a difference not listed here fails it
 }
 
 # --- what is not dressing (RULES "play", "door places") ------------------------------------------------------------
