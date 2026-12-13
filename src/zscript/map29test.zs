@@ -2023,7 +2023,7 @@ class Map29Test : EventHandler
 	// the market through PINK (frame c) into X3, up its length to the chain or its way out
 	void MarketToX3(Actor mo, string name)
 	{
-		WM(mo, 3100, -3424);
+		WM(mo, 3160, -3200); WM(mo, 3160, -3424);         // (down the market's east aisle, the stalls west of it)
 		RunOn(mo, 0, 40);
 		IsIn(mo, name .. "ThroughPinkIntoX3", "X3", 144);
 	}
@@ -2103,7 +2103,7 @@ class Map29Test : EventHandler
 		LobbyToMarket(mo, "blankII");
 		MarketToX3(mo, "blankII");
 		// the chain down to X2: 5. YELLOW cut at 204
-		WV(mo, 2816, -1500); WV(mo, 2816, -1100); WV(mo, 2816, -960);
+		WV(mo, 2816, -1500); WV(mo, 2816, -1100); WV(mo, 2816, -960); Pause(15);
 		IsIn(mo, "blankIIDownTheChainIntoX2", "X2", 96);
 		Cut(mo, "cutYellowAt204", PAT_YELLOW, b2, "YELLOW");
 		X2OutToStreet(mo, "yellow");
