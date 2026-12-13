@@ -165,6 +165,7 @@ import map_hinges8 as H8
 import gfx_store
 import gfx_exchange
 import gfx_square
+import square22
 
 m = Map()
 MEASURE = []
@@ -588,10 +589,6 @@ square()
 NDX, NDY = MX, MY + 8192
 NOW_SKY_TAG = 2988
 NOW_LIGHT = 150                                     # MAP10's square at night (map_hinges10.NIGHT)
-NOW_PAVE, NOW_STOP = dict(ftex="AJQAS"), dict(ftex="AJQPV")     # map_hinges10.PAVE, STOP (look 1)
-NOW_SQ = dict(ceil=ajarmap.BUS_H, ctex="F_SKY1", wall="AJQF")   # map_hinges10.SQUARE
-NOW_SEAT = dict(ftex="AJQBE", side="AJQBE", floor=16)
-NOW_LAMPS = SQ.LAMPS[:5]                            # MAP10's lamps of the square and the shelter
 NOW_STONE = "TANROCK2"                              # Doom's stone (map_dayreturn.STONE)
 BRASS = ("AJXA", "AJXAF")
 m.align |= gfx_square.ALIGNED
@@ -620,23 +617,27 @@ class _Now:
         return getattr(m, k)
 
 
-NOW_POCKETS = ((-640, -48, -400, 192), (400, -48, 640, 192))  # the ground past the old bus's ends (240, MAP22's NOW)
-NOW_LANE = (-640, 192, 640, 448)        # the lane behind the old bus (MAP22's NOW: map_dayreturn, the lane)
-NOW_LANE_LAMPS = [(-616, 424), (616, 424)]      # its two lamps (MAP22's, at both times)
-NOW_LANE_PORCH = (416, 384, 512, 448)   # the low brick piece under the depot's gate, its fascia on three sides
-NOW_DGATE = (128, 256)                  # the depot's bus gate in the lane's north wall: its leaf down, rusted (AJ22GSN)
-NOW_WICKET = (432, 496)                 # the depot's gate from the lane (MAP28's wicket) under the porch: Doom's stone
 KIOSK_IN = (-464, -848, -240, -656)     # NOW's kiosk inside (MAP22's coordinates, as its kiosk)
 KIOSK_GAP = (-448, -384)                # its doorway in the front at y -640 (16 deep), where MAP22's bolted door is
 KIOSK_MEGA = (-352, -768)               # the megasphere
-
-
-def now_low(wall=None, ctex=None):
-    return dict(dict(ceil=128, ctex=ctex or "AJBOARD"), **(dict(wall=wall) if wall else {}))
+NOW_WICKET = (432, 496)                 # the depot's gate from the lane (MAP28's wicket) under the porch: Doom's stone
+NOW_HEAD_TAG = 2950                     # the old bus's heads' 3D floors: tags from here on (none of MAP29's own)
+NOW_CTL_Y = NDY                         # their control sectors west of everything, at NOW's y
 
 
 def now_square():
+    """NOW's square as the same place forty years on (task square-29, part 2, 2026-12-13; PLAN.md, "The square NOW: the
+    same place forty years on"): by the place's own code (tools/square22.py, as MAP22's NOW and MAP10's), the ground,
+    the gateway with the street seen over it, MAP22's fixtures as NOW finds them, the lamps, the benches as bodies,
+    then (finish) the old bus a block, the open ground under NOW's sky at SKY_TOP with the houses round it, the depot's
+    range, the lamps' pools, the sky rule. What is the level's own is laid over it: the kiosk open (its door gone, the
+    secret), its window's shutter down behind the bars, the museum's door shut, the shelter's brass door Doom's stone,
+    the route board with line 4 lit, the old bus's doors (1, 2, 5, 7, 8 Doom's stone, 6 the brass frame's stone, 3
+    GREEN's shut face, 4 the turn's doorway's frame end, its plate lost), the wicket Doom's stone, the stop's post, the
+    sky transfer. (Until 2026-12-13 its own code: the sky at the bus's height, the bus free-standing as two faces, no
+    gateway, the fence closed along the south side, no first-aid post, five lamps in the square and two in the lane.)"""
     S = _Now()
+    cp = square22.Here(m, NDX, NDY)
     first = len(m.sectors)
     L = NOW_LIGHT
 
@@ -649,24 +650,13 @@ def now_square():
         S.sector([a, b, p(b), p(a)], floor=0, ceil=96, light=150, wall=trim[0], ftex=trim[1], ctex=trim[1])
         S.line(p(a), p(b), mid=NOW_STONE, dontpegbottom=True)
 
-    box = (-512, -640, 224, -48)
-    ajarmap.fitted(S, box, pools(NOW_LAMPS, L, box) + [
-        ((-448, -640, -256, -576), now_low(wall="AJQK", ctex="AJQSC")),        # before the kiosk: its canopy
-        ((-512, -432, -448, -304), now_low(wall="AJQMP")),                     # before the museum's door
-        ((-192, -400, -64, -368), NOW_SEAT), ((64, -400, 192, -368), NOW_SEAT)],
-        floor=0, light=L, **NOW_PAVE, **NOW_SQ)
-    for bx, sides, tex in (((-448, -640, -256, -576), "NEW", "AJQKF"), ((-512, -432, -448, -304), "NES", "AJQMF")):
-        x1, y1, x2, y2 = bx
-        ends = dict(S=((x1, y1), (x2, y1)), E=((x2, y1), (x2, y2)), N=((x2, y2), (x1, y2)), W=((x1, y2), (x1, y1)))
-        for sd in sides:
-            S.line(*ends[sd], upper=tex, exact=True)
-    for a, b in (((-512, -640), (-512, -432)), ((-512, -304), (-512, -128))):    # the museum's side of the square
-        piece(a, b, "AJQM")
-    for y in (-576, -256):
-        piece((-512, y), (-512, y + 64), "AJQMA")
+    mouths = square22.ground(m, cp, now=True, light=L, livery="B")
+    south, north = mouths[:6], mouths[6:]
+    square22.gateway(m, cp, now=True, light=L)
+    square22.street(m, cp, now=True, light=L)
+    square22.fixtures_now(m, cp, light=L)       # the kiosk's handle dead, the first-aid post's niche open and empty,
+                                                # the depot's bus gate's leaf down
     piece((-512, -400), (-512, -336), "AJQMD1", exact=True)                     # the museum's door, shut
-    piece((-192, -640), (-128, -640), "AJQFA")                                 # the fence: posters
-    piece((64, -640), (128, -640), "AJQFB")
     # the kiosk's window: its bars, the shutter down behind them (rusted, MAP22's NOW)
     wa, wb = (-320, -640), (-256, -640)
     wc, wd = (-320, -648), (-256, -648)
@@ -684,58 +674,18 @@ def now_square():
     S.line((k1, -640), (k2, -640), mid="AJ29KS", upper="AJQK", dontpegtop=True)
     S.line((k1, -656), (k2, -656), upper="AJSAFE", dontpegtop=True)
     S.thing(*KIOSK_MEGA, 83)
-    # the shelter: its roof, the route board, its brass door Doom's stone
-    shelter = now_low(wall="AJQS", ctex="AJQSC")
-    box = (224, -208, 512, -48)
-    ajarmap.fitted(S, box, pools(NOW_LAMPS, L + 10, box) + [
-        ((256, -208, 512, -144), shelter), ((448, -208, 512, -48), shelter)],
-        floor=0, light=L + 10, **NOW_STOP, **NOW_SQ)
-    for a, b in (((256, -144), (448, -144)), ((256, -208), (256, -144)), ((448, -144), (448, -48)),
-                 ((448, -48), (512, -48))):
-        S.line(a, b, upper="AJQSF", exact=True)
-    piece((448, -208), (512, -208), "AJQSA")
+    # the shelter's brass door Doom's stone; the route board: line 4 lit (it runs: the turn's doorway)
     stone((288, -208), (352, -208), (0, -1), trim=BRASS)
-    for i in range(8):                                  # the route board: line 4 lit (it runs: the turn's doorway)
+    for i in range(8):
         p, q = (512, -56 - 16 * i), (512, -72 - 16 * i)
         piece(p, q, f"AJR{i + 1}{7 if i + 1 == 4 else 0}", exact=True)
-    # the old bus, free-standing (Vadim's third play, 2026-12-11, of its one face closed at its ends by walls in its
-    # livery: "Bus shouldn't be this way!"): its two faces back to back, its front and its back (bus_ends), the ground
-    # past its two ends (NOW_POCKETS, NOW's paving) and the strip behind it, walked all round. Behind it the lane as
-    # MAP22 has it NOW (Vadim's fourth play, 2026-12-11, of NOW's fence close behind the bus: "why this side is
-    # different now? Can we make it same as in all other maps?"; until then no lane, NOW's fence along y 192 and the
-    # pockets 176 wide): the pockets 240 wide, the lane y 192..448 from end to end with its two benches, its posters
-    # and its two lamps, the low brick piece under the depot's gate with its fascia. What led out of it in MAP22 is
-    # shut for good: the bus gate's leaf down and rusted (as MAP22 NOW shows it at the start), the gate from the lane
-    # (MAP28's wicket) Doom's stone, as MAP22 NOW shows every way that is gone (its bus doors 1, 5 and 6, the shelter's
-    # brass frame). Nothing to use, no frame, no pick-up
-    lamps = NOW_LAMPS + NOW_LANE_LAMPS
-    for box in NOW_POCKETS:
-        ajarmap.fitted(S, box, pools(lamps, L, box), floor=0, light=L, **NOW_PAVE, **NOW_SQ)
-    ajarmap.fitted(S, NOW_LANE, pools(lamps, L, NOW_LANE) + [
-        (NOW_LANE_PORCH, now_low(wall="AJQB")),                                # under the depot's gate
-        ((-192, 304, -64, 336), NOW_SEAT), ((64, 304, 192, 336), NOW_SEAT)],
-        floor=0, light=L, **NOW_PAVE, **NOW_SQ)
-    x1, y1, x2, y2 = NOW_LANE_PORCH
-    for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x1, y1))):    # its fascia: S, E, W
-        S.line(a, b, upper="AJQDF", exact=True)
-    piece((-448, 448), (-384, 448), "AJQFA")                                    # the lane's posters (MAP22's NOW)
-    piece((256, 448), (320, 448), "AJQFA")
-    piece((-128, 448), (-64, 448), "AJQFB")
-    piece((640, 64), (640, 128), "AJQFA")
-    piece((-640, 256), (-640, 320), "AJQFB")
-    g1, g2 = NOW_DGATE                                  # the bus gate: its leaf down (map_dayreturn DGATE, NOW, setting 0)
-    S.cut((g1, 448), (g2, 448))
-    S.sector(rect(g1, 448, g2, 464), floor=0, ceil=0, light=L, wall="AJ22GSN", ftex="AJTRIMF", ctex="AJTRIMF")
-    for x in NOW_DGATE:                                 # its channels
-        S.line((x, 448), (x, 464), mid="AJTRIM")
-    w1, w2 = NOW_WICKET                                 # the gate from the lane: Doom's stone, the brick over it
+    # the gate from the lane under the porch (MAP28's wicket): Doom's stone, the brick over it; what led out of the
+    # lane is shut for good (Vadim's fourth play, 2026-12-11)
+    w1, w2 = NOW_WICKET
     S.cut((w1, 448), (w2, 448))
     stone((w1, 448), (w2, 448), (0, 1))
     S.line((w1, 448), (w2, 448), upper="AJQB", dontpegtop=True)
-    south = ajarmap.bus(S, -400, 0, face=1, floor=0, first=1, free=True, livery="B", light=L + 20, **NOW_STOP)
-    north = ajarmap.bus(S, -400, 144, face=-1, floor=0, first=7, slots=(4, 1), free=True, livery="B", light=L + 20,
-                        wall=NOW_SQ["wall"], **NOW_STOP)
-    ajarmap.bus_ends(S, -400, 0, livery="B")
+    # the old bus's doors
     for mouth in north:                                 # 7 and 8: Doom's stone (their plates as MAP22's NOW)
         stone(*mouth, (0, -1))
     for k in (0, 1, 4):
@@ -750,19 +700,31 @@ def now_square():
     ajarmap.recess(S, a, b, (0, 1), 0, 150 + TURN_DOORWAY, 250 + TURN_DOORWAY, arch="frame", trim=DOOR4_TRIM)
     S.thing((a[0] + b[0]) / 2, -24, ajarmap.DOOR_T, args=(250 + TURN_DOORWAY, 0, 150 + TURN_DOORWAY, 1))
     S.line(a, b, upper="AJBN0")                         # the plate lost (MAP22's NOW)
-    # lamps, the stop's post with its clock stopped at a quarter to twelve (MAP10's), the sky transfer
-    for p in lamps:
-        S.thing(*p, LAMP)
+    # the lamps (square22.LAMPS: lit, no LAMP_TID, MAP22's nine), the stop's post with its clock stopped at a quarter
+    # to twelve (MAP10's), the sky transfer
+    square22.lamps(cp)
     S.thing(208, -232, 20222, angle=0, args=(4,))
     S.cut((-368, -288), (-368, -224))
     S.line((-368, -288), (-368, -224), special=190, args=(NOW_SKY_TAG, 255), upper="SKY1")
+    # the benches as bodies; the old bus a block, the sky, the houses, the depot's range, the pools, the sky rule
+    square22.bench_bodies(m, cp)
+    used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
+    counts, nxt = square22.finish(m, cp, now=True, livery="B", tag=NOW_HEAD_TAG, light=L,
+                                  control=(min(p[0] for poly in m.polys for p in poly) - 512, NOW_CTL_Y))
+    assert not used & set(range(NOW_HEAD_TAG, nxt)), ("MAP29: the old bus's head tags are taken", used & set(range(NOW_HEAD_TAG, nxt)))
+    # its own night: every sector of it under the sky takes NOW_SKY_TAG (to its other tags)
     for s in m.sectors[first:]:
         if s["ctex"] == "F_SKY1":
-            s["id"] = NOW_SKY_TAG
-    return first, len(m.sectors)
+            if not s["id"]:
+                s["id"] = NOW_SKY_TAG
+            elif s["id"] != NOW_SKY_TAG:
+                ids = str(s["raw"].get("moreids", "")).split()
+                s["raw"] = dict(s["raw"], moreids=" ".join(ids + [str(NOW_SKY_TAG)]))
+    return first, len(m.sectors), counts, nxt
 
 
-NOW_SECTORS = now_square()
+_now = now_square()
+NOW_SECTORS, NOW_COUNTS, NOW_HEADS = _now[:2], _now[2], _now[3]
 NOW_DOOR4 = N(((64 - 32), 0)), N((64 + 32, 0))      # its mouth, x 32..96 in MAP22's coordinates
 NOW_BOX = (N((-640, -648))[0], N((-640, -648))[1], N((640, 448))[0], N((640, 448))[1])   # (the tests: NOW's square)
 
@@ -1819,7 +1781,7 @@ RING = 8
 
 
 def is_now(i):
-    return min(v[1] for v in m.polys[i]) > NDY - 2000
+    return min(v[1] for v in m.polys[i]) > NDY - 3000     # (NOW's street seen over its gateway runs to NOW's y -2048)
 
 
 def bbox(poly):
@@ -2241,8 +2203,9 @@ MEASURE.append(f"MAP29 the sky: THEN's square's {SQUARE_SKIES} open-air sectors 
                f"{FEET} houses' feet at {SKY_LOW} round it (the depot's range on the lane's north side: "
                f"{len(DEPOT_LAID)} runs) with {FRONTS} fronts to {SKY_TOP} over them, the bus a block ({BUS_SECTORS} "
                f"sectors, head tags {BUS_HEAD_TAG}..{BUS_HEADS - 1}); {CLOSING_STRIPS} sky strips at {SKY_LOW} "
-               f"elsewhere in THEN; NOW's square "
-               f"{NOW_SECTORS[1] - NOW_SECTORS[0]} sectors at MAP22 + {(NDX, NDY)}")
+               f"elsewhere in THEN; NOW's square {NOW_SECTORS[1] - NOW_SECTORS[0]} sectors at MAP22 + {(NDX, NDY)} "
+               f"(square22.finish: {NOW_COUNTS[0]} raised, {NOW_COUNTS[1]} strips, the old bus {NOW_COUNTS[2]} sectors, "
+               f"{NOW_COUNTS[3]} feet, {NOW_COUNTS[4]} fronts, {NOW_COUNTS[5]} pools; head tags {NOW_HEAD_TAG}..{NOW_HEADS - 1})")
 
 if __name__ == "__main__":
     import sys

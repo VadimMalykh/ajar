@@ -699,7 +699,7 @@ class Map29 : EventHandler
 		while ((i = it.Next()) >= 0)
 		{
 			Sector s = level.sectors[i];
-			s.MoveFloor(4096, 96, -1, 1, false);
+			s.MoveFloor(4096, s.floorplane.PointToDist(s.centerspot, 96), -1, 1, false, true);   // (dest: the plane's distance)
 		}
 	}
 
