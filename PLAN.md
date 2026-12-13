@@ -312,9 +312,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   is one place", at the end): THEN as built, NOW the same place forty years on (task `square-now`, "The square NOW:
   the same place forty years on", at the end; the table THEN -> NOW in `tools/square22.py`). **Done 2026-12-13: MAP22
   NOW and MAP10 NOW** (squarecheck: MAP10 NOW against MAP22 NOW 0, MAP22 NOW against MAP22 THEN through the table 0,
-  `--across`). **Owed still:** MAP29 NOW and THEN (task `square-29`), MAP30 NOW and THEN (task `square-30`), MAP28
+  `--across`). ~~**Owed still:** MAP29 NOW and THEN (task `square-29`), MAP30 NOW and THEN (task `square-30`), MAP28
   THEN (task `square-28`); each strikes its groups from the tool's `OWED`, and the last one makes `--strict` a failing
-  check of the build. Not played by him.
+  check of the build.~~ **All done 2026-12-13** (the squares joined in task `square-now`: "The squares joined: the
+  benches and the checker in step", at the end): squarecheck 0 for every map and time, `OWED` empty, and the build
+  runs `squarecheck --strict` (a difference not the level's own fails it). Not played by him.
   **MAP28 THEN brought to MAP22 THEN 2026-12-13** (task `square-28`; "MAP28: the square on the night of the 13th as
   MAP22's THEN", at the end): against MAP22 THEN only the level's own and the reference's mends are left.
   **MAP30 NOW and THEN brought to MAP22's 2026-12-13** (task `square-30`; "MAP30: the square's dressing at four times,
@@ -1109,7 +1111,8 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   wide, the lane walked, the depot's own range, houses round it, the bus a block, the gateway's piers with the bars
   between them, the dressing), NOW the same place forty years on by `tools/square22.py` (the old bus a block, NOW's sky
   at 512, houses, the gateway closed by a fence panel, the street seen over it). `tools/squarecheck.py`: MAP29 THEN 0
-  against MAP22 THEN, NOW 2 against MAP22 NOW (the reference's own panels). **Not played by him.**
+  against MAP22 THEN, NOW 0 against MAP22 NOW since the squares' join (the reference's two panels mended there). **Not
+  played by him.**
 - Whatever his first play finds.
 
 ### MAP30 "As You Were"
@@ -62505,3 +62508,62 @@ piers and the clock's post moved.
 **What is weak.** Not played by him; the night THEN is MAP22's place at night, never seen by him. The street clock's
 post keeps a 16-square steel body where MAP22 has a thing. NOW's street is seen only, over a fence: the forecourt's
 lamps light nothing on its ground (no pools there). The bus body NOW's two panels (above).
+
+## The squares joined: the benches and the checker in step (2026-12-13)
+
+Task `square-now`'s last round, with tasks `square-28`, `square-30` and `square-29` joined into it (a worker on Opus).
+The square with the bus is now the same place in MAP10, MAP22, MAP28, MAP29 and MAP30 by the build's own check.
+
+**The benches.** Every bench of the place (the square's two, the lane's two, the forecourt's by the gate) in MAP28,
+MAP29 (THEN and NOW) and MAP30 (four times) is the place's bench, laid by square22's calls, not a copy:
+`square22.bench_parts` (seat 16, armrests 24, back 32) as the ground's features, then `square22.lay_bench` (its faces;
+it now takes parts that the grid's cut split into several sectors), NOW `square22.bench_bodies`. MAP30 AFTER takes them
+through after30's pass: eleven new names `AJ30A1BR` .. `AJ30A1BK` (`after30.KIND_BENCH`), drawn after every name
+before them, so no AFTER picture of before changed its bytes. MAP29's porch bench stays its own (44 / 28). MAP29's
+morning USE lines are now lay_bench's own edge lines.
+
+**The reference's panels.** In MAP22 NOW and MAP10 the wall-carrying hook (`carried`, map_dayreturn.py and
+map_hinges10.py) took the block bus's two plain panels beside the frames in doors 2 and 7 for the strip's wall and
+pegged them from the strip's sky, 80 rows off their neighbours; it now leaves a bus's faces alone. MAP30 NOW had
+copied the fault on purpose (map_asyouwere.bus); gone. squarecheck's last OWED entry (MAP29 NOW bus body) struck.
+
+**MAP30 NOW's fronts.** MAP30 lays its own pools (map_asyouwere.square_pools), without square22.pools' keeping of the
+fronts: the depot's front NOW stood in bright bands under the lane's lamps. `square22.front_lights` /
+`keep_front_lights` (split out of square22.pools) are called there too: 83 fronts keep the ground's light.
+
+**Big monsters through the block bus's portals.** With the bus a block, a stub's walls are two-sided with the body's
+floor at 144 behind them, and GZDoom checks a thing crossing a line portal at the far end, translated, against the
+two-sided lines its box touches there (p_map.cpp `PIT_CheckPortal`): with ajarmap.STUB's 48 a demon (radius 30) and a
+cacodemon (31) were held. `ajarmap.bus_body` now takes every stub of a block bus on into the body to `BUS_STUB` (80)
+from its portal line, short of any other room in its way (two stubs facing each other across the bus meet half way:
+the line between them is open). The test: `src/zscript/doorprobe.zs` mode 16 (`CFG=doorprobe.cfg MAP=MAPxx MODE=0
+EXTRA="+set ajar_doorprobe 16" tools/smoke.sh <out>`): every portal line in the bus's box with its partner, both
+linked, a demon and a cacodemon walked into it from each side; a blind or a shutter before either line (MAP28's lines,
+MAP29's door 4 at night: a door place that can open) is put up at every tic, so the place is tried as an open doorway.
+Before (the same code with 48) and after:
+| map | lines | walks | held before | held after |
+|---|---|---|---|---|
+| MAP10 | 8 | 32 | 20: every line going into the bus, and 203 and 270 (the bus's own) both ways | 0 |
+| MAP22 (NOW and THEN) | 13 | 52 | 30: every line going into the bus, 203 and 223 both ways | 0 |
+| MAP28 | 3 | 12 | 6: doors 4 (127), 5 (199), 2 (200), each going into the bus | 0 |
+| MAP29 (door 4 THEN and NOW) | 2 | 8 | 0 (its stubs were 80 already: `DOOR4_STUB`) | 0 |
+| MAP30 (four times) | 6 | none | closed to them: the way to each line is a slot 48 wide behind a monster-blocking line (id 500) | the same |
+MAP30's doorways keep big monsters out by the level's own design (the slot and the blocking line), not by the portal;
+left as it is. No level relied on a doorway holding them.
+
+**The build's check.** squarecheck is 0 for every map and time (MAP30 NOW, THEN; MAP10 NOW; MAP29 NOW, THEN; MAP28
+THEN; `--across` 0; `--self-test` passes) and `OWED` is empty. `tools/build.py` runs `squarecheck.py <package> --strict
+--quiet` after the package is written; exit 1 fails the build (the quick package too: it has every map).
+
+**MAP28's shut blinds and the sky** (the session on Fable, after the worker's limit ran out). In the joined round's
+sheets the depot's range behind MAP28's bus was cut away to the stars in a column over every shut blind (five seen
+from the square's east bench): square-28 had made a shut blind a closed sector (ceiling on its floor at 96, so that USE
+does not reach over it to frame 127), and GZDoom draws the sky over a closed sector with a sky ceiling beside sky
+ceilings (the old trick of a door to the outside). Mended, not listed: a blind is its floor alone again, under the
+sky at 512 over its head as every room of the block, and what stops USE is its face: `blockuse` on the line before
+it, in the map for a blind down for good, by `Map28Depot.BlindsBlockUse` (map28depot.zs, each tic, by the blind's
+tag) for a line's blind while it is not right down. The engine's USE and the game's own trace (leaf.zs) both stop at
+that flag. MODE 10's `doorFourAt430FromTheBus` is the test of it; MAP28's every mode run again on that package.
+
+**What is weak.** Not played by him. A bench in a lamp's pool's edge (MAP28 and
+MAP29 THEN, the forecourt's) takes the pools' light in two parts.

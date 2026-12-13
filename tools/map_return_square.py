@@ -489,15 +489,18 @@ def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False):
     # own under that sky would stand as a wall to the sky over the door. It comes down at the line's opening, and it
     # does not come up while anything stands in it, `hold`)
     if floors:
-        # (shut, its ceiling stands on its floor too, under the sky at the head's foot: a closed sector, so that USE does
-        # not reach through it to the frame behind (door 4's; a floor up to the head leaves a gap to the sky that a USE
-        # trace passes, and VIOLET was taken from frame 127 at 4.30); up, the ceiling is the sky at SKY_TOP over the head.
-        # bus_body() makes every blind's head from 96 and puts its ceiling at SKY_TOP; build() closes the shut ones)
-        k = dict(id=tag, raw=heights(floors=(BLIND_SHUT, 0), ceils=(BLIND_SHUT, HO.SKY_TOP), hold=True)) if tag else {}
+        # (shut, it is not a closed sector: a closed sector under a sky ceiling beside sky ceilings is drawn as the sky
+        # from its head up, the old trick of a door to the outside, and the depot's range behind the bus was cut to
+        # the stars in a column over every shut blind (seen in the joined round's sheets, 2026-12-13). So its ceiling
+        # stays the sky at SKY_TOP over its head as every room's of the block, and what keeps USE from reaching over it
+        # to the frame behind (door 4's: VIOLET was taken from frame 127 at 4.30 through that gap) is its face:
+        # `blockuse` on the line before it, for good on a blind down for good, and on a line's blind while it is not
+        # right down (map28depot.zs BlindsBlockUse, by the sector's tag))
+        k = dict(id=tag, raw=heights(floors=(BLIND_SHUT, 0), hold=True)) if tag else {}
         i = th.sector([a2, b2, b3, a3], floor=0 if up else BLIND_SHUT, ceil=96, light=light, wall=BLIND,
                       ftex="AJTRIMF", ctex="AJTRIMF", side=BLIND, **k)
         BLINDS.append((i, up))
-        th.line(a2, b2, lower=BLIND)
+        th.line(a2, b2, lower=BLIND, **({} if up else {"blockuse": True}))
         if tag:
             th.line(a3, b3, lower=BLIND)
     else:
@@ -917,9 +920,6 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
                                                            used & set(range(BUS_HEAD_TAG, next_tag)))
     for p, q in ((a4, b4), (a5, b5), (a2, b2)):         # a line's blind from behind it (bus_body gave the wall behind's)
         m.lineprops[frozenset((th.P(p), th.P(q)))]["lower"] = BLIND
-    for i, up in BLINDS:                                # a blind down: closed, its ceiling on its floor (see blind())
-        if not up:
-            m.sectors[i]["ceil"] = BLIND_SHUT
     raised = HO.raise_square_sky(sqp)
     feet, fronts = HO.houses(sqp, lt)
     laid = HO.depot(sqp, fronts, lt)

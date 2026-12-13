@@ -29,6 +29,10 @@ SKIP = set(MONSTERS) | set(ajarmap.SCENERY_T) | {1, 2, 3, 4, 11, 14, 9001, 9024,
                                                  20233, 20234,   # MAP25's decor (decor25.zs, look25.py)
                                                  20235,          # MAP33's detail (decor33.zs, detail33.py)
                                                  20238, 20239, 20240,   # MAP25's trials room and booth (theatre25.zs): sprites
+                                                 20580, 20581, 20582,   # MAP29's town decor (map29town.zs: the town's clock, the viaduct's
+                                                                 # signal lamp, a cage lamp): sprites, not pickups. (2026-12-13: MAP30's
+                                                                 # signal on the viaduct's deck was reported once NOW's ground lost the
+                                                                 # sky transfer's tag, which had made the deck a place walked from)
                                                  20231}          # the leak's limbo (leak.zs): a mark in a closed room, not a pickup
 
 
