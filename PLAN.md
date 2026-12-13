@@ -61401,8 +61401,9 @@ museum's mancubus THEN), the dead pinkies are the cellar's four demons THEN (`ce
 the stair's wall (six.STAIR), the two boxes are the cellar's crates (six.CRATE). He stands at the foot of the
 cellar's stair, (-1528, -124) facing south-east: the bay he drops into is in the middle of the far wall, the small
 crate left of it in the north-east corner, the large crate to the right and nearer. Mode 15's view 29 is taken
-there {HISVIEW}. The cellar is MAP22's own (no other map's excerpt holds it: CLASSIC4's piece of
-MAP22 begins at x -1040).
+there and matches his picture (the bay in the middle of the far wall, the hall's light over it, the small crate
+to its left, the large one to the right and nearer). The cellar is MAP22's own (no other map's excerpt holds it:
+CLASSIC4's piece of MAP22 begins at x -1040).
 
 **What is built** (MAP22's coordinates, NOW's; THEN is + (0, 12288); `tools/map_dayreturn.py`, "HOUSES ROUND THE
 SQUARE THEN, THE BUS A BLOCK", ported from map_asyouwere.py's: MAP30's square is this square at + (2176, 704)):
@@ -61463,7 +61464,19 @@ the lane (y 192); the pockets (x -640..-400 and 400..640, y -48..192) whole at f
 the fence and the bars blocking mid textures. Every sky sector THEN keeps the day sky's tag (SKY_TAG 2200): 310 of
 310.
 
-**Tests** (a full build of {COMMIT}): {TESTS}
+**Tests** (a full build of 737e49a; main's package of a56ae70 for the comparison): the proof line "MAP22: solvable in
+10 door actions, 1212387 states, 0 stuck", as main's.
+- Every MAP22 mode as main's, none failed: MODE 1 106 of 106, 2 14, 8 34, 9 34, 11 24, 12 1, 14 19 (its gate check now
+  reads the passage's sky at 512 THEN), 40 10; views 3, 7, 10, 13, 17 taken; 4, 5, 6 as main's (no failure line).
+  MODE 15 (new): 102 shots, its 6 checks passed (the stock there THEN and gone NOW; each thing taken from the floor
+  beside its crate at 27 health: health, shells and bullets up).
+- mapcheck: the same 26 problems as main's (1771 sectors against 1653, 543 things against 540); thingcheck 0;
+  itemcheck 0; bandcheck MAP22: 42 steps, the same set as main's, and 27 lintels (main's 28: the gate's lintel is
+  gone). budget.py as above.
+- pkgdiff against main's package: maps/MAP22.wad, zscript/map22.zs, graphics/AJEND14.jpg, and `map30-depot`'s own
+  (maps/MAP30.wad, zscript/map30test.zs, graphics/AJEND19.jpg, 18 new pictures AJBD*, AJ30ABD*); every other entry
+  (6,416) identical, every other map among them; the classic package identical. NOW in MAP22 the same: its 661
+  sectors, 280 things, 185 cuts and its lines as main's (four lines' back sector index moved by 3, the same sectors).
 
 **Ammunition against the monsters' health** (budget.py, the whole level): skill 3, 227 monsters, 35,070 health;
 ammunition 68,550 (x1.95) before, 70,450 (x2.01) now; health 990 before, 1,015 now. Skill 1: 62,590 (x3.27) before,
@@ -61477,10 +61490,47 @@ and 8 close, the gate close and from the west and its east pier, the lane's nort
 bus's two ends square-on from the pockets, the depot's range from the square's south side over the bus, the
 depot's yard twice, the cellar four times (the last his standpoint), NOW four (as before). Looked at: no sky over a
 low wall, no house cut over the bus, no tower or column of sky over a door, nothing of NOW THEN, the plates as before.
-One defect seen and mended: the piers' returns to the passage hung from the passage's sky (dontpegbottom kept from
-NOW's soffit) and stepped their stone 64 against the faces (bandcheck's four new steps); now pegged as the faces.
+One defect seen and mended: the piers' returns to the passage hung from the passage's sky (the town's `carried`
+rule, the stone being the passage's wall) and stepped their stone 64 against the faces (bandcheck's four new steps);
+the passage's wall is now the west front's and the returns carry the stone as their lower, pegged as the faces.
 **AJEND14** retaken (`INSTALL=1 LIST=<AJEND14 alone> tools/end_shots.sh`): the square by day from (-64, 11696)
 facing north, the bus with the houses over its roof.
+
+**Where MAP22's square THEN still differs from MAP30's THEN** (Vadim, after this task was briefed: "All should be
+identical (for it's corresponding time), because it's the same place"; frames and what a level's puzzle needs may
+differ, the area not). Listed, not mended (not this task's). Found by sampling both packages' TEXTMAPs (the ground
+every 16, every drawn wall facing the open air every 8, the things), MAP22's coordinates (MAP30's are + (2176, 704)):
+- **The same**: the ground's heights and flats, the square's, pockets' and lane's sizes, the houses' boxes and feet
+  but where below, the gate's piers and the street open over them, the depot's range and porch, the lane's and
+  pockets' posters, the lamps at (-616, 424), (616, 424), (-480, -608), (-480, -176), the stand at (208, -232).
+- **The kiosk** (south side): MAP22 has it, x -448..-256, y -640..-576 (canopy at 128, its window AJWIN x -320..-256,
+  the poster AJJ1P07 x -384..-320, the shutter's use line AJJ1KL0 x -256..-192, AJJ1P00 on the fence x -192..-128),
+  the south house's foot stepped round it (its front along y -568, x -456..-248). MAP30 has none: the fence AJJ1QF0
+  along y -640, the foot 8 deep behind it (fronts along y -632 x -456..-280 and y -616 x -280..-168) and its frame's
+  recess at x -256..-192, y -656..-624 (stone AJ22GP; MAP30's puzzle).
+- **The west side**: MAP22 the museum's face at x -512 (AJJ1MS0, AJJ1MW0 to 144), its porch x -512..-448, y
+  -432..-304 (128, AJBOARD, its fascia AJJ1MF0) and door, MAP29's museum storeys AJ29QM over it (x -504, round the
+  porch, and on along y -40 to x -632). MAP30 the fence AJJ1QF0 the whole way at x -512, AJ29QW over it.
+- **The first-aid post** at x 224, y -384..-256: MAP22's sign AJJ1HQ0 and hatch (lower 0..40, upper AJJ1FQ0
+  120..144, a room behind); MAP30 the fence (MAP22's post is one of its long causes).
+- **The shelter**: MAP22's an L under the east house, roof at 128 over x 256..512, y -208..-144 and x 448..512, y
+  -144..-48, the house's foot round it, open ground x 224..440, y -136..-48; its walls AJJ1QF0 (y -208, x 224..256),
+  AJJ1SD0 (x 288..352), AJJ1SS0 (x 352..448), AJ28DT2 (x 448..512), the timetable AJR17..AJR87 at x 512, y
+  -184..-56. MAP30's roof covers x 224..512, y -208..-48 whole (fascia AJJ1SF0 along y -48 and x 224), its walls
+  AJJ1SS0, AJ28DBD (x 288..352), AJ30MD (x 352..512), its timetable AJR10..AJR30 and AJ30N at x 512, y -144..-48.
+- **Benches**: MAP22's two in the square (y -400..-368, x -192..-64 and 64..192, 16 high) MAP30 has not; in the lane
+  (y 304..336, the same x) MAP22's are slabs 16 high, MAP30's seats 16 with backs 44 (y 328..336) and ends 28.
+- **Things only MAP22 has**: planted tubs at (-476, -456), (-476, -280), (0, -384), (0, 320); litter bins at (-216,
+  -384), (208, -384), (-216, 320), (216, 320); floor lamps at (192, -608), (192, -80), (480, -80).
+- **The gate**: MAP22's iron bars at y -656, x 48..176; MAP30 has none at any time (its forecourt is walked).
+- **The bus's doors** (frames, a puzzle's): MAP22 eight (south face x -352..-288, -224..-160, -96..-32, 32..96,
+  160..224, 288..352; north face x -224..-160, 160..224) with the route plates AJ28BP1..8 beside them; MAP30 two
+  (south face x 32..96 and 160..224) and its face's panels (AJEUS1..4, AJEUSY) where MAP22 has plates.
+- **Light**: the ground round the bus and the pockets (x -400..400, y -48..176) 244 in MAP22, 234 in MAP30; under
+  the shelter 234 and 230.
+- **The depot's wicket passage** at y 448, x 448..496: MAP22 floor 48, ceiling 144; MAP30 floor 0, ceiling 96.
+- Beyond the gate (seen through it): MAP22's forecourt bench (x 56..168, y -880..-848), the west front's first-aid
+  window AJ29FA at x -128, y -848..-784 (MAP30 AJ8XS); MAP22's street ends at its cross street, MAP30's is walked.
 
 **Departures.** Mode 15's view 15 (doors 7 and 8) is taken from y 330
 (from 220 the bus's face filled the view).
