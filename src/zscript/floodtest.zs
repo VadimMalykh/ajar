@@ -26,6 +26,13 @@
 //     keeps them in the hall: the queue); B the doorway from the cell's far corner, what comes in
 //   9 the crossing: as 5 from 600 east of RED's far side (x 600, y 320), firing for `cross` seconds (default 30), then a
 //     run west to RED and through: in the cell alive or not, the time, his health
+//  10 the flow through GREEN (Vadim, 2026-12-13: "two pinkies block GREEN's doorway"): led, demons only (mix 4; the
+//     level's own mix by EXTRA="+set ajar_flood mix=3"), 60 s; he stands in the hall's north-east corner, far from
+//     GREEN, not killable, not shooting. A monster waits to come out while it is alive in the vault 2 s after it
+//     appeared; the gap is the time since the last came into the hall (or since one began to wait, if later). Checked:
+//     the longest gap is at most 2 s (floodNeverStalls). The rate into the hall a minute, the longest gap, the most
+//     waiting at once, and how many the watchdog helped through (AjarFlood.helped) are in the result; the first gap over
+//     2 s is told with who stood at GREEN's far side then.
 // Ids: AjarFlood's constants (flood.zs).
 
 class FloodTestDone : Inventory
@@ -456,8 +463,8 @@ class FloodTest : EventHandler
 	{
 		static const string D[] = { "", "lead=0,period=35,cap=30,mix=1", "lead=1,period=35,cap=30,mix=1", "lead=1,period=35,cap=30,mix=1",
 			"lead=1,period=35,cap=30,mix=1", "lead=1,period=35,cap=30,mix=2", "lead=1,period=35,cap=30,mix=2", "lead=1,period=35,cap=30,mix=1",
-			"lead=1,period=35,cap=30,mix=2", "lead=1,period=35,cap=30,mix=2" };
-		defaults = D[clamp(mode, 0, 9)];
+			"lead=1,period=35,cap=30,mix=2", "lead=1,period=35,cap=30,mix=2", "lead=1,period=35,cap=30,mix=4" };
+		defaults = D[clamp(mode, 0, 10)];
 		Vector2 doorway = Mouth(AjarFlood.RED_FRAME);
 		killable = mode == 5 || mode == 6 || mode == 9;
 		arms = killable;
@@ -469,7 +476,9 @@ class FloodTest : EventHandler
 		case 7: stand = (80, -1262); faceTo = Mouth(AjarFlood.RED_FRAME); break;
 		case 8: stand = (384, 72); faceTo = Mouth(AjarFlood.GREEN_FRAME); break;
 		case 9: stand = (600, 320); faceTo = Mouth(AjarFlood.GREEN_FRAME); break;
+		case 10: stand = (1180, 740); faceTo = Mouth(AjarFlood.GREEN_FRAME); break;
 		}
+		if (mode == 10) len = AjarFlood.Setting(CVar.FindCVar("ajar_flood").GetString(), "len", 60);
 		if (mode == 7) len = take + 25;
 		corner = AjarFlood.Setting(CVar.FindCVar("ajar_flood").GetString(), "corner", 0);
 		if (mode == 7 && corner) { stand = (32, -1468); faceTo = Mouth(AjarFlood.RED_FRAME); }      // he waits in the far corner and steps to the frame at the take
@@ -486,6 +495,7 @@ class FloodTest : EventHandler
 		if (mode == 7) TakeDown(mo, ft);
 		if (mode == 8) Pictures(mo, ft);
 		if (mode == 9) CrossTick(mo, ft);
+		if (mode == 10) GapTick();
 		if (ended) return;
 		if (killable && mo.health <= 0 && !deadAt)
 		{
@@ -522,6 +532,12 @@ class FloodTest : EventHandler
 		if (mode == 3 || mode == 4) r.AppendFormat("; queue at RED max %d mean %.1f, held max %d, gave up %d, still max %d; hall missiles into the cell %d", qMax, qN ? double(qSum) / qN : 0., heldMax, gaveUp, stillMax, hallMissilesInCell);
 		if (arms) r.AppendFormat("; alive at the end, %s; shots %d (through a door %d), hits %d (through %d), his damage %d", AmmoS(), shots, shotsThrough, hisHits, hisThroughHits, hisDamage);
 		Info(r);
+		if (mode == 10)
+		{
+			Info(String.Format("result gap mode=10 %s: into the hall %d (%.1f a minute), the longest gap %.1f s (at %.1f s), gaps over 2 s %d, the most waiting at once %d, helped through %d",
+				fl.Settings(), hallN, hallN / mins, gapMax / 35., gapMaxAt / 35., gapsOver, waitMax, fl.helped));
+			Check("floodNeverStalls", gapMax <= 70, String.Format("the longest gap %d tics at %.1f s; %d over 2 s; helped %d", gapMax, gapMaxAt / 35., gapsOver, fl.helped));
+		}
 	}
 
 	void Finish()
@@ -536,6 +552,47 @@ class FloodTest : EventHandler
 		if (!Testing() || !tic || ended) return;
 		Check("levelEndedEarly", false, String.Format("at tic %d", tic));
 		CVar.FindCVar("ajar_autotest").SetInt(0);
+	}
+
+	// === MODE=10: the flow through GREEN ==========================================================================
+	Array<int> seenAt;
+	int lastThrough, lastHallN, waitFrom, gapMax, gapMaxAt, gapsOver, waitMax;
+	bool inGap;
+	void GapTick()
+	{
+		while (seenAt.Size() < fl.mons.Size()) seenAt.Push(level.maptime);
+		int hallN = Count(fl.hallAt);
+		if (hallN > lastHallN) { lastHallN = hallN; lastThrough = level.maptime; inGap = false; }
+		int waiting = 0;
+		for (int i = 0; i < fl.mons.Size(); i++)
+		{
+			Actor a = fl.mons[i];
+			if (a && a.health > 0 && fl.Region(a.pos.xy) == AjarFlood.VAULT && level.maptime - seenAt[i] >= 70) waiting++;
+		}
+		waitMax = max(waitMax, waiting);
+		if (!waiting) { waitFrom = 0; return; }
+		if (!waitFrom) waitFrom = level.maptime;
+		int gap = level.maptime - max(lastThrough, waitFrom);
+		if (gap > gapMax) { gapMax = gap; gapMaxAt = level.maptime - leverAt; }
+		if (gap > 70 && !inGap)
+		{
+			inGap = true;
+			gapsOver++;
+			if (gapsOver <= 3)
+			{
+				Vector2 m = Mouth(AjarFlood.GREEN_FAR);
+				string who = "";
+				for (int i = 0; i < fl.mons.Size(); i++)
+				{
+					Actor a = fl.mons[i];
+					if (!a || a.health <= 0 || (a.pos.xy - m).Length() > 120) continue;
+					let s = AjarSense(a.FindInventory("AjarSense"));
+					who.AppendFormat(" [%s at (%.0f,%.0f) %.0f from the mouth, angle %.0f, vel %.1f, via %d, held %d, against %s]", a.GetClassName(), a.pos.x, a.pos.y, (a.pos.xy - m).Length(),
+						a.angle, a.vel.xy.Length(), s && s.via ? 1 : 0, s ? s.held : 0, a.BlockingMobj ? a.BlockingMobj.GetClassName() : 'nothing');
+				}
+				Info(String.Format("stall at %.1f s: %d waiting, none through for 2 s; at GREEN's far side:%s", (level.maptime - leverAt) / 35., waiting, who));
+			}
+		}
 	}
 
 	// === MODE=7: RED taken down under pressure =====================================================================

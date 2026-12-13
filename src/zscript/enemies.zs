@@ -1283,6 +1283,7 @@ class AjarSense : Inventory
 		{
 			Actor a = it.thing;
 			if (a == owner || !a.bSolid || a.health <= 0) continue;
+			if (owner.bThruSpecies && a.GetSpecies() == owner.GetSpecies()) continue;      // it would pass through it (the flood's crowd at GREEN, flood.zs)
 			double r = a.radius + owner.radius;
 			if (abs(a.pos.x - c.x) < r && abs(a.pos.y - c.y) < r) return false;
 		}

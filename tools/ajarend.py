@@ -81,7 +81,7 @@ RISE = 64                   # the capsule's floor over the watched cell's (MAP31
 GLASS_OFF = 224             # the capsule's glass (its outer face) south of the watched cell's open south side
 GLASS_W = 160               # the pane's width
 DARK, DARK_F = "BLAKWAL1", "CEIL4_1"    # the darkness round the watched cell: Doom II's black wall, its darkest flat
-NIGHT_LEN = 1600            # the night room's length (way_home's is 320)
+NIGHT_LEN = 6400            # the night room's length (way_home's is 320; 1600 until 2026-12-13, Vadim: "can we make it even longer?")
 GALLERY_BAY = (712, 760)    # the breach in MAP01's gallery's west bay (y 704..768), 48 wide
 
 
