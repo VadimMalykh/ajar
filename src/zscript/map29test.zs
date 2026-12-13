@@ -203,8 +203,8 @@ class Map29Test : EventHandler
 		Wk("wicketInEmpty", false, -48, 232, 1, 80, 232, 0, 0, 0, 0, 0, 0, 768, 640, 0, true);
 		Wk("wicketOutEmpty", false, 80, 232, 1, -60, 232, 0, 0, 0, 0, -448, 48, -16, 272, 8, true);
 		// (the service stair: its squeeze became an iron grille, shut, in the fourth version: mode 2 walks it)
-		Wk("serviceShutToDoor", true, 728, 48, 1, 728, -64, 0, 0, 0, 0, 0, 0, 768, 640, 0, true);
-		Wk("serviceShutEmpty", false, 728, 48, 1, 728, -64, 0, 0, 0, 0, 0, 0, 768, 640, 0, true);
+		Wk("serviceShutToDoor", true, 728, 48, 1, 728, -64, 0, 0, 0, 0, 0, -16, 768, 640, 0, true);
+		Wk("serviceShutEmpty", false, 728, 48, 1, 728, -64, 0, 0, 0, 0, 0, -16, 768, 640, 0, true);
 		Wk("lanternSqueezeShutToDoor", true, 736, 800, 1, 736, 900, 0, 0, 0, 0, 0, 640, 768, 832, 160, true);
 		Wk("lanternStairUpEmpty", false, 736, 800, 2, 736, 1000, 600, 1000, 0, 0, 448, 848, 688, 1024, 256, true);
 		// the well and the lobby: one ground, walked both ways with a door
@@ -2158,8 +2158,8 @@ class Map29Test : EventHandler
 		Wk2("staffPassageDownFromTheLobby", true, false, 3648, -2840, 270, 3648, -3184, 3300, -3184, false, 3236, -3232, 3400, -3136, 8);
 		Wk2("nightDoorNotFromTheMarket", true, false, 3150, -3184, 0, 3300, -3184, 0, 0, false, 2960, -3232, 3216, -3136, 8);
 		// the service stair's grille: shut both ways, empty hands and with a door
-		Wk2("grilleShutEmpty", false, false, 728 + SDX, 48 + SDY, 270, 728 + SDX, -64 + SDY, 0, 0, false, SDX, SDY, 768 + SDX, 640 + SDY, 0);
-		Wk2("grilleShutWithDoor", true, false, 728 + SDX, 48 + SDY, 270, 728 + SDX, -64 + SDY, 0, 0, false, SDX, SDY, 768 + SDX, 640 + SDY, 0);
+		Wk2("grilleShutEmpty", false, false, 728 + SDX, 48 + SDY, 270, 728 + SDX, -64 + SDY, 0, 0, false, SDX, -16 + SDY, 768 + SDX, 640 + SDY, 0);
+		Wk2("grilleShutWithDoor", true, false, 728 + SDX, 48 + SDY, 270, 728 + SDX, -64 + SDY, 0, 0, false, SDX, -16 + SDY, 768 + SDX, 640 + SDY, 0);
 		Wk2("grilleShutFromBelow", false, false, 850 + SDX, -64 + SDY, 180, 720 + SDX, -64 + SDY, 728 + SDX, 48 + SDY, false, 680 + SDX, -160 + SDY, 1040 + SDX, -16 + SDY, -10000);
 	}
 	// a walk of mode 2: its start as seen (in the body or not), the angle, two points as seen ((0, 0): the forward key
