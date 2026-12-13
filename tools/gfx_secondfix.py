@@ -873,6 +873,409 @@ def museum_upper():
     return im
 
 
+MUSEUM_WINDOWS = ((58, 158), (214, 324))        # museum_upper's two windows: their glass's top and bottom rows
+
+
+def museum_upper_now(boarded=(), broken=(), seed=2990):
+    """The museum's upper storeys forty years on (task square-now, 2026-12-13: MAP22's and MAP10's square NOW, the
+    table THEN -> NOW in tools/square22.py), derived from museum_upper() as the town's other NOW fronts are from
+    theirs (gfx_square's aged walls, gfx_depot's NOW bays): the same storeys, then grime (soot under the cornice, rain
+    streaks from the coping and the sills, damp at the foot, the brick darker in soft patches), the windows dead (no
+    sky in the glass: dark, a dull glint at most; the blinds gone grey and torn; the sashes' paint gone grey, flaking),
+    `boarded` ((window, ...): 0 the upper, 1 the lower) boarded over with weathered planks nailed across, `broken`
+    (window, ...) a pane broken through to the dark room. Laid by its place, as AJ29QM (m.align): 64 wide."""
+    import gfx_depot
+    import gfx_square
+    from gfx_bus import blend, mix
+    rnd = random.Random(seed)
+    im = museum_upper()
+    w, h = im.w, im.h
+    brick = gfx_square.TERRA
+    stone = shade(gfx_square.BUFF, 0.82)
+    for y in range(h):                                                 # the brick and stone darker, in soft patches
+        for x in range(w):
+            p = im.px[y * w + x]
+            f = 0.74 + 0.1 * gfx_depot.smooth(x, y, 24, 30, seed, w)
+            c = mix((p[0] * f, p[1] * f, p[2] * f), (58, 52, 46), 0.14)     # forty years of the town's smoke
+            im.px[y * w + x] = [int(c[0]), int(c[1]), int(c[2]), 255]
+    for y in range(25, 70):                                            # soot under the cornice
+        for x in range(w):
+            blend(im, x, y, (34, 30, 28), 0.35 * (1 - (y - 25) / 45))
+    grey, sash = (104, 100, 92), (132, 128, 118)
+    for n, (top, bottom) in enumerate(MUSEUM_WINDOWS):
+        hgt = bottom - top
+        for y in range(top, bottom):                                   # the glass: dark, the room behind it unlit
+            for x in range(18, 46):
+                f = (y - top) / hgt
+                c = mix((34, 38, 46), (14, 15, 19), min(1, f * 1.2))
+                if (x + y) % 23 == 0 and y < top + hgt // 3:
+                    c = shade(c, 1.5)                                  # a dull glint of the street lamps
+                im.set(x, y, shade(c, rnd.uniform(0.94, 1.06)))
+        drop = top + hgt * 2 // 5                                      # the blind: grey, torn along its foot
+        end = drop
+        for x in range(18, 46):
+            end = max(drop - 16, min(drop + 4, end + rnd.choice((-3, -1, 0, 0, 1, 2))))
+            for y in range(top, max(top, end)):
+                im.set(x, y, shade(grey, 0.85 if (y - top) % 4 == 3 else rnd.uniform(0.92, 1.0)))
+        for x, y1, y2 in ((31, top, bottom), (32, top, bottom)):      # the sashes, their paint grey and flaking
+            for y in range(y1, y2):
+                im.set(x, y, shade(sash, rnd.uniform(0.8, 1.05)))
+        for y in (top + hgt // 2 - 1, top + hgt // 2):
+            for x in range(18, 46):
+                im.set(x, y, shade(sash, rnd.uniform(0.8, 1.05)))
+        for x in range(18, 46):
+            im.set(x, top, shade(sash, 0.9))
+            im.set(x, bottom - 1, shade(sash, 0.85))
+        for y in range(top, bottom):
+            im.set(18, y, shade(sash, 0.9))
+            im.set(45, y, shade(sash, 0.8))
+        if n in broken:                                                # a pane broken through: a jagged hole
+            cx, cy = 39, top + hgt * 3 // 4
+            for y in range(cy - 12, cy + 12):
+                for x in range(34, 45):
+                    d = abs(x - cx) * 1.6 + abs(y - cy) + rnd.randrange(0, 5)
+                    if d < 12:
+                        im.set(x, y, (6, 6, 8))
+                    elif d < 14:
+                        im.set(x, y, (92, 100, 112))                       # the shards' edges catch the light
+        if n in boarded:                                               # boarded over: planks across, nailed
+            y = top - 2
+            k = 0
+            while y < bottom + 2:
+                ph = rnd.randrange(9, 13)
+                wood = shade(BOARD_WOOD, rnd.uniform(0.62, 0.78))
+                for yy in range(y, min(bottom + 2, y + ph - 1)):
+                    for x in range(16, 48):
+                        im.set(x, yy, shade(wood, (0.9 if yy == y else 1.0) * rnd.uniform(0.93, 1.05)))
+                for x in range(16, 48):
+                    im.set(x, min(bottom + 1, y + ph - 1), (22, 20, 18))   # the gap under the plank
+                for x in (18, 45):
+                    im.set(x, y + ph // 2 - 1, (58, 48, 40))               # its nails, rusted
+                y += ph
+                k += 1
+        for _ in range(3):                                             # dirt run down from the sill
+            x, n_ = rnd.randrange(14, 50), rnd.randrange(16, 44)
+            for k in range(n_):
+                blend(im, x, bottom + 10 + k, (40, 36, 30), 0.4 * (1 - k / n_))
+    for _ in range(7):                                                 # rain streaks from the coping
+        x, n_ = rnd.randrange(w), rnd.randrange(30, 120)
+        for k in range(n_):
+            blend(im, x, 6 + k, (38, 34, 30), 0.3 * (1 - k / n_))
+    for y in range(h - 40, h):                                         # damp at the foot, over the museum's cornice
+        f = ((y - (h - 40)) / 40) ** 2
+        for x in range(w):
+            blend(im, x, y, (40, 38, 32), 0.4 * f)
+    del brick, stone
+    return im
+
+
+MUSEUM_NOW = {"AJ29QMN": dict(seed=2990),                           # the windows dead
+              "AJ29QMB": dict(boarded=(1,), broken=(0,), seed=2991),   # the lower boarded, a pane of the upper broken
+              "AJ29QMC": dict(boarded=(0,), seed=2992)}                # the upper boarded
+
+
+def museum_now():
+    """{name: Img}: the museum's upper storeys NOW, three bays (tools/square22.py lays them by place)."""
+    return {name: museum_upper_now(**kw) for name, kw in MUSEUM_NOW.items()}
+
+
+# --- the square's benches as bodies, each face its own picture (task square-now, 2026-12-13) ----------------------
+# The body (tools/square22.py BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H: seat 16, armrests 24, back 32; the back 8 deep,
+# the ends 8 wide, the bench 128 long, the forecourt's 112): a park bench of green planks on cast-iron end frames and a
+# middle upright. Each picture is laid exactly (square22.lay_bench: one picture per face, no tiling); a step's lower
+# texture hangs from the higher floor, so a face whose columns stand at two heights (the front line: the armrests at
+# 24, the seat's edge at 16; an end: the armrest at 24, the back at 32) is drawn with each column from its own top.
+# THEN fresh park green (look 1's GREEN) on black iron; NOW the paint peeled to grey wood, a plank cracked, one bare,
+# rust on the iron and running from the bolts (the table: square22.TABLE).
+B_SEAT, B_END, B_BACK, B_DEEP, B_ENDW = 16, 24, 32, 8, 8
+B_PLANKS = ((14, 19), (20, 25), (26, 32))             # the back's planks, [from, to) in height; the gaps between
+B_LENGTHS = {128: "B", 112: "C"}                       # the square's and the lane's; the forecourt's (MAP29's)
+B_THEN_GREEN = (62, 128, 70)                           # gfx_look22_1.GREEN, the park's green
+B_SEED = 3010
+
+
+def b_smooth(u, v, s, seed):
+    import gfx_depot
+    return gfx_depot.smooth(u, v, s, s, seed, 4096)
+
+
+def b_shadow(h):
+    """Under the seat: deep shadow, the ground's grey at its foot."""
+    return (46, 46, 48) if h == 0 else (28, 28, 30) if h == 1 else (13, 13, 14)
+
+
+def b_iron(u, h, now, lit=False, seed=B_SEED, flat=False):
+    """Cast iron, black-painted THEN; NOW the paint dull and the rust come through, running down a face in streaks
+    (on a flat in patches)."""
+    from gfx_power import h32, mix
+    c = (92, 98, 102) if lit else (36, 39, 42)
+    c = shade(c, 0.94 + 0.08 * h32(u, h, seed))
+    if now:
+        c = mix(shade(c, 1.15), (50, 44, 40), 0.5)
+        r = b_smooth(u, h, 6, seed + 1) if flat else b_smooth(4 * u, h, 8, seed + 1)
+        if r > 0.56:
+            c = mix(c, (126, 68, 36) if h32(u, h, seed + 2) > 0.3 else (98, 52, 30), min(1.0, (r - 0.56) * 5))
+    return c
+
+
+def b_wood(u, rr, n, k, now, seed, bare=False, crack=None):
+    """Plank k's colour at column u, its row rr from the top of n: the top edge lit, the bottom in its own shadow."""
+    from gfx_power import h32, mix
+    edge = 1.16 if rr == 0 else 0.8 if rr == n - 1 else 1.0
+    grain = 0.95 + 0.07 * h32(u // 6 + 11 * k, rr, seed + 7)
+    if not now:
+        c = shade(B_THEN_GREEN, edge * grain * (0.96 + 0.06 * h32(k, 0, seed)))
+    else:
+        wood = shade((126, 118, 106), edge * grain * (0.94 + 0.08 * h32(k, 1, seed)))
+        if (u * 7 + rr * 3 + k) % 23 == 0:
+            wood = shade(wood, 0.82)                             # a dark line in the grain
+        paint = b_smooth(u, 9 * k + rr, 3, seed + 3) + 0.12 * h32(u, rr + 5 * k, seed + 4)
+        c = wood if bare or paint < 0.7 else shade(mix((70, 98, 66), wood, 0.25), edge)    # flakes of the green left
+        if crack and crack[0] <= u < crack[1] and rr == 1 + int(2 * h32(u // 9, k, seed + 5)) % max(1, n - 2):
+            c = (38, 34, 30)
+    return c
+
+
+def b_plank_at(h):
+    """(plank index, row from its top, its rows) at height h, or None in a gap."""
+    for k, (a, b) in enumerate(B_PLANKS):
+        if a <= h < b:
+            return k, b - 1 - h, b - a
+    return None
+
+
+def b_bolt(im, x, y, now):
+    im.set(x, y, (150, 148, 140) if not now else (112, 72, 46))
+    im.set(x, y + 1, (20, 20, 20))
+    if now:
+        for d in (2, 3):
+            im.set(x, y + d, mix_px(im, x, y + d, (120, 66, 36), 0.6 - 0.15 * d))
+
+
+def mix_px(im, x, y, c, t):
+    if not (0 <= x < im.w and 0 <= y < im.h):
+        return c
+    p = im.px[y * im.w + x]
+    return tuple(int(p[i] + (c[i] - p[i]) * t) for i in range(3))
+
+
+def b_columns(w, top, h_max, paint):
+    """A picture w wide and h_max high whose column u stands from height top(u) down: paint(u, h) for each pixel seen,
+    the rows below the face's foot filled with the shadow."""
+    im = Img(w, h_max, (13, 13, 14))
+    for u in range(w):
+        t = top(u)
+        for r in range(h_max):
+            h = t - 1 - r
+            im.set(u, r, paint(u, h) if h >= 0 else b_shadow(0))
+    return im
+
+
+def b_back_planks(u, h, L, now, seed, face):
+    """The back's planks across the bench (8 <= u < L - 8) at height h >= 14, the middle upright in their gaps."""
+    mid = L // 2
+    p = b_plank_at(h)
+    if p is None:
+        return b_iron(u, h, now) if mid - 4 <= u < mid + 4 else (20, 22, 20)
+    k, rr, n = p
+    bare = now and face == "rear" and k == 0
+    crack = (18, 70) if now and face == "rear" and k == 2 else (40, 90) if now and face == "front" and k == 1 else None
+    c = b_wood(u, rr, n, k, now, seed, bare=bare, crack=crack)
+    return shade(c, 1.04) if face == "front" else c
+
+
+def b_under(u, h, L, now):
+    """Below the seat's level, seen from the front or the rear: the iron legs at the ends and the middle on the ground,
+    deep shadow between them."""
+    mid = L // 2
+    for a, b in ((1, 6), (mid - 3, mid + 3), (L - 6, L - 1)):
+        if a - (1 if h <= 1 else 0) <= u < b + (1 if h <= 1 else 0):
+            return b_iron(u, h, now, lit=(u == a))
+    return b_shadow(h)
+
+
+def bench_rear(L, now):
+    """The back's rear face, seen from behind (B_BACK high, the whole length in one picture): the planks from 14 up on
+    the end frames' posts and the middle upright, bolted where they cross; below 14 the rail and the legs in shadow."""
+    seed = B_SEED + L + (100 if now else 0)
+    mid = L // 2
+
+    def paint(u, h):
+        if h < B_PLANKS[0][0]:
+            return b_iron(u, h, now, lit=(h == 13)) if h == 13 else b_under(u, h, L, now)
+        if u < B_ENDW or u >= L - B_ENDW:
+            return b_iron(u, h, now, lit=(u in (0, L - B_ENDW) or h == B_BACK - 1))
+        return b_back_planks(u, h, L, now, seed, "rear")
+    im = b_columns(L, lambda u: B_BACK, B_BACK, paint)
+    for a, b in B_PLANKS:
+        y = B_BACK - 1 - (a + b) // 2
+        for x in (B_ENDW + 1, mid - 2, mid + 1, L - B_ENDW - 2):
+            b_bolt(im, x, y, now)
+    im.noise(3, seed)
+    return im
+
+
+def bench_back_front(L, now):
+    """The back's front face, from the seat's side: over the seat (16..32) the planks from the front, bolted to the
+    middle upright and the end posts; over the armrests (24..32) the end frames' posts."""
+    seed = B_SEED + L + 1 + (100 if now else 0)
+    mid = L // 2
+
+    def paint(u, h):
+        if u < B_ENDW or u >= L - B_ENDW:
+            return b_iron(u, h, now, lit=(u in (1, L - B_ENDW + 1) or h == B_BACK - 1))
+        c = b_back_planks(u, h, L, now, seed, "front")
+        return shade(c, 0.62) if h == B_SEAT else c
+    im = b_columns(L, lambda u: B_BACK, B_BACK - B_SEAT, paint)
+    for a, b in B_PLANKS:
+        y = B_BACK - 1 - (a + b) // 2
+        if y < im.h - 1:
+            for x in (B_ENDW + 1, mid - 2, mid + 1, L - B_ENDW - 2):
+                b_bolt(im, x, y, now)
+    im.noise(3, seed)
+    return im
+
+
+def b_end_front(e, h, now):
+    """An end frame seen from the front (its 8 wide face, 0..24): the leg, the armrest's rounded end over it."""
+    if h >= B_END - 5:
+        if (h == B_END - 1 and e in (1, 6)) or (h == B_END - 5 and e in (1, 6)) or e in (0, 7):
+            return b_shadow(5)
+        return b_iron(e, h, now, lit=(h >= B_END - 2))
+    if 2 <= e < 6 or (h <= 1 and 1 <= e < 7):
+        return b_iron(e, h, now, lit=(e == 2))
+    return b_shadow(h)
+
+
+def bench_edge(L, now):
+    """The front line: the armrests' ends (columns 0..8 and L-8..L, 24 high) and the seat's front plank between them
+    (16 high): the plank's edge, the rail under it, the middle leg in the shadow."""
+    seed = B_SEED + L + 2 + (100 if now else 0)
+    mid = L // 2
+
+    def paint(u, h):
+        if u < B_ENDW:
+            return b_end_front(u, h, now)
+        if u >= L - B_ENDW:
+            return b_end_front(L - 1 - u, h, now)
+        if h >= 12:
+            return b_wood(u, B_SEAT - 1 - h, 4, 3, now, seed, crack=(44, 60) if now else None)
+        if h == 11:
+            return b_iron(u, h, now)
+        return b_under(u, h, L, now) if not (mid - 3 <= u < mid + 3) else b_iron(u, h, now, lit=(u == mid - 3))
+    im = b_columns(L, lambda u: B_END if u < B_ENDW or u >= L - B_ENDW else B_SEAT, B_END, paint)
+    im.noise(3, seed)
+    return im
+
+
+def bench_end(now):
+    """An end of the bench seen from the side, the back on the right (B_DEEP + 24 wide: columns 0..24 the armrest's
+    end piece, 24 high; 24..32 the back's end, 32 high): the cast-iron end frame (the front leg, the armrest over the
+    seat curving down into it, the rail, the back's post), the seat's three planks' ends on the rail, the back's
+    planks' ends on the post, the shadow under the seat through the frame."""
+    seed = B_SEED + 5 + (100 if now else 0)
+    D = 24
+
+    def paint(u, h):
+        if u >= D:                                            # the back's end: its planks' ends, the post behind
+            if u < D + 2:
+                p = b_plank_at(h)
+                if p:
+                    k, rr, n = p
+                    return shade(b_wood(u, rr, n, k, now, seed), 0.78)
+                return b_shadow(5) if h >= 14 else b_iron(u, h, now)
+            if u < D + 7:
+                return b_iron(u, h, now, lit=(u == D + 2 or h == B_BACK - 1))
+            return b_shadow(5)
+        if h >= 20:                                           # the armrest, its front end curling down
+            if u < 3 and h == 23:
+                return b_shadow(5)
+            return b_iron(u, h, now, lit=(h == 23 or (u == 0 and h < 23)))
+        if u <= 4 and (u >= 1 or h >= 14) and h >= 14 + (4 - u):  # the curl from the arm into the leg
+            return b_iron(u, h, now)
+        if 1 <= u < 5 or (h <= 1 and 0 <= u < 6):             # the front leg
+            return b_iron(u, h, now, lit=(u == 1))
+        if 12 <= h < 16 and 1 <= u < 24:                      # the seat's planks' ends, on the rail
+            k, j = divmod(u - 1, 8)
+            if j == 7:
+                return b_shadow(5)
+            return shade(b_wood(u, 15 - h, 4, k, now, seed), 0.8)
+        if 10 <= h < 12:
+            return b_iron(u, h, now, lit=(h == 11))
+        if h <= 1 and 18 <= u:
+            return b_iron(u, h, now)
+        return b_shadow(h)
+    im = b_columns(D + B_DEEP, lambda u: B_END if u < D else B_BACK, B_BACK, paint)
+    im.noise(3, seed)
+    return im
+
+
+def bench_arm(now):
+    """The armrest's inner side, seen from the seat (24 long, 16..24): the arm's iron bar, the frame's curl under it."""
+    seed = B_SEED + 6 + (100 if now else 0)
+
+    def paint(u, h):
+        if h >= 20:
+            return b_iron(u, h, now, lit=(h == 23))
+        if (u < 3) or (u >= 21) or abs((u - 3) - 2 * (19 - h)) <= 0:
+            return b_iron(u, h, now)
+        return b_shadow(6)
+    im = b_columns(24, lambda u: B_END, B_END - B_SEAT, paint)
+    im.noise(3, seed)
+    return im
+
+
+def bench_planks_flat(now):
+    """The seat's top: planks along the bench (period 8: 7 of plank, 1 of gap), world-aligned to the seat's 8s."""
+    seed = B_SEED + 7 + (100 if now else 0)
+    im = Img(64, 64, (20, 22, 20))
+    for y in range(64):
+        k, r = divmod(y, 8)
+        if r == 7:
+            continue
+        for x in range(64):
+            crack = (10, 40) if now and k == 5 else None
+            im.set(x, y, b_wood(x, r, 7, k, now, seed, bare=now and k == 2, crack=crack))
+    for x in (4, 60):                                          # the screws into the frames
+        for k in range(8):
+            im.set(x, 8 * k + 3, (150, 148, 140) if not now else (110, 70, 44))
+    im.noise(3, seed)
+    return im
+
+
+def bench_iron_flat(now):
+    """The armrests' tops: the cast iron, worn bright along the middle where hands go."""
+    seed = B_SEED + 8 + (100 if now else 0)
+    im = Img(64, 64)
+    for y in range(64):
+        for x in range(64):
+            im.set(x, y, shade(b_iron(x, y, now, flat=True), 1.25 if x % 8 in (3, 4) and not now else 1.0))
+    im.noise(3, seed)
+    return im
+
+
+def bench_faces(now):
+    """{path in the package: Img}: the bench's pictures at a time (False THEN, True NOW), named as square22.BENCH_PICS
+    names them."""
+    n = "N" if now else ""
+    out = {}
+    for L, c in B_LENGTHS.items():
+        out[f"textures/AJ22{c}R{n}.png"] = bench_rear(L, now)
+        out[f"textures/AJ22{c}F{n}.png"] = bench_back_front(L, now)
+        out[f"textures/AJ22{c}S{n}.png"] = bench_edge(L, now)
+    end = bench_end(now)
+    mirror = Img(end.w, end.h)
+    for y in range(end.h):
+        for x in range(end.w):
+            mirror.px[y * end.w + x] = list(end.px[y * end.w + end.w - 1 - x])
+    out[f"textures/AJ22BE{n}.png"] = end
+    out[f"textures/AJ22BL{n}.png"] = mirror
+    out[f"textures/AJ22BI{n}.png"] = bench_arm(now)
+    out[f"flats/AJ22BT{n}.png"] = bench_planks_flat(now)
+    out[f"flats/AJ22BK{n}.png"] = bench_iron_flat(now)
+    return out
+
+
 # --- the way in told by things, and small mends (2026-12-11) ------------------------------------------------------
 BOARD_WOOD = (154, 128, 92)             # scaffold boards, weathered: grey-brown deal
 
@@ -1024,6 +1427,11 @@ def light_pool():
 def make_second(out):
     out["textures/AJ29QW.png"] = houses_upper().png()                 # the houses over the square (2026-12-11)
     out["textures/AJ29QM.png"] = museum_upper().png()
+    for name, im in museum_now().items():                             # NOW (task square-now, 2026-12-13)
+        out[f"textures/{name}.png"] = im.png()
+    for now in (False, True):                                         # the benches' faces (task square-now)
+        for path, im in bench_faces(now).items():
+            out[path] = im.png()
     out["textures/AJ29PT.png"] = pier(128).png()
     out["textures/AJ29PL.png"] = pier_plate().png()
     out["textures/AJ29HA.png"] = hoarding(True, 2925).png()

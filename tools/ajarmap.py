@@ -802,6 +802,7 @@ def bus_ends(m, x, y, livery="B", block=False):
 
 
 BUS_ROOF = "AJTRIMF"                    # a block bus's roof (never seen from the ground)
+BUS_STUB = 80                           # a block bus's stubs reach this far from their portal line (bus_body)
 
 
 def _edges(poly):
@@ -823,8 +824,10 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
       the room's wall as its lower (the body's floor over the room), nothing over the roof;
     - a stub (the back of a portal line: on a two-sided line GZDoom's portal fills only the opening between the back
       sector's floor and ceiling) keeps its ceiling, so that the portal stays as high as the door; with `stub_sky`
-      that ceiling is the sky (two sky ceilings side by side draw no upper wall).
+      that ceiling is the sky (two sky ceilings side by side draw no upper wall); and it goes on into the body to
+      BUS_STUB from its portal line (below: a big one is let through only so), short of any other room in its way.
     Returns the next free tag."""
+    from udmf import _clockwise
     box = (x, y, x + 800, y + BUS_H)
 
     def bb(poly):
@@ -839,6 +842,51 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
             two = [i for i in rooms if key in edges[i]]
             if len(two) == 2:
                 stubs.add(max(two))         # recess() makes the recess, then the stub
+    # the stubs as deep as the bus lets them be (task square-now's join, 2026-12-13): with the bus a block the walls of a
+    # stub are two-sided, the body's floor at BUS_H behind them, and GZDoom checks a thing crossing a line portal at the
+    # far end, translated, against the two-sided lines its box touches there (p_map.cpp PIT_CheckPortal; one-sided lines
+    # are not looked at, so an outline bus's stubs never held anyone): at STUB's 48 a box of radius 29 or more is held
+    # (MAP29's door 4: a demon or a cacodemon). Each stub goes on into the body to BUS_STUB from its portal line, short of
+    # any other room in its way; two stubs facing each other across the bus share the room between their portal lines
+    for i in sorted(stubs):
+        port = next(key for key in m.lineprops if key in edges[i] and m.lineprops[key].get("special") == 156)
+        (px, py), (qx, qy) = sorted(port)
+        x1, y1, x2, y2 = bb(m.polys[i])
+        if py == qy:                                # a horizontal portal line: the stub goes north or south
+            axis, lo, hi, at = 1, x1, x2, py
+            d = 1 if y2 > py else -1
+        else:
+            axis, lo, hi, at = 0, y1, y2, px
+            d = 1 if x2 > px else -1
+        limit = (box[3] if d > 0 else box[1]) if axis else (box[2] if d > 0 else box[0])
+        limit -= d * 8                              # (a strip of the body stays between a stub and the far face)
+        for j in rooms:
+            if j == i:
+                continue
+            r = bb(m.polys[j])
+            a1, a2, c1, c2 = (r[0], r[2], r[1], r[3]) if axis else (r[1], r[3], r[0], r[2])
+            if a2 <= lo or a1 >= hi:
+                continue                            # not across the stub's width
+            near = c1 if d > 0 else c2
+            if (near - at) * d <= 0:
+                continue                            # behind the portal line: the recess, the door room
+            if j in stubs:                          # another stub facing this one: the half way between the lines
+                other = next(key for key in m.lineprops if key in edges[j] and m.lineprops[key].get("special") == 156)
+                o = sorted(other)[0][axis]
+                if (o - at) * d > 0:
+                    near = (at + o) // 2 if (at + o) % 2 == 0 else (at + o) / 2
+            limit = min(limit, near) if d > 0 else max(limit, near)
+        far = at + d * BUS_STUB
+        far = min(far, limit) if d > 0 else max(far, limit)
+        old = (y2 if d > 0 else y1) if axis else (x2 if d > 0 else x1)
+        if (far - old) * d <= 0:
+            continue
+        if axis:
+            nb = (x1, min(at, far), x2, max(at, far))
+        else:
+            nb = (min(at, far), y1, max(at, far), y2)
+        m.polys[i] = _clockwise([tuple(v) for v in rect4(*nb)])
+        edges[i] = _edges(m.polys[i])
     heads = {}
     for i in rooms:
         s = m.sectors[i]

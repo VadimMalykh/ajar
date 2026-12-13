@@ -1558,8 +1558,8 @@ map FLIP "Ajar: the Flip lab"
 // MAP30 "As You Were" (tools/map_asyouwere.py and its end tools/ajarend.py; then.zs, leak.zs AFTER; flood.zs, loop.zs
 // the end; map30test.zs and looptest.zs the tests; PLAN.md, "MAP30 "As You Were": the level as designed for its first
 // version"): the town and the round, then the end behind the breach, to THE END. The square and the High
-// Street of MAP29 at four times; NOW's sky AJ7SKY and THEN's and BEFORE's AJ22SKY by sky transfers, AFTER this
-// sky1. AFTER wears Doom's textures (the IWAD's, by name). MAP=MAP30 ./run.sh; MAP=MAP30 MODE=1..4 tools/smoke.sh.
+// Street of MAP29 at four times; THEN's and BEFORE's sky AJ22SKY by sky transfers, NOW's and AFTER's this sky1
+// (NOW's as MAP10's, MAP22's and MAP29's NOW since task square-30). AFTER wears Doom's textures (the IWAD's, by name). MAP=MAP30 ./run.sh; MAP=MAP30 MODE=1..4 tools/smoke.sh.
 map MAP30 "As You Were"
 {
 	next = "EndTitle"                  // after THE END and the closing sequence (loop.zs, finale.zs): the title

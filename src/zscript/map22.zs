@@ -177,6 +177,10 @@ class AjarKeyBearer : Actor
 //   13 the gate's lever and the depot's post, each down and thrown (tools/smoke_MAP22_13.cfg; two shots a view)
 //   15 the houses round the square THEN and the bus a block: views (tools/smoke_MAP22_15.cfg); the museum's cellar's
 //      stock THEN on its crates' tops, each taken from the floor by real movement
+//   16 the square NOW, the reference's area forty years on (task square-now; tools/square22.py): views NOW
+//      (tools/smoke_MAP22_16.cfg); with the old bus a block, through door 8's doorway (3) both ways, from the lane to
+//      the other stop and back: an imp walks through, a hitscan shot and an imp's fireball pass through and hit a
+//      zombieman waiting on the far side
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -449,9 +453,10 @@ class DayReturnTest : EventHandler
 		else if (mode == 13) Handles13(mo);
 		else if (mode == 14) Gate14(mo);
 		else if (mode == 15) Houses15(mo);
+		else if (mode == 16) Now16(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
-		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST dayReturnDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -950,7 +955,7 @@ class DayReturnTest : EventHandler
 		if (S()) Use(mo, 90);
 		if (S()) { Check("clockedTakenDown", h.carried == clocked && !F(124).door && !F(104).door, h.said); Next(); }
 		if (S()) { h.said = ""; Next(); }
-		if (S()) Put(mo, 192, OFF + 300, 270);
+		if (S()) Put(mo, 192, OFF + 280, 270);     // clear of the lane's bench (a body since task square-now: its end 28 high)
 		if (S()) Go(mo, 192, OFF + 200);
 		if (S()) Use(mo, 270);
 		if (S()) Wait(5);
@@ -1488,8 +1493,9 @@ class DayReturnTest : EventHandler
 		if (S()) Wait(35);
 		if (S())
 		{
-			// (the passage THEN under the street's sky since task map22-square2, 2026-12-13; NOW under its soffit at 128)
-			bool still = abs(FZ(GATE_MID, dy - 648)) < 0.5 && abs(CZ(GATE_MID, dy - 648) - (then ? 512 : 128)) < 0.5;
+			// (the passage under the street's sky at both times: THEN since task map22-square2, NOW since task square-now,
+			// 2026-12-13: the gateway is the same piers with no lintel in every map at every time)
+			bool still = abs(FZ(GATE_MID, dy - 648)) < 0.5 && abs(CZ(GATE_MID, dy - 648) - 512) < 0.5;
 			bool held = carrying ? h.carried == carrying && carrying.carried && !carrying.frame : !h.carried;
 			Check(what, h.said == "" && still && held && mo.pos.y >= dy + GATE_LINE - 0.5, String.Format("said \"%s\"; the passage %.0f..%.0f; carried %s; before %s, now %s", h.said, FZ(GATE_MID, dy - 648), CZ(GATE_MID, dy - 648), h.carried ? h.carried.Label() : "-", said14, Where(mo)));
 			Next();
@@ -1629,6 +1635,107 @@ class DayReturnTest : EventHandler
 		TakeStock(mo, -1356, -324, -1320, -324, 180, 'Medikit', 'Health', "cellarMedikitTakenFromTheFloor");
 		TakeStock(mo, -1356, -384, -1320, -384, 180, 'ShellBox', 'Shell', "cellarShellsTakenFromTheFloor");
 		TakeStock(mo, -1216, -164, -1216, -200, 90, 'ClipBox', 'Clip', "cellarBulletsTakenFromTheFloor");
+		if (S()) Done();
+	}
+
+	// === MODE=16: the square NOW (task square-now, 2026-12-13; PLAN.md, "The square NOW: the same place forty years
+	// on"): the views of mode 15 NOW, and with the old bus a block (its door rooms' heads 3D floors, as THEN's) door 8's
+	// doorway (3; its line 153 in the 10 at y 128, x -224..-160, its far end 253 in the 20 at y 3184, x -352..-288)
+	// both ways: an imp walks through it (moved by TryMove, as any walker), a hitscan (LineAttack) and an imp's
+	// fireball pass through it and hit a zombieman standing on the far side (not dormant: a dormant monster takes no
+	// damage; not an imp: an imp's fireball does not hurt an imp; the player is not a target, so it stands). The lane's side A (-192, 232) facing south;
+	// the other stop's side B (-320, 3080) facing north
+	Actor walker, shooter, target, ball;
+	Vector3 ballAt;
+	int targetHealth;
+	Actor Imp(double x, double y, double ang, bool dormant = true, class<Actor> kind = "DoomImp")
+	{
+		let a = Actor.Spawn(kind, (x, y, level.PointInSector((x, y)).floorplane.ZatPoint((x, y))));
+		if (a) { a.angle = ang; a.bDormant = dormant; a.bNoPain = true; a.health = 1000; a.ClearCounters(); }
+		return a;
+	}
+	void Clear16()
+	{
+		if (walker) walker.Destroy();
+		if (shooter) shooter.Destroy();
+		if (target) target.Destroy();
+		let it = ThinkerIterator.Create("DoomImpBall");
+		Actor b;
+		Array<Actor> gone;
+		while (b = Actor(it.Next())) gone.Push(b);
+		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+	}
+	// one way: from (x0, y0) facing ang, the far side's spot (x1, y1); far(y): whether y is on the far side
+	void Way16(Actor mo, string way, double x0, double y0, double ang, double x1, double y1, bool fromLane)
+	{
+		if (S()) { Clear16(); walker = Imp(x0, y0, ang); Next(); }
+		if (S())
+		{
+			First();
+			if (walker)
+			{
+				Vector2 d = (cos(ang) * 4, sin(ang) * 4);
+				walker.TryMove(walker.pos.xy + d, 0);
+			}
+			bool there = walker && (fromLane ? walker.pos.y > 2000 : walker.pos.y < 1000);
+			if (there || Age() > 105)
+			{
+				Check("impWalksThroughDoor8_" .. way, there, walker ? String.Format("the imp at (%.0f,%.0f,%.0f) after %d tics", walker.pos.x, walker.pos.y, walker.pos.z, Age()) : "no imp");
+				Next();
+			}
+		}
+		if (S()) { Clear16(); shooter = Imp(x0, y0, ang); target = Imp(x1, y1, ang + 180, false, "ZombieMan"); targetHealth = target ? target.health : 0; Next(); }
+		if (S())
+		{
+			if (shooter) shooter.LineAttack(ang, 2048, 0, 10, 'Hitscan', "BulletPuff");
+			Next();
+		}
+		if (S())
+		{
+			Check("shotPassesDoor8_" .. way, target && target.health < targetHealth, target ? String.Format("the one beyond: health %d of %d", target.health, targetHealth) : "no target");
+			if (target) target.Destroy();   // (the shot woke it: a fresh one, where it stood)
+			target = Imp(x1, y1, ang + 180, false, "ZombieMan");
+			targetHealth = target ? target.health : 0;
+			if (shooter) ball = shooter.SpawnMissileAngle("DoomImpBall", ang, 0);
+			if (ball) ballAt = ball.pos;
+			Next();
+		}
+		if (S())
+		{
+			First();
+			if (ball && !ball.InStateSequence(ball.curState, ball.FindState("Death"))) ballAt = ball.pos;
+			bool hit = target && target.health < targetHealth;
+			if (hit || Age() > 140)
+			{
+				Check("fireballPassesDoor8_" .. way, hit, target ? String.Format("the one beyond: health %d of %d after %d tics; the fireball last flying at (%.0f,%.0f,%.0f)", target.health, targetHealth, Age(), ballAt.x, ballAt.y, ballAt.z) : "no target");
+				Clear16();
+				Next();
+			}
+		}
+	}
+	void Now16(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		V14(mo, false, "the square's east part, facing the gate", 190, -470, 250, 0);
+		V14(mo, false, "the square's middle facing south: the kiosk's side, the gate closed by a panel, the street over it", -100, -330, 270);
+		V14(mo, false, "the square's middle facing west: the museum's side, its storeys dead and boarded", -100, -330, 180);
+		V14(mo, false, "the square's middle facing east: the first-aid post, the shelter, the east house", -100, -330, 0);
+		V14(mo, false, "the square's middle facing north: the old bus a block, the depot's range over its roof", -100, -330, 90);
+		V14(mo, false, "the lane's middle facing south over the bus", 0, 400, 270);
+		V14(mo, false, "the lane from its west end, facing east", -600, 320, 0);
+		V14(mo, false, "the lane from its east end, facing west", 600, 320, 180);
+		V14(mo, false, "the west pocket facing south", -520, 170, 270);
+		V14(mo, false, "the east pocket facing south: the shelter's arcade", 520, 170, 270);
+		V14(mo, false, "the gate close: the panel between the weathered piers, the street over it", 112, -580, 270, -12);
+		V14(mo, false, "the gate from the west along the square's south side, past the kiosk", -80, -590, 345);
+		V14(mo, false, "the lane's north side, the depot's range NOW: facing north", -100, 260, 90, -10);
+		V14(mo, false, "the depot's porch, its gate's leaf down", 280, 330, 60, -6);
+		V14(mo, false, "the bus's west end square-on from the west pocket's far side", -628, 72, 0);
+		V14(mo, false, "the museum's storeys from the square's south-west, looking up", -300, -560, 150, -25);
+		V14(mo, false, "door 8 from the lane: its doorway", -192, 260, 270, -4);
+		if (S()) { mo.bInvisible = false; Pose(mo, 400, -400, 90); Info("views done"); Next(); }
+		Way16(mo, "fromTheLane", -192, 232, 270, -320, 3080, true);
+		Way16(mo, "fromTheOtherStop", -320, 3080, 90, -192, 232, false);
 		if (S()) Done();
 	}
 

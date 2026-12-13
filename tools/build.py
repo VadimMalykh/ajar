@@ -404,3 +404,14 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for name, wad in wads.items():
         z.writestr(f"maps/{name}.wad", wad)
 print("built", out)
+# The square with the bus is one place (PLAN.md, "The square with the bus is one place", and "The squares joined: the
+# benches and the checker in step"): every map's square against the reference at its time (tools/squarecheck.py);
+# a difference that is not the level's own (its OWN) nor listed in its OWED (empty since 2026-12-13) fails the build.
+# The quick package (AJAR_QUICK) has every map too: checked the same.
+import subprocess                                       # noqa: E402
+sys.stdout.flush()
+_sq = subprocess.run([sys.executable, os.path.join(root, "tools", "squarecheck.py"), out, "--strict", "--quiet"],
+                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+if _sq.returncode:
+    sys.exit(f"squarecheck: the square with the bus differs from the reference (above; exit {_sq.returncode}): "
+             "the package is written, the build fails")

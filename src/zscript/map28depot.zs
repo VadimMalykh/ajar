@@ -40,6 +40,9 @@ class Map28DepotVoice : Actor
 		int n = it.Next();
 		if (n < 0) return false;
 		Sector s = level.sectors[n];
+		// a blind of the bus as a block (task square-28, 2026-12-13: tools/map_return_square.py blind()) is its floor, up
+		// to the door's head when it is down (user_f0, then.zs): open while it stands lower than that
+		if (s.GetUDMFInt('user_floors')) return s.floorplane.ZAtPoint(s.centerspot) < s.GetUDMFInt('user_f0') - 8;
 		return s.ceilingplane.ZAtPoint(s.centerspot) > s.floorplane.ZAtPoint(s.centerspot) + 8;
 	}
 
@@ -231,8 +234,35 @@ class Map28Depot : EventHandler
 
 	int StopHour(AjarNight nh) { return stopClock ? nh.HourThen(stopClock) : 1425; }
 
+	// A line's blind that is not right down blocks USE at its face (2026-12-13, the squares' join). The blind is its
+	// floor under the sky over the bus's roof (tools/map_return_square.py blind(): a closed sector there was drawn as a
+	// column of sky through the depot's range), so a USE trace would pass over it to the frame behind: VIOLET taken from
+	// frame 127 at 4.30. The lines of the blind's sector without a special carry the flag while its floor stands over
+	// its place when up (user_f1); the engine's USE and the game's own trace (leaf.zs) both stop at it.
+	void BlindsBlockUse()
+	{
+		for (int t = 0; t < 3; t++)
+		{
+			let it = level.CreateSectorTagIterator(t == 0 ? SHUT_N4 : t == 1 ? SHUT_L5 : SHUT_L2);
+			int n;
+			while ((n = it.Next()) >= 0)
+			{
+				Sector s = level.sectors[n];
+				if (!s.GetUDMFInt('user_floors')) continue;
+				bool down = s.floorplane.ZAtPoint(s.centerspot) > s.GetUDMFInt('user_f1') + 0.5;
+				for (int i = 0; i < s.lines.Size(); i++)
+				{
+					Line ln = s.lines[i];
+					if (ln.special) continue;
+					if (down) ln.flags |= Line.ML_BLOCKUSE; else ln.flags &= ~Line.ML_BLOCKUSE;
+				}
+			}
+		}
+	}
+
 	void LastTick()
 	{
+		BlindsBlockUse();
 		let nh = AjarNight.Get();
 		if (!nh || !nh.ready || !h) return;
 		if (!lastReady) LastSetup(nh);

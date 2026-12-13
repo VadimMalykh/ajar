@@ -19,6 +19,9 @@
 //   atLeaning   aimed at that door's face: it is picked up
 // A switch is not worked: its activation is seen (WorldLinePreActivated) and stopped, so nothing in the level
 // moves. A frame's mouth is let through (it is Ajar's own: the frame takes or hangs a door).
+// 16, the block bus's portals (alone): every portal line in the square's bus walked through by a demon and a
+// cacodemon, both ways (BusProbe, below):
+//   CFG=doorprobe.cfg MAP=MAP22 MODE=0 EXTRA="+set ajar_doorprobe 16" tools/smoke.sh build/probe
 // 8, views (alone): the map's views of VIEW_* below, one each 70 tics from tic 20, a door hung in the frame first if
 // it has none (tools/doorprobe_views.cfg shoots twice a view: the later one is the view).
 class AjarDoorProbe : EventHandler
@@ -358,6 +361,209 @@ class AjarDoorProbe : EventHandler
 		}
 	}
 
+	// --- 16: the block bus's portals --------------------------------------------------------------------------
+	// (task square-now's join, 2026-12-13: with the bus a block, the walls of a door place's stub are two-sided with
+	// the body's floor at 144 behind them, and GZDoom checks a thing crossing a line portal at the far end against
+	// the two-sided lines its box touches there (p_map.cpp PIT_CheckPortal): a big one may be held at the line.) Every
+	// portal line inside the square's block bus (BUS_*: the bus's box x .. x + 800, y .. y + 144, squarecheck's
+	// offsets) with its partner: the line it leads to now, else its Line_SetPortal target, else, a frame, a door hung
+	// in it by the probe (its far side). Both lines are linked to each other, and a demon (radius 30) and a
+	// cacodemon (31) walk (TryMove, 4 a tic, dormant) from in front of the bus's line into it (they come out at the
+	// partner: its stub is the far end) and from in front of the partner into it (the bus's stub the far end). A line
+	// "AJARTEST busprobe=0/1 <map> line <id> <class> into|back: through|HELD ..." each; held: how near its middle
+	// came to the line (within its radius and a little: held at the portal; farther: by something before it). What
+	// stands before either line within 40 (a blind down, a shutter: a door place that can open) is put up at every tic
+	// (OpenBefore: the level's clock would put it back), so the place is tried as an open doorway. A way to the line
+	// narrower than the monster (MAP30's slot 48 wide) is "closed to it" (an info line, counted as closed=). The last
+	// line: "AJARTEST busprobeDone=1 <map> lines= walks= held= closed=". Each run is one map; the game stays open.
+	static const string BUS_MAP[] = { "MAP10", "MAP22", "MAP22", "MAP28", "MAP29", "MAP29", "MAP30", "MAP30", "MAP30", "MAP30" };
+	static const double BUS_X[] = { -400, -400, -400, 1776, 1776, 1776, 1776, 1776, 1776, 1776 };
+	static const double BUS_Y[] = { 0, 0, 12288, 5824, 704, 8896, -7488, 704, 8896, 17088 };
+	static const class<Actor> BIG[] = { "Demon", "Cacodemon" };
+	Array<int> bl, bid, bp, bpid;      // the bus's portal lines: index, id; the partner's index, id
+	Array<int> idOf;                   // a line's id by its index (the first found)
+	int bk, bstep, bage, bheld, bheldFor, borig, porig, bflags, pflags, bclosed;
+	Actor bw;
+	double bnear;
+	Vector2 blast;
+	bool bjumped;
+
+	// the side of a portal line its room is on: through its recess (16 deep) the sector changes within 28 of the line;
+	// behind it the stub (48 or more deep) is one sector
+	Vector2 RoomN(Line l)
+	{
+		Vector2 d = l.delta.Unit(), n = (d.y, -d.x), m = l.v1.p + l.delta / 2;
+		if (level.PointInSector(m + n * 4) == level.PointInSector(m + n * 28)) n = -n;
+		return n;
+	}
+	Vector2 Mid(Line l) { return l.v1.p + l.delta / 2; }
+	bool InBus(Vector2 p)
+	{
+		for (int i = 0; i < BUS_MAP.Size(); i++)
+			if (BUS_MAP[i] ~== level.mapname && p.x > BUS_X[i] && p.x < BUS_X[i] + 800 && p.y > BUS_Y[i] && p.y < BUS_Y[i] + 144)
+				return true;
+		return false;
+	}
+	void FindBusLines()
+	{
+		idOf.Resize(level.lines.Size());
+		for (int i = 0; i < idOf.Size(); i++) idOf[i] = 0;
+		for (int id = 1; id < 10000; id++)
+		{
+			let it = level.CreateLineIdIterator(id);
+			int i;
+			while ((i = it.Next()) >= 0) if (!idOf[i]) idOf[i] = id;
+		}
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (!idOf[i] || l.delta.Length() < 32 || !InBus(Mid(l))) continue;
+			Line p = l.getPortalDestination();
+			string how = "linked";
+			AjarFrame f = h.FindFrame(idOf[i]);
+			if (!p && f && !f.door)
+			{
+				AjarDoor d = DoorFor(f);
+				if (d) { HangIn(d, f); how = "a door hung: " .. d.Label(); }
+				p = l.getPortalDestination();
+			}
+			if (!p && l.special == 156 && l.args[0] && l.args[0] != idOf[i]) { p = h.FindLine(l.args[0]); how = "its target"; }
+			if (p && p.Index() == i) p = null;
+			Vector2 ml = Mid(l);
+			if (!p) { if (l.special || l.activation) Console.Printf("AJARTEST info busprobe %s line %d (id %d) at (%.0f,%.0f): no portal, no partner", level.mapname, i, idOf[i], ml.x, ml.y); continue; }
+			Vector2 mp = Mid(p);
+			bl.Push(i); bid.Push(idOf[i]); bp.Push(p.Index()); bpid.Push(idOf[p.Index()]);
+			Console.Printf("AJARTEST info busprobe %s line %d at (%.0f,%.0f) -> line %d at (%.0f,%.0f) (%s)", level.mapname, idOf[i], ml.x, ml.y,
+				idOf[p.Index()], mp.x, mp.y, how);
+		}
+	}
+	// walk number bstep of line bk: (step / 2) the monster, (step % 2) 0 into the bus's line, 1 back out of the partner
+	// put up what stands between a portal line and its room: a floor more than a step over the room's, a ceiling
+	// too low for a big one, along the line's middle from it to 40 out (a lip, a blind, a recess: no further, where the room's
+	// own things stand)
+	void OpenBefore(Line l, bool say)
+	{
+		Vector2 n = RoomN(l), m = Mid(l);
+		Sector room = level.PointInSector(m + n * 2);
+		double ref = room.floorplane.ZatPoint(m + n * 2);
+		for (int t = 2; t <= 40; t += 2)
+		{
+			Vector2 at = m + n * t;
+			Sector s = level.PointInSector(at);
+			double f = s.floorplane.ZatPoint(at), c = s.ceilingplane.ZatPoint(at);
+			if (f > ref + 24) { s.MoveFloor(4096, s.floorplane.PointToDist(at, ref), 0, -1, false, true); if (say) Console.Printf("AJARTEST info busprobe %s line %d: a floor at %.0f put down to %.0f, %.0f out", level.mapname, idOf[l.Index()], f, ref, t); }
+			if (c < ref + 96) { s.MoveCeiling(4096, s.ceilingplane.PointToDist(at, ref + 96), 0, 1, false); if (say) Console.Printf("AJARTEST info busprobe %s line %d: a ceiling at %.0f put up to %.0f, %.0f out", level.mapname, idOf[l.Index()], c, ref + 96, t); }
+			for (int k = 0; k < s.Get3DFloorCount(); k++)
+			{
+				// a blind that is a head's 3D floor come down (bus_body's heads: MAP29's blinds THEN are their ceilings)
+				F3DFloor ff = s.Get3DFloor(k);
+				if (!(ff.flags & F3DFloor.FF_EXISTS) || !(ff.flags & F3DFloor.FF_SOLID)) continue;
+				double fb = ff.bottom.ZatPoint(at), ft = ff.top.ZatPoint(at);
+				if (fb >= ref + 96 || ft <= ref) continue;
+				if (ft < ref + 96) ff.model.MoveCeiling(4096, ff.model.ceilingplane.PointToDist(ff.model.centerspot, ref + 96), 0, 1, false);
+				ff.model.MoveFloor(4096, ff.model.floorplane.PointToDist(ff.model.centerspot, ref + 96), 0, 1, false, true);   // (dest: the plane's distance)
+				if (say) Console.Printf("AJARTEST info busprobe %s line %d: a 3D floor's bottom at %.0f put up to %.0f, %.0f out", level.mapname, idOf[l.Index()], fb, ref + 96, t);
+			}
+		}
+	}
+	void BusWalk()
+	{
+		Line b = level.lines[bl[bk]], p = level.lines[bp[bk]];
+		bool back = bstep % 2 == 1;
+		Line from = back ? p : b, to = back ? b : p;
+		class<Actor> kind = BIG[bstep / 2];
+		if (!bw && bstep == 0)
+		{
+			// as they are (put back after the line's walks)
+			Line bd = b.getPortalDestination(), pd = p.getPortalDestination();
+			borig = bd ? idOf[bd.Index()] : 0;
+			porig = pd ? idOf[pd.Index()] : 0;
+			bflags = b.flags;
+			pflags = p.flags;
+			// a blind or a shutter down in front of either line (a door place that can open: MAP28's lines, MAP29's
+			// door 4 at night) is put up for the walks: the place is tried as an open doorway
+			OpenBefore(b, true);
+			OpenBefore(p, true);
+		}
+		OpenBefore(b, false);                   // (again at every tic: the level's own clock puts its blinds back)
+		OpenBefore(p, false);
+		if (!bw)
+		{
+			Console.Printf("AJARTEST info busprobe walk %s line %d %s %s", level.mapname, bid[bk], kind.GetClassName(), back ? "back" : "into");
+			// both ways linked, the lines open
+			level.ExecuteSpecial(107, null, null, false, bid[bk], bpid[bk]);
+			if (bpid[bk]) level.ExecuteSpecial(107, null, null, false, bpid[bk], bid[bk]);
+			int solid = Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING | Line.ML_BLOCKMONSTERS;
+			b.flags &= ~solid;
+			p.flags &= ~solid;
+			Vector2 n = RoomN(from), m = Mid(from);
+			bw = null;
+			for (int k = 0; k < 6 && !bw; k++)
+			{
+				Vector2 at = m + n * (16 + GetDefaultByType(kind).radius + 2 + 8 * k);
+				let a = Actor.Spawn(kind, (at, level.PointInSector(at).floorplane.ZatPoint(at)));
+				if (a && a.TestMobjLocation()) bw = a;
+				else if (a) a.Destroy();
+			}
+			if (!bw)
+			{
+				// the way to the line is narrower than the monster (MAP30's: a slot 48 wide behind the bus's face): it
+				// is closed to it by the level, not by the portal
+				Console.Printf("AJARTEST info busprobe %s line %d %s %s: closed to it, no room in front of (%.0f,%.0f)", level.mapname, bid[bk], kind.GetClassName(), back ? "back" : "into", m.x, m.y);
+				bclosed++;
+				bstep++;
+				return;
+			}
+			bw.bDormant = true; bw.bNoPain = true; bw.health = 1000; bw.ClearCounters();
+			let sn = bw.FindInventory("AjarSense");
+			if (sn) sn.Destroy();
+			bw.angle = VectorAngle(-n.x, -n.y);
+			bage = 0; bheldFor = 0; bnear = 1e9; bjumped = false; blast = bw.pos.xy;
+			return;
+		}
+		bage++;
+		bw.TryMove(bw.pos.xy + Actor.AngleToVector(bw.angle, 4), 0);
+		Vector2 q = bw.pos.xy;
+		if ((q - blast).Length() > 32) bjumped = true;
+		if ((q - blast).Length() < 0.5) bheldFor++; else bheldFor = 0;
+		blast = q;
+		if (!bjumped) bnear = min(bnear, abs((q - Mid(from)) dot RoomN(from)));
+		bool there = bjumped && (q - Mid(to)).Length() < 120 && ((q - Mid(to)) dot RoomN(to)) > 0;
+		if (there || bage > 70 || bheldFor > 8)
+		{
+			double r = bw.radius;
+			Check("busprobe", there, String.Format("line %d %s %s: %s at (%.0f,%.0f) after %d tics%s", bid[bk], kind.GetClassName(), back ? "back" : "into",
+				there ? "through" : "HELD", q.x, q.y, bage, there ? "" : bnear <= r + 6 ? String.Format(", at the portal (its middle %.0f from the line, its box at it)", bnear) : String.Format(", before the line (its middle %.0f from it)", bnear)));
+			if (!there) bheld++;
+			bw.Destroy();
+			bw = null;
+			bstep++;
+		}
+	}
+	void BusProbe(Actor mo)
+	{
+		if (tic == 2) { mo.pitch = 89; mo.bInvisible = true; }        // (the view on the floor: the software renderer is slow)
+		if (tic == 3) { FindBusLines(); return; }
+		if (tic < 5) return;
+		if (bk < bl.Size())
+		{
+			BusWalk();
+			if (bstep == 2 * BIG.Size())
+			{
+				Line b = level.lines[bl[bk]], p = level.lines[bp[bk]];
+				level.ExecuteSpecial(107, null, null, false, bid[bk], borig);
+				if (bpid[bk]) level.ExecuteSpecial(107, null, null, false, bpid[bk], porig);
+				b.flags = bflags;
+				p.flags = pflags;
+				bk++;
+				bstep = 0;
+			}
+			return;
+		}
+		done = true;
+		Console.Printf("AJARTEST busprobeDone=1 %s lines=%d walks=%d held=%d closed=%d", level.mapname, bl.Size(), checks, bheld, bclosed);
+	}
+
 	void Views(Actor mo)
 	{
 		if (tic < 20 || (tic - 20) % 70) return;
@@ -393,6 +599,7 @@ class AjarDoorProbe : EventHandler
 			return;
 		}
 		if (mode & 8) { Views(mo); return; }
+		if (mode & 16) { BusProbe(mo); return; }
 		if (tic == 3 && (mode & 1)) Leaves();
 		if (tic == 4 && (mode & 2)) FindPairs();
 		if (tic >= 6 && (mode & 2) && k < pf.Size() && tic % 3 == 0)
