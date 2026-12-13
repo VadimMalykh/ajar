@@ -77,7 +77,9 @@ class AjarFinale play
 	// its sprite and walk frames (the state it walks in: the thief's WalkLoot, the lodger's Prowl, the player's walk;
 	// each frame 4 tics, as those states have it), its scale (the class's Default), its look: 0 drawn plain, 1 the
 	// shadow (STYLE_TranslucentStencil in StencilColor at CAST_SHADE, as A_SetRenderStyle sets it in PostBeginPlay),
-	// 2 the player's own colours (AjarGhost: the player's translation); its eyes (AjarLodgerEyes at CAST_EYE_Z over its
+	// 2 the player's own colours (the player's translation) at CAST_SHADE's strength: YOUR EARLIER SELF a figure of the
+	// past, the same marine at half strength with the backdrop through him (so that he does not look like OUR HERO,
+	// solid; Vadim, 2026-12-13); its eyes (AjarLodgerEyes at CAST_EYE_Z over its
 	// feet, at CAST_EYE_SCALE: Dress() and AjarLodger.Tick), and a door on its back (AjarThiefPack, AJD1: RED, 0.72,
 	// 6 over its feet, behind it).
 	static const string CAST_NAME[] = { "THE DOOR THIEF", "THE LODGER", "YOUR EARLIER SELF", "OUR HERO" };
@@ -86,7 +88,7 @@ class AjarFinale play
 	static const string CAST_FRAMES[] = { "ABCDEF", "ABCDEF", "ABCD", "ABCD" };
 	static const double CAST_SCALE[] = { 0.6, 1.0, 1.0, 1.0 };
 	static const int CAST_LOOK[] = { 1, 1, 2, 2 };
-	static const double CAST_SHADE[] = { 0.7, 0.6, 1.0, 1.0 };     // AjarThief.SHADE, AjarLodger.SHADE
+	static const double CAST_SHADE[] = { 0.7, 0.6, 0.5, 1.0 };     // AjarThief.SHADE, AjarLodger.SHADE; the past's half
 	static const double CAST_EYE_Z[] = { 41, 70, 0, 0 };           // AjarThief.EYE_Z, AjarLodger.EYE_Z; 0: no eyes
 	static const double CAST_EYE_SCALE[] = { 0.7, 1.0, 0, 0 };
 	static const int CAST_PACK[] = { 1, 0, 0, 0 };
@@ -297,29 +299,42 @@ class AjarFinale play
 
 	// a candle's light on the wall behind it (the night room's candelabra): warm, soft, brightest behind its middle, so
 	// that a shadow (the thief, the lodger: near-black) stands out against it as it does against a lit wall in play.
-	// Drawn as small cells (Screen.Dim), each the light at its middle.
+	// Drawn smooth (no cells: Vadim saw the 48 by 48 grid of cells it was first drawn in): LIGHT_RINGS ellipses one
+	// inside the other, each a filled polygon of LIGHT_SIDES sides (Screen.DrawShapeFill), cut at the runner's top;
+	// ring i, of radius i / LIGHT_RINGS, adds what makes the light between it and the next ring out the light at that
+	// annulus's middle, 0.42 (1 - r²)² at full, so that one ring's step is about one level of 255.
+	const LIGHT_RINGS = 64;
+	const LIGHT_SIDES = 96;
+	ui static double LightAt(double s) { return s >= 1 ? 0 : 0.42 * (1 - s * s) * (1 - s * s); }
 	ui static void CastLight(double cx, double cy, double a)
 	{
 		if (a <= 0) return;
-		double w = Screen.GetWidth(), h = Screen.GetHeight();
+		double h = Screen.GetHeight();
 		double rx = h * 0.42, ry = h * 0.40;
 		double bottom = CAST_BAND_TOP * h / 200.;
-		int n = 48;
-		double cw = 2 * rx / n, ch = 2 * ry / n;
-		for (int j = 0; j < n; j++)
+		// (196, 150, 92), given blue first: this GZDoom draws DrawShapeFill's colour with red and blue swapped (seen: the
+		// warm light came out a cold blue)
+		Color warm = Color(255, 92, 150, 196);
+		for (int i = LIGHT_RINGS; i >= 1; i--)
 		{
-			double y = cy - ry + j * ch;
-			if (y >= bottom) break;
-			double hh = min(ch, bottom - y);
-			for (int i = 0; i < n; i++)
+			// the light inside ring i's annulus, and inside the next ring out's (0 beyond the outermost)
+			double here = a * LightAt((i - 0.5) / LIGHT_RINGS), outer = a * LightAt((i + 0.5) / LIGHT_RINGS);
+			if (i == LIGHT_RINGS) outer = 0;
+			double add = 1 - (1 - here) / (1 - outer);       // translucent layers: 1 - (1 - outer)(1 - add) = here
+			if (add <= 0) continue;
+			double s = double(i) / LIGHT_RINGS;
+			let shape = new("Shape2D");
+			shape.PushVertex((cx, min(cy, bottom)));
+			shape.PushCoord((0, 0));
+			for (int v = 0; v <= LIGHT_SIDES; v++)
 			{
-				double x = cx - rx + i * cw;
-				double dx = (x + cw / 2 - cx) / rx, dy = (y + ch / 2 - cy) / ry;
-				double d = dx * dx + dy * dy;
-				if (d >= 1) continue;
-				double k = (1 - d) * (1 - d);
-				Screen.Dim(Color(255, 196, 150, 92), 0.42 * k * a, int(x), int(y), int(x + cw) - int(x), int(y + hh) - int(y));
+				double an = v * 360. / LIGHT_SIDES;
+				// a point below the runner's top goes up onto it: the ellipse cut there (its centre is above it)
+				shape.PushVertex((cx + rx * s * cos(an), min(cy + ry * s * sin(an), bottom)));
+				shape.PushCoord((0, 0));
+				if (v > 0) shape.PushTriangle(0, v, v + 1);
 			}
+			Screen.DrawShapeFill(warm, add, shape);
 		}
 	}
 
@@ -340,8 +355,8 @@ class AjarFinale play
 			Screen.DrawTexture(tex, false, x, feet * py, DTA_DestWidthF, dw, DTA_DestHeightF, dh, DTA_FlipX, flip,
 				DTA_FillColor, Color(255, 0x0A, 0x09, 0x0E), DTA_Alpha, shade * a, DTA_LegacyRenderStyle, STYLE_TranslucentStencil);
 		else
-			Screen.DrawTexture(tex, false, x, feet * py, DTA_DestWidthF, dw, DTA_DestHeightF, dh, DTA_FlipX, flip, DTA_Alpha, a,
-				DTA_TranslationIndex, trans);
+			Screen.DrawTexture(tex, false, x, feet * py, DTA_DestWidthF, dw, DTA_DestHeightF, dh, DTA_FlipX, flip,
+				DTA_Alpha, shade * a, DTA_TranslationIndex, trans);
 	}
 
 	ui void CastMember(double tt)
