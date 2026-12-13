@@ -1127,7 +1127,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
 the four times on the square and the High Street (three lines, the bus's line, the leak AFTER), the breach, the old
 hall with the flood, the old cell and the rescue, the capsule, the night room, the true MAP01, THE END; walked by
 script from the stop to THE END. As built: "MAP30: the town and the round, as built", "MAP30's end as one piece (the
-LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Not played by Vadim. **It is a
+LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Played by Vadim four times; the
+fourth, 2026-12-13, with everything built up to the squares' join: "I played current version and all looks good so
+far" (so the "not played by him" below hold only for the flood's balance, which he did not speak of). **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
 - **THEN as MAP29 leaves it** (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
@@ -1141,8 +1143,12 @@ version, not the map. Owed**, each struck by the task that builds it:
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
   the flood. The game is saved when he steps onto the gallery (a death costs the end, not the round); the save and
   the loudness of the three walls falling are not tried in real play (the tests have no sound).
-- **Company and fights NOW, THEN and BEFORE** (with `LinkedAt` and the bus's doorways): the town has Doom's tenants
-  AFTER only.
+- **Company and fights NOW, THEN and BEFORE**: designed 2026-12-13 ("MAP30: company and fights, as designed: Doom
+  thins as he goes back", at the end; task `map30-company`, being built): each company is its line's and is gone
+  with its old door, nobody BEFORE, the bus shut to monsters. Until it is merged the town has Doom's tenants AFTER
+  only.
+- **Secrets**, one a time at least (the second version's stage 2 named them; left out of `map30-company`): none
+  built, none designed.
 - **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);
   the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; ~~the old hall thinning from
   Doom's look to MAP01's~~ (built, `map30-oldhall`); the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
