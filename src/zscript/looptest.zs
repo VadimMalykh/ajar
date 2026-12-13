@@ -24,7 +24,7 @@
 //   5  pictures (tools/smoke_LOOP_5.cfg): the street toward the breach; the breach from the landing; the gallery over
 //      the hall at 0, 15 and 45 seconds of flood; the breach shut, from the gallery; the hall floor toward RED's far
 //      side; the old cell through RED; the time door in its frame; the capsule's view twice; held at the tic before the
-//      figure is removed; the night room from its west end; the last view through RED; THE END
+//      figure is removed; the night room from its west end and from its middle; the last view through RED; THE END
 //   6  the same view as MAP01's: frame 101 hung at tic 35 as MAP01's own walk does (ajar.zs BorrowedRoomsScript), then
 //      held, and the picture from that spot (tools/smoke_LOOP_6.cfg); MAP01's: MAP=MAP01 MODE=9 CFG=smoke_LOOP_6.cfg
 //   7  T1, the mouth onto brick, measured
@@ -53,9 +53,20 @@
 //      capsule's door and the mouth, each at 1, 2 and 4 units a tic and once with a stop of a second at every 4 units
 //      from 24 before the line to 40 past it; at each stop he still moves on and back (SlowDoors, below)
 //  16  the closing sequence (finale.zs), short: theme 45 asked for, THE END then black, the pictures in order, the
-//      cards in order and one at a time, the title's cell last, as long as the music, then where the game goes
+//      cards in order and one at a time, the cast call in order and one at a time after card 6 and before THE END's card
+//      (Vadim, 2026-12-13), the title's cell last (its 13 s at full time), as long as the music, then where the game goes
 //  17  the closing sequence at full time: skipping (a press in the first picture does nothing; a press asks, a second
 //      within SKIP_TICS ends it); 18 at full time, the frames on screen (tools/smoke_LOOP_18.cfg)
+//  19  the trap search (Vadim, 2026-12-13: "I tried to open blue door (exit frame) just in case, and somehow I went to
+//      the start room, but without any door there, just empty frame. I trapped there."): the end from the old cell on
+//      by real movement and USE, every door-like thing tried at each stage, back and forth through each opening before
+//      and after Arrive, GoneOut and ShutSouth, RED in each state it can be in (hung in 111, in his hands, hung there
+//      again, leaning in the true cell, hung in 101, taken down again). Every tic from RED's first time off the old
+//      frame the rule is asserted (neverWithoutWayOn): wherever he stands there is a way on (the old cell: RED in his
+//      hands or hung, or the time door open; the capsule: its door open, or the scene still to open it; the night
+//      room: the mouth; the true cell: RED in it, in his hands or hung; MAP01's hall: only with RED hung), and he is
+//      never anywhere else; and no line of the end's opens onto anything but what tools/ajarend.py says
+//      (portalsAsBuilt). MAP30's join: MAP=MAP30 MODE=19 (map30test.zs hands over at once, LoopTest.TakeOver(19)).
 // In every mode the closing sequence runs a tenth as long (AjarLoop.finaleShort) but in 17 and 18; modes 1 and 2
 // check theme 45 at THE END, MAP01's piece from the capsule and the level left after the sequence.
 // Ids: AjarLoop's constants (loop.zs).
@@ -99,11 +110,13 @@ class LoopTest : EventHandler
 	bool Testing() { return onMap30 || (CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "LOOP"); }
 	// MAP30 (map30test.zs): the walk from the landing before the breach on, as mode 1
 	bool onMap30;
-	void TakeOver()
+	void TakeOver(int m = 1)
 	{
 		onMap30 = true;
+		takeMode = m;
 		walkSt = 3;
 	}
+	int takeMode;
 	int SlamsWanted() { return onMap30 ? 3 : 2; }
 	void Check(string what, bool ok, string info = "")
 	{
@@ -322,7 +335,7 @@ class LoopTest : EventHandler
 			red = h.DoorOf(1);
 			let f = h.FindFrame(113);
 			green = f ? f.door : null;
-			mode = onMap30 ? 1 : CVar.GetCVar("ajar_autotest").GetInt();
+			mode = onMap30 ? takeMode : CVar.GetCVar("ajar_autotest").GetInt();
 			L.finaleShort = mode != 17 && mode != 18;   // the closing sequence a tenth as long (modes 17 and 18: at full time)
 			if (onMap30) mo.player.cheats &= ~CF_NOTARGET;     // (map30test.zs's walk had it on)
 			Map01Awake(true);
@@ -346,6 +359,7 @@ class LoopTest : EventHandler
 		else if (mode == 14) RuinViews(mo, t);
 		else if (mode == 15) SlowDoors(mo);
 		else if (mode >= 16 && mode <= 18) Finale(mo, t);
+		else if (mode == 19) TrapSearch(mo);
 		if (mode == 13) TrackFlood();
 		Drive(mo);
 	}
@@ -710,7 +724,7 @@ class LoopTest : EventHandler
 				Check("throughTheMouthIntoTheCell", Facing(mo, 90, 0.5) && Near(mo.pos.x - tc.x, 128, 1) && mo.pos.y - tc.y > -1500 && mo.pos.y - tc.y < -1480, Where(mo));
 				Go();
 			}
-			else if (stT > 400) { Check("throughTheMouthIntoTheCell", false, Where(mo)); Go(); }
+			else if (stT > 200 + int(L.nlen / 5)) { Check("throughTheMouthIntoTheCell", false, Where(mo)); Go(); }     // (a walk: about 8 a tic)
 			break;
 		case 104:   // two steps on, and he stops
 			if (fwd && mo.pos.y - tc.y >= -1424) { Keys(); mo.vel = (0, 0, 0); }
@@ -1090,12 +1104,13 @@ class LoopTest : EventHandler
 		View(mo, t, 2170, (L.cx, L.gi - 17), 90, "from the glass's middle, the scene held");
 		if (t == 2195) { L.hold = false; PoseV(mo, (L.cx, L.gi - 17), 90); }
 		View(mo, t, 2250, (L.nx + 60, L.ny + 128), 0, "the night room from its west end, east at the mouth");
-		if (t == 2279) { red.Used(mo); F(101).Activate(mo); }
-		View(mo, t, 2280, L.T(128, -1340), 90, "the last view through RED");
-		if (t == 2310) { PoseV(mo, L.hallFO + (96, 320), 0); Keys(WALKKEY); }
+		View(mo, t, 2280, (L.nx + L.nlen / 2, L.ny + 128), 0, "the night room from its middle, east at the mouth");
+		if (t == 2309) { red.Used(mo); F(101).Activate(mo); }
+		View(mo, t, 2310, L.T(128, -1340), 90, "the last view through RED");
+		if (t == 2340) { PoseV(mo, L.hallFO + (96, 320), 0); Keys(WALKKEY); }
 		if (L.phase == AjarLoop.ENDED && fwd) { Keys(); Info(String.Format("THE END at tic %d: %s", t, Where(mo))); }
-		if (t == 2350) Info(String.Format("shot at tic 2350: 192 into the hall, THE END, phase %d, %s", L.phase, Where(mo)));
-		if (t == 2360) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
+		if (t == 2380) Info(String.Format("shot at tic 2380: 192 into the hall, THE END, phase %d, %s", L.phase, Where(mo)));
+		if (t == 2390) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
 	}
 
 	// === MODE=6: the same view as MAP01's ============================================================================
@@ -1955,6 +1970,238 @@ class LoopTest : EventHandler
 		}
 	}
 
+	// === MODE 19: the trap search ======================================================================================
+	// Each stage: a short walk or a USE, then what came of it (Info), the rule watched every tic (TrapRule). The walks are
+	// real movement (the player's own commands); a pose only where he could have walked (along the night room).
+	bool trArmed;
+	int trBad, trPortBad, trTics;
+	string trLog, trPortLog, trSeen;
+	void TrapRule(PlayerPawn mo)
+	{
+		if (!trArmed && h.carried == red) trArmed = true;
+		if (!trArmed) return;
+		trTics++;
+		string r = Region(mo);
+		bool redInTrue = red.frame == F(AjarLoop.TRUE_FRAME) || h.carried == red || (!red.frame && !red.carried && L.InTrueCell(red.pos.xy));
+		bool ok;
+		if (r == "oldcell") ok = h.carried == red || red.frame == F(AjarLoop.OLD_FRAME) || LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.CAPSULE_DOOR);
+		else if (r == "capsule") ok = LinkedTo(AjarLoop.CAPSULE_DOOR, AjarLoop.OLD_FRAME) || LinkedTo(AjarLoop.CAPSULE_DOOR, AjarLoop.NIGHT_WEST) || (L.phase == AjarLoop.CAPSULE && !L.capsuleOpen && L.step < 10);
+		else if (r == "night") ok = LinkedTo(AjarLoop.NIGHT_MOUTH, AjarLoop.CELL_SOUTH) && (L.phase == AjarLoop.NIGHT || L.phase == AjarLoop.HUNG || (L.phase == AjarLoop.CAPSULE && L.capsuleOpen));
+		else if (r == "truecell") ok = redInTrue;
+		else if (r == "hallF") ok = L.phase == AjarLoop.HUNG || L.phase == AjarLoop.ENDED;
+		else ok = InRecess(mo);
+		if (trSeen.IndexOf(r .. " ") < 0) trSeen.AppendFormat("%s ", r);
+		if (!ok)
+		{
+			trBad++;
+			if (trBad <= 4) trLog.AppendFormat(" [tic %d, step %d: %s; phase %d, %s; RED %s]", tic, st, Where(mo), L.phase, LineS(AjarLoop.CAPSULE_DOOR), DoorS(red));
+		}
+		// what the end's lines open onto (tools/ajarend.py): never anything else
+		static const int IDS[] = { 111, 2682, 2683, 2684, 101, 201, 112, 261, 2692, 2694, 2696, 2698 };
+		for (int i = 0; i < IDS.Size(); i++)
+		{
+			Line l = Ln(IDS[i]);
+			if (!l) continue;
+			Line d = l.getPortalDestination();
+			int to = d && !(l.flags & Line.ML_BLOCKING) ? d.GetID(0) : 0;
+			bool good;
+			switch (IDS[i])
+			{
+			case 111: good = to == 0 || to == AjarLoop.OLD_FAR || to == AjarLoop.CAPSULE_DOOR; break;
+			case 2682: good = to == 0 || to == AjarLoop.OLD_FRAME || to == AjarLoop.NIGHT_WEST; break;
+			case 2683: good = to == 0 || to == AjarLoop.CAPSULE_DOOR; break;
+			case 2684: good = to == AjarLoop.CELL_SOUTH; break;
+			case 101: good = to == 0 || to == AjarLoop.RED_FAR; break;
+			case 201: good = to == 0 || to == AjarLoop.TRUE_FRAME || to == AjarLoop.WATCH_FRAME; break;
+			case 112: good = to == 0 || to == AjarLoop.RED_FAR; break;
+			case 261: good = to == 0 || to == AjarLoop.OLD_FRAME; break;
+			default: good = to == 0; break;
+			}
+			if (!good)
+			{
+				trPortBad++;
+				if (trPortBad <= 4) trPortLog.AppendFormat(" [tic %d, step %d: %s]", tic, st, LineS(IDS[i]));
+			}
+		}
+	}
+	// in one of the end's recesses (16 deep, then the stub), crossing: between two of the places
+	bool InRecess(Actor mo)
+	{
+		static const int IDS[] = { 111, 2682, 2683, 2684, 2685, 101, 201 };
+		for (int i = 0; i < IDS.Size(); i++)
+		{
+			Line l = Ln(IDS[i]);
+			if (l && AjarSense.DistTo(l, mo.pos.xy) < 72) return true;
+		}
+		return false;
+	}
+	bool trTurned, trLooksDone;
+	string trWas;
+	// every line portal open at the start, and onto what (the far sides of the doors hung, nothing else)
+	void OpenPortals()
+	{
+		string s = "";
+		int n = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			Line d = l.getPortalDestination();
+			if (!d || (l.flags & Line.ML_BLOCKING)) continue;
+			n++;
+			if (n <= 40) s.AppendFormat(" %d>%d", l.GetID(0), d.GetID(0));
+		}
+		Info(String.Format("trap search: %d line portals open at the start:%s", n, s));
+	}
+	// what came of a stage
+	void TrInfo(PlayerPawn mo, string what)
+	{
+		Info(String.Format("trap search %d %s: %s; hand %s; phase %d, capsule open %d, south shut %d; RED %s; 111 %s; 2682 %s; 2683 %s; said \"%s\"",
+			st, what, Where(mo), Hand(), L.phase, L.capsuleOpen, L.southShut, DoorS(red), LineS(AjarLoop.OLD_FRAME), LineS(AjarLoop.CAPSULE_DOOR), LineS(AjarLoop.NIGHT_WEST), lastSaid));
+		lastSaid = "";
+	}
+	Vector2 trTo;
+	void TrapSearch(PlayerPawn mo)
+	{
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		TrapRule(mo);
+		Vector2 tc = L.trueO;
+		switch (st)
+		{
+		case 0:     // in the old cell, RED hung in 111: USE at it with empty hands (takes it), again (hangs it again), again
+			if (stT == 1 && !trLooksDone) { OpenPortals(); Jump(50); break; }
+			if (stT == 1)
+			{
+				Check("trapStartRedHungIn111", red.frame == F(AjarLoop.OLD_FRAME) && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.OLD_FAR) && L.phase == AjarLoop.BEFORE, DoorS(red) .. "; " .. LineS(AjarLoop.OLD_FRAME));
+				PoseAt(mo, AjarLoop.OLD_FRAME, 40);
+				PressUse(mo);
+			}
+			if (stT == 3) { TrInfo(mo, "RED taken off 111"); Check("trapRedTaken", h.carried == red && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.CAPSULE_DOOR), DoorS(red) .. "; " .. LineS(AjarLoop.OLD_FRAME)); PressUse(mo); }
+			if (stT == 6) { TrInfo(mo, "RED hung in 111 again"); Check("trapRedHungAgain", red.frame == F(AjarLoop.OLD_FRAME) && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.OLD_FAR) && !LinkedTo(AjarLoop.CAPSULE_DOOR, AjarLoop.OLD_FRAME), DoorS(red) .. "; " .. LineS(AjarLoop.OLD_FRAME)); PressUse(mo); }
+			if (stT == 9) { TrInfo(mo, "RED taken again"); Go(); }
+			break;
+		case 1:     // north into the time door, a step into the capsule (not clear of its door), and back: in the old cell, RED in hand
+			if (stT == 1) { PoseAt(mo, AjarLoop.OLD_FRAME, 40); mo.angle = 90; Keys(WALKKEY); }
+			if (stT < 30 && Region(mo) == "capsule" && fwd) { Keys(); mo.vel = (0, 0, 0); }
+			if (stT == 30) { TrInfo(mo, "a step into the capsule"); Check("trapStepIntoCapsuleNotArrived", Region(mo) == "capsule" && L.phase == AjarLoop.BEFORE, Where(mo)); mo.angle = 270; Keys(WALKKEY); }
+			if (stT > 30 && Region(mo) == "oldcell" && mo.pos.y - L.oldO.y < -1300) Keys();
+			if (stT == 90) { TrInfo(mo, "back in the old cell"); Check("trapBackInOldCellRedInHand", Region(mo) == "oldcell" && h.carried == red && LinkedTo(AjarLoop.OLD_FRAME, AjarLoop.CAPSULE_DOOR), Where(mo)); Go(); }
+			break;
+		case 2:     // into the capsule, clear: Arrive
+			if (stT == 1) { PoseAt(mo, AjarLoop.OLD_FRAME, 40); mo.angle = 90; Keys(WALKKEY); }
+			if (L.phase == AjarLoop.CAPSULE && fwd) { Keys(); }
+			if (stT == 60) { TrInfo(mo, "into the capsule"); Check("trapArrived", L.phase == AjarLoop.CAPSULE && Region(mo) == "capsule" && Walled(AjarLoop.CAPSULE_DOOR, AjarLoop.TIME_TEX) && Walled(AjarLoop.OLD_FRAME, "AJFRAME"), Where(mo)); Go(); }
+			break;
+		case 3:     // back south at the time door, shut: he stays; USE at it
+			if (stT == 1) { mo.angle = 270; Keys(WALKKEY); }
+			if (stT == 40) { Keys(); PressUse(mo); }
+			if (stT == 42) { TrInfo(mo, "at the shut time door, from the capsule"); Check("trapTimeDoorShutBehind", Region(mo) == "capsule" && L.phase == AjarLoop.CAPSULE, Where(mo)); Go(); }
+			break;
+		case 4:     // behind the pane to the scene's end
+			if (stT == 1) Pose(mo, L.cx, L.gi - 20, 90);
+			if (L.capsuleOpen) { TrInfo(mo, "the capsule's door open"); Go(); }
+			else if (stT > 700) { Check("trapCapsuleOpens", false, String.Format("step %d", L.step)); Go(); }
+			break;
+		case 5:     // out of the capsule into the night room's west end, not 48 in; back into the capsule; out again
+			if (stT == 1) { Pose(mo, L.cx, L.gi - 200, 270); Keys(WALKKEY); }
+			if (Region(mo) == "night" && fwd && stT < 100) { Keys(); mo.vel = (0, 0, 0); }
+			if (stT == 60) { TrInfo(mo, "a step into the night room"); Check("trapNightBeforeGoneOut", Region(mo) == "night" && mo.pos.x < L.nx + 48 && L.phase == AjarLoop.CAPSULE, Where(mo)); mo.angle = 180; Keys(WALKKEY); }
+			if (stT > 60 && stT < 140 && Region(mo) == "capsule" && mo.pos.y > L.gi - 180) Keys();
+			if (stT == 140) { TrInfo(mo, "back in the capsule"); Check("trapBackIntoCapsule", Region(mo) == "capsule" && L.phase == AjarLoop.CAPSULE && L.capsuleOpen, Where(mo)); PressUse(mo); }
+			if (stT == 142) { Pose(mo, L.cx, L.gi - 200, 270); Keys(WALKKEY); }
+			if (stT > 142 && Region(mo) == "night" && fwd) { Keys(); mo.vel = (0, 0, 0); }
+			if (stT == 200) { mo.angle = 180; PressUse(mo); }
+			if (stT == 202) { TrInfo(mo, "USE west at the night room's west end, still open"); Go(); }
+			break;
+		case 6:     // east past 48: GoneOut; then back west at the west end: shut; USE at it
+			if (stT == 1) { mo.angle = 0; Keys(WALKKEY); }
+			if (L.phase == AjarLoop.NIGHT && mo.pos.x > L.nx + 80 && fwd) { Keys(); }
+			if (stT == 60) { TrInfo(mo, "gone out"); Check("trapGoneOutRedInTrueCell", L.phase == AjarLoop.NIGHT && Leans(red, L.T(AjarLoop.RED_X, AjarLoop.RED_Y)) && Walled(AjarLoop.NIGHT_WEST, AjarLoop.TIME_TEX), DoorS(red)); mo.angle = 180; Keys(WALKKEY); }
+			if (stT == 140) { Keys(); PressUse(mo); }
+			if (stT == 142) { TrInfo(mo, "at the shut west end, USE"); Check("trapWestEndShut", Region(mo) == "night", Where(mo)); Go(); }
+			break;
+		case 7:     // along the room (posed 300 short of the mouth), east into the mouth: the true cell; at once back south
+			if (stT == 1) { Pose(mo, L.nx + L.nlen - 300, L.ny + 128, 0); Keys(WALKKEY); }
+			if (stT > 1 && !trTurned && Region(mo) == "truecell") { trTurned = true; mo.vel = (0, 0, 0); TrInfo(mo, "through the mouth"); mo.angle = 270; Keys(WALKKEY); trTo = mo.pos.xy; }
+			if (stT == 140) { Keys(); TrInfo(mo, "back south at once"); mo.angle = 90; Keys(WALKKEY); }
+			if (stT > 140 && Region(mo) == "truecell" && mo.pos.y - tc.y > -1440) Keys();
+			if (stT == 220)
+			{
+				// the stub behind the cell's south wall is open to him only until he is clear of it (ShutSouth): back
+				// into it is no trap, he walks out again into the cell, and then it is a wall
+				TrInfo(mo, "north again");
+				Check("trapNoWayBackThroughTheMouth", Region(mo) == "truecell" && L.southShut && !LinkedTo(AjarLoop.CELL_SOUTH, AjarLoop.NIGHT_MOUTH), Where(mo));
+				Go();
+			}
+			break;
+		case 50: case 51: case 52: case 53:     // the far sides no door opens: walked into, from in front of each
+			{
+				static const int LK[] = { 2692, 2694, 2696, 2698 };
+				int id = LK[st - 50];
+				if (stT == 1)
+				{
+					if (!Ln(id)) { Info(String.Format("trap search: no line %d", id)); Go(); break; }
+					PoseAt(mo, id, 40);
+					trWas = Region(mo);
+					Keys(WALKKEY);
+				}
+				if (stT == 40)
+				{
+					Keys();
+					string r = Region(mo);
+					TrInfo(mo, String.Format("walked into %d from the %s", id, trWas));
+					Check(String.Format("trapLook%dShut", id), r == trWas && (Ln(id).flags & Line.ML_BLOCKING) && !Ln(id).getPortalDestination(),
+						String.Format("from the %s to %s; %s", trWas, Where(mo), LineS(id)));
+					Go();
+				}
+			}
+			break;
+		case 54:
+			trLooksDone = true;
+			Jump(0);
+			break;
+		case 8:     // USE at the cell's south wall, at the empty frame 101 with empty hands
+			if (stT == 1) { PoseV(mo, L.T(128, -1460), 270); PressUse(mo); }
+			if (stT == 3) { TrInfo(mo, "USE at the south wall"); PoseAt(mo, AjarLoop.TRUE_FRAME, 40); PressUse(mo); }
+			if (stT == 5) { TrInfo(mo, "USE at 101, empty-handed"); Check("trapRedLeansInTrueCell", Leans(red, L.T(AjarLoop.RED_X, AjarLoop.RED_Y)) && !F(AjarLoop.TRUE_FRAME).door, DoorS(red)); Go(); }
+			break;
+		case 9:     // RED taken, hung in 101, taken down again (in hand in the true cell), hung again
+			if (stT == 1)
+			{
+				Vector2 p = L.T(AjarLoop.RED_X + 24, AjarLoop.RED_Y - 40);
+				Vector2 d = L.T(AjarLoop.RED_X, AjarLoop.RED_Y) - p;
+				Pose(mo, p.x, p.y, VectorAngle(d.x, d.y));
+				PressUse(mo);
+			}
+			if (stT == 3) { TrInfo(mo, "RED taken in the true cell"); PoseAt(mo, AjarLoop.TRUE_FRAME, 40); PressUse(mo); }
+			if (stT == 5) { TrInfo(mo, "RED hung in 101"); Check("trapHungIn101", L.phase == AjarLoop.HUNG && LinkedTo(AjarLoop.TRUE_FRAME, AjarLoop.RED_FAR), DoorS(red)); PressUse(mo); }
+			if (stT == 7) { TrInfo(mo, "RED taken down again"); Check("trapTakenDownAgain", L.phase == AjarLoop.NIGHT && h.carried == red, DoorS(red)); PressUse(mo); }
+			if (stT == 9) { TrInfo(mo, "RED hung again"); Check("trapHungAgain", L.phase == AjarLoop.HUNG && red.frame == F(AjarLoop.TRUE_FRAME), DoorS(red)); Go(); }
+			break;
+		case 10:    // a step through RED into MAP01's hall (short of 192), and back into the cell
+			if (stT == 1) { PoseV(mo, L.T(128, -1340), 90); Keys(WALKKEY); }
+			if (Region(mo) == "hallF" && fwd && stT < 50) { Keys(); mo.vel = (0, 0, 0); }
+			if (stT == 50) { TrInfo(mo, "a step into MAP01's hall"); Check("trapIntoHallNotEnded", Region(mo) == "hallF" && L.phase == AjarLoop.HUNG, Where(mo)); mo.angle += 180; Keys(WALKKEY); }
+			if (stT > 50 && Region(mo) == "truecell" && mo.pos.y - tc.y < -1300) Keys();
+			if (stT == 140) { TrInfo(mo, "back in the true cell"); Check("trapBackInTrueCell", Region(mo) == "truecell" && L.phase == AjarLoop.HUNG, Where(mo)); Go(); }
+			break;
+		case 11:    // and through: THE END
+			if (stT == 1) { PoseV(mo, L.T(128, -1340), 90); Keys(WALKKEY); }
+			if (L.phase == AjarLoop.ENDED)
+			{
+				Keys();
+				TrInfo(mo, "THE END");
+				Check("trapTheEnd", Region(mo) == "hallF", Where(mo));
+				Check("neverWithoutWayOn", trBad == 0, String.Format("%d tics of %d without a way on;%s; places seen: %s", trBad, trTics, trLog, trSeen));
+				Check("portalsAsBuilt", trPortBad == 0, String.Format("%d;%s", trPortBad, trPortLog));
+				Done("traps");
+				mo.GiveInventory("LoopTestDone", 1);
+				Go();
+			}
+			else if (stT > 200) { Check("trapTheEnd", false, Where(mo)); Check("neverWithoutWayOn", trBad == 0, trLog); Done("traps"); mo.GiveInventory("LoopTestDone", 1); Go(); }
+			break;
+		}
+	}
+
 	// === MODES 16, 17, 18: the closing sequence (finale.zs) ============================================================
 	// 16 short: the order (music, THE END, the pictures in order, the cards in order, the last card, the title over the
 	//    last picture), its length, and where the game goes after it; 17 at full time: skipping (a press in the first
@@ -2016,7 +2263,8 @@ class LoopTest : EventHandler
 			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 10) { f.Press(); Check("skipAsksAgainAfterItsTime", f.skipAsk == f.t && !f.over, String.Format("asked at %d (its tic %d)", f.skipAsk, ft)); }
 			if (ft == p2 + 10 + f.Tm(AjarFinale.SKIP_TICS) + 40) { f.Press(); finPress = tic; Check("skippedByASecondPress", f.over && f.skipped, String.Format("over %d, skipped %d", f.over, f.skipped)); }
 		}
-		if (mode == 18 && (ft % 105) == 0) Info(String.Format("the sequence at its tic %d: picture %d, card %d", ft, f.PicIndex(ft), f.CardIndex(ft)));
+		if (mode == 18 && ((ft % 105) == 0 || (f.CastIndex(ft) >= 0 && f.CastIndex(ft - 1) != f.CastIndex(ft))))
+			Info(String.Format("the sequence at its tic %d (the level's %d): picture %d, card %d, cast %d", ft, level.maptime, f.PicIndex(ft), f.CardIndex(ft), f.CastIndex(ft)));
 	}
 	void FinaleLeft(WorldEvent e)
 	{
@@ -2052,6 +2300,25 @@ class LoopTest : EventHandler
 			Check("finaleAsLongAsTheMusic", !f.skipped && len >= f.Length() - 3 && len <= f.Length() + 2 && f.Length() == f.Tm(AjarFinale.MUSIC_TICS),
 				String.Format("%d tics (the music %d)", len, f.Tm(AjarFinale.MUSIC_TICS)));
 			Check("finaleThenNext", NextOk(e.NextMap), e.NextMap);
+			// the cast call (Vadim, 2026-12-13): in order, one at a time, after card 6 and before THE END's card
+			static const string WHO[] = { "THE DOOR THIEF", "THE LODGER", "YOUR EARLIER SELF", "OUR HERO" };
+			string cast = "";
+			bool castOk = f.CastCount() == 4;
+			for (int k = 0; k < f.CastCount(); k++)
+			{
+				cast.AppendFormat(" %s %d", f.CastName(k), f.castShownAt[k]);
+				if (k < 4 && f.CastName(k) != WHO[k]) castOk = false;
+				if (f.castShownAt[k] != f.CastFrom(k) || (k && f.castShownAt[k] <= f.castShownAt[k - 1])) castOk = false;
+				int mid = f.CastFrom(k) + int(f.CastSlot() / 2);
+				if (f.CastIndex(mid) != k || f.CardIndex(mid) >= 0) castOk = false;      // alone: no card, no other member
+			}
+			int c6 = f.CardCount() - 2, cEnd = f.CardCount() - 1;
+			int c6End = f.PicAt(f.CardFrom(c6) + f.CardLen(c6));
+			bool placed = castOk && f.CardHead(c6) == "Idea and development" && f.CastAt() >= c6End && f.CastAt() + f.Tm(AjarFinale.CAST) <= f.cardShownAt[cEnd]
+				&& f.CastIndex(f.CastAt() - 1) < 0 && f.CastIndex(f.cardShownAt[cEnd]) < 0;
+			Check("finaleCastCallInOrder", placed, String.Format("shown at%s; card 6 ends %d, the cast %d..%d, THE END's card at %d", cast, c6End, f.CastAt(), f.CastAt() + f.Tm(AjarFinale.CAST), f.cardShownAt[cEnd]));
+			Check("finaleTitleCellKeeps13s", AjarFinale.TitleCellTics() >= 455 && AjarFinale.TitleCellTics() <= 470 && f.PicMap(n - 1) == "",
+				String.Format("%d tics at full time", AjarFinale.TitleCellTics()));
 		}
 		Done("finale");
 	}

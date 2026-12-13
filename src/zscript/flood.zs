@@ -8,7 +8,7 @@
 //  would overlap anything: while no spot is free it waits, tic by tic), with Doom's own spawn fire (SpawnFire and the
 //  boss spawner's sound, as Doom II's A_SpawnFly makes them). Kinds: only what fits a door (radius to 31, height to
 //  96); `mix` 0 imps only, 1 light (zombiemen, shotgun guys, imps, demons), 2 full (all ten, weighted toward the small
-//  ones). The kinds are picked by the named random source AjarFlood, seeded with `seed` when the flood starts. Each
+//  ones), 4 demons only (the jam at GREEN: floodtest.zs mode 10). The kinds are picked by the named random source AjarFlood, seeded with `seed` when the flood starts. Each
 //  spawned monster has the player as its target and is woken (its see state). Dead ones are removed `corpse` seconds
 //  after they died. `sink` (seconds, 0 off; a measuring device of the tests only): a monster that has been in the cell
 //  that long is taken away, as if killed there, so that the door's flow is not stopped by a full cell.
@@ -26,6 +26,20 @@
 //  frame." and it stays. RED comes down as any door; whatever stands in its opening then is set clear of it on the
 //  hall's side (ClearOpening: the loop lab's, loop.zs, copied with its lines as arguments).
 // Nothing new is said on screen.
+//
+// The crowd at GREEN (Vadim, 2026-12-13: "two pinkies just blocked the door, and nobody can go out there"; floodtest.zs
+// mode 10): the flood's monsters do not block one another while they are in the vault or in the hall within CROWD_R
+// of GREEN's frame: there they are of one species, AjarFloodCrowd, and pass through their own species (bThruSpecies),
+// so that one standing in the hall in front of the frame no longer stops the next at the vault's mouth (the engine
+// will not take a monster through a portal line onto a place another body fills), nor two side by side in the
+// opening hold each other there. Out of that ring in the hall each is its own species again and solid to the rest,
+// but only once it overlaps none of them (until then it stays passable). They are solid to the player and his shots
+// throughout (he is of no such species and has no such flag). AjarSense.RoomBeyond (enemies.zs) does not count one it
+// would pass through as standing in its way.
+//  The watchdog (`help` 1, the default; 0 off): while one of the flood has been in the vault 2 s or more since it
+//  appeared and none has come into the hall for HELP_TICS, the one of them nearest GREEN's far side is set through it,
+//  just inside the hall in front of GREEN's frame, facing into the hall (the rest of its walk its own). Counted in
+//  `helped`.
 //
 // MAP30's end (the loop lab LOOP, second shape: PLAN.md, "MAP30's end as one piece (the LOOP lab, second shape), as
 // built"; tools/ajarend.py). The places are found, not given: GREEN is the GREEN door hung in a frame at the start (an
@@ -45,6 +59,9 @@ class AjarFlood : EventHandler
 	const GREEN_FRAME = 102;        // the hall's frame, its south wall
 	const GREEN_FAR = 203;          // far_id(GREEN): the vault's west wall
 	const LEVER = 2781;
+	const HELP_TICS = 60;           // the watchdog: none out for this long while some wait (under the 2 s the tests hold it to)
+	const WAIT_TICS = 70;           // one of the flood waits once it has been in the vault this long since it appeared
+	const CROWD_R = 192;            // the ring in the hall round GREEN's frame where the crowd passes through itself
 	const RED_COLOUR = 1;
 	const GREEN_COLOUR = 3;
 	enum Regions { NOWHERE, VAULT, HALL, CELL }
@@ -63,10 +80,11 @@ class AjarFlood : EventHandler
 	// the cell (in FLOOD all three MAP01's own)
 	int redFrame, redFar, greenFrame, greenFar;
 	Vector2 hallO, vaultO, cellO;
+	Vector2 greenMouth;             // the middle of GREEN's frame's line (the hall's side)
 	bool placed;
 	bool leaveRed;                  // RED off its frame is another handler's (AjarLoop: its own ClearOpening)
 	bool held;                      // the spawner stopped (AjarLoop.Arrive: he has left the old hall for good)
-	int period, cap, mix, lead, corpse, seed, sink, grow;
+	int period, cap, mix, lead, corpse, seed, sink, grow, help;
 	string defaults;                // a test's settings, under the CVar's
 	bool still;                     // (the pictures only, floodtest.zs mode 8) what appears is not woken and has no target
 	bool on;
@@ -76,7 +94,13 @@ class AjarFlood : EventHandler
 	// the flood's monsters, and for each: when it died, came into the hall, into the cell (0: not yet)
 	Array<Actor> mons;
 	Array<int> diedAt, hallAt, cellAt;
+	Array<bool> inCrowd;              // passing through the crowd now (its species AjarFloodCrowd, bThruSpecies)
+	Array<string> ownSpecies;     // (a name each: Array<name> will not take one)
+	Array<bool> ownThru;
+	Array<int> bornAt;
+	int lastOut, waitFrom;          // the watchdog: the last came into the hall; since when one has waited
 	int spawned, died, removed, sunk, waitTics, leads;
+	int helped;                     // monsters the watchdog set through GREEN (none before 2026-12-13's mend)
 	int redDownAt, cleared;         // RED last taken off the cell's frame, and what was set clear of its opening then
 	bool redDown;
 
@@ -117,6 +141,7 @@ class AjarFlood : EventHandler
 		hallO = (gf.v1.p + gf.v2.p) / 2 - (384, -16);
 		vaultO = (ga.v1.p + ga.v2.p) / 2 - (1984, 160);
 		cellO = (rf.v1.p + rf.v2.p) / 2 - (128, -1228);
+		greenMouth = (gf.v1.p + gf.v2.p) / 2;
 		if (!green.IsOld()) green.rusted = true;        // USE: "Rusted to its frame." (ajar.zs UseFrame), and it stays (FLOOD; an old door is so anyway)
 		placed = true;
 		if (CVar.GetCVar("ajar_autotest").GetInt())
@@ -144,7 +169,7 @@ class AjarFlood : EventHandler
 		let cv = CVar.FindCVar("ajar_flood");
 		return Setting(cv ? cv.GetString() : "", key, Setting(defaults, key, builtin));
 	}
-	string Settings() { return String.Format("period=%d,cap=%d,mix=%d,lead=%d,corpse=%d,seed=%d,sink=%d,grow=%d", period, cap, mix, lead, corpse, seed, sink, grow); }
+	string Settings() { return String.Format("period=%d,cap=%d,mix=%d,lead=%d,corpse=%d,seed=%d,sink=%d,grow=%d,help=%d", period, cap, mix, lead, corpse, seed, sink, grow, help); }
 
 	// --- the level ---------------------------------------------------------------------------------------------------
 	override void WorldLoaded(WorldEvent e)
@@ -165,12 +190,13 @@ class AjarFlood : EventHandler
 		Places();
 		period = max(1, Set("period", 35));
 		cap = max(0, Set("cap", 30));
-		mix = clamp(Set("mix", 1), 0, 3);
+		mix = clamp(Set("mix", 1), 0, 4);
 		grow = max(0, Set("grow", 30));
 		lead = Set("lead", 1);
 		corpse = max(0, Set("corpse", 10));
 		seed = Set("seed", 1);
 		sink = max(0, Set("sink", 0));
+		help = Set("help", 1);
 		SetRandomSeed[AjarFlood](seed);
 		on = true;
 		startedAt = level.maptime;
@@ -214,7 +240,8 @@ class AjarFlood : EventHandler
 				continue;
 			}
 			int r = Region(a.pos.xy);
-			if (r == HALL && !hallAt[i]) hallAt[i] = level.maptime;
+			Crowd(i, a, r);
+			if (r == HALL && !hallAt[i]) { hallAt[i] = level.maptime; lastOut = level.maptime; }
 			if (r == CELL && !cellAt[i]) cellAt[i] = level.maptime;
 			if (sink && cellAt[i] && r == CELL && level.maptime - cellAt[i] >= sink * 35)
 			{
@@ -226,6 +253,58 @@ class AjarFlood : EventHandler
 			}
 			if (lead == 1 && (level.maptime + i) % 4 == 0) LeadOne(a, p);
 		}
+		if (help) Watchdog();
+	}
+
+	// --- the watchdog ------------------------------------------------------------------------------------------------
+	void Watchdog()
+	{
+		Line ga = h.FindLine(greenFar), gf = h.FindLine(greenFrame);
+		if (!ga || !gf || !Hung(greenFrame, greenFar)) { waitFrom = 0; return; }
+		Vector2 far = (ga.v1.p + ga.v2.p) / 2;
+		Actor best = null;
+		int bi = -1;
+		double bd = 1e9;
+		for (int i = 0; i < mons.Size(); i++)
+		{
+			Actor a = mons[i];
+			if (!a || a.health <= 0 || Region(a.pos.xy) != VAULT || level.maptime - bornAt[i] < WAIT_TICS) continue;
+			double d = (a.pos.xy - far).Length();
+			if (d < bd) { bd = d; best = a; bi = i; }
+		}
+		if (!best) { waitFrom = 0; return; }
+		if (!waitFrom) waitFrom = level.maptime;
+		if (level.maptime - max(lastOut, waitFrom) < HELP_TICS) return;
+		// just inside the hall, in front of GREEN's frame, facing into it; one of the crowd there (it may overlap them)
+		Vector2 n = (gf.delta.y, -gf.delta.x).Unit();
+		Vector2 mid = (gf.v1.p + gf.v2.p) / 2;
+		if ((hallO + (384, 320) - mid) dot n < 0) n = -n;       // (into the hall, whichever way the line was drawn)
+		Vector3 was = best.pos;
+		for (int k = 0; k < 4; k++)
+		{
+			Vector2 q = mid + n * (best.radius + 2 + 16 * k);
+			best.SetOrigin((q, level.PointInSector(q).floorplane.ZAtPoint(q)), false);
+			inCrowd[bi] = true;
+			best.Species = 'AjarFloodCrowd';
+			best.bThruSpecies = true;
+			if (best.TestMobjLocation()) break;
+			if (k == 3) { best.SetOrigin(was, false); return; }
+		}
+		best.angle = VectorAngle(n.x, n.y);
+		best.ClearInterpolation();
+		let s = AjarSense(best.FindInventory("AjarSense"));
+		if (s)
+		{
+			// as AjarSense.Crossed has it once the engine has taken one through: after its quarry, out of the opening
+			if (s.lure && best.target == s.lure) best.target = s.Quarry(players[consoleplayer].mo);
+			s.via = null;
+			s.Hold(false);
+			s.outOf = gf;
+			s.outUntil = level.time + 105;
+			s.tickPos = best.pos.xy;
+		}
+		helped++;
+		lastOut = level.maptime;
 	}
 
 	override void WorldThingDied(WorldEvent e)
@@ -241,6 +320,7 @@ class AjarFlood : EventHandler
 	{
 		int mx = MixNow();
 		if (mx == 0) return "DoomImp";
+		if (mx == 4) return "Demon";
 		int all = 0;
 		for (int k = 0; k < KINDS.Size(); k++) all += mx == 1 ? LIGHT[k] : FULL[k];
 		int n = random[AjarFlood](0, all - 1);
@@ -291,6 +371,10 @@ class AjarFlood : EventHandler
 				if (a.SeeState) a.SetState(a.SeeState);
 			}
 			mons.Push(a);
+			inCrowd.Push(false);
+			ownSpecies.Push(String.Format("%s", a.Species));
+			ownThru.Push(a.bThruSpecies);
+			bornAt.Push(level.maptime);
 			diedAt.Push(0);
 			hallAt.Push(0);
 			cellAt.Push(0);
@@ -298,6 +382,34 @@ class AjarFlood : EventHandler
 			return true;
 		}
 		return false;
+	}
+
+	// --- the crowd at GREEN -------------------------------------------------------------------------------------------
+	bool InRing(Actor a, int r)
+	{
+		return r == VAULT || (r == HALL && (a.pos.xy - greenMouth).Length() < CROWD_R);
+	}
+	// Another of the flood, alive, whose box overlaps a's
+	bool Overlaps(Actor a)
+	{
+		let it = BlockThingsIterator.Create(a, 64);
+		while (it.Next())
+		{
+			Actor b = it.thing;
+			if (b == a || b.health <= 0 || Index(b) < 0) continue;
+			double d = a.radius + b.radius;
+			if (abs(b.pos.x - a.pos.x) < d && abs(b.pos.y - a.pos.y) < d && b.pos.z < a.pos.z + a.height && b.pos.z + b.height > a.pos.z) return true;
+		}
+		return false;
+	}
+	void Crowd(int i, Actor a, int r)
+	{
+		bool want = InRing(a, r);
+		if (want == inCrowd[i]) return;
+		if (!want && Overlaps(a)) return;       // parted first
+		inCrowd[i] = want;
+		a.Species = want ? 'AjarFloodCrowd' : name(ownSpecies[i]);
+		a.bThruSpecies = want || ownThru[i];
 	}
 
 	// --- leading (lead 1) --------------------------------------------------------------------------------------------
