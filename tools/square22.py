@@ -906,13 +906,63 @@ def finish(m, cp, *, now, livery, tag, control, light):
     """Once every room of the place is made (the bus's door rooms among them): the bus a block, the sky raised, the
     houses round the square, the depot's range, NOW the lamps' pools, and the sky rule asserted. Returns (counts, the
     next free tag of the bus's heads)."""
+    sides = special_sides(m, cp)
     nxt = block_bus(m, cp, tag=tag, control=control, livery=livery)
     counts = raise_square_sky(m, cp)
     feet, fronts = houses(m, cp, now=now)
     depot(m, cp, fronts, now=now)
     lit = pools(m, cp, light) if now else 0
+    keep_fronts(m, sides)
     counts += sky_rule(m, cp, now=now) + (lit,)
     return counts, nxt
+
+
+def sector_at(m, p):
+    """The sector whose polygon holds the point p (not on an edge), or None."""
+    x, y = p
+    for i, poly in enumerate(m.polys):
+        x1, y1, x2, y2 = bbox(poly)
+        if not (x1 < x < x2 and y1 < y < y2):
+            continue
+        hit = False
+        for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+            if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+                hit = not hit
+        if hit:
+            return i
+    return None
+
+
+def special_sides(m, cp):
+    """Every line with a special in or at the square's box (cp's time), with a point just off its middle on its front
+    side and one on its back. udmf faces a line's front to whichever of its two sectors was declared first; the
+    splits of finish() (the sky's strips, NOW the pools) put pieces of the open ground at the end of the list, and a
+    use line between the square and a room (a frame's line in the bus's doors: Use works from the front only) would
+    turn round. keep_fronts() turns it back."""
+    x1, y1, x2, y2 = at(SQUARE_BOX, cp)
+    out = []
+    for key, props in m.lineprops.items():
+        if "special" not in props or "back" in props:
+            continue
+        (ax, ay), (bx, by) = sorted(key)
+        if not all(x1 - 64 <= x <= x2 + 64 and y1 - 64 <= y <= y2 + 64 for x, y in ((ax, ay), (bx, by))):
+            continue
+        n = ((by - ay) ** 2 + (bx - ax) ** 2) ** 0.5
+        mx, my, ux, uy = (ax + bx) / 2, (ay + by) / 2, -(by - ay) / n / 2, (bx - ax) / n / 2
+        s1, s2 = sector_at(m, (mx + ux, my + uy)), sector_at(m, (mx - ux, my - uy))
+        if s1 is None or s2 is None or s1 == s2:
+            continue
+        front, back = ((mx + ux, my + uy), (mx - ux, my - uy)) if s1 < s2 else ((mx - ux, my - uy), (mx + ux, my + uy))
+        out.append((key, front, back))
+    return out
+
+
+def keep_fronts(m, sides):
+    """Each line of special_sides() whose front would now face its back's side gets back=<that sector>."""
+    for key, front, back in sides:
+        f, b = sector_at(m, front), sector_at(m, back)
+        if f is not None and b is not None and f > b:
+            m.lineprops[key]["back"] = b
 
 
 # =================================================================================================================
