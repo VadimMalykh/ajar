@@ -90,7 +90,10 @@ The ground, in NOW's coordinates:
                   +80), BEFORE the same brighter, NOW MAP29's night with its lamps' pools and the picture house in the
                   cinema's look 3, AFTER NOW's walls at AFTER's light with no lamp lit, taken Doom's by stretch
                   (TOWN_PARTS: every name these places show, by part, for doom_name). Their things: none AFTER;
-                  no monsters or pick-ups at any time; MAP29's night and day scripts are not run (its clock still,
+                  of the module's pick-ups the first-aid post's medikits THEN and BEFORE (its shutter up) and the fire
+                  point's berserk THEN (its glass broken), as MAP29's day (TOWN_PICKUPS, SUPPLIES_OPEN; task
+                  map30-company); the company is MAP30's own (COMPANY AND FIGHTS, below); MAP29's night and day
+                  scripts are not run (its clock still,
                   its signal lit NOW and out THEN and BEFORE: Map30SignalOut, 20700, src/zscript/map30.zs).
   the rooms       X1 x 2480..2800, y -256..0, floor 48 (MAP29's night room's place); X2 x 2528..2848, y -1008..-752,
                   floor 96 (behind the exchange); X3 x 2592..2848, y -1776..-1456, floor 144 (behind the houses south of
@@ -147,7 +150,9 @@ the regions 21..26 (REGION_TID + n), Doom's DOOMS (950). The end's (tools/ajaren
 and RED's far side 201, its BLUE's and YELLOW's far sides 2696, 2698; the old hall's frames 113, 114, its far sides 261,
 263, 2692, 2694; the cells' frames 111, 112; 2682..2689 (the capsule's door, the night room's ends, the cell's south
 wall, the breach's line and sector, the slam spots' tid). MAP29's town: its ids 2960..2979 + 100 a time (the
-picture house's ports 2972..2974 and glare 2975 one-sided portals at each time). One editor number is new (20700,
+picture house's ports 2972..2974 and glare 2975 one-sided portals at each time). The companies NOW and THEN (task
+map30-company: COMPANY_NOW, COMPANY_THEN, the ambushers BLUE_TAKEN and YELLOW_TAKEN, the supplies; src/zscript/map30.zs
+Map30Company): thing ids 3310 YELLOW's NOW, 3311 PINK's NOW, 3312 PINK's THEN. One editor number is new (20700,
 Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), the town plan (AJ30M*) and the
 board's names (AJ30N), tools/gfx_asyouwere.py.
 """
@@ -908,7 +913,12 @@ def rooms():
 TOWN_IDS = range(2960, 2980)            # the town module's sector tags, line ids and thing ids (its head)
 TOWN_STEP = 100                         # ... a copy's: NOW's + TOWN_STEP x ajarthen.ID_STEP (THEN 3060.., BEFORE 3160..)
 TOWN_TIDS = {TOWN.SIGNAL_TID, TOWN.CLOCK_TID, 2991}     # thing ids no script of MAP30's names (2991: MAP29's LAMP_TID)
-TOWN_PICKUPS = {2012, 2013, 2023}       # the first-aid post's kits, the cold store's prize, the fire point's berserk
+# the town's own pick-ups, the times each is there (task map30-company: as MAP29's by day): the first-aid post's two
+# medikits THEN and BEFORE (its shutter up), the fire point's berserk THEN (its glass broken); the cold store's prize never
+TOWN_PICKUPS = {2012: (THEN, BEFORE), 2013: (), 2023: (THEN,)}
+SUPPLIES_OPEN = {TOWN.AID_TAG: (THEN, BEFORE), TOWN.FIRE_GLASS: (THEN,)}     # their shutter and glass open, by time
+AID_OPEN = TOWN.HALL_FLOOR + 120 - 4    # the shutter up: as Door_Open leaves it, 4 under its neighbours' ceiling
+FIRE_BROKEN = "AJ29FH"                  # the fire point's glass broken (map29town.zs Map29Town.Supplies)
 SIGNAL_OUT_T = 20700                    # map30.zs Map30SignalOut: the viaduct's signal by day, out (Map29Signal's B)
 POOLS = ((112, 25), (80, 50), (48, 80))  # MAP10's pools of light (map_return_square.POOLS)
 SETTS = "AJ4F1"                         # the lane's setts (MAP04's yard, look 1: map_hinges4.YARD)
@@ -1009,6 +1019,8 @@ class TownMap:
         for key in ("wall", "side", "ftex", "ctex"):
             if k.get(key):
                 k[key] = town_tex(self.when, k[key])
+        if k.get("id") == TOWN.AID_TAG and self.when in SUPPLIES_OPEN[TOWN.AID_TAG]:
+            k["ceil"] = AID_OPEN                # by day the first-aid post's shutter up (as Map29Town.Supplies opens it)
         if k.get("id"):
             k["id"] = self.rid(k["id"])
         if "light" in k:
@@ -1019,6 +1031,8 @@ class TownMap:
         for key in ("mid", "upper", "lower"):
             if k.get(key):
                 k[key] = town_tex(self.when, k[key])
+        if k.get("id") == TOWN.FIRE_GLASS and self.when in SUPPLIES_OPEN[TOWN.FIRE_GLASS]:
+            k.update(mid=FIRE_BROKEN, blocking=False)       # by day the fire point's glass broken (Map29Town.Supplies)
         if k.get("id"):
             k["id"] = self.rid(k["id"])
         if k.get("args"):
@@ -1032,7 +1046,7 @@ class TownMap:
 
     def thing(self, x, y, type, **k):
         w = self.when
-        if w == AFTER or type in TOWN_PICKUPS or type == ajarmap.AMBUSH_T:
+        if w == AFTER or (type in TOWN_PICKUPS and w not in TOWN_PICKUPS[type]) or type == ajarmap.AMBUSH_T:
             return
         if k.get("id") in TOWN_TIDS:
             del k["id"]
@@ -1280,6 +1294,144 @@ E.watched(m, *WATCH)
 E.night(m, *NIGHT_AT)
 for _p in SLAMS:
     E.slam(m, *t.after.P(_p))
+
+# =================================================================================================================
+# COMPANY AND FIGHTS (task map30-company, 2026-12-13; PLAN.md, "MAP30: company and fights, as designed: Doom thins as
+# he goes back"). NOW and THEN Doom's, by line: each monster and each ambusher carries its company's thing id, the line
+# it came by (COMPANY_TIDS: YELLOW's NOW, PINK's NOW, PINK's THEN). While that line's old door does not hang in its
+# frame at that time (b 106 NOW, c 107 NOW, c 127 THEN) the company is away (src/zscript/map30.zs Map30Company: its
+# living in the leak's limbo, its corpses and drops hidden, its ambushers not coming). BEFORE nobody; AFTER as built
+# (the leak's tenants above). Made after the end's things, so that the true MAP01's company keeps its thinning by kind.
+# Every place in NOW's coordinates; (kind, x, y, angle, deaf): deaf, the monster wakes only by sight (UDMF ambush:
+# Doom's deaf monsters), and the doors' sight (enemies.zs AjarSense) wakes it as any. Monsters carry no skill= (Doom's
+# own thinning by kind, udmf._skills); ambushers ajarmap.ambush's.
+# Supplies: plain Doom pick-ups, the town's (no tid), the same on every skill. THEN and BEFORE the town's own come back by
+# time in the stand-in (TownMap: the market's first-aid post open, its two medikits, THEN and BEFORE; the foyer's fire
+# point broken open with its berserk pack THEN only).
+# =================================================================================================================
+COMPANY_TIDS = {"YELLOW NOW": 3310, "PINK NOW": 3311, "PINK THEN": 3312}
+COMPANY_FRAMES = {"YELLOW NOW": FRAME_B, "PINK NOW": FRAME_C, "PINK THEN": FRAME_C + STEP[THEN]}     # its line's frame
+DEAF, AWAKE = True, False
+# NOW, the night: (place, line, necessary way, [(kind, x, y, angle, deaf)])
+COMPANY_NOW = [
+    ("greeting", "YELLOW NOW", True,             # X1: they see him through BLUE from the square, out by BLUE
+     [(3001, 2580, -60, 180, DEAF), (3001, 2580, -200, 180, DEAF), (3001, 2640, -128, 180, DEAF)]),
+    ("exchange", "YELLOW NOW", True,             # R1 under X2's way out and round the porch: not deaf
+     [(3004, 2370, -990, 90, AWAKE), (3004, 2370, -1040, 90, AWAKE), (9, 2290, -990, 90, AWAKE), (9, 2290, -880, 90, AWAKE),
+      (3001, 2380, -850, 90, AWAKE), (3001, 2360, -790, 90, AWAKE)]),
+    ("archway", "PINK NOW", True,                # R2 under X3's way out, by the archway and the arcade's mouth
+     [(66, 2360, -1620, 90, DEAF), (3001, 2300, -1660, 90, DEAF), (3001, 2370, -1540, 90, DEAF), (3001, 2160, -1300, 90, DEAF),
+      (65, 2370, -1240, 90, DEAF), (65, 2090, -1520, 90, DEAF)]),
+    ("arcade", "PINK NOW", False,                # the second way: two spectres in the arcade
+     [(58, 1720, -1536, 0, DEAF), (58, 1900, -1536, 0, DEAF)]),
+    ("lane", "YELLOW NOW", False,                # L1, and the back exit in L3: their backs to L3's approach
+     [(3001, 1496, -2250, 90, DEAF), (3001, 1496, -1950, 90, DEAF),
+      (3004, 1010, -3560, 270, DEAF), (3004, 1066, -3560, 270, DEAF), (9, 1040, -3500, 270, DEAF)]),
+    ("site", "PINK NOW", True,                   # R3's north part, by the hoarding and the safe deposit's front
+     [(69, 2224, -2150, 90, DEAF), (3002, 2160, -2000, 90, DEAF), (3002, 2290, -2050, 90, DEAF),
+      (3001, 2090, -2200, 90, DEAF), (3001, 2440, -2150, 90, DEAF)]),
+    ("cacodemons", "PINK NOW", True,             # high over the street's south end, from the viaduct's end
+     [(3005, 2176, -3760, 90, DEAF), (3005, 2272, -3760, 90, DEAF), (3005, 2224, -3680, 90, DEAF)]),
+    ("market", "PINK NOW", False,                # the hall: those by the gateways see him at the Palace's front
+     [(3001, 2460, -3550, 180, DEAF), (3001, 2460, -3296, 180, DEAF), (3001, 2780, -3312, 180, DEAF),
+      (3001, 2980, -3312, 180, DEAF), (3001, 3160, -3540, 180, DEAF),
+      (9, 2560, -3440, 180, DEAF), (9, 2980, -3536, 180, DEAF), (9, 2480, -3424, 180, DEAF),
+      (65, 2880, -3420, 180, DEAF), (65, 2880, -3230, 180, DEAF),
+      (3002, 2700, -3536, 180, DEAF), (3002, 2900, -3700, 180, DEAF), (3002, 2700, -3152, 180, DEAF),
+      (69, 2560, -3700, 180, DEAF), (69, 3000, -3152, 180, DEAF),
+      (3003, 3140, -3424, 180, DEAF)]),          # the baron under the clock, before frame c
+    ("X3", "PINK NOW", False,                    # out by c when he is in the market
+     [(66, 2650, -1520, 270, DEAF), (66, 2780, -1530, 270, DEAF), (3001, 2640, -1600, 270, DEAF),
+      (3001, 2800, -1610, 270, DEAF)]),
+    ("foyer", "YELLOW NOW", True,
+     [(9, 1960, -3480, 0, DEAF), (9, 1960, -3220, 0, DEAF), (3001, 1850, -3510, 0, DEAF), (3001, 1850, -3200, 0, DEAF)]),
+    ("auditorium", "YELLOW NOW", True,           # the dark rows, watching the screen; two imps on the top tier
+     [(58, 1312, -3472, 180, DEAF), (58, 1408, -3408, 180, DEAF), (58, 1504, -3472, 180, DEAF),
+      (58, 1312, -3216, 180, DEAF), (58, 1408, -3280, 180, DEAF),
+      (3001, 1608, -3440, 180, DEAF), (3001, 1608, -3250, 180, DEAF)]),
+    ("X2", "YELLOW NOW", True,                   # out by b when he is in the auditorium's aisle
+     [(3001, 2620, -800, 180, DEAF), (3001, 2600, -960, 180, DEAF), (3001, 2780, -880, 180, DEAF),
+      (69, 2700, -800, 180, DEAF), (69, 2740, -960, 180, DEAF), (66, 2780, -800, 180, DEAF), (66, 2670, -960, 180, DEAF)]),
+]
+# NOW: BLUE first taken (YELLOW's line): ambushers in the night room's hall (out by its mouth into the forecourt and
+# through the gateway at him) and in X1 (a 48 drop out of it: they wait for him there), unseen from the square
+BLUE_TAKEN = [(3002, 2432, -320), (9, 2484, -346), (9, 2484, -294), (65, 2536, -346), (3001, 2536, -294),     # the hall
+              (3002, 2760, -50), (9, 2690, -40), (9, 2770, -210), (3001, 2700, -128), (3001, 2630, -230)]   # X1
+# THEN, by day: all PINK's (ten years)
+COMPANY_THEN = [
+    ("first out", "PINK THEN", True, [(3001, 2360, -1620, 90, AWAKE), (3001, 2300, -1560, 90, AWAKE)]),     # R2
+    ("market", "PINK THEN", True,
+     [(3001, 2780, -3312, 180, DEAF), (3001, 2980, -3312, 180, DEAF), (3001, 2700, -3536, 180, DEAF),
+      (3001, 2880, -3420, 180, DEAF), (3002, 2700, -3152, 180, DEAF), (3002, 2900, -3700, 180, DEAF),
+      (69, 3140, -3424, 180, DEAF)]),           # the hell knight by the clock
+    ("X3", "PINK THEN", True, [(3001, 2640, -1600, 270, DEAF), (3001, 2800, -1610, 270, DEAF), (66, 2720, -1520, 270, DEAF)]),
+]
+# THEN: YELLOW first taken (PINK's line): ambushers just inside the market's gateways; across the street into the
+# Palace's foyer as he carries YELLOW out
+YELLOW_TAKEN = [(9, 2450, -3580), (3001, 2450, -3524), (65, 2500, -3552),     # the south gateway
+                (9, 2450, -3330), (3001, 2450, -3270), (3001, 2500, -3300)]   # the north gateway
+CACO_HEIGHT = {(2176, -3760): 192, (2272, -3760): 192, (2224, -3680): 224}
+# Supplies: (kind, x, y, place, necessary way). NOW: the night's, the market's prize and the lane's not on the
+# necessary way; THEN and BEFORE the town's own by day (the stand-in) and THEN's two
+SHELLS, SHELL_BOX, CLIP, AMMO_BOX = 2008, 2049, 2007, 2048
+STIM, MEDIKIT, GREEN, BLUE_ARMOUR, BACKPACK = 2011, 2012, 2018, 2019, 8
+SUPPLIES_NOW = [
+    (SHELL_BOX, 2440, 600, "shelter", True), (STIM, 2470, 600, "shelter", True), (STIM, 2470, 570, "shelter", True),
+    (2002, 2104, -30, "forecourt", True), (AMMO_BOX, 2140, -30, "forecourt", True), (GREEN, 2288, -125, "forecourt", True),
+    (82, 2410, -840, "porch", True), (SHELLS, 2410, -872, "porch", True), (MEDIKIT, 2410, -808, "porch", True),
+    (SHELLS, 2424, -1250, "archway", True), (CLIP, 2424, -1226, "archway", True), (MEDIKIT, 2424, -1202, "archway", True),
+    (SHELLS, 2070, -2050, "hoarding", True), (STIM, 2070, -2100, "hoarding", True), (STIM, 2070, -2140, "hoarding", True),
+    (MEDIKIT, 2080, -3300, "canopy", True), (MEDIKIT, 2080, -3380, "canopy", True), (SHELLS, 2100, -3240, "canopy", True),
+    (CLIP, 2100, -3440, "canopy", True),
+    (SHELLS, 1840, -3540, "foyer", True), (MEDIKIT, 1840, -3150, "foyer", True),
+    (SHELLS, 1610, -3340, "auditorium", True), (MEDIKIT, 1180, -3530, "auditorium", True), (CLIP, 1260, -3530, "auditorium", True),
+    (AMMO_BOX, 1080, -3520, "lane", False), (STIM, 1000, -3500, "lane", False), (STIM, 1000, -3530, "lane", False),
+    (SHELLS, 1800, -1500, "lane", False),
+    (2003, 3190, -3470, "market", False), (2046, 3190, -3380, "market", False), (2046, 3190, -3350, "market", False),
+    (BLUE_ARMOUR, 2938, -3424, "market", False), (BACKPACK, 3180, -3560, "market", False),
+    (SHELL_BOX, 3180, -3300, "market", False), (SHELL_BOX, 3150, -3300, "market", False), (AMMO_BOX, 3180, -3270, "market", False),
+    (MEDIKIT, 3130, -3150, "market", False), (MEDIKIT, 3160, -3150, "market", False), (MEDIKIT, 3190, -3150, "market", False),
+]
+SUPPLIES_THEN = [(SHELL_BOX, 1840, -3540, "foyer", True), (AMMO_BOX, 3094, -3424, "scales", True), (CLIP, 3094, -3448, "scales", True),
+                 (CLIP, 3094, -3400, "scales", True), (CLIP, 3094, -3376, "scales", True)]   # (the scales' stall: 10 in from
+# its east edge, reached from the clock's aisle)
+COMPANY_THINGS = []                     # (index in m.things, time, line or None, place, necessary way): for the tests' notes
+SUPPLY_THINGS = []                      # ... and the reckoning ($S's script: budget.reckon by time)
+
+
+def company():
+    for when, table in ((NOW, COMPANY_NOW), (THEN, COMPANY_THEN)):
+        cp = t.by[when]
+        for place, line, need, spots in table:
+            for kind, x, y, angle, deaf in spots:
+                k = dict(angle=angle, id=COMPANY_TIDS[line])
+                if deaf:
+                    k["ambush"] = True
+                if (x, y) in CACO_HEIGHT:
+                    k["height"] = CACO_HEIGHT[x, y]
+                COMPANY_THINGS.append((len(m.things), when, line, place, need))
+                cp.thing(x, y, kind, **k)
+    for when, cause, line, spots in ((NOW, 10 + BLUE, "YELLOW NOW", BLUE_TAKEN), (THEN, 10 + YELLOW, "PINK THEN", YELLOW_TAKEN)):
+        cp = t.by[when]
+        for kind, x, y in spots:
+            i = len(m.things)
+            ajarmap.ambush(m, cause, kind, cp.P((x, y)), angle=180 if when == THEN else 90)
+            m.things[i]["id"] = COMPANY_TIDS[line]           # its company's: what comes of it is that company's (map30.zs)
+            COMPANY_THINGS.append((i, when, line, "BLUE taken" if when == NOW else "YELLOW taken", True))
+    for when, table in ((NOW, SUPPLIES_NOW), (THEN, SUPPLIES_THEN)):
+        for kind, x, y, place, need in table:
+            SUPPLY_THINGS.append((len(m.things), when, place, need))
+            t.by[when].thing(x, y, kind)
+    # the ids are MAP30's alone: no other thing, line or sector has them
+    tids = set(COMPANY_TIDS.values())
+    other = [th for th in m.things if th.get("id") in tids and th not in [m.things[i] for i, *_ in COMPANY_THINGS]]
+    lids = {p.get("id") for p in m.lineprops.values()} | {s["id"] for s in m.sectors}
+    assert not other and not tids & lids, ("MAP30's company ids are taken", other, tids & lids)
+    kinds = {th["type"] if th["type"] != ajarmap.AMBUSH_T else th["args"][1] for th in (m.things[i] for i, *_ in COMPANY_THINGS)}
+    assert kinds <= {3004, 9, 65, 3001, 3002, 58, 3006, 3005, 69, 3003, 66}, kinds   # what fits a door (the flood's kinds)
+
+
+company()
 
 # =================================================================================================================
 # HOUSES ROUND THE SQUARE (task map30-square, 2026-12-12: Vadim of the first version's square, "city looks completely

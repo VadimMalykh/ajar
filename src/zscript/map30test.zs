@@ -35,6 +35,18 @@
 //   19 the end's trap search (looptest.zs mode 19), handed over at once: MAP30's own end, its join as the level has it.
 //   20 AFTER's look, the tour of the look board (task `map30-after-look`; tools/after30.py, AJAR_AFTER30): AFTER only,
 //   thirteen cameras, those in or into R1, R2, R3 first taken, then all thirteen free.
+// The companies NOW and THEN (task map30-company; map30.zs Map30Company): every mode but 1 and 12..18 takes them all out
+// (monsters and ambushers, Map30Company.TakeOut) at its first tic, so that its walk and views are as before them. 1 also
+// counts them (skill 3) and that nobody is BEFORE.
+//   12 every company's spot on free floor in its place and of its line; the town's supplies by day (the first-aid post,
+//   the fire point); 13 the rule: YELLOW down THEN, its company NOW away (living, a corpse, a drop, the ambushers held,
+//   BLUE taken meanwhile and none comes), PINK's stay; YELLOW back (one spot taken: that one waits); PINK down BEFORE,
+//   PINK's NOW and THEN away; the killed stay killed, no old bones NOW for one killed THEN; 14 the greeting: X1's imps
+//   out through BLUE at him in the square; 15 BLUE first taken: its company comes unseen and at him (into the square, or
+//   up to its fence in his sight); YELLOW first taken THEN: its company into the Palace's foyer (the placed companies out at its first tic:
+//   the ambushers alone); 16 the nests: X2's out by b at him in
+//   the aisle, X3's out by c at him in the market; 17 the bus: a chasing imp does not pass the squeeze; shots through
+//   doorway 2 between NOW and THEN, measured; 18 views of the fights (smoke_MAP30_18.cfg).
 
 class Map30Test : EventHandler
 {
@@ -226,6 +238,9 @@ class Map30Test : EventHandler
 			lt = LoopTest(EventHandler.Find("LoopTest"));
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 			stepTic = 1;
+			// the companies (task map30-company) out at once, but in modes 1 and 12..18, theirs
+			mc = Map30Company.Get();
+			if (mc && mode != 1 && (mode < 12 || mode > 18)) mc.TakeOut();
 		}
 		WatchMap01Doors();
 		if (mode == 1) Start(mo);
@@ -238,6 +253,13 @@ class Map30Test : EventHandler
 		else if (mode == 6 && T() % 70 == 0) SquareViews(mo, T() / 70);
 		else if (mode == 7 && T() % 70 == 0) BusViews(mo, T() / 70);
 		else if (mode == 20) Tour(mo);
+		else if (mode == 12) Spots(mo);
+		else if (mode == 13) Rule(mo);
+		else if (mode == 14) Greeting(mo);
+		else if (mode == 15) Taken(mo);
+		else if (mode == 16) Nests(mo);
+		else if (mode == 17) BusFight(mo);
+		else if (mode == 18) FightViews(mo);
 		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
 		Drive(mo);
 	}
@@ -335,6 +357,7 @@ class Map30Test : EventHandler
 			Check("wallsDownAfter", Gate(1) < 1 && Gate(2) < 1 && Gate(3) < 1, Gates());
 			Check("wallsOpenAtOtherTimes", Gate(1, AjarThen.T_NOW) == 144 && Gate(1, AjarThen.T_THEN) == 144 && Gate(1, AjarThen.T_BEFORE) == 144
 				&& Gate(2, AjarThen.T_NOW) == 512 && Gate(2, AjarThen.T_BEFORE) == 512 && Gate(3, AjarThen.T_THEN) == 512 && Gate(3, AjarThen.T_BEFORE) == 512);
+			CompanyCounts();
 			Check("tenantsHome", lk.tenants.Size() == 14 && Tenants(1, true) + Tenants(2, true) + Tenants(3, true) + Tenants(4, true) + Tenants(5, true) + Tenants(6, true) == 0, String.Format("%d tenants; ", lk.tenants.Size()) .. TenantsS());
 			Check("stretchesLookDooms", Flat(2224, -700 + AY) ~== "FLOOR5_2" && Flat(2224, -1400 + AY) ~== "FLOOR6_2" && Flat(2224, -2400 + AY) ~== "RROCK09"
 				&& Flat(2224, -1128 + AY, true) ~== "FLAT1" && Flat(2224, -1784 + AY, true) ~== "FLAT1",
@@ -1176,5 +1199,564 @@ class Map30Test : EventHandler
 		}
 		else { Done(); return; }
 		Info(String.Format("busview %d: %s pitch %.0f", k, Where(mo), mo.pitch));
+	}
+	// =============================================================================================================
+	// The companies (task map30-company; map30.zs Map30Company, tools/map_asyouwere.py COMPANY AND FIGHTS). The
+	// companies: 0 YELLOW's NOW (3310, frame 106), 1 PINK's NOW (3311, 107), 2 PINK's THEN (3312, 127).
+	// =============================================================================================================
+	Map30Company mc;
+	static int CoTime(int c) { return c == 2 ? AjarThen.T_THEN : AjarThen.T_NOW; }
+	static string CoName(int c) { return c == 0 ? "YELLOW's NOW" : c == 1 ? "PINK's NOW" : "PINK's THEN"; }
+	void Hunting(Actor mo, bool on)
+	{
+		if (on) mo.player.cheats &= ~CF_NOTARGET;
+		else mo.player.cheats |= CF_NOTARGET;
+	}
+	bool AtHome(int i) { Actor a = mc.mon[i]; return a && (a.pos.xy - (mc.hx[i], mc.hy[i])).Length() < 1 && !a.bInvisible && !mc.isAway[i]; }
+	bool InLimbo(int i) { Actor a = mc.mon[i]; return a && mc.isAway[i] && a.bInvisible && a.bDormant && TimeOf(a) == AjarThen.T_AFTER; }
+	// company c's living: how many, away (in limbo), at home (on their spots)
+	void CoState(int c, out int live, out int away, out int home)
+	{
+		live = away = home = 0;
+		for (int i = 0; i < mc.mon.Size(); i++)
+		{
+			if (mc.monCo[i] != c || !mc.mon[i] || mc.mon[i].health <= 0) continue;
+			live++;
+			if (InLimbo(i)) away++;
+			if (AtHome(i)) home++;
+		}
+	}
+	string CoS(int c) { int l, a, hm; CoState(c, l, a, hm); return String.Format("%s %d living, %d away, %d home", CoName(c), l, a, hm); }
+	int AmbHeld(int c, int cause, out int n)
+	{
+		int k = 0;
+		n = 0;
+		for (int j = 0; j < mc.amb.Size(); j++)
+		{
+			if (mc.ambCo[j] != c || !mc.amb[j]) continue;
+			n++;
+			if (mc.amb[j].args[0] == cause) k++;
+		}
+		return k;
+	}
+	bool InAny(Array<Actor> l, int t, double x1, double y1, double x2, double y2)
+	{
+		for (int i = 0; i < l.Size(); i++) if (l[i] && l[i].health > 0 && InBox(l[i], t, x1, y1, x2, y2)) return true;
+		return false;
+	}
+	// one of l, living, within AT_HIM of him and in his sight: it has come at him
+	const AT_HIM = 384;       // (the hall's mouth is 660 from frame a, the market's gateways 500 and more from the foyer)
+	bool AtHim(Array<Actor> l, Actor mo)
+	{
+		for (int i = 0; i < l.Size(); i++)
+			if (l[i] && l[i].health > 0 && l[i].Distance2D(mo) < AT_HIM && l[i].CheckSight(mo)) return true;
+		return false;
+	}
+	string All(Array<Actor> l)
+	{
+		string s = ";";
+		for (int i = 0; i < l.Size(); i++)
+			s = s .. (l[i] ? String.Format(" %s %d (%d,%d)", l[i].GetClassName(), l[i].health, l[i].pos.x, l[i].pos.y) : " gone");
+		return s;
+	}
+	string Nearest(Array<Actor> l, Actor mo)
+	{
+		Actor b = null;
+		for (int i = 0; i < l.Size(); i++) if (l[i] && l[i].health > 0 && (!b || l[i].Distance3D(mo) < b.Distance3D(mo))) b = l[i];
+		return b ? String.Format("nearest %s %s %s", b.GetClassName(), Where(b), b.target ? "hunting" : "idle") : "none living";
+	}
+
+	// --- 1: the companies' counts (skill 3) -------------------------------------------------------------------------
+	void CompanyCounts()
+	{
+		int placed[3], amb[3];
+		int wrong = 0, before = 0, after = 0;
+		for (int c = 0; c < 3; c++)
+		{
+			placed[c] = 0; amb[c] = 0;
+			let it = level.CreateActorIterator(Map30Company.TidOf(c));
+			Actor a;
+			while (a = it.Next())
+			{
+				if (a is "AjarAmbush") amb[c]++;
+				else if (a.bIsMonster && a.health > 0) placed[c]++;
+				else continue;
+				if (TimeOf(a) != CoTime(c)) wrong++;
+			}
+		}
+		let ti = ThinkerIterator.Create("Actor");
+		Actor b;
+		while (b = Actor(ti.Next()))
+		{
+			if (!(b.bIsMonster || b is "AjarAmbush")) continue;
+			if (TimeOf(b) == AjarThen.T_BEFORE) before++;
+			if (TimeOf(b) == AjarThen.T_AFTER && b.bIsMonster && b.tid == AjarLeakHandler.DOOMS) after++;
+		}
+		string s = String.Format("YELLOW's NOW %d + %d ambushers, PINK's NOW %d + %d, PINK's THEN %d + %d; at another time %d", placed[0], amb[0], placed[1], amb[1], placed[2], amb[2], wrong);
+		int skill = CVar.GetCVar("skill").GetInt();
+		if (skill == 2)
+			Check("companiesByLineSkill3", placed[0] == 32 && amb[0] == 10 && placed[1] == 36 && amb[1] == 0 && placed[2] == 12 && amb[2] == 6 && wrong == 0, s);
+		else Info(String.Format("companies on skill %d: %s", skill + 1, s));
+		Check("nobodyBefore", before == 0, String.Format("%d", before));
+		Check("afterTenantsAsBuilt", after == 14, String.Format("%d", after));
+		Check("companyHandler", mc && mc.ready && mc.stands == 7, mc ? String.Format("lines %x, %d monsters, %d ambushers", mc.stands, mc.mon.Size(), mc.amb.Size()) : "none");
+	}
+
+	// --- 12: every spot on free floor in its place, and of a line ------------------------------------------------------
+	int CountIn(int c, int t, double x1, double y1, double x2, double y2, bool ambushers, name cls = 'None')
+	{
+		int n = 0;
+		let it = level.CreateActorIterator(Map30Company.TidOf(c));
+		Actor a;
+		while (a = it.Next())
+		{
+			if (ambushers != (a is "AjarAmbush") || (!ambushers && !a.bIsMonster)) continue;
+			if (cls != 'None' && a.GetClassName() != cls) continue;
+			if (InBox(a, t, x1, y1, x2, y2)) n++;
+		}
+		return n;
+	}
+	int Pickups(class<Actor> cls, double x, double y, int t, double r = 40)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create(cls);
+		Actor a;
+		while (a = Actor(it.Next())) if (!Inventory(a).owner && TimeOf(a) == t && (a.pos.xy - (x, y + Y(t))).Length() < r) n++;
+		return n;
+	}
+	Line LineNear(double x, double y)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			Vector2 m = l.v1.p + l.delta / 2;
+			if ((m - (x, y)).Length() < 2) return l;
+		}
+		return null;
+	}
+	void Spots(Actor mo)
+	{
+		if (T() != 2) return;
+		int n = 0, bad = 0, tid = 0;
+		string why = "";
+		for (int c = 0; c < 3; c++)
+		{
+			let it = level.CreateActorIterator(Map30Company.TidOf(c));
+			Actor a;
+			Array<Actor> all;
+			while (a = it.Next()) all.Push(a);
+			for (int i = 0; i < all.Size(); i++)
+			{
+				a = all[i];
+				let am = AjarAmbush(a);
+				if (!am && !a.bIsMonster) continue;
+				n++;
+				bool ok = TimeOf(a) == CoTime(c);
+				string what = a.GetClassName();
+				if (am)
+				{
+					ok = ok && am.args[0] == (c == 0 ? 12 : 14);
+					class<Actor> cls = AjarHandler.AmbushClass(am.args[1]);
+					Actor tm = cls ? Actor.Spawn(cls, (am.pos.xy, am.floorz)) : null;
+					ok = ok && tm && tm.TestMobjLocation() && tm.ceilingz - tm.floorz >= tm.height;
+					what = String.Format("ambusher %s", tm ? tm.GetClassName() : 'None');
+					if (tm) { tm.ClearCounters(); tm.Destroy(); }
+				}
+				else
+				{
+					bool high = a.bFloat && a.bNoGravity;
+					ok = ok && a.TestMobjLocation() && a.ceilingz - a.pos.z >= a.height && (high ? a.pos.z >= a.floorz + 150 : abs(a.pos.z - a.floorz) < 1);
+				}
+				if (!ok) { bad++; if (bad <= 6) why = why .. String.Format(" %s %s of %s;", what, Where(a), CoName(c)); }
+			}
+		}
+		Check("companySpotsOnFreeFloorByLine", n == 96 && bad == 0, String.Format("%d things, %d bad:%s", n, bad, why));
+		// the places named in the design
+		Check("greetingInX1", CountIn(0, AjarThen.T_NOW, 2480, -256, 2800, 0, false) == 3, String.Format("%d", CountIn(0, AjarThen.T_NOW, 2480, -256, 2800, 0, false)));
+		Check("blueTakenInX1AndTheHall", CountIn(0, AjarThen.T_NOW, 2480, -256, 2800, 0, true) == 5 && CountIn(0, AjarThen.T_NOW, 2400, -368, 2560, -272, true) == 5,
+			String.Format("X1 %d, the hall %d", CountIn(0, AjarThen.T_NOW, 2480, -256, 2800, 0, true), CountIn(0, AjarThen.T_NOW, 2400, -368, 2560, -272, true)));
+		Check("nestsX2X3", CountIn(0, AjarThen.T_NOW, 2528, -1008, 2848, -752, false) == 7 && CountIn(1, AjarThen.T_NOW, 2592, -1776, 2848, -1456, false) == 4
+			&& CountIn(2, AjarThen.T_THEN, 2592, -1776, 2848, -1456, false) == 3,
+			String.Format("X2 %d, X3 NOW %d, X3 THEN %d", CountIn(0, AjarThen.T_NOW, 2528, -1008, 2848, -752, false), CountIn(1, AjarThen.T_NOW, 2592, -1776, 2848, -1456, false), CountIn(2, AjarThen.T_THEN, 2592, -1776, 2848, -1456, false)));
+		// the back exit's three, their backs to L3's approach (from the north: they face south)
+		int backs = 0, l3 = 0;
+		let it2 = level.CreateActorIterator(Map30Company.TidOf(0));
+		Actor b;
+		while (b = it2.Next())
+		{
+			if (!b.bIsMonster || !InBox(b, AjarThen.T_NOW, 976, -3600, 1104, -3104)) continue;
+			l3++;
+			if (Actor.absangle(b.angle, 270) < 1) backs++;
+		}
+		Check("backExitThreeBacksToL3", l3 == 3 && backs == 3, String.Format("%d in L3, %d facing south", l3, backs));
+		int cacos = 0;
+		it2 = level.CreateActorIterator(Map30Company.TidOf(1));
+		while (b = it2.Next()) if (b is "Cacodemon" && TimeOf(b) == AjarThen.T_NOW && b.pos.y < -3600 && b.pos.z >= b.floorz + 150) cacos++;
+		Check("cacodemonsHighOverTheSouthEnd", cacos == 3, String.Format("%d", cacos));
+		Check("baronUnderTheClock", CountIn(1, AjarThen.T_NOW, 3100, -3450, 3220, -3400, false, 'BaronOfHell') == 1);
+		Check("yellowTakenInsideTheGateways", CountIn(2, AjarThen.T_THEN, 2416, -3616, 2560, -3232, true) == 6, String.Format("%d", CountIn(2, AjarThen.T_THEN, 2416, -3616, 2560, -3232, true)));
+		// the town's own supplies by time: the first-aid post open THEN and BEFORE (two medikits), shut NOW; the fire point's berserk THEN
+		int kN = Pickups("Medikit", 2560, -3090, AjarThen.T_NOW), kT = Pickups("Medikit", 2560, -3090, AjarThen.T_THEN), kB = Pickups("Medikit", 2560, -3090, AjarThen.T_BEFORE);
+		double sN = CZ(2560, -3096), sT = CZ(2560, -3096 + OFF), sB = CZ(2560, -3096 + 2 * OFF);
+		Check("aidPostOpenByDay", kN == 0 && kT == 2 && kB == 2 && sN == 48 && sT == 124 && sB == 124, String.Format("medikits NOW %d THEN %d BEFORE %d; shutter NOW %.0f THEN %.0f BEFORE %.0f", kN, kT, kB, sN, sT, sB));
+		int bN = Pickups("Berserk", 2000, -3536, AjarThen.T_NOW), bT = Pickups("Berserk", 2000, -3536, AjarThen.T_THEN), bB = Pickups("Berserk", 2000, -3536, AjarThen.T_BEFORE);
+		Line gN = LineNear(2000, -3520), gT = LineNear(2000, -3520 + OFF), gB = LineNear(2000, -3520 + 2 * OFF);
+		bool glass = gN && gT && gB && (gN.flags & Line.ML_BLOCKING) && !(gT.flags & Line.ML_BLOCKING) && (gB.flags & Line.ML_BLOCKING)
+			&& TexMan.GetName(gT.sidedef[0].GetTexture(Side.mid)) ~== "AJ29FH" && !(TexMan.GetName(gN.sidedef[0].GetTexture(Side.mid)) ~== "AJ29FH");
+		Check("firePointBrokenThenOnly", bN == 0 && bT == 1 && bB == 0 && glass, String.Format("berserk NOW %d THEN %d BEFORE %d; glass %s %s %s", bN, bT, bB,
+			gN ? TexMan.GetName(gN.sidedef[0].GetTexture(Side.mid)) : "-", gT ? TexMan.GetName(gT.sidedef[0].GetTexture(Side.mid)) : "-", gB ? TexMan.GetName(gB.sidedef[0].GetTexture(Side.mid)) : "-"));
+		Done();
+	}
+
+	// --- 13: the rule: a company is its line's ------------------------------------------------------------------------
+	Actor zk, pk, barrel;
+	int corpses0, adopted0, blocked;
+	Inventory drop;
+	void TakeOrHang(Actor mo, int id) { Front(mo, id); PressUse(mo); }
+	void Rule(Actor mo)
+	{
+		int l, a, hm, l2, a2, h2, l3, a3, h3, n;
+		switch (step)
+		{
+		case 0:     // a corpse of each line's: one of YELLOW's NOW (it drops a clip), one of PINK's THEN
+			if (T() != 1) break;
+			for (int i = 0; i < mc.mon.Size(); i++)
+			{
+				if (!zk && mc.monCo[i] == 0 && mc.mon[i] is "ZombieMan") zk = mc.mon[i];
+				if (!pk && mc.monCo[i] == 2 && mc.mon[i] is "DoomImp") pk = mc.mon[i];
+			}
+			corpses0 = th.corpses.Size();
+			if (zk) zk.DamageMobj(null, null, 1000, 'None');
+			if (pk) pk.DamageMobj(null, null, 1000, 'None');
+			Next();
+			break;
+		case 1:
+			if (T() != 40) break;
+			for (int i = 0; i < mc.items.Size(); i++) if (mc.itemCo[i] == 0) drop = Inventory(mc.items[i]);
+			Check("killedThenNoOldBonesNow", pk && pk.health <= 0 && th.corpses.Size() == corpses0, String.Format("stand-ins and bones %d, were %d", th.corpses.Size(), corpses0));
+			Check("aDropOfYellowsNow", zk && zk.health <= 0 && drop != null, drop ? drop.GetClassName() .. " " .. Where(drop) : "none");
+			TakeOrHang(mo, 126);           // YELLOW down, THEN
+			Next();
+			break;
+		case 2:
+			if (T() == 5)
+			{
+				CoState(0, l, a, hm); CoState(1, l2, a2, h2); CoState(2, l3, a3, h3);
+				Check("yellowTakenThen", h.carried == yellow && !F(106).door && mc && !mc.LineStands(0) && mc.LineStands(1) && mc.LineStands(2), h.said);
+				Check("yellowsNowAway", l > 0 && a == l, CoS(0));
+				Check("yellowsNowCorpseAndDropHidden", zk.bInvisible && drop && drop.bInvisible && !drop.bSpecial);
+				Check("yellowsNowAmbushersHeld", AmbHeld(0, 0, n) == 10 && n == 10, String.Format("%d of %d held", AmbHeld(0, 0, n), n));
+				Check("pinksStay", a2 == 0 && h2 == l2 && a3 == 0 && h3 == l3 && l2 == 36 && !pk.bInvisible, CoS(1) .. "; " .. CoS(2));
+				TakeOrHang(mo, 129);       // YELLOW into h2 (THEN): b NOW stays empty
+			}
+			else if (T() == 8)
+			{
+				Check("yellowHomeLineStillDown", !h.carried && yellow.frame == F(129) && !F(106).door && !mc.LineStands(0), h.said .. "; " .. Old(106));
+				h.keepAmbushers = true;
+				adopted0 = mc.mon.Size();  // (PINK's THEN, YELLOW first taken, may come meanwhile: theirs is not counted)
+				TakeOrHang(mo, 105);       // BLUE first taken while YELLOW's line is down
+			}
+			else if (T() == 9)
+			{
+				Check("blueTakenLineDown", h.carried == blue, h.said);
+				Next();
+			}
+			break;
+		case 3:
+			if (T() == 240)
+			{
+				CoState(0, l, a, hm);
+				int came = 0;
+				for (int i = adopted0; i < mc.mon.Size(); i++) if (mc.monCo[i] == 0) came++;
+				Check("heldAmbushersDoNotCome", came == 0 && AmbHeld(0, 0, n) == 10 && n == 10 && a == l, String.Format("YELLOW's NOW came %d (all adopted %d); held %d of %d; %s", came, mc.adopted, AmbHeld(0, 0, n), n, CoS(0)));
+				TakeOrHang(mo, 105);       // BLUE back in a
+			}
+			else if (T() == 243) TakeOrHang(mo, 129);      // YELLOW out of h2
+			else if (T() == 246)
+			{
+				// a thing on one spot: that one waits
+				blocked = -1;
+				for (int i = 0; i < mc.mon.Size() && blocked < 0; i++) if (mc.monCo[i] == 0 && mc.mon[i].health > 0 && !(mc.mon[i] is "Cacodemon")) blocked = i;
+				barrel = Actor.Spawn("ExplosiveBarrel", (mc.hx[blocked], mc.hy[blocked], mc.hz[blocked]));
+				TakeOrHang(mo, 126);       // YELLOW hung back into b (THEN)
+				Next();
+			}
+			break;
+		case 4:
+			if (T() != 5) break;
+			CoState(0, l, a, hm);
+			Check("yellowBackLineStands", yellow.frame == F(126) && OldIn(106, yellow, 40, 204) && mc.LineStands(0), h.said .. "; " .. Old(106));
+			Check("yellowsBackOnTheirSpots", hm == l - 1 && a == 1 && InLimbo(blocked), CoS(0) .. String.Format("; the blocked one %s", Where(mc.mon[blocked])));
+			Check("yellowsCorpseAndDropBack", !zk.bInvisible && zk.health <= 0 && drop && !drop.bInvisible && drop.bSpecial);
+			Check("yellowsAmbushersBack", AmbHeld(0, 12, n) == 10 && n == 10, String.Format("%d of %d", AmbHeld(0, 12, n), n));
+			if (barrel) barrel.Destroy();
+			Next();
+			break;
+		case 5:
+			if (T() != 5) break;
+			Check("blockedOneBackWhenFree", AtHome(blocked), Where(mc.mon[blocked]));
+			Check("killedStaysKilled", zk.health <= 0 && pk.health <= 0);
+			TakeOrHang(mo, 147);           // PINK down, BEFORE
+			Next();
+			break;
+		case 6:
+			if (T() != 5) break;
+			CoState(0, l, a, hm); CoState(1, l2, a2, h2); CoState(2, l3, a3, h3);
+			Check("pinkTakenBefore", h.carried == pink && !F(107).door && !F(127).door && !mc.LineStands(1) && !mc.LineStands(2) && mc.LineStands(0), h.said);
+			Check("pinksNowAndThenAway", l2 > 0 && a2 == l2 && l3 > 0 && a3 == l3 && pk.bInvisible, CoS(1) .. "; " .. CoS(2));
+			Check("yellowsStay", a == 0 && hm == l, CoS(0));
+			TakeOrHang(mo, 147);           // PINK hung back
+			Next();
+			break;
+		case 7:
+			if (T() != 5) break;
+			CoState(1, l2, a2, h2); CoState(2, l3, a3, h3);
+			Check("pinksBack", mc.LineStands(1) && mc.LineStands(2) && a2 == 0 && h2 == l2 && a3 == 0 && h3 == l3, CoS(1) .. "; " .. CoS(2));
+			Check("pinksDeadStayDeadNoBones", pk.health <= 0 && !pk.bInvisible && th.corpses.Size() == corpses0, String.Format("bones %d", th.corpses.Size()));
+			Info(String.Format("company flips %d", mc.flips));
+			Done();
+			Next();
+			break;
+		}
+	}
+
+	// --- 14: the greeting: him in the square NOW in BLUE's view; X1's imps come out through BLUE ------------------------
+	Array<Actor> watch;
+	int seenAtSpawn, cameN, n0;
+	void Greeting(Actor mo)
+	{
+		if (step == 0 && T() == 1)
+		{
+			Hunting(mo, true);
+			for (int i = 0; i < mc.mon.Size(); i++) if (mc.monCo[i] == 0 && InPlace(mc.mon[i], 4, AjarThen.T_NOW)) watch.Push(mc.mon[i]);
+			Pose(mo, 1952, 330, 270);
+			Next();
+		}
+		else if (step == 1)
+		{
+			if (Upto(InAny(watch, AjarThen.T_NOW, 1664, 64, 2400, 656), 1050, "greetingOutThroughBlue", String.Format("%d imps of X1; ", watch.Size()) .. Nearest(watch, mo)))
+				Done();
+		}
+	}
+
+	// --- 15: BLUE first taken (NOW) and YELLOW first taken (THEN): the companies come unseen, and come at him ------------
+	// count the company's monsters made since n0 (its ambushers'); whether he saw each as it came
+	int Came(int c)
+	{
+		int k = 0;
+		for (int i = n0; i < mc.mon.Size(); i++)
+		{
+			if (mc.monCo[i] != c) continue;
+			k++;
+			if (watch.Find(mc.mon[i]) == watch.Size())
+			{
+				watch.Push(mc.mon[i]);
+				if (mc.mon[i].CheckSight(players[consoleplayer].mo)) seenAtSpawn++;
+			}
+		}
+		return k;
+	}
+	void Taken(Actor mo)
+	{
+		switch (step)
+		{
+		case 0:
+			if (T() != 1) break;
+			Hunting(mo, true);
+			h.keepAmbushers = true;
+			// the placed companies out: the ambushers' own way is tried, not the street's fight (awake, the exchange
+			// and the archway see him through the gateway, come up the street and fight the hall's in crossfire)
+			for (int i = 0; i < mc.mon.Size(); i++) if (mc.mon[i]) { mc.mon[i].ClearCounters(); mc.mon[i].Destroy(); }
+			n0 = mc.mon.Size();
+			TakeOrHang(mo, 105);
+			Check("blueTakenNow", h.carried == blue, h.said);       // he stays before frame a, as in play: out of the
+			// gateway's line (standing in it he is seen from the street, and those who shoot stop there and shoot)
+			Next();
+			break;
+		case 1:
+			Upto(Came(0) == 10, 300, "blueTakenCompanyCame", String.Format("%d came, %d seen as they came", Came(0), seenAtSpawn));
+			break;
+		case 2:
+			if (T() == 1)
+			{
+				Check("blueTakenUnseen", seenAtSpawn == 0, String.Format("%d", seenAtSpawn));
+				Check("blueTakenTheirLine", mc.adopted == 10, String.Format("adopted %d", mc.adopted));
+				watch.Clear();          // those of the hall (their spots), out by its mouth
+				for (int i = n0; i < mc.mon.Size(); i++) if (mc.monCo[i] == 0 && mc.hx[i] < 2560 && mc.hy[i] < -260) watch.Push(mc.mon[i]);
+			}
+			// (at him: in the square, or up to the square's fence or in the gateway in his sight: Doom's monsters walk
+			// straight at him, so most stop at the railings beside the gateway and shoot through them)
+			Upto(InAny(watch, AjarThen.T_NOW, 1664, 64, 2400, 656) || AtHim(watch, mo), 1500, "blueTakenCompanyAtHim", String.Format("%d from the hall; ", watch.Size()) .. Nearest(watch, mo) .. All(watch));
+			break;
+		case 3:
+			if (T() == 1) TakeOrHang(mo, 105);       // BLUE back
+			else if (T() == 3)
+			{
+				watch.Clear();
+				seenAtSpawn = 0;
+				n0 = mc.mon.Size();
+				TakeOrHang(mo, 126);                   // YELLOW down THEN: he stays at b while they come (as in play: 20..45
+				Check("yellowTakenThen", h.carried == yellow, h.said);      // tics, and b is 600 from the foyer)
+				Next();
+			}
+			break;
+		case 4:
+			Upto(Came(2) == 6, 300, "yellowTakenCompanyCame", String.Format("%d came, %d seen as they came", Came(2), seenAtSpawn));
+			break;
+		case 5:
+			if (T() == 1)
+			{
+				Check("yellowTakenUnseen", seenAtSpawn == 0, String.Format("%d", seenAtSpawn));
+				Pose(mo, 1900, -3344 + OFF, 0);    // then in the foyer, facing the street
+			}
+			if (Upto(InAny(watch, AjarThen.T_THEN, 1808, -3568, 2048, -3120) || AtHim(watch, mo), 1500, "yellowTakenCompanyAtHim", String.Format("%d; ", watch.Size()) .. Nearest(watch, mo) .. All(watch)))     // (in the foyer, or at its doors in his sight)
+				Done();
+			break;
+		}
+	}
+
+	// --- 16: the nests: him in the auditorium's aisle NOW, X2's out by b; him in the market NOW, X3's out by c -----------
+	void Nests(Actor mo)
+	{
+		switch (step)
+		{
+		case 0:
+			if (T() != 1) break;
+			Hunting(mo, true);
+			for (int i = 0; i < mc.mon.Size(); i++) if (mc.monCo[i] == 0 && InPlace(mc.mon[i], 5, AjarThen.T_NOW)) watch.Push(mc.mon[i]);
+			Front(mo, 106, 140);
+			Next();
+			break;
+		case 1:
+			Upto(InAny(watch, AjarThen.T_NOW, 1104, -3584, 1648, -3104), 1200, "nestX2OutThroughB", String.Format("%d of X2; ", watch.Size()) .. Nearest(watch, mo));
+			break;
+		case 2:
+			if (T() != 1) break;
+			watch.Clear();
+			for (int i = 0; i < mc.mon.Size(); i++) if (mc.monCo[i] == 1 && InPlace(mc.mon[i], 6, AjarThen.T_NOW)) watch.Push(mc.mon[i]);
+			Pose(mo, 3180, -3424, 0);             // up the clock's aisle to c, past the baron (X3 sees him through c)
+			Next();
+			break;
+		case 3:
+			// seen, he steps back up the aisle (standing at c he is in the way out of it: AjarSense's RoomBeyond)
+			if (T() == 35) Pose(mo, 3160, -3320, VectorAngle(60, -104));
+			if (Upto(InAny(watch, AjarThen.T_NOW, 2416, -3744, 3216, -3104), 1200, "nestX3OutThroughC", String.Format("%d of X3; ", watch.Size()) .. Nearest(watch, mo)))
+				Done();
+			break;
+		}
+	}
+
+	// --- 17: the bus: a chaser does not pass the squeeze; shots through a doorway between two times (measured) ----------
+	Actor imp, zom;
+	double maxY;
+	int ph0, woke;
+	void BusFight(Actor mo)
+	{
+		switch (step)
+		{
+		case 0:
+			if (T() != 1) break;
+			mc.TakeOut();
+			Hunting(mo, true);
+			Pose(mo, 2240, 744, 270);             // NOW, in doorway 2's vestibule (behind its squeeze)
+			imp = Actor.Spawn("DoomImp", (2240, 560, 0));
+			imp.ChangeTid(Map30Company.TidOf(0));   // (no stand-in of then.zs's)
+			imp.target = mo;
+			imp.SetState(imp.SeeState);
+			maxY = -1e9;
+			Next();
+			break;
+		case 1:
+			if (imp && imp.health > 0) maxY = max(maxY, imp.pos.y);
+			if (T() == 420)
+			{
+				Check("busSqueezeHoldsAChaser", imp && imp.health > 0 && maxY < 712 && TimeOf(imp) == AjarThen.T_NOW, String.Format("the imp's furthest y %.0f; %s; he %s", maxY, Where(imp), Where(mo)));
+				Info(String.Format("bus: his health %d (god mode) after the imp's 420 tics", mo.health));
+				if (imp) { imp.ClearCounters(); imp.Destroy(); }
+				Next();
+			}
+			break;
+		case 2:
+			if (T() != 1) break;
+			// a zombieman THEN on the square before doorway 2, facing it; he NOW in its vestibule, facing the doorway's
+			// portal (it shows THEN's side, looking south)
+			zom = Actor.Spawn("ZombieMan", (2240, 600 + OFF, 0));
+			zom.ChangeTid(Map30Company.TidOf(2));
+			zom.angle = 90;
+			Pose(mo, 2240, 744, 90);
+			woke = -1;
+			Next();
+			break;
+		case 3:
+			if (woke < 0 && zom.target == mo) woke = T();
+			if (T() == 200)
+			{
+				Info(String.Format("bus: zombieman THEN %s, he NOW %s; it sees him %d, he sees it %d; it woke by its own look %s",
+					Where(zom), Where(mo), zom.CheckSight(mo), mo.CheckSight(zom), woke >= 0 ? String.Format("at %d tics", woke) : "no"));
+				int hp = zom.health;
+				double p = mo.AimLineAttack(90, 2048);
+				mo.LineAttack(90, 2048, p, 5, 'Hitscan', "BulletPuff");
+				int hit1 = hp - zom.health;
+				hp = zom.health;
+				double ang = mo.AngleTo(zom);
+				p = mo.AimLineAttack(ang, 2048);
+				mo.LineAttack(ang, 2048, p, 5, 'Hitscan', "BulletPuff");
+				int hit2 = hp - zom.health;
+				Info(String.Format("bus: his shot north through the doorway hits it: %d damage; aimed by AngleTo (%.0f): %d damage", hit1, ang, hit2));
+				Check("busShotsMeasured", true);
+				// its shots: he mortal for 350 tics, his health 1000
+				mo.player.cheats &= ~CF_GODMODE;
+				mo.A_SetHealth(1000);
+				ph0 = mo.health;
+				zom.health = 1000;
+				zom.target = mo;
+				zom.SetState(zom.SeeState);
+				Next();
+			}
+			break;
+		case 4:
+			if (T() == 350)
+			{
+				Info(String.Format("bus: the zombieman THEN shooting at him NOW through doorway 2 for 350 tics: %d damage; it %s", ph0 - mo.health, Where(zom)));
+				mo.player.cheats |= CF_GODMODE;
+				mo.A_SetHealth(100);
+				Done();
+				Next();
+			}
+			break;
+		}
+	}
+
+	// --- 18: views of the fights (screenshots, smoke_MAP30_18.cfg: one each 280 tics) ----------------------------------
+	void FightViews(Actor mo)
+	{
+		if (T() == 0)
+		{
+			int v = step;
+			string what = "";
+			switch (v)
+			{
+			case 0: Hunting(mo, true); Pose(mo, 1952, 330, 270); what = "the square NOW: the greeters out of BLUE"; break;
+			case 1: h.keepAmbushers = true; TakeOrHang(mo, 105); Pose(mo, 2290, 360, 270); what = "the gateway from the square, BLUE taken"; break;
+			case 2: Hunting(mo, false); TakeOrHang(mo, 105); Pose(mo, 2200, -720, 300); what = "the exchange (R1)"; break;
+			case 3: Pose(mo, 2200, -1060, 290); what = "the archway (R2)"; break;
+			case 4: Pose(mo, 2224, -3150, 270, -14); what = "the south street, the cacodemons over its end"; break;
+			case 5: Pose(mo, 2440, -3424, 0); what = "the market NOW, the baron under the clock"; break;
+			case 6: Pose(mo, 2028, -3344, 180); what = "the foyer NOW"; break;
+			case 7: Pose(mo, 1630, -3344, 180); what = "the auditorium NOW"; break;
+			case 8: Hunting(mo, true); Front(mo, 106, 140); what = "b, the nest X2 coming out"; break;
+			case 9: Hunting(mo, false); Pose(mo, 1040, -3150, 270); what = "the back exit from L3"; break;
+			case 10: Pose(mo, 2440, -3424 + OFF, 0); what = "the market THEN"; break;
+			case 11: Hunting(mo, true); TakeOrHang(mo, 126); Pose(mo, 1900, -3344 + OFF, 0); what = "the Palace's foyer and front THEN, YELLOW taken"; break;
+			case 12: Hunting(mo, false); Pose(mo, 2560, -3200 + OFF, 90); what = "the first-aid post THEN (open)"; break;
+			case 13: Pose(mo, 2560, -3200, 90); what = "the first-aid post NOW (shut)"; break;
+			case 14: Pose(mo, 2000, -3430 + OFF, 270, 10); what = "the fire point THEN (broken, the berserk pack)"; break;
+			case 15: Pose(mo, 2000, -3430, 270, 10); what = "the fire point NOW (whole)"; break;
+			case 16: Pose(mo, 2224, -1900 + 2 * OFF, 270); what = "BEFORE's street (empty)"; break;
+			default: Done(); return;
+			}
+			Info(String.Format("fightview %d: %s; %s", v, what, Where(mo)));
+		}
+		else if (T() >= 279) Next();
 	}
 }
