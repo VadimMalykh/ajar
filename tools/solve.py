@@ -315,6 +315,28 @@ the like), `old`, a lift, a thief, a nailer or `pool`; a Flip that is also a
 clocked door, a Pair's leaf, a Trio's, a blank or a hatch door, has a home or
 does not start leaning.
 
+One day passing (MAP29's fourth version: the night, then the morning after; PLAN.md, "MAP29: the fourth version").
+Not the time-travel maps' twins, `old` or clocked door, which join one place at times years apart: here the same
+place goes from one hour to the next once, by itself, and its ways open and shut with it.
+  daybreak      optional dict(hours=(first, second), at=[regions], hung={frame id: colour}, say=words): the level
+                begins at the first hour (MAP29: "night") and turns to the second ("day") once, for good. The moment
+                the player is in one of `at` at the first hour with every door of `hung` hanging in its frame (a
+                colour there admits a blank cut at a pattern of that colour, as `only` does), it is the second hour.
+                It is forced: in such a state nothing else can be done first (no step on, no door action, no key, no
+                free move), and it costs no action. The printed solution has it as a line of its own, `say` ("the
+                <second hour> comes" if not given). It is kept in the state as a key that is never lost, named
+                DAYBREAK + the second hour (no other key may begin with DAYBREAK)
+  walk          a fifth element's "hour": one of the two hours: the link is there only at that hour (a way open by
+                night only, or by day only); a link without it is there at both
+  lost()        a place or key that is had only at the first hour is lost for every play when the second comes: it is
+                reported only if it can be lost while it can still be had, from a state at an hour no later than the
+                last at which any state has it. A state in which the change is due (forced, the next thing that
+                happens) counts as the second hour already
+Refused (solve() raises): daybreak with a thief, a nailer, a dash, the Stray pool or site frames (their moves are
+luck, and would have to be ordered against a morning that lets nothing happen first), or with times (twins,
+befores, then_frames, before_frames, afters, `old`, a clocked door); an "hour" in a walk link without daybreak, or
+naming neither of its hours; a key, sight or lure's key beginning with DAYBREAK; a cause named "hour".
+
 Regions are places you can walk around freely. Walking, picking up a key and
 stepping through a hung door are free; pick up / hang / unhinge / swap cost
 one action each. Keys are never lost.
@@ -347,6 +369,21 @@ from collections import deque
 
 
 SPANS = ("twins", "befores")     # a clocked door's span: 0 now and then, 1 then and before (the ten-year door)
+DAYBREAK = "@"                   # the key that says the second hour has come (see `daybreak`): "@day"
+
+
+def _dawn(p):
+    """The key held once `daybreak`'s second hour has come, or None (no daybreak)."""
+    db = p.get("daybreak")
+    return DAYBREAK + db["hours"][1] if db else None
+
+
+def _broke(p, keys, hung, cutat):
+    """Whether daybreak's change comes now, before anything else: it is still the first hour, and every door of its
+    `hung` hangs in its frame (the player's region is the caller's to check)."""
+    db = p["daybreak"]
+    return _dawn(p) not in keys and all(hung.get(f) is not None and _admits(p, c, hung[f], cutat)
+                                        for f, c in db["hung"].items())
 
 
 def _twins(p, span=0):
@@ -441,11 +478,14 @@ def _hung(p, where):
     return hung
 
 
-def _holds(p, when, cs, hung):
+def _holds(p, when, cs, hung, keys=()):
     """Whether a walk link's condition (its fifth element) holds."""
     names = sorted(p.get("causes", {}))
     for k, v in when.items():
-        if k == "hung":
+        if k == "hour":                                # (daybreak) a way open at one hour only
+            if (_dawn(p) in keys) != (p["daybreak"]["hours"].index(v) == 1):
+                return False
+        elif k == "hung":
             if hung.get(v[1]) != v[0]:
                 return False
         elif k == "apart":
@@ -497,6 +537,11 @@ def _moves(p, state, nailed=False):
             ls[i] = to
         return n[:3] + (ks,) + n[4:7] + (tuple(ls),) + n[8:]
 
+    db = p.get("daybreak")
+    if db and here in db["at"] and _broke(p, keys, hung, cutat):
+        yield 0, db.get("say", f"the {db['hours'][1]} comes"), (
+            here, carried, locs, tuple(sorted(keys + (_dawn(p),))), thief, nails, car, lur, cs, cut, *tail)
+        return                                       # it comes by itself, before anything else
     for k, region in p.get("keys", {}).items():
         if region == here and k not in keys:
             yield 0, f"take key {k}", (here, carried, locs, tuple(sorted(keys + (k,))), thief, nails, car, lur, cs, cut, *tail)
@@ -507,7 +552,7 @@ def _moves(p, state, nailed=False):
         squeeze = len(more) > 1 and more[1]
         if squeeze and carried is not None:              # a squeeze: no door fits
             continue
-        if a == here and all(k in keys for k in need) and (len(more) < 3 or _holds(p, more[2], cs, hung)):
+        if a == here and all(k in keys for k in need) and (len(more) < 3 or _holds(p, more[2], cs, hung, keys)):
             yield 0, f"walk to {b}" + (f" (key {', '.join(need)})" if need else "") + (
                 " (squeeze)" if squeeze else ""), out(region=b)
     if thief & 1 and here == p["thief"]["zone"]:
@@ -946,7 +991,26 @@ def solve(p):
             raise ValueError("a site frame is for blank doors, and opens onto the level's pool: the level has none")
         if set(p["sites"]) & set(p["frames"]):
             raise ValueError("a site frame is no frame: not listed in `frames`")
-    start = (p["start"], None, tuple(
+    db = p.get("daybreak")
+    hours = [link[4]["hour"] for link in p["walk"] if len(link) > 4 and link[4] and "hour" in link[4]]
+    if hours and not db:
+        raise ValueError("a walk link with an \"hour\" needs `daybreak`, the level's two hours")
+    if db:
+        if any(p.get(k) for k in ("thief", "nailer", "dash", "pool", "sites")):
+            raise ValueError("daybreak is not modelled with a thief, a nailer, a dash, the Stray pool or site frames")
+        if (any(p.get(k) for k in ("twins", "befores", "then_frames", "before_frames", "afters", "old"))
+                or any(d.get("clock") for d in p["doors"].values())):
+            raise ValueError("daybreak is not modelled with times (twins, befores and the like, `old`, the clocked door)")
+        if len(db["hours"]) != 2 or db["hours"][0] == db["hours"][1]:
+            raise ValueError("daybreak has two hours, hours=(first, second)")
+        if any(h not in db["hours"] for h in hours):
+            raise ValueError(f"a walk link's \"hour\" is one of daybreak's hours {db['hours']}")
+        if not db.get("at") or not db.get("hung") or any(f not in p["frames"] for f in db["hung"]):
+            raise ValueError("daybreak needs `at` (regions) and `hung` ({frame id: colour}, each frame in `frames`)")
+        mine = set(p.get("keys", {})) | set(p.get("sights", {})) | {lu["key"] for lu in p.get("lures", ())}
+        if any(str(k).startswith(DAYBREAK) for k in mine) or "hour" in p.get("causes", {}):
+            raise ValueError(f"with daybreak no key begins with {DAYBREAK!r} and no cause is named \"hour\"")
+    start =(p["start"], None, tuple(
         ("frame", _now(p, d["frame"], d.get("span", 0)) if d.get("clock") else d["frame"]) if "frame" in d
         else ("thief",) if d.get("thief") else ("lean", d["lean"])
         for d in (p["doors"][c] for c in colours)), (), 1 if p.get("thief") else 0,
@@ -1022,16 +1086,22 @@ def lost(p):
     tests += [(f"key {k}", lambda s, k=k: k in s[3]) for k in sorted(set(p.get("keys", {})) | set(p.get("sights", {})))]
     if p.get("home_chain", {}).get("secret"):
         tests.append(("the secret way out", lambda s: _chain(p, s) == 3))
+    db = p.get("daybreak")
+    if db:                                         # a state's hour: 1 the second, or the first with the change due
+        hour = {s: _dawn(p) in s[3] or (s[0] in db["at"] and _broke(
+            p, s[3], _hung(p, dict(zip(sorted(p["doors"]), s[2]))), dict(zip(_blanks(p), s[9])))) for s in dist}
     out = []
     for what, there in tests:
         ok = {s for s in dist if there(s)}
+        # (daybreak) the last hour at which any state has it: from a later one it is gone for every play, not lost
+        last = max((hour[s] for s in ok), default=True) if db else None
         todo = list(ok)
         while todo:
             for s in back.get(todo.pop(), ()):
                 if s not in ok:
                     ok.add(s)
                     todo.append(s)
-        bad = [s for s in live if s not in ok]
+        bad = [s for s in live if s not in ok and (not db or hour[s] <= last)]
         if bad:
             out.append((what, bad[0]))
     return out
