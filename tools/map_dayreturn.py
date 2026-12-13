@@ -69,6 +69,7 @@ THEN on the fence beside the canopy, x -256..-192), down at the start: NOW the
 bell behind it can be seen and shot only while it was left up THEN.
 """
 import math
+import os
 
 import ajarmap
 import ajarthen
@@ -79,6 +80,7 @@ import map_hinges2
 import map_hinges3
 import map_hinges5
 import puzzle22
+import square22
 from ajarmap import RED, BLUE, GREEN, YELLOW, far_id, HOME
 from ajarthen import Times, NOW, THEN, THEN_ID
 from udmf import Map, rect, MONSTERS
@@ -102,6 +104,20 @@ NIGHT, DAY = ten.NIGHT, 224         # the square's light NOW (MAP10's) and THEN
 LIVERY = {NOW: "B", THEN: "E"}      # the old bus (gfx_bus) and the new one (gfx_dayreturn)
 STONE = "TANROCK2"                  # Doom's stone (as MAP21's), where a way was THEN and is not NOW
 BRASS = ("AJXA", "AJXAF")
+TOWN_DEFAULT = "mix"                # THE LOOK (below): AJAR_TOWN unset is "mix", Vadim's picks (look22.MIX)
+
+
+def then_look_name(slot):
+    """THEN's name of the look's picture of a slot without parameters (AJJ<look><slot>0), or None in the plain level
+    (AJAR_TOWN=0, no look)."""
+    if (os.environ.get("AJAR_TOWN") or TOWN_DEFAULT).strip() == "0":
+        return None
+    import look22
+    n = look22.setting(TOWN_DEFAULT)
+    lk = look22.MIX[look22.gfx_look22.SLOTS[slot]["group"]] if n == "mix" else n
+    return f"AJJ{lk}{slot}0"
+
+
 SKY_TAG = 2200                      # THEN's sky sectors: the day sky (a sky transfer, Static_Init 255)
 SQUARE_TID = 2201                   # the square's company NOW, woken by the turn (map22.zs)
 KIOSK = ten.KIOSK
@@ -229,6 +245,7 @@ TIMETABLE28 = "AJ28DT2"                 # THEN the shelter's timetable: MAP28's 
                                         # N4 at night under a rule; gfx_return_dressb.timetable28): AJ22TT until
                                         # 2026-12-11 (PLAN.md, "MAP22: the town THEN behind the square's gate", C)
 MOUTHS = {}         # (copy, door number 1..8): its mouth (NOW's coordinates)
+LANE_LAMPS_THEN = ((-256, 424), (288, 424))     # THEN on the lane's north side (MAP28's and MAP29's; task square-now)
 for c in t.copies:
     S, L, then = AT_[c.when], (DAY if c.then else NIGHT), c.then
     ajarmap.fitted(S, (-512, -640, 224, -48), [
@@ -299,6 +316,13 @@ for c in t.copies:
                                             (7, 122), (8, None)], step=(0, -16))
     # lamps and benches, at both times
     things(S, LAMP, (-480, -176), (192, -80), (-480, -608), (192, -608), (480, -80), (-616, 424), (616, 424))
+    if then:                                         # THEN the two lamps on the lane's north side that MAP28 and MAP29
+        things(S, LAMP, *LANE_LAMPS_THEN)            # have there (task square-now: the reference mended)
+
+# THEN every bench a body (task square-now; PLAN.md, "The square with the bus is one place": the reference's own mend,
+# MAP30's lane benches: seat 16, ends 28, back 44), facing the bus; its sides THEN the look's bench (the picture MAP30's
+# and the forecourt's bench wear by name; the slabs of the other stop keep the look's slot in use)
+square22.bench_bodies(m, AT_[THEN], side=then_look_name("BE"))
 
 # THEN door 6: frame 123, brass, any colour door; no twin (the clocked door will not hang there)
 t.then.frame(*MOUTHS[THEN, 6], (0, 1), 123, twin=False, trim=BRASS)
@@ -1796,8 +1820,6 @@ PUZZLE = puzzle22.PUZZLE22
 # THE LOOK (tools/look22.py, tools/gfx_look22.py): THEN's own surfaces, forty years younger than NOW's. AJAR_TOWN 1, 2,
 # 3: that look for every group; 0: the plain level as it was before the looks, and the look's files are not imported;
 # unset or mix: Vadim's picks (look22.MIX), the level in the game (chosen 2026-11-29: look 1, Working Day).
-TOWN_DEFAULT = "mix"
-import os                                                               # noqa: E402
 if (os.environ.get("AJAR_TOWN") or TOWN_DEFAULT).strip() != "0":
     import sys                                                          # noqa: E402
     import look22                                                       # noqa: E402
