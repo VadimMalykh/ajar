@@ -308,12 +308,13 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
 - **The square with the bus the same in every map at each time** (Vadim, 2026-12-13: "All should be identical (for
-  it's corresponding time), because it's the same place"). MAP10 NOW, MAP22 NOW and THEN, MAP28 THEN, MAP29 THEN
-  and NOW differ from MAP30 at the same time (houses and the depot's range, sky height, kiosk, museum, shelter,
-  gateway and forecourt, pockets and lane in MAP29 THEN, the block bus, dressing): see "The square with the bus,
-  compared across MAP10, MAP22, MAP28, MAP29 and MAP30" at the end. `tools/squarecheck.py` lists each difference;
-  a map's mend strikes its groups from the tool's `OWED`, and the last one makes `--strict` a failing check of the
-  build. Which side wins where MAP30 has less (kiosk, museum, dressing) is his to say.
+  it's corresponding time), because it's the same place"). The reference is MAP22's square ("The square with the bus
+  is one place", at the end): THEN as built, NOW the same place forty years on (task `square-now`, "The square NOW:
+  the same place forty years on", at the end; the table THEN -> NOW in `tools/square22.py`). **Done 2026-12-13: MAP22
+  NOW and MAP10 NOW** (squarecheck: MAP10 NOW against MAP22 NOW 0, MAP22 NOW against MAP22 THEN through the table 0,
+  `--across`). **Owed still:** MAP29 NOW and THEN (task `square-29`), MAP30 NOW and THEN (task `square-30`), MAP28
+  THEN (task `square-28`); each strikes its groups from the tool's `OWED`, and the last one makes `--strict` a failing
+  check of the build. Not played by him.
 
 ### MAP17 "Made to Order"
 
@@ -391,6 +392,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   2026-12-10:** all four (the cage, the key board with key 1, the evening doors, the board of honour); no note.
 
 ### MAP22 "Day Return"
+
+- ~~**The square NOW as the reference's place forty years on**~~ **Built 2026-12-13** (task `square-now`; PLAN.md,
+  "The square with the bus is one place: the reference"): NOW the houses round the square over the open ground
+  under the night sky at 512 (the museum's storeys dead and boarded), the depot's range NOW, the old bus a block,
+  the gateway's weathered piers with a fence panel between them and the forecourt and the High Street NOW seen over
+  it, the lamps' pools, the benches bodies; THEN's benches bodies and its lane's two lamps. See "The square NOW: the
+  same place forty years on", at the end. Not played by him. **Weak, his to judge**: the lamps' pools are faint on
+  the asphalt; NOW's lane has two lamps more than MAP10 had.
 
 - **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
@@ -62049,3 +62058,47 @@ sills, damp at the foot; the windows dead (dark glass, a dull glint of the stree
 torn along their foot, the sashes' paint grey and flaking. Three bays of 64, laid by place: `AJ29QMN` both windows
 dead, `AJ29QMB` the lower boarded with weathered planks nailed across and a pane of the upper broken through, `AJ29QMC`
 the upper boarded. Looked at at 4x beside AJ29QM.
+
+**What is built where.** `tools/square22.py` is the place's code, imported by MAP22's builder (`map_dayreturn.py`,
+both copies) and MAP10's (`map_hinges10.py`, through `Here`): `ground()` (the square, the shelter, the pockets, the
+lane, the bus's faces and ends as a block; THEN's look is put on afterwards by look22 as before), `lamps()` (the
+square's nine lamps: MAP10's seven and the lane's two), `gateway()` and `street()` (the gateway the same at both times:
+the weathered piers, no lintel, the street open to the sky; at the passage's far end THEN MAP29's bars, NOW a fence
+panel as high as the fence; the forecourt and the High Street's first 896 behind it in the time's pictures, NOW the
+first-aid post's front gone and the street clock stopped), `finish()` (the bus a block, `raise_square_sky`,
+`houses`, `depot`, NOW `pools`, `sky_rule`), `bench_bodies()`, and for MAP10 alone `fixtures_now()` (MAP22's three
+fixtures as NOW finds them, standing still: the kiosk's dead handle, the stop's first-aid post open and empty with its
+shutter rusted to a stub, the depot's bus gate's leaf down). MAP22 THEN is made by the same code as before, line for
+line: its THEN half compared side for side (every line, side, sector and thing) before and after the move: identical.
+MAP10's own stays: its puzzle (frames 101, 102, GREEN's far side, the stray place in door 4, the brass pair, the night
+room and its hole down into the shelter), its kiosk window, its things and ambushes, its depot's gate sill (48).
+
+**The sky rule NOW** (`square22.sky_rule`, asserted at every build for MAP22 THEN, MAP22 NOW and MAP10): THEN's rule
+at either time: no sky in the square's box lower than 512 but the bus's door stubs; every closing strip a house's foot
+under the soffit; every foot's edge on open ground carrying its house's front of the time (the museum's NOW by the
+bay, the depot's range NOW `AJBD?`), the bus a block, nothing blocking across the lane, the pockets whole, the street's
+mouth open, the fence from the west front to the west pier, and between the piers the bars THEN, the panel NOW.
+
+**squarecheck.** `REFS`: MAP22 for NOW and THEN, MAP30 for BEFORE and AFTER. Before the task (main's package, against
+MAP22 NOW): MAP10 NOW 18 (south 1, east 4, north 3, gate 10). After: **MAP10 NOW 0** (5 set aside: MAP10's night
+room's hole and MAP22 NOW's depot sill, new rule "the level's own", `OWN`); MAP22 NOW and THEN are the reference.
+New `--across`: MAP22 NOW against MAP22 THEN through the table: **0** (12 set aside: the table's pictures laid at
+other columns, the kiosk's door, the shelter's brass door, the gate's bars against the panel, the depot's sill). The
+others now (MAP22 NOW the reference forty years on): MAP30 NOW 118, MAP29 NOW 137, MAP30 THEN 109, MAP28 THEN 112,
+MAP29 THEN 116; `--strict` passes; struck from `OWED`: MAP10 NOW's four groups, MAP30 NOW's lane and north side
+(MAP22 NOW now has its sky and depot range); added: MAP29 NOW's pockets and lane (the sky at 144, task square-29).
+The self-test passes (the bench's pool patch moved with it is not an entry).
+
+**Tests.** MAP22 MODE 16 (new; `tools/smoke_MAP22_16.cfg`): seventeen views NOW, then through door 8's doorway (3)
+with the old bus a block, both ways: an imp walks through (26 tics), a hitscan shot and an imp's fireball pass and
+hit a zombieman on the far side: 7 checks, 0 failed (the same on main's maps with the free bus: the doorway was never
+the block's question). Every other MAP22 and MAP10 mode: see the counts below.
+
+**Departures.** The lane has two lamps more than MAP10 had (THEN's, MAP28's and MAP29's: the place's nine). NOW's
+fence along the forecourt is laid by place as every NOW fence (THEN's from its line's start). MAP10's lamps' pools are
+NOW's, not MAP07's DIM pools. The square's pools split the open ground into many sectors (MAP22's and MAP10's WADs
+grow by about 290 KB each).
+
+**Weak.** The benches seen from the south show their backs, a 44-high green slab striped by the 16-high bench picture
+tiled (AJEND14 retaken: the square by day with them); the pools of lamplight read faintly on the asphalt; the
+museum's NOW storeys keep MAP29's brick colour under the grime.
