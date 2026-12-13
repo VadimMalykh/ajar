@@ -43,7 +43,8 @@
 //   BLUE taken meanwhile and none comes), PINK's stay; YELLOW back (one spot taken: that one waits); PINK down BEFORE,
 //   PINK's NOW and THEN away; the killed stay killed, no old bones NOW for one killed THEN; 14 the greeting: X1's imps
 //   out through BLUE at him in the square; 15 BLUE first taken: its company comes unseen and through the gateway into
-//   the square; YELLOW first taken THEN: its company into the Palace's foyer; 16 the nests: X2's out by b at him in
+//   the square; YELLOW first taken THEN: its company into the Palace's foyer (the placed companies out at its first tic:
+//   the ambushers alone); 16 the nests: X2's out by b at him in
 //   the aisle, X3's out by c at him in the market; 17 the bus: a chasing imp does not pass the squeeze; shots through
 //   doorway 2 between NOW and THEN, measured; 18 views of the fights (smoke_MAP30_18.cfg).
 
@@ -1546,6 +1547,9 @@ class Map30Test : EventHandler
 			if (T() != 1) break;
 			Hunting(mo, true);
 			h.keepAmbushers = true;
+			// the placed companies out: the ambushers' own way is tried, not the street's fight (awake, the exchange
+			// and the archway see him through the gateway, come up the street and fight the hall's in crossfire)
+			for (int i = 0; i < mc.mon.Size(); i++) if (mc.mon[i]) { mc.mon[i].ClearCounters(); mc.mon[i].Destroy(); }
 			n0 = mc.mon.Size();
 			TakeOrHang(mo, 105);
 			Check("blueTakenNow", h.carried == blue, h.said);
@@ -1611,10 +1615,12 @@ class Map30Test : EventHandler
 			if (T() != 1) break;
 			watch.Clear();
 			for (int i = 0; i < mc.mon.Size(); i++) if (mc.monCo[i] == 1 && InPlace(mc.mon[i], 6, AjarThen.T_NOW)) watch.Push(mc.mon[i]);
-			Pose(mo, 3120, -3320, VectorAngle(100, -104));
+			Pose(mo, 3180, -3424, 0);             // up the clock's aisle to c, past the baron (X3 sees him through c)
 			Next();
 			break;
 		case 3:
+			// seen, he steps back up the aisle (standing at c he is in the way out of it: AjarSense's RoomBeyond)
+			if (T() == 35) Pose(mo, 3160, -3320, VectorAngle(60, -104));
 			if (Upto(InAny(watch, AjarThen.T_NOW, 2416, -3744, 3216, -3104), 1200, "nestX3OutThroughC", String.Format("%d of X3; ", watch.Size()) .. Nearest(watch, mo)))
 				Done();
 			break;
