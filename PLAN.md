@@ -1117,6 +1117,13 @@ version, not the map. Owed**, each struck by the task that builds it:
   shows it walled up); the three rooms are new back rooms behind the east fronts, not places of part 1 (the third is
   south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
   bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
+- **His third play (2026-12-13; "MAP30: Vadim's third play, the end's five notes", at the end)**: ~~the bus's card
+  without brackets~~, ~~the night room longer (6400)~~, ~~the trap: BLUE's face on the old hall's gallery opened onto
+  the true cell~~ (the far sides no door opens shut at load), ~~the flood jammed in GREEN's doorway~~ (the crowd
+  passes through itself at GREEN, and a watchdog), ~~a cast call in the closing sequence~~ (all built, task
+  `map30-end2`). **Still owed of it**: YOUR EARLIER SELF and OUR HERO look the same in the cast (the game draws an
+  earlier self as the marine); the flood now reaches the hall faster (of the first 30, 26 to 28 in the hall by 30 s
+  where it was 15 to 17), which bears on the flood's balance above; not played by him.
 - **His second play (2026-12-12; "MAP30: Vadim's second play", at the end)**, each struck by the task that builds
   it: ~~no house over the street at the square's south side, the street open over the gate as MAP29's~~ and
   ~~behind the bus no sky over a fence, houses in full: the bus as a true block~~ (both built, task `map30-square2`,
@@ -61263,3 +61270,123 @@ both street ends, AFTER beside NOW and THEN; the boards were labA, labC, labB in
 - The stone inside a wound stays the brightest part of a dark front. That helps it read from afar, though it is
   not darker toward the depth everywhere.
 - Not played by Vadim.
+
+## MAP30: Vadim's third play, the end's five notes (task `map30-end2`, 2026-12-13)
+
+His notes, 2026-12-13, five on MAP30's end, all built here. The counts are at the end of the section.
+
+**1. The bus's card without brackets.** The closing card's left column said where the bus comes from in brackets. It
+now reads "after the Soviet film «Гостья из будущего»|Guest from the Future, 1985" (finale.zs, CARD_LEFT).
+
+**2. The night room longer.** His words: "Map30 - can we make it even longer?" `NIGHT_LEN` in tools/ajarend.py is
+6400 (1600 before), in MAP30 and LOOP alike; the room is otherwise as it was (the runner its whole length, candelabra
+every 256, the two ends). It fits where it was: x 9936..16464, y -10400..-10144 with its recesses and stubs, nothing
+else within 512 in either map; both maps stay within x -1200..16464, y -12288..17552, and the times' rule reads
+every point of it as AFTER (it tells times by y alone). Nothing in loop.zs names the length: the room's places are
+found from its lines. What knows the length follows it: looptest.zs's limit for the walk to the mouth is now 200 +
+length / 5 tics; MAP30's limit for the end's walk is 3600 tics (3000); the walks' smoke waits are 3200 (LOOP 1 and 2,
+from 2400) and 11800 (MAP30 2, from 11000). LOOP MODE 5 takes a second view of the room, from its middle. Seen in
+those views (4x crops of the far end): from the west end the mouth is a small brass frame with the cell's dark inside
+at the vanishing point, from the middle the same larger; no black hole, no seam.
+
+**3. The trap: the blue door that leads into the start room.** His words: "Map30 - in the last room, I tried to open
+blue door (exit frame) just in case, and somehow I went to the start room, but without any door there, just empty
+frame. I trapped there." The cause, proved on main's code by LOOP MODE 19 and MAP30 MODE 19: the old hall AFTER shows
+the far sides of MAP01's BLUE (on the gallery's north wall) and YELLOW (in its east wall), ids 2692
+and 2694 that no door opens (tools/ajarend.py OLD_IDS); the true MAP01 has YELLOW's 2698 likewise (its YELLOW is left
+out). Every portal line is authored with a target, here MAP01's frame 101, and the game empties at load only the far
+sides of the doors there are (AjarHandler.WorldLoaded). These three were never emptied: they stood open onto 101 from
+the start. Walking into BLUE's face on the gallery put him in the true cell through 101, with 101 empty and RED still
+in the old frame: MAP01's start room with an empty frame and no way on. YELLOW's face in the old hall did the same.
+(BLUE's 2696 in the true MAP01 was emptied, as the true MAP01's BLUE door is there.) Of the line portals open at the
+start of LOOP, five belong to the end (111 and 261, 113 and 263, the mouth) and these three were the rest; MAP30's 45
+others are the town's (the bus's doorways, the picture house's ports, the doors hung and their old selves).
+The mend: loop.zs shuts the four at load (`LOOKS`, each with its own door face). They are walls now, as any shut far
+side; walking into one says nothing, as walking into a shut far side never does.
+The trap search (LOOP MODE 19, 25 checks; MAP30 MODE 19 hands over to it at once): each of the four faces walked into
+from in front of it; then the end from the old cell by real movement and USE: RED taken off 111, hung again, taken
+again; a step into the capsule and back into the old cell (RED in hand, the time door open); into the capsule
+(Arrive), back at the shut time door and USE at it; the scene; a step out into the night room short of GoneOut, back
+into the capsule, out again, USE at the open west end; past 48 (GoneOut: RED leans in the true cell), back at the
+shut west end and USE; through the mouth and at once back south (he can step into the stub behind the cell's south
+wall until he is clear of it, and walks out again, then it is a wall); USE at the south wall and at the empty 101; RED
+taken, hung in 101, taken down again, hung again; a step into MAP01's hall short of 192 and back; through: THE END.
+Every tic from RED's first time off the old frame the rule is asserted (neverWithoutWayOn): in the old cell RED in his
+hands or hung or the time door open; in the capsule its door open or the scene still to open it; in the night room
+the mouth; in the true cell RED in it, in his hands or hung; in MAP01's hall only with RED hung; in a recess only
+while crossing; nowhere else. And every tic no line of the end's (111, 2682, 2683, 2684, 101, 201, 112, 261, the four
+faces) opens onto anything but what ajarend.py says (portalsAsBuilt). On main's loop.zs: trapLook2692Shut,
+trapLook2694Shut and trapLook2698Shut fail (each walk ends in the true cell), portalsAsBuilt fails, the rest pass. With
+the mend: 25 of 25, in LOOP and in MAP30. Nothing else trapped him in the search: the rule held at every stage.
+
+**4. The flood jams in GREEN's doorway.** His words: "in map30 just get this situation - two pinkies just blocked the
+door, and nobody can go out there". FLOOD MODE 10 (new): led, 60 s, he stands in the hall's north-east corner, far
+from GREEN, not killable, not shooting; demons only (mix 4, new) or the level's own mix (mix 3); five seeds each. One
+of the flood waits once it has been in the vault 2 s after it appeared; the gap is the time since the last came into
+the hall (or since one began to wait, if later); the check is that the longest gap is at most 2 s
+(floodNeverStalls). Where it stalls the test tells who stands at GREEN's far side.
+On main's flood code every run failed: demons only the longest gaps 3.7, 3.5, 2.9, 3.1 and 3.0 s (1 to 5 gaps over 2 s a
+run, up to 9 waiting at once), the level's mix 4.0, 4.1, 5.1, 2.7 and 3.2 s (5 to 7 gaps over 2 s, up to 14 waiting). In the stalls the waiting stood in a knot in front of the vault's
+mouth, lined up on it, none moving; the one at the mouth (2 to 6 from its line) did not cross. The engine does not
+take a monster through a portal line onto a place another body fills (one just come out stands in front of GREEN's
+frame in the hall), and two side by side in the opening hold each other.
+The mend (flood.zs): the flood's monsters do not block one another while they are in the vault or in the hall within
+192 of GREEN's frame: there they are of one species, AjarFloodCrowd, with bThruSpecies (the engine's own rule: a thing
+with it passes through things of its species). Out of that ring each is its own species again and solid to the rest,
+but only once it overlaps none of them. They are solid to the player and his shots throughout. AjarSense.RoomBeyond
+(enemies.zs) does not count one it would pass through as standing in its way (one line; no other actor in the game
+sets bThruSpecies, so nothing else changes). With the crowd alone (help=0, two seeds each) demons only went through
+with gaps of 0.2 and 0.6 s, but the level's mix still stalled 2.1 and 2.4 s (imps and zombiemen lined up at the mouth).
+So the watchdog as well (`help`, on by default): while one has waited 2 s or more and none has come out for 60 tics,
+the waiting one nearest GREEN's far side is set just inside the hall in front of GREEN's frame, facing in, and leaves
+the opening as AjarSense.Crossed has one do. With both, all ten runs pass: demons only the longest gaps 0.6, 0.2, 0.1, 0.1 and 0.3 s, never more than one waiting, the
+watchdog never acting; the level's mix 1.7 s in each run (the watchdog's 60 tics: it acted 4, 6, 1, 4 and 4 times a
+run), at most 3 waiting.
+The rate through the door: of the first 30 spawned (one a second; nobody killed), into the hall by 30 s: before,
+demons 20 to 23, the level's mix 15 to 17; after, demons 29, the level's mix 26 to 28. The flood now reaches the
+hall almost as fast as it appears; on the gallery it will press him sooner than before (the flood's balance, still
+owed, is to be judged by his play on this).
+At an ordinary door (enemies.zs, not changed): the same weakness is there in principle. AjarSense leads one monster at
+a time to a door's middle line; one standing in front of the far mouth makes the next wait (RoomBeyond) and, if it is
+already in the opening, back out after a second (GiveUp); nothing moves the one standing beyond. In the other levels
+monsters come to a door in ones and twos and the one beyond walks on, so it shows rarely; only the flood sends a
+stream. Not measured outside the flood.
+
+**5. The cast call.** His words: "Map30 - In final clip should we add our company? (door thief and others)". As Doom
+II's, inside the closing sequence (finale.zs): after picture 17 (card 6, "Idea and development", is over pictures 15
+and 16) and before picture 18 (THE END's card), 665 tics (19 s): THE DOOR THIEF, THE LODGER, YOUR EARLIER SELF, OUR
+HERO, each alone for a quarter of it (166 tics), fading in and out as the cards. Each walks on the spot towards the
+viewer in its own walk frames, front rotation, 4 tics a frame (the thief VILE A..F and the lodger SKEL A..F as their
+WalkLoot and Prowl states, the marine PLAY A..D), drawn as in play: one scale for all (140 world units to the screen's
+height: the marine 56 high is two fifths of it), the thief at 0.6 in the shadow stencil (STYLE_TranslucentStencil,
+0A090E, 0.7) with RED on its back (AJD1 at 0.72, 6 up, behind it) and the brass eyes at 41, the lodger in the stencil
+at 0.6 with the eyes at 70, the earlier self and the hero in the player's colours. Behind them the night room's wall
+(AJXW2) tiled at half brightness, its skirting on the gold runner (AJXR2) along the bottom, the feet in the runner's
+middle, the name under it in the cards' lettering. The pictures are now 5 s apart (6 s before): the 19 s go to the
+cast, the sequence is still 4627 tics, the title's cell keeps its 462 tics (13.2 s), the cards keep their pictures.
+Skipping is unchanged.
+Departure: a candle's light behind each figure (a soft warm pool drawn in cells, Screen.Dim): the lodger, a near-black
+shadow, was invisible on the ink wall at half brightness (only its eyes and its legs over the runner showed, frame
+looked at); against the light it reads as a dark revenant, as against a lit wall in play. No other being of the game's
+own has a look of its own: the crew's figures are marines (AjarCrewFigure is an AjarGhost), and the game's workers
+are two kinds, the thief and the lodger (AjarWorker).
+LOOP MODE 16 checks the cast in order, one at a time, after card 6 and before THE END's card, and the title cell's 13 s
+at full time (finaleCastCallInOrder, finaleTitleCellKeeps13s: 10 checks); MODE 18 takes a frame over every member.
+
+**Weak.** YOUR EARLIER SELF and OUR HERO look the same: the game draws an earlier self as the marine in his colours
+(pale only while it winds time), so the cast shows the marine twice under two names. The candle's light shows its
+cells faintly in a 2x crop. The trap search walks into the faces; USE at them is not tried (a far side has no USE).
+The watchdog moves a monster about 40 units through GREEN when it acts; the player, in the hall, would see one appear
+in front of the frame (in the level he is on the gallery or in the cell by then). Not played by Vadim.
+
+**Checks** (the full build of 284553a, into the task's scratch; main's counts in brackets): LOOP MODE 1 walkDone 69/0 (69),
+2 killedInCell 51/0 (51), 3 outside 2 (2), 4 opening 11 (11), 7 mouth 18 (18), 8 outside 2 (2), 12 ruinWalk 13 (13), 15
+slowDoors 14/0 (14), 16 finale 10/0 (8: the cast's order and the title cell's 13 s are new), 17 finale 7/0 (7), 18 10/0
+(frames: the four of the cast, the card without brackets), 5 picturesDone 1/0 (the night room from its west end and its
+middle), the new 19 traps 25/0 (main's loop.zs: 4 failed); MAP30 MODE 1 29 (29), 2 map30Done 30 and its end walk 68
+(30, 68), 3 24 (24), 5 64 (64), 10 45 (45), the new 19 traps 25/0 (main's: the same 4 failed); FLOOD MODES 1 to 6 and 9
+6/0 each, 7 11/0 (main's package 11/0), the new 10 7/0 (longest gap 0.1 s; main's flood code fails it in all ten runs);
+MAP31 MODE 3 the same 93 checks as main's package, none failed (main's package, run beside it, failed
+aLastKillForEveryHall once: time.zs, not touched here). mapcheck MAP30: the known pit only (sector 1886), 2519 sectors;
+LOOP: its four as main's (the pit, three VOID things). thingcheck 0 on both. tools/pkgdiff.py against main's package
+of this task's base: 9 entries differ, MAP30.wad, LOOP.wad and the seven .zs changed, nothing else.
