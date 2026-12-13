@@ -62589,3 +62589,108 @@ armrest is a step of 24). bandcheck: new steps are the bench's faces (an armrest
 picture). The package against main's: the five maps, their scripts, the pictures of the place, AJEND14, 18 and 19 (18
 and 19 taken again with the place's bench), mapinfo.txt's comment; every other entry identical. squarecheck runs in
 the build and passed. Sheets looked at by the session: every row MAP22's at its time.
+
+## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
+
+**Vadim**, 2026-12-13, on what is left for MAP30: "Yes, start with company and fights. I played current version and
+all looks good so far." (his fourth play; taken as his yes to the looks built since the third: the square at four
+times, AFTER from afar, the depot's front, the end's five notes. Not a word on the flood's balance.) Everything
+below is Claude's; it is stage 2 of "MAP30: the second version, the town whole" without its secrets.
+
+### The rule
+
+**Doom comes into the town by the lines, and there is more of it the longer a line has hung.** A line is one of the
+three doors left hanging; at each later time its old self stands open in the same frame onto its room (X1, X2, X3),
+and what is Doom's at that time came out of that room by that door. So:
+
+| Time | Old doors standing open | Doom's |
+|---|---|---|
+| BEFORE | none (PINK is new) | **nobody**: the town in peace, by day |
+| THEN | PINK's, ten years (frame c, the market, onto X3) | a few: the first comers, in the market and at X3's way out |
+| NOW | PINK's, fifty years (c, the market, X3); YELLOW's, forty (frame b, the Palace, X2) | much: the Palace, the market, the street at night |
+| AFTER | all three | everything but the square (the leak, as built) |
+
+He walks backwards through the times and Doom thins with every step, to nothing BEFORE; then he comes back
+through a town put right at each time, and opening the hall lets all of it loose again (the flood).
+
+**A company is its line's.** Each monster NOW or THEN belongs to the old door it came by (three companies: YELLOW's
+NOW, PINK's NOW, PINK's THEN). While that old door does not hang in its frame at that time (b or c: the door taken
+down at its own time), the company never came: its living are away (as the leak's tenants: out of the level, back
+on their own spots if the door is hung into that frame again), its dead and what they dropped are gone with them,
+its ambushers that have not come do not come. So on his way back NOW's square and THEN's are clean: no monster, no
+corpse. It is the leak's rule AFTER (taught at the level's first door: BLUE down NOW, R1 free AFTER), by line
+instead of by region. The supplies are the town's and stay.
+
+**What can come is what fits a door** (the flood's kinds): zombieman, shotgun guy, chaingunner, imp, demon, spectre,
+lost soul, cacodemon, hell knight, baron, revenant. No mancubus, no arachnotron, nothing bigger. Nobody stands
+where only a climb leads (roofs, ledges): they came by a door and the drops. Cacodemons fly.
+
+**Nothing comes in a flash that he can see.** An ambusher's spot is inside a room or behind a front, and it walks
+out by a doorway.
+
+**The bus's doorways stay shut to monsters** (their squeezes, as every squeeze in the game): each time's fight
+stays at its time, and BEFORE is safe. This overturns the stage's first outline ("THEN peace until YELLOW is taken,
+then the company comes through the bus's doorway from NOW"): nothing is Doom's cause at the bus, and MAP29's turn
+already was that. `then.zs`'s company (stand-ins and old bones at a later time) does not apply to these monsters at
+all: a monster killed THEN leaves no bones NOW, since with PINK down it was never there. So the question the
+four-times lab left ("the bus's doorways left out of `LinkedAt`, or no monsters but AFTER's") needs no answer.
+
+### NOW, the night (skill 3: about 76; places in NOW's coordinates; the worker moves a spot to free floor where needed)
+
+| Company | Line | Where | Who |
+|---|---|---|---|
+| The greeting | YELLOW | X1 NOW (down the chain from X2): they see him through BLUE from the square and come out of the door he is to take | 3 imps |
+| BLUE taken (first time) | YELLOW | ambushers in X1 and in the night room's hall, unseen (BLUE's view shuts as it comes down); out by the hall's mouth into the forecourt and through the gateway at him | 4 shotgun guys, 3 imps, 2 demons, 1 chaingunner |
+| The exchange | YELLOW | R1, under X2's way out (y -1008..-944) and round the porch; not deaf: the square's shots bring them north | 2 zombiemen, 2 shotgun guys, 2 imps |
+| The archway | PINK | R2, under X3's way out (y -1648..-1584), by the archway and the arcade's mouth | 3 imps, 2 chaingunners, 1 revenant |
+| The arcade and the lane | PINK (arcade), YELLOW (L2, L3) | the second way, to the back exit beside frame b: lighter than the street | 2 spectres in the arcade; 2 imps in L1; 2 zombiemen and a shotgun guy at the back exit, their backs to L3 |
+| The site | PINK | R3's north part, by the hoarding and the safe deposit's front | 2 demons, 2 imps, 1 hell knight |
+| Over the street | PINK | over the south half, from the viaduct's end, north when they see him | 3 cacodemons |
+| The market | PINK | the hall (not on his way: across the street from the Palace's front, so those by the gateways see him there and come out): the largest arena, and the prize | 5 imps, 3 shotgun guys, 2 chaingunners, 3 demons, 2 hell knights; a baron under the clock before frame c; in X3 NOW 2 revenants and 2 imps, out by c |
+| The Palace | YELLOW | the foyer; the auditorium's dark rows; X2 NOW, out by b at the screen's end when he is in the aisle | foyer 2 shotgun guys, 2 imps; auditorium 5 spectres, 2 imps on the top tier; X2 2 hell knights, 2 revenants, 3 imps |
+
+The necessary way (the square, the street, the Palace, X2, X1) is about 6,000 of the 10,700 hit points; the market
+is a choice, the lane the cheaper way in.
+
+### THEN, by day (skill 3: 18)
+
+All PINK's (ten years). R1 is empty: the walk from the stop begins in peace.
+
+| Company | Where | Who |
+|---|---|---|
+| The first out | R2, under X3's way out | 2 imps |
+| The market | the hall among the stalls; X3 THEN, out by c | 4 imps, 2 demons, a hell knight by the clock; X3: 2 imps, 1 revenant |
+| YELLOW taken (first time) | ambushers inside the market's gateways; across the street into the Palace's foyer as he carries YELLOW out | 2 shotgun guys, 3 imps, 1 chaingunner |
+
+### BEFORE and AFTER
+
+BEFORE: nobody. AFTER: as built (the leak's fourteen tenants; only X1's three are ever met, at the start: a taken
+stretch is behind Doom's wall, a freed one is empty). The freed street AFTER stays empty: the last walk to the
+breach is quiet.
+
+### Supplies (the kinds and places; the numbers by `budget.py`, reckoned for each time alone)
+
+Plain pick-ups, the same on every skill. No `AjarKept` (he is NOW before he is THEN).
+- **NOW**: by the shelter a box of shells and two stimpacks. In the forecourt a chaingun and a box of bullets by
+  the fallen panel, green armour at the bench. At the exchange's porch the super shotgun, shells, a medikit. At the
+  archway shells, bullets, a medikit. At the hoarding shells, stimpacks. Under the Palace's canopy two medikits,
+  shells, bullets. The foyer: shells, a medikit. The auditorium: shells on the top tier; a medikit and bullets by
+  b. The lane: bullets and stimpacks at the back exit; shells in the arcade. **The market's prize**: the rocket
+  launcher and two boxes of rockets under the clock, blue armour on a stall, a backpack, shells, bullets, three
+  medikits. Nothing in the rooms.
+- **THEN**: the town's own, open by day as MAP29's: the market's first-aid post (two medikits behind its shutter,
+  up by day) and the foyer's fire point (the berserk pack, its glass broken by day); shut NOW. A box of shells in
+  the foyer, bullets on the scales' stall.
+- **BEFORE**: the market's first-aid post, two medikits. Nothing else: what he carries into the end is what NOW and
+  THEN left him.
+- Aim, skill 3: NOW's supplies with the shells he starts with 1.6 to 1.8 times NOW's hit points, and the necessary
+  way alone (without the market's prize and the lane's) 1.5 times its own monsters; THEN 1.5. Skills 1 and 2 by the
+  generator's thinning.
+- **The flood**: more in his hands at the gallery than the lab measured (the launcher, if he took the market).
+  Not balanced here; it is the item "The flood's balance", his to play.
+
+### Left out, owed
+
+Secrets (the outline's "one a time at least"): none here; they want places of their own (the cold store, the
+kiosk, a cause BEFORE that opens something NOW) and are a task after this one. The audience's old bones in the
+Palace NOW, MAP29's killed (an idea, not weighed). A fought walk by script on skill 3.
