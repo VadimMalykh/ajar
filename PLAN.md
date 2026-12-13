@@ -1014,9 +1014,11 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   and just straight"; agreed in outline 2026-12-13: "Yes, go with your pick (just plan, no development yet)", and no
   route board: "Much better if we can make him left doors in exactly places we need as part of the puzzle").
   "MAP29: the fourth version as agreed", at the end. **Read, modelled and the design put to him on 2026-12-13
-  ("MAP29: the fourth version: the reading, the model, and the design as put to Vadim", at the end); three questions
-  wait for his answer (RED at the end: in his hands or on the rest in the cell; the bench that takes him only when
-  both lines hang; the size, 8 or 9 door actions against 11). Nothing built.** What the model changed: the night
+  ("MAP29: the fourth version: the reading, the model, and the design as put to Vadim", at the end). His answers
+  the same day ("His answers", in that section): RED goes home in his hands (no cell, no stand, no new rule); no
+  bench: the morning comes by itself when he steps into the street with both lines hung (modelled: 8 door actions,
+  0 stuck, one end); the size he judges by play. Nothing built: the build in stages is the next step.** What the
+  model changed: the night
   room moves into the Palace and RED hangs in its brass frame as the day's line into the bank; the Palace, the bank
   and the archway are shut by day; the three back rooms need new places. The outline, in short: the night's work is MAP30's THEN step backwards at MAP30's own frames (PINK
   hangs in the market already, ten years rusted; YELLOW is cut behind the exchange and hung at the Palace's screen);
@@ -1138,8 +1140,10 @@ version, not the map. Owed**, each struck by the task that builds it:
 
 - **THEN as MAP29 leaves it** (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
   agreed", at the end; MAP29's side modelled and put to him 2026-12-13, "MAP29: the fourth version: the reading,
-  the model, and the design as put to Vadim", at the end: the three rooms get new places that both maps take, MAP30's
-  THEN is the afternoon of MAP29's day, and MAP29's night room stands in the Palace; nothing designed here): YELLOW at the Palace's screen and PINK in the market are to be the doors
+  the model, and the design as put to Vadim", at the end: MAP30's
+  THEN is the afternoon of MAP29's day, and MAP29's night room stands in the Palace; by "His answers" there the three
+  rooms stay where MAP30 has them and MAP29 joins their ways out by fixed doorways, and MAP30's side is frame b's plate,
+  the stall before the market's night door and the Palace's hours; nothing designed here): YELLOW at the Palace's screen and PINK in the market are to be the doors
   MAP29's player hung and found, at the same frames, and the three rooms behind the east fronts places he knows from
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
@@ -62774,6 +62778,87 @@ line into the bank.
 Where the cell, the night room and the three back rooms stand (no plan drawn). MAP30's proof with the rooms moved,
 and what MAP30 shows of the night room in the Palace THEN. How the day's shut doors are told (opening hours on the
 doors, by the outline; the stall before the night door). `solve.py`'s extension. Nothing was run in the engine.
+
+### His answers (2026-12-13), and what follows from them
+
+**Vadim**, 2026-12-13, to the three questions: "1. Why he can't exit with door in hand? We had a lot of earlier maps
+(including map01) where we exit with the door. 2. Frankly I don't quite understand idea with that bench still. Do we
+need it at all? 3. How can I say, I didn't play it yet."
+
+Everything below is Claude's reading of them and Claude's design; he was told 1 to 3 in short, not the rest.
+
+1. **P: RED goes home in his hands.** No cell, no rest, no rule "home for empty hands". Decision 4's "left leaning
+   in the cell" is given up for MAP29; MAP01's first picture stays MAP30's end's.
+2. **No bench.** What the level needs is the one change from night to day (the vault's time lock, and decision 6's
+   ways by time); the bench was only its trigger, and twice he did not find it or see why. **The morning comes by
+   itself: at night, the moment he stands in the street with RED in the brass frame and YELLOW in the Palace's frame.**
+   Model (`tools/m29v4/m29v4.py`, option `dawn=`; the morning is forced, nothing else can be done first):
+
+   | run | result |
+   |---|---|
+   | P, the morning in the street | 8 door actions, 461 states, 0 stuck, one end (RED in his hands, YELLOW in b, VIOLET in the brass frame; 2 kinds by which blank became which) |
+   | the same, also on the roofs and in the market | 8, 0 stuck, the same end |
+   | the morning when only YELLOW hangs in b | 30 stuck (the first: YELLOW hung, he steps out, the second blank still on the rack and the dock shut by day) |
+   | Q with the morning in the street (not taken) | 9, 0 stuck, one end |
+
+   The level says nothing of a condition: the night's work is done, he steps out, the sky lightens. What goes with
+   the bench: the seated start, the two USE lines and their words, the plates PLEASE WAIT / ON THE PORCH and the
+   board VAULT OPENS on the porch as pointers to waiting (the time lock's own plate stays), `LinesHung`'s sentence
+   "The benches are the place to wait". The benches stay as furniture where the place has them (the forecourt's
+   faces the gate; the porch's may go for RED's pattern, below). The wait's show stays, played over him walking: the
+   light, the sky, the clocks running from 23.50 to 11.45, the lamps out; he is not frozen.
+   **Open, for the turn's stage:** decision 5's marine was to be watched through the gate's bars from the bench. The
+   morning now finds him at the Palace's door, 3,400 south of the gate, opposite the market's gateway (which opens as
+   he looks at it: the day's first way). Where the marine is seen from is not decided: the Palace's screen, which
+   shows NOW's square already, is the first place to try, as he hangs the night's last door under it.
+3. **The size is judged by his play.** Built at 8 door actions.
+
+**Where the rooms stand** (the open point of "Not checked"; read from the reading's tables, no plan drawn, nothing
+run):
+
+- **MAP30 keeps its three rooms where they are.** It is built, played four times and has its company. A room is known
+  to the player by its inside, by where its way out drops him in the street and by the chain down to the next; none
+  of that needs MAP29 to have the room's body on the same ground.
+- **X1 stands in MAP29 where MAP30 has it**: the ground the night room leaves at the gate, (2480, -256, 2800, 0),
+  floor 48, with MAP30's hall and way out, far side 202 and frame 108 (BLUE only: nothing of MAP29's goes in it).
+- **X2 and X3 with the chain between them stand as one body in the void south-east of the market** (x 3700 and
+  east, y south of -3008; the same shapes as MAP30's, by an offset), clear of the call office, MAP04's balcony and
+  yard, the roof and the archway, which all stay. **Their ways out and the chain to X1 are joined by fixed doorways**
+  (the game's own static portal, as door 4): X2's way out comes out of the exchange's front at y -1008..-944 as in
+  MAP30 (MAP29's window there goes, as MAP30 dropped it), X3's out of the houses' front at y -1648..-1584 at 144
+  under the roof's parapet (a 3D slab keeps the roof over the stub), the chain's last 176 down to X1 on its own
+  ground. X2 keeps far side 204, here YELLOW's pattern, and frame 109 (YELLOW only); X3 PINK's far side 206 and
+  frame 110. The rooms are not drawn on MAP29's automap. To be tried in the engine first: the doorway under the
+  roof, a carried door and a monster through each joint.
+- **The night room stands south of the Palace** (free ground x 1104..2048, y south of -3584), entered from the
+  auditorium's south wall on the back tier or from the foyer, 96 wide at the least, nothing across it; RED's line in
+  its brass frame, VIOLET's far side in its other end. MAP30 does not show it, as it does not show MAP29's at the
+  gate today.
+- **The night door, lobby to market**: a passage from the lobby's south wall round the service stair to the market
+  hall's east wall at y -3232..-3136, a staff door at the market's end that opens from the passage only and shows no
+  door to the market. By day a stall stands against it (it opens onto the stall's back). MAP30's market THEN gets
+  the same stall.
+- **The stair's grille**: the service stair's squeeze becomes a grille, shut at night, open with the time lock.
+- **By day shut, and as MAP30 THEN shows them where it shows them**: the archway (MAP30's iron gate, dark behind),
+  the wicket, the Palace's front and its back exit (MAP30 THEN has them open: its THEN is the afternoon; the hours
+  on the doors say so in both maps), the market's gateways shut at night. The dock may stay as it is at both times
+  (the model is the same with it open by day).
+- **RED's pattern 201** in the hall's west wall where MAP01 has its far side, if a 32-deep stub fits with the
+  porch's bench gone; else at pattern 151's place in the south wall.
+- **PINK in frame c from the start, ten years rusted**: `ajarmap.door(old=)` takes 40 alone today.
+- **MAP30's side, small**: frame b plated YELLOW at THEN and after (its proof run again with `only`), the stall, the
+  Palace's hours, its clocks at THEN after 11.45.
+
+**The build, in stages** (each a worker on Opus; `map_secondfix.py` and `map_asyouwere.py` only after `depot-fence`
+is merged):
+0. `solve.py`: ways by time and the morning that comes by itself; the level's PUZZLE in its terms, proved against
+   the throwaway model; every other map's proof unchanged.
+1. The ground: X1, the body of X2 and X3 and the three joints (a lab in the engine first), the night room at the
+   Palace, the night door's passage, the grille, PINK's old door, the patterns and frames; the old ladder (bays 104,
+   102, 105, patterns 150 to 152, the stands) out. The night playable.
+2. The morning and the ways by time; the run for VIOLET; the level's words and plates.
+3. The turn's show, the company anew on the new ways, the secrets checked.
+4. MAP30's side.
 
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 
