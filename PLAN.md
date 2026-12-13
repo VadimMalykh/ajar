@@ -61791,3 +61791,67 @@ and seen to differ: the light (MAP29 NOW's square is lit brighter than MAP10's a
 out)`): `subprocess.run([sys.executable, os.path.join(root, "tools", "squarecheck.py"), out, "--strict",
 "--quiet"])`, failing the build on exit 1. Then every map's mend strikes its groups from `OWED` in squarecheck.py, and
 a new difference fails the build. Not done yet: the brief keeps it out of the build until the maps are mended.
+
+## The square with the bus is one place: the reference, and what each map is brought to (2026-12-13, Claude on Fable)
+
+Vadim, 2026-12-13: "once area around the bus is fixed check all the maps where we have it. All should be identical
+(for it's corresponding time), because it's the same place." and "I mean things like available/not available frames,
+etc, can differ if it's needed for the level puzzle. But area itself should be the same." The comparison ("The square
+with the bus, compared across MAP10, MAP22, MAP28, MAP29 and MAP30", above) found no two of the ten places alike.
+What follows is the session's decision of what the one place is; not read by Vadim beyond its outline (told to him:
+MAP29's sides by day with MAP22's dressing, the lane walked, the depot's range, the bus a block, one gateway whose
+state is the level's, NOW the same place forty years on under NOW's sky).
+
+**The reference THEN is MAP22's square THEN as main builds it since task `map22-square2`** (e38fc3a; "MAP22: houses
+round the square THEN, the bus a block"), in the comparison's common frame (MAP22's NOW coordinates; each map's offset
+is in `tools/squarecheck.py`). In short: the open ground under the sky at 512; houses to 512 over the south side (the
+kiosk under the south house's foot, stepped round it), the west side (the museum one building from the ground up, its
+porch and door, AJ29QM over it) and the east side (AJ9XS, over the shelter's side); the pockets 240 wide past the
+bus's ends; the lane behind the bus walked, the bus depot's own range over its north side with the name over the bus
+gate, the porch's bay standing forward; the bus a true block (`ajarmap.bus(block=)`, `bus_ends(block=True)`,
+`bus_body()`); the gateway in the south side: two stone piers, no lintel, the street open to the sky over it, the
+forecourt and the High Street behind it with their fronts to 512; the dressing: the kiosk, the museum's porch, the
+shelter (an L of roof, the stop's ground open), the first-aid post on the east fence, the benches, tubs, bins, lamps,
+the notices and posters on the walls, the clock.
+
+**Changes to the reference itself** (so MAP22 THEN is mended too):
+- Every bench is a body as MAP30's lane benches are (seat 16, ends 28, back 44; `tools/map_asyouwere.py`), not a slab
+  16 high: the two in the square (x -192..-64 and 64..192, y -400..-368) face the bus, their backs along their south
+  edge; the two in the lane as MAP30 has them; the forecourt's bench as it is (it is a body already).
+
+**The same place at each time.**
+- THEN (MAP22 by day, MAP28 on the night of the 13th, MAP29 that night and the next day, MAP30): the reference. Day or
+  night changes the light, the lamps' pools and the sky's picture, nothing else.
+- NOW (MAP10, MAP22, MAP29 after the turn, MAP30): the reference's area, wall for wall and thing for thing, forty
+  years on: each picture its NOW counterpart (MAP10's and MAP22's NOW pictures for the kiosk, the museum, the shelter,
+  the fence and the dressing; MAP30's NOW pictures for the houses' fronts and the depot's range, `AJBD*` without the
+  `0`; a NOW picture is drawn where none exists, the museum's storeys among them), the old bus (livery B) a block, the
+  sky NOW's own (MAP10's brown sky: MAP30's NOW has stars, which is wrong), the lamps' pools as MAP29's NOW has them.
+  The table THEN picture -> NOW picture is written once, by the task that brings MAP22's NOW and MAP10 to it (task
+  `square-now`), and the other maps take it from there.
+- BEFORE and AFTER are MAP30's alone: BEFORE the reference by the level's rule (THEN's walls, brighter), AFTER the
+  reference through `after30`'s pass (Left standing and its mends), so the kiosk, the museum, the shelter and the
+  dressing exist at those times too.
+
+**What may differ between maps at one time** (the checker's RULES hold these; everything else is a difference to
+mend): day or night light and the sky's picture between a day and a night; which of the bus's door places are
+openings, frames or panels and what hangs or leans there, the plates over the doors, the route board's lamps and
+names, and what is written on the shelter's boards (MAP30's town plan and line names are its puzzle's); the state of a
+thing that is the same thing everywhere: **the gateway** (the same piers everywhere; between them the iron gate shut
+(MAP22 THEN, MAP28, MAP29 THEN as far as its level lets it stand open or shut), or the opening closed by a fence panel
+NOW (MAP10, MAP22, MAP29), or open with that panel torn down (MAP30 NOW) or with the gate away (MAP30 THEN, BEFORE):
+the level's own state, as a door's), the kiosk's shutter and door, the depot's gate leaf up or down, the first-aid
+post's shutter; monsters, pick-ups, starts, ids, tags, specials; a frame a level has let into a wall for its puzzle
+(MAP30's in the south fence). What lies outside the area is each level's (the depot's yard, the rooms behind the
+fronts), but what is SEEN from the square is part of it: the street's fronts over the gateway stand at every time in
+every map, as seen-only ground where the level does not walk the street (MAP22's builder of the forecourt and street,
+"THE GATE AND THE HIGH STREET"), wearing MAP29's street at that time.
+
+**How it is proved.** `tools/squarecheck.py`: its reference becomes MAP22 for NOW and THEN (MAP30 for BEFORE and
+AFTER, where it stands alone); each task strikes its map's groups from `OWED` as it mends them, and when none is left
+the check goes into the build (`tools/build.py`, `--strict`). `tools/square_shots.sh` gives the same eight views of
+every map: looked at by the session before a map's task is merged.
+
+**The tasks** (2026-12-13, a worker on Opus each): `square-now` (MAP22's NOW and MAP10; the benches in MAP22 THEN; the
+NOW table; the checker's reference), `square-28` (MAP28), `square-29` (MAP29 THEN and NOW), `square-30` (MAP30's
+dressing at four times, its NOW sky).
