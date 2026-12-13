@@ -63119,8 +63119,8 @@ the Done line among them, except MAP30's, given as its Done line's `checks=` as 
   `AJ22GLU`, `AJJ1GL0`, `AJJ1GL0U`, the bricks `AJJ1DB0` and `AJJ1DB1`, AJEND14, 17, 18 and 19), 21 only in main's
   (the pictures taken out, above), 17 only in the task's (`AJBG*`, `AJ30ABG*`, `AJBH*`); every other entry identical.
 - Smoke, none failed: MAP22 MODE 1 109, 2 15, 8 35, 9 35, 11 25, 12 2, 14 20, 15 7, 16 8, 40 12; MAP10 MODE 3 16;
-  MAP28 MODE 3 140, 4 25, 5 15, 7 101, 9 66, 10 129, 13 31, 16 39: main's counts (build 6; MAP22 MODE 8 again on build 7,
-  since then.zs changed: 35). On build 5 MODE 8 had 30 and 5 failed (the leaf heard as a floor, mended by `user_leaf`).
+  MAP28 MODE 3 140, 4 25, 5 15, 7 101, 9 66, 10 129, 13 31, 16 39: main's counts (build 6; MAP22 MODE 8 again on
+  build 7, since then.zs changed: 35). On build 5 MODE 8 had 30 and 5 failed (the leaf heard as a floor, mended by `user_leaf`).
   MAP29, all 36 modes (1 to 5, 10 to 31, 40 to 48), the counts of main's in MAP29's third version's tests (1 57, 2 56,
   3 32, 13 55, 18 16, 40 34, ...), each the same (build 6). MAP30 on build 7: MODE 1 33, 2 68 and 30, 3 24, 10 45,
   12 10, 13 21, 15 9, as map30-company's section has them; 5 64, 14 1, 16 2, 17 2, 19 25, 18 and 20 views (0), none
