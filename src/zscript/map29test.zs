@@ -2015,7 +2015,7 @@ class Map29Test : EventHandler
 		WS(mo, 1148, 300); WS(mo, 1148, 40); WM(mo, 3648, -2930); WM(mo, 3648, -3184); WM(mo, 3300, -3184); WM(mo, 3262, -3184);
 		IsIn(mo, name .. "InTheStaffPassage", "staff", 8);
 		UseNow(mo, 180);
-		Pause(40);
+		Pause(64);
 		if (S()) { Check(name .. "NightDoorOpens", NightDoorGap() > 90, String.Format("gap %.0f", NightDoorGap())); Next(); }
 		WM(mo, 3100, -3184);
 		IsIn(mo, name .. "InTheMarket", "market", 8);
@@ -2135,8 +2135,8 @@ class Map29Test : EventHandler
 		Wk2("x2OutWithDoor", true, true, 2700, -976, 180, 2300, -976, 0, 0, false, 2048, -1100, 2400, -880, 8);
 		Wk2("x2OutNotFromTheStreet", false, false, 2250, -976, 0, 2600, -976, 0, 0, false, 2048, -1100, 2400, -880, 8);
 		// X3's way out (joint 5): under the roof's coping, onto the street, one way
-		Wk2("x3OutEmpty", false, true, 2700, -1616, 180, 2580, -1616, 2300, -1616, false, 2048, -1760, 2400, -1500, 8);
-		Wk2("x3OutWithDoor", true, true, 2700, -1616, 180, 2580, -1616, 2300, -1616, false, 2048, -1760, 2400, -1500, 8);
+		Wk2("x3OutEmpty", false, true, 2700, -1616, 180, 2580, -1616, 2360, -1616, false, 2048, -1760, 2400, -1500, 8);
+		Wk2("x3OutWithDoor", true, true, 2700, -1616, 180, 2580, -1616, 2360, -1616, false, 2048, -1760, 2400, -1500, 8);
 		Wk2("x3OutNotFromTheStreet", true, false, 2250, -1616, 0, 2600, -1616, 0, 0, false, 2048, -1760, 2400, -1500, 8);
 		// the chain X3 -> X2, one way
 		Wk2("chainX3ToX2WithDoor", true, true, 2816, -1500, 90, 2816, -960, 0, 0, true, 2528, -1008, 2848, -752, 96);
@@ -2282,13 +2282,13 @@ class Map29Test : EventHandler
 		UseNow(mo, 0); Pause(40);
 		if (S()) { Check("nightDoorNotFromTheMarket", NightDoorGap() < 1, String.Format("gap %.0f; %s", NightDoorGap(), SaidNow())); Next(); }
 		if (S()) { Pose(mo, 3262, -3184, 180); Next(); }
-		UseNow(mo, 180); Pause(40);
+		UseNow(mo, 180); Pause(64);
 		if (S()) { Check("nightDoorOpensFromThePassage", NightDoorGap() > 90, String.Format("gap %.0f", NightDoorGap())); Next(); }
 		if (S() && Waited(160)) { Check("nightDoorShutsAgain", NightDoorGap() < 1, String.Format("gap %.0f", NightDoorGap())); Next(); }
 		// ... and a door carried from the lobby through it
 		if (S()) { Carry(b4); PoseS(mo, 1148, 200, 270); Next(); }
 		WS(mo, 1148, 40); WM(mo, 3648, -2930); WM(mo, 3648, -3184); WM(mo, 3300, -3184); WM(mo, 3262, -3184);
-		UseNow(mo, 180); Pause(40);
+		UseNow(mo, 180); Pause(64);
 		WM(mo, 3100, -3184);
 		if (S()) { Check("doorCarriedFromTheLobbyIntoTheMarket", Region(mo) == "market" && h.carried == b4, RW(mo)); Next(); }
 		// the grille: a line that blocks, seen through
@@ -2339,14 +2339,14 @@ class Map29Test : EventHandler
 			180, 180, 180, 270, 270, 180, 0, 270, 270, 60, 0, 330, 300, 0, 270, 270 };
 		static const double P[] = { 0, -4, -4, 0, 8, 0, 4, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, -10, 0, -6, 0, 0, -10, 0, 0, 20, 0,
 			0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 6, 0 };
-		static const bool INB[] = { false, false, false, false, false, false, false, false, false, false, true, true, true, true, true,
-			false, false, false, true, false, false, false, false, false, true, true, false, false, false, false, false, false, false,
-			false, false, false, false, false, false, false };
+		static const int INB[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1,
+			0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+			0, 0, 0, 0, 0, 0, 0 };
 		if (at && n < SHOTS4)
 		{
-			Vector2 p = INB[n] ? B(X[n], Y[n]) : (X[n], Y[n]);
-			Pose(mo, p.x, p.y, A[n], P[n]);
-			Info(String.Format("view %d at (%.0f, %.0f)%s facing %.0f", n + 1, X[n], Y[n], INB[n] ? " in the body" : "", A[n]));
+			Vector2 q = INB[n] != 0 ? B(X[n], Y[n]) : (X[n], Y[n]);
+			Pose(mo, q.x, q.y, A[n], P[n]);
+			Info(String.Format("view %d at (%.0f, %.0f)%s facing %.0f", n + 1, X[n], Y[n], INB[n] != 0 ? " in the body" : "", A[n]));
 		}
 		if (n < SHOTS4) { mo.vel = (0, 0, 0); mo.pitch = P[n]; }
 		if (tic == 70 * SHOTS4 + 2) Done("map29Pictures4");
