@@ -1,5 +1,5 @@
 """The square with the bus, compared across the maps that show it: python3 tools/squarecheck.py [package] [--strict]
-[--all] [--quiet] [--self-test]
+[--all] [--quiet] [--self-test] [--across]
 
 Vadim, 2026-12-13: "once area around the bus is fixed check all the maps where we have it. All should be identical (for
 it's corresponding time), because it's the same place." and "I mean things like available/not available frames, etc,
@@ -33,7 +33,8 @@ the reference at that time. --strict: exit status 1 when a group against the ref
 task that brings a map's part into line strikes its entry; one that is struck and comes back fails. --all lists
 the entries set aside by RULES too (door places); --quiet prints only the proofs, the summary and what is not
 owed. --self-test: the reference NOW (MAP22's) against itself gives nothing, and a lane bench moved by 16 in a copy
-is reported once, as a bench moved.
+is reported once, as a bench moved. --across: MAP22 NOW against MAP22 THEN, the one map at its two times, through the
+table THEN -> NOW (tools/square22.py; task square-now): what is left is the level's own at its two times, not the table.
 
 Not a check of the build (tools/build.py does not run it): PLAN.md, the section above, says how it would be hooked in.
 """
@@ -129,23 +130,32 @@ RULES = [
     ("things", "A thing's arguments (a clock's hour, a look's number) are not compared; MAP29's own classes of MAP22's "
                "posts (Map29Stop, Map29Clock) are matched as AjarTownStand."),
     ("3D floors", "The door rooms' heads (3D floors, control sectors off the map) are the door places'."),
+    ("the level's own", "A way or a fixture of the level's puzzle in the place that no other map has (OWN below, each with "
+                        "its box and why): what lies wholly within its box is set aside with the door places."),
+]
+# RULES "the level's own": (map, time, box in the common frame, why)
+OWN = [
+    ("MAP10", NOW, (376, -312, 456, -200), "MAP10's night room's hole down into the shelter: the way out of the line "
+                                           "(its puzzle's walk night -> main; MAP22 has it shut by Doom's stone)"),
+    ("MAP22", NOW, (424, 440, 504, 456), "MAP22 NOW's depot gate's sill 56, 8 over THEN's: a big one's bones killed THEN "
+                                         "in the lane are a step NOW (map_dayreturn, the depot)"),
 ]
 
 # The known differences against the reference at the time (REFS), by (map, time, part): why each is still there. A task that brings a part into
 # line strikes its entry; --strict fails on a group not listed here. (2026-12-13, task square-same: all that was found
 # against MAP30; regrouped against MAP22 in task square-now. PLAN.md's sections list each.)
 OWED = {
-    # NOW: against MAP22 NOW. Until task square-now MAP22 NOW is MAP10's square (low walls under the sky at 144, the free
-    # bus, the gateway walled up); MAP10 is brought to it in that task, MAP29 NOW in square-29, MAP30 NOW in square-30
-    ("MAP10", NOW, "south side"): "MAP10's: the placard and the walled-up gateway's piers are MAP22's (task square-now)",
-    ("MAP10", NOW, "east side"): "MAP10's: no first-aid post, the shelter's low back wall (task square-now)",
-    ("MAP10", NOW, "north side and depot"): "MAP10's: the depot's gate leaf and porch piece (task square-now)",
-    ("MAP10", NOW, "gate and forecourt"): "MAP10's: no gateway, the fence across (task square-now)",
+    # NOW: against MAP22 NOW, the reference's area forty years on since task square-now (the houses round it, the sky
+    # at 512, the bus a block, the gateway closed by a panel, the street seen over it). MAP10 NOW brought to it in that
+    # task (its four entries struck; MAP30 NOW's lane and north side came into line with it too); MAP29 NOW in
+    # square-29, MAP30 NOW in square-30
     ("MAP29", NOW, "south side"): "MAP29 NOW: the kiosk's door open, its own panels (task square-29)",
     ("MAP29", NOW, "east side"): "MAP29 NOW: the shelter's back wall, no first-aid post (task square-29)",
     ("MAP29", NOW, "west side"): "MAP29 NOW: the museum's panels and its door as a wall (task square-29)",
     ("MAP29", NOW, "north side and depot"): "MAP29 NOW: the depot's porch (task square-29)",
     ("MAP29", NOW, "gate and forecourt"): "MAP29 NOW: no gateway (task square-29)",
+    ("MAP29", NOW, "pockets"): "MAP29 NOW: the sky at 144 over the pockets, no houses (task square-29)",
+    ("MAP29", NOW, "lane"): "MAP29 NOW: the lane under the sky at 144, no houses (task square-29)",
     ("MAP29", NOW, "bus body"): "MAP29 NOW: the bus's back end restarted (task square-29)",
     ("MAP29", NOW, "ground and pools"): "MAP29 NOW: its pools of lamplight (task square-29)",
     ("MAP29", NOW, "dressing"): "MAP29 NOW: the benches' sides laid otherwise (task square-29)",
@@ -153,11 +163,9 @@ OWED = {
     ("MAP30", NOW, "east side"): "MAP30 NOW: the shelter under the house whole, its own boards, no first-aid post "
                                  "(task square-30)",
     ("MAP30", NOW, "west side"): "MAP30 NOW: the fence along the museum's side, no porch, no door (task square-30)",
-    ("MAP30", NOW, "north side and depot"): "MAP30 NOW: the depot's range over the lane (task square-30)",
     ("MAP30", NOW, "gate and forecourt"): "MAP30 NOW: the gateway open, the panel torn down, the forecourt walked "
                                           "(task square-30)",
     ("MAP30", NOW, "pockets"): "MAP30 NOW: the sky at 512 between the houses' feet (task square-30)",
-    ("MAP30", NOW, "lane"): "MAP30 NOW: the sky at 512 (task square-30)",
     ("MAP30", NOW, "bus body"): "MAP30 NOW: the bus a block (task square-30)",
     ("MAP30", NOW, "ground and pools"): "MAP30 NOW: the sky at 512, its pools (task square-30)",
     ("MAP30", NOW, "dressing"): "MAP30 NOW: no square benches, lamps, posts (task square-30)",
@@ -669,12 +677,14 @@ def compare(ref, oth, pics, names, data):
     gr, go = data[ref.name]["ground"], data[oth.name]["ground"]
     fr, fo = data[ref.name]["faces"], data[oth.name]["faces"]
     doors = door_spots(ref) + door_spots(oth)
+    own = [b for mp, when, b, why in OWN if (mp, when) in ((ref.map, ref.when), (oth.map, oth.when))]
     out = []
     R = ref.name
 
-    def near_door(box):                                 # the whole entry within DOOR_NEAR of a door's or frame's thing
-        return any(dx - DOOR_NEAR <= box[0] and box[2] <= dx + DOOR_NEAR and dy - DOOR_NEAR <= box[1]
-                   and box[3] <= dy + DOOR_NEAR for dx, dy in doors)
+    def near_door(box):                                 # the whole entry within DOOR_NEAR of a door's or frame's thing,
+        return any(dx - DOOR_NEAR <= box[0] and box[2] <= dx + DOOR_NEAR and dy - DOOR_NEAR <= box[1]   # or within
+                   and box[3] <= dy + DOOR_NEAR for dx, dy in doors) or \
+            any(b[0] <= box[0] and box[2] <= b[2] and b[1] <= box[1] and box[3] <= b[3] for b in own)  # the level's own
 
     # the bus body (RULES "bus faces"): what fills the footprint, door rooms aside
     def body(g):
@@ -930,7 +940,8 @@ def merge(entries):
         keep = ground_ + [e for e in comp if e.kind == "wall" and (not ground_ or e.pics_differ and
                                                                     not e.one_none and not low_heights_only(e))]
         out.append(Entry("dressing", box, f"at x {box[0]:g}..{box[2]:g}, y {box[1]:g}..{box[3]:g}: " +
-                         " | ".join(e.text for e in keep), "object", any(e.door for e in comp), pics_differ=True))
+                         " | ".join(e.text for e in keep), "object", any(e.door for e in comp),
+                         pics_differ=any(e.pics_differ for e in comp)))
     return out + things
 
 
@@ -996,15 +1007,16 @@ def group(entries):
     return g
 
 
-def report(pairs, show_all=False, out=sys.stdout):
+def report(pairs, show_all=False, out=sys.stdout, owed_check=True):
     """pairs: [(ref Level, other Level, entries)]. Returns the groups against the reference not in OWED."""
     unowed = []
     for ref, oth, entries in pairs:
+        is_ref = (lambda lv: False) if not owed_check else globals()["is_ref"]
         g = group(entries)
         n = sum(len(v) for v in g.values())
         doors = [e for e in entries if e.door]
         print(f"\n=== {oth.name} ({oth.what}) against {ref.name}: {n} differences"
-              + (f", {len(doors)} more at door places (set aside)" if doors else ""), file=out)
+              + (f", {len(doors)} more at door places or the level's own (set aside)" if doors else ""), file=out)
         print("    " + ", ".join(f"{p} {len(v)}" for p, v in g.items() if v), file=out)
         for p, es in g.items():
             if not es:
@@ -1017,7 +1029,7 @@ def report(pairs, show_all=False, out=sys.stdout):
             for e in sorted(es, key=lambda e: (e.kind != "body", e.box[1], e.box[0], e.kind)):
                 print(f"     {oth.name}, {p}, {e.text}", file=out)
         if show_all and doors:
-            print("  -- set aside (door places):", file=out)
+            print("  -- set aside (door places, the level's own):", file=out)
             for e in doors:
                 print(f"     {oth.name}, {e.part}, {e.text}", file=out)
     return unowed
@@ -1064,6 +1076,70 @@ def run(pk3, strict=False, show_all=False, quiet=False):
     return 1 if strict and unowed else 0
 
 
+class AcrossTime:
+    """The pictures across two times (--across): a picture THEN and the picture the table (tools/square22.py, TABLE,
+    now_of) gives NOW in its place are one picture; otherwise as Pictures."""
+
+    def __init__(self, pics):
+        import square22
+        self.pics, self.now_of = pics, square22.now_of
+        self.size, self.ident = pics.size, pics.ident
+
+    def same(self, a, b):
+        if self.pics.same(a, b):
+            return True
+        n = self.now_of(a) if a else None
+        if not n or b is None:
+            return False
+        if "AJBN*" in n and re.match(r"^AJBN\d$", b):
+            return True
+        return b in n or any(self.pics.same(x, b) for x in n)
+
+
+# --across: what MAP22 is at its two times that is not the table (each box in the common frame, and why); and RULES
+# "same picture" across the table: the same pictures laid at other columns or rows (a NOW picture of another size, or
+# laid by world position where THEN's is laid from its line's start) are the table's, and set aside
+ACROSS_OWN = [
+    ((-448, -640, -384, -640), "the kiosk's door: NOW MAP10's bolted door (its secret), THEN shut, a plain wall"),
+    ((288, -208, 352, -208), "the shelter's brass door: THEN the way up to the night room (keys 3 and 4), NOW MAP10's "
+                             "brass frame with Doom's stone in it"),
+    ((48, -656, 176, -656), "the gate's closing: THEN MAP29's iron bars (160 high), NOW the fence's panel as high as the "
+                            "fence (the table)"),
+]
+
+
+def across(pk3, show_all=False):
+    """--across: MAP22 NOW against MAP22 THEN through the table THEN -> NOW (task square-now; PLAN.md, "The square NOW:
+    the same place forty years on"): what is left is not the table's. RULES as for one time, but "one time": the
+    pictures are matched by the table, the dressing things the table has gone (square22.THINGS) are taken out of THEN's,
+    and the pools are not compared (THEN by day)."""
+    import square22
+    z, pics, names, levels = load(pk3)
+    then = next(lv for lv in levels if lv.map == "MAP22" and lv.when == THEN)
+    now = next(lv for lv in levels if lv.map == "MAP22" and lv.when == NOW)
+    for lv in (then, now):
+        if not prove(lv)[0]:
+            print(f"squarecheck: {lv.name}'s offset is not proved by its bus")
+            return 2
+    data = {lv.name: analyse(lv, pics, names) for lv in (then, now)}
+    gone = {KIND_ALIAS.get(names.get(k, ""), names.get(k)) for k, v in square22.THINGS.items() if v is None}
+    taken = [d for d in data[then.name]["dressing"] if d[0] in gone]
+    data[then.name]["dressing"] = [d for d in data[then.name]["dressing"] if d[0] not in gone]
+    es = compare(then, now, AcrossTime(pics), names, data)
+    for e in es:
+        if not e.pics_differ or any(b[0] <= e.box[0] and e.box[2] <= b[2] and b[1] <= e.box[1] and e.box[3] <= b[3]
+                                    for b, why in ACROSS_OWN):
+            e.door = True
+    print(f"squarecheck --across: {pk3}; MAP22 NOW against MAP22 THEN through the table (tools/square22.py); "
+          f"gone NOW and taken out of THEN's dressing: {len(taken)} things ({', '.join(sorted(gone))})")
+    print("Set aside: the same pictures laid at other columns or rows (the table's), and the level's own at its two "
+          "times:\n" + "\n".join(f"  x {b[0]}..{b[2]}, y {b[1]}..{b[3]}: {why}" for b, why in ACROSS_OWN))
+    report([(then, now, es)], show_all, owed_check=False)
+    n = sum(len(v) for v in group(es).values())
+    print(f"\nsummary: MAP22 NOW against MAP22 THEN through the table {n}")
+    return 0
+
+
 def self_test(pk3):
     """The reference NOW (MAP22's) against itself gives nothing; a lane bench moved by 16 in a copy is reported once."""
     z, pics, names, levels = load(pk3)
@@ -1101,6 +1177,10 @@ def self_test(pk3):
     es = [e for e in compare(ref, moved, pics, names, d) if not e.door]
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
+    # (since task square-now the reference's lane lies in pools of lamplight, and the bench's pieces in a pool are lit:
+    # moved with it, their light is a pool's patch moved too)
+    es = [e for e in es if not (e.kind == "pool" and min(xs) - 8 <= e.box[0] and e.box[2] <= max(xs) + 24
+                                and min(ys) - 8 <= e.box[1] and e.box[3] <= max(ys) + 8)]
     print(f"the bench x {min(xs):g}..{max(xs):g}, y {min(ys):g}..{max(ys):g} moved 16 east: {len(es)} entries")
     for e in es:
         print(f"  {e.part}: {e.text}")
@@ -1117,6 +1197,8 @@ def main():
     pk3 = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "ajar.pk3")
     if "--self-test" in sys.argv:
         return self_test(pk3)
+    if "--across" in sys.argv:
+        return across(pk3, show_all="--all" in sys.argv)
     return run(pk3, strict="--strict" in sys.argv, show_all="--all" in sys.argv, quiet="--quiet" in sys.argv)
 
 

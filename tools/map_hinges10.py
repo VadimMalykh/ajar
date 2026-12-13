@@ -175,46 +175,19 @@ T6, T7 = (six.T if six.LOOK else (lambda *a: None)), (seven.T if seven.LOOK else
 
 # === the square, the bus ===========================================================
 # start here: nobody about but whoever lives in the bus
-ajarmap.fitted(m, (-512, -640, 224, -48), [
-    ((-448, -640, -256, -576), low(wall="AJQK", ctex="AJQSC")),              # before the kiosk: its canopy
-    ((-512, -432, -448, -304), low(wall="AJQMP")),                           # before the museum's door
-    ((-192, -400, -64, -368), SEAT), ((64, -400, 192, -368), SEAT),
-], floor=0, light=NIGHT, **PAVE, **SQUARE)
-porch((-448, -640, -256, -576), Q("AJQKF"), "NEW", peg=False)
-porch((-512, -432, -448, -304), Q("AJQMF"), "NES", peg=False)
-for a, b in (((-512, -640), (-512, -432)), ((-512, -304), (-512, -128))):    # the museum's side of the square
-    m.cut(a, b)
-    if LOOK:
-        m.line(a, b, mid="AJQM")
-pieces(-512, (-576, -256), "y", Q("AJQMA"))
-pieces(-640, (-192,), "x", Q("AJQFA"))                                       # the fence: posters, a corner knocked out
-pieces(-640, (64,), "x", Q("AJQFB"))
-# the shelter: the second brass frame, facing door 6 across the pavement; the
-# route board; over it, a hole with a starry ceiling behind
-SHELTER = low(wall="AJQS", ctex="AJQSC")
-ajarmap.fitted(m, (224, -208, 512, -48), [
-    ((256, -208, 512, -144), SHELTER),                                       # the shelter's roof: its frame, the hole
-    ((448, -208, 512, -48), SHELTER),                                        # over the route board
-], floor=0, light=NIGHT + 10, **STOP, **SQUARE)
-if LOOK:                                                                     # the edge of its roof; the stop's sign
-    for a, b in (((256, -144), (448, -144)), ((256, -208), (256, -144)), ((448, -144), (448, -48)), ((448, -48), (512, -48))):
-        m.line(a, b, upper="AJQSF", exact=True)
-    pieces(-208, (448,), "x", "AJQSA")
-# the bus stands free: past its two ends and along the lane behind it
-ajarmap.fitted(m, (-640, -48, -400, 192), [], floor=0, light=NIGHT, **PAVE, **SQUARE)
-ajarmap.fitted(m, (400, -48, 640, 192), [], floor=0, light=NIGHT, **PAVE, **SQUARE)
-ajarmap.fitted(m, (-640, 192, 640, 448), [
-    ((416, 384, 512, 448), low(wall=Q("AJQB"))),                             # under the depot's gate
-    ((-192, 304, -64, 336), SEAT), ((64, 304, 192, 336), SEAT),
-], floor=0, light=NIGHT, **PAVE, **SQUARE)
-porch((416, 384, 512, 448), Q("AJQDF"), "SEW", peg=False)
-pieces(448, (-448, 256), "x", Q("AJQFA"))
-pieces(448, (-128,), "x", Q("AJQFB"))
-pieces(640, (64,), "y", Q("AJQFA"))
-pieces(-640, (256,), "y", Q("AJQFB"))
-south = ajarmap.bus(m, -400, 0, face=1, floor=0, first=1, free=True, light=NIGHT + 20, **STOP)
-north = ajarmap.bus(m, -400, 144, face=-1, floor=0, first=7, slots=(4, 1), free=True, light=NIGHT + 20, **STOP)
-ajarmap.bus_ends(m, -400, 0)
+# The square is the one place (task square-now, 2026-12-13; PLAN.md, "The square with the bus is one place" and "The
+# square NOW: the same place forty years on"): MAP22's square forty years on, by the place's own code (tools/square22.py,
+# MAP22's NOW the same): the square, the shelter, the pockets, the lane, the bus a block; the gateway in the south side
+# closed by a fence panel and the forecourt and the High Street seen over it; the houses round the square over the open
+# ground under the night sky at 512, the depot's range over the lane, the lamps' pools, the benches bodies (finish(),
+# below, once every room of the bus is made)
+import square22                                                              # noqa: E402
+HERE = square22.Here(m)
+_mouths = square22.ground(m, HERE, now=True, light=NIGHT, livery="B")
+south, north = _mouths[:6], _mouths[6:]
+square22.gateway(m, HERE, now=True, light=NIGHT)
+square22.street(m, HERE, now=True, light=NIGHT)
+square22.fixtures_now(m, HERE, light=NIGHT)           # MAP22's handle, first-aid post and depot gate, as NOW finds them
 recess(*south[1], (0, 1), 0, 101, 201)                                       # 2: a frame
 recess(*south[2], (0, 1), 0, far_id(GREEN), 101, far_colour=GREEN)           # 3: GREEN's far side
 ajarmap.stray_place(m, 0, *south[3], (0, 1), 0)                              # 4: no number
@@ -554,7 +527,7 @@ def things(kind, *spots, angle=0, **k):
 
 
 # the square: lamps, and those who live in the bus's empty frames
-things(LAMP, (-480, -176), (192, -80), (-480, -608), (192, -608), (480, -80), (-616, 424), (616, 424))
+square22.lamps(HERE)                # (square22.LAMPS: MAP10's seven, and since task square-now the lane's two)
 things(LODGER, (-192, -24), (320, -100), args=(300,))
 things(BONUS, (-128, -200), (-64, -200), (0, -200), (64, -200))
 things(SHOTGUN, (-64, -480))
@@ -667,6 +640,16 @@ ajarmap.ambush(m, 2, CACO, (-200, -300), (0, -450), angle=90)
 ajarmap.ambush(m, 2, IMP, (-540, 320), (540, 320), angle=270)             # and the lane behind the bus
 # BLUE, taken under the dome: the library you go back through
 ajarmap.ambush(m, 10 + BLUE, REVENANT, (1730, 1100), (1980, 1100), angle=90)
+
+# --- the square's houses, the bus a block, the lamps' pools, the benches (square22.finish; task square-now): once every
+# room in the bus is made. The heads' 3D floors' tags from SQUARE_TAG on (none of MAP10's own), their control sectors
+# west of everything
+SQUARE_TAG = 2280
+square22.bench_bodies(m, HERE)
+_used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
+SQUARE_COUNT, _end = square22.finish(m, HERE, now=True, livery="B", tag=SQUARE_TAG, light=NIGHT,
+                                     control=(min(p[0] for poly in m.polys for p in poly) - 512, 0))
+assert not _used & set(range(SQUARE_TAG, _end)), ("MAP10: the bus's head tags are taken", _used & set(range(SQUARE_TAG, _end)))
 
 # --- the stop's post by the shelter, its clock stopped at a quarter to twelve (PLAN.md, "Every stopped clock at
 # 11:45"): where MAP22 THEN has its stand (look22.SPOTS) with the clock going, forty years older (AjarTownStand,
