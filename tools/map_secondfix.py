@@ -55,9 +55,10 @@ own coordinates (x east, y north):
                y -1712..-1648). The fitters' plank walk (WALK, 2 high, 48 wide) from the stair's top south, east and
                south to the lantern's stair, the work lamp (WORK_LAMP, LAMP_TID) by its end.
                The safe deposit's front x 2480, y -2944..-2048 (the pavement wider there, x 2400..2480), its porch x
-               2400..2480, y -2832..-2464 under the sign (to -2608 until 2026-12-10); north of the wicket on it THE
-               PORCH'S BENCH (PORCH_BENCH) x 2448..2480, y -2600..-2488, facing west to the street, the board VAULT
-               OPENS 11.45 A.M. over it and the safe deposit's clock beside it, a lamp before it. Before the great doors
+               2400..2480, y -2832..-2464 under the sign (to -2608 until 2026-12-10); north of the wicket on it the
+               pier y -2600..-2520 again (2026-12-14: the porch's bench, there from 2026-12-10, went in the fourth
+               version), RED's pattern's stub in it, the board VAULT OPENS 11.45 A.M. on its face and the safe
+               deposit's clock on the porch's edge, a lamp before it. Before the great doors
                the fitters' board DOORS / BY THE ROOF (TRAIL), the arrow up the street; the same board south of the
                archway's mouth and in the yard by the stair's door (THE WAY IN FOR A DOOR, below).
   west side    the department store (MAP08, DX8/DY8 = (1600, -2304) from MAP08's coordinates): its front x 2048, y
@@ -117,10 +118,11 @@ the street's, the square's, the dock's, the yard's) has the thing id LAMP_TID. S
 (src/mapinfo.txt), the night's light as MAP28's square (144, the lamps' pools as MAP10's).
 
 Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squeezes), 153 and 253 (the turn's
-doorway: NOW's frame end, THEN's far end), GATE_ID 2994, the patterns 150, 151, 152 and the bays 104, 102, 105 (stage 2);
+doorway: NOW's frame end, THEN's far end), GATE_ID 2994, the patterns 150, 151, 152 and the bays 104, 102, 105 (stage 2;
+gone in the fourth version: see map_secondfix_v4 for its ids);
 sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992, NOW_SKY_TAG 2988 (NOW's square: its own night), DOOR4_SHUT_TAG 2989
-(door 4's shutter THEN); thing ids LAMP_TID 2991, BENCH_TID 2995, PORCH_BENCH_TID 2998, VOICE_TID 2996, SHEET_TID 2997,
-the stands 301, 302, 303 (stage 2). PUZZLE: stage 2. The second version (2026-12-11): line ids SITE_FRAME 160 (its
+(door 4's shutter THEN); thing ids LAMP_TID 2991, VOICE_TID 2996, SHEET_TID 2997 (BENCH_TID 2995, PORCH_BENCH_TID 2998
+and the stands 301, 302, 303 until the fourth version). PUZZLE: stage 2. The second version (2026-12-11): line ids SITE_FRAME 160 (its
 AjarFrame thing the same), 270 (the call office's stray place: ajarmap.STRAY_ID), 271 (the cold store's, the third version); sector tags TRESTLE_TAG 2982 (the
 trestle's 3D floor), CALL_DOOR_TAG 2983 (the call office's front door), WELL_GATE_TAG 2984 (the light well's bolted
 door). Secrets (special 1024, one sector each): the call office's CALL_SECRET, the light well's floor, NOW's kiosk,
@@ -779,11 +781,10 @@ WF, EF = 2048, 2400                     # the west and east fronts
 CW = (2128, 2320)                       # the carriageway
 FORE_S, STREET_S = -256, -2944          # the forecourt's south edge, the street's south end
 PAVE = 8
-# The benches (Vadim's second play, 2026-12-10: "We need more clues"): a bench under a clock is where the night is
-# waited out. The gate's, facing north to it (the place's bench, square22.GATE_BENCH: a seat 16 over the ground, its
-# back 32, two ends 24, since the squares' join), and the porch's (PORCH_BENCH, below), facing the street (a seat 16,
-# its back 44, two ends 28: not the square's). Each: its Map29Bench (map29.zs) stands at the seat's place, where the player
-# sits (the bench's angle the way he faces), and the player starts sitting on the gate's (map29.zs Map29.Seat).
+# The gate's bench, facing north to it (the place's bench, square22.GATE_BENCH: a seat 16 over the ground, its back 32,
+# two ends 24, since the squares' join). From 2026-12-10 to 13 the night was waited out on it and on the porch's (Vadim's
+# second play: "We need more clues"), the player seated on it at the start; the fourth version (2026-12-14) took the
+# waits off both: the gate's bench is furniture, the porch's is gone, and he starts standing before it (START).
 BENCH = dict(x=2288, y=-150, angle=90, seat=(2240, -168, 2336, -144), back=(2232, -176, 2344, -168),
              ends=((2232, -168, 2240, -144), (2336, -168, 2344, -144)))
 GATE_BENCH = tuple(c + d for c, d in zip(square22.GATE_BENCH, (2176, 704, 2176, 704)))    # the place's: x 2232..2344,

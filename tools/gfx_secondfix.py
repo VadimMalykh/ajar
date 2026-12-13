@@ -109,8 +109,9 @@ DIGITS.setdefault(",", ("000", "000", "000", "010", "100"))
 STEPS = [23 * 60 + 50] + [15 * k for k in range(48)]
 
 TIME_LOCK_PLATE = ("TIME LOCK", "OPENS 11.45 A.M.")
-PORCH_PLATE = ("PLEASE WAIT", "ON THE PORCH")          # the second plate under it (Vadim's second play, 2026-12-10)
-PORCH_BOARD = ("VAULT OPENS", "11.45 A.M.")            # the board over the porch's bench (sprite AJ2GA0)
+# (PLEASE WAIT / ON THE PORCH, a second plate under it from 2026-12-10, went with the benches' waits: the fourth version)
+PORCH_BOARD = ("VAULT OPENS", "11.45 A.M.")            # the board on the porch's pier (sprite AJ2GA0)
+STAFF_SIGN = ("STAFF", "TO THE MARKET")                 # the staff passage's sign (the fourth version), as SAFE DEPOSIT
 
 STONE = (176, 168, 152)
 GRANITE = (104, 102, 104)
@@ -634,10 +635,10 @@ def make(out):
         out[f"sprites/{a}{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
         out[f"sprites/{b}{L}0.png"] = indoor_face(v).png(grab=(20, 40))
 
-    im = hall(336)                                                     # two brass plates, one over the other: TIME LOCK /
-    plate = (182, 150, 78)                                             # OPENS 11.45 A.M. at 104..76 over the floor (over the
-    for y0, lines in ((232, TIME_LOCK_PLATE), (280, PORCH_PLATE)):     # rail), PLEASE WAIT / ON THE PORCH at 56..28 (108 wide: the
-        im.rect(9, y0 - 1, 119, y0 + 29, (60, 46, 30))                 # longer line keeps its margin)
+    im = hall(336)                                                     # a brass plate: TIME LOCK / OPENS 11.45 A.M. at 104..76
+    plate = (182, 150, 78)                                             # over the floor (over the rail; 108 wide, as when a second
+    for y0, lines in ((232, TIME_LOCK_PLATE),):                        # plate hung under it, 2026-12-10..13)
+        im.rect(9, y0 - 1, 119, y0 + 29, (60, 46, 30))
         im.rect(10, y0, 118, y0 + 28, plate)
         im.rect(10, y0, 118, y0 + 1, shade(plate, 1.25))
         im.rect(10, y0 + 27, 118, y0 + 28, shade(plate, 0.6))
@@ -1487,6 +1488,35 @@ def plates(out):
     out["textures/AJ29B0G.png"] = GF.bay_on(strip(gallery, range(176)), 0, 176 - 64, 176 - 8).png()
     out["textures/AJ29B2H.png"] = GF.bay_on(strip(hall, range(336)), 2, 336 - 64, 336 - 8).png()
     out["textures/AJ29B1L.png"] = GF.bay_on(strip(hall, range(336)), 1, 336 - 64, 336 - 8).png()
+    # the fourth version (2026-12-14): YELLOW's pattern's tag in X2 (the night room's wall, AJXW2: 160, laid from the
+    # floor, the strip its columns 0..31), frame b's brass plate on the auditorium's wall (AJYG1: 288, laid from the
+    # floor, the strip its columns 48..79 as the wall's world-aligned columns at x 1136..1168), STAFF / TO THE MARKET
+    import gfx_opendoor
+    import gfx_cinema
+    out["textures/AJ29P4X.png"] = GF.tag_on(strip(gfx_opendoor.night_wall(), range(160)), 4, 160 - 62, 160 - 14).png()
+    aud = gfx_cinema.wall(1, "G")
+    rolled = Img(64, 288)
+    rolled.px = [list(aud.px[y * 64 + (x + 48) % 64]) for y in range(288) for x in range(64)]
+    out["textures/AJ29B4P.png"] = GF.bay_on(strip(rolled, range(288)), 4, 288 - 64, 288 - 8).png()
+    out["textures/AJ29NM.png"] = staff_sign().png()
+
+
+def staff_sign():
+    """The staff passage's end wall, 96 by 128 (its ceiling at 128): AJTRIM's bands, the sign STAFF / TO THE MARKET in
+    the safe deposit's lettering (gilt on black, as AJ29S1) at 64..80 over the floor."""
+    im = Img(96, 128, (70, 74, 82))
+    im.noise(5, 15)
+    for y in range(0, 128, 16):
+        im.rect(0, y, 96, y + 1, (40, 42, 48))
+        im.rect(0, y + 1, 96, y + 2, (104, 108, 118))
+    board = sign(list(STAFF_SIGN), 96 - 8, BLACK, GILT, 2913)
+    im.rect(3, 47, 93, 65, shade(BLACK, 0.6))
+    for y in range(16):
+        for x in range(88):
+            im.set(4 + x, 48 + y, board.px[y * 88 + x])
+    for x in (8, 87):
+        im.disc(x, 56, 1, shade(GILT, 0.6))
+    return im
 
 
 def rack_front():
@@ -1512,13 +1542,15 @@ def rack_front():
 # cut at and the bay it is hung in, as the PUZZLE has them (map_secondfix: patterns 150 the shop's plain, 152 the
 # gallery's BLUE, 151 the hall's RED; bays 104 the gallery's plain, 102 the hall's BLUE, 105 the lobby's RED), then the
 # way in and the time lock.
-ORDER_HEAD = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "THREE LINES, BEFORE THE 14TH"]
+# The fourth version (2026-12-14): two lines, RED cut at the hall's pattern 201 and hung in the night room's brass frame
+# 190, YELLOW cut in X2 (204, the back rooms) and hung in frame b (106) in the Palace.
+ORDER_HEAD = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "TWO LINES, BEFORE THE 14TH"]
 ORDER_COLS = ("DOOR", "CUT AT PATTERN", "HANG IN BAY")
-ORDER_ROWS = [("PLAIN", "FITTING SHOP", "GALLERY"), ("BLUE", "GALLERY", "HALL"), ("RED", "HALL", "LOBBY")]
+ORDER_ROWS = [("RED", "HALL", "NIGHT ROOM"), ("YELLOW", "BACK ROOMS", "PALACE")]
 ORDER_FOOT = ["DOORS GO IN BY THE ROOF LANTERN. DOWN ONLY.", "VAULT TIME LOCK OPENS 11.45 A.M.",
               "SPARES IV AND V: AT THE SITE."]     # (MAP29's third version: BLANK IV and V on the site's trestle)
 gfx.DIGITS.setdefault(":", ("00000", "00100", "00000", "00100", "00000"))     # (the spares' line)
-SWATCH = {"PLAIN": (158, 116, 70), "BLUE": (60, 100, 200), "RED": (190, 54, 44)}     # (plain: a chip of bare wood,
+SWATCH = {"PLAIN": (158, 116, 70), "BLUE": (60, 100, 200), "RED": (190, 54, 44), "YELLOW": (214, 180, 40)}     # (plain: a chip of bare wood,
                                                                                        # as the plain pattern's tag)
 SHEET_SCALE = 1 / 3                     # (map29.zs Map29Sheet): 288 by 156 drawn, 96 by 52 on the wall
 SHEET_W, SHEET_H = 288, 156             # (204 by 152 until 2026-12-11; 192 by 130 until 2026-12-10)
