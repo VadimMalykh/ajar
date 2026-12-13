@@ -11,7 +11,7 @@ PK3="${PK3:-$S/main.pk3}"
 CLASSIC="${CLASSIC:-$S/main-classic.pk3}"
 OUT="$S/lab/$MODE${TAG:-}"
 mkdir -p "$S/lab/pk" "$OUT"
-docker run --rm -u "$(id -u):$(id -g)" -e PYTHONDONTWRITEBYTECODE=1 --memory 3g --memory-swap 3g -v "$PWD":/work:ro \
+docker run --rm -u "$(id -u):$(id -g)" -e PYTHONDONTWRITEBYTECODE=1 -e LAB_PINK_OLD="${LAB_PINK_OLD:-10}" --memory 3g --memory-swap 3g -v "$PWD":/work:ro \
   -v "$S":/s ajar-build:2 pypy3 /work/tools/m29v4/lab_joints.py /s/lab/pk/LAB29.wad
 python3 - "$S/lab/lab29.pk3" "$S/lab/pk/LAB29.wad" tools/m29v4/lab_mapinfo.txt tools/m29v4/lab_joints.zs <<'PY'
 import sys, zipfile
@@ -28,6 +28,6 @@ docker run --rm --memory 3g --memory-swap 3g -v "$PWD":/work:ro -v "$S":/s -v /o
   -e TIMEOUT="${TIMEOUT:-170}" ajar-tools \
   bash -c 'mkdir -p $HOME; cd /out; timeout ${TIMEOUT:-170} xvfb-run -a -s "-screen 0 1024x640x24" \
     /opt/gzdoom/gzdoom -iwad /iwad/doom2.wad -file /pk/a.pk3 /pk/c.pk3 /s/lab/lab29.pk3 -nosound -shotdir /out \
-    +vid_preferbackend 1 +vid_fullscreen 0 +set ajar_autotest $MODE $EXTRA +map LAB29 +exec /work/tools/m29v4/lab_$MODE.cfg \
+    +vid_preferbackend 1 +vid_fullscreen 0 +set ajar_autotest $((60 + MODE)) $EXTRA +map LAB29 +exec /work/tools/m29v4/lab_$MODE.cfg \
     > /out/log.txt 2>&1; echo "exit=$?"; chmod -R a+rw /out'
 grep -E "AJARTEST [a-zA-Z0-9_ ]+|rror|arning|Unknown|nvalid" "$OUT/log.txt" || true

@@ -1,5 +1,5 @@
 version "4.10"
-// The joints' lab (tools/m29v4/lab_joints.py, map LAB29): ajar_autotest n.
+// The joints' lab (tools/m29v4/lab_joints.py, map LAB29): ajar_autotest 60 + n (lab.sh MODE=n).
 //   1 views (one each 70 tics; the cfg shoots at 70 n + 35)
 //   2 walks by real movement (forwardmove), each posed, empty-handed or with a door in the hand (given by script);
 //     points are where the player SEES himself (MAP30's coordinates: in the body, his position less BODY_OFF), so a walk
@@ -17,7 +17,7 @@ class Lab29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt(); }
+	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt() - 60; }      // 61..64: modes the game's own handler leaves alone
 	bool Testing() { return level.mapname ~== "LAB29" && Mode() >= 1 && Mode() <= 4; }
 	void Check(string what, bool ok, string info = "")
 	{
@@ -264,6 +264,11 @@ class Lab29Test : EventHandler
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			mo.player.cheats |= CF_GODMODE;
 			if (mode == 1) Views(); else if (mode == 2) Walks();
+			Line l7 = h.FindLine(107), l6 = h.FindLine(206);
+			let f7 = h.FindFrame(107);
+			Console.Printf("AJARTEST info: 107 dest %d, 206 dest %d, frame 107 door %s old %d years %d shut %d", l7 && l7.getPortalDestination() ? 1 : 0,
+				l6 && l6.getPortalDestination() ? 1 : 0, f7 && f7.door ? f7.door.Label() : "-", f7 && f7.door ? f7.door.IsOld() : -1,
+				f7 && f7.door ? f7.door.oldYears : -1, f7 && f7.door ? f7.door.oldShut : -1);
 		}
 		if (finished) return;
 		if (mode == 1)

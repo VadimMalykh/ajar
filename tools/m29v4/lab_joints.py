@@ -82,7 +82,7 @@ m.sector([(3216, -3456), (3216, -3392), (3220, -3392), (3220, -3456)], floor=8, 
 m.cut((3216, -3456), (3216, -3392))
 m.line((3216, -3456), (3216, -3392), upper="AJ29MW", dontpegtop=True)
 ajarmap.recess(m, (3220, -3456), (3220, -3392), (1, 0), 8, 107, 206)
-ajarmap.door(m, ajarmap.PINK, 3184, -3424, frame=107, old=10)
+ajarmap.door(m, ajarmap.PINK, 3184, -3424, frame=107, old=int(os.environ.get("LAB_PINK_OLD", "10")))
 
 # the body: X2, X3, the chain X3 -> X2, their ways out and the chain X2 -> X1 to the joints
 B = XR.Shifted(m, *BODY_OFF)

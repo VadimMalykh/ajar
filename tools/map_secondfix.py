@@ -166,6 +166,8 @@ import gfx_store
 import gfx_exchange
 import gfx_square
 import square22
+import backrooms as XR
+import map_secondfix_v4 as V4
 
 m = Map()
 MEASURE = []
@@ -786,10 +788,10 @@ BENCH = dict(x=2288, y=-150, angle=90, seat=(2240, -168, 2336, -144), back=(2232
              ends=((2232, -168, 2240, -144), (2336, -168, 2344, -144)))
 GATE_BENCH = tuple(c + d for c, d in zip(square22.GATE_BENCH, (2176, 704, 2176, 704)))    # the place's: x 2232..2344,
 assert GATE_BENCH == (BENCH["back"][0], BENCH["back"][1], BENCH["seat"][2] + 8, BENCH["seat"][3])  # y -176..-144
-START = dict(x=BENCH["x"], y=BENCH["y"] - 2, angle=90)    # on the gate's bench, facing the gate (map29.zs seats him on
-                                                      # the bench's own spot in the first tic; 2 off it for thingcheck's
-                                                      # SAME SPOT) (until 2026-12-10: the east
-                                                      # pavement at (2360, -320), facing south, the bench behind him)
+START = dict(x=BENCH["x"], y=-120, angle=270)        # the fourth version (2026-12-14): standing on the forecourt where
+                                                      # the bench's front is (its seat's edge y -144), facing south, down
+                                                      # the street (2026-12-10..13: seated on the bench, map29.zs; until
+                                                      # then the east pavement at (2360, -320), facing south)
 # the gate's lamp beside the bench's west end, clear of its USE lines and of the way round it (the forecourt's east
 # lamp, which stood at (2376, -200) and closed the way round the bench's east end with the front, is gone)
 STREET_LAMPS = [(2072, -200), (2204, -152),
@@ -799,17 +801,13 @@ STREET_LAMPS = [(2072, -200), (2204, -152),
 SD = (2496, -2880)                      # MAP01's (0, 0) here
 SD_FRONT = 2480                         # the safe deposit's stone front (its hall's west wall is at SD[0])
 SD_N = SD[1] + 832                      # the north end of its frontage (the gallery's north wall)
-PORCH = (2400, SD[1] + 48, SD_FRONT, SD[1] + 416)   # (to SD + 272 until 2026-12-10: now over the porch's bench too)
-# the porch's bench (Vadim, 2026-12-10), against the front north of the wicket, facing the street (west); its floors
-# over the pavement's (8). Its board VAULT OPENS 11.45 A.M. on the front over it (map29.zs Map29Board, 20577), the
-# safe deposit's clock on the porch's edge over it (CLOCKS), the street lamp at (2376, -2462) by its north end
-# (before it, at -2520, it stood in the middle of the view from the seat).
-PORCH_BENCH = dict(x=2454, y=SD[1] + 336, angle=180, seat=(2448, SD[1] + 288, 2472, SD[1] + 384),
-                   back=(2472, SD[1] + 280, 2480, SD[1] + 392),
-                   ends=((2448, SD[1] + 280, 2472, SD[1] + 288), (2448, SD[1] + 384, 2472, SD[1] + 392)))
-PORCH_BENCH_TID = 2998
-BOARD = dict(x=SD_FRONT - 1, y=SD[1] + 336, angle=180, height=14)     # over the bench's back, whose sector it stands in
-# (floor PAVE + 44 = 52): its foot 14 over that, 66..122 over the floor, under the porch's soffit at 128
+PORCH = (2400, SD[1] + 48, SD_FRONT, SD[1] + 416)   # (to SD + 272 until 2026-12-10: over the porch's bench too)
+# The porch's bench (2026-12-10) went in the fourth version (2026-12-14: no bench, the morning comes by itself; RED's
+# pattern 201 is in the hall's west wall behind it, its stub in the pier that stands there again: PIERS). Its board
+# VAULT OPENS 11.45 A.M. (map29.zs Map29Board, 20577) on the pier's street face, as high as it hung over the bench (66..122
+# over the pavement, under the soffit at 128); the safe deposit's clock on the porch's edge where it was (CLOCKS).
+PORCH_CLOCK_Y = SD[1] + 336
+BOARD = dict(x=2440 - 1, y=SD[1] + 320, angle=180, height=58)
 CLOCK_POST = (2328, 8, 2344, 24)        # the street clock's post (stage 1: THE MORNING), where MAP22 has its street
                                         # clock (160, -688); by the gate's east end at (2360, 40) until 2026-12-13, where
                                         # the east pier stands now
@@ -825,7 +823,8 @@ SITE_PLANK_TOP = 126
 # pattern on the west wall (SD y 288..352) until the pattern went to the south wall (2026-12-10): a plain pier now,
 # kept so that the front's look does not change; its hollow holds nothing (outside the level, as the wall behind it;
 # a body filled to the sky there would be a top 40 wide that mapcheck takes for a slot).
-PIERS = [(SD[1] + 696, SD[1] + 776)]     # (the plain one at SD + 280..360 went on 2026-12-10: the porch's bench is there)
+PIERS = [(SD[1] + 280, SD[1] + 360), (SD[1] + 696, SD[1] + 776)]     # (the first went on 2026-12-10 for the porch's
+                                        # bench, and stands again since 2026-12-14: RED's pattern's stub, the fourth version)
 PIER_X = 2440                           # its street face; the stub behind it from 2448 to the hall's wall at SD[0]
 PIER_STONE = "AJ29PR"
 CLOCK_POST_H = 112
@@ -859,10 +858,8 @@ def street():
         piers += [((PIER_X, y1, PIER_X + 8, y2), body), ((PIER_X + 8, y1, SD_FRONT, y1 + 8), body),
                   ((PIER_X + 8, y2 - 8, SD_FRONT, y2), body), ((PIER_X + 8, y1 + 8, SD_FRONT, y2 - 8), dict(d_hole=1))]
     first = len(m.sectors)
-    pb = PORCH_BENCH
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [(PORCH, dict(ceil=128, ctex=SOFFIT, light=LT + 30))]
-                   + pools(STREET_LAMPS, LT + 30, PORCH) + piers + [(pb["seat"], dict(SEAT, floor=PAVE + 16)), (pb["back"], dict(SEAT, floor=PAVE + 44)),
-                              (pb["ends"][0], dict(SEAT, floor=PAVE + 28)), (pb["ends"][1], dict(SEAT, floor=PAVE + 28))],
+                   + pools(STREET_LAMPS, LT + 30, PORCH) + piers,
                    floor=PAVE, light=LT, ftex=SLABS, wall=FACADE, **OPEN)
     for i in range(len(m.sectors) - 1, first - 1, -1):                 # the piers' hollows: the stubs' places
         if m.sectors[i].get("d_hole"):
@@ -1091,21 +1088,9 @@ front(WF, STREET_S, -2304, HOUSES_W)
 # =================================================================================================================
 # THE EAST SIDE: the night room, the telephone exchange's front, the archway, the yard (MAP04), the roofs
 # =================================================================================================================
-NR = (2480, -256)                       # the night room's south-west corner
-NR_HALL = (2400, -368, 2752, -272)
-NR_DOOR = (2624, -272, 2752, -256)
-
-
-def night_room():
-    ajarmap.way_home(m, *NR, VIOLET)
-    hall = dict(light=170, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
-    m.sector(rect(*NR_HALL), ceil=128, **hall)
-    m.sector(rect(*NR_DOOR), ceil=128, **hall)
-    over((EF, NR_HALL[1]), (EF, NR_HALL[3]), HOUSES_E)
-    m.line((NR_DOOR[0], NR_DOOR[3]), (NR_DOOR[2], NR_DOOR[3]), upper="AJXW2", dontpegtop=True)
-
-
-night_room()
+# The night room went to the Palace in the fourth version (2026-12-14: map_secondfix_v4.night_room); on its ground X1,
+# MAP30's (map_secondfix_v4.x1), its way out into the hall from the street (backrooms.HALL: y -368..-272, as NR_HALL)
+NR_HALL = XR.HALL
 
 EXCH_PORCH_BOX = (EF, -912, 2432, -784)
 EXCH_DOOR = ((2432, -880), (2432, -816))
@@ -1151,7 +1136,9 @@ def exchange():
     m.line((CALL_BOX[0], a[1]), (CALL_BOX[0], b[1]), upper=CALL_LOOK["wall"], dontpegtop=True)
     m.cut((EF, -880), (EF, -816))
     m.line((EF, -880), (EF, -816), mid=SIGN_EX)                           # its sign, hung under the porch's edge
-    front(EF, -1104, y1, EXCH, windows=(-1088, -1024), win=EXCH_WIN)     # (on the front's bays: front())
+    x2a, x2b = XR.X2_OUT[1], XR.X2_OUT[3]                            # X2's way out (map_secondfix_v4): MAP30's front
+    front(EF, -1104, x2a, EXCH, windows=(-1088,), win=EXCH_WIN)         # THEN there, its window at -1024 gone
+    front(EF, x2b, y1, EXCH)
     front(EF, y2, -656, EXCH, windows=(-768,), win=EXCH_WIN)
     call_office()
 
@@ -1218,6 +1205,7 @@ STAIR_IN = (3408, 3504)                 # the stairwell's door in the yard's sou
 STAIR_Y = (-1456, -1360)
 STAIR_TOP = (2800, 2896)
 ROOF_BOX = (EF, SD[1] + 1136, 3584, -1472)
+X3_WAY_HOLE = (EF, XR.X3_OUT[1], V4.X3_JOINT_X + V4.X3_STUB, XR.X3_OUT[3])     # x 2400..2448, y -1648..-1584
 
 
 def roofs():
@@ -1245,9 +1233,12 @@ def roofs():
         ((3264, -1744, 3456, -1680), dict(floor=ROOF + 16, ftex="AJ8FL3", side="AJTRIM")),     # a skylight
         *[(k, KERB) for k in WELL_KERBS],                                                       # the light well's kerb
         (WELL, dict(d_hole=1)),
+        (X3_WAY_HOLE, dict(d_hole=1)),      # X3's way out under the parapet and its stub (map_secondfix_v4.x3_out_real)
     ], floor=ROOF, light=LT + 6, **slates, **OPEN)
-    m.line((EF + 16, y1), (EF + 16, y2), blocking=True)                  # nobody steps onto the parapet
-    cut_line((EF, y1), (EF, y2), lower=YARD_FRONT, dontpegbottom=True)
+    xa, xb = XR.X3_OUT[1], XR.X3_OUT[3]
+    for a, b in ((y1, xa), (xb, y2)):                                   # nobody steps onto the parapet (over X3's way
+        m.line((EF + 16, a), (EF + 16, b), blocking=True)               # out its coping, 32 over the roof: the joint's
+    cut_line((EF, y1), (EF, y2), lower=YARD_FRONT, dontpegbottom=True)  # line, a portal, takes no blocking)
     for i in range(len(m.sectors) - 1, first - 1, -1):
         if m.sectors[i].get("d_hole"):
             del m.sectors[i], m.polys[i]
@@ -1342,7 +1333,8 @@ front(EF, NR_HALL[3], FENCE_Y, HOUSES_E)
 # =================================================================================================================
 LOOK1 = H1.HALL_LOOK
 TALL = H1.TALL
-PATTERN_HALL = (sdp(256, 0), sdp(320, 0))   # the south wall, 32 west of BLUE's bay (its RED tag at x 208..240)
+PATTERN_HALL = (sdp(256, 0), sdp(320, 0))   # (until 2026-12-14: pattern 151 in the south wall, 32 west of BLUE's bay)
+PATTERN_RED = (sdp(0, 288), sdp(0, 352))     # the fourth version: RED's pattern 201 in the west wall, MAP01's RED far side
 BAY_HALL = (sdp(352, 0), sdp(416, 0))
 BAY_LEDGE = (sdp(1120, 0), sdp(1184, 0))
 BAY_GALLERY = (sdp(0, 704), sdp(0, 768))
@@ -1361,7 +1353,9 @@ STANDS = (301, 302, 303)                # the rack's three stands (ajarmap.stand
 LOBBY_RACK = [dict(tid=t, a=sdp(x + 16, 640), b=sdp(x + 80, 640)) for t, x in zip(STANDS, RACK_POSTS)]  # their rails
 LANTERN = (448, 848, 688, 1024)
 LIP = (480, 832, 656, 848)
-SERVICE_SQUEEZE = (sdp(704, 0), sdp(752, 0))
+SERVICE_SQUEEZE = (sdp(704, 0), sdp(752, 0))   # (until 2026-12-14: the service stair's squeeze)
+SERVICE_GRILLE = (sdp(688, -16), sdp(752, -16))  # the iron grille across the stair's head, 16 into the hall's wall
+GRILLE_ID = 2977                         # its line (stage 2 opens it)
 LANTERN_SQUEEZE = (sdp(712, 832), sdp(760, 832))
 RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True, floorpeg=True)
 
@@ -1466,10 +1460,14 @@ def safe_deposit():
         m.sector(R(704, 896 + 20 * i, 768, 916 + 20 * i), floor=160 + 24 * (i + 1), ceil=256 + 96, **narrow)
     m.sector(R(704, 976, 768, 1024), floor=256, ceil=256 + 96, **narrow)
     m.sector(R(688, 976, 704, 1024), floor=256, ceil=256 + 96, **narrow)
-    # --- the service stair: a squeeze in the hall's south wall, down to the well's floor
-    ajarmap.squeeze(m, SERVICE_SQUEEZE[0], SERVICE_SQUEEZE[1], (0, -1), 0)
-    m.line(*SERVICE_SQUEEZE, upper=LOOK1["wall"], dontpegtop=True)
+    # --- the service stair, down to the well's floor: its head in the hall's south wall (the fourth version, 2026-12-14:
+    # until then a squeeze, empty hands only) the stair's own width (64), an iron grille across it (GRILLE_ID), shut:
+    # blocking, seen through; a door goes down it once it is open (stage 2: by day)
     serv = dict(light=150, wall="AJTRIM", ftex="AJBOARD", ctex="AJTRIMF", side="AJWOOD")
+    m.sector(R(688, -16, 752, 0), floor=0, ceil=112, **serv)
+    m.cut(P(688, 0), P(752, 0))
+    m.line(P(688, 0), P(752, 0), upper=LOOK1["wall"], dontpegtop=True)
+    cut_line(*SERVICE_GRILLE, id=GRILLE_ID, mid=GATE_BARS, midboth=True, blocking=True, dontpegbottom=True)
     m.sector(R(688, -112, 752, -16), floor=0, ceil=112, **serv)
     for i in range(8):
         m.sector(R(752 + 26 * i, -112, 752 + 26 * (i + 1), -16), floor=-24 * (i + 1), ceil=112, **serv)
@@ -1491,9 +1489,10 @@ safe_deposit()
 # door 4 where the clocked door is hung at the turn, the gate that comes down, the company, and what lies about in the
 # peace. Nothing of it moves before the wait; no monster is in the level before the turn (only ambushers).
 # =================================================================================================================
-CLOCK_T, BENCH_T, VOICE_T, LEAF_T = 20570, 20571, 20572, 20573      # map29.zs: Map29Clock, Map29Bench, Map29Voice, Map29Leaf
+CLOCK_T, VOICE_T, LEAF_T = 20570, 20572, 20573       # map29.zs: Map29Clock, Map29Voice, Map29Leaf (20571, Map29Bench,
+                                                    # went with the benches' waits in the fourth version)
 BOARD_T = 20577                         # map29.zs Map29Board: VAULT OPENS 11.45 A.M. over the porch's bench
-BENCH_TID, VOICE_TID = 2995, 2996       # the bench's and the strongroom door's things (Thing_Activate from their lines)
+VOICE_TID = 2996                        # the strongroom door's thing (Thing_Activate from its line)
 GATE_ID = 2994                          # line id: the gate (2993, door 4's back wall, went with the turn's doorway)
 TURN = 69                               # the ambushers' cause: the turn (ajar.zs AmbushTick: Map29.CompanyDue)
 TIME_LOCK, AID_TEX = "AJ29TL", "AJ29FA"
@@ -1505,8 +1504,8 @@ USE = dict(special=130, playeruse=True, playeruseback=True, repeatspecial=True) 
 CLOCKS = [((CLOCK_POST[0] + CLOCK_POST[2]) // 2, CLOCK_POST[1] - 1, 270, CLOCK_POST_H, 0, 125),   # the street clock
                                                                         # on its post by the gate
           (*P(1279, 320), 180, 192, 1, 240),                            # over the strongroom door, on AJ29CK's dial
-          (PORCH[0] - 1, PORCH_BENCH["y"], 180, 126, 0, 80)]            # the safe deposit's, on the porch's edge over its
-                                                                        # bench (until 2026-12-10 beside the sign)
+          (PORCH[0] - 1, PORCH_CLOCK_Y, 180, 126, 0, 80)]               # the safe deposit's, on the porch's edge (over the
+                                                                        # bench 2026-12-10..13; until then beside the sign)
 # the turn's company: three waves out of door 4 (after: seconds, AjarAmbush args[2]). They stand NOW, in NOW's square
 # before the old bus's door 4, two by two along the doorway's line (64 apart), so that the first wave is seen through
 # door 4 from the forecourt and the gate; map29.zs Map29.LeadOut walks them through the doorway (AjarSense.Follow).
@@ -1588,17 +1587,8 @@ SUPPLIES = [(2001, 1776, -656), (2002, 1840, -652), (2049, 1896, -656), (2049, 1
 
 def morning():
     ajarmap.door(m, VIOLET, VIOLET_LEANS["x"], VIOLET_LEANS["y"], angle=VIOLET_LEANS["angle"])
-    # the bench: USE at its front (the gate's side) or its back
-    # (its front line and its back's rear face, each one line of the place's bench, square22.lay_bench: the USE on
-    # the line its picture is laid on)
-    x1, y1, x2, y2 = GATE_BENCH
-    m.line((x1, y2), (x2, y2), args=(BENCH_TID,), **USE)
-    m.line((x1, y1), (x2, y1), args=(BENCH_TID,), **USE)
-    m.thing(BENCH["x"], BENCH["y"], BENCH_T, id=BENCH_TID, angle=BENCH["angle"])
-    # the porch's bench: USE at its front (the street's side; its back is against the front); its board
-    pb = PORCH_BENCH
-    m.line((pb["seat"][0], pb["back"][1]), (pb["seat"][0], pb["back"][3]), args=(PORCH_BENCH_TID,), **USE)
-    m.thing(pb["x"], pb["y"], BENCH_T, id=PORCH_BENCH_TID, angle=pb["angle"])
+    # (the benches' waits went in the fourth version, 2026-12-14: the gate's bench is furniture, the porch's is gone)
+    # the board VAULT OPENS 11.45 A.M. on the porch's pier
     m.thing(BOARD["x"], BOARD["y"], BOARD_T, angle=BOARD["angle"], height=BOARD["height"])
     # the clocks
     for x, y, a, z, kind, size in CLOCKS:
@@ -1678,25 +1668,16 @@ NOTICES = [
 
 
 def night_work():
-    for spot, kind in zip(RACK, ajarmap.BLANKS):                       # BLANK I, II, III in the shop's rack
-        m.thing(spot["x"], spot["y"], ajarmap.DOOR_T, angle=spot["angle"], args=(0, kind, 0, 0))
-    # the patterns: the slate set into the wall, its lintel the room's wall laid from the ceiling, the tag beside it
-    for (a, b), out, floor, tid, colour, wall, side, tex, stub in (
-            (PATTERN_SHOP, (0, 1), 0, 150, None, SHOP_WALL, -1, "AJ29P0S", ajarmap.STUB),     # (tag over the bench's end)
-            (PATTERN_GALLERY, (0, 1), 160, 152, BLUE, GALLERY_WALL, 1, "AJ29P2G", ajarmap.STUB),
-            (PATTERN_HALL, (0, -1), 0, 151, RED, HALL_WALL, -1, "AJ29P1H", ajarmap.STUB)):    # (beside BLUE's bay)
-        ajarmap.pattern(m, a, b, out, floor, tid, colour, wall=wall, plate=side, plate_tex=tex, stub=stub)
-        m.line(a, b, dontpegtop=True)
-    # the bays: frames, their brass plates beside them
-    for (a, b), out, floor, tid, colour, tex, stub in (
-            (BAY_GALLERY, (-1, 0), 160, 104, PLAIN_DOOR, "AJ29B0G", 32),                      # (a pier behind it)
-            (BAY_HALL, (0, -1), 0, 102, BLUE, "AJ29B2H", None),
-            (BAY_LEDGE, (0, -1), 0, 105, RED, "AJ29B1L", None)):
-        ajarmap.bay(m, a, b, out, floor, tid, colour, plate=1, plate_tex=tex, stub=stub)
-    # the fitters' rack: a stand between each two posts, its rail (AJ29RK) at the wall's foot, a boarded notch behind it
-    for st in LOBBY_RACK:
-        ajarmap.stand(m, st["a"], st["b"], (0, 1), 0, st["tid"], ceil=72, **RACK_LOOK)
-        m.line(st["a"], st["b"], mid="AJ29RK", upper=HALL_WALL, dontpegtop=True)
+    for spot, kind in zip(RACK, ajarmap.BLANKS[:2]):                   # BLANK I and II in the shop's rack (the fourth
+        m.thing(spot["x"], spot["y"], ajarmap.DOOR_T, angle=spot["angle"], args=(0, kind, 0, 0))     # version: two)
+    # RED's pattern (201, RED's far side: a blank cut there is RED) in the hall's west wall where MAP01 has RED's far
+    # side, its stub in the porch's pier behind it (PIERS); its tag north of it. (Until 2026-12-14 the night's work had
+    # three patterns, 150, 151, 152, three bays, 104, 102, 105, and the lobby's three stands, 301..303: the third
+    # version's puzzle.) YELLOW's pattern, 204, is in X2's west end (map_secondfix_v4.body).
+    a, b = PATTERN_RED
+    ajarmap.pattern(m, a, b, (-1, 0), 0, ajarmap.far_id(RED), RED, wall=HALL_WALL, plate=1, plate_tex="AJ29P1H", stub=32)
+    m.line(a, b, dontpegtop=True)
+    # the fitters' rack in the lobby: its four posts stand (safe_deposit), its stands went with the third puzzle
     # the fitters' notices at the three drops: the board facing whoever comes to the lip, its plain back behind it
     for x, y, ang, h, posts in NOTICES:
         dx, dy = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[ang]
@@ -1739,49 +1720,16 @@ trail()
 import sys, map_secondfix_town                                       # the third version's ground (stage 1)
 MEASURE += map_secondfix_town.build(sys.modules[__name__])
 
-# The model (tools/build.py proves it as the lab's: tools/solve.py, "The fitter's rules"). The lab's graph with this
-# level's places: "street" is one ground with a door (the forecourt, the street, the dock, the fitting shop, the yard,
-# the roofs, the lantern; after the turn the square as well: no frame there); the gallery, the hall and the lobby (the
-# well and its stair, the landing, the lobby) are left with empty hands only, by the lantern's narrow stair, the
-# wicket and the service stair; the bench gives the morning, which opens the strongroom door (either bench: the porch's
-# is the same "bench" place, one ground with the street). NOW's square, through the turn's doorway in door 4 (open after
-# the morning), is one ground with THEN's square and so with the street: there is no frame there and nothing to take,
-# so the model needs no place for it.
-PUZZLE = dict(
-    start="street", goal="exit", complete=True, home_frame=ajarmap.HOME,
-    names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II", BLANK3: "BLANK III", ajarmap.BLANK4: "BLANK IV",
-           ajarmap.BLANK5: "BLANK V"},
-    walk=[("street", "night"), ("night", "street"),
-          ("street", "gallery"),                                # the lantern's lip: a drop of 96
-          ("gallery", "street", "", "squeeze"),                 # the lantern's narrow stair
-          ("gallery", "hall"),                                  # the gallery's gap: a drop of 160
-          ("hall", "lobby"),                                    # the hall's gap (a drop of 192), the well and its stair
-          ("hall", "street", "", "squeeze"), ("street", "hall", "", "squeeze"),     # the night wicket
-          ("lobby", "hall", "", "squeeze"),                     # the service stair
-          ("street", "bench"), ("bench", "street"),
-          ("lobby", "vault", "t"), ("vault", "lobby", "t"),
-          ("street", "site", "", "squeeze"), ("site", "street", "", "squeeze"),     # the hoarding's gap
-          ("call office", "street"),                            # its front door: opens from inside only
-          ("cold store", "street")],                            # its steel door onto the market: the same (the third version)
-    keys={"t": "bench"},
-    frames={150: "street", 151: "hall", 152: "gallery", 104: "gallery", 102: "hall", 105: "lobby",
-            ajarmap.HOME: "night"},
-    patterns={150: None, 151: RED, 152: BLUE},
-    only={104: (PLAIN_DOOR, VIOLET), 102: (BLUE, VIOLET), 105: (RED, VIOLET)},
-    stands={t: "lobby" for t in STANDS},
-    doors={VIOLET: dict(home="night", lean="vault"),
-           BLANK1: dict(blank=True, lean="street"), BLANK2: dict(blank=True, lean="street"),
-           BLANK3: dict(blank=True, lean="street"), ajarmap.BLANK4: dict(blank=True, lean="site"),
-           ajarmap.BLANK5: dict(blank=True, lean="site")},
-    # the building site (the second version): its frame takes BLANK IV, which is cut onto nothing and opens at once
-    # onto a stray place (a secret); a place is lost for good if he does not step through in the Stray door's five
-    # seconds: `optional` (tools/build.py proof: printed, not a failure). The third version: BLANK V leans beside
-    # BLANK IV, and the pool is two places, the call office and the market's cold store: the game never draws the same
-    # place twice running (ajar.zs DrawStray), so the two blanks open onto the two places, in either order. The solver
-    # takes a draw between two places as luck, so solve.lost() names both as lost from the start: both `optional`.
-    sites={SITE_FRAME: "site"}, pool=["call office", "cold store"], pool_only=True,
-    optional=("call office", "cold store"),
-)
+TOWN = map_secondfix_town
+MEASURE += V4.build(sys.modules[__name__])                           # the fourth version's ground (stage 1)
+
+# The model (tools/build.py proves it: tools/solve.py): the fourth version's, tools/puzzle29v4.py PUZZLE, the one source
+# (stage 0, 2026-12-13; PLAN.md "Stage 0 as built"), with frame b a bay as built (map_secondfix_v4.frame_b: YELLOW and
+# the way-out door VIOLET; puzzle29v4's variant "b a bay", the same proof). The building site's frame, BLANK IV and V and
+# the two stray places (the call office, the cold store: secrets) stand in the level but are out of the PUZZLE:
+# solve.py refuses `daybreak` together with `sites`/`pool` (stage 0), and they lead nowhere the puzzle needs.
+import puzzle29v4                                                    # noqa: E402
+PUZZLE = puzzle29v4.puzzle(b_takes=(ajarmap.YELLOW, VIOLET))
 
 
 # =================================================================================================================
@@ -2059,7 +2007,7 @@ def sky_rule():
     blocking across the lane (y 896) or across the pockets, the pockets whole at the ground's height; between the
     street's fronts no house over the street's mouth, the returns carrying their fronts, the fence from the west front to
     the west pier, the bars in the gate. Elsewhere in THEN every sky at SKY_TOP but closing strips (SKY_LOW, at most
-    RING across: the building site's, the light well's). NOW's piece is its own. Returns the closing strips outside the
+    RING across: the building site's, the light well's; X3's way out under the coping, d_under_coping). NOW's piece is its own. Returns the closing strips outside the
     square, the bus's sectors, the feet and the fronts."""
     lows, bus_n, feet = 0, 0, []
     for i, (poly, s) in enumerate(zip(m.polys, m.sectors)):
@@ -2091,6 +2039,8 @@ def sky_rule():
             continue
         if s["ctex"] != "F_SKY1" or s["ceil"] == SKY_TOP:
             continue
+        if s.get("d_under_coping"):     # X3's way out under the parapet (map_secondfix_v4.x3_out_real): its sky just over
+            continue                    # the coping's top, out of sight, so that the joint's portal is no higher
         assert s["ceil"] == SKY_LOW and min(x2 - x1, y2 - y1) <= RING, \
             f"the sky rule: an open-air sector of THEN under a sky at {s['ceil']} that is no closing strip: {b}"
         lows += 1

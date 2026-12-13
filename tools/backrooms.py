@@ -112,15 +112,18 @@ def joint(m, n, a, a_out, b, b_out, *, floor, height=WAY_H, stub_a=80, stub_b=48
     needs past the line: deeper than a thing's radius and a step of its walk; ajarmap.STUB, DOOR4_STUB). A is the
     frame end: the frame thing and the fixed door stand in its passage. Both passages are at `floor` (the portal
     aligns floors: what crosses keeps its height over the floor). `a_sector`, `b_sector`: more for a stub's sector (a
-    stub under a roof: its sky and the tag of the roof's slab). Returns the two stubs' sector indices."""
+    stub under a roof: its sky and the tag of the roof's slab); a stub's depth None: the caller makes that stub (and
+    then the line's front is the side of the sector made first). Returns the two stubs' sector indices."""
     def stub(p, out, d, more):
+        if d is None:                   # the caller's own (MAP29's under the roof: two pieces, two slabs)
+            return None
         p1, p2 = p
         k = dict(dict(floor=floor, ceil=floor + height, **look), **(more or {}))
         return m.sector([p1, p2, (p2[0] + out[0] * d, p2[1] + out[1] * d), (p1[0] + out[0] * d, p1[1] + out[1] * d)],
                         **k)
     sa, sb = stub(a, a_out, stub_a, a_sector), stub(b, b_out, stub_b, b_sector)
-    m.line(*a, id=150 + n, special=156, args=(250 + n, 0, 1, 1), back=sa)
-    m.line(*b, id=250 + n, special=156, args=(150 + n, 0, 1, 1), back=sb)
+    m.line(*a, id=150 + n, special=156, args=(250 + n, 0, 1, 1), **({} if sa is None else dict(back=sa)))
+    m.line(*b, id=250 + n, special=156, args=(150 + n, 0, 1, 1), **({} if sb is None else dict(back=sb)))
     mid = ((a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2)
     m.thing(mid[0] - a_out[0] * 8, mid[1] - a_out[1] * 8, ajarmap.FRAME_T, id=150 + n, height=0,
             args=(150 + n, 0, 0, 0, 0))
