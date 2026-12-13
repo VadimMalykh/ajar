@@ -390,13 +390,31 @@ def bench(x, y, facing):
             (ends[1], dict(seat, floor=28))]
 
 
+def bench_sides(parts):
+    """Each side of a bench's parts laid as one picture from its own end (exact), wherever the ground's grid cuts it, as
+    MAP22's benches are (square22.bench_bodies: a slab made a body, its lines whole): each edge of a part, split only at
+    the other parts' corners."""
+    rects = [ZB(r) for r, ch in parts]
+    corners = {(x, y) for r in rects for x in (r[0], r[2]) for y in (r[1], r[3])}
+    for x1, y1, x2, y2 in rects:
+        for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2))):
+            if a[1] == b[1]:
+                cs = sorted({a[0], b[0]} | {c[0] for c in corners if c[1] == a[1] and a[0] < c[0] < b[0]})
+                segs = [((u, a[1]), (v, a[1])) for u, v in zip(cs, cs[1:])]
+            else:
+                cs = sorted({a[1], b[1]} | {c[1] for c in corners if c[0] == a[0] and a[1] < c[1] < b[1]})
+                segs = [((a[0], u), (a[0], v)) for u, v in zip(cs, cs[1:])]
+            for p, q in segs:
+                m.line(p, q, exact="lower")
+
+
 def shut_door(a, b, into, tex):
     """A door shut in its frame (MAP22's museum door and shelter's brass door THEN, closed): a sector 16 deep `into`
     the wall, closed on its floor, its face `tex` the upper of the mouth a-b; nothing behind it."""
     off = lambda p: (p[0] + into[0] * 16, p[1] + into[1] * 16)
     m.sector([Z(a), Z(b), Z(off(b)), Z(off(a))], floor=0, ceil=0, light=LT, wall="AJTRIM", ftex="AJTRIMF",
              ctex="AJTRIMF")
-    m.line(Z(a), Z(b), upper=tex)
+    m.line(Z(a), Z(b), upper=tex, exact=True)
 
 
 def square():
@@ -404,10 +422,11 @@ def square():
     box = (-512, -640, 224, -48)
     feats = [((-448, -640, -256, -576), dict(ceil=128, ctex=SOFFIT, wall=SQ.KIOSK)),
              ((-512, -432, -448, -304), dict(ceil=128, ctex="AJBOARD", wall=SQ.MUSEUM))]
-    for x in BENCHES_SQ:
-        feats += bench(x, -400, "N")
+    benches = [part for x in BENCHES_SQ for part in bench(x, -400, "N")]
+    feats += benches
     ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(SQ.LAMPS, LT, box) + feats],
                    floor=0, light=LT, ftex=ASPHALT, wall=FENCE, **SKY144)
+    bench_sides(benches)
     SQ.porch(m, (-448, -640, -256, -576), SQ.EDGE["kiosk"], "NEW")
     SQ.porch(m, (-512, -432, -448, -304), SQ.EDGE["museum"], "NES")
     # the museum's side of the square (MAP22's: its wall to y -128, the fence beyond), the panels with windows at
@@ -470,11 +489,11 @@ def square():
     for box in POCKETS:
         ajarmap.fitted(m, ZB(box), [(ZB(r), ch) for r, ch in pools(lamps, LT, box)], floor=0, light=LT,
                        ftex=ASPHALT, wall=FENCE, **SKY144)
-    feats = [(LANE_PORCH, dict(ceil=128, ctex="AJBOARD", wall=SQ.LANE_BRICK))]
-    for x in BENCHES_LANE:
-        feats += bench(x, 304, "S")
+    benches = [part for x in BENCHES_LANE for part in bench(x, 304, "S")]
+    feats = [(LANE_PORCH, dict(ceil=128, ctex="AJBOARD", wall=SQ.LANE_BRICK))] + benches
     ajarmap.fitted(m, ZB(LANE), [(ZB(r), ch) for r, ch in pools(lamps, LT, LANE) + feats],
                    floor=0, light=LT, ftex=ASPHALT, wall=FENCE, **SKY144)
+    bench_sides(benches)
     SQ.porch(m, LANE_PORCH, SQ.EDGE["depot"], "SEW")
     for a, b, tex in SQ.POSTERS[1:]:
         SQ.piece(m, a, b, mid=tex)
@@ -656,7 +675,11 @@ def now_square():
     square22.street(m, cp, now=True, light=L)
     square22.fixtures_now(m, cp, light=L)       # the kiosk's handle dead, the first-aid post's niche open and empty,
                                                 # the depot's bus gate's leaf down
-    piece((-512, -400), (-512, -336), "AJQMD1", exact=True)                     # the museum's door, shut
+    a, b = (-512, -400), (-512, -336)                                           # the museum's door shut in its
+    S.cut(a, b)                                                                 # frame (MAP22's NOW, as THEN)
+    S.sector([a, b, (-528, -336), (-528, -400)], floor=0, ceil=0, light=L, wall="AJTRIM", ftex="AJTRIMF",
+             ctex="AJTRIMF")
+    S.line(a, b, upper="AJQMD1", exact=True)
     # the kiosk's window: its bars, the shutter down behind them (rusted, MAP22's NOW)
     wa, wb = (-320, -640), (-256, -640)
     wc, wd = (-320, -648), (-256, -648)
@@ -841,8 +864,12 @@ def street():
     m.sector(rect(p1, GATE_BACK, p2, FENCE_Y), **pier)
     m.sector(rect(q1, GATE_BACK, q2, FENCE_Y), **pier)
     m.sector(rect(GATE[0][0], GATE_BACK, GATE[1][0], FENCE_Y), floor=0, ftex=SLABS, wall=HOUSES_W, **open_)
-    for x1, x2 in GATE_PIERS:                                           # the piers' faces on the square's side
-        m.line((x1, FENCE_Y), (x2, FENCE_Y), lower=GATE_STONE, blocking=True)
+    # the piers' faces on the square's side; the east one's first 16 one picture from its west end wherever the
+    # square's grid cuts it (the bench's end at x 2360: MAP22's bench is a slab there, its face whole to x 2368)
+    m.line((GATE_PIERS[0][0], FENCE_Y), (GATE_PIERS[0][1], FENCE_Y), lower=GATE_STONE, blocking=True)
+    q1, q2 = GATE_PIERS[1]
+    m.line((q1, FENCE_Y), (q1 + 16, FENCE_Y), lower=GATE_STONE, blocking=True, exact="lower")
+    m.line((q1 + 16, FENCE_Y), (q2, FENCE_Y), lower=GATE_STONE, blocking=True)
     for x in (GATE[0][0], GATE[1][0]):          # their returns to the passage, pegged as the faces
         m.line((x, GATE_BACK), (x, FENCE_Y), lower=GATE_STONE)
     m.line((WF, FENCE_Y), (p1, FENCE_Y), mid=FENCE, midboth=True, blocking=True, dontpegbottom=True, exact=True)
