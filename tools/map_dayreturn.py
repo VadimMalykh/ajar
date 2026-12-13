@@ -441,11 +441,11 @@ for c in t.copies:
     pier = dict(street_sky, floor=PIER_TOP, ftex="AJTRIMF", wall=stone, side=stone)
     S.sector(rect(p1, GATE_BACK, p2, GATE_Y), **pier)
     S.sector(rect(q1, GATE_BACK, q2, GATE_Y), **pier)
-    S.sector(rect(GATE[0], GATE_BACK, GATE[1], GATE_Y), floor=0, ftex=HS_LOOK["slabs"], wall=stone, **street_sky)
+    S.sector(rect(GATE[0], GATE_BACK, GATE[1], GATE_Y), floor=0, ftex=HS_LOOK["slabs"], wall=HOUSES_W, **street_sky)
     for x1, x2 in GATE_PIERS_THEN:                                          # the piers' faces on the square's side
         S.line((x1, GATE_Y), (x2, GATE_Y), lower=stone, blocking=True)
-    for x in GATE:                                  # their returns to the passage, pegged as the faces (the town's
-        S.line((x, GATE_BACK), (x, GATE_Y), dontpegbottom=False)    # gate lines hang them from a soffit no more)
+    for x in GATE:              # their returns to the passage, pegged as the faces: the stone is not the passage's
+        S.line((x, GATE_BACK), (x, GATE_Y), lower=stone)    # wall, so `carried` does not hang it from the passage's sky
     S.line((wf, GATE_Y), (p1, GATE_Y), mid=HS_LOOK["fence"], midboth=True, blocking=True, dontpegbottom=True,
            exact=True)
 
