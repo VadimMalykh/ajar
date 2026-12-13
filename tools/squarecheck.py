@@ -164,16 +164,21 @@ OWED = {
     ("MAP22", THEN, "bus body"): "task map22-square2 in flight",
     ("MAP22", THEN, "ground and pools"): "task map22-square2 in flight",
     ("MAP22", THEN, "dressing"): "task map22-square2 in flight",
-    ("MAP28", THEN, "south side"): "MAP28's last bus: MAP22's square at night, low walls",
-    ("MAP28", THEN, "east side"): "MAP28's: low walls",
-    ("MAP28", THEN, "west side"): "MAP28's: low walls",
-    ("MAP28", THEN, "north side and depot"): "MAP28's: low walls, the yard behind",
-    ("MAP28", THEN, "gate and forecourt"): "MAP28's: no gateway",
-    ("MAP28", THEN, "pockets"): "MAP28's: low walls",
-    ("MAP28", THEN, "lane"): "MAP28's: the sky at 144",
-    ("MAP28", THEN, "bus body"): "MAP28's free bus",
-    ("MAP28", THEN, "ground and pools"): "MAP28's: the sky at 144",
-    ("MAP28", THEN, "dressing"): "MAP28's dressing",
+    # MAP28 THEN is MAP22 THEN's square by night since task square-28 (2026-12-13): against MAP22 THEN (the second
+    # reading) nothing is left but the level's own (the 13th's paper in the kiosk's front, the brass door, the
+    # museum's door's face without its lock plate, the stop's NightClock) and the reference's two mends (the benches as
+    # bodies, the lane's two lamps) that MAP22 gets in task square-now; what it shows against MAP30 THEN is MAP30's
+    # (task square-30)
+    ("MAP28", THEN, "south side"): "MAP28 is MAP22 THEN's (square-28); the 13th's paper is the level's; MAP30's own",
+    ("MAP28", THEN, "east side"): "MAP28 is MAP22 THEN's (square-28); the brass door is the level's; MAP30's own",
+    ("MAP28", THEN, "west side"): "MAP28 is MAP22 THEN's (square-28); the museum's door's face is the level's; "
+                                  "MAP30's own",
+    ("MAP28", THEN, "north side and depot"): "MAP28 is MAP22 THEN's (square-28); MAP30's own",
+    ("MAP28", THEN, "gate and forecourt"): "MAP28 is MAP22 THEN's (square-28): the gate shut; MAP30's own",
+    ("MAP28", THEN, "pockets"): "MAP28 is MAP22 THEN's (square-28); MAP30's own",
+    ("MAP28", THEN, "lane"): "MAP28 is MAP22 THEN's (square-28); MAP30's own",
+    ("MAP28", THEN, "dressing"): "MAP28 is MAP22 THEN's (square-28) with the reference's mends; the NightClock is the "
+                                 "level's; MAP30's own",
     ("MAP29", THEN, "south side"): "MAP29's square: houses over the fence, the sky rule of 2026-12-11",
     ("MAP29", THEN, "east side"): "MAP29's: houses, the shelter an arcade",
     ("MAP29", THEN, "west side"): "MAP29's: houses",
