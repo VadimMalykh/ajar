@@ -62872,6 +62872,10 @@ the fourteen ways and things named, 2 door actions with the strongroom open at n
 **Not complete**: `lost()` finds the shop, the roofs and the gallery lost for good at night: with both lines hung, a
 drop from X2 into X1 leaves only X1's way out into the street, where the morning comes (0 stuck; it matters once
 something is to be had in those places). Without the drop X2 to X1 nothing is lost.
+Every other proof unchanged: the 32 puzzles the build proves (every `tools/map_*.py` PUZZLE and PUZZLES) by
+`prove.proof()` with the old and the new `solve.py`, and the solver's own checks (blank, fitter, hatch, trio) and
+`puzzle21` to `puzzle24` and `puzzle_night` run as they are: the outputs are the same byte for byte (the old ones also
+the same as the build's kept `build/proofs.json`).
 
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 
