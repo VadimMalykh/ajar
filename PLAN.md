@@ -61750,6 +61750,10 @@ the light between it and the next ring out the light at that annulus's middle, s
 of 255; no grid at 100% or in a 4x crop of the pool's edge. Engine habit found: this GZDoom draws DrawShapeFill's
 colour with red and blue swapped (the warm light came out a cold blue), so the colour is given blue first; the
 pool's pixels are within 3 levels of the cells' (frames side by side). Nothing else in the cast changed.
+On main's code (ccf5b1e: map30-depot and square-same merged in, PLAN.md both sides, map30test.zs both tasks' modes),
+the full build of 4dbf89b: MAP30 MODE 1 29, 2 map30Done 30 and its walk 68, 3 24, 5 64, 10 45, 19 traps 25/0 (all as
+before); LOOP MODE 16 finale 10/0, 18 10/0, 19 traps 25/0; mapcheck MAP30 the known pit only, thingcheck 0; pkgdiff
+against main's package: MAP30.wad, LOOP.wad and the seven .zs of this task, nothing else.
 
 **Weak.** The trap search walks into the faces; USE at them is not tried (a far side has no USE).
 The watchdog moves a monster about 40 units through GREEN when it acts; the player, in the hall, would see one appear
