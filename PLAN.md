@@ -61733,7 +61733,7 @@ at 0.6 with the eyes at 70, the earlier self and the hero in the player's colour
 middle, the name under it in the cards' lettering. The pictures are now 5 s apart (6 s before): the 19 s go to the
 cast, the sequence is still 4627 tics, the title's cell keeps its 462 tics (13.2 s), the cards keep their pictures.
 Skipping is unchanged.
-Departure: a candle's light behind each figure (a soft warm pool drawn in cells, Screen.Dim): the lodger, a near-black
+Departure: a candle's light behind each figure (a soft warm pool, first drawn in cells, Screen.Dim; now smooth, below): the lodger, a near-black
 shadow, was invisible on the ink wall at half brightness (only its eyes and its legs over the runner showed, frame
 looked at); against the light it reads as a dark revenant, as against a lit wall in play. No other being of the game's
 own has a look of its own: the crew's figures are marines (AjarCrewFigure is an AjarGhost), and the game's workers
@@ -61741,9 +61741,17 @@ are two kinds, the thief and the lodger (AjarWorker).
 LOOP MODE 16 checks the cast in order, one at a time, after card 6 and before THE END's card, and the title cell's 13 s
 at full time (finaleCastCallInOrder, finaleTitleCellKeeps13s: 10 checks); MODE 18 takes a frame over every member.
 
-**Weak.** YOUR EARLIER SELF and OUR HERO look the same: the game draws an earlier self as the marine in his colours
-(pale only while it winds time), so the cast shows the marine twice under two names. The candle's light shows its
-cells faintly in a 2x crop. The trap search walks into the faces; USE at them is not tried (a far side has no USE).
+**Two mends after the session's look** (2026-12-13): YOUR EARLIER SELF and OUR HERO looked the same (the game draws an
+earlier self as the marine in his colours): the earlier self is now a figure of the past, the same marine at half
+strength (CAST_SHADE 0.5 for him, drawn translucent: the backdrop and the light show through him, as through the
+lodger's shadow), OUR HERO solid as before. The candle's light showed its 48 by 48 cells: it is now 64 filled ellipses
+one inside the other (Screen.DrawShapeFill, polygons of 96 sides, cut at the runner's top), each adding what makes
+the light between it and the next ring out the light at that annulus's middle, so a ring's step is about one level
+of 255; no grid at 100% or in a 4x crop of the pool's edge. Engine habit found: this GZDoom draws DrawShapeFill's
+colour with red and blue swapped (the warm light came out a cold blue), so the colour is given blue first; the
+pool's pixels are within 3 levels of the cells' (frames side by side). Nothing else in the cast changed.
+
+**Weak.** The trap search walks into the faces; USE at them is not tried (a far side has no USE).
 The watchdog moves a monster about 40 units through GREEN when it acts; the player, in the hall, would see one appear
 in front of the frame (in the level he is on the gallery or in the cell by then). Not played by Vadim.
 
