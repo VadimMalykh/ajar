@@ -27,7 +27,9 @@ pools in steps of 10 (BACK_RINGS, LANTERN_RINGS); the yard's stand a body, two t
 """
 import ajarmap
 import dress28
+import map_return_houses
 import map_return_square
+import square22
 from ajarmap import PINK, YELLOW
 from ajarthen import CLOCK_ONLY, CLOCK_TRIM, NOW, THEN, heights
 
@@ -635,7 +637,8 @@ def _build(m, t):
     lamps_yard = [Y((-488, 968)), Y((-440, 568)), Y((472, 968))]
     buses = dict(ftex="AJJ1RF", side="AJEUS", floor=D + ajarmap.BUS_H)
     yard_feats = [(BUS_A, buses), (BUS_B, buses), (BENCH, dict(ftex="AJJ1BW", side="AJJ1BW0", floor=D + 48)),
-                  (PORCH, dict(ceil=D + 128, ctex="AJBOARD", lift=D + 128 - 512)),
+                  (PORCH, dict(ceil=square22.FENCE_TOP, ctex="AJBOARD")),     # (its roof a 3D floor under the open
+                  # sky since task depot-fence: map_return_square.build, with the depot's wall under the fence)
                   (FITTERS_BENCH, dict(ftex="AJJ1BW", side="AJJ1BW0", floor=D + 40))]
     # the joining's two lamps (their pools drawn so that no edge cuts YELLOW's far side, the gate, its lever, the
     # wicket or the stand's rail: the grid of fitted() runs across the whole yard): by the north wall west of the
@@ -651,7 +654,8 @@ def _build(m, t):
     # between the buses and at the pocket's mouth, so that the eye is led to the stand's corner)
     ajarmap.fitted(th, YARD, yard_feats + clip(pools(lamps_yard, lt, MAP10_POOLS), YARD) + lamp_pools, floor=D,
                    ceil=512, ctex="F_SKY1", wall=YARD_BRICK, ftex=YARD_FLOOR, light=lt)
-    t.far(FAR[0], FAR[1], (0, -1), YELLOW, floor=D, after=False, side=False)       # 204 NOW, 224 THEN
+    t.far(FAR[0], FAR[1], (0, -1), YELLOW, floor=D, after=False, side=False,       # 204 NOW, 224 THEN
+          stub=square22.YELLOW_STUB)     # (its stub 72 since task depot-fence: square22.YELLOW_STUB)
     th.line(FAR[0], FAR[1], upper=YARD_BRICK, dontpegtop=True)
     nw.line(FAR[0], FAR[1], upper=BRICK, dontpegtop=True)
     # the stand (night.zs NightStand) in a notch of the north wall, so that the pocket stays 64 deep
@@ -665,7 +669,7 @@ def _build(m, t):
     th.thing(*STAND_AT, STAND_T, id=STAND_TID, angle=270)
     # the first-aid post, shut for the night (MAP22's niche, its roll shutter down; the handle says it is locked)
     a, b = POST
-    sill, top = D + 40, D + 120
+    sill, top = D + 40, D + square22.DEPOT_POST_TOP          # (its top 24 lower since task depot-fence: MAP22's)
     nook = dict(floor=sill, light=lt - 16, ftex="AJTRIMF", ctex="AJTRIMF")
     th.sector([a, b, (b[0], b[1] + 4), (a[0], a[1] + 4)], ceil=top, wall="AJTRIM", **nook)
     th.sector([(a[0], a[1] + 4), (b[0], b[1] + 4), (b[0], b[1] + 12), (a[0], a[1] + 12)], ceil=sill, wall="AJ22FS",
@@ -680,12 +684,10 @@ def _build(m, t):
             repeatspecial=True)
     # the bus gate (x 2304..2432): its leaf down at the lane's mouth, the steps behind it, its lever "locked"
     gx1, gx2 = GATE
-    th.room((gx1, 1152, gx2, 1168), floor=0, ceil=0, wall="AJ22GS", ftex="AJTRIMF", ctex="AJTRIMF", light=lt)
+    # (since task depot-fence the leaf a floor at the fence's top under the open sky, MAP22's: square22.gate_leaf)
+    square22.gate_leaf(m, map_return_houses.Place(m, th.dx + MX, th.dy + MY), leaf="AJ22GS", light=lt, shut=True)
     for y1, y2, f in ((1168, 1184, 16), (1184, 1200, 32), (1200, 1248, D)):
         th.room((gx1, y1, gx2, y2), floor=f, ceil=176, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=lt)
-    for xx in GATE:
-        th.line((xx, 1152), (xx, 1168), mid="AJTRIM")
-    th.line((gx1, 1248), (gx2, 1248), upper=YARD_BRICK, dontpegtop=True)
     th.cut(*GATE_LEVER)
     th.line(*GATE_LEVER, mid="AJJ1GL0", exact=True, special=130, args=(LOCKED_TID,), playeruse=True,
             repeatspecial=True)

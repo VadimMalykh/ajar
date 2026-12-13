@@ -1540,6 +1540,8 @@ def make_all():
     if getattr(map_dayreturn, "LOOKSPEC", None):                 # its art modules are not imported)
         import gfx_look22
         gfx_look22.make(out, map_dayreturn)
+    _db = map_dayreturn.then_look_name("DB")                     # the depot's garage and its wings round the yard, their
+    gfx_depot.garage(out, int(_db[3]) if _db else 1)             # ground storey MAP22's yard's brick THEN (task depot-fence)
     import gfx_kennel                                            # the kennel lab's readout digits (map KENNEL)
     gfx_kennel.make(out)
     import map_sleepingdogs                                      # MAP23's look (AJAR_DOGS; 0: nothing, and

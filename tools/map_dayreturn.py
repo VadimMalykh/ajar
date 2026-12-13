@@ -445,7 +445,8 @@ for c in t.copies:
     buses = dict(ftex="AJQRF" if ten.LOOK else "AJSTEEL", side=f"AJ{LIVERY[c.when]}US", floor=D + ajarmap.BUS_H)
     feats = [((-448, 384 + DY, -128, 512 + DY), buses), ((128, 448 + DY, 448, 576 + DY), buses),
              ((-64, 576 + DY, 64, 640 + DY), dict(WOOD, floor=D + 48)),
-             ((-64, 192 + DY, 64, 256 + DY), dict(low(D), lift=D + 128 - 512))]       # over YELLOW's far side
+             ((-64, 192 + DY, 64, 256 + DY), dict(low(D), ceil=square22.FENCE_TOP))]  # over YELLOW's far side (its
+    # roof from the door's head, the wall's top, since task depot-fence: a 3D floor under the open sky, CANOPY_ROOF)
     if c.then:
         feats.append((FITTERS, dict(ftex="AJWOOD", side="AJWOOD", floor=D + 40)))
         # the fitters' door rest under the tag, where MAP28 leaves the clocked door the night before: MAP28's rests'
@@ -476,7 +477,8 @@ for c in t.copies:
     else:
         S.sector(rect(*CACHE), floor=D, ceil=D + 112, light=120, wall=BRICK, ftex="AJQOC" if ten.LOOK else "AJSTEEL",
                  ctex="AJTRIMF", special=1024)
-t.far((-32, 192 + DY), (32, 192 + DY), (0, -1), YELLOW, floor=D)
+t.far((-32, 192 + DY), (32, 192 + DY), (0, -1), YELLOW, floor=D, stub=square22.YELLOW_STUB)   # (its stub 72 since
+# task depot-fence: square22.YELLOW_STUB)
 
 # =================================================================================================================
 # THE THEATRE (RED's far side), both times: MAP03's foyer, house and the rooms behind; the stage door's ledge
@@ -568,21 +570,22 @@ t.frame(*MOUTHS20[NOW, 3], (0, 1), 106)                                         
 # anything standing under it (hold)
 DGATE = (128, 256)                      # its x
 DGATE_CAUSE, DGATE_TAG = 2210, 2203     # the cause's tid; its leaves' sector tag (THEN and NOW)
-DGATE_TOP = 176                         # the passage's ceiling (the lane's ground + 176: the depot's + 128)
-DGATE_UP = {THEN: DGATE_TOP, NOW: DGATE_TOP - 16}       # the leaf's top, up
+DGATE_TOP = 176                         # the passage's ceiling (the lane's ground + 176: the depot's + 128; since task
+                                        # depot-fence the open sky over it, square22.band)
+# Until task depot-fence the leaf was a ceiling (its top up at DGATE_TOP THEN, 16 under it NOW). Since then (2026-12-13)
+# it is a floor under the open sky, as MAP28's blinds: down (shut) its top at the fence's 144, the wall's top; up (open)
+# sunk into the ground, NOW stuck 16 over it, as the old leaf's edge stood 16 under the passage's top
+# (square22.gate_leaf: its face blocks USE). The passage behind it open to the sky (square22.band)
+DGATE_FLOORS = {THEN: (square22.FENCE_TOP, 0), NOW: (square22.FENCE_TOP, 16)}
 DGATE_LEAF = {THEN: "AJ22GS", NOW: "AJ22GSN"}           # its face: the new shutter, the rusted one (gfx_dayreturn)
 DGATE_LEVER = ((256, 192 + DY), (320, 192 + DY))        # on the depot's south wall, east of the gate
 for c in t.copies:
     S, L = AT_[c.when], (DAY if c.then else NIGHT)
     gx1, gx2 = DGATE
-    S.sector(rect(gx1, 448, gx2, 464), floor=0, ceil=0, light=L, wall=DGATE_LEAF[c.when], ftex="AJTRIMF",
-             ctex="AJTRIMF", id=DGATE_TAG, raw=ajarthen.heights(ceils=(0, DGATE_UP[c.when]), hold=True))
+    square22.gate_leaf(m, S, leaf=DGATE_LEAF[c.when], light=L, tag=DGATE_TAG, cause_floors=DGATE_FLOORS[c.when])
     for y1, y2, f in ((464, 480, 16), (480, 496, 32), (496, 192 + DY, D)):
         S.sector(rect(gx1, y1, gx2, y2), floor=f, ceil=DGATE_TOP, light=L, wall="AJTRIM", ftex="AJTRIMF",
                  ctex="AJTRIMF")
-    for x in DGATE:                                     # the leaf's channels
-        S.line((x, 448), (x, 464), mid="AJTRIM")
-    over(S, (gx1, 192 + DY), (gx2, 192 + DY), BRICK)    # the depot's wall over it
 t.cause(192, 600, DGATE_CAUSE, 2, tag=DGATE_TAG, start=0)
 t.lever(*DGATE_LEVER, DGATE_CAUSE, foot=False, tex={NOW: "AJ22GLN", THEN: "AJ22GL"})
 
@@ -612,7 +615,7 @@ KEPT = []                               # (x, y THEN, kind, cause): the posts' t
 for name, a, b, out, g, handle, kind, tid, tag in POSTS:
     def at(p, d):
         return (p[0] + out[0] * d, p[1] + out[1] * d)
-    sill, top = g + POST_SILL, g + POST_TOP
+    sill, top = g + POST_SILL, g + (square22.DEPOT_POST_TOP if name == "depot" else POST_TOP)
     for c in t.copies:
         S, L = AT_[c.when], (DAY if c.then else NIGHT) - 16
         nook = dict(floor=sill, light=L, ftex="AJTRIMF", ctex="AJTRIMF")
@@ -806,6 +809,8 @@ for a, b, tex in (((HX + 224, 0), (HX + 288, 0), ten.HOTEL["wall"]),
 def carried(ld, sides, a, b, si, other, given):
     if other is None or given["mid"] not in (None, "AJWIN"):
         return
+    if ld.get("blockfloaters"):         # the depot's fence's top (square22.band, task depot-fence): its lowers pegged
+        return                          # to the fence's top as the fence's one-sided pieces were, not from the lane's sky
     if re.match(r"^AJ[A-Z]US", given["lower"] or ""):  # a block bus's face: its panels laid from their foot, as bus() lays
         return                                          # them (a plain panel was carried down from the strip's sky)
     for part, flag, shows in (("top", "dontpegtop", lambda s, o: s["ceil"] > o["ceil"]),
@@ -929,6 +934,27 @@ bbox, inside, at = square22.bbox, square22.inside, square22.at
 # side, the doorways' ends); the heads' control sectors west of everything (THEN's at THEN's y, NOW's at NOW's)
 _used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
 _ctl = (min(p[0] for poly in m.polys for p in poly) - 512, OFF[1])
+# the depot's side of the square (task depot-fence, 2026-12-13; square22, "THE DEPOT'S SIDE OF THE SQUARE"): the depot's
+# wall under the fence, the gate's leaf, the wicket and YELLOW's far side open to the sky over it, the yard's walls the
+# garage's and its wings', the depot's porch and YELLOW's canopy roofs under the open sky (3D floors, tags from
+# DEPOT_TAG, control sectors west of the bus's heads')
+DEPOT_TAG = 2260
+YELLOW_BOX = (-32, 192 + DY - ajarmap.DEPTH - square22.YELLOW_STUB, 32, 192 + DY)      # YELLOW's reveal and stub
+for c in t.copies:
+    S, L = AT_[c.when], (DAY if c.then else NIGHT)
+    k = 0 if c.then else 3
+    ctl = (_ctl[0] - 256, _ctl[1] if c.then else 0)
+    square22.roof_over(m, S, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=DEPOT_TAG + k, control=ctl, light=L,
+                       sides=Q("AJQDF") or "AJTRIM")
+    square22.roof_over(m, S, (-64, 192 + DY, 64, 256 + DY), square22.FENCE_TOP, square22.FENCE_TOP + 16,
+                       tag=DEPOT_TAG + k + 1, control=(ctl[0], ctl[1] + 96), light=L, sides="AJTRIM")
+    square22.band(m, S, fence=FENCE, brick=BRICK, top="AJQOC" if ten.LOOK else "AJSTEEL", west="AJ29QW",
+                  east=square22.HOUSES_E, t="0" if c.then else "", light=L, low=(YELLOW_BOX,),
+                  leaf=((DGATE[0], 448, DGATE[1], 464),), porch=(416, 512), porch_brick=BRICK, entered=True,
+                  tags=(DEPOT_TAG + k + 2, DEPOT_TAG + k + 3), control=(ctl[0], ctl[1] + 192))
+    square22.garage(m, S, t="0" if c.then else "")
+assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 6)), ("MAP22: the depot's roofs' tags are taken",
+                                                         _used & set(range(DEPOT_TAG, DEPOT_TAG + 6)))
 HOUSE_COUNT, _next = square22.finish(m, St, now=False, livery=LIVERY[THEN], tag=BUS_HEAD_TAG, control=_ctl, light=DAY)
 HOUSE_COUNT_NOW, _end = square22.finish(m, AT_[NOW], now=True, livery=LIVERY[NOW], tag=_next, control=(_ctl[0], 0),
                                         light=NIGHT)

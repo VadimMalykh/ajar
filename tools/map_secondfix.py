@@ -358,8 +358,8 @@ def then_doorway_end(a, b):
 # lane behind the bus fenced off under the sky, "Map29 - THEN it's still wrong"). The square THEN is MAP22's square
 # THEN as main builds it (tools/map_dayreturn.py, HOUSES ROUND THE SQUARE THEN), wall for wall and thing for thing, at
 # night: the pockets 240 wide past the bus's ends, the lane behind the bus walked (no fence across it), the bus a true
-# block (ajarmap.bus(block=), bus_ends(block=True), bus_body()), the depot's own range over the lane's north side
-# (depot() below), houses round the other sides, the gateway's two piers with the street open over them (street()).
+# block (ajarmap.bus(block=), bus_ends(block=True), bus_body()), the lane's north side the fence alone (task
+# depot-fence: depot_side() below; until then the depot's own range), houses round the other sides, the gateway's two piers with the street open over them (street()).
 # What is the level's own stays: the night's light and its pools, door 4's shutter and the turn's doorway behind it,
 # the blinds, the plates beside the doors, the stop's post with the level's clock, the street clock by the gate.
 POCKETS = ((-640, -48, -400, 192), (400, -48, 640, 192))    # the ground past the bus's ends, 240 wide (MAP22's)
@@ -488,20 +488,21 @@ def square():
     SQ.porch(m, LANE_PORCH, SQ.EDGE["depot"], "SEW")
     for a, b, tex in SQ.POSTERS[1:]:
         SQ.piece(m, a, b, mid=tex)
-    # the depot's bus gate: its leaf down to the ground (a sector shut on its floor), the channels either side
+    # the depot's bus gate: its leaf down, a floor at the fence's top under the open sky (MAP22's since task
+    # depot-fence: square22.gate_leaf), the channels either side
     g1, g2 = DGATE
     m.cut(Z((g1, 448)), Z((g2, 448)))
-    m.sector([Z((g1, 448)), Z((g2, 448)), Z((g2, 464)), Z((g1, 464))], floor=0, ceil=0, light=LT, wall=DGATE_LEAF,
-             ftex="AJTRIMF", ctex="AJTRIMF")
-    for x in DGATE:
-        m.line(Z((x, 448)), Z((x, 464)), mid="AJTRIM")
+    square22.gate_leaf(m, square22.Here(m, MX, MY), leaf=DGATE_LEAF, light=LT, shut=True)
     # the wicket under the porch: MAP22's opening, a sill 48 high, its top at 144; the door shut 16 in
     k1, k2 = WICKET
     m.cut(Z((k1, 448)), Z((k2, 448)))
     m.sector([Z((k1, 448)), Z((k2, 448)), Z((k2, 464)), Z((k1, 464))], floor=WICKET_FLOOR, ceil=WICKET_TOP,
              light=LT - 10, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
-    m.line(Z((k1, 448)), Z((k2, 448)), lower=SQ.LANE_BRICK, upper="AJTRIM", dontpegtop=True, dontpegbottom=True)
-    m.line(Z((k1, 464)), Z((k2, 464)), mid=WICKET_DOOR, dontpegbottom=True)
+    m.line(Z((k1, 448)), Z((k2, 448)), lower=SQ.LANE_BRICK, upper="AJTRIM", dontpegtop=True, dontpegbottom=True,
+           lowery=64)      # (since task depot-fence the lane's sky at 512 is over it, not the porch's soffit: its brick
+    # laid from there as MAP22's look lays it, offset 64)
+    m.line(Z((k1, 464)), Z((k2, 464)), lower=WICKET_DOOR, lowery=256 - (WICKET_TOP - WICKET_FLOOR))   # (a lower on
+    # the depot's wall since task depot-fence: its foot on the sill, as it stood as the middle texture)
     # the bus: its faces' strips laid under the low sky as the square's ground, so that raise_square_sky() raises
     # them with it; the body and the rooms' heads once every room in its footprint is made (bus_block(), below)
     bus = dict(floor=0, free=True, livery="E", light=LT + 20, ftex=SLABS, block=SKY_TOP)
@@ -635,12 +636,33 @@ NOW_HEAD_TAG = 2950                     # the old bus's heads' 3D floors: tags f
 NOW_CTL_Y = NDY                         # their control sectors west of everything, at NOW's y
 
 
+# the depot's side of the square (task depot-fence, 2026-12-13; square22, "THE DEPOT'S SIDE OF THE SQUARE"): the fence
+# alone, MAP22's: the depot's wall under it to the fence's top, the gate's leaf and the wicket open to the sky over it,
+# behind it MAP22's yard as scenery (never entered: the fence's whole line holds monsters and flyers), the garage and
+# its wings round it; the depot's porch a roof under the open sky (a 3D floor). Tags from DEPOT_TAG, their control
+# sectors west of everything
+DEPOT_TAG = 2930                        # (THEN's three; NOW's from DEPOT_TAG + 4)
+
+
+def depot_side(cp, *, t, light, fence, brick, flat, porch_edge, porch_brick, tag, control):
+    used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
+    square22.standin_yard(m, cp, t=t, light=light, floor_flat=flat)
+    square22.roof_over(m, cp, LANE_PORCH, 128, square22.FENCE_TOP, tag=tag, control=control, light=light,
+                       sides=porch_edge)
+    band, end = square22.band(m, cp, fence=fence, brick=brick, top=flat, west="AJ29QW", east=HOUSES_E, t=t, light=light,
+                              leaf=((DGATE[0], 448, DGATE[1], 464),), porch=(LANE_PORCH[0], LANE_PORCH[2]),
+                              porch_brick=porch_brick, entered=False, tags=(tag + 1, tag + 3),
+                              control=(control[0], control[1] + 96))
+    assert not used & set(range(tag, end)), ("MAP29: the depot's roofs' tags are taken", used & set(range(tag, end)))
+    return band
+
+
 def now_square():
     """NOW's square as the same place forty years on (task square-29, part 2, 2026-12-13; PLAN.md, "The square NOW: the
     same place forty years on"): by the place's own code (tools/square22.py, as MAP22's NOW and MAP10's), the ground,
     the gateway with the street seen over it, MAP22's fixtures as NOW finds them, the lamps, the benches as bodies,
-    then (finish) the old bus a block, the open ground under NOW's sky at SKY_TOP with the houses round it, the depot's
-    range, the lamps' pools, the sky rule. What is the level's own is laid over it: the kiosk open (its door gone, the
+    then (finish) the old bus a block, the open ground under NOW's sky at SKY_TOP with the houses round it, the lamps'
+    pools, the sky rule (the lane's north side the fence alone since task depot-fence: depot_side()). What is the level's own is laid over it: the kiosk open (its door gone, the
     secret), its window's shutter down behind the bars, the museum's door shut, the shelter's brass door Doom's stone,
     the route board with line 4 lit, the old bus's doors (1, 2, 5, 7, 8 Doom's stone, 6 the brass frame's stone, 3
     GREEN's shut face, 4 the turn's doorway's frame end, its plate lost), the wicket Doom's stone, the stop's post, the
@@ -699,6 +721,9 @@ def now_square():
     S.cut((w1, 448), (w2, 448))
     stone((w1, 448), (w2, 448), (0, 1))
     S.line((w1, 448), (w2, 448), upper="AJQB", dontpegtop=True)
+    back = m.lineprops[frozenset((cp.P((w1, 464)), cp.P((w2, 464))))]       # (since task depot-fence the stone a lower
+    del back["mid"], back["dontpegbottom"]                                    # on the depot's wall, its foot on the
+    back.update(lower=NOW_STONE, lowery=128 - 144 % 128)                      # ground: TANROCK2 is 128 high)
     # the old bus's doors
     for mouth in north:                                 # 7 and 8: Doom's stone (their plates as MAP22's NOW)
         stone(*mouth, (0, -1))
@@ -721,8 +746,10 @@ def now_square():
     S.thing(208, -232, 20222, angle=0, args=(4,))
     S.cut((-368, -288), (-368, -224))
     S.line((-368, -288), (-368, -224), special=190, args=(NOW_SKY_TAG, 255), upper="SKY1")
-    # the benches as bodies; the old bus a block, the sky, the houses, the depot's range, the pools, the sky rule
+    # the benches as bodies; the depot's side; the old bus a block, the sky, the houses, the pools, the sky rule
     square22.bench_bodies(m, cp, now=True)
+    depot_side(cp, t="", light=L, fence="AJQF", brick="AJQB", flat="AJQOC", porch_edge="AJQDF", porch_brick="AJQB",
+               tag=DEPOT_TAG + 4, control=(min(p[0] for poly in m.polys for p in poly) - 1024, NOW_CTL_Y))
     used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
     counts, nxt = square22.finish(m, cp, now=True, livery="B", tag=NOW_HEAD_TAG, light=L,
                                   control=(min(p[0] for poly in m.polys for p in poly) - 512, NOW_CTL_Y))
@@ -1775,8 +1802,8 @@ PUZZLE = dict(
 #   bus: ajarmap.bus_body).
 # - HOUSES: every closing strip in the box is a house's foot: the square's south side west of the street, the museum's
 #   side with the west pocket's south wall, the west pocket's and the lane's west end, the east side with the
-#   first-aid post, the shelter, the east pocket and the lane's east end, and the lane's north side, which is the bus
-#   depot's own street range (depot()). The feet are no sky: their ceiling stays at 144 under a plain soffit, and every
+#   first-aid post, the shelter, the east pocket and the lane's east end (the lane's north side was the bus depot's
+#   own street range until task depot-fence: the fence alone since, depot_side()). The feet are no sky: their ceiling stays at 144 under a plain soffit, and every
 #   edge of them that borders open ground at 512 carries a front from 144 up to 512 (an upper, laid top-pegged from the
 #   sky's edge as over() lays the fronts over the street's porches): the kiosk stands under a projecting storey, the
 #   shelter under the house as an arcade, the museum's porch is its entrance bay, the lane's porch under the depot's
@@ -1887,16 +1914,13 @@ SQUARE_BOX = (1536, GATE_BACK, 2816, 1152)  # THEN's square with its pockets, th
                                             # street's mouth before the square's side (MAP22's SQUARE_BOX + (MX, MY))
 # the houses (task square-29, 2026-12-13: MAP22's HOUSES22 + (MX, MY)): their name, the box in which every closing strip
 # is a house's foot (the first box that holds a foot names it), the front over it. The kiosk's side west of the street
-# (the south houses), the museum's side and the west pocket's south wall (the museum's storeys), the lane's north side
-# (the bus depot's own range: depot()), the west pocket's and the lane's west end, the east side with the first-aid
+# (the south houses), the museum's side and the west pocket's south wall (the museum's storeys), (until task
+# depot-fence the lane's north side, the bus depot's own range), the west pocket's and the lane's west end, the east side with the first-aid
 # post, the shelter, the east pocket and the lane's east end (the street's east front, MAP09's houses). Until
 # 2026-12-13 the south, west and east only, with sky strips round the bus, at the pockets' outer walls and in the lane.
-DEPOT = "AJBD"                          # the lane's north side: the bus depot's street range (map_dayreturn.DEPOT)
-DEPOT_SIGN = (2176, 2560)               # its name over the bus gate (x 2304..2432), three bays (MAP22's 0..384)
-DEPOT_PHASE = 0                         # the piers at every 128 of x, as MAP30's (whose square is this one, + (0, 0))
 HOUSES = [("south", (1672, FENCE_Y, WF, 136), HOUSE_S),
           ("museum", (1536, FENCE_Y, 1736, 664), HOUSE_M),
-          ("north", (1536 + RING, 1080, 2816 - RING, 1152), DEPOT),
+          # (no house on the north since task depot-fence: the fence alone, square22.band; until then the depot's range)
           ("west", (1536, 664, 1576, 1152), HOUSE_S),
           ("east", (EF - RING, FENCE_Y, 2816, 1152), HOUSES_E)]
 BUS_BOX = (*Z((-400, 0)), *Z((400, ajarmap.BUS_H)))     # the bus's footprint
@@ -2025,87 +2049,12 @@ def houses():
     return foot, fronts
 
 
-def depot(fronts):
-    """The lane's north side THEN is the bus depot's own street range, as MAP22's and MAP30's (map_dayreturn.depot22,
-    map_asyouwere.depot; task map30-depot: "houses cannot be there - ther's bus depot"): the north foot's fronts as
-    houses() laid them (DEPOT) become the depot's pictures by day (AJBD?0, THEN's night and day the same walls): along
-    the lane (y 1144) the range in bays (ajarmap.depot_front, the piers at every 128 of x, over the bus gate's channels),
-    its name over the bus gate (DEPOT_SIGN); over the porch the bay standing forward, its front (y 1080, 112) and its
-    two sides (x 2584, 2696; 64) (ajarmap.depot_piece). The foot, its soffit and every height stay."""
-    t = "0"
-    runs = {}
-    for a, b, tex in fronts:
-        if tex != DEPOT:
-            continue
-        p = m.lineprops.pop(frozenset((a, b)))
-        assert set(p) <= {"upper", "dontpegtop"}, f"MAP29's depot: a front {a}-{b} with more on it: {p}"
-        if a[1] == b[1]:
-            runs.setdefault(("y", a[1]), []).append(sorted((a[0], b[0])))
-        else:
-            runs.setdefault(("x", a[0]), []).append(sorted((a[1], b[1])))
-    laid = []
-    lane_n, porch_s = Z((0, 448))[1], Z((0, LANE_PORCH[1]))[1]
-    porch_w, porch_e = Z((LANE_PORCH[0], 0))[0], Z((LANE_PORCH[2], 0))[0]
-    for (axis, c), spans in sorted(runs.items()):
-        spans.sort()
-        merged = [list(spans[0])]
-        for u, v in spans[1:]:
-            if u == merged[-1][1]:
-                merged[-1][1] = v
-            else:
-                merged.append([u, v])
-        for u, v in merged:
-            if axis == "y" and c == lane_n - RING:                  # along the lane: the range
-                sign = DEPOT_SIGN if u <= DEPOT_SIGN[0] and DEPOT_SIGN[1] <= v else None
-                ajarmap.depot_front(m, (u, c), (v, c), t=t, sign=sign, phase=DEPOT_PHASE)
-                laid.append(("range", u, v))
-            elif axis == "y" and c == porch_s - RING and v - u == 112:      # the porch's bay: its front
-                ajarmap.depot_piece(m, (u, c), (v, c), "P", t=t)
-                laid.append(("porch front", u, v))
-            elif axis == "x" and c in (porch_w - RING, porch_e + RING) and v - u == 64:
-                ajarmap.depot_piece(m, (c, u), (c, v), "Q", t=t)
-                laid.append(("porch side", u, v))
-            else:
-                raise AssertionError(f"MAP29's depot: a front of the north side not placed: {axis} {c} {u}..{v}")
-    return laid
-
-
-def depot_covers(a, b):
-    """The edge a-b of the depot's foot on open ground is covered end to end by the depot's pictures by day,
-    top-pegged, each piece naming the whole picture it is a part of (map_dayreturn.depot_covers22)."""
-    names = {f"AJBD{v}0" for v in "ABCSPQ"}
-    horiz = a[1] == b[1]
-    c, lo, hi = (a[1], min(a[0], b[0]), max(a[0], b[0])) if horiz else (a[0], min(a[1], b[1]), max(a[1], b[1]))
-    got = 0
-    for k, v in m.lineprops.items():
-        if len(k) != 2:
-            continue
-        p1, p2 = tuple(k)
-        if horiz and p1[1] == p2[1] == c:
-            u1, u2 = sorted((p1[0], p2[0]))
-        elif not horiz and p1[0] == p2[0] == c:
-            u1, u2 = sorted((p1[1], p2[1]))
-        else:
-            continue
-        if min(u2, hi) > max(u1, lo):
-            assert v.get("upper") in names and v.get("dontpegtop") and v.get("whole"), \
-                f"MAP29's sky rule: the depot's front at {tuple(k)} is not its picture ({v})"
-            w = v["whole"]
-            span = abs(w[1][0] - w[0][0]) + abs(w[1][1] - w[0][1])
-            along = [q[0] for q in w] if horiz else [q[1] for q in w]
-            assert span == {"S": 384, "P": 112, "Q": 64}.get(v["upper"][4], 128) and \
-                (v["upper"][4] in "PQ" or all((e - DEPOT_PHASE) % ajarmap.DEPOT_BAY == 0 for e in along)), \
-                f"MAP29's sky rule: the depot's picture at {tuple(k)} laid off its place ({v})"
-            got += min(u2, hi) - max(u1, lo)
-    assert got == hi - lo, f"MAP29's sky rule: the depot's front at {a}-{b} not whole ({got})"
-
-
 def sky_rule():
     """THEN's open air (MAP22's sky_rule22 in this square; outside it as before). In the square's box: no sky lower than
     SKY_TOP, but the stub behind door 4 (its portal as high as the door, its ceiling the sky at the door's height,
     inside the bus); every closing strip a house's foot (SKY_LOW under the soffit, at most RING across, inside its
-    house's box, OUTDOOR_TAG), every edge of a foot on open ground at SKY_TOP with its house's front, top-pegged (the
-    depot's: its own pictures, depot_covers); each house there; the bus a block: its footprint the body (its floor BUS_H
+    house's box, OUTDOOR_TAG), every edge of a foot on open ground at SKY_TOP with its house's front, top-pegged; each
+    house there; the bus a block: its footprint the body (its floor BUS_H
     under the sky at SKY_TOP) and the door rooms (the sky at SKY_TOP, a 3D floor's tag for their heads); nothing
     blocking across the lane (y 896) or across the pockets, the pockets whole at the ground's height; between the
     street's fronts no house over the street's mouth, the returns carrying their fronts, the fence from the west front to
@@ -2153,12 +2102,9 @@ def sky_rule():
         tex = {name: tex for name, box, tex in HOUSES}[m.sectors[i]["d_house"]]
         for side, j, (a, b) in beside(rects, i):
             if open_top(j):
-                if tex == DEPOT:
-                    depot_covers(a, b)
-                else:
-                    p = props_at(a, b)
-                    assert p.get("upper") == tex and p.get("dontpegtop"), \
-                        f"the sky rule: a house's foot {rects[i]} borders open ground at {a}-{b} with no front ({p})"
+                p = props_at(a, b)
+                assert p.get("upper") == tex and p.get("dontpegtop"), \
+                    f"the sky rule: a house's foot {rects[i]} borders open ground at {a}-{b} with no front ({p})"
                 n += 1
     lane_y, (px1, px2) = Z((0, 192))[1], (Z((-640, 0))[0], Z((640, 0))[0])
     across = [k for k, v in m.lineprops.items() if v.get("blocking") and len(k) == 2
@@ -2188,10 +2134,12 @@ def sky_rule():
     return lows, bus_n, len(feet), n
 
 
+DEPOT_BAND = depot_side(square22.Here(m, MX, MY), t="0", light=LT, fence=FENCE, brick="AJJ1DB0", flat="AJJ1OC",
+                        porch_edge=SQ.EDGE["depot"], porch_brick=SQ.LANE_BRICK, tag=DEPOT_TAG,
+                        control=(min(p[0] for poly in m.polys for p in poly) - 1024, MY))
 BUS_HEADS = bus_block()
 SQUARE_SKIES, SQUARE_RINGS = raise_square_sky()
 HOUSE_FEET, HOUSE_FRONTS = houses()
-DEPOT_LAID = depot(HOUSE_FRONTS)
 CLOSING_STRIPS, BUS_SECTORS, FEET, FRONTS = sky_rule()
 
 
@@ -2219,8 +2167,8 @@ MEASURE.append(f"MAP29 stage 0 (the ground): {len(m.sectors)} sectors, {OUTDOORS
                f"MAP01 + {SD}, the yard at MAP04 + {(DX4, DY4)}, the store at MAP08 + {(DX8, DY8)}, the square at "
                f"MAP22 + {(MX, MY)}")
 MEASURE.append(f"MAP29 the sky: THEN's square's {SQUARE_SKIES} open-air sectors raised from {SKY_LOW} to {SKY_TOP}, "
-               f"{FEET} houses' feet at {SKY_LOW} round it (the depot's range on the lane's north side: "
-               f"{len(DEPOT_LAID)} runs) with {FRONTS} fronts to {SKY_TOP} over them, the bus a block ({BUS_SECTORS} "
+               f"{FEET} houses' feet at {SKY_LOW} round it (the lane's north side the fence alone, the depot's wall "
+               f"under it {len(DEPOT_BAND)} sectors) with {FRONTS} fronts to {SKY_TOP} over them, the bus a block ({BUS_SECTORS} "
                f"sectors, head tags {BUS_HEAD_TAG}..{BUS_HEADS - 1}); {CLOSING_STRIPS} sky strips at {SKY_LOW} "
                f"elsewhere in THEN; NOW's square {NOW_SECTORS[1] - NOW_SECTORS[0]} sectors at MAP22 + {(NDX, NDY)} "
                f"(square22.finish: {NOW_COUNTS[0]} raised, {NOW_COUNTS[1]} strips, the old bus {NOW_COUNTS[2]} sectors, "

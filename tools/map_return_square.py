@@ -695,7 +695,9 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     for a, b, tex in POSTERS[1:]:
         piece(th, a, b, mid=tex)
     wx1, wx2 = 432, 496                                  # the wicket's foot: 48 up into its passage
-    th.line(Z((wx1, 448)), Z((wx2, 448)), lower=LANE_BRICK, upper="AJTRIM", dontpegtop=True, dontpegbottom=True)
+    th.line(Z((wx1, 448)), Z((wx2, 448)), lower=LANE_BRICK, upper="AJTRIM", dontpegtop=True, dontpegbottom=True,
+            lowery=64)     # (since task depot-fence the lane's sky at 512 is over it, not the porch's soffit: its brick
+    # laid from there as MAP22's look lays it, offset 64)
     bus = dict(floor=0, free=True, livery="E", light=lt + 20, ftex=SLABS, block=HO.SKY_TOP)
     k1 = len(m.sectors)
     south = ajarmap.bus(th, *Z((-400, 0)), face=1, first=1, **bus)
@@ -906,7 +908,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
 
     # --- the square as MAP22's THEN (task square-28; tools/map_return_houses.py): the bus a true block, its body and
     # the door rooms' heads (the heads' control sectors west of everything); the square's open ground to the sky at
-    # 512, the houses round it on their feet, the depot's range over the lane's north side; the sky rule asserted
+    # 512, the houses round it on their feet, the lane's north side the fence alone (task depot-fence); the sky rule
+    # asserted
     def inbus(poly):
         x1, y1, x2, y2 = HO.bbox(poly)
         bx = HO.at(HO.BUS_BOX, sqp)
@@ -920,9 +923,26 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
                                                            used & set(range(BUS_HEAD_TAG, next_tag)))
     for p, q in ((a4, b4), (a5, b5), (a2, b2)):         # a line's blind from behind it (bus_body gave the wall behind's)
         m.lineprops[frozenset((th.P(p), th.P(q)))]["lower"] = BLIND
+    # the depot's side of the square as MAP22's THEN (task depot-fence, 2026-12-13; square22, "THE DEPOT'S SIDE OF THE
+    # SQUARE"): the depot's porch and YELLOW's canopy roofs under the open sky (3D floors), the depot's wall under the
+    # fence (the wicket's squeeze keeps its head: a 3D floor down to 112), the yard's walls the garage's and its wings'
+    depot_tag = next_tag
+    dctl = (control[0] - 256, control[1])
+    square22.roof_over(m, sqp, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=depot_tag, control=dctl, light=lt,
+                       sides=EDGE["depot"])
+    square22.roof_over(m, sqp, (-64, 544, 64, 608), square22.FENCE_TOP, square22.FENCE_TOP + 16, tag=depot_tag + 1,
+                       control=(dctl[0], dctl[1] + 96), light=lt, sides="AJTRIM")
+    band, depot_end = square22.band(m, sqp, fence=FENCE, brick="AJJ1DB0", top="AJJ1OC", west=HO.HOUSE_W,
+                                    east=HO.HOUSES_E, t="0", light=lt,
+                                    low=((-32, 544 - ajarmap.DEPTH - square22.YELLOW_STUB, 32, 544),),
+                                    leaf=((square22.DGATE[0], 448, square22.DGATE[1], 464),), porch=(416, 512),
+                                    porch_brick=LANE_BRICK, entered=True, tags=(depot_tag + 2, depot_tag + 4),
+                                    control=(dctl[0], dctl[1] + 192))
+    dressed = square22.garage(m, sqp, t="0")
+    assert not used & set(range(depot_tag, depot_end)), ("MAP28: the depot's roofs' tags are taken",
+                                                         used & set(range(depot_tag, depot_end)))
     raised = HO.raise_square_sky(sqp)
     feet, fronts = HO.houses(sqp, lt)
-    laid = HO.depot(sqp, fronts, lt)
     rule = HO.sky_rule(sqp)
     # THEN's night sky (MAP07's stars, map_return_depot.sky's transfer) over everything of the square and the street
     # open to it: the street runs south of the half of the shift, where map_return_depot.sky() does not reach
@@ -940,7 +960,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
         tagged += 1
     MEASURE.append(f"MAP28's square as MAP22's THEN: the bus a block ({len(rooms)} rooms, head tags {BUS_HEAD_TAG}.."
                    f"{next_tag - 1}); {raised[0]} sectors raised to the sky at {HO.SKY_TOP}, {raised[1]} closing strips; "
-                   f"{len(feet)} feet, {len(fronts)} fronts, the depot's range {len(laid)} runs; the sky rule: {rule[0]} "
+                   f"{len(feet)} feet, {len(fronts)} fronts; the depot's wall under the fence {len(band)} sectors, the "
+                   f"garage's dressing {len(dressed)} pieces; the sky rule: {rule[0]} "
                    f"sectors of the bus, {rule[1]} feet, {rule[2]} fronts; the street {street_end - street_first} "
                    f"sectors; {tagged} more sky sectors under the night's sky")
 

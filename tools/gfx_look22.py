@@ -86,19 +86,14 @@ SLOTS = {
     "BW": dict(group="depot", kind="laid", was=("AJWOOD",), what="the fitters' bench's (and the depot's other "
                                                                   "bench's) front, 40 or 48 high"),
     "DF": dict(group="depot", kind="edge", was=("AJQDF",), word="DEPOT", what="the depot's gate's canopy's edge"),
-    "DP": dict(group="depot", kind="on", was=("AJ22P4",), base="DB", params=dict(F=48), size=(128, 512), z0=560,
-               on="fitters_tag_on", what="the fitters' tag over the clocked door (gfx_dayreturn's card, on the "
-                                         "look's brick; laid from the floor)"),
+    # (DP, FD, HD, the fitters' tag and the depot's post on the brick: since task depot-fence on the garage's ground
+    # storey, drawn with its faces, tools/gfx_depot.garage)
     # the peace's long causes (PLAN.md, "MAP22: the second version of the peace"): gfx_dayreturn's drawings on the
     # look's fence (the posts at the stops) and brick (the depot's post, the bus gate's lever), laid from the top
     "FQ": dict(group="square", kind="on", was=("AJ22FQ",), base="QF", size=(64, 144), z0=144, on="first_aid_fence_on",
                what="a first-aid post's shutter box and its plate FIRST AID, on the fence"),
     "HQ": dict(group="square", kind="on", was=("AJ22HQ",), base="QF", size=(64, 144), z0=144, on="handle_fence_on",
                what="a first-aid post's handle, on the fence"),
-    "FD": dict(group="depot", kind="on", was=("AJ22FD",), base="DB", params=dict(F=48), size=(64, 512), z0=512,
-               on="first_aid_brick_on", what="the depot's first-aid post's shutter box and plate, on the brick"),
-    "HD": dict(group="depot", kind="on", was=("AJ22HD",), base="DB", params=dict(F=48), size=(64, 512), z0=512,
-               on="handle_brick_on", what="the depot's first-aid post's handle, on the brick"),
     "GL": dict(group="depot", kind="on", was=("AJ22GL",), base="DB", params=dict(F=48), size=(64, 512), z0=512,
                on="gate_lever_on", what="the bus gate's lever, on the brick"),
     # the kiosk's shutter (PLAN.md, "MAP22: the kiosk's shutter, a long cause that opens a secret"): its handle, the

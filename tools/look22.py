@@ -219,8 +219,8 @@ POSTERS = [   # where the fence's poster pieces are (AJQFA today: NOW what is le
     ((-512, BY + 432), (-448, BY + 432), (0, 1), "bill", "the other stop's north fence"),
 ]
 KIOSK_PAPER = ((-384, -640), (-320, -640), (0, -1))            # the kiosk's shut front, its middle piece
-NOSMOKE = ((512, 608), (512, 672), (1, 0))                     # the depot's east wall, by the gate's corner
-BAYS = ((-512, 608), (-512, 736), (-1, 0))                     # the depot's west wall, by the first bus's front
+# (the depot's NO SMOKING on its east wall and the bay board on its west wall: since task depot-fence on the garage's
+# wings' ground storey, drawn with the wings' faces, tools/gfx_depot.garage, square22.DRESSED)
 
 
 def hang(S, L):
@@ -239,8 +239,8 @@ def hang(S, L):
     for a, b, out, kind, note in POSTERS:               # (pieces of their own already: pieces() cuts them)
         pic(a, b, out, kind, L.wall("QF"), note, cut=False)
     pic(*KIOSK_PAPER, "paper", L.wall("KS"), "the kiosk's front", cut=True)
-    pic(*NOSMOKE, "nosmoke", L.wall("DB", F=48), "the depot's east wall", cut=True)
-    pic(*BAYS, "bays", L.wall("DB", F=48), "the depot's west wall", cut=True)
+    L.wall("DB", F=48)      # (the depot's brick's names stay as other maps lay them: AJJ<n>DB0 the yard's, F 48, named
+                            # first here until task depot-fence by the yard's two pictures; DB1 the lane's side, F 0)
 
 
 # =============================================================================================================
@@ -315,6 +315,11 @@ def make_hook(S, L, dressed, before):
                     if B is not None and B.get("d_head") and L.bus and is_bus(sd.get(key) or ""):
                         lo, hi = B["d_head"]    # a door of the bus as a block THEN (map_dayreturn.py, bus_body): the
                                                 # plate over it is its head's side, the mouth's upper (door 4's)
+                    elif B is not None and F["ctex"] == B["ctex"] == SKY and F["ceil"] == B["ceil"] \
+                            and sd.get(key) in WALL_OF \
+                            and gfx_look22.SLOTS[WALL_OF[sd.get(key)]].get("kind") == "edge":
+                        lo, hi = F["ceil"], F["ceil"]   # a roof's edge: the side of a 3D floor under the open sky (the
+                                                        # depot's porch since task depot-fence, square22.roof3d)
                     elif B is None or F["ceil"] <= B["ceil"] or F["ctex"] == B["ctex"] == SKY:
                         continue
                     else:
@@ -324,7 +329,8 @@ def make_hook(S, L, dressed, before):
                         continue
                     lo, hi = F["floor"], B["floor"]
                 plain = sd.get(key)
-                fc, t1 = find(p, q) if part == "mid" else (None, 0)
+                fc, t1 = find(p, q) if part in ("mid", "bottom") else (None, 0)     # (a poster on the lane's
+                # fence is its lower since task depot-fence: the depot's wall stands behind it at the fence's top)
                 if fc is not None:
                     name = fc["name"]
                 elif plain in WALL_OF and not (plain == "AJWOOD" and dressed[f]["place"] != "depot"):
