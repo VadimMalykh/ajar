@@ -62646,7 +62646,16 @@ SMOKING sign (east wing).
 - The bay board and NO SMOKING were on the range's walls THEN; they are on the wings' ground storey THEN only.
 - The gate's leaf as a floor (see above). It reads as a shut gate from his picture 1's place (sheet `views/MAP22`,
   view 0).
-- The YELLOW stub's walls are two-sided, so that its far side stands under the open sky.
+- The YELLOW stub's walls are two-sided, so that its far side stands under the open sky. Its stub is 72 deep
+  (`square22.YELLOW_STUB`; 48 before) in MAP10, MAP22 and MAP28: at 48 its back, two-sided now, held a demon and a
+  cacodemon coming through from a frame (doorprobe 16 in MAP22, lines 102, 104, 122, 123, 124), since the engine
+  tries a thing's box 63 past a portal line against the lines there. At 72 the wall's top is 8 deep between the
+  stub's back and the lane's fence (y 448..456). Not seen: through YELLOW from a frame the yard shows round the
+  canopy with no wall of the stub, no column of sky and no gap round the door, from the lane and from the yard.
+- The gate's leaf is heard as a leaf, not as a floor: its sector has `user_leaf` (`square22.gate_leaf`), and
+  `then.zs` hears such a floor going down as a gate opening, going up as it closing and its arrival up as its
+  landing. As a plain floor it was heard as a lift (MAP22 mode 8: gateOpensHeardThen, gateOpensHeardNow,
+  gateOpensNothingElse, leafClosesHeardNow and heldLeafHeardOnceThen failed).
 - By day the wicket's lane brick is laid from the lane's sky at 512 (`dontpegbottom`, offset 64), as MAP22's look lays
   it; the yard's brick by day from 512 down 16, as MAP22's look lays it (`square22.BRICK_LOOK_Y`).
 - The fence's top lines are left alone by MAP10's and MAP22's wall-carrying hook (`carried`): it had pegged the
