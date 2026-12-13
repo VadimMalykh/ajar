@@ -324,6 +324,14 @@ DOOR4 = None                                  # door 4's mouth (set below): wher
 TURN_DOORWAY = 3                              # (150..152 are the patterns: 153 and 253 are free)
 DOOR4_SHUT_TAG = 2989                         # the shutter in door 4 THEN: closed on its floor until the turn
 DOOR4_TRIM = ("AJTRIM", "AJTRIMF")
+# The doorway's stubs 80 deep at both ends, not ajarmap.STUB's 48 (task square-29, 2026-12-13): since the bus is a
+# block, the stub's walls are two-sided (the bus's body behind them, its floor at 144), and GZDoom checks a thing
+# crossing a line portal at the far end, translated, against the two-sided lines its box touches there (p_map.cpp
+# PIT_CheckPortal; one-sided lines are not looked at, so the outline bus's stubs never stopped anyone): a demon's or a
+# cacodemon's box (radius 30, 31) reached the 48 deep stub's back wall and the body's 144 stopped it in the doorway
+# (MODE 13 and 18: of the turn's company only the imps, the knights and the chaingunners came through). 80 holds a
+# box of 32 past the line with room to spare, and stays in the bus (16 + 80 < 144).
+DOOR4_STUB = 80
 
 
 def then_doorway_end(a, b):
@@ -338,11 +346,11 @@ def then_doorway_end(a, b):
     look = dict(wall=wall, ftex=flat, ctex=flat, light=96)
     m.sector([a, b, at(b, 8), at(a, 8)], floor=0, ceil=96, **look)
     m.sector([at(a, 8), at(b, 8), at(b, 16), at(a, 16)], floor=0, ceil=0, id=DOOR4_SHUT_TAG, **look)
-    m.sector([at(a, 16), at(b, 16), at(b, 16 + ajarmap.STUB), at(a, 16 + ajarmap.STUB)], floor=0, ceil=96, **look)
+    m.sector([at(a, 16), at(b, 16), at(b, 16 + DOOR4_STUB), at(a, 16 + DOOR4_STUB)], floor=0, ceil=96, **look)
     m.line(at(a, 8), at(b, 8), upper="AJNSHT", dontpegtop=True)           # the bus inside, dark: as it was all night
     m.line(at(a, 16), at(b, 16), id=250 + TURN_DOORWAY, special=156, args=(150 + TURN_DOORWAY, 0, 1, 1),
            mid="AJFRAME")
-    assert y0 + 16 + ajarmap.STUB <= y0 + 144, "the stub stays inside the bus"
+    assert y0 + 16 + DOOR4_STUB < y0 + 144, "the stub stays inside the bus"
 
 
 # THE SQUARE AS THE REFERENCE (task square-29, 2026-12-13; PLAN.md, "The square with the bus is one place": Vadim, "All
@@ -720,7 +728,8 @@ def now_square():
     S.line((a[0], 16), (b[0], 16), mid=f"AJDR{GREEN}")
     # 4: the turn's doorway, its frame end (the leafless door fixed in it: ajarmap.doorway)
     a, b = south[3]
-    ajarmap.recess(S, a, b, (0, 1), 0, 150 + TURN_DOORWAY, 250 + TURN_DOORWAY, arch="frame", trim=DOOR4_TRIM)
+    ajarmap.recess(S, a, b, (0, 1), 0, 150 + TURN_DOORWAY, 250 + TURN_DOORWAY, arch="frame", trim=DOOR4_TRIM,
+                   stub=DOOR4_STUB)
     S.thing((a[0] + b[0]) / 2, -24, ajarmap.DOOR_T, args=(250 + TURN_DOORWAY, 0, 150 + TURN_DOORWAY, 1))
     S.line(a, b, upper="AJBN0")                         # the plate lost (MAP22's NOW)
     # the lamps (square22.LAMPS: lit, no LAMP_TID, MAP22's nine), the stop's post with its clock stopped at a quarter

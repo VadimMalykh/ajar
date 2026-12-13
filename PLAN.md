@@ -1079,6 +1079,13 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
 - **C: the third version's fights are not balanced by play**: the day's companies (the audience of eleven, the
   market's ten with its two knights, the lane's four, the viaduct's two cacodemons) and their supplies are Claude's
   first numbers; with them the level's ammunition on skill 3 is x1.68 its monsters' health (the game's least, 1.6).
+- ~~**A: the square THEN and NOW as MAP22's** (Vadim, 2026-12-13: "Map29 - THEN it's still wrong", "All should be
+  identical (for it's corresponding time), because it's the same place")~~ **Built 2026-12-13** (task `square-29`;
+  "MAP29: the square THEN and NOW as MAP22's", at the end): THEN is MAP22's square THEN wall for wall (the pockets 240
+  wide, the lane walked, the depot's own range, houses round it, the bus a block, the gateway's piers with the bars
+  between them, the dressing), NOW the same place forty years on by `tools/square22.py` (the old bus a block, NOW's sky
+  at 512, houses, the gateway closed by a fence panel, the street seen over it). `tools/squarecheck.py`: MAP29 THEN 0
+  against MAP22 THEN, NOW 2 against MAP22 NOW (the reference's own panels). **Not played by him.**
 - Whatever his first play finds.
 
 ### MAP30 "As You Were"
