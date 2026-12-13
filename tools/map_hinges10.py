@@ -645,7 +645,7 @@ ajarmap.ambush(m, 10 + BLUE, REVENANT, (1730, 1100), (1980, 1100), angle=90)
 # room in the bus is made. The heads' 3D floors' tags from SQUARE_TAG on (none of MAP10's own), their control sectors
 # west of everything
 SQUARE_TAG = 2280
-square22.bench_bodies(m, HERE)
+square22.bench_bodies(m, HERE, now=True)
 _used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
 SQUARE_COUNT, _end = square22.finish(m, HERE, now=True, livery="B", tag=SQUARE_TAG, light=NIGHT,
                                      control=(min(p[0] for poly in m.polys for p in poly) - 512, 0))

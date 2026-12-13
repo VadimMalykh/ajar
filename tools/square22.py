@@ -39,7 +39,20 @@ TABLE = [   # (what, THEN, NOW (one or more), where NOW's comes from)
     ("asphalt (the square, the lane, the pockets; the High Street's carriageway)", "flat AS", ("AJQAS",),
      "gfx_square"),
     ("paving slabs (the stop's strips, the shelter; the forecourt, the pavements)", "flat PV", ("AJQPV",), "gfx_square"),
-    ("a bench's top", "flat BE", ("AJQBE",), "gfx_square"),
+    ("a bench's top (the other stop's slab benches)", "flat BE", ("AJQBE",), "gfx_square"),
+    # --- the benches as bodies, each face its own picture (gfx_secondfix.bench_faces; lay_bench): THEN fresh park
+    # green on black iron, NOW the paint peeled to grey wood, a plank cracked, one bare, rust on the iron
+    ("a bench's back, its rear face (128 long: the square's, the lane's)", "AJ22BR", ("AJ22BRN",), "gfx_secondfix"),
+    ("a bench's back, its front over the seat and the armrests", "AJ22BF", ("AJ22BFN",), "gfx_secondfix"),
+    ("a bench's front line: the armrests' ends, the seat's front plank", "AJ22BS", ("AJ22BSN",), "gfx_secondfix"),
+    ("the forecourt's bench (112 long): the back's rear face", "AJ22CR", ("AJ22CRN",), "gfx_secondfix"),
+    ("the forecourt's bench: the back's front", "AJ22CF", ("AJ22CFN",), "gfx_secondfix"),
+    ("the forecourt's bench: the front line", "AJ22CS", ("AJ22CSN",), "gfx_secondfix"),
+    ("a bench's end, the back on its right as seen", "AJ22BE", ("AJ22BEN",), "gfx_secondfix"),
+    ("a bench's end, the back on its left as seen", "AJ22BL", ("AJ22BLN",), "gfx_secondfix"),
+    ("an armrest's inner side", "AJ22BI", ("AJ22BIN",), "gfx_secondfix"),
+    ("a bench's planks (the seat, the back's top)", "AJ22BT", ("AJ22BTN",), "gfx_secondfix"),
+    ("an armrest's top (iron)", "AJ22BK", ("AJ22BKN",), "gfx_secondfix"),
     ("under a canopy, and every house's soffit over its foot", "flat SC", ("AJQSC",), "gfx_square"),
     # --- what hangs on the walls THEN (look22's pictures, AJJ<look>P<nn>): NOW what is left
     ("the notice on the square's south fence (x -192..-128)", "AJJ1P00", ("AJQFA",), "MAP22 NOW's poster piece"),
@@ -75,8 +88,8 @@ TABLE = [   # (what, THEN, NOW (one or more), where NOW's comes from)
      ("(the same)",), "the same pictures (MAP30 NOW's street)"),
     ("the first-aid post on the forecourt's west front", "AJ29FA", ("AJ8XS",),
      "gone: the houses' front as MAP30 NOW has it there"),
-    ("the forecourt's fence, its bench (body and slats): the slots QF and BE, the flat BE (above)", "-",
-     ("AJQF", "AJQBE"), "gfx_square"),
+    ("the forecourt's fence: the slot QF (above); its bench a body as the square's (AJ22C*, above)", "-",
+     ("AJQF",), "gfx_square"),
     # --- the sky
     ("the sky (THEN by a transfer, AJ22SKY / the look's AJJ1SKY)", "AJJ1SKY", ("SKY1",),
      "the map's own sky, Doom's brown (MAP10's and MAP22's NOW)"),
@@ -169,17 +182,34 @@ class Here:
 
 
 # =================================================================================================================
-# THE BENCHES: every bench a body (PLAN.md, the reference's changes: "Every bench is a body as MAP30's lane benches are
-# (seat 16, ends 28, back 44; tools/map_asyouwere.py), not a slab 16 high"). Each faces the bus: the two in the square
-# (south of the bus) their backs along their south edge, the two in the lane (north of it) along their north edge
+# THE BENCHES: every bench a body, each face its own picture. Each faces the bus: the two in the square (south of the
+# bus) their backs along their south edge, the two in the lane (north of it) along their north edge; the forecourt's
+# (street()) faces the gate. The body's heights are the place's, for every map's bench of the square (MAP10, 22, 28,
+# 29, 30 take them from here): seat 16, armrests 24, back 32 (2026-12-13: the back first at 44 stood over the
+# player's eye, 41, and hid the square; 44 and 28 were MAP30's lane benches, tools/map_asyouwere.py)
 # =================================================================================================================
 BENCHES = [((-192, -400, -64, -368), "S"), ((64, -400, 192, -368), "S"),       # in the square, facing the bus
            ((-192, 304, -64, 336), "N"), ((64, 304, 192, 336), "N")]           # in the lane, facing the bus
-SEAT_H, END_H, BACK_H, BACK_D, END_W = 16, 28, 44, 8, 8
+BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H = 16, 24, 32    # the seat, the armrests (the ends), the back
+BENCH_BACK_D, BENCH_END_W = 8, 8                        # the back's depth, the ends' width
+SEAT_H, END_H, BACK_H, BACK_D, END_W = BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H, BENCH_BACK_D, BENCH_END_W
+# The pictures (tools/gfx_secondfix.py, bench_faces(now): drawn for these sizes, a bench 128 or 112 long and 32 deep),
+# THEN's names; NOW's end in N (the table). R the back's rear face, F the back's front over the seat and the armrests,
+# S the front line (the armrests' ends and the seat's front plank), E / L an end with the back on its right / left
+# as seen, I an armrest's inner side; flats T the planks (the seat, the back's top), K the iron (the armrests' tops).
+BENCH_LONG = {128: "B", 112: "C"}
+
+
+def bench_pics(length, now):
+    """The bench's pictures for a bench `length` long at a time: {face: name}."""
+    c, n = BENCH_LONG[length], "N" if now else ""
+    return dict(rear=f"AJ22{c}R{n}", front=f"AJ22{c}F{n}", edge=f"AJ22{c}S{n}", end_r=f"AJ22BE{n}",
+                end_l=f"AJ22BL{n}", arm=f"AJ22BI{n}", plank=f"AJ22BT{n}", iron=f"AJ22BK{n}")
 
 
 def bench_parts(box, back):
-    """The four parts of a bench in `box` with its back along side `back` ("N" or "S"): (rect, floor)."""
+    """The four parts of a bench in `box` with its back along side `back` ("N" or "S"): (rect, floor), the back
+    first, then the seat and the two ends."""
     x1, y1, x2, y2 = box
     if back == "S":
         return [((x1, y1, x2, y1 + BACK_D), BACK_H), ((x1 + END_W, y1 + BACK_D, x2 - END_W, y2), SEAT_H),
@@ -188,10 +218,42 @@ def bench_parts(box, back):
             ((x1, y1, x1 + END_W, y2 - BACK_D), END_H), ((x2 - END_W, y1, x2, y2 - BACK_D), END_H)]
 
 
-def bench_bodies(m, cp, side=None):
-    """Each bench of BENCHES at the copy cp, laid as a slab (a sector exactly its box), made a body: the slab's sector
-    becomes its back, and the seat and the two ends are added; each part keeps the slab's properties but its floor
-    (and its sides `side`, when given: THEN's look names its picture itself)."""
+def lay_bench(m, box, back, *, now):
+    """The pictures of a bench body (bench_parts' four sectors, already made, in the map's coordinates) at a time
+    (False THEN, True NOW): every face one picture laid exactly (a step's lower texture, cut pieces offset into it),
+    the planks on the seat and the back's top, the iron on the armrests. For any map's bench of the square:
+    square22.lay_bench(m, (x1, y1, x2, y2), "S" or "N", now=...), 128 or 112 long, 32 deep."""
+    x1, y1, x2, y2 = box
+    p = bench_pics(x2 - x1, now)
+    assert y2 - y1 == BACK_D + 24, f"a bench {y2 - y1} deep at {box}: the pictures are drawn for 32"
+    found = {}
+    rects = {r for r, f in bench_parts(box, back)}
+    for i, poly in enumerate(m.polys):
+        if len(poly) == 4:
+            xs, ys = [v[0] for v in poly], [v[1] for v in poly]
+            r = (min(xs), min(ys), max(xs), max(ys))
+            if r in rects:
+                found[r] = i
+    for k, (r, floor) in enumerate(bench_parts(box, back)):
+        i = found.get(r)
+        assert i is not None and m.sectors[i]["floor"] == floor, f"no bench's part {r} at {floor} (bench {box})"
+        m.sectors[i]["ftex"] = p["iron"] if k >= 2 else p["plank"]
+    south = back == "S"
+    yb, yi, yf = (y1, y1 + BACK_D, y2) if south else (y2, y2 - BACK_D, y1)
+    m.line((x1, yb), (x2, yb), lower=p["rear"], exact="lower")
+    m.line((x1, yi), (x2, yi), lower=p["front"], exact="lower")
+    m.line((x1, yf), (x2, yf), lower=p["edge"], exact="lower")
+    # an end seen from outside: the west end from the west has the north on its left, the east end the south
+    m.line((x1, y1), (x1, y2), lower=p["end_r"] if south else p["end_l"], exact="lower")
+    m.line((x2, y1), (x2, y2), lower=p["end_l"] if south else p["end_r"], exact="lower")
+    for x in (x1 + END_W, x2 - END_W):
+        m.line((x, min(yi, yf)), (x, max(yi, yf)), lower=p["arm"], exact="lower")
+
+
+def bench_bodies(m, cp, *, now):
+    """Each bench of BENCHES at the copy cp, laid as a slab (a sector exactly its box, at the seat's height), made a
+    body: the slab's sector becomes its back, and the seat and the two ends are added, each part with the slab's
+    properties but its floor; then (the square's look, LOOK) its pictures at the time `now` (lay_bench)."""
     boxes = {}
     for i, poly in enumerate(m.polys):
         xs, ys = [v[0] for v in poly], [v[1] for v in poly]
@@ -203,8 +265,6 @@ def bench_bodies(m, cp, side=None):
         i = boxes.get((x1, y1, x2, y2))
         assert i is not None and m.sectors[i]["floor"] == SEAT_H, f"no bench's slab at {box} (+{cp.dx}, {cp.dy})"
         base = dict(m.sectors[i])
-        if side:
-            base["side"] = side
         for k, ((a, b, c, d), floor) in enumerate(bench_parts((x1, y1, x2, y2), back)):
             poly = _clockwise([tuple(v) for v in rect(a, b, c, d)])
             props = dict(base, floor=floor)
@@ -213,6 +273,8 @@ def bench_bodies(m, cp, side=None):
             else:
                 m.polys.append(poly)
                 m.sectors.append(props)
+        if LOOK:
+            lay_bench(m, (x1, y1, x2, y2), back, now=now)
 
 
 # =================================================================================================================
@@ -343,8 +405,7 @@ EXCH, EXCH_WIN, EXCH_PORCH, EXCH_SIGN = "AJ9Y1", "AJ9YB1", "AJ9YP1", "AJ29S2"   
 FIRST_AID_FRONT = {False: "AJ29FA", True: HOUSES_W}     # MAP29's first-aid post on the forecourt's west wall; NOW gone
 EXCH_PORCH_BOX = (224, -1616, 256, -1488)
 EXCH_DOOR = (-1584, -1520)
-GATE_BENCH = dict(seat=(64, -872, 160, -848), back=(56, -880, 168, -872),
-                  ends=((56, -872, 64, -848), (160, -872, 168, -848)))      # MAP29's BENCH, facing north to the gate
+GATE_BENCH = (56, -880, 168, -848)      # MAP29's BENCH, facing north to the gate (its back south): a body (bench_parts)
 STREET_CLOCK = (160, -688)              # the street clock on its post, by the gate's east end, in sight through it
 STAND_T = 20222                         # town.zs AjarTownStand: args 1 look 1's post, its clock going at 11.40 (THEN);
 STAND_ARGS = {False: (1,), True: STAND_NOW_ARGS}  # NOW 4, MAP10's frame D, stopped at a quarter to twelve
@@ -416,10 +477,11 @@ def street(m, cp, *, now, light):
     (XS1, XS2), (CS1, CS2) = HS["CROSS_X"], HS["CROSS"]
     seat = dict(ftex=look["seat"], side=look["seat_side"])
     sky = dict(ceil=SKY_TOP, ctex="F_SKY1", light=light)
-    ajarmap.shaped(cp, (WF, FORE_S, EF, GATE_BACK), [
-        (GATE_BENCH["seat"], dict(seat, floor=16)), (GATE_BENCH["back"], dict(seat, floor=44)),
-        (GATE_BENCH["ends"][0], dict(seat, floor=28)), (GATE_BENCH["ends"][1], dict(seat, floor=28))],
-        floor=0, ftex=look["slabs"], wall=look["fence"], **sky)
+    ajarmap.shaped(cp, (WF, FORE_S, EF, GATE_BACK),
+                   [(r, dict(seat, floor=f)) for r, f in bench_parts(GATE_BENCH, "S")],
+                   floor=0, ftex=look["slabs"], wall=look["fence"], **sky)
+    if LOOK:
+        lay_bench(m, (*cp.P(GATE_BENCH[:2]), *cp.P(GATE_BENCH[2:])), "S", now=now)
     ajarmap.shaped(cp, (WF, END, EF, FORE_S), [((CW1, END, CW2, FORE_S), dict(floor=0, ftex=look["asphalt"]))],
                    floor=HS_PAVE, ftex=look["slabs"], side=look["kerb"], wall=HOUSES_W, **sky)
     ajarmap.shaped(cp, (XS1, CS1, XS2, CS2), [

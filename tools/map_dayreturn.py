@@ -269,11 +269,11 @@ for c in t.copies:
     # MAP29 have there, the reference mended)
     square22.lamps(S)
 
-# THEN every bench a body (task square-now; PLAN.md, "The square with the bus is one place": the reference's own mend,
-# MAP30's lane benches: seat 16, ends 28, back 44), facing the bus; its sides THEN the look's bench (the picture MAP30's
-# and the forecourt's bench wear by name; the slabs of the other stop keep the look's slot in use)
-square22.bench_bodies(m, AT_[THEN], side=then_look_name("BE"))
-square22.bench_bodies(m, AT_[NOW])                  # NOW the same benches, forty years on (the table: AJQBE)
+# Every bench a body at both times (task square-now; PLAN.md, "The square with the bus is one place": the reference's
+# own mend; square22.BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H: 16, 24, 32), facing the bus, each face its own picture
+# (square22.lay_bench; the slabs of the other stop keep the look's slot BE in use)
+square22.bench_bodies(m, AT_[THEN], now=False)      # each face its own picture (gfx_secondfix.bench_faces)
+square22.bench_bodies(m, AT_[NOW], now=True)        # NOW the same benches, forty years on (the table: AJ22B*N)
 
 # THEN door 6: frame 123, brass, any colour door; no twin (the clocked door will not hang there)
 t.then.frame(*MOUTHS[THEN, 6], (0, 1), 123, twin=False, trim=BRASS)

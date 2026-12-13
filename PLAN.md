@@ -61832,9 +61832,21 @@ shelter (an L of roof, the stop's ground open), the first-aid post on the east f
 the notices and posters on the walls, the clock.
 
 **Changes to the reference itself** (so MAP22 THEN is mended too):
-- Every bench is a body as MAP30's lane benches are (seat 16, ends 28, back 44; `tools/map_asyouwere.py`), not a slab
-  16 high: the two in the square (x -192..-64 and 64..192, y -400..-368) face the bus, their backs along their south
-  edge; the two in the lane as MAP30 has them; the forecourt's bench as it is (it is a body already).
+- Every bench is a body, not a slab 16 high: the two in the square (x -192..-64 and 64..192, y -400..-368) face the
+  bus, their backs along their south edge; the two in the lane as MAP30 has them; the forecourt's bench too. **Its
+  sizes: seat 16, armrests 24, back 32** (`tools/square22.py` `BENCH_SEAT_H`, `BENCH_END_H`, `BENCH_BACK_H`, with
+  `BENCH_BACK_D` 8 and `BENCH_END_W` 8; every map's bench of the square takes them from there). First written here as
+  MAP30's lane benches' 16, 28, 44: the back at 44 stood over the player's eye (41) and hid the square (2026-12-13).
+  **Each face its own picture** (task square-now): `gfx_secondfix.bench_faces(now)` draws them, `square22.lay_bench(m,
+  box, "S" or "N", now=...)` lays them on a body of `bench_parts`' shape (128 or 112 long, 32 deep; exact, one picture
+  per face, nothing tiled): AJ22BR the back's rear face (planks 14..32 on the end posts and the middle upright, bolted;
+  under them the rail, the iron legs and deep shadow), AJ22BF the back's front over the seat and the armrests, AJ22BS
+  the front line (the armrests' ends, the seat's front plank, the shadow and the middle leg under it), AJ22CR, CF, CS
+  the same for the forecourt's 112, AJ22BE and AJ22BL an end (the cast-iron frame: the leg, the armrest, the rail,
+  the seat's and the back's planks' ends; the back on the right or the left as seen), AJ22BI an armrest's inner side;
+  flats AJ22BT the planks (the seat, the back's top), AJ22BK the iron (the armrests' tops). THEN fresh park green on
+  black iron, NOW (each name + N, the table) the paint peeled to grey wood with flakes of green, a plank cracked, one
+  bare, the iron rusting and the rust run from the bolts.
 
 **The same place at each time.**
 - THEN (MAP22 by day, MAP28 on the night of the 13th, MAP29 that night and the next day, MAP30): the reference. Day or
@@ -62109,6 +62121,5 @@ fence along the forecourt is laid by place as every NOW fence (THEN's from its l
 NOW's, not MAP07's DIM pools. The square's pools split the open ground into many sectors (MAP22's and MAP10's WADs
 grow by about 290 KB each).
 
-**Weak.** The benches seen from the south show their backs, a 44-high green slab striped by the 16-high bench picture
-tiled (AJEND14 retaken: the square by day with them); the pools of lamplight read faintly on the asphalt; the
+**Weak.** The pools of lamplight read faintly on the asphalt; the
 museum's NOW storeys keep MAP29's brick colour under the grime.
