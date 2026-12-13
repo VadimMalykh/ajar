@@ -1013,8 +1013,12 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   map29 we build lines, in map30 we close them. But it's completely different unrelated lines", "it feels to small
   and just straight"; agreed in outline 2026-12-13: "Yes, go with your pick (just plan, no development yet)", and no
   route board: "Much better if we can make him left doors in exactly places we need as part of the puzzle").
-  "MAP29: the fourth version as agreed", at the end. **Nothing designed, nothing modelled, nothing built; no
-  development until he says.** In short: the night's work is MAP30's THEN step backwards at MAP30's own frames (PINK
+  "MAP29: the fourth version as agreed", at the end. **Read, modelled and the design put to him on 2026-12-13
+  ("MAP29: the fourth version: the reading, the model, and the design as put to Vadim", at the end); three questions
+  wait for his answer (RED at the end: in his hands or on the rest in the cell; the bench that takes him only when
+  both lines hang; the size, 8 or 9 door actions against 11). Nothing built.** What the model changed: the night
+  room moves into the Palace and RED hangs in its brass frame as the day's line into the bank; the Palace, the bank
+  and the archway are shut by day; the three back rooms need new places. The outline, in short: the night's work is MAP30's THEN step backwards at MAP30's own frames (PINK
   hangs in the market already, ten years rusted; YELLOW is cut behind the exchange and hung at the Palace's screen);
   the puzzle itself leaves every door where MAP30 THEN has it, with no board and no list to say so; RED is cut in
   MAP01's hall, is the level's working door and is left leaning in the cell; the marine is seen hanging the clocked
@@ -1131,7 +1135,9 @@ LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end.
 version, not the map. Owed**, each struck by the task that builds it:
 
 - **THEN as MAP29 leaves it** (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
-  agreed", at the end; nothing designed): YELLOW at the Palace's screen and PINK in the market are to be the doors
+  agreed", at the end; MAP29's side modelled and put to him 2026-12-13, "MAP29: the fourth version: the reading,
+  the model, and the design as put to Vadim", at the end: the three rooms get new places that both maps take, MAP30's
+  THEN is the afternoon of MAP29's day, and MAP29's night room stands in the Palace; nothing designed here): YELLOW at the Palace's screen and PINK in the market are to be the doors
   MAP29's player hung and found, at the same frames, and the three rooms behind the east fronts places he knows from
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
@@ -62589,3 +62595,164 @@ armrest is a step of 24). bandcheck: new steps are the bench's faces (an armrest
 picture). The package against main's: the five maps, their scripts, the pictures of the place, AJEND14, 18 and 19 (18
 and 19 taken again with the place's bench), mapinfo.txt's comment; every other entry identical. squarecheck runs in
 the build and passed. Sheets looked at by the session: every row MAP22's at its time.
+
+## MAP29: the fourth version: the reading, the model, and the design as put to Vadim (2026-12-13, Claude on Fable; nothing built)
+
+Steps 1 to 3 of "MAP29: the fourth version as agreed" (above), on his word of 2026-12-13: "Please check our redo plan
+for map29 and work on it." Everything here is Claude's. **Not answered by Vadim yet: the questions at the end are
+his.** The reader's report (`reading.md`, 467 lines with file and line for every fact) and the model (`m29v4.py`) are
+kept on the branch `map29-v4`, folder `tools/m29v4/`; the model is a throwaway search of its own, **not `solve.py`'s
+proof**, which the build's first stage owes.
+
+### What the reading found (a reader on Opus; the generators and scripts as main has them)
+
+- **Every way of MAP29's town is open by night and by day as built.** The wait raises the light, changes the sky,
+  puts out the lamps, raises the blinds, moves the clocks, opens the strongroom's door (tag 2992) and door 4's
+  shutter, and 70 tics later drops the gate's bars. "Night ways and day ways" (decision 6) is all new.
+- **The way home is the night room**, as in every level since MAP05 (`ajarmap.way_home`): VIOLET's far side in the
+  room's west end, an empty brass frame in its east end; VIOLET hung in the brass frame opens the room onto itself and
+  walking into either end ends the level, **with whatever he carries**. A door hung anywhere else leads into the night
+  room without it. MAP29's stands at the gate, (2480, -256, 2800, 0).
+- **MAP30's three back rooms do not fit MAP29's ground as MAP30 places them.** X1 is MAP29's night room exactly; X2
+  lies in the call office and over MAP04's balcony; X3 lies under the roofs at 320; their drops cross the archway's
+  alley, the stair's top and the night room's hall. The frames b (the Palace's auditorium, south wall, lowest tier)
+  and c (the market's east wall under the clock) fit MAP29 with nothing moved.
+- **MAP30 THEN differs from MAP29 by day** in what is open: its archway is gated, its dock gate shut, its Palace open.
+- **A door put down needs a stand** (the game has no other way); MAP01's `cell()` is 256 by 256 with no walking way
+  in, and no room of that size fits beside the safe deposit's hall (176 deep south of it). Free ground for such a
+  room: (3248..4400, south of -2992), (3264..4400, -2240..-1744), (2416..2944, -2048..-1744); south of the Palace
+  (below -3584) is void.
+- A rusted door from the start is `ajarmap.door(..., frame=id, old=40)` with `stays` in the model (ten years needs a
+  small change: only forty exist). `LoopFigure` (loop.zs) walks a written route and carries RED's sprite; the clocked
+  door's sprite exists (AJDT). Door 4 is a fixed doorway, not a frame. The turn is seen only from the gate's bench;
+  the porch bench, 2,700 away, starts the wait too. Free: editor numbers 20563 to 20569 and 20584 to 20599.
+- `solve.py` has keys that are only gained: no way that is open at night and shut by day, no wait that needs empty
+  hands, no bench with a condition. The fourth version needs a small extension of it.
+
+### What the model changed against the agreed outline
+
+1. **RED cannot be made to end leaning in the cell by the game's rules as they are.** Two things stand against
+   decision 4. (a) *RED is necessary only as a line of the day.* At night any way the first blank takes to a pattern,
+   the second takes too, so one blank cut YELLOW does the whole night; a door is needed as a second line only where
+   the day shuts a place. (Reasoned through, case by case; not modelled: the model below has both blanks free at
+   night.) A line of the day hangs while he fetches VIOLET, so it cannot have been put down before the run. (b) *The
+   way home takes a carried door with it.* So the only end the rules force is: RED hangs in the night room's brass
+   frame as the line into the bank; VIOLET takes its place by a swap; RED is in his hands as he goes home.
+   Two versions follow, and the choice is his:
+   - **P: RED goes home in his hands.** No cell, no stand in the level. "The door he never leaves hanging" holds;
+     "MAP01's first picture is his work" does not come of MAP29 (it stays MAP30's end's).
+   - **Q: RED is left on the rest in the cell.** The night room opens off a small brick room with one door stand,
+     and **the way home is for empty hands** (one new rule, this level's: with a door in his hands he walks through
+     VIOLET and comes out at the room's other end, and nothing ends). Then the swap puts RED into his hands in the
+     Palace by day, the rest is the one place it can go, and the last thing he sees is the cell with RED leaning.
+     Without that rule the model has 8 kinds of end. Claude's pick is Q, if he takes the rule.
+2. **The bench takes him only when both lines hang.** In a town of night ways and day ways with a wait that goes one
+   way, a wait too early cannot be mended: the model with a free wait has 225 states with no way to the end, the first
+   after 0 door actions (he begins on the bench). A wait both ways has none, but 6 kinds of end (he fetches VIOLET by
+   day and finishes by night with YELLOW in 109). So the bench has a condition: RED in the brass frame and YELLOW in
+   the Palace's frame; before that he sits down and gets up (the voice `LinesHung` exists for the moment the work is
+   done). "The bench asks only for YELLOW": 80 states stuck. This is the one place where the level says "not yet";
+   it names no frame to him.
+3. **The night room moves from the gate into the Palace**, and its brass frame takes any door (his rule B of
+   2026-12-02), so that it is RED's frame. With a brass frame for VIOLET alone there is no solution. The ground it
+   leaves at the gate is MAP30's X1.
+4. **The Palace's frame b takes YELLOW only** (a bay). Taking any door it gives 4 kinds of end (RED in b, YELLOW in
+   his hands or on the rest).
+5. **The Palace is shut by day**, the bank is shut by day, the archway is gated by day. With the Palace open by day
+   YELLOW ends in 109 as well (4 kinds of end); with the archway open by day 74 states are stuck. So MAP30's THEN,
+   whose Palace is open, is later the same day (the matinee), and its gated archway is right as built.
+6. **Two things new on the ground**: a door from the bank's lobby into the market that opens from the lobby and only
+   at night (by day a market stall stands before it; open by day, 60 states stuck: YELLOW taken off b can be carried
+   out of the bank and never back into the shut Palace); and the grille on the stair from the lobby up to the hall
+   stands open by day with the time lock (the way VIOLET goes up; without it no solution).
+7. **The size: 8 door actions (P) or 9 (Q); the version built has 11.** Claude's aim of twice 11 (decision 7, "not
+   his word") is not met and cannot be by this shape: two doors are cut, each has one frame, and a third door of his
+   left hanging would be a door MAP30 does not have. What the level gains is not in the count: the night is a walk
+   across the whole town with a blank twice (roofs, bank, market, the rooms behind the houses, the street, the Palace),
+   and the puzzle is to read from the opening hours what the town will be by day and lay a line for it; by day the line
+   is walked end to end, through three doors, to the vault and back.
+8. **The arcade and the lane hold no necessary step** in the model (the roofs, the bank's hall, lobby and vault, the
+   market, the three back rooms and the Palace do). They can be the day's street between the market's gateways and
+   the gate; not modelled.
+9. **The three back rooms need new places** in MAP29, and MAP30 takes the same places (its item "THEN as MAP29 leaves
+   it"). Not placed yet: the first job of the build's first stage, on the free ground listed above.
+
+### The graph as modelled (version Q; P is the same without the cell's rest)
+
+Regions: the street (with the gate's bench), the fitting shop, the yard and roofs, the bank's gallery, hall, lobby and
+vault, the market, X3, X2, X1, the Palace (auditorium, the cell, the night room).
+
+| way | when | a carried door |
+|---|---|---|
+| dock: street, fitting shop (both blanks lean there) | night (by day too changes nothing) | passes |
+| archway: street, yard and roofs | night | passes |
+| lantern: roofs down into the gallery; the lantern's stair back up | always | down passes; up, empty hands |
+| gallery's gap down into the hall; hall's gap down into the lobby | always | passes, down only |
+| the service stair, lobby up to the hall | always | empty hands |
+| the stair's grille, lobby and hall both ways | day (open at night too changes nothing) | passes |
+| the wicket, street and hall | night | empty hands (not necessary; by day 12 states stuck) |
+| the night door, lobby into the market | night, one way | passes |
+| the strongroom, lobby and vault (VIOLET leans there) | day, the time lock as built | passes |
+| the market's gateways, street and market | day (at night too changes nothing) | passes |
+| PINK, ten years rusted in c: market and X3 | always, never comes off | passes |
+| X3 down to X2, X2 down to X1; each room down and out to the street | always, down only | passes |
+| the Palace's front | night | passes |
+
+Frames: b in the Palace (YELLOW only), 109 in X2 (YELLOW only, as MAP30 has it; not necessary), the night room's brass
+frame (any door). Patterns: 201 in the hall's west wall (RED: MAP01's far side), 204 in X2 (YELLOW: MAP30's far side).
+One stand: the rest in the cell.
+
+**The way** (door actions marked). Night: ● a blank from the fitting shop, by the archway and the roofs into the
+hall, ● cut RED; down to the lobby, by the night door into the market, through PINK, out to the street, into the
+Palace, ● RED into the brass frame. ● The second blank, into the Palace, through RED into the hall, down, the night
+door, the market, PINK, down into X2, ● cut YELLOW; out, into the Palace, ● YELLOW into b. The bench. Day: the market's
+gateway, PINK, X2, through YELLOW into the shut Palace, through RED into the shut bank, down, the vault, ● VIOLET; up
+the open stair, through RED, ● VIOLET swapped into the brass frame, (Q) ● RED onto the rest, home.
+
+### The model's runs
+
+`python3 m29v4.py suite=True`; the moves are the game's (a door leaves the hands into a frame that takes it, by a swap,
+or onto a stand; a blank is only cut or stood; a squeeze stops a carried door).
+
+| run | result |
+|---|---|
+| Q | 9 door actions, 997 states, 0 stuck; every end: day, hands empty, RED on the rest, YELLOW in b, VIOLET in the brass frame (2 kinds: which blank became which) |
+| P | 8 door actions, 467 states, 0 stuck; every end: RED in his hands, YELLOW in b |
+| Q without the rule "home for empty hands" | 8 kinds of end (RED or YELLOW in his hands, the other on the rest) |
+| brass frame for VIOLET only | no solution |
+| the wait free | 225 stuck, the first at the start |
+| the wait both ways | 0 stuck, 6 kinds of end, four of them at night |
+| the bench asks only YELLOW in b | 80 stuck (Q), 26 (P) |
+| b takes any door | 4 kinds of end |
+| the Palace open by day | 4 kinds of end (YELLOW in 109) |
+| the night door by day too | 60 stuck |
+| the archway by day too | 74 stuck |
+| the wicket by day too | 12 stuck |
+| the strongroom at night too | 2 door actions, 21 kinds of end |
+| no solution without | PINK, pattern 201, pattern 204, the archway, the dock, the lantern, the gallery's gap, the hall's gap, the night door, the stair's grille by day, the strongroom, the gateways, X3 down to X2, the Palace's front |
+| not necessary, and harmless left out | the wicket, the service stair, the lantern's stair, frame 109, the ways out of X2 and X3 (without X1's way out: 97 stuck, he can drop into X1) |
+| a first blank leaning in the hall, the lantern on foot only | 142 stuck (the blank carried down uncut): both blanks stay in the fitting shop |
+
+### What it means for the agreed decisions
+
+1 (the level's line) and 2 (the same line as MAP30's, PINK ten years rusted, YELLOW cut behind the exchange and hung
+at the Palace) stand. 3 (the puzzle leaves the doors) stands for YELLOW and PINK: in every end of the model YELLOW
+hangs in b; nothing of his hangs anywhere else. 4 (RED): see point 1 above, his choice of P or Q. 5 (the marine at the
+turn) stands; the porch bench must no longer start the wait. 6 (night ways, day ways) stands and is the level's
+puzzle; the bench's condition comes with it. 7 (the whole town, twice the size): the town is on the way but for the
+arcade and the lane; the size is not twice. 8 (the safe deposit keeps the cut and the vault; the ladder goes) stands;
+the cell is not in the safe deposit but in the Palace (Q) or not in the level (P): a door hung in the bank cannot be a
+line into the bank.
+
+### Asked of Vadim (2026-12-13)
+
+1. RED at the end: P (it goes home in his hands) or Q (left on the rest in the cell; the way home for empty hands)?
+2. The bench takes him only when both lines hang: agreed?
+3. The size is 8 or 9 door actions against 11 today. Is the town-wide walk and the reading of the day enough body, or
+   is this shape to be given up for a larger one?
+
+### Not checked
+
+Where the cell, the night room and the three back rooms stand (no plan drawn). MAP30's proof with the rooms moved,
+and what MAP30 shows of the night room in the Palace THEN. How the day's shut doors are told (opening hours on the
+doors, by the outline; the stall before the night door). `solve.py`'s extension. Nothing was run in the engine.
