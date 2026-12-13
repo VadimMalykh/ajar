@@ -62092,7 +62092,17 @@ The self-test passes (the bench's pool patch moved with it is not an entry).
 **Tests.** MAP22 MODE 16 (new; `tools/smoke_MAP22_16.cfg`): seventeen views NOW, then through door 8's doorway (3)
 with the old bus a block, both ways: an imp walks through (26 tics), a hitscan shot and an imp's fireball pass and
 hit a zombieman on the far side: 7 checks, 0 failed (the same on main's maps with the free bus: the doorway was never
-the block's question). Every other MAP22 and MAP10 mode: see the counts below.
+the block's question). Every other mode on the full build against main's package, checks and failures: MAP22 1
+106/0, 2 14/0, 8 34/0, 9 34/0, 11 24/0, 12 1/0, 14 19/0, 15 6/0, 40 10/0, the views 3..7, 10, 13, 17 as main's; MAP10
+3 16/0, 1 the same ambushers, 2 the same views: all as main's. Two things the round found and mended: the pools'
+splits had turned the frames' use lines in the bus's doors round NOW (udmf faces a line to the sector declared first;
+Use works from the front only: door 101 did nothing, MAP22 mode 1 44 failed), so `finish()` now keeps every special
+line's front where it was (`special_sides`, `keep_fronts`); mode 2's walker stood half on the lane bench's end (28, a
+body now) and stuck: moved 20 south; mode 14 expected main's NOW soffit at 128 over the gateway's passage: NOW is
+under the street's sky as THEN (the canon: no lintel). Proofs as main's (MAP10 9 actions, MAP22 10). mapcheck: new
+only a SLOT beside the east bench in the square (x 192..224, the bench's end 28 to the east fence, 32 wide) in MAP10
+and both MAP22 copies, where the slab was walked over before; thingcheck, itemcheck, budget as main's; bandcheck
+more steps (MAP10 18 to 52, MAP22 42 to 80: the houses' fronts and the pools' pieces), lintels the same.
 
 **Departures.** The lane has two lamps more than MAP10 had (THEN's, MAP28's and MAP29's: the place's nine). NOW's
 fence along the forecourt is laid by place as every NOW fence (THEN's from its line's start). MAP10's lamps' pools are
