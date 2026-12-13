@@ -1013,8 +1013,12 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   map29 we build lines, in map30 we close them. But it's completely different unrelated lines", "it feels to small
   and just straight"; agreed in outline 2026-12-13: "Yes, go with your pick (just plan, no development yet)", and no
   route board: "Much better if we can make him left doors in exactly places we need as part of the puzzle").
-  "MAP29: the fourth version as agreed", at the end. **Nothing designed, nothing modelled, nothing built; no
-  development until he says.** In short: the night's work is MAP30's THEN step backwards at MAP30's own frames (PINK
+  "MAP29: the fourth version as agreed", at the end. **Read, modelled and the design put to him on 2026-12-13
+  ("MAP29: the fourth version: the reading, the model, and the design as put to Vadim", at the end); three questions
+  wait for his answer (RED at the end: in his hands or on the rest in the cell; the bench that takes him only when
+  both lines hang; the size, 8 or 9 door actions against 11). Nothing built.** What the model changed: the night
+  room moves into the Palace and RED hangs in its brass frame as the day's line into the bank; the Palace, the bank
+  and the archway are shut by day; the three back rooms need new places. The outline, in short: the night's work is MAP30's THEN step backwards at MAP30's own frames (PINK
   hangs in the market already, ten years rusted; YELLOW is cut behind the exchange and hung at the Palace's screen);
   the puzzle itself leaves every door where MAP30 THEN has it, with no board and no list to say so; RED is cut in
   MAP01's hall, is the level's working door and is left leaning in the cell; the marine is seen hanging the clocked
@@ -1127,11 +1131,15 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
 the four times on the square and the High Street (three lines, the bus's line, the leak AFTER), the breach, the old
 hall with the flood, the old cell and the rescue, the capsule, the night room, the true MAP01, THE END; walked by
 script from the stop to THE END. As built: "MAP30: the town and the round, as built", "MAP30's end as one piece (the
-LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Not played by Vadim. **It is a
+LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Played by Vadim four times; the
+fourth, 2026-12-13, with everything built up to the squares' join: "I played current version and all looks good so
+far" (so the "not played by him" below hold only for the flood's balance, which he did not speak of). **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
 - **THEN as MAP29 leaves it** (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
-  agreed", at the end; nothing designed): YELLOW at the Palace's screen and PINK in the market are to be the doors
+  agreed", at the end; MAP29's side modelled and put to him 2026-12-13, "MAP29: the fourth version: the reading,
+  the model, and the design as put to Vadim", at the end: the three rooms get new places that both maps take, MAP30's
+  THEN is the afternoon of MAP29's day, and MAP29's night room stands in the Palace; nothing designed here): YELLOW at the Palace's screen and PINK in the market are to be the doors
   MAP29's player hung and found, at the same frames, and the three rooms behind the east fronts places he knows from
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
@@ -1141,8 +1149,18 @@ version, not the map. Owed**, each struck by the task that builds it:
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
   the flood. The game is saved when he steps onto the gallery (a death costs the end, not the round); the save and
   the loudness of the three walls falling are not tried in real play (the tests have no sound).
-- **Company and fights NOW, THEN and BEFORE** (with `LinkedAt` and the bus's doorways): the town has Doom's tenants
-  AFTER only.
+- ~~**Company and fights NOW, THEN and BEFORE**~~ (built, task `map30-company`, 2026-12-13: "MAP30: company and
+  fights, as designed: Doom thins as he goes back" and "MAP30: company and fights, as built", at the end: each
+  company is its line's and is gone with its old door, nobody BEFORE, the bus shut to monsters; not played by him).
+  What it leaves owed:
+  - **The fights' balance, by his play.** Reckoned only (skill 3: NOW 78 monsters, ammunition x1.69; the necessary
+    way x1.60; THEN 18, x1.51). The High Street is one sightline from the square's gateway: the companies along it
+    wake together and fight each other before he is among them. If that is wrong in play: turn or part them.
+  - **The flood's balance again**: he can now reach the old hall with the market's rocket launcher and backpack.
+  - **A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
+    tested piece by piece (modes 12..18), not walked from the stop to THE END.
+- **Secrets**, one a time at least (the second version's stage 2 named them; left out of `map30-company`): none
+  built, none designed.
 - **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);
   the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; ~~the old hall thinning from
   Doom's look to MAP01's~~ (built, `map30-oldhall`); the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
@@ -62595,6 +62613,341 @@ armrest is a step of 24). bandcheck: new steps are the bench's faces (an armrest
 picture). The package against main's: the five maps, their scripts, the pictures of the place, AJEND14, 18 and 19 (18
 and 19 taken again with the place's bench), mapinfo.txt's comment; every other entry identical. squarecheck runs in
 the build and passed. Sheets looked at by the session: every row MAP22's at its time.
+
+## MAP29: the fourth version: the reading, the model, and the design as put to Vadim (2026-12-13, Claude on Fable; nothing built)
+
+Steps 1 to 3 of "MAP29: the fourth version as agreed" (above), on his word of 2026-12-13: "Please check our redo plan
+for map29 and work on it." Everything here is Claude's. **Not answered by Vadim yet: the questions at the end are
+his.** The reader's report (`reading.md`, 467 lines with file and line for every fact) and the model (`m29v4.py`) are
+kept on the branch `map29-v4`, folder `tools/m29v4/`; the model is a throwaway search of its own, **not `solve.py`'s
+proof**, which the build's first stage owes.
+
+### What the reading found (a reader on Opus; the generators and scripts as main has them)
+
+- **Every way of MAP29's town is open by night and by day as built.** The wait raises the light, changes the sky,
+  puts out the lamps, raises the blinds, moves the clocks, opens the strongroom's door (tag 2992) and door 4's
+  shutter, and 70 tics later drops the gate's bars. "Night ways and day ways" (decision 6) is all new.
+- **The way home is the night room**, as in every level since MAP05 (`ajarmap.way_home`): VIOLET's far side in the
+  room's west end, an empty brass frame in its east end; VIOLET hung in the brass frame opens the room onto itself and
+  walking into either end ends the level, **with whatever he carries**. A door hung anywhere else leads into the night
+  room without it. MAP29's stands at the gate, (2480, -256, 2800, 0).
+- **MAP30's three back rooms do not fit MAP29's ground as MAP30 places them.** X1 is MAP29's night room exactly; X2
+  lies in the call office and over MAP04's balcony; X3 lies under the roofs at 320; their drops cross the archway's
+  alley, the stair's top and the night room's hall. The frames b (the Palace's auditorium, south wall, lowest tier)
+  and c (the market's east wall under the clock) fit MAP29 with nothing moved.
+- **MAP30 THEN differs from MAP29 by day** in what is open: its archway is gated, its dock gate shut, its Palace open.
+- **A door put down needs a stand** (the game has no other way); MAP01's `cell()` is 256 by 256 with no walking way
+  in, and no room of that size fits beside the safe deposit's hall (176 deep south of it). Free ground for such a
+  room: (3248..4400, south of -2992), (3264..4400, -2240..-1744), (2416..2944, -2048..-1744); south of the Palace
+  (below -3584) is void.
+- A rusted door from the start is `ajarmap.door(..., frame=id, old=40)` with `stays` in the model (ten years needs a
+  small change: only forty exist). `LoopFigure` (loop.zs) walks a written route and carries RED's sprite; the clocked
+  door's sprite exists (AJDT). Door 4 is a fixed doorway, not a frame. The turn is seen only from the gate's bench;
+  the porch bench, 2,700 away, starts the wait too. Free: editor numbers 20563 to 20569 and 20584 to 20599.
+- `solve.py` has keys that are only gained: no way that is open at night and shut by day, no wait that needs empty
+  hands, no bench with a condition. The fourth version needs a small extension of it.
+
+### What the model changed against the agreed outline
+
+1. **RED cannot be made to end leaning in the cell by the game's rules as they are.** Two things stand against
+   decision 4. (a) *RED is necessary only as a line of the day.* At night any way the first blank takes to a pattern,
+   the second takes too, so one blank cut YELLOW does the whole night; a door is needed as a second line only where
+   the day shuts a place. (Reasoned through, case by case; not modelled: the model below has both blanks free at
+   night.) A line of the day hangs while he fetches VIOLET, so it cannot have been put down before the run. (b) *The
+   way home takes a carried door with it.* So the only end the rules force is: RED hangs in the night room's brass
+   frame as the line into the bank; VIOLET takes its place by a swap; RED is in his hands as he goes home.
+   Two versions follow, and the choice is his:
+   - **P: RED goes home in his hands.** No cell, no stand in the level. "The door he never leaves hanging" holds;
+     "MAP01's first picture is his work" does not come of MAP29 (it stays MAP30's end's).
+   - **Q: RED is left on the rest in the cell.** The night room opens off a small brick room with one door stand,
+     and **the way home is for empty hands** (one new rule, this level's: with a door in his hands he walks through
+     VIOLET and comes out at the room's other end, and nothing ends). Then the swap puts RED into his hands in the
+     Palace by day, the rest is the one place it can go, and the last thing he sees is the cell with RED leaning.
+     Without that rule the model has 8 kinds of end. Claude's pick is Q, if he takes the rule.
+2. **The bench takes him only when both lines hang.** In a town of night ways and day ways with a wait that goes one
+   way, a wait too early cannot be mended: the model with a free wait has 225 states with no way to the end, the first
+   after 0 door actions (he begins on the bench). A wait both ways has none, but 6 kinds of end (he fetches VIOLET by
+   day and finishes by night with YELLOW in 109). So the bench has a condition: RED in the brass frame and YELLOW in
+   the Palace's frame; before that he sits down and gets up (the voice `LinesHung` exists for the moment the work is
+   done). "The bench asks only for YELLOW": 80 states stuck. This is the one place where the level says "not yet";
+   it names no frame to him.
+3. **The night room moves from the gate into the Palace**, and its brass frame takes any door (his rule B of
+   2026-12-02), so that it is RED's frame. With a brass frame for VIOLET alone there is no solution. The ground it
+   leaves at the gate is MAP30's X1.
+4. **The Palace's frame b takes YELLOW only** (a bay). Taking any door it gives 4 kinds of end (RED in b, YELLOW in
+   his hands or on the rest).
+5. **The Palace is shut by day**, the bank is shut by day, the archway is gated by day. With the Palace open by day
+   YELLOW ends in 109 as well (4 kinds of end); with the archway open by day 74 states are stuck. So MAP30's THEN,
+   whose Palace is open, is later the same day (the matinee), and its gated archway is right as built.
+6. **Two things new on the ground**: a door from the bank's lobby into the market that opens from the lobby and only
+   at night (by day a market stall stands before it; open by day, 60 states stuck: YELLOW taken off b can be carried
+   out of the bank and never back into the shut Palace); and the grille on the stair from the lobby up to the hall
+   stands open by day with the time lock (the way VIOLET goes up; without it no solution).
+7. **The size: 8 door actions (P) or 9 (Q); the version built has 11.** Claude's aim of twice 11 (decision 7, "not
+   his word") is not met and cannot be by this shape: two doors are cut, each has one frame, and a third door of his
+   left hanging would be a door MAP30 does not have. What the level gains is not in the count: the night is a walk
+   across the whole town with a blank twice (roofs, bank, market, the rooms behind the houses, the street, the Palace),
+   and the puzzle is to read from the opening hours what the town will be by day and lay a line for it; by day the line
+   is walked end to end, through three doors, to the vault and back.
+8. **The arcade and the lane hold no necessary step** in the model (the roofs, the bank's hall, lobby and vault, the
+   market, the three back rooms and the Palace do). They can be the day's street between the market's gateways and
+   the gate; not modelled.
+9. **The three back rooms need new places** in MAP29, and MAP30 takes the same places (its item "THEN as MAP29 leaves
+   it"). Not placed yet: the first job of the build's first stage, on the free ground listed above.
+
+### The graph as modelled (version Q; P is the same without the cell's rest)
+
+Regions: the street (with the gate's bench), the fitting shop, the yard and roofs, the bank's gallery, hall, lobby and
+vault, the market, X3, X2, X1, the Palace (auditorium, the cell, the night room).
+
+| way | when | a carried door |
+|---|---|---|
+| dock: street, fitting shop (both blanks lean there) | night (by day too changes nothing) | passes |
+| archway: street, yard and roofs | night | passes |
+| lantern: roofs down into the gallery; the lantern's stair back up | always | down passes; up, empty hands |
+| gallery's gap down into the hall; hall's gap down into the lobby | always | passes, down only |
+| the service stair, lobby up to the hall | always | empty hands |
+| the stair's grille, lobby and hall both ways | day (open at night too changes nothing) | passes |
+| the wicket, street and hall | night | empty hands (not necessary; by day 12 states stuck) |
+| the night door, lobby into the market | night, one way | passes |
+| the strongroom, lobby and vault (VIOLET leans there) | day, the time lock as built | passes |
+| the market's gateways, street and market | day (at night too changes nothing) | passes |
+| PINK, ten years rusted in c: market and X3 | always, never comes off | passes |
+| X3 down to X2, X2 down to X1; each room down and out to the street | always, down only | passes |
+| the Palace's front | night | passes |
+
+Frames: b in the Palace (YELLOW only), 109 in X2 (YELLOW only, as MAP30 has it; not necessary), the night room's brass
+frame (any door). Patterns: 201 in the hall's west wall (RED: MAP01's far side), 204 in X2 (YELLOW: MAP30's far side).
+One stand: the rest in the cell.
+
+**The way** (door actions marked). Night: ● a blank from the fitting shop, by the archway and the roofs into the
+hall, ● cut RED; down to the lobby, by the night door into the market, through PINK, out to the street, into the
+Palace, ● RED into the brass frame. ● The second blank, into the Palace, through RED into the hall, down, the night
+door, the market, PINK, down into X2, ● cut YELLOW; out, into the Palace, ● YELLOW into b. The bench. Day: the market's
+gateway, PINK, X2, through YELLOW into the shut Palace, through RED into the shut bank, down, the vault, ● VIOLET; up
+the open stair, through RED, ● VIOLET swapped into the brass frame, (Q) ● RED onto the rest, home.
+
+### The model's runs
+
+`python3 m29v4.py suite=True`; the moves are the game's (a door leaves the hands into a frame that takes it, by a swap,
+or onto a stand; a blank is only cut or stood; a squeeze stops a carried door).
+
+| run | result |
+|---|---|
+| Q | 9 door actions, 997 states, 0 stuck; every end: day, hands empty, RED on the rest, YELLOW in b, VIOLET in the brass frame (2 kinds: which blank became which) |
+| P | 8 door actions, 467 states, 0 stuck; every end: RED in his hands, YELLOW in b |
+| Q without the rule "home for empty hands" | 8 kinds of end (RED or YELLOW in his hands, the other on the rest) |
+| brass frame for VIOLET only | no solution |
+| the wait free | 225 stuck, the first at the start |
+| the wait both ways | 0 stuck, 6 kinds of end, four of them at night |
+| the bench asks only YELLOW in b | 80 stuck (Q), 26 (P) |
+| b takes any door | 4 kinds of end |
+| the Palace open by day | 4 kinds of end (YELLOW in 109) |
+| the night door by day too | 60 stuck |
+| the archway by day too | 74 stuck |
+| the wicket by day too | 12 stuck |
+| the strongroom at night too | 2 door actions, 21 kinds of end |
+| no solution without | PINK, pattern 201, pattern 204, the archway, the dock, the lantern, the gallery's gap, the hall's gap, the night door, the stair's grille by day, the strongroom, the gateways, X3 down to X2, the Palace's front |
+| not necessary, and harmless left out | the wicket, the service stair, the lantern's stair, frame 109, the ways out of X2 and X3 (without X1's way out: 97 stuck, he can drop into X1) |
+| a first blank leaning in the hall, the lantern on foot only | 142 stuck (the blank carried down uncut): both blanks stay in the fitting shop |
+
+### What it means for the agreed decisions
+
+1 (the level's line) and 2 (the same line as MAP30's, PINK ten years rusted, YELLOW cut behind the exchange and hung
+at the Palace) stand. 3 (the puzzle leaves the doors) stands for YELLOW and PINK: in every end of the model YELLOW
+hangs in b; nothing of his hangs anywhere else. 4 (RED): see point 1 above, his choice of P or Q. 5 (the marine at the
+turn) stands; the porch bench must no longer start the wait. 6 (night ways, day ways) stands and is the level's
+puzzle; the bench's condition comes with it. 7 (the whole town, twice the size): the town is on the way but for the
+arcade and the lane; the size is not twice. 8 (the safe deposit keeps the cut and the vault; the ladder goes) stands;
+the cell is not in the safe deposit but in the Palace (Q) or not in the level (P): a door hung in the bank cannot be a
+line into the bank.
+
+### Asked of Vadim (2026-12-13)
+
+1. RED at the end: P (it goes home in his hands) or Q (left on the rest in the cell; the way home for empty hands)?
+2. The bench takes him only when both lines hang: agreed?
+3. The size is 8 or 9 door actions against 11 today. Is the town-wide walk and the reading of the day enough body, or
+   is this shape to be given up for a larger one?
+
+### Not checked
+
+Where the cell, the night room and the three back rooms stand (no plan drawn). MAP30's proof with the rooms moved,
+and what MAP30 shows of the night room in the Palace THEN. How the day's shut doors are told (opening hours on the
+doors, by the outline; the stall before the night door). `solve.py`'s extension. Nothing was run in the engine.
+
+## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
+
+**Vadim**, 2026-12-13, on what is left for MAP30: "Yes, start with company and fights. I played current version and
+all looks good so far." (his fourth play; taken as his yes to the looks built since the third: the square at four
+times, AFTER from afar, the depot's front, the end's five notes. Not a word on the flood's balance.) Everything
+below is Claude's; it is stage 2 of "MAP30: the second version, the town whole" without its secrets.
+
+### The rule
+
+**Doom comes into the town by the lines, and there is more of it the longer a line has hung.** A line is one of the
+three doors left hanging; at each later time its old self stands open in the same frame onto its room (X1, X2, X3),
+and what is Doom's at that time came out of that room by that door. So:
+
+| Time | Old doors standing open | Doom's |
+|---|---|---|
+| BEFORE | none (PINK is new) | **nobody**: the town in peace, by day |
+| THEN | PINK's, ten years (frame c, the market, onto X3) | a few: the first comers, in the market and at X3's way out |
+| NOW | PINK's, fifty years (c, the market, X3); YELLOW's, forty (frame b, the Palace, X2) | much: the Palace, the market, the street at night |
+| AFTER | all three | everything but the square (the leak, as built) |
+
+He walks backwards through the times and Doom thins with every step, to nothing BEFORE; then he comes back
+through a town put right at each time, and opening the hall lets all of it loose again (the flood).
+
+**A company is its line's.** Each monster NOW or THEN belongs to the old door it came by (three companies: YELLOW's
+NOW, PINK's NOW, PINK's THEN). While that old door does not hang in its frame at that time (b or c: the door taken
+down at its own time), the company never came: its living are away (as the leak's tenants: out of the level, back
+on their own spots if the door is hung into that frame again), its dead and what they dropped are gone with them,
+its ambushers that have not come do not come. So on his way back NOW's square and THEN's are clean: no monster, no
+corpse. It is the leak's rule AFTER (taught at the level's first door: BLUE down NOW, R1 free AFTER), by line
+instead of by region. The supplies are the town's and stay.
+
+**What can come is what fits a door** (the flood's kinds): zombieman, shotgun guy, chaingunner, imp, demon, spectre,
+lost soul, cacodemon, hell knight, baron, revenant. No mancubus, no arachnotron, nothing bigger. Nobody stands
+where only a climb leads (roofs, ledges): they came by a door and the drops. Cacodemons fly.
+
+**Nothing comes in a flash that he can see.** An ambusher's spot is inside a room or behind a front, and it walks
+out by a doorway.
+
+**The bus's doorways stay shut to monsters** (their squeezes, as every squeeze in the game): each time's fight
+stays at its time, and BEFORE is safe. This overturns the stage's first outline ("THEN peace until YELLOW is taken,
+then the company comes through the bus's doorway from NOW"): nothing is Doom's cause at the bus, and MAP29's turn
+already was that. `then.zs`'s company (stand-ins and old bones at a later time) does not apply to these monsters at
+all: a monster killed THEN leaves no bones NOW, since with PINK down it was never there. So the question the
+four-times lab left ("the bus's doorways left out of `LinkedAt`, or no monsters but AFTER's") needs no answer.
+
+### NOW, the night (skill 3: about 76; places in NOW's coordinates; the worker moves a spot to free floor where needed)
+
+| Company | Line | Where | Who |
+|---|---|---|---|
+| The greeting | YELLOW | X1 NOW (down the chain from X2): they see him through BLUE from the square and come out of the door he is to take | 3 imps |
+| BLUE taken (first time) | YELLOW | ambushers in X1 and in the night room's hall, unseen (BLUE's view shuts as it comes down); out by the hall's mouth into the forecourt and through the gateway at him | 4 shotgun guys, 3 imps, 2 demons, 1 chaingunner |
+| The exchange | YELLOW | R1, under X2's way out (y -1008..-944) and round the porch; not deaf: the square's shots bring them north | 2 zombiemen, 2 shotgun guys, 2 imps |
+| The archway | PINK | R2, under X3's way out (y -1648..-1584), by the archway and the arcade's mouth | 3 imps, 2 chaingunners, 1 revenant |
+| The arcade and the lane | PINK (arcade), YELLOW (L2, L3) | the second way, to the back exit beside frame b: lighter than the street | 2 spectres in the arcade; 2 imps in L1; 2 zombiemen and a shotgun guy at the back exit, their backs to L3 |
+| The site | PINK | R3's north part, by the hoarding and the safe deposit's front | 2 demons, 2 imps, 1 hell knight |
+| Over the street | PINK | over the south half, from the viaduct's end, north when they see him | 3 cacodemons |
+| The market | PINK | the hall (not on his way: across the street from the Palace's front, so those by the gateways see him there and come out): the largest arena, and the prize | 5 imps, 3 shotgun guys, 2 chaingunners, 3 demons, 2 hell knights; a baron under the clock before frame c; in X3 NOW 2 revenants and 2 imps, out by c |
+| The Palace | YELLOW | the foyer; the auditorium's dark rows; X2 NOW, out by b at the screen's end when he is in the aisle | foyer 2 shotgun guys, 2 imps; auditorium 5 spectres, 2 imps on the top tier; X2 2 hell knights, 2 revenants, 3 imps |
+
+The necessary way (the square, the street, the Palace, X2, X1) is about 6,000 of the 10,700 hit points; the market
+is a choice, the lane the cheaper way in.
+
+### THEN, by day (skill 3: 18)
+
+All PINK's (ten years). R1 is empty: the walk from the stop begins in peace.
+
+| Company | Where | Who |
+|---|---|---|
+| The first out | R2, under X3's way out | 2 imps |
+| The market | the hall among the stalls; X3 THEN, out by c | 4 imps, 2 demons, a hell knight by the clock; X3: 2 imps, 1 revenant |
+| YELLOW taken (first time) | ambushers inside the market's gateways; across the street into the Palace's foyer as he carries YELLOW out | 2 shotgun guys, 3 imps, 1 chaingunner |
+
+### BEFORE and AFTER
+
+BEFORE: nobody. AFTER: as built (the leak's fourteen tenants; only X1's three are ever met, at the start: a taken
+stretch is behind Doom's wall, a freed one is empty). The freed street AFTER stays empty: the last walk to the
+breach is quiet.
+
+### Supplies (the kinds and places; the numbers by `budget.py`, reckoned for each time alone)
+
+Plain pick-ups, the same on every skill. No `AjarKept` (he is NOW before he is THEN).
+- **NOW**: by the shelter a box of shells and two stimpacks. In the forecourt a chaingun and a box of bullets by
+  the fallen panel, green armour at the bench. At the exchange's porch the super shotgun, shells, a medikit. At the
+  archway shells, bullets, a medikit. At the hoarding shells, stimpacks. Under the Palace's canopy two medikits,
+  shells, bullets. The foyer: shells, a medikit. The auditorium: shells on the top tier; a medikit and bullets by
+  b. The lane: bullets and stimpacks at the back exit; shells in the arcade. **The market's prize**: the rocket
+  launcher and two boxes of rockets under the clock, blue armour on a stall, a backpack, shells, bullets, three
+  medikits. Nothing in the rooms.
+- **THEN**: the town's own, open by day as MAP29's: the market's first-aid post (two medikits behind its shutter,
+  up by day) and the foyer's fire point (the berserk pack, its glass broken by day); shut NOW. A box of shells in
+  the foyer, bullets on the scales' stall.
+- **BEFORE**: the market's first-aid post, two medikits. Nothing else: what he carries into the end is what NOW and
+  THEN left him.
+- Aim, skill 3: NOW's supplies with the shells he starts with 1.6 to 1.8 times NOW's hit points, and the necessary
+  way alone (without the market's prize and the lane's) 1.5 times its own monsters; THEN 1.5. Skills 1 and 2 by the
+  generator's thinning.
+- **The flood**: more in his hands at the gallery than the lab measured (the launcher, if he took the market).
+  Not balanced here; it is the item "The flood's balance", his to play.
+
+### Left out, owed
+
+Secrets (the outline's "one a time at least"): none here; they want places of their own (the cold store, the
+kiosk, a cause BEFORE that opens something NOW) and are a task after this one. The audience's old bones in the
+Palace NOW, MAP29's killed (an idea, not weighed). A fought walk by script on skill 3.
+
+## MAP30: company and fights, as built (task `map30-company`, 2026-12-13, Claude on Fable; the making by a worker on Opus)
+
+Built as designed in the section above ("Doom thins as he goes back, a company is its line's"); what follows is only
+what the building settled or changed. Not played by Vadim.
+
+**Where it is.** `tools/map_asyouwere.py`, section COMPANY AND FIGHTS after the end's things (`COMPANY_NOW`,
+`BLUE_TAKEN`, `COMPANY_THEN`, `YELLOW_TAKEN`, `SUPPLIES_NOW`, `SUPPLIES_THEN`, `company()`); `src/zscript/map30.zs`,
+`Map30Company` (mapinfo: MAP30's EventHandlers); `then.zs` and `leak.zs` leave its monsters alone
+(`Map30Company.NoCompany`, beside MAP27's and the hinge's); the tests in `map30test.zs`, modes 12..18. Thing ids 3310
+YELLOW's NOW (its line's frame b, 106), 3311 PINK's NOW (c, 107), 3312 PINK's THEN (c THEN, 127): each monster and
+each ambusher carries its company's, and the monster an ambusher becomes is given it as it comes.
+
+**Away.** A line stands while an old door hangs in its frame. When it does not: a living monster is made dormant and
+unseen and put into the leak's limbo, a corpse is hidden where it lies, what it dropped and nobody picked up is hidden
+and cannot be picked up, an ambusher that has not come is held. With the line back each returns to its own start spot
+as it stood there (its wounds kept), waiting while the spot is taken; corpses and drops show again; the ambushers'
+causes are given back. A monster killed THEN leaves no bones NOW.
+
+**The town's own supplies by time** (MAP30's copy only; MAP29's wad byte for byte as before): the market's first-aid
+post open THEN and BEFORE with its two medikits, shut NOW; the Palace's fire point broken open THEN with its berserk
+pack, whole at the other times.
+
+**Changed against the design.**
+- No wake-up scripts: the greeting and the nests in X2 and X3 come by the doors' sight (enemies.zs) alone.
+- BLUE's ambushers from the hall do not all come "through the gateway into the square". Doom's monsters walk straight
+  at him: with him at frame a most of the five stop at the square's railings west of the gateway (x 2070..2190, y
+  about 40, some 150 from him), shoot through them and at each other; one or two find the gateway. Measured on the
+  last round, eight runs of 1,500 tics with him standing still and unhurt: one in the square in three runs of eight,
+  three or four of the five dead by their own fire in most. The test's first form (him posed in the gateway's line,
+  one of them to stand in the square) failed one run of two on the last round. Tried and dropped: the shooters
+  nearest the hall's mouth and the demon last (no better: three of four failed). The test now asks that they come
+  at him: in the square, or within 384 of him in his sight; the same for YELLOW's into the foyer (one run of
+  fourteen ended with a chaingunner shooting in from the street).
+- X1's five of BLUE's ambushers cannot leave X1 (the way out is a drop of 48): they wait there for him.
+- Four supplies moved off the walls (the exchange's porch, the archway) for mapcheck.
+- The scripted walks (modes 1, 2, 3, 10 and the end's) take every company out at their first tic; mode 1 counts
+  them first.
+
+**Reckoned** (`budget.reckon`, with his start): NOW skill 3: 78 monsters, 10,830 hp, ammunition x1.69, heal 285,
+armour 300; NOW's necessary way alone 51 monsters, 6,640 hp, x1.60; THEN 18 monsters, 1,890 hp, x1.51 and the
+berserk; BEFORE nobody. Skill 1: NOW 41 monsters x2.49, THEN 8 x4.69. By company, placed + ambushers, skill 3:
+YELLOW's NOW 32 + 10, PINK's NOW 36, PINK's THEN 12 + 6.
+
+**The tests.** 12 every spot on free floor, in its place, of its line; the supplies by day. 13 the rule (YELLOW down
+THEN: its company NOW away, living, corpse, drop and held ambushers; back, one spot taken; PINK down BEFORE; the
+killed stay killed; no old bones). 14 the greeting comes out through BLUE. 15 BLUE's and YELLOW's ambushers come
+unseen and reach him (the placed companies taken out first: with them the street's fight decides it). 16 the nests
+come out by b and c. 17 the bus: a chasing imp stops at the squeeze (y 688 against the line at 712); between NOW and
+THEN through doorway 2 neither sees the other, his shot hits the monster, the monster's shots miss him (it aims at
+his real place). 18 views.
+
+**Weak, known.**
+- The High Street is one sightline from the square's gateway. The companies facing north along it (the archway, the
+  site, the cacodemons) wake when he stands in line with the gateway, the exchange's is awake by design: the street
+  becomes one fight and the companies thin each other. Left for his play (Owed: the fights' balance).
+- A cause "door first taken" fires each time a door of that colour is carried until the ambushers have come (ajar.zs,
+  as everywhere).
+- Standing at c he is in the way of X3's nest (the doors' sight wants the room beyond free).
+- A monster coming back waits as long as something stands on its spot.
+- Not checked: the kill count. BLUE, YELLOW and PINK all come down on the way to the end, and a company away is
+  not killed; whether the tally then counts its living as missed was not looked at.
+
+**The last round** (the package of `wt.sh pack` at f1b6814): MAP30 solvable in 6 door actions, squarecheck 0;
+thingcheck 0, itemcheck 0, mapcheck its 5 old notes (the watched cell's pit, the slot at x 2368..2400 at the four
+times); MAP30 modes 1 (33 checks), 2 (68 and 30), 3 (24), 10 (45), 12 (10), 13 (21), 14, 15 four times (9), 16, 17:
+none failed; against main's package 6 entries differ (mapinfo.txt, maps/MAP30.wad, leak.zs, map30.zs, map30test.zs,
+then.zs), MAP29's wad among the identical; ROUND, MAP29, MAP25, MAP27 and LEAK mode 1 the same counts as main's
+(on the worker's package: the same but for map30test.zs).
 
 ## The depot's side of the square: the fence alone (task `depot-fence`, 2026-12-13)
 

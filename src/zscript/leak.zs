@@ -311,6 +311,7 @@ class AjarLeakHandler : EventHandler
 		while (a = Actor(mi.Next()))
 		{
 			if (!a.bIsMonster || a.health <= 0 || tenants.Find(a) != tenants.Size()) continue;
+			if (Map30Company.NoCompany(a)) continue;        // (MAP30's companies are their lines', map30.zs)
 			strangers.Push(a); sAway.Push(false);
 			sX.Push(a.pos.x); sY.Push(a.pos.y); sZ.Push(a.pos.z); sAngle.Push(a.angle);
 		}
