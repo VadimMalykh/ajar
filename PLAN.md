@@ -447,7 +447,13 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   needed. So MAP22's lane goes behind a
   fence as MAP29's, and what uses it is to be designed anew first: the depot's gate onto it and the turn's ambush in
   it need another place. Not designed.
-- **NOW's square keeps its low walls under the night sky**, as MAP10's, MAP28's night and MAP29's NOW: not asked.
+- ~~**NOW's square keeps its low walls under the night sky**, as MAP10's, MAP28's night and MAP29's NOW: not asked.~~
+  Asked 2026-12-13 ("All should be identical (for it's corresponding time), because it's the same place") and built
+  the same day: NOW's square is THEN's forty years on, houses round it, in MAP22, MAP10, MAP29 and MAP30, and MAP28's
+  night square is MAP22's THEN ("The squares joined: the benches and the checker in step", at the end). **Not played
+  by him.** Left of it, in every map: the nook 32 wide between the east bench's end and the first-aid post's wall
+  (mapcheck's SLOT; it leads nowhere).
+
 ### MAP23 "Sleeping Dogs"
 
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
