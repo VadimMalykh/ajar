@@ -6,6 +6,8 @@ version "4.10"
 //     runs straight through a joint; a 'run' step keeps him going as he faces (through a hung door, which turns him)
 //   3 monsters: a demon and a cacodemon set on him across each joint; where each is after a while
 //   4 a save and a load standing in each joint (the cfg saves and loads); then on through it
+//   5 on MAP30 (lab.sh MAP=MAP30): the same spots on the street as MAP29's views 20..24 and 37 (mode 4 of map29test.zs),
+//     THEN (y + 8192), for the pictures side by side; one each 70 tics, the cfg shoots at 70 n
 class Lab29Test : EventHandler
 {
 	const BX = 1536;
@@ -18,7 +20,7 @@ class Lab29Test : EventHandler
 	AjarDoor door;
 
 	int Mode() { return CVar.GetCVar("ajar_autotest").GetInt() - 60; }      // 61..64: modes the game's own handler leaves alone
-	bool Testing() { return level.mapname ~== "LAB29" && Mode() >= 1 && Mode() <= 4; }
+	bool Testing() { return (level.mapname ~== "LAB29" && Mode() >= 1 && Mode() <= 4) || (level.mapname ~== "MAP30" && Mode() == 5); }
 	void Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -264,6 +266,15 @@ class Lab29Test : EventHandler
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			mo.player.cheats |= CF_GODMODE;
 			if (mode == 1) Views(); else if (mode == 2) Walks();
+			else if (mode == 5)
+			{
+				mo.player.cheats |= CF_NOTARGET;
+				static const double TX[] = { 2250, 2250, 2250, 2380, 2380, 2300, 2200, 2200 };
+				static const double TY[] = { -976, -1616, -320, -976, -1616, -200, -1700, -700 };
+				static const double TA[] = { 0, 0, 0, 0, 0, 0, 60, 270 };
+				static const double TP[] = { 0, 0, 0, 0, -10, 0, 0, 0 };
+				for (int k = 0; k < 8; k++) V(TX[k], TY[k] + 8192, TA[k], TP[k]);
+			}
 			Line l7 = h.FindLine(107), l6 = h.FindLine(206);
 			let f7 = h.FindFrame(107);
 			Console.Printf("AJARTEST info: 107 dest %d, 206 dest %d, frame 107 door %s old %d years %d shut %d", l7 && l7.getPortalDestination() ? 1 : 0,
@@ -271,7 +282,7 @@ class Lab29Test : EventHandler
 				f7 && f7.door ? f7.door.oldYears : -1, f7 && f7.door ? f7.door.oldShut : -1);
 		}
 		if (finished) return;
-		if (mode == 1)
+		if (mode == 1 || mode == 5)
 		{
 			int n = (tic - 1) / 70;
 			if (n < vx.Size() && (tic - 1) % 70 == 0) Pose(mo, vx[n], vy[n], va[n], vp[n], vb[n]);

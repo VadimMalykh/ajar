@@ -25,9 +25,9 @@ IWAD="${IWAD:-$HOME/.config/gzdoom/doom2.wad}"
 docker run --rm --memory 3g --memory-swap 3g -v "$PWD":/work:ro -v "$S":/s -v /opt/gzdoom:/opt/gzdoom:ro \
   -v "$IWAD":/iwad/doom2.wad:ro -v "$OUT":/out -v "$PK3":/pk/a.pk3:ro -v "$CLASSIC":/pk/c.pk3:ro \
   -e HOME=/tmp/home -e LD_LIBRARY_PATH=/opt/gzdoom -e LIBGL_ALWAYS_SOFTWARE=1 -e MODE="$MODE" -e EXTRA="${EXTRA:-}" \
-  -e TIMEOUT="${TIMEOUT:-170}" ajar-tools \
+  -e TIMEOUT="${TIMEOUT:-170}" -e MAP="${MAP:-LAB29}" ajar-tools \
   bash -c 'mkdir -p $HOME; cd /out; timeout ${TIMEOUT:-170} xvfb-run -a -s "-screen 0 1024x640x24" \
     /opt/gzdoom/gzdoom -iwad /iwad/doom2.wad -file /pk/a.pk3 /pk/c.pk3 /s/lab/lab29.pk3 -nosound -shotdir /out \
-    +vid_preferbackend 1 +vid_fullscreen 0 +set ajar_autotest $((60 + MODE)) $EXTRA +map LAB29 +exec /work/tools/m29v4/lab_$MODE.cfg \
+    +vid_preferbackend 1 +vid_fullscreen 0 +set ajar_autotest $((60 + MODE)) $EXTRA +map ${MAP:-LAB29} +exec /work/tools/m29v4/lab_$MODE.cfg \
     > /out/log.txt 2>&1; echo "exit=$?"; chmod -R a+rw /out'
 grep -E "AJARTEST [a-zA-Z0-9_ ]+|rror|arning|Unknown|nvalid" "$OUT/log.txt" || true
