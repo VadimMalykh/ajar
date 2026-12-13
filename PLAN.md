@@ -61860,7 +61860,8 @@ the check goes into the build (`tools/build.py`, `--strict`). `tools/square_shot
 every map: looked at by the session before a map's task is merged.
 
 **The tasks** (2026-12-13, a worker on Opus each): `square-now` (MAP22's NOW and MAP10; the benches in MAP22 THEN; the
-NOW table; the checker's reference), `square-28` (MAP28), `square-29` (MAP29 THEN and NOW), `square-30` (MAP30's
+NOW table; the checker's reference), `square-28` (MAP28), `square-29` (MAP29 THEN and NOW; **built 2026-12-13**,
+its section at the end: THEN 0 and NOW 2 against MAP22), `square-30` (MAP30's
 dressing at four times, its NOW sky).
 
 ## The square NOW: the same place forty years on (task `square-now`, 2026-12-13)
@@ -61916,3 +61917,124 @@ sills, damp at the foot; the windows dead (dark glass, a dull glint of the stree
 torn along their foot, the sashes' paint grey and flaking. Three bays of 64, laid by place: `AJ29QMN` both windows
 dead, `AJ29QMB` the lower boarded with weathered planks nailed across and a pane of the upper broken through, `AJ29QMC`
 the upper boarded. Looked at at 4x beside AJ29QM.
+
+## MAP29: the square THEN and NOW as MAP22's (task `square-29`, 2026-12-13)
+
+(A worker on Opus for Claude on Fable; run headless only: **not played by Vadim**.)
+
+**His words.** "Map29 - THEN it's still wrong"; "All should be identical (for it's corresponding time), because it's
+the same place"; "things like available/not available frames, etc, can differ if it's needed for the level puzzle. But
+area itself should be the same."; of the sky strips round the bus and over the low walls: "not sky over fence,
+definetely. It looks super ubly." The reference: "The square with the bus is one place" and "The square NOW", above.
+
+**THEN, built** (`tools/map_secondfix.py`: `square()`, `bus_block()`, `street()`, the sky section; MAP22's square THEN +
+(2176, 704)):
+- the pockets 240 wide past the bus's ends (`POCKETS`), the lane behind it walked end to end (`LANE`): its porch under
+  the depot's bay with the fascia on three sides, its two benches, its posters, its four lamps (the two at (-256, 424)
+  and (288, 424) MAP22's too since `square-now`). `LANE_FENCE`, `POCKET` and `POCKET_OUT` are gone. What led out of
+  the lane is shut: the depot's bus gate's leaf down in its channels (`DGATE`, AJ22GS), MAP22's wicket opening under
+  the porch (sill 48, top 144) with a door shut 16 in (AJHDOR, MAP30's by day). Doors 7 and 8 keep their blinds.
+- the bus a block (`ajarmap.bus(block=512)`, `bus_ends(block=True)`, `bus_body`: heads' tags 2940..2943, control
+  sectors west of everything): the end pictures whole (no more exact-line mend), the plates beside the doors the
+  block's lower textures (AJ28BP<n>), MAP28's AJ28BTP over the mouths, the blinds as before (five at y 708, map29.zs).
+  **Door 4's shutter is the head of the bus over door 4's place**: a 3D floor from the ground to 144; its control
+  sector carries `DOOR4_SHUT_TAG` (2989) and the slats (AJNSHT) are the upper of its south edge, the side the head
+  shows. map29.zs: `ShutterGap()` reads the control's floor, `DoorwayOpen()` is it over 90, `OpenDoorway()` raises it
+  to 96 in the turn's tic (MoveFloor to the plane's distance). map29test.zs's two shutter checks read `ShutterGap()`.
+  **The doorway's stubs are 80 deep at both ends** (`DOOR4_STUB`, was ajarmap.STUB's 48): in the block the stubs'
+  walls are two-sided with the body's 144 behind, and GZDoom checks a thing crossing a line portal at the far end,
+  translated, against the two-sided lines its box touches there (p_map.cpp `PIT_CheckPortal`; one-sided lines are not
+  looked at, which is why the outline bus's 48 never stopped anyone). With 48 every box of radius 29 or more stopped
+  at the line: of the turn's company only the imps, knights and chaingunners came through (MODE 13 and 18 failed 3
+  and 6 checks; measured with a probe, radius 28 through and 29 held). **The same is likely for the block buses'
+  frames in MAP10, MAP22 and MAP30** (ajarmap.bus_body round recess()'s 48-deep stubs: a demon or a cacodemon not
+  let through a door hung in the bus there). Not tried and not mended here (not this task's maps): `recess(...,
+  stub=80)` for the bus's frames would do it.
+- houses round it (`HOUSES`, MAP22's HOUSES22 + (2176, 704)): the south side west of the street, the museum's side
+  with the west pocket's south wall, the west end of the pocket and lane, the east side down to the lane's east end,
+  and the lane's north side the bus depot's own range (`depot()`: `ajarmap.depot_front`, the piers at every 128 of x,
+  BUS DEPOT over the bus gate x 2304..2432, the porch's bay standing forward: front P, sides Q).
+- the gateway as MAP22's: the forecourt to y 48 (`GATE_BACK`), between y 48 and 64 the west slab, the two stone
+  piers (`GATE_PIERS` x 2208..2224 and 2352..2400, 144 high, AJ22GP, faces blocking), the passage open to the sky, no
+  lintel; the fence's panels from the west front to the west pier; the bars at the passage's far end (y 48, `GATE_ID`
+  2994: they still fall at the turn, map29.zs GateFalls). The notice's second copy on the fence's street side is gone.
+  **The street clock's post moved to MAP22's street clock** (`CLOCK_POST` (2328, 8)..(2344, 24), from (2360, 40),
+  where the east pier stands now); its Map29Clock on the post's south face at (2336, 7), facing the gate's bench.
+- the dressing as MAP22's: the kiosk's paper AJJ1P07 (MAP28's AJ28DKP until now) and the handle's plate AJJ1KL0 on
+  the fence east of the canopy (a picture: nothing works here), the museum's wall panels MS0 and the windows MW0 where
+  MAP22 has them, its door shut in its frame (a sector 16 deep, closed: AJ28DMD), the shelter's brass door the same
+  (AJ28DBD), the first-aid post on the east fence (the shutter down, the handle; no voice), every bench a body (seat
+  16, ends 28, back 44), the square's two facing the bus with their backs along their south edge, the lane's two as
+  MAP30's; each bench's sides one picture from each part's end. The look's walls (fence, museum, kiosk, shelter,
+  depot's brick, first-aid post, the leaf) laid by world position as MAP22 lays them.
+
+**NOW, built** (`now_square()`, MAP22's square NOW + (2176, 8896)): the place's own code, `tools/square22.py`
+(square-now's), as MAP22's NOW and MAP10's: `ground` (the square, shelter, pockets, lane, the old bus livery B a block,
+its ends), `gateway` (the piers weathered AJ22GPN, the opening closed by a fence panel as high as the fence),
+`street` (the forecourt and the High Street seen over it, never entered: MAP29's fronts at that time, the gate's
+bench, the lamps, the street clock stopped), `fixtures_now` (the kiosk's handle dead, the first-aid post's niche open
+and empty, the depot's bus gate's leaf down), `lamps` (MAP22's nine, lit, no `LAMP_TID`), `bench_bodies`, `finish`
+(the bus's heads, tags 2950..2953; NOW's sky at 512; the houses with the museum's NOW storeys by the bay; the depot's
+range AJBD?; the lamps' pools; the sky rule asserted). Every sector of it under the sky takes `NOW_SKY_TAG` (2988)
+besides its own tags. The level's own over it, as before: the kiosk open (its door gone, the shutter half fallen, the
+megasphere, the third counted secret), its window's shutter down behind the bars, the museum's door shut (now in its
+frame, MAP22's), the shelter's brass door Doom's stone, the route board with line 4 lit, the old bus's doors (1, 2, 5,
+7, 8 Doom's stone, 6 the brass frame's stone, 3 GREEN's shut face, 4 the turn's doorway's frame end, its plate lost),
+the wicket Doom's stone, the stop's post (args 4), the sky transfer. `is_now()` reaches 3000 under NOW's y (the street
+NOW runs to y 6848). square22 mended for a copy off (0, 0): the museum's bays and the depot's name counted in the
+common frame (`front_over(cp=)`, `depot`); MAP10 and MAP22 build as before.
+
+**The sky rule** (`sky_rule()`, the comment over THE SKY OVER THE SQUARE): in THEN's square box (the square, pockets,
+lane and the street's mouth) no sky lower than 512 but door 4's stub; every closing strip a house's foot with its
+front (the depot's its own pictures, `depot_covers`); each house there; the bus a block; nothing blocking across the
+lane, the pockets whole; over the street's mouth no foot, the returns at x 2048 and over the east pier with their
+fronts, the fence and the bars. Elsewhere in THEN only closing strips under 512 (the building site's, the light
+well's). `outdoor()` leaves the bus's body, rooms and stub their own light and tags. NOW: square22's `sky_rule`.
+
+**The model.** Unchanged and nothing added: the lane and the pockets hold no frame, stand, key, pick-up or way out
+(the bus gate and the wicket shut, doors 7 and 8 blinds THEN and stone NOW), the gate's bars fall at the turn as before,
+and NOW's gateway and street cannot be entered (the fence, the piers' faces and the panel blocking). The build prints
+`MAP29: solvable in 11 door actions, 627298 states, 0 stuck`, as main's.
+
+**squarecheck** (`tools/squarecheck.py`, on the package): before, on main (task `square-same`'s reference) MAP29 THEN
+against MAP22 THEN 119 (south 4, east 12, west 5, north side and depot 22, gate and forecourt 27, pockets 26, lane 9,
+bus body 5, dressing 9); against square-now's reference MAP29 NOW against MAP22 NOW 25 (against MAP10 NOW, the old reference, 23). After: **MAP29 THEN 0**
+against MAP22 THEN (9 set aside: door places and the level's own), **MAP29 NOW 2** against MAP22 NOW (2 set aside),
+`--strict` passes. MAP29's OWED struck but NOW's bus body. New `OWN` boxes (the level's own, set aside, a moved thing
+too when both its places lie in one): the street clock's post THEN, the forecourt's first-aid post THEN (its niche
+holds the level's medikits), the museum's and the shelter's doors THEN (no key here: MAP28's faces without MAP22's
+lock plates), the open kiosk NOW.
+
+**Tests** (the last commit's full build in the task's scratch; main's package of the branch's base run beside it):
+every MAP29 mode main's package has (1 to 5, 10 to 31, 40 to 48; 18 also on skill 3) and MAP30 MODES 1 and 5, run
+headless on both packages: **the same counts on both, none failed** (checks passed, mine / main): 1 57/57, 2 56/56, 3
+32/32, 4 1/1, 5 2/2, 10 0/0, 11 29/29, 12 0/0, 13 55/55, 14 20/20, 15 21/21, 16 1/1, 17 18/18, 18 16/16 (skill 3 16/16),
+19 17/17, 20 to 21 1 each, 22 15/15, 23 25/25, 24 13/13, 25 11/11, 26, 27 1 each, 28 14/14, 29 to 31 1 each, 40 34/34, 41
+12/12, 42 7/7, 43 7/7, 44 16/16, 45 9/9, 46 7/7, 47 7/7, 48 16/16; MAP30 1 30/30, 5 65/65 (MAP30.wad unchanged).
+The company's walks three times and more: MODE 13 55 of 55 three times; MODE 18 16 of 16 three times on skill 2; on
+skill 3 16 of 16 five times in six, once `everyOneAfterHimByAbout90s` failed (a cacodemon of the third wave 59.7 s to
+the doorway, with him at 104.7 s; main's package 16 of 16 three times of three, its slowest 76.9 s, mine's other five
+61.5 to 89.4 s): the walk's chance, the doorway as wide as before, noted. Before the stubs were deepened MODE 13 failed
+3 (waves 2 and 3 through the doorway, one left NOW) and MODE 18 6. mapcheck, thingcheck, itemcheck and budget on
+map_secondfix against the branch's base: the same but two SLOTs (a body 32 wide between the square's east bench's end
+at x 192 and the first-aid post at 224, THEN and NOW), which MAP22 has at both times too (mapcheck map_dayreturn); budget
+the same (94 monsters, ammunition x1.68 on skill 3). tools/pkgdiff.py against main's package: MAP29.wad, map29.zs,
+map29test.zs, AJEND18 and square-now's (MAP10.wad, MAP22.wad, AJ29QMB/C/N); nothing else.
+
+**Pictures.** `tools/square_shots.sh` (eight views, every map): MAP29's THEN row is MAP22's at night, its NOW row
+MAP22's NOW (but the level's own: the turn's company standing NOW, the kiosk open). His standpoint, behind the bus's east end west along its back (2640, 896): MAP22 THEN and MAP29 THEN, NOW
+the same; by day MAP29 MODE 30's new view 34. AJEND18 (the street at night, north to the square) taken again: the
+piers and the clock's post moved.
+
+**What still differs from MAP22, and why** (all the level's):
+- THEN: the street clock is MAP29's Map29Clock on a steel post facing the gate's bench (MAP22: AjarTownStand facing
+  the square); the forecourt's first-aid post with the level's medikits; the museum's and shelter's doors without lock
+  plates; the night's light and pools; the bars stand until the turn; door places (door 4's doorway, the blinds, the
+  plates beside the doors, MAP28's route plates).
+- NOW: the kiosk open (the secret); the route board's line 4 lit; the old bus's doors as before; the wicket stone. The
+  bus body's two panels beside MAP22 NOW's frames in doors 2 and 7 are laid 64 rows off their neighbours in MAP22 (and
+  MAP10): that is the reference's, left in OWED for it.
+
+**What is weak.** Not played by him; the night THEN is MAP22's place at night, never seen by him. The street clock's
+post keeps a 16-square steel body where MAP22 has a thing. NOW's street is seen only, over a fence: the forecourt's
+lamps light nothing on its ground (no pools there). The bus body NOW's two panels (above).
