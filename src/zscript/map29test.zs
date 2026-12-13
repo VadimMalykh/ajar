@@ -1200,8 +1200,8 @@ class Map29Test : EventHandler
 		if (S())
 		{
 			mo.player.cheats |= CF_NOTARGET;
-			Check("doorwayShutAtNight", !m.DoorwayOpen() && Gap((2240, 716)) < 1 && LinkedTo(Map29.THEN_DOOR, Map29.NOW_DOOR) && LinkedTo(Map29.NOW_DOOR, Map29.THEN_DOOR),
-				LineWords(Map29.THEN_DOOR) .. "; " .. LineWords(Map29.NOW_DOOR) .. String.Format("; the shutter %.0f", Gap((2240, 716))));
+			Check("doorwayShutAtNight", !m.DoorwayOpen() && m.ShutterGap() < 1 && LinkedTo(Map29.THEN_DOOR, Map29.NOW_DOOR) && LinkedTo(Map29.NOW_DOOR, Map29.THEN_DOOR),
+				LineWords(Map29.THEN_DOOR) .. "; " .. LineWords(Map29.NOW_DOOR) .. String.Format("; the shutter %.0f", m.ShutterGap()));
 			Pose(mo, 2240, 640, 90);
 			Next();
 		}
@@ -1209,7 +1209,7 @@ class Map29Test : EventHandler
 		if (S())
 		{
 			m.MorningNow(PlayerPawn(mo));
-			Check("doorwayOpensInTheTurnsTic", m.DoorwayOpen() && m.turnAt == level.maptime && Gap((2240, 716)) >= 96, String.Format("the shutter %.0f", Gap((2240, 716))));
+			Check("doorwayOpensInTheTurnsTic", m.DoorwayOpen() && m.turnAt == level.maptime && m.ShutterGap() >= 96, String.Format("the shutter %.0f", m.ShutterGap()));
 			Next();
 		}
 		ThroughDoor4(mo, "Empty", false);
@@ -1851,7 +1851,7 @@ class Map29Test : EventHandler
 		}
 		if (tic == 565) Pose(mo, 2224, -300, 270);                       // 9 at 600: the street by day
 		if (tic == 605) PoseS(mo, 1060, 320, 0, -8);                     // 10 at 640: the lobby, the door open, 11.45
-		if (tic == 645) Pose(mo, 2368, -40, 90, -24);                    // 11 at 680: the street clock
+		if (tic == 645) Pose(mo, 2336, -40, 90, -24);                    // 11 at 680: the street clock (MAP22's place)
 		if (tic == 685) PoseS(mo, 1100, 320, 0, -38);                    // 12 at 720: the lobby's clock
 		if (tic == 725) Pose(mo, 2250, -2648, 0, -28);                   // 13 at 760: the safe deposit's clock
 		if (tic == 765) PoseS(mo, 1200, 448, 0, 6);                      // 14 at 800: the time lock's plate
