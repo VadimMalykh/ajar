@@ -679,9 +679,10 @@ def props_at(m, a, b):
     return {}
 
 
-def front_over(m, a, b, tex):
+def front_over(m, a, b, tex, cp=None):
     """The front `tex` from a house's foot (SKY_LOW) to the sky's edge (SKY_TOP) on the line a-b, top-pegged. MUSEUM_NOW:
-    the museum's storeys NOW, by the bay (MUSEUM_BAYS), the line cut at every 64 of its coordinate."""
+    the museum's storeys NOW, by the bay (MUSEUM_BAYS), the line cut at every 64 of its coordinate; the bay counted in
+    the common frame (cp: a copy's offset, task square-29: MAP29 NOW's at + (2176, 8896))."""
     for key in m.lineprops:
         if key != frozenset((a, b)) and len(key) == 2 and all(ajarmap._on(frozenset((a, b)), v, v) for v in key):
             raise ValueError(f"the square: a house's front {a}-{b}: the line {tuple(key)} lies inside it")
@@ -695,7 +696,8 @@ def front_over(m, a, b, tex):
     cuts = sorted({lo, hi} | set(range(lo - lo % 64 + 64, hi, 64)))
     for u, v in zip(cuts, cuts[1:]):
         m.cut(pt(u), pt(v))
-        bay = MUSEUM_BAYS[(u // 64) % len(MUSEUM_BAYS)]
+        off = (0 if cp is None else cp.dx if horiz else cp.dy)
+        bay = MUSEUM_BAYS[((u - off) // 64) % len(MUSEUM_BAYS)]
         m.lineprops[frozenset((pt(u), pt(v)))] = dict(base, upper=f"AJ29QM{bay}", dontpegtop=True)
 
 
@@ -769,7 +771,7 @@ def houses(m, cp, *, now):
     for i, (name, tex) in sorted(foot.items()):
         for side, j, (a, b) in beside(rects, i):
             if open_top(m, j):
-                front_over(m, a, b, tex)
+                front_over(m, a, b, tex, cp)
                 fronts.append((a, b, tex))
     return foot, fronts
 
@@ -803,7 +805,8 @@ def depot(m, cp, fronts, *, now):
                 merged.append([u, v])
         for u, v in merged:
             if axis == "y" and c == 448 - RING:                 # along the lane: the range
-                sign = DEPOT_SIGN if u <= DEPOT_SIGN[0] and DEPOT_SIGN[1] <= v else None
+                sign = (DEPOT_SIGN[0] + cp.dx, DEPOT_SIGN[1] + cp.dx) if u <= DEPOT_SIGN[0] and DEPOT_SIGN[1] <= v \
+                    else None           # (in the map's x, as depot_front's ends: task square-29, a copy off (0, 0))
                 ajarmap.depot_front(m, cp.P((u, c)), cp.P((v, c)), t=t, sign=sign,
                                     phase=DEPOT_PHASE + cp.dx)
                 laid.append(("range", u, v))

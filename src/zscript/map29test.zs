@@ -101,7 +101,7 @@
 //   doors, the shelter's sheet; 14 and 15 the three beats of VIOLET's company.
 // The houses over the square (2026-12-11, his note "still not fixed - sky overlaps the buildings"):
 //   30, 31 pictures from where he can stand in the square, the pockets, behind the bus, the forecourt and the street:
-//      30 by day (33 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
+//      30 by day (34 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
 //      AJARTEST map29Pictures30=1, map29Pictures31=1.
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
@@ -1200,8 +1200,8 @@ class Map29Test : EventHandler
 		if (S())
 		{
 			mo.player.cheats |= CF_NOTARGET;
-			Check("doorwayShutAtNight", !m.DoorwayOpen() && Gap((2240, 716)) < 1 && LinkedTo(Map29.THEN_DOOR, Map29.NOW_DOOR) && LinkedTo(Map29.NOW_DOOR, Map29.THEN_DOOR),
-				LineWords(Map29.THEN_DOOR) .. "; " .. LineWords(Map29.NOW_DOOR) .. String.Format("; the shutter %.0f", Gap((2240, 716))));
+			Check("doorwayShutAtNight", !m.DoorwayOpen() && m.ShutterGap() < 1 && LinkedTo(Map29.THEN_DOOR, Map29.NOW_DOOR) && LinkedTo(Map29.NOW_DOOR, Map29.THEN_DOOR),
+				LineWords(Map29.THEN_DOOR) .. "; " .. LineWords(Map29.NOW_DOOR) .. String.Format("; the shutter %.0f", m.ShutterGap()));
 			Pose(mo, 2240, 640, 90);
 			Next();
 		}
@@ -1209,7 +1209,7 @@ class Map29Test : EventHandler
 		if (S())
 		{
 			m.MorningNow(PlayerPawn(mo));
-			Check("doorwayOpensInTheTurnsTic", m.DoorwayOpen() && m.turnAt == level.maptime && Gap((2240, 716)) >= 96, String.Format("the shutter %.0f", Gap((2240, 716))));
+			Check("doorwayOpensInTheTurnsTic", m.DoorwayOpen() && m.turnAt == level.maptime && m.ShutterGap() >= 96, String.Format("the shutter %.0f", m.ShutterGap()));
 			Next();
 		}
 		ThroughDoor4(mo, "Empty", false);
@@ -1798,6 +1798,9 @@ class Map29Test : EventHandler
 		HV(2176, 600, 90, 0);               // 31 door 3 and its plate beside it, door 4 beyond
 		HV(2272, 600, 90, 0);               // 32 door 4 and its plate N4 beside it (no plate over the doors)
 		HV(2656, 600, 270, 0);              // 33 the shelter's timetable (MAP28's sheet)
+		// the square as MAP22's THEN (task square-29, 2026-12-13): his standpoint, behind the bus's east end, west along
+		// its back (the lane walked, the depot's range on the right, the houses over the west end)
+		HV(2640, 896, 180, -4);             // 34 his standpoint: behind the bus's east end, west along its back
 	}
 	Array<int> hk;
 	void PicturesHouses(Actor mo, bool day)
@@ -1851,7 +1854,7 @@ class Map29Test : EventHandler
 		}
 		if (tic == 565) Pose(mo, 2224, -300, 270);                       // 9 at 600: the street by day
 		if (tic == 605) PoseS(mo, 1060, 320, 0, -8);                     // 10 at 640: the lobby, the door open, 11.45
-		if (tic == 645) Pose(mo, 2368, -40, 90, -24);                    // 11 at 680: the street clock
+		if (tic == 645) Pose(mo, 2336, -40, 90, -24);                    // 11 at 680: the street clock (MAP22's place)
 		if (tic == 685) PoseS(mo, 1100, 320, 0, -38);                    // 12 at 720: the lobby's clock
 		if (tic == 725) Pose(mo, 2250, -2648, 0, -28);                   // 13 at 760: the safe deposit's clock
 		if (tic == 765) PoseS(mo, 1200, 448, 0, 6);                      // 14 at 800: the time lock's plate

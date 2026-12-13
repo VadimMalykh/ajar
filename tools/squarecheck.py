@@ -149,7 +149,29 @@ OWN = [
     ("MAP30", (40, -664, 184, -648), "MAP30's gateway open at every time (the street walked): no gate THEN, no panel NOW"))] + [
     ("MAP30", NOW, (-64, -712, 48, -672), "MAP30 NOW: the gateway's panel torn down, lying in the forecourt"),
     ("MAP30", NOW, (-456, -648, -376, -632), "MAP30's kiosk shut at every time, nothing in it: no bolted door (MAP10's "
-                                             "and MAP22's secret)")]
+                                             "and MAP22's secret)")] + [
+    # MAP29's (task square-29, 2026-12-13): what its wait and its secrets need where MAP22 has the plain place
+    ("MAP29", THEN, (148, -700, 172, -676), "MAP29's street clock (Map29Clock, the first of the wait's three clocks, "
+                                           "its hands from 23.50 to 11.45) on a steel post at MAP22's street clock's "
+                                           "place, its face south to the gate's bench where he waits"),
+    ("MAP29", THEN, (-132, -852, -124, -780), "MAP29's first-aid post on the forecourt's west front: its niche holds the "
+                                              "level's medikits (map_secondfix AID)"),
+    ("MAP29", THEN, (-516, -404, -508, -332), "MAP29's museum door shut, no key here: MAP28's face without MAP22's "
+                                              "lock plate (AJ28DMD)"),
+    ("MAP29", THEN, (284, -212, 356, -204), "MAP29's shelter's brass door shut, no key here: MAP28's face without "
+                                            "MAP22's lock plates (AJ28DBD)"),
+    ("MAP29", NOW, (-452, -660, -380, -636), "MAP29 NOW's kiosk open: its door gone, its shutter rusted and half "
+                                             "fallen, the third counted secret inside (map_secondfix KIOSK_GAP)"),
+    # MAP28's (task square-28; set aside since the squares' join, 2026-12-13): the last bus's night, its doors locked
+    ("MAP28", THEN, (-388, -644, -316, -636), "MAP28's kiosk's paper: the 13th's (AJ28DKP), the level's date, for "
+                                              "MAP22's day's paper (AJJ1P07)"),
+    ("MAP28", THEN, (284, -212, 356, -204), "MAP28's shelter's brass door, LINE 6 over it, no lock plates (AJ28DBD): "
+                                            "the level's door, the way to the night room is its puzzle's"),
+    ("MAP28", THEN, (-516, -404, -508, -332), "MAP28's museum door, locked for the night, without MAP22's lock plate "
+                                              "(AJ28DMD)"),
+    ("MAP28", THEN, (392, -215, 408, -199), "MAP28's NightClock on the stop's post: the level's clock, the hours of "
+                                            "the last bus"),
+]
 
 # The known differences against the reference at the time (REFS), by (map, time, part): why each is still there. A task that brings a part into
 # line strikes its entry; --strict fails on a group not listed here. (2026-12-13, task square-same: all that was found
@@ -158,38 +180,12 @@ OWED = {
     # NOW: against MAP22 NOW, the reference's area forty years on since task square-now (the houses round it, the sky
     # at 512, the bus a block, the gateway closed by a panel, the street seen over it). MAP10 NOW brought to it in that
     # task (its four entries struck; MAP30 NOW's lane and north side came into line with it too); MAP29 NOW in
-    # square-29. MAP30 NOW and THEN brought to it in task square-30: all their entries struck, what is left is the
-    # level's own (OWN)
-    ("MAP29", NOW, "south side"): "MAP29 NOW: the kiosk's door open, its own panels (task square-29)",
-    ("MAP29", NOW, "east side"): "MAP29 NOW: the shelter's back wall, no first-aid post (task square-29)",
-    ("MAP29", NOW, "west side"): "MAP29 NOW: the museum's panels and its door as a wall (task square-29)",
-    ("MAP29", NOW, "north side and depot"): "MAP29 NOW: the depot's porch (task square-29)",
-    ("MAP29", NOW, "gate and forecourt"): "MAP29 NOW: no gateway (task square-29)",
-    ("MAP29", NOW, "pockets"): "MAP29 NOW: the sky at 144 over the pockets, no houses (task square-29)",
-    ("MAP29", NOW, "lane"): "MAP29 NOW: the lane under the sky at 144, no houses (task square-29)",
-    ("MAP29", NOW, "bus body"): "MAP29 NOW: the bus's back end restarted (task square-29)",
-    ("MAP29", NOW, "ground and pools"): "MAP29 NOW: its pools of lamplight (task square-29)",
-    ("MAP29", NOW, "dressing"): "MAP29 NOW: the benches' sides laid otherwise (task square-29)",
-    # THEN: against MAP22 THEN (the reference since task map22-square2); MAP30's struck in task square-30
-    ("MAP28", THEN, "south side"): "MAP28's last bus: MAP22's square at night as first built, low walls (task square-28)",
-    ("MAP28", THEN, "east side"): "MAP28's: low walls, its timetable board (task square-28)",
-    ("MAP28", THEN, "west side"): "MAP28's: low walls, the museum's door (task square-28)",
-    ("MAP28", THEN, "north side and depot"): "MAP28's: low walls, the yard behind (task square-28)",
-    ("MAP28", THEN, "gate and forecourt"): "MAP28's: no gateway (task square-28)",
-    ("MAP28", THEN, "pockets"): "MAP28's: low walls (task square-28)",
-    ("MAP28", THEN, "lane"): "MAP28's: the sky at 144 (task square-28)",
-    ("MAP28", THEN, "bus body"): "MAP28's free bus (task square-28)",
-    ("MAP28", THEN, "ground and pools"): "MAP28's: the sky at 144 (task square-28)",
-    ("MAP28", THEN, "dressing"): "MAP28's dressing: the NightClock, its lane lamps (task square-28)",
-    ("MAP29", THEN, "south side"): "MAP29's square: houses over the fence, the sky rule of 2026-12-11 (task square-29)",
-    ("MAP29", THEN, "east side"): "MAP29's: houses, the shelter an arcade (task square-29)",
-    ("MAP29", THEN, "west side"): "MAP29's: houses (task square-29)",
-    ("MAP29", THEN, "north side and depot"): "MAP29's: the lane fenced off under a low sky (task square-29)",
-    ("MAP29", THEN, "gate and forecourt"): "MAP29's gate (task square-29)",
-    ("MAP29", THEN, "pockets"): "MAP29's narrower pockets (task square-29)",
-    ("MAP29", THEN, "lane"): "MAP29's lane fenced off (task square-29)",
-    ("MAP29", THEN, "bus body"): "MAP29's free bus (task square-29)",
-    ("MAP29", THEN, "dressing"): "MAP29's dressing (task square-29)",
+    # square-29 (all struck but the bus body, which is the reference's: 2026-12-13). MAP30 NOW and THEN brought to it
+    # in task square-30, MAP28 THEN in square-28 (struck in the squares' join): all their entries struck, what is left
+    # is the level's own (OWN)
+    ("MAP29", NOW, "bus body"): "MAP22 NOW's panels beside its frames in doors 2 and 7 laid 64 rows off their "
+                                "neighbours (dontpegbottom, map_dayreturn's frames; MAP10 NOW the same): the "
+                                "reference's to mend; MAP29's old bus laid as the reference THEN (task square-29)",
 }
 
 # --- what is not dressing (RULES "play", "door places") ------------------------------------------------------------
@@ -820,7 +816,8 @@ def compare(ref, oth, pics, names, data):
         if th[4] != r[4]:
             what.append(f"args {list(th[4])}; {R}: {list(r[4])}")
         out.append(Entry("dressing", (th[1], th[2], th[1], th[2]), f"{th[0]} " + ", ".join(what), "thing",
-                         in_own((th[1], th[2], th[1], th[2])), pics_differ=True))
+                         in_own((th[1], th[2], th[1], th[2])) and in_own((r[1], r[2], r[1], r[2])),
+                         pics_differ=True))      # (a moved thing: both its places within one)
     for th in do:
         out.append(Entry("dressing", (th[1], th[2], th[1], th[2]),
                          f"{th[0]} at ({th[1]:g}, {th[2]:g}) facing {th[3]}; {R}: none there", "thing",

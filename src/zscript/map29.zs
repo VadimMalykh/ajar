@@ -679,15 +679,19 @@ class Map29 : EventHandler
 				l.sidedef[s].SetTexture(Side.top, TexMan.CheckForTexture(BLIND_UP, TexMan.Type_Any));
 	}
 
-	// door 4's shutter: raised at the turn, the doorway open (or shut again: the tests)
-	bool DoorwayOpen()
+	// door 4's shutter: raised at the turn, the doorway open (or shut again: the tests). Since the bus is a block (task
+	// square-29, 2026-12-13: tools/map_secondfix.py bus_block) the shutter is the head of the bus over door 4's place, a
+	// 3D floor from the ground to the bus's top; its control sector (off the map) carries DOOR4_SHUT_TAG, and its floor
+	// is the head's bottom: 0 shut, 96 open. ShutterGap: the room under the head.
+	double ShutterGap()
 	{
 		let it = level.CreateSectorTagIterator(DOOR4_SHUT_TAG);
 		int i = it.Next();
-		if (i < 0) return false;
+		if (i < 0) return 0;
 		Sector s = level.sectors[i];
-		return s.ceilingplane.ZAtPoint(s.centerspot) - s.floorplane.ZAtPoint(s.centerspot) > 90;
+		return s.floorplane.ZAtPoint(s.centerspot);
 	}
+	bool DoorwayOpen() { return ShutterGap() > 90; }
 	void OpenDoorway()
 	{
 		let it = level.CreateSectorTagIterator(DOOR4_SHUT_TAG);
@@ -695,8 +699,7 @@ class Map29 : EventHandler
 		while ((i = it.Next()) >= 0)
 		{
 			Sector s = level.sectors[i];
-			double f = s.floorplane.ZAtPoint(s.centerspot);
-			s.MoveCeiling(4096, f + 96, -1, 1, false);
+			s.MoveFloor(4096, s.floorplane.PointToDist(s.centerspot, 96), -1, 1, false, true);   // (dest: the plane's distance)
 		}
 	}
 
