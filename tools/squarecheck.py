@@ -131,7 +131,8 @@ RULES = [
                "posts (Map29Stop, Map29Clock) are matched as AjarTownStand."),
     ("3D floors", "The door rooms' heads (3D floors, control sectors off the map) are the door places'."),
     ("the level's own", "A way or a fixture of the level's puzzle in the place that no other map has (OWN below, each with "
-                        "its box and why): what lies wholly within its box is set aside with the door places."),
+                        "its box and why): what lies wholly within its box (a wall, the ground, a pool of lamplight, a "
+                        "thing) is set aside with the door places."),
 ]
 # RULES "the level's own": (map, time, box in the common frame, why)
 OWN = [
@@ -139,7 +140,16 @@ OWN = [
                                            "(its puzzle's walk night -> main; MAP22 has it shut by Doom's stone)"),
     ("MAP22", NOW, (424, 440, 504, 456), "MAP22 NOW's depot gate's sill 56, 8 over THEN's: a big one's bones killed THEN "
                                          "in the lane are a step NOW (map_dayreturn, the depot)"),
-]
+] + [(mp, when, box, why) for when in (NOW, THEN) for mp, box, why in (     # MAP30's (task square-30), at both times
+    ("MAP30", (280, -216, 520, -200), "MAP30's shelter's back wall: the brass door with LINE 6 over it, where AFTER "
+                                      "starts, and the town plan, by day new, NOW forty years old (AJ30M), for the "
+                                      "reference's timetable and steel"),
+    ("MAP30", (504, -192, 520, -40), "MAP30's route board: its three lines' lamps and their names (AJ30N), the doors "
+                                     "of the bus, for the reference's eight"),
+    ("MAP30", (40, -664, 184, -648), "MAP30's gateway open at every time (the street walked): no gate THEN, no panel NOW"))] + [
+    ("MAP30", NOW, (-64, -712, 48, -672), "MAP30 NOW: the gateway's panel torn down, lying in the forecourt"),
+    ("MAP30", NOW, (-456, -648, -376, -632), "MAP30's kiosk shut at every time, nothing in it: no bolted door (MAP10's "
+                                             "and MAP22's secret)")]
 
 # The known differences against the reference at the time (REFS), by (map, time, part): why each is still there. A task that brings a part into
 # line strikes its entry; --strict fails on a group not listed here. (2026-12-13, task square-same: all that was found
@@ -148,7 +158,8 @@ OWED = {
     # NOW: against MAP22 NOW, the reference's area forty years on since task square-now (the houses round it, the sky
     # at 512, the bus a block, the gateway closed by a panel, the street seen over it). MAP10 NOW brought to it in that
     # task (its four entries struck; MAP30 NOW's lane and north side came into line with it too); MAP29 NOW in
-    # square-29, MAP30 NOW in square-30
+    # square-29. MAP30 NOW and THEN brought to it in task square-30: all their entries struck, what is left is the
+    # level's own (OWN)
     ("MAP29", NOW, "south side"): "MAP29 NOW: the kiosk's door open, its own panels (task square-29)",
     ("MAP29", NOW, "east side"): "MAP29 NOW: the shelter's back wall, no first-aid post (task square-29)",
     ("MAP29", NOW, "west side"): "MAP29 NOW: the museum's panels and its door as a wall (task square-29)",
@@ -159,26 +170,7 @@ OWED = {
     ("MAP29", NOW, "bus body"): "MAP29 NOW: the bus's back end restarted (task square-29)",
     ("MAP29", NOW, "ground and pools"): "MAP29 NOW: its pools of lamplight (task square-29)",
     ("MAP29", NOW, "dressing"): "MAP29 NOW: the benches' sides laid otherwise (task square-29)",
-    ("MAP30", NOW, "south side"): "MAP30 NOW: houses over a plain fence, no kiosk (task square-30)",
-    ("MAP30", NOW, "east side"): "MAP30 NOW: the shelter under the house whole, its own boards, no first-aid post "
-                                 "(task square-30)",
-    ("MAP30", NOW, "west side"): "MAP30 NOW: the fence along the museum's side, no porch, no door (task square-30)",
-    ("MAP30", NOW, "gate and forecourt"): "MAP30 NOW: the gateway open, the panel torn down, the forecourt walked "
-                                          "(task square-30)",
-    ("MAP30", NOW, "pockets"): "MAP30 NOW: the sky at 512 between the houses' feet (task square-30)",
-    ("MAP30", NOW, "bus body"): "MAP30 NOW: the bus a block (task square-30)",
-    ("MAP30", NOW, "ground and pools"): "MAP30 NOW: the sky at 512, its pools (task square-30)",
-    ("MAP30", NOW, "dressing"): "MAP30 NOW: no square benches, lamps, posts (task square-30)",
-    # THEN: against MAP22 THEN (the reference since task map22-square2)
-    ("MAP30", THEN, "south side"): "MAP30 THEN: no kiosk, its frame's recess (task square-30)",
-    ("MAP30", THEN, "east side"): "MAP30 THEN: the shelter's roof whole, its boards, no first-aid post (task square-30)",
-    ("MAP30", THEN, "west side"): "MAP30 THEN: the fence along the museum's side (task square-30)",
-    ("MAP30", THEN, "north side and depot"): "MAP30 THEN: the depot's wicket passage (task square-30)",
-    ("MAP30", THEN, "gate and forecourt"): "MAP30 THEN: the gate away, the forecourt walked (task square-30)",
-    ("MAP30", THEN, "pockets"): "MAP30 THEN: the pockets' notices and panels (task square-30)",
-    ("MAP30", THEN, "lane"): "MAP30 THEN: the lane's benches with backs (task square-30)",
-    ("MAP30", THEN, "bus body"): "MAP30 THEN: the bus's face panels (task square-30)",
-    ("MAP30", THEN, "dressing"): "MAP30 THEN: no tubs, bins, square benches, lamps (task square-30)",
+    # THEN: against MAP22 THEN (the reference since task map22-square2); MAP30's struck in task square-30
     ("MAP28", THEN, "south side"): "MAP28's last bus: MAP22's square at night as first built, low walls (task square-28)",
     ("MAP28", THEN, "east side"): "MAP28's: low walls, its timetable board (task square-28)",
     ("MAP28", THEN, "west side"): "MAP28's: low walls, the museum's door (task square-28)",
@@ -681,10 +673,12 @@ def compare(ref, oth, pics, names, data):
     out = []
     R = ref.name
 
+    def in_own(box):                                    # the whole entry within a box of the level's own
+        return any(b[0] <= box[0] and box[2] <= b[2] and b[1] <= box[1] and box[3] <= b[3] for b in own)
+
     def near_door(box):                                 # the whole entry within DOOR_NEAR of a door's or frame's thing,
         return any(dx - DOOR_NEAR <= box[0] and box[2] <= dx + DOOR_NEAR and dy - DOOR_NEAR <= box[1]   # or within
-                   and box[3] <= dy + DOOR_NEAR for dx, dy in doors) or \
-            any(b[0] <= box[0] and box[2] <= b[2] and b[1] <= box[1] and box[3] <= b[3] for b in own)  # the level's own
+                   and box[3] <= dy + DOOR_NEAR for dx, dy in doors) or in_own(box)                    # the level's own
 
     # the bus body (RULES "bus faces"): what fills the footprint, door rooms aside
     def body(g):
@@ -746,7 +740,7 @@ def compare(ref, oth, pics, names, data):
             text = (f"x {box[0]:g}..{box[2]:g}, y {box[1]:g}..{box[3]:g}: "
                     + (f"a pool of lamplight here ({len(comp) * 64} square); {R}: none" if mine else
                        f"no pool of lamplight; {R}: a pool here ({len(comp) * 64} square)"))
-            out.append(Entry("ground and pools", box, text, "pool", pics_differ=True))
+            out.append(Entry("ground and pools", box, text, "pool", in_own(box), pics_differ=True))
 
     # the walls: runs of pieces along one line, one face, in one part, with the same two views
     keys = set(fr) | set(fo)
@@ -826,13 +820,15 @@ def compare(ref, oth, pics, names, data):
         if th[4] != r[4]:
             what.append(f"args {list(th[4])}; {R}: {list(r[4])}")
         out.append(Entry("dressing", (th[1], th[2], th[1], th[2]), f"{th[0]} " + ", ".join(what), "thing",
-                         pics_differ=True))
+                         in_own((th[1], th[2], th[1], th[2])), pics_differ=True))
     for th in do:
         out.append(Entry("dressing", (th[1], th[2], th[1], th[2]),
-                         f"{th[0]} at ({th[1]:g}, {th[2]:g}) facing {th[3]}; {R}: none there", "thing", pics_differ=True))
+                         f"{th[0]} at ({th[1]:g}, {th[2]:g}) facing {th[3]}; {R}: none there", "thing",
+                         in_own((th[1], th[2], th[1], th[2])), pics_differ=True))
     for r in dr:
         out.append(Entry("dressing", (r[1], r[2], r[1], r[2]),
-                         f"no {r[0]}; {R}: one at ({r[1]:g}, {r[2]:g}) facing {r[3]}", "thing", pics_differ=True))
+                         f"no {r[0]}; {R}: one at ({r[1]:g}, {r[2]:g}) facing {r[3]}", "thing",
+                         in_own((r[1], r[2], r[1], r[2])), pics_differ=True))
     merged = merge(out)
     for e in merged:                                     # an object moved whole: say so first
         if e.kind == "object":
