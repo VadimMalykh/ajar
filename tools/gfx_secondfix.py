@@ -873,6 +873,112 @@ def museum_upper():
     return im
 
 
+MUSEUM_WINDOWS = ((58, 158), (214, 324))        # museum_upper's two windows: their glass's top and bottom rows
+
+
+def museum_upper_now(boarded=(), broken=(), seed=2990):
+    """The museum's upper storeys forty years on (task square-now, 2026-12-13: MAP22's and MAP10's square NOW, the
+    table THEN -> NOW in tools/square22.py), derived from museum_upper() as the town's other NOW fronts are from
+    theirs (gfx_square's aged walls, gfx_depot's NOW bays): the same storeys, then grime (soot under the cornice, rain
+    streaks from the coping and the sills, damp at the foot, the brick darker in soft patches), the windows dead (no
+    sky in the glass: dark, a dull glint at most; the blinds gone grey and torn; the sashes' paint gone grey, flaking),
+    `boarded` ((window, ...): 0 the upper, 1 the lower) boarded over with weathered planks nailed across, `broken`
+    (window, ...) a pane broken through to the dark room. Laid by its place, as AJ29QM (m.align): 64 wide."""
+    import gfx_depot
+    import gfx_square
+    from gfx_bus import blend, mix
+    rnd = random.Random(seed)
+    im = museum_upper()
+    w, h = im.w, im.h
+    brick = gfx_square.TERRA
+    stone = shade(gfx_square.BUFF, 0.82)
+    for y in range(h):                                                 # the brick and stone darker, in soft patches
+        for x in range(w):
+            p = im.px[y * w + x]
+            f = 0.74 + 0.1 * gfx_depot.smooth(x, y, 24, 30, seed, w)
+            c = mix((p[0] * f, p[1] * f, p[2] * f), (58, 52, 46), 0.14)     # forty years of the town's smoke
+            im.px[y * w + x] = [int(c[0]), int(c[1]), int(c[2]), 255]
+    for y in range(25, 70):                                            # soot under the cornice
+        for x in range(w):
+            blend(im, x, y, (34, 30, 28), 0.35 * (1 - (y - 25) / 45))
+    grey, sash = (104, 100, 92), (132, 128, 118)
+    for n, (top, bottom) in enumerate(MUSEUM_WINDOWS):
+        hgt = bottom - top
+        for y in range(top, bottom):                                   # the glass: dark, the room behind it unlit
+            for x in range(18, 46):
+                f = (y - top) / hgt
+                c = mix((34, 38, 46), (14, 15, 19), min(1, f * 1.2))
+                if (x + y) % 23 == 0 and y < top + hgt // 3:
+                    c = shade(c, 1.5)                                  # a dull glint of the street lamps
+                im.set(x, y, shade(c, rnd.uniform(0.94, 1.06)))
+        drop = top + hgt * 2 // 5                                      # the blind: grey, torn along its foot
+        end = drop
+        for x in range(18, 46):
+            end = max(drop - 16, min(drop + 4, end + rnd.choice((-3, -1, 0, 0, 1, 2))))
+            for y in range(top, max(top, end)):
+                im.set(x, y, shade(grey, 0.85 if (y - top) % 4 == 3 else rnd.uniform(0.92, 1.0)))
+        for x, y1, y2 in ((31, top, bottom), (32, top, bottom)):      # the sashes, their paint grey and flaking
+            for y in range(y1, y2):
+                im.set(x, y, shade(sash, rnd.uniform(0.8, 1.05)))
+        for y in (top + hgt // 2 - 1, top + hgt // 2):
+            for x in range(18, 46):
+                im.set(x, y, shade(sash, rnd.uniform(0.8, 1.05)))
+        for x in range(18, 46):
+            im.set(x, top, shade(sash, 0.9))
+            im.set(x, bottom - 1, shade(sash, 0.85))
+        for y in range(top, bottom):
+            im.set(18, y, shade(sash, 0.9))
+            im.set(45, y, shade(sash, 0.8))
+        if n in broken:                                                # a pane broken through: a jagged hole
+            cx, cy = 39, top + hgt * 3 // 4
+            for y in range(cy - 12, cy + 12):
+                for x in range(34, 45):
+                    d = abs(x - cx) * 1.6 + abs(y - cy) + rnd.randrange(0, 5)
+                    if d < 12:
+                        im.set(x, y, (6, 6, 8))
+                    elif d < 14:
+                        im.set(x, y, (92, 100, 112))                       # the shards' edges catch the light
+        if n in boarded:                                               # boarded over: planks across, nailed
+            y = top - 2
+            k = 0
+            while y < bottom + 2:
+                ph = rnd.randrange(9, 13)
+                wood = shade(BOARD_WOOD, rnd.uniform(0.62, 0.78))
+                for yy in range(y, min(bottom + 2, y + ph - 1)):
+                    for x in range(16, 48):
+                        im.set(x, yy, shade(wood, (0.9 if yy == y else 1.0) * rnd.uniform(0.93, 1.05)))
+                for x in range(16, 48):
+                    im.set(x, min(bottom + 1, y + ph - 1), (22, 20, 18))   # the gap under the plank
+                for x in (18, 45):
+                    im.set(x, y + ph // 2 - 1, (58, 48, 40))               # its nails, rusted
+                y += ph
+                k += 1
+        for _ in range(3):                                             # dirt run down from the sill
+            x, n_ = rnd.randrange(14, 50), rnd.randrange(16, 44)
+            for k in range(n_):
+                blend(im, x, bottom + 10 + k, (40, 36, 30), 0.4 * (1 - k / n_))
+    for _ in range(7):                                                 # rain streaks from the coping
+        x, n_ = rnd.randrange(w), rnd.randrange(30, 120)
+        for k in range(n_):
+            blend(im, x, 6 + k, (38, 34, 30), 0.3 * (1 - k / n_))
+    for y in range(h - 40, h):                                         # damp at the foot, over the museum's cornice
+        f = ((y - (h - 40)) / 40) ** 2
+        for x in range(w):
+            blend(im, x, y, (40, 38, 32), 0.4 * f)
+    del brick, stone
+    return im
+
+
+MUSEUM_NOW = {"AJ29QMN": dict(seed=2990),                           # the windows dead
+              "AJ29QMB": dict(boarded=(1,), broken=(0,), seed=2991),   # the lower boarded, a pane of the upper broken
+              "AJ29QMC": dict(boarded=(0,), seed=2992)}                # the upper boarded
+
+
+def museum_now():
+    """{name: Img}: the museum's upper storeys NOW, three bays (tools/square22.py lays them by place)."""
+    return {name: museum_upper_now(**kw) for name, kw in MUSEUM_NOW.items()}
+
+
 # --- the way in told by things, and small mends (2026-12-11) ------------------------------------------------------
 BOARD_WOOD = (154, 128, 92)             # scaffold boards, weathered: grey-brown deal
 
@@ -1024,6 +1130,8 @@ def light_pool():
 def make_second(out):
     out["textures/AJ29QW.png"] = houses_upper().png()                 # the houses over the square (2026-12-11)
     out["textures/AJ29QM.png"] = museum_upper().png()
+    for name, im in museum_now().items():                             # NOW (task square-now, 2026-12-13)
+        out[f"textures/{name}.png"] = im.png()
     out["textures/AJ29PT.png"] = pier(128).png()
     out["textures/AJ29PL.png"] = pier_plate().png()
     out["textures/AJ29HA.png"] = hoarding(True, 2925).png()
