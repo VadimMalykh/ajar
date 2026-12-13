@@ -1378,8 +1378,8 @@ STIM, MEDIKIT, GREEN, BLUE_ARMOUR, BACKPACK = 2011, 2012, 2018, 2019, 8
 SUPPLIES_NOW = [
     (SHELL_BOX, 2440, 600, "shelter", True), (STIM, 2470, 600, "shelter", True), (STIM, 2470, 570, "shelter", True),
     (2002, 2104, -30, "forecourt", True), (AMMO_BOX, 2140, -30, "forecourt", True), (GREEN, 2288, -125, "forecourt", True),
-    (82, 2416, -830, "porch", True), (SHELLS, 2416, -870, "porch", True), (MEDIKIT, 2416, -800, "porch", True),
-    (SHELLS, 2424, -1250, "archway", True), (CLIP, 2424, -1220, "archway", True), (MEDIKIT, 2424, -1200, "archway", True),
+    (82, 2410, -840, "porch", True), (SHELLS, 2410, -872, "porch", True), (MEDIKIT, 2410, -808, "porch", True),
+    (SHELLS, 2424, -1250, "archway", True), (CLIP, 2424, -1226, "archway", True), (MEDIKIT, 2424, -1202, "archway", True),
     (SHELLS, 2070, -2050, "hoarding", True), (STIM, 2070, -2100, "hoarding", True), (STIM, 2070, -2140, "hoarding", True),
     (MEDIKIT, 2080, -3300, "canopy", True), (MEDIKIT, 2080, -3380, "canopy", True), (SHELLS, 2100, -3240, "canopy", True),
     (CLIP, 2100, -3440, "canopy", True),
