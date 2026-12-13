@@ -62873,3 +62873,72 @@ Plain pick-ups, the same on every skill. No `AjarKept` (he is NOW before he is T
 Secrets (the outline's "one a time at least"): none here; they want places of their own (the cold store, the
 kiosk, a cause BEFORE that opens something NOW) and are a task after this one. The audience's old bones in the
 Palace NOW, MAP29's killed (an idea, not weighed). A fought walk by script on skill 3.
+
+## MAP30: company and fights, as built (task `map30-company`, 2026-12-13, Claude on Fable; the making by a worker on Opus)
+
+Built as designed in the section above ("Doom thins as he goes back, a company is its line's"); what follows is only
+what the building settled or changed. Not played by Vadim.
+
+**Where it is.** `tools/map_asyouwere.py`, section COMPANY AND FIGHTS after the end's things (`COMPANY_NOW`,
+`BLUE_TAKEN`, `COMPANY_THEN`, `YELLOW_TAKEN`, `SUPPLIES_NOW`, `SUPPLIES_THEN`, `company()`); `src/zscript/map30.zs`,
+`Map30Company` (mapinfo: MAP30's EventHandlers); `then.zs` and `leak.zs` leave its monsters alone
+(`Map30Company.NoCompany`, beside MAP27's and the hinge's); the tests in `map30test.zs`, modes 12..18. Thing ids 3310
+YELLOW's NOW (its line's frame b, 106), 3311 PINK's NOW (c, 107), 3312 PINK's THEN (c THEN, 127): each monster and
+each ambusher carries its company's, and the monster an ambusher becomes is given it as it comes.
+
+**Away.** A line stands while an old door hangs in its frame. When it does not: a living monster is made dormant and
+unseen and put into the leak's limbo, a corpse is hidden where it lies, what it dropped and nobody picked up is hidden
+and cannot be picked up, an ambusher that has not come is held. With the line back each returns to its own start spot
+as it stood there (its wounds kept), waiting while the spot is taken; corpses and drops show again; the ambushers'
+causes are given back. A monster killed THEN leaves no bones NOW.
+
+**The town's own supplies by time** (MAP30's copy only; MAP29's wad byte for byte as before): the market's first-aid
+post open THEN and BEFORE with its two medikits, shut NOW; the Palace's fire point broken open THEN with its berserk
+pack, whole at the other times.
+
+**Changed against the design.**
+- No wake-up scripts: the greeting and the nests in X2 and X3 come by the doors' sight (enemies.zs) alone.
+- BLUE's ambushers from the hall do not all come "through the gateway into the square". Doom's monsters walk straight
+  at him: with him at frame a most of the five stop at the square's railings west of the gateway (x 2070..2190, y
+  about 40, some 150 from him), shoot through them and at each other; one or two find the gateway. Measured on the
+  last round, eight runs of 1,500 tics with him standing still and unhurt: one in the square in three runs of eight,
+  three or four of the five dead by their own fire in most. The test's first form (him posed in the gateway's line,
+  one of them to stand in the square) failed one run of two on the last round. Tried and dropped: the shooters
+  nearest the hall's mouth and the demon last (no better: three of four failed). The test now asks that they come
+  at him: in the square, or within 384 of him in his sight; the same for YELLOW's into the foyer (one run of
+  fourteen ended with a chaingunner shooting in from the street).
+- X1's five of BLUE's ambushers cannot leave X1 (the way out is a drop of 48): they wait there for him.
+- Four supplies moved off the walls (the exchange's porch, the archway) for mapcheck.
+- The scripted walks (modes 1, 2, 3, 10 and the end's) take every company out at their first tic; mode 1 counts
+  them first.
+
+**Reckoned** (`budget.reckon`, with his start): NOW skill 3: 78 monsters, 10,830 hp, ammunition x1.69, heal 285,
+armour 300; NOW's necessary way alone 51 monsters, 6,640 hp, x1.60; THEN 18 monsters, 1,890 hp, x1.51 and the
+berserk; BEFORE nobody. Skill 1: NOW 41 monsters x2.49, THEN 8 x4.69. By company, placed + ambushers, skill 3:
+YELLOW's NOW 32 + 10, PINK's NOW 36, PINK's THEN 12 + 6.
+
+**The tests.** 12 every spot on free floor, in its place, of its line; the supplies by day. 13 the rule (YELLOW down
+THEN: its company NOW away, living, corpse, drop and held ambushers; back, one spot taken; PINK down BEFORE; the
+killed stay killed; no old bones). 14 the greeting comes out through BLUE. 15 BLUE's and YELLOW's ambushers come
+unseen and reach him (the placed companies taken out first: with them the street's fight decides it). 16 the nests
+come out by b and c. 17 the bus: a chasing imp stops at the squeeze (y 688 against the line at 712); between NOW and
+THEN through doorway 2 neither sees the other, his shot hits the monster, the monster's shots miss him (it aims at
+his real place). 18 views.
+
+**Weak, known.**
+- The High Street is one sightline from the square's gateway. The companies facing north along it (the archway, the
+  site, the cacodemons) wake when he stands in line with the gateway, the exchange's is awake by design: the street
+  becomes one fight and the companies thin each other. Left for his play (Owed: the fights' balance).
+- A cause "door first taken" fires each time a door of that colour is carried until the ambushers have come (ajar.zs,
+  as everywhere).
+- Standing at c he is in the way of X3's nest (the doors' sight wants the room beyond free).
+- A monster coming back waits as long as something stands on its spot.
+- Not checked: the kill count. BLUE, YELLOW and PINK all come down on the way to the end, and a company away is
+  not killed; whether the tally then counts its living as missed was not looked at.
+
+**The last round** (the package of `wt.sh pack` at f1b6814): MAP30 solvable in 6 door actions, squarecheck 0;
+thingcheck 0, itemcheck 0, mapcheck its 5 old notes (the watched cell's pit, the slot at x 2368..2400 at the four
+times); MAP30 modes 1 (33 checks), 2 (68 and 30), 3 (24), 10 (45), 12 (10), 13 (21), 14, 15 four times (9), 16, 17:
+none failed; against main's package 6 entries differ (mapinfo.txt, maps/MAP30.wad, leak.zs, map30.zs, map30test.zs,
+then.zs), MAP29's wad among the identical; ROUND, MAP29, MAP25, MAP27 and LEAK mode 1 the same counts as main's
+(on the worker's package: the same but for map30test.zs).
