@@ -82,16 +82,27 @@ KIND_SQUARE = dict(AJQK="wall", AJQKF="trim", AJQM="stone", AJQMA="stone", AJQMP
 for _n, _k in KIND_SQUARE.items():
     assert _n not in KIND, _n
     KIND[_n] = _k
+# the place's benches (task square-now's join, 2026-12-13: square22.lay_bench, gfx_secondfix.bench_faces' NOW names):
+# every face one picture at its own size, the planks and the iron flats. Drawn after all the names above (make1)
+KIND_BENCH = dict(AJ22BRN="trim", AJ22BFN="trim", AJ22BSN="trim", AJ22CRN="trim", AJ22CFN="trim", AJ22CSN="trim",
+                  AJ22BEN="trim", AJ22BLN="trim", AJ22BIN="trim", AJ22BTN="flat", AJ22BKN="flat")
+for _n, _k in KIND_BENCH.items():
+    assert _n not in KIND, _n
+    KIND[_n] = _k
 TILED = {"AJBDA": 128, "AJBDB": 128, "AJBDC": 128}      # pictures wider than 64 drawn at their kind's width all the same
 # pictures not 64 wide (kept at their own width; tools/gfx_after30.py checks this list against the pictures)
 NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 192, "AJ29NB": 80, "AJ29IC": 16,
          "AJ29FB": 48, "AJ29FG": 48, "AJ29FS": 28, "AJYBO3": 128, "AJYR03": 256, "AJYHC3": 128, "AJYHF3": 128,
-         "AJBDS": 384, "AJBDP": 112}
+         "AJBDS": 384, "AJBDP": 112,
+         "AJ22BRN": 128, "AJ22BFN": 128, "AJ22BSN": 128, "AJ22CRN": 112, "AJ22CFN": 112, "AJ22CSN": 112,
+         "AJ22BEN": 32, "AJ22BLN": 32, "AJ22BIN": 24}
 FLATS = {n for n, k in KIND.items() if k in ("flat", "street")}
 WIDTH1 = {"front": 512, "stone": 512, "render": 512, "back": 512, "wall": 256, "fence": 256, "flat": 256, "street": 256}
 CODES = {"AJ9YB1": "9YB", "AJ9YP1": "9YP", "AJ4Y1W": "4YW", "AJ28DKB": "DKB", "AJ28DBN": "DBN", "AJ28DBL": "DBL",
          "AJ22GPN": "GPN", "AJ22GSN": "GSN", "AJ22FS": "2FS", "AJHDOR": "HDR",
-         "AJ22FQN": "FQN", "AJ22HQN": "HQN", "AJ22FSN": "FSN"}
+         "AJ22FQN": "FQN", "AJ22HQN": "HQN", "AJ22FSN": "FSN",
+         "AJ22BRN": "1BR", "AJ22BFN": "1BF", "AJ22BSN": "1BS", "AJ22CRN": "1CR", "AJ22CFN": "1CF", "AJ22CSN": "1CS",
+         "AJ22BEN": "1BE", "AJ22BLN": "1BL", "AJ22BIN": "1BI", "AJ22BTN": "1BT", "AJ22BKN": "1BK"}
 
 
 def code(n):

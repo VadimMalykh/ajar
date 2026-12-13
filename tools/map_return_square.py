@@ -81,8 +81,8 @@ THEN"): the same area wall for wall as MAP22's square THEN since task map22-squa
 the gateway and the street behind it, the sky at 512, the houses on their feet, the depot's range, the sky rule). The
 bus a true block (ajarmap.bus(block=), bus_ends(block=True), bus_body() once its rooms are made: the heads' 3D floors
 tagged 28620..28623, their control sectors west of the map); every blind is therefore its floor, up to the head at 96
-when it is down (SHUT_N4, SHUT_L5, SHUT_L2 move floors: heights(floors=(96, 0))). Every bench a body (seat 16, ends 28,
-back 44), the square's two facing the bus. The museum's door a shut door 16 deep behind its face; the kiosk's handle on
+when it is down (SHUT_N4, SHUT_L5, SHUT_L2 move floors: heights(floors=(96, 0))). Every bench the place's body
+(square22.bench_parts, lay_bench: seat 16, armrests 24, back 32, each face its own picture), facing the bus. The museum's door a shut door 16 deep behind its face; the kiosk's handle on
 the fence, locked for the night.
 """
 import math
@@ -92,6 +92,7 @@ import budget
 import map_hinges5
 import map_return_houses as HO
 import map_return_theatre as THEATRE
+import square22
 from ajarmap import GREEN, VIOLET
 from ajarthen import THEN, heights
 from udmf import MONSTERS, rect
@@ -150,15 +151,11 @@ SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0", floor=16)    # (MAP29 takes it from h
 
 
 def bench(box, back):
-    """A bench as a body, as MAP30's lane benches (map_asyouwere.BENCHES, MAP29's BENCH): a seat 16 high, its back 44 (8
-    deep, along its `back` edge, "S" or "N"), its ends 28 (8 wide); fitted()'s features."""
-    x1, y1, x2, y2 = box
-    if back == "S":
-        bk, s1, s2 = (x1, y1, x2, y1 + 8), y1 + 8, y2
-    else:
-        bk, s1, s2 = (x1, y2 - 8, x2, y2), y1, y2 - 8
-    return [((x1 + 8, s1, x2 - 8, s2), dict(SEAT, floor=16)), (bk, dict(SEAT, floor=44)),
-            ((x1, s1, x1 + 8, s2), dict(SEAT, floor=28)), ((x2 - 8, s1, x2, s2), dict(SEAT, floor=28))]
+    """A bench of the square as a body, the place's (square22.bench_parts: seat 16, armrests 24, back 32, its back
+    along its `back` edge, "S" or "N"); fitted()'s features. Its pictures: square22.lay_bench, once it is made."""
+    return [(r, dict(SEAT, floor=f)) for r, f in square22.bench_parts(box, back)]
+
+
 FIRST_AID, HANDLE = "AJJ1FQ0", "AJJ1HQ0"
 KIOSK_HANDLE = "AJJ1KL0"                # the kiosk's shutter's handle, the plate KIOSK (MAP22's, on the fence)
 BRASS_SKIN = "AJ28DBD"                  # the shelter's brass door, look 1's (LINE 6 over it), no lock plates: no keys here
@@ -598,6 +595,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
         ((-512, -432, -448, -304), dict(ceil=128, ctex="AJBOARD", wall=MUSEUM))]      # before the museum's door
         + bench((-192, -400, -64, -368), "S") + bench((64, -400, 192, -368), "S")],
         floor=0, light=lt, ftex=ASPHALT, wall=FENCE, **SKY)
+    for b, back in square22.BENCHES[:2]:                 # each face its own picture (the place's bench)
+        square22.lay_bench(m, ab(b), back, now=False)
     porch(th, (-448, -640, -256, -576), EDGE["kiosk"], "NEW")
     porch(th, (-512, -432, -448, -304), EDGE["museum"], "NES")
     # the museum's side of the square: one building from the ground up, MAP22's panels (laid by their place: none of
@@ -687,6 +686,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
         ((416, 384, 512, 448), dict(ceil=128, ctex="AJBOARD", wall=LANE_BRICK))]      # under the depot's porch
         + bench((-192, 304, -64, 336), "N") + bench((64, 304, 192, 336), "N")],
         floor=0, light=lt, ftex=ASPHALT, wall=FENCE, **SKY)
+    for b, back in square22.BENCHES[2:]:
+        square22.lay_bench(m, ab(b), back, now=False)
     porch(th, (416, 384, 512, 448), EDGE["depot"], "SEW")
     for a, b, tex in POSTERS[1:]:
         piece(th, a, b, mid=tex)

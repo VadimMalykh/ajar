@@ -20,6 +20,7 @@ The fronts are lit at the square's night light whatever the ground before them (
 pool's light on a front made steps on MAP29's houses; here each front's side has its own light, lightabsolute).
 """
 import ajarmap
+import square22
 from udmf import rect, _clockwise
 
 SKY_LOW, SKY_TOP = ajarmap.BUS_H, 512    # the square's sky as first laid (the bus's height); its open air (MAP22's)
@@ -52,8 +53,7 @@ HS_LOOK = dict(asphalt="AJJ1AS", slabs="AJJ1PV", soffit="AJJ1SC", kerb="AJ28DKB"
                seat="AJJ1BE", seat_side="AJJ1BE0")
 EXCH_PORCH_BOX = (224, -1616, 256, -1488)
 EXCH_DOOR = (-1584, -1520)
-GATE_BENCH = dict(seat=(64, -872, 160, -848), back=(56, -880, 168, -872),
-                  ends=((56, -872, 64, -848), (160, -872, 168, -848)))      # MAP29's BENCH, facing north to the gate
+GATE_BENCH = square22.GATE_BENCH       # MAP29's BENCH, facing north to the gate (its back south): the place's body
 STREET_CLOCK = (160, -688)               # the street clock on its post (AjarTownStand)
 STREET_CLOCK_T = 20222
 CLOCK_AT_2345 = 5                        # AjarTownStand args[0] 5: look 1's post, its clock at 23.45 (town.zs)
@@ -156,13 +156,9 @@ def gate(S, light, sky_tag):
     box = (WF, FORE_S, EF, GATE_BACK)
     bl = dict(seat, light=light + 25)                           # (the bench in one light: no pool's edge across it)
     ajarmap.shaped(S, box, pools(HS_LAMPS, light, box) + [
-        (GATE_BENCH["seat"], dict(bl, floor=16)), (GATE_BENCH["back"], dict(bl, floor=44)),
-        (GATE_BENCH["ends"][0], dict(bl, floor=28)), (GATE_BENCH["ends"][1], dict(bl, floor=28))],
+        (r, dict(bl, floor=f)) for r, f in square22.bench_parts(GATE_BENCH, "S")],
         floor=0, ftex=HS_LOOK["slabs"], wall=HS_LOOK["fence"], **open_)
-    (sx1, sy1, sx2, sy2), (bx1, by1, bx2, by2) = GATE_BENCH["seat"], GATE_BENCH["back"]
-    for a, b in (((bx1, by1), (bx2, by1)), ((sx1, sy2), (sx2, sy2)), ((bx1, sy2), (sx1, sy2)), ((sx2, sy2), (bx2, sy2))):
-        S.line(a, b, exact="lower")                             # (its sides each one picture as MAP22's, whatever pool's
-                                                                # edge on the ground cuts them)
+    square22.lay_bench(S.m, (*S.P(GATE_BENCH[:2]), *S.P(GATE_BENCH[2:])), "S", now=False)    # each face its picture
     box = (WF, END, EF, FORE_S)
     ajarmap.shaped(S, box, pools(HS_LAMPS, light, box) + [((CW1, END, CW2, FORE_S), dict(floor=0, ftex=HS_LOOK["asphalt"]))],
                    floor=HS_PAVE, ftex=HS_LOOK["slabs"], side=HS_LOOK["kerb"], wall=HOUSES_W, **open_)

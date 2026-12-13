@@ -226,18 +226,25 @@ def lay_bench(m, box, back, *, now):
     x1, y1, x2, y2 = box
     p = bench_pics(x2 - x1, now)
     assert y2 - y1 == BACK_D + 24, f"a bench {y2 - y1} deep at {box}: the pictures are drawn for 32"
-    found = {}
-    rects = {r for r, f in bench_parts(box, back)}
+    # each part one sector, or several (a map that lays its ground as a grid, MAP28's fitted(), or cuts it along the
+    # lamps' pools afterwards, MAP30's square_pools): every piece inside the part takes its flat
+    parts = bench_parts(box, back)
+    found = {r: [] for r, f in parts}
     for i, poly in enumerate(m.polys):
         if len(poly) == 4:
             xs, ys = [v[0] for v in poly], [v[1] for v in poly]
-            r = (min(xs), min(ys), max(xs), max(ys))
-            if r in rects:
-                found[r] = i
-    for k, (r, floor) in enumerate(bench_parts(box, back)):
-        i = found.get(r)
-        assert i is not None and m.sectors[i]["floor"] == floor, f"no bench's part {r} at {floor} (bench {box})"
-        m.sectors[i]["ftex"] = p["iron"] if k >= 2 else p["plank"]
+            if xs[0] < x1 or xs[0] > x2 or ys[0] < y1 or ys[0] > y2:
+                continue
+            q = (min(xs), min(ys), max(xs), max(ys))
+            for r in found:
+                if r[0] <= q[0] and q[2] <= r[2] and r[1] <= q[1] and q[3] <= r[3]:
+                    found[r].append((i, (q[2] - q[0]) * (q[3] - q[1])))
+    for k, (r, floor) in enumerate(parts):
+        got = found[r]
+        assert sum(a for i, a in got) == (r[2] - r[0]) * (r[3] - r[1]) and all(
+            m.sectors[i]["floor"] == floor for i, a in got), f"no bench's part {r} at {floor} (bench {box})"
+        for i, a in got:
+            m.sectors[i]["ftex"] = p["iron"] if k >= 2 else p["plank"]
     south = back == "S"
     yb, yi, yf = (y1, y1 + BACK_D, y2) if south else (y2, y2 - BACK_D, y1)
     m.line((x1, yb), (x2, yb), lower=p["rear"], exact="lower")

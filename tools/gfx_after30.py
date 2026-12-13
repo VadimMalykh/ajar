@@ -877,8 +877,9 @@ def picture(out, n):
 
 def make1(out, tex):
     """Look 1's pictures (after30.NAMES1)."""
-    for k, n in enumerate(sorted(n for n in A.KIND if n not in A.KIND_LATER and n not in A.KIND_SQUARE)
-                          + sorted(A.KIND_LATER) + sorted(A.KIND_SQUARE)):
+    for k, n in enumerate(sorted(n for n in A.KIND if n not in A.KIND_LATER and n not in A.KIND_SQUARE
+                                 and n not in A.KIND_BENCH)
+                          + sorted(A.KIND_LATER) + sorted(A.KIND_SQUARE) + sorted(A.KIND_BENCH)):
         base = picture(out, n)
         assert base.w == (A.NOT64.get(n) or A.TILED.get(n, 64)), (n, base.w)
         kind, new, seed = A.KIND[n], A.NAMES1[n], 6100 + 37 * k

@@ -42,7 +42,7 @@ The ground, in NOW's coordinates:
                   the west pocket and the lane's west end, the east house on the east; the lane's north side the bus
                   depot's own street range, its bays and its name BUS DEPOT over the bus gate (task map30-depot:
                   depot(), tools/gfx_depot.py), its porch's bay standing forward over the porch): two benches facing the bus (x
-                  1984 and 2240, 128 long, y 1008..1040; MAP29's BENCH: a seat 16 high, its back 44, its ends 28), the
+                  1984 and 2240, 128 long, y 1008..1040; the place's bench: seat 16, armrests 24, back 32), the
                   posters, the lamps at the ends of the north wall (1560, 1128) and (2792, 1128), the low brick piece
                   under the depot's porch (x 2592..2688, y 1088..1152, roof 128, its fascia on three sides); in the
                   north wall the depot's bus gate (x 2304..2432) its leaf down, and under the porch the wicket (x
@@ -287,8 +287,9 @@ LANE_PORCH = (2592, 1088, 2688, 1152)   # the low brick piece under the depot's 
 DGATE = (2304, 2432)                    # the depot's bus gate in the north wall: its leaf down (MAP22's DGATE)
 WICKET = (2608, 2672)                   # the gate from the lane (MAP28's wicket) under the porch: shut
 WICKET_FLOOR, WICKET_TOP = 48, 144      # its passage's floor and top (MAP22's, a step of 48 up from the lane)
-BENCHES = (1984, 2240)                  # each x .. x + 128, y BENCH_Y .. + 32, facing the bus: MAP29's BENCH's body
-BENCH_Y = 1008
+# the lane's two benches facing the bus, their backs to the depot: the place's (square22.BENCHES[2:], bench_parts:
+# seat 16, armrests 24, back 32), x 1984 and 2240, 128 long, y 1008..1040
+LANE_BENCHES = [((x1 + 2176, y1 + 704, x2 + 2176, y2 + 704), back) for (x1, y1, x2, y2), back in square22.BENCHES[2:]]
 POOLS = ((112, 25), (80, 50), (48, 80))  # MAP10's pools of lamplight (map_return_square.POOLS): half-width, + light
 BUS = {1: (NOW, AFTER), 2: (NOW, THEN), 3: (THEN, BEFORE)}   # doorway n: its frame end's time, its far end's
 BUS_SLOT = {1: 2, 2: 3, 3: 4}           # ... its door's slot in the south face (ajarmap.bus)
@@ -430,6 +431,13 @@ FIRST_AID_FRONT = ((WF, -144), (WF, -80))   # THEN and BEFORE MAP29's first-aid 
 FENCE_KNOCKED = ((2112, GATE_Y), (2176, GATE_Y))    # NOW and AFTER a panel of the fence with a corner knocked out
 
 
+def bench_faces(cp, box, back):
+    """A bench of the place (a body of square22.bench_parts in box, NOW's coordinates) dressed at cp's time by
+    square22.lay_bench, each face its own picture: THEN and BEFORE THEN's, NOW and AFTER NOW's (AFTER's then aged by
+    after30's pass, KIND_BENCH)."""
+    square22.lay_bench(m, (*cp.P(box[:2]), *cp.P(box[2:])), back, now=cp.when in (NOW, AFTER))
+
+
 def square(cp):
     L, w = LOOKS[cp.when], cp.when
     D = SQ_DRESS[w]
@@ -444,8 +452,8 @@ def square(cp):
     feats += [(MUSEUM_PORCH, dict(ceil=128, ctex="AJBOARD", wall=D["porch_wall"]))]
     for box in ((x1, 80, SQ_SPLIT, y2), (SQ_SPLIT, 80, x2, y2), (x1, y1, PIER[0], 80), (PIER[1], y1, x2, 80)):
         ajarmap.shaped(cp, box, feats, **ground)
-    for (bx1, by1, bx2, by2), back in SQUARE_BENCHES:      # each bench's back one picture along its face, however the
-        cp.line((bx1, by1), (bx2, by1), exact="lower")      # ground before it is cut (NOW the lamps' pools)
+    for box, back in SQUARE_BENCHES:                        # each face its own picture (the place's bench), however
+        bench_faces(cp, box, back)                          # the ground before it is cut (NOW the lamps' pools)
     if L["sky"]:                        # the sky transfer: on the line between the two halves (never drawn)
         cp.cut((SQ_SPLIT, 300), (SQ_SPLIT, 364))
         cp.line((SQ_SPLIT, 300), (SQ_SPLIT, 364), special=190, args=(DAY_SKY_TAG, 255), upper=L["sky"])
@@ -637,13 +645,11 @@ def lane(cp, ground):
         ajarmap.shaped(cp, box, pools(lit, L["light"], box), **ground)
     top, side = L["seat"]
     seat = dict(ftex=top, side=side)
-    benches = []
-    for x in BENCHES:                       # MAP29's BENCH: a seat 16 high, its back 44, its ends 28
-        y = BENCH_Y
-        benches += [((x + 8, y, x + 120, y + 24), dict(seat, floor=16)), ((x, y + 24, x + 128, y + 32), dict(seat, floor=44)),
-                    ((x, y, x + 8, y + 24), dict(seat, floor=28)), ((x + 120, y, x + 128, y + 24), dict(seat, floor=28))]
+    benches = [(r, dict(seat, floor=f)) for box, back in LANE_BENCHES for r, f in square22.bench_parts(box, back)]
     porch = dict(ceil=SHELTER_TOP, ctex="AJBOARD", wall=L["lane_brick"])
     ajarmap.shaped(cp, LANE, pools(lit, L["light"], LANE) + benches + [(LANE_PORCH, porch)], **ground)
+    for box, back in LANE_BENCHES:          # the place's bench, each face its own picture
+        bench_faces(cp, box, back)
     x1, y1, x2, y2 = LANE_PORCH
     for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x1, y1))):    # the porch's fascia: S, E, W
         cp.line(a, b, upper=L["lane_fascia"], exact=True)
@@ -745,7 +751,7 @@ def street(cp):
     top, side = L["seat"]                                   # the bench facing the gate, a body (MAP22's GATE_BENCH)
     bench = [(r, dict(ftex=top, side=side, floor=f)) for r, f in square22.bench_parts(*FORE_BENCH)]
     ajarmap.shaped(cp, FORE, panel + bench, **fore)         # NOW: a fence panel lies torn down beside the gate
-    cp.line(FORE_BENCH[0][:2], (FORE_BENCH[0][2], FORE_BENCH[0][1]), exact="lower")
+    bench_faces(cp, *FORE_BENCH)
     pieces = lambda y1, y2: (((WF, y1, CW[0], y2), pave), ((CW[0], y1, CW[1], y2), road), ((CW[1], y1, EF, y2), pave))
     for n, (y1, y2) in STRETCH.items():
         for box, k in pieces(y1, y2):
