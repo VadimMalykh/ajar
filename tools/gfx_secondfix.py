@@ -40,16 +40,14 @@ The morning (stage 1: src/zscript/map29.zs):
   flats/AJ29CO      the same crate opened, from above: straw and paper in it, the lid gone
 
 The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S WORK; the lab's drawings, gfx_fitter):
-  textures/AJ29P<c><w>  a pattern's tag (gfx_fitter.tag_on: a paper tag, the colour daubed on it, or a chip of bare
-                    wood) on a strip 32 wide of this level's own wall <w>: S the fitting shop's (MAP08's showroom wall,
-                    over the end of the bench at the pattern: 128 high, the tag 44..92 over the shop's floor), H the
-                    hall's (MAP01's, 336) and G the gallery's (176), the tag on the dado at 16..60 over the floor
-  textures/AJ29B<c><w>  a bay's plate (gfx_fitter.bay_on: brass, a little door on it in the colour, or bare wood) on
-                    the same strips: G the gallery, H the hall, L the lobby (the hall's wall), on the dado at 8..64
+  textures/AJ29P1H  RED's pattern's tag (gfx_fitter.tag_on: a paper tag, the colour daubed on it) on a strip 32 wide
+                    of the hall's wall (MAP01's, 336), on the dado at 14..62 over the floor (the fourth version: at 201)
+  textures/AJ29P4X  YELLOW's pattern's tag on the night room's wall (AJXW2), in X2 (the fourth version)
+  textures/AJ29B4P  frame b's brass plate (gfx_fitter.bay_on, YELLOW) on the auditorium's wall (AJYG1)
+  textures/AJ29NM   the staff passage's end wall, STAFF / TO THE MARKET in the safe deposit's lettering
+                    (until 2026-12-14 also the shop's and the gallery's tags and the bays' plates, AJ29<P|B><c><w>)
   textures/AJ29PR   the two piers on the safe deposit's front (behind the hall's pattern and the gallery's bay): AJ29SF
                     without its windows
-  textures/AJ29RK   the fitters' rack in the lobby, a stand's front between two posts, 64 by 72: a padded rail on two
-                    brackets and a kick rail at the foot (a mid texture; ajarmap.stand's rail, as AJNSTR is the lab's)
   sprites/AJ2VA0    the fitters' works order, typed, pinned over the fitters' bench in the fitting shop: a wall sprite
                     (map29.zs Map29Sheet) drawn at three times its size (288 by 156) and scaled to 96 by 52: since
                     2026-12-11 a job table, each door with the pattern it is cut at and the bay it is hung in, the way in
@@ -1481,13 +1479,9 @@ def plates(out):
     import gfx_fitter as GF
     hall, gallery, shop = walls()
     # the patterns' tags: the shop's (plain) over the bench's end, 44..92 over the floor (12..60 over the bench at 32)
-    out["textures/AJ29P0S.png"] = GF.tag_on(strip(shop, range(128)), 0, 128 - 60, 128 - 12).png()
+    # (the fourth version, 2026-12-14: RED's tag at 201 alone of the third version's; the shop's and the gallery's tags,
+    # AJ29P0S and AJ29P2G, the bays' plates AJ29B0G, AJ29B2H, AJ29B1L and the stands' rail AJ29RK went with them)
     out["textures/AJ29P1H.png"] = GF.tag_on(strip(hall, range(336)), 1, 336 - 62, 336 - 14).png()
-    out["textures/AJ29P2G.png"] = GF.tag_on(strip(gallery, range(176)), 2, 176 - 62, 176 - 14).png()
-    # the bays' plates, on the dado
-    out["textures/AJ29B0G.png"] = GF.bay_on(strip(gallery, range(176)), 0, 176 - 64, 176 - 8).png()
-    out["textures/AJ29B2H.png"] = GF.bay_on(strip(hall, range(336)), 2, 336 - 64, 336 - 8).png()
-    out["textures/AJ29B1L.png"] = GF.bay_on(strip(hall, range(336)), 1, 336 - 64, 336 - 8).png()
     # the fourth version (2026-12-14): YELLOW's pattern's tag in X2 (the night room's wall, AJXW2: 160, laid from the
     # floor, the strip its columns 0..31), frame b's brass plate on the auditorium's wall (AJYG1: 288, laid from the
     # floor, the strip its columns 48..79 as the wall's world-aligned columns at x 1136..1168), STAFF / TO THE MARKET
@@ -1516,24 +1510,6 @@ def staff_sign():
             im.set(4 + x, 48 + y, board.px[y * 88 + x])
     for x in (8, 87):
         im.disc(x, 56, 1, shade(GILT, 0.6))
-    return im
-
-
-def rack_front():
-    """A stand of the fitters' rack between two posts, 64 by 72 (row 0 at 72 over the floor): a padded rail on two
-    brackets from the posts, at 56..64 (as AJNSTR's), and a kick rail at the foot, where a door's foot stands."""
-    import gfx_night as GN
-    im = Img(64, 72, (0, 0, 0, 0))
-    wood = GN.WOOD
-    im.rect(0, 8, 64, 14, shade(wood, 1.1))                            # the rail
-    im.rect(0, 6, 64, 9, GN.PAD)                                       # its felt pad
-    im.rect(0, 14, 64, 15, shade(wood, 0.6))
-    for x0 in (0, 58):                                                 # the brackets on the posts
-        im.rect(x0, 8, x0 + 6, 26, shade(wood, 0.8))
-        im.rect(x0 + (0 if x0 else 5), 8, x0 + (1 if x0 else 6), 26, shade(wood, 0.55))
-    im.rect(0, 62, 64, 72, shade(wood, 0.95))                          # the kick rail
-    im.rect(0, 62, 64, 63, shade(wood, 1.2))
-    im.rect(0, 71, 64, 72, shade(wood, 0.6))
     return im
 
 
@@ -1675,6 +1651,5 @@ def stop_faces(out):
 
 def make_night(out):
     plates(out)
-    out["textures/AJ29RK.png"] = rack_front().png()
     out["sprites/AJ2VA0.png"] = order_sheet().png(grab=(SHEET_W // 2, SHEET_H))
     stop_faces(out)
