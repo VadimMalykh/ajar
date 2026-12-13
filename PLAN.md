@@ -62116,6 +62116,15 @@ only a SLOT beside the east bench in the square (x 192..224, the bench's end 28 
 and both MAP22 copies, where the slab was walked over before; thingcheck, itemcheck, budget as main's; bandcheck
 more steps (MAP10 18 to 52, MAP22 42 to 80: the houses' fronts and the pools' pieces), lintels the same.
 
+**Two NOW faults the block bus and the pools brought, mended (2026-12-13).** Two dark boxes stood over the bus seen
+from the square, hiding part of BUS DEPOT: MAP22 NOW's Doom stone in doors 1, 5 and 6 (map_dayreturn.stone, a middle
+picture at the door room's back) hung in that line's opening, which with the body's top at 144 behind it and the
+room's sky at 512 is over the roof: the stone stood on the bus and the doorways showed the trim. `block_bus` now puts
+such a middle picture on the lower (`stone_down`): the stone in the doorway under the head, nothing over the roof. And
+the houses' fronts over the pools took each pool piece's light (the depot's front in bands of 150 to 230 under the
+lane's lamps): `pools` now gives every front on the open ground the light the ground had before the pools, absolute
+(`lit`), so a pool lights the ground only.
+
 **Departures.** The lane has two lamps more than MAP10 had (THEN's, MAP28's and MAP29's: the place's nine). NOW's
 fence along the forecourt is laid by place as every NOW fence (THEN's from its line's start). MAP10's lamps' pools are
 NOW's, not MAP07's DIM pools. The square's pools split the open ground into many sectors (MAP22's and MAP10's WADs

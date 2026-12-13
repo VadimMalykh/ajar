@@ -855,6 +855,18 @@ def pools(m, cp, base):
              for d, up in POOLS for x, y in LAMPS]
     todo = [i for i, p in enumerate(m.polys) if open_top(m, i) and inside(bbox(p), box)
             and not m.sectors[i].get("d_bus") and is_rect(p)]
+    # a pool lights the ground, not the fronts over it: every house's front on the open ground keeps the light it had
+    # (the ground's before the pools), top to bottom, with no step at a pool's edge (2026-12-13: the depot's front NOW
+    # stood in bands of 150 to 230 under the lane's two lamps)
+    rects = square_rects(m, cp)
+    keep = {}
+    for f, b in rects.items():
+        if not m.sectors[f].get("d_house"):
+            continue
+        for side, j, (a, b2) in beside(rects, f):
+            if open_top(m, j):
+                for key in front_keys(m, a, b2):
+                    keep.setdefault(key, m.sectors[j]["light"])
     n = 0
     for i in todo:
         x1, y1, x2, y2 = bbox(m.polys[i])
@@ -871,7 +883,29 @@ def pools(m, cp, base):
                 props["light"] = min(255, max(lit))
                 n += 1
         split_rect(m, i, xs, ys, mark)
+    for key, lt in keep.items():
+        m.lineprops[key].setdefault("lit", lt)
     return n
+
+
+def front_keys(m, a, b):
+    """The written lines with a top-pegged upper (a front) that lie on the edge a-b and overlap it."""
+    horiz = a[1] == b[1]
+    c, lo, hi = (a[1], min(a[0], b[0]), max(a[0], b[0])) if horiz else (a[0], min(a[1], b[1]), max(a[1], b[1]))
+    out = []
+    for k, v in m.lineprops.items():
+        if len(k) != 2 or not (v.get("upper") and v.get("dontpegtop")):
+            continue
+        p1, p2 = tuple(k)
+        if horiz and p1[1] == p2[1] == c:
+            u1, u2 = sorted((p1[0], p2[0]))
+        elif not horiz and p1[0] == p2[0] == c:
+            u1, u2 = sorted((p1[1], p2[1]))
+        else:
+            continue
+        if min(u2, hi) > max(u1, lo):
+            out.append(k)
+    return out
 
 
 def block_bus(m, cp, *, tag, control, livery):
@@ -882,7 +916,29 @@ def block_bus(m, cp, *, tag, control, livery):
     for i, c in rooms.items():
         if m.sectors[i].get("d_bus") == "room":
             m.sectors[i]["d_head"] = (c, ajarmap.BUS_H)
+            stone_down(m, i)
     return nxt
+
+
+def stone_down(m, i):
+    """A door room's back once the bus is a block: a middle picture there (MAP22 NOW's Doom stone in a door that was
+    a way THEN, map_dayreturn.stone) hangs in the line's opening, and with the body's top at BUS_H behind it and the
+    room's sky at SKY_TOP that opening is over the roof: the stone stood on the bus as a tall dark box (seen from the
+    square over the bus, 2026-12-13). It goes to the lower instead: the room's side of the back, from the body's top
+    down, under the room's head."""
+    poly = m.polys[i]
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        key = frozenset((tuple(a), tuple(b)))
+        props = m.lineprops.get(key)
+        if not props or not props.get("mid") or "special" in props:
+            continue
+        (ax, ay), (bx, by) = a, b
+        n = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+        mx, my, ux, uy = (ax + bx) / 2, (ay + by) / 2, -(by - ay) / n / 2, (bx - ax) / n / 2
+        across = [j for j in (sector_at(m, (mx + ux, my + uy)), sector_at(m, (mx - ux, my - uy))) if j != i]
+        if across and across[0] is not None and m.sectors[across[0]].get("d_bus") == "body":
+            props["lower"] = props.pop("mid")
+            props.pop("midboth", None)
 
 
 def sky_rule(m, cp, *, now):
