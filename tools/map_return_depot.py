@@ -767,6 +767,9 @@ def sky(m, first_sector, then_y):
     n = 0
     for s, poly in zip(m.sectors[first_sector:], m.polys[first_sector:]):
         if s["ctex"] == "F_SKY1" and min(p[1] for p in poly) > then_y:
+            if s["id"] == SKY_TAG or str(SKY_TAG) in str(s["raw"].get("moreids", "")).split():
+                continue                # (tagged already: the last part's square, map_return_square, with its bus's
+                                        # heads in moreids, which the line below would put out)
             if not s["id"]:
                 s["id"] = SKY_TAG
             else:

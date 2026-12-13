@@ -40,6 +40,9 @@ class Map28DepotVoice : Actor
 		int n = it.Next();
 		if (n < 0) return false;
 		Sector s = level.sectors[n];
+		// a blind of the bus as a block (task square-28, 2026-12-13: tools/map_return_square.py blind()) is its floor, up
+		// to the door's head when it is down (user_f0, then.zs): open while it stands lower than that
+		if (s.GetUDMFInt('user_floors')) return s.floorplane.ZAtPoint(s.centerspot) < s.GetUDMFInt('user_f0') - 8;
 		return s.ceilingplane.ZAtPoint(s.centerspot) > s.floorplane.ZAtPoint(s.centerspot) + 8;
 	}
 

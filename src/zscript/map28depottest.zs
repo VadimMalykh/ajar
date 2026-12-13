@@ -18,6 +18,9 @@
 //      door 2, line 5 to the station, the swap at frame 131 (fight 3, the station), through GREEN into the line office
 //      with VIOLET, VIOLET into the brass frame, out (levelExited). Under the autotest every ambusher is destroyed as it
 //      comes (ajar.zs AmbushTick): the fights are counted, not fought.
+//   13 the square as MAP22's THEN (task square-28): the sky at 512, the bus a block; a monster (TryMove) and a
+//      fireball at each of the eight doors, through where the blind is up, held where it is down; a fireball over the
+//      roof, one into the body's side; he walks through doors 4, 5 and 2 with their blinds up (Square13, at the end)
 //   10 the edges: the drop, the squeezes, the halt's lines by the clock, the shelter a secret, the stop switch, the
 //      shop's locked doors, nothing in the shop takes a door but F; the leaf store's (StoreEdges): the shutter refuses
 //      from the shop with its words, PINK in 126 opens the store, YELLOW not taken with the clocked door in hand, J
@@ -90,7 +93,7 @@ class Map28DepotTest : EventHandler
 	int viewN, secrets0, winds0;
 	Map28Test whole;                   // MAP28 MODE 3: the whole level's walk, handed on to Walk at the low road (see above)
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (whole != null || k >= 9 && k <= 12) && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (whole != null || k >= 9 && k <= 13) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -316,6 +319,7 @@ class Map28DepotTest : EventHandler
 		else if (mode == 10) Edges(mo);
 		else if (mode == 11) Views(mo);
 		else if (mode == 12) Views12(mo);
+		else if (mode == 13) Square13(mo);
 		Drive(mo);
 	}
 
@@ -824,7 +828,9 @@ class Map28DepotTest : EventHandler
 	bool InDoor4() { return violet && violet.frame && violet.frame.args[0] == DOOR4; }
 	bool BrassOpen() { return CeilAt((2496, 1516 + T)) - FloorAt((2496, 1516 + T)) > 8; }
 	bool StoreOpen() { Vector2 p = Thr(128, 1688); return CeilAt(p) - FloorAt(p) > 56; }
-	double Blind(double x) { return CeilAt((x, 1736 + T)) - FloorAt((x, 1736 + T)); }
+	// the opening under the door's head (96): the bus a block since task square-28, its blinds their floors under the
+	// sky over the roof (tools/map_return_square.py blind())
+	double Blind(double x) { return min(CeilAt((x, 1736 + T)), 96) - FloorAt((x, 1736 + T)); }
 	bool BlindUp(double x) { return Blind(x) >= 90; }
 	bool BlindDown(double x) { return Blind(x) <= 2; }
 	string Lamp(int id)
@@ -2101,5 +2107,157 @@ class Map28DepotTest : EventHandler
 		if (At()) { HangIn(mo, violet, F131); View(mo, "THEN, the station: VIOLET hung in frame 131 (by script)", S(330, 140), 240, 4); }
 		if (Seg(69)) {}
 		if (At()) { Info("views done"); Done(); }
+	}
+
+	// --- 13: the square as MAP22's THEN, the bus a block (task square-28, 2026-12-13; tools/map_return_houses.py,
+	// tools/map_return_square.py): the square open to the sky at 512, the bus a body 144 high under it; at each door of
+	// the bus a monster stepped in from the strip by TryMove (an imp, 4 at a time) and an imp's fireball shot in at 32 over
+	// the ground: through the doorway where the blind is up (doors 4 at the start; 5 and 2 with their lines set running
+	// by script), held at the blind where it is down (5 and 2 at the start, the five that never run); a fireball over the
+	// roof from the lane to the square, one into the body's side stopped; then he walks (real movement) through door 4
+	// (VIOLET's frame: the night room), door 5 (LINE 5: the station) and door 2 (LINE 2: the theatre) with their blinds up
+	static const double SQ_DOOR_X[] = { 1856, 1984, 2112, 2240, 2368, 2496, 2368, 1984 };     // doors 1..8 (7, 8 the north face)
+	const SQ_SOUTH = 1728 + T;
+	const SQ_NORTH = 1872 + T;
+	double sqShotDepth;
+	bool sqShotThrough, sqShotStopped;
+	Actor sqShot;
+	double SqFace(int n) { return n <= 6 ? SQ_SOUTH : SQ_NORTH; }
+	double SqDir(int n) { return n <= 6 ? 1 : -1; }
+	// how far into the bus past its face a monster's centre gets from the strip before door n (999: through a portal)
+	double SqProbe(int n)
+	{
+		double face = SqFace(n), dir = SqDir(n);
+		Vector2 p0 = (SQ_DOOR_X[n - 1], face - dir * 32);
+		let a = Actor.Spawn("DoomImp", (p0.x, p0.y, FloorAt(p0)));
+		if (!a) return -999;
+		a.bNoTarget = true;
+		double best = (a.pos.y - face) * dir;
+		for (int i = 0; i < 40; i++)
+		{
+			Vector2 q = a.pos.xy + (0, dir * 4);
+			if (!a.TryMove(q, 1)) break;
+			if ((a.pos.xy - q).Length() > 64) { best = 999; break; }
+			best = max(best, (a.pos.y - face) * dir);
+		}
+		a.Destroy();
+		return best;
+	}
+	void SqProbeCheck(int n, bool open)
+	{
+		double d = SqProbe(n);
+		string what = String.Format("door %d: %s", n, d >= 999 ? "through its doorway's portal" : String.Format("the monster's centre %.0f past the face", d));
+		if (open) Check(String.Format("aMonsterPassesDoor%d", n), d > 12, what);
+		else Check(String.Format("aMonsterIsHeldAtDoor%d", n), d < 0, what);
+	}
+	// a fireball from the strip before door n (or from `from`, heading `dir` in y, at `z`), followed for 24 tics
+	void SqFire(Vector2 from, double z, double dir)
+	{
+		sqShot = Actor.Spawn("DoomImpBall", (from.x, from.y, FloorAt(from) + z));
+		if (sqShot) { sqShot.angle = dir > 0 ? 90 : 270; sqShot.vel = (0, dir * 10, 0); }
+		sqShotDepth = -999;
+		sqShotThrough = sqShotStopped = false;
+	}
+	void SqFollow(double face, double dir, Vector2 last)
+	{
+		if (!sqShot || sqShotThrough) return;
+		if ((sqShot.pos.xy - last).Length() > 64) { sqShotThrough = true; return; }
+		if (sqShot.vel.Length() < 1 || !sqShot.bMissile) sqShotStopped = true;
+		else sqShotDepth = max(sqShotDepth, (sqShot.pos.y - face) * dir);
+	}
+	Vector2 sqLast;
+	// the fireball at door n: fired, followed, checked; steps of the walk
+	void SqShotAt(int n, bool open)
+	{
+		double face = SqFace(n), dir = SqDir(n);
+		if (St()) { SqFire((SQ_DOOR_X[n - 1], face - dir * 40), 32, dir); sqLast = sqShot ? sqShot.pos.xy : (0, 0); Next(); }
+		if (St())
+		{
+			SqFollow(face, dir, sqLast);
+			if (sqShot) sqLast = sqShot.pos.xy;
+			if (!Waited(24)) return;
+			string what = String.Format("door %d: %s, at the most %.0f past the face%s", n, sqShotThrough ? "through its doorway's portal" : "not through",
+				sqShotDepth, sqShotStopped ? ", exploded" : "");
+			if (open) Check(String.Format("aShotPassesDoor%d", n), sqShotThrough || sqShotDepth > 16, what);
+			else Check(String.Format("aShotIsHeldAtDoor%d", n), !sqShotThrough && sqShotStopped && sqShotDepth < 6, what);
+			if (sqShot) sqShot.Destroy();
+			Next();
+		}
+	}
+	AjarThenCause SqCause(int tid) { return AjarThenCause(level.CreateActorIterator(tid, "AjarThenCause").Next()); }
+	// he walks in from the strip before door n until the doorway's portal takes him (a jump), at most 105 tics
+	void SqWalk(Actor mo, int n, string check, string where)
+	{
+		double face = SqFace(n), dir = SqDir(n), x = SQ_DOOR_X[n - 1];
+		if (St()) { Pose(mo, x, face - dir * 48, dir > 0 ? 90 : 270); Next(); }
+		if (St())
+		{
+			bool jumped = X(mo, (x, face + dir * 64));
+			if (!jumped && !Waited(105)) return;
+			Keys();
+			Check(check, jumped && TimeOf(mo) != AjarThen.T_NOW, String.Format("%s: %s", where, Where(mo)));
+			Next();
+		}
+	}
+	void Square13(Actor mo)
+	{
+		sn = 0;
+		if (St())
+		{
+			Clear(AjarThen.T_THEN);
+			Clear(AjarThen.T_NOW);
+			mo.bInvisible = true;
+			Vector2 mid = (2176 - 144, 1728 + T - 330), bus = (2176, 1728 + T + 72), lane = (2176, 1728 + T + 400);
+			Sector s = level.PointInSector(mid);
+			Check("theSquareOpenToTheSkyAt512", CeilAt(mid) == 512 && s.GetTexture(Sector.ceiling) == skyflatnum,
+				String.Format("the square's middle: ceiling %.0f", CeilAt(mid)));
+			Check("theLaneOpenToTheSkyAt512", CeilAt(lane) == 512, String.Format("the lane: ceiling %.0f", CeilAt(lane)));
+			Check("theBusIsABlock", FloorAt(bus) == 144 && CeilAt(bus) == 512, String.Format("the bus's middle: floor %.0f, ceiling %.0f", FloorAt(bus), CeilAt(bus)));
+			let c5 = SqCause(Map28Depot.SHUT_L5), c2 = SqCause(Map28Depot.SHUT_L2), c4 = SqCause(Map28Depot.SHUT_N4);
+			Check("theLinesAsTheClockSays", c4 && c5 && c2 && c4.setting == 1 && c5.setting == 0 && c2.setting == 0 && BlindUp(D4X) && BlindDown(D5X) && BlindDown(D2X),
+				String.Format("N4 %d, 5 %d, 2 %d; blinds 4 %.0f, 5 %.0f, 2 %.0f", c4 ? c4.setting : -1, c5 ? c5.setting : -1, c2 ? c2.setting : -1, Blind(D4X), Blind(D5X), Blind(D2X)));
+			for (int n = 1; n <= 8; n++) SqProbeCheck(n, n == 4);
+			Next();
+		}
+		for (int n = 1; n <= 8; n++) SqShotAt(n, n == 4);
+		// over the roof from the lane to the square; into the body's side from the lane (between doors 8 and 7)
+		if (St()) { SqFire((2176, SQ_NORTH + 64), 170 - FloorAt((2176, SQ_NORTH + 64)), -1); sqLast = sqShot ? sqShot.pos.xy : (0, 0); Next(); }
+		if (St())
+		{
+			SqFollow(SQ_NORTH, -1, sqLast);
+			if (sqShot) sqLast = sqShot.pos.xy;
+			if (!Waited(30)) return;
+			double y = sqShot ? sqShot.pos.y : 0;
+			Check("aShotFliesOverTheRoof", sqShot && !sqShotStopped && y < SQ_SOUTH - 16, String.Format("the fireball at y %.0f (the south face %d)%s", y, SQ_SOUTH, sqShotStopped ? ", exploded" : ""));
+			if (sqShot) sqShot.Destroy();
+			Next();
+		}
+		if (St()) { SqFire((2176, SQ_NORTH + 40), 32, -1); sqLast = sqShot ? sqShot.pos.xy : (0, 0); Next(); }
+		if (St())
+		{
+			SqFollow(SQ_NORTH, -1, sqLast);
+			if (sqShot) sqLast = sqShot.pos.xy;
+			if (!Waited(24)) return;
+			Check("aShotIntoTheBodyStops", sqShotStopped && sqShotDepth < 6, String.Format("at the most %.0f past the north face%s", sqShotDepth, sqShotStopped ? ", exploded" : ""));
+			if (sqShot) sqShot.Destroy();
+			Next();
+		}
+		// lines 5 and 2 set running by script: their blinds come down... up (their floors to the ground)
+		if (St()) { let c5 = SqCause(Map28Depot.SHUT_L5), c2 = SqCause(Map28Depot.SHUT_L2); if (c5) th.SetCause(c5, 1, mo); if (c2) th.SetCause(c2, 1, mo); Next(); }
+		if (St())
+		{
+			if (!Waited(100)) return;
+			Check("bothBlindsUp", BlindUp(D5X) && BlindUp(D2X), String.Format("blinds 5 %.0f, 2 %.0f", Blind(D5X), Blind(D2X)));
+			SqProbeCheck(5, true);
+			SqProbeCheck(2, true);
+			Next();
+		}
+		SqShotAt(5, true);
+		SqShotAt(2, true);
+		// he walks through each
+		SqWalk(mo, 4, "heWalksThroughDoor4", "into VIOLET's frame (127)");
+		SqWalk(mo, 5, "heWalksThroughDoor5", "LINE 5 to the station");
+		SqWalk(mo, 2, "heWalksThroughDoor2", "LINE 2 to the theatre");
+		if (St()) { mo.bInvisible = false; Done(); }
 	}
 }

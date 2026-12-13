@@ -315,6 +315,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   `--across`). **Owed still:** MAP29 NOW and THEN (task `square-29`), MAP30 NOW and THEN (task `square-30`), MAP28
   THEN (task `square-28`); each strikes its groups from the tool's `OWED`, and the last one makes `--strict` a failing
   check of the build. Not played by him.
+  **MAP28 THEN brought to MAP22 THEN 2026-12-13** (task `square-28`; "MAP28: the square on the night of the 13th as
+  MAP22's THEN", at the end): against MAP22 THEN only the level's own and the reference's mends are left.
 
 ### MAP17 "Made to Order"
 
@@ -975,6 +977,17 @@ builds it:
   `map28-dress-b`): MAP28's sheet (`AJ28DT2`) is MAP22's, rows 1 to 8 (3 the number and its hours, 4 the dash, 6
   ИНСТИТУТ) with the hours beside each, lines 2 and 5 in red as they run on the stop's clock, and N4 23.30-4.30 a
   row of its own under a rule. MAP29's square shows the old sheet still (the dressing's exit item, above).
+- ~~**The square the same as MAP22's THEN** (Vadim, 2026-12-13: "All should be identical (for it's corresponding
+  time), because it's the same place"; the session's reference: "The square with the bus is one place", at the
+  end)~~ **Built 2026-12-13** (task `square-28`, a worker on Opus): MAP22's square THEN wall for wall, by night: the
+  sky at 512, the houses round it on their feet, the depot's range over the lane, the gateway with the gate shut and
+  the forecourt and High Street seen over it, lit as MAP29's street that night, the bus a block, the benches bodies.
+  `tools/squarecheck.py` against MAP22 THEN: 115 differences before, 10 after, all of them the level's own (the 13th's
+  paper, the brass door, the museum's door without its lock plate, the stop's clock) or the reference's mends that
+  MAP22 gets in task `square-now` (the four benches as bodies, the lane's two lamps). "MAP28: the square on the night
+  of the 13th as MAP22's THEN", at the end. **Left**: the blinds are floors now (the level's script reads them so);
+  the nook between the east bench and the first-aid wall is 32 wide (mapcheck's one new SLOT, the reference's bench);
+  the walls under the houses' soffits still take the lamps' pools (the fronts over them do not). Not played by him.
 
 ### MAP29 "Second Fix"
 
@@ -62132,3 +62145,150 @@ grow by about 290 KB each).
 
 **Weak.** The pools of lamplight read faintly on the asphalt; the
 museum's NOW storeys keep MAP29's brick colour under the grime.
+
+## MAP28: the square on the night of the 13th as MAP22's THEN (task `square-28`, 2026-12-13)
+
+The task of "The square with the bus is one place" (above) for MAP28: the last part's square, THEN on the night of
+the 13th ("The last bus"), brought to the reference, MAP22's square THEN as main builds it since task
+`map22-square2`, wall for wall and thing for thing, by night. Built by a worker on Opus from the session's brief;
+nothing of the level's puzzle changed.
+
+### What is built, and where
+
+- `tools/map_return_houses.py` (new): MAP22's machinery (`tools/map_dayreturn.py`, "THE GATE AND THE HIGH STREET",
+  "HOUSES ROUND THE SQUARE THEN") ported to MAP28. `Place` puts MAP22's NOW coordinates at MAP28's square THEN (the
+  last part's frame, MAP22 + (2176, 704), and THEN's 4096: the common frame + (2176, 5824), both multiples of 64, so
+  every picture laid by its place lies in MAP22's columns).
+  - `gate()`: the gateway in the south side, MAP22 THEN's: two stone piers (AJ22GP) 144 high under the sky, no
+    lintel, the iron gate (AJ8XG) shut at the passage's far end, MAP29's fence from the street's west front to the west
+    pier; behind it the forecourt with the gate's bench (a body), the High Street to its cross street, the exchange's
+    porch and door, the fronts to 512 (MAP08's houses west with the first-aid post's window and the department store,
+    MAP09's east with the telephone exchange), seen and never entered. Lit as MAP29's street that night: the base light
+    144, the lamps at MAP29's STREET_LAMPS (HS_LAMPS, 2028) with their pools, the street clock on its post by the gate
+    (AjarTownStand 20222, args 5: 23.45).
+  - `raise_square_sky()`, `houses()`, `depot()`: the square's open ground from the bus's 144 to the sky at 512, a
+    closing strip 8 deep along every edge with no open ground beyond it, each strip a house's foot (the soffit AJJ1SC at
+    144) by MAP22's boxes: AJ29QW over the south side (the kiosk under the south house's foot), AJ29QM over the museum,
+    AJ29QW over the lane's west end, AJ9XS over the shelter's side and the lane's east end, the depot's own range
+    (`ajarmap.depot_front`, `depot_piece`, by-day pictures AJBD*0, the name over the bus gate, the porch's bay standing
+    forward) over the lane's north side on MAP22's and MAP30's bays (phase and sign given in MAP28's coordinates). One
+    mend of MAP22's corner rule: a foot cut 8 by 8 by a lamp's pool (MAP28's lane lamp at (288, 424), which MAP22 has
+    not yet) was taken for a house's end and closed a corner inside two feet; such a corner is now skipped (`inner()`).
+  - `sky_rule()`: MAP22's `sky_rule22` for this square, asserted at every build: no sky lower than 512 in the square's
+    box but the stubs behind the bus's doors; every closing strip a house's foot with its house's front top-pegged on
+    every edge on open ground; each house there; the bus a block; nothing blocking across the lane, the pockets whole;
+    over the street's mouth no foot, the returns carrying their fronts, the fence and the gate's bars in place. The
+    build says: 573 sectors raised, 126 closing strips, 136 feet and 136 fronts, the depot's range in 5 runs.
+  - Every front (the houses', the depot's range, the street's) has its own light, the square's night light (144,
+    `lit=`): no lamp's pool steps on a front (MAP29's weak point).
+- `tools/map_return_square.py`:
+  - the bus a true block: `ajarmap.bus(block=512)`, the strips before its faces under the low sky as the square's
+    ground (raised with it), `bus_ends(block=True)`, the route plates beside the doors its body's lower textures,
+    `bus_body()` at the end once every room in its footprint is made (the blinds, frame 127, doorways 49 and 50): 22
+    rooms, the heads' 3D floors tagged 28620..28623 (asserted unused), their control sectors 512 west of the map;
+  - every blind is its floor now (`blind(floors=True)`): a ceiling of its own under the low sky would stand as a wall
+    to the sky over the door. A blind down is a closed sector at 96, floor and ceiling (the head over it from 96 to the
+    roof, the sky above); up, its floor at 0 and its ceiling the sky at 512 over the head. The three that move
+    (SHUT_N4, SHUT_L5, SHUT_L2) move both, `heights(floors=(96, 0), ceils=(96, 512), hold=True)`. (A first version moved
+    the floor alone: a USE from the strip at 4.30 passed through the gap to the sky over the shut blind of door 4 and
+    took VIOLET from frame 127; MODE 10's doorFourAt430FromTheBus caught it.) MAP29, which takes `blind()` and `SEAT`
+    from here, keeps its ceiling blinds and slab seats (the default);
+  - the four benches bodies as MAP30's (seat 16, ends 28, back 44): the square's two (x -192..-64 and 64..192, y
+    -400..-368) face the bus with their backs along their south edge, the lane's two as MAP30 has them (backs to the
+    depot) (the reference's mend);
+  - the museum's wall MAP22's panels, none a line over another (the windows' pieces were lost where a pool's edge cut
+    the overlapping lines); its door a shut door 16 deep behind its face (AJ28DMD as the upper, as MAP22's AJQMD1),
+    still "Locked for the night.";
+  - the kiosk's handle with its plate (AJJ1KL0) on the fence east of the kiosk, as MAP22's, locked for the night;
+  - MAP22's walls of look 1 laid by their place (`m.align`: the fence, the museum, its windows, the shelter, the
+    kiosk, the lane's brick, the depot's gate; the first-aid post's fence under its sign laid with the sign; the wicket's
+    foot pegged as MAP22's), so that a pool's edge across a wall shows no seam and the columns are MAP22's;
+  - THEN's night sky (SKY_TAG 2962, MAP07's stars) over every open sector of the square and the street, appended to
+    the bus heads' tags; `map_return_depot.sky()` now skips a sector already tagged (it put out the heads' tags).
+- `src/zscript/map28depot.zs`: Map28DepotVoice.Open() reads a blind that is a floor (user_floors: open while its floor
+  stands lower than its shut height). The level's own script; the only change there.
+- `src/zscript/map28depottest.zs`: Blind() measures the opening under the head (96); MODE 13, the square
+  (`Square13`, `tools/smoke_MAP28_13.cfg`).
+
+### The sky rule's numbers, the tests
+
+- MODE 13 (new, 30 checks, none failed): the square and the lane open to the sky at 512, the bus's middle a body 144 high; the lines as
+  the clock says at 23.45 (N4 up, 5 and 2 down); at each of the eight doors an imp stepped in from the strip by TryMove:
+  through door 4's frame (its portal), held at doors 1, 2, 3, 5, 6, 7, 8 (its centre 16 short of the face); an imp's
+  fireball at 32 over the ground at each: through door 4, exploded at the blind at the other seven; a fireball from
+  the lane at 170 flies over the roof to the square; one at 32 into the body's side stops; lines 5 and 2 set running by
+  script: both blinds up, the imp and the fireball through doors 5 and 2 (the doorways' portals); he walks (real
+  movement) through door 4 into the night room, door 5 to the station, door 2 to the theatre.
+- Every MAP28 mode on the full build of the last code commit (2cf261c) against main's package,
+  passed / failed:
+  | mode | this task | main |
+  |---|---|---|
+  | 3 | 138 checks, 0 failed, the level left | 138, 0, left |
+  | 4 | 24, 0 | 24, 0 |
+  | 5 | 14, 0 | 14, 0 |
+  | 6 | 21 shots, done | 21, done |
+  | 7 | 100, 0 | 100, 0 |
+  | 8 | 120 shots, done | 120, done |
+  | 9 | 64, 0, left | 64, 0, left |
+  | 10 | 127, 0, left | 127, 0, left |
+  | 11 | 52 shots, done | 52, done |
+  | 12 | 65 shots, done | 65, done |
+  | 13 | 30, 0 (new) | (none) |
+  | 16 | 38, 0 | 38, 0 |
+  | 17 | 50 views, done | 50, done |
+  | 28 | 60 shots | 60 |
+- `tools/puzzle28.py` not changed and not run: the model does not read the map (its proof is main's).
+- mapcheck MAP28: 11 problems against main's 10; the new one is the SLOT below (the bench); the rest are main's.
+- thingcheck and itemcheck: 0 problems, as main's. budget: the same lines as main's (skill 3: 128 monsters, hp
+  25730, ammo 36210, x1.41; skill 1: 68, x2.52): the company is the same, the Finder's spots unmoved (the square's new
+  sectors and things come after the fights are placed).
+- bandcheck MAP28: 222 steps and 38 lintels (main 216 and 46). New: 10 steps on the benches' bodies (AJJ1BE0, the seat
+  against the ends: the same steps as MAP30's and MAP22's own bench bodies). Gone: the wicket's 4 (pegged as MAP22's)
+  and 9 lintels of the blinds (no ceilings now). One "new" lintel, the court's door AJHDOR in the hill, is the same line
+  as main's: bandcheck lists a lintel only when its picture is plain wall somewhere in the level, and the exchange's
+  door in the street is AJHDOR.
+- `tools/pkgdiff.py` (in the image) against main's package: maps/MAP28.wad, zscript/map28depot.zs,
+  zscript/map28depottest.zs; the other 6437 entries identical (every other map, AJEND17 among them); the classic package
+  identical.
+
+### squarecheck, before and after
+
+- Before (main): MAP28 THEN against MAP22 THEN (the second reading) 115 differences (south side 15, east 9, west 12,
+  north side and depot 16, gate and forecourt 29, pockets 11, lane 6, bus body 3, ground and pools 2, dressing 12);
+  against MAP30 THEN 142.
+- After: against MAP22 THEN 10: south side 1 (the 13th's paper AJ28DKP in the kiosk's front, MAP22's day's paper
+  AJJ1P07: the level's date), east side 1 (the brass door AJ28DBD, MAP22's shelter door AJJ1SD0: the level's door),
+  west side 1 (the museum's door AJ28DMD, MAP22's AJQMD1 without its lock plate: the level's), dressing 7 (the four
+  benches as bodies and the lane's lamps at (-256, 424) and (288, 424): the reference's two mends, MAP22's in task
+  `square-now`; the stop's NightClock: the level's clock). Against MAP30 THEN 111 (MAP30's own, task `square-30`).
+- The reference is still MAP30 in `tools/squarecheck.py` (task `square-now` turns it to MAP22): the proof was read
+  from its second reading, MAP28 THEN against MAP22 THEN, with no switch. `OWED`: MAP28's "bus body" and "ground and
+  pools" struck (nothing left against MAP30 either); the other eight reworded: MAP28 is MAP22 THEN's, what is left
+  against MAP30 is MAP30's, plus the level's own where a part has it. `--strict` fails as on main, on MAP29 THEN's
+  "ground and pools" alone (not this task's).
+
+### The views (`tools/square_shots.sh`, the THEN sheet and the eight single views of MAP28 at full size)
+
+MAP28's row is MAP22's row by night: the depot's range with its name over the bus from the square; the gateway with
+the bars and the street's fronts over the fence; the first-aid post, the shelter and the east house; the museum one
+building from the ground with AJ29QM over it; over the bus from the lane the south houses and the museum; the lane
+from both ends between the depot's range and the bus, the houses closing its ends; the gate from the north-east corner.
+No sky over a low wall, no house cut by sky over the bus, no seam, no stretched picture seen. From the square's middle
+facing south the bench before him fills the lower half of the view: its back is 44, over his eye at 41 (the
+reference's bench, the same in MAP22 once mended).
+
+### Departures from the brief, and what is weak
+
+- `src/zscript/map28depot.zs` changed (Open() for a blind that is a floor): the level's own script, needed by the block.
+  The blinds' look from inside the bus is the same slats; from the square the blind is the door's lower face up to the
+  lintel.
+- MAP22's `houses22` corner rule needed one guard (`inner()`, above) for a foot cut by a pool; MAP22's own square never
+  meets it.
+- The gate's bench is in one light (the forecourt's base + 25), so that no pool's edge cuts its sides into pieces laid
+  otherwise than MAP22's.
+- The lamps' pools are MAP28's own, unchanged (the reference's ground forced nothing); the street has MAP29's. The
+  fronts are out of the pools' light (`lit`); the low walls under the houses' soffits (the fence under the depot's range,
+  the south fence) still take the pools' light, in steps, as before.
+- mapcheck's new SLOT: the 32-wide nook between the east square bench (x 192) and the first-aid wall (x 224), from the
+  reference's bench as a body (MAP22 will have the same); no way leads through it.
+- Not played by anybody; the views are the software renderer's (his GLES may be darker).
