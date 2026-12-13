@@ -297,15 +297,12 @@ class Map30Company : EventHandler
 	// the tests' walks and views: every company out at the first tic, ambushers too (map30test.zs)
 	void TakeOut()
 	{
-		int n = 0;
-		for (int c = 0; c < N; c++)
-		{
-			Array<Actor> all;
-			let it = level.CreateActorIterator(TidOf(c));
-			Actor a;
-			while (a = it.Next()) if (a.bIsMonster || a is "AjarAmbush") all.Push(a);
-			for (int i = 0; i < all.Size(); i++) { all[i].ClearCounters(); all[i].Destroy(); n++; }
-		}
+		Array<Actor> all;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (CompanyOf(a) >= 0 && (a.bIsMonster || a is "AjarAmbush")) all.Push(a);
+		int n = all.Size();
+		for (int i = 0; i < n; i++) { all[i].ClearCounters(); all[i].Destroy(); }
 		mon.Clear(); monCo.Clear(); diedAt.Clear(); hx.Clear(); hy.Clear(); hz.Clear(); ha.Clear(); isAway.Clear();
 		items.Clear(); itemCo.Clear();
 		amb.Clear(); ambCo.Clear(); ambCause.Clear(); ambKind.Clear(); ambX.Clear(); ambY.Clear(); ambZ.Clear(); ambCame.Clear();
