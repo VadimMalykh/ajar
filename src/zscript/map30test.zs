@@ -1438,7 +1438,7 @@ class Map30Test : EventHandler
 			{
 				Check("yellowHomeLineStillDown", !h.carried && yellow.frame == F(129) && !F(106).door && !mc.LineStands(0), h.said .. "; " .. Old(106));
 				h.keepAmbushers = true;
-				adopted0 = mc.adopted;
+				adopted0 = mc.mon.Size();  // (PINK's THEN, YELLOW first taken, may come meanwhile: theirs is not counted)
 				TakeOrHang(mo, 105);       // BLUE first taken while YELLOW's line is down
 			}
 			else if (T() == 9)
@@ -1451,7 +1451,9 @@ class Map30Test : EventHandler
 			if (T() == 240)
 			{
 				CoState(0, l, a, hm);
-				Check("heldAmbushersDoNotCome", mc.adopted == adopted0 && AmbHeld(0, 0, n) == 10 && n == 10 && a == l, String.Format("adopted %d (were %d); held %d of %d; %s", mc.adopted, adopted0, AmbHeld(0, 0, n), n, CoS(0)));
+				int came = 0;
+				for (int i = adopted0; i < mc.mon.Size(); i++) if (mc.monCo[i] == 0) came++;
+				Check("heldAmbushersDoNotCome", came == 0 && AmbHeld(0, 0, n) == 10 && n == 10 && a == l, String.Format("YELLOW's NOW came %d (all adopted %d); held %d of %d; %s", came, mc.adopted, AmbHeld(0, 0, n), n, CoS(0)));
 				TakeOrHang(mo, 105);       // BLUE back in a
 			}
 			else if (T() == 243) TakeOrHang(mo, 129);      // YELLOW out of h2
