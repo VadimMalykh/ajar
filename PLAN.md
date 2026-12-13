@@ -1149,10 +1149,16 @@ version, not the map. Owed**, each struck by the task that builds it:
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
   the flood. The game is saved when he steps onto the gallery (a death costs the end, not the round); the save and
   the loudness of the three walls falling are not tried in real play (the tests have no sound).
-- **Company and fights NOW, THEN and BEFORE**: designed 2026-12-13 ("MAP30: company and fights, as designed: Doom
-  thins as he goes back", at the end; task `map30-company`, being built): each company is its line's and is gone
-  with its old door, nobody BEFORE, the bus shut to monsters. Until it is merged the town has Doom's tenants AFTER
-  only.
+- ~~**Company and fights NOW, THEN and BEFORE**~~ (built, task `map30-company`, 2026-12-13: "MAP30: company and
+  fights, as designed: Doom thins as he goes back" and "MAP30: company and fights, as built", at the end: each
+  company is its line's and is gone with its old door, nobody BEFORE, the bus shut to monsters; not played by him).
+  What it leaves owed:
+  - **The fights' balance, by his play.** Reckoned only (skill 3: NOW 78 monsters, ammunition x1.69; the necessary
+    way x1.60; THEN 18, x1.51). The High Street is one sightline from the square's gateway: the companies along it
+    wake together and fight each other before he is among them. If that is wrong in play: turn or part them.
+  - **The flood's balance again**: he can now reach the old hall with the market's rocket launcher and backpack.
+  - **A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
+    tested piece by piece (modes 12..18), not walked from the stop to THE END.
 - **Secrets**, one a time at least (the second version's stage 2 named them; left out of `map30-company`): none
   built, none designed.
 - **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);

@@ -1354,8 +1354,10 @@ COMPANY_NOW = [
       (69, 2700, -800, 180, DEAF), (69, 2740, -960, 180, DEAF), (66, 2780, -800, 180, DEAF), (66, 2670, -960, 180, DEAF)]),
 ]
 # NOW: BLUE first taken (YELLOW's line): ambushers in the night room's hall (out by its mouth into the forecourt and
-# through the gateway at him) and in X1 (a 48 drop out of it: they wait for him there), unseen from the square
-BLUE_TAKEN = [(3002, 2432, -320), (9, 2484, -346), (9, 2484, -294), (65, 2536, -346), (3001, 2536, -294),     # the hall
+# through the gateway at him) and in X1 (a 48 drop out of it: they wait for him there), unseen from the square.
+# The hall is a passage 96 wide: those who shoot stand nearest its mouth and the demon last (with the demon first
+# the others shot it in the back on the way out, it turned on them, and in one run of three none reached the square)
+BLUE_TAKEN = [(9, 2424, -346), (9, 2424, -294), (65, 2468, -346), (3001, 2468, -294), (3002, 2524, -320),     # the hall
               (3002, 2760, -50), (9, 2690, -40), (9, 2770, -210), (3001, 2700, -128), (3001, 2630, -230)]   # X1
 # THEN, by day: all PINK's (ten years)
 COMPANY_THEN = [
