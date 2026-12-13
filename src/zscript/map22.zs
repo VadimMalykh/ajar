@@ -955,7 +955,7 @@ class DayReturnTest : EventHandler
 		if (S()) Use(mo, 90);
 		if (S()) { Check("clockedTakenDown", h.carried == clocked && !F(124).door && !F(104).door, h.said); Next(); }
 		if (S()) { h.said = ""; Next(); }
-		if (S()) Put(mo, 192, OFF + 300, 270);
+		if (S()) Put(mo, 192, OFF + 280, 270);     // clear of the lane's bench (a body since task square-now: its end 28 high)
 		if (S()) Go(mo, 192, OFF + 200);
 		if (S()) Use(mo, 270);
 		if (S()) Wait(5);
