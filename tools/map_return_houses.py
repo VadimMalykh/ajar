@@ -10,10 +10,10 @@ same walls and the same rules in MAP22's NOW coordinates, put at MAP28's place b
   forecourt and the High Street to its cross street, seen and never entered, their fronts to 512 under the sky at
   512, lit as MAP29's street is on the same night (its base light, its lamps and their pools: map_secondfix's
   STREET_LAMPS where MAP22's street has them, HS_LAMPS), the street clock on its post by the gate at 23.45;
-- raise_square_sky(), houses(), depot(): the square's open ground to the sky at 512, a closing strip 8 deep along every
-  edge with no open ground beyond it, the strips the houses' feet (a soffit at 144) and every edge of a foot on open
-  ground the house's front 144..512 (MAP22's HOUSES22: MAP29's south houses, the museum's storeys, MAP09's houses east,
-  the bus depot's own range over the lane's north side);
+- raise_square_sky(), houses(): the square's open ground to the sky at 512, a closing strip 8 deep along every edge
+  with no open ground beyond it, the strips the houses' feet (a soffit at 144) and every edge of a foot on open ground
+  the house's front 144..512 (MAP22's HOUSES22: MAP29's south houses, the museum's storeys, MAP09's houses east; the
+  lane's north side the fence alone since task depot-fence, square22.band: until then the bus depot's own range);
 - sky_rule(): MAP22's sky rule (sky_rule22) for this square, asserted at the build.
 
 The fronts are lit at the square's night light whatever the ground before them (the lamps' pools are the ground's: a
@@ -31,9 +31,6 @@ HOUSES_W, HOUSES_E = "AJ8XS", "AJ9XS"    # the street's fronts: MAP08's houses (
 STORE_FRONT, BLIND, BLIND_SLOT = "AJ8Y3", "AJ29W1", "AJ29W2"    # the department store, its blinds down
 EXCH, EXCH_WIN, EXCH_PORCH, EXCH_SIGN = "AJ9Y1", "AJ9YB1", "AJ9YP1", "AJ29S2"     # the telephone exchange
 FIRST_AID_FRONT = "AJ29FA"               # MAP29's first-aid post on the forecourt's west wall
-DEPOT = "AJBD"                           # the lane's north side: the bus depot's street range (ajarmap.depot_front)
-DEPOT_SIGN = (0, 384)                    # its name over the bus gate (MAP22's coordinates)
-DEPOT_PHASE = -2176                      # its piers at every 128 of x as MAP30's (MAP22's coordinates)
 # MAP22's look 1 walls laid by world position along the wall (look22: the "laid" slots), the depot's bus gate (MAP22's
 # in pieces of 64), and the houses' fronts (as map_dayreturn's m.align): the same columns as MAP22's wherever a wall is
 # cut. Not the benches' sides: MAP22 lays only its square's by their place (look22's hook), the gate's bench from each
@@ -65,7 +62,7 @@ LAMP = 2028
 # holds it), the front over it (map_dayreturn.HOUSES22)
 HOUSES = [("south", (-504, GATE_Y, HS["WF"], -568), HOUSE_W),
           ("museum", (-640, GATE_Y, -440, -40), HOUSE_M),
-          ("north", (-640 + RING, 376, 640 - RING, 448), DEPOT),
+          # (no house on the north since task depot-fence: the fence alone, square22.band; until then the depot's range)
           ("west", (-640, -40, -600, 448), HOUSE_W),
           ("east", (HS["EF"] - RING, GATE_Y, 640, 448), HOUSES_E)]
 SQUARE_BOX = (-640, GATE_BACK, 640, 448)     # the square, its pockets, the strips round the bus, the lane, the street's mouth
@@ -394,80 +391,6 @@ def houses(cp, light):
     return foot, fronts
 
 
-def depot(cp, fronts, light):
-    """The lane's north side, the bus depot's own street range (map_dayreturn.depot22, by night the same pictures by
-    day, AJBD?0: night is the light): along the lane the range in bays, its name over the bus gate; over the porch the
-    bay standing forward, its front and its two sides."""
-    m, t = cp.m, "0"
-    runs = {}
-    for a, b, tex in fronts:
-        if tex != DEPOT:
-            continue
-        p = m.lineprops.pop(frozenset((a, b)))
-        assert set(p) <= {"upper", "dontpegtop", "lit"}, f"MAP28's depot: a front {a}-{b} with more on it: {p}"
-        if a[1] == b[1]:
-            runs.setdefault(("y", a[1] - cp.dy), []).append(sorted((a[0] - cp.dx, b[0] - cp.dx)))
-        else:
-            runs.setdefault(("x", a[0] - cp.dx), []).append(sorted((a[1] - cp.dy, b[1] - cp.dy)))
-    laid, keys = [], set(m.lineprops)
-    phase, sign = DEPOT_PHASE + cp.dx, (DEPOT_SIGN[0] + cp.dx, DEPOT_SIGN[1] + cp.dx)
-    for (axis, c), spans in sorted(runs.items()):
-        spans.sort()
-        merged = [list(spans[0])]
-        for u, v in spans[1:]:
-            if u == merged[-1][1]:
-                merged[-1][1] = v
-            else:
-                merged.append([u, v])
-        for u, v in merged:
-            if axis == "y" and c == 448 - RING:
-                s = sign if u + cp.dx <= sign[0] and sign[1] <= v + cp.dx else None
-                ajarmap.depot_front(m, cp.P((u, c)), cp.P((v, c)), t=t, sign=s, phase=phase)
-                laid.append(("range", u, v))
-            elif axis == "y" and c == 384 - RING and v - u == 112:
-                ajarmap.depot_piece(m, cp.P((u, c)), cp.P((v, c)), "P", t=t)
-                laid.append(("porch front", u, v))
-            elif axis == "x" and c in (416 - RING, 512 + RING) and v - u == 64:
-                ajarmap.depot_piece(m, cp.P((c, u)), cp.P((c, v)), "Q", t=t)
-                laid.append(("porch side", u, v))
-            else:
-                raise AssertionError(f"MAP28's depot: a front of the north side not placed: {axis} {c} {u}..{v}")
-    for k in set(m.lineprops) - keys:                   # (the range at the night's light, as the houses)
-        m.lineprops[k]["lit"] = light
-    return laid
-
-
-def depot_covers(cp, a, b):
-    """The edge a-b of the depot's foot on open ground is covered end to end by the depot's pictures by day,
-    top-pegged, each piece naming the whole picture it is a part of (map_dayreturn.depot_covers22)."""
-    m = cp.m
-    names = {f"AJBD{v}0" for v in "ABCSPQ"}
-    horiz = a[1] == b[1]
-    c, lo, hi = (a[1], min(a[0], b[0]), max(a[0], b[0])) if horiz else (a[0], min(a[1], b[1]), max(a[1], b[1]))
-    got = 0
-    for k, v in m.lineprops.items():
-        if len(k) != 2:
-            continue
-        p1, p2 = tuple(k)
-        if horiz and p1[1] == p2[1] == c:
-            u1, u2 = sorted((p1[0], p2[0]))
-        elif not horiz and p1[0] == p2[0] == c:
-            u1, u2 = sorted((p1[1], p2[1]))
-        else:
-            continue
-        if min(u2, hi) > max(u1, lo):
-            assert v.get("upper") in names and v.get("dontpegtop") and v.get("whole"), \
-                f"MAP28's sky rule: the depot's front at {tuple(k)} is not its picture ({v})"
-            w = v["whole"]
-            span = abs(w[1][0] - w[0][0]) + abs(w[1][1] - w[0][1])
-            along = [q[0] - cp.dx for q in w] if horiz else None
-            assert span == {"S": 384, "P": 112, "Q": 64}.get(v["upper"][4], 128) and \
-                (v["upper"][4] in "PQ" or all((e - DEPOT_PHASE) % ajarmap.DEPOT_BAY == 0 for e in along)), \
-                f"MAP28's sky rule: the depot's picture at {tuple(k)} laid off its place ({v})"
-            got += min(u2, hi) - max(u1, lo)
-    assert got == hi - lo, f"MAP28's sky rule: the depot's front at {a}-{b} not whole ({got})"
-
-
 def sky_rule(cp):
     """MAP22's sky rule (map_dayreturn.sky_rule22) for MAP28's square: no sky in the square's box lower than SKY_TOP but
     the stubs behind the bus's doors (their ceiling the sky at the door's height) and the blinds down (closed at the
@@ -509,10 +432,6 @@ def sky_rule(cp):
         tex = {name: tex for name, box, tex in HOUSES}[m.sectors[i]["d_house"]]
         for side, j, (a, b) in beside(rects, i):
             if open_top(m, j):
-                if tex == DEPOT:
-                    depot_covers(cp, a, b)
-                    n += 1
-                    continue
                 p = props_at(m, a, b)
                 assert p.get("upper") == tex and p.get("dontpegtop"), \
                     f"MAP28's sky rule: a house's foot {rects[i]} borders open ground at {a}-{b} with no front ({p})"

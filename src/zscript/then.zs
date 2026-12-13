@@ -952,7 +952,11 @@ class AjarThenHandler : EventHandler
 					moving = true;
 					s.MoveFloor(secFSpeed[i], s.floorplane.PointToDist(s.centerspot, want), -1, want > now ? 1 : -1, false);
 					double got = FloorZ(s);
-					if (abs(got - now) > 0.001) { heard = true; hearMove[i] |= abs(want - got) <= 0.01 ? HM_FLOOR | HM_ARRIVED : HM_FLOOR; }
+					// (a leaf that is a floor, user_leaf: the depot's gate since task depot-fence, sounds as a leaf: going
+					// down it opens, coming up it closes, and up where it is going it lands; else a floor's start and stop)
+					if (abs(got - now) > 0.001 && s.GetUDMFInt('user_leaf'))
+						{ heard = true; hearMove[i] |= got < now ? HM_UP : (abs(want - got) <= 0.01 ? HM_DOWN | HM_LANDED : HM_DOWN); }
+					else if (abs(got - now) > 0.001) { heard = true; hearMove[i] |= abs(want - got) <= 0.01 ? HM_FLOOR | HM_ARRIVED : HM_FLOOR; }
 				}
 				Flat(i, c);
 			}
@@ -1027,6 +1031,7 @@ class AjarThenHandler : EventHandler
 	Array<AjarThenCause> lvCause;
 	Array<string> lvName;      // NAME
 	Array<int> lvPre;          // the cause's timesSet when USE began (WorldLinePreActivated)
+	Array<int> lvPart;         // the side part its picture is on (Side.mid, or Side.bottom: a lever on a step's face)
 
 	void HearSetup()
 	{
@@ -1055,9 +1060,13 @@ class AjarThenHandler : EventHandler
 			if (l.special != 130 || !l.sidedef[0]) continue;
 			let c = FindCause(l.args[0]);
 			if (!c) continue;
+			// the picture is the line's middle texture, or (a lever on a step's face: the depot's gate lever on the
+			// wall under the fence since task depot-fence) its lower one when it has no middle
+			int part = Side.mid;
 			string nm = TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+			if (nm == "" || nm == "-") { part = Side.bottom; nm = TexMan.GetName(l.sidedef[0].GetTexture(Side.bottom)); }
 			if (nm == "" || nm == "-" || !TexMan.CheckForTexture(nm .. "U", TexMan.Type_Any).IsValid()) continue;
-			lvLine.Push(i); lvCause.Push(c); lvName.Push(nm); lvPre.Push(-1);
+			lvLine.Push(i); lvCause.Push(c); lvName.Push(nm); lvPre.Push(-1); lvPart.Push(part);
 		}
 		Levers();
 	}
@@ -1154,12 +1163,18 @@ class AjarThenHandler : EventHandler
 			if (!c) continue;
 			Side sd = level.lines[lvLine[k]].sidedef[0];
 			string want = c.setting ? lvName[k] .. "U" : lvName[k];
-			if (!(TexMan.GetName(sd.GetTexture(Side.mid)) ~== want)) sd.SetTexture(Side.mid, TexMan.CheckForTexture(want, TexMan.Type_Any));
+			int part = lvPart[k];
+			if (!(TexMan.GetName(sd.GetTexture(part)) ~== want)) sd.SetTexture(part, TexMan.CheckForTexture(want, TexMan.Type_Any));
 		}
 	}
 
 	// (the tests) the picture lever line `li` shows now
-	string LeverShows(int li) { return li >= 0 && li < level.lines.Size() && level.lines[li].sidedef[0] ? TexMan.GetName(level.lines[li].sidedef[0].GetTexture(Side.mid)) : ""; }
+	string LeverShows(int li)
+	{
+		if (li < 0 || li >= level.lines.Size() || !level.lines[li].sidedef[0]) return "";
+		for (int k = 0; k < lvLine.Size(); k++) if (lvLine[k] == li) return TexMan.GetName(level.lines[li].sidedef[0].GetTexture(lvPart[k]));
+		return TexMan.GetName(level.lines[li].sidedef[0].GetTexture(Side.mid));
+	}
 
 	override void WorldLinePreActivated(WorldEvent e)
 	{

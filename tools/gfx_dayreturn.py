@@ -24,8 +24,8 @@ Others:
   AJ22TT      64x128  the shelter's wall piece with the stop's sign and its
                       timetable THEN, new (where the old one is AJQSA); line 4
                       has a dash
-  AJ22P4     128x512  the depot's brick (AJQB) with the fitters' tag THEN over
-                      the clocked door: FOUND IN THE YARD. NOT OURS.
+  (AJ22P4, the depot's brick with the fitters' tag over the clocked door: since
+  task depot-fence on the garage's ground storey, gfx_depot.garage, AJBHDP0)
 Doom's stone NOW (doors 1, 5 and 6 of the old bus, the shelter's brass frame)
 is the IWAD's own TANROCK2, as MAP21's: nothing is drawn for it.
 """
@@ -279,20 +279,6 @@ def timetable_on(im):
     return im
 
 
-def fitters_plate(out):
-    """The depot's brick, 128 by 512 (laid from its foot: dontpegbottom), with
-    the fitters' tag THEN at 96..144 over the floor, as fitters write one: a
-    card tied to a nail, FOUND IN THE YARD. / NOT OURS. (PLAN.md, "MAP22
-    bigger": nobody in the town made the clocked door)."""
-    brick = unpng(out["textures/AJQB.png"])
-    w, h = 128, 512
-    im = Img(w, h)
-    for y in range(h):
-        for x in range(w):
-            im.px[y * w + x] = list(brick.px[((y - h) % brick.h) * brick.w + x % brick.w])
-    out["textures/AJ22P4.png"] = fitters_tag_on(im).png()
-
-
 def fitters_tag_on(im):
     """The fitters' tag drawn on `im` (128 x 512: the depot's wall, its last row at the depot's floor)."""
     w, h = im.w, im.h
@@ -317,18 +303,19 @@ def fitters_tag_on(im):
 # The first-aid posts and the depot's bus gate, each THEN and NOW (N: forty years on). Those on a town wall are drawn
 # on that wall (the fence AJQF, 144 high; the depot's brick AJQB, from its ceiling at 512), row 0 at the wall's top,
 # and laid as the wall is; with a look (tools/look22.py) the same drawing goes on the look's wall THEN (the slots FQ,
-# HQ, FD, HD, GL, KL of tools/gfx_look22.py: the *_on functions below). The kiosk's shutter (PLAN.md, "MAP22: the
+# HQ, GL, KL of tools/gfx_look22.py: the *_on functions below). The kiosk's shutter (PLAN.md, "MAP22: the
 # kiosk's shutter") wears the posts' slats, AJ22FS and AJ22FSN.
-#   AJ22FQ, AJ22FD    the shutter's box over a post's niche with the plate FIRST AID: on the fence, on the brick
-#   AJ22HQ, AJ22HD    a post's handle beside its niche (a red box, a white cross, the handle down)
+#   AJ22FQ            the shutter's box over a post's niche with the plate FIRST AID, on the fence
+#   AJ22HQ            a post's handle beside its niche (a red box, a white cross, the handle down)
+#   (the depot's post's, on the brick: since task depot-fence on the garage's ground storey, gfx_depot.garage)
 #   AJ22GL            the bus gate's lever, on the depot's brick by the gate (a grey-blue box, the plate GATE)
 #   AJ22KL            the kiosk's shutter's handle, on the fence beside the canopy: the gate's lever, the plate KIOSK
 #                     (34 wide: GATE's is 30), the slot KL
 #   AJ22FS            a post's roll shutter (galvanised slats, its bottom rail), 64 x 128, laid from its edge
 #   AJ22GS            the bus gate's shutter (painted slats, its bottom rail), 64 x 256, laid from its edge
-# THEN thrown: AJ22HQU, AJ22HDU, AJ22GLU, AJ22KLU, each handle's twin with the handle turned up in its slot, shown
+# THEN thrown: AJ22HQU, AJ22GLU, AJ22KLU, each handle's twin with the handle turned up in its slot, shown
 # while its cause is not in setting 0 (then.zs, AjarThenHandler.Handles: a lever picture NAME with a twin NAME + U)
-# NOW: AJ22FQN, AJ22FDN (the box rusted, the plate faded), AJ22HQN, AJ22HDN, AJ22GLN, AJ22KLN (the box rusted, the
+# NOW: AJ22FQN (the box rusted, the plate faded), AJ22HQN, AJ22GLN, AJ22KLN (the box rusted, the
 # handle gone, two bolt holes), AJ22FSN (what is left of the shutter: a rusted stub under its box), AJ22GSN (the gate's
 # shutter rusted through)
 RUST, RUST_DARK = (112, 70, 40), (46, 32, 22)
@@ -387,14 +374,15 @@ def plate_on(im, z0, top, now=False, seed=2250):
     return im
 
 
-def handle_on(im, z0, ground, now=False, gate=False, seed=2260, word="GATE", up=False):
+def handle_on(im, z0, ground, now=False, gate=False, seed=2260, word="GATE", up=False, hand=72):
     """A post's handle (`gate`: the bus gate's lever, its plate `word`: GATE, or KIOSK for the kiosk's shutter) on
     `im`, a wall whose row 0 is at z0: a box at hand height over `ground`, the handle down in its slot. NOW the box
     rusted, the handle gone, two bolt holes where it was. `up` (THEN): the same handle thrown, its arm turned over in
     the same slot so that the knob stands at the slot's top (the cause's other setting: then.zs shows the twin NAME + U
     of a lever picture while its cause is not in setting 0; PLAN.md, "Long causes are heard; MAP22's handles move and
-    click")."""
-    cy = z0 - (ground + 72)
+    click"). `hand`: the box's middle over the ground (the depot's gate lever lower, GATE_HAND: its plate under the
+    fence's top since task depot-fence, the wall it is on a step under the fence)."""
+    cy = z0 - (ground + hand)
     x1, x2, y1, y2 = 20, 44, cy - 22, cy + 22
     body = GATE_BLUE if gate else POST_RED
     im.rect(x1 - 1, y1 - 1, x2 + 1, y2 + 1, shade(body, 0.45))
@@ -473,8 +461,12 @@ def handle_brick_on(im):
     return handle_on(im, 512, DEPOT_D)
 
 
+GATE_HAND = 56                          # the depot's gate lever's box's middle over the yard's ground (its plate's top
+                                        # 139: under the fence's 144, the wall's top since task depot-fence)
+
+
 def gate_lever_on(im):
-    return handle_on(im, 512, DEPOT_D, gate=True)
+    return handle_on(im, 512, DEPOT_D, gate=True, hand=GATE_HAND)
 
 
 def kiosk_lever_fence_on(im):
@@ -491,7 +483,7 @@ def handle_brick_up_on(im):
 
 
 def gate_lever_up_on(im):
-    return handle_on(im, 512, DEPOT_D, gate=True, up=True)
+    return handle_on(im, 512, DEPOT_D, gate=True, up=True, hand=GATE_HAND)
 
 
 def kiosk_lever_fence_up_on(im):
@@ -516,17 +508,15 @@ def long_causes(out):
     B = lambda: tiled(brick, 64, 512)
     out["textures/AJ22FQ.png"] = first_aid_fence_on(F()).png()
     out["textures/AJ22FQN.png"] = plate_on(F(), 144, POST_TOP, now=True).png()
-    out["textures/AJ22FD.png"] = first_aid_brick_on(B()).png()
-    out["textures/AJ22FDN.png"] = plate_on(B(), 512, DEPOT_D + POST_TOP, now=True).png()
     out["textures/AJ22HQ.png"] = handle_fence_on(F()).png()
     out["textures/AJ22HQN.png"] = handle_on(F(), 144, 0, now=True).png()
-    out["textures/AJ22HD.png"] = handle_brick_on(B()).png()
-    out["textures/AJ22HDN.png"] = handle_on(B(), 512, DEPOT_D, now=True).png()
+    # (AJ22FD, AJ22FDN, AJ22HD, AJ22HDN, the depot's post's plate and handle: since task depot-fence on the garage's
+    # ground storey, gfx_depot.garage: AJBHFD0, AJBHFDN, AJBHHD0, AJBHHDN)
     out["textures/AJ22GL.png"] = gate_lever_on(B()).png()
-    out["textures/AJ22GLN.png"] = handle_on(B(), 512, DEPOT_D, now=True, gate=True).png()
+    out["textures/AJ22GLN.png"] = handle_on(B(), 512, DEPOT_D, now=True, gate=True, hand=GATE_HAND).png()
     out["textures/AJ22KL.png"] = kiosk_lever_fence_on(F()).png()
     out["textures/AJ22KLN.png"] = handle_on(F(), 144, 0, now=True, gate=True, seed=2300, word="KIOSK").png()
-    for name, wall, fn in (("AJ22HQ", F, handle_fence_up_on), ("AJ22HD", B, handle_brick_up_on),
+    for name, wall, fn in (("AJ22HQ", F, handle_fence_up_on),
                            ("AJ22GL", B, gate_lever_up_on), ("AJ22KL", F, kiosk_lever_fence_up_on)):
         out[f"textures/{name}U.png"] = fn(wall()).png()
         thrown(name)
@@ -598,6 +588,5 @@ def make(out):
     sky(out)
     brass_door(out)
     timetable(out)
-    fitters_plate(out)
     long_causes(out)
     gateway(out)

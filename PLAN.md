@@ -61859,9 +61859,12 @@ round the square THEN, the bus a block"), in the comparison's common frame (MAP2
 is in `tools/squarecheck.py`). In short: the open ground under the sky at 512; houses to 512 over the south side (the
 kiosk under the south house's foot, stepped round it), the west side (the museum one building from the ground up, its
 porch and door, AJ29QM over it) and the east side (AJ9XS, over the shelter's side); the pockets 240 wide past the
-bus's ends; the lane behind the bus walked, the bus depot's own range over its north side with the name over the bus
-gate, the porch's bay standing forward; the bus a true block (`ajarmap.bus(block=)`, `bus_ends(block=True)`,
-`bus_body()`); the gateway in the south side: two stone piers, no lintel, the street open to the sky over it, the
+bus's ends; the lane behind the bus walked, on its north side the depot's fence alone, 144 high, with the bus gate, the
+wicket and the DEPOT porch, the open sky over it and the depot's yard behind it closed by the depot's garage and its two
+wings to 512 (until 2026-12-13 the depot's own range stood over the fence, with the name over the bus gate and the
+porch's bay standing forward; task `depot-fence`, in the section "The depot's side of the square: the fence alone",
+took it away at Vadim's word); the bus a true block (`ajarmap.bus(block=)`, `bus_ends(block=True)`, `bus_body()`); the
+gateway in the south side: two stone piers, no lintel, the street open to the sky over it, the
 forecourt and the High Street behind it with their fronts to 512; the dressing: the kiosk, the museum's porch, the
 shelter (an L of roof, the stop's ground open), the first-aid post on the east fence, the benches, tubs, bins, lamps,
 the notices and posters on the walls, the clock.
@@ -61888,8 +61891,9 @@ the notices and posters on the walls, the clock.
   night changes the light, the lamps' pools and the sky's picture, nothing else.
 - NOW (MAP10, MAP22, MAP29 after the turn, MAP30): the reference's area, wall for wall and thing for thing, forty
   years on: each picture its NOW counterpart (MAP10's and MAP22's NOW pictures for the kiosk, the museum, the shelter,
-  the fence and the dressing; MAP30's NOW pictures for the houses' fronts and the depot's range, `AJBD*` without the
-  `0`; a NOW picture is drawn where none exists, the museum's storeys among them), the old bus (livery B) a block, the
+  the fence and the dressing; MAP30's NOW pictures for the houses' fronts and, since task `depot-fence` (2026-12-13),
+  for the depot's garage and its wings, `AJBG*` without the `0`, as they were for the depot's range, `AJBD*`, until
+  then; a NOW picture is drawn where none exists, the museum's storeys among them), the old bus (livery B) a block, the
   sky NOW's own (MAP10's brown sky: MAP30's NOW has stars, which is wrong), the lamps' pools as MAP29's NOW has them.
   The table THEN picture -> NOW picture is written once, by the task that brings MAP22's NOW and MAP10 to it (task
   `square-now`), and the other maps take it from there.
@@ -61906,10 +61910,12 @@ thing that is the same thing everywhere: **the gateway** (the same piers everywh
 NOW (MAP10, MAP22, MAP29), or open with that panel torn down (MAP30 NOW) or with the gate away (MAP30 THEN, BEFORE):
 the level's own state, as a door's), the kiosk's shutter and door, the depot's gate leaf up or down, the first-aid
 post's shutter; monsters, pick-ups, starts, ids, tags, specials; a frame a level has let into a wall for its puzzle
-(MAP30's in the south fence). What lies outside the area is each level's (the depot's yard, the rooms behind the
-fronts), but what is SEEN from the square is part of it: the street's fronts over the gateway stand at every time in
-every map, as seen-only ground where the level does not walk the street (MAP22's builder of the forecourt and street,
-"THE GATE AND THE HIGH STREET"), wearing MAP29's street at that time.
+(MAP30's in the south fence). What lies outside the area is each level's (the rooms behind the fronts; the depot's
+yard as a place to walk: since task `depot-fence`, 2026-12-13, its walls are seen over the fence and are the same
+everywhere, entered in MAP10, MAP22 and MAP28, scenery in MAP29 and MAP30), but what is SEEN from the square is part
+of it: the street's fronts over the gateway stand at every time in every map, as seen-only ground where the level
+does not walk the street (MAP22's builder of the forecourt and street, "THE GATE AND THE HIGH STREET"), wearing
+MAP29's street at that time.
 
 **How it is proved.** `tools/squarecheck.py`: its reference becomes MAP22 for NOW and THEN (MAP30 for BEFORE and
 AFTER, where it stands alone); each task strikes its map's groups from `OWED` as it mends them, and when none is left
@@ -62589,3 +62595,77 @@ armrest is a step of 24). bandcheck: new steps are the bench's faces (an armrest
 picture). The package against main's: the five maps, their scripts, the pictures of the place, AJEND14, 18 and 19 (18
 and 19 taken again with the place's bench), mapinfo.txt's comment; every other entry identical. squarecheck runs in
 the build and passed. Sheets looked at by the session: every row MAP22's at its time.
+
+## The depot's side of the square: the fence alone (task `depot-fence`, 2026-12-13)
+
+Vadim's notes, in MAP22's lane and yard by day (two pictures: the lane at the bus gate looking north-east, with the
+depot's range over the fence, and the yard looking south at the range's back):
+
+- "Do we need this wall with windows above bus depot?"
+- "When we go to other side it's just wall"
+- "Maybe for bus depot side just fence will be enough as it was before?"
+- "It's of course for the all maps where we see this place"
+
+**What was built.** The depot's range is gone from every map and every time. The lane's north side is the fence alone,
+144 high, under the open sky at 512, with the bus gate, the wicket and the DEPOT porch in it. No sky is lower than
+512 over the fence or behind it. The fence stands on the depot's wall (y 448..544), whose top is the fence's top; every
+line of that top blocks monsters, flyers and sound, and none of them blocks sight (`square22.band`). Behind the fence
+is the depot's yard, closed on its three other sides by the depot's own buildings, which are seen the same from the
+lane, the square and the yard: the garage on the north (y 992) and its two wings on the west and the east (x 512..640
+each side), all to 512. Their fronts are the range's pictures (the arched windows, BUS DEPOT over the garage's three
+bays) over a ground storey to 168 with a stone course to 176 and steel bay doors under the three bays; one door in
+each wing (`tools/gfx_depot.py`, `square22.garage`). THEN the doors are painted, NOW rusted, MAP30 AFTER takes them
+through after30's pass (`AJ30ABG*`). What was drawn on the yard's walls is kept on the ground storey: the first-aid
+post with its FIRST AID plate, the post's handle, the gate's lever, and by day the bay board (west wing) and the NO
+SMOKING sign (east wing).
+
+- The bus gate's leaf is now a floor, as MAP28's blinds since the squares' join: shut, its top is at the fence's 144
+  under the open sky; open, it sinks into the ground. Its face blocks USE. The passage behind it is open to the sky.
+  Each map keeps its own state: MAP22 THEN raises and lowers it by its cause as before (open: down to the ground);
+  MAP22 NOW it is shut at the start and stuck 16 over the ground when it was opened THEN; MAP28 it is shut and its
+  lever refuses ("Locked for the night"); MAP10, MAP29 and MAP30 it is shut at every time, NOW rusted (`AJ22GSN`).
+- The wicket's passage and YELLOW's far side are open to the sky. The roofs that were ceilings are 3D floors under
+  the open sky (`square22.roof3d`, `roof_over`): the DEPOT porch (128..144), YELLOW's canopy (144..160, its far side
+  under the sky at the door's head), MAP10's canopy under the hole from PINK's room (208..240).
+- MAP22 (THEN and NOW), MAP10 and MAP28 enter the yard: it is seen as it is. MAP10 is built as MAP22 NOW: it now has
+  the gate's passage behind the leaf (three steps up to the yard's ground) and the gate's lever on the yard's wall,
+  dead, as MAP22 NOW has them; before, MAP10's yard showed no gate at all.
+- MAP29 (THEN and NOW) and MAP30 (all four times) never enter the yard. It is built there as scenery
+  (`square22.standin_yard`): the yard's ground and the garage and its wings round it, empty. Left out there: the
+  buses, the benches, the lamps, the first-aid post and everything that hangs on the yard's walls, since no line of
+  the yard is seen from the lane below about 183 (the wings) and 330 (the garage). The fence's line holds a monster
+  or a flyer on the lane's side at any height up to the sky.
+
+**Decisions** (the session's, Claude on Fable, and its worker on Opus; not Vadim's):
+
+- The yard is closed by the depot's garage and wings to 512, not by low walls or a sky trick.
+- The ground storey is 168 high with a stone course to 176 (144 was asked; the dressings on the yard's walls did
+  not fit under it). The first-aid post's niche is 24 lower (its top 96 over the ground), and the gate's lever is
+  drawn lower on its picture (`GATE_HAND` 56), so that both stand under the stone course.
+- Bay doors only under BUS DEPOT's three bays; one door in each wing.
+- The bay board and NO SMOKING were on the range's walls THEN; they are on the wings' ground storey THEN only.
+- The gate's leaf as a floor (see above). It reads as a shut gate from his picture 1's place (sheet `views/MAP22`,
+  view 0).
+- The YELLOW stub's walls are two-sided, so that its far side stands under the open sky.
+- By day the wicket's lane brick is laid from the lane's sky at 512 (`dontpegbottom`, offset 64), as MAP22's look lays
+  it; the yard's brick by day from 512 down 16, as MAP22's look lays it (`square22.BRICK_LOOK_Y`).
+- The fence's top lines are left alone by MAP10's and MAP22's wall-carrying hook (`carried`): it had pegged the
+  fence's top from the lane's sky, 64 rows off.
+
+**Taken out, after checking that nothing uses them:** the range's pictures (`AJBD*`, `AJ30ABD*`, `AJJ1DP0`), MAP22's
+plate and handle drawn on the old brick (`AJ22FD`, `AJ22FDN`, `AJ22HD`, `AJ22HDN`, `AJ22HDU`, `AJ22P4`; their
+successors are `AJBH*`), the look's slots DP, FD and HD, and the look's names `AJJ1FD0`, `AJJ1HD0`, `AJJ1HD0U` (a map
+that writes them gets the garage's dressing). `AJJ1DB0` is now the yard's brick, 96 high (it was the range's 464),
+`AJJ1DB1` the lane's brick, 144 high.
+
+**The checks** (package built from the worktree into scratch, build 5):
+
+CHECKS-GO-HERE
+
+**What to look at when playing.** MAP22 THEN at his picture 1's place (the lane by the bus gate, looking north-east)
+and in the yard looking south; MAP22 NOW the same; MAP10's yard looking south (the gate's passage and the dead lever);
+MAP28's yard at night (the garage, the first-aid post, the stand's notch); MAP29 and MAP30 from the lane and the
+square (the garage over the fence).
+
+**Not done.** Not played by him. The yard in MAP29 and MAP30 is empty scenery (above). MAP30 NOW's three cacodemons
+are task `map30-company`'s; here the fence was tested with a cacodemon spawned for the test.

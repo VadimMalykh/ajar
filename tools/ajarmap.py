@@ -939,38 +939,29 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
 DEPOT_BAY = 128         # the depot's range: a bay from the middle of one pier to the middle of the next
 
 
-def depot_front(m, a, b, *, t="", sign=None, phase=0):
-    """The bus depot's street range (tools/gfx_depot.py; task map30-depot, 2026-12-13) as the upper texture of the
-    front line a-b (axis-aligned, either way round): a house's front from its foot up to the sky's edge, top-pegged
-    (the pictures are 368 high: from 144 to 512). `t` the time's letter of the pictures ("0" by day, "" forty years
-    on). The piers stand at every DEPOT_BAY of the wall's coordinate from `phase`; the line is cut there and each piece
-    shows its part of its bay (whole=: a piece cut again by anything else keeps its place), the bay k (its first pier
-    at phase + 128 k) the variant "ABC"[k % 3]. `sign` (from, to) on the wall's coordinate, 384 long on the piers: the
-    piece with the name over it (AJBDS) there instead, laid as one picture, its left as the wall is looked at."""
+def depot_front(m, a, b, *, t="", phase=0, part="upper"):
+    """The bus depot's range (tools/gfx_depot.py; task map30-depot, 2026-12-13) on the line a-b (axis-aligned, either
+    way round): as its upper texture, a house's front from its foot up to the sky's edge, top-pegged (the pictures are
+    368 high: from 144 to 512); `part` "mid", the middle texture of a one-sided wall from 144 to the sky (task
+    depot-fence: the garage's wings' ends over the fence's last 120 at each end of the lane, square22.band). `t` the
+    time's letter of the pictures ("0" by day, "" forty years on). The piers stand at every DEPOT_BAY of the wall's
+    coordinate from `phase`; the line is cut there and each piece shows its part of its bay (whole=: a piece cut again
+    by anything else keeps its place), the bay k (its first pier at phase + 128 k) the variant "ABC"[k % 3]. (Until
+    task depot-fence also the name BUS DEPOT over three bays, `sign`, and depot_piece() for the porch's bay: the range
+    stood over the whole lane.)"""
     horiz = a[1] == b[1]
     assert horiz or a[0] == b[0], (a, b)
     lo, hi = sorted((a[0], b[0]) if horiz else (a[1], b[1]))
     at = (lambda u: (u, a[1])) if horiz else (lambda u: (a[0], u))
-    cuts = {lo, hi} | set(range(lo - (lo - phase) % DEPOT_BAY + DEPOT_BAY, hi, DEPOT_BAY))
-    if sign:
-        assert sign[1] - sign[0] == 3 * DEPOT_BAY and (sign[0] - phase) % DEPOT_BAY == 0, sign
-        cuts |= {u for u in sign if lo < u < hi}
-    cuts = sorted(cuts)
+    cuts = sorted({lo, hi} | set(range(lo - (lo - phase) % DEPOT_BAY + DEPOT_BAY, hi, DEPOT_BAY)))
     for u, v in zip(cuts, cuts[1:]):
         m.cut(at(u), at(v))
-        if sign and sign[0] <= u and v <= sign[1]:
-            name, whole = f"AJBDS{t}", (at(sign[0]), at(sign[1]))
+        k = (u - phase) // DEPOT_BAY
+        name, whole = f"AJBD{'ABC'[k % 3]}{t}", (at(phase + DEPOT_BAY * k), at(phase + DEPOT_BAY * (k + 1)))
+        if part == "mid":
+            m.line(at(u), at(v), mid=name, whole=whole)
         else:
-            k = (u - phase) // DEPOT_BAY
-            name, whole = f"AJBD{'ABC'[k % 3]}{t}", (at(phase + DEPOT_BAY * k), at(phase + DEPOT_BAY * (k + 1)))
-        m.line(at(u), at(v), upper=name, dontpegtop=True, whole=whole)
-
-
-def depot_piece(m, a, b, part, *, t=""):
-    """One picture of the depot's range on the front line a-b, from its left as it is looked at: part "P" the front of
-    a bay standing forward of the range (112 long), "Q" that bay's side (64 long). As depot_front()."""
-    m.cut(a, b)
-    m.line(a, b, upper=f"AJBD{part}{t}", dontpegtop=True, whole=(a, b))
+            m.line(at(u), at(v), upper=name, dontpegtop=True, whole=whole)
 
 
 def rect4(x1, y1, x2, y2):

@@ -330,10 +330,12 @@ BUSES = dict(ftex="AJQRF" if LOOK else "AJSTEEL", side="AJBUS", floor=D + ajarma
 ajarmap.fitted(m, (-512, 192 + DY, 512, 640 + DY), [
     ((-448, 384 + DY, -128, 512 + DY), BUSES), ((128, 448 + DY, 448, 576 + DY), BUSES),
     ((-64, 576 + DY, 64, 640 + DY), dict(WOOD, floor=D + 48)),
-    ((176, 576 + DY, 336, 640 + DY), dict(low(D + 32), lift=D + 160 - 512)),   # under the hole from PINK's room
-    ((-64, 192 + DY, 64, 256 + DY), dict(low(D), lift=D + 128 - 512)),      # over YELLOW's far side
-], floor=D, light=NIGHT, ftex="AJQOC" if LOOK else "AJSTEEL", **OPEN)       # (a porch's wall laid as the yard's: lift)
-recess((-32, 192 + DY), (32, 192 + DY), (0, -1), D, far_id(YELLOW), 101, far_colour=YELLOW)
+    ((176, 576 + DY, 336, 640 + DY), low(D + 32)),                         # under the hole from PINK's room
+    ((-64, 192 + DY, 64, 256 + DY), dict(low(D), ceil=square22.FENCE_TOP)),   # over YELLOW's far side
+], floor=D, light=NIGHT, ftex="AJQOC" if LOOK else "AJSTEEL", **OPEN)       # (both roofs under the open sky since task
+# depot-fence: 3D floors, before finish() below; until then each a ceiling with the yard's wall over it: lift)
+recess((-32, 192 + DY), (32, 192 + DY), (0, -1), D, far_id(YELLOW), 101, far_colour=YELLOW,
+       stub=square22.YELLOW_STUB)   # (its stub 72 since task depot-fence: square22.YELLOW_STUB)
 # the gate: out to the lane behind the bus, a step down, and never in. It takes
 # a door through: with a hole for empty hands only, whoever carried YELLOW in
 # here had shut the depot for good (the solver)
@@ -452,6 +454,8 @@ for a, b in (((-1184, -432), (-1184, -400)), ((-1184, -400), (-1184, -368))):
 def carried(ld, sides, a, b, si, other, given):
     if other is None or given["mid"] not in (None, "AJWIN"):          # (a window's glass is as tall as its opening)
         return
+    if ld.get("blockfloaters"):         # the depot's fence's top (square22.band, task depot-fence): its lowers pegged
+        return                          # to the fence's top as the fence's one-sided pieces were, not from the lane's sky
     if re.match(r"^AJ[A-Z]US", given["lower"] or ""):  # a block bus's face: its panels laid from their foot, as bus() lays
         return                                          # them (a plain panel was carried down from the strip's sky)
     for part, flag, shows in (("top", "dontpegtop", lambda s, o: s["ceil"] > o["ceil"]),
@@ -650,6 +654,34 @@ ajarmap.ambush(m, 10 + BLUE, REVENANT, (1730, 1100), (1980, 1100), angle=90)
 SQUARE_TAG = 2280
 square22.bench_bodies(m, HERE, now=True)
 _used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
+# the depot's side of the square as MAP22 NOW's (task depot-fence, 2026-12-13; square22, "THE DEPOT'S SIDE OF THE
+# SQUARE"): the depot's wall under the fence, the gate's leaf, the wicket and YELLOW's far side open to the sky over it,
+# the yard's walls the garage's and its wings', the roofs under the open sky (the depot's porch, YELLOW's canopy, the
+# canopy under the hole from PINK's room: 3D floors, tags from DEPOT_TAG, control sectors west of the bus's heads')
+# The bus gate as MAP22 NOW's (map_dayreturn, DGATE): behind its leaf (square22.fixtures_now: shut) the three steps
+# up to the yard's ground in the wall's thickness, open to the sky, and its lever on the yard's wall beside it, dead
+# (until task depot-fence the leaf was a closed sector with the depot's brick behind it: no way to it from the yard)
+for _y1, _y2, _f in ((464, 480, 16), (480, 496, 32), (496, 192 + DY, D)):
+    m.sector(rect(square22.DGATE[0], _y1, square22.DGATE[1], _y2), floor=_f, ceil=176, light=NIGHT, wall="AJTRIM",
+             ftex="AJTRIMF", ctex="AJTRIMF")
+m.cut((256, 192 + DY), (320, 192 + DY))
+m.line((256, 192 + DY), (320, 192 + DY), mid="AJ22GLN")
+DEPOT_TAG = 2260
+_dctl = (min(p[0] for poly in m.polys for p in poly) - 768, 0)
+square22.roof_over(m, HERE, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=DEPOT_TAG, control=_dctl, light=NIGHT,
+                   sides=Q("AJQDF") or "AJTRIM")
+square22.roof_over(m, HERE, (-64, 192 + DY, 64, 256 + DY), square22.FENCE_TOP, square22.FENCE_TOP + 16,
+                   tag=DEPOT_TAG + 1, control=(_dctl[0], 96), light=NIGHT, sides="AJTRIM")
+square22.roof_over(m, HERE, (176, 576 + DY, 336, 640 + DY), D + 32 + 128, PF + 96, tag=DEPOT_TAG + 2,
+                   control=(_dctl[0], 192), light=NIGHT, sides="AJTRIM")
+square22.band(m, HERE, fence=FENCE, brick=BRICK, top="AJQOC" if LOOK else "AJSTEEL", west="AJ29QW",
+              east=square22.HOUSES_E, t="", light=NIGHT,
+              low=((-32, 192 + DY - ajarmap.DEPTH - square22.YELLOW_STUB, 32, 192 + DY),),
+              leaf=((square22.DGATE[0], 448, square22.DGATE[1], 464),), porch=(416, 512), porch_brick=BRICK,
+              entered=True, tags=(DEPOT_TAG + 3, DEPOT_TAG + 5), control=(_dctl[0], 288))
+square22.garage(m, HERE, t="")
+assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 5)), ("MAP10: the depot's roofs' tags are taken",
+                                                         _used & set(range(DEPOT_TAG, DEPOT_TAG + 5)))
 SQUARE_COUNT, _end = square22.finish(m, HERE, now=True, livery="B", tag=SQUARE_TAG, light=NIGHT,
                                      control=(min(p[0] for poly in m.polys for p in poly) - 512, 0))
 assert not _used & set(range(SQUARE_TAG, _end)), ("MAP10: the bus's head tags are taken", _used & set(range(SQUARE_TAG, _end)))
