@@ -1112,6 +1112,16 @@ class Map30Test : EventHandler
 	static const double BD_Y[] = { 668, 744, 736, 716 };
 	static const double BD_A[] = { 90, 90, 90, 270 };
 	static const double BD_P[] = { -25, -50, 0, -30 };
+	// then (task `map30-depot`) at AFTER, NOW, THEN and BEFORE each: the bus's front end square-on from the west pocket's
+	// far side (220 away: the pocket is 240 wide) and obliquely from it; its back end the same from the east pocket; the
+	// depot's range on the lane's north side from the square's south side over the bus (the name: from x 2200 west, the
+	// east house hides its east end further east), from the forecourt
+	// through the gateway, along the lane from its west end and from its east end, from the east pocket
+	static const double EV_X[] = { 1556, 1560, 2796, 2780, 2150, 2288, 1570, 2780, 2760 };
+	static const double EV_Y[] = { 776, 680, 776, 680, 110, 0, 1040, 960, 700 };
+	static const double EV_A[] = { 0, 24, 180, 155, 78, 90, 15, 160, 125 };
+	static const double EV_P[] = { 0, 0, 0, 0, -10, -8, -14, -12, -8 };
+	const EV_N = 9;
 	void BusViews(Actor mo, int k)
 	{
 		int t;
@@ -1131,6 +1141,19 @@ class Map30Test : EventHandler
 		{
 			int d = (k - n) / 4, j = (k - n) % 4;
 			Pose(mo, BD_X[d] + 32, BD_Y[j] + Y(LaneTime(BD_T[d])), BD_A[j], BD_P[j]);
+		}
+		else if (k < n + 24 + 4 * EV_N)
+		{
+			int e = k - n - 24;
+			if (e == 0)                     // AFTER: the doors home by script, so that R1 is free (the gateway's view)
+			{
+				UseBy(mo, 105); UseBy(mo, 108);
+				UseBy(mo, 126); UseBy(mo, 129);
+				UseBy(mo, 147); UseBy(mo, 150);
+			}
+			t = e / EV_N;
+			int i = e % EV_N;
+			Pose(mo, EV_X[i], EV_Y[i] + Y(LaneTime(t)), EV_A[i], EV_P[i]);
 		}
 		else { Done(); return; }
 		Info(String.Format("busview %d: %s pitch %.0f", k, Where(mo), mo.pitch));
