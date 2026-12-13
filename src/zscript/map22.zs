@@ -179,8 +179,8 @@ class AjarKeyBearer : Actor
 //      stock THEN on its crates' tops, each taken from the floor by real movement
 //   16 the square NOW, the reference's area forty years on (task square-now; tools/square22.py): views NOW
 //      (tools/smoke_MAP22_16.cfg); with the old bus a block, through door 8's doorway (3) both ways, from the lane to
-//      the other stop and back: an imp walks through, a hitscan shot and an imp's fireball pass through and hit an
-//      imp waiting on the far side
+//      the other stop and back: an imp walks through, a hitscan shot and an imp's fireball pass through and hit a
+//      zombieman waiting on the far side
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -1641,14 +1641,16 @@ class DayReturnTest : EventHandler
 	// on"): the views of mode 15 NOW, and with the old bus a block (its door rooms' heads 3D floors, as THEN's) door 8's
 	// doorway (3; its line 153 in the 10 at y 128, x -224..-160, its far end 253 in the 20 at y 3184, x -352..-288)
 	// both ways: an imp walks through it (moved by TryMove, as any walker), a hitscan (LineAttack) and an imp's
-	// fireball pass through it and hit an imp standing on the far side. The lane's side A (-192, 232) facing south;
+	// fireball pass through it and hit a zombieman standing on the far side (not dormant: a dormant monster takes no
+	// damage; not an imp: an imp's fireball does not hurt an imp; the player is not a target, so it stands). The lane's side A (-192, 232) facing south;
 	// the other stop's side B (-320, 3080) facing north
-	Actor walker, shooter, target;
+	Actor walker, shooter, target, ball;
+	Vector3 ballAt;
 	int targetHealth;
-	Actor Imp(double x, double y, double ang)
+	Actor Imp(double x, double y, double ang, bool dormant = true, class<Actor> kind = "DoomImp")
 	{
-		let a = Actor.Spawn("DoomImp", (x, y, level.PointInSector((x, y)).floorplane.ZatPoint((x, y))));
-		if (a) { a.angle = ang; a.bDormant = true; a.bNoPain = true; a.health = 1000; a.ClearCounters(); }
+		let a = Actor.Spawn(kind, (x, y, level.PointInSector((x, y)).floorplane.ZatPoint((x, y))));
+		if (a) { a.angle = ang; a.bDormant = dormant; a.bNoPain = true; a.health = 1000; a.ClearCounters(); }
 		return a;
 	}
 	void Clear16()
@@ -1681,7 +1683,7 @@ class DayReturnTest : EventHandler
 				Next();
 			}
 		}
-		if (S()) { Clear16(); shooter = Imp(x0, y0, ang); target = Imp(x1, y1, ang + 180); targetHealth = target ? target.health : 0; Next(); }
+		if (S()) { Clear16(); shooter = Imp(x0, y0, ang); target = Imp(x1, y1, ang + 180, false, "ZombieMan"); targetHealth = target ? target.health : 0; Next(); }
 		if (S())
 		{
 			if (shooter) shooter.LineAttack(ang, 2048, 0, 10, 'Hitscan', "BulletPuff");
@@ -1689,18 +1691,22 @@ class DayReturnTest : EventHandler
 		}
 		if (S())
 		{
-			Check("shotPassesDoor8_" .. way, target && target.health < targetHealth, target ? String.Format("the imp beyond: health %d of %d", target.health, targetHealth) : "no target");
+			Check("shotPassesDoor8_" .. way, target && target.health < targetHealth, target ? String.Format("the one beyond: health %d of %d", target.health, targetHealth) : "no target");
+			if (target) target.Destroy();   // (the shot woke it: a fresh one, where it stood)
+			target = Imp(x1, y1, ang + 180, false, "ZombieMan");
 			targetHealth = target ? target.health : 0;
-			if (shooter) shooter.SpawnMissileAngle("DoomImpBall", ang, 0);
+			if (shooter) ball = shooter.SpawnMissileAngle("DoomImpBall", ang, 0);
+			if (ball) ballAt = ball.pos;
 			Next();
 		}
 		if (S())
 		{
 			First();
+			if (ball && !ball.InStateSequence(ball.curState, ball.FindState("Death"))) ballAt = ball.pos;
 			bool hit = target && target.health < targetHealth;
 			if (hit || Age() > 140)
 			{
-				Check("fireballPassesDoor8_" .. way, hit, target ? String.Format("the imp beyond: health %d of %d after %d tics", target.health, targetHealth, Age()) : "no target");
+				Check("fireballPassesDoor8_" .. way, hit, target ? String.Format("the one beyond: health %d of %d after %d tics; the fireball last flying at (%.0f,%.0f,%.0f)", target.health, targetHealth, Age(), ballAt.x, ballAt.y, ballAt.z) : "no target");
 				Clear16();
 				Next();
 			}
@@ -1721,7 +1727,7 @@ class DayReturnTest : EventHandler
 		V14(mo, false, "the east pocket facing south: the shelter's arcade", 520, 170, 270);
 		V14(mo, false, "the gate close: the panel between the weathered piers, the street over it", 112, -580, 270, -12);
 		V14(mo, false, "the gate from the west along the square's south side, past the kiosk", -80, -590, 345);
-		V14(mo, false, "the lane's north side, the depot's range NOW: facing north", -100, 300, 90, -10);
+		V14(mo, false, "the lane's north side, the depot's range NOW: facing north", -100, 260, 90, -10);
 		V14(mo, false, "the depot's porch, its gate's leaf down", 280, 330, 60, -6);
 		V14(mo, false, "the bus's west end square-on from the west pocket's far side", -628, 72, 0);
 		V14(mo, false, "the museum's storeys from the square's south-west, looking up", -300, -560, 150, -25);
