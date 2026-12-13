@@ -1613,7 +1613,8 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, (2464, 2316 + T), 6)) { UseAt(mo, 270); Next(); }
 		if (St() && Waited(3))
 		{
-			Check("theGateLeverRefuses", Said("Locked for the night.") && Shut(2368, 2184), "said " .. h.said .. String.Format("; the leaf's head %.0f", CeilAt((2368, 2184 + T))));
+			// (the leaf a floor since task depot-fence: shut, its top at the fence's 144)
+			Check("theGateLeverRefuses", Said("Locked for the night.") && FloorAt((2368, 2184 + T)) >= 143, "said " .. h.said .. String.Format("; the leaf's top %.0f", FloorAt((2368, 2184 + T))));
 			Next();
 		}
 		// --- the wicket with a door in hand

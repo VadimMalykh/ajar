@@ -1,26 +1,21 @@
-"""The bus depot's street range: the front of the garage over the depot's wall in the lane behind the bus stop (task
-map30-depot, 2026-12-13; Vadim in MAP30's lane: "houses cannot be there - ther's bus depot"). Drawn once for every map
-that has the depot's yard behind that wall (MAP30 now; MAP22 and MAP29 later): tools/ajarmap.py depot_front() and
-depot_piece() lay it.
+"""The bus depot's buildings round its yard (task map30-depot, 2026-12-13, the street range; task depot-fence,
+2026-12-13, the garage and its wings): the depot's own sand-lime brick (gfx_look22_1's LIME by day, gfx_square's AJQB
+forty years on), in bays between brick piers 32 wide: one tall steel workshop window a bay under a segmental brick
+arch with a stone keystone, on a stone sill, from 176 to 400 (6 panes across, 9 up); over the windows plain brick
+with a recessed panel a bay, and over the garage's three bays with doors the name on a deep green enamelled board; at
+the top a corbelled brick cornice (three stepped courses and a dentil course) under a stone coping. The range's
+pictures are 368 high, row 0 at 512 (from the fence's 144 to the sky's edge at 512). Until task depot-fence the range
+stood over the whole of the lane's north side, the name over the bus gate and the porch's bay standing forward
+(Vadim in MAP22's lane and yard: "Do we need this wall with windows above bus depot?"): since then the lane's north
+side is the fence alone, and the depot's buildings stand behind the yard (tools/square22.py, "THE DEPOT'S SIDE OF THE
+SQUARE"), seen the same from the lane, the square and the yard.
 
-The range is the depot's own sand-lime brick (the brick of its wall under the porch: gfx_look22_1's LIME by day,
-gfx_square's AJQB forty years on), in bays of 128 between brick piers 32 wide (each picture a bay from the middle of
-one pier to the middle of the next: the piers stand at every 128 of the wall's coordinate, over the gate's channels):
-one tall steel workshop window a bay under a segmental brick arch with a stone keystone, on a stone sill, from 176
-to 400 (6 panes across, 9 up); over the windows plain brick with a recessed panel a bay, and over the bus gate the
-name on a deep green enamelled board; at the top a corbelled brick cornice (three stepped courses and a dentil course)
-under a stone coping; a stone band at the foot. Every picture 368 high, its row 0 at 512 (a front from a house's foot
-at 144 to the sky's edge at 512, top-pegged).
-
-Names (<t>: 0 by day, THEN and BEFORE; nothing forty years on, NOW; AFTER after30's pass makes AJ30ABD* of NOW's):
-  AJBDA<t>, AJBDB<t>, AJBDC<t>  128  a bay; three, their glass different (a pane tilted open, panes catching the
-                                     sky; NOW panes broken and boarded in other places): the bay k of the wall (its
-                                     west pier at 128 k) is "ABC"[k % 3]
-  AJBDS<t>                       384  three bays (C, A, B: MAP30's order over its gate) with the board BUS DEPOT
-                                     over their windows: one piece, laid exact, centred over the bus gate
-  AJBDP<t>                       112  the porch's bay: the front of a bay that stands forward of the range over the
-                                     depot's porch, a corner pier each side and a narrower window between
-  AJBDQ<t>                        64  that bay's side: brick, a pier at each end, the cornice and the band round it
+Names (<t>: 0 by day, THEN and BEFORE; nothing forty years on, NOW; AFTER after30's pass makes AJ30A* of NOW's):
+  AJBDA<t>, AJBDB<t>, AJBDC<t>  128  a bay of the range: the wings' ends over the fence's last 120 at each end of the
+                                     lane (ajarmap.depot_front, part "mid"); three, their glass different (a pane
+                                     tilted open, panes catching the sky; NOW panes broken and boarded in other
+                                     places): the bay k of the wall (its west pier at 128 k from x -2176) is "ABC"[k % 3]
+  the garage's faces and their dressing: garage() below
 """
 import math
 import random
@@ -385,45 +380,231 @@ def sign_range(look, seed, order="CAB"):
     return s
 
 
-def porch_front(look, seed):
-    """The porch's bay (112): a corner pier each side, a window 64 wide between."""
-    b = Bay(112, look, seed, window=(24, 88))
-    b.cornice()
-    b.panel(24, 88)
-    b.piers_()
-    b.window(**({} if look is DAY else dict(boarded=[(0, 3, 6, 3)], broken=[(1, 7), (4, 1)])))
-    b.band()
-    if look is NOW:
-        b.aged()
-    return b
-
-
-def porch_side(look, seed):
-    """That bay's side (64): a pier at each end, the cornice and the band round it."""
-    b = Bay(64, look, seed, window=None)
-    b.cornice()
-    b.piers_()
-    b.band()
-    if look is NOW:
-        b.aged()
-    return b
-
-
 def pictures():
-    """{name: Img} of every picture here."""
+    """{name: Img} of every picture here laid on its own: the range's bays (a wing's end over the fence's ends)."""
     out = {}
     for look, t, seed in ((DAY, "0", 7100), (NOW, "", 7200)):
         for k, v in enumerate(VARIANTS):
             out[f"AJBD{v}{t}"] = bay(look, v, seed + 10 * k).im
-        out[f"AJBDS{t}"] = sign_range(look, seed + 50).im
-        out[f"AJBDP{t}"] = porch_front(look, seed + 60).im
-        out[f"AJBDQ{t}"] = porch_side(look, seed + 70).im
     return out
 
 
 def make(out):
     for name, im in pictures().items():
         out[f"textures/{name}.png"] = im.png()
+
+
+# --- the garage and its wings round the yard (task depot-fence, 2026-12-13; tools/square22.py: band, garage) ---------
+# The yard's three faces seen from the yard, each one picture from the yard's ground (48, its last rows under it) to
+# the sky's 512, row 0 at 512: the range's bays (as above) from the stone course up (COURSE_TOP), a stone course
+# (GROUND_TOP..COURSE_TOP), and under it the ground storey in the yard's own brick (by day MAP22's look's (DB, F 48:
+# its green dado), forty years on gfx_square's AJQB), the piers on down to the ground. The garage (north, 1024: x -512
+# ..512, its bays on the range's piers, each the variant the range has there) has the name BUS DEPOT over its three
+# bays with doors (x -384..0: the bays of the BAY 1 / BAY 2 board), shut steel bay doors under their windows (by day
+# painted the board's green, forty years on rusted); the wings (west and east, 448: four bays of 112 with the porch's
+# narrower window) a door each. What is drawn on the yard's walls goes on the ground storey (garage_dressing).
+#   AJBGN<t> 1024  the garage, from the west        AJBGW<t> 448  the west wing's face, from the south
+#   AJBGE<t>  448  the east wing's face, from the north
+#   AJBHHD0, AJBHHD0U, AJBHHDN, AJBHFD0, AJBHFDN, AJBHDP0  64/128: the first-aid post's handle (THEN thrown: U), its
+#        plate over the niche, the fitters' tag, on the garage; AJBHBY0, AJBHNS0: MAP22's look's bay board and NO
+#        SMOKING plate on the wings (drawn twice the size, as MAP22's look's pictures: patches AJBH..H, textures.txt)
+GROUND_TOP, COURSE_TOP, GROUND = 168, 176, 48
+R_COURSE, R_GROUND, R_FOOT = 512 - COURSE_TOP, 512 - GROUND_TOP, 512 - GROUND    # rows: 336, 344, 464
+SIGN_BAYS = (1, 2, 3)                   # the garage's bays (from the west) under the name, with doors
+WING_BAY = 112
+WING_DOOR = {"W": 3, "E": 1}            # the bay of each wing's door (from the face's left)
+PHASE = -2176                           # square22.DEPOT_PHASE: the range's piers (the garage's x from -512)
+
+
+def course(im, L, r1=R_COURSE, r2=R_GROUND):
+    """The stone course across a face, rows r1..r2: its top lit, its foot in shadow, joints."""
+    st = L["stone"]
+    for x in range(im.w):
+        for y in range(r1, r2):
+            c = shade(st, 1.14 if y == r1 else 0.68 if y == r2 - 1 else 0.96 + 0.05 * h32(x, y, 17))
+            if x % 48 == 47 and r1 < y < r2 - 1:
+                c = shade(st, 0.72)
+            im.set(x, y, c)
+        for k, f in enumerate((0.6, 0.78, 0.9)):        # its shadow on the brick under it
+            p = im.px[(r2 + k) * im.w + x]
+            im.set(x, r2 + k, shade(p[:3], f))
+
+
+def piers_down(im, piers, r1=R_COURSE, r2=R_FOOT):
+    """The piers (x1, x2) on down through the course and the ground storey to the ground: proud, a lit edge on their
+    left, their shadow on the wall to the right."""
+    for x1, x2 in piers:
+        for y in range(r1, r2):
+            for x in range(max(0, x1), min(im.w, x2)):
+                p = im.px[y * im.w + x]
+                im.set(x, y, shade(p[:3], 1.05))
+            if x1 > 0:
+                p = im.px[y * im.w + x1]
+                im.set(x1, y, shade(p[:3], 1.1))
+            for k in range(3):
+                if x2 + k < im.w:
+                    p = im.px[y * im.w + x2 + k]
+                    im.set(x2 + k, y, shade(p[:3], (0.62, 0.74, 0.86)[k]))
+
+
+def steel_door(im, x1, x2, top_row, L, now, seed, ribs=True):
+    """A shut steel door from the ground (R_FOOT) up to `top_row` between x1 and x2, a stone lintel over it: by day
+    painted the depot's green, ribbed, a rail across, its handle; forty years on the paint gone to rust."""
+    import gfx_dayreturn as DR
+    paint = shade(L["green"], 1.1) if not now else (92, 84, 70)
+    st = L["stone"]
+    im.rect(x1 - 4, top_row - 6, x2 + 4, top_row, shade(st, 0.98))                  # the lintel
+    im.rect(x1 - 4, top_row - 6, x2 + 4, top_row - 5, shade(st, 1.15))
+    im.rect(x1 - 4, top_row - 1, x2 + 4, top_row, shade(st, 0.7))
+    im.rect(x1, top_row, x2, R_FOOT, shade(paint, 0.45))                              # the frame
+    im.rect(x1 + 2, top_row + 2, x2 - 2, R_FOOT, paint)
+    for x in range(x1 + 2, x2 - 2):
+        for y in range(top_row + 2, R_FOOT):
+            k = (x - x1 - 2) % 8 if ribs else 3
+            f = 1.16 if k == 0 else 0.8 if k == 6 else 0.72 if k == 7 else 1.0
+            im.set(x, y, shade(paint, f * (0.97 + 0.04 * h32(x // 3, y // 5, seed))))
+    mid = (top_row + R_FOOT) // 2
+    im.rect(x1 + 2, mid - 2, x2 - 2, mid + 2, shade(paint, 0.85))                      # a rail across
+    im.rect(x1 + 2, mid - 2, x2 - 2, mid - 1, shade(paint, 1.2))
+    hx = x2 - 12 if (x2 - x1) > 48 else x2 - 8
+    im.rect(hx, mid + 6, hx + 3, mid + 16, (40, 40, 44))                                # its handle
+    im.rect(x1 + 2, R_FOOT - 3, x2 - 2, R_FOOT, shade(paint, 0.55))                     # its foot
+    if now:
+        DR.rusted(im, x1, top_row, x2, R_FOOT, seed, 0.42)
+        rnd = random.Random(seed + 3)
+        for _ in range((x2 - x1) // 10):                                                # holes rusted through
+            x, y = rnd.randrange(x1 + 3, x2 - 6), rnd.randrange(mid, R_FOOT - 6)
+            im.rect(x, y, x + rnd.randrange(2, 5), y + rnd.randrange(2, 4), DR.RUST_DARK)
+        DR.streaks(im, (x1 + x2) // 2, top_row - 6, 4, seed + 4, 30)
+
+
+def compose(top, ground, w):
+    """A face w wide: `top`'s rows down to the course (the range), the ground storey's brick under it."""
+    im = Img(w, 512)
+    for y in range(512):
+        src = top if y < R_COURSE else ground
+        im.px[y * w:(y + 1) * w] = [list(p) for p in src.px[y * w:(y + 1) * w]]
+    return im
+
+
+def strip(imgs, w):
+    """The images (each 368 high: a range's pictures) side by side, as one 512 high (rows past 368 empty)."""
+    out = Img(w, 512)
+    x0 = 0
+    for im in imgs:
+        for y in range(min(H, 512)):
+            out.px[y * w + x0:y * w + x0 + im.w] = [list(p) for p in im.px[y * im.w:(y + 1) * im.w]]
+        x0 += im.w
+    return out
+
+
+def wing_bay(look, k, seed):
+    """A wing's bay, 112: the porch's bay's window (24..88), its glass by k."""
+    now = look is NOW
+    b = Bay(WING_BAY, look, seed, window=(24, 88))
+    b.cornice()
+    b.panel(24, 88)
+    b.piers_()
+    kw = [dict(light_panes=[(1, 2), (4, 5)]), dict(open_panes=[(2, 3)], light_panes=[(0, 6)]),
+          dict(light_panes=[(3, 1), (5, 7)]), dict(open_panes=[(4, 5)])][k % 4]
+    if now:
+        kw = [dict(broken=[(1, 2), (4, 6)]), dict(boarded=[(0, 3, 6, 2)], broken=[(2, 7)]),
+              dict(broken=[(3, 1), (5, 5), (0, 7)]), dict(boarded=[(1, 5, 3, 3)])][k % 4]
+    b.window(**kw)
+    if now:
+        b.aged()
+    return b.im
+
+
+def garage_faces(look, t, seed, ground):
+    """{name: Img} the garage's and its wings' faces at the time (look DAY t "0", NOW t ""); `ground(w)` the ground
+    storey's brick, w x 512, row 0 at 512."""
+    now = look is NOW
+    out = {}
+    tops, sign = [], sign_range(look, seed + 50).im
+    for i in range(8):
+        x = -512 + BAY * i
+        v = VARIANTS[((x - PHASE) // BAY) % 3]
+        if i in SIGN_BAYS:
+            k = i - SIGN_BAYS[0]
+            piece = Img(BAY, H)
+            for y in range(H):
+                piece.px[y * BAY:(y + 1) * BAY] = [list(p) for p in sign.px[y * sign.w + k * BAY:y * sign.w + (k + 1) * BAY]]
+            tops.append(piece)
+        else:
+            tops.append(bay(look, v, seed + 10 * VARIANTS.index(v)).im)
+    n = compose(strip(tops, 8 * BAY), ground(8 * BAY), 8 * BAY)
+    L = look
+    course(n, L)
+    piers_down(n, [(i * BAY - PIER, i * BAY + PIER) for i in range(9)])
+    for i in SIGN_BAYS:                 # the bays' doors: as wide as the piers let them, up to the stone course's top
+        steel_door(n, i * BAY + 18, i * BAY + 110, R_COURSE, L, now, seed + 300 + i)
+    out[f"AJBGN{t}"] = n
+    for face, s0 in (("W", 400), ("E", 500)):
+        f = compose(strip([wing_bay(look, k, seed + s0 + 10 * k) for k in range(4)], 4 * WING_BAY), ground(4 * WING_BAY),
+                    4 * WING_BAY)
+        course(f, L)
+        piers_down(f, [(k * WING_BAY - PIER, k * WING_BAY + PIER) for k in range(5)])
+        d = WING_DOOR[face]
+        steel_door(f, d * WING_BAY + 36, d * WING_BAY + 76, 512 - 136, L, now, seed + s0 + 90, ribs=False)
+        out[f"AJBG{face}{t}"] = f
+    return out
+
+
+def slice_of(im, x1, x2):
+    out = Img(x2 - x1, im.h)
+    for y in range(im.h):
+        out.px[y * out.w:(y + 1) * out.w] = [list(p) for p in im.px[y * im.w + x1:y * im.w + x2]]
+    return out
+
+
+def garage(out, then_look=1):
+    """The garage's faces and what is drawn on them (task depot-fence), after MAP22's look and gfx_square (the
+    grounds' brick): written into `out`, the bay board and NO SMOKING as twice-the-size patches with their
+    textures.txt entries."""
+    import gfx_dayreturn as DR
+    import gfx_look22
+    from gfx import unpng
+    from gfx_power import Wall
+    lk = gfx_look22.module(then_look)
+    qb = unpng(out["textures/AJQB.png"])
+
+    def ground_then(w):
+        wall = Wall(w, 512, 512, 0, 64)
+        lk.WALLS["DB"](wall, F=GROUND)
+        return wall.im
+
+    def ground_now(w):
+        return DR.tiled(qb, w, 512)
+    faces = {}
+    for look, t, seed, ground in ((DAY, "0", 7100, ground_then), (NOW, "", 7200, ground_now)):
+        faces.update(garage_faces(look, t, seed, ground))
+    for name, im in faces.items():
+        out[f"textures/{name}.png"] = im.png()
+    N0, NN = faces["AJBGN0"], faces["AJBGN"]
+    hd = slice_of(N0, 576, 640)
+    out["textures/AJBHHD0.png"] = DR.handle_brick_on(slice_of(N0, 576, 640)).png()
+    out["textures/AJBHHD0U.png"] = DR.handle_brick_up_on(hd).png()
+    DR.thrown("AJBHHD0")
+    out["textures/AJBHHDN.png"] = DR.handle_on(slice_of(NN, 576, 640), 512, GROUND, now=True).png()
+    out["textures/AJBHFD0.png"] = DR.plate_on(slice_of(N0, 640, 704), 512, GROUND + DEPOT_POST_TOP).png()
+    out["textures/AJBHFDN.png"] = DR.plate_on(slice_of(NN, 640, 704), 512, GROUND + DEPOT_POST_TOP, now=True).png()
+    out["textures/AJBHDP0.png"] = DR.fitters_tag_on(slice_of(N0, 704, 832)).png()
+    defs = []
+    for name, face, x1, x2, kind in (("AJBHBY0", "AJBGW0", 64, 192, "bays"), ("AJBHNS0", "AJBGE0", 320, 384, "nosmoke")):
+        w = Wall(x2 - x1, 512, 512, 0, 64)
+        w.im = slice_of(faces[face], x1, x2)
+        p = gfx_look22.double(w)
+        lk.PICTURES[kind](p, dict(w=x2 - x1, words=gfx_look22.WORDS[kind]))
+        out[f"patches/{name}H.png"] = p.im.png()
+        defs.append(f'WallTexture "{name}", {p.w}, {p.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tPatch "{name}H", 0, 0\n}}\n')
+    old = out.get("textures.txt", b"")
+    old = old if isinstance(old, bytes) else old.encode()
+    out["textures.txt"] = old + ("\n// the depot's garage (tools/gfx_depot.py): MAP22's look's pictures on its wings\n"
+                                 + "\n".join(defs)).encode()
+
+
+DEPOT_POST_TOP = 96                     # square22.DEPOT_POST_TOP: the depot's first-aid post's niche's top over the ground
 
 
 if __name__ == "__main__":

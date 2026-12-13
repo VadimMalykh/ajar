@@ -248,6 +248,8 @@ class Map:
             lit = p.pop("lit", None)               # the wall's own light, whatever the room's (a lit screen)
             sideuser = p.pop("sideuser", None)     # UDMF user fields for both its sides (MAP24's histories: user_h1top..)
             lower = p.pop("lower", None)           # texture of the step, both sides
+            lowery = p.pop("lowery", 0)            # the lower texture's offset down, both sides (a door picture laid
+                                                   # from its foot on a step's face: square22.north_side)
             upper = p.pop("upper", None)           # texture above the opening, both sides
             # floorpeg: on a line that is lower-unpegged for the sake of what
             # stands on it (a railing), the wall below still starts at the
@@ -280,6 +282,9 @@ class Map:
                 if midscale:
                     for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
                         sd.update(scalex_mid=float(midscale[0]), scaley_mid=float(midscale[1]))
+                if lowery:
+                    for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
+                        sd["offsety_bottom"] = sd.get("offsety_bottom", 0.0) + lowery
                 ld["twosided"] = True
             if lit is not None:
                 for k in ("sidefront", "sideback"):

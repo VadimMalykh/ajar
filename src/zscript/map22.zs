@@ -1142,10 +1142,12 @@ class DayReturnTest : EventHandler
 		th.SetCause(c, n, null);
 		if (snap) th.Snap(c);
 	}
-	double LeafRoom(int t) { double y = LEAF_Y + t * OFF; return CZ(LEAF_X, y) - FZ(LEAF_X, y); }
-	bool LeafShut(int t) { return LeafRoom(t) <= 1; }
-	bool LeafOpen(int t) { return LeafRoom(t) >= 144; }
-	string Leaves() { return String.Format("leaf THEN %.0f high, NOW %.0f; gate cause %d", LeafRoom(1), LeafRoom(0), Cause(DGATE) ? Cause(DGATE).setting : -1); }
+	// (since task depot-fence the leaf is a floor under the open sky: shut its top at the fence's 144, open sunk into the
+	// ground THEN, 16 over it NOW; map_dayreturn.DGATE_FLOORS)
+	double LeafTop(int t) { return FZ(LEAF_X, LEAF_Y + t * OFF); }
+	bool LeafShut(int t) { return LeafTop(t) >= 143; }
+	bool LeafOpen(int t) { return LeafTop(t) <= (t ? 1 : 17); }
+	string Leaves() { return String.Format("leaf's top THEN %.0f, NOW %.0f; gate cause %d", LeafTop(1), LeafTop(0), Cause(DGATE) ? Cause(DGATE).setting : -1); }
 	bool InDepot(Actor mo, int t) { return mo.pos.y > t * OFF + 560 && abs(mo.pos.z - 48) < 1; }
 
 	// a run from the lane north at x, at time t (1 THEN, 0 NOW), real movement for 105 tics; in the depot or not
@@ -1211,7 +1213,7 @@ class DayReturnTest : EventHandler
 		if (S()) Wait(110);
 		if (S())
 		{
-			Check("leafHeldOverPlayer", CZ(LEAF_X, OFF + LEAF_Y) >= mo.pos.z + mo.height && mo.health > 0, Where(mo) .. "; " .. Leaves());
+			Check("leafHeldOverPlayer", LeafTop(1) <= mo.pos.z + 1 && LeafTop(1) <= 1 && mo.health > 0, Where(mo) .. "; " .. Leaves());
 			Check("leafDownNowMeanwhile", LeafShut(0), Leaves());
 			Check("saidGateDown", Said("The gate was let down.\nForty years on, it is still shut."), h.said);
 			// NOW's leaf heard closing and landing; THEN's, held, not yet; the lever down again (set by no USE: no click)
@@ -1263,7 +1265,8 @@ class DayReturnTest : EventHandler
 			ThereIn(post, 1), ThereIn(post, 0), AjarKept.LeftIn(AjarDayReturn.POST + post), CZ(sx, sy) - FZ(sx, sy));
 	}
 	bool ShutterDown(int post) { double sx = SHUTTER[post * 2], sy = SHUTTER[post * 2 + 1] + OFF; return CZ(sx, sy) <= FZ(sx, sy) + 1; }
-	bool ShutterUp(int post) { double sx = SHUTTER[post * 2], sy = SHUTTER[post * 2 + 1] + OFF; return CZ(sx, sy) >= FZ(sx, sy) + 79; }
+	// (the depot's niche 56 high since task depot-fence, its plate on the garage's ground storey; the others 80)
+	bool ShutterUp(int post) { double sx = SHUTTER[post * 2], sy = SHUTTER[post * 2 + 1] + OFF; return CZ(sx, sy) >= FZ(sx, sy) + (post == 1 ? 55 : 79); }
 	// USE on post p's handle THEN (real: posed before it, the key pressed), and the shutter's time
 	void Work(Actor mo, int post)
 	{
