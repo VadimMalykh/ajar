@@ -101,7 +101,7 @@
 //   doors, the shelter's sheet; 14 and 15 the three beats of VIOLET's company.
 // The houses over the square (2026-12-11, his note "still not fixed - sky overlaps the buildings"):
 //   30, 31 pictures from where he can stand in the square, the pockets, behind the bus, the forecourt and the street:
-//      30 by day (33 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
+//      30 by day (34 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
 //      AJARTEST map29Pictures30=1, map29Pictures31=1.
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
@@ -1798,6 +1798,9 @@ class Map29Test : EventHandler
 		HV(2176, 600, 90, 0);               // 31 door 3 and its plate beside it, door 4 beyond
 		HV(2272, 600, 90, 0);               // 32 door 4 and its plate N4 beside it (no plate over the doors)
 		HV(2656, 600, 270, 0);              // 33 the shelter's timetable (MAP28's sheet)
+		// the square as MAP22's THEN (task square-29, 2026-12-13): his standpoint, behind the bus's east end, west along
+		// its back (the lane walked, the depot's range on the right, the houses over the west end)
+		HV(2640, 896, 180, -4);             // 34 his standpoint: behind the bus's east end, west along its back
 	}
 	Array<int> hk;
 	void PicturesHouses(Actor mo, bool day)
