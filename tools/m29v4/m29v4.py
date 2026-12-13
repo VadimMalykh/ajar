@@ -13,7 +13,7 @@ ANY = (RED, YELLOW, VIOLET)
 def build(gate=True, toggle=False, drop=(), no_pink=False, exit_empty=True, b_only=(YELLOW,), cell_only=(RED, VIOLET),
           f109=True, wicket_day=False, p_twoway_day=False, service=True, back_exit_day=False, extra_stand=None,
           palace_day=False, night_door_day=False, brass_any=True, rest=True, win="hands", gate_what="both",
-          b1="shop", lantern_doors=True, always=()):
+          b1="shop", lantern_doors=True, always=(), dawn=()):
     """The graph. `drop`: names of ways or things left out (for 'no solution without')."""
     N, D, A = "N", "D", "A"                     # when a way is there: night, day, always
     ways = [                                    # (name, from, to, when, squeeze)
@@ -53,7 +53,7 @@ def build(gate=True, toggle=False, drop=(), no_pink=False, exit_empty=True, b_on
     if not lantern_doors:
         ways = [(n, a, b, w, True if n == "lantern" else sq) for (n, a, b, w, sq) in ways]
     return dict(ways=ways, fixed=fixed, frames=frames, patterns=patterns, stands=stands, far=far, gate=gate,
-                toggle=toggle, exit_empty=exit_empty, win=win, gate_what=gate_what, b1=b1)
+                toggle=toggle, exit_empty=exit_empty, win=win, gate_what=gate_what, b1=b1, dawn=dawn)
 
 
 # state: (pos, time, hand, d1, d2, v, won)   d = (colour or None, where)   where: ("lean", region) ("hand",)
@@ -86,6 +86,13 @@ def moves(g, s):
     keys = ("B1", "B2", "V")
     hung = {where(k)[1]: k for k in keys if where(k)[0] == "frame"}
     stood = {where(k)[1]: k for k in keys if where(k)[0] == "stand"}
+    # the morning comes by itself (no bench): under the open sky with both lines hung, nothing else happens first
+    if g["dawn"] and time == "N" and pos in g["dawn"]:
+        yb = hung.get("b") and colour(hung["b"]) == YELLOW
+        rb = hung.get("cell") and colour(hung["cell"]) == RED
+        if (yb and rb) if g["gate_what"] == "both" else yb:
+            yield 0, "the morning comes", (pos, "D", hand, d1, d2, v, False)
+            return
     # walking
     links = [(n, a, b, w, sq) for (n, a, b, w, sq) in g["ways"] if a == pos and (w == "A" or w == time)]
     for n, a, b, w, sq in links:
@@ -106,7 +113,7 @@ def moves(g, s):
         if home == pos and freg != pos:
             yield 0, f"through {c} to {freg}", (freg, time, hand, d1, d2, v, False)
     # the bench
-    if pos == "street" and hand is None:
+    if pos == "street" and hand is None and not g["dawn"]:
         yb = hung.get("b") and colour(hung["b"]) == YELLOW
         rb = hung.get("cell") and colour(hung["cell"]) == RED
         ok = (not g["gate"]) or (yb and rb if g["gate_what"] == "both" else yb)
