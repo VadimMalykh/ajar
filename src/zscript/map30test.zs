@@ -395,8 +395,10 @@ class Map30Test : EventHandler
 		Upto(TimeOf(mo) == u && mo.pos.y - Y(u) < 690, 600, what, Where(mo));
 	}
 	// from the square through the gateway into the forecourt (time t)
-	void ToStreet(int t) { Go(2288, 200 + Y(t)); Go(2288, 20 + Y(t)); Go(2240, -200 + Y(t)); }
-	void ToSquare(int t) { Go(2288, -100 + Y(t)); Go(2288, 20 + Y(t)); Go(2288, 300 + Y(t)); }
+	// (task square-30: the square's two benches stand at x 1984..2112 and 2240..2368, y 304..336, MAP22's: the walks
+	// pass between them, x 2176, and stop short of them, y 280)
+	void ToStreet(int t) { Go(2176, 420 + Y(t)); Go(2176, 200 + Y(t)); Go(2288, 20 + Y(t)); Go(2240, -200 + Y(t)); }
+	void ToSquare(int t) { Go(2288, -100 + Y(t)); Go(2288, 20 + Y(t)); Go(2176, 280 + Y(t)); }
 	// from the street into the picture house by its front, the foyer, the south passage, the auditorium's side aisle to
 	// before b (on its south wall); and back out to the street
 	void ToB(int t)
@@ -428,7 +430,7 @@ class Map30Test : EventHandler
 		{
 		case 0: Bus(mo, 2112, AjarThen.T_AFTER, AjarThen.T_NOW, "busAfterToNow"); break;
 		case 1:     // 1. BLUE down, NOW, in a
-			if (T() == 0) { Go(1952, 300); Go(1952, 140); }
+			if (T() == 0) { Go(1952, 400); Go(1952, 300); Go(1952, 140); }   // (west of the square's west bench)
 			else if (Arrived() && T() < 1000) { Front(mo, 105); PressUse(mo); stepTic = tic - 1000; }
 			else if (T() == 1001)
 			{
@@ -696,7 +698,7 @@ class Map30Test : EventHandler
 				{
 					UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150);
 				}
-				Pose(mo, 2288, 300 + yt, 270);
+				Pose(mo, 2176, 280 + yt, 270);
 			}
 			else if (T() == 40)
 			{
@@ -862,10 +864,11 @@ class Map30Test : EventHandler
 		if (x <= 1536 || x >= 2816 || y <= 656 || y >= 1152) return false;
 		return !(x > 1776 && x < 2576 && y > 704 && y < 848);
 	}
-	// what stands in the lane, the pockets and the strip behind the bus at time t: lamps (Column) only, two but AFTER
-	string LaneThings(int t, out int lamps, out int others)
+	// what stands in the lane, the pockets and the strip behind the bus at time t: lamps (Column), four but AFTER (task
+	// square-30: MAP22's two more on the lane's north side); by day MAP22's decor (a tub and two bins by the benches)
+	string LaneThings(int t, out int lamps, out int others, out int decor)
 	{
-		lamps = 0; others = 0;
+		lamps = 0; others = 0; decor = 0;
 		string what = "";
 		let ai = ThinkerIterator.Create("Actor");
 		Actor a;
@@ -875,9 +878,10 @@ class Map30Test : EventHandler
 			double x = a.pos.x, y = a.pos.y - Y(t);
 			if (x < 1536 || x > 2816 || y < 656 || y > 1170 || (y < 848 && x > 1776 && x < 2576)) continue;
 			if (a is "Column") lamps++;
+			else if (a is "AjarTownDecor") decor++;
 			else { others++; what = what .. " " .. a.GetClassName(); }
 		}
-		return String.Format("lamps %d, others %d%s", lamps, others, what);
+		return String.Format("lamps %d, decor %d, others %d%s", lamps, decor, others, what);
 	}
 	static const double RUN_X[] = { 2000, 2368, 2640, 1580, 2780, 1580, 1580, 2780, 1600, 2750 };
 	static const double RUN_Y[] = { 1100, 1110, 1110, 1000, 1000, 1110, 780, 780, 700, 700 };
@@ -900,9 +904,10 @@ class Map30Test : EventHandler
 		if (k == 0)
 		{
 			Pose(mo, 1720, 600 + dy, 90);
-			int lamps, others;
-			string s = LaneThings(t, lamps, others);
-			Check("laneThings" .. n, lamps == (t == AjarThen.T_AFTER ? 0 : 2) && others == 0, s);
+			int lamps, others, decor;
+			string s = LaneThings(t, lamps, others, decor);
+			bool day = t == AjarThen.T_THEN || t == AjarThen.T_BEFORE;
+			Check("laneThings" .. n, lamps == (t == AjarThen.T_AFTER ? 0 : 4) && decor == (day ? 3 : 0) && others == 0, s);
 			Next();
 		}
 		else if (k == 1)
@@ -927,7 +932,8 @@ class Map30Test : EventHandler
 		}
 		else if (k == 5)
 		{
-			if (T() == 0) { Go(2630, 620 + dy); Go(2560, 560 + dy); }   // short of mid-square: AFTER a stranger may stand there
+			if (T() == 0) { Go(2600, 680 + dy); Go(2560, 560 + dy); }   // short of mid-square: AFTER a stranger may stand there
+			                                                            // (by the bus's east end: the shelter's lamp at (2656, 624))
 			else Upto(Arrived() && InPlace(mo, 0, t), 900, "roundBackToTheSquare" .. n, Where(mo));
 		}
 		else
@@ -948,7 +954,7 @@ class Map30Test : EventHandler
 		if (T() % 70 != 0) return;
 		int v = T() / 70;
 		if (v == 0) Pose(mo, 2496, 536 + AY, 180);                    // 0 the start: the square AFTER from the brass door
-		else if (v == 1) Pose(mo, 2288, 320 + AY, 270);                // 1 the gateway AFTER: Doom's wall (the passage's floor up)
+		else if (v == 1) Pose(mo, 2288, 280 + AY, 270);                // 1 the gateway AFTER: Doom's wall (the passage's floor up)
 		else if (v == 2) Pose(mo, 1952, 330 + AY, 270);                // 2 frame a AFTER: BLUE's old self, forty years
 		else if (v == 3) Pose(mo, 2300, -300 + AY, 250);               // 3 R1 AFTER taken: Doom's; b's old self; R2's wall
 		else if (v == 4) Pose(mo, 2300, -1300 + AY, 250);              // 4 R2 AFTER taken: c's old self; R3's wall
@@ -976,7 +982,7 @@ class Map30Test : EventHandler
 			UseBy(mo, 126); UseBy(mo, 129);
 			UseBy(mo, 147); UseBy(mo, 150);
 			Info(String.Format("views: freed; %s", Gates()));
-			Pose(mo, 2288, 320 + AY, 270);                             // 23 the gateway AFTER, open
+			Pose(mo, 2288, 280 + AY, 270);                             // 23 the gateway AFTER, open
 		}
 		else if (v == 24) Pose(mo, 2300, -300 + AY, 250);              // 24 R1 AFTER freed
 		else if (v == 25) Pose(mo, 2300, -1300 + AY, 250);             // 25 R2 AFTER freed

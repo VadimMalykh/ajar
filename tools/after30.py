@@ -74,6 +74,14 @@ KIND_LATER = dict(AJBDA="front", AJBDB="front", AJBDC="front", AJBDS="front", AJ
 for _n, _k in KIND_LATER.items():
     assert _n not in KIND, _n
     KIND[_n] = _k
+# the square's dressing as MAP22's (task square-30, 2026-12-13; map_asyouwere.square()): the kiosk's front and its
+# canopy's edge, the museum's side, its window, its porch's wall and edge, its storeys NOW by the bay, the first-aid
+# post's box and handle, the roll shutters NOW. Drawn after all the names above (make1: each of those keeps its seed)
+KIND_SQUARE = dict(AJQK="wall", AJQKF="trim", AJQM="stone", AJQMA="stone", AJQMP="wall", AJQMF="trim",
+                   AJ29QMN="front", AJ29QMB="front", AJ29QMC="front", AJ22FQN="sign", AJ22HQN="trim", AJ22FSN="sign")
+for _n, _k in KIND_SQUARE.items():
+    assert _n not in KIND, _n
+    KIND[_n] = _k
 TILED = {"AJBDA": 128, "AJBDB": 128, "AJBDC": 128}      # pictures wider than 64 drawn at their kind's width all the same
 # pictures not 64 wide (kept at their own width; tools/gfx_after30.py checks this list against the pictures)
 NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 192, "AJ29NB": 80, "AJ29IC": 16,
@@ -82,7 +90,8 @@ NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 1
 FLATS = {n for n, k in KIND.items() if k in ("flat", "street")}
 WIDTH1 = {"front": 512, "stone": 512, "render": 512, "back": 512, "wall": 256, "fence": 256, "flat": 256, "street": 256}
 CODES = {"AJ9YB1": "9YB", "AJ9YP1": "9YP", "AJ4Y1W": "4YW", "AJ28DKB": "DKB", "AJ28DBN": "DBN", "AJ28DBL": "DBL",
-         "AJ22GPN": "GPN", "AJ22GSN": "GSN", "AJ22FS": "2FS", "AJHDOR": "HDR"}
+         "AJ22GPN": "GPN", "AJ22GSN": "GSN", "AJ22FS": "2FS", "AJHDOR": "HDR",
+         "AJ22FQN": "FQN", "AJ22HQN": "HQN", "AJ22FSN": "FSN"}
 
 
 def code(n):
@@ -162,8 +171,11 @@ SUNK = ((2240, -440, (2160, -560, 2290, -330)),
         (2200, -2150, (2150, -2280, 2280, -2030)),
         (2250, -2720, (2160, -2860, 2300, -2600)),
         (2210, -3230, (2150, -3290, 2290, -3170)),
-        (2128, 235, (2070, 150, 2185, 320)),            # the square (task map30-after-far; its ground main's since
-        (1785, 290, (1720, 200, 1850, 380)))            # map30-square2): west of the gateway's way in, south of the bus
+        (2128, 200, (2070, 152, 2185, 248)),            # the square (task map30-after-far; its ground main's since
+        (1825, 518, (1760, 428, 1890, 608)))            # map30-square2): west of the gateway's way in, south of the bus
+                                                        # (task square-30: the first 74 shorter, off the west bench and the
+                                                        # kiosk's foot; the second moved 228 north and 40 east, off the
+                                                        # museum's porch and the bench's row: each in one sector of ground)
 SUNK_DEPTH, SUNK_FLOOR, SUNK_DARK, EDGE = 8, "RROCK09", 40, "AJ3WEDGE"   # (its light the road's less SUNK_DARK)
 
 
@@ -215,6 +227,7 @@ def iwad_names():
 STREET_LAMPS = ((2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
                 (2376, -640), (2376, -1200), (2376, -1440), (2376, -2000), (2376, -2462))     # map_asyouwere.street()'s
 RED_TORCH, BLUE_TORCH, SHORT_RED = 46, 44, 57
+SQUARE_TORCHES = ((2368, 96), (2656, 624))      # the square's two more lamps (task square-30: map_asyouwere.SQUARE_LAMPS)
 DEAD = (                                        # (x, y, editor number): where a wall, a roof or a post holds them
     (1792, -1536, 59), (1680, -1504, 62),       # the arcade (roof 200): two hanging, arms out and one-legged
     (2424, -1232, 63),                          # the archway (160), before its gate
@@ -232,7 +245,7 @@ def decor(A):
     t, TOWN = A.t, A.TOWN
     for k, p in enumerate(STREET_LAMPS + tuple(TOWN.SOUTH_LAMPS)):
         t.after.thing(*p, RED_TORCH if k % 3 else BLUE_TORCH)
-    for p in ((1696, 528), (1696, 96), TOWN.LANE_LAMPS[0], TOWN.LANE_LAMPS[2]):
+    for p in ((1696, 528), (1696, 96), TOWN.LANE_LAMPS[0], TOWN.LANE_LAMPS[2]) + SQUARE_TORCHES:
         t.after.thing(*p, SHORT_RED)
     for x, y, n in DEAD:
         t.after.thing(x, y, n, angle=(x * 7 + y) % 360 // 45 * 45)
