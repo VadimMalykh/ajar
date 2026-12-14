@@ -62987,6 +62987,19 @@ hour; the level played from the start to the way out.
   The dock: `puzzle29v4.WAYS` has it at night only; the level keeps it open at both times (the model is the same);
   WAYS to be made "always" when next touched. The X-rooms under a starry void, and MAP29's brick front at X3's way
   out where MAP30 THEN has houses, as noted at stage 1.
+- *The checks* (the last package, built from b87c8e6 with main 4a14f3a in): solvable in 8 door actions, 469 states,
+  0 stuck; MAP30 6, 1004, 0. Every MAP29 mode passed: 1 49 checks, 2 24, 3 23, 6 66 (8 door actions, home through
+  VIOLET with RED in hand), 7 68, 8 7 (the save and load in the wait and after it), 11 27, 13 52, 14 19, 19 56, 23
+  24, 24 12, 25 10, 28 13, 40 33, 41 11, 42 6, 43 6, 44 15, 45 8, 46 6, 47 6, 48 15 (4, 5, 10, 12, 16, 20, 21, 26,
+  27, 29, 30, 31 pictures). MAP30's: 1 33, 2 30, 3 24, 5 64, 10 45, 12 10, 13 21, 14 1, 15 9, 16 2, 17 2, 19 25
+  (the rest pictures), none failed. squarecheck 0 at every map and time. mapcheck main's 4 SLOT notes (the hours
+  boards are wall things: `ON_WALL` 20584); thingcheck 0, itemcheck 0; bandcheck 150 steps, 53 lintels (stage 1
+  148, 54: the staff door's lintel is its door face now; X3's front steps at the opening's edges, the opening over
+  it). Against main's package: MAP29's wad, mapinfo, ajar.zs, map29.zs, map29test.zs, map29towntest.zs, AJ2VA0,
+  AJ29TL differ; stage 1's six pictures gone, ten new (AJ29H0, I0, J0, B4P, MN, NM, P4X, PD, SR, WK); MAP30's wad
+  and every other entry the same, the classic package the same. The solver's states played in the engine (mode 7):
+  day, YELLOW in his hands in the lobby (back up the stair, through RED, hung in b again); day, RED in his hands in
+  the night room (hung again); night, both lines hung, he in X1 (out to the street, where the morning comes).
 
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 
