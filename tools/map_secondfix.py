@@ -857,8 +857,10 @@ def street():
     body = dict(floor=SKY_TOP, ftex="AJTRIMF", side=PIER_STONE)
     piers = []
     for y1, y2 in PIERS:
-        piers += [((PIER_X, y1, PIER_X + 8, y2), body), ((PIER_X + 8, y1, SD_FRONT, y1 + 8), body),
-                  ((PIER_X + 8, y2 - 8, SD_FRONT, y2), body), ((PIER_X + 8, y1 + 8, SD_FRONT, y2 - 8), dict(d_hole=1))]
+        # (under the porch, the first since 2026-12-10: a body to the porch's soffit, 128, not to the sky)
+        b = dict(body, floor=128) if PORCH[1] <= y1 and y2 <= PORCH[3] else body
+        piers += [((PIER_X, y1, PIER_X + 8, y2), b), ((PIER_X + 8, y1, SD_FRONT, y1 + 8), b),
+                  ((PIER_X + 8, y2 - 8, SD_FRONT, y2), b), ((PIER_X + 8, y1 + 8, SD_FRONT, y2 - 8), dict(d_hole=1))]
     first = len(m.sectors)
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [(PORCH, dict(ceil=128, ctex=SOFFIT, light=LT + 30))]
                    + pools(STREET_LAMPS, LT + 30, PORCH) + piers,

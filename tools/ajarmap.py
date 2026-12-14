@@ -1728,7 +1728,8 @@ def bay(m, a, b, out, floor, line_id, colour, *, target=HOME, plate=1, plate_tex
     c = 0 if colour == PLAIN_DOOR else colour
     assert c in range(7) and (c or colour == PLAIN_DOOR), colour
     recess(m, a, b, out, floor, line_id, target, home=c, only=BAY, stub=stub)
-    _plate(m, a, b, plate, plate_tex or f"AJBAY{c}")
+    if plate:                   # (0: the caller lays the plate: MAP29's frame b, its mouth behind a reveal)
+        _plate(m, a, b, plate, plate_tex or f"AJBAY{c}")
 
 
 def stand(m, a, b, out, floor, tid, *, ceil, **look):

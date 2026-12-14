@@ -223,7 +223,8 @@ def frame_b(M):
              ctex="AJTRIMF")
     m.cut(a, b)
     m.line(a, b, upper=T.CIN["G"], dontpegtop=True)
-    ajarmap.bay(m, c, d, (0, -1), 0, FRAME_B, YELLOW, plate=-1, plate_tex=BAY_B_PLATE)
+    ajarmap.bay(m, c, d, (0, -1), 0, FRAME_B, YELLOW, plate=0)
+    ajarmap._plate(m, a, b, -1, BAY_B_PLATE)        # the plate on the auditorium's wall itself, west of the reveal
 
 
 def night_room(M):
