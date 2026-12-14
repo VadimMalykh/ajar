@@ -65,6 +65,12 @@ from udmf import rect
 
 # --- names --------------------------------------------------------------------------------------------------------
 CANOPY_TAG, ARCH_TAG, MARKET_TAG, ARCADE_TAG, EXIT_TAG, COLD_DOOR_TAG = 2960, 2961, 2962, 2963, 2964, 2965
+# The ways by the hour (the fourth version, stage 2, 2026-12-14; map29.zs Map29.Hours): the Palace's doors (a door
+# sector, open at night, shut at 0.00: PALACE_DOOR_TAG), the market's gateways' gates (a line across each, shut at
+# night, gone at 8.00: MARKET_GATE_ID; the leaves folded back inside rise with them: MARKET_LEAF_TAG, among moreids)
+PALACE_DOOR_TAG, MARKET_GATE_ID, MARKET_LEAF_TAG = 2981, 2980, 2993
+PALACE_DOORS, MARKET_GATE_SHUT = "AJ29PD", "AJ29MN"     # (gfx_secondfix.palace_doors, market_gate_shut)
+ENTRY_DOOR = (2036, 2040)              # the doors' leaf in the doorway (x), 4 thick, with a reveal of 4 and 8 either side
 SIGNAL_TID, CLOCK_TID = 2970, 2971
 TOWN_CLOCK_T, SIGNAL_T = 20580, 20581
 CONTROL_X = 200                         # the 3D floors' control sectors, off the map (with the trestle's, moved there)
@@ -482,7 +488,18 @@ def build(M):
     run((fx1, fy1), (fx2, fy1), CIN["F"], bays=((1856, CIN["PB"]), (1920, CIN["PD"])))
     wall((fx1, fy2), (PAY_BOX[0], fy2), NOTICE_BOARD, exact=True)               # (stage 2: 80 wide, the film's bill)
     # --- the doorway from the street: open, 128 by 128, under the canopy
-    m.sector(rect(*ENTRY), floor=PAVE, ceil=CANOPY_Z[0], light=LIGHT["foyer"], wall="AJTRIM", ftex=M.SLABS, ctex=CIN["FC"])
+    # (stage 2 of the fourth version: its doors in it, a leaf 4 thick, open at night and shut from 0.00, Map29.Hours; the
+    # two faces USE: by day the Palace's words, Map29Voice 2)
+    d1, d2 = ENTRY_DOOR
+    entry = dict(floor=PAVE, ceil=CANOPY_Z[0], light=LIGHT["foyer"], wall="AJTRIM", ftex=M.SLABS, ctex=CIN["FC"])
+    m.sector(rect(ENTRY[0], ENTRY[1], d1, ENTRY[3]), **entry)
+    m.sector(rect(d1, ENTRY[1], d2, ENTRY[3]), **dict(entry, wall=PALACE_DOORS, id=PALACE_DOOR_TAG))
+    m.sector(rect(d2, ENTRY[1], ENTRY[2], ENTRY[3]), **entry)
+    for x in ENTRY_DOOR:
+        m.line((x, ENTRY[1]), (x, ENTRY[3]), upper=PALACE_DOORS, special=130, args=(M.HOURS_TID,), playeruse=True,
+               playeruseback=True, repeatspecial=True)
+    for y in (ENTRY[1], ENTRY[3]):
+        m.line((d1, y), (d2, y), lower="AJTRIM", upper="AJTRIM")              # the doors' track
     m.line((fx2, ENTRY[1]), (fx2, ENTRY[3]), upper=CIN["F"], dontpegtop=True)
 
     # =============================================================================================================
@@ -559,8 +576,9 @@ def build(M):
         if STALL_KINDS[k] == "scales":                                              # its scales, its baskets stacked
             feats.append(body((s[0] + 16, s[1] + 24, s[0] + 40, s[1] + 40), HALL_FLOOR + 60, "AJ29WS", ftex="AJ29WT"))
             feats.append(body((s[2] - 40, s[3] - 40, s[2] - 16, s[3] - 16), HALL_FLOOR + 72, "AJ29BK", ftex="AJ29BJ"))
-    for g1, g2 in LEAVES:
-        feats.append(body((hx1, g1, hx1 + 8, g2), HALL_FLOOR + 192, MKT_LEAF))
+    for g1, g2 in LEAVES:                   # (stage 2: folded back only by day; at night they shut the gateways, and
+        feats.append(body((hx1, g1, hx1 + 8, g2), HALL_FLOOR, MKT_LEAF, ftex=M.SLABS,   # here is the floor: they rise
+                          raw=dict(moreids=str(MARKET_LEAF_TAG))))                     # at 8.00, Map29.Hours)
     for cx, cy in COLUMNS:
         feats.append(body((cx - 8, cy - 8, cx + 8, cy + 8), HALL_CEIL, MKT_COLUMN))
     feats.append((COLD_BOX, dict(d_hole=1)))
@@ -569,9 +587,15 @@ def build(M):
                    ftex=M.SLABS, ctex=GLASS_ROOF, id=MARKET_TAG)
     drop_holes(since)
     for g1, g2 in GATEWAYS:
-        m.sector(rect(M.EF, g1, hx1, g2), floor=HALL_FLOOR, ceil=HALL_FLOOR + 192, light=LIGHT["market"], wall="AJTRIM",
-                 ftex=M.SLABS, ctex="AJTRIMF")
+        for a, b in ((M.EF, M.EF + 8), (M.EF + 8, hx1)):                   # (split where the gates shut: stage 2)
+            m.sector(rect(a, g1, b, g2), floor=HALL_FLOOR, ceil=HALL_FLOOR + 192, light=LIGHT["market"], wall="AJTRIM",
+                     ftex=M.SLABS, ctex="AJTRIMF")
         m.line((hx1, g1), (hx1, g2), upper=MKT_WALL, dontpegtop=True)
+        # the gates shut across it at night (stage 2): blocking him, a carried door and every monster, seen through;
+        # gone from 8.00 (Map29.Hours); USE at night, the market's words (Map29Voice 6)
+        m.line((M.EF + 8, g1), (M.EF + 8, g2), id=MARKET_GATE_ID, mid=MARKET_GATE_SHUT, midboth=True, blocking=True,
+               blockmonsters=True, special=130, args=(M.HOURS_TID,), playeruse=True, playeruseback=True,
+               repeatspecial=True)
     # the hall's walls: the front's inside, the sides; the cold store's outside
     cx1, cy1, cx2, cy2 = COLD_BOX
     wall((cx1, cy1), (cx1, cy2), COLD_OUT)

@@ -1194,7 +1194,8 @@ def yard():
             s["ftex"] = H4.YARD["ftex"]
     # the archway from the street, into the wash house's porch (the wash house is not here)
     x1, y1, x2, y2 = ARCH
-    m.sector(rect(x1, y1, ARCH_COVER, y2), ceil=160, light=LT - 20, **PASSAGE4)
+    for a, b in ((x1, V4.ARCH_GATE_X), (V4.ARCH_GATE_X, ARCH_COVER)):    # (split where its gate shuts by day: stage 2
+        m.sector(rect(a, y1, b, y2), ceil=160, light=LT - 20, **PASSAGE4)  # of the fourth version, V4.hours)
     m.sector(rect(ARCH_COVER, y1, x2, y2), light=LT, wall=YARD_FRONT, ftex=PASSAGE4["ftex"], **OPEN)
     over((EF, y1), (EF, y2), YARD_FRONT)
     over((ARCH_COVER, y1), (ARCH_COVER, y2), YARD_FRONT)
@@ -1502,6 +1503,8 @@ CLOCK_T, VOICE_T, LEAF_T = 20570, 20572, 20573       # map29.zs: Map29Clock, Map
                                                     # went with the benches' waits in the fourth version)
 BOARD_T = 20577                         # map29.zs Map29Board: VAULT OPENS 11.45 A.M. over the porch's bench
 VOICE_TID = 2996                        # the strongroom door's thing (Thing_Activate from its line)
+HOURS_TID = 2995                        # the ways by the hour's voices (Map29Voice args[0] 2..7, the fourth version's
+                                        # stage 2: the one nearest the USE speaks; map_secondfix_v4.hours)
 GATE_ID = 2994                          # line id: the gate (2993, door 4's back wall, went with the turn's doorway)
 TURN = 69                               # the ambushers' cause: the turn (ajar.zs AmbushTick: Map29.CompanyDue)
 TIME_LOCK, AID_TEX = "AJ29TL", "AJ29FA"

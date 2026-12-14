@@ -1309,6 +1309,7 @@ DoomEdNums
 	20581 = Map29Signal               // the signal lamp on the viaduct: red by night, out by day
 	20582 = Map29CageLamp             // the cold store's caged lamp (stage 2)
 	20583 = Map29Spool                // a spool case of the picture house's projector (stage 2)
+	20584 = Map29Hours                // the fourth version, stage 2: a board of a way's hours (args[0] 0 the Palace, 1 the yard, 2 the market)
 }
 
 DoomEdNums

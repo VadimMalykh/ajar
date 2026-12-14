@@ -271,6 +271,35 @@ def night_door(M):
     m.line(*STAFF_SIGN_AT, mid=STAFF_SIGN)
 
 
+# --- The ways by the hour (stage 2, 2026-12-14): what each needs on the ground; Map29.Hours (map29.zs) changes them at
+# their hours during the wait. The Palace's doors and the market's gates are the town's (map_secondfix_town: ENTRY_DOOR,
+# MARKET_GATE_ID, MARKET_LEAF_TAG); here the lines of the rest, the voices that answer USE and the boards.
+ARCH_GATE_ID = 2978                     # the archway's iron gate (line id): none at night, MAP30 THEN's from 6.00
+ARCH_GATE_X = 2448                      # 48 into the archway, as MAP30's (ARCH 48 deep, its gate at the far end)
+WICKET_ID = 2979                        # the wicket's hall end (line id): open at night, bolted from 6.00
+HOURS_T = 20584                         # map29.zs Map29Hours: a board (args[0] 0 the Palace's, 1 the yard's, 2 the market's)
+# the voices (Map29Voice, tid M.HOURS_TID): (x, y, kind) with kind 2 the Palace (its doors, its back exit), 3 the yard,
+# 4 the wicket, 5 the staff door, 6 a gateway, 7 the stair's grille
+HOURS_VOICES = [(2038, -3344, 2), (1124, -3520, 2), (ARCH_GATE_X, -1232, 3), (2488, -2648, 4), (3218, -3184, 5),
+                (2408, -3552, 6), (2408, -3296, 6), (3216, -2896, 7)]
+# the boards (x, y, angle, height over the floor, kind): the Palace's on its front north of the canopy (its whole width,
+# y -3216..-3104), the yard's on the front south of the archway's mouth, the market's either end of its front
+HOURS_BOARDS = [(2049, -3160, 0, 40, 0), (2399, -1428, 180, 48, 1), (2399, -3688, 180, 56, 2), (2399, -3160, 180, 56, 2)]
+
+
+def hours(M):
+    m = M.m
+    use = dict(special=130, args=(M.HOURS_TID,), playeruse=True, playeruseback=True, repeatspecial=True)
+    y1, y2 = M.ARCH[1], M.ARCH[3]
+    m.line((ARCH_GATE_X, y1), (ARCH_GATE_X, y2), id=ARCH_GATE_ID, **use)
+    m.line(M.P(0, 208), M.P(0, 256), id=WICKET_ID, **use)
+    m.line(*M.SERVICE_GRILLE, **use)
+    for x, y, kind in HOURS_VOICES:
+        m.thing(x, y, M.VOICE_T, id=M.HOURS_TID, args=(kind,))
+    for x, y, a, h, kind in HOURS_BOARDS:
+        m.thing(x, y, HOURS_T, angle=a, height=h, args=(kind,))
+
+
 def build(M):
     """Lays the fourth version's ground into M.m (M: tools/map_secondfix as a module). Returns lines for MEASURE."""
     m = M.m
@@ -284,6 +313,7 @@ def build(M):
     frame_b(M)
     night_room(M)
     night_door(M)
+    hours(M)
     hide_body(m)
     return [f"MAP29 the fourth version, stage 1 (the ground): {len(m.sectors) - first} sectors more (X1, the body: X2, "
             f"X3 and the chain at {BODY_OFF}, three joints, frames b and c, the night room by the Palace, the staff "

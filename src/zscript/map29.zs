@@ -86,6 +86,31 @@ class Map29Board : Actor
 	States { Spawn: AJ2G A -1; Stop; }
 }
 
+// a board of a way's hours (the fourth version, stage 2; gfx_secondfix.make_hours, drawn at twice its size): args[0]
+// 0 the Palace's (AJ29H0), 1 the fitters' yard's (AJ29I0), 2 the market's (AJ29J0)
+class Map29Hours : Actor
+{
+	Default { Radius 4; Height 8; Scale 0.5; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ29 H -1;
+		Stop;
+	Yard:
+		AJ29 I -1;
+		Stop;
+	Market:
+		AJ29 J -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (args[0] == 1) SetStateLabel("Yard");
+		else if (args[0] == 2) SetStateLabel("Market");
+	}
+}
+
 class Map29Voice : Actor
 {
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
@@ -95,6 +120,7 @@ class Map29Voice : Actor
 		let m = Map29.Get();
 		if (!m) return;
 		if (args[0] == 1) m.Say(Map29.SHEET_WORDS);           // the fitters' works order
+		else if (args[0] >= 2) m.UseHours(self, activator);    // a way by the hour (the fourth version, stage 2)
 		else m.UseLock(activator);                             // the strongroom door
 	}
 }
@@ -316,6 +342,43 @@ class Map29 : EventHandler
 	// the strongroom door while the time lock holds it: the morning's time against the clocks' (23.50)
 	const LOCK_WORDS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight.";
 	const WORK_WORDS = "The two lines are hung: the night's work is done.\nThe vault opens at a quarter to twelve in the morning.";
+	// the turn seen from afar (the fourth version, stage 2): he is most often 3,400 south of the gate at the turn
+	const FAR_TURN_WORDS = "A quarter to twelve.\nFar up the street the gate comes down.";
+	const SEES_DOOR4_Y = -700;             // north of this (the forecourt and the top of the street) he sees door 4
+
+	// --- The ways by the hour (the fourth version, stage 2, 2026-12-14; tools/puzzle29v4.py WAYS) ---------------------
+	// Each changes at its hour on the running clocks during the wait (Hours(step), idempotent; EndWait makes them all):
+	// 0.00 the Palace's doors shut (PALACE_DOOR_TAG) and its back exit locked (EXIT_TAG, its lines' Door_Raise taken
+	// off); 6.00 the archway's iron gate (ARCH_GATE_ID: MAP30 THEN's, AJ8XG) and the wicket bolted (WICKET_ID); 8.00
+	// the market's gates gone (MARKET_GATE_ID), its leaves folded back (MARKET_LEAF_TAG), and the staff door locked
+	// (NIGHT_DOOR_TAG's line); 11.45 the stair's grille open with the time lock (GRILLE_ID). The dock as it is.
+	const PALACE_DOOR_TAG = 2981;          // tools/map_secondfix_town.py
+	const EXIT_TAG = 2964;
+	const MARKET_GATE_ID = 2980;
+	const MARKET_LEAF_TAG = 2993;
+	const LEAF_TOP = 200;                  // the leaves' top (the hall's floor 8 and 192: MARKET_LEAF_TAG's floor rises to it)
+	const ARCH_GATE_ID = 2978;             // tools/map_secondfix_v4.py
+	const WICKET_ID = 2979;
+	const NIGHT_DOOR_TAG = 2987;
+	const GRILLE_ID = 2977;                // tools/map_secondfix.py SERVICE_GRILLE
+	const HOURS_TID = 2995;                // the voices of the ways (Map29Voice args[0] 2..7)
+	const AT_MIDNIGHT = 1;                 // the clocks' faces (MinuteOf): 0.00, 6.00, 8.00, 11.45
+	const AT_SIX = 25;
+	const AT_EIGHT = 33;
+	const AT_NOON = 48;
+	const ARCH_BARS = "AJ8XG";             // MAP08's iron gate, as MAP30 THEN's archway (map_asyouwere GATE_BARS)
+	const WICKET_BOLTED = "AJ29WK";        // gfx_secondfix.wicket_door
+	const PALACE_WORDS = "The Palace opens at two.";
+	const YARD_WORDS = "The yard is locked by day.";
+	const WICKET_WORDS = "Bolted.";
+	const STAFF_WORDS = "Locked in market hours.";
+	const MARKET_WORDS = "The market opens at eight.";
+	const GRILLE_WORDS = "Locked with the vault: a quarter to twelve.";
+	// The morning comes by itself: at night, the night's work done and told (LinesHung, WORK_WORDS said), he alive and
+	// on his feet on the street's open ground (STREET_*: the carriageway, pavements and forecourt from the viaduct to
+	// the gate), at least CLEAR from every way that changes with the hour, and no monster awake with him its target.
+	const STREET_X1 = 2048; const STREET_X2 = 2400; const STREET_Y1 = -3840; const STREET_Y2 = 48;
+	const CLEAR = 96;
 
 	bool morning;              // the morning has come (MorningHasCome)
 	int waitFrom;              // the tic the wait began; -1 not yet
@@ -337,6 +400,10 @@ class Map29 : EventHandler
 	bool workTold;
 	int workToldAt, workSays;
 	int led;                   // (the tests) how many times a monster NOW was sent through the doorway
+	int hoursDone;             // the ways by the hour changed so far (bits: 1 midnight, 2 six, 4 eight, 8 noon)
+	bool farTurn;              // the turn came with him far from door 4: the far words when the gate comes down
+	Array<Actor> hoursVoices;
+	string whyNot;             // (the tests) why the morning has not begun, as of the last look
 
 	static Map29 Get() { return Map29(EventHandler.Find("Map29")); }
 	static bool MorningHasCome() { let m = Get(); return m && m.morning; }
@@ -389,6 +456,161 @@ class Map29 : EventHandler
 		while (v = Actor(vi.Next())) if (v.args[0] == 0) voice = v;          // the strongroom door's (1: the works order)
 		let pi = ThinkerIterator.Create("Map29Stop");
 		post = Map29Stop(pi.Next());
+		let hi = level.CreateActorIterator(HOURS_TID);
+		while (a = hi.Next()) hoursVoices.Push(a);
+	}
+
+	// --- the ways by the hour ------------------------------------------------------------------------------------------
+	void Lines(int id, string tex, bool shut)
+	{
+		TextureID t;
+		if (tex == "") t.SetNull(); else t = TexMan.CheckForTexture(tex, TexMan.Type_Any);
+		let it = level.CreateLineIdIterator(id);
+		int i;
+		while ((i = it.Next()) >= 0)
+		{
+			Line l = level.lines[i];
+			for (int k = 0; k < 2; k++) if (l.sidedef[k]) l.sidedef[k].SetTexture(Side.mid, t);
+			if (shut) l.flags |= Line.ML_BLOCKING | Line.ML_BLOCKMONSTERS;
+			else l.flags &= ~(Line.ML_BLOCKING | Line.ML_BLOCKMONSTERS);
+		}
+	}
+	// a door's lines with Door_Raise on tag made a voice's (Thing_Activate HOURS_TID): no longer opened by USE
+	void Lock(int tag)
+	{
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.special != 12 || l.args[0] != tag) continue;
+			l.special = 130;
+			l.args[0] = HOURS_TID;
+			l.args[1] = l.args[2] = 0;
+		}
+		level.ExecuteSpecial(10 /* Door_Close */, null, null, false, tag, 32);
+	}
+	void Noise(int id, bool line, string snd)
+	{
+		Vector2 p = (0, 0);
+		int n = 0;
+		if (line)
+		{
+			let it = level.CreateLineIdIterator(id);
+			int i;
+			while ((i = it.Next()) >= 0) { p += (level.lines[i].v1.p + level.lines[i].v2.p) / 2; n++; }
+		}
+		else
+		{
+			let it = level.CreateSectorTagIterator(id);
+			int i;
+			while ((i = it.Next()) >= 0) { p += level.sectors[i].centerspot; n++; }
+		}
+		if (!n) return;
+		p /= n;
+		let a = Actor.Spawn("Map29Whirr", (p, level.PointInSector(p).floorplane.ZatPoint(p) + 48));
+		if (a) a.A_StartSound(snd, CHAN_AUTO, 0, 1.0, ATTN_NORM);
+	}
+	void Hours(int step)
+	{
+		if (step >= AT_MIDNIGHT && !(hoursDone & 1))
+		{
+			hoursDone |= 1;
+			Lock(EXIT_TAG);
+			level.ExecuteSpecial(10 /* Door_Close */, null, null, false, PALACE_DOOR_TAG, 16);
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info 0.00: the Palace shut");
+		}
+		if (step >= AT_SIX && !(hoursDone & 2))
+		{
+			hoursDone |= 2;
+			Lines(ARCH_GATE_ID, ARCH_BARS, true);
+			Lines(WICKET_ID, WICKET_BOLTED, true);
+			Noise(ARCH_GATE_ID, true, "doors/dr2_clos");
+			Noise(WICKET_ID, true, "doors/dr1_clos");
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info 6.00: the yard locked, the wicket bolted");
+		}
+		if (step >= AT_EIGHT && !(hoursDone & 4))
+		{
+			hoursDone |= 4;
+			Lines(MARKET_GATE_ID, "", false);
+			let it = level.CreateSectorTagIterator(MARKET_LEAF_TAG);
+			int i;
+			while ((i = it.Next()) >= 0)
+			{
+				Sector sec = level.sectors[i];
+				double z = sec.floorplane.ZAtPoint(sec.centerspot);
+				if (z < LEAF_TOP - 1) sec.MoveFloor(4096, sec.floorplane.PointToDist(sec.centerspot, LEAF_TOP), -1, 1, false, true);
+				sec.SetTexture(Sector.floor, TexMan.CheckForTexture("AJTRIMF", TexMan.Type_Any));
+			}
+			Lock(NIGHT_DOOR_TAG);
+			Noise(MARKET_GATE_ID, true, "doors/dr2_open");
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info 8.00: the market open, the staff door locked");
+		}
+		if (step >= AT_NOON && !(hoursDone & 8))
+		{
+			hoursDone |= 8;
+			Lines(GRILLE_ID, "", false);
+			Noise(GRILLE_ID, true, "doors/dr2_open");
+		}
+	}
+	bool PalaceShut() { return (hoursDone & 1) != 0; }
+	bool YardShut() { return (hoursDone & 2) != 0; }
+	bool MarketOpen() { return (hoursDone & 4) != 0; }
+	bool GrilleOpen() { return (hoursDone & 8) != 0; }
+	// USE on a way by the hour: the voice nearest him says why it is shut, if it is
+	void UseHours(Actor v, Actor who)
+	{
+		if (!who) return;
+		Actor best = null;
+		for (int i = 0; i < hoursVoices.Size(); i++)
+			if (hoursVoices[i] && (!best || who.Distance2D(hoursVoices[i]) < who.Distance2D(best))) best = hoursVoices[i];
+		if (best != v) return;
+		switch (v.args[0])
+		{
+		case 2: if (PalaceShut()) Say(PALACE_WORDS); break;
+		case 3: if (YardShut()) Say(YARD_WORDS); break;
+		case 4: if (YardShut()) Say(WICKET_WORDS); break;
+		case 5: if (MarketOpen()) Say(STAFF_WORDS); break;
+		case 6: if (!MarketOpen()) Say(MARKET_WORDS); break;
+		case 7: if (!GrilleOpen()) Say(GRILLE_WORDS); break;
+		}
+	}
+
+	// --- the morning by itself ---------------------------------------------------------------------------------------
+	static bool Near(Vector2 p, double x1, double y1, double x2, double y2, double d)
+	{
+		return p.x > x1 - d && p.x < x2 + d && p.y > y1 - d && p.y < y2 + d;
+	}
+	// on the street's open ground and clear of the ways that change with the hour
+	static bool OnTheStreet(Vector2 p)
+	{
+		if (p.x < STREET_X1 || p.x > STREET_X2 || p.y < STREET_Y1 || p.y > STREET_Y2) return false;
+		if (Near(p, 2032, -3408, 2048, -3280, CLEAR)) return false;          // the Palace's doors
+		if (Near(p, 2400, -1280, 2448, -1184, CLEAR)) return false;          // the archway
+		if (Near(p, 2480, -2672, 2496, -2624, CLEAR)) return false;          // the wicket
+		if (Near(p, 2400, -3616, 2416, -3232, CLEAR)) return false;          // the market's gateways
+		return true;
+	}
+	// why the morning does not begin now ("" when it may)
+	string NotYet(PlayerPawn mo)
+	{
+		if (!mo || !mo.player) return "no player";
+		if (morning || waitFrom >= 0) return "the morning's already";
+		if (!LinesHung()) return "the lines not hung";
+		if (!workTold) return "the work not told";
+		if (mo.health <= 0) return "dead";
+		if (mo.pos.z > mo.floorz + 1 || abs(mo.vel.z) > 0.01) return "not on his feet";
+		if (!OnTheStreet(mo.pos.xy)) return "not on the street";
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (a.bIsMonster && a.health > 0 && a.target == mo && !a.InStateSequence(a.CurState, a.SpawnState))
+				return "a monster after him";
+		return "";
+	}
+	void AutoWait(PlayerPawn mo)
+	{
+		if (morning || waitFrom >= 0 || level.maptime % 5) return;
+		whyNot = NotYet(mo);
+		if (whyNot == "") StartWait(mo);
 	}
 
 	// --- the strongroom door --------------------------------------------------------------------------------------
@@ -440,7 +662,7 @@ class Map29 : EventHandler
 	override void WorldTick()
 	{
 		let mo = PlayerPawn(players[consoleplayer].mo);
-		if (mo && mo.player) WorkTick();
+		if (mo && mo.player) { WorkTick(); AutoWait(mo); }
 		if (Waiting()) PassTheNight();
 		if (turnAt < 0) return;
 		int t = level.maptime - turnAt;
@@ -492,6 +714,7 @@ class Map29 : EventHandler
 		if (t >= SKY_AT) ChangeSky();
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i]) clocks[i].Show(min(t, WAIT) * (STEPS - 1) / WAIT);
 		if (post) post.Show(min(t, WAIT) * (STEPS - 1) / WAIT);
+		Hours(min(t, WAIT) * (STEPS - 1) / WAIT);
 		for (int i = 0; i < lamps.Size(); i++) if (lamps[i] && t >= lampAt[i]) LampOut(i);
 		while (blindsUp < blinds.Size() && t >= BLINDS_AT + blindsUp * BLINDS_EACH) BlindUp(blindsUp++);
 		if (t >= WAIT) EndWait();
@@ -562,8 +785,9 @@ class Map29 : EventHandler
 		while (blindsUp < blinds.Size()) BlindUp(blindsUp++);
 		if (waiter && waiter.player) waiter.player.cheats &= ~CF_TOTALLYFROZEN;
 		PlayPiece(PEACE);
-		// the time lock
+		// the time lock, and with it the stair's grille; every way at its day
 		level.ExecuteSpecial(11 /* Door_Open */, null, null, false, VAULT_DOOR_TAG, 8);
+		Hours(STEPS - 1);
 		if (voice) voice.A_StartSound("doors/dr2_open", CHAN_AUTO, 0, 1.0, ATTN_NORM, 0.6);
 		// the turn: the clocked door hung in door 4, open onto the same stop forty years on: the doorway's shutter goes
 		if (leaf)
@@ -572,7 +796,10 @@ class Map29 : EventHandler
 			leaf.A_StartSound("plats/pt1_stop", CHAN_AUTO, 0, 1.0, ATTN_NONE, 0.7);     // the door set (ajar.zs SET_SOUND)
 		}
 		OpenDoorway();
-		Say(TURN_WORDS);
+		// the turn's words where he can see door 4; else the gate's fall, far off, says the hour
+		let tm = waiter ? waiter : PlayerPawn(players[consoleplayer].mo);
+		farTurn = tm && tm.pos.y < SEES_DOOR4_Y;
+		if (!farTurn) Say(TURN_WORDS);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the morning at t=%d: 11.45, the time lock, the turn", level.maptime);
 	}
 
@@ -615,6 +842,7 @@ class Map29 : EventHandler
 			if (mo && mo.Distance2D(s) > FAR_CRASH) mo.A_StartSound("world/barrelx", CHAN_AUTO, 0, 0.45, ATTN_NONE, 0.5);
 		}
 		PlayPiece(FIGHT);
+		if (farTurn) Say(FAR_TURN_WORDS);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the gate comes down at t=%d", level.maptime);
 	}
 

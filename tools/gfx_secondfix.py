@@ -101,6 +101,7 @@ from gfx import Img, shade, text, DIGITS
 DIGITS.setdefault("X", ("10001", "01010", "00100", "01010", "10001"))     # as gfx_cinema's
 DIGITS.setdefault("K", ("10001", "10010", "11100", "10010", "10001"))
 DIGITS.setdefault(".", ("000", "000", "000", "000", "010"))
+DIGITS.setdefault("'", ("010", "010", "000", "000", "000"))         # (FITTERS' YARD, the stage 2 board)
 DIGITS.setdefault("W", ("10001", "10001", "10101", "11011", "10001"))
 DIGITS.setdefault(",", ("000", "000", "000", "010", "100"))
 
@@ -1496,6 +1497,7 @@ def plates(out):
     out["textures/AJ29B4P.png"] = GF.bay_on(strip(rolled, range(288)), 4, 288 - 64, 288 - 8).png()
     out["textures/AJ29NM.png"] = staff_sign().png()
     out["textures/AJ29SR.png"] = staff_door().png()
+    make_hours(out)
 
 
 def staff_sign():
@@ -1698,3 +1700,150 @@ def make_night(out):
     plates(out)
     out["sprites/AJ2VA0.png"] = order_sheet().png(grab=(SHEET_W // 2, SHEET_H))
     stop_faces(out)
+
+
+# --- The ways by the hour (the fourth version, stage 2, 2026-12-14; map29.zs Map29.Hours, Map29Hours) ------------------
+# Boards, each in its place's own lettering, drawn at twice their size on the wall (Map29Hours, scale 0.5), on the wall
+# beside the way they tell of: the Palace's (its faience, red letters with a gilt shadow as THE PALACE over its canopy,
+# a gilt rule), the fitters' yard's (the fitters' cream paint and dark red stencil, as their notices), the market's
+# (its stone and the brown of MARKET HALL on its frieze, a moulded edge). And the ways' own faces: the Palace's doors
+# shut (two pairs of its glazed doors), a gateway's gates shut (two of its leaves, seen through), the wicket bolted.
+PALACE_BOARD = ["PALACE", "DOORS OPEN 2 P.M.", "LAST HOUSE", "ENDS MIDNIGHT"]
+YARD_BOARD = ["FITTERS' YARD", "NIGHT SHIFT", "LOCKED 6 A.M.", "TO 6 P.M."]
+MARKET_BOARD = ["MARKET", "OPEN 8 A.M.", "TO 6 P.M."]
+
+
+def lines_on(im, rows, y0, ink, scales, gap=6, shadow=None):
+    """rows centred on im from y0 down, each at its scale (5 rows of the face times it), gap between."""
+    y = y0
+    for row, k in zip(rows, scales):
+        n = len(row) * 6 * k - k
+        x = (im.w - n) // 2
+        if shadow:
+            text(im, row, x + max(1, k // 2), y + max(1, k // 2), shadow, k)
+        text(im, row, x, y, ink, k)
+        y += 5 * k + gap
+    return y
+
+
+def palace_board():
+    """224 by 156 (112 by 78 on the wall north of the canopy, its whole width): the faience, a gilt rule, PALACE in red
+    with its gilt shadow, a red rule, the hours in red."""
+    import gfx_secondfix_town as T
+    W, H = 224, 156
+    im = Img(W, H, T.FAIENCE)
+    im.noise(4, 2915)
+    im.frame(0, 0, W, H, shade(T.FAIENCE, 0.62), 3)                     # its moulded edge
+    im.frame(3, 3, W, H, shade(T.FAIENCE, 1.08), 1)
+    im.frame(6, 6, W - 6, H - 6, T.GILT, 2)                             # the gilt rule
+    y = lines_on(im, PALACE_BOARD[:1], 20, T.RED, (5,), shadow=shade(T.GILT, 0.8))
+    im.rect(40, y + 2, W - 40, y + 4, T.RED)
+    lines_on(im, PALACE_BOARD[1:], y + 14, T.RED, (2, 2, 2), gap=8)
+    return im
+
+
+def yard_board():
+    """176 by 124 (88 by 62 on the front south of the archway): the fitters' board, cream paint on planks, the words
+    stencilled dark red, the wood at its edge, four screws."""
+    W, H = 176, 124
+    im = Img(W, H, CREAM)
+    im.noise(5, 2916)
+    rnd = random.Random(2917)
+    for _ in range(30):                                                # the paint worn here and there
+        x, y = rnd.randrange(8, W - 12), rnd.randrange(8, H - 6)
+        im.rect(x, y, x + rnd.randint(2, 10), y + rnd.randint(1, 2), shade(CREAM, rnd.uniform(0.86, 0.93)))
+    for y in range(8, H - 8, 20):                                      # the planks' joints under the paint
+        im.rect(6, y + 19, W - 6, y + 20, shade(CREAM, 0.88))
+    im.frame(0, 0, W, H, (96, 70, 44), 6)                              # the board's edge, the wood showing
+    im.frame(6, 6, W - 6, H - 6, shade(CREAM, 0.8), 1)
+    for x, y in ((11, 11), (W - 12, 11), (11, H - 12), (W - 12, H - 12)):
+        im.disc(x, y, 2, (90, 86, 80))
+    y = lines_on(im, YARD_BOARD[:2], 16, STENCIL, (2, 2), gap=8)
+    im.rect(24, y, W - 24, y + 2, STENCIL)
+    lines_on(im, YARD_BOARD[2:], y + 10, STENCIL, (2, 2), gap=8)
+    return im
+
+
+def market_board():
+    """160 by 104 (80 by 52 on the front beside a gateway): a stone plate with a moulded edge, MARKET and its hours in
+    the brown of MARKET HALL on the frieze."""
+    import gfx_secondfix_town as T
+    W, H = 160, 104
+    ink = (70, 40, 30)
+    im = Img(W, H, T.M_STONE)
+    im.noise(4, 2918)
+    im.frame(0, 0, W, H, shade(T.M_STONE, 0.55), 3)
+    im.frame(3, 3, W - 3, H - 3, shade(T.M_STONE, 1.1), 2)
+    im.frame(9, 9, W - 9, H - 9, shade(T.M_STONE, 0.8), 1)
+    y = lines_on(im, MARKET_BOARD[:1], 18, ink, (3,))
+    im.rect(30, y, W - 30, y + 2, ink)
+    lines_on(im, MARKET_BOARD[1:], y + 10, ink, (2, 2), gap=8)
+    for x, y in ((14, 14), (W - 15, 14), (14, H - 15), (W - 15, H - 15)):
+        im.disc(x, y, 2, shade(T.M_STONE, 0.5))
+    return im
+
+
+def palace_doors():
+    """The Palace's doorway shut by day, 128 by 128 (map_secondfix_town: its door, an upper pegged at its foot): two
+    pairs of its glazed doors (gfx_secondfix_town.glazed_doors, as either side of the doorway), in a dark frame."""
+    import gfx_secondfix_town as T
+    im = Img(128, 128, (40, 24, 16))
+    T.glazed_doors(im, 2, 4, 60, 124)
+    T.glazed_doors(im, 66, 4, 60, 124)
+    im.rect(0, 0, 128, 4, shade(T.FAIENCE, 0.7))                        # the transom's rail
+    im.rect(63, 4, 65, 128, (28, 16, 10))
+    im.noise(3, 2919)
+    return im
+
+
+def market_gate_shut():
+    """A gateway's gates shut at night, 128 by 192, a masked middle texture: two of its leaves (gfx_secondfix_town.
+    gate_leaf, the scrolls) meeting, a lock box where they meet, the hall seen between the bars."""
+    import gfx_secondfix_town as T
+    im = Img(128, 192, (0, 0, 0, 0))
+    for k in range(2):
+        leaf = T.gate_leaf(64, 192, 2963 + k, scrolls=True)
+        for y in range(192):
+            for x in range(64):
+                c = leaf.px[y * 64 + (x if k == 0 else 63 - x)]
+                dark = all(abs(c[i] - (20, 22, 22)[i]) <= 4 for i in range(3)) and y >= 10
+                if y < 10 and sum(c[:3]) < 90:
+                    dark = True                                       # (between the spikes: the sky)
+                if not dark:
+                    im.set(64 * k + x, y, tuple(c[:3]) + (255,))
+    im.rect(58, 100, 70, 116, shade(T.IRON_GREEN, 0.8))                 # the lock box where the leaves meet
+    im.frame(58, 100, 70, 116, shade(T.IRON_GREEN, 0.5), 1)
+    im.disc(64, 108, 1, (20, 20, 18))
+    return im
+
+
+def wicket_door():
+    """The wicket bolted by day, 48 by 64 (a middle texture at the squeeze's hall end): an oak door in planks, two iron
+    straps, the bolt shot across."""
+    im = Img(48, 64, OAK)
+    rnd = random.Random(2920)
+    for x in range(0, 48, 8):
+        im.rect(x, 0, x + 1, 64, shade(OAK, 0.7))
+        for _ in range(3):
+            y = rnd.randrange(64)
+            im.rect(x + 2, y, x + 7, y + rnd.randint(2, 5), shade(OAK, 0.9))
+    for y in (10, 48):
+        im.rect(0, y, 48, y + 4, (52, 50, 48))
+        im.rect(0, y, 48, y + 1, (96, 92, 86))
+        for x in (6, 20, 34):
+            im.disc(x, y + 2, 1, (120, 116, 108))
+    im.rect(30, 30, 46, 34, (70, 68, 64))                               # the bolt, shot
+    im.rect(30, 30, 46, 31, (130, 126, 118))
+    im.rect(36, 26, 38, 30, (70, 68, 64))                               # its knob
+    im.frame(0, 0, 48, 64, shade(OAK, 0.5), 2)
+    im.noise(4, 2921)
+    return im
+
+
+def make_hours(out):
+    out["sprites/AJ29H0.png"] = palace_board().png(grab=(112, 156))
+    out["sprites/AJ29I0.png"] = yard_board().png(grab=(88, 124))
+    out["sprites/AJ29J0.png"] = market_board().png(grab=(80, 104))
+    out["textures/AJ29PD.png"] = palace_doors().png()
+    out["textures/AJ29MN.png"] = market_gate_shut().png()
+    out["textures/AJ29WK.png"] = wicket_door().png()
