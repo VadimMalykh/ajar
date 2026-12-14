@@ -161,6 +161,7 @@ import types
 
 import ajarend as E
 import ajarmap
+import backrooms as XR
 import ajarthen
 import map_secondfix_town as TOWN
 import square22
@@ -192,7 +193,7 @@ GATE_BARS = "AJ8XG"                     # MAP08's iron gate (the archway's)
 DARK = "AJ4G1"                          # MAP04's passage wall: the dark behind the archway's gate
 SHUT_DOOR = "AJHDOR"                    # the exchange's door, shut
 BRASS_DOOR = "AJ28DBD"                  # the shelter's brass door, LINE 6 over it: a shut face at every time
-NIGHT = dict(wall="AJXW2", ftex="AJXG2", ctex="AJXC2", rug="AJXR2")    # a night room (ajarmap.way_home)
+NIGHT = XR.NIGHT                         # a night room (ajarmap.way_home)
 TRIM = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 m.align |= {HOUSES_W, HOUSES_E, STORE, BLIND, BLIND_SLOT, EXCH, EXCH_WIN, FACADE}   # laid by their place (MAP22's)
 m.align |= {"AJQF", "AJQB"}             # NOW's fence and brick, cut by the lane's pools (gfx_square.ALIGNED, as MAP29)
@@ -327,7 +328,7 @@ FRAMES = {105: (*FRAME_A_AT, (0, -1), 0),
           107: ((3220, -3456), (3220, -3392), (1, 0), 8)}
 FRAME_REVEALS, FRAME_RECESSES = {}, {}
 HOARDING = (2032, -2304, 2048, -1792)
-HALL = (2400, -368, 2560, -272)
+HALL = XR.HALL
 PORCH = (2400, -912, 2432, -784)
 PORCH_DOOR = (-880, -816)
 ARCH = (2400, -1280, 2448, -1184)
@@ -338,19 +339,15 @@ EXCH_RUN = (-1104, -656)
 EXCH_WINDOWS = ((-1088, EXCH_WIN), (-768, EXCH_WIN))
 YARD_RUN = (-1472, -1104)
 
-R1, R2, R3, X1, X2, X3 = range(1, 7)    # the regions AFTER (leak.zs)
-FRAME_A, FRAME_B, FRAME_C, HOME1, HOME2, HOME3 = 105, 106, 107, 108, 109, 110
+R1, R2, R3 = range(1, 4)               # the regions AFTER (leak.zs); the rooms' (4, 5, 6): tools/backrooms.py
+X1, X2, X3 = XR.X1, XR.X2, XR.X3
+FRAME_A, FRAME_B, FRAME_C = 105, 106, 107
+HOME1, HOME2, HOME3 = XR.HOME[X1], XR.HOME[X2], XR.HOME[X3]
 TAKES = {FRAME_A: R1, FRAME_B: R2, FRAME_C: R3}
-ROOM = {X1: (2480, -256, 2800, 0), X2: (2528, -1008, 2848, -752), X3: (2592, -1776, 2848, -1456)}
-ALONG = {X1: "x", X2: "x", X3: "y"}     # its ends: west and east (x) or south and north (y)
-FLOOR = {X1: 48, X2: 96, X3: 144}
-COLOUR = {X1: BLUE, X2: YELLOW, X3: PINK}
-HOME = {X1: HOME1, X2: HOME2, X3: HOME3}
-X1_OUT = (2496, -272, 2560, -256)       # X1's way out: an opening in its south wall at its floor, into the hall
-X2_OUT = (2400, -1008, 2528, -944)      # X2's: a passage at its floor to the exchange's front
-X3_OUT = (2400, -1648, 2592, -1584)     # X3's: to the houses' front (NOW, THEN)
+# the three rooms, their ways out and the chain: one description with MAP29's (tools/backrooms.py)
+ROOM, ALONG, FLOOR, COLOUR, HOME = XR.ROOM, XR.ALONG, XR.FLOOR, XR.COLOUR, XR.HOME
+X1_OUT, X2_OUT, X3_OUT, CHAIN = XR.X1_OUT, XR.X2_OUT, XR.X3_OUT, XR.CHAIN
 OPEN_GROUND = (2400, -1712, 2592, -1520)    # BEFORE: eight steps up from the pavement to X3
-CHAIN = {X2: (2656, -752, 2720, -256), X3: (2784, -1456, 2848, -1008)}  # the passage from the room into the next one
 SD_STEPS = (-2432, -2176)               # AFTER: the steps up the safe deposit's pavement (y), to 160
 LANDING = (-2176, -2112)                # ... and the breach's passage, the gallery's west bay (MAP01's y 704..768)
 END_FLOOR = 160
@@ -869,22 +866,14 @@ def east_front(cp):
 def rooms():
     for x, box in ROOM.items():
         f = FLOOR[x]
-        x1, y1, x2, y2 = box
         c = COLOUR[x]
         for cp in t.copies:
             L = LOOKS[cp.when]
             if cp.when == AFTER:            # Doom's, sealed: a source of the leak
                 cp.room(box, floor=f, ceil=f + 160, light=ROOM_D_LIGHT, raw=leak(x), **ROOM_D[x])
-            elif ALONG[x] == "x":
-                ajarmap.room(cp, [x1, x2], [y1, y1 + 96, y1 + 160, y2], lambda i, j: j == 1, ceil=f + 160,
-                             light=L["room"], floor=f, **NIGHT)
             else:
-                ajarmap.room(cp, [x1, x1 + 96, x1 + 160, x2], [y1, y2], lambda i, j: i == 1, ceil=f + 160,
-                             light=L["room"], floor=f, **NIGHT)
-        if ALONG[x] == "x":
-            far, home, out = ((x1, y1 + 96), (x1, y1 + 160)), ((x2, y1 + 96), (x2, y1 + 160)), (-1, 0)
-        else:
-            far, home, out = ((x1 + 96, y1), (x1 + 160, y1)), ((x1 + 96, y2), (x1 + 160, y2)), (0, -1)
+                XR.cells(cp, x, light=L["room"])
+        far, home, out = XR.ends(x)
         first = len(m.sectors)
         t.far(*far, out, c, floor=f)
         region_of(first, x)
@@ -898,14 +887,14 @@ def rooms():
         if cp.when == AFTER:
             continue
         L = LOOKS[cp.when]
-        way = dict(light=L["room"] + 10, **{k: v for k, v in NIGHT.items() if k != "rug"})
-        cp.room(X1_OUT, floor=FLOOR[X1], ceil=FLOOR[X1] + 96, **way)
-        cp.room(X2_OUT, floor=FLOOR[X2], ceil=FLOOR[X2] + 96, **way)
+        light = L["room"] + 10
+        XR.way(cp, X1_OUT, X1, light=light)
+        XR.way(cp, X2_OUT, X2, light=light)
         over(cp, (EF, X2_OUT[1]), (EF, X2_OUT[3]), EXCH, lower=EXCH)
         for x, box in CHAIN.items():
-            cp.room(box, floor=FLOOR[x], ceil=FLOOR[x] + 96, **way)
+            XR.way(cp, box, x, light=light)
         if cp.when != BEFORE:
-            cp.room(X3_OUT, floor=FLOOR[X3], ceil=FLOOR[X3] + 96, **way)
+            XR.way(cp, X3_OUT, X3, light=light)
             over(cp, (EF, X3_OUT[1]), (EF, X3_OUT[3]), HOUSES_E, lower=HOUSES_E)
         else:                               # the houses before X3 not built yet: open ground, eight steps up
             gx1, gy1, gx2, gy2 = OPEN_GROUND

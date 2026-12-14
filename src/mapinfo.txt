@@ -1292,7 +1292,6 @@ map MAP29 "Second Fix"
 DoomEdNums
 {
 	20570 = Map29Clock                // a clock at 23.50 until the wait, then 11.45 (args[0] 0 lit, 1 the lobby's; args[1] size %)
-	20571 = Map29Bench                // the bench: USE to wait for the morning
 	20572 = Map29Voice                // the strongroom door's words while the time lock holds it
 	20573 = Map29Leaf                 // the clocked door's leaf in door 4, shown at the turn
 	20574 = Map29Stop                 // stage 2: the stop's post in the square, its clock going with the level's
@@ -1310,6 +1309,7 @@ DoomEdNums
 	20581 = Map29Signal               // the signal lamp on the viaduct: red by night, out by day
 	20582 = Map29CageLamp             // the cold store's caged lamp (stage 2)
 	20583 = Map29Spool                // a spool case of the picture house's projector (stage 2)
+	20584 = Map29Hours                // the fourth version, stage 2: a board of a way's hours (args[0] 0 the Palace, 1 the yard, 2 the market)
 }
 
 DoomEdNums

@@ -23,8 +23,8 @@ The morning (stage 1: src/zscript/map29.zs):
   sprites AJ2EA0    a bar of the gate, fallen (a flat sprite on the ground)
   textures/AJ29TL   the plates beside the strongroom door, 128 by 336 (MAP01's hall wall, as AJ29CK): two brass plates,
                     TIME LOCK / OPENS 11.45 A.M. (the morning's time: the clocks stand at 23.50, ten to midnight) at 104..76
-                    over the floor, and under it PLEASE WAIT / ON THE PORCH at 56..28 (2026-12-10)
-  sprites AJ2GA0    the board over the porch's bench, VAULT OPENS / 11.45 A.M. in the sign's gilt on black (as AJ29S1),
+                    over the floor (the plate under it, from 2026-12-10, went with the benches' waits)
+  sprites AJ2GA0    the board on the porch's pier, VAULT OPENS / 11.45 A.M. in the sign's gilt on black (as AJ29S1),
                     a wall sprite (map29.zs Map29Board) drawn 256 by 112 and scaled to 128 by 56
   textures/AJ29W1   the department store's show window (MAP08's front, look 3, as AJ8YB3: its upper windows as there)
                     with its holland blind down for the night: buff linen, a wooden lath and a ring pull at its foot
@@ -40,16 +40,16 @@ The morning (stage 1: src/zscript/map29.zs):
   flats/AJ29CO      the same crate opened, from above: straw and paper in it, the lid gone
 
 The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S WORK; the lab's drawings, gfx_fitter):
-  textures/AJ29P<c><w>  a pattern's tag (gfx_fitter.tag_on: a paper tag, the colour daubed on it, or a chip of bare
-                    wood) on a strip 32 wide of this level's own wall <w>: S the fitting shop's (MAP08's showroom wall,
-                    over the end of the bench at the pattern: 128 high, the tag 44..92 over the shop's floor), H the
-                    hall's (MAP01's, 336) and G the gallery's (176), the tag on the dado at 16..60 over the floor
-  textures/AJ29B<c><w>  a bay's plate (gfx_fitter.bay_on: brass, a little door on it in the colour, or bare wood) on
-                    the same strips: G the gallery, H the hall, L the lobby (the hall's wall), on the dado at 8..64
+  textures/AJ29P1H  RED's pattern's tag (gfx_fitter.tag_on: a paper tag, the colour daubed on it) on a strip 32 wide
+                    of the hall's wall (MAP01's, 336), on the dado at 14..62 over the floor (the fourth version: at 201)
+  textures/AJ29P4X  YELLOW's pattern's tag on the night room's wall (AJXW2), in X2 (the fourth version)
+  textures/AJ29B4P  frame b's brass plate (gfx_fitter.bay_on, YELLOW) on the auditorium's wall (AJYG1)
+  textures/AJ29NM   the staff passage's end wall, STAFF / TO THE MARKET / LOCKED IN MARKET HOURS in the safe deposit's
+                    lettering
+  textures/AJ29SR   the staff door from the passage, 96 by 96: a service door (wood, panels, push plate, lever)
+                    (until 2026-12-14 also the shop's and the gallery's tags and the bays' plates, AJ29<P|B><c><w>)
   textures/AJ29PR   the two piers on the safe deposit's front (behind the hall's pattern and the gallery's bay): AJ29SF
                     without its windows
-  textures/AJ29RK   the fitters' rack in the lobby, a stand's front between two posts, 64 by 72: a padded rail on two
-                    brackets and a kick rail at the foot (a mid texture; ajarmap.stand's rail, as AJNSTR is the lab's)
   sprites/AJ2VA0    the fitters' works order, typed, pinned over the fitters' bench in the fitting shop: a wall sprite
                     (map29.zs Map29Sheet) drawn at three times its size (288 by 156) and scaled to 96 by 52: since
                     2026-12-11 a job table, each door with the pattern it is cut at and the bay it is hung in, the way in
@@ -101,6 +101,7 @@ from gfx import Img, shade, text, DIGITS
 DIGITS.setdefault("X", ("10001", "01010", "00100", "01010", "10001"))     # as gfx_cinema's
 DIGITS.setdefault("K", ("10001", "10010", "11100", "10010", "10001"))
 DIGITS.setdefault(".", ("000", "000", "000", "000", "010"))
+DIGITS.setdefault("'", ("010", "010", "000", "000", "000"))         # (FITTERS' YARD, the stage 2 board)
 DIGITS.setdefault("W", ("10001", "10001", "10101", "11011", "10001"))
 DIGITS.setdefault(",", ("000", "000", "000", "010", "100"))
 
@@ -109,8 +110,9 @@ DIGITS.setdefault(",", ("000", "000", "000", "010", "100"))
 STEPS = [23 * 60 + 50] + [15 * k for k in range(48)]
 
 TIME_LOCK_PLATE = ("TIME LOCK", "OPENS 11.45 A.M.")
-PORCH_PLATE = ("PLEASE WAIT", "ON THE PORCH")          # the second plate under it (Vadim's second play, 2026-12-10)
-PORCH_BOARD = ("VAULT OPENS", "11.45 A.M.")            # the board over the porch's bench (sprite AJ2GA0)
+# (PLEASE WAIT / ON THE PORCH, a second plate under it from 2026-12-10, went with the benches' waits: the fourth version)
+PORCH_BOARD = ("VAULT OPENS", "11.45 A.M.")            # the board on the porch's pier (sprite AJ2GA0)
+STAFF_SIGN = ("STAFF", "TO THE MARKET", "LOCKED IN", "MARKET HOURS")                 # the staff passage's sign (the fourth version), as SAFE DEPOSIT
 
 STONE = (176, 168, 152)
 GRANITE = (104, 102, 104)
@@ -634,10 +636,10 @@ def make(out):
         out[f"sprites/{a}{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
         out[f"sprites/{b}{L}0.png"] = indoor_face(v).png(grab=(20, 40))
 
-    im = hall(336)                                                     # two brass plates, one over the other: TIME LOCK /
-    plate = (182, 150, 78)                                             # OPENS 11.45 A.M. at 104..76 over the floor (over the
-    for y0, lines in ((232, TIME_LOCK_PLATE), (280, PORCH_PLATE)):     # rail), PLEASE WAIT / ON THE PORCH at 56..28 (108 wide: the
-        im.rect(9, y0 - 1, 119, y0 + 29, (60, 46, 30))                 # longer line keeps its margin)
+    im = hall(336)                                                     # a brass plate: TIME LOCK / OPENS 11.45 A.M. at 104..76
+    plate = (182, 150, 78)                                             # over the floor (over the rail; 108 wide, as when a second
+    for y0, lines in ((232, TIME_LOCK_PLATE),):                        # plate hung under it, 2026-12-10..13)
+        im.rect(9, y0 - 1, 119, y0 + 29, (60, 46, 30))
         im.rect(10, y0, 118, y0 + 28, plate)
         im.rect(10, y0, 118, y0 + 1, shade(plate, 1.25))
         im.rect(10, y0 + 27, 118, y0 + 28, shade(plate, 0.6))
@@ -1480,30 +1482,81 @@ def plates(out):
     import gfx_fitter as GF
     hall, gallery, shop = walls()
     # the patterns' tags: the shop's (plain) over the bench's end, 44..92 over the floor (12..60 over the bench at 32)
-    out["textures/AJ29P0S.png"] = GF.tag_on(strip(shop, range(128)), 0, 128 - 60, 128 - 12).png()
+    # (the fourth version, 2026-12-14: RED's tag at 201 alone of the third version's; the shop's and the gallery's tags,
+    # AJ29P0S and AJ29P2G, the bays' plates AJ29B0G, AJ29B2H, AJ29B1L and the stands' rail AJ29RK went with them)
     out["textures/AJ29P1H.png"] = GF.tag_on(strip(hall, range(336)), 1, 336 - 62, 336 - 14).png()
-    out["textures/AJ29P2G.png"] = GF.tag_on(strip(gallery, range(176)), 2, 176 - 62, 176 - 14).png()
-    # the bays' plates, on the dado
-    out["textures/AJ29B0G.png"] = GF.bay_on(strip(gallery, range(176)), 0, 176 - 64, 176 - 8).png()
-    out["textures/AJ29B2H.png"] = GF.bay_on(strip(hall, range(336)), 2, 336 - 64, 336 - 8).png()
-    out["textures/AJ29B1L.png"] = GF.bay_on(strip(hall, range(336)), 1, 336 - 64, 336 - 8).png()
+    # the fourth version (2026-12-14): YELLOW's pattern's tag in X2 (the night room's wall, AJXW2: 160, laid from the
+    # floor, the strip its columns 0..31), frame b's brass plate on the auditorium's wall (AJYG1: 288, laid from the
+    # floor, the strip its columns 48..79 as the wall's world-aligned columns at x 1136..1168), STAFF / TO THE MARKET
+    import gfx_opendoor
+    import gfx_cinema
+    out["textures/AJ29P4X.png"] = GF.tag_on(strip(gfx_opendoor.night_wall(), range(160)), 4, 160 - 62, 160 - 14).png()
+    aud = gfx_cinema.wall(1, "G")
+    rolled = Img(64, 288)
+    rolled.px = [list(aud.px[y * 64 + (x + 48) % 64]) for y in range(288) for x in range(64)]
+    out["textures/AJ29B4P.png"] = GF.bay_on(strip(rolled, range(288)), 4, 288 - 64, 288 - 8).png()
+    out["textures/AJ29NM.png"] = staff_sign().png()
+    out["textures/AJ29SR.png"] = staff_door().png()
+    make_hours(out)
 
 
-def rack_front():
-    """A stand of the fitters' rack between two posts, 64 by 72 (row 0 at 72 over the floor): a padded rail on two
-    brackets from the posts, at 56..64 (as AJNSTR's), and a kick rail at the foot, where a door's foot stands."""
-    import gfx_night as GN
-    im = Img(64, 72, (0, 0, 0, 0))
-    wood = GN.WOOD
-    im.rect(0, 8, 64, 14, shade(wood, 1.1))                            # the rail
-    im.rect(0, 6, 64, 9, GN.PAD)                                       # its felt pad
-    im.rect(0, 14, 64, 15, shade(wood, 0.6))
-    for x0 in (0, 58):                                                 # the brackets on the posts
-        im.rect(x0, 8, x0 + 6, 26, shade(wood, 0.8))
-        im.rect(x0 + (0 if x0 else 5), 8, x0 + (1 if x0 else 6), 26, shade(wood, 0.55))
-    im.rect(0, 62, 64, 72, shade(wood, 0.95))                          # the kick rail
-    im.rect(0, 62, 64, 63, shade(wood, 1.2))
-    im.rect(0, 71, 64, 72, shade(wood, 0.6))
+def staff_sign():
+    """The staff passage's end wall, 96 by 128 (its ceiling at 128): AJTRIM's bands, the sign STAFF / TO THE MARKET /
+    LOCKED IN MARKET HOURS (the third line in two rows: 22 letters do not go into 88) in the safe deposit's lettering
+    (gilt on black, as AJ29S1) at 50..80 over the floor."""
+    im = Img(96, 128, (70, 74, 82))
+    im.noise(5, 15)
+    for y in range(0, 128, 16):
+        im.rect(0, y, 96, y + 1, (40, 42, 48))
+        im.rect(0, y + 1, 96, y + 2, (104, 108, 118))
+    rows = STAFF_SIGN
+    w, h = 96 - 8, 3 + 7 * len(rows)
+    board = Img(w, h, BLACK)
+    board.rect(0, 0, w, 1, shade(BLACK, 1.6))
+    board.rect(0, h - 1, w, h, shade(BLACK, 0.5))
+    for i, row in enumerate(rows):
+        n = len(row) * 6 - 1
+        text(board, row, (w - n) // 2, 2 + 7 * i, GILT if i < 2 else shade(GILT, 0.8), 1)
+    board.rect(10, 2 + 7 * 2 - 2, w - 10, 2 + 7 * 2 - 1, shade(GILT, 0.45))    # a rule under TO THE MARKET
+    board.noise(4, 2913)
+    top = 128 - 80                                      # its top 80 over the floor
+    im.rect(3, top - 1, 93, top + h + 1, shade(BLACK, 0.6))
+    for y in range(h):
+        for x in range(w):
+            im.set(4 + x, top + y, board.px[y * w + x])
+    for x in (8, 87):
+        im.disc(x, top + h // 2, 1, shade(GILT, 0.6))
+    return im
+
+
+def staff_door():
+    """The staff door from the passage's side, 96 by 96 (map_secondfix_v4.night_door: the leaf's upper, pegged at its
+    foot, so that it rises as a door): the game's room door (gfx.py AJHDOR: stained wood, framed panels, a brass plate
+    and knob) made 96 wide, a service door: two framed panels, a brass push plate, a lever handle on its rose, a kick
+    plate along its foot, a brass plate STAFF on the top rail, the stiles and rails darker than the panels."""
+    wood = (122, 86, 54)
+    im = Img(96, 96, wood)
+    for x in range(3, 96, 7):
+        im.rect(x, 0, x + 1, 96, shade(wood, 0.86))                     # grain
+    im.frame(0, 0, 96, 96, shade(wood, 0.5), 3)                          # the frame round the leaf
+    for x1, x2 in ((12, 44), (52, 84)):                                  # two panels side by side, each in two
+        for y1, y2 in ((12, 46), (52, 80)):
+            im.frame(x1, y1, x2, y2, shade(wood, 0.62), 2)
+            im.rect(x1 + 2, y1 + 2, x2 - 2, y1 + 3, shade(wood, 1.12))   # the panel's lit edge
+    brass, dark = (206, 180, 96), (120, 96, 40)
+    im.rect(74, 30, 82, 44, brass)                                       # the push plate
+    im.frame(74, 30, 82, 44, dark, 1)
+    im.disc(80, 54, 3, brass)                                            # the handle's rose
+    im.disc(80, 54, 1, dark)
+    im.rect(68, 53, 81, 56, brass)                                       # the lever, pointing to the leaf's middle
+    im.rect(68, 56, 81, 57, dark)
+    im.rect(31, 2, 65, 11, brass)                                        # its plate on the top rail: STAFF
+    im.frame(31, 2, 65, 11, dark, 1)
+    text(im, "STAFF", 34, 4, dark, 1)
+    im.rect(3, 84, 93, 93, (150, 150, 146))                              # the kick plate
+    im.rect(3, 84, 93, 85, (196, 196, 190))
+    im.rect(3, 92, 93, 93, (90, 90, 88))
+    im.noise(5, 2914)
     return im
 
 
@@ -1512,13 +1565,15 @@ def rack_front():
 # cut at and the bay it is hung in, as the PUZZLE has them (map_secondfix: patterns 150 the shop's plain, 152 the
 # gallery's BLUE, 151 the hall's RED; bays 104 the gallery's plain, 102 the hall's BLUE, 105 the lobby's RED), then the
 # way in and the time lock.
-ORDER_HEAD = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "THREE LINES, BEFORE THE 14TH"]
+# The fourth version (2026-12-14): two lines, RED cut at the hall's pattern 201 and hung in the night room's brass frame
+# 190, YELLOW cut in X2 (204, the back rooms) and hung in frame b (106) in the Palace.
+ORDER_HEAD = ["THE INSTITUTE", "WORKS ORDER", "SAFE DEPOSIT, HIGH STREET", "TWO LINES, BEFORE THE 14TH"]
 ORDER_COLS = ("DOOR", "CUT AT PATTERN", "HANG IN BAY")
-ORDER_ROWS = [("PLAIN", "FITTING SHOP", "GALLERY"), ("BLUE", "GALLERY", "HALL"), ("RED", "HALL", "LOBBY")]
+ORDER_ROWS = [("RED", "HALL", "NIGHT ROOM"), ("YELLOW", "BACK ROOMS", "PALACE")]
 ORDER_FOOT = ["DOORS GO IN BY THE ROOF LANTERN. DOWN ONLY.", "VAULT TIME LOCK OPENS 11.45 A.M.",
               "SPARES IV AND V: AT THE SITE."]     # (MAP29's third version: BLANK IV and V on the site's trestle)
 gfx.DIGITS.setdefault(":", ("00000", "00100", "00000", "00100", "00000"))     # (the spares' line)
-SWATCH = {"PLAIN": (158, 116, 70), "BLUE": (60, 100, 200), "RED": (190, 54, 44)}     # (plain: a chip of bare wood,
+SWATCH = {"PLAIN": (158, 116, 70), "BLUE": (60, 100, 200), "RED": (190, 54, 44), "YELLOW": (214, 180, 40)}     # (plain: a chip of bare wood,
                                                                                        # as the plain pattern's tag)
 SHEET_SCALE = 1 / 3                     # (map29.zs Map29Sheet): 288 by 156 drawn, 96 by 52 on the wall
 SHEET_W, SHEET_H = 288, 156             # (204 by 152 until 2026-12-11; 192 by 130 until 2026-12-10)
@@ -1643,6 +1698,152 @@ def stop_faces(out):
 
 def make_night(out):
     plates(out)
-    out["textures/AJ29RK.png"] = rack_front().png()
     out["sprites/AJ2VA0.png"] = order_sheet().png(grab=(SHEET_W // 2, SHEET_H))
     stop_faces(out)
+
+
+# --- The ways by the hour (the fourth version, stage 2, 2026-12-14; map29.zs Map29.Hours, Map29Hours) ------------------
+# Boards, each in its place's own lettering, drawn at twice their size on the wall (Map29Hours, scale 0.5), on the wall
+# beside the way they tell of: the Palace's (its faience, red letters with a gilt shadow as THE PALACE over its canopy,
+# a gilt rule), the fitters' yard's (the fitters' cream paint and dark red stencil, as their notices), the market's
+# (its stone and the brown of MARKET HALL on its frieze, a moulded edge). And the ways' own faces: the Palace's doors
+# shut (two pairs of its glazed doors), a gateway's gates shut (two of its leaves, seen through), the wicket bolted.
+PALACE_BOARD = ["PALACE", "DOORS OPEN 2 P.M.", "LAST HOUSE", "ENDS MIDNIGHT"]
+YARD_BOARD = ["FITTERS' YARD", "NIGHT SHIFT", "LOCKED 6 A.M.", "TO 6 P.M."]
+MARKET_BOARD = ["MARKET", "OPEN 8 A.M.", "TO 6 P.M."]
+
+
+def lines_on(im, rows, y0, ink, scales, gap=6, shadow=None):
+    """rows centred on im from y0 down, each at its scale (5 rows of the face times it), gap between."""
+    y = y0
+    for row, k in zip(rows, scales):
+        n = len(row) * 6 * k - k
+        x = (im.w - n) // 2
+        if shadow:
+            text(im, row, x + max(1, k // 2), y + max(1, k // 2), shadow, k)
+        text(im, row, x, y, ink, k)
+        y += 5 * k + gap
+    return y
+
+
+def palace_board():
+    """224 by 156 (112 by 78 on the wall north of the canopy, its whole width): the faience, a gilt rule, PALACE in red
+    with its gilt shadow, a red rule, the hours in red."""
+    import gfx_secondfix_town as T
+    W, H = 224, 156
+    im = Img(W, H, T.FAIENCE)
+    im.noise(4, 2915)
+    im.frame(0, 0, W, H, shade(T.FAIENCE, 0.62), 3)                     # its moulded edge
+    im.frame(3, 3, W, H, shade(T.FAIENCE, 1.08), 1)
+    im.frame(6, 6, W - 6, H - 6, T.GILT, 2)                             # the gilt rule
+    y = lines_on(im, PALACE_BOARD[:1], 20, T.RED, (5,), shadow=shade(T.GILT, 0.8))
+    im.rect(40, y + 2, W - 40, y + 4, T.RED)
+    lines_on(im, PALACE_BOARD[1:], y + 14, T.RED, (2, 2, 2), gap=8)
+    return im
+
+
+def yard_board():
+    """176 by 124 (88 by 62 on the front south of the archway): the fitters' board, cream paint on planks, the words
+    stencilled dark red, the wood at its edge, four screws."""
+    W, H = 176, 124
+    im = Img(W, H, CREAM)
+    im.noise(5, 2916)
+    rnd = random.Random(2917)
+    for _ in range(30):                                                # the paint worn here and there
+        x, y = rnd.randrange(8, W - 12), rnd.randrange(8, H - 6)
+        im.rect(x, y, x + rnd.randint(2, 10), y + rnd.randint(1, 2), shade(CREAM, rnd.uniform(0.86, 0.93)))
+    for y in range(8, H - 8, 20):                                      # the planks' joints under the paint
+        im.rect(6, y + 19, W - 6, y + 20, shade(CREAM, 0.88))
+    im.frame(0, 0, W, H, (96, 70, 44), 6)                              # the board's edge, the wood showing
+    im.frame(6, 6, W - 6, H - 6, shade(CREAM, 0.8), 1)
+    for x, y in ((11, 11), (W - 12, 11), (11, H - 12), (W - 12, H - 12)):
+        im.disc(x, y, 2, (90, 86, 80))
+    y = lines_on(im, YARD_BOARD[:2], 16, STENCIL, (2, 2), gap=8)
+    im.rect(24, y, W - 24, y + 2, STENCIL)
+    lines_on(im, YARD_BOARD[2:], y + 10, STENCIL, (2, 2), gap=8)
+    return im
+
+
+def market_board():
+    """160 by 104 (80 by 52 on the front beside a gateway): a stone plate with a moulded edge, MARKET and its hours in
+    the brown of MARKET HALL on the frieze."""
+    import gfx_secondfix_town as T
+    W, H = 160, 104
+    ink = (70, 40, 30)
+    im = Img(W, H, T.M_STONE)
+    im.noise(4, 2918)
+    im.frame(0, 0, W, H, shade(T.M_STONE, 0.55), 3)
+    im.frame(3, 3, W - 3, H - 3, shade(T.M_STONE, 1.1), 2)
+    im.frame(9, 9, W - 9, H - 9, shade(T.M_STONE, 0.8), 1)
+    y = lines_on(im, MARKET_BOARD[:1], 18, ink, (3,))
+    im.rect(30, y, W - 30, y + 2, ink)
+    lines_on(im, MARKET_BOARD[1:], y + 10, ink, (2, 2), gap=8)
+    for x, y in ((14, 14), (W - 15, 14), (14, H - 15), (W - 15, H - 15)):
+        im.disc(x, y, 2, shade(T.M_STONE, 0.5))
+    return im
+
+
+def palace_doors():
+    """The Palace's doorway shut by day, 128 by 128 (map_secondfix_town: its door, an upper pegged at its foot): two
+    pairs of its glazed doors (gfx_secondfix_town.glazed_doors, as either side of the doorway), in a dark frame."""
+    import gfx_secondfix_town as T
+    im = Img(128, 128, (40, 24, 16))
+    T.glazed_doors(im, 2, 4, 60, 124)
+    T.glazed_doors(im, 66, 4, 60, 124)
+    im.rect(0, 0, 128, 4, shade(T.FAIENCE, 0.7))                        # the transom's rail
+    im.rect(63, 4, 65, 128, (28, 16, 10))
+    im.noise(3, 2919)
+    return im
+
+
+def market_gate_shut():
+    """A gateway's gates shut at night, 128 by 192, a masked middle texture: two of its leaves (gfx_secondfix_town.
+    gate_leaf, the scrolls) meeting, a lock box where they meet, the hall seen between the bars."""
+    import gfx_secondfix_town as T
+    im = Img(128, 192, (0, 0, 0, 0))
+    for k in range(2):
+        leaf = T.gate_leaf(64, 192, 2963 + k, scrolls=True)
+        for y in range(192):
+            for x in range(64):
+                c = leaf.px[y * 64 + (x if k == 0 else 63 - x)]
+                dark = all(abs(c[i] - (20, 22, 22)[i]) <= 4 for i in range(3)) and y >= 10
+                if y < 10 and sum(c[:3]) < 90:
+                    dark = True                                       # (between the spikes: the sky)
+                if not dark:
+                    im.set(64 * k + x, y, tuple(c[:3]) + (255,))
+    im.rect(58, 100, 70, 116, shade(T.IRON_GREEN, 0.8))                 # the lock box where the leaves meet
+    im.frame(58, 100, 70, 116, shade(T.IRON_GREEN, 0.5), 1)
+    im.disc(64, 108, 1, (20, 20, 18))
+    return im
+
+
+def wicket_door():
+    """The wicket bolted by day, 48 by 64 (a middle texture at the squeeze's hall end): an oak door in planks, two iron
+    straps, the bolt shot across."""
+    im = Img(48, 64, OAK)
+    rnd = random.Random(2920)
+    for x in range(0, 48, 8):
+        im.rect(x, 0, x + 1, 64, shade(OAK, 0.7))
+        for _ in range(3):
+            y = rnd.randrange(64)
+            im.rect(x + 2, y, x + 7, y + rnd.randint(2, 5), shade(OAK, 0.9))
+    for y in (10, 48):
+        im.rect(0, y, 48, y + 4, (52, 50, 48))
+        im.rect(0, y, 48, y + 1, (96, 92, 86))
+        for x in (6, 20, 34):
+            im.disc(x, y + 2, 1, (120, 116, 108))
+    im.rect(30, 30, 46, 34, (70, 68, 64))                               # the bolt, shot
+    im.rect(30, 30, 46, 31, (130, 126, 118))
+    im.rect(36, 26, 38, 30, (70, 68, 64))                               # its knob
+    im.frame(0, 0, 48, 64, shade(OAK, 0.5), 2)
+    im.noise(4, 2921)
+    return im
+
+
+def make_hours(out):
+    out["sprites/AJ29H0.png"] = palace_board().png(grab=(112, 156))
+    out["sprites/AJ29I0.png"] = yard_board().png(grab=(88, 124))
+    out["sprites/AJ29J0.png"] = market_board().png(grab=(80, 104))
+    out["textures/AJ29PD.png"] = palace_doors().png()
+    out["textures/AJ29MN.png"] = market_gate_shut().png()
+    out["textures/AJ29WK.png"] = wicket_door().png()

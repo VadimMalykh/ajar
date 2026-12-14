@@ -4,18 +4,14 @@
 //     clock (the night lab's lit face, gfx_night.clock "going": sprites AJ2A, AJ2B), 1 the lobby's (no glow, a brass
 //     rim: AJ2C, AJ2D); args[1] its size in per cent. Frame k of those shows Map29.MinuteOf(k) (gfx_secondfix.STEPS):
 //     0 is 23.50, then 0.00 to 11.45 by quarters of an hour. All three stand at 23.50 through the night.
-//   * Map29Bench (20571): a bench where the night is waited out, standing at its seat's place and facing as one sits
-//     on it: tid 2995 the gate's (facing the gate), tid 2998 the safe deposit's porch's (facing the street). USE at its
-//     front (or the gate's back) (Thing_Activate): the first time it asks; a second USE within ten seconds seats him
-//     there and starts the wait. After the morning it only tells the time. The level begins with him sitting on the
-//     gate's (Seat): his eyes at a seated man's height (SIT_VH over the seat), his weapon down; his first move, turn
-//     or shot stands him up (STAND_TICS: the view rises, he is on his feet before the bench), and so he stands up at the
-//     end of the wait. A script that puts him elsewhere (the tests' poses) stands him up at once.
-//   * Map29Board (20577): VAULT OPENS 11.45 A.M. over the porch's bench (a wall sprite, AJ2GA0 at half its size).
+//   (Map29Bench, 20571, the benches where the night was waited out, the level begun seated on the gate's: gone in the
+//   fourth version, 2026-12-14. The gate's bench is furniture; he starts standing on the forecourt before it. How the
+//   wait begins now is stage 2's: StartWait, PassTheNight, EndWait stand, called by the tests' MorningNow.)
+//   * Map29Board (20577): VAULT OPENS 11.45 A.M. on the porch's pier (a wall sprite, AJ2GA0 at half its size).
 //   * Map29Voice (20572, tid 2996): the strongroom door's mouth: USE while the time lock holds it says why.
 //   * Map29Leaf (20573): the clocked door's leaf (AJDT, the clocked door's own sprite) standing open in door 4 of bus
 //     10, unseen until the turn: scenery, nobody takes it.
-// The wait (WAIT tics): the player frozen where he sits, turned to the gate, his weapon lowered; the light of every
+// The wait (WAIT tics): the player frozen where he stands, turned to the gate, his weapon lowered; the light of every
 // sector tagged OUTDOOR_TAG from its night's value up to DAY (MAP22's square THEN); the sky from the night's to MAP22's
 // day sky (level.ChangeSky at SKY_AT, under a short pale blend); the clocks' hands from 23.50 to 11.45; the street lamps
 // (tid LAMP_TID, Doom's Column) put out one by one near the end (each made a Map29LampOut: the same lamp, unlit); bus
@@ -30,8 +26,9 @@
 // bus's door 4, and LeadOut sends each through the doorway (AjarSense.Follow, enemies.zs: as a monster that saw the
 // player leave by a door), every second, while the player is not NOW himself.
 // MorningHasCome(): the morning has come (a later stage asks).
-// The night's work told (Vadim's second play, 2026-12-10): the first time the three bays hold their own doors (104 the
-// plain one, 102 BLUE, 105 RED) before the morning, WORK_WORDS, WORK_DELAY tics after the hang's own words.
+// The night's work told (Vadim's second play, 2026-12-10): the first time the two lines hang where they go (the fourth
+// version, 2026-12-14: RED in the night room's brass frame 190, YELLOW in frame b, 106) before the morning, WORK_WORDS,
+// WORK_DELAY tics after the hang's own words.
 // Stage 2, the night's work (tools/map_secondfix.py THE NIGHT'S WORK; the door rules are the fitter's lab's, fitter.zs):
 //   * Map29Sheet (20575): the fitters' works order pinned over the fitters' bench in the fitting shop (a wall sprite,
 //     AJ2VA0, a third of its size); its words on USE come from a Map29Voice with args[0] 1 (tid 2997).
@@ -82,24 +79,36 @@ class Map29Clock : Actor
 	int Minute() { return Map29.MinuteOf(step); }
 }
 
-class Map29Bench : Actor
-{
-	int uses;                  // (the tests)
-	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
-	States { Spawn: TNT1 A -1; Stop; }
-	override void Activate(Actor activator)
-	{
-		uses++;
-		let m = Map29.Get();
-		if (m) m.UseBench(activator, self);
-	}
-}
-
-// the board over the porch's bench: VAULT OPENS 11.45 A.M. (gfx_secondfix.porch_board: 256 by 112, half of it)
+// the board on the porch's pier: VAULT OPENS 11.45 A.M. (gfx_secondfix.porch_board: 256 by 112, half of it)
 class Map29Board : Actor
 {
 	Default { Radius 4; Height 8; Scale 0.5; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
 	States { Spawn: AJ2G A -1; Stop; }
+}
+
+// a board of a way's hours (the fourth version, stage 2; gfx_secondfix.make_hours, drawn at twice its size): args[0]
+// 0 the Palace's (AJ29H0), 1 the fitters' yard's (AJ29I0), 2 the market's (AJ29J0)
+class Map29Hours : Actor
+{
+	Default { Radius 4; Height 8; Scale 0.5; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ29 H -1;
+		Stop;
+	Yard:
+		AJ29 I -1;
+		Stop;
+	Market:
+		AJ29 J -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (args[0] == 1) SetStateLabel("Yard");
+		else if (args[0] == 2) SetStateLabel("Market");
+	}
 }
 
 class Map29Voice : Actor
@@ -111,6 +120,7 @@ class Map29Voice : Actor
 		let m = Map29.Get();
 		if (!m) return;
 		if (args[0] == 1) m.Say(Map29.SHEET_WORDS);           // the fitters' works order
+		else if (args[0] >= 2) m.UseHours(self, activator);    // a way by the hour (the fourth version, stage 2)
 		else m.UseLock(activator);                             // the strongroom door
 	}
 }
@@ -305,16 +315,12 @@ class Map29 : EventHandler
 	const THEN_DOOR = 253;                 // ... and THEN (bus 10's door 4)
 	const NOW_Y = 6000;                    // NOW's square lies north of this (map_secondfix: MAP22 + (2176, 8896))
 	const BUS_FACE_Y = 704;                // bus 10's south face THEN: its doors' blinds 4 behind it (door 4's shutter 8)
-	const GATE_BENCH = 2995;               // the benches' tids
-	const PORCH_BENCH = 2998;
-	const SIT_VH = 14;                     // seated, his eyes this far over the seat (30 over the forecourt: 41 standing)
-	const SIT_TICS = 12;                   // sitting down, and standing up: the view goes down or up over this long
-	const STAND_TICS = 16;
-	const STAND_OFF = 26;                  // on his feet this far before the seat's place
-	const FAR_CRASH = 900;                 // the gate's crash heard at the player beyond this (the porch's bench)
-	const WORK_DELAY = 70;                 // the night's work told this long after the third line is hung
+	const FAR_CRASH = 900;                 // the gate's crash heard at the player beyond this
+	const WORK_DELAY = 70;                 // the night's work told this long after the last line is hung
 	const WAIT = 350;                      // the night goes in ten seconds
-	const ASK = 350;                       // the second USE that starts the wait comes within this of the first
+	const BRASS_FRAME = 190;               // the night room's brass frame (RED's), frame b (YELLOW's): the fourth version
+	const FRAME_B = 106;
+	const FACE = 90;                       // the wait: he turns to the gate (north)
 	const DAY = 224;                       // MAP22's square THEN (map_dayreturn.DAY)
 	const STEPS = 49;                      // the clocks' faces (gfx_secondfix.STEPS)
 	const SKY_AT = 175;                    // the sky changes half way, under a blend BLEND tics either side
@@ -332,15 +338,51 @@ class Map29 : EventHandler
 	const BLIND_UP = "AJ29BO";
 	const TURN_WORDS = "The line runs to the same stop, forty years on.\nSomething is coming the other way.";     // MAP22's
 	// (2026-12-11: each door where it is cut and where hung, and the way in; until then "Gallery to shop, plain. ...")
-	const SHEET_WORDS = "The fitters' sheet: three doors for the safe deposit.\nPlain: cut in the shop, hung in the gallery.\nBlue: cut in the gallery, hung in the hall.\nRed: cut in the hall, hung in the lobby.\nDoors go in by the roof lantern.\nThe time lock opens at 11.45 in the morning.\nSpares IV and V: at the site.";
-	// the strongroom door while the time lock holds it: the morning's time against the clocks' (23.50), and the bench
-	const LOCK_WORDS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench on the porch.";
-	const WORK_WORDS = "The three lines are hung: the night's work is done.\nThe vault opens at a quarter to twelve in the morning.\nThe benches are the place to wait.";
+	const SHEET_WORDS = "The fitters' sheet: two doors for the safe deposit.\nRed: cut in the hall, hung in the night room.\nYellow: cut in the back rooms, hung in the Palace.\nDoors go in by the roof lantern.\nThe time lock opens at 11.45 in the morning.\nSpares IV and V: at the site.";
+	// the strongroom door while the time lock holds it: the morning's time against the clocks' (23.50)
+	const LOCK_WORDS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight.";
+	const WORK_WORDS = "The two lines are hung: the night's work is done.\nThe vault opens at a quarter to twelve in the morning.";
+	// the turn seen from afar (the fourth version, stage 2): he is most often 3,400 south of the gate at the turn
+	const FAR_TURN_WORDS = "A quarter to twelve.\nFar up the street the gate comes down.";
+	const SEES_DOOR4_Y = -700;             // north of this (the forecourt and the top of the street) he sees door 4
+
+	// --- The ways by the hour (the fourth version, stage 2, 2026-12-14; tools/puzzle29v4.py WAYS) ---------------------
+	// Each changes at its hour on the running clocks during the wait (Hours(step), idempotent; EndWait makes them all):
+	// 0.00 the Palace's doors shut (PALACE_DOOR_TAG) and its back exit locked (EXIT_TAG, its lines' Door_Raise taken
+	// off); 6.00 the archway's iron gate (ARCH_GATE_ID: MAP30 THEN's, AJ8XG) and the wicket bolted (WICKET_ID); 8.00
+	// the market's gates gone (MARKET_GATE_ID), its leaves folded back (MARKET_LEAF_TAG), and the staff door locked
+	// (NIGHT_DOOR_TAG's line); 11.45 the stair's grille open with the time lock (GRILLE_ID). The dock as it is.
+	const PALACE_DOOR_TAG = 2981;          // tools/map_secondfix_town.py
+	const EXIT_TAG = 2964;
+	const MARKET_GATE_ID = 2980;
+	const MARKET_LEAF_TAG = 2993;
+	const LEAF_TOP = 200;                  // the leaves' top (the hall's floor 8 and 192: MARKET_LEAF_TAG's floor rises to it)
+	const ARCH_GATE_ID = 2978;             // tools/map_secondfix_v4.py
+	const WICKET_ID = 2979;
+	const NIGHT_DOOR_TAG = 2987;
+	const GRILLE_ID = 2977;                // tools/map_secondfix.py SERVICE_GRILLE
+	const HOURS_TID = 2995;                // the voices of the ways (Map29Voice args[0] 2..7)
+	const AT_MIDNIGHT = 1;                 // the clocks' faces (MinuteOf): 0.00, 6.00, 8.00, 11.45
+	const AT_SIX = 25;
+	const AT_EIGHT = 33;
+	const AT_NOON = 48;
+	const ARCH_BARS = "AJ8XG";             // MAP08's iron gate, as MAP30 THEN's archway (map_asyouwere GATE_BARS)
+	const WICKET_BOLTED = "AJ29WK";        // gfx_secondfix.wicket_door
+	const PALACE_WORDS = "The Palace opens at two.";
+	const YARD_WORDS = "The yard is locked by day.";
+	const WICKET_WORDS = "Bolted.";
+	const STAFF_WORDS = "Locked in market hours.";
+	const MARKET_WORDS = "The market opens at eight.";
+	const GRILLE_WORDS = "Locked with the vault: a quarter to twelve.";
+	// The morning comes by itself: at night, the night's work done and told (LinesHung, WORK_WORDS said), he alive and
+	// on his feet on the street's open ground (STREET_*: the carriageway, pavements and forecourt from the viaduct to
+	// the gate), at least CLEAR from every way that changes with the hour, and no monster awake with him its target.
+	const STREET_X1 = 2048; const STREET_X2 = 2400; const STREET_Y1 = -3840; const STREET_Y2 = 48;
+	const CLEAR = 96;
 
 	bool morning;              // the morning has come (MorningHasCome)
 	int waitFrom;              // the tic the wait began; -1 not yet
 	int turnAt;                // the tic the wait ended: the time lock, the turn; -1 not yet
-	int askedAt;               // the bench's first USE
 	bool skyChanged, gateDown;
 	int blindsUp, lampsOut;
 	Array<Map29Clock> clocks;
@@ -353,20 +395,16 @@ class Map29 : EventHandler
 	Actor voice;
 	PlayerPawn waiter;
 	string piece;              // the music asked for last ("": none, the wait)
-	// sitting (Seat): the bench he sits on (null: on his feet), a sitting down or standing up under way
-	Map29Bench seat, gateBench, porchBench;
-	bool startSeated;          // he begins on the gate's bench (set at the load, done in the first tic)
-	int moveAt;                // the tic a sitting down or standing up began; -1 none
-	bool rising;               // ... standing up (else sitting down)
-	Vector3 fromPos, placed;   // (placed: where the sitting down or standing up put him last)
-	double fromEye;            // (over the ground: pos.z + the view height)
-	int stoodAt;               // the tic he was last on his feet again (the weapon comes up)
-	int seatedTics, stands;    // (the tests)
 	// the night's work told
 	int workDueAt;             // the tic the words are due; -1 not due
 	bool workTold;
 	int workToldAt, workSays;
 	int led;                   // (the tests) how many times a monster NOW was sent through the doorway
+	int hoursDone;             // the ways by the hour changed so far (bits: 1 midnight, 2 six, 4 eight, 8 noon)
+	bool farTurn;              // the turn came with him far from door 4: the far words when the gate comes down
+	Array<Actor> hoursVoices;
+	string whyNot;             // (the tests) why the morning has not begun, as of the last look
+	bool testHold;             // (the tests) the morning held while the conditions are looked at (whyNot still kept)
 
 	static Map29 Get() { return Map29(EventHandler.Find("Map29")); }
 	static bool MorningHasCome() { let m = Get(); return m && m.morning; }
@@ -384,9 +422,7 @@ class Map29 : EventHandler
 	{
 		if (e.IsSaveGame) return;
 		waitFrom = turnAt = -1;
-		askedAt = -100000;
-		moveAt = workDueAt = workToldAt = -1;
-		stoodAt = -100000;
+		workDueAt = workToldAt = -1;
 		piece = "AJM_ENS4";        // (the mapinfo's)
 		let ci = ThinkerIterator.Create("Map29Clock");
 		Map29Clock c;
@@ -421,139 +457,178 @@ class Map29 : EventHandler
 		while (v = Actor(vi.Next())) if (v.args[0] == 0) voice = v;          // the strongroom door's (1: the works order)
 		let pi = ThinkerIterator.Create("Map29Stop");
 		post = Map29Stop(pi.Next());
-		let bi = ThinkerIterator.Create("Map29Bench");
-		Map29Bench b;
-		while (b = Map29Bench(bi.Next())) { if (b.tid == GATE_BENCH) gateBench = b; else if (b.tid == PORCH_BENCH) porchBench = b; }
-		startSeated = gateBench != null;
+		let hi = level.CreateActorIterator(HOURS_TID);
+		while (a = hi.Next()) hoursVoices.Push(a);
 	}
 
-	// --- sitting on a bench -------------------------------------------------------------------------------------------
-	static double StandingVH(PlayerPawn mo) { let d = GetDefaultByType((class<PlayerPawn>)(mo.GetClass())); return d ? d.ViewHeight : 41; }
-	static double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
-	Vector3 SeatPos(Map29Bench b) { return (b.pos.xy, FloorAt(b.pos.xy)); }
-	Vector3 StandPos(Map29Bench b) { Vector2 p = b.pos.xy + Actor.AngleToVector(b.angle, STAND_OFF); return (p, FloorAt(p)); }
-	bool Seated() { return seat != null; }
-	void SetEye(PlayerPawn mo, double vh)
+	// --- the ways by the hour ------------------------------------------------------------------------------------------
+	void Lines(int id, string tex, bool shut)
 	{
-		mo.ViewHeight = vh;
-		mo.player.viewheight = vh;
-		mo.player.deltaviewheight = 0;
-	}
-	// seat him on bench b: at once (the level's start), or sitting down over SIT_TICS (the wait)
-	void SitOn(PlayerPawn mo, Map29Bench b, bool now)
-	{
-		if (!mo || !mo.player || !b) return;
-		seat = b;
-		rising = false;
-		if (now)
+		TextureID t;
+		if (tex == "") t.SetNull(); else t = TexMan.CheckForTexture(tex, TexMan.Type_Any);
+		let it = level.CreateLineIdIterator(id);
+		int i;
+		while ((i = it.Next()) >= 0)
 		{
-			moveAt = -1;
-			Vector3 p = SeatPos(b);
-			mo.SetOrigin(p, false);
-			mo.ClearInterpolation();
-			mo.angle = b.angle;
-			mo.vel = (0, 0, 0);
-			SetEye(mo, SIT_VH);
-			return;
-		}
-		moveAt = level.maptime;
-		fromPos = placed = mo.pos;
-		fromEye = mo.pos.z + mo.player.viewheight;
-	}
-	void StandUp(PlayerPawn mo)
-	{
-		if (!seat || !mo || !mo.player || (moveAt >= 0 && rising)) return;
-		rising = true;
-		moveAt = level.maptime;
-		fromPos = placed = mo.pos;
-		fromEye = mo.pos.z + mo.player.viewheight;
-		mo.player.cheats |= CF_FROZEN;
-	}
-	void OnHisFeet(PlayerPawn mo)
-	{
-		seat = null;
-		moveAt = -1;
-		rising = false;
-		stoodAt = level.maptime;
-		stands++;
-		if (mo && mo.player)
-		{
-			mo.player.cheats &= ~CF_FROZEN;
-			SetEye(mo, StandingVH(mo));
+			Line l = level.lines[i];
+			for (int k = 0; k < 2; k++) if (l.sidedef[k]) l.sidedef[k].SetTexture(Side.mid, t);
+			if (shut) l.flags |= Line.ML_BLOCKING | Line.ML_BLOCKMONSTERS;
+			else l.flags &= ~(Line.ML_BLOCKING | Line.ML_BLOCKMONSTERS);
 		}
 	}
-	void SeatTick(PlayerPawn mo)
+	// a door's lines with Door_Raise on tag made a voice's (Thing_Activate HOURS_TID): no longer opened by USE
+	void Lock(int tag)
 	{
-		let psp = mo.player.FindPSprite(PSP_WEAPON);
-		if (!seat)
+		for (int i = 0; i < level.lines.Size(); i++)
 		{
-			if (psp && level.maptime - stoodAt <= 14) psp.y = max(WEAPONTOP, psp.y - 8);     // the weapon comes up again
-			return;
+			Line l = level.lines[i];
+			if (l.special != 12 || l.args[0] != tag) continue;
+			l.special = 130;
+			l.args[0] = HOURS_TID;
+			l.args[1] = l.args[2] = 0;
 		}
-		if (psp) psp.y = min(WEAPONBOTTOM, psp.y + 8);                // seated: the weapon down
-		if (moveAt >= 0)
+		level.ExecuteSpecial(10 /* Door_Close */, null, null, false, tag, 32);
+	}
+	void Noise(int id, bool line, string snd)
+	{
+		Vector2 p = (0, 0);
+		int n = 0;
+		if (line)
 		{
-			if ((mo.pos.xy - placed.xy).Length() > 48) { OnHisFeet(mo); return; }     // put elsewhere by a script
-			int n = rising ? STAND_TICS : SIT_TICS;
-			double f = min(1.0, (level.maptime - moveAt) / double(n));
-			f = f * f * (3 - 2 * f);
-			Vector3 to = rising ? StandPos(seat) : SeatPos(seat);
-			double toEye = to.z + (rising ? StandingVH(mo) : double(SIT_VH));
-			Vector3 p = fromPos + (to - fromPos) * f;
-			mo.SetOrigin(p, true);
-			placed = p;
-			mo.vel = (0, 0, 0);
-			SetEye(mo, max(4.0, fromEye + (toEye - fromEye) * f - p.z));
-			if (f >= 1)
+			let it = level.CreateLineIdIterator(id);
+			int i;
+			while ((i = it.Next()) >= 0) { p += (level.lines[i].v1.p + level.lines[i].v2.p) / 2; n++; }
+		}
+		else
+		{
+			let it = level.CreateSectorTagIterator(id);
+			int i;
+			while ((i = it.Next()) >= 0) { p += level.sectors[i].centerspot; n++; }
+		}
+		if (!n) return;
+		p /= n;
+		let a = Actor.Spawn("Map29Whirr", (p, level.PointInSector(p).floorplane.ZatPoint(p) + 48));
+		if (a) a.A_StartSound(snd, CHAN_AUTO, 0, 1.0, ATTN_NORM);
+	}
+	void Hours(int step)
+	{
+		if (step >= AT_MIDNIGHT && !(hoursDone & 1))
+		{
+			hoursDone |= 1;
+			Lock(EXIT_TAG);
+			level.ExecuteSpecial(10 /* Door_Close */, null, null, false, PALACE_DOOR_TAG, 16);
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info 0.00: the Palace shut");
+		}
+		if (step >= AT_SIX && !(hoursDone & 2))
+		{
+			hoursDone |= 2;
+			Lines(ARCH_GATE_ID, ARCH_BARS, true);
+			Lines(WICKET_ID, WICKET_BOLTED, true);
+			Noise(ARCH_GATE_ID, true, "doors/dr2_clos");
+			Noise(WICKET_ID, true, "doors/dr1_clos");
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info 6.00: the yard locked, the wicket bolted");
+		}
+		if (step >= AT_EIGHT && !(hoursDone & 4))
+		{
+			hoursDone |= 4;
+			Lines(MARKET_GATE_ID, "", false);
+			let it = level.CreateSectorTagIterator(MARKET_LEAF_TAG);
+			int i;
+			while ((i = it.Next()) >= 0)
 			{
-				if (rising) OnHisFeet(mo);
-				else moveAt = -1;
+				Sector sec = level.sectors[i];
+				double z = sec.floorplane.ZAtPoint(sec.centerspot);
+				if (z < LEAF_TOP - 1) sec.MoveFloor(4096, sec.floorplane.PointToDist(sec.centerspot, LEAF_TOP), -1, 1, false, true);
+				sec.SetTexture(Sector.floor, TexMan.CheckForTexture("AJTRIMF", TexMan.Type_Any));
 			}
-			return;
+			Lock(NIGHT_DOOR_TAG);
+			Noise(MARKET_GATE_ID, true, "doors/dr2_open");
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info 8.00: the market open, the staff door locked");
 		}
-		Vector3 sp = SeatPos(seat);
-		double off = (mo.pos.xy - sp.xy).Length();
-		if (off > 48) { OnHisFeet(mo); return; }                       // put elsewhere by a script: on his feet at once
-		seatedTics++;
-		if (Waiting()) { mo.vel = (0, 0, 0); SetEye(mo, SIT_VH); return; }
-		if (off > 0.5 || mo.player.cmd.forwardmove || mo.player.cmd.sidemove || mo.player.cmd.upmove || mo.player.cmd.yaw
-			|| (mo.player.cmd.buttons & (BT_ATTACK | BT_ALTATTACK | BT_JUMP | BT_CROUCH)))
+		if (step >= AT_NOON && !(hoursDone & 8))
 		{
-			StandUp(mo);
-			return;
+			hoursDone |= 8;
+			Lines(GRILLE_ID, "", false);
+			Noise(GRILLE_ID, true, "doors/dr2_open");
 		}
-		mo.vel = (0, 0, 0);
-		SetEye(mo, SIT_VH);
 	}
-
-	// --- the bench and the strongroom door -------------------------------------------------------------------------
-	void UseBench(Actor who, Map29Bench b)
+	bool PalaceShut() { return (hoursDone & 1) != 0; }
+	bool YardShut() { return (hoursDone & 2) != 0; }
+	bool MarketOpen() { return (hoursDone & 4) != 0; }
+	bool GrilleOpen() { return (hoursDone & 8) != 0; }
+	// USE on a way by the hour: the voice nearest him says why it is shut, if it is
+	void UseHours(Actor v, Actor who)
 	{
-		if (morning) { Say("A quarter to twelve."); return; }
-		if (Waiting()) return;
-		if (level.maptime - askedAt <= ASK) { StartWait(who, b); return; }
-		askedAt = level.maptime;
-		Say("Sit, and wait for the morning?\nUSE again to wait.");
+		if (!who) return;
+		Actor best = null;
+		for (int i = 0; i < hoursVoices.Size(); i++)
+			if (hoursVoices[i] && (!best || who.Distance2D(hoursVoices[i]) < who.Distance2D(best))) best = hoursVoices[i];
+		if (best != v) return;
+		switch (v.args[0])
+		{
+		case 2: if (PalaceShut()) Say(PALACE_WORDS); break;
+		case 3: if (YardShut()) Say(YARD_WORDS); break;
+		case 4: if (YardShut()) Say(WICKET_WORDS); break;
+		case 5: if (MarketOpen()) Say(STAFF_WORDS); break;
+		case 6: if (!MarketOpen()) Say(MARKET_WORDS); break;
+		case 7: if (!GrilleOpen()) Say(GRILLE_WORDS); break;
+		}
 	}
 
+	// --- the morning by itself ---------------------------------------------------------------------------------------
+	static bool Near(Vector2 p, double x1, double y1, double x2, double y2, double d)
+	{
+		return p.x > x1 - d && p.x < x2 + d && p.y > y1 - d && p.y < y2 + d;
+	}
+	// on the street's open ground and clear of the ways that change with the hour
+	static bool OnTheStreet(Vector2 p)
+	{
+		if (p.x < STREET_X1 || p.x > STREET_X2 || p.y < STREET_Y1 || p.y > STREET_Y2) return false;
+		if (Near(p, 2032, -3408, 2048, -3280, CLEAR)) return false;          // the Palace's doors
+		if (Near(p, 2400, -1280, 2448, -1184, CLEAR)) return false;          // the archway
+		if (Near(p, 2480, -2672, 2496, -2624, CLEAR)) return false;          // the wicket
+		if (Near(p, 2400, -3616, 2416, -3232, CLEAR)) return false;          // the market's gateways
+		return true;
+	}
+	// why the morning does not begin now ("" when it may)
+	string NotYet(PlayerPawn mo)
+	{
+		if (!mo || !mo.player) return "no player";
+		if (morning || waitFrom >= 0) return "the morning's already";
+		if (!LinesHung()) return "the lines not hung";
+		if (!workTold) return "the work not told";
+		if (mo.health <= 0) return "dead";
+		if (mo.pos.z > mo.floorz + 1 || abs(mo.vel.z) > 0.01) return "not on his feet";
+		if (!OnTheStreet(mo.pos.xy)) return "not on the street";
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+			if (a.bIsMonster && a.health > 0 && a.target == mo && !a.InStateSequence(a.CurState, a.SpawnState))
+				return "a monster after him";
+		return "";
+	}
+	void AutoWait(PlayerPawn mo)
+	{
+		if (morning || waitFrom >= 0 || level.maptime % 5) return;
+		whyNot = NotYet(mo);
+		if (whyNot == "" && !testHold) StartWait(mo);
+	}
+
+	// --- the strongroom door --------------------------------------------------------------------------------------
 	void UseLock(Actor who)
 	{
 		if (!morning) Say(LOCK_WORDS);
 	}
 
 	// --- the night's work told ---------------------------------------------------------------------------------------
-	// each bay holds its own door: 104 the plain blank, 102 BLUE, 105 RED (VIOLET in one is not the night's work)
+	// the two lines hung: RED in the night room's brass frame, YELLOW in frame b (VIOLET, the way out's door, hung in
+	// frame b, is not the night's work; frame b takes nothing else)
 	bool LinesHung()
 	{
 		let h = H();
 		if (!h) return false;
-		static const int BAYS[] = { 104, 102, 105 };
-		for (int k = 0; k < 3; k++)
-		{
-			let f = h.FindFrame(BAYS[k]);
-			if (!f || !f.door || f.door.Colour() == 5) return false;
-		}
-		return true;
+		let red = h.FindFrame(BRASS_FRAME), yellow = h.FindFrame(FRAME_B);
+		return red && red.door && red.door.Colour() == 1 && yellow && yellow.door && yellow.door.Colour() == 4;
 	}
 	void WorkTick()
 	{
@@ -571,7 +646,7 @@ class Map29 : EventHandler
 	}
 
 	// --- the wait --------------------------------------------------------------------------------------------------
-	void StartWait(Actor who, Map29Bench b)
+	void StartWait(Actor who)
 	{
 		let pp = PlayerPawn(who);
 		if (!pp || !pp.player || waitFrom >= 0) return;
@@ -579,22 +654,16 @@ class Map29 : EventHandler
 		waitFrom = level.maptime;
 		pp.player.cheats |= CF_TOTALLYFROZEN;
 		pp.vel = (0, 0, 0);
-		if (b && seat != b) SitOn(pp, b, false);
 		nightLight.Clear();
 		for (int i = 0; i < outdoor.Size(); i++) nightLight.Push(level.sectors[outdoor[i]].lightlevel);
 		PlayPiece("");
-		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the wait begins at t=%d on the %s bench", level.maptime, b == porchBench ? "porch's" : b ? "gate's" : "no");
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the wait begins at t=%d", level.maptime);
 	}
 
 	override void WorldTick()
 	{
 		let mo = PlayerPawn(players[consoleplayer].mo);
-		if (mo && mo.player)
-		{
-			if (startSeated) { startSeated = false; SitOn(mo, gateBench, true); }
-			SeatTick(mo);
-			WorkTick();
-		}
+		if (mo && mo.player) { WorkTick(); AutoWait(mo); }
 		if (Waiting()) PassTheNight();
 		if (turnAt < 0) return;
 		int t = level.maptime - turnAt;
@@ -635,9 +704,8 @@ class Map29 : EventHandler
 		let mo = waiter;
 		if (mo)
 		{
-			double face = seat ? seat.angle : 90;
 			mo.vel = (0, 0, 0);
-			mo.angle += clamp(Actor.DeltaAngle(mo.angle, face), -6, 6);
+			mo.angle += clamp(Actor.DeltaAngle(mo.angle, FACE), -6, 6);
 			mo.pitch += clamp(-mo.pitch, -3, 3);
 			if (abs(t - SKY_AT) <= BLEND) mo.A_SetBlend("f4 ec dc", 0.85 * (1.0 - abs(t - SKY_AT) / double(BLEND)), 2);
 		}
@@ -647,6 +715,7 @@ class Map29 : EventHandler
 		if (t >= SKY_AT) ChangeSky();
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i]) clocks[i].Show(min(t, WAIT) * (STEPS - 1) / WAIT);
 		if (post) post.Show(min(t, WAIT) * (STEPS - 1) / WAIT);
+		Hours(min(t, WAIT) * (STEPS - 1) / WAIT);
 		for (int i = 0; i < lamps.Size(); i++) if (lamps[i] && t >= lampAt[i]) LampOut(i);
 		while (blindsUp < blinds.Size() && t >= BLINDS_AT + blindsUp * BLINDS_EACH) BlindUp(blindsUp++);
 		if (t >= WAIT) EndWait();
@@ -715,14 +784,11 @@ class Map29 : EventHandler
 		ChangeSky();
 		for (int i = 0; i < lamps.Size(); i++) LampOut(i);
 		while (blindsUp < blinds.Size()) BlindUp(blindsUp++);
-		if (waiter && waiter.player)
-		{
-			waiter.player.cheats &= ~CF_TOTALLYFROZEN;
-			if (seat) StandUp(waiter);                                  // he gets up from the bench
-		}
+		if (waiter && waiter.player) waiter.player.cheats &= ~CF_TOTALLYFROZEN;
 		PlayPiece(PEACE);
-		// the time lock
+		// the time lock, and with it the stair's grille; every way at its day
 		level.ExecuteSpecial(11 /* Door_Open */, null, null, false, VAULT_DOOR_TAG, 8);
+		Hours(STEPS - 1);
 		if (voice) voice.A_StartSound("doors/dr2_open", CHAN_AUTO, 0, 1.0, ATTN_NORM, 0.6);
 		// the turn: the clocked door hung in door 4, open onto the same stop forty years on: the doorway's shutter goes
 		if (leaf)
@@ -731,7 +797,10 @@ class Map29 : EventHandler
 			leaf.A_StartSound("plats/pt1_stop", CHAN_AUTO, 0, 1.0, ATTN_NONE, 0.7);     // the door set (ajar.zs SET_SOUND)
 		}
 		OpenDoorway();
-		Say(TURN_WORDS);
+		// the turn's words where he can see door 4; else the gate's fall, far off, says the hour
+		let tm = waiter ? waiter : PlayerPawn(players[consoleplayer].mo);
+		farTurn = tm && tm.pos.y < SEES_DOOR4_Y;
+		if (!farTurn) Say(TURN_WORDS);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the morning at t=%d: 11.45, the time lock, the turn", level.maptime);
 	}
 
@@ -769,11 +838,12 @@ class Map29 : EventHandler
 			s.angle = 5;
 			s.A_StartSound("world/barrelx", CHAN_AUTO, 0, 1.0, ATTN_NORM, 0.5);
 			s.A_StartSound("doors/dr2_clos", CHAN_AUTO, 0, 1.0, ATTN_NORM, 0.7);
-			// far off (the porch's bench, 2700 down the street), the crash carries to him all the same, fainter
+			// far off (down the street, in the town), the crash carries to him all the same, fainter
 			let mo = players[consoleplayer].mo;
 			if (mo && mo.Distance2D(s) > FAR_CRASH) mo.A_StartSound("world/barrelx", CHAN_AUTO, 0, 0.45, ATTN_NONE, 0.5);
 		}
 		PlayPiece(FIGHT);
+		if (farTurn) Say(FAR_TURN_WORDS);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the gate comes down at t=%d", level.maptime);
 	}
 
@@ -781,7 +851,7 @@ class Map29 : EventHandler
 	void MorningNow(PlayerPawn mo)
 	{
 		if (morning) return;
-		if (waitFrom < 0) StartWait(mo, null);
+		if (waitFrom < 0) StartWait(mo);
 		EndWait();
 	}
 }

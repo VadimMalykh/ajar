@@ -116,7 +116,7 @@ class Map29TownTest : EventHandler
 	bool Gap(Vector2 p, double want) { return abs(CeilAt(p) - FloorAt(p) - want) < 1; }
 	void Stand(Actor mo)
 	{
-		// (from the bench, where he starts: off its front, round its east end, south: map29test.zs StreetToShop)
+		// (from the forecourt before the bench, where he starts: round its east end, south: map29test.zs ToShop)
 		if (S() && (mo.pos.y < -450 || Go(mo, (2288, -116)))) Next();
 		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -116)))) Next();
 		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -250)))) Next();
@@ -239,6 +239,8 @@ class Map29TownTest : EventHandler
 		WM(mo, 2000, -1536); WM(mo, 2100, -1536);
 		At(mo, "arcadeToTheStreet", 2048, -1600, 2128, -1472, 8);
 		// the market: in by the north gateway, round both aisles, to the cold store's door, out by the south gateway
+		// (the fourth version, stage 2: its gates shut at night; opened here by the hours to 8.00, Map29.Hours)
+		if (S()) { Map29.Get().Hours(Map29.AT_EIGHT); Next(); }
 		WM(mo, 2224, -1536); WM(mo, 2224, -3296, 700); WM(mo, 2380, -3296); WM(mo, 2450, -3296);
 		At(mo, "marketByTheNorthGateway", 2416, -3360, 2520, -3232, 8);
 		WM(mo, 2560, -3312); WM(mo, 3168, -3312);
@@ -295,7 +297,8 @@ class Map29TownTest : EventHandler
 		At(mo, "carriedUpToTheBox", 1664, -3440, 1792, -3248, 144, true);
 		WM(mo, 1780, -3408); WM(mo, 1848, -3408); WM(mo, 1848, -3250); WM(mo, 1940, -3250); WM(mo, 1990, -3344); WM(mo, 2100, -3344);
 		At(mo, "carriedOutByTheFront", 2048, -3472, 2128, -3216, 8, true);
-		// into the market and out
+		// into the market and out (stage 2: its gates opened by the hours to 8.00, Map29.Hours)
+		if (S()) { Map29.Get().Hours(Map29.AT_EIGHT); Next(); }
 		WM(mo, 2224, -3296); WM(mo, 2380, -3296); WM(mo, 2560, -3312);
 		At(mo, "carriedIntoTheMarket", 2416, -3744, 3216, -3104, 8, true);
 		WM(mo, 2560, -3536); WM(mo, 2450, -3552); WM(mo, 2224, -3552);
@@ -373,7 +376,7 @@ class Map29TownTest : EventHandler
 			AjarDoor d;
 			while (d = AjarDoor(di.Next())) { if (d.args[1] == AjarBlank.BLANK4) b4 = d; if (d.args[1] == AjarBlank.BLANK5) b5 = d; }
 			Check("blankVOnTheTrestle", b5 && AjarBlank.Uncut(b5) && b5.Label() == "BLANK V" && AjarBlank.Num(b5) == 5 && b5.BackTex() == "AJBLK5"
-				&& TexMan.CheckForTexture("AJBLK5", TexMan.Type_Any).IsValid() && b5.sprite == Actor.GetSpriteIndex('AJBS') && h.blanks == 5
+				&& TexMan.CheckForTexture("AJBLK5", TexMan.Type_Any).IsValid() && b5.sprite == Actor.GetSpriteIndex('AJBS') && h.blanks == 4     // (I, II, IV, V: III went in the fourth version)
 				&& (b5.pos.xy - (1964, -2086)).Length() < 1 && b4 && (b4.pos.xy - (1984, -2144)).Length() < 1,
 				b5 ? String.Format("%s at (%.0f, %.0f), %d blanks", b5.Label(), b5.pos.x, b5.pos.y, h.blanks) : "none");
 			Check("fourSecrets", level.total_secrets == 4 && level.found_secrets == 0, Secrets());
@@ -595,7 +598,7 @@ class Map29TownTest : EventHandler
 			bool same = true;
 			for (int k = 1; k < 6; k++) if (held[k] != night[k]) same = false;
 			Check("notBeforeTheTurn", same && Living(976, -4096, 3232, -800) == 0, WaitingS());
-			Pose(mo, 2288, -150, 90);
+			Pose(mo, 2288, -120, 90);
 			m.MorningNow(PlayerPawn(mo));
 			Next();
 		}

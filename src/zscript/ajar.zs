@@ -230,7 +230,8 @@ class AjarDoor : Actor
 	const CLOCKED = 10;
 	const TENYEAR = 11;    // the ten-year door: a clocked door from THEN to BEFORE (then.zs)
 	const SHADOW = 3;      // args[3] of the clocked door's other leaf
-	const OLD_FROM_START = 4;      // args[3] of a colour door the map hangs as an old door, forty years (ajarmap.door(old=40)): made OLD at load
+	const OLD_FROM_START = 4;      // args[3] of a colour door the map hangs as an old door, forty years (ajarmap.door(old=40)): made OLD at load;
+	                               // with args[4] 10, ten years (ajarmap.door(old=10): MAP29's PINK in the market)
 	const OLD = 12;        // args[1] of an old door: a colour door left hanging at an earlier time (then.zs)
 	const RUSTED_LEAF = 5; // args[3] of a Pair's leaf the map hangs rusted to its frame: nobody takes it down (rusted, made at load)
 	const HINGE = 13;      // args[1] of a hinge door: one of id's doors made a carried door (the hinge lab, hinge.zs)
@@ -1532,16 +1533,17 @@ class AjarHandler : EventHandler
 			// the clocked door's other leaf: hung with it (Hang), never by itself
 			if (d.IsShadow()) { if (!d.frame) { d.carried = true; d.Hide(); } continue; }
 			// a colour door the map hangs as an old door from the start (MAP03's YELLOW, on a map with one time): an
-			// old door of no door hung here (oldOf null), its colour and forty years, hung in its frame below as any
-			// placed door, its far side's surround aged with it
+			// old door of no door hung here (oldOf null), its colour and forty years (ten with args[4] 10: MAP29's
+			// PINK), hung in its frame below as any placed door, its far side's surround aged with it
 			bool oldFromStart = d.args[3] == AjarDoor.OLD_FROM_START && d.args[2] && d.args[1] >= 1 && d.args[1] <= 6;
 			if (oldFromStart)
 			{
 				d.oldColour = d.Colour();
-				d.oldYears = 40;
+				d.oldYears = d.args[4] == 10 ? 10 : 40;
 				d.oldOf = null;
 				d.args[1] = AjarDoor.OLD;
 				d.args[3] = 0;
+				d.args[4] = 0;
 			}
 			else if (d.IsOld()) continue;          // an old door, made just now by a door hung from the start (then.zs)
 			// a Pair's leaf the map hangs rusted to its frame (MAP26's night room): hung below as any leaf, not nailed (it
@@ -1561,7 +1563,7 @@ class AjarHandler : EventHandler
 			if (f && d.args[3]) d.nailer = d;
 			if (f) Hang(d, f);
 			else d.Show();
-			if (oldFromStart && f) AgeFar(d.args[0], d.oldColour, "Q");      // (then.zs)
+			if (oldFromStart && f) AgeFar(d.args[0], d.oldColour, d.oldYears > 10 ? "Q" : "O");      // (then.zs)
 		}
 
 		UnseenInit();

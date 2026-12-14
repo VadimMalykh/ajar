@@ -9,8 +9,8 @@
 //      with a door, the gate shut. Then AJARTEST map29Done=1 checks=n failed=k.
 // Stage 1 (the morning: map29.zs):
 //   13 the morning by itself: at night (no monster, the clocks at 23.50, the night's sky and light, the lamps lit, the
-//      strongroom door shut and its words, the gate holding a real walk at it); the bench by real USE presses (it asks,
-//      the second starts the wait); during the wait the player frozen (real key presses move him before it, not in it),
+//      strongroom door shut and its words, the gate holding a real walk at it); the wait begun by script (since the fourth
+//      version: no bench; how it begins is stage 2's); during the wait the player frozen (real key presses move him before it, not in it),
 //      the light rising, the sky changing half way, the clocks going, no monster; at its end the clocks at 11.45, every
 //      outdoor sector at the day's light, the lamps out, the blinds up, the words, the music; two seconds on the gate
 //      down and walked through; the strongroom door open, walked through into the vault; the three waves each at its
@@ -22,33 +22,30 @@
 //      before. Since 2026-12-11 (Vadim's fourth play) the three beats too: beat 1 (12) at the taking, beat 2 (14) by
 //      its near once he is out of the vault, beat 3 (4) twelve seconds after it; each armed and each come, by tic
 //      (WatchBeats), and all 48 seen to come. AJARTEST map29Company=1 checks=n failed=k.
-//   15 the whole morning's run, by real movement and USE, the three lines hung by script at the start: from the start
-//      to the bench, the wait, down the street to the safe deposit, the wicket, the hall's drop, the well's stair, the
-//      lobby, the vault, VIOLET taken; back through the three lines (105, 102, 104) to the shop, the dock and the
-//      street, up the street to the night room, VIOLET into the brass frame, through it: the level ends; on the way the
-//      three beats of VIOLET's company (2026-12-11) as in 14. AJARTEST map29Run=1 checks=n failed=k (written as the
-//      level ends).
-//   16 pictures (tools/smoke_MAP29_16.cfg shoots at the tics in SHOTS): from the bench at night, five moments of the
+//   15 (the whole morning's run through the third version's three lines: gone in the fourth version, stage 2's to make)
+//   16 pictures (tools/smoke_MAP29_16.cfg shoots at the tics in SHOTS): from the forecourt at night, five moments of the
 //      wait, the turn at door 4, the gate down with the first wave, the street by day, the lobby at 11.45, the three
 //      clocks close, the time lock's plate, the first-aid post, the dock's consignment.
-// Stage 2 (the night's work: the door puzzle, fitter.zs's rules in this level's places):
-//    1 the level played, by real movement and real USE: the works order read, the three blanks taken from the shop's
-//      rack, cut at their patterns and hung in their bays (BLANK I by the roofs and the lantern into the gallery, the
-//      others through the lines made), the bench and the wait, by the lines to the vault, VIOLET carried back through
-//      the three lines and up the street into the brass frame, the level ends. The company is kept (keepAmbushers):
-//      the player is god and no target, and each monster is killed by the test the moment it comes (Safe: counted).
-//      AJARTEST map29Played=1 checks=n failed=k (written as the level ends).
-//    2 a recovery: BLANK I carried uncut into the hall, the well and the lobby, left on stand 301; out with empty hands
-//      by the service stair and the wicket; then the solver's way: BLANK II cut at 150 into 104, BLANK III at 152 into
-//      102, the bench, VIOLET into 105, BLANK I off the stand through it to the night room, by the roofs again, cut at
-//      151, swapped into 105 for VIOLET, VIOLET out by the lines. AJARTEST map29Recovery=1 checks=n failed=k.
-//    3 the rules in this level's places (posed, real USE presses): each pattern's words, nothing hangs on it (VIOLET, a
-//      cut blank); an uncut blank not cut in a bay; the stands take an uncut blank, a cut one and VIOLET; each bay takes
-//      VIOLET and its own door and refuses the others with its words; the works order's words. AJARTEST map29Rules=1.
-//    4 pictures of the night's work (tools/smoke_MAP29_4.cfg: one at 70 n): the shop's rack, sheet and pattern; the
-//      gallery's pattern and bay; the hall's from the gallery's gap, and its pattern beside BLUE's bay; the lobby's bay
-//      and rack; each line hung from both sides; the first-aid post; the piers; the stop's clock at night and after the
-//      morning.
+// The fourth version (2026-12-14, stage 1: the ground; tools/puzzle29v4.py, map_secondfix_v4.py), the night:
+//    1 the night played by real movement and real USE, six door actions: he starts standing on the forecourt; the works
+//      order read; BLANK I taken from the shop's rack, by the roofs and the lantern into the gallery, its gap into the
+//      hall, cut RED at 201; the hall's gap, the well, the lobby, the staff passage and its door (a real USE) into the
+//      market, through PINK's old door into X3, X3's way out onto the street, the Palace, its night room, RED hung in
+//      the brass frame (190); BLANK II taken, the Palace, through RED into the hall, the lobby, the staff passage, the
+//      market, PINK, X3, the chain down to X2, cut YELLOW at 204, X2's way out, the Palace, YELLOW hung in frame b
+//      (106); the night's work told once. AJARTEST map29Played=1 checks=n failed=k.
+//    2 the ways, walked (as mode 11; points as seen in the body): each joint's way out one way, with a door and without;
+//      the chain X3 -> X2 -> X1 one way; X1 not from the street; PINK's old door between the market and X3 both ways,
+//      with a door and without; the staff passage both ways before its door, the door not from the market; the service
+//      stair's grille shut both ways. AJARTEST map29Ways=1.
+//    3 the rules, posed, real USE presses: the works order; PINK ten years old, not taken down, not swapped; 201 cuts RED
+//      once; frame b refuses a blank and RED; 108 and 109 refuse RED; the brass frame takes RED; 204 cuts YELLOW once;
+//      108 refuses YELLOW, 109 takes it; frame b takes YELLOW, the night's work told; the staff door not from the
+//      market, opened from the passage, shut again, a door carried through it from the lobby; the grille shut.
+//      AJARTEST map29Rules=1.
+//    4 pictures of the fourth version's ground (tools/smoke_MAP29_4.cfg: one at 70 n; the list at Pictures4).
+//    (Until 2026-12-14 modes 1 to 4 were the third version's night's work: three blanks, patterns 150..152, bays 104,
+//    102, 105, the lobby's stands; 2 was a recovery by stand 301.)
 // After the first play (2026-12-10, his notes on the time lock, the store's windows, the exchange's, the yard's path,
 // the hall's pattern out of sight and the drops that say nothing):
 //    5 pictures at night (tools/smoke_MAP29_5.cfg: one at 70 n): the lobby as he stood in it (the plate, the strongroom
@@ -58,14 +55,8 @@
 //      the gallery's gap, before BLUE's bay, and looking west; the three drops' notices as one comes to each, and the
 //      hall's gap from the lobby (the notice's back). AJARTEST map29Pictures5=1.
 // After the second play (2026-12-10: the bench not found, the sky over the fronts, the painted night in door 4):
-//   17 the seat: he begins on the gate's bench (on its seat, angle 90, eyes at SIT_VH over it); a save and a load at once
-//      (the cfg); the forward key held three tics (the cfg) stands him up over STAND_TICS, before the bench; a real walk
-//      away; back, the wait by real USE at its front: he sits on it turned to the gate; a save and a load in the wait;
-//      the morning stands him up. AJARTEST map29Seat=1 checks=n failed=k.
-//   18 the porch's bench: its wait by real USE (it asks, it seats him facing the street), a save and a load in it, the
-//      morning (he stands on the porch); he stays there, a target (god): each wave of the turn's company tracked, when
-//      all of it is THEN (through the doorway) and when each first has him in sight or within 512. Run on skill 2 and
-//      3 (EXTRA="+skill 3"). AJARTEST map29Porch=1 checks=n failed=k.
+//   17, 18, 22 (the seat on the gate's bench, the porch's bench, the seat by keys: gone with the benches' waits in the
+//      fourth version)
 //   19 the turn's doorway: shut at night (its shutter, a real walk against it), open in the turn's tic; through it to
 //      NOW and back by real movement, empty-handed and with a door; NOW's square closed (runs to its edges in sixteen
 //      directions from its middle, along the bus both ways and on past its ends, into the pockets past its ends, along
@@ -111,8 +102,7 @@ class Map29Test : EventHandler
 	const SDY = -2880;
 	const RUNKEY = 0x3200;
 	// the strongroom door's words while the time lock holds it (map29.zs Map29.LOCK_WORDS), as the player reads them
-	const LOCK_SAYS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight. There is a bench on the porch.";
-	const BENCH_ASKS = "Sit, and wait for the morning?\nUSE again to wait.";
+	const LOCK_SAYS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight.";
 	const SHEET_TIME = "The time lock opens at 11.45 in the morning.";
 	// the works order's words (2026-12-11): each door where it is cut and where hung, as the PUZZLE has them (patterns
 	// 150 the shop's, 152 the gallery's BLUE, 151 the hall's RED; bays 104 the gallery's, 102 the hall's, 105 the
@@ -126,14 +116,42 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 31) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
-	void Check(string what, bool ok, string info = "")
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 31 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 8)) && level.mapname ~== "MAP29"; }
+	bool Check(string what, bool ok, string info = "")
 	{
 		checks++;
 		if (!ok) fails++;
 		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
+		return ok;
 	}
 	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+
+	// Looking by hand (ajar_autotest 99 on MAP29, a cfg of console lines): "netevent m29pose x y angle" stands him there
+	// (m29body: a point of the body, as seen), "netevent m29pitch p", "netevent m29morning" the morning at once,
+	// "netevent m29wait" the wait begun where he stands, "netevent m29lines" the two lines hung. Nothing else of the tests runs in mode 99.
+	double lookPitch;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (CVar.GetCVar("ajar_autotest").GetInt() != 99 || !(level.mapname ~== "MAP29")) return;
+		let mo = PlayerPawn(players[e.Player].mo);
+		if (!mo) return;
+		mo.player.cheats |= CF_NOTARGET;
+		if (e.Name ~== "m29pitch") { lookPitch = e.Args[0]; mo.pitch = lookPitch; }
+		else if (e.Name ~== "m29pose") Pose(mo, e.Args[0], e.Args[1], e.Args[2], lookPitch);
+		else if (e.Name ~== "m29body") { Vector2 q = B(e.Args[0], e.Args[1]); Pose(mo, q.x, q.y, e.Args[2], lookPitch); }
+		else if (e.Name ~== "m29morning") { let m = Map29.Get(); if (m) m.MorningNow(mo); }
+		else if (e.Name ~== "m29wait") { let m = Map29.Get(); if (m) m.StartWait(mo); }
+		else if (e.Name ~== "m29lines")        // the night's two lines hung by script: RED in the brass frame, YELLOW in b
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			FindDoors();
+			let m = Map29.Get();
+			if (m) m.testHold = true;           // (the morning only by m29morning or m29wait)
+			if (b1 && b2) { CutBy(mo, b1, PAT_RED); HangBy(mo, b1, BRASS); CutBy(mo, b2, PAT_YELLOW); HangBy(mo, b2, FRAME_B); }
+		}
+		else return;
+		Console.Printf("AJARTEST look %s %d %d %d at (%.0f, %.0f, %.0f)", e.Name, e.Args[0], e.Args[1], e.Args[2], mo.pos.x, mo.pos.y, mo.pos.z);
+	}
 	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
 	{
 		mo.SetOrigin((x, y, FloorAt((x, y))), false);
@@ -212,9 +230,9 @@ class Map29Test : EventHandler
 		Wk("wicketShutToDoor", true, -48, 232, 1, 80, 232, 0, 0, 0, 0, -96, 48, -16, 272, 8, true);
 		Wk("wicketInEmpty", false, -48, 232, 1, 80, 232, 0, 0, 0, 0, 0, 0, 768, 640, 0, true);
 		Wk("wicketOutEmpty", false, 80, 232, 1, -60, 232, 0, 0, 0, 0, -448, 48, -16, 272, 8, true);
-		Wk("serviceShutToDoor", true, 728, 48, 1, 728, -64, 0, 0, 0, 0, 0, 0, 768, 640, 0, true);
-		Wk("serviceDownEmpty", false, 728, 48, 3, 720, -64, 990, -64, 990, 60, 768, 0, 1024, 640, -192, true);
-		Wk("serviceUpEmpty", false, 990, 60, 3, 990, -64, 720, -64, 728, 48, 0, 0, 768, 640, 0, true);
+		// (the service stair: its squeeze became an iron grille, shut, in the fourth version: mode 2 walks it)
+		Wk("serviceShutToDoor", true, 728, 48, 1, 728, -64, 0, 0, 0, 0, 0, -16, 768, 640, 0, true);
+		Wk("serviceShutEmpty", false, 728, 48, 1, 728, -64, 0, 0, 0, 0, 0, -16, 768, 640, 0, true);
 		Wk("lanternSqueezeShutToDoor", true, 736, 800, 1, 736, 900, 0, 0, 0, 0, 0, 640, 768, 832, 160, true);
 		Wk("lanternStairUpEmpty", false, 736, 800, 2, 736, 1000, 600, 1000, 0, 0, 448, 848, 688, 1024, 256, true);
 		// the well and the lobby: one ground, walked both ways with a door
@@ -231,7 +249,8 @@ class Map29Test : EventHandler
 		Wk("lanternToRoof", true, 3064, -1960, 1, 3064, -1660, 0, 0, 0, 0, 2400, -1744, 3584, -1472, 320);
 		Wk("roofToYard", true, 2848, -1540, 3, 2848, -1408, 3456, -1408, 3456, -1290, 2880, -1344, 4416, -192, 0);
 		Wk("yardToStreet", true, 3000, -1232, 1, 2360, -1232, 0, 0, 0, 0, 2048, -1344, 2400, -1104, 8);
-		Wk("streetToNightRoom", true, 2380, -320, 2, 2690, -320, 2690, -160, 0, 0, 2480, -256, 2800, 0, 0);
+		Wk("x1NotFromTheStreet", true, 2380, -320, 2, 2528, -320, 2528, -200, 0, 0, 2400, -368, 2560, -272, 0);     // (the night
+		                                                                   // room's ground is X1's since the fourth version, 48 up)
 		Wk("gateShut", false, 2288, -20, 1, 2288, 200, 0, 0, 0, 0, 2048, -256, 2400, 64, 0);
 	}
 	const WALKTICS = 140;
@@ -302,7 +321,7 @@ class Map29Test : EventHandler
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			mo.player.cheats |= CF_GODMODE;
-			if (mode == 10) Views(); else if (mode == 12) Close(); else if (mode == 11) Walks();
+			if (mode == 10) Views(); else if (mode == 12) Close(); else if (mode == 11) Walks(); else if (mode == 2) Ways2();
 		}
 		if (mode == 10 || mode == 12)
 		{
@@ -312,19 +331,19 @@ class Map29Test : EventHandler
 			return;
 		}
 		if (mode == 11) { Walk(mo); return; }
+		if (mode == 2) { Walk2(mo); return; }
 		if (finished) return;
 		cur = 0;
 		if (mode == 1) Play1(mo);
-		else if (mode == 2) Recovery2(mo);
 		else if (mode == 3) Rules3(mo);
 		else if (mode == 4) Pictures4(mo);
 		else if (mode == 5) Pictures5(mo);
+		else if (mode == 6) Play6(mo);
+		else if (mode == 7) Hours7(mo);
+		else if (mode == 8) Save8(mo);
 		else if (mode == 13) Morning13(mo);
 		else if (mode == 14) Company14(mo);
-		else if (mode == 15) Run15(mo);
 		else if (mode == 16) Pictures16(mo);
-		else if (mode == 17 || mode == 22) Seat17(mo, mode == 22);
-		else if (mode == 18) Porch18(mo);
 		else if (mode == 19) Doorway19(mo);
 		else if (mode == 20) Pictures20(mo);
 		else if (mode == 21) Pictures21(mo);
@@ -340,7 +359,7 @@ class Map29Test : EventHandler
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
 	int loaded;
-	bool loadSeated, loadWaiting;
+	bool loadWaiting;
 	double loadEye;
 	transient bool here;
 	void SaveLoaded()
@@ -348,10 +367,9 @@ class Map29Test : EventHandler
 		loaded++;
 		let m = M();
 		let mo = players[consoleplayer].mo;
-		loadSeated = m && m.seat && mo && (mo.pos.xy - m.seat.pos.xy).Length() < 1;
 		loadWaiting = m && m.Waiting();
 		loadEye = mo ? mo.player.viewheight : -1;
-		Info(String.Format("a save loaded at t=%d (test tic %d): seated %d, waiting %d, eye %.1f", level.maptime, tic, loadSeated, loadWaiting, loadEye));
+		Info(String.Format("a save loaded at t=%d (test tic %d): waiting %d, eye %.1f", level.maptime, tic, loadWaiting, loadEye));
 	}
 
 	// =================================================================================================================
@@ -547,11 +565,9 @@ class Map29Test : EventHandler
 		if (S()) { Pose(mo, 2200, -60, 270); Next(); }
 		if (S() && Waited(2)) { pushFrom = mo.pos.xy; Next(); }
 		if (S()) { Push(mo); if (Waited(12)) { Check("keysMoveHimBeforeTheWait", (mo.pos.xy - pushFrom).Length() > 20, Where(mo)); Next(); } }
-		// the bench: real USE at its front, twice
-		if (S()) { Pose(mo, 2288, -108, 270); Next(); }
-		if (S() && Waited(5)) { h.said = ""; PressUse(mo, 270); Next(); }
-		if (S()) { Check("benchAsks", h.said == "Sit, and wait for the morning?\nUSE again to wait." && m.waitFrom < 0, h.said); Next(); }
-		if (S() && Waited(20)) { PressUse(mo, 270); Next(); }
+		// the wait, begun by script where he starts (the fourth version: no bench; how it begins is stage 2's)
+		if (S()) { Pose(mo, 2288, -120, 270); Next(); }
+		if (S() && Waited(5)) { m.StartWait(mo); Next(); }
 		if (S())
 		{
 			Check("theWaitBegins", m.waitFrom >= 0 && (mo.player.cheats & CF_TOTALLYFROZEN) && m.piece == "", String.Format("from %d, music '%s'", m.waitFrom, m.piece));
@@ -564,7 +580,6 @@ class Map29Test : EventHandler
 			int t = level.maptime - waitAt;
 			if (t == 20) pushFrom = mo.pos.xy;
 			if (t >= 20 && t < 60) Push(mo);
-			if (t == 45) Check("seatedForTheWait", SeatedOn(mo, m.gateBench), Eye(mo));
 			if (t == 60) Check("frozenDuringTheWait", (mo.pos.xy - pushFrom).Length() < 1 && abs(Actor.DeltaAngle(mo.angle, 90)) < 1, Where(mo));
 			if (t == 100) l1 = LightAt((STREET_X, STREET_Y));
 			if (t == 200) Check("blindsGoingUp", m.blindsUp == 3 && m.blinds.Size() == 5, String.Format("%d of %d", m.blindsUp, m.blinds.Size()));
@@ -601,7 +616,7 @@ class Map29Test : EventHandler
 			Check("gateStillShut", GateBlocks());
 			Next();
 		}
-		if (S() && TurnAge() >= 20) { Check("standsAtTheMorning", OnHisFeetBy(mo, m.gateBench), Eye(mo)); Next(); }
+		if (S() && TurnAge() >= 20) { Check("onHisFeetAtTheMorning", abs(mo.player.viewheight - STAND_VH) < 0.5 && !(mo.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN)), Eye(mo)); Next(); }
 		if (S() && TurnAge() >= 60) { Check("nobodyBeforeTwoSeconds", Monsters() == 0 && GateBlocks(), String.Format("%d", Monsters())); Next(); }
 		if (S() && TurnAge() >= 72)
 		{
@@ -833,92 +848,6 @@ class Map29Test : EventHandler
 		}
 	}
 
-	// --- 15: the whole morning's run ----------------------------------------------------------------------------------
-	Vector2 homeAt, homeIn;
-	bool exiting;
-	void Run15(Actor mo)
-	{
-		let m = M();
-		WatchBeats(mo);
-		if (exiting) { Go(mo, homeIn, 100000); return; }
-		if (S())
-		{
-			mo.bDontThrust = true;
-			FindDoors();
-			HangTheLines(mo);
-			Check("runLinesHung", b1.frame == F(104) && b2.frame == F(102) && b3.frame == F(105) && LinkedTo(105, 151) && !h.carried,
-				DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
-			Next();
-		}
-		if (S() && Go(mo, (2288, -116))) Next();                         // up off the bench where he starts, round it
-		if (S() && Go(mo, (2372, -116))) Next();
-		if (S() && Go(mo, (2372, -200))) Next();
-		if (S() && Go(mo, (2300, -200))) Next();
-		if (S() && Go(mo, (2288, -190))) Next();                         // up to the bench's back, from the street
-		if (S() && Waited(3)) { PressUse(mo, 90); Next(); }
-		if (S() && Waited(10)) { PressUse(mo, 90); Next(); }
-		if (S()) { Check("runWaitBegins", m.waitFrom >= 0); Next(); }
-		if (S() && m.morning) { Check("runMorning", Map29.MorningHasCome() && h.said == Map29.TURN_WORDS, h.said); Next(); }
-		// down the street to the safe deposit, in by the wicket
-		if (S() && Go(mo, (2200, -300))) Next();
-		if (S() && Go(mo, (2200, -2560))) Next();
-		if (S() && Go(mo, (2440, -2648))) Next();
-		if (S() && Go(mo, SP(80, 232))) { Check("runInByTheWicket", mo.pos.x > SDX + 16 && abs(mo.pos.z) < 1, Where(mo)); Next(); }
-		// the hall's gap, down into the well; its stair up to the lobby; the vault
-		if (S() && Go(mo, SP(700, 320))) Next();
-		if (S() && Go(mo, SP(860, 320))) Next();
-		if (S() && Waited(35)) { Check("runDownIntoTheWell", abs(mo.pos.z + 192) < 1, Where(mo)); Next(); }
-		if (S() && Go(mo, SP(992, 100))) Next();
-		if (S() && Go(mo, SP(992, 464))) Next();
-		if (S() && Go(mo, SP(1140, 464))) { Check("runUpToTheLobby", abs(mo.pos.z) < 1, Where(mo)); Next(); }
-		if (S() && Go(mo, SP(1240, 320))) Next();
-		if (S() && Go(mo, SP(1560, 320), 300)) { Check("runIntoTheVault", mo.pos.x > SDX + 1500, Where(mo)); Next(); }
-		if (S() && Waited(3)) { PressUse(mo, 0); Next(); }
-		if (S() && Waited(3)) { violet = h.carried; takenAt = level.maptime; Check("runTookViolet", violet && violet.Colour() == 5, h.said); Next(); }
-		if (S() && Go(mo, SP(1140, 320))) Next();
-		// back by the lines: RED in 105 to the hall, BLUE in 102 to the gallery, BLANK I in 104 to the shop
-		Through(mo, "runThrough105", 105, "hall");
-		Through(mo, "runThrough102", 102, "gallery");
-		Through(mo, "runThrough104", 104, "shop");
-		ShopToStreet(mo);
-		if (S() && Go(mo, (2224, -330))) Next();
-		if (S() && Go(mo, (2690, -320))) Next();
-		// the run is out of the safe deposit in fewer than twelve seconds (no fight): it waits in the street for beat 3 to
-		// come in the hall behind him (at most 16 s)
-		if (S() && (BeatLeft(3) == 0 || Waited(35 * 16))) Next();
-		if (S() && Go(mo, (2690, -128)))
-		{
-			// VIOLET's company's three beats (2026-12-11), on his real way: beat 1 at the taking, beat 2 by near once he was
-			// out of the vault, beat 3 twelve seconds after it; every one of the three beats came (MAP01's five come each
-			// when he is within its near and in its sight: on this way the well's demon may not, as before)
-			Check("runBeat1AtTheTaking", BeatLeft(1) == 0 && Beat1Right(), BeatInfo(1));
-			Check("runBeat2ByNear", BeatLeft(2) == 0 && Beat2Right(), BeatInfo(2));
-			Check("runBeat3TwelveSecondsAfterBeat2", BeatLeft(3) == 0 && Beat3Right(), BeatInfo(3));
-			Check("runEveryOneOfTheBeatsCame", BeatsCame() == 30, String.Format("%d of 30; MAP01's five: %s", BeatsCame(), CastInfo()));
-			Line l = h.FindLine(190);
-			Check("brassFrameFound", l != null);
-			if (!l) { Done("map29Run"); return; }
-			homeAt = (l.v1.p + l.v2.p) / 2;
-			Next();
-		}
-		if (S() && Go(mo, homeAt - (40, 0))) Next();
-		if (S() && Waited(3)) { PressUse(mo, 0); Next(); }
-		if (S() && Waited(5))
-		{
-			Check("runVioletInTheBrassFrame", violet && violet.frame && violet.frame.args[0] == 190 && !h.carried && h.wayOutBuilt, h.said);
-			homeIn = homeAt + (120, 0);
-			exiting = true;
-			Next();
-		}
-	}
-	override void WorldUnloaded(WorldEvent e)
-	{
-		int mode = CVar.GetCVar("ajar_autotest").GetInt();
-		if (!Testing() || (mode != 15 && mode != 1 && mode != 2) || finished) return;
-		Check(mode == 15 ? "runLevelEnds" : "levelEnds", exiting && h.wayOutBuilt, String.Format("at tic %d", tic));
-		Done(mode == 15 ? "map29Run" : mode == 1 ? "map29Played" : "map29Recovery");
-		CVar.FindCVar("ajar_autotest").SetInt(0);       // MAP29's next is MAP29: no test runs there twice
-	}
 
 	// =================================================================================================================
 	// After the second play (2026-12-10): the seat, the porch's bench, the turn's doorway and NOW's square
@@ -929,24 +858,11 @@ class Map29Test : EventHandler
 	const NOW_Y1 = 8248;       // pockets 240 wide and the lane behind it (Vadim's fourth play, 2026-12-11)
 	const NOW_X2 = 2816;
 	const NOW_Y2 = 9344;
-	bool SeatedOn(Actor mo, Map29Bench b)
-	{
-		let m = M();
-		return b && m.seat == b && m.moveAt < 0 && (mo.pos.xy - b.pos.xy).Length() < 1
-			&& abs(mo.player.viewheight - Map29.SIT_VH) < 0.5 && abs(Actor.DeltaAngle(mo.angle, b.angle)) < 1;
-	}
-	Vector2 StandAt(Map29Bench b) { return b.pos.xy + Actor.AngleToVector(b.angle, Map29.STAND_OFF); }
-	bool OnHisFeetBy(Actor mo, Map29Bench b)
-	{
-		let m = M();
-		return b && !m.seat && (mo.pos.xy - StandAt(b)).Length() < 2 && abs(mo.player.viewheight - STAND_VH) < 0.5
-			&& abs(PlayerPawn(mo).ViewHeight - STAND_VH) < 0.5 && !(mo.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN));
-	}
 	string Eye(Actor mo)
 	{
 		let m = M();
-		return String.Format("eye %.1f over z %.0f (ViewHeight %.1f), angle %.0f, at (%.0f, %.0f); %s", mo.player.viewheight, mo.pos.z,
-			PlayerPawn(mo).ViewHeight, mo.angle, mo.pos.x, mo.pos.y, !m.seat ? "on his feet" : m.seat == m.gateBench ? "on the gate's bench" : "on the porch's bench");
+		return String.Format("eye %.1f over z %.0f (ViewHeight %.1f), angle %.0f, at (%.0f, %.0f)", mo.player.viewheight, mo.pos.z,
+			PlayerPawn(mo).ViewHeight, mo.angle, mo.pos.x, mo.pos.y);
 	}
 	string Skill() { return String.Format("skill %d", CVar.GetCVar("skill").GetInt()); }
 
@@ -1027,107 +943,6 @@ class Map29Test : EventHandler
 		// (about 90 seconds: 100 here. In twelve runs the last had him 55 to 80 s after the turn, once 93.8: a cacodemon held
 		// 12 s NOW before the doorway while another of the company stood just beyond it THEN, enemies.zs RoomBeyond)
 		if (met) Check("everyOneAfterHimByAbout90s", AllMet() && worstMet <= 35 * 100, String.Format("the last %.1f s after the turn", worstMet / 35.0));
-	}
-
-	// --- 17: the seat ------------------------------------------------------------------------------------------------
-	// He begins on the gate's bench; the cfg saves and loads at once (25, 29); holds the forward key three tics at about
-	// 90 (he stands up); a real walk away; back to the bench's front, its wait by real USE (he sits, turned to the gate);
-	// the cfg saves and loads again in the wait (about 360); the morning stands him up.
-	int riseAt;
-	double eyeMid;
-	void Seat17(Actor mo, bool key)
-	{
-		let m = M();
-		if (S())
-		{
-			mo.player.cheats |= CF_NOTARGET;
-			Check("startSeated", m && SeatedOn(mo, m.gateBench) && abs(mo.pos.z - 16) < 1 && abs(mo.angle - 90) < 0.5, Eye(mo));
-			Check("startEyeSeated", abs(mo.player.viewheight - Map29.SIT_VH) < 0.5 && abs(PlayerPawn(mo).ViewHeight - Map29.SIT_VH) < 0.5
-				&& mo.pos.z + mo.player.viewheight < 32, Eye(mo));
-			Next();
-		}
-		if (S() && Waited(20)) { Check("stillSeatedUntouched", SeatedOn(mo, m.gateBench) && m.stands == 0, Eye(mo)); Next(); }
-		if (!key)
-		{
-			if (S() && (loaded >= 1 || Waited(150)))
-			{
-				Check("startSaveLoaded", loaded == 1 && loadSeated && abs(loadEye - Map29.SIT_VH) < 0.5, String.Format("%d loads, seated %d, eye %.1f", loaded, loadSeated, loadEye));
-				Next();
-			}
-			if (S() && Waited(10)) { Check("seatedAfterTheLoad", SeatedOn(mo, m.gateBench) && m.stands == 0, Eye(mo)); Next(); }
-			// (mode 17: the test's own move, HandleMovement as in every walk here; mode 22: the cfg's forward key, a real key)
-			if (S()) { let pp = PlayerPawn(mo); pp.player.cmd.forwardmove = RUNKEY; pp.HandleMovement(); pp.player.cmd.forwardmove = 0; Next(); }
-		}
-		if (S() && ((m.moveAt >= 0 && m.rising) || !m.seat || Waited(key ? 300 : 10)))
-		{
-			riseAt = level.maptime;
-			Check(key ? "aKeyStandsHimUp" : "aMoveStandsHimUp", m.rising, Eye(mo));
-			Next();
-		}
-		if (S())
-		{
-			if (Age() == Map29.STAND_TICS / 2) eyeMid = mo.pos.z + mo.player.viewheight;
-			if (!m.seat || Waited(60))
-			{
-				int took = level.maptime - riseAt;
-				Check("onHisFeet", !m.seat && m.stands == 1 && abs(mo.player.viewheight - STAND_VH) < 0.5 && !(mo.player.cheats & CF_FROZEN), Eye(mo));
-				Check("risesOverHalfASecond", took >= Map29.STAND_TICS - 1 && took <= Map29.STAND_TICS + 2 && eyeMid > 32 && eyeMid < 40,
-					String.Format("%d tics, the eye at %.1f half way (30 seated, 41 standing)", took, eyeMid));
-				Check("standsBeforeTheBench", (mo.pos.xy - StandAt(m.gateBench)).Length() < 2, Eye(mo));
-				Next();
-			}
-		}
-		// a real walk away, round the bench's east end and down the street
-		if (S() && Go(mo, (2372, -116))) Next();
-		if (S() && Go(mo, (2372, -250))) { Check("walksAwayFromTheBench", mo.pos.y < -240 && Region(mo) == "street", RW(mo)); Next(); }
-		// back to its front; its wait by real USE
-		if (S() && Go(mo, (2372, -112))) Next();
-		if (S() && Go(mo, (2288, -108))) Next();
-		if (S() && Waited(3)) { h.said = ""; PressUse(mo, 270); Next(); }
-		if (S()) { Check("gateBenchAsks", h.said == BENCH_ASKS && !m.Waiting(), SaidNow()); Next(); }
-		if (S() && Waited(10)) { PressUse(mo, 270); Next(); }
-		if (S()) { Check("gateWaitBegins", m.Waiting(), Eye(mo)); Info(String.Format("the wait from t=%d", m.waitFrom)); Next(); }
-		if (S() && Waited(45)) { Check("seatedOnTheGateBenchForTheWait", SeatedOn(mo, m.gateBench) && abs(mo.pos.z - 16) < 1, Eye(mo)); Next(); }
-		if (S() && (key || loaded >= 2 || m.morning))
-		{
-			if (!key) Check("waitSaveLoaded", loaded == 2 && loadSeated && loadWaiting && abs(loadEye - Map29.SIT_VH) < 0.5,
-				String.Format("%d loads, seated %d, waiting %d, eye %.1f", loaded, loadSeated, loadWaiting, loadEye));
-			Next();
-		}
-		if (S() && Waited(5)) { Check("stillWaitingSeatedAfterTheLoad", m.morning || (m.Waiting() && SeatedOn(mo, m.gateBench)), Eye(mo)); Next(); }
-		if (S() && m.morning) { Check("theMorningAfterTheLoad", Map29.MorningHasCome() && h.said == Map29.TURN_WORDS, SaidNow()); Next(); }
-		if (S() && Waited(20)) { Check("standsAtTheMorning", OnHisFeetBy(mo, m.gateBench), Eye(mo)); Done(key ? "map29SeatKey" : "map29Seat"); }
-	}
-
-	// --- 18: the porch's bench, and the company come to him there ----------------------------------------------------
-	// The wait at the safe deposit's porch by real USE; the cfg saves and loads in the wait (about 200); at the morning
-	// he stands, and stays on the porch (god, a target): each wave measured, through the doorway THEN, and when it first
-	// has him in sight or within 512. Run it on skill 2 and 3 (EXTRA="+skill 3").
-	void Porch18(Actor mo)
-	{
-		let m = M();
-		if (m && m.turnAt >= 0) Track(mo);
-		if (S()) { h.keepAmbushers = true; Info(Skill()); Pose(mo, 2400, -2544, 0); Next(); }
-		if (S() && Waited(5)) { h.said = ""; PressUse(mo, 0); Next(); }
-		if (S()) { Check("porchBenchAsks", h.said == BENCH_ASKS && !m.Waiting(), SaidNow()); Next(); }
-		if (S() && Waited(10)) { PressUse(mo, 0); Next(); }
-		if (S()) { Check("porchWaitBegins", m.Waiting(), Eye(mo)); Info(String.Format("the wait from t=%d", m.waitFrom)); Next(); }
-		if (S() && Waited(45)) { Check("seatedOnThePorchBench", SeatedOn(mo, m.porchBench) && abs(mo.pos.z - 24) < 1, Eye(mo)); Next(); }
-		if (S() && (loaded >= 1 || m.morning))
-		{
-			Check("porchWaitSaveLoaded", loaded == 1 && loadSeated && loadWaiting && abs(loadEye - Map29.SIT_VH) < 0.5,
-				String.Format("%d loads, seated %d, waiting %d, eye %.1f", loaded, loadSeated, loadWaiting, loadEye));
-			Next();
-		}
-		if (S() && m.morning) { Check("porchMorning", h.said == Map29.TURN_WORDS && m.DoorwayOpen(), SaidNow()); Next(); }
-		if (S() && Waited(20)) { Check("standsOnThePorch", OnHisFeetBy(mo, m.porchBench), Eye(mo)); Next(); }
-		if (S() && TurnAge() >= Map29.GATE_FALLS + 2) { Check("gateDownFarOff", m.gateDown && (mo.pos.xy - (2288, 64)).Length() > Map29.FAR_CRASH, Where(mo)); Next(); }
-		if (S() && ((AllThen() && AllMet() && LeftNow() == 0 && TurnAge() > LAST_WAVE + 35) || TurnAge() >= 35 * 150))
-		{
-			Info(String.Format("all came: %d, the last had him %.1f s after the turn", tm.Size(), TurnAge() / 35.0));
-			WavesThrough(true);
-			Done("map29Porch");
-		}
 	}
 
 	// --- 19: the turn's doorway, and NOW's square ---------------------------------------------------------------------
@@ -1274,9 +1089,8 @@ class Map29Test : EventHandler
 		if (tic == 285) PoseS(mo, 1060, 320, 0, -8);
 		if (tic == 325) PoseS(mo, 1200, 400, 30, 4);
 		if (tic == 365) Pose(mo, 2400, -2544, 0);
-		if (tic == 370) PressUse(mo, 0);
-		if (tic == 376) { PressUse(mo, 0); Info(String.Format("the wait from t=%d", m.waitFrom)); }
-		if (m && (m.Waiting() || m.seat)) return;
+		if (tic == 376) { m.StartWait(mo); Info(String.Format("the wait from t=%d", m.waitFrom)); }
+		if (m && m.Waiting()) return;
 		if (tic > 365 && tic < 780) return;
 		mo.vel = (0, 0, 0);
 		if (tic == 800) Done("map29Pictures20");
@@ -1292,8 +1106,7 @@ class Map29Test : EventHandler
 	{
 		let m = M();
 		if (tic == 1) { mo.bDontThrust = true; h.keepAmbushers = true; mo.player.cheats |= CF_NOTARGET; }
-		if (tic == 10) PressUse(mo, 90);
-		if (tic == 16) { PressUse(mo, 90); Info(String.Format("the wait from t=%d", m.waitFrom)); }
+		if (tic == 16) { m.StartWait(mo); Info(String.Format("the wait from t=%d", m.waitFrom)); }
 		if (tic == 330) Pose(mo, 2288, -40, 90, -4);
 		if (tic == 441) Pose(mo, 2272, 40, 95, -2);
 		if (tic == 478)
@@ -1320,7 +1133,7 @@ class Map29Test : EventHandler
 		if (tic == 965) Pose(mo, 2040, 8560, 0);
 		if (tic == 1005) Pose(mo, 2040, 8560, 270);
 		if (tic == 1045) Pose(mo, 2040, 8560, 180);
-		if (m && (m.Waiting() || m.seat)) return;
+		if (m && m.Waiting()) return;
 		mo.vel = (0, 0, 0);
 		if (tic == 1100) Done("map29Pictures21");
 	}
@@ -1836,9 +1649,8 @@ class Map29Test : EventHandler
 	void Pictures16(Actor mo)
 	{
 		let m = M();
-		if (tic == 1) { mo.bDontThrust = true; h.keepAmbushers = true; mo.player.cheats |= CF_NOTARGET; Pose(mo, 2288, -150, 90); }
-		if (tic == 72) PressUse(mo, 90);                                  // (1 at 70: from the bench at night)
-		if (tic == 78) { PressUse(mo, 90); Info(String.Format("the wait from t=%d", m.waitFrom)); }
+		if (tic == 1) { mo.bDontThrust = true; h.keepAmbushers = true; mo.player.cheats |= CF_NOTARGET; Pose(mo, 2288, -120, 90); }
+		if (tic == 78) { m.StartWait(mo); Info(String.Format("the wait from t=%d", m.waitFrom)); }     // (1 at 70: from the forecourt at night)
 		// 2..6 at 120, 190, 265, 330, 400: the wait; the turn at 428. Each pose 35 tics or more before its shot: a frame
 		// rendered between the two shows the way between them (the view's interpolation)
 		if (tic == 405) Pose(mo, 2240, 420, 90, -6);                     // 7 at 445: door 4, the leaf, the night picture, the words
@@ -1930,9 +1742,20 @@ class Map29Test : EventHandler
 	{
 		Vector2 p = a.pos.xy;
 		double z = a.pos.z, x = p.x - SDX, y = p.y - SDY;
+		if (InBody(p))
+		{
+			Vector2 s = p - (BX, BY);
+			if (s.x >= 2528 && s.x <= 2848 && s.y >= -1008 && s.y <= -752) return "X2";
+			if (s.x >= 2592 && s.x <= 2848 && s.y >= -1776 && s.y <= -1456) return "X3";
+			return "body";
+		}
+		if (p.x >= 2480 && p.x <= 2800 && p.y >= -256 && p.y <= 0) return "X1";
+		if (p.x >= 1424 && p.x <= 1744 && p.y >= -3936 && p.y <= -3680) return "nightroom";
+		if (p.x >= 1104 && p.x <= 2048 && p.y >= -3584 && p.y <= -3104) return "palace";
+		if (p.x >= 2416 && p.x <= 3216 && p.y >= -3744 && p.y <= -3104) return "market";
+		if (p.x >= 3220 && p.x <= 3696 && p.y >= -3232 && p.y <= -2884) return "staff";
 		if (p.x >= 560 && p.x <= 1072 && p.y >= -1168 && p.y <= -400) return "shop";
 		if (p.x >= 1088 && p.x <= 1984 && p.y >= -784 && p.y <= -464) return "dock";
-		if (p.x >= 2416 && p.x <= 2864 && p.y >= -256 && p.y <= 0) return "night";
 		if (x >= 0 && x <= 768 && y >= 640 && y <= 832 && z > 150) return "gallery";
 		if (x >= 0 && x <= 768 && y >= 0 && y <= 640 && z > -50 && z < 100) return "hall";
 		if (x > 768 && x <= 1296 && y >= -112 && y <= 640) return "lobby";      // the well and its stairs, the lobby
@@ -1970,15 +1793,6 @@ class Map29Test : EventHandler
 	}
 	void CutBy(Actor mo, AjarDoor d, int id) { Carry(d); AjarFitter.UsePattern(h, Pat(id), mo); }
 	void HangBy(Actor mo, AjarDoor d, int id) { Carry(d); h.UseFrame(F(id), mo); }
-	// the three lines by script: BLANK I cut at 150 and hung in 104, BLANK II at 152 in 102, BLANK III at 151 in 105
-	void HangTheLines(Actor mo)
-	{
-		CutBy(mo, b1, 150); HangBy(mo, b1, 104);
-		CutBy(mo, b2, 152); HangBy(mo, b2, 102);
-		CutBy(mo, b3, 151); HangBy(mo, b3, 105);
-		h.carried = null;
-	}
-
 	// The company in modes 1 and 2: the ambushers are kept (AjarHandler.keepAmbushers), the player is god and not a
 	// target, and each monster is killed by the test the moment it comes (counted: in the square, the turn's; elsewhere
 	// VIOLET's), so that none stands in the walker's way.
@@ -2039,15 +1853,15 @@ class Map29Test : EventHandler
 		WM(mo, x - 50 * cos(ang), y - 50 * sin(ang));
 		UseNow(mo, ang);
 		Pause(2);
-		if (S()) { Check(name, d && h.carried == d, SaidNow() .. "; " .. RW(mo)); Next(); }
+		if (S()) { if (Check(name, d && h.carried == d, SaidNow() .. "; " .. RW(mo))) actions++; Next(); }
 	}
 	void Cut(Actor mo, string name, int id, AjarDoor d, string label)
 	{
 		UseAt(mo, id);
 		if (S())
 		{
-			Check(name, d && d.args[0] == id && SpentAt(id, d) && h.carried == d && d.Label() == label && d.bInvisible,
-				SaidNow() .. "; " .. DoorS(d) .. "; " .. LineWords(id));
+			if (Check(name, d && d.args[0] == id && SpentAt(id, d) && h.carried == d && d.Label() == label && d.bInvisible,
+				SaidNow() .. "; " .. DoorS(d) .. "; " .. LineWords(id))) actions++;
 			Next();
 		}
 	}
@@ -2056,8 +1870,8 @@ class Map29Test : EventHandler
 		UseAt(mo, id);
 		if (S())
 		{
-			Check(name, d && d.frame == F(id) && LinkedTo(id, far) && LinkedTo(far, id) && h.carried == after,
-				SaidNow() .. "; " .. DoorS(d) .. "; " .. LineWords(id) .. "; hand " .. Hand());
+			if (Check(name, d && d.frame == F(id) && LinkedTo(id, far) && LinkedTo(far, id) && h.carried == after,
+				SaidNow() .. "; " .. DoorS(d) .. "; " .. LineWords(id) .. "; hand " .. Hand())) actions++;
 			Next();
 		}
 	}
@@ -2121,349 +1935,785 @@ class Map29Test : EventHandler
 		WS(mo, 992, 100); WS(mo, 992, 464); WS(mo, 1140, 464);
 		if (S()) { Check(name .. "UpInTheLobby", Region(mo) == "lobby" && abs(mo.pos.z) < 1, RW(mo)); Next(); }
 	}
-	void Bench(Actor mo, string name)
+	// =================================================================================================================
+	// The fourth version (2026-12-14; tools/puzzle29v4.py, map_secondfix_v4): the night's way. Two blanks in the shop's
+	// rack; RED cut at the hall's pattern 201 and hung in the night room's brass frame (190, south of the Palace);
+	// YELLOW cut at X2's pattern 204 and hung in frame b (106, the Palace's auditorium). X1, X2, X3: MAP30's back rooms,
+	// X1 on the old night room's ground, X2 and X3 with their chain a body out in the void at BODY_OFF, seen as MAP30's
+	// (three fixed doorways join it to the street and to X1). PINK hangs in frame c (107, the market's east wall), an old
+	// door of ten years from the start, onto X3. The staff passage from the lobby to the market, its door opened from
+	// the passage only. The service stair's head shut by an iron grille.
+	// =================================================================================================================
+	const BX = 1536;            // map_secondfix_v4.BODY_OFF
+	const BY = -2816;
+	const PAT_RED = 201;
+	const PAT_YELLOW = 204;
+	const BRASS = 190;
+	const FRAME_B = 106;
+	const FRAME_C = 107;
+	const PINK_FAR = 206;
+	const X1_FRAME = 108;
+	const X2_FRAME = 109;
+	const X3_FRAME = 110;
+	const GRILLE = 2977;
+	const SHEET_RED4 = "Red: cut in the hall, hung in the night room.";
+	const SHEET_YELLOW4 = "Yellow: cut in the back rooms, hung in the Palace.";
+	AjarDoor pink, cutRed, cutYellow;
+	static Vector2 B(double x, double y) { return (x + BX, y + BY); }        // a point of the body as seen (MAP30's)
+	static bool InBody(Vector2 p) { return p.x >= 3800 && p.y <= -3100; }
+	static Vector2 SeenAt(Vector2 p) { return InBody(p) ? p - (BX, BY) : p; }
+	double NightDoorGap() { Vector2 p = (3218, -3184); return CeilAt(p) - FloorAt(p); }
+	void FindPink()
 	{
-		WM(mo, 2300, -200); WM(mo, 2288, -190);
-		Pause(3); UseNow(mo, 90); Pause(10); UseNow(mo, 90);
-		if (S()) { Check(name .. "WaitBegins", M().waitFrom >= 0, SaidNow()); Next(); }
-		if (S() && M().morning) { Check(name .. "Morning", Map29.MorningHasCome(), SaidNow()); Next(); }
-		Pause(80);                                                      // (the gate comes down)
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next())) if (d.IsOld() && d.Colour() == 6) pink = d;
 	}
-	void Vault(Actor mo, string name)
+	string PinkS()
 	{
-		WS(mo, 1240, 320); WS(mo, 1560, 320, 300);
-		if (S()) { Check(name .. "InTheVault", Region(mo) == "vault", RW(mo)); Next(); }
-		UseNow(mo, 0); Pause(3);
-		if (S()) { Check(name .. "TookViolet", violet && h.carried == violet, SaidNow() .. "; " .. RW(mo)); Next(); }
-		WS(mo, 1140, 320);
+		if (!pink) return "no PINK";
+		return String.Format("PINK: old %d, %d years, frame %d, stuck %d, shown %d, sprite %s; %s; %s", pink.IsOld(), pink.oldYears,
+			pink.frame ? pink.frame.args[0] : 0, pink.Stuck(), !pink.bInvisible, pink.sprite == Actor.GetSpriteIndex('AJO6') ? "AJO6" : "other",
+			LineWords(FRAME_C), LineWords(PINK_FAR));
 	}
-	void WayOut(Actor mo, string name)
+	// real movement towards p as seen (MAP30's points in the body): a doorway of the body crossed, he steers on
+	bool GoSeen(Actor mo, Vector2 p, int limit = 400)
 	{
-		WM(mo, 2224, -330); WM(mo, 2690, -320); WM(mo, 2690, -128);
-		if (S())
+		Vector2 d = p - SeenAt(mo.pos.xy);
+		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); return true; }
+		mo.angle = VectorAngle(d.x, d.y);
+		let pp = PlayerPawn(mo);
+		pp.player.cmd.forwardmove = d.Length() < 48 ? RUNKEY / 4 : RUNKEY;
+		pp.HandleMovement();
+		return false;
+	}
+	void WV(Actor mo, double x, double y, int limit = 400)
+	{
+		if (S() && GoSeen(mo, (x, y), limit))
 		{
-			Line l = L(190);
-			Check(name .. "BrassFrameFound", l != null && Region(mo) == "night", RW(mo));
-			homeAt = l ? (l.v1.p + l.v2.p) / 2 : mo.pos.xy;
+			if ((SeenAt(mo.pos.xy) - (x, y)).Length() > 24) Check(String.Format("reachedSeen_%.0f_%.0f", x, y), false, RW(mo));
 			Next();
 		}
-		W(mo, homeAt - (40, 0));
-		UseNow(mo, 0); Pause(5);
+	}
+	// the forward key held n tics at angle ang (once), however a doorway turns him
+	void RunOn(Actor mo, double ang, int n)
+	{
 		if (S())
 		{
-			Check(name .. "VioletInTheBrassFrame", violet && violet.frame && violet.frame.args[0] == 190 && !h.carried && h.wayOutBuilt, SaidNow());
-			homeIn = homeAt + (120, 0);
-			exiting = true;
-			Next();
+			if (Age() == 0) mo.angle = ang;
+			let pp = PlayerPawn(mo);
+			pp.player.cmd.forwardmove = RUNKEY;
+			pp.HandleMovement();
+			if (Age() >= n) { mo.vel.xy = (0, 0); Next(); }
 		}
 	}
-	int legs, hang3At;
+	void IsIn(Actor mo, string name, string region, double z = -10000)
+	{
+		if (S()) { Check(name, Region(mo) == region && (z < -9000 || abs(mo.pos.z - z) < 2), RW(mo)); Next(); }
+	}
 
-	// --- 1: the level played ---------------------------------------------------------------------------------------------
+	// --- routes of the fourth version (real movement) ---------------------------------------------------------------
+	// from the forecourt (the start) or the street's north end, down the dock to the shop
+	void ToShop(Actor mo)
+	{
+		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -120)))) Next();
+		if (S() && (mo.pos.y < -450 || Go(mo, (2372, -250)))) Next();
+		if (S() && (mo.pos.y < -450 || Go(mo, (2300, -400)))) Next();
+		WM(mo, 2200, -600); WM(mo, 2040, -624); WM(mo, 1760, -544); WM(mo, 1580, -544); WM(mo, 1150, -576); WM(mo, 1000, -576);
+		if (S()) { Check("inTheShop" .. ++legs, Region(mo) == "shop", RW(mo)); Next(); }
+	}
+	// from the street (anywhere on it) to the Palace's foyer, the auditorium's back tier
+	void StreetToPalace(Actor mo, string name)
+	{
+		WM(mo, 2224, -3300, 900); WM(mo, 2224, -3344); WM(mo, 2100, -3344); WM(mo, 1990, -3344); WM(mo, 1920, -3344);
+		WM(mo, 1860, -3200); WM(mo, 1730, -3184); WM(mo, 1610, -3184); WM(mo, 1610, -3450);
+		IsIn(mo, name .. "InThePalace", "palace", 48);
+	}
+	void PalaceToNightRoom(Actor mo, string name)
+	{
+		WM(mo, 1600, -3540); WM(mo, 1584, -3640); WM(mo, 1584, -3760);
+		IsIn(mo, name .. "InTheNightRoom", "nightroom", 48);
+	}
+	void NightRoomToStreet(Actor mo)
+	{
+		WM(mo, 1584, -3640); WM(mo, 1600, -3540); WM(mo, 1610, -3184); WM(mo, 1730, -3184); WM(mo, 1860, -3200);
+		WM(mo, 1920, -3344); WM(mo, 2100, -3344); WM(mo, 2224, -3344);
+		if (S()) { Check("onTheStreet" .. ++legs, Region(mo) == "street" || (mo.pos.x > 2048 && mo.pos.x < 2400 && mo.pos.y < -2944), RW(mo)); Next(); }
+	}
+	// the lobby (as HallToLobby leaves him), down the staff passage, its door opened by a real USE, into the market
+	void LobbyToMarket(Actor mo, string name)
+	{
+		WS(mo, 1148, 300); WS(mo, 1148, 40); WM(mo, 3648, -2930); WM(mo, 3648, -3184); WM(mo, 3300, -3184); WM(mo, 3262, -3184);
+		IsIn(mo, name .. "InTheStaffPassage", "staff", 8);
+		UseNow(mo, 180);
+		Pause(64);
+		if (S()) { Check(name .. "NightDoorOpens", NightDoorGap() > 90, String.Format("gap %.0f", NightDoorGap())); Next(); }
+		WM(mo, 3100, -3184);
+		IsIn(mo, name .. "InTheMarket", "market", 8);
+	}
+	// the market through PINK (frame c) into X3, up its length to the chain or its way out
+	void MarketToX3(Actor mo, string name)
+	{
+		WM(mo, 3160, -3200); WM(mo, 3160, -3424);         // (down the market's east aisle, the stalls west of it)
+		RunOn(mo, 0, 40);
+		IsIn(mo, name .. "ThroughPinkIntoX3", "X3", 144);
+	}
+	void X3OutToStreet(Actor mo, string name)
+	{
+		WV(mo, 2700, -1616); WV(mo, 2560, -1616); RunOn(mo, 180, 30);
+		if (S() && Waited(20)) { Check(name .. "OutOfX3OnTheStreet", Region(mo) == "street", RW(mo)); Next(); }
+	}
+	void X2OutToStreet(Actor mo, string name)
+	{
+		WV(mo, 2700, -976); WV(mo, 2460, -976); RunOn(mo, 180, 30);
+		if (S() && Waited(20)) { Check(name .. "OutOfX2OnTheStreet", Region(mo) == "street", RW(mo)); Next(); }
+	}
+
+	// --- 1: the night played (the fourth version), by real movement and real USE: six door actions --------------------
+	int legs, workAt, actions;
 	void Play1(Actor mo)
 	{
-		if (exiting) { Go(mo, homeIn, 100000); return; }
+		Night(mo);
+		if (S())
+		{
+			Check("stillNight", !M().morning && M().waitFrom < 0 && Monsters() == 0, String.Format("%d monsters", Monsters()));
+			Check("sixDoorActions", actions == 6, String.Format("%d", actions));
+			Done("map29Played");
+		}
+	}
+	// the night's work, by real movement and real USE (modes 1 and 6): six door actions, the work told
+	void Night(Actor mo)
+	{
 		if (S())
 		{
 			mo.bDontThrust = true;
-			h.keepAmbushers = true;
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
-			Check("start", (mo.pos.xy - (2288, -150)).Length() < 1 && !h.carried && M().seat == M().gateBench, RW(mo));
-			Check("threeBlanksInTheRack", b1 && b2 && b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && AjarBlank.Uncut(b3) && h.blanks == 5
-				&& Region(b1) == "shop" && Region(b2) == "shop" && Region(b3) == "shop", DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
-			Check("threePatternsThreeBays", Pat(150) && Pat(151) && Pat(152) && F(104) && F(102) && F(105) && Stand(301) && Stand(302) && Stand(303)
-				&& Walled(150, "AJPN0") && Walled(151, "AJPN1") && Walled(152, "AJPN2"), LineWords(150) .. "; " .. LineWords(151) .. "; " .. LineWords(152));
+			FindPink();
+			Check("startStandingOnTheForecourt", (mo.pos.xy - (2288, -120)).Length() < 1 && abs(Actor.DeltaAngle(mo.angle, 90)) < 1 && !h.carried
+				&& abs(mo.player.viewheight - STAND_VH) < 0.5 && !(mo.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN)), RW(mo));
+			Check("noBenchThing", Count("Map29Board") == 1 && !M().Waiting(), "");
+			Check("twoBlanksInTheRack", b1 && b2 && !b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && Region(b1) == "shop" && Region(b2) == "shop",
+				DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
+			Check("twoPatternsNoBaysNoStands", Pat(PAT_RED) && Pat(PAT_YELLOW) && !Pat(150) && !Pat(151) && !Pat(152) && !F(104) && !F(102) && !F(105)
+				&& !Stand(301) && !Stand(302) && !Stand(303) && Walled(PAT_RED, "AJPN1") && Walled(PAT_YELLOW, "AJPN4"),
+				LineWords(PAT_RED) .. "; " .. LineWords(PAT_YELLOW));
+			Check("pinkOldInFrameC", pink && pink.frame == F(FRAME_C) && pink.IsOld() && pink.oldYears == 10 && LinkedTo(FRAME_C, PINK_FAR) && LinkedTo(PINK_FAR, FRAME_C), PinkS());
+			Check("framesEmpty", F(BRASS) && !F(BRASS).door && F(FRAME_B) && !F(FRAME_B).door && F(X1_FRAME) && F(X2_FRAME) && F(X3_FRAME), "");
 			Next();
 		}
-		if (h.keepAmbushers) Safe();
 		// the works order, on the way to the blanks
-		StreetToShop(mo);
+		ToShop(mo);
 		WM(mo, 1010, -696); UseNow(mo, 0); Pause(2);
 		if (S())
 		{
 			Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow());
-			Check("theWorksOrderTellsTheTime", h.said.IndexOf(SHEET_TIME) >= 0, SaidNow());
-			Check("theWorksOrderTellsCutAndHung", h.said.IndexOf(SHEET_PLAIN) >= 0 && h.said.IndexOf(SHEET_BLUE) >= 0 && h.said.IndexOf(SHEET_RED) >= 0, SaidNow());
-			Check("theWorksOrderTellsTheWayIn", h.said.IndexOf(SHEET_WAY_IN) >= 0, SaidNow());
+			Check("theWorksOrderTellsCutAndHung", h.said.IndexOf(SHEET_RED4) >= 0 && h.said.IndexOf(SHEET_YELLOW4) >= 0 && h.said.IndexOf(SHEET_TIME) >= 0
+				&& h.said.IndexOf(SHEET_WAY_IN) >= 0, SaidNow());
 			Next();
 		}
-		// BLANK I, cut at 150 (plain), by the roofs into the gallery, hung in 104: GALLERY TO SHOP
+		// 1. BLANK I taken
 		TakeAt(mo, "tookBlankI", b1, 1040, -1024, 0);
-		Cut(mo, "cutIAt150Plain", 150, b1, "BLANK I");
+		// by the dock, the street, the archway, the yard, the stair, the roofs, the lantern into the gallery, its gap into the hall
 		ShopToStreet(mo);
 		StreetToGallery(mo, "blankI");
-		Hang(mo, "hungIIn104", 104, b1, 150);
-		Through(mo, "through104ToTheShop", 104, "shop");
-		// BLANK II through it, cut at 152 (BLUE), down the gallery's gap, hung in 102: HALL TO GALLERY
-		TakeAt(mo, "tookBlankII", b2, 1040, -928, 0);
-		Through(mo, "blankIIThrough150ToTheGallery", 150, "gallery");
-		Cut(mo, "cutIIAt152Blue", 152, b2, "BLUE");
-		GalleryToHall(mo, "blue");
-		Hang(mo, "hungBlueIn102", 102, b2, 152);
-		if (S()) { Check("workNotToldWithTwoLines", !M().workTold && M().workSays == 0); Next(); }
-		Through(mo, "through102ToTheGallery", 102, "gallery");
-		Through(mo, "through104ToTheShopAgain", 104, "shop");
-		// BLANK III through both, cut at 151 (RED), down the hall's gap into the well, up to the lobby, hung in 105: LOBBY TO HALL
-		TakeAt(mo, "tookBlankIII", b3, 1040, -832, 0);
-		Through(mo, "blankIIIThrough150", 150, "gallery");
-		Through(mo, "blankIIIThrough152", 152, "hall");
-		Cut(mo, "cutIIIAt151Red", 151, b3, "RED");
+		GalleryToHall(mo, "blankI");
+		// 2. cut RED at the hall's pattern 201
+		Cut(mo, "cutRedAt201", PAT_RED, b1, "RED");
+		// the hall's gap into the well, up to the lobby, the staff passage and its door, the market, PINK, X3, its way out
 		HallToLobby(mo, "red");
-		Hang(mo, "hungRedIn105", 105, b3, 151);
-		// the night's work told, once, WORK_DELAY after the third line is hung
-		if (S()) { hang3At = level.maptime; Check("workNotToldAtTheHang", !M().workTold); Next(); }
+		LobbyToMarket(mo, "red");
+		if (S() && Waited(150)) { Check("nightDoorShutAgain", NightDoorGap() < 1, String.Format("gap %.0f", NightDoorGap())); Next(); }
+		MarketToX3(mo, "red");
+		X3OutToStreet(mo, "red");
+		if (S()) { Check("redStillInHand", h.carried == b1 && b1.Label() == "RED", RW(mo)); Next(); }
+		// the Palace, its night room: 3. RED hung in the brass frame
+		StreetToPalace(mo, "red");
+		PalaceToNightRoom(mo, "red");
+		Hang(mo, "hungRedInTheBrassFrame", BRASS, b1, PAT_RED);
+		// back to the shop: 4. BLANK II taken
+		NightRoomToStreet(mo);
+		WM(mo, 2224, -700, 900);
+		ToShop(mo);
+		TakeAt(mo, "tookBlankII", b2, 1040, -928, 0);
+		ShopToStreet(mo);
+		// the Palace, through RED into the hall
+		StreetToPalace(mo, "blankII");
+		PalaceToNightRoom(mo, "blankII");
+		Through(mo, "throughRedIntoTheHall", BRASS, "hall");
+		HallToLobby(mo, "blankII");
+		LobbyToMarket(mo, "blankII");
+		MarketToX3(mo, "blankII");
+		// the chain down to X2: 5. YELLOW cut at 204
+		WV(mo, 2816, -1500); WV(mo, 2816, -1100); WV(mo, 2816, -960); Pause(15);
+		IsIn(mo, "blankIIDownTheChainIntoX2", "X2", 96);
+		Cut(mo, "cutYellowAt204", PAT_YELLOW, b2, "YELLOW");
+		X2OutToStreet(mo, "yellow");
+		// the Palace: 6. YELLOW hung in frame b
+		StreetToPalace(mo, "yellow");
+		WM(mo, 1610, -3344); WM(mo, 1216, -3344);
+		Hang(mo, "hungYellowInFrameB", FRAME_B, b2, PAT_YELLOW);
+		// the night's work told, once, WORK_DELAY after the last line is hung
+		if (S()) { workAt = level.maptime; Check("bothLinesHung", M().LinesHung(), DoorS(b1) .. "; " .. DoorS(b2)); Next(); }
 		if (S() && (M().workTold || Waited(200)))
 		{
-			int d = M().workToldAt - hang3At;
-			Check("theNightsWorkTold", M().workTold && h.said == Map29.WORK_WORDS && d >= Map29.WORK_DELAY - 8 && d <= Map29.WORK_DELAY + 8,
+			int d = M().workToldAt - workAt;
+			Check("theNightsWorkTold", M().workTold && M().workSays == 1 && h.said == Map29.WORK_WORDS && d >= Map29.WORK_DELAY - 8 && d <= Map29.WORK_DELAY + 8,
 				String.Format("%d tics after the hang; %s", d, SaidNow()));
 			Next();
 		}
-		// out by the lines to the bench; the wait
-		Through(mo, "through105ToTheHall", 105, "hall");
-		Through(mo, "through102ToTheGallery2", 102, "gallery");
-		Through(mo, "through104ToTheShop3", 104, "shop");
-		ShopToStreet(mo);
-		Bench(mo, "play");
-		// by the lines to the lobby, the vault, VIOLET
-		StreetToShop(mo);
-		Through(mo, "through150", 150, "gallery");
-		Through(mo, "through152", 152, "hall");
-		Through(mo, "through151ToTheLobby", 151, "lobby");
-		Vault(mo, "play");
-		// VIOLET back through the three lines, up the street, into the brass frame
-		Through(mo, "violetThrough105", 105, "hall");
-		Through(mo, "violetThrough102", 102, "gallery");
-		Through(mo, "violetThrough104", 104, "shop");
-		if (S()) { Check("violetInTheShop", h.carried == violet && Region(mo) == "shop", RW(mo)); Next(); }
-		ShopToStreet(mo);
-		if (S())
-		{
-			Check("theNightsWorkToldOnce", M().workSays == 1, String.Format("%d", M().workSays));
-			Check("theTurnsCompanyCame", killsSquare >= 9, String.Format("%d of 19 so far (a wave at 2, 20 and 45 seconds), killed by the test", killsSquare));
-			Info(String.Format("monsters placed in the map, killed at the start: %d", residents));
-			Check("violetsCompanyCame", kills >= 1, String.Format("%d of VIOLET's 48 so far, killed by the test", kills));
-			Next();
-		}
-		WayOut(mo, "play");
 	}
 
-	// --- 2: a recovery ------------------------------------------------------------------------------------------------
-	// BLANK I carried uncut by the roofs into the gallery, down into the hall, the well and the lobby, left on stand 301;
-	// out with empty hands by the service stair and the wicket; then the solver's way from there (the lab's mode 5)
-	void Recovery2(Actor mo)
+	// =================================================================================================================
+	// Stage 2 (2026-12-14): the morning by itself and the ways by the hour (map29.zs Map29.AutoWait, Hours)
+	// =================================================================================================================
+	// the service stair: from the hall (out of 201's stub or anywhere in its south half) down to the well, up into the
+	// lobby; and back up (open by day: the grille)
+	void HallDownTheStair(Actor mo, string name)
 	{
-		if (exiting) { Go(mo, homeIn, 100000); return; }
-		if (S())
-		{
-			mo.bDontThrust = true;
-			h.keepAmbushers = true;
-			mo.player.cheats |= CF_NOTARGET;
-			FindDoors();
-			Next();
-		}
-		if (h.keepAmbushers) Safe();
-		StreetToShop(mo);
-		TakeAt(mo, "tookBlankIUncut", b1, 1040, -1024, 0);
-		ShopToStreet(mo);
-		StreetToGallery(mo, "uncut");
-		GalleryToHall(mo, "uncut");
-		HallToLobby(mo, "uncut");
-		UseStandAt(mo, 301);
-		if (S()) { Check("uncutOnStand301", Stand(301).door == b1 && AjarBlank.Uncut(b1) && !h.carried, SaidNow()); Next(); }
-		// out with empty hands: down the well's stair, up the service stair, its squeeze into the hall, the wicket
-		WS(mo, 1060, 464); WS(mo, 992, 464); WS(mo, 992, 100); WS(mo, 990, 60); WS(mo, 990, -64); WS(mo, 720, -64); WS(mo, 728, 48);
-		if (S()) { Check("outByTheServiceStair", Region(mo) == "hall" && !h.carried, RW(mo)); Next(); }
-		WS(mo, 80, 232); WS(mo, -60, 232);
-		if (S()) { Check("outByTheWicket", Region(mo) == "street", RW(mo)); Next(); }
-		WM(mo, 2300, -2648); WM(mo, 2224, -2400); WM(mo, 2200, -700);
-		// BLANK II cut at 150 (plain) and hung in 104
-		StreetToShop(mo);
-		TakeAt(mo, "tookBlankII", b2, 1040, -928, 0);
-		Cut(mo, "cutIIAt150Plain", 150, b2, "BLANK II");
-		ShopToStreet(mo);
-		StreetToGallery(mo, "plainII");
-		Hang(mo, "hungIIIn104", 104, b2, 150);
-		Through(mo, "through104ToTheShop", 104, "shop");
-		// BLANK III cut at 152 (BLUE) and hung in 102
-		TakeAt(mo, "tookBlankIII", b3, 1040, -832, 0);
-		Through(mo, "blankIIIThrough150", 150, "gallery");
-		Cut(mo, "cutIIIAt152Blue", 152, b3, "BLUE");
-		GalleryToHall(mo, "blueIII");
-		Hang(mo, "hungBlueIn102", 102, b3, 152);
-		// the bench
-		Through(mo, "through102ToTheGallery", 102, "gallery");
-		Through(mo, "through104ToTheShop2", 104, "shop");
-		ShopToStreet(mo);
-		Bench(mo, "recovery");
-		// VIOLET out of the vault, hung in 105 (its far side the night room); BLANK I off the stand, through to the night room
-		StreetToShop(mo);
-		Through(mo, "through150", 150, "gallery");
-		Through(mo, "through152", 152, "hall");
-		HallToLobby(mo, "empty");
-		Vault(mo, "recovery");
-		Hang(mo, "violetIn105", 105, violet, 205);
-		UseStandAt(mo, 301);
-		if (S()) { Check("blankIOffTheStand", h.carried == b1 && !Stand(301).door && AjarBlank.Uncut(b1), SaidNow()); Next(); }
-		Through(mo, "blankIThrough105ToTheNightRoom", 105, "night");
-		WM(mo, 2690, -160); WM(mo, 2690, -320); WM(mo, 2380, -320); WM(mo, 2200, -620);
-		// BLANK I by the roofs into the gallery again, down to the hall, cut at 151 (RED), down to the lobby, into 105
-		StreetToGallery(mo, "uncutAgain");
-		GalleryToHall(mo, "uncutAgain");
-		Cut(mo, "cutIAt151Red", 151, b1, "RED");
-		HallToLobby(mo, "redI");
-		Hang(mo, "redSwappedInFor105", 105, b1, 151, violet);
-		Through(mo, "violetThrough105", 105, "hall");
-		Through(mo, "violetThrough102", 102, "gallery");
-		Through(mo, "violetThrough104", 104, "shop");
-		ShopToStreet(mo);
-		if (S()) { Check("workNeverToldInTheRecovery", !M().workTold && M().workSays == 0, "two lines hung, VIOLET in 105, then the morning"); Next(); }
-		WayOut(mo, "recovery");
+		WS(mo, 720, 60); WS(mo, 720, -64); WS(mo, 940, -64); WS(mo, 992, -64);
+		if (S()) { Check(name .. "DownTheServiceStair", abs(mo.pos.z + 192) < 1, RW(mo)); Next(); }
+		WS(mo, 992, 100); WS(mo, 992, 464); WS(mo, 1140, 464);
+		IsIn(mo, name .. "UpInTheLobby", "lobby", 0);
+	}
+	void LobbyUpTheStair(Actor mo, string name)
+	{
+		WS(mo, 1140, 464); WS(mo, 992, 464); WS(mo, 992, 100); WS(mo, 992, -64); WS(mo, 940, -64); WS(mo, 720, -64); WS(mo, 720, 60);
+		IsIn(mo, name .. "UpTheServiceStairInTheHall", "hall", 0);
+	}
+	// the Palace (anywhere in its auditorium's back half) to the night room, and back
+	void PalaceBackToNightRoom(Actor mo, string name)
+	{
+		WM(mo, 1610, -3344); WM(mo, 1610, -3450);
+		PalaceToNightRoom(mo, name);
+	}
+	void NightRoomToFrameB(Actor mo)
+	{
+		WM(mo, 1584, -3640); WM(mo, 1600, -3540); WM(mo, 1610, -3344); WM(mo, 1300, -3344);
 	}
 
-	// --- 3: the rules in this level's places (by script and real USE presses) ----------------------------------------
+	// --- 6: the whole level played, the night and the day, by real movement and real USE: eight door actions ---------
+	bool home6;
+	void Play6(Actor mo)
+	{
+		Night(mo);
+		// out by the Palace's front onto the street: the morning comes by itself
+		WM(mo, 1610, -3344); WM(mo, 1610, -3184); WM(mo, 1730, -3184); WM(mo, 1860, -3200); WM(mo, 1920, -3344); WM(mo, 2100, -3344);
+		if (S()) { Check("noWaitInThePalacesDoorway", M().waitFrom < 0, RW(mo) .. "; " .. M().whyNot); Next(); }
+		if (S() && (M().waitFrom >= 0 || Go(mo, (2300, -3344), 200))) Next();
+		if (S() && Waited(10))
+		{
+			Check("theWaitBeginsByItselfAtThePalacesFront", M().Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN) && Map29.OnTheStreet(mo.pos.xy), RW(mo) .. "; " .. M().whyNot);
+			Next();
+		}
+		if (S() && M().morning)
+		{
+			let m = M();
+			Check("theMorningAtThePalacesFront", m.hoursDone == 15 && m.farTurn && h.said != Map29.TURN_WORDS, String.Format("hours %d, far %d; %s", m.hoursDone, m.farTurn, SaidNow()));
+			Next();
+		}
+		if (S() && M().gateDown && Waited(2)) { Check("farWordsWhenTheGateComesDown", h.said == Map29.FAR_TURN_WORDS, SaidNow()); Next(); }
+		// the market's west gateway (open since 8.00), PINK into X3, the chain down to X2
+		WM(mo, 2300, -3296); WM(mo, 2500, -3296);
+		IsIn(mo, "dayInTheMarketByItsGateway", "market", 8);
+		WM(mo, 3100, -3296);
+		MarketToX3(mo, "day");
+		WV(mo, 2816, -1500); WV(mo, 2816, -1100); WV(mo, 2816, -960); Pause(15);
+		IsIn(mo, "dayDownTheChainIntoX2", "X2", 96);
+		// through YELLOW from its far side (204) into the shut Palace, at frame b; the night room; through RED into the
+		// shut bank's hall, out of 201's stub
+		Through(mo, "dayThroughYellowIntoThePalace", PAT_YELLOW, "palace");
+		PalaceBackToNightRoom(mo, "day");
+		Through(mo, "dayThroughRedIntoTheHall", BRASS, "hall");
+		// down the stair (its grille open), the lobby, the strongroom open: 7. VIOLET taken
+		HallDownTheStair(mo, "day");
+		WS(mo, 1200, 320); WS(mo, 1480, 320);
+		IsIn(mo, "dayInTheVault", "vault", 0);
+		TakeAt(mo, "tookViolet", violet, 1618 + SDX, 320 + SDY, 0);
+		// back up the stair with VIOLET, through RED from the hall into the night room
+		WS(mo, 1200, 320);
+		LobbyUpTheStair(mo, "violet");
+		Through(mo, "violetThroughRedIntoTheNightRoom", PAT_RED, "nightroom");
+		// 8. VIOLET swapped into the brass frame for RED: the way home
+		UseAt(mo, BRASS);
+		if (S())
+		{
+			let f = F(BRASS);
+			if (Check("violetSwappedIntoTheBrassFrame", f && f.door == violet && h.carried == b1 && b1.Label() == "RED" && h.wayOutBuilt,
+				SaidNow() .. "; " .. DoorS(violet) .. "; hand " .. Hand())) actions++;
+			Check("eightDoorActions", actions == 8, String.Format("%d", actions));
+			home6 = true;
+			Info(String.Format("home through VIOLET at t=%d, RED in hand", level.maptime));
+			Next();
+		}
+		W(mo, Off(BRASS, 40), 500);
+		if (S() && Ahead(mo, InAngle(BRASS) + 180, 40)) Next();
+		if (S() && Waited(70)) { Check("wentHome", false, "still in the level: " .. RW(mo)); Done("map29DayPlayed"); }
+	}
+	override void WorldUnloaded(WorldEvent e)
+	{
+		if (!Testing() || finished || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
+		Check("wentHomeThroughVioletWithRed", home6 && h && h.carried == b1 && b1.Label() == "RED", "hand " .. (h ? Hand() : "?"));
+		Done("map29DayPlayed");
+		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the next map's tests stay out)
+	}
+
+	// --- 7: the ways by the hour and the morning's conditions (posed starts; real movement and real USE) --------------
+	// posed at (x, y) facing ang, a door in the hand or not, the forward key held n tics: where he ends
+	void Try7(Actor mo, string name, bool carry, double x, double y, double ang, int n, double x1, double y1, double x2, double y2)
+	{
+		if (S()) { Hold(carry); Pose(mo, x, y, ang); Next(); }
+		RunOn(mo, ang, n);
+		Pause(12);
+		if (S())
+		{
+			Check(name, mo.pos.x >= x1 && mo.pos.x <= x2 && mo.pos.y >= y1 && mo.pos.y <= y2,
+				String.Format("%s; to end in (%.0f, %.0f)-(%.0f, %.0f)", RW(mo), x1, y1, x2, y2));
+			Next();
+		}
+	}
+	// posed facing ang, a real USE: what is said (and nothing else changes: the check's own)
+	void Says7(Actor mo, string name, double x, double y, double ang, string words)
+	{
+		if (S()) { Hold(false); Pose(mo, x, y, ang); Next(); }
+		UseNow(mo, ang);
+		Pause(3);
+		if (S()) { Check(name, h.said == words, SaidNow()); Next(); }
+	}
+	// the morning's look where he is: why not (or "" if it would begin now)
+	void Why7(Actor mo, string name, string why, int n = 12)
+	{
+		Pause(n);
+		if (S()) { Check(name, M().waitFrom < 0 && M().whyNot == why, String.Format("'%s'; %s", M().whyNot, RW(mo))); Next(); }
+	}
+	// posed somewhere inside, the hold off: no wait
+	void Inside7(Actor mo, string name, Vector2 p, string region)
+	{
+		if (S()) { M().testHold = false; Pose(mo, p.x, p.y, 0); Next(); }
+		Pause(12);
+		if (S()) { Check(name, M().waitFrom < 0 && Region(mo) == region && M().whyNot == "not on the street", String.Format("'%s'; %s", M().whyNot, RW(mo))); M().testHold = true; Next(); }
+	}
+	Actor demon7;
+	double lastX;
+	void Hours7(Actor mo)
+	{
+		if (S()) { FindDoors(); FindPink(); mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; M().testHold = true; Next(); }
+		// --- the night: the night's ways open, the day's shut
+		Try7(mo, "palaceFrontOpenAtNight", false, 2150, -3344, 180, 30, 1104, -3584, 2030, -3104);
+		Try7(mo, "archwayOpenAtNight", false, 2300, -1232, 0, 20, 2460, -1300, 3100, -1150);
+		Try7(mo, "wicketOpenAtNight", false, 2380, -2648, 0, 24, 2496, -2700, 2800, -2600);
+		Try7(mo, "gatewayNorthShutAtNight", false, 2300, -3296, 0, 30, 2048, -3400, 2400, -3200);
+		Try7(mo, "gatewaySouthShutAtNight", false, 2300, -3552, 0, 30, 2048, -3650, 2400, -3450);
+		Try7(mo, "gatewayShutToADoorAtNight", true, 2300, -3296, 0, 30, 2048, -3400, 2400, -3200);
+		Try7(mo, "gatewayShutFromTheMarketAtNight", false, 2560, -3296, 180, 30, 2416, -3400, 2700, -3200);
+		Says7(mo, "marketSaysAtNight", 2380, -3296, 0, Map29.MARKET_WORDS);
+		Says7(mo, "grilleSaysAtNight", 720 + SDX, 40 + SDY, 270, Map29.GRILLE_WORDS);
+		// a demon after him, he in the market: it does not come through
+		if (S())
+		{
+			Hold(false);
+			Pose(mo, 2700, -3296, 180);
+			mo.player.cheats &= ~CF_NOTARGET;
+			demon7 = Actor.Spawn("Demon", (2250, -3296, FloorAt((2250, -3296))));
+			demon7.target = mo;
+			demon7.SetState(demon7.SeeState);
+			Next();
+		}
+		if (S())
+		{
+			mo.vel = (0, 0, 0);
+			if (demon7) demon7.target = mo;
+			if (Waited(175))
+			{
+				Check("gatewaysShutToADemonAtNight", demon7 && demon7.health > 0 && demon7.pos.x < 2408 - 20 && Region(mo) == "market",
+					demon7 ? String.Format("demon at (%.0f, %.0f)", demon7.pos.x, demon7.pos.y) : "no demon");
+				if (demon7) demon7.Destroy();
+				mo.player.cheats |= CF_NOTARGET;
+				Next();
+			}
+		}
+		// --- the morning's conditions: one line hung
+		if (S()) { CutBy(mo, b1, PAT_RED); HangBy(mo, b1, BRASS); Pose(mo, 2224, -1500, 90); M().testHold = false; Next(); }
+		Why7(mo, "noMorningWithRedOnly", "the lines not hung");
+		if (S()) { M().testHold = true; CutBy(mo, b2, PAT_YELLOW); HangBy(mo, b2, FRAME_B); Next(); }
+		if (S()) { Check("bothLinesHungByScript", M().LinesHung(), DoorS(b1) .. "; " .. DoorS(b2)); M().testHold = true; Next(); }
+		// (YELLOW alone)
+		if (S()) { h.Unhang(F(BRASS)); b1.carried = false; b1.Hide(); M().testHold = false; Next(); }
+		Why7(mo, "noMorningWithYellowOnly", "the lines not hung");
+		if (S()) { M().testHold = true; Carry(b1); HangBy(mo, b1, BRASS); Next(); }
+		// both hung, he inside: no morning (the hold off at each place)
+		Pause(Map29.WORK_DELAY + 10);
+		if (S()) { Check("workTold", M().workTold && M().waitFrom < 0, SaidNow()); Next(); }
+		Inside7(mo, "noMorningInThePalace", (1610, -3344), "palace");
+		Inside7(mo, "noMorningInTheNightRoom", (1584, -3760), "nightroom");
+		Inside7(mo, "noMorningInTheHall", SP(400, 320), "hall");
+		Inside7(mo, "noMorningInTheLobby", SP(1140, 464), "lobby");
+		Inside7(mo, "noMorningInX1", (2640, -128), "X1");
+		Inside7(mo, "noMorningInX2", B(2700, -880), "X2");
+		Inside7(mo, "noMorningInX3", B(2700, -1616), "X3");
+		Inside7(mo, "noMorningInTheMarket", (2700, -3296), "market");
+		Inside7(mo, "noMorningInTheStaffPassage", (3500, -3184), "staff");
+		// on the street by the ways that change with the hour: not yet
+		if (S()) { M().testHold = false; Pose(mo, 2380, -1232, 0); Next(); }
+		Why7(mo, "noMorningInTheArchwaysMouth", "not on the street");
+		if (S()) { Pose(mo, 2330, -3424, 0); Next(); }
+		Why7(mo, "noMorningByTheMarketsGateways", "not on the street");
+		// a monster after him: not yet; dead, the morning would come
+		if (S())
+		{
+			M().testHold = true;
+			Pose(mo, 2224, -1500, 270);
+			mo.player.cheats &= ~CF_NOTARGET;
+			demon7 = Actor.Spawn("DoomImp", (2224, -2300, FloorAt((2224, -2300))));
+			demon7.target = mo;
+			demon7.SetState(demon7.SeeState);
+			Next();
+		}
+		if (S() && Waited(5)) { M().testHold = false; Next(); }
+		if (S()) { mo.vel = (0, 0, 0); if (Waited(30)) { Check("noMorningWithAMonsterAfterHim", M().waitFrom < 0 && M().whyNot == "a monster after him", String.Format("'%s'", M().whyNot)); Next(); } }
+		if (S()) { M().testHold = true; if (demon7) demon7.DamageMobj(null, null, 1000, 'None', DMG_FORCED); mo.player.cheats |= CF_NOTARGET; Next(); }
+		Why7(mo, "theMorningWouldComeWithTheMonsterDead", "");
+		// the five ways out of where the lines are hung: each lands him on the morning's ground or one step from it
+		// the Palace's front
+		if (S()) { Hold(false); Pose(mo, 1990, -3344, 0); Next(); }
+		WM(mo, 2100, -3344);
+		Out7(mo, "palaceFront", 2200, -3344);
+		// the wicket, out of the hall (empty hands)
+		if (S()) { Pose(mo, 60 + SDX, 232 + SDY, 180); Next(); }
+		RunOn(mo, 180, 12);
+		Out7(mo, "wicket", 2300, -2648);
+		// X1's way out (dropped into from X2), into its hall, out to the street
+		if (S()) { Pose(mo, 2528, -150, 270); Next(); }
+		WM(mo, 2528, -330); WM(mo, 2440, -330); WM(mo, 2380, -330);
+		Out7(mo, "x1", 2280, -330);
+		// X2's and X3's ways out
+		if (S()) { Pose(mo, 2700 + BX, -976 + BY, 180); Next(); }
+		X2OutToStreet(mo, "x2Out");
+		Out7(mo, "x2", 2250, -976);
+		if (S()) { Pose(mo, 2700 + BX, -1616 + BY, 180); Next(); }
+		X3OutToStreet(mo, "x3Out");
+		Out7(mo, "x3", 2250, -1616, true);
+		// the wait, there (X3's way out): frozen, the far words; the ways at their day
+		if (S() && M().morning)
+		{
+			let m = M();
+			Check("theMorningAfterX3sWayOut", m.hoursDone == 15 && m.farTurn && !(mo.player.cheats & CF_TOTALLYFROZEN), String.Format("hours %d far %d", m.hoursDone, m.farTurn));
+			Next();
+		}
+		if (S() && M().gateDown && Waited(2)) { Check("farWordsAtX3sWayOut", h.said == Map29.FAR_TURN_WORDS, SaidNow()); Next(); }
+		// --- the day: the night's ways shut, the day's open
+		Try7(mo, "palaceFrontShutByDayFromTheStreet", false, 2150, -3344, 180, 30, 2048, -3420, 2400, -3260);
+		Try7(mo, "palaceFrontShutByDayFromInside", false, 1990, -3344, 0, 30, 1104, -3420, 2032, -3260);
+		Says7(mo, "palaceSaysByDay", 2090, -3344, 180, Map29.PALACE_WORDS);
+		Says7(mo, "palaceBackExitSaysByDay", 1180, -3520, 180, Map29.PALACE_WORDS);
+		Try7(mo, "palaceBackExitShutByDay", false, 1180, -3520, 180, 30, 1136, -3600, 1400, -3440);
+		Try7(mo, "palaceBackExitShutByDayFromTheLane", false, 1060, -3520, 0, 30, 900, -3600, 1120, -3440);
+		Try7(mo, "archwayShutByDay", false, 2300, -1232, 0, 30, 2048, -1300, 2448, -1150);
+		Try7(mo, "archwayShutByDayFromTheYard", false, 2560, -1232, 180, 30, 2448, -1300, 2800, -1150);
+		Says7(mo, "archwaySaysByDay", 2420, -1232, 0, Map29.YARD_WORDS);
+		Try7(mo, "wicketShutByDay", false, 2380, -2648, 0, 20, 2048, -2700, 2480, -2600);
+		Try7(mo, "wicketShutByDayFromTheHall", false, 60 + SDX, 232 + SDY, 180, 20, 2496, -2700, 2800, -2600);
+		Says7(mo, "wicketSaysByDay", 2450, -2648, 0, Map29.WICKET_WORDS);
+		Says7(mo, "staffDoorSaysByDay", 3262, -3184, 180, Map29.STAFF_WORDS);
+		Pause(60);
+		if (S()) { Check("staffDoorShutByDay", NightDoorGap() < 1, String.Format("gap %.0f", NightDoorGap())); Next(); }
+		Try7(mo, "staffDoorShutByDayWalked", false, 3300, -3184, 180, 20, 3220, -3232, 3696, -3136);
+		Try7(mo, "gatewayNorthOpenByDay", false, 2300, -3296, 0, 30, 2416, -3400, 3216, -3200);
+		Try7(mo, "gatewaySouthOpenByDay", true, 2300, -3552, 0, 30, 2416, -3650, 3216, -3450);
+		Try7(mo, "gatewayOpenByDayFromTheMarket", true, 2560, -3552, 180, 30, 2048, -3650, 2400, -3450);
+		// by day YELLOW taken down from b and carried on: through RED to the hall, down the stair, and back; hung again
+		if (S()) { Hold(false); Pose(mo, 1300, -3344, 180); Next(); }
+		UseAt(mo, FRAME_B);
+		if (S()) { Check("yellowTakenDownByDay", h.carried == b2 && b2.Label() == "YELLOW" && !F(FRAME_B).door, SaidNow() .. "; " .. DoorS(b2)); Next(); }
+		PalaceBackToNightRoom(mo, "yellowByDay");
+		Through(mo, "yellowByDayThroughRedIntoTheHall", BRASS, "hall");
+		HallDownTheStair(mo, "yellowByDay");
+		if (S()) { Check("yellowByDayInTheLobby", h.carried == b2, RW(mo)); Next(); }
+		LobbyUpTheStair(mo, "yellowByDay");
+		Through(mo, "yellowByDayThroughRedIntoTheNightRoom", PAT_RED, "nightroom");
+		NightRoomToFrameB(mo);
+		Hang(mo, "yellowHungInBAgainByDay", FRAME_B, b2, PAT_YELLOW);
+		// RED taken down by day, and hung again
+		PalaceBackToNightRoom(mo, "redByDay");
+		UseAt(mo, BRASS);
+		if (S()) { Check("redTakenDownByDay", h.carried == b1 && !F(BRASS).door, SaidNow() .. "; " .. DoorS(b1)); Next(); }
+		Hang(mo, "redHungAgainByDay", BRASS, b1, PAT_RED);
+		if (S()) { Check("theWayStillOpen", LinkedTo(BRASS, PAT_RED) && LinkedTo(FRAME_B, PAT_YELLOW) && M().GrilleOpen(), ""); Done("map29Hours"); }
+	}
+	// after a way out: where it lands him (the morning's look), then one step on towards (x, y): it would begin. The last
+	// (real): the hold off, the wait begins there
+	void Out7(Actor mo, string name, double x, double y, bool real = false)
+	{
+		Pause(6);
+		if (S()) { Info(String.Format("%s's way out lands him %s: '%s'", name, RW(mo), M().whyNot)); lastX = mo.pos.x; Next(); }
+		if (S() && (M().NotYet(PlayerPawn(mo)) == "" || Go(mo, (x, y), 200))) { mo.vel.xy = (0, 0); Next(); }
+		Pause(6);
+		if (S())
+		{
+			Check(name .. "WayOutLandsOnTheMorningsGround", M().whyNot == "" && Map29.OnTheStreet(mo.pos.xy) && abs(mo.pos.x - lastX) <= 112,
+				String.Format("'%s'; %s", M().whyNot, RW(mo)));
+			if (real) M().testHold = false;
+			Next();
+		}
+		if (real)
+		{
+			Pause(10);
+			if (S()) { Check(name .. "TheWaitBegins", M().Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN), RW(mo)); Next(); }
+		}
+	}
+
+	// --- 8: save and load during the wait and after the morning (the cfg: save, wait, load) -------------------------
+	void Save8(Actor mo)
+	{
+		let m = M();
+		if (S()) { FindDoors(); mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; CutBy(mo, b1, PAT_RED); HangBy(mo, b1, BRASS); CutBy(mo, b2, PAT_YELLOW); HangBy(mo, b2, FRAME_B); Pose(mo, 2224, -1500, 270); Next(); }
+		if (S() && m.waitFrom >= 0) { Info(String.Format("the wait begins at t=%d", level.maptime)); Next(); }
+		if (S() && loaded >= 1)
+		{
+			Check("loadedDuringTheWait", loadWaiting && m.Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN) && !m.morning, String.Format("t=%d; from %d; hours %d", level.maptime, m.waitFrom, m.hoursDone));
+			Next();
+		}
+		if (S() && m.morning)
+		{
+			Check("theMorningAfterTheLoad", m.hoursDone == 15 && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== "AJ22SKY" && m.farTurn, String.Format("hours %d; sky %s", m.hoursDone, SkyName()));
+			Next();
+		}
+		if (S() && loaded >= 2)
+		{
+			Check("loadedAfterTheMorning", m.morning && m.hoursDone == 15 && !m.Waiting() && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== "AJ22SKY",
+				String.Format("t=%d; hours %d; sky %s", level.maptime, m.hoursDone, SkyName()));
+			Next();
+		}
+		Try7(mo, "gatewayOpenAfterTheLoad", false, 2300, -3296, 0, 30, 2416, -3400, 3216, -3200);
+		Try7(mo, "archwayShutAfterTheLoad", false, 2300, -1232, 0, 30, 2048, -1300, 2448, -1150);
+		Try7(mo, "palaceShutAfterTheLoad", false, 2150, -3344, 180, 30, 2048, -3420, 2400, -3260);
+		if (S()) { Check("grilleOpenAfterTheLoad", m.GrilleOpen() && !(L(GRILLE).flags & Line.ML_BLOCKING), ""); Done("map29Saved"); }
+	}
+
+	// --- 2: the fourth version's ways, by real movement (walks as mode 11's; points as seen in the body) ----------
+	void Ways2()
+	{
+		// X2's way out (joint 4): onto the street, one way
+		Wk2("x2OutEmpty", false, true, 2700, -976, 180, 2300, -976, 0, 0, false, 2048, -1100, 2400, -880, 8);
+		Wk2("x2OutWithDoor", true, true, 2700, -976, 180, 2300, -976, 0, 0, false, 2048, -1100, 2400, -880, 8);
+		Wk2("x2OutNotFromTheStreet", false, false, 2250, -976, 0, 2600, -976, 0, 0, false, 2048, -1100, 2400, -880, 8);
+		// X3's way out (joint 5): under the roof's coping, onto the street, one way
+		Wk2("x3OutEmpty", false, true, 2700, -1616, 180, 2580, -1616, 2360, -1616, false, 2048, -1760, 2400, -1500, 8);
+		Wk2("x3OutWithDoor", true, true, 2700, -1616, 180, 2580, -1616, 2360, -1616, false, 2048, -1760, 2400, -1500, 8);
+		Wk2("x3OutNotFromTheStreet", true, false, 2250, -1616, 0, 2600, -1616, 0, 0, false, 2048, -1760, 2400, -1500, 8);
+		// the chain X3 -> X2, one way
+		Wk2("chainX3ToX2WithDoor", true, true, 2816, -1500, 90, 2816, -960, 0, 0, true, 2528, -1008, 2848, -752, 96);
+		Wk2("chainX3ToX2Empty", false, true, 2816, -1500, 90, 2816, -960, 0, 0, true, 2528, -1008, 2848, -752, 96);
+		Wk2("chainNotBackUpToX3", false, true, 2816, -900, 270, 2816, -1300, 0, 0, true, 2528, -1008, 2848, -752, 96);
+		// the chain X2 -> X1 (joint 6), one way; X1's way out to its hall, one way
+		Wk2("chainX2ToX1WithDoor", true, true, 2688, -800, 90, 2688, -100, 0, 0, false, 2480, -256, 2800, 0, 48);
+		Wk2("chainX2ToX1Empty", false, true, 2688, -800, 90, 2688, -100, 0, 0, false, 2480, -256, 2800, 0, 48);
+		Wk2("chainNotBackFromX1", false, false, 2688, -100, 270, 2688, -600, 0, 0, false, 2480, -256, 2800, 0, 48);
+		Wk2("x1OutToItsHallWithDoor", true, false, 2528, -150, 270, 2528, -330, 2440, -330, false, 2400, -368, 2560, -272, 0);
+		Wk2("x1NotFromTheStreet", false, false, 2380, -320, 0, 2528, -320, 2528, -200, false, 2400, -368, 2560, -272, 0);
+		// PINK's old door (frame c) between the market and X3, both ways, with a door and without
+		Wk2("marketToX3Empty", false, false, 3100, -3424, 0, 0, 0, 0, 0, true, 2592, -1776, 2848, -1456, 144);
+		Wk2("marketToX3WithDoor", true, false, 3100, -3424, 0, 0, 0, 0, 0, true, 2592, -1776, 2848, -1456, 144);
+		Wk2("x3ToMarketEmpty", false, true, 2720, -1600, 270, 0, 0, 0, 0, false, 2960, -3520, 3216, -3296, 8);
+		Wk2("x3ToMarketWithDoor", true, true, 2720, -1600, 270, 0, 0, 0, 0, false, 2960, -3520, 3216, -3296, 8);
+		// the staff passage, both ways before its door; the door not from the market (a jib door: the wall)
+		Wk2("staffPassageUpToTheLobby", true, false, 3300, -3184, 0, 3648, -3184, 3648, -2840, false, 3264, -2880, 3792, -2240, 0);
+		Wk2("staffPassageDownFromTheLobby", true, false, 3648, -2840, 270, 3648, -3184, 3300, -3184, false, 3236, -3232, 3400, -3136, 8);
+		Wk2("nightDoorNotFromTheMarket", true, false, 3150, -3184, 0, 3300, -3184, 0, 0, false, 2960, -3232, 3216, -3136, 8);
+		// the service stair's grille: shut both ways, empty hands and with a door
+		Wk2("grilleShutEmpty", false, false, 728 + SDX, 48 + SDY, 270, 728 + SDX, -64 + SDY, 0, 0, false, SDX, -16 + SDY, 768 + SDX, 640 + SDY, 0);
+		Wk2("grilleShutWithDoor", true, false, 728 + SDX, 48 + SDY, 270, 728 + SDX, -64 + SDY, 0, 0, false, SDX, -16 + SDY, 768 + SDX, 640 + SDY, 0);
+		Wk2("grilleShutFromBelow", false, false, 850 + SDX, -64 + SDY, 180, 720 + SDX, -64 + SDY, 728 + SDX, 48 + SDY, false, 680 + SDX, -160 + SDY, 1040 + SDX, -16 + SDY, -10000);
+	}
+	// a walk of mode 2: its start as seen (in the body or not), the angle, two points as seen ((0, 0): the forward key
+	// held at the start's angle, however a doorway turns him), the box (as seen) and floor it ends in (-10000: any)
+	const WALKTICS2 = 180;    // (a drop of 136 at the end of a walk takes its time)
+	Array<bool> wsb, web;
+	Array<double> wsa;
+	void Wk2(string name, bool carry, bool startBody, double x, double y, double ang, double ax, double ay, double bx_, double by_,
+	         bool endBody, double x1, double y1, double x2, double y2, double z)
+	{
+		Wk(name, carry, x, y, ax == 0 && ay == 0 ? 1 : bx_ == 0 && by_ == 0 ? 1 : 2, ax, ay, bx_, by_, 0, 0, x1, y1, x2, y2, z);
+		wsb.Push(startBody); web.Push(endBody); wsa.Push(ang);
+	}
+	void Walk2(Actor mo)
+	{
+		if (wi >= wn.Size())
+		{
+			if (!finished) Console.Printf("AJARTEST map29Ways=1 checks=%d failed=%d", checks, fails);
+			finished = true;
+			return;
+		}
+		if (wt == 0)
+		{
+			Hold(wc[wi]);
+			Vector2 s = wsb[wi] ? B(sx[wi], sy[wi]) : (sx[wi], sy[wi]);
+			Pose(mo, s.x, s.y, wsa[wi]);
+			wp = 0;
+		}
+		wt++;
+		if (wt < WALKTICS2 - 20 && wp < np[wi])
+		{
+			Vector2 p = Pt(wi, wp);
+			let pp = PlayerPawn(mo);
+			if (p.x == 0 && p.y == 0) { if (wt < 70) { pp.player.cmd.forwardmove = RUNKEY; pp.HandleMovement(); } else mo.vel.xy = (0, 0); }
+			else
+			{
+				Vector2 d = p - SeenAt(mo.pos.xy);
+				if (d.Length() < 10) { wp++; if (wp == np[wi]) mo.vel = (0, 0, 0); }
+				else
+				{
+					mo.angle = VectorAngle(d.x, d.y);
+					pp.player.cmd.forwardmove = d.Length() < 48 ? RUNKEY / 4 : RUNKEY;
+					pp.HandleMovement();
+				}
+			}
+		}
+		if (wt == WALKTICS2)
+		{
+			Vector2 s = SeenAt(mo.pos.xy);
+			bool inBox = InBody(mo.pos.xy) == web[wi] && s.x >= bx1[wi] && s.x <= bx2[wi] && s.y >= by1[wi] && s.y <= by2[wi];
+			bool onZ = bz[wi] < -9000 || abs(mo.pos.z - bz[wi]) < 4;
+			Check(wn[wi], inBox && onZ, String.Format("at (%.0f, %.0f, %.0f) seen (%.0f, %.0f) %s, %s; to end in (%.0f, %.0f)-(%.0f, %.0f) at %.0f %s",
+				mo.pos.x, mo.pos.y, mo.pos.z, s.x, s.y, InBody(mo.pos.xy) ? "in the body" : "on the ground", wc[wi] ? "a door in the hand" : "empty hands",
+				bx1[wi], by1[wi], bx2[wi], by2[wi], bz[wi], web[wi] ? "in the body" : "on the ground"));
+			wi++;
+			wt = 0;
+		}
+	}
+
+	// --- 3: the rules of the fourth version in this level's places (posed, real USE presses) -------------------------
 	void Rules3(Actor mo)
 	{
-		if (S()) { FindDoors(); posing = true; mo.player.cheats |= CF_NOTARGET; Next(); }
-		// empty hands at each pattern: what it is
-		UseAt(mo, 150);
-		if (S()) { Check("pattern150EmptyHands", h.said == "A fitter's pattern.\nA blank is cut here.", SaidNow()); Next(); }
-		UseAt(mo, 152);
-		if (S()) { Check("pattern152EmptyHands", h.said == "A fitter's pattern, marked BLUE.\nA blank is cut here.", SaidNow()); Next(); }
-		UseAt(mo, 151);
-		if (S()) { Check("pattern151EmptyHands", h.said == "A fitter's pattern, marked RED.\nA blank is cut here.", SaidNow()); Next(); }
-		// VIOLET at each pattern: nothing hangs
-		if (S()) { Carry(violet); Next(); }
-		UseAt(mo, 150);
-		if (S()) { Check("nothingHangsOn150", h.said == AjarFitter.NO_HANG && h.carried == violet && !violet.frame && Pat(150) && Walled(150, "AJPN0"), SaidNow() .. "; " .. LineWords(150)); Next(); }
-		UseAt(mo, 152);
-		if (S()) { Check("nothingHangsOn152", h.said == AjarFitter.NO_HANG && h.carried == violet && Pat(152) && Walled(152, "AJPN2"), SaidNow()); Next(); }
-		UseAt(mo, 151);
-		if (S()) { Check("nothingHangsOn151", h.said == AjarFitter.NO_HANG && h.carried == violet && Pat(151) && Walled(151, "AJPN1"), SaidNow()); Next(); }
-		// an uncut blank at each bay: not cut there
-		if (S()) { Carry(b1); Next(); }
-		UseAt(mo, 104);
-		if (S()) { Check("uncutNotCutIn104", h.said == AjarFitter.NOT_IN_A_BAY && AjarBlank.Uncut(b1) && !F(104).door, SaidNow()); Next(); }
-		UseAt(mo, 102);
-		if (S()) { Check("uncutNotCutIn102", h.said == AjarFitter.NOT_IN_A_BAY && AjarBlank.Uncut(b1) && !F(102).door, SaidNow()); Next(); }
-		UseAt(mo, 105);
-		if (S()) { Check("uncutNotCutIn105", h.said == AjarFitter.NOT_IN_A_BAY && AjarBlank.Uncut(b1) && !F(105).door, SaidNow()); Next(); }
-		// the stands: an uncut blank, VIOLET, then (below) a cut one
-		UseStandAt(mo, 301);
-		if (S()) { Check("standTakesAnUncutBlank", Stand(301).door == b1 && !h.carried && AjarBlank.Uncut(b1), SaidNow()); Next(); }
-		if (S()) { Carry(violet); Next(); }
-		UseStandAt(mo, 302);
-		if (S()) { Check("standTakesViolet", Stand(302).door == violet && !h.carried && Walled(205, "AJDR5") && !h.wayOutBuilt, SaidNow() .. "; " .. LineWords(205)); Next(); }
-		UseStandAt(mo, 301);
-		if (S()) { Check("standGivesTheBlankBack", h.carried == b1 && !Stand(301).door, SaidNow()); Next(); }
-		// two cut by script: BLANK I at 150 (plain), II at 152 (BLUE); a cut blank at the third pattern: nothing hangs, nothing
-		// is cut; then BLANK III cut there (RED)
-		if (S())
-		{
-			CutBy(mo, b1, 150); CutBy(mo, b2, 152);
-			h.carried = null;
-			Carry(b1);
-			Next();
-		}
-		UseAt(mo, 151);
-		if (S())
-		{
-			Check("cutBlankNothingHangsOn151", h.said == AjarFitter.NO_HANG && h.carried == b1 && b1.args[0] == 150 && Pat(151) && Walled(151, "AJPN1"),
-				SaidNow() .. "; " .. LineWords(151));
-			h.carried = null;
-			CutBy(mo, b3, 151);
-			h.carried = null;
-			Check("setUpCut", b1.args[0] == 150 && b1.Label() == "BLANK I" && b2.Label() == "BLUE" && b3.Label() == "RED", DoorS(b1) .. "; " .. DoorS(b2) .. "; " .. DoorS(b3));
-			Carry(b2);
-			Next();
-		}
-		UseStandAt(mo, 303);
-		if (S()) { Check("standTakesACutBlank", Stand(303).door == b2 && !h.carried, SaidNow()); Next(); }
-		UseStandAt(mo, 302);
-		if (S()) { Check("standGivesVioletBack", h.carried == violet && !Stand(302).door, SaidNow()); Next(); }
-		// a pattern once cut is the far side of its door: what it says
-		if (S()) { h.carried = null; Carry(b3); Next(); }
-		UseAt(mo, 152);
-		if (S()) { Check("spentPatternSays", h.said == "This frame is the BLUE door's far side now.\nA far side takes no door." && h.carried == b3, SaidNow() .. "; " .. LineWords(152)); Next(); }
-		// bay 104 (plain): VIOLET taken; RED and BLUE refused, VIOLET stays; the plain blank swapped in
-		if (S()) { h.carried = null; Carry(violet); Next(); }
-		UseAt(mo, 104);
-		if (S()) { Check("bay104TakesViolet", violet.frame == F(104) && LinkedTo(104, 205) && !h.wayOutBuilt && !h.carried, SaidNow()); Carry(b3); Next(); }
-		UseAt(mo, 104);
-		if (S()) { Check("bay104RefusesRed", h.said == "This bay is fitted for a plain door." && h.carried == b3 && violet.frame == F(104), SaidNow()); h.carried = null; b3.carried = false; Carry(b2); Next(); }
-		UseAt(mo, 104);
-		if (S()) { Check("bay104RefusesBlue", h.said == "This bay is fitted for a plain door." && h.carried == b2 && violet.frame == F(104), SaidNow()); h.carried = null; b2.carried = false; Carry(b1); Next(); }
-		UseAt(mo, 104);
-		if (S()) { Check("bay104TakesThePlainBlank", b1.frame == F(104) && h.carried == violet && LinkedTo(104, 150), SaidNow()); Next(); }
-		// bay 102 (BLUE): VIOLET taken; RED and the plain blank refused; BLUE swapped in
-		UseAt(mo, 102);
-		if (S()) { Check("bay102TakesViolet", violet.frame == F(102) && LinkedTo(102, 205) && !h.carried, SaidNow()); Carry(b3); Next(); }
-		UseAt(mo, 102);
-		if (S()) { Check("bay102RefusesRed", h.said == "This bay is fitted for the BLUE door." && h.carried == b3 && violet.frame == F(102), SaidNow()); h.carried = null; b3.carried = false; Carry(b1); Next(); }
-		UseAt(mo, 102);
-		if (S()) { Check("bay102RefusesPlain", h.said == "This bay is fitted for the BLUE door." && h.carried == b1 && violet.frame == F(102), SaidNow()); h.carried = null; b1.carried = false; Carry(b2); Next(); }
-		UseAt(mo, 102);
-		if (S()) { Check("bay102TakesBlue", b2.frame == F(102) && h.carried == violet && LinkedTo(102, 152), SaidNow()); Next(); }
-		// bay 105 (RED): VIOLET taken; BLUE and the plain blank refused; RED swapped in
-		UseAt(mo, 105);
-		if (S()) { Check("bay105TakesViolet", violet.frame == F(105) && LinkedTo(105, 205) && !h.carried, SaidNow()); Carry(b2); Next(); }
-		UseAt(mo, 105);
-		if (S()) { Check("bay105RefusesBlue", h.said == "This bay is fitted for the RED door." && h.carried == b2 && violet.frame == F(105), SaidNow()); h.carried = null; b2.carried = false; Carry(b1); Next(); }
-		UseAt(mo, 105);
-		if (S()) { Check("bay105RefusesPlain", h.said == "This bay is fitted for the RED door." && h.carried == b1 && violet.frame == F(105), SaidNow()); h.carried = null; b1.carried = false; Carry(b3); Next(); }
-		UseAt(mo, 105);
-		if (S()) { Check("bay105TakesRed", b3.frame == F(105) && h.carried == violet && LinkedTo(105, 151), SaidNow()); Next(); }
-		// the works order's words, by a real USE at the bench's front
-		if (S()) { h.carried = null; Pose(mo, 1010, -696, 0); Next(); }
+		if (S()) { FindDoors(); FindPink(); posing = true; mo.player.cheats |= CF_NOTARGET; Next(); }
+		// the works order
+		if (S()) { Pose(mo, 1010, -696, 0); Next(); }
 		UseNow(mo, 0); Pause(2);
+		if (S()) { Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS && h.said.IndexOf(SHEET_RED4) >= 0 && h.said.IndexOf(SHEET_YELLOW4) >= 0, SaidNow()); Next(); }
+		// PINK in frame c: an old door of ten years, not taken down, not swapped
 		if (S())
 		{
-			Check("theWorksOrderSays", h.said == Map29.SHEET_WORDS, SaidNow());
-			Check("theWorksOrderTellsCutAndHung", h.said.IndexOf(SHEET_PLAIN) >= 0 && h.said.IndexOf(SHEET_BLUE) >= 0 && h.said.IndexOf(SHEET_RED) >= 0 && h.said.IndexOf(SHEET_WAY_IN) >= 0, SaidNow());
+			Check("pinkTenYearsOld", pink && pink.IsOld() && pink.oldYears == 10 && pink.Colour() == 6 && pink.Stuck() && pink.frame == F(FRAME_C)
+				&& !pink.bInvisible && pink.sprite == Actor.GetSpriteIndex('AJO6'), PinkS());
+			h.carried = null;
 			Next();
 		}
-		if (S()) Done("map29Rules");
+		UseAt(mo, FRAME_C);
+		if (S()) { Check("pinkNotTakenDown", pink.frame == F(FRAME_C) && !h.carried && LinkedTo(FRAME_C, PINK_FAR), SaidNow() .. "; " .. PinkS()); Next(); }
+		if (S()) { Carry(b1); Next(); }
+		UseAt(mo, FRAME_C);
+		if (S()) { Check("pinkNotSwapped", pink.frame == F(FRAME_C) && h.carried == b1 && !b1.frame && LinkedTo(FRAME_C, PINK_FAR), SaidNow() .. "; " .. PinkS()); Next(); }
+		// 201 cuts RED, once
+		UseAt(mo, PAT_RED);
+		if (S()) { Check("201CutsRed", b1.Label() == "RED" && SpentAt(PAT_RED, b1) && h.carried == b1, SaidNow() .. "; " .. DoorS(b1)); Next(); }
+		if (S()) { Carry(b2); Next(); }
+		UseAt(mo, PAT_RED);
+		if (S()) { Check("201CutsOnce", b2.Label() == "BLANK II" && AjarBlank.Uncut(b2) && h.carried == b2, SaidNow() .. "; " .. DoorS(b2)); Next(); }
+		// frame b refuses an uncut blank and RED
+		UseAt(mo, FRAME_B);
+		if (S()) { Check("frameBRefusesABlank", !F(FRAME_B).door && h.carried == b2, SaidNow() .. "; " .. DoorS(b2)); Next(); }
+		if (S()) { Carry(b1); Next(); }
+		UseAt(mo, FRAME_B);
+		if (S()) { Check("frameBRefusesRed", !F(FRAME_B).door && h.carried == b1, SaidNow() .. "; " .. DoorS(b1)); Next(); }
+		// X1's 108 and X2's 109 refuse RED
+		UseAt(mo, X1_FRAME);
+		if (S()) { Check("108RefusesRed", !F(X1_FRAME).door && h.carried == b1, SaidNow()); Next(); }
+		UseAt(mo, X2_FRAME);
+		if (S()) { Check("109RefusesRed", !F(X2_FRAME).door && h.carried == b1, SaidNow()); Next(); }
+		// the brass frame takes RED
+		UseAt(mo, BRASS);
+		if (S()) { Check("brassFrameTakesRed", b1.frame == F(BRASS) && LinkedTo(BRASS, PAT_RED) && LinkedTo(PAT_RED, BRASS) && !h.carried, SaidNow() .. "; " .. DoorS(b1)); Next(); }
+		// 204 cuts YELLOW, once
+		if (S()) { Carry(b2); Next(); }
+		UseAt(mo, PAT_YELLOW);
+		if (S()) { Check("204CutsYellow", b2.Label() == "YELLOW" && SpentAt(PAT_YELLOW, b2) && h.carried == b2, SaidNow() .. "; " .. DoorS(b2)); Next(); }
+		if (S()) { Check("blankIVAtTheSite", b4 != null, DoorS(b4)); if (b4) Carry(b4); Next(); }
+		UseAt(mo, PAT_YELLOW);
+		if (S()) { Check("204CutsOnce", b4 && AjarBlank.Uncut(b4) && h.carried == b4, SaidNow() .. "; " .. DoorS(b4)); Next(); }
+		// 108 refuses YELLOW; 109 takes it (YELLOW only), and gives it back
+		if (S()) { Carry(b2); Next(); }
+		UseAt(mo, X1_FRAME);
+		if (S()) { Check("108RefusesYellow", !F(X1_FRAME).door && h.carried == b2, SaidNow()); Next(); }
+		UseAt(mo, X2_FRAME);
+		if (S()) { Check("109TakesYellow", b2.frame == F(X2_FRAME) && !h.carried, SaidNow() .. "; " .. DoorS(b2) .. "; " .. LineWords(X2_FRAME)); Next(); }
+		if (S()) { Carry(b2); Next(); }
+		// frame b takes YELLOW: the two lines hung, the night's work told
+		UseAt(mo, FRAME_B);
+		if (S()) { workAt = level.maptime; Check("frameBTakesYellow", b2.frame == F(FRAME_B) && LinkedTo(FRAME_B, PAT_YELLOW) && LinkedTo(PAT_YELLOW, FRAME_B) && !h.carried, SaidNow() .. "; " .. DoorS(b2)); Next(); }
+		if (S() && (M().workTold || Waited(200))) { Check("theNightsWorkTold", M().workTold && M().LinesHung(), SaidNow()); Next(); }
+		// the staff passage's door: from the market a jib door, nothing to USE; from the passage it opens, and shuts
+		if (S()) { posing = false; Pose(mo, 3180, -3184, 0); Next(); }
+		UseNow(mo, 0); Pause(40);
+		if (S()) { Check("nightDoorNotFromTheMarket", NightDoorGap() < 1, String.Format("gap %.0f; %s", NightDoorGap(), SaidNow())); Next(); }
+		if (S()) { Pose(mo, 3262, -3184, 180); Next(); }
+		UseNow(mo, 180); Pause(64);
+		if (S()) { Check("nightDoorOpensFromThePassage", NightDoorGap() > 90, String.Format("gap %.0f", NightDoorGap())); Next(); }
+		if (S() && Waited(160)) { Check("nightDoorShutsAgain", NightDoorGap() < 1, String.Format("gap %.0f", NightDoorGap())); Next(); }
+		// ... and a door carried from the lobby through it
+		if (S()) { Carry(b4); PoseS(mo, 1148, 200, 270); Next(); }
+		WS(mo, 1148, 40); WM(mo, 3648, -2930); WM(mo, 3648, -3184); WM(mo, 3300, -3184); WM(mo, 3262, -3184);
+		UseNow(mo, 180); Pause(64);
+		WM(mo, 3100, -3184);
+		if (S()) { Check("doorCarriedFromTheLobbyIntoTheMarket", Region(mo) == "market" && h.carried == b4, RW(mo)); Next(); }
+		// the grille: a line that blocks, seen through
+		if (S())
+		{
+			Line g = L(GRILLE);
+			Check("grilleShut", g && (g.flags & Line.ML_BLOCKING) && !(TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) ~== "-"),
+				g ? TexMan.GetName(g.sidedef[0].GetTexture(Side.mid)) : "no line");
+			Done("map29Rules");
+		}
 	}
 
-	// --- 4: pictures of the night's work (tools/smoke_MAP29_4.cfg: a shot at 70 n) ------------------------------------
+	// --- 4: pictures of the fourth version's ground (tools/smoke_MAP29_4.cfg: a shot at 70 n) -------------------------
+	const SHOTS4 = 40;
 	void Pictures4(Actor mo)
 	{
 		int n = (tic - 1) / 70;
 		bool at = (tic - 1) % 70 == 0;
 		if (tic == 1) { FindDoors(); mo.player.cheats |= CF_NOTARGET; }
-		if (at)
-		{
-			// the set-ups before a view
-			if (n == 8) { Carry(b1); AjarFitter.UseStand(h, Stand(302), mo); h.carried = null; }
-			if (n == 10) { if (AjarFitter.StandOf(b1)) { Carry(b1); h.carried = null; b1.carried = false; } HangTheLines(mo); }
-			if (n == 19) M().MorningNow(PlayerPawn(mo));
-		}
+		// (b: a point of the body, as seen)
 		static const double X[] = {
-			930, 1010, 1000,                                    // 0..2 the shop: the rack, three blanks; the sheet close; the pattern
-			568 + SDX, 384 + SDX, 250 + SDX,                    // 3..5 the gallery: from the lantern's lip; the pattern; the bay
-			384 + SDX, 300 + SDX,                               // 6, 7 the hall: from the gallery's gap; its pattern beside BLUE's bay
-			1152 + SDX, 1152 + SDX,                             // 8, 9 the lobby: its bay; the rack, a door on a stand
-			200 + SDX, 1016,                                    // 10, 11 BLANK I in 104: from the gallery; its far side in the shop
-			384 + SDX, 384 + SDX,                               // 12, 13 BLUE in 102: from the hall; its far side in the gallery
-			1152 + SDX, 288 + SDX,                              // 14, 15 RED in 105: from the lobby; its far side in the hall (151)
-			2176, 2330,                                         // 16, 17 the first-aid post; the safe deposit's north pier
-			2316, 2316 };                                       // 18, 19 the stop's clock at night (posed in the square); after the wait
+			2288, 2288, 2300,                       // 0..2 the forecourt: the start, facing south; north; the porch's pier and board
+			2560, 3216, 3346, 3648, 3340, 3180,     // 3..8 RED's pattern 201 in the hall; the grille from the hall; from below;
+			                                        //   the staff passage from the lobby (its sign); its door from the passage; from the market
+			3080, 2720, 2720, 2816, 2780, 2600,     // 9..14 PINK in the market; PINK's far side in X3 (b); X3 north to 110 (b); the chain
+			                                        //   from X3 (b); X2 west to 204 (b); X2 east to 109 (b)
+			2760, 2520, 2688, 2688,                 // 15..18 X1 west to its far side; X1 east to 108; the chain from X1 looking back;
+			                                        //   the chain from X2 looking north (b)
+			2250, 2250, 2250, 2380, 2380,           // 19..23 from the street: X2's way out; X3's way out; X1's hall; X2's close; X3's close
+			2480, 2480, 2620,                       // 24..26 X2's way looking back to the street (b); X3's (b); the roof over X3's way
+			1600, 1600, 1712, 1460, 1216, 1200,     // 27..32 the auditorium's back tier to the night room's passage; the passage;
+			                                        //   the night room west (VIOLET's far side), east (the brass frame); frame b; close
+			2200, 1100, 2900, 2300, 2300, 3648,     // 33..38 the street at X3's way, wide; the dock at night; the market from its west
+			                                        //   gateway to frame c; the exchange's porch; the night room's old ground from the
+			                                        //   street; the lobby to the staff passage
+			2200 };                                 // 39 the street looking south past X2's and X3's ways
 		static const double Y[] = {
-			-930, -696, -520,
-			840 + SDY, 690 + SDY, 736 + SDY,
-			720 + SDY, 220 + SDY,
-			90 + SDY, 470 + SDY,
-			736 + SDY, -520,
-			200 + SDY, 760 + SDY,
-			150 + SDY, 130 + SDY,
-			-112, -2330,
-			418, 418 };
-		static const double A[] = { 0, 0, 95, 200, 90, 180, 235, 270, 270, 90, 180, 90, 270, 90, 270, 270, 180, 50, 40, 40 };
-		static const double P[] = { 4, -6, 4, 18, 0, 0, 24, 6, 0, 4, 0, 0, 0, 0, 0, 0, -6, -10, -10, -10 };
-		if (at && n < 20) { Pose(mo, X[n], Y[n], A[n], P[n]); Info(String.Format("view %d at (%.0f, %.0f) facing %.0f; hand %s", n + 1, X[n], Y[n], A[n], Hand())); }
-		if (n < 20) { mo.vel = (0, 0, 0); mo.pitch = P[n]; }
-		if (tic == 70 * 20 + 2) Done("map29Pictures4");
+			-120, -120, -2560,
+			-2560, -2800, -2944, -2800, -3184, -3184,
+			-3424, -1720, -1700, -1440, -880, -880,
+			-128, -128, -200, -780,
+			-976, -1616, -320, -976, -1616,
+			-976, -1616, -1616,
+			-3400, -3600, -3808, -3808, -3450, -3480,
+			-1700, -576, -3300, -900, -200, -2700,
+			-700 };
+		static const double A[] = { 270, 90, 0, 180, 270, 180, 270, 180, 0, 0, 270, 90, 90, 180, 0, 180, 0, 270, 90, 0, 0, 0, 0, 0,
+			180, 180, 180, 270, 270, 180, 0, 270, 235, 60, 0, 330, 300, 0, 270, 270 };
+		static const double P[] = { 0, -4, -4, 0, 8, 0, 4, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, -10, 0, -6, 0, 0, -30, 0, 0, 20, 0,
+			0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 6, 0 };
+		static const int INB[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1,
+			0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+			0, 0, 0, 0, 0, 0, 0 };
+		if (at && n < SHOTS4)
+		{
+			Vector2 q = INB[n] != 0 ? B(X[n], Y[n]) : (X[n], Y[n]);
+			Pose(mo, q.x, q.y, A[n], P[n]);
+			Info(String.Format("view %d at (%.0f, %.0f)%s facing %.0f", n + 1, X[n], Y[n], INB[n] != 0 ? " in the body" : "", A[n]));
+		}
+		if (n < SHOTS4) { mo.vel = (0, 0, 0); mo.pitch = P[n]; }
+		if (tic == 70 * SHOTS4 + 2) Done("map29Pictures4");
 	}
 
 	// --- 5: pictures after the first play (tools/smoke_MAP29_5.cfg: a shot at 70 n), at night -------------------------

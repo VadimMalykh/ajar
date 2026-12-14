@@ -225,7 +225,7 @@ def watch(m, box, colour):
     m.thing((x1 + x2) / 2, (y1 + y2) / 2, WATCH_T, args=((x2 - x1) // 2, (y2 - y1) // 2, far_id(colour)))
 
 
-OLD_DOOR = 4        # door thing args[3]: an old door from the start, forty years (door(old=40))
+OLD_DOOR = 4        # door thing args[3]: an old door from the start, forty years (door(old=40)), or ten (args[4] 10)
 
 
 def door(m, colour, x, y, *, angle=0, frame=0, unseen=False, old=0):
@@ -236,9 +236,14 @@ def door(m, colour, x, y, *, angle=0, frame=0, unseen=False, old=0):
     years ago and rusted to its frame (AjarDoor.OLD, made at load: ajar.zs
     WorldLoaded). It looks forty years old, so does its far side's surround,
     and nobody takes it down or swaps it: in a PUZZLE graph it `stays` in
-    that frame. To every tool here it is the colour door it was (args[1])."""
-    assert old in (0, 40) and not (old and (unseen or not frame)), "an old door is forty years old and hangs from the start"
-    m.thing(x, y, DOOR_T, angle=angle, args=(far_id(colour), colour, frame, OLD_DOOR if old else 2 if unseen else 0))
+    that frame. To every tool here it is the colour door it was (args[1]).
+    `old=10` (MAP29's PINK in the market, the fourth version): the same, hung there ten years ago: it has the look then.zs
+    gives an old self ten years old (dulled, AJO1..6; its far side's surround AJTRnO), args[4] 10 (forty: args[4] 0, as
+    every map before it)."""
+    assert old in (0, 10, 40) and not (old and (unseen or not frame)), \
+        "an old door is forty or ten years old and hangs from the start"
+    m.thing(x, y, DOOR_T, angle=angle, args=(far_id(colour), colour, frame, OLD_DOOR if old else 2 if unseen else 0)
+            + ((10,) if old == 10 else ()))
 
 
 RUSTED_LEAF = 5      # door thing args[3]: a Pair's leaf hung from the start and rusted to its frame (pair(rusted=))
@@ -1723,7 +1728,8 @@ def bay(m, a, b, out, floor, line_id, colour, *, target=HOME, plate=1, plate_tex
     c = 0 if colour == PLAIN_DOOR else colour
     assert c in range(7) and (c or colour == PLAIN_DOOR), colour
     recess(m, a, b, out, floor, line_id, target, home=c, only=BAY, stub=stub)
-    _plate(m, a, b, plate, plate_tex or f"AJBAY{c}")
+    if plate:                   # (0: the caller lays the plate: MAP29's frame b, its mouth behind a reveal)
+        _plate(m, a, b, plate, plate_tex or f"AJBAY{c}")
 
 
 def stand(m, a, b, out, floor, tid, *, ceil, **look):
