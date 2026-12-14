@@ -2164,6 +2164,7 @@ class Map29Test : EventHandler
 	}
 	// a walk of mode 2: its start as seen (in the body or not), the angle, two points as seen ((0, 0): the forward key
 	// held at the start's angle, however a doorway turns him), the box (as seen) and floor it ends in (-10000: any)
+	const WALKTICS2 = 180;    // (a drop of 136 at the end of a walk takes its time)
 	Array<bool> wsb, web;
 	Array<double> wsa;
 	void Wk2(string name, bool carry, bool startBody, double x, double y, double ang, double ax, double ay, double bx_, double by_,
@@ -2188,7 +2189,7 @@ class Map29Test : EventHandler
 			wp = 0;
 		}
 		wt++;
-		if (wt < WALKTICS - 20 && wp < np[wi])
+		if (wt < WALKTICS2 - 20 && wp < np[wi])
 		{
 			Vector2 p = Pt(wi, wp);
 			let pp = PlayerPawn(mo);
@@ -2205,7 +2206,7 @@ class Map29Test : EventHandler
 				}
 			}
 		}
-		if (wt == WALKTICS)
+		if (wt == WALKTICS2)
 		{
 			Vector2 s = SeenAt(mo.pos.xy);
 			bool inBox = InBody(mo.pos.xy) == web[wi] && s.x >= bx1[wi] && s.x <= bx2[wi] && s.y >= by1[wi] && s.y <= by2[wi];
@@ -2310,8 +2311,8 @@ class Map29Test : EventHandler
 		if (tic == 1) { FindDoors(); mo.player.cheats |= CF_NOTARGET; }
 		// (b: a point of the body, as seen)
 		static const double X[] = {
-			2288, 2288, 2380,                       // 0..2 the forecourt: the start, facing south; north; the porch's pier and board
-			2560, 3216, 3346, 3648, 3262, 3180,     // 3..8 RED's pattern 201 in the hall; the grille from the hall; from below;
+			2288, 2288, 2300,                       // 0..2 the forecourt: the start, facing south; north; the porch's pier and board
+			2560, 3216, 3346, 3648, 3340, 3180,     // 3..8 RED's pattern 201 in the hall; the grille from the hall; from below;
 			                                        //   the staff passage from the lobby (its sign); its door from the passage; from the market
 			3080, 2720, 2720, 2816, 2780, 2600,     // 9..14 PINK in the market; PINK's far side in X3 (b); X3 north to 110 (b); the chain
 			                                        //   from X3 (b); X2 west to 204 (b); X2 east to 109 (b)
@@ -2319,25 +2320,25 @@ class Map29Test : EventHandler
 			                                        //   the chain from X2 looking north (b)
 			2250, 2250, 2250, 2380, 2380,           // 19..23 from the street: X2's way out; X3's way out; X1's hall; X2's close; X3's close
 			2480, 2480, 2620,                       // 24..26 X2's way looking back to the street (b); X3's (b); the roof over X3's way
-			1600, 1600, 1712, 1460, 1216, 1216,     // 27..32 the auditorium's back tier to the night room's passage; the passage;
+			1600, 1600, 1712, 1460, 1216, 1200,     // 27..32 the auditorium's back tier to the night room's passage; the passage;
 			                                        //   the night room west (VIOLET's far side), east (the brass frame); frame b; close
 			2200, 1100, 2900, 2300, 2300, 3648,     // 33..38 the street at X3's way, wide; the dock at night; the market from its west
 			                                        //   gateway to frame c; the exchange's porch; the night room's old ground from the
 			                                        //   street; the lobby to the staff passage
 			2200 };                                 // 39 the street looking south past X2's and X3's ways
 		static const double Y[] = {
-			-120, -120, -2600,
+			-120, -120, -2560,
 			-2560, -2800, -2944, -2800, -3184, -3184,
 			-3424, -1720, -1700, -1440, -880, -880,
 			-128, -128, -200, -780,
 			-976, -1616, -320, -976, -1616,
 			-976, -1616, -1616,
-			-3400, -3600, -3808, -3808, -3450, -3520,
+			-3400, -3600, -3808, -3808, -3450, -3480,
 			-1700, -576, -3300, -900, -200, -2700,
 			-700 };
 		static const double A[] = { 270, 90, 0, 180, 270, 180, 270, 180, 0, 0, 270, 90, 90, 180, 0, 180, 0, 270, 90, 0, 0, 0, 0, 0,
-			180, 180, 180, 270, 270, 180, 0, 270, 270, 60, 0, 330, 300, 0, 270, 270 };
-		static const double P[] = { 0, -4, -4, 0, 8, 0, 4, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, -10, 0, -6, 0, 0, -10, 0, 0, 20, 0,
+			180, 180, 180, 270, 270, 180, 0, 270, 235, 60, 0, 330, 300, 0, 270, 270 };
+		static const double P[] = { 0, -4, -4, 0, 8, 0, 4, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, -10, 0, -6, 0, 0, -30, 0, 0, 20, 0,
 			0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 6, 0 };
 		static const int INB[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1,
 			0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0,
