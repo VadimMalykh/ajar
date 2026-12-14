@@ -8,3 +8,8 @@ map LAB29 "Ajar: the joints' lab"
 	music = ""
 	EventHandlers = "Lab29Test"
 }
+// (mode 5 runs on MAP30: the handler everywhere; it does nothing but on LAB29 and, in mode 5, on MAP30)
+gameinfo
+{
+	AddEventHandlers = "Lab29Test"
+}
