@@ -1001,6 +1001,10 @@ builds it:
 
 ### MAP29 "Second Fix"
 
+**What main holds since 2026-12-14 is the fourth version, stages 0 to 2 (item A below): the night's two lines, RED
+and YELLOW, the morning by itself, the day's way by those lines to the vault. Not played by hand.** The paragraph
+that follows is the third version's history.
+
 Built as a **first version** (2026-12-10; "MAP29 'Second Fix' as built: the first version", at the end): the High
 Street on the night of the 13th, the three lines cut and hung in the safe deposit, the wait on the bench, the turn
 and its company, VIOLET out of the vault by the three lines. In the game's order after MAP28. **Played by Vadim
@@ -1020,7 +1024,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   0 stuck, one end); the size he judges by play. Nothing built: the build in stages is the next step.**
   **Stages 0, 1 and 2 built 2026-12-14 (task `map29-v4`; "Stage 1 as built", "Stage 2 as built" in "MAP29: the fourth
   version: the reading, ...", at the end): a first playable version, the night and the day, from the start to the
-  way out. Still owed: stage 3 (the turn's show; the company anew on the new ways, VIOLET's way back from the vault
+  way out. **Handed over 2026-12-14 on Vadim's word with stages 3 and 4 designed and not built: "Handed over
+  (2026-12-14): stages 3 and 4 as designed, not built", at that section's end. Not played by hand; no fight on the
+  new way fought.** Still owed: stage 3 (the turn's show; the company anew on the new ways, VIOLET's way back from the vault
   by the stair and RED, not by the shop, the roofs and the yard; the secrets checked: secret 2, the light well, and the roofs' supply are reached at night only now; the
   company BACK, 13 monsters placed for the old way back to the bench, given a meaning or taken out; the day's way
   fought and its fights weighed: the tests play it with the companies taken out) and stage 4 (MAP30's side:
@@ -62631,7 +62637,7 @@ picture). The package against main's: the five maps, their scripts, the pictures
 and 19 taken again with the place's bench), mapinfo.txt's comment; every other entry identical. squarecheck runs in
 the build and passed. Sheets looked at by the session: every row MAP22's at its time.
 
-## MAP29: the fourth version: the reading, the model, and the design as put to Vadim (2026-12-13, Claude on Fable; nothing built)
+## MAP29: the fourth version: the reading, the model, and the design as put to Vadim (2026-12-13, Claude on Fable; stages 0 to 2 built 2026-12-14, stages 3 and 4 designed and handed over: the section's end)
 
 Steps 1 to 3 of "MAP29: the fourth version as agreed" (above), on his word of 2026-12-13: "Please check our redo plan
 for map29 and work on it." Everything here is Claude's. **Not answered by Vadim yet: the questions at the end are
@@ -63008,6 +63014,86 @@ hour; the level played from the start to the way out.
   and every other entry the same, the classic package the same. The solver's states played in the engine (mode 7):
   day, YELLOW in his hands in the lobby (back up the stair, through RED, hung in b again); day, RED in his hands in
   the night room (hung again); night, both lines hung, he in X1 (out to the street, where the morning comes).
+
+### Handed over (2026-12-14): stages 3 and 4 as designed, not built
+
+**Vadim**, 2026-12-14, while the workers of stages 3 and 4 had just begun: "Can we handower and add that last piece to
+the plan instead?" Both workers were stopped a few minutes in and their tasks (`map29-v4-turn`, `map30-then29`) dropped
+with nothing committed and nothing merged. **Main (baca42e) holds stages 0 to 2: MAP29's fourth version plays from the
+start to the way out. Nobody has played it by hand; no fight on the new way has been fought** (the tests play the way
+with the companies taken out). Everything below is Claude's design (Fable), read from the generators' company tables
+and stage 2's report; none of it was put to him but in three sentences, none of it is built, tried or modelled. His
+play of MAP29 comes first where he plays it: the size ("How can I say, I didn't play it yet") and the day's way are
+his to judge, and may change what follows.
+
+**What stands on the new way already, by the ground and not by design** (the third version's companies; stage 2's
+report): the market's two mancubi either side of the clock, which is either side of PINK's door in frame c, its six
+imps and the gate's two knights behind him; the audience of eleven at the Palace's frame b, where he comes out of
+YELLOW; VIOLET's 35 (CAST, TAKEN, OUT, LATER) in the lobby, the well, the gallery and the hall, which is the way back
+up the stair to RED. Off the way: the lane's pinch, the viaduct's cacodemons, and BACK.
+
+**Stage 3: the turn and the fights** (one worker; `tools/map_secondfix*.py`, `src/zscript/map29*.zs`, `loop.zs` read)
+
+1. **The turn is seen** (decision 5). At the end of the ten seconds, before control comes back, about five seconds from
+   a fixed camera on the forecourt where the gate's bench is, looking north through the bars at the bus and door 4, in
+   the day's light: the marine (`loop.zs`'s figure; not shootable, no AI, never met) walks across the square carrying
+   the clocked door, sets it in door 4 (the leaf shows, the hang's sound) and walks out of sight before the gate
+   falls. Then the doorway opens, the view goes back to him, `TURN_WORDS` for everybody (stage 2's near/far split of
+   the words is taken back; the far crash's sound stays), the gate falls two seconds on as built. He stays frozen and
+   cannot be hurt during it. If he stands in the camera's view himself (out by X1's way), he is seen there. The
+   tests' `MorningNow` gives the end state with no show; a save and a load during the show reach the same end.
+   Not known: whether a body carrying a door can be shown with the game's pictures (the reading said the figure
+   walks a written route; a carried door on another body was not looked for). To stop for: no such picture to the
+   game's standard; a camera that cannot be made safe.
+2. **The turn's company walks to him.** The three waves (22) keep kinds, numbers, times and their spots NOW. Through
+   door 4 and the fallen gate they walk down the High Street to the market's west gateways by the engine's own patrol
+   (goals, chasegoal off: one that sees him fights), then are left to Doom and to `AjarSense.Follow`. No teleport, no
+   spawn near him. To measure with him standing 300 inside the gateway: when each wave's first reaches the Palace
+   (y -3200) and the market; none left at the gate or stuck on the street's furniture after 90 seconds. Expected by
+   walking speed, not measured: the first wave at the market 40 to 60 seconds after the turn, so behind him while he
+   fights the market's ten.
+3. **BACK goes**: its 13 (the fitting shop 3, the dock 2, the roofs 2, the yard 3, the street by the dock 3) were
+   for the third version's way back to the bench; five can never come (the archway is shut by day), eight only if he
+   walks north for nothing. VIOLET's 35 and THE DAY's companies stay. To check with the companies in: each fires on
+   the day's way and where its monsters are then; nobody within 96 of RED's stub in the hall's west wall or on the
+   line from the stair's head to it when its beat fires (OUT's mancubus and LATER's arch-vile stand "toward the great
+   doors", which is that wall: move the one that does by the least); nothing in the staff passage, the night room,
+   its passage or the back rooms. The supplies the day's way passes against the fights' cost (`tools/budget.py`,
+   skills 2 and 3): reported, nothing added.
+4. **The secrets**: for each of the four, where, how reached in the fourth version and at which hour, by a scripted
+   reach. Known: secret 2 (the light well) and the roofs' supply are behind the archway, so at night only and missed
+   for good after the morning: left so, his to judge. The site (frame 160, BLANK IV and V, the stray places; the
+   blanks cannot leave it, its hoarding is a squeeze) is out of the level's PUZZLE since stage 1 because `solve.py`
+   refuses `daybreak` with `sites`/`pool`: to be proved again as a second puzzle of the map, without daybreak, if
+   the build's prover takes two for one map.
+5. Small: `puzzle29v4.WAYS` and `m29v4.py` have the dock at night only, the level at both hours (the model's result
+   is the same): make it always; `map29test.zs`'s header lists modes 6 to 8.
+
+**Stage 4: MAP30's side** (one worker, can run beside stage 3; `tools/map_asyouwere.py`, `src/zscript/map30*.zs`,
+MAP30's part of `src/mapinfo.txt`; MAP29's bytes must not change; nothing of MAP30's puzzle, fights or ground moves)
+
+1. **Frame b plated YELLOW** at THEN and after (MAP29's plate AJ29B4P on the auditorium's wall beside the frame), and
+   `only` YELLOW in MAP30's PUZZLE if its proof stays (6 door actions, 1004 states, 0 stuck today); else the plate
+   alone.
+2. **The hours' boards at THEN**, the same pictures at the same places as MAP29's ("Stage 2 as built"): the Palace's
+   (PALACE / DOORS OPEN 2 P.M. / LAST HOUSE ENDS MIDNIGHT), the market's at both ends of its front (MARKET / OPEN 8
+   A.M. TO 6 P.M.), the yard's at the archway (FITTERS' YARD / NIGHT SHIFT / LOCKED 6 A.M. TO 6 P.M.). The staff
+   door's sign is in a passage MAP30 does not have. No stall.
+3. **The clocks at THEN**: an afternoon hour between 2 and 6 p.m., one for all the street's clocks, if they show
+   another.
+4. **The street lamp at X3's way out**: MAP29 has it at (2376, -1760) with its pool (at (2376, -1600) one dropping
+   out stood on it); the same in MAP30 at every time the lamp stands.
+5. **The High Street's fronts, MAP29 by day against MAP30 THEN**: side by side from the carriageway looking east and
+   west at y -300, -700, -1000, -1300, -1620, -2000, -2500, -3000, -3400; every difference the hour does not
+   explain, listed. Known: at X3's way out (y -1648..-1584, the east front) MAP29 has a brick front with the roof and
+   its parapet over it, MAP30 THEN Georgian houses. **Not decided: which map gives way** (MAP29's roof is the
+   puzzle's ground; MAP30's front stands at four times). The square is compared by `squarecheck.py`; the street is
+   compared by nothing.
+
+**Seen in stage 1's and 2's pictures and left as it is** (Claude's look, 2026-12-14): the back rooms keep MAP30's
+star-papered walls; X3's way out is under a brick pier 8 over the balustrade of the roof's parapet; in MAP30 THEN
+the exchange's door is a grey slab where MAP29 has the call office's door (older than this task; for the fronts'
+comparison).
 
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 
