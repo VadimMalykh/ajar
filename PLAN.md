@@ -1021,7 +1021,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   **Stages 0, 1 and 2 built 2026-12-14 (task `map29-v4`; "Stage 1 as built", "Stage 2 as built" in "MAP29: the fourth
   version: the reading, ...", at the end): a first playable version, the night and the day, from the start to the
   way out. Still owed: stage 3 (the turn's show; the company anew on the new ways, VIOLET's way back from the vault
-  by the stair and RED, not by the shop, the roofs and the yard; the secrets checked) and stage 4 (MAP30's side:
+  by the stair and RED, not by the shop, the roofs and the yard; the secrets checked: secret 2, the light well, and the roofs' supply are reached at night only now; the
+  company BACK, 13 monsters placed for the old way back to the bench, given a meaning or taken out; the day's way
+  fought and its fights weighed: the tests play it with the companies taken out) and stage 4 (MAP30's side:
   frame b, the hours' boards, the staff door's sign, the Palace's hours and clocks at THEN).** What the
   model changed: the night
   room moves into the Palace and RED hangs in its brass frame as the day's line into the bank; the Palace, the bank
@@ -1147,8 +1149,14 @@ version, not the map. Owed**, each struck by the task that builds it:
   agreed", at the end; MAP29's side modelled and put to him 2026-12-13, "MAP29: the fourth version: the reading,
   the model, and the design as put to Vadim", at the end: MAP30's
   THEN is the afternoon of MAP29's day, and MAP29's night room stands in the Palace; by "His answers" there the three
-  rooms stay where MAP30 has them and MAP29 joins their ways out by fixed doorways, and MAP30's side is frame b's plate,
-  the stall before the market's night door and the Palace's hours; nothing designed here): YELLOW at the Palace's screen and PINK in the market are to be the doors
+  rooms stay where MAP30 has them and MAP29 joins their ways out by fixed doorways, and MAP30's side is frame b's plate
+  and the Palace's hours; nothing designed here. **MAP29's stages 0 to 2 are built (2026-12-14); MAP30's side, stage
+  4, is owed and by then is: frame b plated YELLOW at THEN and after (its proof run again with `only`); the hours'
+  boards of the Palace, the market and the yard and the staff door's sign as MAP29 has them ("Stage 2 as built": their
+  texts and places); the Palace's hours and the clocks at THEN after 11.45; the street lamp at X3's way out where
+  MAP29 has it now (2376, -1760: one dropping out stood on it); the houses' front at X3's way out, which is brick
+  with the roof over it in MAP29 and Georgian houses in MAP30 THEN (older than this task; which of the two gives way
+  is not decided); no stall (given up: the staff door is locked in market hours)**): YELLOW at the Palace's screen and PINK in the market are to be the doors
   MAP29's player hung and found, at the same frames, and the three rooms behind the east fronts places he knows from
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
