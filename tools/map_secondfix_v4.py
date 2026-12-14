@@ -284,7 +284,7 @@ HOURS_VOICES = [(2038, -3344, 2), (1124, -3520, 2), (ARCH_GATE_X, -1232, 3), (24
                 (2408, -3552, 6), (2408, -3296, 6), (3216, -2896, 7)]
 # the boards (x, y, angle, height over the floor, kind): the Palace's on its front north of the canopy (its whole width,
 # y -3216..-3104), the yard's on the front south of the archway's mouth, the market's either end of its front
-HOURS_BOARDS = [(2049, -3160, 0, 40, 0), (2399, -1428, 180, 48, 1), (2399, -3688, 180, 56, 2), (2399, -3160, 180, 56, 2)]
+HOURS_BOARDS = [(2049, -3160, 0, 40, 0), (2399, -1480, 180, 48, 1), (2399, -3688, 180, 56, 2), (2399, -3160, 180, 56, 2)]
 
 
 def hours(M):
