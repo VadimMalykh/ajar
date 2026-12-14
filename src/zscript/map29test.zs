@@ -2203,7 +2203,7 @@ class Map29Test : EventHandler
 		if (S() && (M().waitFrom >= 0 || Go(mo, (2300, -3344), 200))) Next();
 		if (S() && Waited(10))
 		{
-			Check("theWaitBeginsByItselfAtThePalacesFront", M().Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN) && Region(mo) == "street", RW(mo) .. "; " .. M().whyNot);
+			Check("theWaitBeginsByItselfAtThePalacesFront", M().Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN) && Map29.OnTheStreet(mo.pos.xy), RW(mo) .. "; " .. M().whyNot);
 			Next();
 		}
 		if (S() && M().morning)
@@ -2301,7 +2301,7 @@ class Map29Test : EventHandler
 		// --- the night: the night's ways open, the day's shut
 		Try7(mo, "palaceFrontOpenAtNight", false, 2150, -3344, 180, 30, 1104, -3584, 2030, -3104);
 		Try7(mo, "archwayOpenAtNight", false, 2300, -1232, 0, 20, 2460, -1300, 3100, -1150);
-		Try7(mo, "wicketOpenAtNight", false, 2380, -2648, 0, 14, 2496, -2700, 2800, -2600);
+		Try7(mo, "wicketOpenAtNight", false, 2380, -2648, 0, 24, 2496, -2700, 2800, -2600);
 		Try7(mo, "gatewayNorthShutAtNight", false, 2300, -3296, 0, 30, 2048, -3400, 2400, -3200);
 		Try7(mo, "gatewaySouthShutAtNight", false, 2300, -3552, 0, 30, 2048, -3650, 2400, -3450);
 		Try7(mo, "gatewayShutToADoorAtNight", true, 2300, -3296, 0, 30, 2048, -3400, 2400, -3200);
@@ -2387,10 +2387,10 @@ class Map29Test : EventHandler
 		WM(mo, 2528, -330); WM(mo, 2440, -330); WM(mo, 2380, -330);
 		Out7(mo, "x1", 2280, -330);
 		// X2's and X3's ways out
-		if (S()) { Pose(mo, B(2700, -976).x, B(2700, -976).y, 180); Next(); }
+		if (S()) { Pose(mo, 2700 + BX, -976 + BY, 180); Next(); }
 		X2OutToStreet(mo, "x2Out");
 		Out7(mo, "x2", 2250, -976);
-		if (S()) { Pose(mo, B(2700, -1616).x, B(2700, -1616).y, 180); Next(); }
+		if (S()) { Pose(mo, 2700 + BX, -1616 + BY, 180); Next(); }
 		X3OutToStreet(mo, "x3Out");
 		Out7(mo, "x3", 2250, -1616, true);
 		// the wait, there (X3's way out): frozen, the far words; the ways at their day
@@ -2446,11 +2446,11 @@ class Map29Test : EventHandler
 	{
 		Pause(6);
 		if (S()) { Info(String.Format("%s's way out lands him %s: '%s'", name, RW(mo), M().whyNot)); lastX = mo.pos.x; Next(); }
-		if (S() && (M().whyNot == "" || Go(mo, (x, y), 200))) Next();
+		if (S() && (M().NotYet(PlayerPawn(mo)) == "" || Go(mo, (x, y), 200))) { mo.vel.xy = (0, 0); Next(); }
 		Pause(6);
 		if (S())
 		{
-			Check(name .. "WayOutLandsOnTheMorningsGround", M().whyNot == "" && Region(mo) == "street" && abs(mo.pos.x - lastX) <= 112,
+			Check(name .. "WayOutLandsOnTheMorningsGround", M().whyNot == "" && Map29.OnTheStreet(mo.pos.xy) && abs(mo.pos.x - lastX) <= 112,
 				String.Format("'%s'; %s", M().whyNot, RW(mo)));
 			if (real) M().testHold = false;
 			Next();
