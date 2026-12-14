@@ -124,6 +124,25 @@ class Map29Test : EventHandler
 		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
 	}
 	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+
+	// Looking by hand (ajar_autotest 99 on MAP29, a cfg of console lines): "netevent m29pose x y angle" stands him there
+	// (m29body: a point of the body, as seen), "netevent m29pitch p", "netevent m29morning" the morning at once,
+	// "netevent m29wait" the wait begun where he stands. Nothing else of the tests runs in mode 99.
+	double lookPitch;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (CVar.GetCVar("ajar_autotest").GetInt() != 99 || !(level.mapname ~== "MAP29")) return;
+		let mo = PlayerPawn(players[e.Player].mo);
+		if (!mo) return;
+		mo.player.cheats |= CF_NOTARGET;
+		if (e.Name ~== "m29pitch") { lookPitch = e.Args[0]; mo.pitch = lookPitch; }
+		else if (e.Name ~== "m29pose") Pose(mo, e.Args[0], e.Args[1], e.Args[2], lookPitch);
+		else if (e.Name ~== "m29body") { Vector2 q = B(e.Args[0], e.Args[1]); Pose(mo, q.x, q.y, e.Args[2], lookPitch); }
+		else if (e.Name ~== "m29morning") { let m = Map29.Get(); if (m) m.MorningNow(mo); }
+		else if (e.Name ~== "m29wait") { let m = Map29.Get(); if (m) m.StartWait(mo); }
+		else return;
+		Console.Printf("AJARTEST look %s %d %d %d at (%.0f, %.0f, %.0f)", e.Name, e.Args[0], e.Args[1], e.Args[2], mo.pos.x, mo.pos.y, mo.pos.z);
+	}
 	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
 	{
 		mo.SetOrigin((x, y, FloorAt((x, y))), false);
@@ -2048,7 +2067,7 @@ class Map29Test : EventHandler
 			mo.player.cheats |= CF_NOTARGET;
 			FindDoors();
 			FindPink();
-			Check("startStandingOnTheForecourt", (mo.pos.xy - (2288, -120)).Length() < 1 && abs(Actor.DeltaAngle(mo.angle, 270)) < 1 && !h.carried
+			Check("startStandingOnTheForecourt", (mo.pos.xy - (2288, -120)).Length() < 1 && abs(Actor.DeltaAngle(mo.angle, 90)) < 1 && !h.carried
 				&& abs(mo.player.viewheight - STAND_VH) < 0.5 && !(mo.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN)), RW(mo));
 			Check("noBenchThing", Count("Map29Board") == 1 && !M().Waiting(), "");
 			Check("twoBlanksInTheRack", b1 && b2 && !b3 && AjarBlank.Uncut(b1) && AjarBlank.Uncut(b2) && Region(b1) == "shop" && Region(b2) == "shop",

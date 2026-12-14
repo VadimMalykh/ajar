@@ -240,6 +240,9 @@ def night_room(M):
     m.line((x1, y1), (x2, y1), upper="AJXW2", dontpegtop=True)             # ... and in the night room's north wall
 
 
+STAFF_DOOR_FACE = "AJ29SR"              # the staff door from the passage (gfx_secondfix.staff_door, 96 by 96)
+
+
 def night_door(M):
     """The staff passage from the lobby to the market, its door (from the passage's side only), the jib door's face on
     the market's side, the sign."""
@@ -259,7 +262,7 @@ def night_door(M):
     m.sector(rect(w + 4, d1, STAFF_ALONG[-1][0][0], d2), floor=T.HALL_FLOOR, ceil=T.HALL_FLOOR + 96, **STAFF)
     m.cut((w, d1), (w, d2))
     m.line((w, d1), (w, d2), upper=T.MKT_WALL, dontpegtop=True)           # the jib door: the hall's wall, nothing to USE
-    m.line((w + 4, d1), (w + 4, d2), upper="AJHDOR", dontpegtop=True, special=12,
+    m.line((w + 4, d1), (w + 4, d2), upper=STAFF_DOOR_FACE, special=12,       # (pegged at its foot: it rises)
            args=(NIGHT_DOOR_TAG, 16, NIGHT_DOOR_WAIT), playeruse=True, repeatspecial=True, back=leaf)
     for y in (d1, d2):
         m.line((w, y), (w + 4, y), mid="AJTRIM", dontpegbottom=True)        # the door's track

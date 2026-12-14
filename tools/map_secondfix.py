@@ -789,17 +789,19 @@ BENCH = dict(x=2288, y=-150, angle=90, seat=(2240, -168, 2336, -144), back=(2232
              ends=((2232, -168, 2240, -144), (2336, -168, 2344, -144)))
 GATE_BENCH = tuple(c + d for c, d in zip(square22.GATE_BENCH, (2176, 704, 2176, 704)))    # the place's: x 2232..2344,
 assert GATE_BENCH == (BENCH["back"][0], BENCH["back"][1], BENCH["seat"][2] + 8, BENCH["seat"][3])  # y -176..-144
-START = dict(x=BENCH["x"], y=-120, angle=270)        # the fourth version (2026-12-14): standing on the forecourt where
-                                                      # the bench's front is (its seat's edge y -144), facing south, down
-                                                      # the street (2026-12-10..13: seated on the bench, map29.zs; until
-                                                      # then the east pavement at (2360, -320), facing south)
+START = dict(x=BENCH["x"], y=-120, angle=90)         # the fourth version (2026-12-14): standing on the forecourt where
+                                                      # the bench's front is (its seat's edge y -144), facing north to
+                                                      # the gate, the bench behind him (stage 1 faced south, the bench
+                                                      # across his first view; 2026-12-10..13: seated on the bench,
+                                                      # map29.zs; until then the east pavement at (2360, -320), south)
 # the gate's lamp beside the bench's west end, clear of its USE lines and of the way round it (the forecourt's east
 # lamp, which stood at (2376, -200) and closed the way round the bench's east end with the front, is gone)
 STREET_LAMPS = [(2072, -200), (2204, -152),
                 (2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
-                (2376, -640), (2376, -1120), (2376, -1696), (2376, -2080), (2376, -2462),
+                (2376, -640), (2376, -1120), (2376, -1760), (2376, -2080), (2376, -2462),
                 (2072, -2920), (2456, -2920)]                   # (the last two light the building across the end)
-# (2376, -1696: at -1600 until 2026-12-14, under X3's way out, the fourth version: one dropping out of it stood on it)
+# (2376, -1760: at -1600 until 2026-12-14, under X3's way out, the fourth version: one dropping out of it stood on it;
+# at -1696 its pool's rings still lit the front under the opening in a strip, y -1648..-1584: now they end at its edge)
 SD = (2496, -2880)                      # MAP01's (0, 0) here
 SD_FRONT = 2480                         # the safe deposit's stone front (its hall's west wall is at SD[0])
 SD_N = SD[1] + 832                      # the north end of its frontage (the gallery's north wall)
@@ -1242,6 +1244,9 @@ def roofs():
     xa, xb = XR.X3_OUT[1], XR.X3_OUT[3]
     for a, b in ((y1, xa), (xb, y2)):                                   # nobody steps onto the parapet (over X3's way
         m.line((EF + 16, a), (EF + 16, b), blocking=True)               # out its coping, 32 over the roof: the joint's
+    # (under X3's way out the front's lower is laid from the way's sky at V4.COPING_SKY, as the rest is from the street's
+    # at SKY_TOP: the houses' plinth and courses run on under the opening; drawn first, so that the edge keeps it)
+    cut_line((EF, xa), (EF, xb), lower=YARD_FRONT, dontpegbottom=True, lowery=SKY_TOP - V4.COPING_SKY)
     cut_line((EF, y1), (EF, y2), lower=YARD_FRONT, dontpegbottom=True)  # line, a portal, takes no blocking)
     for i in range(len(m.sectors) - 1, first - 1, -1):
         if m.sectors[i].get("d_hole"):

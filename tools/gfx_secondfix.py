@@ -44,7 +44,9 @@ The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S W
                     of the hall's wall (MAP01's, 336), on the dado at 14..62 over the floor (the fourth version: at 201)
   textures/AJ29P4X  YELLOW's pattern's tag on the night room's wall (AJXW2), in X2 (the fourth version)
   textures/AJ29B4P  frame b's brass plate (gfx_fitter.bay_on, YELLOW) on the auditorium's wall (AJYG1)
-  textures/AJ29NM   the staff passage's end wall, STAFF / TO THE MARKET in the safe deposit's lettering
+  textures/AJ29NM   the staff passage's end wall, STAFF / TO THE MARKET / LOCKED IN MARKET HOURS in the safe deposit's
+                    lettering
+  textures/AJ29SR   the staff door from the passage, 96 by 96: a service door (wood, panels, push plate, lever)
                     (until 2026-12-14 also the shop's and the gallery's tags and the bays' plates, AJ29<P|B><c><w>)
   textures/AJ29PR   the two piers on the safe deposit's front (behind the hall's pattern and the gallery's bay): AJ29SF
                     without its windows
@@ -109,7 +111,7 @@ STEPS = [23 * 60 + 50] + [15 * k for k in range(48)]
 TIME_LOCK_PLATE = ("TIME LOCK", "OPENS 11.45 A.M.")
 # (PLEASE WAIT / ON THE PORCH, a second plate under it from 2026-12-10, went with the benches' waits: the fourth version)
 PORCH_BOARD = ("VAULT OPENS", "11.45 A.M.")            # the board on the porch's pier (sprite AJ2GA0)
-STAFF_SIGN = ("STAFF", "TO THE MARKET")                 # the staff passage's sign (the fourth version), as SAFE DEPOSIT
+STAFF_SIGN = ("STAFF", "TO THE MARKET", "LOCKED IN", "MARKET HOURS")                 # the staff passage's sign (the fourth version), as SAFE DEPOSIT
 
 STONE = (176, 168, 152)
 GRANITE = (104, 102, 104)
@@ -1493,23 +1495,66 @@ def plates(out):
     rolled.px = [list(aud.px[y * 64 + (x + 48) % 64]) for y in range(288) for x in range(64)]
     out["textures/AJ29B4P.png"] = GF.bay_on(strip(rolled, range(288)), 4, 288 - 64, 288 - 8).png()
     out["textures/AJ29NM.png"] = staff_sign().png()
+    out["textures/AJ29SR.png"] = staff_door().png()
 
 
 def staff_sign():
-    """The staff passage's end wall, 96 by 128 (its ceiling at 128): AJTRIM's bands, the sign STAFF / TO THE MARKET in
-    the safe deposit's lettering (gilt on black, as AJ29S1) at 64..80 over the floor."""
+    """The staff passage's end wall, 96 by 128 (its ceiling at 128): AJTRIM's bands, the sign STAFF / TO THE MARKET /
+    LOCKED IN MARKET HOURS (the third line in two rows: 22 letters do not go into 88) in the safe deposit's lettering
+    (gilt on black, as AJ29S1) at 50..80 over the floor."""
     im = Img(96, 128, (70, 74, 82))
     im.noise(5, 15)
     for y in range(0, 128, 16):
         im.rect(0, y, 96, y + 1, (40, 42, 48))
         im.rect(0, y + 1, 96, y + 2, (104, 108, 118))
-    board = sign(list(STAFF_SIGN), 96 - 8, BLACK, GILT, 2913)
-    im.rect(3, 47, 93, 65, shade(BLACK, 0.6))
-    for y in range(16):
-        for x in range(88):
-            im.set(4 + x, 48 + y, board.px[y * 88 + x])
+    rows = STAFF_SIGN
+    w, h = 96 - 8, 3 + 7 * len(rows)
+    board = Img(w, h, BLACK)
+    board.rect(0, 0, w, 1, shade(BLACK, 1.6))
+    board.rect(0, h - 1, w, h, shade(BLACK, 0.5))
+    for i, row in enumerate(rows):
+        n = len(row) * 6 - 1
+        text(board, row, (w - n) // 2, 2 + 7 * i, GILT if i < 2 else shade(GILT, 0.8), 1)
+    board.rect(10, 2 + 7 * 2 - 2, w - 10, 2 + 7 * 2 - 1, shade(GILT, 0.45))    # a rule under TO THE MARKET
+    board.noise(4, 2913)
+    top = 128 - 80                                      # its top 80 over the floor
+    im.rect(3, top - 1, 93, top + h + 1, shade(BLACK, 0.6))
+    for y in range(h):
+        for x in range(w):
+            im.set(4 + x, top + y, board.px[y * w + x])
     for x in (8, 87):
-        im.disc(x, 56, 1, shade(GILT, 0.6))
+        im.disc(x, top + h // 2, 1, shade(GILT, 0.6))
+    return im
+
+
+def staff_door():
+    """The staff door from the passage's side, 96 by 96 (map_secondfix_v4.night_door: the leaf's upper, pegged at its
+    foot, so that it rises as a door): the game's room door (gfx.py AJHDOR: stained wood, framed panels, a brass plate
+    and knob) made 96 wide, a service door: two framed panels, a brass push plate, a lever handle on its rose, a kick
+    plate along its foot, a brass plate STAFF on the top rail, the stiles and rails darker than the panels."""
+    wood = (122, 86, 54)
+    im = Img(96, 96, wood)
+    for x in range(3, 96, 7):
+        im.rect(x, 0, x + 1, 96, shade(wood, 0.86))                     # grain
+    im.frame(0, 0, 96, 96, shade(wood, 0.5), 3)                          # the frame round the leaf
+    for x1, x2 in ((12, 44), (52, 84)):                                  # two panels side by side, each in two
+        for y1, y2 in ((12, 46), (52, 80)):
+            im.frame(x1, y1, x2, y2, shade(wood, 0.62), 2)
+            im.rect(x1 + 2, y1 + 2, x2 - 2, y1 + 3, shade(wood, 1.12))   # the panel's lit edge
+    brass, dark = (206, 180, 96), (120, 96, 40)
+    im.rect(74, 30, 82, 44, brass)                                       # the push plate
+    im.frame(74, 30, 82, 44, dark, 1)
+    im.disc(80, 54, 3, brass)                                            # the handle's rose
+    im.disc(80, 54, 1, dark)
+    im.rect(68, 53, 81, 56, brass)                                       # the lever, pointing to the leaf's middle
+    im.rect(68, 56, 81, 57, dark)
+    im.rect(31, 2, 65, 11, brass)                                        # its plate on the top rail: STAFF
+    im.frame(31, 2, 65, 11, dark, 1)
+    text(im, "STAFF", 34, 4, dark, 1)
+    im.rect(3, 84, 93, 93, (150, 150, 146))                              # the kick plate
+    im.rect(3, 84, 93, 85, (196, 196, 190))
+    im.rect(3, 92, 93, 93, (90, 90, 88))
+    im.noise(5, 2914)
     return im
 
 
