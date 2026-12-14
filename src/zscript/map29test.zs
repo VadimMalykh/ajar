@@ -116,12 +116,13 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 31 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 5)) && level.mapname ~== "MAP29"; }
-	void Check(string what, bool ok, string info = "")
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 31 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 8)) && level.mapname ~== "MAP29"; }
+	bool Check(string what, bool ok, string info = "")
 	{
 		checks++;
 		if (!ok) fails++;
 		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
+		return ok;
 	}
 	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
 
@@ -329,6 +330,9 @@ class Map29Test : EventHandler
 		else if (mode == 3) Rules3(mo);
 		else if (mode == 4) Pictures4(mo);
 		else if (mode == 5) Pictures5(mo);
+		else if (mode == 6) Play6(mo);
+		else if (mode == 7) Hours7(mo);
+		else if (mode == 8) Save8(mo);
 		else if (mode == 13) Morning13(mo);
 		else if (mode == 14) Company14(mo);
 		else if (mode == 16) Pictures16(mo);
@@ -1841,15 +1845,15 @@ class Map29Test : EventHandler
 		WM(mo, x - 50 * cos(ang), y - 50 * sin(ang));
 		UseNow(mo, ang);
 		Pause(2);
-		if (S()) { Check(name, d && h.carried == d, SaidNow() .. "; " .. RW(mo)); Next(); }
+		if (S()) { if (Check(name, d && h.carried == d, SaidNow() .. "; " .. RW(mo))) actions++; Next(); }
 	}
 	void Cut(Actor mo, string name, int id, AjarDoor d, string label)
 	{
 		UseAt(mo, id);
 		if (S())
 		{
-			Check(name, d && d.args[0] == id && SpentAt(id, d) && h.carried == d && d.Label() == label && d.bInvisible,
-				SaidNow() .. "; " .. DoorS(d) .. "; " .. LineWords(id));
+			if (Check(name, d && d.args[0] == id && SpentAt(id, d) && h.carried == d && d.Label() == label && d.bInvisible,
+				SaidNow() .. "; " .. DoorS(d) .. "; " .. LineWords(id))) actions++;
 			Next();
 		}
 	}
@@ -1858,8 +1862,8 @@ class Map29Test : EventHandler
 		UseAt(mo, id);
 		if (S())
 		{
-			Check(name, d && d.frame == F(id) && LinkedTo(id, far) && LinkedTo(far, id) && h.carried == after,
-				SaidNow() .. "; " .. DoorS(d) .. "; " .. LineWords(id) .. "; hand " .. Hand());
+			if (Check(name, d && d.frame == F(id) && LinkedTo(id, far) && LinkedTo(far, id) && h.carried == after,
+				SaidNow() .. "; " .. DoorS(d) .. "; " .. LineWords(id) .. "; hand " .. Hand())) actions++;
 			Next();
 		}
 	}
@@ -2058,8 +2062,19 @@ class Map29Test : EventHandler
 	}
 
 	// --- 1: the night played (the fourth version), by real movement and real USE: six door actions --------------------
-	int legs, workAt;
+	int legs, workAt, actions;
 	void Play1(Actor mo)
+	{
+		Night(mo);
+		if (S())
+		{
+			Check("stillNight", !M().morning && M().waitFrom < 0 && Monsters() == 0, String.Format("%d monsters", Monsters()));
+			Check("sixDoorActions", actions == 6, String.Format("%d", actions));
+			Done("map29Played");
+		}
+	}
+	// the night's work, by real movement and real USE (modes 1 and 6): six door actions, the work told
+	void Night(Actor mo)
 	{
 		if (S())
 		{
@@ -2139,11 +2154,332 @@ class Map29Test : EventHandler
 				String.Format("%d tics after the hang; %s", d, SaidNow()));
 			Next();
 		}
+	}
+
+	// =================================================================================================================
+	// Stage 2 (2026-12-14): the morning by itself and the ways by the hour (map29.zs Map29.AutoWait, Hours)
+	// =================================================================================================================
+	// the service stair: from the hall (out of 201's stub or anywhere in its south half) down to the well, up into the
+	// lobby; and back up (open by day: the grille)
+	void HallDownTheStair(Actor mo, string name)
+	{
+		WS(mo, 720, 60); WS(mo, 720, -64); WS(mo, 940, -64); WS(mo, 992, -64);
+		if (S()) { Check(name .. "DownTheServiceStair", abs(mo.pos.z + 192) < 1, RW(mo)); Next(); }
+		WS(mo, 992, 100); WS(mo, 992, 464); WS(mo, 1140, 464);
+		IsIn(mo, name .. "UpInTheLobby", "lobby", 0);
+	}
+	void LobbyUpTheStair(Actor mo, string name)
+	{
+		WS(mo, 1140, 464); WS(mo, 992, 464); WS(mo, 992, 100); WS(mo, 992, -64); WS(mo, 940, -64); WS(mo, 720, -64); WS(mo, 720, 60);
+		IsIn(mo, name .. "UpTheServiceStairInTheHall", "hall", 0);
+	}
+	// the Palace (anywhere in its auditorium's back half) to the night room, and back
+	void PalaceBackToNightRoom(Actor mo, string name)
+	{
+		WM(mo, 1610, -3344); WM(mo, 1610, -3450);
+		PalaceToNightRoom(mo, name);
+	}
+	void NightRoomToFrameB(Actor mo)
+	{
+		WM(mo, 1584, -3640); WM(mo, 1600, -3540); WM(mo, 1610, -3344); WM(mo, 1300, -3344);
+	}
+
+	// --- 6: the whole level played, the night and the day, by real movement and real USE: eight door actions ---------
+	bool home6;
+	void Play6(Actor mo)
+	{
+		Night(mo);
+		// out by the Palace's front onto the street: the morning comes by itself
+		WM(mo, 1610, -3344); WM(mo, 1610, -3184); WM(mo, 1730, -3184); WM(mo, 1860, -3200); WM(mo, 1920, -3344); WM(mo, 2100, -3344);
+		if (S()) { Check("noWaitInThePalacesDoorway", M().waitFrom < 0, RW(mo) .. "; " .. M().whyNot); Next(); }
+		if (S() && (M().waitFrom >= 0 || Go(mo, (2300, -3344), 200))) Next();
+		if (S() && Waited(10))
+		{
+			Check("theWaitBeginsByItselfAtThePalacesFront", M().Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN) && Region(mo) == "street", RW(mo) .. "; " .. M().whyNot);
+			Next();
+		}
+		if (S() && M().morning)
+		{
+			let m = M();
+			Check("theMorningAtThePalacesFront", m.hoursDone == 15 && m.farTurn && h.said != Map29.TURN_WORDS, String.Format("hours %d, far %d; %s", m.hoursDone, m.farTurn, SaidNow()));
+			Next();
+		}
+		if (S() && M().gateDown && Waited(2)) { Check("farWordsWhenTheGateComesDown", h.said == Map29.FAR_TURN_WORDS, SaidNow()); Next(); }
+		// the market's west gateway (open since 8.00), PINK into X3, the chain down to X2
+		WM(mo, 2300, -3296); WM(mo, 2500, -3296);
+		IsIn(mo, "dayInTheMarketByItsGateway", "market", 8);
+		WM(mo, 3100, -3296);
+		MarketToX3(mo, "day");
+		WV(mo, 2816, -1500); WV(mo, 2816, -1100); WV(mo, 2816, -960); Pause(15);
+		IsIn(mo, "dayDownTheChainIntoX2", "X2", 96);
+		// through YELLOW from its far side (204) into the shut Palace, at frame b; the night room; through RED into the
+		// shut bank's hall, out of 201's stub
+		Through(mo, "dayThroughYellowIntoThePalace", PAT_YELLOW, "palace");
+		PalaceBackToNightRoom(mo, "day");
+		Through(mo, "dayThroughRedIntoTheHall", BRASS, "hall");
+		// down the stair (its grille open), the lobby, the strongroom open: 7. VIOLET taken
+		HallDownTheStair(mo, "day");
+		WS(mo, 1200, 320); WS(mo, 1480, 320);
+		IsIn(mo, "dayInTheVault", "vault", 0);
+		TakeAt(mo, "tookViolet", violet, 1618 + SDX, 320 + SDY, 0);
+		// back up the stair with VIOLET, through RED from the hall into the night room
+		WS(mo, 1200, 320);
+		LobbyUpTheStair(mo, "violet");
+		Through(mo, "violetThroughRedIntoTheNightRoom", PAT_RED, "nightroom");
+		// 8. VIOLET swapped into the brass frame for RED: the way home
+		UseAt(mo, BRASS);
 		if (S())
 		{
-			Check("stillNight", !M().morning && M().waitFrom < 0 && Monsters() == 0, String.Format("%d monsters", Monsters()));
-			Done("map29Played");
+			let f = F(BRASS);
+			if (Check("violetSwappedIntoTheBrassFrame", f && f.door == violet && h.carried == b1 && b1.Label() == "RED" && h.wayOutBuilt,
+				SaidNow() .. "; " .. DoorS(violet) .. "; hand " .. Hand())) actions++;
+			Check("eightDoorActions", actions == 8, String.Format("%d", actions));
+			home6 = true;
+			Info(String.Format("home through VIOLET at t=%d, RED in hand", level.maptime));
+			Next();
 		}
+		W(mo, Off(BRASS, 40), 500);
+		if (S() && Ahead(mo, InAngle(BRASS) + 180, 40)) Next();
+		if (S() && Waited(70)) { Check("wentHome", false, "still in the level: " .. RW(mo)); Done("map29DayPlayed"); }
+	}
+	override void WorldUnloaded(WorldEvent e)
+	{
+		if (!Testing() || finished || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
+		Check("wentHomeThroughVioletWithRed", home6 && h && h.carried == b1 && b1.Label() == "RED", "hand " .. (h ? Hand() : "?"));
+		Done("map29DayPlayed");
+		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the next map's tests stay out)
+	}
+
+	// --- 7: the ways by the hour and the morning's conditions (posed starts; real movement and real USE) --------------
+	// posed at (x, y) facing ang, a door in the hand or not, the forward key held n tics: where he ends
+	void Try7(Actor mo, string name, bool carry, double x, double y, double ang, int n, double x1, double y1, double x2, double y2)
+	{
+		if (S()) { Hold(carry); Pose(mo, x, y, ang); Next(); }
+		RunOn(mo, ang, n);
+		Pause(12);
+		if (S())
+		{
+			Check(name, mo.pos.x >= x1 && mo.pos.x <= x2 && mo.pos.y >= y1 && mo.pos.y <= y2,
+				String.Format("%s; to end in (%.0f, %.0f)-(%.0f, %.0f)", RW(mo), x1, y1, x2, y2));
+			Next();
+		}
+	}
+	// posed facing ang, a real USE: what is said (and nothing else changes: the check's own)
+	void Says7(Actor mo, string name, double x, double y, double ang, string words)
+	{
+		if (S()) { Hold(false); Pose(mo, x, y, ang); Next(); }
+		UseNow(mo, ang);
+		Pause(3);
+		if (S()) { Check(name, h.said == words, SaidNow()); Next(); }
+	}
+	// the morning's look where he is: why not (or "" if it would begin now)
+	void Why7(Actor mo, string name, string why, int n = 12)
+	{
+		Pause(n);
+		if (S()) { Check(name, M().waitFrom < 0 && M().whyNot == why, String.Format("'%s'; %s", M().whyNot, RW(mo))); Next(); }
+	}
+	// posed somewhere inside, the hold off: no wait
+	void Inside7(Actor mo, string name, Vector2 p, string region)
+	{
+		if (S()) { M().testHold = false; Pose(mo, p.x, p.y, 0); Next(); }
+		Pause(12);
+		if (S()) { Check(name, M().waitFrom < 0 && Region(mo) == region && M().whyNot == "not on the street", String.Format("'%s'; %s", M().whyNot, RW(mo))); M().testHold = true; Next(); }
+	}
+	Actor demon7;
+	double lastX;
+	void Hours7(Actor mo)
+	{
+		if (S()) { FindDoors(); FindPink(); mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; M().testHold = true; Next(); }
+		// --- the night: the night's ways open, the day's shut
+		Try7(mo, "palaceFrontOpenAtNight", false, 2150, -3344, 180, 30, 1104, -3584, 2030, -3104);
+		Try7(mo, "archwayOpenAtNight", false, 2300, -1232, 0, 20, 2460, -1300, 3100, -1150);
+		Try7(mo, "wicketOpenAtNight", false, 2380, -2648, 0, 14, 2496, -2700, 2800, -2600);
+		Try7(mo, "gatewayNorthShutAtNight", false, 2300, -3296, 0, 30, 2048, -3400, 2400, -3200);
+		Try7(mo, "gatewaySouthShutAtNight", false, 2300, -3552, 0, 30, 2048, -3650, 2400, -3450);
+		Try7(mo, "gatewayShutToADoorAtNight", true, 2300, -3296, 0, 30, 2048, -3400, 2400, -3200);
+		Try7(mo, "gatewayShutFromTheMarketAtNight", false, 2560, -3296, 180, 30, 2416, -3400, 2700, -3200);
+		Says7(mo, "marketSaysAtNight", 2380, -3296, 0, Map29.MARKET_WORDS);
+		Says7(mo, "grilleSaysAtNight", 720 + SDX, 40 + SDY, 270, Map29.GRILLE_WORDS);
+		// a demon after him, he in the market: it does not come through
+		if (S())
+		{
+			Hold(false);
+			Pose(mo, 2700, -3296, 180);
+			mo.player.cheats &= ~CF_NOTARGET;
+			demon7 = Actor.Spawn("Demon", (2250, -3296, FloorAt((2250, -3296))));
+			demon7.target = mo;
+			demon7.SetState(demon7.SeeState);
+			Next();
+		}
+		if (S())
+		{
+			mo.vel = (0, 0, 0);
+			if (demon7) demon7.target = mo;
+			if (Waited(175))
+			{
+				Check("gatewaysShutToADemonAtNight", demon7 && demon7.health > 0 && demon7.pos.x < 2408 - 20 && Region(mo) == "market",
+					demon7 ? String.Format("demon at (%.0f, %.0f)", demon7.pos.x, demon7.pos.y) : "no demon");
+				if (demon7) demon7.Destroy();
+				mo.player.cheats |= CF_NOTARGET;
+				Next();
+			}
+		}
+		// --- the morning's conditions: one line hung
+		if (S()) { CutBy(mo, b1, PAT_RED); HangBy(mo, b1, BRASS); Pose(mo, 2224, -1500, 90); M().testHold = false; Next(); }
+		Why7(mo, "noMorningWithRedOnly", "the lines not hung");
+		if (S()) { M().testHold = true; CutBy(mo, b2, PAT_YELLOW); HangBy(mo, b2, FRAME_B); Next(); }
+		if (S()) { Check("bothLinesHungByScript", M().LinesHung(), DoorS(b1) .. "; " .. DoorS(b2)); M().testHold = true; Next(); }
+		// (YELLOW alone)
+		if (S()) { h.Unhang(F(BRASS)); b1.carried = false; b1.Hide(); M().testHold = false; Next(); }
+		Why7(mo, "noMorningWithYellowOnly", "the lines not hung");
+		if (S()) { M().testHold = true; Carry(b1); HangBy(mo, b1, BRASS); Next(); }
+		// both hung, he inside: no morning (the hold off at each place)
+		Pause(Map29.WORK_DELAY + 10);
+		if (S()) { Check("workTold", M().workTold && M().waitFrom < 0, SaidNow()); Next(); }
+		Inside7(mo, "noMorningInThePalace", (1610, -3344), "palace");
+		Inside7(mo, "noMorningInTheNightRoom", (1584, -3760), "nightroom");
+		Inside7(mo, "noMorningInTheHall", SP(400, 320), "hall");
+		Inside7(mo, "noMorningInTheLobby", SP(1140, 464), "lobby");
+		Inside7(mo, "noMorningInX1", (2640, -128), "X1");
+		Inside7(mo, "noMorningInX2", B(2700, -880), "X2");
+		Inside7(mo, "noMorningInX3", B(2700, -1616), "X3");
+		Inside7(mo, "noMorningInTheMarket", (2700, -3296), "market");
+		Inside7(mo, "noMorningInTheStaffPassage", (3500, -3184), "staff");
+		// on the street by the ways that change with the hour: not yet
+		if (S()) { M().testHold = false; Pose(mo, 2380, -1232, 0); Next(); }
+		Why7(mo, "noMorningInTheArchwaysMouth", "not on the street");
+		if (S()) { Pose(mo, 2330, -3424, 0); Next(); }
+		Why7(mo, "noMorningByTheMarketsGateways", "not on the street");
+		// a monster after him: not yet; dead, the morning would come
+		if (S())
+		{
+			M().testHold = true;
+			Pose(mo, 2224, -1500, 270);
+			mo.player.cheats &= ~CF_NOTARGET;
+			demon7 = Actor.Spawn("DoomImp", (2224, -2300, FloorAt((2224, -2300))));
+			demon7.target = mo;
+			demon7.SetState(demon7.SeeState);
+			Next();
+		}
+		if (S() && Waited(5)) { M().testHold = false; Next(); }
+		if (S()) { mo.vel = (0, 0, 0); if (Waited(30)) { Check("noMorningWithAMonsterAfterHim", M().waitFrom < 0 && M().whyNot == "a monster after him", String.Format("'%s'", M().whyNot)); Next(); } }
+		if (S()) { M().testHold = true; if (demon7) demon7.DamageMobj(null, null, 1000, 'None', DMG_FORCED); mo.player.cheats |= CF_NOTARGET; Next(); }
+		Why7(mo, "theMorningWouldComeWithTheMonsterDead", "");
+		// the five ways out of where the lines are hung: each lands him on the morning's ground or one step from it
+		// the Palace's front
+		if (S()) { Hold(false); Pose(mo, 1990, -3344, 0); Next(); }
+		WM(mo, 2100, -3344);
+		Out7(mo, "palaceFront", 2200, -3344);
+		// the wicket, out of the hall (empty hands)
+		if (S()) { Pose(mo, 60 + SDX, 232 + SDY, 180); Next(); }
+		RunOn(mo, 180, 12);
+		Out7(mo, "wicket", 2300, -2648);
+		// X1's way out (dropped into from X2), into its hall, out to the street
+		if (S()) { Pose(mo, 2528, -150, 270); Next(); }
+		WM(mo, 2528, -330); WM(mo, 2440, -330); WM(mo, 2380, -330);
+		Out7(mo, "x1", 2280, -330);
+		// X2's and X3's ways out
+		if (S()) { Pose(mo, B(2700, -976).x, B(2700, -976).y, 180); Next(); }
+		X2OutToStreet(mo, "x2Out");
+		Out7(mo, "x2", 2250, -976);
+		if (S()) { Pose(mo, B(2700, -1616).x, B(2700, -1616).y, 180); Next(); }
+		X3OutToStreet(mo, "x3Out");
+		Out7(mo, "x3", 2250, -1616, true);
+		// the wait, there (X3's way out): frozen, the far words; the ways at their day
+		if (S() && M().morning)
+		{
+			let m = M();
+			Check("theMorningAfterX3sWayOut", m.hoursDone == 15 && m.farTurn && !(mo.player.cheats & CF_TOTALLYFROZEN), String.Format("hours %d far %d", m.hoursDone, m.farTurn));
+			Next();
+		}
+		if (S() && M().gateDown && Waited(2)) { Check("farWordsAtX3sWayOut", h.said == Map29.FAR_TURN_WORDS, SaidNow()); Next(); }
+		// --- the day: the night's ways shut, the day's open
+		Try7(mo, "palaceFrontShutByDayFromTheStreet", false, 2150, -3344, 180, 30, 2048, -3420, 2400, -3260);
+		Try7(mo, "palaceFrontShutByDayFromInside", false, 1990, -3344, 0, 30, 1104, -3420, 2032, -3260);
+		Says7(mo, "palaceSaysByDay", 2090, -3344, 180, Map29.PALACE_WORDS);
+		Says7(mo, "palaceBackExitSaysByDay", 1180, -3520, 180, Map29.PALACE_WORDS);
+		Try7(mo, "palaceBackExitShutByDay", false, 1180, -3520, 180, 30, 1136, -3600, 1400, -3440);
+		Try7(mo, "palaceBackExitShutByDayFromTheLane", false, 1060, -3520, 0, 30, 900, -3600, 1120, -3440);
+		Try7(mo, "archwayShutByDay", false, 2300, -1232, 0, 30, 2048, -1300, 2448, -1150);
+		Try7(mo, "archwayShutByDayFromTheYard", false, 2560, -1232, 180, 30, 2448, -1300, 2800, -1150);
+		Says7(mo, "archwaySaysByDay", 2420, -1232, 0, Map29.YARD_WORDS);
+		Try7(mo, "wicketShutByDay", false, 2380, -2648, 0, 20, 2048, -2700, 2480, -2600);
+		Try7(mo, "wicketShutByDayFromTheHall", false, 60 + SDX, 232 + SDY, 180, 20, 2496, -2700, 2800, -2600);
+		Says7(mo, "wicketSaysByDay", 2450, -2648, 0, Map29.WICKET_WORDS);
+		Says7(mo, "staffDoorSaysByDay", 3262, -3184, 180, Map29.STAFF_WORDS);
+		Pause(60);
+		if (S()) { Check("staffDoorShutByDay", NightDoorGap() < 1, String.Format("gap %.0f", NightDoorGap())); Next(); }
+		Try7(mo, "staffDoorShutByDayWalked", false, 3300, -3184, 180, 20, 3220, -3232, 3696, -3136);
+		Try7(mo, "gatewayNorthOpenByDay", false, 2300, -3296, 0, 30, 2416, -3400, 3216, -3200);
+		Try7(mo, "gatewaySouthOpenByDay", true, 2300, -3552, 0, 30, 2416, -3650, 3216, -3450);
+		Try7(mo, "gatewayOpenByDayFromTheMarket", true, 2560, -3552, 180, 30, 2048, -3650, 2400, -3450);
+		// by day YELLOW taken down from b and carried on: through RED to the hall, down the stair, and back; hung again
+		if (S()) { Hold(false); Pose(mo, 1300, -3344, 180); Next(); }
+		UseAt(mo, FRAME_B);
+		if (S()) { Check("yellowTakenDownByDay", h.carried == b2 && b2.Label() == "YELLOW" && !F(FRAME_B).door, SaidNow() .. "; " .. DoorS(b2)); Next(); }
+		PalaceBackToNightRoom(mo, "yellowByDay");
+		Through(mo, "yellowByDayThroughRedIntoTheHall", BRASS, "hall");
+		HallDownTheStair(mo, "yellowByDay");
+		if (S()) { Check("yellowByDayInTheLobby", h.carried == b2, RW(mo)); Next(); }
+		LobbyUpTheStair(mo, "yellowByDay");
+		Through(mo, "yellowByDayThroughRedIntoTheNightRoom", PAT_RED, "nightroom");
+		NightRoomToFrameB(mo);
+		Hang(mo, "yellowHungInBAgainByDay", FRAME_B, b2, PAT_YELLOW);
+		// RED taken down by day, and hung again
+		PalaceBackToNightRoom(mo, "redByDay");
+		UseAt(mo, BRASS);
+		if (S()) { Check("redTakenDownByDay", h.carried == b1 && !F(BRASS).door, SaidNow() .. "; " .. DoorS(b1)); Next(); }
+		Hang(mo, "redHungAgainByDay", BRASS, b1, PAT_RED);
+		if (S()) { Check("theWayStillOpen", LinkedTo(BRASS, PAT_RED) && LinkedTo(FRAME_B, PAT_YELLOW) && M().GrilleOpen(), ""); Done("map29Hours"); }
+	}
+	// after a way out: where it lands him (the morning's look), then one step on towards (x, y): it would begin. The last
+	// (real): the hold off, the wait begins there
+	void Out7(Actor mo, string name, double x, double y, bool real = false)
+	{
+		Pause(6);
+		if (S()) { Info(String.Format("%s's way out lands him %s: '%s'", name, RW(mo), M().whyNot)); lastX = mo.pos.x; Next(); }
+		if (S() && (M().whyNot == "" || Go(mo, (x, y), 200))) Next();
+		Pause(6);
+		if (S())
+		{
+			Check(name .. "WayOutLandsOnTheMorningsGround", M().whyNot == "" && Region(mo) == "street" && abs(mo.pos.x - lastX) <= 112,
+				String.Format("'%s'; %s", M().whyNot, RW(mo)));
+			if (real) M().testHold = false;
+			Next();
+		}
+		if (real)
+		{
+			Pause(10);
+			if (S()) { Check(name .. "TheWaitBegins", M().Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN), RW(mo)); Next(); }
+		}
+	}
+
+	// --- 8: save and load during the wait and after the morning (the cfg: save, wait, load) -------------------------
+	void Save8(Actor mo)
+	{
+		let m = M();
+		if (S()) { FindDoors(); mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; CutBy(mo, b1, PAT_RED); HangBy(mo, b1, BRASS); CutBy(mo, b2, PAT_YELLOW); HangBy(mo, b2, FRAME_B); Pose(mo, 2224, -1500, 270); Next(); }
+		if (S() && m.waitFrom >= 0) { Info(String.Format("the wait begins at t=%d", level.maptime)); Next(); }
+		if (S() && loaded >= 1)
+		{
+			Check("loadedDuringTheWait", loadWaiting && m.Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN) && !m.morning, String.Format("t=%d; from %d; hours %d", level.maptime, m.waitFrom, m.hoursDone));
+			Next();
+		}
+		if (S() && m.morning)
+		{
+			Check("theMorningAfterTheLoad", m.hoursDone == 15 && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== "AJ22SKY" && m.farTurn, String.Format("hours %d; sky %s", m.hoursDone, SkyName()));
+			Next();
+		}
+		if (S() && loaded >= 2)
+		{
+			Check("loadedAfterTheMorning", m.morning && m.hoursDone == 15 && !m.Waiting() && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== "AJ22SKY",
+				String.Format("t=%d; hours %d; sky %s", level.maptime, m.hoursDone, SkyName()));
+			Next();
+		}
+		Try7(mo, "gatewayOpenAfterTheLoad", false, 2300, -3296, 0, 30, 2416, -3400, 3216, -3200);
+		Try7(mo, "archwayShutAfterTheLoad", false, 2300, -1232, 0, 30, 2048, -1300, 2448, -1150);
+		Try7(mo, "palaceShutAfterTheLoad", false, 2150, -3344, 180, 30, 2048, -3420, 2400, -3260);
+		if (S()) { Check("grilleOpenAfterTheLoad", m.GrilleOpen() && !(L(GRILLE).flags & Line.ML_BLOCKING), ""); Done("map29Saved"); }
 	}
 
 	// --- 2: the fourth version's ways, by real movement (walks as mode 11's; points as seen in the body) ----------

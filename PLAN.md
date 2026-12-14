@@ -62684,7 +62684,8 @@ proof**, which the build's first stage owes.
    YELLOW ends in 109 as well (4 kinds of end); with the archway open by day 74 states are stuck. So MAP30's THEN,
    whose Palace is open, is later the same day (the matinee), and its gated archway is right as built.
 6. **Two things new on the ground**: a door from the bank's lobby into the market that opens from the lobby and only
-   at night (by day a market stall stands before it; open by day, 60 states stuck: YELLOW taken off b can be carried
+   at night (by day a market stall stands before it (given up at stage 2: the door is locked by day, its sign says so);
+   open by day, 60 states stuck: YELLOW taken off b can be carried
    out of the bank and never back into the shut Palace); and the grille on the stair from the lobby up to the hall
    stands open by day with the time lock (the way VIOLET goes up; without it no solution).
 7. **The size: 8 door actions (P) or 9 (Q); the version built has 11.** Claude's aim of twice 11 (decision 7, "not
@@ -62806,7 +62807,9 @@ Everything below is Claude's reading of them and Claude's design; he was told 1 
    board VAULT OPENS on the porch as pointers to waiting (the time lock's own plate stays), `LinesHung`'s sentence
    "The benches are the place to wait". The benches stay as furniture where the place has them (the forecourt's
    faces the gate; the porch's may go for RED's pattern, below). The wait's show stays, played over him walking: the
-   light, the sky, the clocks running from 23.50 to 11.45, the lamps out; he is not frozen.
+   light, the sky, the clocks running from 23.50 to 11.45, the lamps out; he is not frozen. (Corrected at stage 2,
+   2026-12-14: the wait is the one built, StartWait, PassTheNight, EndWait: he is held for its ten seconds and turned
+   north. It begins by itself on the street, "Stage 2 as built" below.)
    **Open, for the turn's stage:** decision 5's marine was to be watched through the gate's bars from the bench. The
    morning now finds him at the Palace's door, 3,400 south of the gate, opposite the market's gateway (which opens as
    he looks at it: the day's first way). Where the marine is seen from is not decided: the Palace's screen, which
@@ -62837,7 +62840,8 @@ run):
 - **The night door, lobby to market**: a passage from the lobby's south wall round the service stair to the market
   hall's east wall at y -3232..-3136, a staff door at the market's end that opens from the passage only and shows no
   door to the market. By day a stall stands against it (it opens onto the stall's back). MAP30's market THEN gets
-  the same stall.
+  the same stall. (Given up at stage 2: no stall; by day the door is locked from the passage, its sign's third line
+  LOCKED IN MARKET HOURS, USE "Locked in market hours.")
 - **The stair's grille**: the service stair's squeeze becomes a grille, shut at night, open with the time lock.
 - **By day shut, and as MAP30 THEN shows them where it shows them**: the archway (MAP30's iron gate, dark behind),
   the wicket, the Palace's front and its back exit (MAP30 THEN has them open: its THEN is the afternoon; the hours
@@ -62886,6 +62890,38 @@ Every other proof unchanged: the 32 puzzles the build proves (every `tools/map_*
 `prove.proof()` with the old and the new `solve.py`, and the solver's own checks (blank, fitter, hatch, trio) and
 `puzzle21` to `puzzle24` and `puzzle_night` run as they are: the outputs are the same byte for byte (the old ones also
 the same as the build's kept `build/proofs.json`).
+
+**Stage 1 as built** (task `map29-v4`, the worker on Opus, 2026-12-14): the ground; the night playable.
+- *What stands where.* X1 on the old night room's ground (floor 0; its way out a drop of 48 into its hall, one way).
+  X2, X3 and their chain are a body at (1536, -2816) from MAP30's coordinates, joined by fixed doorways
+  (`backrooms.joint`, joints 4, 5, 6: lines 154/254, 155/255, 156/256): X2 with pattern 204 (plate AJ29P4X) and frame
+  109, X3 with PINK's far side 206 and frame 110; X2's and X3's ways out onto the street (X3's under a coping and
+  roof slabs, tags 2985, 2986). `tools/backrooms.py` is the one description of the back rooms, MAP30's and MAP29's
+  (shifted). Frame c (107) in the market's east wall with PINK, ten years old from the start (`ajarmap.door(old=10)`).
+  Frame b (106) a bay with its plate on the auditorium's wall (AJ29B4P). The night room with the brass frame 190
+  south of the Palace (x 1424..1744, y -3936..-3680, floor 48). The night door (tag 2987) from the lobby's staff
+  passage into the market, opened from the passage only (sign AJ29NM). The grille (line 2977) at the service stair's
+  head, the stair 64 wide. RED's pattern 201 in the hall's west wall (sdp(0, 288..352), plate AJ29P1H). Two blanks on
+  the rack. PUZZLE `puzzle29v4.puzzle(b_takes=(YELLOW, VIOLET))`. Gone: the old night room, the porch's bench and the
+  benches' wait (Map29Bench, 20571), the exchange's window at -1024, patterns 150..152 with their bays and stands.
+  `tools/map_secondfix_v4.py` lays it.
+- *The nine adjustments.* 1 RED's pattern 201 with a stub of 32. 2 The porch's pier back as a body to the soffit
+  (128), not to 512. 3 Frame b's plate on the auditorium's wall (`ajarmap.bay(plate=0)` leaves it to the caller).
+  4 The street lamp at (2376, -1600) to -1696: he dropped out of X3 onto it (and to -1760 at stage 2: its pool lit the
+  front under the opening). 5 The sky rule skips `d_under_coping` (X3's corridor); X3's way out has its sky at 360.
+  6 The night door rises to about 92 (the test waits 64 tics). 7 The start at (2288, -120); the clock and board on
+  the pier. 8 The grille's id 2977 is in the town's reserved range, used once in MAP29. 9 The site frame and the
+  stray places kept out of PUZZLE (`daybreak` refuses `sites` and `pool`).
+- *The lab* (`tools/m29v4`, LAB29, not in the package): each joint walked both ways, empty and with a door; a monster
+  crosses a joint only by walking through it (it neither sees nor seeks him through it); a save and load standing in a
+  joint holds; PINK in c linked and ten years old.
+- *The modes.* Rewritten 1, 2, 3, 4; repaired 11, 13, 16, 20, 21, 44, 45 (40 and 48 the new start); gone 15, 17, 18,
+  22 (bench, seat, porch); kept 5, 10, 12, 14, 19, 23..31, 40..43, 46..48.
+- *The checks* (the last package): solvable in 8 door actions, 469 states, 0 stuck; every mode passed (1 48 checks,
+  2 24, 3 23, 11 27, 13 52, 14 19, 19 56, 23 24, 24 12, 25 10, 28 13, 40 33, 41 11, 42 6, 43 6, 44 15, 45 8, 46 6,
+  47 6, 48 15; the rest pictures); squarecheck 0; mapcheck main's 4 notes; thingcheck 0, itemcheck 0; bandcheck
+  148 steps and 54 lintels (main 118, 51: the back rooms' steps as MAP30's, the night room's and the night door's
+  lintels); MAP30's wad and the classic package byte for byte main's.
 
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 

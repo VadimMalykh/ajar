@@ -404,6 +404,7 @@ class Map29 : EventHandler
 	bool farTurn;              // the turn came with him far from door 4: the far words when the gate comes down
 	Array<Actor> hoursVoices;
 	string whyNot;             // (the tests) why the morning has not begun, as of the last look
+	bool testHold;             // (the tests) the morning held while the conditions are looked at (whyNot still kept)
 
 	static Map29 Get() { return Map29(EventHandler.Find("Map29")); }
 	static bool MorningHasCome() { let m = Get(); return m && m.morning; }
@@ -610,7 +611,7 @@ class Map29 : EventHandler
 	{
 		if (morning || waitFrom >= 0 || level.maptime % 5) return;
 		whyNot = NotYet(mo);
-		if (whyNot == "") StartWait(mo);
+		if (whyNot == "" && !testHold) StartWait(mo);
 	}
 
 	// --- the strongroom door --------------------------------------------------------------------------------------

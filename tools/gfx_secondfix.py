@@ -23,8 +23,8 @@ The morning (stage 1: src/zscript/map29.zs):
   sprites AJ2EA0    a bar of the gate, fallen (a flat sprite on the ground)
   textures/AJ29TL   the plates beside the strongroom door, 128 by 336 (MAP01's hall wall, as AJ29CK): two brass plates,
                     TIME LOCK / OPENS 11.45 A.M. (the morning's time: the clocks stand at 23.50, ten to midnight) at 104..76
-                    over the floor, and under it PLEASE WAIT / ON THE PORCH at 56..28 (2026-12-10)
-  sprites AJ2GA0    the board over the porch's bench, VAULT OPENS / 11.45 A.M. in the sign's gilt on black (as AJ29S1),
+                    over the floor (the plate under it, from 2026-12-10, went with the benches' waits)
+  sprites AJ2GA0    the board on the porch's pier, VAULT OPENS / 11.45 A.M. in the sign's gilt on black (as AJ29S1),
                     a wall sprite (map29.zs Map29Board) drawn 256 by 112 and scaled to 128 by 56
   textures/AJ29W1   the department store's show window (MAP08's front, look 3, as AJ8YB3: its upper windows as there)
                     with its holland blind down for the night: buff linen, a wooden lath and a ring pull at its foot
