@@ -797,8 +797,9 @@ START = dict(x=BENCH["x"], y=-120, angle=270)        # the fourth version (2026-
 # lamp, which stood at (2376, -200) and closed the way round the bench's east end with the front, is gone)
 STREET_LAMPS = [(2072, -200), (2204, -152),
                 (2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
-                (2376, -640), (2376, -1120), (2376, -1600), (2376, -2080), (2376, -2462),
+                (2376, -640), (2376, -1120), (2376, -1696), (2376, -2080), (2376, -2462),
                 (2072, -2920), (2456, -2920)]                   # (the last two light the building across the end)
+# (2376, -1696: at -1600 until 2026-12-14, under X3's way out, the fourth version: one dropping out of it stood on it)
 SD = (2496, -2880)                      # MAP01's (0, 0) here
 SD_FRONT = 2480                         # the safe deposit's stone front (its hall's west wall is at SD[0])
 SD_N = SD[1] + 832                      # the north end of its frontage (the gallery's north wall)
