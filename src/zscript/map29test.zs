@@ -128,7 +128,7 @@ class Map29Test : EventHandler
 
 	// Looking by hand (ajar_autotest 99 on MAP29, a cfg of console lines): "netevent m29pose x y angle" stands him there
 	// (m29body: a point of the body, as seen), "netevent m29pitch p", "netevent m29morning" the morning at once,
-	// "netevent m29wait" the wait begun where he stands. Nothing else of the tests runs in mode 99.
+	// "netevent m29wait" the wait begun where he stands, "netevent m29lines" the two lines hung. Nothing else of the tests runs in mode 99.
 	double lookPitch;
 	override void NetworkProcess(ConsoleEvent e)
 	{
@@ -141,6 +141,14 @@ class Map29Test : EventHandler
 		else if (e.Name ~== "m29body") { Vector2 q = B(e.Args[0], e.Args[1]); Pose(mo, q.x, q.y, e.Args[2], lookPitch); }
 		else if (e.Name ~== "m29morning") { let m = Map29.Get(); if (m) m.MorningNow(mo); }
 		else if (e.Name ~== "m29wait") { let m = Map29.Get(); if (m) m.StartWait(mo); }
+		else if (e.Name ~== "m29lines")        // the night's two lines hung by script: RED in the brass frame, YELLOW in b
+		{
+			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			FindDoors();
+			let m = Map29.Get();
+			if (m) m.testHold = true;           // (the morning only by m29morning or m29wait)
+			if (b1 && b2) { CutBy(mo, b1, PAT_RED); HangBy(mo, b1, BRASS); CutBy(mo, b2, PAT_YELLOW); HangBy(mo, b2, FRAME_B); }
+		}
 		else return;
 		Console.Printf("AJARTEST look %s %d %d %d at (%.0f, %.0f, %.0f)", e.Name, e.Args[0], e.Args[1], e.Args[2], mo.pos.x, mo.pos.y, mo.pos.z);
 	}
