@@ -490,16 +490,21 @@ def build(M):
     # --- the doorway from the street: open, 128 by 128, under the canopy
     # (stage 2 of the fourth version: its doors in it, a leaf 4 thick, open at night and shut from 0.00, Map29.Hours; the
     # two faces USE: by day the Palace's words, Map29Voice 2)
-    d1, d2 = ENTRY_DOOR
+    # (MAP29 only, the level whose M has HOURS_TID: MAP30's town is as it was)
+    hours = getattr(M, "HOURS_TID", None)
     entry = dict(floor=PAVE, ceil=CANOPY_Z[0], light=LIGHT["foyer"], wall="AJTRIM", ftex=M.SLABS, ctex=CIN["FC"])
-    m.sector(rect(ENTRY[0], ENTRY[1], d1, ENTRY[3]), **entry)
-    m.sector(rect(d1, ENTRY[1], d2, ENTRY[3]), **dict(entry, wall=PALACE_DOORS, id=PALACE_DOOR_TAG))
-    m.sector(rect(d2, ENTRY[1], ENTRY[2], ENTRY[3]), **entry)
-    for x in ENTRY_DOOR:
-        m.line((x, ENTRY[1]), (x, ENTRY[3]), upper=PALACE_DOORS, special=130, args=(M.HOURS_TID,), playeruse=True,
-               playeruseback=True, repeatspecial=True)
-    for y in (ENTRY[1], ENTRY[3]):
-        m.line((d1, y), (d2, y), lower="AJTRIM", upper="AJTRIM")              # the doors' track
+    if hours is None:
+        m.sector(rect(*ENTRY), **entry)
+    else:
+        d1, d2 = ENTRY_DOOR
+        m.sector(rect(ENTRY[0], ENTRY[1], d1, ENTRY[3]), **entry)
+        m.sector(rect(d1, ENTRY[1], d2, ENTRY[3]), **dict(entry, wall=PALACE_DOORS, id=PALACE_DOOR_TAG))
+        m.sector(rect(d2, ENTRY[1], ENTRY[2], ENTRY[3]), **entry)
+        for x in ENTRY_DOOR:
+            m.line((x, ENTRY[1]), (x, ENTRY[3]), upper=PALACE_DOORS, special=130, args=(hours,), playeruse=True,
+                   playeruseback=True, repeatspecial=True)
+        for y in (ENTRY[1], ENTRY[3]):
+            m.line((d1, y), (d2, y), lower="AJTRIM", upper="AJTRIM")          # the doors' track
     m.line((fx2, ENTRY[1]), (fx2, ENTRY[3]), upper=CIN["F"], dontpegtop=True)
 
     # =============================================================================================================
@@ -576,9 +581,13 @@ def build(M):
         if STALL_KINDS[k] == "scales":                                              # its scales, its baskets stacked
             feats.append(body((s[0] + 16, s[1] + 24, s[0] + 40, s[1] + 40), HALL_FLOOR + 60, "AJ29WS", ftex="AJ29WT"))
             feats.append(body((s[2] - 40, s[3] - 40, s[2] - 16, s[3] - 16), HALL_FLOOR + 72, "AJ29BK", ftex="AJ29BJ"))
-    for g1, g2 in LEAVES:                   # (stage 2: folded back only by day; at night they shut the gateways, and
-        feats.append(body((hx1, g1, hx1 + 8, g2), HALL_FLOOR, MKT_LEAF, ftex=M.SLABS,   # here is the floor: they rise
-                          raw=dict(moreids=str(MARKET_LEAF_TAG))))                     # at 8.00, Map29.Hours)
+    hours = getattr(M, "HOURS_TID", None)
+    for g1, g2 in LEAVES:                   # (MAP29, stage 2: folded back only by day; at night they shut the gateways,
+        if hours is None:                   # and here is the floor: they rise at 8.00, Map29.Hours)
+            feats.append(body((hx1, g1, hx1 + 8, g2), HALL_FLOOR + 192, MKT_LEAF))
+        else:
+            feats.append(body((hx1, g1, hx1 + 8, g2), HALL_FLOOR, MKT_LEAF, ftex=M.SLABS,
+                              raw=dict(moreids=str(MARKET_LEAF_TAG))))
     for cx, cy in COLUMNS:
         feats.append(body((cx - 8, cy - 8, cx + 8, cy + 8), HALL_CEIL, MKT_COLUMN))
     feats.append((COLD_BOX, dict(d_hole=1)))
@@ -587,14 +596,16 @@ def build(M):
                    ftex=M.SLABS, ctex=GLASS_ROOF, id=MARKET_TAG)
     drop_holes(since)
     for g1, g2 in GATEWAYS:
-        for a, b in ((M.EF, M.EF + 8), (M.EF + 8, hx1)):                   # (split where the gates shut: stage 2)
+        for a, b in (((M.EF, hx1),) if hours is None else ((M.EF, M.EF + 8), (M.EF + 8, hx1))):  # (MAP29: split
             m.sector(rect(a, g1, b, g2), floor=HALL_FLOOR, ceil=HALL_FLOOR + 192, light=LIGHT["market"], wall="AJTRIM",
                      ftex=M.SLABS, ctex="AJTRIMF")
         m.line((hx1, g1), (hx1, g2), upper=MKT_WALL, dontpegtop=True)
         # the gates shut across it at night (stage 2): blocking him, a carried door and every monster, seen through;
         # gone from 8.00 (Map29.Hours); USE at night, the market's words (Map29Voice 6)
+        if hours is None:                                                   # (where the gates shut: stage 2)
+            continue
         m.line((M.EF + 8, g1), (M.EF + 8, g2), id=MARKET_GATE_ID, mid=MARKET_GATE_SHUT, midboth=True, blocking=True,
-               blockmonsters=True, special=130, args=(M.HOURS_TID,), playeruse=True, playeruseback=True,
+               blockmonsters=True, special=130, args=(hours,), playeruse=True, playeruseback=True,
                repeatspecial=True)
     # the hall's walls: the front's inside, the sides; the cold store's outside
     cx1, cy1, cx2, cy2 = COLD_BOX
