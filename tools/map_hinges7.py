@@ -498,6 +498,20 @@ recess((32, 2304), (32, 2368), (-1, 0), 0, 104, 201)                         # t
 # top of it: the sky comes down to 48 along its foot instead (SHELF), and the
 # bank ends there, with the wood's tops over it.
 SHELF = dict(ceil=48, wall="AJ7XR")
+
+
+def bridge_wreck():
+    """What is left of the footbridge that MAP28 blows up (Vadim, 2026-12-16: "should we add here leftovers of the
+    bridge, that we demolish later?"): MAP28 NOW's wreck as it lies after the blast, at the same coordinates and in
+    the same pictures (map_return_hill.wreck_landed: three lengths of the deck at -110, -120 and -125, the gaps between
+    them to the rock, snapped joists, two parapets lying beside it, three trestle posts snapped and standing, one
+    lying aslant). Nothing of it is a way: its highest walked piece is 110 under either bank, its posts (8 by 8, 44 to
+    56 high) are climbed by nobody. Unlit, unsaid. (Imported here, not at the top: map_return_hill imports this
+    module.)"""
+    import map_return_hill
+    return map_return_hill.wreck_landed()
+
+
 fit((-992, 2400, 800, 2592), [
     ((-992, 2576, -480, 2592), SHELF), ((-864, 2512, -704, 2592), SHELF),
 ] + [
@@ -505,7 +519,7 @@ fit((-992, 2400, 800, 2592), [
     for i in range(8)] + [
     ((-848, 2528, -720, 2592), low(PIT)),
     ((200, 2464, 328, 2528), dict(ftex="AJWATER")),
-], above=LOOK and "AJ7XR", floor=PIT, light=NIGHT - 20, ftex=ROCKF, **WILD)
+] + bridge_wreck(), above=LOOK and "AJ7XR", floor=PIT, light=NIGHT - 20, ftex=ROCKF, **WILD)
 for a, b in (((-992, 2576), (-864, 2576)), ((-864, 2576), (-864, 2512)), ((-864, 2512), (-704, 2512)),
              ((-704, 2512), (-704, 2576)), ((-704, 2576), (-480, 2576))):
     m.line(a, b, mid="AJ7XT", midboth=True, upper="-", midraise=128)
@@ -791,7 +805,7 @@ things(ROCKETS, (-640, 2224))
 # the ravine and its cave
 things(SPECTRE, (-400, 2500), (0, 2520), (700, 2500), angle=180)
 things(DEMON, (-600, 2540), (400, 2460), angle=180)
-things(IMP, (-900, 2520), (100, 2560), angle=0)
+things(IMP, (-900, 2520), (160, 2496), angle=0)                             # (the second at (100, 2560) until 2026-12-16: a post of the bridge's wreck stands there now)
 things(MEDIKIT, (760, 2560))
 things(SHELLBOX, (-960, 2560))
 things(SPHERE, (-720, 2760))

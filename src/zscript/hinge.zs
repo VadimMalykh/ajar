@@ -107,6 +107,9 @@ class AjarHinge : EventHandler
 	const FOUND_COLOUR = 1;        // RED
 	const TEN_A = 121;             // the ten-year door's frame AFTER, and on the eve
 	const TEN_E = 141;
+	const GATE_LINE = 953;         // MAP27 (2026-12-16): the found room's gate's line AFTER, FR's side (tools/map_vacant.py
+	                               // secret_room): no wide door through it either way (Narrow), so the secret night room's
+	                               // own door (BLUE, 128) stays in the room behind it. The lab's gate has no such line.
 	const OPEN = 56;               // a Doom door this far open is walked through (the player's height); (since 2026-12-08 a
 	                               // MOVED doorway's portal is on while its door is open at all: only a far face whose sector
 	                               // is not free still waits for OPEN)
@@ -131,7 +134,7 @@ class AjarHinge : EventHandler
 	Array<string> faceTop;                 // per door n: the AFTER frame face's own upper texture (id's door)
 	int musicSet;
 	int foundTakenSays, foundHungSays, foundRefuseSays, narrowSays;     // (the tests)
-	int narrowSaidAt[2];             // per frame line (AFTER, the eve)
+	int narrowSaidAt[3];             // per frame line (AFTER, the eve), and MAP27's gate (GATE_LINE)
 	bool foundTook, foundHad, foundAsFound, foundKnown;
 	int afterSaidAt, afterSays;
 	int syncs;                             // (the tests) line changes made by Sync
@@ -491,14 +494,15 @@ class AjarHinge : EventHandler
 	}
 
 	// The ten-year door's frame lets no door wider than itself through: its lines (both times) block the player
-	// while a wide door is in hand; walked into, it says so (once in three seconds at each).
+	// while a wide door is in hand; walked into, it says so (once in three seconds at each). MAP27's gate (64 wide,
+	// GATE_LINE) the same, walked into from either side (2026-12-16: 128 in 64; the secret night room's own door).
 	void Narrow()
 	{
 		let mo = players[consoleplayer].mo;
 		bool wide = h.carried && DoorWide(h.carried) > 64 + 1;
-		for (int k = 0; k < 2; k++)
+		for (int k = 0; k < 3; k++)
 		{
-			Line l = L(k ? TEN_E : TEN_A);
+			Line l = L(k == 2 ? GATE_LINE : k ? TEN_E : TEN_A);
 			if (!l) continue;
 			if (!wide) { l.flags &= ~Line.ML_BLOCK_PLAYERS; continue; }
 			l.flags |= Line.ML_BLOCK_PLAYERS;
@@ -506,12 +510,13 @@ class AjarHinge : EventHandler
 			// walked into: in front of it within the walker's reach, between its ends, facing it (BlockingLine is not
 			// kept for this line: measured, 2026-12-05)
 			Vector2 d = l.delta.Unit(), n = (d.y, -d.x), r = mo.pos.xy - l.v1.p;
+			if (k == 2 && (r dot n) < 0) n = -n;          // (the gate: from either side)
 			double off = r dot n, along = r dot d;
 			if (off < 0 || off > mo.radius + 6 || along < 0 || along > l.delta.Length()) continue;
 			if (abs(Actor.DeltaAngle(mo.angle, VectorAngle(-n.x, -n.y))) > 60) continue;
 			narrowSaidAt[k] = level.maptime ? level.maptime : 1;
 			narrowSays++;
-			h.Say(String.Format("The %s door is too wide for this frame.\nIt does not go through with you.", h.carried.Label()));
+			h.Say(String.Format("The %s door is too wide for this %s.\nIt does not go through with you.", h.carried.Label(), k == 2 ? "gate" : "frame"));
 		}
 	}
 

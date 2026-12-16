@@ -17,7 +17,7 @@ ALIGNED; 256 high but for those marked):
   AR the archive    PU 192 the pump room     EX the experiment hall
   EV 160 the way from it to the night room
 Furniture, from the side (aligned unless marked):
-  PI 256 a pillar of the lobby (one face, not aligned)   DS 40 the desk
+  PI 256 a pillar of the lobby (one face, not aligned; Post Box's, 3, aligned)   DS 40 the desk
   US 48 the cloakroom's counter     B4, B6, B9  a bench of the lab, 48, 64, 96
   TS 32 a table     GF 128 the gallery's front: the servery
   SK 256 a stack of the archive     TK 64 a tank     PS 64 a platform
@@ -56,7 +56,7 @@ DIGITS.update({"J": ("00111", "00010", "00010", "10010", "01100"),
 LOOKS = (1, 2, 3)
 WALLS = ("LB", "CK", "CO", "LA", "CA", "AR", "PU", "EX", "EV")
 SIDES = ("DS", "US", "B4", "B6", "B9", "TS", "GF", "SK", "TK", "PS")
-ALIGNED = {f"AJI{p}{n}" for p in WALLS + SIDES for n in LOOKS}
+ALIGNED = {f"AJI{p}{n}" for p in WALLS + SIDES for n in LOOKS} | {"AJIPI3"}    # (Post Box's pillar since 2026-12-16: pillar())
 HEIGHT = {"CK": 160, "PU": 192, "EV": 160}
 
 CREAM, OAK, MARB, GILT = (226, 212, 180), (124, 84, 50), (34, 30, 34), (204, 168, 86)
@@ -360,17 +360,18 @@ def pillar(n):
         im.rect(0, 236, 64, 256, MARB)
     elif n == 2:                                                 # small blue tile round a square column
         im = pile(256, [(line, 6, AL), (mosaic, None, (PB, PB, shade(PB, 0.8), (88, 136, 170), WH)), (line, 8, DARK)], 1202)
-    else:                                                        # the wall's two coats; a notice pasted on
+    else:                                                        # the wall's two coats, worn
+        # (2026-12-16, Vadim on MAP18's entrance hall, "this things on the column don't look correct": the notice
+        # pasted on it, 32 wide, and a dark line at each edge stood in pieces round every column whose faces a pool of
+        # light cuts in two (each piece began the picture again). Since then no notice, no edge lines, and the
+        # picture laid by where it is (ALIGNED): the plaster and its wear run on round the column, cut or not)
         im = pile(256, [(plain, None, DIRTY, 0.04), (line, 3, shade(IGREEN, 0.6)), (plain, 125, IGREEN, 0.03),
                         (line, 8, (62, 52, 46))], 1203)
         peel(im, rnd, 130, 244, 6, (176, 168, 140))
-        im.rect(16, 76, 48, 116, (226, 220, 196))
-        for y in range(82, 112, 5):
-            im.rect(20, y, 20 + rnd.randrange(14, 25), y + 1, (90, 86, 80))
+        for y in range(82, 112, 5):                              # (the notice's draws, so that the wear lies as before)
+            rnd.randrange(14, 25)
         scuffs(im, rnd, 180, 248, 20, (40, 36, 32))
         grime(im, rnd)
-        for x in (0, 63):
-            im.rect(x, 0, x + 1, 256, shade(DIRTY, 0.6))
     im.noise(3, 1210 + n)
     return im
 

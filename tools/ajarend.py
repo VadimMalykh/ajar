@@ -81,7 +81,17 @@ RISE = 64                   # the capsule's floor over the watched cell's (MAP31
 GLASS_OFF = 224             # the capsule's glass (its outer face) south of the watched cell's open south side
 GLASS_W = 160               # the pane's width
 DARK, DARK_F = "BLAKWAL1", "CEIL4_1"    # the darkness round the watched cell: Doom II's black wall, its darkest flat
-NIGHT_LEN = 6400            # the night room's length (way_home's is 320; 1600 until 2026-12-13, Vadim: "can we make it even longer?")
+NIGHT_ROOM = 320            # the end's night room: a row of NIGHT_ROOMS rooms of way_home's length, NIGHT_STEP apart, as the
+NIGHT_STEP = NIGHT_ROOM + 2 * ajarmap.DEPTH     # way out that opens onto itself shows them (night(); until 2026-12-16 one
+NIGHT_ROOMS = 19            # room 6400 long, 1600 until 2026-12-13, Vadim: "can we make it even longer?")
+
+
+def night_length(rooms=NIGHT_ROOMS):
+    """From the first room's west wall to the last one's east wall."""
+    return rooms * NIGHT_STEP - 2 * ajarmap.DEPTH
+
+
+NIGHT_LEN = night_length()
 GALLERY_BAY = (712, 760)    # the breach in MAP01's gallery's west bay (y 704..768), 48 wide
 
 
@@ -586,20 +596,29 @@ def watched(m, dx, dy):
     return box
 
 
-def night(m, x, y, length=NIGHT_LEN):
-    """The night room AFTER, as ajarmap.way_home builds it but `length` long, with no door of its own: x..x + length,
-    y..y + 256, the rug its whole length, a pair of candelabra every 256. Its west end (NIGHT_WEST, the time door's
-    look) is the capsule door's other end; its east end, the brass frame's recess (no frame: nothing hangs there), is
-    the mouth: a line portal (NIGHT_MOUTH) onto the true cell's south wall (CELL_SOUTH)."""
-    ajarmap.room(m, [x, x + length], [y, y + 96, y + 160, y + 256], lambda i, j: j == 1, ceil=160, light=150,
-                 wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2")
+def night(m, x, y, rooms=NIGHT_ROOMS):
+    """The night room AFTER, the end's: the usual way out as it is seen from inside (ajarmap.way_home built: the room
+    opens onto itself and stands there again and again down the line), but built, so that nobody is in it twice (Vadim,
+    2026-12-16: "can we add walls with open frames, so it will more like our usual infinite way-out, but without me
+    duplicated?"). `rooms` night rooms of way_home's size and look in a row from (x, y) east, each with its four
+    candelabra where way_home has them; between two of them a wall as thick as the two frames of a way out back to back
+    (2 DEPTH) with an open doorway of their brass, 64 wide and DOOR_H high, the runner's width. Until then one room
+    6400 long without a wall. Its west end (NIGHT_WEST, the time door's look) is the capsule door's other end; its east
+    end, the brass frame's recess (no frame: nothing hangs there), is the mouth: a line portal (NIGHT_MOUTH) onto the
+    true cell's south wall (CELL_SOUTH)."""
     lo, hi = y + 128 - 32, y + 128 + 32
+    for i in range(rooms):
+        a = x + i * NIGHT_STEP
+        ajarmap.room(m, [a, a + NIGHT_ROOM], [y, y + 96, y + 160, y + 256], lambda i, j: j == 1, ceil=160, light=150,
+                     wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2")
+        for cx, cy in ((32, 48), (32, 208), (NIGHT_ROOM - 32, 48), (NIGHT_ROOM - 32, 208)):
+            m.thing(a + cx, y + cy, 35)
+        if i:
+            m.sector([(a - 2 * ajarmap.DEPTH, lo), (a, lo), (a, hi), (a - 2 * ajarmap.DEPTH, hi)], floor=0,
+                     ceil=ajarmap.DOOR_H, light=176, wall="AJXA", ftex="AJXAF", ctex="AJXAF")
+    end = x + night_length(rooms)
     ajarmap.recess(m, (x, lo), (x, hi), (-1, 0), 0, NIGHT_WEST, CAPSULE_DOOR, far_colour=TIME)
-    ajarmap.recess(m, (x + length, lo), (x + length, hi), (1, 0), 0, NIGHT_MOUTH, CELL_SOUTH, arch="far",
-                   trim=("AJXA", "AJXAF"))
-    for cx in range(32, length, 256):
-        for cy in (48, 208):
-            m.thing(x + cx, y + cy, 35)
+    ajarmap.recess(m, (end, lo), (end, hi), (1, 0), 0, NIGHT_MOUTH, CELL_SOUTH, arch="far", trim=("AJXA", "AJXAF"))
 
 
 def slam(m, x, y):

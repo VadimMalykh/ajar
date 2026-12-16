@@ -286,6 +286,10 @@ class Map26 : EventHandler
 //  12 the barrels (2026-12-10: PLAN.md, "MAP26: barrels where a shot through a door reaches them"): each cluster shot
 //     through its door from 200 in front of the other end (the chain, its neighbours hurt, nobody hurt across the
 //     door), and views of it (tools/smoke_MAP26_12.cfg). In every mode, at the load: barrelsOnlyInTheClusters.
+//  13 every colour's far side (2026-12-16: PLAN.md, "MAP26: the ceiling behind GREEN"): each colour hung in frames 102
+//     and 104, five views of each through it, two from its far side's room back, and the place of Vadim's picture
+//     (tools/smoke_MAP26_13.cfg; run it with +vid_preferbackend 2, his renderer, GLES); tools/portalcheck.py is the
+//     check of the build.
 class Map26Test : EightTest
 {
 	const AX = 624; const AY = -400;          // Underhalls' offset
@@ -443,6 +447,7 @@ class Map26Test : EightTest
 			BarrelCensus();
 			if (mode == 1 || mode == 4 || mode == 5) Census(true);
 			else if (mode != 9 && mode != 8 && mode != 10 && mode != 12) ClearMonsters();
+			if (mode == 13) FarSidesInfo();
 		}
 		int pc = PieceOf(mo);
 		if (pc != lastPiece) { lastPiece = pc; pieceChangedAt = tic; }
@@ -459,8 +464,9 @@ class Map26Test : EightTest
 		else if (mode == 10) Tour26(mo);
 		else if (mode == 11) CitadelWalk(mo);
 		else if (mode == 12) Barrels26(mo);
+		else if (mode == 13) FarSides26(mo);
 		Drive(mo);
-		if (mode != 1 && mode != 9 && mode != 10 && mode != 11 && mode != 12 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		if (mode != 1 && mode != 9 && mode != 10 && mode != 11 && mode != 12 && mode != 13 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 
 	// === MODE=1: the way through ================================================================================
@@ -515,7 +521,8 @@ class Map26Test : EightTest
 		if (At()) Into(mo, FA);
 		if (Seg(40))
 		{
-			if (PieceOf(mo) == 3 && -Past(FGREEN, mo.pos.xy) >= 40 && fwd) { Keys(); mo.vel = (0, 0, 0); }
+			// (Near: since 2026-12-16 the start lies in front of GREEN's far side's line too, far off it)
+			if (PieceOf(mo) == 3 && Near(mo, FGREEN, 200) && -Past(FGREEN, mo.pos.xy) >= 40 && fwd) { Keys(); mo.vel = (0, 0, 0); }
 			if (tt == 39) { Keys(); Check("throughGreenIntoTheCloset", PieceOf(mo) == 3 && Near(mo, FGREEN, 200), OutAt(mo, FGREEN) .. ";" .. ImpsSeen(mo)); }
 		}
 		if (At()) Pose(mo, AX + 1612, AY + 975, 180);       // round the corner, at the closet's north-east corner
@@ -1899,7 +1906,7 @@ class Map26Test : EightTest
 		Look26(mo, 9, NX + 150, NY + 128, 180, 0, "the night room looking west: BLUE's far side in its west end, behind the pane");
 		Look26(mo, 10, NX + 40, NY + 40, 30, 0, "the night room from its south-west corner: the room whole, the brass frame at its far end");
 		// the far sides' places: A's two bays, D's block
-		Look26(mo, 11, AX + 1620, AY + 912, 60, 0, "A: the closet's bay, GREEN's far side in its north wall");
+		Look26(mo, 11, AX + 1540, AY + 944, 9, 0, "A: the closet's bay, GREEN's far side in its east wall");
 		Look26(mo, 12, AX + 1036, AY + 288, 270, 0, "A: the blue armour room's bay, VIOLET's far side in its south wall");
 		Look26(mo, 13, DX - 656, DY - 420, 90, 0, "D: the block from the south: the stair (667)");
 		Look26(mo, 14, DX - 656, DY - 280, 90, 0, "D: on the stair's first step: the first TEAL leaf at its top");
@@ -2063,6 +2070,57 @@ class Map26Test : EightTest
 		if (tic == 20 + 70 * 8) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 
+	// === MODE=13: every colour's far side through the door hung in frames (PLAN.md, "MAP26: the ceiling behind GREEN") ==
+	// GZDoom's GLES renderer (Vadim's) clips no line portal by a plane: whatever lies behind a far side, between the eye
+	// seen through the door and the portal line, and reaches over the line, is drawn over the room beyond (GREEN's far
+	// side: Underhalls' hall, sector 86, reached round behind the closet's bay). Each colour hung in frames 102 (The
+	// Crusher's hall) and 104 (Dead Simple's block), each hanging seen straight on (150 out) and from either side at 45
+	// degrees (100 out, 100 aside) and at 63 (60 out, 120 aside), looking a little up; then, with the door in 102, from its
+	// far side's room at 45 degrees either side, back through it. A view every 70 tics from tic 20
+	// (tools/smoke_MAP26_13.cfg: a screenshot 30 tics into each). Run with +vid_preferbackend 2 (GLES), as he plays.
+	static const int FS_FRAMES[] = { 102, 104 };
+	static const double FS_K[] = { 150, 100, 100, 60, 60 };
+	static const double FS_SIDE[] = { 0, -100, 100, -120, 120 };
+	AjarDoor FsDoor(int c) { return c == 0 ? red : c == 1 ? blue : c == 2 ? green : c == 3 ? yellow : violet; }
+	void FarSidesInfo()
+	{
+		for (int id = 201; id <= 205; id++)
+		{
+			Line l = L(id);
+			if (!l) continue;
+			Info(String.Format("far side %d: line %d (%.0f,%.0f)-(%.0f,%.0f), front sector %d (floor %.0f ceil %.0f), back %d", id, l.Index(), l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y,
+				l.frontsector.Index(), FZ(l.frontsector), CZ(l.frontsector), l.backsector ? l.backsector.Index() : -1));
+		}
+	}
+	void FarSides26(Actor mo)
+	{
+		int per = FS_K.Size() * FS_FRAMES.Size() + 2;      // views per colour
+		for (int c = 0; c < 5; c++)
+		{
+			AjarDoor d = FsDoor(c);
+			int far = 201 + c;
+			for (int f = 0; f < FS_FRAMES.Size(); f++)
+			{
+				int n0 = c * per + f * FS_K.Size();
+				if (tic == 20 + 70 * n0 - 5 && d) HangIn(d, FS_FRAMES[f], mo);
+				for (int v = 0; v < FS_K.Size(); v++)
+					ViewAt(mo, n0 + v, FS_FRAMES[f], FS_K[v], FS_SIDE[v], -10, String.Format("%s hung in frame %d, %.0f out, %.0f aside", dnames[c], FS_FRAMES[f], FS_K[v], FS_SIDE[v]));
+			}
+			int nb = c * per + FS_K.Size() * FS_FRAMES.Size();
+			if (tic == 20 + 70 * nb - 5 && d) HangIn(d, FS_FRAMES[0], mo);
+			ViewAt(mo, nb, far, 80, -50, -6, String.Format("from far side %d's room (%s in %d), 80 out, -50 aside", far, dnames[c], FS_FRAMES[0]));
+			ViewAt(mo, nb + 1, far, 80, 50, -6, String.Format("from far side %d's room (%s in %d), 80 out, 50 aside", far, dnames[c], FS_FRAMES[0]));
+			if (tic == 20 + 70 * (nb + 2) - 8 && d) TakeDown(d);
+		}
+		// where Vadim stood (his/image6.png): GREEN in 102, from the side of its hinge, near and looking up, and further
+		int nh = 5 * per;
+		if (tic == 20 + 70 * nh - 5) HangIn(green, FC1, mo);
+		ViewAt(mo, nh, FC1, 100, 100, -12, "green hung in frame 102, 100 out, 100 aside, looking up (as he stood)");
+		ViewAt(mo, nh + 1, FC1, 180, 70, -8, "green hung in frame 102, 180 out, 70 aside, a little up (as he stood)");
+		// (GREEN stays hung to the end: the console's waits run late against the tics, by up to some 120 at the end, and
+		// the last view's shot is taken well after its tic)
+		if (tic == 20 + 70 * (nh + 2) + 60) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+	}
 	// === MODE=11: The Citadel on foot, the alcove to the courtyard, with no key ===================================
 	// tools/route26.py's way (run 2026-12-05 on the player's doom2.wad): each waypoint x, y (id's own MAP19
 	// coordinates), the line to USE there (an id door: its line number; id's switch: minus it; 0: none) and that line's

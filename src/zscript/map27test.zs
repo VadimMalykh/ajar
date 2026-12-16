@@ -36,7 +36,7 @@
 //      back to the eve, map27.zs), AFTER's pad then the pit's flat laid as the pit's. At the start the eve's Chasm as
 //      AFTER's; id's teleporter flat whole on every pad at both times, as on id's pad 60 (its corner at the pad's
 //      north-west corner).
-//   7  the model's shortest secret way out from the first tic (fourteen door moves and the lever): the ten-year door;
+//   7  the model's shortest secret way out from the first tic (fourteen door moves and the lever, then the room's two): the ten-year door;
 //      the Flip from XA hung in the bare doorway (onto the store); the middle leaf from the store; the leaf into the
 //      bare doorway taking the Flip, the Flip into it again taking the leaf (onto the hall); the leaf into the row; the
 //      left leaf from the study (door 69's arch) into the row; through the row, the gatehouse, the ledges: the right leaf from the
@@ -44,13 +44,18 @@
 //      side; it comes wholly in (then held still by script: the tests' player does not fight); AFTER the wall burst:
 //      the hall, the pocket, the found door taken (its name, FOUND's line); back, the eve, the hall past the tenant, the
 //      found door hung in its frame's twin in the pocket (FOUND's second line), the found room, the lever; AFTER the
-//      hall, the burst wall, the found door's old self, the gate, the secret way: Exit_Secret (MAP34). Its refusals:
+//      hall, the burst wall, the found door's old self, the gate, the secret night room (2026-12-16; its count: nothing;
+//      the lever dead AFTER, the gate open while he is in it), BLUE taken there, the gate refusing it from both sides
+//      ("too wide for this gate", BLUE kept in hand), BLUE hung in the brass frame ("That is a secret way out!"), walked
+//      into: Exit_Secret (MAP34); sixteen door moves and the lever since the room. Its refusals:
 //      the ten-year door at the twin while the found door hangs AFTER; the ten-year door swapped for the found door
 //      AFTER and back; a wide door in the found frame; the found door in a hinge doorway and in the row; the ten-year
 //      door in the found frame once that is empty at both times (it hangs); the found door through the ten-year door;
 //      the narrow doors' cases at the found frame (puzzle27.py SWAPS), each coherent. The pocket's secret: found once,
 //      as he steps into the pocket AFTER through the burst wall, not before (held off while the tests pose him in the
 //      shut pocket AFTER at the start).
+//  26  the secret night room's views (tools/smoke_MAP27_26.cfg): his standpoint in image5, the gate, the passage, a step
+//      in (the brass frame, BLUE leaning), BLUE close, its far side; BLUE hung (by script): the room open onto itself.
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
 //  18  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
@@ -412,6 +417,7 @@ class Map27Test : HingeTest
 		else if (mode >= 18 && mode <= 23) Gate27(mo, mode);
 		else if (mode == 24) PadViews27(mo);
 		else if (mode == 25) Door25(mo);
+		else if (mode == 26) SrViews27(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -793,19 +799,20 @@ class Map27Test : HingeTest
 			Check("rowEmptyAtBothTimes", !F(147).door && !F(148).door && !F(149).door && !F(127).door && Walled(147) && Walled(149) && Walled(127), Line_(148) .. "; " .. Line_(128));
 			Check("burstWallWholeAfter", !hg.holeBurst && HoleOpen() < 0.01, String.Format("hole %.0f", HoleOpen()));
 			// the secret way's count and its clue (2026-12-08): 18 secrets, all AFTER; the pocket AFTER is one of them, and
-			// nothing else of the secret way is (the hole, the eve's pocket, the found room, the way out behind its gate)
+			// nothing else of the secret way is (the hole, the eve's pocket, the found room, the secret night room behind its
+			// gate: 2026-12-16)
 			Check("eighteenSecretsAllAfter", level.total_secrets == 18 && secretsAfter == 18 && secretsEve == 0,
 				String.Format("level %d, AFTER %d, the eve %d", level.total_secrets, secretsAfter, secretsEve));
-			Sector fra = level.PointInSector(A(2528, -544)), fre = level.PointInSector(E(2528, -544)), swa = level.PointInSector(A(2560, -350)), swe = level.PointInSector(E(2560, -350));
+			Sector fra = level.PointInSector(A(2528, -544)), fre = level.PointInSector(E(2528, -544)), swa = level.PointInSector(A(2448, -240)), swe = level.PointInSector(E(2560, -350));
 			Check("thePocketAfterIsTheSecret", PocketSec(1).isSecret() && !HoleSec().isSecret() && !PocketSec(2).isSecret() && !fra.isSecret() && !fre.isSecret() && !swa.isSecret() && !swe.isSecret()
 				&& PocketSec(1) != HoleSec() && fra != PocketSec(1) && swa != fra,
-				String.Format("secret: the pocket AFTER %d (sector %d), the hole %d, the eve's pocket %d, the found room %d / %d, the secret way %d / %d (sectors %d, %d)", PocketSec(1).isSecret(), PocketSec(1).Index(),
+				String.Format("secret: the pocket AFTER %d (sector %d), the hole %d, the eve's pocket %d, the found room %d / %d, the secret night room %d / %d (sectors %d, %d)", PocketSec(1).isSecret(), PocketSec(1).Index(),
 				HoleSec().isSecret(), PocketSec(2).isSecret(), fra.isSecret(), fre.isSecret(), swa.isSecret(), swe.isSecret(), fra.Index(), swa.Index()));
 			Check("mouthBrickedUpAfter", Bricked() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
 			Check("eveMouthOpen", EveMouthPlain(), Face(EveMouth()));
 			// id's exit: no exit line and no exit switch at either time (sector 149 and its switch 784 cut away); only
-			// the night room's mouths (HOME_MOUTH), once the way out is built, and AFTER the secret way's Exit_Secret
-			// behind the found room's gate (Ajar's own, at x 2528..2592, y -272, east of the pocket: told, not counted)
+			// the night room's mouths (HOME_MOUTH), once the way out is built, and AFTER the secret night room's mouths
+			// (SECRET_MOUTH, 2026-12-16) once its door is hung in its brass frame
 			int exits = 0, switches = 0;
 			string s = "";
 			for (int i = 0; i < level.lines.Size(); i++)
@@ -814,8 +821,7 @@ class Map27Test : HingeTest
 				int t = when.TimeOf(l.v1.p);
 				if (t != AjarHinge.AFTER && t != AjarHinge.EVE) continue;
 				Vector2 lm = (l.v1.p + l.v2.p) / 2;
-				if (l.special == 244 && t == AjarHinge.AFTER && (lm - A(2560, -272)).Length() < 2) { Info(String.Format("the secret way's Exit_Secret: line %d", l.Index())); continue; }
-				if ((l.special == 243 || l.special == 244) && l.GetID(0) != HOME_MOUTH) { exits++; s = s .. String.Format("line %d special %d; ", l.Index(), l.special); }
+				if ((l.special == 243 || l.special == 244) && l.GetID(0) != HOME_MOUTH && l.GetID(0) != 591) { exits++; s = s .. String.Format("line %d special %d; ", l.Index(), l.special); }
 				for (int k = 0; k < 2; k++)
 				{
 					if (!l.sidedef[k]) continue;
@@ -1965,9 +1971,126 @@ class Map27Test : HingeTest
 		if (At()) PoseT(mo, 1, 2160, -464, 0);
 		Walk(mo, "afterFoundRoomByOldSelf", FD_A, FX_A, 30);
 		if (At()) Check("afterGateOpen", Gate() && Opening(Gate()) >= 90, String.Format("gate open %.0f", Opening(Gate())));
+		// the gate, its passage, the secret night room (2026-12-16; until then a short passage, Exit_Secret)
 		if (At()) { Sector g = Gate(); Vector2 gc = (0, 0); if (g) gc = g.centerspot; Pose(mo, gc.x, gc.y - 64, 90); Keys(WALKKEY); }
-		if (Seg(30) && tt == 29) Info(String.Format("in the secret way: music %s; %s", c.playing, Where(mo)));
-		if (Seg(200) && tt == 199) Check("theSecretWayEndsTheLevel", false, Where(mo));
+		if (Seg(50) && tt == 49)
+		{
+			Keys();
+			Info(String.Format("in the secret night room: music %s; %s", c.playing, Where(mo)));
+			Check("afterIntoTheSecretRoom", InSR(mo.pos.xy) && TimeOf(mo) == AjarHinge.AFTER, Where(mo));
+			blue = SrDoor();
+			AjarFrame sb = F(SB);
+			Check("secretRoomAsBuilt", blue && !blue.frame && InSR(blue.pos.xy) && blue.args[1] == 2 && sb && !sb.door && sb.args[1] == 222 && sb.args[4] == 1
+				&& !h.secretOutBuilt && !h.wayOutBuilt && h.HomeMouths(true) != "" && h.HomeMouths(true).IndexOf("244") < 0,
+				(blue ? DoorS(blue) : "no BLUE") .. String.Format("; SB %s, home %d, only %d; the mouths %s", sb ? "found" : "none", sb ? sb.args[1] : -1, sb ? sb.args[4] : -1, h.HomeMouths(true)));
+			Check("secretRoomCountsNothing", SrSecrets() == 0 && level.total_secrets == 18, String.Format("secret sectors in the room and its passage %d; the level's %d", SrSecrets(), level.total_secrets));
+		}
+		// he cannot be shut in: the lever is live on the eve only (AFTER its place is a dead picture), and the room is AFTER
+		// only; the gate stays open while he is in the room
+		if (At()) Check("leverDeadAfter", LeverAfterDead(), LeverLines());
+		// 15: BLUE taken, leaning against the east wall
+		if (At()) { h.said = ""; PoseFront(mo, blue); blue.Used(mo); }
+		if (At()) Check("s15TakeBlueInTheSecretRoom", h.carried == blue && !blue.frame, SaidNow() .. "; " .. DoorS(blue));
+		// with BLUE in hand the gate stops him (from the room's side), and BLUE stays in his hand
+		if (At()) { narrowBefore = hg.narrowSays; h.said = ""; PoseT(mo, 1, 2560, -390, 270); Keys(WALKKEY); }
+		if (Seg(50) && tt == 49)
+		{
+			Keys();
+			Check("gateStopsBlue", h.carried == blue && mo.pos.y > -448 + 15 && InSRPassage(mo.pos.xy) && hg.narrowSays == narrowBefore + 1 && Said("The BLUE door is too wide for this gate."),
+				Where(mo) .. String.Format("; narrow said %d (before %d); ", hg.narrowSays, narrowBefore) .. SaidNow());
+			PoseT(mo, 1, 2448, -260, 90);
+		}
+		// ... and from the found room's side (posed there with BLUE in hand, as a check of the line's other side; past the
+		// three seconds the words wait between two sayings at one line: he stood against it, and it was said again)
+		Seg(110);
+		if (At()) { narrowBefore = hg.narrowSays; h.said = ""; PoseT(mo, 1, 2560, -500, 90); Keys(WALKKEY); }
+		if (Seg(50) && tt == 49)
+		{
+			Keys();
+			Check("gateStopsBlueFromTheFoundRoom", h.carried == blue && mo.pos.y < -448 && hg.narrowSays == narrowBefore + 1 && Said("too wide for this gate"),
+				Where(mo) .. String.Format("; narrow said %d (before %d); ", hg.narrowSays, narrowBefore) .. SaidNow());
+			PoseT(mo, 1, 2448, -260, 90);
+		}
+		if (At()) Check("gateOpenWhileInTheRoom", Gate() && Opening(Gate()) >= 90 && TimeOf(mo) == AjarHinge.AFTER, String.Format("gate open %.0f; ", Opening(Gate())) .. Where(mo));
+		// 16: BLUE hung in the brass frame: the secret way out is built
+		if (At()) { h.said = ""; PoseT(mo, 1, 2448, -160, 90); PressUse(mo); }
+		if (Seg(40) && tt == 39)
+		{
+			Check("s16BlueHungInTheBrassFrame", blue.frame == F(SB) && !h.carried && h.secretOutBuilt && !h.wayOutBuilt && Said("That is a secret way out!") && h.HomeMouths(true).IndexOf("244") >= 0,
+				SaidNow() .. "; " .. DoorS(blue) .. "; the mouths " .. h.HomeMouths(true));
+		}
+		// walked into: Exit_Secret (MAPINFO's secretnext: MAP34)
+		if (At()) { PoseT(mo, 1, 2448, -200, 90); Keys(WALKKEY); }
+		if (Seg(200) && tt == 199) Check("theSecretRoomEndsTheLevel", false, Where(mo));
+	}
+	// === MODE=26: the secret night room's views (2026-12-16; tools/smoke_MAP27_26.cfg takes the screenshots) =======
+	void SrViews27(Actor mo)
+	{
+		if (tic == 2) { blue = SrDoor(); Line lev = Lever(); if (lev) lev.Activate(mo, 0, SPAC_Use); }
+		V(mo, 2, A(2545, -580), 90, "AFTER: his standpoint in image5 (the found room), the gate open");
+		V(mo, 3, A(2560, -560), 90, "AFTER: the found room, the gate open (MODE 9's view 54)");
+		V(mo, 4, A(2560, -470), 90, "AFTER: at the gate, north: the passage, the room");
+		V(mo, 5, A(2560, -400), 90, "AFTER: in the passage behind the gate");
+		V(mo, 6, A(2560, -340), 120, "AFTER: a step into the secret night room: the brass frame, north-west");
+		V(mo, 7, A(2560, -330), 60, "AFTER: a step in: BLUE leaning against the east wall");
+		if (blue) V(mo, 8, blue.pos.xy - (120, 0), 0, "AFTER: BLUE leaning, close");
+		V(mo, 9, A(2448, -170), 270, "AFTER: BLUE's far side in the south wall, from the brass frame");
+		if (Before(10) && blue) { HangIn(blue, SB, mo); h.carried = null; Info(String.Format("BLUE hung in SB: %s; secretOutBuilt %d; said: %s", DoorS(blue), h.secretOutBuilt, h.said)); }
+		V(mo, 10, A(2448, -330), 90, "AFTER: BLUE hung in the brass frame, open: the room opens onto itself");
+		V(mo, 11, A(2545, -580), 90, "AFTER: his standpoint, BLUE hung");
+		V(mo, 12, A(2560, -340), 120, "AFTER: a step in, BLUE hung");
+		V(mo, 13, A(2448, -170), 270, "AFTER: BLUE's far side open, from the brass frame");
+		if (tic == 20 + 70 * 14) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+	}
+	// the secret night room (tools/map_vacant.py secret_room): its brass frame, its door, its box
+	const SB = 193;
+	AjarDoor blue;
+	int narrowBefore;
+	bool InSR(Vector2 p) { p -= (SHIFT, 0); return p.x > 2320 && p.x < 2640 && p.y > -368 && p.y < -112; }
+	bool InSRPassage(Vector2 p) { p -= (SHIFT, 0); return p.x > 2528 && p.x < 2592 && p.y > -448 && p.y < -368; }
+	AjarDoor SrDoor()
+	{
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(it.Next())) if (d.args[1] == 2 && !d.IsOld()) return d;
+		return null;
+	}
+	int SrSecrets()
+	{
+		int n = 0;
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector s = level.sectors[i];
+			if ((InSR(s.centerspot) || InSRPassage(s.centerspot)) && s.isSecret()) n++;
+		}
+		return n;
+	}
+	// the lever's two pictures: live (special 130) on the eve, dead AFTER
+	bool LeverAfterDead()
+	{
+		Line lev = Lever();
+		if (!lev || when.TimeOf(lev.v1.p) != AjarHinge.EVE) return false;
+		Vector2 m = (lev.v1.p + lev.v2.p) / 2 - (SHIFT, 0);
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (((l.v1.p + l.v2.p) / 2 - m).Length() < 1) return l.special == 0;
+		}
+		return false;
+	}
+	string LeverLines()
+	{
+		Line lev = Lever();
+		if (!lev) return "no lever";
+		Vector2 m = (lev.v1.p + lev.v2.p) / 2;
+		string s = String.Format("the lever: line %d at (%.0f,%.0f) %s, special %d", lev.Index(), m.x, m.y, TimeName(when.TimeOf(lev.v1.p)), lev.special);
+		m -= (SHIFT, 0);
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (((l.v1.p + l.v2.p) / 2 - m).Length() < 1) s = s .. String.Format("; AFTER line %d special %d", l.Index(), l.special);
+		}
+		return s;
 	}
 	AjarDoor tenKeep;
 	bool swap4, swap3a, swap3b;
@@ -2176,7 +2299,7 @@ class Map27Test : HingeTest
 		V(mo, 53, A(2528, -620), 90, "AFTER: the found room: the gate (shut) in the north wall's east half");
 		if (tic == 20 + 70 * 53 + 10) { Line lev = Lever(); if (lev) lev.Activate(mo, 0, SPAC_Use); }
 		V(mo, 54, A(2560, -560), 90, "AFTER: the gate open (the lever pulled on the eve)");
-		V(mo, 55, A(2560, -420), 90, "AFTER: the secret way out, north from the gate");
+		V(mo, 55, A(2560, -420), 90, "AFTER: the secret night room, north from the gate");
 		// the eve's look pass (stage 3): its places on the eve and AFTER side by side (id's monsters out of the line)
 		VP(mo, 56, (544, -100), 90, "the yard, north", 0);
 		VP(mo, 58, (-560, -40), 64, "the round hall from the neck's mouth, past the pods: its middle (the roof-light on the eve, a band under the hall's ceiling from here)", -8);

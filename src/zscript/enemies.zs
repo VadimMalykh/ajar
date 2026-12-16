@@ -36,6 +36,14 @@ struct AjarSight play
 		return at > 0 && at < 1 && u > m && u < 1 - m;
 	}
 
+	static bool AnyHatch()
+	{
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h) return true;
+		h.Now();
+		return h.nowHatch;
+	}
+
 	// Is the way from `who` to the opening of `src`, heading for `img`, clear of walls?
 	static bool ClearTo(Actor who, Line src, Vector2 img, double margin, out double ang)
 	{
@@ -47,7 +55,7 @@ struct AjarSight play
 		// Level, at half its height; a floating monster, which can come down
 		// or up to the opening, looks at the middle of it.
 		double pitch = 0;
-		if (who.bFloat || AjarHatch.HatchLine(src))     // (a hung hatch door: its opening is from SILL to TOP, hatch.zs)
+		if (who.bFloat || (AnyHatch() && AjarHatch.HatchLine(src)))     // (a hung hatch door: its opening is from SILL to TOP, hatch.zs)
 		{
 			Vector2 c = who.pos.xy + d * at;
 			Vector2 near = c - d.Unit() * 4;
@@ -70,16 +78,17 @@ struct AjarSight play
 	{
 		Vector2 img;
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
-		let it = ThinkerIterator.Create("AjarDoor");
-		AjarDoor door;
-		while (h && (door = AjarDoor(it.Next())))
+		if (!h) return false, img, null;
+		h.Now();                                // (the hung doors, read once a tic for every monster)
+		bool leash = AjarDoomLab.Leash();
+		for (int k = 0; k < h.nowDoors.Size(); k++)
 		{
-			if (!door.frame) continue;
-			Line a = h.FindLine(door.frame.args[0]);
-			Line b = h.FindLine(door.args[0]);
-			if (!a || !b) continue;
+			AjarDoor door = h.nowDoors[k];
+			if (!door || !door.frame) continue;
+			Line a = level.lines[h.nowA[k]];
+			Line b = level.lines[h.nowB[k]];
 			// MAP26's leash: a door hung in a shut key gate shows nothing (its portal is off: doomlab.zs)
-			if (AjarDoomLab.Leash() && !a.getPortalDestination()) continue;
+			if (leash && !a.getPortalDestination()) continue;
 			for (int i = 0; i < 2; i++)
 			{
 				if (i && AjarTrio.IsTrio(door)) break;      // a Trio's leaf: into its frame and out of its target's only (trio.zs)
@@ -1006,6 +1015,7 @@ class AjarLure : Actor
 class AjarSense : Inventory
 {
 	Actor lure;
+	int turn;           // 1 to 4: the tic of four it looks on (DoEffect)
 	Line via;           // the door it is making for
 	int viaUntil;       // ...and until when, if it does not see you through it again
 	Vector2 viaImg;     // where you appeared through it
@@ -1107,7 +1117,12 @@ class AjarSense : Inventory
 			Leave(p);
 			return;
 		}
-		if (p && p.health > 0 && (level.time + owner.SpawnTime) % 4 == 0) Look(p);
+		if (!turn)                              // its tic of the four: by turns (SpawnTime is 0 for all the map's own, and
+		{                                       // until 2026-12-16 they all looked on the same one)
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			turn = 1 + (h ? h.senses++ % 4 : 0);
+		}
+		if (p && p.health > 0 && (level.time + turn) % 4 == 0) Look(p);
 		if (lure && owner.target == lure && via) Steer(p);
 		else Unmute();
 	}
@@ -1135,7 +1150,10 @@ class AjarSense : Inventory
 		bool jumped = via && (owner.pos.xy - lastPos.xy).Length() > 96;
 		lastPos = owner.pos;
 
-		bool below = (dogged || AjarTrio.Any()) && abs(q.floorz - owner.floorz) > 24;     // seen, but not to be walked at (on a map with a Trio: trio.zs, T6)
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (h) h.Now();
+		bool trio = h && h.nowTrio;
+		bool below = (dogged || trio) && abs(q.floorz - owner.floorz) > 24;     // seen, but not to be walked at (on a map with a Trio: trio.zs, T6)
 		if (jumped || !Fits() || level.time < noDoorUntil || (owner.CheckSight(q) && !below)) via = null;
 		else
 		{
@@ -1143,7 +1161,7 @@ class AjarSense : Inventory
 			Vector2 img;
 			Line src;
 			[seen, img, src] = AjarSight.DoorImage(owner, q);
-			if (!seen && everWoken) [seen, img, src] = AjarTrio.Way(owner, q);     // by Trio links, one way each, once awake (trio.zs, T6)
+			if (!seen && everWoken && trio) [seen, img, src] = AjarTrio.Way(owner, q);     // by Trio links, one way each, once awake (trio.zs, T6)
 			if (seen && (Leashed(src) || Map27.KeepsIn(owner))) seen = false;     // (MAP27: The Chasm's tenants stay in it, map27.zs)
 			if (AjarHatchEye.Through(self, seen, src, img, q)) return;     // a hung hatch door: aimed through, never led (hatch.zs)
 			// Having seen you through a door it keeps making for that door for

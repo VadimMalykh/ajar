@@ -439,7 +439,7 @@ class ThenTest : EventHandler
 		{
 			Check("leverStepsToB", c.setting == 2);
 			Check("holeWaitsForPlayer", CZ(ax, 256) == 96 && mo.pos.x > BEAM_X - 16 && mo.pos.x < BEAM_X, String.Format("A %.0f; ", CZ(ax, 256)) .. Where(mo));
-			Check("oneAtATime", CZ(bx, 256) == 0, String.Format("B %.0f", CZ(bx, 256)));
+			Check("othersAtOnce", CZ(bx, 256) == 96, String.Format("B %.0f", CZ(bx, 256)));     // (a beam's holes: then.zs, Burnt)
 			Check("beamAtB", Facing(em, 0));
 		}
 		if (At()) Pose(mo, BEAM_X + 256, 128, 0);

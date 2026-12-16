@@ -433,8 +433,8 @@ class Map30Test : EventHandler
 	}
 	// from the square through the gateway into the forecourt (time t)
 	// (task square-30: the square's two benches stand at x 1984..2112 and 2240..2368, y 304..336, MAP22's: the walks
-	// pass between them, x 2176, and stop short of them, y 280; the forecourt's bench at x 2232..2344, y -176..-144,
-	// facing the gate: the walks pass west of it, x 2150, between the forecourt's two lamps)
+	// pass between them, x 2176, and stop short of them, y 280; on the forecourt the walks pass x 2150, between its
+	// two lamps, where its bench facing the gate (x 2232..2344, y -176..-144, gone 2026-12-16) stood east of them)
 	void ToStreet(int t)
 	{
 		Go(2176, 420 + Y(t)); Go(2176, 200 + Y(t)); Go(2288, 20 + Y(t)); Go(2150, -60 + Y(t)); Go(2150, -230 + Y(t));
@@ -728,6 +728,29 @@ class Map30Test : EventHandler
 	static const int GTIMES[] = { AjarThen.T_NOW, AjarThen.T_THEN, AjarThen.T_BEFORE, AjarThen.T_AFTER };
 	bool Near(Actor mo, double x, double y, int t, double r = 24) { return TimeOf(mo) == t && (mo.pos.xy - (x, y + Y(t))).Length() < r; }
 	void G(double x, double y) { Go(x, y + Y(GTIMES[gTime])); }
+	// The gateway's fence is a body (2026-12-16; Vadim: "monsters can shoot me through the fence"): at x on either side of
+	// it nothing sees or shoots through at any height under its top, and over the top both do.
+	string FenceLeaks(double x, double yt)
+	{
+		Actor a = Actor.Spawn("MapSpot", (x, yt + 160, 0)), b = Actor.Spawn("MapSpot", (x, yt - 16, 0));
+		string leaks = "";
+		for (int z = 8; z <= 120; z += 16)        // (sight starts 12 over a spot's foot; the top is at 144)
+		{
+			a.SetZ(z);
+			b.SetZ(z);
+			FLineTraceData hit;
+			b.LineTrace(90, 170, 0, TRF_THRUACTORS, 1, 0, 0, hit);
+			if (a.CheckSight(b, SF_IGNOREVISIBILITY) || b.CheckSight(a, SF_IGNOREVISIBILITY) || hit.HitType == TRACE_HitNone) leaks.AppendFormat("%d ", z);
+		}
+		a.SetZ(200);
+		b.SetZ(200);
+		FLineTraceData over;
+		b.LineTrace(90, 170, 0, TRF_THRUACTORS, 1, 0, 0, over);
+		if (!b.CheckSight(a, SF_IGNOREVISIBILITY) || over.HitType != TRACE_HitNone) leaks.AppendFormat("(shut over its top) ");
+		a.Destroy();
+		b.Destroy();
+		return leaks;
+	}
 	void Ground(Actor mo)
 	{
 		if (gTime >= 4) return;
@@ -747,6 +770,8 @@ class Map30Test : EventHandler
 			}
 			else if (T() == 40)
 			{
+				string leaks = FenceLeaks(2080, yt) .. FenceLeaks(2144, yt) .. FenceLeaks(2192, yt);
+				Check("groundFenceStopsShots" .. tn, leaks == "", leaks == "" ? "at x 2080, 2144, 2192" : leaks);
 				if (t == AjarThen.T_AFTER) Check("groundAfterFree", !lk.IsTaken(1) && !lk.IsTaken(2) && !lk.IsTaken(3), Gates());
 				gLeg++; Next();
 			}

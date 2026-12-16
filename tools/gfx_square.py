@@ -36,6 +36,8 @@ from gfx_bus import blend, mix, RUST
 CONC = (150, 148, 140)
 TERRA, BUFF = (164, 82, 56), (212, 170, 112)
 LIME = (196, 192, 180)
+DEPOT_FASCIA_W = 96     # the depot's porch's edge (AJQDF and every look's DF): the porch's front is 96 wide (task
+                        # notes-square, 2026-12-16: a 64 picture laid on it read DEPOT and then a cut "DEP")
 STEEL = (92, 124, 126)
 ALIGNED = {"AJQF", "AJQFA", "AJQFB", "AJQM", "AJQMA", "AJQMP", "AJQB", "AJQK", "AJQS"}
 
@@ -182,12 +184,14 @@ def sheet(seed, h=128, paint=STEEL, aged=True):
     return im
 
 
-def fascia(word, paint, ink, seed, sign=False, aged=True):
-    im = Img(64, 16, paint)
-    im.rect(0, 0, 64, 1, shade(paint, 1.2))
-    im.rect(0, 14, 64, 16, shade(paint, 0.5))
+def fascia(word, paint, ink, seed, sign=False, aged=True, w=64):
+    """A canopy's edge, `w` by 16, the word in its middle. The depot's porch's (DEPOT) is DEPOT_FASCIA_W wide: one
+    whole word on the porch's 96 front and, laid from 16 in (square22.depot_fascia), on each 64 end."""
+    im = Img(w, 16, paint)
+    im.rect(0, 0, w, 1, shade(paint, 1.2))
+    im.rect(0, 14, w, 16, shade(paint, 0.5))
     n = len(word) * 6 - 1
-    x = 32 - n // 2 + (7 if sign else 0)
+    x = w // 2 - n // 2 + (7 if sign else 0)
     if sign:                                                                 # the stop's own sign: a black A on yellow
         im.rect(x - 14, 2, x - 3, 13, (226, 186, 40))
         im.frame(x - 14, 2, x - 3, 13, (30, 28, 24), 1)
@@ -195,7 +199,7 @@ def fascia(word, paint, ink, seed, sign=False, aged=True):
     text(im, word, x, 5, ink, 1)
     rnd = random.Random(seed)
     for _ in range(8 if aged else 0):
-        x, n = rnd.randrange(64), rnd.randrange(3, 12)
+        x, n = rnd.randrange(w), rnd.randrange(3, 12)
         for k in range(n):
             blend(im, x, 2 + k, RUST, 0.5 * (1 - k / n))
     im.noise(5, seed)
@@ -254,7 +258,7 @@ def make(out):
     out["textures/AJQSF.png"] = fascia("BUS STOP", shade(STEEL, 0.8), (226, 220, 196), 351, sign=True).png()
     out["textures/AJQKF.png"] = fascia("PRESS", (58, 80, 110), (226, 220, 196), 352).png()
     out["textures/AJQMF.png"] = fascia("MUSEUM", shade(BUFF, 0.9), (70, 34, 24), 353).png()
-    out["textures/AJQDF.png"] = fascia("DEPOT", (60, 60, 64), (226, 186, 40), 354).png()
+    out["textures/AJQDF.png"] = fascia("DEPOT", (60, 60, 64), (226, 186, 40), 354, w=DEPOT_FASCIA_W).png()
 
     # the museum's door from the square: the generic locked door's leaf under 32 rows of the front
     # (AJQMD0, MAP22: the plain door's leaf, no lock, and a card on it: nobody has a key to it there)
