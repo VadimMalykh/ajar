@@ -64110,3 +64110,149 @@ Checks (package of 14fc16d, in the worktree's scratch; main's package of 5478b53
   (backend 1 falls back to it; backend 0 is black there).
 
 MAP27: nothing owed for the secret way out.
+
+### The square with the bus: the bus's shut doors, YELLOW's canopy, the bus gate NOW, MAP28's strip (task `notes-square`, 2026-12-16; the making by a worker on Opus)
+
+Four of Vadim's play notes of 2026-12-16 about the place that is one place in MAP10, MAP22, MAP28, MAP29 and MAP30.
+
+#### 1. The bus's shut doors drawn at the wrong height (MAP29)
+
+**What he said.** MAP29 THEN by day, at the bus: "these drawn doors are wrong" (his image3); NOW, the old bus, under
+plate 3: "And green exit too" (image8).
+
+**Cause.** Since the bus is a block (ajarmap.bus_body) a door place is a room under the sky with a solid 3D floor, the
+"head", from its ceiling up to the bus's roof at 144 (Sector_Set3dFloor flag 16: its side is the line's upper). GZDoom
+lays such a side from the head's top (144), not by the line's own pegging, and moves it by the side's middle y offset
+(hw_walls.cpp, BuildFFBlock). A 96-high picture meant from the 96 lintel down so stood 48 lower: its lower half over its
+upper half, the blind's bottom rail across the middle of the doorway. Only MAP29 laid pictures so: THEN the blinds of
+the door places (AJNSHT; by day map29.zs makes them AJ29BO) and door 4's shutter; NOW door 3, GREEN's far side, a lower
+top-pegged at the bus body's 144 (the same 48). MAP28's blinds (made as floors), and every door place of MAP10, MAP22
+and MAP30, were right: their pictures are unchanged (the bus pictures of all five maps, every side and time, compared
+with main's: identical but MAP29's).
+
+**What was built.** `tools/udmf.py`: a line property `headrow`, added to the side's middle y offset, for a picture laid
+on a head's side. `tools/map_return_square.py` blind() (MAP29's blinds) and `tools/map_secondfix.py` (the THEN doorway
+end's shutter, door 4's line) lay their pictures with `headrow=BUS_H - 96`; GREEN's frame NOW with `lowery=BUS_H - 96`.
+
+#### 2. YELLOW's canopy hanging in the air (all five maps)
+
+**What he said.** MAP22, in the depot's yard: "(and other with this location) this thing above yellow door just hanging
+in the air" (image21).
+
+**Cause.** The canopy over YELLOW's far side (x -64..64, y 544..608, a roof from the wall's top at 144 to 160) met the
+depot's wall only along the wall's top edge, and YELLOW's reveal under it was open to the sky at the door's head: from
+the yard the slab had the sky behind it and the sky under its back edge, over the door. (The DEPOT porch on the lane's
+side was looked at too: its back is on the fence's face and its top is the fence's top, so it does not hang. It was left
+alone; notes-29 works on what is under it in MAP29.)
+
+**What was built.** `square22.band()`: over the doorway the wall rises the canopy's width (x -64..64) through its whole
+thickness (y 448..544) to the canopy's top at 160 (`CANOPY_PIER`, `CANOPY_PIER_TOP`): a solid 3D floor on the wall's
+cells there and on YELLOW's reveal, its sides a coping, its top the wall's top, its bottom over the doorway the head's
+trim (AJTRIMF), so that no sky shows between the door's head and the roof. As bus_body's door places, the stub behind
+the portal line keeps its ceiling at the door's head, so the portal stays as high as the door. The coping
+(`tools/gfx_squarefix.py`): AJQPC0 by day, AJQPC forty years on (a precast cap over a course of the yard's lime brick;
+NOW stained, chipped, moss on the cap, a cramp's rust); on the lane's side, over the fence, AJQPL0 / AJQPL (the cap on
+the fence's concrete). It is in every map with the square's depot side (band()), since the pier is seen from the lane
+over the fence: MAP10 NOW, MAP22 THEN and NOW, MAP28 THEN, MAP29 THEN and NOW, MAP30 at its times. MAP22's depot tags
+are four a time now (2260..2267). The table THEN -> NOW (square22.TABLE) has the coping's two rows.
+
+**Second round (the session's look at the pictures): its posts.** With the pier the roof still stood out 64 from the
+wall with nothing under its outer edge, so from the yard it still hung. `square22.canopy_posts()`: two posts, one under
+each outer corner (`CANOPY_POSTS`, x -60..-52 and 52..60, y 596..604: 8 square, set 4 in from the canopy's end and its
+front), from the yard's ground (48) to the canopy's underside (144). Each is a sector under the canopy whose floor is
+the underside, under the canopy's own 3D floor (roof_over takes it with the rest): it blocks as a wall, its four faces
+the lower of its lines. Pictures (`gfx_squarefix.post`, 8 by 96): AJQPP0 by day, steel in the canopy's grey (AJTRIM's)
+with bolted head and base plates; AJQPP forty years on, the paint flaked to rust, rust run from the plates' bolts, the
+foot rusted through and splashed with dirt, moss on the base plate; a TABLE row. Clear ways: 104 between the posts
+(x -52..52) before YELLOW's mouth (x -32..32), 52 from each post to the wall (y 544..596), 4 to the canopy's end and the
+open yard beyond; the yard's buses from y 736. Built where the canopy is (the yard entered): MAP10 NOW, MAP22 THEN and
+NOW, MAP28 THEN. MAP29's and MAP30's yards are scenery (`standin_yard`: nothing in them, no canopy), so no posts there.
+(MAP28's canopy is two sectors when MAP22 is built before it, as in the build: canopy_posts cuts each.)
+
+#### 2b. The porch over the depot's wicket: DEPOT and a cut "DEP" (all five maps)
+
+**What he said.** MAP29, the lane, the porch over the wicket (image12, the note on the wicket's door): its edge read
+DEPOT and then a cut "DEP".
+
+**Cause.** The porch's edge (its roof's 3D floor's sides: AJQDF, by day AJJ1DF0) was a 64-wide picture; the porch's
+front is 96 wide, so the picture began again after 64.
+
+**What was built.** The DEPOT edge is 96 wide in every look (`gfx_square.fascia(w=)`, `DEPOT_FASCIA_W`; look22's DF
+slot in looks 1..3; after30's NOT64 for MAP30 AFTER's copy): one whole DEPOT in the middle of the front.
+`square22.depot_fascia()` lays the front and the two 64 ends, the ends from 16 in (`udmf` line property `headcol`: a
+3D floor's side takes the line's middle x offset, hw_walls BuildFFBlock), so that each end shows one whole DEPOT in its
+middle. Called in each map's builder before the porch's roof_over (`square22.ground` for MAP10 and MAP22,
+`map_return_square` MAP28, `map_secondfix.depot_side` MAP29 at both times, `map_asyouwere.depot_side` MAP30 at its times).
+
+#### 3. The bus gate NOW looks new (MAP22, MAP10)
+
+**What he said.** MAP22 NOW, the opening in the depot's wall with the steps (image4): it was opened THEN and left so for
+forty years, and NOW it looked new.
+
+**What was built.** `square22.GATE_NOW`, `gate_steps()`, and `gate_leaf()` giving a NOW leaf (AJ22GSN) GATE_NOW's top
+and channels by itself; new pictures in `tools/gfx_squarefix.py`: AJ22GJN, the jambs (the wall's concrete broken back at
+its top, bent bar ends out of the break with their rust runs, spalled patches with a bar showing, cracks, rain streaks,
+the damp rising from the steps with moss cushions), AJ22GRN a riser (worn, its nosing chipped, a crack, dirt and moss in
+the joint, a blade of grass), AJ22GTN a tread (worn, its aggregate bare, cracks, dirt washed in, moss and grass, bits of
+broken concrete), AJ22GDN the foot (the lowest step: dirt, broken concrete, weeds), AJ22GKN the leaf's top (its rail
+rusted through the paint, dirt and weeds on it: shut, the top of the wall over the opening; open, the sill at the
+foot). MAP22 NOW: the steps, the risers, the jambs, the leaf's top; MAP10 NOW the steps behind its shut leaf the same.
+THEN stays the trim's clean steel. The way through is as wide and as high as it was; rubble only as flat pictures, no
+body in the way. (The narrow rust strips beside the leaf at the lane's mouth are the leaf's channels; they were so on
+main as well.)
+
+#### 4. MAP28: "what is this stripe"
+
+**What he said.** MAP28 NOW, in the fitters' shop's ruin (white brick walls, its roof gone), carrying YELLOW, looking
+up: a tall narrow strip of white brick standing free against the sky with a torn paper on it (image18).
+
+**Cause.** The shop's tear-off calendar (`map_return_depot.py`, the pictures "sized to their walls, at the same spots at
+both times"): NOW its picture AJ28DCS (32 by 256, brick with a nail and a scrap) was laid as a middle texture on the line
+x 1968..2000 of the shop's north wall. NOW that wall is the breach (BREACH, x 1728..2048), so the picture stood on a
+two-sided line in the middle of the gap, 256 high to the sky.
+
+**What was built.** NOW the calendar is not laid (its wall is gone); THEN's is unchanged. AJ28DCS is no longer made. The
+yard's other walls stand to the sky at 32 as one outline; the tall white walls beyond it in his picture are the
+neighbouring buildings', not the yard's.
+
+#### How it was checked
+
+- Built (`./build.sh` into scratch) from the committed code: the build's squarecheck 0 against the reference in every
+  map and time (MAP10 NOW, MAP29 NOW and THEN, MAP30 NOW and THEN, MAP28 THEN); proofs as main's (MAP10 9 door actions,
+  MAP22 10, MAP29 8, MAP30 6, 0 stuck).
+- Smoke, every mode of the changed maps that touches the place and each map's main walk, 0 failed: MAP10 3 (16
+  passed); MAP22 1 (109), 8 (35); MAP28 3 (140), 9 (66), 10 (129), 13 (31); MAP29 1 (50), 13 (53), 19 (17), 28 (14);
+  MAP30 2 (101), 5 (65), 10 (46).
+- mapcheck, thingcheck, itemcheck and budget of the five maps as main's (the problems 16, 28, 11, 4, 5 the same ones;
+  only the sector counts grew). bandcheck: no new finding; MAP10's and MAP22's four trim steps at the gate's jambs and
+  MAP28's two at the calendar's line in the breach are gone.
+- pkgdiff against main: MAP10, MAP22, MAP28, MAP29, MAP30 and the new pictures (AJQPC0, AJQPC, AJQPL0, AJQPL,
+  AJ22GJN, AJ22GRN, AJ22GTN, AJ22GDN, AJ22GKN); AJ28DCS gone. Nothing else differs.
+- Pictures before (main's package) and after, from his standpoints and around: the bus's four sides in all five maps at
+  each time; the canopy from his standpoint (MAP22 THEN and NOW, MAP28 THEN, MAP29 NOW), straight into YELLOW's
+  doorway, from the lane over the fence in every map; the gate NOW opened (a picture-only package with the gate's cause
+  started open) and shut, MAP10's from the yard; MAP28's ruin from where he stood.
+
+Second round (the posts and the porch's DEPOT, after main and the branch notes-30 were merged in):
+- Built from the committed code: squarecheck 0 in every map and time; proofs MAP10 9, MAP22 10, MAP29 8, MAP30 6 door
+  actions, 0 stuck. leafcheck of MAP10, MAP22, MAP28: no frame's leaf posed otherwise (YELLOW's is a far side).
+- Smoke, 0 failed: MAP10 3 (16 passed), MAP22 1 (115) and 8 (35), MAP28 3 (140), MAP29 1 (50) and 13 (53), MAP30 2
+  (101) and 10 (50).
+- mapcheck, thingcheck, itemcheck of the five maps against the merged base (cfffdeb): the same problems, no new SLOT;
+  one EDGE the posts made (MAP10's imp at (-80, 602) touching the west post) mended by moving it to x -88. (MAP28's
+  checks run after MAP22's modules are imported, as build.py does: `mapcheck.py map_return` alone stops at a circular
+  import since main's merges of 2026-12-16, on main as well.)
+- Pictures before (main's package) and after: from image21's standpoint in the yard (MAP22 THEN and NOW, MAP10, MAP28),
+  straight on and from 45 degrees each way; the lane's porch from image12's standpoint and from each end, in all five
+  maps at each time (MAP30 at its four: AFTER's faded DEPOT whole as well).
+
+#### His to judge
+
+- The coping's look, and the posts' (plain steel in the canopy's grey, rusted NOW).
+- The gate NOW: how broken the jambs are; the rubble as flat pictures only.
+
+#### The opening under the depot's porch in MAP29 NOW (2026-12-17, Claude on Fable)
+
+Seen in this task's pictures, not a note of his: MAP29's NOW had a doorway from the ground to 96 there, filled with
+Doom's stone, where MAP10, MAP22 and MAP30 have MAP22's opening (sill 48, top 144). It is MAP22's now
+(tools/map_secondfix.py now_square), as THEN's and MAP30's NOW.
