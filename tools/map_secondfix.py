@@ -1353,6 +1353,11 @@ HALL_GAP = (sdp(768, 256), sdp(768, 384))
 GALLERY_GAP = (sdp(320, 640), sdp(448, 640))
 LANDING_GAP = (sdp(1024, 416), sdp(1024, 512))
 WELL_STAIR = dict(x=(960, 1024), y=(160, 416), landing=(416, 512))     # MAP01's coordinates
+# its sides and risers: steel plate jointed every 24, the steps' rise (gfx_secondfix.well_stair_side), so that the joints
+# run level through all the steps, one at each step's top (2026-12-16, Vadim: "this alignment doesn't look good":
+# AJSTEEL's joints every 32, hung from each step's top, stood at another height on every step); laid by place
+WELL_STAIR_SIDE = "AJ29WJ"
+m.align |= {WELL_STAIR_SIDE}
 VAULT_DOOR = (sdp(1296, 256), sdp(1296, 384))
 VAULT = (1312, 160, 1632, 480)
 VIOLET_LEANS = dict(x=sdp(1618, 0)[0], y=sdp(0, 320)[1], angle=180)
@@ -1415,7 +1420,7 @@ def safe_deposit():
     ly1, ly2 = WELL_STAIR["landing"]
     m.sector(R(768, 0, sx1, 640), floor=-192, ceil=TALL, **pit)
     m.sector(R(sx1, 0, sx2, sy1), floor=-192, ceil=TALL, **pit)
-    steel = dict(pit, ftex="AJSTEEL", side="AJSTEEL", raw={})          # (lit as the rooms: the pit's floor light is its own)
+    steel = dict(pit, ftex="AJSTEEL", side=WELL_STAIR_SIDE, raw={})   # (lit as the rooms: the pit's floor light is its own)
     for i in range(8):
         m.sector(R(sx1, sy1 + 32 * i, sx2, sy1 + 32 * (i + 1)), floor=-192 + 24 * (i + 1), ceil=TALL, **steel)
     m.sector(R(sx1, ly1, sx2, ly2), floor=0, ceil=TALL, **steel)
