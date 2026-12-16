@@ -16,6 +16,10 @@ Names (<t>: 0 by day, THEN and BEFORE; nothing forty years on, NOW; AFTER after3
                                      tilted open, panes catching the sky; NOW panes broken and boarded in other
                                      places): the bay k of the wall (its west pier at 128 k from x -2176) is "ABC"[k % 3]
   the garage's faces and their dressing: garage() below
+  AJDWK0                        64 by 96  the wicket under the DEPOT porch by day, MAP29 THEN and MAP30 THEN and
+                                     BEFORE (where the yard is never entered): a workshop window of the depot's,
+                                     glazed, in its 16-deep reveal from the sill (48) to the head (144) (wicket_window;
+                                     2026-12-16, until then a room door, AJHDOR, that read as a way in)
 """
 import math
 import random
@@ -581,6 +585,7 @@ def garage(out, then_look=1):
         faces.update(garage_faces(look, t, seed, ground))
     for name, im in faces.items():
         out[f"textures/{name}.png"] = im.png()
+    out["textures/AJDWK0.png"] = wicket_window().png()      # the wicket glazed by day (MAP29, MAP30)
     N0, NN = faces["AJBGN0"], faces["AJBGN"]
     hd = slice_of(N0, 576, 640)
     out["textures/AJBHHD0.png"] = DR.handle_brick_on(slice_of(N0, 576, 640)).png()
@@ -602,6 +607,53 @@ def garage(out, then_look=1):
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + ("\n// the depot's garage (tools/gfx_depot.py): MAP22's look's pictures on its wings\n"
                                  + "\n".join(defs)).encode()
+
+
+def wicket_window(look=DAY, seed=7300):
+    """AJDWK0: the wicket's opening under the DEPOT porch glazed as the depot's workshop windows are (Bay.window: a pale
+    steel frame, glazing bars one pixel, the glass dark with the sky caught in its upper panes, a glint), 64 by 96,
+    the opening's whole (laid from its head at 144 to the sill at 48): 4 panes across and 5 up, the bottom row a
+    steel panel. Seen through nothing: the yard behind it is never entered (MAP29, MAP30)."""
+    L = look
+    w, h = 64, 96
+    im = Img(w, h, shade(L["bar"], 0.9))
+    fx1, fx2, fy1, fy2 = 3, w - 3, 3, h - 3                 # the glass inside the frame
+    panel = fy2 - 14                                        # a steel panel at the foot (a kick plate's height)
+    cols = [fx1 + round(k * (fx2 - fx1) / 4) for k in range(5)]
+    rows = [fy1 + round(k * (panel - fy1) / 4) for k in range(5)]
+    for y in range(fy1, fy2):
+        for x in range(fx1, fx2):
+            if y >= panel:
+                c = shade(L["bar"], 0.72 + 0.04 * h32(x // 4, y // 4, seed))
+                if y in (panel, panel + 1) or y == fy2 - 1:
+                    c = shade(L["bar"], 0.6 if y != panel + 1 else 1.0)
+                im.set(x, y, c)
+                continue
+            if x + 1 in cols[1:4] or y + 1 in rows[1:4]:
+                im.set(x, y, L["bar"])                      # a glazing bar
+                continue
+            c = max(k for k in range(4) if cols[k] <= x)
+            r = max(k for k in range(4) if rows[k] <= y)
+            v = (y - rows[r]) / max(1, rows[r + 1] - 1 - rows[r])
+            u = (x - cols[c]) / max(1, cols[c + 1] - 1 - cols[c])
+            g = L["glass"]
+            sky = max(0.0, 0.55 - 0.12 * r - 0.4 * v)       # the sky caught in the upper panes
+            g = tuple(int(g[i] + (L["sky"][i] - g[i]) * sky * 0.7) for i in range(3))
+            g = shade(g, 0.93 + 0.12 * h32(c, r, seed + 1))
+            if abs((u - v * 0.5) - 0.3) < 0.07 and v < 0.6 and h32(c, r, seed + 2) < 0.15:
+                g = shade(g, 1.28)                          # a glint
+            im.set(x, y, g)
+    for y in range(h):                                      # the frame's edges: lit on top and left, shaded right
+        for x in range(w):
+            if x < 1 or y < 1:
+                im.set(x, y, shade(L["bar"], 1.08))
+            elif x >= w - 1 or y >= h - 1:
+                im.set(x, y, shade(L["bar"], 0.62))
+    for x in range(fx1, fx2):                               # the glass's shade under the frame's head
+        p = im.px[fy1 * w + x]
+        im.set(x, fy1, shade(tuple(p[:3]), 0.7))
+    im.noise(2, seed + 3)
+    return im
 
 
 DEPOT_POST_TOP = 96                     # square22.DEPOT_POST_TOP: the depot's first-aid post's niche's top over the ground

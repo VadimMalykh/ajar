@@ -50,7 +50,7 @@ HS_LOOK = dict(asphalt="AJJ1AS", slabs="AJJ1PV", soffit="AJJ1SC", kerb="AJ28DKB"
                seat="AJJ1BE", seat_side="AJJ1BE0")
 EXCH_PORCH_BOX = (224, -1616, 256, -1488)
 EXCH_DOOR = (-1584, -1520)
-GATE_BENCH = square22.GATE_BENCH       # MAP29's BENCH, facing north to the gate (its back south): the place's body
+# (GATE_BENCH, MAP29's bench facing north to the gate: gone from the forecourt, 2026-12-16, square22)
 STREET_CLOCK = (160, -688)               # the street clock on its post (AjarTownStand)
 STREET_CLOCK_T = 20222
 CLOCK_AT_2345 = 5                        # AjarTownStand args[0] 5: look 1's post, its clock at 23.45 (town.zs)
@@ -148,17 +148,12 @@ def gate(S, light, sky_tag):
     for x in GATE:                                              # their returns to the passage, pegged as the faces
         S.line((x, GATE_BACK), (x, GATE_Y), lower=GATE_STONE)
     S.line((wf, GATE_Y), (p1, GATE_Y), lower=HS_LOOK["fence"], blocking=True, exact="lower")
-    # the forecourt with the gate's bench, the street (pavements and the carriageway), the cross street
+    # the forecourt (no bench since 2026-12-16), the street (pavements and the carriageway), the cross street
     WF, EF, (CW1, CW2), FORE_S, END = wf, ef, HS["CW"], HS["FORE_S"], HS["END"]
     (XS1, XS2), (CS1, CS2) = HS["CROSS_X"], HS["CROSS"]
-    seat = dict(ftex=HS_LOOK["seat"], side=HS_LOOK["seat_side"])
     open_ = dict(ceil=SKY_TOP, ctex="F_SKY1", light=light)
     box = (WF, FORE_S, EF, GATE_BACK)
-    bl = dict(seat, light=light + 25)                           # (the bench in one light: no pool's edge across it)
-    ajarmap.shaped(S, box, pools(HS_LAMPS, light, box) + [
-        (r, dict(bl, floor=f)) for r, f in square22.bench_parts(GATE_BENCH, "S")],
-        floor=0, ftex=HS_LOOK["slabs"], wall=HS_LOOK["fence"], **open_)
-    square22.lay_bench(S.m, (*S.P(GATE_BENCH[:2]), *S.P(GATE_BENCH[2:])), "S", now=False)    # each face its picture
+    ajarmap.shaped(S, box, pools(HS_LAMPS, light, box), floor=0, ftex=HS_LOOK["slabs"], wall=HS_LOOK["fence"], **open_)
     box = (WF, END, EF, FORE_S)
     ajarmap.shaped(S, box, pools(HS_LAMPS, light, box) + [((CW1, END, CW2, FORE_S), dict(floor=0, ftex=HS_LOOK["asphalt"]))],
                    floor=HS_PAVE, ftex=HS_LOOK["slabs"], side=HS_LOOK["kerb"], wall=HOUSES_W, **open_)

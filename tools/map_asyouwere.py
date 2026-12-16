@@ -48,7 +48,7 @@ The ground, in NOW's coordinates:
                   under the depot's porch (x 2592..2688, y 1088..1152, roof 128, its fascia on three sides); in the
                   north wall the depot's bus gate (x 2304..2432) its leaf down, and under the porch the wicket (x
                   2608..2672) shut in a recess 16 deep. THEN and BEFORE MAP22's lane by day (Working Day: AJJ1QF0, the
-                  bills AJJ1P01..03, the new leaf AJ22GS, the wicket a shut door AJHDOR), the lamps unlit; NOW MAP29's
+                  bills AJJ1P01..03, the new leaf AJ22GS, the wicket glazed: the depot's window AJDWK0), the lamps unlit; NOW MAP29's
                   NOW lane (AJQF, what is left of the posters AJQFA, AJQFB, the leaf rusted AJ22GSN, the wicket Doom's
                   stone), the lamps lit with their pools; AFTER NOW's at AFTER's light, no lamps. No way out of it,
                   nothing to take.
@@ -207,11 +207,11 @@ m.align |= {"AJQFA", "AJQFB", "AJQM", "AJQMA", "AJQMP", "AJQK", "AJQS", "AJ22FQN
 
 # (the lane behind the bus: lane_brick the depot's brick on the lane's side under its porch, lane_fascia that porch's
 # edge, seat a bench's top and sides, leaf the depot's bus gate's shutter, wicket what shuts the gate from the lane:
-# by day a shut door, at night Doom's stone; posters (NOW's x or y of the piece, its wall, its texture): THEN MAP22's
+# by day the depot's window glazed in it (2026-12-16; a shut room door until then), at night Doom's stone; posters (NOW's x or y of the piece, its wall, its texture): THEN MAP22's
 # whole bills by day (map_return_square.POSTERS), NOW what is left of them (MAP22's NOW pieces, as MAP29's NOW lane))
 DAY = dict(fence="AJJ1QF0", ground="AJJ1AS", slabs="AJJ1PV", soffit="AJJ1SC", shelter="AJJ1SS0", fascia="AJJ1SF0",
            stone="AJ22GP", bus="E", sky="AJ22SKY", stand=1,          # MAP22's look 1, Working Day
-           lane_brick="AJJ1DB1", lane_fascia="AJJ1DF0", seat=("AJJ1BE", "AJJ1BE0"), leaf="AJ22GS", wicket="AJHDOR",
+           lane_brick="AJJ1DB1", lane_fascia="AJJ1DF0", seat=("AJJ1BE", "AJJ1BE0"), leaf="AJ22GS", wicket="AJDWK0",
            posters=((1728, "N", "AJJ1P01"), (2432, "N", "AJJ1P02"), (768, "E", "AJJ1P03")), depot="0")
 DARKNESS = dict(fence="AJQF", ground="AJQAS", slabs="AJQPV", soffit="AJQSC", shelter="AJQS", fascia="AJQSF",
                 stone="AJ22GPN", bus="B", sky="AJ7SKY", stand=4,     # MAP29's NOW square (MAP10's), MAP22's gate NOW
@@ -294,7 +294,7 @@ LANE_PORCH = (2592, 1088, 2688, 1152)   # the low brick piece under the depot's 
 DGATE = (2304, 2432)                    # the depot's bus gate in the north wall: its leaf down (MAP22's DGATE)
 WICKET = (2608, 2672)                   # the gate from the lane (MAP28's wicket) under the porch: shut
 WICKET_FLOOR, WICKET_TOP = 48, 144      # its passage's floor and top (MAP22's, a step of 48 up from the lane)
-WICKET_H = {"AJHDOR": 256, "TANROCK2": 128}     # what shuts it: its picture's height (laid from its foot)
+WICKET_H = {"AJDWK0": 96, "TANROCK2": 128}     # what shuts it: its picture's height (laid from its foot)
 # the lane's two benches facing the bus, their backs to the depot: the place's (square22.BENCHES[2:], bench_parts:
 # seat 16, armrests 24, back 32), x 1984 and 2240, 128 long, y 1008..1040
 LANE_BENCHES = [((x1 + 2176, y1 + 704, x2 + 2176, y2 + 704), back) for (x1, y1, x2, y2), back in square22.BENCHES[2:]]
@@ -428,7 +428,7 @@ SQUARE_LAMPS = ((1696, 528), (1696, 96), (2368, 96), (2368, 624), (2656, 624))  
 LANE_LAMPS_MORE = ((1920, 1128), (2464, 1128))  # the two more on the lane's north side (square22.LAMPS: MAP28's, MAP29's)
 TUBS = ((1700, 248), (1700, 424), (2176, 320), (2176, 1024))       # THEN and BEFORE (square22.THINGS: gone NOW)
 BINS = ((1960, 320), (2384, 320), (1960, 1024), (2392, 1024))
-FORE_BENCH = ((2232, -176, 2344, -144), "S")     # the forecourt's bench facing the gate (square22.GATE_BENCH), all times
+# (FORE_BENCH ((2232, -176, 2344, -144), "S"), the forecourt's bench facing the gate: gone at every time, 2026-12-16)
 FORE_LAMPS = ((2072, -200), (2204, -152))       # the forecourt's (MAP22's HS_LAMPS (-104, -904), (28, -856)), not AFTER
 STREET_CLOCK = (2336, 16)               # the street clock on its post by the gate (MAP22's (160, -688)), not AFTER
 FIRST_AID_FRONT = ((WF, -144), (WF, -80))   # THEN and BEFORE MAP29's first-aid post on the forecourt's west front
@@ -648,7 +648,7 @@ def lane(cp, ground):
     the wicket shut: no way out of it. Its walls the fence's panels to 144 under the houses' feet (houses(): the west
     house runs on north along the west pocket and the lane's west end, the east house likewise on the east; the lane's
     north side the fence alone since task depot-fence, depot_side(), its porch a roof under the open sky). By day (THEN, BEFORE) MAP22's lane in
-    the Working Day look, the gate's new leaf, the wicket a shut door, the lamps unlit; NOW MAP29's NOW lane, the leaf
+    the Working Day look, the gate's new leaf, the wicket glazed, the lamps unlit; NOW MAP29's NOW lane, the leaf
     rusted, the wicket Doom's stone, the lamps lit with their pools; AFTER NOW's at AFTER's light, the lamps dark
     (none). Laid under the low sky: raise_square_sky() raises the open ground."""
     L, w = LOOKS[cp.when], cp.when
@@ -677,7 +677,7 @@ def lane(cp, ground):
     cp.cut((g1, n), (g2, n))
     square22.gate_leaf(m, depot_place(cp), leaf=L["leaf"], light=L["light"], shut=True)
     # the wicket under the porch: a passage 16 deep in trim at MAP22's heights (its floor a step of 48 up, its top over
-    # the porch's soffit: the trim over the porch's edge seen from it), the shut door (by day) or Doom's stone at its
+    # the porch's soffit: the trim over the porch's edge seen from it), the depot's window (by day) or Doom's stone at its
     # back, the depot's brick under it
     k1, k2 = WICKET
     cp.cut((k1, n), (k2, n))
@@ -760,10 +760,7 @@ def street(cp):
     road = dict(floor=0, ftex=L["ground"], wall=HOUSES_W, **sky)
     fore = dict(road, ftex=L["slabs"], **(dict(raw=stretch(R1)) if after else {}))
     panel = [(FALLEN_PANEL, dict(floor=4, ftex=L["fence"], side=L["fence"]))] if w == NOW else []
-    top, side = L["seat"]                                   # the bench facing the gate, a body (MAP22's GATE_BENCH)
-    bench = [(r, dict(ftex=top, side=side, floor=f)) for r, f in square22.bench_parts(*FORE_BENCH)]
-    ajarmap.shaped(cp, FORE, panel + bench, **fore)         # NOW: a fence panel lies torn down beside the gate
-    bench_faces(cp, *FORE_BENCH)
+    ajarmap.shaped(cp, FORE, panel, **fore)                 # NOW: a fence panel lies torn down beside the gate
     pieces = lambda y1, y2: (((WF, y1, CW[0], y2), pave), ((CW[0], y1, CW[1], y2), road), ((CW[1], y1, EF, y2), pave))
     for n, (y1, y2) in STRETCH.items():
         for box, k in pieces(y1, y2):
@@ -932,7 +929,8 @@ DAYLIT = ((TOWN.MARKET, TOWN.DAY["market"] - TOWN.LIGHT["market"]), (TOWN.ARCADE
 CANOPY_OUT = {"AJ29SL": "AJ29SM", "AJ29CC": "AJ29CQ"}   # the canopy's lamps and bulbs out (by day, and AFTER)
 CINEMA_NOW = {f"AJY{p}{TOWN.LOOK}": f"AJY{p}3" for p in ("G", "F", "B", "W", "SP", "SS", "SB", "SF", "HF", "HC", "FF",
                                                           "FC", "FL", "BF", "PB", "BC", "RG", "R0", "BO", "PA", "PD", "TT",
-                                                          "CS")}   # NOW (and AFTER): MAP31's own cinema, look 3
+                                                          "CS", "SD", "SE")}   # NOW (and AFTER): MAP31's own
+                                                                                    # cinema, look 3
 assert set(CINEMA_NOW) == set(TOWN.CIN.values())
 GATE_SHUT = "AJ29GL"                    # the dock's gate shut: its two leaves (64 each) across the lane's north end
 L1_N = -1776                            # AFTER: the lane L1 north of here is of R2 (with the arcade), south of it R3
@@ -1097,7 +1095,7 @@ TOWN_PARTS = _parts(
     facade="AJ29CF AJ29CN AJ29MF AJ29VD AJ29VA AJ29VP AJ29RN",
     bars="AJ29GL AJ29MG AJ29VG AJ29RA",
     trim="AJTRIM AJ28DBN AJ29BK AJ29CQ AJ29FS AJ29FT AJ29HC AJ29IC AJ29KC AJ29PJ AJ29PK AJ29PN AJ29PQ AJ29TB AJ29TS "
-         "AJ29TT AJ29WS AJYCS3 AJYSB3 AJYSS3 AJYTT3",
+         "AJ29TT AJ29WS AJYCS3 AJYSB3 AJYSS3 AJYTT3 AJYSD3 AJYSE3",
     slabs="AJTRIMF AJQPV AJ28DBL AJ29BJ AJ29FU AJ29HD AJ29TP AJ29TQ AJ29WT AJ29RF AJBOARD AJYBF3 AJYFF3 AJYHF3 AJYRG3 "
           "AJYSF3",
     ground="AJQAS AJ4F1",

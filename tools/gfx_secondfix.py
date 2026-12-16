@@ -15,6 +15,9 @@ two signs in the lettering of MAP22's shop signs (gfx_square.fascia: 5 by 5 capi
                     (a later stage draws them), over a stone lintel.
   textures/AJ29GW   the gangway raised on end, 128 by 256 (its face 128 long): chequer plate between two side stringers
                     with their folded handrail posts, the hinge along its foot, the hoist's eye at its head.
+  textures/AJ29WJ   the well stair's sides and risers, 64 by 24: AJSTEEL's plate (gfx.py) with a joint every 24, the
+                    stair's rise (one row of plate, so every step's piece stands in the same phase), so that the joints run level through all the steps and one is at each step's top
+                    (2026-12-16; AJSTEEL's every 32 stood at another height on every step).
 
 The morning (stage 1: src/zscript/map29.zs):
   sprites AJ2A, AJ2B  a street clock's face, the night lab's (gfx_night.clock "going": the dial lit from inside, its
@@ -564,6 +567,18 @@ def notice(back=False, posts=0):
     return im
 
 
+def well_stair_side():
+    """AJ29WJ: the well stair's side (map_secondfix.safe_deposit), 64 by 24: one plate's height, the steps' rise. The
+    steps rise 24 each and their sides and risers are lower textures hung from each step's top, so its joint at row 0
+    stands at the same heights in the world on every step (at each step's top: its nosing's edge) and on the landing's side; laid by place along
+    the stair (m.align). AJSTEEL's plate and its joint's colour (gfx.py), the plate's edge under each joint lit."""
+    im = Img(64, 24, (176, 182, 190))
+    im.noise(4, 60)
+    im.rect(0, 0, 64, 1, (120, 126, 134))
+    im.rect(0, 1, 64, 2, (190, 196, 204))
+    return im
+
+
 def make(out):
     out["sprites/AJ2OA0.png"] = notice().png(grab=(64, 64))            # the fitters' notice at a drop, and its back
     out["sprites/AJ2OB0.png"] = notice(back=True).png(grab=(64, 64))
@@ -627,6 +642,7 @@ def make(out):
     im.disc(64, 10, 3, steel)
     im.noise(5, 2941)
     out["textures/AJ29GW.png"] = im.png()
+    out["textures/AJ29WJ.png"] = well_stair_side().png()
 
     # --- the morning (stage 1) -------------------------------------------------------------------------------------
     import gfx_night as GN
@@ -983,7 +999,7 @@ def museum_now():
 
 # --- the square's benches as bodies, each face its own picture (task square-now, 2026-12-13) ----------------------
 # The body (tools/square22.py BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H: seat 16, armrests 24, back 32; the back 8 deep,
-# the ends 8 wide, the bench 128 long, the forecourt's 112): a park bench of green planks on cast-iron end frames and a
+# the ends 8 wide, the bench 128 long): a park bench of green planks on cast-iron end frames and a
 # middle upright. Each picture is laid exactly (square22.lay_bench: one picture per face, no tiling); a step's lower
 # texture hangs from the higher floor, so a face whose columns stand at two heights (the front line: the armrests at
 # 24, the seat's edge at 16; an end: the armrest at 24, the back at 32) is drawn with each column from its own top.
@@ -991,7 +1007,8 @@ def museum_now():
 # rust on the iron and running from the bolts (the table: square22.TABLE).
 B_SEAT, B_END, B_BACK, B_DEEP, B_ENDW = 16, 24, 32, 8, 8
 B_PLANKS = ((14, 19), (20, 25), (26, 32))             # the back's planks, [from, to) in height; the gaps between
-B_LENGTHS = {128: "B", 112: "C"}                       # the square's and the lane's; the forecourt's (MAP29's)
+B_LENGTHS = {128: "B"}                                 # the square's and the lane's (112, "C": the forecourt's, gone
+                                                       # 2026-12-16)
 B_THEN_GREEN = (62, 128, 70)                           # gfx_look22_1.GREEN, the park's green
 B_SEED = 3010
 

@@ -424,8 +424,8 @@ class Map30Test : EventHandler
 	}
 	// from the square through the gateway into the forecourt (time t)
 	// (task square-30: the square's two benches stand at x 1984..2112 and 2240..2368, y 304..336, MAP22's: the walks
-	// pass between them, x 2176, and stop short of them, y 280; the forecourt's bench at x 2232..2344, y -176..-144,
-	// facing the gate: the walks pass west of it, x 2150, between the forecourt's two lamps)
+	// pass between them, x 2176, and stop short of them, y 280; on the forecourt the walks pass x 2150, between its
+	// two lamps, where its bench facing the gate (x 2232..2344, y -176..-144, gone 2026-12-16) stood east of them)
 	void ToStreet(int t)
 	{
 		Go(2176, 420 + Y(t)); Go(2176, 200 + Y(t)); Go(2288, 20 + Y(t)); Go(2150, -60 + Y(t)); Go(2150, -230 + Y(t));

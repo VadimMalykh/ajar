@@ -27,12 +27,11 @@ own coordinates (x east, y north):
   the fence    y 64, x 2048..2400 between the square and the street: two-sided, the fence's panels (AJJ1QF0) as a
                blocking middle texture; THE GATE x 2224..2352 in it (GATE), iron bars (AJ8XG), shut for good; the
                notice's second copy (AJJ1P00) on the fence x 2144..2208, west of the gate.
-  the forecourt  x 2048..2400, y -256..64, floor 0 (slabs): the street's closed end before the gate. THE BENCH
-               (BENCH) x 2232..2344, y -176..-144, facing north to the gate: seat, back, two ends.
+  the forecourt  x 2048..2400, y -256..64, floor 0 (slabs): the street's closed end before the gate (its bench x
+               2232..2344, y -176..-144, facing north to the gate, gone 2026-12-16).
   the street   x 2048..2400 (352 between the fronts), y -2944..-256: carriageway x 2128..2320 (floor 0), pavements
                x 2048..2128 and 2320..2400 (floor 8, kerbs). Lamps lit (2028, tid LAMP_TID), the fronts dark.
-               The player starts at START sitting on the gate's bench, facing the gate (map29.zs: his eyes at a
-               seated man's height until his first move). A lamp by the bench's west end.
+               The player starts at START standing on the forecourt, facing the gate. A lamp by the gate's west end.
   east side    the night room (ajarmap.way_home for VIOLET, no grille, no only) x 2480..2800, y -256..0 (floor 0),
                entered by a hall x 2400..2752, y -368..-272 from the street (its mouth 400 from the gate) and an
                opening x 2624..2752, y -272..-256 in its south wall; VIOLET's far side (205) in its west end (its
@@ -67,7 +66,7 @@ own coordinates (x east, y north):
                y -624..-528 into the fitting shop x 560..1072, y -1168..-400 (MAP08's, its benches). RACK: three
                places on its east wall x 1048..1072, y -1080..-768 (a plinth 8 high, four posts 96), PATTERN_SHOP
                the bare wall x 984..1048 at y -400 (frame 111's place in MAP08). MAP08's lever (the grille's) is
-               plain wall, its key cage, grille and the squeeze to the showroom are not here; its crate by the
+               plain wall (its picture too, since 2026-12-16), its key cage, grille and the squeeze to the showroom are not here; its crate by the
                dock's south wall is carried to the wall (no slot behind it).
                The building site behind a hoarding x 2032..2048, y -2304..-1792 (144 high, the notice on it): the
                site x 1792..2032 (SITE). The second version: entered by a squeeze (500) through the hoarding at y
@@ -186,7 +185,6 @@ ASPHALT, SLABS = SQ.ASPHALT, SQ.SLABS
 FENCE = SQ.FENCE
 NOTICE = SQ.POSTERS[0][2]               # the Institute's notice on the fence (AJJ1P00)
 KERB = "AJ28DKB"                        # a stone kerb (MAP28's)
-SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0")
 GATE_BARS = "AJ8XG"                     # MAP08's iron gate, shut for the night
 HOUSES_W, HOUSES_E = "AJ8XS", "AJ9XS"   # the town's fronts (MAP08's and MAP09's houses across the way), 640 from 512 down
 STORE = "AJ8Y3"                         # MAP08's front (look 3)
@@ -372,8 +370,11 @@ LANE_PORCH = (416, 384, 512, 448)       # the low brick piece under the depot's 
 DGATE = (128, 256)                      # the depot's bus gate in the lane's north wall: its leaf down (MAP22's DGATE THEN,
 DGATE_LEAF = "AJ22GS"                   # the new shutter), shut for good: nothing behind it
 WICKET = (432, 496)                     # the gate from the lane under the porch: MAP22's opening (its sill 48, its top
-WICKET_FLOOR, WICKET_TOP = 48, 144      # 144), a shut door 16 in (MAP30's by day, AJHDOR): nothing behind it
-WICKET_DOOR = "AJHDOR"
+WICKET_FLOOR, WICKET_TOP = 48, 144      # 144), glazed 16 in: nothing behind it, the yard never entered here
+WICKET_WINDOW = "AJDWK0"                # a workshop window of the depot's (gfx_depot.wicket_window, 64 by 96, the
+                                        # opening's whole: 2026-12-16, Vadim: "this door doesn't make sense. It's made
+                                        # as door, where nobody can enter"; 2026-12-13..16 a room door, AJHDOR, MAP30's
+                                        # by day, since the lane's ways out were shut, Vadim's fourth play)
 KIOSK_PAPER = "AJJ1P07"                 # the paper on the kiosk's front, MAP22's THEN (MAP28's AJ28DKP until 2026-12-13)
 KIOSK_PLACARD = "AJJ1KL0"               # MAP22's shutter handle's plate on the fence east of the canopy: here a picture
 MUSEUM_DOOR = ((-512, -400), (-512, -336))  # the museum's door shut in its frame (a sector 16 deep closed on its floor,
@@ -497,7 +498,7 @@ def square():
     g1, g2 = DGATE
     m.cut(Z((g1, 448)), Z((g2, 448)))
     square22.gate_leaf(m, square22.Here(m, MX, MY), leaf=DGATE_LEAF, light=LT, shut=True)
-    # the wicket under the porch: MAP22's opening, a sill 48 high, its top at 144; the door shut 16 in
+    # the wicket under the porch: MAP22's opening, a sill 48 high, its top at 144; glazed 16 in (the depot's window)
     k1, k2 = WICKET
     m.cut(Z((k1, 448)), Z((k2, 448)))
     m.sector([Z((k1, 448)), Z((k2, 448)), Z((k2, 464)), Z((k1, 464))], floor=WICKET_FLOOR, ceil=WICKET_TOP,
@@ -505,8 +506,8 @@ def square():
     m.line(Z((k1, 448)), Z((k2, 448)), lower=SQ.LANE_BRICK, upper="AJTRIM", dontpegtop=True, dontpegbottom=True,
            lowery=64)      # (since task depot-fence the lane's sky at 512 is over it, not the porch's soffit: its brick
     # laid from there as MAP22's look lays it, offset 64)
-    m.line(Z((k1, 464)), Z((k2, 464)), lower=WICKET_DOOR, lowery=256 - (WICKET_TOP - WICKET_FLOOR))   # (a lower on
-    # the depot's wall since task depot-fence: its foot on the sill, as it stood as the middle texture)
+    m.line(Z((k1, 464)), Z((k2, 464)), lower=WICKET_WINDOW)     # (a lower on the depot's wall since task
+    # depot-fence, hung from its head at 144: the picture is the opening's whole height, its foot on the sill)
     # the bus: its faces' strips laid under the low sky as the square's ground, so that raise_square_sky() raises
     # them with it; the body and the rooms' heads once every room in its footprint is made (bus_block(), below)
     bus = dict(floor=0, free=True, livery="E", light=LT + 20, ftex=SLABS, block=SKY_TOP)
@@ -781,21 +782,18 @@ WF, EF = 2048, 2400                     # the west and east fronts
 CW = (2128, 2320)                       # the carriageway
 FORE_S, STREET_S = -256, -2944          # the forecourt's south edge, the street's south end
 PAVE = 8
-# The gate's bench, facing north to it (the place's bench, square22.GATE_BENCH: a seat 16 over the ground, its back 32,
-# two ends 24, since the squares' join). From 2026-12-10 to 13 the night was waited out on it and on the porch's (Vadim's
-# second play: "We need more clues"), the player seated on it at the start; the fourth version (2026-12-14) took the
-# waits off both: the gate's bench is furniture, the porch's is gone, and he starts standing before it (START).
-BENCH = dict(x=2288, y=-150, angle=90, seat=(2240, -168, 2336, -144), back=(2232, -176, 2344, -168),
-             ends=((2232, -168, 2240, -144), (2336, -168, 2344, -144)))
-GATE_BENCH = tuple(c + d for c, d in zip(square22.GATE_BENCH, (2176, 704, 2176, 704)))    # the place's: x 2232..2344,
-assert GATE_BENCH == (BENCH["back"][0], BENCH["back"][1], BENCH["seat"][2] + 8, BENCH["seat"][3])  # y -176..-144
-START = dict(x=BENCH["x"], y=-120, angle=90)         # the fourth version (2026-12-14): standing on the forecourt where
-                                                      # the bench's front is (its seat's edge y -144), facing north to
-                                                      # the gate, the bench behind him (stage 1 faced south, the bench
-                                                      # across his first view; 2026-12-10..13: seated on the bench,
-                                                      # map29.zs; until then the east pavement at (2360, -320), south)
-# the gate's lamp beside the bench's west end, clear of its USE lines and of the way round it (the forecourt's east
-# lamp, which stood at (2376, -200) and closed the way round the bench's east end with the front, is gone)
+# The gate's bench (x 2232..2344, y -176..-144, facing north to the gate: the place's bench, square22's GATE_BENCH) is
+# gone, 2026-12-16 (Vadim: "I think we now don't need this bench?"): from 2026-12-10 to 13 the night was waited out on
+# it and on the porch's (Vadim's second play: "We need more clues"), the player seated on it at the start; the fourth
+# version (2026-12-14) took the waits off both and left it furniture, the morning coming by itself. Gone from the
+# forecourt at every time and in every map's view of it (MAP10, MAP22, MAP28, MAP29 NOW, MAP30: square22.street,
+# map_return_houses.gate, map_asyouwere.street).
+START = dict(x=2288, y=-120, angle=90)               # the fourth version (2026-12-14): standing on the forecourt, facing
+                                                      # north to the gate (stage 1 faced south; 2026-12-10..13: seated on
+                                                      # the gate's bench, map29.zs; until then the east pavement at
+                                                      # (2360, -320), south)
+# the gate's lamp (2204, -152) by the gate's west end, where the bench's west end was (the forecourt's east lamp, which
+# stood at (2376, -200), is gone)
 STREET_LAMPS = [(2072, -200), (2204, -152),
                 (2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
                 (2376, -640), (2376, -1120), (2376, -1760), (2376, -2080), (2376, -2462),
@@ -839,13 +837,11 @@ def sdp(x, y):
 
 
 def street():
-    # the forecourt: floor 0, slabs; the bench (to the gateway's passage; its last 16 the gateway, below)
+    # the forecourt: floor 0, slabs (to the gateway's passage; its last 16 the gateway, below); the street clock's post
     box = (WF, FORE_S, EF, GATE_BACK)
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
-        (r, dict(SEAT, floor=f)) for r, f in square22.bench_parts(GATE_BENCH, "S")] + [
         (CLOCK_POST, dict(floor=CLOCK_POST_H, ftex="AJTRIMF", side="AJSTEEL"))],
         floor=0, light=LT, ftex=SLABS, wall=HOUSES_W, **OPEN)
-    square22.lay_bench(m, GATE_BENCH, "S", now=False)       # the place's bench, each face its own picture
     # the street: pavements (floor 8, kerbs) and the carriageway
     box = (WF, STREET_S, EF, FORE_S)
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
@@ -958,8 +954,13 @@ def store():
     ajarmap.excerpt(m, src, (-100, 1680), DX8, DY8, nailed=False)
     ajarmap.excerpt(m, src, (-580, 1300), DX8, DY8, nailed=False)
     peaceful(ft, fs)
-    # MAP08's lever on the shop's east wall (the grille's) is a plain piece of wall here: no grille, no cage
-    plain((-528 + DX8, 1824 + DY8), (-528 + DX8, 1888 + DY8))
+    # MAP08's lever on the shop's east wall (the grille's) is a plain piece of wall here: no grille, no cage. Its
+    # picture goes too (2026-12-16, Vadim: "do we need this false switch?"; until then the line did nothing but still
+    # wore the lever, AJ8LV3): the shop's wall as either side of it
+    lever = ((-528 + DX8, 1824 + DY8), (-528 + DX8, 1888 + DY8))
+    plain(*lever)
+    for k in ("mid", "exact"):
+        m.lineprops[frozenset(lever)].pop(k, None)
     # MAP08's crate by the dock's south wall stands 32 from it: carried to the wall, so that nobody goes into the slot
     crate = next(dict(m.sectors[i]) for i in range(fs, len(m.sectors))
                  if m.polys[i][0] in ((1792, -752), (1856, -752), (1792, -688), (1856, -688))
@@ -1358,6 +1359,11 @@ HALL_GAP = (sdp(768, 256), sdp(768, 384))
 GALLERY_GAP = (sdp(320, 640), sdp(448, 640))
 LANDING_GAP = (sdp(1024, 416), sdp(1024, 512))
 WELL_STAIR = dict(x=(960, 1024), y=(160, 416), landing=(416, 512))     # MAP01's coordinates
+# its sides and risers: steel plate jointed every 24, the steps' rise (gfx_secondfix.well_stair_side), so that the joints
+# run level through all the steps, one at each step's top (2026-12-16, Vadim: "this alignment doesn't look good":
+# AJSTEEL's joints every 32, hung from each step's top, stood at another height on every step); laid by place
+WELL_STAIR_SIDE = "AJ29WJ"
+m.align |= {WELL_STAIR_SIDE}
 VAULT_DOOR = (sdp(1296, 256), sdp(1296, 384))
 VAULT = (1312, 160, 1632, 480)
 VIOLET_LEANS = dict(x=sdp(1618, 0)[0], y=sdp(0, 320)[1], angle=180)
@@ -1420,7 +1426,7 @@ def safe_deposit():
     ly1, ly2 = WELL_STAIR["landing"]
     m.sector(R(768, 0, sx1, 640), floor=-192, ceil=TALL, **pit)
     m.sector(R(sx1, 0, sx2, sy1), floor=-192, ceil=TALL, **pit)
-    steel = dict(pit, ftex="AJSTEEL", side="AJSTEEL", raw={})          # (lit as the rooms: the pit's floor light is its own)
+    steel = dict(pit, ftex="AJSTEEL", side=WELL_STAIR_SIDE, raw={})   # (lit as the rooms: the pit's floor light is its own)
     for i in range(8):
         m.sector(R(sx1, sy1 + 32 * i, sx2, sy1 + 32 * (i + 1)), floor=-192 + 24 * (i + 1), ceil=TALL, **steel)
     m.sector(R(sx1, ly1, sx2, ly2), floor=0, ceil=TALL, **steel)

@@ -206,7 +206,8 @@ VIA_FACE, VIA_ARCH, VIA_GATE, VIA_VAULT = "AJ29VD", "AJ29VA", "AJ29VG", "AJ29VB"
 KERB = "AJ28DKB"                        # the street's kerb (map_secondfix.KERB is the light well's by then)
 LOOK = 1                                # MAP31's cinema, look 1 (Palace)
 CIN = {p: f"AJY{p}{LOOK}" for p in ("G", "F", "B", "W", "SP", "SS", "SB", "SF", "HF", "HC", "FF", "FC", "FL", "BF", "PB",
-                                    "BC", "RG", "R0", "BO", "PA", "PD", "TT", "CS")}
+                                    "BC", "RG", "R0", "BO", "PA", "PD", "TT", "CS", "SD", "SE")}
+# (SD the foyer stair's side along its steps, SE the landing's end: gfx_secondfix_town.stair_joinery, 2026-12-16)
 
 # the light: night (and by day for the two glazed places: map29town.zs raises MARKET_TAG and ARCADE_TAG with the day)
 CANOPY_LIGHT = (232, 192)               # stage 2: under the canopy by night (its lamps lit) and by day (out)
@@ -472,10 +473,14 @@ def build(M):
                    ftex=CIN["FF"], ctex=CIN["FC"])
     m.line((PAY_BOX[0], PAY_BOX[1]), (PAY_BOX[2], PAY_BOX[1]), lower=CIN["BO"], exact="lower")    # the pay box's glazed
     # front, one picture (stage 2: it was laid by the world and read BO|BOX OFFI)
+    # the stair's side and the landing's end, one piece of joinery (2026-12-16, Vadim: "this side of stairs doesn't
+    # look good"): each face one picture laid exactly, hung from the foyer's ceiling (a lower given: no floorpeg), so
+    # that its rails run level through all the steps and each step's nosing is at its own top (until then the steps'
+    # sides wore the counter's side CS hung from each step's top); the bill on the landing's side (stage 2)
     rail = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True, floorpeg=True)
-    M.cut_line((sx2, sy1), (sx2, sy1 + 64), lower=BILL, exact="lower", **rail)   # the bill on the landing's face (stage 2;
-    M.cut_line((sx2, sy1 + 64), (sx2, sy2), **rail)                            # two lines: the foyer cuts it)
-    M.cut_line((sx1, sy1), (sx2, sy1), **rail)
+    M.cut_line((sx2, sy1), (sx2, sy1 + 64), lower=BILL, exact="lower", **rail)
+    M.cut_line((sx2, sy1 + 64), (sx2, sy2), lower=CIN["SD"], exact="lower", **rail)
+    M.cut_line((sx1, sy1), (sx2, sy1), lower=CIN["SE"], exact="lower", **rail)
     # the fire point: its glass front (by day broken: Map29Town), its red sides, its back with the bucket and the axe
     f1, f2, f3, f4 = FIRE
     m.line((f1, f4), (f3, f4), mid="AJ29FG", blocking=True, id=FIRE_GLASS, exact=True)
