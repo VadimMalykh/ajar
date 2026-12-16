@@ -942,7 +942,7 @@ DEPOT_TAG = 2260
 YELLOW_BOX = (-32, 192 + DY - ajarmap.DEPTH - square22.YELLOW_STUB, 32, 192 + DY)      # YELLOW's reveal and stub
 for c in t.copies:
     S, L = AT_[c.when], (DAY if c.then else NIGHT)
-    k = 0 if c.then else 3
+    k = 0 if c.then else 4                  # (each time's four: the porch, the canopy, the wall's head and its pier)
     ctl = (_ctl[0] - 256, _ctl[1] if c.then else 0)
     square22.roof_over(m, S, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=DEPOT_TAG + k, control=ctl, light=L,
                        sides=Q("AJQDF") or "AJTRIM")
@@ -951,10 +951,10 @@ for c in t.copies:
     square22.band(m, S, fence=FENCE, brick=BRICK, top="AJQOC" if ten.LOOK else "AJSTEEL", west="AJ29QW",
                   east=square22.HOUSES_E, t="0" if c.then else "", light=L, low=(YELLOW_BOX,),
                   leaf=((DGATE[0], 448, DGATE[1], 464),), porch=(416, 512), porch_brick=BRICK, entered=True,
-                  tags=(DEPOT_TAG + k + 2, DEPOT_TAG + k + 3), control=(ctl[0], ctl[1] + 192))
+                  tags=(DEPOT_TAG + k + 2, DEPOT_TAG + k + 4), control=(ctl[0], ctl[1] + 192))
     square22.garage(m, S, t="0" if c.then else "")
-assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 6)), ("MAP22: the depot's roofs' tags are taken",
-                                                         _used & set(range(DEPOT_TAG, DEPOT_TAG + 6)))
+assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 8)), ("MAP22: the depot's roofs' tags are taken",
+                                                         _used & set(range(DEPOT_TAG, DEPOT_TAG + 8)))
 HOUSE_COUNT, _next = square22.finish(m, St, now=False, livery=LIVERY[THEN], tag=BUS_HEAD_TAG, control=_ctl, light=DAY)
 HOUSE_COUNT_NOW, _end = square22.finish(m, AT_[NOW], now=True, livery=LIVERY[NOW], tag=_next, control=(_ctl[0], 0),
                                         light=NIGHT)

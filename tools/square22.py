@@ -65,6 +65,10 @@ TABLE = [   # (what, THEN, NOW (one or more), where NOW's comes from)
     # --- MAP22's own fixtures (tools/gfx_dayreturn.py: each THEN and forty years on)
     ("the gateway's stone piers (no lintel at either time)", "AJ22GP", ("AJ22GPN",), "gfx_dayreturn"),
     ("the depot's bus gate's leaf", "AJ22GS", ("AJ22GSN",), "gfx_dayreturn"),
+    # --- the depot's wall (task notes-square: tools/gfx_squarefix.py): YELLOW's canopy's pier, its coping on the yard's
+    # face and its ends, and on the lane's side over the fence (the bus gate's passage NOW: GATE_NOW, the trim THEN)
+    ("YELLOW's canopy's pier: its coping (the yard's face, its ends)", "AJQPC0", ("AJQPC",), "gfx_squarefix"),
+    ("YELLOW's canopy's pier: its coping over the fence", "AJQPL0", ("AJQPL",), "gfx_squarefix"),
     ("a roll shutter (the kiosk's, the first-aid post's)", "AJ22FS", ("AJ22FSN",), "gfx_dayreturn"),
     ("the iron gate between the piers", "AJ8XG", ("AJQF",),
      "NOW the opening closed by a fence panel as high as the fence (MAP30 NOW: that panel torn down)"),
@@ -814,6 +818,21 @@ DRESSED = {"AJ22HD": ("N", 576, 640, "AJBHHD0"), "AJJ1HD0": ("N", 576, 640, "AJB
 BRICK_LOOK, BRICK_LOOK_Y = "AJJ1DB0", 16   # MAP22's look's brick of the yard (F 48; drawn for 48..144, 96 high) as
                                             # MAP28, MAP29 and MAP30 lay it by day: from the sky's 512 down 16, as the
                                             # look's hook lays it in MAP22 (its top row at the fence's 144)
+# YELLOW's canopy's pier (task notes-square, 2026-12-16; Vadim in MAP22's yard, of the canopy over YELLOW's frame:
+# "this thing above yellow door just hanging in the air"): the canopy (x -64..64, y 544..608, a roof from the wall's top
+# at 144 to 160) met the wall only along the wall's top edge. Over the doorway the wall rises the roof's width, through
+# its whole thickness, to the roof's top: a coping 16 high on the wall (a solid 3D floor from the wall's top, band()),
+# so that the roof comes out of masonry. In every map, whether its yard has YELLOW or not: the pier is seen from the
+# lane over the fence's top. Its faces are the coping's picture (pier_face(), gfx_squarefix), its top the wall's top
+CANOPY_PIER = (-64, 448, 64, 544)
+CANOPY_PIER_TOP = ajarmap.BUS_H + 16
+
+
+def pier_face(t, lane=False):
+    """The pier's coping at the time `t` ("0" by day, "" forty years on); `lane`: its face over the fence."""
+    return f"AJQP{'L' if lane else 'C'}{t}"
+
+
 YELLOW_STUB = 72                        # YELLOW's far side's stub behind its portal line (ajarmap.recess stub=; STUB 48
                                         # until task depot-fence): with the wall under the fence round it at 144 its
                                         # walls are two-sided, and a demon or a cacodemon coming through from a frame
@@ -916,14 +935,18 @@ def band(m, cp, *, fence, brick, top, west, east, t, light, low=(), leaf=(), por
                sides=wall)
         tag += 1
     x1, y1, x2, y2 = at(BAND_BOX, cp)
-    xs = sorted({x1, x2} | {c for b in have.values() for c in (b[0], b[2]) if x1 < c < x2})
+    pb = at(CANOPY_PIER, cp)
+    for i, b in have.items():
+        assert inside(b, pb) or b[2] <= pb[0] or b[0] >= pb[2] or b[3] <= pb[1] or b[1] >= pb[3], \
+            f"the depot's wall (+{cp.dx}, {cp.dy}): a sector across the pier's edge {b}"
+    xs = sorted({x1, x2, pb[0], pb[2]} | {c for b in have.values() for c in (b[0], b[2]) if x1 < c < x2})
     ys = sorted({y1, y2} | {c for b in have.values() for c in (b[1], b[3]) if y1 < c < y2})
     rects = []
     for c1, c2 in zip(ys, ys[1:]):
         row = []
         for u1, u2 in zip(xs, xs[1:]):
             free = not any(b[0] <= u1 and u2 <= b[2] and b[1] <= c1 and c2 <= b[3] for b in have.values())
-            if free and row and row[-1][2] == u1:
+            if free and row and row[-1][2] == u1 and u1 not in (pb[0], pb[2]):    # (the pier's cells its own)
                 row[-1][2] = u2
             elif free:
                 row.append([u1, c1, u2, c2])
@@ -1031,6 +1054,21 @@ def band(m, cp, *, fence, brick, top, west, east, t, light, low=(), leaf=(), por
         for k, v in at_line(m, cp, (BAND_BOX[0], 448), (BAND_BOX[2], 448)):
             v.update(stop)
         m.line(cp.P((BAND_BOX[0], 448)), cp.P((BAND_BOX[2], 448)), **stop)
+    # the pier over YELLOW's canopy (CANOPY_PIER): the wall's cells in it take a solid 3D floor from the wall's top
+    # to CANOPY_PIER_TOP, its sides the coping (the upper of each line round them), its top the wall's top. YELLOW's
+    # far side (the `low` boxes: its reveal and stub, under the sky at the door's head) stays as it is: its portal line
+    # is as high as the reveal's floor to ceiling (ajarmap.bus_body), so the reveal cannot take the pier's sky at
+    # SKY_TOP. Over the doorway the pier has a notch the door's width to its top, closed from the yard by the canopy in
+    # front of it (the same 144..160), from the lane by the pier's lane face (the wall's whole width): seen from
+    # nowhere below 144
+    pier = [i for i in band_ids if inside(bbox(m.polys[i]), pb)]
+    assert pier, f"the depot's wall (+{cp.dx}, {cp.dy}): no cell of it under the pier"
+    assert tags and tag < tags[1], f"the depot's wall (+{cp.dx}, {cp.dy}): no tag for the pier ({tag}, {tags})"
+    m.cut((pb[0], lane_y), (pb[2], lane_y))                         # its face over the fence: the fence's concrete
+    m.line((pb[0], lane_y), (pb[2], lane_y), upper=pier_face(t, lane=True))
+    roof3d(m, pier, FENCE_TOP, CANOPY_PIER_TOP, tag=tag, control=(control[0], control[1] + 96 * len(heads)),
+           light=light, over=top, sides=pier_face(t))
+    tag += 1
     return sorted(band_ids), tag
 
 
