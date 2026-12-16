@@ -63392,3 +63392,28 @@ square (the garage over the fence).
 
 **Not done.** Not played by him. The yard in MAP29 and MAP30 is empty scenery (above). MAP30 NOW's three cacodemons
 are task `map30-company`'s; here the fence was tested with a cacodemon spawned for the test.
+
+## Vadim's play notes of 2026-12-16 (a Google Doc, 26 notes with 23 pictures): what was made of each
+
+His words: "Please fix issues and proposals listed in this file ... If some tasks are big, just add them to plan".
+
+### MAP30 (task `notes-30`, Claude on Fable)
+
+- **"Monsters can shoot me through the fence."** The gateway's fence (from the street's west front to the gate's west
+  pier) was a middle texture on one line, blocking bodies alone. It is a body now, as deep and as high as the piers
+  (16, 144), under the open sky, so what flies over its top still sees and shoots over it. Every map that has the
+  gateway has it: MAP10, 22 (`square22.gateway`), 28 (`map_return_houses.gate`), 29 (`map_secondfix.street`), 30
+  (`map_asyouwere.gate`). Its panels are laid from its top: `square22.gate_fence` keeps the rule "a wall carries on
+  from its sky" (MAP10's and MAP22's `carried`) off it. Checked: squarecheck 0 differences; MAP30 mode 10,
+  `groundFenceStopsShots` at each time (sight and a shot at heights 8 to 120 at three places, and both pass over the top).
+- **"When theme stop playing, it started again for 1 second before it goes to menu."** The engine remembers a piece that
+  ended by itself and starts it again when the music's volume is set (heard in a recording of the sound made in the
+  container: the volume set after the theme's end brings the theme back from its beginning; with the mend, silence).
+  That the title's load is what sets it is inferred, not recorded. `loop.zs` now asks for no music (S_ChangeMusic(""))
+  as it leaves the level. Any other level left after a piece played once would want the same.
+- **"Exit, can we add walls with open frames, so it will more like our usual infinite way-out, but without me
+  duplicated?"** `ajarend.night` is a row of 19 night rooms of `way_home`'s size and look, 352 apart, with a wall and an
+  open brass frame between each two (6656 long in all; one room of 6400 until now). The ends and the mouth as before.
+  Checked: MAP30 mode 2 (the whole walk), LOOP modes 1, 18 and 19 (the trap search), no failure.
+
+Not played by him.
