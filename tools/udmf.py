@@ -242,6 +242,11 @@ class Map:
             fit = p.pop("fit", None)               # see side()
             whole = p.pop("whole", None)
             midraise = p.pop("midraise", 0)        # the middle texture stands this much higher
+            # headrow: the line's upper is the side of a solid 3D floor (Sector_Set3dFloor flag 16, a block bus's head:
+            # ajarmap.bus_body), which GZDoom lays from the head's top, not from the line's own pegging, and moves by
+            # the side's middle y offset (hw_walls.cpp BuildFFBlock). A picture meant from a lower lintel down (a door
+            # place's blind, 96 high under the bus's 144) takes BUS_H minus that lintel here (task notes-square)
+            midraise += p.pop("headrow", 0)
             mid = p.pop("mid", None)
             midboth = p.pop("midboth", False)
             midscale = p.pop("midscale", None)     # (x, y): the middle texture's scale on both sides (ajarmap.recess, fit)

@@ -507,9 +507,13 @@ def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False):
         k = dict(id=tag, raw=heights(ceils=(0, 96), hold=True)) if tag else {}
         th.sector([a2, b2, b3, a3], floor=0, ceil=96 if up else 0, light=light, wall=BLIND, ftex="AJTRIMF",
                   ctex="AJTRIMF", **k)
-        th.line(a2, b2, upper=BLIND, dontpegtop=True)
+        # (the bus a block, ajarmap.bus_body: the blind shut is a head from the ground to the roof, its slats that head's
+        # side, which GZDoom lays from the roof's 144 down: a picture 96 high stood its lower half over its upper half,
+        # the bottom rail in the middle of the doorway (Vadim, 2026-12-16, MAP29's doors by day). `headrow` lays it
+        # from the lintel at 96 again)
+        th.line(a2, b2, upper=BLIND, dontpegtop=True, headrow=ajarmap.BUS_H - 96)
         if tag:
-            th.line(a3, b3, upper=BLIND, dontpegtop=True)
+            th.line(a3, b3, upper=BLIND, dontpegtop=True, headrow=ajarmap.BUS_H - 96)
     if voice:
         th.line(a, b, special=130, args=(voice,), playeruse=True, repeatspecial=True)
     return a3, b3

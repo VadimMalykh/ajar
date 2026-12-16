@@ -351,7 +351,8 @@ def then_doorway_end(a, b):
     m.sector([a, b, at(b, 8), at(a, 8)], floor=0, ceil=96, **look)
     m.sector([at(a, 8), at(b, 8), at(b, 16), at(a, 16)], floor=0, ceil=0, id=DOOR4_SHUT_TAG, **look)
     m.sector([at(a, 16), at(b, 16), at(b, 16 + DOOR4_STUB), at(a, 16 + DOOR4_STUB)], floor=0, ceil=96, **look)
-    m.line(at(a, 8), at(b, 8), upper="AJNSHT", dontpegtop=True)           # the bus inside, dark: as it was all night
+    m.line(at(a, 8), at(b, 8), upper="AJNSHT", dontpegtop=True,           # the bus inside, dark: as it was all night
+           headrow=ajarmap.BUS_H - 96)                                    # (from the lintel: SQ.blind's note)
     m.line(at(a, 16), at(b, 16), id=250 + TURN_DOORWAY, special=156, args=(150 + TURN_DOORWAY, 0, 1, 1),
            mid="AJFRAME")
     assert y0 + 16 + DOOR4_STUB < y0 + 144, "the stub stays inside the bus"
@@ -581,7 +582,8 @@ def bus_block():
     m.sectors[ci[0]]["id"] = DOOR4_SHUT_TAG
     m.sectors[sh[0]]["id"] = 0
     a, b = DOOR4
-    m.line((a[0], a[1] + 8), (b[0], b[1] + 8), upper="AJNSHT", lower="AJTRIM", dontpegtop=True)
+    m.line((a[0], a[1] + 8), (b[0], b[1] + 8), upper="AJNSHT", lower="AJTRIM", dontpegtop=True,
+           headrow=ajarmap.BUS_H - 96)
     return nxt
 
 square()
@@ -737,7 +739,10 @@ def now_square():
     a, b = south[2]                                     # 3: GREEN's far side, shut (no GREEN, no portal)
     S.sector([a, b, (b[0], 16), (a[0], 16)], floor=0, ceil=96, light=150, wall=f"AJTR{GREEN}",
              ftex=f"AJTF{GREEN}", ctex=f"AJTF{GREEN}")
-    S.line((a[0], 16), (b[0], 16), mid=f"AJDR{GREEN}")
+    # (the bus a block: the far side's picture is the lower of the line before the body, laid from the body's floor at
+    # 144 down; 96 high, it stood its lower panel over its upper one, the top rail in the middle of the doorway: Vadim,
+    # 2026-12-16, "And green exit too". lowery lays it from the lintel at 96)
+    S.line((a[0], 16), (b[0], 16), mid=f"AJDR{GREEN}", lowery=ajarmap.BUS_H - 96)
     # 4: the turn's doorway, its frame end (the leafless door fixed in it: ajarmap.doorway)
     a, b = south[3]
     ajarmap.recess(S, a, b, (0, 1), 0, 150 + TURN_DOORWAY, 250 + TURN_DOORWAY, arch="frame", trim=DOOR4_TRIM,
