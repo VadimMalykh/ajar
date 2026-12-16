@@ -311,6 +311,14 @@ CW = (2128, 2320)                       # the carriageway
 PAVE = 8
 FORE = (2048, -256, 2400, GATE_BACK)    # the forecourt (and on to the fence: gate())
 STREET_N, STREET_S = -256, -2944
+# the High Street's lamps at every time but AFTER, NOW lit with their pools (task map30-then29, 2026-12-16: at MAP29's
+# places, map_secondfix.STREET_LAMPS between the forecourt and the street's south end: until then the east side's at
+# y -1200, -1440 and -2000; -1760 is MAP29's since one dropping out of X3's way out stood on its lamp at -1600; AFTER's
+# torches, after30.STREET_LAMPS, stay where they were)
+STREET_LAMPS = ((2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
+                (2376, -640), (2376, -1120), (2376, -1760), (2376, -2080), (2376, -2462),
+                (2072, -2920), (2456, -2920))   # (MAP29's last two, by the street's old end: their pools reach on
+                                                # south, laid by the town module NOW: stand_in)
 STRETCH = {1: (-1120, -256), 2: (-1776, -1136), 3: (-2944, -1792)}     # each stretch's street, y
 WALL = {2: (-1136, -1120), 3: (-1792, -1776)}                          # the strips across the street, y
 R1_TAG, R2_TAG, R3_TAG = 3041, 3042, 3043
@@ -334,7 +342,10 @@ PORCH_DOOR = (-880, -816)
 ARCH = (2400, -1280, 2448, -1184)
 ARCH_BEYOND = (2448, -1280, 2496, -1184)
 STORE_RUN = (-1264, -256)
-STORE_WINDOWS = ((-1216, BLIND), (-960, BLIND), (-832, BLIND_SLOT), (-704, BLIND), (-448, BLIND_SLOT), (-320, BLIND))
+# (task map30-then29: MAP29's windows, map_secondfix.front's, where its wall is MAP30's: one at -1088 stopped short,
+# -832 down; -704 is MAP30's own, where MAP29 has the dock's doorway)
+STORE_WINDOWS = ((-1216, BLIND), (-1088, BLIND_SLOT), (-960, BLIND), (-832, BLIND), (-704, BLIND), (-448, BLIND_SLOT),
+                 (-320, BLIND))
 EXCH_RUN = (-1104, -656)
 EXCH_WINDOWS = ((-1088, EXCH_WIN), (-768, EXCH_WIN))
 YARD_RUN = (-1472, -1104)
@@ -764,7 +775,10 @@ def street(cp):
     pieces = lambda y1, y2: (((WF, y1, CW[0], y2), pave), ((CW[0], y1, CW[1], y2), road), ((CW[1], y1, EF, y2), pave))
     for n, (y1, y2) in STRETCH.items():
         for box, k in pieces(y1, y2):
-            cp.room(box, **dict(k, **(dict(raw=stretch(n)) if after else {})))
+            if w == NOW:                # NOW the lamps lit, their pools on the street (MAP29's night: its street())
+                ajarmap.shaped(cp, box, pools(STREET_LAMPS, L["street"], box), **k)
+            else:
+                cp.room(box, **dict(k, **(dict(raw=stretch(n)) if after else {})))
     for n, (y1, y2) in WALL.items():     # AFTER: Doom's wall across the street while the stretch is taken
         for box, k in pieces(y1, y2):
             extra = {}
@@ -774,7 +788,10 @@ def street(cp):
             cp.room(box, **dict(k, **extra))
     # the safe deposit's pavement (AFTER: the steps up to the breach, the landing)
     sd = dict(pave, wall=HOUSES_E, **(dict(raw=stretch(R3)) if after else {}))
-    if not after:
+    if w == NOW:
+        box = (EF, STREET_S, SD_FRONT, SD_N)
+        ajarmap.shaped(cp, box, pools(STREET_LAMPS, L["street"], box), **sd)
+    elif not after:
         cp.room((EF, STREET_S, SD_FRONT, SD_N), **sd)
     else:
         s1, s2 = SD_STEPS
@@ -802,8 +819,7 @@ def street(cp):
     if after:
         over(cp, (SD_FRONT, LANDING[0]), (SD_FRONT, LANDING[1]), FACADE)     # the front's stone over the passage
     if w != AFTER:
-        for p in ((2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
-                  (2376, -640), (2376, -1200), (2376, -1440), (2376, -2000), (2376, -2462)):
+        for p in STREET_LAMPS:
             cp.thing(*p, 2028)
 
 
@@ -820,6 +836,31 @@ def reveal(cp, a, b, out, floor, tex, light):
     return k
 
 
+# The exchange's door on the porch (task map30-then29, 2026-12-16): MAP29's call office front door, shut (map_secondfix
+# .exchange): a reveal 4 deep in trim, the leaf 4 thick and 96 high (a closed sector whose wall is the door: the shut
+# door's picture from its foot), the porch's wall over it, the leaf's track; nothing behind it (MAP30 has no call office).
+# Until then a middle texture on the porch's back wall to its soffit, which showed the top of the door's picture: a grey
+# slab. Its face by time: THEN and BEFORE the door new, NOW forty years on (AJ30DRN, gfx_asyouwere.door_now), AFTER
+# eighty (after30's AJ30AHDR of SHUT_DOOR; taken Doom's DOOR3).
+DOOR_FACE = {THEN: SHUT_DOOR, BEFORE: SHUT_DOOR, NOW: "AJ30DRN", AFTER: SHUT_DOOR}
+DOOR_REVEAL, DOOR_LEAF, DOOR_H = 4, 4, 96
+
+
+def porch_door(cp):
+    L, w = LOOKS[cp.when], cp.when
+    r = dict(raw=stretch(R1)) if w == AFTER else {}
+    x0 = PORCH[2]
+    y1, y2 = PORCH_DOOR
+    x1, x2 = x0 + DOOR_REVEAL, x0 + DOOR_REVEAL + DOOR_LEAF
+    cp.room((x0, y1, x1, y2), floor=PAVE, ceil=PAVE + DOOR_H, light=L["street"] - 30, **TRIM, **r)
+    cp.room((x1, y1, x2, y2), floor=PAVE, ceil=PAVE, light=L["street"] - 30, wall=DOOR_FACE[w], ftex="AJTRIMF",
+            ctex="AJTRIMF", **r)
+    cp.cut((x0, y1), (x0, y2))
+    cp.line((x0, y1), (x0, y2), upper=EXCH_PORCH, dontpegtop=True)
+    for y in (y1, y2):
+        cp.line((x1, y), (x2, y), mid="AJTRIM", dontpegbottom=True)        # the door's track
+
+
 def west_front(cp):
     L, w = LOOKS[cp.when], cp.when
     run(cp, WF, STORE_RUN[0], STORE_RUN[1], STORE, [(y, y + 64, tx) for y, tx in STORE_WINDOWS])
@@ -828,6 +869,9 @@ def west_front(cp):
     cp.room(HOARDING, floor=SKY_LOW, ceil=SKY_TOP, ctex="F_SKY1", ftex="AJTRIMF", wall=HOUSES_W, side=L["fence"],
             light=L["street"], **(dict(raw=stretch(R3)) if w == AFTER else {}))
     run(cp, WF, STREET_S, HOARDING[1], HOUSES_W)
+    if w == THEN:                       # the Institute's notice on the hoarding, where MAP29 has it (map_secondfix.site)
+        cp.cut((WF, -2080), (WF, -2016))
+        cp.line((WF, -2080), (WF, -2016), lower=SQ_DAY["notice"])
 
 
 def east_front(cp):
@@ -842,8 +886,7 @@ def east_front(cp):
     # the exchange's porch, its door shut, its sign hung under the porch's edge (MAP29's)
     cp.room(PORCH, floor=PAVE, ceil=128, light=L["street"] - 10, wall=EXCH_PORCH, ftex=L["slabs"], ctex=soffit, **r(R1))
     over(cp, (EF, PORCH[1]), (EF, PORCH[3]), EXCH)
-    cp.cut((PORCH[2], PORCH_DOOR[0]), (PORCH[2], PORCH_DOOR[1]))
-    cp.line((PORCH[2], PORCH_DOOR[0]), (PORCH[2], PORCH_DOOR[1]), mid=SHUT_DOOR)
+    porch_door(cp)
     cp.cut((EF, PORCH_DOOR[0]), (EF, PORCH_DOOR[1]))
     cp.line((EF, PORCH_DOOR[0]), (EF, PORCH_DOOR[1]), mid=SIGN_EX)
     # the archway: its iron gate shut, dark behind
@@ -856,8 +899,84 @@ def east_front(cp):
     run(cp, EF, EXCH_RUN[0], EXCH_RUN[1], EXCH, [(y, y + 64, tx) for y, tx in EXCH_WINDOWS] + [(PORCH[1], PORCH[3], None)]
         + ([] if after else [(X2_OUT[1], X2_OUT[3], None)]))
     run(cp, EF, YARD_RUN[0], YARD_RUN[1], YARD_FRONT, [(ARCH[1], ARCH[3], None)])
-    gap = [] if after else [(OPEN_GROUND[1], OPEN_GROUND[3], None)] if before else [(X3_OUT[1], X3_OUT[3], None)]
-    run(cp, EF, SD_N, YARD_RUN[0], HOUSES_E, gap)
+    if before:                          # BEFORE the fitters' yard's south building is not built: the open ground
+        run(cp, EF, SD_N, YARD_RUN[0], HOUSES_E, [(OPEN_GROUND[1], OPEN_GROUND[3], None)])
+    else:                               # THEN, NOW and AFTER its roof and parapet, X3's way out under them (MAP29's)
+        run(cp, EF, SD_N, ROOF_RUN[0], HOUSES_E)
+        yard_roof(cp)
+
+
+# The fitters' yard's south building at X3's way out (task map30-then29, 2026-12-16; Vadim, 2026-12-16: MAP30 gives way
+# to MAP29): as MAP29 has it (map_secondfix.roofs, map_secondfix_v4.x3_out_real), the front a parapet over the street,
+# a body x 2400..2416 its top at 344 under the open sky, MAP04's houses' brick (YARD_FRONT) laid from the sky's 512 as
+# the fronts beside it; behind it a flat roof at 320 under the sky (its slates, its neighbours' flanks MAP04's passage
+# wall, AJ4G1) to x 2576, its back a strip 8 deep at 328 under the sky (the upper between two skies is not drawn: over
+# it the sky), so that from the west pavement the flanks are seen over the parapet as MAP29's are, and nothing behind
+# them; 8 of void before X3 (x 2592). The roof is nobody's: the parapet's back (x 2416) blocks, the roof is 312 over the
+# pavement, and over X3's way out the coping's sky is 8 over its top. THEN and NOW X3's way out runs under it as a real
+# corridor (floor 144, its ceiling 240): under the parapet the coping, a slab 240..352 (a 3D floor, tag ROOF_TAGS[time]
+# [0]) in a sector whose sky is at 360; under the roof the roof's slab 240..320 (ROOF_TAGS[time][1]) under the roof's
+# sky (and the back strip's); the last 8 before X3 a plain piece of the way. Under the slabs the way's light (the
+# control sectors'). AFTER the building stands whole (the rooms are sealed), of R2, taken and given back as the street;
+# BEFORE as built.
+ROOF_RUN = (-1744, -1472)               # map_secondfix.ROOF_BOX's y: the roof's south and north flanks
+ROOF, PARAPET_TOP = 320, 344            # map_secondfix.ROOF; its parapet (ROOF + 24)
+ROOF_BACK, ROOF_END = 2576, 2584        # the roof's back strip x 2576..2584, its sky at ROOF_BACK_SKY
+ROOF_BACK_SKY = ROOF + 8
+ROOF_LOOK = dict(ftex="AJ4M1", wall="AJ4G1", side="AJ4L1")     # map_secondfix's slates (MAP04's look 1)
+COPING, COPING_SKY, SLAB_BOTTOM = 352, 360, 240   # map_secondfix_v4's: the coping's top, its sector's sky, the slabs' foot
+ROOF_TAGS = {THEN: (3110, 3111), NOW: (3112, 3113)}    # the coping's and the roof's 3D floors (sector tags)
+ROOF_CONTROL = (-1200, -720)            # their control sectors, 64 square, 96 apart along x (off the map)
+
+
+def roof_slab(k, tag, top, top_flat, light):
+    """A slab's control sector (map_secondfix_v4.control): its side the front's brick laid from the sky's 512, its foot
+    the way's ceiling, its top `top_flat`; the light under it its own (the way's)."""
+    c = (ROOF_CONTROL[0] + 96 * k, ROOF_CONTROL[1], ROOF_CONTROL[0] + 96 * k + 64, ROOF_CONTROL[1] + 64)
+    m.sector(rect(*c), floor=SLAB_BOTTOM, ceil=top, light=light, wall=YARD_FRONT, ftex=XR.WAY["ctex"], ctex=top_flat)
+    m.line((c[0], c[1]), (c[0], c[3]), special=160, args=(tag, 1, 0, 255), dontdraw=True, mid=YARD_FRONT,
+           sideuser=dict(offsety_mid=float(SKY_TOP - top)))
+    for p, q in (((c[0], c[3]), (c[2], c[3])), ((c[2], c[3]), (c[2], c[1])), ((c[2], c[1]), (c[0], c[1]))):
+        m.line(p, q, dontdraw=True)
+
+
+def yard_roof(cp):
+    L, w = LOOKS[cp.when], cp.when
+    after = w == AFTER
+    region = dict(raw=stretch(R2)) if after else {}
+    y1, y2 = ROOF_RUN
+    a, b = X3_OUT[1], X3_OUT[3]
+    rows = [(y1, y2)] if after else [(y1, a), (b, y2)]
+    sky = dict(ctex="F_SKY1", light=L["street"] + 6, **region)
+    for r1, r2 in rows:
+        cp.room((EF, r1, EF + 16, r2), floor=PARAPET_TOP, ceil=SKY_TOP, ftex="AJTRIMF", wall=ROOF_LOOK["wall"],
+                side=YARD_FRONT, **sky)
+        cp.room((EF + 16, r1, ROOF_BACK, r2), floor=ROOF, ceil=SKY_TOP, **ROOF_LOOK, **sky)
+        cp.room((ROOF_BACK, r1, ROOF_END, r2), floor=ROOF, ceil=ROOF_BACK_SKY, **ROOF_LOOK, **sky)
+        cp.line((EF + 16, r1), (EF + 16, r2), blocking=True)          # nobody steps off the parapet onto the roof
+        cp.cut((EF, r1), (EF, r2))
+        cp.line((EF, r1), (EF, r2), lower=YARD_FRONT, dontpegbottom=True)     # the parapet's face, from the sky's 512
+    if after:
+        return
+    # X3's way out under the coping and the roof (THEN and NOW)
+    f = FLOOR[X3]
+    tc, tr = ROOF_TAGS[w]
+    under = dict(wall=XR.WAY["wall"], ftex=XR.WAY["ftex"], ctex="F_SKY1", light=L["street"] + 6)
+    cp.room((EF, a, EF + 16, b), floor=f, ceil=COPING_SKY, id=tc, **under)
+    cp.room((EF + 16, a, ROOF_BACK, b), floor=f, ceil=SKY_TOP, id=tr, **under)
+    cp.room((ROOF_BACK, a, ROOF_END, b), floor=f, ceil=ROOF_BACK_SKY, id=tr, **under)
+    XR.way(cp, (ROOF_END, a, ROOM[X3][0], b), X3, light=L["room"] + 10)
+    for y in (a, b):                    # its sides under the slabs: the way's wall, as its ceiling (240) lays it
+        cp.line((EF, y), (EF + 16, y), lower=XR.WAY["wall"], lowery=SLAB_BOTTOM - PARAPET_TOP)
+        cp.line((EF + 16, y), (ROOF_END, y), lower=XR.WAY["wall"], lowery=SLAB_BOTTOM - ROOF)
+    cp.cut((EF, a), (EF, b))
+    cp.line((EF, a), (EF, b), lower=YARD_FRONT, dontpegbottom=True,   # the front under the mouth, from the sky's 512
+            lowery=SKY_TOP - COPING_SKY)                               # (as MAP29's: laid from the coping's sky)
+    k = 2 * (w == NOW)
+    # (the coping's light the street's: the front under the mouth takes the light under the slab, and is the street's
+    # wall; under the roof the way's)
+    roof_slab(k, tc, COPING, "AJTRIMF", L["street"] + 6)
+    roof_slab(k + 1, tr, ROOF, ROOF_LOOK["ftex"], L["room"] + 10)
 
 
 # =================================================================================================================
@@ -893,10 +1012,8 @@ def rooms():
         over(cp, (EF, X2_OUT[1]), (EF, X2_OUT[3]), EXCH, lower=EXCH)
         for x, box in CHAIN.items():
             XR.way(cp, box, x, light=light)
-        if cp.when != BEFORE:
-            XR.way(cp, X3_OUT, X3, light=light)
-            over(cp, (EF, X3_OUT[1]), (EF, X3_OUT[3]), HOUSES_E, lower=HOUSES_E)
-        else:                               # the houses before X3 not built yet: open ground, eight steps up
+        if cp.when == BEFORE:               # the houses before X3 not built yet: open ground, eight steps up (THEN
+                                            # and NOW X3's way out runs under the yard's roof: yard_roof())
             gx1, gy1, gx2, gy2 = OPEN_GROUND
             for i in range(8):
                 cp.room((gx1 + 24 * i, gy1, gx1 + 24 * (i + 1), gy2), floor=PAVE + (FLOOR[X3] - PAVE) * (i + 1) // 8,
@@ -918,6 +1035,7 @@ SUPPLIES_OPEN = {TOWN.AID_TAG: (THEN, BEFORE), TOWN.FIRE_GLASS: (THEN,)}     # t
 AID_OPEN = TOWN.HALL_FLOOR + 120 - 4    # the shutter up: as Door_Open leaves it, 4 under its neighbours' ceiling
 FIRE_BROKEN = "AJ29FH"                  # the fire point's glass broken (map29town.zs Map29Town.Supplies)
 SIGNAL_OUT_T = 20700                    # map30.zs Map30SignalOut: the viaduct's signal by day, out (Map29Signal's B)
+MAP30_CLOCK_T = 20701                   # map30.zs Map30Clock: the market hall's clock THEN at THEN_HOUR (task map30-then29)
 POOLS = ((112, 25), (80, 50), (48, 80))  # MAP10's pools of light (map_return_square.POOLS)
 SETTS = "AJ4F1"                         # the lane's setts (MAP04's yard, look 1: map_hinges4.YARD)
 MAP29_SLABS, MAP29_ASPHALT = "AJJ1PV", "AJJ1AS"     # MAP29's street (map_return_square.SLABS, ASPHALT): each time's
@@ -1050,6 +1168,8 @@ class TownMap:
             del k["id"]
         if type == TOWN.SIGNAL_T and w in (THEN, BEFORE):
             type = SIGNAL_OUT_T
+        if type == TOWN.TOWN_CLOCK_T and w == THEN:
+            type = MAP30_CLOCK_T
         m.thing(*self.cp.P((x, y)), type, **k)
 
 
@@ -1076,7 +1196,8 @@ def stand_in(cp):
 
     return types.SimpleNamespace(
         m=tm, GROUND_ONLY=True, WF=WF, EF=EF, STREET_S=STREET_S, SD_FRONT=SD_FRONT, CW=CW, PAVE=PAVE, LT=NIGHT_LT,
-        OPEN=dict(ceil=SKY_TOP, ctex="F_SKY1"), LAMP=2028, LAMP_TID=2991, STREET_LAMPS=[], SLABS=MAP29_SLABS,
+        OPEN=dict(ceil=SKY_TOP, ctex="F_SKY1"), LAMP=2028, LAMP_TID=2991,
+        STREET_LAMPS=list(STREET_LAMPS) if cp.when == NOW else [], SLABS=MAP29_SLABS,
         ASPHALT=MAP29_ASPHALT, HOUSES_W=HOUSES_W, HOUSES_E=HOUSES_E, H4=types.SimpleNamespace(YARD=dict(ftex=SETTS)),
         BULKHEAD_T=20578, cut_line=cut_line, front=front, pools=pools)
 
@@ -1100,6 +1221,7 @@ TOWN_PARTS = _parts(
     ground="AJQAS AJ4F1",
     soffit="AJ29GF AJ29GY AJ29SM AJYBC3 AJYFC3 AJYFL3 AJYHC3",
     keep="AJFRAME AJRAIL CEIL5_1")
+TOWN_PARTS["AJ30BPA"] = "wall"          # frame b's plate AFTER (task map30-then29): taken, the auditorium's wall Doom's
 LANE_STRIP = (TOWN.L1[0], WALL[3][0], TOWN.L1[2], WALL[3][1])   # Doom's wall across the lane: R3's, as the street's
 
 
@@ -1245,12 +1367,25 @@ for _cp in t.copies:
     FRAME_REVEALS[_w, FRAME_B] = reveal(_cp, *FRAME_B_WALL, (0, -1), 0, town_tex(_w, TOWN.CIN["G"]), TOWN.LIGHT["aud"] - 16)
     FRAME_REVEALS[_w, FRAME_C] = reveal(_cp, *FRAME_C_WALL, (1, 0), TOWN.HALL_FLOOR, TOWN.MKT_WALL,
                                         town_light(_w, dict(light=TOWN.LIGHT["market"] - 16), FRAME_C_WALL))
+# frame b takes YELLOW and no other door THEN, NOW and AFTER (task map30-then29: MAP29's bay, fitted for YELLOW from the
+# night of the 13th on, its plate beside it; here the rule every brass frame of the rooms has: only=5, no way out); BEFORE
+# the fitters have not been there yet: any door, no plate
+B_YELLOW = (THEN, NOW, AFTER)
+B_ONLY = {"now" if w == NOW else "then" if w == THEN else "after": dict(only=5, home=t.by[w].far_line(YELLOW))
+          for w in B_YELLOW}
 for _n, (_a, _b, _out, _f) in FRAMES.items():
     _k = len(m.sectors)
-    t.frame(_a, _b, _out, _n, _f)
+    t.frame(_a, _b, _out, _n, _f, **(B_ONLY if _n == FRAME_B else {}))
     FRAME_RECESSES[_n] = (_k, len(m.sectors))       # AFTER its recess is of the stretch it takes (b, c: town_regions,
     if _n == FRAME_A:                               # with the look of the room they stand in)
         region_of(_k, TAKES[_n])
+
+# frame b's brass plate on the auditorium's wall west of it, where MAP29 has it (map_secondfix_v4.frame_b, ajarmap._plate):
+# THEN MAP29's own (AJ29B4P, on the THEN auditorium's wall AJYG1), NOW forty years on (AJ30BPN on cinema look 3's wall,
+# gfx_asyouwere.plate_b), AFTER eighty (AJ30BPA on AFTER's wall AJ30AYG, gfx_after30.plate_b; taken Doom's: TOWN_PARTS)
+FRAME_B_PLATE = {THEN: "AJ29B4P", NOW: "AJ30BPN", AFTER: "AJ30BPA"}
+for _w, _tex in FRAME_B_PLATE.items():
+    ajarmap._plate(t.by[_w], *FRAME_B_WALL, -1, _tex)
 
 # the doors, hung at the start
 ajarmap.door(m, BLUE, *t.now.P((1952, 136)), frame=FRAME_A)                          # D1, NOW in a
@@ -1430,6 +1565,31 @@ def company():
 
 
 company()
+
+# =================================================================================================================
+# THEN AS MAP29 LEAVES IT (task map30-then29, 2026-12-16; PLAN.md, "Handed over (2026-12-14)", stage 4, and "Stage 4 as
+# built"): MAP30's THEN is the afternoon of MAP29's day. Frame b's plate and its rule (above, with the frames), the
+# street's lamps (STREET_LAMPS), the fitters' yard's roof at X3's way out (yard_roof) and the exchange's door
+# (porch_door) are laid with their places; here the boards of the ways' hours and the clocks.
+# =================================================================================================================
+import map_secondfix_v4 as V4           # noqa: E402  (its tables only: it lays nothing when imported)
+# the hours' boards THEN, MAP29's at MAP29's places (V4.HOURS_BOARDS: the Palace's front, the yard's on the parapet
+# south of the archway, the market's at either end of its front): map29.zs Map29Hours, a wall sprite (nothing of
+# MAP29's handler is needed); NOW forty years on they are gone, BEFORE not yet up (the fitters' night was the 13th)
+for _x, _y, _a, _h, _kind in V4.HOURS_BOARDS:
+    t.then.thing(_x, _y, V4.HOURS_T, angle=_a, height=_h, args=(_kind,))
+# the clocks THEN at one afternoon hour, THEN_HOUR (the Palace's matinee on): the stop's post in the square and the
+# street clock's post by the gate (town.zs AjarTownStand args[0] STAND_THEN: look 1's post, AJJSL0) and the market
+# hall's clock (MAP30_CLOCK_T, map30.zs Map30Clock: MAP29's face, AJ3ZA0; TownMap.thing). Until then 11.40 (MAP22's
+# THEN, gfx_clock.GOING) and the market's at MAP29's 23.50. BEFORE, another day, keeps them.
+THEN_HOUR = (15, 30)
+STAND_THEN = 6
+_lo, _hi = t.then.dy - OFF // 2, t.then.dy + OFF // 2
+_stands = [th for th in m.things if th["type"] == 20222 and _lo < th["y"] < _hi]
+assert len(_stands) == 2 and all(tuple(th["args"]) == (LOOKS[THEN]["stand"],) for th in _stands), _stands
+for _th in _stands:
+    _th["args"] = (STAND_THEN,)
+assert [th["type"] for th in m.things if _lo < th["y"] < _hi].count(MAP30_CLOCK_T) == 1
 
 # =================================================================================================================
 # HOUSES ROUND THE SQUARE (task map30-square, 2026-12-12: Vadim of the first version's square, "city looks completely
@@ -1963,7 +2123,7 @@ PUZZLE = dict(
     twins={n: n + STEP[THEN] for n in _frames},
     befores={n + STEP[THEN]: n + STEP[BEFORE] for n in _frames},
     afters={n: n + STEP[AFTER] for n in _frames},
-    only={HOME[x] + STEP[w]: COLOUR[x] for x in HOME for w in TIMES},
+    only={**{HOME[x] + STEP[w]: COLOUR[x] for x in HOME for w in TIMES}, **{FRAME_B + STEP[w]: YELLOW for w in B_YELLOW}},
     doors={COLOUR[x]: dict(home=R(f"X{x - 3}", NOW), home_then=R(f"X{x - 3}", THEN), home_before=R(f"X{x - 3}", BEFORE),
                            home_after=R(f"X{x - 3}", AFTER), frame=f)
            for x, f in ((X1, FRAME_A), (X2, FRAME_B + STEP[THEN]), (X3, FRAME_C + STEP[BEFORE]))},
