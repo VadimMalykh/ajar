@@ -63762,6 +63762,12 @@ anything; every monster awake; `stat vm`, its ten last readings together, and th
 | MAP26 (the classic package) | 489 | 2930..3980 ms, 2..3 | 39..81 ms, 13..17 |
 | MAP27 (the classic package) | 164 | 447..990 ms, 4..11 | 61..137 ms, 14..19 |
 | MAP20 | 145 | 35..147 ms, 12..18 | 15..36 ms, 9..19 |
+| MAP30 | 99 | 152..395 ms, 6..10 | 135..354 ms, 4..7 |
+| MAP21 | 61 | 34..102 ms, 9..11 | 12..39 ms, 7..15 |
+
+MAP20, MAP21 and MAP30 were not slow by this and did not change beyond the load's noise. What is left, with every
+monster awake (`profilethinkers` after the change, for the shares only): the monsters' own steps, about 6 ms a tic in
+MAP25 and 2 in MAP30; AjarSense 0.1 ms.
 
 His to judge: the frame rate on his own machine. `stat think` hides such a cost (one tic in four): use `stat vm`, and
 never `profilethinkers` for a time, which adds its own.
