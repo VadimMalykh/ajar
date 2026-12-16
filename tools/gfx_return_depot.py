@@ -783,7 +783,8 @@ def jobboard(now):
 
 def calendar(now):
     """32 by 160: the depot's tear-off calendar by the shop's door, showing 13 (THEN); NOW (32 by 256: the roof gone
-    over it) a nail and a scrap. Laid from the floor."""
+    over it) a nail and a scrap. Laid from the floor. (Since 2026-12-16 NOW's is not laid: its wall is the breach;
+    calendar(True) is kept for a wall that stands.)"""
     h = 256 if now else 160
     im = lime_brick(32, h)
     x1, x2, y1 = 3, 29, h - 124
@@ -898,7 +899,6 @@ def make_second(out):
     tex("AJ28DJB", jobboard(False))
     tex("AJ28DJN", jobboard(True))
     tex("AJ28DCL", calendar(False))
-    tex("AJ28DCS", calendar(True))
     tex("AJ28DBM", beam(True))
     both("AJ28DRU", rubble())
     tex("AJ28DVC", vice())
