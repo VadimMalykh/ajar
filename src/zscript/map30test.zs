@@ -725,19 +725,19 @@ class Map30Test : EventHandler
 	{
 		Actor a = Actor.Spawn("MapSpot", (x, yt + 160, 0)), b = Actor.Spawn("MapSpot", (x, yt - 16, 0));
 		string leaks = "";
-		for (int z = 8; z <= 136; z += 32)
+		for (int z = 8; z <= 120; z += 16)        // (sight starts 12 over a spot's foot; the top is at 144)
 		{
 			a.SetZ(z);
 			b.SetZ(z);
 			FLineTraceData hit;
 			b.LineTrace(90, 170, 0, TRF_THRUACTORS, 1, 0, 0, hit);
-			if (a.CheckSight(b) || b.CheckSight(a) || hit.HitType == TRACE_HitNone) leaks.AppendFormat("%d ", z);
+			if (a.CheckSight(b, SF_IGNOREVISIBILITY) || b.CheckSight(a, SF_IGNOREVISIBILITY) || hit.HitType == TRACE_HitNone) leaks.AppendFormat("%d ", z);
 		}
 		a.SetZ(200);
 		b.SetZ(200);
 		FLineTraceData over;
 		b.LineTrace(90, 170, 0, TRF_THRUACTORS, 1, 0, 0, over);
-		if (!b.CheckSight(a) || over.HitType != TRACE_HitNone) leaks.AppendFormat("(shut over its top) ");
+		if (!b.CheckSight(a, SF_IGNOREVISIBILITY) || over.HitType != TRACE_HitNone) leaks.AppendFormat("(shut over its top) ");
 		a.Destroy();
 		b.Destroy();
 		return leaks;
