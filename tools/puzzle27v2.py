@@ -121,6 +121,11 @@ ROW = (K1, K2, K3)
 FAR_OF = {X: XA, NIGHT: NR, L: GH, M: GH, R: GH}
 YB, BB, D148, LEVER = 1, 2, 4, 8
 OWN_HAND, OWN_SB, OWN_TAKEN0 = 16, 32, 64     # reading 18 (flags): the own door in the hand, hung in SB, not where it began
+OWN_SHIFT, OWN_FMASK = 7, 15 << 7    # reading 18, OWN_ANY (flags): the house's frame (D1 .. K3) the own door hangs in AFTER
+
+
+def own_frame(flags):
+    return (flags >> OWN_SHIFT) & 15
 SBF = 30                                 # reading 18: a wide door's position: hung in SB's twin on the eve (SECRET_ROOM "both")
 TY_LEAN, TY_HAND, TY_TF, TY_G, TY_SB = range(5)
 FD_FOUND, FD_HAND, FD_HUNG = range(3)
@@ -152,6 +157,11 @@ TY_IN_SB = False          # reading 18: the ten-year door hangs in SB AFTER (the
 OWN_AT = None             # reading 18: a door of SR's own, AFTER only, leaning at this place (FR or SR); it hangs in SB
                           # and nowhere else, and is 128 wide (it does not go through the ten-year frame)
 OWN_FRAME = False         # reading 18: ... or hung at the start in a frame of its own in SR, and hung back there at will
+OWN_ANY = False           # reading 18, as the game has it: the own door (128 wide, a colour door of Ajar's) hangs AFTER in
+                          # any of the house's 128 frames that is empty AFTER (no old self in it: an old self is rusted,
+                          # hinge.zs), a way from that frame's place to SR (its far side) AFTER, D3's lock as for any door;
+                          # while it hangs there, nothing hangs in that frame's twin on the eve (then.zs OldRefuses: "A
+                          # door hangs in this frame at a later time."); taken down again from the frame's side
 FD_PLACE = PK             # where the found door's frame G (and its twin) and the ten-year door hung there are (SB: CV)
 ROW_LEAVES_ONLY = False   # a diagnostic (not the level): the row's frames take the leaves and no other door
 OPEN174 = False           # a diagnostic (not the level): door 174 opens from the west AFTER without the blue card
@@ -215,20 +225,20 @@ def part(s):
     places he can walk to and back from with the cards he holds (reading 13)"""
     if s[1] == EVE:
         return eve_part(s)
-    return after_node(s[3], s[6], s[7], s[5], s[0], s[8] & 7, s[8] & LEVER)[2]
+    return after_node(s[3], s[6], s[7], s[5], s[0], s[8] & 7, s[8] & (LEVER | OWN_FMASK))[2]
 
 
 AFTER_NODE = {}
 
 
-def after_reach(pos, fl, tn, fd, p, f, memo, lever=0):
+def after_reach(pos, fl, tn, fd, p, f, memo, extra=0):
     key = (p, f)
     r = memo.get(key)
     if r is None:
         r = {key}; st = [key]
         while st:
             q, g = st.pop()
-            for lab, led, n in walks1((q, AFT, NONE, pos, TY_LEAN, fd, fl, tn, g | lever)):
+            for lab, led, n in walks1((q, AFT, NONE, pos, TY_LEAN, fd, fl, tn, g | extra)):
                 if n[1] != AFT:
                     continue
                 k = (n[0], n[8] & 7)
@@ -238,21 +248,22 @@ def after_reach(pos, fl, tn, fd, p, f, memo, lever=0):
     return r
 
 
-def after_node(pos, fl, tn, fd, p, f, lever=0):
-    """(the part's first place, the cards and d148 the player can fetch and come back with, the part's places)"""
-    key = (pos, fl, tn, fd == FD_HUNG, lever)
+def after_node(pos, fl, tn, fd, p, f, extra=0):
+    """(the part's first place, the cards and d148 the player can fetch and come back with, the part's places);
+    `extra`: the flags the AFTER walks hang on besides the cards (the lever, the own door's frame)"""
+    key = (pos, fl, tn, fd == FD_HUNG, extra)
     memo = AFTER_NODE.get(key)
     if memo is None:
         memo = AFTER_NODE[key] = {}
     res = memo.get(("n", p, f))
     if res is None:
-        r = after_reach(pos, fl, tn, fd, p, f, memo, lever)
+        r = after_reach(pos, fl, tn, fd, p, f, memo, extra)
         fs = f
         for q, g in r:
             if q == p:
                 fs |= g
-        r2 = after_reach(pos, fl, tn, fd, p, fs, memo, lever)
-        members = tuple(sorted(q for q, g in r2 if g == fs and (p, fs) in after_reach(pos, fl, tn, fd, q, fs, memo, lever)))
+        r2 = after_reach(pos, fl, tn, fd, p, fs, memo, extra)
+        members = tuple(sorted(q for q, g in r2 if g == fs and (p, fs) in after_reach(pos, fl, tn, fd, q, fs, memo, extra)))
         res = memo[("n", p, f)] = (members[0], fs, members)
     return res
 
@@ -302,6 +313,13 @@ def walks1(s):
                 go(SR, "the found room's gate")
             elif pl == SR:
                 go(FR, "the found room's gate")
+        of = own_frame(flags)
+        if of and not (of == D3 and not flags & YB):
+            a = frame_place(of)
+            if pl == a:
+                go(SR, f"through the own door in {say(of)}")
+            elif pl == SR:
+                go(a, f"through the own door in {say(of)}")
         if SECRET_ROOM == "both":
             # a wide door hung in SB's twin on the eve: its old self in SB AFTER stands open onto its far side
             for a, b in eve_sr_links(pos, fl)[1:]:
@@ -481,13 +499,18 @@ def canon(s):
         # D1 and D2 are alike in every rule (both in W, no lock), and so are K1, K2, K3 (reading 12): their contents in
         # order
         q = list(pos)
+        of = own_frame(s[8])
         for grp in ((D1, D2), (K1, K2, K3)):
             held = sorted((d for d in range(6) if pos[d] in grp))
             if [pos[d] for d in held] != list(grp[:len(held)]) or len(held) < len(grp):
                 free = sorted(grp)
                 for k, d in enumerate(held):
                     q[d] = free[k]
+                if of in grp:           # (reading 18, OWN_ANY: the own door hung there AFTER is one more of the contents)
+                    of = free[len(held)]
         pos = tuple(q)
+        if of != own_frame(s[8]):
+            s = s[:8] + ((s[8] & ~OWN_FMASK) | (of << OWN_SHIFT),)
     lp = sorted(pos[3:6])
     if lp != list(pos[3:6]) or s[2] in LEAVES or pos != s[3]:
         hand = LEAVES[lp.index(HANDP)] if s[2] in LEAVES else s[2]
@@ -498,7 +521,7 @@ def canon(s):
             if p != s[0]:
                 return (p,) + s[1:]
         else:
-            p, fs, _ = after_node(s[3], s[6], s[7], s[5], s[0], s[8] & 7, s[8] & LEVER)
+            p, fs, _ = after_node(s[3], s[6], s[7], s[5], s[0], s[8] & 7, s[8] & (LEVER | OWN_FMASK))
             if p != s[0] or fs != s[8] & 7:
                 return (p,) + s[1:8] + ((s[8] & ~7) | fs,)
     return s
@@ -520,7 +543,7 @@ def moves1(s):
     out = []
     if t == EVE:
         for f in tuple(range(2, 10)) + ((SBF,) if SECRET_ROOM == "both" else ()):
-            if frame_place(f) != pl or f in NO_FRAMES:
+            if frame_place(f) != pl or f in NO_FRAMES or f == own_frame(flags):
                 continue
             d = next((x for x in range(6) if pos[x] == f), None)
             if hand == NONE and d is not None:
@@ -590,6 +613,17 @@ def moves1(s):
             out.append((1, "hang the own door back in its frame", (pl, t, NONE, pos, ty, fd, fl, tn, flags & ~(OWN_HAND | OWN_TAKEN0))))
         if pl == SR and hand == OWNH:
             out.append((1, "hang the own door in SB", (pl, t, NONE, pos, ty, fd, fl, tn, (flags & ~OWN_HAND) | OWN_SB)))
+        if OWN_ANY and pl == SR and hand == NONE and flags & OWN_SB:
+            out.append((1, "take the own door from SB", (pl, t, OWNH, pos, ty, fd, fl, tn, (flags & ~OWN_SB) | OWN_HAND)))
+        if OWN_ANY and hand == OWNH:
+            for f in range(2, 10):
+                if frame_place(f) == pl and f not in NO_FRAMES and f not in pos:
+                    out.append((1, f"hang the own door in {say(f)}", (pl, t, NONE, pos, ty, fd, fl, tn,
+                                                                     (flags & ~OWN_HAND) | (f << OWN_SHIFT))))
+        of = own_frame(flags)
+        if OWN_ANY and of and hand == NONE and pl == frame_place(of):
+            out.append((1, f"take the own door from {say(of)}", (pl, t, OWNH, pos, ty, fd, fl, tn,
+                                                                (flags & ~OWN_FMASK) | OWN_HAND)))
         if TY_IN_SB and pl == SR and hand == TYH:
             out.append((1, "hang the ten-year door in SB", (pl, t, NONE, pos, TY_SB, fd, fl, tn, flags)))
     # the lever
@@ -640,6 +674,11 @@ VARIANTS = {
     "BS": dict(TENANT="T", CHASM_D=False, LEAN={F: XA, X: CP, L: W, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,),
                FLIP_FIRST=ST),
 }
+# reading 18 with its own door as the game's rules have it (2026-12-16; not built): BS with the secret night room behind
+# the gate AFTER, its own door (BLUE, 128) leaning in it, carried out and hung in any empty 128 frame of the house AFTER.
+# With kills it loses 12401 states (the own door in a frame of the row AFTER, the tenant killed: with every door of the
+# eve hung and none ever put down, no frame is left free at both times); without kills ok
+VARIANTS["BSR"] = dict(VARIANTS["BS"], SECRET_ROOM="after", OWN_AT=SR, OWN_ANY=True)
 
 
 def start():
@@ -841,6 +880,8 @@ def show_state(s):
     hs = {TYH: "TY", FDH: "FD", OWNH: "OWN", NONE: "-"}.get(hand, DOORS[hand] if hand < 6 else "?")
     fls = ",".join(n for b, n in ((YB, "Y"), (BB, "B"), (D148, "d148"), (LEVER, "lever"), (OWN_HAND, "ownInHand"),
                                   (OWN_SB, "ownInSB"), (OWN_TAKEN0, "ownTaken")) if flags & b)
+    if own_frame(flags):
+        fls += f",ownIn{FRAMES[own_frame(flags) - 2]}"
     return (f"{TNAME[t]} {PLACES[pl]} hand={hs} [{where}] ty={['lean', 'hand', 'TF', 'G', 'SB'][ty]} "
             f"fd={['found', 'hand', 'hung'][fd]} flip={['never', '', ''][fl] if fl == 0 else PLACES[fl]} "
             f"tenant={(['GH', 'H', 'dead'] if TENANT == 'gh' else ['none', '', ''] if TENANT == 'none' else ['waiting', 'H', 'killed'])[tn]} flags={{{fls}}}")

@@ -42,6 +42,7 @@ VARIANT = "BS"    # the level as built since stages (b) and (c), with the study:
 
 
 def configure(no_kill=False):
+    V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False, OWN_ANY=False)
     V.configure(VARIANT=VARIANT, **V.VARIANTS[VARIANT])
     V.configure(NO_KILL=no_kill)
     V.EVE_PART.clear()
@@ -141,8 +142,11 @@ def build_lines():
 
 # tools/puzzle27v2.py's reading 18 (2026-12-16, PLAN.md "MAP27: the secret night room, the model"): the short passage
 # behind the found room's gate replaced by a secret night room SR, its brass frame SB; the secret goal a door in SB and
-# the player in SR AFTER. `python3 tools/puzzle27.py sr [name ...]` runs this check under each (with and without kills).
+# the player in SR AFTER. `python3 tools/puzzle27.py sr [name ...]` runs this check under each (with and without kills),
+# each on BS (the level as built). "ownAnywhere" (v2's VARIANT BSR) is the room with its own door as the game's rules have
+# it: the door carried out of SR and hung in any empty 128 frame AFTER (2026-12-16: lost states with kills).
 SR_READINGS = {
+    "ownAnywhere": dict(SECRET_ROOM="after", OWN_AT=V.SR, OWN_ANY=True),  # its own door in SR, any empty frame AFTER
     "after": dict(SECRET_ROOM="after"),                                 # as the outline has it: SR AFTER only
     "after+ownInSR": dict(SECRET_ROOM="after", OWN_AT=V.SR),            # ... and a door of its own leaning in SR
     "after+ownFrameInSR": dict(SECRET_ROOM="after", OWN_FRAME=True),    # ... or hung in a frame of its own in SR
@@ -160,12 +164,13 @@ def sr_lines(names, way=False):
         for name in names:
             def configure(no_kill=False, kw=SR_READINGS[name]):
                 plain(no_kill)
-                V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False)
+                V.configure(**V.VARIANTS["BS"])
+                V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False, OWN_ANY=False)
                 V.configure(**kw)
             out += [f"== reading 18: {name}"] + check(way=way) + check(way=way, no_kill=True)
     finally:
         configure = plain
-        V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False)
+        configure()
     return out
 
 
