@@ -63780,6 +63780,10 @@ TRIO 1, 3, 4, HATCH 3, FLIP 1, HINGE 5 and 13, MAP25 1, MAP26 1 and 4: 198,961 t
 0 different; the Trio's flag never different. HINGE 13's t2MonsterOpensFromRoomOff (an imp must open a Doom door in one
 of four tries) is chance and fails at times before the change too (1 run of 6; after it 3 of 7).
 
+MAP22 MODE 2's squareCompanyWoken failed every time with the change (22 woken, 21 hunting). Counted tic by tic on both
+versions: all 22 are after him, three of them led to the door they see him through (their target is the lure), from tic 49
+before the change and from 48 to 50 after it; the test counts at 48. Hunting() counts the led ones too now.
+
 His to judge: the frame rate on his own machine. `stat think` hides such a cost (one tic in four): use `stat vm`, and
 never `profilethinkers` for a time, which adds its own.
 
@@ -64256,3 +64260,9 @@ Second round (the posts and the porch's DEPOT, after main and the branch notes-3
 Seen in this task's pictures, not a note of his: MAP29's NOW had a doorway from the ground to 96 there, filled with
 Doom's stone, where MAP10, MAP22 and MAP30 have MAP22's opening (sill 48, top 144). It is MAP22's now
 (tools/map_secondfix.py now_square), as THEN's and MAP30's NOW.
+
+### The last round (2026-12-17): all the notes' branches joined, on the packed build
+
+The walk through or the fullest test of every map, 0 failed but for one chance failure: MAP32 MODE 3 killedOnTheDemo4
+(known from before; 1 of 5 runs). squarecheck 0; every proof 0 stuck. The end's pictures of MAP11, MAP17 and MAP29 were
+taken again (the columns' papers and the gate's bench were in them).
