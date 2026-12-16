@@ -417,7 +417,7 @@ class Map29 : EventHandler
 	const ARCH_BARS = "AJ8XG";             // MAP08's iron gate, as MAP30 THEN's archway (map_asyouwere GATE_BARS)
 	const WICKET_BOLTED = "AJ29WK";        // gfx_secondfix.wicket_door
 	const PALACE_WORDS = "The Palace opens at two.";
-	const YARD_WORDS = "The yard is locked by day.";
+	const YARD_WORDS = "The yard is locked by day.\nThe safe deposit has a stair to the roofs.";     // (stage 3: the roof stair)
 	const WICKET_WORDS = "Bolted.";
 	const STAFF_WORDS = "Locked in market hours.";
 	const MARKET_WORDS = "The market opens at eight.";

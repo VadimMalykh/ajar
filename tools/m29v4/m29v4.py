@@ -17,9 +17,10 @@ def build(gate=True, toggle=False, drop=(), no_pink=False, exit_empty=True, b_on
     """The graph. `drop`: names of ways or things left out (for 'no solution without')."""
     N, D, A = "N", "D", "A"                     # when a way is there: night, day, always
     ways = [                                    # (name, from, to, when, squeeze)
-        ("dock", "street", "shop", N, False), ("dock", "shop", "street", N, False),
+        ("dock", "street", "shop", A, False), ("dock", "shop", "street", A, False),
         ("archway", "street", "roofs", N, False), ("archway", "roofs", "street", N, False),
         ("lantern", "roofs", "gallery", A, False), ("lantern stair", "gallery", "roofs", A, True),
+        ("roof stair", "lobby", "roofs", A, True), ("roof stair", "roofs", "lobby", A, True),
         ("gallery gap", "gallery", "hall", A, False),
         ("wicket", "street", "hall", A if wicket_day else N, True), ("wicket", "hall", "street", A if wicket_day else N, True),
         ("hall gap", "hall", "lobby", A, False),
@@ -257,7 +258,7 @@ def suite():
         print()
     for d in ["PINK", "201", "204", "archway", "dock", "lantern", "gallery gap", "hall gap", "night door", "gangway",
               "strongroom", "gateways", "x3x2", "palace front", "wicket", "service stair", "x1out", "x2out", "x3out",
-              "lantern stair"]:
+              "lantern stair", "roof stair"]:
         report(build(drop=(d,)), "Q without " + d)
 
 
