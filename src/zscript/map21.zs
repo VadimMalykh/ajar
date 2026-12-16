@@ -738,6 +738,7 @@ class LongRunTest : EventHandler
 		else if (mode == 41) PipeViews(mo);
 		else if (mode == 42) LobbyViews(mo);
 		else if (mode == 43) NoteViews(mo);
+		else if (mode == 44) HeapWalks(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -893,12 +894,9 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 1936, OFF + 1500);
 		if (S()) Through(mo, 90);
 		if (S()) Wait(80);
-		if (S()) { Check("heapUp", abs(FZ(1872, 1150) + 16) < 1 && abs(FZ(1936, 1150) - 8) < 1 && abs(FZ(2000, 1150) - 32) < 1 && !InThen(mo), Where(mo)); Next(); }
+		if (S()) { Check("heapUp", abs(FZ(1904, 1130) - 2) < 1 && abs(FZ(1949, 1121) - 20) < 1 && abs(FZ(2003, 1136) - 38) < 1 && !InThen(mo), Where(mo)); Next(); }
 		if (S()) Go(mo, 1800, 1260);
-		if (S()) Go(mo, 1872, 1150);
-		if (S()) Go(mo, 1936, 1150);
-		if (S()) Go(mo, 2000, 1150);
-		if (S()) Go(mo, 2096, 1150);
+		Legs(mo, 7, 0, false);                                  // up the heap by its west line (MODE=44)
 		if (S()) { Check("galleryOnFoot", abs(mo.pos.z - 56) < 1, Where(mo)); Next(); }
 		// RED's cage (PLAN.md, "MAP21: the lobby and the gallery THEN as designed"): NOW its gate's leaf is gone, THEN
 		// it is shut; its mesh stops the player at both times. In through the gate, RED taken inside
@@ -1293,7 +1291,7 @@ class LongRunTest : EventHandler
 		if (S()) { Check("hungIn108", F(108).door == clocked, h.said); Next(); }
 		if (S()) { ShootAt(mo, 108, 128, (1936, OFF + 1100, 16)); Next(); }
 		if (S()) Wait(80);
-		if (S()) { Check("beltShotRunning", Cause(BELT).setting == 1 && abs(FZ(2000, 1150) - 32) < 1, String.Format("setting %d step3 %.1f", Cause(BELT).setting, FZ(2000, 1150))); Next(); }
+		if (S()) { Check("beltShotRunning", Cause(BELT).setting == 1 && abs(FZ(2003, 1136) - 38) < 1, String.Format("setting %d top crate %.1f", Cause(BELT).setting, FZ(2003, 1136))); Next(); }
 		if (S()) { ShootAt(mo, 108, 128, (1936, OFF + 1100, 16)); Next(); }
 		if (S()) Wait(80);
 		if (S()) { Check("beltShotStanding", Cause(BELT).setting == 0 && abs(FZ(2000, 1150) + 112) < 1, String.Format("setting %d step3 %.1f", Cause(BELT).setting, FZ(2000, 1150))); Next(); }
@@ -1803,6 +1801,69 @@ class LongRunTest : EventHandler
 			}
 			if (S()) Wait(139);
 		}
+		if (S()) Done();
+	}
+
+	// === MODE=44: the heap of crates (tools/heap21.py; Vadim, 2026-12-16, image1: "Can we make it more realistic, so
+	// they are here, but in more mess?"). The belt running NOW: up the heap to the gallery and down again by two lines
+	// (heap21.CLIMB_WEST, CLIMB_NORTH: the model proves them at the build), the clocked door in hand; round its foot
+	// on the bay's floor (ROUND_FOOT); the crates' tops where the model has them. The belt standing: the hatch's steps
+	// as ever, and no way up (a push east from the top step stays in the hatch).
+	static const double CLIMB_WEST[] = { 1800, 1260, 1820, 1200, 1860, 1150, 1900, 1140, 1944, 1140, 2000, 1140, 2096, 1140 };
+	static const double CLIMB_NORTH[] = { 1856, 1340, 1880, 1290, 1856, 1236, 1880, 1200, 1912, 1176, 1950, 1220, 1992, 1210, 2096, 1210 };
+	static const double ROUND_FOOT[] = { 1800, 1150, 1800, 1260, 1830, 1304, 1900, 1304, 1990, 1300 };
+	// walk the points of a line, forward (back = false) or back: a step each
+	void Legs(Actor mo, int n, int which, bool back)
+	{
+		for (int k = 0; k < n; k++)
+		{
+			int i = back ? n - 1 - k : k;
+			double x = which == 0 ? CLIMB_WEST[2 * i] : which == 1 ? CLIMB_NORTH[2 * i] : ROUND_FOOT[2 * i];
+			double y = which == 0 ? CLIMB_WEST[2 * i + 1] : which == 1 ? CLIMB_NORTH[2 * i + 1] : ROUND_FOOT[2 * i + 1];
+			if (S()) Go(mo, x, y);
+		}
+	}
+	void HeapWalks(Actor mo)
+	{
+		if (S())
+		{
+			if (clocked.frame) h.Unhang(clocked.frame);
+			h.carried = clocked; clocked.carried = true; clocked.Hide();
+			SetNow(BELT, 1);
+			Wait(5);
+		}
+		if (S())
+		{
+			Check("heapTops", abs(FZ(1904, 1130) - 2) < 1 && abs(FZ(1949, 1121) - 20) < 1 && abs(FZ(2003, 1136) - 38) < 1
+				&& abs(FZ(1991, 1193) - 34) < 1 && abs(FZ(1880, 1255) + 16) < 1 && abs(FZ(1940, 1346) + 8) < 1,
+				String.Format("%.1f %.1f %.1f %.1f %.1f %.1f", FZ(1904, 1130), FZ(1949, 1121), FZ(2003, 1136), FZ(1991, 1193), FZ(1880, 1255), FZ(1940, 1346)));
+			Check("doorInHand", h.carried == clocked);
+			Pose(mo, 1800, 1260, 0);
+			Next();
+		}
+		Legs(mo, 7, 0, false);
+		if (S()) { Check("upByTheWestLine", abs(mo.pos.z - 56) < 1 && h.carried == clocked, Where(mo)); Next(); }
+		Legs(mo, 7, 0, true);
+		if (S()) { Check("downByTheWestLine", abs(mo.pos.z + 40) < 1, Where(mo)); Next(); }
+		if (S()) Go(mo, 1856, 1340);
+		Legs(mo, 8, 1, false);
+		if (S()) { Check("upByTheNorthLine", abs(mo.pos.z - 56) < 1, Where(mo)); Next(); }
+		Legs(mo, 8, 1, true);
+		if (S()) { Check("downByTheNorthLine", abs(mo.pos.z + 40) < 1, Where(mo)); Next(); }
+		Legs(mo, 5, 2, true);
+		if (S()) { Check("roundTheFoot", mo.pos.z < -23 && mo.pos.x < 1840 && abs(mo.pos.y - 1150) < 8, Where(mo)); Next(); }     // on the belt by the heap's west foot
+		Legs(mo, 5, 2, false);
+		if (S()) { Check("roundTheFootBack", abs(mo.pos.z + 40) < 1 && mo.pos.x > 1980, Where(mo)); Next(); }
+		if (S()) { SetNow(BELT, 0); Wait(5); }
+		if (S())
+		{
+			Check("hatchStepsStanding", abs(FZ(1872, 1150) + 64) < 1 && abs(FZ(1936, 1150) + 88) < 1 && abs(FZ(2000, 1150) + 112) < 1
+				&& abs(FZ(1880, 1255) + 40) < 1, String.Format("%.1f %.1f %.1f %.1f", FZ(1872, 1150), FZ(1936, 1150), FZ(2000, 1150), FZ(1880, 1255)));
+			Pose(mo, 1872, 1150, 0);
+			Next();
+		}
+		if (S()) Push(mo, 0, 105);
+		if (S()) { Check("noWayUpStanding", mo.pos.z < -100 && mo.pos.x < 2032, Where(mo)); Next(); }
 		if (S()) Done();
 	}
 

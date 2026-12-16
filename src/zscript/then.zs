@@ -25,6 +25,8 @@
 //     not bring its ceiling down (nor its floor up: HeldFloor) while anything stands in it, and the cause's
 //     openings wait until its closings are done (one hole at a time). One with
 //     user_raised shows that flat while its floor stands over its setting 0
+//     (with user_raisedlay: turned and moved by user_raisedrot, _raisedx, _raisedy, and its lines' sides showing
+//     user_raisedbottom from user_raisedbx at the step, user_standbottom from user_standbx again when down: Flat)
 //   * the basin tagged args[2] (water.zs) stands args[3] over its floor in
 //     setting 1 and over, dry in 0, reached over MOVE_TICS
 //   * things with tid HIDDEN_TID + its tid (what lies in a pit a heap covers) are
@@ -936,8 +938,29 @@ class AjarThenHandler : EventHandler
 		Sector s = level.sectors[secIdx[i]];
 		string raised = s.GetUDMFString('user_raised');
 		if (raised == "" || !s.GetUDMFInt('user_floors')) return;
-		string want = FloorZ(s) > UserF(s, 0) + 0.5 ? raised : secFlat[i];
-		if (!(TexMan.GetName(s.GetTexture(Sector.floor)) ~== want)) s.SetTexture(Sector.floor, TexMan.CheckForTexture(want, TexMan.Type_Any));
+		bool up = FloorZ(s) > UserF(s, 0) + 0.5;
+		string want = up ? raised : secFlat[i];
+		if (TexMan.GetName(s.GetTexture(Sector.floor)) ~== want) return;
+		s.SetTexture(Sector.floor, TexMan.CheckForTexture(want, TexMan.Type_Any));
+		// a raised flat laid on its own (user_raisedlay: MAP21's crates, tools/heap21.py): turned and moved so that
+		// the lid lies on its crate; and the steps' faces of its lines that show something else while it is raised
+		// (user_raisedbottom on a side: the crate's side, from its corner) and back (user_standbottom)
+		if (!s.GetUDMFInt('user_raisedlay')) return;
+		s.SetAngle(Sector.floor, up ? s.GetUDMFFloat('user_raisedrot') : 0);
+		s.SetXOffset(Sector.floor, up ? s.GetUDMFFloat('user_raisedx') : 0);
+		s.SetYOffset(Sector.floor, up ? s.GetUDMFFloat('user_raisedy') : 0);
+		for (int l = 0; l < s.lines.Size(); l++)
+		{
+			for (int k = 0; k < 2; k++)
+			{
+				Side sd = s.lines[l].sidedef[k];
+				if (!sd) continue;
+				string tex = sd.GetUDMFString(up ? 'user_raisedbottom' : 'user_standbottom');
+				if (tex == "") continue;
+				sd.SetTexture(Side.bottom, TexMan.CheckForTexture(tex, TexMan.Type_Any));
+				sd.SetTextureXOffset(Side.bottom, sd.GetUDMFFloat(up ? 'user_raisedbx' : 'user_standbx'));
+			}
+		}
 	}
 
 	// A floor with user_hold that is to come up waits while anything stands in its box, as a held ceiling waits to come

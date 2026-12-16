@@ -11,8 +11,8 @@ MAP21 (tools/map_longrun.py):
   AJTHK2, AJTHK3   the machine desk's panel, 64 by 40 (the desk's lower face):
                    then two key switches marked 1 and 2 and a lamp; now
                    smashed, the switches torn out
-The clocked door is gfx.py's (door(CLOCKED)); the heap's crates are MAP17's
-(AJDSTOR, AJDSTOF); a burnt hole's edges are Doom's ASHWALL2.
+The clocked door is gfx.py's (door(CLOCKED)); the hatch's steps' faces are MAP17's crates (AJDSTOR); the heap's
+crates are their own (heap(), below: AJ21H*); a burnt hole's edges are Doom's ASHWALL2.
 """
 import math
 import random
@@ -99,6 +99,7 @@ def make_longrun(out):
     out["textures/AJTHK3.png"] = desk_panel(False).png()
     causes(out)
     pocket(out)
+    heap(out)
 
 
 # === MAP21: the pocket is the corridor (PLAN.md, "MAP21: the pocket is the corridor") ======================
@@ -533,3 +534,171 @@ def causes(out):
     wreck.rect(11, 2, 19, 6, (0, 0, 0, 0))                       # the handle gone
     out["sprites/AJXWA0.png"] = wreck.png(grab=(15, 58))
 
+
+# === MAP21: the heap is a pile (tools/heap21.py; Vadim, 2026-12-16, image1) ==================================
+#   AJ21HS0..HS4     a crate's side, as wide as the crate's edge (S 32, M 48, L 64 and 48, E 48), 128 high, laid from
+#                    the crate's top down: the crate (its height), then in shadow the crates under it
+#   AJ21HL0..HL3     a crate's lid (flats), drawn in the flat's top left corner as big as the crate (S 32 by 32, M
+#                    48 by 48, L 64 by 48, E 48 by 48), laid from the crate's corner (then.zs, Flat: user_raisedlay)
+#   AJ21HB1, HB2     the lids of an M and an L broken open: boards gone, the straw packed in it, a board fallen in
+#   AJ21HLG, HSG     between the crates: the crates under in shadow (a flat and a side, laid as they come)
+# Plywood and pine as the goods crates on the belt (gfx_dispatch.crate) and the steps' (AJDSTOR), forty years of
+# dust on every top: lids grey with it, the sides' upper edges too, cobweb in a corner or two.
+WOOD, WOOD_D, DUST, STRAW, IRON = (172, 128, 78), (96, 66, 38), (150, 144, 132), (204, 176, 98), (66, 60, 56)
+
+
+def _dusty(c, f):
+    return tuple(int(a + (b - a) * f) for a, b in zip(c, DUST))
+
+
+def _crate_face(w, h, seed, boards=True):
+    """A crate's side w by h: boards across (or plywood), battens round its edge and up its middle, an iron corner at
+    each corner; dust on its top edge and running down."""
+    rnd = random.Random(seed)
+    im = Img(w, h, WOOD)
+    bh = 8 if h <= 32 else 10
+    for y in range(h):
+        board = y // bh
+        tone = 1 + 0.07 * ((board * 37 + seed) % 3 - 1)
+        for x in range(w):
+            g = tone * (1 + 0.05 * math.sin(x * 0.9 + board * 2.1 + seed) + rnd.uniform(-0.05, 0.05))
+            im.set(x, y, shade(WOOD, g))
+        if boards and y % bh == bh - 1:
+            im.rect(0, y, w, y + 1, shade(WOOD, 0.55))
+    bat = shade(WOOD, 0.62)
+    for x1, x2 in ((0, 3), (w - 3, w)) + (((w // 2 - 2, w // 2 + 1),) if w >= 48 else ()):
+        im.rect(x1, 0, x2, h, bat)
+        im.rect(x1, 0, x1 + 1, h, shade(WOOD, 0.8))
+    im.rect(0, 0, w, 3, bat)
+    im.rect(0, h - 3, w, h, bat)
+    im.rect(0, h - 1, w, h, shade(WOOD, 0.4))
+    for x in (0, w - 5):
+        for y in (0, h - 5):
+            im.rect(x, y, x + 5, y + 5, IRON)
+            im.set(x + 2, y + 2, (120, 112, 100))
+    for x in range(w):                                          # dust on its top edge, and running down a little
+        for y in range(0, 2 + rnd.randint(0, 2)):
+            p = im.px[y * w + x]
+            im.set(x, y, _dusty(p[:3], 0.55 - 0.12 * y))
+    for _ in range(w // 8):
+        x, y0 = rnd.randrange(w), rnd.randrange(3, max(4, h // 2))
+        for y in range(y0, min(h, y0 + rnd.randint(3, 9))):
+            p = im.px[y * w + x]
+            im.set(x, y, _dusty(p[:3], 0.25))
+    return im
+
+
+def _crate_side(w, h, seed):
+    """AJ21HS*: the crate (w by h) from its top, then the crates under it in shadow to 128."""
+    im = Img(w, 128, (20, 16, 12))
+    top = _crate_face(w, h, seed)
+    for y in range(h):
+        for x in range(w):
+            im.set(x, y, top.px[y * w + x][:3])
+    y, k = h, 0
+    while y < 128:                                              # crates under it, each set off half a crate
+        under = _crate_face(32, 32, seed + 11 + k)
+        for yy in range(32):
+            f = max(0.4, 0.72 - 0.006 * (y + yy - h))           # darker the deeper
+            for x in range(w):
+                if 0 <= y + yy < 128:
+                    im.set(x, y + yy, shade(under.px[yy * 32 + (x + 16 * (k % 2)) % 32][:3], f))
+        im.rect(0, y, w, y + 2, (34, 26, 18))                   # the seam in shadow under the crate over it
+        y, k = y + 32, k + 1
+    return im
+
+
+def _crate_lid(w, d, seed, broken=False):
+    """AJ21HL* / HB*: the lid w by d in the flat's top left corner: boards along w, battens round it, iron corners,
+    grey with dust; broken: two boards gone, straw in the crate, a board fallen in across."""
+    rnd = random.Random(seed)
+    im = Img(64, 64, (40, 32, 24))
+    bw = 8 if d <= 32 else 12
+    for y in range(d):
+        board = y // bw
+        for x in range(w):
+            g = 1 + 0.06 * ((board * 29 + seed) % 3 - 1) + 0.05 * math.sin(x * 0.7 + board) + rnd.uniform(-0.05, 0.05)
+            im.set(x, y, _dusty(shade(WOOD, g), 0.52 + rnd.uniform(-0.06, 0.06)))
+        if y % bw == bw - 1:
+            im.rect(0, y, w, y + 1, _dusty(shade(WOOD, 0.5), 0.35))
+    bat = _dusty(shade(WOOD, 0.66), 0.45)
+    im.rect(0, 0, w, 3, bat)
+    im.rect(0, d - 3, w, d, bat)
+    im.rect(0, 0, 3, d, bat)
+    im.rect(w - 3, 0, w, d, bat)
+    for x in (0, w - 5):
+        for y in (0, d - 5):
+            im.rect(x, y, x + 5, y + 5, _dusty(IRON, 0.3))
+            im.set(x + 2, y + 2, (120, 112, 100))
+    if broken:
+        y1, y2 = bw, min(d - 3, 3 * bw)                          # the second and third boards gone
+        for y in range(y1, y2):
+            for x in range(3, w - 3):
+                im.set(x, y, (52, 40, 26) if rnd.random() < 0.6 else (36, 28, 20))
+        for _ in range(w * 3):                                  # the straw packed in it
+            x, y = rnd.uniform(3, w - 4), rnd.uniform(y1, y2 - 1)
+            a, n = rnd.uniform(0, math.pi), rnd.randint(3, 7)
+            c = shade(STRAW, rnd.uniform(0.55, 1.05))
+            for t in range(n):
+                px, py = round(x + t * math.cos(a)), round(y + t * math.sin(a))
+                if 3 <= px < w - 3 and y1 <= py < y2:
+                    im.set(px, py, c)
+        for x in range(3, w - 3):                               # the boards' broken ends, splintered
+            for y0, sgn in ((y1, 1), (y2 - 1, -1)):
+                for t in range(rnd.randint(0, 3)):
+                    im.set(x, y0 + sgn * t, _dusty(shade(WOOD, 0.9), 0.4))
+        bx = w // 3                                             # a board fallen in across the hole, at a slant
+        for t in range(y2 - y1 + 6):
+            for k in range(6):
+                im.set(bx + t // 2 + k, y1 - 3 + t, shade(WOOD, 0.85 if k else 0.55))
+    if seed % 3 == 0:                                           # a cobweb in a corner
+        for r in range(4, 12, 3):
+            for t in range(0, 90, 6):
+                a = math.radians(t)
+                im.set(3 + round(r * math.cos(a)), 3 + round(r * math.sin(a)), (190, 188, 182))
+        for t in range(0, 91, 30):
+            for r in range(12):
+                a = math.radians(t)
+                im.set(3 + round(r * math.cos(a)), 3 + round(r * math.sin(a)), (176, 174, 168))
+    return im
+
+
+def _between(seed, h):
+    """AJ21HLG (h 64, a flat) and AJ21HSG (h 128): the crates under, seen between others: in shadow, at angles,
+    straw fallen between."""
+    rnd = random.Random(seed)
+    im = Img(64, h, (40, 30, 20))
+    for _ in range(9 if h == 64 else 16):
+        cx, cy, a = rnd.uniform(0, 64), rnd.uniform(0, h), rnd.uniform(0, math.pi)
+        u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+        f = rnd.uniform(0.42, 0.6)
+        for y in range(h):
+            for x in range(64):
+                for ox in (-64, 0, 64):                          # (it tiles)
+                    dx, dy = x - cx + ox, y - cy
+                    s, t = dx * u[0] + dy * u[1], dx * v[0] + dy * v[1]
+                    if abs(s) < 16 and abs(t) < 16:
+                        edge = abs(s) > 13 or abs(t) > 13
+                        im.set(x, y, shade(WOOD, (f * 0.6 if edge else f) * (1 + 0.08 * math.sin(t * 0.8))))
+    for _ in range(40):
+        x, y, a = rnd.uniform(0, 64), rnd.uniform(0, h), rnd.uniform(0, math.pi)
+        c = shade(STRAW, rnd.uniform(0.3, 0.5))
+        for t in range(rnd.randint(3, 6)):
+            im.set(round(x + t * math.cos(a)) % 64, round(y + t * math.sin(a)), c)
+    return im
+
+
+def heap(out):
+    from heap21 import KINDS
+    S, M, L, E = (KINDS[k]["size"] + (KINDS[k]["h"],) for k in "SMLE")
+    out["textures/AJ21HS0.png"] = _crate_side(S[0], S[2], 2301).png()
+    out["textures/AJ21HS1.png"] = _crate_side(M[0], M[2], 2302).png()
+    out["textures/AJ21HS2.png"] = _crate_side(L[0], L[2], 2303).png()
+    out["textures/AJ21HS3.png"] = _crate_side(L[1], L[2], 2304).png()
+    out["textures/AJ21HS4.png"] = _crate_side(E[0], E[2], 2305).png()
+    for n, (w, d, _) in enumerate((S, M, L, E)):
+        out[f"flats/AJ21HL{n}.png"] = _crate_lid(w, d, 2310 + n).png()
+    out["flats/AJ21HB1.png"] = _crate_lid(M[0], M[1], 2321, broken=True).png()
+    out["flats/AJ21HB2.png"] = _crate_lid(L[0], L[1], 2322, broken=True).png()
+    out["flats/AJ21HLG.png"] = _between(2330, 64).png()
+    out["textures/AJ21HSG.png"] = _between(2331, 128).png()
