@@ -63769,6 +63769,11 @@ MAP20, MAP21 and MAP30 were not slow by this and did not change beyond the load'
 monster awake (`profilethinkers` after the change, for the shares only): the monsters' own steps, about 6 ms a tic in
 MAP25 and 2 in MAP30; AjarSense 0.1 ms.
 
+**The same answers.** The old DoorImage and the new one asked side by side for every living monster, one tic in four, in
+TRIO 1, 3, 4, HATCH 3, FLIP 1, HINGE 5 and 13, MAP25 1, MAP26 1 and 4: 198,961 times, 766 of them seen through a door,
+0 different; the Trio's flag never different. HINGE 13's t2MonsterOpensFromRoomOff (an imp must open a Doom door in one
+of four tries) is chance and fails at times before the change too (1 run of 6; after it 3 of 7).
+
 His to judge: the frame rate on his own machine. `stat think` hides such a cost (one tic in four): use `stat vm`, and
 never `profilethinkers` for a time, which adds its own.
 
