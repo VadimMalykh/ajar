@@ -322,6 +322,10 @@ class AjarLoop : EventHandler
 				endT = -1;
 				level.SetFrozen(false);
 				mo.player.cheats &= ~CF_TOTALLYFROZEN;
+				// no music from here to the title's own: a piece that ended by itself is remembered by the engine, and the
+				// next level's load (its music volume set) starts it again for as long as the load takes (Vadim,
+				// 2026-12-16: "when theme stop playing, it started again for 1 second before it goes to menu")
+				S_ChangeMusic("", 0, false, true);
 				level.ExitLevel(0, false);
 			}
 		}
