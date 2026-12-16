@@ -83,14 +83,15 @@ wide, hangs AFTER from the first tic, new and open, in frame FOUND_FRAME (124) i
 burst wall (pocket(): FOUND_MOUTH, since stages (b) and (c); the cave's bay is plain cave again). AFTER the pocket is
 shut but while the wall is burst; on the eve it is an alcove of the south-east hall in the Institute's dress, the
 frame's twin (144) bare. Its far side is in the west wall of the found room (FOUND_ROOM), in the void east of the hall:
-on the eve the lever of the cause, AFTER the gate (shut until the cause is 1) and the secret way out behind it
-(secret_way: Exit_Secret, MAPINFO's secretnext MAP34).
+on the eve the lever of the cause, AFTER the gate (shut until the cause is 1) and the secret night room behind it
+(secret_room, since 2026-12-16: its own door, BLUE, hung in its brass frame ends the level by secretnext, MAP34; until
+then a short passage, secret_way, Exit_Secret).
 
 The parts check (parts(): the build fails unless it holds): each house flooded on foot from its places' seeds, the
 hinge doorways shut (the PINK side's recess is HL's); on the eve four parts, W (with the cross-shaped hall, the console room and the cave), ST, HL and
 XA + XB + NR (HL with the pocket PK); AFTER, id's doors taken as passable (148 from XA only), W with the cave by door 174, ST with its one-way
 teleporter to the cave (and so W), HL, XA + XB + NR (XB not back to XA). FR (the found room, its gate and the
-secret way, Ajar's own map) is a part of its own at both times, joined to the pocket only by the found door's frame
+secret night room, Ajar's own map) is a part of its own at both times, joined to the pocket only by the found door's frame
 (fr_check()).
 """
 import math
@@ -209,8 +210,19 @@ FOUND_AT = (2280, -464)          # the found door hung AFTER: 24 in front of the
 FOUND_ROOM = (2432, -640, 2624, -448)       # the found room (192 by 192; its far side's recess south of it, the secret
                                             # way north to y -240), in the void east of the pocket
 FOUND_FLOOR = 0                  # the pocket's floor (the hall's)
-SECRET_LONG = 192                # the secret way out behind the gate: a passage this long (to y -1712), its last 32
-                                 # past the exit line
+# The secret night room behind the gate (2026-12-16, PLAN.md "MAP27: the secret night room, as built"; Vadim's note on
+# his image5: "secret exit ... Should be our usual way-out"), AFTER only: 64 of passage north of the gate, then the room,
+# 320 by 256 (the night room's, rose: MAP15's secret way out), BLUE's far side in its south wall and the brass frame
+# SECRET_HOME (only BLUE) facing it in the north wall, as way_home's two ends turned a quarter; BLUE, the room's own door,
+# leans against its east wall beside the way in. The far side's recess and stub (64) keep 16 clear of the found room
+# and of the passage, the room 16 clear of the pocket (x 2304).
+SR_PASSAGE = (2528, -432, 2592, -368)      # behind the gate (x 2528..2592, y -448..-432)
+SR_ROOM = (2320, -368, 2640, -112)
+SR_MOUTH = (2384, 2512)                     # the far side's and the frame's mouths (x), 128 wide; the runner x 2416..2480
+SR_COLOUR = ajarmap.BLUE                    # the room's own door: MAP27 uses every other plain colour
+SR_FAR = ajarmap.far_id(SR_COLOUR) + THEN_ID * THEN      # 222: its far side AFTER (then.zs FarAt), the frame's home
+SR_LEAN = (2632, -240, 180)                 # BLUE leaning against the east wall, facing west
+GATE_LINE = 953                             # the gate's line on FR's side: no wide door through it (hinge.zs Narrow)
 NO_TENYEAR = 9                   # a frame's args[4]: no ten-year door (then.zs)
 # door 3 (YELLOW) and the gate's right leaf on the eve on platform 31 (MAP24's own coordinates; the platform is the
 # diamond (-3008, 448), (-2912, 544), (-2880, 512), (-2880, 384), (-2912, 352), the far doorway its east side): each
@@ -697,18 +709,41 @@ def chasm(wadf, xl, eve):
     return p
 
 
-def secret_way(m, t, at):
-    """The secret way out behind the found room's gate, AFTER (map_hinge.found_room): a short passage in the look of
-    the secret ways out (MAP15's rose, ajarmap.way_home(rose=True)); crossing its line SECRET_LONG - 32 along ends the
-    level by Exit_Secret (MAPINFO's secretnext: MAP34). (Monster Condo's, on the found room's floor here.)"""
+def secret_room(m, t, at):
+    """The secret night room behind the found room's gate, AFTER only (map_hinge.found_room's `secret`; at: the gate's
+    back, (x1, y, x2)): a way out the player builds, in the look of the secret ways out (MAP15's, ajarmap.way_home(
+    rose=True), its two ends turned a quarter): BLUE's far side (SR_FAR) in the south wall, the brass frame
+    SECRET_HOME facing it in the north wall, taking BLUE only; BLUE hung there, both mouths (SECRET_MOUTH) end the level
+    by Exit_Secret (ajar.zs ComeHome: MAPINFO's secretnext, MAP34). Nothing in it is a secret (the level's is the
+    pocket's). BLUE leans against the east wall; the gate's line (GATE_LINE) lets no wide door through, so it stays."""
     xa, y, xb = at
+    assert (xa, y, xb) == (SR_PASSAGE[0], SR_PASSAGE[1], SR_PASSAGE[2]), at
     z = FOUND_FLOOR
     c = t.then
-    look = dict(floor=z, ceil=z + 112, light=160, wall="AJXW2", ftex="AJXG2", ctex="AJXC2", color=ajarmap.ROSE)
-    end = y + SECRET_LONG - 32
-    c.room((xa, y, xb, end), **look)
-    c.room((xa, end, xb, y + SECRET_LONG), **dict(look, ftex="AJXR2"))
-    c.line((xa, end), (xb, end), special=C.SPECIALS["Exit_Secret"], playercross=True)
+    rose = dict(color=ajarmap.ROSE)
+    look = dict(wall="AJXW2", ftex="AJXG2", ctex="AJXC2", **rose)
+    # the gate's line, FR's side (the gate is 16 deep, y - 16 .. y)
+    c.line((xa, y - 16), (xb, y - 16), id=GATE_LINE)
+    c.room(SR_PASSAGE, floor=z, ceil=z + 128, light=150, **look)
+    x0, y0, x1, y1 = SR_ROOM
+    ma, mb = SR_MOUTH
+    first = len(m.sectors)
+    ajarmap.room(m, [c.P((v, 0))[0] for v in (x0, ma + 32, mb - 32, x1)], [y0, y1], lambda i, j: i == 1,
+                 ceil=z + 160, light=150, rug="AJXR2", floor=z, **look)
+    for k in range(first, len(m.sectors)):           # (the runner along y, as way_out(turned=True) has its flats)
+        m.sectors[k]["raw"] = dict(m.sectors[k]["raw"], rotationfloor=90.0, rotationceiling=90.0)
+    size = dict(height=128, fit=True)
+    t.used(SR_FAR, "the secret night room's door's far side (BLUE AFTER)")
+    ajarmap.recess(m, c.P((mb, y0)), c.P((ma, y0)), (0, -1), z, SR_FAR, ajarmap.SECRET_HOME, far_colour=SR_COLOUR,
+                   **rose, **size)
+    c.frame((mb, y1), (ma, y1), (0, 1), ajarmap.SECRET_HOME, z, twin=False, only=True, home=SR_FAR,
+            trim=(f"AJXA{SR_COLOUR}", f"AJXF{SR_COLOUR}"), **rose, **size)
+    for yy in (y0, y1):
+        c.line((ma, yy), (mb, yy), id=ajarmap.SECRET_MOUTH)
+    for cx, cy in ((x0 + 32, y0 + 48), (x0 + 32, y1 - 48), (x1 - 32, y1 - 48)):
+        c.thing(cx, cy, 35)                          # candelabra (the fourth's corner is the way in)
+    x, yl, angle = SR_LEAN
+    c.thing(x, yl, ajarmap.DOOR_T, angle=angle, args=(ajarmap.far_id(SR_COLOUR), SR_COLOUR))
 
 
 def night_room(m, t, look=None):
@@ -843,7 +878,7 @@ def own_map(secret):
     row(m, t)
     gatehouse(m, t)
     pocket(m, t, secret)
-    H.found_room(m, t, secret=secret_way, before_look=look and look["lab"], room=FOUND_ROOM, floor=FOUND_FLOOR)
+    H.found_room(m, t, secret=secret_room, before_look=look and look["lab"], room=FOUND_ROOM, floor=FOUND_FLOOR)
     t.ten_year(*TEN_LEAN, when=THEN)
     return m
 
@@ -883,12 +918,16 @@ def level(wadf, xl):
 
 
 def fr_check(pieces, m):
-    """FR, the found room with its gate and the secret way (Ajar's own map), is a part of its own at both times: none
+    """FR, the found room with its gate and the secret night room (Ajar's own map), is a part of its own at both times: none
     of Ajar's other rooms touches it, and the found door's frame (its recess and stub, in the pocket's east wall) meets
     the pocket and nothing else. ValueError else; its line in the build's notes. (The pocket meets the hall only by the
     burst wall's hole: own_map's pocket(), the parts check.)"""
     x0, y0, x1, y1 = FOUND_ROOM
-    area = (x0, y0 - ajarmap.DEPTH - ajarmap.STUB, x1, y1 + 16 + SECRET_LONG)      # the far side's recess to the way's end
+    # the found room with its far side's recess and the gate; the secret night room with its frame's stub; between
+    # them the passage and the room's far side's recess (the found door's frame's recess lies west of that, x 2304..2340)
+    areas = [(x0, y0 - ajarmap.DEPTH - ajarmap.STUB, x1, y1 + 16),
+             (SR_ROOM[0], SR_ROOM[1], SR_ROOM[2], SR_ROOM[3] + ajarmap.DEPTH + ajarmap.STUB),
+             (SR_MOUTH[0] - 4, SR_PASSAGE[1] - 8, SR_PASSAGE[2] + 8, SR_ROOM[1])]
     out = []
 
     def bbox(poly):
@@ -900,13 +939,16 @@ def fr_check(pieces, m):
                 if not (bbox(poly)[2] < box[0] or bbox(poly)[0] > box[2] or bbox(poly)[3] < box[1] or bbox(poly)[1] > box[3])]
 
     for k, off in ((THEN, SHIFT), (BEFORE, 2 * SHIFT)):
-        box = (area[0] + off - 1, area[1] - 1, area[2] + off + 1, area[3] + 1)
-        inside, touch = 0, []
-        for i, pb in touching(box):
-            if box[0] < pb[0] and pb[2] < box[2] and box[1] < pb[1] and pb[3] < box[3]:
-                inside += 1
-            else:
-                touch.append((i, pb))
+        boxes = [(a[0] + off - 1, a[1] - 1, a[2] + off + 1, a[3] + 1) for a in areas]
+        inside, touch = set(), {}
+        for box in boxes:
+            for i, pb in touching(box):
+                if box[0] < pb[0] and pb[2] < box[2] and box[1] < pb[1] and pb[3] < box[3]:
+                    inside.add(i)
+                else:
+                    touch[i] = pb
+        touch = [(i, pb) for i, pb in sorted(touch.items()) if i not in inside]
+        inside = len(inside)
         if touch or not inside:
             raise ValueError(f"MAP27's FR at {k}: {inside} sectors inside, others touching it: {touch}")
         out.append(inside)
@@ -919,7 +961,7 @@ def fr_check(pieces, m):
         if len(mine) != 2 or others != [pocket]:
             raise ValueError(f"MAP27: the found door's frame at {k} (its recess and stub {mine}) meets {others}, not the "
                              f"pocket {pocket} alone")
-    line = (f"MAP27 parts FR: the found room, its gate and the secret way, {out[0]} sectors AFTER, {out[1]} on the eve, "
+    line = (f"MAP27 parts FR: the found room, its gate and the secret night room, {out[0]} sectors AFTER, {out[1]} on the eve, "
             f"touching none of Ajar's other rooms; joined to the pocket behind the burst wall only by the found door's "
             f"frame {FOUND_FRAME + THEN_ID * THEN} / {FOUND_FRAME + THEN_ID * BEFORE}: ok")
     PARTS.append(line)

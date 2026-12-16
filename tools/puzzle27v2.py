@@ -157,7 +157,9 @@ TY_IN_SB = False          # reading 18: the ten-year door hangs in SB AFTER (the
 OWN_AT = None             # reading 18: a door of SR's own, AFTER only, leaning at this place (FR or SR); it hangs in SB
                           # and nowhere else, and is 128 wide (it does not go through the ten-year frame)
 OWN_FRAME = False         # reading 18: ... or hung at the start in a frame of its own in SR, and hung back there at will
-OWN_ANY = False           # reading 18, as the game has it: the own door (128 wide, a colour door of Ajar's) hangs AFTER in
+GATE_NARROW = False       # reading 18 as built (2026-12-16): the gate (64 wide) lets no wide door through, either way
+                          # (hinge.zs Narrow, GATE_LINE), so the own door stays in SR; the narrow doors pass
+OWN_ANY = False           # reading 18, as the game has it without GATE_NARROW: the own door (128 wide, a colour door of Ajar's) hangs AFTER in
                           # any of the house's 128 frames that is empty AFTER (no old self in it: an old self is rusted,
                           # hinge.zs), a way from that frame's place to SR (its far side) AFTER, D3's lock as for any door;
                           # while it hangs there, nothing hangs in that frame's twin on the eve (then.zs OldRefuses: "A
@@ -308,7 +310,7 @@ def walks1(s):
                 go(PK, "the burst wall")
             elif pl == PK:
                 go(H, "the burst wall")
-        if SECRET_ROOM and flags & LEVER:
+        if SECRET_ROOM and flags & LEVER and not (GATE_NARROW and hand not in (NONE, TYH, FDH)):
             if pl == FR:
                 go(SR, "the found room's gate")
             elif pl == SR:
@@ -674,11 +676,14 @@ VARIANTS = {
     "BS": dict(TENANT="T", CHASM_D=False, LEAN={F: XA, X: CP, L: W, M: ST, R: CP}, HUNG0={NIGHT: D1}, NO_FRAMES=(D2,),
                FLIP_FIRST=ST),
 }
-# reading 18 with its own door as the game's rules have it (2026-12-16; not built): BS with the secret night room behind
+# reading 18 with its own door as the game's rules had it (2026-12-16; not built): BS with the secret night room behind
 # the gate AFTER, its own door (BLUE, 128) leaning in it, carried out and hung in any empty 128 frame of the house AFTER.
 # With kills it loses 12401 states (the own door in a frame of the row AFTER, the tenant killed: with every door of the
 # eve hung and none ever put down, no frame is left free at both times); without kills ok
-VARIANTS["BSR"] = dict(VARIANTS["BS"], SECRET_ROOM="after", OWN_AT=SR, OWN_ANY=True)
+VARIANTS["BSRA"] = dict(VARIANTS["BS"], SECRET_ROOM="after", OWN_AT=SR, OWN_ANY=True)
+# reading 18 as built (2026-12-16, PLAN.md "MAP27: the secret night room, as built"): the same, but the gate lets no wide
+# door through (hinge.zs Narrow at GATE_LINE): the own door stays in SR, taken there and hung in SB
+VARIANTS["BSR"] = dict(VARIANTS["BS"], SECRET_ROOM="after", OWN_AT=SR, GATE_NARROW=True)
 
 
 def start():
