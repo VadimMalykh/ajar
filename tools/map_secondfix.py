@@ -27,12 +27,11 @@ own coordinates (x east, y north):
   the fence    y 64, x 2048..2400 between the square and the street: two-sided, the fence's panels (AJJ1QF0) as a
                blocking middle texture; THE GATE x 2224..2352 in it (GATE), iron bars (AJ8XG), shut for good; the
                notice's second copy (AJJ1P00) on the fence x 2144..2208, west of the gate.
-  the forecourt  x 2048..2400, y -256..64, floor 0 (slabs): the street's closed end before the gate. THE BENCH
-               (BENCH) x 2232..2344, y -176..-144, facing north to the gate: seat, back, two ends.
+  the forecourt  x 2048..2400, y -256..64, floor 0 (slabs): the street's closed end before the gate (its bench x
+               2232..2344, y -176..-144, facing north to the gate, gone 2026-12-16).
   the street   x 2048..2400 (352 between the fronts), y -2944..-256: carriageway x 2128..2320 (floor 0), pavements
                x 2048..2128 and 2320..2400 (floor 8, kerbs). Lamps lit (2028, tid LAMP_TID), the fronts dark.
-               The player starts at START sitting on the gate's bench, facing the gate (map29.zs: his eyes at a
-               seated man's height until his first move). A lamp by the bench's west end.
+               The player starts at START standing on the forecourt, facing the gate. A lamp by the gate's west end.
   east side    the night room (ajarmap.way_home for VIOLET, no grille, no only) x 2480..2800, y -256..0 (floor 0),
                entered by a hall x 2400..2752, y -368..-272 from the street (its mouth 400 from the gate) and an
                opening x 2624..2752, y -272..-256 in its south wall; VIOLET's far side (205) in its west end (its
@@ -186,7 +185,6 @@ ASPHALT, SLABS = SQ.ASPHALT, SQ.SLABS
 FENCE = SQ.FENCE
 NOTICE = SQ.POSTERS[0][2]               # the Institute's notice on the fence (AJJ1P00)
 KERB = "AJ28DKB"                        # a stone kerb (MAP28's)
-SEAT = dict(ftex="AJJ1BE", side="AJJ1BE0")
 GATE_BARS = "AJ8XG"                     # MAP08's iron gate, shut for the night
 HOUSES_W, HOUSES_E = "AJ8XS", "AJ9XS"   # the town's fronts (MAP08's and MAP09's houses across the way), 640 from 512 down
 STORE = "AJ8Y3"                         # MAP08's front (look 3)
@@ -781,21 +779,18 @@ WF, EF = 2048, 2400                     # the west and east fronts
 CW = (2128, 2320)                       # the carriageway
 FORE_S, STREET_S = -256, -2944          # the forecourt's south edge, the street's south end
 PAVE = 8
-# The gate's bench, facing north to it (the place's bench, square22.GATE_BENCH: a seat 16 over the ground, its back 32,
-# two ends 24, since the squares' join). From 2026-12-10 to 13 the night was waited out on it and on the porch's (Vadim's
-# second play: "We need more clues"), the player seated on it at the start; the fourth version (2026-12-14) took the
-# waits off both: the gate's bench is furniture, the porch's is gone, and he starts standing before it (START).
-BENCH = dict(x=2288, y=-150, angle=90, seat=(2240, -168, 2336, -144), back=(2232, -176, 2344, -168),
-             ends=((2232, -168, 2240, -144), (2336, -168, 2344, -144)))
-GATE_BENCH = tuple(c + d for c, d in zip(square22.GATE_BENCH, (2176, 704, 2176, 704)))    # the place's: x 2232..2344,
-assert GATE_BENCH == (BENCH["back"][0], BENCH["back"][1], BENCH["seat"][2] + 8, BENCH["seat"][3])  # y -176..-144
-START = dict(x=BENCH["x"], y=-120, angle=90)         # the fourth version (2026-12-14): standing on the forecourt where
-                                                      # the bench's front is (its seat's edge y -144), facing north to
-                                                      # the gate, the bench behind him (stage 1 faced south, the bench
-                                                      # across his first view; 2026-12-10..13: seated on the bench,
-                                                      # map29.zs; until then the east pavement at (2360, -320), south)
-# the gate's lamp beside the bench's west end, clear of its USE lines and of the way round it (the forecourt's east
-# lamp, which stood at (2376, -200) and closed the way round the bench's east end with the front, is gone)
+# The gate's bench (x 2232..2344, y -176..-144, facing north to the gate: the place's bench, square22's GATE_BENCH) is
+# gone, 2026-12-16 (Vadim: "I think we now don't need this bench?"): from 2026-12-10 to 13 the night was waited out on
+# it and on the porch's (Vadim's second play: "We need more clues"), the player seated on it at the start; the fourth
+# version (2026-12-14) took the waits off both and left it furniture, the morning coming by itself. Gone from the
+# forecourt at every time and in every map's view of it (MAP10, MAP22, MAP28, MAP29 NOW, MAP30: square22.street,
+# map_return_houses.gate, map_asyouwere.street).
+START = dict(x=2288, y=-120, angle=90)               # the fourth version (2026-12-14): standing on the forecourt, facing
+                                                      # north to the gate (stage 1 faced south; 2026-12-10..13: seated on
+                                                      # the gate's bench, map29.zs; until then the east pavement at
+                                                      # (2360, -320), south)
+# the gate's lamp (2204, -152) by the gate's west end, where the bench's west end was (the forecourt's east lamp, which
+# stood at (2376, -200), is gone)
 STREET_LAMPS = [(2072, -200), (2204, -152),
                 (2072, -420), (2072, -880), (2072, -1360), (2072, -1840), (2072, -2320), (2072, -2800),
                 (2376, -640), (2376, -1120), (2376, -1760), (2376, -2080), (2376, -2462),
@@ -839,13 +834,11 @@ def sdp(x, y):
 
 
 def street():
-    # the forecourt: floor 0, slabs; the bench (to the gateway's passage; its last 16 the gateway, below)
+    # the forecourt: floor 0, slabs (to the gateway's passage; its last 16 the gateway, below); the street clock's post
     box = (WF, FORE_S, EF, GATE_BACK)
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [
-        (r, dict(SEAT, floor=f)) for r, f in square22.bench_parts(GATE_BENCH, "S")] + [
         (CLOCK_POST, dict(floor=CLOCK_POST_H, ftex="AJTRIMF", side="AJSTEEL"))],
         floor=0, light=LT, ftex=SLABS, wall=HOUSES_W, **OPEN)
-    square22.lay_bench(m, GATE_BENCH, "S", now=False)       # the place's bench, each face its own picture
     # the street: pavements (floor 8, kerbs) and the carriageway
     box = (WF, STREET_S, EF, FORE_S)
     ajarmap.shaped(m, box, pools(STREET_LAMPS, LT, box) + [

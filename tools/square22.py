@@ -45,9 +45,6 @@ TABLE = [   # (what, THEN, NOW (one or more), where NOW's comes from)
     ("a bench's back, its rear face (128 long: the square's, the lane's)", "AJ22BR", ("AJ22BRN",), "gfx_secondfix"),
     ("a bench's back, its front over the seat and the armrests", "AJ22BF", ("AJ22BFN",), "gfx_secondfix"),
     ("a bench's front line: the armrests' ends, the seat's front plank", "AJ22BS", ("AJ22BSN",), "gfx_secondfix"),
-    ("the forecourt's bench (112 long): the back's rear face", "AJ22CR", ("AJ22CRN",), "gfx_secondfix"),
-    ("the forecourt's bench: the back's front", "AJ22CF", ("AJ22CFN",), "gfx_secondfix"),
-    ("the forecourt's bench: the front line", "AJ22CS", ("AJ22CSN",), "gfx_secondfix"),
     ("a bench's end, the back on its right as seen", "AJ22BE", ("AJ22BEN",), "gfx_secondfix"),
     ("a bench's end, the back on its left as seen", "AJ22BL", ("AJ22BLN",), "gfx_secondfix"),
     ("an armrest's inner side", "AJ22BI", ("AJ22BIN",), "gfx_secondfix"),
@@ -90,7 +87,7 @@ TABLE = [   # (what, THEN, NOW (one or more), where NOW's comes from)
      ("(the same)",), "the same pictures (MAP30 NOW's street)"),
     ("the first-aid post on the forecourt's west front", "AJ29FA", ("AJ8XS",),
      "gone: the houses' front as MAP30 NOW has it there"),
-    ("the forecourt's fence: the slot QF (above); its bench a body as the square's (AJ22C*, above)", "-",
+    ("the forecourt's fence: the slot QF (above); no bench on the forecourt since 2026-12-16", "-",
      ("AJQF",), "gfx_square"),
     # --- the sky
     ("the sky (THEN by a transfer, AJ22SKY / the look's AJJ1SKY)", "AJJ1SKY", ("SKY1",),
@@ -195,11 +192,11 @@ BENCHES = [((-192, -400, -64, -368), "S"), ((64, -400, 192, -368), "S"),       #
 BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H = 16, 24, 32    # the seat, the armrests (the ends), the back
 BENCH_BACK_D, BENCH_END_W = 8, 8                        # the back's depth, the ends' width
 SEAT_H, END_H, BACK_H, BACK_D, END_W = BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H, BENCH_BACK_D, BENCH_END_W
-# The pictures (tools/gfx_secondfix.py, bench_faces(now): drawn for these sizes, a bench 128 or 112 long and 32 deep),
+# The pictures (tools/gfx_secondfix.py, bench_faces(now): drawn for these sizes, a bench 128 long and 32 deep),
 # THEN's names; NOW's end in N (the table). R the back's rear face, F the back's front over the seat and the armrests,
 # S the front line (the armrests' ends and the seat's front plank), E / L an end with the back on its right / left
 # as seen, I an armrest's inner side; flats T the planks (the seat, the back's top), K the iron (the armrests' tops).
-BENCH_LONG = {128: "B", 112: "C"}
+BENCH_LONG = {128: "B"}                  # (112, "C": the forecourt's bench facing MAP29's gate, gone 2026-12-16)
 
 
 def bench_pics(length, now):
@@ -414,7 +411,9 @@ EXCH, EXCH_WIN, EXCH_PORCH, EXCH_SIGN = "AJ9Y1", "AJ9YB1", "AJ9YP1", "AJ29S2"   
 FIRST_AID_FRONT = {False: "AJ29FA", True: HOUSES_W}     # MAP29's first-aid post on the forecourt's west wall; NOW gone
 EXCH_PORCH_BOX = (224, -1616, 256, -1488)
 EXCH_DOOR = (-1584, -1520)
-GATE_BENCH = (56, -880, 168, -848)      # MAP29's BENCH, facing north to the gate (its back south): a body (bench_parts)
+# (GATE_BENCH (56, -880, 168, -848), MAP29's bench facing north to the gate, where the night was waited out until the
+# fourth version: gone from the forecourt at every time and in every map's view of it, 2026-12-16, Vadim: "I think we
+# now don't need this bench?")
 STREET_CLOCK = (160, -688)              # the street clock on its post, by the gate's east end, in sight through it
 STAND_T = 20222                         # town.zs AjarTownStand: args 1 look 1's post, its clock going at 11.40 (THEN);
 STAND_ARGS = {False: (1,), True: STAND_NOW_ARGS}  # NOW 4, MAP10's frame D, stopped at a quarter to twelve
@@ -476,7 +475,7 @@ def high_front(m, cp, x, y1, y2, tex, windows=()):
 def street(m, cp, *, now, light):
     """Behind the gateway, seen over it and never entered (the street is not walked in MAP22 or MAP10): MAP29's
     forecourt and the High Street's first 896, at each time in that time's pictures (the table): the slabs, the
-    gate's bench facing it, the lamps, the street clock on its post by the gate's east end, the carriageway between
+    lamps (no bench since 2026-12-16), the street clock on its post by the gate's east end, the carriageway between
     kerbed pavements, the fronts to 512 under the sky at 512 in MAP29's order (the department store and MAP08's houses
     west, MAP09's houses and the telephone exchange east), and the far end closed by a cross street's far side. The
     street's doorways are shut or plain front. No frame, no door, no pick-up, no monster, nothing that sounds."""
@@ -484,13 +483,8 @@ def street(m, cp, *, now, light):
     look = HS_LOOK[now]
     WF, EF, (CW1, CW2), FORE_S, END = HS["WF"], HS["EF"], HS["CW"], HS["FORE_S"], HS["END"]
     (XS1, XS2), (CS1, CS2) = HS["CROSS_X"], HS["CROSS"]
-    seat = dict(ftex=look["seat"], side=look["seat_side"])
     sky = dict(ceil=SKY_TOP, ctex="F_SKY1", light=light)
-    ajarmap.shaped(cp, (WF, FORE_S, EF, GATE_BACK),
-                   [(r, dict(seat, floor=f)) for r, f in bench_parts(GATE_BENCH, "S")],
-                   floor=0, ftex=look["slabs"], wall=look["fence"], **sky)
-    if LOOK:
-        lay_bench(m, (*cp.P(GATE_BENCH[:2]), *cp.P(GATE_BENCH[2:])), "S", now=now)
+    ajarmap.shaped(cp, (WF, FORE_S, EF, GATE_BACK), [], floor=0, ftex=look["slabs"], wall=look["fence"], **sky)
     ajarmap.shaped(cp, (WF, END, EF, FORE_S), [((CW1, END, CW2, FORE_S), dict(floor=0, ftex=look["asphalt"]))],
                    floor=HS_PAVE, ftex=look["slabs"], side=look["kerb"], wall=HOUSES_W, **sky)
     ajarmap.shaped(cp, (XS1, CS1, XS2, CS2), [

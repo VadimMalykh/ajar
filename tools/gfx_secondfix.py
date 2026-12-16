@@ -983,7 +983,7 @@ def museum_now():
 
 # --- the square's benches as bodies, each face its own picture (task square-now, 2026-12-13) ----------------------
 # The body (tools/square22.py BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H: seat 16, armrests 24, back 32; the back 8 deep,
-# the ends 8 wide, the bench 128 long, the forecourt's 112): a park bench of green planks on cast-iron end frames and a
+# the ends 8 wide, the bench 128 long): a park bench of green planks on cast-iron end frames and a
 # middle upright. Each picture is laid exactly (square22.lay_bench: one picture per face, no tiling); a step's lower
 # texture hangs from the higher floor, so a face whose columns stand at two heights (the front line: the armrests at
 # 24, the seat's edge at 16; an end: the armrest at 24, the back at 32) is drawn with each column from its own top.
@@ -991,7 +991,8 @@ def museum_now():
 # rust on the iron and running from the bolts (the table: square22.TABLE).
 B_SEAT, B_END, B_BACK, B_DEEP, B_ENDW = 16, 24, 32, 8, 8
 B_PLANKS = ((14, 19), (20, 25), (26, 32))             # the back's planks, [from, to) in height; the gaps between
-B_LENGTHS = {128: "B", 112: "C"}                       # the square's and the lane's; the forecourt's (MAP29's)
+B_LENGTHS = {128: "B"}                                 # the square's and the lane's (112, "C": the forecourt's, gone
+                                                       # 2026-12-16)
 B_THEN_GREEN = (62, 128, 70)                           # gfx_look22_1.GREEN, the park's green
 B_SEED = 3010
 
