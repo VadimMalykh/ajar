@@ -18,12 +18,21 @@ STOP / FORTY YEARS ON", "... FORTY YEARS BACK", "... TEN YEARS BACK", "... TEN Y
   AJ30N              the route board's names, by its lamps on the shelter's east wall (y 608..656, 48 by 128, drawn at
                      twice the size: AJ30NH): the board's dark panel and on it a small plate, 1 THE STOP, 2 THE PALACE,
                      3 THE MARKET.
-Every name begins AJ30P, AJ30M or AJ30N.
+THEN as MAP29 leaves it (task map30-then29, 2026-12-16; tools/map_asyouwere.py):
+  AJ30BPN            frame b's brass plate NOW (MAP29's AJ29B4P, gfx_fitter.bay_on for YELLOW, forty years on: the brass
+                     tarnished and dull, verdigris at its edges and screws, the little door's paint faded, a stain run
+                     down from its foot) on cinema look 3's auditorium wall (AJYG3), the strip of it the plate stands on
+                     (its columns 48..79, as MAP29's on AJYG1); AJ30BPA the same eighty years on, its paint flaking, on
+                     AFTER's wall (AJ30AYG, gfx_after30), made by plate_after() from gfx_after30.make.
+  AJ30DRN            the exchange's door NOW (MAP09's shut door AJHDOR, which MAP29's call office has) forty years on.
+  sprite AJJSL0      the stop's post THEN (look 1's, gfx_look22_1.s_stand) at THEN_HOUR, half past three.
+  sprite AJ3ZA0      the market hall's clock THEN (MAP29's face, gfx_secondfix.indoor_face) at half past three; AJ3ZB0 BEFORE's, 11.40.
+Every name begins AJ30P, AJ30M, AJ30N, AJ30B or AJ30D but the two sprites.
 """
 import random
 
 from gfx import Img, unpng, DIGITS, shade
-from gfx_bus import blend, RUST
+from gfx_bus import blend, mix, RUST
 
 WORDS = {1: "FORTY YEARS ON", 2: "FORTY YEARS BACK", 3: "TEN YEARS BACK", 4: "TEN YEARS ON"}
 PLATES = {"B": (1, 2), "E": (1, 3, 4)}      # which each bus carries (map_asyouwere.PLATE)
@@ -232,7 +241,122 @@ def names():
     return im
 
 
+# --- THEN as MAP29 leaves it (task map30-then29) ---------------------------------------------------------------------
+THEN_HOUR = (15, 30)                    # map_asyouwere.THEN_HOUR
+PLATE_ROWS = (288 - 64, 288 - 8)        # the plate's rows on the auditorium's wall (288, laid from the floor: 8..64 over it)
+PLATE_COL = 48                          # the wall's column at the plate's west end (x 1136: world-aligned, 64 wide)
+PLATE_COL_AFTER = 112                   # ... on AFTER's wall (AJ30AYG, 256 wide: after30's laying by place)
+YELLOW_PAINT = (215, 170, 40)           # gfx.DOOR_COLOURS[4]
+
+
+def strip_of(wall, col):
+    """A strip 32 wide of a wall picture from its column `col` on (wrapping round)."""
+    im = Img(32, wall.h)
+    im.px = [list(wall.px[y * wall.w + (col + x) % wall.w]) for y in range(wall.h) for x in range(32)]
+    return im
+
+
+def aged_plate(im, years, seed):
+    """MAP29's bay plate fitted for YELLOW (gfx_fitter.bay_on: brass, four screws, a little yellow door with two panels
+    and a knob) drawn on the strip `im` between PLATE_ROWS, `years` on: the brass tarnished brown and dull in soft
+    blotches, its raised rim rubbed brighter, verdigris gathered at the screws and the lower corners where wet stood,
+    the screws' heads dark; the little door's paint faded towards the wood (eighty years: worn through in patches at the
+    panels' edges and the knob, where hands went), grime in the panels' corners; a stain run down the wall from the two
+    lower screws. Still the yellow door's plate at a glance."""
+    import gfx_fitter as GF
+    from gfx_after30 import Field
+    top, bot = PLATE_ROWS
+    k = min(1.0, years / 80)
+    r = random.Random(seed)
+    tarn = Field(32, im.h, seed, 10, 2, 2)                          # soft blotches over the brass and the paint
+    brass = mix(GF.BRASS, (118, 96, 56), 0.36 + 0.3 * k)
+    verd = (92, 134, 108)
+    run = int(6 + 10 * k)
+    for x0 in (5, 25):                                              # the stains from the lower screws, on the wall
+        for y in range(bot - 2, bot + run):
+            f = (0.3 + 0.2 * k) * (1 - max(0, y - bot) / (run + 1))
+            blend(im, x0, y, (86, 62, 38), f)
+            blend(im, x0 + 1, y, (86, 62, 38), f * 0.45)
+    im.rect(3, top + 1, 30, bot + 1, shade(brass, 0.45))           # its shadow on the wall
+    im.rect(2, top, 29, bot, brass)
+    im.frame(2, top, 29, bot, shade(brass, 0.72), 2)
+    im.rect(2, top, 29, top + 1, mix(shade(brass, 1.2), (212, 186, 124), 0.35))     # the rim's top and west edge rubbed
+    im.rect(2, top, 3, bot, mix(shade(brass, 1.12), (212, 186, 124), 0.25))         # brighter by cloths
+    leaf = mix(YELLOW_PAINT, (170, 150, 104), 0.25 + 0.25 * k)
+    im.rect(9, top + 9, 22, bot - 8, shade(leaf, 0.66))             # the little door: its frame, its leaf, its panels
+    im.rect(10, top + 10, 21, bot - 9, leaf)
+    for y1, y2 in ((top + 13, top + 26), (top + 30, bot - 12)):
+        im.rect(11, y1, 20, y2, shade(leaf, 0.88))
+        im.rect(11, y1, 20, y1 + 1, shade(leaf, 0.74))              # the panel's shadowed top and west side
+        im.rect(11, y1, 12, y2, shade(leaf, 0.8))
+        blend(im, 11, y2 - 1, (56, 46, 34), 0.45)                   # grime in its lower corners
+        blend(im, 19, y2 - 1, (56, 46, 34), 0.45)
+    for y in range(top + 2, bot - 1):                               # tarnish over all of it: darker low down
+        for x in range(3, 29):
+            t = tarn(x, y)
+            low = (y - top) / (bot - top)
+            f = max(0.0, t - 0.42) * (0.9 + 0.6 * k) + 0.08 * low
+            blend(im, x, y, (78, 62, 38) if not 9 <= x < 22 else (120, 104, 72), min(0.5, f))
+    if k > 0.75:                                                    # eighty years: the paint worn through to the wood
+        wood = (124, 98, 66)
+        for y in range(top + 10, bot - 9):
+            for x in range(10, 21):
+                edge = x in (10, 20) or y in (top + 10, bot - 10)
+                near = abs(x - 18) <= 2 and abs(y - (top + 29)) <= 3
+                if (edge and tarn(x * 3, y) > 0.52) or (near and tarn(x, y * 2) > 0.45):
+                    im.set(x, y, shade(wood, 0.92 + 0.12 * tarn(x + 7, y)))
+    im.disc(18, top + 29, 1, shade(brass, 0.9))                     # the knob, dull, its top rubbed
+    im.set(18, top + 28, shade(brass, 1.25))
+    for (cx, cy), n in (((5, top + 3), 3), ((25, top + 3), 3), ((5, bot - 4), 6), ((25, bot - 4), 6),
+                        ((3, bot - 2), 5), ((28, bot - 2), 5)):     # verdigris at the screws and the lower corners
+        for _ in range(int(n * (0.6 + 0.8 * k))):
+            x, y = cx + r.randint(-2, 2), cy + r.randint(-2, 2)
+            if 2 <= x < 29 and top <= y < bot and not (9 <= x < 22 and top + 9 <= y < bot - 8):
+                blend(im, x, y, verd, 0.35 + 0.3 * r.random())
+    for x, y in ((5, top + 3), (25, top + 3), (5, bot - 4), (25, bot - 4)):     # the screws' heads, dark
+        im.disc(x, y, 1, shade(brass, 0.45))
+        im.set(x, y, shade(brass, 0.32))
+    return im
+
+
+def plate_now(out):
+    """AJ30BPN: frame b's plate forty years on, on cinema look 3's auditorium wall."""
+    wall = unpng(out["textures/AJYG3.png"])
+    assert (wall.w, wall.h) == (64, 288), (wall.w, wall.h)
+    out["textures/AJ30BPN.png"] = aged_plate(strip_of(wall, PLATE_COL), 40, 3041).png()
+
+
+def plate_after(out):
+    """AJ30BPA: frame b's plate eighty years on, on AFTER's auditorium wall (AJ30AYG, made by gfx_after30 before)."""
+    wall = unpng(out["textures/AJ30AYG.png"])
+    assert wall.h == 288, (wall.w, wall.h)
+    out["textures/AJ30BPA.png"] = aged_plate(strip_of(wall, PLATE_COL_AFTER), 80, 3081).png()
+
+
+def door_now(out):
+    """AJ30DRN: MAP09's shut door (AJHDOR: the wall over it, its leaf from row 144) forty years on: dulled, dusted,
+    grimed, the soot of the porch's roof at its top, splash along its foot (gfx_after30.weather_out, lighter than
+    AFTER's eighty)."""
+    import gfx_after30
+    im = unpng(out["textures/AJHDOR.png"])
+    gfx_after30.weather_out(im, 3071, floor_row=im.h - 1, soot=0.12, dull=0.16)
+    out["textures/AJ30DRN.png"] = im.png()
+
+
+def clocks_then(out):
+    """The stop's post (AJJSL0) and the market hall's clock (AJ3ZA0) at THEN_HOUR."""
+    import gfx_look22_1
+    import gfx_secondfix
+    im, grab = gfx_look22_1.s_stand(hm=(THEN_HOUR[0] % 12, THEN_HOUR[1]))
+    out["sprites/AJJSL0.png"] = im.png(grab=grab)
+    out["sprites/AJ3ZA0.png"] = gfx_secondfix.indoor_face(THEN_HOUR[0] * 60 + THEN_HOUR[1]).png(grab=(20, 40))
+    out["sprites/AJ3ZB0.png"] = gfx_secondfix.indoor_face(11 * 60 + 40).png(grab=(20, 40))     # BEFORE's, as the posts
+
+
 def make(out):
+    plate_now(out)
+    door_now(out)
+    clocks_then(out)
     entries = []
     for L, ks in PLATES.items():
         base = unpng(out[f"textures/AJ{L}N0.png"])

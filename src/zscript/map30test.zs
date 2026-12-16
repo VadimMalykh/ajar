@@ -35,6 +35,13 @@
 //   19 the end's trap search (looptest.zs mode 19), handed over at once: MAP30's own end, its join as the level has it.
 //   20 AFTER's look, the tour of the look board (task `map30-after-look`; tools/after30.py, AJAR_AFTER30): AFTER only,
 //   thirteen cameras, those in or into R1, R2, R3 first taken, then all thirteen free.
+//   21 THEN as MAP29 leaves it (task map30-then29): the hours' boards THEN and at no other time; frame b's plate THEN,
+//   NOW and AFTER; the clocks THEN at half past three; frame b takes YELLOW and no other THEN, NOW and AFTER, any door
+//   BEFORE; out of X3's way out THEN and NOW with a door in hand, down onto free pavement; nobody onto the yard's roof
+//   (from the way out, jumping; from the pavement at the parapet). 22 its views (smoke_MAP30_22.cfg): frame b, the
+//   boards, the clocks, the yard's front from across the street, up and down the street, out of the way, the exchange's
+//   door, at THEN, NOW, AFTER (taken, then given back) and BEFORE; then the High Street THEN from its carriageway
+//   looking east and west (y -300 .. -3400: the comparison with MAP29 by day); the yard's parapet from below, THEN, NOW.
 // The companies NOW and THEN (task map30-company; map30.zs Map30Company): every mode but 1 and 12..18 takes them all out
 // (monsters and ambushers, Map30Company.TakeOut) at its first tic, so that its walk and views are as before them. 1 also
 // counts them (skill 3) and that nobody is BEFORE.
@@ -260,6 +267,8 @@ class Map30Test : EventHandler
 		else if (mode == 16) Nests(mo);
 		else if (mode == 17) BusFight(mo);
 		else if (mode == 18) FightViews(mo);
+		else if (mode == 21) Then29(mo);
+		else if (mode == 22) Then29Views(mo);
 		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
 		Drive(mo);
 	}
@@ -875,6 +884,270 @@ class Map30Test : EventHandler
 		}
 		int t = GTIMES[VT[v]];
 		Pose(mo, VX[v], VY[v] + Y(t), VA[v], VP[v]);
+		Info(String.Format("view %d: %s %s", v, Where(mo), Gates()));
+	}
+
+	// --- 21: THEN as MAP29 leaves it (task map30-then29) -------------------------------------------------------------
+	int CountOf(class<Actor> c, int t = -1)
+	{
+		let ti = ThinkerIterator.Create(c);
+		Actor a;
+		int n = 0;
+		while (a = Actor(ti.Next())) if (a.GetClass() == c && (t < 0 || TimeOf(a) == t)) n++;
+		return n;
+	}
+	int LinesWith(string tex)
+	{
+		TextureID id = TexMan.CheckForTexture(tex, TexMan.Type_Any);
+		int n = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+			for (int k = 0; k < 2; k++)
+				if (level.lines[i].sidedef[k] && level.lines[i].sidedef[k].GetTexture(Side.mid) == id) n++;
+		return n;
+	}
+	int StandsAt(int t, int frm)
+	{
+		let ti = ThinkerIterator.Create("AjarTownStand");
+		Actor a;
+		int n = 0;
+		while (a = Actor(ti.Next())) if (TimeOf(a) == t && a.frame == frm) n++;
+		return n;
+	}
+	int LampsLit(int t)
+	{
+		let ti = ThinkerIterator.Create("Column");
+		Actor a;
+		int n = 0;
+		while (a = Actor(ti.Next())) if (a.GetClass() == "Column" && TimeOf(a) == t && a.translation == 0) n++;
+		return n;
+	}
+	string Stands()
+	{
+		let ti = ThinkerIterator.Create("AjarTownStand");
+		Actor a;
+		string s = "";
+		while (a = Actor(ti.Next())) s = s .. String.Format(" %s arg %d frame %d;", Where(a), a.args[0], a.frame);
+		return s;
+	}
+	double maxZ;
+	void OutOfX3(Actor mo, int t, AjarDoor d, string what)
+	{
+		// set down in X3's way out (x 2400..2592, y -1648..-1584, floor 144), facing west, walking out over its sill
+		if (T() == 0) { Pose(mo, 2560, -1616 + Y(t), 180); Keys(WALKKEY); }
+		else if (T() == 22) Keys();
+		else if (T() == 70)
+		{
+			double fz = FloorAt(mo.pos.xy);
+			Check(what, h.carried == d && TimeOf(mo) == t && mo.pos.x < 2390 && mo.pos.x > 2048 && abs(mo.pos.z - fz) < 1 && fz < 16,
+				String.Format("%s, floor %.0f, carrying %s", Where(mo), fz, h.carried ? h.carried.Label() : "nothing"));
+			Next();
+		}
+	}
+	void Then29(Actor mo)
+	{
+		let T_N = AjarThen.T_NOW, T_T = AjarThen.T_THEN, T_B = AjarThen.T_BEFORE, T_A = AjarThen.T_AFTER;
+		switch (step)
+		{
+		case 0:
+			Check("hoursBoardsThenOnly", CountOf("Map29Hours") == 4 && CountOf("Map29Hours", T_T) == 4,
+				String.Format("%d, THEN %d", CountOf("Map29Hours"), CountOf("Map29Hours", T_T)));
+			Check("frameBPlates", LinesWith("AJ29B4P") == 1 && LinesWith("AJ30BPN") == 1 && LinesWith("AJ30BPA") == 0,
+				String.Format("THEN %d NOW %d AFTER %d (R3 taken: Doom's wall)", LinesWith("AJ29B4P"), LinesWith("AJ30BPN"), LinesWith("AJ30BPA")));
+			Next();
+			break;
+		case 1:     // YELLOW down THEN (from b), home in h2 THEN: b empty at every time
+			if (T() == 0) { Front(mo, 126); PressUse(mo); }
+			else if (T() == 1)
+			{
+				// (the stands' faces are set in their PostBeginPlay, after the level's first tic)
+				Check("clocksThenHalfPastThree", StandsAt(T_T, 11) == 2 && StandsAt(T_N, 11) == 0 && CountOf("Map30Clock") == 2 && CountOf("Map30Clock", T_T) == 1
+					&& CountOf("Map30Clock", T_B) == 1 && CountOf("Map29TownClock", T_T) == 0 && CountOf("Map29TownClock", T_B) == 0,
+					String.Format("posts THEN at L %d (NOW %d); market clock THEN %d, MAP29's THEN %d;%s", StandsAt(T_T, 11), StandsAt(T_N, 11), CountOf("Map30Clock", T_T), CountOf("Map29TownClock", T_T), Stands()));
+				Check("lampsOutByDay", LampsLit(T_T) == 0 && LampsLit(T_B) == 0 && LampsLit(T_N) > 0,
+					String.Format("lit THEN %d, BEFORE %d, NOW %d", LampsLit(T_T), LampsLit(T_B), LampsLit(T_N)));
+				Check("yellowFromB", h.carried == yellow, h.said); Front(mo, 129); PressUse(mo);
+			}
+			else if (T() == 2)
+			{
+				Check("yellowInH2", yellow.frame == F(129) && !F(106).door && !F(126).door && !F(146).door && !F(166).door, h.said);
+				Front(mo, 147); PressUse(mo);     // PINK down BEFORE
+			}
+			else if (T() == 3)
+			{
+				Check("pinkInHand", h.carried == pink, h.said);
+				Check("frameBPlateAfterR3Free", !lk.IsTaken(3) && LinesWith("AJ30BPA") == 1, String.Format("AFTER %d; %s", LinesWith("AJ30BPA"), Gates()));
+				Next();
+			}
+			break;
+		case 2:     // PINK refused by b THEN, NOW, AFTER; taken BEFORE
+			if (T() == 0) { Front(mo, 126); PressUse(mo); }
+			else if (T() == 1)
+			{
+				Check("frameBRefusesPinkThen", h.carried == pink && !F(126).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Front(mo, 106); PressUse(mo);
+			}
+			else if (T() == 2)
+			{
+				Check("frameBRefusesPinkNow", h.carried == pink && !F(106).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Front(mo, 166); PressUse(mo);
+			}
+			else if (T() == 3)
+			{
+				Check("frameBRefusesPinkAfter", h.carried == pink && !F(166).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Front(mo, 146); PressUse(mo);
+			}
+			else if (T() == 4)
+			{
+				Check("frameBTakesPinkBefore", pink.frame == F(146) && !h.carried, h.said);
+				PressUse(mo);
+			}
+			else if (T() == 5)
+			{
+				Check("pinkOutOfBBefore", h.carried == pink && !F(146).door, h.said);
+				Front(mo, 147); PressUse(mo);
+			}
+			else if (T() == 6)
+			{
+				Check("pinkBack", pink.frame == F(147) && !h.carried, h.said);
+				Front(mo, 129); PressUse(mo);     // YELLOW out of h2
+			}
+			else if (T() == 7) { Check("yellowOutOfH2", h.carried == yellow, h.said); Next(); }
+			break;
+		case 3: OutOfX3(mo, T_T, yellow, "outOfX3ThenWithYellow"); break;
+		case 4:     // YELLOW back in b THEN: taken, its old selves NOW and AFTER
+			if (T() == 0) { Front(mo, 126); PressUse(mo); }
+			else
+			{
+				Check("frameBTakesYellow", yellow.frame == F(126) && !h.carried && OldIn(106, yellow, 40, 204) && OldIn(166, yellow, 80, 264), h.said .. "; " .. Old(106) .. "; " .. Old(166));
+				Next();
+			}
+			break;
+		case 5:     // BLUE down NOW, out of X3's way NOW with it, back in a
+			if (T() == 0) { Front(mo, 105); PressUse(mo); }
+			else { Check("blueInHand", h.carried == blue, h.said); Next(); }
+			break;
+		case 6: OutOfX3(mo, T_N, blue, "outOfX3NowWithBlue"); break;
+		case 7:
+			if (T() == 0) { Front(mo, 105); PressUse(mo); }
+			else { Check("blueBack", blue.frame == F(105) && !h.carried, h.said); Next(); }
+			break;
+		case 8: case 9:     // nobody onto the roof: in the way's mouth under the coping, jumping, THEN and NOW
+		{
+			int t = step == 8 ? T_T : T_N;
+			if (T() == 0) { Pose(mo, 2408, -1616 + Y(t), 0); maxZ = mo.pos.z; }
+			else if (T() < 60) { Keys(0, BT_JUMP); maxZ = max(maxZ, mo.pos.z); }
+			else
+			{
+				Keys();
+				Check(step == 8 ? "noRoofFromTheWayThen" : "noRoofFromTheWayNow", maxZ < 240 - 40 && mo.pos.x < 2420 && TimeOf(mo) == t, String.Format("%s, highest %.0f", Where(mo), maxZ));
+				Next();
+			}
+			break;
+		}
+		case 10: case 11: case 12:     // nor from the pavement: running and jumping at the parapet north of the way, THEN, NOW, AFTER
+		{
+			int t = step == 10 ? T_T : step == 11 ? T_N : T_A;
+			if (T() == 0) { Pose(mo, 2300, -1520 + Y(t), 0); maxZ = mo.pos.z; }
+			else if (T() < 60) { Keys(WALKKEY, BT_JUMP); maxZ = max(maxZ, mo.pos.z); }
+			else
+			{
+				Keys();
+				Check(step == 10 ? "noRoofFromThePavementThen" : step == 11 ? "noRoofFromThePavementNow" : "noRoofFromThePavementAfter",
+					mo.pos.x < 2400 && maxZ < 100 && TimeOf(mo) == t, String.Format("%s, highest %.0f", Where(mo), maxZ));
+				Next();
+			}
+			break;
+		}
+		default: Done(); break;
+		}
+	}
+
+	// --- 22: its views (a shot every 70 tics, posed half way between) ------------------------------------------------
+	// (x, y NOW's, angle, pitch, time: 0 NOW 1 THEN 2 BEFORE 3 AFTER); from view T29_FREED on the three doors home by
+	// script (AFTER given back)
+	static const double ZTX[] = {
+		1180, 1180, 1180, 1180,             // frame b and its plate: THEN NOW AFTER BEFORE
+		2200, 2250, 2250, 2250,             // the boards THEN: the Palace's front, the yard's, the market's two
+		2336, 2384, 3080, 2384,             // the clocks THEN: the street clock, the stop's post, the market's; NOW's post
+		2080, 2080, 2080, 2080,             // the yard's front across the street: THEN NOW AFTER BEFORE
+		2224, 2224, 2224, 2224,             // far up the street looking south (THEN NOW AFTER), far down looking north (THEN)
+		2224, 2224,                         // far down looking north NOW, AFTER
+		2560, 2560, 2300, 2300,             // out of X3's way THEN NOW; its mouth from the pavement THEN NOW
+		2300, 2300, 2300, 2300,             // the exchange's door THEN NOW AFTER BEFORE
+		2200, 2200,                         // the street NOW by night, its lamps' pools: from y -1000 south, from -2300 north
+		2080, 2224, 2224, 1180,             // AFTER given back: the yard's front, up, down the street, frame b
+		2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224,     // the High Street THEN looking east
+		2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2060, 2060,
+		3080, 2224 };                       // BEFORE: the market's clock; the street looking south, its lamps out   // ... and west
+	static const double ZTY[] = {
+		-3470, -3470, -3470, -3470,
+		-3160, -1480, -3688, -3160,
+		-60, 380, -3424, 380,
+		-1616, -1616, -1616, -1616,
+		-500, -500, -500, -2700,
+		-2700, -2700,
+		-1616, -1616, -1616, -1616,
+		-848, -848, -848, -848,
+		-1000, -2300,
+		-1616, -500, -2700, -3470,
+		-300, -700, -1000, -1300, -1620, -2000, -2500, -3000, -3400,
+		-300, -700, -1000, -1300, -1620, -2000, -2500, -3000, -3400, -1616, -1616,
+		-3424, -500 };
+	static const double ZTA[] = {
+		255, 255, 255, 255,
+		180, 0, 0, 0,
+		90, 90, 0, 90,
+		0, 0, 0, 0,
+		270, 270, 270, 90,
+		90, 90,
+		180, 180, 0, 0,
+		0, 0, 0, 0,
+		270, 90,
+		0, 270, 90, 255,
+		0, 0, 0, 0, 0, 0, 0, 0, 0,
+		180, 180, 180, 180, 180, 180, 180, 180, 180, 0, 0,
+		0, 270 };
+	static const double ZTP[] = {
+		0, 0, 0, 0,
+		0, -10, -10, -10,
+		-24, -20, -20, -20,
+		-12, -12, -12, -12,
+		0, 0, 0, 0,
+		0, 0,
+		0, 0, -18, -18,
+		0, 0, 0, 0,
+		10, 10,
+		-12, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, -32, -32,
+		-20, 0 };
+	static const int ZTT[] = {
+		1, 0, 3, 2,
+		1, 1, 1, 1,
+		1, 1, 1, 0,
+		1, 0, 3, 2,
+		1, 0, 3, 1,
+		0, 3,
+		1, 0, 1, 0,
+		1, 0, 3, 2,
+		0, 0,
+		3, 3, 3, 3,
+		1, 1, 1, 1, 1, 1, 1, 1, 1,
+		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
+		2, 2 };
+	const T29_FREED = 32;
+	void Then29Views(Actor mo)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70;
+		if (v >= ZTX.Size()) { Info(String.Format("views: %s", Gates())); Done(); return; }
+		if (v == T29_FREED)
+		{
+			UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150);
+			Info(String.Format("views: freed; %s", Gates()));
+		}
+		int t = GTIMES[ZTT[v]];
+		Pose(mo, ZTX[v], ZTY[v] + Y(t), ZTA[v], ZTP[v]);
 		Info(String.Format("view %d: %s %s", v, Where(mo), Gates()));
 	}
 

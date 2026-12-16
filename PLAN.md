@@ -1029,8 +1029,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   new way fought.** Still owed: stage 3 (the turn's show; the company anew on the new ways, VIOLET's way back from the vault
   by the stair and RED, not by the shop, the roofs and the yard; the secrets checked: secret 2, the light well, and the roofs' supply are reached at night only now; the
   company BACK, 13 monsters placed for the old way back to the bench, given a meaning or taken out; the day's way
-  fought and its fights weighed: the tests play it with the companies taken out) and stage 4 (MAP30's side:
-  frame b, the hours' boards, the staff door's sign, the Palace's hours and clocks at THEN).** What the
+  fought and its fights weighed: the tests play it with the companies taken out) and ~~stage 4 (MAP30's side:
+  frame b, the hours' boards, the staff door's sign, the Palace's hours and clocks at THEN)~~ (built 2026-12-16, task
+  `map30-then29`: "Stage 4 as built" in that section; not played by him).** What the
   model changed: the night
   room moves into the Palace and RED hangs in its brass frame as the day's line into the bank; the Palace, the bank
   and the archway are shut by day; the three back rooms need new places. The outline, in short: the night's work is MAP30's THEN step backwards at MAP30's own frames (PINK
@@ -1151,7 +1152,10 @@ fourth, 2026-12-13, with everything built up to the squares' join: "I played cur
 far" (so the "not played by him" below hold only for the flood's balance, which he did not speak of). **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
-- **THEN as MAP29 leaves it** (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
+- ~~**THEN as MAP29 leaves it**~~ (built 2026-12-16, task `map30-then29`: "Stage 4 as built" at the end of "MAP29: the
+  fourth version: the reading, the model, and the design"; frame b YELLOW only and plated, the hours' boards and the
+  clocks at 3.30 THEN, the lamps at MAP29's places, MAP29's roof at X3's way out, the exchange's door; not played by
+  him. Still open of it: the street's differences that move ground, listed there under 7) (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
   agreed", at the end; MAP29's side modelled and put to him 2026-12-13, "MAP29: the fourth version: the reading,
   the model, and the design as put to Vadim", at the end: MAP30's
   THEN is the afternoon of MAP29's day, and MAP29's night room stands in the Palace; by "His answers" there the three
@@ -1246,9 +1250,11 @@ version, not the map. Owed**, each struck by the task that builds it:
   over the depot's wall in the lane ("houses cannot be there - ther's bus depot")~~ (both built, task `map30-depot`,
   2026-12-13: "MAP30: the depot's front on the lane's north side; the block bus's ends", at the end: each end one
   picture at all four times; the lane's north side the depot's own range, BUS DEPOT over the bus gate, the porch's
-  bay; AJEND19 retaken; not played by him). **Still owed of it**: MAP22's and MAP29's lanes still have their own
-  north sides (the depot's pictures and `ajarmap.depot_front` are there for them); from the gateway and the square's
-  south-east part the east house hides the name's east end.
+  bay; AJEND19 retaken; not played by him). ~~MAP22's and MAP29's lanes still have their own north sides~~ (out of
+  date, seen in the code 2026-12-16, task `map30-then29`: MAP22 THEN took the depot's range on 2026-12-13, 82a1790,
+  and since task `depot-fence`, merged 2026-12-14, the square's north side in MAP10, 22, 28, 29 and 30 is laid by
+  `tools/square22.py` alike: the range, the fence, the yard over it). **Still owed of it**: from the gateway and the
+  square's south-east part the east house hides the name's east end.
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
   (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). ~~The strip behind the bus, his note 2~~: it stays as built, MAP29's by day (48 of pavement and
   the fence). **His choice, 2026-12-12**, after a look at the build, between that and houses on the street side only
@@ -1262,7 +1268,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   at the end: stage 1 the ground at four times with frames b and c in the picture house and the market, stage 2 the
   fights (the item "Company and fights" above), stage 3 the dress. **Stage 1 is built** (task `map30-whole`,
   2026-12-12: "MAP30: the second version, stage 1: the town whole, as built", at the end). What stage 1 leaves out,
-  still owed: no things, monsters or pick-ups in the new places at any time (stage 2); MAP29's day and night scripts
+  still owed: ~~no things, monsters or pick-ups in the new places at any time (stage 2)~~ (built: task
+  `map30-company`, merged 2026-12-13, things and pick-ups in the town's places at every time, the companies NOW, THEN
+  and BEFORE; out of date here until 2026-12-16); MAP29's day and night scripts
   not run (the market's clock still, the railway's signal fixed, the lamps fixed by time); the film a blank lit
   screen; the cold store a shut room; the safe deposit's front over Doom's steps keeps the town's picture when R3 is
   taken; the foyer stair's rails stay brass in Doom's look; the route board's lamp discs read unlit in the views.
@@ -63094,6 +63102,78 @@ MAP30's part of `src/mapinfo.txt`; MAP29's bytes must not change; nothing of MAP
 star-papered walls; X3's way out is under a brick pier 8 over the balustrade of the roof's parapet; in MAP30 THEN
 the exchange's door is a grey slab where MAP29 has the call office's door (older than this task; for the fronts'
 comparison).
+
+### Stage 4 as built (task `map30-then29`, 2026-12-16; the making by a worker on Opus)
+
+MAP30's THEN is the afternoon of MAP29's day, at half past three. All in `tools/map_asyouwere.py` (its pictures in
+`tools/gfx_asyouwere.py`, AFTER's plate from `tools/gfx_after30.py`), `src/zscript/map30.zs`, `town.zs` (one frame of
+AjarTownStand), MAP30's lines of `src/mapinfo.txt`; MAP29's wad byte for byte as it was.
+
+1. **Frame b YELLOW only, plated.** THEN, NOW and AFTER frame b is a brass frame that takes YELLOW and no other door
+   (`only=5`, `home` YELLOW's far side at that time, as every room's frame; PUZZLE's `only` the same): the proof 6
+   door actions, 813 states (was 1004), 0 stuck, nothing lost. BEFORE it takes any door, no plate (the fitters' night
+   is the 13th). The plate beside it on the auditorium's wall (x 1136..1168, `ajarmap._plate` as MAP29's): THEN
+   MAP29's AJ29B4P; NOW AJ30BPN, the same plate forty years on (tarnished in blotches, the rim rubbed bright,
+   verdigris at the screws, the little door's paint faded) on cinema look 3's wall; AFTER AJ30BPA, eighty years, the
+   paint worn to the wood at its edges and knob, on AFTER's AJ30AYG; taken, Doom's wall (the auditorium is R3, so it
+   shows while PINK is out of frame c BEFORE). Refused: "This frame takes the YELLOW door / and no other."
+2. **The hours' boards THEN**, MAP29's four (Map29Hours 20584 at `map_secondfix_v4.HOURS_BOARDS`): the Palace's, the
+   yard's on the new front, the market's two. Not NOW (gone), not BEFORE (not up yet). They work on MAP30 as they are.
+3. **The clocks THEN at 3.30 p.m.** Until now the stop's post and the street clock's post showed 11.40 (MAP22's THEN,
+   look 1's frame A) and the market's clock MAP29's 23.50. Now the two posts are AjarTownStand args 6 (frame L, AJJSL0:
+   look 1's post at 3.30, gfx_look22_1.s_stand) and the market's clock Map30Clock (20701, AJ3ZA0: MAP29's face at
+   3.30, still). squarecheck does not compare a thing's arguments: 0 as before. The Palace shows no clock. BEFORE (another
+   day) the posts keep 11.40 and the market's clock, 23.50 by day until now, goes with them (Map30Clock args 1, AJ3ZB0).
+4. **The street's lamps at MAP29's places** (`STREET_LAMPS`, `map_secondfix.STREET_LAMPS` from the forecourt to the
+   street's south end): east side at -640, -1120, -1760, -2080, -2462 (until now -1200, -1440, -2000), west at -420
+   .. -2800 as before, and MAP29's two by the old end (2072, -2920), (2456, -2920). NOW with their pools on the
+   street's pieces and the safe deposit's pavement (not the forecourt: squarecheck's area). None of MAP29's places
+   clashed with MAP30's (the drop from X3 lands at x 2368 clear of the lamp at -1760, no company spot or supply within
+   reach). AFTER's torches (`after30.STREET_LAMPS`) as they were. THEN and BEFORE the lamps are out by day (Map30Day:
+   AjarLampUnlit, MAP29's grey glass; they stay Columns, mode 5 counts them).
+5. **The front at X3's way out: MAP29's** (Vadim, 2026-12-16: MAP30 gives way). THEN, NOW and AFTER the fitters'
+   yard's south building of MAP29 (`yard_roof`): the front x 2400 y -1744..-1472 brick (AJ4Y1W, laid from the sky's
+   512 as its neighbours), a parapet body x 2400..2416 at 344 under the sky, the flat roof at 320 to x 2576 (slates
+   AJ4M1, its neighbours' flanks AJ4G1 over the parapet as MAP29's), a back strip 2576..2584 at 328, 8 of void to X3.
+   X3's way out (y -1648..-1584, floor 144) runs under it THEN and NOW: under the parapet the coping (3D floor
+   240..352 in a sector with its sky at 360, tags 3110 THEN, 3112 NOW), under the roof the roof's slab 240..320 (3111,
+   3113), the last 8 a plain piece of the way; the face under the mouth laid as MAP29's (`lowery` 152), the coping's
+   light the street's (the face under it takes the slab's light). Nobody onto the roof: the parapet's back blocks, the
+   roof is 312 over the pavement, the way's ceiling 240. AFTER the building stands whole, of R2 (taken Doom's as the
+   street; given back its brick aged and cracked by after30 as the yard's front beside it, the houses' burn south of
+   -1744 as before). BEFORE as built
+   (the open ground).
+6. **The exchange's door**: MAP29's call office front door (`porch_door`): a 4-deep trim reveal 96 high, the leaf
+   AJHDOR shut, the porch's wall over it. THEN and BEFORE new; NOW AJ30DRN (AJHDOR forty years on, made here); AFTER
+   after30's AJ30AHDR.
+7. **The High Street, MAP29 by day against MAP30 THEN** (from the carriageway, east and west at y -300 .. -3400, and
+   the places above; pictures in the task's scratch). Mended on MAP30's side: the lamps' look (out by day), the face
+   under X3's mouth, the department store's show windows (MAP29's: one more at -1088 stopped short, -832 down), the
+   Institute's notice on the hoarding (THEN, x 2048, y -2080..-2016, AJJ1P00 as MAP29's). **Left, they move ground or
+   touch play**: the Palace's front (MAP29 shut, four pairs of doors; MAP30 its middle open into the foyer, the
+   puzzle's way to frame b); frame b's trim and leaf (MAP29 a grey frame with a shut grey leaf, MAP30 YELLOW hung
+   in brass); the dock's doorway west at y -688..-560 (MAP29 open onto the dock's yard; MAP30 the store's window at
+   -704); the first-aid post at the forecourt's west (MAP29 open, MAP30 shut); the yard's archway (MAP29 the yard
+   seen through its gate; MAP30 the gate before the void); the scaffold board leaning on the hoarding and the site's
+   squeeze (MAP29); a pier at the safe deposit's north corner (MAP29); the market gateways' jambs (MAP29 black, MAP30
+   stone); the signs DOORS / BY THE ROOF (MAP29's night ways). Known and not this task's: MAP29's benches, kiosk, call
+   office, the safe deposit's porch (VAULT OPENS board, its doors); the monsters; the bus (other sessions).
+
+Checks (package built from this task's code; main's package unchanged since ac96e69): the build with squarecheck
+--strict, every map and time 0; MAP30's proof above, every other proof as kept; MAP30 smoke modes 1 (33 checks), 2
+(30), 3 (24), 5 (64), 10 (45), 12 (10), 13 (21), 14 (1), 15 (9), 16 (2), 17 (2), 18, 19 (traps 25): none failed;
+new mode 21 (24 checks, none failed: the boards THEN only, the plates, the clocks, frame b refusing PINK THEN, NOW
+and AFTER and taking it BEFORE, YELLOW taken again, out of X3's way THEN with YELLOW and NOW with BLUE onto the
+pavement at 8, no roof from the way or the pavement THEN, NOW, AFTER); mode 22 its views; MAP29 modes 6 (66) and 7
+(68) none failed. mapcheck: the same five notes as main (MAP30's pit AFTER, two SLOTs THEN and BEFORE, as
+before); thingcheck and itemcheck 0. bandcheck MAP30 against main: new only the front under X3's mouth (AJ4Y1W
+"+152", laid as MAP29's: the courses run on in the pictures), the roof's back strip's flanks (AJ4G1 8 high, seen from
+nowhere), the way's end under the strip (AJXW2 240..328, over the slab) and the off-map control sectors. pkgdiff
+against main's package (ac96e69): maps/MAP30.wad, mapinfo.txt, zscript map30.zs, map30test.zs, town.zs, and new
+AJ30BPN, AJ30BPA, AJ30DRN, sprites AJJSL0, AJ3ZA0 (and AJ3ZB0, with the last round's mend of BEFORE's lamps and clock); every other entry, MAP29's wad among them, and the classic
+package identical.
+
+**Left**: the differences of item 7 that move ground; MAP29's day sky has its sun, MAP30 THEN's sky none. Not played by him.
 
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 
