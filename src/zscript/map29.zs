@@ -10,21 +10,27 @@
 //   * Map29Board (20577): VAULT OPENS 11.45 A.M. on the porch's pier (a wall sprite, AJ2GA0 at half its size).
 //   * Map29Voice (20572, tid 2996): the strongroom door's mouth: USE while the time lock holds it says why.
 //   * Map29Leaf (20573): the clocked door's leaf (AJDT, the clocked door's own sprite) standing open in door 4 of bus
-//     10, unseen until the turn: scenery, nobody takes it.
-// The wait (WAIT tics): the player frozen where he stands, turned to the gate, his weapon lowered; the light of every
-// sector tagged OUTDOOR_TAG from its night's value up to DAY (MAP22's square THEN); the sky from the night's to MAP22's
-// day sky (level.ChangeSky at SKY_AT, under a short pale blend); the clocks' hands from 23.50 to 11.45; the street lamps
-// (tid LAMP_TID, Doom's Column) put out one by one near the end (each made a Map29LampOut: the same lamp, unlit); bus
-// 10's blinds up, door by door (their upper AJNSHT made AJ29BO, door 4 left); the night's music stopped. At its end, in
-// one tic: the clocks at 11.45, the day's music THEN (MAP22's PEACE), the time lock opens (Door_Open on VAULT_DOOR_TAG,
-// a heavy sound at the door) and the turn: the clocked door's leaf in door 4 and behind it the fixed doorway onto NOW's
-// square at night (its shutter, tag DOOR4_SHUT_TAG, raised: tools/map_secondfix.py, the turn's doorway), MAP22's words
-// and its hanging sound. GATE_FALLS tics on (two seconds) the gate's bars come down with a
-// crash (their texture gone at both sides, Line_SetBlocking clears the line: the square is open ground), and the
-// music is MAP22's fight; from COMPANY tics on the turn's company is due (ajar.zs AmbushTick cause 69, CompanyDue: the
-// first wave comes a moment after, the others by their `after`). The company stands NOW, in NOW's square before the old
-// bus's door 4, and LeadOut sends each through the doorway (AjarSense.Follow, enemies.zs: as a monster that saw the
-// player leave by a door), every second, while the player is not NOW himself.
+//     10, unseen until the marine of the turn's scene sets it there: scenery, nobody takes it.
+//   * Map29Camera, Map29Marine, Map29Pack (stage 3, spawned for the turn's scene, gone after it): the camera, the marine
+//     (loop.zs LoopFigure) and the clocked door under his arm (loop.zs LoopPack with the leaf's picture).
+// The wait (WAIT tics): the player frozen where he stands, turned to the gate; the light of every sector tagged
+// OUTDOOR_TAG from its night's value up to DAY (MAP22's square THEN); the sky from the night's to MAP22's day sky
+// (level.ChangeSky at SKY_AT, under a short pale blend); the clocks' hands from 23.50 to 11.45; the street lamps (tid
+// LAMP_TID, Doom's Column) put out one by one near the end (each made a Map29LampOut: the same lamp, unlit); bus 10's
+// blinds up, door by door (their upper AJNSHT made AJ29BO, door 4 left); the night's music stopped. At its end, in one
+// tic (EndWait): the clocks at 11.45, the day's music THEN (MAP22's PEACE), the time lock opens (Door_Open on
+// VAULT_DOOR_TAG, a heavy sound at the door), and the turn is shown (stage 3, 2026-12-16: BeginScene, SceneTick; he
+// still frozen, and not to be hurt): from a camera on the forecourt through the gate's bars, the marine carries the
+// clocked door along bus 10 to door 4 and sets it (the leaf shows, the sound of a door set), walks on out of the
+// view and is gone; then the fixed doorway behind the leaf opens onto NOW's square at night (its shutter, tag
+// DOOR4_SHUT_TAG, raised: tools/map_secondfix.py, the turn's doorway), and a second on the view goes back to him
+// (Turn): he is free, MAP22's words are said, and turnAt is that tic. GATE_FALLS tics on (two seconds) the gate's
+// bars come down with a crash (their texture gone at both sides, Line_SetBlocking clears the line: the square is open
+// ground), heard far off as well, and the music is MAP22's fight; from COMPANY tics on the turn's company is due
+// (ajar.zs AmbushTick cause 69, CompanyDue: the first wave comes a moment after, the others by their `after`). The
+// company stands NOW, in NOW's square before the old bus's door 4, and LeadOut sends each through the doorway
+// (AjarSense.Follow, enemies.zs: as a monster that saw the player leave by a door), every second, while the player is
+// not NOW himself. The tests' MorningNow gives the end of the wait and the turn at once, with no scene.
 // MorningHasCome(): the morning has come (a later stage asks).
 // The night's work told (Vadim's second play, 2026-12-10): the first time the two lines hang where they go (the fourth
 // version, 2026-12-14: RED in the night room's brass frame 190, YELLOW in frame b, 106) before the morning, WORK_WORDS,
@@ -287,6 +293,25 @@ class Map29Leaf : Actor
 	States { Spawn: AJDT A -1; Stop; }
 }
 
+// The turn seen (stage 3): the camera on the forecourt, looking through the gate's bars at door 4 (Map29.BeginScene)
+class Map29Camera : Actor
+{
+	Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +INVISIBLE +DONTSPLASH; CameraHeight 0; Radius 1; Height 1; }
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
+// ... the marine who hangs the clocked door in door 4: MAP30's figure (loop.zs LoopFigure: the player's own sprites in
+// his colours, not solid, not shot, never a target), its own class so that the tests find it
+class Map29Marine : LoopFigure
+{
+}
+
+// ... and the clocked door under his arm: LoopPack's panel with the clocked door's picture (Map29Leaf's)
+class Map29Pack : LoopPack
+{
+	States { Spawn: AJDT A -1; Stop; }
+}
+
 // a street lamp put out: Doom's Column, not lit: its head's yellows and its white (the lit glass, palette 160..167,
 // 224..231 and 4) made the greys of unlit glass, AjarLampUnlit (2026-12-11: by day the square's heads, and every
 // other lamp's, still showed the lit yellow of Doom's sprite)
@@ -342,9 +367,32 @@ class Map29 : EventHandler
 	// the strongroom door while the time lock holds it: the morning's time against the clocks' (23.50)
 	const LOCK_WORDS = "The time lock is set for a quarter to twelve in the morning.\nIt is ten to midnight.";
 	const WORK_WORDS = "The two lines are hung: the night's work is done.\nThe vault opens at a quarter to twelve in the morning.";
-	// the turn seen from afar (the fourth version, stage 2): he is most often 3,400 south of the gate at the turn
-	const FAR_TURN_WORDS = "A quarter to twelve.\nFar up the street the gate comes down.";
-	const SEES_DOOR4_Y = -700;             // north of this (the forecourt and the top of the street) he sees door 4
+
+	// --- The turn seen (stage 3, 2026-12-16) ---------------------------------------------------------------------------
+	// At the end of the wait he is most often 3,400 south of the gate, so the turn is shown to him (BeginScene,
+	// SceneTick): from a camera on the forecourt by the gate (CAM_*), looking north through the gate's bars at door 4
+	// with a narrow view (CAM_FOV), the marine (Map29Marine) comes along bus 10's south face from the west (from FromX(),
+	// out of the camera's view) with the clocked door under his arm (Map29Pack), stops at door 4 (DOOR4_X, ROUTE_Y),
+	// turns to it and sets the door (the pack gone, the leaf shown, the sound of a door set), pauses, turns east and
+	// walks on until the camera cannot see him (CamSees), and is gone. Then door 4's doorway opens and is held a second,
+	// and the view goes back to him (Turn). He is frozen from the wait on and cannot be hurt through the scene (his
+	// bInvulnerable as it was before, after it).
+	const CAM_X = 2276;                    // 50 south of the gate's bars (x 2224..2352 at y 48; 2 wide every 8, 6 between),
+	const CAM_Y = -2;                      // in line with door 4 through a space between two of them; so high that the
+	const CAM_Z = 100;                     // bench and the tub in the square are under its view of him, and of the gate
+	const CAM_FOV = 28;                    // only the bars show (its rails and lock box under or over the view): he is more
+	const AIM_Z = 50;                      // than a fifth of the picture's height at door 4, about 690 off
+	const ROUTE_Y = 684;                   // his way along bus 10's south face (its pavement, y 656..704, floor 0)
+	const DOOR4_X = 2240;                  // door 4's middle (x 2208..2272)
+	const WALK_SPEED = 4.0;                // a tic (loop.zs's figure's)
+	const TURN_SPEED = 15.0;
+	const PACK_SIDE = 14;                  // the door carried this far to his left
+	const SET_AFTER = 10;                  // turned to door 4, he sets the door after this
+	const SET_PAUSE = 24;                  // and stands this long before he walks on
+	const OPEN_AFTER = 6;                  // gone, door 4's doorway opens after this
+	const HOLD_OPEN = 35;                  // and is seen open this long before the view goes back to him
+	const WIDE = 1.5;                      // he is out of view on screens up to this much wider than 4:3 (16:9 is 1.33)
+	const BODY = 40;                       // his half-width with the door at his side
 
 	// --- The ways by the hour (the fourth version, stage 2, 2026-12-14; tools/puzzle29v4.py WAYS) ---------------------
 	// Each changes at its hour on the running clocks during the wait (Hours(step), idempotent; EndWait makes them all):
@@ -401,8 +449,17 @@ class Map29 : EventHandler
 	int workToldAt, workSays;
 	int led;                   // (the tests) how many times a monster NOW was sent through the doorway
 	int hoursDone;             // the ways by the hour changed so far (bits: 1 midnight, 2 six, 4 eight, 8 noon)
-	bool farTurn;              // the turn came with him far from door 4: the far words when the gate comes down
 	Array<Actor> hoursVoices;
+	// the turn seen (BeginScene): the tic it began (-1 not yet), its step and the step's tics
+	int sceneFrom, sceneStep, stepT;
+	Map29Camera cam;
+	Map29Marine fig;
+	Map29Pack pack;
+	bool packOn;
+	bool wasInvulnerable;      // his own, before the scene: given back after it
+	double camX, camY, camZ, camFov;     // (CAM_*; the tests may try others before the scene)
+	int figMadeAt, figGoneAt, figBlocked, leafAt, doorwayAt, turnSays;   // (the tests)
+	Vector2 figFrom, figLast;
 	string whyNot;             // (the tests) why the morning has not begun, as of the last look
 	bool testHold;             // (the tests) the morning held while the conditions are looked at (whyNot still kept)
 
@@ -423,6 +480,8 @@ class Map29 : EventHandler
 		if (e.IsSaveGame) return;
 		waitFrom = turnAt = -1;
 		workDueAt = workToldAt = -1;
+		sceneFrom = figMadeAt = figGoneAt = leafAt = doorwayAt = -1;
+		camX = CAM_X; camY = CAM_Y; camZ = CAM_Z; camFov = CAM_FOV;
 		piece = "AJM_ENS4";        // (the mapinfo's)
 		let ci = ThinkerIterator.Create("Map29Clock");
 		Map29Clock c;
@@ -665,6 +724,7 @@ class Map29 : EventHandler
 		let mo = PlayerPawn(players[consoleplayer].mo);
 		if (mo && mo.player) { WorkTick(); AutoWait(mo); }
 		if (Waiting()) PassTheNight();
+		if (InScene()) SceneTick();
 		if (turnAt < 0) return;
 		int t = level.maptime - turnAt;
 		if (!gateDown && t >= GATE_FALLS) GateFalls();
@@ -772,36 +832,218 @@ class Map29 : EventHandler
 		}
 	}
 
-	// The end of the wait: 11.45. The time lock opens; the turn.
-	void EndWait()
+	// The end of the wait: 11.45, the day. The time lock opens; then the turn, shown (BeginScene) or at once (show
+	// false: the tests' MorningNow; or no living player to show it to).
+	void EndWait(bool show = true)
 	{
 		if (morning) return;
 		morning = true;
-		turnAt = level.maptime;
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i]) clocks[i].Show(STEPS - 1);
 		if (post) post.Show(STEPS - 1);
 		for (int i = 0; i < outdoor.Size(); i++) level.sectors[outdoor[i]].SetLightLevel(DAY);
 		ChangeSky();
 		for (int i = 0; i < lamps.Size(); i++) LampOut(i);
 		while (blindsUp < blinds.Size()) BlindUp(blindsUp++);
-		if (waiter && waiter.player) waiter.player.cheats &= ~CF_TOTALLYFROZEN;
 		PlayPiece(PEACE);
 		// the time lock, and with it the stair's grille; every way at its day
 		level.ExecuteSpecial(11 /* Door_Open */, null, null, false, VAULT_DOOR_TAG, 8);
 		Hours(STEPS - 1);
 		if (voice) voice.A_StartSound("doors/dr2_open", CHAN_AUTO, 0, 1.0, ATTN_NORM, 0.6);
-		// the turn: the clocked door hung in door 4, open onto the same stop forty years on: the doorway's shutter goes
-		if (leaf)
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the morning at t=%d: 11.45, the time lock", level.maptime);
+		if (show && waiter && waiter.player && waiter.health > 0) BeginScene();
+		else Turn();
+	}
+
+	// --- the turn seen ---------------------------------------------------------------------------------------------
+	bool InScene() { return sceneFrom >= 0 && turnAt < 0; }
+	void Look()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+			if (playeringame[i] && players[i].mo && cam && players[i].camera != cam) players[i].camera = cam;
+	}
+	void LookBack()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+			if (playeringame[i] && players[i].mo && (!players[i].camera || players[i].camera == cam)) players[i].camera = players[i].mo;
+	}
+	// Could the camera show a body of half-width r at p? Its view taken WIDE times as wide as the 4:3 one.
+	bool CamSees(Vector2 p, double r)
+	{
+		if (!cam) return false;
+		Vector2 d = p - cam.pos.xy;
+		double dist = d.Length();
+		if (dist <= r) return true;
+		double half = atan(tan(camFov / 2) * WIDE);
+		return abs(Actor.DeltaAngle(cam.angle, VectorAngle(d.x, d.y))) - asin(r / dist) < half;
+	}
+	// where he comes from: the nearest point west of door 4 on his way that the camera cannot see, and a step more
+	double FromX()
+	{
+		double x = DOOR4_X;
+		while (x > DOOR4_X - 1200 && CamSees((x, ROUTE_Y), BODY)) x -= 8;
+		return x - 8;
+	}
+	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZAtPoint(p); }
+
+	void BeginScene()
+	{
+		sceneFrom = level.maptime;
+		sceneStep = stepT = 0;
+		wasInvulnerable = waiter.bInvulnerable;
+		waiter.bInvulnerable = true;
+		waiter.vel = (0, 0, 0);
+		Vector2 c = (camX, camY);
+		cam = Map29Camera(Actor.Spawn("Map29Camera", (c, FloorAt(c) + camZ)));
+		if (cam)
 		{
-			leaf.bInvisible = false;
-			leaf.A_StartSound("plats/pt1_stop", CHAN_AUTO, 0, 1.0, ATTN_NONE, 0.7);     // the door set (ajar.zs SET_SOUND)
+			cam.CameraFOV = camFov;
+			Vector3 d = (DOOR4_X, ROUTE_Y, FloorAt((DOOR4_X, ROUTE_Y)) + AIM_Z) - cam.pos;
+			cam.angle = VectorAngle(d.x, d.y);
+			cam.pitch = -atan2(d.z, d.xy.Length());           // (down is positive)
+			Look();
 		}
-		OpenDoorway();
-		// the turn's words where he can see door 4; else the gate's fall, far off, says the hour
-		let tm = waiter ? waiter : PlayerPawn(players[consoleplayer].mo);
-		farTurn = tm && tm.pos.y < SEES_DOOR4_Y;
-		if (!farTurn) Say(TURN_WORDS);
-		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the morning at t=%d: 11.45, the time lock, the turn", level.maptime);
+		figFrom = (FromX(), ROUTE_Y);
+		fig = Map29Marine(Actor.Spawn("Map29Marine", (figFrom, FloorAt(figFrom))));
+		if (fig)
+		{
+			fig.angle = 0;
+			fig.translation = waiter.translation;
+			pack = Map29Pack(Actor.Spawn("Map29Pack", fig.pos));
+			packOn = true;
+			figMadeAt = level.maptime;
+			PlacePack();
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info the turn shown from t=%d: the camera at (%.0f, %.0f, %.0f) facing %.1f, pitch %.1f, fov %.0f; he comes from (%.0f, %.0f)",
+				level.maptime, c.x, c.y, cam ? cam.pos.z : 0, cam ? cam.angle : 0, cam ? cam.pitch : 0, camFov, figFrom.x, figFrom.y);
+		if (!cam || !fig) Turn();
+	}
+
+	void NextStep() { sceneStep++; stepT = 0; }
+	// a step of his walk to p; true there
+	bool WalkTo(Vector2 p)
+	{
+		Vector2 d = p - fig.pos.xy;
+		if (d.Length() <= WALK_SPEED) { if (!fig.TryMove(p, false)) figBlocked++; return true; }
+		fig.angle = VectorAngle(d.x, d.y);
+		if (!fig.TryMove(fig.pos.xy + d.Unit() * WALK_SPEED, false)) figBlocked++;
+		return false;
+	}
+	bool TurnTo(double a)
+	{
+		double d = Actor.DeltaAngle(fig.angle, a);
+		fig.angle += clamp(d, -TURN_SPEED, TURN_SPEED);
+		return abs(d) <= TURN_SPEED;
+	}
+	void PlacePack()
+	{
+		if (!pack || !fig) return;
+		pack.bInvisible = !packOn;
+		pack.SetOrigin((fig.pos.xy + Actor.AngleToVector(fig.angle + 90, PACK_SIDE), fig.pos.z + 3), true);
+		pack.angle = fig.angle + 90;      // the panel along his way
+	}
+	void ShowLeaf()
+	{
+		if (!leaf || !leaf.bInvisible) return;
+		leaf.bInvisible = false;
+		leafAt = level.maptime;
+	}
+
+	void SceneTick()
+	{
+		// his death (nothing should hurt him: an engine's kill) cuts the scene
+		if (!waiter || !waiter.player || waiter.health <= 0 || !fig && sceneStep < 5) { Turn(); return; }
+		stepT++;
+		waiter.vel = (0, 0, 0);
+		Look();
+		bool moving = false;
+		switch (sceneStep)
+		{
+		case 0:     // along bus 10 from the west to door 4
+			moving = true;
+			if (WalkTo((DOOR4_X, ROUTE_Y))) NextStep();
+			break;
+		case 1:     // turns to it
+			if (TurnTo(90)) NextStep();
+			break;
+		case 2:     // sets the door: the pack gone, the leaf in door 4, the sound of a door set
+			if (stepT >= SET_AFTER)
+			{
+				packOn = false;
+				ShowLeaf();
+				let h = H();
+				Actor at = leaf;
+				if (!at) at = fig;
+				if (h) h.PlaySet(at);
+				NextStep();
+			}
+			break;
+		case 3:     // stands
+			if (stepT >= SET_PAUSE) NextStep();
+			break;
+		case 4:     // turns east
+			if (TurnTo(0)) NextStep();
+			break;
+		case 5:     // and walks on until the camera cannot see him
+			moving = true;
+			if (!fig.TryMove(fig.pos.xy + Actor.AngleToVector(fig.angle, WALK_SPEED), false)) figBlocked++;
+			if (!CamSees(fig.pos.xy, BODY) || stepT > 350) { FigGone(); NextStep(); }
+			break;
+		case 6:     // then door 4's doorway opens
+			if (stepT >= OPEN_AFTER) { OpenDoorway(); doorwayAt = level.maptime; NextStep(); }
+			break;
+		case 7:     // held open a moment
+			if (stepT >= HOLD_OPEN) Turn();
+			break;
+		}
+		if (fig)
+		{
+			fig.frame = moving ? ((level.maptime - sceneFrom) / 5) % 4 : 0;
+			PlacePack();
+		}
+	}
+	void FigGone()
+	{
+		if (fig) { figLast = fig.pos.xy; figGoneAt = level.maptime; }
+		if (pack) pack.Destroy();
+		if (fig) fig.Destroy();
+	}
+
+	// The turn: the view back to him, and he free again: the clocked door in door 4 (if the scene did not hang it),
+	// the doorway open onto the same stop forty years on, MAP22's words. GATE_FALLS on the gate comes down, COMPANY on
+	// the company is due.
+	void Turn()
+	{
+		if (turnAt >= 0) return;
+		turnAt = level.maptime;
+		FigGone();
+		LookBack();
+		if (cam) cam.Destroy();
+		bool shown = sceneFrom >= 0;
+		ShowLeaf();
+		if (!DoorwayOpen()) { OpenDoorway(); doorwayAt = level.maptime; }
+		if (waiter && waiter.player)
+		{
+			waiter.player.cheats &= ~CF_TOTALLYFROZEN;
+			if (shown) waiter.bInvulnerable = wasInvulnerable;
+		}
+		if (!shown && leaf) leaf.A_StartSound("plats/pt1_stop", CHAN_AUTO, 0, 1.0, ATTN_NONE, 0.7);     // the door set (ajar.zs SET_SOUND)
+		Say(TURN_WORDS);
+		turnSays++;
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the turn at t=%d", level.maptime);
+	}
+
+	// the level left in the scene (by the console: he is held): neither the camera, nor his hold, nor the scene's guard
+	// is taken along (the player and his body go on to the next map)
+	override void WorldUnloaded(WorldEvent e)
+	{
+		if (!InScene()) return;
+		LookBack();
+		if (waiter && waiter.player)
+		{
+			waiter.player.cheats &= ~CF_TOTALLYFROZEN;
+			waiter.bInvulnerable = wasInvulnerable;
+		}
 	}
 
 	// Two seconds after the turn: the gate's bars come down, the square is open ground
@@ -843,15 +1085,16 @@ class Map29 : EventHandler
 			if (mo && mo.Distance2D(s) > FAR_CRASH) mo.A_StartSound("world/barrelx", CHAN_AUTO, 0, 0.45, ATTN_NONE, 0.5);
 		}
 		PlayPiece(FIGHT);
-		if (farTurn) Say(FAR_TURN_WORDS);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the gate comes down at t=%d", level.maptime);
 	}
 
-	// (the tests) the morning at once, from wherever the player is
+	// (the tests) the morning at once, from wherever the player is: the end state of the wait and the turn, no scene
+	// (in the scene: it is cut)
 	void MorningNow(PlayerPawn mo)
 	{
-		if (morning) return;
+		if (turnAt >= 0) return;
 		if (waitFrom < 0) StartWait(mo);
-		EndWait();
+		if (!morning) EndWait(false);
+		else Turn();
 	}
 }

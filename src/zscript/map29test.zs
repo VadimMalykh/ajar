@@ -94,6 +94,22 @@
 //   30, 31 pictures from where he can stand in the square, the pockets, behind the bus, the forecourt and the street:
 //      30 by day (34 views), 31 at night (4 of them) (tools/smoke_MAP29_30.cfg, _31.cfg; the list at HouseViews).
 //      AJARTEST map29Pictures30=1, map29Pictures31=1.
+// Stage 3 (2026-12-16: the turn seen, map29.zs BeginScene, SceneTick, Turn):
+//    9 the scene, four parts on MAP29 anew (tools/smoke_MAP29_9.cfg sets the user cvar m29part): 1 the wait begun by
+//      script where he stands at the Palace (2224, -3000), no god: at its end the scene, its camera on the forecourt
+//      (CAM_*, its view), he held and guarded, the day already, no leaf, the doorway shut, no words; the marine from out
+//      of the camera's view; every tic of it the camera his, he unmoved by a key held, harm tried and none taken, the
+//      marine's steps (never refused, never longer than a walk's, never on a solid thing, on the ground); the door set at
+//      door 4 facing it, the leaf then, the doorway still shut; the marine gone only out of view, then the doorway open,
+//      held; a save and a load in the middle (the cfg) and the same end; the turn 5 to 8 seconds on, the camera back,
+//      control back (a key moves him), harm reaches him again, his guard as before, the words once; the gate and the
+//      first wave at their times after the turn. 2 his death in the scene (telefrag damage) ends it: the camera back,
+//      the marine gone, the leaf and the doorway as at the turn. 3 the level left in the scene (changemap), 4 the next
+//      level: the camera his, free, unguarded. AJARTEST map29Turn=1, map29TurnDeath=1, map29TurnLeft=1.
+//   32 pictures of the scene (tools/smoke_MAP29_32.cfg; the user cvars m29at "x,y,angle" where he waits, m29cam
+//      "x,y,z,fov" the camera): he comes in, half way with the door, at door 4, the leaf set, walking off, the doorway
+//      open, the view back with him. AJARTEST map29Pictures32=1.
+//   (Modes 6, 7, 8, 13 and 16 wait for the turn after the scene since stage 3; 16's shots after the wait SHIFT16 later.)
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -116,7 +132,7 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 31 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 8)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 32 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
 	bool Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -341,6 +357,7 @@ class Map29Test : EventHandler
 		else if (mode == 6) Play6(mo);
 		else if (mode == 7) Hours7(mo);
 		else if (mode == 8) Save8(mo);
+		else if (mode == 9) Turn9(mo);
 		else if (mode == 13) Morning13(mo);
 		else if (mode == 14) Company14(mo);
 		else if (mode == 16) Pictures16(mo);
@@ -355,6 +372,7 @@ class Map29Test : EventHandler
 		else if (mode == 28) CallDoor28(mo);
 		else if (mode == 29) Pictures29(mo);
 		else if (mode == 30 || mode == 31) PicturesHouses(mo, mode == 30);
+		else if (mode == 32) Pictures32(mo);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
@@ -608,12 +626,19 @@ class Map29Test : EventHandler
 			Check("lampsOut", Count("Column") == 0 && Count("Map29LampOut") == lampsAtNight);
 			Check("noLampLitByDay", LitLampsThen() == 0 && Count("Map29LampOut") > 0, LitLampsInfo());
 			Check("blindsUp", m.blinds.Size() == 5 && m.blindsUp == 5, String.Format("%d of %d", m.blindsUp, m.blinds.Size()));
+			Check("peaceMusic", m.piece == Map29.PEACE && (musplaying.name == "" || musplaying.name ~== Map29.PEACE), m.piece .. ", playing " .. musplaying.name);
+			Check("gateStillShut", GateBlocks());
+			Check("theTurnShown", m.InScene() && (mo.player.cheats & CF_TOTALLYFROZEN) && m.leaf && m.leaf.bInvisible, String.Format("the scene from %d", m.sceneFrom));
+			Next();
+		}
+		// the turn shown (stage 3: mode 9 checks the scene), then the turn itself
+		if (S() && m.turnAt >= 0)
+		{
 			Check("theTurnSaid", h.said == Map29.TURN_WORDS, h.said);
 			Check("leafInDoor4", m.leaf && !m.leaf.bInvisible);
 			Check("doorwayOpenAtTheTurn", m.DoorwayOpen());
-			Check("freeAgain", !(mo.player.cheats & CF_TOTALLYFROZEN));
-			Check("peaceMusic", m.piece == Map29.PEACE && (musplaying.name == "" || musplaying.name ~== Map29.PEACE), m.piece .. ", playing " .. musplaying.name);
-			Check("gateStillShut", GateBlocks());
+			Check("freeAgain", !(mo.player.cheats & CF_TOTALLYFROZEN) && mo.player.camera == mo);
+			Check("gateStillShutAtTheTurn", GateBlocks());
 			Next();
 		}
 		if (S() && TurnAge() >= 20) { Check("onHisFeetAtTheMorning", abs(mo.player.viewheight - STAND_VH) < 0.5 && !(mo.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN)), Eye(mo)); Next(); }
@@ -1535,6 +1560,229 @@ class Map29Test : EventHandler
 	// from the east pocket; 5 its south-west corner from 100 away at 45 degrees; 6 its south-east corner the same; 7 the
 	// strip behind it from its west end; 8 from its east end; 9 door 7 from 140 along the strip; 10 door 8 at a slant;
 	// 11 the west pocket's north end looking south-east over the square; 12 the east pocket from the shelter.
+	// --- 9: the turn seen (stage 3: map29.zs BeginScene, SceneTick, Turn) ---------------------------------------------
+	// The cfg (tools/smoke_MAP29_9.cfg) plays four parts, each on MAP29 anew (the user cvar m29part): 1 the scene from
+	// its first tic to the turn, saved and loaded in its middle (he walks in), and what follows the turn; 2 his death in
+	// the scene; 3 the level left in the scene (changemap), 4 the next level's first tics.
+	int Part9() { let cv = CVar.FindCVar("m29part"); int k = cv ? cv.GetString().ToInt() : 1; return k < 1 ? 1 : k; }
+	Vector3 held9;
+	Vector2 figWas9;
+	int health9, harm9, camLost9, moved9, near9, jumps9, unfrozen9, unguarded9, seenAt9;
+	bool invul9, sawLoad9, setSeen9, goneSeen9, openSeen9, harmTried9;
+	double maxStep9;
+	string nearWhat9;
+	int CountOf(class<Actor> cls) { int n = 0; let it = ThinkerIterator.Create(cls); while (it.Next()) n++; return n; }
+	void Begin9(Actor mo)
+	{
+		mo.bDontThrust = true;
+		mo.player.cheats &= ~CF_GODMODE;          // (harm is to be tried: the scene's own guard alone)
+		mo.player.cheats |= CF_NOTARGET;
+		M().testHold = true;
+		h.keepAmbushers = true;
+		Pose(mo, 2224, -3000, 90);
+	}
+	void Turn9(Actor mo)
+	{
+		int part = Part9();
+		if (part == 2) { Death9(mo); return; }
+		if (part == 3) { Leave9(mo); return; }
+		if (part == 4) { After9(mo); return; }
+		let m = M();
+		if (S()) { Begin9(mo); expect[0] = Waiting(TURN, 0); Next(); }
+		if (S() && Waited(9)) { invul9 = mo.bInvulnerable; health9 = mo.health; m.StartWait(PlayerPawn(mo)); Next(); }
+		// the scene's first tic: the end of the wait
+		if (S() && m.morning)
+		{
+			let c = m.cam;
+			Check("theSceneAtTheWaitsEnd", m.InScene() && m.sceneFrom == level.maptime && m.sceneFrom - m.waitFrom == Map29.WAIT, String.Format("from %d, the wait from %d", m.sceneFrom, m.waitFrom));
+			Check("theCameraOnTheForecourt", c && mo.player.camera == c && c.CameraFOV == Map29.CAM_FOV && c.pos.y < FENCE_Y - 16 && c.pos.x > 2224 && c.pos.x < 2352
+				&& abs(c.pos.z - FloorAt(c.pos.xy) - Map29.CAM_Z) < 0.5,
+				c ? String.Format("at (%.0f, %.0f, %.0f) facing %.1f, pitch %.1f, fov %.0f", c.pos.x, c.pos.y, c.pos.z, c.angle, c.pitch, c.CameraFOV) : "none");
+			Check("heldAndGuarded", (mo.player.cheats & CF_TOTALLYFROZEN) && mo.bInvulnerable && m.turnAt < 0, Where(mo));
+			Check("theDayInTheScene", ClocksAt(11 * 60 + 45) == 3 && SkyName() ~== "AJ22SKY" && m.blindsUp == 5 && Count("Column") == 0 && OutdoorNotAt(Map29.DAY) == 0,
+				ClockInfo() .. "; " .. SkyName());
+			Check("noLeafNoDoorwayYet", m.leaf && m.leaf.bInvisible && !m.DoorwayOpen() && m.leafAt < 0, String.Format("gap %.0f", m.ShutterGap()));
+			Check("noWordsYet", h.said != Map29.TURN_WORDS && m.turnSays == 0, SaidNow());
+			let f = m.fig;
+			Check("theMarineComesFromOutOfView", f && m.pack && m.packOn && !m.CamSees(m.figFrom, Map29.BODY) && f.translation == mo.translation && !f.bSolid && !f.bShootable
+				&& abs(f.pos.y - Map29.ROUTE_Y) < 0.5 && f.pos.x < Map29.DOOR4_X, f ? String.Format("from (%.0f, %.0f)", f.pos.x, f.pos.y) : "none");
+			held9 = mo.pos;
+			if (f) figWas9 = f.pos.xy;
+			Next();
+		}
+		// every tic of the scene
+		if (S())
+		{
+			Watch9(mo);
+			if (m.turnAt >= 0) Next();
+		}
+		if (S())
+		{
+			int len = m.turnAt - m.sceneFrom;
+			Check("theTurnFiveToEightSecondsOn", len >= 175 && len <= 280, String.Format("%d tics (%.1f s)", len, len / 35.0));
+			Check("theCameraBack", mo.player.camera == mo && CountOf("Map29Camera") == 0 && camLost9 == 0, String.Format("lost %d tics", camLost9));
+			Check("controlBack", !(mo.player.cheats & CF_TOTALLYFROZEN) && mo.bInvulnerable == invul9 && unfrozen9 == 0 && unguarded9 == 0,
+				String.Format("unfrozen %d tics, unguarded %d", unfrozen9, unguarded9));
+			Check("heStoodStill", moved9 == 0, String.Format("%d tics moved", moved9));
+			Check("noHarmInTheScene", harmTried9 && harm9 == 0 && mo.health == health9, String.Format("%d taken, health %d", harm9, mo.health));
+			Check("theMarineNeverStuck", m.figBlocked == 0 && jumps9 == 0 && maxStep9 <= Map29.WALK_SPEED + 0.01 && near9 == 0,
+				String.Format("blocked %d, jumps %d, longest step %.2f, near a solid thing %d tics %s", m.figBlocked, jumps9, maxStep9, near9, nearWhat9));
+			Check("theMarineGone", CountOf("Map29Marine") == 0 && CountOf("Map29Pack") == 0 && !m.fig && goneSeen9);
+			Check("leafThenGoneThenDoorway", setSeen9 && openSeen9 && m.leaf && !m.leaf.bInvisible && m.DoorwayOpen()
+				&& m.leafAt < m.figGoneAt && m.figGoneAt < m.doorwayAt && m.turnAt - m.doorwayAt >= Map29.HOLD_OPEN,
+				String.Format("leaf %d, gone %d, doorway %d, turn %d", m.leafAt - m.sceneFrom, m.figGoneAt - m.sceneFrom, m.doorwayAt - m.sceneFrom, m.turnAt - m.sceneFrom));
+			Check("theTurnSaid", h.said == Map29.TURN_WORDS && m.turnSays == 1, SaidNow());
+			Check("savedAndLoadedInTheScene", loaded == 1 && sawLoad9, String.Format("%d loads", loaded));
+			Check("nobodyAtTheTurn", Monsters() == 0 && GateBlocks(), String.Format("%d", Monsters()));
+			Info(String.Format("the scene: %d tics; he came from x %.0f, set the door at %d, was gone at %d (x %.0f), the doorway open at %d, the turn at %d",
+				len, m.figFrom.x, m.leafAt - m.sceneFrom, m.figGoneAt - m.sceneFrom, m.figLast.x, m.doorwayAt - m.sceneFrom, len));
+			pushFrom = mo.pos.xy;
+			Next();
+		}
+		if (S()) { Push(mo); if (Waited(12)) { Check("keysMoveHimAfterTheTurn", (mo.pos.xy - pushFrom).Length() > 20, Where(mo)); Next(); } }
+		if (S())
+		{
+			int before = mo.health;
+			mo.DamageMobj(null, null, 10, 'None');
+			Check("harmReachesHimAfterTheTurn", mo.health == before - 10, String.Format("%d to %d", before, mo.health));
+			mo.health = mo.player.health = before;
+			Next();
+		}
+		if (S() && TurnAge() >= Map29.COMPANY - 1) { Check("nobodyBeforeTheCompanyIsDue", Monsters() == 0 && !m.gateDown, String.Format("%d", Monsters())); Next(); }
+		if (S() && m.gateDown) { Check("theGateFallsAfterTheTurn", TurnAge() >= Map29.GATE_FALLS && TurnAge() <= Map29.GATE_FALLS + 1, String.Format("%d tics after the turn", TurnAge())); Next(); }
+		if (S() && (Monsters() > 0 || TurnAge() > Map29.COMPANY + 200))
+		{
+			Check("theFirstWaveAfterTheTurn", Monsters() > 0 && TurnAge() >= Map29.COMPANY + 15 && TurnAge() <= Map29.COMPANY + 65 && Waiting(TURN, 0) + Monsters() == expect[0],
+				String.Format("%d after the turn, %d of %d", TurnAge(), Monsters(), expect[0]));
+			Next();
+		}
+		if (S() && TurnAge() >= Map29.COMPANY + 150) { Check("theTurnSaidOnce", m.turnSays == 1); Done("map29Turn"); }
+	}
+	void Watch9(Actor mo)
+	{
+		let m = M();
+		int t = level.maptime - m.sceneFrom;
+		if (m.turnAt >= 0) return;
+		if (mo.player.camera != m.cam) camLost9++;
+		if ((mo.pos - held9).Length() > 0.5) moved9++;
+		if (!(mo.player.cheats & CF_TOTALLYFROZEN)) unfrozen9++;
+		if (!mo.bInvulnerable) unguarded9++;
+		// a key held and harm tried in the middle of his walk
+		if (t >= 40 && t < 52) Push(mo);
+		if (t == 45)
+		{
+			int before = mo.health;
+			mo.DamageMobj(null, null, 30, 'None');
+			harm9 += before - mo.health;
+			harmTried9 = true;
+		}
+		if (loaded >= 1 && !sawLoad9)
+		{
+			sawLoad9 = true;
+			Check("loadedInTheScene", m.InScene() && m.cam && mo.player.camera == m.cam && (mo.player.cheats & CF_TOTALLYFROZEN) && mo.bInvulnerable && m.fig && m.pack
+				&& CountOf("Map29Marine") == 1 && CountOf("Map29Camera") == 1, String.Format("scene at %d, step %d", t, m.sceneStep));
+		}
+		let f = m.fig;
+		if (f)
+		{
+			double step = (f.pos.xy - figWas9).Length();
+			if (step > Map29.WALK_SPEED + 0.01) jumps9++;
+			maxStep9 = max(maxStep9, step);
+			figWas9 = f.pos.xy;
+			let it = BlockThingsIterator.Create(f, 64);
+			while (it.Next())
+			{
+				Actor a = it.thing;
+				if (a == f || a == mo || !a.bSolid || a.bNoBlockmap) continue;
+				if (abs(a.pos.x - f.pos.x) < a.radius + f.radius && abs(a.pos.y - f.pos.y) < a.radius + f.radius) { near9++; nearWhat9 = a.GetClassName(); }
+			}
+			if (abs(f.pos.z - f.floorz) > 0.5) jumps9++;
+		}
+		if (!setSeen9 && m.leafAt >= 0)
+		{
+			setSeen9 = true;
+			Check("setsTheDoorAtDoor4", f && (f.pos.xy - (Map29.DOOR4_X, Map29.ROUTE_Y)).Length() < 0.5 && abs(Actor.DeltaAngle(f.angle, 90)) < 0.5 && !m.packOn
+				&& m.pack && m.pack.bInvisible && m.leaf && !m.leaf.bInvisible && !m.DoorwayOpen() && m.CamSees(f.pos.xy, 0),
+				String.Format("at %d: %s", m.leafAt - m.sceneFrom, f ? String.Format("he at (%.1f, %.1f) facing %.1f", f.pos.x, f.pos.y, f.angle) : "no marine"));
+		}
+		if (!goneSeen9 && m.figGoneAt >= 0)
+		{
+			goneSeen9 = true;
+			Check("goneOnlyOutOfView", !m.CamSees(m.figLast, Map29.BODY) && m.figLast.x > Map29.DOOR4_X && !m.DoorwayOpen() && CountOf("Map29Marine") == 0,
+				String.Format("at %d, at (%.0f, %.0f)", m.figGoneAt - m.sceneFrom, m.figLast.x, m.figLast.y));
+		}
+		if (!openSeen9 && m.doorwayAt >= 0)
+		{
+			openSeen9 = true;
+			Check("theDoorwayOpensInTheScene", m.DoorwayOpen() && m.InScene() && m.doorwayAt - m.figGoneAt >= Map29.OPEN_AFTER, String.Format("at %d", m.doorwayAt - m.sceneFrom));
+		}
+	}
+	// 2: his death in the scene (an engine's kill: telefrag damage passes the guard) ends it at once
+	void Death9(Actor mo)
+	{
+		let m = M();
+		if (S()) { Begin9(mo); Next(); }
+		if (S() && Waited(9)) { m.StartWait(PlayerPawn(mo)); Next(); }
+		if (S() && m.InScene() && level.maptime - m.sceneFrom >= 60) { mo.DamageMobj(null, null, 1000000, 'Telefrag'); Next(); }
+		if (S() && Waited(2))
+		{
+			Check("deathEndsTheScene", mo.health <= 0 && !m.InScene() && m.turnAt >= 0, String.Format("health %d", mo.health));
+			Check("theCameraBackAtDeath", mo.player.camera == mo && CountOf("Map29Camera") == 0);
+			Check("noMarineAfterDeath", CountOf("Map29Marine") == 0 && CountOf("Map29Pack") == 0);
+			Check("leafAndDoorwayAtDeath", m.leaf && !m.leaf.bInvisible && m.DoorwayOpen());
+			Done("map29TurnDeath");
+		}
+	}
+	// 3: the level left in the scene (the cfg's changemap); 4: the next level
+	void Leave9(Actor mo)
+	{
+		let m = M();
+		if (S()) { Begin9(mo); Next(); }
+		if (S() && Waited(9)) { m.StartWait(PlayerPawn(mo)); Next(); }
+		if (S() && m.InScene()) { Info(String.Format("the scene from t=%d: the level is left in it", m.sceneFrom)); Next(); }
+	}
+	void After9(Actor mo)
+	{
+		if (S() && tic >= 3)
+		{
+			Check("leftInTheSceneTheCameraBack", mo.player.camera == mo && CountOf("Map29Camera") == 0);
+			Check("leftInTheSceneFreeAndUnguarded", !(mo.player.cheats & CF_TOTALLYFROZEN) && !mo.bInvulnerable && mo.health > 0, Where(mo));
+			Check("leftInTheSceneNoMarine", CountOf("Map29Marine") == 0 && !M().InScene());
+			Done("map29TurnLeft");
+		}
+	}
+
+	// --- 32: the turn seen, pictures (tools/smoke_MAP29_32.cfg: one every SHOT32 tics through the scene) --------------
+	// He waits where m29at says ("x,y,angle"; else on the street by the Palace, (2224, -3000) facing north); the camera
+	// where m29cam says ("x,y,z,fov"; else Map29's CAM_*): user cvars, "+set m29cam ..." on the command line.
+	void Pictures32(Actor mo)
+	{
+		let m = M();
+		if (tic == 1)
+		{
+			mo.bDontThrust = true;
+			mo.player.cheats |= CF_NOTARGET;
+			m.testHold = true;
+			Array<String> v;
+			let cv = CVar.FindCVar("m29at");
+			string at = cv ? cv.GetString() : "";
+			at.Split(v, ",");
+			if (v.Size() >= 3) Pose(mo, v[0].ToDouble(), v[1].ToDouble(), v[2].ToDouble());
+			else Pose(mo, 2224, -3000, 90);
+			v.Clear();
+			cv = CVar.FindCVar("m29cam");
+			string c = cv ? cv.GetString() : "";
+			c.Split(v, ",");
+			if (v.Size() >= 4) { m.camX = v[0].ToDouble(); m.camY = v[1].ToDouble(); m.camZ = v[2].ToDouble(); m.camFov = v[3].ToDouble(); }
+		}
+		if (tic == 20) m.StartWait(PlayerPawn(mo));
+		if (m.InScene() && (level.maptime - m.sceneFrom) % 10 == 0)
+			Info(String.Format("the scene at %d: step %d, he at (%.0f, %.0f) angle %.0f%s, leaf %d, doorway %d", level.maptime - m.sceneFrom, m.sceneStep,
+				m.fig ? m.fig.pos.x : 0, m.fig ? m.fig.pos.y : 0, m.fig ? m.fig.angle : 0, m.packOn ? " with the door" : "", m.leafAt, m.doorwayAt));
+		if (m.turnAt >= 0 && level.maptime == m.turnAt) Info(String.Format("the turn at %d tics of the scene", m.turnAt - m.sceneFrom));
+		if (m.turnAt >= 0 && level.maptime >= m.turnAt + 60) Done("map29Pictures32");
+	}
+
 	void Pictures29(Actor mo)
 	{
 		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; }
@@ -1646,6 +1894,7 @@ class Map29Test : EventHandler
 	}
 
 	// --- 16: pictures --------------------------------------------------------------------------------------------------
+	const SHIFT16 = 265;
 	void Pictures16(Actor mo)
 	{
 		let m = M();
@@ -1653,9 +1902,14 @@ class Map29Test : EventHandler
 		if (tic == 78) { m.StartWait(mo); Info(String.Format("the wait from t=%d", m.waitFrom)); }     // (1 at 70: from the forecourt at night)
 		// 2..6 at 120, 190, 265, 330, 400: the wait; the turn at 428. Each pose 35 tics or more before its shot: a frame
 		// rendered between the two shows the way between them (the view's interpolation)
-		if (tic == 405) Pose(mo, 2240, 420, 90, -6);                     // 7 at 445: door 4, the leaf, the night picture, the words
-		if (tic == 520) Pose(mo, 2288, -60, 90);                         // 8 at 560: the gate down, the first wave coming
-		if (tic == 562)
+		// (stage 3: the turn shown from 428 to the turn at 670, SHIFT16 tics; the shots after it come that much later)
+		if (m && m.turnAt >= 0 && level.maptime == m.turnAt + 1)
+		{
+			Pose(mo, 2240, 420, 90, -6);                                  // 7 at 445: door 4, the leaf, the night picture, the words
+			Info(String.Format("the turn at tic %d (the cfg's shots after it: %d)", tic, 428 + SHIFT16 - 23));
+		}
+		if (tic == 520 + SHIFT16) Pose(mo, 2288, -60, 90);   // 8 at 560: the gate down, the first wave coming
+		if (tic == 562 + SHIFT16)
 		{
 			h.keepAmbushers = false;
 			let it = ThinkerIterator.Create("Actor");
@@ -1664,17 +1918,17 @@ class Map29Test : EventHandler
 			while (a = Actor(it.Next())) if (a.bIsMonster) gone.Push(a);
 			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
 		}
-		if (tic == 565) Pose(mo, 2224, -300, 270);                       // 9 at 600: the street by day
-		if (tic == 605) PoseS(mo, 1060, 320, 0, -8);                     // 10 at 640: the lobby, the door open, 11.45
-		if (tic == 645) Pose(mo, 2336, -40, 90, -24);                    // 11 at 680: the street clock (MAP22's place)
-		if (tic == 685) PoseS(mo, 1100, 320, 0, -38);                    // 12 at 720: the lobby's clock
-		if (tic == 725) Pose(mo, 2250, -2648, 0, -28);                   // 13 at 760: the safe deposit's clock
-		if (tic == 765) PoseS(mo, 1200, 448, 0, 6);                      // 14 at 800: the time lock's plate
-		if (tic == 805) Pose(mo, 2176, -112, 180, -6);                   // 15 at 840: the first-aid post
-		if (tic == 845) Pose(mo, 1824, -560, 270, 24);                   // 16 at 880: the dock's consignment
+		if (tic == 565 + SHIFT16) Pose(mo, 2224, -300, 270);            // 9 at 600: the street by day
+		if (tic == 605 + SHIFT16) PoseS(mo, 1060, 320, 0, -8);          // 10 at 640: the lobby, the door open, 11.45
+		if (tic == 645 + SHIFT16) Pose(mo, 2336, -40, 90, -24);         // 11 at 680: the street clock (MAP22's place)
+		if (tic == 685 + SHIFT16) PoseS(mo, 1100, 320, 0, -38);         // 12 at 720: the lobby's clock
+		if (tic == 725 + SHIFT16) Pose(mo, 2250, -2648, 0, -28);        // 13 at 760: the safe deposit's clock
+		if (tic == 765 + SHIFT16) PoseS(mo, 1200, 448, 0, 6);           // 14 at 800: the time lock's plate
+		if (tic == 805 + SHIFT16) Pose(mo, 2176, -112, 180, -6);        // 15 at 840: the first-aid post
+		if (tic == 845 + SHIFT16) Pose(mo, 1824, -560, 270, 24);        // 16 at 880: the dock's consignment
 		if (m && m.Waiting()) return;
 		mo.vel = (0, 0, 0);
-		if (tic == 900) Done("map29Pictures");
+		if (tic == 900 + SHIFT16) Done("map29Pictures");
 	}
 
 	// =================================================================================================================
@@ -2209,10 +2463,18 @@ class Map29Test : EventHandler
 		if (S() && M().morning)
 		{
 			let m = M();
-			Check("theMorningAtThePalacesFront", m.hoursDone == 15 && m.farTurn && h.said != Map29.TURN_WORDS, String.Format("hours %d, far %d; %s", m.hoursDone, m.farTurn, SaidNow()));
+			Check("theMorningAtThePalacesFront", m.hoursDone == 15 && m.InScene() && h.said != Map29.TURN_WORDS, String.Format("hours %d, scene from %d; %s", m.hoursDone, m.sceneFrom, SaidNow()));
 			Next();
 		}
-		if (S() && M().gateDown && Waited(2)) { Check("farWordsWhenTheGateComesDown", h.said == Map29.FAR_TURN_WORDS, SaidNow()); Next(); }
+		// the turn shown (stage 3): then the view back to him, his control, the turn's words
+		if (S() && M().turnAt >= 0)
+		{
+			let m = M();
+			Check("theTurnAfterTheScene", !(mo.player.cheats & CF_TOTALLYFROZEN) && mo.player.camera == mo && h.said == Map29.TURN_WORDS && m.turnSays == 1
+				&& m.turnAt - m.sceneFrom >= 175 && m.turnAt - m.sceneFrom <= 280, String.Format("the scene %d tics; %s", m.turnAt - m.sceneFrom, SaidNow()));
+			Next();
+		}
+		if (S() && M().gateDown) { Check("gateDownAfterTheTurn", level.maptime - M().turnAt == Map29.GATE_FALLS, String.Format("%d tics after the turn", level.maptime - M().turnAt)); Next(); }
 		// the market's west gateway (open since 8.00), PINK into X3, the chain down to X2
 		WM(mo, 2300, -3296); WM(mo, 2500, -3296);
 		IsIn(mo, "dayInTheMarketByItsGateway", "market", 8);
@@ -2393,14 +2655,18 @@ class Map29Test : EventHandler
 		if (S()) { Pose(mo, 2700 + BX, -1616 + BY, 180); Next(); }
 		X3OutToStreet(mo, "x3Out");
 		Out7(mo, "x3", 2250, -1616, true);
-		// the wait, there (X3's way out): frozen, the far words; the ways at their day
+		// the wait, there (X3's way out): frozen, the turn shown (stage 3), the turn's words; the ways at their day
 		if (S() && M().morning)
 		{
 			let m = M();
-			Check("theMorningAfterX3sWayOut", m.hoursDone == 15 && m.farTurn && !(mo.player.cheats & CF_TOTALLYFROZEN), String.Format("hours %d far %d", m.hoursDone, m.farTurn));
+			Check("theMorningAfterX3sWayOut", m.hoursDone == 15 && m.InScene() && (mo.player.cheats & CF_TOTALLYFROZEN), String.Format("hours %d, scene from %d", m.hoursDone, m.sceneFrom));
 			Next();
 		}
-		if (S() && M().gateDown && Waited(2)) { Check("farWordsAtX3sWayOut", h.said == Map29.FAR_TURN_WORDS, SaidNow()); Next(); }
+		if (S() && M().turnAt >= 0)
+		{
+			Check("theTurnAfterX3sWayOut", !(mo.player.cheats & CF_TOTALLYFROZEN) && h.said == Map29.TURN_WORDS && M().turnSays == 1, SaidNow());
+			Next();
+		}
 		// --- the day: the night's ways shut, the day's open
 		Try7(mo, "palaceFrontShutByDayFromTheStreet", false, 2150, -3344, 180, 30, 2048, -3420, 2400, -3260);
 		Try7(mo, "palaceFrontShutByDayFromInside", false, 1990, -3344, 0, 30, 1104, -3420, 2032, -3260);
@@ -2473,9 +2739,9 @@ class Map29Test : EventHandler
 			Check("loadedDuringTheWait", loadWaiting && m.Waiting() && (mo.player.cheats & CF_TOTALLYFROZEN) && !m.morning, String.Format("t=%d; from %d; hours %d", level.maptime, m.waitFrom, m.hoursDone));
 			Next();
 		}
-		if (S() && m.morning)
+		if (S() && m.turnAt >= 0)
 		{
-			Check("theMorningAfterTheLoad", m.hoursDone == 15 && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== "AJ22SKY" && m.farTurn, String.Format("hours %d; sky %s", m.hoursDone, SkyName()));
+			Check("theMorningAfterTheLoad", m.hoursDone == 15 && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== "AJ22SKY" && m.turnSays == 1, String.Format("hours %d; sky %s", m.hoursDone, SkyName()));
 			Next();
 		}
 		if (S() && loaded >= 2)
