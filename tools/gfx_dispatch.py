@@ -12,6 +12,7 @@ Textures:
   AJDHOPR  64x256 the hopper's chute (seen from 96 up)
   AJDPRSS  64x256 the press                   AJDKILN  64x192 the kiln: firebrick, glowing
   AJDGANT  64x256 labelling's gantry
+  AJDHOPS, AJDPRSP, AJDGANS  the same with the machine's name plate: the 64 in the middle of its front only
   AJDNP1, AJDNK2  64x112  the notes of orders 1 and 2 on their boards (the
            board's top at 112)
   map_dispatch.NOTES: a note on a room's wall (the hidden order's, in the
@@ -131,7 +132,7 @@ def board_side():
     return im
 
 
-def hopper():
+def hopper(plate=False):
     """The chute over the belt's head, seen from its mouth (96) up: a steel
     funnel narrowing to the mouth, a plate."""
     im = Img(64, 256, (60, 64, 60))
@@ -146,14 +147,15 @@ def hopper():
         for x in range(4, 64, 12):
             im.disc(x, y + 6, 1, shade(metal, 1.4))
     hazard(im, 0, 148, 64, 160, 8)                                  # the mouth's lip
-    im.rect(12, 60, 52, 74, (222, 216, 190))
-    im.frame(12, 60, 52, 74, (90, 84, 70), 1)
-    text(im, "HOPPER", 15, 65, (170, 44, 36), 1)
+    if plate:
+        im.rect(12, 60, 52, 74, (222, 216, 190))
+        im.frame(12, 60, 52, 74, (90, 84, 70), 1)
+        text(im, "HOPPER", 15, 65, (170, 44, 36), 1)
     im.rect(0, 160, 64, 256, (30, 30, 32))
     return im
 
 
-def press():
+def press(plate=False):
     """The press: heavy dark steel, ribs, a hazard band at the hatch's head."""
     im = Img(64, 256)
     rnd = random.Random(1707)
@@ -168,9 +170,10 @@ def press():
         for x in range(6, 64, 16):
             im.disc(x, y + 1, 2, (170, 176, 172))
     hazard(im, 0, 204, 64, 216, 8)                                  # z 52..40 with its top at 256
-    im.rect(10, 80, 54, 94, (222, 216, 190))
-    im.frame(10, 80, 54, 94, (90, 84, 70), 1)
-    text(im, "PRESS", 17, 85, (170, 44, 36), 1)
+    if plate:
+        im.rect(10, 80, 54, 94, (222, 216, 190))
+        im.frame(10, 80, 54, 94, (90, 84, 70), 1)
+        text(im, "PRESS", 17, 85, (170, 44, 36), 1)
     for _ in range(30):                                             # oil
         x, y = rnd.randrange(64), rnd.randrange(100, 250)
         for k in range(rnd.randrange(4, 14)):
@@ -207,7 +210,7 @@ def kiln_roof():
     return im
 
 
-def gantry():
+def gantry(plate=False):
     """Labelling's gantry: a yellow housing over the belt, its print head, a plate."""
     im = Img(64, 256)
     rnd = random.Random(1710)
@@ -221,9 +224,10 @@ def gantry():
     for x in range(4, 64, 8):
         im.rect(x, 170, x + 4, 184, (30, 30, 32))
         im.rect(x + 1, 182, x + 3, 184, (230, 230, 220))           # a label coming out
-    im.rect(10, 70, 54, 84, (222, 216, 190))
-    im.frame(10, 70, 54, 84, (90, 84, 70), 1)
-    text(im, "LABELS", 13, 75, (170, 44, 36), 1)
+    if plate:
+        im.rect(10, 70, 54, 84, (222, 216, 190))
+        im.frame(10, 70, 54, 84, (90, 84, 70), 1)
+        text(im, "LABELS", 13, 75, (170, 44, 36), 1)
     im.rect(0, 184, 64, 256, (40, 40, 42))
     return im
 
@@ -423,10 +427,15 @@ def make(out, notes={}, look=None):
     put("flats", "AJDKILF", kiln_roof())
     put("textures", "AJDCRBS", curb_side())
     put("textures", "AJDBRDS", board_side())
+    # each machine plain, and its front with its name plate once, in the middle (2026-12-16, Vadim: "LLL Labels LLL":
+    # the plate was in the machine's 64 wide picture, and every piece of its faces began that picture again)
     put("textures", "AJDHOPR", hopper())
+    put("textures", "AJDHOPS", hopper(plate=True))
     put("textures", "AJDPRSS", press())
+    put("textures", "AJDPRSP", press(plate=True))
     put("textures", "AJDKILN", kiln())
     put("textures", "AJDGANT", gantry())
+    put("textures", "AJDGANS", gantry(plate=True))
     put("textures", "AJDNP1", note_board(ORDERS["press"], 1))
     put("textures", "AJDNK2", note_board(ORDERS["kiln"], 2))
     for name, (part, shift, what) in notes.items():
