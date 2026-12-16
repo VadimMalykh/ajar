@@ -63737,3 +63737,31 @@ wad is unchanged.
 - Whether the forecourt reads as too bare without the bench.
 
 Left as it was: MAP30 NOW and AFTER show look 1's bill (AJ29BL) beside look 3's joinery, as before this task.
+
+### The very big maps' frame rate (task `notes-30`, Claude on Fable)
+
+Vadim: "It looks like very big maps (like 25 and 26) are working with very bad FTP. Can we optimize that?"
+
+**The cause.** Not the drawing (MAP25 at 20 places by 2 ways: 19 walls at the median, 291 at the most) and not our level
+handlers (under 1 ms a tic together). Every Doom monster carries an AjarSense (enemies.zs), which looks for the player
+through the hung doors on one tic in four. Each look walked the level's whole list of things at least three times (is
+there a Trio leaf; the hung doors; the Trio's way), and the tic was told by SpawnTime, which is 0 for everything the map
+itself places: so all of them looked on the same tic. MAP25: 425 monsters, 1,987 things.
+
+**What was built.** AjarHandler.Now() (ajar.zs) reads the hung doors, their two lines, whether there is a Trio leaf and
+whether there is a hatch, once a tic for all, and again when a door is hung or taken (Link). DoorImage, ClearTo and Look
+read that; Trio's way is asked only where a Trio leaf is. Each AjarSense gets its own tic of the four by a counter (turn).
+What a monster sees, and how often, is as before.
+
+**Measured** (the container, software drawing, the machine loaded by other work: only before against after means
+anything; every monster awake; `stat vm`, its ten last readings together, and the frames a second):
+
+| map | monsters | before: scripts, frames | after: scripts, frames |
+|---|---|---|---|
+| MAP25 | 412 | 2390..5530 ms, 1..3 | 29..117 ms, 11..18 |
+| MAP26 (the classic package) | 489 | 2930..3980 ms, 2..3 | 39..81 ms, 13..17 |
+| MAP27 (the classic package) | 164 | 447..990 ms, 4..11 | 61..137 ms, 14..19 |
+| MAP20 | 145 | 35..147 ms, 12..18 | 15..36 ms, 9..19 |
+
+His to judge: the frame rate on his own machine. `stat think` hides such a cost (one tic in four): use `stat vm`, and
+never `profilethinkers` for a time, which adds its own.
