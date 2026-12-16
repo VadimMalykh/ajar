@@ -63765,3 +63765,119 @@ anything; every monster awake; `stat vm`, its ten last readings together, and th
 
 His to judge: the frame rate on his own machine. `stat think` hides such a cost (one tic in four): use `stat vm`, and
 never `profilethinkers` for a time, which adds its own.
+
+### MAP21: three notes of 2026-12-16 (task `notes-21`, as built)
+
+Vadim played MAP21 and left three notes with pictures (image13, image1, image19). All three are built in task
+notes-21. The code points to this section by its title and to its parts by theirs ("MAP21: the heap is a pile",
+"MAP21: the beam's holes at once").
+
+#### MAP21: the grille's wreck held (image13)
+
+He said: "some parts of this broken grid are just hanging in the air". NOW the wreck of the night grille across the
+corridor at y 640 (post21.GRILLE, the picture AJ21GRW as a middle texture) showed short pieces of bar that nothing
+held.
+
+The fault was in the map, not only in the picture. The line (1312,640)-(1504,640) is cut at x 1344, 1408 and 1472
+by the corners of the sectors of the bars that lie on the floor (AJ21GB1, GB2). It was laid without `exact`, so each
+of its four pieces started the picture again at its own left end. The stubs drawn at the picture's west edge, which
+belong in the wall, so also stood at 1344, 1408 and 1472, in the middle of the corridor. The line is now laid with
+`exact=True` (tools/map_longrun.py): one picture across the whole corridor.
+
+The picture is also drawn again (tools/gfx_then.py, `_grille_wreck`), and every piece in it is held. Stubs of bars
+stand in the floor or the floor rail and hang from the head rail. Pieces of the four rails stay only where they
+still join a standing or hanging bar or the side posts, with a collar where a bar crosses a rail. A few pieces are
+bent, and one piece of the top rail hangs bent from its last bar. The middle is open from floor to head, so it reads
+as broken through and one walks through it without doubt. The bars on the floor (AJ21GB1, GB2) are as before and
+match it. Mode 3's view of the wreck now says what it shows.
+
+No other map has this picture or one like it. AJ21GRW is used only in MAP21. The other grilles in the game (AJGRIL in
+MAP08, MAP21 THEN and MAP25; AJ28BGW in MAP28; MAP34's service grille) are whole, tiled grilles, and cutting their
+lines does no harm. The turnstile's wreck (AJ21TRW, MAP21) is one picture on a line that nothing cuts.
+
+Checked: before and after pictures from six places (mode 43, views 0 to 5): near, far, from both sides, looking up
+at the head, at a slant. Seen from the north, the wreck's pieces are drawn almost black; they were before too, and
+in a bare test map so is any middle texture seen from its back side. This may be the software renderer of the
+tests, not his: his to look at when he walks back south through it.
+
+#### MAP21: the heap is a pile (image1)
+
+He said: "we turn on transporter in the past and boxes arranged soo accurately? Can we make it more realistic, so
+they are here, but in more mess?" The heap in the goods bay was three straight terraces of equal boxes over the
+hatch.
+
+It is now a pile of fourteen crates (tools/heap21.py) at the same place doing the same job. The belt's cause raises
+it while the belt has run THEN, and lowers it to the hatch's three steps down to the cellar while it has not. The
+sound, the rumble and what the player standing on it meets are as before. There are four kinds of crate: the belt's
+own goods crate (32 by 32, 32 high), a bigger one (48 by 48, 40 high), a long low one (64 by 48, 24 high) and a tall
+one (48 by 48, 64 high). They lie at angles to each other, their tops at uneven heights from 24 to 78 over the
+bay's floor. A front course stands at the belt's end on the hatch's west edge: two goods crates and a
+long low one between them, standing out unevenly, the first against the south wall. One crate is sunk between its
+neighbours, two are broken open with straw in them and a board fallen in. Round the foot on the bay's floor north of
+the hatch lie a long low one and a goods crate rolled away, and a tall one stands against the gallery's foot. Forty
+years of dust lie grey on their tops.
+
+Rules the pile keeps (the session's look at the first version, 2026-12-16):
+- Every crate that shows a side to the bay's floor (outside the hatch, or at the belt's end) is a whole crate over
+  it: its top is the floor and its own height, so its side ends on the crate's bottom edge at the floor.
+- No picture of crates on any flat face. The first version filled the room between crates with a sector a little
+  under them, painted with a heap of crates; from the belt's end it read as camouflage, one flat box across the
+  front of the pile. Now crates cover the hatch, and what is left between them is a narrow gap (no square 20 wide
+  fits in it), 24 under the lowest crate it touches, in plain dark boards: shadow between two crates. A crate's side
+  shows the crate and under it the same dark boards.
+
+How it is made:
+- The crates' outlines, the hatch's edges and its steps' lines are laid over one another (tools/arrange.py), and
+  every face of that drawing is a sector, in the hatch and the bay's floor north of it to y 1376.
+- Running, each face takes the top of the highest crate over it; a face no crate covers is a gap as above (in the
+  hatch) or the bay's floor. Standing, it takes the hatch's step it lies on, or the bay's floor.
+- Each crate's lid is one picture laid from the crate's corner and turned with it. Each side is one picture as wide
+  as the crate's edge, laid from its corner.
+- Both show only while the heap stands raised. then.zs's Flat turns and moves the raised flat and swaps the steps'
+  faces (user_raisedlay, user_raisedrot/x/y on the sector; user_raisedbottom/user_standbottom on the sides).
+  Standing, the hatch's steps look as before (AJDSTOR).
+- New pictures: AJ21HS0..HS4 (sides), AJ21HL0..HL3, AJ21HB1, HB2 (lids, flats), AJ21HSG and AJ21HLG (the gaps'
+  dark boards, side and flat).
+- The places and angles were moved a few units from a first drawing so that no sector is thinner than 2.
+
+What holds, and how it is checked:
+- A model of the walk (heap21.check) is asserted at every build. Running, a body 48 wide climbs from the bay's floor
+  to the gallery and comes down again, and one way up has steps of 22 at most (the west line: 16, 8, 20, 16, 18,
+  18). Standing, a body 32 wide finds no way up. Nowhere does a body 32 wide get into a place it cannot leave. At
+  both states, every place a body 32 wide stands on is within 8 of a place a body 48 wide stands on, at a step of
+  it. The rules of the look above are asserted too (heap21.looks).
+- Two lines up and down (heap21.CLIMB_WEST, from over the belt's end; CLIMB_NORTH, from the bay's floor north of it,
+  whose first step onto the long low crate on the floor is 24, Doom's step) and a walk round the foot (ROUND_FOOT)
+  are proved on the model at the build. The game walks them in MAP21 mode 44 with the clocked door in hand. Mode 1's
+  main walk climbs by the west line.
+- mapcheck is no worse than main's: 0 problems, no SLOT (it reads the heap standing). thingcheck and itemcheck are
+  as main's. The proof of the level (puzzle21.py) is unchanged: 16 door actions, 0 stuck.
+
+His to judge: the look of the pile from the belt's end (mode 43 view 15, image1's spot), from the bay's floor, from
+the west and from the gallery's edge (views 6 to 10; 11 and 12 standing); whether the crates round the foot are
+enough mess there, or too much.
+
+#### MAP21: the beam's holes at once (image19)
+
+He said: "here when I switch the beam - holes in the past are closing and opening very slowly, which doesn't make
+sense. Should they change immediately, how that happens in secret map34?"
+
+What moved and how fast:
+- THEN, nothing was slow: the emitter's beam, its look and the targets' lights already changed in one tic.
+- NOW, the three burnt holes (A, B, C; the cause BEAM, sectors tagged HOLES) moved like any long cause: 64 tics
+  each, and the opening waited for the closing (one hole at a time), so one change of the beam took about 128 tics.
+
+Now the holes of a cause that an emitter names change at once at whatever time they lie (then.zs, Burnt and
+SnapHeld). The moment the beam goes to a wall (or off), that wall's hole is there and the others are not, in one
+tic, with MAP34's shimmer and sound for a player NOW. MAP34 has no answer for somebody standing in a hole that
+shuts: its snapping sectors have nobody in them to fear for. So a hole that is to shut on a player, a monster or a
+door standing in it stays open until it is clear and shuts then, in one tic; the others change at once.
+
+The water's valve and the belt's heap keep their slow movement. "Long causes are heard" still holds: the beam's holes
+stay silent but for the shimmer's sound NOW. The THEN lab's beam (map THEN) follows the same rule.
+
+Checked:
+- MAP21 mode 2 checks each change complete within 2 tics, at both times (beamShotA, B, Off, C). A barrel in hole C
+  holds it open, and it shuts the tic the barrel is gone.
+- Modes 1 and 4 check the same by the lever.
+- The THEN lab's mode 4 (othersAtOnce): B opens while A waits for the player standing in it.
