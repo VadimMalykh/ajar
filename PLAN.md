@@ -63588,3 +63588,72 @@ where it passes TestMobjLocation: else it waits), beside `companyForTheWalkBack`
 His to judge: how much of the wreck reads from the knoll at night (2: from the knoll the ravine's floor
 does not show, from its floor and the west steps it does); the violet frame beside MAP11's red (4); MAP18's columns
 plain (5); the arch-vile's corner and its fight from the tunnel (6).
+
+### MAP29: five notes on the second fix's look, as built (task notes-29, 2026-12-16)
+
+Vadim's notes on MAP29, each with a picture (image10, 22, 20, 12, 11). Where MAP30 or another map shows the same
+thing from the same code, it was changed there too.
+
+**The bench on the forecourt (image10, "I think we now don't need this bench?").** The green bench facing the gate
+was where the night was waited out in the third version. The fourth version starts the wait in another way, so the
+bench did nothing. It is gone at every time and in every map that shows the forecourt: MAP29 (map_secondfix.street),
+MAP30 (map_asyouwere.street, THEN, BEFORE, NOW and AFTER), MAP28 (map_return_houses.gate) and MAP22 and MAP10
+(square22.street). Its pictures went with it: AJ22CR/CF/CS and their NOW names, and AFTER's AJ30A1CR/CF/CS.
+after30 keeps the three gone names in make1's order (KIND_BENCH_GONE), so every other AFTER picture keeps its seed.
+The forecourt is now one plain slab floor. The street clock, the lamp and MAP30's green armour (2288, -125) stay.
+MAP29's start was on the bench and is now standing on the forecourt at (2288, -120), facing the gate.
+
+**The lever picture in the fitting shop (image22, "do we need this false switch?").** This was MAP08's grille lever
+(AJ8LV3), copied into the shop with MAP08's east wall. Its special had already been taken off (store's plain()),
+but its picture stayed, so it did nothing. The picture is gone too, and the line is the shop's wall (AJ8SH3, laid
+with the rest). No other map shows it.
+
+**The Palace foyer's stair side (image20, "this side of stairs doesn't look good").** The side was the counter's
+panelled picture (AJYCS1, 40 high), hung from each step's top. So the panels and rails stepped with the steps and
+were cut in half. Now the stair's east side and the landing's south end are one piece of joinery each
+(gfx_secondfix_town.stair_joinery), laid exactly along the stair and hung from the foyer ceiling. The rails stand at
+world heights 144, 120, 96 and 72, the steps' tops. Stiles stand at the bay edges, panels are framed between them,
+and there is a plain board and a marble plinth under 72. Each stretch has a thin brass nosing only at its own top.
+TOMORROW's bill hangs whole on the landing's 64 (AJ29BL, the same joinery under it). The brass rail stays.
+- Pictures: AJYSD1 and AJYSE1 (look 1), AJYSD3 and AJYSE3 (look 3, MAP30 NOW), and AFTER's AJ30AYSD and AJ30AYSE
+  (after30 KIND_STAIR, drawn last in make1).
+- MAP29 and MAP30 at all four times use this stair. MAP31's Palace has no such stair: its AJYCS3 is a counter, and
+  it was not touched.
+- The risers keep AJYCS1.
+
+**The depot's wicket (image12, "this door doesn't make sense...").** The opening under the DEPOT porch had a room
+door's picture by day (AJHDOR) since 2026-12-13, when the lane's ways out were shut. The line has no special and no
+use. The yard behind it is never entered in MAP29 or MAP30, and an opening would show a yard that is not MAP22's.
+So it is now the depot's workshop window, glazed (AJDWK0, gfx_depot.wicket_window, 64 by 96): a pale steel frame,
+small panes with the sky in the upper ones, and a steel kick panel at the foot. It is in MAP29 by day
+(map_secondfix.square) and in MAP30 THEN and BEFORE (map_asyouwere, WICKET_H). NOW and AFTER keep Doom's stone as
+before.
+
+**The white steps out of the safe deposit's well (image11, "this alignment doesn't look good").** The steps rise 24
+each, but their side was AJSTEEL with a joint every 32, hung from each step's top. So the joints stepped from one
+step to the next. The steps now have their own plate, AJ29WJ: 64 by 24, one plate's height with its joint at the
+top (gfx_secondfix.well_stair_side). It is laid by place along the stair. The joints run level through all eight
+steps and the landing's side, one at each step's top. Only MAP29 has these steps: MAP01's pit has none, and MAP01's
+wad is unchanged.
+
+**How it was checked.** On a test build of the branch's last commit:
+- pkgdiff against main's package. Only these differ: maps MAP10, MAP22, MAP28, MAP29 and MAP30; AJ29BL and AJ30ABL
+  redrawn; zscript/map30test.zs (a comment). Nine pictures are gone: AJ22CF/CR/CS, their N names and AJ30A1CF/CR/CS.
+  Eight are new: AJ29WJ, AJDWK0, AJYSD1/3, AJYSE1/3, AJ30AYSD and AJ30AYSE. The classic package is identical.
+- squarecheck: 0 differences in all six comparisons.
+- mapcheck, thingcheck and itemcheck on map_secondfix, map_asyouwere, map_return, map_dayreturn and map_hinges10:
+  the same problems as main's (only the sector counts moved).
+- bandcheck, fewer steps than main's in every changed map: MAP29 150 to 133 (the bench, the foyer stair's
+  AJYCS1, the well stair's seven AJSTEEL steps), MAP30 353 to 329, MAP22 87 to 79, MAP28 228 to 224, MAP10 47 to 43.
+  Nothing new.
+- Smoke, none failed: MAP29 mode 1 49 checks, 2 24, 3 23, 11 27, 13 52, 14 19, 19 56, 24 12; MAP30 mode 1 33,
+  2 68+30, 3 24, 5 64, 10 45, 15 9; MAP22 mode 1 106; MAP28 mode 3 138; MAP10 mode 1 (a run, no checks).
+- Before and after pictures from his spots, all looked at: MAP29 by night and by day, MAP30 at its four times,
+  MAP22 NOW and THEN, MAP10 and MAP28.
+
+**His to judge.**
+- Whether the glazed window reads as the depot's.
+- The stair's joinery from the foyer floor.
+- Whether the forecourt reads as too bare without the bench.
+
+Left as it was: MAP30 NOW and AFTER show look 1's bill (AJ29BL) beside look 3's joinery, as before this task.
