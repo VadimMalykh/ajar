@@ -50,9 +50,10 @@
 //      Palace's front onto the street, the wait begins by itself, the morning (since stage 3 the scene, then the turn),
 //      the gate down; by day the market's gateway, PINK, X3, the chain to X2, through YELLOW into the Palace, through RED
 //      into the hall, down the stair (its grille open), the vault, VIOLET taken, back up, through RED, VIOLET swapped
-//      into the brass frame for RED: eight door actions, home through VIOLET with RED in the hand. Since stage 3 the
-//      companies that come on the way are listed (each first, its cause and place) and checked (CompaniesOnTheDaysWay).
-//      AJARTEST map29DayPlayed=1.
+//      into the brass frame for RED: eight door actions, home through VIOLET with RED in the hand. AJARTEST
+//      map29DayPlayed=1. Since stage 3 a second run (the user cvar m6part 2) plays it with the day's companies let come
+//      from the morning on: those that come on the way are listed (each first, its cause and place, he where) and
+//      checked (CompaniesOnTheDaysWay), each taken away the next tic. AJARTEST map29DayWithCompanies=1.
 //    7 the ways by the hour (posed starts, real movement, real USE; Try7, Says7): each way shut or open at its hour and
 //      its words; the morning's conditions one by one (Why7: not on the street, a door in the hand, near a way that
 //      changes, a monster awake after him); the morning begun by each way out onto the street. AJARTEST map29Hours=1.
@@ -385,7 +386,7 @@ class Map29Test : EventHandler
 		else if (mode == 3) Rules3(mo);
 		else if (mode == 4) Pictures4(mo);
 		else if (mode == 5) Pictures5(mo);
-		else if (mode == 6) Play6(mo);
+		else if (mode == 6) { if (!ambListed) ListAmbushers(); Play6(mo); }
 		else if (mode == 7) Hours7(mo);
 		else if (mode == 8) Save8(mo);
 		else if (mode == 9) Turn9(mo);
@@ -747,7 +748,7 @@ class Map29Test : EventHandler
 	static const double B1X[] = { 1104, 1232, 1064, 1240, 1240, 1080, 816, 912, 816, 904, 816, 900 };
 	static const double B1Y[] = { 536, 536, 120, 120, 470, 330, 64, 64, 560, 576, 470, 300 };
 	static const double B2X[] = { 120, 230, 560, 680, 340, 140, 260, 440, 680, 380, 200, 470, 660, 300 };
-	static const double B2Y[] = { 664, 664, 664, 664, 664, 460, 560, 520, 520, 400, 300, 190, 290, 160 };
+	static const double B2Y[] = { 664, 664, 664, 664, 664, 460, 560, 520, 520, 400, 300, 190, 290, 144 };     // (the last at 160 until stage 3)
 	static const double B3X[] = { 520, 620, 720, 100 };
 	static const double B3Y[] = { 596, 596, 590, 128 };
 	const LATER_AFTER = 12;
@@ -2497,8 +2498,16 @@ class Map29Test : EventHandler
 
 	// --- 6: the whole level played, the night and the day, by real movement and real USE: eight door actions ---------
 	bool home6;
+	// m6part 2 (since stage 3): the same play with the day's companies in from the morning on: each that comes on the
+	// day's way is listed with where it and he are, and taken away the next tic (CompaniesOnTheDaysWay; a scripted walk
+	// cannot pass a fight). AJARTEST map29DayWithCompanies=1.
+	bool Companies6() { return UserPart("m6part") == 2; }
+	string Done6() { return Companies6() ? "map29DayWithCompanies" : "map29DayPlayed"; }
 	void Play6(Actor mo)
 	{
+		if (Companies6() && M().morning && !h.keepAmbushers) { h.keepAmbushers = true; mo.bDontThrust = true; Info(String.Format("the companies kept from t=%d", level.maptime)); }
+		for (int i = 0; i < cameGone.Size(); i++) if (cameGone[i]) cameGone[i].Destroy();
+		cameGone.Clear();
 		Night(mo);
 		// out by the Palace's front onto the street: the morning comes by itself
 		WM(mo, 1610, -3344); WM(mo, 1610, -3184); WM(mo, 1730, -3184); WM(mo, 1860, -3200); WM(mo, 1920, -3344); WM(mo, 2100, -3344);
@@ -2559,14 +2568,14 @@ class Map29Test : EventHandler
 		}
 		W(mo, Off(BRASS, 40), 500);
 		if (S() && Ahead(mo, InAngle(BRASS) + 180, 40)) Next();
-		if (S() && Waited(70)) { Check("wentHome", false, "still in the level: " .. RW(mo)); CompaniesOnTheDaysWay(); Done("map29DayPlayed"); }
+		if (S() && Waited(70)) { Check("wentHome", false, "still in the level: " .. RW(mo)); CompaniesOnTheDaysWay(); Done(Done6()); }
 	}
 	override void WorldUnloaded(WorldEvent e)
 	{
 		if (!Testing() || finished || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
 		CompaniesOnTheDaysWay();
 		Check("wentHomeThroughVioletWithRed", home6 && h && h.carried == b1 && b1.Label() == "RED", "hand " .. (h ? Hand() : "?"));
-		Done("map29DayPlayed");
+		Done(Done6());
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the next map's tests stay out)
 	}
 
@@ -3455,17 +3464,29 @@ class Map29Test : EventHandler
 		Info(String.Format("died %.1f s after the turn: %s at (%.0f, %.0f), by %s", (level.maptime - M().turnAt) / 35.0, a.GetClassName(), a.pos.x, a.pos.y,
 			e.Inflictor ? String.Format("%s", e.Inflictor.GetClassName()) : "nothing"));
 	}
+	Array<Actor> cameGone;          // (each taken away the next tic, once listed: a scripted walk cannot pass a fight)
+	bool ambListed;
+	Array<double> ambX, ambY;
+	Array<int> ambCause, ambPlace;
+	void ListAmbushers()
+	{
+		let ai = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush b;
+		while (b = AjarAmbush(ai.Next())) { ambX.Push(b.pos.x); ambY.Push(b.pos.y); ambCause.Push(b.args[0]); ambPlace.Push(b.args[4]); }
+		ambListed = true;
+	}
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
 		let a = e.Thing;
 		if (!a || !a.bIsMonster) return;
-		AjarAmbush from = null;
-		let it = BlockThingsIterator.Create(a, 4);
-		while (it.Next()) { let b = AjarAmbush(it.thing); if (b && (b.pos.xy - a.pos.xy).Length() < 1) from = b; }
-		int cause = from ? from.args[0] : 0, place = from ? from.args[4] : 0;
+		// its ambusher (gone by now: it spawns its monster on its spot and goes) by the spot, from the list taken at the start
+		if (!ambListed) return;
+		int cause = 0, place = 0;
+		for (int i = 0; i < ambX.Size(); i++) if ((a.pos.xy - (ambX[i], ambY[i])).Length() < 2) { cause = ambCause[i]; place = ambPlace[i]; }
 		let mo = players[consoleplayer].mo;
 		cameN++;
+		cameGone.Push(a);
 		int key = cause * 100 + place;
 		int k = cameKey.Find(key);
 		if (k < cameKey.Size()) cameCount[k]++;
@@ -3502,6 +3523,7 @@ class Map29Test : EventHandler
 	}
 	void CompaniesOnTheDaysWay()
 	{
+		if (!Companies6()) return;
 		string s = "";
 		for (int k = 0; k < cameKey.Size(); k++) s.AppendFormat(" cause %d place %d: %d (first at t=%d);", cameKey[k] / 100, cameKey[k] % 100, cameCount[k], cameFirst[k]);
 		Info("the companies that came on the day's way:" .. s);
