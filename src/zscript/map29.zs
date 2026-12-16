@@ -427,6 +427,16 @@ class Map29 : EventHandler
 	// the gate), at least CLEAR from every way that changes with the hour, and no monster awake with him its target.
 	const STREET_X1 = 2048; const STREET_X2 = 2400; const STREET_Y1 = -3840; const STREET_Y2 = 48;
 	const CLEAR = 96;
+	// --- The turn's company walks to him (stage 3, 2026-12-16; tools/map_secondfix.py PATROL_*) ------------------------
+	// Each monster that comes NOW after the turn (WorldThingSpawned) is the turn's company. LeadOut sends it through the
+	// doorway while it is NOW; once it is out of door 4 THEN (its AjarSense done with the opening) Patrol gives it Doom's
+	// own patrol: the first point of one of the two chains (by turns) as its goal and target, chasegoal off, so that
+	// Doom's chase walks it through the fallen gate and down the High Street to one of the market's west gateways and
+	// one that sees him on the way fights (Doom's chase looks all round for him while its target is a point). One that
+	// sees him as it comes out THEN (he by the gate, in the square) is not given a walk: it fights him there, as before.
+	// At a chain's end, or once it has had him for its target, it is left to Doom's chase and AjarSense (target him).
+	const PATROL_TID = 2900;               // chain k's first point: PATROL_TID + 20 k
+	const PATROL_CHAINS = 2;
 
 	bool morning;              // the morning has come (MorningHasCome)
 	int waitFrom;              // the tic the wait began; -1 not yet
@@ -460,6 +470,11 @@ class Map29 : EventHandler
 	double camX, camY, camZ, camFov;     // (CAM_*; the tests may try others before the scene)
 	int figMadeAt, figGoneAt, figBlocked, leafAt, doorwayAt, turnSays;   // (the tests)
 	Vector2 figFrom, figLast;
+	// the turn's company (Patrol): each monster, the tic it came, and its walk: 0 not out THEN yet, 1 + k on chain k,
+	// -1 left to Doom (it saw him, or its walk is done)
+	Array<Actor> doorCompany;
+	Array<int> doorCompanyAt, walkOf;
+	int walkers;
 	string whyNot;             // (the tests) why the morning has not begun, as of the last look
 	bool testHold;             // (the tests) the morning held while the conditions are looked at (whyNot still kept)
 
@@ -729,6 +744,52 @@ class Map29 : EventHandler
 		int t = level.maptime - turnAt;
 		if (!gateDown && t >= GATE_FALLS) GateFalls();
 		if (t >= COMPANY && t % 35 == 0) LeadOut(mo);
+		if (t >= COMPANY && t % 5 == 0) Patrol(mo);
+	}
+
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		let a = e.Thing;
+		if (turnAt < 0 || !a || !a.bIsMonster || a.pos.y < NOW_Y) return;
+		doorCompany.Push(a);
+		doorCompanyAt.Push(level.maptime);
+		walkOf.Push(0);
+	}
+
+	void Patrol(PlayerPawn mo)
+	{
+		bool him = mo && mo.health > 0;
+		for (int i = 0; i < doorCompany.Size(); i++)
+		{
+			let a = doorCompany[i];
+			if (!a || a.health <= 0 || walkOf[i] < 0) continue;
+			if (walkOf[i] == 0)
+			{
+				if (a.pos.y > NOW_Y) continue;                              // still NOW
+				let s = AjarSense(a.FindInventory("AjarSense"));
+				if (s && s.outOf) continue;                                 // coming out of door 4
+				if (him && a.CheckSight(mo)) { walkOf[i] = -1; continue; }  // he is in sight: it fights him here
+				int k = walkers++ % PATROL_CHAINS;
+				let p = level.CreateActorIterator(PATROL_TID + 20 * k).Next();
+				if (!p) { walkOf[i] = -1; continue; }
+				a.goal = p;
+				a.target = p;
+				a.bChaseGoal = false;
+				if (s) s.via = null;
+				if (a.SeeState && a.InStateSequence(a.CurState, a.SpawnState)) a.SetState(a.SeeState);
+				walkOf[i] = 1 + k;
+				continue;
+			}
+			// on its way: once it has him for its target (it saw him), or its chain is walked (no goal), Doom's
+			if (him && a.target == mo) { a.goal = null; walkOf[i] = -1; continue; }
+			if (!a.goal)
+			{
+				walkOf[i] = -1;
+				if (!him) continue;
+				a.target = mo;
+				if (a.SeeState && a.InStateSequence(a.CurState, a.SpawnState)) a.SetState(a.SeeState);
+			}
+		}
 	}
 
 	// The turn's company stands NOW: each monster in NOW's square is sent through the doorway after him, as a monster

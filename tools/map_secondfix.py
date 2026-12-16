@@ -1563,6 +1563,17 @@ for _spot in sum(WAVE_SPOTS, []):
 WAVES = [(0, [(3001, 4), (9, 3), (3004, 2)]),          # imps, shotgun zombies, zombiemen: 2 s after the turn
          (18, [(3002, 3), (3001, 2), (69, 1)]),        # demons, imps, a hell knight: 20 s
          (43, [(3005, 2), (65, 2)])]                   # cacodemons, chaingunners: 45 s
+# The turn's company's walk to the market (stage 3, 2026-12-16; map29.zs Map29.Patrol): Doom's own patrol points
+# (9024: args[0] the next point's tid), two chains from before door 4 THEN through the gate (fallen by then) and down
+# the High Street's carriageway, one to each of the market's west gateways and just inside it. Each monster of the
+# company, once it is out of door 4 THEN and does not see the player, is given the first point of a chain (by turns) as
+# its goal; one that sees him on the way fights (chasegoal off); at the chain's end it is left to Doom's chase and to
+# AjarSense. The points keep clear of the square's benches (between them), the forecourt's lamp and bench (west of
+# them) and the street's lamps (on the pavements). Chain k's points are PATROL_TID + 20 k + i.
+PATROL_TID = 2900
+PATROL_WAY = [(2200, 560), (2200, 200), (2288, 110), (2288, -20), (2140, -100), (2180, -500), (2224, -1300),
+              (2224, -2050), (2224, -2800)]
+PATROL_ENDS = [[(2300, -3296), (2470, -3296)], [(2300, -3552), (2470, -3552)]]     # the north and the south gateway
 # VIOLET's company (cause 10 + VIOLET, near): MAP01's own at MAP01's places, forty years early (BACK, the way back, below)
 CAST = [(3004, P(540, 470), 180, 640), (3004, P(600, 170), 180, 640),   # the hall's two zombies
         (3002, P(896, 180), 90, 448),                                   # the demon in the well
@@ -1683,6 +1694,11 @@ def morning():
                        skill=VILE_SKILL if kind == 64 else None)
     for kind, x, y in SUPPLIES:
         m.thing(x, y, kind)
+    for k, end in enumerate(PATROL_ENDS):
+        way = PATROL_WAY + end
+        for i, (x, y) in enumerate(way):
+            tid = PATROL_TID + 20 * k + i
+            m.thing(x, y, 9024, id=tid, args=(tid + 1 if i + 1 < len(way) else 0,))
 
 
 morning()
