@@ -5,20 +5,23 @@ realistic, so they are here, but in more mess?" Until then the heap was three st
 the hatch. It is the same heap at the same place doing the same job (the belt: a cause; then.zs moves the sectors
 tagged HEAP between their floors standing, setting 0, and running, setting 1), but a pile: crates of four kinds
 (the belt's own goods crate, a bigger one, a long low one and a tall one) lying at angles to each other, with
-uneven tops; some sunk between others, two broken open, a few rolled away round the foot on the bay's floor (each
-of those as high as its kind: it stands on the floor).
+uneven tops; a front course at the belt's end, one sunk between others, two broken open, a few rolled away round
+the foot on the bay's floor. Every crate that shows a side to the bay's floor is a whole crate over it (its top
+the floor and its height); between crates only narrow gaps in shadow, low and dark (no picture of crates on any
+flat face: the session's look at the first version, 2026-12-16).
 
   CRATES       the crates: (kind, its centre, the angle of its first edge, its top running, broken open)
   lay(c, ...)  the sectors NOW (the copy c), in the region REGION: each face of the drawing (tools/arrange.py)
-               takes, running, the top of the highest crate over it (or, between crates, a lower crate's top:
-               GAP_DOWN under the highest crate it touches, or the bay's floor outside the hatch), and standing what
+               takes, running, the top of the highest crate over it (or, between crates, a narrow gap GAP_DOWN
+               under the lowest crate it touches, or the bay's floor outside the hatch), and standing what
                was there before: the hatch's three steps down (STAIR) inside the hatch, the bay's floor outside it
   hook(m)      the crates' pictures on the lines (udmf's line_hook): a crate's side is one picture laid from its
                corner (the kind's face), a lid one flat laid from its corner (lid_raw); then.zs's Flat shows both
                while the floor stands raised, and the steps' faces again when it is down
   check()      the model of the walk (asserted at every build): running, a body 48 wide climbs from the bay's floor to
                the gallery by steps of 24 at most and back; standing it does not; nowhere a body 32 wide gets in
-               that it cannot get out of; at both states every place is within a step of some place 48 wide
+               that it cannot get out of; at both states every place is within a step of some place 48 wide; one
+               way up by steps of CLIMB (22) at most; looks(): whole crates over the floor, no gap wider than GAP_MAX
 """
 import math
 
@@ -31,8 +34,11 @@ HATCH = (1840, 1088, 2032, 1216)           # the hatch, the heap's place since i
 REGION = (1840, 1088, 2032, 1376)          # what lay() lays: the hatch and the bay's floor north of it (the heap's foot),
                                            # to the bay's own lines (map_longrun: no new cut through the bay's walls)
 STAIR = [(1840, -64), (1904, -88), (1968, -112)]      # standing: the hatch's steps down (x from, floor), to the cellar
-GAP_DOWN = 20                              # a gap between crates: a lower crate's top, this far under the highest it touches
-STEP = 24
+GAP_DOWN = 24                              # a gap between crates: this far under the lowest crate it touches (shadow)
+GAP_MAX = 20                               # ... and no square this wide fits in it (not a hole one could step into)
+STEP = 24                                  # Doom's step
+CLIMB = 22                                 # the way up: one by steps of this at most
+COURSE = 32                                # a crate seen from the bay's floor ends on a whole crate there
 
 # kinds: footprint (along the first edge, across it), height, lid flat, face pictures (first edge's, the other's)
 KINDS = {
@@ -42,32 +48,35 @@ KINDS = {
     "E": dict(size=(48, 48), h=64, lid="AJ21HL3", face=("AJ21HS4", "AJ21HS4")),       # a tall one
 }
 BROKEN = {"M": "AJ21HB1", "L": "AJ21HB2"}  # a lid broken open: boards gone, the straw in it
-GAP_LID, GAP_FACE = "AJ21HLG", "AJ21HSG"   # the crates under, seen between others (world-aligned)
+GAP_LID, GAP_FACE = "AJ21HLG", "AJ21HSG"   # a narrow gap between crates: dark boards in shadow
 FLOOR_SIDE = "AJDSTOR"                     # the hatch's steps' faces standing (as before: crates' sides)
 
 # The crates: kind, centre, angle (degrees, of the first edge), top running, broken open. Where two overlap, the
 # higher top is the one seen.
 CRATES = [
-    # the top, along the gallery's edge (34 to 38: a step of 22 or less onto the gallery at 56)
-    ("L", (2003, 1136), 91, 38, False),
-    ("M", (1991, 1193), -17, 34, False),
-    # the third (12 to 22)
-    ("M", (1949, 1121), 4, 20, True),
-    ("S", (1954, 1177), -33, 12, False),  # sunk between its neighbours
-    ("L", (1950, 1232), 8, 22, False),  # over the hatch's north edge
-    # the second (-2 to 2)
-    ("L", (1904, 1130), 94, 2, True),
-    ("M", (1893, 1196), 19, -2, False),
-    # the foot (-18 to -16)
-    ("M", (1882, 1126), -25, -18, False),
-    ("S", (1873, 1186), 14, -16, False),
-    ("L", (1880, 1255), -8, LOW + 24, False),  # on the bay's floor north of the hatch
-    # rolled away round the foot, on the bay's floor, and one stood on its end against the gallery's foot
-    ("S", (1940, 1346), -38, LOW + 32, False),
-    ("E", (2000, 1233), 15, LOW + 64, False),
+    # the front course at the belt's end, on the hatch's west edge: goods crates and a long low one, each a whole
+    # crate over the bay's floor, standing out unevenly; the first against the south wall
+    ("S", (1864, 1108), 9, LOW + 32, False),
+    ("L", (1869, 1161), 86, LOW + 24, False),
+    ("S", (1861, 1205), -11, LOW + 32, False),
+    # the second (0 to 4)
+    ("L", (1918, 1119), 8, 2, True),
+    ("M", (1911, 1176), 20, 4, False),
+    ("M", (1892, 1220), -8, LOW + 40, False),    # over the hatch's north edge: on the floor there
+    # the third (12 to 20)
+    ("M", (1964, 1117), 5, 20, False),
+    ("M", (1962, 1204), 11, LOW + 40, False),      # over the north edge, lower than its neighbours
+    ("S", (1958, 1166), -34, 12, False),          # sunk between its neighbours
+    # the top, along the gallery's edge (34 and 38: a step of 22 at most onto the gallery at 56)
+    ("L", (2002, 1125), 95, 38, False),
+    ("M", (1996, 1183), -11, 34, True),
+    ("E", (2001, 1232), 11, LOW + 64, False),     # a tall one, over the north edge against the gallery's foot
+    # round the foot on the bay's floor
+    ("L", (1884, 1254), -6, LOW + 24, False),
+    ("S", (1937, 1346), -39, LOW + 32, False),
 ]
 # (the places and angles moved by a few units from a first drawing so that no corner and no crossing lies within
-# 2.9 of a line it is not on (the crates' sides, the hatch's): no sector thinner than that; the goods crate rolled
+# 2 of a line it is not on (the crates' sides, the hatch's): no sector thinner than that; the goods crate rolled
 # furthest lies clear of the others and of the gallery's foot, where it made a nook a body 32 wide could stand in
 # and one 48 wide not)
 
@@ -122,8 +131,9 @@ class Heap:
             in_hatch = q[1] < HATCH[3]
             stand = next(f for x, f in reversed(STAIR) if q[0] >= x) if in_hatch else LOW
             self.faces.append(dict(poly=poly, owner=owner, hatch=in_hatch, stand=stand))
-        # running: a crate's top; between crates in the hatch a lower crate, GAP_DOWN under the highest crate it
-        # touches; outside the hatch the bay's floor
+        # running: a crate's top; between crates in the hatch a narrow gap in shadow, GAP_DOWN under the lowest
+        # crate it touches (Vadim's session, 2026-12-16: no picture of crates on a flat face); outside the hatch the
+        # bay's floor
         for f in self.faces:
             if f["owner"] >= 0:
                 f["run"] = self.crates[f["owner"]]["top"]
@@ -143,7 +153,7 @@ class Heap:
                 f["run"] = LOW
                 continue
             tops = [self.faces[j]["run"] for j in self.near[i] if self.faces[j]["owner"] >= 0]
-            f["run"] = max(LOW, max(tops, default=LOW + GAP_DOWN) - GAP_DOWN)
+            f["run"] = max(LOW, min(tops, default=LOW) - GAP_DOWN)
 
     # --- the sectors -----------------------------------------------------------------------------------------
     def lay(self, c, tag, **base):
@@ -235,9 +245,9 @@ class Heap:
                     out[gx, gy] = LOW
         return out
 
-    def walk(self, running, r, grid=4):
+    def walk(self, running, r, grid=4, step=STEP):
         """Where a body of half-width r stands (the highest floor under it) and which of those it reaches from the
-        bay's floor west of the heap by steps of STEP at most (drops any)."""
+        bay's floor west of the heap by steps of `step` at most (drops any)."""
         fl = self.floors(running, grid)
         k = r // grid
         stand = {}
@@ -252,7 +262,7 @@ class Heap:
             p = todo.pop()
             for d in ((grid, 0), (-grid, 0), (0, grid), (0, -grid)):
                 q = (p[0] + d[0], p[1] + d[1])
-                if q in stand and q not in seen and stand[q] - stand[p] <= STEP:
+                if q in stand and q not in seen and stand[q] - stand[p] <= step:
                     seen.add(q)
                     todo.append(q)
         return stand, seen
@@ -267,6 +277,10 @@ class Heap:
             up32 = any(st32[p] == GALLERY for p in got32)
             if running and not up48:
                 bad.append("running: no way 48 wide up to the gallery")
+            if running:
+                _, got22 = self.walk(True, 24, step=CLIMB)
+                if not any(st48[p] == GALLERY for p in got22):
+                    bad.append(f"running: no way 48 wide up by steps of {CLIMB} at most")
             if not running and up32:
                 bad.append("standing: a way up to the gallery")
             # back down: from every place the narrow body gets to in the region, the bay's floor again (reversed walk)
@@ -288,6 +302,31 @@ class Heap:
                 for dx in range(-8, 9, 4) for dy in range(-8, 9, 4))]
             if slots:
                 bad.append(f"{'running' if running else 'standing'}: {len(slots)} slot places, e.g. {slots[:4]}")
+        bad += self.looks()
+        return bad
+
+    def looks(self):
+        """What the pile must look like: every crate that shows a side to the bay's floor (outside the hatch, or at
+        the belt's end) ends on a whole crate there (its top over the floor its height and whole courses); no gap
+        between crates in the hatch is wider than GAP_MAX (a grid of 2: no square GAP_MAX wide in it)."""
+        bad = []
+        x1, y1, x2, y2 = HATCH
+        for n, k in enumerate(self.crates):
+            out = any(q[1] > y2 + 1 or q[0] < x1 + 8 for q in k["poly"])
+            h = KINDS[k["kind"]]["h"]
+            if out and (k["top"] - LOW < h or (k["top"] - LOW - h) % COURSE):
+                bad.append(f"crate {n} ({k['kind']}) seen from the floor: top {k['top']} is no whole crate over {LOW}")
+        free = set()
+        for gy in range(y1, y2, 2):
+            for gx in range(x1, x2, 2):
+                p = (gx + 1, gy + 1)
+                if not any(arrange.inside(p, k["poly"]) for k in self.crates):
+                    free.add((gx, gy))
+        w = GAP_MAX // 2
+        holes = [(gx, gy) for (gx, gy) in free
+                 if all((gx + 2 * a, gy + 2 * b) in free for a in range(w) for b in range(w))]
+        if holes:
+            bad.append(f"{len(holes)} gaps wider than {GAP_MAX}, e.g. {sorted(holes)[:4]}")
         return bad
 
     def picture(self, running, scale=2):
@@ -326,8 +365,7 @@ if __name__ == "__main__":
 # the bay's floor north of it; and the walk all round its foot on the bay's floor. Each leg is straight; walk_ok()
 # proves each leg on the model (a body 48 wide, steps of 24 at most, every place of the leg one it stands on).
 CLIMB_WEST = [(1800, 1260), (1820, 1200), (1860, 1150), (1900, 1140), (1944, 1140), (2000, 1140), (2096, 1140)]
-CLIMB_NORTH = [(1856, 1340), (1880, 1290), (1856, 1236), (1880, 1200), (1912, 1176), (1950, 1220), (1992, 1210),
-               (2096, 1210)]
+CLIMB_NORTH = [(1856, 1340), (1880, 1290), (1880, 1240), (1912, 1200), (1950, 1192), (2000, 1196), (2096, 1196)]
 ROUND_FOOT = [(1800, 1150), (1800, 1260), (1830, 1304), (1900, 1304), (1990, 1300)]
 
 

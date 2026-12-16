@@ -537,11 +537,11 @@ def causes(out):
 
 # === MAP21: the heap is a pile (tools/heap21.py; Vadim, 2026-12-16, image1) ==================================
 #   AJ21HS0..HS4     a crate's side, as wide as the crate's edge (S 32, M 48, L 64 and 48, E 48), 128 high, laid from
-#                    the crate's top down: the crate (its height), then in shadow the crates under it
+#                    the crate's top down: the crate (its height), then shadow (dark boards)
 #   AJ21HL0..HL3     a crate's lid (flats), drawn in the flat's top left corner as big as the crate (S 32 by 32, M
 #                    48 by 48, L 64 by 48, E 48 by 48), laid from the crate's corner (then.zs, Flat: user_raisedlay)
 #   AJ21HB1, HB2     the lids of an M and an L broken open: boards gone, the straw packed in it, a board fallen in
-#   AJ21HLG, HSG     between the crates: the crates under in shadow (a flat and a side, laid as they come)
+#   AJ21HLG, HSG     a narrow gap between crates: dark boards in shadow (a flat and a side, laid as they come)
 # Plywood and pine as the goods crates on the belt (gfx_dispatch.crate) and the steps' (AJDSTOR), forty years of
 # dust on every top: lids grey with it, the sides' upper edges too, cobweb in a corner or two.
 WOOD, WOOD_D, DUST, STRAW, IRON = (172, 128, 78), (96, 66, 38), (150, 144, 132), (204, 176, 98), (66, 60, 56)
@@ -589,22 +589,15 @@ def _crate_face(w, h, seed, boards=True):
 
 
 def _crate_side(w, h, seed):
-    """AJ21HS*: the crate (w by h) from its top, then the crates under it in shadow to 128."""
-    im = Img(w, 128, (20, 16, 12))
+    """AJ21HS*: the crate (w by h) from its top, then shadow under it to 128 (the dark boards of _between: what is
+    seen of the pile under a crate, between others; a crate on the bay's floor shows its height and no more:
+    tools/heap21.py, looks)."""
+    im = _between(seed + 11, 128, w)
     top = _crate_face(w, h, seed)
     for y in range(h):
         for x in range(w):
             im.set(x, y, top.px[y * w + x][:3])
-    y, k = h, 0
-    while y < 128:                                              # crates under it, each set off half a crate
-        under = _crate_face(32, 32, seed + 11 + k)
-        for yy in range(32):
-            f = max(0.4, 0.72 - 0.006 * (y + yy - h))           # darker the deeper
-            for x in range(w):
-                if 0 <= y + yy < 128:
-                    im.set(x, y + yy, shade(under.px[yy * 32 + (x + 16 * (k % 2)) % 32][:3], f))
-        im.rect(0, y, w, y + 2, (34, 26, 18))                   # the seam in shadow under the crate over it
-        y, k = y + 32, k + 1
+    im.rect(0, h, w, h + 2, (14, 10, 7))                        # the shadow right under it
     return im
 
 
@@ -663,28 +656,20 @@ def _crate_lid(w, d, seed, broken=False):
     return im
 
 
-def _between(seed, h):
-    """AJ21HLG (h 64, a flat) and AJ21HSG (h 128): the crates under, seen between others: in shadow, at angles,
-    straw fallen between."""
+def _between(seed, h, w=64):
+    """AJ21HLG (h 64, a flat) and AJ21HSG (h 128): a narrow gap between crates, in shadow: dark boards and no more
+    (Vadim's session, 2026-12-16: a picture of a heap of crates on a flat face reads as camouflage, not as crates)."""
     rnd = random.Random(seed)
-    im = Img(64, h, (40, 30, 20))
-    for _ in range(9 if h == 64 else 16):
-        cx, cy, a = rnd.uniform(0, 64), rnd.uniform(0, h), rnd.uniform(0, math.pi)
-        u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
-        f = rnd.uniform(0.42, 0.6)
-        for y in range(h):
-            for x in range(64):
-                for ox in (-64, 0, 64):                          # (it tiles)
-                    dx, dy = x - cx + ox, y - cy
-                    s, t = dx * u[0] + dy * u[1], dx * v[0] + dy * v[1]
-                    if abs(s) < 16 and abs(t) < 16:
-                        edge = abs(s) > 13 or abs(t) > 13
-                        im.set(x, y, shade(WOOD, (f * 0.6 if edge else f) * (1 + 0.08 * math.sin(t * 0.8))))
-    for _ in range(40):
-        x, y, a = rnd.uniform(0, 64), rnd.uniform(0, h), rnd.uniform(0, math.pi)
-        c = shade(STRAW, rnd.uniform(0.3, 0.5))
-        for t in range(rnd.randint(3, 6)):
-            im.set(round(x + t * math.cos(a)) % 64, round(y + t * math.sin(a)), c)
+    im = Img(w, h, (26, 20, 14))
+    x = 0
+    while x < w:                                                # boards across, each its own dark tone
+        bw = rnd.choice((8, 10, 12))
+        tone = rnd.uniform(0.17, 0.24)
+        for xx in range(x, min(w, x + bw)):
+            for y in range(h):
+                im.set(xx, y, shade(WOOD, tone * (1 + 0.08 * math.sin(y * 0.5 + xx) + rnd.uniform(-0.05, 0.05))))
+        im.rect(x, 0, x + 1, h, (10, 8, 6))                     # the joint
+        x += bw
     return im
 
 

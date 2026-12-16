@@ -894,7 +894,7 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 1936, OFF + 1500);
 		if (S()) Through(mo, 90);
 		if (S()) Wait(80);
-		if (S()) { Check("heapUp", abs(FZ(1904, 1130) - 2) < 1 && abs(FZ(1949, 1121) - 20) < 1 && abs(FZ(2003, 1136) - 38) < 1 && !InThen(mo), Where(mo)); Next(); }
+		if (S()) { Check("heapUp", abs(FZ(1918, 1119) - 2) < 1 && abs(FZ(1964, 1117) - 20) < 1 && abs(FZ(2002, 1125) - 38) < 1 && !InThen(mo), Where(mo)); Next(); }
 		if (S()) Go(mo, 1800, 1260);
 		Legs(mo, 7, 0, false);                                  // up the heap by its west line (MODE=44)
 		if (S()) { Check("galleryOnFoot", abs(mo.pos.z - 56) < 1, Where(mo)); Next(); }
@@ -1291,7 +1291,7 @@ class LongRunTest : EventHandler
 		if (S()) { Check("hungIn108", F(108).door == clocked, h.said); Next(); }
 		if (S()) { ShootAt(mo, 108, 128, (1936, OFF + 1100, 16)); Next(); }
 		if (S()) Wait(80);
-		if (S()) { Check("beltShotRunning", Cause(BELT).setting == 1 && abs(FZ(2003, 1136) - 38) < 1, String.Format("setting %d top crate %.1f", Cause(BELT).setting, FZ(2003, 1136))); Next(); }
+		if (S()) { Check("beltShotRunning", Cause(BELT).setting == 1 && abs(FZ(2002, 1125) - 38) < 1, String.Format("setting %d top crate %.1f", Cause(BELT).setting, FZ(2002, 1125))); Next(); }
 		if (S()) { ShootAt(mo, 108, 128, (1936, OFF + 1100, 16)); Next(); }
 		if (S()) Wait(80);
 		if (S()) { Check("beltShotStanding", Cause(BELT).setting == 0 && abs(FZ(2000, 1150) + 112) < 1, String.Format("setting %d step3 %.1f", Cause(BELT).setting, FZ(2000, 1150))); Next(); }
@@ -1810,7 +1810,7 @@ class LongRunTest : EventHandler
 	// on the bay's floor (ROUND_FOOT); the crates' tops where the model has them. The belt standing: the hatch's steps
 	// as ever, and no way up (a push east from the top step stays in the hatch).
 	static const double CLIMB_WEST[] = { 1800, 1260, 1820, 1200, 1860, 1150, 1900, 1140, 1944, 1140, 2000, 1140, 2096, 1140 };
-	static const double CLIMB_NORTH[] = { 1856, 1340, 1880, 1290, 1856, 1236, 1880, 1200, 1912, 1176, 1950, 1220, 1992, 1210, 2096, 1210 };
+	static const double CLIMB_NORTH[] = { 1856, 1340, 1880, 1290, 1880, 1240, 1912, 1200, 1950, 1192, 2000, 1196, 2096, 1196 };
 	static const double ROUND_FOOT[] = { 1800, 1150, 1800, 1260, 1830, 1304, 1900, 1304, 1990, 1300 };
 	// walk the points of a line, forward (back = false) or back: a step each
 	void Legs(Actor mo, int n, int which, bool back)
@@ -1834,9 +1834,10 @@ class LongRunTest : EventHandler
 		}
 		if (S())
 		{
-			Check("heapTops", abs(FZ(1904, 1130) - 2) < 1 && abs(FZ(1949, 1121) - 20) < 1 && abs(FZ(2003, 1136) - 38) < 1
-				&& abs(FZ(1991, 1193) - 34) < 1 && abs(FZ(1880, 1255) + 16) < 1 && abs(FZ(1940, 1346) + 8) < 1,
-				String.Format("%.1f %.1f %.1f %.1f %.1f %.1f", FZ(1904, 1130), FZ(1949, 1121), FZ(2003, 1136), FZ(1991, 1193), FZ(1880, 1255), FZ(1940, 1346)));
+			Check("heapTops", abs(FZ(1918, 1119) - 2) < 1 && abs(FZ(1964, 1117) - 20) < 1 && abs(FZ(2002, 1125) - 38) < 1
+				&& abs(FZ(1996, 1183) - 34) < 1 && abs(FZ(1884, 1254) + 16) < 1 && abs(FZ(1937, 1346) + 8) < 1
+				&& abs(FZ(1869, 1161) + 16) < 1 && abs(FZ(1864, 1108) + 8) < 1,
+				String.Format("%.1f %.1f %.1f %.1f %.1f %.1f %.1f %.1f", FZ(1918, 1119), FZ(1964, 1117), FZ(2002, 1125), FZ(1996, 1183), FZ(1884, 1254), FZ(1937, 1346), FZ(1869, 1161), FZ(1864, 1108)));
 			Check("doorInHand", h.carried == clocked);
 			Pose(mo, 1800, 1260, 0);
 			Next();
@@ -1846,9 +1847,9 @@ class LongRunTest : EventHandler
 		Legs(mo, 7, 0, true);
 		if (S()) { Check("downByTheWestLine", abs(mo.pos.z + 40) < 1, Where(mo)); Next(); }
 		if (S()) Go(mo, 1856, 1340);
-		Legs(mo, 8, 1, false);
+		Legs(mo, 7, 1, false);
 		if (S()) { Check("upByTheNorthLine", abs(mo.pos.z - 56) < 1, Where(mo)); Next(); }
-		Legs(mo, 8, 1, true);
+		Legs(mo, 7, 1, true);
 		if (S()) { Check("downByTheNorthLine", abs(mo.pos.z + 40) < 1, Where(mo)); Next(); }
 		Legs(mo, 5, 2, true);
 		if (S()) { Check("roundTheFoot", mo.pos.z < -23 && mo.pos.x < 1840 && abs(mo.pos.y - 1150) < 8, Where(mo)); Next(); }     // on the belt by the heap's west foot
@@ -1858,7 +1859,7 @@ class LongRunTest : EventHandler
 		if (S())
 		{
 			Check("hatchStepsStanding", abs(FZ(1872, 1150) + 64) < 1 && abs(FZ(1936, 1150) + 88) < 1 && abs(FZ(2000, 1150) + 112) < 1
-				&& abs(FZ(1880, 1255) + 40) < 1, String.Format("%.1f %.1f %.1f %.1f", FZ(1872, 1150), FZ(1936, 1150), FZ(2000, 1150), FZ(1880, 1255)));
+				&& abs(FZ(1884, 1254) + 40) < 1, String.Format("%.1f %.1f %.1f %.1f", FZ(1872, 1150), FZ(1936, 1150), FZ(2000, 1150), FZ(1884, 1254)));
 			Pose(mo, 1872, 1150, 0);
 			Next();
 		}
