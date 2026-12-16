@@ -1783,7 +1783,8 @@ def depot_side(cp, tag, control):
     day = cp.when in (THEN, BEFORE)
     P = depot_place(cp)
     square22.standin_yard(m, P, t=L["depot"], light=L["light"], floor_flat="AJJ1OC" if day else "AJQOC")
-    square22.roof_over(m, P, (416, 384, 512, 448), SHELTER_TOP, square22.FENCE_TOP, tag=tag, control=control,
+    square22.depot_fascia(P, L["lane_fascia"])
+    square22.roof_over(m, P, square22.DEPOT_PORCH, SHELTER_TOP, square22.FENCE_TOP, tag=tag, control=control,
                        light=L["light"], sides=L["lane_fascia"])
     band, nxt = square22.band(m, P, fence=L["fence"], brick="AJJ1DB0" if day else "AJQB",
                               top="AJJ1OC" if day else "AJQOC", west=HOUSE_W, east=HOUSES_E, t=L["depot"],

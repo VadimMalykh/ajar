@@ -654,6 +654,8 @@ DEPOT_TAG = 2930                        # (THEN's three; NOW's from DEPOT_TAG + 
 def depot_side(cp, *, t, light, fence, brick, flat, porch_edge, porch_brick, tag, control):
     used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
     square22.standin_yard(m, cp, t=t, light=light, floor_flat=flat)
+    assert LANE_PORCH == square22.DEPOT_PORCH
+    square22.depot_fascia(cp, porch_edge)
     square22.roof_over(m, cp, LANE_PORCH, 128, square22.FENCE_TOP, tag=tag, control=control, light=light,
                        sides=porch_edge)
     band, end = square22.band(m, cp, fence=fence, brick=brick, top=flat, west="AJ29QW", east=HOUSES_E, t=t, light=light,

@@ -112,7 +112,8 @@ NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 1
          "AJ29FB": 48, "AJ29FG": 48, "AJ29FS": 28, "AJYBO3": 128, "AJYR03": 256, "AJYHC3": 128, "AJYHF3": 128,
          "AJBGN": 1024, "AJBGW": 448, "AJBGE": 448,
          "AJ22BRN": 128, "AJ22BFN": 128, "AJ22BSN": 128,
-         "AJ22BEN": 32, "AJ22BLN": 32, "AJ22BIN": 24, "AJYSD3": 96, "AJYSE3": 80}
+         "AJ22BEN": 32, "AJ22BLN": 32, "AJ22BIN": 24, "AJYSD3": 96, "AJYSE3": 80,
+         "AJQDF": 96}           # (the depot's porch's edge: its 96 front, gfx_square.DEPOT_FASCIA_W)
 FLATS = {n for n, k in KIND.items() if k in ("flat", "street")}
 WIDTH1 = {"front": 512, "stone": 512, "render": 512, "back": 512, "wall": 256, "fence": 256, "flat": 256, "street": 256}
 CODES = {"AJ9YB1": "9YB", "AJ9YP1": "9YP", "AJ4Y1W": "4YW", "AJ28DKB": "DKB", "AJ28DBN": "DBN", "AJ28DBL": "DBL",

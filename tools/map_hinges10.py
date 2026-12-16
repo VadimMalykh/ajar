@@ -670,7 +670,7 @@ m.cut((256, 192 + DY), (320, 192 + DY))
 m.line((256, 192 + DY), (320, 192 + DY), mid="AJ22GLN")
 DEPOT_TAG = 2260
 _dctl = (min(p[0] for poly in m.polys for p in poly) - 768, 0)
-square22.roof_over(m, HERE, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=DEPOT_TAG, control=_dctl, light=NIGHT,
+square22.roof_over(m, HERE, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=DEPOT_TAG, control=_dctl, light=NIGHT,
                    sides=Q("AJQDF") or "AJTRIM")
 square22.roof_over(m, HERE, (-64, 192 + DY, 64, 256 + DY), square22.FENCE_TOP, square22.FENCE_TOP + 16,
                    tag=DEPOT_TAG + 1, control=(_dctl[0], 96), light=NIGHT, sides="AJTRIM")

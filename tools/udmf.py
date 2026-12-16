@@ -247,6 +247,9 @@ class Map:
             # the side's middle y offset (hw_walls.cpp BuildFFBlock). A picture meant from a lower lintel down (a door
             # place's blind, 96 high under the bus's 144) takes BUS_H minus that lintel here (task notes-square)
             midraise += p.pop("headrow", 0)
+            # headcol: the same along it, the picture laid from this far into it (a picture wider than the line on a
+            # 3D floor's side: square22.depot_fascia, DEPOT whole on the porch's 64 ends)
+            headcol = p.pop("headcol", 0)
             mid = p.pop("mid", None)
             midboth = p.pop("midboth", False)
             midscale = p.pop("midscale", None)     # (x, y): the middle texture's scale on both sides (ajarmap.recess, fit)
@@ -284,6 +287,9 @@ class Map:
                 if midraise:
                     for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
                         sd["offsety_mid"] = float(midraise)
+                if headcol:
+                    for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
+                        sd["offsetx_mid"] = sd.get("offsetx_mid", 0.0) + headcol
                 if midscale:
                     for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
                         sd.update(scalex_mid=float(midscale[0]), scaley_mid=float(midscale[1]))

@@ -695,7 +695,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
         floor=0, light=lt, ftex=ASPHALT, wall=FENCE, **SKY)
     for b, back in square22.BENCHES[2:]:
         square22.lay_bench(m, ab(b), back, now=False)
-    porch(th, (416, 384, 512, 448), EDGE["depot"], "SEW")
+    porch(th, (416, 384, 512, 448), EDGE["depot"], "SEW")    # (its ends laid as square22.depot_fascia, below)
     for a, b, tex in POSTERS[1:]:
         piece(th, a, b, mid=tex)
     wx1, wx2 = 432, 496                                  # the wicket's foot: 48 up into its passage
@@ -932,7 +932,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     # fence (the wicket's squeeze keeps its head: a 3D floor down to 112), the yard's walls the garage's and its wings'
     depot_tag = next_tag
     dctl = (control[0] - 256, control[1])
-    square22.roof_over(m, sqp, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=depot_tag, control=dctl, light=lt,
+    square22.depot_fascia(sqp, EDGE["depot"])
+    square22.roof_over(m, sqp, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=depot_tag, control=dctl, light=lt,
                        sides=EDGE["depot"])
     square22.roof_over(m, sqp, (-64, 544, 64, 608), square22.FENCE_TOP, square22.FENCE_TOP + 16, tag=depot_tag + 1,
                        control=(dctl[0], dctl[1] + 96), light=lt, sides="AJTRIM")

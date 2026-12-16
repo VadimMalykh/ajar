@@ -325,6 +325,24 @@ def porch(cp, box, tex, sides, peg=True):
         cp.line(*ends[side], upper=tex, **(dict(dontpegtop=True) if peg else dict(exact=True)))
 
 
+# the depot's porch over the wicket's foot on the lane's side: its edge (DEPOT) on its front (S, 96 wide) and its two
+# ends (E, W, 64 deep), the sides of its roof's 3D floor (roof_over). The picture is 96 wide (gfx_square.DEPOT_FASCIA_W):
+# whole on the front, and on each end laid from 16 in (udmf headcol: a 3D floor's side takes the line's middle x
+# offset), so that every face shows one whole DEPOT in its middle (task notes-square, 2026-12-16: a 64 picture read
+# DEPOT and then a cut "DEP" on the front)
+DEPOT_PORCH = (416, 384, 512, 448)
+DEPOT_FASCIA_END = 16
+
+
+def depot_fascia(cp, tex):
+    """The depot's porch's edge `tex` on its front and its ends (cp's time, its line() in NOW's coordinates)."""
+    x1, y1, x2, y2 = DEPOT_PORCH
+    assert (x2 - x1, y2 - y1) == (96, 64) and (x2 - x1 - 64) // 2 == DEPOT_FASCIA_END
+    cp.line((x1, y1), (x2, y1), upper=tex, exact=True)
+    for a, b in (((x2, y1), (x2, y2)), ((x1, y2), (x1, y1))):
+        cp.line(a, b, upper=tex, exact=True, headcol=DEPOT_FASCIA_END)
+
+
 def pieces(cp, fixed, starts, axis, tex, **k):
     for s in starts if tex else ():
         a, b = ((s, fixed), (s + 64, fixed)) if axis == "x" else ((fixed, s), (fixed, s + 64))
@@ -370,7 +388,8 @@ def ground(m, cp, *, now, light, livery):
         ((416, 384, 512, 448), low(wall=Q("AJQB"))),                             # under the depot's gate
         ((-192, 304, -64, 336), SEAT), ((64, 304, 192, 336), SEAT),
     ], floor=0, light=L, **PAVE, **SQUARE)
-    porch(cp, (416, 384, 512, 448), Q("AJQDF"), "SEW", peg=False)
+    if LOOK:
+        depot_fascia(cp, "AJQDF")
     pieces(cp, 448, (-448, 256), "x", Q("AJQFA"))
     pieces(cp, 448, (-128,), "x", Q("AJQFB"))
     pieces(cp, 640, (64,), "y", Q("AJQFA"))
