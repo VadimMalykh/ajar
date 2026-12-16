@@ -459,6 +459,13 @@ def gateway(m, cp, *, now, light):
     # (the gate's closing line, the bars THEN, the panel NOW, is street()'s, after the forecourt behind it)
 
 
+def gate_fence(m, si, other):
+    """Whether the line between sectors si and other is a side of the gateway's fence (gateway(): a body): its panels
+    are laid from its top, not carried down from the street's sky (map_hinges10.carried, map_dayreturn.carried)."""
+    return any(s["ftex"] == "AJTRIMF" and s["floor"] == PIER_TOP and s["side"] in {k["fence"] for k in HS_LOOK.values()}
+               for s in (m.sectors[si], m.sectors[other]))
+
+
 def high_front(m, cp, x, y1, y2, tex, windows=()):
     """A run of a front at x from y1 to y2 (NOW's coordinates) in `tex`, the pieces starting at `windows` (y,
     texture) 64 long in theirs (map_secondfix.front)."""
