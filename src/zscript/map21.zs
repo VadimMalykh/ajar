@@ -1389,7 +1389,7 @@ class LongRunTest : EventHandler
 		// --- the pocket is the corridor (PLAN.md, "MAP21: the pocket is the corridor"): the two times one place
 		if (S()) { View(mo, "the pocket THEN looking north: through the night grille the corridor at night, its night lamps, its doors shut", 1408, OFF + 420, 90); Next(); }
 		if (S()) Wait(139);
-		if (S()) { View(mo, "the same spot NOW: the grille's wreck (stubs in the walls and at the ceiling, bars on the floor), the corridor", 1408, 420, 90); Next(); }
+		if (S()) { View(mo, "the same spot NOW: the grille's wreck (stubs in the walls, the floor and the ceiling, a piece of rail hanging, bars on the floor), the corridor", 1408, 420, 90); Next(); }
 		if (S()) Wait(139);
 		if (S()) { View(mo, "the pocket THEN facing west from 123: the turnstile, the clock", 1460, OFF + 470, 180); Next(); }
 		if (S()) Wait(139);
