@@ -337,9 +337,43 @@ class AjarHandler : EventHandler
 	AjarDoor carried;
 	int testTic;
 
+	// --- the doors as they hang now ----------------------------------------
+	// What every monster's look through the doors needs (enemies.zs, AjarSense.Look, four times a second each): made
+	// once a tic for all of them, and again when a door is hung or taken (Link). Until 2026-12-16 each look walked the
+	// level's whole list of things three times and more for it; with 425 monsters on one tic in four that was most of
+	// MAP25's time (Vadim: "very big maps ... are working with very bad" frame rate; PLAN.md, his notes of 2026-12-16).
+	transient int nowTic;                 // level.maptime + 1 when made; 0: to be made
+	transient Array<AjarDoor> nowDoors;   // the hung doors whose two lines exist, in the things' order
+	transient Array<int> nowA, nowB;      // ...the frame's line, the far side's
+	transient bool nowTrio, nowHatch;     // some leaf of a Trio in the level (trio.zs); some hatch set with its door (hatch.zs)
+	transient int senses;                 // how many AjarSense were given: each looks on its own tic of four
+	void Now()
+	{
+		if (nowTic == level.maptime + 1) return;
+		nowTic = level.maptime + 1;
+		nowDoors.Clear(); nowA.Clear(); nowB.Clear();
+		nowTrio = false;
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(it.Next()))
+		{
+			if (AjarTrio.IsTrio(d)) nowTrio = true;
+			if (!d.frame) continue;
+			Line a = FindLine(d.frame.args[0]);
+			Line b = FindLine(d.args[0]);
+			if (!a || !b) continue;
+			nowDoors.Push(d); nowA.Push(a.Index()); nowB.Push(b.Index());
+		}
+		nowHatch = false;
+		let ht = ThinkerIterator.Create("AjarHatchSet", Thinker.STAT_DEFAULT);
+		AjarHatchSet hs;
+		while (hs = AjarHatchSet(ht.Next())) if (hs.door) { nowHatch = true; break; }
+	}
+
 	// --- portal plumbing -------------------------------------------------
 	void Link(int fromLine, int toLine, string blankTex)
 	{
+		nowTic = 0;                   // the doors as they hang are to be read again (Now)
 		if (!fromLine) return;        // a Pair leaf whose twin hangs nowhere has no far side
 		// a Doom key door not yet opened with its key (doomlab.zs, keyed): no portal on its face while it is locked,
 		// so that USE at it reaches Doom's lock (GZDoom gives no USE to the special of a line that is a portal); and
@@ -4581,7 +4615,7 @@ class AjarOrrery : AjarExhibit
 
 class AjarGlobe : AjarExhibit
 {
-	States { Spawn: AJGB A -1; Stop; }
+	States { Spawn: AJGQ A -1; Stop; }   // AJGQ: AJGB until 2026-12-16 (gfx_things.globe; the gate lab's leaf 2 is AJGB A0)
 }
 
 // And in MAP08's: what a department store has standing about.

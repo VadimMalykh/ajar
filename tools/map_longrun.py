@@ -69,6 +69,7 @@ import budget
 import map_institute1 as I1
 import post21                       # the security post and the corridor's first stretch: MAP25 lays them too
 import puzzle21
+import heap21                       # the heap of crates in the goods bay
 from ajarmap import RED, BLUE, GREEN, far_id
 from ajarthen import Times, Part, NOW, THEN, THEN_ID, heights
 from udmf import Map
@@ -151,7 +152,7 @@ BOLTS = 2100            # the vestibule's two bolted doors (ajarmap.bolted)
 SHUTTER = 2101          # the brass shutter THEN (opened by the machine)
 MACHINE_LIGHT = 2102    # the hall THEN: brighter once the machine runs
 BASIN, PDOOR, LAMP = 2110, 2111, 2112       # the cellar's pit (ajarwater), the store's pressure door, its lamps
-HEAP = 2120             # the heap's steps (the belt)
+HEAP = 2120             # the heap's sectors (the belt; tools/heap21.py)
 HOLES = 2130            # optics' three holes (the beam)
 BELT_TAG = 921          # THEN's belt (ajarmap.BELT_TAG + 21)
 VALVE, BELT, BEAM = 11, 12, 13              # the causes' tids (then.zs, map21.zs)
@@ -388,7 +389,10 @@ POCKET_NOW = 136                # NOW the first stretch is lighter than the rest
 FLOOR_BARS = [((1344, 576, 1408, 640), "AJ21GB1"), ((1408, 640, 1472, 704), "AJ21GB2")]   # NOW: bars lying there
 fit(t.now, (1312, 160, 1504, 640), [(r, dict(ftex=f)) for r, f in FLOOR_BARS if r[1] < 640], **CORR, light=POCKET_NOW)
 fit(t.now, (1312, 640, 1504, 2256), [(r, dict(ftex=f)) for r, f in FLOOR_BARS if r[1] >= 640], **CORR, light=104)
-t.now.line(*GRILLE, mid="AJ21GRW", midboth=True)                                # its wreck: stubs, nothing in the way
+# its wreck: stubs, nothing in the way; one picture across the corridor, laid on each piece of the line where it
+# lies (exact): the floor's bars cut the line at 1344, 1408 and 1472, and each piece had begun the picture again,
+# so that the stubs set in the west wall hung in the air across the corridor (Vadim, 2026-12-16, image13)
+t.now.line(*GRILLE, mid="AJ21GRW", midboth=True, exact=True)
 post21.stretch(t.then)
 post21.night(t.then, 2256)          # beyond the grille THEN: dim, the tubes out, a night lamp's pool every 256
 post21.grille(t.then)
@@ -537,13 +541,27 @@ UP_ = 56                                                                        
 RACKS = [(1616, 1376, 1696, 1440), (1760, 1376, 1840, 1440)]
 MOTOR = (1568, 1216, 1632, 1264)                    # THEN the belt's motor, at the flap's end, north of the belt
 BAY_CONSOLE = (1760, 1488, 1840, 1536)              # THEN a console against the north wall, west of the lever
-HEAP_STEPS = [(1840, -64, -16), (1904, -88, 8), (1968, -112, 32)]               # x, floor standing (0), running (1)
+# The heap NOW: a pile of crates over the hatch and round its foot while the belt has run, the hatch's three steps
+# down to the cellar while it has not (tools/heap21.py; Vadim, 2026-12-16, image1: until then three straight
+# terraces of equal boxes, HEAP_STEPS = [(1840, -64, -16), (1904, -88, 8), (1968, -112, 32)], x, standing, running)
+HEAPED = heap21.Heap()
+assert (heap21.LOW, heap21.GALLERY) == (LOW, UP_), "the heap's model: the bay's floor and the gallery's"
+assert not HEAPED.check(), HEAPED.check()
+for _name, _states in (("CLIMB_WEST", (True,)), ("CLIMB_NORTH", (True,)), ("ROUND_FOOT", (True, False))):
+    for _run in _states:
+        _ok, _, _bad = heap21.walk_ok(HEAPED, getattr(heap21, _name), _run)
+        assert _ok, (_name, _run, _bad)
+    # (the test walks them: map21.zs, MODE=44, the same points)
+    _zs = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "zscript", "map21.zs")).read()
+    _pts = [v for p in getattr(heap21, _name) for v in p]
+    assert f"static const double {_name}[] = {{ {', '.join(str(v) for v in _pts)} }};" in _zs, f"map21.zs's {_name}"
 # The belt, at both times: out of the goods-in flap in the west wall, east along the south side to the hatch
 # (the heap's footprint). THEN it runs and crates ride it into the hatch, an open hole, railed (players may
 # not cross its rail, monsters not its north side; crates drop through), dark inside; new ones come out of the flap
 # (AjarGoodsIn, map21.zs). NOW the same belt, rusted and still; the flap shut; the crates that stood on it
 # THEN stand on it in dust while it never ran; the hatch is the stair down or under the heap.
 FLAP, BELT_END, HATCH = 1520, 1840, (1840, 1088, 2032, 1216)        # the goods-in alcove THEN is FLAP..1568
+assert HATCH == heap21.HATCH and BELT_END == heap21.REGION[0]
 HATCH_FLOOR = LOW - 128
 BELT_SPEED = 2          # units a tic: a crate takes about 4 s from the flap to the hatch (MODE=4 measures it)
 # RED's cage (PLAN.md, "MAP21: the lobby and the gallery THEN as designed"): the gallery's north end, its own floor of
@@ -560,9 +578,7 @@ for c in t.copies:
     feats += [(CAGE, dict(floor=UP_, side=Part("B6"), ftex=Part("PT"), d_cage=True))]
     feats += [((1568, 1120, BELT_END, 1216), None)]                                 # the belt's band
     if c.now:
-        feats += [((x, 1088, x + 64, 1216), dict(floor=f0, side="AJDSTOR", id=HEAP,
-                                                 raw=heights(floors=(f0, f1), raised="AJDSTOF")))
-                  for x, f0, f1 in HEAP_STEPS]
+        feats += [(heap21.REGION, None)]                                            # the heap's: laid below
         feats += [(r, dict(ftex="AJIFR2")) for r in RACKS + [MOTOR, BAY_CONSOLE]]  # where the apparatus stood
     else:
         feats += [(HATCH, None)]
@@ -570,6 +586,8 @@ for c in t.copies:
         feats += [(MOTOR, dict(floor=LOW + 48, ftex=ap("BT", "belt"), side=ap("BM", "belt"))),
                   (BAY_CONSOLE, dict(floor=LOW + 48, ftex=ap("CK", "consoles"), side=ap("CN", "consoles")))]
     fit(c, (1568, 1088, 2160, 1536), feats, **BAY)
+    if c.now:
+        HEAPED.lay(c, HEAP, **BAY).hook(m)
     first = len(m.sectors)
     ajarmap.belt(m, c.P((1568, 1168)), c.P((BELT_END, 1168)), BELT_TAG if c.then else 0, floor=LOW, scroll=False,
                  light=c.light)

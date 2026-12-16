@@ -814,6 +814,8 @@ def carried(ld, sides, a, b, si, other, given):
         return                          # to the fence's top as the fence's one-sided pieces were, not from the lane's sky
     if re.match(r"^AJ[A-Z]US", given["lower"] or ""):  # a block bus's face: its panels laid from their foot, as bus() lays
         return                                          # them (a plain panel was carried down from the strip's sky)
+    if square22.gate_fence(m, si, other):       # the gateway's fence, a body: its panels from its top
+        return
     for part, flag, shows in (("top", "dontpegtop", lambda s, o: s["ceil"] > o["ceil"]),
                               ("bottom", "dontpegbottom", lambda s, o: o["floor"] > s["floor"])):
         seen = [(k, m.sectors[x]) for k, x, y in (("sidefront", si, other), ("sideback", other, si))

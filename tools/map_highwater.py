@@ -2738,6 +2738,30 @@ MEASURE.append(f"  music by the fight (music20.zs): the second half {', '.join(m
 if _problems or _second:
     raise SystemExit("MAP20: the music by place: " + "; ".join(_problems + _second) + "\n" + "\n".join(MEASURE))
 
+# the Pair's company gets an arch-vile (Vadim, 2026-12-16, his image2 from the tunnel with the company dead at its
+# mouth: "second ambush, when I go here with pair door, can we add arch-vile?"). One, with the machine hall's company
+# (cause 66, near 640, as they), on every skill as the upper yard's; in the hall's north-east corner: as far from the
+# tunnel's mouth (x 5600, y 1248..1376) as the hall allows and out of the straight line through it, so that from the
+# tunnel a step to the mouth's north side puts its edge between them; 195 from the exit door's nearest corner. With it
+# a cell pack and a medikit inside the hall by the mouth's south edge (the budget held at x2: the vile's 700 hp). Placed
+# after every other thing, so that no thing's number, line id or proof moves, nor the ambushers' thinning (below)
+PAIR_VILE = (6016, 1536)
+PAIR_VILE_SUPPLY = [(17, 5624, 1208), (2012, 5624, 1168)]
+for _x, _y, _r in [PAIR_VILE + (R.get(VILE, 20),)] + [(x, y, 16) for _, x, y in PAIR_VILE_SUPPLY]:
+    assert MH[0] + _r < _x < MH[2] - _r and MH[1] + _r < _y < MH[3] - _r, "the vile's or its supply's spot is out of the hall"
+    assert not any(max(abs(_x - tx), abs(_y - ty)) < _r + tr + 8 for tx, ty, tr in TAKEN), f"({_x}, {_y}) is taken"
+    TAKEN.append((_x, _y, _r))
+assert math.hypot(PAIR_VILE[0] - EX, max(EXIT_MOUTH[0] - PAIR_VILE[1], 0, PAIR_VILE[1] - EXIT_MOUTH[1])) >= 128, \
+    "the vile within 128 of the exit door"
+assert not TUNNEL[1] <= PAIR_VILE[1] <= TUNNEL[3], "the vile in the line through the tunnel's mouth"
+_count = m.ambushers         # (it takes no turn in the thinning's count: the classic package's wing, map_parts, counts its
+                            # ambushers on from the level's, and theirs are thinned as before; this one has its own skill)
+ajarmap.ambush(m, PAIR_COMPANY, VILE, PAIR_VILE, angle=208, near=640, skill=1, arg=BRASS_S)   # (facing the mouth)
+m.ambushers = _count
+COMPANY.setdefault("mh (ambush)", {})[VILE] = 1
+for _kind, _x, _y in PAIR_VILE_SUPPLY:
+    m.thing(_x, _y, _kind)
+
 if __name__ == "__main__":
     import sys
     if "-m" in sys.argv:
