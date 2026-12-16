@@ -35,7 +35,7 @@ end, with how the check was made and what it cannot see.
 
 ***Owed: doors through which Vadim's renderer may draw a foreign room*** (2026-12-16, found with MAP26's ceiling behind
 GREEN, which is mended). His GLES renderer does not clip what lies behind an open door's far side. `tools/portalcheck.py`
-names 136 doors, in 31 maps or so, where a foreign floor or ceiling COULD show; most will not. One job of its own: a view
+names 135 more doors, in 33 maps (the labs among them), where a foreign floor or ceiling COULD show; most will not. One job of its own: a view
 through each under `+vid_preferbackend 2`, then mend only what is seen (as MAP26's: the far side moved to a wall with
 nothing behind it). The list: "Portals GLES can draw a foreign sector through", near the end of this file.
 
