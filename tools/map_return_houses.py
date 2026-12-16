@@ -131,7 +131,11 @@ def gate(S, light, sky_tag):
     wf, ef = HS["WF"], HS["EF"]
     street_sky = dict(ceil=SKY_TOP, ctex="F_SKY1", light=light)
     S.cut((wf, GATE_Y), (p1, GATE_Y), (GATE[0], GATE_Y), (GATE[1], GATE_Y), (q2, GATE_Y))
-    S.sector(rect(wf, GATE_BACK, p1, GATE_Y), floor=0, ftex=HS_LOOK["slabs"], wall=HOUSES_W, **street_sky)
+    # (a body since 2026-12-16, the piers' depth and height: until then a middle texture across the line at GATE_Y, which
+    # stopped him and the monsters and let sight, shots and fireballs through: Vadim, "monsters can shoot me through the
+    # fence")
+    S.sector(rect(wf, GATE_BACK, p1, GATE_Y), floor=SKY_LOW, ftex="AJTRIMF", wall=HOUSES_W, side=HS_LOOK["fence"],
+             **street_sky)
     pier = dict(street_sky, floor=SKY_LOW, ftex="AJTRIMF", wall=GATE_STONE, side=GATE_STONE)
     S.sector(rect(p1, GATE_BACK, p2, GATE_Y), **pier)
     S.sector(rect(q1, GATE_BACK, q2, GATE_Y), **pier)
@@ -143,8 +147,7 @@ def gate(S, light, sky_tag):
         S.line((x1, GATE_Y), (x2, GATE_Y), lower=GATE_STONE, blocking=True)
     for x in GATE:                                              # their returns to the passage, pegged as the faces
         S.line((x, GATE_BACK), (x, GATE_Y), lower=GATE_STONE)
-    S.line((wf, GATE_Y), (p1, GATE_Y), mid=HS_LOOK["fence"], midboth=True, blocking=True, dontpegbottom=True,
-           exact=True)
+    S.line((wf, GATE_Y), (p1, GATE_Y), lower=HS_LOOK["fence"], blocking=True, exact="lower")
     # the forecourt with the gate's bench, the street (pavements and the carriageway), the cross street
     WF, EF, (CW1, CW2), FORE_S, END = wf, ef, HS["CW"], HS["FORE_S"], HS["END"]
     (XS1, XS2), (CS1, CS2) = HS["CROSS_X"], HS["CROSS"]
@@ -456,8 +459,8 @@ def sky_rule(cp):
     for (a, b), tex in ((((wf, GATE_Y), (wf, GATE_Y + RING)), HOUSE_W), (((ef - RING, GATE_Y), (ef, GATE_Y)), HOUSES_E)):
         p = props_at(m, cp.P(a), cp.P(b))
         assert p.get("upper") == tex and p.get("dontpegtop"), f"MAP28's sky rule: no return at {a}-{b} ({p})"
-    for (a, b), tex in ((((wf, GATE_Y), (GATE_PIERS[0][0], GATE_Y)), HS_LOOK["fence"]),
-                        (((GATE[0], GATE_BACK), (GATE[1], GATE_BACK)), GATE_BARS)):
+    for (a, b), tex, part in ((((wf, GATE_Y), (GATE_PIERS[0][0], GATE_Y)), HS_LOOK["fence"], "lower"),
+                              (((GATE[0], GATE_BACK), (GATE[1], GATE_BACK)), GATE_BARS, "mid")):
         p = m.lineprops.get(frozenset((cp.P(a), cp.P(b))), {})
-        assert p.get("mid") == tex and p.get("blocking"), f"MAP28's sky rule: no fence or bars at {a}-{b} ({p})"
+        assert p.get(part) == tex and p.get("blocking"), f"MAP28's sky rule: no fence or bars at {a}-{b} ({p})"
     return lows, len(feet), n

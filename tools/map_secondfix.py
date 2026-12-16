@@ -876,7 +876,7 @@ def street():
 
     # the gateway, MAP22's THEN (map_dayreturn, THE GATE AND THE HIGH STREET; task square-29, 2026-12-13): the street
     # open to the sky over it, no lintel; west of the piers the forecourt runs on to the square's side (y 64) under the
-    # street's sky, and along that line the fence's panels from the west front to the west pier (two-sided, blocking);
+    # street's sky, and along that line the fence from the west front to the west pier;
     # the two piers stone bodies the fence's height under the sky, the east one on to the east front, their faces on
     # the square's side blocking; the passage between them open to the sky; the iron gate at its far end (y 48), shut
     # until the turn (GATE_ID: map29.zs GateFalls takes its bars away). (Until 2026-12-13 the bars stood in the fence's
@@ -884,7 +884,10 @@ def street():
     (p1, p2), (q1, q2) = GATE_PIERS
     open_ = dict(ceil=SKY_TOP, ctex="F_SKY1", light=LT)
     m.cut((WF, FENCE_Y), (p1, FENCE_Y), (GATE[0][0], FENCE_Y), (GATE[1][0], FENCE_Y), (q2, FENCE_Y))
-    m.sector(rect(WF, GATE_BACK, p1, FENCE_Y), floor=0, ftex=SLABS, wall=HOUSES_W, **open_)
+    # (a body since 2026-12-16, the piers' depth and height: until then a middle texture across the line at FENCE_Y, which
+    # stopped him and the monsters and let sight, shots and fireballs through: Vadim, "monsters can shoot me through the
+    # fence")
+    m.sector(rect(WF, GATE_BACK, p1, FENCE_Y), floor=PIER_TOP, ftex="AJTRIMF", wall=HOUSES_W, side=FENCE, **open_)
     pier = dict(open_, floor=PIER_TOP, ftex="AJTRIMF", wall=GATE_STONE, side=GATE_STONE)
     m.sector(rect(p1, GATE_BACK, p2, FENCE_Y), **pier)
     m.sector(rect(q1, GATE_BACK, q2, FENCE_Y), **pier)
@@ -897,7 +900,7 @@ def street():
     m.line((q1 + 16, FENCE_Y), (q2, FENCE_Y), lower=GATE_STONE, blocking=True)
     for x in (GATE[0][0], GATE[1][0]):          # their returns to the passage, pegged as the faces
         m.line((x, GATE_BACK), (x, FENCE_Y), lower=GATE_STONE)
-    m.line((WF, FENCE_Y), (p1, FENCE_Y), mid=FENCE, midboth=True, blocking=True, dontpegbottom=True, exact=True)
+    m.line((WF, FENCE_Y), (p1, FENCE_Y), lower=FENCE, blocking=True, exact="lower")
     cut_line(*GATE, mid=GATE_BARS, midboth=True, blocking=True, dontpegbottom=True, exact=True)
 
 
@@ -2090,9 +2093,9 @@ def sky_rule():
     for (a, b), tex in ((((WF, FENCE_Y), (WF, FENCE_Y + RING)), HOUSE_S), (((EF - RING, FENCE_Y), (EF, FENCE_Y)), HOUSES_E)):
         p = props_at(a, b)
         assert p.get("upper") == tex and p.get("dontpegtop"), f"the sky rule: no return at {a}-{b} ({p})"
-    for (a, b), tex in ((((WF, FENCE_Y), (GATE_PIERS[0][0], FENCE_Y)), FENCE), (GATE, GATE_BARS)):
+    for (a, b), tex, part in ((((WF, FENCE_Y), (GATE_PIERS[0][0], FENCE_Y)), FENCE, "lower"), (GATE, GATE_BARS, "mid")):
         p = m.lineprops.get(frozenset((a, b)), {})
-        assert p.get("mid") == tex and p.get("blocking"), f"the sky rule: no fence or bars at {a}-{b} ({p})"
+        assert p.get(part) == tex and p.get("blocking"), f"the sky rule: no fence or bars at {a}-{b} ({p})"
     return lows, bus_n, len(feet), n
 
 

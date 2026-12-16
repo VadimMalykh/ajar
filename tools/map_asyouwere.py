@@ -567,8 +567,8 @@ def gate(cp):
     "Shouldn't it be street here (even if gate is closed)?", "it shouldn't be house above the street. It's properly
     done in map29"): no house over it. The forecourt and the High Street stand open to the sky (512) up to the square,
     as MAP29's square has it (map_secondfix.street, THE SKY OVER THE SQUARE): the forecourt runs on to the fence's line
-    (y 64) and across it at y 64 stands MAP29's fence, the time's panels as a two-sided blocking middle texture laid
-    from the ground, from the west corner to the gateway (the east pier runs on to the east front: a slab 32 wide
+    (y 64) and across it at y 64 stands MAP29's fence, the time's panels, a body as deep and as high as the
+    piers (GATE_BACK..GATE_Y), from the west corner to the gateway (the east pier runs on to the east front: a slab 32 wide
     between them was a slot, mapcheck). The houses over the square end at the street's fronts, each
     with MAP29's 8-wide return carrying its front (houses(): the south-west house's foot ends at x 2048, the east
     house's begins at x 2392), so that the street's flank, the return and the house over the square are one corner.
@@ -584,7 +584,10 @@ def gate(cp):
     sky = dict(ceil=SKY_TOP, ctex="F_SKY1", light=L["street"])
     (p1, p2), (q1, q2) = GATE_PIERS
     fore = dict(sky, floor=0, ftex=L["slabs"], **r1)
-    cp.room((WF, GATE_BACK, p1, GATE_Y), wall=HOUSES_W, **fore)
+    # (a body since 2026-12-16, the piers' depth and height: until then a middle texture across the line at GATE_Y, which
+    # stopped him and the monsters and let sight, shots and fireballs through: Vadim, "monsters can shoot me through the
+    # fence")
+    cp.room((WF, GATE_BACK, p1, GATE_Y), **dict(fore, floor=PIER_TOP, ftex="AJTRIMF", wall=HOUSES_W, side=L["fence"]))
     assert q2 == EF                         # no slab east of the east pier (mapcheck: 32 wide between it and the front)
     pier = dict(sky, floor=PIER_TOP, ftex="AJTRIMF", wall=stone, side=stone, **r1)
     cp.room((p1, GATE_BACK, p2, GATE_Y), **pier)
@@ -595,15 +598,15 @@ def gate(cp):
                        raw=dict(stretch(R1), **heights(floors=(0, PIER_TOP), hold=True, raised=DOOM_TOP)))
     cp.room((GATE[0], GATE_BACK, GATE[1], GATE_Y), **passage)
     # MAP29's fence: from the west corner to the gateway's pier (the east pier stands against the east front)
-    fence = dict(mid=L["fence"], midboth=True, blocking=True, dontpegbottom=True, exact=True)
+    fence = dict(lower=L["fence"], blocking=True, exact="lower")
     cp.cut((WF, GATE_Y), (p1, GATE_Y))
     cp.line((WF, GATE_Y), (p1, GATE_Y), **fence,
-            **(dict(sideuser={"offsetx_mid": 0.0}) if L["fence"] == DAY["fence"] else {}))   # (look22's: from its ends)
+            **(dict(sideuser={"offsetx_bottom": 0.0}) if L["fence"] == DAY["fence"] else {}))   # (look22's: from its ends)
     if w in (NOW, AFTER):                   # NOW a panel of it with a corner knocked out (square22.PIECES), each piece
         (k1, _), (k2, _) = FENCE_KNOCKED     # laid by its place on both its faces as MAP22's (a line of its own)
         for a, b, tex in ((WF, k1, L["fence"]), (k1, k2, "AJQFB"), (k2, p1, L["fence"])):
             cp.cut((a, GATE_Y), (b, GATE_Y))
-            cp.line((a, GATE_Y), (b, GATE_Y), **dict(fence, mid=tex))
+            cp.line((a, GATE_Y), (b, GATE_Y), **dict(fence, lower=tex))
     for a, b in GATE_PIERS:                 # the piers' faces on the square's side blocking (MAP22's), the east one's
         cp.cut((a, GATE_Y), (b, GATE_Y))    # cut where MAP22's is (its columns from there)
         cp.line((a, GATE_Y), (b, GATE_Y), blocking=True)
@@ -1833,7 +1836,7 @@ def sky_rule(cp):
         assert p.get("upper") == tex and p.get("dontpegtop"), f"MAP30's sky rule: no return at {a}-{b} ({p})"
     for a, b in (((WF, GATE_Y), (GATE_PIERS[0][0], GATE_Y)),):
         p = m.lineprops.get(frozenset((cp.P(a), cp.P(b))), {})
-        assert p.get("mid") == L["fence"] and p.get("blocking"), f"MAP30's sky rule: no fence at {a}-{b}"
+        assert p.get("lower") == L["fence"] and p.get("blocking"), f"MAP30's sky rule: no fence at {a}-{b}"
     return lows, len(feet), n
 
 

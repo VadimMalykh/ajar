@@ -193,6 +193,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     two special orders that only a returned crate fills. Modelled: 21 door actions (16 now), nothing stuck, no
     solution without the blank or without any old door. His to say: the map, and whether the orders are on the
     way out (Claude's pick) or prizes only. Nothing built.
+  - **Asked for again by him, 2026-12-16** (his play notes, with MAP08's BLANK door in the picture): "I think we're
+    not using these doors enough in the game. It just appears in map07 and then in the very last levels. Can we
+    maybe use it more in some puzzles later after map07?" (The picture is of MAP08; he writes map07.) "If some tasks
+    are big, just add them to plan": so it stays here, not built with those notes. Nothing is left to find out
+    before it: what waits is his yes to MAP17 (the design above), then MAP20's design.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:

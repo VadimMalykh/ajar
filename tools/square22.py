@@ -426,7 +426,7 @@ ALIGN = {HOUSES_W, HOUSES_E, STORE_FRONT, BLIND, BLIND_SLOT, EXCH, EXCH_WIN, "AJ
 def gateway(m, cp, *, now, light):
     """The gateway in the square's south side, the same at both times (the session's decision, 2026-12-13: the same
     piers everywhere, no lintel, the street open to the sky over it): the forecourt runs on to the square's side (y
-    GATE_Y) under the street's sky; along that line MAP29's fence (two-sided, blocking) from the street's west front
+    GATE_Y) under the street's sky; along that line MAP29's fence, a body GATE_BACK..GATE_Y deep, from the street's west front
     to the west pier; the two piers stone bodies the fence's height under the sky, the east one running on to the
     street's east front, their faces on the square's side blocking; the passage between them open to the sky. At its
     far end (GATE_BACK) THEN the iron gate, shut for good; NOW the opening closed by a fence panel as high as the
@@ -437,7 +437,11 @@ def gateway(m, cp, *, now, light):
     wf, look = HS["WF"], HS_LOOK[now]
     street_sky = dict(ceil=SKY_TOP, ctex="F_SKY1", light=L)
     cp.cut((wf, GATE_Y), (p1, GATE_Y), (GATE[0], GATE_Y), (GATE[1], GATE_Y), (q2, GATE_Y))
-    cp.sector(rect(wf, GATE_BACK, p1, GATE_Y), floor=0, ftex=look["slabs"], wall=HOUSES_W, **street_sky)
+    # (a body since 2026-12-16, the piers' depth and height: until then a middle texture across the line at GATE_Y, which
+    # stopped him and the monsters and let sight, shots and fireballs through: Vadim, "monsters can shoot me through the
+    # fence")
+    cp.sector(rect(wf, GATE_BACK, p1, GATE_Y), floor=PIER_TOP, ftex="AJTRIMF", wall=HOUSES_W, side=look["fence"],
+              **street_sky)
     pier = dict(street_sky, floor=PIER_TOP, ftex="AJTRIMF", wall=stone, side=stone)
     cp.sector(rect(p1, GATE_BACK, p2, GATE_Y), **pier)
     cp.sector(rect(q1, GATE_BACK, q2, GATE_Y), **pier)
@@ -446,13 +450,12 @@ def gateway(m, cp, *, now, light):
         cp.line((x1, GATE_Y), (x2, GATE_Y), lower=stone, blocking=True)
     for x in GATE:              # their returns to the passage, pegged as the faces: the stone is not the passage's
         cp.line((x, GATE_BACK), (x, GATE_Y), lower=stone)   # wall, so `carried` does not hang it from the passage's sky
-    fence = dict(midboth=True, blocking=True, dontpegbottom=True)
     if now:                     # NOW's panels laid by their place (gfx_square.ALIGNED), the piece with its corner out
         cp.cut((-64, GATE_Y), (0, GATE_Y))
         for a, b, tex in ((wf, -64, look["fence"]), (-64, 0, "AJQFB"), (0, p1, look["fence"])):
-            cp.line((a, GATE_Y), (b, GATE_Y), mid=tex, **fence)
+            cp.line((a, GATE_Y), (b, GATE_Y), lower=tex, blocking=True)
     else:
-        cp.line((wf, GATE_Y), (p1, GATE_Y), mid=look["fence"], exact=True, **fence)
+        cp.line((wf, GATE_Y), (p1, GATE_Y), lower=look["fence"], blocking=True, exact="lower")
     # (the gate's closing line, the bars THEN, the panel NOW, is street()'s, after the forecourt behind it)
 
 
@@ -1330,10 +1333,10 @@ def sky_rule(m, cp, *, now):
     fence = HS_LOOK[now]["fence"]
     runs = ((wf, -64, fence), (-64, 0, "AJQFB"), (0, GATE_PIERS[0][0], fence)) if now else \
         ((wf, GATE_PIERS[0][0], fence),)
-    for (a, b), tex in [(((u, GATE_Y), (v, GATE_Y)), tx) for u, v, tx in runs] + \
-            [(((GATE[0], GATE_BACK), (GATE[1], GATE_BACK)), GATE_PANEL if now else GATE_BARS)]:
+    for (a, b), tex, part in [(((u, GATE_Y), (v, GATE_Y)), tx, "lower") for u, v, tx in runs] + \
+            [(((GATE[0], GATE_BACK), (GATE[1], GATE_BACK)), GATE_PANEL if now else GATE_BARS, "mid")]:
         p = m.lineprops.get(frozenset((cp.P(a), cp.P(b))), {})
-        assert p.get("mid") == tex and p.get("blocking"), f"the square's sky rule: no fence or gate at {a}-{b} ({p})"
+        assert p.get(part) == tex and p.get("blocking"), f"the square's sky rule: no fence or gate at {a}-{b} ({p})"
     return lows, len(feet), n
 
 
