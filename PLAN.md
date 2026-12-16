@@ -33,6 +33,12 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
+***Owed: doors through which Vadim's renderer may draw a foreign room*** (2026-12-16, found with MAP26's ceiling behind
+GREEN, which is mended). His GLES renderer does not clip what lies behind an open door's far side. `tools/portalcheck.py`
+names 136 doors, in 31 maps or so, where a foreign floor or ceiling COULD show; most will not. One job of its own: a view
+through each under `+vid_preferbackend 2`, then mend only what is seen (as MAP26's: the far side moved to a wall with
+nothing behind it). The list: "Portals GLES can draw a foreign sector through", near the end of this file.
+
 MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
 door's later uses if they fall in these maps) (01 to 10 were
 reworked after play, as MAP31 was: its one item is under "MAP31"
@@ -63892,3 +63898,215 @@ Checked:
   holds it open, and it shuts the tic the barrel is gone.
 - Modes 1 and 4 check the same by the lever.
 - The THEN lab's mode 4 (othersAtOnce): B opens while A waits for the player standing in it.
+
+### MAP26: the ceiling behind GREEN (2026-12-16, as built)
+
+Vadim, his/image6.png (GREEN hung in frame 102, The Crusher's hall's east wall, seen from beside its hinge, looking
+up a little): "there's some issue - see ceiling behind the green door". Through the open door the closet's bay showed
+two ceilings: its own (FLAT5_4 at 136) and, over its right-hand part, a lighter slanted one cut by a straight line.
+
+The cause. Not the bay's geometry and not the light: the bay had one ceiling. GREEN's far side (203) stood in the bay's
+north wall (level line (2232,664)-(2360,664)), and Underhalls' sector north of the closet (the level's sector 86, own
+x 448..1600, y 992..1888, ceiling 72, 64 lower than the bay's) reaches round behind that wall: its slanted south-east
+side runs 8 from the far side's stub, and its vertices lie south of the far side's line, beside the window. His
+renderer is GZDoom's GLES backend (his build/run.log: "GLES choosing mode: GLES_MODE_OGL3"; vid_preferbackend 2).
+That backend has no clip plane for line portals: in gzdoom.pk3's shaders_gles/glsl/main.fp the ClipDistance discard
+is commented out, so a sector behind the portal's destination line that has a vertex on its visible side is drawn
+whole into the room seen through the door (HWLinePortal::ClipSubsector keeps it). Sector 86's ceiling was drawn
+through the door over the bay's. The OpenGL backend (1) clips it, which is why the earlier smoke shots never showed it;
+the container shows it with +vid_preferbackend 2 at his angle (100 out, 100 aside of frame 102, looking up).
+
+What was built. GREEN's far side moved from the bay's north wall to its east wall (tools/map_anydoor.py, A_GREEN:
+(1736,1040)-(1736,912) of MAP02's own, facing west; its recess and stub in the void east of the bay). Behind that
+wall nothing of Underhalls reaches over the far side's line. Whoever comes through still stands behind the imps'
+backs (they face south), now east of them instead of north-east; the imps of MODE 5 are placed relative to the far
+side and moved with it. The bay itself (STONE4, FLAT5_4, 128 by 144) is as it was. Nothing of id's was changed.
+
+The check. tools/portalcheck.py (new): for every portal line of a map, the sectors that lie behind it and have a vertex
+on its visible side within reach of the window (what the GLES backend can draw through a door). On main GREEN's far
+side named sector 86 at 62; now it is clean. MAP26's MODE 13 (new, tools/smoke_MAP26_13.cfg, run with
++vid_preferbackend 2): every colour hung in frames 102 and 104, five views through each (150 out straight; 100 out
+100 aside each way; 60 out 120 aside each way; looking up 10), two views from each far side's room back, and his
+place (two views).
+
+The other far sides. portalcheck names two more of the colours' far sides: YELLOW's (204) has the big room it opens
+from (sector 23, the same floor and ceiling, -32 and 96, as the niche) beside its stub, and VIOLET's (205) a 16-wide
+strip (sector 130) beside it. In the views of MODE 13 under GLES neither shows anything: what could be drawn is the
+same plane at the same height. RED's (201) and BLUE's (202, the night room) were looked at in the same views; BLUE's
+names night-room sectors, all seen through the door anyway; nothing out of place in the pictures. The brown slab high
+up in The Crusher's hall seen from every far side's room back through frame 102 is the hall's own (it is the same
+with the OpenGL backend, which clips).
+
+How it was checked. The package built from the branch (./build.sh into scratch): against main's, ajar.pk3 differs
+in zscript/map26.zs alone and ajar-classic.pk3 in maps/MAP26.wad alone (the bay's north and east walls, the far side,
+its recess and stub: 2 vertices, 2 lines, 2 sides more). MAP26's mapcheck, thingcheck and itemcheck print the same as
+main's, line for line; MAP26's and MAP27's models as main's. Smoke runs: MODE 1 (the way through) 89 checks, 0 failed
+(main 89, 0), throughGreenIntoTheCloset among them (its stop 40 past the far side now also asks to be near it: the
+start lies in front of the far side's new line, far off); MODE 2 91, 0 (main 91, 0); MODE 5 (the bay's imps) 6, 0
+(main 6, 0); MODES 9 and 10 (views; tour view 11 now looks from the closet at the east wall) and 13 ran to the end.
+Pictures under GLES at his place before and after the change, and every far side's views under GLES against the same
+under OpenGL (which clips): after the change they differ only in the printed lines and the animated floors.
+
+His to judge: the bay from his place through GREEN in 102 (and 104), the imps' backs when he comes through.
+
+### MAP27: the secret night room, the model (2026-12-16; before the building: "as built" is below)
+
+Vadim, his/image5.png, at the secret way out behind the found room's gate: "secret exit. Puzzle is ok, but exit itself
+is not good. Should be our usual way-out". The session's design: in place of the short starry passage (secret_way(),
+Exit_Secret) a secret night room (rose, 320 by 256, AFTER only, its way in the gate on its free south side) with a
+brass frame that takes any door; a door hung there ends the level by secretnext (MAP34). Step 0 was the model, before
+anything is built, and it says no.
+
+The model. tools/puzzle27v2.py, reading 18: a place SR behind the gate (FR <-> SR AFTER while the lever is pulled) and
+its brass frame SB; the secret goal is now "a door hung in SB and the player in SR AFTER". `python3 tools/puzzle27.py
+sr` runs the level's own check (as the build runs it, VARIANT=BS, with and without kills) under each reading. The level
+as built is unchanged by it: the plain run's lines are the same as main's, line for line (states 201858 and 150086;
+way out 10; secret 14 and the lever; nothing lost; ok=1).
+
+As designed (SR AFTER only): secretWayOut=NO; lostFromTheSecret 199574 with kills, 148456 without; the plain way out as
+it is (10 door moves, nothing lost from it, nobody shut in, never without a way back to the eve). No door can be
+brought to SB AFTER:
+- the wide doors (the Flip, the exit's, the night room's door, the gate's three leaves, so hinge doors 1 and 3 too) are
+  in the eve's copy of the house only (tools/map_vacant.py places them there: HUNG0 and LEAN); a wide door in hand is
+  stopped at the ten-year door's frame (hinge.zs Narrow: "too wide for this frame"), and what stands AFTER where one
+  hung on the eve is its old self, rusted, which is never taken (hinge.zs, then.zs OldHang);
+- the found door is refused by every frame but its own (hinge.zs Refuses: "A found door goes where it was found");
+- the ten-year door is refused by a frame that has no other time (then.zs ClockedRefuses: "This frame has no other
+  time"); SB, AFTER only, has none. Besides, a brass frame ends a level in ajar.zs ComeHome only for the home door
+  (the frame's args[1] must be that door's far side), so "any door" would be a rule of its own for this frame.
+
+What would make it work, by the model (the session's or Vadim's choice; nothing chosen here):
+- a door of the secret room's own, AFTER only, leaning in SR (or hung in a frame of its own in SR, and hung back there
+  at will): ok=1 with and without kills; the secret way 16 door moves and the lever (14 now: + take it, + hang it in
+  SB); the plain way 10 as now; nothing lost, nobody shut in, never without a way back to the eve. It is 128 wide, so
+  it cannot go through the ten-year door.
+- the same door leaning in the found room instead: not ok. Taken there before the lever is pulled (FR is reached
+  AFTER before the lever, which is pulled on the eve), it can be hung nowhere and the ten-year door lets nothing in
+  hand through: 706 states lost from both ways and without a way back to the eve.
+- the ten-year door let into SB (a change of then.zs's rule): the secret way 16 and the lever, but 706 states lost from
+  the plain way (the ten-year door gone into SB: no more journeys).
+- SR at both times, open from FR on the eve, SB's twin taking any wide door on the eve (as the plain night room): the
+  secret way 15 and the lever, but 396 states lost from the plain way, 58 from the secret and 14 with no way back to
+  the eve (a wide door taken into SB's twin is out of the rest of the puzzle; the first lost state: the exit's door X in
+  SB, the found door in hand AFTER). Not ok.
+
+His to judge: nothing yet; the choice between the first change and another design is the session's.
+
+### MAP27: the secret night room with a door of its own: the model again, with the game's rules (2026-12-16; before the building)
+
+The session chose the first reading: a door of the secret room's own (BLUE, 128, a plain Ajar leaf, its far side in
+SR), leaning in SR, hung in SR's brass frame SB (SECRET_HOME, only=BLUE) it ends the level by secretnext. Before
+building, the reading was set beside the game's rules: nothing in the game keeps that door in SR. The gate and the
+found door's frame are 64 wide, but only the ten-year door's frame stops a wide door in hand (hinge.zs Narrow); a frame
+refuses a door only by width (hinge.zs Refuses: 128 against 128 hangs), by "a door hangs in this frame at a later time"
+(then.zs OldRefuses) and the found door's own rule; and a carried door is never put down. So the own door can be
+carried out of SR and hung AFTER in any empty 128 frame of the house: D1, D3 (YB's lock AFTER), FAR, the brass frame,
+K1..K3 in the row; it then joins that frame's place to SR AFTER, and that frame's twin on the eve refuses every door
+while it hangs there.
+
+tools/puzzle27v2.py OWN_ANY (VARIANT=BSR; `python3 tools/puzzle27.py sr ownAnywhere`): that rule in the model. With
+kills: states 343924, the way out 10, the secret 16 and the lever, but lostFromTheSecret 12401 (ok=0); without kills
+ok=1 (states 218698, 10, 16 and the lever, nothing lost). Every lost state has the tenant alive in GH, waiting: the own
+door was hung in a frame of the row AFTER, the tenant killed on the eve (the wall whole again AFTER), and every door of
+the eve is in a frame. The eve's six wide doors and the own door are seven, the 128 frames with a twin seven (D1, D3,
+FAR, BRASS, K1..K3; D2 walled); none is ever put down, a wide door in hand does not go through the ten-year door. So
+the frame of the row that holds the own door AFTER can take no leaf on the eve, the gate is never whole again, no
+tenant comes, the wall stays whole; and taken down from there AFTER the own door has no frame left to go to. The first
+lost state: EVE W, the exit's door X in hand, F in D3, NIGHT in D1, leaves in BRASS, K1, K2, the own door in K3
+(door moves 20, one kill).
+
+The level's own check is unchanged (VARIANT=BS; its lines as main's). Nothing is built: the session's to choose. What
+would hold, by the model:
+- the own door does not go through the gate (64 wide; hinge.zs Narrow's rule at the gate's line too, "too wide"): it
+  never leaves SR, which is the reading "after+ownInSR": ok=1 with and without kills, the secret 16 and the lever, the
+  plain way 10, nothing lost. A change in hinge.zs.
+- or the own door refused by every frame but SB (as the found door's rule): taken out, it can only come back, and
+  while it is in hand AFTER the ten-year door does not let it through, so the wall cannot be shut behind it (by
+  reasoning; not run in the model). A change in hinge.zs too.
+- or the level as given, its lost states accepted (they need a kill after the own door is in the row).
+
+### Portals GLES can draw a foreign sector through (2026-12-16; a list only, nothing mended)
+
+GZDoom's GLES backend (Vadim's renderer, vid_preferbackend 2) draws what is seen through an open door (a line portal,
+special 156) without the clip plane the other backends have: a sector that lies behind a door's far side and reaches
+round it past the window's ends is drawn in front of the room seen through the door (MAP26's GREEN, PLAN.md "MAP26: the
+ceiling behind GREEN"). The list: every portal of every map in main's two packages (main 5478b53) that has such a
+sector within 1024 of its window, kept to those whose floor or ceiling lies strictly inside the door's opening (a floor
+at or below the sill, or a ceiling at or above the top, is drawn outside the opening and never seen). It can name more
+than is ever seen (a room's own walls may hide the sector in every view through the door); pictures decide. Command:
+
+    python3 tools/portalcheck.py build/ajar.pk3 all --shown
+    python3 tools/portalcheck.py build/ajar-classic.pk3 all --shown
+
+136 portals (87 in ajar.pk3, 49 in ajar-classic.pk3); each map's portal ids, the nearest such sector's distance in
+brackets. MAP26's 203 (GREEN, sector 86 at 62) is the one seen in play; it is mended on this branch (notes-26-27).
+
+ajar.pk3: END 201 (18), 102 (223) | FITTER 150 (68) | MAP03 202 (428) | MAP04 103 (86) | MAP05 190 (190) | MAP07 101
+(36) | MAP08 204 (18), 106 (36), 205 (111), 109 (147), 107 (172), 271 (256), 206 (392), 203 (673) | MAP09 205 (190) |
+MAP10 191 (36), 190 (299), 151 (299), 101/102/152/153 (435) | MAP13 105 (68), 107 (324) | MAP17 103 (36), 104 (54), 101
+(86), 201 (86), 203 (291) | MAP18 101 (137) | MAP19 106 (11), 113 (18), 107 (18), 1873 (190), 102 (785), 253 (954) |
+MAP20 151 (18), 108 (86), 102 (137) | MAP22 123 (299), 151 (299), 101/121/102/122/153/154/152 (435), 202 (443) | MAP23
+222 (377), 202 (428), 103 (529), 123 (529) | MAP24 243 (137), 143 (241) | MAP28 200 (437), 225 (543) | MAP29 254 (34),
+2975 (97), 202 (122), 2972 (273), 160 (443), 156 (529) | MAP30 2975/3075/3175/3275 (97), 202/222/242/262 (122) | MAP32
+3353 (338) | MAP33 103 (18) | MAP34 3505 (18), 201 (18), 106 (223), 3506 (410), 3317 (752) | PASS 101 (18), 106 (18),
+107 (18), 711 (122) | RIG 3105 (18) | ROUND 101/121/141 (241).
+
+ajar-classic.pk3: CLASSIC and CLASSIC4 102 (68), 101 (137), 4001 (547) | HINGE 327/347 (241) | MAP13, MAP17, MAP20 as in
+ajar.pk3 | MAP25 202/262 (478) | MAP26 205 (9), 251 (18), 203 (62), 152 (73), 253 (79), 4005/4003 (104), 4001 (127),
+109 (128), 202/190 (223), 4007/204 (309), 252 (496), 104 (577), 4006 (687), 4004 (881), 107 (969) | MAP27 133/153 (58),
+323/343 (59), 121/141 (86), 322/342 (260) | PIECE 101/103 (137), 102 (172).
+
+### MAP27: the secret night room, as built (2026-12-16)
+
+Vadim's note on his image5 ("secret exit. Puzzle is ok, but exit itself is not good. Should be our usual way-out"); the
+session's choice (a) after the model (above): the room's own door does not go through the gate.
+
+As built (tools/map_vacant.py secret_room, in place of secret_way):
+- Behind the found room's gate (AFTER only): 64 of passage (x 2528..2592, y -432..-368), then the secret night room,
+  320 by 256 (x 2320..2640, y -368..-112), in the night room's rose look (MAP15's secret way out: AJXW2, AJXG2, the
+  runner AJXR2 along it, AJXC2, ROSE), clean: no grille, no divider. The passage is needed: BLUE's far side's recess
+  could not lie beside the gate without running into the found room (and the room keeps 16 clear of the pocket).
+- BLUE's far side (line 222, BLUE's copy AFTER: then.zs FarAt) in the south wall west of the passage (x 2384..2512),
+  128 by 128 (the picture fitted), in BLUE's surround; facing it in the north wall the brass frame SECRET_HOME (193),
+  128 by 128, its brass inlaid with BLUE: it takes BLUE only (only=True; another door gets the game's own words).
+  Both mouths SECRET_MOUTH (591): BLUE hung in the frame, ComeHome makes them Exit_Secret (MAPINFO's secretnext,
+  MAP34), as MAP15's way_home(rose=True); the words: "The BLUE door opens onto the room it hangs in." and "That is a
+  secret way out!". No change to ComeHome, then.zs or the hinge rules beyond the gate.
+- BLUE (a plain Ajar leaf, colour 2: MAP27 uses every other plain colour, and no secret way out has a colour of its own
+  that MAP27 does not use) leans against the east wall at (2632, -240), facing west, beside the way from the passage to
+  the frame. Leaning it is drawn as every leaning colour door is (64 by 96, as MAP26's 128-wide doors); hung it fills
+  the 128 by 128 opening (leaf.zs).
+- Three candelabra (the fourth corner is the way in).
+- The gate's line on the found room's side has line id 953 (hinge.zs GATE_LINE): Narrow, the ten-year frame's rule,
+  applies there too, from either side: with a door wider than 64 in hand the player is stopped, and the words are "The
+  BLUE door is too wide for this gate. It does not go through with you." (once in three seconds). No other map has a
+  line 953; the HINGE lab's gate has none.
+- The counted secret stays the pocket's; the room, its passage and the frame count nothing (18 secrets, as before).
+  The lever, the gate and their clues are as they were.
+- Shut in? No: the lever is live on the eve only (AFTER its place is a dead picture, special 0), and the room is AFTER
+  only, so the gate cannot shut while he is in the room; it opens from nothing inside, and needs nothing to.
+
+The model (tools/puzzle27v2.py VARIANT=BSR, reading 18 with GATE_NARROW: the own door taken in SR, hung in SB; the gate
+lets no wide door through): the level's check since now (tools/puzzle27.py VARIANT="BSR", the build runs it): states
+262304, the way out 10, the secret way 16 and the lever, nothing lost, nobody shut in, never without a way back to the
+eve, ok=1; without kills states 179530, the same, ok=1. (BS, the level before the room: 14 and the lever.)
+
+Checks (package of 14fc16d, in the worktree's scratch; main's package of 5478b53 beside it):
+- build exit 0; "MAP27 parts FR: the found room, its gate and the secret night room, 12 sectors AFTER, 3 on the eve, ...
+  ok"; the model in the build ok=1 and noKills ok=1.
+- mapcheck, thingcheck, itemcheck MAP27 as main's: 913 problems both, no new SLOT (487 sectors and 1789 things against
+  481 and 1784; itemcheck's 11 the same).
+- MAP27 MODE 7 (the scripted secret walk): 109 checks, 0 failed (main's 100, 0 failed). New: afterIntoTheSecretRoom,
+  secretRoomAsBuilt, secretRoomCountsNothing, leverDeadAfter, s15TakeBlueInTheSecretRoom, gateStopsBlue (from the room:
+  stopped at the gate, BLUE still in hand, "The BLUE door is too wide for this gate."), gateStopsBlueFromTheFoundRoom
+  (the same from the found room's side), gateOpenWhileInTheRoom, s16BlueHungInTheBrassFrame, then walked through:
+  levelEndsToTheSecret (MAP34).
+- MODE 1 (the plain walk) 85 checks 0 failed, to MAP28, as main's; MODE 2 44/0 and MODE 8 11/0 as main's.
+- portalcheck MAP27 on the new doors: BLUE's far side (222) and the frame (193) show no foreign flat inside the opening
+  (--shown); MAP27's --shown list is main's eight, unchanged.
+- MODE 26: the views (tools/smoke_MAP27_26.cfg): from his standpoint in image5, the gate, the passage, a step in (the
+  frame, BLUE), BLUE close, BLUE's far side; then BLUE hung, and the same again. Under +vid_preferbackend 2 views 3 to 13
+  are pixel for pixel the default run's (view 2 only looks a little higher there): in the container both run GLES
+  (backend 1 falls back to it; backend 0 is black there).
+
+MAP27: nothing owed for the secret way out.
