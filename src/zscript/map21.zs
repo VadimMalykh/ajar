@@ -737,6 +737,8 @@ class LongRunTest : EventHandler
 		else if (mode == 9) Doors(mo);
 		else if (mode == 41) PipeViews(mo);
 		else if (mode == 42) LobbyViews(mo);
+		else if (mode == 43) NoteViews(mo);
+		else if (mode == 44) HeapWalks(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -892,12 +894,9 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 1936, OFF + 1500);
 		if (S()) Through(mo, 90);
 		if (S()) Wait(80);
-		if (S()) { Check("heapUp", abs(FZ(1872, 1150) + 16) < 1 && abs(FZ(1936, 1150) - 8) < 1 && abs(FZ(2000, 1150) - 32) < 1 && !InThen(mo), Where(mo)); Next(); }
+		if (S()) { Check("heapUp", abs(FZ(1918, 1119) - 2) < 1 && abs(FZ(1964, 1117) - 20) < 1 && abs(FZ(2002, 1125) - 38) < 1 && !InThen(mo), Where(mo)); Next(); }
 		if (S()) Go(mo, 1800, 1260);
-		if (S()) Go(mo, 1872, 1150);
-		if (S()) Go(mo, 1936, 1150);
-		if (S()) Go(mo, 2000, 1150);
-		if (S()) Go(mo, 2096, 1150);
+		Legs(mo, 7, 0, false);                                  // up the heap by its west line (MODE=44)
 		if (S()) { Check("galleryOnFoot", abs(mo.pos.z - 56) < 1, Where(mo)); Next(); }
 		// RED's cage (PLAN.md, "MAP21: the lobby and the gallery THEN as designed"): NOW its gate's leaf is gone, THEN
 		// it is shut; its mesh stops the player at both times. In through the gate, RED taken inside
@@ -986,15 +985,15 @@ class LongRunTest : EventHandler
 		if (S()) { Check("inOpticsThen", InThen(mo) && mo.pos.y > OFF + 2320, Where(mo)); Next(); }
 		if (S()) Go(mo, 1632, OFF + 2352);                                         // the lever, beside 126
 		if (S()) Use(mo, 270);
-		if (S()) Wait(3);
-		if (S()) { Check("beamLine", h.said == "The beam was never switched on.", h.said); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamOffAtOnce", BeamAt(0), BeamInfo()); Check("beamLine", h.said == "The beam was never switched on.", h.said); Next(); }
 		if (S()) Wait(10);
 		if (S()) Use(mo, 270);
-		if (S()) Wait(3);
-		if (S()) { Check("beamAThen", Cause(BEAM).setting == 1, String.Format("setting %d", Cause(BEAM).setting)); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamAThen", BeamAt(1), BeamInfo()); Next(); }
 		if (S()) Go(mo, 1568, OFF + 2360);
 		if (S()) Through(mo, 270);
-		if (S()) Wait(160);
+		if (S()) Wait(2);
 		if (S()) { Check("holeAAlone", CZ(1144, 2576) > 50 && CZ(1408, 2840) < -39 && CZ(1672, 2576) < -39 && !InThen(mo),
 			String.Format("A %.0f B %.0f C %.0f", CZ(1144, 2576), CZ(1408, 2840), CZ(1672, 2576))); Next(); }
 		if (S()) Go(mo, 1200, 2576);
@@ -1242,6 +1241,26 @@ class LongRunTest : EventHandler
 	bool HoleOpen(int n) { return n == 1 ? CZ(1144, 2576) > 50 : n == 2 ? CZ(1408, 2840) > 50 : CZ(1672, 2576) > 50; }
 	bool HoleShut(int n) { return n == 1 ? CZ(1144, 2576) < -39 : n == 2 ? CZ(1408, 2840) < -39 : CZ(1672, 2576) < -39; }
 	bool OnlyHole(int n) { for (int k = 1; k <= 3; k++) if (k == n ? !HoleOpen(k) : !HoleShut(k)) return false; return true; }
+	// The beam's change whole at both times within 2 tics of it (PLAN.md, "MAP21: the beam's holes at once"): the
+	// setting n, NOW hole n alone open (none for off), THEN the emitter's beam on wall n (none for off).
+	bool BeamAt(int n)
+	{
+		let c = Cause(BEAM);
+		if (c.setting != n || level.maptime - c.changedAt > 2) return false;
+		if (n == 0 ? !(HoleShut(1) && HoleShut(2) && HoleShut(3)) : !OnlyHole(n)) return false;
+		let em = th.emitters.Size() ? th.emitters[0] : null;
+		if (!em) return false;
+		return n == 0 ? em.dots.Size() == 0 : em.dots.Size() > 5 && abs(Actor.DeltaAngle(em.angle, em.args[n])) < 0.5;
+	}
+	string BeamInfo()
+	{
+		let c = Cause(BEAM);
+		let em = th.emitters.Size() ? th.emitters[0] : null;
+		return String.Format("setting %d, %d tics after the change; NOW %s; THEN %d dots at %.0f", c.setting,
+			level.maptime - c.changedAt, Holes(), em ? em.dots.Size() : -1, em ? em.angle : -1);
+	}
+	Actor holder;              // (MODE=2) something solid standing in hole C while the beam leaves it
+	int shimmersAt;
 
 	void Shots(Actor mo)
 	{
@@ -1272,7 +1291,7 @@ class LongRunTest : EventHandler
 		if (S()) { Check("hungIn108", F(108).door == clocked, h.said); Next(); }
 		if (S()) { ShootAt(mo, 108, 128, (1936, OFF + 1100, 16)); Next(); }
 		if (S()) Wait(80);
-		if (S()) { Check("beltShotRunning", Cause(BELT).setting == 1 && abs(FZ(2000, 1150) - 32) < 1, String.Format("setting %d step3 %.1f", Cause(BELT).setting, FZ(2000, 1150))); Next(); }
+		if (S()) { Check("beltShotRunning", Cause(BELT).setting == 1 && abs(FZ(2002, 1125) - 38) < 1, String.Format("setting %d top crate %.1f", Cause(BELT).setting, FZ(2002, 1125))); Next(); }
 		if (S()) { ShootAt(mo, 108, 128, (1936, OFF + 1100, 16)); Next(); }
 		if (S()) Wait(80);
 		if (S()) { Check("beltShotStanding", Cause(BELT).setting == 0 && abs(FZ(2000, 1150) + 112) < 1, String.Format("setting %d step3 %.1f", Cause(BELT).setting, FZ(2000, 1150))); Next(); }
@@ -1283,18 +1302,37 @@ class LongRunTest : EventHandler
 		if (S()) { Pose(mo, 1568, 2360, 270); PressUse(mo); Next(); }
 		if (S()) Wait(20);
 		if (S()) { Check("hungIn106", F(106).door == clocked, h.said); Next(); }
-		if (S()) { ShootAt(mo, 106, 126, (1504, OFF + 2820, 72)); Next(); }
-		if (S()) Wait(160);
-		if (S()) { Check("beamShotA", Cause(BEAM).setting == 1 && OnlyHole(1), String.Format("setting %d %s", Cause(BEAM).setting, Holes())); Next(); }
+		// (the holes are at once: each change whole at both times 2 tics after the shot, PLAN.md "MAP21: the beam's
+		// holes at once"; the shimmer NOW, as MAP34's)
+		if (S()) { shimmersAt = th.shimmers; ShootAt(mo, 106, 126, (1504, OFF + 2820, 72)); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamShotA", BeamAt(1), BeamInfo()); Check("beamShimmerNow", th.shimmers == shimmersAt + 1, String.Format("%d shimmers", th.shimmers - shimmersAt)); Next(); }
+		if (S()) Wait(30);
 		if (S()) { ShootAt(mo, 106, 126, (1580, OFF + 2820, 136)); Next(); }
-		if (S()) Wait(160);
-		if (S()) { Check("beamShotB", Cause(BEAM).setting == 2 && OnlyHole(2), String.Format("setting %d %s", Cause(BEAM).setting, Holes())); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamShotB", BeamAt(2), BeamInfo()); Next(); }
+		if (S()) Wait(30);
 		if (S()) { ShootAt(mo, 106, 126, (1556, OFF + 2820, 72)); Next(); }
-		if (S()) Wait(160);
-		if (S()) { Check("beamShotOff", Cause(BEAM).setting == 0 && HoleShut(1) && HoleShut(2) && HoleShut(3), String.Format("setting %d %s", Cause(BEAM).setting, Holes())); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamShotOff", BeamAt(0), BeamInfo()); Next(); }
+		if (S()) Wait(30);
 		if (S()) { ShootAt(mo, 106, 126, (1632, OFF + 2820, 72)); Next(); }
-		if (S()) Wait(160);
-		if (S()) { Check("beamShotC", Cause(BEAM).setting == 3 && OnlyHole(3), String.Format("setting %d %s", Cause(BEAM).setting, Holes())); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamShotC", BeamAt(3), BeamInfo()); Next(); }
+		// something solid in hole C (a barrel) while the beam goes to A: A opens at once, C waits for it (nobody is shut
+		// in a wall), and shuts the tic it is out
+		if (S()) { if (First()) holder = Actor.Spawn("ExplosiveBarrel", (1672, 2576, -40)); Wait(30); }
+		if (S()) { ShootAt(mo, 106, 126, (1504, OFF + 2820, 72)); Next(); }
+		if (S()) Wait(10);
+		if (S())
+		{
+			Check("beamHoleWaitsForWhoStandsInIt", Cause(BEAM).setting == 1 && HoleOpen(1) && HoleShut(2) && HoleOpen(3) && holder
+				&& holder.health > 0 && abs(holder.pos.x - 1672) < 1 && abs(holder.pos.z + 40) < 1, BeamInfo());
+			if (holder) holder.Destroy();
+			Next();
+		}
+		if (S()) Wait(2);
+		if (S()) { Check("beamHoleShutWhenClear", Cause(BEAM).setting == 1 && OnlyHole(1), BeamInfo()); Next(); }
 		if (S()) Done();
 	}
 
@@ -1351,7 +1389,7 @@ class LongRunTest : EventHandler
 		// --- the pocket is the corridor (PLAN.md, "MAP21: the pocket is the corridor"): the two times one place
 		if (S()) { View(mo, "the pocket THEN looking north: through the night grille the corridor at night, its night lamps, its doors shut", 1408, OFF + 420, 90); Next(); }
 		if (S()) Wait(139);
-		if (S()) { View(mo, "the same spot NOW: the grille's wreck (stubs in the walls and at the ceiling, bars on the floor), the corridor", 1408, 420, 90); Next(); }
+		if (S()) { View(mo, "the same spot NOW: the grille's wreck (stubs in the walls, the floor and the ceiling, a piece of rail hanging, bars on the floor), the corridor", 1408, 420, 90); Next(); }
 		if (S()) Wait(139);
 		if (S()) { View(mo, "the pocket THEN facing west from 123: the turnstile, the clock", 1460, OFF + 470, 180); Next(); }
 		if (S()) Wait(139);
@@ -1664,7 +1702,7 @@ class LongRunTest : EventHandler
 		// the beam's lever, beside 126: C to off
 		if (S()) { UseBeside(mo, 1600, OFF + 2352, (1632, OFF + 2320)); Next(); }
 		if (S()) Wait(1);
-		if (S()) { Check("beamLeverBesideItsFrame", Cause(BEAM).setting == 0, String.Format("setting %d", Cause(BEAM).setting)); Next(); }
+		if (S()) { Check("beamLeverBesideItsFrame", Cause(BEAM).setting == 0, String.Format("setting %d", Cause(BEAM).setting)); Check("beamOffAtOnceByTheLever", BeamAt(0), BeamInfo()); Next(); }
 		if (S()) Done();
 	}
 
@@ -1762,6 +1800,122 @@ class LongRunTest : EventHandler
 				Next();
 			}
 			if (S()) Wait(139);
+		}
+		if (S()) Done();
+	}
+
+	// === MODE=44: the heap of crates (tools/heap21.py; Vadim, 2026-12-16, image1: "Can we make it more realistic, so
+	// they are here, but in more mess?"). The belt running NOW: up the heap to the gallery and down again by two lines
+	// (heap21.CLIMB_WEST, CLIMB_NORTH: the model proves them at the build), the clocked door in hand; round its foot
+	// on the bay's floor (ROUND_FOOT); the crates' tops where the model has them. The belt standing: the hatch's steps
+	// as ever, and no way up (a push east from the top step stays in the hatch).
+	static const double CLIMB_WEST[] = { 1800, 1260, 1820, 1200, 1860, 1150, 1900, 1140, 1944, 1140, 2000, 1140, 2096, 1140 };
+	static const double CLIMB_NORTH[] = { 1856, 1340, 1880, 1290, 1880, 1240, 1912, 1200, 1950, 1192, 2000, 1196, 2096, 1196 };
+	static const double ROUND_FOOT[] = { 1800, 1150, 1800, 1260, 1830, 1304, 1900, 1304, 1990, 1300 };
+	// walk the points of a line, forward (back = false) or back: a step each
+	void Legs(Actor mo, int n, int which, bool back)
+	{
+		for (int k = 0; k < n; k++)
+		{
+			int i = back ? n - 1 - k : k;
+			double x = which == 0 ? CLIMB_WEST[2 * i] : which == 1 ? CLIMB_NORTH[2 * i] : ROUND_FOOT[2 * i];
+			double y = which == 0 ? CLIMB_WEST[2 * i + 1] : which == 1 ? CLIMB_NORTH[2 * i + 1] : ROUND_FOOT[2 * i + 1];
+			if (S()) Go(mo, x, y);
+		}
+	}
+	void HeapWalks(Actor mo)
+	{
+		if (S())
+		{
+			if (clocked.frame) h.Unhang(clocked.frame);
+			h.carried = clocked; clocked.carried = true; clocked.Hide();
+			SetNow(BELT, 1);
+			Wait(5);
+		}
+		if (S())
+		{
+			Check("heapTops", abs(FZ(1918, 1119) - 2) < 1 && abs(FZ(1964, 1117) - 20) < 1 && abs(FZ(2002, 1125) - 38) < 1
+				&& abs(FZ(1996, 1183) - 34) < 1 && abs(FZ(1884, 1254) + 16) < 1 && abs(FZ(1937, 1346) + 8) < 1
+				&& abs(FZ(1869, 1161) + 16) < 1 && abs(FZ(1864, 1108) + 8) < 1,
+				String.Format("%.1f %.1f %.1f %.1f %.1f %.1f %.1f %.1f", FZ(1918, 1119), FZ(1964, 1117), FZ(2002, 1125), FZ(1996, 1183), FZ(1884, 1254), FZ(1937, 1346), FZ(1869, 1161), FZ(1864, 1108)));
+			Check("doorInHand", h.carried == clocked);
+			Pose(mo, 1800, 1260, 0);
+			Next();
+		}
+		Legs(mo, 7, 0, false);
+		if (S()) { Check("upByTheWestLine", abs(mo.pos.z - 56) < 1 && h.carried == clocked, Where(mo)); Next(); }
+		Legs(mo, 7, 0, true);
+		if (S()) { Check("downByTheWestLine", abs(mo.pos.z + 40) < 1, Where(mo)); Next(); }
+		if (S()) Go(mo, 1856, 1340);
+		Legs(mo, 7, 1, false);
+		if (S()) { Check("upByTheNorthLine", abs(mo.pos.z - 56) < 1, Where(mo)); Next(); }
+		Legs(mo, 7, 1, true);
+		if (S()) { Check("downByTheNorthLine", abs(mo.pos.z + 40) < 1, Where(mo)); Next(); }
+		Legs(mo, 5, 2, true);
+		if (S()) { Check("roundTheFoot", mo.pos.z < -23 && mo.pos.x < 1840 && abs(mo.pos.y - 1150) < 8, Where(mo)); Next(); }     // on the belt by the heap's west foot
+		Legs(mo, 5, 2, false);
+		if (S()) { Check("roundTheFootBack", abs(mo.pos.z + 40) < 1 && mo.pos.x > 1980, Where(mo)); Next(); }
+		if (S()) { SetNow(BELT, 0); Wait(5); }
+		if (S())
+		{
+			Check("hatchStepsStanding", abs(FZ(1872, 1150) + 64) < 1 && abs(FZ(1936, 1150) + 88) < 1 && abs(FZ(2000, 1150) + 112) < 1
+				&& abs(FZ(1884, 1254) + 40) < 1, String.Format("%.1f %.1f %.1f %.1f", FZ(1872, 1150), FZ(1936, 1150), FZ(2000, 1150), FZ(1884, 1254)));
+			Pose(mo, 1872, 1150, 0);
+			Next();
+		}
+		if (S()) Push(mo, 0, 105);
+		if (S()) { Check("noWayUpStanding", mo.pos.z < -100 && mo.pos.x < 2032, Where(mo)); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=43: the places of Vadim's notes of 2026-12-16 (PLAN.md, "MAP21: three notes of 2026-12-16"), NOW: the
+	// grille's wreck (image13), the heap (image1), the beam's holes changing (image19). 70 tics a view, a screenshot
+	// every 35 (tools/smoke_MAP21_43.cfg: two a view, the first about 35 tics into it). Per view: eye x, y, z, looking at x, y, z, what is done first: 0
+	// nothing, 1 the belt running, 2 standing, 3 the beam at C and then set to A (as a shot does: no snap), 4 set to C.
+	static const double NV[] = {
+		1408, 540, 1,      1408, 640, -50,   0,   //  0 the grille's wreck near, looking down (as image13)
+		1408, 420, 1,      1408, 640, 1,     0,   //  1 ... from 220
+		1408, 200, 1,      1408, 640, 20,    0,   //  2 ... from far, the corridor's south end
+		1440, 580, 1,      1400, 640, 110,   0,   //  3 ... near, looking up at its head
+		1408, 800, 1,      1408, 640, -20,   0,   //  4 ... from its north side
+		1330, 560, 1,      1490, 640, 0,     0,   //  5 ... at a slant
+		1930, 1330, 1,     1930, 1150, -30,  1,   //  6 the heap, the belt running: from the bay's floor north of it
+		1640, 1320, 1,     1960, 1150, -10,  0,   //  7 ... from the north-west, the belt and the gallery
+		2070, 1190, 97,    1900, 1160, -30,  0,   //  8 ... from the gallery's edge, down onto it
+		1730, 1250, 1,     1950, 1140, 0,    0,   //  9 ... from the west
+		1990, 1290, 1,     1890, 1140, -20,  0,   // 10 ... from its north-east foot
+		1930, 1330, 1,     1930, 1150, -30,  2,   // 11 the belt standing: the hatch stair, as found
+		1640, 1320, 1,     1960, 1150, -10,  0,   // 12 ... from the north-west
+		1560, 2576, 1,     1680, 2576, 0,    3,   // 13 optics: hole C 35 tics after the beam left it for A
+		1260, 2576, 1,     1130, 2576, 0,    4,   // 14 ... hole A (the beam at A) 35 tics after it left it for C
+		1690, 1196, 1,     1960, 1210, -5,   1    // 15 the heap, the belt running, from the belt's west end (image1's spot)
+	};
+	void NoteViews(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(49); }
+		for (int v = 0; v * 7 < NV.Size(); v++)
+		{
+			if (S())
+			{
+				int act = int(NV[v * 7 + 6]);
+				if (act == 1 || act == 2) SetNow(BELT, act == 1 ? 1 : 0);
+				if (act == 3) { SetNow(BEAM, 3); th.SetCause(Cause(BEAM), 1, null); }
+				if (act == 4) { SetNow(BEAM, 1); th.SetCause(Cause(BEAM), 3, null); }
+				Vector3 eye = (NV[v * 7], NV[v * 7 + 1], NV[v * 7 + 2]);
+				Vector3 at = (NV[v * 7 + 3], NV[v * 7 + 4], NV[v * 7 + 5]);
+				if (!cam) cam = AjarTourCam21(Actor.Spawn("AjarTourCam21", eye));
+				cam.SetOrigin(eye, false);
+				Vector3 d = at - eye;
+				cam.angle = VectorAngle(d.x, d.y);
+				cam.pitch = -atan2(d.z, d.xy.Length());
+				cam.ClearInterpolation();
+				mo.player.camera = cam;
+				Info(String.Format("note view %d: eye (%.0f,%.0f,%.0f) angle %.1f pitch %.1f", v, eye.x, eye.y, eye.z, cam.angle, cam.pitch));
+				Next();
+			}
+			if (S()) Wait(34);
+			if (S()) { if (v == 13 || v == 14) Info(String.Format("note view %d at its first shot: %s", v, BeamInfo())); Next(); }
+			if (S()) Wait(34);
 		}
 		if (S()) Done();
 	}
