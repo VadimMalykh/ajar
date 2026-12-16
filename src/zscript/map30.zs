@@ -3,9 +3,10 @@
 //   * Map30SignalOut (20700): the viaduct's signal lamp by day (THEN, BEFORE), out: MAP29's Map29Signal in its "Out"
 //     state from the start (MAP29 puts it out by its own night and day; MAP30 has none: each time one light).
 //   * Map30Clock (20701): the market hall's clock THEN (task map30-then29): MAP29's (Map29TownClock, the lobby's face drawn
-//     larger, args[1] per cent) at the afternoon's hour, half past three (AJ3ZA0, tools/gfx_asyouwere.py); it does not go.
+//     larger, args[1] per cent) at the afternoon's hour, half past three (AJ3ZA0, tools/gfx_asyouwere.py); args[0] 1 BEFORE's,
+//     at the posts' 11.40 (AJ3ZB0). It does not go.
 //   * Map30Glow: a door in frame c glows at under half its colour (mapinfo: MAP30's EventHandlers).
-//   * Map30Day: THEN's lamps by day are out (task map30-then29): every Column THEN (Doom's lamp: the street's, the
+//   * Map30Day: THEN's and BEFORE's lamps by day are out (task map30-then29): every Column at those times (Doom's lamp: the street's, the
 //     square's, the market's) has its glass grey, MAP29's AjarLampUnlit (src/trnslate.txt), as MAP29's Map29LampOut
 //     by day. The lamp stays a Column (the tests count them).
 //   * Map30Company: a company is its line's (task map30-company; below).
@@ -35,6 +36,7 @@ class Map30Clock : Actor
 		Super.PostBeginPlay();
 		double sc = args[1] > 0 ? args[1] / 100.0 : 1.0;
 		scale = (sc, sc);
+		if (args[0] == 1) frame = 1;
 	}
 }
 
@@ -75,7 +77,11 @@ class Map30Day : EventHandler
 		let it = ThinkerIterator.Create("Column");
 		Actor a;
 		while (a = Actor(it.Next()))
-			if (a.GetClass() == "Column" && th.when.TimeOf(a.pos.xy) == AjarThen.T_THEN) a.A_SetTranslation('AjarLampUnlit');
+		{
+			if (a.GetClass() != "Column") continue;
+			int w = th.when.TimeOf(a.pos.xy);
+			if (w == AjarThen.T_THEN || w == AjarThen.T_BEFORE) a.A_SetTranslation('AjarLampUnlit');
+		}
 	}
 }
 

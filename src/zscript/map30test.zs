@@ -913,6 +913,14 @@ class Map30Test : EventHandler
 		while (a = Actor(ti.Next())) if (TimeOf(a) == t && a.frame == frm) n++;
 		return n;
 	}
+	int LampsLit(int t)
+	{
+		let ti = ThinkerIterator.Create("Column");
+		Actor a;
+		int n = 0;
+		while (a = Actor(ti.Next())) if (a.GetClass() == "Column" && TimeOf(a) == t && a.translation == 0) n++;
+		return n;
+	}
 	string Stands()
 	{
 		let ti = ThinkerIterator.Create("AjarTownStand");
@@ -952,9 +960,11 @@ class Map30Test : EventHandler
 			else if (T() == 1)
 			{
 				// (the stands' faces are set in their PostBeginPlay, after the level's first tic)
-				Check("clocksThenHalfPastThree", StandsAt(T_T, 11) == 2 && StandsAt(T_N, 11) == 0 && CountOf("Map30Clock") == 1 && CountOf("Map30Clock", T_T) == 1
-					&& CountOf("Map29TownClock", T_T) == 0,
+				Check("clocksThenHalfPastThree", StandsAt(T_T, 11) == 2 && StandsAt(T_N, 11) == 0 && CountOf("Map30Clock") == 2 && CountOf("Map30Clock", T_T) == 1
+					&& CountOf("Map30Clock", T_B) == 1 && CountOf("Map29TownClock", T_T) == 0 && CountOf("Map29TownClock", T_B) == 0,
 					String.Format("posts THEN at L %d (NOW %d); market clock THEN %d, MAP29's THEN %d;%s", StandsAt(T_T, 11), StandsAt(T_N, 11), CountOf("Map30Clock", T_T), CountOf("Map29TownClock", T_T), Stands()));
+				Check("lampsOutByDay", LampsLit(T_T) == 0 && LampsLit(T_B) == 0 && LampsLit(T_N) > 0,
+					String.Format("lit THEN %d, BEFORE %d, NOW %d", LampsLit(T_T), LampsLit(T_B), LampsLit(T_N)));
 				Check("yellowFromB", h.carried == yellow, h.said); Front(mo, 129); PressUse(mo);
 			}
 			else if (T() == 2)
@@ -1067,7 +1077,8 @@ class Map30Test : EventHandler
 		2200, 2200,                         // the street NOW by night, its lamps' pools: from y -1000 south, from -2300 north
 		2080, 2224, 2224, 1180,             // AFTER given back: the yard's front, up, down the street, frame b
 		2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224,     // the High Street THEN looking east
-		2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2060, 2060 };   // ... and west
+		2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2224, 2060, 2060,
+		3080, 2224 };                       // BEFORE: the market's clock; the street looking south, its lamps out   // ... and west
 	static const double ZTY[] = {
 		-3470, -3470, -3470, -3470,
 		-3160, -1480, -3688, -3160,
@@ -1080,7 +1091,8 @@ class Map30Test : EventHandler
 		-1000, -2300,
 		-1616, -500, -2700, -3470,
 		-300, -700, -1000, -1300, -1620, -2000, -2500, -3000, -3400,
-		-300, -700, -1000, -1300, -1620, -2000, -2500, -3000, -3400, -1616, -1616 };
+		-300, -700, -1000, -1300, -1620, -2000, -2500, -3000, -3400, -1616, -1616,
+		-3424, -500 };
 	static const double ZTA[] = {
 		255, 255, 255, 255,
 		180, 0, 0, 0,
@@ -1093,7 +1105,8 @@ class Map30Test : EventHandler
 		270, 90,
 		0, 270, 90, 255,
 		0, 0, 0, 0, 0, 0, 0, 0, 0,
-		180, 180, 180, 180, 180, 180, 180, 180, 180, 0, 0 };
+		180, 180, 180, 180, 180, 180, 180, 180, 180, 0, 0,
+		0, 270 };
 	static const double ZTP[] = {
 		0, 0, 0, 0,
 		0, -10, -10, -10,
@@ -1106,7 +1119,8 @@ class Map30Test : EventHandler
 		10, 10,
 		-12, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0, 0, -32, -32 };
+		0, 0, 0, 0, 0, 0, 0, 0, 0, -32, -32,
+		-20, 0 };
 	static const int ZTT[] = {
 		1, 0, 3, 2,
 		1, 1, 1, 1,
@@ -1119,7 +1133,8 @@ class Map30Test : EventHandler
 		0, 0,
 		3, 3, 3, 3,
 		1, 1, 1, 1, 1, 1, 1, 1, 1,
-		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0 };
+		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
+		2, 2 };
 	const T29_FREED = 32;
 	void Then29Views(Actor mo)
 	{

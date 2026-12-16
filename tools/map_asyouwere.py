@@ -1168,8 +1168,9 @@ class TownMap:
             del k["id"]
         if type == TOWN.SIGNAL_T and w in (THEN, BEFORE):
             type = SIGNAL_OUT_T
-        if type == TOWN.TOWN_CLOCK_T and w == THEN:
+        if type == TOWN.TOWN_CLOCK_T and w in (THEN, BEFORE):
             type = MAP30_CLOCK_T
+            k["args"] = (int(w == BEFORE), *tuple(k.get("args", ()))[1:])    # (its hour: 0 THEN's 3.30, 1 BEFORE's 11.40)
         m.thing(*self.cp.P((x, y)), type, **k)
 
 
@@ -1581,7 +1582,8 @@ for _x, _y, _a, _h, _kind in V4.HOURS_BOARDS:
 # the clocks THEN at one afternoon hour, THEN_HOUR (the Palace's matinee on): the stop's post in the square and the
 # street clock's post by the gate (town.zs AjarTownStand args[0] STAND_THEN: look 1's post, AJJSL0) and the market
 # hall's clock (MAP30_CLOCK_T, map30.zs Map30Clock: MAP29's face, AJ3ZA0; TownMap.thing). Until then 11.40 (MAP22's
-# THEN, gfx_clock.GOING) and the market's at MAP29's 23.50. BEFORE, another day, keeps them.
+# THEN, gfx_clock.GOING) and the market's at MAP29's 23.50. BEFORE, another day, the posts keep 11.40 and the market's
+# clock goes with them (its args[0] 1; MAP29's 23.50 was the night's).
 THEN_HOUR = (15, 30)
 STAND_THEN = 6
 _lo, _hi = t.then.dy - OFF // 2, t.then.dy + OFF // 2

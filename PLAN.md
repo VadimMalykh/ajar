@@ -63123,13 +63123,13 @@ AjarTownStand), MAP30's lines of `src/mapinfo.txt`; MAP29's wad byte for byte as
    look 1's frame A) and the market's clock MAP29's 23.50. Now the two posts are AjarTownStand args 6 (frame L, AJJSL0:
    look 1's post at 3.30, gfx_look22_1.s_stand) and the market's clock Map30Clock (20701, AJ3ZA0: MAP29's face at
    3.30, still). squarecheck does not compare a thing's arguments: 0 as before. The Palace shows no clock. BEFORE (another
-   day) keeps 11.40.
+   day) the posts keep 11.40 and the market's clock, 23.50 by day until now, goes with them (Map30Clock args 1, AJ3ZB0).
 4. **The street's lamps at MAP29's places** (`STREET_LAMPS`, `map_secondfix.STREET_LAMPS` from the forecourt to the
    street's south end): east side at -640, -1120, -1760, -2080, -2462 (until now -1200, -1440, -2000), west at -420
    .. -2800 as before, and MAP29's two by the old end (2072, -2920), (2456, -2920). NOW with their pools on the
    street's pieces and the safe deposit's pavement (not the forecourt: squarecheck's area). None of MAP29's places
    clashed with MAP30's (the drop from X3 lands at x 2368 clear of the lamp at -1760, no company spot or supply within
-   reach). AFTER's torches (`after30.STREET_LAMPS`) as they were. THEN the lamps are out by day (Map30Day:
+   reach). AFTER's torches (`after30.STREET_LAMPS`) as they were. THEN and BEFORE the lamps are out by day (Map30Day:
    AjarLampUnlit, MAP29's grey glass; they stay Columns, mode 5 counts them).
 5. **The front at X3's way out: MAP29's** (Vadim, 2026-12-16: MAP30 gives way). THEN, NOW and AFTER the fitters'
    yard's south building of MAP29 (`yard_roof`): the front x 2400 y -1744..-1472 brick (AJ4Y1W, laid from the sky's
@@ -63170,11 +63170,10 @@ before); thingcheck and itemcheck 0. bandcheck MAP30 against main: new only the 
 "+152", laid as MAP29's: the courses run on in the pictures), the roof's back strip's flanks (AJ4G1 8 high, seen from
 nowhere), the way's end under the strip (AJXW2 240..328, over the slab) and the off-map control sectors. pkgdiff
 against main's package (ac96e69): maps/MAP30.wad, mapinfo.txt, zscript map30.zs, map30test.zs, town.zs, and new
-AJ30BPN, AJ30BPA, AJ30DRN, sprites AJJSL0, AJ3ZA0; every other entry, MAP29's wad among them, and the classic
+AJ30BPN, AJ30BPA, AJ30DRN, sprites AJJSL0, AJ3ZA0 (and AJ3ZB0, with the last round's mend of BEFORE's lamps and clock); every other entry, MAP29's wad among them, and the classic
 package identical.
 
-**Left**: BEFORE's lamps are lit by day (only THEN's put out); the hours' boards and the clocks BEFORE as they were;
-the differences of item 7 that move ground; MAP29's day sky has its sun, MAP30 THEN's sky none. Not played by him.
+**Left**: the differences of item 7 that move ground; MAP29's day sky has its sun, MAP30 THEN's sky none. Not played by him.
 
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 
