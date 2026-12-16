@@ -66,6 +66,7 @@ TABLE = [   # (what, THEN, NOW (one or more), where NOW's comes from)
     # face and its ends, and on the lane's side over the fence (the bus gate's passage NOW: GATE_NOW, the trim THEN)
     ("YELLOW's canopy's pier: its coping (the yard's face, its ends)", "AJQPC0", ("AJQPC",), "gfx_squarefix"),
     ("YELLOW's canopy's pier: its coping over the fence", "AJQPL0", ("AJQPL",), "gfx_squarefix"),
+    ("YELLOW's canopy's posts (MAP10, MAP22, MAP28: where the yard is entered)", "AJQPP0", ("AJQPP",), "gfx_squarefix"),
     ("a roll shutter (the kiosk's, the first-aid post's)", "AJ22FS", ("AJ22FSN",), "gfx_dayreturn"),
     ("the iron gate between the piers", "AJ8XG", ("AJQF",),
      "NOW the opening closed by a fence panel as high as the fence (MAP30 NOW: that panel torn down)"),
@@ -855,6 +856,58 @@ CANOPY_PIER_TOP = ajarmap.BUS_H + 16
 def pier_face(t, lane=False):
     """The pier's coping at the time `t` ("0" by day, "" forty years on); `lane`: its face over the fence."""
     return f"AJQP{'L' if lane else 'C'}{t}"
+
+
+# YELLOW's canopy's posts (task notes-square, 2026-12-16, the second round: with the pier the roof still stood out 64
+# from the wall with nothing under its outer edge, and Vadim's "just hanging in the air" still held from the yard). Two
+# posts, one under each outer corner, 8 square and set 4 in from the canopy's two edges, from the yard's ground to the
+# canopy's underside (FENCE_TOP), steel in the canopy's grey (gfx_squarefix.post: AJQPP0 by day, AJQPP rusted forty
+# years on). Each is a sector whose floor is the canopy's underside under the canopy's own 3D floor (roof_over takes
+# it with the rest): it blocks as a wall, its faces the lower of its four lines. Between them 104 (x -52..52) before
+# YELLOW's mouth (x -32..32); from each post 52 to the wall (y 544..596) and 4 to the canopy's end (x 60..64), and the
+# yard's next bodies (the buses, from y 736) far off. Only where a map has the canopy (its yard entered: MAP10, MAP22 at
+# both times, MAP28 THEN): MAP29's and MAP30's yards are scenery (standin_yard), the canopy not built.
+CANOPY = (-64, 544, 64, 608)
+CANOPY_POSTS = ((-60, 596, -52, 604), (52, 596, 60, 604))
+
+
+def post_face(t):
+    """A canopy post's face at the time `t` ("0" by day, "" forty years on)."""
+    return f"AJQPP{t}"
+
+
+def canopy_posts(m, cp, t):
+    """The canopy's posts in cp's copy: each sector under the canopy (inside CANOPY, its ceiling FENCE_TOP: one
+    rectangle, or more where a map's grid cuts it) cut along the posts' sides, the two cells of CANOPY_POSTS made the
+    posts. Call before roof_over() of the canopy."""
+    got = [i for i, b in sectors_in(m, CANOPY, cp).items() if m.sectors[i]["ceil"] == FENCE_TOP]
+    area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in map(bbox, (m.polys[i] for i in got)))
+    assert got and all(is_rect(m.polys[i]) for i in got) and area == 128 * 64, \
+        ("the canopy's sectors", cp.dx, cp.dy, [(bbox(m.polys[k]), m.sectors[k]["ceil"]) for k in got])
+    gx = {v for r in CANOPY_POSTS for v in (r[0], r[2])}
+    gy = {v for r in CANOPY_POSTS for v in (r[1], r[3])}
+    made = []
+    for i in got:
+        s = m.sectors[i]
+        assert FENCE_TOP - s["floor"] == 96, ("the canopy's underside over the yard's ground", s["floor"])
+        m.cut(*m.polys[i])                                  # (its corners and whatever lay on its sides stay)
+        x1, y1, x2, y2 = (v - d for v, d in zip(bbox(m.polys[i]), (cp.dx, cp.dy, cp.dx, cp.dy)))
+        xs = sorted({x1, x2} | {v for v in gx if x1 < v < x2})
+        ys = sorted({y1, y2} | {v for v in gy if y1 < v < y2})
+        cells = [(a, b, c, d) for a, c in zip(xs, xs[1:]) for b, d in zip(ys, ys[1:])]
+        for k, r in enumerate(cells):
+            poly = _clockwise([tuple(v) for v in rect(*at(r, cp))])
+            sec = dict(s, raw=dict(s["raw"]))
+            if r in CANOPY_POSTS:
+                sec.update(floor=FENCE_TOP, side=post_face(t), ftex="AJTRIMF")
+                made.append(r)
+            if k == 0:                                      # (the first in the sector's place, the rest after all)
+                m.polys[i], m.sectors[i] = poly, sec
+            else:
+                m.polys.append(poly)
+                m.sectors.append(sec)
+            m.cut(*poly)                                    # (the walls round it split at its corners)
+    assert sorted(made) == sorted(CANOPY_POSTS), ("the canopy's posts", cp.dx, cp.dy, made)
 
 
 YELLOW_STUB = 72                        # YELLOW's far side's stub behind its portal line (ajarmap.recess stub=; STUB 48

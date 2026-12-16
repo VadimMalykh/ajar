@@ -672,7 +672,9 @@ DEPOT_TAG = 2260
 _dctl = (min(p[0] for poly in m.polys for p in poly) - 768, 0)
 square22.roof_over(m, HERE, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=DEPOT_TAG, control=_dctl, light=NIGHT,
                    sides=Q("AJQDF") or "AJTRIM")
-square22.roof_over(m, HERE, (-64, 192 + DY, 64, 256 + DY), square22.FENCE_TOP, square22.FENCE_TOP + 16,
+assert (-64, 192 + DY, 64, 256 + DY) == square22.CANOPY
+square22.canopy_posts(m, HERE, "")                       # (task notes-square: its posts under its outer corners)
+square22.roof_over(m, HERE, square22.CANOPY, square22.FENCE_TOP, square22.FENCE_TOP + 16,
                    tag=DEPOT_TAG + 1, control=(_dctl[0], 96), light=NIGHT, sides="AJTRIM")
 square22.roof_over(m, HERE, (176, 576 + DY, 336, 640 + DY), D + 32 + 128, PF + 96, tag=DEPOT_TAG + 2,
                    control=(_dctl[0], 192), light=NIGHT, sides="AJTRIM")

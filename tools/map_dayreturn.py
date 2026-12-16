@@ -949,7 +949,9 @@ for c in t.copies:
     ctl = (_ctl[0] - 256, _ctl[1] if c.then else 0)
     square22.roof_over(m, S, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=DEPOT_TAG + k, control=ctl, light=L,
                        sides=Q("AJQDF") or "AJTRIM")
-    square22.roof_over(m, S, (-64, 192 + DY, 64, 256 + DY), square22.FENCE_TOP, square22.FENCE_TOP + 16,
+    assert (-64, 192 + DY, 64, 256 + DY) == square22.CANOPY
+    square22.canopy_posts(m, S, "0" if c.then else "")      # (task notes-square: its posts under its outer corners)
+    square22.roof_over(m, S, square22.CANOPY, square22.FENCE_TOP, square22.FENCE_TOP + 16,
                        tag=DEPOT_TAG + k + 1, control=(ctl[0], ctl[1] + 96), light=L, sides="AJTRIM")
     square22.band(m, S, fence=FENCE, brick=BRICK, top="AJQOC" if ten.LOOK else "AJSTEEL", west="AJ29QW",
                   east=square22.HOUSES_E, t="0" if c.then else "", light=L, low=(YELLOW_BOX,),

@@ -10,6 +10,12 @@ from the wall's top at 144 to 160, its sides the upper of the lines round it, la
   textures/AJQPC    the same forty years on: the cap stained and chipped, moss on its top and in its joints, the brick
                     under it dirty, a rust stain from a cramp
   textures/AJQPL0, AJQPL   its face on the lane's side, over the fence's panels: the cap on the fence's concrete
+YELLOW's canopy's posts (square22.canopy_posts: one under each outer corner, 8 square, from the yard's ground to the
+canopy's underside at 144, a lower top-pegged there):
+  textures/AJQPP0   a post's face by day, 8 by 96: square steel in the canopy's grey (AJTRIM's), its head and base
+                    plates bolted
+  textures/AJQPP    the same forty years on: the paint flaked to rust, rust run from the head plate and the bolts, the
+                    foot rusted through and splashed with dirt, moss on the base plate
 
 The depot's bus gate NOW (map_dayreturn DGATE: the opening in the wall under the fence, opened THEN and left so for
 forty years; its leaf sunk to 16 over the lane, three steps of 16 behind it up to the yard's 48). THEN stays the trim's
@@ -280,6 +286,57 @@ def leaf_top():
     return im
 
 
+IRON = (70, 74, 82)                                     # the depot's iron: the canopy's edge's grey (AJTRIM)
+POST_W, POST_H = 8, 96
+
+
+def post(now):
+    """A face of a post under YELLOW's canopy, 8 by 96 (row 0 under the canopy at 144, the foot at the yard's ground):
+    a square steel post in the canopy's grey, lit along its left edge, shaded along its right; its head plate under
+    the canopy and its base plate on the ground, each bolted. NOW forty years on: the paint flaked to rust in patches,
+    rust run down from the head plate and from the bolts, the foot rusted through, dirt splashed up it, moss at the
+    base plate."""
+    rnd = random.Random(2971 if now else 2970)
+    im = Img(POST_W, POST_H, IRON)
+    im.noise(3, 2972)
+    for y in range(POST_H):                                                  # the box section: lit left, shaded right
+        for x, f in ((0, 1.3), (1, 1.12), (6, 0.82), (7, 0.62)):
+            im.set(x, y, shade(im.px[y * POST_W + x][:3], f))
+    for y0, y1 in ((0, 4), (POST_H - 5, POST_H)):                           # the head plate, the base plate
+        im.rect(0, y0, POST_W, y1, shade(IRON, 0.92))
+        im.rect(0, y0, POST_W, y0 + 1, shade(IRON, 1.24))
+        im.rect(0, y1 - 1, POST_W, y1, shade(IRON, 0.5))
+        for x in (2, 5):                                                     # its bolts: a lit head, its shadow under
+            im.set(x, y0 + 1, shade(IRON, 1.5))
+            im.set(x, y0 + 2, shade(IRON, 0.5))
+    if now:
+        for _ in range(7):                                                   # the paint flaked to rust in patches
+            x, y, h = rnd.randrange(POST_W), rnd.randrange(6, POST_H - 8), rnd.randrange(2, 7)
+            for k in range(h):
+                for dx in range(rnd.randrange(1, 4)):
+                    if 0 <= x + dx < POST_W:
+                        blend(im, x + dx, y + k, RUST if (dx + k) % 3 else RUST_DARK, 0.8)
+        for x in (2, 5, rnd.randrange(POST_W)):                              # rust run down from the head and its bolts
+            n = rnd.randrange(12, 40)
+            for k in range(n):
+                blend(im, x, 4 + k, RUST, 0.55 * (1 - k / n))
+        for y in range(POST_H - 22, POST_H):                                 # the foot rusted, dirt splashed up it
+            f = (y - (POST_H - 22)) / 22
+            for x in range(POST_W):
+                if rnd.random() < 0.25 + 0.6 * f:
+                    blend(im, x, y, RUST_DARK if rnd.random() < 0.4 else RUST, 0.35 + 0.5 * f)
+                if rnd.random() < 0.5 * f:
+                    blend(im, x, y, DIRT, 0.4)
+        for x in range(POST_W):                                              # moss on the base plate, in tufts
+            if rnd.random() < 0.45:
+                for k in range(rnd.randrange(1, 4)):
+                    blend(im, x, POST_H - 5 - k, MOSS if k else MOSS_DARK, 0.7)
+    else:
+        for x in (2, 5):                                                     # THEN: new paint, a little dust at the foot
+            blend(im, x, POST_H - 6, DIRT, 0.25)
+    return im
+
+
 def make(out):
     out["textures/AJQPC0.png"] = coping(False).png()
     out["textures/AJQPC.png"] = coping(True).png()
@@ -290,3 +347,5 @@ def make(out):
     out["flats/AJ22GTN.png"] = tread().png()
     out["flats/AJ22GDN.png"] = foot().png()
     out["flats/AJ22GKN.png"] = leaf_top().png()
+    out["textures/AJQPP0.png"] = post(False).png()
+    out["textures/AJQPP.png"] = post(True).png()

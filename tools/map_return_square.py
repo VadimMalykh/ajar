@@ -935,7 +935,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     square22.depot_fascia(sqp, EDGE["depot"])
     square22.roof_over(m, sqp, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=depot_tag, control=dctl, light=lt,
                        sides=EDGE["depot"])
-    square22.roof_over(m, sqp, (-64, 544, 64, 608), square22.FENCE_TOP, square22.FENCE_TOP + 16, tag=depot_tag + 1,
+    square22.canopy_posts(m, sqp, "0")                     # (task notes-square: its posts under its outer corners)
+    square22.roof_over(m, sqp, square22.CANOPY, square22.FENCE_TOP, square22.FENCE_TOP + 16, tag=depot_tag + 1,
                        control=(dctl[0], dctl[1] + 96), light=lt, sides="AJTRIM")
     band, depot_end = square22.band(m, sqp, fence=FENCE, brick="AJJ1DB0", top="AJJ1OC", west=HO.HOUSE_W,
                                     east=HO.HOUSES_E, t="0", light=lt,
