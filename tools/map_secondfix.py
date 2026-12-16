@@ -370,8 +370,11 @@ LANE_PORCH = (416, 384, 512, 448)       # the low brick piece under the depot's 
 DGATE = (128, 256)                      # the depot's bus gate in the lane's north wall: its leaf down (MAP22's DGATE THEN,
 DGATE_LEAF = "AJ22GS"                   # the new shutter), shut for good: nothing behind it
 WICKET = (432, 496)                     # the gate from the lane under the porch: MAP22's opening (its sill 48, its top
-WICKET_FLOOR, WICKET_TOP = 48, 144      # 144), a shut door 16 in (MAP30's by day, AJHDOR): nothing behind it
-WICKET_DOOR = "AJHDOR"
+WICKET_FLOOR, WICKET_TOP = 48, 144      # 144), glazed 16 in: nothing behind it, the yard never entered here
+WICKET_WINDOW = "AJDWK0"                # a workshop window of the depot's (gfx_depot.wicket_window, 64 by 96, the
+                                        # opening's whole: 2026-12-16, Vadim: "this door doesn't make sense. It's made
+                                        # as door, where nobody can enter"; 2026-12-13..16 a room door, AJHDOR, MAP30's
+                                        # by day, since the lane's ways out were shut, Vadim's fourth play)
 KIOSK_PAPER = "AJJ1P07"                 # the paper on the kiosk's front, MAP22's THEN (MAP28's AJ28DKP until 2026-12-13)
 KIOSK_PLACARD = "AJJ1KL0"               # MAP22's shutter handle's plate on the fence east of the canopy: here a picture
 MUSEUM_DOOR = ((-512, -400), (-512, -336))  # the museum's door shut in its frame (a sector 16 deep closed on its floor,
@@ -495,7 +498,7 @@ def square():
     g1, g2 = DGATE
     m.cut(Z((g1, 448)), Z((g2, 448)))
     square22.gate_leaf(m, square22.Here(m, MX, MY), leaf=DGATE_LEAF, light=LT, shut=True)
-    # the wicket under the porch: MAP22's opening, a sill 48 high, its top at 144; the door shut 16 in
+    # the wicket under the porch: MAP22's opening, a sill 48 high, its top at 144; glazed 16 in (the depot's window)
     k1, k2 = WICKET
     m.cut(Z((k1, 448)), Z((k2, 448)))
     m.sector([Z((k1, 448)), Z((k2, 448)), Z((k2, 464)), Z((k1, 464))], floor=WICKET_FLOOR, ceil=WICKET_TOP,
@@ -503,8 +506,8 @@ def square():
     m.line(Z((k1, 448)), Z((k2, 448)), lower=SQ.LANE_BRICK, upper="AJTRIM", dontpegtop=True, dontpegbottom=True,
            lowery=64)      # (since task depot-fence the lane's sky at 512 is over it, not the porch's soffit: its brick
     # laid from there as MAP22's look lays it, offset 64)
-    m.line(Z((k1, 464)), Z((k2, 464)), lower=WICKET_DOOR, lowery=256 - (WICKET_TOP - WICKET_FLOOR))   # (a lower on
-    # the depot's wall since task depot-fence: its foot on the sill, as it stood as the middle texture)
+    m.line(Z((k1, 464)), Z((k2, 464)), lower=WICKET_WINDOW)     # (a lower on the depot's wall since task
+    # depot-fence, hung from its head at 144: the picture is the opening's whole height, its foot on the sill)
     # the bus: its faces' strips laid under the low sky as the square's ground, so that raise_square_sky() raises
     # them with it; the body and the rooms' heads once every room in its footprint is made (bus_block(), below)
     bus = dict(floor=0, free=True, livery="E", light=LT + 20, ftex=SLABS, block=SKY_TOP)

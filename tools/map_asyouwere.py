@@ -48,7 +48,7 @@ The ground, in NOW's coordinates:
                   under the depot's porch (x 2592..2688, y 1088..1152, roof 128, its fascia on three sides); in the
                   north wall the depot's bus gate (x 2304..2432) its leaf down, and under the porch the wicket (x
                   2608..2672) shut in a recess 16 deep. THEN and BEFORE MAP22's lane by day (Working Day: AJJ1QF0, the
-                  bills AJJ1P01..03, the new leaf AJ22GS, the wicket a shut door AJHDOR), the lamps unlit; NOW MAP29's
+                  bills AJJ1P01..03, the new leaf AJ22GS, the wicket glazed: the depot's window AJDWK0), the lamps unlit; NOW MAP29's
                   NOW lane (AJQF, what is left of the posters AJQFA, AJQFB, the leaf rusted AJ22GSN, the wicket Doom's
                   stone), the lamps lit with their pools; AFTER NOW's at AFTER's light, no lamps. No way out of it,
                   nothing to take.
@@ -207,11 +207,11 @@ m.align |= {"AJQFA", "AJQFB", "AJQM", "AJQMA", "AJQMP", "AJQK", "AJQS", "AJ22FQN
 
 # (the lane behind the bus: lane_brick the depot's brick on the lane's side under its porch, lane_fascia that porch's
 # edge, seat a bench's top and sides, leaf the depot's bus gate's shutter, wicket what shuts the gate from the lane:
-# by day a shut door, at night Doom's stone; posters (NOW's x or y of the piece, its wall, its texture): THEN MAP22's
+# by day the depot's window glazed in it (2026-12-16; a shut room door until then), at night Doom's stone; posters (NOW's x or y of the piece, its wall, its texture): THEN MAP22's
 # whole bills by day (map_return_square.POSTERS), NOW what is left of them (MAP22's NOW pieces, as MAP29's NOW lane))
 DAY = dict(fence="AJJ1QF0", ground="AJJ1AS", slabs="AJJ1PV", soffit="AJJ1SC", shelter="AJJ1SS0", fascia="AJJ1SF0",
            stone="AJ22GP", bus="E", sky="AJ22SKY", stand=1,          # MAP22's look 1, Working Day
-           lane_brick="AJJ1DB1", lane_fascia="AJJ1DF0", seat=("AJJ1BE", "AJJ1BE0"), leaf="AJ22GS", wicket="AJHDOR",
+           lane_brick="AJJ1DB1", lane_fascia="AJJ1DF0", seat=("AJJ1BE", "AJJ1BE0"), leaf="AJ22GS", wicket="AJDWK0",
            posters=((1728, "N", "AJJ1P01"), (2432, "N", "AJJ1P02"), (768, "E", "AJJ1P03")), depot="0")
 DARKNESS = dict(fence="AJQF", ground="AJQAS", slabs="AJQPV", soffit="AJQSC", shelter="AJQS", fascia="AJQSF",
                 stone="AJ22GPN", bus="B", sky="AJ7SKY", stand=4,     # MAP29's NOW square (MAP10's), MAP22's gate NOW
@@ -294,7 +294,7 @@ LANE_PORCH = (2592, 1088, 2688, 1152)   # the low brick piece under the depot's 
 DGATE = (2304, 2432)                    # the depot's bus gate in the north wall: its leaf down (MAP22's DGATE)
 WICKET = (2608, 2672)                   # the gate from the lane (MAP28's wicket) under the porch: shut
 WICKET_FLOOR, WICKET_TOP = 48, 144      # its passage's floor and top (MAP22's, a step of 48 up from the lane)
-WICKET_H = {"AJHDOR": 256, "TANROCK2": 128}     # what shuts it: its picture's height (laid from its foot)
+WICKET_H = {"AJDWK0": 96, "TANROCK2": 128}     # what shuts it: its picture's height (laid from its foot)
 # the lane's two benches facing the bus, their backs to the depot: the place's (square22.BENCHES[2:], bench_parts:
 # seat 16, armrests 24, back 32), x 1984 and 2240, 128 long, y 1008..1040
 LANE_BENCHES = [((x1 + 2176, y1 + 704, x2 + 2176, y2 + 704), back) for (x1, y1, x2, y2), back in square22.BENCHES[2:]]
@@ -645,7 +645,7 @@ def lane(cp, ground):
     the wicket shut: no way out of it. Its walls the fence's panels to 144 under the houses' feet (houses(): the west
     house runs on north along the west pocket and the lane's west end, the east house likewise on the east; the lane's
     north side the fence alone since task depot-fence, depot_side(), its porch a roof under the open sky). By day (THEN, BEFORE) MAP22's lane in
-    the Working Day look, the gate's new leaf, the wicket a shut door, the lamps unlit; NOW MAP29's NOW lane, the leaf
+    the Working Day look, the gate's new leaf, the wicket glazed, the lamps unlit; NOW MAP29's NOW lane, the leaf
     rusted, the wicket Doom's stone, the lamps lit with their pools; AFTER NOW's at AFTER's light, the lamps dark
     (none). Laid under the low sky: raise_square_sky() raises the open ground."""
     L, w = LOOKS[cp.when], cp.when
@@ -674,7 +674,7 @@ def lane(cp, ground):
     cp.cut((g1, n), (g2, n))
     square22.gate_leaf(m, depot_place(cp), leaf=L["leaf"], light=L["light"], shut=True)
     # the wicket under the porch: a passage 16 deep in trim at MAP22's heights (its floor a step of 48 up, its top over
-    # the porch's soffit: the trim over the porch's edge seen from it), the shut door (by day) or Doom's stone at its
+    # the porch's soffit: the trim over the porch's edge seen from it), the depot's window (by day) or Doom's stone at its
     # back, the depot's brick under it
     k1, k2 = WICKET
     cp.cut((k1, n), (k2, n))
