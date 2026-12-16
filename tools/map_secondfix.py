@@ -66,7 +66,7 @@ own coordinates (x east, y north):
                y -624..-528 into the fitting shop x 560..1072, y -1168..-400 (MAP08's, its benches). RACK: three
                places on its east wall x 1048..1072, y -1080..-768 (a plinth 8 high, four posts 96), PATTERN_SHOP
                the bare wall x 984..1048 at y -400 (frame 111's place in MAP08). MAP08's lever (the grille's) is
-               plain wall, its key cage, grille and the squeeze to the showroom are not here; its crate by the
+               plain wall (its picture too, since 2026-12-16), its key cage, grille and the squeeze to the showroom are not here; its crate by the
                dock's south wall is carried to the wall (no slot behind it).
                The building site behind a hoarding x 2032..2048, y -2304..-1792 (144 high, the notice on it): the
                site x 1792..2032 (SITE). The second version: entered by a squeeze (500) through the hoarding at y
@@ -948,8 +948,13 @@ def store():
     ajarmap.excerpt(m, src, (-100, 1680), DX8, DY8, nailed=False)
     ajarmap.excerpt(m, src, (-580, 1300), DX8, DY8, nailed=False)
     peaceful(ft, fs)
-    # MAP08's lever on the shop's east wall (the grille's) is a plain piece of wall here: no grille, no cage
-    plain((-528 + DX8, 1824 + DY8), (-528 + DX8, 1888 + DY8))
+    # MAP08's lever on the shop's east wall (the grille's) is a plain piece of wall here: no grille, no cage. Its
+    # picture goes too (2026-12-16, Vadim: "do we need this false switch?"; until then the line did nothing but still
+    # wore the lever, AJ8LV3): the shop's wall as either side of it
+    lever = ((-528 + DX8, 1824 + DY8), (-528 + DX8, 1888 + DY8))
+    plain(*lever)
+    for k in ("mid", "exact"):
+        m.lineprops[frozenset(lever)].pop(k, None)
     # MAP08's crate by the dock's south wall stands 32 from it: carried to the wall, so that nobody goes into the slot
     crate = next(dict(m.sectors[i]) for i in range(fs, len(m.sectors))
                  if m.polys[i][0] in ((1792, -752), (1856, -752), (1792, -688), (1856, -688))
