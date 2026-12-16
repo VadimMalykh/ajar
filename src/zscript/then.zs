@@ -34,7 +34,8 @@
 // (MAP34, 2026-12-01; off by default) NOW's sectors do not travel: they are at once where the new setting
 // puts them, with a shimmer on the screen (a blend that fades in under half a second) and one sound for a
 // player who is NOW in the cause's room of goes (or anywhere NOW, if it stands in none); THEN's move as before.
-// A put-back (a new go, pdox.zs) is quiet. AjarThenSeized (20264): the same lever NOW, seized with rust:
+// A put-back (a new go, pdox.zs) is quiet. A beam's burnt holes (the causes an AjarThenEmitter names) are at once at
+// every time, with the same shimmer and sound NOW; a hole to shut on somebody in it waits for him alone (Burnt). AjarThenSeized (20264): the same lever NOW, seized with rust:
 // its lines (Thing_Activate on the thing's tid) show user_seized0 or user_seized1 by the cause's setting
 // (the position the past left it in), and USE says "Seized with rust. It has not moved in years."
 // Long causes are heard (PLAN.md, "Long causes are heard; MAP22's handles move and click", 2026-12-11; Vadim of
@@ -826,14 +827,16 @@ class AjarThenHandler : EventHandler
 			Sector s = level.sectors[secIdx[i]];
 			if (s.GetUDMFInt('user_floors')) secFSpeed[i] = max(abs(UserF(s, n) - FloorZ(s)) / MOVE_TICS, 0.25);
 			if (s.GetUDMFInt('user_ceils')) secCSpeed[i] = max(abs(UserC(s, n) - CeilZ(s)) / MOVE_TICS, 0.25);
+			// a beam's burnt holes: at once, at every time, but a hole does not shut on anybody in it (Burnt)
+			if (Burnt(c)) SnapHeld(i, c);
 			// user_snapnow: NOW does not travel, it is so at once (THEN's are the machine, and move)
-			if (c.user_snapnow && (!when || when.TimeOf(s.centerspot) == AjarThen.T_NOW)) SnapSector(i, c);
+			else if (c.user_snapnow && (!when || when.TimeOf(s.centerspot) == AjarThen.T_NOW)) SnapSector(i, c);
 			// AFTER (the after lab): a cause's sectors there are at once where the setting puts them (nobody is AFTER
 			// while a cause is set: it is set THEN)
 			else if (when && when.TimeOf(s.centerspot) == AjarThen.T_AFTER) SnapSector(i, c);
 		}
 		ShowThen(c);
-		if (c.user_snapnow && !quiet) Shimmer(c);
+		if ((c.user_snapnow || Burnt(c)) && !quiet) Shimmer(c);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info cause %d set to %d at t=%d", c.tid, n, level.maptime);
 	}
 
@@ -901,6 +904,32 @@ class AjarThenHandler : EventHandler
 		Flat(i, c);
 	}
 
+	// A beam's burnt holes (the causes an AjarThenEmitter names: MAP21's BEAM, the THEN lab's) are not a machine that
+	// travels: the moment the beam goes to a wall (or off) that wall's hole is there and the others are not, in one tic,
+	// at whatever time they lie, with MAP34's shimmer and sound for a player NOW (SetCause). One that is to shut while
+	// anybody stands in it (user_hold: Occupied) stays open until it is clear and shuts then, in one tic (MoveCause);
+	// the others do not wait for it. Silent by the rule of long causes heard (ownSound, Setup). (PLAN.md, "MAP21: the
+	// beam's holes at once", 2026-12-16; Vadim: "holes ... are closing and opening very slowly, which doesn't make sense.
+	// Should they change immediately, how that happens in secret map34?")
+	bool Burnt(AjarThenCause c)
+	{
+		for (int i = 0; i < emitters.Size(); i++) if (emitters[i] && emitters[i].args[0] == c.tid) return true;
+		return false;
+	}
+
+	// Sector i of cause c at its setting's heights at once, but a held ceiling does not come down (nor a held floor
+	// up) on anybody standing in it. Whether it is where the setting puts it.
+	bool SnapHeld(int i, AjarThenCause c)
+	{
+		Sector s = level.sectors[secIdx[i]];
+		if (s.GetUDMFInt('user_ceils') && s.GetUDMFInt('user_hold') && UserC(s, c.setting) < CeilZ(s) - 0.01 && Occupied(i))
+			return false;
+		if (s.GetUDMFInt('user_floors') && HeldFloor(i, UserF(s, c.setting), FloorZ(s))) return false;
+		SnapSector(i, c);
+		return (!s.GetUDMFInt('user_ceils') || abs(UserC(s, c.setting) - CeilZ(s)) <= 0.01)
+			&& (!s.GetUDMFInt('user_floors') || abs(UserF(s, c.setting) - FloorZ(s)) <= 0.01);
+	}
+
 	// The sector's floor shows its raised flat while it stands over its setting 0.
 	void Flat(int i, AjarThenCause c)
 	{
@@ -937,6 +966,21 @@ class AjarThenHandler : EventHandler
 
 	void MoveCause(AjarThenCause c)
 	{
+		if (Burnt(c))              // a beam's holes: what waited for somebody shuts the tic he is out (Burnt)
+		{
+			bool waits = false;
+			for (int i = 0; i < secIdx.Size(); i++)
+			{
+				if (secCause[i] != c) continue;
+				hearMove[i] = 0;
+				Sector s = level.sectors[secIdx[i]];
+				bool there = (!s.GetUDMFInt('user_ceils') || abs(UserC(s, c.setting) - CeilZ(s)) <= 0.01)
+					&& (!s.GetUDMFInt('user_floors') || abs(UserF(s, c.setting) - FloorZ(s)) <= 0.01);
+				if (!there && !SnapHeld(i, c)) waits = true;
+			}
+			c.arrived = !waits;
+			return;
+		}
 		bool closing = false, moving = false, heard = false;     // heard: a sector of it moved this tic
 		for (int i = 0; i < secIdx.Size(); i++)
 		{

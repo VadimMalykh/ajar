@@ -986,15 +986,15 @@ class LongRunTest : EventHandler
 		if (S()) { Check("inOpticsThen", InThen(mo) && mo.pos.y > OFF + 2320, Where(mo)); Next(); }
 		if (S()) Go(mo, 1632, OFF + 2352);                                         // the lever, beside 126
 		if (S()) Use(mo, 270);
-		if (S()) Wait(3);
-		if (S()) { Check("beamLine", h.said == "The beam was never switched on.", h.said); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamOffAtOnce", BeamAt(0), BeamInfo()); Check("beamLine", h.said == "The beam was never switched on.", h.said); Next(); }
 		if (S()) Wait(10);
 		if (S()) Use(mo, 270);
-		if (S()) Wait(3);
-		if (S()) { Check("beamAThen", Cause(BEAM).setting == 1, String.Format("setting %d", Cause(BEAM).setting)); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamAThen", BeamAt(1), BeamInfo()); Next(); }
 		if (S()) Go(mo, 1568, OFF + 2360);
 		if (S()) Through(mo, 270);
-		if (S()) Wait(160);
+		if (S()) Wait(2);
 		if (S()) { Check("holeAAlone", CZ(1144, 2576) > 50 && CZ(1408, 2840) < -39 && CZ(1672, 2576) < -39 && !InThen(mo),
 			String.Format("A %.0f B %.0f C %.0f", CZ(1144, 2576), CZ(1408, 2840), CZ(1672, 2576))); Next(); }
 		if (S()) Go(mo, 1200, 2576);
@@ -1242,6 +1242,26 @@ class LongRunTest : EventHandler
 	bool HoleOpen(int n) { return n == 1 ? CZ(1144, 2576) > 50 : n == 2 ? CZ(1408, 2840) > 50 : CZ(1672, 2576) > 50; }
 	bool HoleShut(int n) { return n == 1 ? CZ(1144, 2576) < -39 : n == 2 ? CZ(1408, 2840) < -39 : CZ(1672, 2576) < -39; }
 	bool OnlyHole(int n) { for (int k = 1; k <= 3; k++) if (k == n ? !HoleOpen(k) : !HoleShut(k)) return false; return true; }
+	// The beam's change whole at both times within 2 tics of it (PLAN.md, "MAP21: the beam's holes at once"): the
+	// setting n, NOW hole n alone open (none for off), THEN the emitter's beam on wall n (none for off).
+	bool BeamAt(int n)
+	{
+		let c = Cause(BEAM);
+		if (c.setting != n || level.maptime - c.changedAt > 2) return false;
+		if (n == 0 ? !(HoleShut(1) && HoleShut(2) && HoleShut(3)) : !OnlyHole(n)) return false;
+		let em = th.emitters.Size() ? th.emitters[0] : null;
+		if (!em) return false;
+		return n == 0 ? em.dots.Size() == 0 : em.dots.Size() > 5 && abs(Actor.DeltaAngle(em.angle, em.args[n])) < 0.5;
+	}
+	string BeamInfo()
+	{
+		let c = Cause(BEAM);
+		let em = th.emitters.Size() ? th.emitters[0] : null;
+		return String.Format("setting %d, %d tics after the change; NOW %s; THEN %d dots at %.0f", c.setting,
+			level.maptime - c.changedAt, Holes(), em ? em.dots.Size() : -1, em ? em.angle : -1);
+	}
+	Actor holder;              // (MODE=2) something solid standing in hole C while the beam leaves it
+	int shimmersAt;
 
 	void Shots(Actor mo)
 	{
@@ -1283,18 +1303,37 @@ class LongRunTest : EventHandler
 		if (S()) { Pose(mo, 1568, 2360, 270); PressUse(mo); Next(); }
 		if (S()) Wait(20);
 		if (S()) { Check("hungIn106", F(106).door == clocked, h.said); Next(); }
-		if (S()) { ShootAt(mo, 106, 126, (1504, OFF + 2820, 72)); Next(); }
-		if (S()) Wait(160);
-		if (S()) { Check("beamShotA", Cause(BEAM).setting == 1 && OnlyHole(1), String.Format("setting %d %s", Cause(BEAM).setting, Holes())); Next(); }
+		// (the holes are at once: each change whole at both times 2 tics after the shot, PLAN.md "MAP21: the beam's
+		// holes at once"; the shimmer NOW, as MAP34's)
+		if (S()) { shimmersAt = th.shimmers; ShootAt(mo, 106, 126, (1504, OFF + 2820, 72)); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamShotA", BeamAt(1), BeamInfo()); Check("beamShimmerNow", th.shimmers == shimmersAt + 1, String.Format("%d shimmers", th.shimmers - shimmersAt)); Next(); }
+		if (S()) Wait(30);
 		if (S()) { ShootAt(mo, 106, 126, (1580, OFF + 2820, 136)); Next(); }
-		if (S()) Wait(160);
-		if (S()) { Check("beamShotB", Cause(BEAM).setting == 2 && OnlyHole(2), String.Format("setting %d %s", Cause(BEAM).setting, Holes())); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamShotB", BeamAt(2), BeamInfo()); Next(); }
+		if (S()) Wait(30);
 		if (S()) { ShootAt(mo, 106, 126, (1556, OFF + 2820, 72)); Next(); }
-		if (S()) Wait(160);
-		if (S()) { Check("beamShotOff", Cause(BEAM).setting == 0 && HoleShut(1) && HoleShut(2) && HoleShut(3), String.Format("setting %d %s", Cause(BEAM).setting, Holes())); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamShotOff", BeamAt(0), BeamInfo()); Next(); }
+		if (S()) Wait(30);
 		if (S()) { ShootAt(mo, 106, 126, (1632, OFF + 2820, 72)); Next(); }
-		if (S()) Wait(160);
-		if (S()) { Check("beamShotC", Cause(BEAM).setting == 3 && OnlyHole(3), String.Format("setting %d %s", Cause(BEAM).setting, Holes())); Next(); }
+		if (S()) Wait(2);
+		if (S()) { Check("beamShotC", BeamAt(3), BeamInfo()); Next(); }
+		// something solid in hole C (a barrel) while the beam goes to A: A opens at once, C waits for it (nobody is shut
+		// in a wall), and shuts the tic it is out
+		if (S()) { if (First()) holder = Actor.Spawn("ExplosiveBarrel", (1672, 2576, -40)); Wait(30); }
+		if (S()) { ShootAt(mo, 106, 126, (1504, OFF + 2820, 72)); Next(); }
+		if (S()) Wait(10);
+		if (S())
+		{
+			Check("beamHoleWaitsForWhoStandsInIt", Cause(BEAM).setting == 1 && HoleOpen(1) && HoleShut(2) && HoleOpen(3) && holder
+				&& holder.health > 0 && abs(holder.pos.x - 1672) < 1 && abs(holder.pos.z + 40) < 1, BeamInfo());
+			if (holder) holder.Destroy();
+			Next();
+		}
+		if (S()) Wait(2);
+		if (S()) { Check("beamHoleShutWhenClear", Cause(BEAM).setting == 1 && OnlyHole(1), BeamInfo()); Next(); }
 		if (S()) Done();
 	}
 
@@ -1664,7 +1703,7 @@ class LongRunTest : EventHandler
 		// the beam's lever, beside 126: C to off
 		if (S()) { UseBeside(mo, 1600, OFF + 2352, (1632, OFF + 2320)); Next(); }
 		if (S()) Wait(1);
-		if (S()) { Check("beamLeverBesideItsFrame", Cause(BEAM).setting == 0, String.Format("setting %d", Cause(BEAM).setting)); Next(); }
+		if (S()) { Check("beamLeverBesideItsFrame", Cause(BEAM).setting == 0, String.Format("setting %d", Cause(BEAM).setting)); Check("beamOffAtOnceByTheLever", BeamAt(0), BeamInfo()); Next(); }
 		if (S()) Done();
 	}
 
