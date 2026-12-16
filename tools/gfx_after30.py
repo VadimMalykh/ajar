@@ -1024,6 +1024,8 @@ def make(out):
     edge(out, tex)
     rubble_flat(out)
     rubble_face(out)
+    import gfx_asyouwere                # frame b's plate eighty years on, on AFTER's auditorium wall (task map30-then29)
+    gfx_asyouwere.plate_after(out)
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + "".join(tex).encode()
