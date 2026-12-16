@@ -211,10 +211,16 @@ A_J1 = (31, 33, 32)                # the entry hall's north-east wall, west to e
 A_FRAME = (153, 16)                # frame 101: the entry hall's north-west wall, x 656..784 (MAP02's own), by the start
 # GREEN's far side: the closet's own north wall cannot take one 128 wide (the water ring's wall is 32 behind it), so the
 # closet's east wall (line 282, x 1608, y 904..984 of MAP02's own) is a seam into a bay of Ajar's, x 1608..1736, y
-# 904..1048, and GREEN's far side is in the bay's north wall: whoever comes through stands 100 north-east of the imps,
-# behind their backs (they face south)
+# 904..1048, and GREEN's far side is in the bay's east wall (y 912..1040, facing west; its recess and stub in the void
+# east of the bay): whoever comes through stands east of the imps, behind their backs (they face south).
+# (2026-12-16, PLAN.md "MAP26: the ceiling behind GREEN": it was in the bay's north wall until then, and Underhalls'
+# sector north of the closet (the level's sector 86: own x 448..1600, y 992..1888, its ceiling at 72) reaches round
+# behind that wall, its slanted south-east side 8 from the stub. GZDoom's GLES renderer, his, clips nothing behind a
+# line portal by a plane, so that sector's ceiling, 64 lower, was drawn through the open door over the bay's (Vadim:
+# "see ceiling behind the green door"). Behind the east wall nothing reaches over the far side's line:
+# tools/portalcheck.py.)
 A_BAY = (282, (1608, 984), (1608, 904))
-A_GREEN = ((1608, 1048), (1736, 1048))
+A_GREEN = ((1736, 1040), (1736, 912))
 A_CLOSET = 68                      # the closet (its ceiling raised from 72 to 136, as in the eight doors lab)
 # The known secret by a door (the second version, point 4): Underhalls' blue armour room (79, the secret, six shotgun
 # guys on skill 3). Its own door (81, from the crates' top 80 in the red card's building) is a slit now, 64..96 (the
@@ -622,7 +628,7 @@ def own():
               (1736 + ax, 904 + ay)], floor=8, ceil=136, wall="STONE4", ftex="FLAT5_4", ctex="FLAT5_4", light=144,
              raw=dict(user_music=classic.MUSIC["MAP02"], user_piece=A_N), d_look="bay_green")
     (g1, g2) = A_GREEN
-    ajarmap.recess(m, (g1[0] + ax, g1[1] + ay), (g2[0] + ax, g2[1] + ay), (0, 1), 8, far_id(GREEN), HUB["E"][1],
+    ajarmap.recess(m, (g1[0] + ax, g1[1] + ay), (g2[0] + ax, g2[1] + ay), (1, 0), 8, far_id(GREEN), HUB["E"][1],
                    far_colour=GREEN, height=128, stub=STUB_W, fit=True)
     # A's blue armour room's bay (A_BAY_V) with VIOLET's far side, as high as the room (raised to 168), with A's music;
     # not the secret itself (79 is): the secret is counted a step further, in the room

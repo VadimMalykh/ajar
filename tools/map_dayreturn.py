@@ -582,10 +582,11 @@ DGATE_LEVER = ((256, 192 + DY), (320, 192 + DY))        # on the depot's south w
 for c in t.copies:
     S, L = AT_[c.when], (DAY if c.then else NIGHT)
     gx1, gx2 = DGATE
+    # (NOW the opening as forty years open left it: its jambs broken concrete, its steps worn and grown over, dirt at
+    # its foot by the sunk leaf, the leaf's top rusted through: square22.GATE_NOW, task notes-square)
     square22.gate_leaf(m, S, leaf=DGATE_LEAF[c.when], light=L, tag=DGATE_TAG, cause_floors=DGATE_FLOORS[c.when])
-    for y1, y2, f in ((464, 480, 16), (480, 496, 32), (496, 192 + DY, D)):
-        S.sector(rect(gx1, y1, gx2, y2), floor=f, ceil=DGATE_TOP, light=L, wall="AJTRIM", ftex="AJTRIMF",
-                 ctex="AJTRIMF")
+    assert [(y1, y2, f) for y1, y2, f in square22.GATE_STEPS] == [(464, 480, 16), (480, 496, 32), (496, 192 + DY, D)]
+    square22.gate_steps(S, light=L, ceil=DGATE_TOP, now=not c.then)
 t.cause(192, 600, DGATE_CAUSE, 2, tag=DGATE_TAG, start=0)
 t.lever(*DGATE_LEVER, DGATE_CAUSE, foot=False, tex={NOW: "AJ22GLN", THEN: "AJ22GL"})
 
@@ -813,6 +814,8 @@ def carried(ld, sides, a, b, si, other, given):
         return                          # to the fence's top as the fence's one-sided pieces were, not from the lane's sky
     if re.match(r"^AJ[A-Z]US", given["lower"] or ""):  # a block bus's face: its panels laid from their foot, as bus() lays
         return                                          # them (a plain panel was carried down from the strip's sky)
+    if square22.gate_fence(m, si, other):       # the gateway's fence, a body: its panels from its top
+        return
     for part, flag, shows in (("top", "dontpegtop", lambda s, o: s["ceil"] > o["ceil"]),
                               ("bottom", "dontpegbottom", lambda s, o: o["floor"] > s["floor"])):
         seen = [(k, m.sectors[x]) for k, x, y in (("sidefront", si, other), ("sideback", other, si))
@@ -942,19 +945,21 @@ DEPOT_TAG = 2260
 YELLOW_BOX = (-32, 192 + DY - ajarmap.DEPTH - square22.YELLOW_STUB, 32, 192 + DY)      # YELLOW's reveal and stub
 for c in t.copies:
     S, L = AT_[c.when], (DAY if c.then else NIGHT)
-    k = 0 if c.then else 3
+    k = 0 if c.then else 4                  # (each time's four: the porch, the canopy, the wall's head and its pier)
     ctl = (_ctl[0] - 256, _ctl[1] if c.then else 0)
-    square22.roof_over(m, S, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=DEPOT_TAG + k, control=ctl, light=L,
+    square22.roof_over(m, S, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=DEPOT_TAG + k, control=ctl, light=L,
                        sides=Q("AJQDF") or "AJTRIM")
-    square22.roof_over(m, S, (-64, 192 + DY, 64, 256 + DY), square22.FENCE_TOP, square22.FENCE_TOP + 16,
+    assert (-64, 192 + DY, 64, 256 + DY) == square22.CANOPY
+    square22.canopy_posts(m, S, "0" if c.then else "")      # (task notes-square: its posts under its outer corners)
+    square22.roof_over(m, S, square22.CANOPY, square22.FENCE_TOP, square22.FENCE_TOP + 16,
                        tag=DEPOT_TAG + k + 1, control=(ctl[0], ctl[1] + 96), light=L, sides="AJTRIM")
     square22.band(m, S, fence=FENCE, brick=BRICK, top="AJQOC" if ten.LOOK else "AJSTEEL", west="AJ29QW",
                   east=square22.HOUSES_E, t="0" if c.then else "", light=L, low=(YELLOW_BOX,),
                   leaf=((DGATE[0], 448, DGATE[1], 464),), porch=(416, 512), porch_brick=BRICK, entered=True,
-                  tags=(DEPOT_TAG + k + 2, DEPOT_TAG + k + 3), control=(ctl[0], ctl[1] + 192))
+                  tags=(DEPOT_TAG + k + 2, DEPOT_TAG + k + 4), control=(ctl[0], ctl[1] + 192))
     square22.garage(m, S, t="0" if c.then else "")
-assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 6)), ("MAP22: the depot's roofs' tags are taken",
-                                                         _used & set(range(DEPOT_TAG, DEPOT_TAG + 6)))
+assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 8)), ("MAP22: the depot's roofs' tags are taken",
+                                                         _used & set(range(DEPOT_TAG, DEPOT_TAG + 8)))
 HOUSE_COUNT, _next = square22.finish(m, St, now=False, livery=LIVERY[THEN], tag=BUS_HEAD_TAG, control=_ctl, light=DAY)
 HOUSE_COUNT_NOW, _end = square22.finish(m, AT_[NOW], now=True, livery=LIVERY[NOW], tag=_next, control=(_ctl[0], 0),
                                         light=NIGHT)

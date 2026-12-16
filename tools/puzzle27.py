@@ -1,7 +1,7 @@
 """MAP27 "Vacant Possession" on Refueling Base (Doom II's MAP10): the level as built, as a model (PLAN.md, "MAP27:
 another house, Refueling Base"; "MAP27 on Refueling Base: stage 1 as built (2026-12-05)"; the second version's stage
 (a), the Flip and doorway 2 walled, and stages (b) and (c), the gate, the tenant and the secret behind the burst wall,
-all 2026-12-07).
+all 2026-12-07; the secret night room behind the gate, its own door hung in its brass frame, 2026-12-16).
 
     python3 tools/puzzle27.py            the check, its lines (tools/build.py runs build_lines() every build): the
                                          level, then the same with no kills ("noKills: ")
@@ -36,12 +36,15 @@ import sys
 import puzzle27v2 as V
 
 
-VARIANT = "BS"    # the level as built since stages (b) and (c), with the study: B (v2's readings 1 to 14) with the left
-                  # leaf in W (reading 17); SB, reading 16, was stage (b) alone, never built: its lost states, PLAN.md
-                  # "stage (b): the gate: the model says no"
+VARIANT = "BSR"   # the level as built since 2026-12-16: BS (stages (b) and (c), with the study: B, v2's readings 1 to
+                  # 14, with the left leaf in W, reading 17; until 2026-12-16 the level's) and the secret night room
+                  # behind the gate with its own door, which the gate (64) does not let through (reading 18: PLAN.md
+                  # "MAP27: the secret night room, as built"); SB, reading 16, was stage (b) alone, never built: its
+                  # lost states, PLAN.md "stage (b): the gate: the model says no"
 
 
 def configure(no_kill=False):
+    V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False, OWN_ANY=False, GATE_NARROW=False)
     V.configure(VARIANT=VARIANT, **V.VARIANTS[VARIANT])
     V.configure(NO_KILL=no_kill)
     V.EVE_PART.clear()
@@ -73,7 +76,7 @@ def check(way=False, no_kill=False):
     j1, j2 = V.min_journeys(V.out_built), V.min_journeys(V.secret)
     lines = ["puzzle27: model=Refueling Base, id's back passages shut; the second version: the Flip, doorway 2 walled, "
              "the gate's three leaves (W: the study, ST, CP), the row in HL, the gatehouse, the tenant by rule T, the found door "
-             "behind the burst wall, the left leaf in the study (tools/puzzle27v2.py VARIANT=BS, the walks folded)",
+             "behind the burst wall, the left leaf in the study, the secret night room and its own door (tools/puzzle27v2.py VARIANT=BSR, the walks folded)",
              f"puzzle27: states={n}",
              f"puzzle27: wayOut={'yes' if ends else 'NO'} moves={dist[be][0] if ends else '-'}",
              f"puzzle27: secretWayOut={'yes' if secs else 'NO'} moves={dist[bs][0] - 1 if secs else '-'}+lever",
@@ -122,8 +125,9 @@ def check(way=False, no_kill=False):
 # the way out in 10 door moves (4 journeys), the secret way in 6 and the lever (4 journeys), nothing lost, nobody shut
 # in, never AFTER without a way back to the eve, 8 layouts at the end.
 # Stages (b) and (c) (2026-12-07; the gate's three leaves, the row, the gatehouse, the tenant, the found door behind the
-# burst wall): v2's search, the walks folded; with kills and without.
-WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=10", "puzzle27: secretWayOut=yes moves=14+lever",
+# burst wall): v2's search, the walks folded; with kills and without; the secret way 14 door moves and the lever. With
+# the secret night room (2026-12-16): its own door taken and hung in its brass frame, 16 and the lever.
+WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=10", "puzzle27: secretWayOut=yes moves=16+lever",
         "puzzle27: lostFromTheWayOut=0", "puzzle27: lostFromTheSecret=0", "puzzle27: shutIn=0",
         "puzzle27: noWayBackToTheEve=0", "puzzle27: ok=1",
         "puzzle27: noKills: states=", "puzzle27: noKills: lostFromTheWayOut=0", "puzzle27: noKills: lostFromTheSecret=0",
@@ -139,7 +143,43 @@ def build_lines():
     return lines
 
 
-if __name__ == "__main__":
+# tools/puzzle27v2.py's reading 18 (2026-12-16, PLAN.md "MAP27: the secret night room, the model"): the short passage
+# behind the found room's gate replaced by a secret night room SR, its brass frame SB; the secret goal a door in SB and
+# the player in SR AFTER. `python3 tools/puzzle27.py sr [name ...]` runs this check under each (with and without kills),
+# each on BS (the level before the room). "ownAnywhere" (v2's VARIANT BSR) is the room with its own door as the game's rules have
+# it: the door carried out of SR and hung in any empty 128 frame AFTER (2026-12-16: lost states with kills).
+SR_READINGS = {
+    "ownAnywhere": dict(SECRET_ROOM="after", OWN_AT=V.SR, OWN_ANY=True),  # its own door in SR, any empty frame AFTER
+    "after": dict(SECRET_ROOM="after"),                                 # as the outline has it: SR AFTER only
+    "after+ownInSR": dict(SECRET_ROOM="after", OWN_AT=V.SR),            # ... and a door of its own leaning in SR
+    "after+ownFrameInSR": dict(SECRET_ROOM="after", OWN_FRAME=True),    # ... or hung in a frame of its own in SR
+    "after+ownInFR": dict(SECRET_ROOM="after", OWN_AT=V.FR),            # ... or leaning in the found room
+    "after+tyInSB": dict(SECRET_ROOM="after", TY_IN_SB=True),           # ... or the ten-year door let into SB
+    "both": dict(SECRET_ROOM="both"),                                   # SR at both times, SB's twin on the eve
+}
+
+
+def sr_lines(names, way=False):
+    global configure
+    plain = configure
+    out = []
+    try:
+        for name in names:
+            def configure(no_kill=False, kw=SR_READINGS[name]):
+                plain(no_kill)
+                V.configure(**V.VARIANTS["BS"])
+                V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False, OWN_ANY=False, GATE_NARROW=False)
+                V.configure(**kw)
+            out += [f"== reading 18: {name}"] + check(way=way) + check(way=way, no_kill=True)
+    finally:
+        configure = plain
+        configure()
+    return out
+
+
+if __name__ == "__main__" and "sr" in sys.argv:
+    print("\n".join(sr_lines([a for a in sys.argv[1:] if a in SR_READINGS] or list(SR_READINGS), way="way" in sys.argv)))
+elif __name__ == "__main__":
     out = check(way="way" in sys.argv) + check(way="way" in sys.argv, no_kill=True)
     if "report" in sys.argv:
         configure()

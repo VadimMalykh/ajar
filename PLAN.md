@@ -33,6 +33,12 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
+***Owed: doors through which Vadim's renderer may draw a foreign room*** (2026-12-16, found with MAP26's ceiling behind
+GREEN, which is mended). His GLES renderer does not clip what lies behind an open door's far side. `tools/portalcheck.py`
+names 135 more doors, in 33 maps (the labs among them), where a foreign floor or ceiling COULD show; most will not. One job of its own: a view
+through each under `+vid_preferbackend 2`, then mend only what is seen (as MAP26's: the far side moved to a wall with
+nothing behind it). The list: "Portals GLES can draw a foreign sector through", near the end of this file.
+
 MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
 door's later uses if they fall in these maps) (01 to 10 were
 reworked after play, as MAP31 was: its one item is under "MAP31"
@@ -193,6 +199,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     two special orders that only a returned crate fills. Modelled: 21 door actions (16 now), nothing stuck, no
     solution without the blank or without any old door. His to say: the map, and whether the orders are on the
     way out (Claude's pick) or prizes only. Nothing built.
+  - **Asked for again by him, 2026-12-16** (his play notes, with MAP08's BLANK door in the picture): "I think we're
+    not using these doors enough in the game. It just appears in map07 and then in the very last levels. Can we
+    maybe use it more in some puzzles later after map07?" (The picture is of MAP08; he writes map07.) "If some tasks
+    are big, just add them to plan": so it stays here, not built with those notes. Nothing is left to find out
+    before it: what waits is his yes to MAP17 (the design above), then MAP20's design.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -63467,3 +63478,791 @@ square (the garage over the fence).
 
 **Not done.** Not played by him. The yard in MAP29 and MAP30 is empty scenery (above). MAP30 NOW's three cacodemons
 are task `map30-company`'s; here the fence was tested with a cacodemon spawned for the test.
+
+## Vadim's play notes of 2026-12-16 (a Google Doc, 26 notes with 23 pictures): what was made of each
+
+His words: "Please fix issues and proposals listed in this file ... If some tasks are big, just add them to plan".
+
+### MAP30 (task `notes-30`, Claude on Fable)
+
+- **"Monsters can shoot me through the fence."** The gateway's fence (from the street's west front to the gate's west
+  pier) was a middle texture on one line, blocking bodies alone. It is a body now, as deep and as high as the piers
+  (16, 144), under the open sky, so what flies over its top still sees and shoots over it. Every map that has the
+  gateway has it: MAP10, 22 (`square22.gateway`), 28 (`map_return_houses.gate`), 29 (`map_secondfix.street`), 30
+  (`map_asyouwere.gate`). Its panels are laid from its top: `square22.gate_fence` keeps the rule "a wall carries on
+  from its sky" (MAP10's and MAP22's `carried`) off it. Checked: squarecheck 0 differences; MAP30 mode 10,
+  `groundFenceStopsShots` at each time (sight and a shot at heights 8 to 120 at three places, and both pass over the top).
+- **"When theme stop playing, it started again for 1 second before it goes to menu."** The engine remembers a piece that
+  ended by itself and starts it again when the music's volume is set (heard in a recording of the sound made in the
+  container: the volume set after the theme's end brings the theme back from its beginning; with the mend, silence).
+  That the title's load is what sets it is inferred, not recorded. `loop.zs` now asks for no music (S_ChangeMusic(""))
+  as it leaves the level. Any other level left after a piece played once would want the same.
+- **"Exit, can we add walls with open frames, so it will more like our usual infinite way-out, but without me
+  duplicated?"** `ajarend.night` is a row of 19 night rooms of `way_home`'s size and look, 352 apart, with a wall and an
+  open brass frame between each two (6656 long in all; one room of 6400 until now). The ends and the mouth as before.
+  Checked: MAP30 mode 2 (the whole walk), LOOP modes 1, 18 and 19 (the trap search), no failure.
+
+Not played by him.
+
+### MAP07, MAP17, MAP18, MAP20 (task `notes-07-20`, Claude on Fable; the making by a worker on Opus)
+
+Six notes from his play; the session on Fable read them and decided, a worker on Opus built them (tools/gfx_things.py,
+src/zscript/ajar.zs, tools/build.py, tools/map_hinges7.py, tools/map_return_hill.py, tools/gfx_dispatch.py,
+tools/map_dispatch.py, tools/ajarmap.py, tools/gfx.py, tools/gfx_institute.py; for the sixth tools/map_highwater.py and src/zscript/map20.zs).
+
+#### 1. MAP07: the "wooden door" on the hall's plinth was the globe (image23)
+
+He said: "this wooden door always looking by one side to me, which looks strange (not like our normal doors behave)".
+
+**The cause.** There is no door exhibit in MAP07. The thing on the plinth in the hall's north-east corner (192, 848)
+is AjarGlobe (20024), whose sprite was AJGB A1..A8 (tools/gfx_things.py, a globe drawn from eight sides). Since the
+gate lab (2026-12-07) tools/gfx_hinge.py defines a sprite of the same name in textures.txt, `Sprite AJGB A0`: the
+gate's middle leaf (BIGDOOR5 with Ajar's iron arch crown, straps and a boss with a ring). GZDoom took the A0 picture
+for every angle, so the globe showed as that leaf, the same face from every side. The rest of the package had no
+other such clash (all sprite names of main's package compared).
+
+**What was built.** The globe's sprite is AJGQ (gfx_things.make, AjarGlobe in ajar.zs); the gate's leaves keep
+AJGA, AJGB, AJGC. And the build now fails when two drawings share a sprite name (tools/build.py,
+`sprite_clashes()`, after the package is written: a frame drawn both from every side and from some sides, or a name
+from both sprites/ and a Sprite in textures.txt); it prints "sprites: no name drawn twice". Main's package fails it
+(AJGB), this one passes.
+
+**Not built**, and why: the brief's design (a real leaf standing still on a bracket) was for a door exhibit that does
+not exist; the globe is what the room was made with (PLAN.md, the hall's globe, AJGB, from MAP07's first dressing).
+The session (2026-12-16): the globe is what belongs on that plinth.
+
+#### 2. MAP07: what is left of the footbridge in the ravine (image14)
+
+He said: "should we add here leftovers of the bridge, that we demolish later?"
+
+**What was built.** MAP07's ravine (x -992..800, y 2400..2592, floor -128) has MAP28 NOW's wreck as it lies after the
+blast, at MAP28's coordinates (which are MAP07's) and in its pictures: map_return_hill.wreck_landed() turns
+deck_pieces(NOW) and wreck_beside(NOW) into plain features at the heights NightDeck.Land gives them (rest -120 plus
+each piece's user_rest; the flat each shows once down, user_wreck) with no tag and nothing that moves, and
+map_hinges7.bridge_wreck() lays them into the ravine's fit (last, so they win over the pool). So: the deck's three
+lengths at -110, -120 and -125 (x 96..224: y 2400..2436, 2456..2536, 2556..2592), the two gaps between them down to
+the rock with a snapped joist across each at -123, two boards rotted through (NOW's), the west parapet lying at -120
+(x 56..80, y 2528..2588) and the east one (x 236..260, y 2404..2468), three trestle posts snapped and standing at
+-76, -72 and -84 (8 by 8: (84, 2572), (228, 2524), (228, 2580)), one lying aslant at -116. Nothing is said of it.
+- **No new way.** Its highest walked piece is -110, 110 under either bank; the posts stand 44 to 56 over the floor
+  and are stepped onto by nobody (from the deck at -110 a post at -72 is 38 up). MAP07's proof: "solvable in 12 door
+  actions, 268139 states, 0 stuck", as before. mapcheck map_hinges7: the same 7 problems as main's (SLOTs elsewhere;
+  none in the ravine), 1320 sectors (1225). thingcheck, itemcheck: 0 problems. budget: the same figures.
+- **One thing moved**: the ravine's second imp stood at (100, 2560), inside the post at (84..92, 2572..2580) now; it
+  stands at (160, 2496), on the deck's middle length (thingcheck 0).
+
+**Where MAP07's ravine and MAP28's differ** (listed, left as they are):
+- MAP07's pool is x 200..328 (MAP28's x 288..416): in MAP07 the deck's east edge, the east parapet's corner and a
+  post lie over its west part (the pieces win; the water shows round them).
+- MAP28 NOW has steps up out of the ravine's east half (a worn path, x 544..800) with boulders and weeds; MAP07 has
+  only the west steps. MAP07 keeps its SHELF (the sky down to 48 along the far bank's foot) and its horizons; MAP28
+  has the far bank as open ground.
+- MAP28 NOW has the blasting box, rusted, on the hillside (x 88..112, y 2132..2156); MAP07 has not (not asked for).
+- The notice: MAP28 NOW hides its fallen board once the bridge's cause is set, so after the blast there is no notice;
+  MAP07 has none. The "stubs at both banks": MAP28's deck falls whole (y 2400..2592), so after the blast nothing
+  stands at either bank; MAP07 has none either.
+- Light: MAP07's ravine at night (130), MAP28's NOW by day (168, the deck 184).
+
+#### 3. MAP17: LABELS once (image15)
+
+He said: "LLL Labels LLL".
+
+**The cause.** Not the sign() over the window (map_dispatch.py line 342: that one is whole, 96 wide on a 96 wide
+window, as are KILN, PRESS and HOPPER's). The yellow front is labelling's gantry, whose picture AJDGANT (64 wide) had
+the LABELS plate in it; the gantry's faces are cut into pieces of 16 (the legs, the curbs) and 64 (the belt), and
+each piece began the picture again, so each 16 showed the plate's first letter. The hopper's chute (AJDHOPR) and the
+press (AJDPRSS) had the same: HOPPER's plate whole on the belt's 64 with its ends beside it, PRESS's edges beside the
+hatch.
+
+**What was built.** The three machine pictures are plain now; each has a plated twin (AJDGANS, AJDHOPS, AJDPRSP,
+tools/gfx_dispatch.py) laid only on the 64 in the middle of each front (the belt's width): the gantry's two faces
+(x 1088 and 1152, y 736..800), the chute's face (x 96, y 224..288), the hatch's two faces (x 992 and 1056). Nothing
+else of MAP17 changed for it.
+
+#### 4. MAP17: the night room's frame says VIOLET does not hang there
+
+He said: "in exit we cannot put violet door in the frame, but it's said by words only. In earlier map11 we have frame
+where we cannot put red door, and it indicated graphically. Can we do the same here too?"
+
+**What was built.** ajarmap.way_home(barred=True) gives the brass frame the trim AJXN<colour> / AJXNF<colour>
+(tools/gfx.py, beside AJNO): the brass of AJXA with, in each of its two bands of 32, a plate of the door's colour
+struck through by dark diagonals as MAP11's archive trim (AJNO) has it. MAP17 is its only caller, so only MAP17's
+frame changed (its recess and stub: AJXNF5 / AJXN5). The words stay. Seen from the room's middle (160 off) the violet
+strokes read at once on the brass.
+- **MAP11's mark beside it** (not changed): the archive's frames show red strokes on grey steel, thin jambs; from
+  the same distance they read less strongly than MAP17's violet on brass (red on dark grey is the weaker contrast).
+
+#### 5. MAP18: the columns (image7)
+
+He said: "this things on the column don't look correct".
+
+**The cause.** Post Box's pillar (AJIPI3, gfx_institute.pillar(3)) carried a notice 32 wide in the middle of its 64
+and a dark line at each edge, and was laid face by face (not aligned). In MAP18's entrance hall the pools of light
+(map_clockdept.grid) cut each column's faces at x 3680 / 4320 and y 464 / 1040, so each face was two pieces, each
+beginning the picture again: half a notice and an edge line in the middle of a face, twice. The same pillar stands
+in MAP11, 12, 14, 15, 19 and 21 (MAP19's pass hall's had the same cut).
+
+**What was built.** The pillar is plain plaster over the dado, its wear (peeling, scuffs, grime) as before, no notice
+and no edge lines, and laid by where it is (AJIPI3 in gfx_institute.ALIGNED), so the plaster runs on round a column
+cut or not. The design allowed one whole notice on a face; none is hung (it would need a picture of its own laid
+across a face's pieces). Maps whose wad changed (the pillars' sides' offsets only): MAP11, 12, 14, 15, 18, 19, 21.
+
+#### 6. MAP20: an arch-vile with the Pair's company (image2)
+
+He said: "second ambush, when I go here with pair door, can we add arch-vile?" (his picture from inside the tunnel,
+the Pair's leaf in hand, the hall's company dead at its mouth).
+
+**First reading, and the session's word.** The first design put it "far back, the hall's machines as cover, never
+in sight of the night room's door". The machine hall (MH, x 5600..6048, y 1056..1568) is an empty box: every place
+in it sees the exit door's mouth, and there are no machines. The session dropped both conditions: no cover in the
+hall, it may be in sight of the night room's door; the player's cover is the tunnel he comes in by.
+
+**What was built** (tools/map_highwater.py, after every other thing, so that no thing number, line id or measure
+moves): one arch-vile in the Pair's company, an AjarAmbush (20030) of cause 66 on frame 194 (either brass frame, by
+the chain), near 640, as the hall's others: it comes with them, when a leaf first hangs in the night room and the
+player is within 640 of its spot and in sight. On every skill (skill=1), as the upper yard's. Its spot (6016, 1536),
+the hall's north-east corner: 472 from the tunnel's mouth (x 5600, y 1248..1376), out of the straight line through it
+(y 1536, the mouth's north edge 1376), 195 from the exit door's nearest corner; facing the mouth (angle 208).
+From the tunnel the mouth's north edge hides it: on the tunnel's middle line (y 1312) it is in sight from x 5434
+on (166 short of the mouth), on its north side (y 1360) only from x 5559 on (41 short): a step north takes him out of
+its sight. Clear of every other arrival's spot and every
+thing placed (radius 20, the generator's rule: the nearest, a revenant's at (5976, 1464), 72 off). It takes no turn
+in the ambushers' thinning count (m.ambushers kept), so that the classic package's wing, counted on from the
+level's, is thinned as before (its GREEN ambush: skill 1 2, skill 2 3, skill 3 4, as before). With it, by the
+mouth's south edge inside the hall: a cell pack (5624, 1208) and a medikit (5624, 1168).
+
+**The budget** (tools/budget.py map_highwater): before, skill 3 193 monsters, hp 34600, ammunition 69170 (x2.00),
+heal 775; skill 1 100, hp 18780, x3.51. The vile alone would have made skill 3 hp 35300, x1.96. With the cell
+pack: skill 3 194 monsters, hp 35300, ammunition 71370 (x2.02), heal 800; skill 1 101, hp 19480, x3.50. The
+classic package: hp 36950, ammunition 74770 (x2.024), heal 845 (the plain level's x2.022: build.py's check, the
+wing never below the plain level).
+
+**Its raising of the dead.** Nothing in MAP20 counts the dead: its ambush causes are the water's heights (60, 61)
+and a leaf hung (66); the exit is the Doom door and the Pair's mouths; no sector or line waits on a kill count or a
+monster's death; the music goes by place. What reads health in the level's own code (water.zs: drowning, the float
+gates, the pressure doors' doorway; ajar.zs: telefrag, thieves) treats a raised monster as any live one. The
+lodgers (AjarEnemy) have no Raise state and stay dead. GZDoom counts a raised monster in the level's total again,
+so 100% kills stays possible.
+
+**The test** (map20.zs, MODE=1, the walk back for the second leaf): `oneArchvileCameWithTheCompany`: at the start
+one AjarAmbush of the company is an Archvile, and at the walk back's end it has come (AmbushTick spawns it only
+where it passes TestMobjLocation: else it waits), beside `companyForTheWalkBack`.
+
+#### Checks
+- Build (worktree, all maps): exit 0; MAP07 "solvable in 12 door actions, 268139 states, 0 stuck" and MAP17 "solvable
+  in 16 door actions, 134055 states, 0 stuck", as main; squarecheck all 0; "sprites: no name drawn twice" (main's
+  package: AJGB).
+- mapcheck, thingcheck, itemcheck, budget for map_hinges7 and map_dispatch: as main's (MAP07 1320 sectors, was 1225;
+  the same 7 problems, none in the ravine; MAP17 the same 2).
+- bandcheck: MAP11, 12, 14, 15, 17, 18, 19, 21 as main's. MAP07 37 steps (21): the 16 new are the deck's broken ends
+  meeting the snapped joists' ends (x 124/132/188/196, y 2436..2556), 2 or 3 pixels on faces 5 to 18 high. They
+  stay (the session, 2026-12-16): they are MAP28's wreck as it lands, the same pieces at the same heights.
+- Smoke, the new package: MAP07 mode 1 37 flags at 1, none at 0, the level left (main's: 37); mode 2 the views,
+  no error; MAP17 mode 1 64, left (main's 64, and 2 of MAP18 written after the exit before its run quit); MAP18 mode 1 14, left (main's 14); MAP11 7 checks 0 failed; MAP12 48; MAP14 32; MAP15 37;
+  MAP19 90 checks 0 failed; MAP21 100 checks 0 failed; each left its level.
+- MAP20 (the second build): the measure as before (the build logs differ only in MAP20's TEXTMAP size, 402 KB, and
+  timings); every proof as before; the classic package's wing thinned as before. mapcheck map_highwater 438 things
+  (435), 0 problems; thingcheck the same 3 SAME SPOTs as main (the tunnel's company where its monsters stood, by
+  design); itemcheck 0; budget as in 6. Smoke: MODE=1 (the full walk, -nomonsters) 115 checks, 0 failed, left (main's
+  114), `ambusher=Archvile cause=66`, `companyForTheWalkBack` "17 of 17 came", `oneArchvileCameWithTheCompany` "1 of 1
+  came"; MODE=8 46 checks 0 failed (main's 46; the company does not come in it); MODE=4 the tour, its 2 checks.
+- Pictures (before | after, same standpoints): the scratch folder's v/pairs/. MAP20 (a scratch package whose camera
+  puts the hall's company where it arrives, all at once, the inner gate up as on the walk back): v/a20/p20a (from the
+  tunnel 130 short of the mouth), p20b and v/a20b/p20h (a step to the tunnel's north side: the mouth's edge between),
+  p20c (at the mouth), p20d (from beside the vile to the mouth), v/a20c/p20i (the vile in its corner).
+
+His to judge: how much of the wreck reads from the knoll at night (2: from the knoll the ravine's floor
+does not show, from its floor and the west steps it does); the violet frame beside MAP11's red (4); MAP18's columns
+plain (5); the arch-vile's corner and its fight from the tunnel (6).
+
+### MAP29: five notes on the second fix's look, as built (task notes-29, 2026-12-16)
+
+Vadim's notes on MAP29, each with a picture (image10, 22, 20, 12, 11). Where MAP30 or another map shows the same
+thing from the same code, it was changed there too.
+
+**The bench on the forecourt (image10, "I think we now don't need this bench?").** The green bench facing the gate
+was where the night was waited out in the third version. The fourth version starts the wait in another way, so the
+bench did nothing. It is gone at every time and in every map that shows the forecourt: MAP29 (map_secondfix.street),
+MAP30 (map_asyouwere.street, THEN, BEFORE, NOW and AFTER), MAP28 (map_return_houses.gate) and MAP22 and MAP10
+(square22.street). Its pictures went with it: AJ22CR/CF/CS and their NOW names, and AFTER's AJ30A1CR/CF/CS.
+after30 keeps the three gone names in make1's order (KIND_BENCH_GONE), so every other AFTER picture keeps its seed.
+The forecourt is now one plain slab floor. The street clock, the lamp and MAP30's green armour (2288, -125) stay.
+MAP29's start was on the bench and is now standing on the forecourt at (2288, -120), facing the gate.
+
+**The lever picture in the fitting shop (image22, "do we need this false switch?").** This was MAP08's grille lever
+(AJ8LV3), copied into the shop with MAP08's east wall. Its special had already been taken off (store's plain()),
+but its picture stayed, so it did nothing. The picture is gone too, and the line is the shop's wall (AJ8SH3, laid
+with the rest). No other map shows it.
+
+**The Palace foyer's stair side (image20, "this side of stairs doesn't look good").** The side was the counter's
+panelled picture (AJYCS1, 40 high), hung from each step's top. So the panels and rails stepped with the steps and
+were cut in half. Now the stair's east side and the landing's south end are one piece of joinery each
+(gfx_secondfix_town.stair_joinery), laid exactly along the stair and hung from the foyer ceiling. The rails stand at
+world heights 144, 120, 96 and 72, the steps' tops. Stiles stand at the bay edges, panels are framed between them,
+and there is a plain board and a marble plinth under 72. Each stretch has a thin brass nosing only at its own top.
+TOMORROW's bill hangs whole on the landing's 64 (AJ29BL, the same joinery under it). The brass rail stays.
+- Pictures: AJYSD1 and AJYSE1 (look 1), AJYSD3 and AJYSE3 (look 3, MAP30 NOW), and AFTER's AJ30AYSD and AJ30AYSE
+  (after30 KIND_STAIR, drawn last in make1).
+- MAP29 and MAP30 at all four times use this stair. MAP31's Palace has no such stair: its AJYCS3 is a counter, and
+  it was not touched.
+- The risers keep AJYCS1.
+
+**The depot's wicket (image12, "this door doesn't make sense...").** The opening under the DEPOT porch had a room
+door's picture by day (AJHDOR) since 2026-12-13, when the lane's ways out were shut. The line has no special and no
+use. The yard behind it is never entered in MAP29 or MAP30, and an opening would show a yard that is not MAP22's.
+So it is now the depot's workshop window, glazed (AJDWK0, gfx_depot.wicket_window, 64 by 96): a pale steel frame,
+small panes with the sky in the upper ones, and a steel kick panel at the foot. It is in MAP29 by day
+(map_secondfix.square) and in MAP30 THEN and BEFORE (map_asyouwere, WICKET_H). NOW and AFTER keep Doom's stone as
+before.
+
+**The white steps out of the safe deposit's well (image11, "this alignment doesn't look good").** The steps rise 24
+each, but their side was AJSTEEL with a joint every 32, hung from each step's top. So the joints stepped from one
+step to the next. The steps now have their own plate, AJ29WJ: 64 by 24, one plate's height with its joint at the
+top (gfx_secondfix.well_stair_side). It is laid by place along the stair. The joints run level through all eight
+steps and the landing's side, one at each step's top. Only MAP29 has these steps: MAP01's pit has none, and MAP01's
+wad is unchanged.
+
+**How it was checked.** On a test build of the branch's last commit:
+- pkgdiff against main's package. Only these differ: maps MAP10, MAP22, MAP28, MAP29 and MAP30; AJ29BL and AJ30ABL
+  redrawn; zscript/map30test.zs (a comment). Nine pictures are gone: AJ22CF/CR/CS, their N names and AJ30A1CF/CR/CS.
+  Eight are new: AJ29WJ, AJDWK0, AJYSD1/3, AJYSE1/3, AJ30AYSD and AJ30AYSE. The classic package is identical.
+- squarecheck: 0 differences in all six comparisons.
+- mapcheck, thingcheck and itemcheck on map_secondfix, map_asyouwere, map_return, map_dayreturn and map_hinges10:
+  the same problems as main's (only the sector counts moved).
+- bandcheck, fewer steps than main's in every changed map: MAP29 150 to 133 (the bench, the foyer stair's
+  AJYCS1, the well stair's seven AJSTEEL steps), MAP30 353 to 329, MAP22 87 to 79, MAP28 228 to 224, MAP10 47 to 43.
+  Nothing new.
+- Smoke, none failed: MAP29 mode 1 49 checks, 2 24, 3 23, 11 27, 13 52, 14 19, 19 56, 24 12; MAP30 mode 1 33,
+  2 68+30, 3 24, 5 64, 10 45, 15 9; MAP22 mode 1 106; MAP28 mode 3 138; MAP10 mode 1 (a run, no checks).
+- Before and after pictures from his spots, all looked at: MAP29 by night and by day, MAP30 at its four times,
+  MAP22 NOW and THEN, MAP10 and MAP28.
+
+**His to judge.**
+- Whether the glazed window reads as the depot's.
+- The stair's joinery from the foyer floor.
+- Whether the forecourt reads as too bare without the bench.
+
+Left as it was: MAP30 NOW and AFTER show look 1's bill (AJ29BL) beside look 3's joinery, as before this task.
+
+### The very big maps' frame rate (task `notes-30`, Claude on Fable)
+
+Vadim: "It looks like very big maps (like 25 and 26) are working with very bad FTP. Can we optimize that?"
+
+**The cause.** Not the drawing (MAP25 at 20 places by 2 ways: 19 walls at the median, 291 at the most) and not our level
+handlers (under 1 ms a tic together). Every Doom monster carries an AjarSense (enemies.zs), which looks for the player
+through the hung doors on one tic in four. Each look walked the level's whole list of things at least three times (is
+there a Trio leaf; the hung doors; the Trio's way), and the tic was told by SpawnTime, which is 0 for everything the map
+itself places: so all of them looked on the same tic. MAP25: 425 monsters, 1,987 things.
+
+**What was built.** AjarHandler.Now() (ajar.zs) reads the hung doors, their two lines, whether there is a Trio leaf and
+whether there is a hatch, once a tic for all, and again when a door is hung or taken (Link). DoorImage, ClearTo and Look
+read that; Trio's way is asked only where a Trio leaf is. Each AjarSense gets its own tic of the four by a counter (turn).
+What a monster sees, and how often, is as before.
+
+**Measured** (the container, software drawing, the machine loaded by other work: only before against after means
+anything; every monster awake; `stat vm`, its ten last readings together, and the frames a second):
+
+| map | monsters | before: scripts, frames | after: scripts, frames |
+|---|---|---|---|
+| MAP25 | 412 | 2390..5530 ms, 1..3 | 29..117 ms, 11..18 |
+| MAP26 (the classic package) | 489 | 2930..3980 ms, 2..3 | 39..81 ms, 13..17 |
+| MAP27 (the classic package) | 164 | 447..990 ms, 4..11 | 61..137 ms, 14..19 |
+| MAP20 | 145 | 35..147 ms, 12..18 | 15..36 ms, 9..19 |
+| MAP30 | 99 | 152..395 ms, 6..10 | 135..354 ms, 4..7 |
+| MAP21 | 61 | 34..102 ms, 9..11 | 12..39 ms, 7..15 |
+
+MAP20, MAP21 and MAP30 were not slow by this and did not change beyond the load's noise. What is left, with every
+monster awake (`profilethinkers` after the change, for the shares only): the monsters' own steps, about 6 ms a tic in
+MAP25 and 2 in MAP30; AjarSense 0.1 ms.
+
+**The same answers.** The old DoorImage and the new one asked side by side for every living monster, one tic in four, in
+TRIO 1, 3, 4, HATCH 3, FLIP 1, HINGE 5 and 13, MAP25 1, MAP26 1 and 4: 198,961 times, 766 of them seen through a door,
+0 different; the Trio's flag never different. HINGE 13's t2MonsterOpensFromRoomOff (an imp must open a Doom door in one
+of four tries) is chance and fails at times before the change too (1 run of 6; after it 3 of 7).
+
+MAP22 MODE 2's squareCompanyWoken failed every time with the change (22 woken, 21 hunting). Counted tic by tic on both
+versions: all 22 are after him, three of them led to the door they see him through (their target is the lure), from tic 49
+before the change and from 48 to 50 after it; the test counts at 48. Hunting() counts the led ones too now.
+
+His to judge: the frame rate on his own machine. `stat think` hides such a cost (one tic in four): use `stat vm`, and
+never `profilethinkers` for a time, which adds its own.
+
+### MAP21: three notes of 2026-12-16 (task `notes-21`, as built)
+
+Vadim played MAP21 and left three notes with pictures (image13, image1, image19). All three are built in task
+notes-21. The code points to this section by its title and to its parts by theirs ("MAP21: the heap is a pile",
+"MAP21: the beam's holes at once").
+
+#### MAP21: the grille's wreck held (image13)
+
+He said: "some parts of this broken grid are just hanging in the air". NOW the wreck of the night grille across the
+corridor at y 640 (post21.GRILLE, the picture AJ21GRW as a middle texture) showed short pieces of bar that nothing
+held.
+
+The fault was in the map, not only in the picture. The line (1312,640)-(1504,640) is cut at x 1344, 1408 and 1472
+by the corners of the sectors of the bars that lie on the floor (AJ21GB1, GB2). It was laid without `exact`, so each
+of its four pieces started the picture again at its own left end. The stubs drawn at the picture's west edge, which
+belong in the wall, so also stood at 1344, 1408 and 1472, in the middle of the corridor. The line is now laid with
+`exact=True` (tools/map_longrun.py): one picture across the whole corridor.
+
+The picture is also drawn again (tools/gfx_then.py, `_grille_wreck`), and every piece in it is held. Stubs of bars
+stand in the floor or the floor rail and hang from the head rail. Pieces of the four rails stay only where they
+still join a standing or hanging bar or the side posts, with a collar where a bar crosses a rail. A few pieces are
+bent, and one piece of the top rail hangs bent from its last bar. The middle is open from floor to head, so it reads
+as broken through and one walks through it without doubt. The bars on the floor (AJ21GB1, GB2) are as before and
+match it. Mode 3's view of the wreck now says what it shows.
+
+No other map has this picture or one like it. AJ21GRW is used only in MAP21. The other grilles in the game (AJGRIL in
+MAP08, MAP21 THEN and MAP25; AJ28BGW in MAP28; MAP34's service grille) are whole, tiled grilles, and cutting their
+lines does no harm. The turnstile's wreck (AJ21TRW, MAP21) is one picture on a line that nothing cuts.
+
+Checked: before and after pictures from six places (mode 43, views 0 to 5): near, far, from both sides, looking up
+at the head, at a slant. Seen from the north, the wreck's pieces are drawn almost black; they were before too, and
+in a bare test map so is any middle texture seen from its back side. This may be the software renderer of the
+tests, not his: his to look at when he walks back south through it.
+
+#### MAP21: the heap is a pile (image1)
+
+He said: "we turn on transporter in the past and boxes arranged soo accurately? Can we make it more realistic, so
+they are here, but in more mess?" The heap in the goods bay was three straight terraces of equal boxes over the
+hatch.
+
+It is now a pile of fourteen crates (tools/heap21.py) at the same place doing the same job. The belt's cause raises
+it while the belt has run THEN, and lowers it to the hatch's three steps down to the cellar while it has not. The
+sound, the rumble and what the player standing on it meets are as before. There are four kinds of crate: the belt's
+own goods crate (32 by 32, 32 high), a bigger one (48 by 48, 40 high), a long low one (64 by 48, 24 high) and a tall
+one (48 by 48, 64 high). They lie at angles to each other, their tops at uneven heights from 24 to 78 over the
+bay's floor. A front course stands at the belt's end on the hatch's west edge: two goods crates and a
+long low one between them, standing out unevenly, the first against the south wall. One crate is sunk between its
+neighbours, two are broken open with straw in them and a board fallen in. Round the foot on the bay's floor north of
+the hatch lie a long low one and a goods crate rolled away, and a tall one stands against the gallery's foot. Forty
+years of dust lie grey on their tops.
+
+Rules the pile keeps (the session's look at the first version, 2026-12-16):
+- Every crate that shows a side to the bay's floor (outside the hatch, or at the belt's end) is a whole crate over
+  it: its top is the floor and its own height, so its side ends on the crate's bottom edge at the floor.
+- No picture of crates on any flat face. The first version filled the room between crates with a sector a little
+  under them, painted with a heap of crates; from the belt's end it read as camouflage, one flat box across the
+  front of the pile. Now crates cover the hatch, and what is left between them is a narrow gap (no square 20 wide
+  fits in it), 24 under the lowest crate it touches, in plain dark boards: shadow between two crates. A crate's side
+  shows the crate and under it the same dark boards.
+
+How it is made:
+- The crates' outlines, the hatch's edges and its steps' lines are laid over one another (tools/arrange.py), and
+  every face of that drawing is a sector, in the hatch and the bay's floor north of it to y 1376.
+- Running, each face takes the top of the highest crate over it; a face no crate covers is a gap as above (in the
+  hatch) or the bay's floor. Standing, it takes the hatch's step it lies on, or the bay's floor.
+- Each crate's lid is one picture laid from the crate's corner and turned with it. Each side is one picture as wide
+  as the crate's edge, laid from its corner.
+- Both show only while the heap stands raised. then.zs's Flat turns and moves the raised flat and swaps the steps'
+  faces (user_raisedlay, user_raisedrot/x/y on the sector; user_raisedbottom/user_standbottom on the sides).
+  Standing, the hatch's steps look as before (AJDSTOR).
+- New pictures: AJ21HS0..HS4 (sides), AJ21HL0..HL3, AJ21HB1, HB2 (lids, flats), AJ21HSG and AJ21HLG (the gaps'
+  dark boards, side and flat).
+- The places and angles were moved a few units from a first drawing so that no sector is thinner than 2.
+
+What holds, and how it is checked:
+- A model of the walk (heap21.check) is asserted at every build. Running, a body 48 wide climbs from the bay's floor
+  to the gallery and comes down again, and one way up has steps of 22 at most (the west line: 16, 8, 20, 16, 18,
+  18). Standing, a body 32 wide finds no way up. Nowhere does a body 32 wide get into a place it cannot leave. At
+  both states, every place a body 32 wide stands on is within 8 of a place a body 48 wide stands on, at a step of
+  it. The rules of the look above are asserted too (heap21.looks).
+- Two lines up and down (heap21.CLIMB_WEST, from over the belt's end; CLIMB_NORTH, from the bay's floor north of it,
+  whose first step onto the long low crate on the floor is 24, Doom's step) and a walk round the foot (ROUND_FOOT)
+  are proved on the model at the build. The game walks them in MAP21 mode 44 with the clocked door in hand. Mode 1's
+  main walk climbs by the west line.
+- mapcheck is no worse than main's: 0 problems, no SLOT (it reads the heap standing). thingcheck and itemcheck are
+  as main's. The proof of the level (puzzle21.py) is unchanged: 16 door actions, 0 stuck.
+
+His to judge: the look of the pile from the belt's end (mode 43 view 15, image1's spot), from the bay's floor, from
+the west and from the gallery's edge (views 6 to 10; 11 and 12 standing); whether the crates round the foot are
+enough mess there, or too much.
+
+#### MAP21: the beam's holes at once (image19)
+
+He said: "here when I switch the beam - holes in the past are closing and opening very slowly, which doesn't make
+sense. Should they change immediately, how that happens in secret map34?"
+
+What moved and how fast:
+- THEN, nothing was slow: the emitter's beam, its look and the targets' lights already changed in one tic.
+- NOW, the three burnt holes (A, B, C; the cause BEAM, sectors tagged HOLES) moved like any long cause: 64 tics
+  each, and the opening waited for the closing (one hole at a time), so one change of the beam took about 128 tics.
+
+Now the holes of a cause that an emitter names change at once at whatever time they lie (then.zs, Burnt and
+SnapHeld). The moment the beam goes to a wall (or off), that wall's hole is there and the others are not, in one
+tic, with MAP34's shimmer and sound for a player NOW. MAP34 has no answer for somebody standing in a hole that
+shuts: its snapping sectors have nobody in them to fear for. So a hole that is to shut on a player, a monster or a
+door standing in it stays open until it is clear and shuts then, in one tic; the others change at once.
+
+The water's valve and the belt's heap keep their slow movement. "Long causes are heard" still holds: the beam's holes
+stay silent but for the shimmer's sound NOW. The THEN lab's beam (map THEN) follows the same rule.
+
+Checked:
+- MAP21 mode 2 checks each change complete within 2 tics, at both times (beamShotA, B, Off, C). A barrel in hole C
+  holds it open, and it shuts the tic the barrel is gone.
+- Modes 1 and 4 check the same by the lever.
+- The THEN lab's mode 4 (othersAtOnce): B opens while A waits for the player standing in it.
+
+### MAP26: the ceiling behind GREEN (2026-12-16, as built)
+
+Vadim, his/image6.png (GREEN hung in frame 102, The Crusher's hall's east wall, seen from beside its hinge, looking
+up a little): "there's some issue - see ceiling behind the green door". Through the open door the closet's bay showed
+two ceilings: its own (FLAT5_4 at 136) and, over its right-hand part, a lighter slanted one cut by a straight line.
+
+The cause. Not the bay's geometry and not the light: the bay had one ceiling. GREEN's far side (203) stood in the bay's
+north wall (level line (2232,664)-(2360,664)), and Underhalls' sector north of the closet (the level's sector 86, own
+x 448..1600, y 992..1888, ceiling 72, 64 lower than the bay's) reaches round behind that wall: its slanted south-east
+side runs 8 from the far side's stub, and its vertices lie south of the far side's line, beside the window. His
+renderer is GZDoom's GLES backend (his build/run.log: "GLES choosing mode: GLES_MODE_OGL3"; vid_preferbackend 2).
+That backend has no clip plane for line portals: in gzdoom.pk3's shaders_gles/glsl/main.fp the ClipDistance discard
+is commented out, so a sector behind the portal's destination line that has a vertex on its visible side is drawn
+whole into the room seen through the door (HWLinePortal::ClipSubsector keeps it). Sector 86's ceiling was drawn
+through the door over the bay's. The OpenGL backend (1) clips it, which is why the earlier smoke shots never showed it;
+the container shows it with +vid_preferbackend 2 at his angle (100 out, 100 aside of frame 102, looking up).
+
+What was built. GREEN's far side moved from the bay's north wall to its east wall (tools/map_anydoor.py, A_GREEN:
+(1736,1040)-(1736,912) of MAP02's own, facing west; its recess and stub in the void east of the bay). Behind that
+wall nothing of Underhalls reaches over the far side's line. Whoever comes through still stands behind the imps'
+backs (they face south), now east of them instead of north-east; the imps of MODE 5 are placed relative to the far
+side and moved with it. The bay itself (STONE4, FLAT5_4, 128 by 144) is as it was. Nothing of id's was changed.
+
+The check. tools/portalcheck.py (new): for every portal line of a map, the sectors that lie behind it and have a vertex
+on its visible side within reach of the window (what the GLES backend can draw through a door). On main GREEN's far
+side named sector 86 at 62; now it is clean. MAP26's MODE 13 (new, tools/smoke_MAP26_13.cfg, run with
++vid_preferbackend 2): every colour hung in frames 102 and 104, five views through each (150 out straight; 100 out
+100 aside each way; 60 out 120 aside each way; looking up 10), two views from each far side's room back, and his
+place (two views).
+
+The other far sides. portalcheck names two more of the colours' far sides: YELLOW's (204) has the big room it opens
+from (sector 23, the same floor and ceiling, -32 and 96, as the niche) beside its stub, and VIOLET's (205) a 16-wide
+strip (sector 130) beside it. In the views of MODE 13 under GLES neither shows anything: what could be drawn is the
+same plane at the same height. RED's (201) and BLUE's (202, the night room) were looked at in the same views; BLUE's
+names night-room sectors, all seen through the door anyway; nothing out of place in the pictures. The brown slab high
+up in The Crusher's hall seen from every far side's room back through frame 102 is the hall's own (it is the same
+with the OpenGL backend, which clips).
+
+How it was checked. The package built from the branch (./build.sh into scratch): against main's, ajar.pk3 differs
+in zscript/map26.zs alone and ajar-classic.pk3 in maps/MAP26.wad alone (the bay's north and east walls, the far side,
+its recess and stub: 2 vertices, 2 lines, 2 sides more). MAP26's mapcheck, thingcheck and itemcheck print the same as
+main's, line for line; MAP26's and MAP27's models as main's. Smoke runs: MODE 1 (the way through) 89 checks, 0 failed
+(main 89, 0), throughGreenIntoTheCloset among them (its stop 40 past the far side now also asks to be near it: the
+start lies in front of the far side's new line, far off); MODE 2 91, 0 (main 91, 0); MODE 5 (the bay's imps) 6, 0
+(main 6, 0); MODES 9 and 10 (views; tour view 11 now looks from the closet at the east wall) and 13 ran to the end.
+Pictures under GLES at his place before and after the change, and every far side's views under GLES against the same
+under OpenGL (which clips): after the change they differ only in the printed lines and the animated floors.
+
+His to judge: the bay from his place through GREEN in 102 (and 104), the imps' backs when he comes through.
+
+### MAP27: the secret night room, the model (2026-12-16; before the building: "as built" is below)
+
+Vadim, his/image5.png, at the secret way out behind the found room's gate: "secret exit. Puzzle is ok, but exit itself
+is not good. Should be our usual way-out". The session's design: in place of the short starry passage (secret_way(),
+Exit_Secret) a secret night room (rose, 320 by 256, AFTER only, its way in the gate on its free south side) with a
+brass frame that takes any door; a door hung there ends the level by secretnext (MAP34). Step 0 was the model, before
+anything is built, and it says no.
+
+The model. tools/puzzle27v2.py, reading 18: a place SR behind the gate (FR <-> SR AFTER while the lever is pulled) and
+its brass frame SB; the secret goal is now "a door hung in SB and the player in SR AFTER". `python3 tools/puzzle27.py
+sr` runs the level's own check (as the build runs it, VARIANT=BS, with and without kills) under each reading. The level
+as built is unchanged by it: the plain run's lines are the same as main's, line for line (states 201858 and 150086;
+way out 10; secret 14 and the lever; nothing lost; ok=1).
+
+As designed (SR AFTER only): secretWayOut=NO; lostFromTheSecret 199574 with kills, 148456 without; the plain way out as
+it is (10 door moves, nothing lost from it, nobody shut in, never without a way back to the eve). No door can be
+brought to SB AFTER:
+- the wide doors (the Flip, the exit's, the night room's door, the gate's three leaves, so hinge doors 1 and 3 too) are
+  in the eve's copy of the house only (tools/map_vacant.py places them there: HUNG0 and LEAN); a wide door in hand is
+  stopped at the ten-year door's frame (hinge.zs Narrow: "too wide for this frame"), and what stands AFTER where one
+  hung on the eve is its old self, rusted, which is never taken (hinge.zs, then.zs OldHang);
+- the found door is refused by every frame but its own (hinge.zs Refuses: "A found door goes where it was found");
+- the ten-year door is refused by a frame that has no other time (then.zs ClockedRefuses: "This frame has no other
+  time"); SB, AFTER only, has none. Besides, a brass frame ends a level in ajar.zs ComeHome only for the home door
+  (the frame's args[1] must be that door's far side), so "any door" would be a rule of its own for this frame.
+
+What would make it work, by the model (the session's or Vadim's choice; nothing chosen here):
+- a door of the secret room's own, AFTER only, leaning in SR (or hung in a frame of its own in SR, and hung back there
+  at will): ok=1 with and without kills; the secret way 16 door moves and the lever (14 now: + take it, + hang it in
+  SB); the plain way 10 as now; nothing lost, nobody shut in, never without a way back to the eve. It is 128 wide, so
+  it cannot go through the ten-year door.
+- the same door leaning in the found room instead: not ok. Taken there before the lever is pulled (FR is reached
+  AFTER before the lever, which is pulled on the eve), it can be hung nowhere and the ten-year door lets nothing in
+  hand through: 706 states lost from both ways and without a way back to the eve.
+- the ten-year door let into SB (a change of then.zs's rule): the secret way 16 and the lever, but 706 states lost from
+  the plain way (the ten-year door gone into SB: no more journeys).
+- SR at both times, open from FR on the eve, SB's twin taking any wide door on the eve (as the plain night room): the
+  secret way 15 and the lever, but 396 states lost from the plain way, 58 from the secret and 14 with no way back to
+  the eve (a wide door taken into SB's twin is out of the rest of the puzzle; the first lost state: the exit's door X in
+  SB, the found door in hand AFTER). Not ok.
+
+His to judge: nothing yet; the choice between the first change and another design is the session's.
+
+### MAP27: the secret night room with a door of its own: the model again, with the game's rules (2026-12-16; before the building)
+
+The session chose the first reading: a door of the secret room's own (BLUE, 128, a plain Ajar leaf, its far side in
+SR), leaning in SR, hung in SR's brass frame SB (SECRET_HOME, only=BLUE) it ends the level by secretnext. Before
+building, the reading was set beside the game's rules: nothing in the game keeps that door in SR. The gate and the
+found door's frame are 64 wide, but only the ten-year door's frame stops a wide door in hand (hinge.zs Narrow); a frame
+refuses a door only by width (hinge.zs Refuses: 128 against 128 hangs), by "a door hangs in this frame at a later time"
+(then.zs OldRefuses) and the found door's own rule; and a carried door is never put down. So the own door can be
+carried out of SR and hung AFTER in any empty 128 frame of the house: D1, D3 (YB's lock AFTER), FAR, the brass frame,
+K1..K3 in the row; it then joins that frame's place to SR AFTER, and that frame's twin on the eve refuses every door
+while it hangs there.
+
+tools/puzzle27v2.py OWN_ANY (VARIANT=BSR; `python3 tools/puzzle27.py sr ownAnywhere`): that rule in the model. With
+kills: states 343924, the way out 10, the secret 16 and the lever, but lostFromTheSecret 12401 (ok=0); without kills
+ok=1 (states 218698, 10, 16 and the lever, nothing lost). Every lost state has the tenant alive in GH, waiting: the own
+door was hung in a frame of the row AFTER, the tenant killed on the eve (the wall whole again AFTER), and every door of
+the eve is in a frame. The eve's six wide doors and the own door are seven, the 128 frames with a twin seven (D1, D3,
+FAR, BRASS, K1..K3; D2 walled); none is ever put down, a wide door in hand does not go through the ten-year door. So
+the frame of the row that holds the own door AFTER can take no leaf on the eve, the gate is never whole again, no
+tenant comes, the wall stays whole; and taken down from there AFTER the own door has no frame left to go to. The first
+lost state: EVE W, the exit's door X in hand, F in D3, NIGHT in D1, leaves in BRASS, K1, K2, the own door in K3
+(door moves 20, one kill).
+
+The level's own check is unchanged (VARIANT=BS; its lines as main's). Nothing is built: the session's to choose. What
+would hold, by the model:
+- the own door does not go through the gate (64 wide; hinge.zs Narrow's rule at the gate's line too, "too wide"): it
+  never leaves SR, which is the reading "after+ownInSR": ok=1 with and without kills, the secret 16 and the lever, the
+  plain way 10, nothing lost. A change in hinge.zs.
+- or the own door refused by every frame but SB (as the found door's rule): taken out, it can only come back, and
+  while it is in hand AFTER the ten-year door does not let it through, so the wall cannot be shut behind it (by
+  reasoning; not run in the model). A change in hinge.zs too.
+- or the level as given, its lost states accepted (they need a kill after the own door is in the row).
+
+### Portals GLES can draw a foreign sector through (2026-12-16; a list only, nothing mended)
+
+GZDoom's GLES backend (Vadim's renderer, vid_preferbackend 2) draws what is seen through an open door (a line portal,
+special 156) without the clip plane the other backends have: a sector that lies behind a door's far side and reaches
+round it past the window's ends is drawn in front of the room seen through the door (MAP26's GREEN, PLAN.md "MAP26: the
+ceiling behind GREEN"). The list: every portal of every map in main's two packages (main 5478b53) that has such a
+sector within 1024 of its window, kept to those whose floor or ceiling lies strictly inside the door's opening (a floor
+at or below the sill, or a ceiling at or above the top, is drawn outside the opening and never seen). It can name more
+than is ever seen (a room's own walls may hide the sector in every view through the door); pictures decide. Command:
+
+    python3 tools/portalcheck.py build/ajar.pk3 all --shown
+    python3 tools/portalcheck.py build/ajar-classic.pk3 all --shown
+
+136 portals (87 in ajar.pk3, 49 in ajar-classic.pk3); each map's portal ids, the nearest such sector's distance in
+brackets. MAP26's 203 (GREEN, sector 86 at 62) is the one seen in play; it is mended on this branch (notes-26-27).
+
+ajar.pk3: END 201 (18), 102 (223) | FITTER 150 (68) | MAP03 202 (428) | MAP04 103 (86) | MAP05 190 (190) | MAP07 101
+(36) | MAP08 204 (18), 106 (36), 205 (111), 109 (147), 107 (172), 271 (256), 206 (392), 203 (673) | MAP09 205 (190) |
+MAP10 191 (36), 190 (299), 151 (299), 101/102/152/153 (435) | MAP13 105 (68), 107 (324) | MAP17 103 (36), 104 (54), 101
+(86), 201 (86), 203 (291) | MAP18 101 (137) | MAP19 106 (11), 113 (18), 107 (18), 1873 (190), 102 (785), 253 (954) |
+MAP20 151 (18), 108 (86), 102 (137) | MAP22 123 (299), 151 (299), 101/121/102/122/153/154/152 (435), 202 (443) | MAP23
+222 (377), 202 (428), 103 (529), 123 (529) | MAP24 243 (137), 143 (241) | MAP28 200 (437), 225 (543) | MAP29 254 (34),
+2975 (97), 202 (122), 2972 (273), 160 (443), 156 (529) | MAP30 2975/3075/3175/3275 (97), 202/222/242/262 (122) | MAP32
+3353 (338) | MAP33 103 (18) | MAP34 3505 (18), 201 (18), 106 (223), 3506 (410), 3317 (752) | PASS 101 (18), 106 (18),
+107 (18), 711 (122) | RIG 3105 (18) | ROUND 101/121/141 (241).
+
+ajar-classic.pk3: CLASSIC and CLASSIC4 102 (68), 101 (137), 4001 (547) | HINGE 327/347 (241) | MAP13, MAP17, MAP20 as in
+ajar.pk3 | MAP25 202/262 (478) | MAP26 205 (9), 251 (18), 203 (62), 152 (73), 253 (79), 4005/4003 (104), 4001 (127),
+109 (128), 202/190 (223), 4007/204 (309), 252 (496), 104 (577), 4006 (687), 4004 (881), 107 (969) | MAP27 133/153 (58),
+323/343 (59), 121/141 (86), 322/342 (260) | PIECE 101/103 (137), 102 (172).
+
+### MAP27: the secret night room, as built (2026-12-16)
+
+Vadim's note on his image5 ("secret exit. Puzzle is ok, but exit itself is not good. Should be our usual way-out"); the
+session's choice (a) after the model (above): the room's own door does not go through the gate.
+
+As built (tools/map_vacant.py secret_room, in place of secret_way):
+- Behind the found room's gate (AFTER only): 64 of passage (x 2528..2592, y -432..-368), then the secret night room,
+  320 by 256 (x 2320..2640, y -368..-112), in the night room's rose look (MAP15's secret way out: AJXW2, AJXG2, the
+  runner AJXR2 along it, AJXC2, ROSE), clean: no grille, no divider. The passage is needed: BLUE's far side's recess
+  could not lie beside the gate without running into the found room (and the room keeps 16 clear of the pocket).
+- BLUE's far side (line 222, BLUE's copy AFTER: then.zs FarAt) in the south wall west of the passage (x 2384..2512),
+  128 by 128 (the picture fitted), in BLUE's surround; facing it in the north wall the brass frame SECRET_HOME (193),
+  128 by 128, its brass inlaid with BLUE: it takes BLUE only (only=True; another door gets the game's own words).
+  Both mouths SECRET_MOUTH (591): BLUE hung in the frame, ComeHome makes them Exit_Secret (MAPINFO's secretnext,
+  MAP34), as MAP15's way_home(rose=True); the words: "The BLUE door opens onto the room it hangs in." and "That is a
+  secret way out!". No change to ComeHome, then.zs or the hinge rules beyond the gate.
+- BLUE (a plain Ajar leaf, colour 2: MAP27 uses every other plain colour, and no secret way out has a colour of its own
+  that MAP27 does not use) leans against the east wall at (2632, -240), facing west, beside the way from the passage to
+  the frame. Leaning it is drawn as every leaning colour door is (64 by 96, as MAP26's 128-wide doors); hung it fills
+  the 128 by 128 opening (leaf.zs).
+- Three candelabra (the fourth corner is the way in).
+- The gate's line on the found room's side has line id 953 (hinge.zs GATE_LINE): Narrow, the ten-year frame's rule,
+  applies there too, from either side: with a door wider than 64 in hand the player is stopped, and the words are "The
+  BLUE door is too wide for this gate. It does not go through with you." (once in three seconds). No other map has a
+  line 953; the HINGE lab's gate has none.
+- The counted secret stays the pocket's; the room, its passage and the frame count nothing (18 secrets, as before).
+  The lever, the gate and their clues are as they were.
+- Shut in? No: the lever is live on the eve only (AFTER its place is a dead picture, special 0), and the room is AFTER
+  only, so the gate cannot shut while he is in the room; it opens from nothing inside, and needs nothing to.
+
+The model (tools/puzzle27v2.py VARIANT=BSR, reading 18 with GATE_NARROW: the own door taken in SR, hung in SB; the gate
+lets no wide door through): the level's check since now (tools/puzzle27.py VARIANT="BSR", the build runs it): states
+262304, the way out 10, the secret way 16 and the lever, nothing lost, nobody shut in, never without a way back to the
+eve, ok=1; without kills states 179530, the same, ok=1. (BS, the level before the room: 14 and the lever.)
+
+Checks (package of 14fc16d, in the worktree's scratch; main's package of 5478b53 beside it):
+- build exit 0; "MAP27 parts FR: the found room, its gate and the secret night room, 12 sectors AFTER, 3 on the eve, ...
+  ok"; the model in the build ok=1 and noKills ok=1.
+- mapcheck, thingcheck, itemcheck MAP27 as main's: 913 problems both, no new SLOT (487 sectors and 1789 things against
+  481 and 1784; itemcheck's 11 the same).
+- MAP27 MODE 7 (the scripted secret walk): 109 checks, 0 failed (main's 100, 0 failed). New: afterIntoTheSecretRoom,
+  secretRoomAsBuilt, secretRoomCountsNothing, leverDeadAfter, s15TakeBlueInTheSecretRoom, gateStopsBlue (from the room:
+  stopped at the gate, BLUE still in hand, "The BLUE door is too wide for this gate."), gateStopsBlueFromTheFoundRoom
+  (the same from the found room's side), gateOpenWhileInTheRoom, s16BlueHungInTheBrassFrame, then walked through:
+  levelEndsToTheSecret (MAP34).
+- MODE 1 (the plain walk) 85 checks 0 failed, to MAP28, as main's; MODE 2 44/0 and MODE 8 11/0 as main's.
+- portalcheck MAP27 on the new doors: BLUE's far side (222) and the frame (193) show no foreign flat inside the opening
+  (--shown); MAP27's --shown list is main's eight, unchanged.
+- MODE 26: the views (tools/smoke_MAP27_26.cfg): from his standpoint in image5, the gate, the passage, a step in (the
+  frame, BLUE), BLUE close, BLUE's far side; then BLUE hung, and the same again. Under +vid_preferbackend 2 views 3 to 13
+  are pixel for pixel the default run's (view 2 only looks a little higher there): in the container both run GLES
+  (backend 1 falls back to it; backend 0 is black there).
+
+MAP27: nothing owed for the secret way out.
+
+### The square with the bus: the bus's shut doors, YELLOW's canopy, the bus gate NOW, MAP28's strip (task `notes-square`, 2026-12-16; the making by a worker on Opus)
+
+Four of Vadim's play notes of 2026-12-16 about the place that is one place in MAP10, MAP22, MAP28, MAP29 and MAP30.
+
+#### 1. The bus's shut doors drawn at the wrong height (MAP29)
+
+**What he said.** MAP29 THEN by day, at the bus: "these drawn doors are wrong" (his image3); NOW, the old bus, under
+plate 3: "And green exit too" (image8).
+
+**Cause.** Since the bus is a block (ajarmap.bus_body) a door place is a room under the sky with a solid 3D floor, the
+"head", from its ceiling up to the bus's roof at 144 (Sector_Set3dFloor flag 16: its side is the line's upper). GZDoom
+lays such a side from the head's top (144), not by the line's own pegging, and moves it by the side's middle y offset
+(hw_walls.cpp, BuildFFBlock). A 96-high picture meant from the 96 lintel down so stood 48 lower: its lower half over its
+upper half, the blind's bottom rail across the middle of the doorway. Only MAP29 laid pictures so: THEN the blinds of
+the door places (AJNSHT; by day map29.zs makes them AJ29BO) and door 4's shutter; NOW door 3, GREEN's far side, a lower
+top-pegged at the bus body's 144 (the same 48). MAP28's blinds (made as floors), and every door place of MAP10, MAP22
+and MAP30, were right: their pictures are unchanged (the bus pictures of all five maps, every side and time, compared
+with main's: identical but MAP29's).
+
+**What was built.** `tools/udmf.py`: a line property `headrow`, added to the side's middle y offset, for a picture laid
+on a head's side. `tools/map_return_square.py` blind() (MAP29's blinds) and `tools/map_secondfix.py` (the THEN doorway
+end's shutter, door 4's line) lay their pictures with `headrow=BUS_H - 96`; GREEN's frame NOW with `lowery=BUS_H - 96`.
+
+#### 2. YELLOW's canopy hanging in the air (all five maps)
+
+**What he said.** MAP22, in the depot's yard: "(and other with this location) this thing above yellow door just hanging
+in the air" (image21).
+
+**Cause.** The canopy over YELLOW's far side (x -64..64, y 544..608, a roof from the wall's top at 144 to 160) met the
+depot's wall only along the wall's top edge, and YELLOW's reveal under it was open to the sky at the door's head: from
+the yard the slab had the sky behind it and the sky under its back edge, over the door. (The DEPOT porch on the lane's
+side was looked at too: its back is on the fence's face and its top is the fence's top, so it does not hang. It was left
+alone; notes-29 works on what is under it in MAP29.)
+
+**What was built.** `square22.band()`: over the doorway the wall rises the canopy's width (x -64..64) through its whole
+thickness (y 448..544) to the canopy's top at 160 (`CANOPY_PIER`, `CANOPY_PIER_TOP`): a solid 3D floor on the wall's
+cells there and on YELLOW's reveal, its sides a coping, its top the wall's top, its bottom over the doorway the head's
+trim (AJTRIMF), so that no sky shows between the door's head and the roof. As bus_body's door places, the stub behind
+the portal line keeps its ceiling at the door's head, so the portal stays as high as the door. The coping
+(`tools/gfx_squarefix.py`): AJQPC0 by day, AJQPC forty years on (a precast cap over a course of the yard's lime brick;
+NOW stained, chipped, moss on the cap, a cramp's rust); on the lane's side, over the fence, AJQPL0 / AJQPL (the cap on
+the fence's concrete). It is in every map with the square's depot side (band()), since the pier is seen from the lane
+over the fence: MAP10 NOW, MAP22 THEN and NOW, MAP28 THEN, MAP29 THEN and NOW, MAP30 at its times. MAP22's depot tags
+are four a time now (2260..2267). The table THEN -> NOW (square22.TABLE) has the coping's two rows.
+
+**Second round (the session's look at the pictures): its posts.** With the pier the roof still stood out 64 from the
+wall with nothing under its outer edge, so from the yard it still hung. `square22.canopy_posts()`: two posts, one under
+each outer corner (`CANOPY_POSTS`, x -60..-52 and 52..60, y 596..604: 8 square, set 4 in from the canopy's end and its
+front), from the yard's ground (48) to the canopy's underside (144). Each is a sector under the canopy whose floor is
+the underside, under the canopy's own 3D floor (roof_over takes it with the rest): it blocks as a wall, its four faces
+the lower of its lines. Pictures (`gfx_squarefix.post`, 8 by 96): AJQPP0 by day, steel in the canopy's grey (AJTRIM's)
+with bolted head and base plates; AJQPP forty years on, the paint flaked to rust, rust run from the plates' bolts, the
+foot rusted through and splashed with dirt, moss on the base plate; a TABLE row. Clear ways: 104 between the posts
+(x -52..52) before YELLOW's mouth (x -32..32), 52 from each post to the wall (y 544..596), 4 to the canopy's end and the
+open yard beyond; the yard's buses from y 736. Built where the canopy is (the yard entered): MAP10 NOW, MAP22 THEN and
+NOW, MAP28 THEN. MAP29's and MAP30's yards are scenery (`standin_yard`: nothing in them, no canopy), so no posts there.
+(MAP28's canopy is two sectors when MAP22 is built before it, as in the build: canopy_posts cuts each.)
+
+#### 2b. The porch over the depot's wicket: DEPOT and a cut "DEP" (all five maps)
+
+**What he said.** MAP29, the lane, the porch over the wicket (image12, the note on the wicket's door): its edge read
+DEPOT and then a cut "DEP".
+
+**Cause.** The porch's edge (its roof's 3D floor's sides: AJQDF, by day AJJ1DF0) was a 64-wide picture; the porch's
+front is 96 wide, so the picture began again after 64.
+
+**What was built.** The DEPOT edge is 96 wide in every look (`gfx_square.fascia(w=)`, `DEPOT_FASCIA_W`; look22's DF
+slot in looks 1..3; after30's NOT64 for MAP30 AFTER's copy): one whole DEPOT in the middle of the front.
+`square22.depot_fascia()` lays the front and the two 64 ends, the ends from 16 in (`udmf` line property `headcol`: a
+3D floor's side takes the line's middle x offset, hw_walls BuildFFBlock), so that each end shows one whole DEPOT in its
+middle. Called in each map's builder before the porch's roof_over (`square22.ground` for MAP10 and MAP22,
+`map_return_square` MAP28, `map_secondfix.depot_side` MAP29 at both times, `map_asyouwere.depot_side` MAP30 at its times).
+
+#### 3. The bus gate NOW looks new (MAP22, MAP10)
+
+**What he said.** MAP22 NOW, the opening in the depot's wall with the steps (image4): it was opened THEN and left so for
+forty years, and NOW it looked new.
+
+**What was built.** `square22.GATE_NOW`, `gate_steps()`, and `gate_leaf()` giving a NOW leaf (AJ22GSN) GATE_NOW's top
+and channels by itself; new pictures in `tools/gfx_squarefix.py`: AJ22GJN, the jambs (the wall's concrete broken back at
+its top, bent bar ends out of the break with their rust runs, spalled patches with a bar showing, cracks, rain streaks,
+the damp rising from the steps with moss cushions), AJ22GRN a riser (worn, its nosing chipped, a crack, dirt and moss in
+the joint, a blade of grass), AJ22GTN a tread (worn, its aggregate bare, cracks, dirt washed in, moss and grass, bits of
+broken concrete), AJ22GDN the foot (the lowest step: dirt, broken concrete, weeds), AJ22GKN the leaf's top (its rail
+rusted through the paint, dirt and weeds on it: shut, the top of the wall over the opening; open, the sill at the
+foot). MAP22 NOW: the steps, the risers, the jambs, the leaf's top; MAP10 NOW the steps behind its shut leaf the same.
+THEN stays the trim's clean steel. The way through is as wide and as high as it was; rubble only as flat pictures, no
+body in the way. (The narrow rust strips beside the leaf at the lane's mouth are the leaf's channels; they were so on
+main as well.)
+
+#### 4. MAP28: "what is this stripe"
+
+**What he said.** MAP28 NOW, in the fitters' shop's ruin (white brick walls, its roof gone), carrying YELLOW, looking
+up: a tall narrow strip of white brick standing free against the sky with a torn paper on it (image18).
+
+**Cause.** The shop's tear-off calendar (`map_return_depot.py`, the pictures "sized to their walls, at the same spots at
+both times"): NOW its picture AJ28DCS (32 by 256, brick with a nail and a scrap) was laid as a middle texture on the line
+x 1968..2000 of the shop's north wall. NOW that wall is the breach (BREACH, x 1728..2048), so the picture stood on a
+two-sided line in the middle of the gap, 256 high to the sky.
+
+**What was built.** NOW the calendar is not laid (its wall is gone); THEN's is unchanged. AJ28DCS is no longer made. The
+yard's other walls stand to the sky at 32 as one outline; the tall white walls beyond it in his picture are the
+neighbouring buildings', not the yard's.
+
+#### How it was checked
+
+- Built (`./build.sh` into scratch) from the committed code: the build's squarecheck 0 against the reference in every
+  map and time (MAP10 NOW, MAP29 NOW and THEN, MAP30 NOW and THEN, MAP28 THEN); proofs as main's (MAP10 9 door actions,
+  MAP22 10, MAP29 8, MAP30 6, 0 stuck).
+- Smoke, every mode of the changed maps that touches the place and each map's main walk, 0 failed: MAP10 3 (16
+  passed); MAP22 1 (109), 8 (35); MAP28 3 (140), 9 (66), 10 (129), 13 (31); MAP29 1 (50), 13 (53), 19 (17), 28 (14);
+  MAP30 2 (101), 5 (65), 10 (46).
+- mapcheck, thingcheck, itemcheck and budget of the five maps as main's (the problems 16, 28, 11, 4, 5 the same ones;
+  only the sector counts grew). bandcheck: no new finding; MAP10's and MAP22's four trim steps at the gate's jambs and
+  MAP28's two at the calendar's line in the breach are gone.
+- pkgdiff against main: MAP10, MAP22, MAP28, MAP29, MAP30 and the new pictures (AJQPC0, AJQPC, AJQPL0, AJQPL,
+  AJ22GJN, AJ22GRN, AJ22GTN, AJ22GDN, AJ22GKN); AJ28DCS gone. Nothing else differs.
+- Pictures before (main's package) and after, from his standpoints and around: the bus's four sides in all five maps at
+  each time; the canopy from his standpoint (MAP22 THEN and NOW, MAP28 THEN, MAP29 NOW), straight into YELLOW's
+  doorway, from the lane over the fence in every map; the gate NOW opened (a picture-only package with the gate's cause
+  started open) and shut, MAP10's from the yard; MAP28's ruin from where he stood.
+
+Second round (the posts and the porch's DEPOT, after main and the branch notes-30 were merged in):
+- Built from the committed code: squarecheck 0 in every map and time; proofs MAP10 9, MAP22 10, MAP29 8, MAP30 6 door
+  actions, 0 stuck. leafcheck of MAP10, MAP22, MAP28: no frame's leaf posed otherwise (YELLOW's is a far side).
+- Smoke, 0 failed: MAP10 3 (16 passed), MAP22 1 (115) and 8 (35), MAP28 3 (140), MAP29 1 (50) and 13 (53), MAP30 2
+  (101) and 10 (50).
+- mapcheck, thingcheck, itemcheck of the five maps against the merged base (cfffdeb): the same problems, no new SLOT;
+  one EDGE the posts made (MAP10's imp at (-80, 602) touching the west post) mended by moving it to x -88. (MAP28's
+  checks run after MAP22's modules are imported, as build.py does: `mapcheck.py map_return` alone stops at a circular
+  import since main's merges of 2026-12-16, on main as well.)
+- Pictures before (main's package) and after: from image21's standpoint in the yard (MAP22 THEN and NOW, MAP10, MAP28),
+  straight on and from 45 degrees each way; the lane's porch from image12's standpoint and from each end, in all five
+  maps at each time (MAP30 at its four: AFTER's faded DEPOT whole as well).
+
+#### His to judge
+
+- The coping's look, and the posts' (plain steel in the canopy's grey, rusted NOW).
+- The gate NOW: how broken the jambs are; the rubble as flat pictures only.
+
+#### The opening under the depot's porch in MAP29 NOW (2026-12-17, Claude on Fable)
+
+Seen in this task's pictures, not a note of his: MAP29's NOW had a doorway from the ground to 96 there, filled with
+Doom's stone, where MAP10, MAP22 and MAP30 have MAP22's opening (sill 48, top 144). It is MAP22's now
+(tools/map_secondfix.py now_square), as THEN's and MAP30's NOW.
+
+### The last round (2026-12-17): all the notes' branches joined, on the packed build
+
+The walk through or the fullest test of every map, 0 failed but for one chance failure: MAP32 MODE 3 killedOnTheDemo4
+(known from before; 1 of 5 runs). squarecheck 0; every proof 0 stuck. The end's pictures of MAP11, MAP17 and MAP29 were
+taken again (the columns' papers and the gate's bench were in them).

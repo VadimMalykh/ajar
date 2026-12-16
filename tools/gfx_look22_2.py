@@ -288,8 +288,8 @@ def e_press():
 
 
 def e_depot():
-    im = gfx_square.fascia("DEPOT", RED, YELLOW, 354, aged=False)
-    im.rect(0, 1, 64, 2, WHITE)
+    im = gfx_square.fascia("DEPOT", RED, YELLOW, 354, aged=False, w=gfx_square.DEPOT_FASCIA_W)
+    im.rect(0, 1, im.w, 2, WHITE)
     return im
 
 

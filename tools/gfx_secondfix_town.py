@@ -29,6 +29,12 @@ The picture house (MAP31's look 1, Palace, gfx_cinema: what that hall was forty 
   textures/AJ29PJ   the projector, 64 by 56 (a body 48 across): its lamphouse, the gate and lens, two spool arms
   textures/AJ29NB   the notice board in the foyer, 64 by 160 (the foyer's wall over its dado, AJYF1): a framed board
                     of programme bills pinned on green baize
+  textures/AJ29BL, AJYSD<n>, AJYSE<n>  the foyer's stair to the box as one piece of joinery (2026-12-16): its side
+                    along the foyer, the landing's 64 with the bill of TOMORROW (AJ29BL) and the three steps' 96
+                    (AJYSD), and the landing's end, 80 (AJYSE), each 160 high hung from the foyer's ceiling: rails
+                    level at every step's height, a panel in each bay, a board on a plinth under the lowest, each
+                    step's nosing at its own top (stair_joinery). <n> the cinema's look: 1 the Palace, 3 MAP31's
+                    (MAP30 NOW and AFTER)
 The covered market
   textures/AJ29MF   its front, 672 by 512, one picture: red brick and stone, a pedimented gable with the clock's
                     oculus and MARKET HALL in its frieze, two round-headed gateways with their fanlights, three tall
@@ -978,14 +984,76 @@ def film_bill():
     return im
 
 
-def stair_bill(side):
-    """The stair's landing seen from the street door: the panelled side (AJYCS1) with the bill of TOMORROW pinned on
-    it. 64 by 160: the line is lower-unpegged for its rail, so the picture hangs from the foyer's ceiling (208) and only
-    its last 96 rows (the foyer's floor 48 to the landing's 144) are seen; the bill is in those."""
-    im = Img(64, 160)
-    for y in range(160):
-        for x in range(64):
-            im.px[y * 64 + x] = list(side.px[((y - 64) % side.h) * side.w + x % side.w])
+# The foyer's stair to the box (tools/map_secondfix_town.py STAIR; MAP29, MAP30 at every time): its side and the
+# landing's end as one piece of joinery (2026-12-16, Vadim: "this side of stairs doesn't look good": until then each
+# step's side wore the counter's side AJYCS<n>, 40 high, hung from the step's own top, so its bands and panels stood at
+# another height on every step). The pictures hang from the foyer's ceiling (208: the lines are lower-unpegged for the
+# rail, and a lower given lays from there), so each row is one height in the world on every step: row r is 208 - r.
+# Seen: rows 64..160 (the landing's 144 down to the foyer's floor 48). Bands level through all the steps: a rail at
+# every step's height (144, 120, 96, 72), a panel between two rails in each bay (32 along the side: each step one bay,
+# the landing two; 40 across the landing's end: two), under 72 a plain board on a marble plinth (the low step's whole
+# side). Each step's nosing only at its own top, over its own bay. The bill of TOMORROW pinned on the landing's side.
+STAIR_TOPS = ((0, 64, 144), (64, 96, 120), (96, 128, 96), (128, 160, 72))     # (columns, its top) along the side
+STAIR_LEVELS = (144, 120, 96, 72)
+STAIR_HUNG, STAIR_FLOOR = 208, 48
+
+
+def stair_joinery(n, w, bays, tops):
+    """A face of the stair, w by 160, in the cinema's look n (1 MAP29's Palace, 3 MAP31's: MAP30 NOW and AFTER): bays
+    [(x0, x1)] across, tops [(x0, x1, z)] its top over each stretch (a nosing there)."""
+    import gfx_cinema as C
+    c = {1: C.WALNUT, 3: (112, 76, 48)}[n]
+    nose = {1: C.BRASS, 3: shade(c, 0.5)}[n]
+    row = lambda z: STAIR_HUNG - z
+    im = Img(w, 160, c)
+    im.noise(5, 3020 + n)
+    for z in STAIR_LEVELS:                                          # the rails, level through every bay
+        r = row(z)
+        im.rect(0, r, w, r + 5, shade(c, 1.14))
+        im.rect(0, r + 5, w, r + 6, shade(c, 0.62))
+    for x0, x1 in bays:                                             # the stiles, and a panel in each bay over 72
+        for x in (x0, x1 - 3):
+            im.rect(x, row(144), x + 3, row(72), shade(c, 1.06))
+        for z in STAIR_LEVELS[:-1]:
+            y0, y1 = row(z) + 8, row(z - 24) - 3
+            im.frame(x0 + 6, y0, x1 - 6, y1, shade(c, 0.6), 2)
+            im.rect(x0 + 8, y0 + 2, x1 - 8, y0 + 3, shade(c, 1.18))  # the field's upper edge catches the light
+    im.rect(0, row(72) + 6, w, row(STAIR_FLOOR) - 6, shade(c, 0.96))  # the board under the lowest rail
+    im.rect(0, row(STAIR_FLOOR) - 6, w, row(STAIR_FLOOR) - 5, shade(c, 0.6))
+    im.rect(0, row(STAIR_FLOOR) - 5, w, 160, shade(C.MARBLE, 1.0))    # the plinth
+    im.noise(3, 3024 + n)
+    for x0, x1, z in tops:                                          # each step's nosing, at its own top only
+        r = row(z)
+        im.rect(x0, r, x1, r + 3, nose)
+        im.rect(x0, r + 3, x1, r + 4, shade(c, 0.55))
+    for x0, x1, z in tops:                                          # nothing over the top: the wood above it unseen
+        im.rect(x0, 0, x1, row(z), c)
+    return im
+
+
+def stair_side(n):
+    """The stair's whole side along the foyer, 160 by 160 (the landing's 64, the three steps' 32 each, south to north
+    as seen from the foyer): columns 0..64 the landing's (AJ29BL, with the bill), 64..160 the steps' (AJYSD<n>)."""
+    return stair_joinery(n, 160, [(x, x + 32) for x in range(0, 160, 32)], STAIR_TOPS)
+
+
+def stair_end(n):
+    """AJYSE<n>: the landing's end, 80 by 160, facing the foyer's south part (two bays of 40), its nosing at 144."""
+    return stair_joinery(n, 80, [(0, 40), (40, 80)], [(0, 80, 144)])
+
+
+def crop(im, x0, x1):
+    out = Img(x1 - x0, im.h)
+    for y in range(im.h):
+        for x in range(x0, x1):
+            out.px[y * out.w + x - x0] = list(im.px[y * im.w + x])
+    return out
+
+
+def stair_bill():
+    """The stair's landing seen from the street door (AJ29BL): its side, the first 64 of stair_side(1), with the bill of
+    TOMORROW pinned on it, whole on that one face (rows 74..146: 134 down to 62 over the floor)."""
+    im = crop(stair_side(1), 0, 64)
     paste(im, film_bill(), 8, 74)
     for x, y in ((9, 75), (54, 75)):
         im.set(x, y, (200, 30, 30))
@@ -1414,8 +1482,10 @@ def make(out):
     out["sprites/AJ2QB0.png"] = signal(False).png(grab=(12, 128))
     # stage 2
     out["textures/AJ29NB.png"] = notice_board2(gfx_cinema.wall(1, "F")).png()
-    side = gfx_cinema.counter(1)[0]
-    out["textures/AJ29BL.png"] = stair_bill(side).png()
+    out["textures/AJ29BL.png"] = stair_bill().png()
+    for n in (1, 3):                                                  # the stair's side and end (2026-12-16)
+        out[f"textures/AJYSD{n}.png"] = crop(stair_side(n), 64, 160).png()
+        out[f"textures/AJYSE{n}.png"] = stair_end(n).png()
     out["textures/AJ29GZ.png"] = glare(False).png()
     out["flats/AJ29GY.png"] = glare(True).png()
     out["textures/AJ29PJ.png"] = projector_mech().png()

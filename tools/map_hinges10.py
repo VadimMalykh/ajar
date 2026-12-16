@@ -458,6 +458,8 @@ def carried(ld, sides, a, b, si, other, given):
         return                          # to the fence's top as the fence's one-sided pieces were, not from the lane's sky
     if re.match(r"^AJ[A-Z]US", given["lower"] or ""):  # a block bus's face: its panels laid from their foot, as bus() lays
         return                                          # them (a plain panel was carried down from the strip's sky)
+    if square22.gate_fence(m, si, other):       # the gateway's fence, a body: its panels from its top
+        return
     for part, flag, shows in (("top", "dontpegtop", lambda s, o: s["ceil"] > o["ceil"]),
                               ("bottom", "dontpegbottom", lambda s, o: o["floor"] > s["floor"])):
         seen = [(k, m.sectors[x]) for k, x, y in (("sidefront", si, other), ("sideback", other, si))
@@ -593,7 +595,8 @@ things(MEDIKIT, (-1280, 520))
 things(KNIGHT, (-300, 652), (300, 672), angle=270)
 things(MANCUBUS, (0, 792), angle=270)
 things(REVENANT, (-480, 652), (470, 752), angle=270)
-things(IMP, (-200, 912), (100, 652), (480, 962), (-80, 602), angle=270)
+# (the imp beside YELLOW's canopy at x -88, clear of its west post at x -60..-52: task notes-square; -80 until then)
+things(IMP, (-200, 912), (100, 652), (480, 962), (-88, 602), angle=270)
 things(SERGEANT, (-340, 912), (60, 872), (380, 602), angle=270)
 things(CACO, (-240, 602), (240, 732), angle=270, ambush=True)
 things(SHELLBOX, (-480, 892), (80, 752))
@@ -661,16 +664,18 @@ _used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s
 # The bus gate as MAP22 NOW's (map_dayreturn, DGATE): behind its leaf (square22.fixtures_now: shut) the three steps
 # up to the yard's ground in the wall's thickness, open to the sky, and its lever on the yard's wall beside it, dead
 # (until task depot-fence the leaf was a closed sector with the depot's brick behind it: no way to it from the yard)
-for _y1, _y2, _f in ((464, 480, 16), (480, 496, 32), (496, 192 + DY, D)):
-    m.sector(rect(square22.DGATE[0], _y1, square22.DGATE[1], _y2), floor=_f, ceil=176, light=NIGHT, wall="AJTRIM",
-             ftex="AJTRIMF", ctex="AJTRIMF")
+# (NOW: as MAP22 NOW's, forty years open: square22.GATE_NOW, task notes-square)
+assert [(y1, y2, f) for y1, y2, f in square22.GATE_STEPS] == [(464, 480, 16), (480, 496, 32), (496, 192 + DY, D)]
+square22.gate_steps(HERE, light=NIGHT, ceil=176, now=True)
 m.cut((256, 192 + DY), (320, 192 + DY))
 m.line((256, 192 + DY), (320, 192 + DY), mid="AJ22GLN")
 DEPOT_TAG = 2260
 _dctl = (min(p[0] for poly in m.polys for p in poly) - 768, 0)
-square22.roof_over(m, HERE, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=DEPOT_TAG, control=_dctl, light=NIGHT,
+square22.roof_over(m, HERE, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=DEPOT_TAG, control=_dctl, light=NIGHT,
                    sides=Q("AJQDF") or "AJTRIM")
-square22.roof_over(m, HERE, (-64, 192 + DY, 64, 256 + DY), square22.FENCE_TOP, square22.FENCE_TOP + 16,
+assert (-64, 192 + DY, 64, 256 + DY) == square22.CANOPY
+square22.canopy_posts(m, HERE, "")                       # (task notes-square: its posts under its outer corners)
+square22.roof_over(m, HERE, square22.CANOPY, square22.FENCE_TOP, square22.FENCE_TOP + 16,
                    tag=DEPOT_TAG + 1, control=(_dctl[0], 96), light=NIGHT, sides="AJTRIM")
 square22.roof_over(m, HERE, (176, 576 + DY, 336, 640 + DY), D + 32 + 128, PF + 96, tag=DEPOT_TAG + 2,
                    control=(_dctl[0], 192), light=NIGHT, sides="AJTRIM")

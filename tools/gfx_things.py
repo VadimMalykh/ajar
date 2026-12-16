@@ -1,6 +1,6 @@
 """What stands in MAP07's rooms as sprites: the telescope on its pier (AJTE,
 sixteen sides), the planetarium's projector (AJPJ), an orrery (AJOY) and a
-globe (AJGB), eight sides each. And in MAP08's: two shop's dummies (AJMQ,
+globe (AJGQ; AJGB until 2026-12-16, which the gate lab's leaf 2 took), eight sides each. And in MAP08's: two shop's dummies (AJMQ,
 AJMG), a rocking horse (AJRH), a till (AJTL) and rolled carpets (AJCR).
 
 Each is a model of a few solids (tubes, balls, rings), drawn once from every
@@ -374,7 +374,7 @@ def make(out):
     telescope().sprites(out, "AJTE", 16)
     projector().sprites(out, "AJPJ", 8)
     orrery().sprites(out, "AJOY", 8)
-    globe().sprites(out, "AJGB", 8)
+    globe().sprites(out, "AJGQ", 8)
 
 
 if __name__ == "__main__":                                           # python3 tools/gfx_things.py <folder>: the pictures

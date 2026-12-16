@@ -508,6 +508,23 @@ def wreck_beside(when, west):
     return out
 
 
+def wreck_landed(when=NOW, rest=-120):
+    """The wreck as NightDeck leaves it once down (rest: args[3] - args[2], -120), as plain features for a ravine's fit:
+    each piece at its own floor (rest + user_rest), its flat the one it shows once down (user_wreck), no tag, nothing
+    that moves. MAP07 is NOW after the blast from its start (Vadim's note of 2026-12-16, "leftovers of the bridge, that
+    we demolish later"): map_hinges7 lays these into its ravine, at these coordinates."""
+    out = []
+    pieces = [(s, dict(c, side=c.get("side", SPLINTER[when]))) for s, c in deck_pieces(when)]
+    pieces += [(s, dict(c)) for s, c in wreck_beside(when, True) + wreck_beside(when, False)]
+    for shape, change in pieces:
+        raw = dict(change.pop("raw", {}))
+        change.pop("id", None)
+        change.pop("floor", None)
+        out.append((shape, dict(change, floor=rest + raw.get("user_rest", 0),
+                                ftex=raw.get("user_wreck") or change.get("ftex") or DECK_FLAT[when])))
+    return out
+
+
 # NOW the east steps a worn path up the rock (the dressing, 2026-12-11; Vadim: "stacked blocks"): the same eight rises of
 # 16 eastward as EAST_STEPS, each step's edges ragged (points every 24 at most, x or y off by up to 6), the treads earth
 # worn into the grass (AJ28AEP), worn rock (AJ28ARK, no courses) on the risers; north of them the ravine's floor and

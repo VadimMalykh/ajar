@@ -938,7 +938,7 @@ class DayReturnTest : EventHandler
 			Check("clockedIn124", F(124).door == clocked && F(104).door == shadow, h.said);
 			Check("theTurn", DR().turned && Said("forty years on"), h.said);
 			Check("fightMusicThen", th.ThenMusic() == "AJM_EMY5");
-			Check("squareCompanyWoken", DR().woken > 0 && DR().woken == Hunting(mo), String.Format("woken %d, hunting %d", DR().woken, Hunting(mo)));
+			Check("squareCompanyWoken", DR().woken > 0 && DR().woken == Hunting(mo), String.Format("woken %d, hunting %d, %d of them by a door", DR().woken, Hunting(mo), Led()));
 			wavesAt = tic;
 			Next();
 		}
@@ -984,7 +984,16 @@ class DayReturnTest : EventHandler
 		int n = 0;
 		let it = level.CreateActorIterator(AjarDayReturn.SQUARE_TID);
 		Actor a;
-		while (a = it.Next()) if (a.bIsMonster && a.health > 0 && a.target == mo) n++;
+		while (a = it.Next()) if (a.bIsMonster && a.health > 0 && (a.target == mo || a.target is "AjarLure")) n++;
+		return n;
+	}
+	// ... of them led to him through a door they see him in (enemies.zs AjarSense: the target is its lure meanwhile)
+	int Led()
+	{
+		int n = 0;
+		let it = level.CreateActorIterator(AjarDayReturn.SQUARE_TID);
+		Actor a;
+		while (a = it.Next()) if (a.bIsMonster && a.health > 0 && a.target is "AjarLure") n++;
 		return n;
 	}
 	// the stop's waves still to come (ambushers of the turn with no `near`, holding back `after` seconds)
