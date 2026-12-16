@@ -63417,3 +63417,174 @@ His words: "Please fix issues and proposals listed in this file ... If some task
   Checked: MAP30 mode 2 (the whole walk), LOOP modes 1, 18 and 19 (the trap search), no failure.
 
 Not played by him.
+
+### MAP07, MAP17, MAP18, MAP20 (task `notes-07-20`, Claude on Fable; the making by a worker on Opus)
+
+Six notes from his play; the session on Fable read them and decided, a worker on Opus built them (tools/gfx_things.py,
+src/zscript/ajar.zs, tools/build.py, tools/map_hinges7.py, tools/map_return_hill.py, tools/gfx_dispatch.py,
+tools/map_dispatch.py, tools/ajarmap.py, tools/gfx.py, tools/gfx_institute.py; for the sixth tools/map_highwater.py and src/zscript/map20.zs).
+
+#### 1. MAP07: the "wooden door" on the hall's plinth was the globe (image23)
+
+He said: "this wooden door always looking by one side to me, which looks strange (not like our normal doors behave)".
+
+**The cause.** There is no door exhibit in MAP07. The thing on the plinth in the hall's north-east corner (192, 848)
+is AjarGlobe (20024), whose sprite was AJGB A1..A8 (tools/gfx_things.py, a globe drawn from eight sides). Since the
+gate lab (2026-12-07) tools/gfx_hinge.py defines a sprite of the same name in textures.txt, `Sprite AJGB A0`: the
+gate's middle leaf (BIGDOOR5 with Ajar's iron arch crown, straps and a boss with a ring). GZDoom took the A0 picture
+for every angle, so the globe showed as that leaf, the same face from every side. The rest of the package had no
+other such clash (all sprite names of main's package compared).
+
+**What was built.** The globe's sprite is AJGQ (gfx_things.make, AjarGlobe in ajar.zs); the gate's leaves keep
+AJGA, AJGB, AJGC. And the build now fails when two drawings share a sprite name (tools/build.py,
+`sprite_clashes()`, after the package is written: a frame drawn both from every side and from some sides, or a name
+from both sprites/ and a Sprite in textures.txt); it prints "sprites: no name drawn twice". Main's package fails it
+(AJGB), this one passes.
+
+**Not built**, and why: the brief's design (a real leaf standing still on a bracket) was for a door exhibit that does
+not exist; the globe is what the room was made with (PLAN.md, the hall's globe, AJGB, from MAP07's first dressing).
+The session (2026-12-16): the globe is what belongs on that plinth.
+
+#### 2. MAP07: what is left of the footbridge in the ravine (image14)
+
+He said: "should we add here leftovers of the bridge, that we demolish later?"
+
+**What was built.** MAP07's ravine (x -992..800, y 2400..2592, floor -128) has MAP28 NOW's wreck as it lies after the
+blast, at MAP28's coordinates (which are MAP07's) and in its pictures: map_return_hill.wreck_landed() turns
+deck_pieces(NOW) and wreck_beside(NOW) into plain features at the heights NightDeck.Land gives them (rest -120 plus
+each piece's user_rest; the flat each shows once down, user_wreck) with no tag and nothing that moves, and
+map_hinges7.bridge_wreck() lays them into the ravine's fit (last, so they win over the pool). So: the deck's three
+lengths at -110, -120 and -125 (x 96..224: y 2400..2436, 2456..2536, 2556..2592), the two gaps between them down to
+the rock with a snapped joist across each at -123, two boards rotted through (NOW's), the west parapet lying at -120
+(x 56..80, y 2528..2588) and the east one (x 236..260, y 2404..2468), three trestle posts snapped and standing at
+-76, -72 and -84 (8 by 8: (84, 2572), (228, 2524), (228, 2580)), one lying aslant at -116. Nothing is said of it.
+- **No new way.** Its highest walked piece is -110, 110 under either bank; the posts stand 44 to 56 over the floor
+  and are stepped onto by nobody (from the deck at -110 a post at -72 is 38 up). MAP07's proof: "solvable in 12 door
+  actions, 268139 states, 0 stuck", as before. mapcheck map_hinges7: the same 7 problems as main's (SLOTs elsewhere;
+  none in the ravine), 1320 sectors (1225). thingcheck, itemcheck: 0 problems. budget: the same figures.
+- **One thing moved**: the ravine's second imp stood at (100, 2560), inside the post at (84..92, 2572..2580) now; it
+  stands at (160, 2496), on the deck's middle length (thingcheck 0).
+
+**Where MAP07's ravine and MAP28's differ** (listed, left as they are):
+- MAP07's pool is x 200..328 (MAP28's x 288..416): in MAP07 the deck's east edge, the east parapet's corner and a
+  post lie over its west part (the pieces win; the water shows round them).
+- MAP28 NOW has steps up out of the ravine's east half (a worn path, x 544..800) with boulders and weeds; MAP07 has
+  only the west steps. MAP07 keeps its SHELF (the sky down to 48 along the far bank's foot) and its horizons; MAP28
+  has the far bank as open ground.
+- MAP28 NOW has the blasting box, rusted, on the hillside (x 88..112, y 2132..2156); MAP07 has not (not asked for).
+- The notice: MAP28 NOW hides its fallen board once the bridge's cause is set, so after the blast there is no notice;
+  MAP07 has none. The "stubs at both banks": MAP28's deck falls whole (y 2400..2592), so after the blast nothing
+  stands at either bank; MAP07 has none either.
+- Light: MAP07's ravine at night (130), MAP28's NOW by day (168, the deck 184).
+
+#### 3. MAP17: LABELS once (image15)
+
+He said: "LLL Labels LLL".
+
+**The cause.** Not the sign() over the window (map_dispatch.py line 342: that one is whole, 96 wide on a 96 wide
+window, as are KILN, PRESS and HOPPER's). The yellow front is labelling's gantry, whose picture AJDGANT (64 wide) had
+the LABELS plate in it; the gantry's faces are cut into pieces of 16 (the legs, the curbs) and 64 (the belt), and
+each piece began the picture again, so each 16 showed the plate's first letter. The hopper's chute (AJDHOPR) and the
+press (AJDPRSS) had the same: HOPPER's plate whole on the belt's 64 with its ends beside it, PRESS's edges beside the
+hatch.
+
+**What was built.** The three machine pictures are plain now; each has a plated twin (AJDGANS, AJDHOPS, AJDPRSP,
+tools/gfx_dispatch.py) laid only on the 64 in the middle of each front (the belt's width): the gantry's two faces
+(x 1088 and 1152, y 736..800), the chute's face (x 96, y 224..288), the hatch's two faces (x 992 and 1056). Nothing
+else of MAP17 changed for it.
+
+#### 4. MAP17: the night room's frame says VIOLET does not hang there
+
+He said: "in exit we cannot put violet door in the frame, but it's said by words only. In earlier map11 we have frame
+where we cannot put red door, and it indicated graphically. Can we do the same here too?"
+
+**What was built.** ajarmap.way_home(barred=True) gives the brass frame the trim AJXN<colour> / AJXNF<colour>
+(tools/gfx.py, beside AJNO): the brass of AJXA with, in each of its two bands of 32, a plate of the door's colour
+struck through by dark diagonals as MAP11's archive trim (AJNO) has it. MAP17 is its only caller, so only MAP17's
+frame changed (its recess and stub: AJXNF5 / AJXN5). The words stay. Seen from the room's middle (160 off) the violet
+strokes read at once on the brass.
+- **MAP11's mark beside it** (not changed): the archive's frames show red strokes on grey steel, thin jambs; from
+  the same distance they read less strongly than MAP17's violet on brass (red on dark grey is the weaker contrast).
+
+#### 5. MAP18: the columns (image7)
+
+He said: "this things on the column don't look correct".
+
+**The cause.** Post Box's pillar (AJIPI3, gfx_institute.pillar(3)) carried a notice 32 wide in the middle of its 64
+and a dark line at each edge, and was laid face by face (not aligned). In MAP18's entrance hall the pools of light
+(map_clockdept.grid) cut each column's faces at x 3680 / 4320 and y 464 / 1040, so each face was two pieces, each
+beginning the picture again: half a notice and an edge line in the middle of a face, twice. The same pillar stands
+in MAP11, 12, 14, 15, 19 and 21 (MAP19's pass hall's had the same cut).
+
+**What was built.** The pillar is plain plaster over the dado, its wear (peeling, scuffs, grime) as before, no notice
+and no edge lines, and laid by where it is (AJIPI3 in gfx_institute.ALIGNED), so the plaster runs on round a column
+cut or not. The design allowed one whole notice on a face; none is hung (it would need a picture of its own laid
+across a face's pieces). Maps whose wad changed (the pillars' sides' offsets only): MAP11, 12, 14, 15, 18, 19, 21.
+
+#### 6. MAP20: an arch-vile with the Pair's company (image2)
+
+He said: "second ambush, when I go here with pair door, can we add arch-vile?" (his picture from inside the tunnel,
+the Pair's leaf in hand, the hall's company dead at its mouth).
+
+**First reading, and the session's word.** The first design put it "far back, the hall's machines as cover, never
+in sight of the night room's door". The machine hall (MH, x 5600..6048, y 1056..1568) is an empty box: every place
+in it sees the exit door's mouth, and there are no machines. The session dropped both conditions: no cover in the
+hall, it may be in sight of the night room's door; the player's cover is the tunnel he comes in by.
+
+**What was built** (tools/map_highwater.py, after every other thing, so that no thing number, line id or measure
+moves): one arch-vile in the Pair's company, an AjarAmbush (20030) of cause 66 on frame 194 (either brass frame, by
+the chain), near 640, as the hall's others: it comes with them, when a leaf first hangs in the night room and the
+player is within 640 of its spot and in sight. On every skill (skill=1), as the upper yard's. Its spot (6016, 1536),
+the hall's north-east corner: 472 from the tunnel's mouth (x 5600, y 1248..1376), out of the straight line through it
+(y 1536, the mouth's north edge 1376), 195 from the exit door's nearest corner; facing the mouth (angle 208).
+From the tunnel the mouth's north edge hides it: on the tunnel's middle line (y 1312) it is in sight from x 5434
+on (166 short of the mouth), on its north side (y 1360) only from x 5559 on (41 short): a step north takes him out of
+its sight. Clear of every other arrival's spot and every
+thing placed (radius 20, the generator's rule: the nearest, a revenant's at (5976, 1464), 72 off). It takes no turn
+in the ambushers' thinning count (m.ambushers kept), so that the classic package's wing, counted on from the
+level's, is thinned as before (its GREEN ambush: skill 1 2, skill 2 3, skill 3 4, as before). With it, by the
+mouth's south edge inside the hall: a cell pack (5624, 1208) and a medikit (5624, 1168).
+
+**The budget** (tools/budget.py map_highwater): before, skill 3 193 monsters, hp 34600, ammunition 69170 (x2.00),
+heal 775; skill 1 100, hp 18780, x3.51. The vile alone would have made skill 3 hp 35300, x1.96. With the cell
+pack: skill 3 194 monsters, hp 35300, ammunition 71370 (x2.02), heal 800; skill 1 101, hp 19480, x3.50. The
+classic package: hp 36950, ammunition 74770 (x2.024), heal 845 (the plain level's x2.022: build.py's check, the
+wing never below the plain level).
+
+**Its raising of the dead.** Nothing in MAP20 counts the dead: its ambush causes are the water's heights (60, 61)
+and a leaf hung (66); the exit is the Doom door and the Pair's mouths; no sector or line waits on a kill count or a
+monster's death; the music goes by place. What reads health in the level's own code (water.zs: drowning, the float
+gates, the pressure doors' doorway; ajar.zs: telefrag, thieves) treats a raised monster as any live one. The
+lodgers (AjarEnemy) have no Raise state and stay dead. GZDoom counts a raised monster in the level's total again,
+so 100% kills stays possible.
+
+**The test** (map20.zs, MODE=1, the walk back for the second leaf): `oneArchvileCameWithTheCompany`: at the start
+one AjarAmbush of the company is an Archvile, and at the walk back's end it has come (AmbushTick spawns it only
+where it passes TestMobjLocation: else it waits), beside `companyForTheWalkBack`.
+
+#### Checks
+- Build (worktree, all maps): exit 0; MAP07 "solvable in 12 door actions, 268139 states, 0 stuck" and MAP17 "solvable
+  in 16 door actions, 134055 states, 0 stuck", as main; squarecheck all 0; "sprites: no name drawn twice" (main's
+  package: AJGB).
+- mapcheck, thingcheck, itemcheck, budget for map_hinges7 and map_dispatch: as main's (MAP07 1320 sectors, was 1225;
+  the same 7 problems, none in the ravine; MAP17 the same 2).
+- bandcheck: MAP11, 12, 14, 15, 17, 18, 19, 21 as main's. MAP07 37 steps (21): the 16 new are the deck's broken ends
+  meeting the snapped joists' ends (x 124/132/188/196, y 2436..2556), 2 or 3 pixels on faces 5 to 18 high. They
+  stay (the session, 2026-12-16): they are MAP28's wreck as it lands, the same pieces at the same heights.
+- Smoke, the new package: MAP07 mode 1 37 flags at 1, none at 0, the level left (main's: 37); mode 2 the views,
+  no error; MAP17 mode 1 64, left (main's 64, and 2 of MAP18 written after the exit before its run quit); MAP18 mode 1 14, left (main's 14); MAP11 7 checks 0 failed; MAP12 48; MAP14 32; MAP15 37;
+  MAP19 90 checks 0 failed; MAP21 100 checks 0 failed; each left its level.
+- MAP20 (the second build): the measure as before (the build logs differ only in MAP20's TEXTMAP size, 402 KB, and
+  timings); every proof as before; the classic package's wing thinned as before. mapcheck map_highwater 438 things
+  (435), 0 problems; thingcheck the same 3 SAME SPOTs as main (the tunnel's company where its monsters stood, by
+  design); itemcheck 0; budget as in 6. Smoke: MODE=1 (the full walk, -nomonsters) 115 checks, 0 failed, left (main's
+  114), `ambusher=Archvile cause=66`, `companyForTheWalkBack` "17 of 17 came", `oneArchvileCameWithTheCompany` "1 of 1
+  came"; MODE=8 46 checks 0 failed (main's 46; the company does not come in it); MODE=4 the tour, its 2 checks.
+- Pictures (before | after, same standpoints): the scratch folder's v/pairs/. MAP20 (a scratch package whose camera
+  puts the hall's company where it arrives, all at once, the inner gate up as on the walk back): v/a20/p20a (from the
+  tunnel 130 short of the mouth), p20b and v/a20b/p20h (a step to the tunnel's north side: the mouth's edge between),
+  p20c (at the mouth), p20d (from beside the vile to the mouth), v/a20c/p20i (the vile in its corner).
+
+His to judge: how much of the wreck reads from the knoll at night (2: from the knoll the ravine's floor
+does not show, from its floor and the west steps it does); the violet frame beside MAP11's red (4); MAP18's columns
+plain (5); the arch-vile's corner and its fight from the tunnel (6).
