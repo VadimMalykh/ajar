@@ -128,27 +128,64 @@ def _bar(im, pts, w=2, c=TARNISH, rnd=None):
 
 
 def _grille_wreck():
+    """The night grille NOW, 192 by 256, row 0 at the ceiling: THEN's grille (AJGRIL: its bars every 16 from 6, set in
+    the floor and the ceiling; its rails 30 to 34 over the floor and every 64 up, set in the walls), broken through.
+    Every piece left is held (Vadim, 2026-12-16, image13: "some parts of this broken grid are just hanging in the air"):
+    a bar stands in the floor or hangs from the ceiling, a rail's piece is set in a wall or joined to such a bar, with
+    a collar where they cross; a few bent. Near the walls more is left (two or three bars a side, the rails between
+    them and the wall); the middle, 96 wide, is open from the bars' stubs at the floor to those at the ceiling."""
     im = Img(192, 256, (0, 0, 0, 0))
     rnd = random.Random(2201)
-    for row in (30, 94, 158, 222):                               # the rails' stubs in both walls
-        for left in (True, False):
-            ln = rnd.randint(12, 36)
-            sag = rnd.randint(0, 8)
-            x0, x1 = (0, ln) if left else (191, 191 - ln)
-            _bar(im, [(x0, row + 2), (x1, row + 2 + sag)], 2, rnd=rnd)
-    for x in range(6, 192, 16):                                  # the bars' stubs at the ceiling and the floor
-        if 56 < x < 120:
-            continue                                             # (there the piece of the top rail hangs)
-        if rnd.random() < 0.85:
-            ln = rnd.randint(16, 72)
-            bend = rnd.choice((-1, 1)) * rnd.randint(0, 12)
-            _bar(im, [(x + 2, 0), (x + 2, ln // 2), (x + 2 + bend, ln)], 2, rnd=rnd)
-        if rnd.random() < 0.7:
-            ln = rnd.randint(6, 22)
-            _bar(im, [(x + 2, 255), (x + 2 + rnd.randint(-3, 3), 255 - ln)], 2, rnd=rnd)
-    for x, ln in ((70, 46), (102, 58)):                          # a piece of the top rail, hanging from two bars
-        _bar(im, [(x + 2, 0), (x + 2, ln)], 2, rnd=rnd)
-    _bar(im, [(60, 30), (72, 44), (104, 54), (124, 74)], 2, rnd=rnd)
+    rails = (32, 96, 160, 224)                                   # the rails' middles (rows: 256 less the height)
+    joints = []
+
+    def bar(x, y0, y1, bend=0):
+        """Bar x (its middle) from row y0 (the floor 255 or the ceiling 0) to y1, its last third bent by `bend`."""
+        k = y0 + (y1 - y0) * 2 // 3
+        _bar(im, [(x, y0), (x, k), (x + bend, y1)], 2, rnd=rnd)
+        for r in rails:
+            if min(y0, k) <= r <= max(y0, k):
+                joints.append((x, r))
+
+    def rail(r, x0, x1, droop=0):
+        """A piece of rail r from x0 (a wall, or a bar it is joined to) to x1, its loose end drooping by `droop`."""
+        _bar(im, [(x0, r), (x0 + (x1 - x0) * 3 // 4, r + droop // 3), (x1, r + droop)], 2, rnd=rnd)
+
+    # the west side: bars 8 and 24 left standing and hanging, the rails between them and the wall
+    bar(8, 255, 140)                                             # from the floor past the second rail
+    bar(8, 0, 74, -3)                                            # from the ceiling past the top rail
+    bar(24, 255, 196, 6)                                         # past the bottom rail, its top bent
+    bar(24, 0, 46, 5)
+    bar(40, 255, 236)                                            # stubs
+    bar(40, 0, 22)
+    rail(224, 0, 36, 5)                                          # the bottom rail: the wall, 8 and 24, a broken end
+    rail(160, 0, 18, 4)                                          # the second: the wall and 8
+    rail(96, 0, 14, 6)                                           # the third: in the wall only
+    rail(32, 0, 34, 7)                                           # the top: the wall, 8 and 24
+    # the east side: bars 184, 168 and 152
+    bar(184, 255, 120, 2)
+    bar(184, 0, 60)
+    bar(168, 255, 210, -7)
+    bar(168, 0, 52, -4)
+    bar(152, 255, 242)
+    bar(152, 0, 30, -6)
+    rail(224, 191, 160, 6)                                       # the wall, 184 and 168, a broken end
+    rail(160, 191, 176, 5)                                       # the wall and 184
+    rail(96, 191, 180, 4)                                        # in the wall only
+    rail(32, 191, 160, 8)                                        # the wall, 184 and 168
+    # the middle, broken through: stubs at the floor, short ones at the ceiling, and a piece of the top rail
+    # hanging from the two bars that still reach it, one end bent down
+    for x, lo, hi in ((56, 244, 18), (72, 0, 26), (88, 248, 40), (104, 240, 40), (120, 246, 14), (136, 0, 24)):
+        if lo:
+            bar(x, 255, lo, rnd.choice((-2, 2)))
+        if hi:
+            bar(x, 0, hi, rnd.choice((-3, 3)) if hi < 40 else 0)
+    rail(32, 88, 104)
+    _bar(im, [(104, 32), (122, 34), (138, 46), (144, 62)], 2, rnd=rnd)   # past 104 it hangs down, bent
+    for x, r in joints:                                          # a collar where a bar holds a rail
+        if any(im.px[r * 192 + min(191, max(0, x + d))][3] for d in (-5, 5)):
+            im.disc(x, r, 3, shade(TARNISH, 0.7))
+            im.disc(x - 0.5, r - 0.5, 1.5, shade(TARNISH, 1.25))
     return im
 
 
@@ -495,3 +532,4 @@ def causes(out):
         wreck.set(15 + r.randint(-4, 4), 18 + r.randint(-4, 4), (120, 116, 110))
     wreck.rect(11, 2, 19, 6, (0, 0, 0, 0))                       # the handle gone
     out["sprites/AJXWA0.png"] = wreck.png(grab=(15, 58))
+

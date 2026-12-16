@@ -388,7 +388,10 @@ POCKET_NOW = 136                # NOW the first stretch is lighter than the rest
 FLOOR_BARS = [((1344, 576, 1408, 640), "AJ21GB1"), ((1408, 640, 1472, 704), "AJ21GB2")]   # NOW: bars lying there
 fit(t.now, (1312, 160, 1504, 640), [(r, dict(ftex=f)) for r, f in FLOOR_BARS if r[1] < 640], **CORR, light=POCKET_NOW)
 fit(t.now, (1312, 640, 1504, 2256), [(r, dict(ftex=f)) for r, f in FLOOR_BARS if r[1] >= 640], **CORR, light=104)
-t.now.line(*GRILLE, mid="AJ21GRW", midboth=True)                                # its wreck: stubs, nothing in the way
+# its wreck: stubs, nothing in the way; one picture across the corridor, laid on each piece of the line where it
+# lies (exact): the floor's bars cut the line at 1344, 1408 and 1472, and each piece had begun the picture again,
+# so that the stubs set in the west wall hung in the air across the corridor (Vadim, 2026-12-16, image13)
+t.now.line(*GRILLE, mid="AJ21GRW", midboth=True, exact=True)
 post21.stretch(t.then)
 post21.night(t.then, 2256)          # beyond the grille THEN: dim, the tubes out, a night lamp's pool every 256
 post21.grille(t.then)

@@ -737,6 +737,7 @@ class LongRunTest : EventHandler
 		else if (mode == 9) Doors(mo);
 		else if (mode == 41) PipeViews(mo);
 		else if (mode == 42) LobbyViews(mo);
+		else if (mode == 43) NoteViews(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -1801,6 +1802,58 @@ class LongRunTest : EventHandler
 				Next();
 			}
 			if (S()) Wait(139);
+		}
+		if (S()) Done();
+	}
+
+	// === MODE=43: the places of Vadim's notes of 2026-12-16 (PLAN.md, "MAP21: three notes of 2026-12-16"), NOW: the
+	// grille's wreck (image13), the heap (image1), the beam's holes changing (image19). 70 tics a view, a screenshot
+	// every 35 (tools/smoke_MAP21_43.cfg: two a view, the first about 35 tics into it). Per view: eye x, y, z, looking at x, y, z, what is done first: 0
+	// nothing, 1 the belt running, 2 standing, 3 the beam at C and then set to A (as a shot does: no snap), 4 set to C.
+	static const double NV[] = {
+		1408, 540, 1,      1408, 640, -50,   0,   //  0 the grille's wreck near, looking down (as image13)
+		1408, 420, 1,      1408, 640, 1,     0,   //  1 ... from 220
+		1408, 200, 1,      1408, 640, 20,    0,   //  2 ... from far, the corridor's south end
+		1440, 580, 1,      1400, 640, 110,   0,   //  3 ... near, looking up at its head
+		1408, 800, 1,      1408, 640, -20,   0,   //  4 ... from its north side
+		1330, 560, 1,      1490, 640, 0,     0,   //  5 ... at a slant
+		1930, 1330, 1,     1930, 1150, -30,  1,   //  6 the heap, the belt running: from the bay's floor north of it
+		1640, 1320, 1,     1960, 1150, -10,  0,   //  7 ... from the north-west, the belt and the gallery
+		2070, 1190, 97,    1900, 1160, -30,  0,   //  8 ... from the gallery's edge, down onto it
+		1730, 1250, 1,     1950, 1140, 0,    0,   //  9 ... from the west
+		1990, 1290, 1,     1890, 1140, -20,  0,   // 10 ... from its north-east foot
+		1930, 1330, 1,     1930, 1150, -30,  2,   // 11 the belt standing: the hatch stair, as found
+		1640, 1320, 1,     1960, 1150, -10,  0,   // 12 ... from the north-west
+		1560, 2576, 1,     1680, 2576, 0,    3,   // 13 optics: hole C 35 tics after the beam left it for A
+		1260, 2576, 1,     1130, 2576, 0,    4,   // 14 ... hole A (the beam at A) 35 tics after it left it for C
+		1690, 1196, 1,     1960, 1210, -5,   1    // 15 the heap, the belt running, from the belt's west end (image1's spot)
+	};
+	void NoteViews(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(49); }
+		for (int v = 0; v * 7 < NV.Size(); v++)
+		{
+			if (S())
+			{
+				int act = int(NV[v * 7 + 6]);
+				if (act == 1 || act == 2) SetNow(BELT, act == 1 ? 1 : 0);
+				if (act == 3) { SetNow(BEAM, 3); th.SetCause(Cause(BEAM), 1, null); }
+				if (act == 4) { SetNow(BEAM, 1); th.SetCause(Cause(BEAM), 3, null); }
+				Vector3 eye = (NV[v * 7], NV[v * 7 + 1], NV[v * 7 + 2]);
+				Vector3 at = (NV[v * 7 + 3], NV[v * 7 + 4], NV[v * 7 + 5]);
+				if (!cam) cam = AjarTourCam21(Actor.Spawn("AjarTourCam21", eye));
+				cam.SetOrigin(eye, false);
+				Vector3 d = at - eye;
+				cam.angle = VectorAngle(d.x, d.y);
+				cam.pitch = -atan2(d.z, d.xy.Length());
+				cam.ClearInterpolation();
+				mo.player.camera = cam;
+				Info(String.Format("note view %d: eye (%.0f,%.0f,%.0f) angle %.1f pitch %.1f", v, eye.x, eye.y, eye.z, cam.angle, cam.pitch));
+				Next();
+			}
+			if (S()) Wait(34);
+			if (S()) { if (v == 13 || v == 14) Info(String.Format("note view %d at its first shot: %s", v, BeamInfo())); Next(); }
+			if (S()) Wait(34);
 		}
 		if (S()) Done();
 	}
