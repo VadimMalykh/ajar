@@ -1796,9 +1796,31 @@ MEASURE += V4.build(sys.modules[__name__])                           # the fourt
 # (stage 0, 2026-12-13; PLAN.md "Stage 0 as built"), with frame b a bay as built (map_secondfix_v4.frame_b: YELLOW and
 # the way-out door VIOLET; puzzle29v4's variant "b a bay", the same proof). The building site's frame, BLANK IV and V and
 # the two stray places (the call office, the cold store: secrets) stand in the level but are out of the PUZZLE:
-# solve.py refuses `daybreak` together with `sites`/`pool` (stage 0), and they lead nowhere the puzzle needs.
+# solve.py refuses `daybreak` together with `sites`/`pool` (stage 0), and they lead nowhere the puzzle needs. Since
+# stage 3 they are a second puzzle of their own (SITE_PUZZLE, below).
 import puzzle29v4                                                    # noqa: E402
 PUZZLE = puzzle29v4.puzzle(b_takes=(ajarmap.YELLOW, VIOLET))
+# The building site, proved by itself (stage 3, 2026-12-16; tools/build.py's PUZZLES, as MAP12's test bay): its frame
+# (160, a site frame), BLANK IV and V on the trestle and the two stray places a blank hung there opens onto, the call
+# office (its front door opens from inside onto the street) and the market's cold store (its door from inside onto the
+# market, and the market is one with the street here: by its gateways by day, by PINK's old door and X3's way out at
+# night). The hoarding's gap is a squeeze. None of it changes with the hour, so it is one hour here, with no daybreak
+# (which solve.py does not take with sites and a pool). Its goal, "on", is only the street again: what it proves is that
+# the site never keeps him (no state from which the street cannot be had again) and that nothing but the two stray
+# places, a draw (`optional`, as in the third version), can be lost.
+SITE_PUZZLE = dict(
+    start="street", goal="on", complete=True,
+    names={**ajarmap.NAMES, ajarmap.BLANK4: "BLANK IV", ajarmap.BLANK5: "BLANK V"},
+    walk=[("street", "site", "", "squeeze"), ("site", "street", "", "squeeze"),     # the hoarding's gap
+          ("call office", "street"),                                                # its front door, from inside
+          ("cold store", "street"),                         # its door onto the market, and the market to the street
+          ("street", "on")],
+    frames={},
+    doors={ajarmap.BLANK4: dict(blank=True, lean="site"), ajarmap.BLANK5: dict(blank=True, lean="site")},
+    sites={SITE_FRAME: "site"}, pool=["call office", "cold store"], pool_only=True,
+    optional=("call office", "cold store"),
+)
+PUZZLES = {"site": SITE_PUZZLE}
 
 
 # =================================================================================================================
