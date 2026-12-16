@@ -139,7 +139,39 @@ def build_lines():
     return lines
 
 
-if __name__ == "__main__":
+# tools/puzzle27v2.py's reading 18 (2026-12-16, PLAN.md "MAP27: the secret night room, the model"): the short passage
+# behind the found room's gate replaced by a secret night room SR, its brass frame SB; the secret goal a door in SB and
+# the player in SR AFTER. `python3 tools/puzzle27.py sr [name ...]` runs this check under each (with and without kills).
+SR_READINGS = {
+    "after": dict(SECRET_ROOM="after"),                                 # as the outline has it: SR AFTER only
+    "after+ownInSR": dict(SECRET_ROOM="after", OWN_AT=V.SR),            # ... and a door of its own leaning in SR
+    "after+ownFrameInSR": dict(SECRET_ROOM="after", OWN_FRAME=True),    # ... or hung in a frame of its own in SR
+    "after+ownInFR": dict(SECRET_ROOM="after", OWN_AT=V.FR),            # ... or leaning in the found room
+    "after+tyInSB": dict(SECRET_ROOM="after", TY_IN_SB=True),           # ... or the ten-year door let into SB
+    "both": dict(SECRET_ROOM="both"),                                   # SR at both times, SB's twin on the eve
+}
+
+
+def sr_lines(names, way=False):
+    global configure
+    plain = configure
+    out = []
+    try:
+        for name in names:
+            def configure(no_kill=False, kw=SR_READINGS[name]):
+                plain(no_kill)
+                V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False)
+                V.configure(**kw)
+            out += [f"== reading 18: {name}"] + check(way=way) + check(way=way, no_kill=True)
+    finally:
+        configure = plain
+        V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False)
+    return out
+
+
+if __name__ == "__main__" and "sr" in sys.argv:
+    print("\n".join(sr_lines([a for a in sys.argv[1:] if a in SR_READINGS] or list(SR_READINGS), way="way" in sys.argv)))
+elif __name__ == "__main__":
     out = check(way="way" in sys.argv) + check(way="way" in sys.argv, no_kill=True)
     if "report" in sys.argv:
         configure()
