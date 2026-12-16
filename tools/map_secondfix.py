@@ -724,15 +724,16 @@ def now_square():
     for i in range(8):
         p, q = (512, -56 - 16 * i), (512, -72 - 16 * i)
         piece(p, q, f"AJR{i + 1}{7 if i + 1 == 4 else 0}", exact=True)
-    # the gate from the lane under the porch (MAP28's wicket): Doom's stone, the brick over it; what led out of the
-    # lane is shut for good (Vadim's fourth play, 2026-12-11)
+    # the gate from the lane under the porch (MAP28's wicket): Doom's stone; what led out of the lane is shut for good
+    # (Vadim's fourth play, 2026-12-11). MAP22's opening, as THEN's and as MAP30's NOW (2026-12-17: the sill 48 high, its
+    # top at 144, 16 deep; until then a doorway from the ground to 96 here alone, the same place another shape)
     w1, w2 = NOW_WICKET
     S.cut((w1, 448), (w2, 448))
-    stone((w1, 448), (w2, 448), (0, 1))
-    S.line((w1, 448), (w2, 448), upper="AJQB", dontpegtop=True)
-    back = m.lineprops[frozenset((cp.P((w1, 464)), cp.P((w2, 464))))]       # (since task depot-fence the stone a lower
-    del back["mid"], back["dontpegbottom"]                                    # on the depot's wall, its foot on the
-    back.update(lower=NOW_STONE, lowery=128 - 144 % 128)                      # ground: TANROCK2 is 128 high)
+    S.sector([(w1, 448), (w2, 448), (w2, 464), (w1, 464)], floor=WICKET_FLOOR, ceil=WICKET_TOP, light=L - 10,
+             wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    S.line((w1, 448), (w2, 448), lower="AJQB", upper="AJTRIM", dontpegtop=True, dontpegbottom=True)
+    S.line((w1, 464), (w2, 464), lower=NOW_STONE, lowery=128 - (WICKET_TOP - WICKET_FLOOR))   # (a lower on the depot's
+    # wall, its foot on the sill: TANROCK2 is 128 high)
     # the old bus's doors
     for mouth in north:                                 # 7 and 8: Doom's stone (their plates as MAP22's NOW)
         stone(*mouth, (0, -1))
