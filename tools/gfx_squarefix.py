@@ -1,19 +1,19 @@
-"""The square's depot wall, mended after Vadim's play notes of 2026-12-16 (task notes-square; PLAN.md, "The square with the
-bus: the bus's shut doors, YELLOW's canopy, the bus gate NOW, MAP28's strip"). Drawn in the family of the old fence's
-pictures (gfx_square: the concrete CONC, the lime brick LIME, grime() and crack()), each part a body: lit along its top
-and left edge, shaded along its bottom and right.
+"""The square's depot wall, mended after Vadim's play notes of 2026-12-16 (task notes-square; PLAN.md, "The square with
+the bus: the bus's shut doors, YELLOW's canopy, the bus gate NOW, MAP28's strip"). Drawn in the family of the old
+fence's pictures (gfx_square: the concrete CONC, the lime brick LIME, grime() and crack()), each part a body: lit along
+its top and left edge, shaded along its bottom and right.
 
 YELLOW's canopy's pier (square22.CANOPY_PIER: the depot's wall risen the canopy's width to its top, a solid 3D floor
 from the wall's top at 144 to 160, its sides the upper of the lines round it, laid from the top):
-  textures/AJQPC0   the pier's face by day, 64 by 16: a precast coping cap (its top lit, its drip's shadow under it) on a
-                    course of the yard's lime brick
+  textures/AJQPC0   the pier's face by day, 64 by 16: a precast coping cap (its top lit, its drip's shadow under it)
+                    on a course of the yard's lime brick
   textures/AJQPC    the same forty years on: the cap stained and chipped, moss on its top and in its joints, the brick
                     under it dirty, a rust stain from a cramp
   textures/AJQPL0, AJQPL   its face on the lane's side, over the fence's panels: the cap on the fence's concrete
 
-The depot's bus gate NOW (map_dayreturn DGATE: the opening in the wall under the fence, opened THEN and left so for forty
-years; its leaf sunk to 16 over the lane, three steps of 16 behind it up to the yard's 48). THEN stays the trim's clean
-steel (AJTRIM, AJTRIMF). Vadim: "it was open for 40 years, so maybe stairs should look older, also hole itself?"
+The depot's bus gate NOW (map_dayreturn DGATE: the opening in the wall under the fence, opened THEN and left so for
+forty years; its leaf sunk to 16 over the lane, three steps of 16 behind it up to the yard's 48). THEN stays the trim's
+clean steel (AJTRIM, AJTRIMF). Vadim's note: opened THEN and left so for forty years, NOW it looked new.
   textures/AJ22GJN  the opening's jambs: the wall's concrete broken back, 64 by 144, row 0 at the wall's top (a lower,
                     top-pegged at 144), laid by its place along the wall: the edge at the top broken, bent ends of the
                     reinforcement standing out of it with their rust run down the face, spalled patches with a bar
@@ -256,9 +256,9 @@ def foot():
 
 
 def leaf_top():
-    """The bus gate's leaf's top NOW, 64 by 64: the rolled shutter's bottom rail seen from above, rusted through its paint
-    (the leaf stands as it was left THEN: shut, its top the wall's; open, sunk to 16 at the opening's foot), dirt and
-    weeds caught along it."""
+    """The bus gate's leaf's top NOW, 64 by 64: the rolled shutter's bottom rail seen from above, rusted through its
+    paint (the leaf stands as it was left THEN: shut, its top the wall's; open, sunk to 16 at the opening's foot), dirt
+    and weeds caught along it."""
     rnd = random.Random(2990)
     im = Img(64, 64, RUST)
     im.noise(14, 2991)

@@ -1099,7 +1099,7 @@ def gate_leaf(m, cp, *, leaf, light, shut=True, open_at=None, tag=0, cause_floor
 
 
 # The bus gate's passage NOW (task notes-square, 2026-12-16; Vadim in MAP22 NOW, of the opening and its steps: opened
-# THEN and left so for forty years, "it looks new"): its jambs the wall's concrete broken back, the steps worn, cracked,
+# THEN and left so for forty years, it looked new): its jambs the wall's concrete broken back, the steps worn, cracked,
 # moss and grass in their joints, the dirt washed in at the foot (gfx_squarefix). THEN the trim's clean steel stays
 GATE_NOW = dict(jamb="AJ22GJN", riser="AJ22GRN", tread="AJ22GTN", foot="AJ22GDN", leaf="AJ22GKN")
 GATE_STEPS = ((464, 480, 16), (480, 496, 32), (496, 544, YARD_D))      # the passage's steps: y1, y2, the floor
