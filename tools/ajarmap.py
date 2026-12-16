@@ -503,8 +503,9 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     one secret sector. Hung there, the door turns its mouths into
     Exit_Secret, and the plain way out is not touched (ComeHome).
 
-    With `barred` (MAP17) it is the other way round: the brass frame (plain
-    brass) takes any door but `colour` (recess only=4), and hanging a door
+    With `barred` (MAP17) it is the other way round: the brass frame takes any
+    door but `colour` (recess only=4); its brass carries that door's
+    colour struck through (AJXN, since 2026-12-16). Hanging a door
     there never makes the way out by itself. What does is the caller's
     (MAP17's ring round the line, map17.zs). In a PUZZLE graph `only={frame:
     every other door}`, and the goal is the caller's.
@@ -556,9 +557,11 @@ def way_home(m, x, y, colour, *, grille=False, only=False, floor=0, frame=HOME, 
     recess(m, (x, lo), (x, hi), (-1, 0), floor, far, frame, far_colour=colour, **tinted,
            **(dict(tag=grate[0]) if grate else {}), **size)
     # ... and a frame that takes that door only says so: its brass is inlaid
-    # with the door's colour
+    # with the door's colour; one that takes any door but that one (barred) says that: its brass carries the plate of
+    # the door's colour struck through, as MAP11's archive frames' trim (AJNO) does (Vadim, 2026-12-16, MAP17)
+    trim = (f"AJXA{colour}", f"AJXF{colour}") if only else (f"AJXN{colour}", f"AJXNF{colour}") if barred else brass
     recess(m, (x + 320, lo), (x + 320, hi), (1, 0), floor, frame, far,
-           trim=(f"AJXA{colour}", f"AJXF{colour}") if only else brass, home=colour if barred else far,
+           trim=trim, home=colour if barred else far,
            only=4 if barred else only, **tinted, **size)
     for xx in (x, x + 320):
         m.line((xx, lo), (xx, hi), id=mouth)

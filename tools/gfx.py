@@ -1350,6 +1350,23 @@ def make_all():
                     no.set((x + k) % 64, y + 10 + (x % 16) * 14 // 16, (24, 24, 28))
         out[f"textures/AJNO{c}.png"] = no.png()
         out[f"flats/AJNF{c}.png"] = no.png()
+        # ... and the same mark on the brass of a way out's frame that takes any door but that one (MAP17's night room;
+        # ajarmap.way_home(barred=True); Vadim, 2026-12-16: "In earlier map11 we have frame where we cannot put red
+        # door, and it indicated graphically. Can we do the same here too?"): the brass of AJXA, its plate of the
+        # door's colour struck through as AJNO's, so that it is still the way out's frame and says which door not
+        xn = Img(64, 64, BRASSY)
+        xn.noise(5, 68)
+        for y in range(0, 64, 32):
+            xn.rect(0, y, 64, y + 2, shade(BRASSY, 0.55))
+            xn.rect(0, y + 2, 64, y + 4, shade(BRASSY, 1.25))
+            xn.rect(0, y + 9, 64, y + 10, shade(BRASSY, 0.5))
+            xn.rect(0, y + 10, 64, y + 24, shade(col, 0.8))
+            xn.rect(0, y + 24, 64, y + 25, shade(BRASSY, 0.5))
+            for x in range(64):
+                for k in range(3):
+                    xn.set((x + k) % 64, y + 10 + (x % 16) * 14 // 16, (24, 24, 28))
+        out[f"textures/AJXN{c}.png"] = xn.png()
+        out[f"flats/AJXNF{c}.png"] = xn.png()
 
     # thief: a small hooded figure. A/B walking, C picking a hinge, D dead,
     # E/F walking with a door on its back.
