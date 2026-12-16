@@ -15,8 +15,8 @@ two signs in the lettering of MAP22's shop signs (gfx_square.fascia: 5 by 5 capi
                     (a later stage draws them), over a stone lintel.
   textures/AJ29GW   the gangway raised on end, 128 by 256 (its face 128 long): chequer plate between two side stringers
                     with their folded handrail posts, the hinge along its foot, the hoist's eye at its head.
-  textures/AJ29WJ   the well stair's sides and risers, 64 by 48: AJSTEEL's plate (gfx.py) with its joints every 24, the
-                    stair's rise, so that the joints run level through all the steps and one is at each step's top
+  textures/AJ29WJ   the well stair's sides and risers, 64 by 24: AJSTEEL's plate (gfx.py) with a joint every 24, the
+                    stair's rise (one row of plate, so every step's piece stands in the same phase), so that the joints run level through all the steps and one is at each step's top
                     (2026-12-16; AJSTEEL's every 32 stood at another height on every step).
 
 The morning (stage 1: src/zscript/map29.zs):
@@ -568,15 +568,14 @@ def notice(back=False, posts=0):
 
 
 def well_stair_side():
-    """AJ29WJ: the well stair's side (map_secondfix.safe_deposit), 64 by 48. The steps rise 24 each and their sides
-    and risers are lower textures hung from each step's top, so a joint every 24 from row 0 stands at the same heights
-    in the world on every step (at each step's top: its nosing's edge) and on the landing's side; laid by place along
+    """AJ29WJ: the well stair's side (map_secondfix.safe_deposit), 64 by 24: one plate's height, the steps' rise. The
+    steps rise 24 each and their sides and risers are lower textures hung from each step's top, so its joint at row 0
+    stands at the same heights in the world on every step (at each step's top: its nosing's edge) and on the landing's side; laid by place along
     the stair (m.align). AJSTEEL's plate and its joint's colour (gfx.py), the plate's edge under each joint lit."""
-    im = Img(64, 48, (176, 182, 190))
+    im = Img(64, 24, (176, 182, 190))
     im.noise(4, 60)
-    for y in (0, 24):
-        im.rect(0, y, 64, y + 1, (120, 126, 134))
-        im.rect(0, y + 1, 64, y + 2, (190, 196, 204))
+    im.rect(0, 0, 64, 1, (120, 126, 134))
+    im.rect(0, 1, 64, 2, (190, 196, 204))
     return im
 
 
