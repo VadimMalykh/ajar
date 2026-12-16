@@ -1072,23 +1072,51 @@ def band(m, cp, *, fence, brick, top, west, east, t, light, low=(), leaf=(), por
     return sorted(band_ids), tag
 
 
-def gate_leaf(m, cp, *, leaf, light, shut=True, open_at=None, tag=0, cause_floors=None):
+def gate_leaf(m, cp, *, leaf, light, shut=True, open_at=None, tag=0, cause_floors=None, ftex=None, channel=None):
     """The bus gate's leaf (x 128..256, y 448..464; task depot-fence: until then a ceiling, a column of the sky under
     the open sky over it) its floor, as MAP28's blinds since the squares' join: shut at the fence's top under the sky,
     open sunk to the ground; its face blocks USE (a shut leaf no lower than the fence). `cause_floors` (shut, open):
     a long cause's sector (tag) moves it (ajarthen.heights, hold: it does not come up under anything); else it stands
-    shut, or at `open_at`. Its channels (x 128, 256) the trim. Returns its sector."""
+    shut, or at `open_at`. Its channels (x 128, 256) the trim. `ftex`, `channel`: its top and its channels' faces; by
+    default the trim's, and NOW's (the leaf the rusted AJ22GSN) GATE_NOW's: its top rusted through, its channels the
+    broken concrete of the jambs. Returns its sector."""
+    now = leaf == "AJ22GSN"
+    ftex = ftex or (GATE_NOW["leaf"] if now else "AJTRIMF")
+    channel = channel or (GATE_NOW["jamb"] if now else "AJTRIM")
     import ajarthen
     gx1, gx2 = DGATE
     raw = dict(ajarthen.heights(floors=cause_floors, hold=True), user_leaf=1) if cause_floors else {}   # (then.zs:
     # user_leaf, it sounds as the leaf it was: open going down, close and thud coming up to shut)
     floor = FENCE_TOP if shut else (open_at or 0)
     i = cp.sector(rect(gx1, 448, gx2, 464), floor=floor, ceil=SKY_TOP, ctex="F_SKY1", light=light, wall=leaf,
-                  side=leaf, ftex="AJTRIMF", id=tag, raw=raw)
+                  side=leaf, ftex=ftex, id=tag, raw=raw)
     cp.line((gx1, 448), (gx2, 448), lower=leaf, blockuse=True, exact="lower")     # (one picture, whatever cuts it)
     for x in DGATE:
-        cp.line((x, 448), (x, 464), lower="AJTRIM")
+        cp.line((x, 448), (x, 464), lower=channel)
     return i
+
+
+# The bus gate's passage NOW (task notes-square, 2026-12-16; Vadim in MAP22 NOW, of the opening and its steps: opened
+# THEN and left so for forty years, "it looks new"): its jambs the wall's concrete broken back, the steps worn, cracked,
+# moss and grass in their joints, the dirt washed in at the foot (gfx_squarefix). THEN the trim's clean steel stays
+GATE_NOW = dict(jamb="AJ22GJN", riser="AJ22GRN", tread="AJ22GTN", foot="AJ22GDN", leaf="AJ22GKN")
+GATE_STEPS = ((464, 480, 16), (480, 496, 32), (496, 544, YARD_D))      # the passage's steps: y1, y2, the floor
+
+
+def gate_steps(cp, *, light, ceil, now):
+    """The three steps behind the bus gate's leaf, in the wall's thickness, up to the yard's ground (MAP22's, and
+    MAP10's behind its shut leaf): THEN the trim, NOW as forty years left them (GATE_NOW). Their jambs are the lowers
+    of the wall's cells beside them (band(): a passage's side its own wall), each laid from the wall's top."""
+    gx1, gx2 = DGATE
+    for k, (y1, y2, f) in enumerate(GATE_STEPS):                    # (NOW the lowest, at the leaf's foot, dirt)
+        cp.sector(rect(gx1, y1, gx2, y2), floor=f, ceil=ceil, light=light,
+                  wall=GATE_NOW["jamb"] if now else "AJTRIM",
+                  ftex=GATE_NOW["foot" if k == 0 else "tread"] if now else "AJTRIMF", ctex="AJTRIMF")
+    if now:
+        for y in (480, 496):                                        # the risers
+            cp.line((gx1, y), (gx2, y), lower=GATE_NOW["riser"])
+        for x in DGATE:                                             # the jambs, laid by their place along the wall
+            cp.line((x, 464), (x, 544), lower=GATE_NOW["jamb"], exact=True)
 
 
 def standin_yard(m, cp, *, t, light, floor_flat):

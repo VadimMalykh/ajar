@@ -661,9 +661,9 @@ _used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s
 # The bus gate as MAP22 NOW's (map_dayreturn, DGATE): behind its leaf (square22.fixtures_now: shut) the three steps
 # up to the yard's ground in the wall's thickness, open to the sky, and its lever on the yard's wall beside it, dead
 # (until task depot-fence the leaf was a closed sector with the depot's brick behind it: no way to it from the yard)
-for _y1, _y2, _f in ((464, 480, 16), (480, 496, 32), (496, 192 + DY, D)):
-    m.sector(rect(square22.DGATE[0], _y1, square22.DGATE[1], _y2), floor=_f, ceil=176, light=NIGHT, wall="AJTRIM",
-             ftex="AJTRIMF", ctex="AJTRIMF")
+# (NOW: as MAP22 NOW's, forty years open: square22.GATE_NOW, task notes-square)
+assert [(y1, y2, f) for y1, y2, f in square22.GATE_STEPS] == [(464, 480, 16), (480, 496, 32), (496, 192 + DY, D)]
+square22.gate_steps(HERE, light=NIGHT, ceil=176, now=True)
 m.cut((256, 192 + DY), (320, 192 + DY))
 m.line((256, 192 + DY), (320, 192 + DY), mid="AJ22GLN")
 DEPOT_TAG = 2260

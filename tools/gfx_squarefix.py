@@ -285,3 +285,8 @@ def make(out):
     out["textures/AJQPC.png"] = coping(True).png()
     out["textures/AJQPL0.png"] = coping(False, lane=True).png()
     out["textures/AJQPL.png"] = coping(True, lane=True).png()
+    out["textures/AJ22GJN.png"] = jamb().png()
+    out["textures/AJ22GRN.png"] = riser().png()
+    out["flats/AJ22GTN.png"] = tread().png()
+    out["flats/AJ22GDN.png"] = foot().png()
+    out["flats/AJ22GKN.png"] = leaf_top().png()

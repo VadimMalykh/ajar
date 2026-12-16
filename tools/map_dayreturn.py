@@ -582,10 +582,11 @@ DGATE_LEVER = ((256, 192 + DY), (320, 192 + DY))        # on the depot's south w
 for c in t.copies:
     S, L = AT_[c.when], (DAY if c.then else NIGHT)
     gx1, gx2 = DGATE
+    # (NOW the opening as forty years open left it: its jambs broken concrete, its steps worn and grown over, dirt at
+    # its foot by the sunk leaf, the leaf's top rusted through: square22.GATE_NOW, task notes-square)
     square22.gate_leaf(m, S, leaf=DGATE_LEAF[c.when], light=L, tag=DGATE_TAG, cause_floors=DGATE_FLOORS[c.when])
-    for y1, y2, f in ((464, 480, 16), (480, 496, 32), (496, 192 + DY, D)):
-        S.sector(rect(gx1, y1, gx2, y2), floor=f, ceil=DGATE_TOP, light=L, wall="AJTRIM", ftex="AJTRIMF",
-                 ctex="AJTRIMF")
+    assert [(y1, y2, f) for y1, y2, f in square22.GATE_STEPS] == [(464, 480, 16), (480, 496, 32), (496, 192 + DY, D)]
+    square22.gate_steps(S, light=L, ceil=DGATE_TOP, now=not c.then)
 t.cause(192, 600, DGATE_CAUSE, 2, tag=DGATE_TAG, start=0)
 t.lever(*DGATE_LEVER, DGATE_CAUSE, foot=False, tex={NOW: "AJ22GLN", THEN: "AJ22GL"})
 
