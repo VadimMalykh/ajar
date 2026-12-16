@@ -469,19 +469,19 @@ WALLS = {"QF": w_fence, "MS": w_museum, "MW": w_museum_window, "BE": w_bench, "S
 
 
 # --- the canopies' edges: gfx_square.fascia's layout, the word stencilled ---------------------------------------
-def fascia(word, paint, ink, seed, sign=False, board=False):
-    im = Img(64, 16, paint)
+def fascia(word, paint, ink, seed, sign=False, board=False, w=64):
+    im = Img(w, 16, paint)
     if board:                                                       # a bare board: pine, its grain along it
         for y in range(16):
-            for x in range(64):
+            for x in range(w):
                 im.set(x, y, pine(x, y + 2, seed, knots=False))
     else:
         im.noise(3, seed)
         primer_blotch(im, seed, 0.03)
-    im.rect(0, 0, 64, 1, shade(paint, 1.15))
-    im.rect(0, 14, 64, 16, shade(paint, 0.5))
+    im.rect(0, 0, w, 1, shade(paint, 1.15))
+    im.rect(0, 14, w, 16, shade(paint, 0.5))
     n = len(word) * 6 - 1
-    x = 32 - n // 2 + (7 if sign else 0)
+    x = w // 2 - n // 2 + (7 if sign else 0)
     if sign:                                                        # the stop's own sign: a black A on yellow
         im.rect(x - 14, 2, x - 3, 13, (226, 186, 40))
         im.frame(x - 14, 2, x - 3, 13, (30, 28, 24), 1)
@@ -494,7 +494,7 @@ EDGES = {
     "MF": lambda: fascia("MUSEUM", PINE, INK, 353, board=True),
     "SF": lambda: fascia("BUS STOP", GREY, INK, 351, sign=True),
     "KF": lambda: fascia("PRESS", GREY, INK, 352),
-    "DF": lambda: fascia("DEPOT", GREY, INK, 354),
+    "DF": lambda: fascia("DEPOT", GREY, INK, 354, w=gfx_square.DEPOT_FASCIA_W),
 }
 
 

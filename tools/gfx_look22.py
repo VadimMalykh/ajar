@@ -12,7 +12,8 @@ A look is one module, art only, that fills these tables (gfx_look22_1.py is the 
   WALLS    {slot: painter(w, **params)}  for every slot of kind "laid" (below): w is a gfx_power.Wall, row r at the
            absolute height z0 - r, column c at x = (shift + c) % 64 along the wall: paint by absolute height and
            world position. The only parameter is F (the depot's brick: the floor of the place it stands over).
-  EDGES    {slot: painter() -> Img}       the canopies' edges (kind "edge"): 64 x 16, the word as the slot says.
+  EDGES    {slot: painter() -> Img}       the canopies' edges (kind "edge"): 64 x 16, the word as the slot says
+                                         (DF, the depot's porch's: gfx_square.DEPOT_FASCIA_W x 16).
   FLATS    {slot: painter() -> Img}       64 square.
   PICTURES {kind: painter(p, spec)}       p is the wall the picture hangs on, already painted (in the look of the
            place it hangs in) and doubled: a picture is drawn at twice the resolution (p.w = 2 * its width, p.z0
@@ -275,7 +276,8 @@ def make(out, S):
             put("textures", nm, wall_image(lk, spec).im.png())
         elif spec["kind"] == "edge":
             im = lk.EDGES[spec["slot"]]()
-            assert (im.w, im.h) == (64, 16), (nm, im.w, im.h)
+            import gfx_square                               # (the depot's porch's edge is wider: its front is 96)
+            assert (im.w, im.h) == (gfx_square.DEPOT_FASCIA_W if spec["slot"] == "DF" else 64, 16), (nm, im.w, im.h)
             put("textures", nm, im.png())
         elif spec["kind"] == "on":
             put("textures", nm, on_image(lk, spec["slot"]).png())

@@ -349,7 +349,8 @@ def then_doorway_end(a, b):
     m.sector([a, b, at(b, 8), at(a, 8)], floor=0, ceil=96, **look)
     m.sector([at(a, 8), at(b, 8), at(b, 16), at(a, 16)], floor=0, ceil=0, id=DOOR4_SHUT_TAG, **look)
     m.sector([at(a, 16), at(b, 16), at(b, 16 + DOOR4_STUB), at(a, 16 + DOOR4_STUB)], floor=0, ceil=96, **look)
-    m.line(at(a, 8), at(b, 8), upper="AJNSHT", dontpegtop=True)           # the bus inside, dark: as it was all night
+    m.line(at(a, 8), at(b, 8), upper="AJNSHT", dontpegtop=True,           # the bus inside, dark: as it was all night
+           headrow=ajarmap.BUS_H - 96)                                    # (from the lintel: SQ.blind's note)
     m.line(at(a, 16), at(b, 16), id=250 + TURN_DOORWAY, special=156, args=(150 + TURN_DOORWAY, 0, 1, 1),
            mid="AJFRAME")
     assert y0 + 16 + DOOR4_STUB < y0 + 144, "the stub stays inside the bus"
@@ -582,7 +583,8 @@ def bus_block():
     m.sectors[ci[0]]["id"] = DOOR4_SHUT_TAG
     m.sectors[sh[0]]["id"] = 0
     a, b = DOOR4
-    m.line((a[0], a[1] + 8), (b[0], b[1] + 8), upper="AJNSHT", lower="AJTRIM", dontpegtop=True)
+    m.line((a[0], a[1] + 8), (b[0], b[1] + 8), upper="AJNSHT", lower="AJTRIM", dontpegtop=True,
+           headrow=ajarmap.BUS_H - 96)
     return nxt
 
 square()
@@ -652,6 +654,8 @@ DEPOT_TAG = 2930                        # (THEN's three; NOW's from DEPOT_TAG + 
 def depot_side(cp, *, t, light, fence, brick, flat, porch_edge, porch_brick, tag, control):
     used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
     square22.standin_yard(m, cp, t=t, light=light, floor_flat=flat)
+    assert LANE_PORCH == square22.DEPOT_PORCH
+    square22.depot_fascia(cp, porch_edge)
     square22.roof_over(m, cp, LANE_PORCH, 128, square22.FENCE_TOP, tag=tag, control=control, light=light,
                        sides=porch_edge)
     band, end = square22.band(m, cp, fence=fence, brick=brick, top=flat, west="AJ29QW", east=HOUSES_E, t=t, light=light,
@@ -720,15 +724,16 @@ def now_square():
     for i in range(8):
         p, q = (512, -56 - 16 * i), (512, -72 - 16 * i)
         piece(p, q, f"AJR{i + 1}{7 if i + 1 == 4 else 0}", exact=True)
-    # the gate from the lane under the porch (MAP28's wicket): Doom's stone, the brick over it; what led out of the
-    # lane is shut for good (Vadim's fourth play, 2026-12-11)
+    # the gate from the lane under the porch (MAP28's wicket): Doom's stone; what led out of the lane is shut for good
+    # (Vadim's fourth play, 2026-12-11). MAP22's opening, as THEN's and as MAP30's NOW (2026-12-17: the sill 48 high, its
+    # top at 144, 16 deep; until then a doorway from the ground to 96 here alone, the same place another shape)
     w1, w2 = NOW_WICKET
     S.cut((w1, 448), (w2, 448))
-    stone((w1, 448), (w2, 448), (0, 1))
-    S.line((w1, 448), (w2, 448), upper="AJQB", dontpegtop=True)
-    back = m.lineprops[frozenset((cp.P((w1, 464)), cp.P((w2, 464))))]       # (since task depot-fence the stone a lower
-    del back["mid"], back["dontpegbottom"]                                    # on the depot's wall, its foot on the
-    back.update(lower=NOW_STONE, lowery=128 - 144 % 128)                      # ground: TANROCK2 is 128 high)
+    S.sector([(w1, 448), (w2, 448), (w2, 464), (w1, 464)], floor=WICKET_FLOOR, ceil=WICKET_TOP, light=L - 10,
+             wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    S.line((w1, 448), (w2, 448), lower="AJQB", upper="AJTRIM", dontpegtop=True, dontpegbottom=True)
+    S.line((w1, 464), (w2, 464), lower=NOW_STONE, lowery=128 - (WICKET_TOP - WICKET_FLOOR))   # (a lower on the depot's
+    # wall, its foot on the sill: TANROCK2 is 128 high)
     # the old bus's doors
     for mouth in north:                                 # 7 and 8: Doom's stone (their plates as MAP22's NOW)
         stone(*mouth, (0, -1))
@@ -738,7 +743,10 @@ def now_square():
     a, b = south[2]                                     # 3: GREEN's far side, shut (no GREEN, no portal)
     S.sector([a, b, (b[0], 16), (a[0], 16)], floor=0, ceil=96, light=150, wall=f"AJTR{GREEN}",
              ftex=f"AJTF{GREEN}", ctex=f"AJTF{GREEN}")
-    S.line((a[0], 16), (b[0], 16), mid=f"AJDR{GREEN}")
+    # (the bus a block: the far side's picture is the lower of the line before the body, laid from the body's floor at
+    # 144 down; 96 high, it stood its lower panel over its upper one, the top rail in the middle of the doorway: Vadim,
+    # 2026-12-16, "And green exit too". lowery lays it from the lintel at 96)
+    S.line((a[0], 16), (b[0], 16), mid=f"AJDR{GREEN}", lowery=ajarmap.BUS_H - 96)
     # 4: the turn's doorway, its frame end (the leafless door fixed in it: ajarmap.doorway)
     a, b = south[3]
     ajarmap.recess(S, a, b, (0, 1), 0, 150 + TURN_DOORWAY, 250 + TURN_DOORWAY, arch="frame", trim=DOOR4_TRIM,

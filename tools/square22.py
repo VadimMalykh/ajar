@@ -62,6 +62,11 @@ TABLE = [   # (what, THEN, NOW (one or more), where NOW's comes from)
     # --- MAP22's own fixtures (tools/gfx_dayreturn.py: each THEN and forty years on)
     ("the gateway's stone piers (no lintel at either time)", "AJ22GP", ("AJ22GPN",), "gfx_dayreturn"),
     ("the depot's bus gate's leaf", "AJ22GS", ("AJ22GSN",), "gfx_dayreturn"),
+    # --- the depot's wall (task notes-square: tools/gfx_squarefix.py): YELLOW's canopy's pier, its coping on the yard's
+    # face and its ends, and on the lane's side over the fence (the bus gate's passage NOW: GATE_NOW, the trim THEN)
+    ("YELLOW's canopy's pier: its coping (the yard's face, its ends)", "AJQPC0", ("AJQPC",), "gfx_squarefix"),
+    ("YELLOW's canopy's pier: its coping over the fence", "AJQPL0", ("AJQPL",), "gfx_squarefix"),
+    ("YELLOW's canopy's posts (MAP10, MAP22, MAP28: where the yard is entered)", "AJQPP0", ("AJQPP",), "gfx_squarefix"),
     ("a roll shutter (the kiosk's, the first-aid post's)", "AJ22FS", ("AJ22FSN",), "gfx_dayreturn"),
     ("the iron gate between the piers", "AJ8XG", ("AJQF",),
      "NOW the opening closed by a fence panel as high as the fence (MAP30 NOW: that panel torn down)"),
@@ -321,6 +326,24 @@ def porch(cp, box, tex, sides, peg=True):
         cp.line(*ends[side], upper=tex, **(dict(dontpegtop=True) if peg else dict(exact=True)))
 
 
+# the depot's porch over the wicket's foot on the lane's side: its edge (DEPOT) on its front (S, 96 wide) and its two
+# ends (E, W, 64 deep), the sides of its roof's 3D floor (roof_over). The picture is 96 wide (gfx_square.DEPOT_FASCIA_W):
+# whole on the front, and on each end laid from 16 in (udmf headcol: a 3D floor's side takes the line's middle x
+# offset), so that every face shows one whole DEPOT in its middle (task notes-square, 2026-12-16: a 64 picture read
+# DEPOT and then a cut "DEP" on the front)
+DEPOT_PORCH = (416, 384, 512, 448)
+DEPOT_FASCIA_END = 16
+
+
+def depot_fascia(cp, tex):
+    """The depot's porch's edge `tex` on its front and its ends (cp's time, its line() in NOW's coordinates)."""
+    x1, y1, x2, y2 = DEPOT_PORCH
+    assert (x2 - x1, y2 - y1) == (96, 64) and (x2 - x1 - 64) // 2 == DEPOT_FASCIA_END
+    cp.line((x1, y1), (x2, y1), upper=tex, exact=True)
+    for a, b in (((x2, y1), (x2, y2)), ((x1, y2), (x1, y1))):
+        cp.line(a, b, upper=tex, exact=True, headcol=DEPOT_FASCIA_END)
+
+
 def pieces(cp, fixed, starts, axis, tex, **k):
     for s in starts if tex else ():
         a, b = ((s, fixed), (s + 64, fixed)) if axis == "x" else ((fixed, s), (fixed, s + 64))
@@ -366,7 +389,8 @@ def ground(m, cp, *, now, light, livery):
         ((416, 384, 512, 448), low(wall=Q("AJQB"))),                             # under the depot's gate
         ((-192, 304, -64, 336), SEAT), ((64, 304, 192, 336), SEAT),
     ], floor=0, light=L, **PAVE, **SQUARE)
-    porch(cp, (416, 384, 512, 448), Q("AJQDF"), "SEW", peg=False)
+    if LOOK:
+        depot_fascia(cp, "AJQDF")
     pieces(cp, 448, (-448, 256), "x", Q("AJQFA"))
     pieces(cp, 448, (-128,), "x", Q("AJQFB"))
     pieces(cp, 640, (64,), "y", Q("AJQFA"))
@@ -818,6 +842,74 @@ DRESSED = {"AJ22HD": ("N", 576, 640, "AJBHHD0"), "AJJ1HD0": ("N", 576, 640, "AJB
 BRICK_LOOK, BRICK_LOOK_Y = "AJJ1DB0", 16   # MAP22's look's brick of the yard (F 48; drawn for 48..144, 96 high) as
                                             # MAP28, MAP29 and MAP30 lay it by day: from the sky's 512 down 16, as the
                                             # look's hook lays it in MAP22 (its top row at the fence's 144)
+# YELLOW's canopy's pier (task notes-square, 2026-12-16; Vadim in MAP22's yard, of the canopy over YELLOW's frame:
+# "this thing above yellow door just hanging in the air"): the canopy (x -64..64, y 544..608, a roof from the wall's top
+# at 144 to 160) met the wall only along the wall's top edge. Over the doorway the wall rises the roof's width, through
+# its whole thickness, to the roof's top: a coping 16 high on the wall (a solid 3D floor from the wall's top, band()),
+# so that the roof comes out of masonry; over the doorway's head (YELLOW's reveal) the same mass, where the sky showed
+# between the head and the roof. In every map, whether its yard has YELLOW or not: the pier is seen from the lane over
+# the fence's top. Its faces are the coping's picture (pier_face(), gfx_squarefix), its top the wall's top
+CANOPY_PIER = (-64, 448, 64, 544)
+CANOPY_PIER_TOP = ajarmap.BUS_H + 16
+
+
+def pier_face(t, lane=False):
+    """The pier's coping at the time `t` ("0" by day, "" forty years on); `lane`: its face over the fence."""
+    return f"AJQP{'L' if lane else 'C'}{t}"
+
+
+# YELLOW's canopy's posts (task notes-square, 2026-12-16, the second round: with the pier the roof still stood out 64
+# from the wall with nothing under its outer edge, and Vadim's "just hanging in the air" still held from the yard). Two
+# posts, one under each outer corner, 8 square and set 4 in from the canopy's two edges, from the yard's ground to the
+# canopy's underside (FENCE_TOP), steel in the canopy's grey (gfx_squarefix.post: AJQPP0 by day, AJQPP rusted forty
+# years on). Each is a sector whose floor is the canopy's underside under the canopy's own 3D floor (roof_over takes
+# it with the rest): it blocks as a wall, its faces the lower of its four lines. Between them 104 (x -52..52) before
+# YELLOW's mouth (x -32..32); from each post 52 to the wall (y 544..596) and 4 to the canopy's end (x 60..64), and the
+# yard's next bodies (the buses, from y 736) far off. Only where a map has the canopy (its yard entered: MAP10, MAP22 at
+# both times, MAP28 THEN): MAP29's and MAP30's yards are scenery (standin_yard), the canopy not built.
+CANOPY = (-64, 544, 64, 608)
+CANOPY_POSTS = ((-60, 596, -52, 604), (52, 596, 60, 604))
+
+
+def post_face(t):
+    """A canopy post's face at the time `t` ("0" by day, "" forty years on)."""
+    return f"AJQPP{t}"
+
+
+def canopy_posts(m, cp, t):
+    """The canopy's posts in cp's copy: each sector under the canopy (inside CANOPY, its ceiling FENCE_TOP: one
+    rectangle, or more where a map's grid cuts it) cut along the posts' sides, the two cells of CANOPY_POSTS made the
+    posts. Call before roof_over() of the canopy."""
+    got = [i for i, b in sectors_in(m, CANOPY, cp).items() if m.sectors[i]["ceil"] == FENCE_TOP]
+    area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in map(bbox, (m.polys[i] for i in got)))
+    assert got and all(is_rect(m.polys[i]) for i in got) and area == 128 * 64, \
+        ("the canopy's sectors", cp.dx, cp.dy, [(bbox(m.polys[k]), m.sectors[k]["ceil"]) for k in got])
+    gx = {v for r in CANOPY_POSTS for v in (r[0], r[2])}
+    gy = {v for r in CANOPY_POSTS for v in (r[1], r[3])}
+    made = []
+    for i in got:
+        s = m.sectors[i]
+        assert FENCE_TOP - s["floor"] == 96, ("the canopy's underside over the yard's ground", s["floor"])
+        m.cut(*m.polys[i])                                  # (its corners and whatever lay on its sides stay)
+        x1, y1, x2, y2 = (v - d for v, d in zip(bbox(m.polys[i]), (cp.dx, cp.dy, cp.dx, cp.dy)))
+        xs = sorted({x1, x2} | {v for v in gx if x1 < v < x2})
+        ys = sorted({y1, y2} | {v for v in gy if y1 < v < y2})
+        cells = [(a, b, c, d) for a, c in zip(xs, xs[1:]) for b, d in zip(ys, ys[1:])]
+        for k, r in enumerate(cells):
+            poly = _clockwise([tuple(v) for v in rect(*at(r, cp))])
+            sec = dict(s, raw=dict(s["raw"]))
+            if r in CANOPY_POSTS:
+                sec.update(floor=FENCE_TOP, side=post_face(t), ftex="AJTRIMF")
+                made.append(r)
+            if k == 0:                                      # (the first in the sector's place, the rest after all)
+                m.polys[i], m.sectors[i] = poly, sec
+            else:
+                m.polys.append(poly)
+                m.sectors.append(sec)
+            m.cut(*poly)                                    # (the walls round it split at its corners)
+    assert sorted(made) == sorted(CANOPY_POSTS), ("the canopy's posts", cp.dx, cp.dy, made)
+
+
 YELLOW_STUB = 72                        # YELLOW's far side's stub behind its portal line (ajarmap.recess stub=; STUB 48
                                         # until task depot-fence): with the wall under the fence round it at 144 its
                                         # walls are two-sided, and a demon or a cacodemon coming through from a frame
@@ -920,14 +1012,18 @@ def band(m, cp, *, fence, brick, top, west, east, t, light, low=(), leaf=(), por
                sides=wall)
         tag += 1
     x1, y1, x2, y2 = at(BAND_BOX, cp)
-    xs = sorted({x1, x2} | {c for b in have.values() for c in (b[0], b[2]) if x1 < c < x2})
+    pb = at(CANOPY_PIER, cp)
+    for i, b in have.items():
+        assert inside(b, pb) or b[2] <= pb[0] or b[0] >= pb[2] or b[3] <= pb[1] or b[1] >= pb[3], \
+            f"the depot's wall (+{cp.dx}, {cp.dy}): a sector across the pier's edge {b}"
+    xs = sorted({x1, x2, pb[0], pb[2]} | {c for b in have.values() for c in (b[0], b[2]) if x1 < c < x2})
     ys = sorted({y1, y2} | {c for b in have.values() for c in (b[1], b[3]) if y1 < c < y2})
     rects = []
     for c1, c2 in zip(ys, ys[1:]):
         row = []
         for u1, u2 in zip(xs, xs[1:]):
             free = not any(b[0] <= u1 and u2 <= b[2] and b[1] <= c1 and c2 <= b[3] for b in have.values())
-            if free and row and row[-1][2] == u1:
+            if free and row and row[-1][2] == u1 and u1 not in (pb[0], pb[2]):    # (the pier's cells its own)
                 row[-1][2] = u2
             elif free:
                 row.append([u1, c1, u2, c2])
@@ -1035,26 +1131,70 @@ def band(m, cp, *, fence, brick, top, west, east, t, light, low=(), leaf=(), por
         for k, v in at_line(m, cp, (BAND_BOX[0], 448), (BAND_BOX[2], 448)):
             v.update(stop)
         m.line(cp.P((BAND_BOX[0], 448)), cp.P((BAND_BOX[2], 448)), **stop)
+    # the pier over YELLOW's canopy (CANOPY_PIER): the wall's cells in it and YELLOW's reveal (the `low` box's sector
+    # on the yard's face, its ceiling the door's head) take a solid 3D floor from the wall's top to CANOPY_PIER_TOP, its
+    # sides the coping (the upper of each line round them), its top the wall's top, its bottom over the doorway the
+    # head's trim: no sky between the door's head and the canopy. As ajarmap.bus_body's door places: the stub behind
+    # the portal line keeps its ceiling (and its sky) at the door's head, so that the portal stays as high as the door
+    pier = [i for i in band_ids if inside(bbox(m.polys[i]), pb)]
+    reveal = [i for i, b in have.items() if any(inside(b, x) for x in lows) and inside(b, pb)
+              and yard_y in (b[1], b[3]) and m.sectors[i]["ceil"] == FENCE_TOP]
+    assert pier, f"the depot's wall (+{cp.dx}, {cp.dy}): no cell of it under the pier"
+    assert len(reveal) <= 1, f"the depot's wall (+{cp.dx}, {cp.dy}): YELLOW's reveal not one sector {reveal}"
+    assert tags and tag < tags[1], f"the depot's wall (+{cp.dx}, {cp.dy}): no tag for the pier ({tag}, {tags})"
+    m.cut((pb[0], lane_y), (pb[2], lane_y))                         # its face over the fence: the fence's concrete
+    m.line((pb[0], lane_y), (pb[2], lane_y), upper=pier_face(t, lane=True))
+    roof3d(m, pier + reveal, FENCE_TOP, CANOPY_PIER_TOP, tag=tag, control=(control[0], control[1] + 96 * len(heads)),
+           light=light, under="AJTRIMF", over=top, sides=pier_face(t))
+    tag += 1
     return sorted(band_ids), tag
 
 
-def gate_leaf(m, cp, *, leaf, light, shut=True, open_at=None, tag=0, cause_floors=None):
+def gate_leaf(m, cp, *, leaf, light, shut=True, open_at=None, tag=0, cause_floors=None, ftex=None, channel=None):
     """The bus gate's leaf (x 128..256, y 448..464; task depot-fence: until then a ceiling, a column of the sky under
     the open sky over it) its floor, as MAP28's blinds since the squares' join: shut at the fence's top under the sky,
     open sunk to the ground; its face blocks USE (a shut leaf no lower than the fence). `cause_floors` (shut, open):
     a long cause's sector (tag) moves it (ajarthen.heights, hold: it does not come up under anything); else it stands
-    shut, or at `open_at`. Its channels (x 128, 256) the trim. Returns its sector."""
+    shut, or at `open_at`. Its channels (x 128, 256) the trim. `ftex`, `channel`: its top and its channels' faces; by
+    default the trim's, and NOW's (the leaf the rusted AJ22GSN) GATE_NOW's: its top rusted through, its channels the
+    broken concrete of the jambs. Returns its sector."""
+    now = leaf == "AJ22GSN"
+    ftex = ftex or (GATE_NOW["leaf"] if now else "AJTRIMF")
+    channel = channel or (GATE_NOW["jamb"] if now else "AJTRIM")
     import ajarthen
     gx1, gx2 = DGATE
     raw = dict(ajarthen.heights(floors=cause_floors, hold=True), user_leaf=1) if cause_floors else {}   # (then.zs:
     # user_leaf, it sounds as the leaf it was: open going down, close and thud coming up to shut)
     floor = FENCE_TOP if shut else (open_at or 0)
     i = cp.sector(rect(gx1, 448, gx2, 464), floor=floor, ceil=SKY_TOP, ctex="F_SKY1", light=light, wall=leaf,
-                  side=leaf, ftex="AJTRIMF", id=tag, raw=raw)
+                  side=leaf, ftex=ftex, id=tag, raw=raw)
     cp.line((gx1, 448), (gx2, 448), lower=leaf, blockuse=True, exact="lower")     # (one picture, whatever cuts it)
     for x in DGATE:
-        cp.line((x, 448), (x, 464), lower="AJTRIM")
+        cp.line((x, 448), (x, 464), lower=channel)
     return i
+
+
+# The bus gate's passage NOW (task notes-square, 2026-12-16; Vadim in MAP22 NOW, of the opening and its steps: opened
+# THEN and left so for forty years, it looked new): its jambs the wall's concrete broken back, the steps worn, cracked,
+# moss and grass in their joints, the dirt washed in at the foot (gfx_squarefix). THEN the trim's clean steel stays
+GATE_NOW = dict(jamb="AJ22GJN", riser="AJ22GRN", tread="AJ22GTN", foot="AJ22GDN", leaf="AJ22GKN")
+GATE_STEPS = ((464, 480, 16), (480, 496, 32), (496, 544, YARD_D))      # the passage's steps: y1, y2, the floor
+
+
+def gate_steps(cp, *, light, ceil, now):
+    """The three steps behind the bus gate's leaf, in the wall's thickness, up to the yard's ground (MAP22's, and
+    MAP10's behind its shut leaf): THEN the trim, NOW as forty years left them (GATE_NOW). Their jambs are the lowers
+    of the wall's cells beside them (band(): a passage's side its own wall), each laid from the wall's top."""
+    gx1, gx2 = DGATE
+    for k, (y1, y2, f) in enumerate(GATE_STEPS):                    # (NOW the lowest, at the leaf's foot, dirt)
+        cp.sector(rect(gx1, y1, gx2, y2), floor=f, ceil=ceil, light=light,
+                  wall=GATE_NOW["jamb"] if now else "AJTRIM",
+                  ftex=GATE_NOW["foot" if k == 0 else "tread"] if now else "AJTRIMF", ctex="AJTRIMF")
+    if now:
+        for y in (480, 496):                                        # the risers
+            cp.line((gx1, y), (gx2, y), lower=GATE_NOW["riser"])
+        for x in DGATE:                                             # the jambs, laid by their place along the wall
+            cp.line((x, 464), (x, 544), lower=GATE_NOW["jamb"], exact=True)
 
 
 def standin_yard(m, cp, *, t, light, floor_flat):

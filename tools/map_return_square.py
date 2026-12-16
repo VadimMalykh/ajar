@@ -507,9 +507,13 @@ def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False):
         k = dict(id=tag, raw=heights(ceils=(0, 96), hold=True)) if tag else {}
         th.sector([a2, b2, b3, a3], floor=0, ceil=96 if up else 0, light=light, wall=BLIND, ftex="AJTRIMF",
                   ctex="AJTRIMF", **k)
-        th.line(a2, b2, upper=BLIND, dontpegtop=True)
+        # (the bus a block, ajarmap.bus_body: the blind shut is a head from the ground to the roof, its slats that head's
+        # side, which GZDoom lays from the roof's 144 down: a picture 96 high stood its lower half over its upper half,
+        # the bottom rail in the middle of the doorway (Vadim, 2026-12-16, MAP29's doors by day). `headrow` lays it
+        # from the lintel at 96 again)
+        th.line(a2, b2, upper=BLIND, dontpegtop=True, headrow=ajarmap.BUS_H - 96)
         if tag:
-            th.line(a3, b3, upper=BLIND, dontpegtop=True)
+            th.line(a3, b3, upper=BLIND, dontpegtop=True, headrow=ajarmap.BUS_H - 96)
     if voice:
         th.line(a, b, special=130, args=(voice,), playeruse=True, repeatspecial=True)
     return a3, b3
@@ -691,7 +695,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
         floor=0, light=lt, ftex=ASPHALT, wall=FENCE, **SKY)
     for b, back in square22.BENCHES[2:]:
         square22.lay_bench(m, ab(b), back, now=False)
-    porch(th, (416, 384, 512, 448), EDGE["depot"], "SEW")
+    porch(th, (416, 384, 512, 448), EDGE["depot"], "SEW")    # (its ends laid as square22.depot_fascia, below)
     for a, b, tex in POSTERS[1:]:
         piece(th, a, b, mid=tex)
     wx1, wx2 = 432, 496                                  # the wicket's foot: 48 up into its passage
@@ -928,9 +932,11 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     # fence (the wicket's squeeze keeps its head: a 3D floor down to 112), the yard's walls the garage's and its wings'
     depot_tag = next_tag
     dctl = (control[0] - 256, control[1])
-    square22.roof_over(m, sqp, (416, 384, 512, 448), 128, square22.FENCE_TOP, tag=depot_tag, control=dctl, light=lt,
+    square22.depot_fascia(sqp, EDGE["depot"])
+    square22.roof_over(m, sqp, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=depot_tag, control=dctl, light=lt,
                        sides=EDGE["depot"])
-    square22.roof_over(m, sqp, (-64, 544, 64, 608), square22.FENCE_TOP, square22.FENCE_TOP + 16, tag=depot_tag + 1,
+    square22.canopy_posts(m, sqp, "0")                     # (task notes-square: its posts under its outer corners)
+    square22.roof_over(m, sqp, square22.CANOPY, square22.FENCE_TOP, square22.FENCE_TOP + 16, tag=depot_tag + 1,
                        control=(dctl[0], dctl[1] + 96), light=lt, sides="AJTRIM")
     band, depot_end = square22.band(m, sqp, fence=FENCE, brick="AJJ1DB0", top="AJJ1OC", west=HO.HOUSE_W,
                                     east=HO.HOUSES_E, t="0", light=lt,

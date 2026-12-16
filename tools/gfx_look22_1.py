@@ -160,7 +160,7 @@ EDGES = {
     "MF": lambda: gfx_square.fascia("MUSEUM", shade(gfx_square.BUFF, 0.95), (90, 40, 26), 353, aged=False),
     "SF": lambda: gfx_square.fascia("BUS STOP", shade(SHELTER, 0.85), (240, 236, 220), 351, sign=True, aged=False),
     "KF": lambda: gfx_square.fascia("PRESS", shade(KIOSK, 0.85), (240, 236, 220), 352, aged=False),
-    "DF": lambda: gfx_square.fascia("DEPOT", (54, 60, 68), (236, 192, 44), 354, aged=False),
+    "DF": lambda: gfx_square.fascia("DEPOT", (54, 60, 68), (236, 192, 44), 354, aged=False, w=gfx_square.DEPOT_FASCIA_W),
 }
 
 

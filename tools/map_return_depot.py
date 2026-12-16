@@ -584,9 +584,14 @@ def _build(m, t):
     # 160 high THEN, NOW 256 where its roof is gone)
     for a, b, then_tex, now_tex in (((sx1, 2112), (sx1, 1984), "AJ28DTB", "AJ28DTO"),       # the tool board, west
                                     ((1696, sy1_), (1824, sy1_), "AJ28DJB", "AJ28DJN"),     # the job board, south
-                                    ((2000, sy2_), (1968, sy2_), "AJ28DCL", "AJ28DCS")):    # the calendar, north
+                                    ((2000, sy2_), (1968, sy2_), "AJ28DCL", None)):         # the calendar, north
         # (the calendar was at x 2064..2096 until the leaf store: in the store now; moved to the door's east side)
+        # NOW the calendar is gone with its wall: x 1968..2000 lies in the breach (BREACH, 1728..2048), and its
+        # picture there (AJ28DCS, 256 high, brick with a nail and a scrap) stood as a free strip of wall to the sky
+        # in the middle of the gap (Vadim, 2026-12-16, "what is this stripe")
         for c, tx in ((th, then_tex), (nw, now_tex)):
+            if tx is None:
+                continue
             c.cut(a, b)
             c.line(a, b, mid=tx, dontpegbottom=True)
     # THEN the door from the back lane, locked for the night (AjarThenLocked); NOW the breach
