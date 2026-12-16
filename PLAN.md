@@ -63165,7 +63165,13 @@ Checks (package built from this task's code; main's package unchanged since ac96
 new mode 21 (24 checks, none failed: the boards THEN only, the plates, the clocks, frame b refusing PINK THEN, NOW
 and AFTER and taking it BEFORE, YELLOW taken again, out of X3's way THEN with YELLOW and NOW with BLUE onto the
 pavement at 8, no roof from the way or the pavement THEN, NOW, AFTER); mode 22 its views; MAP29 modes 6 (66) and 7
-(68) none failed. CHECKFIGURES
+(68) none failed. mapcheck: the same five notes as main (MAP30's pit AFTER, two SLOTs THEN and BEFORE, as
+before); thingcheck and itemcheck 0. bandcheck MAP30 against main: new only the front under X3's mouth (AJ4Y1W
+"+152", laid as MAP29's: the courses run on in the pictures), the roof's back strip's flanks (AJ4G1 8 high, seen from
+nowhere), the way's end under the strip (AJXW2 240..328, over the slab) and the off-map control sectors. pkgdiff
+against main's package (ac96e69): maps/MAP30.wad, mapinfo.txt, zscript map30.zs, map30test.zs, town.zs, and new
+AJ30BPN, AJ30BPA, AJ30DRN, sprites AJJSL0, AJ3ZA0; every other entry, MAP29's wad among them, and the classic
+package identical.
 
 **Left**: BEFORE's lamps are lit by day (only THEN's put out); the hours' boards and the clocks BEFORE as they were;
 the differences of item 7 that move ground; MAP29's day sky has its sun, MAP30 THEN's sky none. Not played by him.
