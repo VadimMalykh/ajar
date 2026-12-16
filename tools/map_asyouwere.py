@@ -926,7 +926,8 @@ DAYLIT = ((TOWN.MARKET, TOWN.DAY["market"] - TOWN.LIGHT["market"]), (TOWN.ARCADE
 CANOPY_OUT = {"AJ29SL": "AJ29SM", "AJ29CC": "AJ29CQ"}   # the canopy's lamps and bulbs out (by day, and AFTER)
 CINEMA_NOW = {f"AJY{p}{TOWN.LOOK}": f"AJY{p}3" for p in ("G", "F", "B", "W", "SP", "SS", "SB", "SF", "HF", "HC", "FF",
                                                           "FC", "FL", "BF", "PB", "BC", "RG", "R0", "BO", "PA", "PD", "TT",
-                                                          "CS")}   # NOW (and AFTER): MAP31's own cinema, look 3
+                                                          "CS", "SD", "SE")}   # NOW (and AFTER): MAP31's own
+                                                                                    # cinema, look 3
 assert set(CINEMA_NOW) == set(TOWN.CIN.values())
 GATE_SHUT = "AJ29GL"                    # the dock's gate shut: its two leaves (64 each) across the lane's north end
 L1_N = -1776                            # AFTER: the lane L1 north of here is of R2 (with the arcade), south of it R3
@@ -1091,7 +1092,7 @@ TOWN_PARTS = _parts(
     facade="AJ29CF AJ29CN AJ29MF AJ29VD AJ29VA AJ29VP AJ29RN",
     bars="AJ29GL AJ29MG AJ29VG AJ29RA",
     trim="AJTRIM AJ28DBN AJ29BK AJ29CQ AJ29FS AJ29FT AJ29HC AJ29IC AJ29KC AJ29PJ AJ29PK AJ29PN AJ29PQ AJ29TB AJ29TS "
-         "AJ29TT AJ29WS AJYCS3 AJYSB3 AJYSS3 AJYTT3",
+         "AJ29TT AJ29WS AJYCS3 AJYSB3 AJYSS3 AJYTT3 AJYSD3 AJYSE3",
     slabs="AJTRIMF AJQPV AJ28DBL AJ29BJ AJ29FU AJ29HD AJ29TP AJ29TQ AJ29WT AJ29RF AJBOARD AJYBF3 AJYFF3 AJYHF3 AJYRG3 "
           "AJYSF3",
     ground="AJQAS AJ4F1",

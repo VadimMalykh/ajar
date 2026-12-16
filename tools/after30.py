@@ -100,6 +100,12 @@ KIND_DEPOT = dict(AJBGN="front", AJBGW="front", AJBGE="front")
 for _n, _k in KIND_DEPOT.items():
     assert _n not in KIND, _n
     KIND[_n] = _k
+# the foyer stair's side and the landing's end as one piece of joinery (2026-12-16: gfx_secondfix_town.stair_joinery,
+# look 3's names), trim as the counter's side was. Drawn after all the names above (make1)
+KIND_STAIR = dict(AJYSD3="trim", AJYSE3="trim")
+for _n, _k in KIND_STAIR.items():
+    assert _n not in KIND, _n
+    KIND[_n] = _k
 TILED = {"AJBDA": 128, "AJBDB": 128, "AJBDC": 128}      # pictures wider than 64 drawn at their kind's width all the same
 # pictures not 64 wide (kept at their own width; tools/gfx_after30.py checks this list against the pictures)
 NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 192, "AJ29NB": 80, "AJ29IC": 16,
