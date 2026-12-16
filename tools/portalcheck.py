@@ -1,5 +1,5 @@
 """What can be drawn through a door that has no clip plane: python3 tools/portalcheck.py build/ajar-classic.pk3 MAP26
-[id ...] [--dmax 1024] [--angle 70]
+[id ...] [--dmax 1024] [--angle 70] [--shown]; MAP "all": every map of the package.
 
 GZDoom's GLES backend (Vadim's renderer: vid_preferbackend 2) draws a room seen through a line portal (an open door,
 special 156) without the clip plane the other backends have (its shaders_gles main.fp leaves the ClipDistance discard
@@ -14,6 +14,11 @@ line's own) that have a vertex on its front side and a point behind its line wit
 window at no more than `angle` from its normal: the ones that can be drawn when a door is looked through to it. A
 sector it names is not always seen (it may be hidden by the room's own walls in every view through the door); a far
 side it calls clean has nothing that can be. Nothing is changed.
+
+--shown keeps only the sectors whose floor or ceiling lies strictly inside the opening's height (the portal line's own
+sector, floor .. ceiling): a floor at or below the sill, or a ceiling at or above the top, is drawn outside the door's
+opening and never seen. (2026-12-16, every map of both packages: 136 portals so; MAP26's GREEN, 203 before its move,
+among them: Underhalls' sector 86, its ceiling 72 inside the opening 8 .. 136, at 62.)
 """
 import collections
 import math
@@ -85,8 +90,28 @@ if __name__ == "__main__":
         k = args.index("--dmax"); dmax = float(args[k + 1]); del args[k:k + 2]
     if "--angle" in args:
         k = args.index("--angle"); angle = float(args[k + 1]); del args[k:k + 2]
+    shown = "--shown" in args
+    if shown:
+        args.remove("--shown")
     pk, mp, ids = args[0], args[1], {int(x) for x in args[2:]}
-    t = parse(textmap(zipfile.ZipFile(pk).read(f'maps/{mp}.wad')))
-    for lid, i, a, b, hits in leaks(t, dmax, angle, ids):
-        print(f"portal {lid} (line {i}, ({a[0]:.0f},{a[1]:.0f})-({b[0]:.0f},{b[1]:.0f})): "
-              + (", ".join(f"sector {s} at {d} ({r[0]:.0f},{r[1]:.0f})" for d, s, r in hits) or "clean"))
+    z = zipfile.ZipFile(pk)
+    maps = sorted(n[5:-4] for n in z.namelist() if n.startswith("maps/") and n.lower().endswith(".wad")) \
+        if mp == "all" else [mp]
+    for name in maps:
+        t = parse(textmap(z.read(f'maps/{name}.wad')))
+        if not t.get('linedef'):
+            continue
+        S = t['sector']
+
+        def hz(s):
+            return float(S[s].get('heightfloor', 0)), float(S[s].get('heightceiling', 0))
+        for lid, i, a, b, hits in leaks(t, dmax, angle, ids):
+            if shown:
+                ld = t['linedef'][i]
+                lo, hi = hz(int(t['sidedef'][int(ld['sidefront' if 'sidefront' in ld else 'sideback'])]['sector']))
+                hits = [h for h in hits if any(lo + 0.5 < v < hi - 0.5 for v in hz(h[1]))]
+                if not hits:
+                    continue
+            print((f"{name} " if mp == "all" else "") + f"portal {lid} (line {i}, ({a[0]:.0f},{a[1]:.0f})-({b[0]:.0f},{b[1]:.0f})): "
+                  + (", ".join(f"sector {s} {hz(s)[0]:.0f}..{hz(s)[1]:.0f} at {d} ({r[0]:.0f},{r[1]:.0f})" for d, s, r in hits)
+                     or "clean"))
