@@ -404,6 +404,37 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for name, wad in wads.items():
         z.writestr(f"maps/{name}.wad", wad)
 print("built", out)
+
+
+def sprite_clashes(path):
+    """Sprite names two drawings share (2026-12-16: MAP07's globe, AJGB A1..A8 since November, showed the gate lab's
+    leaf 2, AJGB A0 in textures.txt since 2026-12-07; Vadim saw "a wooden door always looking by one side to me").
+    A frame drawn both from every side (A0) and from some sides (A1..) is two things under one name; so is a name that
+    comes both from sprites/ and from a Sprite in textures.txt."""
+    import collections
+    import re
+    frames, whence = collections.defaultdict(set), collections.defaultdict(set)
+    with zipfile.ZipFile(path) as zz:
+        for n in zz.namelist():
+            f = re.fullmatch(r"sprites/([A-Z0-9_]{4})([A-Z])([0-9])(?:([A-Z])([0-9]))?\.png", n, re.I)
+            if f:
+                for fr, rot in ((f.group(2), f.group(3)), (f.group(4), f.group(5))):
+                    if fr:
+                        frames[(f.group(1).upper(), fr.upper())].add(rot)
+                whence[f.group(1).upper()].add("sprites/")
+            if n.lower().startswith("textures"):
+                for f in re.finditer(r'(?im)^\s*Sprite\s+"?([A-Z0-9_]{4})([A-Z])([0-9])', zz.read(n).decode("latin1")):
+                    frames[(f.group(1).upper(), f.group(2).upper())].add(f.group(3))
+                    whence[f.group(1).upper()].add(n)
+    return sorted({k[0] for k, rots in frames.items() if "0" in rots and len(rots) > 1} |
+                  {k for k, w in whence.items() if len(w) > 1})
+
+
+_clash = sprite_clashes(out)
+if _clash:
+    sys.exit(f"sprites: {', '.join(_clash)} drawn twice under one name (two things, one picture shown): "
+             "the package is written, the build fails")
+print("sprites: no name drawn twice")
 # The square with the bus is one place (PLAN.md, "The square with the bus is one place", and "The squares joined: the
 # benches and the checker in step"): every map's square against the reference at its time (tools/squarecheck.py);
 # a difference that is not the level's own (its OWN) nor listed in its OWED (empty since 2026-12-13) fails the build.

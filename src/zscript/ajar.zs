@@ -4581,7 +4581,7 @@ class AjarOrrery : AjarExhibit
 
 class AjarGlobe : AjarExhibit
 {
-	States { Spawn: AJGB A -1; Stop; }
+	States { Spawn: AJGQ A -1; Stop; }   // AJGQ: AJGB until 2026-12-16 (gfx_things.globe; the gate lab's leaf 2 is AJGB A0)
 }
 
 // And in MAP08's: what a department store has standing about.

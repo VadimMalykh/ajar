@@ -395,6 +395,7 @@ class HighWaterTest : EventHandler
 			if (mode == 10) FindLodgers();
 			if (mode == 11) FindTenants();
 			companyAtStart = CompanyLeft();
+			vilesAtStart = CompanyLeft(64);
 			plainAtLoad = h.HomeMouths();
 			secretAtLoad = h.HomeMouths(true);
 			let it = ThinkerIterator.Create("AjarAmbush");
@@ -479,7 +480,7 @@ class HighWaterTest : EventHandler
 	}
 
 	// --- the way out built with the Pair: the bolt, the brass frames, the company ------------------------
-	int companyAtStart;
+	int companyAtStart, vilesAtStart;      // (vilesAtStart: the Archviles among the company, 2026-12-16: one)
 	AjarSluiceBolt Bolt()
 	{
 		let it = ThinkerIterator.Create("AjarSluiceBolt");
@@ -533,12 +534,12 @@ class HighWaterTest : EventHandler
 		while ((i = it.Next()) >= 0) s = s .. String.Format("%s%d/%d", s == "" ? "" : " ", level.lines[i].special, level.lines[i].activation);
 		return s;
 	}
-	int CompanyLeft()
+	int CompanyLeft(int kind = 0)     // (kind: one editor number only, as 64 the arch-vile)
 	{
 		int n = 0;
 		let it = ThinkerIterator.Create("AjarAmbush");
 		Actor a;
-		while (a = Actor(it.Next())) if (a.args[0] == PAIR_COMPANY) n++;
+		while (a = Actor(it.Next())) if (a.args[0] == PAIR_COMPANY && (!kind || a.args[1] == kind)) n++;
 		return n;
 	}
 	string Brass()
@@ -914,6 +915,9 @@ class HighWaterTest : EventHandler
 		if (Op())
 		{
 			Check("companyForTheWalkBack", companyAtStart > 0 && CompanyLeft() == 0, String.Format("%d of %d came", companyAtStart - CompanyLeft(), companyAtStart));
+			// one arch-vile with them (Vadim, 2026-12-16): it came, which it does only where it has room to stand (AmbushTick:
+			// TestMobjLocation, else it waits)
+			Check("oneArchvileCameWithTheCompany", vilesAtStart == 1 && CompanyLeft(64) == 0, String.Format("%d of %d came", vilesAtStart - CompanyLeft(64), vilesAtStart));
 			Next();
 		}
 		// the second leaf: out of 108 (U); the first shuts; the long way round to the sluice, and in by it

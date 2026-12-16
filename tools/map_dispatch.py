@@ -245,6 +245,9 @@ run(96, 640, HY, HALL)
 scroll(160, HY)
 for p, q in (((96, HY - 48), (96, HY + 48)), ((0, HY - 48), (96, HY - 48)), ((0, HY + 48), (96, HY + 48))):
     m.line(p, q, upper="AJDHOPR", dontpegtop=True)
+# each machine's name once, whole, in the middle of its front (the belt's 64): plain machine either side (2026-12-16,
+# Vadim's "LLL Labels LLL": the plate was in the machine's picture, and each 16 of its faces began it again)
+m.line((96, HY - BW), (96, HY + BW), upper="AJDHOPS", dontpegtop=True)
 # the store behind the hopper, where the crates come from (a secret): its mouth is the west wall under the
 # chute, the belt's width and 64 high, reached by walking up the belt against it. Crates stacked against
 # its walls. Not on the line: a crate is never issued into it, and one that got there would be taken back.
@@ -312,7 +315,7 @@ note_on_wall((768, HY + BW), (768, HY + BW + 64), (-1, 0), "LA", "secret", name=
 m.sector(rect(992, HY - BW, 1056, HY + BW), floor=0, ceil=40, light=150, wall="AJDPRSS", ftex=BELT_F,
          ctex="AJTRIMF", id=LINE)
 for x in (992, 1056):
-    m.line((x, HY - BW), (x, HY + BW), upper="AJDPRSS", dontpegtop=True)
+    m.line((x, HY - BW), (x, HY + BW), upper="AJDPRSP", dontpegtop=True)        # (its name plate: the hopper's, above)
 for p, q in (((992, HY - 48), (992, HY - BW)), ((992, HY + BW), (992, HY + 48)),
              ((1056, HY - 48), (1056, HY - BW)), ((1056, HY + BW), (1056, HY + 48)),
              ((992, HY - 48), (1056, HY - 48)), ((992, HY + 48), (1056, HY + 48))):
@@ -384,6 +387,7 @@ for y1, y2 in ((LY - 64, LY - 48), (LY + 48, LY + 64)):
     m.sector(rect(GANTRY[0], y1, GANTRY[2], y2), floor=0, **dict(LABEL, ceil=72, wall="AJDGANT"))
 for x in GANTRY[0::2]:
     m.line((x, LY - 64), (x, LY + 64), upper="AJDGANT", dontpegtop=True)
+    m.line((x, LY - BW), (x, LY + BW), upper="AJDGANS", dontpegtop=True)        # (its name plate: the hopper's, above)
 for y1, y2, face in ((LY - 80, LY - 64, LY - 80), (LY + 64, LY + 80, LY + 80)):   # its legs: solid
     for p, q in (((GANTRY[0], y1), (GANTRY[0], y2)), ((GANTRY[2], y1), (GANTRY[2], y2)),
                  ((GANTRY[0], face), (GANTRY[2], face)), ((GANTRY[0], y1 + y2 - face), (GANTRY[2], y1 + y2 - face))):
