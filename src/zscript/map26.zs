@@ -521,7 +521,8 @@ class Map26Test : EightTest
 		if (At()) Into(mo, FA);
 		if (Seg(40))
 		{
-			if (PieceOf(mo) == 3 && -Past(FGREEN, mo.pos.xy) >= 40 && fwd) { Keys(); mo.vel = (0, 0, 0); }
+			// (Near: since 2026-12-16 the start lies in front of GREEN's far side's line too, far off it)
+			if (PieceOf(mo) == 3 && Near(mo, FGREEN, 200) && -Past(FGREEN, mo.pos.xy) >= 40 && fwd) { Keys(); mo.vel = (0, 0, 0); }
 			if (tt == 39) { Keys(); Check("throughGreenIntoTheCloset", PieceOf(mo) == 3 && Near(mo, FGREEN, 200), OutAt(mo, FGREEN) .. ";" .. ImpsSeen(mo)); }
 		}
 		if (At()) Pose(mo, AX + 1612, AY + 975, 180);       // round the corner, at the closet's north-east corner
@@ -1905,7 +1906,7 @@ class Map26Test : EightTest
 		Look26(mo, 9, NX + 150, NY + 128, 180, 0, "the night room looking west: BLUE's far side in its west end, behind the pane");
 		Look26(mo, 10, NX + 40, NY + 40, 30, 0, "the night room from its south-west corner: the room whole, the brass frame at its far end");
 		// the far sides' places: A's two bays, D's block
-		Look26(mo, 11, AX + 1624, AY + 976, 0, 0, "A: the closet's bay, GREEN's far side in its east wall");
+		Look26(mo, 11, AX + 1540, AY + 944, 9, 0, "A: the closet's bay, GREEN's far side in its east wall");
 		Look26(mo, 12, AX + 1036, AY + 288, 270, 0, "A: the blue armour room's bay, VIOLET's far side in its south wall");
 		Look26(mo, 13, DX - 656, DY - 420, 90, 0, "D: the block from the south: the stair (667)");
 		Look26(mo, 14, DX - 656, DY - 280, 90, 0, "D: on the stair's first step: the first TEAL leaf at its top");
@@ -2116,8 +2117,9 @@ class Map26Test : EightTest
 		if (tic == 20 + 70 * nh - 5) HangIn(green, FC1, mo);
 		ViewAt(mo, nh, FC1, 100, 100, -12, "green hung in frame 102, 100 out, 100 aside, looking up (as he stood)");
 		ViewAt(mo, nh + 1, FC1, 180, 70, -8, "green hung in frame 102, 180 out, 70 aside, a little up (as he stood)");
-		if (tic == 20 + 70 * (nh + 2) - 8) TakeDown(green);
-		if (tic == 20 + 70 * (nh + 2) + 10) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		// (GREEN stays hung to the end: the console's waits run late against the tics, by up to some 120 at the end, and
+		// the last view's shot is taken well after its tic)
+		if (tic == 20 + 70 * (nh + 2) + 60) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 	// === MODE=11: The Citadel on foot, the alcove to the courtyard, with no key ===================================
 	// tools/route26.py's way (run 2026-12-05 on the player's doom2.wad): each waypoint x, y (id's own MAP19
