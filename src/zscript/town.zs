@@ -38,12 +38,14 @@ class AjarTownStand : AjarTownDecor         // a tall thing on a post, one at ea
 	// args[0] 4: MAP10's stop by the shelter (tools/map_hinges10.py), look 1's post forty years on, its clock stopped at
 	// a quarter to twelve (frame D, tools/gfx_square.py; PLAN.md, "Every stopped clock at 11:45"); 5: MAP28's last part,
 	// the same stop on the night of the 13th, look 1's post new, its clock at a quarter to twelve, 23.45 (frame E,
-	// tools/gfx_return_depot.py make_last)
+	// tools/gfx_return_depot.py make_last); 6: MAP30 THEN, the afternoon of MAP29's day, look 1's post, its clock at half
+	// past three (frame L, tools/gfx_asyouwere.py stand_then)
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
 		if (args[0] == 4) frame = 3;
 		else if (args[0] == 5) frame = 4;
+		else if (args[0] == 6) frame = 11;
 	}
 }
 
