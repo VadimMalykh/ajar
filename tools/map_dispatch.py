@@ -81,6 +81,8 @@ SPEED = 4                                   # units a tic: the player walks at 8
 DOOR_A, DOOR_B, SHUTTER, PANEL, PANEL2 = 1, 2, 3, 4, 5  # sector tags of what the checkers open
 RING = 9                                    # ambush cause 40 + RING: the way out's ring first closed (map17.zs)
 HALL_F, PRESS_F, KILN_F, LABEL_F, BAY_F = 101, 102, 103, 104, 105
+RET_F, PCHUTE_F, KCHUTE_F = 106, 107, 108        # the returns room: the hopper's outlet, the press's chute, the kiln's
+BLANK = 14                                  # AjarBlank.BLANK1: the level's one blank door (MAP08's)
 CELL_N = 171                                # thing ids of the checkers (their lamps name them)
 H = 256                                     # the rooms' height, but the kiln's
 KILN_H = 192
@@ -567,27 +569,48 @@ def _both(d):
     return [{**base, LA: (x,), LB: (y,)}, {**base, LB: (x,), LA: (y,)}]
 
 
+def _joined(chute):
+    """The BLANK joining 106 to a chute's frame, cut at either end and hung in the other."""
+    return {BLANK: (RET_F, chute), "cut": {BLANK: (RET_F, chute)}}
+
+
+# The orders' lines (tools/dispatch_lines.py simulates the line over every arrangement of doors and checks them: for
+# each order, the arrangements in which a crate of either hopper fills it are exactly those in which a line holds).
+# A returned crate comes onto the press's belt by 107 or the kiln's by 108 as if out of RED's or GREEN's far side,
+# without that door: so order 1 (RED) by 107 alone, order 2 (RED, GREEN) by 107 with GREEN in 102, and the bay's order
+# (GREEN, BLUE, RED) by 108 without GREEN anywhere. The hidden order and the blank crate's want a first stamp BLUE or
+# none: never a returned crate. The way out's ring is doors alone.
 PUZZLE = dict(
-    start="hall", goal="exit", complete=True,
-    names={RED: "RED", BLUE: "BLUE", GREEN: "GREEN", VIOLET: "VIOLET", LA: "a TEAL leaf", LB: "the other TEAL leaf"},
+    start="hall", goal="exit", complete=True, optional=("cabinet", "key r", "key k"),
+    names={RED: "RED", BLUE: "BLUE", GREEN: "GREEN", VIOLET: "VIOLET", LA: "a TEAL leaf", LB: "the other TEAL leaf",
+           BLANK: "BLANK"},
     walk=[("hall", "floor", "a"), ("floor", "hall", "a"),                    # steel door A: order 1
           ("floor", "wing", "b"), ("wing", "floor", "b"),                    # steel door B: order 2
-          ("wing", "night", "x"), ("night", "wing", "x"),                    # the shutter: order 3
+          ("hall", "returns", "b", "squeeze"), ("returns", "hall", "b", "squeeze"),   # the RETURNS plate: with door B
+          ("wing", "night", "xr"), ("wing", "night", "xk"),                  # the shutter: the bay's order and a
+          ("night", "wing", "xr"), ("night", "wing", "xk"),                  #   returned one (either)
           ("night", "exit", "y"),                                            # the ring walked round
           ("wing", "secret", "s"), ("secret", "wing", "s"),                  # the panel: the hidden order
           ("wing", "blank", "t"), ("blank", "wing", "t"),                    # the second panel: the blank crate
+          ("returns", "cabinet", "rk"), ("cabinet", "returns", "rk"),        # the cabinet: both returned orders
           ("hall", "store"), ("store", "hall")],                             # the store behind the hopper
-    frames={HALL_F: "hall", PRESS_F: "floor", KILN_F: "kiln", LABEL_F: "label", BAY_F: "wing", ajarmap.HOME: "night"},
+    frames={HALL_F: "hall", PRESS_F: "floor", KILN_F: "kiln", LABEL_F: "label", BAY_F: "wing", ajarmap.HOME: "night",
+            RET_F: "returns", PCHUTE_F: "returns", KCHUTE_F: "returns"},
     only={BAY_F: (LA, LB), ajarmap.HOME: (RED, GREEN, BLUE, LA, LB)},
     doors={RED: dict(home="pressIn", lean="hall"), GREEN: dict(home="kiln", lean="floor"),
            BLUE: dict(home="label", lean="wing"), VIOLET: dict(home="night", lean="night"),
-           LA: dict(pair=LB, lean="wing"), LB: dict(pair=LA, lean="wing")},
+           LA: dict(pair=LB, lean="wing"), LB: dict(pair=LA, lean="wing"), BLANK: dict(blank=True, lean="returns")},
+    # no Stray door in MAP17; and none could ever hang in the returns room: it is entered by a squeeze, no door leans
+    # there but the BLANK, and no far side is there but the BLANK's own (AjarHandler.SealedPlace, map17.zs)
+    no_stray=["returns"],
     sights={
-        "a": dict(at="hall", say="a crate comes to the press stamped RED", lines=[{RED: (HALL_F,)}]),
+        "a": dict(at="hall", say="a crate comes to the press stamped RED",
+                  lines=[{RED: (HALL_F,)}, _joined(PCHUTE_F)]),
         "b": dict(at="floor", say="a crate comes onto the kiln's scale stamped RED, GREEN",
-                  lines=[{RED: (HALL_F,), GREEN: (PRESS_F,)}]),
+                  lines=[{RED: (HALL_F,), GREEN: (PRESS_F,)}, {GREEN: (PRESS_F,), **_joined(PCHUTE_F)}]),
         "x": dict(at="wing", say="the bay's order is filled",
-                  lines=_both(({GREEN: (HALL_F,), BLUE: (KILN_F,), RED: (LABEL_F,)}, PRESS_F, BAY_F))),
+                  lines=_both(({GREEN: (HALL_F,), BLUE: (KILN_F,), RED: (LABEL_F,)}, PRESS_F, BAY_F))
+                  + _both(({BLUE: (KILN_F,), RED: (LABEL_F,), **_joined(KCHUTE_F)}, PRESS_F, BAY_F))),
         "y": dict(at="night", say="the line runs round through the way out",
                   lines=[{GREEN: (ajarmap.HOME,), VIOLET: (KILN_F,)}, {BLUE: (ajarmap.HOME,), VIOLET: (LABEL_F,)},
                          {GREEN: (ajarmap.HOME,), BLUE: (KILN_F,), VIOLET: (LABEL_F,)},
@@ -595,6 +618,10 @@ PUZZLE = dict(
         "s": dict(at="wing", say="the hidden order is filled",
                   lines=_both(({BLUE: (HALL_F,), RED: (LABEL_F,), GREEN: (PRESS_F,)}, KILN_F, BAY_F))),
         "t": dict(at="wing", say="a blank crate comes onto the bay's scale", lines=_both(({}, HALL_F, BAY_F))),
+        "r": dict(at="returns", say="a returned crate comes to the press's checker stamped RED, GREEN, RED",
+                  lines=[{GREEN: (PRESS_F,), RED: (KILN_F,), **_joined(PCHUTE_F)}]),
+        "k": dict(at="returns", say="a returned crate comes onto the kiln's scale stamped GREEN, RED, GREEN",
+                  lines=[{RED: (KILN_F,), GREEN: (PRESS_F,), **_joined(KCHUTE_F)}]),
     })
 import look17                               # MAP17's own look over Post Box (AJAR_LOOK17; 0 or the table as built: nothing)
 look17.apply(m, "MAP17", institute_look=LOOK, notes=NOTES)
