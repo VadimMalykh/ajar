@@ -176,7 +176,6 @@ extend class AjarHandler
 				Info("the press's checker said: " .. press.lastSaid);
 				RtCheck("pressSaysTheReturnsLamp", press.lastSaid.IndexOf("The RETURNS lamp by the shutter lights") >= 0);
 				RtCheck("shutterAndCabinetShutOnOne", !TagOpen(3) && !TagOpen(6));
-				MtoNext(t);
 			}
 			break;
 		case 5:
@@ -202,7 +201,6 @@ extend class AjarHandler
 				RtCheck("kilnReadGRG", kiln.lastRead == "3,1,3", kiln.lastRead);
 				Info("the kiln's scale said: " .. kiln.lastSaid);
 				RtCheck("kilnSaysTheCabinet", kiln.lastSaid.IndexOf("In the returns room a cabinet opens") >= 0);
-				MtoNext(t);
 			}
 			break;
 		case 7:
@@ -335,7 +333,7 @@ extend class AjarHandler
 	// count the crates of each hopper that get past the press (16: phase A) or onto the kiln's scale (phase B),
 	// and every crate taken back, where and why
 	int rtTakenSeen[2];
-	void RtCount(int t, bool kilnPhase, double atX, double atY)
+	void RtCount(int t, bool kilnPhase, double atX, double atY, double orY = 99999)
 	{
 		for (int i = 0; i < 2; i++)
 		{
@@ -348,7 +346,8 @@ extend class AjarHandler
 			if (hp.takenBack != rtTakenSeen[i])
 			{
 				rtTakenSeen[i] = hp.takenBack;
-				bool there = abs(hp.takenFrom.x - atX) < 80 && abs(hp.takenFrom.y - atY) < 48;
+				// (at the line's end; or, just after the doors were changed, at the end it had before: orY)
+				bool there = abs(hp.takenFrom.x - atX) < 80 && (abs(hp.takenFrom.y - atY) < 48 || abs(hp.takenFrom.y - orY) < 48);
 				if (!there && hp.why != "stamps") rtAway[i]++;
 				Info(String.Format("%s crate taken back: %s at (%.0f,%.0f) t=%d%s", i ? "a returned" : "a hall", hp.why, hp.takenFrom.x, hp.takenFrom.y, t,
 					there || hp.why == "stamps" ? "" : "  NOT AT THE END"));
@@ -393,7 +392,7 @@ extend class AjarHandler
 				RtCheck("greenIn101BlankIn108", green.frame == FindFrame(101) && bl.frame == FindFrame(108) && bl.args[0] == 106 && !red.frame);
 				rtTakenSeen[0] = Hopper().takenBack; rtTakenSeen[1] = ReturnsHopper().takenBack;
 			}
-			RtCount(t, true, 1600, -256);
+			RtCount(t, true, 1600, -256, MtoIn(t) < 1200 ? 256 : 99999);
 			if (MtoIn(t) == 6300)
 			{
 				Info(String.Format("B: onto the kiln's scale: hall %d, returned %d; taken back away from 103: hall %d, returned %d", rtPastN[0], rtPastN[1], rtAway[0], rtAway[1]));
@@ -561,7 +560,7 @@ extend class AjarHandler
 		RtShot(mo, t, 11, 980, -400, 150, 10, "the kiln's chute: its hatch, the corner, onto the kiln's belt by GREEN's far side");
 		RtShot(mo, t, 12, 1000, 100, 180, 10, "the press hall: the press's chute under the hall's window, the hatch into the cell");
 		RtShot(mo, t, 13, 900, 190, 160, 20, "the cell: the chute onto RED's belt");
-		RtShot(mo, t, 14, 1280, 400, 270, 10, "the press's checker: its board and the returned order's board, the lamps");
+		RtShot(mo, t, 14, 1280, 150, 90, 10, "the press's checker: its board and the returned order's board, the lamps");
 		RtShot(mo, t, 15, 1470, -100, 270, 10, "the kiln's scale: its board and the returned order's board");
 		RtShot(mo, t, 16, 1980, 64, 0, 0, "the shutter: the BAY and RETURNS lamps, both dark");
 		if (t == 700) { Checker(1).filled2 = true; }
@@ -570,7 +569,7 @@ extend class AjarHandler
 		RtShot(mo, t, 18, 1980, 64, 0, 0, "the shutter up: BAY and RETURNS lit");
 		if (t == 780) { Checker(2).filled2 = true; AjarOrderGate.Update(); }
 		RtShot(mo, t, 19, 520, -240, 0, 0, "the cabinet open, the megasphere");
-		RtShot(mo, t, 20, 320, -420, 208, 0, "the returns hopper, its name");
+		RtShot(mo, t, 20, 420, -420, 196, 0, "the returns hopper, its name");
 		if (t == 40 + 40 * 21) RtDone("the views");
 	}
 }
