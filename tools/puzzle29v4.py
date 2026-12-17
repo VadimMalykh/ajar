@@ -41,12 +41,15 @@ BLANK1, BLANK2 = ajarmap.BLANKS[:2]
 NIGHT, DAY = "night", "day"
 COLOUR = {RED: "RED", YELLOW: "YELLOW", VIOLET: "VIOLET", PINK: "PINK"}
 
-# (name, from, to, hour or None: always, squeeze)
+# (name, from, to, hour or None: always, squeeze). Stage 3 (2026-12-16): the dock open at both hours (the level had it so
+# all along; the model's result is the same), and the safe deposit's roof stair, a squeeze from the lobby up to the
+# roofs, both ways at both hours (so that the light well can be had by day as well as at night).
 WAYS = [
-    ("dock", "street", "shop", NIGHT, False), ("dock", "shop", "street", NIGHT, False),
+    ("dock", "street", "shop", None, False), ("dock", "shop", "street", None, False),
     ("archway", "street", "roofs", NIGHT, False), ("archway", "roofs", "street", NIGHT, False),
     ("lantern", "roofs", "gallery", None, False),                   # a drop
     ("lantern stair", "gallery", "roofs", None, True),
+    ("roof stair", "lobby", "roofs", None, True), ("roof stair", "roofs", "lobby", None, True),
     ("gallery gap", "gallery", "hall", None, False),               # a drop
     ("hall gap", "hall", "lobby", None, False),                    # a drop
     ("wicket", "street", "hall", NIGHT, True), ("wicket", "hall", "street", NIGHT, True),
@@ -58,6 +61,13 @@ WAYS = [
     ("x3out", "X3", "street", None, False), ("x2out", "X2", "street", None, False), ("x1out", "X1", "street", None, False),
     ("palace front", "street", "palace", NIGHT, False), ("palace front", "palace", "street", NIGHT, False),
 ]
+
+
+# What the level may lose all the same (prove.py's `optional`): the roofs (with the light well) and the gallery are had
+# by day by the roof stair with empty hands; once VIOLET is taken his hands are never empty again (VIOLET and RED go
+# only into frames, and every frame he can reach then holds one of them), so they are lost from then on. Before the
+# roof stair they were the night's alone and lost for every play when the morning came.
+OPTIONAL = ("gallery", "roofs")
 
 
 def puzzle(drop=(), always=(), dawn_hung=None, dawn_at=("street",), brass_only=None, b_takes=(YELLOW,),
@@ -88,7 +98,7 @@ def puzzle(drop=(), always=(), dawn_hung=None, dawn_at=("street",), brass_only=N
     return dict(
         start="street", goal="exit", complete=True, home_frame=BRASS,
         names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II"},
-        walk=walk, frames=frames, patterns=patterns, only=only, stays=stays, doors=doors,
+        walk=walk, frames=frames, patterns=patterns, only=only, stays=stays, doors=doors, optional=OPTIONAL,
         daybreak=dict(hours=(NIGHT, DAY), at=tuple(dawn_at), hung=dawn_hung or {BRASS: RED, B: YELLOW},
                       say="the morning comes"),
     )
@@ -203,7 +213,7 @@ VARIANTS = [
     ("the wicket by day too", dict(always=("wicket",)), dict(wicket_day=True)),
 ] + [(f"without {d}", dict(drop=(d,)), dict(drop=(d,))) for d in (
     "PINK", "201", "204", "archway", "dock", "lantern", "gallery gap", "hall gap", "night door", "gangway",
-    "strongroom", "gateways", "x3x2", "palace front", "wicket", "lantern stair", "x1out", "x2out", "x3out")]
+    "strongroom", "gateways", "x3x2", "palace front", "wicket", "lantern stair", "roof stair", "x1out", "x2out", "x3out")]
 
 
 def say(r):

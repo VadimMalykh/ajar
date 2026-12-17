@@ -94,9 +94,12 @@ own coordinates (x east, y north):
                the well x 768..1024, y 0..640, floor -192; its stair (WELL_STAIR) x 960..1024 up 192 from y 160 to
                the landing y 416..512 (floor 0), through a gap in the lobby's rail at x 1024; the rest railed.
                the lobby x 1024..1280, y 0..640: BAY_LEDGE south wall x 1120..1184, the strongroom door (sector tag
-               VAULT_DOOR_TAG) in its east wall y 256..384 with the clock over it, the fitters' rack (LOBBY_RACK) on
-               its north wall x 1024..1280 (a rail 24 high, four posts 16 wide and 72 high, three bays 64 wide
-               facing south, 64 clear before each), the gangway raised on end at its west edge x 1024..1040, y 256..384.
+               VAULT_DOOR_TAG) in its east wall y 256..384 with the clock over it, the fitters' rack on its north
+               wall x 1104..1280 (RACK_POSTS: three posts 16 wide and 72 high; its stands went with the third version,
+               its west post at 1024 with stage 3), the gangway raised on end at its west edge x 1024..1040, y 256..384.
+               THE ROOF STAIR (stage 3, 2026-12-16): a squeeze in the lobby's north wall x 1032..1080, a landing, 20
+               steps of 16 north (x 1024..1088, y 704..1104) up to 320, a head as the lantern's stair's onto the roof
+               at y 1136, empty hands only, both ways; STAFF / TO THE ROOF on the wall beside the squeeze (ROOF_SIGN).
                the vault x 1312..1632, y 160..480 (AJSAFE), VIOLET_LEANS on its east wall.
                the gallery x 0..768, y 640..832, floor 160: its rail at y 640 with one gap x 320..448 (GALLERY_GAP: a
                drop of 160 into the hall), PATTERN_GALLERY north wall x 352..416, BAY_GALLERY west wall y 704..768.
@@ -110,7 +113,7 @@ own coordinates (x east, y north):
 The ways: street, dock, fitting shop, yard and roofs are one ground, walked both ways with a door. Roof to gallery by
 the lantern's drop; gallery to hall by the gallery's gap; hall to well by the hall's gap; well and lobby (and the vault,
 later) one ground. Out of the gallery, the hall and the well/lobby only with empty hands: the lantern's stair, the
-wicket, the service stair.
+wicket, the service stair (and since stage 3 the roof stair, lobby and roofs both ways).
 
 Night and day: every sector under the open sky has OUTDOOR_TAG (or it among its moreids); every outdoor lamp (2028:
 the street's, the square's, the dock's, the yard's) has the thing id LAMP_TID. Sky AJ7SKY, music AJM_ENS4
@@ -1375,15 +1378,24 @@ m.align |= {WELL_STAIR_SIDE}
 VAULT_DOOR = (sdp(1296, 256), sdp(1296, 384))
 VAULT = (1312, 160, 1632, 480)
 VIOLET_LEANS = dict(x=sdp(1618, 0)[0], y=sdp(0, 320)[1], angle=180)
-RACK_POSTS = (1024, 1104, 1184, 1264)   # MAP01's x of the fitters' rack's four posts (16 wide, 40 deep, 72 high)
-STANDS = (301, 302, 303)                # the rack's three stands (ajarmap.stand; fitter.zs AjarFitterStand), west to east
-LOBBY_RACK = [dict(tid=t, a=sdp(x + 16, 640), b=sdp(x + 80, 640)) for t, x in zip(STANDS, RACK_POSTS)]  # their rails
+RACK_POSTS = (1104, 1184, 1264)         # MAP01's x of the fitters' rack's posts (16 wide, 40 deep, 72 high; its west
+                                        # post at 1024 went with stage 3's roof stair, 2026-12-16: one bay shorter)
 LANTERN = (448, 848, 688, 1024)
 LIP = (480, 832, 656, 848)
 SERVICE_SQUEEZE = (sdp(704, 0), sdp(752, 0))   # (until 2026-12-14: the service stair's squeeze)
 SERVICE_GRILLE = (sdp(688, -16), sdp(752, -16))  # the iron grille across the stair's head, 16 into the hall's wall
 GRILLE_ID = 2977                         # its line (stage 2 opens it)
 LANTERN_SQUEEZE = (sdp(712, 832), sdp(760, 832))
+# The roof stair (stage 3, 2026-12-16): an empty-handed way from the lobby up to the roofs, both ways at both hours, so
+# that the light well can be had by day too (the archway is shut by day). A squeeze in the lobby's north wall at its
+# west end, a landing, 20 steps of 16 north up to the roof's height, a landing and a head as the lantern's stair's out
+# onto the roof at its south edge (y 1136), 112 south of the light well's kerb and 64 east of the skylight; a ceiling
+# all the way, in the narrow stair's look. The plate STAFF / TO THE ROOF (gfx_secondfix.roof_sign) on the lobby's
+# north wall beside the squeeze, over the rack's west post, its board 86..118 over the floor (the posts are 72).
+ROOF_STAIR = (1024, 1088)               # its x (the roof ends at 1088: world x 3584)
+ROOF_SQUEEZE = (sdp(1032, 640), sdp(1080, 640))
+ROOF_STEPS, ROOF_STEP, ROOF_RISE = 20, 20, 16   # y 704..1104
+ROOF_SIGN, ROOF_SIGN_AT = "AJ29NR", (sdp(1088, 640), sdp(1248, 640))
 RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True, floorpeg=True)
 
 
@@ -1487,6 +1499,21 @@ def safe_deposit():
         m.sector(R(704, 896 + 20 * i, 768, 916 + 20 * i), floor=160 + 24 * (i + 1), ceil=256 + 96, **narrow)
     m.sector(R(704, 976, 768, 1024), floor=256, ceil=256 + 96, **narrow)
     m.sector(R(688, 976, 704, 1024), floor=256, ceil=256 + 96, **narrow)
+    # --- the roof stair (stage 3): the squeeze, a landing, the steps, a landing at the top and the head
+    s1, s2 = ROOF_STAIR
+    ajarmap.squeeze(m, ROOF_SQUEEZE[0], ROOF_SQUEEZE[1], (0, 1), 0)
+    m.line(*ROOF_SQUEEZE, upper=LOOK1["wall"], dontpegtop=True)
+    y0 = 704
+    m.sector(R(s1, 656, s2, y0), floor=0, ceil=128, **narrow)
+    for i in range(ROOF_STEPS):
+        f = ROOF_RISE * (i + 1)
+        m.sector(R(s1, y0 + ROOF_STEP * i, s2, y0 + ROOF_STEP * (i + 1)), floor=f, ceil=f + 128, **narrow)
+    top = y0 + ROOF_STEP * ROOF_STEPS
+    assert ROOF_RISE * ROOF_STEPS == ROOF and top == 1104
+    m.sector(R(s1, top, s2, 1120), floor=ROOF, ceil=ROOF + 128, **narrow)
+    m.sector(R(s1, 1120, s2, 1136), floor=ROOF, ceil=ROOF + 112, light=165, wall="AJTRIM", ftex="AJTRIMF",
+             ctex="AJTRIMF")
+    cut_line(*ROOF_SIGN_AT, mid=ROOF_SIGN, exact=True)
     # --- the service stair, down to the well's floor: its head in the hall's south wall (the fourth version, 2026-12-14:
     # until then a squeeze, empty hands only) the stair's own width (64), an iron grille across it (GRILLE_ID), shut:
     # blocking, seen through; a door goes down it once it is open (stage 2: by day)
@@ -1553,7 +1580,19 @@ for _spot in sum(WAVE_SPOTS, []):
 WAVES = [(0, [(3001, 4), (9, 3), (3004, 2)]),          # imps, shotgun zombies, zombiemen: 2 s after the turn
          (18, [(3002, 3), (3001, 2), (69, 1)]),        # demons, imps, a hell knight: 20 s
          (43, [(3005, 2), (65, 2)])]                   # cacodemons, chaingunners: 45 s
-# VIOLET's company (cause 10 + VIOLET, near): MAP01's own at MAP01's places, forty years early, then the way back
+# The turn's company's walk to the market (stage 3, 2026-12-16; map29.zs Map29.Patrol): Doom's own patrol points
+# (9024: args[0] the next point's tid), two chains from before door 4 THEN through the gate (fallen by then) and down
+# the High Street's carriageway, one to each of the market's west gateways and just inside it. Each monster of the
+# company, once it is out of door 4 THEN and does not see the player, is given the first point of a chain (by turns) as
+# its goal; one that sees him on the way fights (chasegoal off); at the chain's end it is left to Doom's chase and to
+# AjarSense. The points keep clear of the square's benches (between them), the forecourt's lamp and bench (west of
+# them) and the street's lamps (on the pavements). Chain k's points are PATROL_TID + 20 k + i, its common part
+# PATROL_APART k west of PATROL_WAY (two things on one spot are a fault to tools/thingcheck.py).
+PATROL_TID, PATROL_APART = 2900, 24
+PATROL_WAY = [(2200, 560), (2200, 200), (2288, 110), (2288, -20), (2140, -100), (2180, -500), (2224, -1300),
+              (2224, -2050), (2224, -2800)]
+PATROL_ENDS = [[(2300, -3296), (2470, -3296)], [(2300, -3552), (2470, -3552)]]     # the north and the south gateway
+# VIOLET's company (cause 10 + VIOLET, near): MAP01's own at MAP01's places, forty years early (BACK, the way back, below)
 CAST = [(3004, P(540, 470), 180, 640), (3004, P(600, 170), 180, 640),   # the hall's two zombies
         (3002, P(896, 180), 90, 448),                                   # the demon in the well
         (3001, P(1160, 150), 180, 512),                                 # the imp on the lobby (MAP01's ledge)
@@ -1580,7 +1619,9 @@ OUT = [(65, (120, 664), 315), (65, (230, 664), 315), (65, (560, 664), 315),  # t
        (66, (680, 664), 315), (66, (340, 664), 315),                        # (further back none sees the lobby)
        (67, (140, 460), 0),                                                 # the hall's floor
        (9, (260, 560), 0), (9, (440, 520), 0), (9, (680, 520), 0), (9, (380, 400), 0),
-       (3001, (200, 300), 0), (3001, (470, 190), 0), (3001, (660, 290), 0), (3001, (300, 160), 0)]
+       (3001, (200, 300), 0), (3001, (470, 190), 0), (3001, (660, 290), 0), (3001, (300, 144), 0)]
+# (the last at (300, 160) until stage 3, 2026-12-16: 23 from the line from the service stair's head to RED's stub, the way
+# back to RED with VIOLET: 16 south, off it by its width)
 LATER = [(3005, (520, 596), 315), (3005, (620, 596), 315), (3005, (720, 590), 315),   # the hall's north, the lantern's side
          (64, (100, 128), 0)]                                               # the hall's west end, by the great doors
 OUT_NEAR, LATER_AFTER, VILE_SKILL = 48, 12, 2
@@ -1591,12 +1632,19 @@ def out_near(p):
     return int(((p[0] - 1296) ** 2 + (p[1] - 320) ** 2) ** 0.5) + OUT_NEAR
 
 
-BACK = [(9, (1008, -1000), 90, 512), (9, (1008, -460), 270, 512), (3001, (1008, -820), 90, 512),  # the fitting shop:
-        # its east aisle by the rack, seen from the dock's doorway (behind a bench an ambusher sees nobody: 32 high)
-        (65, (1500, -640), 0, 640), (3001, (1300, -720), 0, 640),                             # the dock
-        (3006, (2900, -1560), 270, 640), (3006, (3200, -1660), 270, 640),                     # the roofs
-        (3001, (3100, -700), 180, 640), (3001, (3500, -1000), 180, 640), (3001, (3900, -600), 180, 640),   # the yard
-        (66, (2224, -480), 270, 640), (3002, (2160, -560), 270, 640), (3002, (2288, -560), 270, 640)]     # the street
+# BACK: the third version's way back to the bench (on VIOLET's cause, near). Stage 3 (2026-12-16): the roofs' two
+# cacodemons and the yard's three imps stand on ground he can reach by day (the roof stair), so they stay, on the turn's
+# cause (there by day whether he has VIOLET or not), near as before; the other eight (the fitting shop's three, the
+# dock's two, the street's three) went (False). A gone one keeps its turn in the ambushers' count (ajarmap.ambush), so
+# that every ambusher after it is thinned on the easier skills as before.
+BACK = [(9, (1008, -1000), 90, 512, False), (9, (1008, -460), 270, 512, False), (3001, (1008, -820), 90, 512, False),
+        # the fitting shop: its east aisle by the rack, seen from the dock's doorway
+        (65, (1500, -640), 0, 640, False), (3001, (1300, -720), 0, 640, False),               # the dock
+        (3006, (2900, -1560), 270, 640, True), (3006, (3200, -1660), 270, 640, True),         # the roofs
+        (3001, (3100, -700), 180, 640, True), (3001, (3500, -1000), 180, 640, True), (3001, (3900, -600), 180, 640, True),
+        # the yard
+        (66, (2224, -480), 270, 640, False), (3002, (2160, -560), 270, 640, False), (3002, (2288, -560), 270, 640, False)]
+        # the street
 # what lies about in the peace: (kind, x, y)
 SUPPLIES = [(2001, 1776, -656), (2002, 1840, -652), (2049, 1896, -656), (2049, 1904, -612),   # the consignment
             (2048, 1768, -612), (2048, 1832, -608),
@@ -1648,8 +1696,13 @@ def morning():
         for kind, n in kinds:
             ajarmap.ambush(m, TURN, kind, *WAVE_SPOTS[w][k:k + n], angle=270, after=after)
             k += n
-    for kind, p, ang, near in CAST + BACK:
+    for kind, p, ang, near in CAST:
         ajarmap.ambush(m, 10 + VIOLET, kind, p, angle=ang, near=near)
+    for kind, p, ang, near, keep in BACK:
+        if keep:
+            ajarmap.ambush(m, TURN, kind, p, angle=ang, near=near)
+        else:
+            m.ambushers += 1                    # (gone: its turn in the count kept)
     for kind, p, ang in TAKEN:
         ajarmap.ambush(m, 10 + VIOLET, kind, P(*p), angle=ang)
     for kind, p, ang in OUT:
@@ -1659,6 +1712,11 @@ def morning():
                        skill=VILE_SKILL if kind == 64 else None)
     for kind, x, y in SUPPLIES:
         m.thing(x, y, kind)
+    for k, end in enumerate(PATROL_ENDS):
+        way = [(x - PATROL_APART * k, y) for x, y in PATROL_WAY] + end
+        for i, (x, y) in enumerate(way):
+            tid = PATROL_TID + 20 * k + i
+            m.thing(x, y, 9024, id=tid, args=(tid + 1 if i + 1 < len(way) else 0,))
 
 
 morning()
@@ -1756,9 +1814,31 @@ MEASURE += V4.build(sys.modules[__name__])                           # the fourt
 # (stage 0, 2026-12-13; PLAN.md "Stage 0 as built"), with frame b a bay as built (map_secondfix_v4.frame_b: YELLOW and
 # the way-out door VIOLET; puzzle29v4's variant "b a bay", the same proof). The building site's frame, BLANK IV and V and
 # the two stray places (the call office, the cold store: secrets) stand in the level but are out of the PUZZLE:
-# solve.py refuses `daybreak` together with `sites`/`pool` (stage 0), and they lead nowhere the puzzle needs.
+# solve.py refuses `daybreak` together with `sites`/`pool` (stage 0), and they lead nowhere the puzzle needs. Since
+# stage 3 they are a second puzzle of their own (SITE_PUZZLE, below).
 import puzzle29v4                                                    # noqa: E402
 PUZZLE = puzzle29v4.puzzle(b_takes=(ajarmap.YELLOW, VIOLET))
+# The building site, proved by itself (stage 3, 2026-12-16; tools/build.py's PUZZLES, as MAP12's test bay): its frame
+# (160, a site frame), BLANK IV and V on the trestle and the two stray places a blank hung there opens onto, the call
+# office (its front door opens from inside onto the street) and the market's cold store (its door from inside onto the
+# market, and the market is one with the street here: by its gateways by day, by PINK's old door and X3's way out at
+# night). The hoarding's gap is a squeeze. None of it changes with the hour, so it is one hour here, with no daybreak
+# (which solve.py does not take with sites and a pool). Its goal, "on", is only the street again: what it proves is that
+# the site never keeps him (no state from which the street cannot be had again) and that nothing but the two stray
+# places, a draw (`optional`, as in the third version), can be lost.
+SITE_PUZZLE = dict(
+    start="street", goal="on", complete=True,
+    names={**ajarmap.NAMES, ajarmap.BLANK4: "BLANK IV", ajarmap.BLANK5: "BLANK V"},
+    walk=[("street", "site", "", "squeeze"), ("site", "street", "", "squeeze"),     # the hoarding's gap
+          ("call office", "street"),                                                # its front door, from inside
+          ("cold store", "street"),                         # its door onto the market, and the market to the street
+          ("street", "on")],
+    frames={},
+    doors={ajarmap.BLANK4: dict(blank=True, lean="site"), ajarmap.BLANK5: dict(blank=True, lean="site")},
+    sites={SITE_FRAME: "site"}, pool=["call office", "cold store"], pool_only=True,
+    optional=("call office", "cold store"),
+)
+PUZZLES = {"site": SITE_PUZZLE}
 
 
 # =================================================================================================================

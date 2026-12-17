@@ -49,6 +49,8 @@ The night's work (stage 2: the door puzzle, tools/map_secondfix.py THE NIGHT'S W
   textures/AJ29B4P  frame b's brass plate (gfx_fitter.bay_on, YELLOW) on the auditorium's wall (AJYG1)
   textures/AJ29NM   the staff passage's end wall, STAFF / TO THE MARKET / LOCKED IN MARKET HOURS in the safe deposit's
                     lettering
+  textures/AJ29NR   the roof stair's plate (stage 3, 2026-12-16): 160 of the lobby's north wall with a board STAFF / TO
+                    THE ROOF in the same lettering at twice its size, 86..118 over the floor (roof_sign)
   textures/AJ29SR   the staff door from the passage, 96 by 96: a service door (wood, panels, push plate, lever)
                     (until 2026-12-14 also the shop's and the gallery's tags and the bays' plates, AJ29<P|B><c><w>)
   textures/AJ29PR   the two piers on the safe deposit's front (behind the hall's pattern and the gallery's bay): AJ29SF
@@ -1513,6 +1515,7 @@ def plates(out):
     rolled.px = [list(aud.px[y * 64 + (x + 48) % 64]) for y in range(288) for x in range(64)]
     out["textures/AJ29B4P.png"] = GF.bay_on(strip(rolled, range(288)), 4, 288 - 64, 288 - 8).png()
     out["textures/AJ29NM.png"] = staff_sign().png()
+    out["textures/AJ29NR.png"] = roof_sign(hall).png()
     out["textures/AJ29SR.png"] = staff_door().png()
     make_hours(out)
 
@@ -1542,6 +1545,41 @@ def staff_sign():
         for x in range(w):
             im.set(4 + x, top + y, board.px[y * w + x])
     for x in (8, 87):
+        im.disc(x, top + h // 2, 1, shade(GILT, 0.6))
+    return im
+
+
+ROOF_SIGN = ("STAFF", "TO THE ROOF")
+
+
+def roof_sign(hall):
+    """The roof stair's plate (stage 3, 2026-12-16; map_secondfix.ROOF_SIGN_AT): 160 of the lobby's north wall (the
+    hall's wall, AJHW2, 336 high, hung from the ceiling as the wall is) beside the stair's squeeze, and on it a board
+    STAFF / TO THE ROOF in the safe deposit's lettering (gilt on black, as the staff passage's sign) at twice its size,
+    so that it reads across the lobby: its foot 86 over the floor, over the rack's west post (72); an arrow to the
+    squeeze beside it."""
+    im = Img(160, 336)
+    im.px = [list(hall.px[y * 64 + x % 64]) for y in range(336) for x in range(160)]
+    rows = ROOF_SIGN
+    w, h = 148, 4 + 12 * len(rows) + 4
+    board = Img(w, h, BLACK)
+    board.rect(0, 0, w, 1, shade(BLACK, 1.6))
+    board.rect(0, h - 1, w, h, shade(BLACK, 0.5))
+    for i, row in enumerate(rows):
+        n = len(row) * 12 - 2
+        text(board, row, (w - n) // 2, 4 + 14 * i, GILT if i == 0 else shade(GILT, 0.9), 2)
+    board.rect(16, 4 + 11, w - 16, 4 + 12, shade(GILT, 0.45))         # a rule under STAFF
+    for i in range(5):                                                # an arrow beside STAFF to the squeeze, west of
+        board.rect(12 + i, 8 - i, 13 + i, 9 + i, GILT)                # the board (it hangs over the rack's posts)
+    board.rect(17, 7, 34, 10, GILT)
+    board.noise(4, 2915)
+    top = 336 - 86 - h                                  # its foot 86 over the floor
+    x0 = (160 - w) // 2
+    im.rect(x0 - 1, top - 1, x0 + w + 1, top + h + 1, shade(BLACK, 0.6))
+    for y in range(h):
+        for x in range(w):
+            im.set(x0 + x, top + y, board.px[y * w + x])
+    for x in (x0 + 5, x0 + w - 6):
         im.disc(x, top + h // 2, 1, shade(GILT, 0.6))
     return im
 
