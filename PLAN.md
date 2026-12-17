@@ -1225,6 +1225,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   the square's dressing at four times, NOW's sky", at the end; squarecheck MAP30 NOW and THEN 0 against MAP22's, the
   level's own set aside; not played by him). What stays the level's own: the kiosk shut at every time (no bolted
   door, no secret: MAP22's and MAP10's); the shelter's brass door, town plan and route board.
+- **Idea, not to build yet: the hotel and the theatre AFTER, as part of the fight** (Vadim, 2026-12-17: "Just an idea
+  for map30 (not to implement now)"). His words and Claude's proposal (between the breach and the old hall): "MAP30:
+  the hotel and the theatre AFTER, part of the fight (an idea)", at the end. Not agreed, nothing designed.
 - **BEFORE's building site** with the cell seen being built.
 - **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
   shuts behind him.
@@ -1564,6 +1567,7 @@ frame, door, key or monster moves, and the proofs stay as they are.
   its design, the look board of MAP01's hall "not now". His words, his answers, the end as it now stands and
   Claude's advice for 28 to 30:
   "The early places AFTER, in Doom's look; MAP30's end is AFTER", at the end. Struck here when a version has it.
+  MAP01's hall has it (`map30-oldhall`); the hotel and the theatre: his idea of 2026-12-17, in MAP30's list.
 - **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
   (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
   room, and MAP08's in its light of 120; in MAP25 the lights' dip at the machine's start, and the clocks THEN
@@ -64830,3 +64834,29 @@ drawn. Not run: a monster standing in P's doorway.
 ### Owed
 
 Nothing of this task: what was asked is built.
+
+## MAP30: the hotel and the theatre AFTER, part of the fight (an idea) (Vadim, 2026-12-17; nothing designed, nothing built)
+
+**Vadim**: "Just an idea for map30 (not to implement now). As we have ruined map01 view there (where everything ends and
+begins), maybe we add couple more earlier places somewhere as part of fight? Hotel, theatre? Same ruined condition."
+
+It takes up "The early places AFTER" (2026-12-06), proposal 4: part 1 walked backwards to MAP01's hall. Everything below
+is Claude's (Fable), read from this file only; nothing was tried in the engine and no ground was measured.
+
+- **Where: between the breach and the old hall.** The breach, then the theatre (MAP03), the hotel (MAP02), MAP01's hall:
+  3, 2, 1. AFTER has no fight between its first tenants (X1's three) and the flood: a freed street is empty. These two
+  would be its fight. Not on the High Street: MAP29 shows that street whole, with neither on it.
+- **Why they stay taken.** The three lines he cuts free the street. These places are past it, on the vault's side, and
+  no line he can cut frees them.
+- **The theatre**: he comes out on the stage, the house in front of him: stalls, circle and gods full of Doom's, the
+  roof partly down. The Palace is an auditorium too, fought from the seats: here it is the other way round.
+- **The hotel**: MAP02's ground floor, close quarters after the open house: room doors torn off, each room a nest; the
+  desk and the key rack left to know it by.
+- **Look**: as the old hall's ("barely recognizable on the first look"): Doom's from one side, the place's own walls
+  forty years on at the other, one or two known things left standing.
+- **Means there are**: `ajarmap.excerpt` lifts both places already (MAP10, MAP22); AFTER's look by names
+  (`tools/after30.py`); the ruin's way (`ajarend.ruin`).
+- **To settle in a design**: how one place leads to the next (they are not neighbours in the town: an old door rusted
+  open is the game's own answer, but its colour must not be one the level uses); no way back, or one; a quiet stretch
+  before the gallery, so that the flood is still the peak; what he has left for the flood, whose balance is owed
+  already; the places' ground in AFTER's band; the cost in monsters and frame rate.
