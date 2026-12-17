@@ -564,6 +564,9 @@ CR_STAIR_DOOR = ((16, 384), (112, 384))
 CR_STAIR = look("CS", 200, 400, PAPER)
 CR_STAIR_UP = look("CS", 196, 400, PAPER)
 ajarmap.bolted(m, *CR_STAIR_DOOR, (0, 1), 0, GD_TAG, thick=16)                 # (the gallery's door's tag: one bolt)
+# (the USE line's front is the door's own sector, made before the foot, and GZDoom takes a USE from a line's front
+# only: so the line takes it from its back too, the stair's side; MODE=15 USEs it there by the engine's own USE)
+m.line((16, 400), (112, 400), playeruseback=True)
 S((16, 400, 112, 496), 0, CR_STAIR, ceil=160)                                  # the foot, behind the door (its door opens to 156)
 stairs((112, 400), (112, 496), (1, 0), 0, 112, 7, 32, CR_STAIR)               # the first flight, east: 16 .. 112
 S((336, 400, 448, 600), 128, CR_STAIR)                                         # the landing

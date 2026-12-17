@@ -2797,7 +2797,7 @@ class HighWaterTest : EventHandler
 		}
 		if (Op() && Leg(mo, "onToThePumpCorridor" .. tag, 3))
 		{
-			Check("inThePumpCorridor" .. tag, mo.pos.x > 1152 && mo.pos.x < 1216 && mo.pos.y > 288 && mo.pos.y < 672 && abs(mo.pos.z - 216) < 1, PStr(mo.pos));
+			Check("inThePumpCorridor" .. tag, mo.pos.x > 1152 && mo.pos.x < 1216 && mo.pos.y > 288 && mo.pos.y < 672 && abs(FloorAt(mo.pos.xy) - 216) < 1, String.Format("%s, the floor %.0f", PStr(mo.pos), FloorAt(mo.pos.xy)));
 			Next();
 		}
 	}
