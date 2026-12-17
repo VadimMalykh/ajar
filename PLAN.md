@@ -64747,14 +64747,16 @@ cr0 <-> cr1): 12 misses, all of one place: from the copy, the changing room, the
 room, at each of the three levels of the bath, every place but those four is out of reach (the copy and the secret
 night room hang on the swimming bath: its pane and its passage). Nothing else. On the new map: none.
 
-**At the very start, before the bolt is drawn** (measured, not mended: for the session to decide). MODE=16 and 17:
-P's door opened from the changing room (as in play: it stays open while P is low), BLUE taken where it leans in P and
-hung, and the player running at once back out through P's door:
-- **BLUE in 101: he gets out**, 1.3 s after the hanging (P about 14, the door held from 16), and the door shuts
-  behind him: he is in the changing room with BLUE in P (P at rest 95.9), the door held and the back stair's door
-  still bolted. **Shut in** with empty hands, as before: the new way does not help before the ledge.
-- BLUE in 102 (on the gallery): not out. P fills fast from 102 (67 after 1 s); the door shuts before he is down the
-  gallery's stair, and he swims in P with BLUE hung over him (in P, which is not shut in).
+**At the very start, before the bolt is drawn** (found by MODE=16 and 17 on the first build, then mended by the session):
+P's door opened from the changing room, BLUE taken where it leans in P, hung in 101, and a run at once back out: the
+door shut only from 16 of water, the player was out after 1.3 s (P about 14), and it shut behind him: in the changing
+room with empty hands, BLUE in P (95.9), the back stair still bolted. Shut in as before. (From 102 he does not get out.)
+**The mend** (`AjarPressureDoor`, water.zs; flags in args[4], set by `pressure(..., relief=GD_TAG)`, P's door alone):
+- flag 2: the door is held, and shuts at 8 a tic instead of 4, as soon as water RISES at its sill (0.5 or more, and more
+  than on the tic before by 0.02); at rest or falling it is held from 16 as every other one.
+- flags >> 8, the tag of the bolted door on its dry side (61): if a living player is on the dry side with the door shut
+  and held all the same (the door waits on anyone in its way, so a monster in the doorway can let him out), that bolt is
+  drawn for him, once. It gives the upper floor without the ledge, but only to one who would be shut in.
 
 ### 2. The slow music after the Pair's company
 
@@ -64800,13 +64802,18 @@ All on one full build of the committed code (1eed8ab), its two packages (the pla
   P's door (USE refused, "The water holds this door shut."), through the back stair's door, up both flights to cr1
   (7.3 s) and on to the pump corridor (4.1 s). **MODE=15** (-nomonsters) 3/0 and six shots: a USE from the changing
   room does nothing; a USE from the stair's foot opens both doors (the first build failed here: the line's front, above).
-  **MODE=16, 17**: the start case above (5/0 each: the runs were made). **MODE=21** 17/0: the company comes (12 by
+  **MODE=16, 17**: the start case above (then a measure, 5/0 each). **MODE=21** 17/0: the company comes (12 by
   the hall, the tunnel's taken away), nothing changes; all but one down, the one alive holds it; all down, the count
   runs; one raised by `RaiseActor` holds it again; down again: not at 349, slow at 350; never fast again in the hall,
   the night room and the tunnel; a save and a load in between keep it all; two changes in all. **MODE=22** 16/0: one
   of the company kept alive (still), steps in and out of the night room, the cooling hall, the hall and the tunnel:
   fast until 4199 after the first came, slow at 4200 and after.
 - WATER MODE=1 10/0, MODE=8 4/0.
+
+After the start case's mend (P's door, above) all these modes ran again on the last round's code, no check failed, with
+**MODE=16, 17** now checks (7 each): the run from the nearest he can hang BLUE (x 704 for 101; from the gallery for 102)
+ends at the shut door, the back stair's door still bolted; the player put in the changing room all the same: the bolt is
+drawn. Not run: a monster standing in P's doorway.
 
 ### Not verified
 
@@ -64822,5 +64829,4 @@ All on one full build of the committed code (1eed8ab), its two packages (the pla
 
 ### Owed
 
-Nothing of this task: what was asked is built. The start case above (BLUE in 101, out at once: shut in before the
-ledge) is the session's to decide.
+Nothing of this task: what was asked is built.
