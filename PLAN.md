@@ -204,6 +204,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     maybe use it more in some puzzles later after map07?" (The picture is of MAP08; he writes map07.) "If some tasks
     are big, just add them to plan": so it stays here, not built with those notes. Nothing is left to find out
     before it: what waits is his yes to MAP17 (the design above), then MAP20's design.
+  - ~~**MAP17: the returns room**~~ **Built 2026-12-17** (Vadim, the same day, to the session's recommendation of the
+    design's way 1, one special order needed for the way out: "Yes let's go as recommended"; "MAP17: the returns
+    room, as built", near the end; 19 door actions, nothing stuck, no solution without the blank). **Not played by
+    him.** His to judge: see MAP17, below.
+  - **Owed still: MAP20's** (a pipe of his own laying): its design first, to Vadim. Nothing designed, nothing built.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -307,8 +312,13 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   actions, nothing stuck, no solution without the Flip). Headless only; for him to play: `MAP=FLIP ./run.sh`.
   **The room's design is written, for him to read** ("The Flip in MAP14: the room in the fitters' store", at the
   end): id's store whole, the Flip and its frame in the middle aisle, two of id's closets behind glass as its sides
-  (a lever, then key 3 in a cage), key 3 a second lock on the safe room; in the classic package only. **Owed:
-  the room itself. Nothing of it is built; it waits for his word on the design** (the lab is there to judge it by).
+  (a lever, then key 3 in a cage), key 3 a second lock on the safe room; in the classic package only. ~~Owed:
+  the room itself.~~ **Built 2026-12-17** (Vadim, the same day, to the recommendation, three door actions and key 3 a
+  second lock on the safe room: "Yes let's go as recommended"; "MAP14: the fitters' store with the Flip, as built", at
+  the end, with what differs from the design: the cage stands straight across the aisle from the lever, behind bay 7).
+  **Not played by him.** His to judge: the squeeze in the canteen's west wall (small from the start, partly behind a
+  table and a zombie), the goods hatches over the squat doorways, whether the corridor to the store is too bare, RED's
+  new place by the canteen's wall (classic package only).
 
 ### All maps from 17 on
 
@@ -335,6 +345,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP17 "Made to Order"
 
+- The returns room was built 2026-12-17 ("New doors in maps 8 to 13", the blank door used; "MAP17: the returns room, as
+  built", near the end). Nothing of it owed; **not played by him**. His to judge: whether he sees by the two lamps that
+  the shutter wants the bay's order and a returned one; whether the notes in the returns room say enough of what each
+  chute is for; the four imps there; the megasphere for both returned orders.
 - "The line delivers" was built 2026-12-04 ("MAP17: the line delivers, as built (2026-12-04)", at the end): the
   press in the cell runs from the start over the last 64 of the belt before the hatch; the STORES lever in a niche
   of the hall's west wall north of the chute sends ten things down the line once (five supplies, two imps, a
@@ -846,8 +860,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
-  Agreed 2026-12-11: the store in MAP14 as the Flip's room (it fits south of the canteen), the hall
-  in MAP13 ("MAP27's parts in the maps 11 to 20: the placement", at the end).
+  Agreed 2026-12-11: the store in MAP14 as the Flip's room (it fits south of the canteen; **built 2026-12-17**, "New
+  doors in maps 8 to 13", the Flip; not played by him), the hall in MAP13 ("MAP27's parts in the maps 11 to 20: the placement", at the end).
 - ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
   2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
   cabinets and the rest), the three signs and eleven other wall pictures smaller and lower, the store's bench tops
@@ -1525,8 +1539,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   and a box of shells at the foot of the tall pier; **not played by him**); the cistern in MAP20 (2026-12-11:
   "MAP20: the cistern, as built", at the end; a doorway with the plate INSTITUTE SUPPLY in the pump house's north
   wall, a stair of ours down and round to id's mouth, the cistern with its depth marks, a medikit and a box of
-  shells in the nook behind the pool; **not played by him**). **Left:** the store in MAP14 with the Flip (its two
-  shut doors are 68 high, id's opening, and squat: to be looked at when the store is built).
+  shells in the nook behind the pool; **not played by him**). ~~Left: the store in MAP14 with the Flip~~
+  **built 2026-12-17** ("MAP14: the fitters' store with the Flip, as built", at the end; its two squat shut doors are
+  goods hatches now; **not played by him**).
   **The four built wings read as stuck on** (Vadim, 2026-12-11, after seeing them: "completely empty - no monsters,
   items", "all out of normal player route (no doors, keys, secrets)", "looks as artifically added"; "make them more
   like organic and natural parts of the maps"). So "nobody lives there" and "a plain find" of the placement are
@@ -1534,8 +1549,8 @@ frame, door, key or monster moves, and the proofs stay as they are.
   each of the four maps a door of the level's own leans deep in the wing (MAP11 RED, MAP13 GREEN, MAP17 BLUE,
   MAP20 GREEN), residents, an ambush on that door, supplies, the doorway open to monsters; MAP20's nook a counted
   secret with a megasphere, its stair rebuilt so that monsters walk it. **Not played by him**; his to overrule:
-  which door moves in each map, the megasphere, MAP11's lobby without RED. The store in MAP14 is on the route by its Flip anyway; it
-  takes residents and supplies by the same rules when it is built.
+  which door moves in each map, the megasphere, MAP11's lobby without RED. The store in MAP14 is on the route by its Flip; it
+  has residents, supplies and an ambush on its key by the same rules.
 - **B: a part of MAP25's Entryway in an earlier map, as MAP27's parts are** (Vadim, 2026-12-11, when way A of
   "more of Entryway" was chosen and a part of it as a room of the past Institute was looked for: "Also if we do this
   way, we can later do like for map27 - show that parts in some earlier maps too"). **Nothing to build now:** no part
@@ -1698,7 +1713,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP21's once its proof has a process of its own. MAP08, 11, 22 and MAP15's secret frame keep their one-door
    frames. This replaces 11's "first the maps (his to say)". Not chosen by that word, since the session put two
    ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it); chosen the
-   same day: the wall shut behind him (Owed, MAP34).
+   same day: the wall shut behind him (Owed, MAP34). The Flip in MAP14 and the blank door in MAP17 (in place of MAP10
+   and MAP18) built 2026-12-17; next the blank door in MAP20, its design to him first.
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
@@ -64350,3 +64366,312 @@ Doom's stone, where MAP10, MAP22 and MAP30 have MAP22's opening (sill 48, top 14
 The walk through or the fullest test of every map, 0 failed but for one chance failure: MAP32 MODE 3 killedOnTheDemo4
 (known from before; 1 of 5 runs). squarecheck 0; every proof 0 stuck. The end's pictures of MAP11, MAP17 and MAP29 were
 taken again (the columns' papers and the gate's bench were in them).
+
+## MAP17: the returns room, as built (task map17-returns, 2026-12-17, built by a worker on Opus)
+
+The design above ("The blank door in MAP17: the returns room"), way 1, as Vadim agreed on 2026-12-17. What differs
+from it is said where it stands, and gathered under "Not as designed" at the end.
+
+### What stands where (tools/map_dispatch.py; coordinates as the generator's)
+
+- **The plate in the hall's south wall** (x 336..400, sector id DOOR_B = 2, AJTRIM, the picture AJDRETP: a steel
+  plate with ribs, a hazard foot and a RETURNS plate over it). It rises with steel door B. Its lamp stands on a
+  post at (420, 8) (a 24x16 stand, floor 64), args (CELL_N + 1, 1): red while door B is shut, green once it opens.
+  Behind the plate the squeeze (x 344..392, y -32..-16, ajarmap.squeeze): he goes through with empty hands only;
+  with a door in hand it stops him, as every squeeze.
+- **The returns room** (x 128..624, y -544..-32; the Institute's look of MAP11 as the hall's: CK walls). Three
+  bands east-west: the press's chute at y -144, the kiln's at y -336, the returns belt at y -496.
+  - The returns hopper RETURNS (thing id 174, at (176, -496), args LINE, SCALE, CHUTE, 1: a returned crate),
+    its plate AJDRETS on the hopper's face; its belt runs east to **frame 106** at (624, -528..-464), plain, empty.
+  - **107 PRESS** at (128, -176..-112) and **108 KILN** at (128, -368..-304), in the west wall, each at the head of
+    its chute, with its name (AJDRNP, AJDRNK) over it.
+  - **BLANK** (MAP08's, args[1] 14) leaning at (176, -240), between the two chutes, face east.
+  - The two notes, AJDNR1 (the press's: RED, GREEN, RED) on the west wall by 107 and AJDNR2 (the kiln's: GREEN, RED,
+    GREEN) by 108; each again on a board at its checker (AJDNR3 in the press hall at x 1248..1312, AJDNR4 by the
+    kiln's scale at x 1472..1536), with a small RETURNS plate and a lamp: the returned order filled.
+  - **The cabinet** in the east wall (x 624..640, y -272..-208, sector id CABINET = 6, picture AJDRCAB), the
+    closet behind it with a megasphere at (664, -240); opened by AjarOrderGate (DoomEdNum 20730, args (6, 2)) when
+    both returned orders are filled.
+- **The chutes** (belts of their own, Scroll_Floor tag CHUTE = 903, north; the hatches 40 high pass a crate and
+  nobody else, a crate 32 high and the player 56):
+  - the kiln's: east through hatches at x 624..768 (the room's wall, the duct, the kiln's wall), a corner at
+    (768..832, -336) with the 48 buffer, north to y -288, onto the kiln's belt west of the scale (by GREEN's far
+    side at 103) before the tunnel.
+  - the press's: east through the hatches at y -144 into the kiln's north-west corner, a corner, north along the
+    kiln's west wall, a hatch through the wall into the press hall (x 768..832, y -64..0), north along the press
+    hall's west wall under the hall's window, a glass hatch into the cell (y 144..160), onto RED's belt (y 256) in
+    the cell before the press's head at x 928. Behind glass and curbs everywhere: the player walks the press hall as
+    before and reaches round behind no far side.
+- **The shutter** gets two lamps on posts (16x16, floor 80) beside it on the wing's side: RETURNS (2168, 120),
+  args (0, 3), lit when one returned order is filled; BAY (2168, 8), args (CELL_N + 2, 4), lit with the bay's
+  order. Small plates over them (AJDNL2 RETURNS, AJDNL1 BAY). The shutter itself opens by AjarOrderGate (20730,
+  args (SHUTTER, 1)) at (2100, BY): the bay's order and one returned order, either, in any sequence.
+- **Fights**: the room's company is four imps (40 + DOOR_B, near 480: they come once he is near the room after the
+  plate rose), at (520, -240), (300, -416), (560, -64), (440, -416); a medikit (200, -416) and two handfuls of
+  shells (480, -64), (560, -416). The budget on Resident: monsters 10510 hp, ammunition x2.291 a hp (main 2.290),
+  health 0.030 (main 0.028); the classic wing reckoned against it passes (x2.293, 0.030). Three things moved off
+  the new chutes: the ring's imp (850, -380) to (900, -410), the box of shells (840, 40) to (888, 40), GREEN's
+  second imp (850, 60) to (900, 60).
+
+### The code
+
+- `src/zscript/map17.zs`: AjarHopper watches its own crates (a second one, tid 174, issues returned crates:
+  `returned` set, args[3] 1); on a CHUTE sector a crate's progress is counted along y. AjarChecker's args[2] is the
+  returned order (131 at the press, 313 at the kiln, in the game's digits RED 1, BLUE 2, GREEN 3; the bay's 213
+  stays its own order), args[3] spare, args[4] which. A returned crate is read again whenever it has a stamp more
+  (belt.zs: `readWith`, so a crate going round is read at each pass); while its stamps are a proper beginning of a
+  returned order still wanted, either checker's, the checker says nothing (`onItsWay`); a wrong one is refused
+  with "%s wants %s for returns. This one came %s."; the full order fills the returned order (`filled2`). A hall
+  crate at a checker whose own order is filled passes unread, as before. AjarOrderGate (new, 20730) opens the
+  shutter or the cabinet; the old shutter opening by the bay's order alone is gone. AjarCheckLamp modes 1 to 4.
+  CheckerOpened(40 + tag) also counts a gate's opening.
+- `src/zscript/map17returns.zs`: the room's test modes 13 to 19.
+- `tools/gfx_dispatch.py`: the room's pictures (the plate, the cabinet, the chutes' names, the shutter's plates,
+  the notes and boards of the two returned orders, RETURNS on the hopper); all are MAP17's own AJD* textures (a
+  new entry in I1.SIGNS would renumber later maps' textures).
+- `tools/solve.py`: `cut` in a sights line: `{blank: (frames)}`, the frames the blank may be cut at for that
+  line to hold. `tools/dispatch_lines.py` (new): the lines' topology checked apart (8 checks, 0 failed).
+
+### The model (tools/solve.py, MAP17's PUZZLE)
+
+| | door actions | states | stuck | can be lost |
+|---|---|---|---|---|
+| MAP17 with the returns room | 19 | 1,488,903 | 0 | the cabinet, key k, key r |
+| the design's lines (no returned crate filling the bay's order) | 21 | 1,488,903 | 0 | the same |
+| without BLANK, RED, GREEN, BLUE, VIOLET or the Pair | no solution, each | | | |
+
+19, not 21: the solver fills the bay's order (GREEN, BLUE, RED) with a returned crate. With BLANK joining 106 to
+108, a returned crate starts at the kiln and is stamped GREEN there, so GREEN need not be hung in 101 for the hall's
+crates; the leaf takes GREEN's place in 102 and the bay is filled by the crates from the returns room (BLUE in 103,
+RED in 104, a leaf in 105). Two door actions fewer than the design's lines (GREEN into 101 and the swap). The game
+allows it (a returned crate is a crate at the bay), and MODE 1's walk now goes that way. The way through, in the
+solver's words: orders 1 and 2 as before; RED from 101 to 103 through GREEN; into the returns room, BLANK cut at
+106 and hung in 108; GREEN RED GREEN at the kiln; BLUE into 103 for RED, RED into 104, a leaf into 105, the other
+leaf into 102 for GREEN; the bay's order; the night room as before.
+
+### Tested (full builds of the branch, plain and classic, into the task's scratch; MAP17's smoke modes)
+
+Every mode 0 failed. The returns room's modes (`src/zscript/map17returns.zs`):
+
+- **MODE 13, the story** (28 passed): the plate up with door B (to 56); the squeeze refuses him with RED in hand and
+  lets him in with empty hands; BLANK cut at 106 and hung in 107; RED GREEN RED filled at the press by the first
+  returned crate (it went every stretch of the press's chute: the corner in the kiln, the hatch into the press
+  hall, the cell, onto RED's belt at y 272, 16 off its middle, under the press); RETURNS lamp lit, shutter and
+  cabinet shut on the one; BLANK moved from 107 to 108 (still cut at 106); GREEN RED GREEN filled at the kiln by
+  the kiln's chute; the cabinet opens, the megasphere taken; the shutter still shut; the bay's order the old way;
+  the shutter up on the two.
+- **MODE 14, cut at 107** (BLANK hung in 106: 106 feeds the press's chute for good): one returned crate fills order
+  1, then order 2, then the press's returned order, every time by the press's chute.
+- **MODE 15, cut at 108** (hung in 106): the kiln's returned order by the kiln's chute; the shutter stays shut on the
+  returned order alone; the bay's order then filled by a returned crate (G B R): the shutter up.
+- **MODE 16, the merges**: hall crates and returned crates on one belt, 1 minute each: A, onto RED's belt before the
+  press (hall 8, returned 6 past the press) and B, onto the kiln's belt by GREEN's far side (hall 8, returned 7 on
+  the scale), RED and GREEN hung in outlets; none taken back anywhere but at the line's end.
+- **MODE 17, ten minutes** with both hoppers issuing (RED 101, GREEN 102, BLUE 103, BLANK 106 to 108): each hopper
+  issued again in every two minutes (hall 18, returned 19 crates), none taken back away from the line's end.
+- **MODE 18, save and load** with BLANK cut and hung and a returned crate on the press's chute: loaded as saved, the
+  crate on (still returned, the same crate), stamped RED after the load.
+- **MODE 19, the views** (21 pictures; again with +vid_preferbackend 2, GLES: nothing seen through 106, 107, 108 or
+  the hatches that should not be).
+
+MAP17's other modes: MODE 1, the walk by the new way (76 passed: the way above, the night room, the level exited);
+2 (31), 3 (39), 4 (8), 5 and 6 (views), 7 (21), 8 (13), 9 (12), 10 (9), 11 (5), classic 12 (23). On the last
+commit's build: 1, 7, 8, 10, 12, 13 to 16, 18; on the build before it (the same but for the block by the kiln's
+merge, the cabinet gate's place and the stores' lamp rule): 2 to 6, 9, 11, 17.
+Modes 7, 8 and 10 (the stores) at first failed `...CheckersTookNoNotice`: their lamp rule counted the RETURNS plate's
+red lamp as lit; the rule now counts its green.
+
+Proofs: MAP17 as above; every other level's proof lines the same as main's build. mapcheck: the same two SLOTs as main
+(the wing's racks), no new problem (a 32-wide nook between the kiln's merge and the press's corner was closed by a
+block; mapcheck now knows AjarCheckLamp's radius, 6). itemcheck, thingcheck: 0. portalcheck --shown: the same five
+as main; 106 clean; 107 and 108 name the hall (floor 0, ceiling 256: outside their openings). budget: x2.29, health
+0.030 a hp (main 0.028). pkgdiff against main's packages: MAP17's map, its new textures, AJDNB3 (the shutter's note
+without its old BAY plate: the plate is on the wall now), mapinfo.txt, zscript.zs, belt.zs, map17.zs and the new
+map17returns.zs; in the classic package MAP17 alone.
+
+Not tested: a monster or barrel at a hatch (40 high: the player is 56, every monster 56 or more, a barrel 42, a
+crate 32; by the heights, not run); the room's company
+against a real player (they come when he is near the room after the plate rises: MODE 1 sees them, it does not
+fight them).
+
+### Not as designed
+
+- The orders' digits: the brief said "121 / 212"; in the code RED is 1, BLUE 2, GREEN 3, so RED GREEN RED is 131
+  and GREEN RED GREEN 313. The orders are the design's.
+- 19 door actions, not 21 (above).
+- The room's company comes by door B's cause with `near` 480 (no new ambush cause for the blank taken).
+- `no_stray`/SealedPlace is not used: MAP17 has no Stray; the squeeze keeps every door out of the room and BLANK in.
+- The press's chute runs through the kiln's north-west corner and along the press hall's west wall (the first
+  check of the build in the design); it fits, so the fallback (the room north of the hall) was not needed.
+
+### After the session's look at the pictures (2026-12-17)
+
+The returns hopper's front is 64 deep (the room is 160 high, the hall 256) and its name stood 60 down the picture, so
+it was cut off: 20 higher now. Both hoppers' mouths are steel from below (they had the rooms' ceiling lights). Built
+in one round with MAP14's store.
+
+## MAP14: the fitters' store with the Flip, as built (task `map14-store`, 2026-12-17; a worker on Opus for Claude on Fable)
+
+The design is "The Flip in MAP14: the room in the fitters' store" (above), with the coordinator's picks of 2026-12-17:
+closets option A (PINK's side in a closet of ours behind bay 7, across the aisle from closet 12), the proofs kept in
+map_parts, the squeeze in the canteen's west wall, frame 102 in id's line 328, both closets seen through glass, the
+squat mouths shut by pictures of MAP14's own. The classic package only: the plain package's MAP14 is byte for byte as
+before (`same_as_plain`, sha1 de586d023a51), and nothing of MAP27, its eve or the parts lab changed.
+
+### What stands where
+
+Made by `tools/map_parts.py` `level14` (tools/classic.py `levels()`: MAP14). The store is Doom II's MAP10 store (the
+eve's part STORE, dressed as MAP27's eve has it) at MAP10's (x, y) + (-832, -3264): x -512..1088, y -2304..-960 in
+MAP14, south of the canteen and west of nothing of the level's own. MAP10's coordinates below unless said.
+
+- **The way in** (MAP14's coordinates): a squeeze (ajarmap.squeeze: empty hands, no monster) in the canteen's west wall,
+  (-448, -256)-(-448, -208), 36 degrees left of straight ahead from the start (0, -840) facing north. Over it on the
+  canteen's side a plate FITTERS / STORE (AJIQ314S, gfx_institute2.bay_sign on the wall EX), the line lit 240 against
+  the canteen's 190; on the corridor's side CANTEEN (AJIQ314C on CO). The wall there was free (no frame, gap, button or
+  hanging; RED's frame 101 is at y -576..-512).
+- **RED moved** (in the classic copy only): from (-400, -330) to (-400, -440), between the west wall and the north-west
+  table, 72 north of its frame 101. Where it stood it hid the squeeze from the start (view 0); now RED is 45 degrees
+  left of straight ahead, the squeeze 36, apart on the screen. The canteen's fight is as it was.
+- **The corridor** (ours, one sector, 160 high, light 176, the Institute's CO / FC / KC as MAP11's and MAP13's): west
+  from the squeeze (x -656..-464, y -320..-160), south (x -656..-528) to y -1120, a step west (x -784..-528, y
+  -1248..-1120), south again (x -784..-656) to y -1856, east under the store (y -1984..-1856) to x -160, and north
+  (x -352..-224) into id's doorway 1. Dressed with eve27's things: the notice board and its bench on the first run's
+  west wall (y -960), the fire point on the step's south wall, SAFETY FIRST on the east run's end wall, three shut doors
+  of the Institute (AJIU300, MAP13's) on the run walls; 109 of free way past the bench (asserted 64). Residents: a
+  sergeant on the step (-720, -1184) and an imp in the second run (-720, -1700), deaf. Supplies: two stimpacks, a box of
+  bullets, a box of shells.
+- **Frame 102**: cut into id's line 328 (the south-west block's east face) at 48, **y 1456..1520**, not at its north
+  end (y 1472..1536) as the coordinator asked: there `cut_place` refuses (behind it is not void: line 262, the block's
+  north wall runs along the stub's box). 16 south of the asked place; level14 asserts the refusal and notes it.
+- **The Flip** (kind 20, YELLOW and PINK: ajarmap.flip) leans at (1024, 1584) against the block's north face, facing
+  north, round the corner from frame 102, on the walk between the blocks that the way in follows.
+- **Closet 12** (YELLOW's side): raised to 136 (a far side wants 96); its walls re-laid (CK, 160: offset 32). YELLOW's
+  far side (id 204) in its west wall (id's line 965 at 16: y 1760..1824). Door 15's opening (8..76) is glass now
+  (id's line 970: AJPANE, blocking, projectiles and shots stopped; id 1403). **The lever** (id 1401, AJI14LV, a switch
+  with AJI14LVN) on its south wall (line 964, x 904..968): Door_Open of the cage's gate (tag 1410), once, and it stays.
+- **Our closet behind bay 7** (PINK's side; ours, CK / FC / KC, floor 8): bay 7's bench off (16 of the eve's things),
+  its back (id's line 259) a seam into a glass strip x 1344..1352 (8..76, as door 15) whose east face is a pane (id
+  1404); the showcase x 1352..1392 (no way in), brass bars (AJGRIL) at x 1392 over y 1760..1824 (a bars sector 16 deep,
+  96 high), the cage x 1408..1456, y 1744..1840, key 3 at (1432, 1792), its gate (ajarmap.steel, tag 1410, mouth id
+  1402) at x 1456..1472, the closet before it x 1472..1520, PINK's far side (id 206) in its east wall (y 1760..1824).
+  The two panes face each other across the middle aisle: from the lever, through both, the bars, key 3 and the gate are
+  seen (views 12, 13), and the gate is heard (Door_Open's sound). From PINK's side the key is not seen while the gate
+  is shut (the gate faces PINK, the bars face the glass).
+- **The safe room's door** (line 301): lock 46 ("23": "Two locks: 2 and 3. You need both keys."), its faces AJIU314S
+  (the canteen's LB with SAFE and the plates 2 and 3) and AJIU314T (inside, EV).
+- **id's other two mouths** (280 and 374, 128 wide under a head 68 high): MAP14's own pictures AJPQS280 and AJPQS374
+  (gfx_parts.hatch): a goods hatch, the roller shutter down with GOODS stencilled on its slats, its bottom bar striped
+  yellow and black, a brass plate on its rail. The lab's AJPMS280 / AJPMS374 are as they were.
+- **Finds** where id hides one (no counted secret anywhere in the store or the corridor, asserted): a medikit in closet
+  5 (id's soul sphere), a cell charge (2047) in closet 34 (id's cell pack), a box of shells in closet 49 (id's
+  berserk). Closet 34 open as on the eve.
+- **The store alive** ("The wings alive"): residents, deaf, none within 300 of the mouth or the squeeze (asserted):
+  imps at (1184, 2016), (864, 2016), (1760, 1632), sergeants at (1440, 1568), (1760, 1248), demons at (1184, 1120),
+  (1760, 1120), a chaingunner at (1760, 2016) (id's hard-skill spots). **Key 3's ambush** (cause 3): imps at (800, 1600),
+  (930, 1620), (560, 1720) on the way out, two demons 3 seconds after at (470, 1800), (640, 1900); in the canteen outside
+  the squeeze two sergeants (-280, -240), (-220, -320) and an imp (-360, -300) (MAP14's coordinates), facing it.
+  Supplies in the store: a stimpack, a box of shells, two medikits. By skill (skills_note): 1: 1 + 2 + 1 ambushers
+  (demon, imps, sergeant), 1 demon, 2 imps, 1 sergeant; 2: 2 + 3 + 1 ambushers, 1 chaingunner, 1 demon, 3 imps, 2
+  sergeants; 3 and up: 2 + 4 + 2 ambushers, 1 chaingunner, 2 demons, 4 imps, 3 sergeants.
+- **Budget** (budget.py, Resident): the plain level 67780 of ammunition against 31890 hp (x2.125), heal 0.0226 a hp;
+  with the store 74420 against 33190 (x2.242), heal 0.0249: neither ratio below the plain level's.
+
+### The models (tools/solve.py unchanged)
+
+Kept in map_parts.CLASSIC_PUZZLES, proved by tools/build.py as "MAP14 classic" and "MAP14 store" (and listed by
+tools/solvecheck.py with map_parts):
+- **MAP14** (plain, as ever): 8 door actions, 1427 states, 0 stuck, nothing lost.
+- **MAP14 classic**: the plain PUZZLE with the safe room's walk "23", the squeeze both ways (canteen, store) and key 3
+  in the store, `optional=("store",)`: 8 door actions, 2294 states, 0 stuck; can be lost for good: the store (in 386
+  of the states, every one of them holding key 3: past VIOLET a door is always in hand, and the squeeze wants empty
+  hands). What is lost with it then is the store's residents, supplies and finds only (level14 asserts that nothing in
+  the store or the corridor is other than a monster, a supply, a door or key 3, and no secret sector).
+- **MAP14 store** (the store by itself; the solver does not model the Flip beside a lift): 4 door actions with the
+  Flip's pick-up (hang onto YELLOW, the lever L, down, hang onto PINK, key 3, out), 30 states, 0 stuck, nothing lost.
+  Without the Flip, no solution.
+
+### Tests (src/zscript/map14store.zs, Map14StoreTest; registered on MAP14 in mapinfo.txt)
+
+On the packages built from this task's code (scratch build; `smoke` with both packages unless said), 0 failed:
+- **MODE 1** (map14.zs, the level's walk), the plain package alone: as before. With the classic
+  package (tools/smoke_MAP14_1c.cfg: the walk is 1455 tics longer): down the gap to the canteen the walk fetches key 3
+  by the store (Map14StoreTest.Errand, while the level's clock stands): empty hands, the squeeze, the corridor, the
+  Flip taken, hung onto YELLOW, the lever (the gate up), back, taken down and hung onto PINK, key 3, back, out by the
+  squeeze; then the safe room opens with 2 and 3 and the walk ends as before (23 errand checks, 61 in all).
+- **MODE 2** (the tour), both packages: as before.
+- **MODE 3** (the store, 44 checks, real USE presses and walks): the safe room's door shut with key 2 alone (its lock
+  46); RED taken, the squeeze refusing it (he stays in the canteen; the words are not always said, as MAP12's test bay
+  notes: the engine's BlockingLine), RED hung in 101; in by the squeeze with empty hands; the corridor; the Flip taken;
+  the wrong order: hung (YELLOW), taken down, hung again (PINK) and through it: the gate shut, the key out of reach, USE
+  does nothing from PINK's side; back; taken down, hung (the third hang, YELLOW), the lever: the gate 124 up and
+  staying up; back; down, hung (PINK), key 3; key 3's ambush: all 8 came (0 spots left): 3 imps 28 to 38 tics after
+  the key and 2 demons 153 after in the store, 2 sergeants and an imp in the canteen; out by the corridor and the
+  squeeze; the safe room's door open with 2 and 3.
+- **MODE 4** (save and load between the two hangs): hung onto YELLOW and the lever thrown, saved; hung again (PINK),
+  loaded: YELLOW hung, the gate up, the lever thrown; hung again: onto PINK, walked through.
+- **MODE 6**: the canteen fought (shots for 20 seconds by the squeeze; 71 of the level's monsters woke): the 10
+  residents (store 8, corridor 2) stay asleep where they stood (all 10 heard the shots and took him for their target,
+  as Doom's A_Look does for a deaf monster, and did not wake); with him in the corridor in sight of the canteen through
+  the squeeze for 10 seconds no monster came through, the residents still asleep.
+- **MODE 5** (views, both renderers: default and EXTRA="+vid_preferbackend 2"): 32 views and the automap, below.
+- **Checks** (`python3 tools/classic.py mapcheck|thingcheck|itemcheck MAP14`): mapcheck 249 sectors, 718 things, 92
+  monsters, 0 secret sectors; 382 WALL, all of them eve27's wall things (2030x..2032x: the eve's dressing, as MAP27's
+  store prints them), and 3 SLOT: closet 12's wide part behind its pane (x 976..1016 of MAP10, twice) and our showcase
+  (x 1352..1392): no way of the player's (he walks the narrow part of closet 12 from YELLOW to the lever). thingcheck
+  27: 24 SAME SPOT 20302/20312 and 3 more of the eve's dressing (MAP27 prints the same kind, 25 of them), none of ours.
+  itemcheck 0. portalcheck --shown: YELLOW's far side (204) names id's bays 13 and 16 (ceiling 80), frame 102 bay 50
+  (ceiling 80); in GLES, straight on and askew both ways (views 14 to 18, 24 to 31), nothing of them shows: left as
+  it is (the coordinator's pick 5) and listed here. budget: above. The build's own checks of the plain MAP14 as ever.
+- **pkgdiff** against main's build/ajar.pk3 and ajar-classic.pk3 (main 4649111): only MAP14's own: maps/MAP14.wad
+  only in the classic package; in ajar.pk3 the 8 new pictures (AJI14LV, AJI14LVN, AJIQ314S, AJIQ314C, AJIU314S,
+  AJIU314T, AJPQS280, AJPQS374), zscript/map14store.zs, and animdefs.txt (the lever's switch), mapinfo.txt (MAP14's
+  handler), zscript.zs (the include), zscript/ajar.zs (MAP14's modes 3 and up to its own handler), zscript/map14.zs (the
+  errand). Every other entry identical.
+- **The proofs**: only MAP14 classic and MAP14 store were proved anew; every other level's proof was kept (its key
+  unchanged). tools/solvecheck.py map_parts lists the two.
+- PARTS MODE 1 and MAP27 MODE 4 (the eve's house, every arch and closet both ways): PARTS MODE 1 14 checks, 0 failed; MAP27 MODE 4 69 checks, 0 failed (both on the packages of this task; their maps byte for byte main's, pkgdiff; ajar.zs differs only in MAP14's dispatch line).
+
+Views (PNG, the task's scratch folder, gone with the merge): views/default and views/gles, v00..v31 and automap.png;
+views/index.txt says what each is. Among them: v00 the squeeze from the start (beside RED), v01 FITTERS STORE, v02..v05
+the corridor, v07/v08 the Flip by the corner and frame 102, v09..v11 the aisle with both closets' panes, v12/v13 from
+the lever through both panes, the gate shut and then up, v14..v18 through the hung Flip each way, v19/v20 the goods
+hatches, v21/v22 the safe room's door (2 and 3), v23 CANTEEN, v24..v31 through the Flip askew.
+
+Scaffolding: god mode (MODE 6 buddha), no target but in MODE 6; in MODES 3 and 4 every monster taken out at the start
+(the ambushers come later, kept until counted, then taken out); the safe room's door reached by a pose on the top floor
+(MODE 1 walks the lift); views posed, the monsters frozen and put back where they stood for each.
+
+### Decided in the making (not in the design)
+
+- RED's place in the canteen (above); frame 102 at 48 along line 328.
+- The corridor's course (west, south, a step west, south, east, north), its dress and the two residents in it.
+- The residents' spots (id's hard-skill spots), the ambush's spots, the supplies; closet 34's find a cell charge (2047)
+  rather than id's cell pack (17), and the store's supplies held down, to keep the budget's ratio near the plain
+  level's (x2.242 against x2.125).
+- The lever on closet 12's south wall, in the narrow part (x 904..968), seen from YELLOW's far side; the glass in door
+  15's opening and our 8-deep strip behind bay 7, both 8..76 (door 15's), so the sill is 8.
+- The goods hatch as MAP14's picture for the low mouths.
+
+### For Vadim to judge
+
+- The squeeze in the canteen's west wall and its plate from the start (view 0): small at that distance, the
+  counter of the north-west table hides the opening's foot; the canteen's zombie stands in front of it (the plain
+  level's, view 1).
+- The goods hatches over id's two low mouths (views 19, 20).
+- The corridor: long (three runs and a step), lightly dressed; whether it wants more.
+- The panes: the cage is seen from the aisle and from the lever, the gate rising behind the bars; key 3 small behind
+  them.
+- RED's new place (x -400, y -440), between the west wall and the table, to clear the way in's sight from the start.
+- Frame 102 16 south of the north end of line 328 (the north end is refused by cut_place).
+
+### Not tested
+
+- The fights themselves (MODE 6 fights the canteen only by shots; the store's residents and ambushers against him in
+  play).
+- Play on the easier skills (the thinning is the build's, skills_note).
+
+### After the session's look at the pictures (2026-12-17)
+
+The lever says what it opens, since the cage is in sight from it: "You pull the lever. Across the aisle the cage
+opens." (ajar.zs; before, the general line of a bolt drawn somewhere in the building). Built in one round with MAP17's
+returns room.

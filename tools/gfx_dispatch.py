@@ -21,6 +21,12 @@ Textures:
            3's note on it, and the two panels by the shutter, each with the
            stub of one of those sheets pinned to it (the top strip, the pin,
            the torn edge that matches)
+           The returns room's (PLAN.md, "MAP17: the returns room, as built"), the same way: the RETURNS plate in
+           the hall's south wall (returns_plate), the returns hopper's front with its name (hopper:RETURNS), the
+           names PRESS and KILN over frames 107 and 108 (name:), the returned orders' notes by them (rpress,
+           rkiln) and on boards at their checkers with a RETURNS plate (board:), the cabinet (cabinet), and the
+           plates BAY and RETURNS over the shutter's two lamps (label:). Own textures, not MAP11's SIGNS or
+           FACES: those are numbered across the maps that ask for them
   AJDSTOR  64x64  crates stacked in the store behind the hopper; AJDSTOF their lids (a flat)
   AJR<s><c> 64x128  a panel of the dispatcher's board (ajarmap.route_board;
            AjarHandler.BoardTick): s is the outlet (H the hopper's 101, P the
@@ -34,7 +40,7 @@ Sprites:
            first band's colour picks the name); AJBE-AJBH the same with more
            than three (a hatched top). A band: RED, GREEN, BLUE, or grey for
            any other stamp (the belt lab's 8). Frame = 4 * second + third.
-  AJQL A-C a checker's lamp: dark, red (refused), green (filled)
+  AJQL A-C a checker's lamp: dark, red (refused; the RETURNS plate's while it is shut), green (filled)
 A note is a picture of the crate as it is wanted: no words to read.
 """
 import random
@@ -44,7 +50,8 @@ from gfx import Img, shade, text, digit, DOOR_COLOURS, PAIR_COLOURS
 from gfx_bus import blend
 from gfx_cinema import paste
 
-ORDERS = {"press": (1,), "kiln": (1, 3), "bay": (3, 2, 1), "secret": (2, 1, 3), "blank": ()}  # what each note wants
+ORDERS = {"press": (1,), "kiln": (1, 3), "bay": (3, 2, 1), "secret": (2, 1, 3), "blank": (),  # what each note wants
+          "rpress": (1, 3, 1), "rkiln": (3, 1, 3)}                                   # (the returned orders)
 TORN = {"secret": 1, "blank": 2}                                                    # the sheets torn across: their tears
 BAND = {1: (214, 44, 34), 3: (46, 176, 66), 2: (52, 92, 222)}                      # RED, GREEN, BLUE
 GREY = (150, 150, 146)
@@ -147,10 +154,16 @@ def hopper(plate=False):
         for x in range(4, 64, 12):
             im.disc(x, y + 6, 1, shade(metal, 1.4))
     hazard(im, 0, 148, 64, 160, 8)                                  # the mouth's lip
-    if plate:
+    if plate is True:
         im.rect(12, 60, 52, 74, (222, 216, 190))
         im.frame(12, 60, 52, 74, (90, 84, 70), 1)
         text(im, "HOPPER", 15, 65, (170, 44, 36), 1)
+    elif plate:                                                     # the returns room's hopper: its own word
+        tw = len(plate) * 6 - 1
+        x0 = 32 - tw // 2
+        im.rect(x0 - 3, 40, x0 + tw + 3, 54, (222, 216, 190))        # (20 higher: its front is 64 deep, the hall's 160)
+        im.frame(x0 - 3, 40, x0 + tw + 3, 54, (90, 84, 70), 1)
+        text(im, plate, x0, 45, (170, 44, 36), 1)
     im.rect(0, 160, 64, 256, (30, 30, 32))
     return im
 
@@ -331,12 +344,15 @@ def paper(seq, w=40, h=56, seed=0, tilt=0, torn=0, part=None):
     return im
 
 
-def note_board(seq, seed):
-    """64 by 112, the board's top at row 0: the note pinned to the steel board."""
+def note_board(seq, seed, label=None):
+    """64 by 112, the board's top at row 0: the note pinned to the steel board; `label`: a plate under it (the
+    returned orders' boards: RETURNS)."""
     im = Img(64, 112, STEEL)
     im.frame(0, 0, 64, 112, shade(STEEL, 0.6), 2)
     im.noise(5, 1740 + seed)
     paste(im, paper(seq, 44, 60, seed), 10, 8)
+    if label:
+        GI.plate(im, label, 32, 74, 3)
     return im
 
 
@@ -383,8 +399,48 @@ def shutter_note(n, part, shift):
     im.rect(0, 248, 64, 256, shade(steel, 0.6))
     im.rect(24, 250, 40, 254, (200, 204, 210))
     paste(im, paper(ORDERS["bay"], 44, 60, 9), 10, 176)
-    if n:
-        GI.plate(im, "BAY", 32, 142, n)
+    return im                       # (its plates are by its two lamps since the returns room: label())
+
+
+def label(n, part, shift, word):
+    """A piece of wall 64 wide with a name plate on it over a lamp on its post beside the shutter (the post's top
+    at 80, the lamp 24 high): BAY, RETURNS."""
+    im = GI.on_wall(n, part, 64, shift) if n else Img(64, 256, (188, 184, 176))
+    GI.plate(im, word, 32, im.h - 122, n or 3)
+    return im
+
+
+def returns_plate(n, part, shift):
+    """The RETURNS plate in the hall's south wall (laid from the ceiling, 256): the wall, a lintel 60 over the floor,
+    under it a low steel plate (it rises with steel door B; a squeeze behind it), the room's name over it."""
+    im = GI.on_wall(n, part, 64, shift) if n else Img(64, 256, (188, 184, 176))
+    steel = (128, 134, 142)
+    im.rect(0, 192, 64, 196, shade(steel, 0.45))                     # the lintel
+    im.rect(0, 196, 64, 256, steel)
+    im.frame(0, 196, 64, 256, shade(steel, 0.6), 2)
+    for y in (212, 228):                                             # its ribs
+        im.rect(3, y, 61, y + 2, shade(steel, 0.75))
+        im.rect(3, y + 2, 61, y + 3, shade(steel, 1.25))
+    for x in (6, 57):
+        for y in (200, 251):
+            im.disc(x, y, 1, shade(steel, 1.4))
+    hazard(im, 2, 242, 62, 250, 6)                                   # its foot
+    GI.plate(im, "RETURNS", 32, 172, n or 3)
+    return im
+
+
+def cabinet(n, part, shift):
+    """The returns room's cabinet in its wall (laid from the ceiling, 160): a steel door 92 high (it opens to the
+    closet's 96 less 4), a handle, a slot of a lock."""
+    im = GI.on_wall(n, part, 64, shift) if n else Img(64, 160, (188, 184, 176))
+    steel = (112, 120, 128)
+    top = im.h - 92
+    im.rect(0, top - 4, 64, top, shade(steel, 0.45))
+    im.rect(2, top, 62, im.h, steel)
+    im.frame(2, top, 62, im.h, shade(steel, 0.6), 2)
+    im.frame(8, top + 6, 56, im.h - 6, shade(steel, 0.8), 1)
+    im.rect(48, top + 40, 52, top + 56, (60, 62, 66))                # the handle
+    im.rect(49, top + 30, 51, top + 35, (24, 24, 26))                # the lock
     return im
 
 
@@ -441,6 +497,18 @@ def make(out, notes={}, look=None):
     for name, (part, shift, what) in notes.items():
         if what == "shutter":
             put("textures", name, shutter_note(n, part, shift))
+        elif what == "plate":
+            put("textures", name, returns_plate(n, part, shift))
+        elif what == "cabinet":
+            put("textures", name, cabinet(n, part, shift))
+        elif what.startswith("label:"):
+            put("textures", name, label(n, part, shift, what[6:]))
+        elif what.startswith("name:"):
+            put("textures", name, GI.sign(n or 3, part, what[5:], shift, 64))
+        elif what.startswith("hopper:"):
+            put("textures", name, hopper(plate=what[7:]))
+        elif what.startswith("board:"):
+            put("textures", name, note_board(ORDERS[what[6:]], {"rpress": 5, "rkiln": 6}[what[6:]], "RETURNS"))
         elif what.startswith("stub:"):
             put("textures", name, stub(n, part, shift, what[5:]))
         else:

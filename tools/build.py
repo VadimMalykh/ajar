@@ -274,6 +274,9 @@ for level, mod in MAPS.items():
         continue
     puzzles = [(level, mod.PUZZLE)] if hasattr(mod, "PUZZLE") else []
     puzzles += [(f"{level} {part}", p) for part, p in getattr(mod, "PUZZLES", {}).items()]
+    # and a level's puzzles of the classic package (map_parts.CLASSIC_PUZZLES: MAP14 with the fitters' store)
+    import map_parts
+    puzzles += [(f"{level} {part}", p) for part, p in map_parts.CLASSIC_PUZZLES.get(level, {}).items()]
     for name, puzzle in puzzles:
         key = hashlib.sha1(solver + repr(puzzle).encode()).hexdigest()
         proofs.append(name)

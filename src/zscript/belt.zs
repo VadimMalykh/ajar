@@ -19,7 +19,9 @@ class AjarCrate : Actor
 {
 	Array<int> stamps;
 	Array<AjarChecker> readBy;
+	Array<int> readWith;        // how many stamps it had when each of readBy read it
 	Sector was;
+	bool returned;              // MAP17: issued by the returns hopper (AjarHopper args[3])
 
 	Default
 	{
@@ -97,8 +99,12 @@ class AjarCrate : Actor
 		AjarChecker k;
 		while (k = AjarChecker(ci.Next()))
 		{
-			if (k.home != CurSector || readBy.Find(k) < readBy.Size()) continue;
-			readBy.Push(k);
+			if (k.home != CurSector) continue;
+			// a checker reads a crate once; a returned crate (MAP17) again each time it comes round with more stamps
+			int i = readBy.Find(k);
+			if (i < readBy.Size() && (!returned || readWith[i] == stamps.Size())) continue;
+			if (i < readBy.Size()) readWith[i] = stamps.Size();
+			else { readBy.Push(k); readWith.Push(stamps.Size()); }
 			k.Read(self);
 		}
 		// MAP17: come off the line (out of a door into the night room), it is

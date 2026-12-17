@@ -68,7 +68,8 @@ ON_WALL = {20043, 20045, 20047, 20048, 20051, 20052, 20053, 20071, 20165, 20171,
            20422, 20460, 20461, 20463,
            20572, 20574, 20575, 20576, 20577, 20578, 20580, 20582, 20583, 20584, 20701}  # (the end room lab: a latch in its plate, the door D's thing before it, the
                                         # lamps, the painted letters)
-RADIUS = {3002: 30, 58: 30, 69: 24, 3003: 24, 3005: 31, 67: 48, 68: 64, 71: 31, 66: 20, 16: 40, 20462: 20, 20464: 40}
+# (20098: MAP17's checker lamps, AjarCheckLamp, radius 6: on a post against a wall)
+RADIUS = {20098: 6, 3002: 30, 58: 30, 69: 24, 3003: 24, 3005: 31, 67: 48, 68: 64, 71: 31, 66: 20, 16: 40, 20462: 20, 20464: 40}
 for t in m.things:
     x, y = t["x"], t["y"]
     s = sector_at(x + 0.5, y + 0.5)

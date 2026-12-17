@@ -106,7 +106,11 @@ A puzzle is a dict:
                 the player has to be in that frame's region.
                 dict(at=region, lines=[{door: (frames it may hang in)}]): an
                 emitter's button in `at`, and the arrangements of doors,
-                any one of which puts its beam on the sensor
+                any one of which puts its beam on the sensor. A line may also
+                hold "cut": {blank door: (frames)}: that blank is cut at one
+                of those frames (MAP17's returns room: {BLANK: (106, 107),
+                "cut": {BLANK: (106, 107)}} is the blank joining 106 and 107,
+                cut at either end and hung in the other)
 A door with barred=True (a rail before its far side) is never walked through.
 
 Two times (levels 21 on: the same rooms now and forty years earlier, then).
@@ -593,7 +597,8 @@ def _moves(p, state, nailed=False):
             loc = where[sg["through"]]
             ok = loc[0] == "frame" and p["frames"][loc[1]] == here
         else:
-            ok = here == sg["at"] and any(all(where[c][0] == "frame" and where[c][1] in fs for c, fs in alt.items())
+            ok = here == sg["at"] and any(all(all(cutat.get(b) in gs for b, gs in fs.items()) if c == "cut"
+                                              else where[c][0] == "frame" and where[c][1] in fs for c, fs in alt.items())
                                           for alt in sg["lines"])
         if ok:
             yield 0, sg.get("say", f"set off {k}"), (here, carried, locs, tuple(sorted(keys + (k,))), thief, nails, car, lur, cs, cut, *tail)

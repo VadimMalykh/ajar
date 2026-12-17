@@ -607,6 +607,8 @@ class AjarHandler : EventHandler
 	{
 		Line l = e.ActivatedLine;
 		if (!l || l.special != 11 || l.backsector) return;
+		// MAP14's fitters' store (map_parts.level14): what this one opens is in sight, through both panes
+		if (level.mapname ~== "MAP14" && l.GetID(0) == 1401) { Say("You pull the lever.\nAcross the aisle the cage opens."); return; }
 		if (e.ActivationType == SPAC_Impact) Say("The bell rings.\nSomewhere close a bolt is drawn.");
 		else if (e.ActivationType == SPAC_Use) Say("You pull the lever.\nSomewhere in the building a bolt is drawn.");
 	}
@@ -1862,6 +1864,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP30") return;     // and MAP30 (map30test.zs, Map30Test)
 		if (level.mapname ~== "MAP11" && mode == 12) { WaitingHallScript(mo, t); return; }     // MAP11's wing, the classic package's (map11wing.zs)
 		if (level.mapname ~== "MAP17" && mode == 12) { GalleryScript(mo, t); return; }         // MAP17's wing, the classic package's (map17wing.zs)
+		if (level.mapname ~== "MAP14" && mode >= 3) return;     // and MAP14's fitters' store, the classic package's (map14store.zs)
 		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)

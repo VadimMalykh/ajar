@@ -10,8 +10,11 @@
 // empty frame or held behind someone; or when it has not moved on by FAR in
 // STILL + LATE tics: rocking in a doorway that sends it back against a belt
 // (each time through it gains or loses a little, so ON is not enough); when it has more than MOST stamps (a ring);
-// or when it is off the line (args[0], args[1]: the tags of the line's
-// sectors). That is all a reject is.
+// or when it is off the line (args[0], args[1], args[2]: the tags of the line's
+// sectors: the belts, the bay's scale, the returns room's chutes where they run north; along those, north is on as
+// east is). That is all a reject is. args[3] 1: the returns hopper (the returns room, PLAN.md "MAP17: the returns
+// room, as built"): its crates are returned ones (AjarCrate.returned), which the press's checker and the kiln's
+// scale read for their returned orders.
 // It issues none while the player or a monster stands under the chute or in
 // the store's mouth behind it (GUARD: the box from BACK behind the hopper to
 // AHEAD before it, SIDE either side of the belt's middle): the wait starts
@@ -29,7 +32,7 @@ class AjarHopper : Actor
 	const AHEAD = 64;
 	const SIDE = 48;
 	AjarCrate crate;
-	Array<int> line;
+	Array<int> line, chutes;
 	int wait, issued, takenBack, issuedAt, takenAt, markTic, farTic;
 	int heldAt, holds;
 	Vector2 takenFrom;          // where the last was taken back
@@ -54,12 +57,12 @@ class AjarHopper : Actor
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		for (int k = 0; k < 2; k++)
+		for (int k = 0; k < 3; k++)
 		{
 			if (!args[k]) continue;
 			let it = level.CreateSectorTagIterator(args[k]);
 			int i;
-			while ((i = it.Next()) >= 0) line.Push(i);
+			while ((i = it.Next()) >= 0) { line.Push(i); if (k == 2) chutes.Push(i); }
 		}
 	}
 
@@ -179,7 +182,8 @@ class AjarHopper : Actor
 		}
 		Vector2 step = crate.pos.xy - last;
 		last = crate.pos.xy;
-		if (step.Length() < 64) progress += step.x;          // (a step through a door is no way along)
+		bool chute = chutes.Find(crate.CurSector.Index()) < chutes.Size();    // (running north: north is the way along)
+		if (step.Length() < 64) progress += chute ? step.y : step.x;   // (a step through a door is no way along)
 		if (progress > mark + ON) { mark = progress; markTic = level.maptime; }
 		if (progress > farMark + FAR) { farMark = progress; farTic = level.maptime; }
 		string w = "";
@@ -219,6 +223,7 @@ class AjarHopper : Actor
 		if (!c) return;
 		if (!c.TestMobjLocation()) { c.Destroy(); return; }      // someone stands under the hopper: next tic
 		crate = c;
+		c.returned = args[3] == 1;
 		issued++;
 		issuedAt = level.maptime;
 		last = c.pos.xy;
@@ -258,11 +263,22 @@ class AjarHopper : Actor
 // saying what it wanted and what came, or, once only hidden orders are left,
 // that it has no order for that. It does not stop the crate: refusing is all
 // it does.
+// The press's checker and the kiln's scale (Which() 1, 2) have a returned
+// order as their second (args[2]; args[3] 0): PLAN.md, "MAP17: the returns
+// room, as built". Only a returned crate (AjarCrate.returned, from the
+// returns hopper) fills it, and they read one again each time it comes round
+// with more stamps (AjarCrate.Tick). Once its own order is filled such a
+// checker reads only returned crates; one whose stamps begin either checker's
+// returned order still waiting is on its way and passes unremarked, any other
+// is refused ("... for returns"; the returned order's lamp flashes). What a
+// returned order opens is the AjarOrderGates' (the shutter on the bay's order
+// and a returned one; the cabinet on both returned).
 class AjarChecker : Actor
 {
 	Sector home;
 	bool filled, filled2, filled3;
 	int refusedAt, filledAt, filledAt2, filledAt3, reads, refusals;
+	int retRefusedAt, retRefusals, onTheirWay;     // (the returned order's)
 	string lastRead, lastSaid;
 
 	Default
@@ -316,6 +332,25 @@ class AjarChecker : Actor
 	int BlankTag() { return args[4] / 10; }
 	string Name() { return Which() == 1 ? "The press's checker" : Which() == 2 ? "The kiln's scale" : "The bay's scale"; }
 	bool Done() { return filled && (!args[2] || filled2) && (!BlankTag() || filled3); }
+	bool HasReturns() { return Which() != 3 && args[2]; }
+
+	// do the stamps begin a returned order still waiting, this checker's or the other's?
+	static bool OnItsWay(AjarCrate c)
+	{
+		let it = ThinkerIterator.Create("AjarChecker");
+		AjarChecker k;
+		while (k = AjarChecker(it.Next()))
+		{
+			if (!k.HasReturns() || k.filled2) continue;
+			int want = k.args[2], n = 0;
+			for (int w = want; w > 0; w /= 10) n++;
+			if (c.stamps.Size() >= n) continue;
+			int head = want;
+			for (int i = c.stamps.Size(); i < n; i++) head /= 10;
+			if (head == Code(c) || !c.stamps.Size()) return true;
+		}
+		return false;
+	}
 
 	void Say(string msg)
 	{
@@ -329,6 +364,7 @@ class AjarChecker : Actor
 	void Read(AjarCrate c)
 	{
 		if (Done()) return;
+		if (HasReturns() && filled && !c.returned) return;      // (its own order filled: only returned crates now)
 		reads++;
 		lastRead = c.StampList();
 		int code = Code(c);
@@ -339,12 +375,37 @@ class AjarChecker : Actor
 			filledAt = level.maptime;
 			Open(args[1]);
 			c.A_StartSound("switches/exitbutn", CHAN_AUTO, CHANF_DEFAULT, 1, ATTN_NONE);
-			static const string opens[] = { "", "The steel door from the hall slides open.", "The steel door to the dispatch wing slides open.",
-				"The shutter beyond it rolls up: the way out." };
-			Say(String.Format("%s passes the crate: %s, as ordered.\n%s", Name(), Wanted(args[0]), opens[clamp(Which(), 0, 3)]));
+			static const string opens[] = { "", "The steel door from the hall slides open.",
+				"The steel door to the dispatch wing slides open,\nand in the hall the RETURNS plate goes up.", "" };
+			string then = Which() == 3 ? AjarOrderGate.Update() : opens[clamp(Which(), 0, 3)];
+			if (Which() == 3 && then == "") then = "The BAY lamp by the shutter lights. The shutter waits for returns.";
+			Say(String.Format("%s passes the crate: %s, as ordered.\n%s", Name(), Wanted(args[0]), then));
 			result = "filled";
 		}
-		else if (args[2] && !filled2 && code == args[2])
+		else if (HasReturns() && !filled2 && c.returned && code == args[2])
+		{
+			filled2 = true;
+			filledAt2 = level.maptime;
+			c.A_StartSound("switches/exitbutn", CHAN_AUTO, CHANF_DEFAULT, 1, ATTN_NONE);
+			string then = AjarOrderGate.Update();
+			if (then == "") then = "The RETURNS lamp by the shutter lights.";
+			Say(String.Format("%s passes the returned crate: %s, as wanted.\n%s", Name(), Wanted(args[2]), then));
+			result = "filled2";
+		}
+		else if (HasReturns() && c.returned && OnItsWay(c))
+		{
+			onTheirWay++;
+			result = "onItsWay";
+		}
+		else if (HasReturns() && filled)
+		{
+			retRefusedAt = level.maptime;
+			retRefusals++;
+			c.A_StartSound("plats/pt1_stop", CHAN_AUTO, CHANF_DEFAULT, 1, ATTN_NORM);
+			Say(String.Format("%s wants %s for returns. This one came %s.", Name(), Wanted(args[2]), Came(c)));
+			result = "refusedReturn";
+		}
+		else if (Which() == 3 && args[2] && !filled2 && code == args[2])
 		{
 			filled2 = true;
 			filledAt2 = level.maptime;
@@ -377,9 +438,88 @@ class AjarChecker : Actor
 	}
 }
 
+// What opens on more than one order (20730; PLAN.md, "MAP17: the returns room, as built"): args[0] the tag it opens
+// (Door_Open), args[1] on what: 1 the bay's order and a returned one, either (the shutter); 2 both returned orders
+// (the cabinet in the returns room). Checked when an order is filled (Update, by the checker, so that what it says
+// says what opened) and every tic after (a game loaded).
+class AjarOrderGate : Actor
+{
+	bool opened;
+	int openedAt;
+
+	Default
+	{
+		+NOBLOCKMAP +NOGRAVITY +INVISIBLE +NOSECTOR
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+
+	bool Due()
+	{
+		AjarChecker press, kiln, bay;
+		let it = ThinkerIterator.Create("AjarChecker");
+		AjarChecker k;
+		while (k = AjarChecker(it.Next()))
+		{
+			if (k.Which() == 1) press = k;
+			else if (k.Which() == 2) kiln = k;
+			else if (k.Which() == 3) bay = k;
+		}
+		bool r1 = press && press.filled2, r2 = kiln && kiln.filled2;
+		if (args[1] == 1) return bay && bay.filled && (r1 || r2);
+		if (args[1] == 2) return r1 && r2;
+		return false;
+	}
+
+	string Open()
+	{
+		if (opened || !Due()) return "";
+		opened = true;
+		openedAt = level.maptime;
+		level.ExecuteSpecial(11 /* Door_Open */, null, null, false, args[0], 16);
+		if (AjarHopper.Testing()) Console.Printf("AJARTEST gateOpened tag=%d kind=%d t=%d", args[0], args[1], level.maptime);
+		return args[1] == 1 ? "The shutter in the bay rolls up: the way out." : "In the returns room a cabinet opens.";
+	}
+
+	// every gate that is due opens now; what they open, a line each
+	static string Update()
+	{
+		string s = "";
+		let it = ThinkerIterator.Create("AjarOrderGate");
+		AjarOrderGate g;
+		while (g = AjarOrderGate(it.Next()))
+		{
+			string w = g.Open();
+			if (w != "") s = s .. (s != "" ? "\n" : "") .. w;
+		}
+		return s;
+	}
+
+	static bool Opens(int tag)
+	{
+		let it = ThinkerIterator.Create("AjarOrderGate");
+		AjarOrderGate g;
+		while (g = AjarOrderGate(it.Next())) if (g.opened && g.args[0] == tag) return true;
+		return false;
+	}
+
+	override void Tick()
+	{
+		if (!opened) Open();
+	}
+}
+
 // A checker's lamp (20098), on its notice board: args[0] the checker's thing
 // id. Dark; flashing red for four seconds after a refusal; green once its
-// order (the first, for the bay) is filled.
+// order (the first, for the bay) is filled. args[1], the returns room's (PLAN.md, "MAP17: the returns room, as
+// built"): 1 red until the checker's order is filled, then green (the RETURNS plate's lamp in the hall, on the kiln's
+// scale: the plate rises with steel door B); 2 the checker's returned order: green once filled, flashing red after a
+// returned crate is refused; 3 green once a returned order is filled, either (args[0] 0: by the shutter, RETURNS);
+// 4 green once the checker's order is filled, else dark (by the shutter, BAY).
 class AjarCheckLamp : Actor
 {
 	AjarChecker c;
@@ -404,13 +544,27 @@ class AjarCheckLamp : Actor
 	override void Tick()
 	{
 		Super.Tick();
-		if (!c)
+		if (!c && args[0])
 		{
 			let it = level.CreateActorIterator(args[0], "AjarChecker");
 			c = AjarChecker(it.Next());
 		}
 		int f = 0;
-		if (c && c.filled) f = 2;
+		int mode = args[1];
+		if (mode == 1) f = c && c.filled ? 2 : 1;
+		else if (mode == 2)
+		{
+			if (c && c.filled2) f = 2;
+			else if (c && c.retRefusedAt && level.maptime - c.retRefusedAt < 140 && (level.maptime - c.retRefusedAt) % 16 < 10) f = 1;
+		}
+		else if (mode == 3)
+		{
+			let it = ThinkerIterator.Create("AjarChecker");
+			AjarChecker k;
+			while (k = AjarChecker(it.Next())) if (k.HasReturns() && k.filled2) f = 2;
+		}
+		else if (mode == 4) f = c && c.filled ? 2 : 0;
+		else if (c && c.filled) f = 2;
 		else if (c && c.refusedAt && level.maptime - c.refusedAt < 140 && (level.maptime - c.refusedAt) % 16 < 10) f = 1;
 		frame = f;
 		bBright = f > 0;
@@ -523,6 +677,7 @@ extend class AjarHandler
 			let r = AjarRing(ThinkerIterator.Create("AjarRing").Next());
 			return r && r.closings > 0;
 		}
+		if (AjarOrderGate.Opens(tag)) return true;          // (the shutter, the cabinet: on more than one order)
 		let it = ThinkerIterator.Create("AjarChecker");
 		AjarChecker k;
 		while (k = AjarChecker(it.Next()))
@@ -530,7 +685,16 @@ extend class AjarHandler
 		return false;
 	}
 
-	AjarHopper Hopper() { return AjarHopper(ThinkerIterator.Create("AjarHopper").Next()); }
+	// the hall's hopper (thing id 170), the returns room's (174)
+	AjarHopper Hopper() { return AjarHopper(level.CreateActorIterator(170, "AjarHopper").Next()); }
+	AjarHopper ReturnsHopper() { return AjarHopper(level.CreateActorIterator(174, "AjarHopper").Next()); }
+	AjarOrderGate Gate(int tag)
+	{
+		let it = ThinkerIterator.Create("AjarOrderGate");
+		AjarOrderGate g;
+		while (g = AjarOrderGate(it.Next())) if (g.args[0] == tag) return g;
+		return null;
+	}
 
 	AjarChecker Checker(int which)
 	{
@@ -628,20 +792,37 @@ extend class AjarHandler
 		else if (mode == 6) MtoLook(mo, t);
 		else if (mode >= 7 && mode <= 10) MtoDelivers(mo, t, mode);     // the line delivers (below)
 		else if (mode == 11) MtoSeen(mo, t);                            // each sealed frame seen before it is reached
+		else if (mode >= 13 && mode <= 19) MtoReturns(mo, t, mode);     // the returns room (map17returns.zs)
 	}
 
 	// MODE=1: the level by the solver's solution (tools/build.py prints it),
-	// with real crates: each order is filled by a crate the hopper issued.
+	// with real crates: each order is filled by a crate a hopper issued. Since
+	// the returns room (PLAN.md, "MAP17: the returns room, as built"): RED in
+	// 101, GREEN in 102 (doors A and B, and the RETURNS plate); RED moved to
+	// 103; into the returns room by the squeeze, BLANK cut at 106 and hung in
+	// 108: a returned crate comes onto the kiln's scale GREEN, RED, GREEN (its
+	// returned order); BLUE in 103 for RED, RED in 104, the TEAL leaves in 105
+	// and 102 for GREEN: a returned crate fills the bay's order (GREEN, BLUE,
+	// RED, by 108 without GREEN anywhere), and the shutter, on the two,
+	// rolls up. GREEN is carried into the night room; there the script hangs
+	// it in 101 by hand, which is where the walk before the returns room had
+	// it, and goes on with the way out as before (MtoWayOut).
 	void MtoWalkthrough(Actor mo, int t)
 	{
 		AjarChecker press = Checker(1), kiln = Checker(2), bay = Checker(3);
-		AjarHopper h = Hopper();
-		AjarDoor red = DoorOf(1), green = DoorOf(3), blue = DoorOf(2), la = Leaf(0), lb = Leaf(1);
+		AjarHopper h = Hopper(), rh = ReturnsHopper();
+		AjarDoor red = DoorOf(1), green = DoorOf(3), blue = DoorOf(2), la = Leaf(0), lb = Leaf(1), bl = BlankDoor();
 		// watch for a crate in the bay that came by the Pair, with its stamps
-		if (h.crate && InBay(h.crate) && !mtoFlag && h.crate.stamps.Size() == 3)
+		for (int i = 0; i < 2; i++)
 		{
-			mtoFlag = true;
-			Console.Printf("AJARTEST info a crate in the bay at t=%d, (%.1f,%.1f), stamps %s", t, h.crate.pos.x, h.crate.pos.y, h.crate.StampList());
+			AjarHopper hp = i ? rh : h;
+			if (hp && hp.crate && InBay(hp.crate) && !mtoFlag && hp.crate.stamps.Size() == 3)
+			{
+				mtoFlag = true;
+				mtoFlag2 = hp.crate.returned;
+				Console.Printf("AJARTEST info a crate in the bay at t=%d, (%.1f,%.1f), stamps %s, %s", t, hp.crate.pos.x, hp.crate.pos.y,
+					hp.crate.StampList(), hp.crate.returned ? "returned" : "the hall's");
+			}
 		}
 		switch (mtoStep)
 		{
@@ -657,7 +838,7 @@ extend class AjarHandler
 			}
 			break;
 		case 2:
-			if (MtoWait(t, "doorAOpens", TagOpen(1), 140)) Check("doorBStillShut", !TagOpen(2));
+			if (MtoWait(t, "doorAOpens", TagOpen(1), 140)) Check("doorBStillShut", !TagOpen(2) && PlateTop() < 1);
 			break;
 		case 3:     // walk to the press hall by door A
 			if (MtoWalk(mo, t, 600, 432, 0, 30)) { Check("throughDoorA", InPressHall(mo)); MtoNext(t); }
@@ -666,110 +847,155 @@ extend class AjarHandler
 			if (MtoIn(t) == 1) { TakeDoor(mo, green); Pose(mo, 1560, 180, 0, 0); FindFrame(102).Activate(mo); }
 			if (MtoIn(t) == 2) { Check("greenIn102", green.frame == FindFrame(102) && !carried); MtoNext(t); }
 			break;
-		case 5:     // a crate onto the kiln's scale stamped RED, GREEN: steel door B opens
+		case 5:     // a crate onto the kiln's scale stamped RED, GREEN: steel door B opens, and the RETURNS plate
 			if (MtoWait(t, "order2Filled", kiln.filled, 1600))
 			{
 				Check("order2ReadRedGreen", kiln.lastRead == "1,3");
-				Console.Printf("AJARTEST info order 2 filled at t=%d", t);
+				Console.Printf("AJARTEST info order 2 filled at t=%d; the kiln's scale said: %s", t, kiln.lastSaid);
+				Check("order2SaysThePlate", kiln.lastSaid.IndexOf("the RETURNS plate goes up") >= 0);
 			}
 			break;
 		case 6:
-			MtoWait(t, "doorBOpens", TagOpen(2), 140);
+			if (MtoWait(t, "doorBOpens", TagOpen(2) && PlateTop() >= 56, 140))
+				Console.Printf("AJARTEST info the RETURNS plate up to %.0f", PlateTop());
 			break;
-		case 7:     // walk to the wing by door B
-			if (MtoWalk(mo, t, 1560, 432, 0, 30)) { Check("throughDoorB", InWing(mo)); MtoNext(t); }
+		case 7:     // back to the hall by door A; RED down from 101
+			if (MtoWalk(mo, t, 800, 432, 180, 30)) { Check("backInTheHall", InHall(mo)); MtoNext(t); }
 			break;
-		case 8:     // pick up BLUE, back to the press hall, through GREEN to the kiln
-			if (MtoIn(t) == 1) { PoseByDoor(mo, blue); TakeDoor(mo, blue); Check("tookBlue", carried == blue); MtoNext(t); }
+		case 8:
+			if (MtoIn(t) == 1) { Pose(mo, 600, 180, 0, 0); FindFrame(101).Activate(mo); Check("redDownFrom101", carried == red && !red.frame); MtoNext(t); }
 			break;
-		case 9:
-			if (MtoWalk(mo, t, 1760, 432, 180, 30)) { Check("backToThePressHall", InPressHall(mo)); MtoNext(t); }
+		case 9:     // to the press hall, through GREEN to the kiln, RED into 103, back through GREEN against the belt
+			if (MtoWalk(mo, t, 600, 432, 0, 30)) { Check("toThePressHallWithRed", InPressHall(mo) && carried == red); MtoNext(t); }
 			break;
 		case 10:
-			if (MtoWalk(mo, t, 1540, 256, 0, 20)) { Check("throughGreenToTheKiln", InKiln(mo) && carried == blue); MtoNext(t); }
+			if (MtoWalk(mo, t, 1540, 256, 0, 20)) { Check("throughGreenWithRed", InKiln(mo) && carried == red); MtoNext(t); }
 			break;
-		case 11:    // hang BLUE in 103 (round the tunnel, by the scale), back through GREEN against the belt
-			if (MtoIn(t) == 1) { Pose(mo, 1560, -180, 0, 0); FindFrame(103).Activate(mo); Check("blueIn103", blue.frame == FindFrame(103) && !carried); MtoNext(t); }
+		case 11:
+			if (MtoIn(t) == 1) { Pose(mo, 1560, -180, 0, 0); FindFrame(103).Activate(mo); Check("redIn103", red.frame == FindFrame(103) && !carried); MtoNext(t); }
 			break;
 		case 12:
 			if (MtoWalk(mo, t, 820, -256, 180, 25)) { Check("outOfTheKilnByGreen", InPressHall(mo)); MtoNext(t); }
 			break;
-		case 13:    // a TEAL leaf from the wing
-			if (MtoWalk(mo, t, 1560, 432, 0, 30)) { Pose(mo, 1780, 760, 0, 180); TakeDoor(mo, la); Check("tookALeaf", carried == la); MtoNext(t); }
+		case 13:    // to the hall, and by the squeeze behind the RETURNS plate into the returns room
+			if (MtoWalk(mo, t, 800, 432, 180, 30)) { Check("backInTheHall2", InHall(mo) && !carried); MtoNext(t); }
 			break;
-		case 14:    // back, and swap GREEN for the leaf in 102
-			if (MtoWalk(mo, t, 1760, 432, 180, 30))
+		case 14:
+			if (MtoWalk(mo, t, 368, 60, 270, 14)) { Check("byTheSqueezeIntoTheReturnsRoom", InReturns(mo)); MtoNext(t); }
+			break;
+		case 15:    // BLANK, cut at 106, hung in 108
+			if (MtoIn(t) == 1) { Pose(mo, 220, -240, 0, 180); TakeDoor(mo, bl); Check("tookBlank", bl && carried == bl && AjarBlank.Uncut(bl)); }
+			if (MtoIn(t) == 3) { Pose(mo, 590, -416, 0, 300); FindFrame(106).Activate(mo); }
+			if (MtoIn(t) == 5) Check("blankCutAt106", bl.args[0] == 106 && carried == bl && !FindFrame(106));
+			if (MtoIn(t) == 7) { Pose(mo, 176, -416, 0, 135); FindFrame(108).Activate(mo); }
+			if (MtoIn(t) == 9) { Check("blankHungIn108", bl.frame == FindFrame(108) && !carried); MtoNext(t); }
+			break;
+		case 16:    // a returned crate: 106, BLANK, 108, the kiln's chute; GREEN; 103 RED; RED; 102 GREEN; GREEN: GRG
+			if (MtoWait(t, "returnedOrderKFilled", kiln.filled2, 3000))
 			{
-				Pose(mo, 1560, 180, 0, 0);
-				FindFrame(102).Activate(mo);
-				Check("leafSwappedIntoFor102", la.frame == FindFrame(102) && carried == green);
-				MtoNext(t);
+				Check("returnedOrderKReadGRG", kiln.lastRead == "3,1,3");
+				Console.Printf("AJARTEST info the kiln's returned order filled at t=%d; said: %s", t, kiln.lastSaid);
+				Check("returnedOrderKSaysTheLamp", kiln.lastSaid.IndexOf("RETURNS lamp by the shutter lights") >= 0 && !TagOpen(3) && !TagOpen(6));
 			}
 			break;
-		case 15:    // to the hall by door A, and swap RED for GREEN in 101
-			if (MtoWalk(mo, t, 800, 432, 180, 30))
-			{
-				Check("backInTheHall", InHall(mo));
-				Pose(mo, 600, 180, 0, 0);
-				FindFrame(101).Activate(mo);
-				Check("greenSwappedForRedIn101", green.frame == FindFrame(101) && carried == red);
-				MtoNext(t);
-			}
+		case 17:    // out by the squeeze, to the wing by both steel doors
+			if (MtoWalk(mo, t, 368, -60, 90, 14)) { Check("outByTheSqueeze", InHall(mo)); MtoNext(t); }
 			break;
-		case 16:    // through GREEN to the kiln, through BLUE to labelling, with RED
-			if (MtoWalk(mo, t, 560, 256, 0, 20)) { Check("throughGreenWithRed", InKiln(mo) && carried == red); MtoNext(t); }
-			break;
-		case 17:
-			if (MtoWalk(mo, t, 1540, -256, 0, 20)) { Check("throughBlueToLabelling", InLabel(mo) && carried == red); MtoNext(t); }
-			break;
-		case 18:    // hang RED in 104; back through BLUE to the kiln and GREEN to the hall, against the belts
-			if (MtoIn(t) == 1) { Pose(mo, 1560, 840, 0, 0); FindFrame(104).Activate(mo); Check("redIn104", red.frame == FindFrame(104) && !carried); MtoNext(t); }
-			break;
-		case 19:
-			if (MtoWalk(mo, t, 820, 768, 180, 25)) { Check("backThroughBlueToTheKiln", InKiln(mo)); MtoNext(t); }
-			break;
-		case 20:
-			if (MtoWalk(mo, t, 820, -256, 180, 25)) { Check("backThroughGreenToTheHall", InHall(mo)); MtoNext(t); }
-			break;
-		case 21:    // to the wing by both steel doors, the other leaf into 105
+		case 18:
 			if (MtoWalk(mo, t, 600, 432, 0, 30)) { Check("hallToPressHall", InPressHall(mo)); MtoNext(t); }
 			break;
+		case 19:
+			if (MtoWalk(mo, t, 1560, 432, 0, 30)) { Check("throughDoorB", InWing(mo)); MtoNext(t); }
+			break;
+		case 20:    // BLUE; back to the press hall, through GREEN to the kiln; BLUE into 103 for RED
+			if (MtoIn(t) == 1) { PoseByDoor(mo, blue); TakeDoor(mo, blue); Check("tookBlue", carried == blue); MtoNext(t); }
+			break;
+		case 21:
+			if (MtoWalk(mo, t, 1760, 432, 180, 30)) { Check("backToThePressHall", InPressHall(mo)); MtoNext(t); }
+			break;
 		case 22:
-			if (MtoWalk(mo, t, 1560, 432, 0, 30))
+			if (MtoWalk(mo, t, 1540, 256, 0, 20)) { Check("throughGreenToTheKiln", InKiln(mo) && carried == blue); MtoNext(t); }
+			break;
+		case 23:
+			if (MtoIn(t) == 1) { Pose(mo, 1560, -180, 0, 0); FindFrame(103).Activate(mo); Check("blueSwappedForRedIn103", blue.frame == FindFrame(103) && carried == red); MtoNext(t); }
+			break;
+		case 24:    // through BLUE to labelling, RED into 104; back through BLUE and GREEN, against the belts
+			if (MtoWalk(mo, t, 1540, -256, 0, 20)) { Check("throughBlueToLabelling", InLabel(mo) && carried == red); MtoNext(t); }
+			break;
+		case 25:
+			if (MtoIn(t) == 1) { Pose(mo, 1560, 840, 0, 0); FindFrame(104).Activate(mo); Check("redIn104", red.frame == FindFrame(104) && !carried); MtoNext(t); }
+			break;
+		case 26:
+			if (MtoWalk(mo, t, 820, 768, 180, 25)) { Check("backThroughBlueToTheKiln", InKiln(mo)); MtoNext(t); }
+			break;
+		case 27:
+			if (MtoWalk(mo, t, 820, -256, 180, 25)) { Check("backThroughGreenToThePressHall", InPressHall(mo)); MtoNext(t); }
+			break;
+		case 28:    // to the wing: a leaf into 105, the other taken
+			if (MtoWalk(mo, t, 1560, 432, 0, 30)) { Check("pressHallToWing", InWing(mo)); MtoNext(t); }
+			break;
+		case 29:
+			if (MtoIn(t) == 1)
 			{
-				Check("pressHallToWing", InWing(mo));
 				Pose(mo, 1780, 870, 0, 180);
 				TakeDoor(mo, lb);
 				Pose(mo, 1760, 160, 0, 180);
 				FindFrame(105).Activate(mo);
-				Check("leafIn105", lb.frame == FindFrame(105) && !carried && la.args[0] == 105 && lb.args[0] == 102);
+				Pose(mo, 1780, 760, 0, 180);
+				TakeDoor(mo, la);
+				Check("leafIn105OtherTaken", lb.frame == FindFrame(105) && carried == la);
 				MtoNext(t);
 			}
 			break;
-		case 23:    // the bay's order is filled: the shutter rolls up (the player watching the scale)
-			if (MtoIn(t) == 1) Pose(mo, 1840, 230, 0, 280);
-			if (MtoWait(t, "order3Filled", bay.filled, 2000))
+		case 30:    // back to the press hall: the leaf into 102 for GREEN
+			if (MtoWalk(mo, t, 1760, 432, 180, 30))
 			{
-				Check("order3ReadGreenBlueRed", bay.lastRead == "3,2,1");
-				Check("thePairCarriedItIntoTheBay", mtoFlag);
-				Check("thePanelStaysShut", !bay.filled2 && !TagOpen(4));
-				Console.Printf("AJARTEST info order 3 filled at t=%d", t);
+				Pose(mo, 1560, 180, 0, 0);
+				FindFrame(102).Activate(mo);
+				Check("leafSwappedIntoFor102", la.frame == FindFrame(102) && carried == green && la.args[0] == 105 && lb.args[0] == 102);
+				MtoNext(t);
 			}
 			break;
-		case 24:
+		case 31:    // to the wing with GREEN: a returned crate fills the bay's order (by 108, BLUE, RED, the Pair)
+			if (MtoWalk(mo, t, 1560, 432, 0, 30)) { Check("toTheWingWithGreen", InWing(mo) && carried == green); MtoNext(t); }
+			break;
+		case 32:
+			if (MtoIn(t) == 1) Pose(mo, 1840, 230, 0, 280);
+			if (MtoWait(t, "order3Filled", bay.filled, 4000))
+			{
+				Check("order3ReadGreenBlueRed", bay.lastRead == "3,2,1");
+				Check("thePairCarriedAReturnedCrateIntoTheBay", mtoFlag && mtoFlag2);
+				Check("thePanelStaysShut", !bay.filled2 && !TagOpen(4));
+				Console.Printf("AJARTEST info order 3 filled at t=%d; said: %s", t, bay.lastSaid);
+				Check("order3SaysTheShutter", bay.lastSaid.IndexOf("The shutter in the bay rolls up") >= 0);
+			}
+			break;
+		case 33:
 			MtoWait(t, "shutterUp", TagOpen(3), 200);
 			break;
-		case 25:    // out by the shutter, to the night room
+		case 34:    // out by the shutter, to the night room
 			if (MtoWalk(mo, t, 2120, 64, 0, 20)) { Check("throughTheShutter", mo.pos.x > 2192); MtoNext(t); }
 			break;
-		case 26:
-			if (MtoWalk(mo, t, 2528, 64, 90, 12)) { Check("intoTheNightRoom", InNight(mo)); MtoNext(t); }
+		case 35:
+			if (MtoWalk(mo, t, 2528, 64, 90, 12)) { Check("intoTheNightRoom", InNight(mo) && carried == green); MtoNext(t); }
+			break;
+		case 36:    // GREEN into 101 by hand: the arrangement the way out's checks begin from
+			if (MtoIn(t) == 1)
+			{
+				BeltHang(mo, green, 101);
+				Check("greenIn101ByHand", green.frame == FindFrame(101) && !carried);
+				MtoNext(t);
+			}
 			break;
 		default:
 			MtoWayOut(mo, t);
 			break;
 		}
 	}
+
+	// the RETURNS plate's ceiling over the floor (it rises with steel door B)
+	double PlateTop() { Sector s = level.PointInSector((368, -8)); return s.ceilingplane.ZatPoint((368, -8)) - s.floorplane.ZatPoint((368, -8)); }
+	bool InReturns(Actor a) { return InBox(a, 128, -544, 624, -32); }
 
 	// MODE=1 from the night room on: the way out round the line. First what
 	// is refused or closes nothing, by script hands (BeltHang) where walking
@@ -783,7 +1009,7 @@ extend class AjarHandler
 		AjarDoor red = DoorOf(1), green = DoorOf(3), blue = DoorOf(2), violet = DoorOf(5), la = Leaf(0), lb = Leaf(1);
 		switch (mtoStep)
 		{
-		case 27:    // VIOLET, leaning in the night room
+		case 37:    // VIOLET, leaning in the night room
 			if (MtoIn(t) == 1)
 			{
 				Pose(mo, 2528, 320, 0, 90);
@@ -792,7 +1018,7 @@ extend class AjarHandler
 				MtoNext(t);
 			}
 			break;
-		case 28:    // VIOLET tried in the brass frame: refused
+		case 38:    // VIOLET tried in the brass frame: refused
 			if (MtoIn(t) == 1)
 			{
 				Pose(mo, 2660, 256, 0, 0);
@@ -803,7 +1029,7 @@ extend class AjarHandler
 				MtoNext(t);
 			}
 			break;
-		case 29:    // RED in the brass frame and VIOLET in 102: no ring
+		case 39:    // RED in the brass frame and VIOLET in 102: no ring
 			if (MtoIn(t) == 1)
 			{
 				BeltHang(mo, violet, 102);
@@ -819,13 +1045,13 @@ extend class AjarHandler
 				MtoNext(t);
 			}
 			break;
-		case 30:    // through RED from the brass frame into the press's cell, and back against its belt
+		case 40:    // through RED from the brass frame into the press's cell, and back against its belt
 			if (MtoWalk(mo, t, 2600, 256, 0, 25)) { Check("throughRedFromBrassToTheCell", InCell(mo)); MtoNext(t); }
 			break;
-		case 31:
+		case 41:
 			if (MtoWalk(mo, t, 850, 256, 180, 40)) { Check("backInByTheBrassFrameNothingEnds", InNight(mo) && !ring.exited); MtoNext(t); }
 			break;
-		case 32:    // all back as the solver has it, VIOLET in hand
+		case 42:    // all back as the solver has it, VIOLET in hand
 			if (MtoIn(t) == 1)
 			{
 				BeltTake(mo, 190);
@@ -838,22 +1064,22 @@ extend class AjarHandler
 				MtoNext(t);
 			}
 			break;
-		case 33:    // by the corridor to the wing, the press hall, the hall
+		case 43:    // by the corridor to the wing, the press hall, the hall
 			if (MtoWalk(mo, t, 2528, 200, 270, 20)) MtoNext(t);
 			break;
-		case 34:
+		case 44:
 			if (MtoWalk(mo, t, 2400, 64, 180, 40)) { Check("backToTheWing", InWing(mo)); MtoNext(t); }
 			break;
-		case 35:
+		case 45:
 			if (MtoWalk(mo, t, 1760, 432, 180, 30)) MtoNext(t);
 			break;
-		case 36:
+		case 46:
 			if (MtoWalk(mo, t, 800, 432, 180, 30)) { Check("backToTheHall", InHall(mo) && carried == violet); MtoNext(t); }
 			break;
-		case 37:    // through GREEN to the kiln; swap BLUE for VIOLET in 103
+		case 47:    // through GREEN to the kiln; swap BLUE for VIOLET in 103
 			if (MtoWalk(mo, t, 560, 256, 0, 20)) { Check("throughGreenWithViolet", InKiln(mo) && carried == violet); MtoNext(t); }
 			break;
-		case 38:
+		case 48:
 			if (MtoIn(t) == 1)
 			{
 				Pose(mo, 1560, -180, 0, 0);
@@ -862,10 +1088,10 @@ extend class AjarHandler
 				MtoNext(t);
 			}
 			break;
-		case 39:    // out through GREEN against the belt; swap GREEN for BLUE in 101
+		case 49:    // out through GREEN against the belt; swap GREEN for BLUE in 101
 			if (MtoWalk(mo, t, 820, -256, 180, 25)) { Check("outOfTheKilnByGreen2", InHall(mo)); MtoNext(t); }
 			break;
-		case 40:
+		case 50:
 			if (MtoIn(t) == 1)
 			{
 				Pose(mo, 600, 180, 0, 0);
@@ -874,19 +1100,19 @@ extend class AjarHandler
 				MtoNext(t);
 			}
 			break;
-		case 41:    // to the night room with GREEN
+		case 51:    // to the night room with GREEN
 			if (MtoWalk(mo, t, 600, 432, 0, 30)) MtoNext(t);
 			break;
-		case 42:
+		case 52:
 			if (MtoWalk(mo, t, 1560, 432, 0, 30)) MtoNext(t);
 			break;
-		case 43:
+		case 53:
 			if (MtoWalk(mo, t, 2120, 64, 0, 40)) MtoNext(t);
 			break;
-		case 44:
+		case 54:
 			if (MtoWalk(mo, t, 2528, 64, 90, 12)) { Check("intoTheNightRoomWithGreen", InNight(mo) && carried == green); MtoNext(t); }
 			break;
-		case 45:    // GREEN into the brass frame: the ring is closed (GREEN, the kiln, 103 VIOLET)
+		case 55:    // GREEN into the brass frame: the ring is closed (GREEN, the kiln, 103 VIOLET)
 			if (MtoIn(t) == 1) { Pose(mo, 2660, 256, 0, 0); brass.Activate(mo); }
 			if (MtoIn(t) == 4)
 			{
@@ -895,23 +1121,23 @@ extend class AjarHandler
 				MtoNext(t);
 			}
 			break;
-		case 46:    // out to the corridor and in again by it: nothing ends
+		case 56:    // out to the corridor and in again by it: nothing ends
 			if (MtoWalk(mo, t, 2528, 200, 270, 15)) { Check("outToTheCorridor", !InNight(mo) && mo.pos.y < 128); MtoNext(t); }
 			break;
-		case 47:
+		case 57:
 			if (MtoWalk(mo, t, 2528, 80, 90, 15)) { Check("inByTheCorridorEndsNothing", InNight(mo) && !ring.exited); MtoNext(t); }
 			break;
-		case 48:    // GREEN taken down: the ring is open
+		case 58:    // GREEN taken down: the ring is open
 			if (MtoIn(t) == 1) { Pose(mo, 2660, 256, 0, 0); brass.Activate(mo); }
 			if (MtoIn(t) == 4) { Check("ringOpened", !ring.closed && carried == green && ring.openedAt > ring.closedAt); MtoNext(t); }
 			break;
-		case 49:    // into VIOLET's far side: the kiln at 103; back through 103: in by a door, and nothing ends
+		case 59:    // into VIOLET's far side: the kiln at 103; back through 103: in by a door, and nothing ends
 			if (MtoWalk(mo, t, 2440, 256, 180, 15)) { Check("throughVioletToTheKiln", InKiln(mo)); MtoNext(t); }
 			break;
-		case 50:
+		case 60:
 			if (MtoWalk(mo, t, 1540, -256, 0, 20)) { Check("inByVioletOpenEndsNothing", InNight(mo) && !ring.exited); MtoNext(t); }
 			break;
-		case 51:    // closed again
+		case 61:    // closed again
 			if (MtoIn(t) == 1) { Pose(mo, 2660, 256, 0, 0); brass.Activate(mo); }
 			if (MtoIn(t) == 4)
 			{
@@ -922,13 +1148,13 @@ extend class AjarHandler
 				MtoNext(t);
 			}
 			break;
-		case 52:    // round it: into the brass frame, GREEN's far side in the kiln...
+		case 62:    // round it: into the brass frame, GREEN's far side in the kiln...
 			if (MtoWalk(mo, t, 2600, 256, 0, 20)) { Check("throughGreenFromBrassToTheKiln", InKiln(mo) && mo.pos.x < 1000); MtoNext(t); }
 			break;
-		case 53:    // ... round the tunnel, and out through VIOLET in 103: in by a door, the ring closed
+		case 63:    // ... round the tunnel, and out through VIOLET in 103: in by a door, the ring closed
 			if (MtoWalk(mo, t, 900, -140, 0, 60)) MtoNext(t);
 			break;
-		case 54:
+		case 64:
 			if (MtoWalk(mo, t, 1540, -256, 0, 30)) { Check("stillHere", false); MtoNext(t); }
 			break;
 		}
@@ -1707,7 +1933,8 @@ extend class AjarHandler
 		{
 			let li = ThinkerIterator.Create("AjarCheckLamp");
 			Actor l;
-			while (l = Actor(li.Next())) if (l.frame != 0 && !dvLit) { dvLit = true; Console.Printf("AJARTEST info a checker's lamp lit at t=%d", t); }
+			// (the RETURNS plate's lamp, mode 1, is red while steel door B is shut: lit is green)
+			while (l = Actor(li.Next())) if ((l.args[1] == 1 ? l.frame == 2 : l.frame != 0) && !dvLit) { dvLit = true; Console.Printf("AJARTEST info a checker's lamp lit at t=%d", t); }
 		}
 	}
 

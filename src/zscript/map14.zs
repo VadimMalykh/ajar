@@ -4,7 +4,9 @@
 // first floor and the gap down to it, GREEN in the brass frame there for key
 // 2, VIOLET out of the safe room into the car's brass frame, BLUE out of the
 // cashier's office swapped in for GREEN: the loop, closed while the car
-// stands at the first floor and open while it is anywhere else.
+// stands at the first floor and open while it is anywhere else. In the
+// classic package the safe room's door wants keys 2 and 3: key 3 is fetched
+// from the fitters' store on the way (map14store.zs, Errand).
 extend class AjarHandler
 {
 	bool InStaffLift(Actor mo) { return InBox(mo, -96, -128, 96, 128); }
@@ -13,6 +15,14 @@ extend class AjarHandler
 	void OnTheLevelScript(Actor mo, int t)
 	{
 		mo.player.cheats |= CF_GODMODE;
+		// the classic package's MAP14 (map_parts.level14): the safe room's door wants key 3 as well, in the fitters'
+		// store; down the gap in the canteen, before the car is sent to the top, the walk fetches it by the squeeze
+		// (map14store.zs, Map14StoreTest.Errand) while this clock stands
+		if (t == 330 && FindLine(1401))
+		{
+			let st = Map14StoreTest(EventHandler.Find("Map14StoreTest"));
+			if (st && st.Errand(mo)) { testTic--; return; }
+		}
 		AjarFrame inCar = FindFrame(190), onFirst = FindFrame(191);
 		// RED in the canteen's frame, the car sent to the top, and through RED
 		if (t == 10) Check("noLoopYet", !chainLen && !chainHung);

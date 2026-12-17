@@ -30,6 +30,12 @@ office and swapped in for GREEN. With the car at the first floor the two
 face each other: the way out.
 
 Secret: none yet.
+
+In the classic package MAP14 is this level and the fitters' store of Doom
+II's MAP10, south of the canteen, in by a squeeze in its west wall: the
+FLIP door, a lever and a cage, key 3; the safe room's door wants 2 and 3
+(tools/map_parts.py level14, its proofs CLASSIC_PUZZLES). This file and its
+map are the plain package's as ever.
 """
 import ajarmap
 import map_institute1 as I1

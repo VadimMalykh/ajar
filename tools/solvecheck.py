@@ -31,6 +31,9 @@ def check(name):
     lines = [one(name, mod.PUZZLE)] if hasattr(mod, "PUZZLE") else []
     # and a level's other puzzles, each proved by itself (PUZZLES: tools/build.py, MAP12's test bay)
     lines += [one(f"{name} {part}", p) for part, p in getattr(mod, "PUZZLES", {}).items()]
+    # and the classic package's (map_parts.CLASSIC_PUZZLES: MAP14 with the fitters' store)
+    lines += [one(f"{level} {part}", p) for level, ps in getattr(mod, "CLASSIC_PUZZLES", {}).items()
+              for part, p in ps.items()]
     return "\n".join(lines) or None
 
 
