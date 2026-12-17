@@ -147,12 +147,15 @@ def rate(m, x, y, k, free, flags, wheel=0):
     m.thing(x, y, RATE_T, args=(k, free, flags, wheel))
 
 
-def pressure_door(m, a, b, out, sill, tag, sides, lamp, *, thick=32, auto=False, look=None, strip=None):
+def pressure_door(m, a, b, out, sill, tag, sides, lamp, *, thick=32, auto=False, look=None, strip=None, relief=0):
     """a-b is its 64-wide mouth on one side, `out` the way through; `tag` the
     door's sector tag, `sides` the basin tags on the two sides (0: dry
     ground), `lamp` the tag of its two lamp strips. Declare the rooms on
     both sides first. `look`: the leaf's sector textures (wall: its face);
-    `strip`: the lamp strips' wall and floor (the wall over the mouth)."""
+    `strip`: the lamp strips' wall and floor (the wall over the mouth). `relief` (sides[0] dry): it shuts as
+    soon as water rises at its sill, and draws the bolt of the bolted door `relief` if a player is on its dry
+    side with it shut and held all the same (water.zs, AjarPressureDoor, flags 2 and >> 8)."""
+    assert not relief or not sides[0]
     look = look or dict(wall="BIGDOOR2", ftex="FLAT20", ctex="FLAT20")
     strip = strip or dict(wall="AJTRIM", ftex="AJTRIMF")
     lt = (thick - 16) // 2
@@ -169,7 +172,8 @@ def pressure_door(m, a, b, out, sill, tag, sides, lamp, *, thick=32, auto=False,
     for s, t in ((a, a3), (b, b3)):
         m.line(s, t, mid="DOORTRAK", dontpegbottom=True)
     c = ((a1[0] + b2[0]) / 2, (a1[1] + b2[1]) / 2)
-    m.thing(c[0], c[1], PDOOR_T, args=(tag, sides[0], sides[1], lamp, 1 if auto else 0))
+    m.thing(c[0], c[1], PDOOR_T, args=(tag, sides[0], sides[1], lamp, (1 if auto else 0) | (2 | relief << 8 if relief else 0)),
+            **(dict(angle={(1, 0): 0, (0, 1): 90, (-1, 0): 180, (0, -1): 270}[out]) if relief else {}))
 
 
 def float_gate(m, x, y, basin_tag, mark, gate, seconds=2):

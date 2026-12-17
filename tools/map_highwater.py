@@ -348,8 +348,8 @@ def squeeze(a, b, out, floor, *, thick=16):
     OPENINGS.add(len(m.sectors) - 1)
 
 
-def pressure(a, b, out, sill, tag, sides, *, thick=32, auto=False):
-    W.pressure_door(m, a, b, out, sill, tag, sides, LAMP0 + tag - 40, thick=thick, auto=auto, **pdoor_look())
+def pressure(a, b, out, sill, tag, sides, *, thick=32, auto=False, relief=0):
+    W.pressure_door(m, a, b, out, sill, tag, sides, LAMP0 + tag - 40, thick=thick, auto=auto, relief=relief, **pdoor_look())
     PDOORS[tag] = dict(sill=sill, sides=sides, auto=auto)
     AVOID.append(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
 
@@ -530,7 +530,10 @@ S((1056, 304, 1120, 320), COAMING, BATH)
 S((1056, 144, 1120, 304), LEDGE, BATH)                                         # ... and the ledge: no stair
 area("p", (544, 0, 1040, 384), 0)
 area("ledge", (1056, 144, 1120, 304), LEDGE)
-pressure((448, 32), (448, 96), (1, 0), 0, PD_P, (0, TP))                       # P's own door from the changing room
+# P's own door from the changing room. It shuts as soon as water rises in P (2026-12-17): BLUE hung in 101 at the very
+# start and a run straight out left the player in the changing room with empty hands, the door held for good and the back
+# stair still bolted (MODE=16); whoever is let out all the same (a monster in the doorway) has the back stair's bolt drawn
+pressure((448, 32), (448, 96), (1, 0), 0, PD_P, (0, TP), relief=GD_TAG)
 ajarmap.bolted(m, (800, 512), (864, 512), (0, 1), LANDING, GD_TAG, thick=96)   # the gallery's door, bolted on its far side
 frame((736, 0), (800, 0), (0, -1), 101, 0, TP, "p")
 frame((960, 512), (1024, 512), (0, 1), 102, GALLERY, TP, "p_gal")

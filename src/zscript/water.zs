@@ -420,11 +420,16 @@ class AjarWaterRate : Actor
 // two sides (0: dry ground), its lamps' sector tag, flags: 1 it opens by itself when the basin args[1]
 // is first dry). It opens by USE only while the water at its sill is under HOLD on both sides, and
 // shuts itself (never on anyone) when the water comes to HOLD. Its lamps are red while water holds it.
+// Flags 2 (MAP20's plunge hall, 2026-12-17): it is held, and shuts at twice the speed, as soon as water RISES at its sill
+// (COMING), so that nobody hangs the door that floods the room and runs out before it shuts; and flags >> 8 is the sector
+// tag of a bolted door on its dry side (side 0; the thing's angle looks from there into the wet): its bolt is drawn, once,
+// if a living player is on the dry side with the door shut and held all the same (let out past a monster in the doorway).
 class AjarPressureDoor : Actor
 {
 	const HOLD = 16;
 	const SPEED = 4;
 	const UP = 88;             // how far it opens
+	const COMING = 0.5;        // flags 2: held by this much water while it rises
 	Sector door;
 	Array<int> lamps;
 	Array<int> uses;           // its two door lines, by index
@@ -433,6 +438,9 @@ class AjarPressureDoor : Actor
 	bool open;                 // wanted open
 	bool autoDone;
 	bool held;
+	bool coming;               // flags 2: water rises at its sill
+	double lastWater;
+	bool relieved;             // flags >> 8: that bolt drawn by this door
 	int shutWaits;             // tics it has waited to shut on someone (the tests)
 	int refused;               // USEs refused (the tests)
 
@@ -1199,13 +1207,24 @@ class AjarWaterHandler : EventHandler
 	}
 
 	// --- MAP20: pressure doors ------------------------------------------------------------------
-	bool Held(AjarPressureDoor pd) { return pd.WaterAt(0) >= AjarPressureDoor.HOLD || pd.WaterAt(1) >= AjarPressureDoor.HOLD; }
+	bool Held(AjarPressureDoor pd) { return pd.coming || pd.WaterAt(0) >= AjarPressureDoor.HOLD || pd.WaterAt(1) >= AjarPressureDoor.HOLD; }
 
 	void PressureDoor(AjarPressureDoor pd)
 	{
 		if (!pd.door) return;
 		bool was = pd.held;
+		if (pd.args[4] & 2)
+		{
+			double w = max(pd.WaterAt(0), pd.WaterAt(1));
+			pd.coming = w >= AjarPressureDoor.COMING && w > pd.lastWater + 0.02;
+			pd.lastWater = w;
+		}
 		pd.held = Held(pd);
+		if (pd.args[4] >> 8 && !pd.relieved && pd.held && pd.IsShut() && OnDrySide(pd))
+		{
+			pd.relieved = true;
+			level.ExecuteSpecial(11, null, null, false, pd.args[4] >> 8, 32);      // Door_Open, as ajarmap.unbolt's line
+		}
 		for (int i = 0; i < pd.lamps.Size(); i++)
 		{
 			Sector l = level.sectors[pd.lamps[i]];
@@ -1224,8 +1243,18 @@ class AjarWaterHandler : EventHandler
 		double want = pd.open ? pd.sill + AjarPressureDoor.UP : pd.sill;
 		if (abs(top - want) < 0.01) return;
 		if (want < top && Someone(pd)) { pd.shutWaits++; return; }       // never on anyone: it waits
-		int r = pd.door.MoveCeiling(AjarPressureDoor.SPEED, want, -1, want > top ? 1 : -1, false);
+		int speed = want < top && pd.args[4] & 2 ? 2 * AjarPressureDoor.SPEED : AjarPressureDoor.SPEED;
+		int r = pd.door.MoveCeiling(speed, want, -1, want > top ? 1 : -1, false);
 		if (r == Sector.MOVE_CRUSHED) pd.shutWaits++;
+	}
+
+	// a living player on the door's dry side (flags >> 8: side 0)
+	bool OnDrySide(AjarPressureDoor pd)
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+			if (playeringame[i] && players[i].mo && players[i].mo.health > 0
+				&& ((players[i].mo.pos.xy - pd.pos.xy) dot (cos(pd.angle), sin(pd.angle))) < 0) return true;
+		return false;
 	}
 
 	// anyone (solid) standing in the door's way

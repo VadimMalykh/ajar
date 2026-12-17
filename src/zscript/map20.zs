@@ -84,10 +84,10 @@
 //          and its door from its bolt side: the door shut from the changing room; a real USE there does nothing; a real
 //          USE from the stair's foot opens it (and the gallery's door); the door open from the changing room; the first
 //          flight from the foot; the second from the landing; the top from cr1; down the second flight from the top
-//   MODE=16 and 17 (EXTRA=-nomonsters, TIMEOUT=600) a measure, not a check (2026-12-17): at the very start, before the bolt
-//          is drawn, BLUE hung in 101 (16) or 102 (17) and the player running at once to P's pressure door and out into the
-//          changing room: does he get out before the door shuts, and is he then shut in with BLUE in P? It prints what
-//          happened ("AJARTEST info runOut..."); its checks only that the run was made
+//   MODE=16 and 17 (EXTRA=-nomonsters, TIMEOUT=600) at the very start, before the bolt is drawn (2026-12-17), BLUE hung
+//          in 101 (16, the run from the nearest he can hang it: x 704) or 102 (17) and the player running at once to P's
+//          pressure door: it shuts before him (as soon as water rises), the back stair's door still bolted; then the
+//          player put in the changing room all the same (as past a monster in the doorway): the bolt is drawn for him
 // MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -2889,7 +2889,7 @@ class HighWaterTest : EventHandler
 		if (tic == 300) Summary();
 	}
 
-	// --- MODE=16 and 17: out through P's door at the start, BLUE just hung (a measure, 2026-12-17) ---------------------
+	// --- MODE=16 and 17: out through P's door at the start, BLUE just hung (2026-12-17) --------------------------------
 	static const double RX[] = { 600, 420, 300,   900, 512, 512, 420, 300 };
 	static const double RY[] = { 64, 64, 64,   416, 416, 64, 64, 64 };
 	int outAt, runFrom, runTo;
@@ -2906,13 +2906,14 @@ class HighWaterTest : EventHandler
 		if (Op() && UsePD(mo, "pDoorOpensAtTheStart", PD_P_TAG, true)) Next();
 		if (Op())
 		{
-			if (!pd.IsOpen() && opT < 105) return;
-			Check("pDoorOpenAtTheStart", pd.IsOpen(), String.Format("top %.1f", pd.Top()));
+			if (pd.Top() < AjarPressureDoor.UP && opT < 105) return;
+			Check("pDoorOpenAtTheStart", pd.Top() >= AjarPressureDoor.UP, String.Format("top %.1f", pd.Top()));
 			Next();
 		}
 		if (Op() && PoseAt(mo, FRONT + frame))
 		{
 			Hang(mo, "blueIn" .. frame, blue, frame);
+			if (frame == 101) PoseF(mo, 704, 24, 180);
 			runFrom = frame == 101 ? 0 : 3;
 			runTo = frame == 101 ? 3 : 8;
 			wq = runFrom;
@@ -2938,7 +2939,16 @@ class HighWaterTest : EventHandler
 			Info(String.Format("runOut%d RESULT: %s; P %.1f, its door open %d shut %d held %d; BLUE %s; carrying %s; back stair's door %.1f",
 				frame, inCr ? "OUT: in the changing room, BLUE in P, the door held (shut in, before the bolt)" : "not out: still in P",
 				W(TP), pd.open, pd.IsShut(), pd.held, blue.frame ? String.Format("in frame %d", blue.frame.args[0]) : "not hung", Carrying(), BackOpening()));
-			Check("runOutMade" .. frame, true, PStr(mo.pos));
+			Check("doorShutsBeforeHim" .. frame, !inCr && outAt < 0 && pd.IsShut() && pd.held && mo.health > 0, PStr(mo.pos));
+			Check("backStairStillBolted" .. frame, BackOpening() < 1 && GalleryOpening() < 1 && !pd.relieved, Doors());
+			Next();
+		}
+		// in the changing room all the same: the bolt drawn for him, once the door is shut and held
+		if (Op()) { PoseF(mo, 300, 64, 0); Next(); }
+		if (Op())
+		{
+			if (BackOpening() < 56 && opT < 105) return;
+			Check("boltDrawnForHim" .. frame, BackOpening() >= 56 && GalleryOpening() >= 56 && pd.relieved && pd.IsShut(), Doors());
 			Next();
 		}
 	}
