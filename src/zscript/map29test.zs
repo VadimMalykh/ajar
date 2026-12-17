@@ -3484,6 +3484,12 @@ class Map29Test : EventHandler
 		if (!ambListed) return;
 		int cause = 0, place = 0;
 		for (int i = 0; i < ambX.Size(); i++) if ((a.pos.xy - (ambX[i], ambY[i])).Length() < 2) { cause = ambCause[i]; place = ambPlace[i]; }
+		if (!cause)                         // (one moved since the start: the ambusher still stands while its monster spawns)
+		{
+			let ai = ThinkerIterator.Create("AjarAmbush");
+			AjarAmbush b;
+			while (b = AjarAmbush(ai.Next())) if ((a.pos.xy - b.pos.xy).Length() < 2) { cause = b.args[0]; place = b.args[4]; }
+		}
 		let mo = players[consoleplayer].mo;
 		cameN++;
 		cameGone.Push(a);
