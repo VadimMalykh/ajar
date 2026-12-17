@@ -204,6 +204,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     maybe use it more in some puzzles later after map07?" (The picture is of MAP08; he writes map07.) "If some tasks
     are big, just add them to plan": so it stays here, not built with those notes. Nothing is left to find out
     before it: what waits is his yes to MAP17 (the design above), then MAP20's design.
+  - ~~**MAP17: the returns room**~~ **Built 2026-12-17** (Vadim, the same day, to the session's recommendation of the
+    design's way 1, one special order needed for the way out: "Yes let's go as recommended"; "MAP17: the returns
+    room, as built", near the end; 19 door actions, nothing stuck, no solution without the blank). **Not played by
+    him.** His to judge: see MAP17, below.
+  - **Owed still: MAP20's** (a pipe of his own laying): its design first, to Vadim. Nothing designed, nothing built.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -307,8 +312,13 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   actions, nothing stuck, no solution without the Flip). Headless only; for him to play: `MAP=FLIP ./run.sh`.
   **The room's design is written, for him to read** ("The Flip in MAP14: the room in the fitters' store", at the
   end): id's store whole, the Flip and its frame in the middle aisle, two of id's closets behind glass as its sides
-  (a lever, then key 3 in a cage), key 3 a second lock on the safe room; in the classic package only. **Owed:
-  the room itself. Nothing of it is built; it waits for his word on the design** (the lab is there to judge it by).
+  (a lever, then key 3 in a cage), key 3 a second lock on the safe room; in the classic package only. ~~Owed:
+  the room itself.~~ **Built 2026-12-17** (Vadim, the same day, to the recommendation, three door actions and key 3 a
+  second lock on the safe room: "Yes let's go as recommended"; "MAP14: the fitters' store with the Flip, as built", at
+  the end, with what differs from the design: the cage stands straight across the aisle from the lever, behind bay 7).
+  **Not played by him.** His to judge: the squeeze in the canteen's west wall (small from the start, partly behind a
+  table and a zombie), the goods hatches over the squat doorways, whether the corridor to the store is too bare, RED's
+  new place by the canteen's wall (classic package only).
 
 ### All maps from 17 on
 
@@ -335,6 +345,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP17 "Made to Order"
 
+- The returns room was built 2026-12-17 ("New doors in maps 8 to 13", the blank door used; "MAP17: the returns room, as
+  built", near the end). Nothing of it owed; **not played by him**. His to judge: whether he sees by the two lamps that
+  the shutter wants the bay's order and a returned one; whether the notes in the returns room say enough of what each
+  chute is for; the four imps there; the megasphere for both returned orders.
 - "The line delivers" was built 2026-12-04 ("MAP17: the line delivers, as built (2026-12-04)", at the end): the
   press in the cell runs from the start over the last 64 of the belt before the hatch; the STORES lever in a niche
   of the hall's west wall north of the chute sends ten things down the line once (five supplies, two imps, a
@@ -846,8 +860,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
-  Agreed 2026-12-11: the store in MAP14 as the Flip's room (it fits south of the canteen), the hall
-  in MAP13 ("MAP27's parts in the maps 11 to 20: the placement", at the end).
+  Agreed 2026-12-11: the store in MAP14 as the Flip's room (it fits south of the canteen; **built 2026-12-17**, "New
+  doors in maps 8 to 13", the Flip; not played by him), the hall in MAP13 ("MAP27's parts in the maps 11 to 20: the placement", at the end).
 - ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
   2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
   cabinets and the rest), the three signs and eleven other wall pictures smaller and lower, the store's bench tops
@@ -1525,8 +1539,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   and a box of shells at the foot of the tall pier; **not played by him**); the cistern in MAP20 (2026-12-11:
   "MAP20: the cistern, as built", at the end; a doorway with the plate INSTITUTE SUPPLY in the pump house's north
   wall, a stair of ours down and round to id's mouth, the cistern with its depth marks, a medikit and a box of
-  shells in the nook behind the pool; **not played by him**). **Left:** the store in MAP14 with the Flip (its two
-  shut doors are 68 high, id's opening, and squat: to be looked at when the store is built).
+  shells in the nook behind the pool; **not played by him**). ~~Left: the store in MAP14 with the Flip~~
+  **built 2026-12-17** ("MAP14: the fitters' store with the Flip, as built", at the end; its two squat shut doors are
+  goods hatches now; **not played by him**).
   **The four built wings read as stuck on** (Vadim, 2026-12-11, after seeing them: "completely empty - no monsters,
   items", "all out of normal player route (no doors, keys, secrets)", "looks as artifically added"; "make them more
   like organic and natural parts of the maps"). So "nobody lives there" and "a plain find" of the placement are
@@ -1534,8 +1549,8 @@ frame, door, key or monster moves, and the proofs stay as they are.
   each of the four maps a door of the level's own leans deep in the wing (MAP11 RED, MAP13 GREEN, MAP17 BLUE,
   MAP20 GREEN), residents, an ambush on that door, supplies, the doorway open to monsters; MAP20's nook a counted
   secret with a megasphere, its stair rebuilt so that monsters walk it. **Not played by him**; his to overrule:
-  which door moves in each map, the megasphere, MAP11's lobby without RED. The store in MAP14 is on the route by its Flip anyway; it
-  takes residents and supplies by the same rules when it is built.
+  which door moves in each map, the megasphere, MAP11's lobby without RED. The store in MAP14 is on the route by its Flip; it
+  has residents, supplies and an ambush on its key by the same rules.
 - **B: a part of MAP25's Entryway in an earlier map, as MAP27's parts are** (Vadim, 2026-12-11, when way A of
   "more of Entryway" was chosen and a part of it as a room of the past Institute was looked for: "Also if we do this
   way, we can later do like for map27 - show that parts in some earlier maps too"). **Nothing to build now:** no part
@@ -1698,7 +1713,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP21's once its proof has a process of its own. MAP08, 11, 22 and MAP15's secret frame keep their one-door
    frames. This replaces 11's "first the maps (his to say)". Not chosen by that word, since the session put two
    ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it); chosen the
-   same day: the wall shut behind him (Owed, MAP34).
+   same day: the wall shut behind him (Owed, MAP34). The Flip in MAP14 and the blank door in MAP17 (in place of MAP10
+   and MAP18) built 2026-12-17; next the blank door in MAP20, its design to him first.
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
@@ -64488,6 +64504,12 @@ fight them).
 - The press's chute runs through the kiln's north-west corner and along the press hall's west wall (the first
   check of the build in the design); it fits, so the fallback (the room north of the hall) was not needed.
 
+### After the session's look at the pictures (2026-12-17)
+
+The returns hopper's front is 64 deep (the room is 160 high, the hall 256) and its name stood 60 down the picture, so
+it was cut off: 20 higher now. Both hoppers' mouths are steel from below (they had the rooms' ceiling lights). Built
+in one round with MAP14's store.
+
 ## MAP14: the fitters' store with the Flip, as built (task `map14-store`, 2026-12-17; a worker on Opus for Claude on Fable)
 
 The design is "The Flip in MAP14: the room in the fitters' store" (above), with the coordinator's picks of 2026-12-17:
@@ -64647,3 +64669,9 @@ Scaffolding: god mode (MODE 6 buddha), no target but in MODE 6; in MODES 3 and 4
 - The fights themselves (MODE 6 fights the canteen only by shots; the store's residents and ambushers against him in
   play).
 - Play on the easier skills (the thinning is the build's, skills_note).
+
+### After the session's look at the pictures (2026-12-17)
+
+The lever says what it opens, since the cage is in sight from it: "You pull the lever. Across the aisle the cage
+opens." (ajar.zs; before, the general line of a bolt drawn somewhere in the building). Built in one round with MAP17's
+returns room.
