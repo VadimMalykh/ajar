@@ -63186,6 +63186,81 @@ package identical.
 
 **Left**: the differences of item 7 that move ground; MAP29's day sky has its sun, MAP30 THEN's sky none. Not played by him.
 
+### Stage 3 as built (task `map29-turn`, 2026-12-16/17; the making by a worker on Opus)
+
+All in `tools/map_secondfix.py` (its plate in `tools/gfx_secondfix.py`), `tools/puzzle29v4.py`, `tools/m29v4/m29v4.py`,
+`src/zscript/map29.zs`, `map29test.zs`; MAP30's wad and every other map byte for byte as they were.
+
+1. **The turn is seen** (item 1 above): at the wait's end a camera on the forecourt (50 south of the gate, 100 up, 28
+   degrees) looks north through the bars; the marine (`Map29Marine`, loop.zs's figure) carries the clocked door
+   (`Map29Pack`) along bus 10 to door 4, sets it and walks out of view; the doorway opens, the view goes back to him,
+   the turn's words for everybody, `turnAt` after it. He is frozen and cannot be hurt through it; `MorningNow` gives
+   the end with no scene; death or the level left ends it. Left as they are (taken so): the door edge-on for ten tics
+   as he turns, the rifle in his hands, the status bar, no view of the player himself.
+2. **The turn's company walks to him.** Two chains of Doom's patrol points (9024, tids 2900.., `PATROL_*`; the second's
+   common part 24 west of the first) from before door 4 THEN through the fallen gate and down the carriageway to the
+   market's two west gateways and just inside. `Map29.Patrol` gives each monster of the company, once it is out of
+   door 4 THEN and does not see him, the first point of a chain (by turns) as its goal and target, chasegoal off:
+   Doom's chase walks it and looks all round, so one that sees him on the way fights; at a chain's end it is left to
+   Doom's chase and AjarSense. One that sees him as it comes out (he before the gate, in the square) fights him there
+   as before. LeadOut unchanged. The company is 19 on skill 3 (4 + 3 + 2, 3 + 2 + 1, 2 + 2: the "22" above was a
+   miscount), 15 on skill 2, 10 on skill 1. Measured with him 300 inside the market's north gateway (mode 35, seconds
+   after the turn, twelve runs before and after main's merge): the first wave's first at the Palace's line (y -3200)
+   49.7 to 57.1, in the market 51.7 to 59.9; the second's 58.7 to 71.7 and 60.9 to 75.9; the third's (it comes 43 s
+   after the turn) 95.9 to 103.8 and 98.7 to 131.4. Nobody left at the gate or standing still on the street 150 s
+   after the turn in any run. Most of them kill each other in the market's mouth (their shots at him: Doom's
+   infighting), one to three alive at the end.
+3. **The roof stair** (part 3b): a squeeze in the lobby's north wall (MAP01's x 1032..1080), a landing, 20 steps of 16
+   under a closed ceiling (the service stair's look) to a landing at 320 and a head through the safe deposit's north
+   wall onto the roofs beside the light well. The light well (its secret), the yard and the yard's stair can be had by
+   day too, and nothing more: the archway's gate and the parapet hold. Its plate STAFF / TO THE ROOF (AJ29NR, the
+   hall's gilt on black) on the lobby's north wall over the rack beside the squeeze, seen from the lobby's middle and
+   the vault's door. The fitters' rack is one bay shorter at its west end (posts at MAP01's x 1104, 1184, 1264); the
+   supply and TAKEN's two knights stand clear of the squeeze. The yard's words: "The yard is locked by day. / The safe
+   deposit has a stair to the roofs." `puzzle29v4.WAYS` and `m29v4.py`: the roof stair both ways at both hours (a
+   squeeze), the dock at both hours (item 5); the gallery and the roofs `optional` (once VIOLET is in hand the hands are
+   never empty again, and both are reached by a squeeze only). The level's proof: 8 door actions, 487 states, 0 stuck;
+   model and solver agree on every variant.
+4. **BACK**: the roofs' two cacodemons and the yard's three imps stay, on the turn's cause, near as before (they stand
+   on ground the roof stair reaches by day); the other eight went, each keeping its turn in the ambushers' count, so
+   that every later ambusher is thinned by skill as before. No cacodemon wakes before he is out of the stair's head;
+   none of the five leaves the roofs and the yard (with the archway's alley) in a minute (mode 33). MAP29's ambushers
+   per skill, main against this: skill 1 46 / 41, skill 2 71 / 65, skill 3 94 / 86; every other one at the same place
+   with the same kind, cause and skills, but OUT's last imp, 16 south (MAP01's (300, 144)): it stood 23 from the line
+   from the service stair's head to RED's stub. OUT's mancubus and LATER's arch-vile are clear of both (185 and 135 from
+   the line, 198 and 189 from the stub). Budget (`tools/budget.py`'s reckoning, the whole level) skill 2: 65 monsters,
+   hp 10440, ammunition 22540 (x2.16; main 71, 11070, x2.09); skill 3: 86, 13560, 23580 (x1.74; main 94, 14410,
+   x1.68); health 555 and armour 300 on both. Nothing added.
+5. **The companies on the day's way**: mode 6's second run lets the day's companies come from the morning on and lists
+   each (taken away the next tic: a scripted walk cannot pass a fight): 66 came on the way, none in the staff passage,
+   the night room, its passage or the back rooms, none of VIOLET's within 96 of RED's stub or on the way to it. The
+   attribution of each to its ambusher is incomplete: 11 found theirs (the town's, cause 69 place 1), the other 55
+   not (so the check on VIOLET's rests on the static reckoning of item 4).
+6. **The secrets** (mode 37, by script): the call office and the cold store by BLANK IV and V hung in the site frame (a
+   draw: either onto either; modes 44 and 45 have both orders), at both hours; the light well by the roof stair at
+   both hours (at night by the archway too); NOW's kiosk by day only, through door 4 after the turn. Four of four by
+   day, three at night. **The site as a second puzzle** (`SITE_PUZZLE`, build.py's `PUZZLES`, no change to the
+   prover): its frame, BLANK IV and V and the two stray places, one hour: 0 door actions to the street again, 22
+   states, 0 stuck; only the two stray places, a draw, can be lost.
+7. `map29test.zs`'s header lists modes 6 to 8 and the new 33 to 37: 33 the roof stair, 34 its pictures, 35 the
+   company's walk, 36 its pictures (from a camera, he unseen in the market), 37 the secrets by the hour.
+
+Checks (the package built from this task's code with main 6e3d5c0 merged): the build, MAP29's two proofs above,
+squarecheck 0 on every map and time. MAP29 modes (checks, none failed): 1 49, 2 24, 3 23, 5 1, 6 67 and 70 (the second
+run), 7 68, 8 7, 9 35 (28, 4, 3), 11 27, 13 54, 14 20, 19 56, 23 24, 24 12, 25 10, 28 13, 33 24, 35 17 (three walks
+of 5, the gate, NOW), 37 11, 40 33, 41 11, 44 15, 45 8, 46 6, 48 15; pictures 32, 34, 36 taken; the other picture
+modes (4, 10, 12, 16, 20, 21, 26, 27, 29 to 31, 42, 43, 47) not run after the merge. MAP30 modes 1 (33), 2 (30), 3
+(24) none failed. mapcheck the same four SLOTs as main; thingcheck and itemcheck 0. bandcheck MAP29 against main: new
+only the roof stair's side walls, stepping 16 with each step, and its head's lintel. pkgdiff against main's package
+(6e3d5c0): maps/MAP29.wad, zscript map29.zs and map29test.zs, new textures/AJ29NR; every other entry and the classic
+package identical.
+
+**Left**: in the scene door 4's doorway is black until it opens (its shutter, the head's side with AJNSHT laid by
+`headrow` since main's square notes, does not show from the camera; the blinds of the other doors do); the roof
+stair's side walls step 16 with each step; its head is a plain doorway in the brick wall, nothing on the roof marks it;
+the third wave's walk varies most (98.7 to 131.4 s to the market); mode 6's attribution of the companies (item 5).
+Nobody has played the day's way with its fights by hand.
+
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 
 **Vadim**, 2026-12-13, on what is left for MAP30: "Yes, start with company and fights. I played current version and
