@@ -13,7 +13,9 @@ moves a door.
 Stations: the press RED (the hatch at the end of its cell), the kiln GREEN
 (the low glowing tunnel), labelling BLUE (the gantry). A TEAL Pair for the
 bay. Frames: 101 the hopper's outlet (the hall), 102 the press's (the press
-hall), 103 the kiln's, 104 labelling's, 105 the bay's (a TEAL leaf only).
+hall), 103 the kiln's, 104 labelling's, 105 the bay's (a TEAL leaf only);
+106 the returns belt's end, 107 the press's chute's head, 108 the kiln's
+(the returns room). BLANK (MAP08's blank door) leans in the returns room.
 
 Rooms, all on floor 0:
   the hall (the start): the hopper and its belt to 101. RED leans here.
@@ -33,6 +35,20 @@ Rooms, all on floor 0:
     round the line, and three secrets").
   the store behind the hopper, west of the hall: a secret, reached up the
     belt against it, under the chute.
+  the returns room, south of the hall (PLAN.md, "MAP17: the returns room,
+    as built"): entered only by a squeeze behind the RETURNS plate, a low
+    steel plate in the hall's south wall that rises with steel door B (a
+    lamp beside it, red until then). Three belts across it, all east: the
+    returns belt from the returns hopper (crates of its own: returned
+    ones) to 106; the press's chute from 107 and the kiln's from 108, each
+    out by a hatch in the east wall, a duct, a hatch into the kiln, and
+    north (chutes running north: tag CHUTE) onto its station's belt before
+    the machine: the press's by the kiln's north-west corner, a hatch
+    through its wall, the press hall's west end under the hall's window
+    and a hatch in the cell's glass onto RED's belt; the kiln's onto the
+    kiln's belt by GREEN's far side. A cabinet in its east wall (a
+    megasphere). BLANK joining 106 to 107 or 108 sends a returned crate on
+    to that station as if out of RED's or GREEN's far side.
 Glass (shots stop, sight does not): the hall sees the press's checker, the
 press hall sees the kiln's scale and, along labelling's east wall, frame 104; the wing sees into the kiln and labelling.
 Steel doors with no handle: A, the hall to the press hall; B, the press hall
@@ -41,7 +57,11 @@ to the wing.
 The orders (a note at each checker is a picture of the crate as wanted):
   1. the press's checker wants RED: steel door A opens.
   2. the kiln's scale wants RED, GREEN: steel door B opens.
-  3. the bay's scale wants GREEN, BLUE, RED: the shutter goes up.
+  3. the bay's scale wants GREEN, BLUE, RED. The shutter goes up on it and
+     a returned order, either (AjarOrderGate; a lamp for each by it):
+  r. the press's checker wants a returned crate RED, GREEN, RED,
+  k. the kiln's scale one GREEN, RED, GREEN (each note by its chute's frame
+     in the returns room and on a board at its checker). Both: the cabinet.
   The secrets: the bay's scale also takes BLUE, RED, GREEN (its note is in
   the press's cell, beside RED's far side, its stub on the panel): the panel
   south of the shutter opens; and a crate with no stamps (a leaf in 101, its
@@ -77,8 +97,13 @@ PRESS_T = 20100                             # AjarBeltPress (belt.zs): the press
 HOPPER_N = 170                              # the hopper's thing id: the STORES lever activates it (map17.zs)
 LEVER_ID = 1700                             # the STORES lever's line id (the tests find it by it)
 LINE, SCALE = 901, 902                      # sector tags: every belt (all run east, at SPEED), the bay's scale
+CHUTE = 903                                 # ... the returns room's chutes where they run north (their own Scroll_Floor)
 SPEED = 4                                   # units a tic: the player walks at 8.3 and gets out against it
 DOOR_A, DOOR_B, SHUTTER, PANEL, PANEL2 = 1, 2, 3, 4, 5  # sector tags of what the checkers open
+CABINET = 6                                 # ... the returns room's cabinet (AjarOrderGate: both returned orders)
+GATE_T = 20730                              # AjarOrderGate (map17.zs): the shutter on two orders, the cabinet on both returns
+RET_N = 174                                 # the returns hopper's thing id
+BUFFER = 48                                 # a corner's buffer: no step climbs it (the belt lab)
 RING = 9                                    # ambush cause 40 + RING: the way out's ring first closed (map17.zs)
 HALL_F, PRESS_F, KILN_F, LABEL_F, BAY_F = 101, 102, 103, 104, 105
 RET_F, PCHUTE_F, KCHUTE_F = 106, 107, 108        # the returns room: the hopper's outlet, the press's chute, the kiln's
@@ -99,7 +124,9 @@ PRESS = dict(ceil=H, light=180, color=tint(RUST), **dress(wall="LA", ftex="FA", 
 KILN = dict(ceil=KILN_H, light=150, color=tint(COLD), **dress(wall="PU", ftex="FP", ctex="KP"))
 LABEL = dict(ceil=H, light=170, color=tint(DIM), **dress(wall="AR", ftex="FR", ctex="KA"))
 WING = dict(ceil=H, light=185, color=tint(STEEL), **dress(wall="CO", ftex="FC", ctex="KC"))
-WALL = {id(HALL): "EX", id(PRESS): "LA", id(KILN): "PU", id(LABEL): "AR", id(WING): "CO"}
+RET_H = 160                                 # the returns room's height (the stores' wall, CK, is 160 high)
+RET = dict(ceil=RET_H, light=165, color=tint(DIM), **dress(wall="CK", ftex="FC", ctex="KC"))
+WALL = {id(HALL): "EX", id(PRESS): "LA", id(KILN): "PU", id(LABEL): "AR", id(WING): "CO", id(RET): "CK"}
 
 # What gfx_dispatch.make draws for this map, besides its fixed pictures:
 # {texture name: (wall part, shift, what)} for the notes on a wall and the
@@ -237,9 +264,20 @@ def note_on_wall(a, b, out, part, what, name=None):
     return name
 
 
+def own_upper(a, b, out, part, what, name):
+    """MAP17's own picture `what` (gfx_dispatch.make, from NOTES) over the opening a-b, seen looking `out`, in the
+    wall `part` laid from the ceiling as the wall beside it. Not one of MAP11's SIGNS or FACES (named, steel_door):
+    those are numbered in the order the maps ask for them, and a new one here would renumber MAP18's to MAP25's."""
+    if LOOK:
+        NOTES[name] = (part, I1._shift(a, b, out), what)
+        m.line(a, b, upper=name, dontpegtop=True, exact=True)
+
+
 # === the hall: the hopper and its belt to 101 =====================================
 HY = 256                                    # the middle of the hall's belt, the cell's and the press hall's
-tile((0, 0, 640, 512), [(0, HY - 48, 640, HY + 48)], **HALL)
+PLATE_X = (336, 400)                        # the RETURNS plate in the hall's south wall (the squeeze behind it: 48 in its middle)
+LAMP_STAND = (408, 0, 432, 16)              # the plate's lamp stands on it
+tile((0, 0, 640, 512), [(0, HY - 48, 640, HY + 48), LAMP_STAND], **HALL)
 # the hopper: a chute over the belt's first 96; crates drop out of it onto the belt
 HOPPER = dict(HALL, ceil=96)
 run(0, 96, HY, HOPPER)
@@ -264,7 +302,7 @@ for box, top in (((-208, HY + 96, -144, HY + 128), 96), ((-144, HY + 96, -80, HY
                  ((-80, HY - 128, -16, HY - 96), 64)):
     m.sector(rect(*box), floor=top, ceil=128, **dict(STORE_LOOK, ftex="AJDSTOF", side="AJDSTOR"))
 frame((640, HY - BW), (640, HY + BW), (1, 0), HALL_F, color=tint(PALE))
-m.thing(48, HY, HOPPER_T, id=HOPPER_N, args=(LINE, SCALE))
+m.thing(48, HY, HOPPER_T, id=HOPPER_N, args=(LINE, SCALE, CHUTE))
 # the STORES lever, in a niche in the west wall north of the chute: pulled (once), the hopper stops issuing
 # crates, drops the stores onto the belt one by one, and then goes on with crates (AjarHopper, map17.zs)
 LEVER = ((0, 320), (0, 384))
@@ -284,6 +322,17 @@ route_board(160, 512, (64, 0), HALL)
 I1.hang((0, 384), (0, 512), "WS")                                           # a warning by the hopper
 # the blank crate's note, torn from its top, by the hopper in plain sight (its stub: the second panel)
 note_on_wall((0, 128), (0, 192), (-1, 0), "EX", "blank", name="AJDNH0")
+# the RETURNS plate (PLAN.md, "MAP17: the returns room, as built"): a low steel plate in the hall's south wall, the
+# room's name over it, a lamp beside it on a stand, red while it is shut. It rises with steel door B (the same tag:
+# the kiln's scale opens both) and behind it is a squeeze into the returns room: no door goes in or out
+m.sector(rect(PLATE_X[0], -16, PLATE_X[1], 0), floor=0, ceil=0, light=160, wall="AJTRIM", ftex="AJTRIMF",
+         ctex="AJTRIMF", id=DOOR_B)
+own_upper((PLATE_X[0], 0), (PLATE_X[1], 0), (0, -1), "EX", "plate", "AJDRETP")
+SQ = (PLATE_X[0] + 8, PLATE_X[1] - 8)
+ajarmap.squeeze(m, (SQ[1], -16), (SQ[0], -16), (0, -1), 0)
+I1.over((SQ[0], -32), (SQ[1], -32), "CK")
+m.sector(rect(*LAMP_STAND), floor=64, **dict(HALL, ftex="AJTRIMF", side="AJDBRDS"))
+m.thing(420, 8, LAMP_T, args=(CELL_N + 1, 1))                               # red until order 2 is filled, then green
 
 # === the press hall, the cell and the press ===========================================
 CELL = (768, 160, 992, 352)
@@ -291,9 +340,13 @@ PRESS_BOX = (992, HY - 48, 1056, HY + 48)   # the press: solid but for its hatch
 PRESS_X, PRESS_TOP = 928, 128                # the press's head over the cell's belt: x 928..992, 128 over the belt when up
 CHECK1 = (1184, 1248)                        # the press's checker: a stretch of the belt
 BOARD1 = (1184, HY + 48, 1248, HY + 64)      # its notice board, north of the belt
-tile((768, 0, 1600, 512), [CELL, PRESS_BOX, (1056, HY - 48, 1600, HY + 48), BOARD1], **PRESS)
-# the cell: the belt from RED's far side, floor beside it, glass round it
-run(768, PRESS_X, HY, PRESS)
+BOARD1R = (1248, HY + 48, 1312, HY + 64)     # the returned order's board, beside it
+PCHUTE_X = (768, 832)                        # the press's chute where it runs north: the kiln, the press hall, the cell
+tile((768, 0, 1600, 512), [CELL, PRESS_BOX, (1056, HY - 48, 1600, HY + 48), BOARD1, BOARD1R, (768, 0, 848, 160)], **PRESS)
+# the cell: the belt from RED's far side, floor beside it, glass round it. The press's chute from the returns room
+# (below) comes in from the south at its west end, onto the belt before the press
+run(768, PCHUTE_X[1], HY, PRESS, curbs=(False, False))
+run(PCHUTE_X[1], PRESS_X, HY, PRESS)
 # the press itself (PLAN.md, "MAP17: the line delivers"): the last 64 of the cell's belt before the hatch is its own
 # sector, its ceiling the press's head, PRESS_TOP over the belt when up; AjarBeltPress brings it down to 40 (the
 # hatch's height) and up again, stroke after stroke, from the level's start. A crate (32) passes under it; what the
@@ -304,10 +357,10 @@ m.sector(rect(PRESS_X, HY - BW, 992, HY + BW), floor=0, **dict(PRESS, ceil=PRESS
 for y1 in (HY - BW - CW, HY + BW):
     m.sector(rect(PRESS_X, y1, 992, y1 + CW), floor=CW, **dict(PRESS, ftex=CURB_F, side=CURB_S, light=lit))
 m.thing(PRESS_X + 32, HY, PRESS_T, args=(40, 4, 35, 0, 0))                    # running from the start, the lab's figures
-m.sector(rect(768, CELL[1], 992, HY - 48), floor=0, **PRESS)
+m.sector(rect(PCHUTE_X[1] + CW, CELL[1], 992, HY - 48), floor=0, **PRESS)
 m.sector(rect(768, HY + 48, 992, CELL[3]), floor=0, **PRESS)
 far((768, HY + BW), (768, HY - BW), (-1, 0), RED, color=tint(RUST))
-for p, q in (((768, CELL[1]), (992, CELL[1])), ((768, CELL[3]), (992, CELL[3])),
+for p, q in (((PCHUTE_X[1], CELL[1]), (992, CELL[1])), ((768, CELL[3]), (992, CELL[3])),
              ((992, CELL[1]), (992, HY - 48)), ((992, HY + 48), (992, CELL[3]))):
     m.line(p, q, **TALL_GLASS)
 # the secret's note, on the cell's west wall beside RED's far side: behind whoever comes in. Torn from
@@ -329,8 +382,11 @@ run(1056, CHECK1[0], HY, PRESS)
 run(CHECK1[0], CHECK1[1], HY, PRESS, ftex=SCALE_F)
 run(CHECK1[1], 1600, HY, PRESS)
 board(BOARD1, "s", "AJDNP1", PRESS)
-m.thing(1216, HY, CHECKER_T, id=CELL_N, args=(1, DOOR_A, 0, 0, 1))
+NOTES["AJDNR3"] = ("LA", 0, "board:rpress")
+board(BOARD1R, "s", "AJDNR3", PRESS)
+m.thing(1216, HY, CHECKER_T, id=CELL_N, args=(1, DOOR_A, 131, 0, 1))         # (131: the returned order, RED, GREEN, RED)
 m.thing(1216, HY + 56, LAMP_T, args=(CELL_N,))
+m.thing(1280, HY + 56, LAMP_T, args=(CELL_N, 2))                            # the returned order's lamp
 frame((1600, HY - BW), (1600, HY + BW), (1, 0), PRESS_F, color=tint(RUST))
 # steel door B to the wing, and the passage beyond it
 steel_door((1600, 400), (1600, 464), (1, 0), DOOR_B, "LA", "LA", "DISPATCH")
@@ -352,8 +408,12 @@ KY = -256
 TUNNEL = (1024, KY - 64, 1216, KY + 64)      # the kiln proper: solid, but for the tunnel through it
 CHECK2 = (1408, 1472)
 BOARD2 = (1408, KY - 64, 1472, KY - 48)      # the scale's notice board, south of the belt: seen from the press hall
-tile((768, -448, 1600, -64), [TUNNEL, (768, KY - 48, 1600, KY + 48), BOARD2], **KILN)
-run(768, TUNNEL[0], KY, KILN)
+BOARD2R = (1472, KY - 64, 1536, KY - 48)     # the returned order's board, beside it
+PY, KCY, RY = -144, -336, -496               # the middles of the press's chute, the kiln's, the returns belt
+tile((768, -448, 1600, -64), [TUNNEL, (768, KY - 48, 1600, KY + 48), BOARD2, BOARD2R,
+                              (768, KCY - 48, 848, KCY + BW), (768, PY - 48, 848, -64)], **KILN)
+run(768, PCHUTE_X[1], KY, KILN, curbs=(False, False))
+run(PCHUTE_X[1], TUNNEL[0], KY, KILN)
 m.sector(rect(TUNNEL[0], KY - BW, TUNNEL[2], KY + BW), floor=0, ceil=40, light=255, wall="AJDKILN", ftex=BELT_F,
          ctex="AJDKILF", id=LINE, color=GLOW)
 for x in (TUNNEL[0], TUNNEL[2]):
@@ -372,11 +432,111 @@ run(TUNNEL[2], CHECK2[0], KY, KILN)
 run(CHECK2[0], CHECK2[1], KY, KILN, ftex=SCALE_F)
 run(CHECK2[1], 1600, KY, KILN)
 board(BOARD2, "n", "AJDNK2", KILN)
-m.thing(1440, KY, CHECKER_T, id=CELL_N + 1, args=(13, DOOR_B, 0, 0, 2))
+NOTES["AJDNR4"] = ("PU", 0, "board:rkiln")
+board(BOARD2R, "n", "AJDNR4", KILN)
+m.thing(1440, KY, CHECKER_T, id=CELL_N + 1, args=(13, DOOR_B, 313, 0, 2))     # (313: the returned order, GREEN, RED, GREEN)
 m.thing(1440, KY - 56, LAMP_T, args=(CELL_N + 1,))
+m.thing(1504, KY - 56, LAMP_T, args=(CELL_N + 1, 2))                         # the returned order's lamp
 far((768, KY + BW), (768, KY - BW), (-1, 0), GREEN, color=tint(COLD))
 frame((1600, KY - BW), (1600, KY + BW), (1, 0), KILN_F, color=tint(COLD))
-I1.hang((768, -448), (768, -320), "GA")                                    # gauges, beside the far side
+I1.hang((896, -448), (1024, -448), "GA")                                   # gauges (by the far side until the chutes came)
+
+# === the returns room, sealed but by a squeeze: the returns hopper, 106, the chutes to the press and the kiln =========
+# PLAN.md, "The blank door in MAP17: the returns room" and "MAP17: the returns room, as built". South of the hall,
+# entered by the squeeze behind the RETURNS plate in the hall's south wall (it rises with steel door B). Three belts
+# cross it, all east: the press's chute from frame 107 in the west wall, the kiln's from 108, and the returns belt
+# from the returns hopper (a crate of its own, AjarHopper args[3]) to frame 106 in the east wall. BLANK leans here.
+# With BLANK joining 106 to 107 (or 108) a returned crate rides that chute east, out by a hatch in the east wall,
+# a duct and a hatch into the kiln (only a crate passes), and north onto the station's belt before its machine:
+# the press's chute through the kiln's north-west corner, by a hatch through its wall, along the press hall's west
+# wall (under the hall's window) and by a hatch in the cell's glass onto RED's belt; the kiln's onto the kiln's
+# belt by GREEN's far side.
+RET_BOX = (128, -544, 624, -32)
+tile(RET_BOX, [(128, PY - 48, 624, PY + 48), (128, KCY - 48, 624, KCY + 48), (128, RY - 48, 624, RY + 48)], **RET)
+run(128, 624, PY, RET)
+run(128, 624, KCY, RET)
+RHOPPER = dict(RET, ceil=96)
+run(128, 224, RY, RHOPPER)
+run(224, 624, RY, RET)
+for p, q in (((224, RY - 48), (224, RY + 48)), ((128, RY + 48), (224, RY + 48))):
+    m.line(p, q, upper="AJDHOPR", dontpegtop=True)
+if LOOK:
+    NOTES["AJDRETS"] = ("CK", 0, "hopper:RETURNS")
+m.line((224, RY - BW), (224, RY + BW), upper="AJDRETS" if LOOK else "AJDHOPS", dontpegtop=True)
+m.thing(176, RY, HOPPER_T, id=RET_N, args=(LINE, SCALE, CHUTE, 1))
+frame((624, RY - BW), (624, RY + BW), (1, 0), RET_F, color=tint(DIM))
+for y, n, word, nm in ((PY, PCHUTE_F, "PRESS", "AJDRNP"), (KCY, KCHUTE_F, "KILN", "AJDRNK")):
+    frame((128, y + BW), (128, y - BW), (-1, 0), n, color=tint(DIM))
+    own_upper((128, y + BW), (128, y - BW), (-1, 0), "CK", "name:" + word, nm)
+# each chute out by a hatch in the east wall (40 high: a crate passes, nobody else), a duct, a hatch into the kiln
+# (three sectors: none reaches over 106's portal line, x 640, or over RED's and GREEN's far sides', x 752)
+HATCH = dict(floor=0, ceil=40, light=150, wall="AJTRIM", ftex=BELT_F, ctex="AJTRIMF", id=LINE)
+for y in (PY, KCY):
+    for x1, x2 in ((624, 640), (640, 752), (752, 768)):
+        m.sector(rect(x1, y - BW, x2, y + BW), **HATCH)
+    I1.over((624, y - BW), (624, y + BW), "CK")
+    I1.over((768, y - BW), (768, y + BW), "PU")
+CHUTE_LOOK = dict(ftex=BELT_F, id=CHUTE, raw={"rotationfloor": 90.0})       # (its slats across the way it runs)
+
+
+def corner(x1, y, look):
+    """A chute coming east by a hatch at x1, the middle of its belt at y, turns north: the corner square (north),
+    beyond it east a buffer nothing climbs (what comes east keeps going a little), south of it a curb."""
+    lit = min(255, look["light"] + 20)
+    m.sector(rect(x1, y - BW, x1 + 64, y + BW), floor=0, **dict(look, light=lit, **CHUTE_LOOK))
+    m.sector(rect(x1 + 64, y - BW, x1 + 64 + CW, y + BW), floor=BUFFER, **dict(look, ftex=CURB_F, side=CURB_S, light=lit))
+    m.sector(rect(x1, y - BW - CW, x1 + 64 + CW, y - BW), floor=CW, **dict(look, ftex=CURB_F, side=CURB_S, light=lit))
+
+
+def north(x1, y1, y2, look, curb=True):
+    """A chute running north from y1 to y2 at x1..x1+64, its curb east of it (its west is the wall)."""
+    lit = min(255, look["light"] + 20)
+    m.sector(rect(x1, y1, x1 + 64, y2), floor=0, **dict(look, light=lit, **CHUTE_LOOK))
+    if curb:
+        m.sector(rect(x1 + 64, y1, x1 + 64 + CW, y2), floor=CW, **dict(look, ftex=CURB_F, side=CURB_S, light=lit))
+
+
+def merge(x1, y, look):
+    """Where a chute comes up from the south onto a belt (east) at y: beyond it north a buffer (what comes north
+    keeps going a little), in the belt's north curb's place."""
+    lit = min(255, look["light"] + 20)
+    m.sector(rect(x1, y + BW, x1 + 64, y + BW + CW), floor=BUFFER, **dict(look, ftex=CURB_F, side=CURB_S, light=lit))
+
+
+# the kiln's chute: the corner, north in the kiln's belt's south curb's place, onto its belt by GREEN's far side
+corner(768, KCY, KILN)
+north(768, KCY + BW, KY - BW, KILN, curb=False)                            # (east of it: the belt's own curb)
+merge(768, KY, KILN)
+# the press's chute: the corner in the kiln's north-west corner, north, through the wall by a hatch, north along
+# the press hall's west wall (under the hall's window), by a hatch in the cell's glass, onto RED's belt
+corner(768, PY, KILN)
+north(768, PY + BW, -64, KILN)
+m.sector(rect(768, -64, 832, 0), **dict(HATCH, **CHUTE_LOOK))
+I1.over((768, -64), (832, -64), "PU")
+I1.over((768, 0), (832, 0), "LA")
+north(768, 0, CELL[1] - CW, PRESS)
+m.sector(rect(832, CELL[1] - CW, 848, CELL[1]), floor=CW, **dict(PRESS, ftex=CURB_F, side=CURB_S))
+m.sector(rect(768, CELL[1] - CW, 832, CELL[1]), **dict(HATCH, **CHUTE_LOOK))
+for yy in (CELL[1] - CW, CELL[1]):
+    m.line((768, yy), (832, yy), upper="AJTRIM")
+north(768, CELL[1], HY - BW, PRESS, curb=False)
+m.sector(rect(832, CELL[1], 848, HY - 48), floor=CW, **dict(PRESS, ftex=CURB_F, side=CURB_S))
+merge(768, HY, PRESS)
+# the chutes' one Scroll_Floor line: north at SPEED
+m.cut((832, 40), (832, 48))
+m.line((832, 40), (832, 48), special=223, args=(CHUTE, 0, 2, 128, 128 + 32 * SPEED), exact=True)
+# the notes of the returned orders, each by its chute's frame (and on a board at its checker); BLANK leans between
+note_on_wall((128, -96), (128, -32), (-1, 0), "CK", "rpress", name="AJDNR1")
+note_on_wall((128, -448), (128, -384), (-1, 0), "CK", "rkiln", name="AJDNR2")
+m.thing(176, -240, ajarmap.DOOR_T, angle=0, args=(0, BLANK, 0, 0))
+# the cabinet in the east wall: both returned orders open it (AjarOrderGate)
+m.sector(rect(624, -272, 640, -208), floor=0, ceil=0, light=160, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
+         id=CABINET)
+NOTES["AJDRCAB"] = ("CK", I1._shift((624, -272), (624, -208), (1, 0)), "cabinet")
+m.line((624, -272), (624, -208), upper="AJDRCAB", dontpegtop=True)
+m.sector(rect(640, -272, 688, -208), floor=0, **dict(RET, ceil=96, light=120))
+m.thing(664, -240, 83)                                                      # a megasphere
+m.thing(656, -224, GATE_T, args=(CABINET, 2))                               # (both returned orders)
 
 # === labelling, sealed: BLUE's far side, the gantry, 104 ===========================================
 LY = 768
@@ -404,13 +564,26 @@ BY = 64                                     # the middle of the bay's belt and s
 SCALE_X = (1856, 2016)
 STAND = (1904, BY - 64, 1968, BY - 48)       # the bay's lamp stands on it
 RACKS = [(2080, -320, 2144, -256), (2080, 320, 2144, 384)]       # racks of goods, for cover
-tile((1728, -448, 2176, 960), [(1728, BY - 48, SCALE_X[1], BY + 48), STAND] + RACKS, **WING)
+# the shutter's lamps' posts, RETURNS and BAY (on the wing's tile's own lines, y 0 and 16 where they can: a new line
+# across the wing would split its west wall under the look's picture by the bay)
+SHUT_STANDS = [(2160, BY + 48, 2176, BY + 64), (2160, BY - 64, 2176, BY - 48)]
+tile((1728, -448, 2176, 960), [(1728, BY - 48, SCALE_X[1], BY + 48), STAND] + RACKS + SHUT_STANDS, **WING)
 run(1728, SCALE_X[0], BY, WING)
 run(SCALE_X[0], SCALE_X[1], BY, WING, ftex=SCALE_F, tag=SCALE)
 frame((1728, BY + BW), (1728, BY - BW), (-1, 0), BAY_F, home=TEAL, only=3, color=tint(STEEL))
 m.sector(rect(*STAND), floor=80, **dict(WING, ftex="AJTRIMF", side="AJDBRDS"))
-m.thing(1936, BY, CHECKER_T, id=CELL_N + 2, args=(321, SHUTTER, 213, PANEL, 3 + 10 * PANEL2))     # (+ the blank one)
+m.thing(1936, BY, CHECKER_T, id=CELL_N + 2, args=(321, 0, 213, PANEL, 3 + 10 * PANEL2))     # (+ the blank one)
 m.thing(1936, BY - 56, LAMP_T, args=(CELL_N + 2,))
+# the shutter goes up on two orders (AjarOrderGate): the bay's and a returned one, either. A lamp for each beside it,
+# on a stand, a plate over each on the wall: BAY south of it, RETURNS north
+m.thing(2100, BY, GATE_T, args=(SHUTTER, 1))
+for box, args, word, nm in ((SHUT_STANDS[0], (0, 3), "RETURNS", "AJDNL2"), (SHUT_STANDS[1], (CELL_N + 2, 4), "BAY", "AJDNL1")):
+    m.sector(rect(*box), floor=80, **dict(WING, ftex="AJTRIMF", side="AJDBRDS"))
+    m.thing((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, LAMP_T, args=args)
+    a, b = ((2176, BY + 32), (2176, BY + 96)) if word == "RETURNS" else ((2176, BY - 96), (2176, BY - 32))
+    NOTES[nm] = ("CO", I1._shift(a, b, (1, 0)), "label:" + word)
+    m.cut(a, b)
+    m.line(a, b, mid=nm, exact=True)
 # the shutter to the night room, the bay's note on it
 m.sector(rect(2176, BY - BW, 2192, BY + BW), floor=0, ceil=0, light=160, wall="AJSHUT", ftex="AJTRIMF",
          ctex="AJTRIMF", id=SHUTTER)
@@ -474,7 +647,7 @@ things(IMP, (560, 380), (60, 470), angle=180)
 
 # === the press hall ===================================================================================
 m.thing(1300, 450, 82)                                                      # super shotgun
-things(2049, (1350, 420), (840, 40))
+things(2049, (1350, 420), (888, 40))                                       # (840, 40 until the press's chute came)
 things(2011, (1560, 40), (1560, 470))
 m.thing(900, 460, 2018)                                                     # green armour
 things(IMP, (1100, 420), (1250, 100), (1500, 140), (1500, 400), (850, 470), angle=180)
@@ -527,6 +700,11 @@ m.thing(-112, HY, 8)                                                        # a 
 things(2049, (-176, HY - 40))
 things(2015, (-176, HY + 40), (-144, HY + 64), (-80, HY - 64), (-48, HY + 64))
 
+# === the returns room =====================================================================================
+m.thing(200, -416, 2012)                                                    # a medikit
+things(2049, (480, -64))
+things(2048, (560, -416))
+
 # === the night room ==========================================================================================
 things(2012, (NIGHT[0] + 80, NIGHT[1] + 40), (NIGHT[0] + 240, NIGHT[1] + 40))
 things(2049, (NIGHT[0] + 80, NIGHT[1] + 216))
@@ -541,7 +719,7 @@ ajarmap.ambush(m, 40 + DOOR_A, IMP, (900, 400), (1000, 470), (1050, 400), angle=
 ajarmap.ambush(m, 40 + DOOR_A, DEMON, (1150, 470), angle=180, near=640)
 # GREEN, taken: the press hall
 ajarmap.ambush(m, 10 + GREEN, SPECTRE, (1250, 450), (1400, 470), angle=270)
-ajarmap.ambush(m, 10 + GREEN, IMP, (850, 60), (1000, 60), angle=90, after=2)
+ajarmap.ambush(m, 10 + GREEN, IMP, (900, 60), (1000, 60), angle=90, after=2)   # (850, 60 until the chute)
 # order 2 filled (steel door B opens): the wing, by its mouth
 ajarmap.ambush(m, 40 + DOOR_B, CHAINGUNNER, (1800, 400), (1800, 520), angle=180, near=700)
 ajarmap.ambush(m, 40 + DOOR_B, IMP, (1950, 380), (1950, 560), angle=180, near=700)
@@ -556,9 +734,12 @@ ajarmap.ambush(m, 10 + VIOLET, KNIGHT, (2090, 210), angle=180)
 ajarmap.ambush(m, 10 + VIOLET, IMP, (2130, -120), (2050, 260), angle=180)
 # the ring first closed: the kiln and labelling, off the belts
 ajarmap.ambush(m, 40 + RING, REVENANT, (1150, -130), angle=0)
-ajarmap.ambush(m, 40 + RING, IMP, (850, -380), (1450, -380), angle=90)
+ajarmap.ambush(m, 40 + RING, IMP, (900, -410), (1450, -380), angle=90)       # (850, -380 until the kiln's chute came)
 ajarmap.ambush(m, 40 + RING, KNIGHT, (1350, 640), angle=90)
 ajarmap.ambush(m, 40 + RING, IMP, (850, 860), (1450, 860), angle=270)
+# the returns room opened (the RETURNS plate rises with steel door B): a small company in it, once he comes near
+ajarmap.ambush(m, 40 + DOOR_B, IMP, (520, -240), (300, -416), angle=180, near=480)
+ajarmap.ambush(m, 40 + DOOR_B, SERGEANT, (560, -64), (440, -416), angle=180, near=480)
 
 LA, LB = LEAVES[TEAL]
 
@@ -600,8 +781,8 @@ PUZZLE = dict(
     doors={RED: dict(home="pressIn", lean="hall"), GREEN: dict(home="kiln", lean="floor"),
            BLUE: dict(home="label", lean="wing"), VIOLET: dict(home="night", lean="night"),
            LA: dict(pair=LB, lean="wing"), LB: dict(pair=LA, lean="wing"), BLANK: dict(blank=True, lean="returns")},
-    # no Stray door in MAP17; and none could ever hang in the returns room: it is entered by a squeeze, no door leans
-    # there but the BLANK, and no far side is there but the BLANK's own (AjarHandler.SealedPlace, map17.zs)
+    # no Stray door in MAP17 (so no AjarHandler.SealedPlace either); and none could ever hang in the returns room:
+    # it is entered by a squeeze, no door leans there but the BLANK, and no far side is there but the BLANK's own
     no_stray=["returns"],
     sights={
         "a": dict(at="hall", say="a crate comes to the press stamped RED",
