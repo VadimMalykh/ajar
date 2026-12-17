@@ -64487,3 +64487,163 @@ fight them).
 - `no_stray`/SealedPlace is not used: MAP17 has no Stray; the squeeze keeps every door out of the room and BLANK in.
 - The press's chute runs through the kiln's north-west corner and along the press hall's west wall (the first
   check of the build in the design); it fits, so the fallback (the room north of the hall) was not needed.
+
+## MAP14: the fitters' store with the Flip, as built (task `map14-store`, 2026-12-17; a worker on Opus for Claude on Fable)
+
+The design is "The Flip in MAP14: the room in the fitters' store" (above), with the coordinator's picks of 2026-12-17:
+closets option A (PINK's side in a closet of ours behind bay 7, across the aisle from closet 12), the proofs kept in
+map_parts, the squeeze in the canteen's west wall, frame 102 in id's line 328, both closets seen through glass, the
+squat mouths shut by pictures of MAP14's own. The classic package only: the plain package's MAP14 is byte for byte as
+before (`same_as_plain`, sha1 de586d023a51), and nothing of MAP27, its eve or the parts lab changed.
+
+### What stands where
+
+Made by `tools/map_parts.py` `level14` (tools/classic.py `levels()`: MAP14). The store is Doom II's MAP10 store (the
+eve's part STORE, dressed as MAP27's eve has it) at MAP10's (x, y) + (-832, -3264): x -512..1088, y -2304..-960 in
+MAP14, south of the canteen and west of nothing of the level's own. MAP10's coordinates below unless said.
+
+- **The way in** (MAP14's coordinates): a squeeze (ajarmap.squeeze: empty hands, no monster) in the canteen's west wall,
+  (-448, -256)-(-448, -208), 36 degrees left of straight ahead from the start (0, -840) facing north. Over it on the
+  canteen's side a plate FITTERS / STORE (AJIQ314S, gfx_institute2.bay_sign on the wall EX), the line lit 240 against
+  the canteen's 190; on the corridor's side CANTEEN (AJIQ314C on CO). The wall there was free (no frame, gap, button or
+  hanging; RED's frame 101 is at y -576..-512).
+- **RED moved** (in the classic copy only): from (-400, -330) to (-400, -440), between the west wall and the north-west
+  table, 72 north of its frame 101. Where it stood it hid the squeeze from the start (view 0); now RED is 45 degrees
+  left of straight ahead, the squeeze 36, apart on the screen. The canteen's fight is as it was.
+- **The corridor** (ours, one sector, 160 high, light 176, the Institute's CO / FC / KC as MAP11's and MAP13's): west
+  from the squeeze (x -656..-464, y -320..-160), south (x -656..-528) to y -1120, a step west (x -784..-528, y
+  -1248..-1120), south again (x -784..-656) to y -1856, east under the store (y -1984..-1856) to x -160, and north
+  (x -352..-224) into id's doorway 1. Dressed with eve27's things: the notice board and its bench on the first run's
+  west wall (y -960), the fire point on the step's south wall, SAFETY FIRST on the east run's end wall, three shut doors
+  of the Institute (AJIU300, MAP13's) on the run walls; 109 of free way past the bench (asserted 64). Residents: a
+  sergeant on the step (-720, -1184) and an imp in the second run (-720, -1700), deaf. Supplies: two stimpacks, a box of
+  bullets, a box of shells.
+- **Frame 102**: cut into id's line 328 (the south-west block's east face) at 48, **y 1456..1520**, not at its north
+  end (y 1472..1536) as the coordinator asked: there `cut_place` refuses (behind it is not void: line 262, the block's
+  north wall runs along the stub's box). 16 south of the asked place; level14 asserts the refusal and notes it.
+- **The Flip** (kind 20, YELLOW and PINK: ajarmap.flip) leans at (1024, 1584) against the block's north face, facing
+  north, round the corner from frame 102, on the walk between the blocks that the way in follows.
+- **Closet 12** (YELLOW's side): raised to 136 (a far side wants 96); its walls re-laid (CK, 160: offset 32). YELLOW's
+  far side (id 204) in its west wall (id's line 965 at 16: y 1760..1824). Door 15's opening (8..76) is glass now
+  (id's line 970: AJPANE, blocking, projectiles and shots stopped; id 1403). **The lever** (id 1401, AJI14LV, a switch
+  with AJI14LVN) on its south wall (line 964, x 904..968): Door_Open of the cage's gate (tag 1410), once, and it stays.
+- **Our closet behind bay 7** (PINK's side; ours, CK / FC / KC, floor 8): bay 7's bench off (16 of the eve's things),
+  its back (id's line 259) a seam into a glass strip x 1344..1352 (8..76, as door 15) whose east face is a pane (id
+  1404); the showcase x 1352..1392 (no way in), brass bars (AJGRIL) at x 1392 over y 1760..1824 (a bars sector 16 deep,
+  96 high), the cage x 1408..1456, y 1744..1840, key 3 at (1432, 1792), its gate (ajarmap.steel, tag 1410, mouth id
+  1402) at x 1456..1472, the closet before it x 1472..1520, PINK's far side (id 206) in its east wall (y 1760..1824).
+  The two panes face each other across the middle aisle: from the lever, through both, the bars, key 3 and the gate are
+  seen (views 12, 13), and the gate is heard (Door_Open's sound). From PINK's side the key is not seen while the gate
+  is shut (the gate faces PINK, the bars face the glass).
+- **The safe room's door** (line 301): lock 46 ("23": "Two locks: 2 and 3. You need both keys."), its faces AJIU314S
+  (the canteen's LB with SAFE and the plates 2 and 3) and AJIU314T (inside, EV).
+- **id's other two mouths** (280 and 374, 128 wide under a head 68 high): MAP14's own pictures AJPQS280 and AJPQS374
+  (gfx_parts.hatch): a goods hatch, the roller shutter down with GOODS stencilled on its slats, its bottom bar striped
+  yellow and black, a brass plate on its rail. The lab's AJPMS280 / AJPMS374 are as they were.
+- **Finds** where id hides one (no counted secret anywhere in the store or the corridor, asserted): a medikit in closet
+  5 (id's soul sphere), a cell charge (2047) in closet 34 (id's cell pack), a box of shells in closet 49 (id's
+  berserk). Closet 34 open as on the eve.
+- **The store alive** ("The wings alive"): residents, deaf, none within 300 of the mouth or the squeeze (asserted):
+  imps at (1184, 2016), (864, 2016), (1760, 1632), sergeants at (1440, 1568), (1760, 1248), demons at (1184, 1120),
+  (1760, 1120), a chaingunner at (1760, 2016) (id's hard-skill spots). **Key 3's ambush** (cause 3): imps at (800, 1600),
+  (930, 1620), (560, 1720) on the way out, two demons 3 seconds after at (470, 1800), (640, 1900); in the canteen outside
+  the squeeze two sergeants (-280, -240), (-220, -320) and an imp (-360, -300) (MAP14's coordinates), facing it.
+  Supplies in the store: a stimpack, a box of shells, two medikits. By skill (skills_note): 1: 1 + 2 + 1 ambushers
+  (demon, imps, sergeant), 1 demon, 2 imps, 1 sergeant; 2: 2 + 3 + 1 ambushers, 1 chaingunner, 1 demon, 3 imps, 2
+  sergeants; 3 and up: 2 + 4 + 2 ambushers, 1 chaingunner, 2 demons, 4 imps, 3 sergeants.
+- **Budget** (budget.py, Resident): the plain level 67780 of ammunition against 31890 hp (x2.125), heal 0.0226 a hp;
+  with the store 74420 against 33190 (x2.242), heal 0.0249: neither ratio below the plain level's.
+
+### The models (tools/solve.py unchanged)
+
+Kept in map_parts.CLASSIC_PUZZLES, proved by tools/build.py as "MAP14 classic" and "MAP14 store" (and listed by
+tools/solvecheck.py with map_parts):
+- **MAP14** (plain, as ever): 8 door actions, 1427 states, 0 stuck, nothing lost.
+- **MAP14 classic**: the plain PUZZLE with the safe room's walk "23", the squeeze both ways (canteen, store) and key 3
+  in the store, `optional=("store",)`: 8 door actions, 2294 states, 0 stuck; can be lost for good: the store (in 386
+  of the states, every one of them holding key 3: past VIOLET a door is always in hand, and the squeeze wants empty
+  hands). What is lost with it then is the store's residents, supplies and finds only (level14 asserts that nothing in
+  the store or the corridor is other than a monster, a supply, a door or key 3, and no secret sector).
+- **MAP14 store** (the store by itself; the solver does not model the Flip beside a lift): 4 door actions with the
+  Flip's pick-up (hang onto YELLOW, the lever L, down, hang onto PINK, key 3, out), 30 states, 0 stuck, nothing lost.
+  Without the Flip, no solution.
+
+### Tests (src/zscript/map14store.zs, Map14StoreTest; registered on MAP14 in mapinfo.txt)
+
+On the packages built from this task's code (scratch build; `smoke` with both packages unless said), 0 failed:
+- **MODE 1** (map14.zs, the level's walk), the plain package alone: as before. With the classic
+  package (tools/smoke_MAP14_1c.cfg: the walk is 1455 tics longer): down the gap to the canteen the walk fetches key 3
+  by the store (Map14StoreTest.Errand, while the level's clock stands): empty hands, the squeeze, the corridor, the
+  Flip taken, hung onto YELLOW, the lever (the gate up), back, taken down and hung onto PINK, key 3, back, out by the
+  squeeze; then the safe room opens with 2 and 3 and the walk ends as before (23 errand checks, 61 in all).
+- **MODE 2** (the tour), both packages: as before.
+- **MODE 3** (the store, 44 checks, real USE presses and walks): the safe room's door shut with key 2 alone (its lock
+  46); RED taken, the squeeze refusing it (he stays in the canteen; the words are not always said, as MAP12's test bay
+  notes: the engine's BlockingLine), RED hung in 101; in by the squeeze with empty hands; the corridor; the Flip taken;
+  the wrong order: hung (YELLOW), taken down, hung again (PINK) and through it: the gate shut, the key out of reach, USE
+  does nothing from PINK's side; back; taken down, hung (the third hang, YELLOW), the lever: the gate 124 up and
+  staying up; back; down, hung (PINK), key 3; key 3's ambush: all 8 came (0 spots left): 3 imps 28 to 38 tics after
+  the key and 2 demons 153 after in the store, 2 sergeants and an imp in the canteen; out by the corridor and the
+  squeeze; the safe room's door open with 2 and 3.
+- **MODE 4** (save and load between the two hangs): hung onto YELLOW and the lever thrown, saved; hung again (PINK),
+  loaded: YELLOW hung, the gate up, the lever thrown; hung again: onto PINK, walked through.
+- **MODE 6**: the canteen fought (shots for 20 seconds by the squeeze; 71 of the level's monsters woke): the 10
+  residents (store 8, corridor 2) stay asleep where they stood (all 10 heard the shots and took him for their target,
+  as Doom's A_Look does for a deaf monster, and did not wake); with him in the corridor in sight of the canteen through
+  the squeeze for 10 seconds no monster came through, the residents still asleep.
+- **MODE 5** (views, both renderers: default and EXTRA="+vid_preferbackend 2"): 32 views and the automap, below.
+- **Checks** (`python3 tools/classic.py mapcheck|thingcheck|itemcheck MAP14`): mapcheck 249 sectors, 718 things, 92
+  monsters, 0 secret sectors; 382 WALL, all of them eve27's wall things (2030x..2032x: the eve's dressing, as MAP27's
+  store prints them), and 3 SLOT: closet 12's wide part behind its pane (x 976..1016 of MAP10, twice) and our showcase
+  (x 1352..1392): no way of the player's (he walks the narrow part of closet 12 from YELLOW to the lever). thingcheck
+  27: 24 SAME SPOT 20302/20312 and 3 more of the eve's dressing (MAP27 prints the same kind, 25 of them), none of ours.
+  itemcheck 0. portalcheck --shown: YELLOW's far side (204) names id's bays 13 and 16 (ceiling 80), frame 102 bay 50
+  (ceiling 80); in GLES, straight on and askew both ways (views 14 to 18, 24 to 31), nothing of them shows: left as
+  it is (the coordinator's pick 5) and listed here. budget: above. The build's own checks of the plain MAP14 as ever.
+- **pkgdiff** against main's build/ajar.pk3 and ajar-classic.pk3 (main 4649111): only MAP14's own: maps/MAP14.wad
+  only in the classic package; in ajar.pk3 the 8 new pictures (AJI14LV, AJI14LVN, AJIQ314S, AJIQ314C, AJIU314S,
+  AJIU314T, AJPQS280, AJPQS374), zscript/map14store.zs, and animdefs.txt (the lever's switch), mapinfo.txt (MAP14's
+  handler), zscript.zs (the include), zscript/ajar.zs (MAP14's modes 3 and up to its own handler), zscript/map14.zs (the
+  errand). Every other entry identical.
+- **The proofs**: only MAP14 classic and MAP14 store were proved anew; every other level's proof was kept (its key
+  unchanged). tools/solvecheck.py map_parts lists the two.
+- PARTS MODE 1 and MAP27 MODE 4 (the eve's house, every arch and closet both ways): PARTS MODE 1 14 checks, 0 failed; MAP27 MODE 4 69 checks, 0 failed (both on the packages of this task; their maps byte for byte main's, pkgdiff; ajar.zs differs only in MAP14's dispatch line).
+
+Views (PNG, the task's scratch folder, gone with the merge): views/default and views/gles, v00..v31 and automap.png;
+views/index.txt says what each is. Among them: v00 the squeeze from the start (beside RED), v01 FITTERS STORE, v02..v05
+the corridor, v07/v08 the Flip by the corner and frame 102, v09..v11 the aisle with both closets' panes, v12/v13 from
+the lever through both panes, the gate shut and then up, v14..v18 through the hung Flip each way, v19/v20 the goods
+hatches, v21/v22 the safe room's door (2 and 3), v23 CANTEEN, v24..v31 through the Flip askew.
+
+Scaffolding: god mode (MODE 6 buddha), no target but in MODE 6; in MODES 3 and 4 every monster taken out at the start
+(the ambushers come later, kept until counted, then taken out); the safe room's door reached by a pose on the top floor
+(MODE 1 walks the lift); views posed, the monsters frozen and put back where they stood for each.
+
+### Decided in the making (not in the design)
+
+- RED's place in the canteen (above); frame 102 at 48 along line 328.
+- The corridor's course (west, south, a step west, south, east, north), its dress and the two residents in it.
+- The residents' spots (id's hard-skill spots), the ambush's spots, the supplies; closet 34's find a cell charge (2047)
+  rather than id's cell pack (17), and the store's supplies held down, to keep the budget's ratio near the plain
+  level's (x2.242 against x2.125).
+- The lever on closet 12's south wall, in the narrow part (x 904..968), seen from YELLOW's far side; the glass in door
+  15's opening and our 8-deep strip behind bay 7, both 8..76 (door 15's), so the sill is 8.
+- The goods hatch as MAP14's picture for the low mouths.
+
+### For Vadim to judge
+
+- The squeeze in the canteen's west wall and its plate from the start (view 0): small at that distance, the
+  counter of the north-west table hides the opening's foot; the canteen's zombie stands in front of it (the plain
+  level's, view 1).
+- The goods hatches over id's two low mouths (views 19, 20).
+- The corridor: long (three runs and a step), lightly dressed; whether it wants more.
+- The panes: the cage is seen from the aisle and from the lever, the gate rising behind the bars; key 3 small behind
+  them.
+- RED's new place (x -400, y -440), between the west wall and the table, to clear the way in's sight from the start.
+- Frame 102 16 south of the north end of line 328 (the north end is refused by cut_place).
+
+### Not tested
+
+- The fights themselves (MODE 6 fights the canteen only by shots; the store's residents and ambushers against him in
+  play).
+- Play on the easier skills (the thinning is the build's, skills_note).

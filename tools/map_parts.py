@@ -28,6 +28,9 @@ The early maps (WINGS, level13): MAP13 in the classic package is the plain MAP13
 east wall, a corridor of ours and the trials hall (tools/classic.py levels(): MAP13; src/zscript/map13test.zs MODE 4).
 MAP11 (level11) is the plain MAP11 with a doorway in the lobby's east wall, a corridor of ours and the waiting hall with
 the museum's way, the level begun in the hall (levels(): MAP11; src/zscript/map11wing.zs MODE 12).
+MAP14 (level14) is the plain MAP14 with a squeeze in the canteen's west wall, a corridor of ours and the fitters' store
+(STORE) south of the canteen: the FLIP door met there first, a lever in closet 12 that opens a cage behind bay 7, key 3
+in it, the safe room's door locked 2 and 3 (levels(): MAP14; its proofs CLASSIC_PUZZLES; src/zscript/map14store.zs).
 
 id's other mouths of a part (where MAP27 has more of the house) show a way that is shut: MOUTHS, part()'s _shut, the
 pictures tools/gfx_parts.py.
@@ -2231,3 +2234,462 @@ def level20(wadf, xl):
                  f"{now['heal']} ({now['cure']:.4f} a hp)")
     piece.notes += notes
     return [piece], records
+
+
+# --- MAP14 "On the Level" with the fitters' store and the Flip (the classic package only) ---------------------------
+# PLAN.md, "The Flip in MAP14: the room in the fitters' store" (the design, 2026-12-11; its picks agreed), and "MAP14: the
+# fitters' store with the Flip, as built". The store (PARTS["STORE"], the eve's fitters' shop) at + (DX14, DY14), south
+# of the canteen. The way in: a squeeze in the canteen's west wall (empty hands only, no monster), FITTERS STORE over it
+# on a plate lit by itself; a corridor of ours (the Institute's: CO, FC, KC, 160 high) west, south down the store's west
+# side with a step west half way, east under the store and north into id's doorway 1. In the store: frame 102 near the
+# north end of the south-west block's east face (id's line 328); the Flip (kind 20, YELLOW and PINK: ajarmap.flip)
+# leaning round the corner, against the block's north face, on the way in. YELLOW's far side in closet 12's west wall;
+# PINK's in a closet of ours behind bay 7, straight across the middle aisle from closet 12 (bay 7's bench off). Both are
+# seen from the aisle through glass, closet 12's where the eve's open door 15 stood, ours in a strip 8 deep as door 15.
+# In closet 12 a lever: it opens for good the cage in ours, whose brass bars face the glass (key 3 seen behind them, from
+# the aisle and from the lever through both panes) and whose gate, a steel door with no handle (ajarmap.steel), faces
+# PINK's far side; the gate is seen rising through the bars. Key 3 is the safe room's door's second lock (2 and 3: lock
+# 46). The store lived in as every wing ("the wings alive"): residents, deaf; an ambush on key 3 in the store between
+# him and the way out and in the canteen outside the squeeze; supplies. id's other two mouths shut by pictures of
+# MAP14's own (low goods hatches: gfx_parts.hatch). All of it MAP14's copy of the store only: nothing of MAP27, its eve
+# or the parts lab changes, and the plain package's MAP14 stays byte for byte (same_as_plain).
+DX14, DY14 = -832, -3264                  # MAP10's (x, y) at (x - 832, y - 3264): the store x -512..1088, y -2304..-960
+
+
+def at14(x, y):
+    """MAP10's (x, y) in MAP14 (the store's offset)."""
+    return (x + DX14, y + DY14)
+
+
+START14 = (0, -840)                       # the plain level's start, facing north
+CANTEEN14 = (-448, -896, 448, -160)
+TABLES14 = ((-336, -720, -208, -592), (208, -720, 336, -592), (-336, -464, -208, -400), (208, -464, 336, -400))
+# the squeeze: in the canteen's west wall, 48 wide, its middle 36 degrees off straight ahead from the start; the wall
+# there free (nothing hangs, no frame, gap or button; RED's face, y -362..-298, is 42 under it)
+SQUEEZE14 = ((-448, -256), (-448, -208))
+SQUEEZE14_OUT = (-1, 0)
+SQUEEZE14_LIT = 240                       # the plate over it lit by itself (the canteen is 190)
+# RED leans 110 further south than in the plain level (x -400, y -330): there it stood between the start and the
+# squeeze and hid the way in; here it is 45 degrees left of straight ahead from the start, the squeeze 36, apart on the
+# screen. Still in the canteen, by its frame 101 (y -576..-512), clear of the table (x -336..-208, y -464..-400)
+RED14 = ((-400, -330), (-400, -440))
+# the corridor (one sector, 160 high): from the squeeze west (x -656..-464, y -320..-160), south (x -656..-528) to y -1120,
+# a step west (x -784..-528, y -1248..-1120), south again (x -784..-656) to y -1856, east (y -1984..-1856) to x -160,
+# and north (x -352..-224) to the store's mouth (id's doorway 1, y -1792)
+CORRIDOR14 = [(-464, -160), (-656, -160), (-656, -1120), (-784, -1120), (-784, -1984), (-160, -1984), (-160, -1856),
+              (-224, -1856), (-224, -1792), (-352, -1792), (-352, -1856), (-656, -1856), (-656, -1248), (-528, -1248),
+              (-528, -320), (-464, -320)]
+CORRIDOR14_CEIL, CORRIDOR14_LIGHT = 160, 176
+LAY14 = {"offsety": (WALL_H - CORRIDOR14_CEIL) % WALL_H}
+# the corridor's things (eve27's, as MAP13's corridor has them): shut doors of the Institute (MAP13's face AJIU300, on
+# the 64s), the notice board with its bench, the fire point, SAFETY FIRST on the east run's end wall
+SHUT14 = (((-528, -832), (-528, -896)), ((-656, -640), (-656, -576)), ((-656, -1600), (-656, -1536)))
+NOTICE14 = (-656, -960)                   # on the first run's west wall: the board's and the bench's middle
+FIRE14 = (-592, -1248)                    # on the step's south wall: the board's middle
+END14 = ((-160, -1856), (-160, -1984), "safety")
+# the plates (gfx_parts.make: gfx_institute2.bay_sign): over the squeeze on the canteen's side, on its far face
+PLATES14 = {"AJIQ314S": ("EX", 0, 48, "FITTERS\nSTORE", 64), "AJIQ314C": ("CO", 16, 48, "CANTEEN", 64)}
+# in the store (MAP10's coordinates)
+FRAME14 = (328, 48)                       # frame 102: id's line 328, 48 along (y 1456..1520): see level14
+FLIP14 = (1024, 1584, 90)                 # the Flip, leaning against the block's north face (y 1536), facing north
+FAR14_YELLOW = (965, 16)                  # YELLOW's far side: closet 12's west wall (id's line 965), y 1760..1824
+LEVER14 = (964, 8, 72)                    # the lever: closet 12's south wall (id's 964), x 968..904
+LEVER14_TEX, LEVER14_SHIFT = "AJI14LV", 56     # (gfx_parts.make: the closet's wall CK, 56 into its 64 at the lever's start)
+PANE12_LINE = 970                         # closet 12's side of door 15
+# our closet (PINK's side), behind bay 7 (id's 1280..1344, y 1728..1856; its back, line 259, a seam into G)
+BAY7, BAY7_BACK = (1280, 1728, 1344, 1856), 259
+GLASS14 = (1344, 1728, 1352, 1856)        # as door 15: floor 8, ceiling 76; the pane on its east edge
+SHOW14 = (1352, 1728, 1392, 1856)         # behind the pane, before the bars (no way in)
+BARS14 = (1392, 1760, 1408, 1824)         # the cage's bars, the brass on the west edge
+CAGE14 = (1408, 1744, 1456, 1840)         # the cage (key 3)
+GATE14 = (1456, 1760, 1472, 1824)         # its gate (ajarmap.steel), the mouth on the east edge
+FRONT14 = (1472, 1744, 1520, 1840)        # before the gate; PINK's far side in its east wall, y 1760..1824
+KEY14 = (1432, 1792)
+CLOSET_CEIL14, PANE_H14 = 136, 68         # (a far side needs 96; door 15's opening 8..76)
+CAGE_TAG14 = 1410
+LEVER14_ID, GATE14_ID, PANE12_ID, PANE14_ID = 1401, 1402, 1403, 1404
+# finds where id hides one (closet 5: the soul sphere; 34: a cell pack, here a charge; 49: the berserk): Doom's thing,
+# x, y, closet
+FINDS14 = ((MEDIKIT, 1472, 2240, 5), (2047, 1440, 1344, 34), (BOX_OF_SHELLS, 832, 1344, 49))
+# id's two mouths shut by MAP14's own pictures: low goods hatches (gfx_parts.hatch), not the squat double doors
+HATCH14 = {("STORE", 280): "AJPQS280", ("STORE", 374): "AJPQS374"}
+# the safe room's door: its two faces with the plates of keys 2 and 3 (gfx_institute.face)
+SAFE14 = (((368, 928), (432, 928), (0, 1), "LB", "SAFE"), ((368, 944), (432, 944), (0, -1), "EV", ""))
+for (_a, _b, _o, _p, _s), _n in zip(SAFE14, ("AJIU314S", "AJIU314T")):
+    assert FACES.setdefault((LOOK, _p, _shift(_a, _b, _o), "23", _s), _n) == _n
+# the store alive (MAP10's coordinates; id has zombiemen and sergeants on these spots on the hardest skills): residents
+# (deaf), none within 300 of the store's mouth or the squeeze
+RESIDENTS14 = [
+    (IMP, 270, True, [(1184, 2016), (864, 2016)]),             # the north walk
+    (IMP, 180, True, [(1760, 1632)]),                         # the east aisle
+    (SERGEANT, 180, True, [(1440, 1568)]),                    # between the east blocks
+    (SERGEANT, 90, True, [(1760, 1248)]),
+    (DEMON, 90, True, [(1184, 1120)]),                        # the south walk
+    (DEMON, 180, True, [(1760, 1120)]),
+    (CHAINGUNNER, 225, True, [(1760, 2016)]),                 # the north-east corner
+]
+CORRIDOR14_RESIDENTS = [(SERGEANT, 270, (-720, -1184)), (IMP, 90, (-720, -1700))]     # (MAP14's coordinates)
+# key 3 taken: in the store between him and the way out (the walk between the west blocks, the west aisle), then two
+# demons; in the canteen outside the squeeze, facing it
+AMBUSH14 = [
+    (IMP, 0, 0, [(800, 1600), (930, 1620), (560, 1720)]),
+    (DEMON, 0, 3, [(470, 1800), (640, 1900)]),
+]
+AMBUSH14_CANTEEN = [(SERGEANT, 180, 0, [(-280, -240), (-220, -320)]), (IMP, 180, 0, [(-360, -300)])]
+SUPPLIES14 = [(STIMPACK, (1184, 1440)), (BOX_OF_SHELLS, (1200, 1600)), (MEDIKIT, (1800, 1900)), (MEDIKIT, (500, 2050))]
+CORRIDOR14_SUPPLIES = [(STIMPACK, (-592, -560)), (BULLETS_BOX, (-592, -1060)), (STIMPACK, (-720, -1400)),
+                       (BOX_OF_SHELLS, (-400, -1940))]
+
+# The proofs (tools/build.py and tools/solvecheck.py prove CLASSIC_PUZZLES as "MAP14 classic" and "MAP14 store").
+# The level: the plain PUZZLE (map_institute4) with the safe room's door locked "23", the squeeze both ways and key 3 in
+# the store. `optional`: the store can be lost for good, and only once key 3 is held (the model, 2026-12-17: 386 of its
+# 2294 states lose it, all with key 3): four doors and three frames, so that past VIOLET a door is always in hand. What
+# is lost with it then is the store's residents, its supplies and its finds: no key but key 3, no frame, no counted secret
+# (level14 asserts it).
+CLASSIC14 = dict(
+    start="canteen", goal="exit", names=ajarmap.NAMES, complete=True, optional=("store",),
+    walk=[("top", "first"), ("first", "canteen"),
+          ("first", "cashier", "1"), ("cashier", "first"),
+          ("top", "safe", "23"), ("safe", "top"),
+          ("canteen", "store", "", "squeeze"), ("store", "canteen", "", "squeeze")],
+    keys={"1": "top", "2": "cold", "3": "store"},
+    frames={101: "canteen", ajarmap.HOME: "car", ajarmap.HOME2: "first"},
+    doors={
+        ajarmap.RED: dict(home="car", lean="canteen"),
+        ajarmap.GREEN: dict(home="cold", lean="first"),
+        ajarmap.BLUE: dict(home="line", lean="cashier"),
+        ajarmap.VIOLET: dict(home="line", lean="safe"),
+    },
+    home_chain=dict(frames=[ajarmap.HOME, ajarmap.HOME2], doors=[ajarmap.BLUE, ajarmap.VIOLET], level=1),
+    lift=dict(car="car", floors=["canteen", "first", "top"], buttons={"canteen": (0, 2), "top": (1,)}),
+)
+# The store by itself (the solver does not model a Flip beside a lift): in by the squeeze with empty hands; the Flip in
+# frame 102 opens onto YELLOW (closet 12: the lever, L) and PINK (our closet: the cage, open once L is thrown, key 3);
+# out with key 3. 4 door actions with the Flip's pick-up (hung, down, hung again); whoever hangs it twice before the
+# lever goes round once more.
+STORE14 = dict(
+    start="canteen", goal="out", complete=True, names={**ajarmap.NAMES, **ajarmap.FLIP_NAMES},
+    walk=[("canteen", "store", "", "squeeze"), ("store", "canteen", "", "squeeze"),
+          ("pink", "cage", "L"), ("cage", "pink"),
+          ("canteen", "out", "3")],
+    keys={"L": "yellow", "3": "cage"},
+    frames={102: "store"},
+    doors={ajarmap.FLIP_KEY: dict(flip=("yellow", "pink"), lean="store")},
+)
+CLASSIC_PUZZLES = {"MAP14": {"classic": CLASSIC14, "store": STORE14}}
+
+
+def _own_spot(poly, x, y, r, what, solid=(), boxes=()):
+    """(x, y) inside the own map's polygon `poly` with its radius r clear of its walls, of solid things and of `boxes`
+    (x1, y1, x2, y2: what stands in it, a table)."""
+    assert _inside((x, y), poly), (what, "not in its place", (x, y))
+    for e, f in zip(poly, poly[1:] + poly[:1]):
+        assert _seg_dist((x, y), e, f) >= r, (what, "a wall within its radius", (x, y), e, f)
+    for sx, sy, sr in solid:
+        assert math.dist((x, y), (sx, sy)) >= r + sr, (what, "in a solid thing", (x, y), (sx, sy))
+    for x1, y1, x2, y2 in boxes:
+        assert not (x1 - r < x < x2 + r and y1 - r < y < y2 + r), (what, "in a table", (x, y))
+
+
+def _own_sides(p, i):
+    """Line i of piece p with sides of its own (id's maps share some): returns (front, back)."""
+    l = p.lines[i]
+    out = []
+    for k in ("sidefront", "sideback"):
+        if k not in l:
+            out.append(None)
+            continue
+        if sum(1 for o in p.lines if o is not None and l[k] in (o.get("sidefront"), o.get("sideback"))) > 1:
+            p.sides.append(dict(p.sides[l[k]]))
+            l[k] = len(p.sides) - 1
+        out.append(p.sides[l[k]])
+    return out
+
+
+def dress14(things):
+    """The corridor's things (eve27's actors, as corridor_things places MAP13's and MAP11's): the notice board with the
+    bench under it on the first run's west wall, the fire point on the step's south wall, SAFETY FIRST on the east run's
+    end wall. Returns what is in the way: (what, its reach out of its wall)."""
+    import eve27 as E
+    d = E.Dress(_Walls(things))
+    d.row = "MAP14"
+    kept = len(E.BODIES)
+    x, y = NOTICE14
+    nb = d.p.wall((x, y - 64), (x, y + 64))                         # (northward: its front is east, into the run)
+    d.wall("noticeboard", nb, None, z=40, scale=70)
+    E.furn(d, "bench", nb, None)
+    fx, fy = FIRE14
+    E.firepoint(d, d.p.wall((fx + 64, fy), (fx - 64, fy)), 64)      # (westward: its front is north)
+    E.sign(d, END14[2], d.p.wall(END14[0], END14[1]), None)
+    del E.BODIES[kept:]
+    out = []
+    for t in d.placed:
+        if t["kind"] != "solid":
+            continue
+        reach = t["x"] + t["r"] - x if abs(t["x"] - x) < 64 and abs(t["y"] - y) <= 64 else t["y"] + t["r"] - fy
+        out.append((f"{t['key'] or 'a block'} at ({t['x']:.0f}, {t['y']:.0f})", reach))
+    return out
+
+
+def level14(wadf, xl):
+    """MAP14 for the classic package: the plain level (tools/map_institute4.py, imported afresh: plain_level), the
+    squeeze, the corridor and the store with the Flip, key 3 and the safe room's second lock. tools/classic.py
+    levels(): MAP14."""
+    import classic as C
+    I4 = plain_level(("map_institute1", "map_institute2", "map_institute3", "map_institute4"))
+    assert I4.LOOK == LOOK, ("the store is drawn in the Institute's look 3; MAP14 is built in", I4.LOOK)
+    notes = [same_as_plain("MAP14", I4.m), proof_kept("MAP14", I4.PUZZLE)]
+    # the classic proof is the plain one with lock 2 made 2 and 3, the squeeze and key 3 in the store
+    P = I4.PUZZLE
+    walk = [("top", "safe", "23") if w == ("top", "safe", "2") else w for w in P["walk"]]
+    assert walk != P["walk"] and CLASSIC14 == dict(P, walk=walk + [("canteen", "store", "", "squeeze"),
+                                                                    ("store", "canteen", "", "squeeze")],
+                                                    keys=dict(P["keys"], **{"3": "store"}), optional=("store",)), \
+        "CLASSIC14 is not the plain PUZZLE with the store"
+    plain_m = I4.m
+    m = copy.deepcopy(plain_m)
+    old = len(m.polys)
+    first = len(m.things)
+    m.align |= gfx_institute.ALIGNED
+    used_ids = {v.get("id") for v in m.lineprops.values()} | {s.get("id") for s in m.sectors} | \
+        {t.get("id") for t in m.things}
+    assert not used_ids & {LEVER14_ID, GATE14_ID, PANE12_ID, PANE14_ID, CAGE_TAG14, 102, ajarmap.far_id(ajarmap.YELLOW),
+                           ajarmap.far_id(ajarmap.PINK)}, "an id of the store's taken in MAP14"
+
+    # --- the squeeze, its plates, the corridor -----------------------------------------------------------------------
+    a, b = SQUEEZE14
+    out = SQUEEZE14_OUT
+    lo, hi = sorted((a[1], b[1]))
+    assert a[0] == b[0] == CANTEEN14[0] and hi - lo == 48 and out == (-1, 0), "the squeeze in the canteen's west wall"
+    mid = (a[0], (lo + hi) / 2)
+    off = math.degrees(math.atan2(START14[0] - mid[0], mid[1] - START14[1]))
+    assert 0 < off <= 45, ("the squeeze within 45 degrees of straight ahead from the start", off)
+    hung = [sorted(k) for k, v in m.lineprops.items() if all(p[0] == a[0] for p in k)
+            and max(p[1] for p in k) > lo - 32 and min(p[1] for p in k) < hi + 32]
+    near = [t for t in m.things if a[0] <= t["x"] <= a[0] + 48 and lo - 48 <= t["y"] <= hi + 48
+            and t["type"] in C.MONSTER_TYPES | {ajarmap.DOOR_T, ajarmap.FRAME_T}]
+    assert not hung and not near, ("something hangs or stands at the squeeze", hung, near)
+    (rx, ry), (nx, ny) = RED14
+    reds = [t for t in m.things if t["type"] == ajarmap.DOOR_T and t["args"][1] == ajarmap.RED]
+    assert len(reds) == 1 and (reds[0]["x"], reds[0]["y"]) == (rx, ry) and not reds[0]["args"][2], ("RED leaning", reds)
+    _own_spot([(CANTEEN14[0], CANTEEN14[1]), (CANTEEN14[2], CANTEEN14[1]), (CANTEEN14[2], CANTEEN14[3]),
+               (CANTEEN14[0], CANTEEN14[3])], nx, ny, 20, "RED", boxes=TABLES14)
+    reds[0].update(x=nx, y=ny)
+    notes.append(f"MAP14: RED leans at ({nx}, {ny}), not ({rx}, {ry}): there it hid the squeeze from the start")
+    ajarmap.squeeze(m, a, b, out, 0)
+    c, d = (a[0] + out[0] * 16, a[1]), (b[0] + out[0] * 16, b[1])
+    for (p, q), o, (name, (wall, shift, w, words, oh)) in zip(((a, b), (c, d)), (out, (1, 0)), PLATES14.items()):
+        assert (_shift(p, q, o), abs(p[1] - q[1])) == (shift, w), ("a plate's place in its wall", name, _shift(p, q, o))
+    m.line(a, b, upper="AJIQ314S", dontpegtop=True, lit=SQUEEZE14_LIT, exact=True)
+    m.line(c, d, upper="AJIQ314C", dontpegtop=True, sideuser=LAY14, exact=True)
+    poly = CORRIDOR14
+    m.sector(poly, floor=0, ceil=CORRIDOR14_CEIL, light=CORRIDOR14_LIGHT, wall=T("CO"), ftex=T("FC"), ctex=T("KC"))
+    mp, mq = mouth("STORE", DX14, DY14)
+    assert mp in poly and mq in poly and poly.index(mq) == poly.index(mp) - 1, ("the corridor ends at the mouth", mp, mq)
+    assert any(e[0] == f[0] == c[0] and min(e[1], f[1]) <= lo and max(e[1], f[1]) >= hi
+                          for e, f in zip(poly, poly[1:] + poly[:1])), "the corridor begins at the squeeze's far face"
+    for e, f in zip(poly, poly[1:] + poly[:1]):
+        if {e, f} != {mp, mq}:
+            m.line(e, f, sideuser=LAY14)
+    face = FACES[(LOOK, "CO", 0, "", "")]
+    for p, q in SHUT14:
+        o = (1, 0) if p[0] == -528 else (-1, 0)
+        assert _shift(p, q, o) == 0 and abs(p[1] - q[1]) == 64 and any(
+            e[0] == f[0] == p[0] and min(e[1], f[1]) <= min(p[1], q[1]) and max(e[1], f[1]) >= max(p[1], q[1])
+            for e, f in zip(poly, poly[1:] + poly[:1])), ("a shut door on a wall of the corridor", p, q)
+        m.cut(p, q)
+        m.line(p, q, mid=face, sideuser=LAY14)
+
+    # --- the store -----------------------------------------------------------------------------------------------------
+    marks = len(NOTES)
+    piece = part(wadf, xl, "STORE", DX14, DY14, number=1)
+    shut = NOTES[marks:]
+    assert not any(s.get("special", 0) & 1024 for s in piece.sectors if s is not None), "a secret in the store"
+
+    def sec_of(x, y):
+        return piece.sector_at(at14(x, y))
+
+    # id's two other mouths: MAP14's goods hatches instead of the parts lab's double doors
+    for key, name in HATCH14.items():
+        got = [i for i, l in enumerate(piece.lines) if l is not None and "sideback" not in l
+               and piece.sides[l["sidefront"]].get("texturemiddle") == MOUTHS[key]["name"]]
+        assert len(got) == 1 and MOUTHS[key]["kind"] == "doors", (key, got)
+        piece.sides[piece.lines[got[0]]["sidefront"]]["texturemiddle"] = name
+        notes.append(f"MAP14: id's mouth {key[1]} shut by a goods hatch ({name}), not the lab's doors")
+    # bay 7: its bench off (the eve's workbench, its tools and its solid blocks), its back a seam into our closet
+    x1, y1, x2, y2 = BAY7
+    off_bench = [i for i, t in enumerate(piece.things) if t is not None and x1 + 8 < t["x"] - DX14 <= x2
+                 and y1 <= t["y"] - DY14 <= y2 and 20300 <= t["type"] < 20400]
+    assert len(off_bench) >= 4, ("bay 7's bench", off_bench)
+    for i in off_bench:
+        piece.things[i] = None
+    l = piece.lines[BAY7_BACK]
+    assert (piece.verts[l["v1"]], piece.verts[l["v2"]]) == (at14(x2, y2), at14(x2, y1)) and "sideback" not in l
+    sd = _own_side(piece, BAY7_BACK)
+    sd["texturemiddle"] = T("AR")                     # (the bay's wall, not the eve's tool board, over the glass's head)
+    _lay(piece, BAY7_BACK)
+    piece.seam(BAY7_BACK, at14(x2, y2), at14(x2, y1))
+    # closet 12: raised for a far side; glass in door 15's opening; YELLOW's far side; the lever
+    assert sec_of(950, 1792) == 12 and piece.sectors[12]["heightfloor"] == 8
+    piece.set_sector(12, heightceiling=CLOSET_CEIL14)
+    for i, l in enumerate(piece.lines):
+        if l is not None and "sideback" not in l and piece.side_sector(i, 0) == 12:
+            _lay(piece, i)
+    l = piece.lines[PANE12_LINE]
+    assert (piece.side_sector(PANE12_LINE, 0), piece.side_sector(PANE12_LINE, 1)) == (12, 15)
+    S15 = piece.sectors[15]
+    assert S15["heightceiling"] - S15["heightfloor"] == PANE_H14 and S15["heightfloor"] == 8
+    front, back = _own_sides(piece, PANE12_LINE)
+    front["offsety"] = (8 + 160 - CLOSET_CEIL14) % 160          # (the closet's wall over the glass, laid as its walls)
+    span = abs(piece.verts[l["v1"]][1] - piece.verts[l["v2"]][1])
+    for sd in (front, back):
+        sd.update(texturemiddle="AJPANE", scalex_mid=float(128 / span), scaley_mid=float(128 / PANE_H14))
+    l.update(blocking=True, blockprojectiles=True, blockhitscan=True, id=PANE12_ID)
+    piece.notes.append(f"line {PANE12_LINE}: glass (AJPANE) in door 15's opening, id {PANE12_ID}")
+    line, at = FAR14_YELLOW
+    piece.cut(line, at, ajarmap.far_id(ajarmap.YELLOW), 102, far_colour=ajarmap.YELLOW)
+    line, f1, f2 = LEVER14
+    lp = piece.split(line, f1, f2)[1]
+    sd = piece.sides[piece.lines[lp]["sidefront"]]
+    assert int(sd.get("offsetx", 0)) % 64 == LEVER14_SHIFT and not sd.get("offsetx_mid"), (sd, "the lever's place in its wall")
+    sd.update(texturemiddle=LEVER14_TEX, offsetx=0)
+    piece.set_line(lp, "Door_Open", CAGE_TAG14, 16)            # once, and it stays up (and the lever thrown)
+    piece.lines[lp]["id"] = LEVER14_ID
+    # frame 102: the north end of line 328 (y 1472..1536) is refused: the block's north wall runs along its stub's box
+    line, at = FRAME14
+    try:
+        piece.cut_place(line, at + 16)
+        raise AssertionError("frame 102 could stand at the north end of line 328 after all")
+    except ValueError as e:
+        why = str(e)
+    piece.cut(line, at, 102, ajarmap.far_id(ajarmap.YELLOW))
+    notes.append(f"MAP14: frame 102 cut into id's line {line} at {at} (MAP10's y {1408 + at}..{1408 + at + 64}): at "
+                 f"{at + 16} {why}")
+    # the finds
+    found = []
+    for kind, x, y, closet in FINDS14:
+        assert sec_of(x, y) == closet, ("a find in its closet", x, y, sec_of(x, y))
+        piece.add_thing(kind, x, y)
+        found.append(f"Doom's {kind} in closet {closet} at {at14(x, y)}")
+
+    # --- our closet behind bay 7: the glass, the bars, the cage, its gate, PINK's far side -----------------------------
+    look = dict(wall=T("CK"), ftex=T("FC"), ctex=T("KC"))
+    own = len(m.polys)
+    for box, ceil, light in ((GLASS14, 8 + PANE_H14, 240), (SHOW14, CLOSET_CEIL14, 240), (BARS14, 96, 224),
+                             (CAGE14, CLOSET_CEIL14, 224), (FRONT14, CLOSET_CEIL14, 224)):
+        m.sector(rect(*at14(*box[:2]), *at14(*box[2:])), floor=8, ceil=ceil, light=light, **look)
+    gx1, gy1, gx2, gy2 = GATE14
+    ajarmap.steel(m, at14(gx2, gy1), at14(gx2, gy2), (-1, 0), 8, CAGE_TAG14)
+    m.line(at14(gx2, gy1), at14(gx2, gy2), id=GATE14_ID)
+    fx2 = FRONT14[2]
+    ajarmap.recess(m, at14(fx2, 1760), at14(fx2, 1824), (1, 0), 8, ajarmap.far_id(ajarmap.PINK), 102,
+                   far_colour=ajarmap.PINK)
+    sx1, sy1, sx2, sy2 = SHOW14
+    m.line(at14(sx1, sy1), at14(sx1, sy2), id=PANE14_ID, mid="AJPANE", midboth=True, blocking=True,
+           blockprojectiles=True, blockhitscan=True, exact=True, midscale=(128 / (sy2 - sy1), 128 / PANE_H14))
+    bx1, by1, bx2, by2 = BARS14
+    m.line(at14(bx1, by1), at14(bx1, by2), mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True, exact=True)
+    ajarmap.key(m, 3, *at14(*KEY14))
+    # the closet's walls laid as the eve's (CK, 160 high: its foot on the floor); the glass's under its head
+    for k in range(own, len(m.polys)):
+        poly_k = m.polys[k]
+        s = m.sectors[k]
+        if s["wall"] != T("CK"):
+            continue
+        lay = {"offsety": (s["floor"] + 160 - s["ceil"]) % 160}
+        for e, f in zip(poly_k, poly_k[1:] + poly_k[:1]):
+            key = frozenset((e, f))
+            if key not in m.lineprops:
+                m.line(e, f, sideuser=lay)
+
+    # --- the Flip, leaning on the way in, round the corner from frame 102 -----------------------------------------------
+    fx, fy, fang = FLIP14
+    solid = solids(piece)
+    s = clear_spot(piece, *at14(fx, fy), 20, "the Flip", [], tall=ajarmap.DOOR_H)
+    assert s == 0, ("the Flip in the hall", s)
+    for sx, sy, sr in solid:
+        assert math.dist(at14(fx, fy), (sx, sy)) - sr >= LEAN_CLEAR, ("the Flip near a solid thing", (sx, sy))
+    for side in (1, -1):
+        assert piece.sector_at(at14(fx + side * 31, fy)) == 0, "the Flip's face in a wall"
+    ajarmap.flip(m, ajarmap.YELLOW, ajarmap.PINK, *at14(fx, fy), angle=fang)
+
+    # --- the store alive; the corridor's residents and supplies; key 3's ambush ---------------------------------------
+    placed = []
+    rows = [(kind, ang, deaf, [at14(x, y) for x, y in spots]) for kind, ang, deaf, spots in RESIDENTS14]
+    lodged = residents(m, piece, rows, solid, placed, "MAP14")
+    smid = (c[0], (lo + hi) / 2)
+    smouth = ((mp[0] + mq[0]) / 2, mp[1])
+    for x, y, _ in placed:
+        assert math.dist((x, y), smouth) >= FAR_W and math.dist((x, y), smid) >= FAR_W, ("a resident by a way in", x, y)
+    things = len(piece.things)
+    reach = dress14(piece.things)
+    for what, r in reach:
+        assert 128 - r >= 64, ("64 of free way past", what, r)
+    csolid = [(t["x"], t["y"], t.get("arg2") or 16) for t in piece.things[things:] if t["type"] == 20302]
+    for kind, ang, (x, y) in CORRIDOR14_RESIDENTS:
+        r = RADIUS[kind]
+        _own_spot(poly, x, y, r, f"a resident of the corridor ({KIND[kind]})", csolid)
+        assert math.dist((x, y), smouth) >= FAR_W and math.dist((x, y), smid) >= FAR_W, ("a resident by a way in", x, y)
+        m.thing(x, y, kind, angle=ang, ambush=True)
+        placed.append((x, y, r))
+    swaves = [(kind, ang, after, [at14(x, y) for x, y in spots]) for kind, ang, after, spots in AMBUSH14]
+    spots = []
+    for kind, ang, after, at in swaves:
+        for x, y in at:
+            clear_spot(piece, x, y, RADIUS[kind], f"MAP14: an ambusher ({KIND[kind]})", solid)
+            for px, py, pr in placed + spots:
+                assert math.dist((x, y), (px, py)) >= RADIUS[kind] + pr, ("an ambush spot in a monster", (x, y))
+            spots.append((x, y, RADIUS[kind]))
+        ajarmap.ambush(m, 3, kind, *at, angle=ang, after=after)
+    canteen = [(CANTEEN14[0], CANTEEN14[1]), (CANTEEN14[2], CANTEEN14[1]), (CANTEEN14[2], CANTEEN14[3]),
+               (CANTEEN14[0], CANTEEN14[3])]
+    for kind, ang, after, at in AMBUSH14_CANTEEN:
+        for x, y in at:
+            _own_spot(canteen, x, y, RADIUS[kind], f"MAP14: an ambusher in the canteen ({KIND[kind]})", boxes=TABLES14)
+            for px, py, pr in spots:
+                assert math.dist((x, y), (px, py)) >= RADIUS[kind] + pr, ("an ambush spot in another", (x, y))
+            spots.append((x, y, RADIUS[kind]))
+        ajarmap.ambush(m, 3, kind, *at, angle=ang, after=after)
+    supplies(m, piece, [(kind, at14(x, y)) for kind, (x, y) in SUPPLIES14], solid, "MAP14")
+    for kind, (x, y) in CORRIDOR14_SUPPLIES:
+        _own_spot(poly, x, y, 16, f"a pickup of the corridor ({kind})", csolid)
+        m.thing(x, y, kind)
+
+    # --- the safe room's door: locks 2 and 3 ------------------------------------------------------------------------
+    for (p, q, o, wall, words), name in zip(SAFE14, ("AJIU314S", "AJIU314T")):
+        props = m.lineprops[frozenset((p, q))]
+        if words:
+            assert props.get("special") == 13 and props.get("args") == (0, 24, 150, ajarmap.LOCK["2"]) and \
+                props.get("id") == 301, ("the safe room's door as the plain level has it", props)
+            m.line(p, q, args=(0, 24, 150, ajarmap.LOCK["23"]))
+        else:
+            assert props.get("special") == 12, ("the safe room's door free inside", props)
+        m.line(p, q, upper=name)
+
+    # --- what the level is: its own things as they were, the budget, apart from the map, nothing counted lost -------
+    thinning_kept(m, plain_m, "MAP14")
+    notes.append(budget_kept(reckon(plain_m, []), reckon(m, [piece]), "MAP14"))
+    notes.append(skills_note(m, first, "MAP14's store, corridor and key 3's ambush"))
+    lost_ok = {MEDIKIT, STIMPACK, BOX_OF_SHELLS, BULLETS_BOX, SHELLS, 2047} | set(KIND) | \
+        {ajarmap.AMBUSH_T, ajarmap.DOOR_T, ajarmap.KEY_T["3"]}
+    sbox = piece.bounds()
+    inside = [t for t in m.things[first:] if sbox[0] <= t["x"] <= sbox[2] and sbox[1] <= t["y"] <= sbox[3]
+              or _inside((t["x"], t["y"]), poly)]
+    bad = [t for t in inside if t["type"] not in lost_ok] + \
+        [t for t in piece.things if t is not None and t["type"] < 20000 and t["type"] not in lost_ok | {ajarmap.FRAME_T}]
+    assert not bad, ("in the store or its corridor something not a monster, a supply or key 3 (lost with the store)", bad)
+    assert not any(s.get("special") for s in m.sectors[old:]), "a sector special in the corridor or the closet (a secret?)"
+    assert not any(s.get("special", 0) & 1024 for s in piece.sectors if s is not None), "a secret in the store"
+    notes.append(wing_apart(m, old, [piece], (a, b)))
+    for key, name in HATCH14.items():                  # (part() names the lab's picture; MAP14 shows its own)
+        shut = [n.replace(MOUTHS[key]["name"], f"MAP14's own {name} (a goods hatch) instead") for n in shut]
+    notes += shut
+    notes.append(f"MAP14's store: the squeeze {a}-{b} in the canteen's west wall ({off:.0f} degrees off straight ahead "
+                 f"from the start; FITTERS STORE over it, lit {SQUEEZE14_LIT}); the corridor {len(poly)} corners, "
+                 f"{CORRIDOR14_CEIL} high, light {CORRIDOR14_LIGHT}, shut doors at {list(SHUT14)}, {len(reach)} solid "
+                 f"blocks of the eve's things (free way past them {min(128 - r for _, r in reach):.0f}); the store at + "
+                 f"({DX14}, {DY14}); bay 7's bench off ({len(off_bench)} things); finds: {'; '.join(found)}; residents "
+                 f"{len(lodged)} in the store, {len(CORRIDOR14_RESIDENTS)} in the corridor; key 3's ambush "
+                 f"{sum(len(w[3]) for w in AMBUSH14)} in the store, {sum(len(w[3]) for w in AMBUSH14_CANTEEN)} in the canteen")
+    piece.notes += notes
+    return [piece], m

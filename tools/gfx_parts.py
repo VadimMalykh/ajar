@@ -209,6 +209,49 @@ def shutter(part, w, hs, shift, seed):
     return im
 
 
+def hatch(part, w, hs, shift, seed):
+    """MAP14's own picture for id's low mouths of the store (68 under a room 72 high, where the parts lab shows squat
+    double doors): a goods hatch, down. The roller shutter (shutter()) with GOODS stencilled across its slats in a worn
+    yellow, its bottom bar striped yellow and black as a hatch's edge is, a small brass plate on the left rail. Names
+    AJPQ<the part's initial><id's line> (map_parts.HATCH14)."""
+    import gfx_institute2 as G2
+    im = shutter(part, w, hs, shift, seed)
+    H = im.h
+    top = H - hs
+    rnd = random.Random(seed + 14)
+    rw, bar = 9, 10
+    bh = max(10, min(18, hs // 9))
+    yb = H - bar
+    # the stencil: GOODS, 2 to a pixel, between the box and the bar, its letters broken where a stencil's ties are
+    s, sc = "GOODS", 2
+    mask = Img(w, H, (0, 0, 0))
+    tw = G2.wide(s, sc)
+    x0, y0 = (w - tw) // 2, top + bh + (yb - top - bh - 5 * sc) // 2
+    G2.words(mask, s, x0, y0, (255, 255, 255), sc)
+    paint = (196, 164, 64)
+    for y in range(y0, y0 + 5 * sc):
+        for x in range(x0, x0 + tw):
+            if mask.px[y * w + x][0] < 128 or (y - y0) == 2 * sc:            # (the stencil's tie across each letter)
+                continue
+            blend(im, x, y, paint, 0.8 * rnd.uniform(0.7, 1.0))
+    # the bottom bar's face striped, worn where boots have kicked it
+    for y in range(yb + 3, yb + 8):
+        for x in range(rw - 2, w - rw + 2):
+            if ((x + y) // 6) % 2 == 0:
+                blend(im, x, y, (204, 170, 40), 0.75 * rnd.uniform(0.6, 1.0))
+            else:
+                blend(im, x, y, (24, 22, 18), 0.6)
+    # a small brass plate on the left rail, its two screws
+    px, py = 1, top + bh + 6
+    im.rect(px, py, px + 7, py + 12, (150, 120, 52))
+    im.rect(px, py, px + 7, py + 1, (206, 176, 96))
+    im.rect(px, py + 11, px + 7, py + 12, (90, 70, 30))
+    for sy in (py + 3, py + 9):
+        im.set(px + 3, sy, (70, 54, 22))
+    speckle(im, 0, top, w, H, 2, seed + 1)
+    return im
+
+
 def make(out):
     import map_parts as P
 
@@ -222,3 +265,13 @@ def make(out):
             put(s["name"], doors(s["wall"], s["w"], s["shut"], s["shift"], 7100 + line))
         else:
             put(s["name"], shutter(s["wall"], s["w"], s["shut"], s["shift"], 7100 + line))
+    # MAP14's store in the classic package (map_parts.level14): id's two low mouths as goods hatches, the plates over
+    # the squeeze (both sides), the lever in closet 12 on its wall CK
+    import gfx
+    import gfx_institute2 as G2
+    for key, nm in P.HATCH14.items():
+        s = P.MOUTHS[key]
+        put(nm, hatch(s["wall"], s["w"], s["shut"], s["shift"], 7400 + key[1]))
+    for nm, (wall, shift, w, words, oh) in P.PLATES14.items():
+        put(nm, G2.bay_sign(P.LOOK, wall, shift, w, words, oh))
+    gfx.levers(out, P.LEVER14_TEX, G.on_wall(P.LOOK, "CK", 64, P.LEVER14_SHIFT))

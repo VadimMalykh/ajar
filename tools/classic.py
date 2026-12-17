@@ -1471,6 +1471,10 @@ def levels(wadf, xl, only=None):
         import map_parts                         # MAP17 with the gallery and the canteen, north of the dispatch wing
         out["MAP17"] = map_parts.level17(wadf, xl)     # (map_parts.level17; the plain package's MAP17 is
                                                        # tools/map_dispatch.py as ever)
+    if want("MAP14"):
+        import map_parts                         # MAP14 with the fitters' store and the Flip, south of the canteen
+        out["MAP14"] = map_parts.level14(wadf, xl)     # (map_parts.level14; the plain package's MAP14 is
+                                                       # tools/map_institute4.py as ever)
     if want("MAP20"):
         import map_parts                         # MAP20 with the cistern, north of the pump house (map_parts.level20;
         out["MAP20"] = map_parts.level20(wadf, xl)     # the plain package's MAP20 is tools/map_highwater.py as ever)
