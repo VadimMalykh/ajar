@@ -1933,7 +1933,8 @@ extend class AjarHandler
 		{
 			let li = ThinkerIterator.Create("AjarCheckLamp");
 			Actor l;
-			while (l = Actor(li.Next())) if (l.frame != 0 && !dvLit) { dvLit = true; Console.Printf("AJARTEST info a checker's lamp lit at t=%d", t); }
+			// (the RETURNS plate's lamp, mode 1, is red while steel door B is shut: lit is green)
+			while (l = Actor(li.Next())) if ((l.args[1] == 1 ? l.frame == 2 : l.frame != 0) && !dvLit) { dvLit = true; Console.Printf("AJARTEST info a checker's lamp lit at t=%d", t); }
 		}
 	}
 
