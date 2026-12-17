@@ -411,7 +411,7 @@ BOARD2 = (1408, KY - 64, 1472, KY - 48)      # the scale's notice board, south o
 BOARD2R = (1472, KY - 64, 1536, KY - 48)     # the returned order's board, beside it
 PY, KCY, RY = -144, -336, -496               # the middles of the press's chute, the kiln's, the returns belt
 tile((768, -448, 1600, -64), [TUNNEL, (768, KY - 48, 1600, KY + 48), BOARD2, BOARD2R,
-                              (768, KCY - 48, 848, KCY + BW), (768, PY - 48, 848, -64)], **KILN)
+                              (768, KCY - 48, 848, KCY + BW), (768, KY + 48, 848, -64)], **KILN)
 run(768, PCHUTE_X[1], KY, KILN, curbs=(False, False))
 run(PCHUTE_X[1], TUNNEL[0], KY, KILN)
 m.sector(rect(TUNNEL[0], KY - BW, TUNNEL[2], KY + BW), floor=0, ceil=40, light=255, wall="AJDKILN", ftex=BELT_F,
@@ -507,6 +507,9 @@ def merge(x1, y, look):
 corner(768, KCY, KILN)
 north(768, KCY + BW, KY - BW, KILN, curb=False)                            # (east of it: the belt's own curb)
 merge(768, KY, KILN)
+# between the kiln's merge and the press's corner a block as high as the buffer: no nook 32 wide off the kiln's floor
+m.sector(rect(768, KY + 48, 848, PY - 48), floor=BUFFER,
+         **dict(KILN, ftex=CURB_F, side=CURB_S, light=min(255, KILN["light"] + 20)))
 # the press's chute: the corner in the kiln's north-west corner, north, through the wall by a hatch, north along
 # the press hall's west wall (under the hall's window), by a hatch in the cell's glass, onto RED's belt
 corner(768, PY, KILN)
@@ -536,7 +539,7 @@ NOTES["AJDRCAB"] = ("CK", I1._shift((624, -272), (624, -208), (1, 0)), "cabinet"
 m.line((624, -272), (624, -208), upper="AJDRCAB", dontpegtop=True)
 m.sector(rect(640, -272, 688, -208), floor=0, **dict(RET, ceil=96, light=120))
 m.thing(664, -240, 83)                                                      # a megasphere
-m.thing(656, -224, GATE_T, args=(CABINET, 2))                               # (both returned orders)
+m.thing(300, -240, GATE_T, args=(CABINET, 2))                               # (both returned orders)
 
 # === labelling, sealed: BLUE's far side, the gantry, 104 ===========================================
 LY = 768

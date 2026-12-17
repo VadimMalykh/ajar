@@ -64350,3 +64350,99 @@ Doom's stone, where MAP10, MAP22 and MAP30 have MAP22's opening (sill 48, top 14
 The walk through or the fullest test of every map, 0 failed but for one chance failure: MAP32 MODE 3 killedOnTheDemo4
 (known from before; 1 of 5 runs). squarecheck 0; every proof 0 stuck. The end's pictures of MAP11, MAP17 and MAP29 were
 taken again (the columns' papers and the gate's bench were in them).
+
+## MAP17: the returns room, as built (task map17-returns, 2026-12-17, built by a worker on Opus)
+
+The design above ("The blank door in MAP17: the returns room"), way 1, as Vadim agreed on 2026-12-17. What differs
+from it is said where it stands, and gathered under "Not as designed" at the end.
+
+### What stands where (tools/map_dispatch.py; coordinates as the generator's)
+
+- **The plate in the hall's south wall** (x 336..400, sector id DOOR_B = 2, AJTRIM, the picture AJDRETP: a steel
+  plate with ribs, a hazard foot and a RETURNS plate over it). It rises with steel door B. Its lamp stands on a
+  post at (420, 8) (a 24x16 stand, floor 64), args (CELL_N + 1, 1): red while door B is shut, green once it opens.
+  Behind the plate the squeeze (x 344..392, y -32..-16, ajarmap.squeeze): he goes through with empty hands only;
+  with a door in hand it stops him, as every squeeze.
+- **The returns room** (x 128..624, y -544..-32; the Institute's look of MAP11 as the hall's: CK walls). Three
+  bands east-west: the press's chute at y -144, the kiln's at y -336, the returns belt at y -496.
+  - The returns hopper RETURNS (thing id 174, at (176, -496), args LINE, SCALE, CHUTE, 1: a returned crate),
+    its plate AJDRETS on the hopper's face; its belt runs east to **frame 106** at (624, -528..-464), plain, empty.
+  - **107 PRESS** at (128, -176..-112) and **108 KILN** at (128, -368..-304), in the west wall, each at the head of
+    its chute, with its name (AJDRNP, AJDRNK) over it.
+  - **BLANK** (MAP08's, args[1] 14) leaning at (176, -240), between the two chutes, face east.
+  - The two notes, AJDNR1 (the press's: RED, GREEN, RED) on the west wall by 107 and AJDNR2 (the kiln's: GREEN, RED,
+    GREEN) by 108; each again on a board at its checker (AJDNR3 in the press hall at x 1248..1312, AJDNR4 by the
+    kiln's scale at x 1472..1536), with a small RETURNS plate and a lamp: the returned order filled.
+  - **The cabinet** in the east wall (x 624..640, y -272..-208, sector id CABINET = 6, picture AJDRCAB), the
+    closet behind it with a megasphere at (664, -240); opened by AjarOrderGate (DoomEdNum 20730, args (6, 2)) when
+    both returned orders are filled.
+- **The chutes** (belts of their own, Scroll_Floor tag CHUTE = 903, north; the hatches 40 high pass a crate and
+  nobody else, a crate 32 high and the player 56):
+  - the kiln's: east through hatches at x 624..768 (the room's wall, the duct, the kiln's wall), a corner at
+    (768..832, -336) with the 48 buffer, north to y -288, onto the kiln's belt west of the scale (by GREEN's far
+    side at 103) before the tunnel.
+  - the press's: east through the hatches at y -144 into the kiln's north-west corner, a corner, north along the
+    kiln's west wall, a hatch through the wall into the press hall (x 768..832, y -64..0), north along the press
+    hall's west wall under the hall's window, a glass hatch into the cell (y 144..160), onto RED's belt (y 256) in
+    the cell before the press's head at x 928. Behind glass and curbs everywhere: the player walks the press hall as
+    before and reaches round behind no far side.
+- **The shutter** gets two lamps on posts (16x16, floor 80) beside it on the wing's side: RETURNS (2168, 120),
+  args (0, 3), lit when one returned order is filled; BAY (2168, 8), args (CELL_N + 2, 4), lit with the bay's
+  order. Small plates over them (AJDNL2 RETURNS, AJDNL1 BAY). The shutter itself opens by AjarOrderGate (20730,
+  args (SHUTTER, 1)) at (2100, BY): the bay's order and one returned order, either, in any sequence.
+- **Fights**: the room's company is four imps (40 + DOOR_B, near 480: they come once he is near the room after the
+  plate rose), at (520, -240), (300, -416), (560, -64), (440, -416); a medikit (200, -416) and two handfuls of
+  shells (480, -64), (560, -416). The budget on Resident: monsters 10510 hp, ammunition x2.291 a hp (main 2.290),
+  health 0.030 (main 0.028); the classic wing reckoned against it passes (x2.293, 0.030). Three things moved off
+  the new chutes: the ring's imp (850, -380) to (900, -410), the box of shells (840, 40) to (888, 40), GREEN's
+  second imp (850, 60) to (900, 60).
+
+### The code
+
+- `src/zscript/map17.zs`: AjarHopper watches its own crates (a second one, tid 174, issues returned crates:
+  `returned` set, args[3] 1); on a CHUTE sector a crate's progress is counted along y. AjarChecker's args[2] is the
+  returned order (131 at the press, 313 at the kiln, in the game's digits RED 1, BLUE 2, GREEN 3; the bay's 213
+  stays its own order), args[3] spare, args[4] which. A returned crate is read again whenever it has a stamp more
+  (belt.zs: `readWith`, so a crate going round is read at each pass); while its stamps are a proper beginning of a
+  returned order still wanted, either checker's, the checker says nothing (`onItsWay`); a wrong one is refused
+  with "%s wants %s for returns. This one came %s."; the full order fills the returned order (`filled2`). A hall
+  crate at a checker whose own order is filled passes unread, as before. AjarOrderGate (new, 20730) opens the
+  shutter or the cabinet; the old shutter opening by the bay's order alone is gone. AjarCheckLamp modes 1 to 4.
+  CheckerOpened(40 + tag) also counts a gate's opening.
+- `src/zscript/map17returns.zs`: the room's test modes 13 to 19.
+- `tools/gfx_dispatch.py`: the room's pictures (the plate, the cabinet, the chutes' names, the shutter's plates,
+  the notes and boards of the two returned orders, RETURNS on the hopper); all are MAP17's own AJD* textures (a
+  new entry in I1.SIGNS would renumber later maps' textures).
+- `tools/solve.py`: `cut` in a sights line: `{blank: (frames)}`, the frames the blank may be cut at for that
+  line to hold. `tools/dispatch_lines.py` (new): the lines' topology checked apart (8 checks, 0 failed).
+
+### The model (tools/solve.py, MAP17's PUZZLE)
+
+| | door actions | states | stuck | can be lost |
+|---|---|---|---|---|
+| MAP17 with the returns room | 19 | 1,488,903 | 0 | the cabinet, key k, key r |
+| the design's lines (no returned crate filling the bay's order) | 21 | 1,488,903 | 0 | the same |
+| without BLANK, RED, GREEN, BLUE, VIOLET or the Pair | no solution, each | | | |
+
+19, not 21: the solver fills the bay's order (GREEN, BLUE, RED) with a returned crate. With BLANK joining 106 to
+108, a returned crate starts at the kiln and is stamped GREEN there, so GREEN need not be hung in 101 for the hall's
+crates; the leaf takes GREEN's place in 102 and the bay is filled by the crates from the returns room (BLUE in 103,
+RED in 104, a leaf in 105). Two door actions fewer than the design's lines (GREEN into 101 and the swap). The game
+allows it (a returned crate is a crate at the bay), and MODE 1's walk now goes that way. The way through, in the
+solver's words: orders 1 and 2 as before; RED from 101 to 103 through GREEN; into the returns room, BLANK cut at
+106 and hung in 108; GREEN RED GREEN at the kiln; BLUE into 103 for RED, RED into 104, a leaf into 105, the other
+leaf into 102 for GREEN; the bay's order; the night room as before.
+
+### Tested (on the packed build of the last commit; tools/smoke.sh MAP17 MODE n)
+
+RESULTS_PLACEHOLDER
+
+### Not as designed
+
+- The orders' digits: the brief said "121 / 212"; in the code RED is 1, BLUE 2, GREEN 3, so RED GREEN RED is 131
+  and GREEN RED GREEN 313. The orders are the design's.
+- 19 door actions, not 21 (above).
+- The room's company comes by door B's cause with `near` 480 (no new ambush cause for the blank taken).
+- `no_stray`/SealedPlace is not used: MAP17 has no Stray; the squeeze keeps every door out of the room and BLANK in.
+- The press's chute runs through the kiln's north-west corner and along the press hall's west wall (the first
+  check of the build in the design); it fits, so the fallback (the room north of the hall) was not needed.
