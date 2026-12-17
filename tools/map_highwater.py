@@ -118,6 +118,7 @@ SKY = "F_SKY1"
 MATS = {
     "CR": ("AJVCR", "AJVFQ", "AJVKP"),          # the changing room: cream tile to 96, an oxblood capping, plaster
     "CU": ("AJVCU", "AJVFQ", "AJVKP"),          # ... its upper floor
+    "CS": ("AJVCS", "AJVFQ", "AJVKP"),          # ... the stair between the two (2026-12-17): the same tile, from 0 up to 400
     "PL": ("AJVPL", "AJVFP", "AJVKG"),          # the plunge hall: white tile, a black course every 64, oxblood at the brim
     "SB": ("AJVSB", "AJVFB", "AJVKG"),          # the swimming bath: the same family, all the build's own
     "EC": ("AJVEC", "AJVFC", "AJVKB"),          # the engine house: cream brick over a maroon dado, chequered floor
@@ -549,6 +550,26 @@ S((0, 608, 1056, 864), LANDING, UPPER)
 S((1056, 608, 1120, 864), LANDING, UPPER)
 area("cr1", (0, 608, 1056, 864), LANDING)
 
+# --- the changing room's back stair (PLAN.md, "MAP20: a second way out of the changing room, and the slow music after
+# the Pair's company", 2026-12-17): a second way out of the changing room, up to its upper floor, so that a player in
+# the changing room and the swimming bath with P's pressure door held and no door in hand is never shut in (Vadim's
+# case: come back from the left-handed bath by its steps with BLUE in P). At its foot, in the changing room's north wall
+# (x 16..112, west of the rules and the clock), a steel door bolted on the stair's side with the gallery's door's tag:
+# the line that draws the gallery's bolt draws this one, for good, and USE from the stair's side opens both; before the
+# ledge it gives nothing. Two flights of 7 risers of 16 and a landing (128) between them, each 96 wide, in the ground
+# x 16..448, y 384..608 between the two floors (nothing of the level there), an 8 thick wall between the flights and
+# along cr1's edge; at the top it opens into cr1 (x 16..112, y 608). Walls of the changing room's tile laid from 0 up
+# to cr1's ceiling (AJVCS), lit as the room each flight leads from. CARRY's cr0 <-> cr1.
+CR_STAIR_DOOR = ((16, 384), (112, 384))
+CR_STAIR = look("CS", 200, 400, PAPER)
+CR_STAIR_UP = look("CS", 196, 400, PAPER)
+ajarmap.bolted(m, *CR_STAIR_DOOR, (0, 1), 0, GD_TAG, thick=16)                 # (the gallery's door's tag: one bolt)
+S((16, 400, 112, 496), 0, CR_STAIR, ceil=160)                                  # the foot, behind the door (its door opens to 156)
+stairs((112, 400), (112, 496), (1, 0), 0, 112, 7, 32, CR_STAIR)               # the first flight, east: 16 .. 112
+S((336, 400, 448, 600), 128, CR_STAIR)                                         # the landing
+stairs((336, 504), (336, 600), (-1, 0), 128, 112, 7, 32, CR_STAIR_UP)         # the second flight, west: 144 .. 240
+S((16, 504, 112, 608), LANDING, CR_STAIR_UP)                                   # the top, open onto cr1
+
 # =================================================================================================
 # THE PUMP CORRIDOR, THE PUMP HOUSE, THE COOLING HALL (stage 2, "drain it")
 # =================================================================================================
@@ -556,6 +577,11 @@ S((1152, 160, 1184, 288), LEDGE, CORR)
 S((1184, 160, 1472, 288), LEDGE, CORR)
 ajarmap.unbolt(m, (1184, 160), (1184, 288), GD_TAG)                            # the first steps from the ledge draw the gallery's bolt
 S((1152, 288, 1216, 672), LEDGE, CORR)
+# ... and the first steps north from the ledge's door too, into the corridor up to cr1 (2026-12-17: with only the line
+# east, the way north to cr1 and back south into the corridor east, x 1184..1216, passed no line, and the bolts of the
+# gallery's door and of the changing room's back stair stayed drawn: now every way from the ledge on passes one)
+ajarmap.unbolt(m, (1152, 288), (1184, 288), GD_TAG)
+ajarmap.unbolt(m, (1184, 288), (1216, 288), GD_TAG)
 opening((1120, 608, 1152, 672), LANDING)
 area("pc", (1184, 160, 1472, 288), LEDGE)
 area("pcn", (1152, 288, 1216, 672), LEDGE)
@@ -962,6 +988,7 @@ for x, y in ((672, 160), (2208, 384), (2624, 352), (2944, 288)):
 # =================================================================================================
 wall_tex("AJVCR", CHANGE["ceil"], CHANGE["ceil"], "tiled", floor=0)
 wall_tex("AJVCU", UPPER["ceil"] - LANDING, UPPER["ceil"], "tiled", floor=LANDING)
+wall_tex("AJVCS", UPPER["ceil"], UPPER["ceil"], "tiled", floor=0)              # the back stair's (2026-12-17)
 wall_tex("AJVPL", BATH["ceil"], BATH["ceil"], "plunge", brim=BASINS[TP]["brim"], step=64)
 wall_tex("AJVEC", CORR["ceil"] - PH_Z, CORR["ceil"], "engine", dados=(LEDGE, PH_Z))
 wall_tex("AJVPH", 288, PH_Z + 288, "pumps", floor=PH_Z)
@@ -1523,6 +1550,7 @@ EXITS = {
 CARRY = [
     ("cr0", "p", None), ("p", "cr0", None), ("p", "p_gal", None), ("p_gal", "p", None),
     ("p_gal", "cr1", None), ("cr1", "p_gal", None),                     # the gallery's door: bolt drawn from the ledge on
+    ("cr0", "cr1", None), ("cr1", "cr0", None),                         # the back stair (2026-12-17): the same bolt
     ("p", "ledge", (TP, COAMING - REACH)), ("ledge", "p", None),
     ("ledge", "pc", None), ("pc", "ledge", None), ("cr1", "pc", None), ("pc", "cr1", None),
     ("pc", "ph", None), ("ph", "pc", None), ("ph", "cwalk", None), ("cwalk", "ph", None),
@@ -2521,6 +2549,73 @@ def cell_checks():
     return line, problems
 
 
+# --- nobody shut in on the dry side of a held pressure door (PLAN.md, "MAP20: a second way out of the changing room,
+# and the slow music after the Pair's company", 2026-12-17) ----------------------------------------------------------
+# Vadim, 2026-12-17, stuck in the swimming bath and the changing room: back from the left-handed bath by its steps, the
+# bath low (the pane is come to only by swimming), P's pressure door held (BLUE in P: P rests at 96 or 224) and no door
+# in hand. CARRY takes a pressure door as passable ("the basin behind it can always be emptied"), which is not so for a
+# player on its dry side with empty hands. This check takes every pressure door as shut: with empty hands (CARRY
+# without the ways through a pressure door, with the squeezes), the bolts drawn, every basin at its highest and the
+# swimming bath dry, at -96 and full, from every place (the copy, the secret night room and the night room included)
+# the player reaches every place a door hangs in (the night room's too), or a place where a door of the basin that
+# holds such a pressure door hangs, from which (that door down, the pressure door open) the place is reached.
+PRESSURE_WAYS = {("cr0", "p"): PD_P, ("p", "cr0"): PD_P, ("c", "pass"): PD_E2, ("pass", "c"): PD_E2,
+                 ("ly", "k"): PD_K, ("k", "ly"): PD_K}         # CARRY's ways that pass only a pressure door
+PRESSURE_BASIN = {PD_P: TP, PD_E2: TC, PD_K: TK}             # ... and the basin each holds back
+EMPTY_WAYS = [("ly", "uy", None), ("uy", "ly", None),         # the squeeze stair (both ways, empty hands)
+              ("k", "uy", None)]                              # the lock's squeeze and the stair behind it
+
+
+def dry_side_ways(carry=None):
+    carry = CARRY if carry is None else carry
+    return [w for w in carry + BEHIND_SLUICE + BEHIND_GATE + SECRET_WAYS if (w[0], w[1]) not in PRESSURE_WAYS] \
+        + EMPTY_WAYS
+
+
+def dry_side_facts(carry=None):
+    """(the line, the problems, the misses): the misses as (start, the bath, [places not reached])."""
+    problems, misses = [], []
+    for w in PRESSURE_WAYS:
+        if (w[0], w[1], None) not in CARRY:
+            problems.append(f"the dry side's check: {w} is not one of CARRY's ways")
+    ways = dry_side_ways(carry)
+    top = _maxlevels()
+    worst = {t: (top[t] if BASINS[t]["kind"] == W.NORMAL else 0) for t in BASINS}
+    targets = sorted({f["place"] for f in FRAMES.values()} | {"night", "snight"})
+    starts = sorted({w[0] for w in ways} | {w[1] for w in ways})
+    full = REST["BLUE in 142"]
+    baths = {"dry": BASINS[TSB]["floor"], "at -96": -96, "full": 0.0 if abs(full) < 0.05 else full}
+    excused = 0
+    for name, v in baths.items():
+        lv = {**worst, TSB: v}
+        for a in starts:
+            got = _reach_in(a, ways, lv)
+            miss = [b for b in targets if b not in got and b != "snight"]
+            for b in list(miss):      # the water's own door reached: down with it, the pressure door opens
+                for w, tag in PRESSURE_WAYS.items():
+                    t = PRESSURE_BASIN[tag]
+                    if {f["place"] for f in FRAMES.values() if f["basin"] == t} & got \
+                            and b in _reach_in(a, ways + [(w[0], w[1], None)], lv):
+                        miss.remove(b)
+                        excused += 1
+                        break
+            if miss:
+                misses.append((a, name, miss))
+    for a, name, miss in misses:
+        problems.append(f"with every pressure door held and empty hands, from {a} (the bath {name}) no way to "
+                        + ", ".join(miss))
+    line = (f"  21. nobody is shut in on the dry side of a held pressure door ({len(PRESSURE_WAYS) // 2} of CARRY's ways "
+            f"pass one: P's from the changing room, E2, K's from the lower yard): with every pressure door held, empty "
+            f"hands (the squeezes too), the bolts drawn, every basin at its highest and the swimming bath dry, at -96 "
+            f"and full, from each of {len(starts)} places every place a door hangs in ({len(targets) - 1}, the night "
+            f"room's with them) is reached: " + ("yes" if not misses else "no")
+            + (f" ({excused} of them only past the water's own door, down)" if excused else "") + "; the changing room and the swimming "
+            f"bath by the back stair (its door bolted as the gallery's, drawn from the ledge on), the copy and the "
+            f"secret night room by the bath; the secret night room itself only with the bath at {PANE_SILL - REACH} or "
+            f"over (the swim), as ever")
+    return line, problems, misses
+
+
 I1.m, CD.m = _theirs, _cd                   # MAP11's and MAP18's helpers draw on their own maps again
 MEASURE, PROBLEMS = measure()
 
@@ -2623,6 +2718,9 @@ _lines, _problems = cell_facts()
 MEASURE.extend(_lines)
 PROBLEMS += _problems
 _line, _problems = cell_checks()
+MEASURE.append(_line)
+PROBLEMS += _problems
+_line, _problems, _ = dry_side_facts()
 MEASURE.append(_line)
 PROBLEMS += _problems
 # the cell's numbers for map20.zs (MODE=11): tics from the twin's hanging until the door is free and until the bath is

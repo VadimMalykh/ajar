@@ -73,6 +73,21 @@
 //   MODE=13 (the classic package's MAP20 only, tools/smoke_MAP20_13.cfg) the cistern north of the pump house (PLAN.md,
 //          "MAP20: the cistern, as built"): at load nobody in the wing, the doorway shut to monsters, the find; the wing
 //          in no music box; the views; then on foot from the pump house into the cistern, to the find and back
+//   MODE=14 (EXTRA=-nomonsters) the changing room's back stair (PLAN.md, "MAP20: a second way out of the changing room, and
+//          the slow music after the Pair's company", 2026-12-17), Vadim's case: at load its door (the gallery's tag) shut and
+//          not opened by a USE from the changing room; the ledge door, and north from it into the corridor up to cr1 (the
+//          new line, not the old one at x 1184): both bolts drawn; a TEAL leaf in the west secret frame, BLUE in 101 (P at
+//          96, its pressure door held), the bath dry; from the copy's pit up its steps and through the pane by his own
+//          walk, out of the bath, its door, P's door refusing, through the back stair's door, up both flights to cr1 and
+//          on to the pump corridor; again with BLUE in 102 (P at 224)
+//   MODE=15 (EXTRA=-nomonsters, tools/smoke_MAP20_15.cfg shoots at 40, 150, 185, 220, 255, 290) the back stair's views
+//          and its door from its bolt side: the door shut from the changing room; a real USE there does nothing; a real
+//          USE from the stair's foot opens it (and the gallery's door); the door open from the changing room; the first
+//          flight from the foot; the second from the landing; the top from cr1; down the second flight from the top
+//   MODE=16 and 17 (EXTRA=-nomonsters, TIMEOUT=600) a measure, not a check (2026-12-17): at the very start, before the bolt
+//          is drawn, BLUE hung in 101 (16) or 102 (17) and the player running at once to P's pressure door and out into the
+//          changing room: does he get out before the door shuts, and is he then shut in with BLUE in P? It prints what
+//          happened ("AJARTEST info runOut..."); its checks only that the run was made
 // MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -428,8 +443,12 @@ class HighWaterTest : EventHandler
 		else if (mode == 11) CellTest(mo);
 		else if (mode == 12) RaceTest(mo);
 		else if (mode == 13) Cistern(mo);
+		else if (mode == 14) BackStair(mo);
+		else if (mode == 15) BackStairViews(mo);
+		else if (mode == 16) RunOut(mo, 101);
+		else if (mode == 17) RunOut(mo, 102);
 		Drive(mo);
-		if (mode != 4 && mode != 7 && pc >= k) Summary();
+		if (mode != 4 && mode != 7 && mode != 15 && pc >= k) Summary();
 	}
 
 	// the exit lines crossed (MODE=1: the level ends by the night room's doorway; MODE=6: by the secret way, not the
@@ -2700,6 +2719,226 @@ class HighWaterTest : EventHandler
 			Keys();
 			Check("raceSecretWithoutTheNightRoom", InCell(mo.pos.xy) && level.found_secrets == 1 && level.total_secrets == Secrets(),
 				String.Format("%s; %d of %d (the copy's passage not walked)", PStr(mo.pos), level.found_secrets, level.total_secrets));
+			Next();
+		}
+	}
+
+	// --- MODE=14 and 15: the changing room's back stair (2026-12-17) --------------------------------------------------
+	// (map_highwater: CR_STAIR_DOOR (16, 384)-(112, 384), its sector to y 400, the gallery's tag GD_TAG; the foot x 16..112,
+	// y 400..496 at 0; the first flight east to x 336 (16 .. 112); the landing x 336..448 at 128; the second flight west in
+	// y 504..600 (144 .. 240); the top x 16..112, y 504..608 at 240, open onto cr1; the unbolt lines x 1184 (y 160..288)
+	// and y 288 (x 1152..1216))
+	const PD_P_TAG = 41;
+	static const double LX[] = { -740, -560, -480, -300, -300, -48,   40, 420,   64, 64, 350, 392, 392, 64, 64,   1100, 1184,   1168, 1168 };
+	static const double LY[] = { 450, 450, 450, 450, 160, 160,   160, 64,   330, 448, 448, 470, 552, 552, 650,   650, 640,   224, 340 };
+	static const int LFROM[] = { 0, 6, 8, 15, 17, 19 };     // the legs: the bath to its door; the changing room to P's door;
+	                                                         // the back stair to cr1; on to the pump corridor; the ledge north
+	Sector BackDoor() { return level.PointInSector((64, 392)); }
+	double BackOpening() { let s = BackDoor(); return s ? s.ceilingplane.ZatPoint(s.centerspot) - s.floorplane.ZatPoint(s.centerspot) : -1; }
+	double GalleryOpening() { return Opening(GD_TAG); }        // (the first sector of the tag: the gallery's, made before)
+	// the back stair's door is the second sector of the gallery's tag (made after the gallery's)
+	bool BackDoorTagged()
+	{
+		let it = level.CreateSectorTagIterator(GD_TAG);
+		int i, n = 0;
+		bool mine = false;
+		while ((i = it.Next()) >= 0) { n++; if (BackDoor() && i == BackDoor().Index()) mine = true; }
+		return n == 2 && mine;
+	}
+	string Doors() { return String.Format("back stair's door %.1f (the gallery's tag %d), the gallery's %.1f; P %.2f, its door held %d", BackOpening(),
+		BackDoorTagged(), GalleryOpening(), W(TP), PD(PD_P_TAG) ? PD(PD_P_TAG).held : -1); }
+	// a real USE (the engine's own, as the key): what the player faces
+	void RealUse(Actor mo)
+	{
+		mo.player.usedown = false;
+		mo.player.cmd.buttons = BT_USE;
+		PlayerPawn(mo).CheckUse();
+		mo.player.cmd.buttons = 0;
+	}
+	bool Leg(Actor mo, string name, int n, int limit = 1050)
+	{
+		if (opT == 0) wq = LFROM[n];
+		if (wq < LFROM[n + 1] && Toward(mo, (LX[wq], LY[wq]), WALKKEY, mo.waterlevel >= 2 ? BT_JUMP : 0, 12)) wq++;
+		if (wq < LFROM[n + 1] && opT < limit) return false;
+		Keys();
+		mo.vel.xy = (0, 0);
+		Check(name, wq == LFROM[n + 1], String.Format("player %s after %.1f s, at point %d of %d..%d; %s", PStr(mo.pos), opT / 35.,
+			wq, LFROM[n], LFROM[n + 1], Doors()));
+		return true;
+	}
+	// his case once: from the copy's pit (posed at the foot of its steps) to the pump corridor, P's door refusing
+	void HisWay(Actor mo, string tag)
+	{
+		if (Op())
+		{
+			PoseF(mo, CX - (STEPS_FOOT + 24), 352 + CY, 0);
+			Check("inTheCopysDryPit" .. tag, InCopy(mo.pos.xy) && abs(mo.pos.z - SB_PIT) < 1 && !h.carried && W(TSB) < -159.5, String.Format("%s; %s", PStr(mo.pos), Levels()));
+			Next();
+		}
+		if (Op() && OutByTheSteps(mo, "outOfTheCopyByItsSteps" .. tag, null)) Next();
+		if (Op() && Leg(mo, "outOfTheBathToItsDoor" .. tag, 0)) Next();
+		if (Op())
+		{
+			mo.angle = 0;
+			RealUse(mo);
+			Next();
+		}
+		if (Op() && Stand(mo, 35)) Next();
+		if (Op() && Leg(mo, "intoTheChangingRoomToPsDoor" .. tag, 1))
+		{
+			mo.angle = 0;
+			Next();
+		}
+		if (Op() && UsePD(mo, "pDoorRefuses" .. tag, PD_P_TAG, false)) Next();
+		if (Op() && Leg(mo, "upTheBackStair" .. tag, 2))
+		{
+			Check("inCr1" .. tag, mo.pos.y > 608 && abs(mo.pos.z - 240) < 1, PStr(mo.pos));
+			Next();
+		}
+		if (Op() && Leg(mo, "onToThePumpCorridor" .. tag, 3))
+		{
+			Check("inThePumpCorridor" .. tag, mo.pos.x > 1152 && mo.pos.x < 1216 && mo.pos.y > 288 && mo.pos.y < 672 && abs(mo.pos.z - 216) < 1, PStr(mo.pos));
+			Next();
+		}
+	}
+
+	void BackStair(Actor mo)
+	{
+		AjarDoor blue = Blue(), tealB = Leaf(1);
+		if (Op())
+		{
+			Sector d = BackDoor();
+			Check("backDoorShutAtLoad", d && BackDoorTagged() && BackOpening() <= 0.01 && GalleryOpening() <= 0.01, Doors());
+			PoseF(mo, 64, 360, 90);
+			RealUse(mo);
+			Next();
+		}
+		if (Op() && Stand(mo, 35))
+		{
+			Check("backDoorNoUseFromTheChangingRoom", BackOpening() <= 0.01 && GalleryOpening() <= 0.01, Doors());
+			Next();
+		}
+		// the ledge door, and north from it: the new line draws both bolts
+		if (Op() && PoseAt(mo, 2011))
+		{
+			UseLineOf(mo, LEDGE_TAG);
+			Next();
+		}
+		if (Op() && DoorState("ledgeDoorOpens", LEDGE_TAG, true)) Next();
+		if (Op())
+		{
+			PoseF(mo, 1150, 224, 0);
+			Next();
+		}
+		if (Op() && Leg(mo, "northFromTheLedgeDoor", 4)) Next();
+		if (Op())
+		{
+			mo.vel.xy = (0, 0);
+			if ((BackOpening() < 56 || GalleryOpening() < 56) && opT < 175) return;
+			Check("bothBoltsDrawnGoingNorth", BackOpening() >= 56 && GalleryOpening() >= 56 && mo.pos.x < 1184, String.Format("player %s; %s", PStr(mo.pos), Doors()));
+			Next();
+		}
+		// his case: a leaf in a secret frame, BLUE in 101 (P at 96), the bath dry
+		if (Op() && PoseAt(mo, FRONT + SECRET_W))
+		{
+			TakeDoor(mo, tealB);
+			h.UseFrame(F(SECRET_W), mo);
+			Check("leafInTheWestSecretFrame", F(SECRET_W).door == tealB && !h.carried, SecretBrass());
+			Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + 101) && Hang(mo, "blueIn101", blue, 101)) Next();
+		if (Op() && Rest("P_blue101", TP, Measured(E_P101)))
+		{
+			Check("pDoorHeldAt96", PD(PD_P_TAG).held && PD(PD_P_TAG).IsShut(), Doors());
+			Next();
+		}
+		HisWay(mo, "_101");
+		// again with BLUE in 102 (P at 224)
+		if (Op() && PoseAt(mo, FRONT + 101) && TakeDown(mo, "blueTakenFrom101", blue, true)) Next();
+		if (Op() && PoseAt(mo, FRONT + 102) && Hang(mo, "blueIn102", blue, 102)) Next();
+		if (Op() && Rest("P_blue102", TP, Measured(E_P102)))
+		{
+			Check("pDoorHeldAt224", PD(PD_P_TAG).held && PD(PD_P_TAG).IsShut(), Doors());
+			Next();
+		}
+		HisWay(mo, "_102");
+	}
+
+	// MODE=15: views (tools/smoke_MAP20_15.cfg shoots at 40, 150, 185, 220, 255, 290) and the bolt side's USE
+	void BackStairViews(Actor mo)
+	{
+		mo.vel = (0, 0, 0);
+		if (tic == 20) PoseF(mo, 64, 250, 90);                    // the door shut, from the changing room
+		if (tic == 45) { PoseF(mo, 64, 360, 90); RealUse(mo); }
+		if (tic == 80) Check("backDoorNoUseFromTheChangingRoom", BackOpening() <= 0.01 && GalleryOpening() <= 0.01, Doors());
+		if (tic == 85)
+		{
+			PoseF(mo, 64, 432, 270);                               // behind it, on the stair's foot: a USE opens it
+			Check("onTheStairsFoot", abs(mo.pos.z) < 1 && level.PointInSector(mo.pos.xy) != BackDoor(), PStr(mo.pos));
+			RealUse(mo);
+		}
+		if (tic == 120)
+		{
+			Check("useFromTheBoltSideOpensBoth", BackOpening() >= 56 && GalleryOpening() >= 56, Doors());
+			PoseF(mo, 64, 250, 90);                                // the door open, from the changing room
+		}
+		if (tic == 160) PoseF(mo, 40, 448, 0);                     // the first flight from the foot
+		if (tic == 195) PoseF(mo, 424, 552, 180, 128);             // the second flight from the landing
+		if (tic == 230) PoseF(mo, 64, 760, 270);                   // the top from cr1
+		if (tic == 265) PoseF(mo, 40, 552, 0);                     // down the second flight from the top
+		if (tic == 300) Summary();
+	}
+
+	// --- MODE=16 and 17: out through P's door at the start, BLUE just hung (a measure, 2026-12-17) ---------------------
+	static const double RX[] = { 600, 420, 300,   900, 512, 512, 420, 300 };
+	static const double RY[] = { 64, 64, 64,   416, 416, 64, 64, 64 };
+	int outAt, runFrom, runTo;
+	void RunOut(Actor mo, int frame)
+	{
+		AjarDoor blue = Blue();
+		let pd = PD(PD_P_TAG);
+		// as in play: P's door opened from the changing room (it stays open while P is low), then to the frame
+		if (Op())
+		{
+			PoseF(mo, 400, 64, 0);
+			Next();
+		}
+		if (Op() && UsePD(mo, "pDoorOpensAtTheStart", PD_P_TAG, true)) Next();
+		if (Op())
+		{
+			if (!pd.IsOpen() && opT < 105) return;
+			Check("pDoorOpenAtTheStart", pd.IsOpen(), String.Format("top %.1f", pd.Top()));
+			Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + frame))
+		{
+			Hang(mo, "blueIn" .. frame, blue, frame);
+			runFrom = frame == 101 ? 0 : 3;
+			runTo = frame == 101 ? 3 : 8;
+			wq = runFrom;
+			outAt = -1;
+			Next();
+		}
+		if (Op())
+		{
+			if (wq < runTo && Toward(mo, (RX[wq], RY[wq]), RUNKEY, mo.waterlevel >= 2 ? BT_JUMP : 0, 16)) wq++;
+			if (outAt < 0 && mo.pos.x < 440) outAt = opT;
+			if (opT % 35 == 0) Info(String.Format("runOut%d t+%.0fs: player %s waterlevel %d; P %.1f; its door open %d shut %d held %d, water at the sill %.1f / %.1f",
+				frame, opT / 35., PStr(mo.pos), mo.waterlevel, W(TP), pd.open, pd.IsShut(), pd.held, pd.WaterAt(0), pd.WaterAt(1)));
+			if (wq < runTo && opT < 1400) return;
+			Keys();
+			mo.vel.xy = (0, 0);
+			Info(String.Format("runOut%d: the run %s after %.1f s; out of P %s; player %s",
+				frame, wq == runTo ? "ended" : "did not end", opT / 35., outAt < 0 ? "never" : String.Format("after %.1f s", outAt / 35.), PStr(mo.pos)));
+			Next();
+		}
+		if (Op() && Rest("P_blue" .. frame .. "_afterTheRun", TP, Measured(frame == 101 ? E_P101 : E_P102)))
+		{
+			bool inCr = mo.pos.x < 440 && mo.pos.y > 0 && mo.pos.y < 384;
+			Info(String.Format("runOut%d RESULT: %s; P %.1f, its door open %d shut %d held %d; BLUE %s; carrying %s; back stair's door %.1f",
+				frame, inCr ? "OUT: in the changing room, BLUE in P, the door held (shut in, before the bolt)" : "not out: still in P",
+				W(TP), pd.open, pd.IsShut(), pd.held, blue.frame ? String.Format("in frame %d", blue.frame.args[0]) : "not hung", Carrying(), BackOpening()));
+			Check("runOutMade" .. frame, true, PStr(mo.pos));
 			Next();
 		}
 	}
