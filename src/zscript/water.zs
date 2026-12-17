@@ -421,7 +421,7 @@ class AjarWaterRate : Actor
 // is first dry). It opens by USE only while the water at its sill is under HOLD on both sides, and
 // shuts itself (never on anyone) when the water comes to HOLD. Its lamps are red while water holds it.
 // Flags 2 (MAP20's plunge hall, 2026-12-17): it is held, and shuts at twice the speed, as soon as water RISES at its sill
-// (COMING), so that nobody hangs the door that floods the room and runs out before it shuts; and flags >> 8 is the sector
+// (RISING), so that nobody hangs the door that floods the room and runs out before it shuts; and flags >> 8 is the sector
 // tag of a bolted door on its dry side (side 0; the thing's angle looks from there into the wet): its bolt is drawn, once,
 // if a living player is on the dry side with the door shut and held all the same (let out past a monster in the doorway).
 class AjarPressureDoor : Actor
@@ -429,7 +429,7 @@ class AjarPressureDoor : Actor
 	const HOLD = 16;
 	const SPEED = 4;
 	const UP = 88;             // how far it opens
-	const COMING = 0.5;        // flags 2: held by this much water while it rises
+	const RISING = 0.5;        // flags 2: held by this much water while it rises
 	Sector door;
 	Array<int> lamps;
 	Array<int> uses;           // its two door lines, by index
@@ -1216,7 +1216,7 @@ class AjarWaterHandler : EventHandler
 		if (pd.args[4] & 2)
 		{
 			double w = max(pd.WaterAt(0), pd.WaterAt(1));
-			pd.coming = w >= AjarPressureDoor.COMING && w > pd.lastWater + 0.02;
+			pd.coming = w >= AjarPressureDoor.RISING && w > pd.lastWater + 0.02;
 			pd.lastWater = w;
 		}
 		pd.held = Held(pd);
