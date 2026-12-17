@@ -1012,9 +1012,13 @@ builds it:
 
 ### MAP29 "Second Fix"
 
-**What main holds since 2026-12-14 is the fourth version, stages 0 to 2 (item A below): the night's two lines, RED
-and YELLOW, the morning by itself, the day's way by those lines to the vault. Not played by hand.** The paragraph
-that follows is the third version's history.
+**What main holds is the fourth version, stages 0 to 3 (item A below): the night's two lines, RED and YELLOW, the
+morning by itself, the turn seen, the day's way by those lines to the vault.** Stages 0 to 2 **played by Vadim start to
+end on 2026-12-15 and again on 2026-12-16**: "I pleyed current version of map29 all looks good so far. Only one thing,
+if I didn't get the first secret (with blue armor) at night, there's not way to get there later" (the light well:
+mended in stage 3 by the safe deposit's roof stair, both ways at both hours). Stage 3 is not played by him. **Owed now**:
+the fights balanced by his play (the item C below; the turn's company walks to him since stage 3); a look board for the
+town THEN and the four new places, if he wants one. The paragraph that follows is the third version's history.
 
 Built as a **first version** (2026-12-10; "MAP29 'Second Fix' as built: the first version", at the end): the High
 Street on the night of the 13th, the three lines cut and hung in the safe deposit, the wait on the bench, the turn
@@ -1036,11 +1040,11 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   **Stages 0, 1 and 2 built 2026-12-14 (task `map29-v4`; "Stage 1 as built", "Stage 2 as built" in "MAP29: the fourth
   version: the reading, ...", at the end): a first playable version, the night and the day, from the start to the
   way out. **Handed over 2026-12-14 on Vadim's word with stages 3 and 4 designed and not built: "Handed over
-  (2026-12-14): stages 3 and 4 as designed, not built", at that section's end. Not played by hand; no fight on the
-  new way fought.** Still owed: stage 3 (the turn's show; the company anew on the new ways, VIOLET's way back from the vault
+  (2026-12-14): stages 3 and 4 as designed, not built", at that section's end. (Played by him since: above.)** ~~Still owed: stage 3 (the turn's show; the company anew on the new ways, VIOLET's way back from the vault
   by the stair and RED, not by the shop, the roofs and the yard; the secrets checked: secret 2, the light well, and the roofs' supply are reached at night only now; the
   company BACK, 13 monsters placed for the old way back to the bench, given a meaning or taken out; the day's way
-  fought and its fights weighed: the tests play it with the companies taken out) and ~~stage 4 (MAP30's side:
+  fought and its fights weighed: the tests play it with the companies taken out)~~ (built 2026-12-17, task `map29-turn`:
+  "Stage 3 as built" in that section; not played by him; the fights are weighed by the budget's reckoning only) and ~~stage 4 (MAP30's side:
   frame b, the hours' boards, the staff door's sign, the Palace's hours and clocks at THEN)~~ (built 2026-12-16, task
   `map30-then29`: "Stage 4 as built" in that section; not played by him).** What the
   model changed: the night
@@ -63255,11 +63259,16 @@ only the roof stair's side walls, stepping 16 with each step, and its head's lin
 (6e3d5c0): maps/MAP29.wad, zscript map29.zs and map29test.zs, new textures/AJ29NR; every other entry and the classic
 package identical.
 
-**Left**: in the scene door 4's doorway is black until it opens (its shutter, the head's side with AJNSHT laid by
-`headrow` since main's square notes, does not show from the camera; the blinds of the other doors do); the roof
-stair's side walls step 16 with each step; its head is a plain doorway in the brick wall, nothing on the roof marks it;
-the third wave's walk varies most (98.7 to 131.4 s to the market); mode 6's attribution of the companies (item 5).
-Nobody has played the day's way with its fights by hand.
+In the scene door 4's doorway is black until it opens, and that is meant: its blind is up (line N4) and it shows the
+dark bus inside. The shutter's slats are drawn there, in their place and nearly black (light 96 seen from 690 off: the
+picture brightened eight times shows them, handle and rail), so it reads as the empty door place the marine comes to.
+The roof stair's plate has an arrow to the squeeze beside it (Claude on Fable, after the pictures: over the rack's two
+posts it read as the posts' own name).
+
+**Left**: the roof stair's side walls step 16 with each step; its head is a plain doorway in the brick wall, nothing on
+the roof marks it; with VIOLET in hand the light well is out of reach again (both its ways from the bank are squeezes),
+so it is to be had before the vault; the third wave's walk varies most (98.7 to 131.4 s to the market); mode 6's
+attribution of the companies (item 5). Vadim has played the day's way with the companies of stage 2, not with these.
 
 ## MAP30: company and fights, as designed: Doom thins as he goes back (task `map30-company`, 2026-12-13, Claude on Fable)
 

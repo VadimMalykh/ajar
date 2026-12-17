@@ -1556,7 +1556,8 @@ def roof_sign(hall):
     """The roof stair's plate (stage 3, 2026-12-16; map_secondfix.ROOF_SIGN_AT): 160 of the lobby's north wall (the
     hall's wall, AJHW2, 336 high, hung from the ceiling as the wall is) beside the stair's squeeze, and on it a board
     STAFF / TO THE ROOF in the safe deposit's lettering (gilt on black, as the staff passage's sign) at twice its size,
-    so that it reads across the lobby: its foot 86 over the floor, over the rack's west post (72)."""
+    so that it reads across the lobby: its foot 86 over the floor, over the rack's west post (72); an arrow to the
+    squeeze beside it."""
     im = Img(160, 336)
     im.px = [list(hall.px[y * 64 + x % 64]) for y in range(336) for x in range(160)]
     rows = ROOF_SIGN
@@ -1568,6 +1569,9 @@ def roof_sign(hall):
         n = len(row) * 12 - 2
         text(board, row, (w - n) // 2, 4 + 14 * i, GILT if i == 0 else shade(GILT, 0.9), 2)
     board.rect(16, 4 + 11, w - 16, 4 + 12, shade(GILT, 0.45))         # a rule under STAFF
+    for i in range(5):                                                # an arrow beside STAFF to the squeeze, west of
+        board.rect(12 + i, 8 - i, 13 + i, 9 + i, GILT)                # the board (it hangs over the rack's posts)
+    board.rect(17, 7, 34, 10, GILT)
     board.noise(4, 2915)
     top = 336 - 86 - h                                  # its foot 86 over the floor
     x0 = (160 - w) // 2
