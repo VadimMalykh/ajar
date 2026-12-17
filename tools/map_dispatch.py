@@ -701,9 +701,10 @@ things(2049, (-176, HY - 40))
 things(2015, (-176, HY + 40), (-144, HY + 64), (-80, HY - 64), (-48, HY + 64))
 
 # === the returns room =====================================================================================
+# (a medikit and two handfuls of shells for its company of four imps: the level's ammunition and health against its
+# monsters stay as they were, x2.29 and 0.028 a hp, which the classic package's wing is reckoned against)
 m.thing(200, -416, 2012)                                                    # a medikit
-things(2049, (480, -64))
-things(2048, (560, -416))
+things(2008, (480, -64), (560, -416))
 
 # === the night room ==========================================================================================
 things(2012, (NIGHT[0] + 80, NIGHT[1] + 40), (NIGHT[0] + 240, NIGHT[1] + 40))
@@ -739,7 +740,7 @@ ajarmap.ambush(m, 40 + RING, KNIGHT, (1350, 640), angle=90)
 ajarmap.ambush(m, 40 + RING, IMP, (850, 860), (1450, 860), angle=270)
 # the returns room opened (the RETURNS plate rises with steel door B): a small company in it, once he comes near
 ajarmap.ambush(m, 40 + DOOR_B, IMP, (520, -240), (300, -416), angle=180, near=480)
-ajarmap.ambush(m, 40 + DOOR_B, SERGEANT, (560, -64), (440, -416), angle=180, near=480)
+ajarmap.ambush(m, 40 + DOOR_B, IMP, (560, -64), (440, -416), angle=180, near=480)
 
 LA, LB = LEAVES[TEAL]
 
