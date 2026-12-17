@@ -607,6 +607,8 @@ class AjarHandler : EventHandler
 	{
 		Line l = e.ActivatedLine;
 		if (!l || l.special != 11 || l.backsector) return;
+		// MAP14's fitters' store (map_parts.level14): what this one opens is in sight, through both panes
+		if (level.mapname ~== "MAP14" && l.GetID(0) == 1401) { Say("You pull the lever.\nAcross the aisle the cage opens."); return; }
 		if (e.ActivationType == SPAC_Impact) Say("The bell rings.\nSomewhere close a bolt is drawn.");
 		else if (e.ActivationType == SPAC_Use) Say("You pull the lever.\nSomewhere in the building a bolt is drawn.");
 	}
