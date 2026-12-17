@@ -1586,8 +1586,9 @@ WAVES = [(0, [(3001, 4), (9, 3), (3004, 2)]),          # imps, shotgun zombies, 
 # company, once it is out of door 4 THEN and does not see the player, is given the first point of a chain (by turns) as
 # its goal; one that sees him on the way fights (chasegoal off); at the chain's end it is left to Doom's chase and to
 # AjarSense. The points keep clear of the square's benches (between them), the forecourt's lamp and bench (west of
-# them) and the street's lamps (on the pavements). Chain k's points are PATROL_TID + 20 k + i.
-PATROL_TID = 2900
+# them) and the street's lamps (on the pavements). Chain k's points are PATROL_TID + 20 k + i, its common part
+# PATROL_APART k west of PATROL_WAY (two things on one spot are a fault to tools/thingcheck.py).
+PATROL_TID, PATROL_APART = 2900, 24
 PATROL_WAY = [(2200, 560), (2200, 200), (2288, 110), (2288, -20), (2140, -100), (2180, -500), (2224, -1300),
               (2224, -2050), (2224, -2800)]
 PATROL_ENDS = [[(2300, -3296), (2470, -3296)], [(2300, -3552), (2470, -3552)]]     # the north and the south gateway
@@ -1712,7 +1713,7 @@ def morning():
     for kind, x, y in SUPPLIES:
         m.thing(x, y, kind)
     for k, end in enumerate(PATROL_ENDS):
-        way = PATROL_WAY + end
+        way = [(x - PATROL_APART * k, y) for x, y in PATROL_WAY] + end
         for i, (x, y) in enumerate(way):
             tid = PATROL_TID + 20 * k + i
             m.thing(x, y, 9024, id=tid, args=(tid + 1 if i + 1 < len(way) else 0,))
