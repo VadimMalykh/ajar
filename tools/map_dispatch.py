@@ -279,7 +279,7 @@ PLATE_X = (336, 400)                        # the RETURNS plate in the hall's so
 LAMP_STAND = (408, 0, 432, 16)              # the plate's lamp stands on it
 tile((0, 0, 640, 512), [(0, HY - 48, 640, HY + 48), LAMP_STAND], **HALL)
 # the hopper: a chute over the belt's first 96; crates drop out of it onto the belt
-HOPPER = dict(HALL, ceil=96)
+HOPPER = dict(HALL, ceil=96, ctex="AJTRIMF")     # (its mouth from below: steel, not the hall's lights)
 run(0, 96, HY, HOPPER)
 run(96, 640, HY, HALL)
 scroll(160, HY)
@@ -455,7 +455,7 @@ RET_BOX = (128, -544, 624, -32)
 tile(RET_BOX, [(128, PY - 48, 624, PY + 48), (128, KCY - 48, 624, KCY + 48), (128, RY - 48, 624, RY + 48)], **RET)
 run(128, 624, PY, RET)
 run(128, 624, KCY, RET)
-RHOPPER = dict(RET, ceil=96)
+RHOPPER = dict(RET, ceil=96, ctex="AJTRIMF")
 run(128, 224, RY, RHOPPER)
 run(224, 624, RY, RET)
 for p, q in (((224, RY - 48), (224, RY + 48)), ((128, RY + 48), (224, RY + 48))):

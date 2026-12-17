@@ -161,9 +161,9 @@ def hopper(plate=False):
     elif plate:                                                     # the returns room's hopper: its own word
         tw = len(plate) * 6 - 1
         x0 = 32 - tw // 2
-        im.rect(x0 - 3, 60, x0 + tw + 3, 74, (222, 216, 190))
-        im.frame(x0 - 3, 60, x0 + tw + 3, 74, (90, 84, 70), 1)
-        text(im, plate, x0, 65, (170, 44, 36), 1)
+        im.rect(x0 - 3, 40, x0 + tw + 3, 54, (222, 216, 190))        # (20 higher: its front is 64 deep, the hall's 160)
+        im.frame(x0 - 3, 40, x0 + tw + 3, 54, (90, 84, 70), 1)
+        text(im, plate, x0, 45, (170, 44, 36), 1)
     im.rect(0, 160, 64, 256, (30, 30, 32))
     return im
 
