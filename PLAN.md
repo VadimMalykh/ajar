@@ -64433,9 +64433,50 @@ solver's words: orders 1 and 2 as before; RED from 101 to 103 through GREEN; int
 106 and hung in 108; GREEN RED GREEN at the kiln; BLUE into 103 for RED, RED into 104, a leaf into 105, the other
 leaf into 102 for GREEN; the bay's order; the night room as before.
 
-### Tested (on the packed build of the last commit; tools/smoke.sh MAP17 MODE n)
+### Tested (full builds of the branch, plain and classic, into the task's scratch; MAP17's smoke modes)
 
-RESULTS_PLACEHOLDER
+Every mode 0 failed. The returns room's modes (`src/zscript/map17returns.zs`):
+
+- **MODE 13, the story** (28 passed): the plate up with door B (to 56); the squeeze refuses him with RED in hand and
+  lets him in with empty hands; BLANK cut at 106 and hung in 107; RED GREEN RED filled at the press by the first
+  returned crate (it went every stretch of the press's chute: the corner in the kiln, the hatch into the press
+  hall, the cell, onto RED's belt at y 272, 16 off its middle, under the press); RETURNS lamp lit, shutter and
+  cabinet shut on the one; BLANK moved from 107 to 108 (still cut at 106); GREEN RED GREEN filled at the kiln by
+  the kiln's chute; the cabinet opens, the megasphere taken; the shutter still shut; the bay's order the old way;
+  the shutter up on the two.
+- **MODE 14, cut at 107** (BLANK hung in 106: 106 feeds the press's chute for good): one returned crate fills order
+  1, then order 2, then the press's returned order, every time by the press's chute.
+- **MODE 15, cut at 108** (hung in 106): the kiln's returned order by the kiln's chute; the shutter stays shut on the
+  returned order alone; the bay's order then filled by a returned crate (G B R): the shutter up.
+- **MODE 16, the merges**: hall crates and returned crates on one belt, 1 minute each: A, onto RED's belt before the
+  press (hall 8, returned 6 past the press) and B, onto the kiln's belt by GREEN's far side (hall 8, returned 7 on
+  the scale), RED and GREEN hung in outlets; none taken back anywhere but at the line's end.
+- **MODE 17, ten minutes** with both hoppers issuing (RED 101, GREEN 102, BLUE 103, BLANK 106 to 108): each hopper
+  issued again in every two minutes (hall 18, returned 19 crates), none taken back away from the line's end.
+- **MODE 18, save and load** with BLANK cut and hung and a returned crate on the press's chute: loaded as saved, the
+  crate on (still returned, the same crate), stamped RED after the load.
+- **MODE 19, the views** (21 pictures; again with +vid_preferbackend 2, GLES: nothing seen through 106, 107, 108 or
+  the hatches that should not be).
+
+MAP17's other modes: MODE 1, the walk by the new way (76 passed: the way above, the night room, the level exited);
+2 (31), 3 (39), 4 (8), 5 and 6 (views), 7 (21), 8 (13), 9 (12), 10 (9), 11 (5), classic 12 (23). On the last
+commit's build: 1, 7, 8, 10, 12, 13 to 16, 18; on the build before it (the same but for the block by the kiln's
+merge, the cabinet gate's place and the stores' lamp rule): 2 to 6, 9, 11, 17.
+Modes 7, 8 and 10 (the stores) at first failed `...CheckersTookNoNotice`: their lamp rule counted the RETURNS plate's
+red lamp as lit; the rule now counts its green.
+
+Proofs: MAP17 as above; every other level's proof lines the same as main's build. mapcheck: the same two SLOTs as main
+(the wing's racks), no new problem (a 32-wide nook between the kiln's merge and the press's corner was closed by a
+block; mapcheck now knows AjarCheckLamp's radius, 6). itemcheck, thingcheck: 0. portalcheck --shown: the same five
+as main; 106 clean; 107 and 108 name the hall (floor 0, ceiling 256: outside their openings). budget: x2.29, health
+0.030 a hp (main 0.028). pkgdiff against main's packages: MAP17's map, its new textures, AJDNB3 (the shutter's note
+without its old BAY plate: the plate is on the wall now), mapinfo.txt, zscript.zs, belt.zs, map17.zs and the new
+map17returns.zs; in the classic package MAP17 alone.
+
+Not tested: a monster or barrel at a hatch (40 high: the player is 56, every monster 56 or more, a barrel 42, a
+crate 32; by the heights, not run); the room's company
+against a real player (they come when he is near the room after the plate rises: MODE 1 sees them, it does not
+fight them).
 
 ### Not as designed
 
