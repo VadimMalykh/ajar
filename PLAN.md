@@ -34076,6 +34076,11 @@ same steps and the same random numbers as before.
 Built as decided ("MAP20 "High Water": the second version, as decided", 3), task `map20-bath-cell`. Not played by
 hand: everything below is from the generator's measure and scripted runs.
 
+(2026-12-17: the measure here took a pressure door as always passable, CARRY's "the basin behind it can always be
+emptied", which is false for a player on its dry side with no door: back from the copy by its steps with BLUE in P,
+Vadim was shut in the changing room and the swimming bath. See "MAP20: a second way out of the changing room, and the
+slow music after the Pair's company (built 2026-12-17)", at the end: the back stair, and the measure's line 21.)
+
 **What was built** (`tools/map_highwater.py`, the block after the dock's, and the things after the lodgers'):
 - **The door.** A pressure door of the level's own (`ajarwater.pressure_door` through the map's `pressure`), tag 47,
   its lamps 57, sill -160, in the left-handed copy's pit's south wall at x -896..-832 (y -2048): the room's
@@ -35896,6 +35901,9 @@ real input. MODE=2, 3, 4, 8 and MAP=LEAK not run (nothing they visit changed but
 
 Task `map20-music-by-fight` (Claude on Opus, a worker of the Fable session). It changes "MAP20: music by place (built
 2026-12-02)", above.
+
+(2026-12-17: once the Pair's company has come and is quiet, the slow piece for the rest of the level: "MAP20: a second
+way out of the changing room, and the slow music after the Pair's company (built 2026-12-17)", at the end.)
 
 **Vadim** (2026-12-03, playing MAP20): "map20 - active music only plays in this room. When I go outside it switch back
 to slow." (with a shot of the machine hall by the exit door); "it supposed to switch and play while I'm on the active
@@ -64675,3 +64683,150 @@ Scaffolding: god mode (MODE 6 buddha), no target but in MODE 6; in MODES 3 and 4
 The lever says what it opens, since the cage is in sight from it: "You pull the lever. Across the aisle the cage
 opens." (ajar.zs; before, the general line of a bolt drawn somewhere in the building). Built in one round with MAP17's
 returns room.
+
+## MAP20: a second way out of the changing room, and the slow music after the Pair's company (built 2026-12-17)
+
+Task `map20-cell-music` (Claude on Opus, a worker of the Fable session). It changes "MAP20: the cell under the deep
+end (built 2026-12-02)" (the measure's view of a pressure door) and "MAP20: music by the fight (built 2026-12-03)".
+**Not played by him**: everything below is from the generator's measure and scripted runs.
+
+### 1. Shut in the changing room and the swimming bath
+
+**Vadim** (2026-12-17, after a game of MAP20, with his log): "First - looks like I stuck and there's no exit in this
+situation. Am I right? If so, is this possible to fix this somehow?" The first reading of the log was that he was
+shut in the cell under the deep end; a small rule for the cell's door (tag 47) was briefed and then dropped before any
+of it was written. His account corrected it: "No it not what's happen, I think log wasn't full. I got that secret,
+then I go from copy to real pull via stairs. And I got stuck there. Because I cannot go back to copy and also I cannot
+get ouside because of the water."
+
+**What is certain**: he got the cell's secret, left the copy by its steps at the fourth pane into the real swimming
+bath, and could not go on: the bath was low, so the pane (reached only by swimming) did not take him back into the
+copy, and the changing room's only other way out, P's pressure door (tag 41), was held. With BLUE in 101 P rests at
+96, with BLUE in 102 at 224 (96 if GREEN or a leaf drains it at 101): either way held for good, and with empty hands
+the changing room (cr0) and the swimming bath (sb) had no way out. **Inferred, not logged**: that BLUE hung in P in
+his game (the last line of his log is P's pressure door; that a door held it is read from his message).
+
+**Why the measure missed it.** CARRY took a pressure door as always passable ("the basin behind it can always be
+emptied through a frame at its floor"): true for the player on its wet side or with a door in hand, false for one on
+its dry side with none.
+
+**What was built** (`tools/map_highwater.py`, after cr1's block):
+- **The back stair**: from cr0's north wall (y 384) up to cr1 (240), in the ground x 16..448, y 384..608 where the
+  level had nothing. At its foot a steel door (`ajarmap.bolted`, x 16..112, 96 wide, 16 deep), bolted on the stair's
+  side, with the gallery's door's tag (GD_TAG 61): the line that draws the gallery's bolt opens this door too, for
+  good, and before the ledge the stair gives nothing (stage 1 as it was). Behind it the foot (x 16..112, y 400..496,
+  floor 0, ceiling 160: the door opens to 156); the first flight east, 7 risers of 16 (32 deep, 96 wide) to x 336;
+  the landing x 336..448, y 400..600 at 128; the second flight west in y 504..600, 7 risers of 16, to the top x
+  16..112, y 504..608 at 240, open onto cr1 (its south wall, x 16..112). An 8 thick wall between the flights and along
+  cr1's edge. Ceilings 400 (cr1's) but the foot's. Floor and ceiling as the changing room's (AJVFQ, AJVKP); walls a
+  new texture AJVCS, the changing room's tile laid from 0 up to 400 (`wall_tex("AJVCS", 400, 400, "tiled",
+  floor=0)`, drawn by gfx_highwater as the others: cream tile to 92, the oxblood capping to 104, plaster over it);
+  light 200 for the foot, the first flight and the landing (cr0's), 196 for the second flight and the top (cr1's).
+- The door's USE line takes a USE from its back too (`playeruseback`): its front is the door's own sector, made
+  before the foot, and GZDoom takes a USE from a line's front only (the first build's MODE=15 found it: USE from the
+  stair's foot did nothing). **The gallery's door is made the same way and is not changed**: in the built TEXTMAP its
+  USE line's front is the door's sector too, so a USE from cr1 does nothing there (every test opens it by script). It
+  does not matter in play (every way to cr1 crosses an unbolt line), but `ajarmap.bolted`'s "USE from the bolt side"
+  holds only where the bolt side's sector is made first.
+- **A second unbolt line**, y 288 x 1152..1216 (north of the ledge door, into the corridor up to cr1): with the line at
+  x 1184 alone, the way from the ledge door north into cr1 crossed no line, and the bolts stayed drawn for a player
+  who went that way (the gallery's before as well). Every way of arriving on the bolt side now crosses one: the ledge
+  door's strip (x 1152..1184) leads east over x 1184 or north over y 288; the bolt side has no other way in but the
+  two bolted doors.
+- CARRY's cr0 <-> cr1 (the same bolt as p_gal <-> cr1).
+- Nothing moved: the map's things are main's 438, the same list in the same places; the rules and the clock on cr0's
+  north wall are at x 128..384, the door west of them in the plain wall.
+
+**The measure's new line 21** (a problem stops the build): every pressure door taken as held (CARRY's three ways
+through one: P's from the changing room, E2, K's from the lower yard), empty hands (the squeezes as ways: the squeeze
+stair ly <-> uy, the lock's squeeze k -> uy), the bolts drawn, every basin at its highest, the swimming bath dry, at
+-96 and full: from each of 25 places (the copy, the secret night room and the night room among them) every place a
+door hangs in (12, the night room's with them) is reached, or a place where a door of the basin that pressure door
+holds hangs, from which (that door down, the pressure door open) it is. **Run on the old map first** (CARRY without
+cr0 <-> cr1): 12 misses, all of one place: from the copy, the changing room, the swimming bath and the secret night
+room, at each of the three levels of the bath, every place but those four is out of reach (the copy and the secret
+night room hang on the swimming bath: its pane and its passage). Nothing else. On the new map: none.
+
+**At the very start, before the bolt is drawn** (found by MODE=16 and 17 on the first build, then mended by the session):
+P's door opened from the changing room, BLUE taken where it leans in P, hung in 101, and a run at once back out: the
+door shut only from 16 of water, the player was out after 1.3 s (P about 14), and it shut behind him: in the changing
+room with empty hands, BLUE in P (95.9), the back stair still bolted. Shut in as before. (From 102 he does not get out.)
+**The mend** (`AjarPressureDoor`, water.zs; flags in args[4], set by `pressure(..., relief=GD_TAG)`, P's door alone):
+- flag 2: the door is held, and shuts at 8 a tic instead of 4, as soon as water RISES at its sill (0.5 or more, and more
+  than on the tic before by 0.02); at rest or falling it is held from 16 as every other one.
+- flags >> 8, the tag of the bolted door on its dry side (61): if a living player is on the dry side with the door shut
+  and held all the same (the door waits on anyone in its way, so a monster in the doorway can let him out), that bolt is
+  drawn for him, once. It gives the upper floor without the ledge, but only to one who would be shut in.
+
+### 2. The slow music after the Pair's company
+
+**Vadim** (2026-12-17): "when I decided not to exit via normal exit and started to search for a secret, music supposed
+to switch back to slow one. I didn't happen." Then: "ok then I know why, I had one half of a pair hanging there and
+returned there several times through that door. Maybe we apply different rule? We could change music just after the
+second ambush?" and "I mean the one when I returned with second part of pair door to the exit room".
+
+**The rule as built** (`src/zscript/music20.zs`; the rule of 2026-12-03 stays, with a latch over it):
+- The fast piece as before up to and through the Pair's company: the ambush of cause 66 (a leaf hung in the night
+  room's brass frame: the hall's company, the tunnel's and the arch-vile with them).
+- `AjarAmbush.AmbushTick` (ajar.zs) tells `HighWaterMusic.CompanyCame` of each monster of cause 66 it spawns (cause 66
+  is MAP20's alone; no other level's code changes). The handler keeps them, the tic the first came, and how many.
+- Once the company has come (one at least) and none of those that came has been alive for 350 tics in a row (10 s; a
+  monster the arch-vile raises is alive again and starts the count over): the slow piece for the rest of the level,
+  wherever he goes; the fast piece never comes back. 4200 tics (120 s) after the first of the company came, the slow
+  piece all the same (this count is not restarted by anything).
+- Without the company, the rule of 2026-12-03 as it stands; MIN_PLAYED, the dead player and the savegame as before
+  (the company, the counts and the latch are saved with the handler).
+- **An edge**: the tunnel's part of the company waits until the player is near; if the hall's part is killed and the
+  slow piece latches before he goes into the tunnel, its fight is played to the slow piece.
+
+### Tested
+
+All on one full build of the committed code (1eed8ab), its two packages (the plain and the classic) loaded as
+`tools/smoke.sh` loads them; all from one package:
+- The build: the measure with line 21 ("yes"), every proof and the music checks as before, the classic package's
+  MAP20 from the plain one byte for byte (`map_parts.level20`).
+- mapcheck map_highwater: 391 sectors (main 373: the door, the foot, 14 steps, the landing, the top), 438 things, 146
+  monsters, 0 problems; thingcheck the same 3 SAME SPOTs as main (the tunnel's company); itemcheck 0; budget as
+  main's (skill 3 194 monsters, hp 35300, ammunition 71370, x2.02).
+- `tools/pkgdiff.py` against main's packages: the plain package differs in maps/MAP20.wad, zscript/ajar.zs,
+  zscript/map20.zs, zscript/music20.zs, and has one entry more, textures/AJVCS.png (the stair's walls); the classic
+  package differs in maps/MAP20.wad alone.
+- MAP20 (checks, failed): MODE=1 (-nomonsters) 115/0, the level left; MODE=2 40/0; MODE=3 31/0; MODE=5 28/0;
+  MODE=6 (-nomonsters) 63/0, left by the secret way; MODE=8 (-nomonsters) 46/0, left; MODE=11 56/0; MODE=12
+  (-nomonsters) 14/0; MODE=13 (the cistern, the classic package) 40/0; MODE=20 (-nomonsters) the music's 79/0.
+- New: **MODE=14** (-nomonsters) 31/0: at load the back stair's door shut (the second sector of tag 61) and a USE by
+  the engine's own `CheckUse` from the changing room does nothing; the ledge door, and north from it into the
+  corridor up to cr1 (by the new line, not over x 1184): both doors open; then his case, twice: a TEAL leaf in the
+  west secret frame, BLUE in 101 (P at rest 95.86, its door held) and again in 102 (223.86, held), the bath dry; from
+  the copy's dry pit up its steps by his own walk (56 tics), out of the bath to its door, across the changing room to
+  P's door (USE refused, "The water holds this door shut."), through the back stair's door, up both flights to cr1
+  (7.3 s) and on to the pump corridor (4.1 s). **MODE=15** (-nomonsters) 3/0 and six shots: a USE from the changing
+  room does nothing; a USE from the stair's foot opens both doors (the first build failed here: the line's front, above).
+  **MODE=16, 17**: the start case above (then a measure, 5/0 each). **MODE=21** 17/0: the company comes (12 by
+  the hall, the tunnel's taken away), nothing changes; all but one down, the one alive holds it; all down, the count
+  runs; one raised by `RaiseActor` holds it again; down again: not at 349, slow at 350; never fast again in the hall,
+  the night room and the tunnel; a save and a load in between keep it all; two changes in all. **MODE=22** 16/0: one
+  of the company kept alive (still), steps in and out of the night room, the cooling hall, the hall and the tunnel:
+  fast until 4199 after the first came, slow at 4200 and after.
+- WATER MODE=1 10/0, MODE=8 4/0.
+
+After the start case's mend (P's door, above) all these modes ran again on the last round's code, no check failed, with
+**MODE=16, 17** now checks (7 each): the run from the nearest he can hang BLUE (x 704 for 101; from the gallery for 102)
+ends at the shut door, the back stair's door still bolted; the player put in the changing room all the same: the bolt is
+drawn. Not run: a monster standing in P's doorway.
+
+### Not verified
+
+- Not played by him: neither his case nor the music.
+- That BLUE hung in P in his game (above).
+- The back stair's look by his eye: the tile laid at fixed heights does not follow the flights (the second flight's
+  walls are plaster from the dado up, its risers tiled), and from cr1 the top reads as a plain opening in the south
+  wall (the stair turns out of sight).
+- Whether AjarAmbush spawns the company under `-nomonsters` (MODE=21 and 22 run without it, the other monsters
+  cleared).
+- **Saves**: GZDoom refuses a save made on an earlier MAP20 ("Savegame is from a different level"): his saves of MAP20
+  from before this change do not load.
+
+### Owed
+
+Nothing of this task: what was asked is built.

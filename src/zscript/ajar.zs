@@ -757,6 +757,7 @@ class AjarHandler : EventHandler
 			if (!m) continue;
 			if (!m.TestMobjLocation()) { m.ClearCounters(); m.Destroy(); continue; }
 			m.angle = a.angle;
+			if (g == 66) HighWaterMusic.CompanyCame(m);         // MAP20: the Pair's company, for the music (music20.zs)
 			bool quiet = g == 69 && a.args[4] == Map29Town.SEATED;     // MAP29: the picture house's audience, in its seats unseen
 			if (!quiet) Actor.Spawn("TeleportFog", a.pos, ALLOW_REPLACE);
 			bool hid = UnseenJoin(m);                           // come into a room only the glass shows

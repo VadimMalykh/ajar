@@ -25,13 +25,30 @@
 // house, the yards and the wheel, 3157 the coal dock. The first half is what is in none.
 // A savegame keeps every field here, and GZDoom puts on again at a load the music that played when it was saved
 // (classic.zs, AjarClassic; map25.zs MODE=7): HighWaterMusicTest saves and loads with the fast piece playing.
-// The test: HighWaterMusicTest below, MAP=MAP20 MODE=20 EXTRA=-nomonsters TIMEOUT=600 tools/smoke.sh (smoke_MAP20_20.cfg).
+// AFTER THE PAIR'S COMPANY (PLAN.md, "MAP20: a second way out of the changing room, and the slow music after the Pair's
+// company", 2026-12-17). Vadim, 2026-12-17, playing it: "when I decided not to exit via normal exit and started to search
+// for a secret, music supposed to switch back to slow one. It didn't happen."; then, told that every step back into the
+// hall or the night room starts the two minutes again: "ok then I know why, I had one half of a pair hanging there and
+// returned there several times through that door. Maybe we apply different rule? We could change music just after the
+// second ambush?" and "I mean the one when I returned with second part of pair door to the exit room": the Pair's
+// company (AjarAmbush cause 66, the hall's and the tunnel's, the arch-vile with them), which comes when a leaf is first
+// hung in a night room's brass frame. So: once the company has come (at least one of it spawned: AjarHandler.AmbushTick
+// tells CompanyCame) and none of those that came has been alive for QUIET tics (10 s) in a row, the slow piece, for the
+// rest of the level, wherever he goes (the latch `calm`, saved, never cleared): the fast one does not come back. One the
+// arch-vile raises is alive again (the count starts anew). And QUIET_ANYWAY tics (2 min) after the first of it came the
+// slow piece all the same, so that one lost somewhere does not keep the fast one for ever; that count is not begun again
+// by anything. Before the company has come, and while it is not quiet, the rule above as it stands; MIN_PLAYED holds,
+// and the dead player changes nothing (the company is counted all the same).
+// The tests: HighWaterMusicTest below, MAP=MAP20 MODE=20 EXTRA=-nomonsters TIMEOUT=600 tools/smoke.sh (smoke_MAP20_20.cfg);
+// MODE=21 and 22 (with the company: every other monster cleared; TIMEOUT=600) the company's rule.
 class HighWaterMusic : EventHandler
 {
 	const FAST = "AJM_EGR1";        // the fast piece, on the slow one's harmony (tools/music.py)
 	const FAST_WAIT = 35;           // tics in the fights' part without a break before the fast piece
 	const SLOW_WAIT = 4200;         // tics out of it without a break before the slow one (2 min)
 	const MIN_PLAYED = 350;         // tics the piece playing has played before any change but the first
+	const QUIET = 350;              // tics none of the Pair's company that came has been alive, in a row: the slow piece for good
+	const QUIET_ANYWAY = 4200;      // tics after the first of the company came: the slow piece for good all the same
 	const SPOT = 3153;              // the MapSpots 3153 (the sluice), 3154 (the tunnel), 3155 (the hall and the night room)
 	const SECOND_SPOT = 3156;       // ... and from 3156 on the second half's
 	const MAX_SECOND = 8;
@@ -47,6 +64,28 @@ class HighWaterMusic : EventHandler
 	int inFor, outFor;       // tics in a row in the fights' part and out of it (both hold in the sluice)
 	int changes;
 	int musicAt;             // level.maptime of the last change (-1: none yet)
+	Array<Actor> company;    // the Pair's company as it came (AjarAmbush cause 66; a corpse stays, and may be raised)
+	int companyAt;           // level.maptime the first of it came (came 0: none yet)
+	int came;                // how many came
+	int quietFor;            // tics in a row none of them has been alive
+	bool calm;               // the company has come and is quiet (or QUIET_ANYWAY has passed): slow for good
+
+	// AjarHandler.AmbushTick: a monster of the Pair's company came (cause 66; MAP20's only, and with no handler here
+	// on any other level, nothing)
+	static void CompanyCame(Actor m)
+	{
+		let hm = Get();
+		if (!hm || !m) return;
+		if (!hm.came) hm.companyAt = level.maptime;
+		hm.came++;
+		hm.company.Push(m);
+	}
+	int CompanyAlive()
+	{
+		int n = 0;
+		for (int i = 0; i < company.Size(); i++) if (company[i] && company[i].health > 0) n++;
+		return n;
+	}
 
 	static HighWaterMusic Get() { return HighWaterMusic(EventHandler.Find("HighWaterMusic")); }
 
@@ -100,6 +139,17 @@ class HighWaterMusic : EventHandler
 			Setup();
 			if (!ready) return;
 		}
+		if (came && !calm)
+		{
+			quietFor = CompanyAlive() ? 0 : quietFor + 1;
+			if (quietFor >= QUIET || level.maptime - companyAt >= QUIET_ANYWAY)
+			{
+				calm = true;
+				if (CVar.GetCVar("ajar_autotest").GetInt())
+					Console.Printf("AJARTEST info music: the Pair's company quiet at t=%d (%d came, quiet %d tics, %d since the first)",
+						level.maptime, came, quietFor, level.maptime - companyAt);
+			}
+		}
 		let mo = players[consoleplayer].mo;
 		if (!mo || mo.health <= 0 || mo.player.playerstate == PST_DEAD) return;
 		Vector2 p = mo.pos.xy;
@@ -111,7 +161,8 @@ class HighWaterMusic : EventHandler
 			else { outFor++; inFor = 0; }
 		}
 		string want = playing;
-		if (playing == FAST) { if (outFor >= SLOW_WAIT) want = slow; }
+		if (calm) want = slow;
+		else if (playing == FAST) { if (outFor >= SLOW_WAIT) want = slow; }
 		else if (inFor >= FAST_WAIT) want = FAST;
 		if (want == playing || musicAt >= 0 && level.maptime - musicAt < MIN_PLAYED) return;
 		playing = want;
@@ -135,6 +186,16 @@ class HighWaterMusic : EventHandler
 // The boiler house and the upper yard: slow stays. The tunnel: not at 34, the fast one at 35. Under -nosound
 // S_ChangeMusic's answer and the engine's music are not to be relied on (soundlab.zs): the handler's own state is
 // checked, the engine's only where it says something. The count of changes is checked against the ones the test saw.
+// MODE=21 and MODE=22 (with monsters: every other monster cleared by HighWaterTest at load; the player god and NOTARGET;
+// AjarHandler.keepAmbushers, so that the company stays and fights; tools/smoke_MAP20_21.cfg saves and loads, _22.cfg
+// not): the slow piece after the Pair's company (2026-12-17). Both: at load nothing of the company; the hall: the fast
+// piece; a TEAL leaf hung in the south brass frame (by script): the company comes, and nothing changes; the ones still
+// to come (the tunnel's, which wait for him nearer) taken away, all that came put down but one (not the arch-vile), kept
+// still (Deactivate). MODE=21: one alive holds it (500); that one put down, 200 tics counted quiet, raised (RaiseActor):
+// the count anew, alive; put down again: not at 349, the slow piece at 350 quiet; then the hall, the night room (saved
+// and loaded there) and the tunnel: never the fast one again. MODE=22: the one kept alive throughout; the night room,
+// the cooling hall, the hall, the night room, the tunnel, the night room, the hall: the fast piece until 4199 tics after
+// the first came, the slow one at 4200 (the fallback), and not the fast one again.
 class HighWaterMusicTest : EventHandler
 {
 	const MODE = 20;
@@ -149,7 +210,8 @@ class HighWaterMusicTest : EventHandler
 	transient bool live;            // false again after a load (WorldLoaded is not called then for this check)
 	HighWaterMusic hm;
 
-	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() == MODE && level.mapname ~== "MAP20"; }
+	int tmode;
+	bool Testing() { tmode = CVar.GetCVar("ajar_autotest").GetInt(); return (tmode == MODE || tmode == 21 || tmode == 22) && level.mapname ~== "MAP20"; }
 
 	bool Seg(int n)
 	{
@@ -228,7 +290,17 @@ class HighWaterMusicTest : EventHandler
 		tic++;
 		if (lastSeen != "" && hm.playing != lastSeen) seen++;
 		lastSeen = hm.playing;
-		if (loaded)
+		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (loaded && tmode == 21)
+		{
+			// saved and loaded in the night room's stay after the company is quiet: the slow piece, the latch, the company
+			loadedAt = tic;
+			Check("company_loadKeepsAll", Slow() && hm.calm && hm.changes == 2 && hm.came == cameSaved && hm.company.Size() == cameSaved
+				&& hm.CompanyAlive() == 0 && hm.PlaceOf(mo.pos.xy) == HighWaterMusic.P_BEYOND && hm.inFor == lastIn + 1 && lastIn > 0
+				&& (musplaying.name == "" || musplaying.name ~== "AJM_EGR5"),
+				String.Format("test tic %d, in %d as saved, %d came", tic, lastIn, cameSaved));
+		}
+		else if (loaded)
 		{
 			// saved and loaded in the lower yard's stay after the hall (smoke_MAP20_20.cfg): the fast piece, the latch, the counts
 			loadedAt = tic;
@@ -237,7 +309,9 @@ class HighWaterMusicTest : EventHandler
 				&& (musplaying.name == "" || musplaying.name ~== HighWaterMusic.FAST),
 				String.Format("test tic %d, out %d as saved", tic, lastOut));
 		}
-		Steps(mo);
+		if (tmode == 21 || tmode == 22) Company(mo);
+		else Steps(mo);
+		cameSaved = hm.came;
 		lastIn = hm.inFor;
 		lastOut = hm.outFor;
 	}
@@ -382,6 +456,152 @@ class HighWaterMusicTest : EventHandler
 			Check("tunnelFastAt35", Fast() && hm.changes == 5 && hm.musicAt == level.maptime && hm.inFor == S);
 			Check("savedAndLoaded", loadedAt > 0, "the load came in the lower yard's stay (smoke_MAP20_20.cfg)");
 			Check("changesAsMade", hm.changes == 5 && seen == 5, String.Format("the handler's %d, seen %d, meant 5", hm.changes, seen));
+			Summary();
+		}
+	}
+
+	// --- MODE=21 and 22: the slow piece after the Pair's company (2026-12-17) ------------------------------------------
+	const BRASS_S = 194;                // the night room's south brass frame (map20.zs); the company's arg
+	const COMPANY_CAUSE = 66;
+	AjarHandler h;
+	int cameSaved;                      // the company that came, as on the tic before (at a load: as saved)
+	Actor kept;                         // the one of the company kept alive
+	int killedAt;
+
+	void KillAll(Actor but = null)
+	{
+		for (int i = 0; i < hm.company.Size(); i++)
+		{
+			let a = hm.company[i];
+			if (a && a.health > 0 && a != but) a.DamageMobj(null, null, a.health + 1000, 'None', DMG_FORCED);
+		}
+		let mi = ThinkerIterator.Create("Actor");
+		Actor m;
+		while (m = Actor(mi.Next())) if (m.bMissile) m.Destroy();
+	}
+	string CompanyStr()
+	{
+		string s = "";
+		for (int i = 0; i < hm.company.Size(); i++)
+		{
+			let a = hm.company[i];
+			s = s .. (a ? String.Format(" %s%s", a.GetClassName(), a.health > 0 ? "" : "(dead)") : " gone");
+		}
+		return String.Format("%d came at %d, %d alive, quiet %d, calm %d:%s", hm.came, hm.companyAt, hm.CompanyAlive(), hm.quietFor, hm.calm, s);
+	}
+	// the company's start, both modes: the hall; the leaf; the company comes; all but one put down, the rest not to come
+	void CompanyStart(Actor mo)
+	{
+		int S = HighWaterMusic.FAST_WAIT;
+		if (At())
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			int left = 0;
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) left++;
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			h.keepAmbushers = true;
+			Check("company_atLoad", Slow() && hm.changes == 0 && !hm.came && !hm.calm && left == 0, String.Format("%d monsters left", left));
+			Pose(mo, HALL_X, HALL_Y);
+		}
+		if (End(100))
+		{
+			Check("company_hallFast", Fast() && hm.changes == 1 && !hm.came);
+			AjarDoor leaf = h.LabLeaf(8, 0);
+			if (h.carried) h.BeltPutBack(h.carried);
+			h.TakeLeaning(leaf, mo);
+			h.UseFrame(h.FindFrame(BRASS_S), mo);
+			Check("company_leafInTheSouthFrame", leaf && leaf.frame == h.FindFrame(BRASS_S), String.Format("said \"%s\"", h.said));
+			Pose(mo, HALL_X, HALL_Y);
+		}
+		if (End(400))
+		{
+			Check("company_comesNothingChanges", Fast() && hm.changes == 1 && hm.came > 0 && hm.CompanyAlive() > 0 && !hm.calm
+				&& hm.companyAt > 0, CompanyStr());
+			// the ones still to come taken away; all but one put down (not the arch-vile: it would raise them), kept still
+			int pending = 0;
+			let it = ThinkerIterator.Create("AjarAmbush");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.args[0] == COMPANY_CAUSE) { pending++; a.Destroy(); }
+			for (int i = 0; !kept && i < hm.company.Size(); i++)
+				if (hm.company[i] && hm.company[i].health > 0 && !(hm.company[i] is "Archvile")) kept = hm.company[i];
+			KillAll(kept);
+			if (kept) kept.Deactivate(null);
+			Check("company_allButOneDown", kept && hm.CompanyAlive() == 1, String.Format("%d not yet come taken away; %s", pending, CompanyStr()));
+			Pose(mo, HALL_X, HALL_Y);
+		}
+	}
+
+	void Company(Actor mo)
+	{
+		cur = START;
+		CompanyStart(mo);
+		int Q = HighWaterMusic.QUIET, A = HighWaterMusic.QUIET_ANYWAY;
+		int B = HighWaterMusic.P_BEYOND;
+		if (tmode == 21)
+		{
+			if (End(500))
+			{
+				Check("company_oneAliveHolds", Fast() && !hm.calm && hm.quietFor == 0 && hm.CompanyAlive() == 1 && hm.changes == 1, CompanyStr());
+				KillAll();
+				killedAt = level.maptime;
+				Pose(mo, NIGHT_X, NIGHT_Y);
+			}
+			if (End(200))
+			{
+				Check("company_quietCounting", Fast() && !hm.calm && hm.quietFor == level.maptime - killedAt && hm.CompanyAlive() == 0, CompanyStr());
+				bool raised = kept && mo.RaiseActor(kept, 2 /* RF_NOCHECKPOSITION */);
+				Check("company_oneRaised", raised && kept.health > 0, CompanyStr());
+			}
+			if (End(100))
+			{
+				Check("company_raisedHolds", Fast() && !hm.calm && hm.quietFor == 0 && hm.CompanyAlive() == 1, CompanyStr());
+				KillAll();
+				killedAt = level.maptime;
+			}
+			if (End(Q - 1)) Check("company_notAt349", Fast() && !hm.calm && hm.quietFor == Q - 1 && hm.changes == 1, CompanyStr());
+			if (At())
+			{
+				Check("company_slowAt350", Slow() && hm.calm && hm.changes == 2 && hm.musicAt == level.maptime && level.maptime - killedAt == Q, CompanyStr());
+				Pose(mo, HALL_X, HALL_Y);
+			}
+			if (End(400)) { Check("company_neverFastAgain_hall", Slow() && hm.changes == 2 && hm.inFor >= 400); Pose(mo, NIGHT_X, NIGHT_Y); }
+			if (End(1500))
+			{
+				Check("company_neverFastAgain_nightRoom", Slow() && hm.changes == 2 && hm.PlaceOf(mo.pos.xy) == B);
+				Check("company_savedAndLoaded", loadedAt > 0, "the load came in the night room's stay (smoke_MAP20_21.cfg)");
+				Pose(mo, TUN_X, TUN_Y);
+			}
+			if (End(400))
+			{
+				Check("company_neverFastAgain_tunnel", Slow() && hm.changes == 2 && hm.calm);
+				Check("company_changesAsMade", hm.changes == 2 && seen == 2, String.Format("the handler's %d, seen %d, meant 2", hm.changes, seen));
+				Summary();
+			}
+			return;
+		}
+		// MODE=22: the one kept alive; steps in and out of the night room; the fallback 4200 after the first came
+		static const string HOP[] = { "nightRoom", "coolingHall", "hall", "nightRoom2", "tunnel", "nightRoom3", "hall2" };
+		static const int HOP_X[] = { NIGHT_X, COOL_X, HALL_X, NIGHT_X, TUN_X, NIGHT_X, HALL_X };
+		static const int HOP_Y[] = { NIGHT_Y, COOL_Y, HALL_Y, NIGHT_Y, TUN_Y, NIGHT_Y, HALL_Y };
+		static const int HOP_T[] = { 1000, 300, 1000, 1000, 400, 1000, 400 };
+		if (hm.came && level.maptime == hm.companyAt + A - 1)
+			Check("company_fallbackNotAt4199", Fast() && !hm.calm && hm.CompanyAlive() == 1 && hm.changes == 1, CompanyStr());
+		if (hm.came && level.maptime == hm.companyAt + A)
+			Check("company_fallbackSlowAt4200", Slow() && hm.calm && hm.musicAt == level.maptime && hm.CompanyAlive() == 1 && hm.changes == 2, CompanyStr());
+		for (int k = 0; k < 7; k++)
+		{
+			if (tic == cur) Pose(mo, HOP_X[k], HOP_Y[k]);
+			if (!End(HOP_T[k])) continue;
+			if (level.maptime < hm.companyAt + A)
+				Check("company_fastUntilTheFallback_" .. HOP[k], Fast() && !hm.calm && hm.CompanyAlive() == 1 && hm.changes == 1, CompanyStr());
+			else
+				Check("company_slowAfterTheFallback_" .. HOP[k], Slow() && hm.calm && hm.changes == 2 && hm.CompanyAlive() == 1, CompanyStr());
+		}
+		if (End(1))
+		{
+			Check("company_fallbackPassed", level.maptime > hm.companyAt + A && hm.calm, CompanyStr());
+			Check("company_changesAsMade", hm.changes == 2 && seen == 2, String.Format("the handler's %d, seen %d, meant 2", hm.changes, seen));
 			Summary();
 		}
 	}
