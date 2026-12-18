@@ -1367,6 +1367,12 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   It had passed that morning on main's e76a8b7 package; the round ran at a load average of 34 to 40. Not found:
   the load, or something main brought. To do: run `tools/smoke_MAP33_6.cfg` on main's package on a quiet machine;
   if it still fails, find what changed since e76a8b7. Details in "MAP33: the wrecks and the scorched walls".
+- **An idea, to design (Vadim, 2026-12-18): the goes help each other.** "Level idea was that several temporal
+  copies are going through the map together. But in practice they only place where they're really together is the
+  last room. Maybe we can at least add something like, in my earlier go I see something that would help me later."
+  Nothing designed; Claude's candidates (a setting read through glass, a secret left open, the floor that was
+  walked, help passed forward by hand) in "Vadim's play notes of 2026-12-18", "MAP33: the goes help each other",
+  at the end.
 
 ### MAP34 "Borrowed Time"
 
@@ -64860,3 +64866,53 @@ is Claude's (Fable), read from this file only; nothing was tried in the engine a
   open is the game's own answer, but its colour must not be one the level uses); no way back, or one; a quiet stretch
   before the gallery, so that the flood is still the peak; what he has left for the flood, whose balance is owed
   already; the places' ground in AFTER's band; the cost in monsters and frame rate.
+
+## Vadim's play notes of 2026-12-18 (a Google Doc: seven notes, six screenshots)
+
+Read whole, the six pictures seen. MAP07, MAP17, MAP20, MAP22 (the square) and MAP30 were mended (below, as built);
+MAP27's and MAP33's notes are designs to come and stand in "Owed" under their maps.
+
+### MAP33: the goes help each other (an idea) (Vadim, 2026-12-18; nothing designed, nothing built)
+
+**Vadim** (his image3: go 2 of 3, in the gallery, looking through a window into a hall full of company; the table of
+what go 1 does on the screen): "Map33 - level idea was that several temporal copies are going through the map together.
+But in practice they only place where they're really together is the last room. Maybe we can at least add something
+like, in my earlier go I see something that would help me later (because from time to time I see my future way)?"
+
+What the level has of this now: the future seen (a hall's posts and the gallery's fallen: bodies where a later go will
+have killed), the gantry (go 1 fires down into the hall a later go fights in), the plates, the last hall with all
+three. He is right that between the start and the last hall a go mostly passes the others' ground behind glass and
+nothing he sees there is of use to him.
+
+Everything below is Claude's (Fable), read from this file and third.zs's head only: candidates to choose from, nothing
+tried in the engine. The rule each has to keep is the level's own: what an earlier go sees of a later part is that part
+**as the later self will have left it** (as the gallery's fallen), fixed by the level and enforced by nothing, so no
+watch and no paradox comes of it.
+
+1. **A setting read through glass.** In go 1, from a window onto part 2's ground, a control desk as go 2 will have
+   left it: three valve wheels or breakers in a pattern (up, down, up), a lamp green over them. In go 2 he comes to
+   that desk from the other side with every lamp red: the pattern he saw ten minutes ago opens the store beside it
+   (a secret, or the shorter way round a fight); without it the desk can be tried out, and each wrong try costs
+   something (a closet of company opens). What he sees is his own hand's work, so it is true by the
+   time he does it. The same once more from part 2 onto part 3, harder (seen from far, or partly hidden).
+2. **A secret left open.** Through a window in go 1 or go 2, a later part's wall panel stands open and the niche
+   behind it is empty: the later self will have found it. He learns that there is a secret there and where; how it
+   opens is still his to find when he gets there.
+3. **The floor that was walked.** A later part's room with a bad floor (plates that call company, or a crusher's
+   lane) seen from the gantry or a gallery in an earlier go: the plates the later self stepped on are scorched or
+   bloody, the clean ones are the way. He has to carry the path in his head into the later go.
+4. **Which way the later self came out.** Two doors out of a later part's room, seen from an earlier go: one stands
+   open with bodies before it, the other shut and clean. The open one is the ambush he will have fought; the shut one
+   was the quiet way he will not have known. Seen early, he knows better than his later self did; if he then takes
+   the quiet way, what go 1 saw was not what happened: this one needs the level's "nothing is enforced" said aloud,
+   or it is dropped.
+5. **Help passed forward by hand** (the other direction, an earlier go helps a later one, as the gantry does): a
+   hatch or chute between two parts; what go 1 drops into it (a box of rockets he can spare, a key he does not need)
+   lies in the later part's tray when that go comes by. The record already holds what go 1 did and when; whether a
+   thing dropped in a recorded go can be made to lie there in the next is a question for third.zs (a lab).
+
+Claude's view: 1 is the idea as he says it ("I see something that would help me later"), costs one new device (a desk
+whose state is drawn by go) and no change to the record; 2 is nearly free and could go with it; 3 is 1 again in
+another dress; 5 answers "together" best but is the only one that needs the engine asked. Before a design: look in
+this file's table of ideas whether a setting read through a window is used elsewhere, and where in the built level a window onto a later part is near enough to read a desk through (the gallery's
+windows, the gantry, the boxes).
