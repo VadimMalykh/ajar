@@ -459,7 +459,8 @@ H_LIGHT = [((0, 0, 512, 448), 128), ((0, 448, 512, 576), 124),
            ((-944, 288, -544, 600), 96), ((-944, -160, -544, 160), 116),       # 103 (the darkest), 104
            ((-1392, 288, -992, 800), 108), ((-1392, -160, -992, 160), 104),    # 105, 106
            ((-1920, -64, -1408, 512), 136), ((-1920, 528, -1408, 848), 130), ((-6000, -6000, 6000, 6000), 112)]
-# Doom's own lights where Doom has it (the IWAD's things; standing against walls, where nobody walks through them)
+# Doom's own lights where Doom has it (the IWAD's things; standing against walls, where nobody walks through them); where
+# the place's own lamp stands (MAP03's in the stalls' and the foyer's corners, MAP02's in the dining room) it becomes Doom's
 T_THINGS = [(46, -424, 152), (46, -424, 744), (46, 24, 24), (46, 24, 872), (57, -616, 1048), (57, 216, 1048),
             (57, 1000, 1656), (57, -616, 1656)]
 H_THINGS = [(35, -1896, 488), (35, -1432, 488), (35, -1432, 824)]
@@ -493,10 +494,14 @@ def dress(m, out, theatre_at, hotel_at, T, H):
             own = s.pop("d_light", None)
             if i not in pocket_secs:
                 s["light"] = own or light_of(lights, cx, cy)
-    for kind, x, y in T_THINGS:
-        m.thing(*T((x, y)), kind)
-    for kind, x, y in H_THINGS:
-        m.thing(*H((x, y)), kind)
+    for at, table in ((T, T_THINGS), (H, H_THINGS)):
+        for kind, x, y in table:
+            x, y = at((x, y))
+            here = [th for th in m.things if abs(th["x"] - x) < 1 and abs(th["y"] - y) < 1]
+            if here:
+                here[0]["type"] = kind                      # the place's own lamp there becomes Doom's light
+            else:
+                m.thing(x, y, kind)
 
     for p, q in H_FRONT_LINE:
         m.line(H(p), H(q), mid="AJ30QMD", midboth=True)                 # what is left of the front doors' frame

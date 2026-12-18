@@ -2459,9 +2459,11 @@ class Map30Test : EventHandler
 		-570, 450, 190, 0, 2,       // 48 room 103: its break
 		300, 150, 125, -6, 2,       // 49 the lobby: the desk, the key rack, the clock
 		250, 300, 270, 0, 2,        // 50 the lobby: its two pictures
-		1016, -380, 90, 6, 1        // 51 in the pocket (nobody comes there): north to the wall's broken top, the hole
+		1016, -380, 90, 6, 1,       // 51 in the pocket (nobody comes there): north to the wall's broken top, the hole
+		6020, -1070, 15.8, 0, 0,    // 52 the old cell AFTER: through frame 111 (RED, onto 261) at its steepest, from the west
+		6236, -1070, 164.2, 0, 0    // 53 the same from the east (GLES, mode 25: what is drawn of RED's far side)
 	};
-	static const int JOINT_VIEWS[] = { 1, 2, 3, 27, 28, 29, 0, 30 };
+	static const int JOINT_VIEWS[] = { 1, 2, 3, 27, 28, 29, 0, 30, 52, 53 };
 	void PlaceViews(Actor mo, bool joints)
 	{
 		if (T() % 70 != 35) return;
