@@ -63673,7 +63673,8 @@ the rock with a snapped joist across each at -123, two boards rotted through (NO
 - MAP07's pool is x 200..328 (MAP28's x 288..416): in MAP07 the deck's east edge, the east parapet's corner and a
   post lie over its west part (the pieces win; the water shows round them).
 - MAP28 NOW has steps up out of the ravine's east half (a worn path, x 544..800) with boulders and weeds; MAP07 has
-  only the west steps. MAP07 keeps its SHELF (the sky down to 48 along the far bank's foot) and its horizons; MAP28
+  only the west steps (until 2026-12-18: MAP07 has the path now, and both have what is left of the low road's mouth:
+  "Vadim's play notes of 2026-12-18", at the end). MAP07 keeps its SHELF (the sky down to 48 along the far bank's foot) and its horizons; MAP28
   has the far bank as open ground.
 - MAP28 NOW has the blasting box, rusted, on the hillside (x 88..112, y 2132..2156); MAP07 has not (not asked for).
 - The notice: MAP28 NOW hides its fallen board once the bridge's cause is set, so after the blast there is no notice;
@@ -64871,6 +64872,58 @@ is Claude's (Fable), read from this file only; nothing was tried in the engine a
 
 Read whole, the six pictures seen. MAP07, MAP17, MAP20, MAP22 (the square) and MAP30 were mended (below, as built);
 MAP27's and MAP33's notes are designs to come and stand in "Owed" under their maps.
+
+### MAP07 (and MAP28 NOW): the ravine's east end: the worn path, and what is left of the low road's mouth (task `notes-07-17`; the making by a worker on Opus)
+
+**Vadim** (his image1: MAP07, in the ravine at its east end, the medikit before the end wall): "Map07 - we added bridge
+left-overs, but this far side is looking solid as in map28 there was some way-out there. Can we add something, some
+debris maybe?" And, to the session's question whether a real path up or only rubble: "something, not necessaraly paht
+up, just looks strange why it's just solid wall there even though later we have hole there".
+
+**What "there" is.** The ravine's east end, x 800. MAP28 THEN has the low road's mouth in that wall (y 2448..2544, its
+portal of dressed stone, the plate DEPOT, the stream running in): the hole he means. MAP28 NOW had the worn path up
+the rock in that corner (x 544..800) and no trace of the mouth; MAP07, which is that hill NOW at night, had neither:
+plain rock. So the trace was missing in both.
+
+**Decided (the session).** One place at one time, built once in `tools/map_return_hill.py` and the same in MAP28 NOW and
+MAP07: the bank came down over the tunnel's mouth, and the path is worn over the slide.
+- **The path in MAP07**: MAP28 NOW's as it is (the same eight rises, ragged treads, boulders, weeds, pictures), from
+  `map_return_hill.east_path()` and `east_path_laid()`, which MAP28's own piece() now uses too; under MAP07's night
+  light. It is a real way up to the hillside; MAP07's PUZZLE counts the ravine as "hillside", so the proof is as it was.
+- **The mouth forty years on** (`NOW_PORTAL`, `gfx_return_hill.portal_now()`: THEN's portal picture aged): on the end
+  wall AJ28HQ2 (y 2544..2592, the north jamb: weathered, cracked, mossed, a quoin fallen out, the cornice gone) and
+  AJ28HQM (y 2512..2544, the mouth packed with rock and earth to the lintel, dark gaps at its top), the DEPOT plate
+  rusted and hanging by one fixing; before it `MOUTH_HEAP`, two fallen stones (14 and 7 high) on a rubble flat
+  (AJ28HRB, x 720..800, y 2520..2548). Nothing of it is a way.
+- **What shows and what is buried**: the north jamb, the north 32 of the mouth, the lintel's north stones and the plate
+  show; the south jamb, the mouth's south part (y 2448..2512) and the lintel over it lie under the path's top step.
+- **Moved**: MAP07's spectre (700, 2500) to (656, 2532); the medikit (760, 2560) to (712, 2536) in MAP07 and in MAP28
+  NOW (a boulder of the path stood on it in MAP28).
+
+**Checked.** MAP07's proof "solvable in 12 door actions, 268139 states, 0 stuck", as main's. MAP28 THEN unchanged (the
+two textmaps compared: every differing line lies NOW in x 224..800, y 2512..2592; THEN's portal pictures identical).
+mapcheck MAP07 the same 7 problems (1621 sectors), MAP28 the same 11; thingcheck, itemcheck 0; budget of both as
+main's. Smoke, 0 failed: MAP07 1 (38 passed), 2, and the new MODE 3 (`src/zscript/map07test.zs`,
+`tools/smoke_MAP07_3.cfg`: nine views, the player up the path and down, a demon-sized body up and down: 6 checks; on
+main's map 3 of them fail); MAP28 3 (142), 7 (101), 9 (66), 10 (129), 13 (31), 17 (views). Pictures before and after
+from his standpoint in MAP07, the same spot in MAP28 NOW, and THEN's mouth beside NOW's.
+
+**His to judge.** The path in MAP07 (a second way up out of the ravine: he asked for less). The portal's pale stone is
+the brightest thing in the night ravine; the plate hangs turned on its one fixing. **Still different from MAP28 NOW**:
+MAP07's own pool, its horizon beyond x 800, no blasting box.
+
+### MAP17: where the torn sheets hung (task `notes-07-17`; the making by a worker on Opus)
+
+**Vadim** (his image6: the hall's wall with the bay's shutter, the two torn stubs beside it): "Map17 - maybe we could
+get some better clue that this was the full list before (you know wall color a bit different under former piece of
+paper)?"
+
+**What was built.** Under each stub the wall is unfaded where the rest of the sheet hung (`gfx_dispatch.unfaded()`,
+called from `stub()` in both of its branches; pictures AJDNS1, AJDNS2): the sheet's width and tilt, from the tear to
+where its foot was (about 36 by 40), the wall's own colour 0.89 as bright and 1.15 as saturated, none of the wall's
+worn patches or scuffs inside, broken dust lines down its sides and along its foot, its top meeting the torn edge.
+The torn-off parts elsewhere and the whole sheet on the shutter are as they were. MAP17 MODE 1 83 passed, 0 failed;
+MODE 5 has three views more (from where he stood, each stub close).
 
 ### MAP20 and ten other maps: a steel leaf wider than its picture (task `door-widths`; the making by a worker on Opus)
 
