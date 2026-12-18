@@ -64927,8 +64927,9 @@ places; nobody hears the street, and the street hears nobody: sound stopped in t
 years on from the other, with a ragged break between; the roof down in one place, the sky through it, its rubble a
 mound; one or two known things left to know it by.
 - *The theatre*: its own from the stage end (backstage, the mirrors and their bulbs, the boards, the proscenium and
-  what is left of the curtain, the pit), Doom's from the back of the house (the gods, the back stalls and the roof
-  over them down; Doom's marble and red). Left standing: the rows of seats, the tiers' fronts.
+  what is left of the curtain, the pit), Doom's from the back of the house (the gods, the circle, the back stalls;
+  Doom's marble and red). The roof is down over the pit and the front stalls' south side: the sky through it, the
+  cacodemons' way in, and its rubble is the heap against the stage. Left standing: the rows of seats, the tiers' fronts.
 - *The hotel*: its own in the lobby (the desk, the key rack, the clock at 11.45, the two pictures), Doom's from the
   west end (the dining room and kitchen; Doom's wood and panels), the break halfway down the hall. Left standing:
   the room numbers at the torn doorways.
