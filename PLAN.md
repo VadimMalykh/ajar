@@ -64872,6 +64872,49 @@ is Claude's (Fable), read from this file only; nothing was tried in the engine a
 Read whole, the six pictures seen. MAP07, MAP17, MAP20, MAP22 (the square) and MAP30 were mended (below, as built);
 MAP27's and MAP33's notes are designs to come and stand in "Owed" under their maps.
 
+### MAP20 and ten other maps: a steel leaf wider than its picture (task `door-widths`; the making by a worker on Opus)
+
+**Vadim** (his image5: MAP20's changing room, the steel door in the north wall beside the rules): "Map20 - should this
+door look this way? I also saw same in other maps too, if it's a bug please check other similar places too".
+
+**The cause.** A bug. The changing room's back stair's door (built 2026-12-17, `map_highwater.CR_STAIR_DOOR`, x 16..112)
+is 96 wide and `ajarmap.bolted()` gave every leaf AJBOLT, which is 64 wide: one picture and half of the next. The same
+in every steel leaf wider than 64: 356 faces in main's two packages (a door's two faces, in each copy of a time).
+MAP28's three 96-wide doors (the goods door on the 13th, the depot shop's, the theatre store's) showed one and a half
+as MAP20's; the 128, 192, 448 and 640 wide ones showed two or more whole pictures side by side, so one slab read as a
+pair or a row of doors: MAP11's pens' and closet shutters (192, 128), MAP25's fire doors (128; 100 faces of AJBOLT, 36
+of AFTER's AJ0BOLT), MAP29's vault door (128), and the labs LEAK, AFTER, FOUND, NIGHT, BOOTH, UTURN.
+
+**The rule (the session's):** a door leaf's face is one picture as wide as the leaf, never a picture begun again or cut.
+
+**What was built.**
+- `tools/doorfacecheck.py` (new; `doorfacecheck.py PK3 [PK3 ...] all|MAPxx`): from the package alone, every door leaf
+  (a passage sector shut at the start or moved by a door special or by its tag, 3D-floor leaves too) whose face's
+  picture repeats, is cut, begins again or is laid from elsewhere than its edge; pieces of one face whose offsets carry
+  on count as one; AJ pictures only. Its `BY_DESIGN` list, each with its reason: the slatted shutters AJSHUT, AJ22FS,
+  AJ22FSN, AJ30AFSN, AJ30A2FS, and MAP27's bricked-up mouth AJGBRK27. `tools/build.py` runs it on ajar.pk3 after
+  squarecheck (about 5 s): a hit fails the build.
+- The steel leaf drawn for each width a mouth has: `gfx.bolt_leaf()` (the same steel, frame, three bands and lintel,
+  rivets about 24 apart), AJBOLT (64, its bytes as before) and AJBO0096, AJBO0128, AJBO0192, AJBO0448, AJBO0640;
+  AFTER's AJ0B0096 to AJ0B0640 (`look25_after.aged_bolt`). `ajarmap.bolt_face(width)` gives the picture and stops the
+  build on a width that has none; `ajarmap.steel()`, `bolted()` and `ajarthen.fire_door()` take it by their mouth's
+  width; the three places that named AJBOLT themselves (map_night's gate, map_found's gate W, map_return_depot's shop
+  door) too.
+- **MAP28's goods door stays two leaves** (the worker's call, kept): on the 15th it wears AJ28RSE, two leaves with a
+  paper strip over their seam, so on the 13th it wears the same two leaves without the paper (new AJ28RGD,
+  `gfx_return.goods()`), not a single leaf.
+
+**Checked.** doorfacecheck on the task's packages: 0 of 1093 faces in 96 maps. pkgdiff against main: the new pictures;
+the door sides of AFTER, BOOTH, FOUND, LEAK, MAP11, MAP20, MAP25, MAP28, MAP29, NIGHT, UTURN (classic: MAP11, MAP20,
+MAP25); nothing else, AJBOLT and AJ28RSE included. Smoke, 0 failed: MAP20 1 (157 passed), 14 (64), 15 (4), 16 (8), 17
+(8); MAP11 1 (27); MAP25 1 (116), 13 (14); MAP28 3 (140, TIMEOUT 900); MAP29 1 (50); LEAK 1, AFTER 1, FOUND 3 and 7,
+NIGHT 1, BOOTH 1, UTURN 1. mapcheck, thingcheck, itemcheck of the eleven generators as main's. Pictures before and
+after from his standpoint in MAP20 and of every other mended door, looked at by the session.
+
+**His to judge.** MAP25's fire doors, MAP11's shutters and MAP29's vault door read as a pair or a row of doors before
+and are one riveted slab now (they rise as one). **Seen, not mended:** AJSHUT's pull handle is in the middle of its 64
+picture, so a wide slatted shutter shows a pull every 64 (MAP32's 416-wide one six and a half).
+
 ### MAP33: the goes help each other (an idea) (Vadim, 2026-12-18; nothing designed, nothing built)
 
 **Vadim** (his image3: go 2 of 3, in the gallery, looking through a window into a hall full of company; the table of
