@@ -608,6 +608,7 @@ def east_path_laid(tmp, rav, first):
             del tmp.sectors[i], tmp.polys[i]
     east_steps_now(tmp, rav)
     for (y1, y2), tex in NOW_PORTAL.items():                   # what shows of the portal (and the end wall's block)
+        tmp.cut((800, y1), (800, y2))
         tmp.line((800, y1), (800, y2), lower=tex, exact="lower", blocking=True)
 
 
