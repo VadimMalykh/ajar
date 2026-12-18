@@ -449,3 +449,12 @@ _sq = subprocess.run([sys.executable, os.path.join(root, "tools", "squarecheck.p
 if _sq.returncode:
     sys.exit(f"squarecheck: the square with the bus differs from the reference (above; exit {_sq.returncode}): "
              "the package is written, the build fails")
+# A door leaf's face is one picture as wide as the leaf (Vadim, MAP20's back stair, 2026-12-18: the 64 steel leaf
+# begun again and cut on a 96 door; tools/doorfacecheck.py): a face whose picture repeats, is cut or is laid from
+# elsewhere than its edge fails the build. About 5 seconds.
+sys.stdout.flush()
+_df = subprocess.run([sys.executable, os.path.join(root, "tools", "doorfacecheck.py"), out, "all"],
+                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+if _df.returncode:
+    sys.exit(f"doorfacecheck: door faces whose picture is not as wide as the leaf (above; exit {_df.returncode}): "
+             "the package is written, the build fails")

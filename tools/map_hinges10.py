@@ -671,6 +671,7 @@ m.cut((256, 192 + DY), (320, 192 + DY))
 m.line((256, 192 + DY), (320, 192 + DY), mid="AJ22GLN")
 DEPOT_TAG = 2260
 _dctl = (min(p[0] for poly in m.polys for p in poly) - 768, 0)
+square22.porch_posts(m, HERE, "")                       # (task notes-porch-30: its posts under its outer corners)
 square22.roof_over(m, HERE, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=DEPOT_TAG, control=_dctl, light=NIGHT,
                    sides=Q("AJQDF") or "AJTRIM")
 assert (-64, 192 + DY, 64, 256 + DY) == square22.CANOPY

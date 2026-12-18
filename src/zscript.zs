@@ -111,6 +111,7 @@ version "4.10"
 #include "zscript/fitter.zs"
 #include "zscript/site.zs"
 #include "zscript/fittertest.zs"
+#include "zscript/map07test.zs"           // MAP07's east path out of the ravine (MODE 3)
 #include "zscript/map08.zs"
 #include "zscript/map08test.zs"
 #include "zscript/map09.zs"

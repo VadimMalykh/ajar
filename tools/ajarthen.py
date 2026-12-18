@@ -460,8 +460,9 @@ class Times:
         return " ".join(f"{self.by[when].tex(k)}={v}" for k, v in parts.items())
 
     def fire_door(self, a, b, out, tid, tag, *, thick=16, floor=0, high=156, start=0, target=None, at=None,
-                  face="AJBOLT", light=160, held=None, hangs=False, buttons=(), closer=0, after=True):
-        """A fire door filling the wall `thick` deep between two places of the leak: a-b its mouth (any width),
+                  face=None, light=160, held=None, hangs=False, buttons=(), closer=0, after=True):
+        """A fire door filling the wall `thick` deep between two places of the leak: a-b its mouth (any of
+        ajarmap.BOLT_WIDTHS: its steel leaf is drawn as wide; `face` another picture as wide as the mouth),
         `out` toward the other side; the two places NOW are the regions it joins. THEN a long cause (`tid`, two
         settings: shut, open; `start`), its leaf (sectors tagged `tag`) moved by it up to `high`, worked by USE
         at either face and by `target` (x, y), a thing to shoot; the cause's thing stands at `at`. NOW, while
@@ -483,6 +484,7 @@ class Times:
         False: none."""
         c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
         d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
+        face = face or ajarmap.bolt_face(ajarmap.mouth(a, b))
         for cp in (self.now, self.then) + ((self.after,) if self.after and after else ()):
             P = cp.P
             dress = dict(floor=floor, ceil=floor, light=light, wall=face, ftex="AJTRIMF", ctex="AJTRIMF")

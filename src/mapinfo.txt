@@ -266,6 +266,7 @@ map MAP06 "After Hours"
 map MAP07 "Small Hours"
 {
 	next = "MAP08"
+	EventHandlers = "SmallHoursPathTest"
 	sky1 = "AJ7SKY", 0
 	nointermission
 	nojump

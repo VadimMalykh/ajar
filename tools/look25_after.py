@@ -62,6 +62,7 @@ tools/look25_after_compare.py checks that nothing moved; tools/board25a_shots.sh
 import math
 import os
 
+import ajarmap
 import puzzle25 as P
 
 GROUPS = ("arrival", "spine", "hall", "wings", "outside")
@@ -97,7 +98,14 @@ DEAD_LINES = {"AJTHK3": "AJ0HK", **{f"AJUX{f}1": f"AJ0X{f}" for f in "NWEABIJKLO
 OLD_TRIM = {"AJTRIM": "AJ0TRIM", "AJTRIMF": "AJ0TRIF"}
 OLD_FAR = {**{f"AJTR{c}": f"AJ0TR{c}" for c in range(1, 7)}, **{f"AJTF{c}": f"AJ0TF{c}" for c in range(1, 7)}}
 OLD_BRASS = {"AJXA2": "AJ0XA2", "AJXF2": "AJ0XF2"}
-OLD_LEAF = {"AJBOLT": "AJ0BOLT", **OLD_TRIM}
+def aged_bolt(w):
+    """A fire door's leaf `w` wide (not 64) eighty years on: AJ0B0128 ..."""
+    return f"AJ0B{w:04d}"
+
+
+# (a fire door's leaf of each width: ajarmap.bolt_face, gfx_look25_after.make ages each)
+OLD_LEAF = {"AJBOLT": "AJ0BOLT", **{ajarmap.bolt_face(w): aged_bolt(w) for w in ajarmap.BOLT_WIDTHS if w != 64},
+            **OLD_TRIM}
 OLD_CLOCK = {"AJCKTR": "AJ0CKTR", "AJCKTF": "AJ0CKTF"}     # the machine's frame AFTER (210): its trim (2026-12-05)
 # a far side's shut face AFTER: the colour door's own (AJDRn) -> its eighty years (gfx_olddoor's AJDEn)
 OLD_FACE = {f"AJDR{c}": f"AJDE{c}" for c in range(1, 7)}
