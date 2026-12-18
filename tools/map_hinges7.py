@@ -512,6 +512,22 @@ def bridge_wreck():
     return map_return_hill.wreck_landed()
 
 
+# The way up out of the east half (Vadim's note of 2026-12-18, at the east end: "this far side is looking solid as in
+# map28 there was some way-out there"): MAP28 NOW's worn path as it is there, at the same coordinates and in the same
+# pictures (map_return_hill.east_path(): eight ragged rises of 16 eastward up to the hillside, x 544..800, from the
+# bank's wall at y 2400 to 2464..2520, earth treads and worn rock; four boulders against the far bank, x 520..800,
+# with weeds round their feet; the steps laid by hand in STEPS_BOX, east_path_laid()), under the ravine's night
+# light. A second way between the ravine and the hillside, which PUZZLE counts as one place.
+def east_path(first=None):
+    """The path's features for the ravine's fit; with `first` (the fit's first sector), its steps laid in the hole."""
+    import map_return_hill
+    if first is None:
+        return map_return_hill.east_path()
+    map_return_hill.east_path_laid(m, RAVINE_FLOOR, first)
+
+
+RAVINE_FLOOR = dict(floor=PIT, light=NIGHT - 20, ftex=ROCKF, **WILD)
+RAVINE_FIRST = len(m.sectors)
 fit((-992, 2400, 800, 2592), [
     ((-992, 2576, -480, 2592), SHELF), ((-864, 2512, -704, 2592), SHELF),
 ] + [
@@ -519,7 +535,8 @@ fit((-992, 2400, 800, 2592), [
     for i in range(8)] + [
     ((-848, 2528, -720, 2592), low(PIT)),
     ((200, 2464, 328, 2528), dict(ftex="AJWATER")),
-] + bridge_wreck(), above=LOOK and "AJ7XR", floor=PIT, light=NIGHT - 20, ftex=ROCKF, **WILD)
+] + bridge_wreck() + east_path(), above=LOOK and "AJ7XR", **RAVINE_FLOOR)
+east_path(RAVINE_FIRST)
 for a, b in (((-992, 2576), (-864, 2576)), ((-864, 2576), (-864, 2512)), ((-864, 2512), (-704, 2512)),
              ((-704, 2512), (-704, 2576)), ((-704, 2576), (-480, 2576))):
     m.line(a, b, mid="AJ7XT", midboth=True, upper="-", midraise=128)
@@ -803,10 +820,10 @@ things(STIM, (700, 2360), (-960, 2040))
 things(MEDIKIT, (-900, 2380), (300, 2380))
 things(ROCKETS, (-640, 2224))
 # the ravine and its cave
-things(SPECTRE, (-400, 2500), (0, 2520), (700, 2500), angle=180)
+things(SPECTRE, (-400, 2500), (0, 2520), (656, 2532), angle=180)     # (the third at (700, 2500) until 2026-12-18: on the east path's edge)
 things(DEMON, (-600, 2540), (400, 2460), angle=180)
 things(IMP, (-900, 2520), (160, 2496), angle=0)                             # (the second at (100, 2560) until 2026-12-16: a post of the bridge's wreck stands there now)
-things(MEDIKIT, (760, 2560))
+things(MEDIKIT, (768, 2540))                                                # (at (760, 2560) until 2026-12-18: a boulder lies there now)
 things(SHELLBOX, (-960, 2560))
 things(SPHERE, (-720, 2760))
 things(CELLS, (-700, 2640), (-740, 2640))

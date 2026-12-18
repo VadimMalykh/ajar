@@ -572,6 +572,24 @@ def east_steps_now(tmp, rav):
         tmp.sector(north + B[k + 1][je + 1:] + B[k][jw + 1:][::-1], **floor)
 
 
+def east_path():
+    """NOW's worn path up out of the ravine's east half, as features for the ravine's fit: the weeds round the
+    boulders' feet, the boulders, and STEPS_BOX a hole (d_hole) that east_path_laid() fills. MAP07's ravine lays the
+    same (map_hinges7: the hill after the blast is MAP28 NOW's, and the path with it)."""
+    return ([(weeds(poly), dict(ftex=STEP_WEEDS)) for poly, _ in BOULDERS]
+            + [(poly, dict(floor=PIT + h, ftex=BOULDER_TOP, side=STEP_ROCK)) for poly, h in BOULDERS]
+            + [(STEPS_BOX, dict(d_hole=1))])
+
+
+def east_path_laid(tmp, rav, first):
+    """The hole east_path() left in the fit (its sectors made since `first`) taken out, and the steps laid in it by
+    hand (east_steps_now(), `rav` the ravine's floor)."""
+    for i in range(len(tmp.sectors) - 1, first - 1, -1):
+        if tmp.sectors[i].get("d_hole"):
+            del tmp.sectors[i], tmp.polys[i]
+    east_steps_now(tmp, rav)
+
+
 # THEN the ravine's two walls (the dressing, 2026-12-11; Vadim: the far wall near black from the south bank): a strip of
 # the floor along each bank lit in soft steps (dress28.glow: the brightest of it and a lamp's pool), so that the banks'
 # faces (the lines' lowers, lit by the ravine's side) read from the other bank; and a lamp by the path at the longest
@@ -637,17 +655,12 @@ def piece(when):
         if then:
             east += [(STREAM, dict(floor=STREAM_F, ftex="AJWATER", id=STREAM_TAG))]
         else:                                                          # NOW: the worn path up (east_steps_now())
-            east += [(weeds(poly), dict(ftex=STEP_WEEDS)) for poly, _ in BOULDERS]
-            east += [(poly, dict(floor=PIT + h, ftex=BOULDER_TOP, side=STEP_ROCK)) for poly, h in BOULDERS]
-            east.append((STEPS_BOX, dict(d_hole=1)))
+            east += east_path()
         H7.fit((224, 2400, 800, 2592), east + banks_glow(when) + wreck_beside(when, west=False), above="AJ7XR",
                **rav)
         dress28.lit(tmp, first)
         if not then:
-            for i in range(len(tmp.sectors) - 1, first - 1, -1):
-                if tmp.sectors[i].get("d_hole"):
-                    del tmp.sectors[i], tmp.polys[i]
-            east_steps_now(tmp, rav)
+            east_path_laid(tmp, rav, first)
         for (y1, y2), tex in PORTAL.items() if then else ():       # the portal's jambs (and MAP07's rock over them)
             tmp.line((800, y1), (800, y2), mid=tex, exact=True)
         # the deck (the night lab's, turned): planks, parapets; NightDeck moves them
