@@ -81,7 +81,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   wall, leaves I and II bolted to black frames, III to fit in the pit's, key 3 behind YELLOW a third lock on the
   night room's door. Proved: the bay 4 door actions, 69 states, nothing stuck; MAP12 with it 9 door actions as
   before, nothing stuck, nothing lost. The Trio now hangs beside a lift where black frames keep it off the car
-  (trio.zs, T5). Headless only (MODE 3: 63 checks; MODE 1's walk with the bay: 48). **MAP12 owes, of the bay:**
+  (trio.zs, T5). Headless only (MODE 3: 63 checks; MODE 1's walk with the bay: 48). **Played by him 2026-12-18** (Vadim: "Map 12, 14, 17 played", no note with it: taken as all right until he says, Claude's reading). **MAP12 owed, of the bay, before that:**
   his play (whether the two mounted leaves and the plates teach "a leaf opens onto the next that hangs" without
   more words; the ambush on key 3: three imps, a Hell knight 3 s later); MAP13's plate and chart, which may now
   say less (not changed). **To check later:** MAP12's MODE 2 (the store's hole on foot) fails on main's package
@@ -206,9 +206,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     before it: what waits is his yes to MAP17 (the design above), then MAP20's design.
   - ~~**MAP17: the returns room**~~ **Built 2026-12-17** (Vadim, the same day, to the session's recommendation of the
     design's way 1, one special order needed for the way out: "Yes let's go as recommended"; "MAP17: the returns
-    room, as built", near the end; 19 door actions, nothing stuck, no solution without the blank). **Not played by
-    him.** His to judge: see MAP17, below.
-  - **Owed still: MAP20's** (a pipe of his own laying): its design first, to Vadim. Nothing designed, nothing built.
+    room, as built", near the end; 19 door actions, nothing stuck, no solution without the blank). Played by him 2026-12-18: see MAP17, below.
+  - **MAP20's** (a pipe of his own laying): **designed 2026-12-18 and put to him** ("The blank door in MAP20: the
+    filter house", at the end; a small model run; the task `map20-blank` is open with the model on its branch).
+    **Waits for his answer**: on the way out or a prize only, and whether a poor cut may cost the best find.
+    Nothing built.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -316,7 +318,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the room itself.~~ **Built 2026-12-17** (Vadim, the same day, to the recommendation, three door actions and key 3 a
   second lock on the safe room: "Yes let's go as recommended"; "MAP14: the fitters' store with the Flip, as built", at
   the end, with what differs from the design: the cage stands straight across the aisle from the lever, behind bay 7).
-  **Not played by him.** His to judge: the squeeze in the canteen's west wall (small from the start, partly behind a
+  **Played by him 2026-12-18** (Vadim: "Map 12, 14, 17 played", no note with it: taken as all right until he says, Claude's reading).
+  Was his to judge: the squeeze in the canteen's west wall (small from the start, partly behind a
   table and a zombie), the goods hatches over the squat doorways, whether the corridor to the store is too bare, RED's
   new place by the canteen's wall (classic package only).
 
@@ -346,7 +349,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 ### MAP17 "Made to Order"
 
 - The returns room was built 2026-12-17 ("New doors in maps 8 to 13", the blank door used; "MAP17: the returns room, as
-  built", near the end). Nothing of it owed; **not played by him**. His to judge: whether he sees by the two lamps that
+  built", near the end). Nothing of it owed.
+  **Played by him 2026-12-18** (Vadim: "Map 12, 14, 17 played", no note with it: taken as all right until he says, Claude's reading).
+  Was his to judge: whether he sees by the two lamps that
   the shutter wants the bay's order and a returned one; whether the notes in the returns room say enough of what each
   chute is for; the four imps there; the megasphere for both returned orders.
 - "The line delivers" was built 2026-12-04 ("MAP17: the line delivers, as built (2026-12-04)", at the end): the
@@ -1732,7 +1737,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    frames. This replaces 11's "first the maps (his to say)". Not chosen by that word, since the session put two
    ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it); chosen the
    same day: the wall shut behind him (Owed, MAP34). The Flip in MAP14 and the blank door in MAP17 (in place of MAP10
-   and MAP18) built 2026-12-17; next the blank door in MAP20, its design to him first.
+   and MAP18) built 2026-12-17; next the blank door in MAP20, its design to him first (designed and put to him 2026-12-18: "The blank door in
+   MAP20: the filter house", at the end; waits for his answer).
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
@@ -65158,3 +65164,96 @@ build, in a later session; the cave stays the fallback only if the ledges cannot
 The study's commands: `pypy3 tools/puzzle27.py study A1go B2os-CP ...` (names as the table's, the place after a
 dash: W, ST, HL, XA, XB, NR, CV, CC, CP, GH, PK, FR, SR), in the build's container under the 3 GB cap.
 
+
+## The blank door in MAP20: the filter house (a design, 2026-12-18, Claude on Fable; for Vadim to read, nothing built)
+
+**Vadim**, 2026-12-18, to the session's "what is next by our plan" and its recommendation: "Ok, let's go with map20 as
+recommended." This is the design the plan asks to be put to him first ("New doors in maps 8 to 13", the blank door
+used: MAP17's is built, MAP20's was owed). **Everything in it is Claude's.** A small model was run before it was
+written (below).
+
+### What was found first: a blank loose in MAP20 loses the level
+
+A blank is cut at any empty plain frame, for good, and that frame takes no door again. Every frame of the waterworks
+is needed by BLUE, GREEN or a leaf of the Pair at some step (102 for the ledge, 113 for E2, 121 and 113 for the float,
+131 and 133 for the lock, 109, 107 and 108 for the wheel). One careless cut and the level is lost. So, as in MAP08,
+MAP17 and MAP29, the blank lives in **a part sealed for doors**, with frames of its own. What MAP20 can give that part
+and no other level can: **water passes where no door does.**
+
+### The filter house
+
+- **Where.** Off the lower yard (the fourth stage, after the feed tank's float has raised the yard gate, so that
+  BLUE, GREEN and the Pair are all known). The ground south of the yard and east of the boiler house (about x
+  4384..5184, y 0..832) looks free in the generator: the build's first check. A steel plate FILTER HOUSE in the yard's
+  south wall, a window beside it, and the way in **a squeeze**: he goes in, no door goes in or out.
+- **The intake (W), one water on both sides of the wall.** In the yard, at the foot of the house's wall, a sunk
+  chamber with **frame 161** at its floor (96 under the yard). Under a grating in the wall it is one basin with the
+  well inside the house. Found dry. BLUE hung in 161 fills it to the kerb (96 over the sill, the number he knows);
+  GREEN hung there empties it. From the yard he sees through the window the well inside rise and fall with it.
+- **In the house**, the BLANK door on a fitters' trestle, and three plain frames, each at a floor:
+  - **162** in the well W (the intake's inner end);
+  - **163** in the clear-water tank F, which is **found full**, 64 deep and to its brim. In its floor a cell behind
+    a pressure door (the cooling hall's device: the door opens once the water is under 16 at its sill), a pane in
+    the cell's wall, and in the cell **the key**;
+  - **164** in the wash-water tower G, found dry, 112 deep. A float in it with its mark 80 over the floor (the feed
+    tank's device): held there 2 s, it opens a cabinet in the house for good (the level's best find: a megasphere,
+    a first number).
+  Each tank has steps out at any level, and a staff gauge with the mark painted on it.
+- **What the blank does there.** Cut at one of the three frames and hung in another, it is a pipe between those two
+  basins. Hung between the well and a tank it carries on whatever hangs in 161 outside: with GREEN there it is a drain
+  of his own laying, with BLUE a main.
+- **The key** wants F drained: GREEN in 161, the blank between 162 and 163 (cut at either). Three door actions.
+- **The cabinet** wants G at 80: BLUE in 161, the blank between 162 and 164 (cut at either). The well gives 96 over
+  a sill, so the tower comes to 96.
+- **The cut is the choice** (the blank's own lesson, as in MAP17: the end that is cut stays, the other moves):
+  - **cut at 162, the intake**: the blank hangs in the tank or in the tower by turns. Both, five door actions (BLUE in
+    161, the cut, hung in 164; GREEN in 161; hung in 163).
+  - **cut at 164, the tower**: the cabinet as easily (hung in 162 with BLUE outside). The key by buckets: hung in 163
+    the tank runs into the dry tower until they stand level, hung in 162 with GREEN outside the tower runs out, and the
+    second time round the tank is under 16. Both, six door actions and more waiting.
+  - **cut at 163, the tank**: the key at once, **the cabinet never**. The tank is 64 deep, so its water never stands
+    more than 64 over any sill, and the tower's mark is 80. It is the level's first lesson (the height over the sill
+    is what a door carries) turned against the careless cut, and he can read it before he cuts: the gauge in the tank
+    ends at 64, the tower's mark is painted at 80.
+- **No cut loses the key**, and nothing in the house is for good but the cut: every level can be had again with
+  BLUE or GREEN outside.
+
+### What the key is for: two ways, his to choose
+
+1. **On the way out (Claude's pick; as MAP17's special order, MAP14's key 3 and MAP12's).** The key is a lock on the
+   machine hall's Doom exit door, the last door before the night room. MAP20 has no key yet; the cell with the key is
+   seen through the house's window from the yard the first time he crosses it. Then the blank is needed for the way
+   out, and a cut at the tank costs the megasphere and nothing else.
+2. **Prizes only.** The exit door as it is; the cell holds a second find in place of the key.
+
+### The model (2026-12-18; `tools/model20_filter.py` on the branch `map20-blank`, not in the build)
+
+The level's own rule of flow (the measure's `Flow`: K 1000, 6 times onto a dry sill, a full basin spills), three basins
+and the two far sides, a search over what hangs in 161 (nothing, BLUE, GREEN), the cut and where the blank hangs,
+each move run to rest. Water levels are numbers, so the search does not end by itself: it was stopped at 2,764 states
+and at 6,506, and "nothing lost" was then checked another way, by a fixed recipe run from every state seen.
+
+- The key: 3 door actions cut at 162 or 163, 5 cut at 164. The cabinet: 3 cut at 162 or 164, never cut at 163 (the
+  tower's highest there: 56 to 58 over its floor, the mark 80). Both: 5 cut at 162, 6 cut at 164.
+- From each of 2,760 states with a cut made, the key was got by the recipe (GREEN in 161 and the blank to the other
+  end; cut at 164, the bucket rounds); from each with the cut at 162 or 164, the cabinet too. None failed.
+- Without the blank nothing in the house moves (no door comes in). Without BLUE: no cabinet. Without GREEN the key is
+  still got when the well and the tower together hold the tank's water (the smaller tanks tried: by bucket rounds);
+  with the first sizes (the tank 122,880 in plan, the tower 184,320, the well 60,000) it is not. Which of the two is
+  wanted is the build's: Claude's pick is that GREEN is needed.
+- Waits: 3 to 25 s with the smaller tanks (65,536, 98,304 and 49,152), which is the level's band (5 to 25 s); the
+  tower from BLUE is the long one.
+
+What the model does not say, and the build has to: that water.zs links a cut blank's two frames (its `Links()` knows
+a colour door's far side, the Pair and the clocked door: a blank's is one case more); that blank.zs, which refuses a
+blank beside a lift, times, a thief or a nailer, takes MAP20 as it is (its lodgers walk frames: the house's are to be
+kept from them, MAP08's `SealedPlace`); that the well and the yard's chamber are one basin through the wall (one
+tag, as a basin's sectors are, or a FOLLOW basin as the left-handed bath); the measure's four facts with the house in
+them (every frame by a dive of at most 260: the deepest here 112; every basin left with empty hands at any level; 161
+is a frame of the lower yard, so facts 3 and 8 take it as any other); the uncut blank, once taken from the trestle,
+leaves his hands only by the cut, as in MAP08 and MAP17.
+
+### Asked of him
+
+Way 1 or way 2; and whether a cut at the tank may cost the megasphere for good, as MAP17's cut at a chute costs its
+cabinet (the other answer: a tower mark of 60, which every cut reaches, and then the cut costs only time).
