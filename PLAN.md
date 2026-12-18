@@ -1178,7 +1178,10 @@ hall with the flood, the old cell and the rescue, the capsule, the night room, t
 script from the stop to THE END. As built: "MAP30: the town and the round, as built", "MAP30's end as one piece (the
 LOOP lab, second shape), as built", "MAP30: the join, as built", all at the end. Played by Vadim four times; the
 fourth, 2026-12-13, with everything built up to the squares' join: "I played current version and all looks good so
-far" (so the "not played by him" below hold only for the flood's balance, which he did not speak of). **It is a
+far" (so the "not played by him" below hold only for the flood's balance, which he did not speak of). **2026-12-18,
+Vadim: "It's played by me many times already"**: every "not played by him" in this list is out of date as of that
+day, and he named nothing wrong in it. **The order he set that day: the hotel and the theatre first, then the
+secrets, then the rest of this list.** **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
 - ~~**THEN as MAP29 leaves it**~~ (built 2026-12-16, task `map30-then29`: "Stage 4 as built" at the end of "MAP29: the
@@ -1195,7 +1198,8 @@ version, not the map. Owed**, each struck by the task that builds it:
   texts and places); the Palace's hours and the clocks at THEN after 11.45; the street lamp at X3's way out where
   MAP29 has it now (2376, -1760: one dropping out stood on it); the houses' front at X3's way out, which is brick
   with the roof over it in MAP29 and Georgian houses in MAP30 THEN (older than this task; which of the two gives way
-  is not decided); no stall (given up: the staff door is locked in market hours)**): YELLOW at the Palace's screen and PINK in the market are to be the doors
+  was decided by him on 2026-12-16, MAP30 gives way, and is built: "Stage 4 as built", 5; this line said "not
+  decided" until 2026-12-18 and Claude told him so wrongly that day); no stall (given up: the staff door is locked in market hours)**): YELLOW at the Palace's screen and PINK in the market are to be the doors
   MAP29's player hung and found, at the same frames, and the three rooms behind the east fronts places he knows from
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
@@ -1225,9 +1229,11 @@ version, not the map. Owed**, each struck by the task that builds it:
   the square's dressing at four times, NOW's sky", at the end; squarecheck MAP30 NOW and THEN 0 against MAP22's, the
   level's own set aside; not played by him). What stays the level's own: the kiosk shut at every time (no bolted
   door, no secret: MAP22's and MAP10's); the shelter's brass door, town plan and route board.
-- **Idea, not to build yet: the hotel and the theatre AFTER, as part of the fight** (Vadim, 2026-12-17: "Just an idea
-  for map30 (not to implement now)"). His words and Claude's proposal (between the breach and the old hall): "MAP30:
-  the hotel and the theatre AFTER, part of the fight (an idea)", at the end. Not agreed, nothing designed.
+- **The hotel and the theatre AFTER, as part of the fight** (Vadim's idea, 2026-12-17; **agreed 2026-12-18: "Hotel
+  and Theatre - yes, as proposed", "Let's go with Hotel and Thearte first"**). His words and Claude's proposal
+  (between the breach and the old hall): "MAP30: the hotel and the theatre AFTER, part of the fight (an idea)"; the
+  design: "MAP30: the theatre and the hotel AFTER, as designed", both at the end. Task `map30-places`, in three
+  stages: the ground and the ways, the ruin's look, the fights. Struck when all three are built.
 - **BEFORE's building site** with the cell seen being built.
 - **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
   shuts behind him.
@@ -1248,10 +1254,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   door" without naming it), the capsule door's look, RED leaving his hands, sound through the mouth, where the
   watched figure goes, the first-time hints said again at the end.
 - **Skills 1 and 2; the classic package's part.**
-- **Three choices of Claude's for him to judge**: the gateway stands open NOW with a torn-down fence panel (MAP22
-  shows it walled up); the three rooms are new back rooms behind the east fronts, not places of part 1 (the third is
-  south of the archway, not north as designed: 48 of front there); the way on is a breach into the gallery's west
-  bay up Doom's steps, not MAP29's wicket (it is 32 from RED's far side).
+- ~~**Three choices of Claude's for him to judge**~~ (Vadim, 2026-12-18: "Your choices - ok for now, if something
+  wrong we'll fix in another task"): the gateway open NOW with a torn-down fence panel; the three rooms new back
+  rooms behind the east fronts; the way on a breach into the gallery's west bay up Doom's steps.
 - **His third play (2026-12-13), the end's five notes ("MAP30: Vadim's third play, the end's five notes", at the
   end; his other two notes of that play are the entry below)**: ~~the bus's card
   without brackets~~, ~~the night room longer (6400)~~, ~~the trap: BLUE's face on the old hall's gallery opened onto
@@ -1270,10 +1275,12 @@ version, not the map. Owed**, each struck by the task that builds it:
   1", Left standing, with its mends; "MAP30: AFTER's own look, Left standing", at the end; not played by him).
   ~~A broken roofline against the sky and rubble under the wounds, as geometry; sunk ground in the square; the
   wounds' edges broken, not outlined~~ (built, task `map30-after-far`, 2026-12-13: "MAP30: AFTER read from afar", at
-  the end; MAP30's closing picture AJEND19 retaken with it). **Still owed of it**: from the High Street's two ends
+  the end; MAP30's closing picture AJEND19 retaken with it). **Not owed unless he says so** (2026-12-18, he asked
+  what was wanted of him here; Claude: nothing, unless the street AFTER still reads to him as "just city as in any
+  other time" from its two ends; he has played it many times since and has not said so): from the High Street's two ends
   the roofline's gaps are thin notches and the heaps small (they read from mid-street and across it): a gap that
   reads from the ends is a whole roof or house down, 400 or more along the street, which changes how far the town
-  is still the town: his to say; the heaps are levels of boxes, no slopes; the auditorium's seats are the town's
+  is still the town. **Still owed of it, small**: the heaps are levels of boxes, no slopes; the auditorium's seats are the town's
   boxes with a few gone; the foyer's and the market's floors are broken in their pictures only; the picture house's
   torn screen keeps the drawn ring.
   ~~The end: the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures
@@ -64860,3 +64867,79 @@ is Claude's (Fable), read from this file only; nothing was tried in the engine a
   open is the game's own answer, but its colour must not be one the level uses); no way back, or one; a quiet stretch
   before the gallery, so that the flood is still the peak; what he has left for the flood, whose balance is owed
   already; the places' ground in AFTER's band; the cost in monsters and frame rate.
+
+## MAP30: the theatre and the hotel AFTER, as designed (2026-12-18, Claude on Fable; task `map30-places`)
+
+**Vadim**, 2026-12-18, to the proposal above ("MAP30: the hotel and the theatre AFTER, part of the fight (an idea)"):
+"Hotel and Theatre - yes, as proposed", and "Let's go with Hotel and Thearte first. Then secrets and remaining plans."
+What the proposal left "to settle in a design" is settled below; all of it is Claude's (Fable), read from the
+generators (`map_hinges2.py`, `map_hinges3.py`, `map_asyouwere.py`, `ajarend.py`, `backrooms.joint`), nothing tried
+in the engine when written. The stages' "as built" notes follow it and say where the build departs.
+
+**The way, in order** (the breach in the safe deposit's front stays where it is, with its steps and landing):
+
+1. **The breach, Doom's tunnel.** The passage through the front no longer ends at the gallery. It is the mouth of a
+   tunnel of Doom's stone, dark, with a bend and steps down (160 to 64). **Empty hands from the mouth on**: a squeeze
+   at the tunnel's start, so no door of the town comes into these places and the level's proof does not know them.
+2. **The theatre (MAP03), from behind.** The tunnel breaks into the green room. Backstage is quiet: the green room,
+   the corridor, the two dressing rooms and the star's (RED's room in MAP03, its two-lock door torn off). It is where
+   he arms: nobody alive, supplies in the rooms. From the corridor he walks out onto the stage from the wings, and the
+   house is in front of him: stalls, pit, dress circle, gods, the lighting bridge, full of Doom's. **The game is saved
+   as he steps onto the stage.** The stage is 64 over the pit, as in MAP03: a heap of the fallen roof lies against
+   its front, so the house comes up to him (no safe place on the boards) and he can go back the way he came. Out
+   through the stalls' way into the foyer.
+3. **Between them** a second tunnel of Doom's, from the foyer to the hotel's front doors (MAP02's east wall of the
+   lobby, the boards torn off from outside).
+4. **The hotel (MAP02), the ground floor.** The lobby (desk, key rack, the clock, the balcony over it), then the hall
+   of six guest rooms: the room doors torn off, each room a nest that springs as he passes; the dining room at the
+   end. The kitchen behind it is quiet: what he takes to the flood lies there.
+5. **To the gallery.** A third tunnel from the kitchen's north wall, where MAP02's frame stood, ten steps up (0 to
+   160) to the breach's squeeze into the old hall's gallery, as today: Seize, the save, the breach shut behind him.
+
+**Way back: yes, until the gallery.** Nothing shuts behind him before Seize, as today; the heap is the way back up
+the stage. So nothing of the town is lost earlier than it is now.
+
+**How far places are joined.** The two ends of the way (tunnel 1, tunnel 3) are joined to the town by fixed doorways
+that show nothing of themselves, `backrooms.joint` as MAP29's back rooms: a cross-section of Doom's tunnel, so the
+tunnel reads as one. Not old doors: the level uses five of the six colours, and a tunnel of Doom's needs no word.
+The theatre and the hotel stand in the void of AFTER's band, on real ground with tunnel 2 between them, and are
+drawn on the automap as MAP10's places are.
+
+**The ground behind the front.** Between the front (x 2480) and the gallery's squeeze there are 64 today: no room for
+two joints with their stubs. The old hall moves 128 east (`OLD_HALL` x 2688; the vault, RED's stub and the squeeze
+with it): 2480..2512 the mouth's passage, its joint at 2512 with a stub of 48; a stub of 48, the gallery's joint at
+2608, 64 of passage, the squeeze 2672..2688.
+
+**Company** (skill 3; nobody of it belongs to a line: none is gone with an old door, and no line he cuts frees these
+places; nobody hears the street, and the street hears nobody: sound stopped in the tunnels). About 57, where NOW has 78:
+- *Backstage*: nobody.
+- *The house*, about 35, awake at sight when he walks on: the stalls 8 imps, 6 demons, 4 shotgun guys (they come up
+  the heap); the pit 2 hell knights by the baron's bones; the circle 4 imps and 2 chaingunners at the rail; the gods 2
+  revenants and a mancubus; the lighting bridge 3 imps; 3 cacodemons over the fallen roof, in through the hole.
+- *The hotel*, about 22: the lobby 3 imps and a shotgun guy behind the desk, 2 chaingunners on the balcony; room 101
+  2 shotgun guys, 102 3 imps, 103 2 spectres (the dark room), 104 a revenant (RED's room), 105 a hell knight and 2
+  imps, 106 2 chaingunners; the dining room a mancubus and 2 imps. The kitchen nobody.
+- *Supplies*: each fight pays for itself (ammunition about 1.5 times what its company costs, as the town's by the
+  budget's reckoning), so that he comes to the gallery with about what he had at the breach; in the kitchen health
+  and a little more. The flood's balance stays the item it is.
+
+**The look: the old hall's, "same ruined condition".** Each place is Doom's from one side and its own walls eighty
+years on from the other, with a ragged break between; the roof down in one place, the sky through it, its rubble a
+mound; one or two known things left to know it by.
+- *The theatre*: its own from the stage end (backstage, the mirrors and their bulbs, the boards, the proscenium and
+  what is left of the curtain, the pit), Doom's from the back of the house (the gods, the back stalls and the roof
+  over them down; Doom's marble and red). Left standing: the rows of seats, the tiers' fronts.
+- *The hotel*: its own in the lobby (the desk, the key rack, the clock at 11.45, the two pictures), Doom's from the
+  west end (the dining room and kitchen; Doom's wood and panels), the break halfway down the hall. Left standing:
+  the room numbers at the torn doorways.
+- The old bones of the two barons (MAP22's key-keepers) lie where MAP10 has them.
+
+**Stages** (one worker on Opus each, one after another in the task's worktree): 1 the ground and the ways (the
+hall's move, the joints, the tunnels, the two places lifted by `ajarmap.excerpt` in the plain look MAP10 has them
+in, the heap, the doorways, the save; walked by script from the stop to THE END); 2 the ruin's look; 3 the company,
+the supplies and the frame rate (`stat vm` before and after, every monster awake).
+
+**Weak before anything is built.** Whether the joints read as one tunnel on his renderer (GLES; the mouth's passage
+is 32 long). Whether 57 more monsters cost frames he has not got: MAP30 measured 4 to 7 frames a second in the
+container with its 99 awake, and 135 to 354 ms of scripts. Whether the stage fight is a fight or a shooting gallery
+from the wings (the corridor behind him is a way out of every sight line).
