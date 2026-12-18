@@ -258,7 +258,7 @@ class Map30Test : EventHandler
 			mc = Map30Company.Get();
 			if (mc && mode != 1 && (mode < 12 || mode > 18)) mc.TakeOut();
 			// the places' company (task map30-places, stage 3) with them, but in modes 1, 12..18 and its own, 26..29
-			if (mode != 1 && (mode < 12 || mode > 18) && (mode < 26 || mode > 29)) PlacesOut();
+			if (mode != 1 && (mode < 12 || mode > 18) && (mode < 26 || mode > 30)) PlacesOut();
 		}
 		WatchMap01Doors();
 		if (mode == 1) Start(mo);
@@ -284,7 +284,7 @@ class Map30Test : EventHandler
 		else if (mode == 24) PlaceViews(mo, false);
 		else if (mode == 25) PlaceViews(mo, true);
 		else if (mode == 26) PlacesCompany(mo);
-		else if (mode == 27) HouseWakes(mo);
+		else if (mode == 27 || mode == 30) HouseWakes(mo);
 		else if (mode == 28) HotelNests(mo);
 		else if (mode == 29) PlacesFightViews(mo);
 		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
@@ -2707,13 +2707,84 @@ class Map30Test : EventHandler
 	}
 	override void WorldThingDamaged(WorldEvent e)
 	{
-		if (!Testing() || mode != 27 || !onStage || !e.DamageSource) return;
+		if (Testing() && (mode == 27 || mode == 30) && shotAt && e.DamageSource && e.Thing && !e.Thing.player)
+		{
+			int v = house.Find(e.Thing);
+			if (v < house.Size())
+			{
+				while (lastHit.Size() < house.Size()) lastHit.Push(null);
+				lastHit[v] = e.DamageSource;
+				// the first time one of the house hurts another: who starts the house's fighting
+				string a = HouseName(e.DamageSource), b = HouseName(e.Thing);
+				if (a != "" && a != b && firstHurt.Find(e.Thing) == firstHurt.Size())
+				{
+					firstHurt.Push(e.Thing);
+					string key = String.Format("%s -> %s", a, b);
+					int j = hurtPair.Find(key);
+					if (j == hurtPair.Size()) { hurtPair.Push(key); hurtN.Push(1); } else hurtN[j]++;
+				}
+			}
+		}
+		if (!Testing() || (mode != 27 && mode != 30) || !onStage || !e.DamageSource) return;
 		let mo = players[consoleplayer].mo;
 		if (e.Thing != mo) return;
 		int i = house.Find(e.DamageSource);
 		if (i == house.Size()) return;
 		hitsBy[houseAt[i]]++;
 		if (e.DamageSource == manc && !mancHitAt) mancHitAt = tic;
+	}
+	// who kills whom in the house, from his first shot on (modes 27 and 30): by kind and place, killer -> killed
+	Array<Actor> lastHit, firstHurt;
+	Array<string> hurtPair;
+	Array<int> hurtN;
+	Array<string> killPair;
+	Array<int> killN;
+	int killedByHim, killedByHouse, killedOther;
+	string HouseName(Actor a)
+	{
+		int i = house.Find(a);
+		if (i == house.Size()) return "";
+		int k = KindOf(a);
+		return String.Format("%s %s", PLN[houseAt[i]], k >= 0 ? KN[k] : String.Format("%s", a.GetClassName()));
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!Testing() || (mode != 27 && mode != 30) || !shotAt || tic - shotAt > 2100) return;
+		string victim = HouseName(e.Thing);
+		if (victim == "") return;
+		Actor k = e.Inflictor;
+		if (k && !k.bIsMonster && !k.player && k.target) k = k.target;         // a missile's or a puff's shooter
+		int v = house.Find(e.Thing);
+		if ((!k || (!k.player && HouseName(k) == "")) && v < lastHit.Size() && lastHit[v]) k = lastHit[v];   // a puff: the last that hurt it
+		string killer;
+		if (k && k.player) { killer = "him"; killedByHim++; }
+		else if (k && HouseName(k) != "") { killer = HouseName(k); killedByHouse++; }
+		else { killer = k ? String.Format("%s", k.GetClassName()) : "nothing"; killedOther++; }
+		string key = killer .. " -> " .. victim;
+		int i = killPair.Find(key);
+		if (i == killPair.Size()) { killPair.Push(key); killN.Push(1); } else killN[i]++;
+	}
+	void KillTable(string when)
+	{
+		string pairs = "", places = "";
+		Array<string> pp; Array<int> pn;
+		for (int i = 0; i < killPair.Size(); i++)
+		{
+			pairs = pairs .. String.Format(" %s %d;", killPair[i], killN[i]);
+			// by place: the first word of each side
+			Array<string> w; killPair[i].Split(w, " ");
+			string key = w.Size() >= 5 ? String.Format("%s -> %s", w[0], w[w.Size() - 2]) : killPair[i];
+			if (w.Size() > 0 && w[0] == "him") key = String.Format("him -> %s", w[w.Size() - 2]);
+			int j = pp.Find(key);
+			if (j == pp.Size()) { pp.Push(key); pn.Push(killN[i]); } else pn[j] += killN[i];
+		}
+		for (int j = 0; j < pp.Size(); j++) places = places .. String.Format(" %s %d;", pp[j], pn[j]);
+		Info(String.Format("killed in the house %s: by him %d, by the house %d, by other %d", when, killedByHim, killedByHouse, killedOther));
+		Info(String.Format("killed by place:%s", places));
+		Info(String.Format("killed by kind:%s", pairs));
+		string hurt = "";
+		for (int j = 0; j < hurtPair.Size(); j++) hurt = hurt .. String.Format(" %s %d;", hurtPair[j], hurtN[j]);
+		Info(String.Format("first hurt by one of the house (who starts it), by kind:%s", hurt));
 	}
 	void Buddha(Actor mo, bool on)
 	{
@@ -2778,6 +2849,22 @@ class Map30Test : EventHandler
 			}
 			else if (T() > 600) { Check("onTheStage", false, WhereP(mo)); Next(); }
 		}
+		else if (step == 2 && mode == 30)   // he goes back into the wings' mouth, out of every line, for 60 s
+		{
+			mo.health = mo.player.health = 100;
+			if (T() == 1) { GoT(1632, 800); GoT(1632, 920); GoT(1632, 1024); }
+			if (T() == 2100)
+			{
+				int dead = 0, by[NPL];
+				for (int p = 0; p < NPL; p++) by[p] = 0;
+				for (int i = 0; i < house.Size(); i++) { if (!house[i] || house[i].health <= 0) dead++; else by[PlaceOf(house[i])]++; }
+				string w = "";
+				for (int p = 0; p < NPL; p++) if (by[p]) w = w .. String.Format(" %s %d", PLN[p], by[p]);
+				Info(String.Format("he in the wings' corridor 60 s after his shot (%s): dead %d; living by place:%s", WhereP(mo), dead, w));
+				KillTable("in 60 s, he in the corridor");
+				Done();
+			}
+		}
 		else if (step == 2)             // he stands on the stage: the house comes
 		{
 			mo.health = mo.player.health = 100;
@@ -2810,7 +2897,7 @@ class Map30Test : EventHandler
 				Check("cacodemonsInTheHouseWithin20s", n == 3 && cacos.Size() == 3, String.Format("%d of %d, the last %d tics after his shot;%s", n, cacos.Size(), last, s));
 				Check("demonUpTheMoundOntoTheStage", demonUpAt > 0, demonUpAt ? String.Format("%d tics after his shot", demonUpAt - shotAt) : "none");
 			}
-			if (T() == 1050)
+			if (T() == 2100)
 				Check("godsMancubusHitsTheStage", mancHitAt > 0, mancHitAt ? String.Format("%d tics after his shot; %s", mancHitAt - shotAt, manc ? WhereP(manc) : "none") : (manc ? WhereP(manc) .. String.Format(" health %d", manc.health) : "none"));
 			if (T() == 2100)
 			{
@@ -2835,6 +2922,7 @@ class Map30Test : EventHandler
 				for (int p = 0; p < 6; p++) hb = hb .. String.Format(" %s %d", PLN[p], hitsBy[p]);
 				Info(String.Format("hits on him on the stage in 60 s, by place:%s", hb));
 				Info(String.Format("the pit's knights in 60 s: %s", pitOut == "" ? "neither left the pit" : pitOut));
+				KillTable("in 60 s, he on the stage");
 				onStage = 0;
 				Next();
 			}

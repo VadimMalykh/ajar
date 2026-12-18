@@ -293,16 +293,20 @@ DEAF, AWAKE = True, False
 EAST, NORTH, SOUTH = 0, 90, 270
 # the theatre: backstage nobody; the house about 35, all asleep until he is seen or heard, facing the stage
 COMPANY_T = [
-    ("stalls", [(DEMON, 912, 150, EAST, AWAKE), (DEMON, 912, 270, EAST, AWAKE), (DEMON, 912, 380, EAST, AWAKE),   # by the
-                (DEMON, 800, 32, EAST, AWAKE), (DEMON, 680, 32, EAST, AWAKE), (DEMON, 792, 448, EAST, AWAKE),     # mound
-                (IMP, 408, 200, EAST, AWAKE), (IMP, 408, 680, EAST, AWAKE), (IMP, 536, 300, EAST, AWAKE),
-                (IMP, 536, 760, EAST, AWAKE), (IMP, 664, 150, EAST, AWAKE), (IMP, 664, 600, EAST, AWAKE),
-                (IMP, 240, 448, EAST, AWAKE), (IMP, 160, 260, EAST, AWAKE),
-                (SERGEANT, 600, 448, EAST, AWAKE), (SERGEANT, 280, 760, EAST, AWAKE), (SERGEANT, 472, 864, EAST, AWAKE),
-                (SERGEANT, 560, 32, EAST, AWAKE)]),
+    # (2026-12-19, the house fought itself; mended by placement only: the demons on the south aisle and the mound's
+    # lanes' feet; the shotgun guys along the stalls' north edge by the pit, their line to the stage over the pit; the
+    # imps in the back rows, behind everyone; the circle's chaingunners at its west end, the imps east of them, so that
+    # the imps going east along the rail toward him never cross the chaingunners' line)
+    ("stalls", [(DEMON, 912, 150, EAST, AWAKE), (DEMON, 912, 270, EAST, AWAKE), (DEMON, 912, 40, EAST, AWAKE),   # the lanes'
+                (DEMON, 800, 32, EAST, AWAKE), (DEMON, 680, 32, EAST, AWAKE), (DEMON, 560, 32, EAST, AWAKE),     # feet, the south aisle
+                (IMP, 160, 260, EAST, AWAKE), (IMP, 408, 200, EAST, AWAKE), (IMP, 240, 448, EAST, AWAKE),
+                (IMP, 330, 448, EAST, AWAKE), (IMP, 160, 620, EAST, AWAKE), (IMP, 408, 680, EAST, AWAKE),
+                (IMP, 280, 760, EAST, AWAKE), (IMP, 536, 760, EAST, AWAKE),
+                (SERGEANT, 990, 640, EAST, AWAKE), (SERGEANT, 990, 720, EAST, AWAKE), (SERGEANT, 990, 800, EAST, AWAKE),
+                (SERGEANT, 990, 870, EAST, AWAKE)]),
     ("pit", [(KNIGHT, 1104, 500, EAST, AWAKE), (KNIGHT, 1104, 780, EAST, AWAKE)]),            # by the baron's bones
-    ("circle", [(IMP, 420, 932, SOUTH, AWAKE), (IMP, 620, 936, SOUTH, AWAKE), (IMP, 820, 932, SOUTH, AWAKE),
-                (IMP, 1000, 940, SOUTH, AWAKE), (CG, 520, 936, SOUTH, AWAKE), (CG, 900, 936, SOUTH, AWAKE)]),
+    ("circle", [(IMP, 620, 936, SOUTH, AWAKE), (IMP, 740, 932, SOUTH, AWAKE), (IMP, 860, 940, SOUTH, AWAKE),
+                (IMP, 990, 930, SOUTH, AWAKE), (CG, 420, 932, SOUTH, AWAKE), (CG, 500, 932, SOUTH, AWAKE)]),
     ("gods", [(REVENANT, -40, 260, EAST, AWAKE), (REVENANT, -40, 640, EAST, AWAKE), (MANCUBUS, -100, 448, EAST, AWAKE)]),
     ("bridge", [(IMP, 300, -48, EAST, AWAKE), (IMP, 550, -48, EAST, AWAKE), (IMP, 780, -48, EAST, AWAKE)]),
     ("pocket", [(CACO, 960, -330, NORTH, AWAKE), (CACO, 1072, -330, NORTH, AWAKE), (CACO, 1016, -200, NORTH, AWAKE)]),
