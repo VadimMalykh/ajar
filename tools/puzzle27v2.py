@@ -96,6 +96,16 @@ READINGS (where the outline does not say, the plainest reading; each numbered, t
     "both": SR at both times, on the eve open from FR (the lever's room) and its SB's twin taking any wide door, which is
     then a doorway on the eve like any other; its old self AFTER is the door in SB (as MAP27's plain night room: NIGHT
     hung on the eve in the brass frame's twin). `python3 tools/puzzle27.py sr` runs the level's check under each.
+19. (OWN_X, 2026-12-18: the study "BLUE elsewhere", Vadim's "could we put blue door in some other place at least?") The
+    own door BLUE away from SB, on the level as built (VARIANT BSR), its rules in own_moves() and the switches OWN_T,
+    OWN_STAND (a door stand: any door leant, taken, swapped: night.zs, fitter.zs; OWN_STAND_ONLY: BLUE's alone),
+    OWN_NARROW (64: through the gate and the ten-year door; OWN_64 "game": it hangs in TF and G at both times by hinge.zs's
+    width rule, OWN_EVE_HANG the reading of a hang on the eve, where its far side has no copy), GATE_LETS_OWN, G_NARROW,
+    FD_FOUND_WAY (the found door as found joins PK and FR AFTER). Stands: a door on one is at (OWN_AT, OWN_T): STANDP,
+    TY_STAND, FD_STAND. The walks AFTER folded with what the hand is stopped by (after_extra: HB, GB). Not modelled: a
+    door wider than 64 carried through the ten-year door hung in G (the scripts let it: G is not in hinge.zs Narrow; it
+    needs the found door out of the hand, so a stand); tools/puzzle27.py's study counts the states where it could.
+    `python3 tools/puzzle27.py study NAME ...` runs them.
 """
 import sys
 import heapq
