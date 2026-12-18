@@ -596,7 +596,7 @@ def _build(m, t):
             c.line(a, b, mid=tx, dontpegbottom=True)
     # THEN the door from the back lane, locked for the night (AjarThenLocked); NOW the breach
     dx1, dx2 = SHOP_DOOR
-    th.room((dx1, sy2_, dx2, by1), floor=BL, ceil=BL, wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF",
+    th.room((dx1, sy2_, dx2, by1), floor=BL, ceil=BL, wall=ajarmap.bolt_face(dx2 - dx1), ftex="AJTRIMF", ctex="AJTRIMF",
             light=LIGHT["back"][THEN])
     for y in (sy2_, by1):
         th.line((dx1, y), (dx2, y), special=130, args=(LOCKED_TID,), playeruse=True, repeatspecial=True, exact=True)
