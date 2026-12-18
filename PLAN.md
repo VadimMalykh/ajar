@@ -694,6 +694,10 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
+  secret night room's BLUE leans beside its own frame. Another place needs a model round first (the readings of
+  2026-12-16 lost the level with BLUE elsewhere): "Vadim's play notes of 2026-12-18", "MAP27: BLUE somewhere else",
+  at the end. Not built.
 - **Vadim, 2026-12-11: "map27 - ok"**, asked of the mends of both play notes of 2026-12-08 and of the secret way's
   clues together. Taken as: the mends and the clues are seen and stand. He named none of the things below that are
   marked "still owed", "his to say" or "offered": they stay as they are, his to ask for.
@@ -65008,6 +65012,28 @@ MAP29. (The same kind of fault as MAP17's LABELS on 2026-12-16 and the post abov
 **What was built.** `map_secondfix_town.run()` lays a bay's picture as one picture on its 64 (`whole=`), whatever
 cuts the line. A scan of the two maps for a bay picture begun again inside its 64: empty at every time. Pictures of
 the gate at MAP30's four times and in MAP29, before and after.
+
+### The last rounds (2026-12-18, the session)
+
+`door-widths` merged by itself (main d7bdf24): its packed package byte for byte the one the worker tested. `notes-07-17`
+and `notes-porch-30` joined and merged as one (main aaaca20). The joined package against main's differs in MAP07,
+MAP10, MAP22, MAP28, MAP29, MAP30, the pictures and test scripts named above, nothing else (classic identical); MAP07
+is the bytes one worker tested, MAP10, MAP22 and MAP30 the bytes the other tested; MAP28 and MAP29 are where the three
+tasks meet, so their tests ran again on the packed package, 0 failed: MAP28 3 (138 checks), 10 (127), 13 (30); MAP29 1
+(49), 13 (54); and MAP07 3 (6). The build's squarecheck 0 in every map and time, doorfacecheck 0 of 895 faces, MAP07's
+proof as before.
+
+### MAP27: BLUE somewhere else than beside its frame (Vadim, 2026-12-18; the model first, nothing built)
+
+**Vadim**: "Map27 - secret exit is better, but could we put blue door in some other place at least?"
+
+The secret night room's BLUE leans in the room itself because the model of 2026-12-16 found every other reading tried
+then unsound ("MAP27: the secret night room, the model", "... with a door of its own", above): leaning in the found
+room it is taken before the lever is pulled and can be hung nowhere; free in the house it is hung in a frame of the row
+and the gate is never whole again. So another place is a design with its own model round, not a move of a thing. Task
+`map27-blue-model` (a worker on Opus, the model only) runs the readings: BLUE wide on a door stand in the found room
+or the pocket; BLUE narrow (64, an ordinary Ajar door, the frame 64) leaning or on a stand at each place AFTER. Its
+figures and the session's proposal follow in a section of their own; in "Owed" under MAP27 until built or dropped.
 
 ### MAP33: the goes help each other (an idea) (Vadim, 2026-12-18; nothing designed, nothing built)
 
