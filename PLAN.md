@@ -694,6 +694,10 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
+  secret night room's BLUE leans beside its own frame. Another place needs a model round first (the readings of
+  2026-12-16 lost the level with BLUE elsewhere): "Vadim's play notes of 2026-12-18", "MAP27: BLUE somewhere else",
+  at the end. Not built.
 - **Vadim, 2026-12-11: "map27 - ok"**, asked of the mends of both play notes of 2026-12-08 and of the secret way's
   clues together. Taken as: the mends and the clues are seen and stand. He named none of the things below that are
   marked "still owed", "his to say" or "offered": they stay as they are, his to ask for.
@@ -1367,6 +1371,12 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   It had passed that morning on main's e76a8b7 package; the round ran at a load average of 34 to 40. Not found:
   the load, or something main brought. To do: run `tools/smoke_MAP33_6.cfg` on main's package on a quiet machine;
   if it still fails, find what changed since e76a8b7. Details in "MAP33: the wrecks and the scorched walls".
+- **An idea, to design (Vadim, 2026-12-18): the goes help each other.** "Level idea was that several temporal
+  copies are going through the map together. But in practice they only place where they're really together is the
+  last room. Maybe we can at least add something like, in my earlier go I see something that would help me later."
+  Nothing designed; Claude's candidates (a setting read through glass, a secret left open, the floor that was
+  walked, help passed forward by hand) in "Vadim's play notes of 2026-12-18", "MAP33: the goes help each other",
+  at the end.
 
 ### MAP34 "Borrowed Time"
 
@@ -63667,7 +63677,8 @@ the rock with a snapped joist across each at -123, two boards rotted through (NO
 - MAP07's pool is x 200..328 (MAP28's x 288..416): in MAP07 the deck's east edge, the east parapet's corner and a
   post lie over its west part (the pieces win; the water shows round them).
 - MAP28 NOW has steps up out of the ravine's east half (a worn path, x 544..800) with boulders and weeds; MAP07 has
-  only the west steps. MAP07 keeps its SHELF (the sky down to 48 along the far bank's foot) and its horizons; MAP28
+  only the west steps (until 2026-12-18: MAP07 has the path now, and both have what is left of the low road's mouth:
+  "Vadim's play notes of 2026-12-18", at the end). MAP07 keeps its SHELF (the sky down to 48 along the far bank's foot) and its horizons; MAP28
   has the far bank as open ground.
 - MAP28 NOW has the blasting box, rusted, on the hillside (x 88..112, y 2132..2156); MAP07 has not (not asked for).
 - The notice: MAP28 NOW hides its fallen board once the bridge's cause is set, so after the blast there is no notice;
@@ -64860,3 +64871,211 @@ is Claude's (Fable), read from this file only; nothing was tried in the engine a
   open is the game's own answer, but its colour must not be one the level uses); no way back, or one; a quiet stretch
   before the gallery, so that the flood is still the peak; what he has left for the flood, whose balance is owed
   already; the places' ground in AFTER's band; the cost in monsters and frame rate.
+
+## Vadim's play notes of 2026-12-18 (a Google Doc: seven notes, six screenshots)
+
+Read whole, the six pictures seen. MAP07, MAP17, MAP20, MAP22 (the square) and MAP30 were mended (below, as built);
+MAP27's and MAP33's notes are designs to come and stand in "Owed" under their maps.
+
+### MAP07 (and MAP28 NOW): the ravine's east end: the worn path, and what is left of the low road's mouth (task `notes-07-17`; the making by a worker on Opus)
+
+**Vadim** (his image1: MAP07, in the ravine at its east end, the medikit before the end wall): "Map07 - we added bridge
+left-overs, but this far side is looking solid as in map28 there was some way-out there. Can we add something, some
+debris maybe?" And, to the session's question whether a real path up or only rubble: "something, not necessaraly paht
+up, just looks strange why it's just solid wall there even though later we have hole there".
+
+**What "there" is.** The ravine's east end, x 800. MAP28 THEN has the low road's mouth in that wall (y 2448..2544, its
+portal of dressed stone, the plate DEPOT, the stream running in): the hole he means. MAP28 NOW had the worn path up
+the rock in that corner (x 544..800) and no trace of the mouth; MAP07, which is that hill NOW at night, had neither:
+plain rock. So the trace was missing in both.
+
+**Decided (the session).** One place at one time, built once in `tools/map_return_hill.py` and the same in MAP28 NOW and
+MAP07: the bank came down over the tunnel's mouth, and the path is worn over the slide.
+- **The path in MAP07**: MAP28 NOW's as it is (the same eight rises, ragged treads, boulders, weeds, pictures), from
+  `map_return_hill.east_path()` and `east_path_laid()`, which MAP28's own piece() now uses too; under MAP07's night
+  light. It is a real way up to the hillside; MAP07's PUZZLE counts the ravine as "hillside", so the proof is as it was.
+- **The mouth forty years on** (`NOW_PORTAL`, `gfx_return_hill.portal_now()`: THEN's portal picture aged): on the end
+  wall AJ28HQ2 (y 2544..2592, the north jamb: weathered, cracked, mossed, a quoin fallen out, the cornice gone) and
+  AJ28HQM (y 2512..2544, the mouth packed with rock and earth to the lintel, dark gaps at its top), the DEPOT plate
+  rusted and hanging by one fixing; before it `MOUTH_HEAP`, two fallen stones (14 and 7 high) on a rubble flat
+  (AJ28HRB, x 720..800, y 2520..2548). Nothing of it is a way.
+- **What shows and what is buried**: the north jamb, the north 32 of the mouth, the lintel's north stones and the plate
+  show; the south jamb, the mouth's south part (y 2448..2512) and the lintel over it lie under the path's top step.
+- **Moved**: MAP07's spectre (700, 2500) to (656, 2532); the medikit (760, 2560) to (712, 2536) in MAP07 and in MAP28
+  NOW (a boulder of the path stood on it in MAP28).
+
+**Checked.** MAP07's proof "solvable in 12 door actions, 268139 states, 0 stuck", as main's. MAP28 THEN unchanged (the
+two textmaps compared: every differing line lies NOW in x 224..800, y 2512..2592; THEN's portal pictures identical).
+mapcheck MAP07 the same 7 problems (1621 sectors), MAP28 the same 11; thingcheck, itemcheck 0; budget of both as
+main's. Smoke, 0 failed: MAP07 1 (38 passed), 2, and the new MODE 3 (`src/zscript/map07test.zs`,
+`tools/smoke_MAP07_3.cfg`: nine views, the player up the path and down, a demon-sized body up and down: 6 checks; on
+main's map 3 of them fail); MAP28 3 (142), 7 (101), 9 (66), 10 (129), 13 (31), 17 (views). Pictures before and after
+from his standpoint in MAP07, the same spot in MAP28 NOW, and THEN's mouth beside NOW's.
+
+**His to judge.** The path in MAP07 (a second way up out of the ravine: he asked for less). The portal's pale stone is
+the brightest thing in the night ravine; the plate hangs turned on its one fixing. **Still different from MAP28 NOW**:
+MAP07's own pool, its horizon beyond x 800, no blasting box.
+
+### MAP17: where the torn sheets hung (task `notes-07-17`; the making by a worker on Opus)
+
+**Vadim** (his image6: the hall's wall with the bay's shutter, the two torn stubs beside it): "Map17 - maybe we could
+get some better clue that this was the full list before (you know wall color a bit different under former piece of
+paper)?"
+
+**What was built.** Under each stub the wall is unfaded where the rest of the sheet hung (`gfx_dispatch.unfaded()`,
+called from `stub()` in both of its branches; pictures AJDNS1, AJDNS2): the sheet's width and tilt, from the tear to
+where its foot was (about 36 by 40), the wall's own colour 0.89 as bright and 1.15 as saturated, none of the wall's
+worn patches or scuffs inside, broken dust lines down its sides and along its foot, its top meeting the torn edge.
+The torn-off parts elsewhere and the whole sheet on the shutter are as they were. MAP17 MODE 1 83 passed, 0 failed;
+MODE 5 has three views more (from where he stood, each stub close).
+
+### MAP20 and ten other maps: a steel leaf wider than its picture (task `door-widths`; the making by a worker on Opus)
+
+**Vadim** (his image5: MAP20's changing room, the steel door in the north wall beside the rules): "Map20 - should this
+door look this way? I also saw same in other maps too, if it's a bug please check other similar places too".
+
+**The cause.** A bug. The changing room's back stair's door (built 2026-12-17, `map_highwater.CR_STAIR_DOOR`, x 16..112)
+is 96 wide and `ajarmap.bolted()` gave every leaf AJBOLT, which is 64 wide: one picture and half of the next. The same
+in every steel leaf wider than 64: 356 faces in main's two packages (a door's two faces, in each copy of a time).
+MAP28's three 96-wide doors (the goods door on the 13th, the depot shop's, the theatre store's) showed one and a half
+as MAP20's; the 128, 192, 448 and 640 wide ones showed two or more whole pictures side by side, so one slab read as a
+pair or a row of doors: MAP11's pens' and closet shutters (192, 128), MAP25's fire doors (128; 100 faces of AJBOLT, 36
+of AFTER's AJ0BOLT), MAP29's vault door (128), and the labs LEAK, AFTER, FOUND, NIGHT, BOOTH, UTURN.
+
+**The rule (the session's):** a door leaf's face is one picture as wide as the leaf, never a picture begun again or cut.
+
+**What was built.**
+- `tools/doorfacecheck.py` (new; `doorfacecheck.py PK3 [PK3 ...] all|MAPxx`): from the package alone, every door leaf
+  (a passage sector shut at the start or moved by a door special or by its tag, 3D-floor leaves too) whose face's
+  picture repeats, is cut, begins again or is laid from elsewhere than its edge; pieces of one face whose offsets carry
+  on count as one; AJ pictures only. Its `BY_DESIGN` list, each with its reason: the slatted shutters AJSHUT, AJ22FS,
+  AJ22FSN, AJ30AFSN, AJ30A2FS, and MAP27's bricked-up mouth AJGBRK27. `tools/build.py` runs it on ajar.pk3 after
+  squarecheck (about 5 s): a hit fails the build.
+- The steel leaf drawn for each width a mouth has: `gfx.bolt_leaf()` (the same steel, frame, three bands and lintel,
+  rivets about 24 apart), AJBOLT (64, its bytes as before) and AJBO0096, AJBO0128, AJBO0192, AJBO0448, AJBO0640;
+  AFTER's AJ0B0096 to AJ0B0640 (`look25_after.aged_bolt`). `ajarmap.bolt_face(width)` gives the picture and stops the
+  build on a width that has none; `ajarmap.steel()`, `bolted()` and `ajarthen.fire_door()` take it by their mouth's
+  width; the three places that named AJBOLT themselves (map_night's gate, map_found's gate W, map_return_depot's shop
+  door) too.
+- **MAP28's goods door stays two leaves** (the worker's call, kept): on the 15th it wears AJ28RSE, two leaves with a
+  paper strip over their seam, so on the 13th it wears the same two leaves without the paper (new AJ28RGD,
+  `gfx_return.goods()`), not a single leaf.
+
+**Checked.** doorfacecheck on the task's packages: 0 of 1093 faces in 96 maps. pkgdiff against main: the new pictures;
+the door sides of AFTER, BOOTH, FOUND, LEAK, MAP11, MAP20, MAP25, MAP28, MAP29, NIGHT, UTURN (classic: MAP11, MAP20,
+MAP25); nothing else, AJBOLT and AJ28RSE included. Smoke, 0 failed: MAP20 1 (157 passed), 14 (64), 15 (4), 16 (8), 17
+(8); MAP11 1 (27); MAP25 1 (116), 13 (14); MAP28 3 (140, TIMEOUT 900); MAP29 1 (50); LEAK 1, AFTER 1, FOUND 3 and 7,
+NIGHT 1, BOOTH 1, UTURN 1. mapcheck, thingcheck, itemcheck of the eleven generators as main's. Pictures before and
+after from his standpoint in MAP20 and of every other mended door, looked at by the session.
+
+**His to judge.** MAP25's fire doors, MAP11's shutters and MAP29's vault door read as a pair or a row of doors before
+and are one riveted slab now (they rise as one). **Seen, not mended:** AJSHUT's pull handle is in the middle of its 64
+picture, so a wide slatted shutter shows a pull every 64 (MAP32's 416-wide one six and a half).
+
+### The square with the bus: the depot's porch on the lane on two posts (task `notes-porch-30`; the making by a worker on Opus)
+
+**Vadim** (his image2: MAP22 THEN, in the lane, the porch with DEPOT on its edge over the wicket): "Map22 - we fixed the
+similar thing for yellow door exit, but here it's again, this thing above window is just hanging in the air now".
+
+On 2026-12-16 YELLOW's canopy in the yard got a pier and posts; the porch on the lane's side (`square22.DEPOT_PORCH`,
+x 416..512, y 384..448, a roof of 128..144 over the lane's ground at 0) was looked at then and left: it stood out 64
+from the fence with nothing under its outer edge.
+
+**What was built** (the session's decision: as the canopy). Two posts under its outer corners, 8 square, 4 in from its
+ends and its front (`square22.PORCH_POSTS`: x 420..428 and 500..508, y 388..396), from the lane's ground to the
+underside, the canopy's steel post drawn for 128 (`gfx_squarefix.post(h=)`: AJQPD0 by day, AJQPD forty years on;
+MAP30 AFTER AJ30AQPD by `after30.KIND_POST`); `square22.porch_posts()`, with the canopy's posts now from one shared
+`posts_under()`; a row in square22.TABLE. In every map and time that has the porch: MAP10 NOW, MAP22 THEN and NOW,
+MAP28 THEN, MAP29 THEN and NOW, MAP30 at its four times. The wicket (x 432..496 in the fence's line) is 52 behind the
+posts' line; 72 between the posts, 52 from a post to the fence; nothing stood near and nothing moved.
+- **Found in the making**: the east post is cut at x 504 by a grid line (MAP28's and MAP29's THEN) and by the lamps'
+  pools NOW, and each piece of a face began the 8-wide picture again (squarecheck: "columns +4"). The post's picture
+  is laid by its place in the world (`m.align`), so every piece shows its own part.
+
+**Checked.** squarecheck 0 in every map and time; proofs MAP10 9, MAP22 10, MAP29 8, MAP30 6 door actions, 0 stuck.
+pkgdiff: the three pictures and MAP10, MAP22, MAP28, MAP29, MAP30; the classic package identical. Smoke, 0 failed:
+MAP10 3; MAP22 1, 8; MAP28 3, 9, 10, 13; MAP29 1, 13, 19, 28; MAP30 2, 5, 10. mapcheck, thingcheck, itemcheck of the
+five as main's, no new SLOT. Pictures of the porch in every map and time, five views each, looked at by the session.
+
+### MAP30 (and MAP29): the back lane's gates and doors drawn in pieces (task `notes-porch-30`)
+
+**Vadim** (his image4: MAP30 by day, a white brick wall with two blue strips side by side): "Map30 - what's this? I mean
+that blue stripes."
+
+**What it is.** The yard gate of a house's back on the back lane L1 (AJ29LX: a whitewashed ground storey with a blue
+plank gate, 64 wide; the lane's east wall, x 1560, y -2304..-2240 NOW, `map_secondfix_town.LANE_BAYS["L1E"]`).
+**The cause**: the pools of the lane's bulkhead lamp cut that 64 into pieces of 8, 32 and 24, and each piece began
+the picture again, so the gate's left edge showed twice. The same in every bay picture of the lanes a pool cut (back
+doors AJ29LD, yard gates AJ29LY and AJ29LX, whitewashed walls AJ29LW): 7 places a time, at MAP30's four times and in
+MAP29. (The same kind of fault as MAP17's LABELS on 2026-12-16 and the post above.)
+
+**What was built.** `map_secondfix_town.run()` lays a bay's picture as one picture on its 64 (`whole=`), whatever
+cuts the line. A scan of the two maps for a bay picture begun again inside its 64: empty at every time. Pictures of
+the gate at MAP30's four times and in MAP29, before and after.
+
+### The last rounds (2026-12-18, the session)
+
+`door-widths` merged by itself (main d7bdf24): its packed package byte for byte the one the worker tested. `notes-07-17`
+and `notes-porch-30` joined and merged as one (main aaaca20). The joined package against main's differs in MAP07,
+MAP10, MAP22, MAP28, MAP29, MAP30, the pictures and test scripts named above, nothing else (classic identical); MAP07
+is the bytes one worker tested, MAP10, MAP22 and MAP30 the bytes the other tested; MAP28 and MAP29 are where the three
+tasks meet, so their tests ran again on the packed package, 0 failed: MAP28 3 (138 checks), 10 (127), 13 (30); MAP29 1
+(49), 13 (54); and MAP07 3 (6). The build's squarecheck 0 in every map and time, doorfacecheck 0 of 895 faces, MAP07's
+proof as before.
+
+### MAP27: BLUE somewhere else than beside its frame (Vadim, 2026-12-18; the model first, nothing built)
+
+**Vadim**: "Map27 - secret exit is better, but could we put blue door in some other place at least?"
+
+The secret night room's BLUE leans in the room itself because the model of 2026-12-16 found every other reading tried
+then unsound ("MAP27: the secret night room, the model", "... with a door of its own", above): leaning in the found
+room it is taken before the lever is pulled and can be hung nowhere; free in the house it is hung in a frame of the row
+and the gate is never whole again. So another place is a design with its own model round, not a move of a thing. Task
+`map27-blue-model` (a worker on Opus, the model only) runs the readings: BLUE wide on a door stand in the found room
+or the pocket; BLUE narrow (64, an ordinary Ajar door, the frame 64) leaning or on a stand at each place AFTER. Its
+figures and the session's proposal follow in a section of their own; in "Owed" under MAP27 until built or dropped.
+
+### MAP33: the goes help each other (an idea) (Vadim, 2026-12-18; nothing designed, nothing built)
+
+**Vadim** (his image3: go 2 of 3, in the gallery, looking through a window into a hall full of company; the table of
+what go 1 does on the screen): "Map33 - level idea was that several temporal copies are going through the map together.
+But in practice they only place where they're really together is the last room. Maybe we can at least add something
+like, in my earlier go I see something that would help me later (because from time to time I see my future way)?"
+
+What the level has of this now: the future seen (a hall's posts and the gallery's fallen: bodies where a later go will
+have killed), the gantry (go 1 fires down into the hall a later go fights in), the plates, the last hall with all
+three. He is right that between the start and the last hall a go mostly passes the others' ground behind glass and
+nothing he sees there is of use to him.
+
+Everything below is Claude's (Fable), read from this file and third.zs's head only: candidates to choose from, nothing
+tried in the engine. The rule each has to keep is the level's own: what an earlier go sees of a later part is that part
+**as the later self will have left it** (as the gallery's fallen), fixed by the level and enforced by nothing, so no
+watch and no paradox comes of it.
+
+1. **A setting read through glass.** In go 1, from a window onto part 2's ground, a control desk as go 2 will have
+   left it: three valve wheels or breakers in a pattern (up, down, up), a lamp green over them. In go 2 he comes to
+   that desk from the other side with every lamp red: the pattern he saw ten minutes ago opens the store beside it
+   (a secret, or the shorter way round a fight); without it the desk can be tried out, and each wrong try costs
+   something (a closet of company opens). What he sees is his own hand's work, so it is true by the
+   time he does it. The same once more from part 2 onto part 3, harder (seen from far, or partly hidden).
+2. **A secret left open.** Through a window in go 1 or go 2, a later part's wall panel stands open and the niche
+   behind it is empty: the later self will have found it. He learns that there is a secret there and where; how it
+   opens is still his to find when he gets there.
+3. **The floor that was walked.** A later part's room with a bad floor (plates that call company, or a crusher's
+   lane) seen from the gantry or a gallery in an earlier go: the plates the later self stepped on are scorched or
+   bloody, the clean ones are the way. He has to carry the path in his head into the later go.
+4. **Which way the later self came out.** Two doors out of a later part's room, seen from an earlier go: one stands
+   open with bodies before it, the other shut and clean. The open one is the ambush he will have fought; the shut one
+   was the quiet way he will not have known. Seen early, he knows better than his later self did; if he then takes
+   the quiet way, what go 1 saw was not what happened: this one needs the level's "nothing is enforced" said aloud,
+   or it is dropped.
+5. **Help passed forward by hand** (the other direction, an earlier go helps a later one, as the gantry does): a
+   hatch or chute between two parts; what go 1 drops into it (a box of rockets he can spare, a key he does not need)
+   lies in the later part's tray when that go comes by. The record already holds what go 1 did and when; whether a
+   thing dropped in a recorded go can be made to lie there in the next is a question for third.zs (a lab).
+
+Claude's view: 1 is the idea as he says it ("I see something that would help me later"), costs one new device (a desk
+whose state is drawn by go) and no change to the record; 2 is nearly free and could go with it; 3 is 1 again in
+another dress; 5 answers "together" best but is the only one that needs the engine asked. Before a design: look in
+this file's table of ideas whether a setting read through a window is used elsewhere, and where in the built level a window onto a later part is near enough to read a desk through (the gallery's
+windows, the gantry, the boxes).
