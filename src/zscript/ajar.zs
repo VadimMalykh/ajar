@@ -1867,6 +1867,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP17" && mode == 12) { GalleryScript(mo, t); return; }         // MAP17's wing, the classic package's (map17wing.zs)
 		if (level.mapname ~== "MAP14" && mode >= 3) return;     // and MAP14's fitters' store, the classic package's (map14store.zs)
 		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)
+		if (level.mapname ~== "MAP07" && mode == 3) return;     // and MAP07's east path out of the ravine (map07test.zs)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)

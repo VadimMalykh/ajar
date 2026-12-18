@@ -26,6 +26,11 @@
                              MAP07's rock (AJ7XR) down to z 0, under it dressed stone jambs round the mouth (z 0..-128)
                              and the lintel (z 0..-32) with the plate DEPOT and an arrow (64 by 24, MAP07's midnight
                              blue and gilt). One drawing of 192 columns, column m at y 2592 - m, cut in three
+  AJ28HQ2, AJ28HQM           NOW: what shows of it forty years on north of the path's top step (portal_now; 160 high,
+                             lower textures laid from the strip's 32): the north jamb (48) and the mouth's north end
+                             (32), the stones weathered, cracked, mossed, a quoin fallen out, the mouth packed with the
+                             fall up to the lintel, the plate hanging by its north fixing, rusted
+  AJ28HRB                    (flat) NOW: the rubble of the fall before the mouth (rubble_flat)
 THE GOODS CELLAR (2026-12-10, map_return_hill.cellar; hoist()): THEN painted steel and new wood, NOW forty years of rust and
 rot. On MAP07's rock (AJ7XR) where a picture stands on a wall:
   AJ28HCB, AJ28HCR           the hoist's car: its barred sides (a mid texture, 64 by 96, see-through), THEN / NOW
@@ -577,6 +582,19 @@ def wood_end_west(out):
 def portal(out):
     """The low road's portal (see the docstring): 192 by 640, column m at y 2592 - m (the ravine's side of x 800 is laid
     from north to south), row r at z 512 - r. Returns the three pieces: P2 (m 0..48), PL (48..144), P1 (144..192)."""
+    im = portal_image(out)
+    w, h = im.w, im.h
+    pieces = []
+    for m1, m2 in ((0, 48), (48, 144), (144, 192)):
+        p = Img(m2 - m1, h)
+        for y in range(h):
+            p.px[y * p.w:(y + 1) * p.w] = [list(q) for q in im.px[y * w + m1:y * w + m2]]
+        pieces.append(p)
+    return pieces
+
+
+def portal_image(out):
+    """portal()'s drawing whole, 192 by 640."""
     rock = unpng(out["textures/AJ7XR.png"])
     w, h = 192, 640
     im = Img(w, h)
@@ -618,13 +636,183 @@ def portal(out):
     im.rect(cx - 1, py + 17, cx + 2, py + 22, GILT)                # the arrow: straight on
     for k in range(4):
         im.rect(cx - k, py + 14 + k, cx + k + 1, py + 15 + k, GILT)
+    return im
+
+
+PORTAL_NOW_W = 80               # NOW only m 0..80 shows (y 2592..2512): south of it the path's top step is the slide
+
+
+def portal_now(out):
+    """NOW: what is left of the low road's portal forty years on (map_return_hill.NOW_PORTAL; Vadim's note of 2026-12-18:
+    "looks strange why it's just solid wall there even though later we have hole there"). portal()'s drawing, column m
+    as there (y 2592 - m), row y at z 32 - y: a lower texture on x 800, laid from the strip's 32 behind the end wall
+    down to the ravine's floor (160). THEN's stones where THEN has them, weathered grey, cracked, mossed in their joints
+    and at the foot, dirt run down from the cornice; one quoin of the north jamb fallen out (its hollow; it lies in the
+    heap before the mouth), the cornice broken off where the slide took it. The mouth packed with the fall, rock and
+    earth up to the lintel's soffit with dark gaps under it. The DEPOT plate hangs by its north fixing, rusted, its
+    place on the lintel paler with a rust run from the fixing. Returns AJ28HQ2 (m 0..48: the north jamb) and AJ28HQM
+    (48..80: the mouth's north end and the lintel over it); m 80..192 lies under the slide."""
+    from gfx_bus import mix
+    rock = unpng(out["textures/AJ7XR.png"])
+    then = portal_image(out)
+    W, H, Z = then.w, 160, 480                                     # THEN's row of z 32
+    r = random.Random(2880)
+    im = Img(W, H)
+    stone = set()
+    for y in range(H):
+        for m in range(W):
+            t = then.px[(Z + y) * W + m]
+            if t[:3] != rock.px[((Z + y) % rock.h) * rock.w + (m + 32) % 64][:3]:
+                stone.add((m, y))
+                im.px[y * W + m] = list(t)
+            else:                                                  # the rock laid as NOW's lower is (from z 32)
+                im.px[y * W + m] = list(rock.px[(y % rock.h) * rock.w + (m + 32) % 64])
+    plate = (64, 36, 128, 60)                                      # THEN's plate (m, y): its place on the lintel
+    sheet = Img(64, 24)
+    for y in range(24):
+        for x in range(64):
+            sheet.px[y * 64 + x] = list(then.px[(Z + 36 + y) * W + 64 + x])
+    mouth = (48, 64, 144, H)                                       # under the lintel's soffit
+    # the stones weathered: greyed and darkened, the plate's place less so; dirt run down from the cornice
+    for (m, y) in sorted(stone):
+        c = im.px[y * W + m][:3]
+        if plate[0] <= m < plate[2] and plate[1] <= y < plate[3]:
+            c = shade(STONE, r.uniform(0.9, 0.97))                 # under the plate forty years: the stone as it was
+            im.px[y * W + m] = list(mix(c, (124, 118, 106), 0.18)) + [255]
+        else:
+            im.px[y * W + m] = list(shade(mix(c, (112, 108, 100), 0.5), r.uniform(0.92, 1.04))) + [255]
+    for _ in range(16):
+        m, n = r.randrange(4, PORTAL_NOW_W), r.randint(10, 60)
+        for y in range(26, 26 + n):
+            if (m, y) in stone:
+                c = im.px[y * W + m][:3]
+                im.set(m, y, shade(c, 0.78 + 0.2 * (y - 26) / n))
+    for _ in range(2):                                             # rust run from the plate's fixings
+        m0 = (66, 126)[_]
+        for y in range(40, 40 + r.randint(14, 22)):
+            for m in (m0, m0 + 1):
+                if (m, y) in stone:
+                    im.set(m, y, mix(im.px[y * W + m][:3], RUST, 0.55 - 0.02 * (y - 40)))
+        im.rect(m0, 37, m0 + 2, 39, (40, 30, 24))                  # the fixing's hole
+    # cracks through the stones, the lintel's north stone across
+    def crack(m, y, n, dm, dy):
+        for _ in range(n):
+            if (m, y) in stone:
+                im.set(m, y, shade(im.px[y * W + m][:3], 0.5))
+            m += dm if r.random() < 0.7 else 0
+            y += dy if r.random() < 0.7 else r.choice((-1, 0, 1))
+    crack(24, 33, 30, 1, 1)
+    for _ in range(4):
+        crack(r.randrange(14, 48), r.randrange(66, 150), r.randint(6, 14), r.choice((-1, 1)), 1)
+    # the cornice broken off where the slide came down, and chipped
+    for m in range(70, W):
+        for y in range(26, 32):
+            im.px[y * W + m] = list(rock.px[(y % rock.h) * rock.w + (m + 32) % 64])
+            stone.discard((m, y))
+    for m in range(30, 38):
+        for y in range(26, 26 + r.randint(2, 5)):
+            im.set(m, y, shade((70, 66, 60), r.uniform(0.8, 1.0)))
+    # one quoin of the north jamb fallen out (THEN's third block, m 26..48, y 96..112): its hollow
+    for y in range(96, 112):
+        for m in range(26, 48):
+            d = min(m - 26, 47 - m, y - 96, 111 - y)
+            im.set(m, y, shade((30, 27, 24), 0.7 + 0.12 * min(d, 3) + r.uniform(-0.05, 0.05)))
+            stone.discard((m, y))
+    for m in range(27, 47):                                        # what crumbled into its floor
+        for y in range(110 - r.randint(0, 2), 112):
+            im.set(m, y, shade(EARTH_NOW, r.uniform(0.7, 1.0)))
+    # the mouth packed with the fall: earth and rock to a ragged top under the soffit, dark gaps over it
+    x1, y1, x2, y2 = mouth
+    top = [y1 + 3 + int(5 * abs(math.sin(m * 0.37)) + r.randint(0, 4)) for m in range(x1, x2)]
+    for m in range(x1, x2):
+        for y in range(y1, y2):
+            if y < top[m - x1]:
+                im.set(m, y, shade((14, 12, 12), r.uniform(0.8, 1.3)))
+            else:
+                im.set(m, y, shade(EARTH_NOW, r.uniform(0.75, 1.05) * (0.7 if y - top[m - x1] < 2 else 1)))
+    for _ in range(70):                                            # the stones in it, more toward the foot
+        cx, cy = r.randrange(x1 - 2, x2 + 2), y1 + int((y2 - y1) * r.random() ** 0.7)
+        rx, ry = r.randint(3, 8), r.randint(2, 6)
+        g = shade((84, 82, 80), r.uniform(0.75, 1.2))
+        for y in range(cy - ry, cy + ry + 1):
+            for m in range(cx - rx, cx + rx + 1):
+                if not (x1 <= m < x2 and y1 <= y < y2) or y < top[m - x1] + 1:
+                    continue
+                if ((m - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1:
+                    f = 1.15 if y < cy - ry * 0.4 else 0.7 if y > cy + ry * 0.5 else 1.0
+                    im.set(m, y, shade(g, f * r.uniform(0.94, 1.04)))
+    for m in range(x1, x2):                                        # the soffit's shadow on the fill's top
+        im.set(m, top[m - x1], shade((40, 36, 30), r.uniform(0.8, 1.1)))
+    # moss: in the joints under each stone's top, along the foot, in patches
+    for (m, y) in sorted(stone):
+        if not (0 <= m < W and 0 <= y < H):
+            continue
+        above = (m, y - 1) in stone
+        if (not above and r.random() < 0.3) or (y > 140 and r.random() < 0.22):
+            im.set(m, y, shade(MOSS_NOW, r.uniform(0.8, 1.15)))
+    for _ in range(9):
+        cx, cy = r.randrange(0, PORTAL_NOW_W), r.randrange(60, H)
+        for _ in range(r.randint(6, 16)):
+            m, y = cx + r.randint(-3, 3), cy + r.randint(-2, 2)
+            if (m, y) in stone:
+                im.set(m, y, shade(MOSS_NOW, r.uniform(0.75, 1.1)))
+    for m in range(0, PORTAL_NOW_W):                               # earth come down over the foot
+        for y in range(H - r.randint(2, 7), H):
+            im.set(m, y, shade(EARTH_NOW, r.uniform(0.7, 1.0)))
+    # the plate, hanging by its north fixing (m 66, y 38): turned a quarter down, rusted, its shadow on what is behind
+    hang = Img(24, 64, (0, 0, 0, 0))
+    for y in range(64):
+        for x in range(24):
+            hang.px[y * 24 + x] = list(sheet.px[(23 - x) * 64 + y])
+    hang = rusted(hang, 2881, 0.12)
+    px0, py0 = 66 - 23, 38
+    for y in range(64):
+        for x in range(24):
+            if hang.px[y * 24 + x][3]:
+                m, yy = px0 + x + 2, py0 + y + 2
+                if 0 <= yy < H:
+                    im.set(m, yy, shade(im.px[yy * W + m][:3], 0.45))
+    for y in range(64):
+        lean = y // 32                                              # (hanging a hair off plumb)
+        for x in range(24):
+            p = hang.px[y * 24 + x]
+            if p[3]:
+                im.set(px0 + x + lean, py0 + y, p[:3])
+    im.rect(65, 37, 68, 40, (92, 58, 36))                          # the fixing that holds it
     pieces = []
-    for m1, m2 in ((0, 48), (48, 144), (144, 192)):
-        p = Img(m2 - m1, h)
-        for y in range(h):
-            p.px[y * p.w:(y + 1) * p.w] = [list(q) for q in im.px[y * w + m1:y * w + m2]]
+    for m1, m2 in ((0, 48), (48, PORTAL_NOW_W)):
+        p = Img(m2 - m1, H)
+        for y in range(H):
+            p.px[y * p.w:(y + 1) * p.w] = [list(q) for q in im.px[y * W + m1:y * W + m2]]
         pieces.append(p)
     return pieces
+
+
+EARTH_NOW, MOSS_NOW = (96, 78, 58), (72, 98, 52)
+
+
+def rubble_flat():
+    """AJ28HRB (64 by 64, wrapping): the fall before the mouth NOW, on the ravine's floor: chips of the rock and of the
+    portal's dressed stone (weathered) in earth, a weed or two."""
+    from gfx_bus import mix
+    r = random.Random(2882)
+    im = Img(64, 64)
+    for y in range(64):
+        for x in range(64):
+            im.set(x, y, shade(EARTH_NOW, r.uniform(0.7, 1.0)))
+    for _ in range(46):
+        cx, cy, rx, ry = r.randrange(64), r.randrange(64), r.randint(2, 6), r.randint(2, 5)
+        g = shade((84, 82, 80), r.uniform(0.75, 1.2)) if r.random() < 0.8 else mix(STONE, (112, 108, 100), 0.42)
+        for y in range(cy - ry, cy + ry + 1):
+            for x in range(cx - rx, cx + rx + 1):
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1:
+                    f = 1.12 if y < cy - ry * 0.4 else 0.72 if y > cy + ry * 0.5 else 1.0
+                    im.set(x % 64, y % 64, shade(g, f * r.uniform(0.94, 1.04)))
+    for _ in range(5):
+        x, y = r.randrange(64), r.randrange(64)
+        for _ in range(r.randint(4, 8)):
+            im.set((x + r.randint(-2, 2)) % 64, (y + r.randint(-2, 2)) % 64, shade(MOSS_NOW, r.uniform(0.8, 1.2)))
+    return im
 
 
 # --- the goods cellar (map_return_hill.cellar) ------------------------------------------------------------------------
@@ -910,4 +1098,7 @@ def make(out):
     out["textures/AJ28HTN.png"] = trestle(True).png()
     for name, im in zip(("AJ28HP2", "AJ28HPL", "AJ28HP1"), portal(out)):
         out[f"textures/{name}.png"] = im.png()
+    for name, im in zip(("AJ28HQ2", "AJ28HQM"), portal_now(out)):    # NOW (map_return_hill.NOW_PORTAL)
+        out[f"textures/{name}.png"] = im.png()
+    out["flats/AJ28HRB.png"] = rubble_flat().png()
     hoist(out)                                                            # the goods cellar

@@ -1,0 +1,188 @@
+// MAP07's ravine, its east end (tools/map_hinges7.py: the way up out of the east half, MAP28 NOW's worn path, and what
+// is left of the low road's mouth beside it, map_return_hill.east_path(); Vadim's notes of 2026-12-18): MODE 3.  MAP=MAP07 MODE=3 tools/smoke.sh <dir>
+// (tools/smoke_MAP07_3.cfg shoots at 70 n). First the views (the same spots before and after: each view's line says
+// what it shows), then by real walks: the player from the ravine's floor up the path onto the hillside and down it
+// again, and a body as wide as the ravine's demons and spectres (radius 30) moved up it a step of 8 at a time
+// (TryMove: the steps it can climb, the bodies it cannot pass) and down again.
+// Scaffolding: god mode and no target; every monster taken away at the start (the views are of the places, and
+// nothing is to stand in the walks' way); the player posed from one part to the next.
+
+class SmallHoursPathTest : EventHandler
+{
+	const WALKKEY = 0x1900;
+	const PIT = -128;
+	int tic, cur, tt, checks, fails, viewN;
+	bool finished;
+	Actor body;
+
+	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() == 3 && level.mapname ~== "MAP07"; }
+	bool Seg(int n)
+	{
+		bool now = tic >= cur && tic < cur + n;
+		if (now) tt = tic - cur;
+		cur += n;
+		return now;
+	}
+	bool At() { return Seg(1); }
+	// a slot of 70 tics: its view posed at its first tic, shot by the cfg 54 tics on
+	bool Slot() { if (Seg(69)) {} return At(); }
+	void Check(string what, bool ok, string info = "")
+	{
+		checks++;
+		if (!ok) fails++;
+		Console.Printf("AJARTEST %s=%d%s%s", what, ok, info != "" ? "  " : "", info);
+	}
+	void Info(string s) { Console.Printf("AJARTEST info %s", s); }
+	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+	string Where(Actor a) { return a ? String.Format("(%.1f,%.1f,%.1f)", a.pos.x, a.pos.y, a.pos.z) : "gone"; }
+	static bool Near(double a, double b) { return abs(a - b) < 0.5; }
+
+	// --- the player's controls (as map28hilltest.zs) ------------------------------------------------------------------
+	int fwd;
+	void Keys(int f = 0) { fwd = f; }
+	void Drive(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		if (!pp || !fwd) return;
+		pp.player.cmd.forwardmove = fwd;
+		pp.HandleMovement();
+	}
+	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
+	{
+		mo.SetOrigin((x, y, FloorAt((x, y))), false);
+		mo.angle = ang;
+		mo.pitch = pitch;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		Keys();
+	}
+	void View(Actor mo, string what, Vector2 p, double ang, double pitch = 0)
+	{
+		Pose(mo, p.x, p.y, ang, pitch);
+		Info(String.Format("view %d: %s", viewN++, what));
+	}
+	// steer toward the first of `way` not yet reached (within 10), walking
+	void Steer(Actor mo, Array<double> way)
+	{
+		while (way.Size() >= 2 && (mo.pos.xy - (way[0], way[1])).Length() < 10) way.Delete(0, 2);
+		if (way.Size() < 2) { Keys(); return; }
+		Vector2 d = (way[0], way[1]) - mo.pos.xy;
+		mo.angle = VectorAngle(d.x, d.y);
+		Keys(WALKKEY);
+	}
+	// the body: a step of at most 8 toward the first of `way` not yet reached, by TryMove (it climbs 24 at most, as a
+	// monster does, and stops at what it cannot pass); then it falls to its floor
+	int bodyStuck;
+	void Nudge(Array<double> way)
+	{
+		if (!body) return;
+		while (way.Size() >= 2 && (body.pos.xy - (way[0], way[1])).Length() < 1) way.Delete(0, 2);
+		if (way.Size() < 2) return;
+		Vector2 d = (way[0], way[1]) - body.pos.xy;
+		double n = d.Length();
+		Vector2 to = body.pos.xy + d * min(8, n) / n;
+		if (!body.TryMove(to, true)) bodyStuck++;
+		body.SetZ(body.floorz);
+	}
+
+	// up: from the ravine's floor west of the path, east up its steps along their middle, and south onto the hillside
+	// (the player 16 short of the end wall at x 800, the body 30 short); down the same way back
+	// (WAYS: the player up, down; the body up, down: five points each)
+	enum EWay { W_UP, W_DOWN, W_BODY_UP, W_BODY_DOWN };
+	static const double WAYS[] = { 528, 2500, 528, 2440, 780, 2440, 780, 2370, 700, 2300,
+	                               780, 2370, 780, 2440, 528, 2440, 528, 2500, 480, 2530,
+	                               528, 2500, 528, 2440, 766, 2440, 766, 2370, 700, 2300,
+	                               766, 2370, 766, 2440, 528, 2440, 528, 2500, 480, 2530 };
+	Array<double> way;
+	void Load(int k) { way.Clear(); for (int i = 0; i < 10; i++) way.Push(WAYS[k * 10 + i]); }
+
+	override void WorldTick()
+	{
+		if (!Testing()) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		tic++;
+		if (tic == 1)
+		{
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			Array<Actor> gone;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (!a.player && (a.bIsMonster || a.bMissile)) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+			Info(String.Format("path: %d monsters taken away", gone.Size()));
+		}
+		cur = 2;
+		if (!finished) Script(mo);
+		Drive(mo);
+	}
+
+	void Script(Actor mo)
+	{
+		if (Seg(15)) {}
+		// --- the views -------------------------------------------------------------------------------------------------
+		if (At()) { mo.bInvisible = true; View(mo, "his note's spot: the ravine's east end from the floor, east (image1)", (470, 2540), 0, 0); }
+		if (Slot()) View(mo, "the east end from the ravine's floor, by the far bank (MAP28 MODE 17's view)", (470, 2585), 318, -6);
+		if (Slot()) View(mo, "the path from the floor by the pool, east", (380, 2540), 340, 0);
+		if (Slot()) View(mo, "the path from the hillside above, down it (MAP28 MODE 17's view)", (600, 2370), 45, 35);
+		if (Slot()) View(mo, "from the hillside at the path's head, west down the steps", (790, 2380), 165, 25);
+		if (Slot()) View(mo, "the boulders and the weeds close, from the path's middle", (640, 2450), 60, 20);
+		if (Slot()) View(mo, "along the ravine from the west, the wreck and the path beyond", (-120, 2500), 2, 0);
+		if (Slot()) View(mo, "the ravine's east end from the knoll's edge, across", (390, 2620), 330, 18);
+		if (Slot()) View(mo, "the low road's mouth close: what shows of the portal, packed with the fall, the heap", (650, 2540), 5, -8);
+		if (Slot()) { View(mo, "(the views done)", (470, 2540), 0, 0); mo.bInvisible = false; }
+		// --- the player up the path onto the hillside, and down it --------------------------------------------------
+		if (At())
+		{
+			Pose(mo, 480, 2530, 0);
+			Load(W_UP);
+			Check("pathFootOnRavineFloor", Near(mo.pos.z, PIT), Where(mo));
+		}
+		if (Seg(400))
+		{
+			Steer(mo, way);
+			if (tt == 399) { Keys(); Check("upEastPathOntoHillside", mo.pos.y < 2400 && Near(mo.pos.z, 0) && way.Size() == 0, Where(mo)); }
+		}
+		if (At()) { Pose(mo, 700, 2300, 90); Load(W_DOWN); }
+		if (Seg(400))
+		{
+			Steer(mo, way);
+			if (tt == 399) { Keys(); Check("downEastPathIntoRavine", mo.pos.y > 2500 && Near(mo.pos.z, PIT) && way.Size() == 0, Where(mo)); }
+		}
+		// --- a body 60 wide (a demon's) up and down it ----------------------------------------------------------------
+		if (At())
+		{
+			Pose(mo, -300, 2200, 0);                    // (the player well out of its way)
+			body = Actor.Spawn("Demon", (480, 2530, PIT));
+			if (body)
+			{
+				body.bNoTarget = true;
+				body.speed = 0;
+				body.tics = -1;
+				body.bFriendly = true;
+			}
+			Load(W_BODY_UP);
+			bodyStuck = 0;
+			Check("bodyFitsAtFoot", body && body.TestMobjLocation() && Near(body.pos.z, PIT), Where(body));
+		}
+		if (Seg(200))
+		{
+			Nudge(way);
+			if (tt == 199) Check("demonUpEastPathOntoHillside", body && body.pos.y < 2400 && Near(body.pos.z, 0) && way.Size() == 0,
+				String.Format("%s, refused %d steps", Where(body), bodyStuck));
+		}
+		if (At()) { Load(W_BODY_DOWN); bodyStuck = 0; }
+		if (Seg(200))
+		{
+			Nudge(way);
+			if (tt == 199) Check("demonDownEastPathIntoRavine", body && body.pos.y > 2500 && Near(body.pos.z, PIT) && way.Size() == 0,
+				String.Format("%s, refused %d steps", Where(body), bodyStuck));
+		}
+		if (At())
+		{
+			if (body) body.Destroy();
+			Console.Printf("AJARTEST smallHoursPathDone=1 views=%d checks=%d failed=%d", viewN, checks, fails);
+			finished = true;
+		}
+	}
+}
