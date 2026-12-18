@@ -64968,6 +64968,47 @@ after from his standpoint in MAP20 and of every other mended door, looked at by 
 and are one riveted slab now (they rise as one). **Seen, not mended:** AJSHUT's pull handle is in the middle of its 64
 picture, so a wide slatted shutter shows a pull every 64 (MAP32's 416-wide one six and a half).
 
+### The square with the bus: the depot's porch on the lane on two posts (task `notes-porch-30`; the making by a worker on Opus)
+
+**Vadim** (his image2: MAP22 THEN, in the lane, the porch with DEPOT on its edge over the wicket): "Map22 - we fixed the
+similar thing for yellow door exit, but here it's again, this thing above window is just hanging in the air now".
+
+On 2026-12-16 YELLOW's canopy in the yard got a pier and posts; the porch on the lane's side (`square22.DEPOT_PORCH`,
+x 416..512, y 384..448, a roof of 128..144 over the lane's ground at 0) was looked at then and left: it stood out 64
+from the fence with nothing under its outer edge.
+
+**What was built** (the session's decision: as the canopy). Two posts under its outer corners, 8 square, 4 in from its
+ends and its front (`square22.PORCH_POSTS`: x 420..428 and 500..508, y 388..396), from the lane's ground to the
+underside, the canopy's steel post drawn for 128 (`gfx_squarefix.post(h=)`: AJQPD0 by day, AJQPD forty years on;
+MAP30 AFTER AJ30AQPD by `after30.KIND_POST`); `square22.porch_posts()`, with the canopy's posts now from one shared
+`posts_under()`; a row in square22.TABLE. In every map and time that has the porch: MAP10 NOW, MAP22 THEN and NOW,
+MAP28 THEN, MAP29 THEN and NOW, MAP30 at its four times. The wicket (x 432..496 in the fence's line) is 52 behind the
+posts' line; 72 between the posts, 52 from a post to the fence; nothing stood near and nothing moved.
+- **Found in the making**: the east post is cut at x 504 by a grid line (MAP28's and MAP29's THEN) and by the lamps'
+  pools NOW, and each piece of a face began the 8-wide picture again (squarecheck: "columns +4"). The post's picture
+  is laid by its place in the world (`m.align`), so every piece shows its own part.
+
+**Checked.** squarecheck 0 in every map and time; proofs MAP10 9, MAP22 10, MAP29 8, MAP30 6 door actions, 0 stuck.
+pkgdiff: the three pictures and MAP10, MAP22, MAP28, MAP29, MAP30; the classic package identical. Smoke, 0 failed:
+MAP10 3; MAP22 1, 8; MAP28 3, 9, 10, 13; MAP29 1, 13, 19, 28; MAP30 2, 5, 10. mapcheck, thingcheck, itemcheck of the
+five as main's, no new SLOT. Pictures of the porch in every map and time, five views each, looked at by the session.
+
+### MAP30 (and MAP29): the back lane's gates and doors drawn in pieces (task `notes-porch-30`)
+
+**Vadim** (his image4: MAP30 by day, a white brick wall with two blue strips side by side): "Map30 - what's this? I mean
+that blue stripes."
+
+**What it is.** The yard gate of a house's back on the back lane L1 (AJ29LX: a whitewashed ground storey with a blue
+plank gate, 64 wide; the lane's east wall, x 1560, y -2304..-2240 NOW, `map_secondfix_town.LANE_BAYS["L1E"]`).
+**The cause**: the pools of the lane's bulkhead lamp cut that 64 into pieces of 8, 32 and 24, and each piece began
+the picture again, so the gate's left edge showed twice. The same in every bay picture of the lanes a pool cut (back
+doors AJ29LD, yard gates AJ29LY and AJ29LX, whitewashed walls AJ29LW): 7 places a time, at MAP30's four times and in
+MAP29. (The same kind of fault as MAP17's LABELS on 2026-12-16 and the post above.)
+
+**What was built.** `map_secondfix_town.run()` lays a bay's picture as one picture on its 64 (`whole=`), whatever
+cuts the line. A scan of the two maps for a bay picture begun again inside its 64: empty at every time. Pictures of
+the gate at MAP30's four times and in MAP29, before and after.
+
 ### MAP33: the goes help each other (an idea) (Vadim, 2026-12-18; nothing designed, nothing built)
 
 **Vadim** (his image3: go 2 of 3, in the gallery, looking through a window into a hall full of company; the table of
