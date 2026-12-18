@@ -1229,14 +1229,21 @@ version, not the map. Owed**, each struck by the task that builds it:
   the square's dressing at four times, NOW's sky", at the end; squarecheck MAP30 NOW and THEN 0 against MAP22's, the
   level's own set aside; not played by him). What stays the level's own: the kiosk shut at every time (no bolted
   door, no secret: MAP22's and MAP10's); the shelter's brass door, town plan and route board.
-- **The hotel and the theatre AFTER, as part of the fight** (Vadim's idea, 2026-12-17; **agreed 2026-12-18: "Hotel
-  and Theatre - yes, as proposed", "Let's go with Hotel and Thearte first"**). His words and Claude's proposal
-  (between the breach and the old hall): "MAP30: the hotel and the theatre AFTER, part of the fight (an idea)"; the
-  design: "MAP30: the theatre and the hotel AFTER, as designed", both at the end. Task `map30-places`, in three
-  stages: the ground and the ways, the ruin's look, the fights. Struck when all three are built. Stage 1 (the ground
-  and the ways) built, task `map30-places`, 2026-12-18 ("Stage 1 as built", after the design); not played by him.
-  Stage 2 (the ruin's look, the roof holes, the mounds, the cacodemons' pocket) built, the same task, 2026-12-18
-  ("Stage 2 as built"); not played by him. Owed: stage 3 (the company, the supplies, the frame rate).
+- ~~**The hotel and the theatre AFTER, as part of the fight**~~ (Vadim's idea, 2026-12-17; **agreed 2026-12-18:
+  "Hotel and Theatre - yes, as proposed", "Let's go with Hotel and Thearte first"**). Built, task `map30-places`, all
+  three stages, 2026-12-18 and 19: the ground and the ways, the ruin's look, the company, the supplies and the frame
+  rate ("Stage 1 as built", "Stage 2 as built", "Stage 3 as built", after "MAP30: the theatre and the hotel AFTER, as
+  designed", at the end; his words and Claude's proposal: "MAP30: the hotel and the theatre AFTER, part of the fight
+  (an idea)"); not played by him. What it leaves owed:
+  - **The places' fights' balance, by his play**: reckoned only (the theatre x1.55, the hotel x1.54 without the
+    kitchen); the house fights itself (the circle's chaingunners and the gods' fire turn the stalls: 21 to 27 of 35
+    dead in a minute after one shot of his, in the tests); the pit's knights never leave the pit; whether the stage is a fight
+    or a shooting gallery from the wings.
+  - **The flood's balance again**, now that the star's rocket launcher is sure (39 rockets on the map at skill 3, 13
+    before).
+  - **The frame rate on his machine** with the theatre's 35 awake ("Stage 3 as built": the container's numbers).
+  - **The places on GLES** (stage 2's 10 views only) and stage 2's "What is weak" (the break on the walls seen in two
+    places, the mound's terraces close by, Doom's mouths in the foyer and the kitchen, the dark rooms).
 - **BEFORE's building site** with the cell seen being built.
 - **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
   shuts behind him.
@@ -1577,7 +1584,8 @@ frame, door, key or monster moves, and the proofs stay as they are.
   its design, the look board of MAP01's hall "not now". His words, his answers, the end as it now stands and
   Claude's advice for 28 to 30:
   "The early places AFTER, in Doom's look; MAP30's end is AFTER", at the end. Struck here when a version has it.
-  MAP01's hall has it (`map30-oldhall`); the hotel and the theatre: his idea of 2026-12-17, in MAP30's list.
+  MAP01's hall has it (`map30-oldhall`); the hotel and the theatre: his idea of 2026-12-17, in MAP30's list, built
+  2026-12-19 (`map30-places`, its three stages).
 - **For play (Vadim), the clocks** (built 2026-12-04, seen as pictures only, never in play): whether each new clock
   (MAP02's lobby, MAP05's concourse, MAP08's atrium, MAP09's call office, MAP10's stop) reads from across its
   room, and MAP08's in its light of 120; in MAP25 the lights' dip at the machine's start, and the clocks THEN
@@ -65266,3 +65274,180 @@ candelabrum (35) in the kitchen (the dining room's two north corners have MAP02'
   (-424, 152), (-424, 744), a short torch at (1000, 1656), a candelabrum at MAP02's (-1432, 824); MAP03's lamps at
   (24, 24), (24, 872), (-616, 1048), (216, 1048), (-616, 1656) are Doom's torches now (the same spots). The lobby east of the desk, the hall's carpet
   and the kitchen's north part (x -1700..-1600) are still free.
+
+### Stage 3 as built (task `map30-places`, 2026-12-19; a worker on Opus)
+
+The company, the supplies and the frame rate, as the design above. The code: `tools/places30.py` (`COMPANY_T`,
+`COMPANY_H`, `SUPPLIES_T`, `SUPPLIES_H`, `company()`), called from `map_asyouwere.py` right after the town's
+`company()`: the places' things come after every thing of the town, so Doom's thinning by kind (`udmf._skills`, every
+second at skill 1, three in four at skill 2, in placing order) keeps the town's monsters as they were (checked: 0 of the
+town's 115 changed). `ruin30.T_LIGHT` (the house's lights), `Map30Places.InPlaces` (map30.zs: 1 the theatre with
+tunnels 1 and 2, 2 the hotel with tunnel 3), map30test.zs modes 26 to 29 (`tools/smoke_MAP30_26.cfg` .. `29`). No
+monster has a thing id, none belongs to a line, a leak region or the flood: the leak counts them as strangers (in no
+region, never moved), then.zs has no company AFTER to manage, the flood's scripts never see them. Each place's company
+is taken out with the rest in every mode that takes the company out (all but 1, 12..18, 26..29).
+
+**The company** (skill 3; MAP03's and MAP02's coordinates; facing in degrees, 0 east). *Asleep* means a plain Doom
+monster that wakes at sight or at a sound it hears; *deaf* is Doom's ambush flag: it wakes at sight only.
+- *Backstage*: nobody.
+- *The stalls* (18, asleep): 6 demons by the mound and in the front row, (912, 150), (912, 270), (912, 380), (800, 32),
+  (680, 32), (792, 448); 8 imps in the aisles and the back stalls, (408, 200), (408, 680), (536, 300), (536, 760), (664,
+  150), (664, 600), (240, 448), (160, 260); 4 shotgun guys, (600, 448), (280, 760), (472, 864), (560, 32); all facing
+  the stage (0).
+- *The pit* (2, asleep): 2 hell knights by the baron's bones (1104, 600), at (1104, 500) and (1104, 780), facing 0.
+  **They do not get out of the pit**: in mode 27's 60 s neither left it (the pit's floors -24 and -48, the stalls at 0
+  and the stage at 64; why exactly was not looked into). They fight from it; he can shoot down into it from the
+  stage's front.
+- *The circle* (6, asleep, at 128): 4 imps (420, 932), (620, 936), (820, 932), (1000, 940); 2 chaingunners at the rail
+  (520, 936), (900, 936); facing the stage (270).
+- *The gods* (3, asleep, at 224): 2 revenants (-40, 260), (-40, 640) and a mancubus (-100, 448), facing 0. They stay
+  there (scenery at 224, snipers).
+- *The bridge* (3 imps, asleep, at 288), west of its fallen part: (300, -48), (550, -48), (780, -48).
+- *The pocket* (3 cacodemons, asleep, not deaf, floor 336): (960, -330), (1072, -330), (1016, -200), facing 90. They
+  hear his first shot and come over the wall's gap and down through the hole.
+- *The lobby* (6, asleep): 3 imps on the floor (400, 90), (420, 330), (160, 250); a shotgun guy behind the desk at its
+  west end (22, 426); 2 chaingunners on the balcony (112), (120, 512), (400, 512), facing south.
+- *The nests* (deaf, facing their doorways): 101 2 shotgun guys (-200, 440), (-260, 480); 102 3 imps (-210, 20),
+  (-270, -20), (-220, -70); 103 2 spectres (-650, 420), (-730, 490); 104 a revenant (-680, 20); 105 a hell knight
+  (-1110, 430) and 2 imps (-1180, 480), (-1070, 350); 106 2 chaingunners (-1110, 20), (-1170, 60). Each stands out of
+  the line from the hall's east end (x -20) and in the line of its own doorway.
+- *The dining room* (3, asleep, not deaf): a mancubus at its west end (-1860, 400), 2 imps (-1560, 450), (-1760, 260).
+- *The kitchen*: nobody.
+- *By skill*: the theatre 35, 27, 18 and the hotel 22, 17, 12 at skills 3, 2, 1 (skill 4 as 3: 57); MAP30's monsters to
+  kill at the start (the level's count, the town's company in it) 76, 63, 47.
+
+**The supplies** (the same coordinates):
+- *The green room*: a box of shells (2200, 944), a medikit (2290, 944), green armour (2250, 1100). *Dressing room 1*:
+  2 shells (1250, 1320), (1310, 1320), a medikit (1200, 1150). *Dressing room 2*: a box of bullets (1600, 1320), a
+  stimpack (1660, 1320). *The star's*: the rocket launcher (1920, 1320), a box of rockets (1990, 1320), 2 rockets
+  (1816, 1180), (1816, 1220), a medikit (1880, 1300). No super shotgun: the town gives one for sure (at the porch, on
+  the necessary way).
+- *The stage's back* (x 1760): a box of rockets (1760, 320), a box of shells (1760, 200), 2 stimpacks (1760, 440),
+  (1760, 490). *The pit*: a box of rockets (1104, 640), a box of shells (1104, 860), 2 stimpacks (1080, 440), (1128, 440).
+- *The nests*: 101 shells (-128, 470), a stimpack (-430, 480); 102 shells (-128, -20), a clip (-300, 100); 103 2 shells
+  (-576, 450), (-576, 500), a stimpack (-880, 470); 104 2 rockets (-576, 10), (-576, -30), shells (-760, 100), a
+  stimpack (-880, -30); 105 2 shells (-1024, 430), (-1024, 480), a clip (-1200, 330), a medikit in the bath's tub
+  (-1328, 536), where MAP02 hid key 3; 106 a box of rockets (-1024, -20). The kitchen: 2 medikits (-1850, 640),
+  (-1850, 700), a box of shells (-1850, 770) in front of the steel counter, a box of bullets (-1500, 600), 5 armour bonuses (-1600..-1480, 800).
+
+**Budget** (`tools/budget.py`'s reckoning: ammunition as damage, the sergeants' and chaingunners' drops counted):
+- The theatre, skill 3: "35 monsters, hp 5460; ammo dmg 8480 (x1.55) sh84 bu70 ro19 ce0; heal 125 armor 100; RL".
+- The hotel, skill 3: "22 monsters, hp 2670; ammo dmg 6000 (x2.25) sh60 bu110 ro7 ce0; heal 105 armor 5"; without the
+  kitchen (what the fights pay for themselves): ammo dmg 4100 (x1.54), heal 55.
+- MAP30 whole, skill 3, before: "115 monsters, hp 13690; ammo dmg 25130 (x1.84) sh272 bu435 ro13 ce20; heal 554 armor
+  300"; after: "172 monsters, hp 21820; ammo dmg 39610 (x1.82) sh416 bu615 ro39 ce20; heal 784 armor 405" (the market's
+  RL and the star's).
+- Skill 2: the theatre x2.10, the hotel x2.60 (x1.76 without the kitchen), MAP30 x2.08 before, x2.15 after. Skill 1:
+  x2.73, x3.81 (x2.50), MAP30 x2.86 before, x2.94 after.
+
+**The house's lights** (`ruin30.T_LIGHT`), raised until the figures read from the stage's front (views 2, 5, 6 at
+three levels): the stalls 128 to 144, the circle 124 to 144, the gods 116 to 136, the bridge 120 to 136, the pit 128
+to 136. One step of 16 to 36 more was tried (160, 160, 152, 152, 144) and not kept: it read hardly better. No torch
+added. The stage (132), the hole and the backstage as stage 2 left them.
+
+**The frame rate** (as "The very big maps' frame rate": the container, software drawing, the machine shared with other
+sessions' builds, so only main against this task means anything; `stat VM`'s line read from ten screenshots a second
+apart after 16 s, and the frames drawn in each of those ten seconds; a measuring file loaded beside the package,
+`fps.pk3` in the scratch folder: it wakes the monsters each second and gives him god mode). Main's package is
+`8087023`'s; this task's the round's package.
+
+| case | main: scripts (ms in 10 tics), frames a second | this task: scripts, frames |
+|---|---|---|
+| (a) the start, nobody woken | 8.9..24.0 (median 11.1), 34,384 calls; 24.9..38.2 (35.5) | 8.0..10.5 (9.0), 43,632 calls; 43.2..46.2 (44.6) |
+| (b) every monster woken onto him (99; 156) | 11.3..25.5 (13.7); 24.6..36.3 (33.6) | 11.3..16.2 (12.9); 38.3..43.8 (42.7) |
+| (c) he on the stage, the house's 29 living woken | (no house) 2.4..5.1 (2.8); 127..180 (163) | 7.2..10.4 (8.5); 34.3..39.4 (36.1) |
+| (d) he in the hotel's hall, its 16 living woken | (no hotel) 2.9..4.0 (3.1); 164..180 (172) | 6.6..10.4 (8.5); 39.4..50.2 (44.9) |
+
+Main was measured first, while another session's build ran beside it; this task's an hour later: (a) and (b) are
+faster here than on main, which is the load, not the code. What holds: with everything awake the task costs no more
+than main within the noise ((b) 12.9 against 13.7 ms), and the theatre's fight and the hotel's ((c), (d)) cost less
+than main's (b). The places' 57 asleep add about 9,200 calls in ten tics at the start (34,384 to 43,632: each
+monster's look and its AjarSense) and no time beyond the noise. In (c) and (d) the town's company (asleep, far off)
+and the places' are all in the level. Nothing was mended for the frame rate. (A first measuring of this task's
+package of `6a23fae`, the same company: (b) 10.8..13.5 ms, 36.3..42.0 frames; (c) 8.6..14.9, 25.9..35.0; (d)
+5.8..9.2, 46.3..55.6.)
+
+**Tests** (all on one package, a plain full build of `3ef9eb0`, 480 s (8 min 0 s); `ajar.pk3` 94206204 bytes,
+`ajar-classic.pk3` 650082; MAP30: 3876 sectors (as stage 2), things 595 to 698 (57 monsters, 46 pickups), monsters
+99 to 156 by mapcheck's count):
+- The build: "MAP30: solvable in 6 door actions, 813 states, 0 stuck" (unchanged).
+- MAP30 MODE=26 4 checks, 0 failed (skill 3: the company by place as designed, 0 of 57 off free floor, 0 deaf but the
+  nests', 0 with a thing id, a line, a tenancy or uncounted); at skills 1, 2, 4 3 checks each, 0 failed, the company
+  30, 44, 57. MODE=27 8, 0 failed (tiersLineOfFireToTheStage, stallsAwakeAtHisFirstShot,
+  cacodemonsInTheHouseWithin20s, demonUpTheMoundOntoTheStage, godsMancubusHitsTheStage,
+  houseStaysInTheTheatreAfter60s, placesMonsterStopsAtTunnel1sSqueeze, followerStopsAtTheBreachsSqueeze). MODE=28 8,
+  0 failed (lobbyShotWakesNoNest, nest101..106WakesAtItsDoorway, eachNestSpringsAsHeRunsPast). MODE=29 21 views, no
+  checks.
+- MAP30 MODE=1 34, MODE=3 24, MODE=21 25, MODE=23 35, MODE=5 64, MODE=10 49, MODE=2 twice 40 and 68 each, 0 failed
+  each; LOOP MODE=1 69, MODE=2 51, MODE=12 13, 0 failed each. Every count as stage 2's: the modes that walk take the
+  places' company out with the town's; mode 1's leak reports 62 strangers (stage 2: 5), the places' 57 among them,
+  an info line only. The flood: no measuring mode of MAP30's own (LOOP's lab has them); its scripts are unchanged and
+  LOOP 1, 2, 12 and MAP30 2 count as before.
+- mapcheck MAP30 "3876 sectors, 698 things, 156 monsters, 0 secret sectors, 12 problems": stage 2's 12, none new.
+  thingcheck 0 problems; itemcheck "0 problems" (main's 0); bandcheck "407 steps, 96 lintels" (as stage 2);
+  portalcheck the same 9 portals, RED's far side 261 the same three sectors.
+- pkgdiff against main's package as it stood at 20:34 (built after `d7bdf24`, door-widths, which this branch does not
+  hold): `ajar.pk3` 6565 and 6619 entries, 6538 identical, 16 differ, 11 only in main's, 65 only in this one. This
+  task's: `maps/MAP30.wad`, `zscript/map30.zs`, `zscript/map30test.zs`, `mapinfo.txt`, `textures.txt` and the 65
+  pictures of stage 2. Main's own (door-widths: the bolted doors' pictures AJBO0096..0640, AJ0B0096..0640, the 11 only
+  in main's): MAP11, MAP20, MAP25, MAP28, MAP29, AFTER, BOOTH, FOUND, LEAK, NIGHT, UTURN, each "sidedef: n only in
+  the first, n only in the second" with AJBO against AJBOLT, and those pictures' part of `textures.txt`. LOOP.wad and
+  every other map identical. `ajar-classic.pk3` 15 entries, 12 identical, 3 differ: MAP11, MAP20, MAP25, door-widths
+  alone.
+- Views (mode 29, the company frozen asleep): 0 the wings, 1 mid-stage, 2 the stage's front, 3 the mound's top, 4 the
+  stalls toward the stage, 5 the circle, 6 the gods, 7 the bridge (each from the stage), 8 the pit from the stalls, 9
+  the pocket, 10 the lobby from the front doors, 11 the balcony, 12 the hall from its east end, 13 from its middle,
+  14..19 the nests 101..106 from their doorways, 20 the dining room from the hall. Every picture read: nobody in a
+  wall, no pickup sunk (the kitchen's three on the counter are found by itemcheck, not seen in a view: moved).
+
+**What the tests show of the fights** (mode 27, skill 3, he on the stage with buddha, one shot):
+- At the wings' mouth he sees 17 of the stalls' 18, 1 knight, 0 of the circle, the gods 3, the bridge 3, 1
+  cacodemon; at mid-stage 18, 0, 5, 3, 3, 0; at the stage's front 18, 0, 6, 3, 3, 0. All 12 of the tiers' see one of
+  three spots on the stage. (The round's run; the runs before it on the same map differ in the fights' numbers, not
+  in the checks.)
+- Before his shot, 4 s on the stage by sight alone: the stalls' 17 living all awake (13 of them after him, the rest
+  after one another; one already dead), the circle 5, the gods 3, the bridge 3, a knight, a cacodemon. His shot
+  wakes every one; the three cacodemons are in the house 144 tics after it (other runs 136 to 168), a demon is up the
+  mound on the stage at once (one stands on a lane).
+- The gods' mancubus hits the stage 184 tics after his shot (other runs: 151 to 755).
+- The house fights itself: the circle's chaingunners fire through the stalls, and in one run 4 of the stalls' 6
+  demons turned on them within 4 s and chased them along the circle's front for the next 20 s; the gods' rockets and
+  fireballs fall among the stalls. After 60 s 22 of the 35 are dead with one shot of his (other runs 21 to 27). Hits
+  on him in those 60 s: 89 (the stalls 28, the circle 8, the gods 15, the bridge 2, the cacodemons 36; other runs 94
+  to 255).
+- Nobody of the house leaves the theatre in 60 s (one stood in the foyer). With him then in the lobby for 60 s, 1 of
+  the house's 11 living came through tunnel 2 into the hotel in the round's run (0 in two runs before): tunnel 2 is
+  open to them, as the design; one that comes is a plain monster in the hotel, and nothing counts on it. A monster led out
+  through tunnel 1 stops at its squeeze (the farthest west x 2276..2278, the squeeze 2256..2272); one led from the
+  hotel through tunnel 3 stops at the breach's squeeze (farthest east x 2652, the squeeze 2672..2688).
+- The hotel (mode 28): a shot in the lobby wakes the lobby and the dining room (not deaf, by the design) and no nest;
+  each nest wakes when he stands in its doorway (11 tics); running the hall from its east end west, each springs as
+  he passes its doorway (101, 102 at x -186; 103, 104 at -660; 105, 106 at -1159).
+
+**Departures and why**:
+- *Five of the stalls' demons and a shotgun guy moved*: at (912, 112), (912, 320), (970, 452), (970, 620), (970, 790)
+  no demon came up the mound onto the stage in the first run of mode 27; they stand now at
+  (912, 150), (912, 270), (912, 380) on the mound's lanes and (800, 32), (680, 32) in the front row ((792, 448) as
+  planned). The shotgun guy at (728, 32) stood into the demon at (680, 32): moved to (560, 32).
+- *Pickups moved*: 8 stood against a wall at y 1344 and x -1000 (mapcheck WALL) and 3 on the kitchen's steel counter
+  (36 high: itemcheck, out of reach): to y 1320, x -1024 and in front of the counter (x -1850).
+- *The knights stay in the pit* (above): the brief asked to say; nothing changed for it.
+- *No torch in the house*: the lights were enough.
+- *No flood measuring mode on MAP30*: it has none of its own (the flood is measured in LOOP's modes); LOOP 1, 2, 12
+  and MAP30 mode 2 stand for it.
+
+**What is weak**:
+- *The house kills itself.* The circle's chaingunners and the gods' fire hit the stalls and turn them: most of the
+  house is dead in a minute with one shot of his. If it should be his fight: the chaingunners off the circle's rail
+  (the bridge), or fewer hitscanners over the stalls.
+- *The pit's knights are out of reach of the stalls and the stage*: they throw from the pit and die there; nobody
+  climbs out to him.
+- *The lobby's shot brings the dining room* up the hall past the six nests (not deaf).
+- *The hotel without the kitchen is x1.54, with it x2.25*: the kitchen is the flood's store, as the design.
+- *The frame rate*: the container's numbers only; not measured on his machine with the house's 35 awake.
+- *Not played*; GLES not seen for this stage.
+
+**His to judge**: the fights' balance (the theatre x1.55, the hotel x1.54 before the kitchen); whether the stage
+fight is a fight or a shooting gallery from the wings (from the wings' mouth he sees 17 of the stalls and the gods,
+not the circle; the corridor behind him is out of every line); the flood's balance now that the star's rocket
+launcher is sure (with the market's, 39 rockets on the map at skill 3, 13 before).
