@@ -177,7 +177,106 @@ def sr_lines(names, way=False):
     return out
 
 
-if __name__ == "__main__" and "sr" in sys.argv:
+# tools/puzzle27v2.py's reading 19 (2026-12-18, the study "BLUE elsewhere": Vadim's play note "could we put blue door in
+# some other place at least?"): the own door BLUE not leaning beside its frame. `python3 tools/puzzle27.py study [name
+# ...]` runs each (with and without kills) on the level as built (VARIANT BSR) with v2's OWN_X and the switches below.
+# Every variant but the x0 family has the found door as the scripts have it (SCRIPTS): as found it is a way PK <-> FR
+# AFTER (FD_FOUND_WAY), and it hangs back in G AFTER (FD_BACK: hinge.zs Refuses lets it into its own frame at either
+# time, and nothing else refuses it there). "x0" is the level as built under OWN_X (its figures must be BSR's), "x0fdw",
+# "x0b", "x0fb" the same with those two rules one by one and together. Places by v2's names.
+STUDY_PLACES = ("W", "ST", "HL", "XA", "XB", "NR", "CV", "CC", "CP", "GH", "PK", "FR", "SR")
+SCRIPTS = dict(FD_FOUND_WAY=True, FD_BACK=True)
+STUDY = {
+    "x0": dict(),
+    "x0fdw": dict(FD_FOUND_WAY=True),
+    "x0b": dict(FD_BACK=True),
+    "x0fb": dict(SCRIPTS),
+    # A: BLUE 128 on a stand; the gate's Narrow lets BLUE through; in any empty 128 frame AFTER (the game's rule)
+    "A1": dict(SCRIPTS, OWN_AT=V.FR, OWN_STAND=True, GATE_LETS_OWN=True, OWN_ANY=True),
+    "A1g": dict(SCRIPTS, OWN_AT=V.FR, OWN_STAND=True, GATE_LETS_OWN=True, OWN_ANY=True, G_NARROW=True),
+    "A2": dict(SCRIPTS, OWN_AT=V.PK, OWN_STAND=True, GATE_LETS_OWN=True, OWN_ANY=True),
+    "A2g": dict(SCRIPTS, OWN_AT=V.PK, OWN_STAND=True, GATE_LETS_OWN=True, OWN_ANY=True, G_NARROW=True),
+}
+for _a in ("A1", "A1g", "A2", "A2g"):
+    STUDY[_a + "x"] = dict(STUDY[_a], FD_FOUND_WAY=False, FD_BACK=False)    # (the found door as the level's model has it)
+    STUDY[_a + "o"] = dict(STUDY[_a], OWN_STAND_ONLY=True)                   # a stand for BLUE alone (a new rule)
+    STUDY[_a + "ox"] = dict(STUDY[_a + "o"], FD_FOUND_WAY=False, FD_BACK=False)
+for _p in STUDY_PLACES:
+    # A3 (C): BLUE 128 far from SR, AFTER (in The Chasm at both times): it passes G (the scripts) and the gate (a new rule);
+    # "a" in any empty 128 frame AFTER (the game's rule), else in SB alone (a new rule); "o" on a stand for it alone,
+    # "l" leaning (taken once)
+    STUDY[f"A3a-{_p}"] = dict(SCRIPTS, OWN_AT=V.P[_p], OWN_STAND=True, OWN_STAND_ONLY=True, GATE_LETS_OWN=True,
+                              OWN_ANY=True)
+    STUDY[f"A3o-{_p}"] = dict(SCRIPTS, OWN_AT=V.P[_p], OWN_STAND=True, OWN_STAND_ONLY=True, GATE_LETS_OWN=True)
+    STUDY[f"A3l-{_p}"] = dict(SCRIPTS, OWN_AT=V.P[_p], GATE_LETS_OWN=True)
+    for _k, _kw in (("B1", {}), ("B2", dict(OWN_STAND=True)), ("B3", dict(OWN_T=V.EVE)),
+                    ("B3t", dict(OWN_T=V.EVE, OWN_STAND=True)), ("B2o", dict(OWN_STAND=True, OWN_STAND_ONLY=True)),
+                    ("B3o", dict(OWN_T=V.EVE, OWN_STAND=True, OWN_STAND_ONLY=True))):
+        for _r, _rw in (("", {}), ("s", dict(OWN_64="sb")), ("n", dict(OWN_EVE_HANG=False)),
+                        ("g", dict(G_NARROW=True)), ("x", dict(FD_FOUND_WAY=False, FD_BACK=False))):
+            STUDY[f"{_k}{_r}-{_p}"] = dict(SCRIPTS, OWN_NARROW=True, OWN_AT=V.P[_p], **_kw, **_rw)
+_V_DEFAULTS = {k: getattr(V, k) for k in ("H", "FAR_EVE_ONLY", "REVIVE", "TENANT", "NO_FRAMES", "NO_LEDGES_EVE", "VARIANT",
+                                           "CHASM_D", "JFIRST", "D3_BOTH", "FD_BACK", "NO_LEDGES", "FL0", "ALLOWED",
+                                           "NO_CHASM_AFTER", "NO_KILL", "SECRET_ROOM", "TY_IN_SB", "OWN_AT", "OWN_FRAME",
+                                           "GATE_NARROW", "OWN_ANY", "OWN_X", "OWN_T", "OWN_STAND", "OWN_NARROW", "OWN_64",
+                                           "OWN_EVE_HANG", "GATE_LETS_OWN", "G_NARROW", "FD_FOUND_WAY", "OWN_STAND_ONLY", "FD_PLACE",
+                                           "ROW_LEAVES_ONLY", "OPEN174", "NO_SWAP4", "FLIP_MODE", "FLIP_FIRST", "LEAN",
+                                           "HUNG0")}
+
+
+def study_lines(name, way=True):
+    """one variant of reading 19, with and without kills: the figures, the first lost states and the secret way"""
+    out = [f"== study {name}: {', '.join(f'{k}={v}' for k, v in STUDY[name].items())}"]
+    for no_kill in (False, True):
+        V.configure(**_V_DEFAULTS)
+        V.configure(VARIANT="BSR", **V.VARIANTS["BSR"])
+        V.configure(OWN_X=True, NO_KILL=no_kill, **STUDY[name])
+        V.EVE_PART.clear(); V.AFTER_NODE.clear()
+        tag = "noKills: " if no_kill else ""
+        states, idx, off, dst, kind = V.build(V.start())
+        n = len(states)
+        dist, par = V.dijkstra(off, dst, kind, n)
+        ends = [i for i in range(n) if V.out_built(states[i])]
+        secs = [i for i in range(n) if V.secret(states[i])]
+        be = min(ends, key=lambda i: dist[i]) if ends else None
+        bs = min(secs, key=lambda i: dist[i]) if secs else None
+        poff, src = V.preds(n, off, dst)
+        ok1, ok2 = V.back_reach(ends, poff, src, n), V.back_reach(secs, poff, src, n)
+        lost1 = [i for i in range(n) if not ok1[i]]
+        lost2 = [i for i in range(n) if not ok2[i] and not V.out_built(states[i])]
+        shut = V.shut_in(states, off, dst, n)
+        okev = V.back_reach([i for i in range(n) if states[i][1] == V.EVE], poff, src, n)
+        noback = [i for i in range(n) if not okev[i] and not V.out_built(states[i]) and not V.secret(states[i])]
+        wtg = [i for i in range(n) if states[i][4] == V.TY_G and V.own_wide_hand(states[i][2])
+               and V.FD_PLACE in V.part(states[i])] if not V.G_NARROW else []
+        ok = bool(ends and secs and not lost1 and not lost2 and not shut and not noback)
+        out += [f"study {name}: {tag}states={n} wayOut={'yes' if ends else 'NO'} moves={dist[be][0] if ends else '-'} "
+                f"secretWayOut={'yes' if secs else 'NO'} moves={dist[bs][0] - 1 if secs else '-'}+lever "
+                f"lostFromTheWayOut={len(lost1)} lostFromTheSecret={len(lost2)} shutIn={len(shut)} "
+                f"noWayBackToTheEve={len(noback)} wideAtGWithTheTenYearDoor={len(wtg)} ok={'1' if ok else '0'}"]
+        if secs:
+            out.append(f"study {name}: {tag}the shortest secret way: {V.facts_s(V.way_facts(states, par, bs))}")
+        if not way:
+            continue
+        if secs and not no_kill:
+            out.append(f"study {name}: one shortest secret way out:")
+            out += ["    " + l for l in V.path_lines(states, par, bs)]
+        for what, lost in (("way out", lost1), ("secret", lost2), ("eve (no way back)", noback), ("shut in", shut),
+                           ("wide door at G", wtg)):
+            for i in sorted(lost, key=lambda i: dist[i])[:1]:
+                dead = sum(1 for j in lost if states[j][7] == V.TN_DEAD)
+                out.append(f"study {name}: {tag}the first state lost from the {what} ({dead} of {len(lost)} with the "
+                           f"tenant killed): {V.show_state(states[i])}  (door moves {dist[i][0]}, kills {dist[i][1]})")
+                out += ["    " + l for l in V.path_lines(states, par, i)]
+        del states, idx, off, dst, kind, dist, par, poff, src
+    return out
+
+
+if __name__ == "__main__" and "study" in sys.argv:
+    for name in [a for a in sys.argv[1:] if a in STUDY]:
+        print("\n".join(study_lines(name, way="brief" not in sys.argv)), flush=True)
+    print("study: END", flush=True)
+elif __name__ == "__main__" and "sr" in sys.argv:
     print("\n".join(sr_lines([a for a in sys.argv[1:] if a in SR_READINGS] or list(SR_READINGS), way="way" in sys.argv)))
 elif __name__ == "__main__":
     out = check(way="way" in sys.argv) + check(way="way" in sys.argv, no_kill=True)
