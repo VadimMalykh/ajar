@@ -1233,7 +1233,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   and Theatre - yes, as proposed", "Let's go with Hotel and Thearte first"**). His words and Claude's proposal
   (between the breach and the old hall): "MAP30: the hotel and the theatre AFTER, part of the fight (an idea)"; the
   design: "MAP30: the theatre and the hotel AFTER, as designed", both at the end. Task `map30-places`, in three
-  stages: the ground and the ways, the ruin's look, the fights. Struck when all three are built.
+  stages: the ground and the ways, the ruin's look, the fights. Struck when all three are built. Stage 1 (the ground
+  and the ways) built, task `map30-places`, 2026-12-18 ("Stage 1 as built", after the design); not played by him.
+  Owed: stage 2 (the ruin's look, the roof hole over the pit), stage 3 (the company, the supplies, the frame rate).
 - **BEFORE's building site** with the cell seen being built.
 - **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
   shuts behind him.
@@ -64944,3 +64946,131 @@ the supplies and the frame rate (`stat vm` before and after, every monster awake
 is 32 long). Whether 57 more monsters cost frames he has not got: MAP30 measured 4 to 7 frames a second in the
 container with its 99 awake, and 135 to 354 ms of scripts. Whether the stage fight is a fight or a shooting gallery
 from the wings (the corridor behind him is a way out of every sight line).
+
+### Stage 1 as built (task `map30-places`, 2026-12-18; a worker on Opus)
+
+The ground and the ways, as the design above, AFTER only: NOW, THEN and BEFORE are unchanged, every other map and
+`LOOP.wad` byte for byte (pkgdiff against main's package: in `ajar.pk3` 4 of 6554 entries differ, `maps/MAP30.wad`,
+`zscript/map30.zs`, `zscript/map30test.zs`, `mapinfo.txt`; `ajar-classic.pk3` identical). The code:
+`tools/places30.py` (new; its head says the way in order), called by `map_asyouwere.py` after `E.old_hall`; the
+save is `Map30Places` in `map30.zs` (mapinfo's MAP30 lists it). MAP30: 3264 sectors before, 3731 after (+467),
+10105 lines before, 11519 after, 536 things, 592 (+56: the places' lamps, candles, the dead, the two barons' bones).
+
+**Where things are** (NOW's coordinates for the town's end; AFTER is y - 8192; "abs" is the map's own):
+- *The old hall* moved 128 east: `OLD_HALL` (2688, -2880); its vault x 4688..5008, RED's far side 261 at x 2672 (its
+  stub x 2624..2672), the breach's squeeze x 2672..2688 (y -2168..-2120), the gallery from 2688 on.
+- *The mouth*: x 2480..2512, y -2176..-2112 at 160, ceiling 256 (96 high), Doom's stone (STONE2, FLAT1, light 112).
+- *Joint 1* (`backrooms.joint` n 4): line 154 in tunnel 1 at MAP03's (2128, 1440..1504), abs (-432, -9568..-9504),
+  its stub west of it (MAP03's x 2048..2128); line 254 at x 2512 (y -2176..-2112), its stub x 2512..2560.
+- *Joint 2* (n 5): line 155 at MAP02's (-1504, 1216..1280), abs (-4640, -8064..-8000), stub east of it; line 255 at
+  x 2608, stub x 2560..2608. Between the two town-side stubs at x 2560 a line that blocks everything, sight and sound,
+  hidden on the automap; the stubs are hidden too.
+- *The gallery's passage*: x 2608..2672 at 160, 96 high, then the breach's squeeze as before.
+- *The theatre*: MAP03's (0, 0) at NOW's (-2560, -2816), abs (-2560, -11008); `ajarmap.excerpt(m, MAP03', (-200,
+  1352), dx, dy, bones=True)` from the foyer: 238 sectors, abs box (-3472, -11232)..(-112, -9328). The stage (MAP03's
+  sectors 168, 169, floor 64) tagged 3990 (`STAGE_TAG`; 3090 was taken by a THEN tag).
+- *The hotel*: MAP02's (0, 0) at NOW's (-3136, -1088), abs (-3136, -9280), the lobby 48 north of the foyer;
+  `excerpt(m, MAP02', (256, 96), ...)` from the lobby: 193 sectors, abs box (-5068, -9404)..(-960, -8432).
+- *Tunnel 1* (MAP03's coordinates): from joint 1 east along y 1440..1504, 128 of passage, **the squeeze x 2256..2272**
+  (48 wide, `ajarmap.squeeze`, line id 500, made of Doom's stone), on to x 2384, south down six steps of 16 (y 1400
+  ..1240: 144, 128, 112, 96, 80, then 64), on at 64 to a ragged break in the green room's north wall (x 2320..2384, y
+  1152..1168, ceiling 64 + 88). About 600 long, one bend. 10 sectors, abs (-432, -9856)..(-171, -9504).
+- *The heap* (MAP03's): box x 944..1152, y 64..352, against the stage's front. Three treads 16, 32, 48 (the stage, 64,
+  the fourth step), each 64 deep, y 80..336, 96..320, 112..304 (256, 224, 192 wide), their west edges shifted 0..6
+  alike at each y (irregular, depth kept); round their ends the stalls (0), the pit's step (-24), the pit (-48). Tops
+  FLOOR6_2, faces SP_ROCK1. An aisle 64 wide stays between the seats (x 880) and the heap (x 944).
+- *The room under the stage*: the grate (MAP03's sector 177) sunk to the pit's floor, -48: walked out into the pit.
+- *Doors torn off*: MAP03's dressing rooms and the star's (sectors 184, 187, 200), MAP02's kitchen door, rooms
+  101..106 and the bathrooms (65, 74, 85, 94, 114, 125, 134, 141, 151, 171, 180, 187): each leaf an opening 96 high
+  (`ajarmap.DOOR_H`), jambs AJTRIM, its door special, lock and id gone. MAP02's front doors (the AJ2X1 picture at x
+  512, y 16..144) gone: an opening 128 wide to tunnel 2.
+- *Tunnel 2* (MAP03's): a ragged break in the foyer's north wall (x 144..208, y 1680..1696, ceiling 88), north to y
+  1840, west along y 1776..1840 to a mouth x -64..-32, y 1744..1872 (ceiling 128) at the hotel's front doors. At 0. 6
+  sectors.
+- *Tunnel 3* (MAP02's): a ragged break in the kitchen's north wall where frame 105 stood (x -1696..-1632, y 848..864,
+  ceiling 88), flat to 896, ten steps of 16 (32 deep, 0 to 160, y 896..1216), the corner, east along y 1216..1280 to
+  joint 2's line at x -1504. 14 sectors.
+- *Sound*: two lines that block sound in each tunnel (tunnel 1 at MAP03's y 1400 and 1280; tunnel 2 at y 1776 and x
+  64; tunnel 3 at y 992 and x -1632), and the blocking line at x 2560 between the stubs.
+- *Things*: of MAP03's and MAP02's things only what stands (`ajarmap.SCENERY_T`, the barons' bones, Doom's lamps,
+  columns, trees, the dead and the blood: `places30.DECOR`); no monster, pick-up, key, door or frame. Light by
+  `dark()`: 96 + 40 % of what is over 96 (the lobby 200 -> 136, the stage 160 -> 120). The look is MAP10's plain one.
+- *Automap*: the places are drawn; the joints' stubs and the line between them hidden.
+
+**The save**: `Map30Places.WorldTick` makes one autosave (`LevelLocals.MakeAutoSave()`, no test guard) the first tic
+the player stands on a sector tagged 3990 on its floor (not in the air over it); never again in the level.
+
+**Tests** (`map30test.zs`; cfgs `smoke_MAP30_23/24/25.cfg`; `smoke_MAP30_2.cfg` now waits 14500):
+- MODE=2 walks from the stop through the places (steps 21..29: joint 1, tunnel 1, onto the stage saved, down the heap,
+  the stalls to the foyer, tunnel 2, the lobby to the dining room, the kitchen, tunnel 3 and joint 2) and hands over
+  to `LoopTest.TakeOver` in the gallery's passage, as before. Mode 1 adds `placesJointsAndGround`.
+- MODE=23 "the ways": a carried door (BLUE) stops at the squeeze; a demon and an imp led through each joint each
+  way; hitscan and a plasma ball through each joint each way; sight through each joint each way (`AjarSight`); a shot
+  at the landing heard in the street and not in the green room, foyer or lobby; a shot in the stalls heard in the
+  foyer, not in the lobby or kitchen; up the heap onto the stage saved; a demon led up and down the heap; out from
+  under the stage on foot; back on foot from the kitchen to the landing (the way back), saved only once. 35 checks.
+- MODE=24: 31 views (the tunnels, the joints both ways, the green room, the stage, the heap, under the stage, the
+  stalls, the foyer, tunnel 2, the lobby, the hall, the dining room, the kitchen); MODE=25 the 8 views at the joints,
+  for `+vid_preferbackend 2` (GLES).
+
+**Departures from the design and the brief, and why**:
+- *The squeeze is in tunnel 1, 128 past joint 1, not at the mouth.* The mouth is 32 long: a squeeze there leaves no
+  room for a demon (60 wide) to come through joint 1 (its body would stand across the squeeze's walls). Empty hands
+  hold the same: no door comes into the places (MODE=23 `carriedDoorThroughJoint1NotTheSqueeze`), and the level's
+  proof is unchanged ("MAP30: solvable in 6 door actions, 813 states, 0 stuck"). The places' monsters can come out
+  into the town's end by tunnel 3 and joint 2 only: the squeeze's line blocks monsters (`ajarmap.squeeze`, id 500),
+  so nothing of the theatre comes up tunnel 1, and a monster of the street that follows him through joint 1 stops at
+  the squeeze (stage 3 to know).
+- *The heap's treads are 64 deep*, not 32..48: a demon led up treads 48 deep stood still at the foot (Doom's monster
+  will not step where the floor under its box falls more than 24 between three levels).
+- *`lift()` drops the source's line properties that land on nothing of its own*: `ajarmap.excerpt` copies every
+  line's properties of the source level, also where nothing of it was lifted; MAP02's window at its (736..800, -112)
+  fell on the theatre's foyer wall and broke the build ("ends inside the wall piece").
+- *The stage's tag is 3990*: 3090, the first choice, is a THEN tag of MAP30's.
+- *MAP03's mapcheck mends as `map_opendoor_theatre.py` makes them* (the bar's counter to the wall, the sofa's arms,
+  three lamps 4 off the wall).
+
+**Checks on the package of commit bbdb966** (built in 9m15s; main's MAP30 build time was not measured alongside):
+- the proof: "MAP30: solvable in 6 door actions, 813 states, 0 stuck" (unchanged).
+- MAP30 MODE=1 34 checks 0 failed (main's package: 33; the new one is `placesJointsAndGround`); MODE=2 twice 40 and
+  68 (the walk's) checks 0 failed, the walls heard at 0.37, 0.74, 0.97 (as before); MODE=3 24, MODE=5 64, MODE=10 49,
+  MODE=21 25, MODE=23 35 checks, 0 failed each; MODE=24 31 views and MODE=25 8 views (GLES), looked at: nothing
+  drawn through the joints that is not there, the two renderers alike.
+- LOOP MODE=1 69, MODE=2 51, MODE=12 13 checks, 0 failed each.
+- mapcheck MAP30: "3731 sectors, 592 things, 99 monsters, 0 secret sectors, 11 problems" (main 5; the six new under
+  "What is weak"); thingcheck 0 problems; bandcheck MAP30 "421 steps, 121 lintels" (main 347, 82; below);
+  `portalcheck --shown`: the joints 154, 155, 254, 255 clean; RED's far side 261 named (below).
+- The leak and the wind at the start (MODE=1, main's package against this): "5 strangers" both; the wind AFTER 679
+  sky sectors, x 976..3656 in main, 689, x -5068..3784 here (the hotel's ten, the old hall 128 east).
+
+**What is weak**:
+- *The mouth is 32 long*: from the landing, joint 1 reads as the stone passage going on (GL and GLES alike, MODE=25),
+  but the squeeze 160 in is the first thing he meets in tunnel 1: whether "empty hands" there reads as the breach's
+  own rule (it is the squeeze the gallery's breach has had all along) he has to say.
+- *RED's far side 261 moved with the hall*: `portalcheck --shown` now names three sectors of the safe deposit's ruin
+  south of the hall (id 3262, floor 8, ceiling 264, at 547..716 from it) that main's did not: the line is 128 further
+  east of them and they fall just inside the tool's 70 degree cone (70.6). Not shot: to be seen they need a view
+  through frame 111 at about 70 degrees from its normal, past a recess. On his renderer (GLES) to be looked at once.
+- *mapcheck*: six new items, all of MAP02's and MAP03's own (in their own mapcheck and MAP10's): WALL things 34 at
+  abs (-3152, -9008), 46 at (-2588, -9008) and (-2468, -9008) (MAP02's), SLOTs abs (-5056, -8752..-8720) and (-5056,
+  -8464..-8432) (MAP02's kitchen), SLOT (-768, -9904..-9872) at 64 (MAP03's star's room, now reachable).
+- *bandcheck*: 113 new findings, all in the places, of MAP02's and MAP03's own walls (AJ2W1, AJ2H1, AJWOOD, AJ3S1,
+  AJ2AW, AJ3XB, ...) and 39 lintels of AJTRIM over the torn doorways; the old hall's 4 lintels moved with it. The
+  ruin's look (stage 2) replaces much of these walls.
+- *Wind*: AFTER's sky box now reaches the places (`(-5068,-12288)-(3784,-6496)`): ten sky sectors of MAP02's (its
+  windows' outsides, floor 40) are AFTER's sky, and the wind is heard by them.
+
+**For stages 2 and 3**:
+- Floors: the green room, corridor, dressing rooms and stage at 64; the stalls and the foyer at 0, the pit at -48
+  (its step -24), the room under the stage -64; the hotel's ground floor at 0 (the balcony and the floor above are
+  scenery, not walked); tunnels at 160 at the joints. MAP03's and MAP02's own coordinates are used everywhere in
+  `places30.py`: abs = MAP03's + (-2560, -11008), MAP02's + (-3136, -9280).
+- The roof hole over the pit is not made yet (the design's "roof down over the pit and the front stalls' south
+  side"): the heap's box (MAP03's x 944..1152, y 64..352) is where it falls; the cacodemons' way in is stage 2's.
+- Free of furniture and things (one floor, nothing standing; read from the map): the aisle between the seats and the
+  heap (MAP03's x 880..944, y 64..352), the lobby east of the desk (MAP02's x 340..500, y 40..140), the hall's carpet
+  (MAP02's x -1400..-100, y 200..250), the kitchen's north part (MAP02's x -1700..-1600, y 600..840). The foyer has
+  two lamps in its middle (MAP03's (216, 1440), (216, 1600)).
+- Sound is stopped in the tunnels: nothing of the places hears the street and the reverse (MODE=23). Inside, the
+  theatre hears itself (the stalls' shot wakes the foyer), the hotel does not hear the theatre.
+- The leak's regions and the flood know nothing of the places; nobody of the places belongs to a line.
