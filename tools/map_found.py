@@ -247,7 +247,8 @@ def found_room(m, t, k, *, at=(0, 0), z=0, clock=CLOCK, frame=F, n=0, door=D, s_
     ajartime.shutter_plate(m, *P(*PLATE), s_tag)
     # W, in B's west wall at both times, straight across from the window: a gate of the cause, shut (its ceiling at
     # its floor) in setting 0, open GATE_OPEN in setting 1; it does not come down on anyone (as MAP34's room 2's G)
-    t.room(B(*GATE), floor=z, ceil=z, light=160, wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF", id=w_tag,
+    t.room(B(*GATE), floor=z, ceil=z, light=160, wall=ajarmap.bolt_face(GATE[3] - GATE[1]), ftex="AJTRIMF",
+           ctex="AJTRIMF", id=w_tag,
            raw={"user_ceils": 1, "user_c0": z, "user_c1": z + GATE_OPEN, "user_hold": 1})
     for p, q in ((P(GATE[0], GATE[1]), P(GATE[0], GATE[3])), (P(GATE[2], GATE[1]), P(GATE[2], GATE[3]))):
         t.line(p, q, exact=True)

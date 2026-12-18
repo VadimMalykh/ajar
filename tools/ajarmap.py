@@ -163,14 +163,34 @@ def lift_button(m, a, b, z, tid, at, *, tag=LIFT, tex="AJEXIT", foot=False):
 TARGET_T, EMITTER_T, WATCH_T = 20060, 20061, 20062     # AjarTarget, AjarEmitter, AjarWatch (src/zscript/optics.zs)
 
 
+# The steel leaf (bolted(), steel(), ajarthen's fire doors, the labs' gates) is drawn once for each width a mouth of
+# one has (gfx.bolt_leaf): one leaf as wide as the mouth, never the 64 one begun again or cut (Vadim, MAP20's back
+# stair, 2026-12-18: "should this door look this way?"; tools/doorfacecheck.py). A new width: add it here.
+BOLT_WIDTHS = (64, 96, 128, 192, 448, 640)
+
+
+def bolt_face(width):
+    """The steel leaf's picture for a mouth `width` wide: AJBOLT (64), AJBO0096, AJBO0128 ..."""
+    w = round(width)
+    if abs(w - width) > 0.01 or w not in BOLT_WIDTHS:
+        raise ValueError(f"no steel leaf is drawn {width:g} wide (ajarmap.BOLT_WIDTHS: {BOLT_WIDTHS}): add the width "
+                         "there, or the 64 one would be begun again or cut on the door")
+    return "AJBOLT" if w == 64 else f"AJBO{w:04d}"
+
+
+def mouth(a, b):
+    return ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+
+
 def steel(m, a, b, out, floor, tag, *, thick=16):
     """A steel door with no handle on either side, between two rooms `thick`
-    apart: a-b is its 64-wide mouth, `out` points to the other room. It opens
+    apart: a-b is its mouth (one of BOLT_WIDTHS), `out` points to the other room. It opens
     for good when the target() with its `tag` is set off. In a PUZZLE graph:
     a walk link each way that needs a key (a letter) listed in `sights`."""
     c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
     d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
-    m.sector([a, b, d, c], floor=floor, ceil=floor, light=160, wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF", id=tag)
+    m.sector([a, b, d, c], floor=floor, ceil=floor, light=160, wall=bolt_face(mouth(a, b)), ftex="AJTRIMF",
+             ctex="AJTRIMF", id=tag)
     for p, q in ((a, b), (c, d)):
         m.line(p, q, exact=True)
     for p, q in ((a, c), (b, d)):
@@ -1203,16 +1223,17 @@ def belt(m, a, b, tag, *, floor=0, speed=BELT_SPEED, scroll=True, curbs=(True, T
         m.line(p, q, special=223, args=(tag, 0, 2, 128 + 32 * speed * d[0], 128 + 32 * speed * d[1]), exact=True)
 
 
-def bolted(m, a, b, out, floor, tag, *, thick=16, line_id=0):
+def bolted(m, a, b, out, floor, tag, *, thick=16, line_id=0, face=None):
     """A steel door bolted on its far side: a-b is its mouth on the side it
-    cannot be opened from, `out` points to the side with the bolt. It opens
+    cannot be opened from (one of BOLT_WIDTHS wide, its leaf drawn so; `face`:
+    another picture as wide as the mouth), `out` points to the side with the bolt. It opens
     for good when something crosses a line given to unbolt(tag), or with
     USE from the bolt side. In a PUZZLE graph: a walk link each way that
     needs a key (a letter) lying on the bolt side and listed in `auto`.
     Every way of arriving on the bolt side has to cross an unbolt() line."""
     c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
     d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
-    m.sector([a, b, d, c], floor=floor, ceil=floor, light=160, wall="AJBOLT",
+    m.sector([a, b, d, c], floor=floor, ceil=floor, light=160, wall=face or bolt_face(mouth(a, b)),
              ftex="AJTRIMF", ctex="AJTRIMF", id=tag)
     m.line(c, d, special=11, args=(tag, 32), playeruse=True, id=line_id, exact=True)
     m.line(a, b, exact=True)                  # one leaf, even where the room's floor cuts its line

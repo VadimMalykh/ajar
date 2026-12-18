@@ -13,6 +13,7 @@ pictures (already in `out`) or drawn here; nothing of the IWAD's.
     AJ0TR<c>, AJ0TF<c>         a far side's surround (c 1..6): paint nearly gone, rust from the top
     AJ0TRIM, AJ0TRIF           a frame's recess and a fire door's jambs (from AJTRIM): rust, the paint gone
     AJ0BOLT                    a fire door's leaf AFTER (from AJBOLT)
+    AJ0B0096 ...               ... and of each wider leaf (from AJBO0096 ...: ajarmap.BOLT_WIDTHS)
     AJ0XA2, AJ0XF2             the brass frame's trim: tarnished, verdigris
     AJ0FRAME                   an empty frame's face (from AJFRAME)
     AJ0CKTR, AJ0CKTF           the machine's frame AFTER (210), its trim (from AJCKTR, AJCKTF; 2026-12-05): rust, the
@@ -29,6 +30,7 @@ import random
 from gfx import Img, unpng
 from gfx_power import Wall, mix, shade
 from gfx_olddoor import HINGES, bare, grey, peel, surround, toward
+import ajarmap
 import look25_after as LA
 
 RUST = (118, 58, 28)
@@ -48,6 +50,9 @@ def make(out, S):
     derive(out, "AJTRIM", "AJ0TRIM", lambda im: rusted(im, 3301))
     derive(out, "AJTRIMF", "AJ0TRIF", lambda im: rusted(im, 3301), kind="flats")
     derive(out, "AJBOLT", "AJ0BOLT", lambda im: rusted(im, 3302, paint=0.7))
+    for w in ajarmap.BOLT_WIDTHS:                                    # the fire doors' leaves wider than 64
+        if w != 64:
+            derive(out, ajarmap.bolt_face(w), LA.aged_bolt(w), lambda im: rusted(im, 3302, paint=0.7))
     derive(out, "AJFRAME", "AJ0FRAME", lambda im: rusted(im, 3303, paint=0.5))
     derive(out, "AJCKTR", "AJ0CKTR", lambda im: rusted(im, 3305, paint=0.6))
     derive(out, "AJCKTF", "AJ0CKTF", lambda im: rusted(im, 3305, paint=0.6))
