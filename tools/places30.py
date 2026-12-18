@@ -327,9 +327,9 @@ LAUNCHER, STIM, MEDIKIT, GREEN, BONUS_ARMOUR = 2003, 2011, 2012, 2018, 2015
 SUPPLIES_T = [
     # backstage, before the house: what the house needs (revenants, knights, a mancubus, cacodemons at range)
     (SHELL_BOX, 2200, 944, "green room"), (MEDIKIT, 2290, 944, "green room"), (GREEN, 2250, 1100, "green room"),
-    (SHELLS, 1250, 1344, "dressing room 1"), (SHELLS, 1310, 1344, "dressing room 1"), (MEDIKIT, 1200, 1150, "dressing room 1"),
-    (AMMO_BOX, 1600, 1344, "dressing room 2"), (STIM, 1660, 1344, "dressing room 2"),
-    (LAUNCHER, 1920, 1344, "the star's"), (ROCKET_BOX, 1990, 1344, "the star's"), (ROCKET, 1816, 1180, "the star's"),
+    (SHELLS, 1250, 1320, "dressing room 1"), (SHELLS, 1310, 1320, "dressing room 1"), (MEDIKIT, 1200, 1150, "dressing room 1"),
+    (AMMO_BOX, 1600, 1320, "dressing room 2"), (STIM, 1660, 1320, "dressing room 2"),
+    (LAUNCHER, 1920, 1320, "the star's"), (ROCKET_BOX, 1990, 1320, "the star's"), (ROCKET, 1816, 1180, "the star's"),
     (ROCKET, 1816, 1220, "the star's"), (MEDIKIT, 1880, 1300, "the star's"),
     # the house: on the stage's back and in the pit, so that he must move to resupply
     (ROCKET_BOX, 1760, 320, "the stage's back"), (SHELL_BOX, 1760, 200, "the stage's back"),
@@ -343,11 +343,11 @@ SUPPLIES_H = [
     (SHELLS, -128, -20, "102"), (CLIP, -300, 100, "102"),
     (SHELLS, -576, 450, "103"), (SHELLS, -576, 500, "103"), (STIM, -880, 470, "103"),
     (ROCKET, -576, 10, "104"), (ROCKET, -576, -30, "104"), (SHELLS, -760, 100, "104"), (STIM, -880, -30, "104"),
-    (SHELLS, -1000, 430, "105"), (SHELLS, -1000, 480, "105"), (CLIP, -1200, 330, "105"),
+    (SHELLS, -1024, 430, "105"), (SHELLS, -1024, 480, "105"), (CLIP, -1200, 330, "105"),
     (MEDIKIT, -1328, 536, "105"),                                   # in the bath, on the tub: where MAP02 hid key 3
     (ROCKET_BOX, -1024, -20, "106"),
     # the kitchen, before the flood (quiet): health and a little more
-    (MEDIKIT, -1900, 640, "kitchen"), (MEDIKIT, -1900, 700, "kitchen"), (SHELL_BOX, -1900, 770, "kitchen"),
+    (MEDIKIT, -1850, 640, "kitchen"), (MEDIKIT, -1850, 700, "kitchen"), (SHELL_BOX, -1850, 770, "kitchen"),
     (AMMO_BOX, -1500, 600, "kitchen"),
     (BONUS_ARMOUR, -1600, 800, "kitchen"), (BONUS_ARMOUR, -1570, 800, "kitchen"), (BONUS_ARMOUR, -1540, 800, "kitchen"),
     (BONUS_ARMOUR, -1510, 800, "kitchen"), (BONUS_ARMOUR, -1480, 800, "kitchen"),
