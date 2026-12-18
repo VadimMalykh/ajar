@@ -1663,7 +1663,10 @@ extend class AjarHandler
 			-24, 256, 0, 180, 0,        // 25 in the store
 			400, 300, 0, 90, 0,         // 26 the hall's board: VIOLET in 102, GREEN in the brass frame
 			1280, 300, 0, 90, 0,        // 27 the press hall's board
-			1980, 704, 0, 0, 0          // 28 the wing's board
+			1980, 704, 0, 0, 0,         // 28 the wing's board
+			1990, -260, 0, 48, 0,       // 29 the shutter and both stubs from about 250, as Vadim stood (his note of 2026-12-18)
+			2110, -96, 0, 0, 0,         // 30 the south panel's stub close: the wall unfaded where its sheet hung
+			2110, 224, 0, 0, 0          // 31 the north panel's stub close
 		};
 		if (t == 2)
 		{

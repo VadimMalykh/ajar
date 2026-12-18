@@ -408,6 +408,7 @@ ROOM_DOOR_TAG = 2870                            # the rig's room's door, both da
 ROOM_DOOR_TEX = "AJ28RDR"                       # its face: CALIBRATION over it, the leaf with its plate (gfx_return.py)
 ROOM_VOICE_TID = {THEN: 2863, SIDE: 2864}       # USE at it held: Map28Voice 3
 SEALED = "AJ28RSE"                              # the goods door on the 15th: steel, sealed with paper (gfx_return.py)
+GOODS_FACE = "AJ28RGD"                          # ... on the 13th, bolted: the same two leaves, no paper
 R = (1392, 4224, 1648, 4480)                    # the rig's room (the quarter lab's R moved by QL)
 QL = (1056, 3072)
 R_DOOR = (1376, 4320, 1392, 4384)
@@ -466,7 +467,7 @@ for c in (t.side, t.then):
     # experiment on the 15th (never opens; its voice from either side)
     ga, gb = GOODS
     if c.then:
-        ajarmap.bolted(m, c.P(ga), c.P(gb), (-1, 0), WING_FLOOR, GOODS_TAG)
+        ajarmap.bolted(m, c.P(ga), c.P(gb), (-1, 0), WING_FLOOR, GOODS_TAG, face=GOODS_FACE)
         c.line(ga, gb, special=130, args=(VOICE_TID[THEN],), playeruse=True, repeatspecial=True)
     else:
         gc, gd = (ga[0] - 16, ga[1]), (gb[0] - 16, gb[1])

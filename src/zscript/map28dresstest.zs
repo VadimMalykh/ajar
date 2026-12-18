@@ -2,7 +2,7 @@
 // spots before and after (tools/smoke_MAP28_17.cfg and tools/smoke_MAP22_17.cfg shoot at 70 n). MAP=MAP28 MODE=17
 // tools/smoke.sh; MAP=MAP22 MODE=17 the same for MAP22's corner. The items: 1 the hall and the covered way on the 13th,
 // 2 the ravine's walls THEN, 3 the wreck THEN and NOW, 4 the east steps NOW, 5 the back lane THEN, 6 the door rests
-// (the 13th's and the 15th's in the wing's corridor, the yard's THEN, MAP22's corner). Nothing is checked: each view's
+// (the 13th's and the 15th's in the wing's corridor, the yard's THEN, MAP22's corner), 7 the low road's mouth NOW under the slide (2026-12-18). Nothing is checked: each view's
 // line says what it is meant to show. NOW's coordinates; THEN y + 4096, the 15th y + 8192 (MAP22: THEN y + 12288).
 
 class Map28DressTest : EventHandler
@@ -172,6 +172,11 @@ class Map28DressTest : EventHandler
 		}
 		if (Slot()) View(mo, "6 THEN the yard's stand with the door, from a slant of 40 degrees", (2330, 2668 + OFF), 40, 6);
 		if (Slot()) View(mo, "6 THEN the yard's stand with the door, from the pocket's east end", (2600, 2690 + OFF), 165, 4);
+		// --- 7: the low road's mouth NOW, forty years on, under the slide the path goes up (Vadim's note of 2026-12-18):
+		// from MAP07's note's spot, NOW and THEN; close NOW
+		if (Slot()) View(mo, "7 NOW the ravine's east end from the floor: the mouth fallen in, the path over the slide", (470, 2540), 0, 0);
+		if (Slot()) View(mo, "7 THEN the ravine's east end from the same spot: the low road's mouth", (470, 2540 + OFF), 0, 0);
+		if (Slot()) View(mo, "7 NOW the mouth close: the north jamb, the fill, the plate hanging, the heap", (650, 2540), 5, -8);
 		if (Slot()) Done();
 	}
 

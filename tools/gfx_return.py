@@ -4,7 +4,9 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
   AJ28RC3  32 wide   the hall's tear-off calendar on the 13th (MAP25's AJMHCL2 shows the 15th): EX, shift 0
   AJ28RSG  64 wide   the hall's east wall over the wing's doorway (its head at 96, the hall 256 high): CALIBRATION on the
                      Institute's plate, in the narrow face (gfx_quarter's sign, over the rig's room, is the corridor's)
-  AJ28RSE  96 wide   the goods door on the 15th: the bolted door's steel (AJBOLT) as two leaves, a paper strip pasted
+  AJ28RGD  96 wide   the goods door on the 13th, bolted (ajarmap.bolted(face=)): the bolted door's steel (AJBOLT) as two
+                     leaves, their seam in the middle (one picture for the door's width: tools/doorfacecheck.py)
+  AJ28RSE  96 wide   the goods door on the 15th: AJ28RGD with a paper strip pasted
                      across their seam with the Institute's stamp, a small notice SEALED at eye height
   AJ28RDR  64 by 160 the rig's room's door, laid from the corridor's ceiling (upper unpegged): over the head (48) the
                      lab's CALIBRATION sign (gfx_quarter's AJ28SGN), below it the rising leaf (112) with its enamel plate
@@ -56,8 +58,9 @@ def no_doors():
     return im
 
 
-def sealed(out):
-    """96 wide, as AJBOLT is high (its steel the lowest 96, laid from the door sector's ceiling, the floor when shut)."""
+def goods(out):
+    """The goods door, 96 wide, as AJBOLT is high (its steel the lowest 96, laid from the door sector's ceiling, the
+    floor when shut): AJBOLT's steel as two leaves, their seam in the middle. AJ28RGD (the 13th) as it is."""
     b = unpng(out["textures/AJBOLT.png"])
     im = Img(96, b.h)
     for y in range(b.h):
@@ -66,12 +69,19 @@ def sealed(out):
             im.px[y * 96 + x] = list(b.px[y * 64 + sx])
     top = b.h - 96                                    # the steel's top row
     im.rect(47, top + 3, 49, b.h - 3, (70, 74, 80))  # the seam
+    return im
+
+
+def sealed(out):
+    """The goods door (goods()) sealed for the experiment on the 15th."""
+    im = goods(out)
+    top = im.h - 96
     paper = (226, 220, 196)
-    im.rect(40, top + 10, 56, b.h - 10, paper)         # the strip pasted across it
-    im.frame(40, top + 10, 56, b.h - 10, (190, 182, 160), 1)
+    im.rect(40, top + 10, 56, im.h - 10, paper)         # the strip pasted across it
+    im.frame(40, top + 10, 56, im.h - 10, (190, 182, 160), 1)
     im.disc(48, top + 30, 6, (150, 40, 34))            # the stamp, sealing wax red
     im.disc(48, top + 30, 3, (186, 70, 58))
-    ny = b.h - 76                                     # the notice: z 76..58, eye height
+    ny = im.h - 76                                     # the notice: z 76..58, eye height
     im.rect(22, ny + 1, 75, ny + 19, (60, 60, 64))
     im.rect(21, ny, 74, ny + 18, ENAMEL)
     im.frame(21, ny, 74, ny + 18, BLUE_INK, 1)
@@ -106,6 +116,9 @@ def room_door(out):
 def make(out):
     out["textures/AJ28RDR.png"] = room_door(out).png()
     out["textures/AJ28RSE.png"] = sealed(out).png()
+    gd = goods(out)
+    gd.noise(1, 2854)
+    out["textures/AJ28RGD.png"] = gd.png()
     out["textures/AJ28RC3.png"] = LR.calendar("EX", 2, 0, w=32, day="13").png()
     out["textures/AJ28RSG.png"] = calibration().png()
     out["textures/AJ28RNP.png"] = no_doors().png()
