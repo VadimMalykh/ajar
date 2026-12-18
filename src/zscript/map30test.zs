@@ -2787,7 +2787,7 @@ class Map30Test : EventHandler
 			{
 				Actor a = house[i];
 				if (!demonUpAt && a && a.health > 0 && houseAt[i] == 0 && a is "Demon" && InT(a, 1152, 0, 1792, 640) && a.pos.z > 63) demonUpAt = tic;
-				if (a && a.health > 0 && houseAt[i] == 1 && PlaceOf(a) != 1 && pitOut == "")
+				if (a && a.health > 0 && houseAt[i] == 1 && PlaceOf(a) != 1 && a.pos.z > -1 && pitOut == "")
 					pitOut = String.Format("%s out of the pit %d tics after his shot, at %s (%s)", a.GetClassName(), tic - shotAt, WhereP(a), PLN[PlaceOf(a)]);
 			}
 			for (int c = 0; c < cacos.Size() && c < 3; c++)
@@ -2860,10 +2860,12 @@ class Map30Test : EventHandler
 		}
 		else if (step == 4)             // led out of the theatre to the street: tunnel 1's squeeze stops it
 		{
-			if (T() == 1) { PlacesOut(); Lead(mo, "DoomImp", TPl(2330, 1472), TPl(2180, 1472), 0); }
+			if (T() == 1) { PlacesOut(); Lead(mo, "DoomImp", TPl(2330, 1472), TPl(2180, 1472), 0); farX = 99999; }
+			if (wm) farX = min(farX, wm.pos.x + 2560);
 			if (T() == 350)
 			{
-				Check("placesMonsterStopsAtTunnel1sSqueeze", wm && wm.health > 0 && InT(wm, 2272, 1440, 2400, 1504), String.Format("it %s, he %s", WhereP(wm), WhereP(mo)));
+				Check("placesMonsterStopsAtTunnel1sSqueeze", wm && wm.health > 0 && farX >= 2272 && InT(wm, 2272, 1152, 2400, 1504),
+					String.Format("its farthest west x %.0f (the squeeze x 2256..2272); it %s, he %s", farX, WhereP(wm), WhereP(mo)));
 				Gone(wm);
 				Next();
 			}
