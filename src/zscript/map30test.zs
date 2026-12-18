@@ -18,12 +18,17 @@
 // 153 THEN / 253 BEFORE (2336..2400), each behind a squeeze at y 712. The route board's lamps 600 + a frame's id.
 // Regions AFTER: R1 1, R2 2, R3 3, X1 4, X2 5, X3 6 (sources). Doom's wall into R1: the gateway's passage, its floor up; into R2, R3:
 // their strips' ceilings.
-// The end (tools/ajarend.py; loop.zs, flood.zs): the old hall AFTER with MAP01's (0, 0) at (2560, -2880) (its gallery's
-// west bay, the breach, at x 2560, y -2176..-2112, the passage to it x 2480..2544), the old cell, the watched cell and
+// The end (tools/ajarend.py; loop.zs, flood.zs): the old hall AFTER with MAP01's (0, 0) at (2688, -2880) (its gallery's
+// west bay, the breach, at x 2688, y -2176..-2112, the passage to it x 2608..2672 beyond joint 2, 155/255; since task
+// map30-places, the theatre and the hotel between: the breach's passage x 2480..2512 to joint 1, 154/254, tunnel 1, the
+// theatre (MAP03's (0, 0) at (-2560, -11008)), tunnel 2, the hotel (MAP02's at (-3136, -9280)), tunnel 3, joint 2:
+// tools/places30.py), the old cell, the watched cell and
 // the capsule, the night room east of x 6000 AFTER; the true MAP01 NOW at MAP01's own place, its BLUE and GREEN leaning
 // (two doors of a colour with the town's BLUE: a lookup by colour must find the town's), its YELLOW left out.
 //   1 the start (the end's doors and places too); 2 the whole walk: the town's round (six door actions, the bus six
-//   times), up the steps to the landing, then looptest.zs's walk from there (LoopTest.TakeOver: through the breach,
+//   times), up the steps to the landing, the places (the breach's passage, joint 1, tunnel 1, the green room, the
+//   corridor, the stage (saved there), down the heap, the stalls, the foyer, tunnel 2, the lobby, the hall, the dining
+//   room, the kitchen, tunnel 3, joint 2), then looptest.zs's walk from the gallery's passage (LoopTest.TakeOver: through the breach,
 //   Seize, the old hall, the old cell, the capsule, the night room, the mouth, RED hung in 101, THE END, the level
 //   left); MAP01's two doors watched every tic; 3 refusals (and AFTER with R2 free and R3 taken: no way south); 4
 //   views (screenshots, cfg); 5 round the bus at the four times (task `map30-square2`: the pockets x 1536..1776 and
@@ -54,6 +59,10 @@
 //   the ambushers alone); 16 the nests: X2's out by b at him in
 //   the aisle, X3's out by c at him in the market; 17 the bus: a chasing imp does not pass the squeeze; shots through
 //   doorway 2 between NOW and THEN, measured; 18 views of the fights (smoke_MAP30_18.cfg).
+// The places AFTER (task map30-places; tools/places30.py): 23 their ways (empty hands from tunnel 1's squeeze; monsters,
+// shots and sight through the two joints both ways; no sound between the street, the theatre and the hotel; the heap up
+// and down, a demon too; out from under the stage; back from the kitchen to the landing; the save on the stage once);
+// 24 their views (smoke_MAP30_24.cfg), 25 the joints' alone (for GLES: EXTRA="+vid_preferbackend 2").
 
 class Map30Test : EventHandler
 {
@@ -248,6 +257,8 @@ class Map30Test : EventHandler
 			// the companies (task map30-company) out at once, but in modes 1 and 12..18, theirs
 			mc = Map30Company.Get();
 			if (mc && mode != 1 && (mode < 12 || mode > 18)) mc.TakeOut();
+			// the places' company (task map30-places, stage 3) with them, but in modes 1, 12..18 and its own, 26..29
+			if (mode != 1 && (mode < 12 || mode > 18) && (mode < 26 || mode > 30)) PlacesOut();
 		}
 		WatchMap01Doors();
 		if (mode == 1) Start(mo);
@@ -269,6 +280,13 @@ class Map30Test : EventHandler
 		else if (mode == 18) FightViews(mo);
 		else if (mode == 21) Then29(mo);
 		else if (mode == 22) Then29Views(mo);
+		else if (mode == 23) PlaceWays(mo);
+		else if (mode == 24) PlaceViews(mo, false);
+		else if (mode == 25) PlaceViews(mo, true);
+		else if (mode == 26) PlacesCompany(mo);
+		else if (mode == 27 || mode == 30) HouseWakes(mo);
+		else if (mode == 28) HotelNests(mo);
+		else if (mode == 29) PlacesFightViews(mo);
 		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
 		Drive(mo);
 	}
@@ -280,7 +298,7 @@ class Map30Test : EventHandler
 		if (mode == 2)
 		{
 			// after THE END and the closing sequence (short in the tests: loop.zs, finale.zs), on to the title (EndTitle)
-			Check("levelLeftAtTheEnd", lt && lt.NextOk(e.NextMap) && step == 22 && lt.L && lt.L.phase == AjarLoop.ENDED && lt.L.finale && lt.L.finale.over,
+			Check("levelLeftAtTheEnd", lt && lt.NextOk(e.NextMap) && step == WALK_END && lt.L && lt.L.phase == AjarLoop.ENDED && lt.L.finale && lt.L.finale.over,
 				String.Format("next %s, step %d, at tic %d (%d after the end took over); the end's walk %s", e.NextMap, step, tic, tic - handedAt, lt ? lt.summary : "none"));
 			Check("map01DoorsChangeNothingToTheEnd", map01Bad == 0 && lookupBad == 0, String.Format("%d tics; lookups %d tics; %s", map01Bad, lookupBad, map01BadWhy));
 		}
@@ -389,11 +407,20 @@ class Map30Test : EventHandler
 				red ? String.Format("RED in %d onto %d", red.frame ? red.frame.args[0] : 0, red.args[0]) : "no RED");
 			Check("endGreenOldIn113OntoTheVault", green && green.IsOld() && green.oldColour == 3 && green.oldYears == 40 && Linked(113, 263) && Linked(263, 113), Old(113));
 			Check("endPlaces", lp && lp.placed && lp.bLine && lp.breachSec && lp.slams.Size() == 3 && !lp.seized && lp.breachSec.CenterFloor() == 160 && lp.breachSec.CenterCeiling() == 224
-				&& abs(lp.oldHallO.x - 2560) < 1 && abs(lp.oldHallO.y - (-2880 + AY)) < 1 && abs(lp.trueO.x) < 1 && abs(lp.trueO.y) < 1,
+				&& abs(lp.oldHallO.x - 2688) < 1 && abs(lp.oldHallO.y - (-2880 + AY)) < 1 && abs(lp.trueO.x) < 1 && abs(lp.trueO.y) < 1,
 				lp ? String.Format("old hall (%.0f,%.0f), true cell (%.0f,%.0f), %d spots, breach %.0f..%.0f", lp.oldHallO.x, lp.oldHallO.y, lp.trueO.x, lp.trueO.y, lp.slams.Size(),
 				lp.breachSec ? lp.breachSec.CenterFloor() : -1, lp.breachSec ? lp.breachSec.CenterCeiling() : -1) : "no AjarLoop");
-			Check("endPassageThroughTheFront", FloorAt((2512, -2144 + AY)) == 160 && CZ(2512, -2144 + AY) == 256 && !level.IsPointInLevel((2512, -2144, 200)),
-				String.Format("floor %.0f ceiling %.0f", FloorAt((2512, -2144 + AY)), CZ(2512, -2144 + AY)));
+			Check("endPassageThroughTheFront", FloorAt((2496, -2144 + AY)) == 160 && CZ(2496, -2144 + AY) == 256 && !level.IsPointInLevel((2496, -2144, 200))
+				&& FloorAt((2640, -2144 + AY)) == 160 && CZ(2640, -2144 + AY) == 256, String.Format("floor %.0f ceiling %.0f; the gallery's passage %.0f %.0f",
+				FloorAt((2496, -2144 + AY)), CZ(2496, -2144 + AY), FloorAt((2640, -2144 + AY)), CZ(2640, -2144 + AY)));
+			// the places (task map30-places): the two joints open both ways, the places' ground there, nothing of it in the
+			// town's band; the stage's two sectors for the save, not yet made
+			let pl = Map30Places.Get();
+			Vector2 g = TPl(2300, 1024), k = HPl(-1664, 700), lb = HPl(256, 96);
+			Check("placesJointsAndGround", Linked(154, 254) && Linked(254, 154) && Linked(155, 255) && Linked(255, 155) && FloorAt(g) == 64 && FloorAt(k) == 0
+				&& FloorAt(lb) == 0 && TimeOf(mo) == AjarThen.T_AFTER && th.when.TimeOf(g) == AjarThen.T_AFTER && th.when.TimeOf(k) == AjarThen.T_AFTER
+				&& pl && pl.stage.Size() == 2 && !pl.saved, String.Format("green room %.0f, kitchen %.0f, lobby %.0f; %s; stage %d", FloorAt(g), FloorAt(k), FloorAt(lb),
+				pl && pl.saved ? "saved" : "not saved", pl ? pl.stage.Size() : -1));
 			Check("endNoFloodYet", fl && fl.placed && !fl.on && fl.redFar == 261 && fl.greenFar == 263, fl ? fl.Settings() : "no flood");
 			// two doors of a colour: MAP01's BLUE and GREEN lean, no YELLOW of MAP01's (the pit's frame empty), the lookups find the town's
 			Check("map01BlueAndGreenLean", Leaning(map01Blue, map01BlueAt) && Leaning(map01Green, map01GreenAt) && map01Blue.args[0] == 2696 && map01Green.args[0] == 0
@@ -577,10 +604,70 @@ class Map30Test : EventHandler
 			}
 			else Upto(Arrived() && InPlace(mo, 3, AjarThen.T_AFTER) && mo.pos.z > 159, 2000, "upTheStepsAfter", Where(mo));
 			break;
-		case 21:    // on the landing: the end's walk takes over (looptest.zs, LoopTest.TakeOver)
+		// AFTER, the places (task map30-places; tools/places30.py): the breach's passage, joint 1, tunnel 1, the
+		// theatre from behind, tunnel 2, the hotel, tunnel 3, joint 2, the gallery's passage
+		case 21:    // east through the breach's passage and joint 1 (154/254) into tunnel 1
+			if (T() == 0) { Pose(mo, 2440, -2144 + AY, 0); Keys(WALKKEY); }
+			else if (mo.pos.x < 0 || T() > 300)
+			{
+				Keys();
+				Check("throughJoint1IntoTunnel1", InT(mo, 2128, 1440, 2256, 1504) && abs(mo.pos.z - 160) < 1 && TimeOf(mo) == AjarThen.T_AFTER && !h.carried, WhereP(mo));
+				Next();
+			}
+			break;
+		case 22:    // through its squeeze, down its steps into the green room
+			if (T() == 0) { GoT(2352, 1472); GoT(2352, 1250); GoT(2352, 1100); }
+			else Upto(Arrived() && InT(mo, 2128, 896, 2384, 1152) && abs(mo.pos.z - 64) < 1, 900, "downTunnel1IntoTheGreenRoom", WhereP(mo));
+			break;
+		case 23:    // the corridor, the wings, onto the stage: saved there, once
 			if (T() == 0)
 			{
-				Pose(mo, 2440, -2144 + AY, 0);         // (stopped there: walked on, he would slide off its north edge)
+				let pl = Map30Places.Get();
+				Check("notSavedBeforeTheStage", pl && !pl.saved && pl.stage.Size() == 2, pl ? String.Format("%d stage sectors", pl.stage.Size()) : "no Map30Places");
+				GoT(2200, 1024); GoT(2060, 1024); GoT(1632, 1024); GoT(1632, 928); GoT(1632, 820);
+			}
+			else
+			{
+				let pl = Map30Places.Get();
+				Upto(Arrived() && pl && pl.saved && pl.savedAt > stepTic && InT(mo, 1424, 640, 1792, 896) && abs(mo.pos.z - 64) < 1, 900, "ontoTheStageSaved",
+					WhereP(mo) .. (pl ? String.Format(", saved %d at %d (the step from %d)", pl.saved, pl.savedAt, stepTic) : ""));
+			}
+			break;
+		case 24:    // across the stage, down the heap into the stalls
+			if (T() == 0) { GoT(1632, 500); GoT(1250, 208); GoT(1128, 208); GoT(1080, 208); GoT(1032, 208); GoT(984, 208); GoT(940, 208); }     // (short of the seats at x 832..880: he slides on)
+			else Upto(Arrived() && InT(mo, 0, 0, 960, 896) && abs(mo.pos.z) < 1, 900, "downTheHeapIntoTheStalls", WhereP(mo));
+			break;
+		case 25:    // along the cross aisle and the side aisle, the stalls' way into the foyer
+			if (T() == 0) { GoT(930, 448); GoT(128, 448); GoT(128, 960); GoT(128, 1150); }
+			else Upto(Arrived() && InT(mo, -640, 1024, 240, 1680) && abs(mo.pos.z) < 1, 1200, "throughTheStallsIntoTheFoyer", WhereP(mo));
+			break;
+		case 26:    // tunnel 2 from the foyer's north wall to the hotel's front doors, into the lobby
+			if (T() == 0) { GoT(176, 1500); GoT(176, 1700); GoT(176, 1808); GoT(-150, 1808); }
+			else Upto(Arrived() && InH(mo, 0, 0, 512, 448) && abs(mo.pos.z) < 1, 900, "tunnel2IntoTheLobby", WhereP(mo));
+			break;
+		case 27:    // the lobby, the hall west past the six rooms, the dining room
+			if (T() == 0) { GoH(300, 224); GoH(-100, 224); GoH(-1300, 224); GoH(-1500, 224); GoH(-1500, 470); }
+			else Upto(Arrived() && InH(mo, -1920, -64, -1408, 512), 1500, "throughTheHallIntoTheDiningRoom", WhereP(mo));
+			break;
+		case 28:    // the kitchen, by its door (torn off)
+			if (T() == 0) { GoH(-1664, 470); GoH(-1664, 600); GoH(-1664, 830); }
+			else Upto(Arrived() && InH(mo, -1920, 528, -1408, 848), 900, "intoTheKitchen", WhereP(mo));
+			break;
+		case 29:    // tunnel 3 from the kitchen's north wall, up its ten steps, east through joint 2 (155/255) into the
+		            // gallery's passage (stopped there)
+			if (T() == 0) { GoH(-1664, 880); GoH(-1664, 1248); GoH(-1580, 1248); }
+			else if (mo.pos.x > 2000 || T() > 1500)
+			{
+				Keys();
+				Check("throughJoint2IntoTheGallerysPassage", mo.pos.x > 2608 && mo.pos.x < 2672 && abs(mo.pos.y - (-2144 + AY)) < 24 && abs(mo.pos.z - 160) < 1 && !LoopSeized(),
+					WhereP(mo));
+				Next();
+			}
+			else if (Arrived() && !fwd) { mo.angle = 0; Keys(WALKKEY); }
+			break;
+		case 30:    // in the gallery's passage: the end's walk takes over (looptest.zs, LoopTest.TakeOver)
+			if (T() == 0)
+			{
 				Check("map01DoorsChangeNothingInTheRound", map01Bad == 0 && lookupBad == 0 && !OldOf(map01Blue) && !OldOf(map01Green),
 					String.Format("%d tics; lookups %d tics; %s", map01Bad, lookupBad, map01BadWhy));
 				Check("theEndTakesOver", lt != null && !lt.onMap30 && AjarLoop.Get() && !AjarLoop.Get().seized, Where(mo));
@@ -589,11 +676,35 @@ class Map30Test : EventHandler
 				Next();
 			}
 			break;
-		case 22:    // the end's walk, to THE END and the level left (WorldUnloaded); 3600 tics at most (3000 until the
-		            // night room was made 6400 long, 2026-12-13: its walk is 600 tics longer)
+		case WALK_END:  // the end's walk, to THE END and the level left (WorldUnloaded); 3600 tics at most (3000 until the
+		                // night room was made 6400 long, 2026-12-13: its walk is 600 tics longer)
 			if (T() == 3600) Check("theEndReached", false, Where(mo) .. (lt ? String.Format(", the end's walk at its step %d", lt.st) : ""));
 			break;
 		}
+	}
+	const WALK_END = 31;
+	bool LoopSeized() { let lp = AjarLoop.Get(); return lp && lp.seized; }
+
+	// --- the places AFTER (task map30-places; tools/places30.py): MAP03's coordinates (the theatre) and MAP02's (the
+	// hotel) to the map's. The theatre's (0, 0) at (-2560, -11008), the hotel's at (-3136, -9280).
+	static Vector2 TPl(double x, double y) { return (x - 2560, y - 11008); }
+	static Vector2 HPl(double x, double y) { return (x - 3136, y - 9280); }
+	void GoT(double x, double y) { Vector2 p = TPl(x, y); Go(p.x, p.y); }
+	void GoH(double x, double y) { Vector2 p = HPl(x, y); Go(p.x, p.y); }
+	void PoseT(Actor mo, double x, double y, double ang, double pitch = 0) { Vector2 p = TPl(x, y); Pose(mo, p.x, p.y, ang, pitch); }
+	void PoseH(Actor mo, double x, double y, double ang, double pitch = 0) { Vector2 p = HPl(x, y); Pose(mo, p.x, p.y, ang, pitch); }
+	bool InT(Actor a, double x1, double y1, double x2, double y2) { if (!a) return false; Vector2 q = a.pos.xy - TPl(0, 0); return q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2; }
+	bool InH(Actor a, double x1, double y1, double x2, double y2) { if (!a) return false; Vector2 q = a.pos.xy - HPl(0, 0); return q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2; }
+	// where: in the theatre's or the hotel's own coordinates when it is there
+	string WhereP(Actor a)
+	{
+		if (!a) return "none";
+		Vector2 t = a.pos.xy - TPl(0, 0), o = a.pos.xy - HPl(0, 0);
+		if (InT(a, -1000, -300, 2500, 1690)) return String.Format("theatre (%.0f,%.0f,%.0f)", t.x, t.y, a.pos.z);
+		if (InT(a, 2000, 1150, 2500, 1600)) return String.Format("tunnel 1 (%.0f,%.0f,%.0f)", t.x, t.y, a.pos.z);
+		if (InT(a, -100, 1690, 300, 1900)) return String.Format("tunnel 2 (%.0f,%.0f,%.0f)", t.x, t.y, a.pos.z);
+		if (InH(a, -2000, -200, 2300, 1400)) return String.Format("hotel (%.0f,%.0f,%.0f)", o.x, o.y, a.pos.z);
+		return Where(a);
 	}
 
 	// --- 3: refusals ----------------------------------------------------------------------------------------------
@@ -2056,5 +2167,987 @@ class Map30Test : EventHandler
 			Info(String.Format("fightview %d: %s; %s", v, what, Where(mo)));
 		}
 		else if (T() >= 279) Next();
+	}
+
+	// --- 23: the places' ways (task map30-places; tools/places30.py) ---------------------------------------------------
+	// Empty hands from tunnel 1's squeeze on (BLUE carried: through joint 1, no further); a demon and an imp led through
+	// each joint, both ways; a hitscan and a projectile through each joint, both ways; sight through each, both ways
+	// (AjarSight.DoorImage, the game's own rule for a hung door); no sound between the street and the places, nor
+	// between the theatre and the hotel (two lines that stop it in each tunnel); the heap walked up, a demon led up it
+	// and down; out of the room under the stage on foot; back from the kitchen to the landing on foot; saved once only.
+	Actor wm;
+	Array<Actor> sleepers;
+	Array<string> sleeperNames;
+	int firstSave;
+	Vector2 wB;
+	// the joints' two sides: a spot in the passage a monster fits in, and his spot, far enough from the joint's line that
+	// a monster coming through has room beyond it (AjarSense.RoomBeyond: else it waits for him to step back). On the
+	// gallery's side his spot is on the gallery, 32 past the breach (Seize is 64 past it: loop.zs STEP_IN).
+	Vector2 JointSide(int j, bool places, bool he = false)
+	{
+		if (j == 1) return places ? TPl(he ? 2240 : 2200, 1472) : (he ? 2416 : 2440, -2144 + AY);
+		return places ? HPl(he ? -1664 : -1580, 1248) : (he ? 2720 : 2640, -2144 + AY);
+	}
+	double JointFacing(int j, bool places) { return (j == 1) == places ? 180 : 0; }
+	void Lead(Actor mo, class<Actor> cls, Vector2 a, Vector2 b, double ang)
+	{
+		Pose(mo, b.x, b.y, ang);
+		wB = b;
+		wm = Actor.Spawn(cls, (a.x, a.y, FloorAt(a)));
+		wm.angle = ang + 180;
+		wm.target = mo;
+		wm.SetState(wm.SeeState);
+	}
+	void Gone(Actor a) { if (a) { a.ClearCounters(); a.Destroy(); } }
+	Actor Sleeper(class<Actor> cls, Vector2 p, string what)
+	{
+		Actor a = Actor.Spawn(cls, (p.x, p.y, FloorAt(p)));
+		a.angle = 90;
+		sleepers.Push(a);
+		sleeperNames.Push(what);
+		return a;
+	}
+	void ClearSleepers()
+	{
+		for (int i = 0; i < sleepers.Size(); i++) Gone(sleepers[i]);
+		sleepers.Clear();
+		sleeperNames.Clear();
+	}
+	bool Heard(int i) { return sleepers[i] && sleepers[i].target != null; }
+	void PlaceWays(Actor mo)
+	{
+		static const string JN[] = { "", "Joint1", "Joint2" };
+		let pl = Map30Places.Get();
+		if (step == 0)
+		{
+			if (T() != 1) return;
+			Hunting(mo, true);
+			UseBy(mo, 105);                         // BLUE down, NOW, by script; carried to the landing AFTER
+			Check("waysBlueCarried", h.carried == blue, h.said);
+			Pose(mo, 2440, -2144 + AY, 0);
+			Next();
+		}
+		else if (step == 1)                         // walking east: through joint 1, not through the squeeze
+		{
+			if (T() == 0) Keys(WALKKEY);
+			if (T() < 250) return;
+			Keys();
+			Check("carriedDoorThroughJoint1NotTheSqueeze", h.carried == blue && InT(mo, 2128, 1440, 2256, 1504), WhereP(mo) .. "; " .. h.said);
+			UseBy(mo, 105);                         // hung back in a
+			Check("waysBlueHungBack", blue.frame == F(105) && !h.carried, h.said);
+			Next();
+		}
+		else if (step >= 2 && step <= 9)            // led: joint 1 then 2; from the places, from the town; a demon, an imp
+		{
+			int k = step - 2, j = 1 + k / 4;
+			bool fromPlaces = (k / 2) % 2 == 0;
+			class<Actor> cls = "Demon";
+			if (k % 2) cls = "DoomImp";
+			string what = String.Format("led%s%s%s", k % 2 ? "Imp" : "Demon", fromPlaces ? "OutOf" : "Into", j == 1 ? "Tunnel1" : "Tunnel3");
+			if (T() == 1) Lead(mo, cls, JointSide(j, fromPlaces), JointSide(j, !fromPlaces, true), JointFacing(j, !fromPlaces));
+			else if (T() > 1)
+			{
+				bool came = wm && wm.health > 0 && (wm.pos.xy - wB).Length() < 200;
+				if (came || T() > 700)
+				{
+					Check(what, came, String.Format("it %s, he %s, after %d tics", WhereP(wm), WhereP(mo), T()));
+					Gone(wm);
+					Next();
+				}
+			}
+		}
+		else if (step >= 10 && step <= 13)          // shots: joint 1 then 2; he in the places, he in the town
+		{
+			int k = step - 10, j = 1 + k / 2;
+			bool hePlaces = k % 2 == 0;
+			Vector2 a = JointSide(j, !hePlaces), b = JointSide(j, hePlaces, true);
+			string at = String.Format("%s%s", JN[j], hePlaces ? "FromThePlaces" : "FromTheTown");
+			if (T() == 1)
+			{
+				Pose(mo, b.x, b.y, JointFacing(j, hePlaces));
+				wm = Actor.Spawn("ZombieMan", (a.x, a.y, FloorAt(a)));
+				wm.speed = 0;
+				wm.health = 1000;
+				wm.angle = JointFacing(j, !hePlaces);
+			}
+			else if (T() == 3)
+			{
+				int hp = wm.health;
+				mo.LineAttack(mo.angle, 2048, 0, 5, 'Hitscan', "BulletPuff");
+				Check("hitscanThrough" .. at, wm.health < hp, String.Format("%d damage; it %s, he %s", hp - wm.health, WhereP(wm), WhereP(mo)));
+				firstSave = wm.health;
+				mo.SpawnPlayerMissile("PlasmaBall", mo.angle);
+			}
+			else if (T() == 70)
+			{
+				Check("projectileThrough" .. at, wm && wm.health < firstSave, String.Format("%d damage; it %s", firstSave - wm.health, WhereP(wm)));
+				Gone(wm);
+				Next();
+			}
+		}
+		else if (step == 14)                        // sight through each joint, each way
+		{
+			if (T() != 1) return;
+			for (int j = 1; j <= 2; j++)
+				for (int side = 0; side < 2; side++)
+				{
+					Vector2 a = JointSide(j, side == 0), b = JointSide(j, side != 0, true);
+					Pose(mo, b.x, b.y, JointFacing(j, side != 0));
+					Actor imp = Actor.Spawn("DoomImp", (a.x, a.y, FloorAt(a)));
+					imp.angle = JointFacing(j, side == 0);
+					bool seen; Vector2 img; Line src;
+					[seen, img, src] = AjarSight.DoorImage(imp, mo);
+					Check(String.Format("sightThrough%s%s", JN[j], side == 0 ? "FromThePlaces" : "FromTheTown"), seen && src != null,
+						String.Format("the imp %s sees him %s: %d through line %d", WhereP(imp), WhereP(mo), seen, src ? src.Index() : -1));
+					Gone(imp);
+				}
+			Next();
+		}
+		else if (step == 15)                        // a shot on the landing: the street hears it, the places do not
+		{
+			if (T() == 1)
+			{
+				Pose(mo, 2440, -2144 + AY, 180);
+				Sleeper("DoomImp", (2300, -2400 + AY), "the street (the steps' foot)");
+				Sleeper("DoomImp", TPl(2250, 1000), "the green room");
+				Sleeper("DoomImp", TPl(-200, 1400), "the foyer");
+				Sleeper("DoomImp", HPl(256, 300), "the lobby");
+			}
+			else if (T() == 3) mo.SoundAlert(mo);
+			else if (T() == 75)
+			{
+				Check("landingShotHeardInTheStreet", Heard(0), sleeperNames[0]);
+				Check("landingShotNotHeardInThePlaces", !Heard(1) && !Heard(2) && !Heard(3), String.Format("green room %d, foyer %d, lobby %d", Heard(1), Heard(2), Heard(3)));
+				ClearSleepers();
+				Next();
+			}
+		}
+		else if (step == 16)                        // a shot in the stalls: the foyer hears it, the hotel does not
+		{
+			if (T() == 1)
+			{
+				PoseT(mo, 500, 448, 0);
+				Sleeper("DoomImp", TPl(-200, 1400), "the foyer");
+				Sleeper("DoomImp", HPl(256, 300), "the lobby");
+				Sleeper("DoomImp", HPl(-1664, 700), "the kitchen");
+			}
+			else if (T() == 3) mo.SoundAlert(mo);
+			else if (T() == 75)
+			{
+				Check("houseShotHeardInTheFoyer", Heard(0), sleeperNames[0]);
+				Check("houseShotNotHeardInTheHotel", !Heard(1) && !Heard(2), String.Format("lobby %d, kitchen %d", Heard(1), Heard(2)));
+				ClearSleepers();
+				Next();
+			}
+		}
+		else if (step == 17)                        // up the heap from the stalls onto the stage: saved there
+		{
+			if (T() == 1)
+			{
+				Hunting(mo, false);
+				Check("notSavedBeforeTheHeap", pl && !pl.saved);
+				PoseT(mo, 900, 208, 0);
+				GoT(984, 208); GoT(1032, 208); GoT(1080, 208); GoT(1128, 208); GoT(1250, 208);
+			}
+			else if (T() > 1 && Upto(Arrived() && InT(mo, 1152, 0, 1792, 640) && abs(mo.pos.z - 64) < 1 && pl && pl.saved, 600, "upTheHeapOntoTheStageSaved",
+				WhereP(mo) .. (pl ? String.Format(", saved %d at %d", pl.saved, pl.savedAt) : "")))
+				firstSave = pl ? pl.savedAt : -1;
+		}
+		else if (step == 18 || step == 19)          // a demon led up the heap onto the stage; and down it
+		{
+			bool up = step == 18;
+			if (T() == 1)
+			{
+				Hunting(mo, true);
+				Lead(mo, "Demon", up ? TPl(800, 208) : TPl(1350, 208), up ? TPl(1350, 208) : TPl(800, 208), up ? 180 : 0);
+			}
+			else if (T() > 1)
+			{
+				// down: off the heap, in the stalls (west of the heap's aisle's east edge, on the floor or a seat row at 16; the
+				// heap's first tread is 16 too, but east of x 944)
+				bool there = wm && wm.health > 0 && (up ? InT(wm, 1104, 0, 1792, 640) && wm.pos.z > 63 : InT(wm, 0, 0, 940, 896) && wm.pos.z < 17);
+				if (there || T() > 600)
+				{
+					Check(up ? "demonLedUpTheHeap" : "demonLedDownTheHeap", there, String.Format("it %s after %d tics", WhereP(wm), T()));
+					Gone(wm);
+					Next();
+				}
+			}
+		}
+		else if (step == 20)                        // out of the room under the stage on foot: the grate, the pit, the stalls
+		{
+			if (T() == 1)
+			{
+				Hunting(mo, false);
+				PoseT(mo, 1300, 768, 180);
+				Check("underTheStageFloor", abs(mo.pos.z + 64) < 1, WhereP(mo));
+				GoT(1200, 768); GoT(1160, 768); GoT(1100, 768); GoT(1040, 700); GoT(950, 700);
+			}
+			else if (T() > 1) Upto(Arrived() && InT(mo, 880, 512, 1024, 896) && abs(mo.pos.z) < 1, 600, "outFromUnderTheStageOnFoot", WhereP(mo));
+		}
+		else if (step == 21)                        // back from the kitchen to the landing, on foot
+		{
+			if (T() == 1)
+			{
+				PoseH(mo, -1664, 700, 270);
+				GoH(-1664, 600); GoH(-1664, 470); GoH(-1500, 470); GoH(-1500, 224); GoH(-1300, 224); GoH(-100, 224); GoH(300, 224);
+				GoT(-150, 1808); GoT(176, 1808); GoT(176, 1700); GoT(176, 1500); GoT(128, 1150); GoT(128, 960); GoT(128, 448); GoT(930, 448);
+				GoT(930, 208); GoT(984, 208); GoT(1032, 208); GoT(1080, 208); GoT(1128, 208); GoT(1250, 208); GoT(1632, 500); GoT(1632, 820);
+				GoT(1632, 928); GoT(1632, 1024); GoT(2060, 1024); GoT(2200, 1024); GoT(2352, 1100); GoT(2352, 1250); GoT(2352, 1472); GoT(2170, 1472);
+			}
+			else if (T() > 1)
+			{
+				if (Arrived() && !fwd && mo.pos.x < 0) { mo.angle = 180; Keys(WALKKEY); }
+				bool home = mo.pos.x > 2000;
+				if (home || T() > 4000)
+				{
+					Keys();
+					Check("backFromTheKitchenToTheLanding", home && mo.pos.x < 2512 && abs(mo.pos.z - 160) < 1 && TimeOf(mo) == AjarThen.T_AFTER, String.Format("%s after %d tics", WhereP(mo), T()));
+					Check("savedOnceOnly", pl && pl.saved && pl.savedAt == firstSave, pl ? String.Format("saved at %d, first at %d", pl.savedAt, firstSave) : "none");
+					Next();
+				}
+			}
+		}
+		else if (step == 22) Done();
+	}
+
+	// --- 24: views of the places (screenshots, smoke_MAP30_24.cfg: one each 70 tics, posed half way between); 25 the
+	// joints' views alone (for GLES, EXTRA="+vid_preferbackend 2": what is drawn through them) ----------------------------
+	// (x, y, angle, pitch, where: 0 the town (NOW's coordinates AFTER), 1 the theatre (MAP03's), 2 the hotel (MAP02's))
+	static const double PV[] = {
+		2440, -2144, 0, 0, 0,       //  0 the landing: the breach's passage, joint 1 at its end
+		2490, -2144, 0, 0, 0,       //  1 in the passage: through joint 1 into tunnel 1
+		2240, 1472, 180, 0, 1,      //  2 tunnel 1 past joint 1, looking back through it: the passage, the landing
+		2140, 1472, 0, 0, 1,        //  3 tunnel 1 at joint 1, looking east: its squeeze
+		2352, 1490, 270, 10, 1,     //  4 tunnel 1's corner: the steps down
+		2352, 1180, 90, -10, 1,     //  5 the steps from below
+		2352, 1140, 270, 0, 1,      //  6 the break, into the green room
+		2250, 940, 80, -6, 1,       //  7 the green room: the break in its north wall
+		2090, 1024, 180, 0, 1,      //  8 the corridor from the green room's opening
+		1280, 1030, 90, 0, 1,       //  9 dressing room 1 through its torn doorway
+		1920, 1030, 90, 0, 1,       // 10 the star's room (RED's, two locks) through its torn doorway
+		1632, 940, 270, 0, 1,       // 11 the wings: out onto the stage
+		1600, 420, 180, 0, 1,       // 12 the house from the stage
+		1230, 208, 180, 20, 1,      // 13 the heap from the stage's edge
+		780, 208, 0, -8, 1,         // 14 the heap from the stalls
+		1060, 768, 0, 0, 1,         // 15 the pit: the grate sunk, the room under the stage
+		1350, 768, 180, 0, 1,       // 16 under the stage: the grate, the way out
+		500, 700, 135, 0, 1,        // 17 the stalls toward their way into the foyer
+		176, 1350, 90, 0, 1,        // 18 the foyer: tunnel 2's break in its north wall
+		176, 1808, 180, 0, 1,       // 19 tunnel 2's corner, west to the hotel's front doors
+		470, 80, 180, 0, 2,         // 20 the lobby from its front doors
+		150, 80, 0, 0, 2,           // 21 the lobby toward its front doors (gone): tunnel 2
+		-40, 224, 180, 0, 2,        // 22 the hall west, the torn doorways
+		-1120, 200, 90, 0, 2,       // 23 room 105 (its two locks gone) through its doorway
+		-1450, 224, 180, 0, 2,      // 24 the dining room
+		-1664, 600, 90, 0, 2,       // 25 the kitchen: tunnel 3's break in its north wall
+		-1664, 880, 90, -10, 2,     // 26 tunnel 3's steps from below
+		-1664, 1248, 0, 0, 2,       // 27 tunnel 3's corner: east to joint 2
+		-1530, 1248, 0, 0, 2,       // 28 tunnel 3 at joint 2: through it into the gallery's passage
+		2650, -2144, 180, 0, 0,     // 29 the gallery's passage, looking back through joint 2: tunnel 3
+		2616, -2144, 0, 0, 0,       // 30 the gallery's passage: the breach's squeeze
+		// stage 2, the ruin's look (ruin30.py)
+		1400, 320, 200, -24, 1,     // 31 the hole, the wall's broken top over the pocket, from the stage
+		700, 300, 340, -20, 1,      // 32 the hole and the wall's broken top from the stalls
+		700, 990, 165, -4, 1,       // 33 the break on the north side: on the circle, west along its back wall
+		700, -48, 185, -4, 1,       // 34 the break on the south side: on the bridge, west along the wall over it
+		700, 520, 145, -10, 1,      // 35 the break on the north side from the own side
+		200, 300, 320, -10, 1,      // 36 the break on the south side from Doom's side
+		900, 120, 50, 8, 1,         // 37 the mound close, from the aisle by the seats
+		1500, 420, 30, -4, 1,       // 38 the stage's walls: the curtain
+		600, 450, 180, -14, 1,      // 39 the back of the house (Doom's): the gods, the torches
+		-300, 1350, 150, 0, 1,      // 40 the foyer (Doom's): the box office
+		-1500, 300, 200, -14, 2,    // 41 the dining room's hole and mound
+		-1880, 200, 340, -4, 2,     // 42 the dining room from its west end
+		-60, 224, 147, 0, 2,        // 43 room 101's number from the hall
+		-60, 224, 213, 0, 2,        // 44 room 102's number
+		-480, 224, 180, 0, 2,       // 45 rooms 103's and 104's numbers, the break in the hall beyond them
+		-930, 224, 180, 0, 2,       // 46 rooms 105's and 106's numbers (Doom's)
+		-900, 224, 0, 0, 2,         // 47 the hall's break from Doom's side
+		-570, 450, 190, 0, 2,       // 48 room 103: its break
+		300, 150, 125, -6, 2,       // 49 the lobby: the desk, the key rack, the clock
+		250, 300, 270, 0, 2,        // 50 the lobby: its two pictures
+		1016, -380, 90, 6, 1,       // 51 in the pocket (nobody comes there): north to the wall's broken top, the hole
+		6020, -1070, 15.8, 0, 0,    // 52 the old cell AFTER: through frame 111 (RED, onto 261) at its steepest, from the west
+		6236, -1070, 164.2, 0, 0    // 53 the same from the east (GLES, mode 25: what is drawn of RED's far side)
+	};
+	static const int JOINT_VIEWS[] = { 1, 2, 3, 27, 28, 29, 0, 30, 52, 53 };
+	void PlaceViews(Actor mo, bool joints)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70, n = joints ? JOINT_VIEWS.Size() : PV.Size() / 5;
+		if (v >= n) { Done(); return; }
+		int i = joints ? JOINT_VIEWS[v] : v;
+		double x = PV[5 * i], y = PV[5 * i + 1], ang = PV[5 * i + 2], pitch = PV[5 * i + 3];
+		double w = PV[5 * i + 4];
+		if (w < 0.5) Pose(mo, x, y + AY, ang, pitch);
+		else if (w < 1.5) PoseT(mo, x, y, ang, pitch);
+		else PoseH(mo, x, y, ang, pitch);
+		Info(String.Format("placeview %d (shot %d): %s facing %.0f", i, v + 1, WhereP(mo), ang));
+	}
+
+	// =============================================================================================================
+	// The places' company (task map30-places, stage 3; tools/places30.py COMPANY_T, COMPANY_H, SUPPLIES_T, SUPPLIES_H;
+	// map30.zs Map30Places.InPlaces). Plain monsters of the level: no line, no region of the leak, told by where they
+	// stand. 26 every one by place and kind (skill 3: the design's; other skills printed), on free floor of its size, not
+	// over a drop, deaf only in the six nests, plain; 27 the house wakes as he walks on from the wings (by sight, then at
+	// his first shot): the stalls hunt him, a demon up the mound onto the stage, the three cacodemons in the house's air,
+	// the gods' mancubus hits him on the stage, each tier's line of fire to the stage, nobody of the house in the hotel or
+	// the tunnels after 60 s, then what follows him to the hotel (told); a monster led stops at tunnel 1's squeeze, one
+	// following him through tunnel 3 at the breach's squeeze; 28 the hotel's nests: a shot in the lobby wakes none, each
+	// wakes as he stands in its doorway, and which spring as he runs down the hall's middle; 29 views with the company in
+	// place, asleep (smoke_MAP30_29.cfg).
+	// =============================================================================================================
+	const RUNKEY = 0x3200;
+	const H_ORIGIN_X = -3136;     // MAP02's (0, 0) here (HPl)
+	void PlacesOut()
+	{
+		Array<Actor> all;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && Map30Places.InPlaces(a.pos.xy)) all.Push(a);
+		for (int i = 0; i < all.Size(); i++) { all[i].ClearCounters(); all[i].Destroy(); }
+		if (all.Size()) Info(String.Format("places' company taken out: %d", all.Size()));
+	}
+	// the places by name (PLN): 0..5 the theatre's, 6..13 the hotel's as the design names them; then where nobody stands at
+	// the start (the hall, the kitchen, the stage), and elsewhere
+	static const string PLN[] = { "stalls", "pit", "circle", "gods", "bridge", "pocket", "lobby", "101", "102", "103", "104",
+		"105", "106", "dining", "hall", "kitchen", "stage", "elsewhere" };
+	const NPL = 18;
+	int PlaceOf(Actor a)
+	{
+		int w = Map30Places.InPlaces(a.pos.xy);
+		if (w == 1)
+		{
+			Vector2 q = a.pos.xy - TPl(0, 0);
+			double f = a.floorz;
+			if (q.y < -112 && q.x > 880 && q.x < 1152) return 5;                 // the pocket
+			if (f > 280 && q.x < 1152 && q.y < 128) return 4;                    // the bridge, and its landing
+			if (f > 200 && q.x < 0) return 3;                                    // the gods
+			if (f > 100 && q.y > 896 && q.x < 1024) return 2;                    // the circle
+			if (q.x >= 1024 && q.x < 1152 && f < -20) return 1;                  // the pit
+			if (q.x >= 1152 && q.x < 1792 && q.y < 900) return 16;               // the stage (and under it)
+			if (q.x >= 0 && q.x < 1152 && q.y > -96 && q.y < 896) return 0;      // the stalls and the mound
+			return 17;
+		}
+		if (w == 2)
+		{
+			Vector2 q = a.pos.xy - HPl(0, 0);
+			if (q.x >= -96) return 6;
+			if (q.x < -1408) return q.y > 520 ? 15 : 13;
+			if (q.y > 160 && q.y < 288) return 14;
+			int col = q.x >= -496 ? 0 : q.x >= -944 ? 1 : 2;                    // 101/102, 103/104, 105/106 and baths
+			return 7 + 2 * col + (q.y >= 288 ? 0 : 1);
+		}
+		return 17;
+	}
+	static const name KINDS[] = { 'DoomImp', 'Demon', 'ShotgunGuy', 'ChaingunGuy', 'HellKnight', 'Revenant', 'Fatso', 'Cacodemon', 'Spectre' };
+	static const string KN[] = { "imp", "demon", "sgt", "cg", "hk", "rev", "manc", "caco", "spectre" };
+	const NK = 9;
+	// skill 3, by place (PLN 0..13) and kind (KINDS): places30's tables
+	static const int WANT[] = {
+		8, 6, 4, 0, 0, 0, 0, 0, 0,      // the stalls
+		0, 0, 0, 0, 2, 0, 0, 0, 0,      // the pit
+		4, 0, 0, 2, 0, 0, 0, 0, 0,      // the circle
+		0, 0, 0, 0, 0, 2, 1, 0, 0,      // the gods
+		3, 0, 0, 0, 0, 0, 0, 0, 0,      // the bridge
+		0, 0, 0, 0, 0, 0, 0, 3, 0,      // the pocket
+		3, 0, 1, 2, 0, 0, 0, 0, 0,      // the lobby
+		0, 0, 2, 0, 0, 0, 0, 0, 0,      // 101
+		3, 0, 0, 0, 0, 0, 0, 0, 0,      // 102
+		0, 0, 0, 0, 0, 0, 0, 0, 2,      // 103
+		0, 0, 0, 0, 0, 1, 0, 0, 0,      // 104
+		2, 0, 0, 0, 1, 0, 0, 0, 0,      // 105
+		0, 0, 0, 2, 0, 0, 0, 0, 0,      // 106
+		2, 0, 0, 0, 0, 0, 1, 0, 0 };    // the dining room
+	int KindOf(Actor a) { for (int k = 0; k < NK; k++) if (a.GetClassName() == KINDS[k]) return k; return -1; }
+	static bool Nest(int p) { return p >= 7 && p <= 12; }
+	// a's box is on one floor: its floor at the box's corners and edges' middles is where it stands
+	bool OnOneFloor(Actor a)
+	{
+		double r = a.radius - 1;
+		for (int i = -1; i <= 1; i++)
+			for (int j = -1; j <= 1; j++)
+				if (abs(FloorAt(a.pos.xy + (i * r, j * r)) - a.floorz) > 1) return false;
+		return true;
+	}
+
+	// --- 26: the places' company ------------------------------------------------------------------------------------
+	void PlacesCompany(Actor mo)
+	{
+		if (T() != 2) return;
+		int cnt[NPL * NK];
+		for (int i = 0; i < NPL * NK; i++) cnt[i] = 0;
+		int n = 0, bad = 0, deafBad = 0, plainBad = 0, strangers = 0, unknown = 0;
+		string why = "", deafWhy = "", plainWhy = "";
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0 || !Map30Places.InPlaces(a.pos.xy)) continue;
+			n++;
+			int p = PlaceOf(a), k = KindOf(a);
+			if (k < 0) { unknown++; continue; }
+			cnt[p * NK + k]++;
+			bool free = a.TestMobjLocation() && a.ceilingz - a.floorz >= a.height && abs(a.pos.z - a.floorz) < 1 && OnOneFloor(a);
+			if (!free) { bad++; if (bad <= 6) why = why .. String.Format(" %s %s;", a.GetClassName(), WhereP(a)); }
+			if (a.bAmbush != Nest(p)) { deafBad++; if (deafBad <= 6) deafWhy = deafWhy .. String.Format(" %s %s deaf %d;", a.GetClassName(), WhereP(a), a.bAmbush); }
+			bool plain = a.tid == 0 && Map30Company.CompanyOf(a) < 0 && lk.tenants.Find(a) == lk.tenants.Size() && a.bCountKill && TimeOf(a) == AjarThen.T_AFTER;
+			if (!plain) { plainBad++; if (plainBad <= 6) plainWhy = plainWhy .. String.Format(" %s %s tid %d;", a.GetClassName(), WhereP(a), a.tid); }
+			if (lk.strangers.Find(a) != lk.strangers.Size()) strangers++;
+		}
+		// by place
+		string s = "", wrong = "";
+		int tT = 0, tH = 0;
+		for (int p = 0; p < NPL; p++)
+		{
+			string line = "";
+			bool ok = true;
+			for (int k = 0; k < NK; k++)
+			{
+				int c = cnt[p * NK + k], w = p < 14 ? WANT[p * NK + k] : 0;
+				if (c) line = line .. String.Format(" %s %d", KN[k], c);
+				if (c != w) ok = false;
+				if (p < 6 || p == 16) tT += c; else tH += c;
+			}
+			if (line != "") s = s .. String.Format("; %s:%s", PLN[p], line);
+			if (!ok) wrong = wrong .. " " .. PLN[p];
+		}
+		int skill = CVar.GetCVar("skill").GetInt();
+		string total = String.Format("%d monsters (the theatre %d, the hotel %d)%s", n, tT, tH, s);
+		if (skill == 2) Check("placesCompanyByPlaceSkill3", n == 57 && wrong == "" && unknown == 0, total .. (wrong != "" ? "; wrong:" .. wrong : ""));
+		else Info(String.Format("places' company on skill %d: %s", skill + 1, total));
+		Check("placesCompanyOnFreeFloor", bad == 0 && n > 0, String.Format("%d of %d not:%s", bad, n, why));
+		Check("placesDeafOnlyTheNests", deafBad == 0, String.Format("%d wrong:%s", deafBad, deafWhy));
+		Check("placesCompanyPlainMonsters", plainBad == 0, String.Format("%d not (a thing id, a line's, a tenant, not counted, not AFTER):%s", plainBad, plainWhy));
+		Info(String.Format("the leak's strangers (plain monsters at the start that are no tenants; in no region, so never moved) %d of them; the leak's %d strangers in all; the level's monsters to kill %d",
+			strangers, lk.strangers.Size(), level.total_monsters));
+		Done();
+	}
+
+	// --- 27: the house wakes -----------------------------------------------------------------------------------------
+	Array<Actor> house;
+	Array<int> houseAt;
+	Array<Actor> cacos;
+	Actor manc;
+	int onStageAt, shotAt, demonUpAt, cacosInAt, mancHitAt, onStage;
+	double farX;
+	string pitOut;
+	int hitsBy[NPL];
+	int cacoIn[3];
+	void CollectHouse()
+	{
+		house.Clear(); houseAt.Clear(); cacos.Clear(); manc = null;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0 || Map30Places.InPlaces(a.pos.xy) != 1) continue;
+			int p = PlaceOf(a);
+			house.Push(a); houseAt.Push(p);
+			if (p == 5) cacos.Push(a);
+			if (p == 3 && a is "Fatso") manc = a;
+		}
+	}
+	// awake: out of its spawn state, after someone (a deaf one that has heard him has him for its target already, but stays
+	// where it is until it sees him: Doom's A_Look)
+	static bool Awake(Actor a) { return a && a.health > 0 && a.target && !a.InStateSequence(a.CurState, a.SpawnState); }
+	// of the house's place p (-1 all): living n, awake (after him, or another it fights) k, on him
+	int Hunters(int p, Actor mo, out int n, out int onHim)
+	{
+		int k = 0;
+		n = onHim = 0;
+		for (int i = 0; i < house.Size(); i++)
+		{
+			if ((p >= 0 && houseAt[i] != p) || !house[i] || house[i].health <= 0) continue;
+			n++;
+			if (Awake(house[i])) k++;
+			if (Awake(house[i]) && house[i].target == mo) onHim++;
+		}
+		return k;
+	}
+	// by place: awake (on him) / living
+	string HuntS(Actor mo)
+	{
+		string s = "";
+		for (int p = 0; p < 6; p++) { int n, h, k = Hunters(p, mo, n, h); s = s .. String.Format(" %s %d(%d)/%d", PLN[p], k, h, n); }
+		return s;
+	}
+	// the stalls' demons: where, and after whom
+	string DemonsS()
+	{
+		string s = "";
+		for (int i = 0; i < house.Size(); i++)
+		{
+			Actor a = house[i];
+			if (houseAt[i] != 0 || !(a is "Demon")) continue;
+			if (!a || a.health <= 0) { s = s .. " dead;"; continue; }
+			Vector2 q = a.pos.xy - TPl(0, 0);
+			s = s .. String.Format(" (%.0f,%.0f,%.0f) %s;", q.x, q.y, a.pos.z, a.target ? (a.target.player ? "him" : String.Format("%s", a.target.GetClassName())) : "none");
+		}
+		return s;
+	}
+	// who of the house sees him: by place, how many of the living
+	string SeesS(Actor mo, out int circleBridge, out int cbN)
+	{
+		int k[6], n[6];
+		for (int p = 0; p < 6; p++) { k[p] = 0; n[p] = 0; }
+		circleBridge = cbN = 0;
+		for (int i = 0; i < house.Size(); i++)
+		{
+			Actor a = house[i];
+			if (!a || a.health <= 0) continue;
+			int p = houseAt[i];
+			n[p]++;
+			bool sees = a.CheckSight(mo, SF_IGNOREVISIBILITY);
+			if (sees) k[p]++;
+			if (p == 2 || p == 4) { cbN++; if (sees) circleBridge++; }
+		}
+		string s = "";
+		for (int p = 0; p < 6; p++) s = s .. String.Format(" %s %d/%d", PLN[p], k[p], n[p]);
+		return s;
+	}
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (Testing() && (mode == 27 || mode == 30) && shotAt && e.DamageSource && e.Thing && !e.Thing.player)
+		{
+			int v = house.Find(e.Thing);
+			if (v < house.Size())
+			{
+				while (lastHit.Size() < house.Size()) lastHit.Push(null);
+				lastHit[v] = e.DamageSource;
+				// the first time one of the house hurts another: who starts the house's fighting
+				string a = HouseName(e.DamageSource), b = HouseName(e.Thing);
+				if (a != "" && a != b && firstHurt.Find(e.Thing) == firstHurt.Size())
+				{
+					firstHurt.Push(e.Thing);
+					string key = String.Format("%s -> %s", a, b);
+					int j = hurtPair.Find(key);
+					if (j == hurtPair.Size()) { hurtPair.Push(key); hurtN.Push(1); } else hurtN[j]++;
+				}
+			}
+		}
+		if (!Testing() || (mode != 27 && mode != 30) || !onStage || !e.DamageSource) return;
+		let mo = players[consoleplayer].mo;
+		if (e.Thing != mo) return;
+		int i = house.Find(e.DamageSource);
+		if (i == house.Size()) return;
+		hitsBy[houseAt[i]]++;
+		if (e.DamageSource == manc && !mancHitAt) mancHitAt = tic;
+	}
+	// who kills whom in the house, from his first shot on (modes 27 and 30): by kind and place, killer -> killed
+	Array<Actor> lastHit, firstHurt;
+	Array<string> hurtPair;
+	Array<int> hurtN;
+	Array<string> killPair;
+	Array<int> killN;
+	int killedByHim, killedByHouse, killedOther;
+	string HouseName(Actor a)
+	{
+		int i = house.Find(a);
+		if (i == house.Size()) return "";
+		int k = KindOf(a);
+		return String.Format("%s %s", PLN[houseAt[i]], k >= 0 ? KN[k] : String.Format("%s", a.GetClassName()));
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!Testing() || (mode != 27 && mode != 30) || !shotAt || tic - shotAt > 2100) return;
+		string victim = HouseName(e.Thing);
+		if (victim == "") return;
+		Actor k = e.Inflictor;
+		if (k && !k.bIsMonster && !k.player && k.target) k = k.target;         // a missile's or a puff's shooter
+		int v = house.Find(e.Thing);
+		if ((!k || (!k.player && HouseName(k) == "")) && v < lastHit.Size() && lastHit[v]) k = lastHit[v];   // a puff: the last that hurt it
+		string killer;
+		if (k && k.player) { killer = "him"; killedByHim++; }
+		else if (k && HouseName(k) != "") { killer = HouseName(k); killedByHouse++; }
+		else { killer = k ? String.Format("%s", k.GetClassName()) : "nothing"; killedOther++; }
+		string key = killer .. " -> " .. victim;
+		int i = killPair.Find(key);
+		if (i == killPair.Size()) { killPair.Push(key); killN.Push(1); } else killN[i]++;
+	}
+	void KillTable(string when)
+	{
+		string pairs = "", places = "";
+		Array<string> pp; Array<int> pn;
+		for (int i = 0; i < killPair.Size(); i++)
+		{
+			pairs = pairs .. String.Format(" %s %d;", killPair[i], killN[i]);
+			// by place: the first word of each side
+			Array<string> w; killPair[i].Split(w, " ");
+			string key = w.Size() >= 5 ? String.Format("%s -> %s", w[0], w[w.Size() - 2]) : killPair[i];
+			if (w.Size() > 0 && w[0] == "him") key = String.Format("him -> %s", w[w.Size() - 2]);
+			int j = pp.Find(key);
+			if (j == pp.Size()) { pp.Push(key); pn.Push(killN[i]); } else pn[j] += killN[i];
+		}
+		for (int j = 0; j < pp.Size(); j++) places = places .. String.Format(" %s %d;", pp[j], pn[j]);
+		Info(String.Format("killed in the house %s: by him %d, by the house %d, by other %d", when, killedByHim, killedByHouse, killedOther));
+		Info(String.Format("killed by place:%s", places));
+		Info(String.Format("killed by kind:%s", pairs));
+		string hurt = "";
+		for (int j = 0; j < hurtPair.Size(); j++) hurt = hurt .. String.Format(" %s %d;", hurtPair[j], hurtN[j]);
+		Info(String.Format("first hurt by one of the house (who starts it), by kind:%s", hurt));
+	}
+	void Buddha(Actor mo, bool on)
+	{
+		if (on) { mo.player.cheats &= ~CF_GODMODE; mo.player.cheats |= CF_BUDDHA; }
+		else { mo.player.cheats &= ~CF_BUDDHA; mo.player.cheats |= CF_GODMODE; }
+	}
+	static const double STAGE_SPOTS[] = { 1632, 880, 1500, 320, 1240, 320 };      // the wings' mouth, mid-stage, the front
+	static const string STAGE_SPOT_N[] = { "the wings' mouth", "mid-stage", "the stage's front" };
+	void HouseWakes(Actor mo)
+	{
+		if (step == 0)
+		{
+			if (T() != 1) return;
+			CollectHouse();
+			for (int p = 0; p < NPL; p++) hitsBy[p] = 0;
+			int n, h;
+			Hunters(-1, mo, n, h);
+			Info(String.Format("the house: %d monsters", n));
+			// the line of fire to the stage from each tier (Doom's sight: what lets it shoot), asleep, he not seen
+			int best = 0, cbN = 0;
+			Array<bool> seen;
+			for (int i = 0; i < house.Size(); i++) seen.Push(false);
+			for (int s = 0; s < 3; s++)
+			{
+				PoseT(mo, STAGE_SPOTS[2 * s], STAGE_SPOTS[2 * s + 1], 180);
+				int cb;
+				Info(String.Format("seen at %s:%s", STAGE_SPOT_N[s], SeesS(mo, cb, cbN)));
+				for (int i = 0; i < house.Size(); i++) if (house[i].CheckSight(mo, SF_IGNOREVISIBILITY)) seen[i] = true;
+			}
+			int cbSeen = 0, cbAll = 0;
+			string not = "";
+			for (int i = 0; i < house.Size(); i++)
+			{
+				if (houseAt[i] != 2 && houseAt[i] != 4 && houseAt[i] != 3) continue;
+				cbAll++;
+				if (seen[i]) cbSeen++;
+				else not = not .. String.Format(" %s %s;", house[i].GetClassName(), WhereP(house[i]));
+			}
+			Check("tiersLineOfFireToTheStage", cbSeen == cbAll && cbAll == 12, String.Format("the circle's, the bridge's and the gods' %d of %d see one of the three spots%s", cbSeen, cbAll, not != "" ? "; not:" .. not : ""));
+			PoseT(mo, 1632, 1024, 270);
+			Next();
+		}
+		else if (step == 1)             // he walks on from the wings, not shooting
+		{
+			mo.health = mo.player.health = 100;
+			if (T() == 1)
+			{
+				Hunting(mo, true);
+				Buddha(mo, true);
+				GoT(1632, 920); GoT(1632, 800); GoT(1500, 320);
+			}
+			if (!onStageAt && InT(mo, 1152, 0, 1792, 896) && abs(mo.pos.z - 64) < 1) { onStageAt = tic; onStage = 1; }
+			if (Arrived()) mo.angle = 180;
+			if (onStageAt && tic - onStageAt == 35) Info(String.Format("1 s on the stage, awake (on him) of the living:%s", HuntS(mo)));
+			if (onStageAt && tic - onStageAt == 140)
+			{
+				Info(String.Format("4 s on the stage, not a shot, awake (on him) by sight:%s", HuntS(mo)));
+				mo.SoundAlert(mo);              // his first shot
+				mo.LineAttack(180, 2048, 0, 5, 'Hitscan', "BulletPuff");
+				shotAt = tic;
+				Next();
+			}
+			else if (T() > 600) { Check("onTheStage", false, WhereP(mo)); Next(); }
+		}
+		else if (step == 2 && mode == 30)   // he goes back into the wings' mouth, out of every line, for 60 s
+		{
+			mo.health = mo.player.health = 100;
+			if (T() == 1) { GoT(1632, 800); GoT(1632, 920); GoT(1632, 1024); }
+			if (T() == 2100)
+			{
+				int dead = 0, by[NPL];
+				for (int p = 0; p < NPL; p++) by[p] = 0;
+				for (int i = 0; i < house.Size(); i++) { if (!house[i] || house[i].health <= 0) dead++; else by[PlaceOf(house[i])]++; }
+				string w = "";
+				for (int p = 0; p < NPL; p++) if (by[p]) w = w .. String.Format(" %s %d", PLN[p], by[p]);
+				Info(String.Format("he in the wings' corridor 60 s after his shot (%s): dead %d; living by place:%s", WhereP(mo), dead, w));
+				KillTable("in 60 s, he in the corridor");
+				Done();
+			}
+		}
+		else if (step == 2)             // he stands on the stage: the house comes
+		{
+			mo.health = mo.player.health = 100;
+			Vector2 here = TPl(1500, 320);
+			if ((mo.pos.xy - here).Length() > 4 || mo.vel.Length() > 0) { mo.SetOrigin((here, 64), false); mo.vel = (0, 0, 0); }
+			for (int i = 0; i < house.Size(); i++)
+			{
+				Actor a = house[i];
+				if (!demonUpAt && a && a.health > 0 && houseAt[i] == 0 && a is "Demon" && InT(a, 1152, 0, 1792, 640) && a.pos.z > 63) demonUpAt = tic;
+				if (a && a.health > 0 && houseAt[i] == 1 && PlaceOf(a) != 1 && a.pos.z > -1 && pitOut == "")
+					pitOut = String.Format("%s out of the pit %d tics after his shot, at %s (%s)", a.GetClassName(), tic - shotAt, WhereP(a), PLN[PlaceOf(a)]);
+			}
+			for (int c = 0; c < cacos.Size() && c < 3; c++)
+				if (!cacoIn[c] && cacos[c] && (cacos[c].health <= 0 || InT(cacos[c], 880, -96, 1792, 896))) cacoIn[c] = tic;
+			if (T() == 35)
+			{
+				int n, h, k = Hunters(0, mo, n, h);
+				Check("stallsAwakeAtHisFirstShot", k == n && n > 0, String.Format("1 s after it, awake (on him) of the living:%s", HuntS(mo)));
+			}
+			if (T() % 140 == 0 && T() <= 700) Info(String.Format("%d s after his shot: the stalls' demons:%s", T() / 35, DemonsS()));
+			if (T() == 700)
+			{
+				int n = 0, last = 0;
+				string s = "";
+				for (int c = 0; c < 3; c++)
+				{
+					if (cacoIn[c]) { n++; last = max(last, cacoIn[c] - shotAt); }
+					s = s .. String.Format(" %s%s", WhereP(cacos[c]), cacos[c] && cacos[c].health <= 0 ? " (dead)" : "");
+				}
+				Check("cacodemonsInTheHouseWithin20s", n == 3 && cacos.Size() == 3, String.Format("%d of %d, the last %d tics after his shot;%s", n, cacos.Size(), last, s));
+				Check("demonUpTheMoundOntoTheStage", demonUpAt > 0, demonUpAt ? String.Format("%d tics after his shot", demonUpAt - shotAt) : "none");
+			}
+			if (T() == 2100)
+				Check("godsMancubusHitsTheStage", mancHitAt > 0, mancHitAt ? String.Format("%d tics after his shot; %s", mancHitAt - shotAt, manc ? WhereP(manc) : "none") : (manc ? WhereP(manc) .. String.Format(" health %d", manc.health) : "none"));
+			if (T() == 2100)
+			{
+				int gone = 0, dead = 0, by[NPL];
+				for (int p = 0; p < NPL; p++) by[p] = 0;
+				string s = "";
+				for (int i = 0; i < house.Size(); i++)
+				{
+					Actor a = house[i];
+					if (!a || a.health <= 0) { dead++; continue; }
+					by[PlaceOf(a)]++;
+					if (Map30Places.InPlaces(a.pos.xy) == 2 || InT(a, 2000, 1150, 2500, 1600) || InT(a, -100, 1690, 300, 1900) || !Map30Places.InPlaces(a.pos.xy))
+					{
+						gone++;
+						s = s .. String.Format(" %s %s;", a.GetClassName(), WhereP(a));
+					}
+				}
+				string w = "";
+				for (int p = 0; p < NPL; p++) if (by[p]) w = w .. String.Format(" %s %d", PLN[p], by[p]);
+				Check("houseStaysInTheTheatreAfter60s", gone == 0, String.Format("%d out%s; living by place:%s; dead %d", gone, s, w, dead));
+				string hb = "";
+				for (int p = 0; p < 6; p++) hb = hb .. String.Format(" %s %d", PLN[p], hitsBy[p]);
+				Info(String.Format("hits on him on the stage in 60 s, by place:%s", hb));
+				Info(String.Format("the pit's knights in 60 s: %s", pitOut == "" ? "neither left the pit" : pitOut));
+				KillTable("in 60 s, he on the stage");
+				onStage = 0;
+				Next();
+			}
+		}
+		else if (step == 3)             // he goes to the hotel's lobby: who of the house follows (told, not checked)
+		{
+			mo.health = mo.player.health = 100;
+			if (T() == 1) { Buddha(mo, false); PoseH(mo, 256, 96, 90); }
+			if (T() == 2100)
+			{
+				int n = 0, t2 = 0, living = 0;
+				for (int i = 0; i < house.Size(); i++)
+				{
+					Actor a = house[i];
+					if (!a || a.health <= 0) continue;
+					living++;
+					if (Map30Places.InPlaces(a.pos.xy) == 2) n++;
+					if (InT(a, -100, 1690, 300, 1900)) t2++;
+				}
+				Info(String.Format("he in the lobby 60 s: of the house's %d living, %d in the hotel, %d in tunnel 2", living, n, t2));
+				Next();
+			}
+		}
+		else if (step == 4)             // led out of the theatre to the street: tunnel 1's squeeze stops it
+		{
+			if (T() == 1) { PlacesOut(); Lead(mo, "DoomImp", TPl(2330, 1472), TPl(2180, 1472), 0); farX = 99999; }
+			if (wm) farX = min(farX, wm.pos.x + 2560);
+			if (T() == 350)
+			{
+				Check("placesMonsterStopsAtTunnel1sSqueeze", wm && wm.health > 0 && farX >= 2272 && InT(wm, 2272, 1152, 2400, 1504),
+					String.Format("its farthest west x %.0f (the squeeze x 2256..2272); it %s, he %s", farX, WhereP(wm), WhereP(mo)));
+				Gone(wm);
+				Next();
+			}
+		}
+		else if (step == 5)             // following him from tunnel 3 through joint 2: the breach's squeeze stops it
+		{
+			if (T() == 1) { Lead(mo, "DoomImp", JointSide(2, true), JointSide(2, false, true), JointFacing(2, false)); firstSave = 0; farX = -99999; }
+			if (wm && !Map30Places.InPlaces(wm.pos.xy))
+			{
+				if (!firstSave && wm.pos.x > 2560) firstSave = T();                                     // (through joint 2)
+				farX = max(farX, wm.pos.x);
+			}
+			if (T() == 600)
+			{
+				Check("followerStopsAtTheBreachsSqueeze", wm && wm.health > 0 && firstSave > 0 && farX < 2672 && farX > 2608,
+					String.Format("through joint 2 at %d tics; its farthest east x %.0f (the squeeze x 2672..2688); at 600 tics it %s, he %s", firstSave, farX, WhereP(wm), WhereP(mo)));
+				Gone(wm);
+				Next();
+			}
+		}
+		else if (step == 6) Done();
+	}
+
+	// --- 28: the hotel's nests ----------------------------------------------------------------------------------------
+	Array<Actor> hot;
+	Array<int> hotAt;
+	Array<double> hotX, hotY, hotA;
+	int nestWoke[6];
+	double nestX[6];
+	void CollectHotel()
+	{
+		hot.Clear(); hotAt.Clear(); hotX.Clear(); hotY.Clear(); hotA.Clear();
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0 || Map30Places.InPlaces(a.pos.xy) != 2) continue;
+			hot.Push(a); hotAt.Push(PlaceOf(a)); hotX.Push(a.pos.x); hotY.Push(a.pos.y); hotA.Push(a.angle);
+		}
+	}
+	// every one of the hotel back on its spot, asleep, nobody heard
+	void ResetHotel()
+	{
+		for (int i = 0; i < hot.Size(); i++)
+		{
+			Actor a = hot[i];
+			if (!a || a.health <= 0) continue;
+			a.SetOrigin((hotX[i], hotY[i], FloorAt((hotX[i], hotY[i]))), false);
+			a.angle = hotA[i];
+			a.vel = (0, 0, 0);
+			a.target = null;
+			a.lastenemy = null;
+			a.LastHeard = null;
+			a.ClearInterpolation();
+			a.SetState(a.SpawnState);
+		}
+		for (int i = 0; i < level.sectors.Size(); i++) level.sectors[i].SoundTarget = null;
+	}
+	// of place p: living n, how many awake
+	int HotHunt(int p, out int n)
+	{
+		int k = 0;
+		n = 0;
+		for (int i = 0; i < hot.Size(); i++)
+		{
+			if (hotAt[i] != p || !hot[i] || hot[i].health <= 0) continue;
+			n++;
+			if (Awake(hot[i])) k++;
+		}
+		return k;
+	}
+	string HotS()
+	{
+		string s = "";
+		for (int p = 6; p <= 13; p++) { int n, k = HotHunt(p, n); s = s .. String.Format(" %s %d/%d", PLN[p], k, n); }
+		return s;
+	}
+	static const double DOOR_X[] = { -224, -224, -672, -672, -1120, -1120 };
+	void HotelNests(Actor mo)
+	{
+		if (step == 0)                  // a shot in the lobby: no nest wakes
+		{
+			if (T() == 1)
+			{
+				Hunting(mo, false);
+				CollectHotel();
+				Info(String.Format("the hotel: %d monsters", hot.Size()));
+				PoseH(mo, 256, 96, 90);
+			}
+			else if (T() == 2) Hunting(mo, true);
+			else if (T() == 3) { mo.SoundAlert(mo); mo.LineAttack(90, 2048, 0, 5, 'Hitscan', "BulletPuff"); }
+			else if (T() == 105)
+			{
+				int woke = 0;
+				for (int p = 7; p <= 12; p++) { int n; woke += HotHunt(p, n); }
+				Check("lobbyShotWakesNoNest", woke == 0, String.Format("awake by place:%s", HotS()));
+				Next();
+			}
+		}
+		else if (step >= 1 && step <= 6)        // he stands in a nest's doorway: it wakes
+		{
+			int k = step - 1, p = 7 + k;
+			bool north = k % 2 == 0;
+			if (T() == 1)
+			{
+				Hunting(mo, false);
+				ResetHotel();
+				PoseH(mo, DOOR_X[k], north ? 296 : 152, north ? 90 : 270);
+			}
+			else if (T() == 3) Hunting(mo, true);
+			else if (T() > 3)
+			{
+				int n, h = HotHunt(p, n);
+				Upto(h == n && n > 0, 75, String.Format("nest%sWakesAtItsDoorway", PLN[p]), String.Format("%d of %d; by place:%s", h, n, HotS()));
+			}
+		}
+		else if (step == 7)             // he runs down the hall's middle, east to west: which nests spring, and where he is then
+		{
+			if (T() == 1)
+			{
+				Hunting(mo, false);
+				ResetHotel();
+				for (int k = 0; k < 6; k++) { nestWoke[k] = 0; nestX[k] = 0; }
+				PoseH(mo, -20, 224, 180);
+			}
+			else if (T() == 3) { Hunting(mo, true); Keys(RUNKEY); }
+			else if (T() > 3)
+			{
+				mo.angle = 180;
+				double hx = mo.pos.x - H_ORIGIN_X;
+				for (int k = 0; k < 6; k++)
+				{
+					int n, h = HotHunt(7 + k, n);
+					if (h && !nestWoke[k]) { nestWoke[k] = T(); nestX[k] = hx; }
+				}
+				if (hx < -1380 || T() > 600)
+				{
+					Keys();
+					string s = "";
+					int sprung = 0, asHePasses = 0;
+					for (int k = 0; k < 6; k++)
+					{
+						if (nestWoke[k]) { sprung++; if (abs(nestX[k] - DOOR_X[k]) <= 160) asHePasses++; }
+						s = s .. (nestWoke[k] ? String.Format(" %s at his x %.0f (its doorway %.0f, tic %d);", PLN[7 + k], nestX[k], DOOR_X[k], nestWoke[k]) : String.Format(" %s not;", PLN[7 + k]));
+					}
+					Info(String.Format("running down the hall:%s by place at the end:%s", s, HotS()));
+					Check("eachNestSpringsAsHeRunsPast", sprung == 6 && asHePasses == 6, String.Format("%d sprung, %d within 160 of their doorways", sprung, asHePasses));
+					Next();
+				}
+			}
+		}
+		else if (step == 8) Done();
+	}
+
+	// --- 29: views with the company in place, asleep (smoke_MAP30_29.cfg: one each 70 tics, posed half way between) ---
+	// (x, y, angle, pitch, where: 1 the theatre (MAP03's), 2 the hotel (MAP02's))
+	static const double FV[] = {
+		1600, 860, 205, 0, 1,       //  0 from the wings: the house beyond the stage
+		1500, 320, 180, 0, 1,       //  1 mid-stage
+		1240, 320, 180, 0, 1,       //  2 the stage's front
+		1120, 216, 180, 4, 1,       //  3 the mound's top (its third tread)
+		300, 448, 0, -4, 1,         //  4 the stalls toward the stage
+		1300, 240, 158, -12, 1,     //  5 from the stage's front: the circle
+		1240, 448, 180, -8, 1,      //  6 from the stage's front: the gods
+		1240, 160, 200, -12, 1,     //  7 from the stage's front: the bridge
+		990, 470, 60, 18, 1,        //  8 the pit from the stalls: the knights
+		1016, -380, 90, 6, 1,       //  9 in the pocket: the cacodemons
+		480, 80, 180, 0, 2,         // 10 the lobby from its front doors
+		300, 140, 90, -16, 2,       // 11 the balcony from the lobby
+		-20, 224, 180, 0, 2,        // 12 the hall from its east end
+		-700, 224, 180, 0, 2,       // 13 the hall from its middle
+		-224, 296, 90, 0, 2,        // 14 101 from its doorway
+		-224, 152, 270, 0, 2,       // 15 102
+		-672, 296, 90, 0, 2,        // 16 103 (the dark room)
+		-672, 152, 270, 0, 2,       // 17 104
+		-1120, 296, 90, 0, 2,       // 18 105 (the suite)
+		-1120, 152, 270, 0, 2,      // 19 106
+		-1380, 224, 180, 0, 2       // 20 the dining room from the hall
+	};
+	void PlacesFightViews(Actor mo)
+	{
+		if (T() == 1) Hunting(mo, false);
+		if (T() % 70 != 35) return;
+		int v = T() / 70, n = FV.Size() / 5;
+		if (v >= n) { Done(); return; }
+		double x = FV[5 * v], y = FV[5 * v + 1], ang = FV[5 * v + 2], pitch = FV[5 * v + 3];
+		if (FV[5 * v + 4] < 1.5) PoseT(mo, x, y, ang, pitch);
+		else PoseH(mo, x, y, ang, pitch);
+		int awake = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.target && Map30Places.InPlaces(a.pos.xy)) awake++;
+		Info(String.Format("fightview %d (shot %d): %s facing %.0f; awake in the places %d", v, v + 1, WhereP(mo), ang, awake));
 	}
 }
