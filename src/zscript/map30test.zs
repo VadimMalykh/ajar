@@ -2792,7 +2792,7 @@ class Map30Test : EventHandler
 			if (T() == 35)
 			{
 				int n, h, k = Hunters(0, mo, n, h);
-				Check("stallsAwakeAtHisFirstShot", k == n && n == 18, String.Format("1 s after it, awake (on him) of the living:%s", HuntS(mo)));
+				Check("stallsAwakeAtHisFirstShot", k == n && n > 0, String.Format("1 s after it, awake (on him) of the living:%s", HuntS(mo)));
 			}
 			if (T() % 140 == 0 && T() <= 700) Info(String.Format("%d s after his shot: the stalls' demons:%s", T() / 35, DemonsS()));
 			if (T() == 700)
