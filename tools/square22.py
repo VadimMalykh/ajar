@@ -902,8 +902,8 @@ def porch_post_face(t):
 
 def porch_posts(m, cp, t, bottom=PORCH_BOTTOM):
     """The depot's porch's posts in cp's copy (cp's time `t`). Call before roof_over() of DEPOT_PORCH from `bottom`.
-    The porch is one sector or two (cut at x 504 where MAP22 is built before the map, and by NOW's pools of
-    lamplight): the east post's faces are then two pieces each. So their picture is laid by its place in the world
+    The porch is one sector or two (cut at x 504 in MAP28's and MAP29's THEN, and NOW by the pools of lamplight
+    afterwards): the east post's faces are then two pieces each. So their picture is laid by its place in the world
     (m.align): every face of the posts starts at 4 (mod 8) in its own direction, and the picture is drawn with its
     columns turned round by that (gfx_squarefix.PORCH_POST_PHASE), so that each piece shows its own part of it."""
     assert bottom == PORCH_BOTTOM, ("the porch's underside", bottom)
