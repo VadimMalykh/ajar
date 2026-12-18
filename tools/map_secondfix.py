@@ -659,6 +659,7 @@ def depot_side(cp, *, t, light, fence, brick, flat, porch_edge, porch_brick, tag
     square22.standin_yard(m, cp, t=t, light=light, floor_flat=flat)
     assert LANE_PORCH == square22.DEPOT_PORCH
     square22.depot_fascia(cp, porch_edge)
+    square22.porch_posts(m, cp, t)                         # (task notes-porch-30: its posts under its outer corners)
     square22.roof_over(m, cp, LANE_PORCH, 128, square22.FENCE_TOP, tag=tag, control=control, light=light,
                        sides=porch_edge)
     band, end = square22.band(m, cp, fence=fence, brick=brick, top=flat, west="AJ29QW", east=HOUSES_E, t=t, light=light,
