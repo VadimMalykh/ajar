@@ -33,7 +33,8 @@ import ajarmap
 import backrooms as XR
 import map_hinges2
 import map_hinges3
-from udmf import rect, _clockwise
+import ruin30
+from udmf import rect
 
 STONE, STONE_F = "STONE2", "FLAT1"      # Doom's stone (ajarend.STONE, STONE_F)
 WAY_LIGHT = 112                         # the tunnels' light (the breach's passage's: map_asyouwere.PASSAGE_LIGHT)
@@ -56,7 +57,6 @@ T_BREAK = (2320, 2384)                  # tunnel 1's break in the green room's n
 T_STEPS = [(1400, 144), (1360, 128), (1320, 112), (1280, 96), (1240, 80)]   # tunnel 1's steps down (south end, floor)
 T2_X = (144, 208)                       # tunnel 2's north leg (the foyer's north wall y 1680..1696)
 T2_Y = (1776, 1840)                     # ... its west leg
-HEAP_BOX = (944, 64, 1152, 352)         # the heap and the pit round it (stalls 0, pit -24 and -48, stage 64)
 GRATE = 177                             # MAP03's grate between the pit and the room under the stage (sunk)
 DOOR_LEAVES_T = (184, 187, 200)         # the dressing rooms' doors and the star's (RED's room's, two locks)
 STAGE_SECTORS = (168, 169)              # MAP03's stage, on which the save is made
@@ -104,73 +104,10 @@ def unhang(s, i):
     assert n == 2, (i, n)                       # its two faces
 
 
-def rects_less(box, hole):
-    """box less hole (x1, y1, x2, y2): the rectangles round it."""
-    x1, y1, x2, y2 = box
-    hx1, hy1, hx2, hy2 = max(x1, hole[0]), max(y1, hole[1]), min(x2, hole[2]), min(y2, hole[3])
-    if hx1 >= hx2 or hy1 >= hy2:
-        return [box]
-    return [r for r in ((x1, y1, x2, hy1), (x1, hy2, x2, y2), (x1, hy1, hx1, hy2), (hx2, hy1, x2, hy2))
-            if r[2] > r[0] and r[3] > r[1]]
-
-
-# --- the heap: the fallen roof's rubble against the stage's front, in the pit's south part ---------------------------
-# Three treads from the stalls (0) up to the stage (64), 16 each, every one 64 deep and 192 and more wide, the stage the
-# fourth step. 64 deep: a demon, 60 wide, never stands over three levels at once (Doom's monsters do not step where
-# the floor under them falls more than 24: on treads 48 deep one stood still at the foot, 2026-12-18). Their edges are
-# irregular, each boundary a line through points shifted alike at each y (so each tread keeps its depth), the ends of
-# each tread its own; the tops Doom's rubble (FLOOR6_2), the faces rock (SP_ROCK1), as the old hall's heap
-# (ajarend.ROCK_TOP, ROCK_SIDE). Where a tread's ends fall short of the box, the pit (or the stalls) at its own floor.
-HEAP_Y = [64, 80, 96, 112, 160, 208, 256, 304, 320, 336, 352]
-HEAP_SHIFT = [0, -2, -6, -3, 0, -5, -1, -4, -6, -2, 0]
-HEAP_X = [(HEAP_BOX[0],) * 11,                                             # the box's west edge (the stalls' aisle)
-          tuple(960 + d for d in HEAP_SHIFT),
-          tuple(1024 + d for d in HEAP_SHIFT),
-          tuple(1088 + d for d in HEAP_SHIFT),
-          (1152,) * 11]                                                    # the stage's front
-HEAP_TREADS = [None, (16, 80, 336), (32, 96, 320), (48, 112, 304)]          # floor, south end, north end
-HEAP_FOOT = [0, 0, -24, -48]            # what lies round each tread's ends: the stalls, the pit's step, the pit
-
-
-def heap(s, src):
-    """The heap in the copy s of MAP03 (src its sectors): the stalls' and the pit's sectors that reach into HEAP_BOX
-    lose that part (each a rectangle); the box is laid again: treads and the pit round them."""
-    for i, p in enumerate(list(s.polys)):
-        bx = (min(v[0] for v in p), min(v[1] for v in p), max(v[0] for v in p), max(v[1] for v in p))
-        if not (bx[0] < HEAP_BOX[2] and bx[2] > HEAP_BOX[0] and bx[1] < HEAP_BOX[3] and bx[3] > HEAP_BOX[1]):
-            continue
-        assert len(p) == 4 and len({v[0] for v in p}) == 2, (i, p)          # a rectangle
-        pieces = rects_less(bx, HEAP_BOX)
-        s.polys[i] = rect(*pieces[0])
-        for r in pieces[1:]:
-            s.polys.append(rect(*r))
-            s.sectors.append(dict(s.sectors[i]))
-    pit = dict(src.sectors[167])
-    rubble = dict(pit, ftex="FLOOR6_2", side="SP_ROCK1", light=pit["light"])
-    for k, tread in enumerate(HEAP_TREADS):
-        west, east = HEAP_X[k], HEAP_X[k + 1]
-        floor, y1, y2 = tread or (HEAP_FOOT[k], HEAP_Y[0], HEAP_Y[-1])
-        a, b = HEAP_Y.index(y1), HEAP_Y.index(y2)
-
-        def piece(j1, j2, **sec):
-            poly = [(west[j], HEAP_Y[j]) for j in range(j1, j2 + 1)] + [(east[j], HEAP_Y[j]) for j in range(j2, j1 - 1, -1)]
-            s.polys.append(_clockwise(poly))
-            s.sectors.append(sec)
-        foot = dict(src.sectors[158] if k <= 1 else src.sectors[166] if k == 2 else pit, floor=HEAP_FOOT[k])
-        if a > 0:
-            piece(0, a, **foot)
-        piece(a, b, **(dict(rubble, floor=floor) if tread else foot))
-        if b < len(HEAP_Y) - 1:
-            piece(b, len(HEAP_Y) - 1, **foot)
-    for k in range(1, len(HEAP_TREADS)):
-        for j in range(len(HEAP_Y)):
-            assert HEAP_X[k + 1][j] - HEAP_X[k][j] >= 64, (k, j)
-    assert min(HEAP_X[1]) - HEAP_BOX[0] >= 8 and HEAP_BOX[0] - 880 >= 64      # the aisle by the seats (x 880) 64 wide
-
-
 def theatre_source():
     """MAP03 as it stands AFTER, to be lifted: the dressing rooms' doors torn off, the grate sunk to the pit's floor
-    (the room under the stage walked out of), the heap against the stage, MAP03's mapcheck mends."""
+    (the room under the stage walked out of), MAP03's mapcheck mends, the ruin (ruin30.theatre: the mound against the
+    stage, the hole over it, the break across the house)."""
     src = map_hinges3.m
     s = copy.deepcopy(src)
     S = src.sectors
@@ -188,7 +125,7 @@ def theatre_source():
         s.sectors[i] = dict(S[208])
     for i in STAGE_SECTORS:
         s.sectors[i] = dict(S[i], d_stage=1)
-    heap(s, src)
+    ruin30.theatre(s, src)                  # the ruin's (stage 2): the break, the mound and the hole
     for th in s.things:
         at = NUDGE.get((th["x"], th["y"]))
         if at:
@@ -207,6 +144,7 @@ def hotel_source():
     front = s.lineprops[frozenset(H_FRONT)]
     assert front.get("mid", "").startswith("AJ2X"), front
     del s.lineprops[frozenset(H_FRONT)]
+    ruin30.hotel(s, src)                    # the ruin's (stage 2): the break, the dining room's mound and hole
     return s
 
 
@@ -332,6 +270,8 @@ def build(m, P):
                       floor=END_FLOOR, height=WAY_H, stub_a=80, stub_b=JOINT2_X - STUBS_X, look=STONE_LOOK)
     hide(m, sa)
     hide(m, sb)
+    # the ruin's look (stage 2): names by the side of each place's break, lights, the pocket, Doom's lights
+    out["pocket"] = ruin30.dress(m, out, (tx, ty), (hx, hy), T, H)
     # the two stubs behind the front meet at x STUBS_X: nothing passes there (nothing could: a thing's centre never
     # leaves its side of a portal line), nor is anything seen or heard across it
     m.line((STUBS_X, y1), (STUBS_X, y2), blocking=True, blockeverything=True, blocksight=True, blocksound=True,

@@ -2437,7 +2437,29 @@ class Map30Test : EventHandler
 		-1664, 1248, 0, 0, 2,       // 27 tunnel 3's corner: east to joint 2
 		-1530, 1248, 0, 0, 2,       // 28 tunnel 3 at joint 2: through it into the gallery's passage
 		2650, -2144, 180, 0, 0,     // 29 the gallery's passage, looking back through joint 2: tunnel 3
-		2616, -2144, 0, 0, 0        // 30 the gallery's passage: the breach's squeeze
+		2616, -2144, 0, 0, 0,       // 30 the gallery's passage: the breach's squeeze
+		// stage 2, the ruin's look (ruin30.py)
+		1400, 320, 200, -24, 1,     // 31 the hole, the wall's broken top over the pocket, from the stage
+		700, 300, 340, -20, 1,      // 32 the hole and the wall's broken top from the stalls
+		448, 600, 90, -14, 1,       // 33 the break on the north side (the circle's front, its back wall), head on
+		448, 300, 270, -12, 1,      // 34 the break on the south side (the bridge's front, the wall over it), head on
+		700, 520, 145, -10, 1,      // 35 the break on the north side from the own side
+		200, 300, 320, -10, 1,      // 36 the break on the south side from Doom's side
+		900, 120, 50, 8, 1,         // 37 the mound close, from the aisle by the seats
+		1500, 420, 30, -4, 1,       // 38 the stage's walls: the curtain
+		600, 450, 180, -14, 1,      // 39 the back of the house (Doom's): the gods, the torches
+		-300, 1350, 150, 0, 1,      // 40 the foyer (Doom's): the box office
+		-1500, 300, 200, -14, 2,    // 41 the dining room's hole and mound
+		-1880, 200, 340, -4, 2,     // 42 the dining room from its west end
+		-60, 224, 147, 0, 2,        // 43 room 101's number from the hall
+		-60, 224, 213, 0, 2,        // 44 room 102's number
+		-480, 224, 180, 0, 2,       // 45 rooms 103's and 104's numbers, the break in the hall beyond them
+		-930, 224, 180, 0, 2,       // 46 rooms 105's and 106's numbers (Doom's)
+		-900, 224, 0, 0, 2,         // 47 the hall's break from Doom's side
+		-570, 450, 190, 0, 2,       // 48 room 103: its break
+		300, 150, 125, -6, 2,       // 49 the lobby: the desk, the key rack, the clock
+		250, 300, 270, 0, 2,        // 50 the lobby: its two pictures
+		1016, -380, 90, 6, 1        // 51 in the pocket (nobody comes there): north to the wall's broken top, the hole
 	};
 	static const int JOINT_VIEWS[] = { 1, 2, 3, 27, 28, 29, 0, 30 };
 	void PlaceViews(Actor mo, bool joints)

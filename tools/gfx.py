@@ -1641,5 +1641,7 @@ def make_all():
     if after30.LOOK:
         import gfx_after30
         gfx_after30.make(out)
+    import gfx_places30                                          # MAP30: the theatre and the hotel AFTER, eighty years on
+    gfx_places30.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out
