@@ -209,8 +209,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     room, as built", near the end; 19 door actions, nothing stuck, no solution without the blank). Played by him 2026-12-18: see MAP17, below.
   - **MAP20's** (a pipe of his own laying): **designed 2026-12-18 and put to him** ("The blank door in MAP20: the
     filter house", at the end; a small model run; the task `map20-blank` is open with the model on its branch).
-    **Waits for his answer**: on the way out or a prize only, and whether a poor cut may cost the best find.
-    Nothing built.
+    **Answered 2026-12-18** (Vadim: "map20 - yes, as suggested"): way 1, the key a lock on the machine hall's exit
+    door; the tower's mark stays 80, so a cut at the tank costs the megasphere (Claude's reading of "as suggested":
+    the design as written). Being built in the task `map20-blank` by a worker on Opus.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -505,6 +506,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP24 "Left Hanging"
 
+- **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
+  note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
+  are from before that.
 - Not played by hand since the first door is found NOW (2026-12-04: GREEN NOW in 101 at the start, the two
   histories, the railed plot and its gate BEFORE, the brass door without a lock: "MAP24: the first door is found NOW
   and left BEFORE (built 2026-12-04)"), nor since a door is found in any pier, the string is moved by hand and the
@@ -523,6 +527,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP25 "Open Door Policy"
 
+- **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
+  note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
+  are from before that.
 - Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02), the half in after
   (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
   the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
@@ -1362,6 +1369,9 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
 
 ### MAP32 "Double Shift"
 
+- **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
+  note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
+  are from before that.
 - ~~**C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").~~
   Built 2026-12-09 (task `map32-beams`): "MAP32: the roof beams (built 2026-12-09)", at the end. Room 4's are four
   at a pitch of 352, not about 280 (its side walls leave no even set nearer). **Not seen by Vadim.**
@@ -1648,7 +1658,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   worker of the institute?"). Early, on every player's way in the Institute NOW: a progress photograph of the
   building site, a small figure carrying a door ringed in red, under it in the lodge's hand NOT STAFF. WHO? Late,
   MAP24 BEFORE: a camera on a tripod on the site, whose shutter clicks when he hangs the first door in the pier.
-- **B, small: the title's scene** (his "Yes, good let's add it"). The title's cell, left alone for half a minute: a
+- **B, small: the title's scene** (his "Yes, good let's add it"; 2026-12-18, told what it is and what it takes: "ok, let's
+  take it also": being built in the task `title-scene`, first after 30 s, then again every two minutes, the session's
+  pick as told to him). The title's cell, left alone for half a minute: a
   marine walks into the picture, takes RED, hangs it, steps out through it, and the picture goes back to the empty
   cell. It is the scene the capsule's glass shows at the end. The game begins as it does now. **Built 2026-12-19**:
   "The title's scene, as built" (at the end of this file).
@@ -1739,7 +1751,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it); chosen the
    same day: the wall shut behind him (Owed, MAP34). The Flip in MAP14 and the blank door in MAP17 (in place of MAP10
    and MAP18) built 2026-12-17; next the blank door in MAP20, its design to him first (designed and put to him 2026-12-18: "The blank door in
-   MAP20: the filter house", at the end; waits for his answer).
+   MAP20: the filter house", at the end; answered the same day, "yes, as suggested": being built).
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
