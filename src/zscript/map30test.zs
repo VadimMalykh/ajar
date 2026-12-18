@@ -2363,7 +2363,9 @@ class Map30Test : EventHandler
 			}
 			else if (T() > 1)
 			{
-				bool there = wm && wm.health > 0 && (up ? InT(wm, 1104, 0, 1792, 640) && wm.pos.z > 63 : InT(wm, 0, 0, 960, 896) && wm.pos.z < 1);
+				// down: off the heap, in the stalls (west of the heap's aisle's east edge, on the floor or a seat row at 16; the
+				// heap's first tread is 16 too, but east of x 944)
+				bool there = wm && wm.health > 0 && (up ? InT(wm, 1104, 0, 1792, 640) && wm.pos.z > 63 : InT(wm, 0, 0, 940, 896) && wm.pos.z < 17);
 				if (there || T() > 600)
 				{
 					Check(up ? "demonLedUpTheHeap" : "demonLedDownTheHeap", there, String.Format("it %s after %d tics", WhereP(wm), T()));
