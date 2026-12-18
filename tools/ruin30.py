@@ -366,30 +366,36 @@ T_NAMES = {
     "AJWOOD": ("AJ30TW",) * 2, "AJRAIL": ("AJ30TRL",) * 2, "AJ3K1": ("AJ30TK",) * 2,
     "AJ3XW": ("AJ30TXW",) * 2, "AJ3XD": ("AJ30TXD",) * 2, "AJ3XS": ("AJ30TXS",) * 2, "AJ3XG": ("AJ30TXG",) * 2,
     "AJ3XU": ("AJ30TXU",) * 2, "AJ3XL": ("AJ30TXL",) * 2, "AJ3XM": ("AJ30TXM",) * 2, "AJ3XN": ("AJ30TXN",) * 2,
+    "AJ3XB": ("MARBLE1",) * 2, "AJ3D1F": ("GSTONE1",) * 2, "AJ3D1F1": ("GSTONE1",) * 2, "AJCLOTH": ("AJ30QN",) * 2,
+    "AJTRIM": ("AJTRIM", "DOORTRAK"),           # a torn-off door's jambs: the game's own trim, Doom's door track
 }
 T_FLATS = {
     "AJ3M1": ("AJ30TM", "FLOOR7_2"), "AJ3C1": ("AJ30TC", "DEM1_5"), "AJ3E1": ("AJ30TC", "DEM1_5"),
     "AJ3O1": ("AJ30TM", "DEM1_6"), "AJ3R1": ("AJ30TR", "FLAT5_3"), "AJ3L1": ("AJ30TL", "TLITE6_5"),
     "AJBOARD": ("AJ30TBD", "FLOOR7_2"), "AJ3XF": ("AJ30TXF", "FLOOR7_2"), "AJCEIL": ("AJ30HC", "DEM1_5"),
-    "AJ3S1": ("AJ30TS",) * 2, "AJWOOD": ("AJ30TW",) * 2,
+    "AJ3S1": ("AJ30TS",) * 2, "AJWOOD": ("AJ30TW",) * 2, "AJCLOTH": ("AJ30QN",) * 2, "AJLITE": ("AJ30HL", "TLITE6_6"),
+    "AJRUG": ("AJ30TR", "FLAT5_3"),
 }
 H_NAMES = {
     "AJ2L1": ("AJ30QL", "PANEL7"), "AJ2M1": ("AJ30QM", "PANEL7"), "AJ2H1": ("AJ30QH", "PANEL7"),
     "AJ2W1": ("AJ30QW", "PANEL9"), "AJ2T1": ("AJ30QT", "PANEL6"), "AJ2KW": ("WOODMET1", "WOODMET1"),
     "AJ2Y1": ("AJ30QY",) * 2, "AJ2Z1": ("AJ30QZ",) * 2, "AJ2P11": ("AJ30QP1",) * 2, "AJ2P15": ("AJ30QP5",) * 2,
     "AJ2S1": ("AJ30QS",) * 2, "AJWOOD": ("AJ30TW",) * 2, "AJCLOTH": ("AJ30QN",) * 2, "AJSTEEL": ("AJ30QK",) * 2,
-    "AJRAIL": ("AJ30TRL",) * 2,
+    "AJRAIL": ("AJ30TRL",) * 2, "AJ2E1": ("AJ30QT", "GRAY1"), "AJ2U1": ("AJ30QH", "PANEL7"),
+    "AJTRIM": ("AJTRIM", "DOORTRAK"),
 }
 H_FLATS = {
     "AJ2F1": ("AJ30QF", "FLAT5_2"), "AJ2R1": ("AJ30QR", "FLAT5_3"), "AJ2C1": ("AJ30QC", "FLAT5_5"),
     "AJ2B1": ("AJ30QB", "FLOOR0_3"), "AJ2KF": ("FLOOR0_1", "FLOOR0_1"), "AJCEIL": ("AJ30HC", "CEIL1_1"),
     "AJLITE": ("AJ30HL", "TLITE6_6"), "AJ2Q1": ("AJ30QQ",) * 2, "AJ2S1": ("AJ30QS",) * 2, "AJWOOD": ("AJ30TW",) * 2,
-    "AJCLOTH": ("AJ30QN",) * 2, "AJSTEEL": ("AJ30QK",) * 2,
+    "AJCLOTH": ("AJ30QN",) * 2, "AJSTEEL": ("AJ30QK",) * 2, "AJPILLOW": ("AJ30QN",) * 2, "AJWATER": ("AJ30QN",) * 2,
+    "AJBOARD": ("AJ30TBD", "FLAT5_2"),
 }
 DINING = (-1920, -64, -1408, 512)                   # the dining room's Doom's names (the hall's are the others)
 DINING_NAMES = {"PANEL7": "PANEL8", "FLAT5_2": "FLAT5_1"}
 # the break's composites, by (name, the wall's run: +1 east, -1 west): x1..x2 in the place's coordinates
-T_BREAKS = {("AJ3H1B", 1): "AJ30TZB", ("AJ3H1D", -1): "AJ30TZD", ("AJ3T1A", 1): "AJ30TZF", ("AJ3T1C", -1): "AJ30TZC"}
+# (the tiers' fronts, AJ3T1A..C, stand whole across it: left standing, aged on both sides of it)
+T_BREAKS = {("AJ3H1B", 1): "AJ30TZB", ("AJ3H1D", -1): "AJ30TZD"}
 H_BREAKS = {("AJ2H1", 1): ("AJ30QZN", BREAK_HALL), ("AJ2H1", -1): ("AJ30QZS", BREAK_HALL),
             ("AJ2W1", 1): ("AJ30QYN", BREAK_ROOM), ("AJ2W1", -1): ("AJ30QYS", BREAK_ROOM)}
 # the room numbers' plates (gfx_places30.PLATES): the hall's wall x1..x1 + 64 beside each doorway, (x1, the wall's y)
@@ -403,23 +409,23 @@ MOUTHS = {"AJ30TMG": ("T", ("y", 1152), 2256, 1), "AJ30TMF": ("T", ("y", 1680), 
 WIDE = {"AJ30TA": 512, "AJ30TB": 512, "AJ30TD": 512, "AJ30TFA": 512, "AJ30TFB": 512, "AJ30TFC": 512, "AJ30TK": 512,
         "AJ30TS": 128, "AJ30TW": 128, "AJ30TRL": 256, "AJ30TXW": 512, "AJ30TXD": 512, "AJ30TXS": 512, "AJ30TXG": 512,
         "AJ30TXU": 256, "AJ30TXL": 256, "AJ30TXM": 256, "AJ30TXN": 256, "AJ30TV": 128,
-        "AJ30TKW": 128, "AJ30TKR": 128, "AJ30TZB": 128, "AJ30TZD": 128, "AJ30TZF": 128, "AJ30TZC": 128,
+        "AJ30TKW": 128, "AJ30TKR": 128, "AJ30TZB": 128, "AJ30TZD": 128,
         "AJ30TE": 128,
         "AJ30QL": 512, "AJ30QM": 512, "AJ30QH": 512, "AJ30QW": 512, "AJ30QT": 256, "AJ30QS": 128, "AJ30QN": 128,
         "AJ30QK": 128, "AJ30QD1": 64, "AJ30QD2": 64, "AJ30QD3": 64, "AJ30QD4": 64, "AJ30QD5": 64, "AJ30QD6": 64,
         "AJ30QZN": 64, "AJ30QZS": 64, "AJ30QYN": 64, "AJ30QYS": 64,
         "MARBLE1": 128, "REDWALL": 128, "GSTONE1": 256, "SP_HOT1": 256, "PANEL6": 64, "PANEL7": 64, "PANEL8": 64,
-        "PANEL9": 64, "WOODMET1": 64, "WOOD12": 64, "STONE2": 128, "SP_ROCK1": 128}
+        "PANEL9": 64, "WOODMET1": 64, "WOOD12": 64, "STONE2": 128, "SP_ROCK1": 128, "DOORTRAK": 8, "GRAY1": 64}
 IWAD_NAMES = ("MARBLE1", "REDWALL", "GSTONE1", "SP_HOT1", "PANEL6", "PANEL7", "PANEL8", "PANEL9", "WOODMET1", "WOOD12",
               "FLOOR7_2", "DEM1_5", "DEM1_6", "FLAT5_3", "TLITE6_5", "FLAT5_2", "FLAT5_1", "FLAT5_5", "FLOOR0_3",
-              "FLOOR0_1", "CEIL1_1", "TLITE6_6")       # (src/mapinfo.txt's MAP30 PrecacheTextures)
+              "FLOOR0_1", "CEIL1_1", "TLITE6_6", "DOORTRAK", "GRAY1")       # (src/mapinfo.txt's MAP30 PrecacheTextures)
 
 
 def t_doom(x, y):
     """Doom's side of the theatre's break at (x, y) (MAP03's)."""
     if x >= 1152:
         return False                                # the stage, backstage, the flies
-    if y >= 1088:
+    if y > 1088:
         return True                                 # the front of the house: foyer, bar, cloakroom, office, stairs
     return x < at(BREAK_T, max(-96, min(1088, y)))
 

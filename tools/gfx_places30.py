@@ -7,9 +7,9 @@ The theatre (AJ30T*)
   AJ30TA, TB, TD    the house's walls (AJ3H1A 512 high, H1B 320, H1D 160) 512 wide: the damask dulled and dusty, damp
                     from the roof, soot, the plaster fallen to the brick in ragged patches, cracks, the panels chipped.
   AJ30TFA, TFB, TFC the tiers' fronts (AJ3T1A, T1B, T1C) the same.
-  AJ30TZB, TZD, TZF, TZC   TEXTURES, 128 wide: the house's walls at the break (x 384..512): MARBLE1, the aged wall
+  AJ30TZB, TZD       TEXTURES, 128 wide: the house's walls at the break (x 384..512): MARBLE1, the aged wall
                     broken off over it along a ragged line, brick in a band behind the line, the bricks there or gone
-                    whole (patches AJ30TZBO ...).
+                    whole (patches AJ30TZBO, AJ30TZDO). The tiers' fronts stand whole across the break.
   AJ30TXW, TXD, TXS, TXG, TXU, TXL   backstage: the corridor, the dressing rooms, the star's, the green room, under
                     the stage, the flies (512; the two low ones 256).
   AJ30TXM, TXN      the dressing tables' mirrors (AJ3XM, XN), 256: four mirrors, every bulb dead, the glass dull, one
@@ -562,7 +562,7 @@ def boards(base, seed, N=128, along_x=True, gone=0.08):
     rnd = random.Random(seed)
     bw = 16
     for b in range(N // bw):
-        for seg in range(2):
+        for seg in range(N // 64):
             x1, x2 = seg * 64 + rnd.randrange(0, 8), seg * 64 + 64 - rnd.randrange(0, 8)
             r = rnd.random()
             warp = rnd.uniform(-0.18, 0.18)
@@ -840,8 +840,7 @@ H_WALLS = [("AJ30QL", "AJ2L1", (280, 334)), ("AJ30QM", "AJ2M1", (164, 222)), ("A
 # the columns of AJ30QL where the lobby's things hang (the key rack, the clock, the two pictures): no plaster falls there
 LOBBY_THINGS = ((48, 208), (320, 384), (352, 416), (96, 160))
 # the breaks: name, the aged picture, its first column, aged on the left?, the IWAD's wall (name, w, h) behind
-BREAKS = [("AJ30TZB", "AJ30TB", 384, False, ("MARBLE1", 128, 128)), ("AJ30TZF", "AJ30TFA", 384, False, ("MARBLE1", 128, 128)),
-          ("AJ30TZD", "AJ30TD", 0, True, ("MARBLE1", 128, 128)), ("AJ30TZC", "AJ30TFC", 0, True, ("MARBLE1", 128, 128)),
+BREAKS = [("AJ30TZB", "AJ30TB", 384, False, ("MARBLE1", 128, 128)), ("AJ30TZD", "AJ30TD", 0, True, ("MARBLE1", 128, 128)),
           ("AJ30QZN", "AJ30QH", 256, False, ("PANEL7", 64, 128)), ("AJ30QZS", "AJ30QH", 192, True, ("PANEL7", 64, 128)),
           ("AJ30QYN", "AJ30QW", 320, False, ("PANEL9", 64, 128)), ("AJ30QYS", "AJ30QW", 128, True, ("PANEL9", 64, 128))]
 # the room numbers' plates: (name, number, the aged hall's first column or None: Doom's PANEL7)
@@ -902,7 +901,7 @@ def make(out):
     out[F + "AJ30TS.png"] = worn(aged_flat(src(out, "AJ3S1"), 5500), 5500, threads=(150, 120, 100), holes=4,
                                  under=(170, 156, 120)).png()      # (the stuffing)
     out[F + "AJ30TW.png"] = boards(src(out, "AJWOOD"), 5501, along_x=False, gone=0.03).png()
-    out[F + "AJ30TBD.png"] = boards(src(out, "AJBOARD"), 5502).png()
+    out[F + "AJ30TBD.png"] = boards(src(out, "AJBOARD"), 5502, N=256, gone=0.025).png()
     out[F + "AJ30TM.png"] = worn(aged_flat(src(out, "AJ3M1"), 5503), 5503, holes=2).png()
     out[F + "AJ30TC.png"] = ceiling_flat(src(out, "AJ3C1"), 5504).png()
     out[F + "AJ30TR.png"] = worn(aged_flat(src(out, "AJ3R1"), 5505), 5505, threads=(150, 110, 90), holes=2).png()

@@ -2441,8 +2441,8 @@ class Map30Test : EventHandler
 		// stage 2, the ruin's look (ruin30.py)
 		1400, 320, 200, -24, 1,     // 31 the hole, the wall's broken top over the pocket, from the stage
 		700, 300, 340, -20, 1,      // 32 the hole and the wall's broken top from the stalls
-		448, 600, 90, -14, 1,       // 33 the break on the north side (the circle's front, its back wall), head on
-		448, 300, 270, -12, 1,      // 34 the break on the south side (the bridge's front, the wall over it), head on
+		700, 990, 165, -4, 1,       // 33 the break on the north side: on the circle, west along its back wall
+		700, -48, 185, -4, 1,       // 34 the break on the south side: on the bridge, west along the wall over it
 		700, 520, 145, -10, 1,      // 35 the break on the north side from the own side
 		200, 300, 320, -10, 1,      // 36 the break on the south side from Doom's side
 		900, 120, 50, 8, 1,         // 37 the mound close, from the aisle by the seats
