@@ -229,10 +229,11 @@ def door_remnant(seed):
     # the boards: (x0, y0, angle, length, width)
     for x0, y0, ang, n, wd in ((4, 34, 0.62, 70, 12), (122, 70, 2.9, 22, 11), (124, 96, 3.3, 16, 11)):
         ca, sa = math.cos(ang), math.sin(ang)
-        for t in range(n):
-            for k in range(wd):
-                x = int(round(x0 + t * ca - (k - wd / 2) * sa))
-                y = int(round(y0 + t * sa + (k - wd / 2) * ca))
+        for t2 in range(2 * n):                                 # in half steps: no pixel of it left out
+            for k2 in range(2 * wd):
+                t, k = t2 // 2, k2 // 2
+                x = int(round(x0 + t2 / 2 * ca - (k2 / 2 - wd / 2) * sa))
+                y = int(round(y0 + t2 / 2 * sa + (k2 / 2 - wd / 2) * ca))
                 if t > n - 6 and O.h32(t, k, seed, 9) < (t - (n - 6)) / 6:
                     continue                                    # its splintered end
                 c = shade((126, 98, 66), 0.75 + 0.25 * O.fbm(t, k, seed + 7, 0, 14, 2))
