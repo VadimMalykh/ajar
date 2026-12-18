@@ -2630,6 +2630,7 @@ class Map30Test : EventHandler
 	Actor manc;
 	int onStageAt, shotAt, demonUpAt, cacosInAt, mancHitAt, onStage;
 	double farX;
+	string pitOut;
 	int hitsBy[NPL];
 	int cacoIn[3];
 	void CollectHouse()
@@ -2786,6 +2787,8 @@ class Map30Test : EventHandler
 			{
 				Actor a = house[i];
 				if (!demonUpAt && a && a.health > 0 && houseAt[i] == 0 && a is "Demon" && InT(a, 1152, 0, 1792, 640) && a.pos.z > 63) demonUpAt = tic;
+				if (a && a.health > 0 && houseAt[i] == 1 && PlaceOf(a) != 1 && pitOut == "")
+					pitOut = String.Format("%s out of the pit %d tics after his shot, at %s (%s)", a.GetClassName(), tic - shotAt, WhereP(a), PLN[PlaceOf(a)]);
 			}
 			for (int c = 0; c < cacos.Size() && c < 3; c++)
 				if (!cacoIn[c] && cacos[c] && (cacos[c].health <= 0 || InT(cacos[c], 880, -96, 1792, 896))) cacoIn[c] = tic;
@@ -2831,6 +2834,7 @@ class Map30Test : EventHandler
 				string hb = "";
 				for (int p = 0; p < 6; p++) hb = hb .. String.Format(" %s %d", PLN[p], hitsBy[p]);
 				Info(String.Format("hits on him on the stage in 60 s, by place:%s", hb));
+				Info(String.Format("the pit's knights in 60 s: %s", pitOut == "" ? "neither left the pit" : pitOut));
 				onStage = 0;
 				Next();
 			}
