@@ -364,15 +364,46 @@ def note_on_wall(n, part, shift, seq, seed, torn=0, piece=None, top=120):
     return im
 
 
+UNFADED = dict(dark=0.89, sat=1.15, grain=0.025, dust=(0.84, 0.92), side_dust=(0.88, 0.94), gaps=0.22)
+
+
+def unfaded(im, sheet, x0, y0, seed):
+    """Where the part of a sheet torn off hung on the wall `im` (`sheet`: that part, as paper() draws it, pasted at x0,
+    y0): the wall as it was when the sheet went up (Vadim's note of 2026-12-18, MAP17: "wall color a bit different under
+    former piece of paper"). Its own colour, the median of the wall's rows there, a tenth deeper and a little more
+    saturated (UNFADED), with the paint's grain and none of the wall's wear (flakes, scuffs, stains) inside; a thin
+    line of dust along its sides and its foot, a hair darker and broken; its top the tear, under the stub's torn edge."""
+    import colorsys
+    inside = {(x0 + x, y0 + y) for y in range(sheet.h) for x in range(sheet.w) if sheet.px[y * sheet.w + x][3]}
+    rows = sorted({y for _, y in inside})
+    wall = [im.px[y * im.w + x][:3] for y in rows for x in range(im.w)]
+    base = [sorted(p[i] for p in wall)[len(wall) // 2] for i in range(3)]
+    h, s, v = colorsys.rgb_to_hsv(*[c / 255 for c in base])
+    deep = [round(c * 255) for c in colorsys.hsv_to_rgb(h, min(1, s * UNFADED["sat"]), v * UNFADED["dark"])]
+    rnd = random.Random(1760 + seed)
+    for x, y in sorted(inside, key=lambda p: (p[1], p[0])):
+        f = 1 + rnd.uniform(-UNFADED["grain"], UNFADED["grain"])
+        side = (x - 1, y) not in inside or (x + 1, y) not in inside
+        foot = (x, y + 1) not in inside
+        if (foot or side) and rnd.random() > UNFADED["gaps"]:
+            f *= rnd.uniform(*UNFADED["dust" if foot else "side_dust"])
+        im.set(x, y, shade(deep, f))
+    return deep
+
+
 def stub(n, part, shift, what):
     """A panel in the wall (laid from the ceiling, as the wall is) with the
     stub of the sheet `what` pinned to it, where the whole sheet would be:
     its top at 80, level with the bay's note on the shutter between them, so
-    that the three read as a row of sheets, two of them torn off."""
+    that the three read as a row of sheets, two of them torn off. Under the
+    stub, where the rest of the sheet hung, the wall unfaded (unfaded())."""
     if n:
-        return note_on_wall(n, part, shift, ORDERS[what], 4, TORN[what], "stub", top=80)
+        im = note_on_wall(n, part, shift, ORDERS[what], 4, TORN[what], "stub", top=80)
+        unfaded(im, paper(ORDERS[what], 36, 50, 4, tilt=1, torn=TORN[what], part="rest"), 12, im.h - 80, TORN[what])
+        return im
     im = Img(64, 256, (188, 184, 176))                              # (the plain level: as its notes are drawn)
     paste(im, paper(ORDERS[what], torn=TORN[what], part="stub"), 12, im.h - 80)
+    unfaded(im, paper(ORDERS[what], torn=TORN[what], part="rest"), 12, im.h - 80, TORN[what])
     return im
 
 
